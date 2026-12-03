@@ -225,8 +225,8 @@ class ExploreService {
 	 * Community "pulse" counts for the Explore hero (members, spaces, posts).
 	 *
 	 * Cached for five minutes so the hero never adds query load on a busy
-	 * discovery surface. count_users() is itself WP-cached; the space + post
-	 * COUNTs are bundled into the same transient.
+	 * discovery surface. The member figure is core's stored user count; the
+	 * space + post COUNTs are bundled into the same transient.
 	 *
 	 * @return array{members:int, spaces:int, posts:int}
 	 */
@@ -252,9 +252,17 @@ class ExploreService {
 		);
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared
 
-		$user_counts = count_users();
-		$pulse       = array(
-			'members' => (int) ( $user_counts['total_users'] ?? 0 ),
+		// get_user_count() reads core's stored count instead of count_users(), which LIKE-scans
+		// every usermeta row per role. Past 10,000 users (wp_is_large_user_count) core refreshes
+		// it daily, so it can lag a day: fine for a display figure. Multisite keeps count_users(),
+		// because the stored count is network-wide and this hero shows one site's members.
+		$members = is_multisite() ? -1 : get_user_count();
+		if ( $members < 0 ) {
+			$user_counts = count_users();
+			$members     = (int) ( $user_counts['total_users'] ?? 0 );
+		}
+		$pulse = array(
+			'members' => $members,
 			'spaces'  => $spaces,
 			'posts'   => $posts,
 		);
