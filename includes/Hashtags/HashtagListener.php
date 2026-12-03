@@ -223,16 +223,15 @@ class HashtagListener implements ListenerInterface {
 	/**
 	 * Extract hashtags from text, sync the pivot table and fire the per-tag signal.
 	 *
+	 * Empty text unlinks every tag the object carried.
+	 *
 	 * @param string $object_type Object type.
 	 * @param int    $object_id   Object ID.
 	 * @param string $content     Text to extract from.
 	 * @return void
 	 */
 	private function sync_tags( string $object_type, int $object_id, string $content ): void {
-		if ( '' === trim( $content ) ) {
-			return;
-		}
-
+		// Empty text is synced too: text cleared on edit carries no tags, so the old links go.
 		$slugs = $this->service->extract( $content );
 		$this->service->sync( $object_type, $object_id, $slugs );
 
