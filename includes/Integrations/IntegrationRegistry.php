@@ -284,4 +284,25 @@ final class IntegrationRegistry {
 			static fn( $needs ) => version_compare( $installed, (string) $needs, '<' )
 		);
 	}
+
+	/**
+	 * Whether the installed partner is a newer minor or major release than
+	 * the one its bridge was verified against: the owner-facing "Built for"
+	 * notice. A patch release changes nothing a bridge uses, so it stays quiet;
+	 * `wp buddynext bridge-status --strict` keeps the exact comparison.
+	 *
+	 * @param string $installed Installed partner version.
+	 * @param string $tested    Version the bridge was verified against.
+	 * @return bool
+	 */
+	public static function partner_ahead( string $installed, string $tested ): bool {
+		if ( '' === $installed || '' === $tested ) {
+			return false;
+		}
+		$minor = static function ( string $version ): string {
+			$parts = array_map( 'intval', explode( '.', $version ) );
+			return ( $parts[0] ?? 0 ) . '.' . ( $parts[1] ?? 0 );
+		};
+		return version_compare( $minor( $installed ), $minor( $tested ), '>' );
+	}
 }

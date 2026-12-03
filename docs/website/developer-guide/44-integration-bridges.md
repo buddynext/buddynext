@@ -103,20 +103,20 @@ Bump `tested_version` once per release, after checking every hook and API the br
 
 Two surfaces read them:
 
-1. **Integration Settings** (BuddyNext -> Integration Settings) shows one badge per integration: *Active*, *Update needed* (installed `< min_version`), or *Newer partner* (installed `> tested_version` - informational; the partner is ahead of the bridge, which still works and is due a refresh).
-2. **CLI gate** `wp buddynext bridge-status` walks the registry and prints installed / floor / tested / state per bridge. It exits non-zero when any bridge is below its floor; `--strict` also fails when a partner is ahead of `tested_version`. Run it in CI so bridges cannot silently fall behind as partners ship.
+1. **Integration Settings** (BuddyNext -> Integration Settings) shows one badge per integration: *Active*, *Update needed* (installed `< min_version`), or *Built for X* (the installed partner is a newer minor or major release than `tested_version` - informational; the partner is ahead of the bridge, which still works and is due a refresh). A patch release of the partner (1.8.3 to 1.8.6) shows no notice (`IntegrationRegistry::partner_ahead()`).
+2. **CLI gate** `wp buddynext bridge-status` walks the registry and prints installed / floor / tested / state per bridge. It exits non-zero when any bridge is below its floor; `--strict` also fails when a partner is ahead of `tested_version` by any release, patch included. Run it in CI so bridges cannot silently fall behind as partners ship.
 
 Current declared values (update the row when you re-verify a bridge against a new partner release):
 
 | Integration | Partner constant | `min_version` | `tested_version` |
 |---|---|---|---|
-| `media` | `MVS_VERSION` | 2.6.2 | 2.6.2 |
+| `media` | `MVS_VERSION` | 2.6.2 | 2.7.0 |
 | `gamification` | `WB_GAM_VERSION` | 1.6.3 | 1.7.0 |
 | `careerboard` | `WCB_VERSION` | 1.4.3 | 1.8.6 |
 | `learnomy` | `LEARNOMY_VERSION` | 1.9.4 | 2.4.1 |
-| `eventonomy` | `EVENTONOMY_VERSION` | 1.6.0 | 1.8.0 |
+| `eventonomy` | `EVENTONOMY_VERSION` | 1.6.0 | 2.0.0 |
 | `jetonomy` | `JETONOMY_VERSION` | 2.1.0 (the whole bridge is off below it) | 2.1.0 |
-| `listora` | `WB_LISTORA_VERSION` | (none) | 1.9.0 |
+| `listora` | `WB_LISTORA_VERSION` | (none) | 2.1.1 |
 | `blog` | `BUDDYPRESS_MEMBER_BLOG_VERSION` | (none) | 4.5.3 |
 
 ## Product icons

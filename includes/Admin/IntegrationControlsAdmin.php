@@ -140,7 +140,7 @@ class IntegrationControlsAdmin {
 					$bn_floor     = (string) ( $entry['min_version'] ?? '' );
 					$bn_tested    = (string) ( $entry['tested_version'] ?? '' );
 					$bn_stale     = ( '' !== $bn_floor && '' !== $bn_version && version_compare( $bn_version, $bn_floor, '<' ) );
-					$bn_behind    = ( ! $bn_stale && '' !== $bn_tested && '' !== $bn_version && version_compare( $bn_version, $bn_tested, '>' ) );
+					$bn_behind    = ! $bn_stale && \BuddyNext\Integrations\IntegrationRegistry::partner_ahead( $bn_version, $bn_tested );
 					$bn_needs     = \BuddyNext\Integrations\IntegrationRegistry::features_needing_update( $entry );
 					$bn_unavail   = array_filter( (array) ( $entry['subtabs_unavailable'] ?? array() ) );
 					$bn_companion = \BuddyNext\Integrations\CompanionRegistry::for_integration( $key );
