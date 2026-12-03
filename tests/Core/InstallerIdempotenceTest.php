@@ -62,7 +62,6 @@ class InstallerIdempotenceTest extends WP_UnitTestCase {
 		$this->converge_schema_for_real();
 
 		$schema = new ReflectionMethod( Installer::class, 'schema' );
-		$schema->setAccessible( true );
 		$tables = (array) $schema->invoke( null, $wpdb->prefix, $wpdb->get_charset_collate() );
 
 		$this->assertNotEmpty( $tables, 'the schema must actually declare tables' );

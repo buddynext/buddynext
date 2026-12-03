@@ -64,7 +64,6 @@ class SpaceInviteLinkFlowTest extends \WP_Test_REST_TestCase {
 	 */
 	private function arrive_with( string $token ): bool {
 		$dead = new \ReflectionProperty( SpaceInviteLinkService::class, 'dead_link_space' );
-		$dead->setAccessible( true );
 		$dead->setValue( null, 0 );
 
 		$_GET['invite'] = $token;

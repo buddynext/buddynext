@@ -34,7 +34,6 @@ class DeactivationCancelTest extends WP_UnitTestCase {
 		// deactivation, so the deactivation request often runs the hybrid store,
 		// whose group cancel is one row at a time.
 		$prop = new \ReflectionProperty( \ActionScheduler_Store::class, 'store' );
-		$prop->setAccessible( true );
 		$was = $prop->getValue();
 		$prop->setValue( null, new \ActionScheduler_HybridStore() );
 

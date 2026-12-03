@@ -306,7 +306,6 @@ class BlogPostListenerTest extends \WP_UnitTestCase {
 	 */
 	public function test_queueing_a_batch_twice_leaves_one_pending_job(): void {
 		$resync = new \ReflectionMethod( BlogPostListener::class, 'queue_resync' );
-		$resync->setAccessible( true );
 
 		BlogPostListener::queue_crop_batch( 77, 1 );
 		BlogPostListener::queue_crop_batch( 77, 1 );

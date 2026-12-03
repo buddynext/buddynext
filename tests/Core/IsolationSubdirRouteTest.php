@@ -29,7 +29,6 @@ class IsolationSubdirRouteTest extends WP_UnitTestCase {
 	public static function set_up_before_class(): void {
 		parent::set_up_before_class();
 		$ref = new \ReflectionMethod( Installer::class, 'mu_plugin_content' );
-		$ref->setAccessible( true );
 		$content = (string) $ref->invoke( null );
 
 		// Extract the matcher function verbatim, from its declaration to the top-level

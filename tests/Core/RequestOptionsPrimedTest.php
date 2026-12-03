@@ -78,7 +78,6 @@ class RequestOptionsPrimedTest extends \WP_UnitTestCase {
 		add_filter( 'buddynext_integrations', $register );
 		$registry = \BuddyNext\Integrations\IntegrationRegistry::instance();
 		$resolved = new \ReflectionProperty( $registry, 'resolved' );
-		$resolved->setAccessible( true );
 		$resolved->setValue( $registry, null );
 		wp_cache_delete( 'notoptions', 'options' );
 

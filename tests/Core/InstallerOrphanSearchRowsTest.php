@@ -95,7 +95,6 @@ class InstallerOrphanSearchRowsTest extends WP_UnitTestCase {
 		$this->seed_row( 'job', $gone );
 
 		$purge = new ReflectionMethod( Installer::class, 'maybe_purge_orphan_search_rows' );
-		$purge->setAccessible( true );
 		$purge->invoke( null );
 
 		foreach ( array( 'user' => $member, 'post' => $post_id, 'space' => $space_id ) as $type => $live ) {

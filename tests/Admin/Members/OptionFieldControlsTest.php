@@ -56,7 +56,6 @@ class OptionFieldControlsTest extends \WP_UnitTestCase {
 	private function render_field( string $type, array $options, $value ): string {
 		$form   = new MemberEditForm();
 		$method = new \ReflectionMethod( MemberEditForm::class, 'render_flat_field_input' );
-		$method->setAccessible( true );
 
 		ob_start();
 		$method->invoke(

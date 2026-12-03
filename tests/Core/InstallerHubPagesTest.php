@@ -28,7 +28,6 @@ class InstallerHubPagesTest extends WP_UnitTestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		$ref = new \ReflectionProperty( HubRegistry::class, 'instance' );
-		$ref->setAccessible( true );
 		$ref->setValue( null, null );
 		CoreHubs::register( HubRegistry::instance() );
 		// Ensure a clean slate so create_hub_pages() actually creates pages.

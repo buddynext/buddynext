@@ -87,7 +87,6 @@ class SpaceFilesEmbedLinksTest extends \WP_UnitTestCase {
 
 	public function test_embed_loads_the_uploader_and_folder_module(): void {
 		$queue = new \ReflectionProperty( \WP_Script_Modules::class, 'queue' );
-		$queue->setAccessible( true );
 		$queue->setValue( wp_script_modules(), array() );
 
 		ob_start();

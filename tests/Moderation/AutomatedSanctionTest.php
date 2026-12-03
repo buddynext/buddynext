@@ -299,7 +299,6 @@ class AutomatedSanctionTest extends \WP_UnitTestCase {
 	 */
 	private function strengthen_from( array $stale, ?string $expires_at, ?int $duration_days, bool $hide ): bool {
 		$method = new \ReflectionMethod( ModerationService::class, 'strengthen_active_suspension' );
-		$method->setAccessible( true );
 		return (bool) $method->invoke( $this->service, $stale, 1, 'concurrent', $expires_at, $duration_days, $hide, 'suspend_user', array() );
 	}
 

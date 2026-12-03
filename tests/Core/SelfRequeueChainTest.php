@@ -21,7 +21,6 @@ class SelfRequeueChainTest extends WP_UnitTestCase {
 		\ActionScheduler::store()->log_execution( $running ); // Now in-progress, as inside the callback.
 
 		$enqueue = new \ReflectionMethod( JetonomyBridge::class, 'enqueue_anonymous_repair' );
-		$enqueue->setAccessible( true );
 		$enqueue->invoke( null );
 
 		$pending = as_get_scheduled_actions(

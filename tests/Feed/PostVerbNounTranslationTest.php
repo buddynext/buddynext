@@ -63,7 +63,6 @@ class PostVerbNounTranslationTest extends \WP_UnitTestCase {
 		$assets = new AssetService();
 		foreach ( array( 'i18n_feed' => 'buddynext/feed', 'i18n_spaces' => 'buddynext/spaces' ) as $method => $namespace ) {
 			$call = new \ReflectionMethod( AssetService::class, $method );
-			$call->setAccessible( true );
 			$call->invoke( $assets );
 			$this->assertSame( 'Plaatsen', wp_interactivity_state( $namespace )['i18n']['post'], "{$namespace} submit label." );
 		}

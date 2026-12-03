@@ -134,7 +134,6 @@ class HandleEmailDefaultTest extends \WP_UnitTestCase {
 
 		// The first nicename (jane-doe131) was never shown: it must not find her, yet nobody else may take it.
 		$router = new \ReflectionMethod( PageRouter::class, 'resolve_user' );
-		$router->setAccessible( true );
 		$this->assertNull( $router->invoke( new PageRouter(), 'jane-doe131' ), '/members/jane-doe131/ is a 404' );
 		$this->assertSame( $id, (int) $router->invoke( new PageRouter(), 'jane-doe' )->ID );
 		$this->assertSame( $id, (int) Handle::resolve( 'jane-doe' )->ID, '@jane-doe works' );

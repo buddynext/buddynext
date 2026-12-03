@@ -27,7 +27,6 @@ class DigestVisibilityTest extends \WP_UnitTestCase {
 	private function digest_ids( int $user_id ): array {
 		$cron = new CronService();
 		$m    = new \ReflectionMethod( $cron, 'fetch_unread_notifications' );
-		$m->setAccessible( true );
 		return array_map( static fn( array $r ): int => (int) $r['id'], $m->invoke( $cron, $user_id, 7, 'weekly' ) );
 	}
 

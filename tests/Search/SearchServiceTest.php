@@ -129,7 +129,6 @@ class SearchServiceTest extends \WP_UnitTestCase {
 	 */
 	private function decorate( array $item ): array {
 		$method = new \ReflectionMethod( $this->service, 'decorate_grouped_item' );
-		$method->setAccessible( true );
 
 		return $method->invoke( $this->service, $item, 'post' );
 	}

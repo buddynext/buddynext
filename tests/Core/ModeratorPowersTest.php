@@ -180,7 +180,6 @@ class ModeratorPowersTest extends WP_UnitTestCase {
 		$flag = function ( int $user ): bool {
 			wp_set_current_user( $user );
 			$method = new \ReflectionMethod( \BuddyNext\Core\AssetService::class, 'i18n_moderation' );
-			$method->setAccessible( true );
 			$method->invoke( ( new \ReflectionClass( \BuddyNext\Core\AssetService::class ) )->newInstanceWithoutConstructor() );
 			return (bool) ( wp_interactivity_state( 'buddynext/moderation' )['canSuspendForever'] ?? false );
 		};
@@ -266,7 +265,6 @@ class ModeratorPowersTest extends WP_UnitTestCase {
 	 */
 	private function reset_role_map(): void {
 		$memo = new \ReflectionProperty( \BuddyNext\Core\PermissionService::class, 'role_map_cache' );
-		$memo->setAccessible( true );
 		$memo->setValue( null, null );
 	}
 }

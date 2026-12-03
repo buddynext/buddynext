@@ -47,7 +47,6 @@ class RegistrationModeTest extends WP_UnitTestCase {
 	 */
 	public function test_wizard_saves_only_listed_modes(): void {
 		$method = new \ReflectionMethod( \BuddyNext\Onboarding\SetupWizard::class, 'reg_mode_from_post' );
-		$method->setAccessible( true );
 
 		$_POST['reg_mode'] = 'approval';
 		$this->assertSame( 'approval', $method->invoke( null ) );

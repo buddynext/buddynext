@@ -331,7 +331,6 @@ class DateDisplayModeTest extends WP_UnitTestCase {
 	 */
 	private function call_view_value( array $field, string $value ) {
 		$m = new \ReflectionMethod( \BuddyNext\Profile\ProfileService::class, 'view_value' );
-		$m->setAccessible( true );
 
 		return $m->invoke( null, $field, $value );
 	}

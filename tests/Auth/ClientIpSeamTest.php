@@ -132,7 +132,6 @@ class ClientIpSeamTest extends \WP_UnitTestCase {
 	private function oauth_limited( int $times ): bool {
 		$social = new SocialLogin();
 		$method = new \ReflectionMethod( SocialLogin::class, 'rate_limit' );
-		$method->setAccessible( true );
 		$throw = static function (): void {
 			throw new \RuntimeException( 'bailed' );
 		};

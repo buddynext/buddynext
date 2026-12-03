@@ -59,7 +59,6 @@ class ArticleImageTest extends \WP_UnitTestCase {
 		imagefilledrectangle( $img, 0, 0, $width - 1, $height - 1, (int) imagecolorallocate( $img, 40, 110, 200 ) );
 		imagefilledellipse( $img, intdiv( $width, 2 ), intdiv( $height, 2 ), intdiv( $width, 2 ), intdiv( $height, 2 ), (int) imagecolorallocate( $img, 230, 120, 40 ) );
 		'png' === $ext ? imagepng( $img, $file ) : imagejpeg( $img, $file, 80 );
-		imagedestroy( $img );
 		$this->files[] = $file;
 
 		return (int) self::factory()->attachment->create_upload_object( $file, $parent );
@@ -453,7 +452,6 @@ class ArticleImageTest extends \WP_UnitTestCase {
 		$this->clear_queue();
 
 		$step = new \ReflectionMethod( Installer::class, 'maybe_migrate_article_crops' );
-		$step->setAccessible( true );
 		$step->invoke( null, 77 );
 		$this->assertFalse( $this->queued( array( 0, 0 ) ), 'a current site queues nothing' );
 

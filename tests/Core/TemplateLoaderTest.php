@@ -273,7 +273,6 @@ class TemplateLoaderTest extends \WP_UnitTestCase {
 		$loader    = new TemplateLoader();
 		$reflector = new \ReflectionObject( $loader );
 		$prop      = $reflector->getProperty( 'templates_dir' );
-		$prop->setAccessible( true );
 		$prop->setValue( $loader, $dir );
 		return $loader;
 	}

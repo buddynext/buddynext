@@ -41,13 +41,10 @@ class AssetIsolationKeepHandlesTest extends WP_UnitTestCase {
 	private function isolate(): void {
 		$iso = new AssetIsolation();
 		$run = new \ReflectionMethod( $iso, 'isolate_classic' );
-		$run->setAccessible( true );
 
 		$prefixes = new \ReflectionMethod( $iso, 'allowed_prefixes' );
-		$prefixes->setAccessible( true );
 
 		$keep = new \ReflectionMethod( $iso, 'partner_keep_handles' );
-		$keep->setAccessible( true );
 
 		$run->invoke( $iso, wp_styles(), $prefixes->invoke( $iso ), 'wp_dequeue_style', $keep->invoke( $iso ) );
 	}
@@ -114,7 +111,6 @@ class AssetIsolationKeepHandlesTest extends WP_UnitTestCase {
 	public function test_no_partner_filter_means_no_keep_list(): void {
 		$iso  = new AssetIsolation();
 		$keep = new \ReflectionMethod( $iso, 'partner_keep_handles' );
-		$keep->setAccessible( true );
 
 		$this->assertSame( array(), $keep->invoke( $iso ) );
 	}
@@ -129,7 +125,6 @@ class AssetIsolationKeepHandlesTest extends WP_UnitTestCase {
 
 		$iso  = new AssetIsolation();
 		$keep = new \ReflectionMethod( $iso, 'partner_keep_handles' );
-		$keep->setAccessible( true );
 
 		$this->assertSame( array(), $keep->invoke( $iso ) );
 	}

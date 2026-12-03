@@ -29,7 +29,6 @@ class CoreHubRegressionTest extends WP_UnitTestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		$ref = new \ReflectionProperty( HubRegistry::class, 'instance' );
-		$ref->setAccessible( true );
 		$ref->setValue( null, null );
 		CoreHubs::register( HubRegistry::instance() );
 	}
@@ -44,7 +43,6 @@ class CoreHubRegressionTest extends WP_UnitTestCase {
 	 */
 	public function test_core_hub_templates_unchanged( string $hub, string $expected ): void {
 		$m = new \ReflectionMethod( PageRouter::class, 'resolve_hub_template' );
-		$m->setAccessible( true );
 		$this->assertSame( $expected, $m->invoke( new PageRouter(), $hub ) );
 	}
 

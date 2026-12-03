@@ -102,7 +102,6 @@ class DiscoverableMembersTest extends \WP_UnitTestCase {
 
 	public function test_the_random_fill_skips_hidden_members(): void {
 		$fill = new \ReflectionMethod( \BuddyNext\Sidebar\WidgetService::class, 'random_discovery_fill' );
-		$fill->setAccessible( true );
 		$ids = (array) $fill->invoke( null, $this->viewer, 50, array( $this->viewer ) );
 
 		$this->assertContains( $this->visible, $ids );

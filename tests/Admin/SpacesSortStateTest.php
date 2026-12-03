@@ -71,7 +71,6 @@ class SpacesSortStateTest extends \WP_UnitTestCase {
 	 */
 	private function render(): string {
 		$method = new \ReflectionMethod( Spaces::class, 'render_content' );
-		$method->setAccessible( true );
 		ob_start();
 		$method->invoke( $this->spaces );
 		return (string) ob_get_clean();

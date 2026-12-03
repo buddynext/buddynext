@@ -192,7 +192,6 @@ class FieldGovernanceTest extends \WP_UnitTestCase {
 	public function test_confirm_text_matches_name_or_delete(): void {
 		$manager = new ProfileFieldsManager();
 		$method  = new \ReflectionMethod( $manager, 'confirm_text_matches' );
-		$method->setAccessible( true );
 
 		$cases = array(
 			array( 'Education', true ),

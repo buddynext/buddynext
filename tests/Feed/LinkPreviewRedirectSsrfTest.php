@@ -141,7 +141,6 @@ class LinkPreviewRedirectSsrfTest extends WP_UnitTestCase {
 	 */
 	private function preview( string $url ) {
 		$method = new \ReflectionMethod( PostService::class, 'fetch_following_validated_redirects' );
-		$method->setAccessible( true );
 
 		return $method->invoke( null, $url );
 	}

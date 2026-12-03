@@ -31,7 +31,6 @@ class InstallerTrackingConsentTest extends WP_UnitTestCase {
 	 */
 	private function run_clear( int $stored_schema ): void {
 		$method = new ReflectionMethod( Installer::class, 'maybe_clear_unconsented_tracking' );
-		$method->setAccessible( true );
 		$method->invoke( null, $stored_schema );
 	}
 

@@ -1202,7 +1202,6 @@ class JetonomyBridgeTest extends \WP_UnitTestCase {
 		}
 
 		$method = new \ReflectionMethod( Installer::class, 'maybe_migrate_jetonomy_link_encoding' );
-		$method->setAccessible( true );
 		$method->invoke( null );
 
 		$fixed = $wpdb->get_row( $wpdb->prepare( "SELECT link_url, link_meta FROM {$wpdb->prefix}bn_posts WHERE id = %d", $ids[0] ) );
@@ -1494,7 +1493,6 @@ class JetonomyBridgeTest extends \WP_UnitTestCase {
 		$first  = $make( 'Lookup one' );
 		$second = $make( 'Lookup two' );
 		$lookup = new \ReflectionMethod( JetonomyBridge::class, 'space_id_for_forum' );
-		$lookup->setAccessible( true );
 
 		$this->assertSame( 0, $lookup->invoke( $this->bridge, 4242 ) );
 		$before = $wpdb->num_queries;

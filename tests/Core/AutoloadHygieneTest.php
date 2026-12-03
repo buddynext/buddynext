@@ -43,7 +43,6 @@ class AutoloadHygieneTest extends WP_UnitTestCase {
 	 */
 	private function run_migration(): void {
 		$m = new ReflectionMethod( Installer::class, 'maybe_fix_autoload' );
-		$m->setAccessible( true );
 		$m->invoke( null );
 	}
 

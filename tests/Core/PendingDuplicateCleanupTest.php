@@ -49,7 +49,6 @@ class PendingDuplicateCleanupTest extends WP_UnitTestCase {
 	 */
 	private function upgrade_from_77(): void {
 		$m = new \ReflectionMethod( Installer::class, 'maybe_migrate_pending_duplicates' );
-		$m->setAccessible( true );
 		$m->invoke( null, 77 );
 	}
 

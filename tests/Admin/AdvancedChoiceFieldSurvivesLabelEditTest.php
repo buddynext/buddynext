@@ -139,7 +139,6 @@ class AdvancedChoiceFieldSurvivesLabelEditTest extends WP_UnitTestCase {
 	 */
 	public function test_the_options_box_is_filled_from_the_choices_list(): void {
 		$render = new \ReflectionMethod( \BuddyNext\Admin\Members\ProfileFieldsManager::class, 'options_to_textarea' );
-		$render->setAccessible( true );
 
 		$this->assertSame( "en|English\nhi|Hindi", $render->invoke( new \BuddyNext\Admin\Members\ProfileFieldsManager(), self::LEGACY ) );
 	}
@@ -189,7 +188,6 @@ class AdvancedChoiceFieldSurvivesLabelEditTest extends WP_UnitTestCase {
 	 */
 	public function test_a_plain_list_still_saves_as_strings(): void {
 		$parse = new \ReflectionMethod( \BuddyNext\Admin\Members\ProfileFieldsManager::class, 'parse_options_textarea' );
-		$parse->setAccessible( true );
 
 		$this->assertSame( array( 'Red', 'Blue' ), $parse->invoke( new \BuddyNext\Admin\Members\ProfileFieldsManager(), "Red\r\nBlue" ) );
 	}
