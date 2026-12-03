@@ -1185,7 +1185,7 @@ class ConnectionService {
 	 * as the graph shape changes, and it rides the existing per-member version keys — no new
 	 * invalidation path to keep in sync (which is its own class of bug).
 	 *
-	 * @param int $user_a First user.
+	 * @param int $user_a First user, the viewer: members hidden from them are not counted.
 	 * @param int $user_b Second user.
 	 * @return int
 	 */
@@ -1196,12 +1196,18 @@ class ConnectionService {
 
 		global $wpdb;
 
-		$cache_key = "mutual_count_{$user_a}_{$user_b}_v" . CacheService::last_changed( self::CACHE_GROUP, "conn:{$user_a}" ) . '_' . CacheService::last_changed( self::CACHE_GROUP, "conn:{$user_b}" );
+		// $user_a is the viewer: a mutual hidden from them is not counted, so the
+		// number matches mutual_connections(). The hidden set is in the key because a
+		// block, suspension or shadow ban does not touch the connection versions.
+		$privacy   = buddynext_service( 'privacy' );
+		$hidden    = $privacy->hidden_members_where( 'ca.uid', $user_a );
+		$cache_key = "mutual_count_{$user_a}_{$user_b}_v" . CacheService::last_changed( self::CACHE_GROUP, "conn:{$user_a}" ) . '_' . CacheService::last_changed( self::CACHE_GROUP, "conn:{$user_b}" ) . '_h' . md5( implode( ',', $privacy->hidden_member_ids( $user_a ) ) );
 		$cached    = wp_cache_get( $cache_key, self::CACHE_GROUP );
 		if ( false !== $cached ) {
 			return (int) $cached;
 		}
 
+		// $hidden is a prepared fragment from PrivacyService.
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$count = (int) $wpdb->get_var(
 			$wpdb->prepare(
@@ -1215,7 +1221,7 @@ class ConnectionService {
 				       FROM {$wpdb->prefix}bn_connections
 				      WHERE ( requester_id = %d OR recipient_id = %d ) AND status = 'accepted'
 				 ) cb ON cb.uid = ca.uid
-				 WHERE ca.uid NOT IN ( %d, %d )",
+				 WHERE ca.uid NOT IN ( %d, %d ){$hidden}",
 				$user_a,
 				$user_a,
 				$user_a,

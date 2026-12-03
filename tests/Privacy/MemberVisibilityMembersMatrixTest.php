@@ -354,7 +354,8 @@ class MemberVisibilityMembersMatrixTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * S:social.mutual - A as a mutual connection of the viewer and a peer.
+	 * S:social.mutual - A as a mutual connection of the viewer and a peer: the list,
+	 * the batch, the directory card and the mutual count all agree.
 	 *
 	 * @return void
 	 */
@@ -375,6 +376,8 @@ class MemberVisibilityMembersMatrixTest extends WP_UnitTestCase {
 				$list        = in_array( $author, $connections->mutual_connections( $viewer_id, $ctx['peer'] ), true );
 				$batch       = in_array( $author, $connections->mutual_ids_for( $viewer_id, array( $ctx['peer'] ) )[ $ctx['peer'] ] ?? array(), true );
 				$card        = in_array( $author, ( new \BuddyNext\Profile\MemberDirectoryService() )->mutual_peers_for_page( $viewer_id, array( $ctx['peer'] ) )[ $ctx['peer'] ] ?? array(), true );
+				// The "N mutual" count (profile header, REST total) must agree with the list.
+				\PHPUnit\Framework\Assert::assertSame( $list, $connections->mutual_count( $viewer_id, $ctx['peer'] ) > 0, 'S:social.mutual: the mutual count disagrees with the list' );
 				return $list && $batch && $card;
 			},
 			array( 'viewer', 'moderator' )
