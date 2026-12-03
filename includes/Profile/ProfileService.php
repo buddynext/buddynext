@@ -2879,27 +2879,9 @@ class ProfileService {
 		// Two columns, not one column plus a filter, because the anonymous query then never even
 		// NAMES content_members — the privacy boundary is structural instead of conditional, and
 		// there is no flag left to get wrong.
-		// A group the member's plan locks is hidden from every other viewer (get_profile()), so its
-		// values must not make them findable either. Same filter, same owner; a plan change re-runs
-		// this method (Pro fires buddynext_index_user), so nothing waits for a full reindex.
-		$locked_keys = array();
-		foreach ( $this->get_fields() as $group ) {
-			$group_key = (string) ( $group['group_key'] ?? '' );
-			/** This filter is documented in ProfileService::get_profile(). */
-			if ( '' === $group_key || ! empty( $group['is_system'] ) || ! (bool) apply_filters( 'buddynext_profile_group_locked', false, $group_key, $user_id ) ) {
-				continue;
-			}
-			foreach ( (array) ( $group['fields'] ?? array() ) as $locked_field ) {
-				$locked_keys[ 'bn_field_' . sanitize_key( (string) ( $locked_field['field_key'] ?? '' ) ) ] = true;
-			}
-		}
-
 		$directory = buddynext_service( 'member_directory' );
 		if ( is_object( $directory ) && method_exists( $directory, 'searchable_mirror_keys' ) ) {
 			foreach ( $directory->searchable_mirror_keys() as $mirror_key ) {
-				if ( isset( $locked_keys[ (string) $mirror_key ] ) ) {
-					continue;
-				}
 				$mirror_val = (string) get_user_meta( $user_id, (string) $mirror_key, true );
 				if ( '' !== $mirror_val ) {
 					$parts[] = $mirror_val;
