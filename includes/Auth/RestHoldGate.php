@@ -112,29 +112,61 @@ final class RestHoldGate implements ListenerInterface {
 	/**
 	 * Refuse a suspended member enrolling themselves in a Learnomy course.
 	 *
-	 * Only a self-enrol is refused: the enrollee is the person acting, through a
-	 * self-service source (a free course, their membership plan, a Space joined by
-	 * code). Suspension is checked directly, not through current_member_is_held():
-	 * Learnomy's enrol link is a GET, which that write-only rule lets through. Paid
-	 * and admin sources go through: refusing after payment is worse, and the order
-	 * and refund flow owns money; an instructor or admin may enrol anyone.
+	 * Deny by default once the enrollee is the person acting and is suspended:
+	 * every source is refused except the trusted ones an admin or integration
+	 * uses (manual, grant, provision, lti), and a purchase or subscription that
+	 * Learnomy recorded as paid (refusing after payment is worse; the order and
+	 * refund flow owns money). A free checkout records a zero-amount purchase, so
+	 * it counts as self-service. Suspension is checked directly, not through
+	 * current_member_is_held(): Learnomy's enrol link is a GET, which that
+	 * write-only rule lets through. Someone else acting (an instructor, an admin,
+	 * a gateway webhook with no session) is never refused here.
 	 *
 	 * @param mixed  $can_enroll True, or an earlier WP_Error refusal (kept).
 	 * @param int    $user_id    The member being enrolled.
-	 * @param int    $course_id  Course (unused).
+	 * @param int    $course_id  Course.
 	 * @param string $source     Learnomy enrolment source.
 	 * @return mixed
 	 */
-	public function refuse_suspended_enrolment( $can_enroll, $user_id = 0, $course_id = 0, $source = '' ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundBeforeLastUsed
+	public function refuse_suspended_enrolment( $can_enroll, $user_id = 0, $course_id = 0, $source = '' ) {
 		$user_id = (int) $user_id;
 		if ( is_wp_error( $can_enroll ) || ! $can_enroll || $user_id <= 0 || get_current_user_id() !== $user_id
-			|| ! in_array( (string) $source, array( 'free', 'membership', 'space' ), true ) ) {
+			|| $this->is_site_admin( $user_id ) || ! $this->is_suspended( $user_id )
+			|| in_array( (string) $source, array( 'manual', 'grant', 'provision', 'lti' ), true )
+			|| $this->learnomy_recorded_payment( $user_id, (int) $course_id, (string) $source ) ) {
 			return $can_enroll;
 		}
-		if ( ! $this->is_site_admin( $user_id ) && $this->is_suspended( $user_id ) ) {
-			return \BuddyNext\Moderation\ModerationService::suspension_error( __( 'Your account is suspended, so you cannot enrol in courses right now.', 'buddynext' ) );
+
+		return \BuddyNext\Moderation\ModerationService::suspension_error( __( 'Your account is suspended, so you cannot enrol in courses right now.', 'buddynext' ) );
+	}
+
+	/**
+	 * Whether Learnomy holds a paid record for this enrolment: the latest completed
+	 * course sale for a purchase, or an active course subscription, above zero.
+	 *
+	 * @param int    $user_id   Member.
+	 * @param int    $course_id Course.
+	 * @param string $source    Enrolment source.
+	 * @return bool
+	 */
+	private function learnomy_recorded_payment( int $user_id, int $course_id, string $source ): bool {
+		if ( 'purchase' === $source && class_exists( '\Learnomy\Models\Transaction' ) ) {
+			// The latest completed sale for the course: a pending order is not paid, a free checkout is 0.
+			foreach ( \Learnomy\Models\Transaction::get_for_user_courses( $user_id, array( $course_id ), 5 ) as $txn ) {
+				if ( 'completed' === (string) ( $txn->status ?? '' ) && empty( $txn->refund_of ) ) {
+					return (float) ( $txn->amount ?? 0 ) > 0;
+				}
+			}
+			return false;
 		}
-		return $can_enroll;
+		if ( 'subscription' === $source && class_exists( '\Learnomy\Models\Subscription' ) ) {
+			foreach ( \Learnomy\Models\Subscription::get_active_for_user( $user_id ) as $sub ) {
+				if ( (int) ( $sub->course_id ?? 0 ) === $course_id && (float) ( $sub->amount ?? 0 ) > 0 ) {
+					return true;
+				}
+			}
+		}
+		return false;
 	}
 
 	/**

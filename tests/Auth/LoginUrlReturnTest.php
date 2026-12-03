@@ -23,10 +23,31 @@ class LoginUrlReturnTest extends \WP_UnitTestCase {
 	 *
 	 * @return void
 	 */
-	public function tear_down(): void {
+	/**
+	 * REQUEST_URI before the test.
+	 *
+	 * @var string|null
+	 */
+	private ?string $saved_uri = null;
+
+	/**
+	 * Remember REQUEST_URI.
+	 *
+	 * @return void
+	 */
+	public function set_up(): void {
+		parent::set_up();
+		$this->saved_uri = isset( $_SERVER['REQUEST_URI'] ) ? (string) $_SERVER['REQUEST_URI'] : null;
+	}
+
+		public function tear_down(): void {
 		$GLOBALS['wp']->request = '';
 		set_query_var( 'bn_hub', '' );
-		unset( $_GET['redirect_to'], $_SERVER['REQUEST_URI'] );
+		unset( $_GET['redirect_to'] );
+		$_SERVER['REQUEST_URI'] = $this->saved_uri;
+		if ( null === $this->saved_uri ) {
+			unset( $_SERVER['REQUEST_URI'] );
+		}
 		set_current_screen( 'front' );
 		parent::tear_down();
 	}

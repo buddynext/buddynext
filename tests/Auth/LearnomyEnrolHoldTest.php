@@ -93,17 +93,41 @@ class LearnomyEnrolHoldTest extends \WP_UnitTestCase {
 	}
 
 	/**
-	 * A suspended buyer whose paid order completes in their own request is still enrolled:
-	 * refusing after payment is worse, money paths belong to the order and refund flow.
+	 * Deny by default: every self-service or unknown source is refused for a suspended member,
+	 * including a purchase or subscription with no paid record (a free checkout).
 	 *
 	 * @return void
 	 */
-	public function test_a_suspended_buyers_paid_enrolment_goes_through(): void {
+	public function test_a_suspended_member_is_refused_on_every_untrusted_source(): void {
 		$member = $this->suspended();
 		wp_set_current_user( $member );
-		foreach ( array( 'purchase', 'subscription', 'grant' ) as $source ) {
+		foreach ( array( 'learning_path', 'cohort', 'purchase', 'subscription', 'a_future_source' ) as $source ) {
+			$this->assertWPError( apply_filters( 'learnomy_pre_enroll', true, $member, 7, $source ), $source );
+		}
+	}
+
+	/**
+	 * The trusted sources (an admin or integration acting) go through even in the member's own request.
+	 *
+	 * @return void
+	 */
+	public function test_trusted_sources_go_through(): void {
+		$member = $this->suspended();
+		wp_set_current_user( $member );
+		foreach ( array( 'manual', 'grant', 'provision', 'lti' ) as $source ) {
 			$this->assertTrue( apply_filters( 'learnomy_pre_enroll', true, $member, 7, $source ), $source );
 		}
+	}
+
+	/**
+	 * A gateway webhook runs with no session: the actor is not the enrollee, so it goes through.
+	 *
+	 * @return void
+	 */
+	public function test_a_webhook_purchase_goes_through(): void {
+		$member = $this->suspended();
+		wp_set_current_user( 0 );
+		$this->assertTrue( apply_filters( 'learnomy_pre_enroll', true, $member, 7, 'purchase' ) );
 	}
 
 	/**

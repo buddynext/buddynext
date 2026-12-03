@@ -4234,7 +4234,7 @@ class PageRouter {
 		if ( '' === $url ) {
 			// Absolute, on the site's own host (never the Host header), with the
 			// request's query string so every filter survives.
-			$query = (string) wp_parse_url( (string) add_query_arg( array() ), PHP_URL_QUERY );
+			$query = isset( $_SERVER['REQUEST_URI'] ) ? (string) wp_parse_url( (string) add_query_arg( array() ), PHP_URL_QUERY ) : ''; // No request URI under CLI or cron.
 			$url   = self::current_url() . ( '' !== $query ? '?' . $query : '' );
 		}
 		$url = (string) preg_replace( '~/page/\d+/?(?=[?#]|$)~', '/', remove_query_arg( 'paged', $url ) );
