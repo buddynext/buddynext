@@ -19,6 +19,8 @@ use BuddyNext\Profile\HandleRepair;
  *
  * @covers \BuddyNext\Profile\Handle::default_for
  * @covers \BuddyNext\Profile\Handle::on_user_register
+ * @covers \BuddyNext\Profile\Handle::apply_default
+ * @covers \BuddyNext\Profile\Handle::linked_previous_owner
  * @covers \BuddyNext\Profile\HandleRepair::rename_email_shaped
  */
 class HandleEmailDefaultTest extends \WP_UnitTestCase {
@@ -85,10 +87,12 @@ class HandleEmailDefaultTest extends \WP_UnitTestCase {
 		$this->assertSame( 'jane-parker', $handle );
 		$this->assertStringNotContainsString( 'private77', $handle );
 		$this->assertStringNotContainsString( 'private77', PageRouter::profile_url( $id ) );
-		// The default is not a member's choice, and the address never became an old handle.
+		// The default is not a member's choice. The address slug stays reserved but finds nobody.
 		$this->assertSame( '', (string) get_user_meta( $id, 'bn_profile_slug', true ) );
-		$this->assertSame( array(), Handle::history( $id ) );
+		$this->assertContains( 'jp-private77example-com', Handle::history( $id ) );
 		$this->assertNull( Handle::resolve( 'jp-private77example-com' ) );
+		$this->assertNull( Handle::linked_previous_owner( 'jp-private77example-com' ) );
+		$this->assertFalse( PageRouter::is_slug_available( 'jp-private77example-com', (int) self::factory()->user->create() ) );
 	}
 
 	public function test_new_email_login_without_a_name_falls_back_to_user_id(): void {
@@ -98,10 +102,45 @@ class HandleEmailDefaultTest extends \WP_UnitTestCase {
 		$this->assertSame( 'user-' . $id, get_userdata( $id )->user_nicename );
 	}
 
-	public function test_a_name_equal_to_the_local_part_is_not_used(): void {
-		$id = $this->make( 'janeparker@example.com', array( 'display_name' => 'janeparker' ) );
+	public function test_a_name_equal_to_the_local_part_is_used(): void {
+		// Owner decision 2026-12-03: the member's own name wins even when it matches the local part.
+		$id = $this->make( 'jane.doe@company.com', array( 'display_name' => 'Jane Doe' ) );
+
+		$this->assertSame( 'jane-doe', get_userdata( $id )->user_nicename );
+	}
+
+	public function test_a_display_name_that_is_the_address_is_not_used(): void {
+		$id = $this->make( 'addr.name@example.com', array( 'display_name' => 'addr.name@example.com' ) );
 
 		$this->assertSame( 'user-' . $id, get_userdata( $id )->user_nicename );
+	}
+
+	public function test_buddynext_signup_gets_the_name_never_the_local_part(): void {
+		update_option( 'users_can_register', 1 );
+		$id = ( new \BuddyNext\Auth\RegistrationService() )->create(
+			array(
+				'email'        => 'jane.doe131@gmail.com',
+				'password'     => wp_generate_password( 16 ),
+				'name'         => 'Jane Doe',
+				'terms_agreed' => true,
+			)
+		);
+		$this->assertIsInt( $id );
+
+		$user = get_userdata( $id );
+		$this->assertSame( 'jane-doe131', $user->user_login, 'The login stays the local part.' );
+		$this->assertSame( 'jane-doe', PageRouter::member_handle( $id ) );
+		$this->assertStringNotContainsString( 'doe131', PageRouter::profile_url( $id ) );
+	}
+
+	public function test_a_handle_that_cannot_be_had_falls_back_to_user_id(): void {
+		$holder = $this->make( 'holder@example.com', array( 'display_name' => 'Taken Name' ) );
+		$id     = $this->make( 'second@example.com', array( 'display_name' => 'Other Person' ) );
+
+		$this->assertSame( 'taken-name', get_userdata( $holder )->user_nicename );
+		$this->assertTrue( Handle::apply_default( $id, 'taken-name' ) );
+		$this->assertSame( 'user-' . $id, get_userdata( $id )->user_nicename );
+		$this->assertSame( '', (string) get_user_meta( $id, 'bn_profile_slug', true ) );
 	}
 
 	public function test_two_members_with_one_name_get_distinct_handles(): void {
@@ -127,8 +166,43 @@ class HandleEmailDefaultTest extends \WP_UnitTestCase {
 
 		$this->assertSame( 'olive-member', get_userdata( $id )->user_nicename );
 		$this->assertSame( '', (string) get_user_meta( $id, 'bn_profile_slug', true ) );
+		// Kept so nobody else takes it, but an address typed into a URL finds nobody.
 		$this->assertContains( $legacy, Handle::history( $id ) );
-		$this->assertSame( $id, (int) Handle::resolve( $legacy )->ID );
+		$this->assertNull( Handle::resolve( $legacy ) );
+		$this->assertNull( Handle::linked_previous_owner( $legacy ) );
+		$this->assertFalse( PageRouter::is_slug_available( $legacy, (int) self::factory()->user->create() ) );
+	}
+
+	public function test_an_ordinary_old_handle_still_resolves(): void {
+		$id = (int) self::factory()->user->create( array( 'user_login' => 'renamer' ) );
+		$this->assertTrue( Handle::set( $id, 'first-pick' ) );
+		$this->assertTrue( Handle::set( $id, 'second-pick' ) );
+
+		$this->assertSame( $id, (int) Handle::resolve( 'first-pick' )->ID );
+		$this->assertSame( $id, (int) Handle::linked_previous_owner( 'first-pick' )->ID );
+	}
+
+	public function test_upgrade_skips_a_member_who_chose_a_handle_after_the_scan(): void {
+		$a = $this->make( 'scan.first@example.com', array( 'display_name' => 'Scan First' ) );
+		$b = $this->make( 'scan.second@example.com', array( 'display_name' => 'Scan Second' ) );
+		$this->legacy_nicename( $a );
+		$legacy_b = $this->legacy_nicename( $b );
+
+		// While A is being renamed (after the scan read B), B picks a handle.
+		$pick = static function ( $meta_id, $user_id, $key ) use ( $a, $b ) {
+			if ( $a === (int) $user_id && 'bn_profile_slug' === $key ) {
+				update_user_meta( $b, 'bn_profile_slug', 'b-chose-this' );
+			}
+		};
+		add_action( 'added_user_meta', $pick, 10, 3 );
+		add_action( 'updated_user_meta', $pick, 10, 3 );
+		( new HandleRepair() )->rename_email_shaped( $a - 1 );
+		remove_action( 'added_user_meta', $pick, 10 );
+		remove_action( 'updated_user_meta', $pick, 10 );
+
+		$this->assertSame( 'scan-first', get_userdata( $a )->user_nicename );
+		$this->assertSame( $legacy_b, get_userdata( $b )->user_nicename );
+		$this->assertSame( 'b-chose-this', (string) get_user_meta( $b, 'bn_profile_slug', true ) );
 	}
 
 	public function test_upgrade_leaves_a_handle_the_member_chose(): void {

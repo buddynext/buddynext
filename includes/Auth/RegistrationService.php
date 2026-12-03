@@ -85,6 +85,26 @@ class RegistrationService {
 	}
 
 	/**
+	 * Give a member whose login we built from their email a name-based handle.
+	 *
+	 * The login stays the local part (they can sign in with it); the public
+	 *
+	 * @handle and profile URL are their name, or user-{id} when they gave none,
+	 * so neither shows any part of the address (card 10553074955).
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param int $user_id New member.
+	 * @return void
+	 */
+	private static function give_name_handle( int $user_id ): void {
+		$user = get_userdata( $user_id );
+		if ( $user instanceof \WP_User ) {
+			\BuddyNext\Profile\Handle::apply_default( $user_id, \BuddyNext\Profile\Handle::name_default( $user ) );
+		}
+	}
+
+	/**
 	 * Create a member from validated signup data.
 	 *
 	 * Callers MUST have already cleared RegistrationPolicy::check_access(). The owner's
@@ -113,7 +133,8 @@ class RegistrationService {
 		// Now every door behaves like the good one. When no username is supplied we derive
 		// it; the owner can still ask for one explicitly (buddynext_reg_ask_username) if
 		// their community wants handles chosen at the door.
-		if ( '' === trim( (string) ( $data['user_login'] ?? '' ) ) ) {
+		$derived_login = '' === trim( (string) ( $data['user_login'] ?? '' ) );
+		if ( $derived_login ) {
 			$data['user_login'] = self::unique_login( (string) ( $data['email'] ?? '' ) );
 		}
 
@@ -217,6 +238,10 @@ class RegistrationService {
 		}
 		$user_id = (int) $user_id;
 
+		if ( $derived_login ) {
+			self::give_name_handle( $user_id );
+		}
+
 		$this->redeem_invite( $user_id, $invite );
 		$this->redeem_pending_space_invites( $user_id );
 
@@ -302,6 +327,7 @@ class RegistrationService {
 		}
 		$user_id = (int) $user_id;
 
+		self::give_name_handle( $user_id );
 		AuthController::mark_password_generated( $user_id );
 		$this->redeem_pending_space_invites( $user_id );
 

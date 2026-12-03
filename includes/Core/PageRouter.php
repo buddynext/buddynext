@@ -4894,8 +4894,8 @@ class PageRouter {
 		// 4. A handle this member used before. Nobody else can take it
 		// (is_slug_available()), and mentions already resolve it (Handle::resolve()),
 		// so the old profile address keeps reaching the same person, as the Handle
-		// field promises.
-		return \BuddyNext\Profile\Handle::previous_owner( $slug );
+		// field promises - unless it was built from their email address.
+		return \BuddyNext\Profile\Handle::linked_previous_owner( $slug );
 	}
 
 	/**

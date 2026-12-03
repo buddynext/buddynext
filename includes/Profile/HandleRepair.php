@@ -37,6 +37,12 @@ final class HandleRepair {
 	private const RENAME_BATCH = 50;
 
 	/**
+	 * Seconds one upgrade batch may run before it stops and the chain resumes
+	 * after the last member it reached.
+	 */
+	private const TIME_BUDGET = 20;
+
+	/**
 	 * Transient the Members screen caches the count in.
 	 */
 	public const COUNT_CACHE = 'bn_unmentionable_handles';
@@ -303,12 +309,16 @@ final class HandleRepair {
 	 * Only members who never chose a handle: a handle a member set is kept in
 	 * bn_profile_slug (Handle::set() writes it, Handle::reset() removes it), so an
 	 * empty value means the handle is still the default core derived from the
-	 * login. Each rename is Handle::reset(), which keeps the old handle in the
-	 * history so old links and mentions still reach the member.
+	 * login. Each member is re-read just before the rename, so one who chose a
+	 * handle since the scan is left alone. Each rename is Handle::apply_default(),
+	 * which keeps the old handle in the history (reserved, and never answering a
+	 * lookup because it is built from the address).
 	 *
-	 * Keyset over wp_users.ID: at most CHUNK rows scanned and RENAME_BATCH renamed
-	 * per call, so the upgrade job holds at any member count (measured: the scan is
-	 * ~2 ms per batch at 100k members; see UserCleanupListener::on_repair_leftovers()).
+	 * Keyset over wp_users.ID: at most CHUNK rows scanned, RENAME_BATCH renamed
+	 * and TIME_BUDGET seconds per call, so the upgrade job holds at any member
+	 * count (measured: the scan is ~2 ms per batch at 100k members); a batch that
+	 * stops early returns the last member reached, and
+	 * UserCleanupListener::on_repair_leftovers() queues the rest.
 	 *
 	 * @since 1.3.1
 	 *
@@ -336,26 +346,35 @@ final class HandleRepair {
 		);
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 
-		$out = array(
+		$out     = array(
 			'last'    => 0,
 			'changes' => array(),
 			'skips'   => array(),
 		);
+		$started = microtime( true );
 		foreach ( $rows as $row ) {
 			$user_id     = (int) $row['ID'];
-			$from        = (string) $row['user_nicename'];
 			$out['last'] = $user_id;
-			if ( ! Handle::is_email_derived( $from, (string) $row['user_login'], (string) $row['user_email'] ) ) {
+			if ( ! Handle::is_email_derived( (string) $row['user_nicename'], (string) $row['user_login'], (string) $row['user_email'] ) ) {
 				continue;
 			}
 
+			// Re-read: the member may have chosen a handle since the scan.
+			clean_user_cache( $user_id );
 			$user = get_userdata( $user_id );
-			$to   = $user instanceof \WP_User ? Handle::default_for( $user ) : '';
-			if ( '' === $to || $to === $from ) {
+			if ( ! $user instanceof \WP_User
+				|| '' !== (string) get_user_meta( $user_id, 'bn_profile_slug', true )
+				|| ! Handle::is_email_derived( (string) $user->user_nicename, (string) $user->user_login, (string) $user->user_email ) ) {
 				continue;
 			}
 
-			$result = $dry_run ? true : Handle::reset( $user_id );
+			$from   = (string) $user->user_nicename;
+			$to     = Handle::default_for( $user );
+			$result = ( $dry_run || $to === $from ) ? true : Handle::apply_default( $user_id, $to );
+			if ( ! $dry_run && ! is_wp_error( $result ) ) {
+				$fresh = get_userdata( $user_id );
+				$to    = $fresh instanceof \WP_User ? (string) $fresh->user_nicename : $to;
+			}
 			if ( is_wp_error( $result ) ) {
 				$out['skips'][] = array(
 					'id'     => $user_id,
@@ -364,12 +383,14 @@ final class HandleRepair {
 				);
 				continue;
 			}
-			$out['changes'][] = array(
-				'id'   => $user_id,
-				'from' => $from,
-				'to'   => $to,
-			);
-			if ( count( $out['changes'] ) >= self::RENAME_BATCH ) {
+			if ( $to !== $from ) {
+				$out['changes'][] = array(
+					'id'   => $user_id,
+					'from' => $from,
+					'to'   => $to,
+				);
+			}
+			if ( count( $out['changes'] ) >= self::RENAME_BATCH || microtime( true ) - $started >= self::TIME_BUDGET ) {
 				break;
 			}
 		}

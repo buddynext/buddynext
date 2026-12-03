@@ -393,7 +393,7 @@ final class Handle {
 		// every mention and link written before the rename — and because
 		// is_slug_available() refuses a used handle to everyone else, an old
 		// mention can never start pointing at a different person.
-		$previous_owner = self::previous_owner( $handle );
+		$previous_owner = self::linked_previous_owner( $handle );
 		if ( $previous_owner instanceof \WP_User ) {
 			return $previous_owner;
 		}
@@ -606,9 +606,7 @@ final class Handle {
 	 *
 	 * A username that is an email address is never used: core would publish
 	 * jane-doeexample-com in every profile URL and mention, which is the address.
-	 * Such a member gets their display name, then first and last name, then
-	 * user-{id} - and no candidate that is itself the address or its local part
-	 * (core copies the login into display_name when no name is given).
+	 * Such a member gets name_handle() instead.
 	 *
 	 * @since 1.3.0
 	 * @since 1.3.1 Email usernames get a name-based handle.
@@ -624,17 +622,56 @@ final class Handle {
 			return true === self::validate( $safe ) ? $safe : 'user-' . (int) $user->ID;
 		}
 
+		return self::name_default( $user );
+	}
+
+	/**
+	 * The name-based handle for a member: name_handle() over their display name,
+	 * then first and last name.
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param \WP_User $user Member.
+	 * @return string
+	 */
+	public static function name_default( \WP_User $user ): string {
 		$user_id = (int) $user->ID;
-		$names   = array(
-			(string) $user->display_name,
-			trim( get_user_meta( $user_id, 'first_name', true ) . ' ' . get_user_meta( $user_id, 'last_name', true ) ),
+
+		return self::name_handle(
+			array(
+				(string) $user->display_name,
+				trim( get_user_meta( $user_id, 'first_name', true ) . ' ' . get_user_meta( $user_id, 'last_name', true ) ),
+			),
+			(string) $user->user_login,
+			(string) $user->user_email,
+			$user_id
 		);
+	}
+
+	/**
+	 * A free handle built from the first usable name, or user-{id}.
+	 *
+	 * A name is skipped when it holds an `@`, when it is just the username (core
+	 * copies the login into display_name when no name is given), or when its slug
+	 * is the whole address. A name that happens to equal the address's local part
+	 * is still the member's own name and is used (owner decision, 2026-12-03).
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param string[] $names   Candidate names, best first.
+	 * @param string   $login   Username.
+	 * @param string   $email   Email address.
+	 * @param int      $user_id Member the handle is for.
+	 * @return string
+	 */
+	public static function name_handle( array $names, string $login, string $email, int $user_id ): string {
 		foreach ( $names as $name ) {
-			if ( str_contains( $name, '@' ) ) {
+			$name = trim( (string) $name );
+			if ( '' === $name || str_contains( $name, '@' ) || $name === $login ) {
 				continue;
 			}
 			$base = trim( substr( sanitize_title( sanitize_user( $name, true ) ), 0, self::MAX_LENGTH - 4 ), '-' );
-			if ( true !== self::validate( $base ) || self::is_email_derived( $base, $login, (string) $user->user_email ) ) {
+			if ( true !== self::validate( $base ) || self::is_email_derived( $base, '', $email ) || ( is_email( $login ) && self::is_email_derived( $base, '', $login ) ) ) {
 				continue;
 			}
 			// shortcut: tries -2 to -20 only; a twenty-first same-name member gets user-{id}.
@@ -692,10 +729,10 @@ final class Handle {
 	 * Give a new account with an email username its name-based default handle.
 	 *
 	 * Runs first on `user_register`, so no listener (welcome email, search index)
-	 * sees the address-shaped nicename core wrote. Goes through reset(), the same
-	 * write as the upgrade step. The address-shaped value is then dropped from the
-	 * history: it was never shown anywhere, and keeping it would let anyone test an
-	 * address for membership at /members/<address-slug>/.
+	 * sees the address-shaped nicename core wrote. Goes through apply_default(),
+	 * the same write as the upgrade step. The address-shaped value stays in the
+	 * history, so nobody else can take it, and linked_previous_owner() never
+	 * answers a lookup for it, so an address cannot be tested for membership.
 	 *
 	 * @since 1.3.1
 	 *
@@ -709,9 +746,36 @@ final class Handle {
 			|| ! self::is_email_derived( (string) $user->user_nicename, (string) $user->user_login, (string) $user->user_email ) ) {
 			return;
 		}
-		if ( true === self::reset( $user_id ) ) {
-			delete_user_meta( $user_id, self::HISTORY_META );
+		self::apply_default( $user_id, self::default_for( $user ) );
+	}
+
+	/**
+	 * Put a member on a handle nobody chose: $handle, or user-{id} when $handle
+	 * cannot be had (taken in a race, reserved since). The member reads as "on
+	 * the default" afterwards; the old handle stays in the history.
+	 *
+	 * The one write behind new accounts, BuddyNext's own signup and the 1.3.1
+	 * upgrade step.
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param int    $user_id Member.
+	 * @param string $handle  Handle to try first.
+	 * @return true|\WP_Error
+	 */
+	public static function apply_default( int $user_id, string $handle ): bool|\WP_Error {
+		$set = self::set( $user_id, $handle, true );
+		if ( is_wp_error( $set ) ) {
+			$set = self::set( $user_id, 'user-' . $user_id, true );
 		}
+		if ( is_wp_error( $set ) ) {
+			return $set;
+		}
+
+		delete_user_meta( $user_id, 'bn_profile_slug' );
+		clean_user_cache( $user_id );
+
+		return true;
 	}
 
 	/**
@@ -834,6 +898,29 @@ final class Handle {
 		$stored = get_user_meta( $user_id, self::HISTORY_META, true );
 
 		return is_array( $stored ) ? array_values( array_filter( array_map( 'strval', $stored ) ) ) : array();
+	}
+
+	/**
+	 * The member who used this handle before, for a lookup (a profile URL or a
+	 * mention).
+	 *
+	 * An old handle built from the member's address stays reserved through
+	 * previous_owner() but never answers here: typing an address must not reveal
+	 * who holds it. A username the member chose stays linkable even when it
+	 * matches their local part, so their old links keep working.
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param string $handle Handle without a leading `@`.
+	 * @return \WP_User|null
+	 */
+	public static function linked_previous_owner( string $handle ): ?\WP_User {
+		$owner = self::previous_owner( $handle );
+		if ( $owner instanceof \WP_User && self::is_email_derived( $handle, (string) $owner->user_login, (string) $owner->user_email ) ) {
+			return null;
+		}
+
+		return $owner;
 	}
 
 	/**
