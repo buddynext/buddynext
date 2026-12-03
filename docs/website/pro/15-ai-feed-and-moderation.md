@@ -46,9 +46,13 @@ In the Features catalogue, turn on **AI suite** (feed ranking, semantic search a
 
 Smart replies and AI moderation use the AI provider you connect on WordPress' built-in Settings > Connectors page. You add your provider and API key there once; there is no separate API key field for them on the BuddyNext screens. The provider list is whatever WordPress offers there, not something BuddyNext chooses.
 
-Semantic search is the exception: it needs its own embedding provider and key, set on the AI Feed screen (see below). Today OpenAI is the only working embedding provider.
+Semantic search is the exception: it needs the **OpenAI** connector on that same Connectors page, because WordPress cannot make embedding calls yet. BuddyNext reads the OpenAI key from there and uses the text-embedding-3-small model; there is no separate key field on the BuddyNext screens. Search is for logged-in members, so public and members-only posts are sent to the OpenAI provider; only-me, followers-only and connections-only posts, drafts, scheduled or held posts, and posts in private or hidden Spaces never are. A post that becomes one of those, or moves into a private Space, loses its stored embedding. Every search result is still checked against what the viewer may read, so a logged-out visitor never sees a members-only post.
 
 > **Note:** The Connectors page is part of WordPress 7.0. Until you connect a provider there, smart replies stay hidden and AI moderation does not act on its own - new posts are not AI-blocked at submission and the scheduled review does not run - so it fails open and your community stays protected by the free Content Safeguards and your Auto-Moderation rules until a provider is connected. Feed ranking does not need a provider - it runs on your own community's engagement signals.
+
+### Check the connection
+
+Both AI screens (AI Feed and AI Moderation) open with an **AI provider** box. It shows whether a provider is connected, the model that last answered, and the last failure with its time and the provider's own error message. **Test connection** sends one short text request and one semantic search request and tells you in plain words whether each worked. Below WordPress 7.0 the box says AI needs WordPress 7.0 and an AI provider in Settings > Connectors.
 
 ### Step 2: configure the AI Feed page
 
@@ -59,13 +63,10 @@ Open **Campaigns > AI Feed**. This page covers ranking, semantic search, and sma
 | Enable AI feed ranking | When on, the home feed is re-ranked per viewer using stored affinity signals. When off, the feed stays chronological. | Off |
 | Signal decay window (days) | How fast older interactions lose weight. A signal this many days old contributes about 37 percent of a fresh signal of the same kind. Clamped to 1-365. | 14 |
 | Enable AI semantic search | When on, search results are re-ranked using embedding similarity in addition to keyword match. When off, search uses the built-in full-text index only. | Off |
-| Embedding provider | The provider that powers semantic search: Disabled, OpenAI, or "Local (reserved: falls back to FULLTEXT)". OpenAI needs an API key. Local is reserved for a future on-device model and currently falls back to standard keyword search. | Disabled |
-| Embedding API key | The key for your embedding provider. Required when the provider is OpenAI. Stored masked - leave the dots in place to keep the existing key. | (empty) |
-| Embedding model | Which model to use, if you want a specific one. Leave blank to use the default, text-embedding-3-small. | (empty) |
 | Enable smart replies | When on, and a provider is connected, members see a "Suggest replies" button by the comment box. | Off |
 | Per-member daily call cap | How many sets of suggestions each member may request per UTC day before the button reports the limit is reached. Resets at midnight UTC. Clamped to 1-10000. | 50 |
 
-> **Note:** Semantic search is a related AI feature on this same page. It re-ranks search results by meaning, not just keywords, and its settings live here on the AI Feed screen alongside the feed-ranking controls. Embedding calls go to OpenAI with your own key. (For the everyday, non-AI search filters members use, see Advanced Search.)
+> **Note:** Semantic search is a related AI feature on this same page. It re-ranks search results by meaning, not just keywords, and its settings live here on the AI Feed screen alongside the feed-ranking controls. Embedding calls go to OpenAI with the key you saved for the OpenAI connector. If semantic search is on and that key is missing, BuddyNext screens show a notice and search uses keyword matching only. (For the everyday, non-AI search filters members use, see Advanced Search.)
 
 ### Step 3: configure the AI Moderation page
 
