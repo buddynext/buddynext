@@ -3108,6 +3108,29 @@ class ModerationService {
 	}
 
 	/**
+	 * Seconds until the soonest active hide-posts suspension ends by time.
+	 *
+	 * Expiry fires no hook, so caches of what the read rule hides cap their
+	 * lifetime with this. One MIN() on the active_check index; MIN() skips
+	 * permanent (NULL expiry) rows.
+	 *
+	 * @return int Seconds, or 0 when no timed hide-posts suspension is active.
+	 */
+	public function seconds_until_next_hide_expiry(): int {
+		global $wpdb;
+
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$left = $wpdb->get_var(
+			"SELECT TIMESTAMPDIFF( SECOND, UTC_TIMESTAMP(), MIN( expires_at ) )
+			 FROM {$wpdb->prefix}bn_user_suspensions
+			 WHERE lifted_at IS NULL AND hide_posts = 1 AND (expires_at IS NULL OR expires_at > UTC_TIMESTAMP())"
+		);
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+
+		return null === $left ? 0 : max( 1, (int) $left );
+	}
+
+	/**
 	 * Run a WP_User_Query for the suspended members only, or for everyone else.
 	 *
 	 * The admin Members tabs and the member export both page through here, so the
@@ -3472,16 +3495,36 @@ class ModerationService {
 	}
 
 	/**
+	 * How many suspensions are active now (not lifted, not expired), for the Suspensions panel's count and pages.
+	 *
+	 * @return int
+	 */
+	public function count_active_suspensions(): int {
+		global $wpdb;
+
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$count = $wpdb->get_var(
+			"SELECT COUNT(*) FROM {$wpdb->prefix}bn_user_suspensions
+			 WHERE lifted_at IS NULL AND (expires_at IS NULL OR expires_at > UTC_TIMESTAMP())"
+		);
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+
+		return (int) $count;
+	}
+
+	/**
 	 * List every currently-active suspension (not lifted, not expired).
 	 *
-	 * Powers the admin moderation queue's Suspensions panel. Newest first.
+	 * Powers the admin moderation queue's Suspensions panel, one page at a time. Newest first.
 	 *
-	 * @param int $limit Max rows. Default 100.
+	 * @param int $limit  Max rows. Default 100.
+	 * @param int $offset Rows to skip (page offset). Default 0.
 	 * @return array<int,array<string,mixed>> Active suspension rows.
 	 */
-	public function get_active_suspensions( int $limit = 100 ): array {
+	public function get_active_suspensions( int $limit = 100, int $offset = 0 ): array {
 		global $wpdb;
-		$limit = max( 1, min( 500, $limit ) );
+		$limit  = max( 1, min( 500, $limit ) );
+		$offset = max( 0, $offset );
 
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$rows = $wpdb->get_results(
@@ -3491,8 +3534,9 @@ class ModerationService {
 				 WHERE lifted_at IS NULL
 				   AND (expires_at IS NULL OR expires_at > UTC_TIMESTAMP())
 				 ORDER BY id DESC
-				 LIMIT %d",
-				$limit
+				 LIMIT %d OFFSET %d",
+				$limit,
+				$offset
 			),
 			ARRAY_A
 		);

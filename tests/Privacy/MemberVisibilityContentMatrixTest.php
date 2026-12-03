@@ -1076,6 +1076,72 @@ class MemberVisibilityContentMatrixTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * A read-rule change costs one cache write however many spaces the member is
+	 * in, and a cached roster never outlives the hide-posts suspension it hides:
+	 * expiry is time-only (no hook), so the roster's lifetime stops at it.
+	 *
+	 * Row: S:space.roster (cache cost, expiry).
+	 *
+	 * @return void
+	 */
+	public function test_roster_bust_is_constant_and_respects_expiry(): void {
+		global $wpdb, $wp_object_cache;
+		$members    = buddynext_service( 'space_members' );
+		$moderation = buddynext_service( 'moderation' );
+		$admin      = $this->member( 'administrator' );
+		$owner      = $this->member();
+		$viewer     = $this->member();
+		$target     = $this->member();
+		$space      = 0;
+		for ( $i = 0; $i < 30; $i++ ) {
+			$space = buddynext_service( 'spaces' )->create( $owner, array( 'name' => "Busy {$i}", 'slug' => "busy-{$i}", 'type' => 'open' ) );
+			$this->assertIsInt( $space );
+			$this->assertTrue( $members->join( $space, $target ) );
+		}
+		$this->assertTrue( $members->join( $space, $viewer ) );
+
+		$real            = $wp_object_cache;
+		$wp_object_cache = new class( $real ) {
+			/** @var array<int, array{string, string, int}> Writes as [ key, group, expire ]. */
+			public array $sets = array();
+			/** @param object $inner Real cache. */
+			public function __construct( private object $inner ) {}
+			/**
+			 * Count writes, forward everything.
+			 *
+			 * @param string $name Method.
+			 * @param array  $args Args.
+			 * @return mixed
+			 */
+			public function __call( string $name, array $args ) {
+				if ( 'set' === $name ) {
+					$this->sets[] = array( (string) $args[0], (string) ( $args[2] ?? '' ), (int) ( $args[3] ?? 0 ) );
+				}
+				return $this->inner->$name( ...$args );
+			}
+		};
+		$roster_writes = static fn(): array => array_values(
+			array_filter( $wp_object_cache->sets, static fn( array $set ): bool => 'buddynext_space_members' === $set[1] )
+		);
+
+		$moderation->shadow_ban( $target, $admin, 'spam' );
+		$writes = count( $roster_writes() );
+		$this->cell( true, $writes <= 2, "S:space.roster bust cost ({$writes} writes for 30 spaces)" );
+		$moderation->unshadow_ban( $target, $admin );
+
+		$moderation->suspend( $target, 'spam', 3, true, $admin );
+		// Time passing: the suspension now ends in 90 seconds.
+		$wpdb->update( $wpdb->prefix . 'bn_user_suspensions', array( 'expires_at' => gmdate( 'Y-m-d H:i:s', time() + 90 ) ), array( 'user_id' => $target ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		$wp_object_cache->sets = array();
+		$members->get_members( $space, $viewer );
+		$ttl = array_values( array_filter( $roster_writes(), static fn( array $set ): bool => str_starts_with( $set[0], 'members_v' ) ) )[0][2] ?? -1;
+		$this->cell( true, $ttl > 0 && $ttl <= 90, "S:space.roster ttl stops at expiry ({$ttl}s)" );
+
+		$wp_object_cache = $real;
+		$this->assertSame( array(), $this->misses, implode( "\n", $this->misses ) );
+	}
+
+	/**
 	 * One REST answer as status, code and message.
 	 *
 	 * @param string $method HTTP method.
@@ -1136,6 +1202,51 @@ class MemberVisibilityContentMatrixTest extends WP_UnitTestCase {
 
 		// Staff keep the real reason.
 		$this->assertStringStartsWith( '404 member_not_found', $this->answer( 'POST', "/spaces/{$space}/invite", array( 'user_id' => $absent_user ), $this->member( 'administrator' ) ) );
+	}
+
+	/**
+	 * The classic comment form (wp-comments-post.php) refuses a reply to a parent
+	 * that is missing before any plugin hook runs. A reply under a hidden author's
+	 * comment must get that same refusal, or a success would reveal the comment.
+	 *
+	 * Row: S:refusal.no-leak classic reply.
+	 *
+	 * @return void
+	 */
+	public function test_classic_reply_to_a_hidden_parent_answers_as_missing(): void {
+		global $wpdb;
+		$shadow      = $this->member();
+		$member      = $this->member();
+		[ $wp_post ] = $this->article( $this->member(), 'Classic form' );
+		$parent      = (int) wp_insert_comment(
+			array(
+				'comment_post_ID'  => $wp_post,
+				'comment_content'  => 'Hidden voice.',
+				'user_id'          => $shadow,
+				'comment_approved' => 1,
+			)
+		);
+		update_user_meta( $shadow, 'bn_shadow_banned', '1' );
+		$missing = (int) $wpdb->get_var( "SELECT MAX(comment_ID) FROM {$wpdb->comments}" ) + 1000;
+		wp_set_current_user( $member );
+		add_filter( 'wp_is_comment_flood', '__return_false', PHP_INT_MAX );
+
+		$submit = static function ( int $parent_id, string $text ) use ( $wp_post ): string {
+			$result = wp_handle_comment_submission(
+				array(
+					'comment_post_ID' => $wp_post,
+					'comment_parent'  => $parent_id,
+					'comment'         => $text,
+				)
+			);
+			return is_wp_error( $result ) ? $result->get_error_code() . ' ' . $result->get_error_data() . ' ' . $result->get_error_message() : 'posted';
+		};
+		$absent = $submit( $missing, 'Reply one.' );
+		$this->assertSame( $absent, $submit( $parent, 'Reply two.' ), 'S:refusal.no-leak classic reply' );
+		$this->assertStringStartsWith( 'comment_reply_to_unapproved_comment 403', $absent );
+
+		remove_filter( 'wp_is_comment_flood', '__return_false', PHP_INT_MAX );
+		wp_set_current_user( 0 );
 	}
 
 	/**

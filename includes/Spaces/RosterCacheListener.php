@@ -17,8 +17,7 @@ namespace BuddyNext\Spaces;
 use BuddyNext\Contracts\ListenerInterface;
 
 /**
- * Retires the cached rosters of every Space a member belongs to when the read
- * rule about them changes.
+ * Retires every cached Space roster when the read rule changes (one version bump).
  */
 final class RosterCacheListener implements ListenerInterface {
 
@@ -28,7 +27,7 @@ final class RosterCacheListener implements ListenerInterface {
 	 * @return void
 	 */
 	public function register(): void {
-		// Each fires the member id first. Both suspension hook families: a path may fire only one.
+		// Both suspension hook families: a path may fire only one. A doubled bump is one extra cache write.
 		$hooks = array(
 			'buddynext_member_suspended',
 			'buddynext_member_unsuspended',
@@ -36,35 +35,11 @@ final class RosterCacheListener implements ListenerInterface {
 			'buddynext_user_unsuspended',
 			'buddynext_user_shadow_banned',
 			'buddynext_user_shadow_ban_removed',
+			'buddynext_block',
+			'buddynext_unblock',
 		);
 		foreach ( $hooks as $hook ) {
-			add_action( $hook, array( $this, 'forget' ), 10, 1 );
+			add_action( $hook, array( SpaceMemberService::class, 'forget_visible_rosters' ), 10, 0 );
 		}
-
-		// buddynext_block / buddynext_unblock fire ( blocker_id, blocked_id ): both sides' rosters change.
-		add_action( 'buddynext_block', array( $this, 'forget_pair' ), 10, 2 );
-		add_action( 'buddynext_unblock', array( $this, 'forget_pair' ), 10, 2 );
-	}
-
-	/**
-	 * Retire the rosters of the member's Spaces.
-	 *
-	 * @param int $user_id Member.
-	 * @return void
-	 */
-	public function forget( $user_id ): void {
-		( new SpaceMemberService() )->forget_rosters_of( (int) $user_id );
-	}
-
-	/**
-	 * Retire the rosters of both members in a block.
-	 *
-	 * @param int $blocker_id Blocker.
-	 * @param int $blocked_id Blocked.
-	 * @return void
-	 */
-	public function forget_pair( $blocker_id, $blocked_id ): void {
-		$this->forget( (int) $blocker_id );
-		$this->forget( (int) $blocked_id );
 	}
 }

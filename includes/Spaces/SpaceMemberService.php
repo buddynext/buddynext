@@ -1471,7 +1471,7 @@ class SpaceMemberService {
 		// role/search filters + limit + offset) so no two shapes collide. Finishes a
 		// previously half-wired cache — invalidate_cache() already dropped a members_*
 		// key, but nothing ever wrote it, so every space-page roster read hit the DB.
-		$cache_key = 'members_v' . CacheService::last_changed( self::CACHE_GROUP, "members:{$space_id}" ) . '_'
+		$cache_key = 'members_v' . $this->roster_salt( $space_id ) . '_'
 			. md5( (string) wp_json_encode( array( $space_id, $viewer_id, $limit, max( 0, $offset ), $args ) ) );
 		$cached    = wp_cache_get( $cache_key, self::CACHE_GROUP );
 		if ( is_array( $cached ) ) {
@@ -1544,7 +1544,7 @@ class SpaceMemberService {
 
 		// The mapped rows carry display_name + avatar_url, so a hit needs no
 		// re-priming — the whole page is self-contained.
-		wp_cache_set( $cache_key, $members, self::CACHE_GROUP, self::CACHE_TTL );
+		wp_cache_set( $cache_key, $members, self::CACHE_GROUP, $this->roster_ttl() );
 
 		return $members;
 	}
@@ -1579,7 +1579,7 @@ class SpaceMemberService {
 
 		// Per-space version salt (the membership_rows() idiom) — invalidate_cache()
 		// bumps it on every join / leave / role change, retiring all pages at once.
-		$cache_key = 'member_ids_v' . CacheService::last_changed( self::CACHE_GROUP, "members:{$space_id}" ) . '_'
+		$cache_key = 'member_ids_v' . $this->roster_salt( $space_id ) . '_'
 			. md5( (string) wp_json_encode( array( $space_id, $viewer_id, $limit, $offset, $args ) ) );
 		$cached    = wp_cache_get( $cache_key, self::CACHE_GROUP );
 		if ( is_array( $cached ) ) {
@@ -1616,7 +1616,7 @@ class SpaceMemberService {
 
 		$ids = array_map( 'intval', (array) $ids );
 
-		wp_cache_set( $cache_key, $ids, self::CACHE_GROUP, self::CACHE_TTL );
+		wp_cache_set( $cache_key, $ids, self::CACHE_GROUP, $this->roster_ttl() );
 
 		return $ids;
 	}
@@ -1687,7 +1687,7 @@ class SpaceMemberService {
 			);
 		}
 
-		$cache_key = 'members_ks_v' . CacheService::last_changed( self::CACHE_GROUP, "members:{$space_id}" ) . '_'
+		$cache_key = 'members_ks_v' . $this->roster_salt( $space_id ) . '_'
 			. md5( (string) wp_json_encode( array( $space_id, $viewer_id, $per_page, (string) $cursor, $args ) ) );
 		$cached    = wp_cache_get( $cache_key, self::CACHE_GROUP );
 		if ( is_array( $cached ) ) {
@@ -1785,7 +1785,7 @@ class SpaceMemberService {
 			'items'       => $items,
 			'next_cursor' => $next_cursor,
 		);
-		wp_cache_set( $cache_key, $result, self::CACHE_GROUP, self::CACHE_TTL );
+		wp_cache_set( $cache_key, $result, self::CACHE_GROUP, $this->roster_ttl() );
 
 		return $result;
 	}
@@ -1812,7 +1812,7 @@ class SpaceMemberService {
 			);
 		}
 
-		$cache_key = 'member_ids_ks_v' . CacheService::last_changed( self::CACHE_GROUP, "members:{$space_id}" ) . '_'
+		$cache_key = 'member_ids_ks_v' . $this->roster_salt( $space_id ) . '_'
 			. md5( (string) wp_json_encode( array( $space_id, $viewer_id, $per_page, (string) $cursor, $args ) ) );
 		$cached    = wp_cache_get( $cache_key, self::CACHE_GROUP );
 		if ( is_array( $cached ) ) {
@@ -1857,7 +1857,7 @@ class SpaceMemberService {
 			'ids'         => $ids,
 			'next_cursor' => $next_cursor,
 		);
-		wp_cache_set( $cache_key, $result, self::CACHE_GROUP, self::CACHE_TTL );
+		wp_cache_set( $cache_key, $result, self::CACHE_GROUP, $this->roster_ttl() );
 
 		return $result;
 	}
@@ -2406,19 +2406,40 @@ class SpaceMemberService {
 	}
 
 	/**
-	 * Retire the cached rosters of every Space a member actively belongs to.
+	 * Retire every cached roster after a read-rule change (a shadow ban, a
+	 * suspension, a block).
 	 *
-	 * For read-rule changes about the member (a shadow ban, a suspension, a block):
-	 * the membership rows are unchanged but who may see them is not. One indexed
-	 * query; these events are rare.
+	 * The membership rows are unchanged but who may see them is not. One cache
+	 * write, however many spaces the member is in; these events are rare, so
+	 * retiring every roster site-wide costs one rebuild per roster read after it.
 	 *
-	 * @param int $user_id Member.
 	 * @return void
 	 */
-	public function forget_rosters_of( int $user_id ): void {
-		foreach ( $this->spaces_for_user( $user_id ) as $space_id ) {
-			CacheService::set_last_changed( self::CACHE_GROUP, "members:{$space_id}" );
-		}
+	public static function forget_visible_rosters(): void {
+		CacheService::set_last_changed( self::CACHE_GROUP, 'members:visibility' );
+	}
+
+	/**
+	 * Version salt of a space's cached rosters: its membership writes plus the
+	 * site-wide read-rule changes (forget_visible_rosters()).
+	 *
+	 * @param int $space_id Space.
+	 * @return string
+	 */
+	private function roster_salt( int $space_id ): string {
+		return CacheService::last_changed( self::CACHE_GROUP, "members:{$space_id}" ) . '.'
+			. CacheService::last_changed( self::CACHE_GROUP, 'members:visibility' );
+	}
+
+	/**
+	 * Lifetime of a cached roster. A hide-posts suspension ends by time alone (no
+	 * hook fires), so a roster is never kept past the soonest such expiry.
+	 *
+	 * @return int Seconds.
+	 */
+	private function roster_ttl(): int {
+		$left = buddynext_service( 'moderation' )->seconds_until_next_hide_expiry();
+		return $left > 0 ? min( self::CACHE_TTL, $left ) : self::CACHE_TTL;
 	}
 
 	/**
