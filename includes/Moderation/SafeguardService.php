@@ -214,6 +214,7 @@ class SafeguardService {
 			'direct message'    => __( 'direct message', 'buddynext' ),
 			'profile field'     => __( 'profile field', 'buddynext' ),
 			'poll option'       => __( 'poll option', 'buddynext' ),
+			'repost'            => __( 'repost', 'buddynext' ),
 		);
 		$bn_label  = $bn_labels[ $object_label ] ?? $object_label;
 
@@ -856,6 +857,31 @@ class SafeguardService {
 	public static function report_reason( $verdict ): string {
 		$data = $verdict instanceof WP_Error ? $verdict->get_error_data() : null;
 		return is_array( $data ) && ! empty( $data['report_reason'] ) ? (string) $data['report_reason'] : 'inappropriate';
+	}
+
+	/**
+	 * The note a flag verdict files its system report with.
+	 *
+	 * The verdict's message, plus which rule fired and the term it matched when the
+	 * verdict carries them (Pro stamps rule_name / matched_term onto the error data),
+	 * so a moderator tuning rules can see the cause.
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param WP_Error $verdict A flag verdict (see is_flag_verdict()).
+	 * @return string Report note.
+	 */
+	public static function flag_reason( WP_Error $verdict ): string {
+		$reason = (string) $verdict->get_error_message();
+		$data   = $verdict->get_error_data();
+		$bits   = array();
+		if ( is_array( $data ) && ! empty( $data['rule_name'] ) ) {
+			$bits[] = 'rule: ' . (string) $data['rule_name'];
+		}
+		if ( is_array( $data ) && ! empty( $data['matched_term'] ) ) {
+			$bits[] = 'matched: ' . (string) $data['matched_term'];
+		}
+		return empty( $bits ) ? $reason : $reason . ' (' . implode( ', ', $bits ) . ')';
 	}
 
 	/**

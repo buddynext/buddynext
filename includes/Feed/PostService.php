@@ -341,13 +341,16 @@ class PostService {
 	 * non-strict INSERT truncated it to '' and destroyed the post's audience (card
 	 * 10284912236 item 3). Normalising at the service — the choke point every write
 	 * path passes through — makes the corruption unreachable regardless of client:
-	 * 'members' becomes 'public', and any other unrecognised value falls back to the
-	 * configured default rather than an invalid empty string.
+	 * 'members' becomes 'public' and an empty value takes the configured default.
+	 *
+	 * Any other value is refused with 400. It used to fall back to the default
+	 * (public), so a client asking for an audience this model does not have (say
+	 * 'only_me') got a post guests could read (card 10570367998).
 	 *
 	 * @param string $privacy Requested privacy value.
-	 * @return string A valid ENUM member.
+	 * @return string|WP_Error A valid ENUM member, or WP_Error 400 for an unknown value.
 	 */
-	private static function normalize_privacy( string $privacy ): string {
+	private static function normalize_privacy( string $privacy ): string|WP_Error {
 		$valid = self::valid_privacy_values();
 		if ( 'members' === $privacy ) {
 			return 'public';
@@ -355,8 +358,16 @@ class PostService {
 		if ( in_array( $privacy, $valid, true ) ) {
 			return $privacy;
 		}
-		$default = (string) get_option( 'buddynext_default_post_privacy', 'public' );
-		return in_array( $default, $valid, true ) ? $default : 'public';
+		if ( '' === $privacy ) {
+			$default = (string) get_option( 'buddynext_default_post_privacy', 'public' );
+			return in_array( $default, $valid, true ) ? $default : 'public';
+		}
+		return new WP_Error(
+			'invalid_privacy',
+			/* translators: %s: comma-separated list of accepted privacy values */
+			sprintf( __( 'Unknown audience. Use one of: %s.', 'buddynext' ), implode( ', ', $valid ) ),
+			array( 'status' => 400 )
+		);
 	}
 
 	/**
@@ -574,25 +585,8 @@ class PostService {
 				// was held invisibly and never reached the queue, so a moderator could
 				// neither see nor approve it. A hard block (422) still rejects outright
 				// via the else branch.
-				$flag_reason = (string) $safeguard_result->get_error_message();
+				$flag_reason = SafeguardService::flag_reason( $safeguard_result );
 				$flag_filed  = SafeguardService::report_reason( $safeguard_result );
-
-				// Append which rule fired + the term it matched so the moderation
-				// report records the cause (Pro stamps rule_name/matched_term onto the
-				// safeguard error data); tuning was previously blind.
-				$flag_data = $safeguard_result->get_error_data();
-				if ( is_array( $flag_data ) ) {
-					$flag_bits = array();
-					if ( ! empty( $flag_data['rule_name'] ) ) {
-						$flag_bits[] = 'rule: ' . (string) $flag_data['rule_name'];
-					}
-					if ( ! empty( $flag_data['matched_term'] ) ) {
-						$flag_bits[] = 'matched: ' . (string) $flag_data['matched_term'];
-					}
-					if ( ! empty( $flag_bits ) ) {
-						$flag_reason .= ' (' . implode( ', ', $flag_bits ) . ')';
-					}
-				}
 			} else {
 				// Hard block (422), suspension, rate limit, etc. — reject outright.
 				return $safeguard_result;
@@ -635,6 +629,11 @@ class PostService {
 			return $filtered;
 		}
 		$data = (array) $filtered;
+
+		$privacy = self::normalize_privacy( (string) ( $data['privacy'] ?? '' ) );
+		if ( is_wp_error( $privacy ) ) {
+			return $privacy;
+		}
 
 		// Authorize attached media before persisting. media_ids are WPMediaVerse
 		// media-index ids supplied by the client; without an ownership check a
@@ -740,7 +739,7 @@ class PostService {
 				'media_ids'            => $media_ids,
 				'link_url'             => $data['link_url'] ?? null,
 				'link_meta'            => $link_meta,
-				'privacy'              => self::normalize_privacy( $data['privacy'] ?? (string) get_option( 'buddynext_default_post_privacy', 'public' ) ),
+				'privacy'              => $privacy,
 				'status'               => $status,
 				'content_warning'      => ! empty( $data['content_warning'] ) ? 1 : 0,
 				'content_warning_type' => $data['content_warning_type'] ?? null,
@@ -1031,21 +1030,8 @@ class PostService {
 		$flag_filed  = 'inappropriate';
 		$result      = $this->get_safeguard()->check( $user_id, $data['content'], $data['link_url'], $data['space_id'] );
 		if ( SafeguardService::is_flag_verdict( $result ) ) {
-			$flag_reason = (string) $result->get_error_message();
+			$flag_reason = SafeguardService::flag_reason( $result );
 			$flag_filed  = SafeguardService::report_reason( $result );
-			$flag_data   = $result->get_error_data();
-			if ( is_array( $flag_data ) ) {
-				$flag_bits = array();
-				if ( ! empty( $flag_data['rule_name'] ) ) {
-					$flag_bits[] = 'rule: ' . (string) $flag_data['rule_name'];
-				}
-				if ( ! empty( $flag_data['matched_term'] ) ) {
-					$flag_bits[] = 'matched: ' . (string) $flag_data['matched_term'];
-				}
-				if ( ! empty( $flag_bits ) ) {
-					$flag_reason .= ' (' . implode( ', ', $flag_bits ) . ')';
-				}
-			}
 		}
 
 		$this->run_post_published_effects( $post_id, $user_id, $type, $data, $flag_reason, $flag_filed );
@@ -2620,7 +2606,10 @@ class PostService {
 		// widens (or narrows) who can see the post.
 		if ( isset( $data['privacy'] ) && (int) ( $this->get( $post_id )['user_id'] ?? 0 ) === $user_id ) {
 			$fields['privacy'] = self::normalize_privacy( (string) $data['privacy'] );
-			$formats[]         = '%s';
+			if ( is_wp_error( $fields['privacy'] ) ) {
+				return $fields['privacy'];
+			}
+			$formats[] = '%s';
 		}
 		if ( array_key_exists( 'content_warning', $data ) ) {
 			$fields['content_warning'] = ! empty( $data['content_warning'] ) ? 1 : 0;

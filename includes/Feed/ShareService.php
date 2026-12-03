@@ -14,6 +14,8 @@ declare( strict_types=1 );
 namespace BuddyNext\Feed;
 
 use BuddyNext\Core\CacheService;
+use BuddyNext\Moderation\ModerationService;
+use BuddyNext\Moderation\SafeguardService;
 use WP_Error;
 
 /**
@@ -116,6 +118,22 @@ class ShareService {
 		}
 		$content = (string) ( $filtered['content'] ?? $content );
 
+		// The note is member-authored text on a feed card, so it meets the same
+		// content rules a post does (banned words, blocked links, Pro keyword rules):
+		// a hard block refuses the share, a flag publishes it and files a report below.
+		// Content rules only, like a comment: the post-count gates (rate limit,
+		// duplicate, new member) stay with posts.
+		$flag = null;
+		if ( '' !== trim( $content ) ) {
+			$guard = function_exists( 'buddynext_service' ) ? buddynext_service( 'safeguard' ) : new SafeguardService();
+			$scan  = $guard->check_content( $content, '', $user_id, 0, 'create', 'repost' );
+			if ( SafeguardService::is_flag_verdict( $scan ) ) {
+				$flag = $scan;
+			} elseif ( is_wp_error( $scan ) ) {
+				return $scan;
+			}
+		}
+
 		// INSERT IGNORE so a concurrent request that slipped past the existence
 		// check above is rejected by the user_post UNIQUE key instead of creating a
 		// duplicate. UTC write so share-history relative times are timezone-correct.
@@ -179,6 +197,11 @@ class ShareService {
 
 		if ( $feed_post_id > 0 ) {
 			do_action( 'buddynext_post_created', $feed_post_id, $user_id, 'share' );
+
+			if ( $flag instanceof WP_Error ) {
+				ModerationService::auto_flag( 'post', $feed_post_id, SafeguardService::flag_reason( $flag ), 0, SafeguardService::report_reason( $flag ) );
+			}
+			( new PostService() )->notify_mentions( $user_id, $feed_post_id, $content );
 		}
 
 		/**

@@ -292,7 +292,7 @@ class PostServiceTest extends \WP_UnitTestCase {
 
 		$cases = array(
 			'members'       => 'public',       // UI pseudo-value -> public.
-			'garbage_value' => 'public',       // unknown -> configured default (public).
+			''              => 'public',       // empty -> configured default (public).
 			'connections'   => 'connections',  // valid -> unchanged.
 			'private'       => 'private',       // valid -> unchanged.
 			'space_members' => 'space_members', // valid -> unchanged.
@@ -306,6 +306,9 @@ class PostServiceTest extends \WP_UnitTestCase {
 			$this->assertSame( $expected, $stored, "privacy={$input} must store as {$expected}, never ''." );
 			$this->assertNotSame( '', $stored, 'Privacy must never be stored as an empty ENUM value.' );
 		}
+
+		// An unknown value is refused, never mapped to the default (card 10570367998).
+		$this->assertWPError( $this->service->create( $this->alice, array( 'type' => 'text', 'content' => 'x', 'privacy' => 'garbage_value' ) ) );
 	}
 
 	/**

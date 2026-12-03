@@ -61,7 +61,7 @@ class PostController extends BaseRestController {
 					),
 					'privacy'                 => array(
 						'type'        => 'string',
-						'description' => __( 'Audience: public, followers, connections, private.', 'buddynext' ),
+						'description' => __( 'Audience: public, followers, connections, space_members or private (members = public, empty = site default). Any other value is refused with 400.', 'buddynext' ),
 						'required'    => false,
 					),
 					'members_only'            => array(
