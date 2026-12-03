@@ -2406,6 +2406,22 @@ class SpaceMemberService {
 	}
 
 	/**
+	 * Retire the cached rosters of every Space a member actively belongs to.
+	 *
+	 * For read-rule changes about the member (a shadow ban, a suspension, a block):
+	 * the membership rows are unchanged but who may see them is not. One indexed
+	 * query; these events are rare.
+	 *
+	 * @param int $user_id Member.
+	 * @return void
+	 */
+	public function forget_rosters_of( int $user_id ): void {
+		foreach ( $this->spaces_for_user( $user_id ) as $space_id ) {
+			CacheService::set_last_changed( self::CACHE_GROUP, "members:{$space_id}" );
+		}
+	}
+
+	/**
 	 * Drop the cached "My spaces" rail summary for one member.
 	 *
 	 * A version bump rather than keyed deletes, because membership_rows() takes an

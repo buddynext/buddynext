@@ -1036,6 +1036,46 @@ class MemberVisibilityContentMatrixTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * A cached roster follows the read rule the moment it changes: a shadow ban,
+	 * a hide-posts suspension or a block takes the member off at once, and
+	 * lifting it puts them back, without waiting for the cache to expire.
+	 *
+	 * Row: S:space.roster (cache).
+	 *
+	 * @return void
+	 */
+	public function test_roster_follows_moderation_and_block_writes(): void {
+		$members    = buddynext_service( 'space_members' );
+		$moderation = buddynext_service( 'moderation' );
+		$blocks     = buddynext_service( 'blocks' );
+		$admin      = $this->member( 'administrator' );
+		$owner      = $this->member();
+		$viewer     = $this->member();
+		$target     = $this->member();
+		$space      = buddynext_service( 'spaces' )->create( $owner, array( 'name' => 'Roster cache', 'slug' => 'roster-cache', 'type' => 'open' ) );
+		$this->assertIsInt( $space );
+		$this->assertTrue( $members->join( $space, $viewer ) );
+		$this->assertTrue( $members->join( $space, $target ) );
+		$listed = fn(): bool => in_array( $target, $this->ids( $members->get_members( $space, $viewer ), 'user_id' ), true );
+
+		$this->cell( true, $listed(), 'S:space.roster cache primed' );
+		$moderation->shadow_ban( $target, $admin, 'spam' );
+		$this->cell( false, $listed(), 'S:space.roster cache shadow ban' );
+		$moderation->unshadow_ban( $target, $admin );
+		$this->cell( true, $listed(), 'S:space.roster cache shadow ban lifted' );
+		$moderation->suspend( $target, 'spam', 3, true, $admin );
+		$this->cell( false, $listed(), 'S:space.roster cache hide-posts suspension' );
+		$moderation->unsuspend( $target );
+		$this->cell( true, $listed(), 'S:space.roster cache suspension lifted' );
+		$blocks->block( $viewer, $target );
+		$this->cell( false, $listed(), 'S:space.roster cache block' );
+		$blocks->unblock( $viewer, $target );
+		$this->cell( true, $listed(), 'S:space.roster cache unblock' );
+
+		$this->assertSame( array(), $this->misses, implode( "\n", $this->misses ) );
+	}
+
+	/**
 	 * One REST answer as status, code and message.
 	 *
 	 * @param string $method HTTP method.

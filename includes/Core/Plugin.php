@@ -540,6 +540,9 @@ class Plugin {
 		// Bust per-viewer space-suggestion caches on membership / follow changes.
 		( new \BuddyNext\Spaces\SpaceSuggestionListener() )->register();
 
+		// Space rosters follow the read rule: a shadow ban, suspension or block retires them.
+		( new \BuddyNext\Spaces\RosterCacheListener() )->register();
+
 		// Shareable invite links: inspect ?invite= before the onboarding gate
 		// (template_redirect:5) and the space visibility gate (dispatch:10), so a
 		// valid link unlocks the space home for the request and, for a member who
