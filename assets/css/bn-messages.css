@@ -254,6 +254,11 @@
 	letter-spacing: var(--bn-ls-wide);
 }
 
+/* The open conversation's row is a raised tint: the faint ink drops under 4.5:1 there, so it takes the secondary ink. */
+.bn-dm-rail__item[aria-current="true"] .bn-dm-rail__item-time {
+	color: var(--bn-ink-2);
+}
+
 .bn-dm-rail__item.is-unread .bn-dm-rail__item-time {
 	color: var(--bn-accent-text);
 	font-weight: var(--bn-fw-semibold);
@@ -377,6 +382,11 @@
 	display: none;
 }
 
+/* The page h1 sits in the rail; the thread's own title only exists while the rail is hidden (mobile). */
+.bn-dm-pane__title {
+	display: none;
+}
+
 .bn-dm-pane__identity {
 	flex: 1;
 	min-width: 0;
@@ -430,7 +440,8 @@
  */
 .bn-dm-pane__actions .bn-btn,
 .bn-dm-pane__back {
-	min-inline-size: 0;
+	/* Pinned to the tap floor, never a theme's wider min-width nor the 30-38px the padding alone gives. */
+	min-inline-size: var(--bn-tap);
 	flex-shrink: 0;
 }
 
@@ -771,7 +782,8 @@
 	transform: translateY(-50%);
 	display: inline-flex;
 	align-items: center;
-	gap: var(--bn-s1);
+	/* 32px buttons 8px apart: each hit area (bn-base.css) reaches 40px without taking its neighbour's. */
+	gap: var(--bn-s2);
 	opacity: 0;
 	pointer-events: none;
 	transition: opacity var(--bn-dur-fast) var(--bn-ease);
@@ -812,8 +824,8 @@
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	width: 26px;
-	height: 26px;
+	width: var(--bn-s8);
+	height: var(--bn-s8);
 	padding: 0;
 	border: 1px solid var(--bn-line);
 	border-radius: var(--bn-r-full);
@@ -1625,6 +1637,10 @@
 
 	.bn-split.bn-dm.is-thread-open .bn-dm-pane__back {
 		display: inline-flex;
+	}
+
+	.bn-split.bn-dm.is-thread-open .bn-dm-pane__title {
+		display: block;
 	}
 
 	/*

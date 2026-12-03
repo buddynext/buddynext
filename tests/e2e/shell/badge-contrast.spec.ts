@@ -35,6 +35,9 @@ const COMPONENTS = [
     '.bn-post-card__action-btn.is-bookmarked',
     '.bn-post-card__action-btn.is-reacted',
     '.bn-pf-social-chip',
+    // Count badges on the danger fill (rail, mobile nav).
+    '.bn-rail__badge',
+    '.bn-mobile-nav__badge',
 ].join(',');
 
 /** WCAG relative luminance of an sRGB hex or [r,g,b]. */

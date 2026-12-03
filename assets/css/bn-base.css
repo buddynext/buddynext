@@ -116,7 +116,7 @@ html:has( .bn-app__main, .bn-app--auth ) { scrollbar-gutter: stable; }
 	--bn-ink:    oklch(20% 0.01 var(--bn-hue));
 	--bn-ink-2:  oklch(40% 0.01 var(--bn-hue));
 	--bn-ink-3:  oklch(52% 0.008 var(--bn-hue)); /* AA (4.5:1) on canvas, sunken surfaces and WP's #f0f0f0 */
-	--bn-ink-4:  oklch(54% 0.005 var(--bn-hue)); /* AA (4.5:1) on canvas and cards. Was 72%, about 2.4:1: timestamps and hints could not be read. */
+	--bn-ink-4:  oklch(52% 0.005 var(--bn-hue)); /* AA (4.5:1) on canvas, cards, the unread-row tint and WP's #f0f0f0 (4.8:1). 54% read 4.4:1 on the tinted unread row. */
 
 	/* Semantic */
 	--bn-success:    oklch(55% 0.15 145);
@@ -125,6 +125,9 @@ html:has( .bn-app__main, .bn-app--auth ) { scrollbar-gutter: stable; }
 	--bn-warn-bg:    oklch(96% 0.05 75);
 	--bn-danger:     oklch(58% 0.20 25);
 	--bn-danger-bg:  oklch(96% 0.04 25);
+	/* Text and icons ON a --bn-danger fill (count badges). White in both modes: the dark-mode
+	   --bn-accent-fg is near-black and read 4.4:1 on the red; white reads 4.7:1. */
+	--bn-danger-fg:  oklch(100% 0 0);
 	--bn-info:       oklch(58% 0.14 230);
 	--bn-info-bg:    oklch(96% 0.04 230);
 
@@ -195,6 +198,8 @@ html:has( .bn-app__main, .bn-app--auth ) { scrollbar-gutter: stable; }
 	 * coarse pointer (bn-admin-hub.css); member-facing touch floors are set
 	 * directly in the tap-target block near the end of this file. */
 	--bn-tap: 40px;
+	/* The floor for every other target (text links, inline controls): WCAG 2.5.8 AA. */
+	--bn-tap-min: 24px;
 
 	/* Radius — single source. Adopt the host theme's global corner radius
 	   (BuddyX/BuddyX Pro/Reign expose --global-border-radius via the Customizer)
@@ -477,7 +482,7 @@ html[data-bn-font-scale="120"] { --bn-text-scale: 1.2; }
 	--bn-ink:    oklch(96% 0.005 var(--bn-hue));
 	--bn-ink-2:  oklch(78% 0.008 var(--bn-hue));
 	--bn-ink-3:  oklch(64% 0.008 var(--bn-hue)); /* AA on every dark surface up to --bn-raised (5.1:1). Was 60%, 4.4:1 on raised. */
-	--bn-ink-4:  oklch(62% 0.008 var(--bn-hue)); /* AA on the dark canvas and cards. Was 45%, about 2.4:1. */
+	--bn-ink-4:  oklch(66% 0.008 var(--bn-hue)); /* AA on every dark canvas, card and unread-row tint, a host theme's lighter dark canvas included (4.8:1). 62% read 3.6-4.2:1. */
 
 	--bn-accent-500: oklch(72% var(--bn-chroma) var(--bn-hue));
 	--bn-accent-600: oklch(78% var(--bn-chroma) var(--bn-hue));
@@ -537,7 +542,7 @@ html[data-bn-font-scale="120"] { --bn-text-scale: 1.2; }
 		--bn-ink:   oklch(96% 0.005 var(--bn-hue));
 		--bn-ink-2: oklch(78% 0.008 var(--bn-hue));
 		--bn-ink-3: oklch(64% 0.008 var(--bn-hue));
-		--bn-ink-4: oklch(62% 0.008 var(--bn-hue));
+		--bn-ink-4: oklch(66% 0.008 var(--bn-hue));
 		--bn-accent-500: oklch(72% var(--bn-chroma) var(--bn-hue));
 		--bn-accent-100: oklch(28% 0.05 var(--bn-hue));
 		--bn-accent:     var(--bn-accent-500);
@@ -672,13 +677,13 @@ html[data-bn-font-scale="120"] { --bn-text-scale: 1.2; }
 		--bn-ink:   #1f2030;
 		--bn-ink-2: #4d4f60;
 		--bn-ink-3: #666877;
-		--bn-ink-4: #737580;
+		--bn-ink-4: #686a74;
 
 		--bn-success:    #2fa66f;
 		--bn-success-bg: #e8f7ee;
 		--bn-warn:       #c98a1f;
 		--bn-warn-bg:    #fbf2da;
-		--bn-danger:     #d24a3e;
+		--bn-danger:     #c4372c;
 		--bn-danger-bg:  #fbe8e5;
 		--bn-info:       #2978c9;
 		--bn-info-bg:    #e3effa;
@@ -1573,7 +1578,7 @@ button.bn-toast__action:hover {
 		top: 0;
 		inset-inline-end: calc(50% - 16px);
 		background: var(--red);
-		color: var(--text-on-brand);
+		color: var(--bn-danger-fg);
 		font-size: 9px;
 		font-weight: 700;
 		min-width: 14px;
@@ -1854,7 +1859,7 @@ button.bn-toast__action:hover {
 /* Already-following state mirrors the post-card "Following" affordance: filled,
 	neutral, and reverting to an "Unfollow" cue on hover. */
 .bn-hover-card__follow.is-following { background: var(--bn-accent-solid); color: var(--bn-accent-fg); }
-.bn-hover-card__follow.is-following:hover { background: var(--red); border-color: var(--red); }
+.bn-hover-card__follow.is-following:hover { background: var(--red); border-color: var(--red); color: var(--bn-danger-fg); }
 
 /* ── Box-sizing reset ───────────────────────────────────────────────────── */
 
@@ -2096,6 +2101,8 @@ button.bn-toast__action:hover {
 	align-items: center;
 	gap: var(--bn-s2);
 	min-height: var(--bn-btn-h);
+	/* An icon-only button is square at the least: its padding alone gave 38px. */
+	min-inline-size: var(--bn-btn-h);
 	/* Geometry through tokens, never a literal, so the theme-bleed lock can
 	   re-apply the TOKEN on every interactive state. A lock that re-applied a
 	   literal would be 0,3,0 and out-specify every variant below — a small
@@ -3166,7 +3173,7 @@ html[data-bn-font-scale="120"] { font-size: 120%; }
 
 .bn-btn[data-variant="danger"] {
 	background: var(--bn-danger);
-	color: oklch(99% 0 0);
+	color: var(--bn-danger-fg);
 }
 .bn-btn[data-variant="danger"]:hover { filter: brightness(1.05); }
 
@@ -5247,7 +5254,7 @@ html[data-bn-font-scale="120"] { font-size: 120%; }
 /* ── Toast — v2 tone API on the existing container ──────────────────── */
 .bn-toast[data-tone="success"] { background: var(--bn-success); color: var(--bn-accent-fg); }
 .bn-toast[data-tone="warn"]    { background: var(--bn-warn);    color: var(--bn-accent-fg); }
-.bn-toast[data-tone="danger"]  { background: var(--bn-danger);  color: var(--bn-accent-fg); }
+.bn-toast[data-tone="danger"]  { background: var(--bn-danger);  color: var(--bn-danger-fg); }
 .bn-toast[data-tone="info"]    { background: var(--bn-info);    color: var(--bn-accent-fg); }
 
 /* ════════════════════════════════════════════════════════════════════════
@@ -5338,6 +5345,74 @@ html[data-bn-font-scale="120"] { font-size: 120%; }
 		min-width: 44px;
 		min-height: 44px;
 	}
+}
+
+/* ════════════════════════════════════════════════════════════════════════
+ * Hit areas on every pointer: small controls keep their drawn size, and an
+ * invisible ::after grows what the pointer can hit to the floor.
+ *
+ * Icon controls and the controls a member acts with (react, comment, follow,
+ * menus, dismiss, show password) reach --bn-tap (40px); text links and small
+ * inline controls reach --bn-tap-min (24px, WCAG 2.5.8 AA). The inset is
+ * min(0px, half the shortfall), so a control already at the floor grows by
+ * nothing and the look never changes. Equal on every side, so RTL needs no flip.
+ *
+ * :where() keeps the position rule at zero specificity: a control that is
+ * already positioned (absolute dismiss buttons) keeps its own position, which
+ * is still a containing block for the ::after. A control that later needs its
+ * own ::after must drop out of these lists rather than fight them.
+ * Touch keeps the larger floors set above and in each component's own
+ * (pointer: coarse) rule.
+ * ════════════════════════════════════════════════════════════════════════ */
+:where(
+	.bn-rail__toggle,
+	.bn-composer__tool,
+	.bn-post-card__menu,
+	.bn-post-card__action-btn,
+	.bn-md-card__menu,
+	.bn-dm-msg__action,
+	.bn-notif-row__dismiss,
+	.bn-follow-btn,
+	.bn-auth-pw__toggle
+) {
+	--bn-hit: var(--bn-tap);
+}
+:where(
+	.bn-post-card__author-name,
+	.bn-post-card__handle,
+	.bn-post-card__time-link,
+	a.bn-post-card__space-link,
+	.bn-post-card__bridge-title,
+	.bn-md-card__name a,
+	.bn-sidebar-see-all,
+	a.bn-nav-metric,
+	a.bn-pf-task__cta,
+	a.bn-sd-card__name-link,
+	a.bn-auth-link,
+	.bn-dm-compose__chip-x
+) {
+	--bn-hit: var(--bn-tap-min);
+}
+:where(
+	.bn-rail__toggle, .bn-composer__tool, .bn-post-card__menu, .bn-post-card__action-btn, .bn-md-card__menu,
+	.bn-dm-msg__action, .bn-notif-row__dismiss, .bn-follow-btn, .bn-auth-pw__toggle,
+	.bn-post-card__author-name, .bn-post-card__handle, .bn-post-card__time-link, a.bn-post-card__space-link,
+	.bn-post-card__bridge-title, .bn-md-card__name a, .bn-sidebar-see-all, a.bn-nav-metric, a.bn-pf-task__cta,
+	a.bn-sd-card__name-link, a.bn-auth-link, .bn-dm-compose__chip-x
+) {
+	position: relative;
+}
+:where(
+	.bn-rail__toggle, .bn-composer__tool, .bn-post-card__menu, .bn-post-card__action-btn, .bn-md-card__menu,
+	.bn-dm-msg__action, .bn-notif-row__dismiss, .bn-follow-btn, .bn-auth-pw__toggle,
+	.bn-post-card__author-name, .bn-post-card__handle, .bn-post-card__time-link, a.bn-post-card__space-link,
+	.bn-post-card__bridge-title, .bn-md-card__name a, .bn-sidebar-see-all, a.bn-nav-metric, a.bn-pf-task__cta,
+	a.bn-sd-card__name-link, a.bn-auth-link, .bn-dm-compose__chip-x
+)::after {
+	content: "";
+	position: absolute;
+	inset-block: min(0px, calc((100% - var(--bn-hit)) / 2));
+	inset-inline: min(0px, calc((100% - var(--bn-hit)) / 2));
 }
 
 /* Composer toolbar: on a phone the seven 44px tool targets cannot all share one

@@ -87,6 +87,7 @@ $group_sub = sprintf( _n( '%d member', '%d members', $members, 'buddynext' ), $m
 do_action( 'buddynext_part_dm_thread_header_before', $args );
 ?>
 <header class="<?php echo esc_attr( $bn_class ); ?>">
+	<h1 class="bn-dm-pane__title bn-sr-only"><?php echo esc_html( $name ); ?></h1>
 	<a href="<?php echo esc_url( $back_url ); ?>" class="bn-btn bn-dm-pane__back" data-variant="ghost" data-size="sm" aria-label="<?php esc_attr_e( 'Back to conversations', 'buddynext' ); ?>">
 		<?php buddynext_icon( 'chevron-left' ); ?>
 	</a>

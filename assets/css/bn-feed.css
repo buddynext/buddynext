@@ -4005,7 +4005,7 @@ a.bn-post-card__bridge-title:hover { color: var(--bn-accent-text); }
 	align-items: center;
 	justify-content: center;
 }
-.bn-composer__media-remove:hover { background: var(--red); }
+.bn-composer__media-remove:hover { background: var(--red); color: var(--bn-danger-fg); }
 
 /* Composer link preview — live OG card shown while typing a URL. Mirrors the
    in-feed post link card, with a dismiss affordance. */
@@ -4078,7 +4078,7 @@ a.bn-post-card__bridge-title:hover { color: var(--bn-accent-text); }
 	align-items: center;
 	justify-content: center;
 }
-.bn-composer__link-remove:hover { background: var(--red); }
+.bn-composer__link-remove:hover { background: var(--red); color: var(--bn-danger-fg); }
 .bn-composer__link-remove svg { width: 14px; height: 14px; }
 
 @media (max-width: 640px) {

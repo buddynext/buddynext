@@ -398,7 +398,7 @@ body.admin-bar .bn-app__rail {
 
 .bn-rail__badge {
 	background: var(--bn-danger);
-	color: var(--bn-accent-fg);
+	color: var(--bn-danger-fg);
 	font-size: var(--bn-text-2xs);
 	font-weight: var(--bn-fw-bold);
 	min-width: var(--bn-rail-badge-size);
