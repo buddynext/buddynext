@@ -128,6 +128,22 @@ if ( ! is_array( $leaderboard ) ) {
 	$leaderboard = array();
 }
 
+// The engine's board is cached for every viewer, so it carries only the guest form
+// of the read rule. A member also loses the rows of anyone in a block with them,
+// either way; staff see everyone. Ranks stay the engine's (a gap is accepted).
+$bn_lb_staff = $current_user_id > 0 && buddynext_service( 'moderation' )->sees_hidden_authors( $current_user_id );
+if ( $current_user_id > 0 && ! $bn_lb_staff && ! empty( $leaderboard ) ) {
+	$bn_lb_hidden = array_flip( buddynext_service( 'privacy' )->hidden_member_ids( $current_user_id, array_map( 'intval', array_column( $leaderboard, 'user_id' ) ) ) );
+	if ( array() !== $bn_lb_hidden ) {
+		$leaderboard = array_values(
+			array_filter(
+				$leaderboard,
+				static fn( $bn_lb_row ): bool => ! isset( $bn_lb_hidden[ (int) ( $bn_lb_row['user_id'] ?? 0 ) ] )
+			)
+		);
+	}
+}
+
 /*
  * Prime the user + usermeta caches for the whole window in one pass before any
  * row renders. This screen draws up to 100 avatars in a single request - far
@@ -167,17 +183,18 @@ if ( ! empty( $leaderboard ) ) {
 }
 
 /*
- * Follow-button state for the whole window, three queries instead of three per
- * row. partials/follow-button.php asks is_blocking_either(), is_following() and
+ * Follow-button state for the whole window, batched instead of per row.
+ * partials/follow-button.php asks is_blocking_either(), is_following() and
  * has_pending_request() on every render; across 50 rows that measured 147
- * queries (50 + 50 + 47). Each has a batched twin, so the list resolves all
- * three up front and passes the answers into the partial.
+ * queries (50 + 50 + 47). Each has a batched twin, so the list resolves them
+ * up front and passes the answers into the partial. Only staff still see a row
+ * in a block with them, so only staff need the block map.
  */
 $bn_lb_blocked_map   = array();
 $bn_lb_following_map = array();
 $bn_lb_pending_map   = array();
 if ( $current_user_id > 0 && ! empty( $bn_lb_user_ids ) ) {
-	$bn_lb_blocked_map   = buddynext_service( 'blocks' )->blocking_either_map( $current_user_id, $bn_lb_user_ids );
+	$bn_lb_blocked_map   = $bn_lb_staff ? buddynext_service( 'blocks' )->blocking_either_map( $current_user_id, $bn_lb_user_ids ) : array();
 	$bn_lb_following_map = buddynext_service( 'follows' )->following_map( $current_user_id, $bn_lb_user_ids );
 	$bn_lb_pending_map   = buddynext_service( 'follows' )->pending_map( $current_user_id, $bn_lb_user_ids );
 }
