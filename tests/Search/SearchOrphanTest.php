@@ -86,7 +86,9 @@ class SearchOrphanTest extends \WP_UnitTestCase {
 		$this->drop_topic_row( 8801 );
 		ObjectLabels::flush();
 
-		$ids = $this->found_ids( 'Quokkaplume' );
+		$result = $this->search->search( 'Quokkaplume', 'discussion', 20, 1, 0 );
+		$ids    = array_map( 'intval', array_column( $result['items'], 'object_id' ) );
+		$this->assertSame( 1, $result['total'], 'The removed row leaves the total on the same request.' );
 		$this->assertNotContains( 8801, $ids, 'A topic whose jt_posts row is gone must not be a result.' );
 		$this->assertContains( 8802, $ids, 'A live topic stays.' );
 		$this->assertFalse( $this->index_row_exists( 'discussion', 8801 ), 'The read removes the orphan row.' );

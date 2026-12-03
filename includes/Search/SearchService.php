@@ -1469,9 +1469,12 @@ class SearchService {
 		// slightly high count. That is the secure direction (never a leaked body) and
 		// the index cannot answer the audience question to fix the count without a
 		// schema change; revisit if a privacy column is ever added to the index.
-		$items = $this->drop_hidden_posts( $items, $viewer_id );
-		$items = $this->drop_missing_members( $items );
-		$items = $this->drop_gone_objects( $items );
+		$items  = $this->drop_hidden_posts( $items, $viewer_id );
+		$listed = count( $items );
+		$items  = $this->drop_missing_members( $items );
+		$items  = $this->drop_gone_objects( $items );
+		// Those two delete their rows from the index, so the rows leave the total as well.
+		$total = max( 0, $total - ( $listed - count( $items ) ) );
 
 		/**
 		 * Filter each search result item before the set is returned.
