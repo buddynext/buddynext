@@ -1331,7 +1331,7 @@ class AssetService {
 					'repostFailed'              => __( 'Could not repost. Try again.', 'buddynext' ),
 					'linkCopied'                => __( 'Link copied', 'buddynext' ),
 					'linkCopyFailed'            => __( 'Could not copy link.', 'buddynext' ),
-					'post'                      => __( 'Post', 'buddynext' ),
+					'post'                      => _x( 'Post', 'verb: publish button', 'buddynext' ),
 					'posting'                   => __( 'Posting…', 'buddynext' ),
 					'postPublished'             => __( 'Post published', 'buddynext' ),
 					'postedToStory'             => __( 'Posted and added to your story.', 'buddynext' ),
@@ -1584,7 +1584,7 @@ class AssetService {
 					'requestDeclined'                 => __( 'Request declined.', 'buddynext' ),
 					'couldNotApproveRequest'          => __( 'Could not approve the request.', 'buddynext' ),
 					'couldNotDeclineRequest'          => __( 'Could not decline the request.', 'buddynext' ),
-					'post'                            => __( 'Post', 'buddynext' ),
+					'post'                            => _x( 'Post', 'verb: publish button', 'buddynext' ),
 					'cancel'                          => __( 'Cancel', 'buddynext' ),
 					'posting'                         => __( 'Posting…', 'buddynext' ),
 					// Cover-reposition modal (media/cover-reposition.js). The modal

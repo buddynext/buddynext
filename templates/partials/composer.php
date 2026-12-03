@@ -217,7 +217,7 @@ if ( $composer_article_summary['pending'] > 0 ) {
 			data-mode="post"
 			data-wp-bind--aria-selected="state.isPostMode"
 			data-wp-bind--tabindex="state.postTabIndex"
-			data-wp-on--click="actions.selectMode"><?php esc_html_e( 'Post', 'buddynext' ); ?></button>
+			data-wp-on--click="actions.selectMode"><?php echo esc_html_x( 'Post', 'composer mode tab', 'buddynext' ); ?></button>
 		<button type="button" role="tab" class="bn-composer-switch__tab"
 			id="<?php echo esc_attr( $composer_switch_id ); ?>-article-tab"
 			aria-controls="<?php echo esc_attr( $composer_switch_id ); ?>-article"
@@ -815,7 +815,7 @@ if ( $composer_article_summary['pending'] > 0 ) {
 				data-wp-on--click="actions.submit"
 				data-wp-bind--disabled="state.submitting">
 				<span class="bn-composer__submit-label"
-					data-wp-text="state.submitLabel"><?php esc_html_e( 'Post', 'buddynext' ); ?></span>
+					data-wp-text="state.submitLabel"><?php echo esc_html_x( 'Post', 'verb: publish button', 'buddynext' ); ?></span>
 			</button>
 
 			</div><!-- .bn-composer__submit-row -->
