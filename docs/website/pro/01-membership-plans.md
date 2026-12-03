@@ -186,8 +186,10 @@ The full list of perks:
 | Profile | Advanced Profile Fields | Toggle | Off |
 | Profile | Locked Profile Groups | Group list | Empty (no group locked) |
 | Search | Saved & Advanced Searches | Toggle | Off |
-| Analytics | Personal Analytics | Toggle | Off |
+| Analytics | Personal Analytics (profile views) | Toggle | Off |
 | Discovery | AI Discovery | Toggle | Off |
+
+> **Note:** **Personal Analytics (profile views)** is what shows a member the profile views panel on their own profile. Visits are recorded either way; a member whose plan leaves it off sees no panel.
 
 > **Note:** When a member's plan does not include **Follow & Connect**, the Follow and Connect buttons on member cards become a link to your plans page (or disappear when nothing can be bought) instead of a dead button.
 
