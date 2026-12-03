@@ -105,20 +105,14 @@ class SpaceSidebarProvider {
 					$viewer,
 					0,
 					0,
-					array(
-						'role'              => 'owner',
-						'exclude_suspended' => true,
-					)
+					array( 'role' => 'owner' )
 				),
 				$member_svc->get_members(
 					$space_id,
 					$viewer,
 					0,
 					0,
-					array(
-						'role'              => 'moderator',
-						'exclude_suspended' => true,
-					)
+					array( 'role' => 'moderator' )
 				)
 			)
 		);
@@ -129,10 +123,7 @@ class SpaceSidebarProvider {
 					$viewer,
 					10,
 					0,
-					array(
-						'role'              => 'member',
-						'exclude_suspended' => true,
-					)
+					array( 'role' => 'member' )
 				)
 			)
 			: array();

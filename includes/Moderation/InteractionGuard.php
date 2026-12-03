@@ -59,7 +59,8 @@ class InteractionGuard {
 	 * Assert that an actor may engage with an object (react / comment).
 	 *
 	 * Refuses when the actor is suspended, or — for a post or comment target —
-	 * when a block exists between the actor and the object's author. The check
+	 * when a block exists between the actor and the object's author, or the
+	 * author is hidden from a non-staff actor (refuses_author()). The check
 	 * runs before any DB write so a refused interaction never persists.
 	 *
 	 * @param int    $actor_id    The user attempting the interaction.
@@ -126,11 +127,13 @@ class InteractionGuard {
 			);
 		}
 
-		// (2) Block guard: resolve the target object's author and refuse when a
-		// block exists in either direction. Only object types with a resolvable
-		// author participate; an unknown type (author 0) skips the block check.
+		// (2) Author guard: resolve the target object's author and refuse when a
+		// block exists in either direction (staff included: a block they are party
+		// to binds them), or when the author is hidden from a non-staff actor. Only
+		// object types with a resolvable author participate; an unknown type
+		// (author 0) skips the check.
 		$author_id = self::resolve_author( $object_type, $object_id );
-		if ( $author_id > 0 && $author_id !== $actor_id && self::is_blocking_either( $actor_id, $author_id ) ) {
+		if ( $author_id > 0 && $author_id !== $actor_id && self::refuses_author( $actor_id, $author_id ) ) {
 			return new WP_Error(
 				'forbidden',
 				__( 'You cannot interact with this content.', 'buddynext' ),
@@ -297,22 +300,31 @@ class InteractionGuard {
 	}
 
 	/**
-	 * Whether a block exists between the two users in either direction.
+	 * The write rule: may the actor not engage with this author's content?
 	 *
-	 * Resolves BlockService from the container; degrades to "not blocking" when
-	 * the service is unavailable so the engagement path never fatals.
+	 * A block either way refuses everyone party to it, staff included. An author
+	 * hidden by a hide-posts suspension or a shadow ban refuses non-staff only.
+	 * Degrades to "allowed" when the services are unavailable so the engagement
+	 * path never fatals.
 	 *
 	 * @param int $actor_id  The acting user.
 	 * @param int $author_id The engaged object's author.
-	 * @return bool True when either user has blocked the other.
+	 * @return bool True when the interaction is refused.
 	 */
-	private static function is_blocking_either( int $actor_id, int $author_id ): bool {
+	private static function refuses_author( int $actor_id, int $author_id ): bool {
 		if ( ! function_exists( 'buddynext_service' ) ) {
 			return false;
 		}
 
 		$blocks = buddynext_service( 'blocks' );
+		if ( $blocks instanceof BlockService && $blocks->is_blocking_either( $actor_id, $author_id ) ) {
+			return true;
+		}
 
-		return $blocks instanceof BlockService && $blocks->is_blocking_either( $actor_id, $author_id );
+		$moderation = buddynext_service( 'moderation' );
+
+		return $moderation instanceof ModerationService
+			&& ! $moderation->sees_hidden_authors( $actor_id )
+			&& $moderation->hides_author_from( $author_id, $actor_id );
 	}
 }

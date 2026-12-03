@@ -107,16 +107,15 @@ $bn_after    = isset( $_GET['bn_after'] ) ? sanitize_text_field( wp_unslash( $_G
 $bn_prev_raw   = isset( $_GET['bn_prev'] ) ? sanitize_text_field( wp_unslash( $_GET['bn_prev'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 $bn_prev_trail = \BuddyNext\Core\CursorCodec::parse_trail( $bn_prev_raw );
 
-// exclude_suspended folds in ModerationService::moderation_exclude_sql() via the
-// service. The query is skipped entirely when the roster is gated. The header
+// The service leaves out members hidden from the viewer and held members. The
+// query is skipped entirely when the roster is gated. The header
 // (space-header.php) shows the space's denormalised member COUNT, which is right
 // for the whole roster but drifts once a filter/search narrows the grid — so the
 // body runs a matching COUNT(*) ONLY when filtering (see $bn_result_count below),
 // never on the default unfiltered view.
 $bn_member_args = array(
-	'search'            => $bn_sm_search,
-	'role'              => $bn_sm_role,
-	'exclude_suspended' => true,
+	'search' => $bn_sm_search,
+	'role'   => $bn_sm_role,
 );
 
 $bn_page = $bn_can_view_roster
@@ -133,7 +132,7 @@ $bn_next_cursor = $bn_page['next_cursor'];
 // denormalised member_count no longer matches the roster (it counts the whole
 // space, not the block/suspension/search-filtered subset), so a search that
 // returns 2 cards still showed "31 Members" (card 10280272637). count_members()
-// runs the SAME WHERE as the grid (member_block_where + moderation_exclude_sql +
+// runs the SAME WHERE as the grid (hidden and held members, plus
 // role + search), so this total can never drift from the cards. Computed only
 // while filtering; the unfiltered roster keeps trusting the header count.
 $bn_is_filtered  = ( '' !== $bn_sm_search || '' !== $bn_sm_role );

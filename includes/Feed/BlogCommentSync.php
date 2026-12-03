@@ -74,6 +74,63 @@ class BlogCommentSync implements ListenerInterface {
 		add_action( 'buddynext_comment_created', array( $this, 'sync_card_comment_to_post' ), 10, 4 );
 		add_action( 'buddynext_comment_updated', array( $this, 'sync_card_edit_to_post' ), 10, 1 );
 		add_action( 'buddynext_comment_deleted', array( $this, 'sync_card_delete_to_post' ), 10, 1 );
+		add_action( 'pre_get_comments', array( $this, 'hide_hidden_commenters' ) );
+		add_filter( 'pre_comment_approved', array( $this, 'guard_post_comment' ), 10, 2 );
+	}
+
+	/**
+	 * The post's comment list leaves out members hidden from the viewer, as the
+	 * card's thread does (PrivacyService read rule). Front end and REST only, for
+	 * one post that has a card; the wp-admin comment screens are moderation.
+	 *
+	 * Set as author__not_in, a query var, so WordPress's comment-query cache is
+	 * keyed by it and one viewer's list is never served to another.
+	 *
+	 * @param \WP_Comment_Query $query The query, before it runs.
+	 * @return void
+	 */
+	public function hide_hidden_commenters( $query ): void {
+		static $has_card = array();
+
+		$post_id = (int) ( $query->query_vars['post_id'] ?? 0 );
+		if ( is_admin() || $post_id <= 0 || ! buddynext_is_community_site() || ! $this->sync_enabled() ) {
+			return;
+		}
+
+		$hidden = buddynext_service( 'privacy' )->hidden_member_ids( get_current_user_id() );
+		if ( array() === $hidden ) {
+			return;
+		}
+		// A page asks for one post's comments several times (list, count, pages).
+		$has_card[ $post_id ] ??= $this->card_id_for_post( $post_id ) > 0;
+		if ( $has_card[ $post_id ] ) {
+			$query->query_vars['author__not_in'] = array_values( array_unique( array_merge( array_map( 'intval', (array) ( $query->query_vars['author__not_in'] ?? array() ) ), $hidden ) ) );
+		}
+	}
+
+	/**
+	 * A comment on a post that has a card is an interaction with the card: the
+	 * same guard refuses it (blocks either way, a hidden author, a suspension).
+	 *
+	 * @param int|string|\WP_Error $approved    Approval status so far.
+	 * @param array<string,mixed>  $commentdata Comment data.
+	 * @return int|string|\WP_Error
+	 */
+	public function guard_post_comment( $approved, $commentdata ) {
+		$user_id = (int) ( $commentdata['user_id'] ?? 0 );
+		$post_id = (int) ( $commentdata['comment_post_ID'] ?? 0 );
+		if ( is_wp_error( $approved ) || self::$syncing || $user_id <= 0 || $post_id <= 0 || ! buddynext_is_community_site() || ! $this->sync_enabled() ) {
+			return $approved;
+		}
+
+		$card_id = $this->card_id_for_post( $post_id );
+		if ( $card_id <= 0 ) {
+			return $approved;
+		}
+
+		$refused = \BuddyNext\Moderation\InteractionGuard::check( $user_id, 'post', $card_id );
+
+		return is_wp_error( $refused ) ? $refused : $approved;
 	}
 
 	/**

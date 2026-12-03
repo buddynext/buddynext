@@ -133,6 +133,11 @@ class SpaceMemberService {
 			);
 		}
 
+		$owner_refusal = $this->owner_block_refusal( $space, $user_id );
+		if ( null !== $owner_refusal ) {
+			return $owner_refusal;
+		}
+
 		/**
 		 * Filter whether the user is permitted to join a space.
 		 *
@@ -262,6 +267,11 @@ class SpaceMemberService {
 			);
 		}
 
+		$owner_refusal = $this->owner_block_refusal( $space, $user_id );
+		if ( null !== $owner_refusal ) {
+			return $owner_refusal;
+		}
+
 		/**
 		 * Filter whether the user is permitted to request membership in a space.
 		 *
@@ -363,6 +373,27 @@ class SpaceMemberService {
 	}
 
 	/**
+	 * Refuse a join or a join request when the space owner and the member have
+	 * blocked each other, either way. Only the block counts here: a suspension
+	 * or shadow ban is enforced on what the member writes, not on joining.
+	 *
+	 * @param array<string,mixed> $space   Space row.
+	 * @param int                 $user_id Member joining.
+	 * @return WP_Error|null 403 when refused, null otherwise.
+	 */
+	private function owner_block_refusal( array $space, int $user_id ): ?WP_Error {
+		$owner_id = (int) ( $space['owner_id'] ?? 0 );
+		if ( $owner_id <= 0 || $owner_id === $user_id || ! buddynext_service( 'blocks' )->is_blocking_either( $owner_id, $user_id ) ) {
+			return null;
+		}
+		return new WP_Error(
+			'space_join_blocked',
+			__( 'You cannot join this space.', 'buddynext' ),
+			array( 'status' => 403 )
+		);
+	}
+
+	/**
 	 * Invite an existing member to a space (status='invited').
 	 *
 	 * @param int $space_id        Space to invite into.
@@ -394,6 +425,16 @@ class SpaceMemberService {
 			return new WP_Error(
 				'forbidden',
 				__( 'Only the space owner or a moderator can invite members.', 'buddynext' )
+			);
+		}
+
+		// A member hidden from the inviter cannot be found by them, so cannot be
+		// invited; 404 says no more than the member search already does.
+		if ( buddynext_service( 'privacy' )->is_hidden_from( $invited_user_id, $inviter_id ) ) {
+			return new WP_Error(
+				'member_not_found',
+				__( 'Member not found.', 'buddynext' ),
+				array( 'status' => 404 )
 			);
 		}
 
@@ -1381,32 +1422,17 @@ class SpaceMemberService {
 	}
 
 	/**
-	 * Build the "exclude blocked users" SQL fragment for member queries.
+	 * The roster's visibility fragment: members hidden from the viewer (a block
+	 * either way, a hide-posts suspension or a shadow ban; nothing for staff) and
+	 * members held back from the community. Viewer 0 gets the guest form.
+	 * Shared by every roster read so a count always matches its rows.
 	 *
-	 * Returns a prepared ` AND sm.user_id NOT IN (...)` clause, or '' when no
-	 * viewer is supplied. Shared by get_members() and count_members() so the
-	 * count always matches the paginated rows.
-	 *
-	 * @param int $viewer_id Viewing user ID.
-	 * @return string
+	 * @param int $viewer_id Viewing user ID (0 = none).
+	 * @return string SQL fragment with a leading space.
 	 */
-	private function member_block_where( int $viewer_id ): string {
-		if ( $viewer_id <= 0 ) {
-			return '';
-		}
-
-		global $wpdb;
-		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		return $wpdb->prepare(
-			" AND sm.user_id NOT IN (
-			      SELECT blocked_id  FROM {$wpdb->prefix}bn_blocks WHERE blocker_id = %d
-			      UNION
-			      SELECT blocker_id  FROM {$wpdb->prefix}bn_blocks WHERE blocked_id  = %d
-			  )",
-			$viewer_id,
-			$viewer_id
-		);
-		// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+	private function roster_where( int $viewer_id ): string {
+		return ' ' . buddynext_service( 'privacy' )->hidden_members_where( 'sm.user_id', $viewer_id )
+			. ' AND ' . \BuddyNext\Auth\ApprovalGuard::held_where( 'sm.user_id' );
 	}
 
 	/**
@@ -1425,15 +1451,12 @@ class SpaceMemberService {
 	 * Optional $args refine the roster (all default to the original behaviour):
 	 *   search (string)  — match display_name / user_login / user_nicename (LIKE).
 	 *   role   (string)  — restrict to one role: 'owner' | 'moderator' | 'member'.
-	 *   exclude_suspended (bool) — compose ModerationService::moderation_exclude_sql()
-	 *                       to drop suspended + shadow-banned users (default false,
-	 *                       so existing callers keep the full active roster).
 	 *
 	 * @param int                  $space_id  Space ID.
-	 * @param int                  $viewer_id Viewing user ID; when non-zero, blocked users are excluded.
+	 * @param int                  $viewer_id Viewing user ID (0 = guest form); see roster_where().
 	 * @param int                  $limit     Max rows to return; 0 = no limit.
 	 * @param int                  $offset    Row offset (applied only when $limit > 0).
-	 * @param array<string, mixed> $args      Optional search / role / exclude_suspended refinements.
+	 * @param array<string, mixed> $args      Optional search / role refinements.
 	 * @return array[] Each item: user_id, role, joined_at, display_name, user_nicename.
 	 */
 	public function get_members( int $space_id, int $viewer_id = 0, int $limit = 0, int $offset = 0, array $args = array() ): array {
@@ -1456,7 +1479,7 @@ class SpaceMemberService {
 
 		global $wpdb;
 
-		$block_where = $this->member_block_where( $viewer_id );
+		$block_where = $this->roster_where( $viewer_id );
 
 		// Optional role filter (validated against the allow-list).
 		$role_where = '';
@@ -1482,12 +1505,6 @@ class SpaceMemberService {
 			// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		}
 
-		// Optional suspension / shadow-ban exclusion via the canonical builder.
-		$moderation_where = '';
-		if ( ! empty( $args['exclude_suspended'] ) ) {
-			$moderation_where = ' ' . buddynext_service( 'moderation' )->discovery_exclude_sql( 'sm.user_id' );
-		}
-
 		// $limit was clamped to the cap at the top (before the cache key was built).
 		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$limit_sql = $wpdb->prepare( ' LIMIT %d OFFSET %d', $limit, max( 0, $offset ) );
@@ -1500,7 +1517,7 @@ class SpaceMemberService {
 				 FROM {$wpdb->prefix}bn_space_members sm
 				 INNER JOIN {$wpdb->users} u ON u.ID = sm.user_id
 				 WHERE sm.space_id = %d AND sm.status = 'active'
-				   {$block_where}{$role_where}{$search_where}{$moderation_where}
+				   {$block_where}{$role_where}{$search_where}
 				 ORDER BY sm.joined_at ASC{$limit_sql}",
 				$space_id
 			),
@@ -1549,10 +1566,10 @@ class SpaceMemberService {
 	 * `$limit` ids.
 	 *
 	 * @param int                  $space_id  Space ID.
-	 * @param int                  $viewer_id Viewing user ID; when non-zero, blocked users are excluded.
+	 * @param int                  $viewer_id Viewing user ID (0 = guest form); see roster_where().
 	 * @param int                  $limit     Page size (>0). Clamped to MAX_MEMBER_IDS_PER_QUERY (1000); 0 uses the cap.
 	 * @param int                  $offset    Row offset.
-	 * @param array<string, mixed> $args      Optional role / exclude_suspended refinements (same keys as count_members()).
+	 * @param array<string, mixed> $args      Optional role refinements (same keys as count_members()).
 	 * @return int[] Member user IDs for this page, ascending.
 	 */
 	public function get_member_ids( int $space_id, int $viewer_id = 0, int $limit = 0, int $offset = 0, array $args = array() ): array {
@@ -1570,7 +1587,7 @@ class SpaceMemberService {
 
 		global $wpdb;
 
-		$block_where = $this->member_block_where( $viewer_id );
+		$block_where = $this->roster_where( $viewer_id );
 
 		$role_where = '';
 		$role       = isset( $args['role'] ) ? (string) $args['role'] : '';
@@ -1580,18 +1597,13 @@ class SpaceMemberService {
 			// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		}
 
-		$moderation_where = '';
-		if ( ! empty( $args['exclude_suspended'] ) ) {
-			$moderation_where = ' ' . buddynext_service( 'moderation' )->discovery_exclude_sql( 'sm.user_id' );
-		}
-
 		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$ids = $wpdb->get_col(
 			$wpdb->prepare(
 				"SELECT sm.user_id
 				 FROM {$wpdb->prefix}bn_space_members sm
 				 WHERE sm.space_id = %d AND sm.status = 'active'
-				   {$block_where}{$role_where}{$moderation_where}
+				   {$block_where}{$role_where}
 				 ORDER BY sm.user_id ASC
 				 LIMIT %d OFFSET %d",
 				$space_id,
@@ -1617,8 +1629,8 @@ class SpaceMemberService {
 	 * the caller's query joins wp_users — get_member_ids has no join, so it passes
 	 * $with_search = false.
 	 *
-	 * @param int                  $viewer_id   Viewer (0 = none); non-zero excludes blocked users.
-	 * @param array<string, mixed> $args        role / search / exclude_suspended refinements.
+	 * @param int                  $viewer_id   Viewer (0 = guest form); see roster_where().
+	 * @param array<string, mixed> $args        role / search refinements.
 	 * @param bool                 $with_search Whether to apply the u.* name search.
 	 * @return string SQL fragment beginning with a leading space, or ''.
 	 */
@@ -1626,7 +1638,7 @@ class SpaceMemberService {
 		global $wpdb;
 
 		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		$sql  = $this->member_block_where( $viewer_id );
+		$sql  = $this->roster_where( $viewer_id );
 		$role = isset( $args['role'] ) ? (string) $args['role'] : '';
 		if ( in_array( $role, self::ALLOWED_ROLES, true ) ) {
 			$sql .= $wpdb->prepare( ' AND sm.role = %s', $role );
@@ -1642,11 +1654,6 @@ class SpaceMemberService {
 					$like
 				);
 			}
-		}
-		if ( ! empty( $args['exclude_suspended'] ) ) {
-			// A roster is a member list: any active suspension takes a member off
-			// it (the directory's rule), not only the "hide their posts" kind.
-			$sql .= ' ' . buddynext_service( 'moderation' )->discovery_exclude_sql( 'sm.user_id' );
 		}
 		// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 
@@ -1666,7 +1673,7 @@ class SpaceMemberService {
 	 * @param int                  $viewer_id Viewer (0 = none).
 	 * @param string|null          $cursor    Prior page's cursor, or null for page 1.
 	 * @param int                  $per_page  Rows per page (clamped to MAX_MEMBERS_PER_QUERY).
-	 * @param array<string, mixed> $args      role / search / exclude_suspended refinements.
+	 * @param array<string, mixed> $args      role / search refinements.
 	 * @return array{items: array<int,array<string,mixed>>, next_cursor: string|null}
 	 */
 	public function get_members_keyset( int $space_id, int $viewer_id = 0, ?string $cursor = null, int $per_page = 24, array $args = array() ): array {
@@ -1791,7 +1798,7 @@ class SpaceMemberService {
 	 * @param int                  $viewer_id Viewer (0 = none).
 	 * @param string|null          $cursor    Prior page's cursor, or null for page 1.
 	 * @param int                  $per_page  Page size (clamped to MAX_MEMBER_IDS_PER_QUERY).
-	 * @param array<string, mixed> $args      role / exclude_suspended refinements.
+	 * @param array<string, mixed> $args      role refinements.
 	 * @return array{ids: int[], next_cursor: string|null}
 	 */
 	public function get_member_ids_keyset( int $space_id, int $viewer_id = 0, ?string $cursor = null, int $per_page = 0, array $args = array() ): array {
@@ -2195,20 +2202,20 @@ class SpaceMemberService {
 	 * get_members()), without loading the rows. Powers paginated totals.
 	 *
 	 * Accepts the same optional $args refinements as get_members() so a filtered
-	 * roster (search / role / exclude_suspended) reports a matching total — the
+	 * roster (search / role) reports a matching total — the
 	 * members template paginates on this count, so any divergence from the listed
 	 * rows skews the page count. When a name search is active the wp_users JOIN is
 	 * added so the search columns resolve.
 	 *
 	 * @param int                  $space_id  Space ID.
-	 * @param int                  $viewer_id Viewing user ID; when non-zero, blocked users are excluded.
-	 * @param array<string, mixed> $args      Optional search / role / exclude_suspended refinements.
+	 * @param int                  $viewer_id Viewing user ID (0 = guest form); see roster_where().
+	 * @param array<string, mixed> $args      Optional search / role refinements.
 	 * @return int
 	 */
 	public function count_members( int $space_id, int $viewer_id = 0, array $args = array() ): int {
 		global $wpdb;
 
-		$block_where = $this->member_block_where( $viewer_id );
+		$block_where = $this->roster_where( $viewer_id );
 
 		// Optional role filter (validated against the allow-list) — mirrors get_members().
 		$role_where = '';
@@ -2236,19 +2243,13 @@ class SpaceMemberService {
 			// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		}
 
-		// Optional suspension / shadow-ban exclusion via the canonical builder.
-		$moderation_where = '';
-		if ( ! empty( $args['exclude_suspended'] ) ) {
-			$moderation_where = ' ' . buddynext_service( 'moderation' )->discovery_exclude_sql( 'sm.user_id' );
-		}
-
 		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		return (int) $wpdb->get_var(
 			$wpdb->prepare(
 				"SELECT COUNT(*)
 				 FROM {$wpdb->prefix}bn_space_members sm{$search_join}
 				 WHERE sm.space_id = %d AND sm.status = 'active'
-				   {$block_where}{$role_where}{$search_where}{$moderation_where}",
+				   {$block_where}{$role_where}{$search_where}",
 				$space_id
 			)
 		);

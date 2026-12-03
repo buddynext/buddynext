@@ -401,9 +401,10 @@ class ModerationService {
 	 * Whether the reporter may not see this post or comment, or it was removed
 	 * but keeps its row (a deleted comment's placeholder). A post, and a comment's
 	 * parent post, go through PostService::visibility_error(), the one read gate
-	 * (blocks either way, space membership, audience, unreadable status such as
-	 * draft, held, under review or taken down). A member reports only what they
-	 * can see.
+	 * (an author hidden from the reporter, space membership, audience, unreadable
+	 * status such as draft, held, under review or taken down); a comment's own
+	 * author is checked with PrivacyService::is_hidden_from(). A member reports
+	 * only what they can see.
 	 *
 	 * @param string $object_type Object type.
 	 * @param int    $object_id   Object id.
@@ -419,11 +420,13 @@ class ModerationService {
 		}
 		global $wpdb;
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		$row = $wpdb->get_row( $wpdb->prepare( "SELECT object_type, object_id, is_deleted FROM {$wpdb->prefix}bn_comments WHERE id = %d", $object_id ), ARRAY_A );
+		$row = $wpdb->get_row( $wpdb->prepare( "SELECT object_type, object_id, user_id, is_deleted FROM {$wpdb->prefix}bn_comments WHERE id = %d", $object_id ), ARRAY_A );
 		if ( ! is_array( $row ) || ! empty( $row['is_deleted'] ) ) {
 			return true;
 		}
-		return 'post' === $row['object_type'] && $this->hidden_from_reporter( 'post', (int) $row['object_id'], $reporter_id );
+		// A comment by a member hidden from the reporter is not one they can see.
+		return ( 'post' === $row['object_type'] && $this->hidden_from_reporter( 'post', (int) $row['object_id'], $reporter_id ) )
+			|| buddynext_service( 'privacy' )->is_hidden_from( (int) $row['user_id'], $reporter_id );
 	}
 
 	/**

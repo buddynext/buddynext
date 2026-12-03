@@ -2508,12 +2508,12 @@ class SpaceController extends BaseRestController {
 		$per_page       = $per_page > 0 ? min( 100, $per_page ) : 50;
 		$cursor         = (string) $request->get_param( 'cursor' );
 
-		// The web members tab's own query args: search, role, and suspended
-		// members left out. X-WP-Total counts the same filtered set.
+		// The web members tab's own query args: search and role. The service
+		// leaves out members hidden from the viewer and held members; X-WP-Total
+		// counts the same filtered set.
 		$args  = array(
-			'search'            => (string) $request->get_param( 'search' ),
-			'role'              => (string) $request->get_param( 'role' ),
-			'exclude_suspended' => true,
+			'search' => (string) $request->get_param( 'search' ),
+			'role'   => (string) $request->get_param( 'role' ),
 		);
 		$page  = $member_service->get_members_keyset( $space_id, $viewer_id, ( '' !== $cursor ? $cursor : null ), $per_page, $args );
 		$total = $member_service->count_members( $space_id, $viewer_id, $args );

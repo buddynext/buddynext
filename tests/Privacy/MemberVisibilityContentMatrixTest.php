@@ -677,4 +677,200 @@ class MemberVisibilityContentMatrixTest extends WP_UnitTestCase {
 
 		$this->assertSame( array(), $this->misses, implode( "\n", $this->misses ) );
 	}
+
+	/**
+	 * A published article with a feed card.
+	 *
+	 * @param int    $author Author.
+	 * @param string $title  Title.
+	 * @return array{0:int,1:int} WordPress post id, card id.
+	 */
+	private function article( int $author, string $title ): array {
+		( new \WP_User( $author ) )->add_role( 'author' );
+		$post_id = (int) wp_insert_post(
+			array(
+				'post_title'     => $title,
+				'post_content'   => 'Body.',
+				'post_status'    => 'publish',
+				'post_author'    => $author,
+				'comment_status' => 'open',
+			)
+		);
+		$card = \BuddyNext\Feed\BlogPostListener::card_id_for_post( $post_id );
+		$this->assertGreaterThan( 0, $card );
+		return array( $post_id, $card );
+	}
+
+	/**
+	 * Writes by cell. Author A is put in each state towards the actor, who is a
+	 * member (V) or a moderator. A block refuses both, the moderator being party
+	 * to it; a hidden author refuses V only. Reporting and inviting follow the
+	 * read rule (staff see through); joining refuses only on a block with the
+	 * space owner.
+	 *
+	 * Rows: S:guard.react, S:guard.reply, S:blog.comments.write,
+	 * S:report.comment, S:space.invite, S:space.join.
+	 *
+	 * @return void
+	 */
+	public function test_writes_by_cell(): void {
+		$posts      = buddynext_service( 'post_service' );
+		$moderation = buddynext_service( 'moderation' );
+		$members    = buddynext_service( 'space_members' );
+		$reason     = $moderation::reasons()[0];
+
+		foreach ( self::STATES as $i => $state ) {
+			foreach ( array( 'viewer', 'moderator' ) as $who ) {
+				$author = $this->member();
+				$actor  = 'viewer' === $who ? $this->member() : $this->member( 'moderator' );
+				$cell   = "{$state} / {$who}";
+
+				$post = $posts->create( $author, array( 'content' => 'Morning ride', 'privacy' => 'public' ) );
+				$this->assertIsInt( $post );
+				$comment = buddynext_service( 'comments' )->create( $author, 'post', $post, 'Great weather.' );
+				$this->assertIsInt( $comment );
+				[ $wp_post ] = $this->article( $author, "Article {$i} {$who}" );
+
+				$own_space = buddynext_service( 'spaces' )->create( $actor, array( 'name' => "Actor space {$i} {$who}", 'slug' => "actor-space-{$i}-{$who}", 'type' => 'open' ) );
+				$a_space   = buddynext_service( 'spaces' )->create( $author, array( 'name' => "Author space {$i} {$who}", 'slug' => "author-space-{$i}-{$who}", 'type' => 'open' ) );
+				$this->assertIsInt( $own_space );
+				$this->assertIsInt( $a_space );
+
+				$this->apply_state( $state, $author, $actor );
+
+				$blocked  = in_array( $state, array( 'viewer_blocks_author', 'author_blocks_viewer' ), true );
+				$hidden   = in_array( $state, array( 'hide_posts', 'shadow_ban' ), true );
+				$write_no = $blocked || ( $hidden && 'viewer' === $who );
+				$read_no  = 'viewer' === $who && ( $blocked || $hidden );
+
+				wp_set_current_user( $actor );
+				$this->cell( $write_no, is_wp_error( \BuddyNext\Moderation\InteractionGuard::check( $actor, 'post', $post ) ), "S:guard.react {$cell}" );
+				$this->cell( $write_no, is_wp_error( \BuddyNext\Moderation\InteractionGuard::check( $actor, 'comment', (int) $comment ) ), "S:guard.reply {$cell}" );
+
+				$new = wp_new_comment(
+					array(
+						'comment_post_ID' => $wp_post,
+						'comment_content' => "Nice piece {$i}.",
+						'user_id'         => $actor,
+						'comment_author'  => 'Actor',
+						'comment_author_email' => "actor{$i}{$who}@example.org",
+						'comment_author_url'   => '',
+					),
+					true
+				);
+				$this->cell( $write_no, is_wp_error( $new ), "S:blog.comments.write {$cell}" );
+
+				$this->cell( $read_no, is_wp_error( $moderation->report( $actor, 'comment', (int) $comment, $reason ) ), "S:report.comment {$cell}" );
+
+				$invite = $members->invite( $own_space, $actor, $author );
+				$this->cell( $read_no, is_wp_error( $invite ) && 404 === ( $invite->get_error_data()['status'] ?? 0 ), "S:space.invite {$cell}" );
+
+				$join = $members->join( $a_space, $actor );
+				$this->cell( $blocked, is_wp_error( $join ), "S:space.join {$cell}" );
+				wp_set_current_user( 0 );
+			}
+		}
+
+		$this->assertSame( array(), $this->misses, implode( "\n", $this->misses ) );
+	}
+
+	/**
+	 * Blog comments on an article with a card: a commenter hidden from the
+	 * viewer is left out of the post's comment list, as on the card.
+	 *
+	 * Row: S:blog.comments.read.
+	 *
+	 * @return void
+	 */
+	public function test_blog_comments_read_by_cell(): void {
+		$staff = array(
+			'moderator'     => $this->member( 'moderator' ),
+			'administrator' => $this->member( 'administrator' ),
+		);
+
+		foreach ( self::STATES as $i => $state ) {
+			$author = $this->member();
+			$viewer = $this->member();
+			[ $wp_post ] = $this->article( $this->member(), "Reading {$i}" );
+			$comment = wp_insert_comment(
+				array(
+					'comment_post_ID'  => $wp_post,
+					'comment_content'  => 'Loved it.',
+					'user_id'          => $author,
+					'comment_approved' => 1,
+				)
+			);
+			$this->apply_state( $state, $author, $viewer );
+
+			foreach ( self::VIEWERS as $who ) {
+				$viewer_id = match ( $who ) {
+					'viewer' => $viewer,
+					'guest'  => 0,
+					'author' => $author,
+					default  => $staff[ $who ],
+				};
+				wp_set_current_user( $viewer_id );
+				$ids = array_map( 'intval', get_comments( array( 'post_id' => $wp_post, 'fields' => 'ids' ) ) );
+				$this->cell( ! $this->expected_hidden( $state, $who ), in_array( (int) $comment, $ids, true ), "S:blog.comments.read {$state} / {$who}" );
+			}
+			wp_set_current_user( 0 );
+		}
+
+		$this->assertSame( array(), $this->misses, implode( "\n", $this->misses ) );
+	}
+
+	/**
+	 * Space roster by cell: the roster page (offset and keyset), the member-id
+	 * list and the roster count leave out a member hidden from the viewer, and
+	 * a held member for everyone; a plain suspension and a mute hide nothing.
+	 *
+	 * Row: S:space.roster.
+	 *
+	 * @return void
+	 */
+	public function test_space_roster_by_cell(): void {
+		$members = buddynext_service( 'space_members' );
+		$staff   = array(
+			'moderator'     => $this->member( 'moderator' ),
+			'administrator' => $this->member( 'administrator' ),
+		);
+
+		foreach ( self::STATES as $i => $state ) {
+			$owner  = $this->member();
+			$author = $this->member();
+			$viewer = $this->member();
+			$held   = $this->member();
+			$space  = buddynext_service( 'spaces' )->create( $owner, array( 'name' => "Roster {$i}", 'slug' => "roster-{$i}", 'type' => 'open' ) );
+			$this->assertIsInt( $space );
+			foreach ( array( $author, $viewer, $held ) as $id ) {
+				$this->assertTrue( $members->join( $space, $id ) );
+			}
+			update_user_meta( $held, \BuddyNext\Auth\ApprovalGuard::hold_meta_keys()[0], '1' );
+			buddynext_service( 'blocks' )->mute( $viewer, $owner );
+			$this->apply_state( $state, $author, $viewer );
+
+			foreach ( self::VIEWERS as $who ) {
+				$viewer_id = match ( $who ) {
+					'viewer' => $viewer,
+					'guest'  => 0,
+					'author' => $author,
+					default  => $staff[ $who ],
+				};
+				$cell   = "{$state} / {$who}";
+				$show   = ! $this->expected_hidden( $state, $who );
+				$listed = $this->ids( $members->get_members( $space, $viewer_id ), 'user_id' );
+				$keyset = $this->ids( $members->get_members_keyset( $space, $viewer_id, null, 50 )['items'], 'user_id' );
+				$ids    = array_map( 'intval', $members->get_member_ids( $space, $viewer_id, 50 ) );
+
+				$this->cell( $show, in_array( $author, $listed, true ), "S:space.roster page {$cell}" );
+				$this->cell( $show, in_array( $author, $keyset, true ), "S:space.roster keyset {$cell}" );
+				$this->cell( $show, in_array( $author, $ids, true ), "S:space.roster ids {$cell}" );
+				$this->cell( true, in_array( $owner, $listed, true ), "S:space.roster muted owner listed {$cell}" );
+				$this->cell( false, in_array( $held, $listed, true ) || in_array( $held, $keyset, true ) || in_array( $held, $ids, true ), "S:space.roster held {$cell}" );
+				$this->cell( true, count( $listed ) === $members->count_members( $space, $viewer_id ), "S:space.roster count {$cell}" );
+			}
+		}
+
+		$this->assertSame( array(), $this->misses, implode( "\n", $this->misses ) );
+	}
 }
