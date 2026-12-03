@@ -133,6 +133,7 @@ class CronScheduler {
 	 *                                      records for a post already published.
 	 *   buddynext_mvs_media_activity       The feed post for an upload already made.
 	 *   buddynext_jetonomy_import_cards    The feed cards of forum topics an import already created.
+	 *   buddynext_member_type_holders_chunk A member type the owner deleted or renamed: its holders.
 	 * The webhook retry (buddynext_webhook_retry_single) is a WP-Cron single event, so
 	 * neither cancel_pending() nor the requeue sees it; it is not on this list.
 	 *
@@ -168,6 +169,7 @@ class CronScheduler {
 		'buddynext_async_announcement_fanout',
 		'buddynext_mvs_media_activity',
 		'buddynext_jetonomy_import_cards',
+		'buddynext_member_type_holders_chunk',
 	);
 
 	/**
@@ -255,6 +257,14 @@ class CronScheduler {
 		add_action( LogRetentionService::HOOK, array( $handlers, 'handle_cleanup_tokens' ), 20 );
 		add_action( LogRetentionService::HOOK, array( $handlers, 'handle_cleanup_reports' ), 20 );
 		add_action( self::JOB_RECOUNT_STATS, array( $handlers, 'handle_recount_stats' ) );
+		add_action(
+			\BuddyNext\MemberTypes\MemberTypeService::HOLDERS_HOOK,
+			static function ( $type_id, $slug ): void {
+				buddynext_service( 'member_types' )->run_holders_chunk( (int) $type_id, (string) $slug );
+			},
+			10,
+			2
+		);
 		// 1.3.0 retired these two recurring actions. A runner can reach an old row before
 		// the upgrade routine cancels it; a no-op lets that row complete instead of
 		// failing ("no callbacks are registered"). The daily retention job does the work.

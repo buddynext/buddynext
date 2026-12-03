@@ -41,6 +41,21 @@ class MemberTypeService {
 	 */
 	private const COUNTS_CACHE_KEY = 'bn_member_types_with_counts';
 
+	/**
+	 * Background job that brings a type's holders in line after a delete or a slug
+	 * rename: args ( type id, slug at the time ). Wired in CronScheduler::init().
+	 *
+	 * @since 1.3.1
+	 */
+	public const HOLDERS_HOOK = 'buddynext_member_type_holders_chunk';
+
+	/**
+	 * Holders one job run (or the request itself) handles.
+	 *
+	 * @since 1.3.1
+	 */
+	public const HOLDERS_BATCH = 500;
+
 	// ── Constructor ───────────────────────────────────────────────────────────
 
 	/**
@@ -290,7 +305,6 @@ class MemberTypeService {
 		// orphans the restricted section for every assigned member. delete()
 		// already maintains this column on type removal; rename must too.
 		if ( $validated['slug'] !== $existing['slug'] ) {
-			$this->rewrite_usermeta_slug( $id, $validated['slug'] );
 			$this->rewrite_profile_group_restrictions( (string) $existing['slug'], (string) $validated['slug'] );
 		}
 
@@ -300,9 +314,12 @@ class MemberTypeService {
 		// role" facets) in lockstep with this cache — same invalidation events.
 		\BuddyNext\Profile\MemberDirectoryService::flush_type_counts();
 
-		// After the type cache is cleared: the Space field sanitizer checks slugs against live types.
+		// After the type cache is cleared: the Space field sanitizer checks slugs against live types,
+		// and holders' bn_member_type meta (the directory filter) follows the new slug, first
+		// batch now, the rest in background batches.
 		if ( $validated['slug'] !== $existing['slug'] ) {
 			( new \BuddyNext\Spaces\AutoJoinService() )->rewrite_type_slug( (string) $existing['slug'], (string) $validated['slug'] );
+			$this->run_holders_chunk( $id, (string) $existing['slug'] );
 		}
 
 		return true;
@@ -312,8 +329,9 @@ class MemberTypeService {
 	 * Delete a member type and cascade all assignments.
 	 *
 	 * Side effects:
-	 *   - All user assignments for this type are removed.
-	 *   - bn_member_type usermeta is deleted for affected users.
+	 *   - Holders are released in batches (run_holders_chunk(): the first in this request,
+	 *     the rest as HOLDERS_HOOK jobs): assignment row and bn_member_type usermeta
+	 *     removed, buddynext_member_type_removed fired per holder.
 	 *   - bn_profile_groups.type_restriction is cleared for groups scoped to this type.
 	 *   - Space auto-join filters drop the slug; a filter left empty turns auto-join off.
 	 *   - Fires buddynext_member_type_deleted.
@@ -328,24 +346,6 @@ class MemberTypeService {
 		}
 
 		global $wpdb;
-		$assignments_table = $wpdb->prefix . 'bn_member_type_assignments';
-
-		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		// Collect affected user IDs before deleting so we can bust their caches.
-		$affected_users = $wpdb->get_col(
-			$wpdb->prepare( "SELECT user_id FROM {$assignments_table} WHERE type_id = %d", $id )
-		);
-
-		// Remove assignments.
-		$wpdb->delete( $assignments_table, array( 'type_id' => $id ), array( '%d' ) );
-		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-
-		// Clear usermeta read cache for affected users.
-		foreach ( $affected_users as $user_id ) {
-			delete_user_meta( (int) $user_id, 'bn_member_type' );
-			$this->cache->delete( 'bn_member_type_' . $user_id );
-			do_action( 'buddynext_member_type_removed', (int) $user_id, $type['slug'] );
-		}
 
 		// Clear profile group restrictions that referenced this type's slug —
 		// through ProfileService, the owner of bn_profile_groups.type_restriction.
@@ -370,7 +370,103 @@ class MemberTypeService {
 
 		do_action( 'buddynext_member_type_deleted', $id, $type['slug'] );
 
+		// Holders are released after the type row is gone (reads already treat them as typeless):
+		// the first batch here, the rest in background batches, so a large type cannot time out.
+		$this->run_holders_chunk( $id, (string) $type['slug'] );
+
 		return true;
+	}
+
+	/**
+	 * Bring one batch of a type's holders in line with the type as it is now.
+	 *
+	 * Type deleted: each holder's assignment row and bn_member_type meta go, and
+	 * buddynext_member_type_removed fires per holder (profile cache, Pro conditional
+	 * fields listen). Type still there (a slug rename): each holder's meta is set to
+	 * the current slug. Handled rows leave the selection, so a run takes the next
+	 * batch from the top. A full batch queues the continuation before it starts, so
+	 * a run that dies is redone by that copy.
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param int    $type_id Type ID.
+	 * @param string $slug    The type's slug when the change was made (the removed hook's value).
+	 * @return int Holders handled.
+	 */
+	public function run_holders_chunk( int $type_id, string $slug ): int {
+		global $wpdb;
+		$assignments_table = $wpdb->prefix . 'bn_member_type_assignments';
+		$type              = $this->get_by_id( $type_id );
+
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		if ( null === $type ) {
+			$user_ids = $wpdb->get_col(
+				$wpdb->prepare( "SELECT user_id FROM {$assignments_table} WHERE type_id = %d ORDER BY id LIMIT %d", $type_id, self::HOLDERS_BATCH )
+			);
+		} else {
+			$user_ids = $wpdb->get_col(
+				$wpdb->prepare(
+					"SELECT a.user_id FROM {$assignments_table} a
+					   LEFT JOIN {$wpdb->usermeta} m ON m.user_id = a.user_id AND m.meta_key = 'bn_member_type'
+					  WHERE a.type_id = %d AND ( m.meta_value IS NULL OR m.meta_value <> %s )
+					  ORDER BY a.id LIMIT %d",
+					$type_id,
+					(string) $type['slug'],
+					self::HOLDERS_BATCH
+				)
+			);
+		}
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+
+		$user_ids = array_map( 'intval', (array) $user_ids );
+		if ( array() === $user_ids ) {
+			return 0;
+		}
+
+		if ( count( $user_ids ) === self::HOLDERS_BATCH && ! \BuddyNext\Core\CronScheduler::enqueue_once( self::HOLDERS_HOOK, array( $type_id, $slug ) ) ) {
+			// No Action Scheduler: finish in this request rather than leave holders behind.
+			$done = $this->release_holders( $type, $type_id, $slug, $user_ids );
+			return $done + $this->run_holders_chunk( $type_id, $slug );
+		}
+
+		return $this->release_holders( $type, $type_id, $slug, $user_ids );
+	}
+
+	/**
+	 * Apply a deleted or renamed type to a batch of its holders.
+	 *
+	 * @param array<string,mixed>|null $type     The type now, null when deleted.
+	 * @param int                      $type_id  Type ID.
+	 * @param string                   $slug     Slug at the time of the change.
+	 * @param int[]                    $user_ids Holders in this batch.
+	 * @return int Holders handled.
+	 */
+	private function release_holders( ?array $type, int $type_id, string $slug, array $user_ids ): int {
+		foreach ( $user_ids as $user_id ) {
+			if ( null === $type ) {
+				delete_user_meta( $user_id, 'bn_member_type', $slug );
+				$this->cache->delete( 'bn_member_type_' . $user_id );
+				do_action( 'buddynext_member_type_removed', $user_id, $slug );
+			} else {
+				update_user_meta( $user_id, 'bn_member_type', (string) $type['slug'] );
+				$this->cache->delete( 'bn_member_type_' . $user_id );
+			}
+		}
+
+		if ( null === $type ) {
+			global $wpdb;
+			$placeholders = implode( ',', array_fill( 0, count( $user_ids ), '%d' ) );
+			// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
+			$wpdb->query(
+				$wpdb->prepare(
+					"DELETE FROM {$wpdb->prefix}bn_member_type_assignments WHERE type_id = %d AND user_id IN ({$placeholders})",
+					...array_merge( array( $type_id ), $user_ids )
+				)
+			);
+			// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
+		}
+
+		return count( $user_ids );
 	}
 
 	// ── User assignment ───────────────────────────────────────────────────────
@@ -425,8 +521,12 @@ class MemberTypeService {
 
 		if ( '' !== $slug ) {
 			$type = $this->get_by_slug( $slug );
-			$this->cache->set( $cache_key, $type ?? 'none', self::CACHE_TTL );
-			return $type;
+			// A slug no type has is a stale read cache (type deleted or renamed, holders still
+			// being updated in the background): fall through to the assignment table.
+			if ( null !== $type ) {
+				$this->cache->set( $cache_key, $type, self::CACHE_TTL );
+				return $type;
+			}
 		}
 
 		// Slow path: authoritative join table (first access, or usermeta was cleared).
@@ -870,33 +970,6 @@ class MemberTypeService {
 			return '';
 		}
 		return wp_kses( $svg, self::allowed_svg_tags() );
-	}
-
-	/**
-	 * Rewrite the bn_member_type usermeta read cache when a type's slug changes.
-	 *
-	 * @param int    $type_id  Type ID.
-	 * @param string $new_slug New slug value.
-	 * @return void
-	 */
-	private function rewrite_usermeta_slug( int $type_id, string $new_slug ): void {
-		// Page through every assigned user in batches — a single capped query
-		// silently skipped users beyond the first page, leaving them with the
-		// old slug in bn_member_type usermeta forever. get_user_ids_by_type()
-		// reads the assignment join table (not usermeta), so the result set is
-		// stable while we rewrite usermeta and offset paging cannot drift.
-		$batch  = 5000;
-		$offset = 0;
-
-		do {
-			$user_ids = $this->get_user_ids_by_type( $new_slug, $batch, $offset );
-			$found    = count( $user_ids );
-			foreach ( $user_ids as $user_id ) {
-				update_user_meta( $user_id, 'bn_member_type', $new_slug );
-				$this->cache->delete( 'bn_member_type_' . $user_id );
-			}
-			$offset += $batch;
-		} while ( $found === $batch );
 	}
 
 	/**
