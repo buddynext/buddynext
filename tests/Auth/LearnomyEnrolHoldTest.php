@@ -101,7 +101,7 @@ class LearnomyEnrolHoldTest extends \WP_UnitTestCase {
 	public function test_a_suspended_member_is_refused_on_every_untrusted_source(): void {
 		$member = $this->suspended();
 		wp_set_current_user( $member );
-		foreach ( array( 'learning_path', 'cohort', 'purchase', 'subscription', 'a_future_source' ) as $source ) {
+		foreach ( array( 'learning_path', 'cohort', 'purchase', 'subscription', 'membership', 'a_future_source' ) as $source ) {
 			$this->assertWPError( apply_filters( 'learnomy_pre_enroll', true, $member, 7, $source ), $source );
 		}
 	}

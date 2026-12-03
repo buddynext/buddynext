@@ -114,7 +114,7 @@ final class RestHoldGate implements ListenerInterface {
 	 *
 	 * Deny by default once the enrollee is the person acting and is suspended:
 	 * every source is refused except the trusted ones an admin or integration
-	 * uses (manual, grant, provision, lti), and a purchase or subscription that
+	 * uses (manual, grant, provision, lti), and a purchase, subscription or plan membership that
 	 * Learnomy recorded as paid (refusing after payment is worse; the order and
 	 * refund flow owns money). A free checkout records a zero-amount purchase, so
 	 * it counts as self-service. Suspension is checked directly, not through
@@ -142,7 +142,8 @@ final class RestHoldGate implements ListenerInterface {
 
 	/**
 	 * Whether Learnomy holds a paid record for this enrolment: the latest completed
-	 * course sale for a purchase, or an active course subscription, above zero.
+	 * course sale for a purchase, or an active paid subscription to the course or
+	 * to a plan that covers it (Learnomy's own plan-course map).
 	 *
 	 * @param int    $user_id   Member.
 	 * @param int    $course_id Course.
@@ -159,9 +160,15 @@ final class RestHoldGate implements ListenerInterface {
 			}
 			return false;
 		}
-		if ( 'subscription' === $source && class_exists( '\Learnomy\Models\Subscription' ) ) {
+		if ( in_array( $source, array( 'subscription', 'membership' ), true ) && class_exists( '\Learnomy\Models\Subscription' ) ) {
+			// A paid plan enrols each covered course as 'membership', often in the buyer's own request.
+			$plan_map = class_exists( '\Learnomy\Models\MembershipPlanCourse' );
 			foreach ( \Learnomy\Models\Subscription::get_active_for_user( $user_id ) as $sub ) {
-				if ( (int) ( $sub->course_id ?? 0 ) === $course_id && (float) ( $sub->amount ?? 0 ) > 0 ) {
+				if ( \Learnomy\Models\Subscription::is_free_tier( $sub ) ) {
+					continue;
+				}
+				if ( (int) ( $sub->course_id ?? 0 ) === $course_id
+					|| ( $plan_map && (int) ( $sub->plan_id ?? 0 ) > 0 && \Learnomy\Models\MembershipPlanCourse::has_course( (int) $sub->plan_id, $course_id ) ) ) {
 					return true;
 				}
 			}
