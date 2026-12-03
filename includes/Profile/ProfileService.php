@@ -3347,7 +3347,13 @@ class ProfileService {
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$current = $wpdb->get_row(
-			$wpdb->prepare( "SELECT type, visibility, is_searchable, group_id FROM {$wpdb->prefix}bn_profile_fields WHERE id = %d", $id ),
+			$wpdb->prepare(
+				"SELECT f.type, f.visibility, f.is_searchable, f.is_active, f.group_id, g.type AS group_type
+				 FROM {$wpdb->prefix}bn_profile_fields f
+				 LEFT JOIN {$wpdb->prefix}bn_profile_groups g ON g.id = f.group_id
+				 WHERE f.id = %d",
+				$id
+			),
 			ARRAY_A
 		);
 
@@ -3526,6 +3532,14 @@ class ProfileService {
 		// flips (rebuild_field_mirror is wired to this in Plugin.php). Without
 		// this the REST path would persist the toggle but leave stale mirrors.
 		do_action( 'buddynext_profile_field_updated', $id );
+
+		// A searchable repeater sub-field has no per-field mirror rebuild (above covers flat
+		// fields only), so turning it Off or On would leave the search index stale until each
+		// member saved again. Queue the existing paged full reindex instead.
+		if ( isset( $update['is_active'] ) && (int) $current['is_active'] !== $update['is_active']
+			&& ! empty( $current['is_searchable'] ) && 'flat' !== (string) $current['group_type'] ) {
+			\BuddyNext\Search\SearchService::schedule_reindex_all();
+		}
 
 		return true;
 	}

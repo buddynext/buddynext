@@ -237,6 +237,35 @@ class CoreFieldOffTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * A searchable repeater sub-field turned Off leaves member search once the
+	 * queued reindex runs, without the member saving again. Repeater sub-fields
+	 * have no per-field mirror rebuild, so the flip has to queue the full reindex.
+	 */
+	public function test_off_repeater_subfield_leaves_search_after_reindex(): void {
+		global $wpdb;
+		$this->service->update_field( $this->field_id( 'work_company' ), array( 'is_searchable' => 1, 'visibility' => 'public' ) );
+		$user = self::factory()->user->create();
+		$this->service->save_profile( $user, array( 'work_experience' => array( 0 => array( 'work_company' => 'Zyxquorp' ) ) ) );
+		$this->service->index_user( $user );
+
+		$indexed = static fn(): string => (string) $wpdb->get_var( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			$wpdb->prepare( "SELECT content FROM {$wpdb->prefix}bn_search_index WHERE object_type = 'user' AND object_id = %d", $user )
+		);
+		$this->assertStringContainsString( 'Zyxquorp', $indexed(), 'Precondition: the On sub-field is searchable.' );
+
+		// Installer::run() in set_up queues its own reindex; clear it so only the flip can queue one.
+		as_unschedule_all_actions( 'buddynext_reindex_all' );
+		$this->set_on( 'work_company', false );
+
+		$this->assertNotFalse( as_next_scheduled_action( 'buddynext_reindex_all', array(), 'buddynext' ), 'Turning a searchable sub-field Off queues the reindex.' );
+		do_action( 'buddynext_reindex_all' );
+		$this->assertStringNotContainsString( 'Zyxquorp', $indexed(), 'After the reindex the Off value is not searchable.' );
+		$this->assertSame( 'Zyxquorp', (string) $wpdb->get_var( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			$wpdb->prepare( "SELECT value FROM {$wpdb->prefix}bn_profile_values WHERE user_id = %d AND field_id = %d", $user, $this->field_id( 'work_company' ) )
+		), 'The stored answer is kept.' );
+	}
+
+	/**
 	 * Core fields can be turned Off; they still cannot be deleted.
 	 */
 	public function test_core_field_can_be_off_but_not_deleted(): void {
