@@ -221,11 +221,17 @@ final class RestHoldGate implements ListenerInterface {
 		// suspended member is held from a partner WRITE (a DM send, a media upload)
 		// but not from a partner READ (browsing media, reading a thread). Without
 		// this a suspension wrongly blocked the entire mvs/v1 surface, GETs included.
+		// Only a plain GET, HEAD or OPTIONS is a read: core turns ?_method= and
+		// X-HTTP-Method-Override into the real method after this point, so any
+		// override counts as a write.
 		if ( $this->is_suspended( $user_id ) ) {
 			$method = isset( $_SERVER['REQUEST_METHOD'] )
 				? strtoupper( sanitize_text_field( wp_unslash( $_SERVER['REQUEST_METHOD'] ) ) )
 				: 'GET';
-			return in_array( $method, array( 'POST', 'PUT', 'PATCH', 'DELETE' ), true );
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- presence check only.
+			$override = isset( $_GET['_method'] ) || isset( $_SERVER['HTTP_X_HTTP_METHOD_OVERRIDE'] );
+
+			return $override || ! in_array( $method, array( 'GET', 'HEAD', 'OPTIONS' ), true );
 		}
 
 		return false;

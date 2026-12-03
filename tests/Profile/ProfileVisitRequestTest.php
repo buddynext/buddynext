@@ -24,7 +24,7 @@ class ProfileVisitRequestTest extends \WP_UnitTestCase {
 	 * @return void
 	 */
 	public function tear_down(): void {
-		unset( $_SERVER['HTTP_SEC_FETCH_DEST'], $_SERVER['HTTP_SEC_PURPOSE'], $_SERVER['HTTP_PURPOSE'], $_SERVER['HTTP_ACCEPT'] );
+		unset( $_SERVER['HTTP_SEC_FETCH_DEST'], $_SERVER['HTTP_SEC_PURPOSE'], $_SERVER['HTTP_PURPOSE'], $_SERVER['HTTP_X_MOZ'], $_SERVER['HTTP_ACCEPT'] );
 		parent::tear_down();
 	}
 
@@ -57,6 +57,16 @@ class ProfileVisitRequestTest extends \WP_UnitTestCase {
 		$_SERVER['HTTP_SEC_FETCH_DEST'] = 'document';
 		$_SERVER['HTTP_SEC_PURPOSE']    = 'prefetch';
 		$this->assertFalse( ProfileService::request_is_a_page_visit(), 'Prefetch.' );
+	}
+
+	/**
+	 * Older Firefox marks a link prefetch with X-Moz: prefetch.
+	 *
+	 * @return void
+	 */
+	public function test_x_moz_prefetch_does_not_count(): void {
+		$_SERVER['HTTP_X_MOZ'] = 'prefetch';
+		$this->assertFalse( ProfileService::request_is_a_page_visit() );
 	}
 
 	/**
