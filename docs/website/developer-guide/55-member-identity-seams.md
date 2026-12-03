@@ -67,7 +67,14 @@ The handle is the string a member types after `@` to mention someone. It is Word
 | `Handle::default_for( WP_User $user )` | The handle a member gets when they have not chosen one: the username as a slug, or, when the username is an email address, the display name, then first and last name, then `user-{id}` (never the address or its local part). |
 | `Handle::name_handle( array $names, string $login, string $email, int $user_id )` | A free handle from the first usable name, or `user-{id}`. Skips a name with an `@`, a name that is just the username, and a name whose slug is the whole address; a name equal to the local part is used. |
 | `Handle::apply_default( int $user_id, string $handle )` | Puts a member on a handle nobody chose (`user-{id}` when `$handle` cannot be had) and records the old one in the history. Used for new accounts, BuddyNext signup and the 1.3.1 upgrade. |
+| `Handle::apply_default( int $user_id, string $handle, bool $keep_old = true )` | With `$keep_old` false (BuddyNext signup, social and provisioned accounts) the never-shown login-shaped nicename is left out of the history, so `/members/<login>/` is a 404; it stays reserved because no member may claim another member's username. |
 | `Handle::linked_previous_owner( string $handle )` | The member who used a handle before, for profile URLs and mentions. Returns null for an old handle built from that member's email address, which stays reserved. |
+
+Known limits of the 1.3.1 handle rules:
+
+- A mention that matches a member's username still reaches them (`Handle::resolve()` falls back to the login), so `@<local part>` finds a member whose login was built from their email; this predates 1.3.1.
+- Resetting the handle of a member whose login was built from their email's local part puts them back on that login, because `Handle::default_for()` builds name-based handles only for email usernames.
+- An old handle equal to the email's local part (for example `jane-doe` for `jane.doe@...`) counts as email-derived, so after the member picks another handle the old link returns 404 instead of following them.
 
 ### Shaping member handles and profile URLs
 

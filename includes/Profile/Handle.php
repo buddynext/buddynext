@@ -514,6 +514,12 @@ final class Handle {
 			return self::taken_error();
 		}
 
+		// Another member's username, as PageRouter::slug_refusal() refuses it.
+		$login_owner = get_user_by( 'login', $handle );
+		if ( $login_owner instanceof \WP_User && (int) $login_owner->ID !== $user_id ) {
+			return self::taken_error();
+		}
+
 		$reserved = self::previous_owner( $handle );
 		if ( $reserved instanceof \WP_User && (int) $reserved->ID !== $user_id ) {
 			return self::taken_error();
@@ -759,11 +765,20 @@ final class Handle {
 	 *
 	 * @since 1.3.1
 	 *
-	 * @param int    $user_id Member.
-	 * @param string $handle  Handle to try first.
+	 * @param int    $user_id  Member.
+	 * @param string $handle   Handle to try first.
+	 * @param bool   $keep_old False when the old nicename was never shown (an
+	 *                         account being created): it is left out of the
+	 *                         history, so it never resolves. It stays reserved
+	 *                         because it is the member's login, and
+	 *                         PageRouter::slug_refusal() refuses another member's
+	 *                         login.
 	 * @return true|\WP_Error
 	 */
-	public static function apply_default( int $user_id, string $handle ): bool|\WP_Error {
+	public static function apply_default( int $user_id, string $handle, bool $keep_old = true ): bool|\WP_Error {
+		$user = get_userdata( $user_id );
+		$old  = $user instanceof \WP_User ? (string) $user->user_nicename : '';
+
 		$set = self::set( $user_id, $handle, true );
 		if ( is_wp_error( $set ) ) {
 			$set = self::set( $user_id, 'user-' . $user_id, true );
@@ -773,6 +788,14 @@ final class Handle {
 		}
 
 		delete_user_meta( $user_id, 'bn_profile_slug' );
+		if ( ! $keep_old ) {
+			$history = array_values( array_diff( self::history( $user_id ), array( $old ) ) );
+			if ( array() === $history ) {
+				delete_user_meta( $user_id, self::HISTORY_META );
+			} else {
+				update_user_meta( $user_id, self::HISTORY_META, $history );
+			}
+		}
 		clean_user_cache( $user_id );
 
 		return true;

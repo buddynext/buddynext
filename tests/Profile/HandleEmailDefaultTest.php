@@ -131,6 +131,17 @@ class HandleEmailDefaultTest extends \WP_UnitTestCase {
 		$this->assertSame( 'jane-doe131', $user->user_login, 'The login stays the local part.' );
 		$this->assertSame( 'jane-doe', PageRouter::member_handle( $id ) );
 		$this->assertStringNotContainsString( 'doe131', PageRouter::profile_url( $id ) );
+
+		// The first nicename (jane-doe131) was never shown: it must not find her, yet nobody else may take it.
+		$router = new \ReflectionMethod( PageRouter::class, 'resolve_user' );
+		$router->setAccessible( true );
+		$this->assertNull( $router->invoke( new PageRouter(), 'jane-doe131' ), '/members/jane-doe131/ is a 404' );
+		$this->assertSame( $id, (int) $router->invoke( new PageRouter(), 'jane-doe' )->ID );
+		$this->assertSame( $id, (int) Handle::resolve( 'jane-doe' )->ID, '@jane-doe works' );
+		$this->assertNotContains( 'jane-doe131', Handle::history( $id ) );
+		$other = (int) self::factory()->user->create();
+		$this->assertFalse( PageRouter::is_slug_available( 'jane-doe131', $other ) );
+		$this->assertInstanceOf( \WP_Error::class, Handle::set( $other, 'jane-doe131' ) );
 	}
 
 	public function test_a_handle_that_cannot_be_had_falls_back_to_user_id(): void {

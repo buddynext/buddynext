@@ -100,7 +100,8 @@ class RegistrationService {
 	private static function give_name_handle( int $user_id ): void {
 		$user = get_userdata( $user_id );
 		if ( $user instanceof \WP_User ) {
-			\BuddyNext\Profile\Handle::apply_default( $user_id, \BuddyNext\Profile\Handle::name_default( $user ) );
+			// false: the login-shaped nicename was never shown, so it must not resolve.
+			\BuddyNext\Profile\Handle::apply_default( $user_id, \BuddyNext\Profile\Handle::name_default( $user ), false );
 		}
 	}
 

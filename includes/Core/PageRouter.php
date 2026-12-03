@@ -4726,6 +4726,14 @@ class PageRouter {
 			return \BuddyNext\Profile\Handle::taken_error();
 		}
 
+		// Another member's username. Sign-in and mentions fall back to the login, so
+		// handing it out would split one name between two people. It also keeps a
+		// new member's never-shown login-shaped nicename reserved (Handle::apply_default()).
+		$login_owner = get_user_by( 'login', $slug );
+		if ( $login_owner instanceof \WP_User && (int) $login_owner->ID !== $user_id ) {
+			return \BuddyNext\Profile\Handle::taken_error();
+		}
+
 		// user_nicename. Checked EVEN IF that member also has a custom slug: the
 		// nicename stays a live fallback in resolve_user(), so their old URL still
 		// reaches them and handing it to someone else would silently redirect it.
