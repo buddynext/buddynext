@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace BuddyNext\Tests\Media;
 
+use BuddyNext\Media\Galleries;
 use BuddyNext\Media\MediaRenderer;
 use BuddyNext\Media\MediaUrlResolver;
 
@@ -18,6 +19,8 @@ use BuddyNext\Media\MediaUrlResolver;
  * @covers \BuddyNext\Media\MediaUrlResolver::descriptor
  * @covers \BuddyNext\Media\MediaRenderer::grid
  * @covers \BuddyNext\Media\MediaRenderer::gallery
+ * @covers \BuddyNext\Media\Galleries::user_media_ids
+ * @covers \BuddyNext\Media\Galleries::user_media_count
  */
 class HeldMediaLabelTest extends \WP_UnitTestCase {
 
@@ -29,13 +32,28 @@ class HeldMediaLabelTest extends \WP_UnitTestCase {
 	private $swap = null;
 
 	/**
-	 * Item 1 is held (pending), item 2 is approved; MediaVerse answers both for this viewer.
+	 * The fake MediaVerse repository.
+	 *
+	 * @var object|null
+	 */
+	private $repo = null;
+
+	/**
+	 * Item 1 is held, stored the way MediaVerse stores a held upload (draft + pending); item 2 is published and
+	 * approved. MediaVerse answers both for this viewer.
 	 *
 	 * @return void
 	 */
 	public function set_up(): void {
 		parent::set_up();
 		$repo       = new class() {
+			/**
+			 * Arguments each author listing call received, keyed by method.
+			 *
+			 * @var array<string, array>
+			 */
+			public $calls = array();
+
 			/**
 			 * Read a field.
 			 *
@@ -46,7 +64,7 @@ class HeldMediaLabelTest extends \WP_UnitTestCase {
 			public function get( int $id, string $key ) {
 				return array(
 					'media_type'        => 'image',
-					'status'            => 'publish',
+					'status'            => 1 === $id ? 'draft' : 'publish',
 					'title'             => 'Photo ' . $id,
 					'moderation_status' => 1 === $id ? 'pending' : 'approved',
 				)[ $key ] ?? '';
@@ -61,7 +79,33 @@ class HeldMediaLabelTest extends \WP_UnitTestCase {
 			public function get_url_for_viewer( int $id ): string {
 				return 'https://example.test/' . $id . '.png';
 			}
+
+			/**
+			 * MediaVerse's author listing: records what BuddyNext asked for.
+			 *
+			 * @param int   $user_id Author.
+			 * @param array $args    Listing arguments.
+			 * @return array
+			 */
+			public function query_by_author( int $user_id, array $args = array() ): array {
+				$this->calls['query_by_author'] = $args;
+				return array( array( 'media_id' => 1 ), array( 'media_id' => 2 ) );
+			}
+
+			/**
+			 * MediaVerse's author count: records what BuddyNext asked for.
+			 *
+			 * @param int   $user_id   Author.
+			 * @param int   $viewer_id Viewer.
+			 * @param array $args      Count arguments.
+			 * @return int
+			 */
+			public function count_visible_by_author( int $user_id, int $viewer_id, array $args = array() ): int {
+				$this->calls['count_visible_by_author'] = $args;
+				return 2;
+			}
 		};
+		$this->repo = $repo;
 		$this->swap = static function ( $resolved, $key ) use ( $repo ) {
 			return 'media_repository' === $key ? $repo : $resolved;
 		};
@@ -101,5 +145,24 @@ class HeldMediaLabelTest extends \WP_UnitTestCase {
 			$this->assertDoesNotMatchRegularExpression( '/data-bn-media-id="2"[^>]*data-bn-held/', $html );
 			$this->assertMatchesRegularExpression( '/aria-label="Photo 1, pending review"/', $html );
 		}
+	}
+
+	/**
+	 * The Media tab list and count leave the status rule to MediaVerse's per-viewer scope.
+	 *
+	 * BuddyNext used to pass status=publish, which overrides the scope MediaVerse applies for the owner and
+	 * moderators, so a held upload (stored as a draft) could never reach its owner's grid however MediaVerse
+	 * decided to list it.
+	 *
+	 * @return void
+	 */
+	public function test_media_tab_does_not_override_mediaverse_viewer_scope(): void {
+		$owner = self::factory()->user->create();
+
+		$this->assertSame( array( 1, 2 ), Galleries::user_media_ids( $owner, $owner ) );
+		$this->assertSame( 2, Galleries::user_media_count( $owner, $owner ) );
+		$this->assertArrayNotHasKey( 'status', $this->repo->calls['query_by_author'] );
+		$this->assertArrayNotHasKey( 'status', $this->repo->calls['count_visible_by_author'] );
+		$this->assertSame( $owner, $this->repo->calls['query_by_author']['viewer_id'] );
 	}
 }

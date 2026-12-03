@@ -236,8 +236,9 @@ class Galleries {
 	/**
 	 * Ordered media ids owned by a user, visible to the viewer.
 	 *
-	 * Newest first. Private media is included only when the viewer is the
-	 * owner or a moderator (the engine decides — see query_by_author()).
+	 * Newest first. Which items the viewer may see (privacy, publish and
+	 * moderation state) is MediaVerse's per-viewer scope: no status is passed,
+	 * so BuddyNext never overrides what it lists to the owner and moderators.
 	 * Resolved ids are prefetched so the subsequent MediaRenderer pass does
 	 * not issue a query per tile.
 	 *
@@ -259,7 +260,6 @@ class Galleries {
 				'viewer_id' => $viewer_id,
 				'limit'     => max( 1, $limit ),
 				'offset'    => max( 0, $offset ),
-				'status'    => 'publish',
 			)
 		);
 
@@ -310,7 +310,7 @@ class Galleries {
 			return 0;
 		}
 
-		return (int) $repo->count_visible_by_author( $owner_id, $viewer_id, array( 'status' => 'publish' ) );
+		return (int) $repo->count_visible_by_author( $owner_id, $viewer_id );
 	}
 
 	/**
