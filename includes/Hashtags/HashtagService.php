@@ -140,12 +140,14 @@ class HashtagService {
 	}
 
 	/**
-	 * Extract unique hashtag slugs from a string (spec-named alias for extract()).
+	 * Deprecated: extract unique hashtag slugs from a string.
 	 *
+	 * @deprecated 1.3.1 Use HashtagService::extract().
 	 * @param string $text Raw text that may contain #tags.
 	 * @return string[] Lowercased, deduplicated array of tag slugs (no leading #).
 	 */
 	public function extract_from_text( string $text ): array {
+		_deprecated_function( __METHOD__, '1.3.1', 'HashtagService::extract()' );
 		return $this->extract( $text );
 	}
 

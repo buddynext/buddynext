@@ -409,9 +409,9 @@ class ReactionService {
 	}
 
 	/**
-	 * Toggle a reaction and return the updated counts for all types.
+	 * Deprecated: toggle a reaction and return the updated counts for all types.
 	 *
-	 * Spec-named alias for toggle() that also returns a full counts array.
+	 * Alias for toggle() that also returns a full counts array.
 	 *
 	 * - Same emoji as existing: removes the reaction.
 	 * - Different emoji from existing: replaces the existing reaction.
@@ -422,8 +422,10 @@ class ReactionService {
 	 * @param int    $object_id   Object ID.
 	 * @param string $reaction_type Emoji identifier (one of the six allowed types).
 	 * @return array New reaction counts keyed by emoji slug.
+	 * @deprecated 1.3.1 Use ReactionService::toggle(), then ReactionService::get_counts().
 	 */
 	public function toggle_reaction( int $user_id, string $object_type, int $object_id, string $reaction_type ): array {
+		_deprecated_function( __METHOD__, '1.3.1', 'ReactionService::toggle()' );
 		$this->toggle( $user_id, $object_type, $object_id, $reaction_type );
 		return $this->get_counts( $object_type, $object_id );
 	}

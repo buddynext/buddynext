@@ -298,13 +298,13 @@ class InviteService {
 	}
 
 	/**
-	 * Retrieve all pending invites (back-compat wrapper, unbounded).
+	 * Deprecated: the first 1,000 pending invites.
 	 *
-	 * Prefer get_invites() for paginated, status-filtered access.
-	 *
+	 * @deprecated 1.3.1 Use InviteService::get_invites( 'pending', $page, $per_page ), which pages.
 	 * @return array<int, array<string, mixed>>
 	 */
 	public function get_pending(): array {
+		_deprecated_function( __METHOD__, '1.3.1', "InviteService::get_invites( 'pending' )" );
 		return $this->get_invites( 'pending', 1, 1000 );
 	}
 

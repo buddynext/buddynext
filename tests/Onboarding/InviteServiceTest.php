@@ -92,9 +92,10 @@ class InviteServiceTest extends \WP_UnitTestCase {
 	}
 
 	/**
-	 * Calling get_pending() includes newly created pending invites.
+	 * The deprecated get_pending() stand-in still lists pending invites, and says it is deprecated.
 	 */
 	public function test_get_pending_returns_created_invite(): void {
+		$this->setExpectedDeprecated( 'BuddyNext\\Onboarding\\InviteService::get_pending' );
 		$this->service->create( 'eve@example.com', 'Eve' );
 		$pending = $this->service->get_pending();
 		$emails  = array_column( $pending, 'email' );
