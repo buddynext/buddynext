@@ -5892,7 +5892,7 @@ msgstr ""
 
 #: includes/Admin/NavManager.php:2529 includes/Bridges/JetonomyBridge.php:1549
 msgid "My discussions"
-msgstr ""
+msgstr "내 토론"
 
 #: includes/Admin/NavManager.php:2529
 msgid "Discussions the member has started."
@@ -10209,45 +10209,45 @@ msgstr "스페이스 멤버"
 
 #: includes/Bridges/EventonomyAccess.php:138
 msgid "Only members of this event's Space see the whole event. Everyone else sees the title, date, city and cover, and a way to join."
-msgstr ""
+msgstr "이 이벤트의 전체 내용은 이벤트 스페이스의 멤버만 볼 수 있습니다. 그 외의 사람에게는 제목, 날짜, 도시, 커버 이미지와 참여 방법이 표시됩니다."
 
 #: includes/Bridges/EventonomyAccess.php:190
 msgid "Your account is suspended, so you cannot register for events right now."
-msgstr ""
+msgstr "계정이 정지되어 지금은 이벤트에 등록할 수 없습니다."
 
 #: includes/Bridges/EventonomyAccess.php:191
 msgid "Finish setting up your account before you register for events."
-msgstr ""
+msgstr "이벤트에 등록하기 전에 계정 설정을 완료해 주세요."
 
 #. translators: %s: Space name.
 #: includes/Bridges/EventonomyTeaser.php:81
 #, php-format
 msgid "This event is for %s members"
-msgstr ""
+msgstr "이 이벤트는 %s 멤버 전용입니다"
 
 #. translators: %s: Space name.
 #: includes/Bridges/EventonomyTeaser.php:87
 #, php-format
 msgid "Join %s to see the full details and take a place."
-msgstr ""
+msgstr "%s에 가입하면 전체 정보를 보고 참석 자리를 확보할 수 있습니다."
 
 #. translators: %s: Space name.
 #: includes/Bridges/EventonomyTeaser.php:89
 #, php-format
 msgid "Join %s"
-msgstr ""
+msgstr "%s 가입"
 
 #. translators: %s: Space name.
 #: includes/Bridges/EventonomyTeaser.php:96
 #, php-format
 msgid "%s is a private group. Ask to join and an organiser will review your request."
-msgstr ""
+msgstr "%s은(는) 비공개 그룹입니다. 가입을 요청하면 주최자가 요청을 검토합니다."
 
 #. translators: %s: Space name.
 #: includes/Bridges/EventonomyTeaser.php:98
 #, php-format
 msgid "Request to join %s"
-msgstr ""
+msgstr "%s 가입 요청"
 
 #: includes/Bridges/EventonomyTeaser.php:104
 #: includes/Bridges/JetonomyBridge.php:5375
@@ -10260,11 +10260,11 @@ msgstr "로그인"
 
 #: includes/Bridges/EventonomyTeaser.php:130
 msgid "Your request is waiting for approval"
-msgstr ""
+msgstr "요청이 승인을 기다리고 있습니다"
 
 #: includes/Bridges/EventonomyTeaser.php:131
 msgid "An organiser will review your request to join. You will get a notice when it is answered."
-msgstr ""
+msgstr "주최자가 가입 요청을 검토합니다. 결과가 나오면 알림으로 알려 드립니다."
 
 #: includes/Bridges/EventonomyTeaser.php:132
 #: templates/parts/sidebar-people-to-follow.php:39
@@ -10286,7 +10286,7 @@ msgstr "배지"
 
 #: includes/Bridges/GamificationBridge.php:553
 msgid "You cannot see this leaderboard."
-msgstr ""
+msgstr "이 리더보드는 볼 수 없습니다."
 
 #: includes/Bridges/GamificationBridge.php:639
 msgid "Getting started"
@@ -10326,7 +10326,7 @@ msgstr[0] "%d표"
 #: includes/Bridges/JetonomyBridge.php:991
 #: includes/Bridges/JetonomyBridge.php:5980
 msgid "Solved"
-msgstr ""
+msgstr "해결됨"
 
 #: includes/Bridges/JetonomyBridge.php:996
 #: includes/Bridges/JetonomyBridge.php:5982
@@ -10341,15 +10341,15 @@ msgstr "이 멤버는 이 스페이스에 가입할 수 없어서 요청이 대�
 
 #: includes/Bridges/JetonomyBridge.php:2367
 msgid "You cannot join this discussion right now."
-msgstr ""
+msgstr "지금은 이 토론에 참여할 수 없습니다."
 
 #: includes/Bridges/JetonomyBridge.php:2494
 msgid "That discussion already belongs to another space. Pick a different one, or start a new discussion."
-msgstr ""
+msgstr "해당 토론은 이미 다른 스페이스에 속해 있습니다. 다른 토론을 선택하거나 새 토론을 시작하세요."
 
 #: includes/Bridges/JetonomyBridge.php:2507
 msgid "That discussion cannot be linked to this space. Pick one you created, or start a new discussion."
-msgstr ""
+msgstr "해당 토론은 이 스페이스에 연결할 수 없습니다. 직접 만든 토론을 선택하거나 새 토론을 시작하세요."
 
 #: includes/Bridges/JetonomyBridge.php:2518
 msgid "The discussion could not be created, so it was not enabled."
@@ -10357,11 +10357,11 @@ msgstr "토론을 만들 수 없어 활성화되지 않았습니다."
 
 #: includes/Bridges/JetonomyBridge.php:3107
 msgid "Discussions are not available right now."
-msgstr ""
+msgstr "지금은 토론을 사용할 수 없습니다."
 
 #: includes/Bridges/JetonomyBridge.php:3145
 msgid "This discussion follows its Space. Change who can see or join it in the Space settings."
-msgstr ""
+msgstr "이 토론은 스페이스의 설정을 따릅니다. 누가 보고 참여할 수 있는지는 스페이스 설정에서 변경하세요."
 
 #. translators: %s: minimum Jetonomy version.
 #: includes/Bridges/JetonomyBridge.php:3182
@@ -10371,19 +10371,19 @@ msgstr "이 토론은 해당 스페이스를 따르므로 여기에서 공개 �
 
 #: includes/Bridges/JetonomyBridge.php:3223
 msgid "This cannot be posted because it contains content that is not allowed in this community."
-msgstr ""
+msgstr "이 커뮤니티에서 허용되지 않는 내용이 포함되어 있어 게시할 수 없습니다."
 
 #: includes/Bridges/JetonomyBridge.php:3844
 msgid "That link has expired, so no discussion was created."
-msgstr ""
+msgstr "해당 링크가 만료되어 토론이 만들어지지 않았습니다."
 
 #: includes/Bridges/JetonomyBridge.php:3845
 msgid "The discussion could not be created."
-msgstr ""
+msgstr "토론을 만들 수 없었습니다."
 
 #: includes/Bridges/JetonomyBridge.php:3846
 msgid "Only the space owner or a moderator can start its discussions, once the owner has turned Discussion on."
-msgstr ""
+msgstr "스페이스 소유자가 토론을 켠 뒤에는 스페이스 소유자 또는 모더레이터만 토론을 시작할 수 있습니다."
 
 #: includes/Bridges/JetonomyBridge.php:3858 includes/Core/AssetService.php:1829
 #: includes/Integrations/CompanionGithubUi.php:123
@@ -10393,51 +10393,51 @@ msgstr "다시 시도"
 
 #: includes/Bridges/JetonomyBridge.php:3886
 msgid "This space has no Discussions tab yet."
-msgstr ""
+msgstr "이 스페이스에는 아직 토론 탭이 없습니다."
 
 #: includes/Bridges/JetonomyBridge.php:3887
 msgid "Turn on Discussions"
-msgstr ""
+msgstr "토론 켜기"
 
 #. translators: %s: space name.
 #: includes/Bridges/JetonomyBridge.php:3934
 #, php-format
 msgid "Back to %s"
-msgstr ""
+msgstr "%s(으)로 돌아가기"
 
 #: includes/Bridges/JetonomyBridge.php:4025
 msgid "This comment is also a reply in Discussions, and you can no longer post there."
-msgstr ""
+msgstr "이 댓글은 토론의 답글이기도 하며, 지금은 그곳에 글을 올릴 수 없습니다."
 
 #. translators: %s: the reason the member picked in the Discussions report form.
 #: includes/Bridges/JetonomyBridge.php:4365
 #, php-format
 msgid "Reported in Discussions as: %s"
-msgstr ""
+msgstr "토론에서 신고된 사유: %s"
 
 #. translators: 1: discussion id, 2: forum name.
 #: includes/Bridges/JetonomyBridge.php:4510
 #, php-format
 msgid "Discussion #%1$d in %2$s"
-msgstr ""
+msgstr "%2$s의 토론 #%1$d"
 
 #. translators: %d: discussion id.
 #: includes/Bridges/JetonomyBridge.php:4512
 #, php-format
 msgid "Discussion #%d"
-msgstr ""
+msgstr "토론 #%d"
 
 #. translators: 1: reply id, 2: forum name.
 #: includes/Bridges/JetonomyBridge.php:4517
 #, php-format
 msgid "Discussion reply #%1$d in %2$s"
-msgstr ""
+msgstr "%2$s의 토론 답글 #%1$d"
 
 #. translators: %d: reply id.
 #: includes/Bridges/JetonomyBridge.php:4519
 #, php-format
 msgid "Discussion reply #%d"
-msgstr ""
+msgstr "토론 답글 #%d"
 
 #: includes/Bridges/JetonomyBridge.php:4758
 #: includes/Feed/FeedController.php:1162 includes/Feed/FeedController.php:1179
@@ -10477,11 +10477,11 @@ msgstr "스페이스를 찾을 수 없습니다."
 
 #: includes/Bridges/JetonomyBridge.php:4971
 msgid "Only the space owner can change its discussion."
-msgstr ""
+msgstr "스페이스의 토론은 스페이스 소유자만 변경할 수 있습니다."
 
 #: includes/Bridges/JetonomyBridge.php:4972
 msgid "Discussions are turned off on this site."
-msgstr ""
+msgstr "이 사이트에서는 토론이 꺼져 있습니다."
 
 #: includes/Bridges/JetonomyBridge.php:5123
 msgid "Jetonomy"
@@ -10493,7 +10493,7 @@ msgstr "BuddyNext 알림 벨의 포럼 알림"
 
 #: includes/Bridges/JetonomyBridge.php:5141
 msgid "Removing a deleted Space's forum with its topics"
-msgstr ""
+msgstr "삭제된 스페이스의 포럼과 주제를 제거하는 중"
 
 #: includes/Bridges/JetonomyBridge.php:5332 templates/feed/explore.php:272
 msgid "No discussions yet"
@@ -10501,7 +10501,7 @@ msgstr "아직 토론이 없어요"
 
 #: includes/Bridges/JetonomyBridge.php:5333
 msgid "Discussions will appear here once they start."
-msgstr ""
+msgstr "토론이 시작되면 여기에 표시됩니다."
 
 #: includes/Bridges/JetonomyBridge.php:5341
 msgid "Be the first to start a conversation in this space."
@@ -10514,23 +10514,23 @@ msgstr "토론 시작하기"
 
 #: includes/Bridges/JetonomyBridge.php:5354
 msgid "You can start a discussion once your join request is approved."
-msgstr ""
+msgstr "가입 요청이 승인되면 토론을 시작할 수 있습니다."
 
 #: includes/Bridges/JetonomyBridge.php:5373
 msgid "Log in to start a discussion in this space."
-msgstr ""
+msgstr "이 스페이스에서 토론을 시작하려면 로그인하세요."
 
 #: includes/Bridges/JetonomyBridge.php:5385
 msgid "Join this space to start a discussion."
-msgstr ""
+msgstr "토론을 시작하려면 이 스페이스에 가입하세요."
 
 #: includes/Bridges/JetonomyBridge.php:5386
 msgid "Request to join this space to start a discussion."
-msgstr ""
+msgstr "토론을 시작하려면 이 스페이스에 가입을 요청하세요."
 
 #: includes/Bridges/JetonomyBridge.php:5388
 msgid "Join to start a discussion"
-msgstr ""
+msgstr "가입하고 토론 시작하기"
 
 #: includes/Bridges/JetonomyBridge.php:5388 includes/Core/AssetService.php:1534
 #: templates/parts/space-directory-card.php:294
@@ -10565,39 +10565,39 @@ msgstr "글"
 #: includes/Bridges/MemberBlogBridge.php:762
 #: includes/Bridges/MemberBlogBridge.php:834
 msgid "Write an article"
-msgstr ""
+msgstr "글 쓰기"
 
 #: includes/Bridges/MemberBlogBridge.php:575
 #: includes/Bridges/MemberBlogBridge.php:832
 msgid "My reading"
-msgstr ""
+msgstr "내 읽을거리"
 
 #: includes/Bridges/MemberBlogBridge.php:608
 msgid "New article"
-msgstr ""
+msgstr "새 글"
 
 #: includes/Bridges/MemberBlogBridge.php:609
 #: includes/Bridges/MemberBlogBridge.php:834
 #: includes/Bridges/MemberBlogBridge.php:899
 #: templates/partials/composer.php:199
 msgid "My articles"
-msgstr ""
+msgstr "내 글"
 
 #: includes/Bridges/MemberBlogBridge.php:703
 msgid "This photo is small, so it will not be used as a cover."
-msgstr ""
+msgstr "사진이 작아서 커버로 사용되지 않습니다."
 
 #: includes/Bridges/MemberBlogBridge.php:704
 msgid "Wide photos work best. We crop to 16:9 for the feed and a square for lists. At least 1200 px wide."
-msgstr ""
+msgstr "가로로 넓은 사진이 가장 좋습니다. 피드에는 16:9, 목록에는 정사각형으로 잘립니다. 너비는 1200px 이상이어야 합니다."
 
 #: includes/Bridges/MemberBlogBridge.php:706
 msgid "In the feed"
-msgstr ""
+msgstr "피드에서"
 
 #: includes/Bridges/MemberBlogBridge.php:707
 msgid "In lists"
-msgstr ""
+msgstr "목록에서"
 
 #: includes/Bridges/MemberBlogBridge.php:864
 #: includes/Core/AssetService.php:1346
@@ -10609,11 +10609,11 @@ msgstr "계정 상태 확인하기"
 
 #: includes/Bridges/MemberBlogBridge.php:896
 msgid "That article could not be found."
-msgstr ""
+msgstr "해당 글을 찾을 수 없습니다."
 
 #: includes/Bridges/MemberBlogBridge.php:1002
 msgid "Show the Articles tab in this space"
-msgstr ""
+msgstr "이 스페이스에 글 탭 표시"
 
 #: includes/Bridges/MemberBlogBridge.php:1032
 #: includes/Bridges/MemberBlogBridge.php:1043
@@ -10626,15 +10626,15 @@ msgstr "기사"
 
 #: includes/Bridges/MemberBlogBridge.php:1046
 msgid "Articles in Spaces"
-msgstr ""
+msgstr "스페이스의 글"
 
 #: includes/Bridges/MemberBlogBridge.php:1048
 msgid "When off, articles are written for member profiles and the feed only, and the Articles tab in Spaces and Write for this Space are hidden. Nothing is deleted: articles in open Spaces show in the site feed, articles in private Spaces stay members-only in their Space, and turning this back on restores them."
-msgstr ""
+msgstr "끄면 글은 멤버 프로필과 피드용으로만 작성되고, 스페이스의 글 탭과 이 스페이스에 쓰기는 숨겨집니다. 삭제되는 것은 없습니다. 공개 스페이스의 글은 사이트 피드에 표시되고, 비공개 스페이스의 글은 해당 스페이스 멤버에게만 계속 보이며, 다시 켜면 복원됩니다."
 
 #: includes/Bridges/MemberBlogBridge.php:1054
 msgid "WB Member Blog is not active, so there are no articles to place in Spaces. Activate it to use this setting."
-msgstr ""
+msgstr "WB Member Blog가 활성화되어 있지 않아 스페이스에 넣을 글이 없습니다. 이 설정을 사용하려면 활성화하세요."
 
 #: includes/Bridges/WPMediaVerseBridge.php:427
 #: includes/Bridges/WPMediaVerseBridge.php:3935
@@ -10653,7 +10653,7 @@ msgstr "오디오"
 
 #: includes/Bridges/WPMediaVerseBridge.php:1950
 msgid "Connections: people you are connected with"
-msgstr ""
+msgstr "연결: 나와 연결된 사람들"
 
 #: includes/Bridges/WPMediaVerseBridge.php:2085
 msgid "shared a video"
@@ -10675,13 +10675,13 @@ msgstr "앨범"
 #: includes/Bridges/WPMediaVerseBridge.php:2378
 #: includes/Bridges/WPMediaVerseBridge.php:2400
 msgid "Your account is suspended and cannot send messages."
-msgstr ""
+msgstr "계정이 정지되어 메시지를 보낼 수 없습니다."
 
 #. translators: %s: the reason the member picked in the media report form.
 #: includes/Bridges/WPMediaVerseBridge.php:2634
 #, php-format
 msgid "Reported on a photo or video as: %s"
-msgstr ""
+msgstr "사진 또는 동영상에서 신고된 사유: %s"
 
 #: includes/Bridges/WPMediaVerseBridge.php:3980
 #: includes/Integrations/CompanionGithubUi.php:110
@@ -15335,51 +15335,51 @@ msgstr "플러그인을 설치할 권한이 없어요."
 
 #: includes/Integrations/CompanionGithubUi.php:59
 msgid "Installing"
-msgstr ""
+msgstr "설치 중"
 
 #: includes/Integrations/CompanionGithubUi.php:60
 msgid "Activating"
-msgstr ""
+msgstr "활성화 중"
 
 #: includes/Integrations/CompanionGithubUi.php:61
 msgid "Downloading the latest release from GitHub. This takes a few seconds."
-msgstr ""
+msgstr "GitHub에서 최신 릴리스를 다운로드하고 있습니다. 몇 초 걸립니다."
 
 #: includes/Integrations/CompanionGithubUi.php:62
 msgid "Switching it on. This takes a moment."
-msgstr ""
+msgstr "켜는 중입니다. 잠시만 기다려 주세요."
 
 #: includes/Integrations/CompanionGithubUi.php:63
 msgid "Installed and switched on."
-msgstr ""
+msgstr "설치하고 켰습니다."
 
 #: includes/Integrations/CompanionGithubUi.php:64
 msgid "The install did not finish."
-msgstr ""
+msgstr "설치가 완료되지 않았습니다."
 
 #: includes/Integrations/CompanionGithubUi.php:65
 msgid "The install did not finish: the connection to your site dropped."
-msgstr ""
+msgstr "설치가 완료되지 않았습니다. 사이트와의 연결이 끊어졌습니다."
 
 #: includes/Integrations/CompanionGithubUi.php:66
 msgid "It is not installed yet. Upload the zip, then check again."
-msgstr ""
+msgstr "아직 설치되지 않았습니다. zip 파일을 업로드한 다음 다시 확인하세요."
 
 #: includes/Integrations/CompanionGithubUi.php:67
 msgid "Checking"
-msgstr ""
+msgstr "확인 중"
 
 #: includes/Integrations/CompanionGithubUi.php:88
 msgid "This site does not allow installing plugins from the dashboard, so it cannot be installed here."
-msgstr ""
+msgstr "이 사이트에서는 대시보드에서 플러그인을 설치할 수 없도록 되어 있어 여기서는 설치할 수 없습니다."
 
 #: includes/Integrations/CompanionGithubUi.php:107
 msgid "You can install it by hand instead:"
-msgstr ""
+msgstr "대신 직접 설치할 수 있습니다:"
 
 #: includes/Integrations/CompanionGithubUi.php:111
 msgid "the latest release zip from GitHub"
-msgstr ""
+msgstr "GitHub의 최신 릴리스 zip"
 
 #: includes/Integrations/CompanionGithubUi.php:114
 #: templates/partials/media-upload-composer.php:165
@@ -15389,15 +15389,15 @@ msgstr "업로드"
 
 #: includes/Integrations/CompanionGithubUi.php:115
 msgid "Plugins > Add New > Upload Plugin"
-msgstr ""
+msgstr "플러그인 > 새로 추가 > 플러그인 업로드"
 
 #: includes/Integrations/CompanionGithubUi.php:118
 msgid "Come back"
-msgstr ""
+msgstr "돌아오기"
 
 #: includes/Integrations/CompanionGithubUi.php:119
 msgid "Check again"
-msgstr ""
+msgstr "다시 확인"
 
 #: includes/Integrations/CompanionInstaller.php:66
 msgid "This integration cannot be installed automatically. Visit the store."
@@ -15405,25 +15405,25 @@ msgstr "이 연동은 자동으로 설치할 수 없어요. 스토어를 방문�
 
 #: includes/Integrations/CompanionInstaller.php:128
 msgid "Your host could not download the file from GitHub."
-msgstr ""
+msgstr "호스트에서 GitHub의 파일을 다운로드하지 못했습니다."
 
 #: includes/Integrations/CompanionInstaller.php:152
 msgid "Your host could not reach GitHub to download it."
-msgstr ""
+msgstr "호스트에서 GitHub에 연결하지 못해 다운로드할 수 없었습니다."
 
 #. translators: %d: HTTP status code.
 #: includes/Integrations/CompanionInstaller.php:161
 #, php-format
 msgid "GitHub did not return the latest release (HTTP %d)."
-msgstr ""
+msgstr "GitHub에서 최신 릴리스를 반환하지 않았습니다 (HTTP %d)."
 
 #: includes/Integrations/CompanionInstaller.php:174
 msgid "The download URL was not on GitHub, so it was not used."
-msgstr ""
+msgstr "다운로드 URL이 GitHub 주소가 아니어서 사용하지 않았습니다."
 
 #: includes/Integrations/CompanionInstaller.php:179
 msgid "The latest GitHub release has no plugin zip."
-msgstr ""
+msgstr "GitHub의 최신 릴리스에 플러그인 zip이 없습니다."
 
 #: includes/Integrations/CompanionInstaller.php:235
 msgid "Could not reach the store to activate the license. Try again."
@@ -15535,19 +15535,19 @@ msgstr "멤버 프로필에 글 탭을 추가하고, 피드에 글 카드를 표
 
 #: includes/Integrations/CompanionRegistry.php:208
 msgid "Sets up your theme and the Wbcom products with sample people and content, then removes it all in one click."
-msgstr ""
+msgstr "테마와 Wbcom 제품을 샘플 사용자와 콘텐츠로 설정하고, 클릭 한 번으로 모두 제거합니다."
 
 #: includes/Integrations/CompanionRegistry.php:222
 msgid "Blocks and widgets for designing your home page and community pages."
-msgstr ""
+msgstr "홈페이지와 커뮤니티 페이지를 디자인하기 위한 블록과 위젯입니다."
 
 #: includes/Integrations/CompanionRegistry.php:379
 msgid "View add-on"
-msgstr ""
+msgstr "추가 기능 보기"
 
 #: includes/Integrations/CompanionRegistry.php:379
 msgid "Install"
-msgstr ""
+msgstr "설치"
 
 #: includes/Integrations/CompanionRegistry.php:428
 msgid "Activate BuddyNext Pro"

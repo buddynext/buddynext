@@ -5956,7 +5956,7 @@ msgstr ""
 
 #: includes/Admin/NavManager.php:2529 includes/Bridges/JetonomyBridge.php:1549
 msgid "My discussions"
-msgstr ""
+msgstr "Мои обсуждения"
 
 #: includes/Admin/NavManager.php:2529
 msgid "Discussions the member has started."
@@ -10311,45 +10311,45 @@ msgstr "Участники сообщества"
 
 #: includes/Bridges/EventonomyAccess.php:138
 msgid "Only members of this event's Space see the whole event. Everyone else sees the title, date, city and cover, and a way to join."
-msgstr ""
+msgstr "Полностью это событие видят только участники его Space. Остальные видят название, дату, город и обложку, а также способ присоединиться."
 
 #: includes/Bridges/EventonomyAccess.php:190
 msgid "Your account is suspended, so you cannot register for events right now."
-msgstr ""
+msgstr "Ваш аккаунт заблокирован, поэтому сейчас вы не можете регистрироваться на события."
 
 #: includes/Bridges/EventonomyAccess.php:191
 msgid "Finish setting up your account before you register for events."
-msgstr ""
+msgstr "Завершите настройку аккаунта, прежде чем регистрироваться на события."
 
 #. translators: %s: Space name.
 #: includes/Bridges/EventonomyTeaser.php:81
 #, php-format
 msgid "This event is for %s members"
-msgstr ""
+msgstr "Это событие для участников %s"
 
 #. translators: %s: Space name.
 #: includes/Bridges/EventonomyTeaser.php:87
 #, php-format
 msgid "Join %s to see the full details and take a place."
-msgstr ""
+msgstr "Присоединитесь к %s, чтобы увидеть все подробности и занять место."
 
 #. translators: %s: Space name.
 #: includes/Bridges/EventonomyTeaser.php:89
 #, php-format
 msgid "Join %s"
-msgstr ""
+msgstr "Присоединиться к %s"
 
 #. translators: %s: Space name.
 #: includes/Bridges/EventonomyTeaser.php:96
 #, php-format
 msgid "%s is a private group. Ask to join and an organiser will review your request."
-msgstr ""
+msgstr "Группа %s закрытая. Отправьте запрос на вступление, и организатор рассмотрит его."
 
 #. translators: %s: Space name.
 #: includes/Bridges/EventonomyTeaser.php:98
 #, php-format
 msgid "Request to join %s"
-msgstr ""
+msgstr "Запросить вступление в %s"
 
 #: includes/Bridges/EventonomyTeaser.php:104
 #: includes/Bridges/JetonomyBridge.php:5375
@@ -10362,11 +10362,11 @@ msgstr "Войти"
 
 #: includes/Bridges/EventonomyTeaser.php:130
 msgid "Your request is waiting for approval"
-msgstr ""
+msgstr "Ваш запрос ожидает одобрения"
 
 #: includes/Bridges/EventonomyTeaser.php:131
 msgid "An organiser will review your request to join. You will get a notice when it is answered."
-msgstr ""
+msgstr "Организатор рассмотрит ваш запрос на вступление. Вы получите уведомление, когда он будет обработан."
 
 #: includes/Bridges/EventonomyTeaser.php:132
 #: templates/parts/sidebar-people-to-follow.php:39
@@ -10388,7 +10388,7 @@ msgstr "Значок"
 
 #: includes/Bridges/GamificationBridge.php:553
 msgid "You cannot see this leaderboard."
-msgstr ""
+msgstr "Вы не можете просматривать эту таблицу лидеров."
 
 #: includes/Bridges/GamificationBridge.php:639
 msgid "Getting started"
@@ -10432,7 +10432,7 @@ msgstr[2] "%d голосов"
 #: includes/Bridges/JetonomyBridge.php:991
 #: includes/Bridges/JetonomyBridge.php:5980
 msgid "Solved"
-msgstr ""
+msgstr "Решено"
 
 #: includes/Bridges/JetonomyBridge.php:996
 #: includes/Bridges/JetonomyBridge.php:5982
@@ -10447,15 +10447,15 @@ msgstr "Этот участник не может вступить в прост
 
 #: includes/Bridges/JetonomyBridge.php:2367
 msgid "You cannot join this discussion right now."
-msgstr ""
+msgstr "Сейчас вы не можете присоединиться к этому обсуждению."
 
 #: includes/Bridges/JetonomyBridge.php:2494
 msgid "That discussion already belongs to another space. Pick a different one, or start a new discussion."
-msgstr ""
+msgstr "Это обсуждение уже относится к другому Space. Выберите другое или начните новое обсуждение."
 
 #: includes/Bridges/JetonomyBridge.php:2507
 msgid "That discussion cannot be linked to this space. Pick one you created, or start a new discussion."
-msgstr ""
+msgstr "Это обсуждение нельзя привязать к этому Space. Выберите созданное вами или начните новое обсуждение."
 
 #: includes/Bridges/JetonomyBridge.php:2518
 msgid "The discussion could not be created, so it was not enabled."
@@ -10463,11 +10463,11 @@ msgstr "Не удалось создать обсуждение, поэтому 
 
 #: includes/Bridges/JetonomyBridge.php:3107
 msgid "Discussions are not available right now."
-msgstr ""
+msgstr "Обсуждения сейчас недоступны."
 
 #: includes/Bridges/JetonomyBridge.php:3145
 msgid "This discussion follows its Space. Change who can see or join it in the Space settings."
-msgstr ""
+msgstr "Это обсуждение следует настройкам своего Space. Изменить, кто может его видеть и присоединяться, можно в настройках Space."
 
 #. translators: %s: minimum Jetonomy version.
 #: includes/Bridges/JetonomyBridge.php:3182
@@ -10477,19 +10477,19 @@ msgstr "Это обсуждение следует настройкам свое
 
 #: includes/Bridges/JetonomyBridge.php:3223
 msgid "This cannot be posted because it contains content that is not allowed in this community."
-msgstr ""
+msgstr "Это нельзя опубликовать, потому что оно содержит материалы, не разрешённые в этом сообществе."
 
 #: includes/Bridges/JetonomyBridge.php:3844
 msgid "That link has expired, so no discussion was created."
-msgstr ""
+msgstr "Срок действия этой ссылки истёк, поэтому обсуждение не было создано."
 
 #: includes/Bridges/JetonomyBridge.php:3845
 msgid "The discussion could not be created."
-msgstr ""
+msgstr "Не удалось создать обсуждение."
 
 #: includes/Bridges/JetonomyBridge.php:3846
 msgid "Only the space owner or a moderator can start its discussions, once the owner has turned Discussion on."
-msgstr ""
+msgstr "Начинать обсуждения в Space могут только его владелец или модератор, и только после того, как владелец включит Обсуждения."
 
 #: includes/Bridges/JetonomyBridge.php:3858 includes/Core/AssetService.php:1829
 #: includes/Integrations/CompanionGithubUi.php:123
@@ -10499,51 +10499,51 @@ msgstr "Попробуйте ещё раз"
 
 #: includes/Bridges/JetonomyBridge.php:3886
 msgid "This space has no Discussions tab yet."
-msgstr ""
+msgstr "В этом Space пока нет вкладки «Обсуждения»."
 
 #: includes/Bridges/JetonomyBridge.php:3887
 msgid "Turn on Discussions"
-msgstr ""
+msgstr "Включить обсуждения"
 
 #. translators: %s: space name.
 #: includes/Bridges/JetonomyBridge.php:3934
 #, php-format
 msgid "Back to %s"
-msgstr ""
+msgstr "Назад в %s"
 
 #: includes/Bridges/JetonomyBridge.php:4025
 msgid "This comment is also a reply in Discussions, and you can no longer post there."
-msgstr ""
+msgstr "Этот комментарий также является ответом в Обсуждениях, и вы больше не можете там публиковать."
 
 #. translators: %s: the reason the member picked in the Discussions report form.
 #: includes/Bridges/JetonomyBridge.php:4365
 #, php-format
 msgid "Reported in Discussions as: %s"
-msgstr ""
+msgstr "Жалоба в Обсуждениях: %s"
 
 #. translators: 1: discussion id, 2: forum name.
 #: includes/Bridges/JetonomyBridge.php:4510
 #, php-format
 msgid "Discussion #%1$d in %2$s"
-msgstr ""
+msgstr "Обсуждение №%1$d в %2$s"
 
 #. translators: %d: discussion id.
 #: includes/Bridges/JetonomyBridge.php:4512
 #, php-format
 msgid "Discussion #%d"
-msgstr ""
+msgstr "Обсуждение №%d"
 
 #. translators: 1: reply id, 2: forum name.
 #: includes/Bridges/JetonomyBridge.php:4517
 #, php-format
 msgid "Discussion reply #%1$d in %2$s"
-msgstr ""
+msgstr "Ответ в обсуждении №%1$d в %2$s"
 
 #. translators: %d: reply id.
 #: includes/Bridges/JetonomyBridge.php:4519
 #, php-format
 msgid "Discussion reply #%d"
-msgstr ""
+msgstr "Ответ в обсуждении №%d"
 
 #: includes/Bridges/JetonomyBridge.php:4758
 #: includes/Feed/FeedController.php:1162 includes/Feed/FeedController.php:1179
@@ -10583,11 +10583,11 @@ msgstr "Пространство не найдено."
 
 #: includes/Bridges/JetonomyBridge.php:4971
 msgid "Only the space owner can change its discussion."
-msgstr ""
+msgstr "Изменять обсуждение Space может только его владелец."
 
 #: includes/Bridges/JetonomyBridge.php:4972
 msgid "Discussions are turned off on this site."
-msgstr ""
+msgstr "Обсуждения на этом сайте отключены."
 
 #: includes/Bridges/JetonomyBridge.php:5123
 msgid "Jetonomy"
@@ -10599,7 +10599,7 @@ msgstr "Уведомления с форума в колокольчике Buddy
 
 #: includes/Bridges/JetonomyBridge.php:5141
 msgid "Removing a deleted Space's forum with its topics"
-msgstr ""
+msgstr "Удаление форума удалённого Space вместе с его темами"
 
 #: includes/Bridges/JetonomyBridge.php:5332 templates/feed/explore.php:272
 msgid "No discussions yet"
@@ -10607,7 +10607,7 @@ msgstr "Дискуссий пока нет"
 
 #: includes/Bridges/JetonomyBridge.php:5333
 msgid "Discussions will appear here once they start."
-msgstr ""
+msgstr "Обсуждения появятся здесь, как только они начнутся."
 
 #: includes/Bridges/JetonomyBridge.php:5341
 msgid "Be the first to start a conversation in this space."
@@ -10620,23 +10620,23 @@ msgstr "Начать обсуждение"
 
 #: includes/Bridges/JetonomyBridge.php:5354
 msgid "You can start a discussion once your join request is approved."
-msgstr ""
+msgstr "Вы сможете начать обсуждение, когда ваш запрос на вступление будет одобрен."
 
 #: includes/Bridges/JetonomyBridge.php:5373
 msgid "Log in to start a discussion in this space."
-msgstr ""
+msgstr "Войдите, чтобы начать обсуждение в этом Space."
 
 #: includes/Bridges/JetonomyBridge.php:5385
 msgid "Join this space to start a discussion."
-msgstr ""
+msgstr "Присоединитесь к этому Space, чтобы начать обсуждение."
 
 #: includes/Bridges/JetonomyBridge.php:5386
 msgid "Request to join this space to start a discussion."
-msgstr ""
+msgstr "Отправьте запрос на вступление в этот Space, чтобы начать обсуждение."
 
 #: includes/Bridges/JetonomyBridge.php:5388
 msgid "Join to start a discussion"
-msgstr ""
+msgstr "Присоединитесь, чтобы начать обсуждение"
 
 #: includes/Bridges/JetonomyBridge.php:5388 includes/Core/AssetService.php:1534
 #: templates/parts/space-directory-card.php:294
@@ -10671,39 +10671,39 @@ msgstr "Статья"
 #: includes/Bridges/MemberBlogBridge.php:762
 #: includes/Bridges/MemberBlogBridge.php:834
 msgid "Write an article"
-msgstr ""
+msgstr "Написать статью"
 
 #: includes/Bridges/MemberBlogBridge.php:575
 #: includes/Bridges/MemberBlogBridge.php:832
 msgid "My reading"
-msgstr ""
+msgstr "Моё чтение"
 
 #: includes/Bridges/MemberBlogBridge.php:608
 msgid "New article"
-msgstr ""
+msgstr "Новая статья"
 
 #: includes/Bridges/MemberBlogBridge.php:609
 #: includes/Bridges/MemberBlogBridge.php:834
 #: includes/Bridges/MemberBlogBridge.php:899
 #: templates/partials/composer.php:199
 msgid "My articles"
-msgstr ""
+msgstr "Мои статьи"
 
 #: includes/Bridges/MemberBlogBridge.php:703
 msgid "This photo is small, so it will not be used as a cover."
-msgstr ""
+msgstr "Это фото слишком маленькое, поэтому оно не будет использовано как обложка."
 
 #: includes/Bridges/MemberBlogBridge.php:704
 msgid "Wide photos work best. We crop to 16:9 for the feed and a square for lists. At least 1200 px wide."
-msgstr ""
+msgstr "Лучше всего подходят широкие фото. Мы обрезаем их до 16:9 для ленты и до квадрата для списков. Ширина не менее 1200 px."
 
 #: includes/Bridges/MemberBlogBridge.php:706
 msgid "In the feed"
-msgstr ""
+msgstr "В ленте"
 
 #: includes/Bridges/MemberBlogBridge.php:707
 msgid "In lists"
-msgstr ""
+msgstr "В списках"
 
 #: includes/Bridges/MemberBlogBridge.php:864
 #: includes/Core/AssetService.php:1346
@@ -10715,11 +10715,11 @@ msgstr "Проверьте статус вашего аккаунта"
 
 #: includes/Bridges/MemberBlogBridge.php:896
 msgid "That article could not be found."
-msgstr ""
+msgstr "Эта статья не найдена."
 
 #: includes/Bridges/MemberBlogBridge.php:1002
 msgid "Show the Articles tab in this space"
-msgstr ""
+msgstr "Показывать вкладку «Статьи» в этом Space"
 
 #: includes/Bridges/MemberBlogBridge.php:1032
 #: includes/Bridges/MemberBlogBridge.php:1043
@@ -10732,15 +10732,15 @@ msgstr "Статьи"
 
 #: includes/Bridges/MemberBlogBridge.php:1046
 msgid "Articles in Spaces"
-msgstr ""
+msgstr "Статьи в Spaces"
 
 #: includes/Bridges/MemberBlogBridge.php:1048
 msgid "When off, articles are written for member profiles and the feed only, and the Articles tab in Spaces and Write for this Space are hidden. Nothing is deleted: articles in open Spaces show in the site feed, articles in private Spaces stay members-only in their Space, and turning this back on restores them."
-msgstr ""
+msgstr "Если выключено, статьи пишутся только для профилей участников и ленты, а вкладка «Статьи» в Spaces и «Написать для этого Space» скрыты. Ничего не удаляется: статьи в открытых Spaces показываются в ленте сайта, статьи в закрытых Spaces остаются видны только участникам их Space, а при повторном включении всё возвращается."
 
 #: includes/Bridges/MemberBlogBridge.php:1054
 msgid "WB Member Blog is not active, so there are no articles to place in Spaces. Activate it to use this setting."
-msgstr ""
+msgstr "WB Member Blog не активен, поэтому нет статей, которые можно разместить в Spaces. Активируйте его, чтобы использовать эту настройку."
 
 #: includes/Bridges/WPMediaVerseBridge.php:427
 #: includes/Bridges/WPMediaVerseBridge.php:3935
@@ -10759,7 +10759,7 @@ msgstr "Аудио"
 
 #: includes/Bridges/WPMediaVerseBridge.php:1950
 msgid "Connections: people you are connected with"
-msgstr ""
+msgstr "Контакты: люди, с которыми вы связаны"
 
 #: includes/Bridges/WPMediaVerseBridge.php:2085
 msgid "shared a video"
@@ -10781,13 +10781,13 @@ msgstr "Альбомы"
 #: includes/Bridges/WPMediaVerseBridge.php:2378
 #: includes/Bridges/WPMediaVerseBridge.php:2400
 msgid "Your account is suspended and cannot send messages."
-msgstr ""
+msgstr "Ваш аккаунт заблокирован и не может отправлять сообщения."
 
 #. translators: %s: the reason the member picked in the media report form.
 #: includes/Bridges/WPMediaVerseBridge.php:2634
 #, php-format
 msgid "Reported on a photo or video as: %s"
-msgstr ""
+msgstr "Жалоба на фото или видео: %s"
 
 #: includes/Bridges/WPMediaVerseBridge.php:3980
 #: includes/Integrations/CompanionGithubUi.php:110
@@ -15463,51 +15463,51 @@ msgstr "У вас нет разрешения на установку плаги
 
 #: includes/Integrations/CompanionGithubUi.php:59
 msgid "Installing"
-msgstr ""
+msgstr "Установка"
 
 #: includes/Integrations/CompanionGithubUi.php:60
 msgid "Activating"
-msgstr ""
+msgstr "Активация"
 
 #: includes/Integrations/CompanionGithubUi.php:61
 msgid "Downloading the latest release from GitHub. This takes a few seconds."
-msgstr ""
+msgstr "Загрузка последней версии с GitHub. Это займёт несколько секунд."
 
 #: includes/Integrations/CompanionGithubUi.php:62
 msgid "Switching it on. This takes a moment."
-msgstr ""
+msgstr "Включаем. Это займёт некоторое время."
 
 #: includes/Integrations/CompanionGithubUi.php:63
 msgid "Installed and switched on."
-msgstr ""
+msgstr "Установлено и включено."
 
 #: includes/Integrations/CompanionGithubUi.php:64
 msgid "The install did not finish."
-msgstr ""
+msgstr "Установка не завершена."
 
 #: includes/Integrations/CompanionGithubUi.php:65
 msgid "The install did not finish: the connection to your site dropped."
-msgstr ""
+msgstr "Установка не завершена: соединение с вашим сайтом прервалось."
 
 #: includes/Integrations/CompanionGithubUi.php:66
 msgid "It is not installed yet. Upload the zip, then check again."
-msgstr ""
+msgstr "Пока не установлено. Загрузите zip-файл и проверьте снова."
 
 #: includes/Integrations/CompanionGithubUi.php:67
 msgid "Checking"
-msgstr ""
+msgstr "Проверка"
 
 #: includes/Integrations/CompanionGithubUi.php:88
 msgid "This site does not allow installing plugins from the dashboard, so it cannot be installed here."
-msgstr ""
+msgstr "Этот сайт не разрешает устанавливать плагины из консоли, поэтому здесь установить его нельзя."
 
 #: includes/Integrations/CompanionGithubUi.php:107
 msgid "You can install it by hand instead:"
-msgstr ""
+msgstr "Вместо этого можно установить его вручную:"
 
 #: includes/Integrations/CompanionGithubUi.php:111
 msgid "the latest release zip from GitHub"
-msgstr ""
+msgstr "последний релиз в формате zip на GitHub"
 
 #: includes/Integrations/CompanionGithubUi.php:114
 #: templates/partials/media-upload-composer.php:165
@@ -15517,15 +15517,15 @@ msgstr "Загрузить"
 
 #: includes/Integrations/CompanionGithubUi.php:115
 msgid "Plugins > Add New > Upload Plugin"
-msgstr ""
+msgstr "Плагины > Добавить новый плагин > Загрузить плагин"
 
 #: includes/Integrations/CompanionGithubUi.php:118
 msgid "Come back"
-msgstr ""
+msgstr "Вернуться позже"
 
 #: includes/Integrations/CompanionGithubUi.php:119
 msgid "Check again"
-msgstr ""
+msgstr "Проверить снова"
 
 #: includes/Integrations/CompanionInstaller.php:66
 msgid "This integration cannot be installed automatically. Visit the store."
@@ -15533,25 +15533,25 @@ msgstr "Эта интеграция не может быть установле�
 
 #: includes/Integrations/CompanionInstaller.php:128
 msgid "Your host could not download the file from GitHub."
-msgstr ""
+msgstr "Ваш хостинг не смог скачать файл с GitHub."
 
 #: includes/Integrations/CompanionInstaller.php:152
 msgid "Your host could not reach GitHub to download it."
-msgstr ""
+msgstr "Ваш хостинг не смог подключиться к GitHub, чтобы скачать его."
 
 #. translators: %d: HTTP status code.
 #: includes/Integrations/CompanionInstaller.php:161
 #, php-format
 msgid "GitHub did not return the latest release (HTTP %d)."
-msgstr ""
+msgstr "GitHub не вернул последний релиз (HTTP %d)."
 
 #: includes/Integrations/CompanionInstaller.php:174
 msgid "The download URL was not on GitHub, so it was not used."
-msgstr ""
+msgstr "URL для скачивания не принадлежал GitHub, поэтому не был использован."
 
 #: includes/Integrations/CompanionInstaller.php:179
 msgid "The latest GitHub release has no plugin zip."
-msgstr ""
+msgstr "В последнем релизе на GitHub нет zip-файла плагина."
 
 #: includes/Integrations/CompanionInstaller.php:235
 msgid "Could not reach the store to activate the license. Try again."
@@ -15663,19 +15663,19 @@ msgstr "Вкладка «Статьи» в профилях участников
 
 #: includes/Integrations/CompanionRegistry.php:208
 msgid "Sets up your theme and the Wbcom products with sample people and content, then removes it all in one click."
-msgstr ""
+msgstr "Настраивает вашу тему и продукты Wbcom, добавляя образцы пользователей и контента, а затем удаляет всё одним щелчком."
 
 #: includes/Integrations/CompanionRegistry.php:222
 msgid "Blocks and widgets for designing your home page and community pages."
-msgstr ""
+msgstr "Блоки и виджеты для оформления главной страницы и страниц сообщества."
 
 #: includes/Integrations/CompanionRegistry.php:379
 msgid "View add-on"
-msgstr ""
+msgstr "Посмотреть дополнение"
 
 #: includes/Integrations/CompanionRegistry.php:379
 msgid "Install"
-msgstr ""
+msgstr "Установить"
 
 #: includes/Integrations/CompanionRegistry.php:428
 msgid "Activate BuddyNext Pro"

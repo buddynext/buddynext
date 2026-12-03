@@ -5903,7 +5903,7 @@ msgstr ""
 
 #: includes/Admin/NavManager.php:2529 includes/Bridges/JetonomyBridge.php:1549
 msgid "My discussions"
-msgstr ""
+msgstr "我的讨论"
 
 #: includes/Admin/NavManager.php:2529
 msgid "Discussions the member has started."
@@ -10220,45 +10220,45 @@ msgstr "空间成员"
 
 #: includes/Bridges/EventonomyAccess.php:138
 msgid "Only members of this event's Space see the whole event. Everyone else sees the title, date, city and cover, and a way to join."
-msgstr ""
+msgstr "只有此活动所在空间的成员才能看到活动的完整内容。其他人只能看到标题、日期、城市和封面，以及加入的方式。"
 
 #: includes/Bridges/EventonomyAccess.php:190
 msgid "Your account is suspended, so you cannot register for events right now."
-msgstr ""
+msgstr "你的账号已被暂停，目前无法报名参加活动。"
 
 #: includes/Bridges/EventonomyAccess.php:191
 msgid "Finish setting up your account before you register for events."
-msgstr ""
+msgstr "报名参加活动之前，请先完成账号设置。"
 
 #. translators: %s: Space name.
 #: includes/Bridges/EventonomyTeaser.php:81
 #, php-format
 msgid "This event is for %s members"
-msgstr ""
+msgstr "此活动面向%s成员"
 
 #. translators: %s: Space name.
 #: includes/Bridges/EventonomyTeaser.php:87
 #, php-format
 msgid "Join %s to see the full details and take a place."
-msgstr ""
+msgstr "加入%s即可查看完整详情并预订名额。"
 
 #. translators: %s: Space name.
 #: includes/Bridges/EventonomyTeaser.php:89
 #, php-format
 msgid "Join %s"
-msgstr ""
+msgstr "加入%s"
 
 #. translators: %s: Space name.
 #: includes/Bridges/EventonomyTeaser.php:96
 #, php-format
 msgid "%s is a private group. Ask to join and an organiser will review your request."
-msgstr ""
+msgstr "%s是私密小组。申请加入后，组织者会审核你的申请。"
 
 #. translators: %s: Space name.
 #: includes/Bridges/EventonomyTeaser.php:98
 #, php-format
 msgid "Request to join %s"
-msgstr ""
+msgstr "申请加入%s"
 
 #: includes/Bridges/EventonomyTeaser.php:104
 #: includes/Bridges/JetonomyBridge.php:5375
@@ -10271,11 +10271,11 @@ msgstr "登录"
 
 #: includes/Bridges/EventonomyTeaser.php:130
 msgid "Your request is waiting for approval"
-msgstr ""
+msgstr "你的申请正在等待批准"
 
 #: includes/Bridges/EventonomyTeaser.php:131
 msgid "An organiser will review your request to join. You will get a notice when it is answered."
-msgstr ""
+msgstr "组织者将审核你的加入申请。处理完成后你会收到通知。"
 
 #: includes/Bridges/EventonomyTeaser.php:132
 #: templates/parts/sidebar-people-to-follow.php:39
@@ -10297,7 +10297,7 @@ msgstr "徽章"
 
 #: includes/Bridges/GamificationBridge.php:553
 msgid "You cannot see this leaderboard."
-msgstr ""
+msgstr "你无法查看此排行榜。"
 
 #: includes/Bridges/GamificationBridge.php:639
 msgid "Getting started"
@@ -10337,7 +10337,7 @@ msgstr[0] "%d 票"
 #: includes/Bridges/JetonomyBridge.php:991
 #: includes/Bridges/JetonomyBridge.php:5980
 msgid "Solved"
-msgstr ""
+msgstr "已解决"
 
 #: includes/Bridges/JetonomyBridge.php:996
 #: includes/Bridges/JetonomyBridge.php:5982
@@ -10352,15 +10352,15 @@ msgstr "该成员无法加入此空间，因此申请将保持待处理状态。
 
 #: includes/Bridges/JetonomyBridge.php:2367
 msgid "You cannot join this discussion right now."
-msgstr ""
+msgstr "你目前无法加入此讨论。"
 
 #: includes/Bridges/JetonomyBridge.php:2494
 msgid "That discussion already belongs to another space. Pick a different one, or start a new discussion."
-msgstr ""
+msgstr "该讨论已属于另一个空间。请选择其他讨论，或发起新的讨论。"
 
 #: includes/Bridges/JetonomyBridge.php:2507
 msgid "That discussion cannot be linked to this space. Pick one you created, or start a new discussion."
-msgstr ""
+msgstr "该讨论无法关联到此空间。请选择你创建的讨论，或发起新的讨论。"
 
 #: includes/Bridges/JetonomyBridge.php:2518
 msgid "The discussion could not be created, so it was not enabled."
@@ -10368,11 +10368,11 @@ msgstr "无法创建讨论，因此未启用。"
 
 #: includes/Bridges/JetonomyBridge.php:3107
 msgid "Discussions are not available right now."
-msgstr ""
+msgstr "讨论目前不可用。"
 
 #: includes/Bridges/JetonomyBridge.php:3145
 msgid "This discussion follows its Space. Change who can see or join it in the Space settings."
-msgstr ""
+msgstr "此讨论跟随所在空间。要更改谁可以查看或加入，请在空间设置中修改。"
 
 #. translators: %s: minimum Jetonomy version.
 #: includes/Bridges/JetonomyBridge.php:3182
@@ -10382,19 +10382,19 @@ msgstr "此讨论遵循其 Space 的设置,无法在此处开放。请将 Jetono
 
 #: includes/Bridges/JetonomyBridge.php:3223
 msgid "This cannot be posted because it contains content that is not allowed in this community."
-msgstr ""
+msgstr "无法发布，因为内容包含此社区不允许的内容。"
 
 #: includes/Bridges/JetonomyBridge.php:3844
 msgid "That link has expired, so no discussion was created."
-msgstr ""
+msgstr "该链接已过期，因此没有创建讨论。"
 
 #: includes/Bridges/JetonomyBridge.php:3845
 msgid "The discussion could not be created."
-msgstr ""
+msgstr "无法创建讨论。"
 
 #: includes/Bridges/JetonomyBridge.php:3846
 msgid "Only the space owner or a moderator can start its discussions, once the owner has turned Discussion on."
-msgstr ""
+msgstr "空间所有者开启讨论后，只有空间所有者或版主可以在其中发起讨论。"
 
 #: includes/Bridges/JetonomyBridge.php:3858 includes/Core/AssetService.php:1829
 #: includes/Integrations/CompanionGithubUi.php:123
@@ -10404,51 +10404,51 @@ msgstr "重试"
 
 #: includes/Bridges/JetonomyBridge.php:3886
 msgid "This space has no Discussions tab yet."
-msgstr ""
+msgstr "此空间还没有讨论标签页。"
 
 #: includes/Bridges/JetonomyBridge.php:3887
 msgid "Turn on Discussions"
-msgstr ""
+msgstr "开启讨论"
 
 #. translators: %s: space name.
 #: includes/Bridges/JetonomyBridge.php:3934
 #, php-format
 msgid "Back to %s"
-msgstr ""
+msgstr "返回%s"
 
 #: includes/Bridges/JetonomyBridge.php:4025
 msgid "This comment is also a reply in Discussions, and you can no longer post there."
-msgstr ""
+msgstr "此评论同时也是讨论中的回复，你已无法在那里发布内容。"
 
 #. translators: %s: the reason the member picked in the Discussions report form.
 #: includes/Bridges/JetonomyBridge.php:4365
 #, php-format
 msgid "Reported in Discussions as: %s"
-msgstr ""
+msgstr "在讨论中被举报，原因：%s"
 
 #. translators: 1: discussion id, 2: forum name.
 #: includes/Bridges/JetonomyBridge.php:4510
 #, php-format
 msgid "Discussion #%1$d in %2$s"
-msgstr ""
+msgstr "%2$s中的讨论 #%1$d"
 
 #. translators: %d: discussion id.
 #: includes/Bridges/JetonomyBridge.php:4512
 #, php-format
 msgid "Discussion #%d"
-msgstr ""
+msgstr "讨论 #%d"
 
 #. translators: 1: reply id, 2: forum name.
 #: includes/Bridges/JetonomyBridge.php:4517
 #, php-format
 msgid "Discussion reply #%1$d in %2$s"
-msgstr ""
+msgstr "%2$s中的讨论回复 #%1$d"
 
 #. translators: %d: reply id.
 #: includes/Bridges/JetonomyBridge.php:4519
 #, php-format
 msgid "Discussion reply #%d"
-msgstr ""
+msgstr "讨论回复 #%d"
 
 #: includes/Bridges/JetonomyBridge.php:4758
 #: includes/Feed/FeedController.php:1162 includes/Feed/FeedController.php:1179
@@ -10488,11 +10488,11 @@ msgstr "未找到该空间。"
 
 #: includes/Bridges/JetonomyBridge.php:4971
 msgid "Only the space owner can change its discussion."
-msgstr ""
+msgstr "只有空间所有者可以更改其讨论。"
 
 #: includes/Bridges/JetonomyBridge.php:4972
 msgid "Discussions are turned off on this site."
-msgstr ""
+msgstr "此站点已关闭讨论功能。"
 
 #: includes/Bridges/JetonomyBridge.php:5123
 msgid "Jetonomy"
@@ -10504,7 +10504,7 @@ msgstr "BuddyNext 通知铃铛中的论坛通知"
 
 #: includes/Bridges/JetonomyBridge.php:5141
 msgid "Removing a deleted Space's forum with its topics"
-msgstr ""
+msgstr "正在删除已删除空间的论坛及其主题"
 
 #: includes/Bridges/JetonomyBridge.php:5332 templates/feed/explore.php:272
 msgid "No discussions yet"
@@ -10512,7 +10512,7 @@ msgstr "暂无讨论"
 
 #: includes/Bridges/JetonomyBridge.php:5333
 msgid "Discussions will appear here once they start."
-msgstr ""
+msgstr "讨论开始后会显示在这里。"
 
 #: includes/Bridges/JetonomyBridge.php:5341
 msgid "Be the first to start a conversation in this space."
@@ -10525,23 +10525,23 @@ msgstr "发起讨论"
 
 #: includes/Bridges/JetonomyBridge.php:5354
 msgid "You can start a discussion once your join request is approved."
-msgstr ""
+msgstr "加入申请获批后，你就可以发起讨论。"
 
 #: includes/Bridges/JetonomyBridge.php:5373
 msgid "Log in to start a discussion in this space."
-msgstr ""
+msgstr "请登录后在此空间发起讨论。"
 
 #: includes/Bridges/JetonomyBridge.php:5385
 msgid "Join this space to start a discussion."
-msgstr ""
+msgstr "加入此空间即可发起讨论。"
 
 #: includes/Bridges/JetonomyBridge.php:5386
 msgid "Request to join this space to start a discussion."
-msgstr ""
+msgstr "申请加入此空间即可发起讨论。"
 
 #: includes/Bridges/JetonomyBridge.php:5388
 msgid "Join to start a discussion"
-msgstr ""
+msgstr "加入后发起讨论"
 
 #: includes/Bridges/JetonomyBridge.php:5388 includes/Core/AssetService.php:1534
 #: templates/parts/space-directory-card.php:294
@@ -10576,39 +10576,39 @@ msgstr "文章"
 #: includes/Bridges/MemberBlogBridge.php:762
 #: includes/Bridges/MemberBlogBridge.php:834
 msgid "Write an article"
-msgstr ""
+msgstr "撰写文章"
 
 #: includes/Bridges/MemberBlogBridge.php:575
 #: includes/Bridges/MemberBlogBridge.php:832
 msgid "My reading"
-msgstr ""
+msgstr "我的阅读"
 
 #: includes/Bridges/MemberBlogBridge.php:608
 msgid "New article"
-msgstr ""
+msgstr "新文章"
 
 #: includes/Bridges/MemberBlogBridge.php:609
 #: includes/Bridges/MemberBlogBridge.php:834
 #: includes/Bridges/MemberBlogBridge.php:899
 #: templates/partials/composer.php:199
 msgid "My articles"
-msgstr ""
+msgstr "我的文章"
 
 #: includes/Bridges/MemberBlogBridge.php:703
 msgid "This photo is small, so it will not be used as a cover."
-msgstr ""
+msgstr "这张照片太小，不会用作封面。"
 
 #: includes/Bridges/MemberBlogBridge.php:704
 msgid "Wide photos work best. We crop to 16:9 for the feed and a square for lists. At least 1200 px wide."
-msgstr ""
+msgstr "宽幅照片效果最好。我们会为动态裁剪为 16:9，为列表裁剪为正方形。宽度至少 1200 px。"
 
 #: includes/Bridges/MemberBlogBridge.php:706
 msgid "In the feed"
-msgstr ""
+msgstr "在动态中"
 
 #: includes/Bridges/MemberBlogBridge.php:707
 msgid "In lists"
-msgstr ""
+msgstr "在列表中"
 
 #: includes/Bridges/MemberBlogBridge.php:864
 #: includes/Core/AssetService.php:1346
@@ -10620,11 +10620,11 @@ msgstr "查看您的账户状态"
 
 #: includes/Bridges/MemberBlogBridge.php:896
 msgid "That article could not be found."
-msgstr ""
+msgstr "找不到该文章。"
 
 #: includes/Bridges/MemberBlogBridge.php:1002
 msgid "Show the Articles tab in this space"
-msgstr ""
+msgstr "在此空间中显示文章标签页"
 
 #: includes/Bridges/MemberBlogBridge.php:1032
 #: includes/Bridges/MemberBlogBridge.php:1043
@@ -10637,15 +10637,15 @@ msgstr "文章"
 
 #: includes/Bridges/MemberBlogBridge.php:1046
 msgid "Articles in Spaces"
-msgstr ""
+msgstr "空间中的文章"
 
 #: includes/Bridges/MemberBlogBridge.php:1048
 msgid "When off, articles are written for member profiles and the feed only, and the Articles tab in Spaces and Write for this Space are hidden. Nothing is deleted: articles in open Spaces show in the site feed, articles in private Spaces stay members-only in their Space, and turning this back on restores them."
-msgstr ""
+msgstr "关闭后，文章只会写给成员主页和动态，空间中的文章标签页以及为此空间撰写会被隐藏。不会删除任何内容：开放空间中的文章显示在站点动态中，私密空间中的文章仍仅限该空间成员查看，重新开启后即可恢复。"
 
 #: includes/Bridges/MemberBlogBridge.php:1054
 msgid "WB Member Blog is not active, so there are no articles to place in Spaces. Activate it to use this setting."
-msgstr ""
+msgstr "WB Member Blog 未启用，因此没有可放入空间的文章。启用后才能使用此设置。"
 
 #: includes/Bridges/WPMediaVerseBridge.php:427
 #: includes/Bridges/WPMediaVerseBridge.php:3935
@@ -10664,7 +10664,7 @@ msgstr "音频"
 
 #: includes/Bridges/WPMediaVerseBridge.php:1950
 msgid "Connections: people you are connected with"
-msgstr ""
+msgstr "好友：与你建立联系的人"
 
 #: includes/Bridges/WPMediaVerseBridge.php:2085
 msgid "shared a video"
@@ -10686,13 +10686,13 @@ msgstr "相册"
 #: includes/Bridges/WPMediaVerseBridge.php:2378
 #: includes/Bridges/WPMediaVerseBridge.php:2400
 msgid "Your account is suspended and cannot send messages."
-msgstr ""
+msgstr "你的账号已被暂停，无法发送消息。"
 
 #. translators: %s: the reason the member picked in the media report form.
 #: includes/Bridges/WPMediaVerseBridge.php:2634
 #, php-format
 msgid "Reported on a photo or video as: %s"
-msgstr ""
+msgstr "在照片或视频中被举报，原因：%s"
 
 #: includes/Bridges/WPMediaVerseBridge.php:3980
 #: includes/Integrations/CompanionGithubUi.php:110
@@ -15346,51 +15346,51 @@ msgstr "您没有安装插件的权限。"
 
 #: includes/Integrations/CompanionGithubUi.php:59
 msgid "Installing"
-msgstr ""
+msgstr "正在安装"
 
 #: includes/Integrations/CompanionGithubUi.php:60
 msgid "Activating"
-msgstr ""
+msgstr "正在激活"
 
 #: includes/Integrations/CompanionGithubUi.php:61
 msgid "Downloading the latest release from GitHub. This takes a few seconds."
-msgstr ""
+msgstr "正在从 GitHub 下载最新版本，需要几秒钟。"
 
 #: includes/Integrations/CompanionGithubUi.php:62
 msgid "Switching it on. This takes a moment."
-msgstr ""
+msgstr "正在开启，请稍候。"
 
 #: includes/Integrations/CompanionGithubUi.php:63
 msgid "Installed and switched on."
-msgstr ""
+msgstr "已安装并开启。"
 
 #: includes/Integrations/CompanionGithubUi.php:64
 msgid "The install did not finish."
-msgstr ""
+msgstr "安装未完成。"
 
 #: includes/Integrations/CompanionGithubUi.php:65
 msgid "The install did not finish: the connection to your site dropped."
-msgstr ""
+msgstr "安装未完成：与你站点的连接已断开。"
 
 #: includes/Integrations/CompanionGithubUi.php:66
 msgid "It is not installed yet. Upload the zip, then check again."
-msgstr ""
+msgstr "尚未安装。请上传 zip 文件，然后再次检查。"
 
 #: includes/Integrations/CompanionGithubUi.php:67
 msgid "Checking"
-msgstr ""
+msgstr "正在检查"
 
 #: includes/Integrations/CompanionGithubUi.php:88
 msgid "This site does not allow installing plugins from the dashboard, so it cannot be installed here."
-msgstr ""
+msgstr "此站点不允许从后台安装插件，因此无法在这里安装。"
 
 #: includes/Integrations/CompanionGithubUi.php:107
 msgid "You can install it by hand instead:"
-msgstr ""
+msgstr "你可以改为手动安装："
 
 #: includes/Integrations/CompanionGithubUi.php:111
 msgid "the latest release zip from GitHub"
-msgstr ""
+msgstr "GitHub 上的最新版本 zip"
 
 #: includes/Integrations/CompanionGithubUi.php:114
 #: templates/partials/media-upload-composer.php:165
@@ -15400,15 +15400,15 @@ msgstr "上传"
 
 #: includes/Integrations/CompanionGithubUi.php:115
 msgid "Plugins > Add New > Upload Plugin"
-msgstr ""
+msgstr "插件 > 安装插件 > 上传插件"
 
 #: includes/Integrations/CompanionGithubUi.php:118
 msgid "Come back"
-msgstr ""
+msgstr "稍后再来"
 
 #: includes/Integrations/CompanionGithubUi.php:119
 msgid "Check again"
-msgstr ""
+msgstr "再次检查"
 
 #: includes/Integrations/CompanionInstaller.php:66
 msgid "This integration cannot be installed automatically. Visit the store."
@@ -15416,25 +15416,25 @@ msgstr "此集成无法自动安装。请前往商店。"
 
 #: includes/Integrations/CompanionInstaller.php:128
 msgid "Your host could not download the file from GitHub."
-msgstr ""
+msgstr "你的主机无法从 GitHub 下载该文件。"
 
 #: includes/Integrations/CompanionInstaller.php:152
 msgid "Your host could not reach GitHub to download it."
-msgstr ""
+msgstr "你的主机无法连接 GitHub 进行下载。"
 
 #. translators: %d: HTTP status code.
 #: includes/Integrations/CompanionInstaller.php:161
 #, php-format
 msgid "GitHub did not return the latest release (HTTP %d)."
-msgstr ""
+msgstr "GitHub 没有返回最新版本（HTTP %d）。"
 
 #: includes/Integrations/CompanionInstaller.php:174
 msgid "The download URL was not on GitHub, so it was not used."
-msgstr ""
+msgstr "下载地址不在 GitHub 上，因此未使用。"
 
 #: includes/Integrations/CompanionInstaller.php:179
 msgid "The latest GitHub release has no plugin zip."
-msgstr ""
+msgstr "GitHub 上的最新版本没有插件 zip。"
 
 #: includes/Integrations/CompanionInstaller.php:235
 msgid "Could not reach the store to activate the license. Try again."
@@ -15546,19 +15546,19 @@ msgstr "成员个人资料中的“文章”标签页，以及动态中的文章
 
 #: includes/Integrations/CompanionRegistry.php:208
 msgid "Sets up your theme and the Wbcom products with sample people and content, then removes it all in one click."
-msgstr ""
+msgstr "用示例用户和内容设置你的主题和 Wbcom 产品，然后一键全部移除。"
 
 #: includes/Integrations/CompanionRegistry.php:222
 msgid "Blocks and widgets for designing your home page and community pages."
-msgstr ""
+msgstr "用于设计首页和社区页面的区块和小工具。"
 
 #: includes/Integrations/CompanionRegistry.php:379
 msgid "View add-on"
-msgstr ""
+msgstr "查看扩展组件"
 
 #: includes/Integrations/CompanionRegistry.php:379
 msgid "Install"
-msgstr ""
+msgstr "安装"
 
 #: includes/Integrations/CompanionRegistry.php:428
 msgid "Activate BuddyNext Pro"
