@@ -1036,10 +1036,10 @@ class MemberBlogBridge {
 			),
 			$existing,
 			array(
-				// The Articles tab only exists with Member Blog active, so the "Show in
-				// navigation" switch is only offered then. It used to be offered always,
-				// for a tab that could not appear.
-				'has_nav'             => self::available(),
+				// Always offered: with Member Blog the switch shows the profile Articles
+				// tab; without it, it is still the owner's way to hide the composer's
+				// Article tab (the WordPress editor fallback, ArticleProvider).
+				'has_nav'             => true,
 				'nav_label'           => __( 'Articles', 'buddynext' ),
 				// "Articles in Spaces": the stored switch is the sub-tab flag (read by
 				// BlogPostListener::spaces_enabled()), shown as an option card with its hint.

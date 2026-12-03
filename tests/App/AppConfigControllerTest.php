@@ -537,6 +537,26 @@ class AppConfigControllerTest extends \WP_UnitTestCase {
 	}
 
 	/**
+	 * Without Member Blog the Articles card still offers its Navigation switch
+	 * (it turns the composer's Article tab off), but there is no profile panel
+	 * for the app to fetch.
+	 *
+	 * @return void
+	 */
+	public function test_articles_without_member_blog_advertise_no_profile_panel(): void {
+		$this->assertFalse( \BuddyNext\Bridges\MemberBlogBridge::available(), 'Runs without Member Blog.' );
+		add_filter( 'buddynext_integrations', array( new \BuddyNext\Bridges\MemberBlogBridge(), 'register_integration' ), 20 );
+		\BuddyNext\Integrations\IntegrationRegistry::instance()->reset();
+
+		$integrations = $this->get_config()['integrations'];
+
+		$this->assertArrayHasKey( 'blog', $integrations );
+		$this->assertFalse( $integrations['blog']['profile_panels'] );
+
+		$this->reset_integrations();
+	}
+
+	/**
 	 * An integration that declares no version reports null, never a guess.
 	 *
 	 * Core cannot look the version up — partners name their constants differently —

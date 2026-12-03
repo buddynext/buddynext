@@ -45,7 +45,7 @@ The Article tab does not save or report a draft itself. Drafts of an article liv
 
 The editor is WB Member Blog when it is active (see [WB Member Blog](../integrations/09-member-blog.md)), otherwise the WordPress editor for members who can use it. Members who cannot write, and logged-out visitors, see the composer with no tabs. Space composers and the composer on a profile have no Article tab. A published article reaches the feed as one article card.
 
-Owners turn the tab off with the **Navigation** switch on the **Articles** card in **BuddyNext > Integration Settings**; the same switch controls the profile Articles tab. Developers can offer the tab in space or profile composers with the `buddynext_composer_article_tab` filter (see the developer guide's Integration Bridges page).
+Owners turn the tab off with the **Navigation** switch on the **Articles** card in **BuddyNext > Integration Settings**. The switch is there whether or not WB Member Blog is active; with Member Blog active it also controls the profile Articles tab. Developers can offer the tab in space or profile composers with the `buddynext_composer_article_tab` filter (see the developer guide's Integration Bridges page).
 
 ### Choosing who sees a post
 
