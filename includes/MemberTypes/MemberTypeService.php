@@ -300,6 +300,11 @@ class MemberTypeService {
 		// role" facets) in lockstep with this cache — same invalidation events.
 		\BuddyNext\Profile\MemberDirectoryService::flush_type_counts();
 
+		// After the type cache is cleared: the Space field sanitizer checks slugs against live types.
+		if ( $validated['slug'] !== $existing['slug'] ) {
+			( new \BuddyNext\Spaces\AutoJoinService() )->rewrite_type_slug( (string) $existing['slug'], (string) $validated['slug'] );
+		}
+
 		return true;
 	}
 
@@ -310,6 +315,7 @@ class MemberTypeService {
 	 *   - All user assignments for this type are removed.
 	 *   - bn_member_type usermeta is deleted for affected users.
 	 *   - bn_profile_groups.type_restriction is cleared for groups scoped to this type.
+	 *   - Space auto-join filters drop the slug; a filter left empty turns auto-join off.
 	 *   - Fires buddynext_member_type_deleted.
 	 *
 	 * @param int $id Type ID.
@@ -358,6 +364,9 @@ class MemberTypeService {
 		// role" facets) in lockstep with this cache — same invalidation events.
 		\BuddyNext\Profile\MemberDirectoryService::flush_type_counts();
 		$this->cache->delete( 'bn_member_type_count_' . $id );
+
+		// Spaces that auto-join this type drop it; a Space left with no type turns auto-join off.
+		( new \BuddyNext\Spaces\AutoJoinService() )->rewrite_type_slug( (string) $type['slug'], null );
 
 		do_action( 'buddynext_member_type_deleted', $id, $type['slug'] );
 

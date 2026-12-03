@@ -30,6 +30,16 @@ namespace BuddyNext\Spaces;
 final class AutoJoinService {
 
 	/**
+	 * Space meta key holding the member-type filter (comma-joined slugs).
+	 */
+	private const TYPES_KEY = 'auto_join_member_types';
+
+	/**
+	 * Space filters read per batch of the 1.3.1 clean-up step.
+	 */
+	private const STALE_SLUG_BATCH = 200;
+
+	/**
 	 * Spaces that auto-join EVERY new member at signup: the toggle is on and there
 	 * is no member-type filter (type-filtered spaces join on type assignment instead,
 	 * since a brand-new account has no member type yet).
@@ -68,6 +78,139 @@ final class AutoJoinService {
 	}
 
 	/**
+	 * Carry a member-type rename or delete into every Space's auto-join filter.
+	 *
+	 * The filter stores type SLUGS, so a rename or delete in MemberTypeService
+	 * must rewrite them here. A Space whose filter loses its last type has
+	 * auto-join switched off: an empty filter means "every new member", which is
+	 * not what its owner chose (owner decision, card 10570367781).
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param string      $old_slug The slug being renamed or removed.
+	 * @param string|null $new_slug The new slug, or null when the type is deleted.
+	 * @return int Spaces whose filter changed.
+	 */
+	public function rewrite_type_slug( string $old_slug, ?string $new_slug ): int {
+		$old_slug = sanitize_key( $old_slug );
+		$new_slug = null === $new_slug ? '' : sanitize_key( $new_slug );
+		if ( '' === $old_slug || $old_slug === $new_slug ) {
+			return 0;
+		}
+
+		global $wpdb;
+
+		// Only Spaces that set a filter carry this key; the LIKE narrows, the exact match is below.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$rows = (array) $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT bn_space_id, meta_value FROM {$wpdb->bn_spacemeta} WHERE meta_key = %s AND meta_value LIKE %s",
+				self::TYPES_KEY,
+				'%' . $wpdb->esc_like( $old_slug ) . '%'
+			),
+			ARRAY_A
+		);
+
+		$changed = 0;
+		foreach ( $rows as $row ) {
+			$slugs = self::parse( (string) $row['meta_value'] );
+			if ( ! in_array( $old_slug, $slugs, true ) ) {
+				continue;
+			}
+			$slugs = array_map( static fn( string $s ): string => $s === $old_slug ? $new_slug : $s, $slugs );
+			if ( $this->store_filter( (int) $row['bn_space_id'], $slugs ) ) {
+				++$changed;
+			}
+		}
+
+		return $changed;
+	}
+
+	/**
+	 * Drop slugs of member types that no longer exist from one batch of Space filters.
+	 *
+	 * A one-off 1.3.1 upgrade step: before 1.3.1 a rename or delete left the old
+	 * slug behind, so the filter matched nobody, and the Space settings screen
+	 * showed it empty - one save away from auto-joining everyone. Dead slugs are
+	 * removed; a filter left empty switches auto-join off, as a delete does now.
+	 * Keyset by meta id, STALE_SLUG_BATCH rows per call.
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param int $after_id Last meta id the previous batch read.
+	 * @return int Last meta id read, or 0 when nothing is left (or a write failed).
+	 */
+	public function drop_unknown_type_slugs( int $after_id ): int {
+		global $wpdb;
+
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$rows = (array) $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT meta_id, bn_space_id, meta_value FROM {$wpdb->bn_spacemeta}
+				 WHERE meta_key = %s AND meta_id > %d AND meta_value <> ''
+				 ORDER BY meta_id
+				 LIMIT %d",
+				self::TYPES_KEY,
+				$after_id,
+				self::STALE_SLUG_BATCH
+			),
+			ARRAY_A
+		);
+		if ( array() === $rows ) {
+			// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			return 0;
+		}
+
+		$live = array_map( 'strval', (array) $wpdb->get_col( "SELECT slug FROM {$wpdb->prefix}bn_member_types" ) );
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+
+		foreach ( $rows as $row ) {
+			$slugs = self::parse( (string) $row['meta_value'] );
+			$kept  = array_values( array_intersect( $slugs, $live ) );
+			if ( $kept === $slugs ) {
+				continue;
+			}
+			if ( ! $this->store_filter( (int) $row['bn_space_id'], $kept ) ) {
+				// Stop without advancing past a Space that was not repaired.
+				error_log( 'BuddyNext: auto-join type clean-up stopped at space ' . (int) $row['bn_space_id'] . ': ' . $wpdb->last_error ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
+				return 0;
+			}
+		}
+
+		return (int) end( $rows )['meta_id'];
+	}
+
+	/**
+	 * Save a Space's auto-join filter; an emptied filter switches auto-join off.
+	 *
+	 * @param int      $space_id Space ID.
+	 * @param string[] $slugs    New filter (blanks dropped).
+	 * @return bool False when a write failed.
+	 */
+	private function store_filter( int $space_id, array $slugs ): bool {
+		$slugs = array_values( array_unique( array_filter( $slugs ) ) );
+		$value = implode( ',', $slugs );
+		if ( array() === $slugs ) {
+			update_space_meta( $space_id, 'auto_join_on_signup', '0' );
+		}
+		update_space_meta( $space_id, self::TYPES_KEY, $value );
+
+		// update_metadata() also returns false for an unchanged value, so read back instead.
+		return (string) get_space_meta( $space_id, self::TYPES_KEY, true ) === $value
+			&& ( array() !== $slugs || '0' === (string) get_space_meta( $space_id, 'auto_join_on_signup', true ) );
+	}
+
+	/**
+	 * Split a stored filter into slugs.
+	 *
+	 * @param string $raw Comma-joined slugs.
+	 * @return string[]
+	 */
+	private static function parse( string $raw ): array {
+		return array_values( array_filter( array_map( 'trim', explode( ',', $raw ) ) ) );
+	}
+
+	/**
 	 * Space IDs with `auto_join_on_signup` enabled. Indexed meta lookup over the small
 	 * set of auto-join spaces; runs only on signup / type-assignment events.
 	 *
@@ -92,10 +235,6 @@ final class AutoJoinService {
 	 * @return string[]
 	 */
 	private function type_filter( int $space_id ): array {
-		$raw = (string) get_space_meta( $space_id, 'auto_join_member_types', true );
-		if ( '' === trim( $raw ) ) {
-			return array();
-		}
-		return array_values( array_filter( array_map( 'trim', explode( ',', $raw ) ) ) );
+		return self::parse( (string) get_space_meta( $space_id, self::TYPES_KEY, true ) );
 	}
 }
