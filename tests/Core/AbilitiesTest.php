@@ -127,6 +127,37 @@ class AbilitiesTest extends \WP_UnitTestCase {
 		$this->assertTrue( ( $args['permission_callback'] )( array() ), 'A member is allowed, as /me/profile allows a member.' );
 	}
 
+	public function test_a_matcher_that_throws_refuses_instead_of_fataling(): void {
+		$registry = new Registry();
+		$registry->add(
+			'buddynext-qa/my-profile',
+			array(
+				'label'         => 'My profile',
+				'description'   => 'Read my profile.',
+				'category'      => 'buddynext-members',
+				'input_schema'  => array( 'type' => 'object' ),
+				'output_schema' => array( 'type' => 'object' ),
+				'readonly'      => true,
+				'rest'          => array( 'GET', '/buddynext/v1/me/profile' ),
+			)
+		);
+		$args = $registry->abilities()['buddynext-qa/my-profile'];
+
+		global $wp_rest_server;
+		$saved          = $wp_rest_server;
+		$wp_rest_server = new class() extends \WP_REST_Server {
+			protected function match_request_to_handler( $request ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.Found -- Signature of the parent.
+				throw new \RuntimeException( 'core changed' );
+			}
+		};
+		wp_set_current_user( self::factory()->user->create() );
+		try {
+			$this->assertFalse( ( $args['permission_callback'] )( array() ), 'A throwing matcher refuses.' );
+		} finally {
+			$wp_rest_server = $saved; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Restoring the test's server.
+		}
+	}
+
 	public function test_the_old_filter_is_deprecated(): void {
 		$this->setExpectedDeprecated( 'buddynext_abilities' );
 		add_filter( 'buddynext_abilities', '__return_empty_array' );

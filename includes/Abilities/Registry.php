@@ -163,10 +163,26 @@ final class Registry {
 	 */
 	private static function permitted( WP_REST_Request $request ): bool {
 		$server = rest_get_server();
+
+		// The dispatch gates first, as dispatch runs them (PrivateCommunity::gate_rest,
+		// RestHoldGate): a request they refuse is not permitted.
+		$pre = apply_filters( 'rest_pre_dispatch', null, $server, $request );
+		if ( is_wp_error( $pre ) || ( $pre instanceof \WP_REST_Response && $pre->is_error() ) ) {
+			return false;
+		}
+
 		// The matcher is protected on WP_REST_Server; calling it keeps one matching rule instead of a copy.
-		$match = \Closure::bind( static fn( WP_REST_Server $s, WP_REST_Request $r ) => $s->match_request_to_handler( $r ), null, WP_REST_Server::class );
-		$found = $match( $server, $request );
-		if ( is_wp_error( $found ) || ! is_array( $found ) ) {
+		// Missing or throwing (a core change) refuses rather than fatals.
+		if ( ! method_exists( $server, 'match_request_to_handler' ) ) {
+			return false;
+		}
+		try {
+			$match = \Closure::bind( static fn( WP_REST_Server $s, WP_REST_Request $r ) => $s->match_request_to_handler( $r ), null, WP_REST_Server::class );
+			$found = $match( $server, $request );
+		} catch ( \Throwable $e ) {
+			return false;
+		}
+		if ( is_wp_error( $found ) || ! is_array( $found ) || ! isset( $found[1] ) || ! is_array( $found[1] ) ) {
 			return false;
 		}
 

@@ -72,24 +72,51 @@ class MemberAbilitiesTest extends \WP_UnitTestCase {
 	/**
 	 * Assert the ability gives the viewer exactly what REST gives them.
 	 *
+	 * The permission answer is checked first: a refusal from a dispatch gate
+	 * (private community, account hold) must show as "not permitted", so an
+	 * assistant is never told it may run what then refuses. When permitted, the
+	 * run returns the REST payload or the same refusal code and status.
+	 *
 	 * @param int    $viewer Viewer id.
 	 * @param int    $target Profile id.
 	 * @param string $who    Label for messages.
 	 * @return mixed The ability answer.
 	 */
 	private function assert_parity( int $viewer, int $target, string $who ): mixed {
-		$rest    = $this->rest_answer( $viewer, $target );
-		$ability = $this->ability_answer( $viewer, $target );
+		$rest = $this->rest_answer( $viewer, $target );
+
+		wp_set_current_user( $viewer );
+		$ability = wp_get_ability( self::NAME );
+		$this->assertInstanceOf( \WP_Ability::class, $ability, self::NAME . ' is registered.' );
+		$permitted = $ability->check_permissions( array( 'id' => $target ) );
+		$answer    = $this->ability_answer( $viewer, $target );
+
+		if ( true !== $permitted ) {
+			$this->assertTrue( $rest->is_error(), "$who: the ability refuses only what REST refuses." );
+			$this->assertWPError( $answer, "$who: not permitted, so the run refuses." );
+			return $answer;
+		}
 
 		if ( $rest->is_error() ) {
-			$this->assertWPError( $ability, "$who: REST refuses, so the ability refuses." );
-			$this->assertSame( $rest->as_error()->get_error_code(), $ability->get_error_code(), "$who: same refusal." );
-			$this->assertSame( $rest->get_status(), (int) ( $ability->get_error_data()['status'] ?? 0 ), "$who: same status." );
+			$this->assertWPError( $answer, "$who: REST refuses, so the ability refuses." );
+			$this->assertSame( $rest->as_error()->get_error_code(), $answer->get_error_code(), "$who: same refusal." );
+			$this->assertSame( $rest->get_status(), (int) ( $answer->get_error_data()['status'] ?? 0 ), "$who: same status." );
 		} else {
-			$this->assertNotWPError( $ability, "$who: REST answers, so the ability answers." );
-			$this->assertEquals( $rest->get_data(), $ability, "$who: the ability returns exactly the REST payload." );
+			$this->assertNotWPError( $answer, "$who: REST answers, so the ability answers." );
+			$this->assertEquals( $rest->get_data(), $answer, "$who: the ability returns exactly the REST payload." );
 		}
-		return $ability;
+		return $answer;
+	}
+
+	/**
+	 * Whether the ability says the current viewer may run it.
+	 *
+	 * @param int $viewer Viewer id.
+	 * @return bool|\WP_Error
+	 */
+	private function permitted( int $viewer ) {
+		wp_set_current_user( $viewer );
+		return wp_get_ability( self::NAME )->check_permissions( array( 'id' => $this->owner ) );
 	}
 
 	public function test_guest_parity(): void {
@@ -119,8 +146,33 @@ class MemberAbilitiesTest extends \WP_UnitTestCase {
 
 	public function test_private_community_guest_parity(): void {
 		update_option( PrivateCommunity::OPTION, 1 );
+		$this->assertSame( 401, $this->rest_answer( 0, $this->owner )->get_status(), 'REST refuses the guest.' );
+		$this->assertFalse( $this->permitted( 0 ), 'The permission answer matches: a private-community guest may not run it.' );
 		$answer = $this->assert_parity( 0, $this->owner, 'private-community guest' );
 		$this->assertWPError( $answer, 'A guest on a private community gets nothing through the ability.' );
+		delete_option( PrivateCommunity::OPTION );
+	}
+
+	public function test_held_member_parity(): void {
+		update_option( 'buddynext_email_verify', 1 );
+		update_option( 'buddynext_email_verify_enabled_at', 1 );
+		update_option( 'buddynext_verify_enforcement', 'full' );
+		$held = self::factory()->user->create();
+
+		$rest = $this->rest_answer( $held, $this->owner );
+		$this->assertTrue( $rest->is_error(), 'REST holds an unverified member under full enforcement.' );
+		$this->assertFalse( $this->permitted( $held ), 'The permission answer matches: a held member may not run it.' );
+		$answer = $this->assert_parity( $held, $this->owner, 'held member' );
+		$this->assertWPError( $answer, 'A held member gets nothing through the ability.' );
+
+		delete_option( 'buddynext_email_verify' );
+		delete_option( 'buddynext_email_verify_enabled_at' );
+		delete_option( 'buddynext_verify_enforcement' );
+	}
+
+	public function test_permitted_viewers_are_told_so(): void {
+		$this->assertTrue( $this->permitted( 0 ), 'An open community guest may run it.' );
+		$this->assertTrue( $this->permitted( self::factory()->user->create() ), 'A member may run it.' );
 	}
 
 	public function test_missing_member_is_the_same_not_found(): void {
