@@ -142,8 +142,9 @@ final class RestHoldGate implements ListenerInterface {
 
 	/**
 	 * Whether Learnomy holds a paid record for this enrolment: the latest completed
-	 * course sale for a purchase, or an active paid subscription to the course or
-	 * to a plan that covers it (Learnomy's own plan-course map).
+	 * course sale for a purchase; for a subscription, an active (not trialing or
+	 * past due) charged subscription to the course; for a membership, the same to a
+	 * plan that covers it (Learnomy's own plan-course map).
 	 *
 	 * @param int    $user_id   Member.
 	 * @param int    $course_id Course.
@@ -161,19 +162,42 @@ final class RestHoldGate implements ListenerInterface {
 			return false;
 		}
 		if ( in_array( $source, array( 'subscription', 'membership' ), true ) && class_exists( '\Learnomy\Models\Subscription' ) ) {
-			// A paid plan enrols each covered course as 'membership', often in the buyer's own request.
-			$plan_map = class_exists( '\Learnomy\Models\MembershipPlanCourse' );
 			foreach ( \Learnomy\Models\Subscription::get_active_for_user( $user_id ) as $sub ) {
-				if ( \Learnomy\Models\Subscription::is_free_tier( $sub ) ) {
+				// Paid means active and charged: a trial or a failed renewal is not a payment.
+				if ( 'active' !== (string) ( $sub->status ?? '' ) || (float) ( $sub->amount ?? 0 ) <= 0
+					|| \Learnomy\Models\Subscription::is_free_tier( $sub ) ) {
 					continue;
 				}
-				if ( (int) ( $sub->course_id ?? 0 ) === $course_id
-					|| ( $plan_map && (int) ( $sub->plan_id ?? 0 ) > 0 && \Learnomy\Models\MembershipPlanCourse::has_course( (int) $sub->plan_id, $course_id ) ) ) {
+				// A course subscription answers 'subscription'; a paid plan enrols each covered course as 'membership'.
+				$covers = 'subscription' === $source
+					? (int) ( $sub->course_id ?? 0 ) === $course_id
+					: (int) ( $sub->plan_id ?? 0 ) > 0 && class_exists( '\Learnomy\Models\MembershipPlanCourse' )
+						&& \Learnomy\Models\MembershipPlanCourse::has_course( (int) $sub->plan_id, $course_id );
+				if ( $covers && $this->learnomy_subscription_charged( (int) ( $sub->id ?? 0 ) ) ) {
 					return true;
 				}
 			}
 		}
 		return false;
+	}
+
+	/**
+	 * Whether a subscription's payments, where Learnomy records any, include a completed charge.
+	 *
+	 * @param int $subscription_id Learnomy subscription.
+	 * @return bool
+	 */
+	private function learnomy_subscription_charged( int $subscription_id ): bool {
+		if ( $subscription_id <= 0 || ! class_exists( '\Learnomy\Models\Transaction' ) ) {
+			return true;
+		}
+		$txns = \Learnomy\Models\Transaction::get_for_subscription( $subscription_id, 20 );
+		foreach ( $txns as $txn ) {
+			if ( 'completed' === (string) ( $txn->status ?? '' ) && empty( $txn->refund_of ) && (float) ( $txn->amount ?? 0 ) > 0 ) {
+				return true;
+			}
+		}
+		return array() === $txns; // Nothing recorded for it: the subscription row is the only record.
 	}
 
 	/**

@@ -156,6 +156,66 @@ class LearnomyEnrolHoldTest extends \WP_UnitTestCase {
 	}
 
 	/**
+	 * Load the Learnomy model stand-ins and give one member a plan-covered course.
+	 *
+	 * @param array<string,mixed> $sub  Subscription fields over a paid active plan row.
+	 * @param array<int,object>   $txns Transactions.
+	 * @return int The suspended member, acting for themselves.
+	 */
+	private function with_plan( array $sub, array $txns = array() ): int {
+		require_once dirname( __DIR__ ) . '/fixtures/learnomy/models.php';
+		$member = $this->suspended();
+		wp_set_current_user( $member );
+		\Learnomy\Models\MembershipPlanCourse::$pairs = array( '5:7' );
+		\Learnomy\Models\Subscription::$rows          = array(
+			(object) array_merge(
+				array( 'id' => 90, 'user_id' => $member, 'plan_id' => 5, 'course_id' => 0, 'status' => 'active', 'payment_provider' => 'stripe', 'amount' => '19.00' ),
+				$sub
+			),
+		);
+		\Learnomy\Models\Transaction::$rows           = $txns;
+		return $member;
+	}
+
+	/**
+	 * Only an active, non-zero, non-free plan with no unpaid record covers a membership enrolment.
+	 *
+	 * @return void
+	 */
+	public function test_only_a_paid_active_plan_covers_the_course(): void {
+		$m = $this->with_plan( array() );
+		$this->assertTrue( apply_filters( 'learnomy_pre_enroll', true, $m, 7, 'membership' ), 'paid active plan' );
+		$this->assertWPError( apply_filters( 'learnomy_pre_enroll', true, $m, 8, 'membership' ), 'plan does not cover course 8' );
+		$this->assertWPError( apply_filters( 'learnomy_pre_enroll', true, $m, 7, 'subscription' ), 'the plan map does not answer the subscription source' );
+
+		foreach ( array( 'trialing', 'past_due' ) as $status ) {
+			$m = $this->with_plan( array( 'status' => $status ) );
+			$this->assertWPError( apply_filters( 'learnomy_pre_enroll', true, $m, 7, 'membership' ), $status );
+		}
+		$m = $this->with_plan( array( 'amount' => '0.00' ) );
+		$this->assertWPError( apply_filters( 'learnomy_pre_enroll', true, $m, 7, 'membership' ), 'amount 0 on a paid provider' );
+
+		$m = $this->with_plan( array(), array( (object) array( 'user_id' => 0, 'subscription_id' => 90, 'status' => 'pending', 'amount' => '19.00', 'refund_of' => null ) ) );
+		$this->assertWPError( apply_filters( 'learnomy_pre_enroll', true, $m, 7, 'membership' ), 'Learnomy recorded a payment for it, but none completed' );
+		\Learnomy\Models\Transaction::$rows[] = (object) array( 'user_id' => 0, 'subscription_id' => 90, 'status' => 'completed', 'amount' => '19.00', 'refund_of' => null );
+		$this->assertTrue( apply_filters( 'learnomy_pre_enroll', true, $m, 7, 'membership' ), 'a completed payment for it' );
+		\Learnomy\Models\Subscription::$rows = array();
+		\Learnomy\Models\Transaction::$rows  = array();
+	}
+
+	/**
+	 * A course subscription answers the subscription source for its own course only.
+	 *
+	 * @return void
+	 */
+	public function test_a_course_subscription_covers_its_own_course(): void {
+		$m = $this->with_plan( array( 'plan_id' => 0, 'course_id' => 7 ) );
+		$this->assertTrue( apply_filters( 'learnomy_pre_enroll', true, $m, 7, 'subscription' ) );
+		$this->assertWPError( apply_filters( 'learnomy_pre_enroll', true, $m, 7, 'membership' ), 'a course subscription is not a plan' );
+		\Learnomy\Models\Subscription::$rows = array();
+	}
+
+	/**
 	 * A refusal another plugin already gave is kept.
 	 *
 	 * @return void
