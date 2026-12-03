@@ -219,6 +219,9 @@ class Spaces extends AdminPageBase {
 		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- read-only list filter.
 		$bn_orderby = sanitize_key( wp_unslash( $_GET['orderby'] ?? 'created_at' ) );
 		// phpcs:enable WordPress.Security.NonceVerification.Recommended
+		// Every link and form on the list carries a non-default sort, so paging,
+		// searching or switching type never drops the owner back to "Newest".
+		$bn_sort_keep = 'created_at' !== $bn_orderby ? $bn_orderby : '';
 
 		$data   = $this->list_spaces(
 			array(
@@ -426,6 +429,9 @@ class Spaces extends AdminPageBase {
 					<?php if ( '' !== $type ) : ?>
 						<input type="hidden" name="type" value="<?php echo esc_attr( $type ); ?>">
 					<?php endif; ?>
+					<?php if ( '' !== $bn_sort_keep ) : ?>
+						<input type="hidden" name="orderby" value="<?php echo esc_attr( $bn_sort_keep ); ?>">
+					<?php endif; ?>
 					<label class="screen-reader-text" for="bn-spaces-search">
 						<?php esc_html_e( 'Search spaces', 'buddynext' ); ?>
 					</label>
@@ -439,7 +445,18 @@ class Spaces extends AdminPageBase {
 			</div>
 			<div class="bn-ss-body">
 				<div class="bn-segment" role="group" aria-label="<?php esc_attr_e( 'Filter spaces by visibility', 'buddynext' ); ?>">
-					<a href="<?php echo esc_url( add_query_arg( 's', $search, $base_url ) ); ?>"
+					<?php
+					$bn_all_url = add_query_arg(
+						array_filter(
+							array(
+								's'       => $search,
+								'orderby' => $bn_sort_keep,
+							)
+						),
+						$base_url
+					);
+					?>
+					<a href="<?php echo esc_url( $bn_all_url ); ?>"
 						class="bn-segment__item<?php echo '' === $type ? ' is-active' : ''; ?>"
 						aria-selected="<?php echo '' === $type ? 'true' : 'false'; ?>">
 						<?php esc_html_e( 'All', 'buddynext' ); ?>
@@ -454,8 +471,9 @@ class Spaces extends AdminPageBase {
 					foreach ( $type_labels as $t_slug => $t_label ) :
 						$tab_url = add_query_arg(
 							array(
-								'type' => $t_slug,
-								's'    => $search,
+								'type'    => $t_slug,
+								's'       => $search,
+								'orderby' => '' !== $bn_sort_keep ? $bn_sort_keep : false,
 							),
 							$base_url
 						);
@@ -470,8 +488,9 @@ class Spaces extends AdminPageBase {
 						<?php
 						$bn_featured_url = add_query_arg(
 							array(
-								'type' => 'featured',
-								's'    => $search,
+								'type'    => 'featured',
+								's'       => $search,
+								'orderby' => '' !== $bn_sort_keep ? $bn_sort_keep : false,
 							),
 							$base_url
 						);
@@ -754,13 +773,14 @@ class Spaces extends AdminPageBase {
 				(int) $pages,
 				(int) $total,
 				self::DEFAULT_PER_PAGE,
-				static function ( int $p ) use ( $search, $type, $base_url ): string {
+				static function ( int $p ) use ( $search, $type, $bn_sort_keep, $base_url ): string {
 					return add_query_arg(
 						array_filter(
 							array(
-								'paged' => $p > 1 ? $p : false,
-								's'     => '' !== $search ? $search : false,
-								'type'  => '' !== $type ? $type : false,
+								'paged'   => $p > 1 ? $p : false,
+								's'       => '' !== $search ? $search : false,
+								'type'    => '' !== $type ? $type : false,
+								'orderby' => '' !== $bn_sort_keep ? $bn_sort_keep : false,
 							)
 						),
 						$base_url
@@ -1154,6 +1174,11 @@ class Spaces extends AdminPageBase {
 		if ( ! in_array( $orderby, $allowed_columns, true ) ) {
 			$orderby = 'created_at';
 		}
+		// Tied sort values (same activity time, never active, same second) page by
+		// id in the same direction, so a row is never repeated or skipped across
+		// pages. InnoDB secondary keys end in the primary key, so admin_recent,
+		// admin_active and (type-filtered Newest) admin_type still serve the full ORDER BY.
+		$order_sql = 'id' === $orderby ? "id {$order}" : "{$orderby} {$order}, id {$order}";
 
 		$allowed_types = array( 'open', 'private', 'secret' );
 
@@ -1194,7 +1219,7 @@ class Spaces extends AdminPageBase {
 			);
 			$rows  = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 				$wpdb->prepare( // phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber
-					"SELECT * FROM {$table} {$where} ORDER BY {$orderby} {$order} LIMIT %d OFFSET %d", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+					"SELECT * FROM {$table} {$where} ORDER BY {$order_sql} LIMIT %d OFFSET %d", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 					array_merge( $params, array( $per_page, $offset ) )
 				)
 			);
@@ -1204,7 +1229,7 @@ class Spaces extends AdminPageBase {
 			);
 			$rows  = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 				$wpdb->prepare(
-					"SELECT * FROM {$table} ORDER BY {$orderby} {$order} LIMIT %d OFFSET %d", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+					"SELECT * FROM {$table} ORDER BY {$order_sql} LIMIT %d OFFSET %d", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 					$per_page,
 					$offset
 				)
