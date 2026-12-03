@@ -2791,7 +2791,9 @@ a.bn-post-card__bridge-title:hover { color: var(--bn-accent-text); }
 	}
 }
 
-/* ── Shared-post embed (v2 .post-card__shared blockquote) ──────────────────── */
+/* ── Shared-post embed (v2 .post-card__shared) ───────────────────────────────
+   A div, not a blockquote: a repost is a card, not a quotation, and a theme's
+   blockquote style (Reign sets italic) leaked into it. */
 .bn-post-card__shared,
 .bn-post-card__shared-embed {
 	border: 1px solid var(--bn-line);

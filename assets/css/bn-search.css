@@ -103,9 +103,13 @@
 	flex: 1;
 	min-width: 0;
 	height: 44px;
-	padding-inline-start: calc(var(--bn-s3) + 18px + var(--bn-s2));
-	padding-inline-end: var(--bn-s3);
-	font-size: var(--bn-text-md);
+	/* Tokens, not padding / font-size: the base .bn-app input.bn-input rule out-ranks
+	   this one, so literal values lost and the text ran under the icon. Outside .bn-app
+	   the same values apply directly. */
+	--bn-input-ps: calc(var(--bn-s3) + 18px + var(--bn-s2));
+	--bn-input-fs: var(--bn-text-md);
+	padding-inline: var(--bn-input-ps) var(--bn-s3);
+	font-size: var(--bn-input-fs);
 	font-weight: var(--bn-fw-medium);
 }
 

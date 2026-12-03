@@ -3724,12 +3724,12 @@ html[data-bn-font-scale="120"] { font-size: 120%; }
    family (0,1,1: its padding, radius, border and fill beat a bare `.bn-input`).
    <input> only: a textarea sets its own vertical padding and no theme reaches it.
    Geometry holds in every state so the text never jumps on focus. A variant that
-   needs more room at the end (an inset clear button) sets --bn-input-pe, or a
-   different size sets --bn-input-fs, the same token pattern as .bn-btn above,
-   because a literal would lose to this rule. */
+   needs more room at the end (an inset clear button) sets --bn-input-pe, one with
+   a leading icon sets --bn-input-ps, or a different size sets --bn-input-fs, the
+   same token pattern as .bn-btn above, because a literal would lose to this rule. */
 .bn-app input.bn-input {
 	padding-block: 0;
-	padding-inline: var(--bn-s3) var(--bn-input-pe, var(--bn-s3));
+	padding-inline: var(--bn-input-ps, var(--bn-s3)) var(--bn-input-pe, var(--bn-s3));
 	border-radius: var(--bn-r-md);
 	font-size: var(--bn-input-fs, var(--bn-text-sm));
 }

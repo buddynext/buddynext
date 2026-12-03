@@ -508,7 +508,7 @@ do_action( 'buddynext_part_post_body_before', $args );
 				$orig_single_url = PageRouter::post_url( (int) ( $bn_shared_post['id'] ?? 0 ) );
 			$orig_initials       = AvatarService::initials_for( (string) $orig_name );
 			?>
-			<blockquote class="bn-post-card__shared bn-post-card__shared-embed" role="article" aria-label="<?php esc_attr_e( 'Shared post', 'buddynext' ); ?>">
+			<div class="bn-post-card__shared bn-post-card__shared-embed" role="article" aria-label="<?php esc_attr_e( 'Shared post', 'buddynext' ); ?>">
 				<div class="bn-post-card__shared-header">
 					<a href="<?php echo esc_url( $orig_post_url ); ?>" class="bn-post-card__shared-avatar-link" aria-hidden="true" tabindex="-1">
 						<?php if ( $orig_avatar ) : ?>
@@ -578,7 +578,7 @@ do_action( 'buddynext_part_post_body_before', $args );
 					<?php endif; ?>
 					<span class="bn-post-card__shared-viewlink"><?php esc_html_e( 'View activity', 'buddynext' ); ?></span>
 				</a>
-			</blockquote>
+			</div>
 		<?php else : ?>
 			<div class="bn-post-card__shared-missing">
 				<span aria-hidden="true"><?php buddynext_icon( 'share' ); ?></span>
