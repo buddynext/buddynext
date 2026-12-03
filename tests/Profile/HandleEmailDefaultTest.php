@@ -212,8 +212,10 @@ class HandleEmailDefaultTest extends \WP_UnitTestCase {
 		remove_action( 'updated_user_meta', $pick, 10 );
 
 		$this->assertSame( 'scan-first', get_userdata( $a )->user_nicename );
-		$this->assertSame( $legacy_b, get_userdata( $b )->user_nicename );
+		// B keeps the handle they chose (now also their nicename), never the default.
+		$this->assertSame( 'b-chose-this', get_userdata( $b )->user_nicename );
 		$this->assertSame( 'b-chose-this', (string) get_user_meta( $b, 'bn_profile_slug', true ) );
+		$this->assertNull( Handle::resolve( $legacy_b ) );
 	}
 
 	public function test_upgrade_leaves_a_handle_the_member_chose(): void {
@@ -241,5 +243,49 @@ class HandleEmailDefaultTest extends \WP_UnitTestCase {
 
 		$this->assertGreaterThanOrEqual( $id, $last );
 		$this->assertSame( 0, ( new HandleRepair() )->rename_email_shaped( PHP_INT_MAX - 1 )['last'] );
+	}
+
+	public function test_a_new_email_login_never_gets_the_address_as_its_name(): void {
+		$bare  = $this->make( 'bare.name131@example.com' );
+		$named = $this->make(
+			'named.one131@example.com',
+			array(
+				'first_name' => 'Nora',
+				'last_name'  => 'Named',
+			)
+		);
+
+		$this->assertSame( 'user-' . $bare, get_userdata( $bare )->display_name );
+		$this->assertSame( 'Nora Named', get_userdata( $named )->display_name );
+	}
+
+	public function test_upgrade_replaces_an_email_display_name_of_an_existing_member(): void {
+		global $wpdb;
+		$id = (int) self::factory()->user->create( array( 'user_login' => 'shopper131' ) );
+		$wpdb->update( $wpdb->users, array( 'display_name' => 'shopper131@example.com' ), array( 'ID' => $id ) );
+		clean_user_cache( $id );
+
+		( new HandleRepair() )->rename_email_shaped( $id - 1, true );
+		$this->assertSame( 'shopper131@example.com', get_userdata( $id )->display_name, 'a dry run writes nothing' );
+
+		$this->run_upgrade();
+		$this->assertSame( 'shopper131', get_userdata( $id )->display_name );
+		$this->assertSame( 'shopper131', get_userdata( $id )->user_nicename, 'the handle is untouched' );
+	}
+
+	public function test_upgrade_moves_a_pre_116_chosen_handle_off_the_address(): void {
+		global $wpdb;
+		$id     = $this->make( 'early.adopter131@example.com', array( 'display_name' => 'Early Adopter' ) );
+		$legacy = $this->legacy_nicename( $id );
+		// Before 1.1.6 a rename wrote only bn_profile_slug; the nicename stayed on the address.
+		update_user_meta( $id, 'bn_profile_slug', 'early-pick' );
+		$this->assertSame( $legacy, get_userdata( $id )->user_nicename );
+
+		$this->run_upgrade();
+
+		$this->assertSame( 'early-pick', get_userdata( $id )->user_nicename );
+		$this->assertSame( 'early-pick', (string) get_user_meta( $id, 'bn_profile_slug', true ) );
+		$this->assertNull( Handle::resolve( $legacy ) );
+		$this->assertFalse( PageRouter::is_slug_available( $legacy, (int) self::factory()->user->create() ) );
 	}
 }

@@ -732,13 +732,15 @@ final class Handle {
 	}
 
 	/**
-	 * Give a new account with an email username its name-based default handle.
+	 * Give a new account with an email username its name-based default handle,
+	 * and never an email address as its display name.
 	 *
 	 * Runs first on `user_register`, so no listener (welcome email, search index)
-	 * sees the address-shaped nicename core wrote. Goes through apply_default(),
-	 * the same write as the upgrade step. The address-shaped value stays in the
-	 * history, so nobody else can take it, and linked_previous_owner() never
-	 * answers a lookup for it, so an address cannot be tested for membership.
+	 * sees the address-shaped nicename or name core wrote. Goes through
+	 * apply_default(), the same write as the upgrade step. The address-shaped
+	 * value stays in the history, so nobody else can take it, and
+	 * linked_previous_owner() never answers a lookup for it, so an address cannot
+	 * be tested for membership.
 	 *
 	 * @since 1.3.1
 	 *
@@ -747,12 +749,51 @@ final class Handle {
 	 */
 	public static function on_user_register( int $user_id ): void {
 		$user = get_userdata( $user_id );
-		if ( ! $user instanceof \WP_User
-			|| '' !== (string) get_user_meta( $user_id, 'bn_profile_slug', true )
-			|| ! self::is_email_derived( (string) $user->user_nicename, (string) $user->user_login, (string) $user->user_email ) ) {
+		if ( ! $user instanceof \WP_User ) {
 			return;
 		}
-		self::apply_default( $user_id, self::default_for( $user ) );
+		if ( '' === (string) get_user_meta( $user_id, 'bn_profile_slug', true )
+			&& self::is_email_derived( (string) $user->user_nicename, (string) $user->user_login, (string) $user->user_email ) ) {
+			self::apply_default( $user_id, self::default_for( $user ) );
+		}
+		self::hide_email_name( $user_id );
+	}
+
+	/**
+	 * Replace a display name that is an email address.
+	 *
+	 * Core copies the username into display_name when no name is given, so an
+	 * email username becomes the public name on every surface that prints one
+	 * (directory, profile, author page, REST, mentions, emails). The name becomes
+	 * the member's first and last name, or their handle until they set one
+	 * (card 10571499654). A display name that is not an address is left alone.
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param int $user_id Member.
+	 * @return bool True when the name was replaced.
+	 */
+	public static function hide_email_name( int $user_id ): bool {
+		clean_user_cache( $user_id );
+		$user = get_userdata( $user_id );
+		if ( ! $user instanceof \WP_User || ! is_email( trim( (string) $user->display_name ) ) ) {
+			return false;
+		}
+
+		$name = trim( get_user_meta( $user_id, 'first_name', true ) . ' ' . get_user_meta( $user_id, 'last_name', true ) );
+		if ( '' === $name || str_contains( $name, '@' ) ) {
+			$name = (string) $user->user_nicename;
+		}
+
+		$updated = wp_update_user(
+			array(
+				'ID'           => $user_id,
+				'display_name' => $name,
+			)
+		);
+		clean_user_cache( $user_id );
+
+		return ! is_wp_error( $updated );
 	}
 
 	/**
