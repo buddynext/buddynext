@@ -1243,7 +1243,7 @@ class ConnectionService {
 	 * only the mutual IDs, instead of loading both users' full connection lists
 	 * into PHP for an array_intersect() (which exhausted memory on large graphs).
 	 *
-	 * @param int $user_a First user.
+	 * @param int $user_a First user, the viewer: members hidden from them are left out.
 	 * @param int $user_b Second user.
 	 * @param int $limit  Optional cap on returned IDs (0 = all). A degree check
 	 *                    can pass 1 to test existence without materialising all.
@@ -1267,7 +1267,7 @@ class ConnectionService {
 		$cache_key = "mutual_{$user_a}_{$user_b}_{$limit}_v" . CacheService::last_changed( self::CACHE_GROUP, "conn:{$user_a}" ) . '_' . CacheService::last_changed( self::CACHE_GROUP, "conn:{$user_b}" );
 		$cached    = wp_cache_get( $cache_key, self::CACHE_GROUP );
 		if ( false !== $cached ) {
-			return (array) $cached;
+			return $this->without_hidden( $user_a, array_map( 'intval', (array) $cached ) );
 		}
 
 		$limit_sql = $limit > 0 ? ' LIMIT ' . (int) $limit : '';
@@ -1303,7 +1303,23 @@ class ConnectionService {
 
 		wp_cache_set( $cache_key, $result, self::CACHE_GROUP, self::CACHE_TTL );
 
-		return $result;
+		return $this->without_hidden( $user_a, $result );
+	}
+
+	/**
+	 * Drop the members hidden from a viewer (PrivacyService read rule). Applied
+	 * after any cache, so a cached mutual list never shows someone the viewer
+	 * cannot see.
+	 *
+	 * @param int   $viewer_id Viewer.
+	 * @param int[] $ids       Member IDs.
+	 * @return int[]
+	 */
+	private function without_hidden( int $viewer_id, array $ids ): array {
+		if ( array() === $ids ) {
+			return $ids;
+		}
+		return array_values( array_diff( $ids, buddynext_service( 'privacy' )->hidden_member_ids( $viewer_id, $ids ) ) );
 	}
 
 	/**
@@ -1379,6 +1395,17 @@ class ConnectionService {
 		$map = array();
 		foreach ( (array) $rows as $row ) {
 			$map[ (int) $row->peer_id ][] = (int) $row->partner;
+		}
+
+		// A mutual the viewer cannot see is not shown as one (one batch for the page).
+		$hidden = array_flip( buddynext_service( 'privacy' )->hidden_member_ids( $viewer_id, array_merge( array(), ...array_values( $map ) ) ) );
+		foreach ( $map as $peer => $ids ) {
+			$ids = array_values( array_filter( $ids, static fn( int $id ): bool => ! isset( $hidden[ $id ] ) ) );
+			if ( array() === $ids ) {
+				unset( $map[ $peer ] );
+			} else {
+				$map[ $peer ] = $ids;
+			}
 		}
 
 		if ( $cap > 0 ) {

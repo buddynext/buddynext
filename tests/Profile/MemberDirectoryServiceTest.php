@@ -95,16 +95,20 @@ class MemberDirectoryServiceTest extends \WP_UnitTestCase {
 
 	// ── Suspension + shadow-ban filtering ──────────────────────────────────
 
-	public function test_directory_excludes_suspended_users(): void {
+	public function test_directory_lists_a_plain_suspension_and_hides_a_hide_posts_one(): void {
 		$suspended = self::factory()->user->create();
+		$hidden    = self::factory()->user->create();
 
 		wp_set_current_user( $this->admin_id );
 		$this->moderation->suspend_user( $suspended, $this->admin_id, 'test', array() );
+		$this->moderation->suspend_user( $hidden, $this->admin_id, 'test', array( 'hide_posts' => true ) );
+		wp_set_current_user( $this->viewer_id );
 
-		$result = $this->service->list_members( $this->viewer_id );
+		$result = $this->service->list_members( $this->viewer_id, null, 50 );
 
-		$ids = array_column( $result['items'], 'user_id' );
-		$this->assertNotContains( $suspended, $ids );
+		$ids = array_map( 'intval', array_column( $result['items'], 'user_id' ) );
+		$this->assertContains( $suspended, $ids, 'A plain suspension locks actions only (1.3.1).' );
+		$this->assertNotContains( $hidden, $ids );
 	}
 
 	public function test_directory_excludes_shadow_banned_users(): void {

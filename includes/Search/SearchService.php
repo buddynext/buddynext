@@ -962,24 +962,21 @@ class SearchService {
 			$type_params = array_merge( $type_params, $orphans );
 		}
 
-		$block_where  = '';
+		// The read rule on the item's AUTHOR (every indexed type carries it in
+		// si.author_id; a member row is its own author): a block either way, a
+		// hide-posts suspension or a shadow ban; nothing for site staff. A plain
+		// suspension locks actions only and still lists. Search also keeps its own
+		// mute and restrict exclusion, both directions, as before 1.3.1.
+		$privacy      = buddynext_service( 'privacy' );
+		$block_where  = $privacy->hidden_members_where( 'si.author_id', $viewer_id );
 		$block_params = array();
 
 		if ( $viewer_id > 0 ) {
-			$privacy = buddynext_service( 'privacy' );
-
-			// Search semantics: exclude any block relationship (all types, both
-			// directions) on the item's AUTHOR. Every indexed type carries its
-			// author in si.author_id (a member row is its own author), so one
-			// predicate covers posts, members and every integration type; the
-			// object id is a post/job/event id for most types, never a user id.
-			// This also covers the forward `restrict` limit (restrict is a block
-			// relationship type). Routed through the one canonical builder.
-			[ $subject_sql, $subject_params ] = $privacy->block_exclude_sql( $viewer_id, 'si.author_id', null, null );
+			[ $subject_sql, $subject_params ] = $privacy->block_exclude_sql( $viewer_id, 'si.author_id', array( 'mute', 'restrict' ), array( 'mute', 'restrict' ) );
 
 			if ( '' !== $subject_sql ) {
 				$block_where .= ' AND ' . $subject_sql;
-				$block_params = array_merge( $block_params, $subject_params );
+				$block_params = $subject_params;
 			}
 		}
 
@@ -1006,11 +1003,8 @@ class SearchService {
 		// posts, and for every other type the day it entered the index.
 		$date_col = $post_search ? 'COALESCE( mp.created_at, si.created_at )' : 'si.created_at';
 
-		// Exclude suspended + shadow-banned authors' content from all search results
-		// via the shared discovery gate (ANY active suspension — the discoverability
-		// rule, not the hide_posts content variant). One definition shared with the
-		// member directory + explore. See ModerationService::discovery_exclude_sql().
-		$excluded_where = ' ' . buddynext_service( 'moderation' )->discovery_exclude_sql( 'si.author_id' );
+		// An author held back (awaiting approval, or a partner's hold) is not found.
+		$excluded_where = ' AND ' . \BuddyNext\Auth\ApprovalGuard::held_where( 'si.author_id' );
 
 		/**
 		 * Filter the query args before SQL is built for the search.

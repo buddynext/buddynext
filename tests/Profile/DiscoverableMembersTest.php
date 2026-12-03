@@ -2,7 +2,7 @@
 /**
  * A member the directory hides is never suggested anywhere.
  *
- * "People to follow" offered a member awaiting approval and a suspended member:
+ * "People to follow" offered a member awaiting approval and a hidden member:
  * the random fill had its own copy of the gate (no approval hold), and the
  * friends-of-friends and shared-interest sources used the hide_posts content
  * gate, which a suspension without hidden posts passes. Every suggestion source
@@ -65,8 +65,9 @@ class DiscoverableMembersTest extends \WP_UnitTestCase {
 		$this->hidden['held'] = self::factory()->user->create( array( 'user_login' => 'nina_held' ) );
 		update_user_meta( $this->hidden['held'], 'bn_pending_approval', '1' );
 
-		$this->hidden['suspended'] = self::factory()->user->create( array( 'user_login' => 'nina_suspended' ) );
-		buddynext_service( 'moderation' )->suspend_user( $this->hidden['suspended'], 0, 'Spam', array( 'hide_posts' => false ) );
+		// A suspension that hides posts hides the member; a plain one locks actions only (1.3.1).
+		$this->hidden['hide_posts'] = self::factory()->user->create( array( 'user_login' => 'nina_hidden' ) );
+		buddynext_service( 'moderation' )->suspend_user( $this->hidden['hide_posts'], 0, 'Spam', array( 'hide_posts' => true ) );
 
 		$this->hidden['opted_out'] = self::factory()->user->create( array( 'user_login' => 'nina_optout' ) );
 		update_user_meta( $this->hidden['opted_out'], 'bn_privacy_show_in_directory', '0' );

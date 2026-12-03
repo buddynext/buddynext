@@ -561,10 +561,10 @@ class WidgetService {
 		$start = wp_rand( 1, $max_id );
 		$found = array();
 
-		// The directory's own "who may be found" rule (suspended, shadow-banned,
-		// directory opt-out, awaiting approval, network scope), so a member the
-		// directory hides is never offered as someone to follow.
-		$discoverable = implode( ' AND ', \BuddyNext\Profile\MemberDirectoryService::exclusion_clauses( 'u.ID' ) );
+		// The directory's own "who may be found" rule for this viewer (blocks either
+		// way, hidden members, directory opt-out, awaiting approval, network scope),
+		// so a member the directory hides is never offered as someone to follow.
+		$discoverable = implode( ' AND ', \BuddyNext\Profile\MemberDirectoryService::exclusion_clauses( 'u.ID', $user_id ) );
 
 		// Pass 1 reads forward from the random point; pass 2 wraps around to the start and
 		// picks up whatever is still missing.
@@ -594,17 +594,12 @@ class WidgetService {
 						   SELECT 1 FROM ' . $wpdb->prefix . 'bn_follows f
 						   WHERE f.follower_id = %d AND f.following_id = u.ID
 					   )
-					   AND NOT EXISTS (
-						   SELECT 1 FROM ' . $wpdb->prefix . 'bn_blocks bl
-						   WHERE ( bl.blocker_id = %d AND bl.blocked_id = u.ID )
-							  OR ( bl.blocker_id = u.ID AND bl.blocked_id = %d )
-					   )
 					 ORDER BY u.ID ASC
 					 LIMIT %d',
 					array_merge(
 						array( $boundary ),
 						$skip,
-						array( $user_id, $user_id, $user_id, $still_need )
+						array( $user_id, $still_need )
 					)
 				)
 			);

@@ -599,22 +599,22 @@ final class ProfileNav {
 		$next_cursor   = null;
 		if ( 'followers' === $relation ) {
 			$page        = $follow->paged_followers_keyset( $uid, $cursor, $per_page );
-			$members     = $this->ids_to_users( (array) $page['ids'] );
+			$members     = $this->ids_to_users( (array) $page['ids'], $c->viewer_id );
 			$next_cursor = $page['next_cursor'];
 			if ( $is_owner && null === $cursor ) {
-				$pending = $this->ids_to_users( (array) $follow->pending_followers( $uid ) );
+				$pending = $this->ids_to_users( (array) $follow->pending_followers( $uid ), $c->viewer_id );
 			}
 		} elseif ( 'following' === $relation ) {
 			$page        = $follow->paged_following_keyset( $uid, $cursor, $per_page );
-			$members     = $this->ids_to_users( (array) $page['ids'] );
+			$members     = $this->ids_to_users( (array) $page['ids'], $c->viewer_id );
 			$next_cursor = $page['next_cursor'];
 		} else {
 			$page        = $conn->connections_keyset( $uid, $cursor, $per_page );
-			$members     = $this->ids_to_users( (array) $page['ids'] );
+			$members     = $this->ids_to_users( (array) $page['ids'], $c->viewer_id );
 			$next_cursor = $page['next_cursor'];
 			if ( $is_owner && null === $cursor ) {
 				$pending_ids = (array) $conn->pending_received( $uid, 60, 0 );
-				$pending     = $this->ids_to_users( $pending_ids );
+				$pending     = $this->ids_to_users( $pending_ids, $c->viewer_id );
 
 				// The note the requester wrote is what the owner judges the request
 				// on, so it travels with the request list — one batched query for the
@@ -647,12 +647,16 @@ final class ProfileNav {
 	}
 
 	/**
-	 * Map a list of user ids to WP_User objects (dropping any that don't resolve).
+	 * Map a list of user ids to WP_User objects, dropping any that don't resolve
+	 * and any member hidden from the viewer (PrivacyService read rule, one batch).
 	 *
-	 * @param array<int,mixed> $ids User ids.
+	 * @param array<int,mixed> $ids       User ids.
+	 * @param int              $viewer_id Viewer.
 	 * @return \WP_User[]
 	 */
-	private function ids_to_users( array $ids ): array {
+	private function ids_to_users( array $ids, int $viewer_id ): array {
+		$ids = array_map( 'intval', $ids );
+		$ids = array_diff( $ids, buddynext_service( 'privacy' )->hidden_member_ids( $viewer_id, $ids ) );
 		return array_values(
 			array_filter(
 				array_map( static fn( $id ) => get_userdata( (int) $id ), $ids )

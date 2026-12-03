@@ -76,7 +76,7 @@ class DirectoryTotalCacheTest extends WP_UnitTestCase {
 	 *
 	 * @return void
 	 */
-	public function test_the_exact_count_still_excludes_suspended_members(): void {
+	public function test_the_exact_count_still_excludes_hidden_members(): void {
 		$viewer = self::factory()->user->create();
 		$victim = self::factory()->user->create();
 		$admin  = self::factory()->user->create( array( 'role' => 'administrator' ) );
@@ -88,7 +88,7 @@ class DirectoryTotalCacheTest extends WP_UnitTestCase {
 
 		// suspend_user requires an actor with manage_options -- a plain member cannot
 		// suspend anyone, which is correct. Use an admin actor.
-		$result = buddynext_service( 'moderation' )->suspend_user( $victim, $admin, 'test' );
+		$result = buddynext_service( 'moderation' )->suspend_user( $victim, $admin, 'test', array( 'hide_posts' => true ) );
 		$this->assertNotWPError( $result, 'The suspension fixture failed to apply.' );
 
 		wp_cache_flush();
@@ -97,7 +97,7 @@ class DirectoryTotalCacheTest extends WP_UnitTestCase {
 		$this->assertSame(
 			$before - 1,
 			$after,
-			'Suspending a member did not drop the directory total by one. The exact count must still exclude the members the directory hides, or the number will not match the grid.'
+			'Hiding a member did not drop the directory total by one. The exact count must still exclude the members the directory hides, or the number will not match the grid.'
 		);
 	}
 

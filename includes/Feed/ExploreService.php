@@ -285,14 +285,20 @@ class ExploreService {
 		$cache_key = 'discover-pool-v1:' . $pool_size;
 		$pool      = wp_cache_get( $cache_key, self::CACHE_GROUP );
 		if ( ! is_array( $pool ) ) {
+			// Built in the guest form, because the pool is shared by every viewer; the
+			// viewer's own blocks and self are taken out below, after the cache.
 			$pool = array();
-			foreach ( $this->newest_members( $pool_size, null )['items'] as $card ) {
+			foreach ( $this->newest_members( $pool_size, null, 0 )['items'] as $card ) {
 				if ( ! empty( $card['user_id'] ) ) {
 					$pool[] = (int) $card['user_id'];
 				}
 			}
 			wp_cache_set( $cache_key, $pool, self::CACHE_GROUP, self::CACHE_TTL );
 		}
+
+		$viewer_id = get_current_user_id();
+		$pool      = array_map( 'intval', $pool );
+		$pool      = array_values( array_diff( $pool, buddynext_service( 'privacy' )->hidden_member_ids( $viewer_id, $pool ), array( $viewer_id ) ) );
 
 		return buddynext_sample_ranked( $pool, $limit );
 	}
@@ -411,27 +417,27 @@ class ExploreService {
 	/**
 	 * Resolve the newest members as card payloads.
 	 *
-	 * @param int         $limit  Maximum members.
-	 * @param string|null $cursor Offset cursor (null = first page).
+	 * @param int         $limit     Maximum members.
+	 * @param string|null $cursor    Offset cursor (null = first page).
+	 * @param int|null    $viewer_id Viewer; null = the current user, 0 = the guest form
+	 *                               (a pool shared by every viewer, filtered per viewer after).
 	 * @return array{items: array<int,array<string,mixed>>, next_cursor: string|null}
 	 */
-	private function newest_members( int $limit, ?string $cursor ): array {
+	private function newest_members( int $limit, ?string $cursor, ?int $viewer_id = null ): array {
 		global $wpdb;
 
-		$offset = $this->decode_offset( $cursor );
+		$offset    = $this->decode_offset( $cursor );
+		$viewer_id = $viewer_id ?? get_current_user_id();
 
-		// Who may be found is the member directory's rule (suspended, shadow-banned,
-		// directory opt-out, awaiting approval), applied in the query as correlated
-		// NOT EXISTS; only the viewer and their blocks are an id list. The newest
-		// members are exactly where held sign-ups sit, so this deck needs the hold.
-		$skip     = $this->excluded_member_ids();
-		$where    = implode( ' AND ', \BuddyNext\Profile\MemberDirectoryService::exclusion_clauses( 'u.ID' ) );
-		$skip_sql = '';
-		if ( ! empty( $skip ) ) {
-			$skip_sql = ' AND u.ID NOT IN (' . implode( ',', array_map( 'intval', $skip ) ) . ')';
-		}
+		// Who may be found is the member directory's rule for this viewer (blocks
+		// either way, hidden members, directory opt-out, awaiting approval), applied
+		// in the query as correlated NOT EXISTS. The newest members are exactly where
+		// held sign-ups sit, so this deck needs the hold. The viewer is not their own
+		// discovery result.
+		$where    = implode( ' AND ', \BuddyNext\Profile\MemberDirectoryService::exclusion_clauses( 'u.ID', $viewer_id ) );
+		$skip_sql = $viewer_id > 0 ? ' AND u.ID <> ' . (int) $viewer_id : '';
 
-		// $where is literal SQL from the shared seam; $skip_sql is an int-cast list.
+		// $where is literal SQL from the shared seam; $skip_sql is an int cast.
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$ids = (array) $wpdb->get_col(
 			$wpdb->prepare(
@@ -707,40 +713,6 @@ class ExploreService {
 		}
 
 		return $out;
-	}
-
-	/**
-	 * The viewer and the members they have a block with (either direction).
-	 *
-	 * Everything else that hides a member from discovery is the directory's
-	 * rule, applied in the query (MemberDirectoryService::exclusion_clauses()).
-	 *
-	 * @return array<int,int>
-	 */
-	private function excluded_member_ids(): array {
-		$viewer  = get_current_user_id();
-		$blocked = array();
-		if ( $viewer > 0 && function_exists( 'buddynext_service' ) ) {
-			$blocks = buddynext_service( 'blocks' );
-			// Bidirectional block exclusion (the canonical helper the member directory
-			// uses) — a user who blocked the viewer must also drop out of the viewer's
-			// Explore deck, not only users the viewer blocked.
-			if ( $blocks && method_exists( $blocks, 'block_related_ids' ) ) {
-				$blocked = (array) $blocks->block_related_ids( $viewer );
-			}
-		}
-
-		return array_values(
-			array_unique(
-				array_map(
-					'intval',
-					array_merge(
-						$blocked,
-						$viewer > 0 ? array( $viewer ) : array()
-					)
-				)
-			)
-		);
 	}
 
 	/**
