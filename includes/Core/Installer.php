@@ -521,8 +521,11 @@ class Installer {
 	 *      leave Space auto-join filters (card 10570367781); default handles built
 	 *      from an email username become name-based (card 10553074955). Data only; no table
 	 *      change. Every 1.3.1 upgrade step gates on 79.
+	 *  80: bn_profile_fields.is_active (default 1). An owner can turn any field Off,
+	 *      Core fields included: it leaves every member surface and its stored
+	 *      values stay (card 10335979674). dbDelta ADDs it; existing sites unchanged.
 	 */
-	private const SCHEMA_VERSION = 79;
+	private const SCHEMA_VERSION = 80;
 
 	/**
 	 * Bump when a default in email_default_history() changes, so the upgrade moves
@@ -3262,6 +3265,8 @@ class Installer {
 				// v75: owner-chosen width on the edit and sign-up forms. 'auto' keeps
 				// the by-type layout (FieldType::layout_width()).
 				'width'            => "ADD COLUMN width VARCHAR(8) NOT NULL DEFAULT 'auto'",
+				// v80: Off hides the field from members and keeps its values.
+				'is_active'        => 'ADD COLUMN is_active TINYINT(1) NOT NULL DEFAULT 1',
 			),
 			// v75: optional intro shown above the group's fields on the edit and
 			// sign-up forms. Empty = nothing renders.
@@ -5336,6 +5341,7 @@ class Installer {
 				show_on_register TINYINT(1) NOT NULL DEFAULT 0,
 				show_in_header TINYINT(1) NOT NULL DEFAULT 0,
 				is_system TINYINT(1) NOT NULL DEFAULT 0,
+				is_active TINYINT(1) NOT NULL DEFAULT 1,
 				visibility ENUM('public','members','followers','connections','private') NOT NULL DEFAULT 'public',
 				sort_order INT NOT NULL DEFAULT 0,
 				width VARCHAR(8) NOT NULL DEFAULT 'auto',

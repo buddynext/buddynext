@@ -1286,13 +1286,14 @@ class FollowService {
 	/**
 	 * Resolve the system 'interests' profile field id (0 when absent).
 	 *
-	 * Missing field (deleted install state, isolation harness) simply
+	 * Missing or Off field (deleted install state, owner choice, isolation harness) simply
 	 * disables the interest branch — never a throw (no-fatal contract).
 	 *
 	 * @return int
 	 */
 	private function interests_field_id(): int {
-		$cached = wp_cache_get( 'interests_field_id', self::SUGGEST_CACHE_GROUP );
+		$cache_key = 'interests_field_id_' . \BuddyNext\Profile\ProfileService::definitions_stamp();
+		$cached    = wp_cache_get( $cache_key, self::SUGGEST_CACHE_GROUP );
 		if ( false !== $cached ) {
 			return (int) $cached; // A persistent cache returns the int as a numeric string.
 		}
@@ -1301,12 +1302,12 @@ class FollowService {
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$field_id = (int) $wpdb->get_var(
 			"SELECT id FROM {$wpdb->prefix}bn_profile_fields
-			  WHERE field_key = 'interests' AND type = 'category_multiselect'
+			  WHERE field_key = 'interests' AND type = 'category_multiselect' AND is_active = 1
 			  LIMIT 1"
 		);
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 
-		wp_cache_set( 'interests_field_id', $field_id, self::SUGGEST_CACHE_GROUP, self::SUGGEST_CACHE_TTL );
+		wp_cache_set( $cache_key, $field_id, self::SUGGEST_CACHE_GROUP, self::SUGGEST_CACHE_TTL );
 
 		return $field_id;
 	}

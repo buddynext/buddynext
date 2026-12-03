@@ -1180,7 +1180,7 @@ class ProfileFieldsManager {
 	}
 
 	/**
-	 * Handle admin_post_bn_update_profile_field — update is_required or visibility on a field.
+	 * Handle admin_post_bn_update_profile_field — update is_required, is_active or visibility on a field.
 	 *
 	 * @return void
 	 */
@@ -1218,6 +1218,9 @@ class ProfileFieldsManager {
 
 		if ( 'is_required' === $attr ) {
 			$result = $service->update_field( $field_id, array( 'is_required' => isset( $_POST['is_required'] ) ? 1 : 0 ) );
+		} elseif ( 'is_active' === $attr ) {
+			// Off hides the field from members and keeps every stored value.
+			$result = $service->update_field( $field_id, array( 'is_active' => isset( $_POST['is_active'] ) ? 1 : 0 ) );
 		} elseif ( 'visibility' === $attr ) {
 			$visibility = sanitize_key( wp_unslash( $_POST['visibility'] ?? 'public' ) );
 			if ( in_array( $visibility, self::VISIBILITY_VALUES, true ) ) {
@@ -1547,7 +1550,8 @@ class ProfileFieldsManager {
 			AdminPageBase::render_notice( __( 'Not deleted - the confirmation text did not match. Type the exact name (or DELETE) to remove an item that has stored member values.', 'buddynext' ), 'error' );
 		}
 
-		$groups      = buddynext_service( 'profiles' )->get_fields();
+		// Off fields stay listed here, so the owner can turn them back On.
+		$groups      = buddynext_service( 'profiles' )->get_fields( true );
 		$post_url    = admin_url( 'admin-post.php' );
 		$base_url    = admin_url( 'admin.php?page=buddynext-members&tab=profile-fields' );
 		$group_count = count( $groups );
@@ -1844,6 +1848,7 @@ class ProfileFieldsManager {
 								<th><?php esc_html_e( 'Type', 'buddynext' ); ?></th>
 								<th><?php esc_html_e( 'Required', 'buddynext' ); ?></th>
 								<th><?php esc_html_e( 'Visible to', 'buddynext' ); ?></th>
+								<th><?php esc_html_e( 'On', 'buddynext' ); ?></th>
 								<th class="bn-a-pf-swatch"></th>
 							</tr>
 						</thead>
@@ -1857,8 +1862,9 @@ class ProfileFieldsManager {
 							$is_last_fld  = ( $field_total - 1 === $fi );
 							$type_lbl     = $field_type_labels[ $field['type'] ] ?? esc_html( $field['type'] );
 							$field_vis    = $field['visibility'] ?? 'public';
+							$field_on     = ! empty( $field['is_active'] );
 							?>
-							<tr>
+							<tr<?php echo $field_on ? '' : ' class="bn-pf-row--off"'; ?>>
 								<!-- Order -->
 								<td>
 									<div class="bn-pf-order-cell">
@@ -1886,6 +1892,9 @@ class ProfileFieldsManager {
 								<!-- Field name -->
 								<td>
 									<span class="bn-pf-field-name"><?php echo esc_html( $field['label'] ); ?></span>
+									<?php if ( ! $field_on ) : ?>
+										<span class="bn-badge" data-tone="neutral" title="<?php esc_attr_e( 'Members do not see this field. Stored answers are kept.', 'buddynext' ); ?>"><?php esc_html_e( 'Off', 'buddynext' ); ?></span>
+									<?php endif; ?>
 									<?php
 									/**
 									 * Fires after a field's name in the field list - for status badges.
@@ -1945,6 +1954,26 @@ class ProfileFieldsManager {
 									</form>
 								</td>
 
+								<!-- On / Off: Off hides the field from members, keeps stored answers. -->
+								<td>
+									<form method="post" action="<?php echo esc_url( $post_url ); ?>" class="bn-pf-inline-form">
+										<input type="hidden" name="action" value="bn_update_profile_field">
+										<input type="hidden" name="field_id" value="<?php echo absint( $fid ); ?>">
+										<input type="hidden" name="attr" value="is_active">
+										<?php wp_nonce_field( 'bn_update_profile_field_' . $fid ); ?>
+										<label class="bn-pf-req-wrap">
+											<input type="checkbox"
+												class="bn-pf-req-check"
+												name="is_active"
+												value="1"
+												<?php checked( $field_on ); ?>
+												aria-label="<?php echo esc_attr( sprintf( /* translators: %s: profile field label. */ __( 'Show %s to members', 'buddynext' ), (string) $field['label'] ) ); ?>"
+												data-bn-autosubmit>
+											<span><?php esc_html_e( 'On', 'buddynext' ); ?></span>
+										</label>
+									</form>
+								</td>
+
 								<!-- Edit / Delete -->
 								<td>
 									<div class="bn-pf-action-cell">
@@ -1953,7 +1982,7 @@ class ProfileFieldsManager {
 											title="<?php esc_attr_e( 'Edit field', 'buddynext' ); ?>"><?php buddynext_icon( 'edit' ); ?></button>
 										<?php if ( ! empty( $field['is_system'] ) ) : ?>
 											<?php // System field: no delete control (the service guard also refuses direct requests). Relabel/reorder/visibility stay editable. ?>
-											<span class="bn-badge" data-tone="neutral" title="<?php esc_attr_e( 'Core field - used by search and member cards. It cannot be deleted.', 'buddynext' ); ?>"><?php esc_html_e( 'Core', 'buddynext' ); ?></span>
+											<span class="bn-badge" data-tone="neutral" title="<?php esc_attr_e( 'Core field - used by search and member cards. It cannot be deleted, but it can be turned Off.', 'buddynext' ); ?>"><?php esc_html_e( 'Core', 'buddynext' ); ?></span>
 										<?php else : ?>
 											<?php $fld_affected = (int) ( $impact_counts['fields'][ $fid ] ?? 0 ); ?>
 											<?php
@@ -2005,7 +2034,7 @@ class ProfileFieldsManager {
 							$date_display_val  = ( $is_date_type && is_array( $field['options'] ) ) ? ( $field['options']['display'] ?? 'date' ) : 'date';
 							?>
 							<tr id="<?php echo esc_attr( $edit_panel_id ); ?>" style="display:none;">
-								<td colspan="6" class="bn-a-flush">
+								<td colspan="7" class="bn-a-flush">
 									<div class="bn-pf-ef-panel">
 										<p class="bn-pf-af-title"><?php esc_html_e( 'Edit field', 'buddynext' ); ?></p>
 										<form method="post" action="<?php echo esc_url( $post_url ); ?>">

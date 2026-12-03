@@ -1136,9 +1136,7 @@ class Members extends AdminPageBase {
 			// Drop the stored image variations too — usermeta alone orphans the
 			// uploads/bn-avatars/{user_id}/ files on disk.
 			( new \BuddyNext\Media\ImageStorageService() )->delete( 'avatar', 'user', (int) $user_id );
-			wp_cache_delete( "profile_{$user_id}_viewer_owner", 'buddynext_profiles' );
-			wp_cache_delete( "profile_{$user_id}_viewer_follower", 'buddynext_profiles' );
-			wp_cache_delete( "profile_{$user_id}_viewer_public", 'buddynext_profiles' );
+			buddynext_service( 'profiles' )->invalidate_profile_cache( (int) $user_id );
 		}
 
 		// Handle avatar upload.
@@ -1157,9 +1155,7 @@ class Members extends AdminPageBase {
 				$partial_error = 'avatar_failed';
 			} else {
 				update_user_meta( $user_id, 'bn_avatar', esc_url_raw( $uploaded ) );
-				wp_cache_delete( "profile_{$user_id}_viewer_owner", 'buddynext_profiles' );
-				wp_cache_delete( "profile_{$user_id}_viewer_follower", 'buddynext_profiles' );
-				wp_cache_delete( "profile_{$user_id}_viewer_public", 'buddynext_profiles' );
+				buddynext_service( 'profiles' )->invalidate_profile_cache( (int) $user_id );
 			}
 		}
 

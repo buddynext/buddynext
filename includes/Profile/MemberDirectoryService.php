@@ -297,8 +297,14 @@ class MemberDirectoryService {
 		$cursor_data = $this->decode_cursor( $cursor );
 
 		// Normalise filter values.
-		$search            = isset( $filters['search'] ) ? trim( (string) $filters['search'] ) : '';
-		$location          = isset( $filters['location'] ) ? trim( (string) $filters['location'] ) : '';
+		$search   = isset( $filters['search'] ) ? trim( (string) $filters['search'] ) : '';
+		$location = isset( $filters['location'] ) ? trim( (string) $filters['location'] ) : '';
+		// An owner who turned Location Off must not leave members filterable by it.
+		// Dropped from $filters too, because the result cache below is keyed on them.
+		if ( '' !== $location && buddynext_service( 'profiles' )->field_is_off( 'location' ) ) {
+			$location = '';
+			unset( $filters['location'] );
+		}
 		$member_type       = isset( $filters['member_type'] ) ? sanitize_key( (string) $filters['member_type'] ) : '';
 		$space_id          = isset( $filters['space_id'] ) ? (int) $filters['space_id'] : 0;
 		$connection_status = isset( $filters['connection_status'] ) ? (string) $filters['connection_status'] : 'everyone';

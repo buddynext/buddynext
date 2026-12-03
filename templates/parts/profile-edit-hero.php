@@ -16,6 +16,7 @@
  * @var int    $profile_user_id Required. ID of the profile being edited.
  * @var string $display_name    Required. Current display-name value.
  * @var string $headline        Optional. Current headline value.
+ * @var bool   $show_headline   Optional. False when the owner turned the Headline field Off. Default true.
  * @var string $username        Required. The member's public handle (bn_profile_slug ?: user_nicename) for the @handle badge - never user_login.
  * @var string $avatar_url      Optional. Resolved avatar URL.
  * @var string $cover_url       Optional. Resolved cover URL.
@@ -45,6 +46,7 @@ $args = array(
 	'headline_label'       => isset( $headline_label ) ? (string) $headline_label : '',
 	'headline_placeholder' => isset( $headline_placeholder ) ? (string) $headline_placeholder : '',
 	'headline_hint'        => isset( $headline_hint ) ? (string) $headline_hint : '',
+	'show_headline'        => isset( $show_headline ) ? (bool) $show_headline : true,
 	'username'             => isset( $username ) ? (string) $username : '',
 	'avatar_url'           => isset( $avatar_url ) ? (string) $avatar_url : '',
 	'cover_url'            => isset( $cover_url ) ? (string) $cover_url : '',
@@ -206,6 +208,7 @@ do_action( 'buddynext_part_profile_edit_hero_before', $args );
 					data-wp-text="context.errors.display_name"
 					data-wp-bind--hidden="!context.errors.display_name"></span>
 			</div>
+			<?php if ( $args['show_headline'] ) : ?>
 			<div class="bn-ep-hero-field">
 				<label class="bn-ep-hero-label" for="bn-ep-headline">
 					<?php echo esc_html( $bn_ep_hl_label ); ?>
@@ -223,6 +226,7 @@ do_action( 'buddynext_part_profile_edit_hero_before', $args );
 					<?php echo esc_html( $bn_ep_hl_hint ); ?>
 				</span>
 			</div>
+			<?php endif; ?>
 			<div class="bn-ep-hero-handle">
 				<span class="bn-badge" data-tone="accent"><bdi dir="ltr">@<?php echo esc_html( $bn_ep_login ); ?></bdi></span>
 			</div>

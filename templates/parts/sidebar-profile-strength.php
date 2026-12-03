@@ -65,14 +65,17 @@ if ( $bn_pf_is_own && null !== $bn_pf_comp && $bn_pf_may_edit ) :
 			array(
 				'label' => __( 'Add a bio', 'buddynext' ),
 				'done'  => '' !== $bn_pf_get_fv( 'basic_info', 'bio' ),
+				'field' => 'bio',
 			),
 			array(
 				'label' => __( 'Add a tagline', 'buddynext' ),
 				'done'  => '' !== $bn_pf_get_fv( 'basic_info', 'headline' ),
+				'field' => 'headline',
 			),
 			array(
 				'label' => __( 'Set your location', 'buddynext' ),
 				'done'  => '' !== $bn_pf_get_fv( 'basic_info', 'location' ),
+				'field' => 'location',
 			),
 			array(
 				'label' => __( 'Add your skills', 'buddynext' ),
@@ -87,6 +90,14 @@ if ( $bn_pf_is_own && null !== $bn_pf_comp && $bn_pf_may_edit ) :
 				'done'  => ! empty( $bn_pf_social ),
 			),
 		);
+
+	// A task for a field the owner turned Off is a prompt the member cannot act on.
+	$bn_pf_tasks = array_values(
+		array_filter(
+			$bn_pf_tasks,
+			static fn( $t ): bool => ! is_array( $t ) || empty( $t['field'] ) || ! buddynext_service( 'profiles' )->field_is_off( (string) $t['field'] )
+		)
+	);
 
 	$bn_pf_total = count( $bn_pf_tasks );
 	$bn_pf_done  = count(

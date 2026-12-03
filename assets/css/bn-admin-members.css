@@ -982,6 +982,15 @@
 	color: var(--bn-a-text-1);
 }
 
+/* A field the owner turned Off: name dimmed, the Off badge says why. */
+.bn-pf-row--off .bn-pf-field-name {
+	color: var(--bn-a-text-3);
+}
+
+.bn-pf-row--off .bn-pf-field-name + .bn-badge {
+	margin-inline-start: var(--bn-a-s1);
+}
+
 
 /* Inline single-control forms in the field table (Required toggle, Visible-to
    select, delete). Zero margin so they sit flush inside the table cell. */

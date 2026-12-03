@@ -211,9 +211,9 @@ Profile groups contain fields. Lists are public; all writes require `require_adm
 
 | Method | Path | Auth | Purpose |
 |---|---|---|---|
-| GET | `/profile-fields` | public | List all field definitions |
-| POST | `/profile-fields` | require_admin | Create a field (`group_id` or `group_name`, `field_key`, `label`, `type`, `options`, `description`, `placeholder`, `width`, `is_required`, `is_searchable`, `show_on_register`, `show_in_header`, `visibility`, `sort_order`) |
-| PUT | `/profile-fields/{id}` | require_admin | Update a field (any of the create fields except `field_key`: `label`, `type`, `options`, `description`, `placeholder`, `width`, `is_required`, `is_searchable`, `show_on_register`, `show_in_header`, `visibility`, `sort_order`, `group_id`) |
+| GET | `/profile-fields` | public | List the field definitions members can fill. A site administrator also gets the fields turned off, each with `is_active: false`. |
+| POST | `/profile-fields` | require_admin | Create a field (`group_id` or `group_name`, `field_key`, `label`, `type`, `options`, `description`, `placeholder`, `width`, `is_required`, `is_searchable`, `show_on_register`, `show_in_header`, `is_active`, `visibility`, `sort_order`) |
+| PUT | `/profile-fields/{id}` | require_admin | Update a field (any of the create fields except `field_key`: `label`, `type`, `options`, `description`, `placeholder`, `width`, `is_required`, `is_searchable`, `show_on_register`, `show_in_header`, `is_active`, `visibility`, `sort_order`, `group_id`) |
 | DELETE | `/profile-fields/{id}` | require_admin | Delete a field |
 | POST | `/profile-fields/{id}/reorder` | require_admin | Move a field up or down (`direction`) |
 
