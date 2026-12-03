@@ -3071,15 +3071,38 @@ class JetonomyBridge {
 	 * @return mixed The response, or a WP_Error that refuses the edit.
 	 */
 	public function check_forum_edit( $response, $handler, $request ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.Found -- filter signature.
-		if ( ! $request instanceof \WP_REST_Request || 'PATCH' !== $request->get_method() || ! preg_match( '#^/jetonomy/v1/(?:posts|replies)/\d+$#', $request->get_route() ) ) {
+		if ( ! $request instanceof \WP_REST_Request || 'PATCH' !== $request->get_method() || ! preg_match( '#^/jetonomy/v1/(posts|replies)/(\d+)$#', $request->get_route(), $target ) ) {
 			return $response;
 		}
 		$text = trim( (string) $request->get_param( 'title' ) . "\n" . (string) $request->get_param( 'content' ) );
 		if ( '' === $text || is_wp_error( $response ) ) {
 			return $response;
 		}
-		$checked = $this->scan_forum_text( array( 'author_id' => get_current_user_id() ), $text );
+		$checked = $this->scan_forum_text( array( 'author_id' => get_current_user_id() ), $text, $this->space_id_for_forum_item( 'replies' === $target[1] ? 'reply' : 'topic', (int) $target[2] ) );
 		return is_wp_error( $checked ) ? $checked : $response;
+	}
+
+	/**
+	 * The BuddyNext Space of the forum a topic or reply lives in (0 = none), so a forum
+	 * write in a Space meets that Space's own banned words.
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param string $kind 'topic' (jt_posts.id) or 'reply' (jt_replies.id).
+	 * @param int    $id   Topic or reply id.
+	 * @return int
+	 */
+	private function space_id_for_forum_item( string $kind, int $id ): int {
+		if ( $id <= 0 || ! class_exists( 'Jetonomy\Models\Post' ) ) {
+			return 0;
+		}
+		global $wpdb;
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$forum_id = 'reply' === $kind
+			? $wpdb->get_var( $wpdb->prepare( "SELECT p.space_id FROM {$wpdb->prefix}jt_replies r INNER JOIN {$wpdb->prefix}jt_posts p ON p.id = r.post_id WHERE r.id = %d", $id ) )
+			: $wpdb->get_var( $wpdb->prepare( "SELECT space_id FROM {$wpdb->prefix}jt_posts WHERE id = %d", $id ) );
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		return $this->space_id_for_forum( (int) $forum_id );
 	}
 
 	/**
@@ -3193,7 +3216,7 @@ class JetonomyBridge {
 	 * @return mixed The data, or a WP_Error that refuses the reply.
 	 */
 	public function check_new_reply( $data ) {
-		return is_array( $data ) ? $this->scan_forum_text( $data, (string) ( $data['content'] ?? '' ) ) : $data;
+		return is_array( $data ) ? $this->scan_forum_text( $data, (string) ( $data['content'] ?? '' ), $this->space_id_for_forum_item( 'topic', (int) ( $data['post_id'] ?? 0 ) ) ) : $data;
 	}
 
 	/**

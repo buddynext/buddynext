@@ -4332,7 +4332,9 @@ class WPMediaVerseBridge {
 		$scan_flag = '';
 		$guard     = function_exists( 'buddynext_service' ) ? buddynext_service( 'safeguard' ) : null;
 		if ( is_object( $guard ) && method_exists( $guard, 'check_content' ) && '' !== trim( (string) $comment->comment_content ) ) {
-			$verdict = $guard->check_content( (string) $comment->comment_content, '', $user_id, 0, 'create', 'comment' );
+			// The card's Space, so that Space's own banned words apply as they do to a feed comment.
+			$bn_space = (int) $wpdb->get_var( $wpdb->prepare( "SELECT space_id FROM {$wpdb->prefix}bn_posts WHERE id = %d", $bn_post_id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			$verdict  = $guard->check_content( (string) $comment->comment_content, '', $user_id, $bn_space, 'create', 'comment' );
 			if ( SafeguardService::is_flag_verdict( $verdict ) ) {
 				$scan_flag = (string) $verdict->get_error_message();
 			} elseif ( is_wp_error( $verdict ) ) {

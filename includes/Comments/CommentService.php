@@ -121,22 +121,6 @@ class CommentService {
 			}
 		}
 
-		// Scan the comment body for banned words (and Pro keyword/ML blocklists via
-		// the buddynext_safeguard_check filter). Posts run the full safeguard suite;
-		// comments previously ran none of it, so banned words slipped through.
-		$bn_comment_scan = buddynext_service( 'safeguard' )->check_content( $content, '', $user_id, 0, 'create', 'comment' );
-		$bn_flag_reason  = '';
-
-		// A flag publishes and reports; only a hard block rejects. This branch used
-		// to return the WP_Error unconditionally, so a severity=flag rule refused
-		// the comment outright — pre-approval by another name, and inconsistent with
-		// posts, which published the same content and filed a report.
-		if ( SafeguardService::is_flag_verdict( $bn_comment_scan ) ) {
-			$bn_flag_reason = (string) $bn_comment_scan->get_error_message();
-		} elseif ( is_wp_error( $bn_comment_scan ) ) {
-			return $bn_comment_scan;
-		}
-
 		/**
 		 * Filter comment data before it is written on create.
 		 *
@@ -216,6 +200,7 @@ class CommentService {
 		}
 
 		// A comment inherits its post's space; an archived space is read-only.
+		$bn_post_space = 0;
 		if ( 'post' === $object_type ) {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 			$bn_post_row = $wpdb->get_row( $wpdb->prepare( "SELECT space_id FROM {$wpdb->prefix}bn_posts WHERE id = %d", $object_id ), ARRAY_A );
@@ -239,6 +224,23 @@ class CommentService {
 					array( 'status' => 403 )
 				);
 			}
+		}
+
+		// Scan the comment body for banned words (and Pro keyword/ML blocklists via
+		// the buddynext_safeguard_check filter), with the post's Space so that Space's
+		// own banned words apply too. Posts run the full safeguard suite; comments
+		// previously ran none of it, so banned words slipped through.
+		$bn_comment_scan = buddynext_service( 'safeguard' )->check_content( $content, '', $user_id, $bn_post_space, 'create', 'comment' );
+		$bn_flag_reason  = '';
+
+		// A flag publishes and reports; only a hard block rejects. This branch used
+		// to return the WP_Error unconditionally, so a severity=flag rule refused
+		// the comment outright — pre-approval by another name, and inconsistent with
+		// posts, which published the same content and filed a report.
+		if ( SafeguardService::is_flag_verdict( $bn_comment_scan ) ) {
+			$bn_flag_reason = (string) $bn_comment_scan->get_error_message();
+		} elseif ( is_wp_error( $bn_comment_scan ) ) {
+			return $bn_comment_scan;
 		}
 
 		$bn_stamp = \BuddyNext\Core\Backdate::resolve( $created_at );
@@ -494,7 +496,8 @@ class CommentService {
 		// not slip in via an edit any more than on create. Mirror create(): a hard
 		// block rejects the edit, a flag verdict is allowed through (reactive
 		// moderation reports it rather than pre-blocking).
-		$bn_edit_scan = buddynext_service( 'safeguard' )->check_content( $content, '', $user_id, 0, 'edit', 'comment' );
+		$bn_edit_space = 'post' === (string) $comment['object_type'] ? $this->post_space_id( (int) $comment['object_id'] ) : 0;
+		$bn_edit_scan  = buddynext_service( 'safeguard' )->check_content( $content, '', $user_id, $bn_edit_space, 'edit', 'comment' );
 		if ( ! SafeguardService::is_flag_verdict( $bn_edit_scan ) && is_wp_error( $bn_edit_scan ) ) {
 			return $bn_edit_scan;
 		}
@@ -801,9 +804,7 @@ class CommentService {
 		}
 
 		if ( 'post' === $object_type && $object_id > 0 && function_exists( 'buddynext_service' ) ) {
-			global $wpdb;
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-			$space_id = (int) $wpdb->get_var( $wpdb->prepare( "SELECT space_id FROM {$wpdb->prefix}bn_posts WHERE id = %d", $object_id ) );
+			$space_id = $this->post_space_id( $object_id );
 			if ( $space_id > 0 ) {
 				return (bool) buddynext_service( 'permissions' )->can(
 					$user_id,
@@ -926,10 +927,7 @@ class CommentService {
 		// post you were commented on does not grant moderation of the commenters.
 		$can_moderate_hidden = false;
 		if ( $viewer_id > 0 && 'post' === $object_type && function_exists( 'buddynext_service' ) ) {
-			global $wpdb;
-			$post_space_id       = (int) $wpdb->get_var(
-				$wpdb->prepare( "SELECT space_id FROM {$wpdb->prefix}bn_posts WHERE id = %d", $object_id )
-			);
+			$post_space_id       = $this->post_space_id( $object_id );
 			$can_moderate_hidden = (bool) buddynext_service( 'moderation' )->can_moderate_space_content( $viewer_id, $post_space_id );
 		}
 
@@ -1531,6 +1529,18 @@ class CommentService {
 	 * Replies read per batch of the orphaned-reply upgrade step.
 	 */
 	private const ORPHAN_BATCH = 500;
+
+	/**
+	 * The Space a feed post belongs to (0 = none or no such post).
+	 *
+	 * @param int $post_id Post ID.
+	 * @return int
+	 */
+	private function post_space_id( int $post_id ): int {
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		return (int) $wpdb->get_var( $wpdb->prepare( "SELECT space_id FROM {$wpdb->prefix}bn_posts WHERE id = %d", $post_id ) );
+	}
 
 	/**
 	 * Retire every cached page of an object's thread (all page sizes, all pages).
