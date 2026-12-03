@@ -1004,6 +1004,38 @@ class MemberVisibilityContentMatrixTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * The bell counts scan every row a member has, so their read-rule arms must
+	 * be uncorrelated subqueries MySQL builds once: no NOT EXISTS, and no UNION
+	 * (a UNION inside NOT IN is re-run per row). Seeded EXPLAIN in the 1.3.1
+	 * visibility notes: 126 ms correlated, 170 ms with the UNION, 16 ms split.
+	 *
+	 * Row: S:notif.counts cost.
+	 *
+	 * @return void
+	 */
+	public function test_bell_count_sql_is_uncorrelated(): void {
+		$recipient = $this->member();
+		$this->assertStringNotContainsString( 'UNION', buddynext_service( 'privacy' )->hidden_members_where( 'sender_id', $recipient ) );
+
+		$sql  = array();
+		$grab = static function ( $query ) use ( &$sql ) {
+			if ( false !== stripos( $query, 'COUNT(*)' ) && false !== strpos( $query, 'bn_notifications' ) ) {
+				$sql[] = $query;
+			}
+			return $query;
+		};
+		add_filter( 'query', $grab );
+		buddynext_service( 'notifications' )->count_for_user( $recipient, 'all' );
+		remove_filter( 'query', $grab );
+
+		$this->assertNotEmpty( $sql );
+		foreach ( $sql as $query ) {
+			$this->assertStringNotContainsString( 'NOT EXISTS', $query );
+			$this->assertStringNotContainsString( 'UNION', $query );
+		}
+	}
+
+	/**
 	 * One REST answer as status, code and message.
 	 *
 	 * @param string $method HTTP method.

@@ -630,11 +630,19 @@ class PrivacyService {
 		$column = (string) preg_replace( '/[^a-zA-Z0-9_.]/', '', $column );
 
 		if ( ! $not_exists ) {
-			$where              = ' ' . $where;
-			[ $block, $params ] = $this->block_exclude_sql( $viewer_id, $column, array( 'block' ), array( 'block' ) );
-			if ( '' !== $block ) {
-				// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $block is built from a sanitised column and %d placeholders.
-				$where .= ' AND ' . $wpdb->prepare( $block, $params );
+			$where = ' ' . $where;
+			if ( $viewer_id > 0 && self::blocks_table_ready() ) {
+				$table = $wpdb->prefix . 'bn_blocks';
+				// Two plain subqueries, not a UNION: MySQL builds each once, where a UNION inside
+				// NOT IN is re-run per row (bell counts scan every row a member has).
+				// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name and a sanitised column.
+				$where .= $wpdb->prepare(
+					" AND {$column} NOT IN ( SELECT blocked_id FROM {$table} WHERE blocker_id = %d AND type = 'block' )
+					  AND {$column} NOT IN ( SELECT blocker_id FROM {$table} WHERE blocked_id = %d AND type = 'block' )",
+					$viewer_id,
+					$viewer_id
+				);
+				// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 			}
 			return $where;
 		}

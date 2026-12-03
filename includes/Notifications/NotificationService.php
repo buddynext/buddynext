@@ -519,12 +519,13 @@ class NotificationService {
 	private function visible_senders_sql( int $user_id ): string {
 		global $wpdb;
 		$table = $wpdb->prefix . 'bn_notifications';
-		$rule  = buddynext_service( 'privacy' )->hidden_members_where( "{$table}.sender_id", $user_id, true );
+		// The NOT IN form: its subqueries are uncorrelated, so the hidden sets are built once, not per row.
+		$rule = buddynext_service( 'privacy' )->hidden_members_where( "{$table}.sender_id", $user_id );
 		if ( '' === $rule ) {
 			return '';
 		}
 		$types = "'" . implode( "','", array_map( 'esc_sql', self::MODERATION_TYPES ) ) . "'";
-		return " AND ( {$table}.type IN ( {$types} ) OR {$table}.sender_id IS NULL OR {$table}.sender_id = 0 OR {$table}.group_count > 1 OR {$rule} )";
+		return " AND ( {$table}.type IN ( {$types} ) OR {$table}.sender_id IS NULL OR {$table}.sender_id = 0 OR {$table}.group_count > 1 OR ( 1 = 1 {$rule} ) )";
 	}
 
 	/**
