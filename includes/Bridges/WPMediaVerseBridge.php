@@ -1753,12 +1753,15 @@ class WPMediaVerseBridge {
 		// Every item, whatever level it holds: "all members" is wider than
 		// followers too, not only "public". settle_level() says which ones are
 		// wider; a narrower one (private, a hand-picked audience) is never touched.
+		// Every status too: an item held for review is a draft until approval
+		// publishes it, and a trashed one can be restored, so skipping either
+		// let it reopen at its old level on a private account.
 		$batch = 200;
 		$rows  = (array) $repo->query(
 			array(
 				'author_id' => $author_id,
 				'privacy'   => 'any',
-				'status'    => 'publish',
+				'status'    => '',
 				'orderby'   => 'media_id',
 				'order'     => 'ASC',
 				'id_after'  => $after_id,
