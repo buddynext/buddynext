@@ -274,7 +274,9 @@ class MemberDirectoryService {
 	 *                                   ProfileService per the searchable_mirror
 	 *                                   contract), matching the mirror needs no
 	 *                                   per-row visibility check.
-	 *   'location'          (string)  — LIKE match against bn_field_location usermeta.
+	 *   'location'          (string)  — LIKE match against the location mirrors the viewer
+	 *                                   may read: public for everyone, members-only too
+	 *                                   for a logged-in viewer.
 	 *   'space_id'          (int)     — restrict to active members of this space.
 	 *   'connection_status' (string)  — 'connections' restricts to accepted connections
 	 *                                   of the viewer. 'everyone' (default) applies no filter.
@@ -385,13 +387,6 @@ class MemberDirectoryService {
 		$joins  = array();
 		$params = array( $viewer_id );
 
-		// Location JOIN — usermeta row for bn_field_location.
-		if ( '' !== $location ) {
-			$joins[] = "INNER JOIN {$wpdb->usermeta} AS um_loc
-			            ON um_loc.user_id = u.ID
-			            AND um_loc.meta_key = 'bn_field_location'";
-		}
-
 		// Space membership JOIN — restrict to active members of a specific space.
 		if ( $space_id > 0 ) {
 			$joins[] = $wpdb->prepare(
@@ -479,8 +474,21 @@ class MemberDirectoryService {
 		}
 
 		if ( '' !== $location ) {
-			$where_clauses[] = 'um_loc.meta_value LIKE %s';
-			$params[]        = '%' . $wpdb->esc_like( $location ) . '%';
+			// Match only the mirrors this viewer may read. sync_search_mirror() already
+			// resolved each value's effective visibility into one key: public values in
+			// bn_field_location, members-only in bn_mfield_location, connections/private
+			// in neither. EXISTS (not a JOIN) so a member with both rows counts once;
+			// MySQL runs it as a semijoin on the meta_key index range of these keys.
+			$loc_keys = array( 'bn_field_location' );
+			if ( $viewer_id > 0 ) {
+				$loc_keys[] = ProfileService::MEMBERS_MIRROR_PREFIX . 'location';
+			}
+			$where_clauses[] = "EXISTS ( SELECT 1 FROM {$wpdb->usermeta} AS um_loc
+				WHERE um_loc.user_id = u.ID
+				AND um_loc.meta_key IN ( " . implode( ', ', array_fill( 0, count( $loc_keys ), '%s' ) ) . ' )
+				AND um_loc.meta_value LIKE %s )';
+			array_push( $params, ...$loc_keys );
+			$params[] = '%' . $wpdb->esc_like( $location ) . '%';
 		}
 
 		if ( '' !== $member_type ) {

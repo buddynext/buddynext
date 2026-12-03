@@ -249,7 +249,7 @@ Type definitions are public to read and admin to write. Assignment to a user is 
 | `sort` | string | `newest` | One of `newest`, `alphabetical`, `most_active`, `online` |
 | `relation` | string | `all` | One of `all`, `following`, `connections` (viewer-relative) |
 | `member_type` | string | `""` | Filter by member-type slug |
-| `location` | string | `""` | Filter by location field |
+| `location` | string | `""` | Filter by location field. Matches only locations the viewer may see: Public for visitors, Public and Members only for logged-in members. Connections and Private locations never match. |
 | `online` | boolean | `false` | Only members currently online |
 | `cursor` | string | `""` | Opaque cursor from the previous page's `next_cursor` |
 | `per_page` | integer | `20` | Clamped to a hard maximum of 50 |
