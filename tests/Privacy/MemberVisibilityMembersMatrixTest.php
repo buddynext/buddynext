@@ -385,6 +385,40 @@ class MemberVisibilityMembersMatrixTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Degree 2 counts only mutuals the viewer can see: a hidden mutual with the
+	 * lowest id must not take the single LIMIT 1 row, and a hidden mutual alone
+	 * never makes a degree 2, by either the single or the batch path.
+	 *
+	 * @return void
+	 */
+	public function test_degree_counts_only_visible_mutuals(): void {
+		$connections = buddynext_service( 'connections' );
+		$link        = static function ( int $a, int $b ) use ( $connections ): void {
+			$connections->send_request( $a, $b );
+			$connections->accept_request( $b, $a );
+		};
+		$viewer  = $this->member();
+		$hidden  = $this->member(); // Lowest id, so ORDER BY uid LIMIT 1 picks it first.
+		$visible = $this->member();
+		$both    = $this->member();
+		$only    = $this->member();
+		foreach ( array( $both, $only ) as $subject ) {
+			$link( $hidden, $viewer );
+			$link( $hidden, $subject );
+		}
+		$link( $visible, $viewer );
+		$link( $visible, $both );
+		// A shadow ban hides without cutting the connections (a block would cut them).
+		$this->apply_state( 'shadow_ban', $hidden, $viewer );
+
+		$this->assertSame( 2, $connections->connection_degree( $viewer, $both ), 'a visible mutual makes degree 2 even when a hidden one sorts first' );
+		$this->assertSame( 3, $connections->connection_degree( $viewer, $only ), 'a hidden mutual alone is not degree 2' );
+		$this->assertSame( array( $visible ), $connections->mutual_connections( $viewer, $both, 1 ) );
+
+		$this->assertSame( array( $both => 2, $only => 3 ), $connections->degrees_for( $viewer, array( $both, $only ) ), 'the batch path agrees' );
+	}
+
+	/**
 	 * S:search.members - unified member search.
 	 *
 	 * @return void
