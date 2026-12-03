@@ -16,7 +16,6 @@ declare( strict_types=1 );
 namespace BuddyNext\Onboarding;
 
 use BuddyNext\Core\PageRouter;
-use BuddyNext\Spaces\SpaceInviteLinkService;
 use WP_Error;
 use WP_REST_Request;
 use WP_REST_Response;
@@ -330,7 +329,7 @@ class OnboardingController {
 				// Where Finish would send them: the page they signed up from, when
 				// there was one. Skipping used to drop them on the feed and leave the
 				// remembered page stored for good.
-				'redirect_to' => $this->completion_destination( $user_id ),
+				'redirect_to' => OnboardingService::completion_destination( $user_id ),
 			),
 			200
 		);
@@ -365,7 +364,7 @@ class OnboardingController {
 			return new WP_REST_Response(
 				array(
 					'completed'   => true,
-					'redirect_to' => $this->completion_destination( $user_id ),
+					'redirect_to' => OnboardingService::completion_destination( $user_id ),
 				),
 				200
 			);
@@ -497,63 +496,10 @@ class OnboardingController {
 				'handle_normalized' => '' !== $bn_saved_handle
 					&& is_string( $slug )
 					&& trim( $slug ) !== $bn_saved_handle,
-				'redirect_to'       => $this->completion_destination( $user_id ),
+				'redirect_to'       => OnboardingService::completion_destination( $user_id ),
 			),
 			200
 		);
-	}
-
-	/**
-	 * Where a member goes when onboarding is done.
-	 *
-	 * The activity feed by default: the community is what they joined for, and
-	 * the feed is where it is happening (it used to be their own profile, which
-	 * left a new member looking at a page they had just filled in). The owner's
-	 * "After onboarding" setting wins over that, and a pending space invite wins
-	 * over both, because that space is where they were actually headed. The same
-	 * answer on first completion and on a repeat submit.
-	 *
-	 * @param int $user_id Member finishing onboarding.
-	 * @return string
-	 */
-	private function completion_destination( int $user_id ): string {
-		return $this->pending_invite_redirect(
-			$user_id,
-			// The page they signed up from, if there was one, is where they were going.
-			\BuddyNext\Auth\AuthController::take_signup_return(
-				$user_id,
-				\BuddyNext\Core\RedirectSettings::onboarding( \BuddyNext\Core\PageRouter::activity_url() )
-			)
-		);
-	}
-
-	/**
-	 * Join every space the member holds a pending invite for, and resolve the
-	 * post-onboarding redirect.
-	 *
-	 * A member accumulates one pending entry per DISTINCT space they opened a
-	 * valid invite link for — before registering (a guest who then signed up;
-	 * see RegistrationService::redeem_pending_space_invites()) or during
-	 * onboarding itself (SpaceInviteLinkService::prime_from_request(), the
-	 * already-signed-in case). Completing the wizard is what actually joins
-	 * them now — not a deep-link they then have to click Join on again — so
-	 * "share one link that lets people join this space directly" holds even for
-	 * a brand-new member, and holds for every space they opened a link for, not
-	 * just the last one.
-	 *
-	 * Each entry is re-validated inside join_all_pending(): a link may have
-	 * expired or been reset since it was primed, which just drops that one
-	 * entry rather than failing the batch. The list is single-use and cleared
-	 * here regardless of how many entries turned out to still be valid.
-	 *
-	 * @param int    $user_id  Member completing onboarding.
-	 * @param string $fallback Destination when there is no pending invite, or none is still valid.
-	 * @return string
-	 */
-	private function pending_invite_redirect( int $user_id, string $fallback ): string {
-		$space_id = ( new SpaceInviteLinkService() )->settle_pending( $user_id );
-
-		return $space_id > 0 ? PageRouter::space_url( $space_id ) : $fallback;
 	}
 
 	/**

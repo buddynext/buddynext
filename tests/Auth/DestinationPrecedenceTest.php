@@ -101,6 +101,61 @@ class DestinationPrecedenceTest extends \WP_UnitTestCase {
 	}
 
 	/**
+	 * A link with a query is specific, even on the home page or a hub (a plain permalink, a filtered directory).
+	 *
+	 * @return array<string, array{0: string}>
+	 */
+	public function specific_links_with_a_query(): array {
+		return array(
+			'plain permalink'     => array( '/?p=42' ),
+			'filtered directory'  => array( 'people?type=coach' ),
+			'hub with a tab'      => array( 'spaces?tab=mine' ),
+		);
+	}
+
+	/**
+	 * Resolve a fixture path ("people?type=coach" is the people hub plus that query).
+	 *
+	 * @param string $path Fixture.
+	 * @return string
+	 */
+	private function query_url( string $path ): string {
+		if ( '/' === $path[0] ) {
+			return home_url( $path );
+		}
+		list( $hub, $query ) = explode( '?', $path, 2 );
+
+		return call_user_func( array( PageRouter::class, $hub . '_url' ) ) . '?' . $query;
+	}
+
+	/**
+	 * Login back to a specific link with a query.
+	 *
+	 * @dataProvider specific_links_with_a_query
+	 * @param string $path Fixture.
+	 * @return void
+	 */
+	public function test_login_link_with_a_query_wins( string $path ): void {
+		$url = $this->query_url( $path );
+		$this->assertFalse( PageRouter::is_generic_destination( $url ) );
+		$this->assertSame( $url, $this->login_to( $url, self::factory()->user->create() ) );
+	}
+
+	/**
+	 * Onboarding back to a specific link with a query.
+	 *
+	 * @dataProvider specific_links_with_a_query
+	 * @param string $path Fixture.
+	 * @return void
+	 */
+	public function test_onboarding_link_with_a_query_wins( string $path ): void {
+		$url = $this->query_url( $path );
+		$u   = self::factory()->user->create();
+		AuthController::remember_signup_return( $u, $url );
+		$this->assertSame( $url, AuthController::take_signup_return( $u, RedirectSettings::onboarding( '' ) ) );
+	}
+
+	/**
 	 * Login with an explicit generic return goes to After login.
 	 *
 	 * @dataProvider generic_pages

@@ -4527,7 +4527,7 @@ class PageRouter {
 			return isset( $_GET['redirect_to'] ) ? wp_validate_redirect( sanitize_url( wp_unslash( $_GET['redirect_to'] ) ), '' ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only redirect target, validated.
 		}
 
-		return self::current_url();
+		return self::first_page(); // The page with its query (a filtered directory stays filtered).
 	}
 
 	/**
@@ -4599,12 +4599,16 @@ class PageRouter {
 	 * Owner ruling 2026-12-03: after logging in or onboarding, a specific page the
 	 * member was going to (a Space, a post, a profile) wins, and a generic one gives
 	 * way to the owner's After login / After onboarding setting. Paths come from the
-	 * page mapping, so a renamed hub is still recognised.
+	 * page mapping, so a renamed hub is still recognised. A query makes a link
+	 * specific (/?p=42, /members/?type=coach).
 	 *
 	 * @param string $url Return page.
 	 * @return bool
 	 */
 	public static function is_generic_destination( string $url ): bool {
+		if ( '' !== (string) wp_parse_url( $url, PHP_URL_QUERY ) ) {
+			return false;
+		}
 		$path = untrailingslashit( (string) wp_parse_url( $url, PHP_URL_PATH ) );
 		foreach ( array( home_url( '/' ), self::activity_url(), self::people_url(), self::spaces_url(), self::notifications_url(), self::messages_url() ) as $hub ) {
 			if ( untrailingslashit( (string) wp_parse_url( $hub, PHP_URL_PATH ) ) === $path ) {

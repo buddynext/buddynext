@@ -329,6 +329,27 @@ class OnboardingService {
 	}
 
 	/**
+	 * Where a member goes when onboarding is done: the one rule for every way out
+	 * (the REST finish and skip, and the no-JS skip form).
+	 *
+	 * A pending Space invite comes first: every Space they opened an invite link
+	 * for is joined now (re-validated, the list is single-use) and they land in the
+	 * first. Then a specific page they signed up from (a generic one gives way, see
+	 * AuthController::take_signup_return()), then the owner's After onboarding
+	 * setting, then the activity feed.
+	 *
+	 * @param int $user_id Member finishing onboarding.
+	 * @return string
+	 */
+	public static function completion_destination( int $user_id ): string {
+		$space_id = ( new \BuddyNext\Spaces\SpaceInviteLinkService() )->settle_pending( $user_id );
+		$fallback = \BuddyNext\Core\RedirectSettings::onboarding( \BuddyNext\Core\PageRouter::activity_url() );
+		$return   = \BuddyNext\Auth\AuthController::take_signup_return( $user_id, $fallback );
+
+		return $space_id > 0 ? \BuddyNext\Core\PageRouter::space_url( $space_id ) : $return;
+	}
+
+	/**
 	 * Drop a member's cached interest ids.
 	 *
 	 * Interests live in bn_profile_values, which the onboarding step is NOT the only

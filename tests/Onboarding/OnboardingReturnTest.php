@@ -71,12 +71,20 @@ class OnboardingReturnTest extends \WP_UnitTestCase {
 	 * @param string $request Request path.
 	 * @return string
 	 */
-	private function gate_on( string $request ): string {
+	private function gate_on( string $request, string $query = '' ): string {
 		$GLOBALS['wp']->request = $request;
+		$saved                  = $_SERVER['REQUEST_URI'] ?? null;
+		$_SERVER['REQUEST_URI'] = '/' . $request . '/' . ( '' !== $query ? '?' . $query : '' );
 		try {
 			( new OnboardingListener() )->maybe_redirect_to_onboarding();
 		} catch ( \RuntimeException $redirect ) {
 			return $redirect->getMessage();
+		} finally {
+			if ( null === $saved ) {
+				unset( $_SERVER['REQUEST_URI'] );
+			} else {
+				$_SERVER['REQUEST_URI'] = $saved;
+			}
 		}
 		return '';
 	}
@@ -92,6 +100,17 @@ class OnboardingReturnTest extends \WP_UnitTestCase {
 		$fallback = PageRouter::activity_url();
 		$this->assertSame( home_url( user_trailingslashit( 'spaces/team' ) ), AuthController::take_signup_return( $this->user_id, $fallback ) );
 		$this->assertSame( $fallback, AuthController::take_signup_return( $this->user_id, $fallback ), 'Handed back once only.' );
+	}
+
+	/**
+	 * The page is kept with its query: /members/?type=coach is a filtered directory, not the bare hub.
+	 *
+	 * @return void
+	 */
+	public function test_the_requested_page_keeps_its_query(): void {
+		$this->gate_on( 'members', 'type=coach' );
+
+		$this->assertSame( add_query_arg( 'type', 'coach', home_url( user_trailingslashit( 'members' ) ) ), AuthController::take_signup_return( $this->user_id, 'fallback' ) );
 	}
 
 	/**

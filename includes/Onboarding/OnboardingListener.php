@@ -339,7 +339,7 @@ class OnboardingListener implements ListenerInterface {
 		// end of the wizard sends them there (OnboardingController::completion_destination).
 		// The front page is no destination, favicon/robots/404 hits are not pages, and a
 		// link prefetch (instant.page, WP Rocket) is not the member asking for the page.
-		$requested = \BuddyNext\Core\PageRouter::current_url();
+		$requested = \BuddyNext\Core\PageRouter::first_page(); // With its query: /members/?type=coach is not the bare hub.
 		if ( ! is_404() && ! is_robots() && ! is_favicon() && trailingslashit( $requested ) !== trailingslashit( home_url() )
 			&& \BuddyNext\Profile\ProfileService::request_is_a_page_visit() ) {
 			\BuddyNext\Auth\AuthController::remember_signup_return( $user_id, $requested );
@@ -418,7 +418,8 @@ class OnboardingListener implements ListenerInterface {
 	}
 
 	/**
-	 * Skip the wizard from a plain form post (the member's own session, nonce checked), then land where they were going, else the feed.
+	 * Skip the wizard from a plain form post (the member's own session, nonce checked), then land on
+	 * the same destination as the REST finish and skip (OnboardingService::completion_destination()).
 	 *
 	 * @return void
 	 */
@@ -428,7 +429,7 @@ class OnboardingListener implements ListenerInterface {
 		if ( $user_id > 0 ) {
 			buddynext_service( 'onboarding' )->finish( $user_id );
 		}
-		wp_safe_redirect( \BuddyNext\Auth\AuthController::take_signup_return( $user_id, \BuddyNext\Core\PageRouter::activity_url() ) );
+		wp_safe_redirect( OnboardingService::completion_destination( $user_id ) );
 		exit;
 	}
 }

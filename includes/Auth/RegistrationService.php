@@ -479,7 +479,7 @@ class RegistrationService {
 	 * instead. Claim it here, the moment an account DOES exist, and hand it to
 	 * onboarding the same way an already-signed-in member's pending invite
 	 * already travels: as usermeta, joined once the wizard completes
-	 * (OnboardingController::pending_invite_redirect()). A link never skips
+	 * (OnboardingService::completion_destination()). A link never skips
 	 * onboarding — new members always owe it — so this seeds the pending list
 	 * rather than joining immediately.
 	 *

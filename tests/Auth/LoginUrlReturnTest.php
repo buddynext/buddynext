@@ -26,7 +26,7 @@ class LoginUrlReturnTest extends \WP_UnitTestCase {
 	public function tear_down(): void {
 		$GLOBALS['wp']->request = '';
 		set_query_var( 'bn_hub', '' );
-		unset( $_GET['redirect_to'] );
+		unset( $_GET['redirect_to'], $_SERVER['REQUEST_URI'] );
 		set_current_screen( 'front' );
 		parent::tear_down();
 	}
@@ -49,10 +49,31 @@ class LoginUrlReturnTest extends \WP_UnitTestCase {
 	 */
 	public function test_returns_to_current_page_explicit_page_or_none(): void {
 		$GLOBALS['wp']->request = 'members';
+		$_SERVER['REQUEST_URI'] = '/members/';
 
 		$this->assertSame( home_url( user_trailingslashit( 'members' ) ), $this->redirect_of( PageRouter::login_url() ) );
 		$this->assertSame( home_url( '/spaces/' ), $this->redirect_of( PageRouter::login_url( home_url( '/spaces/' ) ) ) );
 		$this->assertSame( '', $this->redirect_of( PageRouter::login_url( '' ) ) );
+	}
+
+	/**
+	 * A "Log in" link on a filtered page brings the visitor back with the filter.
+	 *
+	 * @return void
+	 */
+	public function test_returns_with_the_query(): void {
+		$GLOBALS['wp']->request = 'members';
+		$saved                  = $_SERVER['REQUEST_URI'] ?? null;
+		$_SERVER['REQUEST_URI'] = '/members/?type=coach';
+		try {
+			$this->assertSame( add_query_arg( 'type', 'coach', home_url( user_trailingslashit( 'members' ) ) ), $this->redirect_of( PageRouter::login_url() ) );
+		} finally {
+			if ( null === $saved ) {
+				unset( $_SERVER['REQUEST_URI'] );
+			} else {
+				$_SERVER['REQUEST_URI'] = $saved;
+			}
+		}
 	}
 
 	/**
