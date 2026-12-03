@@ -100,6 +100,56 @@ final class RestHoldGate implements ListenerInterface {
 		 */
 		add_filter( 'mvs_rest_require_auth', array( $this, 'partner_gate_engaged' ) );
 		add_filter( 'mvs_rest_can_access', array( $this, 'partner_gate_allows' ) );
+
+		// After the partner's gate (priority 10): its contract is a boolean, so it
+		// can only answer a held member with its own guest wording.
+		add_filter( 'rest_pre_dispatch', array( $this, 'explain_partner_refusal' ), 12, 3 );
+	}
+
+	/**
+	 * Give a held member the real reason when a partner's gate refuses them.
+	 *
+	 * The partner (MediaVerse) learns only "no" from partner_gate_allows(), so it
+	 * answered a suspended member's DM with 401 "This community is private. Please
+	 * log in" - on a public community too - and the member thought they had been
+	 * signed out, with no appeal link. Its own coverage and exemptions still decide
+	 * which routes are refused; this only swaps the wording for the member's hold.
+	 *
+	 * @param mixed           $result  Pre-dispatch result so far.
+	 * @param mixed           $server  REST server (unused; part of the signature).
+	 * @param WP_REST_Request $request Current request.
+	 * @return mixed
+	 */
+	public function explain_partner_refusal( $result, $server, $request ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundBeforeLastUsed -- $server is part of the rest_pre_dispatch signature.
+		if ( ! $result instanceof WP_Error || 'mvs_community_private' !== $result->get_error_code()
+			|| ! $request instanceof WP_REST_Request || ! $this->current_member_is_held() ) {
+			return $result;
+		}
+
+		$user_id = get_current_user_id();
+		return $this->suspension_refusal( $user_id, $request->get_method() )
+			?? $this->hold_for( $user_id, RestRoute::normalize( $request ) )
+			?? $result;
+	}
+
+	/**
+	 * The refusal a suspended member gets on a write, or null.
+	 *
+	 * @param int    $user_id Member.
+	 * @param string $method  HTTP method.
+	 * @return WP_Error|null
+	 */
+	private function suspension_refusal( int $user_id, string $method ): ?WP_Error {
+		if ( ! in_array( strtoupper( $method ), array( 'POST', 'PUT', 'PATCH', 'DELETE' ), true ) || ! $this->is_suspended( $user_id ) ) {
+			return null;
+		}
+
+		// The established suspension error shape (code 'forbidden' + appeal_url),
+		// the same one the three original service surfaces return, so a client
+		// keying on appeal_url gets the link and the code does not vary by surface.
+		return \BuddyNext\Moderation\ModerationService::suspension_error(
+			__( 'Your account is suspended, so you cannot do that right now. You can appeal from your account.', 'buddynext' )
+		);
 	}
 
 	/**
@@ -258,16 +308,12 @@ final class RestHoldGate implements ListenerInterface {
 		// site is also forcing into 2FA can still complete it (same reason /auth is
 		// open). DM lives on the partner (MVS) surface and is held separately via
 		// current_member_is_held(), which now scopes the suspension hold to writes.
-		if ( in_array( $request->get_method(), array( 'POST', 'PUT', 'PATCH', 'DELETE' ), true )
-			&& ! preg_match( '#^/buddynext/v1/(?:me/)?appeals(?:/|$)#', $route )
-			&& ! preg_match( '#^/buddynext/v1/account/2fa(?:/|$)#', $route )
-			&& $this->is_suspended( $user_id ) ) {
-			// The established suspension error shape (code 'forbidden' + appeal_url),
-			// the same one the three original service surfaces return, so a client
-			// keying on appeal_url gets the link and the code does not vary by surface.
-			return \BuddyNext\Moderation\ModerationService::suspension_error(
-				__( 'Your account is suspended, so you cannot do that right now. You can appeal from your account.', 'buddynext' )
-			);
+		if ( ! preg_match( '#^/buddynext/v1/(?:me/)?appeals(?:/|$)#', $route )
+			&& ! preg_match( '#^/buddynext/v1/account/2fa(?:/|$)#', $route ) ) {
+			$suspended = $this->suspension_refusal( $user_id, $request->get_method() );
+			if ( null !== $suspended ) {
+				return $suspended;
+			}
 		}
 
 		$hold = $this->hold_for( $user_id, $route );

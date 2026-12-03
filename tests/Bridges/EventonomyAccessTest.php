@@ -379,5 +379,6 @@ class EventonomyAccessTest extends \WP_UnitTestCase {
 		unset( $_SERVER['REQUEST_METHOD'] );
 		$this->assertWPError( $result );
 		$this->assertStringContainsString( 'suspended', $result->get_error_message() );
+		$this->assertSame( \BuddyNext\Core\PageRouter::account_status_url(), $result->get_error_data()['appeal_url'] ?? '', 'The refusal carries the appeal link (card 10552473233).' );
 	}
 }
