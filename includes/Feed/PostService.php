@@ -2003,11 +2003,12 @@ class PostService {
 	 * Shares its services with filter_visible()/get_post (blocks, follows, spaces,
 	 * space members, SpaceTypeRegistry) so the gate logic lives in exactly one place.
 	 *
-	 * @param int $post_id   Post to gate.
-	 * @param int $viewer_id Viewing user ID (0 = guest).
+	 * @param int  $post_id          Post to gate.
+	 * @param int  $viewer_id        Viewing user ID (0 = guest).
+	 * @param bool $past_hidden_author Skip gate 1 only, to ask whether a hidden author is the sole reason (since 1.3.1).
 	 * @return WP_Error|null A 404/403 WP_Error when the post is not viewable; null otherwise.
 	 */
-	public function visibility_error( int $post_id, int $viewer_id ): ?WP_Error {
+	public function visibility_error( int $post_id, int $viewer_id, bool $past_hidden_author = false ): ?WP_Error {
 		$post = $this->get( $post_id );
 		if ( null === $post ) {
 			return new WP_Error(
@@ -2023,7 +2024,7 @@ class PostService {
 		// Gate 1 — author hidden from this viewer: a block either way, or the
 		// author's hide-posts suspension or shadow ban. Staff and the author see
 		// through it. 404 so the post's existence does not leak.
-		if ( buddynext_service( 'privacy' )->is_hidden_from( $author_id, $viewer_id ) ) {
+		if ( ! $past_hidden_author && buddynext_service( 'privacy' )->is_hidden_from( $author_id, $viewer_id ) ) {
 			return new WP_Error(
 				'post_not_found',
 				__( 'Post not found.', 'buddynext' ),

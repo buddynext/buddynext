@@ -222,6 +222,8 @@ class BlogCommentSync implements ListenerInterface {
 		if ( (int) $count <= 0 || ! $this->is_member_read() || array() === $this->hidden_commenters() ) {
 			return $count;
 		}
+		// shortcut: posts from get_posts() (suppress_filters, so never through the_posts) are not primed and
+		// cost one query each; a widget listing many articles should prime them with prime_hidden_comment_counts().
 		$hidden = $this->hidden_comment_counts( array( (int) $post_id ) );
 		return max( 0, (int) $count - (int) ( $hidden[ (int) $post_id ] ?? 0 ) );
 	}
@@ -267,6 +269,21 @@ class BlogCommentSync implements ListenerInterface {
 		}
 		wp_cache_set( $key, $memo, self::REQUEST_CACHE_GROUP );
 		return $memo;
+	}
+
+	/**
+	 * Is the card refused to this member only because its author is hidden from them?
+	 * Any other refusal (a Space they are not in, an audience, a withdrawn card) is not.
+	 *
+	 * @param int $user_id Member.
+	 * @param int $card_id Card.
+	 * @return bool
+	 */
+	private function hidden_author_only( int $user_id, int $card_id ): bool {
+		$posts  = buddynext_service( 'post_service' );
+		$author = (int) ( $posts->get( $card_id )['user_id'] ?? 0 );
+		return $author > 0 && buddynext_service( 'privacy' )->is_hidden_from( $author, $user_id )
+			&& null === $posts->visibility_error( $card_id, $user_id, true );
 	}
 
 	/**
@@ -372,10 +389,10 @@ class BlogCommentSync implements ListenerInterface {
 		}
 
 		$refused = \BuddyNext\Moderation\InteractionGuard::check( $user_id, 'post', $card_id );
-		if ( is_wp_error( $refused ) && 'object_not_found' === $refused->get_error_code() ) {
-			// The card is hidden from this member (its author is), but the article is public:
-			// refusing would give the hidden state away and close its discussion. What still holds:
-			// the member's own suspension and a block with the author.
+		if ( is_wp_error( $refused ) && 'object_not_found' === $refused->get_error_code() && $this->hidden_author_only( $user_id, $card_id ) ) {
+			// The card is hidden from this member only because its author is, and the article is
+			// public: refusing would give the hidden state away and close its discussion. What still
+			// holds: the member's own suspension and a block with the author.
 			$refused = \BuddyNext\Moderation\InteractionGuard::standing_refusal( $user_id, (int) get_post_field( 'post_author', $post_id ) );
 		}
 		if ( is_wp_error( $refused ) ) {

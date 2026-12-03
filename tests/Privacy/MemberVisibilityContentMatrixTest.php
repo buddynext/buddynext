@@ -1248,6 +1248,57 @@ class MemberVisibilityContentMatrixTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Only a hidden author opens a hidden card's article to discussion: a member
+	 * the card refuses for any other reason (a private Space they are not in, a
+	 * followers-only audience, a withdrawn card) stays refused, hidden author or not.
+	 *
+	 * Row: S:blog.comments.write (other refusals hold).
+	 *
+	 * @return void
+	 */
+	public function test_hidden_author_opening_keeps_every_other_refusal(): void {
+		global $wpdb;
+		$admin   = $this->member( 'administrator' );
+		$owner   = $this->member();
+		$space   = buddynext_service( 'spaces' )->create( $owner, array( 'name' => 'Closed room', 'slug' => 'closed-room', 'type' => 'private' ) );
+		$this->assertIsInt( $space );
+		$comment = static function ( int $wp_post, int $as ): string {
+			$new = wp_new_comment(
+				array(
+					'comment_post_ID'      => $wp_post,
+					'comment_content'      => 'Try ' . wp_generate_password( 6, false ) . '.',
+					'user_id'              => $as,
+					'comment_author'       => 'Member',
+					'comment_author_email' => "m{$as}@example.org",
+					'comment_author_url'   => '',
+				),
+				true
+			);
+			return is_wp_error( $new ) ? $new->get_error_code() : 'posted';
+		};
+		$cases = array(
+			'private space'  => array( 'space_id' => $space, 'privacy' => 'space_members' ),
+			'followers only' => array( 'privacy' => 'followers' ),
+			'withdrawn card' => array( 'status' => 'draft' ),
+		);
+		add_filter( 'wp_is_comment_flood', '__return_false', PHP_INT_MAX );
+		foreach ( $cases as $label => $row ) {
+			foreach ( array( 'visible author', 'hidden author' ) as $who ) {
+				$author             = $this->member();
+				[ $wp_post, $card ] = $this->article( $author, "{$label} {$who}" );
+				$wpdb->update( $wpdb->prefix . 'bn_posts', $row, array( 'id' => $card ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+				if ( 'hidden author' === $who ) {
+					buddynext_service( 'moderation' )->shadow_ban( $author, $admin, 'spam' );
+				}
+				wp_cache_flush();
+				$this->cell( true, 'posted' !== $comment( $wp_post, $this->member() ), "S:blog.comments.write {$label} / {$who}: refused" );
+			}
+		}
+		remove_filter( 'wp_is_comment_flood', '__return_false', PHP_INT_MAX );
+		$this->assertSame( array(), $this->misses, implode( "\n", $this->misses ) );
+	}
+
+	/**
 	 * A viewer's mutual counts work the hidden set out once per request, not
 	 * once per call, and a roster follows the approval hold.
 	 *
