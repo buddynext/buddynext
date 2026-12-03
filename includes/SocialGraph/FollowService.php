@@ -1307,7 +1307,9 @@ class FollowService {
 		);
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 
-		wp_cache_set( $cache_key, $field_id, self::SUGGEST_CACHE_GROUP, self::SUGGEST_CACHE_TTL );
+		if ( '' === $wpdb->last_error ) { // A failed read is served but never cached.
+			wp_cache_set( $cache_key, $field_id, self::SUGGEST_CACHE_GROUP, self::SUGGEST_CACHE_TTL );
+		}
 
 		return $field_id;
 	}

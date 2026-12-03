@@ -324,9 +324,12 @@ class OnboardingService {
 		);
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 
-		$ids = array_values( array_filter( array_map( 'absint', (array) $ids ) ) );
+		$read_failed = '' !== $wpdb->last_error; // A failed read is served but never cached.
+		$ids         = array_values( array_filter( array_map( 'absint', (array) $ids ) ) );
 
-		wp_cache_set( $cache_key, $ids, self::CACHE_GROUP, self::CACHE_TTL );
+		if ( ! $read_failed ) {
+			wp_cache_set( $cache_key, $ids, self::CACHE_GROUP, self::CACHE_TTL );
+		}
 
 		return $ids;
 	}

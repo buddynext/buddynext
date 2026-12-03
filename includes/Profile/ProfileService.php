@@ -239,7 +239,9 @@ class ProfileService {
 		);
 
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		$groups = array();
+		// A failed read (a request racing a schema upgrade) is never cached: the next request reads again.
+		$read_failed = null === $rows || '' !== $wpdb->last_error;
+		$groups      = array();
 
 		foreach ( (array) $rows as $row ) {
 			$gid = (int) $row['group_id'];
@@ -284,7 +286,9 @@ class ProfileService {
 
 		$result = array_values( $groups );
 
-		wp_cache_set( 'all_fields', $result, self::CACHE_GROUP, self::CACHE_TTL );
+		if ( ! $read_failed ) {
+			wp_cache_set( 'all_fields', $result, self::CACHE_GROUP, self::CACHE_TTL );
+		}
 
 		return $this->active_only( $this->filter_fields( $result ), $include_inactive );
 	}
@@ -1908,6 +1912,8 @@ class ProfileService {
 			),
 			ARRAY_A
 		);
+		// Captured now: later queries reset last_error. A failed read is served but never cached.
+		$read_failed = '' !== $wpdb->last_error;
 
 		// G2 (per-member-type profiles): a group restricted to a member type
 		// exists only on profiles of members who HOLD that type — resolved once
@@ -2309,7 +2315,9 @@ class ProfileService {
 			'labels'        => (array) apply_filters( 'buddynext_profile_labels', array(), $profile_user_id ),
 		);
 
-		wp_cache_set( $cache_key, $profile, self::CACHE_GROUP, self::CACHE_TTL );
+		if ( ! $read_failed ) {
+			wp_cache_set( $cache_key, $profile, self::CACHE_GROUP, self::CACHE_TTL );
+		}
 
 		// Apply AFTER the cache set so the stored blob never carries a member type —
 		// it is injected fresh on every return (see the cached-path note above), so an
@@ -2563,6 +2571,16 @@ class ProfileService {
 		);
 
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		// A failed read is not a score: nothing cached, no completion-changed event.
+		if ( null === $fields || '' !== $wpdb->last_error ) {
+			return array(
+				'percent'            => 0,
+				'required_filled'    => 0,
+				'required_total'     => 0,
+				'recommended_filled' => 0,
+				'recommended_total'  => 0,
+			);
+		}
 		$fields = (array) $fields;
 
 		if ( empty( $fields ) ) {

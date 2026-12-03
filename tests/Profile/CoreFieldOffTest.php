@@ -266,6 +266,72 @@ class CoreFieldOffTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * A reader whose query fails (a request that lost the lock while the v80 ALTER
+	 * adds is_active) must not cache its empty answer: the next request reads again.
+	 */
+	public function test_failed_definition_reads_are_not_cached(): void {
+		global $wpdb;
+		$user = self::factory()->user->create();
+		( new \BuddyNext\Spaces\SpaceCategoryService() )->create( array( 'name' => 'Cache Fail Cat' ) );
+		$cat = (int) $wpdb->get_var( "SELECT MAX(id) FROM {$wpdb->prefix}bn_space_categories" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$this->service->save_profile( $user, array( 'pronouns' => 'they/them', 'interests' => (string) $cat ) );
+		wp_cache_flush();
+
+		$break = static fn( string $q ): string => str_replace( 'is_active', 'is_active_not_there_yet', $q );
+		add_filter( 'query', $break );
+		$suppress = $wpdb->suppress_errors( true );
+		$onboard  = new OnboardingService();
+		$follow   = new \ReflectionMethod( FollowService::class, 'interests_field_id' );
+		$this->service->get_fields();
+		$this->service->get_profile( $user, $user );
+		$this->service->get_completion_score( $user );
+		$onboard->get_interest_ids( $user );
+		$follow->invoke( new FollowService() );
+		remove_filter( 'query', $break );
+		$wpdb->suppress_errors( $suppress );
+
+		$this->assertNotEmpty( $this->service->get_fields(), 'The field tree is read again, not served empty from cache.' );
+		$this->assertContains( 'pronouns', self::keys_in( (array) ( $this->service->get_profile( $user, $user )['groups'] ?? array() ) ), 'The profile is read again.' );
+		$this->assertGreaterThan( 0, (int) $this->service->get_completion_score( $user )['recommended_total'] + (int) $this->service->get_completion_score( $user )['required_total'], 'Completion is scored again.' );
+		$this->assertSame( array( $cat ), $onboard->get_interest_ids( $user ), 'Interest picks are read again.' );
+		$this->assertGreaterThan( 0, $follow->invoke( new FollowService() ), 'The interests field id is read again.' );
+	}
+
+	/**
+	 * The paired end-date / "currently here" Core fields can each be Off: a required
+	 * Off sub-field never blocks a save, the entry still saves and renders, and the
+	 * Off values are kept.
+	 */
+	public function test_date_pair_core_fields_off_keep_entries_working(): void {
+		$user = self::factory()->user->create();
+		$this->service->save_profile(
+			$user,
+			array( 'work_experience' => array( 0 => array( 'work_company' => 'Acme', 'work_start_date' => '2020-01-01', 'work_current' => '1' ) ) )
+		);
+		$this->service->update_field( $this->field_id( 'work_end_date' ), array( 'is_required' => 1 ) );
+		foreach ( array( 'work_current', 'work_end_date', 'edu_current', 'edu_end_year', 'pronouns' ) as $key ) {
+			$this->set_on( $key, false );
+		}
+
+		$result = $this->service->save_profile(
+			$user,
+			array( 'work_experience' => array( 0 => array( 'work_company' => 'Acme Labs', 'work_start_date' => '2020-01-01' ) ) )
+		);
+		$this->assertTrue( true === $result, 'A required Off sub-field is not required of the member.' );
+
+		$work = array();
+		foreach ( (array) ( $this->service->get_profile( $user, $user )['groups'] ?? array() ) as $group ) {
+			if ( 'work_experience' === ( $group['group_key'] ?? '' ) ) {
+				$work = $group;
+			}
+		}
+		$keys = wp_json_encode( $work );
+		$this->assertStringContainsString( 'Acme Labs', (string) $keys, 'The entry renders with its On fields.' );
+		$this->assertStringNotContainsString( 'work_current', (string) $keys, 'Off sub-fields are not rendered.' );
+		$this->assertSame( '1', $this->stored( $user, 'work_current' ), 'The Off "currently here" answer is kept.' );
+	}
+
+	/**
 	 * Core fields can be turned Off; they still cannot be deleted.
 	 */
 	public function test_core_field_can_be_off_but_not_deleted(): void {
