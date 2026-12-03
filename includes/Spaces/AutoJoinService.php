@@ -161,8 +161,8 @@ final class AutoJoinService {
 			return 0;
 		}
 
-		$live = array_map( 'strval', (array) $wpdb->get_col( "SELECT slug FROM {$wpdb->prefix}bn_member_types" ) );
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$live = self::live_slugs();
 
 		foreach ( $rows as $row ) {
 			$slugs = self::parse( (string) $row['meta_value'] );
@@ -188,7 +188,9 @@ final class AutoJoinService {
 	 * @return bool False when a write failed.
 	 */
 	private function store_filter( int $space_id, array $slugs ): bool {
-		$slugs = array_values( array_unique( array_filter( $slugs ) ) );
+		// Decide emptiness on LIVE types: a filter holding only slugs of deleted types is empty
+		// to every reader, and must not stay on.
+		$slugs = array_values( array_intersect( array_unique( array_filter( $slugs ) ), self::live_slugs() ) );
 		$value = implode( ',', $slugs );
 		if ( array() === $slugs ) {
 			update_space_meta( $space_id, 'auto_join_on_signup', '0' );
@@ -198,6 +200,36 @@ final class AutoJoinService {
 		// update_metadata() also returns false for an unchanged value, so read back instead.
 		return (string) get_space_meta( $space_id, self::TYPES_KEY, true ) === $value
 			&& ( array() !== $slugs || '0' === (string) get_space_meta( $space_id, 'auto_join_on_signup', true ) );
+	}
+
+	/**
+	 * Member-type slugs that exist now: the same list the Space settings form offers and
+	 * its sanitizer accepts (FieldType::member_type_options()).
+	 *
+	 * @since 1.3.1
+	 *
+	 * @return string[]
+	 */
+	public static function live_slugs(): array {
+		return array_map( 'strval', array_keys( \BuddyNext\Profile\FieldType::member_type_options() ) );
+	}
+
+	/**
+	 * Whether a submitted type filter named types but none of them still exists.
+	 *
+	 * The field sanitizer drops unknown slugs, so such a submission would be stored
+	 * empty, and an empty filter means "every new member". Callers turn auto-join
+	 * off instead (fail closed).
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param mixed $raw Submitted value: an array of slugs or a comma-joined string.
+	 * @return bool
+	 */
+	public static function names_only_dead_types( mixed $raw ): bool {
+		$slugs = is_array( $raw ) ? array_map( 'strval', $raw ) : self::parse( (string) $raw );
+		$slugs = array_values( array_filter( array_map( static fn( string $s ): string => sanitize_key( $s ), $slugs ) ) );
+		return array() !== $slugs && array() === array_intersect( $slugs, self::live_slugs() );
 	}
 
 	/**

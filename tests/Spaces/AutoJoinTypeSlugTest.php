@@ -153,4 +153,93 @@ class AutoJoinTypeSlugTest extends \WP_UnitTestCase {
 		$this->assertSame( '', (string) get_space_meta( $dead, 'auto_join_member_types', true ) );
 		$this->assertSame( '0', get_space_meta( $dead, 'auto_join_on_signup', true ) );
 	}
+
+	/**
+	 * Write a filter the sanitizer would refuse: what older builds left behind.
+	 *
+	 * @param int    $space Space ID.
+	 * @param string $value Raw stored value.
+	 * @return void
+	 */
+	private function store_raw( int $space, string $value ): void {
+		global $wpdb;
+		$wpdb->update( $wpdb->bn_spacemeta, array( 'meta_value' => $value ), array( 'bn_space_id' => $space, 'meta_key' => 'auto_join_member_types' ) );
+		wp_cache_flush();
+	}
+
+	public function test_delete_leaving_only_dead_types_switches_auto_join_off(): void {
+		$keep  = $this->type( 'keeper' );
+		$space = $this->space( 'ghost-left', 'keeper' );
+		$this->store_raw( $space, 'keeper,ghost' );
+
+		$this->assertTrue( $this->types->delete( $keep ) );
+
+		$this->assertSame( '', (string) get_space_meta( $space, 'auto_join_member_types', true ), 'No live type is left in the filter.' );
+		$this->assertSame( '0', get_space_meta( $space, 'auto_join_on_signup', true ) );
+	}
+
+	public function test_settings_save_naming_only_dead_types_switches_auto_join_off(): void {
+		$this->type( 'keeper' );
+		$space = $this->space( 'stale-form', 'keeper' );
+
+		// The owner's settings form (or the REST fields route) posts a type deleted meanwhile.
+		$result = \BuddyNext\Spaces\SpaceFieldRegistry::instance()->save_for_space(
+			$space,
+			array(
+				'auto_join_on_signup'    => '1',
+				'auto_join_member_types' => array( 'ghost' ),
+			),
+			$this->owner
+		);
+
+		$this->assertSame( array(), $result['errors'] );
+		$this->assertSame( '0', (string) get_space_meta( $space, 'auto_join_on_signup', true ) );
+		$this->assertNotContains( $space, ( new AutoJoinService() )->spaces_for_signup(), 'A filter of deleted types must not widen to every new member.' );
+	}
+
+	public function test_rest_fields_route_naming_only_dead_types_switches_auto_join_off(): void {
+		$this->type( 'keeper' );
+		$space = $this->space( 'stale-rest', 'keeper' );
+		wp_set_current_user( $this->owner );
+
+		$request = new \WP_REST_Request( 'POST', "/buddynext/v1/spaces/{$space}/fields" );
+		$request->set_param(
+			'fields',
+			array(
+				'auto_join_on_signup'    => '1',
+				'auto_join_member_types' => 'ghost',
+			)
+		);
+		$response = rest_do_request( $request );
+
+		$this->assertLessThan( 300, $response->get_status() );
+		$this->assertSame( '0', (string) get_space_meta( $space, 'auto_join_on_signup', true ) );
+	}
+
+	public function test_an_owner_who_clears_the_filter_still_auto_joins_everyone(): void {
+		$this->type( 'keeper' );
+		$space = $this->space( 'open-door', 'keeper' );
+
+		\BuddyNext\Spaces\SpaceFieldRegistry::instance()->save_for_space(
+			$space,
+			array(
+				'auto_join_on_signup'    => '1',
+				'auto_join_member_types' => array(),
+			),
+			$this->owner
+		);
+
+		$this->assertSame( '1', (string) get_space_meta( $space, 'auto_join_on_signup', true ) );
+		$this->assertContains( $space, ( new AutoJoinService() )->spaces_for_signup(), 'An empty filter chosen on purpose still means every new member.' );
+	}
+
+	public function test_reader_adds_nobody_from_a_filter_of_only_dead_types(): void {
+		$this->type( 'keeper' );
+		$space = $this->space( 'dead-reader', 'keeper' );
+		$this->store_raw( $space, 'ghost' );
+
+		$service = new AutoJoinService();
+		$this->assertNotContains( $space, $service->spaces_for_signup(), 'Types configured but none live is nobody, not everyone.' );
+		$this->assertNotContains( $space, $service->spaces_for_type( 'keeper' ) );
+	}
 }
