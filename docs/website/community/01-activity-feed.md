@@ -83,7 +83,7 @@ The feed is available as an editor block, so you can place it on any page or bui
 - **The new-posts pill shows working posts.** Clicking **N new posts** loads the posts from the server, so Like, Comment and Bookmark work on them straight away.
 - **Post action labels.** The reaction button reads **Like** until you react, then shows your reaction (for example **Love**) with its icon. The save button reads **Bookmark**.
 - **A card whose partner plugin is gone stays harmless.** If the plugin that created a feed card (for example a listing, event or course) is removed, the card keeps its title and a neutral line with no dead link, and its automatic sentence cannot be edited.
-- **Moderation is respected everywhere.** Posts from suspended or shadow-banned authors are hidden from the feed, Explore, and permalinks for everyone except the author and moderators, so moderators can still review them.
+- **Moderation is respected everywhere.** Posts from hidden authors (a suspension that hides their posts, or a shadow ban) are hidden from the feed, Explore, and permalinks for everyone except the author and staff (community moderators and site administrators), so staff can still review them. A plain suspension hides nothing.
 
 ## Free vs Pro
 

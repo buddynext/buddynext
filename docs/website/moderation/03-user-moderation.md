@@ -27,8 +27,8 @@ Each action below is a deliberate step a moderator or admin takes against a memb
 | Warn | Sends the member a formal warning with a reason. Nothing is restricted - it is a recorded notice that they crossed a line and a chance to correct course. |
 | Issue a strike | Records a counted strike against the member with a reason. Strikes accumulate, and reaching a threshold automatically escalates to a warning, a suspension, or a ban. |
 | Reverse a strike | Cancels a previously issued strike. Use this when a strike was applied in error or after a successful appeal. A reversed strike no longer counts toward any threshold. |
-| Suspend (temporary) | Blocks the member from posting for a set number of days, or indefinitely (indefinite is an administrator power by default; moderators pick a length). Their existing content stays visible unless you choose to hide it. The suspension lifts automatically when the duration expires. |
-| Shadow-ban | Available to site moderators and administrators through the REST API only (`POST /wp-json/buddynext/v1/users/{id}/shadow-ban`); there is no button for it in any screen. Silently hides the member's content from everyone else. The member still sees their own posts as normal and gets no error - they simply stop reaching anyone. Useful for persistent low-grade spammers who would just make a new account if openly banned. |
+| Suspend (temporary) | Stops the member acting (posting, commenting, reacting, following) for a set number of days, or indefinitely (indefinite is an administrator power by default; moderators pick a length). A plain suspension hides nothing: their profile, posts and listings stay visible, and only the leaderboard leaves them off. Tick **Hide their posts** to also hide their posts, comments, reactions, notifications and profile from everyone but the member and staff. The suspension lifts automatically when the duration expires. |
+| Shadow-ban | Available to site moderators and administrators through the REST API only (`POST /wp-json/buddynext/v1/users/{id}/shadow-ban`); there is no button for it in any screen. Silently hides the member's posts, comments, reactions, notifications and profile from everyone else except moderators and administrators. The member still sees their own posts as normal and gets no error - they simply stop reaching anyone. Useful for persistent low-grade spammers who would just make a new account if openly banned. |
 
 > **Note:** Warning, strike, and suspension each take a reason. Write it for the record - it is what you will rely on if the member appeals.
 
@@ -64,8 +64,8 @@ Strike thresholds and the report auto-hide limit live under **BuddyNext > Automa
 
 ## Good to know
 
-- **A suspended member cannot post.** While a suspension is active, the member is blocked from creating posts and comments. Reading the community still works - the block is on contributing, not on access.
-- **Shadow-banned content is hidden from others, not from the member.** (A shadow-ban is applied through the REST API; no screen has a button for it.) The shadow-banned member sees their own posts exactly as before and receives no warning. To everyone else, their content does not appear in feeds or search. This is what makes it effective against spammers who would otherwise just register again.
+- **A suspended member cannot post.** While a suspension is active, the member is blocked from creating posts and comments. Reading the community still works - the block is on contributing, not on access. A plain suspension does not hide the member: they stay in the directory and search and their profile opens. Only a suspension that hides their posts, or a shadow ban, hides them, and community moderators and site administrators still see them.
+- **Shadow-banned content is hidden from others, not from the member.** (A shadow-ban is applied through the REST API; no screen has a button for it.) The shadow-banned member sees their own posts exactly as before and receives no warning. To everyone else, their posts, comments, reactions and notifications do not appear, and their profile is not found; moderators and administrators still see all of it. This is what makes it effective against spammers who would otherwise just register again.
 - **Suspensions can be temporary or indefinite.** A suspension with a duration in days lifts itself automatically when it expires. A suspension with no duration stays in place until a moderator lifts it (or an appeal is approved).
 - **Nobody suspends themselves.** An administrator cannot suspend their own account, from the row action, bulk suspend or the API. The Members list and Edit Member screen do not offer Suspend where it would be refused, and a refused bulk action names the real reason (your own account, a higher role, a network super admin) instead of a generic permission error. On a multisite network a site administrator also cannot suspend a network super admin.
 - **Re-suspending is safe.** Suspending an already-suspended member does not stack a second suspension - the existing one is returned unchanged.
@@ -76,6 +76,11 @@ Strike thresholds and the report auto-hide limit live under **BuddyNext > Automa
 
 The full warn, strike, suspend, shadow-ban, and automatic-threshold system described here is included in BuddyNext free. Pro adds advanced moderation tooling on top - bulk moderation, a moderation rules engine, and member labels - but the per-member actions and the strike ladder are part of the free plugin.
 
+## What changed in 1.3.1
+
+- A plain suspension only stops the member acting. Their profile, directory listing and search results stay visible; the leaderboard still leaves them off.
+- A suspension that hides posts, or a shadow ban, now hides the member's profile, comments, reactions and notifications too, and removes them from the directory, search, follower lists and the leaderboard. The member and staff still see everything.
+
 ## What changed in 1.3.0
 
 - A suspended member sees one banner on every community page. It says they can read but not post or react, and links to the account status page where they can appeal.
@@ -84,7 +89,7 @@ The full warn, strike, suspend, shadow-ban, and automatic-threshold system descr
 - A suspended member who had not finished onboarding is no longer sent to the onboarding wizard, so they reach the account status page to read the reason and appeal.
 - A suspended member no longer gets an error message on every page they open.
 - While suspended, the member earns no gamification points, badges or levels and is left off the leaderboard (needs WB Gamification 1.7.0 or later). Points earned before stay. See [Gamification](../engagement/01-gamification.md).
-- A suspended member's profile Media tab and its count show nothing, as their profile does. Site administrators still see it.
+- A suspended member's profile Media tab and its count show nothing, as their profile does. Site administrators still see it. (From 1.3.1 this applies only when the suspension hides their posts.)
 
 ## Related
 

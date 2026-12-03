@@ -28,8 +28,8 @@ They escalate from lightest to heaviest:
 
 - **Warning** - a formal, recorded notice. Nothing is restricted.
 - **Strike** - a counted mark against the member. Reaching a threshold escalates automatically to a warning email, then a suspension, then (if the owner has opted in) a permanent ban.
-- **Suspension** - blocks the member from posting for a set period or indefinitely; their existing content stays visible and they can still read the community.
-- **Shadow-ban** - silently hides the member's content from everyone else. The member sees their own posts normally and is not told, which is what makes it effective against repeat spammers who would just create a new account if openly banned.
+- **Suspension** - stops the member posting, commenting and reacting for a set period or indefinitely. A plain suspension hides nothing: their profile and content stay visible and they can still read the community; only the leaderboard leaves them off. A suspension that hides their posts also hides their comments, reactions, notifications and profile from everyone but the member and staff.
+- **Shadow-ban** - silently hides the member's posts, comments, reactions, notifications and profile from everyone else except moderators and administrators. The member sees their own posts normally and is not told, which is what makes it effective against repeat spammers who would just create a new account if openly banned.
 
 See [Moderating a Member](../moderation/03-user-moderation.md).
 

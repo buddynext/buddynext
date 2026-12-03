@@ -126,6 +126,18 @@ These fire after the row is written and the relationship has changed.
 | `buddynext_unmute` | action | A mute is removed | `int $muter_id, int $muted_id` |
 | `buddynext_privacy_preference_changed` | action | A member changes a privacy preference | `int $user_id, string $key, string $value` |
 
+### Member visibility: one read rule (1.3.1)
+
+Whether one member is hidden from another is answered in one place, `PrivacyService` (`buddynext_service( 'privacy' )`). A member is hidden from a viewer when a block exists either way, or when the member has a suspension that hides their posts or a shadow ban. Nobody is hidden from themself, and community moderators and site administrators see through hiding. A plain suspension hides nothing. Ask these helpers instead of querying the block or suspension tables yourself:
+
+| Method | Returns |
+|---|---|
+| `is_hidden_from( int $member_id, int $viewer_id ): bool` | Whether that member is hidden from that viewer. Viewer `0` is a guest, who sees through blocks but not through hiding. |
+| `hidden_members_where( string $column, int $viewer_id, bool $not_exists = false ): string` | A prepared SQL fragment that drops hidden members from a query on `$column`. Empty for staff; otherwise it starts with ` AND `. Pass `true` for a bare correlated `NOT EXISTS` predicate (the column must be table-qualified). Use viewer `0` for a result cached for everyone, then filter per viewer with `hidden_member_ids()`. |
+| `hidden_member_ids( int $viewer_id, ?array $among = null ): int[]` | The ids hidden from the viewer, limited to `$among` when given. Empty for staff and never includes the viewer. |
+
+`MemberDirectoryService::exclusion_clauses( string $user_col, int $viewer_id )` now takes the viewer and applies this rule with the directory opt-out and approval holds; pass `0` for a shared, viewer-independent list. `ModerationService::discovery_exclude_sql()` is deprecated in 1.3.1; use `hidden_members_where()`.
+
 ## Role and capability seams
 
 | Hook | Type | Fired when | Parameters |

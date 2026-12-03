@@ -40,6 +40,7 @@ A comment on an article and the same comment on its feed card are kept in step b
 - **Moderation on the article reaches the card.** Marking a comment as spam, trashing it, or holding it for approval hides its copy on the card. Approving it again brings the copy back. Deleting it permanently removes the copy.
 - **Edits and deletes on the card reach the article.** Editing a comment on the card rewrites the article's comment. Deleting it on the card (as its author, an administrator or a moderator) moves the article's copy to the trash, so the text is no longer public and can still be restored.
 - **Replies keep their thread** on both sides.
+- **Blocks and suspensions apply.** When an article has a feed card, a comment from a member the author blocked (or who blocked the author) or from a suspended member is refused, as it is on the card. Recent Comments widgets and lists outside BuddyNext are not filtered.
 
 ## Setting it up
 
