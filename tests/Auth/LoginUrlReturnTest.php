@@ -96,6 +96,11 @@ class LoginUrlReturnTest extends \WP_UnitTestCase {
 		$this->assertSame( '', $this->redirect_of( PageRouter::login_url( PageRouter::auth_url() ) ), 'A bare login page is no destination.' );
 		$this->assertSame( '', $this->redirect_of( PageRouter::login_url( add_query_arg( 'redirect_to', rawurlencode( 'https://elsewhere.example/x' ), PageRouter::auth_url() ) ) ), 'An off-site inner destination is dropped.' );
 
+		foreach ( array( '//evil.example/x', 'https:/\\evil.example/x' ) as $hostile ) {
+			$this->assertSame( '', $this->redirect_of( PageRouter::login_url( $hostile ) ), "Off-site $hostile is dropped." );
+			$this->assertSame( '', $this->redirect_of( PageRouter::login_url( add_query_arg( 'redirect_to', rawurlencode( $hostile ), PageRouter::auth_url() ) ) ), "Nested off-site $hostile is dropped." );
+		}
+
 		$connect = trailingslashit( PageRouter::auth_url() ) . 'connect-app/?state=abc';
 		$this->assertSame( $connect, $this->redirect_of( PageRouter::login_url( $connect ) ), 'The app-connect screen stays a destination.' );
 	}

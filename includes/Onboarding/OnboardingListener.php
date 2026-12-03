@@ -337,9 +337,11 @@ class OnboardingListener implements ListenerInterface {
 
 		// Keep the page they asked for (a Space link they logged in to reach); the
 		// end of the wizard sends them there (OnboardingController::completion_destination).
-		// The front page is no destination, and favicon/robots/404 hits are not pages.
+		// The front page is no destination, favicon/robots/404 hits are not pages, and a
+		// link prefetch (instant.page, WP Rocket) is not the member asking for the page.
 		$requested = \BuddyNext\Core\PageRouter::current_url();
-		if ( ! is_404() && ! is_robots() && ! is_favicon() && trailingslashit( $requested ) !== trailingslashit( home_url() ) ) {
+		if ( ! is_404() && ! is_robots() && ! is_favicon() && trailingslashit( $requested ) !== trailingslashit( home_url() )
+			&& \BuddyNext\Profile\ProfileService::request_is_a_page_visit() ) {
 			\BuddyNext\Auth\AuthController::remember_signup_return( $user_id, $requested );
 		}
 

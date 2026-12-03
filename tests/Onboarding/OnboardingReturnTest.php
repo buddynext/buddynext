@@ -95,6 +95,23 @@ class OnboardingReturnTest extends \WP_UnitTestCase {
 	}
 
 	/**
+	 * A link prefetch (instant.page, WP Rocket, Flying Pages) is not the member asking for the page.
+	 *
+	 * @return void
+	 */
+	public function test_a_prefetch_does_not_overwrite_the_destination(): void {
+		AuthController::remember_signup_return( $this->user_id, home_url( '/spaces/team/' ) );
+		$_SERVER['HTTP_SEC_PURPOSE'] = 'prefetch';
+		try {
+			$this->gate_on( 'members/someone' );
+		} finally {
+			unset( $_SERVER['HTTP_SEC_PURPOSE'] );
+		}
+
+		$this->assertSame( home_url( '/spaces/team/' ), AuthController::take_signup_return( $this->user_id, '' ) );
+	}
+
+	/**
 	 * The front page is not a destination: it keeps an earlier remembered page.
 	 *
 	 * @return void
