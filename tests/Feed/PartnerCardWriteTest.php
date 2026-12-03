@@ -130,6 +130,8 @@ class PartnerCardWriteTest extends \WP_UnitTestCase {
 					'url'            => 'https://example.test/a',
 					'source_post_id' => 5,
 					'job_id'         => 6,
+					// The preview the composer got from /link-preview carries its signature.
+					'sig'            => PostService::preview_signature( 'https://example.test/a', array( 'title' => 'A title', 'thumbnail' => 'https://example.test/t.png' ) ),
 				),
 			)
 		);

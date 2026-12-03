@@ -404,6 +404,7 @@ class PostService {
 		 * @param bool $importing Default false.
 		 */
 		$bn_member_write = ! IntegrationActivity::is_system_publish() && ! apply_filters( 'buddynext_is_importing', false );
+		$bn_preview_sig  = is_array( $data['link_meta'] ?? null ) ? (string) ( $data['link_meta']['sig'] ?? '' ) : '';
 		if ( $bn_member_write ) {
 			$data = self::member_post_data( $type, $data );
 			if ( is_wp_error( $data ) ) {
@@ -608,10 +609,21 @@ class PostService {
 			}
 		}
 
-		// The preview title and description are the linked page's words, not the member's,
-		// so a word-list hit drops them instead of refusing the post (no dead refusal).
+		// Preview text our /link-preview resolved (signed) is the linked page's words: a word-list
+		// hit blanks it, never refusing the post. Unsigned text on a link is not stored; the queued
+		// scrape fetches the page's own. Without a link the member typed it, so it meets every rule.
 		if ( $bn_member_write && 'document' !== $type && is_array( $data['link_meta'] ?? null ) ) {
-			$data['link_meta'] = self::without_banned_preview_text( $data['link_meta'], $target_space_id );
+			if ( '' !== (string) ( $data['link_url'] ?? '' ) ) {
+				$data['link_meta'] = hash_equals( self::preview_signature( (string) $data['link_url'], $data['link_meta'] ), $bn_preview_sig )
+					? self::without_banned_preview_text( $data['link_meta'], $target_space_id )
+					: null;
+			} else {
+				$bn_typed_text = trim( (string) ( $data['link_meta']['title'] ?? '' ) . "\n" . (string) ( $data['link_meta']['description'] ?? '' ) );
+				$bn_typed_scan = '' !== $bn_typed_text ? $this->get_safeguard()->check_content( $bn_typed_text, '', $user_id, $target_space_id, 'create', 'post' ) : true;
+				if ( is_wp_error( $bn_typed_scan ) && ! SafeguardService::is_flag_verdict( $bn_typed_scan ) ) {
+					return $bn_typed_scan;
+				}
+			}
 		}
 
 		/**
@@ -5860,6 +5872,31 @@ class PostService {
 		if ( ! wp_next_scheduled( self::LINK_META_HOOK, array( $post_id ) ) ) {
 			wp_schedule_single_event( time() + 1, self::LINK_META_HOOK, array( $post_id ) );
 		}
+	}
+
+	/**
+	 * Signature that marks a link preview as resolved by this server for this URL.
+	 *
+	 * /link-preview returns it and the composer sends it back inside link_meta, so
+	 * create() can tell the page's own words from text a client typed, with no
+	 * stored state. Values are normalised the way member_post_data() stores them.
+	 *
+	 * @param string $url  Link URL.
+	 * @param array  $meta Preview (title, description, thumbnail).
+	 * @return string
+	 */
+	public static function preview_signature( string $url, array $meta ): string {
+		return wp_hash(
+			(string) wp_json_encode(
+				array(
+					esc_url_raw( $url ),
+					sanitize_text_field( (string) ( $meta['title'] ?? '' ) ),
+					sanitize_text_field( (string) ( $meta['description'] ?? '' ) ),
+					esc_url_raw( (string) ( $meta['thumbnail'] ?? '' ) ),
+				)
+			),
+			'nonce'
+		);
 	}
 
 	/**

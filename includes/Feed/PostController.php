@@ -361,7 +361,7 @@ class PostController extends BaseRestController {
 	 *
 	 * Gated on the site-owner `buddynext_enable_link_preview` toggle (default on)
 	 * so disabling previews disables both the fetch and the rendered card. Returns
-	 * a flat { url, title, description, thumbnail } payload; empty strings when the
+	 * a flat { url, title, description, thumbnail, sig } payload; empty strings when the
 	 * URL is unreachable or carries no OG tags.
 	 *
 	 * @param WP_REST_Request $request Incoming request.
@@ -397,6 +397,8 @@ class PostController extends BaseRestController {
 				'title'       => (string) ( $meta['title'] ?? '' ),
 				'description' => (string) ( $meta['description'] ?? '' ),
 				'thumbnail'   => (string) ( $meta['thumbnail'] ?? '' ),
+				// Sent back in link_meta.sig on POST /posts so the post keeps this preview as resolved here.
+				'sig'         => PostService::preview_signature( $url, $meta ),
 			),
 			200
 		);

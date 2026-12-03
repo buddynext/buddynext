@@ -38,7 +38,13 @@ class LinkPreviewBannedWordsTest extends \WP_UnitTestCase {
 		parent::tear_down();
 	}
 
-	private function post( int $space_id, string $title, string $description ) {
+	/** A composer post: the preview carries the signature /link-preview returned for it. */
+	private function post( int $space_id, string $title, string $description, bool $signed = true ) {
+		$url  = 'https://example.com/a-' . wp_rand();
+		$meta = array( 'title' => $title, 'description' => $description, 'thumbnail' => 'https://example.com/pic.jpg' );
+		if ( $signed ) {
+			$meta['sig'] = PostService::preview_signature( $url, $meta );
+		}
 		return ( new PostService() )->create(
 			$this->owner,
 			array(
@@ -46,10 +52,60 @@ class LinkPreviewBannedWordsTest extends \WP_UnitTestCase {
 				'content'   => 'Worth a read ' . wp_rand(),
 				'privacy'   => 'public',
 				'space_id'  => $space_id,
-				'link_url'  => 'https://example.com/a-' . wp_rand(),
-				'link_meta' => array( 'title' => $title, 'description' => $description, 'thumbnail' => 'https://example.com/pic.jpg' ),
+				'link_url'  => $url,
+				'link_meta' => $meta,
 			)
 		);
+	}
+
+	public function test_link_preview_endpoint_signs_what_it_resolved(): void {
+		wp_set_current_user( $this->owner );
+		$page = static fn() => array( 'response' => array( 'code' => 200, 'message' => 'OK' ), 'headers' => array( 'content-type' => 'text/html' ), 'body' => '<html><head><meta property="og:title" content="Page title"></head></html>', 'cookies' => array(), 'filename' => null );
+		add_filter( 'pre_http_request', $page );
+		$request = new \WP_REST_Request( 'GET', '/buddynext/v1/link-preview' );
+		$request->set_param( 'url', 'https://example.com/signed' );
+		$data = rest_get_server()->dispatch( $request )->get_data();
+		remove_filter( 'pre_http_request', $page );
+		$this->assertSame( PostService::preview_signature( 'https://example.com/signed', $data ), $data['sig'] ?? null );
+	}
+
+	public function test_a_signed_title_with_markup_and_odd_spacing_still_matches(): void {
+		$id = $this->post( 0, "Tom &amp; Jerry <b>live</b>  50%20 off\n", ' Caf\u{e9} "quoted" ' );
+		$this->assertNotSame( '', $this->preview( $id )['title'] ?? '', 'Normalising the stored text broke the signature.' );
+	}
+
+	public function test_unsigned_preview_text_on_a_link_is_never_stored(): void {
+		$seen  = array();
+		$check = static function ( $verdict, $user_id, $content ) use ( &$seen ) {
+			$seen[] = (string) $content;
+			return $verdict;
+		};
+		add_filter( 'buddynext_safeguard_check', $check, 10, 3 );
+		$forged = $this->post( 0, 'a zzforged title', 'typed by a client', false );
+		$meta   = array( 'title' => 'a zzforged title', 'description' => '', 'thumbnail' => '' );
+		$meta['sig'] = PostService::preview_signature( 'https://example.com/other', $meta );
+		$moved  = ( new PostService() )->create( $this->owner, array( 'type' => 'link', 'content' => 'Moved ' . wp_rand(), 'privacy' => 'public', 'link_url' => 'https://example.com/b-' . wp_rand(), 'link_meta' => $meta ) );
+		remove_filter( 'buddynext_safeguard_check', $check, 10 );
+
+		foreach ( array( $forged, $moved ) as $id ) {
+			$this->assertIsInt( $id );
+			$this->assertSame( array(), $this->preview( $id ), 'Client-typed preview text was stored.' );
+		}
+		$this->assertSame( array(), array_values( array_filter( $seen, static fn( $c ) => str_contains( $c, 'zzforged' ) ) ), 'Unstored text was scanned.' );
+	}
+
+	public function test_typed_preview_text_without_a_link_meets_the_whole_safeguard_chain(): void {
+		$seen  = array();
+		$check = static function ( $verdict, $user_id, $content ) use ( &$seen ) {
+			$seen[] = (string) $content;
+			return str_contains( (string) $content, 'zzchainword' ) ? new \WP_Error( 'chain', 'no', array( 'status' => 422 ) ) : $verdict;
+		};
+		add_filter( 'buddynext_safeguard_check', $check, 10, 3 );
+		$result = ( new PostService() )->create( $this->owner, array( 'type' => 'text', 'content' => 'Plain body ' . wp_rand(), 'privacy' => 'public', 'link_meta' => array( 'title' => 'a zzchainword title' ) ) );
+		remove_filter( 'buddynext_safeguard_check', $check, 10 );
+
+		$this->assertNotEmpty( array_filter( $seen, static fn( $c ) => str_contains( $c, 'zzchainword' ) ), 'The chain never saw member-typed text.' );
+		$this->assertWPError( $result, 'A chain block on member-typed text published.' );
 	}
 
 	private function preview( int $id ): array {
@@ -94,7 +150,7 @@ class LinkPreviewBannedWordsTest extends \WP_UnitTestCase {
 		$this->assertSame( '', (string) ( $meta['title'] ?? '' ), 'The scraped banned title stayed.' );
 	}
 
-	public function test_preview_text_never_reaches_the_safeguard_filter_chain(): void {
+	public function test_signed_and_scraped_preview_text_never_reaches_the_safeguard_filter_chain(): void {
 		$seen  = array();
 		$check = static function ( $verdict, $user_id, $content ) use ( &$seen ) {
 			$seen[] = (string) $content;

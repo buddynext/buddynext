@@ -249,6 +249,7 @@ function maybeDetectLink( ctx ) {
 				title:       data.title || '',
 				description: data.description || '',
 				thumbnail:   data.thumbnail || '',
+				sig:         data.sig || '',
 			};
 		} catch ( _e ) {
 			// Network/preview failure degrades silently — the URL still posts as text.
