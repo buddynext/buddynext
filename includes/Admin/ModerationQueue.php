@@ -665,8 +665,15 @@ class ModerationQueue {
 	 */
 	public function render_suspensions(): void {
 		$this->maybe_notice();
-		$service     = new ModerationService();
-		$suspensions = $service->get_active_suspensions();
+		$service  = new ModerationService();
+		$per_page = 50;
+		$total    = $service->count_active_suspensions();
+		$pages    = max( 1, (int) ceil( $total / $per_page ) );
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- read-only page number.
+		$page = min( $pages, max( 1, absint( wp_unslash( $_GET['sus_page'] ?? 1 ) ) ) );
+		// phpcs:enable WordPress.Security.NonceVerification.Recommended
+
+		$suspensions = $service->get_active_suspensions( $per_page, ( $page - 1 ) * $per_page );
 
 		// Prime both members per row in one pass - the suspended member and whoever
 		// suspended them - so a long suspension list stays two queries rather than
@@ -684,7 +691,7 @@ class ModerationQueue {
 		<div class="bn-settings-section">
 			<div class="bn-ss-header">
 				<span class="bn-ss-title"><?php esc_html_e( 'Active suspensions', 'buddynext' ); ?></span>
-				<span class="bn-ss-count"><?php echo esc_html( (string) count( $suspensions ) ); ?></span>
+				<span class="bn-ss-count"><?php echo esc_html( number_format_i18n( $total ) ); ?></span>
 			</div>
 			<div class="bn-ss-body">
 				<?php if ( empty( $suspensions ) ) : ?>
@@ -733,6 +740,16 @@ class ModerationQueue {
 						<?php endforeach; ?>
 					</tbody>
 				</table>
+					<?php
+					AdminPageBase::render_pagination(
+						$page,
+						$pages,
+						$total,
+						$per_page,
+						static fn( int $p ): string => add_query_arg( 'sus_page', $p > 1 ? $p : false ),
+						__( 'Suspensions pagination', 'buddynext' )
+					);
+					?>
 				<?php endif; ?>
 			</div>
 		</div>

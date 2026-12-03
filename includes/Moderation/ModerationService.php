@@ -3108,29 +3108,6 @@ class ModerationService {
 	}
 
 	/**
-	 * Seconds until the soonest active hide-posts suspension ends by time.
-	 *
-	 * Expiry fires no hook, so caches of what the read rule hides cap their
-	 * lifetime with this. One MIN() on the active_check index; MIN() skips
-	 * permanent (NULL expiry) rows.
-	 *
-	 * @return int Seconds, or 0 when no timed hide-posts suspension is active.
-	 */
-	public function seconds_until_next_hide_expiry(): int {
-		global $wpdb;
-
-		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		$left = $wpdb->get_var(
-			"SELECT TIMESTAMPDIFF( SECOND, UTC_TIMESTAMP(), MIN( expires_at ) )
-			 FROM {$wpdb->prefix}bn_user_suspensions
-			 WHERE lifted_at IS NULL AND hide_posts = 1 AND (expires_at IS NULL OR expires_at > UTC_TIMESTAMP())"
-		);
-		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-
-		return null === $left ? 0 : max( 1, (int) $left );
-	}
-
-	/**
 	 * Run a WP_User_Query for the suspended members only, or for everyone else.
 	 *
 	 * The admin Members tabs and the member export both page through here, so the
