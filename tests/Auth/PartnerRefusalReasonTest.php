@@ -115,6 +115,23 @@ class PartnerRefusalReasonTest extends \WP_UnitTestCase {
 	}
 
 	/**
+	 * A write the client dressed as a read (?_method=GET on a POST, a batch) still gets the suspension notice.
+	 *
+	 * @return void
+	 */
+	public function test_a_write_sent_as_a_read_still_names_the_suspension(): void {
+		$this->suspended_member();
+		$_SERVER['REQUEST_METHOD'] = 'POST';
+		$request                   = new WP_REST_Request( 'GET', '/mvs/v1/conversations' );
+		$refused                   = new WP_Error( 'mvs_community_private', 'This community is private. Please log in to view it.', array( 'status' => 401 ) );
+
+		$answer = apply_filters( 'rest_pre_dispatch', $refused, rest_get_server(), $request );
+
+		$this->assertSame( 'forbidden', $answer->get_error_code() );
+		$this->assertArrayHasKey( 'appeal_url', (array) $answer->get_error_data() );
+	}
+
+	/**
 	 * A guest keeps the partner's own login message.
 	 *
 	 * @return void

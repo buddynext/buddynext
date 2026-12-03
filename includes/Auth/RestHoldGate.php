@@ -126,8 +126,10 @@ final class RestHoldGate implements ListenerInterface {
 			return $result;
 		}
 
+		// A suspended member is held here only on a write (current_member_is_held() read the
+		// real HTTP method), so a write dressed as a read (?_method=GET, a batch) still gets the notice.
 		$user_id = get_current_user_id();
-		return $this->suspension_refusal( $user_id, $request->get_method() )
+		return $this->suspension_refusal( $user_id, 'POST' )
 			?? $this->hold_for( $user_id, RestRoute::normalize( $request ) )
 			?? $result;
 	}
@@ -210,7 +212,7 @@ final class RestHoldGate implements ListenerInterface {
 		// who has not finished onboarding should not read partner content either.
 		// An add-on's hold (MemberHold) is a community hold too: partner content
 		// (DMs, media) is community, never account or billing.
-		if ( $this->is_unverified_under_full_enforcement( $user_id ) || $this->needs_2fa_enrolment( $user_id ) || null !== MemberHold::get( $user_id ) ) {
+		if ( '' !== $this->hold_page_url() ) {
 			return true;
 		}
 
@@ -227,6 +229,30 @@ final class RestHoldGate implements ListenerInterface {
 		}
 
 		return false;
+	}
+
+	/**
+	 * The page that clears the current member's community hold, or '' when none applies.
+	 *
+	 * The same pages the web gates send them to: verify for an unverified email
+	 * under "full" enforcement, account settings for a forced 2FA enrolment, the
+	 * add-on's own page for a MemberHold. A suspension is not a hold here: it
+	 * freezes writes only, and reading stays open (owner decision).
+	 *
+	 * @return string
+	 */
+	public function hold_page_url(): string {
+		$user_id = get_current_user_id();
+		if ( $user_id <= 0 || $this->is_site_admin( $user_id ) ) {
+			return '';
+		}
+		if ( $this->is_unverified_under_full_enforcement( $user_id ) ) {
+			return \BuddyNext\Core\PageRouter::verify_url();
+		}
+		if ( $this->needs_2fa_enrolment( $user_id ) ) {
+			return \BuddyNext\Core\PageRouter::settings_url( 'account' );
+		}
+		return (string) ( MemberHold::get( $user_id )['url'] ?? '' );
 	}
 
 	/**

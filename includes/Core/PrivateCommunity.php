@@ -149,12 +149,7 @@ final class PrivateCommunity {
 		// server-rendered pages when the filters above arm it. Send them to
 		// BN's login page — the same place BN's own gated hubs send guests,
 		// buddynext_login_url included — instead of wp-login.php.
-		add_filter(
-			'mvs_community_login_url',
-			static function () {
-				return PageRouter::login_url( '' );
-			}
-		);
+		add_filter( 'mvs_community_login_url', array( self::class, 'partner_login_url' ) );
 
 		// Same contract, same reason, for Learnomy. A private community whose
 		// courses stayed world-readable is the same leak as the MediaVerse one:
@@ -183,6 +178,21 @@ final class PrivateCommunity {
 	}
 
 	/**
+	 * Where MediaVerse sends a visitor its page gate turns away.
+	 *
+	 * A held member (unverified, forced 2FA, an add-on's plan hold) goes to the
+	 * page that clears the hold, as BuddyNext's own gates send them; telling a
+	 * signed-in member to log in was a dead end. Everyone else goes to BuddyNext's
+	 * login page, which brings them back to the page they asked for.
+	 *
+	 * @return string
+	 */
+	public static function partner_login_url(): string {
+		$hold = ( new \BuddyNext\Auth\RestHoldGate() )->hold_page_url();
+		return '' !== $hold ? $hold : PageRouter::login_url( '' );
+	}
+
+	/**
 	 * Answer Learnomy's per-viewer half of the private-academy gate.
 	 *
 	 * Learnomy asks about a SPECIFIC user - `can_view_course()` is routinely
@@ -203,7 +213,8 @@ final class PrivateCommunity {
 
 		// A member held out of the community (an unverified email, a plan the community requires) is held out of
 		// a partner's pages too: the private community wall is about who may be inside, not only who is signed in.
-		if ( self::is_enabled() && ( new \BuddyNext\Auth\RestHoldGate() )->current_member_is_held() ) {
+		// A plain suspension is not a hold here: this wall guards reading, and a suspension never denies reading.
+		if ( self::is_enabled() && '' !== ( new \BuddyNext\Auth\RestHoldGate() )->hold_page_url() ) {
 			return false;
 		}
 
