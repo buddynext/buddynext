@@ -969,6 +969,15 @@ class EmailSender {
 			}
 		}
 
+		// An empty value takes the space after its token with it, so "Your {{tier_name}}
+		// membership" reads "Your membership" when the plan is unknown, in owner-edited
+		// templates too, never a doubled word or space.
+		foreach ( $tokens as $token => $value ) {
+			if ( '' === $value ) {
+				$template = str_replace( $token . ' ', '', $template );
+			}
+		}
+
 		return str_replace( array_keys( $tokens ), array_values( $tokens ), $template );
 	}
 
