@@ -210,4 +210,33 @@ test.describe('feed / home', () => {
         await fresh.locator('.bn-post-card__action-btn--react').click();
         await expect(fresh.locator(`${sel.postReactPicker} button`).first(), 'reaction picker on a swapped-in card is dead').toBeVisible();
     });
+
+    /**
+     * A prefetch older than a minute is not swapped in: the reader who lingered
+     * gets current counts and order, so the click fetches the page again.
+     */
+    test('J-11 Load more refetches when the prefetch has aged', async ({ authenticatedPage: page }, testInfo) => {
+        await page.emulateMedia({ reducedMotion: 'reduce' });
+        await page.goto(urls.feed);
+        const control = page.locator('#bn-load-more .bn-load-more__btn');
+        if (!(await control.count())) {
+            softSkip(testInfo, 'Feed has one page or fewer — no Load more control to exercise.');
+            return;
+        }
+        const next = new URL(((await control.getAttribute('href')) || '').split('#')[0], page.url()).href;
+        let fetched = 0;
+        page.on('request', (r) => { if (r.url() === next) { fetched++; } });
+
+        const y0 = await control.evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
+        await page.evaluate((y) => window.scrollTo(0, Math.max(0, y - 1500)), y0);
+        await expect.poll(() => fetched, { timeout: 15_000, message: 'next page was not prefetched' }).toBe(1);
+
+        // Age the prefetch past its 60s life without waiting a minute.
+        await page.evaluate(() => { const now = Date.now; Date.now = () => now() + 61_000; });
+        const cards = page.locator('[data-wp-router-region="buddynext/feed"] .bn-post-card');
+        const n0 = await cards.count();
+        await control.click();
+        await expect.poll(() => cards.count(), { timeout: 15_000 }).toBeGreaterThan(n0);
+        expect(fetched, 'an aged prefetch was swapped in instead of fetching the page again').toBe(2);
+    });
 });

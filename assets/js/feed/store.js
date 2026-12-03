@@ -31,11 +31,17 @@ let bnLoadMoreFiring   = false;
  * cards is not possible: a card is an island the API hydrates at first paint,
  * and the router replaces a region, never adds to one. So the router fetches
  * the next URL while the button is still a few screens away and the click
- * swaps from its cache. Once per URL; skipped on Save-Data or 2G. Any click or
- * form change in the feed after the prefetch marks it stale, so loadMore()
- * refetches and a reaction made meanwhile is never rolled back by the swap. */
-const bnPrefetched = new Set();
+ * swaps from its cache. Once per URL; skipped on Save-Data or 2G. The copy is
+ * stale, and loadMore() refetches, when it is older than BN_PREFETCH_TTL, after
+ * any click or form change in the feed, or after a navigation: so a reaction
+ * made meanwhile is never rolled back, and a reader who lingers gets current counts. */
+const BN_PREFETCH_TTL = 60000;
+const bnPrefetched = new Map(); // href => Date.now() of the prefetch.
 let bnPrefetchObserver = null;
+
+function bnPrefetchFresh( href ) {
+	return bnPrefetched.has( href ) && Date.now() - bnPrefetched.get( href ) < BN_PREFETCH_TTL;
+}
 
 function bnPrefetchHref( el ) {
 	return el && el.href ? el.href.split( '#' )[ 0 ] : '';
@@ -51,19 +57,20 @@ function bnArmPrefetch() {
 	}
 	const el = document.querySelector( LOAD_MORE_SELECTOR );
 	const href = bnPrefetchHref( el );
-	if ( ! href || bnPrefetched.has( href ) ) {
+	if ( ! href || bnPrefetchFresh( href ) ) {
 		return;
 	}
 	bnPrefetchObserver = new window.IntersectionObserver(
 		async ( entries ) => {
-			if ( ! entries.some( ( e ) => e.isIntersecting ) || bnPrefetched.has( href ) ) {
+			if ( ! entries.some( ( e ) => e.isIntersecting ) || bnPrefetchFresh( href ) ) {
 				return;
 			}
 			bnPrefetchObserver.disconnect();
-			bnPrefetched.add( href );
+			bnPrefetched.set( href, Date.now() );
 			try {
 				const router = await import( '@wordpress/interactivity-router' );
-				await router.actions.prefetch( href );
+				// force: replace any older cached copy of this URL.
+				await router.actions.prefetch( href, { force: true } );
 			} catch ( _e ) {
 				bnPrefetched.delete( href );
 			}
@@ -79,6 +86,7 @@ function bnArmPrefetch() {
 		bnPrefetched.clear();
 	}
 }, true ) );
+document.addEventListener( 'buddynext:navigated', () => bnPrefetched.clear() );
 
 function bnArmLoadMore() {
 	bnArmPrefetch();
@@ -217,7 +225,7 @@ const feedStore = store( 'buddynext/feed', {
 			try {
 				const router = yield import( '@wordpress/interactivity-router' );
 				// From the prefetch cache only while it is still fresh (see bnArmPrefetch()).
-				yield router.actions.navigate( href, bnPrefetched.has( href ) ? {} : { force: true } );
+				yield router.actions.navigate( href, bnPrefetchFresh( href ) ? {} : { force: true } );
 
 				// After the swap, and again on the next frame: the router settles focus and
 				// the browser can adjust once more after layout.
