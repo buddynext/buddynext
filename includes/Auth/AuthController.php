@@ -1047,7 +1047,7 @@ class AuthController {
 			);
 		}
 
-		$redirect_to = self::safe_destination( (string) $request->get_param( 'redirect_to' ) );
+		$redirect_to = self::safe_destination( (string) $request->get_param( 'redirect_to' ), (int) $user->ID );
 
 		// Two-factor gate (optional, per-user). When on, hold the session and
 		// hand back a one-time challenge ticket; the cookie is only set once a
@@ -1297,7 +1297,7 @@ class AuthController {
 			return new WP_Error( 'rest_2fa_refused', SessionIssuer::refusal_message( $session ), array( 'status' => 403 ) );
 		}
 
-		$redirect_to = self::safe_destination( (string) $request->get_param( 'redirect_to' ) );
+		$redirect_to = self::safe_destination( (string) $request->get_param( 'redirect_to' ), (int) $ticket['user'] );
 
 		return new WP_REST_Response(
 			array(
@@ -1783,7 +1783,8 @@ class AuthController {
 		}
 		delete_user_meta( $user_id, self::SIGNUP_RETURN_META );
 
-		return $url;
+		// A generic page (home, a main hub) gives way to the owner's destination.
+		return \BuddyNext\Core\PageRouter::is_generic_destination( $url ) ? $fallback : $url;
 	}
 
 	/**
@@ -2415,8 +2416,7 @@ class AuthController {
 			admin_url(),
 			wp_login_url(),
 		);
-		$is_skipped = '' === $referer
-			|| untrailingslashit( $path ) === untrailingslashit( (string) wp_parse_url( home_url( '/' ), PHP_URL_PATH ) );
+		$is_skipped = '' === $referer || \BuddyNext\Core\PageRouter::is_generic_destination( $referer );
 		foreach ( $skip as $url ) {
 			$skip_path  = (string) wp_parse_url( $url, PHP_URL_PATH );
 			$is_skipped = $is_skipped || ( '' !== trim( $skip_path, '/' ) && str_starts_with( trailingslashit( $path ), trailingslashit( $skip_path ) ) );
@@ -2452,13 +2452,18 @@ class AuthController {
 	 *
 	 * @since 1.1.6
 	 *
+	 * A generic page (home, a main hub) gives way to the owner's After login setting;
+	 * an administrator keeps the page they asked for.
+	 *
 	 * @param string $requested Destination asked for by the caller.
+	 * @param int    $user_id   Member signing in.
 	 * @return string Same-origin URL, or the configured default.
 	 */
-	private static function safe_destination( string $requested ): string {
+	private static function safe_destination( string $requested, int $user_id = 0 ): string {
 		$fallback = \BuddyNext\Core\RedirectSettings::login( \BuddyNext\Core\PageRouter::activity_url() );
 
-		if ( '' === $requested ) {
+		if ( '' === $requested
+			|| ( \BuddyNext\Core\PageRouter::is_generic_destination( $requested ) && ! \BuddyNext\Core\RedirectSettings::keeps_own_destination( $user_id ) ) ) {
 			return $fallback;
 		}
 

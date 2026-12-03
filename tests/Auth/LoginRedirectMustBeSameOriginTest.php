@@ -139,10 +139,10 @@ class LoginRedirectMustBeSameOriginTest extends WP_UnitTestCase {
 	 * @return void
 	 */
 	public function test_an_onsite_destination_still_works(): void {
-		$destination = $this->login_and_get_destination( home_url( '/spaces/' ) );
+		$destination = $this->login_and_get_destination( home_url( '/spaces/book-club/' ) );
 
 		$this->assertStringContainsString(
-			'/spaces/',
+			'/spaces/book-club/',
 			$destination,
 			'A legitimate same-origin destination was discarded, so members no longer return to where they were going.'
 		);
@@ -155,7 +155,7 @@ class LoginRedirectMustBeSameOriginTest extends WP_UnitTestCase {
 	 * @return void
 	 */
 	public function test_each_sign_in_lands_on_its_own_uncacheable_url(): void {
-		$home  = home_url( '/members/' );
+		$home  = home_url( '/spaces/book-club/' );
 		$first = $this->login_and_get_destination( $home );
 		wp_set_current_user( 0 );
 		$second = $this->login_and_get_destination( $home );

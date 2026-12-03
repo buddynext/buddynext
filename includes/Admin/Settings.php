@@ -2200,7 +2200,7 @@ class Settings extends AdminPageBase implements ProvidesSettings {
 							'type'     => 'url',
 							'sanitize' => array( \BuddyNext\Core\RedirectSettings::class, 'sanitize' ),
 							'label'    => __( 'After login', 'buddynext' ),
-							'hint'     => __( 'Where members go after logging in: a page on your site, for example /spaces/, or a full address. Leave empty for the activity feed. A member who was sent to log in from a page goes back to that page instead.', 'buddynext' ),
+							'hint'     => __( 'Where members go after logging in: a page on your site, for example /spaces/, or a full address. Leave empty for the activity feed. A member who was sent to log in from a specific page, such as a Space, a post or a profile, goes back to that page instead; from the home page or a main directory they come here.', 'buddynext' ),
 						)
 					),
 					new Field(
@@ -2220,7 +2220,7 @@ class Settings extends AdminPageBase implements ProvidesSettings {
 							'type'     => 'url',
 							'sanitize' => array( \BuddyNext\Core\RedirectSettings::class, 'sanitize' ),
 							'label'    => __( 'After onboarding', 'buddynext' ),
-							'hint'     => __( 'Where new members go after onboarding: a page on your site, for example /spaces/, or a full address. Leave empty for the activity feed. A member who signed up from a page goes back to that page instead.', 'buddynext' ),
+							'hint'     => __( 'Where new members go after onboarding: a page on your site, for example /spaces/, or a full address. Leave empty for the activity feed. A member who signed up from a specific page, such as a Space, a post or a profile, goes back to that page instead; from the home page or a main directory they come here. A pending Space invite comes first.', 'buddynext' ),
 						)
 					),
 				)

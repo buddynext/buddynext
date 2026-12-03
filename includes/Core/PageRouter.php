@@ -4593,6 +4593,29 @@ class PageRouter {
 	}
 
 	/**
+	 * Whether a return page is generic: the home page or a main hub (activity, people,
+	 * spaces, notifications, messages index).
+	 *
+	 * Owner ruling 2026-12-03: after logging in or onboarding, a specific page the
+	 * member was going to (a Space, a post, a profile) wins, and a generic one gives
+	 * way to the owner's After login / After onboarding setting. Paths come from the
+	 * page mapping, so a renamed hub is still recognised.
+	 *
+	 * @param string $url Return page.
+	 * @return bool
+	 */
+	public static function is_generic_destination( string $url ): bool {
+		$path = untrailingslashit( (string) wp_parse_url( $url, PHP_URL_PATH ) );
+		foreach ( array( home_url( '/' ), self::activity_url(), self::people_url(), self::spaces_url(), self::notifications_url(), self::messages_url() ) as $hub ) {
+			if ( untrailingslashit( (string) wp_parse_url( $hub, PHP_URL_PATH ) ) === $path ) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/**
 	 * Return the email-verification screen URL — a sub-route of the auth hub.
 	 *
 	 * This is the status screen the verification + email-change flows redirect

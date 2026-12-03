@@ -71,9 +71,9 @@ class RedirectSettingsTest extends \WP_UnitTestCase {
 	 * A member who requested a front-end page keeps it.
 	 */
 	public function test_member_explicit_front_end_request_is_honoured(): void {
-		$target = home_url( '/spaces/' );
+		$target = home_url( '/spaces/book-club/' );
 		$result = RedirectSettings::filter_login_redirect( $target, $target, $this->member() );
-		$this->assertSame( $target, $result, 'a member who asked for a front-end page keeps it' );
+		$this->assertSame( $target, $result, 'a member who asked for a specific front-end page keeps it' );
 	}
 
 	/**

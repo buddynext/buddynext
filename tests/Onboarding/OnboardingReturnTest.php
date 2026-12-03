@@ -117,9 +117,9 @@ class OnboardingReturnTest extends \WP_UnitTestCase {
 	 * @return void
 	 */
 	public function test_the_front_page_is_not_remembered(): void {
-		AuthController::remember_signup_return( $this->user_id, home_url( '/members/' ) );
+		AuthController::remember_signup_return( $this->user_id, home_url( '/spaces/book-club/' ) );
 		$this->gate_on( '' );
 
-		$this->assertSame( home_url( '/members/' ), AuthController::take_signup_return( $this->user_id, '' ) );
+		$this->assertSame( home_url( '/spaces/book-club/' ), AuthController::take_signup_return( $this->user_id, '' ) );
 	}
 }

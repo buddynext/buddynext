@@ -1,0 +1,180 @@
+<?php
+/**
+ * After login / After onboarding against the page a member came from.
+ *
+ * @package BuddyNext\Tests\Auth
+ */
+
+declare( strict_types=1 );
+
+namespace BuddyNext\Tests\Auth;
+
+use BuddyNext\Auth\AuthController;
+use BuddyNext\Core\PageRouter;
+use BuddyNext\Core\RedirectSettings;
+
+/**
+ * Owner ruling 2026-12-03 (cards 10549957108, 10550079463): a specific deep link wins;
+ * a generic return (home page, a main hub page) goes to the owner's setting.
+ *
+ * @covers \BuddyNext\Core\PageRouter::is_generic_destination
+ */
+class DestinationPrecedenceTest extends \WP_UnitTestCase {
+
+	/**
+	 * Owner settings: After login /blogs/, After onboarding /welcome/.
+	 *
+	 * @return void
+	 */
+	public function set_up(): void {
+		parent::set_up();
+		update_option( RedirectSettings::OPT_LOGIN, home_url( '/blogs/' ) );
+		update_option( RedirectSettings::OPT_ONBOARDING, home_url( '/welcome/' ) );
+	}
+
+	/**
+	 * Clear the referrer.
+	 *
+	 * @return void
+	 */
+	public function tear_down(): void {
+		unset( $_SERVER['HTTP_REFERER'], $_REQUEST['_wp_http_referer'] );
+		parent::tear_down();
+	}
+
+	/**
+	 * The REST login resolver (private) for a request.
+	 *
+	 * @param string $requested redirect_to.
+	 * @param int    $user_id   Member signing in.
+	 * @return string
+	 */
+	private function login_to( string $requested, int $user_id ): string {
+		$m = new \ReflectionMethod( AuthController::class, 'safe_destination' );
+		$m->setAccessible( true );
+
+		return (string) $m->invoke( null, $requested, $user_id );
+	}
+
+	/**
+	 * Generic pages: the home page and the main hubs.
+	 *
+	 * @return array<string, array{0: string}>
+	 */
+	public function generic_pages(): array {
+		return array(
+			'home'          => array( 'home' ),
+			'activity'      => array( 'activity' ),
+			'people'        => array( 'people' ),
+			'spaces'        => array( 'spaces' ),
+			'notifications' => array( 'notifications' ),
+			'messages'      => array( 'messages' ),
+		);
+	}
+
+	/**
+	 * URL of a named generic page.
+	 *
+	 * @param string $name Name.
+	 * @return string
+	 */
+	private function generic_url( string $name ): string {
+		return 'home' === $name ? home_url( '/' ) : (string) call_user_func( array( PageRouter::class, $name . '_url' ) );
+	}
+
+	/**
+	 * Login with no return page goes to After login.
+	 *
+	 * @return void
+	 */
+	public function test_login_without_a_return_page_uses_the_setting(): void {
+		$this->assertSame( home_url( '/blogs/' ), $this->login_to( '', self::factory()->user->create() ) );
+	}
+
+	/**
+	 * Login with a deep link goes there.
+	 *
+	 * @return void
+	 */
+	public function test_login_deep_link_wins(): void {
+		$this->assertSame( home_url( '/spaces/book-club/' ), $this->login_to( home_url( '/spaces/book-club/' ), self::factory()->user->create() ) );
+	}
+
+	/**
+	 * Login with an explicit generic return goes to After login.
+	 *
+	 * @dataProvider generic_pages
+	 * @param string $name Generic page.
+	 * @return void
+	 */
+	public function test_login_generic_return_uses_the_setting( string $name ): void {
+		$this->assertSame( home_url( '/blogs/' ), $this->login_to( $this->generic_url( $name ), self::factory()->user->create() ) );
+	}
+
+	/**
+	 * An administrator keeps the page they asked for.
+	 *
+	 * @return void
+	 */
+	public function test_admin_keeps_their_destination(): void {
+		$admin = self::factory()->user->create( array( 'role' => 'administrator' ) );
+		$this->assertSame( PageRouter::activity_url(), $this->login_to( PageRouter::activity_url(), $admin ) );
+	}
+
+	/**
+	 * A generic referrer is not a return page; a specific one is.
+	 *
+	 * @return void
+	 */
+	public function test_referrer_return_is_only_a_specific_page(): void {
+		$_SERVER['HTTP_REFERER'] = PageRouter::people_url();
+		$this->assertSame( '', AuthController::referer_destination() );
+		$_SERVER['HTTP_REFERER'] = home_url( '/spaces/book-club/' );
+		$this->assertSame( home_url( '/spaces/book-club/' ), AuthController::referer_destination() );
+	}
+
+	/**
+	 * wp-login.php: a member's generic return goes to After login, a deep link is kept.
+	 *
+	 * @return void
+	 */
+	public function test_wp_login_member_generic_return_uses_the_setting(): void {
+		$member = get_user_by( 'id', self::factory()->user->create() );
+		$this->assertSame( home_url( '/blogs/' ), RedirectSettings::filter_login_redirect( PageRouter::spaces_url(), PageRouter::spaces_url(), $member ) );
+		$this->assertSame( home_url( '/p/9/' ), RedirectSettings::filter_login_redirect( home_url( '/p/9/' ), home_url( '/p/9/' ), $member ) );
+	}
+
+	/**
+	 * Onboarding with no remembered page goes to After onboarding.
+	 *
+	 * @return void
+	 */
+	public function test_onboarding_without_a_return_page_uses_the_setting(): void {
+		$this->assertSame( home_url( '/welcome/' ), AuthController::take_signup_return( self::factory()->user->create(), RedirectSettings::onboarding( '' ) ) );
+	}
+
+	/**
+	 * Onboarding with a remembered deep link goes there.
+	 *
+	 * @return void
+	 */
+	public function test_onboarding_deep_link_wins(): void {
+		$u = self::factory()->user->create();
+		AuthController::remember_signup_return( $u, home_url( '/spaces/book-club/' ) );
+		$this->assertSame( home_url( '/spaces/book-club/' ), AuthController::take_signup_return( $u, RedirectSettings::onboarding( '' ) ) );
+	}
+
+	/**
+	 * Onboarding with a remembered generic page goes to After onboarding, and the page is forgotten.
+	 *
+	 * @dataProvider generic_pages
+	 * @param string $name Generic page.
+	 * @return void
+	 */
+	public function test_onboarding_generic_return_uses_the_setting( string $name ): void {
+		$u = self::factory()->user->create();
+		AuthController::remember_signup_return( $u, $this->generic_url( $name ) );
+		$this->assertSame( home_url( '/welcome/' ), AuthController::take_signup_return( $u, RedirectSettings::onboarding( '' ) ) );
+		$this->assertSame( '', (string) get_user_meta( $u, AuthController::SIGNUP_RETURN_META, true ) );
+	}
+}

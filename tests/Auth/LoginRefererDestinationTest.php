@@ -63,7 +63,7 @@ class LoginRefererDestinationTest extends \WP_UnitTestCase {
 	 * @return void
 	 */
 	public function test_wp_login_form_carries_the_page(): void {
-		$page = home_url( '/members/' );
+		$page = home_url( '/spaces/book-club/' );
 		unset( $_REQUEST['redirect_to'] );
 		$this->from( $page );
 		\BuddyNext\Core\RedirectSettings::seed_wp_login_return();
