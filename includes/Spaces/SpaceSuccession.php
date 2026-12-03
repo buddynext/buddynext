@@ -123,7 +123,7 @@ class SpaceSuccession {
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 
 		if ( $heir <= 0 ) {
-			$heir = $this->fallback_admin_id( $space_id );
+			$heir = $this->fallback_admin_id( $space_id, $outgoing_owner_id );
 		}
 
 		/**
@@ -148,15 +148,17 @@ class SpaceSuccession {
 	}
 
 	/**
-	 * Last-resort owner: a site administrator.
+	 * Last-resort owner: the longest-standing site administrator other than the outgoing owner.
 	 *
-	 * @param int $space_id Space needing an owner.
+	 * @param int $space_id          Space needing an owner.
+	 * @param int $outgoing_owner_id The owner being removed (never eligible).
 	 * @return int Admin user id, or 0 when none can be resolved.
 	 */
-	private function fallback_admin_id( int $space_id ): int {
+	private function fallback_admin_id( int $space_id, int $outgoing_owner_id ): int {
 		$admins = get_users(
 			array(
 				'role'    => 'administrator',
+				'exclude' => array( $outgoing_owner_id ),
 				'number'  => 1,
 				'orderby' => 'ID',
 				'order'   => 'ASC',
