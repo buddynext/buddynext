@@ -301,13 +301,21 @@ class PrivateAccountVisibilityTest extends \WP_UnitTestCase {
 		$post_id = $this->posts->create(
 			$this->author,
 			array(
-				'type'      => 'document',
-				'content'   => 'Reading list',
-				'privacy'   => 'public',
-				'link_meta' => array( 'doc_id' => 4401 ),
+				'type'    => 'text',
+				'content' => 'Reading list',
+				'privacy' => 'public',
 			)
 		);
 		$this->assertIsInt( $post_id );
+		// The stored document post as the composer leaves it; create() checks doc ids against MediaVerse, absent here.
+		$GLOBALS['wpdb']->update(
+			$GLOBALS['wpdb']->prefix . 'bn_posts',
+			array(
+				'type'      => 'document',
+				'link_meta' => wp_json_encode( array( 'doc_id' => 4401 ) ),
+			),
+			array( 'id' => $post_id )
+		);
 
 		$follower = self::factory()->user->create();
 		$this->follows->follow( $follower, $this->author );

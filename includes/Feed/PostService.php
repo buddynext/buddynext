@@ -216,6 +216,84 @@ class PostService {
 	}
 
 	/**
+	 * Card types only an integration publishes, partner active or not.
+	 *
+	 * Types a bridge registers on `buddynext_integration_card_types` join them at
+	 * runtime. `media` and `document` are not here: a member makes those too
+	 * (an album upload, a shared document), and member_post_data() handles them.
+	 *
+	 * @var string[]
+	 */
+	private const PARTNER_CARD_TYPES = array( 'discussion', 'job', 'resume', 'event', 'listing', 'course', 'badge', 'article' );
+
+	/**
+	 * The link_meta keys a member's own post may carry: the link preview.
+	 *
+	 * Every other key (a partner id such as source_post_id, post_id, job_id,
+	 * doc_id, media_id, or the `url` integration cards carry) pairs a card with
+	 * partner content, so only a bridge may write it.
+	 *
+	 * @var string[]
+	 */
+	private const MEMBER_LINK_META_KEYS = array( 'title', 'description', 'thumbnail' );
+
+	/**
+	 * Reduce a member's post to what a member may write.
+	 *
+	 * A partner card is trusted by every reader that pairs it with partner
+	 * content (comment sync, live facts, a bridge's refresh and de-duplication),
+	 * so a member cannot claim one: partner card types are refused, a document
+	 * is re-checked against what the member can see, and link_meta keeps only
+	 * the link preview. Runs for every write that is not a bridge publish.
+	 *
+	 * @param string               $type Post type.
+	 * @param array<string, mixed> $data Post fields.
+	 * @return array<string, mixed>|WP_Error The fields to save, or an error.
+	 */
+	private static function member_post_data( string $type, array $data ): array|WP_Error {
+		$partner_types = array_diff(
+			array_merge( self::PARTNER_CARD_TYPES, array_keys( IntegrationActivity::card_types() ) ),
+			array( 'media', 'document' )
+		);
+		if ( in_array( $type, $partner_types, true ) ) {
+			return new WP_Error(
+				'partner_card_type',
+				__( 'This kind of post is published by its own plugin and cannot be created here.', 'buddynext' ),
+				array( 'status' => 403 )
+			);
+		}
+
+		$meta = is_array( $data['link_meta'] ?? null ) ? $data['link_meta'] : array();
+
+		if ( 'document' === $type ) {
+			// The bridge confirms the member can see the document, so a crafted id cannot attach another's.
+			$doc = class_exists( '\BuddyNext\Bridges\WPMediaVerseBridge' )
+				? \BuddyNext\Bridges\WPMediaVerseBridge::resolve_document_for_post( (int) ( $meta['doc_id'] ?? 0 ) )
+				: null;
+			if ( null === $doc ) {
+				return new WP_Error( 'buddynext_document_unavailable', __( 'That document could not be attached.', 'buddynext' ), array( 'status' => 400 ) );
+			}
+			$data['link_meta'] = $doc;
+			return $data;
+		}
+
+		// A media card is found by its link, so only the bridge's own card may carry one.
+		if ( 'media' === $type ) {
+			$data['link_url'] = '';
+		}
+
+		$preview = array();
+		foreach ( self::MEMBER_LINK_META_KEYS as $key ) {
+			if ( isset( $meta[ $key ] ) && is_scalar( $meta[ $key ] ) && '' !== (string) $meta[ $key ] ) {
+				$preview[ $key ] = 'thumbnail' === $key ? esc_url_raw( (string) $meta[ $key ] ) : sanitize_text_field( (string) $meta[ $key ] );
+			}
+		}
+		$data['link_meta'] = array() !== array_filter( $preview ) ? $preview : null;
+
+		return $data;
+	}
+
+	/**
 	 * Cache group for post data.
 	 */
 	private const CACHE_GROUP = 'buddynext_posts';
@@ -304,6 +382,15 @@ class PostService {
 				/* translators: %s: submitted post type */
 				sprintf( __( 'Invalid post type: %s.', 'buddynext' ), $type )
 			);
+		}
+
+		// Only a bridge's own publish may write a partner card or its id keys; every
+		// lookup that pairs a card with partner content trusts what is stored here.
+		if ( ! IntegrationActivity::is_system_publish() ) {
+			$data = self::member_post_data( $type, $data );
+			if ( is_wp_error( $data ) ) {
+				return $data;
+			}
 		}
 
 		/*

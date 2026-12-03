@@ -280,20 +280,13 @@ class PostController extends BaseRestController {
 			'announcement_expires_at' => $request->get_param( 'announcement_expires_at' ),
 		);
 
-		// A document attachment resolves to an id-only link_meta — never a title
-		// snapshot, because the card is rendered per viewer. The bridge validates
-		// the poster can actually see the document, so a crafted id cannot smuggle
-		// someone else's document into a post.
+		// A document attachment is an id-only link_meta — never a title snapshot,
+		// because the card is rendered per viewer. PostService::create() checks the
+		// poster can see the document, so a crafted id cannot attach another's.
 		$document_id = (int) ( $request->get_param( 'document_id' ) ?? 0 );
 		if ( 'document' === $data['type'] || $document_id > 0 ) {
-			$doc_meta = class_exists( '\BuddyNext\Bridges\WPMediaVerseBridge' )
-				? \BuddyNext\Bridges\WPMediaVerseBridge::resolve_document_for_post( $document_id )
-				: null;
-			if ( null === $doc_meta ) {
-				return new WP_Error( 'buddynext_document_unavailable', __( 'That document could not be attached.', 'buddynext' ), array( 'status' => 400 ) );
-			}
 			$data['type']      = 'document';
-			$data['link_meta'] = $doc_meta;
+			$data['link_meta'] = array( 'doc_id' => $document_id );
 		}
 
 		$service = function_exists( 'buddynext_service' )
