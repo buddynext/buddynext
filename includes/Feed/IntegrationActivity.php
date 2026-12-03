@@ -747,10 +747,8 @@ class IntegrationActivity {
 	 * to a bare "Post" teaser for an integration it was not told about.
 	 *
 	 * A bridge registers its type here in the same change that publishes it.
-	 * `verb` is the header line for a card stored without one (an article card
-	 * stores no content), so every card of the type names what the member did.
 	 *
-	 * @return array<string,array{label:string,icon:string,verb:string}>
+	 * @return array<string,array{label:string,icon:string}>
 	 *
 	 * @api
 	 */
@@ -760,7 +758,7 @@ class IntegrationActivity {
 		 *
 		 * @since 1.2.6
 		 *
-		 * @param array<string,array{label:string,icon:string,verb?:string}> $types Post type => { label, icon, verb }.
+		 * @param array<string,array{label:string,icon:string}> $types Post type => { label, icon }.
 		 */
 		$types = (array) apply_filters( 'buddynext_integration_card_types', array() );
 
@@ -770,7 +768,6 @@ class IntegrationActivity {
 				$out[ $type ] = array(
 					'label' => (string) $card['label'],
 					'icon'  => (string) ( $card['icon'] ?? 'link' ),
-					'verb'  => (string) ( $card['verb'] ?? '' ),
 				);
 			}
 		}
@@ -826,8 +823,8 @@ class IntegrationActivity {
 	 * The member's own words for what they did ("posted a new job", "completed a
 	 * course"), for the post header: "Alice added a new listing".
 	 *
-	 * Every bridge stores this as the post content; a card stored without one
-	 * reads its type's registered `verb`. The header is where a feed
+	 * Every bridge stores this as the post content; an article card stores none and
+	 * reads 'published an article'. The header is where a feed
 	 * names who did what (Facebook, LinkedIn), so the card body shows only the
 	 * item itself. One helper for the feed card, the Explore card and the
 	 * Community Activity block, so a bridge never needs its own.
@@ -841,12 +838,16 @@ class IntegrationActivity {
 	 * @api
 	 */
 	public static function action_line( string $type, string $content, string $title = '' ): string {
-		$card = self::card_types()[ $type ] ?? null;
-		if ( null === $card ) {
+		// An article card stores no content (the card is the article itself), so its
+		// verb is supplied here at render time and older cards read the same. Article
+		// is not a registered card type: it keeps its own cover card and Explore card.
+		if ( BlogPostListener::TYPE === $type ) {
+			return __( 'published an article', 'buddynext' );
+		}
+		if ( ! isset( self::card_types()[ $type ] ) ) {
 			return '';
 		}
 		$verb = trim( wp_strip_all_tags( $content ) );
-		$verb = '' !== $verb ? $verb : $card['verb'];
 		return ( '' !== $verb && trim( $title ) !== $verb ) ? $verb : '';
 	}
 
