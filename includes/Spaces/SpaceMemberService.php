@@ -2532,6 +2532,7 @@ class SpaceMemberService {
 			return new WP_Error( 'db_error', $wpdb->last_error );
 		}
 		if ( 0 === (int) $inserted ) {
+			$this->take_over_space_ban( $space_id, $user_id, $banned_by, $reason );
 			return true; // Already banned.
 		}
 
@@ -2581,6 +2582,67 @@ class SpaceMemberService {
 		do_action( 'buddynext_space_user_banned', $space_id, $user_id, $banned_by );
 
 		return true;
+	}
+
+	/**
+	 * Hand an existing ban to a stronger actor who bans again.
+	 *
+	 * The strongest actor owns the sanction (the strengthen_active_suspension() rule):
+	 * an actor who outranks the stored banned_by, or any person over a system ban,
+	 * becomes its owner, so the lower-rank issuer can no longer lift it. Same or lower
+	 * rank leaves the row alone. Compare-and-set on the banned_by that was read, so a
+	 * lift or takeover that got in between is never overwritten.
+	 *
+	 * @param int    $space_id  Space ID.
+	 * @param int    $user_id   Banned user.
+	 * @param int    $banned_by Actor banning again (0 = system, takes over nothing).
+	 * @param string $reason    Sanitized reason; kept from the old row when empty.
+	 */
+	private function take_over_space_ban( int $space_id, int $user_id, int $banned_by, string $reason ): void {
+		if ( $banned_by <= 0 ) {
+			return;
+		}
+
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$issuer = $wpdb->get_var( $wpdb->prepare( "SELECT banned_by FROM {$wpdb->prefix}bn_space_bans WHERE space_id = %d AND user_id = %d", $space_id, $user_id ) );
+		if ( null === $issuer ) {
+			return;
+		}
+		$issuer = (int) $issuer;
+		if ( 0 !== $issuer && ! ( new \BuddyNext\Core\RoleService() )->outranks( $banned_by, $issuer ) ) {
+			return;
+		}
+
+		$data = array( 'banned_by' => $banned_by );
+		if ( '' !== $reason ) {
+			$data['reason'] = $reason;
+		}
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$updated = $wpdb->update(
+			$wpdb->prefix . 'bn_space_bans',
+			$data,
+			array(
+				'space_id'  => $space_id,
+				'user_id'   => $user_id,
+				'banned_by' => $issuer,
+			)
+		);
+		if ( ! $updated ) {
+			return;
+		}
+
+		$this->invalidate_cache( $space_id, $user_id );
+		( new \BuddyNext\Moderation\ModerationLogService() )->log(
+			$banned_by,
+			'space_ban',
+			array(
+				'target_user_id' => $user_id,
+				'space_id'       => $space_id,
+				'note'           => '' !== $reason ? $reason : null,
+			)
+		);
 	}
 
 	/**

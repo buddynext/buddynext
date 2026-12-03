@@ -351,6 +351,32 @@ class CommunityModeratorSpacePowersTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * An administrator banning a member a site moderator already banned takes the
+	 * ban over, so the moderator can no longer lift it. A peer banning again
+	 * changes nothing and still succeeds.
+	 *
+	 * @return void
+	 */
+	public function test_stronger_re_ban_takes_over_the_ban(): void {
+		list( $space_id, , $member ) = $this->space_with_member( 'harbour-rowing-club' );
+		$site_mod                    = $this->member( 'moderator' );
+		$admin                       = $this->member( 'member', 'administrator' );
+		$members                     = new SpaceMemberService();
+		global $wpdb;
+		$row = static fn() => $wpdb->get_row( $wpdb->prepare( "SELECT banned_by, reason FROM {$wpdb->prefix}bn_space_bans WHERE space_id = %d AND user_id = %d", $space_id, $member ), ARRAY_A );
+
+		$this->assertTrue( $members->ban_from_space( $space_id, $member, $site_mod, 'Spam links' ) );
+		$this->assertSame( 200, $this->rest( 'POST', "/spaces/$space_id/bans", array( 'user_id' => $member, 'reason' => 'Ban evasion' ), $admin )->get_status() );
+		$this->assertSame( array( 'banned_by' => (string) $admin, 'reason' => 'Ban evasion' ), $row() );
+		$this->assertSame( array(), $members->space_ban_reach( array( $member ), $site_mod )['banned'], 'No Lift control for the moderator.' );
+		$this->assertSame( 403, $this->rest( 'DELETE', "/spaces/$space_id/bans/$member", array(), $site_mod )->get_status() );
+		$this->assertSame( 1, (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}bn_mod_log WHERE actor_id = %d AND action = 'space_ban' AND target_user_id = %d", $admin, $member ) ), 'The takeover is logged as a ban.' );
+
+		$this->assertTrue( $members->ban_from_space( $space_id, $member, $this->member( 'member', 'administrator' ), 'Other' ), 'A peer banning again still succeeds.' );
+		$this->assertSame( array( 'banned_by' => (string) $admin, 'reason' => 'Ban evasion' ), $row(), 'and leaves the row as it was.' );
+	}
+
+	/**
 	 * Banning from a Space that does not exist is a 404 and writes no ban row.
 	 *
 	 * @return void
