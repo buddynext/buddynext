@@ -52,7 +52,7 @@ test.describe('notifications / realtime poll cadence', () => {
         });
 
         expect(result.withoutRealtime, 'without realtime a click arms the 5 s hot poll').toBe(5000);
-        expect(result.connected, 'connected: the next poll is five minutes away').toBe(300000);
+        expect(result.connected, 'connected: the next poll is two minutes away').toBe(120000);
         expect(result.timersArmedByClickWhileLive, 'connected: a click does not re-arm a hot poll').toBe(0);
         expect(result.pollsOnNotification, 'a realtime notification re-reads the count at once').toBe(1);
         expect([5000, 30000], 'disconnected: back to the normal cadence').toContain(result.afterDisconnect);

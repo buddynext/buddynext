@@ -833,10 +833,14 @@ function bootstrapNotifPolling() {
 	var COLD_INTERVAL = 30000;
 	var HOT_INTERVAL  = 5000;
 	var HOT_DURATION  = 60000;
-	var LIVE_INTERVAL = 300000;
+	// Live: a 2-minute safety poll, so a socket that is up but delivers nothing is caught soon.
+	var LIVE_INTERVAL = 120000;
+	var CHIME_GAP     = 3000;
 
-	// True while Pro Realtime reports its socket connected.
-	var realtimeLive = false;
+	// True while Pro Realtime reports its user channel subscribed. Pro may have
+	// connected before this store loaded, so start from the state it left on <html>.
+	var realtimeLive = 'connected' === document.documentElement.dataset.bnRealtime;
+	var lastChime    = 0;
 
 	var hotUntil = 0;
 	var timerId  = null;
@@ -1056,7 +1060,9 @@ function bootstrapNotifPolling() {
 	}
 
 	function maybePlaySound() {
-		if ( document.hidden ) { return; }
+		// A push and a poll can report the same notification moments apart: chime once.
+		if ( document.hidden || Date.now() - lastChime < CHIME_GAP ) { return; }
+		lastChime = Date.now();
 		getSoundEnabled().then( function ( enabled ) {
 			if ( ! enabled ) { return; }
 			try {

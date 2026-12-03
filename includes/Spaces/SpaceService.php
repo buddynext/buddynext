@@ -1606,7 +1606,42 @@ class SpaceService {
 		$before = $count();
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		$post_ids = array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( "SELECT id FROM {$wpdb->prefix}bn_posts WHERE space_id = %d ORDER BY id ASC LIMIT %d", $space_id, self::delete_chunk() ) ) );
+		$rows  = (array) $wpdb->get_results( $wpdb->prepare( "SELECT id, type, link_url, link_meta FROM {$wpdb->prefix}bn_posts WHERE space_id = %d ORDER BY id ASC LIMIT %d", $space_id, self::delete_chunk() ), ARRAY_A );
+		$cards = array_map(
+			static function ( array $row ): array {
+				$meta = json_decode( (string) ( $row['link_meta'] ?? '' ), true );
+				return array(
+					'id'        => (int) $row['id'],
+					'type'      => (string) $row['type'],
+					'link_url'  => (string) ( $row['link_url'] ?? '' ),
+					'link_meta' => is_array( $meta ) ? $meta : array(),
+				);
+			},
+			$rows
+		);
+
+		/**
+		 * Fires before one background chunk of a deleted Space's posts is removed.
+		 *
+		 * A card whose item outlives the Space (a listing, an event) is moved out here,
+		 * in the same background-sized piece that would delete it, so a Space of any
+		 * size keeps every such card. Posts still in the Space afterwards are deleted.
+		 * A chunk that dies halfway runs again and finds only what is left.
+		 *
+		 * @since 1.3.1
+		 *
+		 * @param int                                                                    $space_id Space being deleted.
+		 * @param array<int,array{id:int,type:string,link_url:string,link_meta:array}> $cards    This chunk's posts.
+		 * @param int                                                                    $user_id  Member who asked for the deletion.
+		 */
+		do_action( 'buddynext_space_delete_chunk_cards', $space_id, $cards, $user_id );
+
+		$post_ids = array_column( $cards, 'id' );
+		if ( array() !== $post_ids && has_action( 'buddynext_space_delete_chunk_cards' ) ) {
+			// Only what a listener left in the Space. The chunk is the Space's lowest ids, so the range is exact.
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			$post_ids = array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( "SELECT id FROM {$wpdb->prefix}bn_posts WHERE space_id = %d AND id BETWEEN %d AND %d", $space_id, $post_ids[0], end( $post_ids ) ) ) );
+		}
 
 		$post_service = buddynext_service( 'post_service' );
 		foreach ( $post_ids as $post_id ) {

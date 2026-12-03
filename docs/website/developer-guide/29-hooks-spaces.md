@@ -56,6 +56,7 @@ add_filter( 'buddynext_space_can_view_roster', function ( bool $can_view, int $s
 | `buddynext_space_deleted` | action | A space is deleted; for a big space this fires once, when the last background job finishes | `int $space_id, int $user_id` |
 | `buddynext_space_deleting` | action | A space is about to be torn down, while its links and settings still exist; may fire twice for a big space | `int $space_id, int $user_id` |
 | `buddynext_space_delete_queued` | action | A space with more posts than one chunk is hidden at once and queued for background deletion | `int $space_id, int $user_id` |
+| `buddynext_space_delete_chunk_cards` | action | Before one background chunk of a deleted space's posts is removed. Move a card out of the space here to keep it; posts still in the space afterwards are deleted | `int $space_id, array $cards` (each `id`, `type`, `link_url`, `link_meta`), `int $user_id` |
 | `buddynext_space_delete_chunk_size` | filter | Posts removed per background deletion job (default 100) | `int $size` |
 
 `buddynext_space_archived` and `buddynext_space_unarchived` are dispatched from a single call site that selects the hook name by state, so a listener only fires on the transition it registered for.

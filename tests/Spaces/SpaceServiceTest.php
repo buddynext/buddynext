@@ -576,6 +576,67 @@ class SpaceServiceTest extends \WP_UnitTestCase {
 	}
 
 	/**
+	 * Partner cards in a big space are moved out by the background chunks, not deleted
+	 * with it, and nothing runs in the delete request. A chunk that dies halfway through
+	 * the move is picked up by the next one.
+	 */
+	public function test_big_space_chunks_move_partner_cards_out_before_deleting(): void {
+		global $wpdb;
+		$size = static fn() => 100;
+		add_filter( 'buddynext_space_delete_chunk_size', $size );
+
+		$space_id = $this->service->create(
+			$this->owner_id,
+			array(
+				'name' => 'Partner cards',
+				'slug' => 'partner-del',
+				'type' => 'open',
+			)
+		);
+		$values = array();
+		for ( $i = 1; $i <= 1250; $i++ ) {
+			$values[] = $wpdb->prepare( '(%d, %d, %s, %s, %s, %s, %s)', $this->owner_id, $space_id, 'listing', '', 'published', 'https://example.test/listing/' . $i . '/', current_time( 'mysql', true ) );
+		}
+		$wpdb->query( "INSERT INTO {$wpdb->prefix}bn_posts (user_id, space_id, type, content, status, link_url, created_at) VALUES " . implode( ',', $values ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- rows prepared above.
+		$this->seed_posts( $space_id, 30 );
+
+		$calls = 0;
+		$move  = static function ( $sid, $cards ) use ( &$calls ): void {
+			++$calls;
+			$done = 0;
+			foreach ( $cards as $card ) {
+				if ( 'listing' === $card['type'] ) {
+					\BuddyNext\Feed\IntegrationActivity::set_space_by_link( 'listing', $card['link_url'], 0 );
+					// The third chunk's job dies halfway through its move.
+					if ( 3 === $calls && 50 === ++$done ) {
+						throw new \RuntimeException( 'killed' );
+					}
+				}
+			}
+		};
+		add_action( 'buddynext_space_delete_chunk_cards', $move, 10, 2 );
+
+		$this->service->delete( $space_id, $this->owner_id );
+		$this->assertSame( 0, $calls, 'The delete request moves nothing itself.' );
+
+		as_unschedule_all_actions( SpaceService::DELETE_HOOK );
+		for ( $guard = 0; null !== $this->service->get( $space_id ) && $guard < 40; $guard++ ) {
+			try {
+				$this->service->run_delete_chunk( $space_id, $this->owner_id );
+			} catch ( \RuntimeException $e ) {
+				$this->assertSame( 'killed', $e->getMessage() );
+			}
+		}
+		remove_action( 'buddynext_space_delete_chunk_cards', $move, 10 );
+		remove_filter( 'buddynext_space_delete_chunk_size', $size );
+
+		$this->assertNull( $this->service->get( $space_id ), 'The space is gone.' );
+		$kept = (int) $wpdb->get_var( "SELECT COUNT(DISTINCT link_url) FROM {$wpdb->prefix}bn_posts WHERE type = 'listing' AND link_url LIKE 'https://example.test/listing/%' AND COALESCE( space_id, 0 ) = 0" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		$this->assertSame( 1250, $kept, 'Every partner card was moved out, none deleted.' );
+		$this->assertGreaterThan( 12, $calls, 'The move ran a chunk at a time.' );
+	}
+
+	/**
 	 * A job for a space nobody asked to delete removes nothing.
 	 */
 	public function test_chunk_job_ignores_a_space_not_being_deleted(): void {
