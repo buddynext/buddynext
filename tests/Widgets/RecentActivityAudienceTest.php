@@ -151,4 +151,51 @@ class RecentActivityAudienceTest extends WP_UnitTestCase {
 			}
 		}
 	}
+
+	/**
+	 * Listing posts in the widget or the Community activity block records no
+	 * post view; the explore feed itself still does.
+	 *
+	 * @return void
+	 */
+	public function test_compact_lists_record_no_views(): void {
+		wp_set_current_user( $this->viewers['stranger'] );
+
+		$before = did_action( 'buddynext_post_impression' );
+		$this->render_for( $this->viewers['stranger'] );
+		( new \BuddyNext\Blocks\BlockRegistrar() )->render_community_activity( array( 'count' => 10 ) );
+		$this->assertSame( $before, did_action( 'buddynext_post_impression' ), 'A compact list recorded post views.' );
+
+		buddynext_service( 'feed' )->explore_feed( null, 10 );
+		$this->assertGreaterThan( $before, did_action( 'buddynext_post_impression' ), 'The explore feed stopped recording views.' );
+	}
+
+	/**
+	 * An article card stores no text: its row names the action and the title
+	 * instead of a blank "name:".
+	 *
+	 * @return void
+	 */
+	public function test_article_card_reads_its_title(): void {
+		global $wpdb;
+		$wpdb->insert(
+			$wpdb->prefix . 'bn_posts',
+			array(
+				'user_id'    => $this->viewers['author'],
+				'type'       => 'article',
+				'content'    => '',
+				'privacy'    => 'public',
+				'status'     => 'published',
+				'link_url'   => 'https://example.org/widget-article',
+				'link_meta'  => wp_json_encode( array( 'title' => 'Widgetprobe article title' ) ),
+				'created_at' => gmdate( 'Y-m-d H:i:s', time() + 60 ),
+			)
+		);
+		wp_cache_flush();
+
+		$out = $this->render_for( 0 );
+
+		$this->assertStringContainsString( 'published an article: Widgetprobe article title', $out );
+		$this->assertDoesNotMatchRegularExpression( '#</strong>:\s*</li>#', $out, 'A row printed only "name:".' );
+	}
 }

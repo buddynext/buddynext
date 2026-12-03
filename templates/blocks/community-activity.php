@@ -41,7 +41,7 @@ $bn_ca_space = ! empty( $show_space_name );
 // value falls back to everything rather than silently filtering to nothing.
 $bn_ca_show = in_array( $bn_ca_show, array( 'all', 'posts', 'discussions', 'media' ), true ) ? $bn_ca_show : 'all';
 
-$bn_ca_result = buddynext_service( 'feed' )->explore_feed( null, $bn_ca_count, $bn_ca_show );
+$bn_ca_result = buddynext_service( 'feed' )->explore_feed( null, $bn_ca_count, $bn_ca_show, false );
 $bn_ca_items  = (array) ( $bn_ca_result['items'] ?? array() );
 
 // phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped -- get_block_wrapper_attributes() escapes its own output.

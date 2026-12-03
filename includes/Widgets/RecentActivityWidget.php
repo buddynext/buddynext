@@ -48,8 +48,9 @@ class RecentActivityWidget extends \WP_Widget {
 		// The public feed, the same source as the Community activity block: it
 		// applies post audience, Space privacy, status and hidden authors for this
 		// viewer. A raw bn_posts read here listed only-me, followers-only and
-		// secret-Space posts to signed-out visitors.
-		$rows = buddynext_service( 'feed' )->explore_feed( null, max( 1, $limit ) )['items'] ?? array();
+		// secret-Space posts to signed-out visitors. A sidebar list is not a view,
+		// so no impressions are recorded.
+		$rows = buddynext_service( 'feed' )->explore_feed( null, max( 1, $limit ), 'all', false )['items'] ?? array();
 
 		// Prime the author cache in one query so the loop's get_userdata() below
 		// is not an N+1.
@@ -63,13 +64,27 @@ class RecentActivityWidget extends \WP_Widget {
 		} else {
 			echo '<ul class="buddynext-activity-list">';
 			foreach ( (array) $rows as $row ) {
-				$excerpt = wp_trim_words( (string) $row['content'], 10 );
-				$author  = get_userdata( (int) $row['user_id'] );
-				$name    = $author ? $author->display_name : __( 'Unknown', 'buddynext' );
+				$author = get_userdata( (int) $row['user_id'] );
+				$name   = $author ? $author->display_name : __( 'Unknown', 'buddynext' );
+
+				// The Community activity block's rule: an integration or article card
+				// stores a verb (or nothing) as content, so it reads "<name> published
+				// an article: <title>" instead of a blank "<name>:". A card with no
+				// words at all falls back to its title, then to "posted".
+				$meta  = is_string( $row['link_meta'] ?? null ) ? json_decode( (string) $row['link_meta'], true ) : ( $row['link_meta'] ?? null );
+				$title = is_array( $meta ) ? trim( (string) ( $meta['title'] ?? '' ) ) : '';
+				$verb  = '' !== $title ? \BuddyNext\Feed\IntegrationActivity::action_line( (string) ( $row['type'] ?? '' ), (string) $row['content'], $title ) : '';
+				$body  = trim( wp_strip_all_tags( (string) $row['content'] ) );
+				$text  = wp_trim_words( ( '' !== $verb || '' === $body ) ? $title : $body, 10 );
+				if ( '' === $verb && '' === $text ) {
+					$verb = __( 'posted', 'buddynext' );
+				}
+
 				printf(
-					'<li><strong>%s</strong>: %s</li>',
+					'<li><strong>%s</strong>%s%s</li>',
 					esc_html( $name ),
-					esc_html( $excerpt )
+					'' !== $verb ? ' ' . esc_html( $verb ) : '',
+					'' !== $text ? ': ' . esc_html( $text ) : ''
 				);
 			}
 			echo '</ul>';

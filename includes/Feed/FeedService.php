@@ -2400,9 +2400,13 @@ class FeedService {
 	 *                                 (forum posts), or 'posts' (text/link, no
 	 *                                 media, no forum). Unknown values fall back
 	 *                                 to 'all'.
+	 * @param bool        $record_views Fire buddynext_post_impression for the page.
+	 *                                  False for compact lists (a sidebar widget, the
+	 *                                  Community activity block): listing a post's
+	 *                                  first words there is not a view of it.
 	 * @return array{items: array[], next_cursor: string|null}
 	 */
-	public function explore_feed( ?string $cursor = null, int $per_page = self::DEFAULT_LIMIT, string $post_filter = 'all' ): array {
+	public function explore_feed( ?string $cursor = null, int $per_page = self::DEFAULT_LIMIT, string $post_filter = 'all', bool $record_views = true ): array {
 		global $wpdb;
 
 		$per_page       = min( $per_page, self::MAX_PER_PAGE );
@@ -2486,7 +2490,7 @@ class FeedService {
 		 * @param int    $viewer_id Viewing user ID.
 		 * @param string $surface   Feed surface — always 'explore_feed' here.
 		 */
-		if ( $viewer_id > 0 ) {
+		if ( $record_views && $viewer_id > 0 ) {
 			foreach ( $result['items'] as $item ) {
 				do_action( 'buddynext_post_impression', (int) $item['id'], $viewer_id, 'explore_feed' );
 			}
