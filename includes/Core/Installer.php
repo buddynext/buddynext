@@ -1730,7 +1730,8 @@ class Installer {
 	 *
 	 * Before 1.3.1 deleting a member hard-deleted their comments, hiding other
 	 * members' replies under them, and renaming or deleting a member type left its
-	 * slug in Space auto-join filters. Batched in Action Scheduler; see
+	 * slug in Space auto-join filters, and a deleted voter's poll votes stayed
+	 * counted. Batched in Action Scheduler; see
 	 * UserCleanupListener::on_repair_leftovers() (card 10570367781).
 	 *
 	 * @since 1.3.1
@@ -1744,6 +1745,7 @@ class Installer {
 		}
 		\BuddyNext\SocialGraph\UserCleanupListener::queue_leftovers( 'replies', 0 );
 		\BuddyNext\SocialGraph\UserCleanupListener::queue_leftovers( 'auto_join', 0 );
+		\BuddyNext\SocialGraph\UserCleanupListener::queue_leftovers( 'polls', 0 );
 	}
 
 	/**

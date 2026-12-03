@@ -236,4 +236,28 @@ class BlogCommentSyncTest extends \WP_UnitTestCase {
 		$bn_reply = (int) $comments->create( $this->member, 'post', $this->card_id, 'Reply on card', (int) $this->copy_of( $parent )['id'] );
 		$this->assertSame( $parent, (int) get_comment( $comments->get_sync_reply_id( $bn_reply ) )->comment_parent, 'card reply nests on the article' );
 	}
+
+	/**
+	 * A deleted member's blog comment approved again must not come back on the card,
+	 * signed by an account that no longer exists.
+	 *
+	 * @return void
+	 */
+	public function test_deleted_members_comment_is_not_mirrored_again(): void {
+		require_once ABSPATH . 'wp-admin/includes/user.php';
+		$wp_id = $this->wp_comment( 'Before I left.' );
+		$this->assertNotNull( $this->copy_of( $wp_id ), 'Fixture is wrong: the comment has a card copy.' );
+
+		wp_delete_user( $this->member );
+		$this->assertNull( $this->copy_of( $wp_id ), 'The removed member\'s copy is gone.' );
+
+		wp_set_comment_status( $wp_id, 'hold' );
+		wp_set_comment_status( $wp_id, 'approve' );
+		wp_spam_comment( $wp_id );
+		wp_unspam_comment( $wp_id );
+		wp_set_comment_status( $wp_id, 'approve' );
+
+		$this->assertSame( array(), array_values( array_filter( $this->card_rows(), static fn( array $r ): bool => 'Before I left.' === $r['content'] ) ), 'No card copy carries the removed member\'s text.' );
+		$this->assertSame( array(), array_values( array_filter( $this->card_rows(), fn( array $r ): bool => (int) $r['user_id'] === $this->member ) ) );
+	}
 }

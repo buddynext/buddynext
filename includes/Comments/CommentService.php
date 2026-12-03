@@ -59,6 +59,12 @@ class CommentService {
 			return new WP_Error( 'empty_content', __( 'Comment content cannot be empty.', 'buddynext' ) );
 		}
 
+		// Every comment is signed by a live account. The blog and Discussions mirrors call this
+		// with the source's author id, which can name a member who has since been deleted.
+		if ( $user_id <= 0 || false === get_userdata( $user_id ) ) {
+			return new WP_Error( 'invalid_author', __( 'This account no longer exists.', 'buddynext' ), array( 'status' => 403 ) );
+		}
+
 		// Email-verification gate — an unverified member cannot comment until they
 		// confirm their address (admins exempt; no-op when verification is off).
 		if ( function_exists( 'buddynext_service' )
@@ -104,7 +110,7 @@ class CommentService {
 		// write storm at scale. The window can't slide open under steady traffic
 		// the way a TTL-reset counter would.
 		$bn_comment_rate_limit = (int) get_option( 'buddynext_comment_rate_limit', 30 );
-		if ( $bn_comment_rate_limit > 0 && $user_id > 0 && ! SafeguardService::is_bulk_import() ) {
+		if ( $bn_comment_rate_limit > 0 && ! SafeguardService::is_bulk_import() ) {
 			$bn_rate_bucket = 'bn_comment_rate_' . $user_id . '_' . (int) floor( time() / MINUTE_IN_SECONDS );
 			if ( RateLimiter::hit( $bn_rate_bucket, 2 * MINUTE_IN_SECONDS ) > $bn_comment_rate_limit ) {
 				return new WP_Error(

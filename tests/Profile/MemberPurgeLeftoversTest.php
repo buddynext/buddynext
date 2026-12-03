@@ -224,4 +224,95 @@ class MemberPurgeLeftoversTest extends \WP_UnitTestCase {
 
 		$this->assertSame( 0, (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}bn_comments WHERE object_type = 'post' AND object_id = %d", $post_id ) ) );
 	}
+
+	/**
+	 * A held comment deleted by its author is the plain placeholder to guests and members:
+	 * no "Under review" label over REST or in the rendered thread.
+	 *
+	 * @return void
+	 */
+	public function test_deleted_held_comment_carries_no_review_label(): void {
+		global $wpdb;
+		$cs      = new CommentService();
+		$post_id = $this->post();
+		$parent  = (int) $cs->create( $this->leaver, 'post', $post_id, 'Held' );
+		$cs->create( $this->replier, 'post', $post_id, 'Reply', $parent );
+		$wpdb->update( "{$wpdb->prefix}bn_comments", array( 'is_hidden' => 1 ), array( 'id' => $parent ) );
+		$this->assertTrue( $cs->soft_delete( $parent, $this->leaver ) );
+		$member = (int) self::factory()->user->create();
+
+		foreach ( array( 0, $member ) as $viewer ) {
+			wp_cache_flush();
+			wp_set_current_user( $viewer );
+			$request = new \WP_REST_Request( 'GET', '/buddynext/v1/comments' );
+			$request->set_param( 'object_type', 'post' );
+			$request->set_param( 'object_id', $post_id );
+			$data  = rest_do_request( $request )->get_data();
+			$items = $data['items'] ?? $data;
+			$this->assertSame( $parent, (int) $items[0]['id'], "Viewer {$viewer} sees the placeholder." );
+			$this->assertTrue( (bool) $items[0]['is_deleted'] );
+			$this->assertFalse( (bool) $items[0]['is_hidden'], "Viewer {$viewer}: a placeholder is not under review over REST." );
+
+			$html = \BuddyNext\Comments\CommentThread::render( $items, $post_id, $viewer );
+			$this->assertStringContainsString( 'This comment was deleted', $html );
+			$this->assertStringNotContainsString( 'Under review', $html, "Viewer {$viewer}: no review badge on the placeholder." );
+		}
+		wp_set_current_user( 0 );
+
+		// The hold is kept on the row, so a restore comes back held (see the restore test above).
+		$this->assertSame( '1', (string) $wpdb->get_var( $wpdb->prepare( "SELECT is_hidden FROM {$wpdb->prefix}bn_comments WHERE id = %d", $parent ) ) );
+	}
+
+	/**
+	 * The 1.3.1 upgrade recounts polls a pre-1.3.1 member delete left inflated, and only those.
+	 *
+	 * @return void
+	 */
+	public function test_upgrade_recounts_only_drifted_polls(): void {
+		global $wpdb;
+		$make = function () use ( $wpdb ): array {
+			$poll = ( new PostService() )->create(
+				$this->author,
+				array(
+					'content' => 'Pick',
+					'type'    => 'poll',
+					'options' => array( 'Yes', 'No' ),
+				)
+			);
+			$this->assertIsInt( $poll );
+			$opt = (int) $wpdb->get_var( $wpdb->prepare( "SELECT id FROM {$wpdb->prefix}bn_poll_options WHERE post_id = %d ORDER BY id LIMIT 1", $poll ) );
+			return array( $poll, $opt );
+		};
+		global $wpdb;
+		list( $drifted, $d_opt ) = $make();
+		list( $clean, $c_opt )   = $make();
+		( new PollService() )->vote( $this->replier, $clean, $c_opt );
+		// What an old member delete left: the count says 1, no vote row backs it.
+		$wpdb->update( "{$wpdb->prefix}bn_poll_options", array( 'vote_count' => 1 ), array( 'id' => $d_opt ) );
+		$clean_updated = $wpdb->get_var( $wpdb->prepare( "SELECT vote_count FROM {$wpdb->prefix}bn_poll_options WHERE id = %d", $c_opt ) );
+
+		$listener = new \BuddyNext\SocialGraph\UserCleanupListener();
+		$listener->on_repair_leftovers( 'polls', min( $drifted, $clean ) - 1 );
+
+		$this->assertSame( 0, (int) $wpdb->get_var( $wpdb->prepare( "SELECT vote_count FROM {$wpdb->prefix}bn_poll_options WHERE id = %d", $d_opt ) ) );
+		$this->assertSame( (string) $clean_updated, (string) $wpdb->get_var( $wpdb->prepare( "SELECT vote_count FROM {$wpdb->prefix}bn_poll_options WHERE id = %d", $c_opt ) ) );
+		$this->assertSame( 1, ( new PollService() )->recount_drifted_polls( 0 ) > 0 ? 1 : 0, 'Returns a cursor while polls remain.' );
+		$this->assertSame( 0, ( new PollService() )->recount_drifted_polls( max( $drifted, $clean ) ), 'Returns 0 when nothing is left.' );
+	}
+
+	/**
+	 * No path can sign a comment with an account that no longer exists: the blog and
+	 * Discussions mirrors both create through CommentService::create().
+	 *
+	 * @return void
+	 */
+	public function test_a_deleted_account_cannot_author_a_comment(): void {
+		require_once ABSPATH . 'wp-admin/includes/user.php';
+		$post_id = $this->post();
+		wp_delete_user( $this->leaver );
+
+		$result = ( new CommentService() )->create( $this->leaver, 'post', $post_id, 'Mirrored back' );
+		$this->assertWPError( $result );
+		$this->assertSame( 'invalid_author', $result->get_error_code() );
+	}
 }

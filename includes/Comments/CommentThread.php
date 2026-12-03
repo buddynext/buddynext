@@ -236,7 +236,9 @@ final class CommentThread {
 		// Under review (auto-hidden by reports): only its author or a moderator
 		// receives it at all (CommentService drops it for everyone else). It keeps
 		// its content, is labelled, and freezes reply / react / report / pin.
-		$comment['is_hidden'] = ! empty( $comment['is_hidden'] );
+		// A deleted comment is only the placeholder: no text, so nothing is under review on
+		// screen. The hold stays on the row, so a restore comes back held.
+		$comment['is_hidden'] = ! empty( $comment['is_hidden'] ) && empty( $comment['is_deleted'] );
 		if ( $comment['is_hidden'] ) {
 			$comment['can_pin'] = false;
 		}

@@ -28,6 +28,11 @@ class PollService {
 	private const CACHE_GROUP = 'buddynext_polls';
 
 	/**
+	 * Polls read per batch of the 1.3.1 drift repair (recount_drifted_polls()).
+	 */
+	private const DRIFT_BATCH = 200;
+
+	/**
 	 * Poll-results TTL in seconds (bust on every vote keeps it fresh).
 	 *
 	 * @var int
@@ -386,6 +391,57 @@ class PollService {
 		}
 
 		return $map;
+	}
+
+	/**
+	 * Recount one batch of polls whose stored option counts disagree with their vote rows.
+	 *
+	 * A one-off 1.3.1 upgrade step (card 10570367781): before 1.3.1 deleting a member
+	 * removed their vote rows without recounting, so a poll could show a vote nobody
+	 * cast. Keyset by poll post id, DRIFT_BATCH polls read per call; only the drifted
+	 * ones are recounted.
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param int $after_id Last poll post id the previous batch read.
+	 * @return int Last poll post id read, or 0 when nothing is left.
+	 */
+	public function recount_drifted_polls( int $after_id ): int {
+		global $wpdb;
+		$p = $wpdb->prefix;
+
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- $in is a "%d,..." list bound through ...$polls.
+		$polls = array_map(
+			'intval',
+			(array) $wpdb->get_col(
+				$wpdb->prepare( "SELECT DISTINCT post_id FROM {$p}bn_poll_options WHERE post_id > %d ORDER BY post_id LIMIT %d", $after_id, self::DRIFT_BATCH )
+			)
+		);
+		if ( array() === $polls ) {
+			return 0;
+		}
+
+		$in      = implode( ',', array_fill( 0, count( $polls ), '%d' ) );
+		$drifted = array_map(
+			'intval',
+			(array) $wpdb->get_col(
+				$wpdb->prepare(
+					"SELECT DISTINCT o.post_id FROM {$p}bn_poll_options o
+					 LEFT JOIN ( SELECT option_id, COUNT(*) AS votes FROM {$p}bn_poll_votes WHERE post_id IN ( {$in} ) GROUP BY option_id ) v
+					        ON v.option_id = o.id
+					 WHERE o.post_id IN ( {$in} ) AND o.vote_count <> COALESCE( v.votes, 0 )",
+					...$polls,
+					...$polls
+				)
+			)
+		);
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber
+
+		if ( array() !== $drifted ) {
+			$this->recount_polls( $drifted );
+		}
+
+		return (int) end( $polls );
 	}
 
 	/**
