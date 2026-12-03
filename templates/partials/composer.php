@@ -229,7 +229,7 @@ if ( $composer_article_summary['pending'] > 0 ) {
 			data-wp-on--click="actions.selectMode"><?php esc_html_e( 'Article', 'buddynext' ); ?></button>
 	</div>
 	<?php // My drafts, My articles and Pending sit beside the tabs (seen only with the Article tab, their space kept on Post), so the panel below stays one row tall. ?>
-	<ul class="bn-composer-switch__links" hidden data-wp-bind--hidden="state.isPostMode">
+	<ul class="bn-composer-switch__links" hidden data-wp-bind--hidden="!state.isArticleMode">
 		<?php foreach ( $composer_links as $composer_link ) : ?>
 			<?php if ( '' !== (string) ( $composer_article_provider[ $composer_link[0] ] ?? '' ) ) : ?>
 				<li>
@@ -329,21 +329,21 @@ if ( $composer_article_summary['pending'] > 0 ) {
 		<div class="bn-composer__error"
 			role="alert"
 			hidden
-			data-wp-bind--hidden="state.hasNoError">
+			data-wp-bind--hidden="!state.errorMessage">
 			<span class="bn-composer__error-text" data-wp-text="state.errorMessage"></span>
 			<button class="bn-composer__error-retry"
 				type="button"
 				hidden
-				data-wp-bind--hidden="state.retryHidden"
+				data-wp-bind--hidden="!state.canRetry"
 				data-wp-on--click="actions.submit"><?php esc_html_e( 'Retry', 'buddynext' ); ?></button>
 			<button class="bn-composer__error-retry"
 				type="button"
 				hidden
-				data-wp-bind--hidden="state.resendVerifyHidden"
+				data-wp-bind--hidden="!state.canResendVerify"
 				data-wp-on--click="actions.resendVerification"><?php esc_html_e( 'Resend verification email', 'buddynext' ); ?></button>
 			<a class="bn-composer__error-retry"
 				hidden
-				data-wp-bind--hidden="state.appealHidden"
+				data-wp-bind--hidden="!state.appealUrl"
 				data-wp-bind--href="state.appealUrl"><?php esc_html_e( 'Review your account status', 'buddynext' ); ?></a>
 		</div>
 
@@ -441,9 +441,10 @@ if ( $composer_article_summary['pending'] > 0 ) {
 		</div>
 		<?php endif; ?>
 
+		<?php if ( buddynext_feature_enabled( 'polls' ) ) : ?>
 		<div class="bn-composer__poll-options"
 			hidden
-			data-wp-bind--hidden="state.isNotPoll">
+			data-wp-bind--hidden="!state.isPoll">
 			<div class="bn-composer__poll-head">
 				<p class="bn-composer__poll-question"><?php esc_html_e( 'Poll options (min 2)', 'buddynext' ); ?></p>
 				<button type="button"
@@ -477,11 +478,12 @@ if ( $composer_article_summary['pending'] > 0 ) {
 				class="bn-input bn-composer__poll-end-input"
 				aria-label="<?php esc_attr_e( 'Poll end date and time', 'buddynext' ); ?>">
 		</div>
+		<?php endif; ?>
 
 		<?php if ( $composer_can_schedule ) : ?>
 		<div class="bn-composer__schedule"
 			hidden
-			data-wp-bind--hidden="state.isNotScheduled">
+			data-wp-bind--hidden="!state.isScheduled">
 			<label class="bn-composer__schedule-label" for="bn-composer-schedule-at">
 				<?php buddynext_icon( 'clock' ); ?>
 				<span>
@@ -517,7 +519,7 @@ if ( $composer_article_summary['pending'] > 0 ) {
 		<?php if ( $composer_can_announce ) : ?>
 		<div class="bn-composer__schedule"
 			hidden
-			data-wp-bind--hidden="state.isNotAnnouncement">
+			data-wp-bind--hidden="!state.isAnnouncement">
 			<label class="bn-composer__schedule-label" for="bn-composer-announce-expiry">
 				<?php buddynext_icon( 'megaphone' ); ?>
 				<span>
@@ -790,7 +792,7 @@ if ( $composer_article_summary['pending'] > 0 ) {
 			<?php endif; ?>
 
 			<div class="bn-composer__draft"
-				data-wp-bind--hidden="state.draftStatusHidden"
+				data-wp-bind--hidden="!state.draftStatus"
 				role="status"
 				aria-live="polite"
 				hidden>
@@ -799,7 +801,7 @@ if ( $composer_article_summary['pending'] > 0 ) {
 					class="bn-composer__draft-discard"
 					type="button"
 					data-wp-on--click="actions.discardDraft"
-					data-wp-bind--hidden="state.draftDiscardHidden"
+					data-wp-bind--hidden="!state.hasDraft"
 					aria-label="<?php esc_attr_e( 'Discard draft', 'buddynext' ); ?>"
 					title="<?php esc_attr_e( 'Discard draft', 'buddynext' ); ?>"
 					hidden>
@@ -831,7 +833,7 @@ if ( $composer_article_summary['pending'] > 0 ) {
 		id="<?php echo esc_attr( $composer_switch_id ); ?>-article"
 		aria-labelledby="<?php echo esc_attr( $composer_switch_id ); ?>-article-tab"
 		hidden
-		data-wp-bind--hidden="state.isPostMode">
+		data-wp-bind--hidden="!state.isArticleMode">
 		<?php
 		buddynext_get_template(
 			'partials/composer-article.php',

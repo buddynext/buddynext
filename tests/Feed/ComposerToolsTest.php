@@ -90,4 +90,17 @@ class ComposerToolsTest extends \WP_UnitTestCase {
 		update_user_meta( $uid, 'bn_avatar', 'https://example.org/ada.jpg' );
 		$this->assertMatchesRegularExpression( '/bn-composer__avatar".*?<img src="https:\/\/example\.org\/ada\.jpg/s', $this->render( $uid ), 'With a photo: the photo.' );
 	}
+
+	public function test_polls_off_renders_no_poll_panel_and_polls_on_renders_it_shut(): void {
+		$author = self::factory()->user->create( array( 'role' => 'author' ) );
+
+		update_option( 'buddynext_features', array( 'polls' => 0 ) );
+		$off = $this->render( $author );
+		$this->assertStringNotContainsString( 'bn-composer__poll-options', $off, 'No poll panel to open when polls are off.' );
+		$this->assertStringNotContainsString( 'actions.togglePoll', $off );
+
+		update_option( 'buddynext_features', array( 'polls' => 1 ) );
+		$on = $this->render( $author );
+		$this->assertMatchesRegularExpression( '/<div class="bn-composer__poll-options"\s+hidden\s+data-wp-bind--hidden="!state\.isPoll">/', $on, 'Polls on: the panel starts hidden and stays hidden without the store.' );
+	}
 }

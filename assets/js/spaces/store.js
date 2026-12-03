@@ -834,8 +834,8 @@ var storeInstance = store( 'buddynext/spaces', {
 	 * data-wp-bind--hidden — replacing the old imperative showState() dataset/
 	 * .hidden paint loop and the openSpaceModal()/.hidden modal toggles. The
 	 * settings page is a single global instance, so these live on global store
-	 * state (not per-element context); getters derive the per-block `hidden`
-	 * booleans because Interactivity directives can't evaluate === / ! inline.
+	 * state (not per-element context); getters derive the per-phase booleans
+	 * because directives can't evaluate === inline (only one leading !).
 	 *
 	 * savebarPhase: 'idle' | 'dirty' | 'saving' | 'saved'
 	 * ─────────────────────────────────────────────────────────────────────── */
@@ -853,6 +853,9 @@ var storeInstance = store( 'buddynext/spaces', {
 		get savebarDirtyHidden() { return 'dirty' !== storeInstance.state.savebarPhase; },
 		get savebarSavingHidden() { return 'saving' !== storeInstance.state.savebarPhase; },
 		get savebarSavedHidden() { return 'saved' !== storeInstance.state.savebarPhase; },
+		// Show-getters: settings.php negates them once so a missing store keeps the bar hidden.
+		get savebarSaving() { return 'saving' === storeInstance.state.savebarPhase; },
+		get savebarSaved() { return 'saved' === storeInstance.state.savebarPhase; },
 
 		// Danger-zone modals: hidden is the negation of the open flag.
 		get modalTransferHidden() { return ! storeInstance.state.modalTransferOpen; },

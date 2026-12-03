@@ -44,6 +44,17 @@ store( 'buddynext/share-modal', {
 		get cannotNativeShare() {
 			return ! ( typeof navigator !== 'undefined' && navigator.share );
 		},
+		// Show-getters for the hidden binds (negated once in share-modal.php) so a
+		// missing store keeps the server's hidden attribute.
+		get canNativeShare() {
+			return typeof navigator !== 'undefined' && !! navigator.share;
+		},
+		get hasPreview() {
+			try {
+				const ctx = getContext();
+				return !! ( ctx.author || ctx.excerpt );
+			} catch ( _e ) { return false; }
+		},
 		get hasNoPreview() {
 			try {
 				const ctx = getContext();

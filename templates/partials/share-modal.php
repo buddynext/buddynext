@@ -115,7 +115,7 @@ foreach ( $share_modal_networks as $share_modal_key => $share_modal_net ) {
 			</button>
 		</div>
 		<div class="bn-modal__body bn-share-modal__body">
-			<div class="bn-share-modal__preview" hidden data-wp-bind--hidden="state.hasNoPreview">
+			<div class="bn-share-modal__preview" hidden data-wp-bind--hidden="!state.hasPreview">
 				<span class="bn-share-modal__preview-author" data-wp-text="state.author"></span>
 				<span class="bn-share-modal__preview-excerpt" data-wp-text="state.excerpt"></span>
 			</div>
@@ -139,7 +139,7 @@ foreach ( $share_modal_networks as $share_modal_key => $share_modal_net ) {
 					<button type="button"
 						class="bn-share-modal__net"
 						hidden
-						data-wp-bind--hidden="state.cannotNativeShare"
+						data-wp-bind--hidden="!state.canNativeShare"
 						data-wp-on--click="actions.nativeShare">
 						<?php buddynext_icon( 'share-2' ); ?>
 						<span><?php esc_html_e( 'More', 'buddynext' ); ?></span>
@@ -181,7 +181,7 @@ foreach ( $share_modal_networks as $share_modal_key => $share_modal_net ) {
 			<p class="bn-share-modal__error"
 				role="alert"
 				hidden
-				data-wp-bind--hidden="state.hasNoError">
+				data-wp-bind--hidden="!state.error">
 				<span data-wp-text="state.error"></span>
 			</p>
 			</div>

@@ -1633,6 +1633,10 @@ store( 'buddynext/post-card', {
 		get commentsHidden() {
 			try { return ! getContext().commentsOpen; } catch ( _e ) { return true; }
 		},
+		// post-card.php binds hidden to !state.commentsOpen, so a missing store keeps it shut.
+		get commentsOpen() {
+			try { return !! getContext().commentsOpen; } catch ( _e ) { return false; }
+		},
 		// "Who reacted" popover — single source is context.reactorsOpen.
 		get reactorsHidden() {
 			try { return ! getContext().reactorsOpen; } catch ( _e ) { return true; }

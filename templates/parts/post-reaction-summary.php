@@ -153,7 +153,7 @@ do_action( 'buddynext_part_post_reaction_summary_before', $args );
 			role="dialog"
 			aria-label="<?php esc_attr_e( 'People who reacted', 'buddynext' ); ?>"
 			hidden
-			data-wp-bind--hidden="state.reactorsHidden"
+			data-wp-bind--hidden="!state.reactorsExpanded"
 		>
 			<div class="bn-reactors-popover__head" data-wp-text="state.reactorsHeading">
 				<?php

@@ -706,6 +706,16 @@ const { state } = store( 'buddynext/post-composer', {
 		get hasNoError() {
 			try { return ! ( getContext().errorMessage || '' ); } catch ( _e ) { return true; }
 		},
+		// Show-getters for the hidden binds: the template negates them once
+		// (`!state.canRetry`), so a missing or stale store leaves the server's
+		// hidden attribute in place instead of opening every panel. The *Hidden /
+		// isNot* getters stay for theme overrides of composer.php.
+		get canRetry() {
+			return ! state.retryHidden;
+		},
+		get canResendVerify() {
+			return ! state.resendVerifyHidden;
+		},
 		get resendVerifyHidden() {
 			// Show the "Resend verification email" affordance only when the block
 			// was specifically an unverified-email 403.
@@ -754,6 +764,12 @@ const { state } = store( 'buddynext/post-composer', {
 		},
 		get draftDiscardHidden() {
 			try { return ! getContext().hasDraft; } catch ( _e ) { return true; }
+		},
+		get draftStatus() {
+			try { return getContext().draftStatus || ''; } catch ( _e ) { return ''; }
+		},
+		get hasDraft() {
+			try { return !! getContext().hasDraft; } catch ( _e ) { return false; }
 		},
 		get voiceSubmitLabel() {
 			try { return getContext().submitting ? t( 'scheduling', 'Scheduling…' ) : t( 'scheduleRoom', 'Schedule room' ); } catch ( _e ) { return t( 'scheduleRoom', 'Schedule room' ); }
