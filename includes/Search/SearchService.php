@@ -1231,13 +1231,18 @@ class SearchService {
 		// so the four search queries below need no extra prepared params.
 		$visibility_where = "si.visibility = 'public'";
 		if ( $viewer_id > 0 ) {
-			$viewer_spaces = self::viewer_space_ids( $viewer_id );
+			// A members-only post is indexed 'private' so no guest matches it; signed-in
+			// viewers may match it, and drop_hidden_posts() then applies the read gate and
+			// the members-only paywall (card 10573597326).
+			$visibility_where = "( si.visibility = 'public'"
+				. " OR ( si.object_type = 'post' AND EXISTS ( SELECT 1 FROM {$wpdb->prefix}bn_posts mo WHERE mo.id = si.object_id AND mo.members_only = 1 AND mo.privacy = 'public' ) )";
+			$viewer_spaces    = self::viewer_space_ids( $viewer_id );
 			if ( ! empty( $viewer_spaces ) ) {
-				$space_in         = implode( ',', array_map( 'absint', $viewer_spaces ) );
-				$visibility_where = "( si.visibility = 'public'"
-					. " OR ( si.object_type IN ('" . implode( "','", array_map( 'sanitize_key', self::space_object_types() ) ) . "') AND si.object_id IN ({$space_in}) )"
-					. " OR ( si.space_id IN ({$space_in}) ) )";
+				$space_in          = implode( ',', array_map( 'absint', $viewer_spaces ) );
+				$visibility_where .= " OR ( si.object_type IN ('" . implode( "','", array_map( 'sanitize_key', self::space_object_types() ) ) . "') AND si.object_id IN ({$space_in}) )"
+					. " OR ( si.space_id IN ({$space_in}) )";
 			}
+			$visibility_where .= ' )';
 		}
 
 		$total = 0;
@@ -1754,6 +1759,12 @@ class SearchService {
 		// own author, so it is left alone rather than silently vanished here.
 		$existing = array_values( array_filter( $post_ids, static fn( int $id ): bool => null !== $posts->get( $id ) ) );
 		$hidden   = array_flip( array_diff( $existing, $posts->filter_visible( $existing, $viewer_id ) ) );
+		// The feed shows a locked members-only post as a teaser; search would return its body, so it goes.
+		foreach ( $existing as $id ) {
+			if ( ! isset( $hidden[ $id ] ) && $posts->members_only_gate( (array) $posts->get( $id ), $viewer_id )['locked'] ) {
+				$hidden[ $id ] = true;
+			}
+		}
 
 		if ( empty( $hidden ) ) {
 			return $items;
