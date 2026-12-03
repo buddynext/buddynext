@@ -600,12 +600,10 @@ class CommentService {
 			array(
 				'is_deleted' => 1,
 				'content'    => '',
-				// A placeholder has no text left to review; a hidden flag would hide the replies under it.
-				'is_hidden'  => 0,
 				'updated_at' => current_time( 'mysql', true ),
 			),
 			array( 'id' => $comment_id ),
-			array( '%d', '%s', '%d', '%s' ),
+			array( '%d', '%s', '%s' ),
 			array( '%d' )
 		);
 
@@ -937,7 +935,9 @@ class CommentService {
 		 * @return bool
 		 */
 		$hide_under_review = static function ( array $comment ) use ( $viewer_id, $can_moderate_hidden ): bool {
-			if ( empty( $comment['is_hidden'] ) ) {
+			// A deleted comment shows no text, only the placeholder; keeping it visible keeps its
+			// replies visible. The hold itself stays on the row, so a restore is still held.
+			if ( empty( $comment['is_hidden'] ) || ! empty( $comment['is_deleted'] ) ) {
 				return false;
 			}
 			if ( $viewer_id > 0 && (int) ( $comment['user_id'] ?? 0 ) === $viewer_id ) {
@@ -1433,8 +1433,7 @@ class CommentService {
 		);
 
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- id lists are bound through ...$ids.
-		// Newest first: the member's own replies go before the comments they answer, so a comment
-		// only they replied to is childless by the time it is reached and is deleted, not kept.
+		// Newest first: the member's own replies are removed no later than the comments they answer.
 		$rows = (array) $wpdb->get_results(
 			$wpdb->prepare( "SELECT id, object_type, object_id FROM {$p}bn_comments WHERE user_id = %d ORDER BY id DESC LIMIT %d", $user_id, max( 1, $limit ) ),
 			ARRAY_A
@@ -1446,15 +1445,24 @@ class CommentService {
 		$ids = array_map( 'intval', wp_list_pluck( $rows, 'id' ) );
 		$in  = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
 
-		// Delete what has no reply at delete time (the self-join, so a reply posted meanwhile keeps its parent) ...
-		$touched = (int) $wpdb->query(
-			$wpdb->prepare(
-				"DELETE c FROM {$p}bn_comments c LEFT JOIN {$p}bn_comments k ON k.parent_id = c.id
-				 WHERE c.user_id = %d AND c.id IN ( {$in} ) AND k.id IS NULL",
-				$user_id,
-				...$ids
-			)
-		);
+		// Delete what has no reply at delete time (the self-join, so a reply posted meanwhile keeps its parent).
+		// MySQL checks the join before deleting any row, so a comment whose only reply sits in this chunk
+		// becomes childless on the next pass; repeat until nothing more goes (bounded by thread depth).
+		$touched = 0;
+		for ( $pass = 0; $pass < 10; $pass++ ) {
+			$gone     = (int) $wpdb->query(
+				$wpdb->prepare(
+					"DELETE c FROM {$p}bn_comments c LEFT JOIN {$p}bn_comments k ON k.parent_id = c.id
+					 WHERE c.user_id = %d AND c.id IN ( {$in} ) AND k.id IS NULL",
+					$user_id,
+					...$ids
+				)
+			);
+			$touched += $gone;
+			if ( 0 === $gone ) {
+				break;
+			}
+		}
 		// ... and turn the rest into the placeholder: detached from the member, visible to every
 		// viewer (nothing left to review), and unlinked from its forum or blog copy so a restore
 		// there cannot write the member's text back.

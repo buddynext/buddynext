@@ -182,25 +182,34 @@ class MemberPurgeLeftoversTest extends \WP_UnitTestCase {
 	}
 
 	/**
-	 * Deleting a comment by its author also clears a review hold, so its replies stay visible.
+	 * A held comment deleted by its author: members see the placeholder and its replies, and a
+	 * restore (forum re-publish) is still held for review.
 	 *
 	 * @return void
 	 */
-	public function test_soft_delete_clears_the_review_hold(): void {
+	public function test_soft_deleted_held_comment_shows_replies_and_restore_stays_held(): void {
 		global $wpdb;
 		$cs      = new CommentService();
 		$post_id = $this->post();
 		$parent  = (int) $cs->create( $this->leaver, 'post', $post_id, 'Held' );
-		$cs->create( $this->replier, 'post', $post_id, 'Reply', $parent );
+		$reply   = (int) $cs->create( $this->replier, 'post', $post_id, 'Reply', $parent );
 		$wpdb->update( "{$wpdb->prefix}bn_comments", array( 'is_hidden' => 1 ), array( 'id' => $parent ) );
+		$viewer = (int) self::factory()->user->create();
 
 		$this->assertTrue( $cs->soft_delete( $parent, $this->leaver ) );
+		wp_cache_flush();
+		$items = $cs->list( 'post', $post_id, array( 'viewer_id' => $viewer ) )['items'];
+		$this->assertSame( array( $parent ), array_map( static fn( array $c ): int => (int) $c['id'], $items ), 'Members see the placeholder.' );
+		$this->assertSame( array( $reply ), array_map( static fn( array $c ): int => (int) $c['id'], $items[0]['replies'] ) );
 
-		$this->assertSame( '0', (string) $wpdb->get_var( $wpdb->prepare( "SELECT is_hidden FROM {$wpdb->prefix}bn_comments WHERE id = %d", $parent ) ) );
+		$cs->restore( $parent, 'Back again' );
+		wp_cache_flush();
+		$items = $cs->list( 'post', $post_id, array( 'viewer_id' => $viewer ) )['items'];
+		$this->assertNotContains( $parent, array_map( static fn( array $c ): int => (int) $c['id'], $items ), 'A restored comment is still held for review.' );
 	}
 
 	/**
-	 * A comment only the removed member replied to leaves no placeholder, even across chunks.
+	 * A comment only the removed member replied to leaves no placeholder (default chunk: both rows in one).
 	 *
 	 * @return void
 	 */
@@ -211,13 +220,7 @@ class MemberPurgeLeftoversTest extends \WP_UnitTestCase {
 		$top     = (int) $cs->create( $this->leaver, 'post', $post_id, 'Mine' );
 		$cs->create( $this->leaver, 'post', $post_id, 'Also mine', $top );
 
-		$one = static fn(): int => 1;
-		add_filter( 'buddynext_purge_post_chunk', $one );
-		$cleanup = new MemberCleanupService();
-		for ( $i = 0; $i < 10 && ! $cleanup->purge_slice( $this->leaver, 'delete' )['done']; $i++ ) {
-			continue;
-		}
-		remove_filter( 'buddynext_purge_post_chunk', $one );
+		$this->assertTrue( ( new MemberCleanupService() )->purge_slice( $this->leaver, 'delete' )['done'] );
 
 		$this->assertSame( 0, (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}bn_comments WHERE object_type = 'post' AND object_id = %d", $post_id ) ) );
 	}
