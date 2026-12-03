@@ -79,9 +79,15 @@ class BlogCommentSync implements ListenerInterface {
 	}
 
 	/**
-	 * The post's comment list leaves out members hidden from the viewer, as the
-	 * card's thread does (PrivacyService read rule). Front end and REST only, for
-	 * one post that has a card; the wp-admin comment screens are moderation.
+	 * Member comment reads leave out members hidden from the viewer, as the
+	 * card's thread does (PrivacyService read rule): on the front end, admin-ajax
+	 * and REST (/wp/v2/comments runs the same query). The wp-admin comment
+	 * screens are moderation and list everyone; typed comments (reviews, order
+	 * notes) keep their own rules.
+	 *
+	 * A read of one article applies only when it has a card. A wider read (several
+	 * posts, a post_parent scope, Recent Comments across the site) applies
+	 * outright: checking each post's card would cost more than the filter.
 	 *
 	 * Set as author__not_in, a query var, so WordPress's comment-query cache is
 	 * keyed by it and one viewer's list is never served to another.
@@ -92,25 +98,34 @@ class BlogCommentSync implements ListenerInterface {
 	public function hide_hidden_commenters( $query ): void {
 		static $has_card = array();
 
-		$post_id = (int) ( $query->query_vars['post_id'] ?? 0 );
-		if ( is_admin() || $post_id <= 0 || ! buddynext_is_community_site() || ! $this->sync_enabled() ) {
+		if ( ( is_admin() && ! wp_doing_ajax() ) || ! buddynext_is_community_site() || ! $this->sync_enabled() ) {
 			return;
 		}
 
-		$hidden = buddynext_service( 'privacy' )->hidden_member_ids( get_current_user_id() );
-		if ( array() === $hidden ) {
+		$vars = $query->query_vars;
+		if ( ! in_array( (string) ( $vars['type'] ?? '' ), array( '', 'all', 'comment', 'comments' ), true ) || ! empty( $vars['type__in'] ) ) {
 			return;
 		}
-		// A page asks for one post's comments several times (list, count, pages).
-		$has_card[ $post_id ] ??= $this->card_id_for_post( $post_id ) > 0;
-		if ( $has_card[ $post_id ] ) {
-			$query->query_vars['author__not_in'] = array_values( array_unique( array_merge( array_map( 'intval', (array) ( $query->query_vars['author__not_in'] ?? array() ) ), $hidden ) ) );
+
+		$post_ids = array_values( array_unique( array_filter( array_map( 'intval', array_merge( array( $vars['post_id'] ?? 0 ), (array) ( $vars['post__in'] ?? array() ) ) ) ) ) );
+		if ( 1 === count( $post_ids ) && empty( $vars['post_parent'] ) ) {
+			// A page asks for one post's comments several times (list, count, pages).
+			$has_card[ $post_ids[0] ] ??= $this->card_id_for_post( $post_ids[0] ) > 0;
+			if ( ! $has_card[ $post_ids[0] ] ) {
+				return;
+			}
+		}
+
+		$hidden = buddynext_service( 'privacy' )->hidden_member_ids( get_current_user_id() );
+		if ( array() !== $hidden ) {
+			$query->query_vars['author__not_in'] = array_values( array_unique( array_merge( array_map( 'intval', (array) ( $vars['author__not_in'] ?? array() ) ), $hidden ) ) );
 		}
 	}
 
 	/**
 	 * A comment on a post that has a card is an interaction with the card: the
-	 * same guard refuses it (blocks either way, a hidden author, a suspension).
+	 * same guard refuses it (blocks either way, a hidden author, a suspension),
+	 * and a reply answers to its parent comment's author the same way.
 	 *
 	 * @param int|string|\WP_Error $approved    Approval status so far.
 	 * @param array<string,mixed>  $commentdata Comment data.
@@ -129,8 +144,18 @@ class BlogCommentSync implements ListenerInterface {
 		}
 
 		$refused = \BuddyNext\Moderation\InteractionGuard::check( $user_id, 'post', $card_id );
+		if ( is_wp_error( $refused ) ) {
+			return $refused;
+		}
 
-		return is_wp_error( $refused ) ? $refused : $approved;
+		// A reply also answers to its parent comment's author, as on the card thread.
+		$parent        = get_comment( (int) ( $commentdata['comment_parent'] ?? 0 ) );
+		$parent_author = $parent instanceof \WP_Comment ? (int) $parent->user_id : 0;
+		if ( $parent_author > 0 && $parent_author !== $user_id && \BuddyNext\Moderation\InteractionGuard::refuses_author( $user_id, $parent_author ) ) {
+			return new \WP_Error( 'forbidden', __( 'You cannot interact with this content.', 'buddynext' ), array( 'status' => 403 ) );
+		}
+
+		return $approved;
 	}
 
 	/**

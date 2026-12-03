@@ -621,15 +621,16 @@ class PrivacyService {
 	public function hidden_members_where( string $column, int $viewer_id, bool $not_exists = false ): string {
 		global $wpdb;
 
-		$moderation = $this->moderation();
-		if ( $moderation->sees_hidden_authors( $viewer_id ) ) {
-			return '';
+		// The moderation half checks the column (failing closed) and is '' for staff.
+		$where = $this->moderation()->hidden_authors_where( $column, $viewer_id, $not_exists );
+		if ( '' === $where || '0 = 1' === $where ) {
+			return $where;
 		}
 
 		$column = (string) preg_replace( '/[^a-zA-Z0-9_.]/', '', $column );
 
 		if ( ! $not_exists ) {
-			$where              = ' ' . $moderation->hidden_authors_where( $column, $viewer_id );
+			$where              = ' ' . $where;
 			[ $block, $params ] = $this->block_exclude_sql( $viewer_id, $column, array( 'block' ), array( 'block' ) );
 			if ( '' !== $block ) {
 				// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $block is built from a sanitised column and %d placeholders.
@@ -638,12 +639,6 @@ class PrivacyService {
 			return $where;
 		}
 
-		if ( ! preg_match( '/^[a-zA-Z0-9_]+\.[a-zA-Z0-9_]+$/', $column ) ) {
-			_doing_it_wrong( __METHOD__, esc_html__( 'Pass a table-qualified column for the NOT EXISTS form.', 'buddynext' ), '1.3.1' );
-			return '0 = 1';
-		}
-
-		$where = $moderation->hidden_authors_where( $column, $viewer_id, true );
 		if ( $viewer_id > 0 && self::blocks_table_ready() ) {
 			$table = $wpdb->prefix . 'bn_blocks';
 			// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name and a sanitised, qualified column.

@@ -3299,14 +3299,20 @@ class ModerationService {
 	 * @return string SQL fragment starting with AND (or bare), or '' for a moderator.
 	 */
 	public function hidden_authors_where( string $column, int $viewer_id, bool $not_exists = false ): string {
+		// A bare column inside the correlated form would bind to the subquery's own
+		// user_id and hide everyone, so it fails closed with a notice.
+		if ( $not_exists && ! preg_match( '/^[a-zA-Z0-9_]+\.[a-zA-Z0-9_]+$/', $column ) ) {
+			_doing_it_wrong( __METHOD__, esc_html__( 'Pass a table-qualified column for the NOT EXISTS form.', 'buddynext' ), '1.3.1' );
+			return '0 = 1';
+		}
+
 		if ( $this->sees_hidden_authors( $viewer_id ) ) {
 			return '';
 		}
 
 		if ( $not_exists ) {
 			global $wpdb;
-			$column = (string) preg_replace( '/[^a-zA-Z0-9_.]/', '', $column );
-			$arms   = "NOT EXISTS (
+			$arms = "NOT EXISTS (
 				    SELECT 1 FROM {$wpdb->prefix}bn_user_suspensions bn_hm_s
 				    WHERE bn_hm_s.user_id = {$column} AND bn_hm_s.lifted_at IS NULL AND bn_hm_s.hide_posts = 1
 				      AND (bn_hm_s.expires_at IS NULL OR bn_hm_s.expires_at > UTC_TIMESTAMP())

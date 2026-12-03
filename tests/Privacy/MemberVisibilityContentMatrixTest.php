@@ -221,10 +221,11 @@ class MemberVisibilityContentMatrixTest extends WP_UnitTestCase {
 	 * @return void
 	 */
 	public function test_correlated_forms_need_a_qualified_column(): void {
-		$this->setExpectedIncorrectUsage( 'BuddyNext\SocialGraph\PrivacyService::hidden_members_where' );
+		$this->setExpectedIncorrectUsage( 'BuddyNext\Moderation\ModerationService::hidden_authors_where' );
 		$this->setExpectedIncorrectUsage( 'BuddyNext\Auth\ApprovalGuard::held_where' );
 
 		$this->assertSame( '0 = 1', buddynext_service( 'privacy' )->hidden_members_where( 'user_id', $this->member(), true ) );
+		$this->assertSame( '0 = 1', buddynext_service( 'moderation' )->hidden_authors_where( 'user_id', $this->member( 'moderator' ), true ), 'checked before the staff exemption' );
 		$this->assertSame( '0 = 1', \BuddyNext\Auth\ApprovalGuard::held_where( 'user_id' ) );
 	}
 
@@ -868,6 +869,102 @@ class MemberVisibilityContentMatrixTest extends WP_UnitTestCase {
 				$this->cell( true, in_array( $owner, $listed, true ), "S:space.roster muted owner listed {$cell}" );
 				$this->cell( false, in_array( $held, $listed, true ) || in_array( $held, $keyset, true ) || in_array( $held, $ids, true ), "S:space.roster held {$cell}" );
 				$this->cell( true, count( $listed ) === $members->count_members( $space, $viewer_id ), "S:space.roster count {$cell}" );
+			}
+		}
+
+		$this->assertSame( array(), $this->misses, implode( "\n", $this->misses ) );
+	}
+
+	/**
+	 * Every way a member reads an article's comments leaves out a commenter
+	 * hidden from them: admin-ajax, REST (post__in), a post_parent scope, and a
+	 * Recent Comments style query across posts. The wp-admin comment screens
+	 * still list everyone.
+	 *
+	 * Row: S:blog.comments.read (paths).
+	 *
+	 * @return void
+	 */
+	public function test_blog_comments_read_paths(): void {
+		$author = $this->member();
+		$viewer = $this->member();
+		[ $wp_post ] = $this->article( $this->member(), 'Read paths' );
+		$comment = (int) wp_insert_comment(
+			array(
+				'comment_post_ID'  => $wp_post,
+				'comment_content'  => 'Loved it.',
+				'user_id'          => $author,
+				'comment_approved' => 1,
+			)
+		);
+		update_user_meta( $author, 'bn_shadow_banned', '1' );
+		wp_set_current_user( $viewer );
+
+		$listed = static fn( array $args ): bool => in_array( $comment, array_map( 'intval', get_comments( $args + array( 'fields' => 'ids' ) ) ), true );
+
+		add_filter( 'wp_doing_ajax', '__return_true' );
+		$GLOBALS['current_screen'] = \WP_Screen::get( 'admin-ajax' ); // is_admin() is true on admin-ajax.
+		$this->cell( false, $listed( array( 'post_id' => $wp_post ) ), 'S:blog.comments.read admin-ajax' );
+		remove_filter( 'wp_doing_ajax', '__return_true' );
+		$GLOBALS['current_screen'] = \WP_Screen::get( 'edit-comments' );
+		$this->cell( true, $listed( array( 'post_id' => $wp_post ) ), 'S:blog.comments.read wp-admin screen lists everyone' );
+		$GLOBALS['current_screen'] = null;
+
+		$this->cell( false, $listed( array( 'post__in' => array( $wp_post ) ) ), 'S:blog.comments.read post__in' );
+		$this->cell( false, $listed( array( 'post_parent' => (int) get_post_field( 'post_parent', $wp_post ), 'post__in' => array( $wp_post ) ) ), 'S:blog.comments.read post_parent' );
+		$this->cell( false, $listed( array( 'number' => 20, 'status' => 'approve' ) ), 'S:blog.comments.read recent across posts' );
+
+		$request = new \WP_REST_Request( 'GET', '/wp/v2/comments' );
+		$request->set_param( 'post', array( $wp_post ) );
+		$rest = array_map( static fn( $c ): int => (int) $c['id'], (array) rest_do_request( $request )->get_data() );
+		$this->cell( false, in_array( $comment, $rest, true ), 'S:blog.comments.read REST /wp/v2/comments' );
+
+		wp_set_current_user( 0 );
+		$this->assertSame( array(), $this->misses, implode( "\n", $this->misses ) );
+	}
+
+	/**
+	 * A reply on an article checks the parent comment's author as the card
+	 * thread does: a block either way refuses everyone party to it, staff
+	 * included; a hidden parent author refuses non-staff only.
+	 *
+	 * Row: S:blog.comments.reply.
+	 *
+	 * @return void
+	 */
+	public function test_blog_reply_checks_the_parent_author(): void {
+		foreach ( self::STATES as $i => $state ) {
+			foreach ( array( 'viewer', 'moderator' ) as $who ) {
+				$parent_author = $this->member();
+				$actor         = 'viewer' === $who ? $this->member() : $this->member( 'moderator' );
+				[ $wp_post ]   = $this->article( $this->member(), "Reply {$i} {$who}" );
+				$parent        = (int) wp_insert_comment(
+					array(
+						'comment_post_ID'  => $wp_post,
+						'comment_content'  => 'First!',
+						'user_id'          => $parent_author,
+						'comment_approved' => 1,
+					)
+				);
+				$this->apply_state( $state, $parent_author, $actor );
+				wp_set_current_user( $actor );
+
+				$reply = wp_new_comment(
+					array(
+						'comment_post_ID'      => $wp_post,
+						'comment_parent'       => $parent,
+						'comment_content'      => "Reply {$i}.",
+						'user_id'              => $actor,
+						'comment_author'       => 'Actor',
+						'comment_author_email' => "reply{$i}{$who}@example.org",
+						'comment_author_url'   => '',
+					),
+					true
+				);
+				$blocked = in_array( $state, array( 'viewer_blocks_author', 'author_blocks_viewer' ), true );
+				$hidden  = in_array( $state, array( 'hide_posts', 'shadow_ban' ), true );
+				$this->cell( $blocked || ( $hidden && 'viewer' === $who ), is_wp_error( $reply ), "S:blog.comments.reply {$state} / {$who}" );
+				wp_set_current_user( 0 );
 			}
 		}
 

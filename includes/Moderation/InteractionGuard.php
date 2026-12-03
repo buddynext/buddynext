@@ -311,7 +311,7 @@ class InteractionGuard {
 	 * @param int $author_id The engaged object's author.
 	 * @return bool True when the interaction is refused.
 	 */
-	private static function refuses_author( int $actor_id, int $author_id ): bool {
+	public static function refuses_author( int $actor_id, int $author_id ): bool {
 		if ( ! function_exists( 'buddynext_service' ) ) {
 			return false;
 		}
