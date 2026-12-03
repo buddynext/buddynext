@@ -1579,6 +1579,9 @@ class Installer {
 		// naming deleted member types, are repaired in batches.
 		self::maybe_migrate_member_leftovers( $bn_stored_schema );
 
+		// v79: bring saved nav positions back into 1-999 so Save works again.
+		self::maybe_repair_nav_positions( $bn_stored_schema );
+
 		// run() is authoritative on the schema version: it stamps it when the schema
 		// is healthy and deliberately WITHHOLDS it when install_schema() recorded a
 		// failure (a missing table/column, or an index widen that did not take).
@@ -1757,6 +1760,46 @@ class Installer {
 		\BuddyNext\SocialGraph\UserCleanupListener::queue_leftovers( 'auto_join', 0 );
 		\BuddyNext\SocialGraph\UserCleanupListener::queue_leftovers( 'polls', 0 );
 		\BuddyNext\SocialGraph\UserCleanupListener::queue_leftovers( 'handles', 0 );
+	}
+
+	/**
+	 * Clamp saved Navigation positions to 1-999 (v79).
+	 *
+	 * Before 1.3.1 a tab the site did not show (Likes with Reactions off) gained
+	 * 900 on every save, and once a position passed 999 the Navigation form
+	 * would not submit on any screen (card 10569927557). A clamped tab still
+	 * goes last, which is where the placeholder put it.
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param int $stored_schema Schema version before this upgrade.
+	 * @return void
+	 */
+	private static function maybe_repair_nav_positions( int $stored_schema ): void {
+		if ( $stored_schema >= 79 ) {
+			return;
+		}
+		$options = array( 'buddynext_nav_overrides', 'buddynext_nav_overrides_profile', 'buddynext_nav_overrides_space', 'buddynext_nav_overrides_mobile', 'buddynext_nav_overrides_account' );
+		foreach ( $options as $option ) {
+			$stored = get_option( $option, null );
+			if ( ! is_array( $stored ) ) {
+				continue;
+			}
+			$changed = false;
+			foreach ( $stored as $slug => $ov ) {
+				if ( ! is_array( $ov ) || ! isset( $ov['order'] ) ) {
+					continue;
+				}
+				$order = min( 999, max( 1, (int) $ov['order'] ) );
+				if ( $order !== $ov['order'] ) {
+					$stored[ $slug ]['order'] = $order;
+					$changed                  = true;
+				}
+			}
+			if ( $changed ) {
+				update_option( $option, $stored );
+			}
+		}
 	}
 
 	/**
