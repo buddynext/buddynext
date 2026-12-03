@@ -104,6 +104,30 @@ final class RestHoldGate implements ListenerInterface {
 		// After the partner's gate (priority 10): its contract is a boolean, so it
 		// can only answer a held member with its own guest wording.
 		add_filter( 'rest_pre_dispatch', array( $this, 'explain_partner_refusal' ), 12, 3 );
+
+		// Learnomy's own enrolment seam: every enrolment runs through it, including the GET enrol link.
+		add_filter( 'learnomy_pre_enroll', array( $this, 'refuse_suspended_enrolment' ) );
+	}
+
+	/**
+	 * Refuse a suspended member enrolling themselves in a Learnomy course.
+	 *
+	 * Suspension is checked directly, not through current_member_is_held(): Learnomy's enrol
+	 * link is a GET, which that write-only rule lets through. The person acting is judged, so
+	 * an administrator or a paid-order webhook can still enrol the member (as Eventonomy).
+	 *
+	 * @param mixed $can_enroll True, or an earlier WP_Error refusal (kept).
+	 * @return mixed
+	 */
+	public function refuse_suspended_enrolment( $can_enroll ) {
+		if ( is_wp_error( $can_enroll ) || ! $can_enroll ) {
+			return $can_enroll;
+		}
+		$user_id = get_current_user_id();
+		if ( $user_id > 0 && ! $this->is_site_admin( $user_id ) && $this->is_suspended( $user_id ) ) {
+			return \BuddyNext\Moderation\ModerationService::suspension_error( __( 'Your account is suspended, so you cannot enrol in courses right now.', 'buddynext' ) );
+		}
+		return $can_enroll;
 	}
 
 	/**
