@@ -2970,11 +2970,7 @@ class WPMediaVerseBridge {
 			return;
 		}
 
-		// Nothing from someone on either side of a block.
-		if ( buddynext_service( 'blocks' )->is_blocked( $owner_id, $user_id ) ) {
-			return;
-		}
-
+		// NotificationService::create() refuses a sender hidden from the owner (a block either way included).
 		// Once per person per item, for good: taking a favourite back and adding it
 		// again must not ping the owner again. The rule post reactions follow.
 		if ( \BuddyNext\Notifications\NotificationListener::reaction_already_notified( $owner_id, "mvs_fav_{$media_id}", $user_id ) ) {
@@ -4430,12 +4426,7 @@ class WPMediaVerseBridge {
 		if ( $commenter <= 0 || $owner_id <= 0 || $owner_id === $commenter ) {
 			return;
 		}
-		$blocks = function_exists( 'buddynext_service' ) ? buddynext_service( 'blocks' ) : null;
-		if ( is_object( $blocks ) && method_exists( $blocks, 'has_blocked' )
-			&& ( $blocks->has_blocked( $owner_id, $commenter ) || $blocks->has_blocked( $commenter, $owner_id ) ) ) {
-			return;
-		}
-
+		// NotificationService::create() refuses a sender hidden from the owner (a block either way included).
 		( new NotificationService() )->create(
 			array(
 				'recipient_id' => $owner_id,
