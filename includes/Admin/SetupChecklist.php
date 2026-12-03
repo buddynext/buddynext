@@ -13,6 +13,7 @@
 namespace BuddyNext\Admin;
 
 use BuddyNext\Core\IconService;
+use BuddyNext\Core\Installer;
 use BuddyNext\Core\PageRouter;
 
 defined( 'ABSPATH' ) || exit;
@@ -418,14 +419,15 @@ final class SetupChecklist {
 	}
 
 	/**
-	 * True once at least one non-archived space exists.
+	 * True once at least one non-archived space exists besides the starter space
+	 * the installer seeds, so a fresh install does not show this step as done.
 	 *
 	 * @return bool
 	 */
 	private static function has_space(): bool {
 		global $wpdb;
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		return (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}bn_spaces WHERE is_archived = 0" ) > 0;
+		return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}bn_spaces WHERE is_archived = 0 AND slug <> %s", Installer::SEEDED_SPACE_SLUG ) ) > 0;
 	}
 
 	/**

@@ -629,7 +629,7 @@
 [data-bn-theme="dark"] .bn-more-menu,
 [data-theme="dark"] .bn-more-menu,
 [data-bx-mode="dark"] .bn-more-menu {
-	box-shadow: 0 4px 16px oklch(0% 0 0 / 0.35);
+	box-shadow: 0 4px 16px oklch(0% 0 none / 0.35);
 }
 
 /* ── Private / suspended profile states ───────────────────────────────────── */

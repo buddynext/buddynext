@@ -1172,8 +1172,6 @@
 	border-color: var(--bn-accent);
 	background: var(--bn-surface);
 }
-.bn-wizard__option[data-selected="false"] { opacity: 0.6; }
-.bn-wizard__option[data-selected="false"]:hover { opacity: 0.9; }
 /* The real input is suppressed; .bn-wizard__option-mark is the only indicator.
    The selector has to carry the type, not just the class: wp-admin's forms.css styles
    `input[type="checkbox"]` (specificity 0,1,1) and `input[type="checkbox"]:disabled`

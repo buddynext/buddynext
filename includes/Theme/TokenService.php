@@ -108,7 +108,7 @@ class TokenService {
 			// search bar the same colour. The hue belongs on the accent (--mvs /
 			// --jetonomy), on badges, and on the edge (*-border), not the surface.
 			'--jetonomy'        => 'var(--bn-jetonomy)',
-			'--jetonomy-bg'     => 'var(--bn-surface, oklch(100% 0 0))',
+			'--jetonomy-bg'     => 'var(--bn-surface, oklch(100% 0 none))',
 			// A border must never resolve to the same value as the fill it sits
 			// on. These two aliased *-bg, so any partner control that took its
 			// background from *-bg AND its border from *-border rendered with no
@@ -122,7 +122,7 @@ class TokenService {
 			// which is the same invisible-edge failure by another route.
 			'--jetonomy-border' => 'var(--bn-jetonomy-border, oklch(88% 0.05 var(--bn-hue-jetonomy, 285)))',
 			'--mvs'             => 'var(--bn-media)',
-			'--mvs-bg'          => 'var(--bn-surface, oklch(100% 0 0))',
+			'--mvs-bg'          => 'var(--bn-surface, oklch(100% 0 none))',
 			'--mvs-border'      => 'var(--bn-media-border, oklch(88% 0.05 var(--bn-hue-media, 175)))',
 
 			// ── Typography — theme.json presets win over v2 defaults ────────
@@ -314,7 +314,7 @@ class TokenService {
 			'--bn-accent-900' => 'color-mix(in oklab, var(--bn-accent-500) 52%, var(--bn-ink))',
 			// Surfaces.
 			'--bn-canvas'     => 'var(--reign-site-body-bg-color, oklch(99% 0.002 var(--bn-hue)))',
-			'--bn-surface'    => 'var(--reign-site-sections-bg-color, oklch(100% 0 0))',
+			'--bn-surface'    => 'var(--reign-site-sections-bg-color, oklch(100% 0 none))',
 			'--bn-sunken'     => 'var(--reign-site-secondary-bg-color, oklch(97% 0.004 var(--bn-hue)))',
 			// Elevated surface — derive from the theme surface so it tracks the
 			// host palette and mode instead of BuddyNext's internal tint.
@@ -362,7 +362,7 @@ class TokenService {
 			// Surfaces — white-box is the card/section, theme-body the page wash,
 			// body-lightcolor the sunken tint.
 			'--bn-canvas'     => 'var(--color-theme-body, oklch(99% 0.002 var(--bn-hue)))',
-			'--bn-surface'    => 'var(--color-theme-white-box, oklch(100% 0 0))',
+			'--bn-surface'    => 'var(--color-theme-white-box, oklch(100% 0 none))',
 			'--bn-sunken'     => 'var(--global-body-lightcolor, oklch(97% 0.004 var(--bn-hue)))',
 			'--bn-raised'     => 'color-mix(in oklab, var(--bn-surface) 94%, var(--bn-ink))',
 			// Borders.

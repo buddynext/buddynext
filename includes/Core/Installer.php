@@ -103,6 +103,13 @@ class Installer {
 	public const SCHEMA_FAILURE_OPTION = 'buddynext_schema_failure';
 
 	/**
+	 * Slug of the starter space seed_default_space() creates on a fresh install.
+	 *
+	 * The Get Started checklist does not count it as the owner's first space.
+	 */
+	public const SEEDED_SPACE_SLUG = 'open-discussion';
+
+	/**
 	 * Holds the schema version a site was on while its data migrations are still owed.
 	 *
 	 * @var string
@@ -4353,7 +4360,7 @@ class Installer {
 			$p . 'bn_spaces',
 			array(
 				'name'         => __( 'Open Discussion', 'buddynext' ),
-				'slug'         => 'open-discussion',
+				'slug'         => self::SEEDED_SPACE_SLUG,
 				'description'  => __( 'A community space for open conversation.', 'buddynext' ),
 				'type'         => 'open',
 				'owner_id'     => $owner,
