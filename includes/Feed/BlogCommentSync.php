@@ -53,6 +53,14 @@ class BlogCommentSync implements ListenerInterface {
 	private static $syncing = false;
 
 	/**
+	 * The post a classic form submission (wp_handle_comment_submission()) is for,
+	 * until its wp_new_comment() starts. 0 = not a classic submission.
+	 *
+	 * @var int
+	 */
+	private static $classic_post = 0;
+
+	/**
 	 * Run a write that must not echo back through the sync handlers, and always lift the guard.
 	 *
 	 * @param callable $write The cross-boundary write.
@@ -82,6 +90,7 @@ class BlogCommentSync implements ListenerInterface {
 		add_action( 'pre_get_comments', array( $this, 'hide_hidden_commenters' ) );
 		wp_cache_add_non_persistent_groups( array( self::REQUEST_CACHE_GROUP ) );
 		add_filter( 'preprocess_comment', array( $this, 'unthread_hidden_parent' ) );
+		add_action( 'pre_comment_on_post', array( $this, 'mark_classic_submission' ) );
 		add_filter( 'pre_comment_approved', array( $this, 'guard_post_comment' ), 10, 2 );
 	}
 
@@ -142,16 +151,34 @@ class BlogCommentSync implements ListenerInterface {
 	}
 
 	/**
-	 * A reply to a comment whose author is hidden from the replier posts as a
-	 * top-level comment, the way a reply to a parent that is not there posts.
+	 * Note that a classic form submission (wp-comments-post.php) is under way.
 	 *
-	 * Refusing it would tell the member a hidden account exists. A block is
-	 * still refused, by guard_post_comment().
+	 * @param int $post_id Post being commented on.
+	 * @return void
+	 */
+	public function mark_classic_submission( $post_id ): void {
+		self::$classic_post = (int) $post_id;
+	}
+
+	/**
+	 * A reply to a comment whose author is hidden from the replier answers the
+	 * way a reply to a missing parent does on that path, so it never tells the
+	 * member a hidden account exists.
+	 *
+	 * Over REST (and any direct wp_new_comment()) a missing parent posts, so the
+	 * reply posts unthreaded. The classic form refuses a missing parent before
+	 * this filter, so there guard_post_comment() gives the same refusal. A block
+	 * is refused as a block on both.
 	 *
 	 * @param array $commentdata Comment data.
 	 * @return array
 	 */
 	public function unthread_hidden_parent( $commentdata ) {
+		$classic            = self::$classic_post > 0 && (int) ( $commentdata['comment_post_ID'] ?? 0 ) === self::$classic_post;
+		self::$classic_post = 0;
+		if ( $classic ) {
+			return $commentdata;
+		}
 		$user_id = (int) ( $commentdata['user_id'] ?? 0 );
 		$parent  = get_comment( (int) ( $commentdata['comment_parent'] ?? 0 ) );
 		if ( self::$syncing || $user_id <= 0 || ! $parent instanceof \WP_Comment || (int) $parent->user_id <= 0 || (int) $parent->user_id === $user_id
@@ -195,7 +222,15 @@ class BlogCommentSync implements ListenerInterface {
 		// A reply also answers to its parent comment's author, as on the card thread.
 		$parent        = get_comment( (int) ( $commentdata['comment_parent'] ?? 0 ) );
 		$parent_author = $parent instanceof \WP_Comment ? (int) $parent->user_id : 0;
-		if ( $parent_author > 0 && $parent_author !== $user_id && \BuddyNext\Moderation\InteractionGuard::refuses_author( $user_id, $parent_author ) ) {
+		$refusal       = $parent_author > 0 && $parent_author !== $user_id ? \BuddyNext\Moderation\InteractionGuard::author_refusal( $user_id, $parent_author ) : null;
+		if ( $refusal instanceof \WP_Error && 'object_not_found' === $refusal->get_error_code() ) {
+			// Only the classic form gets here (other paths unthread first): answer exactly as core does a missing parent.
+			/** This action is documented in wp-includes/comment.php */
+			do_action( 'comment_reply_to_unapproved_comment', $post_id, (int) $parent->comment_ID );
+			// Core's own string from core's catalogue, so it reads and translates exactly as core's refusal.
+			return new \WP_Error( 'comment_reply_to_unapproved_comment', translate( 'Sorry, replies to unapproved comments are not allowed.', 'default' ), 403 ); // phpcs:ignore WordPress.WP.I18n.LowLevelTranslationFunction -- core's string, core's domain.
+		}
+		if ( $refusal instanceof \WP_Error ) {
 			return new \WP_Error( 'forbidden', __( 'You cannot interact with this content.', 'buddynext' ), array( 'status' => 403 ) );
 		}
 
