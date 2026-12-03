@@ -429,6 +429,16 @@ py_gate bin/check-directive-paths.py "a directive is bound to an expression — 
 section "Client IP reader"
 py_gate bin/check-client-ip.py "the client address is read outside SafeguardService::client_ip() - see above"
 
+# Member visibility has one owner (1.3.1). Only the files listed in the script may query
+# the block table, the suspension table or the shadow-ban meta key; every other surface
+# asks PrivacyService, so blocks, suspensions and shadow bans cannot drift apart again.
+section "Visibility SQL owners"
+if bin/check-visibility-sql-owners.sh; then
+	:
+else
+	fail "raw block / suspension / shadow-ban SQL outside its owners - ask PrivacyService"
+fi
+
 # ensure_recurring() is ( $hook, $first, $interval, $group ) since 1.3.0. A caller left on
 # the old ( $hook, $interval ) order fataled every scheduling request (ArgumentCountError),
 # and a swapped pair schedules the first run decades away; PHPStan sees neither.
