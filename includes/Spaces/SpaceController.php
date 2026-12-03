@@ -3127,7 +3127,9 @@ class SpaceController extends BaseRestController {
 			if ( in_array( $result->get_error_code(), array( 'already_member', 'already_invited' ), true ) ) {
 				return buddynext_can( $inviter_id, 'buddynext-moderation/review-queue' ) ? $result : $this->invite_not_sent();
 			}
-			$this->merge_error_data( $result, array( 'status' => 403 ) );
+			// 403 unless the service named its own status (404 member not found).
+			$data = $result->get_error_data();
+			$this->merge_error_data( $result, array( 'status' => is_array( $data ) && isset( $data['status'] ) ? (int) $data['status'] : 403 ) );
 			return $result;
 		}
 
