@@ -508,6 +508,9 @@ class NotificationService {
 			if ( null !== $existing ) {
 				$existing_id = (int) $existing['id'];
 				$sender_id   = (int) ( $data['sender_id'] ?? 0 );
+				// The merged row points at the newest event's object, so its link opens what
+				// just happened; a key that never changes object leaves it as it was.
+				$object_id = (int) ( $data['object_id'] ?? 0 );
 
 				if ( $sender_id > 0 && GroupedItems::is_people_row( $type, $data ) ) {
 					// "X and N others" counts people: the row keeps who did what, and the
@@ -523,11 +526,13 @@ class NotificationService {
 					$updated = $wpdb->query(
 						$wpdb->prepare(
 							"UPDATE {$wpdb->prefix}bn_notifications
-							 SET sender_id = %d, group_count = %d, data = %s, created_at = UTC_TIMESTAMP()
+							 SET sender_id = %d, group_count = %d, data = %s, object_id = IF( %d > 0, %d, object_id ), created_at = UTC_TIMESTAMP()
 							 WHERE id = %d",
 							$sender_id,
 							GroupedItems::people( $stored ),
 							(string) wp_json_encode( $stored ),
+							$object_id,
+							$object_id,
 							$existing_id
 						)
 					);
@@ -537,9 +542,11 @@ class NotificationService {
 					$updated = $wpdb->query(
 						$wpdb->prepare(
 							"UPDATE {$wpdb->prefix}bn_notifications
-							 SET sender_id = %d, group_count = group_count + 1, created_at = UTC_TIMESTAMP()
+							 SET sender_id = %d, group_count = group_count + 1, object_id = IF( %d > 0, %d, object_id ), created_at = UTC_TIMESTAMP()
 							 WHERE id = %d",
 							$sender_id,
+							$object_id,
+							$object_id,
 							$existing_id
 						)
 					);
@@ -647,8 +654,11 @@ class NotificationService {
 	}
 
 	/**
-	 * Mark a single notification as read.
+	 * Mark a notification as read, with the unread rows it is shown grouped with.
 	 *
+	 * The list folds unread rows of one type about one object into a single entry
+	 * ("8 people reacted", see group_page()); reading that entry reads all of them, so
+	 * the badge drops by the group, from every door (row, button, REST, the app).
 	 * Only the recipient may mark their own notifications as read.
 	 *
 	 * @param int $notif_id    Notification ID.
@@ -684,6 +694,22 @@ class NotificationService {
 			array( '%d' ),
 			array( '%d' )
 		);
+
+		// Its group: the same key group_page() folds on (type, object, unread).
+		$object_id = (int) $row['object_id'];
+		if ( 0 === (int) $row['is_read'] && $object_id > 0 && ! in_array( (string) $row['type'], self::ungroupable_types(), true ) ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- recipient-scoped, on the bell index.
+			$wpdb->query(
+				$wpdb->prepare(
+					"UPDATE {$wpdb->prefix}bn_notifications SET is_read = 1
+					 WHERE recipient_id = %d AND is_read = 0 AND in_app = 1 AND type = %s AND object_type <=> %s AND object_id = %d",
+					$user_id,
+					(string) $row['type'],
+					$row['object_type'],
+					$object_id
+				)
+			);
+		}
 
 		$this->forget_counts( $user_id );
 
@@ -1119,7 +1145,7 @@ class NotificationService {
 	 * @param int         $user_id  Recipient user ID.
 	 * @param string|null $cursor   Opaque keyset cursor from a previous page, or null for the first page.
 	 * @param int         $per_page Page size (capped at 50).
-	 * @param string      $filter   Filter slug ('all', 'unread', or a notification type).
+	 * @param string      $filter   Filter slug: 'all', 'unread', 'read', or an inbox tab key (TAB_TYPES / SOURCE_TABS).
 	 * @param int|null    $offset   Row offset; when non-null, pages by LIMIT/OFFSET instead of by cursor.
 	 * @param string|null $since    Only items created strictly after this timestamp (any strtotime-parseable value), or null.
 	 * @return array{items:array<int,array<string,mixed>>,next_cursor:string|null} Hydrated rows and the cursor for the next page (null when none/offset mode).
@@ -1269,18 +1295,7 @@ class NotificationService {
 	 * @return array<int,array<string,mixed>>
 	 */
 	private function group_page( array $items ): array {
-		/**
-		 * Notification types that must NEVER collapse.
-		 *
-		 * A type belongs here when each occurrence is individually actionable or
-		 * individually meaningful - a direct message is not "3 messages", it is
-		 * three things you have to read.
-		 *
-		 * @since 1.1.6
-		 *
-		 * @param string[] $types Type slugs excluded from grouping.
-		 */
-		$ungroupable = (array) apply_filters( 'buddynext_notification_ungroupable_types', array() );
+		$ungroupable = self::ungroupable_types();
 
 		$grouped = array();
 		$index   = array();
@@ -1329,6 +1344,26 @@ class NotificationService {
 		}
 
 		return $grouped;
+	}
+
+	/**
+	 * Notification types that never fold into a group, in the list or in mark-read.
+	 *
+	 * @return string[]
+	 */
+	private static function ungroupable_types(): array {
+		/**
+		 * Notification types that must NEVER collapse.
+		 *
+		 * A type belongs here when each occurrence is individually actionable or
+		 * individually meaningful - a direct message is not "3 messages", it is
+		 * three things you have to read.
+		 *
+		 * @since 1.1.6
+		 *
+		 * @param string[] $types Type slugs excluded from grouping.
+		 */
+		return (array) apply_filters( 'buddynext_notification_ungroupable_types', array() );
 	}
 
 	/**
@@ -1417,9 +1452,9 @@ class NotificationService {
 	 * Shared by the inbox template and PageRouter, which must know BEFORE any
 	 * output whether /notifications/page/N/ is past the end (a real 404).
 	 *
-	 * All and Unread page in SQL and count with count_for_user(). A type tab
-	 * cannot push its type set through the count, so it reads one bounded batch
-	 * (200, newest first) and filters in PHP; type tabs are small.
+	 * Every tab pages in SQL (its type set is part of the WHERE) and counts with
+	 * count_for_user(), so an old mention is still under Mentions however many newer
+	 * notifications of other types arrived after it.
 	 *
 	 * @param int    $user_id Inbox owner.
 	 * @param string $filter  Tab key; anything not in inbox_filters() reads as 'all'.
@@ -1433,23 +1468,10 @@ class NotificationService {
 		$offset = ( $page - 1 ) * self::INBOX_PER_PAGE;
 		$items  = array();
 
-		if ( ! in_array( $filter, array( 'all', 'unread' ), true ) ) {
-			$listed  = $this->list_for_user( $user_id, null, 200, 'all', 0 );
-			$matched = array_values(
-				array_filter(
-					$listed['items'] ?? array(),
-					static fn( array $item ): bool => self::tab_of_type( (string) ( $item['type'] ?? '' ) ) === $filter
-				)
-			);
-			$total   = count( $matched );
-			$items   = array_slice( $matched, $offset, self::INBOX_PER_PAGE );
-		} else {
-			$read_state = 'unread' === $filter ? 'unread' : 'all';
-			$total      = $this->count_for_user( $user_id, $read_state );
-			if ( $rows ) {
-				$listed = $this->list_for_user( $user_id, null, self::INBOX_PER_PAGE, $read_state, $offset );
-				$items  = $listed['items'] ?? array();
-			}
+		$total = $this->count_for_user( $user_id, $filter );
+		if ( $rows ) {
+			$listed = $this->list_for_user( $user_id, null, self::INBOX_PER_PAGE, $filter, $offset );
+			$items  = $listed['items'] ?? array();
 		}
 
 		return array(
@@ -1468,7 +1490,7 @@ class NotificationService {
 	 * 'read' run an indexed COUNT. Powers the notifications index tab totals.
 	 *
 	 * @param int    $user_id Recipient user ID.
-	 * @param string $filter  Read-state filter: 'all', 'unread', 'read'.
+	 * @param string $filter  'all', 'unread', 'read', or an inbox tab key.
 	 * @return int
 	 */
 	public function count_for_user( int $user_id, string $filter = 'all' ): int {
@@ -1489,8 +1511,15 @@ class NotificationService {
 		);
 		// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 
-		// 'all' holds the unread rows the bell hides; 'read' holds none of them.
-		return 'all' === $filter ? max( 0, $total - count( $this->hidden_unread( $user_id ) ) ) : $total;
+		// 'all' holds the unread rows the bell hides, a tab the ones of its types; 'read' holds none.
+		if ( 'read' === $filter ) {
+			return $total;
+		}
+		$hidden = $this->hidden_unread( $user_id );
+		if ( 'all' !== $filter ) {
+			$hidden = array_filter( $hidden, static fn( array $row ): bool => self::tab_of_type( $row['type'] ) === $filter );
+		}
+		return max( 0, $total - count( $hidden ) );
 	}
 
 	/**
@@ -1606,23 +1635,30 @@ class NotificationService {
 	}
 
 	/**
-	 * Build the read-state WHERE fragment for a filter slug.
+	 * Build the WHERE fragment for a filter slug: a read state or an inbox tab.
 	 *
-	 * Returns a fragment prefixed with AND (or empty for 'all') containing only
-	 * a literal is_read condition — no user data, safe to interpolate.
+	 * Returns a fragment prefixed with AND holding only literals from this class
+	 * (is_read, the tab's type list or source prefix), never request data, so it is
+	 * safe to interpolate. An unknown slug reads as 'all'.
 	 *
-	 * @param string $filter Read-state filter: 'all', 'unread', 'read'.
+	 * @param string $filter 'all', 'unread', 'read', or a TAB_TYPES / SOURCE_TABS key.
 	 * @return string
 	 */
 	private function filter_where( string $filter ): string {
-		switch ( $filter ) {
-			case 'unread':
-				return 'AND is_read = 0' . $this->bell_rows_sql();
-			case 'read':
-				return 'AND is_read = 1' . $this->bell_rows_sql();
-			default:
-				return $this->bell_rows_sql();
+		if ( 'unread' === $filter ) {
+			return 'AND is_read = 0' . $this->bell_rows_sql();
 		}
+		if ( 'read' === $filter ) {
+			return 'AND is_read = 1' . $this->bell_rows_sql();
+		}
+		if ( isset( self::TAB_TYPES[ $filter ] ) ) {
+			return " AND type IN ('" . implode( "','", array_map( 'esc_sql', self::TAB_TYPES[ $filter ] ) ) . "')" . $this->bell_rows_sql();
+		}
+		if ( isset( self::SOURCE_TABS[ $filter ] ) ) {
+			global $wpdb;
+			return " AND type LIKE '" . esc_sql( $wpdb->esc_like( self::SOURCE_TABS[ $filter ] . '.' ) ) . "%'" . $this->bell_rows_sql();
+		}
+		return $this->bell_rows_sql();
 	}
 
 	/**

@@ -321,6 +321,17 @@ class NotificationMessageService {
 				$space_name = $space_id > 0
 					? $this->resolve_space_name( $space_id )
 					: $this->resolve_space_for_post( $object_id );
+				// One person, several posts merged into the row: count the posts, not people.
+				$posts = count( array_filter( (array) ( $data['items'] ?? array() ), static fn( $item ): bool => is_array( $item ) && 'post' === (string) ( $item['t'] ?? '' ) ) );
+				if ( $posts > 1 ) {
+					return sprintf(
+						/* translators: 1: actor display name, 2: number of posts, 3: space name. */
+						_n( '%1$s posted %2$d new post in %3$s.', '%1$s posted %2$d new posts in %3$s.', $posts, 'buddynext' ),
+						$actor_name,
+						$posts,
+						$space_name
+					);
+				}
 				if ( 'event' === $this->post_type_of( $object_id ) ) {
 					return sprintf(
 						/* translators: 1: actor display name, 2: space name. */

@@ -87,6 +87,17 @@ function syncGroupUnreadLabels() {
 }
 
 /**
+ * How many unread notifications reading this row clears: a grouped entry stands
+ * for every unread row folded into it, and the server reads them all with it.
+ *
+ * @param {Element|null} row Notification row.
+ * @return {number} At least 1.
+ */
+function readWeight( row ) {
+	return row ? Math.max( 1, parseInt( row.dataset.notifGroupSize, 10 ) || 1 ) : 1;
+}
+
+/**
  * Take deleted rows off the "This week" notifications figure.
  *
  * That figure counts notifications received in the last seven days, so only a
@@ -314,9 +325,9 @@ const notificationsStore = store( 'buddynext/notifications', {
 				if ( pulse ) { pulse.hidden = true; }
 				row.classList.remove( 'bn-notif-row--unread' );
 				if ( ctx && ctx.unreadCount > 0 ) {
-					ctx.unreadCount = ctx.unreadCount - 1;
+					ctx.unreadCount = Math.max( 0, ctx.unreadCount - readWeight( row ) );
 				}
-				adjustUnreadTabBadges( ctx, -1, row.dataset.notifType );
+				adjustUnreadTabBadges( ctx, -readWeight( row ), row.dataset.notifType );
 			}
 
 			try {
@@ -337,7 +348,7 @@ const notificationsStore = store( 'buddynext/notifications', {
 					if ( ctx ) {
 						ctx.unreadCount = previous;
 					}
-					adjustUnreadTabBadges( ctx, 1, row ? row.dataset.notifType : '' );
+					adjustUnreadTabBadges( ctx, readWeight( row ), row ? row.dataset.notifType : '' );
 				}
 				toastRestError( e, t( 'markReadFailed', 'Could not mark this notification as read.' ) );
 				return;
@@ -364,9 +375,9 @@ const notificationsStore = store( 'buddynext/notifications', {
 				if ( pulse ) { pulse.hidden = true; }
 				row.classList.remove( 'bn-notif-row--unread' );
 				if ( ctx && ctx.unreadCount > 0 ) {
-					ctx.unreadCount = ctx.unreadCount - 1;
+					ctx.unreadCount = Math.max( 0, ctx.unreadCount - readWeight( row ) );
 				}
-				adjustUnreadTabBadges( ctx, -1, row.dataset.notifType );
+				adjustUnreadTabBadges( ctx, -readWeight( row ), row.dataset.notifType );
 				if ( btn ) {
 					var parent = btn.parentElement;
 					btn.remove();
@@ -391,7 +402,7 @@ const notificationsStore = store( 'buddynext/notifications', {
 					ctx.unreadCount = previous;
 				}
 				if ( wasUnread ) {
-					adjustUnreadTabBadges( ctx, 1, row ? row.dataset.notifType : '' );
+					adjustUnreadTabBadges( ctx, readWeight( row ), row ? row.dataset.notifType : '' );
 				}
 				toastRestError( e, t( 'markReadFailed', 'Could not mark this notification as read.' ) );
 			}
@@ -630,8 +641,8 @@ const notificationsStore = store( 'buddynext/notifications', {
 						restFetch( '/' + notifId + '/read', { base: ctx.restUrl, nonce: ctx.nonce, method: 'POST', toastOnError: false } );
 						if ( row.classList.contains( 'bn-notif-row--unread' ) ) {
 							row.classList.remove( 'bn-notif-row--unread' );
-							if ( ctx.unreadCount > 0 ) { ctx.unreadCount = ctx.unreadCount - 1; }
-							adjustUnreadTabBadges( ctx, -1, row.dataset.notifType );
+							if ( ctx.unreadCount > 0 ) { ctx.unreadCount = Math.max( 0, ctx.unreadCount - readWeight( row ) ); }
+							adjustUnreadTabBadges( ctx, -readWeight( row ), row.dataset.notifType );
 						}
 					}
 					toast( t( 'inviteAccepted', 'Invitation accepted: you have joined the space.' ), 'success' );
@@ -681,8 +692,8 @@ const notificationsStore = store( 'buddynext/notifications', {
 					if ( notifId ) {
 						restFetch( '/' + notifId + '/read', { base: ctx.restUrl, nonce: ctx.nonce, method: 'POST', toastOnError: false } );
 						if ( row.classList.contains( 'bn-notif-row--unread' ) && ctx.unreadCount > 0 ) {
-							ctx.unreadCount = ctx.unreadCount - 1;
-							adjustUnreadTabBadges( ctx, -1, row.dataset.notifType );
+							ctx.unreadCount = Math.max( 0, ctx.unreadCount - readWeight( row ) );
+							adjustUnreadTabBadges( ctx, -readWeight( row ), row.dataset.notifType );
 						}
 					}
 					toast( t( 'inviteDeclined', 'Invitation declined.' ), 'info' );
@@ -713,7 +724,7 @@ const notificationsStore = store( 'buddynext/notifications', {
 					toastOnError: false,
 				} );
 				if ( ctx.unreadCount > 0 ) {
-					ctx.unreadCount = ctx.unreadCount - 1;
+					ctx.unreadCount = Math.max( 0, ctx.unreadCount - readWeight( event.target.closest( '.bn-notif-row' ) ) );
 				}
 			} catch ( _e ) {
 				// Swallow — navigation will still occur. Worst case the

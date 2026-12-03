@@ -1594,7 +1594,7 @@ class NotificationListener implements ListenerInterface {
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber
 		$existing_rows = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT recipient_id, id, in_app FROM {$wpdb->prefix}bn_notifications
+				"SELECT recipient_id, id, in_app, sender_id, data FROM {$wpdb->prefix}bn_notifications
 				 WHERE group_key IN ( {$key_ph} ) AND is_read = 0
 				   AND created_at >= UTC_TIMESTAMP() - INTERVAL 24 HOUR",
 				array_values( $group_keys )
@@ -1602,28 +1602,38 @@ class NotificationListener implements ListenerInterface {
 			ARRAY_A
 		);
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber
+		// The merged row keeps who posted which post (GroupedItems, as create() does for
+		// people rows), so it can say "X posted 2 new posts" for one person and
+		// "X and 1 other posted" only for real others. Members share a history, so rows
+		// are updated per distinct resulting data, usually one statement per batch.
+		$merged = array();
 		foreach ( (array) $existing_rows as $row ) {
 			// A row on the other side of the bell stands alone, as in create().
 			if ( isset( $bell_off[ (int) $row['recipient_id'] ] ) !== ! (int) $row['in_app'] ) {
 				continue;
 			}
 			$existing[ (int) $row['recipient_id'] ] = (int) $row['id'];
+
+			$stored                    = GroupedItems::add( (array) json_decode( (string) $row['data'], true ), (int) $row['sender_id'], $author_id, 'post', $post_id );
+			$json                      = (string) wp_json_encode( $stored );
+			$merged[ $json ]['people'] = GroupedItems::people( $stored );
+			$merged[ $json ]['ids'][]  = (int) $row['id'];
 		}
 
 		$now     = current_time( 'mysql', true );
 		$new_ids = array();
 
-		// Merge: bump group_count on existing unread rows, in chunks.
-		if ( ! empty( $existing ) ) {
-			foreach ( array_chunk( array_values( $existing ), 100 ) as $chunk ) {
+		// Merge: the row now points at the newest post (its link and its time), in chunks.
+		foreach ( $merged as $json => $group ) {
+			foreach ( array_chunk( $group['ids'], 100 ) as $chunk ) {
 				$id_ph = implode( ', ', array_fill( 0, count( $chunk ), '%d' ) );
 				// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber
 				$wpdb->query(
 					$wpdb->prepare(
 						"UPDATE {$wpdb->prefix}bn_notifications
-						 SET sender_id = %d, group_count = group_count + 1, created_at = %s
+						 SET sender_id = %d, object_id = %d, group_count = %d, data = %s, created_at = %s
 						 WHERE id IN ( {$id_ph} )",
-						array_merge( array( $author_id, $now ), $chunk )
+						array_merge( array( $author_id, $post_id, $group['people'], $json, $now ), $chunk )
 					)
 				);
 				// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber
@@ -1632,14 +1642,15 @@ class NotificationListener implements ListenerInterface {
 
 		// Insert: bulk-create rows for new recipients, in chunks.
 		$new_recipient_ids = array_values( array_diff( $recipient_ids, array_keys( $existing ) ) );
+		$first_item        = (string) wp_json_encode( GroupedItems::add( array(), 0, $author_id, 'post', $post_id ) );
 		if ( ! empty( $new_recipient_ids ) ) {
 			foreach ( array_chunk( $new_recipient_ids, 100 ) as $chunk ) {
 				$row_ph = array();
 				$values = array();
 				foreach ( $chunk as $rid ) {
-					// data column is a literal NULL (space posts carry no JSON payload).
-					$row_ph[] = '(%d, %d, %s, %s, %d, %s, %d, NULL, %d, %d, %s)';
-					array_push( $values, $rid, $author_id, 'bn.space_new_post', 'post', $post_id, $group_keys[ $rid ], 1, 0, isset( $bell_off[ $rid ] ) ? 0 : 1, $now );
+					// data starts the row's list of who posted what (see the merge above).
+					$row_ph[] = '(%d, %d, %s, %s, %d, %s, %d, %s, %d, %d, %s)';
+					array_push( $values, $rid, $author_id, 'bn.space_new_post', 'post', $post_id, $group_keys[ $rid ], 1, $first_item, 0, isset( $bell_off[ $rid ] ) ? 0 : 1, $now );
 				}
 				$rows_sql = implode( ', ', $row_ph );
 				// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber

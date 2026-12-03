@@ -46,7 +46,8 @@ class NotificationController extends BaseRestController {
 				'args'                => array(
 					'filter'   => array(
 						'type'              => 'string',
-						'enum'              => array( 'all', 'unread', 'read' ),
+						// Read states plus the notifications page's tabs, paged in SQL like All.
+						'enum'              => array_merge( array( 'all', 'unread', 'read' ), array_keys( NotificationService::TAB_TYPES ), array_keys( NotificationService::SOURCE_TABS ) ),
 						'default'           => 'all',
 						'sanitize_callback' => 'sanitize_key',
 					),
@@ -274,7 +275,7 @@ class NotificationController extends BaseRestController {
 		$cursor   = $request->get_param( 'cursor' ) ? (string) $request->get_param( 'cursor' ) : null;
 		$per_page = min( (int) ( $request->get_param( 'per_page' ) ?? 20 ), 50 );
 
-		// filter: all|unread|read (the app's unread-only tab). offset: page via
+		// filter: all|unread|read or a tab key (mention, reaction, ...). offset: page via
 		// LIMIT/OFFSET as an alternative to keyset cursor paging. Both are already
 		// supported by the service; they were simply never wired through here.
 		$filter = (string) ( $request->get_param( 'filter' ) ?? 'all' );
