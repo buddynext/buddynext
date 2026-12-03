@@ -288,4 +288,35 @@ class HandleEmailDefaultTest extends \WP_UnitTestCase {
 		$this->assertNull( Handle::resolve( $legacy ) );
 		$this->assertFalse( PageRouter::is_slug_available( $legacy, (int) self::factory()->user->create() ) );
 	}
+
+	public function test_upgrade_falls_back_to_the_default_when_a_pre_116_handle_is_taken(): void {
+		$id     = $this->make( 'late.taken131@example.com', array( 'display_name' => 'Late Taken' ) );
+		$legacy = $this->legacy_nicename( $id );
+		update_user_meta( $id, 'bn_profile_slug', 'taken-pick131' );
+		self::factory()->user->create( array( 'user_nicename' => 'taken-pick131' ) );
+
+		$this->run_upgrade();
+
+		$nicename = get_userdata( $id )->user_nicename;
+		$this->assertNotSame( $legacy, $nicename );
+		$this->assertFalse( Handle::is_email_derived( $nicename, 'late.taken131@example.com', 'late.taken131@example.com' ) );
+		$this->assertNull( Handle::resolve( $legacy ) );
+	}
+
+	public function test_a_refused_display_name_write_is_a_skip_not_a_change(): void {
+		global $wpdb;
+		$id = (int) self::factory()->user->create( array( 'user_login' => 'refused131' ) );
+		$wpdb->update( $wpdb->users, array( 'display_name' => 'refused131@example.com' ), array( 'ID' => $id ) );
+		clean_user_cache( $id );
+		// A nicename over 50 characters makes core refuse the update.
+		$refuse = static fn() => str_repeat( 'x', 60 );
+		add_filter( 'pre_user_nicename', $refuse );
+
+		$out = ( new HandleRepair() )->rename_email_shaped( $id - 1 );
+
+		remove_filter( 'pre_user_nicename', $refuse );
+		$this->assertSame( array( $id ), array_column( $out['skips'], 'id' ) );
+		$this->assertNotContains( $id, array_column( $out['changes'], 'id' ) );
+		$this->assertSame( 'refused131@example.com', get_userdata( $id )->display_name );
+	}
 }

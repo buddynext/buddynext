@@ -379,13 +379,24 @@ final class HandleRepair {
 				$this->move_handle( $user, $dry_run, $out );
 			}
 			if ( $email_name && is_email( trim( (string) $user->display_name ) ) ) {
+				$to = 'a name or the handle';
 				if ( ! $dry_run ) {
-					Handle::hide_email_name( $user_id );
+					$fresh = Handle::hide_email_name( $user_id ) ? get_userdata( $user_id ) : false;
+					if ( ! $fresh instanceof \WP_User ) {
+						// Refused write, or the member was deleted mid-batch.
+						$out['skips'][] = array(
+							'id'     => $user_id,
+							'from'   => 'display name (an email address)',
+							'reason' => __( 'The display name could not be replaced.', 'buddynext' ),
+						);
+						continue;
+					}
+					$to = (string) $fresh->display_name;
 				}
 				$out['changes'][] = array(
 					'id'   => $user_id,
 					'from' => 'display name (an email address)',
-					'to'   => $dry_run ? 'a name or the handle' : (string) get_userdata( $user_id )->display_name,
+					'to'   => $to,
 				);
 			}
 			if ( count( $out['changes'] ) >= self::RENAME_BATCH || microtime( true ) - $started >= self::TIME_BUDGET ) {
@@ -418,6 +429,10 @@ final class HandleRepair {
 		}
 		if ( ! $dry_run ) {
 			$result = '' === $custom ? Handle::apply_default( $user_id, $to ) : Handle::set( $user_id, $custom, true );
+			if ( is_wp_error( $result ) && '' !== $custom ) {
+				// The chosen handle is taken, reserved or no longer valid: never leave the address-built one.
+				$result = Handle::apply_default( $user_id, Handle::default_for( $user ) );
+			}
 			if ( is_wp_error( $result ) ) {
 				$out['skips'][] = array(
 					'id'     => $user_id,
