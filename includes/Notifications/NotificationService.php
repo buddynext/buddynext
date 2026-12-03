@@ -114,7 +114,7 @@ class NotificationService {
 	private const CACHE_TTL = 30;
 
 	/**
-	 * Unread rows checked against the bell's visibility rule when counting (see hidden_unread()).
+	 * Rows of each read state checked against the bell's visibility rule when counting (see hidden_rows()).
 	 */
 	public const HIDDEN_WINDOW = 100;
 
@@ -139,25 +139,28 @@ class NotificationService {
 		wp_cache_delete( "unread_by_type_{$user_id}", self::CACHE_GROUP );
 		wp_cache_delete( "unseen_{$user_id}", self::CACHE_GROUP );
 		wp_cache_delete( "hidden_unread_{$user_id}", self::CACHE_GROUP );
+		wp_cache_delete( "hidden_read_{$user_id}", self::CACHE_GROUP );
 	}
 
 	/**
-	 * The newest unread rows that the bell's list hides from this member.
+	 * The newest rows of one read state that the bell's list hides from this member.
 	 *
 	 * The list drops rows in PHP, not SQL: a partner's visibility rule (a removed job, a withdrawn application, a
 	 * blocked author), an object proved gone, a merged Space-post row whose posts were all deleted or held. The
 	 * SQL counts would still count them, so this runs that same rule (filter_resolvable(), the one the list uses)
-	 * over a bounded window of the newest unread rows, one query, and reports what it dropped. Cached with the
-	 * other counts and cleared with them (see forget_counts()).
+	 * over a bounded window of the newest rows of that state, one query, and reports what it dropped. Unread
+	 * feeds the bell and Unread; both states feed All and Read. Cached with the other counts and cleared with
+	 * them (see forget_counts()).
 	 *
-	 * ponytail: only the newest HIDDEN_WINDOW unread rows are checked; a member with more unread hidden rows
-	 * than that can see a count slightly high until they read some. Raise the constant if that ever matters.
+	 * shortcut: only the newest HIDDEN_WINDOW rows of each state are checked; a member with more hidden rows
+	 * than that sees a total slightly high. Raise the constant if that ever matters.
 	 *
-	 * @param int $user_id Recipient.
+	 * @param int  $user_id Recipient.
+	 * @param bool $read    True for read rows, false for unread.
 	 * @return array<int,array{type:string,created_at:string}> Hidden row id => its type and time.
 	 */
-	private function hidden_unread( int $user_id ): array {
-		$cache_key = "hidden_unread_{$user_id}";
+	private function hidden_rows( int $user_id, bool $read = false ): array {
+		$cache_key = ( $read ? 'hidden_read_' : 'hidden_unread_' ) . $user_id;
 		$cached    = wp_cache_get( $cache_key, self::CACHE_GROUP );
 		if ( is_array( $cached ) ) {
 			return $cached;
@@ -169,8 +172,9 @@ class NotificationService {
 		$rows = (array) $wpdb->get_results(
 			$wpdb->prepare(
 				"SELECT * FROM {$wpdb->prefix}bn_notifications
-				 WHERE recipient_id = %d AND is_read = 0" . $this->bell_rows_sql( $user_id ) . ' ORDER BY created_at DESC, id DESC LIMIT %d', // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- fixed literals from bell_rows_sql().
+				 WHERE recipient_id = %d AND is_read = %d" . $this->bell_rows_sql( $user_id ) . ' ORDER BY created_at DESC, id DESC LIMIT %d', // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- fixed literals from bell_rows_sql().
 				$user_id,
+				$read ? 1 : 0,
 				self::HIDDEN_WINDOW
 			),
 			ARRAY_A
@@ -507,7 +511,7 @@ class NotificationService {
 	 * pages, the same rule hide_hidden_senders() applies to a page. Moderation
 	 * notices, notices with no sender and grouped rows pass: a grouped row is shown
 	 * while any of its senders is visible, and one with none left is subtracted by
-	 * hidden_unread().
+	 * hidden_rows().
 	 *
 	 * @param int $user_id Recipient.
 	 * @return string " AND (...)", or '' for staff.
@@ -1191,7 +1195,7 @@ class NotificationService {
 		);
 
 		// What the bell's list would drop (a partner hides the row) is not news either.
-		$count = max( 0, $count - count( $this->hidden_unread( $user_id ) ) );
+		$count = max( 0, $count - count( $this->hidden_rows( $user_id ) ) );
 
 		wp_cache_set( $cache_key, $count, self::CACHE_GROUP, self::CACHE_TTL );
 
@@ -1267,7 +1271,7 @@ class NotificationService {
 
 		$count -= count(
 			array_filter(
-				$this->hidden_unread( $user_id ),
+				$this->hidden_rows( $user_id ),
 				static fn( array $row ): bool => $row['created_at'] > $last_seen
 			)
 		);
@@ -1708,11 +1712,12 @@ class NotificationService {
 		);
 		// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 
-		// 'all' holds the unread rows the bell hides, a tab the ones of its types; 'read' holds none.
+		// Subtract the rows the list drops: read ones for 'read'; both states for 'all' and a tab (its types only).
+		$hidden = $this->hidden_rows( $user_id, true );
 		if ( 'read' === $filter ) {
-			return $total;
+			return max( 0, $total - count( $hidden ) );
 		}
-		$hidden = $this->hidden_unread( $user_id );
+		$hidden += $this->hidden_rows( $user_id );
 		if ( 'all' !== $filter ) {
 			$hidden = array_filter( $hidden, static fn( array $row ): bool => self::tab_of_type( $row['type'] ) === $filter );
 		}
@@ -1777,7 +1782,7 @@ class NotificationService {
 		foreach ( (array) $rows as $row ) {
 			$counts[ (string) $row['type'] ] = (int) $row['cnt'];
 		}
-		foreach ( $this->hidden_unread( $user_id ) as $row ) {
+		foreach ( $this->hidden_rows( $user_id ) as $row ) {
 			if ( isset( $counts[ $row['type'] ] ) && --$counts[ $row['type'] ] <= 0 ) {
 				unset( $counts[ $row['type'] ] );
 			}

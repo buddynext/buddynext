@@ -460,6 +460,21 @@ class MemberVisibilityContentMatrixTest extends WP_UnitTestCase {
 		$this->assertSame( $visible, (int) $rows[0]['sender_id'], 'S:notif.grouped re-pointed to the visible sender' );
 		$this->assertSame( 1, (int) $rows[0]['group_count'], 'S:notif.grouped count reduced' );
 		$this->assertSame( 1, $notifications->count_for_user( $owner, 'all' ), 'S:notif.grouped counted once' );
+
+		// A read grouped row whose senders are all hidden is in no total (plan row N4).
+		global $wpdb;
+		$first  = $this->member();
+		$second = $this->member();
+		$react( $first, 'grp_read_hidden', $first );
+		$react( $second, 'grp_read_hidden', $first );
+		update_user_meta( $first, 'bn_shadow_banned', '1' );
+		update_user_meta( $second, 'bn_shadow_banned', '1' );
+		$read_row = (int) $wpdb->get_var( $wpdb->prepare( "SELECT id FROM {$wpdb->prefix}bn_notifications WHERE recipient_id = %d AND group_key = 'grp_read_hidden'", $owner ) );
+		$this->assertTrue( (bool) $notifications->mark_read( $read_row, $owner ) );
+		$notifications->forget_counts_for( array( $owner ) );
+		$this->assertCount( 1, $this->bell( $owner ), 'S:notif.grouped read hidden row not listed' );
+		$this->assertSame( 0, $notifications->count_for_user( $owner, 'read' ), 'S:notif.counts Read matches the list' );
+		$this->assertSame( 1, $notifications->count_for_user( $owner, 'all' ), 'S:notif.counts All matches the list' );
 	}
 
 	/**
