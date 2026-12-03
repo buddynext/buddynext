@@ -213,8 +213,10 @@ final class PrivateCommunity {
 
 		// A member held out of the community (an unverified email, a plan the community requires) is held out of
 		// a partner's pages too: the private community wall is about who may be inside, not only who is signed in.
-		// A plain suspension is not a hold here: this wall guards reading, and a suspension never denies reading.
-		if ( self::is_enabled() && '' !== ( new \BuddyNext\Auth\RestHoldGate() )->hold_page_url() ) {
+		// A suspension counts only on a write (current_member_is_held() reads the real HTTP method): reading
+		// stays open, and a partner write that asks this wall (a Learnomy enrolment, review or lesson
+		// completion) is still refused.
+		if ( self::is_enabled() && ( new \BuddyNext\Auth\RestHoldGate() )->current_member_is_held() ) {
 			return false;
 		}
 

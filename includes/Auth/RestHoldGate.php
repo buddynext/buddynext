@@ -212,7 +212,7 @@ final class RestHoldGate implements ListenerInterface {
 		// who has not finished onboarding should not read partner content either.
 		// An add-on's hold (MemberHold) is a community hold too: partner content
 		// (DMs, media) is community, never account or billing.
-		if ( '' !== $this->hold_page_url() ) {
+		if ( $this->has_community_hold( $user_id ) ) {
 			return true;
 		}
 
@@ -232,27 +232,43 @@ final class RestHoldGate implements ListenerInterface {
 	}
 
 	/**
-	 * The page that clears the current member's community hold, or '' when none applies.
+	 * Whether a community hold applies to the member: an unverified email under "full"
+	 * enforcement, a forced 2FA enrolment, or an add-on's hold. Facts only, never a
+	 * display URL a filter can blank, so the gate cannot fail open.
 	 *
-	 * The same pages the web gates send them to: verify for an unverified email
-	 * under "full" enforcement, account settings for a forced 2FA enrolment, the
-	 * add-on's own page for a MemberHold. A suspension is not a hold here: it
-	 * freezes writes only, and reading stays open (owner decision).
+	 * @param int $user_id Member.
+	 * @return bool
+	 */
+	private function has_community_hold( int $user_id ): bool {
+		return $this->is_unverified_under_full_enforcement( $user_id )
+			|| $this->needs_2fa_enrolment( $user_id )
+			|| null !== MemberHold::get( $user_id );
+	}
+
+	/**
+	 * Where to send the current member to clear their community hold, or '' when none applies.
+	 *
+	 * Only chooses the redirect: whether a hold applies is has_community_hold(). The
+	 * pages are the ones the web gates use (verify, account settings, the add-on's
+	 * page); a filter that blanks one falls back to the auth hub. A suspension is not
+	 * a hold here: it freezes writes only, and reading stays open (owner decision).
 	 *
 	 * @return string
 	 */
 	public function hold_page_url(): string {
 		$user_id = get_current_user_id();
-		if ( $user_id <= 0 || $this->is_site_admin( $user_id ) ) {
+		if ( $user_id <= 0 || $this->is_site_admin( $user_id ) || ! $this->has_community_hold( $user_id ) ) {
 			return '';
 		}
 		if ( $this->is_unverified_under_full_enforcement( $user_id ) ) {
-			return \BuddyNext\Core\PageRouter::verify_url();
+			$url = \BuddyNext\Core\PageRouter::verify_url();
+		} elseif ( $this->needs_2fa_enrolment( $user_id ) ) {
+			$url = \BuddyNext\Core\PageRouter::settings_url( 'account' );
+		} else {
+			$url = (string) ( MemberHold::get( $user_id )['url'] ?? '' );
 		}
-		if ( $this->needs_2fa_enrolment( $user_id ) ) {
-			return \BuddyNext\Core\PageRouter::settings_url( 'account' );
-		}
-		return (string) ( MemberHold::get( $user_id )['url'] ?? '' );
+
+		return '' !== $url ? $url : \BuddyNext\Core\PageRouter::auth_url();
 	}
 
 	/**

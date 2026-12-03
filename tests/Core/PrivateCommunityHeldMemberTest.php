@@ -48,17 +48,45 @@ class PrivateCommunityHeldMemberTest extends \WP_UnitTestCase {
 	}
 
 	/**
-	 * A suspended member still reads Learnomy and Eventonomy content, on a write request too.
+	 * A suspended member reads Learnomy and Eventonomy content; the same member's write is refused.
 	 *
 	 * @return void
 	 */
-	public function test_a_plain_suspension_never_denies_reading_partner_content(): void {
+	public function test_a_plain_suspension_allows_reading_and_refuses_writing(): void {
 		$member = self::factory()->user->create();
 		( new \BuddyNext\Moderation\ModerationService() )->suspend_user( $member, 0, 'test', array( 'duration_days' => 30 ) );
 		wp_set_current_user( $member );
-		$_SERVER['REQUEST_METHOD'] = 'POST';
 
-		$this->assertTrue( PrivateCommunity::can_access_user( true, $member ) );
+		$_SERVER['REQUEST_METHOD'] = 'GET';
+		$this->assertTrue( PrivateCommunity::can_access_user( true, $member ), 'A read is allowed.' );
+
+		$_SERVER['REQUEST_METHOD'] = 'POST';
+		$this->assertFalse( PrivateCommunity::can_access_user( true, $member ), 'A write (enrol, review, complete) is refused.' );
+	}
+
+	/**
+	 * A hold whose page a filter blanks is still a hold, and the redirect falls back to the auth hub.
+	 *
+	 * @return void
+	 */
+	public function test_a_blanked_hold_page_never_opens_the_gate(): void {
+		update_option( 'buddynext_email_verify', 1 );
+		update_option( 'buddynext_email_verify_enabled_at', 1 );
+		update_option( 'buddynext_verify_enforcement', 'full' );
+		add_filter( 'buddynext_verify_url', '__return_empty_string' );
+		$member = self::factory()->user->create();
+		wp_set_current_user( $member );
+		$_SERVER['REQUEST_METHOD'] = 'POST';
+		$gate = new \BuddyNext\Auth\RestHoldGate();
+
+		try {
+			$this->assertTrue( $gate->current_member_is_held(), 'Still held.' );
+			$this->assertFalse( PrivateCommunity::can_access_user( true, $member ), 'Still refused at the partner wall.' );
+			$this->assertFalse( $gate->partner_gate_allows( true ), 'Partner writes still refused.' );
+			$this->assertSame( PageRouter::auth_url(), PrivateCommunity::partner_login_url(), 'The redirect falls back to the auth hub.' );
+		} finally {
+			remove_filter( 'buddynext_verify_url', '__return_empty_string' );
+		}
 	}
 
 	/**
