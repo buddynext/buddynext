@@ -1002,6 +1002,11 @@ function paintToast( toast, o, dismiss ) {
 			link.href = o.action.href;
 		}
 		link.textContent = o.action.label;
+		// A short note and a short button share one row ("Post deleted  Undo"); anything longer puts the button
+		// under the text, so the button never squeezes a reason the member has to read.
+		if ( o.title.length + ( o.body || '' ).length > 32 || String( o.action.label ).length > 12 ) {
+			toast.classList.add( 'bn-toast--stacked' );
+		}
 		// A click on the toast dismisses it; let the link navigate instead of being swallowed.
 		link.addEventListener( 'click', function ( e ) {
 			e.stopPropagation();

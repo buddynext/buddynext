@@ -1043,20 +1043,41 @@ body:has(.bn-ep-save-bar) .bn-toast-container {
 .bn-toast--achievement .bn-toast__icon { background: var(--bn-success); }
 .bn-toast--error .bn-toast__icon { background: var(--bn-danger); }
 .bn-toast--info .bn-toast__icon { background: var(--bn-info); }
-/* One line for the title and one for the detail: a long one ends in an ellipsis rather than growing the toast. */
+/* The text wraps, so a reason (a suspension, a refusal) is read whole: up to three lines of title and two of
+   detail, then an ellipsis, so a runaway string still cannot grow the toast without bound. */
 .bn-toast__text {
 	display: flex;
 	flex-direction: column;
-	flex: 1 1 auto;
+	flex: 1 1 0;
 	gap: 2px;
 	min-width: 0;
 }
 .bn-toast__title,
 .bn-toast__body {
-	display: block;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 3;
+	line-clamp: 3;
 	overflow: hidden;
-	white-space: nowrap;
-	text-overflow: ellipsis;
+	overflow-wrap: anywhere;
+}
+.bn-toast__body {
+	-webkit-line-clamp: 2;
+	line-clamp: 2;
+}
+/* A toast whose text or button is long (dialog.js adds --stacked) takes two rows: icon, text and close on the
+   first, the button under the text on the second, so the button never squeezes the text. */
+.bn-toast--stacked {
+	flex-wrap: wrap;
+	row-gap: var(--bn-s2);
+}
+.bn-toast--stacked .bn-toast__text {
+	flex-basis: calc(100% - 36px - 32px - 2 * var(--bn-s3));
+}
+.bn-toast--stacked .bn-toast__close { order: 2; }
+.bn-toast--stacked .bn-toast__action {
+	order: 3;
+	margin-inline-start: calc(36px + var(--bn-s3));
 }
 .bn-toast__body {
 	font-size: var(--bn-text-xs);
@@ -1096,7 +1117,7 @@ body:has(.bn-ep-save-bar) .bn-toast-container {
    class to fade it out. It must NOT auto-play on a fixed delay — that hid error
    toasts before they could be read. */
 .bn-toast--leaving { animation: bn-toast-out 0.25s ease forwards; }
-/* The action: a small button on the right. It is a real link (the appeal page, a course) or a real button (Undo);
+/* The action: a small button beside or under the text. It is a real link (the appeal page, a course) or a real button (Undo);
    a host theme's button fill, border and font are reset so it reads the same on every site. */
 .bn-toast__action {
 	flex: 0 0 auto;
@@ -1131,6 +1152,7 @@ button.bn-toast__action:hover {
 		margin-inline-end: calc(-1 * var(--bn-s1));
 	}
 	.bn-toast__action { min-height: 40px; }
+	.bn-toast--stacked .bn-toast__text { flex-basis: calc(100% - 36px - 40px - 2 * var(--bn-s3)); }
 }
 
 @keyframes bn-toast-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
