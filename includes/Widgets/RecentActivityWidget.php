@@ -15,16 +15,6 @@ namespace BuddyNext\Widgets;
 class RecentActivityWidget extends \WP_Widget {
 
 	/**
-	 * Object-cache group.
-	 */
-	private const CACHE_GROUP = 'buddynext_widgets';
-
-	/**
-	 * Cache lifetime, in seconds.
-	 */
-	private const CACHE_TTL = 60;
-
-	/**
 	 * Constructor — register the widget with WordPress.
 	 */
 	public function __construct() {
@@ -46,8 +36,6 @@ class RecentActivityWidget extends \WP_Widget {
 	 * @return void
 	 */
 	public function widget( $args, $instance ): void {
-		global $wpdb;
-
 		$title = apply_filters( 'widget_title', $instance['title'] ?? __( 'Recent Activity', 'buddynext' ) );
 		$limit = absint( $instance['limit'] ?? 5 );
 
@@ -57,25 +45,15 @@ class RecentActivityWidget extends \WP_Widget {
 			echo $args['before_title'] . esc_html( $title ) . $args['after_title']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		}
 
-		// Short-TTL cache so a busy sidebar does not re-query bn_posts on every
-		// render; the recent-activity list tolerates ~60s staleness.
-		$cache_key = 'recent_activity_' . $limit;
-		$rows      = wp_cache_get( $cache_key, self::CACHE_GROUP );
-		if ( false === $rows ) {
-			$table = $wpdb->prefix . 'bn_posts';
-			$rows  = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-				$wpdb->prepare(
-					"SELECT id, user_id, content, created_at FROM {$table} WHERE status = 'published' ORDER BY created_at DESC LIMIT %d", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-					$limit
-				)
-			);
-			// cache-ttl-only: a rolling recent-activity list. New activity appears within the TTL; a bust path per write would invalidate it constantly for no gain.
-			wp_cache_set( $cache_key, $rows, self::CACHE_GROUP, self::CACHE_TTL );
-		}
+		// The public feed, the same source as the Community activity block: it
+		// applies post audience, Space privacy, status and hidden authors for this
+		// viewer. A raw bn_posts read here listed only-me, followers-only and
+		// secret-Space posts to signed-out visitors.
+		$rows = buddynext_service( 'feed' )->explore_feed( null, max( 1, $limit ) )['items'] ?? array();
 
 		// Prime the author cache in one query so the loop's get_userdata() below
 		// is not an N+1.
-		$author_ids = array_map( static fn( $r ): int => (int) $r->user_id, (array) $rows );
+		$author_ids = array_map( static fn( array $r ): int => (int) $r['user_id'], (array) $rows );
 		if ( ! empty( $author_ids ) ) {
 			\BuddyNext\Profile\AvatarService::prime( array_values( array_unique( $author_ids ) ) );
 		}
@@ -85,8 +63,8 @@ class RecentActivityWidget extends \WP_Widget {
 		} else {
 			echo '<ul class="buddynext-activity-list">';
 			foreach ( (array) $rows as $row ) {
-				$excerpt = wp_trim_words( (string) $row->content, 10 );
-				$author  = get_userdata( (int) $row->user_id );
+				$excerpt = wp_trim_words( (string) $row['content'], 10 );
+				$author  = get_userdata( (int) $row['user_id'] );
 				$name    = $author ? $author->display_name : __( 'Unknown', 'buddynext' );
 				printf(
 					'<li><strong>%s</strong>: %s</li>',
