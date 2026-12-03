@@ -173,4 +173,59 @@ class PartnerCardWriteTest extends \WP_UnitTestCase {
 		$this->assertIsInt( $real );
 		$this->assertSame( $real, BlogPostListener::card_id_for_post( $private ) );
 	}
+	/**
+	 * A member's link card whose title or description reads "url" is never adopted as a
+	 * partner card, by any bridge door; a genuine pre-1.1.0 integration card still is.
+	 *
+	 * @covers \BuddyNext\Feed\PostService::adopt_legacy_link_cards
+	 * @return void
+	 */
+	public function test_legacy_adoption_matches_the_url_key_not_text(): void {
+		$doors = array(
+			'refresh'  => static fn( string $u ) => IntegrationActivity::refresh( $u, 'job', array( 'title' => 'Real job' ) ),
+			'withdraw' => static fn( string $u ) => IntegrationActivity::withdraw( $u, 'job' ),
+			'restore'  => static fn( string $u ) => IntegrationActivity::restore( $u, 'job' ),
+			'remove'   => static fn( string $u ) => IntegrationActivity::remove( $u, 'job' ),
+			'rewrite'  => static fn( string $u ) => IntegrationActivity::rewrite( $u, 'job', 'Real job', $u . 'v2/', 'Real job' ),
+		);
+		foreach ( $doors as $door => $call ) {
+			foreach ( array( 'title', 'description' ) as $field ) {
+				$url = 'https://example.test/jobs/' . $door . '-' . $field . '/';
+				$id  = ( new PostService() )->create(
+					$this->member,
+					array(
+						'type'      => 'link',
+						'content'   => 'Apply here: send your CV to me',
+						'link_url'  => $url,
+						'link_meta' => array( $field => 'url' ),
+					)
+				);
+				$this->assertIsInt( $id );
+				$call( $url );
+				$row = $GLOBALS['wpdb']->get_row( $GLOBALS['wpdb']->prepare( "SELECT type, status FROM {$GLOBALS['wpdb']->prefix}bn_posts WHERE id = %d", $id ), ARRAY_A );
+				$this->assertSame( 'link', $row['type'], $door . ' adopted a member card by its ' . $field );
+				$this->assertSame( 'published', $row['status'], $door . ' changed a member card by its ' . $field );
+			}
+		}
+
+		// A genuine old card: written by an integration with url equal to its link.
+		$old_url = 'https://example.test/jobs/legacy/';
+		$GLOBALS['wpdb']->insert(
+			$GLOBALS['wpdb']->prefix . 'bn_posts',
+			array(
+				'user_id'    => $this->member,
+				'type'       => 'link',
+				'content'    => 'posted a job',
+				'link_url'   => $old_url,
+				'link_meta'  => wp_json_encode( array( 'url' => $old_url, 'title' => 'Legacy job' ) ),
+				'status'     => 'published',
+				'privacy'    => 'public',
+				'created_at' => current_time( 'mysql', true ),
+				'updated_at' => current_time( 'mysql', true ),
+			)
+		);
+		$legacy = (int) $GLOBALS['wpdb']->insert_id;
+		$this->assertSame( 1, ( new PostService() )->adopt_legacy_link_cards( 'job', $old_url ) );
+		$this->assertSame( 'job', $GLOBALS['wpdb']->get_var( $GLOBALS['wpdb']->prepare( "SELECT type FROM {$GLOBALS['wpdb']->prefix}bn_posts WHERE id = %d", $legacy ) ) );
+	}
 }

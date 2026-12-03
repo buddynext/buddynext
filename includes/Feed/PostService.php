@@ -3328,9 +3328,11 @@ class PostService {
 	 * item left the old card in the feed. Retyping it in place (same id, date,
 	 * reactions and comments) lets every later lookup find it.
 	 *
-	 * Only cards an integration wrote are adopted: their link_meta carries the
-	 * `url` key IntegrationActivity has always stored, which a member's own link
-	 * post (title, description, thumbnail) does not.
+	 * Only cards an integration wrote are adopted: their link_meta carries a `url`
+	 * key equal to the card's link, as IntegrationActivity::card_meta() has always
+	 * stored it. A member's own link post keeps only title, description and
+	 * thumbnail, so matching the key (never the text) keeps a member's card whose
+	 * title or description happens to read "url" from being taken over.
 	 *
 	 * @since 1.3.0
 	 *
@@ -3350,10 +3352,10 @@ class PostService {
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
 				"SELECT id, space_id FROM {$wpdb->prefix}bn_posts
-				  WHERE type = 'link' AND link_url = %s AND link_meta LIKE %s
+				  WHERE type = 'link' AND link_url = %s AND JSON_VALID( link_meta )
+				    AND JSON_UNQUOTE( JSON_EXTRACT( link_meta, '$.url' ) ) = link_url
 				    AND ( %d = 0 OR user_id = %d )",
 				$link_url,
-				'%' . $wpdb->esc_like( '"url"' ) . '%',
 				$user_id,
 				$user_id
 			),
