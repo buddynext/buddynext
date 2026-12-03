@@ -816,10 +816,14 @@ onNavReady( watchNotifGroups );
  *   - 30s when the tab is idle
  *   - 5s for the first 60s after a user action ("hot" mode)
  *   - paused when document.hidden (browser tab in background)
+ *   - every 5 minutes, with no hot mode, while Pro Realtime is connected
  *
- * Pro Realtime (P3.1) dispatches a `bn:notification:new` CustomEvent on
- * window when Soketi pushes a new event; we kick the count refresh
- * immediately so Pro can pre-empt the poll. Free relies on the poll alone.
+ * Pro Realtime dispatches two document events (assets/js/realtime/store.js):
+ * `bn:realtime:connection` ({ state }) on every connection state change, and
+ * `bn:realtime:notification-new` when a notification arrives. A new
+ * notification refreshes the count at once; the slow poll is only a safety net
+ * for an event the socket missed. Any state other than 'connected' returns to
+ * the normal cadence, so a site without realtime keeps its timing.
  */
 function bootstrapNotifPolling() {
 	if ( typeof window === 'undefined' || typeof document === 'undefined' ) { return; }
@@ -829,6 +833,10 @@ function bootstrapNotifPolling() {
 	var COLD_INTERVAL = 30000;
 	var HOT_INTERVAL  = 5000;
 	var HOT_DURATION  = 60000;
+	var LIVE_INTERVAL = 300000;
+
+	// True while Pro Realtime reports its socket connected.
+	var realtimeLive = false;
 
 	var hotUntil = 0;
 	var timerId  = null;
@@ -945,7 +953,8 @@ function bootstrapNotifPolling() {
 		// covers no-Interactivity DOM (the header pill + bell badge).
 	}
 
-	async function poll() {
+	// silent: the caller plays the sound itself (a realtime notification).
+	async function poll( silent ) {
 		if ( document.hidden ) { return; }
 		var ctx = readRestData();
 		if ( ! ctx || ! ctx.restUrl ) { return; }
@@ -965,12 +974,12 @@ function bootstrapNotifPolling() {
 			paintBadge( fresh );
 
 			// Play the notification sound when the poll detects newly-arrived
-			// notifications (the count went up). bn:notification:new has no
-			// producer on Free, so without this the "Play a sound" channel never
-			// fired for poll-driven (non-realtime) notifications. The first poll
+			// notifications (the count went up), so the "Play a sound" channel
+			// works without realtime. A realtime notification plays it itself and
+			// polls silently, so it never chimes twice. The first poll
 			// only seeds lastPolledCount so an initial load with existing unread
 			// items doesn't chime.
-			if ( null !== lastPolledCount && fresh > lastPolledCount ) {
+			if ( ! silent && null !== lastPolledCount && fresh > lastPolledCount ) {
 				maybePlaySound();
 			}
 			lastPolledCount = fresh;
@@ -992,7 +1001,7 @@ function bootstrapNotifPolling() {
 
 	function schedule() {
 		if ( timerId ) { window.clearTimeout( timerId ); }
-		var interval = ( Date.now() < hotUntil ) ? HOT_INTERVAL : COLD_INTERVAL;
+		var interval = realtimeLive ? LIVE_INTERVAL : ( ( Date.now() < hotUntil ) ? HOT_INTERVAL : COLD_INTERVAL );
 		timerId = window.setTimeout( function () {
 			poll().finally( schedule );
 		}, interval );
@@ -1000,21 +1009,26 @@ function bootstrapNotifPolling() {
 
 	function kickHot() {
 		hotUntil = Date.now() + HOT_DURATION;
-		// Reset the schedule so the next poll lands on the hot cadence.
-		schedule();
+		// Reset the schedule so the next poll lands on the hot cadence. Not while
+		// realtime is live: there is no hot mode then, and a reset on every click
+		// would keep pushing the safety-net poll away.
+		if ( ! realtimeLive ) {
+			schedule();
+		}
 	}
 
-	// Pro realtime seam — dispatch `bn:notification:new` on window to refresh
-	// immediately. Free has no producer; this is a no-op until Pro is active.
-	//
-	// Sound: when channels.sound === true and document.visible, play a soft
-	// chime. The audio asset is optional — if assets/sounds/notif.mp3 is
-	// missing we silently skip playback. Pro can override this seam by
-	// listening to the same event and rendering its own banner / sound.
-	window.addEventListener( 'bn:notification:new', function () {
-		kickHot();
-		poll();
+	// Pro realtime seam. Sound: a soft chime when channels.sound is on and the
+	// tab is visible; the asset is optional (bnShellData.notifSoundUrl).
+	document.addEventListener( 'bn:realtime:notification-new', function () {
+		poll( true );
 		maybePlaySound();
+	} );
+	document.addEventListener( 'bn:realtime:connection', function ( event ) {
+		var live = !! ( event && event.detail && 'connected' === event.detail.state );
+		if ( live !== realtimeLive ) {
+			realtimeLive = live;
+			schedule();
+		}
 	} );
 
 	var soundEnabledCache = null;
