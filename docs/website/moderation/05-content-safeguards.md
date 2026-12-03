@@ -56,7 +56,7 @@ All safeguards live under **BuddyNext > Automation > Controls**. Each one is a s
 | Queue alert threshold | Number of unreviewed items in the moderation queue that triggers a daily email to admins (sent to the Admin alert email), so a growing backlog does not go unnoticed. Untick **Email admins when the queue builds up** to disable it. | 20 |
 | Strikes before warning | Number of strikes against a member that triggers an automatic warning. Minimum 1; there is no off switch, and 0 is not accepted. | 2 |
 | Strikes before suspension | Number of strikes that triggers an automatic suspension. Minimum 1; there is no off switch, and 0 is not accepted. | 5 |
-| Strikes before permanent ban | Number of lifetime strikes that triggers an automatic permanent ban. Untick **Permanently ban after enough strikes** to disable. | 0 (off) |
+| Strikes before permanent ban | Number of active strikes (reversed strikes do not count) that triggers an automatic permanent ban, including for a member who is already suspended. Untick **Permanently ban after enough strikes** to disable. | 0 (off) |
 
 
 > **Tip:** Set the strike thresholds so they escalate in order: warn at the lowest count, suspend higher, permanent ban highest (or left at 0 if you never want an automatic permanent ban). A member who keeps accumulating strikes is warned first, suspended next, and only banned if the behavior continues.

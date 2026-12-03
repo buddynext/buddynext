@@ -1627,7 +1627,7 @@ class Settings extends AdminPageBase implements ProvidesSettings {
 							'label'        => __( 'Strikes before permanent ban', 'buddynext' ),
 							'default'      => \BuddyNext\Core\RecommendedDefaults::value( 'buddynext_strike_perma_ban_threshold' ),
 							'min'          => 0,
-							'hint'         => __( 'The member is permanently banned after this many lifetime strikes.', 'buddynext' ),
+							'hint'         => __( 'The member is permanently banned after this many active strikes (reversed strikes do not count), even if they are already suspended.', 'buddynext' ),
 						)
 					),
 				)
