@@ -226,6 +226,17 @@ else
 	note "bin/check-icons.sh missing"
 fi
 
+# 3a0. Bundle ceilings for the sheets gate-check P2 exempts. Release gate: the
+# ceilings are re-measured once the release's CSS work lands, not per commit.
+section "Bundle size ceilings"
+if ! bn_heavy_gate_skipped "bundle size ceilings"; then
+	if [ -x bin/check-bundle-size.sh ]; then
+		bin/check-bundle-size.sh || fail "stylesheet over its gzipped ceiling - see bin/check-bundle-size.sh"
+	else
+		note "bin/check-bundle-size.sh missing"
+	fi
+fi
+
 # 3a1. No inline <script> in admin PHP — hard gate.
 #
 # Blocking, unlike the tab cap below, because the tree is clean today: this can
