@@ -3391,18 +3391,23 @@ class WPMediaVerseBridge {
 		if ( ! self::documents_available() ) {
 			return array();
 		}
-		// The config cannot change inside one request, but building it costs a full
-		// internal REST call (~10 queries) and the composer plus a file page ask
-		// for it 2-3 times. Memoise per viewer for the request.
+		// The config cannot change inside one request, and the composer plus a file
+		// page ask for it 2-3 times. Memoise per viewer for the request.
 		$uid = get_current_user_id();
 		if ( isset( self::$documents_config_memo[ $uid ] ) ) {
 			return self::$documents_config_memo[ $uid ];
 		}
-		$res = rest_do_request( new \WP_REST_Request( 'GET', '/mvs/v1/app/config' ) );
-		if ( $res->is_error() ) {
-			return array();
+		// MediaVerse publishes the `documents` block on its own `mvs_app_config`
+		// filter, so ask that filter alone: the same block MV builds for
+		// /mvs/v1/app/config, without dispatching the REST route and building the
+		// rest of the app config (auth, legal, branding), which cost ~15 queries
+		// a Home render for a slice nobody here reads.
+		$data = (array) apply_filters( 'mvs_app_config', array() );
+		if ( ! isset( $data['documents'] ) ) {
+			// An MV that publishes the block elsewhere: fall back to the full route.
+			$res  = rest_do_request( new \WP_REST_Request( 'GET', '/mvs/v1/app/config' ) );
+			$data = $res->is_error() ? array() : (array) $res->get_data();
 		}
-		$data                                = (array) $res->get_data();
 		self::$documents_config_memo[ $uid ] = isset( $data['documents'] ) && is_array( $data['documents'] ) ? $data['documents'] : array();
 		return self::$documents_config_memo[ $uid ];
 	}
