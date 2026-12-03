@@ -90,6 +90,8 @@ class BlogCommentSync implements ListenerInterface {
 		add_action( 'pre_get_comments', array( $this, 'hide_hidden_commenters' ) );
 		add_filter( 'comment_feed_where', array( $this, 'hide_hidden_commenters_in_feed' ), 10, 2 );
 		add_filter( 'rest_request_before_callbacks', array( $this, 'hide_hidden_comment_in_rest' ), 10, 3 );
+		add_filter( 'the_posts', array( $this, 'prime_hidden_comment_counts' ) );
+		add_filter( 'get_comments_number', array( $this, 'visible_comments_number' ), 10, 2 );
 		wp_cache_add_non_persistent_groups( array( self::REQUEST_CACHE_GROUP ) );
 		add_filter( 'preprocess_comment', array( $this, 'unthread_hidden_parent' ) );
 		add_action( 'pre_comment_on_post', array( $this, 'mark_classic_submission' ) );
@@ -181,6 +183,90 @@ class BlogCommentSync implements ListenerInterface {
 		}
 		// Core's own answer for a missing comment id, so the two cannot be told apart.
 		return new \WP_Error( 'rest_comment_invalid_id', translate( 'Invalid comment ID.', 'default' ), array( 'status' => 404 ) ); // phpcs:ignore WordPress.WP.I18n.LowLevelTranslationFunction -- core's string, core's domain.
+	}
+
+	/**
+	 * Prime the hidden comment counts of a loop's articles in one grouped query,
+	 * so each "N comments" below costs nothing (visible_comments_number()).
+	 *
+	 * @param mixed $posts Posts the query found.
+	 * @return mixed
+	 */
+	public function prime_hidden_comment_counts( $posts ) {
+		if ( ! is_array( $posts ) || array() === $posts || ! $this->is_member_read() || array() === $this->hidden_commenters() ) {
+			return $posts;
+		}
+		$ids = array();
+		foreach ( $posts as $post ) {
+			if ( $post instanceof \WP_Post && (int) $post->comment_count > 0 ) {
+				$ids[] = (int) $post->ID;
+			}
+		}
+		if ( array() !== $ids ) {
+			$this->hidden_comment_counts( $ids );
+		}
+		return $posts;
+	}
+
+	/**
+	 * An article's "N comments" leaves out comments by members hidden from the
+	 * viewer, as its list does; a total that counted them would tell the member
+	 * hidden comments exist. Core's comment_count is site-wide, so this
+	 * subtracts per viewer (none for staff or the author: their hidden list is empty).
+	 *
+	 * @param int|string $count   Core's count.
+	 * @param int        $post_id Post.
+	 * @return int|string
+	 */
+	public function visible_comments_number( $count, $post_id ) {
+		if ( (int) $count <= 0 || ! $this->is_member_read() || array() === $this->hidden_commenters() ) {
+			return $count;
+		}
+		$hidden = $this->hidden_comment_counts( array( (int) $post_id ) );
+		return max( 0, (int) $count - (int) ( $hidden[ (int) $post_id ] ?? 0 ) );
+	}
+
+	/**
+	 * Approved comments by members hidden from the viewer, per carded article.
+	 * Posts already counted this request cost nothing; the rest share one query.
+	 *
+	 * @param int[] $post_ids Posts.
+	 * @return array<int,int> Post id => hidden comments (0 when none or not carded).
+	 */
+	private function hidden_comment_counts( array $post_ids ): array {
+		global $wpdb;
+		$key = 'hidden_comment_counts_' . get_current_user_id();
+		// cache-ttl-only: a per-request memo in a non-persistent group, gone when the request ends.
+		$memo = wp_cache_get( $key, self::REQUEST_CACHE_GROUP );
+		$memo = is_array( $memo ) ? $memo : array();
+		$todo = array_values( array_diff( array_map( 'intval', $post_ids ), array_keys( $memo ) ) );
+		if ( array() === $todo ) {
+			return $memo;
+		}
+		$memo += array_fill_keys( $todo, 0 );
+
+		$hidden = array_map( 'intval', $this->hidden_commenters() );
+		$carded = BlogPostListener::carded_where( 'c.comment_post_ID' );
+		// Matches core's comment_count: approved, not notes.
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- $carded is BlogPostListener's prepared fragment; the IN lists are %d placeholders.
+		$rows = $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT c.comment_post_ID AS post_id, COUNT(*) AS hidden
+				   FROM {$wpdb->comments} c
+				  WHERE c.comment_post_ID IN ( " . implode( ', ', array_fill( 0, count( $todo ), '%d' ) ) . " )
+				    AND c.comment_approved = '1' AND c.comment_type != 'note'
+				    AND c.user_id IN ( " . implode( ', ', array_fill( 0, count( $hidden ), '%d' ) ) . " )
+				    AND {$carded}
+				  GROUP BY c.comment_post_ID",
+				array_merge( $todo, $hidden )
+			)
+		);
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
+		foreach ( (array) $rows as $row ) {
+			$memo[ (int) $row->post_id ] = (int) $row->hidden;
+		}
+		wp_cache_set( $key, $memo, self::REQUEST_CACHE_GROUP );
+		return $memo;
 	}
 
 	/**

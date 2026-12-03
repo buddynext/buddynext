@@ -1285,6 +1285,64 @@ class MemberVisibilityContentMatrixTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * An article's "N comments" matches the list the viewer sees, and a loop of
+	 * articles works the hidden counts out in one grouped query.
+	 *
+	 * Rows: S:blog.comments.count, S:blog.comments.count (loop cost).
+	 *
+	 * @return void
+	 */
+	public function test_comment_total_matches_the_visible_list(): void {
+		global $wpdb;
+		$shadow = $this->member();
+		$talker = $this->member();
+		$viewer = $this->member();
+		$admin  = $this->member( 'administrator' );
+		$posts  = array();
+		for ( $i = 0; $i < 20; $i++ ) {
+			[ $wp_post ] = $this->article( $this->member(), "Counted {$i}" ); // One author each: cards are throttled per author.
+			foreach ( array( $shadow, $shadow, $talker ) as $who ) {
+				wp_insert_comment(
+					array(
+						'comment_post_ID'  => $wp_post,
+						'comment_content'  => "From {$who}.",
+						'user_id'          => $who,
+						'comment_approved' => 1,
+					)
+				);
+			}
+			$posts[] = $wp_post;
+		}
+		update_user_meta( $shadow, 'bn_shadow_banned', '1' );
+
+		foreach ( array( 'viewer' => $viewer, 'admin' => $admin, 'author' => $shadow ) as $label => $as ) {
+			wp_set_current_user( $as );
+			$listed = (int) get_comments( array( 'post_id' => $posts[0], 'status' => 'approve', 'count' => true ) );
+			$this->cell( true, $listed === (int) get_comments_number( $posts[0] ), "S:blog.comments.count {$label} ({$listed} listed)" );
+		}
+
+		wp_set_current_user( $viewer );
+		wp_cache_flush_group( 'buddynext_request' );
+		get_comments( array( 'post_id' => $posts[0] ) ); // Warm the viewer's hidden list.
+		$seen    = array();
+		$capture = static function ( string $sql ) use ( &$seen, $wpdb ): string {
+			if ( str_contains( $sql, $wpdb->comments ) ) {
+				$seen[] = $sql;
+			}
+			return $sql;
+		};
+		add_filter( 'query', $capture );
+		$loop   = new \WP_Query( array( 'post__in' => $posts, 'posts_per_page' => 20, 'orderby' => 'post__in' ) );
+		$totals = array_map( static fn( $p ): int => (int) get_comments_number( $p ), $loop->posts );
+		remove_filter( 'query', $capture );
+		$this->cell( true, array_fill( 0, 20, 1 ) === $totals, 'S:blog.comments.count loop totals' );
+		$this->cell( true, 1 === count( $seen ), 'S:blog.comments.count loop cost (' . count( $seen ) . ' comment queries)' );
+
+		wp_set_current_user( 0 );
+		$this->assertSame( array(), $this->misses, implode( "\n", $this->misses ) );
+	}
+
+	/**
 	 * One REST answer as status, code and message.
 	 *
 	 * @param string $method HTTP method.
