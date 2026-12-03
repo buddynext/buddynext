@@ -600,10 +600,12 @@ class CommentService {
 			array(
 				'is_deleted' => 1,
 				'content'    => '',
+				// A placeholder has no text left to review; a hidden flag would hide the replies under it.
+				'is_hidden'  => 0,
 				'updated_at' => current_time( 'mysql', true ),
 			),
 			array( 'id' => $comment_id ),
-			array( '%d', '%s', '%s' ),
+			array( '%d', '%s', '%d', '%s' ),
 			array( '%d' )
 		);
 
@@ -1431,39 +1433,39 @@ class CommentService {
 		);
 
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- id lists are bound through ...$ids.
+		// Newest first: the member's own replies go before the comments they answer, so a comment
+		// only they replied to is childless by the time it is reached and is deleted, not kept.
 		$rows = (array) $wpdb->get_results(
-			$wpdb->prepare( "SELECT id, object_type, object_id FROM {$p}bn_comments WHERE user_id = %d LIMIT %d", $user_id, max( 1, $limit ) ),
+			$wpdb->prepare( "SELECT id, object_type, object_id FROM {$p}bn_comments WHERE user_id = %d ORDER BY id DESC LIMIT %d", $user_id, max( 1, $limit ) ),
 			ARRAY_A
 		);
 		if ( array() === $rows ) {
 			return $none;
 		}
 
-		$ids          = array_map( 'intval', wp_list_pluck( $rows, 'id' ) );
-		$placeholders = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
-		$with_replies = array_map(
-			'intval',
-			(array) $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT parent_id FROM {$p}bn_comments WHERE parent_id IN ( {$placeholders} )", ...$ids ) )
-		);
-		$leaves       = array_values( array_diff( $ids, $with_replies ) );
+		$ids = array_map( 'intval', wp_list_pluck( $rows, 'id' ) );
+		$in  = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
 
-		$touched = 0;
-		if ( array() !== $with_replies ) {
-			$in       = implode( ',', array_fill( 0, count( $with_replies ), '%d' ) );
-			$touched += (int) $wpdb->query(
-				$wpdb->prepare(
-					"UPDATE {$p}bn_comments SET is_deleted = 1, content = '', user_id = 0, updated_at = UTC_TIMESTAMP() WHERE user_id = %d AND id IN ( {$in} )",
-					$user_id,
-					...$with_replies
-				)
-			);
-		}
-		if ( array() !== $leaves ) {
-			$in       = implode( ',', array_fill( 0, count( $leaves ), '%d' ) );
-			$touched += (int) $wpdb->query(
-				$wpdb->prepare( "DELETE FROM {$p}bn_comments WHERE user_id = %d AND id IN ( {$in} )", $user_id, ...$leaves )
-			);
-		}
+		// Delete what has no reply at delete time (the self-join, so a reply posted meanwhile keeps its parent) ...
+		$touched = (int) $wpdb->query(
+			$wpdb->prepare(
+				"DELETE c FROM {$p}bn_comments c LEFT JOIN {$p}bn_comments k ON k.parent_id = c.id
+				 WHERE c.user_id = %d AND c.id IN ( {$in} ) AND k.id IS NULL",
+				$user_id,
+				...$ids
+			)
+		);
+		// ... and turn the rest into the placeholder: detached from the member, visible to every
+		// viewer (nothing left to review), and unlinked from its forum or blog copy so a restore
+		// there cannot write the member's text back.
+		$touched += (int) $wpdb->query(
+			$wpdb->prepare(
+				"UPDATE {$p}bn_comments SET is_deleted = 1, content = '', user_id = 0, is_hidden = 0, sync_reply_id = NULL, updated_at = UTC_TIMESTAMP()
+				 WHERE user_id = %d AND id IN ( {$in} )",
+				$user_id,
+				...$ids
+			)
+		);
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber
 
 		$post_ids = array();

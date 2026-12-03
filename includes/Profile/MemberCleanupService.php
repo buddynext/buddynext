@@ -790,26 +790,25 @@ class MemberCleanupService {
 
 		// Polls this member voted in lose that vote. The vote rows go first, then each poll's
 		// option counts are recomputed from the rows that remain (PollService::recount_polls).
-		$polls = new \BuddyNext\Feed\PollService();
-		$this->drain_relation_chunks(
-			static fn(): string => $wpdb->prepare(
-				"SELECT DISTINCT post_id FROM {$p}bn_poll_votes WHERE user_id = %d LIMIT %d",
-				$user_id,
-				self::RELATION_CHUNK
-			),
-			function ( array $post_ids ) use ( $wpdb, $p, $user_id, $polls ): int {
-				$affected = (int) $wpdb->query(
-					$wpdb->prepare(
-						"DELETE FROM {$p}bn_poll_votes WHERE user_id = %d AND post_id IN ( " . self::id_list( $post_ids ) . ' )',
-						$user_id
-					)
-				);
-				$polls->recount_polls( $post_ids );
-
-				return $affected;
-			},
-			$removed
+		// bn_poll_votes has no user_id index, so the member's polls are read in one scan, then
+		// cleared and recounted in slices.
+		$polls     = new \BuddyNext\Feed\PollService();
+		$voted_ids = array_map(
+			'intval',
+			(array) $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT post_id FROM {$p}bn_poll_votes WHERE user_id = %d", $user_id ) )
 		);
+		foreach ( array_chunk( $voted_ids, 100 ) as $post_ids ) {
+			$affected = (int) $wpdb->query(
+				$wpdb->prepare(
+					"DELETE FROM {$p}bn_poll_votes WHERE user_id = %d AND post_id IN ( " . self::id_list( $post_ids ) . ' )',
+					$user_id
+				)
+			);
+			$polls->recount_polls( $post_ids );
+			if ( $affected > 0 ) {
+				$removed = true;
+			}
+		}
 
 		// Sweep every table on the ERASE registry that can be cleared with a plain DELETE.
 		//

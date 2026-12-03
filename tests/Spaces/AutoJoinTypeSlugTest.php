@@ -242,4 +242,31 @@ class AutoJoinTypeSlugTest extends \WP_UnitTestCase {
 		$this->assertNotContains( $space, $service->spaces_for_signup(), 'Types configured but none live is nobody, not everyone.' );
 		$this->assertNotContains( $space, $service->spaces_for_type( 'keeper' ) );
 	}
+
+	public function test_rename_keeps_auto_join_on_even_before_live_list_is_refreshed(): void {
+		global $wpdb;
+		$this->type( 'pupil' );
+		$space = $this->space( 'class-room', 'pupil' );
+		$this->assertContains( 'pupil', AutoJoinService::live_slugs(), 'The type list is cached with the old slug.' );
+
+		// The new slug exists in the table, but nothing has asked for the type list again yet.
+		$wpdb->update( "{$wpdb->prefix}bn_member_types", array( 'slug' => 'learner' ), array( 'slug' => 'pupil' ) );
+		( new AutoJoinService() )->rewrite_type_slug( 'pupil', 'learner' );
+
+		$this->assertSame( 'learner', (string) get_space_meta( $space, 'auto_join_member_types', true ) );
+		$this->assertSame( '1', (string) get_space_meta( $space, 'auto_join_on_signup', true ) );
+	}
+
+	public function test_a_filter_the_sanitizer_refuses_fails_closed(): void {
+		$id    = $this->type( 'tutor' );
+		$space = $this->space( 'study-hall', 'tutor' );
+
+		$refuse = static fn(): string => '';
+		add_filter( 'sanitize_bn_space_meta_auto_join_member_types', $refuse, 99 );
+		$this->types->update( $id, array( 'name' => 'Tutor', 'slug' => 'coach' ) );
+		remove_filter( 'sanitize_bn_space_meta_auto_join_member_types', $refuse, 99 );
+
+		$this->assertSame( '', (string) get_space_meta( $space, 'auto_join_member_types', true ) );
+		$this->assertSame( '0', (string) get_space_meta( $space, 'auto_join_on_signup', true ), 'A filter stored empty by the sanitizer must not open the Space to everyone.' );
+	}
 }

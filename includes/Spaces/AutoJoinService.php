@@ -98,6 +98,10 @@ final class AutoJoinService {
 			return 0;
 		}
 
+		// The live list (and the Space field sanitizer) must already know the new slug, whatever
+		// order the caller cleared its caches in; otherwise the rename would read as a delete.
+		( new \BuddyNext\Core\CacheService() )->delete( 'bn_member_types_all' );
+
 		global $wpdb;
 
 		// Only Spaces that set a filter carry this key; the LIKE narrows, the exact match is below.
@@ -197,9 +201,14 @@ final class AutoJoinService {
 		}
 		update_space_meta( $space_id, self::TYPES_KEY, $value );
 
-		// update_metadata() also returns false for an unchanged value, so read back instead.
-		return (string) get_space_meta( $space_id, self::TYPES_KEY, true ) === $value
-			&& ( array() !== $slugs || '0' === (string) get_space_meta( $space_id, 'auto_join_on_signup', true ) );
+		// update_metadata() also returns false for an unchanged value, so read back instead. If the
+		// field sanitizer dropped a slug, the stored filter is not what was meant: fail closed.
+		if ( (string) get_space_meta( $space_id, self::TYPES_KEY, true ) !== $value ) {
+			update_space_meta( $space_id, 'auto_join_on_signup', '0' );
+			return false;
+		}
+
+		return array() !== $slugs || '0' === (string) get_space_meta( $space_id, 'auto_join_on_signup', true );
 	}
 
 	/**

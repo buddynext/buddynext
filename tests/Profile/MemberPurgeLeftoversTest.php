@@ -152,4 +152,73 @@ class MemberPurgeLeftoversTest extends \WP_UnitTestCase {
 		$this->assertSame( 1, (int) $wpdb->get_var( $wpdb->prepare( "SELECT vote_count FROM {$wpdb->prefix}bn_poll_options WHERE id = %d", $option ) ) );
 		$this->assertSame( 1, (int) array_sum( wp_list_pluck( ( new PollService() )->results( $poll ), 'vote_count' ) ), 'The cached results were dropped.' );
 	}
+
+	/**
+	 * A comment held for review that other members replied to: the placeholder must not hide the replies.
+	 *
+	 * @return void
+	 */
+	public function test_hidden_comment_tombstone_still_shows_replies_to_members(): void {
+		global $wpdb;
+		$cs      = new CommentService();
+		$post_id = $this->post();
+		$parent  = (int) $cs->create( $this->leaver, 'post', $post_id, 'Held for review' );
+		$reply   = (int) $cs->create( $this->replier, 'post', $post_id, 'Visible reply', $parent );
+		$wpdb->update( "{$wpdb->prefix}bn_comments", array( 'is_hidden' => 1 ), array( 'id' => $parent ) );
+		$cs->set_sync_reply_id( $parent, 987654 );
+
+		( new MemberCleanupService() )->purge_user_relations( $this->leaver, 'delete' );
+		wp_cache_flush();
+
+		$viewer = (int) self::factory()->user->create();
+		$items  = $cs->list( 'post', $post_id, array( 'viewer_id' => $viewer ) )['items'];
+		$this->assertCount( 1, $items, 'The placeholder is shown to an ordinary member.' );
+		$this->assertTrue( $items[0]['is_deleted'] );
+		$this->assertSame( array( $reply ), array_map( static fn( array $c ): int => (int) $c['id'], $items[0]['replies'] ) );
+		$this->assertSame( 1, (int) $wpdb->get_var( $wpdb->prepare( "SELECT comment_count FROM {$wpdb->prefix}bn_posts WHERE id = %d", $post_id ) ) );
+
+		// Forum/blog restore resolves through the sync link; the placeholder must not answer it.
+		$this->assertNull( $cs->find_by_sync_reply_id( 987654 ), 'The placeholder is unlinked from its forum or blog copy.' );
+	}
+
+	/**
+	 * Deleting a comment by its author also clears a review hold, so its replies stay visible.
+	 *
+	 * @return void
+	 */
+	public function test_soft_delete_clears_the_review_hold(): void {
+		global $wpdb;
+		$cs      = new CommentService();
+		$post_id = $this->post();
+		$parent  = (int) $cs->create( $this->leaver, 'post', $post_id, 'Held' );
+		$cs->create( $this->replier, 'post', $post_id, 'Reply', $parent );
+		$wpdb->update( "{$wpdb->prefix}bn_comments", array( 'is_hidden' => 1 ), array( 'id' => $parent ) );
+
+		$this->assertTrue( $cs->soft_delete( $parent, $this->leaver ) );
+
+		$this->assertSame( '0', (string) $wpdb->get_var( $wpdb->prepare( "SELECT is_hidden FROM {$wpdb->prefix}bn_comments WHERE id = %d", $parent ) ) );
+	}
+
+	/**
+	 * A comment only the removed member replied to leaves no placeholder, even across chunks.
+	 *
+	 * @return void
+	 */
+	public function test_own_reply_chain_leaves_no_placeholder(): void {
+		global $wpdb;
+		$cs      = new CommentService();
+		$post_id = $this->post();
+		$top     = (int) $cs->create( $this->leaver, 'post', $post_id, 'Mine' );
+		$cs->create( $this->leaver, 'post', $post_id, 'Also mine', $top );
+
+		$one = static fn(): int => 1;
+		add_filter( 'buddynext_purge_post_chunk', $one );
+		$cleanup = new MemberCleanupService();
+		for ( $i = 0; $i < 10 && ! $cleanup->purge_slice( $this->leaver, 'delete' )['done']; $i++ ) {
+			continue;
+		}
+		remove_filter( 'buddynext_purge_post_chunk', $one );
+
+		$this->assertSame( 0, (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}bn_comments WHERE object_type = 'post' AND object_id = %d", $post_id ) ) );
+	}
 }
