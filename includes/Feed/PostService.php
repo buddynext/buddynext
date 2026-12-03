@@ -1993,11 +1993,13 @@ class PostService {
 	 * Shares its services with filter_visible()/get_post (blocks, follows, spaces,
 	 * space members, SpaceTypeRegistry) so the gate logic lives in exactly one place.
 	 *
-	 * @param int $post_id   Post to gate.
-	 * @param int $viewer_id Viewing user ID (0 = guest).
+	 * @param int  $post_id     Post to gate.
+	 * @param int  $viewer_id   Viewing user ID (0 = guest).
+	 * @param bool $skip_blocks Skip gate 1 (blocks). A report must reach the queue even
+	 *                          when the author has blocked the reporter or the other way round.
 	 * @return WP_Error|null A 404/403 WP_Error when the post is not viewable; null otherwise.
 	 */
-	public function visibility_error( int $post_id, int $viewer_id ): ?WP_Error {
+	public function visibility_error( int $post_id, int $viewer_id, bool $skip_blocks = false ): ?WP_Error {
 		$post = $this->get( $post_id );
 		if ( null === $post ) {
 			return new WP_Error(
@@ -2011,7 +2013,7 @@ class PostService {
 		$is_author = $author_id > 0 && $author_id === $viewer_id;
 
 		// Gate 1 — block list (bidirectional). Return 404 to avoid existence leak.
-		if ( $viewer_id > 0 && $author_id > 0 && ! $is_author ) {
+		if ( ! $skip_blocks && $viewer_id > 0 && $author_id > 0 && ! $is_author ) {
 			$blocks = function_exists( 'buddynext_service' )
 				? buddynext_service( 'blocks' )
 				: new \BuddyNext\SocialGraph\BlockService();

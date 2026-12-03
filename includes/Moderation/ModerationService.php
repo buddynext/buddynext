@@ -393,8 +393,9 @@ class ModerationService {
 	 * Whether the reporter may not see this post or comment, or it was removed
 	 * but keeps its row (a deleted comment's placeholder). A post, and a comment's
 	 * parent post, go through PostService::visibility_error(), the one read gate
-	 * (blocks, space membership, audience, unreadable status such as draft,
-	 * held, under review or taken down).
+	 * (space membership, audience, unreadable status such as draft, held, under
+	 * review or taken down). A block either way never stops a report: the author
+	 * of abuse could otherwise block the target to keep it out of the queue.
 	 *
 	 * @param string $object_type Object type.
 	 * @param int    $object_id   Object id.
@@ -403,7 +404,7 @@ class ModerationService {
 	 */
 	private function hidden_from_reporter( string $object_type, int $object_id, int $reporter_id ): bool {
 		if ( 'post' === $object_type ) {
-			return null !== ( new \BuddyNext\Feed\PostService() )->visibility_error( $object_id, $reporter_id );
+			return null !== ( new \BuddyNext\Feed\PostService() )->visibility_error( $object_id, $reporter_id, true );
 		}
 		if ( 'comment' !== $object_type ) {
 			return false;
