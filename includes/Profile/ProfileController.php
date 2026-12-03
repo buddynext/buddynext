@@ -1109,7 +1109,8 @@ class ProfileController extends BaseRestController {
 				? $follows->is_following( $viewer_id, $profile_user_id )
 				: false;
 		}
-		$profile['post_count'] = $this->user_post_count( $profile_user_id );
+		// The same published-only count the profile page shows (PostService owns it).
+		$profile['post_count'] = buddynext_service( 'post_service' )->user_post_count( $profile_user_id );
 
 		// Connection block — the SAME {state, can_message} shape the member
 		// directory ships. Without it the app had to follow every profile open
@@ -2501,24 +2502,6 @@ class ProfileController extends BaseRestController {
 		( new AvatarService() )->delete_cover( $user_id );
 		delete_user_meta( $user_id, 'buddynext_cover_focal' );
 		( new \BuddyNext\Media\ImageStorageService() )->delete( 'cover', 'user', $user_id );
-	}
-
-	/**
-	 * Count a user's authored posts (top-level activity).
-	 *
-	 * @param int $user_id Target user ID.
-	 * @return int
-	 */
-	private function user_post_count( int $user_id ): int {
-		global $wpdb;
-
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		return (int) $wpdb->get_var(
-			$wpdb->prepare(
-				"SELECT COUNT(*) FROM {$wpdb->prefix}bn_posts WHERE user_id = %d",
-				$user_id
-			)
-		);
 	}
 
 	/**
