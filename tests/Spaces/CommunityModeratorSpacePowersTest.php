@@ -153,6 +153,9 @@ class CommunityModeratorSpacePowersTest extends WP_UnitTestCase {
 	 * @return \WP_REST_Response
 	 */
 	private function rest( string $method, string $route, array $params, int $as ): \WP_REST_Response {
+		// A fresh server fires rest_api_init again: the hook reset between tests drops
+		// the Space existence gate a server built by an earlier test had added.
+		$GLOBALS['wp_rest_server'] = null;
 		wp_set_current_user( $as );
 		$request = new \WP_REST_Request( $method, '/buddynext/v1' . $route );
 		foreach ( $params as $key => $value ) {
@@ -297,6 +300,15 @@ class CommunityModeratorSpacePowersTest extends WP_UnitTestCase {
 		$this->assertSame( 401, $this->rest( 'GET', "/users/$member/spaces", array( 'status' => 'bannable' ), 0 )->get_status() );
 
 		$this->assertSame( 404, $this->rest( 'GET', "/spaces/$secret", array(), $site_mod )->get_status(), 'The secret Space itself stays hidden from the moderator.' );
+		$this->assertSame( 404, $this->rest( 'GET', "/spaces/$secret/bans", array(), $site_mod )->get_status(), 'Reading its ban list stays hidden too: only POST and DELETE open.' );
+
+		// A plain member cannot tell a secret Space from a missing one through the ban route.
+		$plain   = $this->member();
+		$hidden  = $this->rest( 'POST', "/spaces/$secret/bans", array( 'user_id' => $member ), $plain );
+		$missing = $this->rest( 'POST', '/spaces/987654/bans', array( 'user_id' => $member ), $plain );
+		$this->assertSame( 404, $hidden->get_status() );
+		$this->assertSame( 'space_not_found', $hidden->get_data()['code'] );
+		$this->assertSame( array( $missing->get_status(), $missing->get_data()['code'] ), array( $hidden->get_status(), $hidden->get_data()['code'] ), 'A secret Space answers exactly like a missing one.' );
 		$this->assertSame( 200, $this->rest( 'POST', "/spaces/$secret/bans", array( 'user_id' => $member ), $site_mod )->get_status(), 'Its ban route does not.' );
 		$this->assertTrue( $members->is_banned_from_space( $secret, $member ) );
 

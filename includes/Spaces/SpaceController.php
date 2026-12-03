@@ -2959,7 +2959,7 @@ class SpaceController extends BaseRestController {
 			|| true === ( new SpaceInviteLinkService() )->validate( $space_id, (string) $request->get_param( 'invite' ) )
 			// Site moderators ban and unban in every Space, secret ones included (owner decision
 			// 2026-12-03); the ban routes still apply site_ban_allowed() to the member.
-			|| ( preg_match( '#/spaces/\d+/bans(?:/\d+)?$#', $route ) && in_array( $request->get_method(), array( 'POST', 'DELETE' ), true ) && buddynext_can( $viewer, 'buddynext-moderation/suspend-user' ) )
+			|| ( preg_match( '#^/buddynext/v1/spaces/\d+/bans(?:/\d+)?$#', $route ) && in_array( $request->get_method(), array( 'POST', 'DELETE' ), true ) && buddynext_can( $viewer, 'buddynext-moderation/suspend-user' ) )
 		) ) {
 			return $response;
 		}
