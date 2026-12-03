@@ -87,6 +87,32 @@ class PartnerCardWriteTest extends \WP_UnitTestCase {
 	}
 
 	/**
+	 * An import replaying the site's own blog posts keeps the article card and its id.
+	 *
+	 * @return void
+	 */
+	public function test_import_mode_writes_an_article_card(): void {
+		add_filter( 'buddynext_is_importing', '__return_true' );
+		$id = ( new PostService() )->create(
+			$this->member,
+			array(
+				'type'      => BlogPostListener::TYPE,
+				'content'   => 'imported',
+				'link_url'  => 'https://example.test/imported',
+				'link_meta' => array(
+					BlogPostListener::META_POST_ID => 77,
+					'title'                        => 'Imported',
+				),
+			)
+		);
+		remove_filter( 'buddynext_is_importing', '__return_true' );
+		$this->assertIsInt( $id );
+		$meta = json_decode( (string) $GLOBALS['wpdb']->get_var( $GLOBALS['wpdb']->prepare( "SELECT link_meta FROM {$GLOBALS['wpdb']->prefix}bn_posts WHERE id = %d", $id ) ), true );
+		$this->assertSame( 77, $meta[ BlogPostListener::META_POST_ID ] ?? null );
+		$this->assertSame( $id, BlogPostListener::card_id_for_post( 77 ) );
+	}
+
+	/**
 	 * A member's link post keeps only its preview; partner id keys are dropped.
 	 *
 	 * @return void

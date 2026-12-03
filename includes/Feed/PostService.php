@@ -384,9 +384,15 @@ class PostService {
 			);
 		}
 
-		// Only a bridge's own publish may write a partner card or its id keys; every
-		// lookup that pairs a card with partner content trusts what is stored here.
-		if ( ! IntegrationActivity::is_system_publish() ) {
+		// Only a bridge's own publish, or an import replaying the site's own content,
+		// may write a partner card or its id keys; every lookup that pairs a card with
+		// partner content trusts what is stored here. A request cannot set either signal.
+		/**
+		 * Whether an import (BuddyNext Importer's import mode) is writing this content.
+		 *
+		 * @param bool $importing Default false.
+		 */
+		if ( ! IntegrationActivity::is_system_publish() && ! apply_filters( 'buddynext_is_importing', false ) ) {
 			$data = self::member_post_data( $type, $data );
 			if ( is_wp_error( $data ) ) {
 				return $data;
