@@ -1745,7 +1745,8 @@ class AuthController {
 	public const SIGNUP_RETURN_META = 'bn_signup_return';
 
 	/**
-	 * Remember the page a new member signed up from.
+	 * Remember the page a new member signed up from, or the page the onboarding
+	 * gate turned them away from (OnboardingListener::maybe_redirect_to_onboarding).
 	 *
 	 * Same site only: anything else is dropped (wp_validate_redirect()).
 	 *

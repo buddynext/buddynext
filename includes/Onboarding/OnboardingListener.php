@@ -335,6 +335,14 @@ class OnboardingListener implements ListenerInterface {
 			return;
 		}
 
+		// Keep the page they asked for (a Space link they logged in to reach); the
+		// end of the wizard sends them there (OnboardingController::completion_destination).
+		// The front page is no destination, and favicon/robots/404 hits are not pages.
+		$requested = \BuddyNext\Core\PageRouter::current_url();
+		if ( ! is_404() && ! is_robots() && ! is_favicon() && trailingslashit( $requested ) !== trailingslashit( home_url() ) ) {
+			\BuddyNext\Auth\AuthController::remember_signup_return( $user_id, $requested );
+		}
+
 		wp_safe_redirect( $onboarding_url );
 		exit;
 	}
@@ -408,7 +416,7 @@ class OnboardingListener implements ListenerInterface {
 	}
 
 	/**
-	 * Skip the wizard from a plain form post (the member's own session, nonce checked), then land on the feed.
+	 * Skip the wizard from a plain form post (the member's own session, nonce checked), then land where they were going, else the feed.
 	 *
 	 * @return void
 	 */
@@ -418,7 +426,7 @@ class OnboardingListener implements ListenerInterface {
 		if ( $user_id > 0 ) {
 			buddynext_service( 'onboarding' )->finish( $user_id );
 		}
-		wp_safe_redirect( \BuddyNext\Core\PageRouter::activity_url() );
+		wp_safe_redirect( \BuddyNext\Auth\AuthController::take_signup_return( $user_id, \BuddyNext\Core\PageRouter::activity_url() ) );
 		exit;
 	}
 }

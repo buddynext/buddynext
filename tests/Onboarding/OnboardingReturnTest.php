@@ -1,0 +1,108 @@
+<?php
+/**
+ * The onboarding gate keeps the page the member asked for.
+ *
+ * @package BuddyNext\Tests\Onboarding
+ */
+
+declare( strict_types=1 );
+
+namespace BuddyNext\Tests\Onboarding;
+
+use BuddyNext\Auth\AuthController;
+use BuddyNext\Core\PageRouter;
+use BuddyNext\Onboarding\OnboardingListener;
+
+/**
+ * Card 10553075011: a member who logged in to reach a Space and had not finished
+ * onboarding was sent to the wizard and never returned to the Space.
+ *
+ * @covers \BuddyNext\Onboarding\OnboardingListener::maybe_redirect_to_onboarding
+ */
+class OnboardingReturnTest extends \WP_UnitTestCase {
+
+	/**
+	 * Member who has not finished onboarding.
+	 *
+	 * @var int
+	 */
+	private int $user_id = 0;
+
+	/**
+	 * A fresh member the gate applies to.
+	 *
+	 * @return void
+	 */
+	public function set_up(): void {
+		parent::set_up();
+		$this->user_id = self::factory()->user->create( array( 'role' => 'subscriber' ) );
+		wp_set_current_user( $this->user_id );
+		// Grandfather cut-off before this member registered (see GatePrecedenceTest).
+		update_option( 'buddynext_onboarding_gate_since', time() - HOUR_IN_SECONDS );
+		add_filter( 'wp_redirect', array( $this, 'stop_redirect' ) );
+	}
+
+	/**
+	 * Restore the request.
+	 *
+	 * @return void
+	 */
+	public function tear_down(): void {
+		remove_filter( 'wp_redirect', array( $this, 'stop_redirect' ) );
+		$GLOBALS['wp']->request = '';
+		wp_set_current_user( 0 );
+		parent::tear_down();
+	}
+
+	/**
+	 * Turn the redirect into an exception so exit is never reached.
+	 *
+	 * @param string $location Redirect target.
+	 * @return string
+	 * @throws \RuntimeException Always.
+	 */
+	public function stop_redirect( $location ) {
+		throw new \RuntimeException( (string) $location );
+	}
+
+	/**
+	 * Run the gate on a page and return where it sent the member ('' = no redirect).
+	 *
+	 * @param string $request Request path.
+	 * @return string
+	 */
+	private function gate_on( string $request ): string {
+		$GLOBALS['wp']->request = $request;
+		try {
+			( new OnboardingListener() )->maybe_redirect_to_onboarding();
+		} catch ( \RuntimeException $redirect ) {
+			return $redirect->getMessage();
+		}
+		return '';
+	}
+
+	/**
+	 * The page is kept through the wizard and handed back once, at the end.
+	 *
+	 * @return void
+	 */
+	public function test_the_requested_page_survives_the_wizard(): void {
+		$this->assertSame( PageRouter::onboarding_url(), $this->gate_on( 'spaces/team' ), 'Fixture: the gate sends the member to the wizard.' );
+
+		$fallback = PageRouter::activity_url();
+		$this->assertSame( home_url( user_trailingslashit( 'spaces/team' ) ), AuthController::take_signup_return( $this->user_id, $fallback ) );
+		$this->assertSame( $fallback, AuthController::take_signup_return( $this->user_id, $fallback ), 'Handed back once only.' );
+	}
+
+	/**
+	 * The front page is not a destination: it keeps an earlier remembered page.
+	 *
+	 * @return void
+	 */
+	public function test_the_front_page_is_not_remembered(): void {
+		AuthController::remember_signup_return( $this->user_id, home_url( '/members/' ) );
+		$this->gate_on( '' );
+
+		$this->assertSame( home_url( '/members/' ), AuthController::take_signup_return( $this->user_id, '' ) );
+	}
+}

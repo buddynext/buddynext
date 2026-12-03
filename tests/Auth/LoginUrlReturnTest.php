@@ -12,7 +12,7 @@ namespace BuddyNext\Tests\Auth;
 use BuddyNext\Core\PageRouter;
 
 /**
- * PageRouter::login_url() (card 10370404355).
+ * PageRouter::login_url() (cards 10370404355, 10553075011).
  *
  * @covers \BuddyNext\Core\PageRouter::login_url
  */
@@ -75,6 +75,29 @@ class LoginUrlReturnTest extends \WP_UnitTestCase {
 
 		unset( $_GET['redirect_to'] );
 		$this->assertSame( '', $this->redirect_of( PageRouter::login_url() ), 'No destination: no redirect_to at all.' );
+	}
+
+	/**
+	 * A login screen as the destination is replaced by the page it returns to.
+	 *
+	 * Card 10553075011: a theme "Log in" link on /login/?redirect_to=X passed the
+	 * login page itself, so the link carried redirect_to inside redirect_to.
+	 *
+	 * @return void
+	 */
+	public function test_a_login_screen_destination_never_nests(): void {
+		$space  = home_url( '/spaces/team/' );
+		$nested = add_query_arg( 'redirect_to', rawurlencode( $space ), PageRouter::auth_url() );
+
+		$this->assertSame( $space, $this->redirect_of( PageRouter::login_url( $nested ) ), 'BuddyNext login page as destination.' );
+		$this->assertSame( $space, $this->redirect_of( PageRouter::login_url( add_query_arg( 'redirect_to', rawurlencode( $nested ), $nested ) ) ), 'Doubly nested.' );
+		$this->assertSame( $space, $this->redirect_of( PageRouter::login_url( add_query_arg( 'redirect_to', rawurlencode( $space ), site_url( 'wp-login.php' ) ) ) ), 'wp-login.php as destination.' );
+		$this->assertSame( $space, $this->redirect_of( PageRouter::signup_url( $nested ) ), 'Signup link too.' );
+		$this->assertSame( '', $this->redirect_of( PageRouter::login_url( PageRouter::auth_url() ) ), 'A bare login page is no destination.' );
+		$this->assertSame( '', $this->redirect_of( PageRouter::login_url( add_query_arg( 'redirect_to', rawurlencode( 'https://elsewhere.example/x' ), PageRouter::auth_url() ) ) ), 'An off-site inner destination is dropped.' );
+
+		$connect = trailingslashit( PageRouter::auth_url() ) . 'connect-app/?state=abc';
+		$this->assertSame( $connect, $this->redirect_of( PageRouter::login_url( $connect ) ), 'The app-connect screen stays a destination.' );
 	}
 
 	/**

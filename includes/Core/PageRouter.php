@@ -4383,9 +4383,7 @@ class PageRouter {
 	 * @return string
 	 */
 	public static function login_url( ?string $destination = null ): string {
-		if ( null === $destination ) {
-			$destination = self::return_destination();
-		}
+		$destination = self::auth_destination( null === $destination ? self::return_destination() : $destination );
 
 		/**
 		 * Filter the login page BuddyNext sends visitors to.
@@ -4558,7 +4556,40 @@ class PageRouter {
 			}
 		}
 
+		$destination = self::auth_destination( $destination );
+
 		return '' === $destination ? $url : add_query_arg( 'redirect_to', rawurlencode( $destination ), $url );
+	}
+
+	/**
+	 * Where a login or signup link sends the visitor afterwards: a page on this
+	 * site, never a login screen.
+	 *
+	 * A link built on the login page (a theme header, a block) passed the login
+	 * page itself, which already carried redirect_to, so the link nested
+	 * redirect_to inside redirect_to. A login, signup or reset screen as the
+	 * destination is replaced by the page it was going to return to.
+	 *
+	 * @param string $destination Requested destination.
+	 * @return string Same-site URL, or ''.
+	 */
+	private static function auth_destination( string $destination ): string {
+		$auth_path = trailingslashit( (string) wp_parse_url( self::auth_url(), PHP_URL_PATH ) );
+		for ( $hops = 0; '' !== $destination && $hops < 5; $hops++ ) {
+			$destination = wp_validate_redirect( $destination, '' );
+			$path        = trailingslashit( (string) wp_parse_url( $destination, PHP_URL_PATH ) );
+			// The app-connect and verify screens are real destinations under the auth hub.
+			$is_login = str_ends_with( untrailingslashit( $path ), '/wp-login.php' )
+				|| ( '/' !== $auth_path && str_starts_with( $path, $auth_path )
+					&& ! in_array( strtok( substr( $path, strlen( $auth_path ) ), '/' ), array( 'connect-app', 'verify' ), true ) );
+			if ( ! $is_login ) {
+				return $destination;
+			}
+			parse_str( (string) wp_parse_url( $destination, PHP_URL_QUERY ), $args );
+			$destination = is_string( $args['redirect_to'] ?? null ) ? $args['redirect_to'] : '';
+		}
+
+		return '';
 	}
 
 	/**
