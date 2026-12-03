@@ -56,6 +56,54 @@ class UserCleanupListener {
 			10,
 			2
 		);
+
+		add_action( self::LEFTOVERS_HOOK, array( $this, 'on_repair_leftovers' ), 10, 2 );
+	}
+
+	/**
+	 * One-off 1.3.1 upgrade chains for data earlier member deletes and type changes left behind.
+	 */
+	public const LEFTOVERS_HOOK = 'buddynext_repair_member_leftovers';
+
+	/**
+	 * Run one batch of a leftovers chain and queue the next while rows remain.
+	 *
+	 * 'replies' moves replies orphaned by a deleted comment to the top level of
+	 * their thread; 'auto_join' drops deleted member-type slugs from Space
+	 * auto-join filters. Each stops on a failed write.
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param string $step     'replies' | 'auto_join'.
+	 * @param int    $after_id Keyset cursor from the previous batch.
+	 * @return void
+	 */
+	public function on_repair_leftovers( string $step = 'replies', int $after_id = 0 ): void {
+		$last = 'auto_join' === $step
+			? ( new \BuddyNext\Spaces\AutoJoinService() )->drop_unknown_type_slugs( $after_id )
+			: ( new \BuddyNext\Comments\CommentService() )->promote_orphaned_replies( $after_id );
+		if ( $last > 0 ) {
+			self::queue_leftovers( $step, $last );
+		}
+	}
+
+	/**
+	 * Queue a batch of a leftovers chain (Action Scheduler, WP-Cron without it).
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param string $step     'replies' | 'auto_join'.
+	 * @param int    $after_id Keyset cursor to continue after.
+	 * @return void
+	 */
+	public static function queue_leftovers( string $step, int $after_id ): void {
+		$args = array( $step, $after_id );
+		if ( \BuddyNext\Core\CronScheduler::enqueue_once( self::LEFTOVERS_HOOK, $args ) ) {
+			return;
+		}
+		if ( ! wp_next_scheduled( self::LEFTOVERS_HOOK, $args ) ) {
+			wp_schedule_single_event( time(), self::LEFTOVERS_HOOK, $args );
+		}
 	}
 
 	/**

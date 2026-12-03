@@ -1408,6 +1408,147 @@ class CommentService {
 	}
 
 	/**
+	 * Remove one chunk of a removed member's comments, keeping other people's replies.
+	 *
+	 * A comment that has replies becomes the "This comment was deleted" tombstone
+	 * (is_deleted = 1, content blanked) and is detached from the member (user_id = 0)
+	 * in the same statement, so the replies under it stay attached and the purge's
+	 * user_id count still reaches zero. A comment with no replies is deleted.
+	 * Fires no hooks: the member's own cleanup event covers listeners.
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param int $user_id Member being removed.
+	 * @param int $limit   Comments per chunk.
+	 * @return array{touched: int, post_ids: int[]} Rows changed, and the posts whose counts moved.
+	 */
+	public function remove_member_chunk( int $user_id, int $limit ): array {
+		global $wpdb;
+		$p    = $wpdb->prefix;
+		$none = array(
+			'touched'  => 0,
+			'post_ids' => array(),
+		);
+
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- id lists are bound through ...$ids.
+		$rows = (array) $wpdb->get_results(
+			$wpdb->prepare( "SELECT id, object_type, object_id FROM {$p}bn_comments WHERE user_id = %d LIMIT %d", $user_id, max( 1, $limit ) ),
+			ARRAY_A
+		);
+		if ( array() === $rows ) {
+			return $none;
+		}
+
+		$ids          = array_map( 'intval', wp_list_pluck( $rows, 'id' ) );
+		$placeholders = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
+		$with_replies = array_map(
+			'intval',
+			(array) $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT parent_id FROM {$p}bn_comments WHERE parent_id IN ( {$placeholders} )", ...$ids ) )
+		);
+		$leaves       = array_values( array_diff( $ids, $with_replies ) );
+
+		$touched = 0;
+		if ( array() !== $with_replies ) {
+			$in       = implode( ',', array_fill( 0, count( $with_replies ), '%d' ) );
+			$touched += (int) $wpdb->query(
+				$wpdb->prepare(
+					"UPDATE {$p}bn_comments SET is_deleted = 1, content = '', user_id = 0, updated_at = UTC_TIMESTAMP() WHERE user_id = %d AND id IN ( {$in} )",
+					$user_id,
+					...$with_replies
+				)
+			);
+		}
+		if ( array() !== $leaves ) {
+			$in       = implode( ',', array_fill( 0, count( $leaves ), '%d' ) );
+			$touched += (int) $wpdb->query(
+				$wpdb->prepare( "DELETE FROM {$p}bn_comments WHERE user_id = %d AND id IN ( {$in} )", $user_id, ...$leaves )
+			);
+		}
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber
+
+		$post_ids = array();
+		$threads  = array();
+		foreach ( $rows as $row ) {
+			$threads[ $row['object_type'] . ':' . $row['object_id'] ] = $row;
+			if ( 'post' === $row['object_type'] ) {
+				$post_ids[] = (int) $row['object_id'];
+			}
+		}
+		foreach ( $threads as $row ) {
+			$this->bust_cache( (string) $row['object_type'], (int) $row['object_id'] );
+		}
+
+		return array(
+			'touched'  => $touched,
+			'post_ids' => array_values( array_unique( $post_ids ) ),
+		);
+	}
+
+	/**
+	 * Move one batch of orphaned replies to the top level of their thread.
+	 *
+	 * A one-off 1.3.1 upgrade step (card 10570367781): before 1.3.1 deleting a
+	 * member hard-deleted their comments, so other members' replies kept a
+	 * parent_id that names no row and the thread loader never showed them. Each
+	 * such reply becomes a top-level comment on the same object. Keyset by comment
+	 * id over replies only, ORPHAN_BATCH rows read per call.
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param int $after_id Last comment id the previous batch read.
+	 * @return int Last comment id read, or 0 when nothing is left (or a write failed).
+	 */
+	public function promote_orphaned_replies( int $after_id ): int {
+		global $wpdb;
+		$p = $wpdb->prefix;
+
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- id list bound through ...$orphans.
+		$rows = (array) $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT c.id, c.object_type, c.object_id, x.id AS parent_row
+				 FROM {$p}bn_comments c
+				 LEFT JOIN {$p}bn_comments x ON x.id = c.parent_id
+				 WHERE c.id > %d AND c.parent_id IS NOT NULL
+				 ORDER BY c.id
+				 LIMIT %d",
+				$after_id,
+				self::ORPHAN_BATCH
+			),
+			ARRAY_A
+		);
+		if ( array() === $rows ) {
+			return 0;
+		}
+
+		$orphans = array_filter( $rows, static fn( array $row ): bool => null === $row['parent_row'] );
+		if ( array() !== $orphans ) {
+			$ids     = array_map( 'intval', wp_list_pluck( $orphans, 'id' ) );
+			$in      = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
+			$updated = $wpdb->query( $wpdb->prepare( "UPDATE {$p}bn_comments SET parent_id = NULL WHERE id IN ( {$in} ) AND parent_id IS NOT NULL", ...$ids ) );
+			if ( false === $updated ) {
+				// Stop without advancing past replies that were not moved.
+				error_log( 'BuddyNext: moving orphaned replies stopped after comment ' . $after_id . ': ' . $wpdb->last_error ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
+				return 0;
+			}
+			$threads = array();
+			foreach ( $orphans as $row ) {
+				$threads[ $row['object_type'] . ':' . $row['object_id'] ] = $row;
+			}
+			foreach ( $threads as $row ) {
+				$this->bust_cache( (string) $row['object_type'], (int) $row['object_id'] );
+			}
+		}
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber
+
+		return (int) end( $rows )['id'];
+	}
+
+	/**
+	 * Replies read per batch of the orphaned-reply upgrade step.
+	 */
+	private const ORPHAN_BATCH = 500;
+
+	/**
 	 * Retire every cached page of an object's thread (all page sizes, all pages).
 	 *
 	 * @param string $object_type Object type.

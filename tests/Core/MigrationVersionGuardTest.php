@@ -49,6 +49,7 @@ class MigrationVersionGuardTest extends \WP_UnitTestCase {
 		'maybe_migrate_file_fields',
 		'maybe_migrate_jetonomy_feed_sync',
 		'maybe_migrate_jetonomy_link_encoding',
+		'maybe_migrate_member_leftovers',
 		'maybe_migrate_nav_default_labels',
 		'maybe_migrate_pending_duplicates',
 		'maybe_migrate_purge_markers',

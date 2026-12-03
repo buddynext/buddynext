@@ -389,6 +389,49 @@ class PollService {
 	}
 
 	/**
+	 * Recompute the option vote counts of the given polls from their vote rows.
+	 *
+	 * The one recounter for a known set of polls: the nightly repair pages through
+	 * every poll with it, and a member purge calls it for the polls that lost
+	 * that member's votes. Each poll's results cache is dropped.
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param int[] $post_ids Poll post ids.
+	 * @return int Option rows whose count changed.
+	 */
+	public function recount_polls( array $post_ids ): int {
+		$post_ids = array_values( array_filter( array_map( 'intval', $post_ids ) ) );
+		if ( array() === $post_ids ) {
+			return 0;
+		}
+
+		global $wpdb;
+		$in = implode( ',', array_fill( 0, count( $post_ids ), '%d' ) );
+
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- $in is a "%d,..." list bound through ...$post_ids.
+		$changed = (int) $wpdb->query(
+			$wpdb->prepare(
+				"UPDATE {$wpdb->prefix}bn_poll_options o
+				 SET o.vote_count = (
+				     SELECT COUNT(*) FROM {$wpdb->prefix}bn_poll_votes v
+				     WHERE v.option_id = o.id AND v.post_id = o.post_id
+				 )
+				 WHERE o.post_id IN ( {$in} )",
+				...$post_ids
+			)
+		);
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber
+
+		// Invalidate only these polls' result caches (see clear_cache()).
+		foreach ( $post_ids as $pid ) {
+			wp_cache_delete( "results_{$pid}", self::CACHE_GROUP );
+		}
+
+		return $changed;
+	}
+
+	/**
 	 * Reconcile every poll's denormalised counters and purge cross-linked votes.
 	 *
 	 * Owner-facing repair for polls corrupted before the vote() option-ownership
@@ -482,21 +525,7 @@ class PollService {
 				break;
 			}
 
-			// $post_ids are ints from the DB; safe to inline as an IN() list.
-			$in         = implode( ',', $post_ids );
-			$recounted += (int) $wpdb->query(
-				"UPDATE {$wpdb->prefix}bn_poll_options o
-				 SET o.vote_count = (
-				     SELECT COUNT(*) FROM {$wpdb->prefix}bn_poll_votes v
-				     WHERE v.option_id = o.id AND v.post_id = o.post_id
-				 )
-				 WHERE o.post_id IN ({$in})"
-			);
-
-			// Invalidate only these polls' result caches (see clear_cache()).
-			foreach ( $post_ids as $pid ) {
-				wp_cache_delete( "results_{$pid}", self::CACHE_GROUP );
-			}
+			$recounted += $this->recount_polls( $post_ids );
 
 			$offset += $batch;
 		} while ( $found === $batch );

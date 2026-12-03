@@ -126,7 +126,8 @@ class CronScheduler {
 	 *   buddynext_webhook_deliver / _deliver_one  Event payloads promised to a receiver.
 	 *   buddynext_prune_replaced_image     Old file of an image a member replaced.
 	 *   buddynext_regen_article_crops / buddynext_resync_hashtags /
-	 *   buddynext_resolve_removed_content_reports  One-time upgrade
+	 *   buddynext_resolve_removed_content_reports /
+	 *   buddynext_repair_member_leftovers  One-time upgrade
 	 *                                      chains; they never restart once the schema is stamped.
 	 *   buddynext_async_space_post_fanout / _announcement_fanout  In-app notification
 	 *                                      records for a post already published.
@@ -162,6 +163,7 @@ class CronScheduler {
 		'buddynext_regen_article_crops',
 		'buddynext_resync_hashtags',
 		'buddynext_resolve_removed_content_reports',
+		'buddynext_repair_member_leftovers',
 		'buddynext_async_space_post_fanout',
 		'buddynext_async_announcement_fanout',
 		'buddynext_mvs_media_activity',

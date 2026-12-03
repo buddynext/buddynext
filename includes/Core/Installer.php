@@ -509,7 +509,9 @@ class Installer {
 	 *  77: article cover and thumbnail crops (1.3.0). 78: duplicate pending jobs
 	 *      cleared (1.3.0). Both data only.
 	 *  79: the 1.3.1 data steps. Open reports on posts and comments already removed
-	 *      are resolved once as the system (card 10556665592). Data only; no table
+	 *      are resolved once as the system (card 10556665592); replies orphaned by
+	 *      earlier member deletes move to the top level and dead member-type slugs
+	 *      leave Space auto-join filters (card 10570367781). Data only; no table
 	 *      change. Every 1.3.1 upgrade step gates on 79.
 	 */
 	private const SCHEMA_VERSION = 79;
@@ -1565,6 +1567,10 @@ class Installer {
 		// v79: resolve the open reports left on content an automated rule removed.
 		self::maybe_migrate_removed_content_reports( $bn_stored_schema );
 
+		// v79: replies orphaned by earlier member deletes, and auto-join filters
+		// naming deleted member types, are repaired in batches.
+		self::maybe_migrate_member_leftovers( $bn_stored_schema );
+
 		// run() is authoritative on the schema version: it stamps it when the schema
 		// is healthy and deliberately WITHHOLDS it when install_schema() recorded a
 		// failure (a missing table/column, or an index widen that did not take).
@@ -1717,6 +1723,27 @@ class Installer {
 			return;
 		}
 		\BuddyNext\Moderation\ModerationListener::queue_stale_reports( 0 );
+	}
+
+	/**
+	 * Queue the one-off repair of member-delete and member-type leftovers (v79).
+	 *
+	 * Before 1.3.1 deleting a member hard-deleted their comments, hiding other
+	 * members' replies under them, and renaming or deleting a member type left its
+	 * slug in Space auto-join filters. Batched in Action Scheduler; see
+	 * UserCleanupListener::on_repair_leftovers() (card 10570367781).
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param int $stored_schema Schema version before this upgrade.
+	 * @return void
+	 */
+	private static function maybe_migrate_member_leftovers( int $stored_schema ): void {
+		if ( $stored_schema >= 79 ) {
+			return;
+		}
+		\BuddyNext\SocialGraph\UserCleanupListener::queue_leftovers( 'replies', 0 );
+		\BuddyNext\SocialGraph\UserCleanupListener::queue_leftovers( 'auto_join', 0 );
 	}
 
 	/**

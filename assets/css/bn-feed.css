@@ -2343,7 +2343,8 @@ a.bn-post-card__bridge-title:hover { color: var(--bn-accent-text); }
 	padding: var(--bn-s2);
 }
 
-.bn-comment-card--deleted .bn-comment__content {
+/* Child combinators: the replies nested under a deleted comment keep normal text. */
+.bn-comment-card--deleted > .bn-comment__body > .bn-comment__content {
 	color: var(--bn-ink-3);
 	font-style: italic;
 }
