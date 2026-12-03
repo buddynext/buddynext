@@ -82,7 +82,7 @@ Beyond course completions and certificates, a course, a Learnomy Space, or a coh
 
 ## Membership plans that grant Learnomy access
 
-The reverse direction also exists: a BuddyNext membership plan can grant access to specific Learnomy courses, or to a Learnomy Space, the moment a member buys or upgrades to that plan. When the plan lapses or is cancelled, that Learnomy access is withdrawn the same way.
+The reverse direction also exists: a BuddyNext membership plan can grant access to specific Learnomy courses, or to a Learnomy Space, the moment a member buys or upgrades to that plan. Changing a plan's courses or Space applies when a member joins, renews or switches plan; members already on the plan keep what they have until then. To give an added course or Space to the members already on the plan, tick **Also give the added courses and Space to current members** when you save; it runs in the background and never removes anything. When a member switches plan, or their plan lapses (a cancelled plan lapses at the end of its paid period), they lose every course and Space a plan gave them that none of their active plans lists, including ones you have removed from the plan since. Anything they got another way, such as a course they bought or a Space they joined themselves, is kept.
 
 This is set up on the plan itself - open the plan in BuddyNext Pro's Membership Plans screen and map the courses and/or the Learnomy Space it should unlock. See Membership Plans for the full plan-editing walkthrough.
 
