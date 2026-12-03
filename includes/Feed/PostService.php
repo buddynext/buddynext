@@ -611,7 +611,7 @@ class PostService {
 		// The preview title and description are the linked page's words, not the member's,
 		// so a word-list hit drops them instead of refusing the post (no dead refusal).
 		if ( $bn_member_write && 'document' !== $type && is_array( $data['link_meta'] ?? null ) ) {
-			$data['link_meta'] = self::without_banned_preview_text( $data['link_meta'], $user_id, $target_space_id );
+			$data['link_meta'] = self::without_banned_preview_text( $data['link_meta'], $target_space_id );
 		}
 
 		/**
@@ -5863,26 +5863,25 @@ class PostService {
 	}
 
 	/**
-	 * Blank a link preview's title and description when they hit a hard-block rule.
+	 * Blank a link preview's title and description when they hit a banned word.
 	 *
-	 * The text comes from the linked page, so it meets the site list and the
-	 * post's Space list like the body, but a hit hides it rather than refusing
-	 * the post. The keys stay as empty strings so the async scrape never runs
+	 * The text comes from the linked page, so it meets only the site list and the
+	 * post's Space list (never the safeguard filter chain: no strike, AI or paid
+	 * check for words the member did not write), and a hit hides it rather than
+	 * refusing the post. The keys stay as empty strings so the async scrape never runs
 	 * again and puts the banned text back; the link and thumbnail are kept.
 	 *
 	 * @param array $meta     Link preview (title, description, thumbnail).
-	 * @param int   $user_id  Post author.
 	 * @param int   $space_id Post Space, 0 for the site feed.
 	 * @return array
 	 */
-	private static function without_banned_preview_text( array $meta, int $user_id, int $space_id ): array {
+	private static function without_banned_preview_text( array $meta, int $space_id ): array {
 		$text = trim( (string) ( $meta['title'] ?? '' ) . "\n" . (string) ( $meta['description'] ?? '' ) );
 		if ( '' === $text ) {
 			return $meta;
 		}
 
-		$scan = self::get_safeguard()->check_content( $text, '', $user_id, $space_id, 'create', 'post' );
-		if ( is_wp_error( $scan ) && ! SafeguardService::is_flag_verdict( $scan ) ) {
+		if ( self::get_safeguard()->has_banned_word( $text, $space_id ) ) {
 			$meta['title']       = '';
 			$meta['description'] = '';
 		}
@@ -5910,7 +5909,7 @@ class PostService {
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$row = $wpdb->get_row(
 			$wpdb->prepare(
-				"SELECT user_id, space_id, link_url, link_meta FROM {$wpdb->prefix}bn_posts WHERE id = %d",
+				"SELECT space_id, link_url, link_meta FROM {$wpdb->prefix}bn_posts WHERE id = %d",
 				$post_id
 			),
 			ARRAY_A
@@ -5935,7 +5934,7 @@ class PostService {
 			return;
 		}
 
-		$meta = self::without_banned_preview_text( self::fetch_og_meta( $url ), (int) $row['user_id'], (int) $row['space_id'] );
+		$meta = self::without_banned_preview_text( self::fetch_og_meta( $url ), (int) $row['space_id'] );
 
 		// The URL yielded nothing usable (unreachable, no OG tags, SSRF-rejected).
 		// Leave link_meta empty so the card renders as a plain link instead of an

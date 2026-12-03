@@ -154,6 +154,21 @@ class SafeguardService {
 	}
 
 	/**
+	 * Whether text hits the site banned-word list or the Space's own list, and nothing else.
+	 *
+	 * For text that is not the member's own words (a linked page's preview title):
+	 * runs no buddynext_safeguard_check callback, so no AI scan, strike or paid
+	 * check fires on it.
+	 *
+	 * @param string $text     Text to scan.
+	 * @param int    $space_id Space whose list also applies (0 = site list only).
+	 * @return bool
+	 */
+	public function has_banned_word( string $text, int $space_id = 0 ): bool {
+		return is_wp_error( $this->check_banned_words( $text, $space_id ) );
+	}
+
+	/**
 	 * Check whether $content contains a banned word or phrase.
 	 *
 	 * Reads the site-wide list (option buddynext_banned_words) and, when the post

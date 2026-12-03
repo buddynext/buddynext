@@ -94,6 +94,26 @@ class LinkPreviewBannedWordsTest extends \WP_UnitTestCase {
 		$this->assertSame( '', (string) ( $meta['title'] ?? '' ), 'The scraped banned title stayed.' );
 	}
 
+	public function test_preview_text_never_reaches_the_safeguard_filter_chain(): void {
+		$seen  = array();
+		$check = static function ( $verdict, $user_id, $content ) use ( &$seen ) {
+			$seen[] = (string) $content;
+			return str_contains( (string) $content, 'zzfilterword' ) ? new \WP_Error( 'strike', 'no' ) : $verdict;
+		};
+		add_filter( 'buddynext_safeguard_check', $check, 10, 3 );
+		$id = $this->post( $this->listed, 'a zzfilterword page', 'fine' );
+		$scraped = ( new PostService() )->create( $this->owner, array( 'type' => 'link', 'content' => 'Scraped ' . wp_rand(), 'privacy' => 'public', 'link_url' => 'https://example.com/f-' . wp_rand() ) );
+		$page = static fn() => array( 'response' => array( 'code' => 200, 'message' => 'OK' ), 'headers' => array( 'content-type' => 'text/html' ), 'body' => '<html><head><meta property="og:title" content="a zzfilterword page"><meta property="og:image" content="https://example.com/pic.jpg"></head></html>', 'cookies' => array(), 'filename' => null );
+		add_filter( 'pre_http_request', $page );
+		PostService::resolve_link_meta( (int) $scraped );
+		remove_filter( 'pre_http_request', $page );
+		remove_filter( 'buddynext_safeguard_check', $check, 10 );
+
+		$this->assertSame( array(), array_values( array_filter( $seen, static fn( $c ) => str_contains( $c, 'zzfilterword' ) ) ), 'A safeguard callback ran on preview text.' );
+		$this->assertSame( 'a zzfilterword page', $this->preview( $id )['title'] ?? '', 'A filter verdict blanked the preview on create.' );
+		$this->assertSame( 'a zzfilterword page', $this->preview( (int) $scraped )['title'] ?? '', 'A filter verdict blanked the scraped preview.' );
+	}
+
 	public function test_a_clean_preview_still_publishes_with_its_title(): void {
 		$id = $this->post( $this->listed, 'A clean title', 'A clean description' );
 		$this->assertIsInt( $id );
