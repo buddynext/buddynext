@@ -304,12 +304,36 @@ class ProfileService {
 		if ( $include_inactive ) {
 			return $groups;
 		}
+		$hidden = array_flip( $this->hidden_field_ids() );
 		foreach ( $groups as $gi => $group ) {
 			$groups[ $gi ]['fields'] = array_values(
-				array_filter( (array) ( $group['fields'] ?? array() ), static fn( array $f ): bool => ! empty( $f['is_active'] ) )
+				array_filter(
+					(array) ( $group['fields'] ?? array() ),
+					static fn( array $f ): bool => ! empty( $f['is_active'] ) && ! isset( $hidden[ (int) ( $f['id'] ?? 0 ) ] )
+				)
 			);
 		}
 		return $groups;
+	}
+
+	/**
+	 * Fields that are On but hidden from every member for a definition-level reason
+	 * an add-on owns (Pro: a conditional field whose controlling field is Off).
+	 * Every reader that leaves Off fields out leaves these out too; admin reads
+	 * (get_fields( true )) keep them. Stored answers are never touched.
+	 *
+	 * @return int[] Field ids.
+	 */
+	public function hidden_field_ids(): array {
+		/**
+		 * Filters the ids of On fields hidden from every member, the same way Off fields are.
+		 *
+		 * @since 1.3.1
+		 *
+		 * @param int[]                            $ids    Field ids.
+		 * @param array<int, array<string, mixed>> $groups Full field tree, Off fields included.
+		 */
+		return array_map( 'intval', (array) apply_filters( 'buddynext_profile_hidden_field_ids', array(), $this->get_fields( true ) ) );
 	}
 
 	/**
@@ -325,7 +349,7 @@ class ProfileService {
 		foreach ( $this->get_fields( true ) as $group ) {
 			foreach ( (array) ( $group['fields'] ?? array() ) as $field ) {
 				if ( (string) ( $field['field_key'] ?? '' ) === $field_key ) {
-					return empty( $field['is_active'] );
+					return empty( $field['is_active'] ) || in_array( (int) ( $field['id'] ?? 0 ), $this->hidden_field_ids(), true );
 				}
 			}
 		}
@@ -1933,6 +1957,7 @@ class ProfileService {
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		// Organise rows into groups → entries → fields.
 		$raw_groups = array();
+		$hidden     = array_flip( $this->hidden_field_ids() );
 
 		foreach ( (array) $rows as $row ) {
 			$gid   = (int) $row['group_id'];
@@ -1940,6 +1965,10 @@ class ProfileService {
 			$eidx  = (int) ( $row['entry_index'] ?? 0 );
 			$gtype = $row['group_type'];
 			$gvis  = $row['group_visibility'];
+
+			if ( isset( $hidden[ $fid ] ) ) {
+				continue; // Hidden like an Off field (hidden_field_ids()); the value stays stored.
+			}
 
 			// G2: skip groups restricted to a member type the profile owner does
 			// not hold — applies to every viewer, including the owner (the group
@@ -2581,7 +2610,8 @@ class ProfileService {
 				'recommended_total'  => 0,
 			);
 		}
-		$fields = (array) $fields;
+		$hidden = array_flip( $this->hidden_field_ids() );
+		$fields = array_values( array_filter( (array) $fields, static fn( array $f ): bool => ! isset( $hidden[ (int) ( $f['id'] ?? 0 ) ] ) ) );
 
 		if ( empty( $fields ) ) {
 			$score = array(
