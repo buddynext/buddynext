@@ -401,9 +401,9 @@ class ExploreService {
 	}
 
 	/**
-	 * Newest-members deck (offset paginated).
+	 * Newest-members deck (keyset paginated on user ID).
 	 *
-	 * @param string|null $cursor   Offset cursor ("off:N").
+	 * @param string|null $cursor   Keyset cursor ("id:N").
 	 * @param int         $per_page Members per page.
 	 * @return array{items: array<int,array<string,mixed>>, next_cursor: string|null}
 	 */
@@ -425,8 +425,13 @@ class ExploreService {
 	/**
 	 * Resolve the newest members as card payloads.
 	 *
+	 * Newest = highest user ID, read down the primary key and stopped at the LIMIT
+	 * (wp_users has no user_registered index, so sorting by the join date read and
+	 * sorted every user). The importer keeps each member's original ID and join
+	 * date, so ID order is join order. Paged by keyset: the cursor is the last ID.
+	 *
 	 * @param int         $limit     Maximum members.
-	 * @param string|null $cursor    Offset cursor (null = first page).
+	 * @param string|null $cursor    Keyset cursor (null = first page).
 	 * @param int|null    $viewer_id Viewer; null = the current user, 0 = the guest form
 	 *                               (a pool shared by every viewer, filtered per viewer after).
 	 * @return array{items: array<int,array<string,mixed>>, next_cursor: string|null}
@@ -434,7 +439,7 @@ class ExploreService {
 	private function newest_members( int $limit, ?string $cursor, ?int $viewer_id = null ): array {
 		global $wpdb;
 
-		$offset    = $this->decode_offset( $cursor );
+		$before    = $this->decode_id_cursor( $cursor );
 		$viewer_id = $viewer_id ?? get_current_user_id();
 
 		// Who may be found is the member directory's rule for this viewer (blocks
@@ -442,8 +447,9 @@ class ExploreService {
 		// in the query as correlated NOT EXISTS. The newest members are exactly where
 		// held sign-ups sit, so this deck needs the hold. The viewer is not their own
 		// discovery result.
-		$where    = implode( ' AND ', \BuddyNext\Profile\MemberDirectoryService::exclusion_clauses( 'u.ID', $viewer_id ) );
-		$skip_sql = $viewer_id > 0 ? ' AND u.ID <> ' . (int) $viewer_id : '';
+		$where     = implode( ' AND ', \BuddyNext\Profile\MemberDirectoryService::exclusion_clauses( 'u.ID', $viewer_id ) );
+		$skip_sql  = $viewer_id > 0 ? ' AND u.ID <> ' . (int) $viewer_id : '';
+		$skip_sql .= $before > 0 ? ' AND u.ID < ' . (int) $before : '';
 
 		// $where is literal SQL from the shared seam; $skip_sql is an int cast.
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
@@ -451,10 +457,9 @@ class ExploreService {
 			$wpdb->prepare(
 				"SELECT u.ID FROM {$wpdb->users} u
 				  WHERE {$where}{$skip_sql}
-				  ORDER BY u.user_registered DESC, u.ID DESC
-				  LIMIT %d OFFSET %d",
-				$limit + 1,
-				$offset
+				  ORDER BY u.ID DESC
+				  LIMIT %d",
+				$limit + 1
 			)
 		);
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
@@ -488,7 +493,7 @@ class ExploreService {
 
 		return array(
 			'items'       => $items,
-			'next_cursor' => $has_more ? $this->encode_offset( $offset + $limit ) : null,
+			'next_cursor' => $has_more && $items ? $this->encode_id_cursor( (int) end( $items )['user_id'] ) : null,
 		);
 	}
 
@@ -731,6 +736,27 @@ class ExploreService {
 	 */
 	private function encode_offset( int $offset ): string {
 		return base64_encode( 'off:' . $offset ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode
+	}
+
+	/**
+	 * Encode a keyset cursor: the last ID already shown.
+	 *
+	 * @param int $id Last ID on the page.
+	 * @return string Opaque cursor.
+	 */
+	private function encode_id_cursor( int $id ): string {
+		return base64_encode( 'id:' . $id ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode
+	}
+
+	/**
+	 * Decode a keyset cursor.
+	 *
+	 * @param string|null $cursor Opaque cursor.
+	 * @return int The ID to continue below (0 = from the top, also for an old offset cursor).
+	 */
+	private function decode_id_cursor( ?string $cursor ): int {
+		$raw = null === $cursor ? false : base64_decode( $cursor, true ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_decode
+		return ( false !== $raw && 0 === strpos( $raw, 'id:' ) ) ? max( 0, (int) substr( $raw, 3 ) ) : 0;
 	}
 
 	/**
