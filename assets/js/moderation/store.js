@@ -524,12 +524,12 @@ const moderationStore = store( 'buddynext/moderation', {
 			const ctx = getContext();
 			if ( ! ctx.userId || ! ctx.restNonce ) { return; }
 			// shortcut: first 50 Spaces only (the route's cap); page it if members outgrow that.
-			const list = yield restFetch( 'users/' + ctx.userId + '/spaces?per_page=50', { base: ctx.restUrl, nonce: ctx.restNonce, toastOnError: false } );
+			const list = yield restFetch( 'users/' + ctx.userId + '/spaces?status=bannable&per_page=50', { base: ctx.restUrl, nonce: ctx.restNonce, toastOnError: false } );
 			if ( ! list.ok ) {
 				toastRestError( list, t( 'spacesLoadFailed', 'Could not load this member\'s Spaces. Try again.' ) );
 				return;
 			}
-			const spaces = ( Array.isArray( list.data ) ? list.data : [] ).filter( ( sp ) => 'owner' !== sp.role );
+			const spaces = Array.isArray( list.data ) ? list.data : [];
 			if ( ! spaces.length ) {
 				bnReloadWithToast( t( 'noSpacesToBan', 'This member is no longer in a Space you can ban them from.' ), { tone: 'info' } );
 				return;

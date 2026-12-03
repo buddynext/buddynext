@@ -84,7 +84,7 @@ if ( 'members' === $admin_section ) {
 		);
 	// Which rows can offer a Space ban / lift control: one batch for the page, no per-row query.
 	$bn_ca_space_members = buddynext_service( 'space_members' );
-	$bn_ca_ban_reach     = $bn_ca_space_members->space_ban_reach( array_column( (array) $bn_ca_members['members'], 'id' ) );
+	$bn_ca_ban_reach     = $bn_ca_space_members->space_ban_reach( array_column( (array) $bn_ca_members['members'], 'id' ), get_current_user_id() );
 	$bn_ca_mod_svc       = buddynext_service( 'moderation' );
 	$bn_ca_rest_url      = esc_url_raw( rest_url( 'buddynext/v1' ) );
 	$bn_ca_rest_nonce    = wp_create_nonce( 'wp_rest' );

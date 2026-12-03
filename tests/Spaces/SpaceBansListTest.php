@@ -26,8 +26,20 @@ class SpaceBansListTest extends \WP_UnitTestCase {
 		$this->service = new SpaceMemberService();
 	}
 
+	/**
+	 * A real Space to ban from (a ban needs the Space to exist).
+	 *
+	 * @return int
+	 */
+	private function space(): int {
+		$owner = self::factory()->user->create();
+		$id    = ( new \BuddyNext\Spaces\SpaceService() )->create( $owner, array( 'name' => 'Ban list ' . $owner, 'slug' => 'ban-list-' . $owner, 'type' => 'open' ) );
+		$this->assertIsInt( $id );
+		return $id;
+	}
+
 	public function test_get_space_bans_returns_banned_users(): void {
-		$space_id = 1;
+		$space_id = $this->space();
 		$user_id  = self::factory()->user->create();
 		$admin    = self::factory()->user->create( array( 'role' => 'administrator' ) );
 
@@ -49,7 +61,7 @@ class SpaceBansListTest extends \WP_UnitTestCase {
 	}
 
 	public function test_ban_with_no_actor_persists(): void {
-		$space_id = 2;
+		$space_id = $this->space();
 		$user_id  = self::factory()->user->create();
 
 		// System ban (no actor): banned_by defaults to 0. Column is NOT NULL.
@@ -68,7 +80,7 @@ class SpaceBansListTest extends \WP_UnitTestCase {
 	public function test_repeat_ban_logs_and_fires_once(): void {
 		global $wpdb;
 
-		$space_id = 3;
+		$space_id = $this->space();
 		$user_id  = self::factory()->user->create();
 		$admin    = self::factory()->user->create( array( 'role' => 'administrator' ) );
 		$fired    = 0;
@@ -124,19 +136,21 @@ class SpaceBansListTest extends \WP_UnitTestCase {
 		$user_id = self::factory()->user->create();
 		$admin   = self::factory()->user->create( array( 'role' => 'administrator' ) );
 
-		$this->service->ban_from_space( 7, $user_id, $admin, str_repeat( 'x', 1000 ) );
+		$space_id = $this->space();
+		$this->service->ban_from_space( $space_id, $user_id, $admin, str_repeat( 'x', 1000 ) );
 
-		$bans = $this->service->get_space_bans( 7 );
+		$bans = $this->service->get_space_bans( $space_id );
 		$this->assertSame( SpaceMemberService::BAN_REASON_MAX, mb_strlen( (string) $bans[0]['reason'] ) );
 	}
 
 	public function test_nobody_can_ban_themselves(): void {
 		$admin  = self::factory()->user->create( array( 'role' => 'administrator' ) );
-		$result = $this->service->ban_from_space( 8, $admin, $admin, 'oops' );
+		$space  = $this->space();
+		$result = $this->service->ban_from_space( $space, $admin, $admin, 'oops' );
 
 		$this->assertWPError( $result );
 		$this->assertSame( 'cannot_ban_self', $result->get_error_code() );
-		$this->assertSame( array(), $this->service->get_space_bans( 8 ) );
+		$this->assertSame( array(), $this->service->get_space_bans( $space ) );
 	}
 
 	public function test_a_member_cannot_remove_themselves(): void {

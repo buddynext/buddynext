@@ -345,9 +345,10 @@ class SpaceController extends BaseRestController {
 			)
 		);
 
-		// The spaces a member belongs to: the profile "Member of" card. status=banned
-		// lists the Spaces they are banned from instead (site moderators only: the
-		// community admin's lift-a-ban control).
+		// The spaces a member belongs to: the profile "Member of" card. For the
+		// community admin's Space ban controls (site moderators only), status=bannable
+		// lists every Space they can be banned from and status=banned the bans the
+		// viewer may lift.
 		register_rest_route(
 			'buddynext/v1',
 			'/users/(?P<id>[\d]+)/spaces',
@@ -358,7 +359,7 @@ class SpaceController extends BaseRestController {
 				'args'                => array(
 					'status'   => array(
 						'type'    => 'string',
-						'enum'    => array( 'member', 'banned' ),
+						'enum'    => array( 'member', 'bannable', 'banned' ),
 						'default' => 'member',
 					),
 					'per_page' => array(
@@ -1906,19 +1907,28 @@ class SpaceController extends BaseRestController {
 		$user_id = (int) $request->get_param( 'id' );
 		$viewer  = get_current_user_id();
 		$privacy = buddynext_service( 'privacy' );
-		$banned  = 'banned' === $request->get_param( 'status' );
-		if ( $banned && ! buddynext_service( 'space_members' )->site_ban_allowed( $viewer, $user_id ) ) {
+		$status  = (string) $request->get_param( 'status' );
+		$members = buddynext_service( 'space_members' );
+		// The ban lists are a moderation tool: gated on the site-ban rule, and never on
+		// profile privacy or blocks (a member who blocks a moderator must not escape a ban).
+		$for_ban = in_array( $status, array( 'bannable', 'banned' ), true );
+		if ( $for_ban && ! $members->site_ban_allowed( $viewer, $user_id ) ) {
 			return new WP_Error( 'rest_forbidden', __( 'You cannot see this member\'s Space bans.', 'buddynext' ), array( 'status' => $viewer > 0 ? 403 : 401 ) );
 		}
-		if ( ! get_userdata( $user_id ) || ( ! $banned && $privacy instanceof \BuddyNext\SocialGraph\PrivacyService && ! $privacy->can_view_profile( $viewer, $user_id ) ) ) {
+		if ( ! get_userdata( $user_id ) || ( ! $for_ban && $privacy instanceof \BuddyNext\SocialGraph\PrivacyService && ! $privacy->can_view_profile( $viewer, $user_id ) ) ) {
 			return new WP_Error( 'user_not_found', __( 'Member not found.', 'buddynext' ), array( 'status' => 404 ) );
 		}
 
 		// ponytail: capped list (max 50), the card shows 5; no paging until a
 		// member's space list needs it.
-		$rows    = $banned
-			? buddynext_service( 'space_members' )->banned_space_rows( $user_id, (int) $request->get_param( 'per_page' ) )
-			: buddynext_service( 'space_members' )->membership_rows( $user_id, (int) $request->get_param( 'per_page' ), $viewer );
+		$per_page = (int) $request->get_param( 'per_page' );
+		if ( 'bannable' === $status ) {
+			$rows = $members->bannable_space_rows( $user_id, $per_page );
+		} elseif ( 'banned' === $status ) {
+			$rows = $members->banned_space_rows( $user_id, $per_page, $viewer );
+		} else {
+			$rows = $members->membership_rows( $user_id, $per_page, $viewer );
+		}
 		$parents = buddynext_service( 'spaces' )->parent_labels( array_column( $rows, 'parent_id' ), $viewer );
 
 		return new WP_REST_Response(
@@ -2947,6 +2957,9 @@ class SpaceController extends BaseRestController {
 			SpaceVisibility::can_view_space( $space, $viewer )
 			|| ( $viewer > 0 && null !== ( new SpaceMemberService() )->get_status( $space_id, $viewer ) )
 			|| true === ( new SpaceInviteLinkService() )->validate( $space_id, (string) $request->get_param( 'invite' ) )
+			// Site moderators ban and unban in every Space, secret ones included (owner decision
+			// 2026-12-03); the ban routes still apply site_ban_allowed() to the member.
+			|| ( preg_match( '#/spaces/\d+/bans(?:/\d+)?$#', $route ) && in_array( $request->get_method(), array( 'POST', 'DELETE' ), true ) && buddynext_can( $viewer, 'buddynext-moderation/suspend-user' ) )
 		) ) {
 			return $response;
 		}

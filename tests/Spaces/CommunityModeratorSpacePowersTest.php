@@ -245,4 +245,114 @@ class CommunityModeratorSpacePowersTest extends WP_UnitTestCase {
 		$this->assertSame( 200, $this->rest( 'POST', "/spaces/$space_id/bans", array( 'user_id' => $member ), $space_mod )->get_status(), 'A space moderator still bans in their own space.' );
 		$this->assertSame( 200, $this->rest( 'DELETE', "/spaces/$space_id/bans/$member", array(), $space_mod )->get_status() );
 	}
+
+	/**
+	 * A member only in a secret Space the moderator is not in, who has blocked the
+	 * moderator, still gets a picker row and a working ban: the ban lists ignore
+	 * Space visibility, profile privacy and blocks. The row control (reach) and
+	 * the picker agree, and owned or archived Spaces are left out of both.
+	 *
+	 * @return void
+	 */
+	public function test_bannable_picker_covers_secret_spaces_and_blocks(): void {
+		$owner    = $this->member();
+		$site_mod = $this->member( 'moderator' );
+		$members  = new SpaceMemberService();
+		$spaces   = new SpaceService();
+		$secret   = $spaces->create(
+			$owner,
+			array(
+				'name' => 'Quiet Fern Circle',
+				'slug' => 'quiet-fern-circle',
+				'type' => 'secret',
+			)
+		);
+		$this->assertIsInt( $secret );
+		global $wpdb;
+		// Secret Spaces are invite-only; seat the member directly.
+		$seat   = static function ( int $space_id, int $user_id ) use ( $wpdb ): void {
+			$wpdb->insert(
+				$wpdb->prefix . 'bn_space_members',
+				array(
+					'space_id'  => $space_id,
+					'user_id'   => $user_id,
+					'role'      => 'member',
+					'status'    => 'active',
+					'joined_at' => current_time( 'mysql', true ),
+				)
+			);
+		};
+		$member = $this->member();
+		$seat( $secret, $member );
+		$this->assertTrue( $members->is_member( $secret, $member ) );
+		$this->assertTrue( buddynext_service( 'blocks' )->block( $member, $site_mod ) );
+
+		$reach = $members->space_ban_reach( array( $member, $owner ), $site_mod );
+		$this->assertSame( array( $member ), $reach['member'], 'The row offers Ban from a Space; the owner of their only Space gets none.' );
+
+		$list = $this->rest( 'GET', "/users/$member/spaces", array( 'status' => 'bannable' ), $site_mod );
+		$this->assertSame( 200, $list->get_status() );
+		$this->assertSame( array( $secret ), array_column( $list->get_data(), 'id' ), 'The picker lists the secret Space.' );
+		$this->assertSame( 403, $this->rest( 'GET', "/users/$member/spaces", array( 'status' => 'bannable' ), $this->member() )->get_status() );
+		$this->assertSame( 401, $this->rest( 'GET', "/users/$member/spaces", array( 'status' => 'bannable' ), 0 )->get_status() );
+
+		$this->assertSame( 404, $this->rest( 'GET', "/spaces/$secret", array(), $site_mod )->get_status(), 'The secret Space itself stays hidden from the moderator.' );
+		$this->assertSame( 200, $this->rest( 'POST', "/spaces/$secret/bans", array( 'user_id' => $member ), $site_mod )->get_status(), 'Its ban route does not.' );
+		$this->assertTrue( $members->is_banned_from_space( $secret, $member ) );
+
+		// Archived Spaces drop out of both lists together.
+		$other = $this->member();
+		$seat( $secret, $other );
+		$wpdb->update( $wpdb->prefix . 'bn_spaces', array( 'is_archived' => 1 ), array( 'id' => $secret ) );
+		$this->assertSame( array(), $members->space_ban_reach( array( $other ), $site_mod )['member'] );
+		$this->assertSame( array(), $members->bannable_space_rows( $other ) );
+	}
+
+	/**
+	 * A site moderator lifts only Space bans placed by someone at or below them;
+	 * a ban an administrator placed is out of reach, and the Lift control and
+	 * the banned list say so. The Space's own team keeps its power to lift it.
+	 *
+	 * @return void
+	 */
+	public function test_site_moderator_cannot_lift_a_space_ban_from_above(): void {
+		list( $space_id, $owner, $member ) = $this->space_with_member( 'tidewater-kayak-club' );
+		$site_mod                          = $this->member( 'moderator' );
+		$admin                             = $this->member( 'member', 'administrator' );
+		$members                           = new SpaceMemberService();
+
+		$this->assertTrue( $members->ban_from_space( $space_id, $member, $admin, 'Ban evasion' ) );
+		$this->assertSame( array(), $members->space_ban_reach( array( $member ), $site_mod )['banned'], 'No Lift control.' );
+		$this->assertSame( array(), $members->banned_space_rows( $member, 50, $site_mod ) );
+		$refused = $members->unban_from_space( $space_id, $member, $site_mod );
+		$this->assertWPError( $refused );
+		$this->assertSame( 403, $refused->get_error_data()['status'] );
+		$this->assertSame( 403, $this->rest( 'DELETE', "/spaces/$space_id/bans/$member", array(), $site_mod )->get_status() );
+		$this->assertTrue( $members->is_banned_from_space( $space_id, $member ) );
+
+		$this->assertSame( array( $member ), $members->space_ban_reach( array( $member ), $admin )['banned'] );
+		$this->assertTrue( $members->unban_from_space( $space_id, $member, $owner ), 'The Space owner still lifts it.' );
+
+		$this->assertTrue( $members->ban_from_space( $space_id, $member, $this->member( 'moderator' ) ) );
+		$this->assertSame( array( $member ), $members->space_ban_reach( array( $member ), $site_mod )['banned'], 'A peer\'s ban is liftable.' );
+		$this->assertTrue( $members->unban_from_space( $space_id, $member, $site_mod ) );
+	}
+
+	/**
+	 * Banning from a Space that does not exist is a 404 and writes no ban row.
+	 *
+	 * @return void
+	 */
+	public function test_ban_from_a_missing_space_is_not_found(): void {
+		$site_mod = $this->member( 'moderator' );
+		$member   = $this->member();
+		$missing  = 987654;
+
+		$result = ( new SpaceMemberService() )->ban_from_space( $missing, $member, $site_mod );
+		$this->assertWPError( $result );
+		$this->assertSame( 'space_not_found', $result->get_error_code() );
+		$this->assertSame( 404, $result->get_error_data()['status'] );
+		global $wpdb;
+		$this->assertSame( 0, (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}bn_space_bans WHERE space_id = %d", $missing ) ) );
+	}
 }

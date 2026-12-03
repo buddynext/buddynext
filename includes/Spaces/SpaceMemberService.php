@@ -35,6 +35,15 @@ class SpaceMemberService {
 	 */
 	public const BAN_REASON_MAX = 500;
 
+	/**
+	 * Which memberships a site moderator can ban from (sm = bn_space_members,
+	 * s = bn_spaces): active, not the owner, in an unarchived Space. Shared by
+	 * bannable_space_rows() and space_ban_reach() so the button and its picker agree.
+	 *
+	 * @var string
+	 */
+	private const BANNABLE_WHERE = "sm.status = 'active' AND sm.role <> 'owner' AND s.owner_id <> sm.user_id AND s.is_archived = 0";
+
 
 	/**
 	 * Cache group.
@@ -2483,12 +2492,17 @@ class SpaceMemberService {
 		// automated moderation. Guard on the authoritative bn_spaces.owner_id, not
 		// the membership role row this method deletes below: losing that row would
 		// strip the owner's own/manage-space rights permanently.
-		$bn_owner_id = (int) $wpdb->get_var(
+		$bn_owner_id = $wpdb->get_var(
 			$wpdb->prepare(
 				"SELECT owner_id FROM {$wpdb->prefix}bn_spaces WHERE id = %d LIMIT 1", // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 				$space_id
 			)
 		);
+		// No Space, no ban: an orphan bn_space_bans row would block a Space that never existed.
+		if ( null === $bn_owner_id ) {
+			return new WP_Error( 'space_not_found', __( 'Space not found.', 'buddynext' ), array( 'status' => 404 ) );
+		}
+		$bn_owner_id = (int) $bn_owner_id;
 		if ( $bn_owner_id > 0 && $bn_owner_id === $user_id ) {
 			return new WP_Error( 'cannot_ban_owner', __( 'The space owner cannot be banned from their own space.', 'buddynext' ), array( 'status' => 403 ) );
 		}
@@ -2594,6 +2608,23 @@ class SpaceMemberService {
 
 		global $wpdb;
 
+		// A site moderator acting outside the Space's own team cannot lift a ban
+		// placed by someone above them (the can_lift_suspension() rule for Spaces).
+		if ( $actor_id > 0 && ! buddynext_service( 'permissions' )->can( $actor_id, 'buddynext-moderate-space', array( 'space_id' => $space_id ) ) ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			$banned_by = $wpdb->get_var( $wpdb->prepare( "SELECT banned_by FROM {$wpdb->prefix}bn_space_bans WHERE space_id = %d AND user_id = %d", $space_id, $user_id ) );
+			if ( null !== $banned_by && ! $this->can_lift_space_ban( $actor_id, (int) $banned_by ) ) {
+				return new WP_Error(
+					'forbidden',
+					__( 'You cannot take moderation action against someone with more authority than you.', 'buddynext' ),
+					array(
+						'status' => 403,
+						'reason' => 'outranked',
+					)
+				);
+			}
+		}
+
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$deleted = $wpdb->delete(
 			$wpdb->prefix . 'bn_space_bans',
@@ -2695,6 +2726,20 @@ class SpaceMemberService {
 	}
 
 	/**
+	 * Whether a site moderator may lift a Space ban placed by this person.
+	 *
+	 * Mirrors ModerationService::can_lift_suspension(): never a ban from someone
+	 * above the viewer. banned_by 0 (the system) outranks no one.
+	 *
+	 * @param int $viewer_id Acting site moderator.
+	 * @param int $banned_by Who placed the ban.
+	 * @return bool
+	 */
+	public function can_lift_space_ban( int $viewer_id, int $banned_by ): bool {
+		return $banned_by <= 0 || ! ( new \BuddyNext\Core\RoleService() )->outranks( $banned_by, $viewer_id );
+	}
+
+	/**
 	 * Refuse a ban or unban the actor holds no authority for.
 	 *
 	 * Authority is the Space's own team (owner or moderator, and site admins),
@@ -2720,14 +2765,15 @@ class SpaceMemberService {
 	/**
 	 * Which of these members a community-admin row can offer Space ban controls for.
 	 *
-	 * One indexed query per list for a page of members: 'member' holds those with
-	 * an active membership they do not own (a Space to ban them from), 'banned'
-	 * those with at least one Space ban (a ban to lift).
+	 * One query per list for a page of members: 'member' holds those
+	 * bannable_space_rows() would list a Space for (same conditions), 'banned'
+	 * those with a Space ban the viewer may lift (same rule as banned_space_rows()).
 	 *
-	 * @param int[] $user_ids Member IDs on the page.
+	 * @param int[] $user_ids  Member IDs on the page.
+	 * @param int   $viewer_id Site moderator looking at the page.
 	 * @return array{member: int[], banned: int[]}
 	 */
-	public function space_ban_reach( array $user_ids ): array {
+	public function space_ban_reach( array $user_ids, int $viewer_id ): array {
 		$user_ids = array_values( array_filter( array_map( 'absint', $user_ids ) ) );
 		if ( empty( $user_ids ) ) {
 			return array(
@@ -2739,25 +2785,34 @@ class SpaceMemberService {
 		global $wpdb;
 		$in = implode( ',', array_fill( 0, count( $user_ids ), '%d' ) );
 
-		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQL.NotPrepared
 		$member = $wpdb->get_col(
 			$wpdb->prepare(
-				"SELECT DISTINCT user_id FROM {$wpdb->prefix}bn_space_members
-				 WHERE user_id IN ({$in}) AND status = 'active' AND role <> 'owner'",
+				"SELECT DISTINCT sm.user_id FROM {$wpdb->prefix}bn_space_members sm
+				 INNER JOIN {$wpdb->prefix}bn_spaces s ON s.id = sm.space_id
+				 WHERE sm.user_id IN ({$in}) AND " . self::BANNABLE_WHERE,
 				...$user_ids
 			)
 		);
-		$banned = $wpdb->get_col(
+		$bans   = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT DISTINCT user_id FROM {$wpdb->prefix}bn_space_bans WHERE user_id IN ({$in})",
+				"SELECT DISTINCT b.user_id, b.banned_by FROM {$wpdb->prefix}bn_space_bans b
+				 INNER JOIN {$wpdb->prefix}bn_spaces s ON s.id = b.space_id
+				 WHERE b.user_id IN ({$in})",
 				...$user_ids
 			)
 		);
-		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
+		$banned = array();
+		foreach ( (array) $bans as $ban ) {
+			if ( $this->can_lift_space_ban( $viewer_id, (int) $ban->banned_by ) ) {
+				$banned[] = (int) $ban->user_id;
+			}
+		}
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQL.NotPrepared
 
 		return array(
 			'member' => array_map( 'absint', (array) $member ),
-			'banned' => array_map( 'absint', (array) $banned ),
+			'banned' => array_values( array_unique( $banned ) ),
 		);
 	}
 
@@ -2765,31 +2820,73 @@ class SpaceMemberService {
 	 * The Spaces a member is banned from, newest ban first.
 	 *
 	 * Same row shape as membership_rows() (role is 'banned') so the member-spaces
-	 * route serves both lists.
+	 * route serves both lists. With a viewer, only the bans they may lift
+	 * (can_lift_space_ban()).
 	 *
-	 * @param int $user_id Member.
-	 * @param int $limit   Max rows (1-50).
+	 * @param int $user_id   Member.
+	 * @param int $limit     Max rows (1-50).
+	 * @param int $viewer_id Site moderator the list is for (0 = unfiltered).
 	 * @return object[] Each row: id, name, slug, type, parent_id, role.
 	 */
-	public function banned_space_rows( int $user_id, int $limit = 50 ): array {
+	public function banned_space_rows( int $user_id, int $limit = 50, int $viewer_id = 0 ): array {
 		if ( $user_id <= 0 ) {
 			return array();
 		}
 		global $wpdb;
 
+		// shortcut: the lift filter runs in PHP over the newest 200 bans; a member with more than that would need it in SQL.
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT s.id, s.name, s.slug, s.type, s.parent_id, 'banned' AS role
+				"SELECT s.id, s.name, s.slug, s.type, s.parent_id, 'banned' AS role, b.banned_by
 				 FROM {$wpdb->prefix}bn_space_bans b
 				 INNER JOIN {$wpdb->prefix}bn_spaces s ON s.id = b.space_id
 				 WHERE b.user_id = %d
 				 ORDER BY b.created_at DESC
-				 LIMIT %d",
+				 LIMIT 200",
+				$user_id
+			)
+		);
+		$rows = is_array( $rows ) ? $rows : array();
+		if ( $viewer_id > 0 ) {
+			$rows = array_values( array_filter( $rows, fn( $row ): bool => $this->can_lift_space_ban( $viewer_id, (int) $row->banned_by ) ) );
+		}
+
+		return array_slice( $rows, 0, max( 1, min( 50, $limit ) ) );
+	}
+
+	/**
+	 * The Spaces a site moderator can ban this member from, newest membership first.
+	 *
+	 * Every active, unarchived Space they belong to and do not own, secret ones
+	 * included: site moderators act on all Spaces (owner decision 2026-12-03), so
+	 * the list is never narrowed to what the viewer may see. space_ban_reach()
+	 * uses the same conditions, so the button shows only when this list has a row.
+	 *
+	 * @param int $user_id Member.
+	 * @param int $limit   Max rows (1-50).
+	 * @return object[] Each row: id, name, slug, type, parent_id, role.
+	 */
+	public function bannable_space_rows( int $user_id, int $limit = 50 ): array {
+		if ( $user_id <= 0 ) {
+			return array();
+		}
+		global $wpdb;
+
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared
+		$rows = $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT s.id, s.name, s.slug, s.type, s.parent_id, sm.role
+				 FROM {$wpdb->prefix}bn_space_members sm
+				 INNER JOIN {$wpdb->prefix}bn_spaces s ON s.id = sm.space_id
+				 WHERE sm.user_id = %d AND " . self::BANNABLE_WHERE . '
+				 ORDER BY sm.joined_at DESC
+				 LIMIT %d',
 				$user_id,
 				max( 1, min( 50, $limit ) )
 			)
 		);
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared
 
 		return is_array( $rows ) ? $rows : array();
 	}
