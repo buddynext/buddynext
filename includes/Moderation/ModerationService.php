@@ -4443,8 +4443,11 @@ class ModerationService {
 	 * An upgrade writes one audit row and fires buddynext_user_suspended once, with
 	 * the reason and expiry now in force, so the member is told what changed.
 	 *
-	 * The row keeps its original issuer, so the rank needed to lift it never drops;
-	 * a system row (issuer 0) takes the person who strengthened it.
+	 * The issuer decides who may lift the row (the rank check in unsuspend_user()).
+	 * It moves to the person who strengthened the row when they outrank the
+	 * issuer, so a moderator cannot lift an administrator's ban built on the
+	 * moderator's own suspension; it never moves down, and a system row takes
+	 * any person.
 	 *
 	 * The write is a compare-and-set on the row as read: when a concurrent sanction
 	 * or lift changed it first, the row is read again and the decision made once
@@ -4482,7 +4485,13 @@ class ModerationService {
 				return false;
 			}
 
-			$data = array( 'reason' => sanitize_textarea_field( $reason ) );
+			// The reason follows the term: a request whose own term is shorter than the
+			// one in force only adds hiding and keeps the stronger sanction's reason.
+			$not_shorter = null === $expires_at || ( null !== $current_expiry && $expires_at >= (string) $current_expiry );
+			$data        = array();
+			if ( $not_shorter ) {
+				$data['reason'] = sanitize_textarea_field( $reason );
+			}
 			if ( $longer ) {
 				$data['expires_at']    = $expires_at;
 				$data['duration_days'] = $duration_days;
@@ -4490,7 +4499,12 @@ class ModerationService {
 			if ( $hide_on ) {
 				$data['hide_posts'] = 1;
 			}
-			if ( 0 === (int) $active['suspended_by'] && $actor_id > 0 ) {
+			// Whoever made the sanction stronger owns it when they outrank its issuer,
+			// so the rank check on lifting refuses the lower-rank issuer. A higher
+			// issuer is never replaced by a lower one, and the system (actor 0)
+			// takes over nothing; a system row takes any person.
+			$issuer = (int) $active['suspended_by'];
+			if ( $actor_id > 0 && ( 0 === $issuer || ( new \BuddyNext\Core\RoleService() )->outranks( $actor_id, $issuer ) ) ) {
 				$data['suspended_by'] = $actor_id;
 			}
 
@@ -4516,7 +4530,7 @@ class ModerationService {
 			( new ModerationLogService() )->log( $actor_id, $log_action, $log_context );
 
 			/** This action is documented in includes/Moderation/ModerationService.php */
-			do_action( 'buddynext_user_suspended', $user_id, $actor_id, $reason, $longer ? $expires_at : $current_expiry );
+			do_action( 'buddynext_user_suspended', $user_id, $actor_id, $not_shorter ? $reason : (string) $active['reason'], $longer ? $expires_at : $current_expiry );
 
 			$this->resolve_open_user_reports( $user_id, $actor_id );
 
@@ -4579,6 +4593,8 @@ class ModerationService {
 	/**
 	 * Check whether a user has an active suspension row.
 	 *
+	 * @deprecated 1.3.1 Use ModerationService::is_suspended().
+	 *
 	 * A row is active when lifted_at IS NULL (or the column does not exist in the
 	 * schema variant used here) and expires_at IS NULL or expires_at > NOW().
 	 *
@@ -4586,6 +4602,7 @@ class ModerationService {
 	 * @return bool
 	 */
 	public function has_active_suspension( int $user_id ): bool {
+		_deprecated_function( __METHOD__, '1.3.1', 'ModerationService::is_suspended()' );
 		if ( $user_id <= 0 ) {
 			return false;
 		}
@@ -4846,11 +4863,14 @@ class ModerationService {
 	 * resolved/dismissed today, all-time report total, currently-suspended
 	 * accounts (active, un-lifted, un-expired suspensions — the same predicate
 	 * as is_suspended()), and the urgent count (distinct content groups with 3+
-	 * reports). The figures back the queue's stat strip.
+	 * reports).
+	 *
+	 * @deprecated 1.3.1 No caller is left.
 	 *
 	 * @return array{pending:int, resolved_today:int, total_all_time:int, suspended:int, urgent:int}
 	 */
 	public function queue_stats(): array {
+		_deprecated_function( __METHOD__, '1.3.1' );
 		global $wpdb;
 
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared

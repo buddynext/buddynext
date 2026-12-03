@@ -349,4 +349,66 @@ class AutomatedSanctionTest extends \WP_UnitTestCase {
 		$this->assertSame( array(), $this->active_rows( $user_id ) );
 		$this->assertSame( 0, $fired );
 	}
+
+	/**
+	 * An administrator who turns a moderator's suspension into a ban owns the ban:
+	 * the moderator can no longer lift it, the administrator can.
+	 *
+	 * @return void
+	 */
+	public function test_a_higher_rank_upgrade_takes_ownership_of_the_ban(): void {
+		$admin     = self::factory()->user->create( array( 'role' => 'administrator' ) );
+		$moderator = self::factory()->user->create();
+		buddynext_service( 'roles' )->set_role( $moderator, 'moderator' );
+		$user_id = self::factory()->user->create();
+
+		$this->assertIsInt( $this->service->suspend_user( $user_id, $moderator, 'three days', array( 'duration_days' => 3 ) ) );
+		$this->service->suspend_user( $user_id, $admin, 'permanent', array( 'hide_posts' => true ) );
+
+		$row = $this->active_rows( $user_id )[0];
+		$this->assertNull( $row['expires_at'] );
+		$this->assertSame( (string) $admin, (string) $row['suspended_by'], 'The administrator now owns the ban.' );
+
+		$refused = $this->service->unsuspend_user( $user_id, $moderator );
+		$this->assertWPError( $refused );
+		$this->assertSame( 403, $refused->get_error_data()['status'] );
+		$this->assertTrue( $this->service->is_suspended( $user_id ) );
+
+		$this->assertTrue( $this->service->unsuspend_user( $user_id, $admin ) );
+	}
+
+	/**
+	 * A lower rank that strengthens an administrator's suspension never takes it over.
+	 *
+	 * @return void
+	 */
+	public function test_a_lower_rank_upgrade_keeps_the_higher_issuer(): void {
+		$admin     = self::factory()->user->create( array( 'role' => 'administrator' ) );
+		$moderator = self::factory()->user->create();
+		buddynext_service( 'roles' )->set_role( $moderator, 'moderator' );
+		$user_id = self::factory()->user->create();
+
+		$this->service->suspend_user( $user_id, $admin, 'three days', array( 'duration_days' => 3 ) );
+		$this->service->suspend_user( $user_id, $moderator, 'thirty days', array( 'duration_days' => 30 ) );
+
+		$this->assertSame( (string) $admin, (string) $this->active_rows( $user_id )[0]['suspended_by'] );
+	}
+
+	/**
+	 * A weaker request that only turns hiding on keeps the ban's reason and term.
+	 *
+	 * @return void
+	 */
+	public function test_a_hide_only_upgrade_keeps_the_stronger_reason(): void {
+		$admin   = self::factory()->user->create( array( 'role' => 'administrator' ) );
+		$user_id = self::factory()->user->create();
+
+		$this->service->suspend_user( $user_id, $admin, 'permanent', array() );
+		$this->service->suspend_user( $user_id, $admin, 'sixty days', array( 'duration_days' => 60, 'hide_posts' => true ) );
+
+		$row = $this->active_rows( $user_id )[0];
+		$this->assertSame( '1', (string) $row['hide_posts'], 'Hiding turned on.' );
+		$this->assertNull( $row['expires_at'], 'The term stays permanent.' );
+		$this->assertSame( 'permanent', $row['reason'], 'The reason of the stronger sanction stays.' );
+	}
 }

@@ -73,4 +73,20 @@ class DeprecatedShimsTest extends WP_UnitTestCase {
 		$counts = ( new \BuddyNext\Reactions\ReactionService() )->toggle_reaction( self::factory()->user->create(), 'post', $post, 'like' );
 		$this->assertSame( 1, (int) ( $counts['like'] ?? 0 ) );
 	}
+
+	public function test_has_active_suspension_answers_like_is_suspended(): void {
+		$moderation = new \BuddyNext\Moderation\ModerationService();
+		$user       = self::factory()->user->create();
+		$moderation->suspend( $user, 'x', 3, false, 0 );
+		$this->setExpectedDeprecated( 'BuddyNext\Moderation\ModerationService::has_active_suspension' );
+		$this->assertSame( $moderation->is_suspended( $user ), $moderation->has_active_suspension( $user ) );
+		$this->assertTrue( $moderation->has_active_suspension( $user ) );
+	}
+
+	public function test_queue_stats_still_returns_the_counters(): void {
+		\BuddyNext\Core\Installer::run();
+		$this->setExpectedDeprecated( 'BuddyNext\Moderation\ModerationService::queue_stats' );
+		$stats = ( new \BuddyNext\Moderation\ModerationService() )->queue_stats();
+		$this->assertSame( array( 'pending', 'resolved_today', 'total_all_time', 'suspended', 'urgent' ), array_keys( $stats ) );
+	}
 }
