@@ -137,6 +137,7 @@ class BlogPostListener implements ListenerInterface {
 		add_action( 'buddynext_space_deleting', array( $this, 'on_space_deleting' ) );
 		add_filter( 'buddynext_render_post_body_' . self::TYPE, array( $this, 'render_card' ), 10, 2 );
 		add_filter( 'buddynext_integrations', array( $this, 'register_integration' ) );
+		add_filter( 'buddynext_integration_card_types', array( $this, 'register_card_type' ) );
 
 		// Article cover and thumbnail crops: cut for a published article's featured
 		// image only, never for every upload. The meta hooks catch a featured image
@@ -180,6 +181,29 @@ class BlogPostListener implements ListenerInterface {
 		);
 
 		return $items;
+	}
+
+	/**
+	 * Register the article card type, so its header names what the member did.
+	 *
+	 * An article card stores no content (the card shows the article itself), so
+	 * the verb is supplied here and read at render time: cards published before
+	 * this existed get the same header as new ones. The feed keeps its own cover
+	 * card (render_card) and Explore its article card; the label and icon only
+	 * reach surfaces that list every typed card.
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param array<string,array<string,string>> $types Post type => { label, icon, verb }.
+	 * @return array<string,array<string,string>>
+	 */
+	public function register_card_type( array $types ): array {
+		$types[ self::TYPE ] = array(
+			'label' => __( 'Article', 'buddynext' ),
+			'icon'  => 'file-text',
+			'verb'  => __( 'published an article', 'buddynext' ),
+		);
+		return $types;
 	}
 
 	/**
