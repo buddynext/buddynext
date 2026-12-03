@@ -1231,16 +1231,23 @@ class SearchService {
 		// so the four search queries below need no extra prepared params.
 		$visibility_where = "si.visibility = 'public'";
 		if ( $viewer_id > 0 ) {
-			// A members-only post is indexed 'private' so no guest matches it; signed-in
-			// viewers may match it, and drop_hidden_posts() then applies the read gate and
-			// the members-only paywall (card 10573597326).
+			$viewer_spaces = self::viewer_space_ids( $viewer_id );
+			$space_in      = implode( ',', array_map( 'absint', $viewer_spaces ) );
+			// A members-only post is indexed 'private' so no guest matches it. A signed-in
+			// viewer matches one only where the paywall lets them read it (else only their
+			// own) and only outside a Space or in one of theirs, so the count reveals
+			// nothing they cannot open (card 10573597326).
+			$locked           = buddynext_service( 'post_service' )->members_only_gate( array( 'members_only' => 1 ), $viewer_id )['locked'];
 			$visibility_where = "( si.visibility = 'public'"
-				. " OR ( si.object_type = 'post' AND EXISTS ( SELECT 1 FROM {$wpdb->prefix}bn_posts mo WHERE mo.id = si.object_id AND mo.members_only = 1 AND mo.privacy = 'public' ) )";
-			$viewer_spaces    = self::viewer_space_ids( $viewer_id );
-			if ( ! empty( $viewer_spaces ) ) {
-				$space_in          = implode( ',', array_map( 'absint', $viewer_spaces ) );
+				. " OR ( si.object_type = 'post' AND EXISTS ( SELECT 1 FROM {$wpdb->prefix}bn_posts mo WHERE mo.id = si.object_id"
+				. " AND mo.members_only = 1 AND mo.privacy = 'public' AND mo.status = 'published'"
+				. ' AND ( mo.space_id IS NULL OR mo.space_id = 0' . ( '' !== $space_in ? " OR mo.space_id IN ({$space_in})" : '' ) . ' )'
+				. ( $locked ? ' AND mo.user_id = ' . (int) $viewer_id : '' ) . ' ) )';
+			if ( '' !== $space_in ) {
 				$visibility_where .= " OR ( si.object_type IN ('" . implode( "','", array_map( 'sanitize_key', self::space_object_types() ) ) . "') AND si.object_id IN ({$space_in}) )"
-					. " OR ( si.space_id IN ({$space_in}) )";
+					. " OR ( si.space_id IN ({$space_in})"
+					. ( $locked ? " AND NOT EXISTS ( SELECT 1 FROM {$wpdb->prefix}bn_posts ml WHERE si.object_type = 'post' AND ml.id = si.object_id AND ml.members_only = 1 AND ml.user_id <> " . (int) $viewer_id . ' )' : '' )
+					. ' )';
 			}
 			$visibility_where .= ' )';
 		}
@@ -1468,17 +1475,14 @@ class SearchService {
 		// against the SAME read gate the feed and single-post paths use. This is the
 		// one place that can leak a body via search — the row's `content` is returned
 		// here — so it is closed here (card 10264292078).
-		//
-		// ponytail: dropping rows leaves `total` counting the pre-gate matches, so a
-		// viewer whose query hits relationship-private posts in their own spaces sees a
-		// slightly high count. That is the secure direction (never a leaked body) and
-		// the index cannot answer the audience question to fix the count without a
-		// schema change; revisit if a privacy column is ever added to the index.
-		$items  = $this->drop_hidden_posts( $items, $viewer_id );
+		// The SQL already narrows members-only posts to what the viewer may open; the
+		// rows this gate still drops (relationship-private posts in a shared Space) come
+		// off `total` below, so the count never reveals them.
 		$listed = count( $items );
+		$items  = $this->drop_hidden_posts( $items, $viewer_id );
 		$items  = $this->drop_missing_members( $items );
 		$items  = $this->drop_gone_objects( $items );
-		// Those two delete their rows from the index, so the rows leave the total as well.
+		// A dropped row is not this viewer's result, so it leaves the total too (a count must not reveal it).
 		$total = max( 0, $total - ( $listed - count( $items ) ) );
 
 		/**

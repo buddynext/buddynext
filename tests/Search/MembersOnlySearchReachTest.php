@@ -102,9 +102,12 @@ class MembersOnlySearchReachTest extends \WP_UnitTestCase {
 	}
 
 	private function found( string $word, string $viewer ): bool {
-		$items = ( new SearchService() )->search( $word, 'post', 20, 1, $this->users[ $viewer ] )['items'];
+		$result = ( new SearchService() )->search( $word, 'post', 20, 1, $this->users[ $viewer ] );
+		$found  = in_array( $word, array_map( static fn( $i ) => strtok( (string) $i['content'], ' ' ), $result['items'] ), true );
+		// Only this one post holds $word, so the count must not reveal a post the viewer cannot see.
+		$this->assertSame( $found ? 1 : 0, $result['total'], $viewer . ': the result count matches what is shown.' );
 
-		return in_array( $word, array_map( static fn( $i ) => strtok( (string) $i['content'], ' ' ), $items ), true );
+		return $found;
 	}
 
 	/**
@@ -121,10 +124,46 @@ class MembersOnlySearchReachTest extends \WP_UnitTestCase {
 			'followers'                  => array( '', 'followers', 0, array() ),
 			'connections'                => array( '', 'connections', 0, array() ),
 			'only me'                    => array( '', 'private', 0, array() ),
-			// The admin is not a member, but the feed's read gate lets admins into Space content.
-			'members-only, private space' => array( 'private', 'public', 1, array( 'member', 'admin', 'author' ) ),
-			'public, secret space'       => array( 'secret', 'public', 0, array( 'member', 'locked', 'author' ) ),
+			// Space content is matched only in the viewer's own Spaces; the admin is not a member here.
+			'members-only, private space' => array( 'private', 'public', 1, array( 'member', 'author' ) ),
+			'members-only, secret space'  => array( 'secret', 'public', 1, array( 'member', 'author' ) ),
+			'public, secret space'        => array( 'secret', 'public', 0, array( 'member', 'locked', 'author' ) ),
 		);
+	}
+
+	/**
+	 * QA's setup: 1 public post and 2 members-only (one in a private Space). The count,
+	 * the tab count and paging all agree with what the viewer can open: rows the gate
+	 * would drop never reach the LIMIT, so a page is never short.
+	 */
+	public function test_count_tabs_and_paging_match_what_the_viewer_can_open(): void {
+		$word  = 'Pagerword' . wp_rand( 1000, 9999 ) . 'x';
+		$space = $this->space( 'private' ); // member and locked join it; follower does not.
+		$this->post( $word, 'public', 0 );
+		$this->post( $word, 'public', 1 );
+		$this->post( $word, 'public', 1, $space );
+		$this->post( $word, 'public', 1, $space );
+
+		// Viewer => posts they can open: the paid member outside the Space (follower) misses the Space posts.
+		foreach ( array(
+			'guest'    => 1,
+			'locked'   => 1,
+			'follower' => 2,
+			'member'   => 4,
+		) as $viewer => $expected ) {
+			$search = new SearchService();
+			$seen   = array();
+			for ( $page = 1; $page <= 5; $page++ ) {
+				$result = $search->search( $word, 'post', 1, $page, $this->users[ $viewer ] );
+				$this->assertSame( $expected, $result['total'], "$viewer: total on page $page" );
+				$this->assertCount( $page <= $expected ? 1 : 0, $result['items'], "$viewer: page $page is full until the last result" );
+				$seen = array_merge( $seen, array_column( $result['items'], 'object_id' ) );
+			}
+			$this->assertCount( $expected, array_unique( $seen ), "$viewer: paging reaches every result once" );
+
+			$tabs = array_column( $search->grouped_search( $word, $this->users[ $viewer ] )['types'], null, 'type' );
+			$this->assertSame( $expected, (int) ( $tabs['post']['total'] ?? 0 ), "$viewer: the Posts tab count" );
+		}
 	}
 
 	/**
