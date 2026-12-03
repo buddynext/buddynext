@@ -1602,8 +1602,6 @@ class MemberBlogBridge {
 	 * "post" page with the post id (the address that class builds on a standalone
 	 * site), else the WordPress editor for a member who can use it. Empty when
 	 * there is nowhere to send them; the panel then falls back to the dashboard.
-	 * Also the composer Article tab's "Continue writing" address
-	 * (Feed\ArticleProvider::composer_summary()).
 	 *
 	 * @since 1.3.0 Public.
 	 *
