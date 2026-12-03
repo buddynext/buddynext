@@ -24,6 +24,49 @@ namespace BuddyNext\Core;
 class PermissionService {
 
 	/**
+	 * The refusal for a capability a member does not hold.
+	 *
+	 * One place for the REST permission error and for a template that offers the
+	 * way forward instead of a button: when a plan, not the role, withheld the
+	 * capability, Pro's listener rewords it and adds `upgrade_url` to its data.
+	 *
+	 * @since 1.3.1 Moved from BaseRestController::require_cap().
+	 *
+	 * @param int                  $user_id    Member refused.
+	 * @param string               $capability Capability slug.
+	 * @param array<string, mixed> $context    Capability context (e.g. space_id).
+	 * @return \WP_Error
+	 */
+	public static function denied_error( int $user_id, string $capability, array $context = array() ): \WP_Error {
+		$error = new \WP_Error(
+			'rest_forbidden',
+			__( 'Your role does not permit this action.', 'buddynext' ),
+			array( 'status' => user_can( $user_id, 'read' ) ? 403 : 401 )
+		);
+
+		/**
+		 * Filter the WP_Error returned when a capability check denies a REST action.
+		 *
+		 * Free's default message attributes the refusal to the member's ROLE, which is
+		 * the only reason Free itself can deny for. A listener that denies the same
+		 * capability for a different reason must be able to say so — Pro answers
+		 * `buddynext_user_can` with the member's plan entitlements, and leaving the
+		 * default message would tell a member whose PLAN withheld a feature that their
+		 * role was at fault, sending them to the wrong place to fix it.
+		 *
+		 * Listeners MUST return a WP_Error.
+		 *
+		 * @since 1.0.8
+		 *
+		 * @param \WP_Error            $error      The denial error.
+		 * @param string               $capability Capability slug that was denied.
+		 * @param int                  $user_id    The member denied.
+		 * @param array<string, mixed> $context    Capability context (e.g. space_id).
+		 */
+		return apply_filters( 'buddynext_capability_denied_error', $error, $capability, $user_id, $context );
+	}
+
+	/**
 	 * Minimum community role required per capability.
 	 *
 	 * Null = no role-based default; the capability must be explicitly granted

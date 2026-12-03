@@ -172,6 +172,7 @@ The full list of perks:
 | Social | Join Open Spaces | Toggle | On |
 | Social | Hashtag Feeds | Toggle | On |
 | Social | Explore Feed | Toggle | On |
+| Social | Can create Spaces | Toggle | On |
 | Limits | Spaces Created | Number | 3 |
 | Limits | Pinned Posts | Number | 1 |
 | Limits | Group DM Size | Number | 1 |
@@ -189,6 +190,8 @@ The full list of perks:
 | Discovery | AI Discovery | Toggle | Off |
 
 > **Note:** When a member's plan does not include **Follow & Connect**, the Follow and Connect buttons on member cards become a link to your plans page (or disappear when nothing can be bought) instead of a dead button.
+
+> **Note:** When a member's plan does not include **Can create Spaces**, the Create Space button on the Spaces directory becomes an "Upgrade to create a space" link to your plans page, and the REST API refuses the request with the same plan message. **Spaces Created** under Limits still sets how many a member may create when the plan allows it. Plans that existed before 1.3.1 keep this perk switched on when you update.
 
 > **Note:** The **All gated spaces** perk lets a subscriber into every space gated to a paid plan, regardless of which specific plan each space requires. To open only certain spaces, leave it off and use the **Spaces this plan unlocks** picker described below. See [Gated Spaces](02-gated-spaces.md).
 

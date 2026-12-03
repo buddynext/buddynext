@@ -52,7 +52,7 @@ Removing takes them out of the roster but lets them rejoin or request to join ag
 
 ## Can members create their own spaces?
 
-Yes, subject to whatever your default plan (or a paid plan) allows - the "Spaces Created" perk on a membership plan sets how many spaces a member on that plan may create (0 means unlimited). With memberships off, the standard default limit applies to everyone. See [Membership Plans](../pro/01-membership-plans.md).
+Yes, subject to whatever your default plan (or a paid plan) allows - the "Can create Spaces" perk decides whether a plan may create spaces at all, and the "Spaces Created" perk on a membership plan sets how many spaces a member on that plan may create (0 means unlimited). With memberships off, the standard default limit applies to everyone. See [Membership Plans](../pro/01-membership-plans.md).
 
 ## Related
 
