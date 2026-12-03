@@ -107,8 +107,8 @@ Per-space bans. Gated by `require_space_owner_or_admin` - site admins plus the o
 | Method | Path | Auth | Purpose |
 |--------|------|------|---------|
 | GET | `/spaces/{id}/bans` | Space owner/admin | List the space's bans. |
-| POST | `/spaces/{id}/bans` | Space owner/admin | Ban a user from the space. Body: `user_id` (required), optional `reason`. |
-| DELETE | `/spaces/{id}/bans/{user_id}` | Space owner/admin | Lift a user's ban from the space. |
+| POST | `/spaces/{id}/bans` | Space owner/admin, or site moderator | Ban a user from the space. Body: `user_id` (required), optional `reason`. A site moderator may ban in any space, never the space owner, themselves, or a peer or anyone above them. Logged as `space_ban`. |
+| DELETE | `/spaces/{id}/bans/{user_id}` | Space owner/admin, or site moderator | Lift a user's ban from the space (same rank rule). Logged as `space_unban`. |
 
 ## Content warnings
 

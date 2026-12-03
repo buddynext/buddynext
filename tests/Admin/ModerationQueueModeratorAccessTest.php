@@ -218,6 +218,36 @@ class ModerationQueueModeratorAccessTest extends \WP_UnitTestCase {
 		$this->assertTrue( $service->unsuspend_user( $target, $admin ) );
 	}
 
+	/**
+	 * A permanent ban an administrator issued, or made permanent over a
+	 * moderator's suspension, is out of a site moderator's reach: the service
+	 * refuses the lift and the rule the Unsuspend controls read says no
+	 * (card 10553074873).
+	 *
+	 * @return void
+	 */
+	public function test_moderator_cannot_lift_an_admin_permanent_ban_issued_or_upgraded(): void {
+		$moderator = $this->member( 'moderator' );
+		$admin     = self::factory()->user->create( array( 'role' => 'administrator' ) );
+		$service   = new ModerationService();
+
+		$issued = $this->member( 'member' );
+		$this->assertIsInt( $service->suspend_user( $issued, $admin, 'Ban evasion', array( 'duration_days' => 0 ) ) );
+
+		$upgraded = $this->member( 'member' );
+		$this->assertIsInt( $service->suspend_user( $upgraded, $moderator, 'Spam', array( 'duration_days' => 7 ) ) );
+		$service->suspend_user( $upgraded, $admin, 'Ban evasion', array( 'duration_days' => 0 ) );
+		$this->assertNull( $service->get_active_suspension( $upgraded )['expires_at'], 'The administrator made it permanent.' );
+
+		$by = $service->active_suspenders( array( $issued, $upgraded ) );
+		foreach ( array( 'issued' => $issued, 'upgraded' => $upgraded ) as $how => $target ) {
+			$this->assertFalse( $service->can_lift_suspension( $moderator, $target, $by[ $target ] ?? 0 ), "No Unsuspend control on a ban an admin $how." );
+			$this->assertWPError( $service->unsuspend_user( $target, $moderator ), "The service refuses to lift a ban an admin $how." );
+			$this->assertTrue( $service->is_suspended( $target ) );
+			$this->assertTrue( $service->can_lift_suspension( $admin, $target, $by[ $target ] ?? 0 ), 'The administrator still can.' );
+		}
+	}
+
 	public function test_moderator_lifts_a_peer_suspension_and_the_system_lift_still_works(): void {
 		$moderator = $this->member( 'moderator' );
 		$peer      = $this->member( 'moderator' );

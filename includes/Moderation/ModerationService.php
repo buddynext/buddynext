@@ -2090,27 +2090,12 @@ class ModerationService {
 				),
 				ARRAY_A
 			);
-			// Who is ALREADY suspended, resolved in the same batch pass as the
-			// strike counts. The queue offered an active "Suspend account" button
-			// on a row whose author was already suspended, with nothing to say so:
-			// a moderator working a queue could not tell whether they had already
-			// acted. Predicate mirrors is_suspended() exactly — an active row
-			// (lifted_at IS NULL) that has not expired.
-			$suspended_rows = $wpdb->get_results(
-				$wpdb->prepare(
-					"SELECT DISTINCT user_id FROM {$wpdb->prefix}bn_user_suspensions
-					 WHERE lifted_at IS NULL
-					   AND ( expires_at IS NULL OR expires_at > UTC_TIMESTAMP() )
-					   AND user_id IN ({$placeholders})",
-					...$user_ids
-				),
-				ARRAY_A
-			);
 			// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 
-			foreach ( (array) $suspended_rows as $sus ) {
-				$suspended[ (int) $sus['user_id'] ] = true;
-			}
+			// Who is ALREADY suspended, and by whom, in the same batch pass: the
+			// row shows Unsuspend instead of Suspend, and only to a moderator the
+			// suspender does not outrank (can_lift_suspension()).
+			$suspended = $this->active_suspenders( $user_ids );
 
 			foreach ( (array) $strike_rows as $sr ) {
 				$strike_counts[ (int) $sr['user_id'] ] = (int) $sr['cnt'];
@@ -2130,6 +2115,8 @@ class ModerationService {
 			$item['offender_name']      = $uid > 0 && isset( $user_meta[ $uid ] ) ? $user_meta[ $uid ]['name'] : null;
 			$item['offender_joined']    = $uid > 0 && isset( $user_meta[ $uid ] ) ? $user_meta[ $uid ]['joined'] : null;
 			$item['offender_suspended'] = $uid > 0 && isset( $suspended[ $uid ] );
+			// Who issued that suspension (0 = system, or not suspended).
+			$item['offender_suspended_by'] = $uid > 0 ? (int) ( $suspended[ $uid ] ?? 0 ) : 0;
 		}
 		unset( $item );
 
@@ -2724,18 +2711,17 @@ class ModerationService {
 		// The same rank rule as suspend: a moderator cannot lift a suspension on
 		// someone above them, nor undo one that someone above them issued. Equal
 		// ranks may, and a system suspension (suspended_by 0) outranks no one.
-		$roles     = new \BuddyNext\Core\RoleService();
-		$active    = $this->get_active_suspension( $user_id );
-		$outranked = $roles->outranked_error( $user_id, $actor_id )
-			?? ( null !== $active ? $roles->outranked_error( (int) $active['suspended_by'], $actor_id ) : null );
-		if ( null !== $outranked ) {
-			$outranked->add_data(
+		// can_lift_suspension() is the one rule; the Unsuspend controls read it too.
+		$active = $this->get_active_suspension( $user_id );
+		if ( ! $this->can_lift_suspension( $actor_id, $user_id, null !== $active ? (int) $active['suspended_by'] : 0 ) ) {
+			return new WP_Error(
+				'forbidden',
+				__( 'You cannot take moderation action against someone with more authority than you.', 'buddynext' ),
 				array(
 					'status' => 403,
 					'reason' => 'outranked',
 				)
 			);
-			return $outranked;
 		}
 
 		global $wpdb;
@@ -3051,6 +3037,18 @@ class ModerationService {
 	 * @return int[] The subset that is currently suspended.
 	 */
 	public function filter_active_suspended( array $user_ids ): array {
+		return array_keys( $this->active_suspenders( $user_ids ) );
+	}
+
+	/**
+	 * Of the given user IDs, those with an active suspension, mapped to who
+	 * issued it (0 = system). The newest active row wins, as in
+	 * get_active_suspension(). One query for a page of members.
+	 *
+	 * @param int[] $user_ids User IDs to test.
+	 * @return array<int,int> Suspended user ID => suspended_by.
+	 */
+	public function active_suspenders( array $user_ids ): array {
 		$user_ids = array_values( array_filter( array_map( 'absint', $user_ids ) ) );
 		if ( empty( $user_ids ) ) {
 			return array();
@@ -3060,18 +3058,41 @@ class ModerationService {
 		$placeholders = implode( ',', array_fill( 0, count( $user_ids ), '%d' ) );
 
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
-		$ids = $wpdb->get_col(
+		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT DISTINCT user_id FROM {$wpdb->prefix}bn_user_suspensions
+				"SELECT user_id, suspended_by FROM {$wpdb->prefix}bn_user_suspensions
 				 WHERE user_id IN ({$placeholders})
 				   AND lifted_at IS NULL
-				   AND (expires_at IS NULL OR expires_at > UTC_TIMESTAMP())",
+				   AND (expires_at IS NULL OR expires_at > UTC_TIMESTAMP())
+				 ORDER BY id ASC",
 				...$user_ids
-			)
+			),
+			ARRAY_A
 		);
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
 
-		return array_map( 'absint', (array) $ids );
+		$map = array();
+		foreach ( (array) $rows as $row ) {
+			$map[ (int) $row['user_id'] ] = (int) $row['suspended_by'];
+		}
+		return $map;
+	}
+
+	/**
+	 * Whether a viewer may lift this member's suspension: the rule unsuspend_user()
+	 * enforces, for deciding which rows show an Unsuspend control. The suspend
+	 * ability, and neither the member nor whoever suspended them outranks the viewer.
+	 *
+	 * @param int $viewer_id    Viewer.
+	 * @param int $user_id      Suspended member.
+	 * @param int $suspended_by Who issued the active suspension (0 = system).
+	 * @return bool
+	 */
+	public function can_lift_suspension( int $viewer_id, int $user_id, int $suspended_by ): bool {
+		$roles = new \BuddyNext\Core\RoleService();
+		return $this->is_site_moderator( $viewer_id, 'buddynext-moderation/suspend-user' )
+			&& ! $roles->outranks( $user_id, $viewer_id )
+			&& ! $roles->outranks( $suspended_by, $viewer_id );
 	}
 
 	/**

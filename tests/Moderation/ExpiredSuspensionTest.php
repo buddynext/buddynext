@@ -143,6 +143,6 @@ class ExpiredSuspensionTest extends \WP_UnitTestCase {
 				);
 			}
 		}
-		$this->assertGreaterThanOrEqual( 19, $found, 'The guard still finds the suspension queries.' );
+		$this->assertGreaterThanOrEqual( 18, $found, 'The guard still finds the suspension queries.' );
 	}
 }

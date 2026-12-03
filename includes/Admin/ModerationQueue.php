@@ -680,7 +680,6 @@ class ModerationQueue {
 		}
 		buddynext_prime_object_labels( $bn_sus_pairs );
 		$bn_viewer = get_current_user_id();
-		$bn_roles  = buddynext_service( 'roles' );
 		?>
 		<div class="bn-settings-section">
 			<div class="bn-ss-header">
@@ -724,13 +723,8 @@ class ModerationQueue {
 								<td><?php echo esc_html( $s['expires_at'] ? $this->ago( (string) $s['expires_at'] ) : __( 'Permanent', 'buddynext' ) ); ?></td>
 								<td>
 									<?php
-									// The rule unsuspend_user() enforces: the suspend ability, and
-									// neither the member nor whoever suspended them outranks the viewer.
-									if (
-										buddynext_can( $bn_viewer, 'buddynext-moderation/suspend-user' )
-										&& ! $bn_roles->outranks( (int) $s['user_id'], $bn_viewer )
-										&& ! $bn_roles->outranks( (int) ( $s['suspended_by'] ?? 0 ), $bn_viewer )
-									) {
+									// The rule unsuspend_user() enforces, from the one predicate.
+									if ( $service->can_lift_suspension( $bn_viewer, (int) $s['user_id'], (int) ( $s['suspended_by'] ?? 0 ) ) ) {
 										$this->user_button( (int) $s['user_id'], 'unsuspend', __( 'Lift suspension', 'buddynext' ), 'secondary' );
 									}
 									?>
@@ -1482,8 +1476,8 @@ class ModerationQueue {
 		// Already suspended: show the state, not a Suspend button. Re-suspending is
 		// a server-side no-op (suspend_user() returns the existing active
 		// suspension), so offering it told the moderator nothing and hid the one
-		// fact they needed — that this account is already out. Mirrors the frontend
-		// queue's "Already suspended" state.
+		// fact they needed — that this account is already out. The lift lives on
+		// this screen's Suspensions tab (the front-end queue offers Unsuspend inline).
 		if ( buddynext_service( 'moderation' )->is_suspended( $user_id ) ) {
 			echo '<span class="bn-badge" data-tone="warn">' . esc_html__( 'Already suspended', 'buddynext' ) . '</span>';
 			return;

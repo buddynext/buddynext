@@ -345,7 +345,9 @@ class SpaceController extends BaseRestController {
 			)
 		);
 
-		// The spaces a member belongs to: the profile "Member of" card.
+		// The spaces a member belongs to: the profile "Member of" card. status=banned
+		// lists the Spaces they are banned from instead (site moderators only: the
+		// community admin's lift-a-ban control).
 		register_rest_route(
 			'buddynext/v1',
 			'/users/(?P<id>[\d]+)/spaces',
@@ -354,6 +356,11 @@ class SpaceController extends BaseRestController {
 				'callback'            => array( $this, 'get_member_spaces' ),
 				'permission_callback' => '__return_true',
 				'args'                => array(
+					'status'   => array(
+						'type'    => 'string',
+						'enum'    => array( 'member', 'banned' ),
+						'default' => 'member',
+					),
 					'per_page' => array(
 						'type'              => 'integer',
 						'default'           => 5,
@@ -1899,13 +1906,19 @@ class SpaceController extends BaseRestController {
 		$user_id = (int) $request->get_param( 'id' );
 		$viewer  = get_current_user_id();
 		$privacy = buddynext_service( 'privacy' );
-		if ( ! get_userdata( $user_id ) || ( $privacy instanceof \BuddyNext\SocialGraph\PrivacyService && ! $privacy->can_view_profile( $viewer, $user_id ) ) ) {
+		$banned  = 'banned' === $request->get_param( 'status' );
+		if ( $banned && ! buddynext_service( 'space_members' )->site_ban_allowed( $viewer, $user_id ) ) {
+			return new WP_Error( 'rest_forbidden', __( 'You cannot see this member\'s Space bans.', 'buddynext' ), array( 'status' => $viewer > 0 ? 403 : 401 ) );
+		}
+		if ( ! get_userdata( $user_id ) || ( ! $banned && $privacy instanceof \BuddyNext\SocialGraph\PrivacyService && ! $privacy->can_view_profile( $viewer, $user_id ) ) ) {
 			return new WP_Error( 'user_not_found', __( 'Member not found.', 'buddynext' ), array( 'status' => 404 ) );
 		}
 
 		// ponytail: capped list (max 50), the card shows 5; no paging until a
 		// member's space list needs it.
-		$rows    = buddynext_service( 'space_members' )->membership_rows( $user_id, (int) $request->get_param( 'per_page' ), $viewer );
+		$rows    = $banned
+			? buddynext_service( 'space_members' )->banned_space_rows( $user_id, (int) $request->get_param( 'per_page' ) )
+			: buddynext_service( 'space_members' )->membership_rows( $user_id, (int) $request->get_param( 'per_page' ), $viewer );
 		$parents = buddynext_service( 'spaces' )->parent_labels( array_column( $rows, 'parent_id' ), $viewer );
 
 		return new WP_REST_Response(

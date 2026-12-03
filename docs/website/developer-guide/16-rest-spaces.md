@@ -137,8 +137,8 @@ Served by `ModerationController`. The permission callback `require_space_owner_o
 | Method | Path | Auth | Purpose |
 |---|---|---|---|
 | GET | `/spaces/{id}/bans` | Auth (owner/admin) | List banned users for the space (ordered by `created_at`). |
-| POST | `/spaces/{id}/bans` | Auth (owner/admin) | Ban a user from the space. Body: `user_id` (required), `reason` (optional). |
-| DELETE | `/spaces/{id}/bans/{user_id}` | Auth (owner/admin) | Lift a user's ban from the space. |
+| POST | `/spaces/{id}/bans` | Auth (owner/admin, or a site moderator) | Ban a user from the space. Body: `user_id` (required), `reason` (optional). A site moderator (`buddynext-moderation/suspend-user`) may ban in any space, but never the space owner, themselves, or anyone at or above their own community rank. |
+| DELETE | `/spaces/{id}/bans/{user_id}` | Auth (owner/admin, or a site moderator) | Lift a user's ban from the space. Same rank rule as the ban. |
 
 ## Archive and settings
 

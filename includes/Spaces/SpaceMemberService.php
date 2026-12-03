@@ -2464,10 +2464,11 @@ class SpaceMemberService {
 			return new WP_Error( 'invalid_user', __( 'That member does not exist.', 'buddynext' ), array( 'status' => 404 ) );
 		}
 
-		// An actor-initiated ban must come from someone who can moderate the space
-		// (owner / moderator / site admin). $banned_by === 0 is a system ban.
-		if ( $banned_by > 0 && ! buddynext_service( 'permissions' )->can( $banned_by, 'buddynext-moderate-space', array( 'space_id' => $space_id ) ) ) {
-			return new WP_Error( 'forbidden', __( 'You do not have permission to ban members from this space.', 'buddynext' ), array( 'status' => 403 ) );
+		// An actor-initiated ban must come from someone who can moderate the space,
+		// or a site moderator. $banned_by === 0 is a system ban.
+		$refused = $this->ban_authority_error( $space_id, $user_id, $banned_by, __( 'You do not have permission to ban members from this space.', 'buddynext' ) );
+		if ( null !== $refused ) {
+			return $refused;
 		}
 
 		// A space moderator cannot ban the administrators above them ($banned_by 0 = system, exempt).
@@ -2586,8 +2587,9 @@ class SpaceMemberService {
 			return false;
 		}
 
-		if ( $actor_id > 0 && ! buddynext_service( 'permissions' )->can( $actor_id, 'buddynext-moderate-space', array( 'space_id' => $space_id ) ) ) {
-			return new WP_Error( 'forbidden', __( 'You do not have permission to unban members from this space.', 'buddynext' ), array( 'status' => 403 ) );
+		$refused = $this->ban_authority_error( $space_id, $user_id, $actor_id, __( 'You do not have permission to unban members from this space.', 'buddynext' ) );
+		if ( null !== $refused ) {
+			return $refused;
 		}
 
 		global $wpdb;
@@ -2667,6 +2669,129 @@ class SpaceMemberService {
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 
 		return array_map( 'intval', (array) $ids );
+	}
+
+	/**
+	 * Whether a site moderator may ban or unban this member in any Space.
+	 *
+	 * Site moderators (the suspend-user ability) act in every Space from the
+	 * community admin, but only on members below them: never a peer, a site
+	 * administrator or anyone else at or above their own rank. The Space owner
+	 * guard in ban_from_space() applies on top.
+	 *
+	 * @param int $actor_id Acting user.
+	 * @param int $user_id  Member the action is aimed at.
+	 * @return bool
+	 */
+	public function site_ban_allowed( int $actor_id, int $user_id ): bool {
+		if ( $actor_id <= 0 || $user_id <= 0 || $actor_id === $user_id ) {
+			return false;
+		}
+		if ( ! buddynext_service( 'permissions' )->can( $actor_id, 'buddynext-moderation/suspend-user' ) ) {
+			return false;
+		}
+		$roles = new \BuddyNext\Core\RoleService();
+		return $roles->rank( $user_id ) < $roles->rank( $actor_id );
+	}
+
+	/**
+	 * Refuse a ban or unban the actor holds no authority for.
+	 *
+	 * Authority is the Space's own team (owner or moderator, and site admins),
+	 * or a site moderator acting on a member below them (site_ban_allowed()).
+	 * Actor 0 is the system and always passes.
+	 *
+	 * @param int    $space_id Space ID.
+	 * @param int    $user_id  Member the action is aimed at.
+	 * @param int    $actor_id Acting user (0 = system).
+	 * @param string $message  Refusal text.
+	 * @return WP_Error|null Null when the actor may act.
+	 */
+	private function ban_authority_error( int $space_id, int $user_id, int $actor_id, string $message ): ?WP_Error {
+		if ( $actor_id <= 0
+			|| buddynext_service( 'permissions' )->can( $actor_id, 'buddynext-moderate-space', array( 'space_id' => $space_id ) )
+			|| $this->site_ban_allowed( $actor_id, $user_id )
+		) {
+			return null;
+		}
+		return new WP_Error( 'forbidden', $message, array( 'status' => 403 ) );
+	}
+
+	/**
+	 * Which of these members a community-admin row can offer Space ban controls for.
+	 *
+	 * One indexed query per list for a page of members: 'member' holds those with
+	 * an active membership they do not own (a Space to ban them from), 'banned'
+	 * those with at least one Space ban (a ban to lift).
+	 *
+	 * @param int[] $user_ids Member IDs on the page.
+	 * @return array{member: int[], banned: int[]}
+	 */
+	public function space_ban_reach( array $user_ids ): array {
+		$user_ids = array_values( array_filter( array_map( 'absint', $user_ids ) ) );
+		if ( empty( $user_ids ) ) {
+			return array(
+				'member' => array(),
+				'banned' => array(),
+			);
+		}
+
+		global $wpdb;
+		$in = implode( ',', array_fill( 0, count( $user_ids ), '%d' ) );
+
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
+		$member = $wpdb->get_col(
+			$wpdb->prepare(
+				"SELECT DISTINCT user_id FROM {$wpdb->prefix}bn_space_members
+				 WHERE user_id IN ({$in}) AND status = 'active' AND role <> 'owner'",
+				...$user_ids
+			)
+		);
+		$banned = $wpdb->get_col(
+			$wpdb->prepare(
+				"SELECT DISTINCT user_id FROM {$wpdb->prefix}bn_space_bans WHERE user_id IN ({$in})",
+				...$user_ids
+			)
+		);
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
+
+		return array(
+			'member' => array_map( 'absint', (array) $member ),
+			'banned' => array_map( 'absint', (array) $banned ),
+		);
+	}
+
+	/**
+	 * The Spaces a member is banned from, newest ban first.
+	 *
+	 * Same row shape as membership_rows() (role is 'banned') so the member-spaces
+	 * route serves both lists.
+	 *
+	 * @param int $user_id Member.
+	 * @param int $limit   Max rows (1-50).
+	 * @return object[] Each row: id, name, slug, type, parent_id, role.
+	 */
+	public function banned_space_rows( int $user_id, int $limit = 50 ): array {
+		if ( $user_id <= 0 ) {
+			return array();
+		}
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$rows = $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT s.id, s.name, s.slug, s.type, s.parent_id, 'banned' AS role
+				 FROM {$wpdb->prefix}bn_space_bans b
+				 INNER JOIN {$wpdb->prefix}bn_spaces s ON s.id = b.space_id
+				 WHERE b.user_id = %d
+				 ORDER BY b.created_at DESC
+				 LIMIT %d",
+				$user_id,
+				max( 1, min( 50, $limit ) )
+			)
+		);
+
+		return is_array( $rows ) ? $rows : array();
 	}
 
 	/**

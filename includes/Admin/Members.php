@@ -277,9 +277,7 @@ class Members extends AdminPageBase {
 			// Which of this page's members are suspended, in one batch through the
 			// canonical moderation service rather than a hand-rolled suspensions
 			// query (card 10296532578).
-			$suspended_set = array_flip(
-				( new \BuddyNext\Moderation\ModerationService() )->filter_active_suspended( $result_ids )
-			);
+			$suspended_set = ( new \BuddyNext\Moderation\ModerationService() )->active_suspenders( $result_ids );
 
 			// Prime usermeta cache for this batch — prevents extra queries during
 			// avatar rendering and any meta reads that follow in template loops.
@@ -322,6 +320,7 @@ class Members extends AdminPageBase {
 				'display'          => $user->display_name,
 				'registered'       => $user->user_registered,
 				'suspended'        => isset( $suspended_set[ $user->ID ] ),
+				'suspended_by'     => (int) ( $suspended_set[ $user->ID ] ?? 0 ),
 				'pending_approval' => (bool) get_user_meta( $user->ID, 'bn_pending_approval', true ),
 				'role'             => ( (array) $user->roles )[0] ?? 'subscriber',
 				'last_active'      => $presence_map[ $user->ID ] ?? 0,

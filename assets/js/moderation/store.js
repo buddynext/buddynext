@@ -114,6 +114,47 @@ function askReason( title, body, defaultValue, confirmLabel ) {
 	} ).then( ( value ) => ( null === value ? null : String( value ).trim() ) );
 }
 
+/**
+ * The Space field (and, for a ban, the optional reason) inside a confirm dialog.
+ *
+ * @param {Array<{id:number,name:string}>} spaces    Spaces to choose from.
+ * @param {boolean}                        withReason Add the optional reason field.
+ * @return {{node: HTMLElement, select: HTMLSelectElement, reason: HTMLTextAreaElement}}
+ */
+function spacePicker( spaces, withReason ) {
+	const node = document.createElement( 'div' );
+	node.className = 'bn-suspend-dialog';
+	function field( labelText, control ) {
+		const row = document.createElement( 'div' );
+		row.className = 'bn-suspend-dialog__field';
+		const label = document.createElement( 'label' );
+		label.className = 'bn-suspend-dialog__label';
+		label.textContent = labelText;
+		control.id = 'bn-sp-' + Math.random().toString( 36 ).slice( 2 );
+		label.htmlFor = control.id;
+		row.appendChild( label );
+		row.appendChild( control );
+		node.appendChild( row );
+	}
+	const select = document.createElement( 'select' );
+	select.className = 'bn-input';
+	spaces.forEach( ( sp ) => {
+		const opt = document.createElement( 'option' );
+		opt.value = String( sp.id );
+		opt.textContent = sp.parent && sp.parent.name ? sp.parent.name + ' / ' + sp.name : sp.name;
+		select.appendChild( opt );
+	} );
+	field( t( 'spaceFieldLabel', 'Space' ), select );
+	const reason = document.createElement( 'textarea' );
+	reason.className = 'bn-textarea';
+	reason.rows = 2;
+	reason.maxLength = 500;
+	if ( withReason ) {
+		field( t( 'banReasonLabel', 'Reason (optional)' ), reason );
+	}
+	return { node, select, reason };
+}
+
 const moderationStore = store( 'buddynext/moderation', {
 
 	/* ── Derived state: the offender's live strike standing ─────────────────
@@ -443,6 +484,117 @@ const moderationStore = store( 'buddynext/moderation', {
 				bnToast( t( 'userSuspended', 'Member suspended.' ), { tone: 'success' } );
 			} else {
 				toastRestError( res, t( 'suspendUserFailed', 'Could not suspend the user.' ) );
+			}
+		},
+
+		/**
+		 * Lift a member's suspension (DELETE /users/{id}/suspend). Community admin
+		 * member rows and report rows. A 409 means someone already lifted it.
+		 */
+		* unsuspendUser() {
+			const ctx = getContext();
+			if ( ! ctx.userId || ! ctx.restNonce ) { return; }
+			const ok = yield bnConfirm( {
+				title: ctx.name ? fmt( t( 'unsuspendTitleNamed', 'Lift %s\'s suspension?' ), ctx.name ) : t( 'unsuspendTitle', 'Lift this suspension?' ),
+				body: t( 'unsuspendBody', 'They can post and take part again straight away. This is recorded in the moderation log.' ),
+				confirmLabel: t( 'unsuspendLabel', 'Unsuspend' ),
+				tone: 'default',
+			} );
+			if ( ! ok ) { return; }
+			const res = yield restFetch( 'users/' + ctx.userId + '/suspend', {
+				base: ctx.restUrl,
+				nonce: ctx.restNonce,
+				method: 'DELETE',
+				toastOnError: false,
+			} );
+			if ( res.ok ) {
+				bnReloadWithToast( t( 'userUnsuspended', 'Suspension lifted.' ), { tone: 'success' } );
+			} else if ( 409 === res.status ) {
+				bnReloadWithToast( t( 'alreadyUnsuspended', 'This suspension was already lifted.' ), { tone: 'info' } );
+			} else {
+				toastRestError( res, t( 'unsuspendFailed', 'Could not lift the suspension. Try again.' ) );
+			}
+		},
+
+		/**
+		 * Site moderator: ban a member from one of their Spaces (community admin row).
+		 * Lists the Spaces they belong to and do not own; POST /spaces/{id}/bans.
+		 */
+		* banFromSpace() {
+			const ctx = getContext();
+			if ( ! ctx.userId || ! ctx.restNonce ) { return; }
+			// shortcut: first 50 Spaces only (the route's cap); page it if members outgrow that.
+			const list = yield restFetch( 'users/' + ctx.userId + '/spaces?per_page=50', { base: ctx.restUrl, nonce: ctx.restNonce, toastOnError: false } );
+			if ( ! list.ok ) {
+				toastRestError( list, t( 'spacesLoadFailed', 'Could not load this member\'s Spaces. Try again.' ) );
+				return;
+			}
+			const spaces = ( Array.isArray( list.data ) ? list.data : [] ).filter( ( sp ) => 'owner' !== sp.role );
+			if ( ! spaces.length ) {
+				bnReloadWithToast( t( 'noSpacesToBan', 'This member is no longer in a Space you can ban them from.' ), { tone: 'info' } );
+				return;
+			}
+			const picker = spacePicker( spaces, true );
+			const ok = yield bnConfirm( {
+				title: fmt( t( 'banFromSpaceTitle', 'Ban %s from a Space?' ), ctx.name || '' ),
+				body: t( 'banFromSpaceBody', 'They leave the Space and cannot rejoin until the ban is lifted. This is recorded in the moderation log.' ),
+				confirmLabel: t( 'banLabel', 'Ban' ),
+				tone: 'danger',
+				extraNode: picker.node,
+			} );
+			if ( ! ok ) { return; }
+			const res = yield restFetch( 'spaces/' + picker.select.value + '/bans', {
+				base: ctx.restUrl,
+				nonce: ctx.restNonce,
+				method: 'POST',
+				body: { user_id: ctx.userId, reason: picker.reason.value.trim() },
+				toastOnError: false,
+			} );
+			if ( res.ok ) {
+				bnReloadWithToast( t( 'spaceBanned', 'Banned from the Space.' ), { tone: 'success' } );
+			} else {
+				toastRestError( res, t( 'spaceBanFailed', 'Could not ban the member. Try again.' ) );
+			}
+		},
+
+		/**
+		 * Site moderator: lift one of a member's Space bans (community admin row).
+		 * DELETE /spaces/{id}/bans/{user_id}; a 404 means it was already lifted.
+		 */
+		* unbanFromSpace() {
+			const ctx = getContext();
+			if ( ! ctx.userId || ! ctx.restNonce ) { return; }
+			const list = yield restFetch( 'users/' + ctx.userId + '/spaces?status=banned&per_page=50', { base: ctx.restUrl, nonce: ctx.restNonce, toastOnError: false } );
+			if ( ! list.ok ) {
+				toastRestError( list, t( 'spacesLoadFailed', 'Could not load this member\'s Spaces. Try again.' ) );
+				return;
+			}
+			const spaces = Array.isArray( list.data ) ? list.data : [];
+			if ( ! spaces.length ) {
+				bnReloadWithToast( t( 'noSpaceBans', 'This member has no Space bans now.' ), { tone: 'info' } );
+				return;
+			}
+			const picker = spacePicker( spaces, false );
+			const ok = yield bnConfirm( {
+				title: fmt( t( 'unbanFromSpaceTitle', 'Lift a Space ban for %s?' ), ctx.name || '' ),
+				body: t( 'unbanFromSpaceBody', 'They can ask to join that Space again. This is recorded in the moderation log.' ),
+				confirmLabel: t( 'unbanLabel', 'Lift ban' ),
+				tone: 'default',
+				extraNode: picker.node,
+			} );
+			if ( ! ok ) { return; }
+			const res = yield restFetch( 'spaces/' + picker.select.value + '/bans/' + ctx.userId, {
+				base: ctx.restUrl,
+				nonce: ctx.restNonce,
+				method: 'DELETE',
+				toastOnError: false,
+			} );
+			if ( res.ok ) {
+				bnReloadWithToast( t( 'spaceUnbanned', 'Space ban lifted.' ), { tone: 'success' } );
+			} else if ( 404 === res.status ) {
+				bnReloadWithToast( t( 'alreadyUnbanned', 'That ban was already lifted.' ), { tone: 'info' } );
+			} else {
+				toastRestError( res, t( 'spaceUnbanFailed', 'Could not lift the ban. Try again.' ) );
 			}
 		},
 

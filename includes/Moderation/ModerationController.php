@@ -26,8 +26,8 @@
  *   GET    /appeals                               — list pending appeals (admin only)
  *   POST   /appeals/{id}/resolve                  — resolve an appeal: decision=approved|denied (admin only)
  *   GET    /spaces/{id}/bans                      — list space bans (owner/admin)
- *   POST   /spaces/{id}/bans                      — ban a user from a space (owner/admin)
- *   DELETE /spaces/{id}/bans/{user_id}            — unban a user from a space (owner/admin)
+ *   POST   /spaces/{id}/bans                      — ban a user from a space (space team or site moderator)
+ *   DELETE /spaces/{id}/bans/{user_id}            — unban a user from a space (space team or site moderator)
  *
  * @package BuddyNext\Moderation
  */
@@ -769,7 +769,7 @@ class ModerationController extends BaseRestController {
 				array(
 					'methods'             => WP_REST_Server::CREATABLE,
 					'callback'            => array( $this, 'ban_from_space' ),
-					'permission_callback' => array( $this, 'require_space_owner_or_admin' ),
+					'permission_callback' => array( $this, 'require_space_or_site_moderator' ),
 					'args'                => array(
 						'id'      => array(
 							'required' => true,
@@ -798,7 +798,7 @@ class ModerationController extends BaseRestController {
 			array(
 				'methods'             => WP_REST_Server::DELETABLE,
 				'callback'            => array( $this, 'unban_from_space' ),
-				'permission_callback' => array( $this, 'require_space_owner_or_admin' ),
+				'permission_callback' => array( $this, 'require_space_or_site_moderator' ),
 				'args'                => array(
 					'id'      => array(
 						'required' => true,
@@ -1570,6 +1570,27 @@ class ModerationController extends BaseRestController {
 		}
 
 		return new WP_Error( 'rest_forbidden', __( 'You must be a space owner or moderator.', 'buddynext' ), array( 'status' => 403 ) );
+	}
+
+	/**
+	 * Permission callback for banning and unbanning: the Space's own team, or a
+	 * site moderator (the suspend-user ability), who may act in any Space.
+	 *
+	 * A coarse gate only. SpaceMemberService::ban_from_space() / unban_from_space()
+	 * decide per member (never the Space owner, never a peer or anyone above a
+	 * site moderator), so the route and the community-admin row read one rule.
+	 *
+	 * @param WP_REST_Request $request Request object.
+	 * @return bool|WP_Error
+	 */
+	public function require_space_or_site_moderator( WP_REST_Request $request ): bool|WP_Error {
+		if ( ! is_user_logged_in() ) {
+			return new WP_Error( 'rest_forbidden', __( 'You must be logged in.', 'buddynext' ), array( 'status' => 401 ) );
+		}
+		if ( buddynext_can( get_current_user_id(), 'buddynext-moderation/suspend-user' ) ) {
+			return true;
+		}
+		return $this->require_space_owner_or_admin( $request );
 	}
 
 	/**
