@@ -291,7 +291,8 @@ class MemberVisibilityMembersMatrixTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * S:sidebar.suggest.mute - a member the viewer muted is never suggested to them.
+	 * S:sidebar.suggest.mute - no member in a mute or restrict relation with the viewer,
+	 * either way, is suggested to them.
 	 *
 	 * @return void
 	 */
@@ -299,11 +300,18 @@ class MemberVisibilityMembersMatrixTest extends WP_UnitTestCase {
 		$fill   = new \ReflectionMethod( \BuddyNext\Sidebar\WidgetService::class, 'random_discovery_fill' );
 		$viewer = self::factory()->user->create();
 		$muted  = self::factory()->user->create();
+		$muter  = self::factory()->user->create();
+		$restr  = self::factory()->user->create();
 		$other  = self::factory()->user->create();
-		$this->assertTrue( buddynext_service( 'blocks' )->mute( $viewer, $muted ) );
+		$blocks = buddynext_service( 'blocks' );
+		$this->assertTrue( $blocks->mute( $viewer, $muted ) );
+		$this->assertTrue( $blocks->mute( $muter, $viewer ) );
+		$this->assertTrue( $blocks->restrict( $viewer, $restr ) );
 
 		$ids = array_map( 'intval', (array) $fill->invoke( null, $viewer, 500, array( $viewer ) ) );
 		$this->assertNotContains( $muted, $ids, 'S:sidebar.suggest.mute: a muted member was suggested' );
+		$this->assertNotContains( $muter, $ids, 'S:sidebar.suggest.mute: a member who muted the viewer was suggested' );
+		$this->assertNotContains( $restr, $ids, 'S:sidebar.suggest.mute: a restricted member was suggested' );
 		$this->assertContains( $other, $ids, 'S:sidebar.suggest.mute: control member missing' );
 	}
 

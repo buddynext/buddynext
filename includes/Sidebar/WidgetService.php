@@ -561,8 +561,9 @@ class WidgetService {
 		$start = wp_rand( 1, $max_id );
 		$found = array();
 
-		// Never suggest someone the viewer muted.
-		$exclude = array_merge( $exclude, buddynext_service( 'blocks' )->muted_users( $user_id ) );
+		// Never suggest anyone in a block, mute or restrict relation with the viewer, either way.
+		[ $relations, $relation_params ] = buddynext_service( 'privacy' )->block_exclude_sql( $user_id, 'u.ID', null, null );
+		$relations                       = '' !== $relations ? $relations : '1 = 1';
 
 		// The directory's own "who may be found" rule for this viewer (blocks either
 		// way, hidden members, directory opt-out, awaiting approval, network scope),
@@ -593,6 +594,7 @@ class WidgetService {
 					 WHERE u.ID ' . $op . ' %d
 					   AND u.ID NOT IN (' . $skip_ph . ')
 					   AND ' . $discoverable . '
+					   AND ' . $relations . '
 					   AND NOT EXISTS (
 						   SELECT 1 FROM ' . $wpdb->prefix . 'bn_follows f
 						   WHERE f.follower_id = %d AND f.following_id = u.ID
@@ -602,6 +604,7 @@ class WidgetService {
 					array_merge(
 						array( $boundary ),
 						$skip,
+						$relation_params,
 						array( $user_id, $still_need )
 					)
 				)
