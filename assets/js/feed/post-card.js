@@ -18,7 +18,7 @@ import { store, getContext, getElement } from '@wordpress/interactivity';
 import { bnConfirm, bnReloadWithToast, bnReportDialog, bnToast } from '@buddynext/shell-dialog';
 import { restError, restFetch, toastRestError } from '@buddynext/rest-client';
 import { uploadMedia, validateMedia } from '@buddynext/upload-core';
-import { t, fmt, prependFeedCard, bnApplyFilters, escapeHtml, clearField, toUtcSqlDatetime, toSiteInputValue, siteNowInputValue } from '@buddynext/feed-shared';
+import { t, fmt, bnApplyFilters, escapeHtml, clearField, toUtcSqlDatetime, toSiteInputValue, siteNowInputValue } from '@buddynext/feed-shared';
 import { bnClampPopoverToViewport } from '@buddynext/popover';
 
 /**
@@ -460,8 +460,8 @@ const BN_REACTION_SCROLL_CLOSE_PX = 24;
  * @param {number}  depth         0 = top-level, 1 = reply, 2 = reply-of-reply (capped).
  * @return {HTMLElement}
  */
-/* prependFeedCard() and bnApplyFilters() moved to ./shared.js so the split store
- * files (composer, share-modal, post-card) reach one instance. */
+/* bnApplyFilters() lives in ./shared.js so the split store files (composer,
+ * share-modal, post-card) reach one instance. */
 
 /**
  * Append a "Resend verification email" control to a comment/reply error box.

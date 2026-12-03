@@ -939,17 +939,77 @@ async function bnPillShowNew() {
 		return;
 	}
 	try {
-		const router = await import( '@wordpress/interactivity-router' );
-		await router.actions.navigate( url.href, { replace: true } );
-		bnPill.feed = document.querySelector( '.bn-feed-list' ) || feed;
-		document.dispatchEvent( new CustomEvent( 'buddynext:navigated', { detail: { href: url.href } } ) );
-		window.requestAnimationFrame( () => bnArmLoadMore() );
+		await bnFeedSwap( url.href );
 		// To the top of the page: the new cards start right under the composer.
 		window.scrollTo( { top: 0, behavior: window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches ? 'auto' : 'smooth' } );
 	} catch ( _e ) {
 		window.location.href = url.href;
 	}
 }
+
+/**
+ * Re-render the feed region from `href` through the Interactivity Router.
+ *
+ * The one way to add cards that work: the router hydrates what it swaps (see the
+ * loadMore action). Shared by the new-posts pill and a member's own new post.
+ *
+ * @param {string} href Same-page URL to render.
+ * @return {Promise<void>} Rejects when the router or the fetch fails.
+ */
+async function bnFeedSwap( href ) {
+	const router = await import( '@wordpress/interactivity-router' );
+	// force: a cached copy of this URL would not have the post just made.
+	await router.actions.navigate( href, { replace: true, force: true } );
+	bnPill.feed = document.querySelector( '.bn-feed-list' ) || bnPill.feed;
+	document.dispatchEvent( new CustomEvent( 'buddynext:navigated', { detail: { href } } ) );
+	window.requestAnimationFrame( () => bnArmLoadMore() );
+}
+
+/*
+   A post or repost the member just made goes on top of the feed they are on,
+   with no reload (cards 10553026610, 10171389945). Answers shared.js
+   bnShowPosted(): the same URL is rendered again with new_after just below the
+   new post, so the home feed puts it first on every filter (the viewer's own
+   posts are included there, FeedService::home_feed_new_items); the profile and
+   Space feeds are newest first, so it is first there anyway. The scroll position
+   is kept, as Load more keeps it.
+
+   Left unanswered (the caller then reloads): a page with no feed region (a
+   single post, a page without the feed, buddynext_feed_client_pagination off).
+   A continuation page (?cursor=, past six pages of Load more) is not where the
+   new post is, so that one case goes back to the first page, at the top.
+ */
+function bnShowPosted( event ) {
+	const detail = event.detail || {};
+	const id     = Number( detail.postId ) || 0;
+	if ( id <= 0 || ! document.querySelector( '[data-wp-router-region="buddynext/feed"]' ) ) {
+		return;
+	}
+	event.preventDefault();
+
+	const url = new URL( window.location.href );
+	url.hash  = '';
+	const deep = url.searchParams.has( 'cursor' );
+	if ( deep ) {
+		url.searchParams.delete( 'cursor' );
+		url.searchParams.delete( 'shown' );
+	}
+	// Keep what an earlier post or pill click already put on top: take the lower line.
+	const prev = Number( url.searchParams.get( 'new_after' ) ) || 0;
+	url.searchParams.set( 'new_after', String( prev > 0 ? Math.min( prev, id - 1 ) : id - 1 ) );
+
+	// The confirmation now: the server render of the feed can take a few seconds.
+	window.bnToast( detail.message, detail.opts );
+	const scrollY = deep ? 0 : window.scrollY;
+	bnFeedSwap( url.href ).then(
+		() => {
+			window.scrollTo( 0, scrollY );
+			window.requestAnimationFrame( () => window.scrollTo( 0, scrollY ) );
+		},
+		() => window.location.reload()
+	);
+}
+document.addEventListener( 'buddynext:posted', bnShowPosted );
 
 async function bnPillPoll() {
 	if ( ! bnPill.enabled || document.hidden || ! bnPill.restUrl ) { return; }

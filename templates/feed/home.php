@@ -110,12 +110,13 @@ $service_result = $bn_feed_service_obj->home_feed(
 $feed_posts     = array_values( (array) ( $service_result['items'] ?? array() ) );
 $next_cursor    = (string) ( $service_result['next_cursor'] ?? '' );
 
-// The new-posts pill: the posts it counted go on top, whatever their rank, and only
-// once. Same query and privacy rules as the count. See bnPillShowNew() in feed/store.js.
+// The new-posts pill and the member's own just-made post: the posts above new_after go on
+// top, whatever their rank, and only once. Same query and privacy rules as the count, plus
+// the viewer's own posts on every filter. See bnPillShowNew() and bnShowPosted() in feed/store.js.
 // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only display value.
 $bn_new_after = ( $current_user_id > 0 && '' === $raw_cursor && isset( $_GET['new_after'] ) ) ? absint( wp_unslash( $_GET['new_after'] ) ) : 0;
 if ( $bn_new_after > 0 ) {
-	$bn_new_posts = array_map( array( \BuddyNext\Feed\PostService::class, 'attach_poll_options' ), $bn_feed_service_obj->home_feed_new_items( $current_user_id, $bn_new_after, $bn_filter ) );
+	$bn_new_posts = array_map( array( \BuddyNext\Feed\PostService::class, 'attach_poll_options' ), $bn_feed_service_obj->home_feed_new_items( $current_user_id, $bn_new_after, $bn_filter, FeedService::NEW_ITEMS_LIMIT, true ) );
 	$bn_new_ids   = array_map( 'intval', wp_list_pluck( $bn_new_posts, 'id' ) );
 	$feed_posts   = array_merge(
 		$bn_new_posts,

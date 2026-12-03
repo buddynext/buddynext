@@ -1093,15 +1093,22 @@ class FeedService {
 	 *
 	 * Bounded by $limit; a caller with more to show than that reloads.
 	 *
-	 * @since 1.2.4
+	 * With $include_own the viewer's own new posts come too, on every filter:
+	 * the member who just posted sees the post on top, as every network does,
+	 * even on a filter (Following, Spaces) whose sources leave their own posts
+	 * out. The pill's count never includes them.
 	 *
-	 * @param int    $user_id  Viewing user ID.
-	 * @param int    $after_id Highest post id the client had when the page rendered.
-	 * @param string $filter   Filter slug: for-you | following | spaces | network.
-	 * @param int    $limit    Maximum rows (1 to NEW_ITEMS_LIMIT).
+	 * @since 1.2.4
+	 * @since 1.3.1 $include_own.
+	 *
+	 * @param int    $user_id     Viewing user ID.
+	 * @param int    $after_id    Highest post id the client had when the page rendered.
+	 * @param string $filter      Filter slug: for-you | following | spaces | network.
+	 * @param int    $limit       Maximum rows (1 to NEW_ITEMS_LIMIT).
+	 * @param bool   $include_own Also return the viewer's own posts, whatever the filter.
 	 * @return array<int,array<string,mixed>> Post rows.
 	 */
-	public function home_feed_new_items( int $user_id, int $after_id, string $filter = 'for-you', int $limit = self::NEW_ITEMS_LIMIT ): array {
+	public function home_feed_new_items( int $user_id, int $after_id, string $filter = 'for-you', int $limit = self::NEW_ITEMS_LIMIT, bool $include_own = false ): array {
 		global $wpdb;
 
 		if ( $user_id <= 0 || $after_id <= 0 ) {
@@ -1116,6 +1123,8 @@ class FeedService {
 
 		[ $hidden_where, $hidden_params ] = $this->viewer_hidden_where( $user_id );
 		[ $source_where, $source_params ] = $this->home_source_clause( $filter, $user_id );
+		// The viewer's own posts skip the source blend: they are theirs to see on any filter.
+		$author_where = $include_own ? "( user_id = %d OR ({$source_where}) )" : "user_id <> %d AND ({$source_where})";
 
 		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, WordPress.DB.PreparedSQL.NotPrepared
 		$rows = (array) $wpdb->get_results(
@@ -1126,8 +1135,7 @@ class FeedService {
 				   AND type <> 'announcement'
 				   AND (scheduled_at IS NULL OR scheduled_at <= UTC_TIMESTAMP())
 				   AND id > %d
-				   AND user_id <> %d
-				   AND ({$source_where})
+				   AND {$author_where}
 				   {$excluded_where}
 				   {$hidden_where}
 				 ORDER BY id DESC
@@ -1139,6 +1147,9 @@ class FeedService {
 		// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, WordPress.DB.PreparedSQL.NotPrepared
 
 		foreach ( $rows as $row ) {
+			if ( (int) $row['user_id'] === $user_id ) {
+				continue; // An author seeing their own post is not an impression.
+			}
 			/** This action is documented in includes/Feed/FeedService.php */
 			do_action( 'buddynext_post_impression', (int) $row['id'], $user_id, 'home_feed' );
 		}

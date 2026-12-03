@@ -46,16 +46,19 @@ if ( 'posts' === $bn_pl_kind && $bn_pl_is_owner ) :
 	);
 endif;
 
+// Router region around the list + its Load more, as on the home feed: the router
+// hydrates what it swaps, so paging never yields dead cards. It wraps the empty state
+// too, so the owner's first post can be drawn in without a reload (feed/store.js
+// bnShowPosted).
+$bn_pl_region = (bool) apply_filters( 'buddynext_feed_client_pagination', true )
+	? ' data-wp-interactive="buddynext/feed" data-wp-router-region="buddynext/feed"'
+	: '';
+echo '<div class="bn-feed-region"' . $bn_pl_region . '>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static attribute string.
+
 if ( ! empty( $bn_pl_posts ) ) :
 	// Every per-viewer question the cards ask (reaction, bookmark, space ban,
 	// author follow state) answered for the page up front, as the home feed does.
 	buddynext_service( 'feed' )->prime_viewer_state( $bn_pl_posts, $bn_pl_viewer );
-	// Router region around the list + its Load more, as on the home feed: the
-	// router hydrates what it swaps, so paging never yields dead cards.
-	$bn_pl_region = (bool) apply_filters( 'buddynext_feed_client_pagination', true )
-		? ' data-wp-interactive="buddynext/feed" data-wp-router-region="buddynext/feed"'
-		: '';
-	echo '<div class="bn-feed-region"' . $bn_pl_region . '>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static attribute string.
 	// Wrap in .bn-feed-stack so cards get the same vertical gap as the main feeds
 	// (.bn-post-card carries no margin — spacing comes from the stack's gap).
 	echo '<div class="bn-feed-stack">';
@@ -76,8 +79,6 @@ if ( ! empty( $bn_pl_posts ) ) :
 	}
 	echo '</div>';
 	buddynext_get_template( 'parts/feed-load-more.php', $bn_pl_pager );
-	\BuddyNext\Core\IconService::print_region_sprite(); // Shapes travel with the swapped region.
-	echo '</div>';
 else :
 	// Per-kind empty state.
 	if ( 'scheduled' === $bn_pl_kind ) {
@@ -126,3 +127,6 @@ else :
 	</div>
 	<?php
 endif;
+
+\BuddyNext\Core\IconService::print_region_sprite(); // Shapes travel with the swapped region.
+echo '</div>'; // .bn-feed-region

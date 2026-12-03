@@ -15,11 +15,11 @@
  */
 
 import { store, getContext, getElement, withScope } from '@wordpress/interactivity';
-import { bnToast, bnReloadWithToast } from '@buddynext/shell-dialog';
+import { bnToast } from '@buddynext/shell-dialog';
 import { restError, restFetch , toastRestError } from '@buddynext/rest-client';
 import { onNavReady } from '@buddynext/nav-init';
 import { mediaPreview, mediaKind, uploadMedia, deleteMedia, validateMedia } from '@buddynext/upload-core';
-import { t, fmt, prependFeedCard, clearField, autoResizeTextarea, toUtcSqlDatetime, siteNowInputValue } from '@buddynext/feed-shared';
+import { t, fmt, bnShowPosted, clearField, autoResizeTextarea, toUtcSqlDatetime, siteNowInputValue } from '@buddynext/feed-shared';
 import { bnClampPopoverToViewport } from '@buddynext/popover';
 
 /* ── Post composer ───────────────────────────────────────────────────────── */
@@ -1588,20 +1588,13 @@ const { state } = store( 'buddynext/post-composer', {
 						postedTone = storyIds.length && storyFailed && ! isPending && ! isScheduled ? 'info' : 'success';
 					}
 
-					// Live post → prepend the server-rendered card in place (no
-					// reload). Held/scheduled posts aren't in the live feed, so just
-					// reset. If the card html is missing (or there's no feed list on
-					// this page), fall back to a reload so the new state still shows.
+					// A live post goes on top of the feed through the router (bnShowPosted). Held and
+					// scheduled posts are not in the live feed: the toast is the whole answer.
+					ctx.submitting = false;
 					if ( isPending || isScheduled ) {
-						ctx.submitting = false;
-						bnToast( postedMsg, { tone: postedTone } );
-					} else if ( prependFeedCard( created.html ) ) {
-						ctx.submitting = false;
 						bnToast( postedMsg, { tone: postedTone } );
 					} else {
-						// A server-drawn card cannot be hydrated in place, so the page reloads to show it; the
-						// toast is parked across the reload so the member still sees the confirmation.
-						bnReloadWithToast( postedMsg, { tone: postedTone } );
+						bnShowPosted( created.id, postedMsg, { tone: postedTone } );
 					}
 					return;
 				}

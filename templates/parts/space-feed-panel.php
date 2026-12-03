@@ -338,6 +338,14 @@ if ( $bn_viewer_id > 0 && ! $bn_is_archived && buddynext_service( 'space_members
 	</div>
 <?php endif; ?>
 
+<?php
+// Router region around the list (empty state included), as on the home feed and the
+// profile: a post made here is drawn on top without a reload (feed/store.js bnShowPosted).
+$bn_sf_region = (bool) apply_filters( 'buddynext_feed_client_pagination', true )
+	? ' data-wp-interactive="buddynext/feed" data-wp-router-region="buddynext/feed"'
+	: '';
+?>
+<div class="bn-feed-region"<?php echo $bn_sf_region; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- internal static attribute string, no user data ?>>
 <?php if ( empty( $bn_posts ) && $bn_is_searching ) : ?>
 	<?php
 	// A search that matched nothing is not an empty space. Telling a member to
@@ -384,6 +392,8 @@ if ( $bn_viewer_id > 0 && ! $bn_is_archived && buddynext_service( 'space_members
 		?>
 	</div>
 <?php endif; ?>
+<?php \BuddyNext\Core\IconService::print_region_sprite(); // Shapes travel with the swapped region. ?>
+</div>
 
 <?php
 /*

@@ -102,18 +102,13 @@ test.describe('spaces / home', () => {
                 timeout: 10_000,
             });
             await page.locator(sel.composerTextarea).first().fill(content);
-            // The composer reloads the page ~500ms after a live post saves (cards
-            // added after first paint cannot hydrate; see prependFeedCard()), so
-            // wait that reload out before polling through the page, or the poll's
-            // evaluate dies with "Execution context was destroyed".
-            // Wait for the main frame to commit that reload, then for it to load (a bare
-            // 'load' can resolve first, and the goto below then collided with the reload on iPad).
-            const reloaded = page
-                .waitForEvent('framenavigated', { predicate: (f) => f === page.mainFrame(), timeout: 10_000 })
-                .then(() => page.waitForLoadState('load'))
-                .catch(() => null);
+            // A live post is drawn on top of the Space feed by the router, without a reload
+            // (shared.js bnShowPosted): wait for the card itself.
             await page.locator(sel.composerSubmit).first().click();
-            await reloaded;
+            await expect(
+                page.locator(sel.postCard).filter({ hasText: content }).first(),
+                'the new post is drawn in the Space feed without a reload'
+            ).toBeVisible({ timeout: 10_000 });
 
             // EFFECT 1: the post actually reached the server and is bound to this
             // space's feed (not swallowed). Poll — the Interactivity submit is async.
