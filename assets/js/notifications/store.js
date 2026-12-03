@@ -238,6 +238,12 @@ const notificationsStore = store( 'buddynext/notifications', {
 			var n = parseInt( ctx.tabCounts[ ctx.tabKey ], 10 ) || 0;
 			return n > 99 ? '99+' : String( n );
 		},
+		// The count binds hidden to !state.tabHasCount, so a missing store keeps the server's choice.
+		get tabHasCount() {
+			var ctx = getContext();
+			return !! ( ctx && ctx.tabKey && ctx.tabCounts ) && ( parseInt( ctx.tabCounts[ ctx.tabKey ], 10 ) || 0 ) > 0;
+		},
+		/** @deprecated 1.3.1, removal planned 1.5.0. Bind hidden to !state.tabHasCount. */
 		get tabCountHidden() {
 			var ctx = getContext();
 			if ( ! ctx || ! ctx.tabKey || ! ctx.tabCounts ) { return true; }

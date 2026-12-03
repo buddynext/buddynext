@@ -32,6 +32,7 @@ store( 'buddynext/share-modal', {
 		get error() {
 			try { return getContext().error || ''; } catch ( _e ) { return ''; }
 		},
+		/** @deprecated 1.3.1, removal planned 1.5.0. Bind hidden to !state.error. */
 		get hasNoError() {
 			try { return ! ( getContext().error || '' ); } catch ( _e ) { return true; }
 		},
@@ -41,6 +42,7 @@ store( 'buddynext/share-modal', {
 		get excerpt() {
 			try { return getContext().excerpt || ''; } catch ( _e ) { return ''; }
 		},
+		/** @deprecated 1.3.1, removal planned 1.5.0. Bind hidden to !state.canNativeShare. */
 		get cannotNativeShare() {
 			return ! ( typeof navigator !== 'undefined' && navigator.share );
 		},
@@ -55,6 +57,7 @@ store( 'buddynext/share-modal', {
 				return !! ( ctx.author || ctx.excerpt );
 			} catch ( _e ) { return false; }
 		},
+		/** @deprecated 1.3.1, removal planned 1.5.0. Bind hidden to !state.hasPreview. */
 		get hasNoPreview() {
 			try {
 				const ctx = getContext();

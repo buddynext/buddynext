@@ -1539,6 +1539,7 @@ store( 'buddynext/post-card', {
 		get optionsOpen() {
 			try { return !! getContext().optionsOpen; } catch ( _e ) { return false; }
 		},
+		/** @deprecated 1.3.1, removal planned 1.5.0. Bind hidden to context.hasReported. */
 		get hasReported() {
 			try { return !! getContext().hasReported; } catch ( _e ) { return false; }
 		},
@@ -1630,6 +1631,7 @@ store( 'buddynext/post-card', {
 				return 'bn-post-card__action-btn';
 			}
 		},
+		/** @deprecated 1.3.1, removal planned 1.5.0. Bind hidden to !state.commentsOpen. */
 		get commentsHidden() {
 			try { return ! getContext().commentsOpen; } catch ( _e ) { return true; }
 		},
@@ -1638,6 +1640,7 @@ store( 'buddynext/post-card', {
 			try { return !! getContext().commentsOpen; } catch ( _e ) { return false; }
 		},
 		// "Who reacted" popover — single source is context.reactorsOpen.
+		/** @deprecated 1.3.1, removal planned 1.5.0. Bind hidden to !state.reactorsExpanded. */
 		get reactorsHidden() {
 			try { return ! getContext().reactorsOpen; } catch ( _e ) { return true; }
 		},

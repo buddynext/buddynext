@@ -83,7 +83,7 @@ do_action( 'buddynext_part_post_reaction_summary_before', $args );
 		// Clickable reactor-list trigger — opens the FB-style popover
 		// listing who reacted with what. The popover is SSR-present (one
 		// per card) and toggled reactively via the post-card store
-		// (context.reactorsOpen → state.reactorsHidden); the trigger sets
+		// (context.reactorsOpen → !state.reactorsExpanded); the trigger sets
 		// the open flag and lazy-loads the list. No createElement panel build.
 		$bn_reactors_label = sprintf(
 			/* translators: %d: total number of reactions */

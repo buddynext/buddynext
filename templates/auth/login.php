@@ -199,7 +199,7 @@ $signup_url = \BuddyNext\Core\PageRouter::signup_url( null ); // Carries the vis
 						type="submit"
 						data-wp-bind--disabled="state.submitDisabled">
 						<span data-wp-bind--hidden="state.submitting"><?php esc_html_e( 'Sign in', 'buddynext' ); ?></span>
-						<span data-wp-bind--hidden="!state.submitting"><?php esc_html_e( 'Signing in...', 'buddynext' ); ?></span>
+						<span data-wp-bind--hidden="!state.submitting" hidden><?php esc_html_e( 'Signing in...', 'buddynext' ); ?></span>
 						<?php buddynext_icon( 'arrow-right' ); ?>
 					</button>
 				</form>
@@ -283,7 +283,7 @@ $signup_url = \BuddyNext\Core\PageRouter::signup_url( null ); // Carries the vis
 						type="submit"
 						data-wp-bind--disabled="state.twofaDisabled">
 						<span data-wp-bind--hidden="state.submitting"><?php esc_html_e( 'Verify and sign in', 'buddynext' ); ?></span>
-						<span data-wp-bind--hidden="!state.submitting"><?php esc_html_e( 'Verifying...', 'buddynext' ); ?></span>
+						<span data-wp-bind--hidden="!state.submitting" hidden><?php esc_html_e( 'Verifying...', 'buddynext' ); ?></span>
 						<?php buddynext_icon( 'arrow-right' ); ?>
 					</button>
 				</form>
@@ -293,7 +293,7 @@ $signup_url = \BuddyNext\Core\PageRouter::signup_url( null ); // Carries the vis
 						data-wp-bind--disabled="state.emailSent"
 						data-wp-on--click="actions.sendEmailCode">
 						<span data-wp-bind--hidden="state.emailSent"><?php esc_html_e( 'Email me a code instead', 'buddynext' ); ?></span>
-						<span data-wp-bind--hidden="!state.emailSent" data-wp-text="state.emailHintText"></span>
+						<span data-wp-bind--hidden="!state.emailSent" hidden data-wp-text="state.emailHintText"></span>
 					</button>
 				</div>
 			</section>

@@ -888,7 +888,7 @@ $bn_search_ctx = array(
 								data-wp-text="context.savedMsg"
 								data-wp-bind--hidden="!context.savedMsg"></p>
 
-							<ul class="bn-search-saved__list" data-wp-bind--hidden="!state.hasSaved">
+							<ul class="bn-search-saved__list" data-wp-bind--hidden="!state.hasSaved" hidden>
 								<template data-wp-each="state.savedSearches">
 									<li class="bn-search-saved__item">
 										<a class="bn-search-saved__run"

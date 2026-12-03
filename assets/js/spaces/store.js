@@ -849,8 +849,10 @@ var storeInstance = store( 'buddynext/spaces', {
 
 		// Savebar: the bar is hidden only in the idle phase; each status pill is
 		// hidden unless its phase is the active one.
+		/** @deprecated 1.3.1, removal planned 1.5.0. Bind hidden to !state.savebarHasForm. */
 		get savebarHidden() { return ! storeInstance.state.savebarHasForm; },
 		get savebarDirtyHidden() { return 'dirty' !== storeInstance.state.savebarPhase; },
+		/** @deprecated 1.3.1, removal planned 1.5.0. Bind hidden to !state.savebarSaving and !state.savebarSaved. */
 		get savebarSavingHidden() { return 'saving' !== storeInstance.state.savebarPhase; },
 		get savebarSavedHidden() { return 'saved' !== storeInstance.state.savebarPhase; },
 		// Show-getters: settings.php negates them once so a missing store keeps the bar hidden.
@@ -858,6 +860,7 @@ var storeInstance = store( 'buddynext/spaces', {
 		get savebarSaved() { return 'saved' === storeInstance.state.savebarPhase; },
 
 		// Danger-zone modals: hidden is the negation of the open flag.
+		/** @deprecated 1.3.1, removal planned 1.5.0. Bind hidden to !state.modalTransferOpen and !state.modalArchiveOpen. */
 		get modalTransferHidden() { return ! storeInstance.state.modalTransferOpen; },
 		get modalArchiveHidden() { return ! storeInstance.state.modalArchiveOpen; },
 	},

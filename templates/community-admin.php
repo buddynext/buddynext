@@ -1174,8 +1174,8 @@ $posts_pct_abs = abs( $posts_pct );
 													<?php echo esc_html( $rpt_is_profile ? __( 'Strike member', 'buddynext' ) : __( 'Strike author', 'buddynext' ) ); ?>
 												</button>
 												<?php if ( buddynext_can( $current_user_id, 'buddynext-moderation/issue-strike' ) ) : ?>
-													<?php // Undo a mis-issued strike. Hidden while the record is clean; state.noStrikes tracks strikeUser() live. ?>
-													<button type="button" class="bn-ca-more-menu-item" role="menuitem" data-wp-on--click="actions.reverseStrike" data-wp-bind--hidden="state.noStrikes" data-wp-bind--aria-label="state.reverseStrikeAria" <?php echo $rpt_strikes > 0 ? '' : 'hidden'; ?>>
+													<?php // Undo a mis-issued strike. Hidden while the record is clean; state.hasStrikes tracks strikeUser() live. ?>
+													<button type="button" class="bn-ca-more-menu-item" role="menuitem" data-wp-on--click="actions.reverseStrike" data-wp-bind--hidden="!state.hasStrikes" data-wp-bind--aria-label="state.reverseStrikeAria" <?php echo $rpt_strikes > 0 ? '' : 'hidden'; ?>>
 														<?php esc_html_e( 'Reverse last strike', 'buddynext' ); ?>
 													</button>
 												<?php endif; ?>

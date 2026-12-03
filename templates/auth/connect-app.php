@@ -124,7 +124,7 @@ $bn_app_label = '' !== $bn_app_name ? $bn_app_name : __( 'the app', 'buddynext' 
 							data-wp-on--click="actions.approve"
 							data-wp-bind--disabled="state.busy">
 							<span data-wp-bind--hidden="state.busy"><?php esc_html_e( 'Yes, connect the app', 'buddynext' ); ?></span>
-							<span data-wp-bind--hidden="!state.busy"><?php esc_html_e( 'Connecting…', 'buddynext' ); ?></span>
+							<span data-wp-bind--hidden="!state.busy" hidden><?php esc_html_e( 'Connecting…', 'buddynext' ); ?></span>
 						</button>
 
 						<p class="bn-auth-sub bn-auth-switch-user">

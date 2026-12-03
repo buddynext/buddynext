@@ -505,10 +505,9 @@ class AppConfigController {
 				'rest_namespace' => isset( $entry['rest_namespace'] ) ? (string) $entry['rest_namespace'] : null,
 				// True when the partner adds panels to the member profile, served by
 				// GET members/{id}/portfolio. Additive: an older server has no key.
-				// Articles keeps its Navigation switch without Member Blog (it hides the
-				// composer tab), but only Member Blog gives the profile a panel.
-				'profile_panels' => ! empty( $entry['has_nav'] )
-					&& ( \BuddyNext\Bridges\MemberBlogBridge::INTEGRATION !== $key || \BuddyNext\Bridges\MemberBlogBridge::available() ),
+				// An integration whose Navigation switch is not a profile tab declares
+				// has_profile_panel; otherwise the switch implies the panel.
+				'profile_panels' => (bool) ( $entry['has_profile_panel'] ?? $entry['has_nav'] ?? false ),
 			);
 		}
 

@@ -318,7 +318,7 @@ if ( $current_user_id > 0 ) {
 	<div
 		class="bn-md-error"
 		role="alert"
-		data-wp-bind--hidden="!state.hasError"
+		data-wp-bind--hidden="!context.hasError"
 		hidden
 	>
 		<p class="bn-md-error__copy" data-wp-text="context.error">

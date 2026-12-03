@@ -170,8 +170,10 @@ const moderationStore = store( 'buddynext/moderation', {
 			const ctx = getContext();
 			return Math.max( 0, parseInt( ( ctx && ctx.strikes ) || 0, 10 ) || 0 );
 		},
-		// Hides the Reverse control for a member with a clean record. `hidden` is a real DOM property, so a plain
+		// Shows the Reverse control for a member with strikes (bound negated, so a missing store keeps it hidden). `hidden` is a real DOM property, so a plain
 		// boolean is correct here.
+		get hasStrikes() { return moderationStore.state.strikeCount > 0; },
+		/** @deprecated 1.3.1, removal planned 1.5.0. Bind hidden to !state.hasStrikes. */
 		get noStrikes() { return moderationStore.state.strikeCount < 1; },
 		get reverseStrikeAria() {
 			return fmt( t( 'reverseStrikeAria', 'Reverse the most recent strike (%d active)' ), moderationStore.state.strikeCount );

@@ -797,7 +797,7 @@ $activity_url = \BuddyNext\Core\PageRouter::activity_url();
 						data-wp-bind--disabled="state.saving"
 						data-wp-on--click="actions.finish">
 						<span data-wp-bind--hidden="state.saving"><?php esc_html_e( 'Finish', 'buddynext' ); ?></span>
-						<span data-wp-bind--hidden="!state.saving"><?php esc_html_e( 'Saving…', 'buddynext' ); ?></span>
+						<span data-wp-bind--hidden="!state.saving" hidden><?php esc_html_e( 'Saving…', 'buddynext' ); ?></span>
 					</button>
 				<?php else : ?>
 					<?php // An addon appended a step after this one, so this is no longer the finish line. ?>

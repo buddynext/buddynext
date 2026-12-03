@@ -253,7 +253,7 @@ $bn_mt_ctx = array(
 			<div class="bn-modal__head">
 				<h3 class="bn-modal__title">
 					<span data-wp-bind--hidden="state.isEditing"><?php esc_html_e( 'New album', 'buddynext' ); ?></span>
-					<span data-wp-bind--hidden="!state.isEditing"><?php esc_html_e( 'Edit album', 'buddynext' ); ?></span>
+					<span data-wp-bind--hidden="!state.isEditing" hidden><?php esc_html_e( 'Edit album', 'buddynext' ); ?></span>
 				</h3>
 				<button type="button" class="bn-modal__close" aria-label="<?php esc_attr_e( 'Close', 'buddynext' ); ?>" data-wp-on--click="actions.closeCreateAlbum"><?php buddynext_icon( 'x' ); ?></button>
 			</div>
@@ -303,7 +303,7 @@ $bn_mt_ctx = array(
 					data-wp-bind--disabled="!state.createValid"
 					data-wp-on--click="actions.submitCreateAlbum">
 					<span data-wp-bind--hidden="state.isEditing"><?php esc_html_e( 'Create', 'buddynext' ); ?></span>
-					<span data-wp-bind--hidden="!state.isEditing"><?php esc_html_e( 'Save', 'buddynext' ); ?></span>
+					<span data-wp-bind--hidden="!state.isEditing" hidden><?php esc_html_e( 'Save', 'buddynext' ); ?></span>
 				</button>
 			</div>
 		</div>

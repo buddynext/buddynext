@@ -70,17 +70,17 @@ do_action( 'buddynext_part_profile_edit_save_bar_before', $args );
 <div class="<?php echo esc_attr( $bn_class ); ?>" role="region" aria-label="<?php esc_attr_e( 'Save changes', 'buddynext' ); ?>">
 	<div class="bn-ep-save-bar-inner">
 		<div class="bn-ep-save-status bn-ep-save-status--saved"
-			data-wp-bind--hidden="!context.saved">
+			data-wp-bind--hidden="!context.saved" hidden>
 			<?php buddynext_icon( 'check' ); ?>
 			<span><?php esc_html_e( 'All changes saved', 'buddynext' ); ?></span>
 		</div>
 		<div class="bn-ep-save-status bn-ep-save-status--dirty"
-			data-wp-bind--hidden="state.saveDirtyHidden">
+			data-wp-bind--hidden="!state.saveDirty" hidden>
 			<span class="bn-ep-dirty-dot" aria-hidden="true"></span>
 			<span><?php esc_html_e( 'Unsaved changes', 'buddynext' ); ?></span>
 		</div>
 		<div class="bn-ep-save-status bn-ep-save-status--saving"
-			data-wp-bind--hidden="!context.saving">
+			data-wp-bind--hidden="!context.saving" hidden>
 			<span class="bn-ep-spinner" aria-hidden="true"></span>
 			<span><?php echo esc_html( $bn_saving_label ); ?></span>
 		</div>
@@ -98,7 +98,7 @@ do_action( 'buddynext_part_profile_edit_save_bar_before', $args );
 				data-size="md"
 				data-wp-bind--disabled="context.saving">
 				<span data-wp-bind--hidden="context.saving"><?php echo esc_html( $bn_save_label ); ?></span>
-				<span data-wp-bind--hidden="!context.saving"><?php echo esc_html( $bn_saving_label ); ?></span>
+				<span data-wp-bind--hidden="!context.saving" hidden><?php echo esc_html( $bn_saving_label ); ?></span>
 			</button>
 		</div>
 	</div>

@@ -30,6 +30,7 @@ class SpacesSortStateTest extends \WP_UnitTestCase {
 
 	public function tear_down(): void {
 		unset( $_GET['orderby'], $_GET['type'], $_GET['s'], $_GET['paged'] );
+		$_SERVER['REQUEST_URI'] = '';
 		parent::tear_down();
 	}
 
@@ -116,6 +117,27 @@ class SpacesSortStateTest extends \WP_UnitTestCase {
 		$this->assertMatchesRegularExpression( '/href="[^"]*paged=2[^"]*"/', $html, 'pagination renders' );
 		preg_match( '/href="([^"]*paged=2[^"]*)"/', $html, $m );
 		$this->assertStringContainsString( 'orderby=last_active_at', $m[1], 'pagination keeps the sort' );
+	}
+
+	public function test_column_header_sort_goes_to_page_one_and_keeps_the_filter(): void {
+		$this->seed( 'Header', '2026-09-01 10:00:00', '2026-01-01 00:00:00' );
+		$_GET['orderby']        = 'last_active_at';
+		$_GET['type']           = 'open';
+		$_GET['paged']          = '2';
+		$_SERVER['REQUEST_URI'] = '/wp-admin/admin.php?page=buddynext-spaces&type=open&orderby=last_active_at&paged=2';
+
+		$html = $this->render();
+
+		preg_match_all( '/<a href="([^"]*)" class="bn-th-sort/', $html, $m );
+		$this->assertCount( 2, $m[1], 'Last activity and Created headers' );
+		foreach ( $m[1] as $href ) {
+			$href = html_entity_decode( $href );
+			$this->assertStringNotContainsString( 'paged=', $href, 'changing the sort starts at page 1' );
+			$this->assertStringContainsString( 'page=buddynext-spaces', $href );
+			$this->assertStringContainsString( 'type=open', $href, 'the type filter is kept' );
+		}
+		$this->assertStringContainsString( 'orderby=last_active_at', html_entity_decode( $m[1][0] ) );
+		$this->assertStringContainsString( 'orderby=created_at', html_entity_decode( $m[1][1] ) );
 	}
 
 	public function test_default_sort_adds_no_orderby_to_links(): void {

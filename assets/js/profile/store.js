@@ -1264,6 +1264,9 @@ const profileStore = store( 'buddynext/profile', {
 		 * negating undefined to true — so the pill was hidden permanently and the bar
 		 * never said why it had appeared. Its two siblings survived only because
 		 * `!context.saved` / `!context.saving` happen to be valid single paths. */
+		// The dirty pill binds hidden to !state.saveDirty, so a missing store keeps it hidden.
+		get saveDirty() { const c = getContext(); return !! ( c && c.isDirty && ! c.saving && ! c.saved ); },
+		/** @deprecated 1.3.1, removal planned 1.5.0. Bind hidden to !state.saveDirty. */
 		get saveDirtyHidden() { const c = getContext(); return ! ( c && c.isDirty && ! c.saving && ! c.saved ); },
 	},
 	callbacks: {

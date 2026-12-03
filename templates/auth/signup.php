@@ -777,7 +777,7 @@ if ( 'invite' === $bn_reg_mode ) {
 						type="submit"
 						data-wp-bind--disabled="state.submitDisabled">
 						<span data-wp-bind--hidden="state.submitting"><?php esc_html_e( 'Create account', 'buddynext' ); ?></span>
-						<span data-wp-bind--hidden="!state.submitting"><?php esc_html_e( 'Creating account...', 'buddynext' ); ?></span>
+						<span data-wp-bind--hidden="!state.submitting" hidden><?php esc_html_e( 'Creating account...', 'buddynext' ); ?></span>
 						<?php buddynext_icon( 'arrow-right' ); ?>
 					</button>
 				</form>

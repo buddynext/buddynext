@@ -214,7 +214,7 @@ wp_enqueue_style( 'bn-auth' );
 							<span data-wp-bind--hidden="state.sending">
 								<?php esc_html_e( 'Request a new link', 'buddynext' ); ?>
 							</span>
-							<span data-wp-bind--hidden="!state.sending">
+							<span data-wp-bind--hidden="!state.sending" hidden>
 								<?php esc_html_e( 'Sending...', 'buddynext' ); ?>
 							</span>
 						</button>
@@ -315,7 +315,7 @@ wp_enqueue_style( 'bn-auth' );
 							<span data-wp-bind--hidden="state.sending">
 								<?php esc_html_e( "Didn't receive it? Resend", 'buddynext' ); ?>
 							</span>
-							<span data-wp-bind--hidden="!state.sending">
+							<span data-wp-bind--hidden="!state.sending" hidden>
 								<?php esc_html_e( 'Sending...', 'buddynext' ); ?>
 							</span>
 						</button>

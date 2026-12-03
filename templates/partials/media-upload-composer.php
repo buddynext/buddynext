@@ -163,7 +163,7 @@ $bn_mu_ctx = array(
 					data-wp-on--click="actions.startUpload"
 					data-wp-bind--disabled="!state.canUpload">
 					<span data-wp-bind--hidden="context.uploading"><?php esc_html_e( 'Upload', 'buddynext' ); ?></span>
-					<span data-wp-bind--hidden="!context.uploading"><?php esc_html_e( 'Uploading…', 'buddynext' ); ?></span>
+					<span data-wp-bind--hidden="!context.uploading" hidden><?php esc_html_e( 'Uploading…', 'buddynext' ); ?></span>
 				</button>
 			</div>
 		</div>

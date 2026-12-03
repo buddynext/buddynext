@@ -622,12 +622,14 @@ const { state } = store( 'buddynext/post-composer', {
 		get isPoll() {
 			try { return getContext().composerType === 'poll'; } catch ( _e ) { return false; }
 		},
+		/** @deprecated 1.3.1, removal planned 1.5.0. Bind hidden to !state.isPoll. */
 		get isNotPoll() {
 			try { return getContext().composerType !== 'poll'; } catch ( _e ) { return true; }
 		},
 		get isScheduled() {
 			try { return !! getContext().scheduleOpen; } catch ( _e ) { return false; }
 		},
+		/** @deprecated 1.3.1, removal planned 1.5.0. Bind hidden to !state.isScheduled. */
 		get isNotScheduled() {
 			try { return ! getContext().scheduleOpen; } catch ( _e ) { return true; }
 		},
@@ -637,6 +639,7 @@ const { state } = store( 'buddynext/post-composer', {
 		get membersOnly() {
 			try { return !! getContext().membersOnly; } catch ( _e ) { return false; }
 		},
+		/** @deprecated 1.3.1, removal planned 1.5.0. Bind hidden to !state.isAnnouncement. */
 		get isNotAnnouncement() {
 			try { return getContext().composerType !== 'announcement'; } catch ( _e ) { return true; }
 		},
@@ -703,13 +706,13 @@ const { state } = store( 'buddynext/post-composer', {
 				return ! ( ctx.errorMessage || '' ) || false === ctx.errorRetryable;
 			} catch ( _e ) { return true; }
 		},
+		/** @deprecated 1.3.1, removal planned 1.5.0. Bind hidden to !state.errorMessage. */
 		get hasNoError() {
 			try { return ! ( getContext().errorMessage || '' ); } catch ( _e ) { return true; }
 		},
 		// Show-getters for the hidden binds: the template negates them once
 		// (`!state.canRetry`), so a missing or stale store leaves the server's
-		// hidden attribute in place instead of opening every panel. The *Hidden /
-		// isNot* getters stay for theme overrides of composer.php.
+		// hidden attribute in place instead of opening every panel.
 		get canRetry() {
 			return ! state.retryHidden;
 		},
@@ -721,6 +724,7 @@ const { state } = store( 'buddynext/post-composer', {
 			// was specifically an unverified-email 403.
 			try { return ! getContext().errorEmailUnverified; } catch ( _e ) { return true; }
 		},
+		/** @deprecated 1.3.1, removal planned 1.5.0. Bind hidden to !state.appealUrl. */
 		get appealHidden() {
 			// Show the appeal link only when the server said the block was a
 			// suspension, which it signals by shipping the URL in the error data.
@@ -759,6 +763,7 @@ const { state } = store( 'buddynext/post-composer', {
 		get submitLabel() {
 			try { return getContext().submitting ? t( 'posting', 'Posting…' ) : t( 'post', 'Post' ); } catch ( _e ) { return t( 'post', 'Post' ); }
 		},
+		/** @deprecated 1.3.1, removal planned 1.5.0. Bind hidden to !state.draftStatus and !state.hasDraft. */
 		get draftStatusHidden() {
 			try { return ! ( getContext().draftStatus || '' ); } catch ( _e ) { return true; }
 		},

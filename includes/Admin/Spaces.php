@@ -505,9 +505,11 @@ class Spaces extends AdminPageBase {
 				<?php
 				// Sort sits beside the type filter so it still works where the Last activity and
 				// Created column headings are hidden to fit the card (see .bn-col-secondary).
-				$bn_sort_args = array(
-					's'    => $search,
-					'type' => $type,
+				$bn_sort_args = array_filter(
+					array(
+						's'    => $search,
+						'type' => $type,
+					)
 				);
 				?>
 				<div class="bn-segment bn-spaces-sort" role="group" aria-label="<?php esc_attr_e( 'Sort spaces', 'buddynext' ); ?>">
@@ -557,8 +559,8 @@ class Spaces extends AdminPageBase {
 							<th scope="col"><?php esc_html_e( 'Type', 'buddynext' ); ?></th>
 							<th scope="col"><?php esc_html_e( 'Members', 'buddynext' ); ?></th>
 							<th scope="col"><?php esc_html_e( 'Join requests', 'buddynext' ); ?></th>
-							<th scope="col" class="bn-col-secondary"><a href="<?php echo esc_url( add_query_arg( 'orderby', 'last_active_at' ) ); ?>" class="bn-th-sort<?php echo 'last_active_at' === $bn_orderby ? ' is-active' : ''; ?>"><?php esc_html_e( 'Last activity', 'buddynext' ); ?></a></th>
-							<th scope="col" class="bn-col-secondary"><a href="<?php echo esc_url( remove_query_arg( 'orderby' ) ); ?>" class="bn-th-sort<?php echo 'created_at' === $bn_orderby ? ' is-active' : ''; ?>"><?php esc_html_e( 'Created', 'buddynext' ); ?></a></th>
+							<th scope="col" class="bn-col-secondary"><a href="<?php echo esc_url( add_query_arg( array_merge( $bn_sort_args, array( 'orderby' => 'last_active_at' ) ), $base_url ) ); ?>" class="bn-th-sort<?php echo 'last_active_at' === $bn_orderby ? ' is-active' : ''; ?>"><?php esc_html_e( 'Last activity', 'buddynext' ); ?></a></th>
+							<th scope="col" class="bn-col-secondary"><a href="<?php echo esc_url( add_query_arg( array_merge( $bn_sort_args, array( 'orderby' => 'created_at' ) ), $base_url ) ); ?>" class="bn-th-sort<?php echo 'created_at' === $bn_orderby ? ' is-active' : ''; ?>"><?php esc_html_e( 'Created', 'buddynext' ); ?></a></th>
 							<th scope="col"><?php esc_html_e( 'Actions', 'buddynext' ); ?></th>
 						</tr>
 					</thead>

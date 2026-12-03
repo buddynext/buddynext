@@ -132,6 +132,7 @@ $bn_core_reset_url = $bn_key_valid
 						data-wp-text="state.error"></div>
 
 					<div class="bn-auth-notice" role="status" aria-live="polite"
+						hidden
 						data-wp-bind--hidden="!state.done"
 						data-wp-text="state.notice"></div>
 

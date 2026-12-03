@@ -192,7 +192,8 @@ class IntegrationControlsAdmin {
 						}
 
 						$bn_surfaces = array(
-							'nav'    => array( 'has_nav', __( 'Navigation', 'buddynext' ), __( 'Adds its tab to member menus.', 'buddynext' ) ),
+							// An integration whose switch does more or less than add a menu tab says so in nav_hint (escaped in surface()).
+							'nav'    => array( 'has_nav', __( 'Navigation', 'buddynext' ), '' !== (string) ( $entry['nav_hint'] ?? '' ) ? (string) $entry['nav_hint'] : __( 'Adds its tab to member menus.', 'buddynext' ) ),
 							'feed'   => array( 'has_feed', __( 'Feed', 'buddynext' ), __( 'Posts its new activity to the community feed.', 'buddynext' ) ),
 							'search' => array( 'has_search', __( 'Search', 'buddynext' ), __( 'Lets members find its content. Switching off also removes what was already indexed.', 'buddynext' ) ),
 						);

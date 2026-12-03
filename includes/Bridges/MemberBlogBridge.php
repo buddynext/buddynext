@@ -1041,6 +1041,10 @@ class MemberBlogBridge {
 				// Article tab (the WordPress editor fallback, ArticleProvider).
 				'has_nav'             => true,
 				'nav_label'           => __( 'Articles', 'buddynext' ),
+				// Without Member Blog there is no profile Articles tab: the switch only
+				// governs the composer's Article tab, and the hint says so.
+				'has_profile_panel'   => self::available(),
+				'nav_hint'            => self::available() ? '' : __( 'Shows the Article tab in the feed composer.', 'buddynext' ),
 				// "Articles in Spaces": the stored switch is the sub-tab flag (read by
 				// BlogPostListener::spaces_enabled()), shown as an option card with its hint.
 				'subtabs'             => array( 'spaces' => __( 'Articles in Spaces', 'buddynext' ) ),
