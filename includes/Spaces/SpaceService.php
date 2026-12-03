@@ -2867,7 +2867,11 @@ class SpaceService {
 			}
 		);
 
-		return array_slice( $all, 0, $limit );
+		// The cache is shared by every viewer; members hidden from this one leave after it.
+		$hidden = array_flip( buddynext_service( 'privacy' )->hidden_member_ids( get_current_user_id(), array_column( $all, 'user_id' ) ) );
+		$all    = array_filter( $all, static fn( array $row ): bool => ! isset( $hidden[ (int) $row['user_id'] ] ) );
+
+		return array_slice( array_values( $all ), 0, $limit );
 	}
 
 	/**

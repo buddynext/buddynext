@@ -326,38 +326,29 @@ class FeedService {
 	}
 
 	/**
-	 * Build a SQL fragment that excludes suspended and shadow-banned users.
+	 * Build a SQL fragment that excludes authors hidden from the current viewer.
 	 *
-	 * The fragment is always prefixed with AND so it can be appended directly
-	 * to an existing WHERE clause. It uses two NOT IN subqueries:
-	 *  1. Active suspension rows in bn_user_suspensions (hide_posts = 1).
-	 *  2. Users whose bn_shadow_banned usermeta = '1'.
+	 * PrivacyService::hidden_members_where(): a block either way, an active
+	 * hide-posts suspension or a shadow ban. Prefixed with AND. Staff get no
+	 * exclusion (they review that content), and the viewer's own posts are never
+	 * excluded (card 10393846671).
 	 *
-	 * Moderators (manage_options) get no exclusion — they must see suspended and
-	 * shadow-banned authors' posts in the feed to review them; hiding that
-	 * content from a moderator defeats moderation.
-	 *
-	 * The viewer's own posts are never excluded (card 10393846671).
-	 *
+	 * @param int $viewer_id Viewer the feed is built for (0 = logged out).
 	 * @return string Raw SQL fragment — no user-supplied data, safe to embed.
 	 */
-	private function excluded_users_where(): string {
-		// One rule, owned by moderation and shared with the hashtag page: hidden
-		// from everyone except moderators and the author. Every feed is built per
-		// viewer, so the viewer's id can sit in the clause.
-		return buddynext_service( 'moderation' )->hidden_authors_where( 'user_id', get_current_user_id() );
+	private function excluded_users_where( int $viewer_id ): string {
+		// The one read rule (PrivacyService): authors hidden from this viewer by a
+		// block either way, a hide-posts suspension or a shadow ban; staff and the
+		// author see through it.
+		return buddynext_service( 'privacy' )->hidden_members_where( 'user_id', $viewer_id );
 	}
 
 	/**
-	 * Build a viewer-scoped SQL fragment excluding blocked + muted authors.
+	 * Build a viewer-scoped SQL fragment excluding muted authors and reported posts.
 	 *
-	 * Per docs/specs/features/01-social-graph.md the home and explore feeds must
-	 * suppress posts from authors the viewer has a block or mute relationship with:
-	 *  - Block: bidirectional hard stop — exclude authors the viewer blocked AND
-	 *    authors who blocked the viewer (mirrors MemberDirectoryService bidirectional
-	 *    block exclusion).
-	 *  - Mute:  one-directional soft hide — exclude only authors the viewer muted;
-	 *    the muted user is unaffected and never told.
+	 * Blocks are part of the read rule in excluded_users_where(). Mute is a
+	 * one-directional soft hide on the feeds only: exclude authors the viewer
+	 * muted; the muted user is unaffected and never told.
 	 *
 	 * Returns a [SQL, params] pair. The fragment is prefixed with AND so it can be
 	 * appended directly to an existing WHERE clause, and uses a single NOT IN
@@ -377,15 +368,13 @@ class FeedService {
 	private function viewer_hidden_where( int $viewer_id ): array {
 		global $wpdb;
 
-		// Delegate to the one canonical block-exclusion builder. Feed semantics:
-		// exclude authors the viewer block|muted (forward) and authors who
-		// blocked the viewer (reverse). Mute is a feed-only soft hide, so it
-		// appears forward here but on no other surface.
+		// Blocks are in excluded_users_where() (the read rule). Mute is a feed-only
+		// soft hide on top: authors the viewer muted, forward only.
 		[ $predicate, $params ] = buddynext_service( 'privacy' )->block_exclude_sql(
 			$viewer_id,
 			'user_id',
-			array( 'block', 'mute' ),
-			array( 'block' )
+			array( 'mute' ),
+			array()
 		);
 
 		$where = '' === $predicate ? '' : 'AND ' . $predicate;
@@ -552,7 +541,7 @@ class FeedService {
 		}
 
 		$per_page       = min( $per_page, self::MAX_PER_PAGE );
-		$excluded_where = $this->excluded_users_where();
+		$excluded_where = $this->excluded_users_where( $user_id );
 		// $cursor_where is built AFTER the ORDER BY is resolved below — a tiered
 		// ordering needs a tier-aware keyset, so the fragment depends on it.
 
@@ -1042,7 +1031,7 @@ class FeedService {
 			return $cached;
 		}
 
-		$excluded_where = $this->excluded_users_where();
+		$excluded_where = $this->excluded_users_where( $user_id );
 
 		[ $hidden_where, $hidden_params ] = $this->viewer_hidden_where( $user_id );
 
@@ -1123,7 +1112,7 @@ class FeedService {
 		}
 		$limit = max( 1, min( self::NEW_ITEMS_LIMIT, $limit ) );
 
-		$excluded_where = $this->excluded_users_where();
+		$excluded_where = $this->excluded_users_where( $user_id );
 
 		[ $hidden_where, $hidden_params ] = $this->viewer_hidden_where( $user_id );
 		[ $source_where, $source_params ] = $this->home_source_clause( $filter, $user_id );
@@ -1195,7 +1184,7 @@ class FeedService {
 			return $cached;
 		}
 
-		$excluded_where                   = $this->excluded_users_where();
+		$excluded_where                   = $this->excluded_users_where( $user_id );
 		[ $hidden_where, $hidden_params ] = $this->viewer_hidden_where( $user_id );
 
 		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, WordPress.DB.PreparedSQL.NotPrepared
@@ -1281,7 +1270,7 @@ class FeedService {
 			return $cached;
 		}
 
-		$excluded_where = $this->excluded_users_where();
+		$excluded_where = $this->excluded_users_where( $user_id );
 
 		[ $hidden_where, $hidden_params ] = $this->viewer_hidden_where( $user_id );
 		[ $source_where, $source_params ] = $this->home_source_clause( $filter, $user_id );
@@ -1379,7 +1368,7 @@ class FeedService {
 			return (int) $cached;
 		}
 
-		$excluded_where = $this->excluded_users_where();
+		$excluded_where = $this->excluded_users_where( $user_id );
 
 		[ $hidden_where, $hidden_params ] = $this->viewer_hidden_where( $user_id );
 		[ $source_where, $source_params ] = $this->home_source_clause( $filter, $user_id );
@@ -1864,7 +1853,7 @@ class FeedService {
 		[ $space_where, $space_params ] = $this->readable_space_where( $viewer_id );
 
 		$cursor_where   = $this->cursor_where( $cursor );
-		$excluded_where = $this->excluded_users_where();
+		$excluded_where = $this->excluded_users_where( $viewer_id );
 
 		// Apply the canonical viewer block/mute exclusion — the same gate home_feed
 		// and explore_feed use — so a profile owner the viewer has blocked or muted
@@ -2022,7 +2011,7 @@ class FeedService {
 		// people it was pinned for. See profile_privacy_clause().
 		$privacy_clause = $this->profile_privacy_clause( $viewer_id, $profile_user_id );
 
-		$excluded_where = $this->excluded_users_where();
+		$excluded_where = $this->excluded_users_where( $viewer_id );
 
 		[ $hidden_where, $hidden_params ] = $this->viewer_hidden_where( $viewer_id );
 
@@ -2166,7 +2155,7 @@ class FeedService {
 
 		$per_page       = min( $per_page, self::MAX_PER_PAGE );
 		$cursor_where   = $this->cursor_where( $cursor );
-		$excluded_where = $this->excluded_users_where();
+		$excluded_where = $this->excluded_users_where( $viewer_id );
 
 		// Apply the canonical viewer block/mute exclusion — the same gate home_feed
 		// and explore_feed use — so a co-member the viewer has blocked or muted does
@@ -2411,8 +2400,8 @@ class FeedService {
 
 		$per_page       = min( $per_page, self::MAX_PER_PAGE );
 		$cursor_where   = $this->cursor_where( $cursor );
-		$excluded_where = $this->excluded_users_where();
 		$viewer_id      = get_current_user_id();
+		$excluded_where = $this->excluded_users_where( $viewer_id );
 
 		[ $hidden_where, $hidden_params ] = $this->viewer_hidden_where( $viewer_id );
 
@@ -2771,7 +2760,7 @@ class FeedService {
 		// Same two exclusions as the space feed, so a pinned post by a suspended or
 		// viewer-blocked author never renders when this reader is revived (card
 		// 10264292078).
-		$excluded_where                   = $this->excluded_users_where();
+		$excluded_where                   = $this->excluded_users_where( $viewer_id );
 		[ $hidden_where, $hidden_params ] = $this->viewer_hidden_where( $viewer_id );
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber
 		$row = $wpdb->get_row(
@@ -2943,7 +2932,7 @@ class FeedService {
 		// Match space_feed_uncached() exactly: also drop suspended/shadow-banned
 		// authors and the viewer's blocked/muted authors, so the header figure equals
 		// the list length instead of over-counting (card 10264292078).
-		$excluded_where                   = $this->excluded_users_where();
+		$excluded_where                   = $this->excluded_users_where( $viewer_id );
 		[ $hidden_where, $hidden_params ] = $this->viewer_hidden_where( $viewer_id );
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber
 		$count = (int) $wpdb->get_var(
@@ -2981,7 +2970,7 @@ class FeedService {
 		[ $audience_sql, $audience_params ] = $this->post_audience_clause( $viewer_id );
 		// Same two exclusions as space_media_rows(), so the Media-tab badge equals the
 		// tiles the viewer actually sees (card 10264292078).
-		$excluded_where                   = $this->excluded_users_where();
+		$excluded_where                   = $this->excluded_users_where( $viewer_id );
 		[ $hidden_where, $hidden_params ] = $this->viewer_hidden_where( $viewer_id );
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber
 		$count = (int) $wpdb->get_var(
@@ -3052,7 +3041,7 @@ class FeedService {
 		// (excluded_users_where) and posts by authors THIS viewer blocked or muted
 		// (viewer_hidden_where). Same two fragments space_feed_uncached() ANDs in, so
 		// the tiles, the media count and the feed can never disagree.
-		$excluded_where                   = $this->excluded_users_where();
+		$excluded_where                   = $this->excluded_users_where( $viewer_id );
 		[ $hidden_where, $hidden_params ] = $this->viewer_hidden_where( $viewer_id );
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber
 		$rows = $wpdb->get_results(
@@ -3133,7 +3122,7 @@ class FeedService {
 		[ $audience_sql, $audience_params ] = $this->post_audience_clause( $viewer_id );
 		// Same two exclusions as space_media_rows() so the flat gallery never surfaces
 		// a suspended or viewer-blocked author's media (card 10264292078).
-		$excluded_where                   = $this->excluded_users_where();
+		$excluded_where                   = $this->excluded_users_where( $viewer_id );
 		[ $hidden_where, $hidden_params ] = $this->viewer_hidden_where( $viewer_id );
 		$cursor_where                     = $this->cursor_where( $cursor );
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber

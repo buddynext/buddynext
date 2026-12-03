@@ -1173,5 +1173,10 @@ class BlockService {
 		// returns a stale verdict.
 		$pair_key = $user_a < $user_b ? "{$user_a}:{$user_b}" : "{$user_b}:{$user_a}";
 		unset( self::$blocking_pair_cache[ $pair_key ] );
+
+		// Older notices between the two leave (or return to) both bells at once.
+		if ( function_exists( 'buddynext_service' ) ) {
+			buddynext_service( 'notifications' )->forget_counts_for( array( $user_a, $user_b ) );
+		}
 	}
 }

@@ -952,61 +952,29 @@ class CommentService {
 			return ! $can_moderate_hidden;
 		};
 
-		// Blocking had no effect on comments at all.
+		// Comments by a member hidden from the viewer (a block either way, or the
+		// author's hide-posts suspension or shadow ban) are left out, for every
+		// author rendered: roots now, descendants and the pin once known (see the
+		// second $resolve_hidden call). PrivacyService decides, so staff and the
+		// author see them. One batched lookup per call, never one per comment.
 		//
-		// The restrict gate above is a different, narrower feature - a post owner
-		// restricting a specific commenter on their own posts - and it does not
-		// look at user-to-user blocks. So a member who blocked someone kept seeing
-		// that person's comments, name and all, on every thread. Reactions have
-		// enforced blocks in both directions for a while; comments never asked.
-		//
-		// Bidirectional, matching the feed and the member directory: hide authors
-		// the viewer blocked AND authors who blocked the viewer. One query for the
-		// whole page via blocking_either_map(), not one lookup per comment.
-		//
-		// The WRITE side is deliberately not changed. A blocked member commenting
-		// on a THIRD party's post is not a violation - blocking is not a site-wide
-		// ban, and treating it as one would let anyone silence anyone else
-		// anywhere simply by blocking them. InteractionGuard already refuses the
-		// case that does matter: engaging with the blocker's own post or comment.
-
-		/*
-		 * Resolved for the TOP-LEVEL page here, then topped up for descendants and
-		 * the pinned comment once those are known (see resolve_blocks below).
-		 *
-		 * The map has to cover every author actually rendered, not just the roots.
-		 * The first version of this built the map from $result['items'] only while
-		 * applying $should_hide() to descendants as well — so a blocked member
-		 * whose only comment on the page was a REPLY never entered the map and
-		 * their reply rendered. That was the card's own reproduction, and it passed
-		 * my test because the test asserted on top-level ids.
-		 */
-		$blocked_map = array();
-		// Ids already looked up. Tracked separately because blocking_either_map()
-		// returns ONLY blocked peers — an unblocked author is absent from the map,
-		// not present as false — so the map alone cannot tell "not blocked" from
-		// "not yet asked", and every call would re-query the same clean authors.
-		$blocks_resolved = array();
+		// Writes are not this rule: InteractionGuard refuses engaging with a
+		// blocker's own post or comment; commenting on a third party's post is fine.
+		$hidden_map      = array();
+		$hidden_resolved = array();
 
 		/**
-		 * Add any not-yet-resolved author ids to $blocked_map.
+		 * Add any not-yet-resolved author ids to $hidden_map.
 		 *
-		 * Bound by reference so $should_hide() — defined once, below, but called
-		 * before AND after the descendants query — always reads the current map.
-		 * Only unknown ids are looked up, so the second call costs nothing when a
-		 * thread's repliers already appeared at top level.
+		 * Bound by reference so $should_hide() always reads the current map.
 		 *
 		 * @param int[] $ids Author ids to resolve.
 		 */
-		$resolve_blocks = static function ( array $ids ) use ( &$blocked_map, &$blocks_resolved, $viewer_id, $is_admin ): void {
-			if ( $viewer_id <= 0 || $is_admin || ! function_exists( 'buddynext_service' ) ) {
-				return;
-			}
-
+		$resolve_hidden = static function ( array $ids ) use ( &$hidden_map, &$hidden_resolved, $viewer_id ): void {
 			$unknown = array();
 			foreach ( $ids as $id ) {
 				$id = (int) $id;
-				if ( $id > 0 && ! isset( $blocks_resolved[ $id ] ) ) {
+				if ( $id > 0 && ! isset( $hidden_resolved[ $id ] ) ) {
 					$unknown[ $id ] = true;
 				}
 			}
@@ -1014,22 +982,22 @@ class CommentService {
 				return;
 			}
 
-			$blocked_map    += buddynext_service( 'blocks' )->blocking_either_map( $viewer_id, array_keys( $unknown ) );
-			$blocks_resolved = $blocks_resolved + $unknown;
+			$hidden_map     += array_flip( buddynext_service( 'privacy' )->hidden_member_ids( $viewer_id, array_keys( $unknown ) ) );
+			$hidden_resolved = $hidden_resolved + $unknown;
 		};
 
-		$resolve_blocks(
+		$resolve_hidden(
 			array_map(
 				static fn( array $c ): int => (int) ( $c['user_id'] ?? 0 ),
 				(array) ( $result['items'] ?? array() )
 			)
 		);
 
-		$should_hide = static function ( int $author_id ) use ( $restricted_ids, $viewer_id, $is_owner, $is_admin, &$blocked_map ): bool {
+		$should_hide = static function ( int $author_id ) use ( $restricted_ids, $viewer_id, $is_owner, $is_admin, &$hidden_map ): bool {
 			if ( $author_id === $viewer_id ) {
 				return false; }     // never hide a comment from its own author
-			if ( isset( $blocked_map[ $author_id ] ) ) {
-				return true; }      // a block hides in both directions, for everyone
+			if ( isset( $hidden_map[ $author_id ] ) ) {
+				return true; }      // hidden from this viewer (block either way, or a hidden author)
 			if ( empty( $restricted_ids ) ) {
 				return false; }
 			if ( $is_owner || $is_admin ) {
@@ -1113,7 +1081,7 @@ class CommentService {
 		// the map, $should_hide() returns false for them, and the reply renders —
 		// which is the exact case this card reported. One extra query at most, and
 		// none when every replier already appeared at top level.
-		$resolve_blocks(
+		$resolve_hidden(
 			array_map(
 				static fn( array $row ): int => (int) ( $row['user_id'] ?? 0 ),
 				$descendants

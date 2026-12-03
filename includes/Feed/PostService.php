@@ -1464,7 +1464,9 @@ class PostService {
 		}
 
 		global $wpdb;
-		$page = $this->keyset_page(
+		// A replier hidden from the viewer lists nothing; the parent post is gated below.
+		$hidden = buddynext_service( 'privacy' )->hidden_members_where( 'c.user_id', $viewer_id );
+		$page   = $this->keyset_page(
 			"SELECT c.id, c.content, c.created_at, c.object_id,
 			        p.content AS post_content, p.type AS post_type,
 			        u.display_name AS post_author_name,
@@ -1472,7 +1474,7 @@ class PostService {
 			 FROM {$wpdb->prefix}bn_comments c
 			 INNER JOIN {$wpdb->prefix}bn_posts p ON p.id = c.object_id AND c.object_type = 'post'
 			 INNER JOIN {$wpdb->users} u ON u.ID = p.user_id
-			 WHERE c.user_id = %d
+			 WHERE c.user_id = %d {$hidden}
 			   AND ( c.is_hidden = 0 OR c.user_id = %d )
 			   AND p.status = 'published'
 			   AND ( p.privacy = 'public' OR p.user_id = %d )",
@@ -1981,8 +1983,9 @@ class PostService {
 	 * applies and that the engagement-read endpoints (comments list, reaction count /
 	 * reactor list, poll results) reuse so they never leak engagement data on a post
 	 * the viewer may not see. Applies, in order:
-	 *   1. Block list (bidirectional) — returns a 404 WP_Error so the post's existence
-	 *      is not disclosed.
+	 *   1. Author hidden from the viewer (a block either way, a hide-posts suspension
+	 *      or a shadow ban; staff and the author see through it) — a 404 WP_Error so
+	 *      the post's existence is not disclosed.
 	 *   2. Secret/hidden-space membership — non-members (and non-admins) get a 404.
 	 *   3. Followers-only privacy, or a private account's own-timeline post — a
 	 *      non-follower (and non-author) gets a 403.
@@ -2010,18 +2013,15 @@ class PostService {
 		$author_id = (int) ( $post['user_id'] ?? 0 );
 		$is_author = $author_id > 0 && $author_id === $viewer_id;
 
-		// Gate 1 — block list (bidirectional). Return 404 to avoid existence leak.
-		if ( $viewer_id > 0 && $author_id > 0 && ! $is_author ) {
-			$blocks = function_exists( 'buddynext_service' )
-				? buddynext_service( 'blocks' )
-				: new \BuddyNext\SocialGraph\BlockService();
-			if ( $blocks->is_blocking_either( $viewer_id, $author_id ) ) {
-				return new WP_Error(
-					'post_not_found',
-					__( 'Post not found.', 'buddynext' ),
-					array( 'status' => 404 )
-				);
-			}
+		// Gate 1 — author hidden from this viewer: a block either way, or the
+		// author's hide-posts suspension or shadow ban. Staff and the author see
+		// through it. 404 so the post's existence does not leak.
+		if ( buddynext_service( 'privacy' )->is_hidden_from( $author_id, $viewer_id ) ) {
+			return new WP_Error(
+				'post_not_found',
+				__( 'Post not found.', 'buddynext' ),
+				array( 'status' => 404 )
+			);
 		}
 
 		/*
@@ -2121,19 +2121,6 @@ class PostService {
 		$status        = (string) ( $post['status'] ?? '' );
 		$author_exempt = $is_author && ! empty( self::STATUSES[ $status ]['pre_publication'] );
 		if ( empty( self::STATUSES[ $status ]['readable'] ) && ! $author_exempt && ! $viewer_is_admin ) {
-			return new WP_Error(
-				'post_not_found',
-				__( 'Post not found.', 'buddynext' ),
-				array( 'status' => 404 )
-			);
-		}
-
-		// Gate 6 — author hidden by a hide_posts suspension or a shadow ban, the
-		// same rule as the feed SQL. 404 like gates 1, 2 and 5.
-		$moderation = function_exists( 'buddynext_service' )
-			? buddynext_service( 'moderation' )
-			: new \BuddyNext\Moderation\ModerationService();
-		if ( $moderation->hides_author_from( $author_id, $viewer_id ) ) {
 			return new WP_Error(
 				'post_not_found',
 				__( 'Post not found.', 'buddynext' ),
@@ -2263,23 +2250,29 @@ class PostService {
 			return array();
 		}
 
-		$blocks      = function_exists( 'buddynext_service' )
-			? buddynext_service( 'blocks' )
-			: new \BuddyNext\SocialGraph\BlockService();
 		$follows     = function_exists( 'buddynext_service' )
 			? buddynext_service( 'follows' )
 			: new \BuddyNext\SocialGraph\FollowService();
 		$spaces      = new \BuddyNext\Spaces\SpaceService();
-		$moderation  = function_exists( 'buddynext_service' )
-			? buddynext_service( 'moderation' )
-			: new \BuddyNext\Moderation\ModerationService();
 		$connections = new \BuddyNext\SocialGraph\ConnectionService();
 		$is_admin    = $viewer > 0 && user_can( $viewer, 'manage_options' );
 
+		// Gate 1 — authors hidden from this viewer, resolved for the whole batch in
+		// one lookup (blocks either way, hide-posts suspensions, shadow bans).
+		$rows = array();
+		foreach ( $post_ids as $post_id ) {
+			$rows[ $post_id ] = $this->get( $post_id );
+		}
+		$hidden = array_flip(
+			buddynext_service( 'privacy' )->hidden_member_ids(
+				$viewer,
+				array_map( static fn( $p ): int => (int) ( $p['user_id'] ?? 0 ), array_filter( $rows ) )
+			)
+		);
+
 		$visible       = array();
 		$space_visible = array();
-		foreach ( $post_ids as $post_id ) {
-			$post = $this->get( $post_id );
+		foreach ( $rows as $post_id => $post ) {
 			if ( null === $post ) {
 				continue;
 			}
@@ -2288,15 +2281,10 @@ class PostService {
 			}
 
 			$author_id = (int) ( $post['user_id'] ?? 0 );
-			if ( $author_id <= 0 ) {
+			if ( $author_id <= 0 || isset( $hidden[ $author_id ] ) ) {
 				continue;
 			}
 			$is_author = $author_id === $viewer;
-
-			// Gate 1 — block list (bidirectional).
-			if ( ! $is_author && $blocks->is_blocking_either( $viewer, $author_id ) ) {
-				continue;
-			}
 
 			// Gate 2 — space-content membership, via the same SpaceVisibility
 			// decision point as visibility_error(). Memoised per space so a page
@@ -2334,11 +2322,6 @@ class PostService {
 
 			// Gate 4 — private posts (author-only).
 			if ( 'private' === ( $post['privacy'] ?? '' ) && ! $is_author ) {
-				continue;
-			}
-
-			// Gate 5 — author hidden by a hide_posts suspension or a shadow ban.
-			if ( $moderation->hides_author_from( $author_id, $viewer ) ) {
 				continue;
 			}
 

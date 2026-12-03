@@ -286,4 +286,395 @@ class MemberVisibilityContentMatrixTest extends WP_UnitTestCase {
 		}
 		$this->assertNotContains( 'bn.reaction', $types );
 	}
+	/**
+	 * Count a recipient's stored notification rows of a type.
+	 *
+	 * @param int    $recipient Recipient.
+	 * @param string $type      Type.
+	 * @return int
+	 */
+	private function stored( int $recipient, string $type ): int {
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}bn_notifications WHERE recipient_id = %d AND type = %s", $recipient, $type ) );
+	}
+
+	/**
+	 * Ids of the rows the bell lists for a member.
+	 *
+	 * @param int $user_id Recipient.
+	 * @return array<int,array<string,mixed>>
+	 */
+	private function bell( int $user_id ): array {
+		return buddynext_service( 'notifications' )->list_for_user( $user_id, null, 50 )['items'];
+	}
+
+	/**
+	 * S:notif.create - a notice from a sender hidden from the recipient (block
+	 * either way, mute by the recipient, hide-posts, shadow ban) is never stored;
+	 * staff still get notices from hidden members.
+	 *
+	 * @return void
+	 */
+	public function test_notif_create(): void {
+		$notifications = buddynext_service( 'notifications' );
+		$recipient     = $this->member();
+		$send          = fn( int $sender, int $to ): int => $notifications->create(
+			array(
+				'recipient_id' => $to,
+				'sender_id'    => $sender,
+				'type'         => 'bn.new_follower',
+				'object_type'  => 'user',
+				'object_id'    => $sender,
+			)
+		);
+
+		foreach ( array( 'viewer_blocks_author', 'author_blocks_viewer', 'hide_posts', 'shadow_ban' ) as $state ) {
+			$sender = $this->member();
+			$this->apply_state( $state, $sender, $recipient );
+			$this->assertSame( 0, $send( $sender, $recipient ), "S:notif.create {$state}" );
+		}
+
+		$muted = $this->member();
+		buddynext_service( 'blocks' )->mute( $recipient, $muted );
+		$this->assertSame( 0, $send( $muted, $recipient ), 'S:notif.create mute by recipient' );
+
+		$plain = $this->member();
+		$this->apply_state( 'plain_suspension', $plain, $recipient );
+		$this->assertGreaterThan( 0, $send( $plain, $recipient ), 'S:notif.create plain suspension still notifies' );
+
+		$shadow = $this->member();
+		update_user_meta( $shadow, 'bn_shadow_banned', '1' );
+		$this->assertGreaterThan( 0, $send( $shadow, $this->member( 'moderator' ) ), 'S:notif.create staff still hear from hidden members' );
+	}
+
+	/**
+	 * S:notif.moderation - a member who blocked a moderator still receives the
+	 * moderator's suspension and strike notices, in the list and the counts.
+	 *
+	 * @return void
+	 */
+	public function test_notif_moderation(): void {
+		$notifications = buddynext_service( 'notifications' );
+		$member        = $this->member();
+		$moderator     = $this->member( 'moderator' );
+		buddynext_service( 'blocks' )->block( $member, $moderator );
+
+		foreach ( array( 'bn.member_suspended', 'bn.strike_issued' ) as $type ) {
+			$this->assertGreaterThan(
+				0,
+				$notifications->create(
+					array(
+						'recipient_id' => $member,
+						'sender_id'    => $moderator,
+						'type'         => $type,
+						'object_type'  => 'user',
+						'object_id'    => $member,
+					)
+				),
+				"S:notif.moderation {$type} stored"
+			);
+		}
+		$this->assertCount( 2, $this->bell( $member ), 'S:notif.moderation listed' );
+		$this->assertSame( 2, $notifications->count_for_user( $member, 'all' ), 'S:notif.moderation counted' );
+		$this->assertSame( 2, $notifications->unread_count( $member ), 'S:notif.moderation unread' );
+	}
+
+	/**
+	 * S:notif.read + S:notif.counts - an older notice from a member who is later
+	 * hidden leaves the list and every total (All, Unread, Read); it comes back
+	 * when the hiding is lifted. Nothing is deleted.
+	 *
+	 * @return void
+	 */
+	public function test_notif_read_and_counts(): void {
+		$notifications = buddynext_service( 'notifications' );
+		$recipient     = $this->member();
+		$sender        = $this->member();
+		$read_sender   = $this->member();
+		foreach ( array( $sender, $read_sender ) as $from ) {
+			$notifications->create(
+				array(
+					'recipient_id' => $recipient,
+					'sender_id'    => $from,
+					'type'         => 'bn.new_follower',
+					'object_type'  => 'user',
+					'object_id'    => $from,
+				)
+			);
+		}
+		$read_row = (int) array_values( array_filter( $this->bell( $recipient ), static fn( $n ) => (int) $n['sender_id'] === $read_sender ) )[0]['id'];
+		$notifications->mark_read( $read_row, $recipient );
+		$this->assertSame( 2, $notifications->count_for_user( $recipient, 'all' ) );
+
+		update_user_meta( $sender, 'bn_shadow_banned', '1' );
+		update_user_meta( $read_sender, 'bn_shadow_banned', '1' );
+		$notifications->forget_counts_for( array( $recipient ) );
+
+		$this->assertSame( array(), $this->bell( $recipient ), 'S:notif.read older rows hidden' );
+		$this->assertSame( 0, $notifications->count_for_user( $recipient, 'all' ), 'S:notif.counts All' );
+		$this->assertSame( 0, $notifications->count_for_user( $recipient, 'read' ), 'S:notif.counts Read' );
+		$this->assertSame( 0, $notifications->unread_count( $recipient ), 'S:notif.counts Unread' );
+		$this->assertSame( 2, $this->stored( $recipient, 'bn.new_follower' ), 'Nothing is deleted.' );
+
+		delete_user_meta( $sender, 'bn_shadow_banned' );
+		delete_user_meta( $read_sender, 'bn_shadow_banned' );
+		$notifications->forget_counts_for( array( $recipient ) );
+		$this->assertCount( 2, $this->bell( $recipient ), 'Lifting the ban brings them back.' );
+	}
+
+	/**
+	 * S:notif.grouped - a grouped reaction row with senders {hidden, visible}
+	 * shows the visible sender and a count of 1; with only hidden senders, no row.
+	 *
+	 * @return void
+	 */
+	public function test_notif_grouped(): void {
+		$notifications = buddynext_service( 'notifications' );
+		$owner         = $this->member();
+		$visible       = $this->member();
+		$hidden        = $this->member();
+		$react         = fn( int $from, string $key, int $object ): int => $notifications->create(
+			array(
+				'recipient_id' => $owner,
+				'sender_id'    => $from,
+				'type'         => 'bn.post_reacted',
+				'object_type'  => 'user',
+				'object_id'    => $object,
+				'group_key'    => $key,
+				'item'         => array(
+					'type' => 'reaction',
+					'id'   => $from,
+				),
+			)
+		);
+		$react( $visible, 'grp_mixed', $owner );
+		$react( $hidden, 'grp_mixed', $owner );
+		$react( $hidden, 'grp_only_hidden', $visible );
+		update_user_meta( $hidden, 'bn_shadow_banned', '1' );
+		$notifications->forget_counts_for( array( $owner ) );
+
+		$rows = $this->bell( $owner );
+		$this->assertCount( 1, $rows, 'S:notif.grouped only-hidden row dropped' );
+		$this->assertSame( $visible, (int) $rows[0]['sender_id'], 'S:notif.grouped re-pointed to the visible sender' );
+		$this->assertSame( 1, (int) $rows[0]['group_count'], 'S:notif.grouped count reduced' );
+		$this->assertSame( 1, $notifications->count_for_user( $owner, 'all' ), 'S:notif.grouped counted once' );
+	}
+
+	/**
+	 * S:notif.avatars - the bell's avatar stack leaves out hidden senders.
+	 *
+	 * @return void
+	 */
+	public function test_notif_avatars(): void {
+		global $wpdb;
+		$notifications = buddynext_service( 'notifications' );
+		$recipient     = $this->member();
+		$shown         = $this->member();
+		$hidden        = $this->member();
+		foreach ( array( $shown, $hidden ) as $from ) {
+			$notifications->create(
+				array(
+					'recipient_id' => $recipient,
+					'sender_id'    => $from,
+					'type'         => 'bn.new_follower',
+					'object_type'  => 'user',
+					'object_id'    => $from,
+				)
+			);
+		}
+		buddynext_service( 'blocks' )->block( $recipient, $hidden );
+		wp_cache_flush_group( 'buddynext_notifications' );
+		$this->assertSame( array( $shown ), $notifications->recent_actor_ids( $recipient ), 'S:notif.avatars' );
+	}
+
+	/**
+	 * S:notif.fanout - a hidden member's Space post notifies nobody.
+	 *
+	 * @return void
+	 */
+	public function test_notif_fanout(): void {
+		$author  = $this->member();
+		$member  = $this->member();
+		$space   = (int) buddynext_service( 'spaces' )->create( $author, array( 'name' => 'Allotment swaps', 'slug' => 'allotment-' . wp_rand( 10000, 99999 ), 'type' => 'open' ) );
+		( new \BuddyNext\Spaces\SpaceMemberService() )->join( $space, $member );
+		update_user_meta( $author, 'bn_shadow_banned', '1' );
+
+		buddynext_service( 'post_service' )->create( $author, array( 'type' => 'text', 'content' => 'Spare courgette seedlings by the shed.', 'space_id' => $space, 'privacy' => 'public' ) );
+		$this->assertSame( 0, $this->stored( $member, 'bn.space_new_post' ), 'S:notif.fanout' );
+		as_unschedule_all_actions( 'buddynext_async_space_post_fanout' );
+	}
+
+	/**
+	 * Cells whose answer did not match the rule, collected so one run reports all.
+	 *
+	 * @var string[]
+	 */
+	private array $misses = array();
+
+	/**
+	 * Record a cell that does not match.
+	 *
+	 * @param bool   $expected Expected answer.
+	 * @param bool   $actual   Actual answer.
+	 * @param string $label    Row and cell.
+	 * @return void
+	 */
+	private function cell( bool $expected, bool $actual, string $label ): void {
+		if ( $expected !== $actual ) {
+			$this->misses[] = $label;
+		}
+	}
+
+	/**
+	 * Ids of a list of rows (array rows with an id key, or plain ints).
+	 *
+	 * @param array<int,mixed> $rows Rows.
+	 * @param string           $key  Id key.
+	 * @return int[]
+	 */
+	private function ids( array $rows, string $key = 'id' ): array {
+		return array_map( static fn( $r ): int => (int) ( is_array( $r ) ? ( $r[ $key ] ?? 0 ) : $r ), array_values( $rows ) );
+	}
+
+	/**
+	 * Every comment id in a thread, at any depth.
+	 *
+	 * @param array<int,array<string,mixed>> $items Thread items.
+	 * @return int[]
+	 */
+	private function thread_ids( array $items ): array {
+		$out = array();
+		foreach ( $items as $item ) {
+			$out[] = (int) $item['id'];
+			$out   = array_merge( $out, $this->thread_ids( (array) ( $item['replies'] ?? array() ) ) );
+		}
+		return $out;
+	}
+
+	/**
+	 * Content reads by cell: for every state of author A towards viewer V, and
+	 * every viewer, A's post, comment, reply, reaction, tag-page row, bookmark,
+	 * space-contributor slot and a third member's Likes row of A's post show
+	 * exactly when the read rule says A is visible.
+	 *
+	 * Rows: S:post.single, S:post.batch, S:feed.home, S:feed.explore,
+	 * S:widget.recent, S:hashtag.feed, S:hashtag.contributors, S:bookmarks,
+	 * S:comment.list, S:comment.get, S:comment.reply, S:profile.replies,
+	 * S:profile.likes, S:reactions.list, S:reactions.top, S:space.contributors.
+	 *
+	 * @return void
+	 */
+	public function test_content_reads_by_cell(): void {
+		$posts     = buddynext_service( 'post_service' );
+		$feed      = buddynext_service( 'feed' );
+		$comments  = buddynext_service( 'comments' );
+		$reactions = buddynext_service( 'reactions' );
+		$hashtags  = buddynext_service( 'hashtags' );
+		$spaces    = buddynext_service( 'spaces' );
+		$staff     = array(
+			'moderator'     => $this->member( 'moderator' ),
+			'administrator' => $this->member( 'administrator' ),
+		);
+
+		foreach ( self::STATES as $i => $state ) {
+			$author = $this->member();
+			$viewer = $this->member();
+			$other  = $this->member();
+			$tag    = 'mvmatrix' . $i;
+
+			$space = $spaces->create(
+				$other,
+				array(
+					'name' => "Matrix space {$i}",
+					'slug' => "matrix-space-{$i}",
+					'type' => 'open',
+				)
+			);
+			$this->assertIsInt( $space );
+			buddynext_service( 'space_members' )->join( $space, $author );
+
+			$post = $posts->create( $author, array( 'content' => "Notes from trail-{$i}-end #{$tag}", 'privacy' => 'public' ) );
+			$this->assertIsInt( $post );
+			$hashtags->sync( 'post', $post, array( $tag ) );
+			$in_space = $posts->create(
+				$author,
+				array(
+					'content'  => 'Space hello',
+					'privacy'  => 'public',
+					'space_id' => $space,
+				)
+			);
+			$this->assertIsInt( $in_space );
+			$host = $posts->create( $other, array( 'content' => 'A neutral post', 'privacy' => 'public' ) );
+			$this->assertIsInt( $host );
+
+			$comment = $comments->create( $author, 'post', $host, 'Agreed with this.' );
+			$root    = $comments->create( $other, 'post', $host, 'What does everyone think?' );
+			$reply   = $comments->create( $author, 'post', $host, 'I think so too.', (int) $root );
+			$this->assertIsInt( $reply );
+			$this->assertTrue( $reactions->react( $author, 'post', $host, 'like' ) );
+			$this->assertTrue( $reactions->react( $other, 'post', $post, 'like' ) );
+			buddynext_service( 'bookmarks' )->bookmark( $viewer, $post );
+			foreach ( $staff as $staff_id ) {
+				buddynext_service( 'bookmarks' )->bookmark( $staff_id, $post );
+			}
+
+			$this->apply_state( $state, $author, $viewer );
+
+			foreach ( self::VIEWERS as $who ) {
+				$viewer_id = match ( $who ) {
+					'viewer' => $viewer,
+					'guest'  => 0,
+					'author' => $author,
+					default  => $staff[ $who ],
+				};
+				wp_set_current_user( $viewer_id );
+				$cell = "{$state} / {$who}";
+				$show = ! $this->expected_hidden( $state, $who );
+
+				$this->cell( $show, null === $posts->visibility_error( $post, $viewer_id ), "S:post.single {$cell}" );
+				$this->cell( $show, array( $post ) === $posts->filter_visible( array( $post ), $viewer_id ), "S:post.batch {$cell}" );
+				$this->cell( $show, in_array( $post, $this->ids( $feed->explore_feed( null, 50, 'all', false )['items'] ), true ), "S:feed.explore {$cell}" );
+				// RecentActivityWidget reads this same explore_feed() call (S:widget.recent).
+				ob_start();
+				( new \BuddyNext\Widgets\RecentActivityWidget() )->widget( array( 'before_widget' => '', 'after_widget' => '', 'before_title' => '', 'after_title' => '' ), array( 'limit' => 50 ) );
+				$widget = (string) ob_get_clean();
+				$this->cell( $show, str_contains( $widget, "trail-{$i}-end" ), "S:widget.recent {$cell}" );
+				if ( $viewer_id > 0 && ! $show ) {
+					$this->cell( false, in_array( $post, $this->ids( $feed->home_feed( $viewer_id, null, 50, 'for-you' )['items'] ), true ), "S:feed.home {$cell}" );
+				}
+
+				$tag_feed = $hashtags->get_feed( $tag, array( 'viewer_id' => $viewer_id ) );
+				$this->cell( $show, in_array( $post, $this->ids( $tag_feed['items'] ), true ), "S:hashtag.feed {$cell}" );
+				$tag_row = $hashtags->get_by_slug( $tag );
+				$this->cell( $show, in_array( $author, $this->ids( $hashtags->top_contributors( (int) $tag_row['id'], 20 ), 'user_id' ), true ), "S:hashtag.contributors {$cell}" );
+
+				$thread = $comments->list( 'post', $host, array( 'viewer_id' => $viewer_id ) );
+				$ids    = $this->thread_ids( $thread['items'] );
+				$this->cell( $show, in_array( (int) $comment, $ids, true ), "S:comment.list {$cell}" );
+				$this->cell( $show, in_array( (int) $reply, $ids, true ), "S:comment.reply {$cell}" );
+				$this->cell( $show, null !== ( new \BuddyNext\Comments\CommentThread() )->visible_one( (int) $comment, $viewer_id ), "S:comment.get {$cell}" );
+
+				$this->cell( $show, array() !== $posts->user_replies( $author, 20, $viewer_id )['items'], "S:profile.replies {$cell}" );
+				$this->cell( $show, in_array( $post, $this->ids( $posts->user_liked_posts( $other, 20, $viewer_id )['items'] ), true ), "S:profile.likes {$cell}" );
+
+				$this->cell( $show, in_array( $author, $this->ids( $reactions->get_reactors( 'post', $host, 100, $viewer_id ), 'user_id' ), true ), "S:reactions.list {$cell}" );
+				$top = $reactions->top_reactors_map( 'post', array( $host ), array( $host => $other ), 3, $viewer_id );
+				$this->cell( $show, in_array( $author, $this->ids( $top[ $host ], 'user_id' ), true ), "S:reactions.top {$cell}" );
+
+				$this->cell( $show, in_array( $author, $this->ids( $spaces->top_contributors( $space, 10 ), 'user_id' ), true ), "S:space.contributors {$cell}" );
+
+				if ( $viewer_id > 0 && 'author' !== $who ) {
+					$request = new \WP_REST_Request( 'GET', '/buddynext/v1/me/bookmarks' );
+					$request->set_param( 'expand', 'posts' );
+					$saved = rest_do_request( $request )->get_data();
+					$this->cell( $show, in_array( $post, $this->ids( (array) ( $saved['items'] ?? array() ) ), true ), "S:bookmarks {$cell}" );
+				}
+			}
+			wp_set_current_user( 0 );
+		}
+
+		$this->assertSame( array(), $this->misses, implode( "\n", $this->misses ) );
+	}
 }

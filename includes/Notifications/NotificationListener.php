@@ -230,10 +230,6 @@ class NotificationListener implements ListenerInterface {
 			return;
 		}
 
-		if ( $this->is_blocked( $addressee_id, $requester_id ) ) {
-			return;
-		}
-
 		buddynext_service( 'notifications' )->create(
 			array(
 				'recipient_id' => $addressee_id,
@@ -259,10 +255,6 @@ class NotificationListener implements ListenerInterface {
 		}
 
 		if ( ! function_exists( 'buddynext_service' ) ) {
-			return;
-		}
-
-		if ( $this->is_blocked( $requester_id, $addressee_id ) ) {
 			return;
 		}
 
@@ -329,10 +321,6 @@ class NotificationListener implements ListenerInterface {
 		}
 
 		if ( ! function_exists( 'buddynext_service' ) ) {
-			return;
-		}
-
-		if ( $this->is_blocked( $owner_id, $user_id ) ) {
 			return;
 		}
 
@@ -444,7 +432,7 @@ class NotificationListener implements ListenerInterface {
 		$notifications = buddynext_service( 'notifications' );
 		$told          = array();
 
-		if ( $parent_author > 0 && $parent_author !== $user_id && ! $this->is_blocked( $parent_author, $user_id ) ) {
+		if ( $parent_author > 0 && $parent_author !== $user_id ) {
 			$notifications->create(
 				array(
 					'recipient_id' => $parent_author,
@@ -459,7 +447,7 @@ class NotificationListener implements ListenerInterface {
 			$told[ $parent_author ] = true;
 		}
 
-		if ( 0 === $owner_id || $owner_id === $user_id || isset( $told[ $owner_id ] ) || $this->is_blocked( $owner_id, $user_id ) ) {
+		if ( 0 === $owner_id || $owner_id === $user_id || isset( $told[ $owner_id ] ) ) {
 			return;
 		}
 
@@ -508,10 +496,6 @@ class NotificationListener implements ListenerInterface {
 			return;
 		}
 
-		if ( $this->is_blocked( $owner_id, $user_id ) ) {
-			return;
-		}
-
 		buddynext_service( 'notifications' )->create(
 			array(
 				'recipient_id' => $owner_id,
@@ -537,10 +521,6 @@ class NotificationListener implements ListenerInterface {
 		}
 
 		if ( ! function_exists( 'buddynext_service' ) ) {
-			return;
-		}
-
-		if ( $this->is_blocked( $mentioned_user_id, $mentioner_id ) ) {
 			return;
 		}
 
@@ -599,10 +579,6 @@ class NotificationListener implements ListenerInterface {
 		}
 
 		if ( ! function_exists( 'buddynext_service' ) ) {
-			return;
-		}
-
-		if ( $this->is_blocked( $owner_id, $user_id ) ) {
 			return;
 		}
 
@@ -715,10 +691,6 @@ class NotificationListener implements ListenerInterface {
 			return;
 		}
 
-		if ( $this->is_blocked( $invited_user_id, $inviter_id ) ) {
-			return;
-		}
-
 		buddynext_service( 'notifications' )->create(
 			array(
 				'recipient_id' => $invited_user_id,
@@ -819,6 +791,11 @@ class NotificationListener implements ListenerInterface {
 		// disabled or stalled, which previously meant members got no
 		// notification at all. The first batch is the same bounded keyset query
 		// the async worker uses, so the posting request cost is capped.
+		// A hidden author's post reaches nobody's bell; staff see it in the feed.
+		if ( $this->author_hidden( $user_id ) ) {
+			return;
+		}
+
 		$batch_size = $this->fanout_batch_size();
 		$scheduler  = function_exists( 'as_enqueue_async_action' );
 
@@ -966,7 +943,7 @@ class NotificationListener implements ListenerInterface {
 	 * @return void
 	 */
 	public function on_announcement_published( int $post_id, int $author_id, int $space_id = 0 ): void {
-		if ( $post_id <= 0 || ! function_exists( 'buddynext_service' ) ) {
+		if ( $post_id <= 0 || ! function_exists( 'buddynext_service' ) || $this->author_hidden( $author_id ) ) {
 			return;
 		}
 
@@ -1886,53 +1863,13 @@ class NotificationListener implements ListenerInterface {
 	}
 
 	/**
-	 * Check whether either user has blocked the other.
+	 * Whether an author is hidden from members (hide-posts suspension or shadow
+	 * ban), so a fan-out to a whole Space or site sends nothing.
 	 *
-	 * Returns true when a block record exists in either direction, meaning
-	 * the notification should be suppressed.
-	 *
-	 * @param int $recipient_id Notification recipient.
-	 * @param int $sender_id    User triggering the event.
+	 * @param int $author_id Author.
 	 * @return bool
 	 */
-	private function is_blocked( int $recipient_id, int $sender_id ): bool {
-		global $wpdb;
-
-		// Type-aware suppression so notifications are filtered the way each
-		// relationship semantically intends:
-		//
-		// - block:    bidirectional. Suppress in either direction so the
-		// two users never see each other's events.
-		// - mute:     unidirectional. The muter (= recipient) silenced
-		// the muted user. The muted user's notifications
-		// from the muter still fire — mute is one-way.
-		// - restrict: unidirectional. Same rule as mute, with the added
-		// point that the restricted user MUST keep getting
-		// notifs from the restrictor, otherwise they'd
-		// detect they've been restricted.
-		//
-		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		$row = $wpdb->get_var(
-			$wpdb->prepare(
-				"SELECT 1 FROM {$wpdb->prefix}bn_blocks
-				 WHERE (
-					    ( type = 'block' AND (
-					        ( blocker_id = %d AND blocked_id = %d )
-					     OR ( blocker_id = %d AND blocked_id = %d )
-					    ) )
-					 OR ( type IN ( 'mute', 'restrict' ) AND blocker_id = %d AND blocked_id = %d )
-				 )
-				 LIMIT 1",
-				$recipient_id,
-				$sender_id,
-				$sender_id,
-				$recipient_id,
-				$recipient_id,
-				$sender_id
-			)
-		);
-		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-
-		return null !== $row;
+	private function author_hidden( int $author_id ): bool {
+		return buddynext_service( 'privacy' )->is_hidden_from( $author_id, 0 );
 	}
 }

@@ -1084,9 +1084,9 @@ class HashtagService {
 			. " OR ( {$alias}.privacy = 'space_members' AND{$member_of} )"
 			. ' )';
 
-		// A hidden-suspended or shadow-banned author's posts stay off every tag
-		// surface for everyone but moderators and the author, as in every feed.
-		$sql .= ' ' . ( new \BuddyNext\Moderation\ModerationService() )->hidden_authors_where( "{$alias}.user_id", $viewer_id );
+		// An author hidden from this viewer (a block either way, a hide-posts
+		// suspension or a shadow ban) stays off every tag surface, as in every feed.
+		$sql .= ' ' . buddynext_service( 'privacy' )->hidden_members_where( "{$alias}.user_id", $viewer_id );
 
 		$params = array_merge( $space_params, array( $viewer_id ) );
 
@@ -1120,7 +1120,7 @@ class HashtagService {
 			. \BuddyNext\SocialGraph\FollowService::private_author_where( 0, "{$alias}.user_id" )
 			// And never a hidden-suspended or shadow-banned author's: the tag feed,
 			// its counts, its contributors and the trending list all read this.
-			. ' ' . ( new \BuddyNext\Moderation\ModerationService() )->hidden_authors_where( "{$alias}.user_id", 0 );
+			. ' ' . buddynext_service( 'privacy' )->hidden_members_where( "{$alias}.user_id", 0 );
 	}
 
 	/**
@@ -1158,7 +1158,8 @@ class HashtagService {
 
 	/**
 	 * Return the top contributors to a hashtag — the members who have posted the
-	 * most public, published posts carrying it, most prolific first.
+	 * most posts carrying it that the current viewer's tag feed lists, most
+	 * prolific first.
 	 *
 	 * @param int $hashtag_id Hashtag ID.
 	 * @param int $limit      Max contributors (1-20). Default 5.
@@ -1171,9 +1172,11 @@ class HashtagService {
 		$limit = max( 1, min( 20, $limit ) );
 
 		global $wpdb;
-		// Public tag page: exclude posts in private/secret spaces (guest scope).
-		[ $listable_where ] = $this->listable_where( 'p', 0 );
-		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		// The posts this viewer's tag feed lists, so a contributor is never someone
+		// hidden from them and staff see who the feed shows them.
+		[ $listable_where, $listable_params ] = $this->listable_where( 'p', get_current_user_id() );
+		// The fragment's placeholders are bound from $listable_params, which the sniff cannot count.
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
 				"SELECT p.user_id, u.display_name, COUNT(*) AS post_count
@@ -1182,15 +1185,14 @@ class HashtagService {
 				 INNER JOIN {$wpdb->users} u ON u.ID = p.user_id
 				 WHERE ph.hashtag_id = %d AND ph.object_type = 'post'
 				   {$listable_where}
-				   				 GROUP BY p.user_id
+				 GROUP BY p.user_id
 				 ORDER BY post_count DESC
 				 LIMIT %d",
-				$hashtag_id,
-				$limit
+				array_merge( array( $hashtag_id ), $listable_params, array( $limit ) )
 			),
 			ARRAY_A
 		);
-		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber
 
 		return array_map(
 			static function ( array $row ): array {

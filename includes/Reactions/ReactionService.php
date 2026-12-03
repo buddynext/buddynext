@@ -599,14 +599,17 @@ class ReactionService {
 
 		global $wpdb;
 
+		// Reactors hidden from the viewer are left out; the stored total stays as it is.
+		$hidden = buddynext_service( 'privacy' )->hidden_members_where( 'user_id', $viewer_id );
+
 		// bn_reactions has a composite PRIMARY KEY (user_id, object_type, object_id)
 		// and no `id` column, so order by created_at only — the old query
 		// referenced a non-existent `id` and was silently erroring out.
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
 				"SELECT user_id, emoji, created_at FROM {$wpdb->prefix}bn_reactions
-				 WHERE object_type = %s AND object_id = %d
+				 WHERE object_type = %s AND object_id = %d {$hidden}
 				 ORDER BY created_at DESC
 				 LIMIT %d",
 				sanitize_key( $object_type ),
@@ -615,6 +618,7 @@ class ReactionService {
 			),
 			ARRAY_A
 		);
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 
 		$restricted_ids = array();
 		$post_owner_id  = 0;
@@ -712,12 +716,14 @@ class ReactionService {
 		$slice  = $limit + self::TOP_REACTORS_BUFFER;
 		$rows   = array();
 		$chunks = array_chunk( $object_ids, self::TOP_REACTORS_CHUNK );
+		// Inside each arm, before its LIMIT, so a hidden reactor never takes a slot.
+		$hidden = buddynext_service( 'privacy' )->hidden_members_where( 'user_id', $viewer_id );
 		foreach ( $chunks as $chunk ) {
 			$arms = array();
 			$args = array();
 			foreach ( $chunk as $oid ) {
 				$arms[] = "(SELECT user_id, object_id, created_at FROM {$wpdb->prefix}bn_reactions
-					WHERE object_type = %s AND object_id = %d
+					WHERE object_type = %s AND object_id = %d {$hidden}
 					ORDER BY created_at DESC, user_id DESC
 					LIMIT %d)";
 				$args[] = $object_type;

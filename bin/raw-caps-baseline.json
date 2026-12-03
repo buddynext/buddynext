@@ -17,7 +17,6 @@
  "includes/Core/RedirectSettings.php": 1,
  "includes/Core/RoleService.php": 1,
  "includes/Demo/DemoAdmin.php": 2,
- "includes/Feed/BookmarkController.php": 2,
  "includes/Feed/FeedController.php": 2,
  "includes/Feed/FeedService.php": 2,
  "includes/Feed/PostService.php": 6,

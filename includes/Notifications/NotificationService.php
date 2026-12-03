@@ -169,7 +169,7 @@ class NotificationService {
 		$rows = (array) $wpdb->get_results(
 			$wpdb->prepare(
 				"SELECT * FROM {$wpdb->prefix}bn_notifications
-				 WHERE recipient_id = %d AND is_read = 0" . $this->bell_rows_sql() . ' ORDER BY created_at DESC, id DESC LIMIT %d', // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- fixed literals from bell_rows_sql().
+				 WHERE recipient_id = %d AND is_read = 0" . $this->bell_rows_sql( $user_id ) . ' ORDER BY created_at DESC, id DESC LIMIT %d', // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- fixed literals from bell_rows_sql().
 				$user_id,
 				self::HIDDEN_WINDOW
 			),
@@ -381,7 +381,7 @@ class NotificationService {
 			return $rows;
 		}
 
-		$rows = $this->resolve_space_post_rows( $rows );
+		$rows = $this->hide_hidden_senders( $this->resolve_space_post_rows( $rows ) );
 
 		if ( function_exists( 'buddynext_prime_object_labels' ) ) {
 			$pairs = array();
@@ -426,6 +426,101 @@ class NotificationService {
 		 * @param array<int,array<string,mixed>> $rows Raw rows (recipient_id, type, object_type, object_id, sender_id, data).
 		 */
 		return array_values( (array) apply_filters( 'buddynext_notification_visible_rows', $rows ) );
+	}
+
+	/**
+	 * Whether a notice from this sender must not reach this recipient: hidden from
+	 * them on a read, or blocked, muted or restricted by them.
+	 *
+	 * @param int $sender_id    Sender.
+	 * @param int $recipient_id Recipient.
+	 * @return bool
+	 */
+	private function sender_silenced( int $sender_id, int $recipient_id ): bool {
+		return buddynext_service( 'privacy' )->is_hidden_from( $sender_id, $recipient_id )
+			|| array() !== buddynext_service( 'blocks' )->silenced_ids( $sender_id, array( $recipient_id ) );
+	}
+
+	/**
+	 * Leave out rows whose senders are hidden from their recipient, read-time only.
+	 *
+	 * A grouped row ("X and N others") keeps its visible senders: it points at the
+	 * newest one and counts only them, and is dropped only when every sender is
+	 * hidden. Moderation notices are never touched. One batched lookup per recipient.
+	 *
+	 * @param array<int,array<string,mixed>> $rows Raw notification rows.
+	 * @return array<int,array<string,mixed>>
+	 */
+	private function hide_hidden_senders( array $rows ): array {
+		$senders = array();
+		foreach ( $rows as $i => $row ) {
+			if ( in_array( (string) ( $row['type'] ?? '' ), self::MODERATION_TYPES, true ) ) {
+				continue;
+			}
+			$recipient = (int) ( $row['recipient_id'] ?? 0 );
+			$data      = $this->decode_data( $row['data'] ?? null );
+			$ids       = array_merge( array( (int) ( $row['sender_id'] ?? 0 ) ), array_map( 'intval', array_column( (array) ( $data['items'] ?? array() ), 'a' ) ) );
+			foreach ( $ids as $id ) {
+				$senders[ $recipient ][ $id ] = $id;
+			}
+		}
+
+		$privacy = buddynext_service( 'privacy' );
+		$hidden  = array();
+		foreach ( $senders as $recipient => $ids ) {
+			$hidden[ $recipient ] = array_flip( $privacy->hidden_member_ids( (int) $recipient, array_values( $ids ) ) );
+		}
+
+		$out = array();
+		foreach ( $rows as $row ) {
+			$recipient = (int) ( $row['recipient_id'] ?? 0 );
+			if ( empty( $hidden[ $recipient ] ) || in_array( (string) ( $row['type'] ?? '' ), self::MODERATION_TYPES, true ) ) {
+				$out[] = $row;
+				continue;
+			}
+			$gone  = $hidden[ $recipient ];
+			$data  = $this->decode_data( $row['data'] ?? null );
+			$items = (array) ( $data['items'] ?? array() );
+			if ( array() === $items ) {
+				if ( ! isset( $gone[ (int) ( $row['sender_id'] ?? 0 ) ] ) ) {
+					$out[] = $row;
+				}
+				continue;
+			}
+			$kept = array_values( array_filter( $items, static fn( $item ): bool => is_array( $item ) && ! isset( $gone[ (int) ( $item['a'] ?? 0 ) ] ) ) );
+			if ( array() === $kept ) {
+				continue;
+			}
+			if ( count( $kept ) !== count( $items ) ) {
+				$data['items']      = $kept;
+				$row['data']        = $data;
+				$row['sender_id']   = (int) $kept[0]['a'];
+				$row['group_count'] = GroupedItems::people( $data );
+			}
+			$out[] = $row;
+		}
+		return $out;
+	}
+
+	/**
+	 * SQL that leaves a recipient's rows from hidden senders out of the counts and
+	 * pages, the same rule hide_hidden_senders() applies to a page. Moderation
+	 * notices, notices with no sender and grouped rows pass: a grouped row is shown
+	 * while any of its senders is visible, and one with none left is subtracted by
+	 * hidden_unread().
+	 *
+	 * @param int $user_id Recipient.
+	 * @return string " AND (...)", or '' for staff.
+	 */
+	private function visible_senders_sql( int $user_id ): string {
+		global $wpdb;
+		$table = $wpdb->prefix . 'bn_notifications';
+		$rule  = buddynext_service( 'privacy' )->hidden_members_where( "{$table}.sender_id", $user_id, true );
+		if ( '' === $rule ) {
+			return '';
+		}
+		$types = "'" . implode( "','", array_map( 'esc_sql', self::MODERATION_TYPES ) ) . "'";
+		return " AND ( {$table}.type IN ( {$types} ) OR {$table}.sender_id IS NULL OR {$table}.sender_id = 0 OR {$table}.group_count > 1 OR {$rule} )";
 	}
 
 	/**
@@ -514,6 +609,14 @@ class NotificationService {
 		$recipient_id = (int) $data['recipient_id'];
 		$group_key    = isset( $data['group_key'] ) ? sanitize_text_field( $data['group_key'] ) : null;
 		$type         = sanitize_text_field( $data['type'] ?? '' );
+
+		// The one sender gate for every notice: nothing from a member the recipient
+		// cannot see (a block either way, or the sender is hidden), or has muted or
+		// restricted. Moderation notices always arrive.
+		$sender_id = (int) ( $data['sender_id'] ?? 0 );
+		if ( $sender_id > 0 && $sender_id !== $recipient_id && ! in_array( $type, self::MODERATION_TYPES, true ) && $this->sender_silenced( $sender_id, $recipient_id ) ) {
+			return 0;
+		}
 
 		// Channels are independent. The per-type 'on_site' pref (Settings ->
 		// Notifications) and the master in-app toggle only take the notification out
@@ -1082,7 +1185,7 @@ class NotificationService {
 		$count = (int) $wpdb->get_var(
 			$wpdb->prepare(
 				"SELECT COUNT(*) FROM {$wpdb->prefix}bn_notifications
-				 WHERE recipient_id = %d AND is_read = 0" . $this->bell_rows_sql(), // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- fixed literals from bell_rows_sql().
+				 WHERE recipient_id = %d AND is_read = 0" . $this->bell_rows_sql( $user_id ), // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- fixed literals from bell_rows_sql().
 				$user_id
 			)
 		);
@@ -1156,7 +1259,7 @@ class NotificationService {
 		$count = (int) $wpdb->get_var(
 			$wpdb->prepare(
 				"SELECT COUNT(*) FROM {$wpdb->prefix}bn_notifications
-				 WHERE recipient_id = %d AND created_at > %s AND is_read = 0" . $this->bell_rows_sql(), // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- fixed literals from bell_rows_sql().
+				 WHERE recipient_id = %d AND created_at > %s AND is_read = 0" . $this->bell_rows_sql( $user_id ), // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- fixed literals from bell_rows_sql().
 				$user_id,
 				$last_seen
 			)
@@ -1245,7 +1348,7 @@ class NotificationService {
 		global $wpdb;
 
 		$per_page      = min( $per_page, 50 );
-		$filter_where  = $this->filter_where( $filter );
+		$filter_where  = $this->filter_where( $filter, $user_id );
 		$use_offset    = null !== $offset;
 		$cursor_data   = $use_offset ? null : $this->decode_cursor( $cursor );
 		$cursor_where  = '';
@@ -1593,7 +1696,7 @@ class NotificationService {
 		}
 
 		global $wpdb;
-		$filter_where = $this->filter_where( $filter );
+		$filter_where = $this->filter_where( $filter, $user_id );
 
 		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$total = (int) $wpdb->get_var(
@@ -1663,7 +1766,7 @@ class NotificationService {
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
 				"SELECT type, COUNT(*) AS cnt FROM {$wpdb->prefix}bn_notifications
-				 WHERE recipient_id = %d AND is_read = 0" . $this->bell_rows_sql() . ' GROUP BY type', // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- fixed literals from bell_rows_sql().
+				 WHERE recipient_id = %d AND is_read = 0" . $this->bell_rows_sql( $user_id ) . ' GROUP BY type', // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- fixed literals from bell_rows_sql().
 				$user_id
 			),
 			ARRAY_A
@@ -1707,11 +1810,13 @@ class NotificationService {
 		}
 
 		global $wpdb;
-		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		// No face in the stack for a member hidden from the recipient.
+		$hidden = buddynext_service( 'privacy' )->hidden_members_where( 'sender_id', $user_id );
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$rows = $wpdb->get_col(
 			$wpdb->prepare(
 				"SELECT sender_id FROM {$wpdb->prefix}bn_notifications
-				 WHERE recipient_id = %d AND in_app = 1 AND sender_id IS NOT NULL AND sender_id > 0
+				 WHERE recipient_id = %d AND in_app = 1 AND sender_id IS NOT NULL AND sender_id > 0 {$hidden}
 				 GROUP BY sender_id
 				 ORDER BY MAX(created_at) DESC
 				 LIMIT %d",
@@ -1719,7 +1824,7 @@ class NotificationService {
 				$limit
 			)
 		);
-		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 
 		$ids = array_map( 'intval', (array) $rows );
 
@@ -1735,24 +1840,25 @@ class NotificationService {
 	 * (is_read, the tab's type list or source prefix), never request data, so it is
 	 * safe to interpolate. An unknown slug reads as 'all'.
 	 *
-	 * @param string $filter 'all', 'unread', 'read', or a TAB_TYPES / SOURCE_TABS key.
+	 * @param string $filter  'all', 'unread', 'read', or a TAB_TYPES / SOURCE_TABS key.
+	 * @param int    $user_id Recipient (decides which senders are hidden).
 	 * @return string
 	 */
-	private function filter_where( string $filter ): string {
+	private function filter_where( string $filter, int $user_id ): string {
 		if ( 'unread' === $filter ) {
-			return 'AND is_read = 0' . $this->bell_rows_sql();
+			return 'AND is_read = 0' . $this->bell_rows_sql( $user_id );
 		}
 		if ( 'read' === $filter ) {
-			return 'AND is_read = 1' . $this->bell_rows_sql();
+			return 'AND is_read = 1' . $this->bell_rows_sql( $user_id );
 		}
 		if ( isset( self::TAB_TYPES[ $filter ] ) ) {
-			return " AND type IN ('" . implode( "','", array_map( 'esc_sql', self::TAB_TYPES[ $filter ] ) ) . "')" . $this->bell_rows_sql();
+			return " AND type IN ('" . implode( "','", array_map( 'esc_sql', self::TAB_TYPES[ $filter ] ) ) . "')" . $this->bell_rows_sql( $user_id );
 		}
 		if ( isset( self::SOURCE_TABS[ $filter ] ) ) {
 			global $wpdb;
-			return " AND type LIKE '" . esc_sql( $wpdb->esc_like( self::SOURCE_TABS[ $filter ] . '.' ) ) . "%'" . $this->bell_rows_sql();
+			return " AND type LIKE '" . esc_sql( $wpdb->esc_like( self::SOURCE_TABS[ $filter ] . '.' ) ) . "%'" . $this->bell_rows_sql( $user_id );
 		}
-		return $this->bell_rows_sql();
+		return $this->bell_rows_sql( $user_id );
 	}
 
 	/**
@@ -1764,17 +1870,22 @@ class NotificationService {
 	 * while it is off, and come back untouched when it is on (card 10344001598).
 	 * Counts are cached for CACHE_TTL seconds, so they follow a switch within it.
 	 *
-	 * @return string " AND in_app = 1" plus " AND type NOT IN (...)" when any are off.
+	 * Rows from senders hidden from the recipient are left out too (see
+	 * visible_senders_sql()), so the list, its pager and every total agree.
+	 *
+	 * @param int $user_id Recipient.
+	 * @return string " AND in_app = 1" plus " AND type NOT IN (...)" when any are off, plus the sender rule.
 	 */
-	private function bell_rows_sql(): string {
+	private function bell_rows_sql( int $user_id ): string {
 		$types = array();
 		if ( ! \BuddyNext\Messages\MessagesData::entry_enabled() ) {
 			$types[] = 'bn.new_message';
 		}
-		if ( empty( $types ) ) {
-			return ' AND in_app = 1';
+		$sql = ' AND in_app = 1';
+		if ( ! empty( $types ) ) {
+			$sql .= " AND type NOT IN ('" . implode( "','", array_map( 'esc_sql', $types ) ) . "')";
 		}
-		return " AND in_app = 1 AND type NOT IN ('" . implode( "','", array_map( 'esc_sql', $types ) ) . "')";
+		return $sql . $this->visible_senders_sql( $user_id );
 	}
 
 	/**
