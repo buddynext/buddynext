@@ -137,4 +137,25 @@ class AutoRemoveResolvesReportsTest extends \WP_UnitTestCase {
 		$this->assertTrue( as_has_scheduled_action( $hook, array( 0 ) ) );
 		as_unschedule_all_actions( $hook );
 	}
+
+	public function test_a_failed_write_stops_the_clean_up_without_logging(): void {
+		global $wpdb;
+
+		$this->service->report( self::factory()->user->create(), 'post', $this->post_id, 'spam' );
+		$wpdb->update( $wpdb->prefix . 'bn_posts', array( 'status' => 'deleted' ), array( 'id' => $this->post_id ) );
+		$break = static fn( $sql ) => 0 === strpos( ltrim( $sql ), 'UPDATE' ) && false !== strpos( $sql, 'bn_reports' ) ? 'UPDATE bn_missing_table SET x = 1' : $sql;
+		add_filter( 'query', $break );
+		$suppress = $wpdb->suppress_errors( true );
+		$logged   = ini_set( 'error_log', '/dev/null' ); // phpcs:ignore WordPress.PHP.IniSet.Risky
+
+		$last = $this->service->resolve_reports_on_removed_content( 0 );
+
+		ini_set( 'error_log', (string) $logged ); // phpcs:ignore WordPress.PHP.IniSet.Risky
+		$wpdb->suppress_errors( $suppress );
+		remove_filter( 'query', $break );
+
+		$this->assertSame( 0, $last, 'The chain stops.' );
+		$this->assertSame( array( 'pending' ), array_unique( wp_list_pluck( $this->reports( 'post', $this->post_id ), 'status' ) ) );
+		$this->assertSame( 0, (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}bn_mod_log WHERE note LIKE 'Closed on update%'" ), 'Nothing is logged for reports left open.' );
+	}
 }

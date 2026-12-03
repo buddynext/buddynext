@@ -1009,14 +1009,34 @@ class ModerationService {
 		$ids          = array_map( 'intval', wp_list_pluck( $rows, 'id' ) );
 		$placeholders = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
 
+		$now = current_time( 'mysql', true );
+
 		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- $placeholders is a "%d,..." list bound through ...$ids.
-		$wpdb->query(
+		$updated = $wpdb->query(
 			$wpdb->prepare(
 				"UPDATE {$wpdb->prefix}bn_reports
 				 SET status = 'resolved', resolved_by = 0, resolved_at = %s
 				 WHERE id IN ( {$placeholders} ) AND status IN ( 'pending', 'escalated' )",
-				current_time( 'mysql', true ),
+				$now,
 				...$ids
+			)
+		);
+		if ( false === $updated ) {
+			// Stop the chain without advancing past rows that were not closed.
+			error_log( 'BuddyNext: closing reports on removed content stopped after report ' . $after_id . ': ' . $wpdb->last_error ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
+			return 0;
+		}
+
+		// Log only the reports this call closed: a moderator may have acted on one
+		// between the read and the write.
+		$closed = array_map(
+			'intval',
+			$wpdb->get_col(
+				$wpdb->prepare(
+					"SELECT id FROM {$wpdb->prefix}bn_reports
+					 WHERE id IN ( {$placeholders} ) AND status = 'resolved' AND resolved_by = 0 AND resolved_at = %s",
+					...array_merge( $ids, array( $now ) )
+				)
 			)
 		);
 		// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber
@@ -1026,7 +1046,7 @@ class ModerationService {
 		$log    = new ModerationLogService();
 		foreach ( $rows as $row ) {
 			$key = $row['object_type'] . ':' . $row['object_id'];
-			if ( isset( $logged[ $key ] ) ) {
+			if ( isset( $logged[ $key ] ) || ! in_array( (int) $row['id'], $closed, true ) ) {
 				continue;
 			}
 			$logged[ $key ] = true;
@@ -4426,6 +4446,10 @@ class ModerationService {
 	 * The row keeps its original issuer, so the rank needed to lift it never drops;
 	 * a system row (issuer 0) takes the person who strengthened it.
 	 *
+	 * The write is a compare-and-set on the row as read: when a concurrent sanction
+	 * or lift changed it first, the row is read again and the decision made once
+	 * more. Nothing is logged or fired unless a row really changed.
+	 *
 	 * @param array<string,mixed> $active        The active row, from get_active_suspension().
 	 * @param int                 $actor_id      Who asked for the new sanction (0 = system).
 	 * @param string              $reason        Reason for the new sanction.
@@ -4437,45 +4461,69 @@ class ModerationService {
 	 * @return bool True when the row was strengthened.
 	 */
 	private function strengthen_active_suspension( array $active, int $actor_id, string $reason, ?string $expires_at, ?int $duration_days, bool $hide, string $log_action, array $log_context ): bool {
-		$current_expiry = $active['expires_at'] ?? null;
-		$longer         = null !== $current_expiry && ( null === $expires_at || $expires_at > (string) $current_expiry );
-		$hide_on        = $hide && empty( $active['hide_posts'] );
-
-		if ( ! $longer && ! $hide_on ) {
-			return false;
-		}
-
-		$data = array( 'reason' => sanitize_textarea_field( $reason ) );
-		if ( $longer ) {
-			$data['expires_at']    = $expires_at;
-			$data['duration_days'] = $duration_days;
-		}
-		if ( $hide_on ) {
-			$data['hide_posts'] = 1;
-		}
-		if ( 0 === (int) $active['suspended_by'] && $actor_id > 0 ) {
-			$data['suspended_by'] = $actor_id;
-		}
-
 		global $wpdb;
 
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		$updated              = $wpdb->update( $wpdb->prefix . 'bn_user_suspensions', $data, array( 'id' => (int) $active['id'] ) );
-		self::$suspended_memo = array(); // A suspension changed: forget the per-request answers.
+		// Compare-and-set: the write only lands on the row exactly as it was read, so
+		// a sanction or lift that got in between is never overwritten. On a miss the
+		// row is read once more and the decision made again.
+		for ( $attempt = 0; $attempt < 2; $attempt++ ) {
+			if ( $attempt > 0 ) {
+				$active = $this->get_active_suspension( (int) $active['user_id'] );
+				if ( null === $active ) {
+					return false;
+				}
+			}
 
-		if ( ! $updated ) {
-			return false;
+			$current_expiry = $active['expires_at'] ?? null;
+			$longer         = null !== $current_expiry && ( null === $expires_at || $expires_at > (string) $current_expiry );
+			$hide_on        = $hide && empty( $active['hide_posts'] );
+
+			if ( ! $longer && ! $hide_on ) {
+				return false;
+			}
+
+			$data = array( 'reason' => sanitize_textarea_field( $reason ) );
+			if ( $longer ) {
+				$data['expires_at']    = $expires_at;
+				$data['duration_days'] = $duration_days;
+			}
+			if ( $hide_on ) {
+				$data['hide_posts'] = 1;
+			}
+			if ( 0 === (int) $active['suspended_by'] && $actor_id > 0 ) {
+				$data['suspended_by'] = $actor_id;
+			}
+
+			// wpdb::update() turns a null where value into IS NULL.
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			$updated              = $wpdb->update(
+				$wpdb->prefix . 'bn_user_suspensions',
+				$data,
+				array(
+					'id'         => (int) $active['id'],
+					'lifted_at'  => null,
+					'expires_at' => $current_expiry,
+					'hide_posts' => empty( $active['hide_posts'] ) ? 0 : 1,
+				)
+			);
+			self::$suspended_memo = array(); // A suspension may have changed: forget the per-request answers.
+
+			if ( ! $updated ) {
+				continue;
+			}
+
+			$user_id = (int) $active['user_id'];
+			( new ModerationLogService() )->log( $actor_id, $log_action, $log_context );
+
+			/** This action is documented in includes/Moderation/ModerationService.php */
+			do_action( 'buddynext_user_suspended', $user_id, $actor_id, $reason, $longer ? $expires_at : $current_expiry );
+
+			$this->resolve_open_user_reports( $user_id, $actor_id );
+
+			return true;
 		}
 
-		$user_id = (int) $active['user_id'];
-		( new ModerationLogService() )->log( $actor_id, $log_action, $log_context );
-
-		/** This action is documented in includes/Moderation/ModerationService.php */
-		do_action( 'buddynext_user_suspended', $user_id, $actor_id, $reason, $longer ? $expires_at : $current_expiry );
-
-		$this->resolve_open_user_reports( $user_id, $actor_id );
-
-		return true;
+		return false;
 	}
 
 	/**

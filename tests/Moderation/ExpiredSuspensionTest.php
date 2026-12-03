@@ -104,15 +104,45 @@ class ExpiredSuspensionTest extends \WP_UnitTestCase {
 	}
 
 	/**
-	 * Class guard: every query on the active state of a suspension carries the
-	 * expiry clause. A query naming one row by id (the appeal lift) included.
+	 * Class guard: every query on the active state of a suspension, in any file,
+	 * carries the expiry clause. Comments are stripped first; an alias prefix,
+	 * either quote style and concatenated fragments are all covered, because the
+	 * clause is looked for in the code that follows each lifted_at test.
+	 *
+	 * Each query spells the clause out rather than sharing one fragment: a shared
+	 * constant concatenated into prepare() costs a PreparedSQL ignore on about 22
+	 * queries, so this test is what keeps them in step.
 	 */
 	public function test_every_active_suspension_query_filters_on_expiry(): void {
-		$src = (string) file_get_contents( dirname( __DIR__, 2 ) . '/includes/Moderation/ModerationService.php' );
-		preg_match_all( '/"\s*(?:SELECT|UPDATE|AND)\b[^"]*bn_user_suspensions[^"]*lifted_at IS NULL[^"]*"/s', $src, $queries );
-		$this->assertNotEmpty( $queries[0] );
-		foreach ( $queries[0] as $sql ) {
-			$this->assertStringContainsString( 'expires_at IS NULL OR expires_at > UTC_TIMESTAMP()', $sql, 'Missing the expiry clause: ' . $sql );
+		$root  = dirname( __DIR__, 2 ) . '/includes';
+		$found = 0;
+		$files = new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( $root, \FilesystemIterator::SKIP_DOTS ) );
+		foreach ( $files as $file ) {
+			if ( 'php' !== $file->getExtension() ) {
+				continue;
+			}
+			$code = '';
+			foreach ( token_get_all( (string) file_get_contents( $file->getPathname() ) ) as $token ) {
+				if ( is_array( $token ) && in_array( $token[0], array( T_COMMENT, T_DOC_COMMENT ), true ) ) {
+					continue;
+				}
+				$code .= is_array( $token ) ? $token[1] : $token;
+			}
+			if ( false === strpos( $code, 'bn_user_suspensions' ) ) {
+				continue;
+			}
+			preg_match_all( '/(\w+\.)?lifted_at IS NULL/', $code, $hits, PREG_OFFSET_CAPTURE );
+			foreach ( $hits[0] as $i => $hit ) {
+				++$found;
+				$alias = preg_quote( (string) ( $hits[1][ $i ][0] ?? '' ), '/' );
+				$after = substr( $code, (int) $hit[1], 300 );
+				$this->assertMatchesRegularExpression(
+					'/' . $alias . 'expires_at IS NULL OR ' . $alias . 'expires_at > UTC_TIMESTAMP\(\)/',
+					$after,
+					'Missing the expiry clause in ' . str_replace( $root, 'includes', $file->getPathname() ) . ': ' . substr( $after, 0, 120 )
+				);
+			}
 		}
+		$this->assertGreaterThanOrEqual( 19, $found, 'The guard still finds the suspension queries.' );
 	}
 }

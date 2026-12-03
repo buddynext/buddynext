@@ -287,4 +287,66 @@ class AutomatedSanctionTest extends \WP_UnitTestCase {
 		$this->assertSame( (string) $admin, (string) $row['suspended_by'] );
 		$this->assertNull( $row['expires_at'] );
 	}
+
+	/**
+	 * Run strengthen_active_suspension() with a row the caller read earlier.
+	 *
+	 * @param array<string,mixed> $stale         The row as read before a concurrent change.
+	 * @param string|null         $expires_at    New expiry.
+	 * @param int|null            $duration_days New length.
+	 * @param bool                $hide          New hide flag.
+	 * @return bool
+	 */
+	private function strengthen_from( array $stale, ?string $expires_at, ?int $duration_days, bool $hide ): bool {
+		$method = new \ReflectionMethod( ModerationService::class, 'strengthen_active_suspension' );
+		$method->setAccessible( true );
+		return (bool) $method->invoke( $this->service, $stale, 1, 'concurrent', $expires_at, $duration_days, $hide, 'suspend_user', array() );
+	}
+
+	/**
+	 * A sanction decided on a stale read never weakens what another one wrote first.
+	 *
+	 * @return void
+	 */
+	public function test_a_stale_read_does_not_overwrite_a_permanent_ban(): void {
+		global $wpdb;
+
+		$user_id = self::factory()->user->create();
+		$this->service->suspend( $user_id, 'timed', 3, false, 0 );
+		$stale = $this->service->get_active_suspension( $user_id );
+		// A concurrent ban lands first.
+		$wpdb->update( $wpdb->prefix . 'bn_user_suspensions', array( 'expires_at' => null, 'hide_posts' => 1 ), array( 'id' => $stale['id'] ) );
+
+		$fired = $this->count_suspended_hooks(
+			function () use ( $stale ): void {
+				$this->assertFalse( $this->strengthen_from( $stale, gmdate( 'Y-m-d H:i:s', time() + 30 * DAY_IN_SECONDS ), 30, false ) );
+			}
+		);
+
+		$row = $this->active_rows( $user_id )[0];
+		$this->assertNull( $row['expires_at'], 'The ban stays permanent.' );
+		$this->assertSame( '1', (string) $row['hide_posts'] );
+		$this->assertSame( 0, $fired );
+	}
+
+	/**
+	 * A suspension lifted between the read and the write is not re-imposed or announced.
+	 *
+	 * @return void
+	 */
+	public function test_a_lift_between_read_and_write_fires_nothing(): void {
+		$user_id = self::factory()->user->create();
+		$this->service->suspend( $user_id, 'timed', 3, false, 0 );
+		$stale = $this->service->get_active_suspension( $user_id );
+		$this->service->unsuspend( $user_id );
+
+		$fired = $this->count_suspended_hooks(
+			function () use ( $stale ): void {
+				$this->assertFalse( $this->strengthen_from( $stale, null, null, true ) );
+			}
+		);
+
+		$this->assertSame( array(), $this->active_rows( $user_id ) );
+		$this->assertSame( 0, $fired );
+	}
 }
