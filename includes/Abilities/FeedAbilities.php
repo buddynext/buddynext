@@ -1,0 +1,437 @@
+<?php // phpcs:disable WordPress.Files.FileName.NotHyphenatedLowercase,WordPress.Files.FileName.InvalidClassFileName -- PSR-4 naming used throughout this plugin.
+/**
+ * Feed abilities: what a member does every day with posts, comments, reactions,
+ * bookmarks and notifications.
+ *
+ * Each ability runs the REST route the feed and notification screens already
+ * call, as the current user (see Registry).
+ *
+ * @package BuddyNext\Abilities
+ */
+
+declare( strict_types=1 );
+
+namespace BuddyNext\Abilities;
+
+use BuddyNext\Feed\PostService;
+
+/**
+ * Registers the buddynext-feed and buddynext-notifications categories and abilities.
+ */
+final class FeedAbilities {
+
+	/**
+	 * Add the feed and notification categories and abilities to the registry.
+	 *
+	 * @param Registry $registry The shared registry.
+	 */
+	public function register( Registry $registry ): void {
+		$registry->add_category(
+			'buddynext-feed',
+			__( 'Community feed', 'buddynext' ),
+			__( 'Read the home feed, post, comment, react and bookmark.', 'buddynext' )
+		);
+		$registry->add_category(
+			'buddynext-notifications',
+			__( 'Community notifications', 'buddynext' ),
+			__( 'Read notifications and mark them read.', 'buddynext' )
+		);
+
+		$id      = static fn( string $what ): array => array(
+			'type'        => 'integer',
+			'minimum'     => 1,
+			'description' => $what,
+		);
+		$post_id = $id( __( 'The post ID.', 'buddynext' ) );
+		$page    = array(
+			'type'    => 'integer',
+			'minimum' => 1,
+		);
+		$post    = Registry::output(
+			array(
+				'id'            => array( 'type' => 'integer' ),
+				'user_id'       => array( 'type' => 'integer' ),
+				'type'          => array( 'type' => 'string' ),
+				'content'       => array( 'type' => 'string' ),
+				'privacy'       => array( 'type' => 'string' ),
+				'status'        => array( 'type' => 'string' ),
+				'comment_count' => array( 'type' => 'integer' ),
+				'created_at'    => array( 'type' => 'string' ),
+			),
+			array( 'id' )
+		);
+
+		$registry->add(
+			'buddynext-feed/get-home-feed',
+			array(
+				'label'         => __( 'Read my home feed', 'buddynext' ),
+				'description'   => __( 'Returns one page of the current member\'s home feed, newest first, with only the posts the member may see. Pass next_cursor back as cursor for the next page.', 'buddynext' ),
+				'category'      => 'buddynext-feed',
+				'readonly'      => true,
+				'rest'          => array( 'GET', '/buddynext/v1/feed/home' ),
+				'input_schema'  => Registry::input(
+					array(
+						'filter'   => array(
+							'type'    => 'string',
+							'enum'    => array( 'for-you', 'following', 'spaces', 'network' ),
+							'default' => 'for-you',
+						),
+						'per_page' => array(
+							'type'    => 'integer',
+							'minimum' => 1,
+							'maximum' => 50,
+							'default' => 20,
+						),
+						'cursor'   => array(
+							'type'        => 'string',
+							'description' => __( 'The next_cursor from the previous page.', 'buddynext' ),
+						),
+					)
+				),
+				'output_schema' => Registry::output(
+					array(
+						'items'       => array(
+							'type'  => 'array',
+							'items' => $post,
+						),
+						'next_cursor' => array( 'type' => array( 'string', 'null' ) ),
+					),
+					array( 'items' )
+				),
+			)
+		);
+
+		$registry->add(
+			'buddynext-feed/create-post',
+			array(
+				'label'         => __( 'Create a post', 'buddynext' ),
+				'description'   => __( 'Publishes a text post as the current member, on their profile or in a Space they may post in. The community\'s posting rules (approval, rate limits, banned words) apply.', 'buddynext' ),
+				'category'      => 'buddynext-feed',
+				'readonly'      => false,
+				'rest'          => array( 'POST', '/buddynext/v1/posts' ),
+				'input_schema'  => Registry::input(
+					array(
+						'content'      => array(
+							'type'      => 'string',
+							'minLength' => 1,
+						),
+						'space_id'     => $id( __( 'Post in this Space instead of the profile.', 'buddynext' ) ),
+						'privacy'      => array(
+							'type' => 'string',
+							'enum' => PostService::valid_privacy_values(),
+						),
+						'members_only' => array( 'type' => 'boolean' ),
+					),
+					array( 'content' )
+				),
+				'output_schema' => $post,
+			)
+		);
+
+		$registry->add(
+			'buddynext-feed/update-post',
+			array(
+				'label'         => __( 'Edit my post', 'buddynext' ),
+				'description'   => __( 'Changes the text or audience of a post the current member may edit.', 'buddynext' ),
+				'category'      => 'buddynext-feed',
+				'readonly'      => false,
+				'idempotent'    => true,
+				'rest'          => array( 'PUT', '/buddynext/v1/posts/{id}' ),
+				'input_schema'  => Registry::input(
+					array(
+						'id'           => $post_id,
+						'content'      => array(
+							'type'      => 'string',
+							'minLength' => 1,
+						),
+						'privacy'      => array(
+							'type' => 'string',
+							'enum' => PostService::valid_privacy_values(),
+						),
+						'members_only' => array( 'type' => 'boolean' ),
+					),
+					array( 'id' )
+				),
+				'output_schema' => $post,
+			)
+		);
+
+		$registry->add(
+			'buddynext-feed/delete-post',
+			array(
+				'label'         => __( 'Delete my post', 'buddynext' ),
+				'description'   => __( 'Deletes a post the current member may delete, with its comments and reactions.', 'buddynext' ),
+				'category'      => 'buddynext-feed',
+				'readonly'      => false,
+				'destructive'   => true,
+				'idempotent'    => true,
+				'rest'          => array( 'DELETE', '/buddynext/v1/posts/{id}' ),
+				'input_schema'  => Registry::input( array( 'id' => $post_id ), array( 'id' ) ),
+				'output_schema' => Registry::output( array( 'deleted' => array( 'type' => 'boolean' ) ), array( 'deleted' ) ),
+			)
+		);
+
+		$object  = array(
+			'object_type' => array(
+				'type' => 'string',
+				'enum' => array( 'post', 'comment' ),
+			),
+			'object_id'   => $id( __( 'The post (or comment) ID.', 'buddynext' ) ),
+		);
+		$comment = Registry::output(
+			array(
+				'id'          => array( 'type' => 'integer' ),
+				'user_id'     => array( 'type' => 'integer' ),
+				'object_type' => array( 'type' => 'string' ),
+				'object_id'   => array( 'type' => 'integer' ),
+				'content'     => array( 'type' => 'string' ),
+				'author_name' => array( 'type' => 'string' ),
+				'created_at'  => array( 'type' => 'string' ),
+			),
+			array( 'id' )
+		);
+
+		$registry->add(
+			'buddynext-feed/list-comments',
+			array(
+				'label'         => __( 'Read the comments on a post', 'buddynext' ),
+				'description'   => __( 'Returns one page of a post\'s comments with their replies, as the current user may see them.', 'buddynext' ),
+				'category'      => 'buddynext-feed',
+				'readonly'      => true,
+				'rest'          => array( 'GET', '/buddynext/v1/comments' ),
+				'input_schema'  => Registry::input(
+					$object + array(
+						'per_page' => $page + array( 'maximum' => 50 ),
+						'page'     => $page,
+					),
+					array( 'object_type', 'object_id' )
+				),
+				'output_schema' => Registry::output(
+					array(
+						'items' => array(
+							'type'  => 'array',
+							'items' => $comment,
+						),
+						'total' => array( 'type' => 'integer' ),
+					),
+					array( 'items' )
+				),
+			)
+		);
+
+		$registry->add(
+			'buddynext-feed/add-comment',
+			array(
+				'label'         => __( 'Comment on a post', 'buddynext' ),
+				'description'   => __( 'Adds a comment to a post as the current member. Pass parent_id to reply to a comment.', 'buddynext' ),
+				'category'      => 'buddynext-feed',
+				'readonly'      => false,
+				'rest'          => array( 'POST', '/buddynext/v1/comments' ),
+				'input_schema'  => Registry::input(
+					$object + array(
+						'content'   => array(
+							'type'      => 'string',
+							'minLength' => 1,
+						),
+						'parent_id' => $id( __( 'The comment being replied to.', 'buddynext' ) ),
+					),
+					array( 'object_type', 'object_id', 'content' )
+				),
+				'output_schema' => $comment,
+			)
+		);
+
+		$registry->add(
+			'buddynext-feed/delete-comment',
+			array(
+				'label'         => __( 'Delete my comment', 'buddynext' ),
+				'description'   => __( 'Deletes a comment the current member may delete.', 'buddynext' ),
+				'category'      => 'buddynext-feed',
+				'readonly'      => false,
+				'destructive'   => true,
+				'idempotent'    => true,
+				'rest'          => array( 'DELETE', '/buddynext/v1/comments/{id}' ),
+				'input_schema'  => Registry::input( array( 'id' => $id( __( 'The comment ID.', 'buddynext' ) ) ), array( 'id' ) ),
+				'output_schema' => Registry::output( array( 'deleted' => array( 'type' => 'boolean' ) ), array( 'deleted' ) ),
+			)
+		);
+
+		$registry->add(
+			'buddynext-feed/toggle-reaction',
+			array(
+				'label'         => __( 'React to a post or comment', 'buddynext' ),
+				'description'   => __( 'Toggles the current member\'s reaction: adds it, switches it to the given reaction, or removes it when the member already reacted with that one. has_reacted tells which.', 'buddynext' ),
+				'category'      => 'buddynext-feed',
+				'readonly'      => false,
+				'rest'          => array( 'POST', '/buddynext/v1/reactions/toggle' ),
+				'input_schema'  => Registry::input(
+					$object + array(
+						'emoji' => array(
+							'type'        => 'string',
+							'default'     => 'like',
+							'description' => __( 'A reaction type the site has enabled, for example like.', 'buddynext' ),
+						),
+					),
+					array( 'object_type', 'object_id' )
+				),
+				'output_schema' => Registry::output(
+					array(
+						'has_reacted' => array( 'type' => 'boolean' ),
+						'emoji'       => array( 'type' => array( 'string', 'null' ) ),
+						'count'       => array( 'type' => 'integer' ),
+					),
+					array( 'has_reacted' )
+				),
+			)
+		);
+
+		$bookmarked = Registry::output( array( 'bookmarked' => array( 'type' => 'boolean' ) ), array( 'bookmarked' ) );
+
+		$registry->add(
+			'buddynext-feed/bookmark-post',
+			array(
+				'label'         => __( 'Bookmark a post', 'buddynext' ),
+				'description'   => __( 'Saves a post the current member can see to their bookmarks.', 'buddynext' ),
+				'category'      => 'buddynext-feed',
+				'readonly'      => false,
+				'idempotent'    => true,
+				'rest'          => array( 'POST', '/buddynext/v1/posts/{id}/bookmark' ),
+				'input_schema'  => Registry::input( array( 'id' => $post_id ), array( 'id' ) ),
+				'output_schema' => $bookmarked,
+			)
+		);
+
+		$registry->add(
+			'buddynext-feed/remove-bookmark',
+			array(
+				'label'         => __( 'Remove a bookmark', 'buddynext' ),
+				'description'   => __( 'Removes a post from the current member\'s bookmarks.', 'buddynext' ),
+				'category'      => 'buddynext-feed',
+				'readonly'      => false,
+				'idempotent'    => true,
+				'rest'          => array( 'DELETE', '/buddynext/v1/posts/{id}/bookmark' ),
+				'input_schema'  => Registry::input( array( 'id' => $post_id ), array( 'id' ) ),
+				'output_schema' => $bookmarked,
+			)
+		);
+
+		$registry->add(
+			'buddynext-feed/list-bookmarks',
+			array(
+				'label'         => __( 'List my bookmarks', 'buddynext' ),
+				'description'   => __( 'Returns one page of the current member\'s bookmarked post IDs, newest first; with expand set to posts, the posts themselves.', 'buddynext' ),
+				'category'      => 'buddynext-feed',
+				'readonly'      => true,
+				'rest'          => array( 'GET', '/buddynext/v1/me/bookmarks' ),
+				'input_schema'  => Registry::input(
+					array(
+						'expand'   => array(
+							'type' => 'string',
+							'enum' => array( '', 'posts' ),
+						),
+						'per_page' => $page + array( 'maximum' => 50 ),
+						'page'     => $page,
+					)
+				),
+				'output_schema' => Registry::output(
+					array(
+						'ids'   => array(
+							'type'  => 'array',
+							'items' => array( 'type' => 'integer' ),
+						),
+						'items' => array(
+							'type'  => 'array',
+							'items' => $post,
+						),
+					)
+				),
+			)
+		);
+
+		$registry->add(
+			'buddynext-notifications/list-notifications',
+			array(
+				'label'         => __( 'List my notifications', 'buddynext' ),
+				'description'   => __( 'Returns one page of the current member\'s notifications, newest first. Pass next_cursor back as cursor for the next page.', 'buddynext' ),
+				'category'      => 'buddynext-notifications',
+				'readonly'      => true,
+				'rest'          => array( 'GET', '/buddynext/v1/me/notifications' ),
+				'input_schema'  => Registry::input(
+					array(
+						'filter'   => array(
+							'type' => 'string',
+							'enum' => array( 'all', 'unread', 'read', 'reaction', 'comment', 'mention', 'follow', 'space', 'message', 'jobs', 'achievements' ),
+						),
+						'per_page' => $page + array( 'maximum' => 50 ),
+						'cursor'   => array( 'type' => 'string' ),
+					)
+				),
+				'output_schema' => Registry::output(
+					array(
+						'items'       => array(
+							'type'  => 'array',
+							'items' => Registry::output(
+								array(
+									'id'      => array( 'type' => 'integer' ),
+									'type'    => array( 'type' => 'string' ),
+									'is_read' => array( 'type' => 'boolean' ),
+								)
+							),
+						),
+						'next_cursor' => array( 'type' => array( 'string', 'null' ) ),
+					),
+					array( 'items' )
+				),
+			)
+		);
+
+		$registry->add(
+			'buddynext-notifications/get-unread-count',
+			array(
+				'label'         => __( 'Count my unread notifications', 'buddynext' ),
+				'description'   => __( 'Returns how many of the current member\'s notifications are unread, in total and per tab.', 'buddynext' ),
+				'category'      => 'buddynext-notifications',
+				'readonly'      => true,
+				'rest'          => array( 'GET', '/buddynext/v1/me/notifications/unread-count' ),
+				'input_schema'  => Registry::input( array() ),
+				'output_schema' => Registry::output(
+					array(
+						'count'  => array( 'type' => 'integer' ),
+						'by_tab' => array( 'type' => 'object' ),
+					),
+					array( 'count' )
+				),
+			)
+		);
+
+		$read = Registry::output( array( 'read' => array( 'type' => 'boolean' ) ), array( 'read' ) );
+
+		$registry->add(
+			'buddynext-notifications/mark-notification-read',
+			array(
+				'label'         => __( 'Mark a notification read', 'buddynext' ),
+				'description'   => __( 'Marks one of the current member\'s notifications as read.', 'buddynext' ),
+				'category'      => 'buddynext-notifications',
+				'readonly'      => false,
+				'idempotent'    => true,
+				'rest'          => array( 'POST', '/buddynext/v1/me/notifications/{id}/read' ),
+				'input_schema'  => Registry::input( array( 'id' => $id( __( 'The notification ID.', 'buddynext' ) ) ), array( 'id' ) ),
+				'output_schema' => $read,
+			)
+		);
+
+		$registry->add(
+			'buddynext-notifications/mark-all-notifications-read',
+			array(
+				'label'         => __( 'Mark all my notifications read', 'buddynext' ),
+				'description'   => __( 'Marks every notification of the current member as read.', 'buddynext' ),
+				'category'      => 'buddynext-notifications',
+				'readonly'      => false,
+				'idempotent'    => true,
+				'rest'          => array( 'POST', '/buddynext/v1/me/notifications/read-all' ),
+				'input_schema'  => Registry::input( array() ),
+				'output_schema' => $read,
+			)
+		);
+	}
+}

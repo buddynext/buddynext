@@ -72,6 +72,7 @@ class Router {
 
 		( new AccessWebhookController() )->register_routes();
 		( new RoleController() )->register_routes();
+		( new \BuddyNext\CommunityAdmin\OverviewController() )->register_routes();
 		( new \BuddyNext\Profile\PortfolioController() )->register_routes();
 		( new \BuddyNext\Spaces\SpaceLinksController() )->register_routes();
 		( new AuthController() )->register_routes();

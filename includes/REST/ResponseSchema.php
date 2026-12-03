@@ -445,6 +445,12 @@ final class ResponseSchema {
 			),
 			array(
 				'method'   => 'GET',
+				'path'     => '/community-admin/overview',
+				'resource' => 'community_admin_overview',
+				'shape'    => 'item',
+			),
+			array(
+				'method'   => 'GET',
 				'path'     => '/me/onboarding',
 				'resource' => 'me_onboarding',
 				'shape'    => 'item',
@@ -3115,6 +3121,31 @@ final class ResponseSchema {
 					'type'                 => 'object',
 					'additionalProperties' => array( 'type' => 'integer' ),
 				),
+			),
+		);
+	}
+
+	/**
+	 * The Community Admin overview numbers (GET /community-admin/overview).
+	 *
+	 * @return array<string,mixed>
+	 */
+	public static function community_admin_overview(): array {
+		$count = array( 'type' => 'integer' );
+		return array(
+			'$schema'    => 'http://json-schema.org/draft-04/schema#',
+			'title'      => 'community-admin-overview',
+			'type'       => 'object',
+			'properties' => array(
+				'members_total'     => $count,
+				'members_new_today' => $count,
+				'active_spaces'     => $count,
+				'posts_today'       => $count,
+				'posts_yesterday'   => $count,
+				'posts_pct'         => $count,
+				'open_reports'      => $count,
+				'urgent_reports'    => $count,
+				'pending_joins'     => $count,
 			),
 		);
 	}

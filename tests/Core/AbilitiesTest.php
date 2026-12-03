@@ -66,9 +66,15 @@ class AbilitiesTest extends \WP_UnitTestCase {
 	}
 
 	public function test_permission_slugs_stay_permission_keys_and_are_not_abilities(): void {
+		// A key is an ability only where one executable ability does exactly that job
+		// (buddynext-feed/create-post), so the id is kept 1:1; no key is a bare advert.
+		$executable = ( new Abilities() )->registry()->abilities();
 		foreach ( PermissionService::owner_facing_abilities() as $slug ) {
-			$this->assertFalse( wp_has_ability( $slug ), "Permission key '$slug' must not be advertised as an ability." );
+			if ( wp_has_ability( $slug ) ) {
+				$this->assertArrayHasKey( $slug, $executable, "Permission key '$slug' is an ability only as a real, REST-backed one." );
+			}
 		}
+		$this->assertFalse( wp_has_ability( 'buddynext-moderation/review-queue' ), 'A permission with no executable job stays a permission key only.' );
 	}
 
 	public function test_domain_category_is_registered(): void {

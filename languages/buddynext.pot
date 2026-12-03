@@ -28101,3 +28101,486 @@ msgstr ""
 msgctxt "block keyword"
 msgid "topics"
 msgstr ""
+
+#: includes/Abilities/FeedAbilities.php:31
+msgid "Community feed"
+msgstr ""
+
+#: includes/Abilities/FeedAbilities.php:32
+msgid "Read the home feed, post, comment, react and bookmark."
+msgstr ""
+
+#: includes/Abilities/FeedAbilities.php:36
+msgid "Community notifications"
+msgstr ""
+
+#: includes/Abilities/FeedAbilities.php:37
+msgid "Read notifications and mark them read."
+msgstr ""
+
+#: includes/Abilities/FeedAbilities.php:45
+msgid "The post ID."
+msgstr ""
+
+#: includes/Abilities/FeedAbilities.php:67
+msgid "Read my home feed"
+msgstr ""
+
+#: includes/Abilities/FeedAbilities.php:68
+msgid "Returns one page of the current member's home feed, newest first, with only the posts the member may see. Pass next_cursor back as cursor for the next page."
+msgstr ""
+
+#: includes/Abilities/FeedAbilities.php:87
+msgid "The next_cursor from the previous page."
+msgstr ""
+
+#: includes/Abilities/FeedAbilities.php:107
+msgid "Create a post"
+msgstr ""
+
+#: includes/Abilities/FeedAbilities.php:108
+msgid "Publishes a text post as the current member, on their profile or in a Space they may post in. The community's posting rules (approval, rate limits, banned words) apply."
+msgstr ""
+
+#: includes/Abilities/FeedAbilities.php:118
+msgid "Post in this Space instead of the profile."
+msgstr ""
+
+#: includes/Abilities/FeedAbilities.php:134
+msgid "Edit my post"
+msgstr ""
+
+#: includes/Abilities/FeedAbilities.php:135
+msgid "Changes the text or audience of a post the current member may edit."
+msgstr ""
+
+#: includes/Abilities/FeedAbilities.php:162
+msgid "Delete my post"
+msgstr ""
+
+#: includes/Abilities/FeedAbilities.php:163
+msgid "Deletes a post the current member may delete, with its comments and reactions."
+msgstr ""
+
+#: includes/Abilities/FeedAbilities.php:179
+msgid "The post (or comment) ID."
+msgstr ""
+
+#: includes/Abilities/FeedAbilities.php:197
+msgid "Read the comments on a post"
+msgstr ""
+
+#: includes/Abilities/FeedAbilities.php:198
+msgid "Returns one page of a post's comments with their replies, as the current user may see them."
+msgstr ""
+
+#: includes/Abilities/FeedAbilities.php:225
+msgid "Comment on a post"
+msgstr ""
+
+#: includes/Abilities/FeedAbilities.php:226
+msgid "Adds a comment to a post as the current member. Pass parent_id to reply to a comment."
+msgstr ""
+
+#: includes/Abilities/FeedAbilities.php:236
+msgid "The comment being replied to."
+msgstr ""
+
+#: includes/Abilities/FeedAbilities.php:247
+msgid "Delete my comment"
+msgstr ""
+
+#: includes/Abilities/FeedAbilities.php:248
+msgid "Deletes a comment the current member may delete."
+msgstr ""
+
+#: includes/Abilities/FeedAbilities.php:254
+msgid "The comment ID."
+msgstr ""
+
+#: includes/Abilities/FeedAbilities.php:262
+msgid "React to a post or comment"
+msgstr ""
+
+#: includes/Abilities/FeedAbilities.php:263
+msgid "Toggles the current member's reaction: adds it, switches it to the given reaction, or removes it when the member already reacted with that one. has_reacted tells which."
+msgstr ""
+
+#: includes/Abilities/FeedAbilities.php:272
+msgid "A reaction type the site has enabled, for example like."
+msgstr ""
+
+#: includes/Abilities/FeedAbilities.php:293
+msgid "Bookmark a post"
+msgstr ""
+
+#: includes/Abilities/FeedAbilities.php:294
+msgid "Saves a post the current member can see to their bookmarks."
+msgstr ""
+
+#: includes/Abilities/FeedAbilities.php:307
+msgid "Remove a bookmark"
+msgstr ""
+
+#: includes/Abilities/FeedAbilities.php:308
+msgid "Removes a post from the current member's bookmarks."
+msgstr ""
+
+#: includes/Abilities/FeedAbilities.php:321
+msgid "List my bookmarks"
+msgstr ""
+
+#: includes/Abilities/FeedAbilities.php:322
+msgid "Returns one page of the current member's bookmarked post IDs, newest first; with expand set to posts, the posts themselves."
+msgstr ""
+
+#: includes/Abilities/FeedAbilities.php:354
+msgid "List my notifications"
+msgstr ""
+
+#: includes/Abilities/FeedAbilities.php:355
+msgid "Returns one page of the current member's notifications, newest first. Pass next_cursor back as cursor for the next page."
+msgstr ""
+
+#: includes/Abilities/FeedAbilities.php:391
+msgid "Count my unread notifications"
+msgstr ""
+
+#: includes/Abilities/FeedAbilities.php:392
+msgid "Returns how many of the current member's notifications are unread, in total and per tab."
+msgstr ""
+
+#: includes/Abilities/FeedAbilities.php:412
+msgid "Mark a notification read"
+msgstr ""
+
+#: includes/Abilities/FeedAbilities.php:413
+msgid "Marks one of the current member's notifications as read."
+msgstr ""
+
+#: includes/Abilities/FeedAbilities.php:418
+msgid "The notification ID."
+msgstr ""
+
+#: includes/Abilities/FeedAbilities.php:426
+msgid "Mark all my notifications read"
+msgstr ""
+
+#: includes/Abilities/FeedAbilities.php:427
+msgid "Marks every notification of the current member as read."
+msgstr ""
+
+#: includes/Abilities/MemberAbilities.php:30
+msgid "Community members"
+msgstr ""
+
+#: includes/Abilities/MemberAbilities.php:31
+msgid "Find members, read profiles, edit my profile, follow, connect, block and mute."
+msgstr ""
+
+#: includes/Abilities/MemberAbilities.php:37
+msgid "Get a member profile"
+msgstr ""
+
+#: includes/Abilities/MemberAbilities.php:38
+msgid "Returns a member's profile as the current user may see it. A member the viewer may not see (blocked, or outside the member's profile audience) answers \"Member not found\", as on the profile page."
+msgstr ""
+
+#: includes/Abilities/MemberAbilities.php:48
+#: includes/Abilities/ModerationAbilities.php:145
+#: includes/Abilities/ModerationAbilities.php:171
+#: includes/Abilities/SpaceAbilities.php:41
+msgid "The member's user ID."
+msgstr ""
+
+#: includes/Abilities/MemberAbilities.php:74
+msgid "The other member's user ID."
+msgstr ""
+
+#: includes/Abilities/MemberAbilities.php:84
+msgid "Returns one page of the member directory matching a search, as the current user may see it. Members who hide from the directory, and blocked members, are left out. Pass next_cursor back as cursor for the next page."
+msgstr ""
+
+#: includes/Abilities/MemberAbilities.php:125
+msgid "Update my profile"
+msgstr ""
+
+#: includes/Abilities/MemberAbilities.php:126
+msgid "Changes the current member's display name and profile fields. Field keys are the keys get-profile returns; a key the member may not write refuses the whole update and nothing is saved."
+msgstr ""
+
+#: includes/Abilities/MemberAbilities.php:156
+msgid "Follow a member"
+msgstr ""
+
+#: includes/Abilities/MemberAbilities.php:157
+msgid "Follows a member as the current user. A private account receives a follow request instead (pending is true)."
+msgstr ""
+
+#: includes/Abilities/MemberAbilities.php:176
+msgid "Unfollow a member"
+msgstr ""
+
+#: includes/Abilities/MemberAbilities.php:177
+msgid "Stops following a member."
+msgstr ""
+
+#: includes/Abilities/MemberAbilities.php:190
+msgid "Send a connection request"
+msgstr ""
+
+#: includes/Abilities/MemberAbilities.php:191
+msgid "Asks a member to connect with the current user, with an optional note. The member's \"who can connect\" setting applies."
+msgstr ""
+
+#: includes/Abilities/MemberAbilities.php:209
+msgid "Accept a connection request"
+msgstr ""
+
+#: includes/Abilities/MemberAbilities.php:210
+msgid "Accepts the connection request a member sent to the current user."
+msgstr ""
+
+#: includes/Abilities/MemberAbilities.php:223
+msgid "Decline a connection request"
+msgstr ""
+
+#: includes/Abilities/MemberAbilities.php:224
+msgid "Declines the connection request a member sent to the current user."
+msgstr ""
+
+#: includes/Abilities/MemberAbilities.php:237
+msgid "List my connections"
+msgstr ""
+
+#: includes/Abilities/MemberAbilities.php:238
+msgid "Returns one page of the user IDs the current member is connected with. Pass next_cursor back as cursor for the next page."
+msgstr ""
+
+#: includes/Abilities/MemberAbilities.php:269
+msgid "Block a member"
+msgstr ""
+
+#: includes/Abilities/MemberAbilities.php:270
+msgid "Blocks a member for the current user: each stops seeing the other, and follows and connections between them end."
+msgstr ""
+
+#: includes/Abilities/MemberAbilities.php:284
+msgid "Mute a member"
+msgstr ""
+
+#: includes/Abilities/MemberAbilities.php:285
+msgid "Hides a member's posts from the current user's feed without telling them."
+msgstr ""
+
+#: includes/Abilities/ModerationAbilities.php:32
+msgid "Community moderation"
+msgstr ""
+
+#: includes/Abilities/ModerationAbilities.php:33
+msgid "Work the reports queue, suspend members and decide appeals."
+msgstr ""
+
+#: includes/Abilities/ModerationAbilities.php:37
+msgid "Community overview"
+msgstr ""
+
+#: includes/Abilities/ModerationAbilities.php:38
+msgid "Read the community's headline numbers."
+msgstr ""
+
+#: includes/Abilities/ModerationAbilities.php:60
+msgid "The report ID."
+msgstr ""
+
+#: includes/Abilities/ModerationAbilities.php:63
+msgid "The appeal ID."
+msgstr ""
+
+#: includes/Abilities/ModerationAbilities.php:79
+msgid "List the reports queue"
+msgstr ""
+
+#: includes/Abilities/ModerationAbilities.php:80
+msgid "Returns one page of open reports the current user may review, oldest first; pass space_id for one Space's queue."
+msgstr ""
+
+#: includes/Abilities/ModerationAbilities.php:86
+msgid "Only reports in this Space."
+msgstr ""
+
+#: includes/Abilities/ModerationAbilities.php:109
+msgid "Dismiss a report"
+msgstr ""
+
+#: includes/Abilities/ModerationAbilities.php:110
+msgid "Closes a report and leaves the reported content in place."
+msgstr ""
+
+#: includes/Abilities/ModerationAbilities.php:123
+msgid "Remove reported content"
+msgstr ""
+
+#: includes/Abilities/ModerationAbilities.php:124
+msgid "Removes the post or comment a report points at and closes the report."
+msgstr ""
+
+#: includes/Abilities/ModerationAbilities.php:137
+msgid "Suspend a member"
+msgstr ""
+
+#: includes/Abilities/ModerationAbilities.php:138
+msgid "Suspends a member with a reason, for duration_days or until lifted. The site owner's account can never be suspended."
+msgstr ""
+
+#: includes/Abilities/ModerationAbilities.php:152
+msgid "Leave out for a suspension that lasts until it is lifted."
+msgstr ""
+
+#: includes/Abilities/ModerationAbilities.php:165
+msgid "Lift a suspension"
+msgstr ""
+
+#: includes/Abilities/ModerationAbilities.php:166
+msgid "Ends a member's active suspension."
+msgstr ""
+
+#: includes/Abilities/ModerationAbilities.php:179
+msgid "List appeals"
+msgstr ""
+
+#: includes/Abilities/ModerationAbilities.php:180
+msgid "Returns one page of suspension appeals waiting for a decision."
+msgstr ""
+
+#: includes/Abilities/ModerationAbilities.php:205
+msgid "Approve an appeal"
+msgstr ""
+
+#: includes/Abilities/ModerationAbilities.php:206
+msgid "Accepts a member's appeal, which lifts their suspension, with an optional note to them."
+msgstr ""
+
+#: includes/Abilities/ModerationAbilities.php:218
+msgid "Deny an appeal"
+msgstr ""
+
+#: includes/Abilities/ModerationAbilities.php:219
+msgid "Turns down a member's appeal; the suspension stays. An optional note goes to the member."
+msgstr ""
+
+#: includes/Abilities/ModerationAbilities.php:231
+msgid "Read the community overview"
+msgstr ""
+
+#: includes/Abilities/ModerationAbilities.php:232
+msgid "Returns the numbers on the Community Admin overview: members (total, new today), active Spaces, posts today and yesterday, open and urgent reports, pending join requests."
+msgstr ""
+
+#: includes/Abilities/SpaceAbilities.php:30
+msgid "Find, join and leave Spaces, and manage the members of Spaces you run."
+msgstr ""
+
+#: includes/Abilities/SpaceAbilities.php:36
+msgid "The Space ID."
+msgstr ""
+
+#: includes/Abilities/SpaceAbilities.php:77
+msgid "A Space type slug."
+msgstr ""
+
+#: includes/Abilities/SpaceAbilities.php:98
+msgid "Find Spaces"
+msgstr ""
+
+#: includes/Abilities/SpaceAbilities.php:99
+msgid "Returns one page of the Spaces directory the current user may see. Secret Spaces appear only to their members."
+msgstr ""
+
+#: includes/Abilities/SpaceAbilities.php:112
+msgid "List my Spaces"
+msgstr ""
+
+#: includes/Abilities/SpaceAbilities.php:113
+msgid "Returns one page of the Spaces the current member belongs to."
+msgstr ""
+
+#: includes/Abilities/SpaceAbilities.php:129
+msgid "Get a Space"
+msgstr ""
+
+#: includes/Abilities/SpaceAbilities.php:130
+msgid "Returns one Space as the current user may see it, with the current user's membership in it. A secret Space answers \"not found\" to a non-member."
+msgstr ""
+
+#: includes/Abilities/SpaceAbilities.php:142
+msgid "Join a Space"
+msgstr ""
+
+#: includes/Abilities/SpaceAbilities.php:143
+msgid "Joins an open Space, or sends a join request to a private one. A Space that needs a membership plan refuses until the member holds one."
+msgstr ""
+
+#: includes/Abilities/SpaceAbilities.php:162
+msgid "Leave a Space"
+msgstr ""
+
+#: includes/Abilities/SpaceAbilities.php:163
+msgid "Removes the current member from a Space they belong to. The owner cannot leave their own Space."
+msgstr ""
+
+#: includes/Abilities/SpaceAbilities.php:176
+msgid "List a Space's members"
+msgstr ""
+
+#: includes/Abilities/SpaceAbilities.php:177
+msgid "Returns the members of a Space the current user may see, with their Space role. Members hidden from the viewer are left out."
+msgstr ""
+
+#: includes/Abilities/SpaceAbilities.php:210
+msgid "List a Space's join requests"
+msgstr ""
+
+#: includes/Abilities/SpaceAbilities.php:211
+msgid "Returns the pending join requests of a Space the current user manages."
+msgstr ""
+
+#: includes/Abilities/SpaceAbilities.php:239
+msgid "Approve a join request"
+msgstr ""
+
+#: includes/Abilities/SpaceAbilities.php:240
+msgid "Lets a member who asked to join into a Space the current user manages."
+msgstr ""
+
+#: includes/Abilities/SpaceAbilities.php:253
+msgid "Decline a join request"
+msgstr ""
+
+#: includes/Abilities/SpaceAbilities.php:254
+msgid "Turns down a member's request to join a Space the current user manages."
+msgstr ""
+
+#: includes/Abilities/SpaceAbilities.php:276
+msgid "Ban a member from a Space"
+msgstr ""
+
+#: includes/Abilities/SpaceAbilities.php:277
+msgid "Removes a member from a Space the current user moderates and stops them rejoining. The Space owner cannot be banned."
+msgstr ""
+
+#: includes/Abilities/SpaceAbilities.php:290
+msgid "Lift a Space ban"
+msgstr ""
+
+#: includes/Abilities/SpaceAbilities.php:291
+msgid "Lets a banned member join a Space the current user moderates again."
+msgstr ""
+
+#: includes/Abilities/SpaceAbilities.php:304
+msgid "Change a member's Space role"
+msgstr ""
+
+#: includes/Abilities/SpaceAbilities.php:305
+msgid "Makes a Space member a moderator or a plain member, in a Space whose roles the current user may change."
+msgstr ""

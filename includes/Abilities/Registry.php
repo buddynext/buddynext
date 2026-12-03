@@ -76,6 +76,11 @@ final class Registry {
 	 *     @type string[] $rest          array( METHOD, '/buddynext/v1/path/{input_key}' ). Each
 	 *                                   `{key}` is filled from the input; the remaining input
 	 *                                   goes as query (GET, DELETE) or body parameters.
+	 *     @type array    $fixed         Route parameters always sent, over the input (for example
+	 *                                   `mine => 1` to scope a list to the current user). Optional.
+	 *     @type bool     $list          The route answers a bare JSON list. The ability returns
+	 *                                   `{ items, total? }` instead (total from X-WP-Total when the
+	 *                                   route sends it) and $output_schema describes one item.
 	 * }
 	 */
 	public function add( string $name, array $args ): void {
@@ -101,15 +106,23 @@ final class Registry {
 		foreach ( $this->definitions as $name => $def ) {
 			list( $method, $route ) = $def['rest'];
 			$readonly               = (bool) ( $def['readonly'] ?? false );
+			$fixed                  = (array) ( $def['fixed'] ?? array() );
+			$is_list                = ! empty( $def['list'] );
+			$input_schema           = (array) $def['input_schema'];
+			// An ability with no required input may be run with none (the run route sends null).
+			if ( empty( $input_schema['required'] ) && ! array_key_exists( 'default', $input_schema ) ) {
+				$input_schema['default'] = array();
+			}
+			$output_schema = $is_list ? self::list_schema( (array) $def['output_schema'] ) : (array) $def['output_schema'];
 
 			$out[ $name ] = array(
 				'label'               => (string) $def['label'],
 				'description'         => (string) $def['description'],
 				'category'            => (string) $def['category'],
-				'input_schema'        => (array) $def['input_schema'],
-				'output_schema'       => (array) $def['output_schema'],
-				'execute_callback'    => static fn( $input = array() ) => self::execute( self::request( $method, $route, (array) $input ) ),
-				'permission_callback' => static fn( $input = array() ): bool => self::permitted( self::request( $method, $route, (array) $input ) ),
+				'input_schema'        => $input_schema,
+				'output_schema'       => $output_schema,
+				'execute_callback'    => static fn( $input = array() ) => self::execute( self::request( $method, $route, array_merge( (array) $input, $fixed ) ), $is_list ),
+				'permission_callback' => static fn( $input = array() ): bool => self::permitted( self::request( $method, $route, array_merge( (array) $input, $fixed ) ) ),
 				'meta'                => array(
 					'show_in_rest' => true,
 					'annotations'  => array(
@@ -121,6 +134,65 @@ final class Registry {
 			);
 		}
 		return $out;
+	}
+
+	/**
+	 * Input schema of an object that takes only the named properties.
+	 *
+	 * @param array<string, array<string, mixed>> $properties Property schemas.
+	 * @param string[]                            $required   Required property names.
+	 * @return array<string, mixed>
+	 */
+	public static function input( array $properties, array $required = array() ): array {
+		$schema = array(
+			'type'                 => 'object',
+			'additionalProperties' => false,
+		);
+		if ( $properties ) {
+			$schema['properties'] = $properties;
+		}
+		if ( $required ) {
+			$schema['required'] = $required;
+		}
+		return $schema;
+	}
+
+	/**
+	 * Output schema of an object; the route may send more properties than it names.
+	 *
+	 * @param array<string, array<string, mixed>> $properties Property schemas.
+	 * @param string[]                            $required   Properties always present.
+	 * @return array<string, mixed>
+	 */
+	public static function output( array $properties, array $required = array() ): array {
+		$schema = array(
+			'type'       => 'object',
+			'properties' => $properties,
+		);
+		if ( $required ) {
+			$schema['required'] = $required;
+		}
+		return $schema;
+	}
+
+	/**
+	 * Output schema of a list ability: the route's items, plus its total when it sends one.
+	 *
+	 * @param array<string, mixed> $item_schema Schema of one item.
+	 * @return array<string, mixed>
+	 */
+	private static function list_schema( array $item_schema ): array {
+		return array(
+			'type'       => 'object',
+			'properties' => array(
+				'items' => array(
+					'type'  => 'array',
+					'items' => $item_schema,
+				),
+				'total' => array( 'type' => 'integer' ),
+			),
+			'required'   => array( 'items' ),
+		);
 	}
 
 	/**
@@ -203,14 +275,24 @@ final class Registry {
 	 * Dispatch the request in-process as the current user and return its payload.
 	 *
 	 * @param WP_REST_Request $request Request built from the ability input.
+	 * @param bool            $is_list Whether the route answers a bare list (see add()).
 	 * @return mixed|WP_Error The route's data, or its error (code, message and status kept).
 	 */
-	private static function execute( WP_REST_Request $request ) {
+	private static function execute( WP_REST_Request $request, bool $is_list = false ) {
 		$response = rest_do_request( $request );
 		if ( $response->is_error() ) {
 			$error = $response->as_error();
 			return $error instanceof WP_Error ? $error : new WP_Error( 'rest_error', '', array( 'status' => $response->get_status() ) );
 		}
-		return $response->get_data();
+		$data = $response->get_data();
+		if ( ! $is_list ) {
+			return $data;
+		}
+		$out     = array( 'items' => array_values( (array) $data ) );
+		$headers = $response->get_headers();
+		if ( isset( $headers['X-WP-Total'] ) ) {
+			$out['total'] = (int) $headers['X-WP-Total'];
+		}
+		return $out;
 	}
 }

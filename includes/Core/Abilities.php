@@ -18,8 +18,11 @@ declare( strict_types=1 );
 
 namespace BuddyNext\Core;
 
+use BuddyNext\Abilities\FeedAbilities;
 use BuddyNext\Abilities\MemberAbilities;
+use BuddyNext\Abilities\ModerationAbilities;
 use BuddyNext\Abilities\Registry;
+use BuddyNext\Abilities\SpaceAbilities;
 
 /**
  * Hooks the shared registry into the Abilities API.
@@ -44,7 +47,10 @@ class Abilities {
 			return;
 		}
 
+		add_action( 'buddynext_register_abilities', array( new FeedAbilities(), 'register' ) );
 		add_action( 'buddynext_register_abilities', array( new MemberAbilities(), 'register' ) );
+		add_action( 'buddynext_register_abilities', array( new SpaceAbilities(), 'register' ) );
+		add_action( 'buddynext_register_abilities', array( new ModerationAbilities(), 'register' ) );
 		add_action( 'wp_abilities_api_categories_init', array( $this, 'do_register_category' ) );
 		add_action( 'wp_abilities_api_init', array( $this, 'do_register' ) );
 	}
