@@ -2406,29 +2406,16 @@ class SpaceMemberService {
 	}
 
 	/**
-	 * Retire every cached roster after a read-rule change (a shadow ban, a
-	 * suspension, a block).
-	 *
-	 * The membership rows are unchanged but who may see them is not. One cache
-	 * write, however many spaces the member is in; these events are rare, so
-	 * retiring every roster site-wide costs one rebuild per roster read after it.
-	 *
-	 * @return void
-	 */
-	public static function forget_visible_rosters(): void {
-		CacheService::set_last_changed( self::CACHE_GROUP, 'members:visibility' );
-	}
-
-	/**
 	 * Version salt of a space's cached rosters: its membership writes plus the
-	 * site-wide read-rule changes (forget_visible_rosters()).
+	 * read-rule version (a block, suspension, shadow ban or approval hold moves
+	 * who is listed without a membership write; one bump retires every roster).
 	 *
 	 * @param int $space_id Space.
 	 * @return string
 	 */
 	private function roster_salt( int $space_id ): string {
 		return CacheService::last_changed( self::CACHE_GROUP, "members:{$space_id}" ) . '.'
-			. CacheService::last_changed( self::CACHE_GROUP, 'members:visibility' );
+			. \BuddyNext\SocialGraph\PrivacyService::rule_version();
 	}
 
 	/**

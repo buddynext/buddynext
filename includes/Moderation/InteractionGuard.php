@@ -122,9 +122,7 @@ class InteractionGuard {
 		// (1) Suspension is object-type-agnostic: a suspended member cannot
 		// react or comment on anything.
 		if ( self::is_suspended( $actor_id ) ) {
-			return ModerationService::suspension_error(
-				__( 'Your account is suspended and cannot interact with content.', 'buddynext' )
-			);
+			return self::suspended();
 		}
 
 		// (2) Author guard: the write rule (author_refusal()). Only object types
@@ -340,6 +338,36 @@ class InteractionGuard {
 		}
 
 		return null;
+	}
+
+	/**
+	 * The refusals that hold on content the actor may still meet elsewhere: their
+	 * own suspension, and a block either way with the author. A hidden author is
+	 * not one of them; the caller decides what a hidden card means for its page.
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param int $actor_id  Actor.
+	 * @param int $author_id Author of the content.
+	 * @return WP_Error|null
+	 */
+	public static function standing_refusal( int $actor_id, int $author_id ): ?WP_Error {
+		if ( self::is_suspended( $actor_id ) ) {
+			return self::suspended();
+		}
+		$refusal = $author_id > 0 && $author_id !== $actor_id ? self::author_refusal( $actor_id, $author_id ) : null;
+		return null !== $refusal && 'forbidden' === $refusal->get_error_code() ? $refusal : null;
+	}
+
+	/**
+	 * The refusal for a suspended actor.
+	 *
+	 * @return WP_Error
+	 */
+	private static function suspended(): WP_Error {
+		return ModerationService::suspension_error(
+			__( 'Your account is suspended and cannot interact with content.', 'buddynext' )
+		);
 	}
 
 	/**

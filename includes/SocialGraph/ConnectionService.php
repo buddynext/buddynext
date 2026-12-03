@@ -1174,6 +1174,22 @@ class ConnectionService {
 	}
 
 	/**
+	 * Hash of the members hidden from a viewer, for mutual-list cache keys.
+	 *
+	 * Worked out once per viewer per request: a profile page asks for many pairs.
+	 * Keyed by the read-rule version, so a block or ban in the same request is seen.
+	 *
+	 * @param int $viewer_id Viewer.
+	 * @return string
+	 */
+	private function hidden_hash( int $viewer_id ): string {
+		static $memo = array();
+		$key         = $viewer_id . '.' . PrivacyService::rule_version();
+
+		return $memo[ $key ] ??= md5( implode( ',', buddynext_service( 'privacy' )->hidden_member_ids( $viewer_id ) ) );
+	}
+
+	/**
 	 * How many connections $user_a and $user_b have in common.
 	 *
 	 * The profile header renders a single "N mutual connections" number, and it used to get
@@ -1201,7 +1217,7 @@ class ConnectionService {
 		// block, suspension or shadow ban does not touch the connection versions.
 		$privacy   = buddynext_service( 'privacy' );
 		$hidden    = $privacy->hidden_members_where( 'ca.uid', $user_a );
-		$cache_key = "mutual_count_{$user_a}_{$user_b}_v" . CacheService::last_changed( self::CACHE_GROUP, "conn:{$user_a}" ) . '_' . CacheService::last_changed( self::CACHE_GROUP, "conn:{$user_b}" ) . '_h' . md5( implode( ',', $privacy->hidden_member_ids( $user_a ) ) );
+		$cache_key = "mutual_count_{$user_a}_{$user_b}_v" . CacheService::last_changed( self::CACHE_GROUP, "conn:{$user_a}" ) . '_' . CacheService::last_changed( self::CACHE_GROUP, "conn:{$user_b}" ) . '_h' . $this->hidden_hash( $user_a );
 		$cached    = wp_cache_get( $cache_key, self::CACHE_GROUP );
 		if ( false !== $cached ) {
 			return (int) $cached;
@@ -1275,7 +1291,7 @@ class ConnectionService {
 		// set is in the key: a block, suspension or shadow ban moves no connection version.
 		$privacy   = buddynext_service( 'privacy' );
 		$hidden    = $privacy->hidden_members_where( 'ca.uid', $user_a );
-		$cache_key = "mutual_{$user_a}_{$user_b}_{$limit}_v" . CacheService::last_changed( self::CACHE_GROUP, "conn:{$user_a}" ) . '_' . CacheService::last_changed( self::CACHE_GROUP, "conn:{$user_b}" ) . '_h' . md5( implode( ',', $privacy->hidden_member_ids( $user_a ) ) );
+		$cache_key = "mutual_{$user_a}_{$user_b}_{$limit}_v" . CacheService::last_changed( self::CACHE_GROUP, "conn:{$user_a}" ) . '_' . CacheService::last_changed( self::CACHE_GROUP, "conn:{$user_b}" ) . '_h' . $this->hidden_hash( $user_a );
 		$cached    = wp_cache_get( $cache_key, self::CACHE_GROUP );
 		if ( false !== $cached ) {
 			return array_map( 'intval', (array) $cached );

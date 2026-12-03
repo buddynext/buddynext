@@ -29,6 +29,13 @@ class PrivacyService {
 	private const META_PREFIX = 'bn_privacy_';
 
 	/**
+	 * Cache group of the read-rule version (rule_version()).
+	 *
+	 * @var string
+	 */
+	private const CACHE_GROUP = 'buddynext_privacy';
+
+	/**
 	 * Default preference values applied when no user meta is set.
 	 *
 	 * @var array<string, string>
@@ -77,6 +84,30 @@ class PrivacyService {
 	 * @var BlockService
 	 */
 	private BlockService $blocks;
+
+	/**
+	 * Version of the read rule: changes whenever who is hidden from whom may have
+	 * changed (a block, a suspension, a shadow ban, an approval hold). Caches of
+	 * hidden-aware lists put it in their key; ReadRuleListener bumps it.
+	 *
+	 * @since 1.3.1
+	 *
+	 * @return string
+	 */
+	public static function rule_version(): string {
+		return \BuddyNext\Core\CacheService::last_changed( self::CACHE_GROUP, 'read_rule' );
+	}
+
+	/**
+	 * Retire every cache keyed by rule_version(). One cache write.
+	 *
+	 * @since 1.3.1
+	 *
+	 * @return void
+	 */
+	public static function rule_changed(): void {
+		\BuddyNext\Core\CacheService::set_last_changed( self::CACHE_GROUP, 'read_rule' );
+	}
 
 	/**
 	 * Inject the social-graph services.

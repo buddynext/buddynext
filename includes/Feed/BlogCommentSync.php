@@ -88,6 +88,8 @@ class BlogCommentSync implements ListenerInterface {
 		add_action( 'buddynext_comment_updated', array( $this, 'sync_card_edit_to_post' ), 10, 1 );
 		add_action( 'buddynext_comment_deleted', array( $this, 'sync_card_delete_to_post' ), 10, 1 );
 		add_action( 'pre_get_comments', array( $this, 'hide_hidden_commenters' ) );
+		add_filter( 'comment_feed_where', array( $this, 'hide_hidden_commenters_in_feed' ), 10, 2 );
+		add_filter( 'rest_request_before_callbacks', array( $this, 'hide_hidden_comment_in_rest' ), 10, 3 );
 		wp_cache_add_non_persistent_groups( array( self::REQUEST_CACHE_GROUP ) );
 		add_filter( 'preprocess_comment', array( $this, 'unthread_hidden_parent' ) );
 		add_action( 'pre_comment_on_post', array( $this, 'mark_classic_submission' ) );
@@ -117,9 +119,7 @@ class BlogCommentSync implements ListenerInterface {
 	 * @return void
 	 */
 	public function hide_hidden_commenters( $query ): void {
-		static $has_card = array();
-
-		if ( ( is_admin() && ! wp_doing_ajax() ) || wp_doing_cron() || ( defined( 'WP_CLI' ) && WP_CLI ) || ! buddynext_is_community_site() || ! $this->sync_enabled() ) {
+		if ( ! $this->is_member_read() ) {
 			return;
 		}
 
@@ -129,25 +129,96 @@ class BlogCommentSync implements ListenerInterface {
 		}
 
 		$post_ids = array_values( array_unique( array_filter( array_map( 'intval', array_merge( array( $vars['post_id'] ?? 0 ), (array) ( $vars['post__in'] ?? array() ) ) ) ) ) );
-		if ( 1 === count( $post_ids ) && empty( $vars['post_parent'] ) ) {
-			// A page asks for one post's comments several times (list, count, pages).
-			$has_card[ $post_ids[0] ] ??= $this->card_id_for_post( $post_ids[0] ) > 0;
-			if ( ! $has_card[ $post_ids[0] ] ) {
-				return;
-			}
+		if ( 1 === count( $post_ids ) && empty( $vars['post_parent'] ) && ! $this->has_card( $post_ids[0] ) ) {
+			return;
 		}
 
+		$hidden = $this->hidden_commenters();
+		if ( array() !== $hidden ) {
+			$query->query_vars['author__not_in'] = array_values( array_unique( array_merge( array_map( 'intval', (array) ( $vars['author__not_in'] ?? array() ) ), $hidden ) ) );
+		}
+	}
+
+	/**
+	 * The comment feeds (/comments/feed/ and an article's own feed) build their
+	 * SQL without WP_Comment_Query, so they get the same rule here: an article's
+	 * feed when it has a card, the site-wide feed outright.
+	 *
+	 * @param string          $where WHERE clause.
+	 * @param \WP_Query|mixed $query The feed query.
+	 * @return string
+	 */
+	public function hide_hidden_commenters_in_feed( $where, $query ) {
+		global $wpdb;
+		if ( ! $this->is_member_read() ) {
+			return $where;
+		}
+		if ( $query instanceof \WP_Query && $query->is_singular() && ! $this->has_card( (int) ( $query->posts[0]->ID ?? 0 ) ) ) {
+			return $where;
+		}
+		$hidden = $this->hidden_commenters();
+		return array() === $hidden ? $where : $where . " AND {$wpdb->comments}.user_id NOT IN ( " . implode( ', ', array_map( 'intval', $hidden ) ) . ' )';
+	}
+
+	/**
+	 * /wp/v2/comments/<id> reads one comment by id (get_comment(), no query to
+	 * filter): a hidden member's comment on a carded article answers exactly as
+	 * an id that is not there, for every method.
+	 *
+	 * @param mixed            $response Response so far.
+	 * @param array            $handler  Route handler.
+	 * @param \WP_REST_Request $request  Request.
+	 * @return mixed
+	 */
+	public function hide_hidden_comment_in_rest( $response, $handler, $request ) {
+		if ( null !== $response || ! $request instanceof \WP_REST_Request || ! preg_match( '#^/wp/v2/comments/(\d+)$#', $request->get_route(), $m ) || ! $this->is_member_read() ) {
+			return $response;
+		}
+		$comment = get_comment( (int) $m[1] );
+		if ( ! $comment instanceof \WP_Comment || (int) $comment->user_id <= 0 || ! $this->has_card( (int) $comment->comment_post_ID )
+			|| ! buddynext_service( 'privacy' )->is_hidden_from( (int) $comment->user_id, get_current_user_id() ) ) {
+			return $response;
+		}
+		// Core's own answer for a missing comment id, so the two cannot be told apart.
+		return new \WP_Error( 'rest_comment_invalid_id', translate( 'Invalid comment ID.', 'default' ), array( 'status' => 404 ) ); // phpcs:ignore WordPress.WP.I18n.LowLevelTranslationFunction -- core's string, core's domain.
+	}
+
+	/**
+	 * Is this a member reading? Not the wp-admin moderation screens, cron or WP-CLI.
+	 *
+	 * @return bool
+	 */
+	private function is_member_read(): bool {
+		return ! ( is_admin() && ! wp_doing_ajax() ) && ! wp_doing_cron() && ! ( defined( 'WP_CLI' ) && WP_CLI )
+			&& buddynext_is_community_site() && $this->sync_enabled();
+	}
+
+	/**
+	 * Does this article have a card? Asked several times per page (list, count, feed).
+	 *
+	 * @param int $post_id Post.
+	 * @return bool
+	 */
+	private function has_card( int $post_id ): bool {
+		static $memo = array();
+
+		return $memo[ $post_id ] ??= $post_id > 0 && $this->card_id_for_post( $post_id ) > 0;
+	}
+
+	/**
+	 * Members hidden from the current viewer, worked out once per request.
+	 *
+	 * @return int[]
+	 */
+	private function hidden_commenters(): array {
 		$viewer = get_current_user_id();
-		// One request asks for comments many times (list, count, widgets): work the list out once.
 		// cache-ttl-only: a per-request memo in a non-persistent group, gone when the request ends.
 		$hidden = wp_cache_get( "hidden_commenters_{$viewer}", self::REQUEST_CACHE_GROUP );
 		if ( ! is_array( $hidden ) ) {
 			$hidden = buddynext_service( 'privacy' )->hidden_member_ids( $viewer );
 			wp_cache_set( "hidden_commenters_{$viewer}", $hidden, self::REQUEST_CACHE_GROUP );
 		}
-		if ( array() !== $hidden ) {
-			$query->query_vars['author__not_in'] = array_values( array_unique( array_merge( array_map( 'intval', (array) ( $vars['author__not_in'] ?? array() ) ), $hidden ) ) );
-		}
+		return $hidden;
 	}
 
 	/**
@@ -215,6 +286,12 @@ class BlogCommentSync implements ListenerInterface {
 		}
 
 		$refused = \BuddyNext\Moderation\InteractionGuard::check( $user_id, 'post', $card_id );
+		if ( is_wp_error( $refused ) && 'object_not_found' === $refused->get_error_code() ) {
+			// The card is hidden from this member (its author is), but the article is public:
+			// refusing would give the hidden state away and close its discussion. What still holds:
+			// the member's own suspension and a block with the author.
+			$refused = \BuddyNext\Moderation\InteractionGuard::standing_refusal( $user_id, (int) get_post_field( 'post_author', $post_id ) );
+		}
 		if ( is_wp_error( $refused ) ) {
 			return $refused;
 		}

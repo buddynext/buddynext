@@ -774,7 +774,8 @@ class MemberVisibilityContentMatrixTest extends WP_UnitTestCase {
 					),
 					true
 				);
-				$this->cell( $write_no, is_wp_error( $new ), "S:blog.comments.write {$cell}" );
+				// The article stays public when its author is hidden, so only a block refuses its discussion.
+				$this->cell( $blocked, is_wp_error( $new ), "S:blog.comments.write {$cell}" );
 
 				$this->cell( $read_no, is_wp_error( $moderation->report( $actor, 'comment', (int) $comment, $reason ) ), "S:report.comment {$cell}" );
 
@@ -1138,6 +1139,148 @@ class MemberVisibilityContentMatrixTest extends WP_UnitTestCase {
 		$this->cell( true, $ttl > 0 && $ttl <= 90, "S:space.roster ttl stops at expiry ({$ttl}s)" );
 
 		$wp_object_cache = $real;
+		$this->assertSame( array(), $this->misses, implode( "\n", $this->misses ) );
+	}
+
+	/**
+	 * The comment feeds and the single-comment REST read follow the read rule:
+	 * a hidden member's comment is left out of /comments/feed/ and the article's
+	 * own feed, and GET /wp/v2/comments/<id> answers as for an id that is not
+	 * there. Staff and the author still see it.
+	 *
+	 * Rows: S:blog.comments.feed, S:blog.comments.rest-single.
+	 *
+	 * @return void
+	 */
+	public function test_comment_feeds_and_single_rest_follow_the_read_rule(): void {
+		global $wpdb;
+		$shadow      = $this->member();
+		$talker      = $this->member();
+		$viewer      = $this->member();
+		$admin       = $this->member( 'administrator' );
+		[ $wp_post ] = $this->article( $this->member(), 'Feed piece' );
+		$said        = array();
+		foreach ( array( $shadow, $talker ) as $who ) {
+			$said[ $who ] = (int) wp_insert_comment(
+				array(
+					'comment_post_ID'  => $wp_post,
+					'comment_content'  => "Said by {$who}.",
+					'user_id'          => $who,
+					'comment_approved' => 1,
+				)
+			);
+		}
+		update_user_meta( $shadow, 'bn_shadow_banned', '1' );
+		$feed_authors = function ( string $url ): array {
+			$this->go_to( $url );
+			return array_map( static fn( $c ): int => (int) $c->user_id, (array) $GLOBALS['wp_query']->comments );
+		};
+		$single = function ( int $id, int $as ): string {
+			wp_set_current_user( $as );
+			$response = rest_do_request( new \WP_REST_Request( 'GET', '/wp/v2/comments/' . $id ) );
+			$data     = (array) $response->get_data();
+			return $response->get_status() . ' ' . ( $data['code'] ?? 'ok' ) . ' ' . ( $data['message'] ?? '' );
+		};
+
+		foreach ( array( 'viewer' => $viewer, 'admin' => $admin, 'author' => $shadow ) as $label => $as ) {
+			wp_set_current_user( $as );
+			$sees = 'viewer' !== $label;
+			$this->cell( $sees, in_array( $shadow, $feed_authors( home_url( '/?feed=comments-rss2' ) ), true ), "S:blog.comments.feed site {$label}" );
+			wp_set_current_user( $as );
+			$this->cell( $sees, in_array( $shadow, $feed_authors( home_url( "/?p={$wp_post}&feed=rss2" ) ), true ), "S:blog.comments.feed article {$label}" );
+			wp_set_current_user( $as );
+			$this->cell( true, in_array( $talker, $feed_authors( home_url( '/?feed=comments-rss2' ) ), true ), "S:blog.comments.feed site keeps others {$label}" );
+		}
+
+		$missing = (int) $wpdb->get_var( "SELECT MAX(comment_ID) FROM {$wpdb->comments}" ) + 1000;
+		$absent = $single( $missing, $viewer );
+		$this->cell( true, $absent === $single( $said[ $shadow ], $viewer ), 'S:blog.comments.rest-single viewer answers as missing' );
+		$this->cell( true, str_starts_with( $single( $said[ $shadow ], $admin ), '200' ), 'S:blog.comments.rest-single admin' );
+		$this->cell( true, str_starts_with( $single( $said[ $talker ], $viewer ), '200' ), 'S:blog.comments.rest-single others' );
+		$this->assertStringStartsWith( '404 rest_comment_invalid_id', $absent );
+
+		wp_set_current_user( 0 );
+		$this->assertSame( array(), $this->misses, implode( "\n", $this->misses ) );
+	}
+
+	/**
+	 * A member may discuss a public article whose author is hidden from them;
+	 * their own suspension and a block with the author still refuse.
+	 *
+	 * Row: S:blog.comments.write (hidden author).
+	 *
+	 * @return void
+	 */
+	public function test_hidden_authors_article_stays_open_to_discussion(): void {
+		$moderation  = buddynext_service( 'moderation' );
+		$admin       = $this->member( 'administrator' );
+		$shadow      = $this->member();
+		[ $wp_post ] = $this->article( $shadow, 'Hidden author piece' );
+		$moderation->shadow_ban( $shadow, $admin, 'spam' );
+		$comment = function ( int $as ): string {
+			$new = wp_new_comment(
+				array(
+					'comment_post_ID'      => $GLOBALS['bn_test_article'],
+					'comment_content'      => 'Thoughts ' . wp_generate_password( 6, false ) . '.',
+					'user_id'              => $as,
+					'comment_author'       => 'Member',
+					'comment_author_email' => "m{$as}@example.org",
+					'comment_author_url'   => '',
+				),
+				true
+			);
+			return is_wp_error( $new ) ? $new->get_error_code() : 'posted';
+		};
+		$GLOBALS['bn_test_article'] = $wp_post;
+		add_filter( 'wp_is_comment_flood', '__return_false', PHP_INT_MAX );
+
+		$this->cell( true, 'posted' === $comment( $this->member() ), 'S:blog.comments.write hidden author: member posts' );
+		$suspended = $this->member();
+		$moderation->suspend( $suspended, 'spam', 3, false, $admin );
+		$this->cell( true, 'posted' !== $comment( $suspended ), 'S:blog.comments.write hidden author: suspended member refused' );
+		$blocker = $this->member();
+		buddynext_service( 'blocks' )->block( $blocker, $shadow );
+		$this->cell( true, 'forbidden' === $comment( $blocker ), 'S:blog.comments.write hidden author: block refused as a block' );
+
+		remove_filter( 'wp_is_comment_flood', '__return_false', PHP_INT_MAX );
+		unset( $GLOBALS['bn_test_article'] );
+		$this->assertSame( array(), $this->misses, implode( "\n", $this->misses ) );
+	}
+
+	/**
+	 * A viewer's mutual counts work the hidden set out once per request, not
+	 * once per call, and a roster follows the approval hold.
+	 *
+	 * Rows: S:connections.mutual (cost), S:space.roster (hold).
+	 *
+	 * @return void
+	 */
+	public function test_mutual_memo_and_roster_hold(): void {
+		global $wpdb;
+		$connections = buddynext_service( 'connections' );
+		$viewer      = $this->member();
+		$first       = $this->member();
+		$second      = $this->member();
+		$connections->mutual_count( $viewer, $first );
+		$before = $wpdb->num_queries;
+		$connections->mutual_count( $viewer, $second );
+		$queries = $wpdb->num_queries - $before;
+		$this->cell( true, 1 === $queries, "S:connections.mutual cost ({$queries} queries for a fresh pair)" );
+
+		$members = buddynext_service( 'space_members' );
+		$owner   = $this->member();
+		$held    = $this->member();
+		$space   = buddynext_service( 'spaces' )->create( $owner, array( 'name' => 'Hold roster', 'slug' => 'hold-roster', 'type' => 'open' ) );
+		$this->assertIsInt( $space );
+		$this->assertTrue( $members->join( $space, $viewer ) );
+		$this->assertTrue( $members->join( $space, $held ) );
+		$listed = fn(): bool => in_array( $held, $this->ids( $members->get_members( $space, $viewer ), 'user_id' ), true );
+		$this->cell( true, $listed(), 'S:space.roster hold primed' );
+		update_user_meta( $held, 'bn_pending_approval', '1' );
+		$this->cell( false, $listed(), 'S:space.roster hold placed' );
+		delete_user_meta( $held, 'bn_pending_approval' );
+		$this->cell( true, $listed(), 'S:space.roster hold lifted' );
+
 		$this->assertSame( array(), $this->misses, implode( "\n", $this->misses ) );
 	}
 
