@@ -197,7 +197,7 @@ The full list of perks:
 
 > **Note:** The **All gated spaces** perk lets a subscriber into every space gated to a paid plan, regardless of which specific plan each space requires. To open only certain spaces, leave it off and use the **Spaces this plan unlocks** picker described below. See [Gated Spaces](02-gated-spaces.md).
 
-> **Note:** **Locked Profile Groups** lists the profile field groups a plan does *not* include. Leave it empty and every group is available.
+> **Note:** Under **Locked Profile Groups** each ticked group is included in the plan; untick a group to lock it for members on that plan. A locked group is hidden from other members on the profile and in member search. A new plan has every group ticked.
 
 > **Note:** There is no perk for the activity feed itself, and there will not be one. The feed is the community: a member on a plan with the feed switched off would land on the home page of your site with nothing to read and no way to fix it. That is a dead end, not a paywall. Every perk above leaves the member with the community still in front of them and a clear upgrade path. If an old plan of yours still has a saved Activity Feed value from an earlier release, it is simply ignored - nobody's feed is broken by it and there is nothing for you to clean up.
 
@@ -211,7 +211,7 @@ Each plan card on the Plans tab carries the controls you need:
 
 - Activate / Deactivate - flips a plan between Active and Inactive without editing it. Only Active plans show on the pricing page. Archived plans cannot be toggled this way; edit them to change status.
 - Edit - opens the full form to change name, description, pricing, status, sort order, and perks. The plan's identifier is fixed and shown read-only.
-- Delete - removes the plan permanently. Any active subscriptions on that plan end at the same time, so members lose access cleanly; cancelled and expired records are kept for your billing history. Deleting a plan does **not** stop billing at your payment provider, so cancel those memberships there first. The confirmation tells you how many members are on the plan.
+- Delete - removes the plan permanently. Every member on the plan loses access: their memberships end as if you had revoked each one, so the spaces, courses and perks that came with the plan go too. On a plan with many members this finishes in the background, and the plan shows as Archived until the last member is done. Cancelled and expired records are kept for your billing history. Deleting a plan does **not** stop billing at your payment provider, so cancel those memberships there first. The confirmation tells you how many members are on the plan.
 
 #### The four statuses
 
