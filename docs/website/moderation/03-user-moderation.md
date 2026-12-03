@@ -89,7 +89,7 @@ The full warn, strike, suspend, shadow-ban, and automatic-threshold system descr
 - A suspended member who had not finished onboarding is no longer sent to the onboarding wizard, so they reach the account status page to read the reason and appeal.
 - A suspended member no longer gets an error message on every page they open.
 - While suspended, the member earns no gamification points, badges or levels and is left off the leaderboard (needs WB Gamification 1.7.0 or later). Points earned before stay. See [Gamification](../engagement/01-gamification.md).
-- A suspended member's profile Media tab and its count show nothing, as their profile does. Site administrators still see it. (From 1.3.1 this applies only when the suspension hides their posts.)
+- A suspended member's profile Media tab and its count show nothing, as their profile does. Site administrators still see it. (From 1.3.1 the Media tab follows the member visibility rule: it is empty when a block exists either way, when a suspension hides the member's posts, or when the member is shadow-banned. Moderators and administrators still see it, and a plain suspension hides nothing.)
 
 ## Related
 

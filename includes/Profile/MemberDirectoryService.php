@@ -1006,8 +1006,9 @@ class MemberDirectoryService {
 	/**
 	 * Build the directory WHERE-injection fragment for the server-rendered page
 	 * (templates/directory/members.php). Returns the SAME exclusion + filter logic
-	 * list_members() applies — suspended/shadowban/dir-optout NOT EXISTS, the
-	 * bidirectional block exclusion, the member-type filter (indexed
+	 * list_members() applies — exclusion_clauses() (members hidden from the viewer by
+	 * the read rule: a block either way, a hide-posts suspension or a shadow ban, none
+	 * for staff; held accounts; directory opt-out), the member-type filter (indexed
 	 * bn_member_type_assignments, NOT a usermeta value scan), and the online filter
 	 * (indexed bn_presence EXISTS) — as correlated subqueries, never as a
 	 * materialised IN / NOT IN id list. The SSR injects the prepared fragment via a
