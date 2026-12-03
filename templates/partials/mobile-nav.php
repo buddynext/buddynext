@@ -47,9 +47,19 @@ if ( ! isset( $bn_unread_notifs ) ) {
 //
 // Membership is now decided per SLOT below (Create / Alerts / Profile need an
 // account; Feed / Spaces do not), which is the level the distinction actually
-// belongs at. The `--bn-mobile-nav-clearance` padding in bn-shell.css was
-// already applied for guests, so this also removes the band of dead space that
-// was being reserved for a bar that never rendered.
+// belongs at.
+
+// The bar is fixed over the bottom of the viewport. Reserve its height once at the
+// very end of the document, after the theme's footer, whatever markup that footer
+// uses. Hub pages render this partial before get_footer(); the Jetonomy bridge
+// renders it inside wp_footer, where a later priority still runs.
+add_action(
+	'wp_footer',
+	static function (): void {
+		echo '<div class="bn-mobile-nav-spacer" aria-hidden="true"></div>';
+	},
+	PHP_INT_MAX
+);
 ?>
 	<?php
 	// Curated 5-slot bottom bar. Kept data-driven so Settings → Navigation

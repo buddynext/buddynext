@@ -1487,7 +1487,23 @@ button.bn-toast__action:hover {
 .bn-mobile-nav {
 	display: none; /* Hidden on desktop */
 }
+/*
+ * The bar is fixed over the bottom of the viewport, so the page reserves its height
+ * ONCE, at the very end of the document: templates/partials/mobile-nav.php prints
+ * this spacer on wp_footer, after the theme's footer, on every theme. It replaced a
+ * guess at theme footer markup (`> footer`, `.site-footer`, `#colophon`) that missed
+ * Divi's Theme Builder footer and block-theme footers, plus a second clearance on
+ * .bn-app__main that only padded the column above the footer. An element, not
+ * body padding: Reign sets `body { height: 100vh }`, which absorbs body padding.
+ */
+.bn-mobile-nav-spacer {
+	display: none;
+}
 @media (max-width: 768px) {
+	.bn-mobile-nav-spacer {
+		display: block;
+		block-size: calc(var(--bn-mobile-nav-h, 60px) + var(--bn-s4));
+	}
 	.bn-mobile-nav {
 		display: flex;
 		position: fixed;
@@ -1676,22 +1692,17 @@ button.bn-toast__action:hover {
 		from { transform: translateY(100%); }
 		to   { transform: translateY(0); }
 	}
-	/* Add bottom padding to page content so it doesn't hide behind the nav */
-	.bn-hub-shell,
-	.bn-profile-container { padding-bottom: 72px; }
 }
 
 /* ── The bar on Jetonomy pages (JetonomyBridge::maybe_add_mobile_bar) ─────
-   Jetonomy renders no bar under BuddyNext, so the forum gets ours. The
-   forum's content clears it, Jetonomy's floating Reply button (which sits
+   Jetonomy renders no bar under BuddyNext, so the forum gets ours. The page
+   clears it through the same end-of-document spacer as every hub
+   (.bn-mobile-nav-spacer), Jetonomy's floating Reply button (which sits
    where the bar goes) is hidden because the inline Reply stays, and the bar
    slides away while a composer or field has focus (the phone keyboard is
    up), then returns on blur. Scoped to .jt-app + :has(.bn-mobile-nav) so no
    other page changes. */
 @media (max-width: 768px) {
-	body:has(.bn-mobile-nav) .jt-app {
-		padding-block-end: calc(var(--bn-mobile-nav-h, 60px) + var(--bn-s4));
-	}
 	body:has(.bn-mobile-nav) .jt-app a.jt-reply-fab {
 		display: none;
 	}
