@@ -817,6 +817,7 @@ class MemberVisibilityContentMatrixTest extends WP_UnitTestCase {
 				)
 			);
 			$this->apply_state( $state, $author, $viewer );
+			wp_cache_flush_group( 'buddynext_request' ); // Each state is read as a new request.
 
 			foreach ( self::VIEWERS as $who ) {
 				$viewer_id = match ( $who ) {
@@ -933,6 +934,18 @@ class MemberVisibilityContentMatrixTest extends WP_UnitTestCase {
 		$request->set_param( 'post', array( $wp_post ) );
 		$rest = array_map( static fn( $c ): int => (int) $c['id'], (array) rest_do_request( $request )->get_data() );
 		$this->cell( false, in_array( $comment, $rest, true ), 'S:blog.comments.read REST /wp/v2/comments' );
+
+		// The viewer's hidden list is worked out once per request: a repeat read is all cache.
+		global $wpdb;
+		$listed( array( 'post__in' => array( $wp_post ) ) );
+		$before = $wpdb->num_queries;
+		$listed( array( 'post__in' => array( $wp_post ) ) );
+		$this->cell( true, $before === $wpdb->num_queries, 'S:blog.comments.read repeat read runs no query' );
+
+		// A cron job reads as nobody in particular; it is not a member's read.
+		add_filter( 'wp_doing_cron', '__return_true' );
+		$this->cell( true, $listed( array( 'post_id' => $wp_post, 'orderby' => 'comment_ID' ) ), 'S:blog.comments.read cron lists everyone' );
+		remove_filter( 'wp_doing_cron', '__return_true' );
 
 		wp_set_current_user( 0 );
 		$this->assertSame( array(), $this->misses, implode( "\n", $this->misses ) );

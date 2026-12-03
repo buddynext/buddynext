@@ -36,6 +36,11 @@ use BuddyNext\Contracts\ListenerInterface;
 class BlogCommentSync implements ListenerInterface {
 
 	/**
+	 * Non-persistent cache group: a per-request memo, never shared across requests.
+	 */
+	private const REQUEST_CACHE_GROUP = 'buddynext_request';
+
+	/**
 	 * Re-entrancy guard.
 	 *
 	 * Each direction of the sync fires the hook the OTHER direction listens on:
@@ -75,6 +80,7 @@ class BlogCommentSync implements ListenerInterface {
 		add_action( 'buddynext_comment_updated', array( $this, 'sync_card_edit_to_post' ), 10, 1 );
 		add_action( 'buddynext_comment_deleted', array( $this, 'sync_card_delete_to_post' ), 10, 1 );
 		add_action( 'pre_get_comments', array( $this, 'hide_hidden_commenters' ) );
+		wp_cache_add_non_persistent_groups( array( self::REQUEST_CACHE_GROUP ) );
 		add_filter( 'preprocess_comment', array( $this, 'unthread_hidden_parent' ) );
 		add_filter( 'pre_comment_approved', array( $this, 'guard_post_comment' ), 10, 2 );
 	}
@@ -91,7 +97,12 @@ class BlogCommentSync implements ListenerInterface {
 	 * outright: checking each post's card would cost more than the filter.
 	 *
 	 * Set as author__not_in, a query var, so WordPress's comment-query cache is
-	 * keyed by it and one viewer's list is never served to another.
+	 * keyed by it and one viewer's list is never served to another. Cron and
+	 * WP-CLI are not a member reading, so they are left alone.
+	 *
+	 * shortcut: the viewer's hidden list goes inline into the SQL and the cache
+	 * key, sized by their blocks plus the site's hidden members; switch to a
+	 * comments_clauses subquery (the NOT IN form) if a site hides thousands.
 	 *
 	 * @param \WP_Comment_Query $query The query, before it runs.
 	 * @return void
@@ -99,7 +110,7 @@ class BlogCommentSync implements ListenerInterface {
 	public function hide_hidden_commenters( $query ): void {
 		static $has_card = array();
 
-		if ( ( is_admin() && ! wp_doing_ajax() ) || ! buddynext_is_community_site() || ! $this->sync_enabled() ) {
+		if ( ( is_admin() && ! wp_doing_ajax() ) || wp_doing_cron() || ( defined( 'WP_CLI' ) && WP_CLI ) || ! buddynext_is_community_site() || ! $this->sync_enabled() ) {
 			return;
 		}
 
@@ -117,7 +128,14 @@ class BlogCommentSync implements ListenerInterface {
 			}
 		}
 
-		$hidden = buddynext_service( 'privacy' )->hidden_member_ids( get_current_user_id() );
+		$viewer = get_current_user_id();
+		// One request asks for comments many times (list, count, widgets): work the list out once.
+		// cache-ttl-only: a per-request memo in a non-persistent group, gone when the request ends.
+		$hidden = wp_cache_get( "hidden_commenters_{$viewer}", self::REQUEST_CACHE_GROUP );
+		if ( ! is_array( $hidden ) ) {
+			$hidden = buddynext_service( 'privacy' )->hidden_member_ids( $viewer );
+			wp_cache_set( "hidden_commenters_{$viewer}", $hidden, self::REQUEST_CACHE_GROUP );
+		}
 		if ( array() !== $hidden ) {
 			$query->query_vars['author__not_in'] = array_values( array_unique( array_merge( array_map( 'intval', (array) ( $vars['author__not_in'] ?? array() ) ), $hidden ) ) );
 		}
