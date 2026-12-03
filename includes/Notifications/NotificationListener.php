@@ -882,7 +882,8 @@ class NotificationListener implements ListenerInterface {
 		$author_id     = (int) ( $args['author_id'] ?? 0 );
 		$after_user_id = max( 0, (int) ( $args['after_user_id'] ?? 0 ) );
 
-		if ( 0 === $post_id || 0 === $space_id ) {
+		// A post gone or held since this page was queued ends the chain here.
+		if ( 0 === $post_id || 0 === $space_id || ! self::post_is_published( $post_id ) ) {
 			return;
 		}
 
@@ -1030,7 +1031,8 @@ class NotificationListener implements ListenerInterface {
 		$space_id      = (int) ( $args['space_id'] ?? 0 );
 		$after_user_id = max( 0, (int) ( $args['after_user_id'] ?? 0 ) );
 
-		if ( 0 === $post_id ) {
+		// An announcement gone or held since this page was queued ends the chain here.
+		if ( 0 === $post_id || ! self::post_is_published( $post_id ) ) {
 			return;
 		}
 
@@ -1175,6 +1177,14 @@ class NotificationListener implements ListenerInterface {
 	 * @return array{count:int,last_user_id:int}
 	 */
 	private function fan_out_announcement_batch( int $post_id, int $author_id, int $space_id, int $after_user_id, int $limit ): array {
+		// Deleted, held or unpublished since it was queued: no bell, no email, and the pager stops.
+		if ( ! self::post_is_published( $post_id ) ) {
+			return array(
+				'count'        => 0,
+				'last_user_id' => $after_user_id,
+			);
+		}
+
 		$page          = $this->announcement_page( $space_id, $author_id, $after_user_id, $limit );
 		$fetched_count = $page['count'];
 		$last_user_id  = $page['last_user_id'];
@@ -1549,6 +1559,14 @@ class NotificationListener implements ListenerInterface {
 	private function fan_out_space_post_batch( int $post_id, int $space_id, int $author_id, int $after_user_id, int $limit ): array {
 		global $wpdb;
 
+		// Deleted, held or unpublished since it was queued: no bell, no email, and the pager stops.
+		if ( ! self::post_is_published( $post_id ) ) {
+			return array(
+				'count'        => 0,
+				'last_user_id' => $after_user_id,
+			);
+		}
+
 		$page          = $this->space_post_page( $post_id, $space_id, $author_id, $after_user_id, $limit );
 		$fetched_count = $page['count'];
 		$last_user_id  = $page['last_user_id'];
@@ -1853,6 +1871,11 @@ class NotificationListener implements ListenerInterface {
 			return;
 		}
 
+		// The email stage runs later than the bell; the post may be gone or held by now.
+		if ( ! self::post_is_published( $post_id ) ) {
+			return;
+		}
+
 		// The email says where and what: the space, the author and a short excerpt.
 		// Without them the template's {{notification_message}} rendered empty.
 		$space   = $space_id > 0 ? ( new \BuddyNext\Spaces\SpaceService() )->get( $space_id ) : null;
@@ -1886,6 +1909,20 @@ class NotificationListener implements ListenerInterface {
 			// inline here rather than spawning one sub-action per recipient.
 			$sender->send( (int) $member_id, $type, $data, false );
 		}
+	}
+
+	/**
+	 * Whether a post is still live. Every background stage of a post's fan-out re-reads
+	 * this, because the author or a moderator can delete or hold the post between the
+	 * moment a job is queued and the moment it runs.
+	 *
+	 * @param int $post_id Post ID.
+	 * @return bool
+	 */
+	private static function post_is_published( int $post_id ): bool {
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- one primary-key read per page, and it must see the live row.
+		return 'published' === $wpdb->get_var( $wpdb->prepare( "SELECT status FROM {$wpdb->prefix}bn_posts WHERE id = %d", $post_id ) );
 	}
 
 	/**

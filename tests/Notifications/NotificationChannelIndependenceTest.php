@@ -285,7 +285,7 @@ class NotificationChannelIndependenceTest extends WP_UnitTestCase {
 
 		$listener = ( new \ReflectionClass( NotificationListener::class ) )->newInstanceWithoutConstructor();
 		$batch    = new \ReflectionMethod( NotificationListener::class, 'fan_out_space_post_batch' );
-		$batch->invoke( $listener, 777, $space_id, $this->sender, 0, 50 );
+		$batch->invoke( $listener, $this->published_post( $space_id ), $space_id, $this->sender, 0, 50 );
 
 		$hidden = $wpdb->get_row(
 			$wpdb->prepare( "SELECT in_app FROM {$wpdb->prefix}bn_notifications WHERE recipient_id = %d AND type = 'bn.space_new_post'", $this->member ),
@@ -320,10 +320,30 @@ class NotificationChannelIndependenceTest extends WP_UnitTestCase {
 
 		$listener = ( new \ReflectionClass( NotificationListener::class ) )->newInstanceWithoutConstructor();
 		$batch    = new \ReflectionMethod( NotificationListener::class, 'fan_out_announcement_batch' );
-		$batch->invoke( $listener, 778, $this->sender, $space_id, 0, 50 );
+		$batch->invoke( $listener, $this->published_post( $space_id ), $this->sender, $space_id, 0, 50 );
 
 		$this->assertSame( 0, $this->notifications->unread_count( $this->member ) );
 		$this->assertSame( 1, $this->notifications->unread_count( $bell_on ) );
 		$this->assertCount( 2, $this->fired );
+	}
+
+	/**
+	 * A live post in the space: the fan-out stages run only for a published post.
+	 *
+	 * @param int $space_id Space ID.
+	 * @return int
+	 */
+	private function published_post( int $space_id ): int {
+		global $wpdb;
+		$wpdb->insert(
+			$wpdb->prefix . 'bn_posts',
+			array(
+				'user_id'  => $this->sender,
+				'space_id' => $space_id,
+				'content'  => 'Live post',
+				'status'   => 'published',
+			)
+		);
+		return (int) $wpdb->insert_id;
 	}
 }
