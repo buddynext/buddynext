@@ -432,8 +432,10 @@ class GamificationBridge {
 	 * Whether a viewer may see a member's points, rank and level.
 	 *
 	 * The member's "Show my level and points on my profile" choice (WB Gamification, Settings > My preferences)
-	 * decides it: switched off, only the member sees them. The profile privacy answer in can_view_standing()
-	 * still applies first. Badges and kudos are not points, so they follow can_view_standing() alone.
+	 * decides it: switched off, only the member (and an administrator) sees them. Gamification 1.7.1+ answers
+	 * that through wb_gam_can_view_standing(), which BuddyNext asks; older versions are read directly. The
+	 * profile privacy answer in can_view_standing() still applies first. Badges and kudos are not points, so
+	 * they follow can_view_standing() alone.
 	 *
 	 * @since 1.3.0
 	 *
@@ -446,8 +448,16 @@ class GamificationBridge {
 		if ( ! self::can_view_standing( $member_id, $viewer_id ) ) {
 			return false;
 		}
-		// Moderation needs the level, so an administrator or moderator keeps seeing it; the member's choice hides it from everyone else.
-		if ( $viewer_id === $member_id || ! class_exists( '\\WBGam\\Engine\\MemberPrefs' ) || buddynext_service( 'roles' )->can_moderate_site( $viewer_id ) ) {
+		if ( $viewer_id === $member_id ) {
+			return true;
+		}
+		// Gamification owns the rule (1.7.1+). Its function answers for the current viewer only, so another
+		// viewer falls through to the preference read below.
+		if ( function_exists( 'wb_gam_can_view_standing' ) && get_current_user_id() === $viewer_id ) {
+			return (bool) wb_gam_can_view_standing( $member_id );
+		}
+		// Older Gamification: an administrator or moderator keeps seeing it; the member's choice hides it from everyone else.
+		if ( ! class_exists( '\\WBGam\\Engine\\MemberPrefs' ) || buddynext_service( 'roles' )->can_moderate_site( $viewer_id ) ) {
 			return true;
 		}
 
