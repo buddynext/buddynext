@@ -490,8 +490,8 @@ class MemberEditForm {
 						<p class="bn-edit-hint">
 							<?php
 							printf(
-								/* translators: %s: the default profile URL slug, based on the username. */
-								esc_html__( 'Leave blank to use the default, based on the username (%s). Must be unique.', 'buddynext' ),
+								/* translators: %s: the default profile URL slug. */
+								esc_html__( 'Leave blank to use the default (%s). Must be unique.', 'buddynext' ),
 								esc_html( \BuddyNext\Profile\Handle::default_for( $wp_user ) )
 							);
 							?>

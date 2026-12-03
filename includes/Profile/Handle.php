@@ -604,15 +604,114 @@ final class Handle {
 	 * URL-safe the way WordPress makes a nicename, or user-{id} when nothing of
 	 * the username survives (a username in a non-Latin script).
 	 *
+	 * A username that is an email address is never used: core would publish
+	 * jane-doeexample-com in every profile URL and mention, which is the address.
+	 * Such a member gets their display name, then first and last name, then
+	 * user-{id} - and no candidate that is itself the address or its local part
+	 * (core copies the login into display_name when no name is given).
+	 *
 	 * @since 1.3.0
+	 * @since 1.3.1 Email usernames get a name-based handle.
 	 *
 	 * @param \WP_User $user Member.
 	 * @return string
 	 */
 	public static function default_for( \WP_User $user ): string {
-		// The way core derives a nicename: strict ASCII username, then a slug.
-		$safe = sanitize_title( sanitize_user( mb_substr( (string) $user->user_login, 0, 50 ), true ) );
-		return true === self::validate( $safe ) ? $safe : 'user-' . (int) $user->ID;
+		$login = (string) $user->user_login;
+		if ( ! is_email( $login ) ) {
+			// The way core derives a nicename: strict ASCII username, then a slug.
+			$safe = sanitize_title( sanitize_user( mb_substr( $login, 0, 50 ), true ) );
+			return true === self::validate( $safe ) ? $safe : 'user-' . (int) $user->ID;
+		}
+
+		$user_id = (int) $user->ID;
+		$names   = array(
+			(string) $user->display_name,
+			trim( get_user_meta( $user_id, 'first_name', true ) . ' ' . get_user_meta( $user_id, 'last_name', true ) ),
+		);
+		foreach ( $names as $name ) {
+			if ( str_contains( $name, '@' ) ) {
+				continue;
+			}
+			$base = trim( substr( sanitize_title( sanitize_user( $name, true ) ), 0, self::MAX_LENGTH - 4 ), '-' );
+			if ( true !== self::validate( $base ) || self::is_email_derived( $base, $login, (string) $user->user_email ) ) {
+				continue;
+			}
+			// shortcut: tries -2 to -20 only; a twenty-first same-name member gets user-{id}.
+			for ( $n = 1; $n <= 20; $n++ ) {
+				$candidate = 1 === $n ? $base : $base . '-' . $n;
+				if ( \BuddyNext\Core\PageRouter::is_slug_available( $candidate, $user_id ) ) {
+					return $candidate;
+				}
+			}
+		}
+
+		return 'user-' . $user_id;
+	}
+
+	/**
+	 * Whether a handle was built from the member's email address.
+	 *
+	 * True for a handle holding an `@`, and for the slug core makes of the address
+	 * (or, when the username is an address, of the username and its local part),
+	 * with or without core's -2 de-duplication suffix. The local part counts only
+	 * when the username is an email: a username like `bob` is the member's own
+	 * choice even when their address happens to start the same way.
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param string $handle Handle to test.
+	 * @param string $login  The member's username.
+	 * @param string $email  The member's email address.
+	 * @return bool
+	 */
+	public static function is_email_derived( string $handle, string $login, string $email ): bool {
+		if ( '' === $handle ) {
+			return false;
+		}
+		if ( str_contains( $handle, '@' ) ) {
+			return true;
+		}
+
+		$sources = array( $email );
+		if ( is_email( $login ) ) {
+			$sources[] = $login;
+			$sources[] = (string) strstr( $login, '@', true );
+		}
+		$unsuffixed = (string) preg_replace( '/-\d+\z/', '', $handle );
+		foreach ( $sources as $source ) {
+			$slug = '' === $source ? '' : sanitize_title( mb_substr( $source, 0, 50 ) );
+			if ( '' !== $slug && ( $slug === $handle || $slug === $unsuffixed ) ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * Give a new account with an email username its name-based default handle.
+	 *
+	 * Runs first on `user_register`, so no listener (welcome email, search index)
+	 * sees the address-shaped nicename core wrote. Goes through reset(), the same
+	 * write as the upgrade step. The address-shaped value is then dropped from the
+	 * history: it was never shown anywhere, and keeping it would let anyone test an
+	 * address for membership at /members/<address-slug>/.
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param int $user_id New member.
+	 * @return void
+	 */
+	public static function on_user_register( int $user_id ): void {
+		$user = get_userdata( $user_id );
+		if ( ! $user instanceof \WP_User
+			|| '' !== (string) get_user_meta( $user_id, 'bn_profile_slug', true )
+			|| ! self::is_email_derived( (string) $user->user_nicename, (string) $user->user_login, (string) $user->user_email ) ) {
+			return;
+		}
+		if ( true === self::reset( $user_id ) ) {
+			delete_user_meta( $user_id, self::HISTORY_META );
+		}
 	}
 
 	/**

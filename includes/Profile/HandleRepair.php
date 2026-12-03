@@ -30,6 +30,13 @@ final class HandleRepair {
 	private const CHUNK = 500;
 
 	/**
+	 * Most renames per upgrade batch. Each rename checks the handle history (a
+	 * LIKE over every member's history, ~50 ms at 100k members), so a batch of
+	 * fully email-shaped members stops here and the next batch resumes after it.
+	 */
+	private const RENAME_BATCH = 50;
+
+	/**
 	 * Transient the Members screen caches the count in.
 	 */
 	public const COUNT_CACHE = 'bn_unmentionable_handles';
@@ -288,6 +295,86 @@ final class HandleRepair {
 			'changes'    => $changes,
 			'skips'      => $skips,
 		);
+	}
+
+	/**
+	 * Move one batch of members off a handle built from their email address.
+	 *
+	 * Only members who never chose a handle: a handle a member set is kept in
+	 * bn_profile_slug (Handle::set() writes it, Handle::reset() removes it), so an
+	 * empty value means the handle is still the default core derived from the
+	 * login. Each rename is Handle::reset(), which keeps the old handle in the
+	 * history so old links and mentions still reach the member.
+	 *
+	 * Keyset over wp_users.ID: at most CHUNK rows scanned and RENAME_BATCH renamed
+	 * per call, so the upgrade job holds at any member count (measured: the scan is
+	 * ~2 ms per batch at 100k members; see UserCleanupListener::on_repair_leftovers()).
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param int  $after_id Keyset cursor: the last user id already scanned.
+	 * @param bool $dry_run  Report only.
+	 * @return array{last:int,changes:array<int,array{id:int,from:string,to:string}>,skips:array<int,array{id:int,from:string,reason:string}>}
+	 *               `last` is 0 when nothing was left to scan.
+	 */
+	public function rename_email_shaped( int $after_id, bool $dry_run = false ): array {
+		global $wpdb;
+
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$rows = (array) $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT u.ID, u.user_login, u.user_email, u.user_nicename
+				 FROM {$wpdb->users} u
+				 LEFT JOIN {$wpdb->usermeta} m ON m.user_id = u.ID AND m.meta_key = %s
+				 WHERE u.ID > %d AND ( m.meta_value IS NULL OR m.meta_value = '' )
+				 ORDER BY u.ID ASC LIMIT %d",
+				'bn_profile_slug',
+				$after_id,
+				self::CHUNK
+			),
+			ARRAY_A
+		);
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+
+		$out = array(
+			'last'    => 0,
+			'changes' => array(),
+			'skips'   => array(),
+		);
+		foreach ( $rows as $row ) {
+			$user_id     = (int) $row['ID'];
+			$from        = (string) $row['user_nicename'];
+			$out['last'] = $user_id;
+			if ( ! Handle::is_email_derived( $from, (string) $row['user_login'], (string) $row['user_email'] ) ) {
+				continue;
+			}
+
+			$user = get_userdata( $user_id );
+			$to   = $user instanceof \WP_User ? Handle::default_for( $user ) : '';
+			if ( '' === $to || $to === $from ) {
+				continue;
+			}
+
+			$result = $dry_run ? true : Handle::reset( $user_id );
+			if ( is_wp_error( $result ) ) {
+				$out['skips'][] = array(
+					'id'     => $user_id,
+					'from'   => $from,
+					'reason' => $result->get_error_message(),
+				);
+				continue;
+			}
+			$out['changes'][] = array(
+				'id'   => $user_id,
+				'from' => $from,
+				'to'   => $to,
+			);
+			if ( count( $out['changes'] ) >= self::RENAME_BATCH ) {
+				break;
+			}
+		}
+
+		return $out;
 	}
 
 	/**

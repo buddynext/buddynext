@@ -223,12 +223,13 @@ Finds and repairs member handles (`user_nicename`) that fall outside the mention
 | Subcommand | What it does |
 |---|---|
 | `check` | List members whose handle cannot be mentioned, with the nicename the repair would write. |
-| `repair` | Normalise unmentionable handles to what WordPress itself would have written. Dry-run by default (rewrites profile URLs); pass `--yes` to apply, or `--dry-run` to force a dry run. |
+| `repair` | Normalise unmentionable handles to what WordPress itself would have written. Dry-run by default (rewrites profile URLs); pass `--yes` to apply, or `--dry-run` to force a dry run. With `--email-shaped`, instead move members whose default handle was built from an email username to a name-based one (the same step the 1.3.1 upgrade runs in the background); handles members chose are left alone and old handles keep resolving. |
 | `reconcile` | Fix members with two divergent identities (handle vs. nicename). `--prefer=<handle\|nicename>` (default `handle`) picks which one survives. Dry-run by default; pass `--yes` to apply. |
 
 ```bash
 wp buddynext handles check
 wp buddynext handles repair --yes
+wp buddynext handles repair --email-shaped --yes
 wp buddynext handles reconcile --prefer=nicename --yes
 ```
 

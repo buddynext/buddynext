@@ -64,6 +64,7 @@ The handle is the string a member types after `@` to mention someone. It is Word
 | `Handle::resolve( string $handle )` | The `WP_User` a handle belongs to (custom slug, then `user-{id}`, then nicename, then login), or `null`. |
 | `Handle::current( int $user_id )` | The handle the member is using now. |
 | `Handle::set( int $user_id, string $handle )` | Change a handle, `true` or `WP_Error`. |
+| `Handle::default_for( WP_User $user )` | The handle a member gets when they have not chosen one: the username as a slug, or, when the username is an email address, the display name, then first and last name, then `user-{id}` (never the address or its local part). |
 
 ### Shaping member handles and profile URLs
 

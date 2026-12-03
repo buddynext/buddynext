@@ -518,7 +518,8 @@ class Installer {
 	 *  79: the 1.3.1 data steps. Open reports on posts and comments already removed
 	 *      are resolved once as the system (card 10556665592); replies orphaned by
 	 *      earlier member deletes move to the top level and dead member-type slugs
-	 *      leave Space auto-join filters (card 10570367781). Data only; no table
+	 *      leave Space auto-join filters (card 10570367781); default handles built
+	 *      from an email username become name-based (card 10553074955). Data only; no table
 	 *      change. Every 1.3.1 upgrade step gates on 79.
 	 */
 	private const SCHEMA_VERSION = 79;
@@ -1738,7 +1739,9 @@ class Installer {
 	 * Before 1.3.1 deleting a member hard-deleted their comments, hiding other
 	 * members' replies under them, and renaming or deleting a member type left its
 	 * slug in Space auto-join filters, and a deleted voter's poll votes stayed
-	 * counted. Batched in Action Scheduler; see
+	 * counted. Members whose default handle was built from an email username
+	 * move to a name-based one, old handle kept in the history (card
+	 * 10553074955). Batched in Action Scheduler; see
 	 * UserCleanupListener::on_repair_leftovers() (card 10570367781).
 	 *
 	 * @since 1.3.1
@@ -1753,6 +1756,7 @@ class Installer {
 		\BuddyNext\SocialGraph\UserCleanupListener::queue_leftovers( 'replies', 0 );
 		\BuddyNext\SocialGraph\UserCleanupListener::queue_leftovers( 'auto_join', 0 );
 		\BuddyNext\SocialGraph\UserCleanupListener::queue_leftovers( 'polls', 0 );
+		\BuddyNext\SocialGraph\UserCleanupListener::queue_leftovers( 'handles', 0 );
 	}
 
 	/**

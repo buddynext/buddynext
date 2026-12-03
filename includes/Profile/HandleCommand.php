@@ -94,10 +94,16 @@ class HandleCommand {
 	 * : Report only. Implied when --yes is absent; accepted so an explicit
 	 * dry run reads clearly in a script.
 	 *
+	 * [--email-shaped]
+	 * : Instead, move members whose default handle was built from their email
+	 * username to a name-based one (the 1.3.1 upgrade step, run now). Handles a
+	 * member chose are left alone; old handles keep resolving.
+	 *
 	 * ## EXAMPLES
 	 *
 	 *     wp buddynext handles repair
 	 *     wp buddynext handles repair --yes
+	 *     wp buddynext handles repair --email-shaped --yes
 	 *
 	 * @param array $args       Positional args (unused — WP-CLI signature).
 	 * @param array $assoc_args Associative args.
@@ -110,6 +116,24 @@ class HandleCommand {
 		$dry_run = ! isset( $assoc_args['yes'] ) || isset( $assoc_args['dry-run'] );
 
 		$repair = new HandleRepair();
+
+		if ( isset( $assoc_args['email-shaped'] ) ) {
+			$done  = 0;
+			$after = 0;
+			do {
+				$batch = $repair->rename_email_shaped( $after, $dry_run );
+				$after = $batch['last'];
+				foreach ( $batch['changes'] as $change ) {
+					WP_CLI::log( sprintf( '  %s %d: %s -> %s', $dry_run ? 'would rename' : 'renamed', $change['id'], $change['from'], $change['to'] ) );
+					++$done;
+				}
+				foreach ( $batch['skips'] as $skip ) {
+					WP_CLI::warning( sprintf( 'User %d (%s): %s', $skip['id'], $skip['from'], $skip['reason'] ) );
+				}
+			} while ( $after > 0 );
+			WP_CLI::success( sprintf( '%s %d email-shaped handle(s).', $dry_run ? 'Would rename' : 'Renamed', $done ) );
+			return;
+		}
 
 		if ( empty( $repair->find_unsafe( 1 ) ) ) {
 			WP_CLI::success( 'Every member handle can be mentioned. Nothing to repair.' );

@@ -467,6 +467,9 @@ class Plugin {
 		// differs (a dot becomes a hyphen) - see Handle::authenticate().
 		add_filter( 'authenticate', array( \BuddyNext\Profile\Handle::class, 'authenticate' ), 25, 3 );
 
+		// An email username never becomes the public @handle - see Handle::on_user_register().
+		add_action( 'user_register', array( \BuddyNext\Profile\Handle::class, 'on_user_register' ), 0 );
+
 		// Approval-mode gate: block sign-in for accounts awaiting administrator
 		// approval (set during registration when buddynext_reg_mode = 'approval').
 		// Binds to the password chain AND to application passwords, which reach
