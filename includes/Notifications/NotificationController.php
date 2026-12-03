@@ -350,10 +350,10 @@ class NotificationController extends BaseRestController {
 	}
 
 	/**
-	 * Mark a single notification as read.
+	 * Mark a notification read, with the unread rows grouped with it.
 	 *
 	 * @param WP_REST_Request $request Incoming request.
-	 * @return WP_REST_Response|WP_Error
+	 * @return WP_REST_Response|WP_Error 200 { read: <rows marked read> } or a 403 WP_Error.
 	 */
 	public function mark_read( WP_REST_Request $request ): WP_REST_Response|WP_Error {
 		$notif_id = (int) $request->get_param( 'id' );
@@ -364,7 +364,8 @@ class NotificationController extends BaseRestController {
 			return $result;
 		}
 
-		return new WP_REST_Response( array( 'read' => true ), 200 );
+		// How many unread rows this read cleared (a grouped entry clears its whole group).
+		return new WP_REST_Response( array( 'read' => $result ), 200 );
 	}
 
 	/**

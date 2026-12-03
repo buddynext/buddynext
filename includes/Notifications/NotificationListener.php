@@ -1591,13 +1591,15 @@ class NotificationListener implements ListenerInterface {
 		// exists in the 24h window) vs. "insert" (fresh row needed).
 		$existing = array();
 		$key_ph   = implode( ', ', array_fill( 0, count( $group_keys ), '%s' ) );
+		$rid_ph   = implode( ', ', array_fill( 0, count( $recipient_ids ), '%d' ) );
+		// recipient_id leads so the lookup uses the recipient_group (recipient_id, group_key) index.
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber
 		$existing_rows = $wpdb->get_results(
 			$wpdb->prepare(
 				"SELECT recipient_id, id, in_app, sender_id, data FROM {$wpdb->prefix}bn_notifications
-				 WHERE group_key IN ( {$key_ph} ) AND is_read = 0
+				 WHERE recipient_id IN ( {$rid_ph} ) AND group_key IN ( {$key_ph} ) AND is_read = 0
 				   AND created_at >= UTC_TIMESTAMP() - INTERVAL 24 HOUR",
-				array_values( $group_keys )
+				array_merge( $recipient_ids, array_values( $group_keys ) )
 			),
 			ARRAY_A
 		);

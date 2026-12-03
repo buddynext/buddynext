@@ -110,8 +110,6 @@ do_action( 'buddynext_part_notification_row_before', $args );
 	data-wp-on--click="actions.markRead"
 	data-notif-id="<?php echo esc_attr( (string) $bn_row->id ); ?>"
 	data-notif-type="<?php echo esc_attr( $notif_type ); ?>"
-	<?php // Unread rows this entry stands for: reading it reads them all (NotificationService::mark_read()). ?>
-	data-notif-group-size="<?php echo esc_attr( (string) max( 1, (int) ( $bn_row->group_size ?? 1 ) ) ); ?>"
 	<?php if ( '' !== $link_url ) : ?>
 		data-notif-link="<?php echo esc_url( $link_url ); ?>"
 	<?php endif; ?>>

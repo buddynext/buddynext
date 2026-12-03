@@ -89,6 +89,69 @@ class SpacePostMergeLinkTest extends WP_UnitTestCase {
 		$this->assertSame( sprintf( 'Cleo Other and 1 other posted in %s.', $this->space_name ), $bell[0]['message'] );
 	}
 
+	private function remove( int $post_id, string $how ): void {
+		global $wpdb;
+		if ( 'deleted' === $how ) {
+			buddynext_service( 'post_service' )->delete( $post_id, $this->author );
+			return;
+		}
+		$wpdb->update( $wpdb->prefix . 'bn_posts', array( 'status' => 'pending' ), array( 'id' => $post_id ) );
+	}
+
+	/**
+	 * @return array<int,array{0:string}>
+	 */
+	public static function removals(): array {
+		return array(
+			'deleted' => array( 'deleted' ),
+			'held'    => array( 'held' ),
+		);
+	}
+
+	/**
+	 * @dataProvider removals
+	 */
+	public function test_newest_post_gone_points_at_the_older_one( string $how ): void {
+		$first  = $this->post_as( $this->author );
+		$second = $this->post_as( $this->author );
+		$this->remove( $second, $how );
+		$bell = $this->bell();
+
+		$this->assertCount( 1, $bell, 'the bell stays while a post it stands for is live' );
+		$this->assertSame( $first, (int) $bell[0]['object_id'] );
+		$this->assertStringContainsString( (string) $first, $bell[0]['url'] );
+		$this->assertSame( sprintf( 'Ben Author posted in %s.', $this->space_name ), $bell[0]['message'], 'counts only live posts' );
+	}
+
+	/**
+	 * @dataProvider removals
+	 */
+	public function test_older_post_gone_counts_one( string $how ): void {
+		$first  = $this->post_as( $this->author );
+		$second = $this->post_as( $this->author );
+		$this->remove( $first, $how );
+		$bell = $this->bell();
+
+		$this->assertCount( 1, $bell );
+		$this->assertSame( $second, (int) $bell[0]['object_id'] );
+		$this->assertSame( sprintf( 'Ben Author posted in %s.', $this->space_name ), $bell[0]['message'] );
+	}
+
+	/**
+	 * @dataProvider removals
+	 */
+	public function test_every_post_gone_drops_the_row_and_the_badge_agrees( string $how ): void {
+		$first  = $this->post_as( $this->author );
+		$second = $this->post_as( $this->author );
+		$this->remove( $second, $how );
+		$this->remove( $first, $how );
+		$service = new NotificationService();
+
+		$this->assertSame( array(), $this->bell() );
+		$shown_unread = count( array_filter( $service->list_for_user( $this->reader, null, 50 )['items'], static fn( $i ) => ! $i['is_read'] ) );
+		$this->assertSame( $shown_unread, $service->unread_count( $this->reader ), 'the badge counts only what the list shows' );
+	}
+
 	public function test_create_merge_points_at_the_newest_object(): void {
 		$service = new NotificationService();
 		$base    = array(

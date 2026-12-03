@@ -26,7 +26,7 @@ In short:
 | GET | `/me/notifications/this-week` | auth | The numbers behind the "This week" card (`notifications`, `read`, `new_followers`, `engagement`, week-over-week label and trend). Returns `404 bn_feature_disabled` while the Sidebar feature is off. |
 | PUT | `/me/notifications/seen` | auth | Advance the caller's "last seen" timestamp, clearing the bell/nav badge. Also accepts `POST`. Deliberately separate from read: viewing the list must not flip rows to `is_read=1`, or the Unread tab would empty the instant the page opens and defeat Mark-unread. Per-item read state changes only via an explicit `read`/`unread`/`read-all` call. |
 | PUT | `/me/notifications/read-all` | auth | Mark all of the current user's notifications read. Also accepts `POST`. |
-| PUT | `/me/notifications/(?P<id>[\d]+)/read` | auth | Mark one notification read. Also accepts `POST`. |
+| PUT | `/me/notifications/(?P<id>[\d]+)/read` | auth | Mark one notification read, with the unread rows it is grouped with in the list (same type and object, on any page). Returns `{ "read": N }`, the number of rows that went from unread to read (0 when it was already read). Also accepts `POST`. |
 | PUT | `/me/notifications/(?P<id>[\d]+)/unread` | auth | Mark one notification unread. Also accepts `POST`. |
 | DELETE | `/me/notifications/(?P<id>[\d]+)` | auth | Delete one of the current user's notifications. |
 | DELETE | `/me/notifications` | auth | Delete several of the current user's notifications in one call. Body: `ids`, an array of notification ids. Ids that are not the caller's are ignored. Returns `{ deleted }`, the number removed. |

@@ -84,7 +84,7 @@ class GroupMarkReadTest extends WP_UnitTestCase {
 		$entry   = (int) $entries[20]['id'];
 		$this->assertSame( 21, $service->unread_count( $this->user ) );
 
-		$this->assertTrue( $service->mark_read( $entry, $this->user ) );
+		$this->assertSame( 20, $service->mark_read( $entry, $this->user ) );
 
 		$this->assertSame( 1, $service->unread_count( $this->user ), 'the whole group is read, the other post is not' );
 		$this->assertSame( 0, (int) $service->get( $other[0] )['is_read'] );
@@ -101,6 +101,22 @@ class GroupMarkReadTest extends WP_UnitTestCase {
 
 		$this->assertSame( 200, $response->get_status() );
 		$this->assertSame( 0, $service->unread_count( $this->user ) );
+	}
+
+	public function test_a_group_spread_over_two_pages_reads_whole_and_says_how_many(): void {
+		$this->reactions( $this->post, 30 );
+		$service = new NotificationService();
+		$page    = $service->list_for_user( $this->user, null, 10 )['items'];
+		$this->assertSame( 10, $page[0]['group_size'], 'precondition: the first page shows only part of the group' );
+		wp_set_current_user( $this->user );
+
+		$response = rest_do_request( new \WP_REST_Request( 'POST', '/buddynext/v1/me/notifications/' . (int) $page[0]['id'] . '/read' ) );
+
+		$this->assertSame( 30, $response->get_data()['read'], 'the count the client subtracts is the rows updated' );
+		$this->assertSame( 0, $service->unread_count( $this->user ) );
+
+		$again = rest_do_request( new \WP_REST_Request( 'POST', '/buddynext/v1/me/notifications/' . (int) $page[0]['id'] . '/read' ) );
+		$this->assertSame( 0, $again->get_data()['read'], 'reading it again clears nothing' );
 	}
 
 	public function test_an_ungroupable_type_reads_one_row(): void {
