@@ -1691,9 +1691,9 @@ class ModerationController extends BaseRestController {
 
 		$result = ( new ModerationService() )->unsuspend_user( $user_id, $actor_id );
 
+		// Keep the service's own status: a member who is not suspended is a 409, not a 403.
 		if ( is_wp_error( $result ) ) {
-			$result->add_data( array( 'status' => 403 ) );
-			return $result;
+			return $this->preserve_status( $result, 403 );
 		}
 
 		// Audit row is written inside unsuspend_user() (card 10264294456).

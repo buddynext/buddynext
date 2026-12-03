@@ -16,6 +16,8 @@ use BuddyNext\Moderation\ModerationService;
  * An automatic sanction must actually apply, and be attributed to the system.
  *
  * @covers \BuddyNext\Moderation\ModerationService::suspend
+ * @covers \BuddyNext\Moderation\ModerationService::suspend_user
+ * @covers \BuddyNext\Moderation\ModerationListener::on_strike_issued
  */
 class AutomatedSanctionTest extends \WP_UnitTestCase {
 
@@ -130,5 +132,159 @@ class AutomatedSanctionTest extends \WP_UnitTestCase {
 		);
 
 		$this->assertSame( (string) $admin, (string) $row['suspended_by'] );
+	}
+
+	/**
+	 * Active suspension rows of a member.
+	 *
+	 * @param int $user_id Member.
+	 * @return array<int,array<string,mixed>>
+	 */
+	private function active_rows( int $user_id ): array {
+		global $wpdb;
+		return (array) $wpdb->get_results(
+			$wpdb->prepare( "SELECT * FROM {$wpdb->prefix}bn_user_suspensions WHERE user_id = %d AND lifted_at IS NULL", $user_id ),
+			ARRAY_A
+		);
+	}
+
+	/**
+	 * Count buddynext_user_suspended while running a callback.
+	 *
+	 * @param callable $run Callback.
+	 * @return int
+	 */
+	private function count_suspended_hooks( callable $run ): int {
+		$fired    = 0;
+		$listener = static function () use ( &$fired ): void {
+			++$fired;
+		};
+		add_action( 'buddynext_user_suspended', $listener );
+		$run();
+		remove_action( 'buddynext_user_suspended', $listener );
+		return $fired;
+	}
+
+	/**
+	 * Card 10556576711: reaching the permanent-ban threshold while the plain
+	 * strike suspension is active upgrades that row (content hidden), with no
+	 * second row, one hook and one perma_ban audit row.
+	 *
+	 * @return void
+	 */
+	public function test_ban_threshold_upgrades_an_active_strike_suspension(): void {
+		global $wpdb;
+
+		update_option( 'buddynext_strike_warn_threshold', 2 );
+		update_option( 'buddynext_strike_suspend_threshold', 3 );
+		update_option( 'buddynext_strike_perma_ban_threshold', 4 );
+		add_filter( 'pre_wp_mail', '__return_true' );
+
+		$admin   = self::factory()->user->create( array( 'role' => 'administrator' ) );
+		$user_id = self::factory()->user->create();
+
+		for ( $i = 1; $i <= 3; $i++ ) {
+			$this->service->issue_strike( $user_id, $admin, 'strike ' . $i );
+		}
+		$rows = $this->active_rows( $user_id );
+		$this->assertCount( 1, $rows, 'The third strike suspends.' );
+		$this->assertSame( '0', (string) $rows[0]['hide_posts'] );
+
+		$fired = $this->count_suspended_hooks(
+			function () use ( $user_id, $admin ): void {
+				$this->service->issue_strike( $user_id, $admin, 'strike 4' );
+			}
+		);
+
+		$rows = $this->active_rows( $user_id );
+		$this->assertCount( 1, $rows, 'No second active row.' );
+		$this->assertSame( '1', (string) $rows[0]['hide_posts'], 'The ban hides the member\'s content.' );
+		$this->assertNull( $rows[0]['expires_at'] );
+		$this->assertStringContainsString( 'permanent ban', (string) $rows[0]['reason'] );
+		$this->assertTrue( $this->service->hides_posts( $user_id ) );
+		$this->assertSame( 1, $fired, 'The member is told once.' );
+		$this->assertSame(
+			1,
+			(int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}bn_mod_log WHERE target_user_id = %d AND action = 'perma_ban' AND actor_id = %d", $user_id, $admin ) )
+		);
+
+		// A fifth strike changes nothing more: no hook, no audit row.
+		$fired = $this->count_suspended_hooks(
+			function () use ( $user_id, $admin ): void {
+				$this->service->issue_strike( $user_id, $admin, 'strike 5' );
+			}
+		);
+		$this->assertSame( 0, $fired );
+		$this->assertSame( 1, (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}bn_mod_log WHERE target_user_id = %d AND action = 'perma_ban'", $user_id ) ) );
+
+		remove_filter( 'pre_wp_mail', '__return_true' );
+	}
+
+	/**
+	 * A direct ban still inserts when the member is not suspended.
+	 *
+	 * @return void
+	 */
+	public function test_direct_ban_without_a_suspension_inserts_one_row(): void {
+		$user_id = self::factory()->user->create();
+		$this->assertTrue( $this->service->suspend( $user_id, 'ban', 0, true, 0 ) );
+		$rows = $this->active_rows( $user_id );
+		$this->assertCount( 1, $rows );
+		$this->assertSame( '1', (string) $rows[0]['hide_posts'] );
+	}
+
+	/**
+	 * Manual suspensions only ever get stronger: longer replaces shorter, shorter
+	 * is a no-op, and the row keeps a human issuer.
+	 *
+	 * @return void
+	 */
+	public function test_manual_resuspend_only_strengthens(): void {
+		$admin   = self::factory()->user->create( array( 'role' => 'administrator' ) );
+		$other   = self::factory()->user->create( array( 'role' => 'administrator' ) );
+		$user_id = self::factory()->user->create();
+
+		$id = $this->service->suspend_user( $user_id, $admin, 'seven days', array( 'duration_days' => 7 ) );
+		$this->assertIsInt( $id );
+		$seven = (string) $this->active_rows( $user_id )[0]['expires_at'];
+
+		$fired = $this->count_suspended_hooks(
+			function () use ( $user_id, $other, $id ): void {
+				$this->assertSame( $id, $this->service->suspend_user( $user_id, $other, 'thirty days', array( 'duration_days' => 30 ) ) );
+			}
+		);
+		$rows = $this->active_rows( $user_id );
+		$this->assertCount( 1, $rows );
+		$this->assertGreaterThan( $seven, (string) $rows[0]['expires_at'], 'Longer replaces shorter.' );
+		$this->assertSame( 'thirty days', $rows[0]['reason'] );
+		$this->assertSame( (string) $admin, (string) $rows[0]['suspended_by'], 'The original issuer stays.' );
+		$this->assertSame( 1, $fired );
+
+		$thirty = (string) $rows[0]['expires_at'];
+		$fired  = $this->count_suspended_hooks(
+			function () use ( $user_id, $admin ): void {
+				$this->service->suspend_user( $user_id, $admin, 'three days', array( 'duration_days' => 3 ) );
+			}
+		);
+		$this->assertSame( 0, $fired, 'A weaker request is a no-op.' );
+		$this->assertSame( $thirty, (string) $this->active_rows( $user_id )[0]['expires_at'] );
+		$this->assertSame( 'thirty days', $this->active_rows( $user_id )[0]['reason'] );
+	}
+
+	/**
+	 * A system suspension that a person strengthens takes that person as issuer.
+	 *
+	 * @return void
+	 */
+	public function test_system_row_takes_the_strengthening_actor(): void {
+		$admin   = self::factory()->user->create( array( 'role' => 'administrator' ) );
+		$user_id = self::factory()->user->create();
+
+		$this->service->suspend( $user_id, 'auto', 3, false, 0 );
+		$this->service->suspend( $user_id, 'ban', 0, true, $admin );
+
+		$row = $this->active_rows( $user_id )[0];
+		$this->assertSame( (string) $admin, (string) $row['suspended_by'] );
+		$this->assertNull( $row['expires_at'] );
 	}
 }

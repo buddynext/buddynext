@@ -27,6 +27,11 @@ class ModerationListener implements ListenerInterface {
 	public const QUEUE_CHECK_HOOK = 'buddynext_daily_queue_check';
 
 	/**
+	 * One-off 1.3.1 upgrade chain: resolve open reports on content already removed.
+	 */
+	public const STALE_REPORTS_HOOK = 'buddynext_resolve_removed_content_reports';
+
+	/**
 	 * Register all moderation event hook listeners.
 	 */
 	public function register(): void {
@@ -57,6 +62,7 @@ class ModerationListener implements ListenerInterface {
 		add_action( 'buddynext_user_shadow_banned', array( $this, 'on_user_shadow_banned' ), 10, 1 );
 		add_action( 'buddynext_user_shadow_ban_removed', array( $this, 'on_user_shadow_ban_removed' ), 10, 1 );
 		add_action( self::QUEUE_CHECK_HOOK, array( $this, 'on_daily_queue_check' ), 10, 0 );
+		add_action( self::STALE_REPORTS_HOOK, array( $this, 'on_resolve_stale_reports' ), 10, 1 );
 
 		// Pre-moderation decisions — tell the author when their held post is
 		// approved (now live) or rejected, so they are never left guessing.
@@ -67,6 +73,39 @@ class ModerationListener implements ListenerInterface {
 		// Action Scheduler is not initialised until 'init'; scheduling here at
 		// plugins_loaded would no-op AND leave the job unscheduled.
 		add_action( 'wp_loaded', array( $this, 'schedule_queue_check' ) );
+	}
+
+	/**
+	 * Run one batch of the stale-report upgrade step and queue the next while rows remain.
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param int $after_id Last report id the previous batch handled.
+	 * @return void
+	 */
+	public function on_resolve_stale_reports( int $after_id = 0 ): void {
+		$last = ( new ModerationService() )->resolve_reports_on_removed_content( $after_id );
+		if ( $last > 0 ) {
+			self::queue_stale_reports( $last );
+		}
+	}
+
+	/**
+	 * Queue a batch of the stale-report upgrade step (Action Scheduler, WP-Cron without it).
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param int $after_id Report id to continue after.
+	 * @return void
+	 */
+	public static function queue_stale_reports( int $after_id ): void {
+		$args = array( $after_id );
+		if ( \BuddyNext\Core\CronScheduler::enqueue_once( self::STALE_REPORTS_HOOK, $args ) ) {
+			return;
+		}
+		if ( ! wp_next_scheduled( self::STALE_REPORTS_HOOK, $args ) ) {
+			wp_schedule_single_event( time(), self::STALE_REPORTS_HOOK, $args );
+		}
 	}
 
 	/**

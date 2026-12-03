@@ -506,8 +506,13 @@ class Installer {
 	 *      one type of a space's cards (its articles) pages and moves without a
 	 *      filesort or a scan of the space's whole feed. Existing installs via the
 	 *      idempotent ADD KEY in maybe_alter_tables(); read-only, no data touched.
+	 *  77: article cover and thumbnail crops (1.3.0). 78: duplicate pending jobs
+	 *      cleared (1.3.0). Both data only.
+	 *  79: the 1.3.1 data steps. Open reports on posts and comments already removed
+	 *      are resolved once as the system (card 10556665592). Data only; no table
+	 *      change. Every 1.3.1 upgrade step gates on 79.
 	 */
-	private const SCHEMA_VERSION = 78;
+	private const SCHEMA_VERSION = 79;
 
 	/**
 	 * Bump when a default in email_default_history() changes, so the upgrade moves
@@ -1557,6 +1562,9 @@ class Installer {
 		// v78: cancel the pending duplicate index jobs earlier builds queued.
 		self::maybe_migrate_pending_duplicates( $bn_stored_schema );
 
+		// v79: resolve the open reports left on content an automated rule removed.
+		self::maybe_migrate_removed_content_reports( $bn_stored_schema );
+
 		// run() is authoritative on the schema version: it stamps it when the schema
 		// is healthy and deliberately WITHHOLDS it when install_schema() recorded a
 		// failure (a missing table/column, or an index widen that did not take).
@@ -1690,6 +1698,25 @@ class Installer {
 			return;
 		}
 		CronScheduler::cancel_duplicate_pending();
+	}
+
+	/**
+	 * Queue the one-off resolve of open reports on removed content (v79).
+	 *
+	 * Before 1.3.1 an automated rule's takedown left the content's reports
+	 * pending. Batched in Action Scheduler; see
+	 * ModerationService::resolve_reports_on_removed_content().
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param int $stored_schema Schema version before this upgrade.
+	 * @return void
+	 */
+	private static function maybe_migrate_removed_content_reports( int $stored_schema ): void {
+		if ( $stored_schema >= 79 ) {
+			return;
+		}
+		\BuddyNext\Moderation\ModerationListener::queue_stale_reports( 0 );
 	}
 
 	/**
