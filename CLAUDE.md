@@ -167,10 +167,18 @@ buddynext_can( $user_id, 'send-dm', [ 'recipient_id' => $recipient_id ] )
 ```
 
 ### Abilities Registration
-All abilities registered at boot via the WordPress Abilities API:
+Capability slugs (`buddynext-feed/create-post`, ...) are `PermissionService` keys, not
+WordPress abilities. Abilities are executable actions, collected in one
+`Abilities\Registry` that Free and Pro fill on `buddynext_register_abilities`
+(`Core\Abilities` registers them with the Abilities API). Each ability names its
+REST route and runs it in-process as the current user, so the route's permission
+and privacy gates apply unchanged; one provider class per domain in `includes/Abilities/`:
 ```php
-wp_register_ability( 'buddynext-view-space',   [ 'label' => 'View Space' ] );
-wp_register_ability( 'buddynext-post-in-feed', [ 'label' => 'Post in Feed' ] );
+$registry->add( 'buddynext-members/get-profile', array(
+	'label' => ..., 'description' => ..., 'category' => 'buddynext-members',
+	'readonly' => true, 'rest' => array( 'GET', '/buddynext/v1/users/{id}/profile' ),
+	'input_schema' => array( ... ), 'output_schema' => array( ... ),
+) );
 ```
 
 ---

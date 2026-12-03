@@ -143,9 +143,9 @@ Whether one member is hidden from another is answered in one place, `PrivacyServ
 | Hook | Type | Fired when | Parameters |
 |---|---|---|---|
 | `buddynext_role_map` | filter | Resolving the capability-to-role map; composes with `buddynext_user_can` | `array $map` |
-| `buddynext_abilities` | filter | Registering the ability catalog (WordPress Abilities API) | `string[] $catalog` |
+| `buddynext_register_abilities` | action | Adding ability categories and abilities to BuddyNext's Abilities registry (the `buddynext_abilities` filter is deprecated since 1.3.1) | `BuddyNext\Abilities\Registry $registry` |
 
-`buddynext_role_map` maps a capability to the role that grants it; the result composes with the permission gate so a custom role can satisfy `buddynext_can()`. Use `buddynext_abilities` to register custom ability slugs.
+`buddynext_role_map` maps a capability to the role that grants it; the result composes with the permission gate so a custom role can satisfy `buddynext_can()`. Capabilities are permission keys; executable abilities for the WordPress Abilities API are added on `buddynext_register_abilities`.
 
 ## User-overlay filters - the six read surfaces
 
