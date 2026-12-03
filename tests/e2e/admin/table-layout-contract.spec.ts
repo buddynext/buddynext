@@ -1,4 +1,5 @@
 import { test, expect } from '../_fixtures/auth.fixture';
+import { wp } from '../_fixtures/wp';
 
 /**
  * J-125 admin table layout contract.
@@ -207,4 +208,108 @@ test.describe( 'admin / table layout contract', () => {
 			).toEqual( [] );
 		} );
 	}
+} );
+
+/**
+ * Phone width: a word in a data table never breaks mid-letter.
+ *
+ * Below 783px a table that does not stack keeps its columns and its card
+ * scrolls sideways. A fixed table layout with a guessed min-width instead
+ * divided the card between the columns, so Suspensions at 390px read
+ * "Automati c suspensi on" and "Perma nt": nothing overflowed and every
+ * overflow-based check above called it clean. The check is on the words
+ * themselves: a word whose text box lands on two lines was cut in half.
+ */
+test.describe( 'admin / table layout contract @ phone', () => {
+	test.slow();
+
+	let seeded: number[] = [];
+
+	test.beforeAll( async () => {
+		// One automatic and one timed suspension, so the Suspensions queue has the
+		// long words the card was filed on. Removed in afterAll.
+		const out = await wp( [
+			'eval',
+			`$s = new \\BuddyNext\\Moderation\\ModerationService(); $ids = array();
+			foreach ( array( 'Automatic suspension: reached the strike threshold' => 0, 'Repeated spam in the General space' => 1 ) as $r => $by ) {
+				$u = wp_insert_user( array( 'user_login' => 'e2e_tlc_' . wp_generate_password( 6, false ), 'user_pass' => wp_generate_password(), 'display_name' => 'Table Contract Member' ) );
+				$s->suspend_user( $u, $by, $r, $by ? array( 'duration_days' => 7 ) : array() );
+				$ids[] = $u;
+			}
+			echo implode( ',', $ids );`,
+		] );
+		seeded = out.split( ',' ).map( Number ).filter( Boolean );
+	} );
+
+	test.afterAll( async () => {
+		for ( const id of seeded ) {
+			await wp( [ 'user', 'delete', String( id ), '--yes' ] );
+		}
+	} );
+
+	test( 'no table word breaks mid-letter and the page never scrolls sideways @ 390', async (
+		{ authenticatedPage: page },
+		testInfo
+	) => {
+		test.skip( testInfo.project.name !== 'desktop', 'sets its own viewport - runs once, under the desktop project' );
+
+		await page.setViewportSize( { width: 390, height: 844 } );
+		await page.goto( '/wp-admin/admin.php?page=buddynext' );
+
+		const hrefs = await page.evaluate( () => {
+			const seen = new Set< string >();
+			document.querySelectorAll< HTMLAnchorElement >( 'a[href*="page=buddynext"]' ).forEach( ( a ) => {
+				const url = new URL( a.href, location.origin );
+				if ( url.searchParams.has( 'action' ) || url.searchParams.has( '_wpnonce' ) ) {
+					return;
+				}
+				seen.add( url.pathname + url.search );
+			} );
+			seen.add( '/wp-admin/admin.php?page=buddynext-moderation&tab=suspensions' );
+			return [ ...seen ];
+		} );
+
+		const failures: string[] = [];
+		for ( const href of hrefs ) {
+			await page.goto( href );
+			const found = await page.evaluate( ( ignored ) => {
+				const out: string[] = [];
+				if ( document.documentElement.scrollWidth > window.innerWidth + 1 ) {
+					out.push( `page scrolls sideways by ${ document.documentElement.scrollWidth - window.innerWidth }px` );
+				}
+				document.querySelectorAll( 'table' ).forEach( ( table ) => {
+					if ( ignored.some( ( c: string ) => table.classList.contains( c ) ) || table.getBoundingClientRect().width === 0 ) {
+						return;
+					}
+					// A stacked (opted-in) table lays its cells out as cards; not a column grid.
+					if ( table.querySelector( 'td.column-primary' ) ) {
+						return;
+					}
+					table.querySelectorAll( 'tbody td, thead th' ).forEach( ( cell ) => {
+						const walker = document.createTreeWalker( cell, NodeFilter.SHOW_TEXT );
+						for ( let node = walker.nextNode(); node; node = walker.nextNode() ) {
+							const text = node.textContent || '';
+							const re = /\S+/g;
+							for ( let m = re.exec( text ); m; m = re.exec( text ) ) {
+								if ( m[ 0 ].length < 3 ) {
+									continue;
+								}
+								const range = document.createRange();
+								range.setStart( node, m.index );
+								range.setEnd( node, m.index + m[ 0 ].length );
+								const tops = new Set( [ ...range.getClientRects() ].filter( ( r ) => r.width > 0 ).map( ( r ) => Math.round( r.top ) ) );
+								if ( tops.size > 1 ) {
+									out.push( `table.${ table.className || '(no class)' }: "${ m[ 0 ] }" breaks across ${ tops.size } lines` );
+								}
+							}
+						}
+					} );
+				} );
+				return out;
+			}, IGNORED_CLASSES );
+			failures.push( ...found.map( ( f ) => `${ href }\n    ${ f }` ) );
+		}
+
+		expect( failures, `Phone table contract violated:\n${ failures.join( '\n' ) }` ).toEqual( [] );
+	} );
 } );
