@@ -246,6 +246,7 @@ final class ObjectLabels {
 		global $wpdb;
 
 		$by_type  = array();
+		$partner  = array();
 		$user_ids = array();
 
 		foreach ( $pairs as $pair ) {
@@ -261,17 +262,37 @@ final class ObjectLabels {
 				continue;
 			}
 
-			if ( ! isset( self::OWNED[ $type ] ) || array_key_exists( $type . ':' . $id, self::$exists ) ) {
+			if ( array_key_exists( $type . ':' . $id, self::$exists ) ) {
 				continue;
 			}
 
-			$by_type[ $type ][] = $id;
+			if ( isset( self::OWNED[ $type ] ) ) {
+				$by_type[ $type ][] = $id;
+			} else {
+				$partner[ $type ][] = $id;
+			}
 		}
 
 		// Prime WordPress' own user cache so buddynext_member_label()'s
 		// get_userdata() calls do not each hit the database.
 		if ( ! empty( $user_ids ) ) {
 			\BuddyNext\Profile\AvatarService::prime( array_values( array_unique( $user_ids ) ) );
+		}
+
+		foreach ( $partner as $type => $ids ) {
+			/**
+			 * Asks the plugin that owns an object type to resolve a whole page of ids at once.
+			 *
+			 * The batch half of buddynext_object_exists: an answerer registered with
+			 * ObjectLabels::answer_for() reads every id in one query and the answers are
+			 * kept for the request, so the per-id exists() calls that follow never query.
+			 *
+			 * @since 1.3.1
+			 *
+			 * @param string $type Object type slug.
+			 * @param int[]  $ids  Ids not yet resolved in this request.
+			 */
+			do_action( 'buddynext_object_exists_prime', $type, array_values( array_unique( $ids ) ) );
 		}
 
 		foreach ( $by_type as $type => $ids ) {
@@ -417,6 +438,92 @@ final class ObjectLabels {
 			default:
 				return __( 'View reported item', 'buddynext' );
 		}
+	}
+
+	/**
+	 * Answer buddynext_object_exists for one partner type, batched.
+	 *
+	 * The owner of a type gives one lookup: ids in, the ids that exist out, or null
+	 * when it cannot tell (its plugin is off, its table is missing, the read failed).
+	 * prime() then resolves a whole page with one call, and a lone exists() call
+	 * (a report, a comment) still gets an answer. A type already answered by another
+	 * listener is left alone.
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param string                        $type   Object type slug.
+	 * @param callable(int[]): (int[]|null) $lookup Existing ids among those given, or null for "cannot tell".
+	 * @return void
+	 */
+	public static function answer_for( string $type, callable $lookup ): void {
+		add_action(
+			'buddynext_object_exists_prime',
+			static function ( $primed_type, $ids ) use ( $type, $lookup ): void {
+				if ( $type !== $primed_type ) {
+					return;
+				}
+				// Ids another listener already answered are not read twice.
+				$ids = array_values( array_filter( array_map( 'intval', (array) $ids ), static fn( int $id ): bool => ! array_key_exists( $type . ':' . $id, self::$exists ) ) );
+				if ( ! $ids ) {
+					return;
+				}
+				$found = $lookup( $ids );
+				if ( null === $found ) {
+					return;
+				}
+				$found = array_flip( array_map( 'intval', $found ) );
+				foreach ( $ids as $id ) {
+					self::$exists[ $type . ':' . $id ] = isset( $found[ $id ] );
+				}
+			},
+			10,
+			2
+		);
+
+		add_filter(
+			'buddynext_object_exists',
+			static function ( $exists, $object_type, $object_id ) use ( $type, $lookup ) {
+				if ( $type !== $object_type || null !== $exists ) {
+					return $exists;
+				}
+				$found = $lookup( array( (int) $object_id ) );
+
+				return null === $found ? $exists : in_array( (int) $object_id, array_map( 'intval', $found ), true );
+			},
+			10,
+			3
+		);
+	}
+
+	/**
+	 * The ids among those given that are WordPress posts of one post type, in one query.
+	 *
+	 * The answer_for() lookup for a partner type stored as a WordPress post (a job, a
+	 * listing). Any status counts as existing: a trashed or drafted item is its owner's
+	 * status change to handle, not a delete.
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param int[]  $ids       Post ids.
+	 * @param string $post_type Post type the ids must have.
+	 * @return int[]
+	 */
+	public static function existing_post_ids( array $ids, string $post_type ): array {
+		global $wpdb;
+
+		$ids = array_values( array_filter( array_map( 'intval', $ids ) ) );
+		if ( ! $ids ) {
+			return array();
+		}
+
+		$placeholders = implode( ', ', array_fill( 0, count( $ids ), '%d' ) );
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- $placeholders is a counted "%d, ..." list and every value is bound.
+		$found = $wpdb->get_col(
+			$wpdb->prepare( "SELECT ID FROM {$wpdb->posts} WHERE post_type = %s AND ID IN ( {$placeholders} )", $post_type, ...$ids )
+		);
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber
+
+		return array_map( 'intval', (array) $found );
 	}
 
 	/**

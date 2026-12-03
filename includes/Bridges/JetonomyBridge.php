@@ -242,6 +242,9 @@ class JetonomyBridge {
 		// from the soft delete above. Mirrors jetonomy_after_delete_reply, which
 		// the reply side already hooks.
 		add_action( 'jetonomy_after_delete_post', array( $this, 'on_post_hard_deleted' ), 10, 1 );
+		// A topic removed past that hook (direct SQL, a cleanup script) still leaves a search row; search asks
+		// whether the topic exists and drops the row when it does not.
+		\BuddyNext\Core\ObjectLabels::answer_for( 'discussion', array( $this, 'existing_discussion_ids' ) );
 		// A Space purge removes its topics in bulk, so jetonomy_after_delete_post never fires for them; Jetonomy tells the
 		// host community with this instead, once per purged topic. The ids are gathered and removed in batches.
 		add_action( 'jetonomy_community_notification_removed', array( $this, 'on_purged_object_removed' ), 10, 2 );
@@ -1068,6 +1071,34 @@ class JetonomyBridge {
 			)
 		);
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
+	}
+
+	/**
+	 * The discussion ids among those given that still have a jt_posts row.
+	 *
+	 * One query for a whole page (the buddynext_object_exists answer for 'discussion').
+	 * Null when the read fails, so a missing table is "cannot tell", never "gone".
+	 *
+	 * @param int[] $ids Discussion (jt_posts) ids.
+	 * @return int[]|null
+	 */
+	public function existing_discussion_ids( array $ids ): ?array {
+		global $wpdb;
+
+		$ids = array_values( array_filter( array_map( 'intval', $ids ) ) );
+		if ( ! $ids ) {
+			return array();
+		}
+
+		$placeholders = implode( ', ', array_fill( 0, count( $ids ), '%d' ) );
+		$suppress     = $wpdb->suppress_errors();
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- $placeholders is a counted "%d, ..." list and every id is bound.
+		$found = $wpdb->get_col( $wpdb->prepare( "SELECT id FROM {$wpdb->prefix}jt_posts WHERE id IN ( {$placeholders} )", ...$ids ) );
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
+		$failed = '' !== (string) $wpdb->last_error;
+		$wpdb->suppress_errors( $suppress );
+
+		return $failed ? null : array_map( 'intval', (array) $found );
 	}
 
 	/**

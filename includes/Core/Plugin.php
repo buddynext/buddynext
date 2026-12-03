@@ -239,6 +239,10 @@ class Plugin {
 			// a deleted user); succession only guards deletions from now on.
 			\WP_CLI::add_command( 'buddynext repair-space-owners', \BuddyNext\Spaces\SpaceOwnerRepairCommand::class );
 
+			// Search drops a row whose content is gone as it meets it; this cleans the
+			// whole index at once after a bulk delete that skipped the owner's hooks.
+			\WP_CLI::add_command( 'buddynext repair-search-index', \BuddyNext\Search\SearchIndexRepairCommand::class );
+
 			// Discussions provisioned before visibility was derived from the
 			// space type were created world-readable whatever the space was.
 			// A one-off sweep, not an activation migration: it changes who can

@@ -41,7 +41,14 @@ class SearchService {
 	/**
 	 * Object-cache group.
 	 */
-	private const CACHE_GROUP = 'buddynext_search';
+	public const CACHE_GROUP = 'buddynext_search';
+
+	/**
+	 * Index types BuddyNext writes itself; every other type belongs to a partner bridge.
+	 *
+	 * @var string[]
+	 */
+	private const CORE_TYPES = array( 'post', 'user', 'member', 'space', 'hashtag', 'media' );
 
 	/**
 	 * Cache lifetime, in seconds.
@@ -522,11 +529,10 @@ class SearchService {
 	 * @return string[] Sanitized object_type slugs.
 	 */
 	public static function orphaned_object_types(): array {
-		$core = array( 'post', 'user', 'member', 'space', 'hashtag', 'media' );
-		$out  = array();
+		$out = array();
 		foreach ( \BuddyNext\Feed\PostService::allowed_types() as $type ) {
 			$type = sanitize_key( (string) $type );
-			if ( '' !== $type && ! in_array( $type, $core, true ) && \BuddyNext\Feed\PostService::is_orphaned_card( $type ) ) {
+			if ( '' !== $type && ! in_array( $type, self::CORE_TYPES, true ) && \BuddyNext\Feed\PostService::is_orphaned_card( $type ) ) {
 				$out[] = $type;
 			}
 		}
@@ -1465,6 +1471,7 @@ class SearchService {
 		// schema change; revisit if a privacy column is ever added to the index.
 		$items = $this->drop_hidden_posts( $items, $viewer_id );
 		$items = $this->drop_missing_members( $items );
+		$items = $this->drop_gone_objects( $items );
 
 		/**
 		 * Filter each search result item before the set is returned.
@@ -1660,6 +1667,49 @@ class SearchService {
 			$type = (string) ( $item['object_type'] ?? '' );
 			if ( in_array( $type, array( 'user', 'member' ), true ) && ! get_userdata( (int) $item['object_id'] ) ) {
 				$this->deindex( $type, (int) $item['object_id'] );
+				continue;
+			}
+			$kept[] = $item;
+		}
+
+		return $kept;
+	}
+
+	/**
+	 * Drop partner rows whose object is gone, and remove them from the index.
+	 *
+	 * A partner type's row (discussion, job, listing, event) is written and removed
+	 * by its bridge's hooks, so a delete that skips the partner's hook (direct SQL, a
+	 * cleanup script, a failed request) leaves a row that opens a missing page. The
+	 * page's partner rows are resolved through ObjectLabels in one query per type
+	 * (BuddyNext's own types are deindexed by its own delete paths, and members by
+	 * drop_missing_members()). A row is dropped only when its owner says the object
+	 * is gone (false). Null (a partner that is off or cannot tell) keeps the row:
+	 * plugin state is not a delete, and orphaned_object_types() already hides a
+	 * switched-off partner's rows.
+	 *
+	 * @param array<int, array<string, mixed>> $items Result rows.
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function drop_gone_objects( array $items ): array {
+		$pairs = array();
+		foreach ( $items as $item ) {
+			$type = (string) ( $item['object_type'] ?? '' );
+			if ( ! in_array( $type, self::CORE_TYPES, true ) ) {
+				$pairs[] = array( $type, (int) ( $item['object_id'] ?? 0 ) );
+			}
+		}
+		if ( ! $pairs ) {
+			return $items;
+		}
+
+		\BuddyNext\Core\ObjectLabels::prime( $pairs );
+		$kept = array();
+		foreach ( $items as $item ) {
+			$type = (string) ( $item['object_type'] ?? '' );
+			$id   = (int) ( $item['object_id'] ?? 0 );
+			if ( ! in_array( $type, self::CORE_TYPES, true ) && false === \BuddyNext\Core\ObjectLabels::exists( $type, $id ) ) {
+				$this->deindex( $type, $id );
 				continue;
 			}
 			$kept[] = $item;
