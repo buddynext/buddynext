@@ -1699,6 +1699,10 @@ class PageRouter {
 		self::$rendering      = $this;
 
 		add_filter( 'template_include', array( $this, 'use_hub_loader' ) );
+		// Page builders that override the template for "All Pages" (Divi's Theme Builder
+		// body at 98) would replace a hub, which answers is_page(). Re-assert the same
+		// claim late; header and footer still come from get_header()/get_footer().
+		add_filter( 'template_include', array( $this, 'use_hub_loader' ), 9999 );
 	}
 
 	/**
