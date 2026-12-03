@@ -211,7 +211,7 @@ Each plan card on the Plans tab carries the controls you need:
 
 - Activate / Deactivate - flips a plan between Active and Inactive without editing it. Only Active plans show on the pricing page. Archived plans cannot be toggled this way; edit them to change status.
 - Edit - opens the full form to change name, description, pricing, status, sort order, and perks. The plan's identifier is fixed and shown read-only.
-- Delete - removes the plan permanently. Every member on the plan loses access: their memberships end as if you had revoked each one, so the spaces, courses and perks that came with the plan go too. On a plan with many members this finishes in the background, and the plan shows as Archived until the last member is done. Cancelled and expired records are kept for your billing history. Deleting a plan does **not** stop billing at your payment provider, so cancel those memberships there first. The confirmation tells you how many members are on the plan.
+- Delete - removes the plan permanently. Every member on the plan loses access: their memberships end as if you had revoked each one, so the spaces, courses and perks that came with the plan go too. On a plan with many members this finishes in the background, and the plan shows as Archived until the last member is done. Their billing is cancelled at your payment provider too, and no refunds are issued. If a provider refuses a cancellation, the member's access still ends and a notice at the top of the admin lists each member still being billed, with the reference to cancel by hand. Cancelled and expired records are kept for your billing history. The confirmation tells you how many members are on the plan.
 
 #### The four statuses
 
