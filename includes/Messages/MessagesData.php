@@ -564,6 +564,10 @@ class MessagesData {
 					'download'  => (string) self::val( $share, 'download_url', $share_url ),
 					'title'     => (string) self::val( $share, 'title', '' ),
 				);
+				// MediaVerse's held-for-review state; its row is already in the engine's
+				// per-request cache from building media_share, so this is no extra query.
+				$repo          = \BuddyNext\Media\MediaClient::repo();
+				$media['held'] = $repo && $media['id'] > 0 && 'pending' === (string) $repo->get( $media['id'], 'moderation_status' );
 			} elseif ( $attach ) {
 				$media = array(
 					'type'      => 0 === strpos( (string) self::val( $attach, 'mime', '' ), 'image/' ) ? 'image' : 'file',

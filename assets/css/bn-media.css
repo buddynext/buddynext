@@ -226,6 +226,53 @@ audio.bn-lightbox__media {
 	}
 	.bn-post-card__media-grid--1 .bn-media-tile__audio-player { max-width: none; }
 }
+/* "Pending review" on a tile MediaVerse holds for review. Only its owner and
+ * moderators are ever shown the item. Text and icon, never colour alone; surface
+ * and ink tokens, so it follows light and dark. Bottom corner, clear of the
+ * owner's remove button at the top; the audio tile keeps its player at the
+ * bottom, so there it sits at the top. */
+.bn-media-tile__held {
+	position: absolute;
+	inset-block-end: var( --bn-s2 );
+	inset-inline-start: var( --bn-s2 );
+	z-index: 1;
+	display: inline-flex;
+	align-items: center;
+	gap: var( --bn-s1 );
+	max-width: calc( 100% - var( --bn-s4 ) );
+	padding: var( --bn-s1 ) var( --bn-s2 );
+	border: 1px solid var( --bn-line-control );
+	border-radius: var( --bn-r-full );
+	background: var( --bn-surface );
+	box-shadow: var( --bn-shadow-sm );
+	color: var( --bn-ink );
+	font-family: var( --bn-font-ui );
+	font-size: var( --bn-text-xs );
+	font-weight: var( --bn-fw-semibold );
+	line-height: var( --bn-leading-tight );
+	white-space: nowrap;
+	pointer-events: none;
+}
+.bn-media-tile__held-icon-wrap { display: inline-flex; flex: none; }
+.bn-media-tile__held-icon { width: 1em; height: 1em; }
+.bn-media-tile__held-text { overflow: hidden; text-overflow: ellipsis; }
+.bn-media-tile--audio .bn-media-tile__held {
+	inset-block: var( --bn-s2 ) auto;
+}
+/* The lightbox stage shows the same label, top corner, clear of the player controls. */
+.bn-media-tile__held.bn-lightbox__held {
+	inset-block: var( --bn-s3 ) auto;
+	inset-inline-start: var( --bn-s3 );
+}
+@media ( max-width: 640px ) {
+	.bn-media-tile__held {
+		inset-block-end: var( --bn-s1 );
+		inset-inline-start: var( --bn-s1 );
+		max-width: calc( 100% - var( --bn-s2 ) );
+		font-size: var( --bn-text-2xs );
+	}
+}
+
 /* Theme the native audio control to the active scheme so it doesn't render a
  * light pill on the dark card (and vice-versa). */
 [data-bn-theme="dark"] .bn-media-tile__audio-player,

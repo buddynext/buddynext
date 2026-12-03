@@ -213,6 +213,8 @@
 			// The engine's download answer, printed on the tile so the player and
 			// the error fallback follow it before the /media fetch returns.
 			noDownload: '1' === tile.getAttribute( 'data-no-download' ),
+			// MediaVerse holds it for review: the tile's own (translated) label is shown on the stage.
+			held:   '1' === tile.getAttribute( 'data-bn-held' ) ? tile.querySelector( '.bn-media-tile__held' ) : null,
 		};
 	}
 
@@ -255,6 +257,11 @@
 		if ( item.noDownload && 'img' !== el.tagName.toLowerCase() ) { el.setAttribute( 'controlsList', 'nodownload' ); }
 		el.className = 'bn-lightbox__media';
 		stage.appendChild( el );
+		if ( item.held ) {
+			var held = item.held.cloneNode( true );
+			held.classList.add( 'bn-lightbox__held' );
+			stage.appendChild( held );
+		}
 		overlay.classList.toggle( 'bn-lightbox--has-nav', gallery.length > 1 );
 		// Private DM media: switch the lightbox into its slimmed (no social
 		// chrome) mode for this item.

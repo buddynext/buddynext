@@ -518,6 +518,7 @@ if ( 'post-media' === $bn_kind ) :
 	$bn_cover = '';
 	$bn_alt   = '';
 	$bn_mtype = 'image';
+	$bn_mheld = false;
 	$bn_mids  = $bn_post['media_ids'] ?? array();
 	if ( is_string( $bn_mids ) ) {
 		$bn_mids = json_decode( $bn_mids, true );
@@ -526,6 +527,7 @@ if ( 'post-media' === $bn_kind ) :
 		$bn_desc = MediaUrlResolver::descriptor( (int) $bn_mids[0] );
 		if ( $bn_desc ) {
 			$bn_mtype = (string) ( $bn_desc['type'] ?? 'image' );
+			$bn_mheld = ! empty( $bn_desc['held'] );
 			$bn_alt   = (string) ( '' !== (string) ( $bn_desc['alt'] ?? '' ) ? $bn_desc['alt'] : $bn_desc['title'] );
 			// A poster/thumbnail is the only valid <img> src. For an image the file
 			// URL is itself an image, so it is a fine fallback; for video/audio the
@@ -560,6 +562,7 @@ if ( 'post-media' === $bn_kind ) :
 				<?php if ( 'video' === $bn_mtype ) : ?>
 					<span class="ec-img-play" aria-hidden="true"><?php buddynext_icon( 'play' ); ?></span>
 				<?php endif; ?>
+				<?php echo $bn_mheld ? \BuddyNext\Media\MediaRenderer::held_label( true ) : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- held_label() escapes its text and returns kses-sanitized SVG. ?>
 			<?php else : ?>
 				<span class="ec-img-glyph" aria-hidden="true"><?php buddynext_icon( $bn_mglyph ); ?></span>
 			<?php endif; ?>

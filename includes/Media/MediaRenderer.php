@@ -247,7 +247,8 @@ class MediaRenderer {
 		$type      = (string) $d['type'];
 		$raw_thumb = (string) $d['thumb'];
 		$full      = esc_url( (string) $d['url'] );
-		$alt       = esc_attr( '' !== (string) ( $d['alt'] ?? '' ) ? (string) $d['alt'] : (string) $d['title'] );
+		$alt_raw   = '' !== (string) ( $d['alt'] ?? '' ) ? (string) $d['alt'] : (string) $d['title'];
+		$alt       = esc_attr( $alt_raw );
 		$more_attr = $more > 0 ? ' data-bn-media-more="' . (int) $more . '"' : '';
 
 		// Reserve the tile's box before the lazy image loads: emit intrinsic
@@ -276,6 +277,12 @@ class MediaRenderer {
 		$no_download      = in_array( $type, array( 'video', 'audio' ), true ) && ! MediaClient::downloads_allowed( (int) $id );
 		$no_download_attr = $no_download ? ' data-no-download="1"' : '';
 
+		// Held for review: a visible label (text + icon, never colour alone), the state on the tile
+		// for the lightbox, and the same words in the button name a screen reader announces.
+		$held      = ! empty( $d['held'] );
+		$held_attr = $held ? ' data-bn-held="1"' : '';
+		$held_html = $held ? self::held_label() : '';
+
 		if ( 'video' === $type ) {
 			// Only paint a poster <img> when the engine produced a real
 			// thumbnail. With no poster (e.g. no server-side frame extraction)
@@ -286,10 +293,11 @@ class MediaRenderer {
 				: '';
 
 			return '<button type="button" class="bn-media-tile bn-media-tile--video' . ( '' === $poster ? ' bn-media-tile--no-poster' : '' ) . '" '
-				. 'data-bn-media-id="' . $id . '" data-media-type="video" data-media-src="' . $full . '"' . $more_attr . $post_attr . $no_download_attr . ' '
-				. 'aria-label="' . esc_attr__( 'Play video', 'buddynext' ) . '">'
+				. 'data-bn-media-id="' . $id . '" data-media-type="video" data-media-src="' . $full . '"' . $more_attr . $post_attr . $no_download_attr . $held_attr . ' '
+				. 'aria-label="' . esc_attr( self::held_name( __( 'Play video', 'buddynext' ), $held ) ) . '">'
 				. $poster
 				. '<span class="bn-media-tile__play" aria-hidden="true">' . IconService::render( 'play', 'bn-media-tile__play-icon' ) . '</span>'
+				. $held_html
 				. '</button>';
 		}
 
@@ -306,7 +314,8 @@ class MediaRenderer {
 			// same spot" is unchanged — and so both the collage and single-post-card
 			// grid layouts, which target .bn-media-tile__audio-icon directly, are
 			// untouched. data-media-src gives the lightbox the file to load.
-			return '<div class="bn-media-tile bn-media-tile--audio" data-bn-media-id="' . $id . '" data-media-type="audio" data-media-src="' . $full . '"' . $post_attr . $no_download_attr . '>'
+			return '<div class="bn-media-tile bn-media-tile--audio" data-bn-media-id="' . $id . '" data-media-type="audio" data-media-src="' . $full . '"' . $post_attr . $no_download_attr . $held_attr . '>'
+				. $held_html
 				. '<button type="button" class="bn-media-tile__audio-icon bn-media-tile__audio-open" aria-label="' . esc_attr__( 'Open audio details', 'buddynext' ) . '">' . IconService::render( 'music', '' ) . '</button>'
 				. '<div class="bn-media-tile__audio-body">'
 				. $audio_title
@@ -342,9 +351,38 @@ class MediaRenderer {
 		$img = '<img class="bn-media-tile__img" src="' . $img_src . '"' . $srcset . $dim_attr . $fallback_attr . ' alt="' . $alt . '" loading="lazy" decoding="async">';
 
 		return '<button type="button" class="bn-media-tile bn-media-tile--image" '
-			. 'data-bn-media-id="' . $id . '" data-media-type="image" data-media-src="' . $full . '"' . $more_attr . $post_attr . ' '
-			. 'aria-label="' . ( '' !== $alt ? $alt : esc_attr__( 'View image', 'buddynext' ) ) . '">'
+			. 'data-bn-media-id="' . $id . '" data-media-type="image" data-media-src="' . $full . '"' . $more_attr . $post_attr . $held_attr . ' '
+			. 'aria-label="' . esc_attr( self::held_name( '' !== $alt_raw ? $alt_raw : __( 'View image', 'buddynext' ), $held ) ) . '">'
 			. ( '' !== $sources ? '<picture class="bn-media-tile__picture">' . $sources . $img . '</picture>' : $img )
+			. $held_html
 			. '</button>';
+	}
+
+	/**
+	 * The "Pending review" label drawn on a tile MediaVerse holds for review.
+	 *
+	 * Shared by every tile, the DM bubble and the Explore card; the lightbox copies it, so the words live here once.
+	 * On a tile it is hidden from screen readers, because the tile's accessible name already says it (held_name()).
+	 *
+	 * @param bool $announce True where nothing else names the state, so screen readers read the label itself.
+	 * @return string HTML.
+	 */
+	public static function held_label( bool $announce = false ): string {
+		return '<span class="bn-media-tile__held"' . ( $announce ? '' : ' aria-hidden="true"' ) . '>'
+			. '<span class="bn-media-tile__held-icon-wrap" aria-hidden="true">' . IconService::render( 'clock', 'bn-media-tile__held-icon' ) . '</span>'
+			. '<span class="bn-media-tile__held-text">' . esc_html__( 'Pending review', 'buddynext' ) . '</span>'
+			. '</span>';
+	}
+
+	/**
+	 * A tile's accessible name, with the held state added when MediaVerse holds the item.
+	 *
+	 * @param string $name Name without the state (unescaped).
+	 * @param bool   $held Whether the item is held for review.
+	 * @return string Unescaped name.
+	 */
+	public static function held_name( string $name, bool $held ): string {
+		/* translators: %s: what the media tile does or shows, for example "Play video" or a photo's description. */
+		return $held ? sprintf( __( '%s, pending review', 'buddynext' ), $name ) : $name;
 	}
 }

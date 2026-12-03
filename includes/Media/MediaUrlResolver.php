@@ -58,6 +58,7 @@ class MediaUrlResolver {
 	 *     @type int    $height    Pixel height (0 if unknown).
 	 *     @type string $duration  Duration (audio/video; '' if n/a).
 	 *     @type string $permalink Media single-page permalink.
+	 *     @type bool   $held      MediaVerse holds it for review (moderation status pending).
 	 * }
 	 */
 	public static function descriptor( int $media_id ) {
@@ -138,6 +139,9 @@ class MediaUrlResolver {
 			'height'    => (int) $repo->get( $media_id, 'height' ),
 			'duration'  => (string) $repo->get( $media_id, 'duration' ),
 			'permalink' => method_exists( $repo, 'get_permalink' ) ? (string) $repo->get_permalink( $media_id ) : '',
+			// MediaVerse's own state. Its viewer rule already kept a held item from anyone but its
+			// owner and moderators, so whoever gets this descriptor may be told it is waiting.
+			'held'      => 'pending' === (string) $repo->get( $media_id, 'moderation_status' ),
 		);
 	}
 
