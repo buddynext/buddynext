@@ -403,7 +403,8 @@ class PostService {
 		 *
 		 * @param bool $importing Default false.
 		 */
-		if ( ! IntegrationActivity::is_system_publish() && ! apply_filters( 'buddynext_is_importing', false ) ) {
+		$bn_member_write = ! IntegrationActivity::is_system_publish() && ! apply_filters( 'buddynext_is_importing', false );
+		if ( $bn_member_write ) {
 			$data = self::member_post_data( $type, $data );
 			if ( is_wp_error( $data ) ) {
 				return $data;
@@ -603,6 +604,18 @@ class PostService {
 				$bn_poll_scan = $this->get_safeguard()->check_content( $bn_poll_text, '', $user_id, $target_space_id, 'create', 'poll option' );
 				if ( ! SafeguardService::is_flag_verdict( $bn_poll_scan ) && is_wp_error( $bn_poll_scan ) ) {
 					return $bn_poll_scan;
+				}
+			}
+		}
+
+		// A member's own link preview title and description show on the card like the body,
+		// so they meet the same site and Space word lists; a hard block refuses the post.
+		if ( $bn_member_write && 'document' !== $type && is_array( $data['link_meta'] ?? null ) ) {
+			$bn_preview_text = trim( (string) ( $data['link_meta']['title'] ?? '' ) . "\n" . (string) ( $data['link_meta']['description'] ?? '' ) );
+			if ( '' !== $bn_preview_text ) {
+				$bn_preview_scan = $this->get_safeguard()->check_content( $bn_preview_text, '', $user_id, $target_space_id, 'create', 'post' );
+				if ( ! SafeguardService::is_flag_verdict( $bn_preview_scan ) && is_wp_error( $bn_preview_scan ) ) {
+					return $bn_preview_scan;
 				}
 			}
 		}
