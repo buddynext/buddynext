@@ -1144,7 +1144,7 @@ class NotificationListener implements ListenerInterface {
 		}
 
 		// Blocks/mutes/restricts suppress BOTH the bell and the email.
-		$blocked = $this->blocked_member_ids( $all_ids, $author_id );
+		$blocked = buddynext_service( 'blocks' )->silenced_ids( $author_id, $all_ids );
 		if ( ! empty( $blocked ) ) {
 			$blocked_map = array_fill_keys( $blocked, true );
 			$keep        = static fn( $id ): bool => empty( $blocked_map[ $id ] );
@@ -1470,7 +1470,7 @@ class NotificationListener implements ListenerInterface {
 		}
 
 		// Block/mute/restrict suppression — one batched, type-aware query.
-		$blocked = $this->blocked_member_ids( $candidates, $author_id );
+		$blocked = buddynext_service( 'blocks' )->silenced_ids( $author_id, $candidates );
 		if ( ! empty( $blocked ) ) {
 			$candidates = array_values( array_diff( $candidates, $blocked ) );
 		}
@@ -1715,59 +1715,6 @@ class NotificationListener implements ListenerInterface {
 			'count'        => $fetched_count,
 			'last_user_id' => $last_user_id,
 		);
-	}
-
-	/**
-	 * Batch-resolve which members are in a notification-suppressing relationship
-	 * with the post author, in one type-aware query.
-	 *
-	 * Mirrors {@see self::is_blocked()} for a whole batch: 'block' is
-	 * bidirectional (author<->member, either direction); 'mute'/'restrict' are
-	 * one-way (the member silenced the author: blocker = member, blocked = author).
-	 *
-	 * @param int[] $member_ids Candidate recipient IDs.
-	 * @param int   $author_id  Post author.
-	 * @return int[] Member IDs whose notification must be suppressed.
-	 */
-	private function blocked_member_ids( array $member_ids, int $author_id ): array {
-		$member_ids = array_values( array_unique( array_filter( array_map( 'intval', $member_ids ) ) ) );
-		if ( empty( $member_ids ) ) {
-			return array();
-		}
-
-		global $wpdb;
-
-		$ph = implode( ', ', array_fill( 0, count( $member_ids ), '%d' ) );
-
-		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber
-		$rows = $wpdb->get_results(
-			$wpdb->prepare(
-				"SELECT blocker_id, blocked_id, type FROM {$wpdb->prefix}bn_blocks
-				 WHERE ( type = 'block' AND (
-				            ( blocker_id = %d AND blocked_id IN ( {$ph} ) )
-				         OR ( blocked_id = %d AND blocker_id IN ( {$ph} ) )
-				        ) )
-				    OR ( type IN ( 'mute', 'restrict' ) AND blocked_id = %d AND blocker_id IN ( {$ph} ) )",
-				array_merge( array( $author_id ), $member_ids, array( $author_id ), $member_ids, array( $author_id ), $member_ids )
-			),
-			ARRAY_A
-		);
-		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber
-
-		$blocked = array();
-		foreach ( (array) $rows as $row ) {
-			$blocker    = (int) $row['blocker_id'];
-			$blocked_id = (int) $row['blocked_id'];
-			if ( 'block' === $row['type'] ) {
-				// The member is whichever side is not the author.
-				$blocked[ $blocker === $author_id ? $blocked_id : $blocker ] = true;
-			} else {
-				// mute/restrict: the muter (recipient/member) is the blocker.
-				$blocked[ $blocker ] = true;
-			}
-		}
-
-		return array_keys( $blocked );
 	}
 
 	/**

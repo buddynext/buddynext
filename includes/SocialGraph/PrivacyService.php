@@ -503,18 +503,7 @@ class PrivacyService {
 
 		$table = $wpdb->prefix . 'bn_blocks';
 
-		// Degrade gracefully if the block table is not installed yet (fresh
-		// install / isolation harness) rather than emitting a SQL error. This runs
-		// on every feed query, so a FOUND table is memoised. A missing one is not:
-		// the installer can create it later in the same request (activation, then a
-		// seeder), and a memoised "missing" would switch block filtering off for
-		// everything that request renders afterwards.
-		if ( ! self::$blocks_table_exists ) {
-			// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange
-			self::$blocks_table_exists = ( null !== $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $table ) ) );
-			// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange
-		}
-		if ( ! self::$blocks_table_exists ) {
+		if ( ! self::blocks_table_ready() ) {
 			return array( '', array() );
 		}
 
@@ -548,5 +537,153 @@ class PrivacyService {
 		}
 
 		return array( $column . ' NOT IN ( ' . implode( ' UNION ', $selects ) . ' )', $params );
+	}
+
+	/**
+	 * Whether bn_blocks exists, so block SQL degrades on a fresh install or the
+	 * isolation harness instead of erroring.
+	 *
+	 * This runs on every feed query, so a FOUND table is memoised. A missing one is
+	 * not: the installer can create it later in the same request (activation, then
+	 * a seeder), and a memoised "missing" would switch block filtering off for
+	 * everything that request renders afterwards.
+	 *
+	 * @return bool
+	 */
+	private static function blocks_table_ready(): bool {
+		if ( ! self::$blocks_table_exists ) {
+			global $wpdb;
+			// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange
+			self::$blocks_table_exists = ( null !== $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->prefix . 'bn_blocks' ) ) );
+			// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange
+		}
+		return self::$blocks_table_exists;
+	}
+
+	/**
+	 * The moderation half of the read rule.
+	 *
+	 * @return \BuddyNext\Moderation\ModerationService
+	 */
+	private function moderation(): \BuddyNext\Moderation\ModerationService {
+		return buddynext_service( 'moderation' );
+	}
+
+	/**
+	 * Whether a member is hidden from a viewer on a read: THE read rule.
+	 *
+	 * Hidden when either has blocked the other, or the member has a hide_posts
+	 * suspension or a shadow ban. Never for the member themself or for site staff
+	 * (ModerationService::sees_hidden_authors()); a guest gets the moderation half
+	 * only; a plain suspension changes nothing. Writes use InteractionGuard, where
+	 * a block also binds staff.
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param int $member_id Member whose content or profile is being read.
+	 * @param int $viewer_id Viewer (0 = logged out).
+	 * @return bool
+	 */
+	public function is_hidden_from( int $member_id, int $viewer_id ): bool {
+		$moderation = $this->moderation();
+		if ( $member_id <= 0 || $member_id === $viewer_id || $moderation->sees_hidden_authors( $viewer_id ) ) {
+			return false;
+		}
+		return ( $viewer_id > 0 && $this->blocks->is_blocking_either( $viewer_id, $member_id ) )
+			|| $moderation->hides_author_from( $member_id, $viewer_id );
+	}
+
+	/**
+	 * The read rule as SQL over a member ID column.
+	 *
+	 * Default: ' AND ...' (NOT IN subqueries, the form feeds append), or '' for
+	 * staff. With $not_exists: a bare correlated NOT EXISTS predicate (no leading
+	 * AND), or '' for staff, for lists that cannot reopen a NOT IN subquery beside
+	 * a self-joined one on MySQL 5.7 (the member directory). The NOT EXISTS form
+	 * needs a table-qualified column: a bare `user_id` would bind to the
+	 * subquery's own column and hide everyone, so it fails closed with a notice.
+	 *
+	 * Viewer 0 gives the guest form, which is also the form for caches shared
+	 * across viewers.
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param string $column     Member ID column (code, never user input).
+	 * @param int    $viewer_id  Viewer (0 = logged out).
+	 * @param bool   $not_exists Return the bare NOT EXISTS predicate.
+	 * @return string SQL fragment, safe to embed.
+	 */
+	public function hidden_members_where( string $column, int $viewer_id, bool $not_exists = false ): string {
+		global $wpdb;
+
+		$moderation = $this->moderation();
+		if ( $moderation->sees_hidden_authors( $viewer_id ) ) {
+			return '';
+		}
+
+		$column = (string) preg_replace( '/[^a-zA-Z0-9_.]/', '', $column );
+
+		if ( ! $not_exists ) {
+			$where              = ' ' . $moderation->hidden_authors_where( $column, $viewer_id );
+			[ $block, $params ] = $this->block_exclude_sql( $viewer_id, $column, array( 'block' ), array( 'block' ) );
+			if ( '' !== $block ) {
+				// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $block is built from a sanitised column and %d placeholders.
+				$where .= ' AND ' . $wpdb->prepare( $block, $params );
+			}
+			return $where;
+		}
+
+		if ( ! preg_match( '/^[a-zA-Z0-9_]+\.[a-zA-Z0-9_]+$/', $column ) ) {
+			_doing_it_wrong( __METHOD__, esc_html__( 'Pass a table-qualified column for the NOT EXISTS form.', 'buddynext' ), '1.3.1' );
+			return '0 = 1';
+		}
+
+		$where = $moderation->hidden_authors_where( $column, $viewer_id, true );
+		if ( $viewer_id > 0 && self::blocks_table_ready() ) {
+			$table = $wpdb->prefix . 'bn_blocks';
+			// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name and a sanitised, qualified column.
+			$where .= $wpdb->prepare(
+				" AND NOT EXISTS ( SELECT 1 FROM {$table} bn_hm_b1 WHERE bn_hm_b1.blocker_id = %d AND bn_hm_b1.blocked_id = {$column} AND bn_hm_b1.type = 'block' )
+				  AND NOT EXISTS ( SELECT 1 FROM {$table} bn_hm_b2 WHERE bn_hm_b2.blocker_id = {$column} AND bn_hm_b2.blocked_id = %d AND bn_hm_b2.type = 'block' )",
+				$viewer_id,
+				$viewer_id
+			);
+			// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		}
+		return "( {$where} )";
+	}
+
+	/**
+	 * The read rule as a list of member IDs hidden from a viewer.
+	 *
+	 * For lists cached across viewers or filtered in PHP. With $among: which of
+	 * those candidates are hidden (two queries whatever the size, and it primes the
+	 * pair memos is_hidden_from() reads). With null: every member hidden from the
+	 * viewer site-wide (their block relations plus the site's hidden members).
+	 * Empty for staff; never contains the viewer.
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param int        $viewer_id Viewer (0 = logged out).
+	 * @param int[]|null $among     Candidate member IDs; null = the whole site.
+	 * @return int[] Hidden member IDs.
+	 */
+	public function hidden_member_ids( int $viewer_id, ?array $among = null ): array {
+		$moderation = $this->moderation();
+		if ( $moderation->sees_hidden_authors( $viewer_id ) ) {
+			return array();
+		}
+
+		if ( null === $among ) {
+			$hidden = array_merge( $this->blocks->block_related_ids( $viewer_id ), $moderation->hidden_author_ids() );
+		} else {
+			$among = array_values( array_diff( array_unique( array_filter( array_map( 'intval', $among ), static fn( int $id ): bool => $id > 0 ) ), array( $viewer_id ) ) );
+			if ( array() === $among ) {
+				return array();
+			}
+			$hidden = array_merge( array_keys( $this->blocks->blocking_either_map( $viewer_id, $among ) ), $moderation->hidden_author_ids( $among ) );
+		}
+
+		return array_values( array_diff( array_unique( array_map( 'intval', $hidden ) ), array( $viewer_id ) ) );
 	}
 }

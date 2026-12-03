@@ -82,6 +82,28 @@ class NotificationService {
 
 
 	/**
+	 * Moderation notices: they reach the member whatever the block or hiding
+	 * between the member and the moderator who sent them, on create and on read.
+	 *
+	 * @since 1.3.1
+	 *
+	 * @var string[]
+	 */
+	public const MODERATION_TYPES = array(
+		'bn.strike_issued',
+		'bn.strike_warning',
+		'bn.member_suspended',
+		'bn.user_unsuspended',
+		'bn.user_warned',
+		'bn.report_resolved',
+		'bn.report_escalated',
+		'bn.new_report',
+		'bn.appeal_submitted',
+		'bn.appeal_resolved',
+		'bn.content_removed',
+	);
+
+	/**
 	 * Cache group.
 	 */
 	private const CACHE_GROUP = 'buddynext_notifications';

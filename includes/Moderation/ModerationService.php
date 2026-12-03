@@ -39,6 +39,14 @@ class ModerationService {
 	private static array $suspended_memo = array();
 
 	/**
+	 * Per-request answers of hides_posts(), keyed by user id. Cleared with
+	 * $suspended_memo on every suspension write; primed by hidden_author_ids().
+	 *
+	 * @var array<int,bool>
+	 */
+	private static array $hides_memo = array();
+
+	/**
 	 * Object-cache group.
 	 */
 	private const CACHE_GROUP = 'buddynext_moderation';
@@ -2696,6 +2704,7 @@ class ModerationService {
 			array( '%d', '%d', '%s', '%d', '%d', '%s', '%s' )
 		);
 		self::$suspended_memo = array(); // A suspension changed: forget the per-request answers.
+		self::$hides_memo     = array();
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 
 		$suspension_id = (int) $wpdb->insert_id;
@@ -2778,6 +2787,7 @@ class ModerationService {
 			)
 		);
 		self::$suspended_memo = array(); // A suspension changed: forget the per-request answers.
+		self::$hides_memo     = array();
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 
 		// No active suspension to lift — report it instead of a silent success, so
@@ -2912,6 +2922,11 @@ class ModerationService {
 		if ( $user_id <= 0 ) {
 			return false;
 		}
+		// Asked per author on every pair check, so memoise per request; every
+		// suspension write clears it.
+		if ( isset( self::$hides_memo[ $user_id ] ) ) {
+			return self::$hides_memo[ $user_id ];
+		}
 
 		global $wpdb;
 
@@ -2928,7 +2943,62 @@ class ModerationService {
 		);
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 
-		return $count > 0;
+		self::$hides_memo[ $user_id ] = $count > 0;
+		return self::$hides_memo[ $user_id ];
+	}
+
+	/**
+	 * Members whose content is hidden from other members: an active hide_posts
+	 * suspension or a shadow ban. A plain suspension is not in it.
+	 *
+	 * The batch form of hides_posts() + is_shadow_banned(), one query whatever the
+	 * size of the set. Over a candidate set it also primes the hides_posts() memo
+	 * for every candidate. Viewer rules (self, staff) are PrivacyService's.
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param int[]|null $among Candidate member IDs; null = the whole site.
+	 * @return int[] Hidden member IDs.
+	 */
+	public function hidden_author_ids( ?array $among = null ): array {
+		global $wpdb;
+
+		$in     = '';
+		$params = array();
+		if ( null !== $among ) {
+			$among = array_values( array_unique( array_filter( array_map( 'intval', $among ), static fn( int $id ): bool => $id > 0 ) ) );
+			if ( array() === $among ) {
+				return array();
+			}
+			$in     = ' AND user_id IN ( ' . implode( ', ', array_fill( 0, count( $among ), '%d' ) ) . ' )';
+			$params = array_merge( $among, $among );
+		}
+
+		$sql = "SELECT user_id, 1 AS hide_posts FROM {$wpdb->prefix}bn_user_suspensions
+			 WHERE lifted_at IS NULL AND hide_posts = 1 AND (expires_at IS NULL OR expires_at > UTC_TIMESTAMP()){$in}
+			 UNION ALL
+			 SELECT user_id, 0 AS hide_posts FROM {$wpdb->usermeta}
+			 WHERE meta_key = 'bn_shadow_banned' AND meta_value = '1'{$in}";
+
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- $in is a generated %d list bound by prepare().
+		$rows = $wpdb->get_results( array() === $params ? $sql : $wpdb->prepare( $sql, $params ), ARRAY_A );
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
+
+		$hidden = array();
+		$hides  = array();
+		foreach ( (array) $rows as $row ) {
+			$id            = (int) $row['user_id'];
+			$hidden[ $id ] = true;
+			if ( '1' === (string) $row['hide_posts'] ) {
+				$hides[ $id ] = true;
+			}
+		}
+
+		foreach ( (array) $among as $id ) {
+			self::$hides_memo[ $id ] = isset( $hides[ $id ] );
+		}
+
+		return array_keys( $hidden );
 	}
 
 	/**
@@ -3203,7 +3273,7 @@ class ModerationService {
 		if ( $author_id <= 0 || $author_id === $viewer_id || $this->sees_hidden_authors( $viewer_id ) ) {
 			return false;
 		}
-		return $this->hides_posts( $author_id ) || (bool) get_user_meta( $author_id, 'bn_shadow_banned', true );
+		return $this->hides_posts( $author_id ) || $this->is_shadow_banned( $author_id );
 	}
 
 	/**
@@ -3215,13 +3285,34 @@ class ModerationService {
 	 * the member keeps seeing what they post; with their own profile suddenly
 	 * empty they knew at once (card 10393846671).
 	 *
-	 * @param string $column    Author column, optionally table-qualified.
-	 * @param int    $viewer_id Viewer (0 = logged out).
-	 * @return string SQL fragment starting with AND, or '' for a moderator.
+	 * With $not_exists the same rule comes back as a bare correlated NOT EXISTS
+	 * predicate (no leading AND) for queries that cannot reopen a NOT IN subquery
+	 * (the member directory on MySQL 5.7). That form needs a table-qualified
+	 * column; PrivacyService::hidden_members_where() checks it before calling.
+	 *
+	 * @param string $column     Author column, optionally table-qualified.
+	 * @param int    $viewer_id  Viewer (0 = logged out).
+	 * @param bool   $not_exists Return the bare NOT EXISTS predicate instead.
+	 * @return string SQL fragment starting with AND (or bare), or '' for a moderator.
 	 */
-	public function hidden_authors_where( string $column, int $viewer_id ): string {
+	public function hidden_authors_where( string $column, int $viewer_id, bool $not_exists = false ): string {
 		if ( $this->sees_hidden_authors( $viewer_id ) ) {
 			return '';
+		}
+
+		if ( $not_exists ) {
+			global $wpdb;
+			$column = (string) preg_replace( '/[^a-zA-Z0-9_.]/', '', $column );
+			$arms   = "NOT EXISTS (
+				    SELECT 1 FROM {$wpdb->prefix}bn_user_suspensions bn_hm_s
+				    WHERE bn_hm_s.user_id = {$column} AND bn_hm_s.lifted_at IS NULL AND bn_hm_s.hide_posts = 1
+				      AND (bn_hm_s.expires_at IS NULL OR bn_hm_s.expires_at > UTC_TIMESTAMP())
+				  )
+				  AND NOT EXISTS (
+				    SELECT 1 FROM {$wpdb->usermeta} bn_hm_sb
+				    WHERE bn_hm_sb.user_id = {$column} AND bn_hm_sb.meta_key = 'bn_shadow_banned' AND bn_hm_sb.meta_value = '1'
+				  )";
+			return $viewer_id > 0 ? sprintf( '( %s = %d OR ( %s ) )', $column, $viewer_id, $arms ) : "( {$arms} )";
 		}
 
 		$exclude = $this->moderation_exclude_sql( $column );
@@ -4463,6 +4554,7 @@ class ModerationService {
 			array( '%d', '%d', '%s', '%s', '%d', '%s' )
 		);
 		self::$suspended_memo = array(); // A suspension changed: forget the per-request answers.
+		self::$hides_memo     = array();
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 
 		if ( false === $inserted || '' !== $wpdb->last_error ) {
@@ -4579,6 +4671,7 @@ class ModerationService {
 				)
 			);
 			self::$suspended_memo = array(); // A suspension may have changed: forget the per-request answers.
+			self::$hides_memo     = array();
 
 			if ( ! $updated ) {
 				continue;
@@ -4632,6 +4725,7 @@ class ModerationService {
 			)
 		);
 		self::$suspended_memo = array(); // A suspension changed: forget the per-request answers.
+		self::$hides_memo     = array();
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 
 		if ( empty( $lifted ) ) {
@@ -4859,6 +4953,7 @@ class ModerationService {
 			)
 		);
 		self::$suspended_memo = array(); // A suspension changed: forget the per-request answers.
+		self::$hides_memo     = array();
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 
 		if ( $lifted && $user_id > 0 ) {

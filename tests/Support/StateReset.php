@@ -122,6 +122,8 @@ final class StateReset implements BeforeTestHook {
 		\BuddyNext\Moderation\ModerationService::class     => array(
 			// is_suspended() per user: a suspension written then rolled back must not leak.
 			'suspended_memo'      => array(),
+			// hides_posts() per user, same lifetime as suspended_memo.
+			'hides_memo'          => array(),
 			'reasons_cache'       => null,
 			'reason_labels_cache' => null,
 		),

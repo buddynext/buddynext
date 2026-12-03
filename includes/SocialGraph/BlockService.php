@@ -1085,6 +1085,59 @@ class BlockService {
 	}
 
 	/**
+	 * Of the given recipients, those a notice from this sender must not reach, in
+	 * one type-aware query.
+	 *
+	 * 'block' is bidirectional (sender<->recipient, either direction); 'mute' and
+	 * 'restrict' are one-way (the recipient silenced the sender: blocker =
+	 * recipient, blocked = sender). The sender muting a recipient silences nothing.
+	 *
+	 * @param int   $sender_id     Notice sender (a post author, a reactor, ...).
+	 * @param int[] $recipient_ids Candidate recipient IDs.
+	 * @return int[] Recipient IDs whose notice must be suppressed.
+	 */
+	public function silenced_ids( int $sender_id, array $recipient_ids ): array {
+		$recipient_ids = array_values( array_unique( array_filter( array_map( 'intval', $recipient_ids ) ) ) );
+		if ( empty( $recipient_ids ) ) {
+			return array();
+		}
+
+		global $wpdb;
+
+		$ph = implode( ', ', array_fill( 0, count( $recipient_ids ), '%d' ) );
+
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber
+		$rows = $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT blocker_id, blocked_id, type FROM {$wpdb->prefix}bn_blocks
+				 WHERE ( type = 'block' AND (
+				            ( blocker_id = %d AND blocked_id IN ( {$ph} ) )
+				         OR ( blocked_id = %d AND blocker_id IN ( {$ph} ) )
+				        ) )
+				    OR ( type IN ( 'mute', 'restrict' ) AND blocked_id = %d AND blocker_id IN ( {$ph} ) )",
+				array_merge( array( $sender_id ), $recipient_ids, array( $sender_id ), $recipient_ids, array( $sender_id ), $recipient_ids )
+			),
+			ARRAY_A
+		);
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber
+
+		$silenced = array();
+		foreach ( (array) $rows as $row ) {
+			$blocker    = (int) $row['blocker_id'];
+			$blocked_id = (int) $row['blocked_id'];
+			if ( 'block' === $row['type'] ) {
+				// The recipient is whichever side is not the sender.
+				$silenced[ $blocker === $sender_id ? $blocked_id : $blocker ] = true;
+			} else {
+				// mute/restrict: the recipient is the blocker.
+				$silenced[ $blocker ] = true;
+			}
+		}
+
+		return array_keys( $silenced );
+	}
+
+	/**
 	 * Invalidate all cache keys affected by a block or mute state change.
 	 *
 	 * Clears both directions: acting user (user_a) and target user (user_b).
