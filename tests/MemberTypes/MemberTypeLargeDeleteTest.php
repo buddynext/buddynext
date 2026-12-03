@@ -167,4 +167,23 @@ class MemberTypeLargeDeleteTest extends \WP_UnitTestCase {
 		$this->assertSame( 0, $this->meta_count( 'mtl-small' ) );
 		$this->assertFalse( CronScheduler::has_pending( MemberTypeService::HOLDERS_HOOK, array( $type_id, 'mtl-small' ) ) );
 	}
+
+	/**
+	 * A holder the first batch does not reach, read through a warm per-user cache that
+	 * survives the write (a persistent object cache): it must not keep the old type.
+	 */
+	public function test_a_cached_holder_past_the_first_batch_reads_the_change_at_once(): void {
+		$type_id = (int) $this->service->create( array( 'slug' => 'mtl-cache', 'name' => 'Cached' ) );
+		$users   = $this->seed_holders( $type_id, 'mtl-cache', MemberTypeService::HOLDERS_BATCH + 100 );
+		$late    = end( $users ); // Holder 501+ in assignment order: left to the queued job.
+		$this->assertSame( 'mtl-cache', $this->service->get_user_type( $late )['slug'] ?? '', 'warm the cache' );
+
+		$this->service->update( $type_id, array( 'slug' => 'mtl-cache-new' ) );
+		$this->assertSame( 'mtl-cache', (string) get_user_meta( $late, 'bn_member_type', true ), 'the holder is still waiting for its batch' );
+		$this->assertSame( 'mtl-cache-new', $this->service->get_user_type( $late )['slug'] ?? '', 'after a rename the cached holder reads the new slug' );
+
+		$this->service->delete( $type_id );
+		$this->assertNull( $this->service->get_user_type( $late ), 'after a delete the cached holder reads as typeless' );
+	}
 }
+

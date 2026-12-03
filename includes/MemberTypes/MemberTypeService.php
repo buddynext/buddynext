@@ -370,8 +370,9 @@ class MemberTypeService {
 
 		do_action( 'buddynext_member_type_deleted', $id, $type['slug'] );
 
-		// Holders are released after the type row is gone (reads already treat them as typeless):
-		// the first batch here, the rest in background batches, so a large type cannot time out.
+		// Holders are released after the type row is gone; until their batch runs,
+		// get_user_type() reads them as typeless (it drops a cached type no longer in the list).
+		// The first batch runs here, the rest in background batches, so a large type cannot time out.
 		$this->run_holders_chunk( $id, (string) $type['slug'] );
 
 		return true;
@@ -493,6 +494,21 @@ class MemberTypeService {
 	}
 
 	/**
+	 * Whether a type row still exists with the same id and slug.
+	 *
+	 * @param array<string, mixed> $type Type row.
+	 * @return bool
+	 */
+	private function is_current_type( array $type ): bool {
+		foreach ( $this->get_all() as $row ) {
+			if ( (int) ( $type['id'] ?? 0 ) === (int) $row['id'] ) {
+				return (string) ( $type['slug'] ?? '' ) === (string) $row['slug'];
+			}
+		}
+		return false;
+	}
+
+	/**
 	 * Return the single member type assigned to a user, or null.
 	 *
 	 * Read path (ordered by speed):
@@ -511,9 +527,14 @@ class MemberTypeService {
 		// ever stores an array or the 'none' sentinel — never null — so a real
 		// cache hit is `null !== $cached`. Checking `false !==` treated every
 		// miss (null) as a hit and returned null without reading usermeta/the DB.
-		if ( null !== $cached ) {
-			// Cache stores the type array or the string 'none' to avoid repeated DB hits.
-			return 'none' === $cached ? null : $cached;
+		if ( 'none' === $cached ) {
+			return null;
+		}
+		// A cached type that is no longer in the type list (deleted, or renamed while this
+		// holder waits for its background batch) is stale: read it again below. The list
+		// is itself cached and is cleared on every type write, so this adds no query.
+		if ( is_array( $cached ) && $this->is_current_type( $cached ) ) {
+			return $cached;
 		}
 
 		// Fast path: usermeta read cache.
