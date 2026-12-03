@@ -390,6 +390,27 @@ class ModerationService {
 	}
 
 	/**
+	 * Whether a post or comment was removed but keeps its row: a post with status
+	 * 'deleted', a comment with is_deleted = 1.
+	 *
+	 * @param string $object_type Object type.
+	 * @param int    $object_id   Object id.
+	 * @return bool
+	 */
+	private function is_removed( string $object_type, int $object_id ): bool {
+		global $wpdb;
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		if ( 'post' === $object_type ) {
+			return 'deleted' === $wpdb->get_var( $wpdb->prepare( "SELECT status FROM {$wpdb->prefix}bn_posts WHERE id = %d", $object_id ) );
+		}
+		if ( 'comment' === $object_type ) {
+			return 1 === (int) $wpdb->get_var( $wpdb->prepare( "SELECT is_deleted FROM {$wpdb->prefix}bn_comments WHERE id = %d", $object_id ) );
+		}
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		return false;
+	}
+
+	/**
 	 * Submit a report on an object.
 	 *
 	 * Each user may only report a given object once (UNIQUE KEY enforced at DB).
@@ -432,6 +453,13 @@ class ModerationService {
 		$valid   = buddynext_validate_object_target( $object_type, $object_id, $allowed );
 		if ( is_wp_error( $valid ) ) {
 			return $valid;
+		}
+
+		// Removed content keeps its row (a deleted comment's placeholder, a post a
+		// moderator took down) but there is nothing left to judge: the same 404 as
+		// content that is gone. Same rule resolve_reports_on_removed_content() uses.
+		if ( $this->is_removed( $object_type, $object_id ) ) {
+			return new WP_Error( 'object_not_found', __( 'That content no longer exists.', 'buddynext' ), array( 'status' => 404 ) );
 		}
 
 		// A hidden (secret) space must not confirm it exists to someone who cannot

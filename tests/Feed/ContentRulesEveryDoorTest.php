@@ -252,4 +252,82 @@ class ContentRulesEveryDoorTest extends WP_UnitTestCase {
 		);
 		$this->assertSame( 'followers', $posts->get( $empty )['privacy'] ?? '' );
 	}
+
+	/**
+	 * An edit cannot leave a text post blank: create()'s emptiness rule holds.
+	 *
+	 * @return void
+	 */
+	public function test_edit_to_empty_content_is_refused(): void {
+		$posts = new PostService();
+		foreach ( array( '', '   ', '<p></p>' ) as $blank ) {
+			$result = $posts->update( $this->post_id, $this->author, array( 'content' => $blank ) );
+			$this->assertWPError( $result, 'Edit to ' . wp_json_encode( $blank ) . ' saved a blank card.' );
+			$this->assertSame( 'empty_post', $result->get_error_code() );
+		}
+		$this->assertSame( 'Original post', $posts->get( $this->post_id )['content'] ?? '' );
+	}
+
+	/**
+	 * A photo or poll post may drop its text, as create() allows it without any.
+	 *
+	 * @return void
+	 */
+	public function test_photo_or_poll_post_may_edit_to_no_text(): void {
+		global $wpdb;
+		$wpdb->insert( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
+			$wpdb->prefix . 'bn_posts',
+			array(
+				'user_id'    => $this->author,
+				'type'       => 'photo',
+				'content'    => 'caption',
+				'media_ids'  => '[100]',
+				'privacy'    => 'public',
+				'status'     => 'published',
+				'created_at' => current_time( 'mysql', true ),
+				'updated_at' => current_time( 'mysql', true ),
+			)
+		);
+		$photo = (int) $wpdb->insert_id;
+		$posts = new PostService();
+		$this->assertTrue( $posts->update( $photo, $this->author, array( 'content' => '' ) ) );
+
+		$poll = $posts->create(
+			$this->author,
+			array(
+				'type'    => 'poll',
+				'content' => 'Which day?',
+				'options' => array( 'Monday', 'Friday' ),
+			)
+		);
+		$this->assertIsInt( $poll );
+		$this->assertTrue( $posts->update( $poll, $this->author, array( 'content' => '' ) ) );
+	}
+
+	/**
+	 * A deleted comment's placeholder and a removed post cannot be reported.
+	 *
+	 * @return void
+	 */
+	public function test_removed_content_cannot_be_reported(): void {
+		global $wpdb;
+		$comment = ( new \BuddyNext\Comments\CommentService() )->create( $this->author, 'post', $this->post_id, 'a comment' );
+		$this->assertIsInt( $comment );
+		$wpdb->update( $wpdb->prefix . 'bn_comments', array( 'is_deleted' => 1 ), array( 'id' => $comment ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
+		\BuddyNext\Core\ObjectLabels::flush();
+
+		$mod    = new \BuddyNext\Moderation\ModerationService();
+		$result = $mod->report( $this->sharer, 'comment', $comment, 'spam' );
+		$this->assertWPError( $result, 'A deleted comment placeholder was reported.' );
+		$this->assertSame( 'object_not_found', $result->get_error_code() );
+
+		$removed = ( new PostService() )->create( $this->author, array( 'content' => 'taken down' ) );
+		$wpdb->update( $wpdb->prefix . 'bn_posts', array( 'status' => 'deleted' ), array( 'id' => $removed ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
+		wp_cache_flush();
+		$result = $mod->report( $this->sharer, 'post', $removed, 'spam' );
+		$this->assertWPError( $result, 'A removed post was reported.' );
+		$this->assertSame( 'object_not_found', $result->get_error_code() );
+
+		$this->assertIsInt( $mod->report( $this->sharer, 'post', $this->post_id, 'spam' ), 'A live post can no longer be reported.' );
+	}
 }

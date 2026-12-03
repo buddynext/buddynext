@@ -429,13 +429,7 @@ class PostService {
 		 * avoids telling an unverified caller their email is the problem when
 		 * the body was empty anyway.
 		 */
-		$bn_has_text     = '' !== trim( wp_strip_all_tags( (string) ( $data['content'] ?? '' ) ) );
-		$bn_has_media    = ! empty( $data['media_ids'] ) && is_array( $data['media_ids'] );
-		$bn_has_poll     = ! empty( $data['options'] ) && is_array( $data['options'] );
-		$bn_has_link     = '' !== trim( (string) ( $data['link_url'] ?? '' ) );
-		$bn_has_document = 'document' === ( $data['type'] ?? '' ) && ! empty( $data['link_meta'] );
-
-		if ( ! $bn_has_text && ! $bn_has_media && ! $bn_has_poll && ! $bn_has_link && ! $bn_has_document ) {
+		if ( ! self::has_body( $data ) ) {
 			return new WP_Error(
 				'empty_post',
 				__( 'Add something to your post before sharing it.', 'buddynext' ),
@@ -1711,6 +1705,27 @@ class PostService {
 	}
 
 	/**
+	 * Whether a post carries anything to show: text (tags stripped, so `<p></p>`
+	 * is empty), a photo, a poll, a link, an attached document or a shared original.
+	 *
+	 * The one emptiness rule for create() and update(). A photo, poll, link or
+	 * document post with no text is a real post.
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param array<string, mixed> $data Post fields (create input or the post as an edit leaves it).
+	 * @return bool
+	 */
+	public static function has_body( array $data ): bool {
+		return '' !== trim( wp_strip_all_tags( (string) ( $data['content'] ?? '' ) ) )
+			|| ( ! empty( $data['media_ids'] ) && is_array( $data['media_ids'] ) )
+			|| ( ! empty( $data['options'] ) && is_array( $data['options'] ) )
+			|| '' !== trim( (string) ( $data['link_url'] ?? '' ) )
+			|| ( 'document' === ( $data['type'] ?? '' ) && ! empty( $data['link_meta'] ) )
+			|| ! empty( $data['shared_post_id'] );
+	}
+
+	/**
 	 * Whether a post card renders text the feed's inline editor can edit.
 	 *
 	 * The Edit control and the editor must agree. The editor edits the card's
@@ -2583,16 +2598,6 @@ class PostService {
 				$formats[]      = '%s';
 			}
 
-			// A post may not end up empty, the same rule create() applies.
-			$next_text = trim( wp_strip_all_tags( (string) ( $data['content'] ?? $media_post['content'] ?? '' ) ) );
-			if ( empty( $new_media ) && '' === $next_text && in_array( $type, array( 'text', 'photo' ), true ) ) {
-				return new WP_Error(
-					'empty_post',
-					__( 'A post needs some text or at least one photo.', 'buddynext' ),
-					array( 'status' => 400 )
-				);
-			}
-
 			$fields['media_ids'] = empty( $new_media ) ? null : wp_json_encode( $new_media );
 			$formats[]           = '%s';
 			$media_change        = array(
@@ -2600,6 +2605,25 @@ class PostService {
 				'removed' => array_values( array_diff( $old_media, $new_media ) ),
 				'all'     => $new_media,
 			);
+		}
+
+		// A post may not end up empty: create()'s rule, applied to the post as the
+		// edit leaves it (new text, new photo list, a removed link preview).
+		if ( isset( $fields['content'] ) || null !== $media_change || isset( $fields['link_url'] ) ) {
+			$next = array_merge( (array) $this->get( $post_id ), $fields );
+			if ( null !== $media_change ) {
+				$next['media_ids'] = $media_change['all'];
+			}
+			if ( 'poll' === ( $next['type'] ?? '' ) ) {
+				$next['options'] = array( 'poll' ); // A poll keeps its options; an edit never removes them.
+			}
+			if ( ! self::has_body( $next ) ) {
+				return new WP_Error(
+					'empty_post',
+					__( 'Add something to your post before sharing it.', 'buddynext' ),
+					array( 'status' => 400 )
+				);
+			}
 		}
 
 		// The audience is the author's choice: an edit by anyone else never

@@ -24,7 +24,7 @@ A report is filed by a member against an object (post, reply, user, etc.). Admin
 
 | Method | Path | Auth | Purpose |
 |--------|------|------|---------|
-| POST | `/reports` | Auth | File a report. Body: `object_type`, `object_id`, `reason`, optional `notes`, `space_id`. |
+| POST | `/reports` | Auth | File a report. Body: `object_type`, `object_id`, `reason`, optional `notes`, `space_id`. `404 object_not_found` when the content is gone or was removed (a deleted comment's placeholder, a post a moderator took down). |
 | GET | `/reports` | Moderator | List reports for a given `object_type` + `object_id` (both required). |
 | GET | `/reports/queue` | Queue | Paginated moderation queue (pending + escalated). Query: `space_id`, `object_type`, `reason`, `page`, `per_page` (default 20, max 100). Space mods see only their spaces. |
 | POST | `/reports/{id}/dismiss` | Auth + report scope | Dismiss the report (no action warranted). |

@@ -143,10 +143,12 @@ class CommentAutoHideTest extends \WP_UnitTestCase {
 		$this->assertSame( 0, $count, 'The recount must not count a hidden comment.' );
 	}
 
-	/** Auto-hide never touches a takedown: a deleted comment is left is_deleted, not re-hidden. */
+	/** Auto-hide never touches a takedown: a deleted comment cannot be reported, so it stays is_deleted, not re-hidden. */
 	public function test_auto_hide_leaves_a_deleted_comment_alone(): void {
 		$this->comments->delete( $this->comment_id, $this->author_id );
-		$this->report_from_new_users( $this->comment_id, 3 );
+		for ( $i = 0; $i < 3; $i++ ) {
+			$this->assertWPError( $this->service->report( self::factory()->user->create(), 'comment', $this->comment_id, 'spam' ) );
+		}
 
 		global $wpdb;
 		$row = $wpdb->get_row( $wpdb->prepare( "SELECT is_deleted, is_hidden FROM {$wpdb->prefix}bn_comments WHERE id = %d", $this->comment_id ), ARRAY_A );
