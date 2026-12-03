@@ -93,7 +93,9 @@ class BlogCommentSync implements ListenerInterface {
 		add_filter( 'the_posts', array( $this, 'prime_hidden_comment_counts' ) );
 		add_filter( 'get_comments_number', array( $this, 'visible_comments_number' ), 10, 2 );
 		wp_cache_add_non_persistent_groups( array( self::REQUEST_CACHE_GROUP ) );
+		// One callback for both write doors that carry the parent before the insert (the classic form refuses instead).
 		add_filter( 'preprocess_comment', array( $this, 'unthread_hidden_parent' ) );
+		add_filter( 'rest_preprocess_comment', array( $this, 'unthread_hidden_parent' ) );
 		add_action( 'pre_comment_on_post', array( $this, 'mark_classic_submission' ) );
 		add_filter( 'pre_comment_approved', array( $this, 'guard_post_comment' ), 10, 2 );
 	}
@@ -339,10 +341,11 @@ class BlogCommentSync implements ListenerInterface {
 	 * way a reply to a missing parent does on that path, so it never tells the
 	 * member a hidden account exists.
 	 *
-	 * Over REST (and any direct wp_new_comment()) a missing parent posts, so the
-	 * reply posts unthreaded. The classic form refuses a missing parent before
-	 * this filter, so there guard_post_comment() gives the same refusal. A block
-	 * is refused as a block on both.
+	 * Over REST (rest_preprocess_comment) and any direct wp_new_comment()
+	 * (preprocess_comment) a missing parent posts, so both a missing and a hidden
+	 * parent post the reply unthreaded and answer alike. The classic form refuses
+	 * a missing parent before this filter, so there guard_post_comment() gives the
+	 * same refusal. A block is refused as a block on every door.
 	 *
 	 * @param array $commentdata Comment data.
 	 * @return array
@@ -353,16 +356,25 @@ class BlogCommentSync implements ListenerInterface {
 		if ( $classic ) {
 			return $commentdata;
 		}
-		$user_id = (int) ( $commentdata['user_id'] ?? 0 );
-		$parent  = get_comment( (int) ( $commentdata['comment_parent'] ?? 0 ) );
-		if ( self::$syncing || $user_id <= 0 || ! $parent instanceof \WP_Comment || (int) $parent->user_id <= 0 || (int) $parent->user_id === $user_id
-			|| ! buddynext_is_community_site() || ! $this->sync_enabled() || $this->card_id_for_post( (int) $parent->comment_post_ID ) <= 0
+		$parent_id = (int) ( $commentdata['comment_parent'] ?? 0 );
+		// REST fills user_id after this filter when the request names no author.
+		$user_id = empty( $commentdata['user_id'] ) ? get_current_user_id() : (int) $commentdata['user_id'];
+		if ( self::$syncing || $parent_id <= 0 || $user_id <= 0 || ! buddynext_is_community_site() || ! $this->sync_enabled()
+			|| ! $this->has_card( (int) ( $commentdata['comment_post_ID'] ?? 0 ) )
 		) {
 			return $commentdata;
 		}
-		$refusal = \BuddyNext\Moderation\InteractionGuard::author_refusal( $user_id, (int) $parent->user_id );
-		if ( is_wp_error( $refusal ) && 'object_not_found' === $refusal->get_error_code() ) {
-			$commentdata['comment_parent'] = 0;
+		$parent = get_comment( $parent_id );
+		if ( ! $parent instanceof \WP_Comment ) {
+			$commentdata['comment_parent'] = 0; // A missing parent answers as a hidden one does.
+			return $commentdata;
+		}
+		$author = (int) $parent->user_id;
+		if ( $author > 0 && $author !== $user_id ) {
+			$refusal = \BuddyNext\Moderation\InteractionGuard::author_refusal( $user_id, $author );
+			if ( is_wp_error( $refusal ) && 'object_not_found' === $refusal->get_error_code() ) {
+				$commentdata['comment_parent'] = 0;
+			}
 		}
 		return $commentdata;
 	}

@@ -876,26 +876,6 @@ class CommentService {
 		$page      = max( 1, (int) ( $args['page'] ?? 1 ) );
 		$viewer_id = (int) ( $args['viewer_id'] ?? get_current_user_id() );
 
-		// One root's thread instead of a page, through every visibility rule below.
-		$root_id = (int) ( $args['root_id'] ?? 0 );
-		if ( $root_id > 0 ) {
-			$root   = $this->get( $root_id );
-			$result = array(
-				'items' => null !== $root && $object_type === (string) $root['object_type'] && $object_id === (int) $root['object_id'] && empty( $root['parent_id'] ) ? array( $root ) : array(),
-				'total' => 1,
-			);
-		} else {
-			$result = $this->list_for_object( $object_type, $object_id, $per_page, $page );
-		}
-
-		// Always present, so the response shape does not change depending on whether the thread
-		// happens to be empty.
-		$result['replies_truncated'] = false;
-
-		if ( empty( $result['items'] ) ) {
-			return $result;
-		}
-
 		// Resolve restrict gate inputs once. For 'post' threads the post
 		// author is the gating user; for other object types this is a
 		// no-op (restrict is a per-owner setting).
@@ -931,6 +911,20 @@ class CommentService {
 			$can_moderate_hidden = (bool) buddynext_service( 'moderation' )->can_moderate_space_content( $viewer_id, $post_space_id );
 		}
 
+		// Comments by a member hidden from the viewer (a block either way, or the
+		// author's hide-posts suspension or shadow ban) and by a member the post owner
+		// restricted (unless the viewer is the owner or an admin) are left out, at
+		// every depth. PrivacyService decides, so staff and the author see them. The
+		// list is loaded once, in one batch, never per comment.
+		//
+		// Writes are not this rule: InteractionGuard refuses engaging with a
+		// blocker's own post or comment; commenting on a third party's post is fine.
+		$hidden_map = array_flip( buddynext_service( 'privacy' )->hidden_member_ids( $viewer_id ) );
+		if ( ! empty( $restricted_ids ) && ! $is_owner && ! $is_admin ) {
+			$hidden_map += array_flip( array_map( 'intval', $restricted_ids ) );
+		}
+		unset( $hidden_map[ $viewer_id ] ); // Never hide a comment from its own author.
+
 		/**
 		 * Whether a hidden comment must be dropped for this viewer. Never hides a
 		 * comment from its own author, or from a moderator (who sees it labelled).
@@ -950,88 +944,37 @@ class CommentService {
 			return ! $can_moderate_hidden;
 		};
 
-		// Comments by a member hidden from the viewer (a block either way, or the
-		// author's hide-posts suspension or shadow ban) are left out, for every
-		// author rendered: roots now, descendants and the pin once known (see the
-		// second $resolve_hidden call). PrivacyService decides, so staff and the
-		// author see them. One batched lookup per call, never one per comment.
-		//
-		// Writes are not this rule: InteractionGuard refuses engaging with a
-		// blocker's own post or comment; commenting on a third party's post is fine.
-		$hidden_map      = array();
-		$hidden_resolved = array();
+		$should_hide = static fn( int $author_id ): bool => isset( $hidden_map[ $author_id ] );
 
-		/**
-		 * Add any not-yet-resolved author ids to $hidden_map.
-		 *
-		 * Bound by reference so $should_hide() always reads the current map.
-		 *
-		 * @param int[] $ids Author ids to resolve.
-		 */
-		$resolve_hidden = static function ( array $ids ) use ( &$hidden_map, &$hidden_resolved, $viewer_id ): void {
-			$unknown = array();
-			foreach ( $ids as $id ) {
-				$id = (int) $id;
-				if ( $id > 0 && ! isset( $hidden_resolved[ $id ] ) ) {
-					$unknown[ $id ] = true;
-				}
-			}
-			if ( empty( $unknown ) ) {
-				return;
-			}
-
-			$hidden_map     += array_flip( buddynext_service( 'privacy' )->hidden_member_ids( $viewer_id, array_keys( $unknown ) ) );
-			$hidden_resolved = $hidden_resolved + $unknown;
-		};
-
-		$resolve_hidden(
-			array_map(
-				static fn( array $c ): int => (int) ( $c['user_id'] ?? 0 ),
-				(array) ( $result['items'] ?? array() )
-			)
-		);
-
-		$should_hide = static function ( int $author_id ) use ( $restricted_ids, $viewer_id, $is_owner, $is_admin, &$hidden_map ): bool {
-			if ( $author_id === $viewer_id ) {
-				return false; }     // never hide a comment from its own author
-			if ( isset( $hidden_map[ $author_id ] ) ) {
-				return true; }      // hidden from this viewer (block either way, or a hidden author)
-			if ( empty( $restricted_ids ) ) {
-				return false; }
-			if ( $is_owner || $is_admin ) {
-				return false; }     // owner + admins moderate
-			return in_array( $author_id, $restricted_ids, true );
-		};
-
-		// Drop restricted authors from the top-level page. Replies are
-		// filtered inside the $attach closure below so deep threads stay
-		// consistent with the page.
-		$result['items'] = array_values(
-			array_filter(
-				$result['items'],
-				static fn( array $c ): bool => ! $should_hide( (int) $c['user_id'] ) && ! $hide_under_review( $c )
-			)
-		);
-
-		// The paged total counts hidden top-level comments (they are not is_deleted),
-		// so subtract the ones this viewer cannot see — every hidden root except their
-		// own — or the "N comments" label and load-more overcount what renders. One
-		// scoped COUNT, only for a non-moderator; a moderator sees them all and the
-		// raw total is already correct.
-		if ( ! $can_moderate_hidden && (int) ( $result['total'] ?? 0 ) > 0 ) {
-			global $wpdb;
-			$hidden_for_viewer = (int) $wpdb->get_var(
-				$wpdb->prepare(
-					"SELECT COUNT(*) FROM {$wpdb->prefix}bn_comments
-					 WHERE object_type = %s AND object_id = %d AND parent_id IS NULL
-					   AND is_hidden = 1 AND is_deleted = 0 AND user_id <> %d",
-					$object_type,
-					$object_id,
-					$viewer_id
+		// One root's thread instead of a page, through the same rules.
+		$root_id = (int) ( $args['root_id'] ?? 0 );
+		if ( $root_id > 0 ) {
+			$root   = $this->get( $root_id );
+			$keep   = null !== $root && $object_type === (string) $root['object_type'] && $object_id === (int) $root['object_id'] && empty( $root['parent_id'] )
+				&& ! $should_hide( (int) $root['user_id'] ) && ! $hide_under_review( $root );
+			$result = array(
+				'items' => $keep ? array( $root ) : array(),
+				'total' => 1,
+			);
+		} else {
+			// The page is cut in SQL by these same rules, so its total, its rows and the
+			// "View more comments (N)" count agree. Filtering after the LIMIT left pages
+			// short and the count high.
+			$result = $this->list_for_object(
+				$object_type,
+				$object_id,
+				$per_page,
+				$page,
+				array(
+					'exclude' => array_keys( $hidden_map ),
+					'review'  => $can_moderate_hidden ? null : $viewer_id,
 				)
 			);
-			$result['total']   = max( 0, (int) $result['total'] - $hidden_for_viewer );
 		}
+
+		// Always present, so the response shape does not change depending on whether the thread
+		// happens to be empty.
+		$result['replies_truncated'] = false;
 
 		if ( empty( $result['items'] ) ) {
 			return $result;
@@ -1074,18 +1017,8 @@ class CommentService {
 		// and attach their subtrees recursively up to the depth cap.
 		// Restricted commenters are dropped here so they never appear
 		// at any nesting depth either.
-		// Resolve blocks for the reply authors BEFORE filtering them. Without this
-		// a blocked member whose only comment on the page is a reply is absent from
-		// the map, $should_hide() returns false for them, and the reply renders —
-		// which is the exact case this card reported. One extra query at most, and
-		// none when every replier already appeared at top level.
-		$resolve_hidden(
-			array_map(
-				static fn( array $row ): int => (int) ( $row['user_id'] ?? 0 ),
-				$descendants
-			)
-		);
-
+		// $hidden_map already holds every member hidden from the viewer, so a reply by
+		// one is dropped even when they wrote nothing at top level.
 		$children_by_parent = array();
 		foreach ( $descendants as $row ) {
 			$hydrated_reply = $this->hydrate( $row );
@@ -1278,10 +1211,23 @@ class CommentService {
 	 * @param int    $object_id   Object ID.
 	 * @param int    $per_page    Comments per page (max 50).
 	 * @param int    $page        1-based page number.
+	 * @param array  $scope       Optional viewer cut (since 1.3.1), applied in SQL so the page and total agree:
+	 *                            exclude (int[] author ids to leave out), review (int|null: when an int, comments
+	 *                            under review are left out except that member's own; null shows them).
 	 * @return array{items: array[], total: int}
 	 */
-	public function list_for_object( string $object_type, int $object_id, int $per_page = self::DEFAULT_LIMIT, int $page = 1 ): array {
+	public function list_for_object( string $object_type, int $object_id, int $per_page = self::DEFAULT_LIMIT, int $page = 1, array $scope = array() ): array {
 		global $wpdb;
+
+		$cut     = '';
+		$exclude = array_values( array_filter( array_map( 'intval', (array) ( $scope['exclude'] ?? array() ) ) ) );
+		if ( array() !== $exclude ) {
+			sort( $exclude );
+			$cut .= ' AND c.user_id NOT IN ( ' . implode( ', ', $exclude ) . ' )';
+		}
+		if ( isset( $scope['review'] ) ) {
+			$cut .= $wpdb->prepare( ' AND ( c.is_hidden = 0 OR c.is_deleted = 1 OR c.user_id = %d )', (int) $scope['review'] );
+		}
 
 		$per_page  = min( $per_page, 50 );
 		$page      = max( 1, $page );
@@ -1289,7 +1235,7 @@ class CommentService {
 		$offset    = ( $page - 1 ) * $per_page;
 		$pinned_id = (int) get_option( 'bn_pinned_comment_' . sanitize_key( $object_type ) . '_' . $object_id, 0 );
 		$salt      = CacheService::last_changed( self::CACHE_GROUP, "thread:{$object_type}:{$object_id}" );
-		$cache_key = "list_{$object_type}_{$object_id}_{$salt}_{$per_page}_{$page}_{$pinned_id}";
+		$cache_key = "list_{$object_type}_{$object_id}_{$salt}_{$per_page}_{$page}_{$pinned_id}" . ( '' === $cut ? '' : '_' . md5( $cut ) );
 		$cached    = wp_cache_get( $cache_key, self::CACHE_GROUP );
 
 		if ( false !== $cached && is_array( $cached ) ) {
@@ -1302,15 +1248,16 @@ class CommentService {
 		// and the frontend loads only the first page — store.js never sends a page
 		// param), so OFFSET depth stays shallow. Revisit if threaded "load more"
 		// pagination ships in the UI.
-		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		// $cut is ints and a prepared fragment, built above.
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 
 		// The pinned comment takes the first slot of page one and no other: it is left
 		// out of the paged rows, so every page stays per_page long and `total` stays
 		// true. A stale pin (option left behind) is ignored.
 		$pinned = $pinned_id > 0 ? $wpdb->get_row(
 			$wpdb->prepare(
-				"SELECT * FROM {$wpdb->prefix}bn_comments
-				 WHERE id = %d AND object_type = %s AND object_id = %d AND parent_id IS NULL AND is_deleted = 0",
+				"SELECT * FROM {$wpdb->prefix}bn_comments c
+				 WHERE c.id = %d AND c.object_type = %s AND c.object_id = %d AND c.parent_id IS NULL AND c.is_deleted = 0{$cut}",
 				$pinned_id,
 				sanitize_key( $object_type ),
 				$object_id
@@ -1340,7 +1287,7 @@ class CommentService {
 				   AND ( c.is_deleted = 0 OR EXISTS (
 				       SELECT 1 FROM {$wpdb->prefix}bn_comments r
 				       WHERE r.parent_id = c.id AND r.is_deleted = 0
-				   ) )
+				   ) ){$cut}
 				 ORDER BY c.created_at ASC
 				 LIMIT %d OFFSET %d",
 				sanitize_key( $object_type ),
@@ -1359,13 +1306,13 @@ class CommentService {
 				   AND ( c.is_deleted = 0 OR EXISTS (
 				       SELECT 1 FROM {$wpdb->prefix}bn_comments r
 				       WHERE r.parent_id = c.id AND r.is_deleted = 0
-				   ) )",
+				   ) ){$cut}",
 				sanitize_key( $object_type ),
 				$object_id
 			)
 		);
 
-		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 
 		if ( $pinned && 1 === $page ) {
 			array_unshift( $rows, $pinned );

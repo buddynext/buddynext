@@ -1394,6 +1394,98 @@ class MemberVisibilityContentMatrixTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * A REST reply (POST /wp/v2/comments) under a hidden member's comment answers
+	 * exactly as one under a comment that is not there: it posts, as a top-level
+	 * comment, with the same response.
+	 *
+	 * Row: S:refusal.no-leak REST reply.
+	 *
+	 * @return void
+	 */
+	public function test_rest_reply_to_a_hidden_parent_answers_as_missing(): void {
+		global $wpdb;
+		$shadow      = $this->member();
+		$member      = $this->member();
+		[ $wp_post ] = $this->article( $this->member(), 'REST reply piece' );
+		$parent      = (int) wp_insert_comment(
+			array(
+				'comment_post_ID'  => $wp_post,
+				'comment_content'  => 'Hidden voice.',
+				'user_id'          => $shadow,
+				'comment_approved' => 1,
+			)
+		);
+		update_user_meta( $shadow, 'bn_shadow_banned', '1' );
+		$missing = (int) $wpdb->get_var( "SELECT MAX(comment_ID) FROM {$wpdb->comments}" ) + 1000;
+		add_filter( 'wp_is_comment_flood', '__return_false', PHP_INT_MAX );
+
+		$reply = static function ( int $parent_id ) use ( $wp_post, $member ): string {
+			wp_set_current_user( $member );
+			$request = new \WP_REST_Request( 'POST', '/wp/v2/comments' );
+			$request->set_body_params(
+				array(
+					'post'    => $wp_post,
+					'parent'  => $parent_id,
+					'content' => 'Reply ' . wp_generate_password( 8, false ) . '.',
+				)
+			);
+			$response = rest_do_request( $request );
+			$data     = (array) $response->get_data();
+			return $response->get_status() . ' ' . ( $data['code'] ?? 'ok' ) . ' parent=' . ( $data['parent'] ?? '-' );
+		};
+		$absent = $reply( $missing );
+		$this->assertSame( $absent, $reply( $parent ), 'S:refusal.no-leak REST reply' );
+		$this->assertSame( '201 ok parent=0', $absent );
+
+		remove_filter( 'wp_is_comment_flood', '__return_false', PHP_INT_MAX );
+		wp_set_current_user( 0 );
+	}
+
+	/**
+	 * A feed thread pages only what the viewer may see: hidden and restricted
+	 * authors are left out in the paged query, so the total, the page and the
+	 * "View more comments (N)" count agree.
+	 *
+	 * Row: S:comments.thread.pager.
+	 *
+	 * @return void
+	 */
+	public function test_thread_pager_counts_only_visible_roots(): void {
+		$comments   = buddynext_service( 'comments' );
+		$owner      = $this->member();
+		$viewer     = $this->member();
+		$shadow     = $this->member();
+		$restricted = $this->member();
+		$admin      = $this->member( 'administrator' );
+		$post       = buddynext_service( 'post_service' )->create( $owner, array( 'content' => 'Pager test', 'privacy' => 'public' ) );
+		$this->assertIsInt( $post );
+		$at      = time() - 3600;
+		$say     = function ( int $who ) use ( $comments, $post, &$at ): int {
+			$id = $comments->create( $who, 'post', $post, 'Root ' . wp_generate_password( 6, false ) . '.', null, gmdate( 'Y-m-d H:i:s', ++$at ) );
+			$this->assertIsInt( $id );
+			return $id;
+		};
+		$first = $say( $viewer );
+		for ( $i = 0; $i < 10; $i++ ) {
+			$say( $shadow );
+		}
+		$say( $restricted );
+		$last = $say( $owner );
+		buddynext_service( 'blocks' )->restrict( $owner, $restricted );
+		update_user_meta( $shadow, 'bn_shadow_banned', '1' );
+
+		$page = $comments->list( 'post', $post, array( 'per_page' => 6, 'page' => 1, 'viewer_id' => $viewer ) );
+		$ids  = array_map( static fn( array $c ): int => (int) $c['id'], (array) $page['items'] );
+		$this->cell( true, 2 === (int) $page['total'], 'S:comments.thread.pager total (' . (int) $page['total'] . ')' );
+		$this->cell( true, array( $first, $last ) === $ids, 'S:comments.thread.pager page holds every visible root (' . count( $ids ) . ')' );
+
+		$staff = $comments->list( 'post', $post, array( 'per_page' => 6, 'page' => 1, 'viewer_id' => $admin ) );
+		$this->cell( true, 13 === (int) $staff['total'] && 6 === count( (array) $staff['items'] ), 'S:comments.thread.pager staff see all (' . (int) $staff['total'] . ')' );
+
+		$this->assertSame( array(), $this->misses, implode( "\n", $this->misses ) );
+	}
+
+	/**
 	 * One REST answer as status, code and message.
 	 *
 	 * @param string $method HTTP method.
