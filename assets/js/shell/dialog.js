@@ -224,9 +224,9 @@ export function bnBlockConfirm( displayName ) {
 	const details = document.createElement( 'div' );
 	const list    = document.createElement( 'ul' );
 	[
-		si( 'blockHidePosts', 'Hide their posts and replies from your feed.' ),
-		si( 'blockStopContact', 'Stop them from following you or sending you messages.' ),
-		si( 'blockRemoveLinks', 'Remove any existing connection or follow between you.' ),
+		si( 'blockHidePosts', 'Hide their posts, comments, reactions and profile from you, and yours from them.' ),
+		si( 'blockStopContact', 'Stop them following, messaging, inviting or notifying you.' ),
+		si( 'blockRemoveLinks', 'Remove any connection or follow between you.' ),
 	].forEach( function ( line ) {
 		const li = document.createElement( 'li' );
 		li.textContent = line;

@@ -241,13 +241,15 @@ class GamificationBridge {
 		// wb-gamification's one earning gate asks this filter. Points earned before stay.
 		add_filter( 'wb_gam_user_can_earn', array( $this, 'no_earning_while_suspended' ), 10, 2 );
 
-		// ...and does not appear on the leaderboard while suspended (owner decision 2026-11-26). Inside
-		// wb-gamification's leaderboard SQL, so ranks and page counts stay right. Inert on a wb-gamification
-		// without this filter (added in 1.7.0).
-		add_filter( 'wb_gam_leaderboard_exclusion_sql', array( $this, 'leaderboard_skips_suspended' ), 10, 2 );
-		// The board is cached and snapshotted; refresh it so a suspension or its lifting shows at once.
+		// ...and does not appear on the leaderboard while suspended (owner decision 2026-11-26), nor while
+		// hidden by a hide-posts suspension or a shadow ban. Inside wb-gamification's leaderboard SQL, so ranks
+		// and page counts stay right. Inert on a wb-gamification without this filter (added in 1.7.0).
+		add_filter( 'wb_gam_leaderboard_exclusion_sql', array( $this, 'leaderboard_skips_hidden' ), 10, 2 );
+		// The board is cached and snapshotted; refresh it so a suspension, a shadow ban or their lifting shows at once.
 		add_action( 'buddynext_user_suspended', array( __CLASS__, 'refresh_leaderboard' ) );
 		add_action( 'buddynext_user_unsuspended', array( __CLASS__, 'refresh_leaderboard' ) );
+		add_action( 'buddynext_user_shadow_banned', array( __CLASS__, 'refresh_leaderboard' ) );
+		add_action( 'buddynext_user_shadow_ban_removed', array( __CLASS__, 'refresh_leaderboard' ) );
 	}
 
 	/**
@@ -265,18 +267,20 @@ class GamificationBridge {
 	}
 
 	/**
-	 * Append "not currently suspended" to wb-gamification's leaderboard exclusion SQL.
+	 * Keep suspended and hidden members off wb-gamification's leaderboard.
 	 *
-	 * Index-backed by bn_user_suspensions KEY user_active (user_id, expires_at); binds no values. The active
-	 * rule matches ModerationService::is_suspended().
+	 * Appends two conditions to its exclusion SQL: no active suspension of any kind (owner decision 2026-11-26,
+	 * the one place a plain suspension hides a member; index-backed by bn_user_suspensions KEY user_active and
+	 * matching ModerationService::is_suspended()), and the guest form of the read rule (hide-posts suspension or
+	 * shadow ban), because the board is cached and shared by every viewer. Binds no values.
 	 *
-	 * @since 1.3.0
+	 * @since 1.3.1
 	 *
 	 * @param array{0:string,1:array<int,mixed>}|mixed $fragment SQL fragment and its bound values so far.
 	 * @param string                                   $alias    Table alias whose user_id is the member.
 	 * @return array{0:string,1:array<int,mixed>}
 	 */
-	public function leaderboard_skips_suspended( $fragment, $alias = '' ): array {
+	public function leaderboard_skips_hidden( $fragment, $alias = '' ): array {
 		global $wpdb;
 
 		$fragment = is_array( $fragment ) ? $fragment + array( '', array() ) : array( '', array() );
@@ -286,9 +290,25 @@ class GamificationBridge {
 		}
 
 		$sql = ' AND NOT EXISTS ( SELECT 1 FROM ' . $wpdb->prefix . 'bn_user_suspensions bs WHERE bs.user_id = ' . $alias . '.user_id'
-			. ' AND bs.lifted_at IS NULL AND ( bs.expires_at IS NULL OR bs.expires_at > UTC_TIMESTAMP() ) )';
+			. ' AND bs.lifted_at IS NULL AND ( bs.expires_at IS NULL OR bs.expires_at > UTC_TIMESTAMP() ) )'
+			. buddynext_service( 'privacy' )->hidden_members_where( $alias . '.user_id', 0 );
 
 		return array( (string) $fragment[0] . $sql, (array) $fragment[1] );
+	}
+
+	/**
+	 * Former name of leaderboard_skips_hidden().
+	 *
+	 * @since 1.3.0
+	 * @deprecated 1.3.1 Use leaderboard_skips_hidden().
+	 *
+	 * @param array{0:string,1:array<int,mixed>}|mixed $fragment SQL fragment and its bound values so far.
+	 * @param string                                   $alias    Table alias whose user_id is the member.
+	 * @return array{0:string,1:array<int,mixed>}
+	 */
+	public function leaderboard_skips_suspended( $fragment, $alias = '' ): array {
+		_deprecated_function( __METHOD__, '1.3.1', __CLASS__ . '::leaderboard_skips_hidden()' );
+		return $this->leaderboard_skips_hidden( $fragment, $alias );
 	}
 
 	/**

@@ -61,7 +61,7 @@ class GamificationSuspendedEarningTest extends \WP_UnitTestCase {
 		$fine      = self::factory()->user->create();
 		$this->assertIsInt( buddynext_service( 'moderation' )->suspend_user( $suspended, $admin, 'Repeated spam links', array( 'duration_days' => 7 ) ) );
 
-		[ $sql, $values ] = ( new GamificationBridge() )->leaderboard_skips_suspended( array( ' AND 1 = 1', array() ), 'lb' );
+		[ $sql, $values ] = ( new GamificationBridge() )->leaderboard_skips_hidden( array( ' AND 1 = 1', array() ), 'lb' );
 		$this->assertSame( array(), $values );
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared

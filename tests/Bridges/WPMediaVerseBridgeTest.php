@@ -331,8 +331,9 @@ class WPMediaVerseBridgeTest extends \WP_UnitTestCase {
 	}
 
 	/**
-	 * A BuddyNext block closes the blocker's media to the blocked member only, and
-	 * hides either side from the other's lists.
+	 * BuddyNext's read rule closes media both ways across a block and hides either
+	 * side from the other's lists; a shadow-banned author's media is closed to
+	 * guests and members too (1.3.1).
 	 */
 	public function test_bn_block_refuses_media_and_hides_lists(): void {
 		$blocker = self::factory()->user->create();
@@ -346,12 +347,18 @@ class WPMediaVerseBridgeTest extends \WP_UnitTestCase {
 
 		$this->assertTrue( $this->bridge->bn_block_refuses_media( false, 1, $blocked, $args ) );
 		$this->assertFalse( $this->bridge->bn_block_refuses_media( false, 1, $other, $args ) );
-		$this->assertFalse( $this->bridge->bn_block_refuses_media( false, 1, $blocker, array( 'author_id' => $blocked ) ) );
+		$this->assertTrue( $this->bridge->bn_block_refuses_media( false, 1, $blocker, array( 'author_id' => $blocked ) ) );
 		$this->assertTrue( $this->bridge->bn_block_refuses_media( true, 1, $other, $args ) );
 
 		$this->assertSame( array( $blocked ), $this->bridge->bn_blocked_ids( array(), $blocker ) );
 		$this->assertSame( array( $blocker ), $this->bridge->bn_blocked_ids( array(), $blocked ) );
 		$this->assertSame( array(), $this->bridge->bn_blocked_ids( array(), $other ) );
+
+		update_user_meta( $other, 'bn_shadow_banned', '1' );
+		$this->assertTrue( $this->bridge->bn_block_refuses_media( false, 1, 0, array( 'author_id' => $other ) ) );
+		$this->assertTrue( $this->bridge->bn_block_refuses_media( false, 1, $blocker, array( 'author_id' => $other ) ) );
+		$this->assertFalse( $this->bridge->bn_block_refuses_media( false, 1, $other, array( 'author_id' => $other ) ) );
+		$this->assertContains( $other, $this->bridge->bn_blocked_ids( array(), 0 ) );
 	}
 
 	/**

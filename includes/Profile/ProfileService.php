@@ -1745,18 +1745,6 @@ class ProfileService {
 			return null;
 		}
 
-		// Return minimal profile for suspended users (unless viewer is an admin).
-		$is_suspended = buddynext_service( 'moderation' )->is_suspended( $profile_user_id );
-		if ( $is_suspended && ! current_user_can( 'manage_options' ) ) {
-			return array(
-				'user_id'      => $profile_user_id,
-				'display_name' => __( 'Suspended member', 'buddynext' ),
-				'is_suspended' => true,
-				'groups'       => array(),
-				'avatar_url'   => '',
-			);
-		}
-
 		$is_owner = ( $viewer_id === $profile_user_id );
 
 		// Resolve follower AND connection status before the cache lookup so the
@@ -4727,13 +4715,13 @@ class ProfileService {
 		$ids         = array_keys( $rows );
 		$following   = array();
 		$connections = array();
-		$blocked     = array();
 
 		if ( $viewer_id > 0 ) {
 			$following   = buddynext_service( 'follows' )->following_map( $viewer_id, $ids );
 			$connections = buddynext_service( 'connections' )->statuses_for( $viewer_id, $ids );
-			$blocked     = buddynext_service( 'blocks' )->blocking_either_map( $viewer_id, $ids );
 		}
+		// The read rule, batched: the same answer can_view_profile() gives per member.
+		$hidden = array_flip( buddynext_service( 'privacy' )->hidden_member_ids( $viewer_id, $ids ) );
 
 		$privacy = buddynext_service( 'privacy' );
 		// Who may edit any profile opens a closed one, as the profile page lets a site admin.
@@ -4746,7 +4734,7 @@ class ProfileService {
 			$is_connected = 'accepted' === ( $connections[ $uid ] ?? '' );
 
 			$profile_open = $is_owner || $viewer_edits_any || (
-				empty( $blocked[ $uid ] )
+				! isset( $hidden[ $uid ] )
 				&& $privacy->profile_audience_allows( $uid, static fn(): bool => $is_follower, static fn(): bool => $is_connected )
 			);
 

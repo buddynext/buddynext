@@ -249,7 +249,7 @@ class Galleries {
 	 */
 	public static function user_media_ids( int $owner_id, int $viewer_id, int $limit = 24, int $offset = 0 ): array {
 		$repo = MediaClient::repo();
-		if ( ! $repo || ! method_exists( $repo, 'query_by_author' ) || self::owner_hidden( $owner_id ) ) {
+		if ( ! $repo || ! method_exists( $repo, 'query_by_author' ) || self::owner_hidden( $owner_id, $viewer_id ) ) {
 			return array();
 		}
 
@@ -279,14 +279,16 @@ class Galleries {
 	}
 
 	/**
-	 * Whether a member's media is withheld: a suspended member's profile shows nothing of them to anyone but a site
-	 * admin (ProfileService::get_profile), so the Media tab and its count follow the same rule.
+	 * Whether a member's media is withheld from a viewer: the read rule the profile itself follows
+	 * (PrivacyService::is_hidden_from(), a block either way, a hide-posts suspension or a shadow ban), so the Media
+	 * tab and its count never show what the profile does not.
 	 *
-	 * @param int $owner_id Member whose media is asked for.
+	 * @param int $owner_id  Member whose media is asked for.
+	 * @param int $viewer_id Viewer (0 = logged out).
 	 * @return bool
 	 */
-	private static function owner_hidden( int $owner_id ): bool {
-		return buddynext_service( 'moderation' )->is_suspended( $owner_id ) && ! self::is_site_admin();
+	private static function owner_hidden( int $owner_id, int $viewer_id ): bool {
+		return buddynext_service( 'privacy' )->is_hidden_from( $owner_id, $viewer_id );
 	}
 
 	/**
@@ -304,7 +306,7 @@ class Galleries {
 	 */
 	public static function user_media_count( int $owner_id, int $viewer_id ): int {
 		$repo = MediaClient::repo();
-		if ( ! $repo || ! method_exists( $repo, 'count_visible_by_author' ) || self::owner_hidden( $owner_id ) ) {
+		if ( ! $repo || ! method_exists( $repo, 'count_visible_by_author' ) || self::owner_hidden( $owner_id, $viewer_id ) ) {
 			return 0;
 		}
 
@@ -390,9 +392,9 @@ class Galleries {
 			return self::can_view_space( $space_id, $viewer_id );
 		}
 
-		// A suspended member's own albums are hidden like their media (owner_hidden): from a guest, a member, a
+		// A hidden member's own albums are hidden like their media (owner_hidden): from a guest, a member, a
 		// profile list and the single-album route alike, because every one of them asks this method.
-		if ( self::owner_hidden( (int) get_post_field( 'post_author', $album_id ) ) ) {
+		if ( self::owner_hidden( (int) get_post_field( 'post_author', $album_id ), $viewer_id ) ) {
 			return false;
 		}
 

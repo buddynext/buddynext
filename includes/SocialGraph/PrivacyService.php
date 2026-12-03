@@ -368,7 +368,8 @@ class PrivacyService {
 	 * Check whether a viewer can view a user's profile.
 	 *
 	 * Users can always view their own profile. Otherwise:
-	 *   - Denied when the profile owner has blocked the viewer.
+	 *   - Denied when the owner is hidden from the viewer (is_hidden_from(): a
+	 *     block either way, a hide-posts suspension or a shadow ban; staff see through).
 	 *   - 'public'      — always visible.
 	 *   - 'followers'   — viewer must follow the owner.
 	 *   - 'connections' — viewer must share an accepted connection with the owner.
@@ -383,7 +384,9 @@ class PrivacyService {
 			return true;
 		}
 
-		if ( $this->blocks->is_blocked( $owner_id, $viewer_id ) ) {
+		// The read rule: a block either way, or the owner's hide-posts suspension
+		// or shadow ban, makes the member not found; never for site staff.
+		if ( $this->is_hidden_from( $owner_id, $viewer_id ) ) {
 			return false;
 		}
 
@@ -426,7 +429,7 @@ class PrivacyService {
 	 *
 	 * Layers, evaluated in order:
 	 *   - Owner viewing their own content → always yes.
-	 *   - Owner has blocked viewer → no.
+	 *   - Owner hidden from the viewer (is_hidden_from()) → no.
 	 *   - Owner has a private account → yes only if viewer is an
 	 *     approved follower. Pending requests don't grant access.
 	 *   - Otherwise → yes (per-post privacy still applies at the
@@ -445,7 +448,9 @@ class PrivacyService {
 			return true;
 		}
 
-		if ( $this->blocks->is_blocked( $owner_id, $viewer_id ) ) {
+		// The read rule: a block either way, or the owner's hide-posts suspension
+		// or shadow ban, makes the member not found; never for site staff.
+		if ( $this->is_hidden_from( $owner_id, $viewer_id ) ) {
 			return false;
 		}
 

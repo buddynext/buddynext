@@ -1770,7 +1770,7 @@ class AssetService {
 					'thisMember'                => __( 'this member', 'buddynext' ),
 					/* translators: %s: member display name. */
 					'blockTitle'                => __( 'Block %s?', 'buddynext' ),
-					'blockBody'                 => __( 'They will not be able to message you, and you will not see each other across the community. You can unblock them later from their profile.', 'buddynext' ),
+					'blockBody'                 => __( 'You will not see each other’s posts, comments, reactions or profile, and they cannot message, invite or notify you. You can unblock them later from their profile.', 'buddynext' ),
 					'blockConfirm'              => __( 'Block', 'buddynext' ),
 					/* translators: %s: member display name. */
 					'blockSuccess'              => __( '%s blocked', 'buddynext' ),

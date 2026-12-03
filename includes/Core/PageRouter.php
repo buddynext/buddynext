@@ -1137,6 +1137,15 @@ class PageRouter {
 			return;
 		}
 
+		// A member hidden from this viewer (a block either way, a hide-posts
+		// suspension or a shadow ban) is not found, the same answer as no member at
+		// all. The member themself and site staff still open it.
+		if ( 'people' === $hub && ! empty( $context['user_id'] )
+			&& buddynext_service( 'privacy' )->is_hidden_from( (int) $context['user_id'], get_current_user_id() ) ) {
+			$this->send_404();
+			return;
+		}
+
 		// ── Unknown tab gate ──────────────────────────────────────────────
 		// /members/lena/zzzz/ and /spaces/x/zzzz/ showed the profile or the Space with a 200: the
 		// first unknown path level was read as "open the default tab". A made-up tab, and a real one
@@ -2299,9 +2308,9 @@ class PageRouter {
 				'blockTitleNamed'        => __( 'Block %s?', 'buddynext' ),
 				'blockTitleGeneric'      => __( 'Block this member?', 'buddynext' ),
 				'blockIntro'             => __( 'Blocking this person will:', 'buddynext' ),
-				'blockHidePosts'         => __( 'Hide their posts and replies from your feed.', 'buddynext' ),
-				'blockStopContact'       => __( 'Stop them from following you or sending you messages.', 'buddynext' ),
-				'blockRemoveLinks'       => __( 'Remove any existing connection or follow between you.', 'buddynext' ),
+				'blockHidePosts'         => __( 'Hide their posts, comments, reactions and profile from you, and yours from them.', 'buddynext' ),
+				'blockStopContact'       => __( 'Stop them following, messaging, inviting or notifying you.', 'buddynext' ),
+				'blockRemoveLinks'       => __( 'Remove any connection or follow between you.', 'buddynext' ),
 				'blockHelp'              => __( 'You can unblock from your settings at any time.', 'buddynext' ),
 				// Remove-connection confirmation (bnConfirmDisconnect).
 				/* translators: %s: the member's display name */

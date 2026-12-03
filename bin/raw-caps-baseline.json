@@ -32,7 +32,6 @@
  "includes/Outbound/OutboundWebhookController.php": 1,
  "includes/Profile/GamificationAchievements.php": 1,
  "includes/Profile/ProfileController.php": 1,
- "includes/Profile/ProfileService.php": 1,
  "includes/REST/BaseRestController.php": 1,
  "includes/Reactions/ReactionService.php": 2,
  "includes/Sidebar/Providers/SpaceSidebarProvider.php": 1,

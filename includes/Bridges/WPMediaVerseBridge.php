@@ -2708,11 +2708,11 @@ class WPMediaVerseBridge {
 	}
 
 	/**
-	 * Refuse a blocked member the blocker's media.
+	 * Refuse a viewer an item whose author is hidden from them.
 	 *
-	 * Same single-item rule MediaVerse applies to its own blocks: the person who
-	 * was blocked loses the item, the blocker can still open a direct link.
-	 * MediaVerse has already let the author and moderators through.
+	 * The BuddyNext read rule (PrivacyService::is_hidden_from()): a block either
+	 * way, or the author's hide-posts suspension or shadow ban; guests get the
+	 * moderation half; the author and site staff always pass.
 	 *
 	 * @param bool  $refuses  What MediaVerse decided.
 	 * @param int   $media_id Item id.
@@ -2721,8 +2721,8 @@ class WPMediaVerseBridge {
 	 * @return bool
 	 */
 	public function bn_block_refuses_media( $refuses, $media_id, $user_id, $args = array() ): bool {
-		if ( $refuses || (int) $user_id <= 0 ) {
-			return (bool) $refuses;
+		if ( $refuses ) {
+			return true;
 		}
 
 		$author = isset( $args['author_id'] ) ? (int) $args['author_id'] : 0;
@@ -2731,22 +2731,21 @@ class WPMediaVerseBridge {
 			$author = is_object( $repo ) ? (int) $repo->get( (int) $media_id, 'post_author' ) : 0;
 		}
 
-		return $author > 0 && buddynext_service( 'blocks' )->has_blocked( $author, (int) $user_id );
+		return $author > 0 && buddynext_service( 'privacy' )->is_hidden_from( $author, (int) $user_id );
 	}
 
 	/**
-	 * Add the members BuddyNext blocks, either way, to MediaVerse's hidden list.
+	 * Add the members hidden from the viewer by BuddyNext (blocks either way, plus
+	 * the site's hide-posts and shadow-banned members; none for staff) to
+	 * MediaVerse's hidden list. Guests get the moderation set.
 	 *
 	 * @param int[] $ids     Ids MediaVerse already hides.
 	 * @param int   $user_id The viewer.
 	 * @return int[]
 	 */
 	public function bn_blocked_ids( $ids, $user_id ): array {
-		$ids = (array) $ids;
-
-		return (int) $user_id > 0
-			? array_values( array_unique( array_merge( $ids, buddynext_service( 'blocks' )->block_related_ids( (int) $user_id ) ) ) )
-			: $ids;
+		// shortcut: the whole hidden set goes into MediaVerse's NOT IN list; revisit if a site carries thousands of shadow bans.
+		return array_values( array_unique( array_merge( array_map( 'intval', (array) $ids ), buddynext_service( 'privacy' )->hidden_member_ids( (int) $user_id ) ) ) );
 	}
 
 	/**
