@@ -106,25 +106,32 @@ final class RestHoldGate implements ListenerInterface {
 		add_filter( 'rest_pre_dispatch', array( $this, 'explain_partner_refusal' ), 12, 3 );
 
 		// Learnomy's own enrolment seam: every enrolment runs through it, including the GET enrol link.
-		add_filter( 'learnomy_pre_enroll', array( $this, 'refuse_suspended_enrolment' ) );
+		add_filter( 'learnomy_pre_enroll', array( $this, 'refuse_suspended_enrolment' ), 10, 4 );
 	}
 
 	/**
 	 * Refuse a suspended member enrolling themselves in a Learnomy course.
 	 *
-	 * Suspension is checked directly, not through current_member_is_held(): Learnomy's enrol
-	 * link is a GET, which that write-only rule lets through. The person acting is judged, so
-	 * an administrator or a paid-order webhook can still enrol the member (as Eventonomy).
+	 * Only a self-enrol is refused: the enrollee is the person acting, through a
+	 * self-service source (a free course, their membership plan, a Space joined by
+	 * code). Suspension is checked directly, not through current_member_is_held():
+	 * Learnomy's enrol link is a GET, which that write-only rule lets through. Paid
+	 * and admin sources go through: refusing after payment is worse, and the order
+	 * and refund flow owns money; an instructor or admin may enrol anyone.
 	 *
-	 * @param mixed $can_enroll True, or an earlier WP_Error refusal (kept).
+	 * @param mixed  $can_enroll True, or an earlier WP_Error refusal (kept).
+	 * @param int    $user_id    The member being enrolled.
+	 * @param int    $course_id  Course (unused).
+	 * @param string $source     Learnomy enrolment source.
 	 * @return mixed
 	 */
-	public function refuse_suspended_enrolment( $can_enroll ) {
-		if ( is_wp_error( $can_enroll ) || ! $can_enroll ) {
+	public function refuse_suspended_enrolment( $can_enroll, $user_id = 0, $course_id = 0, $source = '' ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundBeforeLastUsed
+		$user_id = (int) $user_id;
+		if ( is_wp_error( $can_enroll ) || ! $can_enroll || $user_id <= 0 || get_current_user_id() !== $user_id
+			|| ! in_array( (string) $source, array( 'free', 'membership', 'space' ), true ) ) {
 			return $can_enroll;
 		}
-		$user_id = get_current_user_id();
-		if ( $user_id > 0 && ! $this->is_site_admin( $user_id ) && $this->is_suspended( $user_id ) ) {
+		if ( ! $this->is_site_admin( $user_id ) && $this->is_suspended( $user_id ) ) {
 			return \BuddyNext\Moderation\ModerationService::suspension_error( __( 'Your account is suspended, so you cannot enrol in courses right now.', 'buddynext' ) );
 		}
 		return $can_enroll;

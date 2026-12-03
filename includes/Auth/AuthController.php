@@ -1757,7 +1757,7 @@ class AuthController {
 	 * @return void
 	 */
 	public static function remember_signup_return( int $user_id, string $requested ): void {
-		$url = '' !== $requested ? wp_validate_redirect( esc_url_raw( $requested ), '' ) : '';
+		$url = '' !== $requested ? wp_validate_redirect( esc_url_raw( \BuddyNext\Core\PageRouter::without_noise_args( $requested ) ), '' ) : '';
 		if ( $user_id > 0 && '' !== $url ) {
 			update_user_meta( $user_id, self::SIGNUP_RETURN_META, $url );
 		}

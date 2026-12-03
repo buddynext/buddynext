@@ -156,6 +156,45 @@ class DestinationPrecedenceTest extends \WP_UnitTestCase {
 	}
 
 	/**
+	 * Tracking and one-shot keys that do not make a landing page specific.
+	 *
+	 * @return array<string, array{0: string}>
+	 */
+	public function noise_queries(): array {
+		$rows = array();
+		foreach ( array( 'utm_source=x', 'utm_campaign=y', 'fbclid=abc', 'gclid=abc', 'msclkid=abc', 'ref=email', 'invite=tok', 'key=k', 'autologin=1', '_wpnonce=n', 'redirect_to=%2Fx%2F', 'action=logout', 'loggedout=true', 'utm_source=x&fbclid=y' ) as $q ) {
+			$rows[ $q ] = array( $q );
+		}
+		return $rows;
+	}
+
+	/**
+	 * A hub reached through a tracking or one-shot link is still the hub.
+	 *
+	 * @dataProvider noise_queries
+	 * @param string $query Query string.
+	 * @return void
+	 */
+	public function test_tracking_and_one_shot_keys_stay_generic( string $query ): void {
+		foreach ( array( home_url( '/' ), PageRouter::people_url() ) as $hub ) {
+			$url = $hub . '?' . $query;
+			$this->assertTrue( PageRouter::is_generic_destination( $url ), $url );
+			$this->assertSame( home_url( '/blogs/' ), $this->login_to( $url, self::factory()->user->create() ), $url );
+		}
+	}
+
+	/**
+	 * The stored signup return keeps the real filter but never a tracking or one-shot key.
+	 *
+	 * @return void
+	 */
+	public function test_stored_return_drops_tracking_and_one_shot_keys(): void {
+		$u = self::factory()->user->create();
+		AuthController::remember_signup_return( $u, home_url( '/spaces/book-club/?tab=files&invite=tok&utm_source=x&_wpnonce=n&key=k&autologin=1' ) );
+		$this->assertSame( home_url( '/spaces/book-club/?tab=files' ), AuthController::take_signup_return( $u, 'fallback' ) );
+	}
+
+	/**
 	 * Login with an explicit generic return goes to After login.
 	 *
 	 * @dataProvider generic_pages

@@ -4593,6 +4593,33 @@ class PageRouter {
 	}
 
 	/**
+	 * A URL without tracking keys (utm_*, fbclid, gclid, msclkid, ref) or one-shot
+	 * keys (invite, key, autologin, _wpnonce, redirect_to, action, loggedout).
+	 *
+	 * Those neither make a landing page specific nor may be replayed later from a
+	 * stored return. A Space invite still reaches signup through its own pending
+	 * list, not through the return URL.
+	 *
+	 * @param string $url URL.
+	 * @return string
+	 */
+	public static function without_noise_args( string $url ): string {
+		$query = (string) wp_parse_url( $url, PHP_URL_QUERY );
+		if ( '' === $query ) {
+			return $url;
+		}
+		wp_parse_str( $query, $args );
+		$noise = array( 'fbclid', 'gclid', 'msclkid', 'ref', 'invite', 'key', 'autologin', '_wpnonce', 'redirect_to', 'action', 'loggedout' );
+		foreach ( array_keys( $args ) as $name ) {
+			if ( 0 === strpos( (string) $name, 'utm_' ) ) {
+				$noise[] = (string) $name;
+			}
+		}
+
+		return remove_query_arg( $noise, $url );
+	}
+
+	/**
 	 * Whether a return page is generic: the home page or a main hub (activity, people,
 	 * spaces, notifications, messages index).
 	 *
@@ -4606,7 +4633,7 @@ class PageRouter {
 	 * @return bool
 	 */
 	public static function is_generic_destination( string $url ): bool {
-		if ( '' !== (string) wp_parse_url( $url, PHP_URL_QUERY ) ) {
+		if ( '' !== (string) wp_parse_url( self::without_noise_args( $url ), PHP_URL_QUERY ) ) {
 			return false;
 		}
 		$path = untrailingslashit( (string) wp_parse_url( $url, PHP_URL_PATH ) );

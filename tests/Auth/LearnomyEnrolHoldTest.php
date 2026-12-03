@@ -93,6 +93,45 @@ class LearnomyEnrolHoldTest extends \WP_UnitTestCase {
 	}
 
 	/**
+	 * A suspended buyer whose paid order completes in their own request is still enrolled:
+	 * refusing after payment is worse, money paths belong to the order and refund flow.
+	 *
+	 * @return void
+	 */
+	public function test_a_suspended_buyers_paid_enrolment_goes_through(): void {
+		$member = $this->suspended();
+		wp_set_current_user( $member );
+		foreach ( array( 'purchase', 'subscription', 'grant' ) as $source ) {
+			$this->assertTrue( apply_filters( 'learnomy_pre_enroll', true, $member, 7, $source ), $source );
+		}
+	}
+
+	/**
+	 * Joining a Space by invite code enrols through source "space": a self-service join, refused.
+	 *
+	 * @return void
+	 */
+	public function test_a_suspended_member_joining_by_code_is_refused(): void {
+		$member = $this->suspended();
+		wp_set_current_user( $member );
+		$this->assertWPError( apply_filters( 'learnomy_pre_enroll', true, $member, 7, 'space' ) );
+	}
+
+	/**
+	 * The enrollee is judged, not the actor: a suspended instructor enrolling someone else
+	 * is not refused, and a member in good standing is never refused for someone else's state.
+	 *
+	 * @return void
+	 */
+	public function test_actor_and_enrollee_differ(): void {
+		$instructor = $this->suspended();
+		$student    = self::factory()->user->create();
+		wp_set_current_user( $instructor );
+		$this->assertTrue( apply_filters( 'learnomy_pre_enroll', true, $student, 7, 'manual' ) );
+		$this->assertTrue( apply_filters( 'learnomy_pre_enroll', true, $student, 7, 'free' ) );
+	}
+
+	/**
 	 * A refusal another plugin already gave is kept.
 	 *
 	 * @return void
