@@ -107,7 +107,7 @@ do_action( 'buddynext_part_profile_edit_hero_before', $args );
 			src="<?php echo esc_url( $bn_ep_cover ); ?>"
 			alt=""
 			style="object-position:<?php echo esc_attr( (string) $bn_ep_fx ); ?>% <?php echo esc_attr( (string) $bn_ep_fy ); ?>%;transform:scale(<?php echo esc_attr( (string) $bn_ep_zoom ); ?>);<?php echo '' === $bn_ep_cover ? 'display:none;' : ''; ?>" />
-		<span class="bn-pf-cover__spinner" aria-hidden="true" data-wp-bind--hidden="!context.coverUploading"></span>
+		<span class="bn-pf-cover__spinner" aria-hidden="true" hidden data-wp-bind--hidden="!context.coverUploading"></span>
 		<div class="bn-pf-cover__actions">
 			<button class="bn-pf-cover__remove bn-ep-cover-remove"
 				type="button"
@@ -147,7 +147,7 @@ do_action( 'buddynext_part_profile_edit_hero_before', $args );
 				<?php else : ?>
 					<?php echo esc_html( $bn_ep_init ); ?>
 				<?php endif; ?>
-				<span class="bn-ep-avatar-spinner" aria-hidden="true" data-wp-bind--hidden="!context.avatarUploading"></span>
+				<span class="bn-ep-avatar-spinner" aria-hidden="true" hidden data-wp-bind--hidden="!context.avatarUploading"></span>
 			</span>
 			<button class="bn-ep-avatar-btn"
 				type="button"

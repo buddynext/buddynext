@@ -12,7 +12,8 @@
  * An element the server renders hidden (a bare, valued or PHP-printed hidden
  * attribute) binds to one negated getter. Of two neighbours bound to X and !X,
  * one is rendered hidden, or both show until the store loads (as "Saving..."
- * did beside "Maybe later" on the Pro plan step). Getters are checked against the store of the
+ * did beside "Maybe later" on the Pro plan step). A spinner or busy indicator
+ * with a hidden bind is rendered hidden, or it spins before any upload starts. Getters are checked against the store of the
  * element's own data-wp-interactive namespace, not every store at once.
  *
  * Pro is scanned too when the BUDDYNEXT_PRO_DIR environment variable (or
@@ -184,7 +185,7 @@ class HiddenBindFailsClosedTest extends \WP_UnitTestCase {
 	/**
 	 * Every hidden bind in the scanned PHP.
 	 *
-	 * @return array<int, array{file: string, where: string, bind: string, dynamic: bool, server_hidden: bool, namespaces: string[], in_template: bool}>
+	 * @return array<int, array{file: string, where: string, bind: string, dynamic: bool, server_hidden: bool, namespaces: string[], in_template: bool, busy: bool}>
 	 */
 	public static function hidden_binds(): array {
 		self::$php = array();
@@ -230,6 +231,8 @@ class HiddenBindFailsClosedTest extends \WP_UnitTestCase {
 					// The tag's own data-wp-interactive counts, so read up to its end.
 					'namespaces'    => self::namespaces_at( $path, $tag[1] + strlen( $tag[0] ), $known ),
 					// Inside a <template> nothing renders before the store does.
+					// A spinner or busy indicator: shown only while work runs, so never before the store does.
+					'busy'          => 1 === preg_match( '/\sclass="[^"]*(?:spinner|is-busy|__busy)/i', $plain ),
 					'in_template'   => (int) strrpos( substr( $src, 0, $tag[1] ), '<template' ) > (int) strrpos( substr( $src, 0, $tag[1] ), '</template' ),
 				);
 			}
@@ -255,6 +258,9 @@ class HiddenBindFailsClosedTest extends \WP_UnitTestCase {
 			}
 			// Two neighbours bound to X and !X are never both meant to show: one is
 			// rendered hidden, or both show until the store loads.
+			if ( $b['busy'] && ! $b['in_template'] && ! $b['server_hidden'] ) {
+				$wrong[] = $b['where'] . ' ' . $b['bind'] . ' (a busy indicator that shows until the store loads: render it hidden)';
+			}
 			if ( null !== $prev && $prev['file'] === $b['file'] && ! $b['in_template'] && ! $prev['server_hidden'] && ! $b['server_hidden']
 				&& ( '!' . $prev['bind'] === $b['bind'] || '!' . $b['bind'] === $prev['bind'] ) ) {
 				$wrong[] = $b['where'] . ' ' . $b['bind'] . ' (shows beside ' . $prev['bind'] . ' until the store loads: render one hidden)';

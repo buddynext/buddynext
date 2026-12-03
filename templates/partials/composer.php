@@ -377,7 +377,7 @@ if ( $composer_article_summary['pending'] > 0 ) {
 				data-wp-bind--hidden="!state.hasDocument">
 				<span class="bn-composer__doc-chip-icon" aria-hidden="true"><?php buddynext_icon( 'file-text' ); ?></span>
 				<span class="bn-composer__doc-chip-name" data-wp-text="state.documentName"></span>
-				<span class="bn-composer__doc-chip-spinner" data-wp-bind--hidden="!state.documentUploading" aria-hidden="true"></span>
+				<span class="bn-composer__doc-chip-spinner" hidden data-wp-bind--hidden="!state.documentUploading" aria-hidden="true"></span>
 				<button
 					class="bn-composer__doc-chip-remove"
 					type="button"
