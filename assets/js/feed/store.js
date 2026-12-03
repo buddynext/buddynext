@@ -25,7 +25,63 @@ const LOAD_MORE_SELECTOR = '#bn-load-more .bn-load-more__btn';
 let bnLoadMoreObserver = null;
 let bnLoadMoreFiring   = false;
 
+/* ── Prefetch the next page (card 10171389945) ─────────────────────────────
+ * Load more swaps in the server render of ?shown=N; its cost is the render
+ * (0.5-0.9s), not the bytes (about 90-110 KB gzipped). Appending only the new
+ * cards is not possible: a card is an island the API hydrates at first paint,
+ * and the router replaces a region, never adds to one. So the router fetches
+ * the next URL while the button is still a few screens away and the click
+ * swaps from its cache. Once per URL; skipped on Save-Data or 2G. Any click or
+ * form change in the feed after the prefetch marks it stale, so loadMore()
+ * refetches and a reaction made meanwhile is never rolled back by the swap. */
+const bnPrefetched = new Set();
+let bnPrefetchObserver = null;
+
+function bnPrefetchHref( el ) {
+	return el && el.href ? el.href.split( '#' )[ 0 ] : '';
+}
+
+function bnArmPrefetch() {
+	if ( bnPrefetchObserver ) {
+		bnPrefetchObserver.disconnect();
+	}
+	const conn = navigator.connection;
+	if ( typeof window.IntersectionObserver !== 'function' || ( conn && ( conn.saveData || /2g/.test( conn.effectiveType || '' ) ) ) ) {
+		return;
+	}
+	const el = document.querySelector( LOAD_MORE_SELECTOR );
+	const href = bnPrefetchHref( el );
+	if ( ! href || bnPrefetched.has( href ) ) {
+		return;
+	}
+	bnPrefetchObserver = new window.IntersectionObserver(
+		async ( entries ) => {
+			if ( ! entries.some( ( e ) => e.isIntersecting ) || bnPrefetched.has( href ) ) {
+				return;
+			}
+			bnPrefetchObserver.disconnect();
+			bnPrefetched.add( href );
+			try {
+				const router = await import( '@wordpress/interactivity-router' );
+				await router.actions.prefetch( href );
+			} catch ( _e ) {
+				bnPrefetched.delete( href );
+			}
+		},
+		{ rootMargin: '2000px 0px' }
+	);
+	bnPrefetchObserver.observe( el );
+}
+
+// Anything the member does in the feed after a prefetch may change what the server renders.
+[ 'click', 'change', 'submit' ].forEach( ( type ) => document.addEventListener( type, ( event ) => {
+	if ( event.target.closest && ! event.target.closest( LOAD_MORE_SELECTOR ) && event.target.closest( '[data-wp-router-region="buddynext/feed"]' ) ) {
+		bnPrefetched.clear();
+	}
+}, true ) );
+
 function bnArmLoadMore() {
+	bnArmPrefetch();
 	if ( typeof window.IntersectionObserver !== 'function' ) {
 		return; // No observer support: the link still works as a click.
 	}
@@ -160,7 +216,8 @@ const feedStore = store( 'buddynext/feed', {
 
 			try {
 				const router = yield import( '@wordpress/interactivity-router' );
-				yield router.actions.navigate( href );
+				// From the prefetch cache only while it is still fresh (see bnArmPrefetch()).
+				yield router.actions.navigate( href, bnPrefetched.has( href ) ? {} : { force: true } );
 
 				// After the swap, and again on the next frame: the router settles focus and
 				// the browser can adjust once more after layout.
