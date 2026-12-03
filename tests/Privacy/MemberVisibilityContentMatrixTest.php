@@ -970,4 +970,26 @@ class MemberVisibilityContentMatrixTest extends WP_UnitTestCase {
 
 		$this->assertSame( array(), $this->misses, implode( "\n", $this->misses ) );
 	}
+
+	/**
+	 * The deprecated discovery_exclude_sql() stand-in returns the guest form of
+	 * the read rule plus held members, and warns.
+	 *
+	 * @return void
+	 */
+	public function test_discovery_exclude_sql_stand_in(): void {
+		global $wpdb;
+		$this->setExpectedDeprecated( 'BuddyNext\Moderation\ModerationService::discovery_exclude_sql' );
+
+		$plain  = $this->member();
+		$shadow = $this->member();
+		$held   = $this->member();
+		update_user_meta( $shadow, 'bn_shadow_banned', '1' );
+		update_user_meta( $held, \BuddyNext\Auth\ApprovalGuard::hold_meta_keys()[0], '1' );
+
+		$where = buddynext_service( 'moderation' )->discovery_exclude_sql( 'ID' );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$ids = array_map( 'intval', $wpdb->get_col( "SELECT ID FROM {$wpdb->users} WHERE ID IN ( {$plain}, {$shadow}, {$held} ) {$where}" ) );
+		$this->assertSame( array( $plain ), $ids );
+	}
 }
