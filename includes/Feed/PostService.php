@@ -608,16 +608,10 @@ class PostService {
 			}
 		}
 
-		// A member's own link preview title and description show on the card like the body,
-		// so they meet the same site and Space word lists; a hard block refuses the post.
+		// The preview title and description are the linked page's words, not the member's,
+		// so a word-list hit drops them instead of refusing the post (no dead refusal).
 		if ( $bn_member_write && 'document' !== $type && is_array( $data['link_meta'] ?? null ) ) {
-			$bn_preview_text = trim( (string) ( $data['link_meta']['title'] ?? '' ) . "\n" . (string) ( $data['link_meta']['description'] ?? '' ) );
-			if ( '' !== $bn_preview_text ) {
-				$bn_preview_scan = $this->get_safeguard()->check_content( $bn_preview_text, '', $user_id, $target_space_id, 'create', 'post' );
-				if ( ! SafeguardService::is_flag_verdict( $bn_preview_scan ) && is_wp_error( $bn_preview_scan ) ) {
-					return $bn_preview_scan;
-				}
-			}
+			$data['link_meta'] = self::without_banned_preview_text( $data['link_meta'], $user_id, $target_space_id );
 		}
 
 		/**
@@ -5332,7 +5326,7 @@ class PostService {
 	 *
 	 * @return SafeguardService
 	 */
-	private function get_safeguard(): SafeguardService {
+	private static function get_safeguard(): SafeguardService {
 		if ( function_exists( 'buddynext_service' ) ) {
 			return buddynext_service( 'safeguard' );
 		}
@@ -5868,6 +5862,34 @@ class PostService {
 	}
 
 	/**
+	 * Blank a link preview's title and description when they hit a hard-block rule.
+	 *
+	 * The text comes from the linked page, so it meets the site list and the
+	 * post's Space list like the body, but a hit hides it rather than refusing
+	 * the post. The keys stay as empty strings so the async scrape never runs
+	 * again and puts the banned text back; the link and thumbnail are kept.
+	 *
+	 * @param array $meta     Link preview (title, description, thumbnail).
+	 * @param int   $user_id  Post author.
+	 * @param int   $space_id Post Space, 0 for the site feed.
+	 * @return array
+	 */
+	private static function without_banned_preview_text( array $meta, int $user_id, int $space_id ): array {
+		$text = trim( (string) ( $meta['title'] ?? '' ) . "\n" . (string) ( $meta['description'] ?? '' ) );
+		if ( '' === $text ) {
+			return $meta;
+		}
+
+		$scan = self::get_safeguard()->check_content( $text, '', $user_id, $space_id, 'create', 'post' );
+		if ( is_wp_error( $scan ) && ! SafeguardService::is_flag_verdict( $scan ) ) {
+			$meta['title']       = '';
+			$meta['description'] = '';
+		}
+
+		return $meta;
+	}
+
+	/**
 	 * Resolve a queued link preview and store it on the post.
 	 *
 	 * Re-reads the row rather than trusting queued data: the post may have been
@@ -5887,7 +5909,7 @@ class PostService {
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$row = $wpdb->get_row(
 			$wpdb->prepare(
-				"SELECT link_url, link_meta FROM {$wpdb->prefix}bn_posts WHERE id = %d",
+				"SELECT user_id, space_id, link_url, link_meta FROM {$wpdb->prefix}bn_posts WHERE id = %d",
 				$post_id
 			),
 			ARRAY_A
@@ -5912,7 +5934,7 @@ class PostService {
 			return;
 		}
 
-		$meta = self::fetch_og_meta( $url );
+		$meta = self::without_banned_preview_text( self::fetch_og_meta( $url ), (int) $row['user_id'], (int) $row['space_id'] );
 
 		// The URL yielded nothing usable (unreachable, no OG tags, SSRF-rejected).
 		// Leave link_meta empty so the card renders as a plain link instead of an

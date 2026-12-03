@@ -1,6 +1,6 @@
 <?php // phpcs:disable Squiz.Commenting.FunctionComment.Missing, Squiz.Commenting.VariableComment.Missing -- concise, self-describing test methods.
 /**
- * A member's own link preview title and description meet the same word lists as the post body.
+ * A link preview's title and description meet the same word lists as the post body; a hit drops them, never the post.
  *
  * @package BuddyNext\Tests\Feed
  */
@@ -47,23 +47,51 @@ class LinkPreviewBannedWordsTest extends \WP_UnitTestCase {
 				'privacy'   => 'public',
 				'space_id'  => $space_id,
 				'link_url'  => 'https://example.com/a-' . wp_rand(),
-				'link_meta' => array( 'title' => $title, 'description' => $description ),
+				'link_meta' => array( 'title' => $title, 'description' => $description, 'thumbnail' => 'https://example.com/pic.jpg' ),
 			)
 		);
 	}
 
-	public function test_the_site_list_refuses_a_banned_preview_title_or_description(): void {
+	private function preview( int $id ): array {
+		return (array) ( ( new PostService() )->get( $id )['link_meta'] ?? array() );
+	}
+
+	private function assert_published_without_preview_text( $id, string $message ): void {
+		$this->assertIsInt( $id, $message . ' The post was refused.' );
+		$meta = $this->preview( $id );
+		$this->assertSame( '', (string) ( $meta['title'] ?? '' ), $message . ' The title stayed.' );
+		$this->assertSame( '', (string) ( $meta['description'] ?? '' ), $message . ' The description stayed.' );
+		$this->assertSame( 'https://example.com/pic.jpg', (string) ( $meta['thumbnail'] ?? '' ), $message . ' The thumbnail was dropped.' );
+		$this->assertStringStartsWith( 'https://example.com/a-', (string) ( ( new PostService() )->get( $id )['link_url'] ?? '' ), $message . ' The link was dropped.' );
+	}
+
+	public function test_a_site_list_hit_in_the_preview_publishes_the_post_without_the_preview_text(): void {
 		foreach ( array( array( 'a zzsiteword title', 'fine' ), array( 'fine', 'a zzsiteword description' ) ) as $preview ) {
-			$result = $this->post( 0, $preview[0], $preview[1] );
-			$this->assertWPError( $result, 'A banned word in the preview published.' );
-			$this->assertStringNotContainsString( 'zzsiteword', $result->get_error_message(), 'The refusal named the word.' );
+			$this->assert_published_without_preview_text( $this->post( 0, $preview[0], $preview[1] ), 'Site list.' );
 		}
 	}
 
-	public function test_the_space_list_refuses_a_preview_in_that_space_only(): void {
-		$this->assertWPError( $this->post( $this->listed, 'fine', 'a zzspaceword description' ), 'The Space list missed the preview.' );
-		$this->assertIsInt( $this->post( $this->other, 'fine', 'a zzspaceword description' ), 'Another Space inherited the list.' );
-		$this->assertIsInt( $this->post( 0, 'a zzspaceword title', 'fine' ), 'The site feed inherited a Space list.' );
+	public function test_a_space_list_hit_drops_the_preview_text_in_that_space_only(): void {
+		$this->assert_published_without_preview_text( $this->post( $this->listed, 'fine', 'a zzspaceword description' ), 'Space list.' );
+		$this->assertSame( 'a zzspaceword description', $this->preview( $this->post( $this->other, 'fine', 'a zzspaceword description' ) )['description'] ?? '', 'Another Space inherited the list.' );
+		$this->assertSame( 'a zzspaceword title', $this->preview( $this->post( 0, 'a zzspaceword title', 'fine' ) )['title'] ?? '', 'The site feed inherited a Space list.' );
+	}
+
+	public function test_a_banned_word_in_the_body_still_refuses_the_post(): void {
+		$result = ( new PostService() )->create( $this->owner, array( 'type' => 'text', 'content' => 'a zzsiteword body', 'privacy' => 'public' ) );
+		$this->assertWPError( $result );
+	}
+
+	public function test_the_queued_scrape_drops_a_banned_page_title_too(): void {
+		$id = ( new PostService() )->create( $this->owner, array( 'type' => 'link', 'content' => 'Scraped ' . wp_rand(), 'privacy' => 'public', 'space_id' => $this->listed, 'link_url' => 'https://example.com/s-' . wp_rand() ) );
+		$this->assertIsInt( $id );
+		$page = static fn() => array( 'response' => array( 'code' => 200, 'message' => 'OK' ), 'headers' => array( 'content-type' => 'text/html' ), 'body' => '<html><head><meta property="og:title" content="a zzspaceword page"><meta property="og:description" content="fine"><meta property="og:image" content="https://example.com/pic.jpg"></head></html>', 'cookies' => array(), 'filename' => null );
+		add_filter( 'pre_http_request', $page );
+		PostService::resolve_link_meta( $id );
+		remove_filter( 'pre_http_request', $page );
+		$meta = $this->preview( $id );
+		$this->assertSame( 'https://example.com/pic.jpg', (string) ( $meta['thumbnail'] ?? '' ), 'The scrape did not run.' );
+		$this->assertSame( '', (string) ( $meta['title'] ?? '' ), 'The scraped banned title stayed.' );
 	}
 
 	public function test_a_clean_preview_still_publishes_with_its_title(): void {
