@@ -3854,19 +3854,23 @@ class PostService {
 	}
 
 	/**
-	 * The cards of one type in a space, as link and link_meta (bounded, newest first).
+	 * One page of the cards of one type in a space, as id, link and link_meta (newest first).
 	 *
 	 * Lets a bridge re-place its partner items' cards when the Space they sit in changes type or is
-	 * deleted. One indexed read (space_type_feed).
+	 * deleted. A Space can hold more cards than one page, so the caller walks the pages: pass the last
+	 * id of a page as $before_id for the next, until a page comes back empty. One indexed read per
+	 * page (space_type_feed).
 	 *
 	 * @since 1.3.0
+	 * @since 1.3.1 Takes a $before_id cursor and returns each card's id.
 	 *
-	 * @param int    $space_id Space id.
-	 * @param string $type     Card type (e.g. 'event').
-	 * @param int    $limit    Most rows to return.
-	 * @return array<int,array{link_url:string,link_meta:array<string,mixed>}>
+	 * @param int    $space_id  Space id.
+	 * @param string $type      Card type (e.g. 'event').
+	 * @param int    $limit     Most rows to return.
+	 * @param int    $before_id Only cards older than this id (0 = from the newest).
+	 * @return array<int,array{id:int,link_url:string,link_meta:array<string,mixed>}>
 	 */
-	public function cards_in_space( int $space_id, string $type, int $limit = 500 ): array {
+	public function cards_in_space( int $space_id, string $type, int $limit = 500, int $before_id = 0 ): array {
 		global $wpdb;
 
 		if ( $space_id <= 0 || '' === $type ) {
@@ -3875,7 +3879,14 @@ class PostService {
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$rows = (array) $wpdb->get_results(
-			$wpdb->prepare( "SELECT link_url, link_meta FROM {$wpdb->prefix}bn_posts WHERE space_id = %d AND type = %s ORDER BY id DESC LIMIT %d", $space_id, $type, max( 1, $limit ) ),
+			$wpdb->prepare(
+				"SELECT id, link_url, link_meta FROM {$wpdb->prefix}bn_posts WHERE space_id = %d AND type = %s AND ( %d = 0 OR id < %d ) ORDER BY id DESC LIMIT %d",
+				$space_id,
+				$type,
+				$before_id,
+				$before_id,
+				max( 1, $limit )
+			),
 			ARRAY_A
 		);
 
@@ -3883,6 +3894,7 @@ class PostService {
 			static function ( $row ): array {
 				$meta = json_decode( (string) ( $row['link_meta'] ?? '' ), true );
 				return array(
+					'id'        => (int) ( $row['id'] ?? 0 ),
 					'link_url'  => (string) ( $row['link_url'] ?? '' ),
 					'link_meta' => is_array( $meta ) ? $meta : array(),
 				);

@@ -728,16 +728,53 @@ class IntegrationActivity {
 	}
 
 	/**
-	 * The cards of a type sitting in a Space (link and link_meta), for re-placing them.
+	 * Cards per page read by cards_in_space().
+	 *
+	 * @var int
+	 */
+	public const CARDS_PAGE = 500;
+
+	/**
+	 * One page of the cards of a type sitting in a Space, newest first, for re-placing them.
+	 *
+	 * To reach every card use walk_cards_in_space(), which pages with the cursor.
 	 *
 	 * @since 1.3.0
+	 * @since 1.3.1 Takes a $before_id cursor and returns each card's id.
 	 *
-	 * @param int    $space_id Space id.
-	 * @param string $type     Card post type.
-	 * @return array<int,array{link_url:string,link_meta:array<string,mixed>}>
+	 * @param int    $space_id  Space id.
+	 * @param string $type      Card post type.
+	 * @param int    $before_id Only cards older than this id (0 = from the newest).
+	 * @return array<int,array{id:int,link_url:string,link_meta:array<string,mixed>}>
 	 */
-	public static function cards_in_space( int $space_id, string $type ): array {
-		return ( new PostService() )->cards_in_space( $space_id, $type );
+	public static function cards_in_space( int $space_id, string $type, int $before_id = 0 ): array {
+		return ( new PostService() )->cards_in_space( $space_id, $type, self::CARDS_PAGE, $before_id );
+	}
+
+	/**
+	 * Hand every card of a type in a Space to $each_page, one page (CARDS_PAGE) at a time.
+	 *
+	 * Pages by id, so a card the callback moves out of the Space, withdraws or leaves in place is
+	 * never read twice and a Space with more cards than one page is read to the end.
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param int      $space_id  Space id.
+	 * @param string   $type      Card post type.
+	 * @param callable $each_page Receives one page: array<int,array{id:int,link_url:string,link_meta:array}>.
+	 * @return void
+	 */
+	public static function walk_cards_in_space( int $space_id, string $type, callable $each_page ): void {
+		$before = 0;
+		do {
+			$page = self::cards_in_space( $space_id, $type, $before );
+			if ( array() === $page ) {
+				return;
+			}
+			$each_page( $page );
+			$size   = count( $page );
+			$before = (int) $page[ $size - 1 ]['id'];
+		} while ( $size >= self::CARDS_PAGE );
 	}
 
 	/**
