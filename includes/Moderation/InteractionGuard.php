@@ -127,18 +127,14 @@ class InteractionGuard {
 			);
 		}
 
-		// (2) Author guard: resolve the target object's author and refuse when a
-		// block exists in either direction (staff included: a block they are party
-		// to binds them), or when the author is hidden from a non-staff actor. Only
-		// object types with a resolvable author participate; an unknown type
-		// (author 0) skips the check.
+		// (2) Author guard: the write rule (author_refusal()). Only object types
+		// with a resolvable author participate; an unknown type (author 0) skips it.
 		$author_id = self::resolve_author( $object_type, $object_id );
-		if ( $author_id > 0 && $author_id !== $actor_id && self::refuses_author( $actor_id, $author_id ) ) {
-			return new WP_Error(
-				'forbidden',
-				__( 'You cannot interact with this content.', 'buddynext' ),
-				array( 'status' => 403 )
-			);
+		if ( $author_id > 0 && $author_id !== $actor_id ) {
+			$refusal = self::author_refusal( $actor_id, $author_id );
+			if ( null !== $refusal ) {
+				return $refusal;
+			}
 		}
 
 		return true;
@@ -231,11 +227,7 @@ class InteractionGuard {
 			return null;
 		}
 
-		return new WP_Error(
-			'object_not_found',
-			__( 'That content is not available.', 'buddynext' ),
-			array( 'status' => 404 )
-		);
+		return self::not_found();
 	}
 
 	/**
@@ -312,19 +304,55 @@ class InteractionGuard {
 	 * @return bool True when the interaction is refused.
 	 */
 	public static function refuses_author( int $actor_id, int $author_id ): bool {
+		return null !== self::author_refusal( $actor_id, $author_id );
+	}
+
+	/**
+	 * The write rule's answer.
+	 *
+	 * A block is refused as such (403). A hidden author answers exactly as content
+	 * that does not exist, so no error difference can reveal a shadow ban.
+	 *
+	 * @param int $actor_id  The acting user.
+	 * @param int $author_id The engaged object's author.
+	 * @return WP_Error|null Null when allowed.
+	 */
+	public static function author_refusal( int $actor_id, int $author_id ): ?WP_Error {
 		if ( ! function_exists( 'buddynext_service' ) ) {
-			return false;
+			return null;
 		}
 
 		$blocks = buddynext_service( 'blocks' );
 		if ( $blocks instanceof BlockService && $blocks->is_blocking_either( $actor_id, $author_id ) ) {
-			return true;
+			return new WP_Error(
+				'forbidden',
+				__( 'You cannot interact with this content.', 'buddynext' ),
+				array( 'status' => 403 )
+			);
 		}
 
 		$moderation = buddynext_service( 'moderation' );
-
-		return $moderation instanceof ModerationService
+		if ( $moderation instanceof ModerationService
 			&& ! $moderation->sees_hidden_authors( $actor_id )
-			&& $moderation->hides_author_from( $author_id, $actor_id );
+			&& $moderation->hides_author_from( $author_id, $actor_id )
+		) {
+			return self::not_found();
+		}
+
+		return null;
+	}
+
+	/**
+	 * The answer for content the actor may not know exists: the same error
+	 * buddynext_validate_object_target() gives for an id that was never there.
+	 *
+	 * @return WP_Error
+	 */
+	private static function not_found(): WP_Error {
+		return new WP_Error(
+			'object_not_found',
+			__( 'That content no longer exists.', 'buddynext' ),
+			array( 'status' => 404 )
+		);
 	}
 }

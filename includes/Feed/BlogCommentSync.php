@@ -75,6 +75,7 @@ class BlogCommentSync implements ListenerInterface {
 		add_action( 'buddynext_comment_updated', array( $this, 'sync_card_edit_to_post' ), 10, 1 );
 		add_action( 'buddynext_comment_deleted', array( $this, 'sync_card_delete_to_post' ), 10, 1 );
 		add_action( 'pre_get_comments', array( $this, 'hide_hidden_commenters' ) );
+		add_filter( 'preprocess_comment', array( $this, 'unthread_hidden_parent' ) );
 		add_filter( 'pre_comment_approved', array( $this, 'guard_post_comment' ), 10, 2 );
 	}
 
@@ -120,6 +121,31 @@ class BlogCommentSync implements ListenerInterface {
 		if ( array() !== $hidden ) {
 			$query->query_vars['author__not_in'] = array_values( array_unique( array_merge( array_map( 'intval', (array) ( $vars['author__not_in'] ?? array() ) ), $hidden ) ) );
 		}
+	}
+
+	/**
+	 * A reply to a comment whose author is hidden from the replier posts as a
+	 * top-level comment, the way a reply to a parent that is not there posts.
+	 *
+	 * Refusing it would tell the member a hidden account exists. A block is
+	 * still refused, by guard_post_comment().
+	 *
+	 * @param array $commentdata Comment data.
+	 * @return array
+	 */
+	public function unthread_hidden_parent( $commentdata ) {
+		$user_id = (int) ( $commentdata['user_id'] ?? 0 );
+		$parent  = get_comment( (int) ( $commentdata['comment_parent'] ?? 0 ) );
+		if ( self::$syncing || $user_id <= 0 || ! $parent instanceof \WP_Comment || (int) $parent->user_id <= 0 || (int) $parent->user_id === $user_id
+			|| ! buddynext_is_community_site() || ! $this->sync_enabled() || $this->card_id_for_post( (int) $parent->comment_post_ID ) <= 0
+		) {
+			return $commentdata;
+		}
+		$refusal = \BuddyNext\Moderation\InteractionGuard::author_refusal( $user_id, (int) $parent->user_id );
+		if ( is_wp_error( $refusal ) && 'object_not_found' === $refusal->get_error_code() ) {
+			$commentdata['comment_parent'] = 0;
+		}
+		return $commentdata;
 	}
 
 	/**

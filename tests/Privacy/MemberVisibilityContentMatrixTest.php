@@ -925,8 +925,8 @@ class MemberVisibilityContentMatrixTest extends WP_UnitTestCase {
 
 	/**
 	 * A reply on an article checks the parent comment's author as the card
-	 * thread does: a block either way refuses everyone party to it, staff
-	 * included; a hidden parent author refuses non-staff only.
+	 * thread does. A block refuses the reply; a parent author hidden from a non-staff actor
+	 * answers as a parent that is not there, so the reply posts unthreaded.
 	 *
 	 * Row: S:blog.comments.reply.
 	 *
@@ -963,12 +963,79 @@ class MemberVisibilityContentMatrixTest extends WP_UnitTestCase {
 				);
 				$blocked = in_array( $state, array( 'viewer_blocks_author', 'author_blocks_viewer' ), true );
 				$hidden  = in_array( $state, array( 'hide_posts', 'shadow_ban' ), true );
-				$this->cell( $blocked || ( $hidden && 'viewer' === $who ), is_wp_error( $reply ), "S:blog.comments.reply {$state} / {$who}" );
+				$this->cell( $blocked, is_wp_error( $reply ), "S:blog.comments.reply {$state} / {$who} refused" );
+				// A hidden parent answers like a missing one: the reply posts, unthreaded.
+				if ( ! is_wp_error( $reply ) ) {
+					$this->cell( $hidden && 'viewer' === $who, 0 === (int) get_comment( (int) $reply )->comment_parent, "S:blog.comments.reply {$state} / {$who} unthreaded" );
+				}
 				wp_set_current_user( 0 );
 			}
 		}
 
 		$this->assertSame( array(), $this->misses, implode( "\n", $this->misses ) );
+	}
+
+	/**
+	 * One REST answer as status, code and message.
+	 *
+	 * @param string $method HTTP method.
+	 * @param string $route  Route under buddynext/v1.
+	 * @param array  $params Params.
+	 * @param int    $as     Acting user.
+	 * @return string
+	 */
+	private function answer( string $method, string $route, array $params, int $as ): string {
+		wp_set_current_user( $as );
+		$request = new \WP_REST_Request( $method, '/buddynext/v1' . $route );
+		foreach ( $params as $key => $value ) {
+			$request->set_param( $key, $value );
+		}
+		$response = rest_do_request( $request );
+		$data     = (array) $response->get_data();
+		wp_set_current_user( 0 );
+		return $response->get_status() . ' ' . ( $data['code'] ?? 'ok' ) . ' ' . ( $data['message'] ?? '' );
+	}
+
+	/**
+	 * A refusal never tells a member that a hidden account exists: acting on a
+	 * shadow-banned member's comment, account or invite answers exactly as an id
+	 * that was never there.
+	 *
+	 * Row: S:refusal.no-leak.
+	 *
+	 * @return void
+	 */
+	public function test_refusals_do_not_reveal_a_hidden_member(): void {
+		global $wpdb;
+		$owner  = $this->member();
+		$member = $this->member();
+		$shadow = $this->member();
+		$post   = buddynext_service( 'post_service' )->create( $owner, array( 'content' => 'Route notes', 'privacy' => 'public' ) );
+		$this->assertIsInt( $post );
+		$comment = buddynext_service( 'comments' )->create( $shadow, 'post', $post, 'Cheap shoes here.' );
+		$this->assertIsInt( $comment );
+		$space = buddynext_service( 'spaces' )->create( $owner, array( 'name' => 'Leak space', 'slug' => 'leak-space', 'type' => 'open' ) );
+		$this->assertIsInt( $space );
+		update_user_meta( $shadow, 'bn_shadow_banned', '1' );
+		$absent_user    = (int) $wpdb->get_var( "SELECT MAX(ID) FROM {$wpdb->users}" ) + 1000;
+		$absent_comment = (int) $comment + 1000;
+
+		$pairs = array(
+			'react comment' => array( array( 'POST', '/reactions/toggle', array( 'object_type' => 'comment', 'object_id' => $comment ) ), array( 'object_id' => $absent_comment ) ),
+			'reply'         => array( array( 'POST', '/comments', array( 'object_type' => 'post', 'object_id' => $post, 'content' => 'Reply', 'parent_id' => $comment ) ), array( 'parent_id' => $absent_comment ) ),
+			'report user'   => array( array( 'POST', '/reports', array( 'object_type' => 'user', 'object_id' => $shadow, 'reason' => 'spam' ) ), array( 'object_id' => $absent_user ) ),
+			'invite id'     => array( array( 'POST', "/spaces/{$space}/invite", array( 'user_id' => $shadow ), $owner ), array( 'user_id' => $absent_user ) ),
+			'invite handle' => array( array( 'POST', "/spaces/{$space}/invite", array( 'identifier' => get_userdata( $shadow )->user_login ), $owner ), array( 'identifier' => 'nobody-here-' . $absent_user ) ),
+		);
+		foreach ( $pairs as $label => [ $hidden, $swap ] ) {
+			$as     = $hidden[3] ?? $member;
+			$absent = $this->answer( $hidden[0], $hidden[1], array_merge( $hidden[2], $swap ), $as );
+			$this->cell( true, $absent === $this->answer( $hidden[0], $hidden[1], $hidden[2], $as ), "S:refusal.no-leak {$label}: absent answers {$absent}" );
+		}
+		$this->assertSame( array(), $this->misses, implode( "\n", $this->misses ) );
+
+		// Staff keep the real reason.
+		$this->assertStringStartsWith( '404 member_not_found', $this->answer( 'POST', "/spaces/{$space}/invite", array( 'user_id' => $absent_user ), $this->member( 'administrator' ) ) );
 	}
 
 	/**

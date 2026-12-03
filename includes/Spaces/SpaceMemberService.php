@@ -428,9 +428,10 @@ class SpaceMemberService {
 			);
 		}
 
-		// A member hidden from the inviter cannot be found by them, so cannot be
-		// invited; 404 says no more than the member search already does.
-		if ( buddynext_service( 'privacy' )->is_hidden_from( $invited_user_id, $inviter_id ) ) {
+		// An account that does not exist, or one hidden from the inviter, cannot
+		// be invited. The controller gives non-staff the same answer as any other
+		// invite not sent, so the reason is never visible to them.
+		if ( false === get_userdata( $invited_user_id ) || buddynext_service( 'privacy' )->is_hidden_from( $invited_user_id, $inviter_id ) ) {
 			return new WP_Error(
 				'member_not_found',
 				__( 'Member not found.', 'buddynext' ),

@@ -3124,10 +3124,10 @@ class SpaceController extends BaseRestController {
 		$result = ( new SpaceMemberService() )->invite( $space_id, $inviter_id, $invited_user_id );
 
 		if ( is_wp_error( $result ) ) {
-			if ( in_array( $result->get_error_code(), array( 'already_member', 'already_invited' ), true ) ) {
+			if ( in_array( $result->get_error_code(), array( 'already_member', 'already_invited', 'member_not_found' ), true ) ) {
 				return buddynext_can( $inviter_id, 'buddynext-moderation/review-queue' ) ? $result : $this->invite_not_sent();
 			}
-			// 403 unless the service named its own status (404 member not found).
+			// 403 unless the service named its own status (staff see member_not_found as 404).
 			$data = $result->get_error_data();
 			$this->merge_error_data( $result, array( 'status' => is_array( $data ) && isset( $data['status'] ) ? (int) $data['status'] : 403 ) );
 			return $result;

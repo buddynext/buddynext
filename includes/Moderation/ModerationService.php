@@ -415,6 +415,11 @@ class ModerationService {
 		if ( 'post' === $object_type ) {
 			return null !== ( new \BuddyNext\Feed\PostService() )->visibility_error( $object_id, $reporter_id );
 		}
+		// A hidden account answers as one that does not exist. A block stays
+		// reportable: blocking someone and reporting them go together.
+		if ( 'user' === $object_type ) {
+			return ! $this->sees_hidden_authors( $reporter_id ) && $this->hides_author_from( $object_id, $reporter_id );
+		}
 		if ( 'comment' !== $object_type ) {
 			return false;
 		}
