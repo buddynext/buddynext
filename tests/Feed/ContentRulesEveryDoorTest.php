@@ -407,34 +407,45 @@ class ContentRulesEveryDoorTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * A block either way never stops a report, and only the block test is skipped:
-	 * every other refusal still answers like a missing id while a block exists, and
-	 * the blocked pair still cannot see or engage with each other's posts.
+	 * A member reports only what they can see. A block either way hides the
+	 * other member's posts and comments, so reporting them answers like a missing
+	 * id; a profile report between the pair still works, every other refusal
+	 * holds, and a live visible post still reports.
 	 *
 	 * @return void
 	 */
-	public function test_block_never_stops_a_report_but_other_refusals_hold(): void {
+	public function test_report_only_what_you_can_see_blocks_included(): void {
 		global $wpdb;
 		update_option( 'buddynext_report_rate_limit', 0 );
-		$mod    = new \BuddyNext\Moderation\ModerationService();
-		$posts  = new PostService();
-		$blocks = new \BuddyNext\SocialGraph\BlockService();
-
-		// Author blocks reporter: the post and a comment on it still reach the queue.
-		$this->assertTrue( $blocks->block( $this->author, $this->sharer ) );
-		$this->assertIsInt( $mod->report( $this->sharer, 'post', $this->post_id, 'harassment' ), 'The author blocking the target kept the abuse out of the queue.' );
-		$comment = ( new \BuddyNext\Comments\CommentService() )->create( $this->author, 'post', $this->post_id, 'abusive comment' );
-		$this->assertIsInt( $comment );
-		$this->assertIsInt( $mod->report( $this->sharer, 'comment', $comment, 'harassment' ), 'A comment by a member who blocked the reporter could not be reported.' );
-
-		// The block still hides the post everywhere else.
-		$this->assertWPError( $posts->visibility_error( $this->post_id, $this->sharer ), 'A blocked pair can now see each other\'s posts.' );
-		$this->assertWPError( \BuddyNext\Moderation\InteractionGuard::check( $this->sharer, 'post', $this->post_id ), 'A blocked pair can now engage with each other\'s posts.' );
-
-		// Every other refusal holds while the block exists.
-		$missing = $mod->report( $this->sharer, 'post', 999999, 'spam' );
+		$mod      = new \BuddyNext\Moderation\ModerationService();
+		$posts    = new PostService();
+		$blocks   = new \BuddyNext\SocialGraph\BlockService();
+		$comments = new \BuddyNext\Comments\CommentService();
+		$missing  = $mod->report( $this->sharer, 'post', 999999, 'spam' );
 		$this->assertWPError( $missing );
-		$make = function ( array $args, array $row = array() ) use ( $posts, $wpdb ): int {
+
+		$post    = (int) $posts->create( $this->author, array( 'content' => 'abuse' ) );
+		$comment = $comments->create( $this->author, 'post', $this->post_id, 'abusive comment' );
+		$this->assertIsInt( $comment );
+
+		foreach ( array( 'author blocks reporter' => array( $this->author, $this->sharer ), 'reporter blocks author' => array( $this->sharer, $this->author ) ) as $direction => list( $blocker, $blocked ) ) {
+			$this->assertTrue( $blocks->block( $blocker, $blocked ) );
+			foreach ( array( 'post' => $post, 'comment' => (int) $comment ) as $type => $id ) {
+				$result = $mod->report( $this->sharer, $type, $id, 'harassment' );
+				$this->assertWPError( $result, "{$direction}: a {$type} hidden by the block was reported." );
+				$this->assertSame( $missing->get_error_code(), $result->get_error_code(), "{$direction}: a blocked {$type} answers unlike a missing id." );
+				$this->assertSame( $missing->get_error_data(), $result->get_error_data() );
+			}
+			$blocks->unblock( $blocker, $blocked );
+		}
+
+		// A profile report between a blocked pair is unaffected.
+		$blocks->block( $this->author, $this->sharer );
+		$this->assertIsInt( $mod->report( $this->sharer, 'user', $this->author, 'harassment' ), 'A block stopped a profile report.' );
+		$blocks->unblock( $this->author, $this->sharer );
+
+		// Every other refusal still answers like a missing id.
+		$make  = function ( array $args, array $row = array() ) use ( $posts, $wpdb ): int {
 			$id = $posts->create( $this->author, $args + array( 'content' => 'refusal case' ) );
 			$this->assertIsInt( $id );
 			if ( $row ) {
@@ -451,8 +462,8 @@ class ContentRulesEveryDoorTest extends WP_UnitTestCase {
 			)
 		);
 		$this->assertIsInt( $space );
-		$deleted_comment = ( new \BuddyNext\Comments\CommentService() )->create( $this->author, 'post', $this->post_id, 'gone soon' );
-		$wpdb->update( $wpdb->prefix . 'bn_comments', array( 'is_deleted' => 1 ), array( 'id' => $deleted_comment ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
+		$gone = $comments->create( $this->author, 'post', $this->post_id, 'gone soon' );
+		$wpdb->update( $wpdb->prefix . 'bn_comments', array( 'is_deleted' => 1 ), array( 'id' => $gone ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
 		$cases = array(
 			'private'         => array( 'post', $make( array( 'privacy' => 'private' ) ) ),
 			'followers-only'  => array( 'post', $make( array( 'privacy' => 'followers' ) ) ),
@@ -460,27 +471,17 @@ class ContentRulesEveryDoorTest extends WP_UnitTestCase {
 			'draft'           => array( 'post', $make( array(), array( 'status' => 'draft' ) ) ),
 			'taken down'      => array( 'post', $make( array(), array( 'status' => 'deleted' ) ) ),
 			'secret space'    => array( 'post', $make( array( 'space_id' => $space ) ) ),
-			'deleted comment' => array( 'comment', (int) $deleted_comment ),
+			'deleted comment' => array( 'comment', (int) $gone ),
 		);
 		wp_cache_flush();
 		\BuddyNext\Core\ObjectLabels::flush();
-
-		foreach ( array( 'author blocks reporter', 'reporter blocks author' ) as $direction ) {
-			foreach ( $cases as $label => list( $type, $id ) ) {
-				$result = $mod->report( $this->sharer, $type, $id, 'spam' );
-				$this->assertWPError( $result, "{$direction}: a {$label} item was reported." );
-				$this->assertSame( $missing->get_error_code(), $result->get_error_code(), "{$direction}: a {$label} item answers unlike a missing id." );
-				$this->assertSame( $missing->get_error_data(), $result->get_error_data() );
-			}
-			$this->assertWPError( $mod->report( $this->sharer, 'post', 999999, 'spam' ) );
-			// Swap the block direction for the second pass.
-			$blocks->unblock( $this->author, $this->sharer );
-			$blocks->block( $this->sharer, $this->author );
+		foreach ( $cases as $label => list( $type, $id ) ) {
+			$result = $mod->report( $this->sharer, $type, $id, 'spam' );
+			$this->assertWPError( $result, "A {$label} item was reported." );
+			$this->assertSame( $missing->get_error_data(), $result->get_error_data(), "A {$label} item answers unlike a missing id." );
 		}
 
-		// Reporter blocks author: a live post still reports (the earlier report on it was by the same member, so use a fresh one).
-		$fresh = $make( array() );
-		$this->assertIsInt( $mod->report( $this->sharer, 'post', $fresh, 'harassment' ), 'Blocking the author stopped the reporter reporting the abuse.' );
-		$this->assertWPError( $posts->visibility_error( $fresh, $this->sharer ) );
+		// A live, visible post still reports once the block is gone.
+		$this->assertIsInt( $mod->report( $this->sharer, 'post', $post, 'harassment' ) );
 	}
 }
