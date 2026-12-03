@@ -812,8 +812,8 @@
 .bn-sh-hero__cover {
 	height: 180px;
 	background:
-		radial-gradient(circle at 18% 30%, color-mix(in oklch, var(--bn-accent) 30%, transparent), transparent 55%),
-		radial-gradient(circle at 78% 75%, color-mix(in oklch, var(--bn-accent-600, var(--bn-accent)) 20%, transparent), transparent 50%),
+		radial-gradient(circle at 18% 30%, color-mix(in oklab, var(--bn-accent) 30%, transparent), transparent 55%),
+		radial-gradient(circle at 78% 75%, color-mix(in oklab, var(--bn-accent-600, var(--bn-accent)) 20%, transparent), transparent 50%),
 		linear-gradient(135deg, var(--bn-accent-100), var(--bn-sunken));
 	position: relative;
 	overflow: hidden;
@@ -846,13 +846,13 @@
 	background:
 		linear-gradient(
 			120deg,
-			color-mix(in oklch, var(--bn-space-brand, transparent) 40%, transparent),
+			color-mix(in oklab, var(--bn-space-brand, transparent) 40%, transparent),
 			transparent 65%
 		),
 		repeating-linear-gradient(
 			-42deg,
 			transparent 0 22px,
-			color-mix(in oklch, var(--bn-ink) 4%, transparent) 22px 23px
+			color-mix(in oklab, var(--bn-ink) 4%, transparent) 22px 23px
 		);
 	opacity: 0.6;
 	mix-blend-mode: multiply;
@@ -917,10 +917,10 @@
 	color: var(--bn-space-brand);
 	background-image: linear-gradient(
 		135deg,
-		color-mix(in oklch, var(--bn-space-brand) 22%, var(--bn-surface)),
+		color-mix(in oklab, var(--bn-space-brand) 22%, var(--bn-surface)),
 		var(--bn-surface)
 	);
-	box-shadow: var(--bn-shadow-md), 0 0 0 2px color-mix(in oklch, var(--bn-space-brand) 55%, transparent);
+	box-shadow: var(--bn-shadow-md), 0 0 0 2px color-mix(in oklab, var(--bn-space-brand) 55%, transparent);
 }
 
 /*
@@ -3143,7 +3143,7 @@ a.bn-sh-statpill:focus-visible {
 	align-items: center;
 	gap: var(--bn-s2);
 	padding: var(--bn-s5);
-	border: 1px solid color-mix(in oklch, var(--bn-danger) 30%, var(--bn-surface));
+	border: 1px solid color-mix(in oklab, var(--bn-danger) 30%, var(--bn-surface));
 	background: var(--bn-danger-bg, #fef2f2);
 	border-radius: var(--bn-r-md);
 }
@@ -3228,7 +3228,7 @@ a.bn-sh-statpill:focus-visible {
 .bn-create-space-form__error--global {
 	padding: var(--bn-s2) var(--bn-s3);
 	background: var(--bn-danger-bg, #fef2f2);
-	border: 1px solid color-mix(in oklch, var(--bn-danger) 30%, var(--bn-surface));
+	border: 1px solid color-mix(in oklab, var(--bn-danger) 30%, var(--bn-surface));
 	border-radius: var(--bn-r-sm);
 }
 
@@ -3560,8 +3560,8 @@ a.bn-sh-statpill:focus-visible {
 	background:
 		linear-gradient(
 			120deg,
-			color-mix(in oklch, var(--bn-accent) 18%, transparent),
-			color-mix(in oklch, var(--bn-ink) 10%, transparent)
+			color-mix(in oklab, var(--bn-accent) 18%, transparent),
+			color-mix(in oklab, var(--bn-ink) 10%, transparent)
 		);
 	filter: blur(2px);
 }

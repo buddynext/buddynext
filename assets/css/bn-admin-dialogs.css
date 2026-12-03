@@ -14,7 +14,7 @@
 .bn-dialog-backdrop {
 	position: fixed;
 	inset: 0;
-	background: color-mix(in oklch, var(--bn-ink) 50%, transparent);
+	background: color-mix(in oklab, var(--bn-ink) 50%, transparent);
 	display: flex;
 	align-items: center;
 	justify-content: center;
@@ -143,7 +143,7 @@
 	/* Intentionally mode-invariant: --bn-warn stays a light amber in both light
 	   and dark, so the label must stay dark for contrast. Derived from the warn
 	   token (warm, near-black) rather than a raw hex. */
-	color: color-mix(in oklch, var(--bn-warn) 22%, oklch(16% 0 0));
+	color: color-mix(in oklab, var(--bn-warn) 22%, oklch(16% 0 0));
 }
 
 /* Typed-confirmation gate. The confirm button is disabled until the field

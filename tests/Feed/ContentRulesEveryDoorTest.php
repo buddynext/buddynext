@@ -328,6 +328,81 @@ class ContentRulesEveryDoorTest extends WP_UnitTestCase {
 		$this->assertWPError( $result, 'A removed post was reported.' );
 		$this->assertSame( 'object_not_found', $result->get_error_code() );
 
+		// Content the reporter cannot see answers exactly like an id that does not exist.
+		$missing = $mod->report( $this->sharer, 'post', 999999, 'spam' );
+		$this->assertWPError( $missing );
+		$posts   = new PostService();
+		$private = $posts->create(
+			$this->author,
+			array(
+				'content' => 'only me',
+				'privacy' => 'private',
+			)
+		);
+		$held    = $posts->create( $this->author, array( 'content' => 'held for review' ) );
+		$wpdb->update( $wpdb->prefix . 'bn_posts', array( 'status' => 'pending' ), array( 'id' => $held ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
+		wp_cache_flush();
+		foreach ( array( 'private' => $private, 'held' => $held ) as $label => $hidden ) {
+			$result = $mod->report( $this->sharer, 'post', (int) $hidden, 'spam' );
+			$this->assertWPError( $result, "A {$label} post the reporter cannot see was reported." );
+			$this->assertSame( $missing->get_error_code(), $result->get_error_code(), "A {$label} post answers unlike a missing id." );
+			$this->assertSame( $missing->get_error_data(), $result->get_error_data() );
+		}
+
 		$this->assertIsInt( $mod->report( $this->sharer, 'post', $this->post_id, 'spam' ), 'A live post can no longer be reported.' );
+	}
+
+	/**
+	 * A block-listed IP cannot publish text through a repost note; a plain repost is not text.
+	 *
+	 * @return void
+	 */
+	public function test_blocked_ip_cannot_publish_a_repost_note(): void {
+		$_SERVER['REMOTE_ADDR'] = '203.0.113.9';
+		update_option( 'buddynext_blocked_ips', "203.0.113.9\n" );
+
+		$result = ( new ShareService() )->share( $this->sharer, $this->post_id, 'my words' );
+		$this->assertWPError( $result, 'A blocked IP published a repost note.' );
+		$this->assertSame( 'blocked_ip', $result->get_error_code() );
+
+		unset( $_SERVER['REMOTE_ADDR'] );
+		delete_option( 'buddynext_blocked_ips' );
+	}
+
+	/**
+	 * A flag on edit files the same reason and note as a flag on create.
+	 *
+	 * @return void
+	 */
+	public function test_flag_on_edit_files_the_same_reason_as_on_create(): void {
+		global $wpdb;
+		add_filter(
+			'buddynext_safeguard_check',
+			static function ( $result, $user_id, $content ) {
+				unset( $user_id );
+				return str_contains( (string) $content, 'flagme' )
+					? new \WP_Error(
+						'bnpro_keyword_flagged',
+						'Flagged.',
+						array(
+							'status'        => 202,
+							'rule_name'     => 'Watchlist',
+							'matched_term'  => 'flagme',
+							'report_reason' => 'spam',
+						)
+					)
+					: $result;
+			},
+			10,
+			3
+		);
+		$posts   = new PostService();
+		$created = $posts->create( $this->author, array( 'content' => 'created flagme' ) );
+		$edited  = $posts->create( $this->author, array( 'content' => 'clean words' ) );
+		$this->assertTrue( $posts->update( $edited, $this->author, array( 'content' => 'edited flagme' ) ) );
+
+		$row = static fn( int $id ) => $wpdb->get_row( $wpdb->prepare( "SELECT reason, notes FROM {$wpdb->prefix}bn_reports WHERE object_type = 'post' AND object_id = %d", $id ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$this->assertSame( array( 'reason' => 'spam', 'notes' => 'Flagged. (rule: Watchlist, matched: flagme)' ), $row( (int) $created ) );
+		$this->assertSame( $row( (int) $created ), $row( (int) $edited ), 'A flag on edit filed a different reason or note than on create.' );
 	}
 }

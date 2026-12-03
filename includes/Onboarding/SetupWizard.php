@@ -650,8 +650,9 @@ class SetupWizard {
 	 * reachable from the site header.
 	 *
 	 * Assigned to one empty theme location: the first whose key or label reads as
-	 * the main header menu (primary, main, header), else the theme's first location
-	 * (BuddyNext's own locations are never a target).
+	 * the main header menu (primary, main, header); BuddyNext's own locations are
+	 * never a target. With no such location the menu is left for the owner to place,
+	 * since the first registered one may be a plugin's widget or a footer.
 	 * Themes name their locations freely (Reign's is menu-1, "Primary - Logged in
 	 * users"), so the key alone missed them. An assigned location is never replaced,
 	 * an existing menu is never edited, and a block theme (no locations) just gets
@@ -705,9 +706,6 @@ class SetupWizard {
 				$target = (string) $location;
 				break;
 			}
-		}
-		if ( '' === $target && ! empty( $registered ) ) {
-			$target = (string) array_key_first( $registered );
 		}
 		$locations = get_nav_menu_locations();
 		if ( '' !== $target && empty( $locations[ $target ] ) ) {

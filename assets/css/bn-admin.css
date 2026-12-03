@@ -279,7 +279,7 @@
 .bn-notice__dismiss:hover,
 .bn-notice__dismiss:focus-visible {
 	color: var(--bn-a-text-1);
-	background: color-mix(in oklch, var(--bn-a-text-1) 8%, transparent);
+	background: color-mix(in oklab, var(--bn-a-text-1) 8%, transparent);
 }
 
 .bn-notice__dismiss:focus-visible {
@@ -2480,7 +2480,7 @@ table.bn-table tr:hover td {
 .bn-btn-primary:hover,
 .bn-btn-primary:focus,
 .bn-btn-primary:active {
-	background: color-mix(in oklch, var(--bn-a-brand) 82%, black);
+	background: color-mix(in oklab, var(--bn-a-brand) 82%, black);
 	color: var(--bn-accent-fg);
 }
 
@@ -3521,7 +3521,7 @@ td .bn-btn[data-variant="danger"]:focus-visible {
 }
 .bn-reaction-palette__item:has(input:checked) {
 	border-color: var(--bn-accent);
-	background: color-mix(in oklch, var(--bn-accent) 8%, var(--bn-a-bg));
+	background: color-mix(in oklab, var(--bn-accent) 8%, var(--bn-a-bg));
 }
 .bn-reaction-palette__emoji {
 	width: 20px;
@@ -3570,7 +3570,7 @@ td .bn-btn[data-variant="danger"]:focus-visible {
 .bn-cr-emoji-tile:has(input:checked) {
 	border-color: var(--bn-accent);
 	box-shadow: 0 0 0 1px var(--bn-accent);
-	background: color-mix(in oklch, var(--bn-accent) 8%, var(--bn-a-bg));
+	background: color-mix(in oklab, var(--bn-accent) 8%, var(--bn-a-bg));
 }
 .bn-cr-emoji-tile__img { width: 28px; height: 28px; }
 .bn-cr-emoji-tile__name {

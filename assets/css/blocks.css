@@ -311,7 +311,7 @@
 }
 
 .bn-follow-btn--follow:hover {
-	background: color-mix(in oklch, var(--bn-accent-solid) 82%, black);
+	background: color-mix(in oklab, var(--bn-accent-solid) 82%, black);
 	border-color: transparent;
 }
 
@@ -694,7 +694,7 @@
 }
 
 .bn-form-submit:hover {
-	background: color-mix(in oklch, var(--bn-accent-solid) 82%, black);
+	background: color-mix(in oklab, var(--bn-accent-solid) 82%, black);
 }
 
 .bn-form-submit:disabled {

@@ -214,7 +214,7 @@
 }
 
 .bn-dm-rail__item.is-unread {
-	background: color-mix(in oklch, var(--bn-accent) 4%, transparent);
+	background: color-mix(in oklab, var(--bn-accent) 4%, transparent);
 }
 
 .bn-dm-rail__item-info {
@@ -622,8 +622,8 @@
 }
 
 .bn-dm-bubble.is-mine .bn-dm-bubble__quoted {
-	background: color-mix(in oklch, var(--bn-accent-fg) 20%, transparent);
-	border-inline-start-color: color-mix(in oklch, var(--bn-accent-fg) 60%, transparent);
+	background: color-mix(in oklab, var(--bn-accent-fg) 20%, transparent);
+	border-inline-start-color: color-mix(in oklab, var(--bn-accent-fg) 60%, transparent);
 	color: var(--bn-accent-fg);
 }
 

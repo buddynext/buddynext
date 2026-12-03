@@ -284,7 +284,7 @@
 [data-theme="dark"] .bn-segment__item[aria-selected="true"],
 [data-bx-mode="dark"] .bn-segment__item[aria-selected="true"] {
 	color: var(--bn-accent-200);
-	background: color-mix(in oklch, var(--bn-accent) 22%, transparent);
+	background: color-mix(in oklab, var(--bn-accent) 22%, transparent);
 }
 
 .bn-admin-hub__sub-row {
@@ -572,8 +572,8 @@
 .bn-admin-hub__main--wide .button-primary:hover,
 .bn-admin-hub__main .button-primary:focus,
 .bn-admin-hub__main--wide .button-primary:focus {
-	background: color-mix(in oklch, var(--bn-accent) 88%, black);
-	border-color: color-mix(in oklch, var(--bn-accent) 88%, black);
+	background: color-mix(in oklab, var(--bn-accent) 88%, black);
+	border-color: color-mix(in oklab, var(--bn-accent) 88%, black);
 	color: var(--bn-accent-fg, #fff);
 	box-shadow: none;
 }

@@ -76,7 +76,7 @@
 
 .bn-search-suggest__item:hover,
 .bn-search-suggest__item:focus {
-	background: color-mix(in oklch, var(--bn-accent) 12%, transparent);
+	background: color-mix(in oklab, var(--bn-accent) 12%, transparent);
 	color: var(--bn-ink);
 }
 

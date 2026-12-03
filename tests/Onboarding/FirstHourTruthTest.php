@@ -158,21 +158,21 @@ class FirstHourTruthTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * With no main-looking location the theme's first location is used, never
-	 * BuddyNext's own buddynext-community location.
+	 * With no main-looking location nothing is assigned: a plugin's login widget or
+	 * a footer is never a home for the community menu, and BuddyNext's own
+	 * buddynext-community location is never a target.
 	 *
 	 * @return void
 	 */
-	public function test_menu_falls_back_to_first_location(): void {
-		$menu = $this->build_menu(
+	public function test_menu_is_not_placed_without_a_main_location(): void {
+		$this->build_menu(
 			array(
-				'top-bar' => 'Top bar',
-				'social'  => 'Social links',
+				'pmpro-login-widget' => 'Log In Widget',
+				'footer-menu'        => 'Footer',
 			)
 		);
 
-		$this->assertSame( $menu, get_nav_menu_locations()['top-bar'] ?? 0 );
-		$this->assertArrayNotHasKey( 'buddynext-community', get_nav_menu_locations() );
+		$this->assertSame( array(), array_filter( get_nav_menu_locations() ), 'The Community menu was placed in a non-header location.' );
 	}
 
 	/**

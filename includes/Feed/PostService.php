@@ -2441,6 +2441,7 @@ class PostService {
 		// or a blocked link past moderation. Only the content checks apply here —
 		// rate-limit / duplicate / new-member gates are create-time concerns.
 		$edit_flag_reason = '';
+		$edit_flag_filed  = 'inappropriate';
 		$edit_space_id    = 0;
 
 		if ( isset( $data['content'] ) || isset( $data['link_url'] ) ) {
@@ -2461,7 +2462,8 @@ class PostService {
 			// rule must not be silently refused, because a flag rule that blocks is
 			// editorial pre-approval. Only a hard block (422) rejects the edit.
 			if ( SafeguardService::is_flag_verdict( $edit_scan ) ) {
-				$edit_flag_reason = (string) $edit_scan->get_error_message();
+				$edit_flag_reason = SafeguardService::flag_reason( $edit_scan );
+				$edit_flag_filed  = SafeguardService::report_reason( $edit_scan );
 			} elseif ( is_wp_error( $edit_scan ) ) {
 				return $edit_scan;
 			}
@@ -2729,7 +2731,7 @@ class PostService {
 		// in the moderation queue for after-the-fact review — the same reactive
 		// treatment create() gives a flagged post.
 		if ( '' !== $edit_flag_reason ) {
-			ModerationService::auto_flag( 'post', $post_id, $edit_flag_reason, $edit_space_id );
+			ModerationService::auto_flag( 'post', $post_id, $edit_flag_reason, $edit_space_id, $edit_flag_filed );
 		}
 
 		// An edit that adds an @mention tells that member, as create() would have.

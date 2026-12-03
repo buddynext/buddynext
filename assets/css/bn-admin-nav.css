@@ -72,7 +72,7 @@
 	color: var(--bn-a-text-1);
 }
 .bn-scope-item:focus-visible {
-	outline: 2px solid color-mix(in oklch, var(--bn-accent) 50%, transparent);
+	outline: 2px solid color-mix(in oklab, var(--bn-accent) 50%, transparent);
 	outline-offset: 2px;
 }
 .bn-scope-item svg {

@@ -126,7 +126,15 @@ class ShareService {
 		$flag = null;
 		if ( '' !== trim( $content ) ) {
 			$guard = function_exists( 'buddynext_service' ) ? buddynext_service( 'safeguard' ) : new SafeguardService();
-			$scan  = $guard->check_content( $content, '', $user_id, 0, 'create', 'repost' );
+			// Block-listed IPs cannot publish text this way either (same gate as comments).
+			if ( $guard->ip_is_blocked( SafeguardService::client_ip() ) ) {
+				return new WP_Error(
+					'blocked_ip',
+					__( 'Posting from your network is not allowed.', 'buddynext' ),
+					array( 'status' => 403 )
+				);
+			}
+			$scan = $guard->check_content( $content, '', $user_id, 0, 'create', 'repost' );
 			if ( SafeguardService::is_flag_verdict( $scan ) ) {
 				$flag = $scan;
 			} elseif ( is_wp_error( $scan ) ) {

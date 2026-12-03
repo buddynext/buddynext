@@ -390,24 +390,31 @@ class ModerationService {
 	}
 
 	/**
-	 * Whether a post or comment was removed but keeps its row: a post with status
-	 * 'deleted', a comment with is_deleted = 1.
+	 * Whether the reporter may not see this post or comment, or it was removed
+	 * but keeps its row (a deleted comment's placeholder). A post, and a comment's
+	 * parent post, go through PostService::visibility_error(), the one read gate
+	 * (blocks, space membership, audience, unreadable status such as draft,
+	 * held, under review or taken down).
 	 *
 	 * @param string $object_type Object type.
 	 * @param int    $object_id   Object id.
+	 * @param int    $reporter_id Reporting user.
 	 * @return bool
 	 */
-	private function is_removed( string $object_type, int $object_id ): bool {
-		global $wpdb;
-		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+	private function hidden_from_reporter( string $object_type, int $object_id, int $reporter_id ): bool {
 		if ( 'post' === $object_type ) {
-			return 'deleted' === $wpdb->get_var( $wpdb->prepare( "SELECT status FROM {$wpdb->prefix}bn_posts WHERE id = %d", $object_id ) );
+			return null !== ( new \BuddyNext\Feed\PostService() )->visibility_error( $object_id, $reporter_id );
 		}
-		if ( 'comment' === $object_type ) {
-			return 1 === (int) $wpdb->get_var( $wpdb->prepare( "SELECT is_deleted FROM {$wpdb->prefix}bn_comments WHERE id = %d", $object_id ) );
+		if ( 'comment' !== $object_type ) {
+			return false;
 		}
-		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		return false;
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$row = $wpdb->get_row( $wpdb->prepare( "SELECT object_type, object_id, is_deleted FROM {$wpdb->prefix}bn_comments WHERE id = %d", $object_id ), ARRAY_A );
+		if ( ! is_array( $row ) || ! empty( $row['is_deleted'] ) ) {
+			return true;
+		}
+		return 'post' === $row['object_type'] && $this->hidden_from_reporter( 'post', (int) $row['object_id'], $reporter_id );
 	}
 
 	/**
@@ -455,10 +462,11 @@ class ModerationService {
 			return $valid;
 		}
 
-		// Removed content keeps its row (a deleted comment's placeholder, a post a
-		// moderator took down) but there is nothing left to judge: the same 404 as
-		// content that is gone. Same rule resolve_reports_on_removed_content() uses.
-		if ( $this->is_removed( $object_type, $object_id ) ) {
+		// Content the reporter cannot see, or a deleted comment's placeholder, gets
+		// the same 404 as content that is gone, so a report never confirms an id.
+		// System flags (reporter 0: safeguards, AI sweep) may file on held or
+		// restricted content, so they skip this member gate.
+		if ( $reporter_id > 0 && $this->hidden_from_reporter( $object_type, $object_id, $reporter_id ) ) {
 			return new WP_Error( 'object_not_found', __( 'That content no longer exists.', 'buddynext' ), array( 'status' => 404 ) );
 		}
 

@@ -216,8 +216,8 @@
 	padding: 2px 6px;
 	border-radius: 999px;
 	color: var(--bn-accent-text);
-	background: color-mix(in oklch, var(--bn-accent) 14%, var(--bn-surface));
-	border: 1px solid color-mix(in oklch, var(--bn-accent) 28%, transparent);
+	background: color-mix(in oklab, var(--bn-accent) 14%, var(--bn-surface));
+	border: 1px solid color-mix(in oklab, var(--bn-accent) 28%, transparent);
 }
 .bn-post-card__degree[data-degree="2"] {
 	color: var(--bn-ink-2);
@@ -499,14 +499,14 @@
 	margin-block-start: var(--bn-s2);
 	padding: var(--bn-s2) var(--bn-s3);
 	border-radius: var(--bn-r-md);
-	background: color-mix(in oklch, var(--bn-accent) 8%, var(--bn-surface));
-	color: color-mix(in oklch, var(--bn-ink) 78%, transparent);
+	background: color-mix(in oklab, var(--bn-accent) 8%, var(--bn-surface));
+	color: color-mix(in oklab, var(--bn-ink) 78%, transparent);
 	font-size: var(--bn-text-sm);
 	font-weight: 500;
 }
 .bn-post-card__pending {
 	background: var(--bn-warn-bg);
-	color: color-mix(in oklch, var(--bn-ink) 86%, transparent);
+	color: color-mix(in oklab, var(--bn-ink) 86%, transparent);
 }
 .bn-post-card__scheduled svg,
 .bn-post-card__pending svg {
@@ -4350,8 +4350,8 @@ li[aria-selected="true"] > .bn-composer__privacy-opt { background: var(--bg-hove
 	flex-wrap: wrap;
 	gap: var(--bn-s2);
 	padding: var(--bn-s2) var(--bn-s3);
-	background: color-mix(in oklch, var(--bn-danger) 12%, var(--bn-surface));
-	border: 1px solid color-mix(in oklch, var(--bn-danger) 30%, var(--bn-line));
+	background: color-mix(in oklab, var(--bn-danger) 12%, var(--bn-surface));
+	border: 1px solid color-mix(in oklab, var(--bn-danger) 30%, var(--bn-line));
 	border-radius: var(--bn-r-sm);
 	color: var(--bn-danger);
 	font-size: var(--bn-text-sm);
@@ -4476,7 +4476,7 @@ a.bn-composer__error-retry[hidden] { display: none; }
 	align-items: center;
 	justify-content: center;
 	border-radius: 50%;
-	background: color-mix(in oklch, var(--bn-accent, var(--brand)) 12%, var(--bn-surface));
+	background: color-mix(in oklab, var(--bn-accent, var(--brand)) 12%, var(--bn-surface));
 	color: var(--bn-accent-text, var(--bn-accent, var(--brand)));
 	margin-bottom: var(--bn-s3);
 }
@@ -4504,8 +4504,8 @@ a.bn-composer__error-retry[hidden] { display: none; }
 	align-items: center;
 	gap: var(--bn-s3);
 	padding: var(--bn-s4);
-	background: color-mix(in oklch, var(--bn-danger) 8%, var(--bn-surface));
-	border: 1px solid color-mix(in oklch, var(--bn-danger) 25%, var(--bn-line));
+	background: color-mix(in oklab, var(--bn-danger) 8%, var(--bn-surface));
+	border: 1px solid color-mix(in oklab, var(--bn-danger) 25%, var(--bn-line));
 	border-radius: var(--bn-r-md);
 	color: var(--bn-danger);
 	font-size: var(--bn-text-sm);

@@ -87,17 +87,19 @@ html:has( .bn-app__main, .bn-app--auth ) { scrollbar-gutter: stable; }
 	--bn-accent:     var(--bn-accent-500);
 	--bn-accent-text: color-mix(in oklab, var(--bn-accent) 60%, var(--bn-ink)); /* The brand colour as TEXT: mixed toward the ink so links and counts reach 4.5:1 on a light brand (orange, yellow). Fills keep --bn-accent. */
 	--bn-danger-text: color-mix(in oklab, var(--bn-danger) 60%, var(--bn-ink)); /* Danger as TEXT (Delete, Block in menus): 4.5:1 on the surface and on --bn-danger-bg. */
-	--bn-accent-fg:  var(--bn-accent-fg-auto, oklch(99% 0 none));
+	--bn-accent-fg:  var(--bn-accent-fg-auto, oklch(99% 0 0));
 	/* The fill behind --bn-accent-fg: the accent, deepened only as far as a
 	   white label needs (see the @supports block below). */
 	--bn-accent-solid: var(--bn-accent-solid-auto, var(--bn-accent-600));
 	/* Ground behind badge artwork, which is drawn for a light background. Not
 	   flipped in dark mode: the badge sits on it like a sticker. */
-	--bn-badge-plate: oklch(97% 0 none);
+	--bn-badge-plate: oklch(97% 0 0);
 
-	/* Surfaces (three-layer system) */
+	/* Surfaces (three-layer system). Tints mix `in oklab`, never `in oklch`: a
+	   grey written oklch(L 0 0) carries hue 0, which bent accent tints to pink,
+	   and oklab has no hue to bend. */
 	--bn-canvas:   oklch(99% 0.002 var(--bn-hue));
-	--bn-surface:  oklch(100% 0 none);
+	--bn-surface:  oklch(100% 0 0);
 	--bn-raised:   oklch(99% 0.003 var(--bn-hue));
 	--bn-sunken:   oklch(97% 0.004 var(--bn-hue));
 
@@ -218,10 +220,10 @@ html:has( .bn-app__main, .bn-app--auth ) { scrollbar-gutter: stable; }
 	--bn-save-bar-h: 64px;     /* the sticky Save bar; toasts clear it */
 
 	/* Shadows */
-	--bn-shadow-xs: 0 1px 2px oklch(0% 0 none / 0.04);
-	--bn-shadow-sm: 0 1px 2px oklch(0% 0 none / 0.04), 0 2px 4px oklch(0% 0 none / 0.04);
-	--bn-shadow-md: 0 2px 4px oklch(0% 0 none / 0.04), 0 8px 16px oklch(0% 0 none / 0.06);
-	--bn-shadow-lg: 0 8px 16px oklch(0% 0 none / 0.06), 0 24px 48px oklch(0% 0 none / 0.08);
+	--bn-shadow-xs: 0 1px 2px oklch(0% 0 0 / 0.04);
+	--bn-shadow-sm: 0 1px 2px oklch(0% 0 0 / 0.04), 0 2px 4px oklch(0% 0 0 / 0.04);
+	--bn-shadow-md: 0 2px 4px oklch(0% 0 0 / 0.04), 0 8px 16px oklch(0% 0 0 / 0.06);
+	--bn-shadow-lg: 0 8px 16px oklch(0% 0 0 / 0.06), 0 24px 48px oklch(0% 0 0 / 0.08);
 	/* Focus. --bn-focus is the focus COLOUR (for `outline: 2px solid var(--bn-focus)`);
 	   --bn-ring is the box-shadow ring built from it: a surface-coloured gap, then a
 	   2px solid band. Up to 1.2.9 the ring was a 3px halo at 18% alpha, about 1.3:1
@@ -236,7 +238,7 @@ html:has( .bn-app__main, .bn-app--auth ) { scrollbar-gutter: stable; }
 	/* Scrim/backdrop behind modals and overlays. Mode-aware: a plain dark
 		rgba scrim is nearly invisible over an already-dark page, so the dark
 		block below raises the opacity. */
-	--bn-overlay: color-mix(in oklch, var(--bn-ink) 55%, transparent);
+	--bn-overlay: color-mix(in oklab, var(--bn-ink) 55%, transparent);
 
 	/* Buttons: one height and one radius for every .bn-btn, so a dialog, a card and
 		a partner plugin read the same two tokens instead of guessing a number. */
@@ -348,7 +350,7 @@ html:has( .bn-app__main, .bn-app--auth ) { scrollbar-gutter: stable; }
 	--mvs-border:      var(--bn-media-border);
 
 	/* Neutral */
-	--white:          oklch(100% 0 none);
+	--white:          oklch(100% 0 0);
 	--text-on-brand:  var(--bn-accent-fg);
 
 	/* Semantic */
@@ -510,15 +512,15 @@ html[data-bn-font-scale="120"] { --bn-text-scale: 1.2; }
 	--bn-events-border:   oklch(38% 0.06 var(--bn-hue-events));
 	--bn-paid-border:     oklch(38% 0.05 var(--bn-hue-paid));
 
-	--bn-shadow-xs: 0 1px 2px oklch(0% 0 none / 0.4);
-	--bn-shadow-sm: 0 1px 2px oklch(0% 0 none / 0.4), 0 2px 4px oklch(0% 0 none / 0.3);
-	--bn-shadow-md: 0 2px 4px oklch(0% 0 none / 0.3), 0 8px 16px oklch(0% 0 none / 0.4);
-	--bn-shadow-lg: 0 8px 16px oklch(0% 0 none / 0.4), 0 24px 48px oklch(0% 0 none / 0.5);
+	--bn-shadow-xs: 0 1px 2px oklch(0% 0 0 / 0.4);
+	--bn-shadow-sm: 0 1px 2px oklch(0% 0 0 / 0.4), 0 2px 4px oklch(0% 0 0 / 0.3);
+	--bn-shadow-md: 0 2px 4px oklch(0% 0 0 / 0.3), 0 8px 16px oklch(0% 0 0 / 0.4);
+	--bn-shadow-lg: 0 8px 16px oklch(0% 0 0 / 0.4), 0 24px 48px oklch(0% 0 0 / 0.5);
 	--bn-focus:     var(--bn-accent-text);
 	--bn-ring:      0 0 0 2px var(--bn-surface), 0 0 0 4px var(--bn-focus);
 
 	/* Heavier scrim so the modal/backdrop separation stays visible on a dark page. */
-	--bn-overlay: oklch(0% 0 none / 0.66);
+	--bn-overlay: oklch(0% 0 0 / 0.66);
 }
 
 /* Auto from system preference */
@@ -638,7 +640,7 @@ html[data-bn-font-scale="120"] { --bn-text-scale: 1.2; }
 	}
 }
 
-@supports not (color: oklch(0% 0 none)) {
+@supports not (color: oklch(0% 0 0)) {
 	:root,
 	[data-bn-theme="light"] {
 		--bn-accent-50:  #eef0fc;
@@ -754,26 +756,26 @@ html[data-bn-font-scale="120"] { --bn-text-scale: 1.2; }
 @media (prefers-contrast: more) {
 	:root,
 	[data-bn-theme="light"] {
-		--bn-line:        oklch(50% 0 none);
-		--bn-line-strong: oklch(35% 0 none);
-		--bn-line-faint:  oklch(60% 0 none);
-		--bn-line-control: oklch(35% 0 none);
-		--bn-ink-3:       oklch(30% 0 none);
-		--bn-ink-4:       oklch(40% 0 none);
-		--bn-focus:       oklch(20% 0 none);
-		--bn-ring:        0 0 0 3px oklch(20% 0 none);
+		--bn-line:        oklch(50% 0 0);
+		--bn-line-strong: oklch(35% 0 0);
+		--bn-line-faint:  oklch(60% 0 0);
+		--bn-line-control: oklch(35% 0 0);
+		--bn-ink-3:       oklch(30% 0 0);
+		--bn-ink-4:       oklch(40% 0 0);
+		--bn-focus:       oklch(20% 0 0);
+		--bn-ring:        0 0 0 3px oklch(20% 0 0);
 	}
 	[data-bn-theme="dark"],
 	[data-theme="dark"],
 	[data-bx-mode="dark"] {
-		--bn-line:        oklch(70% 0 none);
-		--bn-line-strong: oklch(85% 0 none);
-		--bn-line-faint:  oklch(60% 0 none);
-		--bn-line-control: oklch(85% 0 none);
-		--bn-ink-3:       oklch(85% 0 none);
-		--bn-ink-4:       oklch(75% 0 none);
-		--bn-focus:       oklch(95% 0 none);
-		--bn-ring:        0 0 0 3px oklch(95% 0 none);
+		--bn-line:        oklch(70% 0 0);
+		--bn-line-strong: oklch(85% 0 0);
+		--bn-line-faint:  oklch(60% 0 0);
+		--bn-line-control: oklch(85% 0 0);
+		--bn-ink-3:       oklch(85% 0 0);
+		--bn-ink-4:       oklch(75% 0 0);
+		--bn-focus:       oklch(95% 0 0);
+		--bn-ring:        0 0 0 3px oklch(95% 0 0);
 	}
 }
 
@@ -1077,7 +1079,7 @@ body:has(.bn-ep-save-bar) .bn-toast-container {
 	cursor: pointer;
 }
 .bn-toast__close svg { width: 16px; height: 16px; }
-.bn-toast__close:hover { background: color-mix(in oklch, currentColor 14%, transparent); }
+.bn-toast__close:hover { background: color-mix(in oklab, currentColor 14%, transparent); }
 .bn-toast__close:focus-visible,
 .bn-toast__action:focus-visible {
 	outline: 2px solid var(--bn-accent);
@@ -1102,7 +1104,7 @@ body:has(.bn-ep-save-bar) .bn-toast-container {
 	align-items: center;
 	min-height: 32px;
 	padding: 0 var(--bn-s3);
-	border: 1px solid color-mix(in oklch, currentColor 40%, transparent);
+	border: 1px solid color-mix(in oklab, currentColor 40%, transparent);
 	border-radius: var(--bn-r-md);
 	background: transparent;
 	color: inherit;
@@ -1115,7 +1117,7 @@ body:has(.bn-ep-save-bar) .bn-toast-container {
 }
 .bn-toast__action:hover,
 button.bn-toast__action:hover {
-	background: color-mix(in oklch, currentColor 14%, transparent);
+	background: color-mix(in oklab, currentColor 14%, transparent);
 	color: inherit;
 	text-decoration: none;
 }
@@ -2115,7 +2117,7 @@ button.bn-toast__action:hover {
 }
 
 .bn-btn-primary:hover {
-	background: color-mix(in oklch, var(--bn-accent-solid) 82%, black);
+	background: color-mix(in oklab, var(--bn-accent-solid) 82%, black);
 	color: var(--bn-accent-fg);
 }
 
@@ -2510,7 +2512,7 @@ button.bn-toast__action:hover {
 }
 .bn-member-row .bn-follow-btn[data-variant="primary"]:hover,
 .bn-member-row .bn-follow-btn[data-variant="primary"]:focus-visible {
-	background: color-mix(in oklch, var(--bn-accent-solid) 10%, transparent);
+	background: color-mix(in oklab, var(--bn-accent-solid) 10%, transparent);
 	color: var(--bn-accent-text);
 }
 
@@ -3107,7 +3109,7 @@ html[data-bn-font-scale="120"] { font-size: 120%; }
 	background: var(--bn-accent-solid);
 	color: var(--bn-accent-fg);
 }
-.bn-btn[data-variant="primary"]:hover { background: color-mix(in oklch, var(--bn-accent-solid) 82%, black); }
+.bn-btn[data-variant="primary"]:hover { background: color-mix(in oklab, var(--bn-accent-solid) 82%, black); }
 
 /* Dark mode: the light accent used for text and rings is too pale as a button fill (it reads as disabled). The primary
    button gets a deeper fill with a white label (white on L55 is 4.5:1 or better), the same family as the light theme. */
@@ -3115,7 +3117,7 @@ html[data-bn-font-scale="120"] { font-size: 120%; }
 [data-theme="dark"] .bn-btn[data-variant="primary"],
 [data-bx-mode="dark"] .bn-btn[data-variant="primary"] {
 	background: oklch(52% var(--bn-chroma, 0.15) var(--bn-hue));
-	color: oklch(99% 0 none);
+	color: oklch(99% 0 0);
 }
 [data-bn-theme="dark"] .bn-btn[data-variant="primary"]:hover,
 [data-theme="dark"] .bn-btn[data-variant="primary"]:hover,
@@ -3142,7 +3144,7 @@ html[data-bn-font-scale="120"] { font-size: 120%; }
 
 .bn-btn[data-variant="danger"] {
 	background: var(--bn-danger);
-	color: oklch(99% 0 none);
+	color: oklch(99% 0 0);
 }
 .bn-btn[data-variant="danger"]:hover { filter: brightness(1.05); }
 
@@ -3571,7 +3573,7 @@ html[data-bn-font-scale="120"] { font-size: 120%; }
 	--bn-avatar-tone-l: 52%; /* The letter on it is small (11px in a space emblem), so it needs 4.5:1; at 58% the white letter sat at about 3.8 to 4.0. */
 	--bn-avatar-tone-c: 0.14;
 	background: oklch(var(--bn-avatar-tone-l) var(--bn-avatar-tone-c) var(--bn-avatar-tone-h, 240));
-	color: oklch(99% 0 none);
+	color: oklch(99% 0 0);
 }
 .bn-avatar[data-tone] img { /* a real photo always wins over the tone fill */
 	background: var(--bn-surface);
@@ -5526,9 +5528,9 @@ html[data-bn-font-scale="120"] { font-size: 120%; }
 	   full-saturation brand block — the brand shows as a gentle wash + accent border
 	   and carries into the primary button, so the invitation reads premium on any
 	   brand hue (a strong red brand looked like a warning as a solid block). */
-	background: color-mix(in oklch, var(--brand) 8%, var(--surface));
+	background: color-mix(in oklab, var(--brand) 8%, var(--surface));
 	color: var(--text-1);
-	border: 1px solid color-mix(in oklch, var(--brand) 22%, var(--border));
+	border: 1px solid color-mix(in oklab, var(--brand) 22%, var(--border));
 	border-radius: var(--bn-r-md);
 	padding: var(--bn-s5);
 	margin-bottom: var(--bn-s5);
@@ -5537,7 +5539,7 @@ html[data-bn-font-scale="120"] { font-size: 120%; }
 .bn-guest-banner p  { font-size: var(--text-sm); color: var(--text-2); margin-bottom: var(--bn-s4); line-height: 1.6; }
 .bn-banner-btns     { display: flex; gap: var(--bn-s2); flex-wrap: wrap; }
 .bn-guest-banner .bn-btn[data-variant="primary"] { background: var(--bn-accent-solid); color: var(--bn-accent-fg); border-color: var(--bn-accent-solid); }
-.bn-guest-banner .bn-btn[data-variant="primary"]:hover { background: color-mix(in oklch, var(--bn-accent-solid) 82%, black); border-color: transparent; }
+.bn-guest-banner .bn-btn[data-variant="primary"]:hover { background: color-mix(in oklab, var(--bn-accent-solid) 82%, black); border-color: transparent; }
 .bn-guest-banner .bn-btn[data-variant="ghost"],
 .bn-guest-banner .bn-btn[data-variant="ghost"]:hover { color: var(--bn-ink); border-color: var(--bn-line-control); }
 .bn-guest-banner .bn-btn[data-variant="ghost"] { background: transparent; }
