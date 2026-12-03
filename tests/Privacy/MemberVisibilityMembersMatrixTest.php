@@ -291,6 +291,23 @@ class MemberVisibilityMembersMatrixTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * S:sidebar.suggest.mute - a member the viewer muted is never suggested to them.
+	 *
+	 * @return void
+	 */
+	public function test_sidebar_suggestions_skip_muted(): void {
+		$fill   = new \ReflectionMethod( \BuddyNext\Sidebar\WidgetService::class, 'random_discovery_fill' );
+		$viewer = self::factory()->user->create();
+		$muted  = self::factory()->user->create();
+		$other  = self::factory()->user->create();
+		$this->assertTrue( buddynext_service( 'blocks' )->mute( $viewer, $muted ) );
+
+		$ids = array_map( 'intval', (array) $fill->invoke( null, $viewer, 500, array( $viewer ) ) );
+		$this->assertNotContains( $muted, $ids, 'S:sidebar.suggest.mute: a muted member was suggested' );
+		$this->assertContains( $other, $ids, 'S:sidebar.suggest.mute: control member missing' );
+	}
+
+	/**
 	 * S:explore.people - the Explore "new members" aside. Its pool is cached for every
 	 * viewer in the guest form, so staff do not see hidden members there.
 	 *

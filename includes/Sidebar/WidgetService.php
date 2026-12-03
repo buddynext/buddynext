@@ -561,6 +561,9 @@ class WidgetService {
 		$start = wp_rand( 1, $max_id );
 		$found = array();
 
+		// Never suggest someone the viewer muted.
+		$exclude = array_merge( $exclude, buddynext_service( 'blocks' )->muted_users( $user_id ) );
+
 		// The directory's own "who may be found" rule for this viewer (blocks either
 		// way, hidden members, directory opt-out, awaiting approval, network scope),
 		// so a member the directory hides is never offered as someone to follow.
