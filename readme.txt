@@ -115,7 +115,7 @@ Search follows who is searching, a member's email address is never shown as a na
 * Dev      - Abilities register through one registry on buddynext_register_abilities, and the 28 permission-only abilities that did nothing are gone.
 * Dev      - New buddynext_space_albums_delete job, Handle::reindex_on_identity_change() and the buddynext_space_delete_chunk_cards action; discovery_exclude_sql() is deprecated.
 * Dev      - The OpenAPI document adds GET /community-admin/overview, can_delete on albums, offender_suspended_by and redirect_to, and the developer docs add an Abilities API page.
-* Compat   - Tested with Jetonomy 2.1.0, WPMediaVerse 2.7.1, WB Member Blog 4.6.0 and WB Gamification 1.7.0. Aligned with BuddyNext Pro 1.3.1. Install both updates together.
+* Compat   - Tested with Jetonomy 2.1.0, WPMediaVerse 2.7.1, WB Member Blog 4.6.0 and WB Gamification 1.7.1. Aligned with BuddyNext Pro 1.3.1. Install both updates together.
 
 = 1.3.0 - November 2026 =
 
