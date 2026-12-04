@@ -9,8 +9,8 @@
  * re-checked against the feed's read gate plus the members-only paywall, so a
  * locked member (a paid plan they do not hold) never gets the body either.
  *
- * Search may show less than the feed (followers, connections and only-me posts
- * outside a Space are not searchable), never more.
+ * Followers, connections and only-me posts follow the feed's audience rule
+ * (RelationshipPostSearchTest); search never shows more than the feed.
  *
  * @package BuddyNext\Tests\Search
  */
@@ -121,9 +121,10 @@ class MembersOnlySearchReachTest extends \WP_UnitTestCase {
 		return array(
 			'public'                     => array( '', 'public', 0, $all ),
 			'members-only'               => array( '', 'public', 1, array( 'member', 'follower', 'admin', 'author' ) ),
-			'followers'                  => array( '', 'followers', 0, array() ),
-			'connections'                => array( '', 'connections', 0, array() ),
-			'only me'                    => array( '', 'private', 0, array() ),
+			// Relationship audiences in full: RelationshipPostSearchTest.
+			'followers'                  => array( '', 'followers', 0, array( 'follower', 'author' ) ),
+			'connections'                => array( '', 'connections', 0, array( 'author' ) ),
+			'only me'                    => array( '', 'private', 0, array( 'author' ) ),
 			// Space content is matched only in the viewer's own Spaces; the admin is not a member here.
 			'members-only, private space' => array( 'private', 'public', 1, array( 'member', 'author' ) ),
 			'members-only, secret space'  => array( 'secret', 'public', 1, array( 'member', 'author' ) ),

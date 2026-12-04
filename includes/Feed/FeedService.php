@@ -786,7 +786,8 @@ class FeedService {
 
 	/**
 	 * The per-viewer post-audience predicate, shared by the home 'spaces' blend and
-	 * the single-space feed so both gate a narrowed-audience post identically.
+	 * the single-space feed so both gate a narrowed-audience post identically, and
+	 * by search for posts outside a Space (SearchService::search).
 	 *
 	 * A post inside a space still carries its own audience: 'public' / 'space_members'
 	 * are visible to any space member, but 'followers' / 'connections' are limited to
@@ -797,7 +798,7 @@ class FeedService {
 	 * @param int $viewer_id Viewer user ID.
 	 * @return array{0:string,1:array<int>} SQL fragment + ordered params (5).
 	 */
-	private function post_audience_clause( int $viewer_id ): array {
+	public function post_audience_clause( int $viewer_id ): array {
 		global $wpdb;
 
 		$sql = "(

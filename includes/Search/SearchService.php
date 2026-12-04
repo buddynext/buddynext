@@ -1243,6 +1243,13 @@ class SearchService {
 				. " AND mo.members_only = 1 AND mo.privacy = 'public' AND mo.status = 'published'"
 				. ' AND ( mo.space_id IS NULL OR mo.space_id = 0' . ( '' !== $space_in ? " OR mo.space_id IN ({$space_in})" : '' ) . ' )'
 				. ( $locked ? ' AND mo.user_id = ' . (int) $viewer_id : '' ) . ' ) )';
+			// Followers, connections and only-me posts (and a private account's public ones)
+			// outside a Space: the feed's own audience rule, so search follows who is searching.
+			[ $audience_sql, $audience_params ] = buddynext_service( 'feed' )->post_audience_clause( $viewer_id );
+			$visibility_where                  .= " OR ( si.object_type = 'post' AND si.visibility = 'private' AND EXISTS ( SELECT 1 FROM {$wpdb->prefix}bn_posts WHERE id = si.object_id"
+				. " AND status = 'published' AND members_only = 0 AND ( space_id IS NULL OR space_id = 0 ) AND "
+				. $wpdb->prepare( $audience_sql, $audience_params ) // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- the feed's fragment; only %d viewer ids.
+				. \BuddyNext\SocialGraph\FollowService::private_author_where( $viewer_id ) . ' ) )';
 			if ( '' !== $space_in ) {
 				$visibility_where .= " OR ( si.object_type IN ('" . implode( "','", array_map( 'sanitize_key', self::space_object_types() ) ) . "') AND si.object_id IN ({$space_in}) )"
 					. " OR ( si.space_id IN ({$space_in})"
