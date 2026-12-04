@@ -2459,7 +2459,7 @@ class AuthController {
 	 * @param int    $user_id   Member signing in.
 	 * @return string Same-origin URL, or the configured default.
 	 */
-	private static function safe_destination( string $requested, int $user_id = 0 ): string {
+	public static function safe_destination( string $requested, int $user_id = 0 ): string {
 		$fallback = \BuddyNext\Core\RedirectSettings::login( \BuddyNext\Core\PageRouter::activity_url() );
 
 		if ( '' === $requested

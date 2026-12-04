@@ -845,7 +845,9 @@ class PageRouter {
 
 				if ( $bn_should_bounce ) {
 					set_transient( $bn_bounce_key, 1, 15 );
-					wp_safe_redirect( self::hub_url( 'buddynext_slug_activity', 'buddynext_page_activity' ) );
+					// Where the link was going, by the same rule as a fresh login (a stale or emailed "Log in" link).
+					$bn_link_to = isset( $_GET['redirect_to'] ) ? sanitize_url( wp_unslash( $_GET['redirect_to'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only redirect target, validated by safe_destination().
+					wp_safe_redirect( \BuddyNext\Auth\AuthController::safe_destination( $bn_link_to, $bn_uid ) );
 					exit;
 				}
 
