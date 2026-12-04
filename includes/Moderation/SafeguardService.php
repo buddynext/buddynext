@@ -90,18 +90,21 @@ class SafeguardService {
 		 * @param string        $object_label What is being written: 'post' here; check_content() passes 'comment',
 		 *                                'profile', 'direct message', 'caption' and so on. A rule that counts posts
 		 *                                (a posts-per-hour limit) applies to 'post' only. Since 1.3.0.
+		 * @param bool          $held     True when the duplicate-content or new-member gate below will hold this post
+		 *                                anyway, so a paid check (AI moderation) has no reason to run. Only the 'create'
+		 *                                'post' pass computes it; check_content() passes no seventh argument. Since 1.3.1.
 		 */
-		$pro = apply_filters( 'buddynext_safeguard_check', true, $user_id, $content, $url, 'create', 'post' );
+		$flag = $this->check_duplicate_content( $user_id, $content );
+		if ( ! is_wp_error( $flag ) ) {
+			$flag = $this->check_new_member_gate( $user_id );
+		}
+
+		$pro = apply_filters( 'buddynext_safeguard_check', true, $user_id, $content, $url, 'create', 'post', is_wp_error( $flag ) );
 		if ( is_wp_error( $pro ) ) {
 			return $pro;
 		}
 
-		$dupe = $this->check_duplicate_content( $user_id, $content );
-		if ( is_wp_error( $dupe ) ) {
-			return $dupe;
-		}
-
-		return $this->check_new_member_gate( $user_id );
+		return $flag;
 	}
 
 	/**
