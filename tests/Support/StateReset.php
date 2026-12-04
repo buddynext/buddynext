@@ -206,6 +206,7 @@ final class StateReset implements BeforeTestHook {
 			'search_only'    => false,
 			'live'           => array(),
 			'card_member'    => array(),
+			'viewer_commented' => array(),
 		),
 		\BuddyNext\Outbound\WebhookLog::class              => array( 'in_request' => false ),
 		// Per-REQUEST record of spaces unlocked by opening a valid invite link. Must

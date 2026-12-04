@@ -166,8 +166,10 @@ class GamificationBridge {
 				'buddynext_integration_card_types',
 				static function ( array $types ): array {
 					$types['badge'] = array(
-						'label' => __( 'Badge', 'buddynext' ),
-						'icon'  => 'award',
+						'label'        => __( 'Badge', 'buddynext' ),
+						'icon'         => 'award',
+						// A shared badge is an achievement: members may congratulate the holder.
+						'congratulate' => true,
 					);
 					return $types;
 				}

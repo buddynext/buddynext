@@ -311,7 +311,7 @@ $can_react            = ( $current_user_id > 0 && $bn_reactions_enabled && $bn_c
 $bn_comments_enabled = ! function_exists( 'buddynext_service' )
 	|| ! is_object( buddynext_service( 'features' ) )
 	|| buddynext_service( 'features' )->is_enabled( 'comments' );
-$can_comment         = ( $bn_comments_enabled && ! $bn_space_banned && $bn_holds( 'buddynext-comments/create' ) );
+$can_comment         = \BuddyNext\Comments\CommentService::viewer_can_comment( (array) $bn_post, $current_user_id );
 
 // Re-shares and bookmarks are site-owner toggles (BuddyNext → Social). When the
 // owner disables a feature the corresponding action control must disappear, not
@@ -337,7 +337,6 @@ $can_share_out = buddynext_service( 'post_service' )->is_publicly_shareable( (ar
 // sees it, and the write gate refuses engagement on it too.
 if ( empty( \BuddyNext\Feed\PostService::STATUSES[ (string) ( $bn_post['status'] ?? 'published' ) ]['readable'] ) ) {
 	$can_react     = false;
-	$can_comment   = false;
 	$can_share     = false;
 	$can_share_out = false;
 	$can_bookmark  = false;

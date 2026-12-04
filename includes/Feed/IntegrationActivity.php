@@ -795,7 +795,7 @@ class IntegrationActivity {
 	 *
 	 * A bridge registers its type here in the same change that publishes it.
 	 *
-	 * @return array<string,array{label:string,icon:string}>
+	 * @return array<string,array{label:string,icon:string,picture:bool,congratulate:bool}>
 	 *
 	 * @api
 	 */
@@ -805,7 +805,7 @@ class IntegrationActivity {
 		 *
 		 * @since 1.2.6
 		 *
-		 * @param array<string,array{label:string,icon:string,picture?:bool}> $types Post type => { label, icon, picture }; picture false = text-only card.
+		 * @param array<string,array{label:string,icon:string,picture?:bool,congratulate?:bool}> $types Post type => { label, icon, picture, congratulate }; picture false = text-only card; congratulate true = an achievement a member may congratulate (a badge, a completed course).
 		 */
 		$types = (array) apply_filters( 'buddynext_integration_card_types', array() );
 
@@ -813,10 +813,12 @@ class IntegrationActivity {
 		foreach ( $types as $type => $card ) {
 			if ( is_string( $type ) && '' !== $type && is_array( $card ) && ! empty( $card['label'] ) ) {
 				$out[ $type ] = array(
-					'label'   => (string) $card['label'],
-					'icon'    => (string) ( $card['icon'] ?? 'link' ),
+					'label'        => (string) $card['label'],
+					'icon'         => (string) ( $card['icon'] ?? 'link' ),
 					// false = a text-only card type (a job): no picture slot, whatever image was stored.
-					'picture' => ! isset( $card['picture'] ) || (bool) $card['picture'],
+					'picture'      => ! isset( $card['picture'] ) || (bool) $card['picture'],
+					// true = an achievement card: the feed item tells a viewer whether they may congratulate and whether they already did.
+					'congratulate' => ! empty( $card['congratulate'] ),
 				);
 			}
 		}
@@ -969,6 +971,10 @@ class IntegrationActivity {
 		if ( '' !== $resolved['text'] ) {
 			$desc = $resolved['text'];
 		}
+		// A cover the partner resolved for this viewer (an album's, read per viewer) beats a stored one.
+		if ( '' !== $resolved['image'] && ! self::is_text_only( $type ) ) {
+			$image = $resolved['image'];
+		}
 		// A description that only repeats the title (a resume with no summary stores its headline) is the title printed twice.
 		if ( 0 === strcasecmp( trim( $desc ), trim( $title ) ) ) {
 			$desc = '';
@@ -1022,6 +1028,13 @@ class IntegrationActivity {
 	private const JOB_ARGS_MAX = 180;
 
 	/**
+	 * Post ids of achievement cards the viewer has already commented on, filled by prime_live().
+	 *
+	 * @var array<int,bool>
+	 */
+	private static array $viewer_commented = array();
+
+	/**
 	 * Post id => the member the card is about, filled with $live.
 	 *
 	 * @var array<int,int>
@@ -1056,6 +1069,8 @@ class IntegrationActivity {
 			}
 		}
 
+		self::prime_viewer_commented( $items, $viewer );
+
 		foreach ( $by_type as $type => $cards ) {
 			/**
 			 * Live facts and actions for the partner cards of one type on this page.
@@ -1080,6 +1095,78 @@ class IntegrationActivity {
 	}
 
 	/**
+	 * Which achievement cards on this page the viewer has already commented on, in ONE query.
+	 *
+	 * Asked only when the page holds a card whose type is flagged `congratulate` that someone
+	 * else made, so a feed of plain posts costs nothing.
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param array $items  Hydrated feed rows.
+	 * @param int   $viewer Current user ID (0 = logged out).
+	 * @return void
+	 */
+	private static function prime_viewer_commented( array $items, int $viewer ): void {
+		if ( $viewer <= 0 ) {
+			return;
+		}
+		$flagged = array();
+		foreach ( self::card_types() as $type => $card ) {
+			if ( $card['congratulate'] ) {
+				$flagged[ $type ] = true;
+			}
+		}
+		$ids = array();
+		foreach ( $items as $item ) {
+			$id = (int) ( $item['id'] ?? 0 );
+			if ( $id > 0 && isset( $flagged[ (string) ( $item['type'] ?? '' ) ] ) && (int) ( $item['user_id'] ?? 0 ) !== $viewer ) {
+				$ids[ $id ] = $id;
+			}
+		}
+		if ( array() === $ids ) {
+			return;
+		}
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- ints only.
+		$done = $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT object_id FROM {$wpdb->prefix}bn_comments WHERE user_id = %d AND object_type = 'post' AND object_id IN ( " . implode( ', ', $ids ) . ' ) AND is_deleted = 0', $viewer ) );
+		foreach ( $ids as $id ) {
+			self::$viewer_commented[ $id ] = false;
+		}
+		foreach ( (array) $done as $id ) {
+			self::$viewer_commented[ (int) $id ] = true;
+		}
+	}
+
+	/**
+	 * The congratulate state of an achievement card for one viewer.
+	 *
+	 * `allowed` is false on the viewer's own card, for a guest, and wherever the viewer could not
+	 * comment on the post (the post card's own rule). `done` is true once the viewer has commented:
+	 * any comment counts. `prefill` is the greeting a composer may start with.
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param array $item   The enriched item.
+	 * @param int   $viewer Current user ID (0 = logged out).
+	 * @return array{allowed:bool,done:bool,prefill:string}
+	 */
+	private static function congratulate_state( array $item, int $viewer ): array {
+		$post_id = (int) ( $item['id'] ?? 0 );
+		$author  = (int) ( $item['user_id'] ?? 0 );
+		$name    = '';
+		if ( $author > 0 ) {
+			$user = get_userdata( $author );
+			$name = $user ? (string) strtok( trim( $user->display_name ), ' ' ) : '';
+		}
+		return array(
+			'allowed' => $viewer > 0 && $viewer !== $author && \BuddyNext\Comments\CommentService::viewer_can_comment( $item, $viewer ),
+			'done'    => ! empty( self::$viewer_commented[ $post_id ] ),
+			/* translators: %s: the first name of the member being congratulated. */
+			'prefill' => sprintf( __( 'Congratulations, %s! 🎉', 'buddynext' ), $name ),
+		);
+	}
+
+	/**
 	 * Put the card's facts and actions on a REST feed item, so the app reads what the page shows.
 	 *
 	 * @since 1.3.0
@@ -1089,7 +1176,6 @@ class IntegrationActivity {
 	 * @return array
 	 */
 	public static function enrich_item( array $item, int $viewer ): array {
-		unset( $viewer );
 		$type = (string) ( $item['type'] ?? '' );
 		if ( ! in_array( $type, self::live_types(), true ) ) {
 			return $item;
@@ -1102,6 +1188,9 @@ class IntegrationActivity {
 		}
 		$resolved     = self::resolve( $type, array(), self::link_meta_of( $item ), (int) ( $item['id'] ?? 0 ) );
 		$item['card'] = $resolved;
+		if ( self::card_types()[ $type ]['congratulate'] ?? false ) {
+			$item['card']['congratulate'] = self::congratulate_state( $item, $viewer );
+		}
 		return $item;
 	}
 
@@ -1166,7 +1255,7 @@ class IntegrationActivity {
 	 * @param array<string,mixed> $link      The card's link preview.
 	 * @param array<string,mixed> $link_meta The card's stored link meta.
 	 * @param int                 $post_id   Post id (0 when unknown).
-	 * @return array{facts:array<int,array{icon:string,text:string}>,actions:array<int,array{label:string,url:string}>,title:string,text:string,url:string} A live answer may also name a better title, the short text under it and the address the title opens; '' = keep the stored ones.
+	 * @return array{facts:array<int,array{icon:string,text:string}>,actions:array<int,array{label:string,url:string}>,title:string,text:string,url:string,image:string} A live answer may also name a better title, the short text under it, the address the title opens and a cover for this viewer; '' = keep the stored ones.
 	 */
 	public static function resolve( string $type, array $link, array $link_meta, int $post_id ): array {
 		$live = $post_id > 0 ? ( self::$live[ $post_id ] ?? array() ) : array();
@@ -1220,6 +1309,7 @@ class IntegrationActivity {
 			'title'   => $title,
 			'text'    => $text,
 			'url'     => esc_url_raw( $url, array( 'http', 'https' ) ),
+			'image'   => esc_url_raw( trim( (string) ( $live['image'] ?? '' ) ), array( 'http', 'https' ) ),
 		);
 	}
 
