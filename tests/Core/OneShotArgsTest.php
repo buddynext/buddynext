@@ -31,7 +31,7 @@ class OneShotArgsTest extends \WP_UnitTestCase {
 		'bn_mtab', 'bn_stab', 'bn_cat', 'bn_admin', 'bn_folder', 'bn_files_page', 'bn_folder_page',
 		'bn_space', 'bn_page', 'bn_trash', 'bn_subspaces', 'bn_sf_q', 'bn_section', 'bn_modlog',
 		'bn_doc', 'bn_after', 'step', 'orderby', 'space_id',
-		'user_id', 'view', 'order', 'add_group', 'edit_type', 'period', 'date', 'bn_role', 'conversation', 'bn_q', 'invite_id',
+		'user_id', 'view', 'order', 'add_group', 'edit_type', 'period', 'date', 'bn_role', 'conversation', 'bn_q', 'invite_id', 'return_to',
 	);
 
 	/**

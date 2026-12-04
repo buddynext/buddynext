@@ -4603,7 +4603,9 @@ class PageRouter {
 	 * BuddyNext's own notice, status, error and token flags, plus WordPress one-shot
 	 * keys. They never make a landing page specific and are never replayed from a
 	 * stored return. A new flag goes here; tests/Core/OneShotArgsTest fails until
-	 * every arg BuddyNext adds is classed as one-shot or as content.
+	 * every arg BuddyNext adds is classed as one-shot or as content. Stripping a token
+	 * loses nothing: a Space invite rides SpaceInviteLinkService's pending list (guest
+	 * cookie, then usermeta), and reset or verify keys are single-use.
 	 *
 	 * @var string[]
 	 */
@@ -4632,7 +4634,6 @@ class PageRouter {
 		'msg',
 		'saved',
 		'wizard',
-		'return_to',
 		'kudos_err',
 		'registration',
 		'bn_verify',

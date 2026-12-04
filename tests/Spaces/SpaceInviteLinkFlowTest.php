@@ -419,4 +419,43 @@ class SpaceInviteLinkFlowTest extends \WP_Test_REST_TestCase {
 
 		$this->assertWPError( $this->links->reserve_slot( $this->space_id, $a, $first['token'] ) );
 	}
+
+	/**
+	 * A guest who opens a Space invite link, signs up and finishes onboarding lands
+	 * in the Space as a member, although the remembered return drops ?invite=
+	 * (PageRouter::ONE_SHOT_ARGS): the token rides the pending list, not the URL.
+	 */
+	public function test_guest_invite_link_survives_signup_and_onboarding(): void {
+		$this->enable_onboarding_gate();
+		$link = $this->make_link();
+		wp_set_current_user( 0 );
+		$this->assertFalse( $this->arrive_with( $link['token'] ), 'Fixture: the link is live.' );
+
+		// The browser returns the pending-invite cookie prime_from_request() set on that visit.
+		$_COOKIE[ SpaceInviteLinkService::PENDING_KEY ] = base64_encode( (string) wp_json_encode( array( array( 'space_id' => $this->space_id, 'token' => $link['token'], 'primed_at' => time() ) ) ) ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- the cookie's own transport.
+		try {
+			$joiner = ( new \BuddyNext\Auth\RegistrationService() )->create(
+				array(
+					'email'        => 'invitee_' . wp_generate_password( 6, false ) . '@example.com',
+					'password'     => wp_generate_password( 16 ),
+					'terms_agreed' => true,
+				)
+			);
+		} finally {
+			unset( $_COOKIE[ SpaceInviteLinkService::PENDING_KEY ] );
+		}
+		$this->assertIsInt( $joiner, is_wp_error( $joiner ) ? $joiner->get_error_message() : '' );
+
+		$space_link = (string) $link['url'];
+		\BuddyNext\Auth\AuthController::remember_signup_return( $joiner, $space_link );
+		$this->assertStringNotContainsString( 'invite=', (string) get_user_meta( $joiner, \BuddyNext\Auth\AuthController::SIGNUP_RETURN_META, true ), 'The token is not replayed from the return URL.' );
+
+		wp_set_current_user( $joiner );
+		$data = rest_do_request( new WP_REST_Request( 'POST', '/buddynext/v1/me/onboarding/complete' ) )->get_data();
+
+		$this->assertStringContainsString( 'invite-space', (string) ( $data['redirect_to'] ?? '' ) );
+		$this->assertSame( 'active', $this->members->get_status( $this->space_id, $joiner ) );
+
+		$this->disable_onboarding_gate();
+	}
 }
