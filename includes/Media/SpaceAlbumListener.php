@@ -25,12 +25,19 @@ use BuddyNext\Contracts\ListenerInterface;
 class SpaceAlbumListener implements ListenerInterface {
 
 	/**
+	 * Later run for the albums MediaVerse asked us to wait on (its rate limit).
+	 * Args: $space_id, $user_id - the member who deleted the space.
+	 */
+	public const RETRY_HOOK = 'buddynext_space_albums_delete';
+
+	/**
 	 * Hook the space lifecycle.
 	 *
 	 * @return void
 	 */
 	public function register(): void {
 		add_action( 'buddynext_space_deleted', array( $this, 'on_space_deleted' ), 10, 2 );
+		add_action( self::RETRY_HOOK, array( $this, 'on_space_deleted' ), 10, 2 );
 	}
 
 	/**
@@ -82,15 +89,38 @@ class SpaceAlbumListener implements ListenerInterface {
 
 		$kept = 0;
 		foreach ( $albums as $album_id ) {
-			if ( true !== MediaClient::delete_album( (int) $album_id, (int) $user_id ) ) {
-				Galleries::orphan_space_album( (int) $album_id );
-				++$kept;
+			$result = MediaClient::delete_album( (int) $album_id, (int) $user_id );
+			if ( true === $result ) {
+				continue;
 			}
+			if ( 'mvs_rate_limited' === $result->get_error_code() ) {
+				// MediaVerse asked us to wait, it did not refuse: the rest go in a later run, as the same member.
+				$this->retry_later( $space_id, (int) $user_id, (int) ( ( (array) $result->get_error_data() )['retry_after'] ?? MINUTE_IN_SECONDS ) );
+				break;
+			}
+			Galleries::orphan_space_album( (int) $album_id );
+			++$kept;
 		}
 
 		if ( $kept > 0 ) {
 			// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- one line per deleted space, for the site owner's log.
 			error_log( sprintf( 'BuddyNext: MediaVerse kept %d album(s) of deleted space %d; they are closed on every BuddyNext page.', $kept, $space_id ) );
 		}
+	}
+
+	/**
+	 * Queue the next run for a space's remaining albums, once.
+	 *
+	 * @param int $space_id Deleted space.
+	 * @param int $user_id  Member who deleted it.
+	 * @param int $wait     Seconds MediaVerse asked for.
+	 * @return void
+	 */
+	private function retry_later( int $space_id, int $user_id, int $wait ): void {
+		$args = array( $space_id, $user_id );
+		if ( \BuddyNext\Core\CronScheduler::has_pending( self::RETRY_HOOK, $args ) ) {
+			return;
+		}
+		as_schedule_single_action( time() + max( 1, $wait ), self::RETRY_HOOK, $args, \BuddyNext\Core\CronScheduler::GROUP );
 	}
 }

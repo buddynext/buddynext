@@ -45,6 +45,7 @@ Armed on demand and self-clearing - they do not poll when there is no work.
 | `buddynext_webhook_deliver` | Single action, per outbound dispatch | Delivers the outbound webhooks for one event off-request. Enqueued async (Action Scheduler, group `buddynext`) when an event fires; `buddynext_webhook_deliver_one` delivers a single webhook the same way. The job carries the event payload: it is what was promised to the receiver. |
 | `buddynext_space_delete_chunk` | Single action, while a Space deletion runs | Removes one chunk of a hidden Space's posts and queues the next before it works, so a killed process never ends the chain. Args: `$space_id, $user_id`. |
 | `buddynext_space_drive_media_trash` | Single action, after a Space is deleted | Trashes the Space drive's photos, videos and audio, 100 a run, continuing after the last media id it saw. Args: `$space_id, $after_id, $blocked`. |
+| `buddynext_space_albums_delete` | Single action, after a Space is deleted | Asks MediaVerse again to delete the Space's remaining albums when its rate limit said to wait, as the member who deleted the Space. Args: `$space_id, $user_id`. |
 | `buddynext_webhook_retry_single` | Single event, per failed delivery | Retries a failed webhook delivery with exponential backoff (300s base, up to 3 attempts). A WP-Cron event that carries the payload; it is dropped if it falls due while BuddyNext is deactivated. |
 | `edd_sl_sdk_weekly_license_check_{slug}` | Weekly | License-validation check from the bundled EDD Software Licensing SDK. Gates plugin updates only, never functionality. |
 
@@ -219,7 +220,7 @@ add_action( 'wp_loaded', static function () {
 } );
 ```
 
-BuddyNext itself keeps these on deactivation: a member's GDPR hard delete (`buddynext_purge_member_continue`), a Space deletion and its media trash (`buddynext_space_delete_chunk`, `buddynext_space_drive_media_trash`), a deleted profile field's purge, the upgrade and course-link migrations, privacy-change cascades, forum access grants, sent invites, promised webhook deliveries (not the WP-Cron single retry), the old file of a replaced image, the article-crop and hashtag upgrade chains, the notifications of a post or announcement already published, and the feed post of a media upload. Pro keeps a moderator's bulk action, a sent broadcast's recipient listing, a Learnomy unlink's access revoke and the cleanup of a removed profile condition. Uninstall deletes all of BuddyNext's jobs.
+BuddyNext itself keeps these on deactivation: a member's GDPR hard delete (`buddynext_purge_member_continue`), a Space deletion, its media trash and its album deletes (`buddynext_space_delete_chunk`, `buddynext_space_drive_media_trash`, `buddynext_space_albums_delete`), a deleted profile field's purge, the upgrade and course-link migrations, privacy-change cascades, forum access grants, sent invites, promised webhook deliveries (not the WP-Cron single retry), the old file of a replaced image, the article-crop and hashtag upgrade chains, the notifications of a post or announcement already published, and the feed post of a media upload. Pro keeps a moderator's bulk action, a sent broadcast's recipient listing, a Learnomy unlink's access revoke and the cleanup of a removed profile condition. Uninstall deletes all of BuddyNext's jobs.
 
 ## Migrating to 1.3.0
 

@@ -17,6 +17,7 @@ namespace BuddyNext\Tests\Media;
 
 use BuddyNext\Media\Galleries;
 use BuddyNext\Media\MediaController;
+use BuddyNext\Media\SpaceAlbumListener;
 use WP_Error;
 use WP_REST_Request;
 
@@ -48,6 +49,13 @@ class MediaVerseDeleteDoorTest extends \WP_UnitTestCase {
 	 */
 	private array $refuse = array();
 
+	/**
+	 * Deletes the stand-in route allows before it answers with MediaVerse's rate limit (0 = none).
+	 *
+	 * @var int
+	 */
+	private int $limit = 0;
+
 	public function set_up(): void {
 		parent::set_up();
 		if ( ! post_type_exists( 'mvs_album' ) ) {
@@ -78,8 +86,8 @@ class MediaVerseDeleteDoorTest extends \WP_UnitTestCase {
 	}
 
 	/**
-	 * Stand in MediaVerse's album route. It records and does not delete, so any
-	 * wp_delete_post() seen is BuddyNext's own.
+	 * Stand in MediaVerse's album route. It records and trashes rather than
+	 * deletes, so any wp_delete_post() seen is BuddyNext's own.
 	 */
 	private function install_door(): void {
 		$GLOBALS['wp_rest_server'] = null;
@@ -94,9 +102,15 @@ class MediaVerseDeleteDoorTest extends \WP_UnitTestCase {
 						'permission_callback' => '__return_true',
 						'callback'            => function ( WP_REST_Request $r ) {
 							$this->door_calls[] = array( (int) $r['id'], get_current_user_id() );
+							if ( $this->limit > 0 && count( $this->door_calls ) > $this->limit ) {
+								array_pop( $this->door_calls );
+								return new WP_Error( 'mvs_rate_limited', 'Too many requests. Please try again later.', array( 'status' => 429, 'retry_after' => 60 ) );
+							}
 							if ( in_array( get_current_user_id(), $this->refuse, true ) ) {
 								return new WP_Error( 'mvs_forbidden', 'You do not have permission to delete this album.', array( 'status' => 403 ) );
 							}
+							// Gone from the space's list, as after a real MediaVerse delete; wp_trash_post so the wp_delete_post spy stays BuddyNext's.
+							wp_trash_post( (int) $r['id'] );
 							return new \WP_REST_Response( null, 204 );
 						},
 					)
@@ -220,6 +234,61 @@ class MediaVerseDeleteDoorTest extends \WP_UnitTestCase {
 			$this->assertWPError( $this->get_album_as( $album, $viewer ), 'The album route 404s.' );
 		}
 		$this->assertNotWPError( $this->get_album_as( $album, $creator ), 'Its creator still reaches their own album, as MediaVerse lets them.' );
+	}
+
+	public function test_a_rate_limited_space_delete_finishes_in_a_later_run(): void {
+		$this->install_door();
+		$owner  = self::factory()->user->create( array( 'role' => 'administrator' ) );
+		$space  = buddynext_service( 'spaces' )->create( $owner, array( 'name' => 'Big Space', 'slug' => 'big-space', 'type' => 'open' ) );
+		$albums = self::factory()->post->create_many( 25, array( 'post_type' => 'mvs_album', 'post_author' => $owner ) );
+		foreach ( $albums as $album ) {
+			update_post_meta( $album, Galleries::SPACE_META, $space );
+		}
+		$this->limit = 20;
+		wp_set_current_user( $owner );
+
+		$this->assertTrue( buddynext_service( 'spaces' )->delete( $space, $owner ) );
+
+		$this->assertCount( 20, $this->door_calls, 'MediaVerse took 20, then asked us to wait.' );
+		$args = array( $space, $owner );
+		$this->assertTrue( as_has_scheduled_action( SpaceAlbumListener::RETRY_HOOK, $args, 'buddynext' ), 'The rest are queued as the same member, never 0.' );
+		$waiting = array_values( array_diff( $albums, array_column( $this->door_calls, 0 ) ) );
+		$this->assertCount( 5, $waiting );
+		foreach ( $waiting as $album ) {
+			$this->assertSame( $space, Galleries::album_space( $album ), 'A rate limit is not a refusal: nothing is untied.' );
+		}
+
+		// MediaVerse's window passes; the queued run picks up the other five.
+		$this->limit = 0;
+		wp_set_current_user( 0 );
+		as_unschedule_all_actions( SpaceAlbumListener::RETRY_HOOK );
+		do_action( SpaceAlbumListener::RETRY_HOOK, $space, $owner );
+
+		$this->assertCount( 25, $this->door_calls );
+		$this->assertEqualsCanonicalizing( $albums, array_column( $this->door_calls, 0 ), 'All 25 reached MediaVerse delete.' );
+		$this->assertSame( array( $owner ), array_values( array_unique( array_column( $this->door_calls, 1 ) ) ), 'Every call as the deleter.' );
+		$this->assertSame( array(), $this->wp_deletes );
+	}
+
+	public function test_delete_is_offered_only_where_mediaverse_will_allow_it(): void {
+		$owner   = self::factory()->user->create();
+		$creator = self::factory()->user->create();
+		$mod     = self::factory()->user->create();
+		$space   = buddynext_service( 'spaces' )->create( $owner, array( 'name' => 'Mod Space', 'slug' => 'mod-space', 'type' => 'open' ) );
+		buddynext_service( 'space_members' )->join( $space, $creator );
+		buddynext_service( 'space_members' )->join( $space, $mod );
+		buddynext_service( 'space_members' )->change_role( $space, $mod, 'moderator', $owner );
+		$album = self::factory()->post->create( array( 'post_type' => 'mvs_album', 'post_author' => $creator ) );
+		update_post_meta( $album, Galleries::SPACE_META, $space );
+
+		$as_mod = $this->get_album_as( $album, $mod );
+		$this->assertNotWPError( $as_mod );
+		$this->assertTrue( $as_mod->get_data()['is_owner'], 'Control: BuddyNext lets the space moderator manage the album.' );
+		$this->assertFalse( $as_mod->get_data()['can_delete'], 'MediaVerse would refuse them, so no Delete.' );
+		$this->assertTrue( $this->get_album_as( $album, $creator )->get_data()['can_delete'], 'The author gets Delete.' );
+
+		get_userdata( $mod )->add_cap( 'moderate_mvs_media' );
+		$this->assertTrue( $this->get_album_as( $album, $mod )->get_data()['can_delete'], 'A MediaVerse moderator gets Delete.' );
 	}
 
 	/**

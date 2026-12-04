@@ -116,6 +116,7 @@ class CronScheduler {
 	 *   buddynext_purge_member_continue    GDPR hard delete of a member's content.
 	 *   buddynext_space_delete_chunk       A Space deletion already under way.
 	 *   buddynext_space_drive_media_trash  That deletion's media trash chain.
+	 *   buddynext_space_albums_delete      Its albums MediaVerse asked us to delete later.
 	 *   buddynext_purge_field_values       Values of a profile field the owner deleted.
 	 *   buddynext_finish_upgrade           The upgrade's data migrations.
 	 *   buddynext_space_link_backfill_chunk Course-to-Space link backfill (migration).
@@ -150,6 +151,7 @@ class CronScheduler {
 		'buddynext_purge_member_continue',
 		'buddynext_space_delete_chunk',
 		'buddynext_space_drive_media_trash',
+		'buddynext_space_albums_delete',
 		'buddynext_purge_field_values',
 		'buddynext_finish_upgrade',
 		'buddynext_space_link_backfill_chunk',

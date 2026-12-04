@@ -828,6 +828,8 @@ class MediaController extends BaseRestController {
 				$summary,
 				array(
 					'is_owner'    => $is_owner,
+					// BuddyNext's gate and MediaVerse's, so Delete shows only where it works.
+					'can_delete'  => $is_owner && MediaClient::can_delete_album( $album_id, $viewer ),
 					'html'        => MediaRenderer::gallery( array_map( 'absint', $ids ), array( 'user_id' => (int) $summary['owner'] ) ),
 					'ids'         => array_map( 'absint', $ids ),
 					'page'        => $page,

@@ -237,6 +237,22 @@ class MediaClient {
 	}
 
 	/**
+	 * Whether MediaVerse lets this member delete the album.
+	 *
+	 * MediaVerse's own rule, mirrored so a Delete control is only shown to whom
+	 * it will work for: the album's owner, or a holder of moderate_mvs_media
+	 * (WPMediaVerse 2.7 AlbumController::delete_item_permissions_check and the
+	 * can_delete flag of its album response). MediaVerse keeps it private.
+	 *
+	 * @param int $album_id Album (mvs_album) id.
+	 * @param int $user_id  Member.
+	 * @return bool
+	 */
+	public static function can_delete_album( int $album_id, int $user_id ): bool {
+		return $user_id > 0 && ( (int) get_post_field( 'post_author', $album_id ) === $user_id || user_can( $user_id, 'moderate_mvs_media' ) ); // phpcs:ignore WordPress.WP.Capabilities.Unknown -- The engine registers it.
+	}
+
+	/**
 	 * The media-to-space link repository (which spaces a file is linked into).
 	 *
 	 * @return object|null
