@@ -767,7 +767,7 @@ final class Handle {
 	 * (directory, profile, author page, REST, mentions, emails). The name becomes
 	 * the member's first and last name, or their handle until they set one
 	 * (card 10571499654). A display name that is not an address is left alone.
-	 * The search index is refreshed, so the address no longer matches a search.
+	 * The search index follows through reindex_on_identity_change().
 	 *
 	 * @since 1.3.1
 	 *
@@ -788,14 +788,37 @@ final class Handle {
 			)
 		);
 		clean_user_cache( $user_id );
-		if ( is_wp_error( $updated ) ) {
-			return false;
+
+		return ! is_wp_error( $updated );
+	}
+
+	/**
+	 * Refresh a member's search index entry whenever a save changes their name
+	 * or handle, whichever path made the save (profile edit, wp-admin, an import,
+	 * keep_email_out_of_name() during a handle move, the upgrade step).
+	 *
+	 * Hooked to `profile_update`, so it follows the stored values, not the return
+	 * value of whichever helper asked for the save: the index title is the
+	 * display name, and a stale one keeps answering searches for the old name.
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param int   $user_id  Member.
+	 * @param mixed $old_user The account as it was before the save.
+	 * @return void
+	 */
+	public static function reindex_on_identity_change( $user_id, $old_user = null ): void {
+		$user_id = (int) $user_id;
+		$user    = get_userdata( $user_id );
+		if ( ! $user instanceof \WP_User || ! $old_user instanceof \WP_User ) {
+			return;
+		}
+		if ( $user->display_name === $old_user->display_name && $user->user_nicename === $old_user->user_nicename ) {
+			return;
 		}
 
 		/** This action is documented in includes/Profile/ProfileService.php */
 		do_action( 'buddynext_index_user', $user_id );
-
-		return true;
 	}
 
 	/**

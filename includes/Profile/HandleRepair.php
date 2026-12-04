@@ -381,8 +381,11 @@ final class HandleRepair {
 			if ( $email_name && is_email( trim( (string) $user->display_name ) ) ) {
 				$to = 'a name or the handle';
 				if ( ! $dry_run ) {
-					$fresh = Handle::hide_email_name( $user_id ) ? get_userdata( $user_id ) : false;
-					if ( ! $fresh instanceof \WP_User ) {
+					// The handle move saves the account, and that save already replaces
+					// the name (Handle::keep_email_out_of_name()), so read it again.
+					Handle::hide_email_name( $user_id );
+					$fresh = get_userdata( $user_id );
+					if ( ! $fresh instanceof \WP_User || is_email( trim( (string) $fresh->display_name ) ) ) {
 						// Refused write, or the member was deleted mid-batch.
 						$out['skips'][] = array(
 							'id'     => $user_id,

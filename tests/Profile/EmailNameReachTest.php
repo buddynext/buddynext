@@ -148,6 +148,113 @@ class EmailNameReachTest extends \WP_UnitTestCase {
 		$this->assertSame( 'user-' . $this->member, $wpdb->get_var( $wpdb->prepare( $title, $this->member ) ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
 	}
 
+	/**
+	 * Put a member back on 1.3.0 data: core's address-shaped handle and/or the
+	 * address as their name, with the search index built from it.
+	 *
+	 * @param int         $user_id  Member.
+	 * @param bool        $handle   Restore core's address-shaped nicename.
+	 * @param string|null $name     Display name to store, or null to keep it.
+	 * @return void
+	 */
+	private function seed_130( int $user_id, bool $handle, ?string $name ): void {
+		global $wpdb;
+		$user = get_userdata( $user_id );
+		$row  = array();
+		if ( $handle ) {
+			$row['user_nicename'] = sanitize_title( mb_substr( (string) $user->user_login, 0, 50 ) );
+			delete_user_meta( $user_id, \BuddyNext\Profile\Handle::HISTORY_META );
+		}
+		if ( null !== $name ) {
+			$row['display_name'] = $name;
+		}
+		$wpdb->update( $wpdb->users, $row, array( 'ID' => $user_id ) );
+		clean_user_cache( $user_id );
+		buddynext_service( 'profiles' )->index_user( $user_id );
+	}
+
+	/**
+	 * Run the 1.3.1 upgrade step to the end, as the job does.
+	 *
+	 * @return array{changes:array<int,array<string,mixed>>,skips:array<int,array<string,mixed>>}
+	 */
+	private function upgrade(): array {
+		$repair = new HandleRepair();
+		$out    = array(
+			'changes' => array(),
+			'skips'   => array(),
+		);
+		$after  = 0;
+		do {
+			$batch          = $repair->rename_email_shaped( $after );
+			$out['changes'] = array_merge( $out['changes'], $batch['changes'] );
+			$out['skips']   = array_merge( $out['skips'], $batch['skips'] );
+			$after          = $batch['last'];
+		} while ( $after > 0 );
+
+		return $out;
+	}
+
+	/**
+	 * The member's search index title.
+	 *
+	 * @param int $user_id Member.
+	 * @return string
+	 */
+	private function index_title( int $user_id ): string {
+		global $wpdb;
+		return (string) $wpdb->get_var( $wpdb->prepare( "SELECT title FROM {$wpdb->prefix}bn_search_index WHERE object_type = 'user' AND object_id = %d", $user_id ) );
+	}
+
+	public function test_upgrade_with_login_handle_and_name_all_the_address(): void {
+		$this->seed_130( $this->member, true, self::EMAIL );
+		$this->assertSame( self::EMAIL, $this->index_title( $this->member ), '1.3.0 index' );
+
+		$out = $this->upgrade();
+
+		$name = (string) get_userdata( $this->member )->display_name;
+		$this->assertFalse( (bool) is_email( $name ), 'stored name' );
+		$this->assertSame( $name, $this->index_title( $this->member ), 'the index follows the new name' );
+		$this->assertSame( array(), wp_list_filter( $out['skips'], array( 'id' => $this->member ) ), 'no false "could not be replaced"' );
+		$this->assertNotEmpty( wp_list_filter( $out['changes'], array( 'id' => $this->member, 'from' => 'display name (an email address)', 'to' => $name ) ), 'the log says the name was replaced' );
+	}
+
+	public function test_upgrade_with_only_the_name_the_address(): void {
+		$plain = (int) self::factory()->user->create( array( 'user_login' => 'plainlogin131' ) );
+		$this->seed_130( $plain, false, 'plain131@example.com' );
+
+		$out = $this->upgrade();
+
+		$this->assertSame( 'plainlogin131', get_userdata( $plain )->display_name );
+		$this->assertSame( 'plainlogin131', $this->index_title( $plain ) );
+		$this->assertSame( array(), wp_list_filter( $out['skips'], array( 'id' => $plain ) ) );
+	}
+
+	public function test_upgrade_with_only_the_handle_built_from_the_address_reindexes(): void {
+		$named = (int) wp_insert_user(
+			array(
+				'user_login'   => 'handle.only131@example.com',
+				'user_email'   => 'handle.only131@example.com',
+				'user_pass'    => 'x' . wp_generate_password(),
+				'display_name' => 'Hana Only',
+			)
+		);
+		$this->seed_130( $named, true, null );
+		$indexed = array();
+		$spy     = static function ( $user_id ) use ( &$indexed ): void {
+			$indexed[] = (int) $user_id;
+		};
+		add_action( 'buddynext_index_user', $spy, 1 );
+
+		$out = $this->upgrade();
+		remove_action( 'buddynext_index_user', $spy, 1 );
+
+		$this->assertStringNotContainsString( 'example-com', (string) get_userdata( $named )->user_nicename );
+		$this->assertContains( $named, $indexed, 'a handle change refreshes the index' );
+		$this->assertSame( 'Hana Only', $this->index_title( $named ) );
+		$this->assertSame( array(), wp_list_filter( $out['skips'], array( 'id' => $named ) ) );
+	}
+
 	public function test_space_member_search_never_matches_the_login(): void {
 		$owner = (int) self::factory()->user->create();
 		$space = ( new SpaceService() )->create(

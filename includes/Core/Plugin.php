@@ -475,6 +475,8 @@ class Plugin {
 		add_action( 'user_register', array( \BuddyNext\Profile\Handle::class, 'on_user_register' ), 0 );
 		// ...and no later save makes an email address the public name.
 		add_filter( 'wp_pre_insert_user_data', array( \BuddyNext\Profile\Handle::class, 'keep_email_out_of_name' ), 10, 4 );
+		// A save that changes a member's name or handle refreshes their search index entry.
+		add_action( 'profile_update', array( \BuddyNext\Profile\Handle::class, 'reindex_on_identity_change' ), 10, 2 );
 
 		// Approval-mode gate: block sign-in for accounts awaiting administrator
 		// approval (set during registration when buddynext_reg_mode = 'approval').
