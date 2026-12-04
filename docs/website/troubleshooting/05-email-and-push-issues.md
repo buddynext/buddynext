@@ -39,7 +39,7 @@ See [Email Digests](../messaging-notifications/05-email-digests.md).
 1. Confirm BuddyNext Pro is active. Free shows in-app notifications and can email, but it cannot deliver to a device when the member is off the site.
 2. In the Features catalogue, switch on **Push notifications**. It is off by default.
 3. Under **Messaging > Push**, enter the Firebase project ID and the service-account JSON.
-4. Fill in all four web fields: Web API key, Messaging sender ID, Web app ID and the VAPID public key. Leaving them blank disables browser push, even if the first two fields are correct.
+4. Fill in all four web fields: Web API key, Messaging sender ID, Web app ID and the VAPID key pair (public). Leaving them blank disables browser push, even if the first two fields are correct.
 5. Check that the site is served over HTTPS. Browsers only allow push on secure origins.
 6. Use **Send test push** on the same page and read the result message. "Push is not configured" means the project ID or JSON is missing. "Push delivery is currently disabled" means the Features switch is off. "Sent, but you have no registered devices" means your credentials are fine and you have not enabled browser push on your own preferences page yet, so enable it for yourself and test again.
 

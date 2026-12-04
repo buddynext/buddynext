@@ -27,7 +27,7 @@ See [Moving your existing members and content](../migrating-from-buddypress/04-m
 
 **Symptom:** The report says a domain was skipped, and your forums, albums or private messages are missing.
 
-**Likely cause:** Some domains need a companion plugin active at the destination. Forums need Jetonomy, and media and private messages need WPMediaVerse. A domain whose destination plugin is not active is skipped, and the importer says so.
+**Likely cause:** Some domains need a companion plugin active at the destination. Forums need Jetonomy; if it is not active, the forums step is skipped and the report says so. The importer will not start at all unless WPMediaVerse is active, because photos, video, audio and messages are stored there.
 
 **Fix:** Activate the companion plugin, then run the importer again. Re-running does not create duplicates.
 
@@ -43,7 +43,7 @@ See [Moving your existing members and content](../migrating-from-buddypress/04-m
 
 ## Re-running the import, and when to clean up
 
-Re-running never duplicates anything, because the importer keeps temporary working tables that remember what it already moved. Remove them last, with **Remove import data** on the same screen or `wp buddynext-import cleanup`, once you are completely finished. Clearing them early removes the protection against a second run creating duplicates.
+Re-running never duplicates anything, because the importer keeps temporary working tables that remember what it already moved. Remove them last, with **Remove import data** on the same screen or `wp buddynext-import cleanup`, once you are completely finished. After you remove them, the importer will not run again on this site, so keep them until you are completely finished.
 
 ## Moving from a hosted platform
 

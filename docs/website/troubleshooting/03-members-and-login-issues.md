@@ -8,7 +8,7 @@ Problems around email verification, two-factor authentication, profile handles, 
 
 **Likely causes and fixes:**
 
-- **The site can't send mail reliably.** Before turning on email verification, confirm the site can actually send email - test it from **BuddyNext > Messaging > Email Templates**, which can send a test email. A site that can't send mail locks every new member out at signup with no way in, since Full-strictness verification blocks them entirely.
+- **The site can't send mail reliably.** Before turning on email verification, confirm the site can actually send email - test it from **BuddyNext > Messaging > Email Templates**, which can send a test email. A site that can't send mail leaves new members stuck: Full strictness holds every unverified member on the verification screen until they confirm.
 - **The email landed in spam.** Ask the member to check spam or promotions folders first, then use the **Resend** button on their verification screen for a fresh link.
 - **The link expired.** A confirmation link is valid only for a limited time. An expired link tells the member so and offers **Resend**, which issues a fresh link and invalidates the old one - always use the newest email.
 - **The member is stuck with no way to tell you.** If your setup is **Restricted** (the default), they can still browse and reach you while unverified. If it's set to **Full**, they cannot use the community at all until verified, and can't message you to say so - if this keeps happening, consider switching to Restricted, or verify them by hand as an admin (see below).
@@ -57,7 +57,7 @@ See [Login](../accounts-access/02-login.md).
 
 ## I cannot find the approval queue
 
-**Fix:** The **Pending** tab under **BuddyNext > Members** stays available while anyone is waiting, even after you switch the registration mode away from Admin Approval. Switching the mode does not approve anyone, so a notice links to the queue. Approve each member from the tab, or with **Approve** on their row.
+**Fix:** The **Pending** tab under **BuddyNext > People > Members directory** stays available while anyone is waiting, even after you switch the registration mode away from Admin Approval. Switching the mode does not approve anyone, so a notice links to the queue. Approve each member from the tab, or with **Approve** on their row.
 
 See [Registration](../accounts-access/01-registration.md).
 
@@ -128,6 +128,12 @@ See [Social Login](../accounts-access/03-social-login.md).
 **Explanation, not a bug:** If a member signed up with a provider and never set a password, that provider is their only way in - BuddyNext refuses the unlink until they set a password (which they can do without entering a "current" password, since they never had one). This prevents someone from accidentally locking themselves out of their own account.
 
 See [Social Login](../accounts-access/03-social-login.md).
+
+### A member is not sent back to where they were after logging in
+
+**Likely cause:** Only a same-site address is followed, and a generic page (the home page, the login page itself) gives way to the **After login** setting. A member who is sent to log in from a Space, a post or a profile returns there.
+
+**Fix:** Check **After login** under **BuddyNext > People > Registration & Login**. If the link a member used pointed to another site, they land on the After login destination instead.
 
 ## Related
 
