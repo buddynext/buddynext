@@ -245,6 +245,18 @@ html:has( .bn-app__main, .bn-app--auth ) { scrollbar-gutter: stable; }
 		block below raises the opacity. */
 	--bn-overlay: color-mix(in oklab, var(--bn-ink) 55%, transparent);
 
+	/* Fixed-colour roles: the same value in every mode, redeclared in each dark
+		block so the intent is explicit.
+		--bn-on-fill-static: text on a saturated brand/accent fill (active pill,
+		  tile, chip, badge); stays white in dark too, as those fills stay saturated.
+		--bn-video-frame / --bn-video-thumb: player letterbox and thumbnail
+		  placeholder, matching the video, not the page theme.
+		--bn-video-control: the play-button disc over the dark frame. */
+	--bn-on-fill-static: #fff;
+	--bn-video-frame:    #0f1623;
+	--bn-video-thumb:    #dfe7f3;
+	--bn-video-control:  #fff;
+
 	/* Buttons: one height and one radius for every .bn-btn, so a dialog, a card and
 		a partner plugin read the same two tokens instead of guessing a number. */
 	--bn-btn-h: 40px;
@@ -526,6 +538,11 @@ html[data-bn-font-scale="120"] { --bn-text-scale: 1.2; }
 
 	/* Heavier scrim so the modal/backdrop separation stays visible on a dark page. */
 	--bn-overlay: oklch(0% 0 0 / 0.66);
+	/* Fixed-colour roles: unchanged in dark (see the light block). */
+	--bn-on-fill-static: #fff;
+	--bn-video-frame:    #0f1623;
+	--bn-video-thumb:    #dfe7f3;
+	--bn-video-control:  #fff;
 }
 
 /* Auto from system preference */
@@ -552,6 +569,11 @@ html[data-bn-font-scale="120"] { --bn-text-scale: 1.2; }
 		--bn-accent-solid: var(--bn-accent);
 		--bn-focus:      var(--bn-accent-text);
 		--bn-ring:       0 0 0 2px var(--bn-surface), 0 0 0 4px var(--bn-focus);
+		/* Fixed-colour roles: unchanged in dark (see the light block). */
+		--bn-on-fill-static: #fff;
+		--bn-video-frame:    #0f1623;
+		--bn-video-thumb:    #dfe7f3;
+		--bn-video-control:  #fff;
 	}
 }
 
