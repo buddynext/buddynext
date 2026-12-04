@@ -14,6 +14,19 @@ AI moderation helps you catch bad content earlier. Instead of waiting for a memb
 
 Smart replies lower the barrier to participating. A member who is not sure how to respond gets a few short, on-topic suggestions next to the comment box, picks one, edits it if they want, and posts. This is most useful in larger communities where the conversation moves fast.
 
+## Which AI path each feature uses
+
+BuddyNext Pro does not carry its own AI providers or API key fields. Text AI goes through the WordPress 7.0 core AI client, with the provider and key you set once in **Settings > Connectors**. There is no older plugin-side fallback for text: on WordPress below 7.0, or with no connected provider that can generate text, the AI box says "Needs WordPress 7.0 and an AI provider in Settings > Connectors" and the text features stay off.
+
+| Feature | Uses | Needs |
+|---|---|---|
+| AI feed ranking | Your own engagement signals. No AI provider call at all. | **AI suite** on, plus **Enable AI feed ranking**. |
+| Smart replies | The core AI client (any text provider you connected). | **AI suite** and **Enable smart replies** on, WordPress 7.0, a connected provider. |
+| AI moderation (block at submission, scheduled review, Test the classifier) | The core AI client. | **AI moderation** on, WordPress 7.0, a connected provider. |
+| Semantic search | One direct call to OpenAI's embeddings service (model `text-embedding-3-small`), because the core client cannot make embedding calls yet. The key is read from the **OpenAI** connector, never stored by BuddyNext. | **AI suite** and **Enable AI semantic search** on, and the OpenAI connector with a key. |
+
+When core can make embedding calls, semantic search moves to the core client and your Connectors key keeps working. Nothing in this table is available in the free plugin.
+
 A few honest points before you enable any of this:
 
 - AI is off by default. None of these features do anything until you turn on its switch in the Features catalogue and, for all but feed ranking, connect a provider.
@@ -52,7 +65,9 @@ Semantic search is the exception: it needs the **OpenAI** connector on that same
 
 ### Check the connection
 
-Both AI screens (AI Feed and AI Moderation) open with an **AI provider** box. It shows whether a provider is connected, the model that last answered, and the last failure with its time and the provider's own error message. **Test connection** sends one short text request and one semantic search request and tells you in plain words whether each worked. Below WordPress 7.0 the box says AI needs WordPress 7.0 and an AI provider in Settings > Connectors.
+Both AI screens (**Campaigns > AI Feed** and **Automation > AI Moderation**) open with the same **AI provider** box. It shows whether a provider is connected ("Disconnected" with a **Manage Connectors** link when not), the model that last answered, and the last failure (source, code, message and how long ago, in the provider's own words). A failing call is recorded and shown here; it is never silent.
+
+Press **Test connection** (administrators only) to run one short text request and one embedding request and see two results in plain words, for example "<provider> answered with <model>" or "OpenAI answered with text-embedding-3-small". A red text result says no provider is connected or gives the provider's error; a red search result says the OpenAI connector is missing or its key was refused. Test connection also clears the remembered "no provider" answer, so after you fix a key, smart replies and AI moderation work again straight away instead of after a wait. If semantic search is on and the OpenAI connector has no key, BuddyNext admin screens also show a notice with an **Open Connectors** link, and search uses keyword matching only. Below WordPress 7.0 the box says AI needs WordPress 7.0 and an AI provider in Settings > Connectors.
 
 ### Step 2: configure the AI Feed page
 
@@ -89,6 +104,29 @@ A **Run AI review now** button queues an immediate review of the current report 
 ### Testing your settings
 
 Both the AI Feed and AI Moderation screens show a live connection status for your AI provider, so you can confirm it is connected before relying on it. The AI Moderation page also includes a **Test the classifier** box: paste in some text, select **Run classifier**, and see the provider, score, tone, and whether it would be blocked at your current threshold - useful for tuning the block threshold before you turn scanning on.
+
+## What is sent, and what it costs
+
+BuddyNext sends text to the provider you connected, under that provider's own privacy terms. A paragraph describing this is added to Settings > Privacy > Policy Guide, under "BuddyNext Pro AI", for your privacy policy. You pay your provider directly; BuddyNext adds no charge and keeps no usage meter beyond the limits below.
+
+| Feature | What triggers a call | What is sent | How calls are kept down |
+|---|---|---|---|
+| AI moderation at submission | Each new post, comment, edit, direct message or profile text that passes your earlier content rules. One call each. | The text, up to the first 2,000 characters, plus any link in a post. | Skipped when an earlier rule already blocked the content. A provider failure lets the content through. |
+| Scheduled review (**Let AI review the report queue**) | One short connectivity check per run, then one call per open report. With **Also monitor all new posts**, one call per new post as well. | The reported (or new) content, up to the first 2,000 characters. | Runs once a day by default, at most **Max reports per run** items per run, and a report already queued is never queued twice. |
+| Run AI review now, Test the classifier | Only when an admin presses the button. | The report backlog, or the text you pasted. | Manual. |
+| Smart replies | A member pressing **Suggest replies**. | The post and, if replying to a comment, that comment, plus the five latest comments that member can see, each cut to 600 characters. Nothing the member could not read is included. | Per-member daily cap, and the same thread with the same count is answered from a five-minute cache. |
+| Semantic search | A logged-in member searching with three or more characters when keyword search found at least two results (one embedding call for the query, cached for an hour). Every eligible post also needs a one-time embedding when it is published or edited. | The search words. For posts: the post text, up to 8,000 characters, public and members-only posts only. | Post embeddings are queued in the background, once while a post waits, and stored; unchanged text is never sent twice. |
+| Test connection | Only when an admin presses the button. | One short test prompt and one short test embedding. | Manual. |
+
+Semantic search never sends only-me, followers-only or connections-only posts, drafts, scheduled or held posts, posts in private or hidden Spaces, or any post by a member whose account is private. A post that becomes one of those, or a Space that turns private, loses its stored embedding at once. When a private account goes public again, its posts are embedded again in the background, 25 at a time, so they return to semantic search within minutes rather than instantly.
+
+## What is not there yet
+
+- **No plugin fallback for text AI.** Below WordPress 7.0, or with no provider that can generate text, smart replies stay hidden and AI moderation does not act. Feed ranking and keyword search are unaffected.
+- **Semantic search is the one direct provider call.** It needs the OpenAI connector specifically; other providers cannot serve it until the core client supports embeddings.
+- **No usage dashboard.** BuddyNext does not total tokens or cost. Use your provider's own usage page, and the caps above, to keep spend predictable.
+- **AI does not act through the Abilities API.** The community abilities an assistant can run (see the Abilities API developer page) are separate from these features, and the AI features do not hand them to the provider.
+- **No AI feed ranking by meaning.** Ranking uses engagement signals only, not embeddings.
 
 ## Good to know
 

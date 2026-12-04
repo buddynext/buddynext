@@ -70,8 +70,8 @@ Each Pro capability that has its own admin screen has one on/off switch in the F
 | Scheduled posts (free) | On |
 | Realtime | Off, needs a realtime server |
 | Push notifications | Off, needs an FCM project (member push preferences are part of this switch) |
-| AI suite | Off, needs an AI provider key |
-| AI moderation | Off, needs an AI provider key |
+| AI suite | Off, needs WordPress 7.0 and an AI provider connected in Settings > Connectors (semantic search also needs the OpenAI connector) |
+| AI moderation | Off, needs WordPress 7.0 and an AI provider connected in Settings > Connectors |
 
 Push notifications, Realtime and the AI suite each have a settings screen that exists only while the feature is on. Once you turn one on and save, its row in the Features catalogue shows **Open its settings**, which opens that screen inside the BuddyNext admin. The older standalone addresses for Realtime, AI Feed, Payments and White-label also forward into the BuddyNext admin, so old bookmarks still work.
 

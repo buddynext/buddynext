@@ -291,6 +291,7 @@ To gate a feature on a plan, call `EntitlementRegistry::allows( $user_id, $key )
 | `buddynextpro_funnel_event_query` | filter | The SQL count statement for a funnel event. | `string $sql, string $event, string $start, string $end` | (none) |
 | `buddynextpro_funnel_event_actors` | filter | The SELECT of distinct actor ids for a funnel event, so a step can intersect the running cohort. Return `''` for the count-only path. | `string $sql, string $event, string $start, string $end` | (none) |
 | `buddynextpro_profile_views_url` | filter | The "See all viewers" link in the profile views widget. Empty hides it. | `string $url` | (none) |
+| `buddynextpro_ai_available` | filter | Whether Pro's text AI is usable: true when WordPress 7.0's core AI client reports a connected provider that can generate text (answer cached 12 hours for a yes, 5 minutes for a no). | `bool $available` | (none) |
 | `buddynextpro_ai_generate_text_pre` | filter | Before the core AI client is called. A non-null return skips it. | `string\|null $pre, string $prompt` | (none) |
 | `buddynextpro_ai_client_error` | action | An AI text generation call failed. | `WP_Error\|Throwable $error, string $prompt` | (none) |
 | `buddynextpro_ai_mod_actor` | filter | The user id automated AI moderation is attributed to. The id must hold `manage_options` or it is ignored. | `int $actor_id` | (none) |
