@@ -219,10 +219,13 @@ class MediaClient {
 			wp_set_current_user( $as_user );
 		}
 
-		$response = rest_do_request( new \WP_REST_Request( 'DELETE', '/mvs/v1/albums/' . $album_id ) );
-
-		if ( $switch ) {
-			wp_set_current_user( $previous );
+		try {
+			$response = rest_do_request( new \WP_REST_Request( 'DELETE', '/mvs/v1/albums/' . $album_id ) );
+		} finally {
+			// A throwing engine callback must never leave the request running as another member.
+			if ( $switch ) {
+				wp_set_current_user( $previous );
+			}
 		}
 
 		if ( $response->is_error() ) {

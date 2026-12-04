@@ -16,6 +16,7 @@ declare( strict_types=1 );
 namespace BuddyNext\Tests\Media;
 
 use BuddyNext\Media\Galleries;
+use BuddyNext\Media\MediaClient;
 use BuddyNext\Media\MediaController;
 use BuddyNext\Media\SpaceAlbumListener;
 use WP_Error;
@@ -55,6 +56,13 @@ class MediaVerseDeleteDoorTest extends \WP_UnitTestCase {
 	 * @var int
 	 */
 	private int $limit = 0;
+
+	/**
+	 * When true the stand-in route throws, as a broken engine callback would.
+	 *
+	 * @var bool
+	 */
+	private bool $throw = false;
 
 	public function set_up(): void {
 		parent::set_up();
@@ -102,6 +110,9 @@ class MediaVerseDeleteDoorTest extends \WP_UnitTestCase {
 						'permission_callback' => '__return_true',
 						'callback'            => function ( WP_REST_Request $r ) {
 							$this->door_calls[] = array( (int) $r['id'], get_current_user_id() );
+							if ( $this->throw ) {
+								throw new \RuntimeException( 'engine failure' );
+							}
 							if ( $this->limit > 0 && count( $this->door_calls ) > $this->limit ) {
 								array_pop( $this->door_calls );
 								return new WP_Error( 'mvs_rate_limited', 'Too many requests. Please try again later.', array( 'status' => 429, 'retry_after' => 60 ) );
@@ -183,6 +194,24 @@ class MediaVerseDeleteDoorTest extends \WP_UnitTestCase {
 		$this->assertSame( array( array( $album, $owner ) ), $this->door_calls, 'MediaVerse judged the member who deleted the Space.' );
 		$this->assertSame( 0, get_current_user_id(), 'The acting user is restored.' );
 		$this->assertSame( array(), $this->wp_deletes );
+	}
+
+	public function test_a_throwing_engine_never_leaves_the_request_acting_as_another_member(): void {
+		$this->install_door();
+		$this->throw = true;
+		$owner       = self::factory()->user->create();
+		$album       = self::factory()->post->create( array( 'post_type' => 'mvs_album' ) );
+		wp_set_current_user( 0 );
+
+		try {
+			MediaClient::delete_album( $album, $owner );
+			$this->fail( 'The engine exception should reach the caller.' );
+		} catch ( \RuntimeException $e ) {
+			$this->assertSame( 'engine failure', $e->getMessage() );
+		}
+
+		$this->assertSame( array( array( $album, $owner ) ), $this->door_calls, 'MediaVerse ran as the member.' );
+		$this->assertSame( 0, get_current_user_id(), 'The acting user is restored even when the engine throws.' );
 	}
 
 	public function test_a_space_owner_deleting_their_space_gets_mediaverse_to_remove_its_albums(): void {
