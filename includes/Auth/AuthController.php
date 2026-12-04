@@ -1062,7 +1062,7 @@ class AuthController {
 					'success'        => true,
 					'twofa_required' => true,
 					'twofa_token'    => $token,
-					'email_hint'     => $this->mask_email( (string) $user->user_email ),
+					'email_hint'     => self::mask_email( (string) $user->user_email ),
 					'redirect_to'    => esc_url_raw( $redirect_to ),
 				),
 				200
@@ -1341,10 +1341,12 @@ class AuthController {
 	/**
 	 * Mask an email for a privacy-safe hint (e.g. "a***e@example.com").
 	 *
+	 * Public so a sibling sign-in door (Pro's emailed login link) hints the same way.
+	 *
 	 * @param string $email Email address.
 	 * @return string
 	 */
-	private function mask_email( string $email ): string {
+	public static function mask_email( string $email ): string {
 		$at = strpos( $email, '@' );
 		if ( false === $at || $at < 1 ) {
 			return '';

@@ -76,6 +76,17 @@ if ( '' === $redirect_to ) {
 	$redirect_to = \BuddyNext\Auth\AuthController::referer_destination();
 }
 
+// A door that cannot show the code step itself (social sign-in) sends a 2FA member
+// here with ?bn_2fa=<ticket>. Open the existing code step for a live ticket; anything
+// else (expired, made up) falls back to the plain form with the same notice.
+$twofa_ticket = '';
+if ( isset( $_GET['bn_2fa'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+	$twofa_ticket = \BuddyNext\Auth\TwoFactorService::pending_ticket( sanitize_text_field( wp_unslash( (string) $_GET['bn_2fa'] ) ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+	if ( '' === $twofa_ticket ) {
+		$login_error = __( 'Your sign-in session expired. Please sign in again.', 'buddynext' );
+	}
+}
+
 /**
  * Filter — third-party social-login providers.
  *
@@ -106,8 +117,8 @@ $signup_url = \BuddyNext\Core\PageRouter::signup_url( null ); // Carries the vis
 				'restNonce'      => $rest_nonce,
 				'restUrl'        => $rest_root,
 				'redirectTo'     => esc_url_raw( $redirect_to ),
-				'twofaStep'      => false,
-				'twofaToken'     => '',
+				'twofaStep'      => '' !== $twofa_ticket,
+				'twofaToken'     => $twofa_ticket,
 				'twofaCode'      => '',
 				'twofaError'     => '',
 				'emailHint'      => '',

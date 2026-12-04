@@ -459,3 +459,25 @@ add_filter(
 That failure is quiet and expensive. `manual` means "the owner comped this", so the member is told their membership was given to them rather than billed by your system, their Cancel and Manage controls resolve against the wrong place, and the revenue never appears as external billing. The grant works. Nothing errors.
 
 If you are writing a WordPress plugin that grants BuddyNext plans, do not fire this action directly. Extend `BuddyNextPro\Bridges\AbstractGrantBridge`, which declares the source for you, keeps answering for rows it created after your plugin is deactivated, and gets reconciliation and dry-run support for free. See [Membership Grant Bridges](53-membership-grant-bridges.md).
+
+## Emailed login link (Pro)
+
+Pro's **Email me a login link** feature (Features entry `login-link`, off by default) adds two signed-out routes under `buddynext-pro/v1`. Both are absent (404) while the feature is off, and both are exempt from the private-community gate.
+
+| Route | Params | Answer |
+|---|---|---|
+| `POST /auth/login-link` | `user` (email or username), `redirect_to` | Always the same generic 200 for an existing account, a missing one, an administrator, a held member or an ineligible one. 429 `bn_auth_rate_limited` when over a cap, 403 `bn_login_ip` for a blocked network. |
+| `POST /auth/login-link/redeem` | `token`, `redirect_to` | The `/auth/login` shape: `success` and `redirect_to`, or `twofa_required`, `twofa_token` and `email_hint` when a code is still due. `Cache-Control: no-store`. A used, expired or unknown token is 400. |
+
+How it behaves:
+
+- A request does one lookup and queues one background job (`buddynextpro_login_link_send`, Action Scheduler with a WP-Cron fallback) carrying the user id or `0`, never the address. The job decides eligibility, stores the SHA-256 of a 32-byte token in `bn_verify_tokens` with `type = 'login_link'` (15 minutes, a new request replaces the old row), then fires `buddynextpro_login_link_created( $user_id, $url )`, which Pro's `login_link` email template answers.
+- Redeeming deletes the row first and signs in only if exactly one row went, so two simultaneous redeems sign in once. The sign-in is `SessionIssuer::start()`: the approval hold, the blocked-network check and two-factor all apply, and a session cookie is never set by hand. It is a normal session, not "remember me".
+- Administrators (`manage_options` or super admin) and members held for approval are never mailed. A suspended member signs in as with a password.
+- Limits, per 15 minutes: 3 requests per typed identifier, 10 per IP, 10 redeems per IP, plus a 60-second resend cooldown per account. Change a cap with `buddynext_auth_rate_limit`, whose second argument is `login_link`, `login_link_ip` or `login_link_redeem`; return `0` to disable it.
+- The app learns the feature is on from `auth.login_link` in `GET /buddynext/v1/app/config`.
+- The email is the editable `login_link` template (tokens `{{user_name}}`, `{{login_link_url}}`, `{{expires_in}}`, `{{site_name}}`).
+
+## Two-factor hand-off from a door with no code screen
+
+A door that cannot show the code step itself (social sign-in) redirects to the login page as `?bn_2fa=<ticket>`. `TwoFactorService::pending_ticket( $raw )` returns the ticket only while it is live, and `auth/login.php` opens its existing code step from it. An expired or made-up value shows the plain form with a session-expired notice. `AuthController::mask_email()` is public so another door can hint the address the same way.

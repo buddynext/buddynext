@@ -96,6 +96,7 @@ Search follows who is searching, a member's email address is never shown as a na
 * Improve  - Get Started tells the owner the truth on a fresh site, and the Community menu lands in the theme's primary location, including on Reign.
 * Improve  - A page builder's theme builder can no longer replace a BuddyNext page.
 * Fix      - A member's Space list for Eventonomy events loads in a few queries however many Spaces they belong to, and a deleted Space no longer counts.
+* Fix      - Signing in with Google, Facebook, GitHub, Discord or Apple as a member with two-factor on now opens the code step instead of a plain password form.
 * Fix      - A member's email address is never shown as their name or handle, and an address no longer finds them in search; existing members are repaired on upgrade.
 * Fix      - The search index follows every name and handle change, and a topic, job, listing or event whose source is gone drops out of results with the total corrected.
 * Fix      - A suspended member is told they are suspended, with the appeal link, instead of being asked to log in, including when messaging or enrolling in a Learnomy course.

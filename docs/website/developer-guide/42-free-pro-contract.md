@@ -24,12 +24,12 @@ Boot order is fixed and load-bearing: Free boots at `plugins_loaded:15` (firing 
 
 Pro reads existing Free services out of the container by key rather than instantiating Free classes itself. These are the keys Pro depends on; renaming or removing one in Free breaks Pro.
 
-**All 19 of them.** This list is derived from code (every `buddynext_service( '…' )` call and every `$c->get( '…' )` inside a Pro bind closure), not from a manifest field. If you rename a Free container key, every row here is a break.
+**All 20 of them.** This list is derived from code (every `buddynext_service( '…' )` call and every `$c->get( '…' )` inside a Pro bind closure), not from a manifest field. If you rename a Free container key, every row here is a break.
 
 | Key | Free class | Consumed by (Pro) | Purpose |
 |---|---|---|---|
 | `assets` | `AssetService` | `Membership\MembershipHub` | Enqueue shared styles/scripts on the membership hub. |
-| `email_sender` | `EmailSender` | `Email\DripService`, `Email\BroadcastService`, `Membership\SubscriptionEmailListener` | Send Pro campaign, drip, and subscription mail through Free's sender (so Free's per-type prefs and suppression still apply). |
+| `email_sender` | `EmailSender` | `Email\DripService`, `Email\BroadcastService`, `Membership\SubscriptionEmailListener`, `Auth\LoginLinkEmail` | Send Pro campaign, drip, and subscription mail through Free's sender (so Free's per-type prefs and suppression still apply). |
 | `feed_cache` | `Feed\FeedCache` | `Core\Plugin` (feed rebind) | Passed to the AI feed subclass so the page-1 feed cache still engages. |
 | `follows` | `SocialGraph\FollowService` | `Core\Plugin` (feed rebind) | Follow graph for affinity-weighted ranking. |
 | `member_directory` | `Profile\MemberDirectoryService` | `Membership\MembershipSections` | Count members and list the newest ones for the pricing page's community proof, with the directory's own privacy and block rules. |
@@ -44,6 +44,7 @@ Pro reads existing Free services out of the container by key rather than instant
 | `roles` | `Core\RoleService` | `Membership\PaidAccess` | Never hold an admin or community moderator under "Paying members only" (`can_moderate_site()`). |
 | `reactions` | `Reactions\ReactionService` | `Reactions\CustomReactionsService` | Extend Free's reaction set. |
 | `search` | `Search\SearchService` | `Search\SavedSearchService` | Run a saved search through the live search service. |
+| `session` | `Auth\SessionIssuer` | `Auth\LoginLinkService` | Sign a member in through Free's one door, so the approval hold, the blocked-network check and two-factor all apply to the emailed login link. |
 | `spaces` | `Spaces\SpaceService` | `Admin\BroadcastAdmin`, `Admin\MembershipAdmin`, `Search\AdvancedSearchFilters`, `Realtime\RealtimeAssets` | Resolve spaces for targeting, filtering, and realtime channels. |
 | `space_members` | `Spaces\SpaceMemberService` | `Integrations\Eventonomy\EventTeaser`, `Bridges\EventonomyBridge` | Ask a Space's own join state and the viewer's membership for a Space members event teaser (`join_state()`, `membership_map()`). |
 | `webhooks` | `Outbound\OutboundWebhookService` | `Membership\MembershipWebhookListener` | Fire outbound webhooks on membership events. |

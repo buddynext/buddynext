@@ -523,6 +523,23 @@ class TwoFactorService {
 	}
 
 	/**
+	 * The login-challenge ticket a `?bn_2fa=` link carries, when it is still live.
+	 *
+	 * A door that cannot show the code step itself (social sign-in) redirects to the login
+	 * page with the ticket in the address. The page asks this before it opens the code
+	 * step, so a made-up or expired value never does. Read-only: the ticket is spent at
+	 * /auth/2fa, not here.
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param string $raw Value of the `bn_2fa` query argument.
+	 * @return string The ticket when live, '' otherwise.
+	 */
+	public static function pending_ticket( string $raw ): string {
+		return '' !== $raw && null !== self::peek_login_challenge( $raw ) ? $raw : '';
+	}
+
+	/**
 	 * Consume (read once, then delete) a login-challenge ticket.
 	 *
 	 * @param string $token Ticket token.
