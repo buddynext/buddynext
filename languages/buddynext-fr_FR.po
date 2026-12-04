@@ -357,7 +357,7 @@ msgstr "Lire les notifications et les marquer comme lues."
 
 #: includes/Abilities/FeedAbilities.php:45
 msgid "The post ID."
-msgstr "L'ID du post."
+msgstr "L'ID de la publication."
 
 #: includes/Abilities/FeedAbilities.php:67
 msgid "Read my home feed"
@@ -365,7 +365,7 @@ msgstr "Lire mon fil d'accueil"
 
 #: includes/Abilities/FeedAbilities.php:68
 msgid "Returns one page of the current member's home feed, newest first, with only the posts the member may see. Pass next_cursor back as cursor for the next page."
-msgstr "Renvoie une page du fil d'accueil du membre actuel, du plus récent au plus ancien, avec uniquement les posts que le membre peut voir. Renvoyez next_cursor comme cursor pour la page suivante."
+msgstr "Renvoie une page du fil d'accueil du membre actuel, du plus récent au plus ancien, avec uniquement les publications que le membre peut voir. Renvoyez next_cursor comme cursor pour la page suivante."
 
 #: includes/Abilities/FeedAbilities.php:87
 msgid "The next_cursor from the previous page."
@@ -373,11 +373,11 @@ msgstr "Le next_cursor de la page précédente."
 
 #: includes/Abilities/FeedAbilities.php:107
 msgid "Create a post"
-msgstr "Créer un post"
+msgstr "Créer une publication"
 
 #: includes/Abilities/FeedAbilities.php:108
 msgid "Publishes a text post as the current member, on their profile or in a Space they may post in. The community's posting rules (approval, rate limits, banned words) apply."
-msgstr "Publie un post texte au nom du membre actuel, sur son profil ou dans un espace où il peut publier. Les règles de publication de la communauté (approbation, limites de fréquence, mots interdits) s'appliquent."
+msgstr "Publie une publication texte au nom du membre actuel, sur son profil ou dans un espace où il peut publier. Les règles de publication de la communauté (approbation, limites de fréquence, mots interdits) s'appliquent."
 
 #: includes/Abilities/FeedAbilities.php:118
 msgid "Post in this Space instead of the profile."
@@ -385,39 +385,39 @@ msgstr "Publier dans cet espace plutôt que sur le profil."
 
 #: includes/Abilities/FeedAbilities.php:134
 msgid "Edit my post"
-msgstr "Modifier mon post"
+msgstr "Modifier ma publication"
 
 #: includes/Abilities/FeedAbilities.php:135
 msgid "Changes the text or audience of a post the current member may edit."
-msgstr "Modifie le texte ou l'audience d'un post que le membre actuel peut modifier."
+msgstr "Modifie le texte ou l'audience d'une publication que le membre actuel peut modifier."
 
 #: includes/Abilities/FeedAbilities.php:162
 msgid "Delete my post"
-msgstr "Supprimer mon post"
+msgstr "Supprimer ma publication"
 
 #: includes/Abilities/FeedAbilities.php:163
 msgid "Deletes a post the current member may delete, with its comments and reactions."
-msgstr "Supprime un post que le membre actuel peut supprimer, avec ses commentaires et réactions."
+msgstr "Supprime une publication que le membre actuel peut supprimer, avec ses commentaires et réactions."
 
 #: includes/Abilities/FeedAbilities.php:179
 msgid "The post (or comment) ID."
-msgstr "L'ID du post (ou du commentaire)."
+msgstr "L'ID de la publication (ou du commentaire)."
 
 #: includes/Abilities/FeedAbilities.php:197
 msgid "Read the comments on a post"
-msgstr "Lire les commentaires d'un post"
+msgstr "Lire les commentaires d'une publication"
 
 #: includes/Abilities/FeedAbilities.php:198
 msgid "Returns one page of a post's comments with their replies, as the current user may see them."
-msgstr "Renvoie une page des commentaires d'un post avec leurs réponses, tels que l'utilisateur actuel peut les voir."
+msgstr "Renvoie une page des commentaires d'une publication avec leurs réponses, tels que l'utilisateur actuel peut les voir."
 
 #: includes/Abilities/FeedAbilities.php:225
 msgid "Comment on a post"
-msgstr "Commenter un post"
+msgstr "Commenter une publication"
 
 #: includes/Abilities/FeedAbilities.php:226
 msgid "Adds a comment to a post as the current member. Pass parent_id to reply to a comment."
-msgstr "Ajoute un commentaire à un post au nom du membre actuel. Passez parent_id pour répondre à un commentaire."
+msgstr "Ajoute un commentaire à une publication au nom du membre actuel. Passez parent_id pour répondre à un commentaire."
 
 #: includes/Abilities/FeedAbilities.php:236
 msgid "The comment being replied to."
@@ -437,7 +437,7 @@ msgstr "L'ID du commentaire."
 
 #: includes/Abilities/FeedAbilities.php:262
 msgid "React to a post or comment"
-msgstr "Réagir à un post ou un commentaire"
+msgstr "Réagir à une publication ou un commentaire"
 
 #: includes/Abilities/FeedAbilities.php:263
 msgid "Toggles the current member's reaction: adds it, switches it to the given reaction, or removes it when the member already reacted with that one. has_reacted tells which."
@@ -449,11 +449,11 @@ msgstr "Un type de réaction activé sur le site, par exemple like."
 
 #: includes/Abilities/FeedAbilities.php:293
 msgid "Bookmark a post"
-msgstr "Mettre un post en favori"
+msgstr "Mettre une publication en favori"
 
 #: includes/Abilities/FeedAbilities.php:294
 msgid "Saves a post the current member can see to their bookmarks."
-msgstr "Enregistre dans les favoris du membre actuel un post qu'il peut voir."
+msgstr "Enregistre dans les favoris du membre actuel une publication qu'il peut voir."
 
 #: includes/Abilities/FeedAbilities.php:307
 msgid "Remove a bookmark"
@@ -461,7 +461,7 @@ msgstr "Retirer un favori"
 
 #: includes/Abilities/FeedAbilities.php:308
 msgid "Removes a post from the current member's bookmarks."
-msgstr "Retire un post des favoris du membre actuel."
+msgstr "Retire une publication des favoris du membre actuel."
 
 #: includes/Abilities/FeedAbilities.php:321
 msgid "List my bookmarks"
@@ -469,7 +469,7 @@ msgstr "Lister mes favoris"
 
 #: includes/Abilities/FeedAbilities.php:322
 msgid "Returns one page of the current member's bookmarked post IDs, newest first; with expand set to posts, the posts themselves."
-msgstr "Renvoie une page des ID de posts en favoris du membre actuel, du plus récent au plus ancien ; avec expand défini sur posts, les posts eux-mêmes."
+msgstr "Renvoie une page des ID de publications en favoris du membre actuel, du plus récent au plus ancien ; avec expand défini sur posts, les publications elles-mêmes."
 
 #: includes/Abilities/FeedAbilities.php:354
 msgid "List my notifications"
@@ -616,7 +616,7 @@ msgstr "Masquer un membre"
 
 #: includes/Abilities/MemberAbilities.php:285
 msgid "Hides a member's posts from the current user's feed without telling them."
-msgstr "Masque les posts d'un membre du fil de l'utilisateur actuel, sans le lui dire."
+msgstr "Masque les publications d'un membre du fil de l'utilisateur actuel, sans le lui dire."
 
 #: includes/Abilities/ModerationAbilities.php:32
 msgid "Community moderation"
@@ -668,7 +668,7 @@ msgstr "Supprimer le contenu signalé"
 
 #: includes/Abilities/ModerationAbilities.php:124
 msgid "Removes the post or comment a report points at and closes the report."
-msgstr "Supprime le post ou le commentaire visé par un signalement et clôt le signalement."
+msgstr "Supprime la publication ou le commentaire visé par un signalement et clôt le signalement."
 
 #: includes/Abilities/ModerationAbilities.php:137
 msgid "Suspend a member"
@@ -720,11 +720,11 @@ msgstr "Lire la vue d'ensemble de la communauté"
 
 #: includes/Abilities/ModerationAbilities.php:232
 msgid "Returns the numbers on the Community Admin overview: members (total, new today), active Spaces, posts today and yesterday, open and urgent reports, pending join requests."
-msgstr "Renvoie les chiffres de la vue d'ensemble de l'administration de la communauté : membres (total, nouveaux aujourd'hui), espaces actifs, posts d'aujourd'hui et d'hier, signalements ouverts et urgents, demandes d'adhésion en attente."
+msgstr "Renvoie les chiffres de la vue d'ensemble de l'administration de la communauté : membres (total, nouveaux aujourd'hui), espaces actifs, publications d'aujourd'hui et d'hier, signalements ouverts et urgents, demandes d'adhésion en attente."
 
 #: includes/Abilities/SpaceAbilities.php:29 includes/Admin/Spaces.php:159
 msgid "Community Spaces"
-msgstr "Spaces de la communauté"
+msgstr "Espaces de la communauté"
 
 #: includes/Abilities/SpaceAbilities.php:30
 msgid "Find, join and leave Spaces, and manage the members of Spaces you run."
@@ -768,7 +768,7 @@ msgstr "Rejoindre un espace"
 
 #: includes/Abilities/SpaceAbilities.php:143
 msgid "Joins an open Space, or sends a join request to a private one. A Space that needs a membership plan refuses until the member holds one."
-msgstr "Rejoint un espace ouvert, ou envoie une demande d'adhésion à un espace privé. Un espace qui exige une formule d'abonnement refuse tant que le membre n'en détient pas une."
+msgstr "Rejoint un espace ouvert, ou envoie une demande d'adhésion à un espace privé. Un espace qui exige un forfait d'abonnement refuse tant que le membre n'en détient pas un."
 
 #: includes/Abilities/SpaceAbilities.php:162
 msgid "Leave a Space"
@@ -1016,7 +1016,7 @@ msgstr "Contenu"
 #: templates/parts/search-result-section-spaces.php:147 assets/js/blocks.js:417
 #: assets/js/shell/extras.js:275
 msgid "Space"
-msgstr "Space"
+msgstr "Espace"
 
 #: includes/Admin/ActivityAdmin.php:266 includes/Admin/ActivityAdmin.php:326
 #: includes/Admin/AdminHub.php:90
@@ -1302,7 +1302,7 @@ msgstr "(pas de texte)"
 #: templates/parts/search-result-section-posts.php:145
 #: assets/js/shell/extras.js:273
 msgid "Post"
-msgstr "Post"
+msgstr "Publication"
 
 #: includes/Admin/ActivityAdmin.php:748
 #: includes/Bridges/WPMediaVerseBridge.php:877
@@ -1806,7 +1806,7 @@ msgstr "Espace : %s"
 #: includes/Admin/AnnouncementsAdmin.php:165
 #, php-format
 msgid "Space #%d"
-msgstr "Space #%d"
+msgstr "Espace #%d"
 
 #: includes/Admin/AnnouncementsAdmin.php:175 includes/Admin/Spaces.php:546
 #: includes/Admin/Spaces.php:735
@@ -2102,7 +2102,7 @@ msgstr "Quand quelqu'un ajoute ton média en favoris"
 #: includes/Admin/EmailEditor.php:190 includes/Admin/EmailLog.php:193
 #: includes/Notifications/NotificationMessageService.php:712
 msgid "Space invite"
-msgstr "Invitation au Space"
+msgstr "Invitation à l'espace"
 
 #: includes/Admin/EmailEditor.php:191
 msgid "When invited to join a space"
@@ -2121,7 +2121,7 @@ msgstr "Quand un membre demande à rejoindre ton espace"
 #: includes/Notifications/NotificationMessageService.php:732
 #: includes/Notifications/NotificationPrefCatalogue.php:221
 msgid "Space request approved"
-msgstr "Demande Space approuvée"
+msgstr "Demande d'espace approuvée"
 
 #: includes/Admin/EmailEditor.php:201
 msgid "When a space join request is approved"
@@ -2129,7 +2129,7 @@ msgstr "Quand une demande de rejoindre un espace est approuvée"
 
 #: includes/Admin/EmailEditor.php:205 includes/Admin/Settings.php:4017
 msgid "Space joined"
-msgstr "Space rejoint"
+msgstr "Espace rejoint"
 
 #: includes/Admin/EmailEditor.php:206
 msgid "When a member joins a space you own or moderate"
@@ -2151,7 +2151,7 @@ msgstr "Bonjour {{user_name}},\n\n{{actor_name}} a rejoint ton espace sur <stron
 #: includes/Notifications/NotificationMessageService.php:737
 #: includes/Notifications/NotificationPrefCatalogue.php:237
 msgid "Space request declined"
-msgstr "Demande Space refusée"
+msgstr "Demande d'espace refusée"
 
 #: includes/Admin/EmailEditor.php:214
 msgid "When a request to join a space is declined"
@@ -2187,7 +2187,7 @@ msgstr "Rattrape ce qui a été publié"
 
 #: includes/Admin/EmailEditor.php:226
 msgid "Hi {{user_name}},\n\n{{actor_name}} posted in a space you belong to on <strong>{{site_name}}</strong>.\n\n{{notification_message}}\n\n<a href=\"{{action_url}}\">Read the post →</a>"
-msgstr "Bonjour {{user_name}},\n\n{{actor_name}} a publié dans un espace dont tu fais partie sur <strong>{{site_name}}</strong>.\n\n{{notification_message}}\n\n<a href=\"{{action_url}}\">Lire le post →</a>"
+msgstr "Bonjour {{user_name}},\n\n{{actor_name}} a publié dans un espace dont tu fais partie sur <strong>{{site_name}}</strong>.\n\n{{notification_message}}\n\n<a href=\"{{action_url}}\">Lire la publication →</a>"
 
 #: includes/Admin/EmailEditor.php:229
 msgid "Space role changed"
@@ -2306,7 +2306,7 @@ msgstr "Quand une publication en attente de validation est approuvée"
 
 #: includes/Admin/EmailEditor.php:283
 msgid "Your post on {{site_name}} is now live"
-msgstr "Ton post sur {{site_name}} est maintenant en ligne"
+msgstr "Ta publication sur {{site_name}} est maintenant en ligne"
 
 #: includes/Admin/EmailEditor.php:284
 msgid "It passed review"
@@ -2314,7 +2314,7 @@ msgstr "Il a passé la vérification"
 
 #: includes/Admin/EmailEditor.php:285
 msgid "Hi {{user_name}},\n\nYour post on <strong>{{site_name}}</strong> has been approved and is now visible to the community.\n\n<a href=\"{{action_url}}\">View your post →</a>"
-msgstr "Bonjour {{user_name}},\n\nTon post sur <strong>{{site_name}}</strong> a été approuvé et est maintenant visible par la communauté.\n\n<a href=\"{{action_url}}\">Voir ton post →</a>"
+msgstr "Bonjour {{user_name}},\n\nTa publication sur <strong>{{site_name}}</strong> a été approuvée et est maintenant visible par la communauté.\n\n<a href=\"{{action_url}}\">Voir ta publication →</a>"
 
 #: includes/Admin/EmailEditor.php:288
 #: includes/Notifications/NotificationMessageService.php:827
@@ -2328,15 +2328,15 @@ msgstr "Quand une publication en attente de validation est rejetée"
 
 #: includes/Admin/EmailEditor.php:291
 msgid "About your recent post on {{site_name}}"
-msgstr "À propos de ton post récent sur {{site_name}}"
+msgstr "À propos de ta publication récente sur {{site_name}}"
 
 #: includes/Admin/EmailEditor.php:292
 msgid "Your post was not published"
-msgstr "Ton post n'a pas été publié"
+msgstr "Ta publication n'a pas été publiée"
 
 #: includes/Admin/EmailEditor.php:293
 msgid "Hi {{user_name}},\n\nYour recent post on <strong>{{site_name}}</strong> was not approved for publication.\n\n{{notification_message}}\n\n<a href=\"{{action_url}}\">Review our guidelines →</a>"
-msgstr "Bonjour {{user_name}},\n\nTon post récent sur <strong>{{site_name}}</strong> n'a pas été approuvé pour publication.\n\n{{notification_message}}\n\n<a href=\"{{action_url}}\">Relire nos règles →</a>"
+msgstr "Bonjour {{user_name}},\n\nTa publication récente sur <strong>{{site_name}}</strong> n'a pas été approuvée pour publication.\n\n{{notification_message}}\n\n<a href=\"{{action_url}}\">Relire nos règles →</a>"
 
 #: includes/Admin/EmailEditor.php:296 includes/Admin/EmailLog.php:201
 #: includes/Core/AssetService.php:2102
@@ -2356,7 +2356,7 @@ msgstr "Un contenu de ta part a été supprimé de {{site_name}}"
 
 #: includes/Admin/EmailEditor.php:300
 msgid "A moderator removed one of your posts"
-msgstr "Un modérateur a supprimé l'un de tes posts"
+msgstr "Un modérateur a supprimé l'une de tes publications"
 
 #: includes/Admin/EmailEditor.php:301
 msgid "Hi {{user_name}},\n\nA moderator has removed content you posted on <strong>{{site_name}}</strong>.\n\n{{notification_message}}\n\n<a href=\"{{action_url}}\">Review our guidelines →</a>"
@@ -2699,7 +2699,7 @@ msgstr "Nouveau commentaire"
 #: includes/Admin/EmailLog.php:194
 #: includes/Notifications/NotificationMessageService.php:717
 msgid "Space join request"
-msgstr "Demande de rejoindre Space"
+msgstr "Demande de rejoindre l'espace"
 
 #: includes/Admin/EmailLog.php:196 includes/Admin/Settings.php:4008
 msgid "Member unsuspended"
@@ -3191,7 +3191,7 @@ msgstr "Montre %s dans la navigation"
 #: includes/Admin/IntegrationControlsAdmin.php:295
 #, php-format
 msgid "Post %s events to the activity feed"
-msgstr "Publie les événements %s dans le flux d'activité"
+msgstr "Publie les événements %s dans le fil d'actualité"
 
 #. translators: %s: integration name.
 #: includes/Admin/IntegrationControlsAdmin.php:297
@@ -5181,7 +5181,7 @@ msgstr "Créer un groupe"
 
 #: includes/Admin/ModerationQueue.php:78
 msgid "Posts held for approval. Approve them to publish, or reject to remove."
-msgstr "Posts en attente d'approbation. Approuvez-les pour les publier, ou rejetez-les pour les supprimer."
+msgstr "Publications en attente d'approbation. Approuvez-les pour les publier, ou rejetez-les pour les supprimer."
 
 #: includes/Admin/ModerationQueue.php:87 templates/community-admin.php:353
 #: templates/community-admin.php:929 templates/spaces/moderation.php:216
@@ -5283,11 +5283,11 @@ msgstr "Plus signalé"
 
 #: includes/Admin/ModerationQueue.php:378
 msgid "Posts awaiting approval"
-msgstr "Posts en attente d'approbation"
+msgstr "Publications en attente d'approbation"
 
 #: includes/Admin/ModerationQueue.php:389
 msgid "Posts are not held for approval"
-msgstr "Les posts ne sont pas soumis à approbation"
+msgstr "Les publications ne sont pas soumises à approbation"
 
 #: includes/Admin/ModerationQueue.php:390
 msgid "Nothing waiting"
@@ -5295,11 +5295,11 @@ msgstr "Rien en attente"
 
 #: includes/Admin/ModerationQueue.php:392
 msgid "Posts go live as soon as they are written. Reported content is handled under Reports."
-msgstr "Les posts sont publiés dès qu'ils sont écrits. Les contenus signalés sont traités sous Signalements."
+msgstr "Les publications sont publiées dès qu'elles sont écrites. Les contenus signalés sont traités sous Signalements."
 
 #: includes/Admin/ModerationQueue.php:393
 msgid "All held posts have been reviewed."
-msgstr "Tous les posts retenus ont été examinés."
+msgstr "Toutes les publications retenues ont été examinés."
 
 #: includes/Admin/ModerationQueue.php:403
 msgid "Held"
@@ -5316,11 +5316,11 @@ msgstr "Inconnu"
 
 #: includes/Admin/ModerationQueue.php:461
 msgid "Main feed"
-msgstr "Flux principal"
+msgstr "Fil d'actualité principal"
 
 #: includes/Admin/ModerationQueue.php:484
 msgid "Reject and delete this post?"
-msgstr "Rejeter et supprimer ce post ?"
+msgstr "Rejeter et supprimer cette publication ?"
 
 #. translators: %s: display name of the person who wrote or uploaded it.
 #: includes/Admin/ModerationQueue.php:542
@@ -5518,7 +5518,7 @@ msgstr "Choisir d'approuver ou de refuser."
 
 #: includes/Admin/ModerationQueue.php:1367
 msgid "Could not update that post. It may already have been handled."
-msgstr "Impossible de mettre à jour ce post. Il a peut-être déjà été traité."
+msgstr "Impossible de mettre à jour cette publication. Elle a peut-être déjà été traitée."
 
 #: includes/Admin/ModerationQueue.php:1429 templates/partials/post-card.php:467
 #: templates/parts/moderation-cw-control.php:33
@@ -5722,11 +5722,11 @@ msgstr "Champs de profil et bio"
 
 #: includes/Admin/NavManager.php:802
 msgid "The member's scheduled posts (shown to them only)"
-msgstr "Les posts programmés du membre (visibles de lui seul)"
+msgstr "Les publications programmées du membre (visibles de lui seul)"
 
 #: includes/Admin/NavManager.php:803
 msgid "The member's posts awaiting review (shown to them only)"
-msgstr "Les posts du membre en attente de relecture (visibles de lui seul)"
+msgstr "Les publications du membre en attente de relecture (visibles de lui seul)"
 
 #: includes/Admin/NavManager.php:804
 msgid "The member's own documents (shown to them only)"
@@ -5846,7 +5846,7 @@ msgstr "Membres de cet espace"
 #: includes/Admin/NavManager.php:1017 includes/Nav/Providers/SpaceNav.php:248
 #: includes/Sidebar/Providers/SpaceSidebarProvider.php:197
 msgid "Sub-spaces"
-msgstr "Sous-Spaces"
+msgstr "Sous-espaces"
 
 #: includes/Admin/NavManager.php:1020
 msgid "Spaces nested inside this space"
@@ -6533,7 +6533,7 @@ msgstr "Les changements de rôle depuis des services externes sont désormais d�
 
 #: includes/Admin/Settings.php:94
 msgid "A connected service has changed member roles on this site before. For safety this now needs your permission. Plans, abilities and credits are not affected."
-msgstr "Un service connecté a déjà modifié les rôles des membres sur ce site. Par sécurité, cela nécessite désormais ton autorisation. Les offres, capacités et crédits ne sont pas affectés."
+msgstr "Un service connecté a déjà modifié les rôles des membres sur ce site. Par sécurité, cela nécessite désormais ton autorisation. Les forfaits, capacités et crédits ne sont pas affectés."
 
 #: includes/Admin/Settings.php:95
 msgid "Review the Webhooks settings"
@@ -6558,7 +6558,7 @@ msgstr "Inscription & Connexion"
 
 #: includes/Admin/Settings.php:143 templates/spaces/settings.php:810
 msgid "Space settings"
-msgstr "Paramètres de Space"
+msgstr "Paramètres de l'espace"
 
 #: includes/Admin/Settings.php:146
 msgid "Controls"
@@ -6716,7 +6716,7 @@ msgstr "Analyses du site + par espace avec export CSV"
 
 #: includes/Admin/Settings.php:597
 msgid "Private/gated spaces, post approval, paywall, membership plans"
-msgstr "Espaces privés ou sur invitation, validation des publications, accès payant, formules d'adhésion"
+msgstr "Espaces privés ou sur invitation, validation des publications, accès payant, forfaits d'adhésion"
 
 #: includes/Admin/Settings.php:598
 msgid "Advanced profile fields + custom member labels"
@@ -6826,7 +6826,7 @@ msgstr "Rien : noindex sur toutes les pages de la communauté"
 
 #: includes/Admin/Settings.php:892
 msgid "Controls the robots meta tag on BuddyNext front-end pages. Profiles and spaces always respect their own privacy settings regardless of this setting."
-msgstr "Contrôle la balise meta robots sur les pages front-end de BuddyNext. Les profils et les Spaces respectent toujours leurs propres paramètres de confidentialité indépendamment de ce paramètre."
+msgstr "Contrôle la balise meta robots sur les pages front-end de BuddyNext. Les profils et les espaces respectent toujours leurs propres paramètres de confidentialité indépendamment de ce paramètre."
 
 #: includes/Admin/Settings.php:899
 msgid "Cookie consent"
@@ -6972,7 +6972,7 @@ msgstr "Ouvrir une page média dédiée"
 
 #: includes/Admin/Settings.php:1093
 msgid "Members post media as activity updates. \"Open the activity\" keeps every media link inside the feed: its /media/ page redirects to the post it was shared in, so media is not exposed as a separate public URL. \"Open a dedicated media page\" keeps a standalone page per item, for gallery-style sites."
-msgstr "Les membres partagent des médias en tant que mises à jour d'activité. \"Ouvrir l'activité\" garde chaque lien média à l'intérieur du fil : sa page /media/ redirige vers le post dans lequel il a été partagé, donc les médias ne sont pas exposés en tant qu'URL publique distincte. \"Ouvrir une page média dédiée\" conserve une page autonome par élément, pour les sites de galerie."
+msgstr "Les membres partagent des médias en tant que mises à jour d'activité. \"Ouvrir l'activité\" garde chaque lien média à l'intérieur du fil : sa page /media/ redirige vers la publication dans laquelle il a été partagé, donc les médias ne sont pas exposés en tant qu'URL publique distincte. \"Ouvrir une page média dédiée\" conserve une page autonome par élément, pour les sites de galerie."
 
 #: includes/Admin/Settings.php:1095
 msgid "Needs MediaVerse. Activate it to choose how media links open."
@@ -7000,11 +7000,11 @@ msgstr "Combien de cartes de membres par ligne sur le bureau. Une valeur fixe li
 
 #: includes/Admin/Settings.php:1152
 msgid "Space directory columns (desktop)"
-msgstr "Colonnes du répertoire Space (bureau)"
+msgstr "Colonnes du répertoire des espaces (bureau)"
 
 #: includes/Admin/Settings.php:1156
 msgid "How many space cards per row on desktop in the Spaces directory. A fixed value caps the row and still steps down on tablet and mobile; Auto fits as many as the width allows."
-msgstr "Combien de cartes Space par ligne sur le bureau dans le répertoire Space. Une valeur fixe limite la ligne et passe quand même à moins de colonnes sur tablette et mobile ; Auto en place autant que la largeur le permet."
+msgstr "Combien de cartes d'espace par ligne sur le bureau dans le répertoire des espaces. Une valeur fixe limite la ligne et passe quand même à moins de colonnes sur tablette et mobile ; Auto en place autant que la largeur le permet."
 
 #: includes/Admin/Settings.php:1163 templates/shell/hub-shell.php:125
 msgid "Community menu"
@@ -7037,7 +7037,7 @@ msgstr "La barre de navigation inférieure sur les pages du hub mobile. Désacti
 #: includes/Admin/Settings.php:1206 includes/Core/PageRouter.php:1313
 #: assets/js/blocks.js:529
 msgid "Activity Feed"
-msgstr "Flux d'activité"
+msgstr "Fil d'actualité"
 
 #: includes/Admin/Settings.php:1212
 msgid "Default post visibility"
@@ -7069,7 +7069,7 @@ msgstr "Afficher l'indicateur de nouvelles publications"
 
 #: includes/Admin/Settings.php:1247
 msgid "Show a \"new posts\" pill on the activity feed when fresh posts arrive. While the feed tab is open it checks for new posts about once a minute (paused when the tab is hidden); turn this off to stop those background checks entirely. Developers can tune the cadence with the buddynext_feed_new_count_interval filter."
-msgstr "Affiche une pilule « nouvelles publications » sur le flux d'activité lorsque de nouvelles publications arrivent. Lorsque l'onglet du flux est ouvert, il vérifie les nouvelles publications environ une fois par minute (suspendu lorsque l'onglet est masqué) ; désactive cela pour arrêter complètement ces vérifications en arrière-plan. Les développeurs peuvent ajuster le rythme avec le filtre buddynext_feed_new_count_interval."
+msgstr "Affiche une pilule « nouvelles publications » sur le fil d'actualité lorsque de nouvelles publications arrivent. Lorsque l'onglet du fil d'actualité est ouvert, il vérifie les nouvelles publications environ une fois par minute (suspendu lorsque l'onglet est masqué) ; désactive cela pour arrêter complètement ces vérifications en arrière-plan. Les développeurs peuvent ajuster le rythme avec le filtre buddynext_feed_new_count_interval."
 
 #: includes/Admin/Settings.php:1254
 msgid "Close the edit window after a while"
@@ -7138,7 +7138,7 @@ msgstr "Défini dans MediaVerse : %s. Les membres peuvent choisir ce niveau ou u
 
 #: includes/Admin/Settings.php:1385
 msgid "Who can create spaces"
-msgstr "Qui peut créer des Space"
+msgstr "Qui peut créer des espaces"
 
 #: includes/Admin/Settings.php:1386
 msgid "Set under Members > Roles & Capabilities."
@@ -7166,7 +7166,7 @@ msgstr "Limiter le nombre d'espaces qu'un membre peut créer"
 
 #: includes/Admin/Settings.php:1461
 msgid "Max spaces per member"
-msgstr "Nombre maximum de Space par membre"
+msgstr "Nombre maximum d'espaces par membre"
 
 #: includes/Admin/Settings.php:1463
 msgid "Maximum number of spaces a single member can create. Admins are exempt."
@@ -7174,11 +7174,11 @@ msgstr "Nombre maximal d'espaces qu'un membre peut créer. Les administrateurs s
 
 #: includes/Admin/Settings.php:1470
 msgid "Allow sub-spaces"
-msgstr "Permettre les sous-Space"
+msgstr "Permettre les sous-espaces"
 
 #: includes/Admin/Settings.php:1473
 msgid "Let space owners create spaces nested inside their own. Turn off to keep every space top-level."
-msgstr "Permettre aux propriétaires de Space de créer des Space imbriqués dans les leurs. Désactive pour garder chaque Space au niveau supérieur."
+msgstr "Permettre aux propriétaires d'espace de créer des espaces imbriqués dans les leurs. Désactive pour garder chaque espace au niveau supérieur."
 
 #: includes/Admin/Settings.php:1481
 msgid "Cap sub-spaces per space"
@@ -7186,7 +7186,7 @@ msgstr "Limiter les sous-espaces par espace"
 
 #: includes/Admin/Settings.php:1482
 msgid "Max sub-spaces per space"
-msgstr "Nombre maximum de sous-Space par Space"
+msgstr "Nombre maximum de sous-espaces par espace"
 
 #: includes/Admin/Settings.php:1484
 msgid "Maximum number of sub-spaces a space owner can create inside their space. Applies only while Allow sub-spaces is on."
@@ -7194,23 +7194,23 @@ msgstr "Nombre maximal de sous-espaces qu'un propriétaire d'espace peut créer 
 
 #: includes/Admin/Settings.php:1491
 msgid "New-space defaults"
-msgstr "Valeurs par défaut du nouveau Space"
+msgstr "Valeurs par défaut du nouvel espace"
 
 #: includes/Admin/Settings.php:1497
 msgid "Default visibility for new spaces"
-msgstr "Visibilité par défaut pour les nouveaux Space"
+msgstr "Visibilité par défaut pour les nouveaux espaces"
 
 #: includes/Admin/Settings.php:1506
 msgid "The visibility a space starts with when created. Owners can still change it per space."
-msgstr "La visibilité avec laquelle un Space commence lorsqu'il est créé. Les propriétaires peuvent toujours la modifier par Space."
+msgstr "La visibilité avec laquelle un espace commence lorsqu'il est créé. Les propriétaires peuvent toujours la modifier par espace."
 
 #: includes/Admin/Settings.php:1513
 msgid "Default category for new spaces"
-msgstr "Catégorie par défaut pour les nouveaux Space"
+msgstr "Catégorie par défaut pour les nouveaux espaces"
 
 #: includes/Admin/Settings.php:1526
 msgid "New spaces without a chosen category are filed here. Manage the list under Spaces → Directory → Categories."
-msgstr "Les nouveaux Space sans catégorie choisie sont classés ici. Gérer la liste sous Space → Répertoire → Catégories."
+msgstr "Les nouveaux espaces sans catégorie choisie sont classés ici. Gérer la liste sous Espace → Répertoire → Catégories."
 
 #: includes/Admin/Settings.php:1560
 msgid "Auto-moderation thresholds"
@@ -7392,11 +7392,11 @@ msgstr "Notifier les membres par défaut lorsqu'ils sont mentionnés."
 #: includes/Admin/Settings.php:1785
 #: includes/Notifications/NotificationMessageService.php:707
 msgid "New space member"
-msgstr "Nouveau membre du Space"
+msgstr "Nouveau membre de l'espace"
 
 #: includes/Admin/Settings.php:1787
 msgid "Notify space owners by default when someone joins their space."
-msgstr "Notifier les propriétaires de Space par défaut quand quelqu'un rejoint leur Space."
+msgstr "Notifier les propriétaires d'espace par défaut quand quelqu'un rejoint leur espace."
 
 #: includes/Admin/Settings.php:1794
 msgid "Email digest"
@@ -7688,7 +7688,7 @@ msgstr "Après la connexion"
 
 #: includes/Admin/Settings.php:2203
 msgid "Where members go after logging in: a page on your site, for example /spaces/, or a full address. Leave empty for the activity feed. A member who was sent to log in from a specific page, such as a Space, a post or a profile, goes back to that page instead; from the home page or a main directory they come here."
-msgstr "Où vont les membres après leur connexion : une page de votre site, par exemple /spaces/, ou une adresse complète. Laissez vide pour le fil d'activité. Un membre renvoyé vers la connexion depuis une page précise, comme un espace, un post ou un profil, retourne à cette page ; depuis la page d'accueil ou un annuaire principal, il arrive ici."
+msgstr "Où vont les membres après leur connexion : une page de votre site, par exemple /spaces/, ou une adresse complète. Laissez vide pour le fil d'activité. Un membre renvoyé vers la connexion depuis une page précise, comme un espace, une publication ou un profil, retourne à cette page ; depuis la page d'accueil ou un annuaire principal, il arrive ici."
 
 #: includes/Admin/Settings.php:2212
 msgid "After logout"
@@ -7704,7 +7704,7 @@ msgstr "Après l'intégration"
 
 #: includes/Admin/Settings.php:2223
 msgid "Where new members go after onboarding: a page on your site, for example /spaces/, or a full address. Leave empty for the activity feed. A member who signed up from a specific page, such as a Space, a post or a profile, goes back to that page instead; from the home page or a main directory they come here. A pending Space invite comes first."
-msgstr "Où vont les nouveaux membres après l'accueil : une page de votre site, par exemple /spaces/, ou une adresse complète. Laissez vide pour le fil d'activité. Un membre inscrit depuis une page précise, comme un espace, un post ou un profil, retourne à cette page ; depuis la page d'accueil ou un annuaire principal, il arrive ici. Une invitation à un espace en attente passe en premier."
+msgstr "Où vont les nouveaux membres après l'accueil : une page de votre site, par exemple /spaces/, ou une adresse complète. Laissez vide pour le fil d'activité. Un membre inscrit depuis une page précise, comme un espace, une publication ou un profil, retourne à cette page ; depuis la page d'accueil ou un annuaire principal, il arrive ici. Une invitation à un espace en attente passe en premier."
 
 #: includes/Admin/Settings.php:2230 includes/Admin/Settings.php:2239
 #: includes/Admin/Settings.php:3248
@@ -7745,7 +7745,7 @@ msgstr "Autoriser les changements de rôle depuis l'extérieur"
 
 #: includes/Admin/Settings.php:2298 includes/Admin/Settings.php:3742
 msgid "Off by default. When on, a signed request can set a member to community admin, moderator or member. Leave it off unless a service you run needs it: your shared secret authorises every action, and this is the most powerful one. Plans, abilities and credits work either way."
-msgstr "Désactivé par défaut. Lorsqu'il est activé, une requête signée peut attribuer à un membre le rôle d'administrateur de la communauté, de modérateur ou de membre. Laisse-le désactivé sauf si un service que tu exploites en a besoin : ton secret partagé autorise chaque action, et c'est la plus puissante. Les offres, capacités et crédits fonctionnent dans les deux cas."
+msgstr "Désactivé par défaut. Lorsqu'il est activé, une requête signée peut attribuer à un membre le rôle d'administrateur de la communauté, de modérateur ou de membre. Laisse-le désactivé sauf si un service que tu exploites en a besoin : ton secret partagé autorise chaque action, et c'est la plus puissante. Les forfaits, capacités et crédits fonctionnent dans les deux cas."
 
 #: includes/Admin/Settings.php:2306 includes/Admin/Settings.php:3748
 msgid "Create an account for a new buyer"
@@ -7753,7 +7753,7 @@ msgstr "Créer un compte pour un nouvel acheteur"
 
 #: includes/Admin/Settings.php:2307 includes/Admin/Settings.php:3749
 msgid "Off by default. When on, a signed request that gives a plan, an ability or credits to an email address with no account creates the member (as a new member, never an administrator) and emails them a link to set their password. Use it when you take payment in another tool and connect it with Make or Zapier. Accounts are only created from requests signed with your secret."
-msgstr "Désactivé par défaut. Lorsqu'il est activé, une requête signée qui attribue une offre, une capacité ou des crédits à une adresse e-mail sans compte crée le membre (toujours comme nouveau membre, jamais comme administrateur) et lui envoie un e-mail avec un lien pour définir son mot de passe. Utilise-le si tu encaisses le paiement dans un autre outil et que tu le relies à Make ou Zapier. Les comptes ne sont créés qu'à partir de requêtes signées avec ton secret."
+msgstr "Désactivé par défaut. Lorsqu'il est activé, une requête signée qui attribue un forfait, une capacité ou des crédits à une adresse e-mail sans compte crée le membre (toujours comme nouveau membre, jamais comme administrateur) et lui envoie un e-mail avec un lien pour définir son mot de passe. Utilise-le si tu encaisses le paiement dans un autre outil et que tu le relies à Make ou Zapier. Les comptes ne sont créés qu'à partir de requêtes signées avec ton secret."
 
 #: includes/Admin/Settings.php:2501
 msgid "The pasted Apple .p8 private key could not be read, so the previous key was kept. Paste the full file contents, including the BEGIN and END lines."
@@ -7903,7 +7903,7 @@ msgstr "Une image de bannière pleine largeur derrière le panneau. Choisis-en u
 
 #: includes/Admin/Settings.php:3082
 msgid "Shown under \"Join the community\" on the sign-up form. Reword it if joining your community is not free - for example when you only sell paid plans."
-msgstr "Affiché sous « Rejoindre la communauté » dans le formulaire d’inscription. Reformule-le si l’adhésion à ta communauté n’est pas gratuite, par exemple si tu ne proposes que des offres payantes."
+msgstr "Affiché sous « Rejoindre la communauté » dans le formulaire d’inscription. Reformule-le si l’adhésion à ta communauté n’est pas gratuite, par exemple si tu ne proposes que des forfaits payants."
 
 #: includes/Admin/Settings.php:3102
 msgid "Linked from the \"I agree to the Terms of Service\" line on the sign-up form. First create a page (Pages → Add New) with your terms, then choose it here: no code, no URL to paste. Leave as None to show the wording without a link."
@@ -8198,7 +8198,7 @@ msgstr "Envoie le JSON ici en POST. Signe « {timestamp} . {body} » avec HMAC-S
 
 #: includes/Admin/Settings.php:3777
 msgid "Example: give a plan after a payment"
-msgstr "Exemple : attribuer une formule après un paiement"
+msgstr "Exemple : attribuer un forfait après un paiement"
 
 #: includes/Admin/Settings.php:3780
 msgid "Copy example"
@@ -8206,7 +8206,7 @@ msgstr "Copier l'exemple"
 
 #: includes/Admin/Settings.php:3782
 msgid "Use extend_plan with a new expires_at when a renewal is paid, and cancel_plan when the buyer cancels (access lasts to the end of the period; send \"at_period_end\": false to end it now). reference, amount and currency are kept on the member's plan so you can match the payment; they are not counted as revenue. Plans need BuddyNext Pro."
-msgstr "Utilise extend_plan avec une nouvelle valeur de expires_at lorsqu'un renouvellement est payé, et cancel_plan lorsque l'acheteur annule (l'accès reste actif jusqu'à la fin de la période ; envoie \"at_period_end\": false pour y mettre fin immédiatement). reference, amount et currency sont conservés dans la formule du membre afin que tu puisses faire correspondre le paiement ; ils ne sont pas comptés comme revenus. Les formules nécessitent BuddyNext Pro."
+msgstr "Utilise extend_plan avec une nouvelle valeur de expires_at lorsqu'un renouvellement est payé, et cancel_plan lorsque l'acheteur annule (l'accès reste actif jusqu'à la fin de la période ; envoie \"at_period_end\": false pour y mettre fin immédiatement). reference, amount et currency sont conservés dans le forfait du membre afin que tu puisses faire correspondre le paiement ; ils ne sont pas comptés comme revenus. Les forfaits nécessitent BuddyNext Pro."
 
 #: includes/Admin/Settings.php:3789
 msgid "Recent requests"
@@ -8324,7 +8324,7 @@ msgstr "Nouveau suivi"
 
 #: includes/Admin/Settings.php:4018
 msgid "Space left"
-msgstr "Space quitté"
+msgstr "Espace quitté"
 
 #: includes/Admin/Settings.php:4033
 msgid "New endpoint URL"
@@ -8477,7 +8477,7 @@ msgstr "Offre aux membres un lieu où se retrouver. Crée un espace depuis l’i
 #: templates/spaces/directory.php:250 templates/spaces/directory.php:586
 #: templates/spaces/directory.php:707
 msgid "Create a space"
-msgstr "Créer un Space"
+msgstr "Créer un espace"
 
 #: includes/Admin/SetupChecklist.php:291
 msgid "Feature spaces for new members"
@@ -8732,11 +8732,11 @@ msgstr "Annuaire des espaces"
 
 #: includes/Admin/Spaces.php:80 includes/Admin/Spaces.php:168
 msgid "Manage all spaces and categories."
-msgstr "Gérer tous les Spaces et catégories."
+msgstr "Gérer tous les espaces et catégories."
 
 #: includes/Admin/Spaces.php:202
 msgid "Spaces admin sections"
-msgstr "Sections d'administration des Spaces"
+msgstr "Sections d'administration des espaces"
 
 #: includes/Admin/Spaces.php:207 includes/Admin/Spaces.php:846
 msgid "Categories"
@@ -8744,15 +8744,15 @@ msgstr "Catégories"
 
 #: includes/Admin/Spaces.php:251
 msgid "Space deleted successfully."
-msgstr "Space supprimé avec succès."
+msgstr "Espace supprimé avec succès."
 
 #: includes/Admin/Spaces.php:266 includes/Core/AssetService.php:1629
 msgid "Space archived."
-msgstr "Space archivé."
+msgstr "Espace archivé."
 
 #: includes/Admin/Spaces.php:268
 msgid "Space unarchived."
-msgstr "Space désarchivé."
+msgstr "Espace désarchivé."
 
 #: includes/Admin/Spaces.php:282
 msgid "Owner changed."
@@ -8842,19 +8842,19 @@ msgstr "Ajouter un espace par son nom…"
 
 #: includes/Admin/Spaces.php:436 templates/spaces/directory.php:318
 msgid "Search spaces"
-msgstr "Rechercher des Spaces"
+msgstr "Rechercher des espaces"
 
 #: includes/Admin/Spaces.php:443 templates/spaces/directory.php:317
 msgid "Search spaces…"
-msgstr "Rechercher des Spaces…"
+msgstr "Rechercher des espaces…"
 
 #: includes/Admin/Spaces.php:447
 msgid "Filter spaces by visibility"
-msgstr "Filtrer les Spaces par visibilité"
+msgstr "Filtrer les espaces par visibilité"
 
 #: includes/Admin/Spaces.php:515 templates/spaces/directory.php:423
 msgid "Sort spaces"
-msgstr "Trier les Spaces"
+msgstr "Trier les espaces"
 
 #: includes/Admin/Spaces.php:519 templates/spaces/directory.php:236
 #: assets/js/blocks.js:368 assets/js/blocks.js:384
@@ -8863,7 +8863,7 @@ msgstr "Plus récent"
 
 #: includes/Admin/Spaces.php:556
 msgid "Select all spaces"
-msgstr "Sélectionner tous les Spaces"
+msgstr "Sélectionner tous les espaces"
 
 #: includes/Admin/Spaces.php:561 includes/Admin/Spaces.php:666
 msgid "Join requests"
@@ -8894,7 +8894,7 @@ msgstr "Archivé"
 #: includes/Admin/Spaces.php:617
 #, php-format
 msgid "Sub-space of %s"
-msgstr "Sub-Space de %s"
+msgstr "Sous-espace de %s"
 
 #. translators: %s: owner profile link
 #: includes/Admin/Spaces.php:630
@@ -8940,7 +8940,7 @@ msgstr "Terminer la suppression"
 
 #: includes/Admin/Spaces.php:791
 msgid "Spaces pagination"
-msgstr "Pagination des Spaces"
+msgstr "Pagination des espaces"
 
 #: includes/Admin/Spaces.php:829
 msgid "Category saved."
@@ -8971,7 +8971,7 @@ msgstr "Crée-en une ci-dessous."
 
 #: includes/Admin/Spaces.php:911
 msgid "Delete this category? Spaces using it will be uncategorised."
-msgstr "Supprimer cette catégorie ? Les Spaces l'utilisant seront sans catégorie."
+msgstr "Supprimer cette catégorie ? Les espaces l'utilisant seront sans catégorie."
 
 #: includes/Admin/Spaces.php:912
 msgid "Delete category?"
@@ -9011,7 +9011,7 @@ msgstr "Emplacement où les membres peuvent choisir cette catégorie lorsqu'ils 
 
 #: includes/Admin/Spaces.php:959
 msgid "Show in the spaces directory"
-msgstr "Afficher dans l'annuaire des Spaces"
+msgstr "Afficher dans l'annuaire des espaces"
 
 #: includes/Admin/Spaces.php:960
 msgid "Also offered as an interest members can pick during onboarding and on their profile, unless it is for subspaces only."
@@ -9294,7 +9294,7 @@ msgstr "Recalcule les décomptes mis en cache qui peuvent dériver après les im
 
 #: includes/Admin/ToolsTab.php:373
 msgid "Recount space members"
-msgstr "Recompter les membres du Space"
+msgstr "Recompter les membres de l'espace"
 
 #: includes/Admin/ToolsTab.php:374
 msgid "Recount follow counts"
@@ -9416,13 +9416,13 @@ msgstr "Supprimer toutes les données de BuddyNext lors de la désinstallation d
 
 #: includes/Admin/ToolsTab.php:559
 msgid "Default is off: a delete keeps your spaces, posts, members and settings so a reinstall restores everything. When on, deleting BuddyNext removes every community table, setting and member preference, and the pages BuddyNext created (Activity, Members, Spaces and the other community pages). BuddyNext Pro follows the same choice when you delete it. Financial records (invoices and subscriptions) are always kept."
-msgstr "Désactivé par défaut : une suppression conserve vos espaces, posts, membres et réglages, donc une réinstallation restaure tout. Activé, la suppression de BuddyNext efface chaque table de la communauté, chaque réglage et préférence de membre, ainsi que les pages créées par BuddyNext (Activité, Membres, Espaces et les autres pages de la communauté). BuddyNext Pro suit le même choix quand vous le supprimez. Les données financières (factures et abonnements) sont toujours conservées."
+msgstr "Désactivé par défaut : une suppression conserve vos espaces, publications, membres et réglages, donc une réinstallation restaure tout. Activé, la suppression de BuddyNext efface chaque table de la communauté, chaque réglage et préférence de membre, ainsi que les pages créées par BuddyNext (Activité, Membres, Espaces et les autres pages de la communauté). BuddyNext Pro suit le même choix quand vous le supprimez. Les données financières (factures et abonnements) sont toujours conservées."
 
 #. translators: %s: the site's uploads folder path, e.g. wp-content/uploads
 #: includes/Admin/ToolsTab.php:565
 #, php-format
 msgid "Uploaded files are never deleted: avatars and covers stay in %s (the bn-avatars, bn-covers, bn-space-avatars and bn-space-covers folders) and photos shared in posts stay where they were uploaded (the Media Library, or MediaVerse when it handles your media), so you can remove them yourself."
-msgstr "Les fichiers envoyés ne sont jamais supprimés : les avatars et couvertures restent dans %s (les dossiers bn-avatars, bn-covers, bn-space-avatars et bn-space-covers) et les photos partagées dans les posts restent là où elles ont été envoyées (la médiathèque, ou MediaVerse quand il gère vos médias), vous pouvez donc les supprimer vous-même."
+msgstr "Les fichiers envoyés ne sont jamais supprimés : les avatars et couvertures restent dans %s (les dossiers bn-avatars, bn-covers, bn-space-avatars et bn-space-covers) et les photos partagées dans les publications restent là où elles ont été envoyées (la médiathèque, ou MediaVerse quand il gère vos médias), vous pouvez donc les supprimer vous-même."
 
 #: includes/Admin/ToolsTab.php:570
 msgid "This cannot be undone. Take a database backup before you delete the plugin with this on."
@@ -9440,7 +9440,7 @@ msgstr "Pour activer la suppression des données, saisissez %s"
 
 #: includes/Admin/ToolsTab.php:590
 msgid "Deleting BuddyNext will then permanently remove your members' community data (profiles, follows, connections, preferences), every space, post, comment and reaction, all BuddyNext settings, and the community pages BuddyNext created. Kept: uploaded files (avatars, covers and post photos) and financial records (invoices and subscriptions)."
-msgstr "La suppression de BuddyNext effacera alors définitivement les données communautaires de vos membres (profils, abonnements, connexions, préférences), chaque espace, post, commentaire et réaction, tous les réglages BuddyNext et les pages de la communauté créées par BuddyNext. Conservés : les fichiers envoyés (avatars, couvertures et photos de posts) et les données financières (factures et abonnements)."
+msgstr "La suppression de BuddyNext effacera alors définitivement les données communautaires de vos membres (profils, abonnements, connexions, préférences), chaque espace, publication, commentaire et réaction, tous les réglages BuddyNext et les pages de la communauté créées par BuddyNext. Conservés : les fichiers envoyés (avatars, couvertures et photos de publications) et les données financières (factures et abonnements)."
 
 #: includes/Admin/ToolsTab.php:591
 msgid "Delete all community data on uninstall?"
@@ -10502,7 +10502,7 @@ msgstr "Accueil communautaire"
 
 #: includes/Blocks/BlockRegistrar.php:336
 msgid "Activity feed with space directory sidebar."
-msgstr "Flux d'activité avec barre latérale de répertoire d'espaces."
+msgstr "Fil d'actualité avec barre latérale de répertoire d'espaces."
 
 #: includes/Blocks/BlockRegistrar.php:345
 msgid "Member Profile"
@@ -10731,7 +10731,7 @@ msgstr "Cette discussion suit son Espace. Modifie qui peut la voir ou la rejoind
 #: includes/Bridges/JetonomyBridge.php:3236
 #, php-format
 msgid "This discussion follows its Space and cannot be opened up here. Update Jetonomy to %s or newer."
-msgstr "Cette discussion suit son Space et ne peut pas être ouverte ici. Mets Jetonomy à jour vers la version %s ou plus récente."
+msgstr "Cette discussion suit son espace et ne peut pas être ouverte ici. Mets Jetonomy à jour vers la version %s ou plus récente."
 
 #: includes/Bridges/JetonomyBridge.php:3277
 msgid "This cannot be posted because it contains content that is not allowed in this community."
@@ -10870,7 +10870,7 @@ msgstr "Les discussions apparaîtront ici dès qu'elles commenceront."
 
 #: includes/Bridges/JetonomyBridge.php:5395
 msgid "Be the first to start a conversation in this space."
-msgstr "Sois le premier à démarrer une conversation dans ce Space."
+msgstr "Sois le premier à démarrer une conversation dans cet espace."
 
 #: includes/Bridges/JetonomyBridge.php:5397
 #: templates/parts/space-discussions-panel.php:58
@@ -11903,7 +11903,7 @@ msgstr "Choisissez une heure de fin de sondage dans le futur."
 
 #: includes/Core/AssetService.php:1349 includes/Feed/PostService.php:5593
 msgid "The poll would end before the post is published. Pick a later end time or an earlier publish time."
-msgstr "Le sondage se terminerait avant la publication du post. Choisissez une heure de fin plus tardive ou une heure de publication plus proche."
+msgstr "Le sondage se terminerait avant la mise en ligne de la publication. Choisissez une heure de fin plus tardive ou une heure de publication plus proche."
 
 #: includes/Core/AssetService.php:1350
 msgid "Saving draft…"
@@ -12604,11 +12604,11 @@ msgstr "Tu ne verras plus ses publications et tu pourras le rejoindre à nouveau
 
 #: includes/Core/AssetService.php:1649
 msgid "You will lose access to its posts, and you will need a new invitation to come back."
-msgstr "Vous perdrez l'accès à ses posts et il vous faudra une nouvelle invitation pour revenir."
+msgstr "Vous perdrez l'accès à ses publications et il vous faudra une nouvelle invitation pour revenir."
 
 #: includes/Core/AssetService.php:1650
 msgid "You will lose access to its posts, and you will have to ask to join again and be approved."
-msgstr "Vous perdrez l'accès à ses posts et il vous faudra demander à rejoindre à nouveau et être approuvé."
+msgstr "Vous perdrez l'accès à ses publications et il vous faudra demander à rejoindre à nouveau et être approuvé."
 
 #: includes/Core/AssetService.php:1651
 msgid "You will also lose your moderator role here, and it is not restored if you join again."
@@ -12696,7 +12696,7 @@ msgstr "%d sous-espaces"
 
 #: includes/Core/AssetService.php:1683 templates/spaces/directory.php:766
 msgid "Spaces directory pages"
-msgstr "Pages du répertoire des Spaces"
+msgstr "Pages du répertoire des espaces"
 
 #: includes/Core/AssetService.php:1684
 msgid "Next ›"
@@ -12870,7 +12870,7 @@ msgstr "ce membre"
 
 #: includes/Core/AssetService.php:1773
 msgid "You will not see each other’s posts, comments, reactions or profile, and they cannot message, invite or notify you. You can unblock them later from their profile."
-msgstr "Vous ne verrez plus vos posts, commentaires, réactions ni profils respectifs, et cette personne ne pourra ni vous écrire, ni vous inviter, ni vous notifier. Vous pourrez la débloquer plus tard depuis son profil."
+msgstr "Vous ne verrez plus vos publications, commentaires, réactions ni profils respectifs, et cette personne ne pourra ni vous écrire, ni vous inviter, ni vous notifier. Vous pourrez la débloquer plus tard depuis son profil."
 
 #. translators: %s: member display name.
 #: includes/Core/AssetService.php:1778
@@ -14347,7 +14347,7 @@ msgstr "Les tâches d'arrière-plan BuddyNext ne s'exécutent pas"
 
 #: includes/Core/CronScheduler.php:343
 msgid "Some BuddyNext background tasks have been waiting for more than an hour. A working site runs them within minutes. Until they run, email digests are not sent and large updates (re-indexing search, changes to a whole space) are not finished. New posts are still searchable straight away."
-msgstr "Certaines tâches d'arrière-plan BuddyNext attendent depuis plus d'une heure. Un site qui fonctionne les exécute en quelques minutes. Tant qu'elles ne tournent pas, les résumés par e-mail ne sont pas envoyés et les grosses mises à jour (réindexation de la recherche, modifications d'un espace entier) ne sont pas terminées. Les nouveaux posts restent consultables immédiatement dans la recherche."
+msgstr "Certaines tâches d'arrière-plan BuddyNext attendent depuis plus d'une heure. Un site qui fonctionne les exécute en quelques minutes. Tant qu'elles ne tournent pas, les résumés par e-mail ne sont pas envoyés et les grosses mises à jour (réindexation de la recherche, modifications d'un espace entier) ne sont pas terminées. Les nouvelles publications restent consultables immédiatement dans la recherche."
 
 #: includes/Core/CronScheduler.php:344
 msgid "The usual cause is that WordPress cannot start its own background requests: WP-Cron is turned off without a server cron job, or the host or a firewall blocks the site from calling itself. Ask your host to add a server cron job that runs wp-cron.php every minute, and check the loopback request result on this screen."
@@ -14423,7 +14423,7 @@ msgstr "Hashtags"
 
 #: includes/Core/FeatureRegistry.php:474
 msgid "Extract #tags from posts, build trending lists, link to per-tag feeds."
-msgstr "Extraire les #tags des publications, créer des listes de tendance, lier aux flux par tag."
+msgstr "Extraire les #tags des publications, créer des listes de tendance, lier aux fils d'actualité par tag."
 
 #: includes/Core/FeatureRegistry.php:478
 msgid "Six default emoji reactions on every post + comment."
@@ -14667,47 +14667,47 @@ msgstr "{{actor_name}} t'a mentionné sur {{site_name}}"
 
 #: includes/Core/Installer.php:3940
 msgid "Someone mentioned you in a post"
-msgstr "Quelqu'un t'a mentionné dans un post"
+msgstr "Quelqu'un t'a mentionné dans une publication"
 
 #: includes/Core/Installer.php:3941
 msgid "<p>Hi {{user_name}},</p><p><strong>{{actor_name}}</strong> mentioned you on {{site_name}}. <a href=\"{{action_url}}\">See the post.</a></p><p><a href=\"{{unsubscribe_url}}\">Unsubscribe</a></p>"
-msgstr "<p>Bonjour {{user_name}},</p><p><strong>{{actor_name}}</strong> t'a mentionné sur {{site_name}}. <a href=\"{{action_url}}\">Voir le post.</a></p><p><a href=\"{{unsubscribe_url}}\">Se désabonner</a></p>"
+msgstr "<p>Bonjour {{user_name}},</p><p><strong>{{actor_name}}</strong> t'a mentionné sur {{site_name}}. <a href=\"{{action_url}}\">Voir la publication.</a></p><p><a href=\"{{unsubscribe_url}}\">Se désabonner</a></p>"
 
 #: includes/Core/Installer.php:3945
 msgid "Someone reacted to your post on {{site_name}}"
-msgstr "Quelqu'un a réagi à ton post sur {{site_name}}"
+msgstr "Quelqu'un a réagi à ta publication sur {{site_name}}"
 
 #: includes/Core/Installer.php:3946
 msgid "New reaction on your post"
-msgstr "Nouvelle réaction sur ton post"
+msgstr "Nouvelle réaction sur ta publication"
 
 #: includes/Core/Installer.php:3947
 msgid "<p>Hi {{user_name}},</p><p>Your post received a reaction on {{site_name}}. <a href=\"{{action_url}}\">See the reactions.</a></p><p><a href=\"{{unsubscribe_url}}\">Unsubscribe</a></p>"
-msgstr "<p>Bonjour {{user_name}},</p><p>Ton post a reçu une réaction sur {{site_name}}. <a href=\"{{action_url}}\">Voir les réactions.</a></p><p><a href=\"{{unsubscribe_url}}\">Se désabonner</a></p>"
+msgstr "<p>Bonjour {{user_name}},</p><p>Ta publication a reçu une réaction sur {{site_name}}. <a href=\"{{action_url}}\">Voir les réactions.</a></p><p><a href=\"{{unsubscribe_url}}\">Se désabonner</a></p>"
 
 #: includes/Core/Installer.php:3951
 msgid "{{actor_name}} commented on your post on {{site_name}}"
-msgstr "{{actor_name}} a commenté ton post sur {{site_name}}"
+msgstr "{{actor_name}} a commenté ta publication sur {{site_name}}"
 
 #: includes/Core/Installer.php:3952
 msgid "Someone commented on your post"
-msgstr "Quelqu'un a commenté ton post"
+msgstr "Quelqu'un a commenté ta publication"
 
 #: includes/Core/Installer.php:3953
 msgid "<p>Hi {{user_name}},</p><p><strong>{{actor_name}}</strong> commented on your post on {{site_name}}. <a href=\"{{action_url}}\">View the comment.</a></p><p><a href=\"{{unsubscribe_url}}\">Unsubscribe</a></p>"
-msgstr "<p>Bonjour {{user_name}},</p><p><strong>{{actor_name}}</strong> a commenté ton post sur {{site_name}}. <a href=\"{{action_url}}\">Voir le commentaire.</a></p><p><a href=\"{{unsubscribe_url}}\">Se désabonner</a></p>"
+msgstr "<p>Bonjour {{user_name}},</p><p><strong>{{actor_name}}</strong> a commenté ta publication sur {{site_name}}. <a href=\"{{action_url}}\">Voir le commentaire.</a></p><p><a href=\"{{unsubscribe_url}}\">Se désabonner</a></p>"
 
 #: includes/Core/Installer.php:3957
 msgid "{{actor_name}} shared your post on {{site_name}}"
-msgstr "{{actor_name}} a partagé ton post sur {{site_name}}"
+msgstr "{{actor_name}} a partagé ta publication sur {{site_name}}"
 
 #: includes/Core/Installer.php:3958
 msgid "Someone shared your post"
-msgstr "Quelqu'un a partagé ton post"
+msgstr "Quelqu'un a partagé ta publication"
 
 #: includes/Core/Installer.php:3959
 msgid "<p>Hi {{user_name}},</p><p><strong>{{actor_name}}</strong> shared your post on {{site_name}}. <a href=\"{{action_url}}\">View the share.</a></p><p><a href=\"{{unsubscribe_url}}\">Unsubscribe</a></p>"
-msgstr "<p>Bonjour {{user_name}},</p><p><strong>{{actor_name}}</strong> a partagé ton post sur {{site_name}}. <a href=\"{{action_url}}\">Voir le partage.</a></p><p><a href=\"{{unsubscribe_url}}\">Se désabonner</a></p>"
+msgstr "<p>Bonjour {{user_name}},</p><p><strong>{{actor_name}}</strong> a partagé ta publication sur {{site_name}}. <a href=\"{{action_url}}\">Voir le partage.</a></p><p><a href=\"{{unsubscribe_url}}\">Se désabonner</a></p>"
 
 #: includes/Core/Installer.php:3963
 msgid "{{actor_name}} invited you to join {{space_name}}"
@@ -14931,7 +14931,7 @@ msgstr "Voir le membre signalé"
 
 #: includes/Core/ObjectLabels.php:433
 msgid "View reported post"
-msgstr "Voir le post signalé"
+msgstr "Voir la publication signalée"
 
 #: includes/Core/ObjectLabels.php:435
 msgid "View reported comment"
@@ -15044,7 +15044,7 @@ msgstr "Bloquer cette personne va :"
 
 #: includes/Core/PageRouter.php:2315
 msgid "Hide their posts, comments, reactions and profile from you, and yours from them."
-msgstr "Masquer pour vous leurs posts, commentaires, réactions et profil, et les vôtres pour eux."
+msgstr "Masquer pour vous leurs publications, commentaires, réactions et profil, et les vôtres pour eux."
 
 #: includes/Core/PageRouter.php:2316
 msgid "Stop them following, messaging, inviting or notifying you."
@@ -15451,7 +15451,7 @@ msgstr "Un membre a atteint la limite de %d signets pour le format liste complè
 
 #: includes/Feed/FeedController.php:353
 msgid "The explore feed is available to members only."
-msgstr "Le flux de découverte est réservé aux membres uniquement."
+msgstr "Le fil d'actualité de découverte est réservé aux membres uniquement."
 
 #: includes/Feed/FeedController.php:598
 #: includes/Reactions/ReactionService.php:814
@@ -15520,7 +15520,7 @@ msgstr "Réserve la publication aux membres payants. Pris en compte uniquement p
 
 #: includes/Feed/PostController.php:74
 msgid "Target space ID; 0 or omitted posts to the global feed."
-msgstr "ID d'espace cible ; 0 ou omis publie dans le flux global."
+msgstr "ID d'espace cible ; 0 ou omis publie dans le fil d'actualité global."
 
 #: includes/Feed/PostController.php:79
 msgid "Attached media attachment IDs."
@@ -15584,7 +15584,7 @@ msgstr "Message non trouvé."
 
 #: includes/Feed/PostService.php:261
 msgid "This kind of post is published by its own plugin and cannot be created here."
-msgstr "Ce type de post est publié par sa propre extension et ne peut pas être créé ici."
+msgstr "Ce type de publication est publié par sa propre extension et ne peut pas être créé ici."
 
 #: includes/Feed/PostService.php:274
 msgid "That document could not be attached."
@@ -15960,7 +15960,7 @@ msgstr "Installé, mais le plugin n'a pas pu être activé automatiquement. Acti
 
 #: includes/Integrations/CompanionRegistry.php:59
 msgid "Direct messaging, media galleries, and social feeds."
-msgstr "Messagerie directe, galeries multimédias et flux sociaux."
+msgstr "Messagerie directe, galeries multimédias et fils d'actualité sociaux."
 
 #: includes/Integrations/CompanionRegistry.php:67
 msgid "Member-to-member direct messaging inside BuddyNext."
@@ -15972,7 +15972,7 @@ msgstr "Discussions en fil de discussion de style forum et forums de questions-r
 
 #: includes/Integrations/CompanionRegistry.php:80
 msgid "Forum activity surfaced in the BuddyNext feed."
-msgstr "Activité du forum surfacée dans le flux BuddyNext."
+msgstr "Activité du forum surfacée dans le fil d'actualité BuddyNext."
 
 #: includes/Integrations/CompanionRegistry.php:85
 msgid "Points, badges, levels, and leaderboards."
@@ -15988,7 +15988,7 @@ msgstr "Offres d'emploi et gestion des candidats."
 
 #: includes/Integrations/CompanionRegistry.php:110
 msgid "Job posts as activity cards in the feed."
-msgstr "Offres d'emploi en tant que cartes d'activité dans le flux."
+msgstr "Offres d'emploi en tant que cartes d'activité dans le fil d'actualité."
 
 #: includes/Integrations/CompanionRegistry.php:120
 msgid "Courses, lessons, and quizzes - a full LMS for your community."
@@ -16004,7 +16004,7 @@ msgstr "Annuaires - les membres publient et gèrent les annonces."
 
 #: includes/Integrations/CompanionRegistry.php:147
 msgid "Member listings surfaced in the feed + on profiles."
-msgstr "Annonces de membres surfacées dans le flux + sur les profils."
+msgstr "Annonces de membres surfacées dans le fil d'actualité + sur les profils."
 
 #: includes/Integrations/CompanionRegistry.php:154
 msgid "Events, RSVPs, and calendars - members create and attend events."
@@ -16080,7 +16080,7 @@ msgstr "Aucun commentaire pour l’instant."
 
 #: includes/Media/MediaAssets.php:114
 msgid "View all comments on the post"
-msgstr "Voir tous les commentaires du post"
+msgstr "Voir tous les commentaires de la publication"
 
 #: includes/Media/MediaAssets.php:115
 msgid "Log in to react and comment."
@@ -16134,7 +16134,7 @@ msgstr "Il est placé dans la corbeille et n'apparaît plus sur ce site. Un admi
 #: includes/Media/MediaAssets.php:143
 #: templates/partials/media-upload-composer.php:65
 msgid "A post with no other media is hidden too, and comes back with its text and comments if this is restored."
-msgstr "Un post sans autre média est aussi masqué, et revient avec son texte et ses commentaires si le média est restauré."
+msgstr "Une publication sans autre média est aussi masquée, et revient avec son texte et ses commentaires si le média est restauré."
 
 #: includes/Media/MediaAssets.php:147
 msgid "Media deleted"
@@ -16933,7 +16933,7 @@ msgstr "© %1$s %2$s. Tous droits réservés."
 #: includes/Notifications/NotificationMessageService.php:1208
 #: includes/Notifications/NotificationMessageService.php:1317
 msgid "a space"
-msgstr "un Space"
+msgstr "un espace"
 
 #: includes/Notifications/IntegrationNotificationListener.php:610
 #: templates/search/results.php:70
@@ -17134,8 +17134,8 @@ msgstr "Ta demande pour rejoindre %s a été refusée."
 #, php-format
 msgid "%1$s posted %2$d new post in %3$s."
 msgid_plural "%1$s posted %2$d new posts in %3$s."
-msgstr[0] "%1$s a publié %2$d nouveau post dans %3$s."
-msgstr[1] "%1$s a publié %2$d nouveaux posts dans %3$s."
+msgstr[0] "%1$s a publié %2$d nouvelle publication dans %3$s."
+msgstr[1] "%1$s a publié %2$d nouvelles publications dans %3$s."
 
 #. translators: 1: actor display name, 2: space name.
 #: includes/Notifications/NotificationMessageService.php:338
@@ -17166,8 +17166,8 @@ msgstr "Ton rôle dans %1$s a changé en %2$s."
 #, php-format
 msgid "You were invited to %d new space."
 msgid_plural "You were invited to %d new spaces."
-msgstr[0] "Tu as été invité(e) à %d nouveau Space."
-msgstr[1] "Tu as été invité(e) à %d nouveaux Spaces."
+msgstr[0] "Tu as été invité(e) à %d nouvel espace."
+msgstr[1] "Tu as été invité(e) à %d nouveaux espaces."
 
 #. translators: %s: actor display name.
 #: includes/Notifications/NotificationMessageService.php:378
@@ -17413,7 +17413,7 @@ msgstr "Propriété de l'espace"
 
 #: includes/Notifications/NotificationMessageService.php:742
 msgid "New post in space"
-msgstr "Nouveau message dans Space"
+msgstr "Nouveau message dans l'espace"
 
 #: includes/Notifications/NotificationMessageService.php:747
 msgid "Role updated"
@@ -17422,7 +17422,7 @@ msgstr "Rôle mis à jour"
 #: includes/Notifications/NotificationMessageService.php:752
 #: includes/Notifications/NotificationPrefCatalogue.php:205
 msgid "Space invites"
-msgstr "Invitations Space"
+msgstr "Invitations d'espace"
 
 #: includes/Notifications/NotificationMessageService.php:762
 msgid "Warning"
@@ -17542,28 +17542,28 @@ msgstr "Quelqu'un t'a mentionné(e) dans un message ou un commentaire."
 
 #: includes/Notifications/NotificationPrefCatalogue.php:197
 msgid "New members joining your space"
-msgstr "Nouveaux membres rejoignant ton Space"
+msgstr "Nouveaux membres rejoignant ton espace"
 
 #: includes/Notifications/NotificationPrefCatalogue.php:198
 msgid "Someone joined a space you belong to."
-msgstr "Quelqu'un a rejoint un Space auquel tu appartiens."
+msgstr "Quelqu'un a rejoint un espace auquel tu appartiens."
 
 #: includes/Notifications/NotificationPrefCatalogue.php:206
 msgid "You were invited to join a space."
-msgstr "Tu as été invité(e) à rejoindre un Space."
+msgstr "Tu as été invité(e) à rejoindre un espace."
 
 #: includes/Notifications/NotificationPrefCatalogue.php:213
 #: templates/community-admin.php:1300
 msgid "Space join requests"
-msgstr "Demandes de rejoindre Space"
+msgstr "Demandes de rejoindre l'espace"
 
 #: includes/Notifications/NotificationPrefCatalogue.php:214
 msgid "Someone requested to join a space you moderate."
-msgstr "Quelqu'un a demandé à rejoindre un Space que tu modères."
+msgstr "Quelqu'un a demandé à rejoindre un espace que tu modères."
 
 #: includes/Notifications/NotificationPrefCatalogue.php:222
 msgid "Your request to join a space was approved."
-msgstr "Ta demande pour rejoindre un Space a été approuvée."
+msgstr "Ta demande pour rejoindre un espace a été approuvée."
 
 #: includes/Notifications/NotificationPrefCatalogue.php:230
 msgid "You became the owner of a space."
@@ -17571,15 +17571,15 @@ msgstr "Tu es devenu le propriétaire d'un espace."
 
 #: includes/Notifications/NotificationPrefCatalogue.php:238
 msgid "Your request to join a space was declined."
-msgstr "Ta demande pour rejoindre un Space a été refusée."
+msgstr "Ta demande pour rejoindre un espace a été refusée."
 
 #: includes/Notifications/NotificationPrefCatalogue.php:245
 msgid "New posts in your spaces"
-msgstr "Nouveaux messages dans tes Spaces"
+msgstr "Nouveaux messages dans tes espaces"
 
 #: includes/Notifications/NotificationPrefCatalogue.php:246
 msgid "Someone posted in a space you belong to."
-msgstr "Quelqu'un a posté dans un Space auquel tu appartiens."
+msgstr "Quelqu'un a posté dans un espace auquel tu appartiens."
 
 #: includes/Notifications/NotificationPrefCatalogue.php:257
 msgid "Your media removed from a space"
@@ -17595,19 +17595,19 @@ msgstr "Un admin ou modérateur d'espace a publié une annonce."
 
 #: includes/Notifications/NotificationPrefCatalogue.php:275
 msgid "Space role changes"
-msgstr "Changements de rôle dans Space"
+msgstr "Changements de rôle dans l'espace"
 
 #: includes/Notifications/NotificationPrefCatalogue.php:276
 msgid "Your role in a space changed."
-msgstr "Ton rôle dans un Space a changé."
+msgstr "Ton rôle dans un espace a changé."
 
 #: includes/Notifications/NotificationPrefCatalogue.php:283
 msgid "Bulk space invites"
-msgstr "Invitations en masse Space"
+msgstr "Invitations en masse d'espace"
 
 #: includes/Notifications/NotificationPrefCatalogue.php:284
 msgid "You were invited to several spaces at once."
-msgstr "Tu as été invité(e) à plusieurs Spaces à la fois."
+msgstr "Tu as été invité(e) à plusieurs espaces à la fois."
 
 #: includes/Notifications/NotificationPrefCatalogue.php:294
 msgid "Someone sent you a direct message."
@@ -18067,7 +18067,7 @@ msgstr "Hors sujet"
 
 #: includes/Onboarding/SetupWizard.php:1258
 msgid "How should spaces be organised?"
-msgstr "Comment les Space doivent-elles être organisées ?"
+msgstr "Comment les espaces doivent-ils être organisés ?"
 
 #: includes/Onboarding/SetupWizard.php:1259
 msgid "Spaces are themed rooms (Help, Announcements, Off-topic…). Pick a few starter categories to sort them into."
@@ -18075,7 +18075,7 @@ msgstr "Les espaces sont des salons thématiques (Aide, Annonces, Hors sujet…)
 
 #: includes/Onboarding/SetupWizard.php:1260
 msgid "Editable later in Spaces → Categories."
-msgstr "Modifiable plus tard dans Space → Catégories."
+msgstr "Modifiable plus tard dans Espace → Catégories."
 
 #: includes/Onboarding/SetupWizard.php:1265
 msgid "Starter categories"
@@ -18092,7 +18092,7 @@ msgstr "Séparé par des virgules. Laisse vide pour configurer les catégories p
 #: includes/Onboarding/SetupWizard.php:1299
 #: includes/Onboarding/SetupWizard.php:1676
 msgid "Community Feed"
-msgstr "Flux communautaire"
+msgstr "Fil d'actualité communautaire"
 
 #: includes/Onboarding/SetupWizard.php:1303
 msgid "Main activity stream for your community."
@@ -18104,7 +18104,7 @@ msgstr "Parcourir et rechercher les membres de la communauté."
 
 #: includes/Onboarding/SetupWizard.php:1317
 msgid "Browse and join community spaces."
-msgstr "Parcourir et rejoindre les Space communautaires."
+msgstr "Parcourir et rejoindre les espaces communautaires."
 
 #: includes/Onboarding/SetupWizard.php:1322
 msgid "Set up the pages members will visit"
@@ -18187,7 +18187,7 @@ msgstr "Tout est configuré. Ouvre ton tableau de bord pour commencer à inviter
 #: includes/Onboarding/SetupWizard.php:1564
 #, php-format
 msgid "Sample content added: %1$d members, %2$d spaces, %3$d posts. Remove it anytime from Tools → Demo Content."
-msgstr "Contenu d'exemple ajouté : %1$d membres, %2$d espaces, %3$d posts. Supprimez-le à tout moment depuis Outils → Contenu de démo."
+msgstr "Contenu d'exemple ajouté : %1$d membres, %2$d espaces, %3$d publications. Supprimez-le à tout moment depuis Outils → Contenu de démo."
 
 #: includes/Onboarding/SetupWizard.php:1573
 msgid "New community feeling empty? Add sample members, spaces, and posts to visualise the layout. You can remove it cleanly later from Tools."
@@ -18509,7 +18509,7 @@ msgstr "Radio"
 
 #: includes/Profile/FieldType.php:189
 msgid "Space Categories"
-msgstr "Catégories Space"
+msgstr "Catégories d'espaces"
 
 #: includes/Profile/FieldType.php:219
 msgid "Member Type"
@@ -18521,7 +18521,7 @@ msgstr "Couleur"
 
 #: includes/Profile/FieldType.php:1105 templates/profile/edit.php:644
 msgid "Not available on your current plan."
-msgstr "Non disponible avec ton offre actuelle."
+msgstr "Non disponible avec ton forfait actuel."
 
 #: includes/Profile/FieldType.php:1143
 msgid "This field cannot be edited here. Your saved value is kept."
@@ -19026,7 +19026,7 @@ msgstr "Des membres ont publié dans la dernière heure, mais personne n'a été
 
 #: includes/Realtime/PresenceService.php:157
 msgid "The usual cause is a page cache that serves saved pages to signed-in members, or a security rule that blocks the BuddyNext REST API. Ask your host to skip page caching for signed-in visitors and to allow requests to /wp-json/buddynext/v1/. Posts made only from a mobile app can also show this, because an app does not open site pages."
-msgstr "La cause habituelle est un cache de pages qui sert des pages enregistrées aux membres connectés, ou une règle de sécurité qui bloque l'API REST de BuddyNext. Demandez à votre hébergeur de désactiver le cache de pages pour les visiteurs connectés et d'autoriser les requêtes vers /wp-json/buddynext/v1/. Des posts faits uniquement depuis une application mobile peuvent aussi produire ce résultat, car une application n'ouvre pas les pages du site."
+msgstr "La cause habituelle est un cache de pages qui sert des pages enregistrées aux membres connectés, ou une règle de sécurité qui bloque l'API REST de BuddyNext. Demandez à votre hébergeur de désactiver le cache de pages pour les visiteurs connectés et d'autoriser les requêtes vers /wp-json/buddynext/v1/. Des publications faites uniquement depuis une application mobile peuvent aussi produire ce résultat, car une application n'ouvre pas les pages du site."
 
 #. translators: %s: comma-separated list of unrecognised parameter names.
 #: includes/REST/BaseRestController.php:154
@@ -19088,7 +19088,7 @@ msgstr "Filtre les membres par compétences (correspondance partielle)."
 
 #: includes/Search/SearchController.php:194
 msgid "Return only members of this space ID."
-msgstr "Retourner uniquement les membres de cet ID de Space."
+msgstr "Retourner uniquement les membres de cet ID d'espace."
 
 #: includes/Search/SearchController.php:200
 msgid "connections = only viewer's accepted connections; everyone = all members (default)."
@@ -19143,8 +19143,8 @@ msgstr "Membre à l’honneur"
 #, php-format
 msgid "%s follower"
 msgid_plural "%s followers"
-msgstr[0] "%s follower"
-msgstr[1] "%s followers"
+msgstr[0] "%s abonné"
+msgstr[1] "%s abonnés"
 
 #: includes/Sidebar/Providers/NotificationsSidebarProvider.php:76
 msgid "Unread only"
@@ -19161,7 +19161,7 @@ msgstr "Suggestions pour toi"
 
 #: includes/Sidebar/Providers/SpacesDirectorySidebarProvider.php:137
 msgid "Your spaces"
-msgstr "Tes Spaces"
+msgstr "Tes espaces"
 
 #: includes/Sidebar/Providers/SpacesDirectorySidebarProvider.php:165
 msgid "New spaces"
@@ -19216,7 +19216,7 @@ msgstr[1] "adhésions"
 
 #: includes/Sidebar/Providers/SpaceSidebarProvider.php:181
 msgid "About this space"
-msgstr "À propos de ce Space"
+msgstr "À propos de cet espace"
 
 #: includes/Sidebar/Providers/SpaceSidebarProvider.php:234
 #: templates/parts/sidebar-explore-people.php:73
@@ -19244,7 +19244,7 @@ msgstr "Propriétaire"
 #: includes/Sidebar/Providers/SpaceSidebarProvider.php:441
 #: templates/parts/space-subspaces-panel.php:105
 msgid "Organize this space into focused sub-spaces members can join on their own."
-msgstr "Organise ce Space en sous-Spaces ciblés que les membres peuvent rejoindre d'eux-mêmes."
+msgstr "Organise cet espace en sous-espaces ciblés que les membres peuvent rejoindre d'eux-mêmes."
 
 #. translators: 1: sub-spaces already created, 2: maximum allowed.
 #: includes/Sidebar/Providers/SpaceSidebarProvider.php:453
@@ -19258,7 +19258,7 @@ msgstr "%1$d sous-espaces utilisés sur %2$d"
 #: templates/parts/space-subspaces-panel.php:136
 #: templates/parts/space-subspaces-panel.php:150
 msgid "Add sub-space"
-msgstr "Ajouter un sous-Space"
+msgstr "Ajouter un sous-espace"
 
 #: includes/Sidebar/Providers/SpaceSidebarProvider.php:477
 #: templates/parts/space-subspaces-panel.php:139
@@ -19490,11 +19490,11 @@ msgstr "Mentions uniquement"
 
 #: includes/Spaces/CoreSpaceFields.php:288
 msgid "Push space posts to the activity feed"
-msgstr "Pousser les publications du Space vers le flux d'activité"
+msgstr "Pousser les publications de l'espace vers le fil d'actualité"
 
 #: includes/Spaces/CoreSpaceFields.php:300
 msgid "Show the Media tab in this space"
-msgstr "Afficher l'onglet Média dans ce Space"
+msgstr "Afficher l'onglet Média dans cet espace"
 
 #: includes/Spaces/CoreSpaceFields.php:312
 msgid "Show the Leaderboard tab in this space"
@@ -19596,7 +19596,7 @@ msgstr "Catégorie introuvable."
 #, php-format
 msgid "Cannot delete: %d space is still assigned to this category."
 msgid_plural "Cannot delete: %d spaces are still assigned to this category."
-msgstr[0] "Impossible de supprimer : %d Space est toujours assigné à cette catégorie."
+msgstr[0] "Impossible de supprimer : %d espace est toujours assigné à cette catégorie."
 msgstr[1] "Impossible de supprimer : %d espaces sont toujours attribués à cette catégorie."
 
 #: includes/Spaces/SpaceCategoryService.php:315
@@ -20670,7 +20670,7 @@ msgstr "Contacter le support"
 
 #: templates/blocks/activity-feed.php:57
 msgid "This member's posts are private."
-msgstr "Les posts de ce membre sont privés."
+msgstr "Les publications de ce membre sont privées."
 
 #: templates/blocks/activity-feed.php:57
 #: templates/parts/space-feed-panel.php:369
@@ -20751,7 +20751,7 @@ msgstr "Une fois que des personnes auront rejoint l’espace, elles apparaîtron
 #: templates/blocks/my-spaces.php:37 templates/spaces/directory.php:358
 #: assets/js/blocks.js:541
 msgid "My Spaces"
-msgstr "Mes Espaces"
+msgstr "Mes espaces"
 
 #: templates/blocks/my-spaces.php:44 templates/blocks/space-directory.php:76
 #: templates/spaces/directory.php:573
@@ -20854,7 +20854,7 @@ msgstr "Parcours tous les Espaces"
 
 #: templates/blocks/spaces-showcase.php:134 templates/feed/explore.php:269
 msgid "No spaces to show yet"
-msgstr "Aucun space à afficher pour l'instant"
+msgstr "Aucun espace à afficher pour l'instant"
 
 #: templates/blocks/spaces-showcase.php:136
 msgid "Spaces will appear here once they match this block’s settings."
@@ -21068,7 +21068,7 @@ msgstr "%s nouveau aujourd'hui"
 
 #: templates/community-admin.php:868
 msgid "Active spaces"
-msgstr "Spaces actifs"
+msgstr "Espaces actifs"
 
 #: templates/community-admin.php:870
 msgid "across the community"
@@ -21101,7 +21101,7 @@ msgstr "Demandes d'adhésion en attente"
 
 #: templates/community-admin.php:917
 msgid "invite-only spaces"
-msgstr "spaces réservés aux invitations"
+msgstr "espaces réservés aux invitations"
 
 #: templates/community-admin.php:925
 msgid "Admin sections"
@@ -21283,11 +21283,11 @@ msgstr "Parcourir le fil"
 
 #: templates/feed/explore.php:69
 msgid "Explore is not available on your plan"
-msgstr "Explorer n’est pas disponible avec ton offre"
+msgstr "Explorer n’est pas disponible avec ton forfait"
 
 #: templates/feed/explore.php:74
 msgid "Discovering new members, spaces, and posts is part of a higher plan on this community."
-msgstr "Découvrir de nouveaux membres, espaces et publications fait partie d’une offre supérieure sur cette communauté."
+msgstr "Découvrir de nouveaux membres, espaces et publications fait partie d’un forfait supérieur sur cette communauté."
 
 #. translators: 1: the member count phrase, 2: the space count phrase, 3: the post count phrase.
 #: templates/feed/explore.php:162
@@ -21300,8 +21300,8 @@ msgstr "Explorer · %1$s · %2$s · %3$s"
 #, php-format
 msgid "%s space"
 msgid_plural "%s spaces"
-msgstr[0] "%s space"
-msgstr[1] "%s spaces"
+msgstr[0] "%s espace"
+msgstr[1] "%s espaces"
 
 #. translators: %s: formatted post count.
 #. translators: %s: number of posts.
@@ -21326,7 +21326,7 @@ msgstr "Rechercher dans la communauté"
 
 #: templates/feed/explore.php:191
 msgid "Search posts, people, spaces, hashtags…"
-msgstr "Cherche les publications, les gens, les spaces, les hashtags…"
+msgstr "Cherche les publications, les gens, les espaces, les hashtags…"
 
 #: templates/feed/explore.php:203
 msgid "Filter what to explore"
@@ -21370,7 +21370,7 @@ msgstr "Ton fil est vide"
 
 #: templates/feed/home.php:323
 msgid "Follow members or join spaces to start seeing posts here."
-msgstr "Suis des membres ou rejoins des spaces pour commencer à voir des publications ici."
+msgstr "Suis des membres ou rejoins des espaces pour commencer à voir des publications ici."
 
 #: templates/feed/home.php:324
 msgid "Discover members"
@@ -21390,11 +21390,11 @@ msgstr "Trouve des gens à suivre"
 
 #: templates/feed/home.php:336
 msgid "Join your first space"
-msgstr "Rejoins ton premier space"
+msgstr "Rejoins ton premier espace"
 
 #: templates/feed/home.php:337
 msgid "Posts from spaces you join appear here."
-msgstr "Les publications des spaces que tu rejoins s'affichent ici."
+msgstr "Les publications des espaces que tu rejoins s'affichent ici."
 
 #: templates/feed/home.php:343
 msgid "Build your network"
@@ -21430,7 +21430,7 @@ msgstr "Cette publication est privée ou indisponible."
 
 #: templates/feed/single-post.php:86
 msgid "It may have been deleted, made private, or restricted to a space you are not in."
-msgstr "Elle a peut-être été supprimée, rendue privée, ou restreinte à un space auquel tu n'appartiens pas."
+msgstr "Elle a peut-être été supprimée, rendue privée, ou restreinte à un espace auquel tu n'appartiens pas."
 
 #: templates/feed/single-post.php:112 templates/parts/space-hero.php:184
 msgid "Breadcrumb"
@@ -22011,15 +22011,15 @@ msgstr "En choisis quelques-uns pour personnaliser ta communauté."
 
 #: templates/onboarding/index.php:522
 msgid "Join some spaces"
-msgstr "Rejoins quelques Spaces"
+msgstr "Rejoins quelques espaces"
 
 #: templates/onboarding/index.php:523
 msgid "Spaces are topic-focused communities. Join the ones that interest you."
-msgstr "Les Spaces sont des communautés axées sur les sujets. Rejoins celles qui t'intéressent."
+msgstr "Les espaces sont des communautés axées sur les sujets. Rejoins ceux qui t'intéressent."
 
 #: templates/onboarding/index.php:576
 msgid "No spaces available yet. You can explore spaces after setup."
-msgstr "Aucun Space disponible pour le moment. Tu pourras explorer les Spaces après la configuration."
+msgstr "Aucun espace disponible pour le moment. Tu pourras explorer les espaces après la configuration."
 
 #: templates/onboarding/index.php:620
 msgid "Follow some members"
@@ -22027,7 +22027,7 @@ msgstr "Suis quelques membres"
 
 #: templates/onboarding/index.php:621
 msgid "Start building your feed by following members in your areas of interest."
-msgstr "Commence à construire ton flux en suivant des membres dans tes domaines d'intérêt."
+msgstr "Commence à construire ton fil d'actualité en suivant des membres dans tes domaines d'intérêt."
 
 #. translators: %d: follower count
 #: templates/onboarding/index.php:659
@@ -22120,7 +22120,7 @@ msgstr "Rédiger un article"
 
 #: templates/partials/composer.php:124
 msgid "Share something with this space..."
-msgstr "Partage quelque chose avec ce Space..."
+msgstr "Partage quelque chose avec cet espace..."
 
 #. translators: %s: viewer display name
 #: templates/partials/composer.php:127
@@ -22144,7 +22144,7 @@ msgstr "Que partager"
 #: templates/partials/composer.php:220
 msgctxt "composer mode tab"
 msgid "Post"
-msgstr "Post"
+msgstr "Publication"
 
 #: templates/partials/composer.php:357
 msgid "Post content"
@@ -22271,7 +22271,7 @@ msgstr "Publier comme annonce (épinglée en haut de cet espace)"
 
 #: templates/partials/composer.php:631
 msgid "Post as announcement (pinned to everyone's feed)"
-msgstr "Publier comme annonce (épinglé au flux de tous)"
+msgstr "Publier comme annonce (épinglé au fil d'actualité de tous)"
 
 #: templates/partials/composer.php:643
 msgid "Members only: non-members see a teaser and a join prompt"
@@ -22287,7 +22287,7 @@ msgstr "Publication vers"
 
 #: templates/partials/composer.php:723
 msgid "Who can see this post"
-msgstr "Qui peut voir ce post"
+msgstr "Qui peut voir cette publication"
 
 #: templates/partials/composer.php:735
 msgid "Visible to everyone."
@@ -22315,7 +22315,7 @@ msgstr "Abandonner le brouillon"
 
 #: templates/partials/create-space-modal.php:57
 msgid "Create a sub-space"
-msgstr "Créer un sous-Space"
+msgstr "Créer un sous-espace"
 
 #: templates/partials/create-space-modal.php:85
 #: templates/partials/media-tab.php:262 templates/parts/taxonomy-editor.php:77
@@ -22346,7 +22346,7 @@ msgstr "- Choisir une catégorie -"
 #: templates/partials/create-space-modal.php:194
 #: templates/parts/space-settings-panel-general.php:376
 msgid "Parent space"
-msgstr "Space parent"
+msgstr "Espace parent"
 
 #: templates/partials/create-space-modal.php:202
 msgid "- None (top-level space) -"
@@ -22364,12 +22364,12 @@ msgstr "Nouveau membre"
 #: templates/partials/explore-card.php:170
 #, php-format
 msgid "Space · %s"
-msgstr "Space · %s"
+msgstr "Espace · %s"
 
 #: templates/partials/explore-card.php:183
 #: templates/parts/notification-row.php:225
 msgid "View space"
-msgstr "Afficher le Space"
+msgstr "Afficher l'espace"
 
 #: templates/partials/explore-card.php:252 templates/partials/post-card.php:863
 msgid "This post is for members."
@@ -22463,7 +22463,7 @@ msgstr "Plus"
 #: templates/parts/space-members-body.php:388
 #: templates/spaces/moderation.php:466
 msgid "Remove from space"
-msgstr "Supprimer du Space"
+msgstr "Supprimer de l'espace"
 
 #: templates/partials/media-lightbox.php:185
 msgid "Add a comment"
@@ -22711,7 +22711,7 @@ msgstr "Cet espace nécessite un abonnement"
 
 #: templates/partials/space-content-gate.php:38
 msgid "This is a private space"
-msgstr "Ceci est un Space privé"
+msgstr "Ceci est un espace privé"
 
 #. translators: %s: membership plan name.
 #: templates/partials/space-content-gate.php:46
@@ -23466,7 +23466,7 @@ msgstr "Mise à jour de la liste"
 
 #: templates/parts/guest-cta.php:27
 msgid "You're browsing as a guest. Create an account to post, follow people, and join spaces."
-msgstr "Tu navigues en tant qu'invité. Crée un compte pour publier, suivre des gens, et rejoindre des spaces."
+msgstr "Tu navigues en tant qu'invité. Crée un compte pour publier, suivre des gens, et rejoindre des espaces."
 
 #: templates/parts/guest-cta.php:39
 msgid "Sign up free"
@@ -23515,8 +23515,8 @@ msgstr "Suis #%s"
 msgctxt "Count label for the number of posts"
 msgid "Post"
 msgid_plural "Posts"
-msgstr[0] "Post"
-msgstr[1] "Posts"
+msgstr[0] "Publication"
+msgstr[1] "Publications"
 
 #: templates/parts/hashtag-hero.php:169
 #: templates/parts/hashtag-sidebar-about.php:94
@@ -23704,7 +23704,7 @@ msgstr "Aucune activité de suivi"
 
 #: templates/parts/notifications-empty.php:89
 msgid "New followers, connection requests, and accepted connections will appear here."
-msgstr "Les nouveaux followers, les demandes de connexion et les connexions acceptées apparaîtront ici."
+msgstr "Les nouveaux abonnés, les demandes de connexion et les connexions acceptées apparaîtront ici."
 
 #: templates/parts/notifications-empty.php:93
 msgid "No space activity"
@@ -23811,11 +23811,11 @@ msgstr "Aller à la première page"
 
 #: templates/parts/post-actions.php:111
 msgid "Post actions"
-msgstr "Actions du post"
+msgstr "Actions de la publication"
 
 #: templates/parts/post-actions.php:124
 msgid "React to post"
-msgstr "Réagir au post"
+msgstr "Réagir à la publication"
 
 #. translators: %d: comment count
 #: templates/parts/post-actions.php:264
@@ -23859,11 +23859,11 @@ msgstr "Cette discussion n’est plus disponible."
 
 #: templates/parts/post-body.php:511
 msgid "Shared post"
-msgstr "Post partagé"
+msgstr "Publication partagée"
 
 #: templates/parts/post-body.php:577
 msgid "View original post"
-msgstr "Voir le post original"
+msgstr "Voir la publication originale"
 
 #: templates/parts/post-body.php:579
 msgid "View activity"
@@ -23871,7 +23871,7 @@ msgstr "Voir l'activité"
 
 #: templates/parts/post-body.php:585
 msgid "Original post is no longer available."
-msgstr "Le post original n'est plus disponible."
+msgstr "La publication originale n'est plus disponible."
 
 #: templates/parts/post-byline.php:145
 msgid "1st-degree connection"
@@ -23883,7 +23883,7 @@ msgstr "Connexion du 2e degré"
 
 #: templates/parts/post-byline.php:193
 msgid "Open post permalink"
-msgstr "Ouvrir le lien permanent du post"
+msgstr "Ouvrir le lien permanent de la publication"
 
 #: templates/parts/post-comment-form.php:90
 msgid "Write a comment"
@@ -23903,7 +23903,7 @@ msgstr "Afficher quand même"
 
 #: templates/parts/post-reaction-summary.php:80
 msgid "Post summary"
-msgstr "Résumé du post"
+msgstr "Résumé de la publication"
 
 #. translators: %d: total number of reactions
 #: templates/parts/post-reaction-summary.php:90
@@ -24233,11 +24233,11 @@ msgstr "Pages %s"
 
 #: templates/parts/profile/posts-panel.php:86
 msgid "You have no scheduled posts."
-msgstr "Tu n'as pas de posts programmés."
+msgstr "Tu n'as pas de publications programmées."
 
 #: templates/parts/profile/posts-panel.php:89
 msgid "No liked posts yet."
-msgstr "Pas de posts aimés pour le moment."
+msgstr "Pas de publications aimées pour le moment."
 
 #: templates/parts/profile/posts-panel.php:93
 msgid "You have not posted anything yet."
@@ -24287,7 +24287,7 @@ msgstr "Recherche dans toute la communauté"
 
 #: templates/parts/search-empty-state.php:98
 msgid "Find members, posts, spaces and hashtags. Press"
-msgstr "Trouve des membres, des posts, des espaces et des hashtags. Appuie sur"
+msgstr "Trouve des membres, des publications, des espaces et des hashtags. Appuie sur"
 
 #: templates/parts/search-empty-state.php:100
 msgid "anywhere to focus, or"
@@ -24303,7 +24303,7 @@ msgstr "Rechercher la communauté"
 
 #: templates/parts/search-hero.php:78
 msgid "Search members, posts, spaces, hashtags"
-msgstr "Rechercher des membres, posts, espaces, hashtags"
+msgstr "Rechercher des membres, publications, espaces, hashtags"
 
 #. translators: %1$s = count, %2$s = search query (escaped).
 #: templates/parts/search-hero.php:93
@@ -24634,7 +24634,7 @@ msgstr "Qui peut voir mon profil"
 
 #: templates/parts/settings-privacy-fields.php:136
 msgid "Controls who can open your profile page. Your name and photo can still appear in the Members directory, in search and on posts you share. Use Private account to limit your posts."
-msgstr "Contrôle qui peut ouvrir votre page de profil. Votre nom et votre photo peuvent toujours apparaître dans l'annuaire des membres, dans la recherche et sur les posts que vous partagez. Utilisez Compte privé pour limiter vos posts."
+msgstr "Contrôle qui peut ouvrir votre page de profil. Votre nom et votre photo peuvent toujours apparaître dans l'annuaire des membres, dans la recherche et sur les publications que vous partagez. Utilisez Compte privé pour limiter vos publications."
 
 #: templates/parts/settings-privacy-fields.php:137
 msgid "Who can follow me"
@@ -24650,7 +24650,7 @@ msgstr "Qui peut me notifier avec une @mention"
 
 #: templates/parts/settings-privacy-fields.php:139
 msgid "Choose whose @mentions in posts and comments send you a notification. Anyone can still type your name, and it still links to your profile."
-msgstr "Choisissez dont les @mentions dans les posts et commentaires vous envoient une notification. Tout le monde peut toujours saisir votre nom, et il renvoie toujours vers votre profil."
+msgstr "Choisissez dont les @mentions dans les publications et commentaires vous envoient une notification. Tout le monde peut toujours saisir votre nom, et il renvoie toujours vers votre profil."
 
 #: templates/parts/settings-privacy-fields.php:140
 msgid "Private account"
@@ -24658,7 +24658,7 @@ msgstr "Compte privé"
 
 #: templates/parts/settings-privacy-fields.php:140
 msgid "Only approved followers see your posts. New follows arrive as requests you can accept or decline."
-msgstr "Seuls les abonnés approuvés voient tes posts. Les nouveaux abonnés arrivent sous forme de demandes que tu peux accepter ou refuser."
+msgstr "Seuls les abonnés approuvés voient tes publications. Les nouveaux abonnés arrivent sous forme de demandes que tu peux accepter ou refuser."
 
 #: templates/parts/settings-privacy-fields.php:141
 msgid "Show when I'm online"
@@ -24788,7 +24788,7 @@ msgstr "Parcourir"
 
 #: templates/parts/sidebar-explore-browse.php:63
 msgid "All spaces"
-msgstr "Tous les spaces"
+msgstr "Tous les espaces"
 
 #: templates/parts/sidebar-explore-people.php:69
 msgid "People to discover"
@@ -25035,7 +25035,7 @@ msgstr "Écrivez le premier. Il apparaîtra ici et sur votre profil."
 msgid "%s sub-space"
 msgid_plural "%s sub-spaces"
 msgstr[0] "%s sous-espace"
-msgstr[1] "%s sous-Spaces"
+msgstr[1] "%s sous-espaces"
 
 #: templates/parts/space-directory-card.php:212
 #: templates/parts/space-hero.php:211
@@ -25053,7 +25053,7 @@ msgstr "Demande en attente : cliquer pour annuler"
 
 #: templates/parts/space-discussions-panel.php:63
 msgid "Open in Community"
-msgstr "Ouvrir dans Community"
+msgstr "Ouvrir dans la communauté"
 
 #. translators: 1: topics shown, 2: discussions in the Space.
 #: templates/parts/space-discussions-panel.php:122
@@ -25087,7 +25087,7 @@ msgstr "Un modérateur vous a retiré de cet espace : vous pouvez le lire, mais 
 
 #: templates/parts/space-feed-panel.php:181
 msgid "This space is archived. You can still read past activity, but new posts, comments, and joins are disabled."
-msgstr "Ce Space est archivé. Tu peux toujours lire l'activité passée, mais les nouveaux posts, commentaires et adhésions sont désactivés."
+msgstr "Cet espace est archivé. Tu peux toujours lire l'activité passée, mais les nouvelles publications, commentaires et adhésions sont désactivés."
 
 #: templates/parts/space-feed-panel.php:196
 msgid "Restore this space"
@@ -25115,7 +25115,7 @@ msgstr "La publication est restreinte"
 
 #: templates/parts/space-feed-panel.php:282
 msgid "Only the space owner and moderators can post here. You can still react and reply."
-msgstr "Seul le propriétaire du Space et les modérateurs peuvent publier ici. Tu peux toujours réagir et répondre."
+msgstr "Seul le propriétaire de l'espace et les modérateurs peuvent publier ici. Tu peux toujours réagir et répondre."
 
 #: templates/parts/space-feed-panel.php:302
 msgid "Join to participate"
@@ -25123,7 +25123,7 @@ msgstr "Adhère pour participer"
 
 #: templates/parts/space-feed-panel.php:303
 msgid "Sign in to post, react, and reply in this space."
-msgstr "Connecte-toi pour publier, réagir et répondre dans ce Space."
+msgstr "Connecte-toi pour publier, réagir et répondre dans cet espace."
 
 #: templates/parts/space-feed-panel.php:328
 msgid "Join the conversation"
@@ -25131,11 +25131,11 @@ msgstr "Rejoins la conversation"
 
 #: templates/parts/space-feed-panel.php:329
 msgid "Join the space to post and reply."
-msgstr "Adhère au Space pour publier et répondre."
+msgstr "Adhère à l'espace pour publier et répondre."
 
 #: templates/parts/space-feed-panel.php:337
 msgid "Join space"
-msgstr "Adhérer au Space"
+msgstr "Adhérer à l'espace"
 
 #: templates/parts/space-feed-panel.php:358
 msgid "No matching posts"
@@ -25151,11 +25151,11 @@ msgstr "Aucune publication n’a été faite avant l’archivage de cet espace."
 
 #: templates/parts/space-feed-panel.php:372
 msgid "Be the first to post in this space."
-msgstr "Sois le premier à publier dans ce Space."
+msgstr "Sois le premier à publier dans cet espace."
 
 #: templates/parts/space-feed-panel.php:377
 msgid "Space feed"
-msgstr "Flux du Space"
+msgstr "Fil d'actualité de l'espace"
 
 #: templates/parts/space-feed-panel.php:417 templates/search/results.php:625
 msgid "Search results pages"
@@ -25193,7 +25193,7 @@ msgstr "Tu as signalé cet espace"
 
 #: templates/parts/space-hero.php:417
 msgid "Space sections"
-msgstr "Sections du Space"
+msgstr "Sections de l'espace"
 
 #: templates/parts/space-hero.php:457
 msgid "Enter a member's @handle or an email address to invite them to this space."
@@ -25218,7 +25218,7 @@ msgstr "Seuls les membres de cet espace peuvent voir qui en fait partie. Rejoins
 #: templates/parts/space-no-access.php:53 templates/spaces/admin.php:121
 #: templates/spaces/settings.php:823
 msgid "Back to space"
-msgstr "Retour au Space"
+msgstr "Retour à l'espace"
 
 #: templates/parts/space-members-body.php:297 templates/search/results.php:848
 msgid "Reset"
@@ -25255,7 +25255,7 @@ msgstr "Essaie d'effacer le filtre ou la recherche."
 
 #: templates/parts/space-members-body.php:474
 msgid "This space has no active members yet."
-msgstr "Ce Space n'a pas encore de membres actifs."
+msgstr "Cet espace n'a pas encore de membres actifs."
 
 #: templates/parts/space-members-body.php:499
 msgid "Members page navigation"
@@ -25303,19 +25303,19 @@ msgstr "Ouvrir l’administration de la communauté"
 
 #: templates/parts/space-no-access.php:33
 msgid "You no longer moderate this space"
-msgstr "Tu ne modères plus ce Space"
+msgstr "Tu ne modères plus cet espace"
 
 #: templates/parts/space-no-access.php:34
 msgid "Your moderator access to this space has changed. You can still view and take part in it."
-msgstr "Ton accès modérateur à ce Space a changé. Tu peux toujours le consulter et y participer."
+msgstr "Ton accès modérateur à cet espace a changé. Tu peux toujours le consulter et y participer."
 
 #: templates/parts/space-no-access.php:37
 msgid "You no longer manage this space"
-msgstr "Tu ne gères plus ce Space"
+msgstr "Tu ne gères plus cet espace"
 
 #: templates/parts/space-no-access.php:38
 msgid "Your access to manage this space has changed. You can still view and take part in it."
-msgstr "Ton accès pour gérer ce Space a changé. Tu peux toujours le voir et y participer."
+msgstr "Ton accès pour gérer cet espace a changé. Tu peux toujours le voir et y participer."
 
 #: templates/parts/space-no-access.php:45
 msgid "You don’t moderate this space"
@@ -25350,7 +25350,7 @@ msgstr "Transférer la propriété"
 
 #: templates/parts/space-settings-panel-danger.php:88
 msgid "Hand the space over to another active member. You will become a regular member."
-msgstr "Confie le Space à un autre membre actif. Tu deviendras un membre ordinaire."
+msgstr "Confie l'espace à un autre membre actif. Tu deviendras un membre ordinaire."
 
 #: templates/parts/space-settings-panel-danger.php:110
 #: templates/parts/space-settings-panel-danger.php:120
@@ -25365,7 +25365,7 @@ msgstr "Rouvre l’espace. Les membres peuvent à nouveau publier et le rejoindr
 #: templates/parts/space-settings-panel-danger.php:135
 #: templates/parts/space-settings-panel-danger.php:294
 msgid "Archive space"
-msgstr "Archiver le Space"
+msgstr "Archiver l'espace"
 
 #: templates/parts/space-settings-panel-danger.php:126
 msgid "Make the space read-only. Members can still view posts but new activity is disabled. You can restore it later."
@@ -25374,11 +25374,11 @@ msgstr "Passe l’espace en lecture seule. Les membres peuvent toujours voir les
 #: templates/parts/space-settings-panel-danger.php:141
 #: templates/parts/space-settings-panel-danger.php:150
 msgid "Delete space"
-msgstr "Supprimer le Space"
+msgstr "Supprimer l'espace"
 
 #: templates/parts/space-settings-panel-danger.php:142
 msgid "Permanently remove the space, its posts, and its memberships. This action cannot be undone."
-msgstr "Supprime définitivement le Space, ses posts et ses adhésions. Cette action ne peut pas être annulée."
+msgstr "Supprime définitivement l'espace, ses publications et ses adhésions. Cette action ne peut pas être annulée."
 
 #: templates/parts/space-settings-panel-danger.php:191
 msgid "There is nobody to transfer this space to: you are its only active member."
@@ -25390,7 +25390,7 @@ msgstr "Invite quelqu’un et attends qu’il rejoigne l’espace, puis transfè
 
 #: templates/parts/space-settings-panel-danger.php:208
 msgid "Pick the new space owner. You will be demoted to a regular member."
-msgstr "Choisis le nouveau propriétaire du Space. Tu seras rétrogradé en membre ordinaire."
+msgstr "Choisis le nouveau propriétaire de l'espace. Tu seras rétrogradé en membre ordinaire."
 
 #: templates/parts/space-settings-panel-danger.php:213
 msgid "- Pick an active member -"
@@ -25402,11 +25402,11 @@ msgstr "Transférer"
 
 #: templates/parts/space-settings-panel-danger.php:267
 msgid "Archive this space?"
-msgstr "Archiver ce Space ?"
+msgstr "Archiver cet espace ?"
 
 #: templates/parts/space-settings-panel-danger.php:276
 msgid "The space will become read-only. Members can still view past activity, but new posts and joins will be disabled."
-msgstr "Le Space deviendra en lecture seule. Les membres peuvent toujours voir l'activité passée, mais les nouveaux posts et adhésions seront désactivés."
+msgstr "L'espace deviendra en lecture seule. Les membres peuvent toujours voir l'activité passée, mais les nouvelles publications et adhésions seront désactivées."
 
 #: templates/parts/space-settings-panel-fields.php:75
 #: templates/spaces/settings.php:664
@@ -25423,7 +25423,7 @@ msgstr "Aucun champ personnalisé n'est enregistré dans cette communauté."
 
 #: templates/parts/space-settings-panel-fields.php:112
 msgid "Show as a tab in this space"
-msgstr "Afficher comme un onglet dans ce Space"
+msgstr "Afficher comme un onglet dans cet espace"
 
 #: templates/parts/space-settings-panel-fields.php:120
 msgid "Save fields"
@@ -25431,11 +25431,11 @@ msgstr "Enregistrer les champs"
 
 #: templates/parts/space-settings-panel-general.php:116
 msgid "Basic information about your space."
-msgstr "Informations de base sur ton Space."
+msgstr "Informations de base sur ton espace."
 
 #: templates/parts/space-settings-panel-general.php:120
 msgid "Space icon"
-msgstr "Icône du Space"
+msgstr "Icône de l'espace"
 
 #: templates/parts/space-settings-panel-general.php:133
 #: templates/parts/space-settings-panel-general.php:197
@@ -25465,11 +25465,11 @@ msgstr "Seul le propriétaire de l’espace peut modifier le nom, la description
 
 #: templates/parts/space-settings-panel-general.php:232
 msgid "Space name"
-msgstr "Nom du Space"
+msgstr "Nom de l'espace"
 
 #: templates/parts/space-settings-panel-general.php:255
 msgid "160 characters max. Shown in the spaces directory."
-msgstr "160 caractères max. Affiché dans le répertoire des Spaces."
+msgstr "160 caractères max. Affiché dans le répertoire des espaces."
 
 #: templates/parts/space-settings-panel-general.php:266
 msgid "Bollington, Cheshire, UK"
@@ -25832,7 +25832,7 @@ msgstr "Saisis l’@pseudo d’un membre ou une adresse e-mail pour l’inviter.
 
 #: templates/parts/space-settings-panel-moderation.php:74
 msgid "Control what members can post in this space."
-msgstr "Contrôle ce que les membres peuvent publier dans ce Space."
+msgstr "Contrôle ce que les membres peuvent publier dans cet espace."
 
 #: templates/parts/space-settings-panel-moderation.php:84
 msgid "One word or phrase per line"
@@ -25844,7 +25844,7 @@ msgstr "Un mot ou une expression par ligne, ajouté à ce que le site bloque dé
 
 #: templates/parts/space-settings-panel-notifications.php:74
 msgid "Default notification setting applied when a new member joins this space."
-msgstr "Paramètre de notification par défaut appliqué quand un nouveau membre adhère à ce Space."
+msgstr "Paramètre de notification par défaut appliqué quand un nouveau membre adhère à cet espace."
 
 #: templates/parts/space-settings-panel-notifications.php:78
 msgid "Default notification preference for new members"
@@ -25861,7 +25861,7 @@ msgstr "Autorisations"
 
 #: templates/parts/space-settings-panel-permissions.php:125
 msgid "Who can post, invite, and join this space."
-msgstr "Qui peut publier, inviter et adhérer à ce Space."
+msgstr "Qui peut publier, inviter et adhérer à cet espace."
 
 #: templates/parts/space-settings-panel-permissions.php:144
 msgid "Moderators and owner only"
@@ -25893,7 +25893,7 @@ msgstr "Ce type d'espace est sur invitation uniquement : il n'y a donc aucune de
 
 #: templates/parts/space-settings-panel-permissions.php:213
 msgid "New members are added to this space automatically. They can leave at any time."
-msgstr "Les nouveaux membres sont ajoutés à ce Space automatiquement. Ils peuvent partir à tout moment."
+msgstr "Les nouveaux membres sont ajoutés à cet espace automatiquement. Ils peuvent partir à tout moment."
 
 #: templates/parts/space-settings-panel-permissions.php:225
 msgid "Leave all unchecked to auto-join every new member. Tick types to auto-join only members assigned that type. Only applies when auto-join is on."
@@ -25901,11 +25901,11 @@ msgstr "Laisse tout décoché pour auto-adhérer chaque nouveau membre. Coche le
 
 #: templates/parts/space-settings-panel-privacy.php:64
 msgid "Who can see and join your space."
-msgstr "Qui peut voir et adhérer à ton Space."
+msgstr "Qui peut voir et adhérer à ton espace."
 
 #: templates/parts/space-settings-panel-privacy.php:68
 msgid "Space visibility"
-msgstr "Visibilité du Space"
+msgstr "Visibilité de l'espace"
 
 #: templates/parts/space-settings-panel-privacy.php:71
 msgid "Open: listed in directory, anyone can join"
@@ -26117,11 +26117,11 @@ msgstr "Tous les forfaits"
 
 #: templates/search/results.php:787
 msgid "Member of space"
-msgstr "Membre du Space"
+msgstr "Membre de l'espace"
 
 #: templates/search/results.php:789
 msgid "Any space"
-msgstr "N'importe quel Space"
+msgstr "N'importe quel espace"
 
 #: templates/search/results.php:808
 msgid "Member label"
@@ -26293,15 +26293,15 @@ msgstr "Dans l'application uniquement"
 
 #: templates/settings/notifications.php:464
 msgid "Spaces you are in"
-msgstr "Spaces dans lesquels tu es"
+msgstr "Espaces dans lesquels tu es"
 
 #: templates/settings/notifications.php:465
 msgid "Set how much each space notifies you. Saves immediately when you choose an option."
-msgstr "Définit comment chaque Space te notifie. S'enregistre immédiatement lorsque tu choisis une option."
+msgstr "Définit comment chaque espace te notifie. S'enregistre immédiatement lorsque tu choisis une option."
 
 #: templates/settings/notifications.php:471
 msgid "You have not joined any spaces yet."
-msgstr "Tu n'as pas encore rejoint de Spaces."
+msgstr "Tu n'as pas encore rejoint d'espaces."
 
 #. translators: %s: space name
 #: templates/settings/notifications.php:495
@@ -26327,7 +26327,7 @@ msgstr "Réinitialiser tous les types par défaut ?"
 
 #: templates/settings/notifications.php:585
 msgid "Every type returns to its platform default. Per-space preferences reset to \"All activity\". This stages the change; remember to press Save to commit."
-msgstr "Chaque type revient à sa valeur par défaut de plate-forme. Les préférences par Space sont réinitialisées à « Toute activité ». Ceci prépare le changement ; n'oublie pas d'appuyer sur Enregistrer pour valider."
+msgstr "Chaque type revient à sa valeur par défaut de plate-forme. Les préférences par espace sont réinitialisées à « Toute activité ». Ceci prépare le changement ; n'oublie pas d'appuyer sur Enregistrer pour valider."
 
 #: templates/settings/notifications.php:594
 msgid "Reset to defaults"
@@ -26354,15 +26354,15 @@ msgstr "Barre latérale"
 
 #: templates/spaces/admin.php:111
 msgid "Space admin"
-msgstr "Admin du Space"
+msgstr "Admin de l'espace"
 
 #: templates/spaces/admin.php:127
 msgid "Space at a glance"
-msgstr "Aperçu de l'espace Space"
+msgstr "Aperçu de l'espace"
 
 #: templates/spaces/admin.php:164
 msgid "Manage this space"
-msgstr "Gérer ce Space"
+msgstr "Gérer cet espace"
 
 #: templates/spaces/admin.php:170
 msgid "Review the roster, change roles, and remove members."
@@ -26394,8 +26394,8 @@ msgstr "Passez à l'offre supérieure pour créer un espace"
 #, php-format
 msgid "%s space available"
 msgid_plural "%s spaces available"
-msgstr[0] "%s Space disponible"
-msgstr[1] "%s Spaces disponibles"
+msgstr[0] "%s espace disponible"
+msgstr[1] "%s espaces disponibles"
 
 #: templates/spaces/directory.php:305
 msgid "Create an account to join spaces, post, and reply."
@@ -26403,23 +26403,23 @@ msgstr "Crée un compte pour rejoindre des espaces, publier et répondre."
 
 #: templates/spaces/directory.php:333
 msgid "Filter spaces"
-msgstr "Filtrer les Spaces"
+msgstr "Filtrer les espaces"
 
 #: templates/spaces/directory.php:350
 msgid "All Spaces"
-msgstr "Tous les Spaces"
+msgstr "Tous les espaces"
 
 #: templates/spaces/directory.php:449
 msgid "Include sub-spaces"
-msgstr "Inclure les sous-Spaces"
+msgstr "Inclure les sous-espaces"
 
 #: templates/spaces/directory.php:514
 msgid "Something went wrong loading spaces."
-msgstr "Une erreur s'est produite lors du chargement des Spaces."
+msgstr "Une erreur s'est produite lors du chargement des espaces."
 
 #: templates/spaces/directory.php:548
 msgid "No spaces match"
-msgstr "Aucun Space ne correspond"
+msgstr "Aucun espace ne correspond"
 
 #: templates/spaces/directory.php:549
 msgid "Try widening your filters."
@@ -26427,15 +26427,15 @@ msgstr "Essaie d'élargir tes filtres."
 
 #: templates/spaces/directory.php:574
 msgid "Create the first space to start a discussion."
-msgstr "Crée le premier Space pour commencer une discussion."
+msgstr "Crée le premier espace pour commencer une discussion."
 
 #: templates/spaces/directory.php:603
 msgid "Spaces you manage"
-msgstr "Spaces que tu gères"
+msgstr "Espaces que tu gères"
 
 #: templates/spaces/directory.php:609
 msgid "Spaces you have joined"
-msgstr "Spaces que tu as rejoints"
+msgstr "Espaces que tu as rejoints"
 
 #. translators: %s: space category name.
 #: templates/spaces/directory.php:666
@@ -26459,11 +26459,11 @@ msgstr "Afficher tous mes espaces"
 
 #: templates/spaces/directory.php:692
 msgid "You are not in any spaces yet"
-msgstr "Tu n'es pas encore dans d'autres Spaces"
+msgstr "Tu n'es pas encore dans d'autres espaces"
 
 #: templates/spaces/directory.php:693
 msgid "Browse the community to find spaces to join, or create your own."
-msgstr "Parcours la communauté pour trouver des Spaces à rejoindre, ou crée le tien."
+msgstr "Parcours la communauté pour trouver des espaces à rejoindre, ou crée le tien."
 
 #. translators: %s: human-readable time difference, e.g. "2 hours".
 #: templates/spaces/directory.php:736
@@ -26473,11 +26473,11 @@ msgstr "Actif il y a %s"
 
 #: templates/spaces/home.php:209
 msgid "Space invitation"
-msgstr "Invitation de Space"
+msgstr "Invitation d'espace"
 
 #: templates/spaces/home.php:212
 msgid "You've been invited to join this space."
-msgstr "Tu as été invité à rejoindre ce Space."
+msgstr "Tu as été invité à rejoindre cet espace."
 
 #: templates/spaces/invite-invalid.php:24
 msgid "This invite link is no longer valid"
@@ -26517,7 +26517,7 @@ msgstr "Aucun rapport ouvert"
 
 #: templates/spaces/moderation.php:267
 msgid "This space has no reports requiring attention."
-msgstr "Ce Space n'a pas de rapports nécessitant une attention."
+msgstr "Cet espace n'a pas de rapports nécessitant une attention."
 
 #. translators: %d: number of strikes.
 #: templates/spaces/moderation.php:337
@@ -26537,7 +26537,7 @@ msgstr "modérateur de cet espace"
 
 #: templates/spaces/moderation.php:349
 msgid "member of this space"
-msgstr "membre de ce Space"
+msgstr "membre de cet espace"
 
 #: templates/spaces/moderation.php:352
 msgid "not a member"
@@ -26556,8 +26556,8 @@ msgstr[1] "%d rapports"
 #, php-format
 msgid "%d member from this space reported this."
 msgid_plural "%d members from this space reported this."
-msgstr[0] "%d membre de ce Space a signalé ceci."
-msgstr[1] "%d membres de ce Space ont signalé ceci."
+msgstr[0] "%d membre de cet espace a signalé ceci."
+msgstr[1] "%d membres de cet espace ont signalé ceci."
 
 #: templates/spaces/moderation.php:419
 msgid "It will be hidden from the space."
@@ -26575,7 +26575,7 @@ msgstr "Cela ne suspend pas leur compte sur la plateforme."
 #: templates/spaces/moderation.php:477
 #, php-format
 msgid "\"Remove from space\" removes this member from %s only; it does not suspend their platform account."
-msgstr "« Supprimer du Space » supprime ce membre de %s uniquement ; cela ne suspend pas son compte de plateforme."
+msgstr "« Supprimer de l'espace » supprime ce membre de %s uniquement ; cela ne suspend pas son compte de plateforme."
 
 #: templates/spaces/moderation.php:505
 msgid "No pending requests"
@@ -26617,7 +26617,7 @@ msgstr "Ta portée de modération"
 
 #: templates/spaces/moderation.php:657
 msgid "Moderate posts and comments in this space"
-msgstr "Modère les publications et commentaires dans ce Space"
+msgstr "Modère les publications et commentaires dans cet espace"
 
 #: templates/spaces/moderation.php:661
 msgid "Approve / decline join requests"
@@ -26625,7 +26625,7 @@ msgstr "Approuve / refuse les demandes d'adhésion"
 
 #: templates/spaces/moderation.php:665
 msgid "Warn or remove members from this space"
-msgstr "Avertis ou supprime des membres de ce Space"
+msgstr "Avertis ou supprime des membres de cet espace"
 
 #: templates/spaces/moderation.php:670
 msgid "Suspend accounts platform-wide"
@@ -26633,11 +26633,11 @@ msgstr "Suspends les comptes à l'échelle de la plateforme"
 
 #: templates/spaces/moderation.php:671
 msgid "(requires Community admin)"
-msgstr "(nécessite Community admin)"
+msgstr "(nécessite administrateur de la communauté)"
 
 #: templates/spaces/moderation.php:676
 msgid "See reports from other spaces"
-msgstr "Voir les rapports d'autres Spaces"
+msgstr "Voir les rapports d'autres espaces"
 
 #: templates/spaces/moderation.php:697
 msgid "Open Community admin"
@@ -26649,7 +26649,7 @@ msgstr "Un administrateur du site peut accorder une modération à l'échelle de
 
 #: templates/spaces/paywall.php:44
 msgid "Members-only space"
-msgstr "Space réservé aux membres"
+msgstr "Espace réservé aux membres"
 
 #. translators: %s: membership tier name.
 #: templates/spaces/paywall.php:55
@@ -26823,8 +26823,8 @@ msgstr "Échec de l’installation : erreur réseau."
 #: assets/js/admin/spaces.js:38
 msgid "Delete %d space with its posts and member list? This cannot be undone."
 msgid_plural "Delete %d spaces with their posts and member lists? This cannot be undone."
-msgstr[0] "Supprimer %d espace avec ses posts et sa liste de membres ? Cette action est irréversible."
-msgstr[1] "Supprimer %d espaces avec leurs posts et leurs listes de membres ? Cette action est irréversible."
+msgstr[0] "Supprimer %d espace avec ses publications et sa liste de membres ? Cette action est irréversible."
+msgstr[1] "Supprimer %d espaces avec leurs publications et leurs listes de membres ? Cette action est irréversible."
 
 #: assets/js/admin/spaces.js:315
 msgid "Saved."
@@ -27036,7 +27036,7 @@ msgstr "Bouton de connexion"
 
 #: assets/js/blocks.js:536
 msgid "Space Directory"
-msgstr "Répertoire de Space"
+msgstr "Répertoire des espaces"
 
 #: assets/js/blocks.js:537
 msgid "Spaces showcase"
@@ -27052,7 +27052,7 @@ msgstr "Activité de la communauté"
 
 #: assets/js/blocks.js:540
 msgid "Space Card"
-msgstr "Carte de Space"
+msgstr "Carte d'espace"
 
 #: assets/js/blocks.js:542
 msgid "Profile Header"
@@ -27120,7 +27120,7 @@ msgstr "Toutes les notifications marquées comme lues"
 
 #: assets/js/shell/extras.js:168
 msgid "Search posts, people, spaces, discussions..."
-msgstr "Recherche des publications, des personnes, des Spaces, des discussions…"
+msgstr "Recherche des publications, des personnes, des espaces, des discussions…"
 
 #: assets/js/shell/extras.js:181
 msgid "Close search"
@@ -27170,12 +27170,12 @@ msgstr "Développer la navigation"
 #: blocks/bn-activity-feed/block.json
 msgctxt "block title"
 msgid "Activity Feed"
-msgstr "Flux d'activité"
+msgstr "Fil d'actualité"
 
 #: blocks/bn-activity-feed/block.json
 msgctxt "block description"
 msgid "Displays the community activity feed. Scope to home, profile, space, or explore."
-msgstr "Affiche le flux d'activité communautaire. Portée : accueil, profil, Space ou découverte."
+msgstr "Affiche le fil d'actualité de la communauté. Portée : accueil, profil, espace ou découverte."
 
 #: blocks/bn-activity-feed/block.json blocks/bn-connection-button/block.json
 #: blocks/bn-follow-button/block.json blocks/bn-header-user-menu/block.json
@@ -27385,18 +27385,18 @@ msgstr "en vedette"
 #: blocks/bn-my-spaces/block.json
 msgctxt "block title"
 msgid "My Spaces"
-msgstr "Mes Spaces"
+msgstr "Mes espaces"
 
 #: blocks/bn-my-spaces/block.json
 msgctxt "block description"
 msgid "Lists the spaces the current user is a member of."
-msgstr "Liste les Spaces dont l'utilisateur actuel est membre."
+msgstr "Liste les espaces dont l'utilisateur actuel est membre."
 
 #: blocks/bn-my-spaces/block.json blocks/bn-space-directory/block.json
 #: blocks/bn-spaces-showcase/block.json
 msgctxt "block keyword"
 msgid "spaces"
-msgstr "spaces"
+msgstr "espaces"
 
 #: blocks/bn-my-spaces/block.json
 msgctxt "block keyword"
@@ -27431,12 +27431,12 @@ msgstr "Compositeur de publication"
 #: blocks/bn-post-composer/block.json
 msgctxt "block description"
 msgid "Post creation box: what's on your mind."
-msgstr "Zone de création de post : à quoi pensez-vous."
+msgstr "Zone de création de publication : à quoi pensez-vous."
 
 #: blocks/bn-post-composer/block.json
 msgctxt "block keyword"
 msgid "post"
-msgstr "post"
+msgstr "publication"
 
 #: blocks/bn-post-composer/block.json
 msgctxt "block keyword"
@@ -27532,27 +27532,27 @@ msgstr "unified"
 #: blocks/bn-space-card/block.json
 msgctxt "block title"
 msgid "Space Card"
-msgstr "Carte de Space"
+msgstr "Carte d'espace"
 
 #: blocks/bn-space-card/block.json
 msgctxt "block description"
 msgid "Single space card for featured space callouts."
-msgstr "Carte Space unique pour les mises en avant de Space."
+msgstr "Carte d'espace unique pour les mises en avant d'espaces."
 
 #: blocks/bn-space-card/block.json
 msgctxt "block keyword"
 msgid "space"
-msgstr "space"
+msgstr "espace"
 
 #: blocks/bn-space-directory/block.json
 msgctxt "block title"
 msgid "Space Directory"
-msgstr "Répertoire de Space"
+msgstr "Répertoire des espaces"
 
 #: blocks/bn-space-directory/block.json
 msgctxt "block description"
 msgid "Filterable grid of community spaces, filterable by category and membership."
-msgstr "Grille de Spaces communautaires filtrable, filtrable par catégorie et adhésion."
+msgstr "Grille d'espaces communautaires filtrable par catégorie et adhésion."
 
 #: blocks/bn-spaces-showcase/block.json
 msgctxt "block title"

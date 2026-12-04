@@ -828,7 +828,7 @@ msgstr "멤버의 스페이스 역할 변경"
 
 #: includes/Abilities/SpaceAbilities.php:305
 msgid "Makes a Space member a moderator or a plain member, in a Space whose roles the current user may change."
-msgstr "현재 사용자가 역할을 변경할 수 있는 스페이스에서 스페이스 멤버를 모더레이터 또는 일반 멤버로 지정합니다."
+msgstr "현재 사용자가 역할을 변경할 수 있는 스페이스에서 스페이스 멤버를 운영자 또는 일반 멤버로 지정합니다."
 
 #. translators: %s: addon name.
 #: includes/Addons/AddonRegistry.php:205
@@ -2123,7 +2123,7 @@ msgstr "스페이스 가입됨"
 
 #: includes/Admin/EmailEditor.php:206
 msgid "When a member joins a space you own or moderate"
-msgstr "회원이 운영 중인 스페이스나 운영자로 있는 스페이스에 가입할 때"
+msgstr "멤버가 운영 중인 스페이스나 운영자로 있는 스페이스에 가입할 때"
 
 #: includes/Admin/EmailEditor.php:208
 msgid "{{actor_name}} joined your space"
@@ -2185,7 +2185,7 @@ msgstr "스페이스 역할 변경됨"
 
 #: includes/Admin/EmailEditor.php:230
 msgid "When a member is given or loses a role in a space"
-msgstr "회원이 스페이스에서 역할을 얻거나 잃었을 때"
+msgstr "멤버가 스페이스에서 역할을 얻거나 잃었을 때"
 
 #: includes/Admin/EmailEditor.php:232
 msgid "Your role in a space on {{site_name}} has changed"
@@ -2210,7 +2210,7 @@ msgstr "스페이스 소유권 이전받음"
 
 #: includes/Admin/EmailEditor.php:243
 msgid "When a space is handed to a member (transfer, or succession after the owner is removed)"
-msgstr "스페이스 소유권이 회원에게 넘어갔을 때(이전 또는 기존 소유자 제거 후 승계)"
+msgstr "스페이스 소유권이 멤버에게 넘어갔을 때(이전 또는 기존 소유자 제거 후 승계)"
 
 #: includes/Admin/EmailEditor.php:245
 msgid "You are now the owner of {{space_name}}"
@@ -2232,7 +2232,7 @@ msgstr "스트라이크 발급됨"
 
 #: includes/Admin/EmailEditor.php:253
 msgid "When a moderation strike is issued to a member"
-msgstr "회원에게 운영 제재(경고 누적)가 부과되었을 때"
+msgstr "멤버에게 운영 제재(경고 누적)가 부과되었을 때"
 
 #: includes/Admin/EmailEditor.php:257 includes/Admin/EmailLog.php:198
 #: includes/Notifications/NotificationMessageService.php:772
@@ -2241,16 +2241,16 @@ msgstr "스트라이크 경고"
 
 #: includes/Admin/EmailEditor.php:258
 msgid "When a member is warned (approaching the strike threshold)"
-msgstr "회원이 제재 기준에 가까워져 경고를 받았을 때"
+msgstr "멤버가 제재 기준에 가까워져 경고를 받았을 때"
 
 #: includes/Admin/EmailEditor.php:262 includes/Admin/EmailLog.php:195
 #: includes/Admin/Settings.php:4007
 msgid "Member suspended"
-msgstr "회원 이용 정지됨"
+msgstr "멤버 이용 정지됨"
 
 #: includes/Admin/EmailEditor.php:263
 msgid "When a member is suspended"
-msgstr "회원이 이용 정지되었을 때"
+msgstr "멤버가 이용 정지되었을 때"
 
 #: includes/Admin/EmailEditor.php:267 includes/Admin/EmailLog.php:200
 #: includes/Moderation/ModerationLogService.php:340
@@ -2261,15 +2261,15 @@ msgstr "이의 신청 처리됨"
 
 #: includes/Admin/EmailEditor.php:268
 msgid "When a member's appeal is decided"
-msgstr "회원의 이의 제기 결과가 결정되었을 때"
+msgstr "멤버의 이의 제기 결과가 결정되었을 때"
 
 #: includes/Admin/EmailEditor.php:272 includes/Admin/EmailLog.php:197
 msgid "Member warned"
-msgstr "회원 경고됨"
+msgstr "멤버 경고됨"
 
 #: includes/Admin/EmailEditor.php:273
 msgid "When a moderator warns a member"
-msgstr "운영자가 회원에게 경고했을 때"
+msgstr "운영자가 멤버에게 경고했을 때"
 
 #: includes/Admin/EmailEditor.php:275
 msgid "A note about your activity on {{site_name}}"
@@ -2281,7 +2281,7 @@ msgstr "다시 글을 올리기 전에 확인해 주세요"
 
 #: includes/Admin/EmailEditor.php:277
 msgid "Hi {{user_name}},\n\nA moderator has issued a warning about your recent activity on <strong>{{site_name}}</strong>.\n\n{{notification_message}}\n\n<a href=\"{{action_url}}\">Review our guidelines →</a>"
-msgstr "안녕하세요, {{user_name}}님.\n\n<strong>{{site_name}}</strong>에서 최근 활동과 관련해 모더레이터가 경고를 보냈습니다.\n\n{{notification_message}}\n\n<a href=\"{{action_url}}\">가이드라인 확인하기 →</a>"
+msgstr "안녕하세요, {{user_name}}님.\n\n<strong>{{site_name}}</strong>에서 최근 활동과 관련해 운영자가 경고를 보냈습니다.\n\n{{notification_message}}\n\n<a href=\"{{action_url}}\">가이드라인 확인하기 →</a>"
 
 #: includes/Admin/EmailEditor.php:280
 #: includes/Moderation/ModerationLogService.php:335
@@ -2338,7 +2338,7 @@ msgstr "콘텐츠 삭제됨"
 
 #: includes/Admin/EmailEditor.php:297
 msgid "When a moderator removes a member's content"
-msgstr "운영자가 회원의 콘텐츠를 삭제했을 때"
+msgstr "운영자가 멤버의 콘텐츠를 삭제했을 때"
 
 #: includes/Admin/EmailEditor.php:299
 msgid "Content of yours was removed from {{site_name}}"
@@ -2346,11 +2346,11 @@ msgstr "회원님의 콘텐츠가 {{site_name}}에서 삭제되었습니다"
 
 #: includes/Admin/EmailEditor.php:300
 msgid "A moderator removed one of your posts"
-msgstr "모더레이터가 회원님의 게시물 하나를 삭제했습니다"
+msgstr "운영자가 회원님의 게시물 하나를 삭제했습니다"
 
 #: includes/Admin/EmailEditor.php:301
 msgid "Hi {{user_name}},\n\nA moderator has removed content you posted on <strong>{{site_name}}</strong>.\n\n{{notification_message}}\n\n<a href=\"{{action_url}}\">Review our guidelines →</a>"
-msgstr "안녕하세요, {{user_name}}님.\n\n모더레이터가 <strong>{{site_name}}</strong>에 회원님이 올린 콘텐츠를 삭제했습니다.\n\n{{notification_message}}\n\n<a href=\"{{action_url}}\">가이드라인 확인하기 →</a>"
+msgstr "안녕하세요, {{user_name}}님.\n\n운영자가 <strong>{{site_name}}</strong>에 회원님이 올린 콘텐츠를 삭제했습니다.\n\n{{notification_message}}\n\n<a href=\"{{action_url}}\">가이드라인 확인하기 →</a>"
 
 #: includes/Admin/EmailEditor.php:304
 msgid "Unsuspension confirmation"
@@ -2358,7 +2358,7 @@ msgstr "이용 정지 해제 확인"
 
 #: includes/Admin/EmailEditor.php:305
 msgid "When a member's suspension is lifted"
-msgstr "회원의 이용 정지가 해제되었을 때"
+msgstr "멤버의 이용 정지가 해제되었을 때"
 
 #: includes/Admin/EmailEditor.php:307
 msgid "Your account on {{site_name}} has been restored"
@@ -2408,7 +2408,7 @@ msgstr "이메일 변경 확인"
 
 #: includes/Admin/EmailEditor.php:335
 msgid "When a member requests an email-address change"
-msgstr "회원이 이메일 주소 변경을 요청했을 때"
+msgstr "멤버가 이메일 주소 변경을 요청했을 때"
 
 #: includes/Admin/EmailEditor.php:339
 msgid "Digests"
@@ -3447,7 +3447,7 @@ msgstr "커뮤니티 안에서 운영 권한을 설정해요. 위의 WordPress �
 
 #: includes/Admin/Members.php:726
 msgid "Moderators can open any member's media, private included, so they can act on reports."
-msgstr "모더레이터는 신고를 처리할 수 있도록 비공개를 포함한 모든 멤버의 미디어를 열 수 있습니다."
+msgstr "운영자는 신고를 처리할 수 있도록 비공개를 포함한 모든 멤버의 미디어를 열 수 있습니다."
 
 #: includes/Admin/Members.php:1454 includes/Admin/ModerationQueue.php:1093
 msgid "Export CSV"
@@ -4778,7 +4778,7 @@ msgstr "공개"
 #: templates/partials/composer.php:772 templates/partials/explore-card.php:254
 #: templates/partials/post-card.php:461
 msgid "Members only"
-msgstr "회원 전용"
+msgstr "멤버 전용"
 
 #: includes/Admin/Members/ProfileFieldsManager.php:1602
 #: includes/Admin/Settings.php:1216 templates/partials/post-card.php:406
@@ -5726,7 +5726,7 @@ msgstr "포인트 순으로 정렬한 이 스페이스의 멤버"
 
 #: includes/Admin/NavManager.php:813
 msgid "Review queue for space moderators"
-msgstr "스페이스 모더레이터용 검토 대기열"
+msgstr "스페이스 운영자용 검토 대기열"
 
 #: includes/Admin/NavManager.php:814
 msgid "Link to this space's forum (Jetonomy)"
@@ -6501,7 +6501,7 @@ msgstr "외부 서비스의 역할 변경 기능이 이제 꺼져 있어요."
 
 #: includes/Admin/Settings.php:94
 msgid "A connected service has changed member roles on this site before. For safety this now needs your permission. Plans, abilities and credits are not affected."
-msgstr "연결된 서비스가 이전에 이 사이트의 멤버 역할을 변경한 적이 있어요. 안전을 위해 이제 사이트 관리자의 허락이 필요해요. 요금제, 기능 및 크레딧에는 영향이 없어요."
+msgstr "연결된 서비스가 이전에 이 사이트의 멤버 역할을 변경한 적이 있어요. 안전을 위해 이제 사이트 관리자의 허락이 필요해요. 플랜, 기능 및 크레딧에는 영향이 없어요."
 
 #: includes/Admin/Settings.php:95
 msgid "Review the Webhooks settings"
@@ -7868,7 +7868,7 @@ msgstr "패널 뒤에 가장자리까지 꽉 채워 표시되는 배너 이미�
 
 #: includes/Admin/Settings.php:3082
 msgid "Shown under \"Join the community\" on the sign-up form. Reword it if joining your community is not free - for example when you only sell paid plans."
-msgstr "가입 양식의 '커뮤니티 가입하기' 아래에 표시돼요. 커뮤니티 가입이 무료가 아니라면 문구를 바꾸세요. 예를 들어 유료 요금제만 판매하는 경우가 해당해요."
+msgstr "가입 양식의 '커뮤니티 가입하기' 아래에 표시돼요. 커뮤니티 가입이 무료가 아니라면 문구를 바꾸세요. 예를 들어 유료 플랜만 판매하는 경우가 해당해요."
 
 #: includes/Admin/Settings.php:3102
 msgid "Linked from the \"I agree to the Terms of Service\" line on the sign-up form. First create a page (Pages → Add New) with your terms, then choose it here: no code, no URL to paste. Leave as None to show the wording without a link."
@@ -10694,7 +10694,7 @@ msgstr "토론을 만들 수 없었습니다."
 
 #: includes/Bridges/JetonomyBridge.php:3900
 msgid "Only the space owner or a moderator can start its discussions, once the owner has turned Discussion on."
-msgstr "스페이스 소유자가 토론을 켠 뒤에는 스페이스 소유자 또는 모더레이터만 토론을 시작할 수 있습니다."
+msgstr "스페이스 소유자가 토론을 켠 뒤에는 스페이스 소유자 또는 운영자만 토론을 시작할 수 있습니다."
 
 #: includes/Bridges/JetonomyBridge.php:3912 includes/Core/AssetService.php:1829
 #: includes/Integrations/CompanionGithubUi.php:123
@@ -12221,11 +12221,11 @@ msgstr "멤버 %d명"
 
 #: includes/Core/AssetService.php:1544 templates/spaces/paywall.php:36
 msgid "This space is available to members only."
-msgstr "이 Space는 회원에게만 제공돼요."
+msgstr "이 Space는 멤버에게만 제공돼요."
 
 #: includes/Core/AssetService.php:1545 templates/spaces/paywall.php:41
 msgid "Become a Member"
-msgstr "회원 가입하기"
+msgstr "멤버 가입하기"
 
 #: includes/Core/AssetService.php:1546 templates/spaces/paywall.php:71
 msgid "Membership purchase is not configured yet. Please check back soon."
@@ -12527,7 +12527,7 @@ msgstr "스페이스를 만들 수 없어요."
 
 #: includes/Core/AssetService.php:1642 templates/profile/edit.php:438
 msgid "See plans"
-msgstr "요금제 보기"
+msgstr "플랜 보기"
 
 #: includes/Core/AssetService.php:1643
 #: templates/partials/create-space-modal.php:250
@@ -12556,7 +12556,7 @@ msgstr "해당 스페이스의 게시물에 접근할 수 없게 되며, 다시 
 
 #: includes/Core/AssetService.php:1651
 msgid "You will also lose your moderator role here, and it is not restored if you join again."
-msgstr "여기서의 모더레이터 역할도 잃게 되며, 다시 가입해도 복원되지 않습니다."
+msgstr "여기서의 운영자 역할도 잃게 되며, 다시 가입해도 복원되지 않습니다."
 
 #: includes/Core/AssetService.php:1652 includes/Core/AssetService.php:1750
 #: templates/messages/native.php:235
@@ -14670,7 +14670,7 @@ msgstr "{{actor_name}}님이 {{space_name}} 참여를 요청했습니다"
 
 #: includes/Core/Installer.php:3970
 msgid "A member wants to join your space"
-msgstr "멤버가 회원님의 스페이스에 참여하고 싶어 합니다"
+msgstr "멤버가 멤버님의 스페이스에 참여하고 싶어 합니다"
 
 #: includes/Core/Installer.php:3971
 msgid "<p>Hi {{user_name}},</p><p><strong>{{actor_name}}</strong> asked to join <strong>{{space_name}}</strong> on {{site_name}}. <a href=\"{{action_url}}\">Review the request.</a></p><p><a href=\"{{unsubscribe_url}}\">Unsubscribe</a></p>"
@@ -16186,7 +16186,7 @@ msgstr "멤버 유형은 한 번만 선택할 수 있어요. 변경하려면 관
 
 #: includes/MemberTypes/MemberTypeController.php:355
 msgid "Your member type was set by the community. Contact an admin to change it."
-msgstr "회원님의 멤버 유형은 커뮤니티에서 설정되었어요. 변경하려면 관리자에게 문의해 주세요."
+msgstr "멤버님의 멤버 유형은 커뮤니티에서 설정되었어요. 변경하려면 관리자에게 문의해 주세요."
 
 #: includes/MemberTypes/MemberTypeController.php:379
 msgid "This member type cannot be self-assigned."
@@ -17192,11 +17192,11 @@ msgstr "운영자가 회원님의 게시물을 삭제했어요."
 
 #: includes/Notifications/NotificationMessageService.php:460
 msgid "Your discussion was removed by a moderator."
-msgstr "모더레이터가 내 토론을 삭제했습니다."
+msgstr "운영자가 내 토론을 삭제했습니다."
 
 #: includes/Notifications/NotificationMessageService.php:462
 msgid "Your reply in a discussion was removed by a moderator."
-msgstr "모더레이터가 토론에 남긴 내 답글을 삭제했습니다."
+msgstr "운영자가 토론에 남긴 내 답글을 삭제했습니다."
 
 #: includes/Notifications/NotificationMessageService.php:464
 #: includes/Notifications/NotificationPrefCatalogue.php:417
@@ -18163,7 +18163,7 @@ msgstr "알 수 없는 작업이에요: \"%s\"."
 
 #: includes/Outbound/AccessWebhookController.php:541
 msgid "Send \"plan\" with the plan's slug."
-msgstr "\"plan\"에 요금제의 슬러그를 담아 보내 주세요."
+msgstr "\"plan\"에 플랜의 슬러그를 담아 보내 주세요."
 
 #: includes/Outbound/AccessWebhookController.php:544
 msgid "extend_plan needs \"expires_at\", the new end date."
@@ -18171,7 +18171,7 @@ msgstr "extend_plan에는 새 종료 날짜인 \"expires_at\"이 필요해요."
 
 #: includes/Outbound/AccessWebhookController.php:582
 msgid "Membership plans need BuddyNext Pro."
-msgstr "멤버십 요금제에는 BuddyNext Pro가 필요해요."
+msgstr "멤버십 플랜에는 BuddyNext Pro가 필요해요."
 
 #: includes/Outbound/AccessWebhookController.php:601
 msgid "Role must be admin, moderator, or member."
@@ -18441,7 +18441,7 @@ msgstr "색상"
 
 #: includes/Profile/FieldType.php:1105 templates/profile/edit.php:644
 msgid "Not available on your current plan."
-msgstr "현재 요금제에서는 사용할 수 없어요."
+msgstr "현재 플랜에서는 사용할 수 없어요."
 
 #: includes/Profile/FieldType.php:1143
 msgid "This field cannot be edited here. Your saved value is kept."
@@ -19234,7 +19234,7 @@ msgstr "자기 자신과 연결할 수 없어요."
 
 #: includes/SocialGraph/ConnectionService.php:95
 msgid "This member does not accept connection requests from you."
-msgstr "이 멤버는 회원님의 연결 요청을 수락하지 않아요."
+msgstr "이 멤버는 멤버님의 연결 요청을 수락하지 않아요."
 
 #: includes/SocialGraph/ConnectionService.php:201
 msgid "This member declined your connection request. You can try again later."
@@ -19285,7 +19285,7 @@ msgstr "자기 자신은 팔로우할 수 없어요."
 
 #: includes/SocialGraph/FollowService.php:136
 msgid "This member does not allow follows from you."
-msgstr "이 멤버는 회원님의 팔로우를 허용하지 않아요."
+msgstr "이 멤버는 멤버님의 팔로우를 허용하지 않아요."
 
 #: includes/SocialGraph/FollowService.php:171
 msgid "You cannot follow a blocked member."
@@ -21186,11 +21186,11 @@ msgstr "피드 둘러보기"
 
 #: templates/feed/explore.php:69
 msgid "Explore is not available on your plan"
-msgstr "현재 요금제에서는 탐색을 사용할 수 없어요"
+msgstr "현재 플랜에서는 탐색을 사용할 수 없어요"
 
 #: templates/feed/explore.php:74
 msgid "Discovering new members, spaces, and posts is part of a higher plan on this community."
-msgstr "이 커뮤니티에서 새로운 멤버, 스페이스, 게시물을 찾아보려면 상위 요금제가 필요해요."
+msgstr "이 커뮤니티에서 새로운 멤버, 스페이스, 게시물을 찾아보려면 상위 플랜이 필요해요."
 
 #. translators: 1: the member count phrase, 2: the space count phrase, 3: the post count phrase.
 #: templates/feed/explore.php:162
@@ -22598,7 +22598,7 @@ msgstr "링크 복사"
 
 #: templates/partials/space-content-gate.php:37
 msgid "This space needs a plan"
-msgstr "이 스페이스에는 요금제가 필요해요"
+msgstr "이 스페이스에는 플랜이 필요해요"
 
 #: templates/partials/space-content-gate.php:38
 msgid "This is a private space"
@@ -24952,7 +24952,7 @@ msgstr "첫 주제 시작"
 
 #: templates/parts/space-feed-panel.php:163
 msgid "You were removed from this space by a moderator, so you can read it but not post or join."
-msgstr "모더레이터가 이 스페이스에서 내보냈으므로 읽을 수는 있지만 게시하거나 가입할 수 없습니다."
+msgstr "운영자가 이 스페이스에서 내보냈으므로 읽을 수는 있지만 게시하거나 가입할 수 없습니다."
 
 #: templates/parts/space-feed-panel.php:181
 msgid "This space is archived. You can still read past activity, but new posts, comments, and joins are disabled."
@@ -25901,7 +25901,7 @@ msgstr "계정 및 설정"
 
 #: templates/profile/edit.php:427
 msgid "This section is not part of your current plan."
-msgstr "이 섹션은 현재 요금제에 포함되어 있지 않아요."
+msgstr "이 섹션은 현재 플랜에 포함되어 있지 않아요."
 
 #: templates/profile/edit.php:505
 msgid "Remove this entry"

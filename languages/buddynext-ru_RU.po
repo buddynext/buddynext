@@ -78,7 +78,7 @@ msgstr "Сообщество работает на %1$s. %2$sНастройки%
 #: bootstrap.php:529 includes/Privacy/PrivacyTools.php:1477
 #, php-format
 msgid "Deleted member (#%d)"
-msgstr "Удаленный член (#%d)"
+msgstr "Удаленный участник (#%d)"
 
 #: bootstrap.php:604 includes/Moderation/ModerationService.php:1143
 msgid "That is not something you can act on."
@@ -106,7 +106,7 @@ msgstr "Сообщество следующего поколения для Word
 
 #: bootstrap.php:1256
 msgid "Join the conversation, build real connections, and grow in a community that is truly yours."
-msgstr "Присоединитесь к беседе, установите реальные связи и развивайтесь в сообществе, которое действительно ваше."
+msgstr "Присоединитесь к беседе, установите реальные подключения и развивайтесь в сообществе, которое действительно ваше."
 
 #: bootstrap.php:1258
 msgid "Free forever. No credit card required."
@@ -381,11 +381,11 @@ msgstr "Создать пост"
 
 #: includes/Abilities/FeedAbilities.php:108
 msgid "Publishes a text post as the current member, on their profile or in a Space they may post in. The community's posting rules (approval, rate limits, banned words) apply."
-msgstr "Публикует текстовый пост от имени текущего участника в его профиле или в Space, где ему разрешено публиковать. Действуют правила публикации сообщества (одобрение, ограничения частоты, запрещённые слова)."
+msgstr "Публикует текстовый пост от имени текущего участника в его профиле или в пространстве, где ему разрешено публиковать. Действуют правила публикации сообщества (одобрение, ограничения частоты, запрещённые слова)."
 
 #: includes/Abilities/FeedAbilities.php:118
 msgid "Post in this Space instead of the profile."
-msgstr "Опубликовать в этом Space, а не в профиле."
+msgstr "Опубликовать в этом пространстве, а не в профиле."
 
 #: includes/Abilities/FeedAbilities.php:134
 msgid "Edit my post"
@@ -544,7 +544,7 @@ msgstr "ID другого участника."
 #: templates/parts/member-directory-filter-bar.php:163
 #: templates/parts/space-members-body.php:273
 msgid "Search members"
-msgstr "Поиск членов"
+msgstr "Поиск участников"
 
 #: includes/Abilities/MemberAbilities.php:84
 msgid "Returns one page of the member directory matching a search, as the current user may see it. Members who hide from the directory, and blocked members, are left out. Pass next_cursor back as cursor for the next page."
@@ -576,7 +576,7 @@ msgstr "Прекращает подписку на участника."
 
 #: includes/Abilities/MemberAbilities.php:190
 msgid "Send a connection request"
-msgstr "Отправить запрос на соединение"
+msgstr "Отправить запрос на подключение"
 
 #: includes/Abilities/MemberAbilities.php:191
 msgid "Asks a member to connect with the current user, with an optional note. The member's \"who can connect\" setting applies."
@@ -584,23 +584,23 @@ msgstr "Предлагает участнику соединиться с тек
 
 #: includes/Abilities/MemberAbilities.php:209
 msgid "Accept a connection request"
-msgstr "Принять запрос на соединение"
+msgstr "Принять запрос на подключение"
 
 #: includes/Abilities/MemberAbilities.php:210
 msgid "Accepts the connection request a member sent to the current user."
-msgstr "Принимает запрос на соединение, который участник отправил текущему пользователю."
+msgstr "Принимает запрос на подключение, который участник отправил текущему пользователю."
 
 #: includes/Abilities/MemberAbilities.php:223
 msgid "Decline a connection request"
-msgstr "Отклонить запрос на соединение"
+msgstr "Отклонить запрос на подключение"
 
 #: includes/Abilities/MemberAbilities.php:224
 msgid "Declines the connection request a member sent to the current user."
-msgstr "Отклоняет запрос на соединение, который участник отправил текущему пользователю."
+msgstr "Отклоняет запрос на подключение, который участник отправил текущему пользователю."
 
 #: includes/Abilities/MemberAbilities.php:237
 msgid "List my connections"
-msgstr "Показать мои соединения"
+msgstr "Показать мои подключения"
 
 #: includes/Abilities/MemberAbilities.php:238
 msgid "Returns one page of the user IDs the current member is connected with. Pass next_cursor back as cursor for the next page."
@@ -612,7 +612,7 @@ msgstr "Заблокировать участника"
 
 #: includes/Abilities/MemberAbilities.php:270
 msgid "Blocks a member for the current user: each stops seeing the other, and follows and connections between them end."
-msgstr "Блокирует участника для текущего пользователя: они перестают видеть друг друга, а подписки и соединения между ними прекращаются."
+msgstr "Блокирует участника для текущего пользователя: они перестают видеть друг друга, а подписки и подключения между ними прекращаются."
 
 #: includes/Abilities/MemberAbilities.php:284
 msgid "Mute a member"
@@ -652,11 +652,11 @@ msgstr "Показать очередь жалоб"
 
 #: includes/Abilities/ModerationAbilities.php:80
 msgid "Returns one page of open reports the current user may review, oldest first; pass space_id for one Space's queue."
-msgstr "Возвращает одну страницу открытых жалоб, которые текущий пользователь может рассматривать, сначала старые; передайте space_id, чтобы получить очередь одного Space."
+msgstr "Возвращает одну страницу открытых жалоб, которые текущий пользователь может рассматривать, сначала старые; передайте space_id, чтобы получить очередь одного пространства."
 
 #: includes/Abilities/ModerationAbilities.php:86
 msgid "Only reports in this Space."
-msgstr "Только жалобы в этом Space."
+msgstr "Только жалобы в этом пространстве."
 
 #: includes/Abilities/ModerationAbilities.php:109
 msgid "Dismiss a report"
@@ -724,7 +724,7 @@ msgstr "Прочитать обзор сообщества"
 
 #: includes/Abilities/ModerationAbilities.php:232
 msgid "Returns the numbers on the Community Admin overview: members (total, new today), active Spaces, posts today and yesterday, open and urgent reports, pending join requests."
-msgstr "Возвращает показатели обзора на странице администрирования сообщества: участники (всего, новые за сегодня), активные Spaces, посты за сегодня и вчера, открытые и срочные жалобы, ожидающие запросы на вступление."
+msgstr "Возвращает показатели обзора на странице администрирования сообщества: участники (всего, новые за сегодня), активные пространства, посты за сегодня и вчера, открытые и срочные жалобы, ожидающие запросы на вступление."
 
 #: includes/Abilities/SpaceAbilities.php:29 includes/Admin/Spaces.php:159
 msgid "Community Spaces"
@@ -732,71 +732,71 @@ msgstr "Пространства сообщества"
 
 #: includes/Abilities/SpaceAbilities.php:30
 msgid "Find, join and leave Spaces, and manage the members of Spaces you run."
-msgstr "Поиск Spaces, вступление в них и выход, а также управление участниками Spaces, которые Вы ведёте."
+msgstr "Поиск пространств, вступление в них и выход, а также управление участниками пространств, которые Вы ведёте."
 
 #: includes/Abilities/SpaceAbilities.php:36
 msgid "The Space ID."
-msgstr "ID Space."
+msgstr "ID пространства."
 
 #: includes/Abilities/SpaceAbilities.php:77
 msgid "A Space type slug."
-msgstr "Слаг типа Space."
+msgstr "Слаг типа пространства."
 
 #: includes/Abilities/SpaceAbilities.php:98
 msgid "Find Spaces"
-msgstr "Найти Spaces"
+msgstr "Найти пространства"
 
 #: includes/Abilities/SpaceAbilities.php:99
 msgid "Returns one page of the Spaces directory the current user may see. Secret Spaces appear only to their members."
-msgstr "Возвращает одну страницу каталога Spaces, доступных текущему пользователю. Секретные Spaces видны только их участникам."
+msgstr "Возвращает одну страницу каталога пространств, доступных текущему пользователю. Секретные пространства видны только их участникам."
 
 #: includes/Abilities/SpaceAbilities.php:112
 msgid "List my Spaces"
-msgstr "Показать мои Spaces"
+msgstr "Показать мои пространства"
 
 #: includes/Abilities/SpaceAbilities.php:113
 msgid "Returns one page of the Spaces the current member belongs to."
-msgstr "Возвращает одну страницу Spaces, в которых состоит текущий участник."
+msgstr "Возвращает одну страницу пространств, в которых состоит текущий участник."
 
 #: includes/Abilities/SpaceAbilities.php:129
 msgid "Get a Space"
-msgstr "Получить Space"
+msgstr "Получить пространство"
 
 #: includes/Abilities/SpaceAbilities.php:130
 msgid "Returns one Space as the current user may see it, with the current user's membership in it. A secret Space answers \"not found\" to a non-member."
-msgstr "Возвращает один Space в том виде, в каком его может видеть текущий пользователь, вместе с членством текущего пользователя в нём. Для не-участника секретный Space отвечает «не найден»."
+msgstr "Возвращает одно пространство в том виде, в каком его может видеть текущий пользователь, вместе с членством текущего пользователя в нём. Для не-участника секретное пространство отвечает «не найдено»."
 
 #: includes/Abilities/SpaceAbilities.php:142
 msgid "Join a Space"
-msgstr "Вступить в Space"
+msgstr "Вступить в пространство"
 
 #: includes/Abilities/SpaceAbilities.php:143
 msgid "Joins an open Space, or sends a join request to a private one. A Space that needs a membership plan refuses until the member holds one."
-msgstr "Вступает в открытый Space или отправляет запрос на вступление в закрытый. Space, требующий тарифного плана, отказывает, пока у участника нет такого плана."
+msgstr "Вступает в открытое пространство или отправляет запрос на вступление в закрытое. Пространство, требующее тарифа, отказывает, пока у участника нет такого тарифа."
 
 #: includes/Abilities/SpaceAbilities.php:162
 msgid "Leave a Space"
-msgstr "Выйти из Space"
+msgstr "Выйти из пространства"
 
 #: includes/Abilities/SpaceAbilities.php:163
 msgid "Removes the current member from a Space they belong to. The owner cannot leave their own Space."
-msgstr "Исключает текущего участника из Space, в котором он состоит. Владелец не может выйти из собственного Space."
+msgstr "Исключает текущего участника из пространства, в котором он состоит. Владелец не может выйти из собственного пространства."
 
 #: includes/Abilities/SpaceAbilities.php:176
 msgid "List a Space's members"
-msgstr "Показать участников Space"
+msgstr "Показать участников пространства"
 
 #: includes/Abilities/SpaceAbilities.php:177
 msgid "Returns the members of a Space the current user may see, with their Space role. Members hidden from the viewer are left out."
-msgstr "Возвращает участников Space, доступных текущему пользователю, с их ролью в Space. Участники, скрытые от просматривающего, не включаются."
+msgstr "Возвращает участников пространства, доступных текущему пользователю, с их ролью в пространстве. Участники, скрытые от просматривающего, не включаются."
 
 #: includes/Abilities/SpaceAbilities.php:210
 msgid "List a Space's join requests"
-msgstr "Показать запросы на вступление в Space"
+msgstr "Показать запросы на вступление в пространство"
 
 #: includes/Abilities/SpaceAbilities.php:211
 msgid "Returns the pending join requests of a Space the current user manages."
-msgstr "Возвращает ожидающие запросы на вступление в Space, которым управляет текущий пользователь."
+msgstr "Возвращает ожидающие запросы на вступление в пространство, которым управляет текущий пользователь."
 
 #: includes/Abilities/SpaceAbilities.php:239
 msgid "Approve a join request"
@@ -804,7 +804,7 @@ msgstr "Одобрить запрос на вступление"
 
 #: includes/Abilities/SpaceAbilities.php:240
 msgid "Lets a member who asked to join into a Space the current user manages."
-msgstr "Принимает участника, подавшего запрос, в Space, которым управляет текущий пользователь."
+msgstr "Принимает участника, подавшего запрос, в пространство, которым управляет текущий пользователь."
 
 #: includes/Abilities/SpaceAbilities.php:253
 msgid "Decline a join request"
@@ -812,31 +812,31 @@ msgstr "Отклонить запрос на вступление"
 
 #: includes/Abilities/SpaceAbilities.php:254
 msgid "Turns down a member's request to join a Space the current user manages."
-msgstr "Отклоняет запрос участника на вступление в Space, которым управляет текущий пользователь."
+msgstr "Отклоняет запрос участника на вступление в пространство, которым управляет текущий пользователь."
 
 #: includes/Abilities/SpaceAbilities.php:276
 msgid "Ban a member from a Space"
-msgstr "Заблокировать участника в Space"
+msgstr "Заблокировать участника в пространстве"
 
 #: includes/Abilities/SpaceAbilities.php:277
 msgid "Removes a member from a Space the current user moderates and stops them rejoining. The Space owner cannot be banned."
-msgstr "Исключает участника из Space, который модерирует текущий пользователь, и не даёт ему вступить снова. Владельца Space заблокировать нельзя."
+msgstr "Исключает участника из пространства, которое модерирует текущий пользователь, и не даёт ему вступить снова. Владельца пространства заблокировать нельзя."
 
 #: includes/Abilities/SpaceAbilities.php:290 templates/community-admin.php:536
 msgid "Lift a Space ban"
-msgstr "Снять блокировку в Space"
+msgstr "Снять блокировку в пространстве"
 
 #: includes/Abilities/SpaceAbilities.php:291
 msgid "Lets a banned member join a Space the current user moderates again."
-msgstr "Снова позволяет заблокированному участнику вступить в Space, который модерирует текущий пользователь."
+msgstr "Снова позволяет заблокированному участнику вступить в пространство, которое модерирует текущий пользователь."
 
 #: includes/Abilities/SpaceAbilities.php:304
 msgid "Change a member's Space role"
-msgstr "Изменить роль участника в Space"
+msgstr "Изменить роль участника в пространстве"
 
 #: includes/Abilities/SpaceAbilities.php:305
 msgid "Makes a Space member a moderator or a plain member, in a Space whose roles the current user may change."
-msgstr "Назначает участника Space модератором или обычным участником в Space, роли в котором текущий пользователь вправе менять."
+msgstr "Назначает участника пространства модератором или обычным участником в пространстве, роли в котором текущий пользователь вправе менять."
 
 #. translators: %s: addon name.
 #: includes/Addons/AddonRegistry.php:205
@@ -999,7 +999,7 @@ msgstr "Применить"
 
 #: includes/Admin/ActivityAdmin.php:261
 msgid "Select all posts on this page"
-msgstr "Выбрать все публикации на этой странице"
+msgstr "Выбрать все посты на этой странице"
 
 #: includes/Admin/ActivityAdmin.php:263 includes/Admin/ActivityAdmin.php:289
 #: includes/Admin/Members/MemberDisplay.php:88
@@ -1021,7 +1021,7 @@ msgstr "Содержание"
 #: templates/parts/search-result-section-spaces.php:147 assets/js/blocks.js:417
 #: assets/js/shell/extras.js:275
 msgid "Space"
-msgstr "Space"
+msgstr "Пространство"
 
 #: includes/Admin/ActivityAdmin.php:266 includes/Admin/ActivityAdmin.php:326
 #: includes/Admin/AdminHub.php:90
@@ -1069,7 +1069,7 @@ msgstr "Действия"
 #: includes/Admin/ActivityAdmin.php:285
 #, php-format
 msgid "Select post by %s"
-msgstr "Выбрать публикацию пользователя %s"
+msgstr "Выбрать пост пользователя %s"
 
 #. translators: %s: post author display name.
 #: includes/Admin/ActivityAdmin.php:285 includes/Admin/ActivityAdmin.php:293
@@ -1117,7 +1117,7 @@ msgstr "Редактировать"
 
 #: includes/Admin/ActivityAdmin.php:350
 msgid "This permanently removes the post and its reactions, comments and votes. This cannot be undone."
-msgstr "Публикация будет удалена безвозвратно вместе с её реакциями, комментариями и голосами. Это действие нельзя отменить."
+msgstr "Пост будет удалён безвозвратно вместе с его реакциями, комментариями и голосами. Это действие нельзя отменить."
 
 #: includes/Admin/ActivityAdmin.php:352
 msgid "Delete this activity?"
@@ -1143,7 +1143,7 @@ msgstr "Изменить активность"
 #: includes/Admin/ActivityAdmin.php:422
 #, php-format
 msgid "Posted by %1$s on %2$s. Editing here re-runs the content safeguards and marks the post edited."
-msgstr "Опубликовано пользователем %1$s, %2$s. При изменении здесь содержимое снова проверяется, а публикация помечается как изменённая."
+msgstr "Опубликован пользователем %1$s, %2$s. При изменении здесь содержимое снова проверяется, а пост помечается как изменённый."
 
 #: includes/Admin/ActivityAdmin.php:433
 msgid "Activity content"
@@ -1268,27 +1268,27 @@ msgstr "У вас нет разрешения на выполнение этог
 #, php-format
 msgid "%s post hidden from the feed."
 msgid_plural "%s posts hidden from the feed."
-msgstr[0] "%s публикация скрыта из ленты."
-msgstr[1] "%s публикации скрыты из ленты."
-msgstr[2] "%s публикаций скрыто из ленты."
+msgstr[0] "%s пост скрыт из ленты."
+msgstr[1] "%s поста скрыты из ленты."
+msgstr[2] "%s постов скрыто из ленты."
 
 #. translators: %s: number of posts.
 #: includes/Admin/ActivityAdmin.php:656
 #, php-format
 msgid "%s post restored."
 msgid_plural "%s posts restored."
-msgstr[0] "%s публикация восстановлена."
-msgstr[1] "%s публикации восстановлены."
-msgstr[2] "%s публикаций восстановлено."
+msgstr[0] "%s пост восстановлен."
+msgstr[1] "%s поста восстановлены."
+msgstr[2] "%s постов восстановлено."
 
 #. translators: %s: number of posts.
 #: includes/Admin/ActivityAdmin.php:660
 #, php-format
 msgid "%s post deleted."
 msgid_plural "%s posts deleted."
-msgstr[0] "%s публикация удалена."
-msgstr[1] "%s публикации удалены."
-msgstr[2] "%s публикаций удалено."
+msgstr[0] "%s пост удалён."
+msgstr[1] "%s поста удалены."
+msgstr[2] "%s постов удалено."
 
 #. translators: %s: number of posts that could not be actioned.
 #: includes/Admin/ActivityAdmin.php:664
@@ -1476,7 +1476,7 @@ msgstr "Участники"
 #: templates/search/results.php:385 templates/spaces/directory.php:290
 #: assets/js/blocks.js:434
 msgid "Spaces"
-msgstr "Spaces"
+msgstr "Пространства"
 
 #: includes/Admin/AdminHub.php:96 includes/Admin/NavManager.php:1157
 #: includes/Admin/NavManager.php:2620 includes/Admin/Settings.php:144
@@ -1816,7 +1816,7 @@ msgstr "Пространство: %s"
 #: includes/Admin/AnnouncementsAdmin.php:165
 #, php-format
 msgid "Space #%d"
-msgstr "Space #%d"
+msgstr "Пространство #%d"
 
 #: includes/Admin/AnnouncementsAdmin.php:175 includes/Admin/Spaces.php:546
 #: includes/Admin/Spaces.php:735
@@ -1999,7 +1999,7 @@ msgstr "Когда кто-то вас подписывает"
 
 #: includes/Admin/EmailEditor.php:132
 msgid "Connection requested"
-msgstr "Запрошена связь"
+msgstr "Запрошено подключение"
 
 #: includes/Admin/EmailEditor.php:133
 msgid "When someone sends you a connection request"
@@ -2027,7 +2027,7 @@ msgstr "Когда вас @упоминают"
 
 #: includes/Admin/EmailEditor.php:147
 msgid "Post commented"
-msgstr "Публикация прокомментирована"
+msgstr "Пост прокомментирован"
 
 #: includes/Admin/EmailEditor.php:148
 msgid "When someone comments on your post"
@@ -2035,7 +2035,7 @@ msgstr "Когда кто-то комментирует ваш пост"
 
 #: includes/Admin/EmailEditor.php:152 includes/Admin/EmailLog.php:191
 msgid "Post shared"
-msgstr "Публикацией поделились"
+msgstr "Постом поделились"
 
 #: includes/Admin/EmailEditor.php:153
 msgid "When someone shares your post"
@@ -2112,7 +2112,7 @@ msgstr "Когда кто-то добавляет ваше медиа в изб�
 #: includes/Admin/EmailEditor.php:190 includes/Admin/EmailLog.php:193
 #: includes/Notifications/NotificationMessageService.php:712
 msgid "Space invite"
-msgstr "Приглашение в Space"
+msgstr "Приглашение в пространство"
 
 #: includes/Admin/EmailEditor.php:191
 msgid "When invited to join a space"
@@ -2131,7 +2131,7 @@ msgstr "Когда участник запрашивает присоедине�
 #: includes/Notifications/NotificationMessageService.php:732
 #: includes/Notifications/NotificationPrefCatalogue.php:221
 msgid "Space request approved"
-msgstr "Запрос на Space одобрен"
+msgstr "Запрос на пространство одобрен"
 
 #: includes/Admin/EmailEditor.php:201
 msgid "When a space join request is approved"
@@ -2147,7 +2147,7 @@ msgstr "Когда участник вступает в пространство
 
 #: includes/Admin/EmailEditor.php:208
 msgid "{{actor_name}} joined your space"
-msgstr "{{actor_name}} присоединился к вашему Space"
+msgstr "{{actor_name}} присоединился к вашему пространству"
 
 #: includes/Admin/EmailEditor.php:209
 msgid "A new member has joined"
@@ -2155,13 +2155,13 @@ msgstr "Присоединился новый участник"
 
 #: includes/Admin/EmailEditor.php:210
 msgid "Hi {{user_name}},\n\n{{actor_name}} has joined your space on <strong>{{site_name}}</strong>.\n\n<a href=\"{{action_url}}\">Say hello →</a>"
-msgstr "Здравствуйте, {{user_name}}!\n\n{{actor_name}} присоединился к вашему Space на <strong>{{site_name}}</strong>.\n\n<a href=\"{{action_url}}\">Поздороваться →</a>"
+msgstr "Здравствуйте, {{user_name}}!\n\n{{actor_name}} присоединился к вашему пространству на <strong>{{site_name}}</strong>.\n\n<a href=\"{{action_url}}\">Поздороваться →</a>"
 
 #: includes/Admin/EmailEditor.php:213
 #: includes/Notifications/NotificationMessageService.php:737
 #: includes/Notifications/NotificationPrefCatalogue.php:237
 msgid "Space request declined"
-msgstr "Запрос на Space отклонен"
+msgstr "Запрос на пространство отклонен"
 
 #: includes/Admin/EmailEditor.php:214
 msgid "When a request to join a space is declined"
@@ -2177,11 +2177,11 @@ msgstr "На этот раз ваш запрос не был принят"
 
 #: includes/Admin/EmailEditor.php:218
 msgid "Hi {{user_name}},\n\nYour request to join <strong>{{space_name}}</strong> on {{site_name}} was not accepted.\n\nThere are plenty of other spaces open to you.\n\n<a href=\"{{action_url}}\">Browse spaces →</a>"
-msgstr "Здравствуйте, {{user_name}}!\n\nВаш запрос на вступление в Space «<strong>{{space_name}}</strong>» на {{site_name}} не был одобрен.\n\nДля вас открыто много других Space.\n\n<a href=\"{{action_url}}\">Посмотреть Space →</a>"
+msgstr "Здравствуйте, {{user_name}}!\n\nВаш запрос на вступление в пространство «<strong>{{space_name}}</strong>» на {{site_name}} не был одобрен.\n\nДля вас открыто много других пространств.\n\n<a href=\"{{action_url}}\">Посмотреть пространства →</a>"
 
 #: includes/Admin/EmailEditor.php:221
 msgid "New post in a space"
-msgstr "Новая публикация в пространстве"
+msgstr "Новый пост в пространстве"
 
 #: includes/Admin/EmailEditor.php:222
 msgid "When someone posts in a space you belong to"
@@ -2189,7 +2189,7 @@ msgstr "Когда кто-то публикует сообщение в прос
 
 #: includes/Admin/EmailEditor.php:224
 msgid "New activity in your space on {{site_name}}"
-msgstr "Новая активность в вашем Space на {{site_name}}"
+msgstr "Новая активность в вашем пространстве на {{site_name}}"
 
 #: includes/Admin/EmailEditor.php:225
 msgid "Catch up on what was posted"
@@ -2197,7 +2197,7 @@ msgstr "Узнайте, что опубликовано"
 
 #: includes/Admin/EmailEditor.php:226
 msgid "Hi {{user_name}},\n\n{{actor_name}} posted in a space you belong to on <strong>{{site_name}}</strong>.\n\n{{notification_message}}\n\n<a href=\"{{action_url}}\">Read the post →</a>"
-msgstr "Здравствуйте, {{user_name}}!\n\n{{actor_name}} опубликовал запись в Space, в котором вы состоите, на <strong>{{site_name}}</strong>.\n\n{{notification_message}}\n\n<a href=\"{{action_url}}\">Прочитать запись →</a>"
+msgstr "Здравствуйте, {{user_name}}!\n\n{{actor_name}} опубликовал запись в пространстве, в котором вы состоите, на <strong>{{site_name}}</strong>.\n\n{{notification_message}}\n\n<a href=\"{{action_url}}\">Прочитать запись →</a>"
 
 #: includes/Admin/EmailEditor.php:229
 msgid "Space role changed"
@@ -2209,15 +2209,15 @@ msgstr "Когда участник получает или теряет рол�
 
 #: includes/Admin/EmailEditor.php:232
 msgid "Your role in a space on {{site_name}} has changed"
-msgstr "Ваша роль в Space на {{site_name}} изменилась"
+msgstr "Ваша роль в пространстве на {{site_name}} изменилась"
 
 #: includes/Admin/EmailEditor.php:233
 msgid "Your permissions in the space have changed"
-msgstr "Ваши права в Space изменились"
+msgstr "Ваши права в пространстве изменились"
 
 #: includes/Admin/EmailEditor.php:234
 msgid "Hi {{user_name}},\n\nYour role in a space on <strong>{{site_name}}</strong> has changed.\n\n{{notification_message}}\n\n<a href=\"{{action_url}}\">Open the space →</a>"
-msgstr "Здравствуйте, {{user_name}}!\n\nВаша роль в Space на <strong>{{site_name}}</strong> изменилась.\n\n{{notification_message}}\n\n<a href=\"{{action_url}}\">Открыть Space →</a>"
+msgstr "Здравствуйте, {{user_name}}!\n\nВаша роль в пространстве на <strong>{{site_name}}</strong> изменилась.\n\n{{notification_message}}\n\n<a href=\"{{action_url}}\">Открыть пространство →</a>"
 
 #: includes/Admin/EmailEditor.php:238
 msgid "When an announcement is posted to a space or to the whole community"
@@ -2242,7 +2242,7 @@ msgstr "Теперь вам принадлежит Space «{{space_name}}»."
 
 #: includes/Admin/EmailEditor.php:247
 msgid "Hi {{recipient_name}},\n\nYou are now the owner of <strong>{{space_name}}</strong> on {{site_name}}. As the owner you manage its settings, members and moderation.\n\n<a href=\"{{space_url}}\">Open the space →</a>\n\n<a href=\"{{unsubscribe_url}}\">Unsubscribe</a>"
-msgstr "Здравствуйте, {{recipient_name}}!\n\nТеперь вы владелец Space «<strong>{{space_name}}</strong>» на {{site_name}}. Как владелец вы управляете его настройками, участниками и модерацией.\n\n<a href=\"{{space_url}}\">Открыть Space →</a>\n\n<a href=\"{{unsubscribe_url}}\">Отписаться</a>"
+msgstr "Здравствуйте, {{recipient_name}}!\n\nТеперь вы владелец пространства «<strong>{{space_name}}</strong>» на {{site_name}}. Как владелец вы управляете его настройками, участниками и модерацией.\n\n<a href=\"{{space_url}}\">Открыть пространство →</a>\n\n<a href=\"{{unsubscribe_url}}\">Отписаться</a>"
 
 #: includes/Admin/EmailEditor.php:252
 #: includes/Moderation/ModerationLogService.php:319
@@ -2312,7 +2312,7 @@ msgstr "Пост одобрен"
 
 #: includes/Admin/EmailEditor.php:281
 msgid "When a post held for review is approved"
-msgstr "Когда публикация, находившаяся на проверке, одобрена"
+msgstr "Когда пост, находившийся на проверке, одобрен"
 
 #: includes/Admin/EmailEditor.php:283
 msgid "Your post on {{site_name}} is now live"
@@ -2334,7 +2334,7 @@ msgstr "Пост не одобрен"
 
 #: includes/Admin/EmailEditor.php:289
 msgid "When a post held for review is rejected"
-msgstr "Когда публикация, находившаяся на проверке, отклонена"
+msgstr "Когда пост, находившийся на проверке, отклонён"
 
 #: includes/Admin/EmailEditor.php:291
 msgid "About your recent post on {{site_name}}"
@@ -2697,11 +2697,11 @@ msgstr "Членство"
 #: includes/Notifications/NotificationMessageService.php:667
 #: includes/Notifications/NotificationPrefCatalogue.php:126
 msgid "Connection request"
-msgstr "Запрос на связь"
+msgstr "Запрос на подключение"
 
 #: includes/Admin/EmailLog.php:189
 msgid "Post reaction"
-msgstr "Реакция на публикацию"
+msgstr "Реакция на пост"
 
 #: includes/Admin/EmailLog.php:190
 msgid "New comment"
@@ -2710,7 +2710,7 @@ msgstr "Новый комментарий"
 #: includes/Admin/EmailLog.php:194
 #: includes/Notifications/NotificationMessageService.php:717
 msgid "Space join request"
-msgstr "Запрос на присоединение к Space"
+msgstr "Запрос на присоединение к пространству"
 
 #: includes/Admin/EmailLog.php:196 includes/Admin/Settings.php:4008
 msgid "Member unsuspended"
@@ -2848,11 +2848,11 @@ msgstr "Учётная запись"
 
 #: includes/Admin/EmailLog.php:517
 msgid "Connections and followers"
-msgstr "Связи и подписчики"
+msgstr "Подключения и подписчики"
 
 #: includes/Admin/EmailLog.php:518
 msgid "Posts and messages"
-msgstr "Публикации и сообщения"
+msgstr "Посты и сообщения"
 
 #: includes/Admin/EmailLog.php:522
 msgid "Announcements and digests"
@@ -2997,7 +2997,7 @@ msgstr "Реакции"
 #: templates/partials/media-upload-composer.php:151
 #: templates/parts/profile-edit-sidebar.php:155 templates/profile/edit.php:200
 msgid "Connections"
-msgstr "Соединения"
+msgstr "Подключения"
 
 #: includes/Admin/Insights.php:125
 #: includes/Onboarding/OnboardingService.php:179
@@ -3048,7 +3048,7 @@ msgstr[2] "%1$d регистраций на %2$s"
 #: includes/Admin/Insights.php:313
 #, php-format
 msgid "%d%% of members"
-msgstr "%d%% членов"
+msgstr "%d%% участников"
 
 #. translators: %s: required minimum Jetonomy version.
 #: includes/Admin/IntegrationControlsAdmin.php:37
@@ -3235,7 +3235,7 @@ msgstr "Требуется BuddyNext Pro"
 
 #: includes/Admin/IntegrationControlsAdmin.php:426
 msgid "Off while Navigation is off. Turn Navigation on to allow articles in Spaces."
-msgstr "Отключено, пока отключена навигация. Включите навигацию, чтобы разрешить статьи в Spaces."
+msgstr "Отключено, пока отключена навигация. Включите навигацию, чтобы разрешить статьи в пространствах."
 
 #: includes/Admin/IntegrationControlsAdmin.php:461
 msgid "Not offered by this integration."
@@ -3326,7 +3326,7 @@ msgstr "Каталог участников"
 
 #: includes/Admin/Members.php:75 includes/Admin/Members.php:1410
 msgid "Manage your community members"
-msgstr "Управляйте членами вашего сообщества"
+msgstr "Управляйте участниками вашего сообщества"
 
 #: includes/Admin/Members.php:83
 msgid "Profile fields"
@@ -3494,7 +3494,7 @@ msgstr "Аватар и обложка"
 
 #: includes/Admin/Members.php:1490 includes/Profile/FieldType.php:203
 msgid "Member Types"
-msgstr "Типы членов"
+msgstr "Типы участников"
 
 #. translators: %d: number of members.
 #: includes/Admin/Members.php:1555
@@ -3544,11 +3544,11 @@ msgstr "У вас нет разрешения на это."
 #: includes/Admin/Members.php:1760 includes/Admin/ModerationQueue.php:1661
 #: includes/Core/AssetService.php:2134
 msgid "Member suspended."
-msgstr "Член приостановлен."
+msgstr "Участник приостановлен."
 
 #: includes/Admin/Members.php:1762
 msgid "Member unsuspended."
-msgstr "Член восстановлен."
+msgstr "Участник восстановлен."
 
 #: includes/Admin/Members.php:1764
 msgid "The member was not unsuspended: they are not currently suspended, or you do not have permission."
@@ -3559,18 +3559,18 @@ msgstr "Приостановка участника не снята: он сей
 #, php-format
 msgid "%d member suspended."
 msgid_plural "%d members suspended."
-msgstr[0] "%d член приостановлен."
-msgstr[1] "%d члена приостановлено."
-msgstr[2] "%d членов приостановлено."
+msgstr[0] "%d участник приостановлен."
+msgstr[1] "%d участника приостановлено."
+msgstr[2] "%d участников приостановлено."
 
 #. translators: %d: number of members.
 #: includes/Admin/Members.php:1783
 #, php-format
 msgid "%d member unsuspended."
 msgid_plural "%d members unsuspended."
-msgstr[0] "%d член восстановлен."
-msgstr[1] "%d члена восстановлено."
-msgstr[2] "%d членов восстановлено."
+msgstr[0] "%d участник восстановлен."
+msgstr[1] "%d участника восстановлено."
+msgstr[2] "%d участников восстановлено."
 
 #: includes/Admin/Members.php:1786
 msgid "No members were updated. Administrators, your own account and members already in that state are skipped from bulk actions."
@@ -3597,7 +3597,7 @@ msgstr "Новых за неделю"
 
 #: includes/Admin/Members.php:1830
 msgid "Filter members by status"
-msgstr "Фильтровать членов по статусу"
+msgstr "Фильтровать участников по статусу"
 
 #: includes/Admin/Members.php:1865 templates/parts/dm-compose-modal.php:74
 #: templates/parts/dm-group-panel.php:72
@@ -3670,7 +3670,7 @@ msgstr "Восстановить"
 
 #: includes/Admin/Members.php:1929 templates/parts/space-members-body.php:469
 msgid "No members found"
-msgstr "Членов не найдено"
+msgstr "Участников не найдено"
 
 #: includes/Admin/Members.php:1930
 msgid "Try a different search or filter."
@@ -3678,7 +3678,7 @@ msgstr "Попробуйте другой поиск или фильтр."
 
 #: includes/Admin/Members.php:1937
 msgid "Select all members"
-msgstr "Выбрать всех членов"
+msgstr "Выбрать всех участников"
 
 #: includes/Admin/Members.php:1952 includes/Admin/Members.php:2078
 #: includes/Admin/Members/MemberExport.php:103
@@ -3686,7 +3686,7 @@ msgstr "Выбрать всех членов"
 #: templates/profile/edit.php:803 templates/profile/edit.php:809
 #: templates/profile/edit.php:840 assets/js/blocks.js:387
 msgid "Member type"
-msgstr "Тип члена"
+msgstr "Тип участника"
 
 #: includes/Admin/Members.php:1955 includes/Admin/Members.php:2090
 #: includes/Core/AssetService.php:1373 includes/Core/AssetService.php:1532
@@ -3762,7 +3762,7 @@ msgstr "Дополнительные действия для %s"
 #: includes/Admin/Members/MemberEditForm.php:303
 #: includes/Admin/ModerationQueue.php:1521 includes/Core/AssetService.php:2120
 msgid "Suspend this member?"
-msgstr "Приостановить этого члена?"
+msgstr "Приостановить этого участника?"
 
 #. translators: %s: member display name.
 #: includes/Admin/Members.php:2159
@@ -3779,11 +3779,11 @@ msgstr "Заблокировать %s? Участник потеряет воз�
 #: includes/Admin/ModerationQueue.php:1514
 #: includes/Admin/ModerationQueue.php:1527 templates/community-admin.php:1190
 msgid "Suspend member"
-msgstr "Приостановить члена"
+msgstr "Приостановить участника"
 
 #: includes/Admin/Members.php:2206
 msgid "Members pagination"
-msgstr "Постраничная навигация членов"
+msgstr "Постраничная навигация участников"
 
 #: includes/Admin/Members.php:2238 assets/js/admin/bn-admin-dialogs.js:291
 msgid "Confirm action"
@@ -3838,7 +3838,7 @@ msgstr "Бессрочно (до снятия)"
 
 #: includes/Admin/Members.php:2284 includes/Core/AssetService.php:2131
 msgid "Hide their posts while suspended"
-msgstr "Скрыть публикации участника на время блокировки"
+msgstr "Скрыть посты участника на время блокировки"
 
 #: includes/Admin/Members.php:2308 includes/Core/AssetService.php:1646
 #: includes/Core/PageRouter.php:2308 assets/js/admin/avatar-settings.js:83
@@ -3859,11 +3859,11 @@ msgstr[2] "%1$s аккаунтов зарегистрированы при ре�
 
 #: includes/Admin/Members/ApprovalManager.php:167
 msgid "You do not have permission to approve members."
-msgstr "У вас нет прав для одобрения членов."
+msgstr "У вас нет прав для одобрения участников."
 
 #: includes/Admin/Members/ApprovalManager.php:202
 msgid "You do not have permission to reject members."
-msgstr "У вас нет прав для отклонения членов."
+msgstr "У вас нет прав для отклонения участников."
 
 #: includes/Admin/Members/ApprovalManager.php:277
 msgid "Not answered"
@@ -3884,7 +3884,7 @@ msgstr "Участник одобрен: теперь он может войти
 
 #: includes/Admin/Members/ApprovalManager.php:332
 msgid "Pending member rejected and removed."
-msgstr "Ожидающий член отклонен и удален."
+msgstr "Ожидающий участник отклонен и удален."
 
 #: includes/Admin/Members/ApprovalManager.php:335
 msgid "That account is not awaiting approval."
@@ -3987,7 +3987,7 @@ msgstr "Инициалы"
 
 #: includes/Admin/Members/AvatarSettings.php:218
 msgid "Coloured circle with member initials. No network request."
-msgstr "Цветной круг с инициалами члена. Без сетевых запросов."
+msgstr "Цветной круг с инициалами участника. Без сетевых запросов."
 
 #: includes/Admin/Members/AvatarSettings.php:226
 msgid "Default image"
@@ -3995,7 +3995,7 @@ msgstr "Изображение по умолчанию"
 
 #: includes/Admin/Members/AvatarSettings.php:227
 msgid "A single image you upload shown for all members without an avatar."
-msgstr "Одно загруженное изображение, отображаемое для всех членов без аватара."
+msgstr "Одно загруженное изображение, отображаемое для всех участников без аватара."
 
 #: includes/Admin/Members/AvatarSettings.php:235
 msgid "Gravatar"
@@ -4215,7 +4215,7 @@ msgstr "Не удалось отозвать приглашение: возмо�
 #: includes/Admin/Members/InviteManager.php:368
 #: templates/parts/space-hero.php:446
 msgid "Invite a member"
-msgstr "Пригласить члена"
+msgstr "Пригласить участника"
 
 #: includes/Admin/Members/InviteManager.php:371
 msgid "Send a single invitation by email."
@@ -4557,23 +4557,23 @@ msgstr "Вход"
 #: includes/Admin/Members/MemberTypesManager.php:49
 #: includes/Admin/Members/MemberTypesManager.php:97
 msgid "You do not have permission to manage member types."
-msgstr "У вас нет прав для управления типами членов."
+msgstr "У вас нет прав для управления типами участников."
 
 #: includes/Admin/Members/MemberTypesManager.php:128
 msgid "You do not have permission to assign member types."
-msgstr "У вас нет прав для назначения типов членов."
+msgstr "У вас нет прав для назначения типов участников."
 
 #: includes/Admin/Members/MemberTypesManager.php:183
 msgid "Member type saved."
-msgstr "Тип члена сохранен."
+msgstr "Тип участника сохранен."
 
 #: includes/Admin/Members/MemberTypesManager.php:187
 msgid "Member type deleted."
-msgstr "Тип члена удален."
+msgstr "Тип участника удален."
 
 #: includes/Admin/Members/MemberTypesManager.php:191
 msgid "Could not save member type. Check that the slug is unique."
-msgstr "Не удалось сохранить тип члена. Проверьте, что слаг уникален."
+msgstr "Не удалось сохранить тип участника. Проверьте, что слаг уникален."
 
 #: includes/Admin/Members/MemberTypesManager.php:199
 msgid "No member types defined yet"
@@ -4658,7 +4658,7 @@ msgstr "Выкл"
 #: includes/Admin/Members/MemberTypesManager.php:290
 #, php-format
 msgid "Delete \"%1$s\"? All %2$d member assignments will be removed."
-msgstr "Удалить \"%1$s\"? Все %2$d назначения членов будут удалены."
+msgstr "Удалить \"%1$s\"? Все %2$d назначения участников будут удалены."
 
 #: includes/Admin/Members/MemberTypesManager.php:317
 msgid "Edit member type"
@@ -5422,7 +5422,7 @@ msgstr "Активные приостановления"
 
 #: includes/Admin/ModerationQueue.php:700
 msgid "No members are currently suspended."
-msgstr "В настоящее время члены не приостановлены."
+msgstr "В настоящее время участники не приостановлены."
 
 #: includes/Admin/ModerationQueue.php:701
 msgid "A suspended member appears here with the reason, who suspended them and when it ends."
@@ -5501,7 +5501,7 @@ msgstr "Действие"
 
 #: includes/Admin/ModerationQueue.php:869
 msgid "Target member"
-msgstr "Целевой член"
+msgstr "Целевой участник"
 
 #: includes/Admin/ModerationQueue.php:870
 #: includes/Privacy/PrivacyTools.php:1215
@@ -5646,11 +5646,11 @@ msgstr "Апелляция рассмотрена."
 
 #: includes/Admin/ModerationQueue.php:1664
 msgid "Post approved."
-msgstr "Публикация одобрена."
+msgstr "Пост одобрен."
 
 #: includes/Admin/ModerationQueue.php:1665
 msgid "Post rejected."
-msgstr "Публикация отклонена."
+msgstr "Пост отклонён."
 
 #: includes/Admin/ModerationQueue.php:1667
 msgid "Done."
@@ -5766,7 +5766,7 @@ msgstr "Собственные документы участника (видны
 
 #: includes/Admin/NavManager.php:805
 msgid "Connections, followers and following"
-msgstr "Соединения, подписчики и подписки"
+msgstr "Подключения, подписчики и подписки"
 
 #: includes/Admin/NavManager.php:806
 msgid "Discussions the member has published (Jetonomy)"
@@ -5782,19 +5782,19 @@ msgstr "Панели, которые интеграции добавляют д�
 
 #: includes/Admin/NavManager.php:811
 msgid "Documents shared inside this space"
-msgstr "Документы, которыми поделились в этом Space"
+msgstr "Документы, которыми поделились в этом пространстве"
 
 #: includes/Admin/NavManager.php:812
 msgid "Members of this space ranked by points"
-msgstr "Участники этого Space в рейтинге по баллам"
+msgstr "Участники этого пространства в рейтинге по баллам"
 
 #: includes/Admin/NavManager.php:813
 msgid "Review queue for space moderators"
-msgstr "Очередь проверки для модераторов Space"
+msgstr "Очередь проверки для модераторов пространства"
 
 #: includes/Admin/NavManager.php:814
 msgid "Link to this space's forum (Jetonomy)"
-msgstr "Ссылка на форум этого Space (Jetonomy)"
+msgstr "Ссылка на форум этого пространства (Jetonomy)"
 
 #. translators: %1$s: label of the parent tab, e.g. "Network".
 #: includes/Admin/NavManager.php:839
@@ -5865,7 +5865,7 @@ msgstr "Участники, за которыми следит этот учас
 
 #: includes/Admin/NavManager.php:981
 msgid "Mutual connections"
-msgstr "Взаимные связи"
+msgstr "Взаимные подключения"
 
 #: includes/Admin/NavManager.php:999
 msgid "Posts and activity inside this space"
@@ -5878,7 +5878,7 @@ msgstr "Участники этого пространства"
 #: includes/Admin/NavManager.php:1017 includes/Nav/Providers/SpaceNav.php:248
 #: includes/Sidebar/Providers/SpaceSidebarProvider.php:197
 msgid "Sub-spaces"
-msgstr "Sub-space"
+msgstr "Подпространство"
 
 #: includes/Admin/NavManager.php:1020
 msgid "Spaces nested inside this space"
@@ -6342,7 +6342,7 @@ msgstr "Обзор"
 
 #: includes/Admin/NavManager.php:2583
 msgid "Discover posts from across the community"
-msgstr "Публикации из всего сообщества"
+msgstr "Посты из всего сообщества"
 
 #: includes/Admin/NavManager.php:2596
 msgid "Browse and manage spaces"
@@ -6354,7 +6354,7 @@ msgstr "Мои пространства"
 
 #: includes/Admin/NavManager.php:2604
 msgid "Expandable list of the member's own spaces. It always sits under Spaces, so its position here does not move it. Hide it to keep the rail short."
-msgstr "Раскрывающийся список собственных Spaces участника. Он всегда находится под разделом Spaces, поэтому его позиция здесь ничего не меняет. Скройте его, чтобы панель стала короче."
+msgstr "Раскрывающийся список собственных пространств участника. Он всегда находится под разделом «Пространства», поэтому его позиция здесь ничего не меняет. Скройте его, чтобы панель стала короче."
 
 #: includes/Admin/NavManager.php:2611 includes/Core/CoreHubs.php:80
 #: includes/Core/PageRouter.php:1317 includes/Core/Plugin.php:1003
@@ -6439,7 +6439,7 @@ msgstr "Создание постов"
 
 #: includes/Admin/RolesTab.php:47
 msgid "Comment on posts"
-msgstr "Комментировать публикации"
+msgstr "Комментировать посты"
 
 #: includes/Admin/RolesTab.php:48
 msgid "React, share, bookmark and vote"
@@ -6451,11 +6451,11 @@ msgstr "Планирование постов"
 
 #: includes/Admin/RolesTab.php:50
 msgid "Delete anyone's post or comment"
-msgstr "Удалять любые публикации и комментарии"
+msgstr "Удалять любые посты и комментарии"
 
 #: includes/Admin/RolesTab.php:51
 msgid "Edit anyone's post or comment"
-msgstr "Редактировать любые публикации и комментарии"
+msgstr "Редактировать любые посты и комментарии"
 
 #: includes/Admin/RolesTab.php:52
 msgid "Post site-wide announcements"
@@ -6483,7 +6483,7 @@ msgstr "Подписка на участников"
 
 #: includes/Admin/RolesTab.php:66
 msgid "Send connection requests"
-msgstr "Отправка запросов на связь"
+msgstr "Отправка запросов на подключение"
 
 #: includes/Admin/RolesTab.php:68 templates/community-admin.php:202
 msgid "Profiles"
@@ -6698,7 +6698,7 @@ msgstr "Применить рекомендуемые параметры"
 
 #: includes/Admin/Settings.php:584
 msgid "Activity feed: posts, polls, reactions, comments, shares, bookmarks"
-msgstr "Лента активности: публикации, опросы, реакции, комментарии, поделиться, закладки"
+msgstr "Лента активности: посты, опросы, реакции, комментарии, поделиться, закладки"
 
 #: includes/Admin/Settings.php:585
 msgid "Spaces, member directory, profiles, full-text search"
@@ -6722,7 +6722,7 @@ msgstr "REST API, блоки Gutenberg, 1 исходящий вебхук"
 
 #: includes/Admin/Settings.php:590
 msgid "Scheduled & recurring posts, up to 3 pinned posts"
-msgstr "Отложенные и повторяющиеся публикации, до 3 закреплённых публикаций"
+msgstr "Отложенные и повторяющиеся посты, до 3 закреплённых постов"
 
 #: includes/Admin/Settings.php:591
 msgid "Custom reaction emoji set (up to 20)"
@@ -6750,7 +6750,7 @@ msgstr "Аналитика сайта и отдельных пространст
 
 #: includes/Admin/Settings.php:597
 msgid "Private/gated spaces, post approval, paywall, membership plans"
-msgstr "Закрытые пространства, модерация публикаций, платный доступ, тарифные планы участия"
+msgstr "Закрытые пространства, модерация постов, платный доступ, тарифы участия"
 
 #: includes/Admin/Settings.php:598
 msgid "Advanced profile fields + custom member labels"
@@ -6814,7 +6814,7 @@ msgstr "Плагины-компаньоны Wbcom, которые активир
 
 #: includes/Admin/Settings.php:659
 msgid "Data retention, export, and member privacy controls."
-msgstr "Хранение данных, экспорт и элементы управления конфиденциальностью членов."
+msgstr "Хранение данных, экспорт и элементы управления конфиденциальностью участников."
 
 #: includes/Admin/Settings.php:660
 msgid "Push community events to external services in real time."
@@ -6848,7 +6848,7 @@ msgstr "Разрешить поисковым системам индексир�
 
 #: includes/Admin/Settings.php:888
 msgid "Everything: public posts, profiles, and spaces"
-msgstr "Всё: публичные публикации, профили и пространства"
+msgstr "Всё: публичные посты, профили и пространства"
 
 #: includes/Admin/Settings.php:889
 msgid "Public posts only"
@@ -6934,7 +6934,7 @@ msgstr "Разрешить участникам экспортировать с�
 
 #: includes/Admin/Settings.php:1010
 msgid "Adds an \"Export my data\" option on member privacy settings. The member gets an archive of their posts, comments, profile fields and other records they created."
-msgstr "Добавляет опцию «Экспортировать мои данные» в настройки приватности участника. Участник получит архив своих публикаций, комментариев, полей профиля и других созданных им записей."
+msgstr "Добавляет опцию «Экспортировать мои данные» в настройки приватности участника. Участник получит архив своих постов, комментариев, полей профиля и других созданных им записей."
 
 #: includes/Admin/Settings.php:1017
 msgid "Allow members to delete their account"
@@ -7006,7 +7006,7 @@ msgstr "Открыть выделенную страницу медиа"
 
 #: includes/Admin/Settings.php:1093
 msgid "Members post media as activity updates. \"Open the activity\" keeps every media link inside the feed: its /media/ page redirects to the post it was shared in, so media is not exposed as a separate public URL. \"Open a dedicated media page\" keeps a standalone page per item, for gallery-style sites."
-msgstr "Члены публикуют медиа как обновления активности. \"Открыть активность\" сохраняет каждую ссылку на медиа в ленте: его страница /media/ перенаправляет на пост, в котором оно было опубликовано, поэтому медиа не имеет отдельного публичного URL. \"Открыть выделенную страницу медиа\" сохраняет отдельную страницу для каждого элемента на сайтах в стиле галереи."
+msgstr "Участники публикуют медиа как обновления активности. \"Открыть активность\" сохраняет каждую ссылку на медиа в ленте: его страница /media/ перенаправляет на пост, в котором оно было опубликовано, поэтому медиа не имеет отдельного публичного URL. \"Открыть выделенную страницу медиа\" сохраняет отдельную страницу для каждого элемента на сайтах в стиле галереи."
 
 #: includes/Admin/Settings.php:1095
 msgid "Needs MediaVerse. Activate it to choose how media links open."
@@ -7115,7 +7115,7 @@ msgstr "Окно редактирования поста (минуты)"
 
 #: includes/Admin/Settings.php:1258
 msgid "How many minutes after posting a member can edit their post."
-msgstr "Через сколько минут после публикации участник больше не может редактировать свою публикацию."
+msgstr "Через сколько минут после публикации участник больше не может редактировать свой пост."
 
 #: includes/Admin/Settings.php:1265
 msgid "Members-only teaser length (%)"
@@ -7123,7 +7123,7 @@ msgstr "Длина фрагмента для закрытого контента
 
 #: includes/Admin/Settings.php:1273
 msgid "How much of a members-only post a non-member sees as a preview, as a percentage of its length. Capped at 95% so the gate always keeps something back; 0 shows only the lock notice. Posts under 40 words show no preview."
-msgstr "Какую долю публикации только для участников видит не-участник в качестве предпросмотра, в процентах от её длины. Ограничено 95 %, чтобы барьер всегда что-то скрывал; при 0 показывается только уведомление о блокировке. Предпросмотр не показывается у публикаций короче 40 слов."
+msgstr "Какую долю поста только для участников видит не-участник в качестве предпросмотра, в процентах от его длины. Ограничено 95 %, чтобы барьер всегда что-то скрывал; при 0 показывается только уведомление о блокировке. Предпросмотр не показывается у постов короче 40 слов."
 
 #: includes/Admin/Settings.php:1293
 msgid "Ask for a note when connecting"
@@ -7131,7 +7131,7 @@ msgstr "Попросить заметку при подключении"
 
 #: includes/Admin/Settings.php:1307
 msgid "Off (default): one click sends the connection request, like Facebook. On: the member is asked to add a short note with their request, like LinkedIn - and the note is shown to the recipient in their connection-request inbox, next to Accept and Decline."
-msgstr "Выключено (по умолчанию): запрос на связь отправляется одним кликом, как в Facebook. Включено: участника просят добавить к запросу короткую записку, как в LinkedIn. Записка показывается получателю во входящих запросах на связь рядом с кнопками «Принять» и «Отклонить»."
+msgstr "Выключено (по умолчанию): запрос на подключение отправляется одним кликом, как в Facebook. Включено: участника просят добавить к запросу короткую записку, как в LinkedIn. Записка показывается получателю во входящих запросах на подключение рядом с кнопками «Принять» и «Отклонить»."
 
 #: includes/Admin/Settings.php:1324
 msgid "Stories in the home feed"
@@ -7184,7 +7184,7 @@ msgstr "Изменить в разделе «Роли и возможности�
 
 #: includes/Admin/Settings.php:1407
 msgid "Choose which reactions members can use on posts and comments, including your custom reactions. If you untick them all, every reaction stays on: to switch reactions off, use Platform → Features."
-msgstr "Выберите реакции, которые участники могут использовать к публикациям и комментариям, включая ваши собственные реакции. Если снять все отметки, все реакции останутся включёнными: чтобы отключить реакции, используйте «Платформа» → «Функции»."
+msgstr "Выберите реакции, которые участники могут использовать к постам и комментариям, включая ваши собственные реакции. Если снять все отметки, все реакции останутся включёнными: чтобы отключить реакции, используйте «Платформа» → «Функции»."
 
 #: includes/Admin/Settings.php:1410
 msgid "Reactions are turned off under Platform → Features. Enable the Reactions feature there to choose which emoji members can use."
@@ -7256,7 +7256,7 @@ msgstr "Автоматически скрыть после N отчетов"
 
 #: includes/Admin/Settings.php:1578
 msgid "Content is hidden automatically once it reaches this number of reports, and waits in the moderation queue. Reports from accounts younger than 7 days do not count, and an automatic flag (a new member's post, a duplicate, a rule) counts as one. Set to 0 to turn automatic hiding off."
-msgstr "Материал автоматически скрывается, когда набирает это количество жалоб, и ожидает проверки в очереди модерации. Жалобы от аккаунтов младше 7 дней не учитываются, а автоматическая отметка (публикация нового участника, повторная публикация, правило) считается за одну жалобу. Укажите 0, чтобы отключить автоматическое скрытие."
+msgstr "Материал автоматически скрывается, когда набирает это количество жалоб, и ожидает проверки в очереди модерации. Жалобы от аккаунтов младше 7 дней не учитываются, а автоматическая отметка (пост нового участника, повторный пост, правило) считается за одну жалобу. Укажите 0, чтобы отключить автоматическое скрытие."
 
 #: includes/Admin/Settings.php:1585
 msgid "Email admins when the queue builds up"
@@ -7313,7 +7313,7 @@ msgstr "Запрещенные слова"
 
 #: includes/Admin/Settings.php:1645
 msgid "One word or phrase per line. A post using any of them is rejected. Whole words only, so \"art\" does not block \"start\" or \"particle\". Add * to catch variants: \"spam*\" also blocks \"spammer\"."
-msgstr "Одно слово или фраза в строке. Публикация, содержащая любое из них, отклоняется. Учитываются только целые слова, поэтому «art» не блокирует «start» или «particle». Добавьте *, чтобы захватить варианты: «spam*» также блокирует «spammer»."
+msgstr "Одно слово или фраза в строке. Пост, содержащий любое из них, отклоняется. Учитываются только целые слова, поэтому «art» не блокирует «start» или «particle». Добавьте *, чтобы захватить варианты: «spam*» также блокирует «spammer»."
 
 #: includes/Admin/Settings.php:1653
 msgid "Banned hashtags"
@@ -7329,7 +7329,7 @@ msgstr "Заблокированные домены ссылок"
 
 #: includes/Admin/Settings.php:1663
 msgid "One domain per line (for example spam.example.com). Posts linking to these domains are rejected."
-msgstr "Один домен в строке (например, spam.example.com). Публикации со ссылками на эти домены отклоняются."
+msgstr "Один домен в строке (например, spam.example.com). Посты со ссылками на эти домены отклоняются."
 
 #: includes/Admin/Settings.php:1671
 msgid "Blocked IP addresses"
@@ -7349,7 +7349,7 @@ msgstr "Ограничение частоты постов (в минуту)"
 
 #: includes/Admin/Settings.php:1684
 msgid "Maximum number of posts a member can create per minute."
-msgstr "Максимальное количество публикаций, которое может создать участник за минуту."
+msgstr "Максимальное количество постов, которое может создать участник за минуту."
 
 #: includes/Admin/Settings.php:1691
 msgid "Rate-limit commenting"
@@ -7365,7 +7365,7 @@ msgstr "Максимальное количество комментариев, 
 
 #: includes/Admin/Settings.php:1702
 msgid "Flag duplicate posts"
-msgstr "Отмечать повторные публикации"
+msgstr "Отмечать повторные посты"
 
 #: includes/Admin/Settings.php:1703
 msgid "Duplicate post window (minutes)"
@@ -7373,11 +7373,11 @@ msgstr "Окно дублирования поста (минуты)"
 
 #: includes/Admin/Settings.php:1706
 msgid "When the member has already posted identical content within this many minutes, the post publishes immediately and files a report in Moderation > Reports."
-msgstr "Если участник уже публиковал идентичный материал в течение этого количества минут, публикация выходит сразу и создаёт жалобу в разделе «Модерация > Жалобы»."
+msgstr "Если участник уже публиковал идентичный материал в течение этого количества минут, пост выходит сразу и создаёт жалобу в разделе «Модерация > Жалобы»."
 
 #: includes/Admin/Settings.php:1713
 msgid "Flag posts from new members"
-msgstr "Отмечать публикации новых участников"
+msgstr "Отмечать посты новых участников"
 
 #: includes/Admin/Settings.php:1714
 msgid "New member review threshold"
@@ -7385,7 +7385,7 @@ msgstr "Порог рассмотрения новых участников"
 
 #: includes/Admin/Settings.php:1717
 msgid "Posts by members with fewer than this many published posts publish immediately and file a report in Moderation > Reports."
-msgstr "Публикации участников, у которых меньше этого количества опубликованных материалов, выходят сразу и создают жалобу в разделе «Модерация > Жалобы»."
+msgstr "Посты участников, у которых меньше этого количества опубликованных материалов, выходят сразу и создают жалобу в разделе «Модерация > Жалобы»."
 
 #: includes/Admin/Settings.php:1734
 msgid "Default notification preferences"
@@ -7397,7 +7397,7 @@ msgstr "По умолчанию уведомлять участников, ко�
 
 #: includes/Admin/Settings.php:1751
 msgid "Notify members by default when they receive a connection request."
-msgstr "По умолчанию уведомлять участников, когда они получают запрос на связь."
+msgstr "По умолчанию уведомлять участников, когда они получают запрос на подключение."
 
 #: includes/Admin/Settings.php:1758
 msgid "Reaction on post"
@@ -7405,7 +7405,7 @@ msgstr "Реакция на пост"
 
 #: includes/Admin/Settings.php:1760
 msgid "Notify members by default when someone reacts to their post."
-msgstr "По умолчанию уведомлять участников, когда кто-то реагирует на их публикацию."
+msgstr "По умолчанию уведомлять участников, когда кто-то реагирует на их пост."
 
 #: includes/Admin/Settings.php:1767
 msgid "Comment on post"
@@ -7413,7 +7413,7 @@ msgstr "Комментарий к посту"
 
 #: includes/Admin/Settings.php:1769
 msgid "Notify members by default when someone comments on their post."
-msgstr "По умолчанию уведомлять участников, когда кто-то комментирует их публикацию."
+msgstr "По умолчанию уведомлять участников, когда кто-то комментирует их пост."
 
 #: includes/Admin/Settings.php:1776
 msgid "@mention in post or comment"
@@ -7722,7 +7722,7 @@ msgstr "После входа"
 
 #: includes/Admin/Settings.php:2203
 msgid "Where members go after logging in: a page on your site, for example /spaces/, or a full address. Leave empty for the activity feed. A member who was sent to log in from a specific page, such as a Space, a post or a profile, goes back to that page instead; from the home page or a main directory they come here."
-msgstr "Куда попадают участники после входа: страница Вашего сайта, например /spaces/, или полный адрес. Оставьте пустым для ленты активности. Участник, которого отправили на вход с конкретной страницы, например Space, поста или профиля, вернётся на эту страницу; с главной страницы или основного каталога он попадёт сюда."
+msgstr "Куда попадают участники после входа: страница Вашего сайта, например /spaces/, или полный адрес. Оставьте пустым для ленты активности. Участник, которого отправили на вход с конкретной страницы, например пространства, поста или профиля, вернётся на эту страницу; с главной страницы или основного каталога он попадёт сюда."
 
 #: includes/Admin/Settings.php:2212
 msgid "After logout"
@@ -7738,7 +7738,7 @@ msgstr "После адаптации"
 
 #: includes/Admin/Settings.php:2223
 msgid "Where new members go after onboarding: a page on your site, for example /spaces/, or a full address. Leave empty for the activity feed. A member who signed up from a specific page, such as a Space, a post or a profile, goes back to that page instead; from the home page or a main directory they come here. A pending Space invite comes first."
-msgstr "Куда попадают новые участники после ознакомления: страница Вашего сайта, например /spaces/, или полный адрес. Оставьте пустым для ленты активности. Участник, который зарегистрировался с конкретной страницы, например Space, поста или профиля, вернётся на эту страницу; с главной страницы или основного каталога он попадёт сюда. Ожидающее приглашение в Space имеет приоритет."
+msgstr "Куда попадают новые участники после ознакомления: страница Вашего сайта, например /spaces/, или полный адрес. Оставьте пустым для ленты активности. Участник, который зарегистрировался с конкретной страницы, например пространства, поста или профиля, вернётся на эту страницу; с главной страницы или основного каталога он попадёт сюда. Ожидающее приглашение в пространство имеет приоритет."
 
 #: includes/Admin/Settings.php:2230 includes/Admin/Settings.php:2239
 #: includes/Admin/Settings.php:3248
@@ -8646,7 +8646,7 @@ msgstr "Создайте онлайн-сообщество с форумами �
 
 #: includes/Admin/SetupVideosScreen.php:92
 msgid "Members, spaces, forums and photo and video sharing on Reign."
-msgstr "Участники, Spaces, форумы и обмен фото и видео на Reign."
+msgstr "Участники, пространства, форумы и обмен фото и видео на Reign."
 
 #: includes/Admin/SetupVideosScreen.php:99
 msgid "Build an online course site with quizzes"
@@ -8763,7 +8763,7 @@ msgstr "Воспроизвести: %s"
 
 #: includes/Admin/Spaces.php:77
 msgid "Spaces directory"
-msgstr "Каталог Spaces"
+msgstr "Каталог пространств"
 
 #: includes/Admin/Spaces.php:80 includes/Admin/Spaces.php:168
 msgid "Manage all spaces and categories."
@@ -8825,7 +8825,7 @@ msgstr "Выделение пространства снято."
 
 #: includes/Admin/Spaces.php:315
 msgid "The space could not be deleted. It may already be gone."
-msgstr "Не удалось удалить Space. Возможно, он уже удалён."
+msgstr "Не удалось удалить пространство. Возможно, оно уже удалено."
 
 #: includes/Admin/Spaces.php:336
 msgid "Total spaces"
@@ -8865,7 +8865,7 @@ msgstr "Убрать из выделенных"
 
 #: includes/Admin/Spaces.php:413
 msgid "Nothing is featured yet. Search below, or use the “…” menu on any space in the list."
-msgstr "Пока ничего не рекомендуется. Воспользуйтесь поиском ниже или меню «…» любого Space в списке."
+msgstr "Пока ничего не рекомендуется. Воспользуйтесь поиском ниже или меню «…» любого пространства в списке."
 
 #: includes/Admin/Spaces.php:416
 msgid "Add a space by name"
@@ -9061,9 +9061,9 @@ msgstr "У вас нет разрешения на управление кате
 #: assets/js/admin/spaces.js:35
 msgid "Delete this space?"
 msgid_plural "Delete these spaces?"
-msgstr[0] "Удалить этот Space?"
-msgstr[1] "Удалить эти Spaces?"
-msgstr[2] "Удалить эти Spaces?"
+msgstr[0] "Удалить это пространство?"
+msgstr[1] "Удалить эти пространства?"
+msgstr[2] "Удалить эти пространства?"
 
 #: includes/Admin/Spaces.php:1083
 #: templates/partials/space-delete-confirm-modal.php:57
@@ -9072,7 +9072,7 @@ msgstr "Это навсегда удаляет пространство, все 
 
 #: includes/Admin/Spaces.php:1084
 msgid "A big space disappears at once and is cleared away in the background, which can take a few minutes. Not sure? Close this and use Archive instead: it keeps everything and makes the space read-only."
-msgstr "Большой Space исчезает сразу, а затем очищается в фоновом режиме, на что может уйти несколько минут. Не уверены? Закройте это окно и используйте архивацию: она сохраняет всё и переводит Space в режим «только чтение»."
+msgstr "Большое пространство исчезает сразу, а затем очищается в фоновом режиме, на что может уйти несколько минут. Не уверены? Закройте это окно и используйте архивацию: она сохраняет всё и переводит пространство в режим «только чтение»."
 
 #: includes/Admin/Spaces.php:1128
 #: templates/parts/space-settings-panel-danger.php:210
@@ -9092,9 +9092,9 @@ msgstr "Выберите из списка. Можно также ввести �
 #, php-format
 msgid "%d space deleted."
 msgid_plural "%d spaces deleted."
-msgstr[0] "Удалён %d Space."
-msgstr[1] "Удалено Spaces: %d."
-msgstr[2] "Удалено Spaces: %d."
+msgstr[0] "Удалено %d пространство."
+msgstr[1] "Удалено пространств: %d."
+msgstr[2] "Удалено пространств: %d."
 
 #. translators: %d: number of spaces that could not be deleted.
 #: includes/Admin/Spaces.php:1372
@@ -9110,9 +9110,9 @@ msgstr[2] "Не удалось удалить: %d. Возможно, они уж
 #, php-format
 msgid "%d space unfeatured."
 msgid_plural "%d spaces unfeatured."
-msgstr[0] "Убран из рекомендуемых %d Space."
-msgstr[1] "Убрано из рекомендуемых Spaces: %d."
-msgstr[2] "Убрано из рекомендуемых Spaces: %d."
+msgstr[0] "Убрано из рекомендуемых %d пространство."
+msgstr[1] "Убрано из рекомендуемых пространств: %d."
+msgstr[2] "Убрано из рекомендуемых пространств: %d."
 
 #. translators: %d: number of selected spaces that were not featured.
 #: includes/Admin/Spaces.php:1381
@@ -9137,9 +9137,9 @@ msgstr[2] "%d пространств выведено в избранное."
 #, php-format
 msgid "You can feature up to %1$d spaces, so %2$d was skipped. Unfeature one first."
 msgid_plural "You can feature up to %1$d spaces, so %2$d were skipped. Unfeature one first."
-msgstr[0] "Можно рекомендовать не более %1$d Spaces, поэтому пропущено: %2$d. Сначала уберите один из рекомендуемых."
-msgstr[1] "Можно рекомендовать не более %1$d Spaces, поэтому пропущено: %2$d. Сначала уберите один из рекомендуемых."
-msgstr[2] "Можно рекомендовать не более %1$d Spaces, поэтому пропущено: %2$d. Сначала уберите один из рекомендуемых."
+msgstr[0] "Можно рекомендовать не более %1$d пространств, поэтому пропущено: %2$d. Сначала уберите одно из рекомендуемых."
+msgstr[1] "Можно рекомендовать не более %1$d пространств, поэтому пропущено: %2$d. Сначала уберите одно из рекомендуемых."
+msgstr[2] "Можно рекомендовать не более %1$d пространств, поэтому пропущено: %2$d. Сначала уберите одно из рекомендуемых."
 
 #. translators: %d: number of selected spaces already featured.
 #: includes/Admin/Spaces.php:1398
@@ -9169,7 +9169,7 @@ msgstr "Фоновые задачи"
 
 #: includes/Admin/ToolsTab.php:117
 msgid "Digests, cleanups, scheduled posts, and emails run on Action Scheduler in the background. On a normal site these run automatically: no setup needed."
-msgstr "Дайджесты, очистка, отложенные публикации и письма выполняются в фоне через Action Scheduler. На обычном сайте они запускаются автоматически, дополнительная настройка не нужна."
+msgstr "Дайджесты, очистка, отложенные посты и письма выполняются в фоне через Action Scheduler. На обычном сайте они запускаются автоматически, дополнительная настройка не нужна."
 
 #: includes/Admin/ToolsTab.php:123
 msgid "Background tasks are not running."
@@ -9282,7 +9282,7 @@ msgstr "Поисковый индекс"
 
 #: includes/Admin/ToolsTab.php:299
 msgid "Global search reads a unified index of members, posts, and spaces. If it looks empty or out of date: search returns nothing or misses recent content: rebuild it here."
-msgstr "Глобальный поиск использует общий индекс участников, публикаций и пространств. Если поиск ничего не находит или пропускает новый контент, пересоберите индекс здесь."
+msgstr "Глобальный поиск использует общий индекс участников, постов и пространств. Если поиск ничего не находит или пропускает новый контент, пересоберите индекс здесь."
 
 #: includes/Admin/ToolsTab.php:305
 msgid "The search index is empty."
@@ -9465,7 +9465,7 @@ msgstr "Удалять все данные BuddyNext при удалении п�
 
 #: includes/Admin/ToolsTab.php:559
 msgid "Default is off: a delete keeps your spaces, posts, members and settings so a reinstall restores everything. When on, deleting BuddyNext removes every community table, setting and member preference, and the pages BuddyNext created (Activity, Members, Spaces and the other community pages). BuddyNext Pro follows the same choice when you delete it. Financial records (invoices and subscriptions) are always kept."
-msgstr "По умолчанию отключено: при удалении Ваши Spaces, посты, участники и настройки сохраняются, поэтому повторная установка всё восстановит. Если включено, при удалении BuddyNext удаляет все таблицы сообщества, настройки и предпочтения участников, а также страницы, созданные BuddyNext (Activity, Members, Spaces и другие страницы сообщества). BuddyNext Pro следует тому же выбору при его удалении. Финансовые записи (счета и подписки) сохраняются всегда."
+msgstr "По умолчанию отключено: при удалении Ваши пространства, посты, участники и настройки сохраняются, поэтому повторная установка всё восстановит. Если включено, при удалении BuddyNext удаляет все таблицы сообщества, настройки и предпочтения участников, а также страницы, созданные BuddyNext (Activity, Members, Spaces и другие страницы сообщества). BuddyNext Pro следует тому же выбору при его удалении. Финансовые записи (счета и подписки) сохраняются всегда."
 
 #. translators: %s: the site's uploads folder path, e.g. wp-content/uploads
 #: includes/Admin/ToolsTab.php:565
@@ -9489,7 +9489,7 @@ msgstr "Чтобы включить удаление данных, введит�
 
 #: includes/Admin/ToolsTab.php:590
 msgid "Deleting BuddyNext will then permanently remove your members' community data (profiles, follows, connections, preferences), every space, post, comment and reaction, all BuddyNext settings, and the community pages BuddyNext created. Kept: uploaded files (avatars, covers and post photos) and financial records (invoices and subscriptions)."
-msgstr "Тогда при удалении BuddyNext будут безвозвратно удалены данные сообщества Ваших участников (профили, подписки, соединения, настройки), все Spaces, посты, комментарии и реакции, все настройки BuddyNext и страницы сообщества, созданные BuddyNext. Сохраняются: загруженные файлы (аватары, обложки и фото в постах) и финансовые записи (счета и подписки)."
+msgstr "Тогда при удалении BuddyNext будут безвозвратно удалены данные сообщества Ваших участников (профили, подписки, подключения, настройки), все пространства, посты, комментарии и реакции, все настройки BuddyNext и страницы сообщества, созданные BuddyNext. Сохраняются: загруженные файлы (аватары, обложки и фото в постах) и финансовые записи (счета и подписки)."
 
 #: includes/Admin/ToolsTab.php:591
 msgid "Delete all community data on uninstall?"
@@ -10119,7 +10119,7 @@ msgstr "Новая регистрация ожидает одобрения: %s"
 #: includes/Auth/RegistrationEmailListener.php:219
 #, php-format
 msgid "%1$s (%2$s) has registered and is awaiting your approval. Review pending members here: %3$s"
-msgstr "%1$s (%2$s) зарегистрирован и ожидает вашего одобрения. Просмотрите ожидающих членов здесь: %3$s"
+msgstr "%1$s (%2$s) зарегистрирован и ожидает вашего одобрения. Просмотрите ожидающих участников здесь: %3$s"
 
 #. translators: %s: site name
 #: includes/Auth/RegistrationEmailListener.php:255
@@ -10557,7 +10557,7 @@ msgstr "Лента активности с боковой панелью кат�
 
 #: includes/Blocks/BlockRegistrar.php:345
 msgid "Member Profile"
-msgstr "Профиль члена"
+msgstr "Профиль участника"
 
 #: includes/Blocks/BlockRegistrar.php:346
 msgid "Full member profile layout."
@@ -10573,11 +10573,11 @@ msgstr "Макет страницы каталога пространств с �
 
 #: includes/Blocks/BlockRegistrar.php:365 assets/js/blocks.js:532
 msgid "Member Directory"
-msgstr "Каталог членов"
+msgstr "Каталог участников"
 
 #: includes/Blocks/BlockRegistrar.php:366
 msgid "Full member directory page layout."
-msgstr "Полный макет страницы каталога членов."
+msgstr "Полный макет страницы каталога участников."
 
 #: includes/Blocks/BlockRegistrar.php:511
 msgid "Choose a member to feature in the block settings, or place this block on a page with an author."
@@ -10622,7 +10622,7 @@ msgstr "Участники сообщества"
 
 #: includes/Bridges/EventonomyAccess.php:138
 msgid "Only members of this event's Space see the whole event. Everyone else sees the title, date, city and cover, and a way to join."
-msgstr "Полностью это событие видят только участники его Space. Остальные видят название, дату, город и обложку, а также способ присоединиться."
+msgstr "Полностью это событие видят только участники его пространства. Остальные видят название, дату, город и обложку, а также способ присоединиться."
 
 #: includes/Bridges/EventonomyAccess.php:192
 msgid "Your account is suspended, so you cannot register for events right now."
@@ -10762,11 +10762,11 @@ msgstr "Сейчас вы не можете присоединиться к эт
 
 #: includes/Bridges/JetonomyBridge.php:2525
 msgid "That discussion already belongs to another space. Pick a different one, or start a new discussion."
-msgstr "Это обсуждение уже относится к другому Space. Выберите другое или начните новое обсуждение."
+msgstr "Это обсуждение уже относится к другому пространству. Выберите другое или начните новое обсуждение."
 
 #: includes/Bridges/JetonomyBridge.php:2538
 msgid "That discussion cannot be linked to this space. Pick one you created, or start a new discussion."
-msgstr "Это обсуждение нельзя привязать к этому Space. Выберите созданное вами или начните новое обсуждение."
+msgstr "Это обсуждение нельзя привязать к этому пространству. Выберите созданное вами или начните новое обсуждение."
 
 #: includes/Bridges/JetonomyBridge.php:2549
 msgid "The discussion could not be created, so it was not enabled."
@@ -10778,13 +10778,13 @@ msgstr "Обсуждения сейчас недоступны."
 
 #: includes/Bridges/JetonomyBridge.php:3199
 msgid "This discussion follows its Space. Change who can see or join it in the Space settings."
-msgstr "Это обсуждение следует настройкам своего Space. Изменить, кто может его видеть и присоединяться, можно в настройках Space."
+msgstr "Это обсуждение следует настройкам своего пространства. Изменить, кто может его видеть и присоединяться, можно в настройках пространства."
 
 #. translators: %s: minimum Jetonomy version.
 #: includes/Bridges/JetonomyBridge.php:3236
 #, php-format
 msgid "This discussion follows its Space and cannot be opened up here. Update Jetonomy to %s or newer."
-msgstr "Это обсуждение следует настройкам своего Space, и открыть его здесь нельзя. Обновите Jetonomy до версии %s или новее."
+msgstr "Это обсуждение следует настройкам своего пространства, и открыть его здесь нельзя. Обновите Jetonomy до версии %s или новее."
 
 #: includes/Bridges/JetonomyBridge.php:3277
 msgid "This cannot be posted because it contains content that is not allowed in this community."
@@ -10800,7 +10800,7 @@ msgstr "Не удалось создать обсуждение."
 
 #: includes/Bridges/JetonomyBridge.php:3900
 msgid "Only the space owner or a moderator can start its discussions, once the owner has turned Discussion on."
-msgstr "Начинать обсуждения в Space могут только его владелец или модератор, и только после того, как владелец включит Обсуждения."
+msgstr "Начинать обсуждения в пространстве могут только его владелец или модератор, и только после того, как владелец включит Обсуждения."
 
 #: includes/Bridges/JetonomyBridge.php:3912 includes/Core/AssetService.php:1829
 #: includes/Integrations/CompanionGithubUi.php:123
@@ -10810,7 +10810,7 @@ msgstr "Попробуйте ещё раз"
 
 #: includes/Bridges/JetonomyBridge.php:3940
 msgid "This space has no Discussions tab yet."
-msgstr "В этом Space пока нет вкладки «Обсуждения»."
+msgstr "В этом пространстве пока нет вкладки «Обсуждения»."
 
 #: includes/Bridges/JetonomyBridge.php:3941
 msgid "Turn on Discussions"
@@ -10895,7 +10895,7 @@ msgstr "Пространство не найдено."
 
 #: includes/Bridges/JetonomyBridge.php:5025
 msgid "Only the space owner can change its discussion."
-msgstr "Изменять обсуждение Space может только его владелец."
+msgstr "Изменять обсуждение пространства может только его владелец."
 
 #: includes/Bridges/JetonomyBridge.php:5026
 msgid "Discussions are turned off on this site."
@@ -10911,7 +10911,7 @@ msgstr "Уведомления с форума в колокольчике Buddy
 
 #: includes/Bridges/JetonomyBridge.php:5195
 msgid "Removing a deleted Space's forum with its topics"
-msgstr "Удаление форума удалённого Space вместе с его темами"
+msgstr "Удаление форума удалённого пространства вместе с его темами"
 
 #: includes/Bridges/JetonomyBridge.php:5386 templates/feed/explore.php:272
 msgid "No discussions yet"
@@ -10923,7 +10923,7 @@ msgstr "Обсуждения появятся здесь, как только о
 
 #: includes/Bridges/JetonomyBridge.php:5395
 msgid "Be the first to start a conversation in this space."
-msgstr "Будьте первым, кто начнет беседу в этом space."
+msgstr "Будьте первым, кто начнет беседу в этом пространстве."
 
 #: includes/Bridges/JetonomyBridge.php:5397
 #: templates/parts/space-discussions-panel.php:58
@@ -10936,15 +10936,15 @@ msgstr "Вы сможете начать обсуждение, когда ваш
 
 #: includes/Bridges/JetonomyBridge.php:5427
 msgid "Log in to start a discussion in this space."
-msgstr "Войдите, чтобы начать обсуждение в этом Space."
+msgstr "Войдите, чтобы начать обсуждение в этом пространстве."
 
 #: includes/Bridges/JetonomyBridge.php:5439
 msgid "Join this space to start a discussion."
-msgstr "Присоединитесь к этому Space, чтобы начать обсуждение."
+msgstr "Присоединитесь к этому пространству, чтобы начать обсуждение."
 
 #: includes/Bridges/JetonomyBridge.php:5440
 msgid "Request to join this space to start a discussion."
-msgstr "Отправьте запрос на вступление в этот Space, чтобы начать обсуждение."
+msgstr "Отправьте запрос на вступление в это пространство, чтобы начать обсуждение."
 
 #: includes/Bridges/JetonomyBridge.php:5442
 msgid "Join to start a discussion"
@@ -11031,7 +11031,7 @@ msgstr "Эта статья не найдена."
 
 #: includes/Bridges/MemberBlogBridge.php:1002
 msgid "Show the Articles tab in this space"
-msgstr "Показывать вкладку «Статьи» в этом Space"
+msgstr "Показывать вкладку «Статьи» в этом пространстве"
 
 #: includes/Bridges/MemberBlogBridge.php:1032
 #: includes/Bridges/MemberBlogBridge.php:1043
@@ -11048,15 +11048,15 @@ msgstr "Показывает вкладку «Статья» в редактор
 
 #: includes/Bridges/MemberBlogBridge.php:1050
 msgid "Articles in Spaces"
-msgstr "Статьи в Spaces"
+msgstr "Статьи в пространствах"
 
 #: includes/Bridges/MemberBlogBridge.php:1052
 msgid "When off, articles are written for member profiles and the feed only, and the Articles tab in Spaces and Write for this Space are hidden. Nothing is deleted: articles in open Spaces show in the site feed, articles in private Spaces stay members-only in their Space, and turning this back on restores them."
-msgstr "Если выключено, статьи пишутся только для профилей участников и ленты, а вкладка «Статьи» в Spaces и «Написать для этого Space» скрыты. Ничего не удаляется: статьи в открытых Spaces показываются в ленте сайта, статьи в закрытых Spaces остаются видны только участникам их Space, а при повторном включении всё возвращается."
+msgstr "Если выключено, статьи пишутся только для профилей участников и ленты, а вкладка «Статьи» в пространствах и «Написать для этого пространства» скрыты. Ничего не удаляется: статьи в открытых пространствах показываются в ленте сайта, статьи в закрытых пространствах остаются видны только участникам их пространства, а при повторном включении всё возвращается."
 
 #: includes/Bridges/MemberBlogBridge.php:1058
 msgid "WB Member Blog is not active, so there are no articles to place in Spaces. Activate it to use this setting."
-msgstr "WB Member Blog не активен, поэтому нет статей, которые можно разместить в Spaces. Активируйте его, чтобы использовать эту настройку."
+msgstr "WB Member Blog не активен, поэтому нет статей, которые можно разместить в пространствах. Активируйте его, чтобы использовать эту настройку."
 
 #: includes/Bridges/WPMediaVerseBridge.php:444
 #: includes/Bridges/WPMediaVerseBridge.php:3955
@@ -11677,7 +11677,7 @@ msgstr "Жалоба отправлена. Спасибо, что помогае
 
 #: includes/Core/AssetService.php:1269
 msgid "You reported this post."
-msgstr "Вы пожаловались на эту публикацию."
+msgstr "Вы пожаловались на этот пост."
 
 #: includes/Core/AssetService.php:1270
 msgid "Moderators will review it. Thanks for keeping the community safe."
@@ -11705,11 +11705,11 @@ msgstr "Удалено из сохраненного"
 
 #: includes/Core/AssetService.php:1275
 msgid "Could not save this post. Try again."
-msgstr "Не удалось сохранить эту публикацию. Попробуйте еще раз."
+msgstr "Не удалось сохранить этот пост. Попробуйте еще раз."
 
 #: includes/Core/AssetService.php:1276
 msgid "Could not remove this post from saved. Try again."
-msgstr "Не удалось удалить эту публикацию из сохраненных. Попробуйте еще раз."
+msgstr "Не удалось удалить этот пост из сохраненных. Попробуйте еще раз."
 
 #: includes/Core/AssetService.php:1277
 msgid "Delete this post?"
@@ -11717,7 +11717,7 @@ msgstr "Удалить этот пост?"
 
 #: includes/Core/AssetService.php:1278
 msgid "Could not delete this post. Try again."
-msgstr "Не удалось удалить эту публикацию. Попробуйте еще раз."
+msgstr "Не удалось удалить этот пост. Попробуйте еще раз."
 
 #: includes/Core/AssetService.php:1279 includes/Feed/PostService.php:2419
 msgid "This post cannot be edited."
@@ -11754,7 +11754,7 @@ msgstr "Добавить фото или видео"
 
 #: includes/Core/AssetService.php:1288
 msgid "Remove from post"
-msgstr "Удалить из публикации"
+msgstr "Удалить из поста"
 
 #: includes/Core/AssetService.php:1289
 #: templates/partials/space-files-tab.php:78
@@ -11916,7 +11916,7 @@ msgstr "Публикация создана и добавлена в вашу и
 
 #: includes/Core/AssetService.php:1338
 msgid "Your post is up. It could not be added to your story."
-msgstr "Публикация опубликована, но добавить её в вашу историю не удалось."
+msgstr "Пост опубликован, но добавить его в вашу историю не удалось."
 
 #: includes/Core/AssetService.php:1339
 msgid "Post scheduled"
@@ -12003,7 +12003,7 @@ msgstr "Загрузка изображений недоступна (механ
 #: includes/Core/AssetService.php:1367 includes/Feed/PostService.php:1106
 #, php-format
 msgid "You can attach at most %d files per post."
-msgstr "К одной публикации можно прикрепить не более %d файлов."
+msgstr "К одному посту можно прикрепить не более %d файлов."
 
 #: includes/Core/AssetService.php:1368
 msgid "Only 1 more file can be added."
@@ -12023,19 +12023,19 @@ msgstr "Не удалось загрузить %1$s (ошибка %2$d)."
 
 #: includes/Core/AssetService.php:1374
 msgid "1 new post: click to show"
-msgstr "1 новая публикация: нажмите, чтобы показать"
+msgstr "1 новый пост: нажмите, чтобы показать"
 
 #. translators: %d: number of new posts
 #: includes/Core/AssetService.php:1376
 #, php-format
 msgid "%d new posts: click to show"
-msgstr "Новых публикаций: %d. Нажмите, чтобы показать"
+msgstr "Новых постов: %d. Нажмите, чтобы показать"
 
 #. translators: %d: the display ceiling for the new-posts pill (e.g. "99+ new posts").
 #: includes/Core/AssetService.php:1378
 #, php-format
 msgid "%d+ new posts: click to show"
-msgstr "Более %d новых публикаций: нажмите, чтобы показать"
+msgstr "Более %d новых постов: нажмите, чтобы показать"
 
 #: includes/Core/AssetService.php:1379
 msgid "1 new comment: show"
@@ -12092,7 +12092,7 @@ msgstr "Напишите что-нибудь, чтобы поделиться."
 
 #: includes/Core/AssetService.php:1397 includes/Core/AssetService.php:1579
 msgid "Could not share this post. Try again."
-msgstr "Не удалось поделиться этой публикацией. Попробуйте еще раз."
+msgstr "Не удалось поделиться этим постом. Попробуйте еще раз."
 
 #: includes/Core/AssetService.php:1401
 msgid "Could not dismiss this announcement. Try again."
@@ -12188,13 +12188,13 @@ msgstr "2-й"
 
 #: includes/Core/AssetService.php:1450
 msgid "1 mutual connection"
-msgstr "1 общая связь"
+msgstr "1 общее подключение"
 
 #. translators: %d: number of mutual connections
 #: includes/Core/AssetService.php:1452
 #, php-format
 msgid "%d mutual connections"
-msgstr "%d взаимных связей"
+msgstr "%d взаимных подключений"
 
 #: includes/Core/AssetService.php:1453
 msgid "Next »"
@@ -12213,7 +12213,7 @@ msgstr "Не удалось отправить запрос @%s. Попробу�
 
 #: includes/Core/AssetService.php:1476
 msgid "Could not update connection. Try again."
-msgstr "Не удалось обновить связь. Попробуйте еще раз."
+msgstr "Не удалось обновить подключение. Попробуйте еще раз."
 
 #. translators: %s: the member's public handle.
 #: includes/Core/AssetService.php:1484
@@ -12333,11 +12333,11 @@ msgstr "%d участников"
 
 #: includes/Core/AssetService.php:1544 templates/spaces/paywall.php:36
 msgid "This space is available to members only."
-msgstr "Это сообщество доступно только членам."
+msgstr "Это сообщество доступно только участникам."
 
 #: includes/Core/AssetService.php:1545 templates/spaces/paywall.php:41
 msgid "Become a Member"
-msgstr "Стать членом"
+msgstr "Стать участником"
 
 #: includes/Core/AssetService.php:1546 templates/spaces/paywall.php:71
 msgid "Membership purchase is not configured yet. Please check back soon."
@@ -12436,11 +12436,11 @@ msgstr "Не удалось отклонить приглашение."
 
 #: includes/Core/AssetService.php:1574
 msgid "You left this space."
-msgstr "Вы покинули этот Space."
+msgstr "Вы покинули это пространство."
 
 #: includes/Core/AssetService.php:1575
 msgid "Could not leave this space. Try again."
-msgstr "Не удалось покинуть этот Space. Попробуйте ещё раз."
+msgstr "Не удалось покинуть это пространство. Попробуйте ещё раз."
 
 #: includes/Core/AssetService.php:1576
 msgid "Join request cancelled."
@@ -12656,7 +12656,7 @@ msgstr "Покинуть это пространство?"
 
 #: includes/Core/AssetService.php:1648
 msgid "You will stop seeing its posts and can join again later."
-msgstr "Вы перестанете видеть его публикации и сможете снова присоединиться позже."
+msgstr "Вы перестанете видеть его посты и сможете снова присоединиться позже."
 
 #: includes/Core/AssetService.php:1649
 msgid "You will lose access to its posts, and you will need a new invitation to come back."
@@ -12742,13 +12742,13 @@ msgstr "Значок удален."
 #: includes/Core/AssetService.php:1680
 #, php-format
 msgid "%d sub-space"
-msgstr "%d под-Space"
+msgstr "%d подпространство"
 
 #. translators: %d: number of sub-spaces
 #: includes/Core/AssetService.php:1682
 #, php-format
 msgid "%d sub-spaces"
-msgstr "%d под-Space"
+msgstr "Подпространств: %d"
 
 #: includes/Core/AssetService.php:1683 templates/spaces/directory.php:766
 msgid "Spaces directory pages"
@@ -12784,7 +12784,7 @@ msgstr "Отвязать это обсуждение?"
 
 #: includes/Core/AssetService.php:1696
 msgid "The discussion and its posts stay where they are, and everyone who is a member of this space stays a member. New discussion posts stop appearing in this space. You can turn Discussion on again later to create or link one."
-msgstr "Обсуждение и его публикации останутся на месте, а все участники пространства сохранят членство. Новые публикации обсуждения перестанут появляться в этом пространстве. Позже вы сможете снова включить обсуждение, чтобы создать или привязать его."
+msgstr "Обсуждение и его посты останутся на месте, а все участники пространства сохранят членство. Новые посты обсуждения перестанут появляться в этом пространстве. Позже вы сможете снова включить обсуждение, чтобы создать или привязать его."
 
 #: includes/Core/AssetService.php:1697
 #: templates/parts/settings-connected-accounts.php:75
@@ -13334,11 +13334,11 @@ msgstr "Не удалось отвязать. Попробуйте снова."
 
 #: includes/Core/AssetService.php:1956
 msgid "Member type updated"
-msgstr "Тип члена обновлен"
+msgstr "Тип участника обновлен"
 
 #: includes/Core/AssetService.php:1957
 msgid "Could not update member type"
-msgstr "Не удалось обновить тип члена"
+msgstr "Не удалось обновить тип участника"
 
 #. translators: %s: member type name
 #: includes/Core/AssetService.php:1959
@@ -13777,21 +13777,21 @@ msgstr "Не удалось снять приостановку. Попробу�
 
 #: includes/Core/AssetService.php:2144
 msgid "Could not load this member's Spaces. Try again."
-msgstr "Не удалось загрузить Spaces этого участника. Попробуйте ещё раз."
+msgstr "Не удалось загрузить пространства этого участника. Попробуйте ещё раз."
 
 #: includes/Core/AssetService.php:2145
 msgid "This member is no longer in a Space you can ban them from."
-msgstr "Этот участник больше не состоит в Space, где Вы можете его заблокировать."
+msgstr "Этот участник больше не состоит в пространстве, где Вы можете его заблокировать."
 
 #. translators: %s: member display name.
 #: includes/Core/AssetService.php:2147
 #, php-format
 msgid "Ban %s from a Space?"
-msgstr "Заблокировать %s в Space?"
+msgstr "Заблокировать %s в пространстве?"
 
 #: includes/Core/AssetService.php:2148
 msgid "They leave the Space and cannot rejoin until the ban is lifted. This is recorded in the moderation log."
-msgstr "Участник покидает Space и не может вступить снова, пока блокировка не снята. Это записывается в журнал модерации."
+msgstr "Участник покидает пространство и не может вступить снова, пока блокировка не снята. Это записывается в журнал модерации."
 
 #: includes/Core/AssetService.php:2149 includes/Core/AssetService.php:2463
 #: templates/parts/space-settings-panel-members.php:201
@@ -13804,7 +13804,7 @@ msgstr "Причина (необязательно)"
 
 #: includes/Core/AssetService.php:2152
 msgid "Banned from the Space."
-msgstr "Заблокирован в Space."
+msgstr "Заблокирован в пространстве."
 
 #: includes/Core/AssetService.php:2153
 msgid "Could not ban the member. Try again."
@@ -13812,17 +13812,17 @@ msgstr "Не удалось заблокировать участника. По�
 
 #: includes/Core/AssetService.php:2154
 msgid "This member has no Space bans now."
-msgstr "У этого участника сейчас нет блокировок в Spaces."
+msgstr "У этого участника сейчас нет блокировок в пространствах."
 
 #. translators: %s: member display name.
 #: includes/Core/AssetService.php:2156
 #, php-format
 msgid "Lift a Space ban for %s?"
-msgstr "Снять блокировку в Space для %s?"
+msgstr "Снять блокировку в пространстве для %s?"
 
 #: includes/Core/AssetService.php:2157
 msgid "They can ask to join that Space again. This is recorded in the moderation log."
-msgstr "Участник сможет снова подать запрос на вступление в этот Space. Это записывается в журнал модерации."
+msgstr "Участник сможет снова подать запрос на вступление в это пространство. Это записывается в журнал модерации."
 
 #: includes/Core/AssetService.php:2158
 msgid "Lift ban"
@@ -13830,7 +13830,7 @@ msgstr "Снять блокировку"
 
 #: includes/Core/AssetService.php:2159
 msgid "Space ban lifted."
-msgstr "Блокировка в Space снята."
+msgstr "Блокировка в пространстве снята."
 
 #: includes/Core/AssetService.php:2160
 msgid "That ban was already lifted."
@@ -13887,11 +13887,11 @@ msgstr "Не удалось отклонить апелляцию. Попроб�
 
 #: includes/Core/AssetService.php:2177 templates/spaces/moderation.php:463
 msgid "Remove this member from the space?"
-msgstr "Удалить этого участника из Space?"
+msgstr "Удалить этого участника из пространства?"
 
 #: includes/Core/AssetService.php:2178 includes/Core/AssetService.php:2457
 msgid "They will lose access to this space immediately."
-msgstr "Они сразу потеряют доступ к этому Space."
+msgstr "Они сразу потеряют доступ к этому пространству."
 
 #: includes/Core/AssetService.php:2185
 msgid "Could not remove the member from this space. Try again."
@@ -13946,11 +13946,11 @@ msgstr "Пропущено. Заполнить профиль можно в лю
 
 #: includes/Core/AssetService.php:2234
 msgid "Joined the space."
-msgstr "Присоединились к Space."
+msgstr "Присоединились к пространству."
 
 #: includes/Core/AssetService.php:2235
 msgid "Left the space."
-msgstr "Покинули Space."
+msgstr "Покинули пространство."
 
 #: includes/Core/AssetService.php:2236
 msgid "Could not update space. Try again."
@@ -14107,11 +14107,11 @@ msgstr "Сохранено %s"
 
 #: includes/Core/AssetService.php:2361
 msgid "Space preference saved."
-msgstr "Предпочтение Space сохранено."
+msgstr "Предпочтение пространства сохранено."
 
 #: includes/Core/AssetService.php:2362
 msgid "Could not save space preference."
-msgstr "Не удалось сохранить предпочтение Space."
+msgstr "Не удалось сохранить предпочтение пространства."
 
 #: includes/Core/AssetService.php:2363
 msgid "Could not save preferences."
@@ -14205,13 +14205,13 @@ msgstr "Удалить этого участника?"
 #: includes/Core/AssetService.php:2452
 #, php-format
 msgid "Remove %s from this space?"
-msgstr "Удалить %s из этого Space?"
+msgstr "Удалить %s из этого пространства?"
 
 #. translators: %s: the member's name.
 #: includes/Core/AssetService.php:2454
 #, php-format
 msgid "Ban %s from this space?"
-msgstr "Заблокировать %s в этом Space?"
+msgstr "Заблокировать %s в этом пространстве?"
 
 #: includes/Core/AssetService.php:2455
 msgid "Reason (optional, kept in the moderation log)"
@@ -14235,7 +14235,7 @@ msgstr "Забанить этого участника?"
 
 #: includes/Core/AssetService.php:2462
 msgid "They will be removed and blocked from rejoining this space."
-msgstr "Они будут удалены и заблокированы от повторного присоединения к этому Space."
+msgstr "Они будут удалены и заблокированы от повторного присоединения к этому пространству."
 
 #: includes/Core/AssetService.php:2464
 msgid "Could not ban member. Try again."
@@ -14403,7 +14403,7 @@ msgstr "Фоновые задачи BuddyNext не выполняются"
 
 #: includes/Core/CronScheduler.php:343
 msgid "Some BuddyNext background tasks have been waiting for more than an hour. A working site runs them within minutes. Until they run, email digests are not sent and large updates (re-indexing search, changes to a whole space) are not finished. New posts are still searchable straight away."
-msgstr "Некоторые фоновые задачи BuddyNext ждут более часа. На исправном сайте они выполняются в течение нескольких минут. Пока они не выполнены, дайджесты по почте не отправляются, а крупные обновления (переиндексация поиска, изменения во всём Space) не завершаются. Новые посты по-прежнему сразу доступны для поиска."
+msgstr "Некоторые фоновые задачи BuddyNext ждут более часа. На исправном сайте они выполняются в течение нескольких минут. Пока они не выполнены, дайджесты по почте не отправляются, а крупные обновления (переиндексация поиска, изменения во всём пространстве) не завершаются. Новые посты по-прежнему сразу доступны для поиска."
 
 #: includes/Core/CronScheduler.php:344
 msgid "The usual cause is that WordPress cannot start its own background requests: WP-Cron is turned off without a server cron job, or the host or a firewall blocks the site from calling itself. Ask your host to add a server cron job that runs wp-cron.php every minute, and check the loopback request result on this screen."
@@ -14430,7 +14430,7 @@ msgstr "в %s"
 
 #: includes/Core/FeatureRegistry.php:442
 msgid "Posts, comments, reactions, polls, shares: the heart of the community."
-msgstr "Публикации, комментарии, реакции, опросы и поделиться: основа сообщества."
+msgstr "Посты, комментарии, реакции, опросы и поделиться: основа сообщества."
 
 #: includes/Core/FeatureRegistry.php:445
 msgid "Member profiles"
@@ -14466,7 +14466,7 @@ msgstr "Пользовательские страницы аутентифика
 
 #: includes/Core/FeatureRegistry.php:466
 msgid "Unified FULLTEXT index across posts, members, spaces, hashtags."
-msgstr "Единый полнотекстовый индекс по публикациям, участникам, пространствам и хештегам."
+msgstr "Единый полнотекстовый индекс по постам, участникам, пространствам и хештегам."
 
 #: includes/Core/FeatureRegistry.php:470
 msgid "Reports, strikes, suspensions, appeals: the integrity layer."
@@ -14520,7 +14520,7 @@ msgstr "Закрепите объявление в верхней части л�
 
 #: includes/Core/FeatureRegistry.php:502
 msgid "Let members save posts to a private Bookmarks list to read later."
-msgstr "Позволить участникам сохранять публикации в личный список закладок, чтобы читать их позже."
+msgstr "Позволить участникам сохранять посты в личный список закладок, чтобы читать их позже."
 
 #: includes/Core/FeatureRegistry.php:505
 msgid "Polls"
@@ -14528,7 +14528,7 @@ msgstr "Опросы"
 
 #: includes/Core/FeatureRegistry.php:506
 msgid "Let members attach a poll to a post and vote in the feed."
-msgstr "Позволить участникам прикреплять опрос к публикации и голосовать в ленте."
+msgstr "Позволить участникам прикреплять опрос к посту и голосовать в ленте."
 
 #: includes/Core/FeatureRegistry.php:509
 msgid "Re-shares"
@@ -14536,7 +14536,7 @@ msgstr "Репосты"
 
 #: includes/Core/FeatureRegistry.php:510
 msgid "Let members re-share another member's post into their own feed."
-msgstr "Позволить участникам репостить публикации других участников в свою ленту."
+msgstr "Позволить участникам репостить посты других участников в свою ленту."
 
 #: includes/Core/FeatureRegistry.php:514
 msgid "Private messaging between members, run by MediaVerse. Turn it on or off in MediaVerse: Settings, Messages."
@@ -14552,11 +14552,11 @@ msgstr "Позволяет участникам установить сообщ�
 
 #: includes/Core/FeatureRegistry.php:521
 msgid "Scheduled posts"
-msgstr "Отложенные публикации"
+msgstr "Отложенные посты"
 
 #: includes/Core/FeatureRegistry.php:522
 msgid "Let members compose a post now and have it publish automatically at a chosen time."
-msgstr "Позволить участникам создавать публикацию сейчас и публиковать её автоматически в выбранное время."
+msgstr "Позволить участникам создавать пост сейчас и публиковать его автоматически в выбранное время."
 
 #: includes/Core/FeatureRegistry.php:525
 msgid "Outbound webhooks"
@@ -14700,11 +14700,11 @@ msgstr "{{actor_name}} хочет установить соединение с �
 
 #: includes/Core/Installer.php:3928
 msgid "You have a new connection request"
-msgstr "У вас новый запрос на соединение"
+msgstr "У вас новый запрос на подключение"
 
 #: includes/Core/Installer.php:3929
 msgid "<p>Hi {{user_name}},</p><p><strong>{{actor_name}}</strong> sent you a connection request on {{site_name}}. <a href=\"{{action_url}}\">View the request.</a></p><p><a href=\"{{unsubscribe_url}}\">Unsubscribe</a></p>"
-msgstr "<p>Здравствуйте, {{user_name}}!</p><p><strong>{{actor_name}}</strong> отправил вам запрос на соединение на {{site_name}}. <a href=\"{{action_url}}\">Посмотреть запрос.</a></p><p><a href=\"{{unsubscribe_url}}\">Отписаться</a></p>"
+msgstr "<p>Здравствуйте, {{user_name}}!</p><p><strong>{{actor_name}}</strong> отправил вам запрос на подключение на {{site_name}}. <a href=\"{{action_url}}\">Посмотреть запрос.</a></p><p><a href=\"{{unsubscribe_url}}\">Отписаться</a></p>"
 
 #: includes/Core/Installer.php:3933
 msgid "{{actor_name}} accepted your connection request on {{site_name}}"
@@ -14764,7 +14764,7 @@ msgstr "Кто-то поделился вашим постом"
 
 #: includes/Core/Installer.php:3959
 msgid "<p>Hi {{user_name}},</p><p><strong>{{actor_name}}</strong> shared your post on {{site_name}}. <a href=\"{{action_url}}\">View the share.</a></p><p><a href=\"{{unsubscribe_url}}\">Unsubscribe</a></p>"
-msgstr "<p>Здравствуйте, {{user_name}}!</p><p><strong>{{actor_name}}</strong> поделился вашим постом на {{site_name}}. <a href=\"{{action_url}}\">Посмотреть публикацию.</a></p><p><a href=\"{{unsubscribe_url}}\">Отписаться</a></p>"
+msgstr "<p>Здравствуйте, {{user_name}}!</p><p><strong>{{actor_name}}</strong> поделился вашим постом на {{site_name}}. <a href=\"{{action_url}}\">Посмотреть пост.</a></p><p><a href=\"{{unsubscribe_url}}\">Отписаться</a></p>"
 
 #: includes/Core/Installer.php:3963
 msgid "{{actor_name}} invited you to join {{space_name}}"
@@ -14772,7 +14772,7 @@ msgstr "{{actor_name}} пригласил вас в Space «{{space_name}}»"
 
 #: includes/Core/Installer.php:3964
 msgid "Join this community space"
-msgstr "Присоединяйтесь к этому Space сообщества"
+msgstr "Присоединяйтесь к этому пространству сообщества"
 
 #: includes/Core/Installer.php:3965
 msgid "<p>Hi {{user_name}},</p><p><strong>{{actor_name}}</strong> invited you to join <strong>{{space_name}}</strong> on {{site_name}}. <a href=\"{{action_url}}\">View the invitation.</a></p><p><a href=\"{{unsubscribe_url}}\">Unsubscribe</a></p>"
@@ -14784,7 +14784,7 @@ msgstr "{{actor_name}} просит принять в Space «{{space_name}}»"
 
 #: includes/Core/Installer.php:3970
 msgid "A member wants to join your space"
-msgstr "Участник хочет присоединиться к вашему Space"
+msgstr "Участник хочет присоединиться к вашему пространству"
 
 #: includes/Core/Installer.php:3971
 msgid "<p>Hi {{user_name}},</p><p><strong>{{actor_name}}</strong> asked to join <strong>{{space_name}}</strong> on {{site_name}}. <a href=\"{{action_url}}\">Review the request.</a></p><p><a href=\"{{unsubscribe_url}}\">Unsubscribe</a></p>"
@@ -14800,7 +14800,7 @@ msgstr "Добро пожаловать в Space «{{space_name}}»"
 
 #: includes/Core/Installer.php:3977
 msgid "<p>Hi {{user_name}},</p><p>Your request to join <strong>{{space_name}}</strong> on {{site_name}} has been approved. <a href=\"{{action_url}}\">Visit the space.</a></p><p><a href=\"{{unsubscribe_url}}\">Unsubscribe</a></p>"
-msgstr "<p>Здравствуйте, {{user_name}}!</p><p>Ваш запрос на вступление в Space <strong>{{space_name}}</strong> на {{site_name}} одобрен. <a href=\"{{action_url}}\">Перейти в Space.</a></p><p><a href=\"{{unsubscribe_url}}\">Отписаться</a></p>"
+msgstr "<p>Здравствуйте, {{user_name}}!</p><p>Ваш запрос на вступление в пространство <strong>{{space_name}}</strong> на {{site_name}} одобрен. <a href=\"{{action_url}}\">Перейти в пространство.</a></p><p><a href=\"{{unsubscribe_url}}\">Отписаться</a></p>"
 
 #: includes/Core/Installer.php:3981
 msgid "A moderation action was taken on your {{site_name}} account"
@@ -14952,13 +14952,13 @@ msgstr "Открытое обсуждение"
 
 #: includes/Core/Installer.php:4416
 msgid "A community space for open conversation."
-msgstr "Space сообщества для свободного общения."
+msgstr "Пространство сообщества для свободного общения."
 
 #. translators: %d: id of a post that no longer exists.
 #: includes/Core/ObjectLabels.php:222
 #, php-format
 msgid "Deleted post (#%d)"
-msgstr "Публикация удалена (№%d)"
+msgstr "Пост удалён (№%d)"
 
 #. translators: %d: id of a comment that no longer exists.
 #: includes/Core/ObjectLabels.php:225
@@ -14996,7 +14996,7 @@ msgstr "Открыть комментарий, на который пожало�
 
 #: includes/Core/ObjectLabels.php:437
 msgid "View reported space"
-msgstr "Открыть Space, на который пожаловались"
+msgstr "Открыть пространство, на которое пожаловались"
 
 #: includes/Core/ObjectLabels.php:439
 msgid "View reported item"
@@ -15004,7 +15004,7 @@ msgstr "Открыть объект жалобы"
 
 #: includes/Core/PageRouter.php:204
 msgid "Looking for people, spaces or community posts?"
-msgstr "Ищете участников, пространства или публикации сообщества?"
+msgstr "Ищете участников, пространства или посты сообщества?"
 
 #. translators: %s: the search terms.
 #: includes/Core/PageRouter.php:207
@@ -15109,7 +15109,7 @@ msgstr "Запретить ему подписываться на Вас, пис
 
 #: includes/Core/PageRouter.php:2317
 msgid "Remove any connection or follow between you."
-msgstr "Удалить любые соединения и подписки между Вами."
+msgstr "Удалить любые подключения и подписки между Вами."
 
 #: includes/Core/PageRouter.php:2318
 msgid "You can unblock from your settings at any time."
@@ -15123,7 +15123,7 @@ msgstr "Удалить связь с %s?"
 
 #: includes/Core/PageRouter.php:2322
 msgid "Remove this connection?"
-msgstr "Удалить эту связь?"
+msgstr "Удалить это подключение?"
 
 #: includes/Core/PageRouter.php:2323
 msgid "To connect again you will need to send a new request and wait for them to accept."
@@ -15131,7 +15131,7 @@ msgstr "Чтобы снова установить связь, нужно буд
 
 #: includes/Core/PageRouter.php:2324
 msgid "Remove connection"
-msgstr "Удалить связь"
+msgstr "Удалить подключение"
 
 #: includes/Core/PageRouter.php:2338
 msgid "That is not possible any more. Reload the page to see the latest."
@@ -15329,13 +15329,13 @@ msgstr "Демоданные"
 
 #: includes/Demo/DemoAdmin.php:66
 msgid "Populate the community with realistic members, spaces, posts, comments, reactions, follows and connections: using bundled offline images. Use it to evaluate every surface on a fresh install, then remove it all with one click."
-msgstr "Заполните сообщество реалистичными участниками, пространствами, публикациями, комментариями, реакциями, подписками и связями с помощью встроенных офлайн-изображений. Используйте это, чтобы оценить все разделы на новой установке, а затем удалите всё одним нажатием."
+msgstr "Заполните сообщество реалистичными участниками, пространствами, постами, комментариями, реакциями, подписками и подключениями с помощью встроенных офлайн-изображений. Используйте это, чтобы оценить все разделы на новой установке, а затем удалите всё одним нажатием."
 
 #. translators: 1: members, 2: spaces, 3: posts, 4: profile fields
 #: includes/Demo/DemoAdmin.php:75
 #, php-format
 msgid "Installed: %1$d members, %2$d spaces, %3$d posts, %4$d profile fields."
-msgstr "Установлено: %1$d членов, %2$d пространств, %3$d постов, %4$d полей профиля."
+msgstr "Установлено: %1$d участников, %2$d пространств, %3$d постов, %4$d полей профиля."
 
 #: includes/Demo/DemoAdmin.php:85 includes/Demo/DemoAdmin.php:153
 msgid "Remove all demo data? This cannot be undone."
@@ -15363,7 +15363,7 @@ msgstr "Посмотрите своё сообщество с демоданны
 
 #: includes/Demo/DemoAdmin.php:130
 msgid "Not sure what a live community looks like on your site? Add realistic sample members, spaces, and posts in one click - then remove it all any time."
-msgstr "Не уверены, как выглядит живое сообщество на вашем сайте? Добавьте реалистичных участников, пространства и публикации в один клик, а затем удалите всё в любое время."
+msgstr "Не уверены, как выглядит живое сообщество на вашем сайте? Добавьте реалистичных участников, пространства и посты в один клик, а затем удалите всё в любое время."
 
 #: includes/Demo/DemoAdmin.php:132
 msgid "Load a demo community"
@@ -15373,7 +15373,7 @@ msgstr "Загрузить демосообщество"
 #: includes/Demo/DemoAdmin.php:138
 #, php-format
 msgid "Sample content is loaded: %1$d members, %2$d spaces, %3$d posts. Remove it any time - your real content is never touched."
-msgstr "Загружено примерное содержимое: участников — %1$d, пространств — %2$d, публикаций — %3$d. Удалить его можно в любое время, ваше реальное содержимое не затрагивается."
+msgstr "Загружено примерное содержимое: участников — %1$d, пространств — %2$d, постов — %3$d. Удалить его можно в любое время, ваше реальное содержимое не затрагивается."
 
 #: includes/Demo/DemoAdmin.php:198
 msgid "Preview your whole site with the Wbcom Demo Installer"
@@ -15510,7 +15510,7 @@ msgstr "Участник достиг предела в %d закладок дл
 
 #: includes/Feed/FeedController.php:353
 msgid "The explore feed is available to members only."
-msgstr "Лента обзора доступна только для членов."
+msgstr "Лента обзора доступна только для участников."
 
 #: includes/Feed/FeedController.php:598
 #: includes/Reactions/ReactionService.php:814
@@ -15523,7 +15523,7 @@ msgstr "Участник сообщества"
 
 #: includes/Feed/FeedController.php:1185
 msgid "This space is members only. Join to view its posts."
-msgstr "Это пространство только для членов. Присоединитесь, чтобы просмотреть его посты."
+msgstr "Это пространство только для участников. Присоединитесь, чтобы просмотреть его посты."
 
 #: includes/Feed/FeedController.php:1208
 msgid "Announcements are disabled."
@@ -15575,7 +15575,7 @@ msgstr "Аудитория: public, followers, connections, space_members или
 
 #: includes/Feed/PostController.php:69
 msgid "Paywall the post to members. Honoured only for owners / space admins."
-msgstr "Закрыть публикацию платным доступом для участников. Учитывается только для владельцев и администраторов пространства."
+msgstr "Закрыть пост платным доступом для участников. Учитывается только для владельцев и администраторов пространства."
 
 #: includes/Feed/PostController.php:74
 msgid "Target space ID; 0 or omitted posts to the global feed."
@@ -15663,7 +15663,7 @@ msgstr "Неверный тип поста: %s."
 
 #: includes/Feed/PostService.php:437 includes/Feed/PostService.php:2628
 msgid "Add something to your post before sharing it."
-msgstr "Добавьте что-нибудь в публикацию перед отправкой."
+msgstr "Добавьте что-нибудь в пост перед отправкой."
 
 #: includes/Feed/PostService.php:480
 msgid "Please verify your email address before posting. Check your inbox for the verification link, or request a new one from your account."
@@ -15699,11 +15699,11 @@ msgstr "Ваш аккаунт приостановлен и не может со
 
 #: includes/Feed/PostService.php:738
 msgid "Only a site admin or a space owner or moderator can make a post members-only."
-msgstr "Только администратор сайта, владелец или модератор пространства может сделать публикацию доступной только для участников."
+msgstr "Только администратор сайта, владелец или модератор пространства может сделать пост доступным только для участников."
 
 #: includes/Feed/PostService.php:794
 msgid "Your post could not be saved. Try again."
-msgstr "Не удалось сохранить публикацию. Попробуйте ещё раз."
+msgstr "Не удалось сохранить пост. Попробуйте ещё раз."
 
 #: includes/Feed/PostService.php:1133
 msgid "One or more attachments could not be found."
@@ -15724,7 +15724,7 @@ msgstr "У вас нет разрешения на просмотр этого �
 
 #: includes/Feed/PostService.php:2377
 msgid "Your account is suspended and cannot edit posts."
-msgstr "Ваша учётная запись приостановлена, поэтому редактировать публикации нельзя."
+msgstr "Ваша учётная запись приостановлена, поэтому редактировать посты нельзя."
 
 #: includes/Feed/PostService.php:2436
 msgid "The time window for editing this post has passed."
@@ -15732,7 +15732,7 @@ msgstr "Окно времени для редактирования этого �
 
 #: includes/Feed/PostService.php:2538
 msgid "Only a scheduled post can be rescheduled."
-msgstr "Перенести можно только запланированную публикацию."
+msgstr "Перенести можно только запланированный пост."
 
 #: includes/Feed/PostService.php:2549
 msgid "That is not a valid date and time."
@@ -15744,15 +15744,15 @@ msgstr "Выберите время в будущем. Чтобы опублик
 
 #: includes/Feed/PostService.php:2664
 msgid "Only a site admin or a space owner or moderator can change members-only on a post."
-msgstr "Только администратор сайта, владелец или модератор пространства может изменить доступ «только для участников» к публикации."
+msgstr "Только администратор сайта, владелец или модератор пространства может изменить доступ «только для участников» к посту."
 
 #: includes/Feed/PostService.php:2831
 msgid "The post could not be deleted. Try again."
-msgstr "Не удалось удалить публикацию. Попробуйте ещё раз."
+msgstr "Не удалось удалить пост. Попробуйте ещё раз."
 
 #: includes/Feed/PostService.php:4308
 msgid "Posts in a space cannot be pinned. Use an announcement to feature a post."
-msgstr "Публикации в пространстве нельзя закрепить. Чтобы выделить публикацию, используйте объявление."
+msgstr "Посты в пространстве нельзя закрепить. Чтобы выделить пост, используйте объявление."
 
 #: includes/Feed/PostService.php:4318 includes/Feed/PostService.php:4445
 #: includes/Feed/PostService.php:5397
@@ -15761,7 +15761,7 @@ msgstr "Вы не являетесь владельцем этого поста.
 
 #: includes/Feed/PostService.php:4324
 msgid "Only a published post can be pinned."
-msgstr "Закрепить можно только опубликованную публикацию."
+msgstr "Закрепить можно только опубликованный пост."
 
 #. translators: %d: the maximum number of pinned posts allowed in this scope.
 #: includes/Feed/PostService.php:4371
@@ -15774,7 +15774,7 @@ msgstr[2] "Вы достигли максимума %d закрепленных 
 
 #: includes/Feed/PostService.php:5482
 msgid "You do not have permission to moderate this post."
-msgstr "У вас нет прав на модерацию этой публикации."
+msgstr "У вас нет прав на модерацию этого поста."
 
 #: includes/Feed/PostService.php:5562
 msgid "That poll end time is not a valid date and time."
@@ -15804,7 +15804,7 @@ msgstr "Постинг из вашей сети не допускается."
 #: includes/Feed/SinglePostMeta.php:65 includes/Feed/SinglePostMeta.php:102
 #: templates/feed/single-post.php:101 templates/partials/explore-card.php:209
 msgid "Community member"
-msgstr "Член сообщества"
+msgstr "Участник сообщества"
 
 #. translators: %s: post author display name
 #: includes/Feed/SinglePostMeta.php:107
@@ -16028,7 +16028,7 @@ msgstr "Прямые сообщения, медиа-галереи и социа
 
 #: includes/Integrations/CompanionRegistry.php:67
 msgid "Member-to-member direct messaging inside BuddyNext."
-msgstr "Прямые сообщения между членами внутри BuddyNext."
+msgstr "Прямые сообщения между участниками внутри BuddyNext."
 
 #: includes/Integrations/CompanionRegistry.php:72
 msgid "Forum-style threaded discussions and Q&A boards."
@@ -16044,7 +16044,7 @@ msgstr "Баллы, значки, уровни и таблицы лидеров.
 
 #: includes/Integrations/CompanionRegistry.php:93
 msgid "Badges + leaderboard on member profiles."
-msgstr "Значки + таблица лидеров в профилях членов."
+msgstr "Значки + таблица лидеров в профилях участников."
 
 #: includes/Integrations/CompanionRegistry.php:98
 msgid "Job listings and applicant management."
@@ -16060,15 +16060,15 @@ msgstr "Курсы, уроки и викторины - полная LMS для �
 
 #: includes/Integrations/CompanionRegistry.php:128
 msgid "Completed courses + certificates on member profiles."
-msgstr "Завершенные курсы + сертификаты в профилях членов."
+msgstr "Завершенные курсы + сертификаты в профилях участников."
 
 #: includes/Integrations/CompanionRegistry.php:135
 msgid "Directory listings - members publish and manage listings."
-msgstr "Каталог объявлений - члены публикуют и управляют объявлениями."
+msgstr "Каталог объявлений - участники публикуют и управляют объявлениями."
 
 #: includes/Integrations/CompanionRegistry.php:147
 msgid "Member listings surfaced in the feed + on profiles."
-msgstr "Объявления членов отображены в ленте + на профилях."
+msgstr "Объявления участников отображены в ленте + на профилях."
 
 #: includes/Integrations/CompanionRegistry.php:154
 msgid "Events, RSVPs, and calendars - members create and attend events."
@@ -16080,7 +16080,7 @@ msgstr "События как карточки активности в лент�
 
 #: includes/Integrations/CompanionRegistry.php:171
 msgid "Front-end publishing - members write and manage posts without wp-admin."
-msgstr "Публикация на сайте: участники пишут и управляют публикациями без wp-admin."
+msgstr "Публикация на сайте: участники пишут и управляют постами без wp-admin."
 
 #: includes/Integrations/CompanionRegistry.php:182
 msgid "An Articles tab on member profiles + article cards in the feed."
@@ -16120,7 +16120,7 @@ msgstr "Не удалось создать директорию изображе
 
 #: includes/Media/MediaAssets.php:105
 msgid "Connections Only"
-msgstr "Только соединения"
+msgstr "Только подключения"
 
 #: includes/Media/MediaAssets.php:108
 msgid "view"
@@ -16306,7 +16306,7 @@ msgstr "%s, ожидает проверки"
 #: includes/MemberTypes/MemberTypeService.php:345
 #: includes/MemberTypes/MemberTypeService.php:629
 msgid "Member type not found."
-msgstr "Тип члена не найден."
+msgstr "Тип участника не найден."
 
 #: includes/MemberTypes/MemberTypeController.php:354
 msgid "Your member type can only be chosen once. Contact an admin to change it."
@@ -16318,7 +16318,7 @@ msgstr "Тип участника задан сообществом. Чтобы 
 
 #: includes/MemberTypes/MemberTypeController.php:379
 msgid "This member type cannot be self-assigned."
-msgstr "Этот тип члена не может быть самоназначен."
+msgstr "Этот тип участника не может быть самоназначен."
 
 #: includes/MemberTypes/MemberTypeController.php:428
 msgid "You cannot set a member type for another member."
@@ -16327,23 +16327,23 @@ msgstr "Вы не можете задать тип участника для д�
 #: includes/MemberTypes/MemberTypeService.php:203
 #: includes/MemberTypes/MemberTypeService.php:272
 msgid "A member type with this slug already exists."
-msgstr "Тип члена с этим слагом уже существует."
+msgstr "Тип участника с этим слагом уже существует."
 
 #: includes/MemberTypes/MemberTypeService.php:229
 msgid "Could not save member type."
-msgstr "Не удалось сохранить тип члена."
+msgstr "Не удалось сохранить тип участника."
 
 #: includes/MemberTypes/MemberTypeService.php:661
 msgid "Could not assign member type."
-msgstr "Не удалось назначить тип члена."
+msgstr "Не удалось назначить тип участника."
 
 #: includes/MemberTypes/MemberTypeService.php:865
 msgid "Member type slug is required."
-msgstr "Требуется слаг типа члена."
+msgstr "Требуется слаг типа участника."
 
 #: includes/MemberTypes/MemberTypeService.php:870
 msgid "Member type name is required."
-msgstr "Требуется название типа члена."
+msgstr "Требуется название типа участника."
 
 #. translators: 1: comma-separated member names, 2: count of remaining members.
 #: includes/Messages/MessagesData.php:147
@@ -16417,7 +16417,7 @@ msgstr "Неверный ID пользователя."
 
 #: includes/Moderation/ModerationController.php:2056
 msgid "No active ban was found to lift for this member."
-msgstr "Для этого члена не найден активный бан для снятия."
+msgstr "Для этого участника не найден активный бан для снятия."
 
 #: includes/Moderation/ModerationListener.php:178
 msgid "Automatic permanent ban: strike threshold reached."
@@ -16502,7 +16502,7 @@ msgstr "Жалоба отклонена"
 
 #: includes/Moderation/ModerationLogService.php:336
 msgid "Post rejected"
-msgstr "Публикация отклонена"
+msgstr "Пост отклонён"
 
 #: includes/Moderation/ModerationLogService.php:338
 msgid "Appeal approved"
@@ -16546,7 +16546,7 @@ msgstr "Вы отправляете жалобы слишком часто. По
 
 #: includes/Moderation/ModerationService.php:541
 msgid "You have already reported this member."
-msgstr "Вы уже сообщили об этом члене."
+msgstr "Вы уже сообщили об этом участнике."
 
 #: includes/Moderation/ModerationService.php:542
 msgid "You have already reported this content."
@@ -16741,7 +16741,7 @@ msgstr "Не удалось отправить вашу апелляцию. По
 
 #: includes/Moderation/SafeguardService.php:220
 msgid "post"
-msgstr "публикация"
+msgstr "пост"
 
 #: includes/Moderation/SafeguardService.php:221
 msgid "comment"
@@ -16906,9 +16906,9 @@ msgstr[2] "Подписчики"
 #: includes/Nav/Providers/ProfileNav.php:114
 msgid "Connection"
 msgid_plural "Connections"
-msgstr[0] "Связь"
-msgstr[1] "Связи"
-msgstr[2] "Связи"
+msgstr[0] "Подключение"
+msgstr[1] "Подключения"
+msgstr[2] "Подключения"
 
 #: includes/Nav/Providers/ProfileNav.php:222
 #: includes/Nav/Providers/SpaceNav.php:295
@@ -16937,7 +16937,7 @@ msgstr "Нет файлов для отображения"
 #: includes/Nav/Providers/RendersDriveFiles.php:301
 #: templates/partials/space-files-tab.php:459
 msgid "Documents you share appear here. Attach one to a post to add it."
-msgstr "Здесь появятся документы, которыми вы поделились. Прикрепите документ к публикации, чтобы добавить его."
+msgstr "Здесь появятся документы, которыми вы поделились. Прикрепите документ к посту, чтобы добавить его."
 
 #: includes/Nav/Providers/RendersDriveFiles.php:302
 msgid "Files shared with this space will appear here."
@@ -16957,7 +16957,7 @@ msgstr "Мой профиль"
 
 #: includes/Nav/UserLinks.php:83
 msgid "My Connections"
-msgstr "Мои связи"
+msgstr "Мои подключения"
 
 #: includes/Nav/UserLinks.php:125
 msgid "Log In"
@@ -17000,7 +17000,7 @@ msgstr "© %1$s %2$s. Все права защищены."
 #: includes/Notifications/NotificationMessageService.php:1208
 #: includes/Notifications/NotificationMessageService.php:1317
 msgid "a space"
-msgstr "a Space"
+msgstr "пространство"
 
 #: includes/Notifications/IntegrationNotificationListener.php:610
 #: templates/search/results.php:70
@@ -17056,11 +17056,11 @@ msgstr "pref должна быть одной из: all, mentions_only, none."
 
 #: includes/Notifications/NotificationController.php:678
 msgid "You must be a member of the space to set its notification preference."
-msgstr "Вы должны быть членом Space, чтобы установить его предпочтение уведомлений."
+msgstr "Вы должны быть участником пространства, чтобы установить его предпочтение уведомлений."
 
 #: includes/Notifications/NotificationController.php:687
 msgid "Could not save space notification preference."
-msgstr "Не удалось сохранить предпочтение уведомлений Space."
+msgstr "Не удалось сохранить предпочтение уведомлений пространства."
 
 #. translators: 1: author name, 2: space name, 3: excerpt of the announcement.
 #: includes/Notifications/NotificationListener.php:1828
@@ -17235,9 +17235,9 @@ msgstr "Ваша роль в %1$s изменилась на %2$s."
 #, php-format
 msgid "You were invited to %d new space."
 msgid_plural "You were invited to %d new spaces."
-msgstr[0] "Вы были приглашены в %d новый Space."
-msgstr[1] "Вы были приглашены в %d новых Spaces."
-msgstr[2] "Вы были приглашены в %d новых Spaces."
+msgstr[0] "Вы были приглашены в %d новое пространство."
+msgstr[1] "Вы были приглашены в %d новых пространства."
+msgstr[2] "Вы были приглашены в %d новых пространств."
 
 #. translators: %s: actor display name.
 #: includes/Notifications/NotificationMessageService.php:378
@@ -17328,7 +17328,7 @@ msgstr "Ваше сообщение удалено модератором."
 
 #: includes/Notifications/NotificationMessageService.php:458
 msgid "Your post was removed by a moderator."
-msgstr "Ваша публикация удалена модератором."
+msgstr "Ваш пост удалён модератором."
 
 #: includes/Notifications/NotificationMessageService.php:460
 msgid "Your discussion was removed by a moderator."
@@ -17493,7 +17493,7 @@ msgstr "Владение пространством"
 
 #: includes/Notifications/NotificationMessageService.php:742
 msgid "New post in space"
-msgstr "Новый пост в Space"
+msgstr "Новый пост в пространстве"
 
 #: includes/Notifications/NotificationMessageService.php:747
 msgid "Role updated"
@@ -17502,7 +17502,7 @@ msgstr "Роль обновлена"
 #: includes/Notifications/NotificationMessageService.php:752
 #: includes/Notifications/NotificationPrefCatalogue.php:205
 msgid "Space invites"
-msgstr "Приглашения в Space"
+msgstr "Приглашения в пространство"
 
 #: includes/Notifications/NotificationMessageService.php:762
 msgid "Warning"
@@ -17622,28 +17622,28 @@ msgstr "Кто-то упомянул вас в посте или коммент�
 
 #: includes/Notifications/NotificationPrefCatalogue.php:197
 msgid "New members joining your space"
-msgstr "Новые члены присоединяются к вашему Space"
+msgstr "Новые участники присоединяются к вашему пространству"
 
 #: includes/Notifications/NotificationPrefCatalogue.php:198
 msgid "Someone joined a space you belong to."
-msgstr "Кто-то присоединился к Space, к которому вы принадлежите."
+msgstr "Кто-то присоединился к пространству, к которому вы принадлежите."
 
 #: includes/Notifications/NotificationPrefCatalogue.php:206
 msgid "You were invited to join a space."
-msgstr "Вас пригласили присоединиться к Space."
+msgstr "Вас пригласили присоединиться к пространству."
 
 #: includes/Notifications/NotificationPrefCatalogue.php:213
 #: templates/community-admin.php:1300
 msgid "Space join requests"
-msgstr "Запросы на присоединение к Space"
+msgstr "Запросы на присоединение к пространству"
 
 #: includes/Notifications/NotificationPrefCatalogue.php:214
 msgid "Someone requested to join a space you moderate."
-msgstr "Кто-то запросил присоединение к Space, который вы модерируете."
+msgstr "Кто-то запросил присоединение к пространству, которое вы модерируете."
 
 #: includes/Notifications/NotificationPrefCatalogue.php:222
 msgid "Your request to join a space was approved."
-msgstr "Ваш запрос на присоединение к Space был одобрен."
+msgstr "Ваш запрос на присоединение к пространству был одобрен."
 
 #: includes/Notifications/NotificationPrefCatalogue.php:230
 msgid "You became the owner of a space."
@@ -17651,15 +17651,15 @@ msgstr "Вы стали владельцем пространства."
 
 #: includes/Notifications/NotificationPrefCatalogue.php:238
 msgid "Your request to join a space was declined."
-msgstr "Ваш запрос на присоединение к Space был отклонен."
+msgstr "Ваш запрос на присоединение к пространству был отклонен."
 
 #: includes/Notifications/NotificationPrefCatalogue.php:245
 msgid "New posts in your spaces"
-msgstr "Новые посты в ваших Spaces"
+msgstr "Новые посты в ваших пространствах"
 
 #: includes/Notifications/NotificationPrefCatalogue.php:246
 msgid "Someone posted in a space you belong to."
-msgstr "Кто-то опубликовал пост в Space, к которому вы принадлежите."
+msgstr "Кто-то опубликовал пост в пространстве, к которому вы принадлежите."
 
 #: includes/Notifications/NotificationPrefCatalogue.php:257
 msgid "Your media removed from a space"
@@ -17675,19 +17675,19 @@ msgstr "Администратор или модератор пространс�
 
 #: includes/Notifications/NotificationPrefCatalogue.php:275
 msgid "Space role changes"
-msgstr "Изменения ролей в Space"
+msgstr "Изменения ролей в пространстве"
 
 #: includes/Notifications/NotificationPrefCatalogue.php:276
 msgid "Your role in a space changed."
-msgstr "Ваша роль в Space изменилась."
+msgstr "Ваша роль в пространстве изменилась."
 
 #: includes/Notifications/NotificationPrefCatalogue.php:283
 msgid "Bulk space invites"
-msgstr "Массовые приглашения в Space"
+msgstr "Массовые приглашения в пространство"
 
 #: includes/Notifications/NotificationPrefCatalogue.php:284
 msgid "You were invited to several spaces at once."
-msgstr "Вас пригласили в несколько Spaces одновременно."
+msgstr "Вас пригласили в несколько пространств одновременно."
 
 #: includes/Notifications/NotificationPrefCatalogue.php:294
 msgid "Someone sent you a direct message."
@@ -17807,7 +17807,7 @@ msgstr "Кто-то добавил в избранное медиа, котор�
 
 #: includes/Notifications/NotificationPrefCatalogue.php:632
 msgid "Follows and connections"
-msgstr "Подписки и связи"
+msgstr "Подписки и подключения"
 
 #: includes/Notifications/NotificationPrefCatalogue.php:634
 msgid "Feed activity"
@@ -17976,11 +17976,11 @@ msgstr "Кто может присоединиться к вашему сооб�
 
 #: includes/Onboarding/SetupWizard.php:979
 msgid "Pick how new members get in. You can tighten or loosen this any time."
-msgstr "Выберите, как новые члены могут присоединиться. Вы можете менять это в любой момент."
+msgstr "Выберите, как новые участники могут присоединиться. Вы можете менять это в любой момент."
 
 #: includes/Onboarding/SetupWizard.php:980
 msgid "Editable later in Members → Registration & Login."
-msgstr "Можно редактировать позже в Члены → Регистрация и вход."
+msgstr "Можно редактировать позже в Участники → Регистрация и вход."
 
 #: includes/Onboarding/SetupWizard.php:985
 msgid "Open registration"
@@ -17996,7 +17996,7 @@ msgstr "Только по приглашениям"
 
 #: includes/Onboarding/SetupWizard.php:991
 msgid "New members need an invite link to join. Best for private circles."
-msgstr "Новые члены должны получить ссылку для приглашения, чтобы присоединиться. Лучше всего для закрытых кругов."
+msgstr "Новые участники должны получить ссылку для приглашения, чтобы присоединиться. Лучше всего для закрытых кругов."
 
 #: includes/Onboarding/SetupWizard.php:995
 msgid "Admin approval"
@@ -18012,7 +18012,7 @@ msgstr "Никто не может создать аккаунт. Участни
 
 #: includes/Onboarding/SetupWizard.php:1038
 msgid "Members must confirm their email before they can post or react."
-msgstr "Члены должны подтвердить свой адрес электронной почты, прежде чем они смогут публиковать сообщения или реагировать."
+msgstr "Участники должны подтвердить свой адрес электронной почты, прежде чем они смогут публиковать сообщения или реагировать."
 
 #: includes/Onboarding/SetupWizard.php:1067
 msgid "Only switch this on if this site can send email. If it cannot, every new member is stuck at signup with no way in."
@@ -18151,7 +18151,7 @@ msgstr "Как должны быть организованы пространс
 
 #: includes/Onboarding/SetupWizard.php:1259
 msgid "Spaces are themed rooms (Help, Announcements, Off-topic…). Pick a few starter categories to sort them into."
-msgstr "Spaces - это тематические комнаты (Помощь, Объявления, Оффтоп…). Выберите несколько начальных категорий, по которым их можно сортировать."
+msgstr "Пространства - это тематические комнаты (Помощь, Объявления, Оффтоп…). Выберите несколько начальных категорий, по которым их можно сортировать."
 
 #: includes/Onboarding/SetupWizard.php:1260
 msgid "Editable later in Spaces → Categories."
@@ -18180,7 +18180,7 @@ msgstr "Основной поток активности вашего сообщ
 
 #: includes/Onboarding/SetupWizard.php:1310
 msgid "Browse and search community members."
-msgstr "Просмотр и поиск членов сообщества."
+msgstr "Просмотр и поиск участников сообщества."
 
 #: includes/Onboarding/SetupWizard.php:1317
 msgid "Browse and join community spaces."
@@ -18188,7 +18188,7 @@ msgstr "Просмотр и присоединение к пространств
 
 #: includes/Onboarding/SetupWizard.php:1322
 msgid "Set up the pages members will visit"
-msgstr "Установите страницы, которые будут посещать члены"
+msgstr "Установите страницы, которые будут посещать участники"
 
 #: includes/Onboarding/SetupWizard.php:1323
 msgid "BuddyNext needs a few core pages to host the feed, member directory, and spaces. We’ll create them with sensible URLs: adjust if you need to."
@@ -18261,13 +18261,13 @@ msgstr "Ваше сообщество готово."
 
 #: includes/Onboarding/SetupWizard.php:1553
 msgid "Everything is configured. Open your dashboard to start inviting members, or jump to the front-end to see what they’ll see."
-msgstr "Все настроено. Откройте панель управления, чтобы начать приглашать членов, или перейдите на интерфейс, чтобы увидеть то, что они увидят."
+msgstr "Все настроено. Откройте панель управления, чтобы начать приглашать участников, или перейдите на интерфейс, чтобы увидеть то, что они увидят."
 
 #. translators: 1: member count, 2: space count, 3: post count.
 #: includes/Onboarding/SetupWizard.php:1564
 #, php-format
 msgid "Sample content added: %1$d members, %2$d spaces, %3$d posts. Remove it anytime from Tools → Demo Content."
-msgstr "Добавлен пример контента: участников - %1$d, Spaces - %2$d, постов - %3$d. Удалить его можно в любой момент в разделе «Инструменты → Демо-контент»."
+msgstr "Добавлен пример контента: участников - %1$d, пространств - %2$d, постов - %3$d. Удалить его можно в любой момент в разделе «Инструменты → Демо-контент»."
 
 #: includes/Onboarding/SetupWizard.php:1573
 msgid "New community feeling empty? Add sample members, spaces, and posts to visualise the layout. You can remove it cleanly later from Tools."
@@ -18323,7 +18323,7 @@ msgstr "Неизвестное действие: \"%s\"."
 
 #: includes/Outbound/AccessWebhookController.php:541
 msgid "Send \"plan\" with the plan's slug."
-msgstr "Передайте \"plan\" с идентификатором (slug) тарифного плана."
+msgstr "Передайте \"plan\" с идентификатором (slug) тарифа."
 
 #: includes/Outbound/AccessWebhookController.php:544
 msgid "extend_plan needs \"expires_at\", the new end date."
@@ -18331,7 +18331,7 @@ msgstr "Для extend_plan требуется \"expires_at\" — новая да
 
 #: includes/Outbound/AccessWebhookController.php:582
 msgid "Membership plans need BuddyNext Pro."
-msgstr "Тарифные планы участия требуют BuddyNext Pro."
+msgstr "Тарифы участия требуют BuddyNext Pro."
 
 #: includes/Outbound/AccessWebhookController.php:601
 msgid "Role must be admin, moderator, or member."
@@ -18440,7 +18440,7 @@ msgstr "Уведомление о файлах cookie"
 
 #: includes/Privacy/PrivacyTools.php:99
 msgid "This community runs on BuddyNext. When you register and take part, BuddyNext stores the profile details you provide, the posts, comments, reactions, and polls you create, your follows and connections, the spaces you join, direct messages you send, and community notifications. It also records limited technical data such as IP addresses for spam protection and moderation."
-msgstr "Это сообщество работает на BuddyNext. Когда вы регистрируетесь и участвуете, BuddyNext сохраняет предоставленные вами детали профиля, создаваемые вами посты, комментарии, реакции и опросы, ваши подписки и соединения, пространства, к которым вы присоединяетесь, отправляемые вами прямые сообщения и уведомления сообщества. Он также записывает ограниченные технические данные, такие как IP-адреса для защиты от спама и модерации."
+msgstr "Это сообщество работает на BuddyNext. Когда вы регистрируетесь и участвуете, BuddyNext сохраняет предоставленные вами детали профиля, создаваемые вами посты, комментарии, реакции и опросы, ваши подписки и подключения, пространства, к которым вы присоединяетесь, отправляемые вами прямые сообщения и уведомления сообщества. Он также записывает ограниченные технические данные, такие как IP-адреса для защиты от спама и модерации."
 
 #: includes/Privacy/PrivacyTools.php:100
 msgid "You can download a copy of your data or request deletion of your account at any time from your account settings, subject to the tools your site owner has enabled. Financial records tied to purchases may be retained where the law requires it."
@@ -18488,7 +18488,7 @@ msgstr "Получено"
 #, php-format
 msgctxt "data export group name"
 msgid "%s Connections"
-msgstr "%s связей"
+msgstr "%s подключений"
 
 #: includes/Privacy/PrivacyTools.php:827
 msgid "Direction"
@@ -18563,7 +18563,7 @@ msgstr "Прочитано"
 #: includes/Privacy/PrivacyTools.php:1261
 #, php-format
 msgid "%s Posts"
-msgstr "Публикации: %s"
+msgstr "Посты: %s"
 
 #. translators: %s: community name.
 #: includes/Privacy/PrivacyTools.php:1323
@@ -18593,7 +18593,7 @@ msgstr "Категории пространства"
 
 #: includes/Profile/FieldType.php:219
 msgid "Member Type"
-msgstr "Тип члена"
+msgstr "Тип участника"
 
 #: includes/Profile/FieldType.php:225 templates/parts/taxonomy-editor.php:91
 msgid "Colour"
@@ -19129,7 +19129,7 @@ msgstr "Параметр «page» больше не поддерживается
 
 #: includes/Search/SearchController.php:83
 msgid "Pro: filter members to an active subscription tier slug."
-msgstr "Pro: фильтр членов по активному слагу уровня подписки."
+msgstr "Pro: фильтр участников по активному слагу уровня подписки."
 
 #: includes/Search/SearchController.php:96
 msgid "Restrict results to one space. On a member search (Pro) this means active members of the space; on any other type it means content posted in it."
@@ -19137,15 +19137,15 @@ msgstr "Ограничить результаты одним пространс�
 
 #: includes/Search/SearchController.php:102
 msgid "Pro: filter members assigned this label slug."
-msgstr "Pro: фильтр членов, назначенных этим слагом метки."
+msgstr "Pro: фильтр участников, назначенных этим слагом метки."
 
 #: includes/Search/SearchController.php:108
 msgid "Pro: filter members whose registration date is on or after this ISO date (Y-m-d)."
-msgstr "Pro: фильтр членов, дата регистрации которых совпадает или позже эту дату ISO (Y-m-d)."
+msgstr "Pro: фильтр участников, дата регистрации которых совпадает или позже эту дату ISO (Y-m-d)."
 
 #: includes/Search/SearchController.php:114
 msgid "Pro: filter members active within the last N days (1-365)."
-msgstr "Pro: фильтр членов, активных в течение последних N дней (1-365)."
+msgstr "Pro: фильтр участников, активных в течение последних N дней (1-365)."
 
 #: includes/Search/SearchController.php:120
 msgid "Only results updated within this window."
@@ -19157,7 +19157,7 @@ msgstr "Сортировать результаты по релевантнос�
 
 #: includes/Search/SearchController.php:161
 msgid "Filter members by name or username (partial match)."
-msgstr "Фильтр членов по имени или имени пользователя (частичное совпадение)."
+msgstr "Фильтр участников по имени или имени пользователя (частичное совпадение)."
 
 #: includes/Search/SearchController.php:173
 msgid "Alias of `search`: filter members by name or username (partial match)."
@@ -19165,23 +19165,23 @@ msgstr "Псевдоним `search`: фильтрация участников �
 
 #: includes/Search/SearchController.php:180
 msgid "Filter members by location (partial match)."
-msgstr "Фильтр членов по местоположению (частичное совпадение)."
+msgstr "Фильтр участников по местоположению (частичное совпадение)."
 
 #: includes/Search/SearchController.php:187
 msgid "Filter members by skills (partial match)."
-msgstr "Фильтр членов по навыкам (частичное совпадение)."
+msgstr "Фильтр участников по навыкам (частичное совпадение)."
 
 #: includes/Search/SearchController.php:194
 msgid "Return only members of this space ID."
-msgstr "Возвращать только членов этого идентификатора пространства."
+msgstr "Возвращать только участников этого идентификатора пространства."
 
 #: includes/Search/SearchController.php:200
 msgid "connections = only viewer's accepted connections; everyone = all members (default)."
-msgstr "connections = только принятые соединения зрителя; everyone = все члены (по умолчанию)."
+msgstr "connections = только принятые подключения зрителя; everyone = все участники (по умолчанию)."
 
 #: includes/Search/SearchController.php:206
 msgid "When true, return only members active in the last 5 minutes."
-msgstr "Если истина, возвращать только членов, активных в течение последних 5 минут."
+msgstr "Если истина, возвращать только участников, активных в течение последних 5 минут."
 
 #: includes/Search/SearchController.php:212
 msgid "Sort order: newest, alphabetical, most_active, or online."
@@ -19305,7 +19305,7 @@ msgstr[2] "участий"
 
 #: includes/Sidebar/Providers/SpaceSidebarProvider.php:181
 msgid "About this space"
-msgstr "Об этом space"
+msgstr "Об этом пространстве"
 
 #: includes/Sidebar/Providers/SpaceSidebarProvider.php:234
 #: templates/parts/sidebar-explore-people.php:73
@@ -19333,7 +19333,7 @@ msgstr "Владелец"
 #: includes/Sidebar/Providers/SpaceSidebarProvider.php:441
 #: templates/parts/space-subspaces-panel.php:105
 msgid "Organize this space into focused sub-spaces members can join on their own."
-msgstr "Организуйте это space в сосредоточенные sub-space, к которым члены могут присоединиться самостоятельно."
+msgstr "Организуйте это пространство в сосредоточенные подпространства, к которым участники могут присоединиться самостоятельно."
 
 #. translators: 1: sub-spaces already created, 2: maximum allowed.
 #: includes/Sidebar/Providers/SpaceSidebarProvider.php:453
@@ -19347,7 +19347,7 @@ msgstr "Использовано подпространств: %1$d из %2$d"
 #: templates/parts/space-subspaces-panel.php:136
 #: templates/parts/space-subspaces-panel.php:150
 msgid "Add sub-space"
-msgstr "Добавить sub-space"
+msgstr "Добавить подпространство"
 
 #: includes/Sidebar/Providers/SpaceSidebarProvider.php:477
 #: templates/parts/space-subspaces-panel.php:139
@@ -19414,7 +19414,7 @@ msgstr "Нельзя установить связь с самим собой."
 
 #: includes/SocialGraph/ConnectionService.php:95
 msgid "This member does not accept connection requests from you."
-msgstr "Этот член не принимает запросы на подключение от вас."
+msgstr "Этот участник не принимает запросы на подключение от вас."
 
 #: includes/SocialGraph/ConnectionService.php:201
 msgid "This member declined your connection request. You can try again later."
@@ -19423,7 +19423,7 @@ msgstr "Этот участник отклонил ваш запрос на св
 #: includes/SocialGraph/ConnectionService.php:228
 #: includes/SocialGraph/ConnectionService.php:271
 msgid "The connection request could not be saved. Try again."
-msgstr "Не удалось сохранить запрос на связь. Попробуйте ещё раз."
+msgstr "Не удалось сохранить запрос на подключение. Попробуйте ещё раз."
 
 #: includes/SocialGraph/ConnectionService.php:243
 msgid "A connection request already exists for this pair."
@@ -19433,7 +19433,7 @@ msgstr "Запрос на подключение уже существует д�
 #: includes/SocialGraph/ConnectionService.php:315
 #, php-format
 msgid "This connection cannot be accepted: one of the two members has reached the limit of %s connections."
-msgstr "Эту связь нельзя принять: у одного из участников достигнут лимит связей (%s)."
+msgstr "Это подключение нельзя принять: у одного из участников достигнут лимит подключений (%s)."
 
 #: includes/SocialGraph/ConnectionService.php:339
 #: includes/SocialGraph/ConnectionService.php:401
@@ -19500,7 +19500,7 @@ msgstr "Местоположение: не более %d символов."
 #: includes/Spaces/CoreSpaceFields.php:100
 #: templates/parts/space-settings-panel-general.php:270
 msgid "Optional. Members can find this Space by searching for a place."
-msgstr "Необязательно. Участники смогут найти этот Space, выполнив поиск по месту."
+msgstr "Необязательно. Участники смогут найти это пространство, выполнив поиск по месту."
 
 #: includes/Spaces/CoreSpaceFields.php:125
 #: templates/parts/space-settings-panel-general.php:322
@@ -19510,7 +19510,7 @@ msgstr "Пространство открывается на вкладке"
 #: includes/Spaces/CoreSpaceFields.php:126
 #: templates/parts/space-settings-panel-general.php:346
 msgid "The tab people land on when they open this space. Links to a specific tab or post are not affected."
-msgstr "Вкладка, которая открывается при переходе в это пространство. Ссылки на конкретную вкладку или публикацию не меняются."
+msgstr "Вкладка, которая открывается при переходе в это пространство. Ссылки на конкретную вкладку или пост не меняются."
 
 #: includes/Spaces/CoreSpaceFields.php:129
 #: includes/Spaces/CoreSpaceFields.php:130
@@ -19552,7 +19552,7 @@ msgstr "Автоматически добавлять новых участни�
 #: includes/Spaces/CoreSpaceFields.php:226
 #: templates/parts/space-settings-panel-permissions.php:224
 msgid "Limit auto-join to member types"
-msgstr "Ограничить автоматическое присоединение типами членов"
+msgstr "Ограничить автоматическое присоединение типами участников"
 
 #: includes/Spaces/CoreSpaceFields.php:227
 msgid "Leave empty to auto-join every new member. Pick types to auto-join only members assigned that type. Only applies when auto-join is on."
@@ -19560,7 +19560,7 @@ msgstr "Оставьте поле пустым, чтобы автоматиче�
 
 #: includes/Spaces/CoreSpaceFields.php:242
 msgid "One word or phrase per line. A post using any of them is rejected."
-msgstr "Одно слово или фраза в строке. Публикации, содержащие любое из них, отклоняются."
+msgstr "Одно слово или фраза в строке. Посты, содержащие любое из них, отклоняются."
 
 #: includes/Spaces/CoreSpaceFields.php:262
 msgid "Default notifications for new members"
@@ -19580,11 +19580,11 @@ msgstr "Только упоминания"
 
 #: includes/Spaces/CoreSpaceFields.php:288
 msgid "Push space posts to the activity feed"
-msgstr "Добавлять сообщения Space в ленту активности"
+msgstr "Добавлять сообщения пространства в ленту активности"
 
 #: includes/Spaces/CoreSpaceFields.php:300
 msgid "Show the Media tab in this space"
-msgstr "Показать вкладку Медиа в этом Space"
+msgstr "Показать вкладку Медиа в этом пространстве"
 
 #: includes/Spaces/CoreSpaceFields.php:312
 msgid "Show the Leaderboard tab in this space"
@@ -19672,7 +19672,7 @@ msgstr "Войдите, чтобы создать пространство."
 
 #: includes/Spaces/SpaceCategoryController.php:201
 msgid "You cannot create spaces on this site."
-msgstr "Вы не можете создавать Spaces на этом сайте."
+msgstr "Вы не можете создавать пространства на этом сайте."
 
 #: includes/Spaces/SpaceCategoryController.php:267
 #: includes/Spaces/SpaceCategoryController.php:300
@@ -19686,9 +19686,9 @@ msgstr "Категория не найдена."
 #, php-format
 msgid "Cannot delete: %d space is still assigned to this category."
 msgid_plural "Cannot delete: %d spaces are still assigned to this category."
-msgstr[0] "Невозможно удалить: %d Space еще назначен этой категории."
-msgstr[1] "Невозможно удалить: %d Spaces еще назначены этой категории."
-msgstr[2] "Невозможно удалить: %d Spaces еще назначены этой категории."
+msgstr[0] "Невозможно удалить: %d пространство еще назначено этой категории."
+msgstr[1] "Невозможно удалить: %d пространства еще назначены этой категории."
+msgstr[2] "Невозможно удалить: %d пространств еще назначены этой категории."
 
 #: includes/Spaces/SpaceCategoryService.php:315
 #: includes/Spaces/SpaceCategoryService.php:372
@@ -19790,11 +19790,11 @@ msgstr "В запросе одновременно указаны два раз�
 #: includes/Spaces/SpaceController.php:1619
 #: includes/Spaces/SpaceService.php:477 includes/Spaces/SpaceService.php:3489
 msgid "The selected parent space does not exist."
-msgstr "Выбранный родительский Space не существует."
+msgstr "Выбранное родительское пространство не существует."
 
 #: includes/Spaces/SpaceController.php:1621
 msgid "You can only add a sub-space to a space you manage."
-msgstr "Вы можете добавить подпространство только в Space, которым вы управляете."
+msgstr "Вы можете добавить подпространство только в пространство, которым вы управляете."
 
 #: includes/Spaces/SpaceController.php:1626
 msgid "A name is required."
@@ -19810,7 +19810,7 @@ msgstr "Требуется слаг."
 
 #: includes/Spaces/SpaceController.php:1639
 msgid "Invalid space type."
-msgstr "Недопустимый тип Space."
+msgstr "Недопустимый тип пространства."
 
 #: includes/Spaces/SpaceController.php:1643
 msgid "Description must be 160 characters or fewer."
@@ -19822,16 +19822,16 @@ msgstr "Этот слаг уже используется."
 
 #: includes/Spaces/SpaceController.php:1916
 msgid "You cannot see this member's Space bans."
-msgstr "Вы не можете видеть блокировки этого участника в Spaces."
+msgstr "Вы не можете видеть блокировки этого участника в пространствах."
 
 #: includes/Spaces/SpaceController.php:1991
 #: includes/Spaces/SpaceController.php:2496
 msgid "You do not have access to this space."
-msgstr "У вас нет доступа к этому Space."
+msgstr "У вас нет доступа к этому пространству."
 
 #: includes/Spaces/SpaceController.php:2105
 msgid "You do not have permission to edit this space."
-msgstr "У вас нет разрешения на редактирование этого Space."
+msgstr "У вас нет разрешения на редактирование этого пространства."
 
 #: includes/Spaces/SpaceController.php:2238
 msgid "Confirmation name does not match."
@@ -19843,7 +19843,7 @@ msgstr "Медиафайлы не включены для этого прост�
 
 #: includes/Spaces/SpaceController.php:2562
 msgid "Only space owners and moderators can view pending requests."
-msgstr "Только владельцы Spaces и модераторы могут просматривать ожидающие запросы."
+msgstr "Только владельцы пространств и модераторы могут просматривать ожидающие запросы."
 
 #: includes/Spaces/SpaceController.php:2622
 msgid "You joined this space."
@@ -19851,7 +19851,7 @@ msgstr "Вы присоединились к этому пространству
 
 #: includes/Spaces/SpaceController.php:2624
 msgid "You joined. New posts here will appear in your notifications. You can change this with the bell on the space page."
-msgstr "Вы присоединились. Новые публикации здесь будут появляться в ваших уведомлениях. Изменить это можно с помощью колокольчика на странице пространства."
+msgstr "Вы присоединились. Новые посты здесь будут появляться в ваших уведомлениях. Изменить это можно с помощью колокольчика на странице пространства."
 
 #: includes/Spaces/SpaceController.php:2626
 msgid "You joined. You will hear from this space when someone mentions you. You can change this with the bell on the space page."
@@ -19859,7 +19859,7 @@ msgstr "Вы присоединились. Пространство будет �
 
 #: includes/Spaces/SpaceController.php:2665
 msgid "You have been banned from this space."
-msgstr "Вас заблокировали в этом Space."
+msgstr "Вас заблокировали в этом пространстве."
 
 #: includes/Spaces/SpaceController.php:2695
 msgid "Please finish setting up your account before joining this space."
@@ -19867,7 +19867,7 @@ msgstr "Пожалуйста, завершите настройку аккаун
 
 #: includes/Spaces/SpaceController.php:2761
 msgid "This space is invite only. You must be invited to join."
-msgstr "Этот Space доступен только по приглашениям. Вас должны пригласить, чтобы присоединиться."
+msgstr "Это пространство доступно только по приглашениям. Вас должны пригласить, чтобы присоединиться."
 
 #: includes/Spaces/SpaceController.php:2990
 msgid "Only the space owner or a moderator can manage the invite link."
@@ -19877,7 +19877,7 @@ msgstr "Управлять ссылкой-приглашением может т
 #: includes/Spaces/SpaceController.php:3163
 #: includes/Spaces/SpaceMemberService.php:427
 msgid "Only the space owner or a moderator can invite members."
-msgstr "Только владелец Space или модератор могут приглашать участников."
+msgstr "Только владелец пространства или модератор могут приглашать участников."
 
 #: includes/Spaces/SpaceController.php:3109
 msgid "No member found with that @handle or email."
@@ -19892,7 +19892,7 @@ msgstr "Требуется параметр user_id или identifier."
 #: includes/Spaces/SpaceMemberService.php:265
 #: includes/Spaces/SpaceMemberService.php:419
 msgid "This space is archived and is not accepting new members."
-msgstr "Этот Space заархивирован и не принимает новых участников."
+msgstr "Это пространство заархивировано и не принимает новых участников."
 
 #: includes/Spaces/SpaceController.php:3183
 msgid "You have sent a lot of invitations. Try again later."
@@ -19904,7 +19904,7 @@ msgstr "Сейчас этого человека пригласить нельз
 
 #: includes/Spaces/SpaceController.php:3263
 msgid "Already invited to the site, so no new email was sent. They will join this space when they accept."
-msgstr "Уже приглашён на сайт, поэтому новое письмо не отправлено. Он вступит в этот Space, когда примет приглашение."
+msgstr "Уже приглашён на сайт, поэтому новое письмо не отправлено. Он вступит в это пространство, когда примет приглашение."
 
 #: includes/Spaces/SpaceController.php:3272
 msgid "Already invited. This address has a pending invitation."
@@ -19912,7 +19912,7 @@ msgstr "Уже приглашён. Для этого адреса есть ож�
 
 #: includes/Spaces/SpaceController.php:3277
 msgid "Already invited to another space. Once they accept that invitation, you can invite them here by name."
-msgstr "Уже приглашён в другой Space. Как только он примет то приглашение, Вы сможете пригласить его сюда по имени."
+msgstr "Уже приглашён в другое пространство. Как только он примет то приглашение, Вы сможете пригласить его сюда по имени."
 
 #: includes/Spaces/SpaceController.php:3282
 msgid "That address already belongs to a member. Invite them by their @handle."
@@ -19955,11 +19955,11 @@ msgstr "Только владельцы и модераторы могут уд�
 
 #: includes/Spaces/SpaceController.php:3542
 msgid "The space owner cannot be removed."
-msgstr "Владелец Space не может быть удален."
+msgstr "Владелец пространства не может быть удален."
 
 #: includes/Spaces/SpaceController.php:3547
 msgid "This person is no longer a member of this space."
-msgstr "Этот человек больше не участник этого Space."
+msgstr "Этот человек больше не участник этого пространства."
 
 #: includes/Spaces/SpaceController.php:3557
 msgid "Could not remove the member."
@@ -19972,11 +19972,11 @@ msgstr "Требуется new_owner_id."
 #: includes/Spaces/SpaceController.php:3586
 #: includes/Spaces/SpaceService.php:1080
 msgid "Only the space owner can transfer ownership."
-msgstr "Только владелец Space может передать право собственности."
+msgstr "Только владелец пространства может передать право собственности."
 
 #: includes/Spaces/SpaceController.php:3593
 msgid "The new owner must be an active member of the space."
-msgstr "Новый владелец должен быть активным участником Space."
+msgstr "Новый владелец должен быть активным участником пространства."
 
 #: includes/Spaces/SpaceController.php:3731
 msgid "File must be under 5MB."
@@ -19989,7 +19989,7 @@ msgstr "Файл должен быть размером менее 2 МБ."
 #: includes/Spaces/SpaceController.php:3897
 #: includes/Spaces/SpaceLinksController.php:80
 msgid "You do not have permission to manage this space."
-msgstr "У вас нет разрешения на управление этим Space."
+msgstr "У вас нет разрешения на управление этим пространством."
 
 #: includes/Spaces/SpaceFieldRegistry.php:559
 msgid "You do not have permission to change this setting."
@@ -20017,24 +20017,24 @@ msgstr "Это пространство больше не существует."
 #: includes/Spaces/SpaceMemberService.php:297
 #: includes/Spaces/SpaceMemberService.php:306
 msgid "You are banned from this space."
-msgstr "Вы заблокированы в этом Space."
+msgstr "Вы заблокированы в этом пространстве."
 
 #: includes/Spaces/SpaceMemberService.php:391
 #: includes/Spaces/SpaceMemberService.php:3160
 msgid "You cannot join this space."
-msgstr "Вы не можете присоединиться к этому Space."
+msgstr "Вы не можете присоединиться к этому пространству."
 
 #: includes/Spaces/SpaceMemberService.php:447
 msgid "Already a member of this space, so no invitation was sent."
-msgstr "Уже участник этого Space, поэтому приглашение не отправлено."
+msgstr "Уже участник этого пространства, поэтому приглашение не отправлено."
 
 #: includes/Spaces/SpaceMemberService.php:455
 msgid "Already invited to this space, so no new invitation was sent."
-msgstr "Уже приглашён в этот Space, поэтому новое приглашение не отправлено."
+msgstr "Уже приглашён в это пространство, поэтому новое приглашение не отправлено."
 
 #: includes/Spaces/SpaceMemberService.php:583
 msgid "Only the space owner or a moderator can approve join requests."
-msgstr "Только владелец Space или модератор могут одобрять запросы присоединения."
+msgstr "Только владелец пространства или модератор могут одобрять запросы присоединения."
 
 #: includes/Spaces/SpaceMemberService.php:591
 #: includes/Spaces/SpaceMemberService.php:632
@@ -20043,11 +20043,11 @@ msgstr "Заявка на вступление от этого участник�
 
 #: includes/Spaces/SpaceMemberService.php:623
 msgid "Only the space owner or a moderator can decline join requests."
-msgstr "Только владелец Space или модератор могут отклонять запросы присоединения."
+msgstr "Только владелец пространства или модератор могут отклонять запросы присоединения."
 
 #: includes/Spaces/SpaceMemberService.php:683
 msgid "The space owner cannot leave. Delete the space or transfer ownership first."
-msgstr "Владелец Space не может уйти. Сначала удалите Space или передайте право собственности."
+msgstr "Владелец пространства не может уйти. Сначала удалите пространство или передайте право собственности."
 
 #: includes/Spaces/SpaceMemberService.php:744
 msgid "Your membership just changed. Reload the page and try again."
@@ -20059,7 +20059,7 @@ msgstr "Недопустимое предпочтение уведомления
 
 #: includes/Spaces/SpaceMemberService.php:810
 msgid "You must be a member of the space to change notification preferences."
-msgstr "Вы должны быть участником Space, чтобы изменить предпочтения уведомлений."
+msgstr "Вы должны быть участником пространства, чтобы изменить предпочтения уведомлений."
 
 #: includes/Spaces/SpaceMemberService.php:878
 #: includes/Spaces/SpaceMemberService.php:901
@@ -20072,7 +20072,7 @@ msgstr "Недопустимая роль."
 
 #: includes/Spaces/SpaceMemberService.php:1119
 msgid "Only the space owner can change member roles."
-msgstr "Только владелец Space может изменять роли участников."
+msgstr "Только владелец пространства может изменять роли участников."
 
 #: includes/Spaces/SpaceMemberService.php:1124
 msgid "That person is not a member of this space."
@@ -20088,7 +20088,7 @@ msgstr "Роль владельца пространства здесь изме
 
 #: includes/Spaces/SpaceMemberService.php:2495
 msgid "Invalid space or user ID."
-msgstr "Недопустимый Space или ID пользователя."
+msgstr "Недопустимое пространство или ID пользователя."
 
 #: includes/Spaces/SpaceMemberService.php:2499
 #: includes/Spaces/SpaceService.php:1071
@@ -20097,7 +20097,7 @@ msgstr "Такого участника не существует."
 
 #: includes/Spaces/SpaceMemberService.php:2504
 msgid "You do not have permission to ban members from this space."
-msgstr "У вас нет разрешения на блокировку участников из этого Space."
+msgstr "У вас нет разрешения на блокировку участников из этого пространства."
 
 #: includes/Spaces/SpaceMemberService.php:2533
 msgid "The space owner cannot be banned from their own space."
@@ -20105,15 +20105,15 @@ msgstr "Владельца пространства нельзя заблоки�
 
 #: includes/Spaces/SpaceMemberService.php:2538
 msgid "You cannot ban yourself from a space. Leave it instead."
-msgstr "Нельзя заблокировать себя в Space. Лучше покиньте его."
+msgstr "Нельзя заблокировать себя в пространстве. Лучше покиньте его."
 
 #: includes/Spaces/SpaceMemberService.php:2692
 msgid "You do not have permission to unban members from this space."
-msgstr "У вас нет разрешения на разблокировку участников из этого Space."
+msgstr "У вас нет разрешения на разблокировку участников из этого пространства."
 
 #: includes/Spaces/SpacePostGuard.php:83
 msgid "You do not have permission to post in this space."
-msgstr "У вас нет разрешения на публикацию в этом Space."
+msgstr "У вас нет разрешения публиковать посты в этом пространстве."
 
 #: includes/Spaces/SpaceReturnLink.php:44
 msgid "You came here from an event."
@@ -20145,7 +20145,7 @@ msgstr "Эта категория предназначена только для
 
 #: includes/Spaces/SpaceService.php:373
 msgid "A space slug is required."
-msgstr "Требуется слаг Space."
+msgstr "Требуется слаг пространства."
 
 #: includes/Spaces/SpaceService.php:377 includes/Spaces/SpaceService.php:739
 msgid "That slug is reserved. Please choose another."
@@ -20159,7 +20159,7 @@ msgstr "Этот слаг уже занят."
 #: includes/Spaces/SpaceService.php:426
 #, php-format
 msgid "You have reached the maximum of %d spaces."
-msgstr "Вы достигли максимума %d Spaces."
+msgstr "Вы достигли максимума: %d пространств."
 
 #: includes/Spaces/SpaceService.php:449 includes/Spaces/SpaceService.php:3474
 msgid "Sub-spaces are disabled on this community."
@@ -20171,7 +20171,7 @@ msgstr "Это пространство в архиве. Восстановит�
 
 #: includes/Spaces/SpaceService.php:494 includes/Spaces/SpaceService.php:3494
 msgid "Spaces may only be nested two levels deep."
-msgstr "Spaces могут быть вложены только на два уровня в глубину."
+msgstr "Пространства могут быть вложены только на два уровня в глубину."
 
 #. translators: %d: maximum number of sub-spaces allowed per parent.
 #: includes/Spaces/SpaceService.php:513
@@ -20184,15 +20184,15 @@ msgstr[2] "В этом пространстве уже максимальное 
 
 #: includes/Spaces/SpaceService.php:692
 msgid "You do not have permission to update this space."
-msgstr "У вас нет разрешения на обновление этого Space."
+msgstr "У вас нет разрешения на обновление этого пространства."
 
 #: includes/Spaces/SpaceService.php:877
 msgid "You do not have permission to archive this space."
-msgstr "У вас нет разрешения на архивирование этого Space."
+msgstr "У вас нет разрешения на архивирование этого пространства."
 
 #: includes/Spaces/SpaceService.php:882
 msgid "This space is being deleted. Delete it again to finish."
-msgstr "Этот Space удаляется. Удалите его снова, чтобы завершить."
+msgstr "Это пространство удаляется. Удалите его снова, чтобы завершить."
 
 #: includes/Spaces/SpaceService.php:901
 msgid "Restoring this sub-space would nest spaces three levels deep. Move its parent to the top level first."
@@ -20200,25 +20200,25 @@ msgstr "Восстановление этого подпространства �
 
 #: includes/Spaces/SpaceService.php:1423
 msgid "You do not have permission to delete this space."
-msgstr "У вас нет разрешения на удаление этого Space."
+msgstr "У вас нет разрешения на удаление этого пространства."
 
 #: includes/Spaces/SpaceService.php:3478
 msgid "A space cannot be its own parent."
-msgstr "Space не может быть своим собственным родителем."
+msgstr "Пространство не может быть своим собственным родителем."
 
 #: includes/Spaces/SpaceService.php:3500
 msgid "Move or remove this space's sub-spaces before nesting it under another space."
-msgstr "Переместите или удалите подпространства этого Space перед вложением под другой Space."
+msgstr "Переместите или удалите подпространства этого пространства перед вложением под другое пространство."
 
 #: includes/Spaces/SpaceService.php:3504
 msgid "You can only move a space under one you manage."
-msgstr "Вы можете переместить Space только под тот, которым вы управляете."
+msgstr "Вы можете переместить пространство только под то, которым вы управляете."
 
 #. translators: %d: maximum number of sub-spaces allowed per parent.
 #: includes/Spaces/SpaceService.php:3513
 #, php-format
 msgid "This space already has the maximum of %d sub-spaces."
-msgstr "Этот Space уже имеет максимум %d подпространств."
+msgstr "Это пространство уже имеет максимум %d подпространств."
 
 #: includes/Widgets/OnlineMembersWidget.php:23
 msgid "BuddyNext: Online Members"
@@ -20788,7 +20788,7 @@ msgstr "Публичных публикаций пока нет"
 
 #: templates/blocks/community-activity.php:73
 msgid "Public posts from the community will appear here."
-msgstr "Здесь будут появляться публичные публикации сообщества."
+msgstr "Здесь будут появляться публичные посты сообщества."
 
 #. translators: %s: space name.
 #: templates/blocks/community-activity.php:135
@@ -20844,16 +20844,16 @@ msgstr "Когда участники присоединятся, они поя�
 #: templates/blocks/my-spaces.php:37 templates/spaces/directory.php:358
 #: assets/js/blocks.js:541
 msgid "My Spaces"
-msgstr "Мои Spaces"
+msgstr "Мои пространства"
 
 #: templates/blocks/my-spaces.php:44 templates/blocks/space-directory.php:76
 #: templates/spaces/directory.php:573
 msgid "No spaces yet"
-msgstr "Spaces еще нет"
+msgstr "Пространств еще нет"
 
 #: templates/blocks/my-spaces.php:45
 msgid "You haven't joined any spaces yet."
-msgstr "Вы еще не присоединились ни к одному Space."
+msgstr "Вы еще не присоединились ни к одному пространству."
 
 #. translators: %d: new (unseen) notification count
 #: templates/blocks/notification-bell.php:26
@@ -21052,7 +21052,7 @@ msgstr "@%1$s · присоединился(-ась) %2$s"
 
 #: templates/community-admin.php:533
 msgid "Ban from a Space"
-msgstr "Заблокировать в Space"
+msgstr "Заблокировать в пространстве"
 
 #. translators: %s: member name.
 #: templates/community-admin.php:555
@@ -21372,7 +21372,7 @@ msgstr "Закладок ещё нет"
 
 #: templates/feed/bookmarks.php:132
 msgid "Tap Save on any post to keep it for later. Bookmarks are private: only you can see them."
-msgstr "Нажмите «Сохранить» у любой публикации, чтобы сохранить её на потом. Закладки приватны: их видите только вы."
+msgstr "Нажмите «Сохранить» у любого поста, чтобы сохранить его на потом. Закладки приватны: их видите только вы."
 
 #: templates/feed/bookmarks.php:135
 msgid "Browse the feed"
@@ -21384,7 +21384,7 @@ msgstr "Раздел «Обзор» недоступен на вашем тар�
 
 #: templates/feed/explore.php:74
 msgid "Discovering new members, spaces, and posts is part of a higher plan on this community."
-msgstr "Поиск новых участников, пространств и публикаций доступен на более высоком тарифе этого сообщества."
+msgstr "Поиск новых участников, пространств и постов доступен на более высоком тарифе этого сообщества."
 
 #. translators: 1: the member count phrase, 2: the space count phrase, 3: the post count phrase.
 #: templates/feed/explore.php:162
@@ -21567,7 +21567,7 @@ msgstr "На этой неделе"
 #: templates/gamification/leaderboard.php:366
 #, php-format
 msgid "This space's members, ranked by their %s across the community."
-msgstr "Участники этого Space в рейтинге по показателю «%s» во всём сообществе."
+msgstr "Участники этого пространства в рейтинге по показателю «%s» во всём сообществе."
 
 #: templates/gamification/leaderboard.php:374
 msgid "Gamification"
@@ -21672,7 +21672,7 @@ msgstr "Участвуйте в жизни сообщества, чтобы за
 
 #: templates/gamification/leaderboard.php:550
 msgid "Ranked members"
-msgstr "Члены с рейтингом"
+msgstr "Участники с рейтингом"
 
 #: templates/gamification/leaderboard.php:560
 msgid "Unknown member"
@@ -21693,9 +21693,9 @@ msgstr "Заработанные значки"
 #, php-format
 msgid "%d more badge"
 msgid_plural "%d more badges"
-msgstr[0] "Ещё %d награда"
-msgstr[1] "Ещё %d награды"
-msgstr[2] "Ещё %d наград"
+msgstr[0] "Ещё %d значок"
+msgstr[1] "Ещё %d значка"
+msgstr[2] "Ещё %d значков"
 
 #. translators: %d: number of further items not shown.
 #: templates/gamification/leaderboard.php:683
@@ -21815,7 +21815,7 @@ msgstr "Введите имя, чтобы найти кого-то для обм
 
 #: templates/messages/native.php:227
 msgid "No members found."
-msgstr "Членов не найдено."
+msgstr "Участников не найдено."
 
 #: templates/messages/native.php:228
 msgid "No photos yet: upload one to share."
@@ -22480,7 +22480,7 @@ msgstr "Просмотреть пространство"
 
 #: templates/partials/explore-card.php:252 templates/partials/post-card.php:863
 msgid "This post is for members."
-msgstr "Эта публикация только для участников."
+msgstr "Этот пост только для участников."
 
 #: templates/partials/explore-card.php:303
 msgid "Community poll"
@@ -22747,7 +22747,7 @@ msgstr "Чувствительный контент"
 #: templates/partials/post-card.php:554
 #, php-format
 msgid "%s shared a post that is no longer available."
-msgstr "%s поделился публикацией, которая больше недоступна."
+msgstr "%s поделился постом, который больше недоступен."
 
 #: templates/partials/post-card.php:648
 msgid "End"
@@ -22769,11 +22769,11 @@ msgstr "Запланировано на %s"
 
 #: templates/partials/post-card.php:791
 msgid "Waiting for a moderator to review this post."
-msgstr "Публикация ожидает проверки модератором."
+msgstr "Пост ожидает проверки модератором."
 
 #: templates/partials/post-card.php:803
 msgid "Under review. Only you can see this post until a moderator has looked at it."
-msgstr "На проверке. Только вы видите эту публикацию, пока модератор её не проверит."
+msgstr "На проверке. Только вы видите этот пост, пока модератор его не проверит."
 
 #: templates/partials/post-card.php:951
 #: templates/parts/post-comment-form.php:39
@@ -22844,11 +22844,11 @@ msgstr "В нём %1$s и %2$s."
 
 #: templates/partials/space-delete-confirm-modal.php:70
 msgid "A space this size disappears at once and is cleared away in the background, which can take a few minutes."
-msgstr "Space такого размера исчезает сразу, а затем очищается в фоновом режиме, на что может уйти несколько минут."
+msgstr "Пространство такого размера исчезает сразу, а затем очищается в фоновом режиме, на что может уйти несколько минут."
 
 #: templates/partials/space-delete-confirm-modal.php:75
 msgid "Not sure? Archive keeps everything and makes the space read-only."
-msgstr "Не уверены? Архивация сохраняет всё и переводит Space в режим «только чтение»."
+msgstr "Не уверены? Архивация сохраняет всё и переводит пространство в режим «только чтение»."
 
 #: templates/partials/space-delete-confirm-modal.php:85
 msgid "Archive instead"
@@ -23154,7 +23154,7 @@ msgstr "Файлов пока нет"
 
 #: templates/partials/space-files-tab.php:457
 msgid "Files shared with this space appear here. Attach one to a post to add it."
-msgstr "Здесь появятся файлы, которыми поделились в этом пространстве. Прикрепите файл к публикации, чтобы добавить его."
+msgstr "Здесь появятся файлы, которыми поделились в этом пространстве. Прикрепите файл к посту, чтобы добавить его."
 
 #: templates/partials/space-files-tab.php:458
 msgid "Files shared with this space appear here to browse and download."
@@ -23568,7 +23568,7 @@ msgstr "%s печатает…"
 
 #: templates/parts/feed-load-more.php:45
 msgid "Older posts"
-msgstr "Более ранние публикации"
+msgstr "Более ранние посты"
 
 #: templates/parts/feed-load-more.php:89
 msgid "Load more"
@@ -23682,9 +23682,9 @@ msgstr "Связанные хэштеги"
 #, php-format
 msgid "%d mutual connection"
 msgid_plural "%d mutual connections"
-msgstr[0] "%d взаимная связь"
-msgstr[1] "%d взаимные связи"
-msgstr[2] "%d взаимных связей"
+msgstr[0] "%d взаимное подключение"
+msgstr[1] "%d взаимных подключения"
+msgstr[2] "%d взаимных подключений"
 
 #: templates/parts/member-directory-filter-bar.php:162
 msgid "Search by name or details…"
@@ -23994,11 +23994,11 @@ msgstr "Исходный пост больше не доступен."
 
 #: templates/parts/post-byline.php:145
 msgid "1st-degree connection"
-msgstr "Соединение первой степени"
+msgstr "Подключение первой степени"
 
 #: templates/parts/post-byline.php:145
 msgid "2nd-degree connection"
-msgstr "Соединение второй степени"
+msgstr "Подключение второй степени"
 
 #: templates/parts/post-byline.php:193
 msgid "Open post permalink"
@@ -24182,7 +24182,7 @@ msgstr "только вошедшие подписчики"
 
 #: templates/parts/profile-edit-sidebar.php:156
 msgid "your accepted connections only"
-msgstr "только принятые вами соединения"
+msgstr "только принятые вами подключения"
 
 #: templates/parts/profile-edit-sidebar.php:163
 msgid "only you can see"
@@ -24221,9 +24221,9 @@ msgstr "Непосредственно связан с вами."
 #, php-format
 msgid "%d mutual connection."
 msgid_plural "%d mutual connections."
-msgstr[0] "%d взаимная связь."
-msgstr[1] "%d взаимные связи."
-msgstr[2] "%d взаимных связей."
+msgstr[0] "%d взаимное подключение."
+msgstr[1] "%d взаимных подключения."
+msgstr[2] "%d взаимных подключений."
 
 #: templates/parts/profile-hero.php:270
 msgid "Connected through a mutual contact."
@@ -24231,7 +24231,7 @@ msgstr "Связан через взаимный контакт."
 
 #: templates/parts/profile-hero.php:272
 msgid "No direct or mutual connection yet."
-msgstr "Пока нет прямого или взаимного соединения."
+msgstr "Пока нет прямого или взаимного подключения."
 
 #: templates/parts/profile-hero.php:306
 msgid "Verified account"
@@ -24340,13 +24340,13 @@ msgstr "У %s еще нет подписок."
 #: templates/parts/profile/people-panel.php:216
 #: templates/profile/connections.php:116
 msgid "No connections yet"
-msgstr "Пока нет соединений"
+msgstr "Пока нет подключений"
 
 #. translators: %s: member display name.
 #: templates/parts/profile/people-panel.php:217
 #, php-format
 msgid "%s has no connections yet."
-msgstr "У %s пока нет соединений."
+msgstr "У %s пока нет подключений."
 
 #. translators: %s: relation name (followers / following / connections).
 #: templates/parts/profile/people-panel.php:244
@@ -24378,7 +24378,7 @@ msgstr "Этот аккаунт закрытый."
 
 #: templates/parts/profile/posts-panel.php:125
 msgid "Follow this member to see their posts."
-msgstr "Подпишитесь на этого участника, чтобы видеть его публикации."
+msgstr "Подпишитесь на этого участника, чтобы видеть его посты."
 
 #: templates/parts/profile/replies-panel.php:26
 msgid "No replies yet."
@@ -24727,7 +24727,7 @@ msgstr "Приостановлено"
 #: templates/parts/settings-privacy-fields.php:36
 #: templates/parts/settings-privacy-fields.php:51
 msgid "My connections"
-msgstr "Мои связи"
+msgstr "Мои подключения"
 
 #: templates/parts/settings-privacy-fields.php:37
 #: templates/parts/settings-privacy-fields.php:56
@@ -24794,7 +24794,7 @@ msgstr "Если выключено, зелёная точка и статус �
 
 #: templates/parts/settings-privacy-fields.php:142
 msgid "Show me in the member directory"
-msgstr "Показать меня в справочнике членов"
+msgstr "Показать меня в справочнике участников"
 
 #: templates/parts/settings-privacy-fields.php:142
 msgid "Turn off to keep your profile out of the Members directory."
@@ -24826,7 +24826,7 @@ msgstr "Экспортировать мои данные"
 
 #: templates/parts/settings-privacy-fields.php:200
 msgid "Download a copy of your profile, activity, and connections as a JSON file."
-msgstr "Загрузите копию вашего профиля, активности и связей в виде файла JSON."
+msgstr "Загрузите копию вашего профиля, активности и подключений в виде файла JSON."
 
 #: templates/parts/settings-privacy-fields.php:203
 msgid "Export"
@@ -24859,7 +24859,7 @@ msgstr "Заблокирован"
 
 #: templates/parts/settings-relations.php:41
 msgid "They can't see your profile or posts, and can't follow, message or mention you."
-msgstr "Они не видят ваш профиль и публикации и не могут подписаться на вас, написать вам или упомянуть вас."
+msgstr "Они не видят ваш профиль и посты и не могут подписаться на вас, написать вам или упомянуть вас."
 
 #: templates/parts/settings-relations.php:42
 #: templates/parts/settings-relations.php:101
@@ -24868,7 +24868,7 @@ msgstr "Ограничено"
 
 #: templates/parts/settings-relations.php:43
 msgid "They can still see and reply to your posts. Only you and they see their comments on your posts, and their messages arrive without a notification. They aren't told."
-msgstr "Они по-прежнему могут видеть ваши публикации и отвечать на них. Только вы и они видят их комментарии к вашим публикациям, а их сообщения приходят без уведомления. Им об этом не сообщают."
+msgstr "Они по-прежнему могут видеть ваши посты и отвечать на них. Только вы и они видят их комментарии к вашим постам, а их сообщения приходят без уведомления. Им об этом не сообщают."
 
 #: templates/parts/settings-relations.php:45
 msgid "You stop seeing their activity. They aren't told."
@@ -24904,7 +24904,7 @@ msgstr "Заблокированы, ограничены и отключены"
 
 #: templates/parts/settings-relations.php:117
 msgid "Remove a relationship to clear it. Add new ones from each member's card menu."
-msgstr "Удалите отношения, чтобы очистить его. Добавьте новые из меню карточки каждого члена."
+msgstr "Удалите отношения, чтобы очистить его. Добавьте новые из меню карточки каждого участника."
 
 #: templates/parts/sidebar-explore-browse.php:59
 msgid "Browse"
@@ -25147,11 +25147,11 @@ msgstr "Подробности"
 #: templates/parts/space-blog-panel.php:40
 #: templates/parts/space-blog-panel.php:89
 msgid "Write for this Space"
-msgstr "Написать для этого Space"
+msgstr "Написать для этого пространства"
 
 #: templates/parts/space-blog-panel.php:86
 msgid "No articles in this space yet."
-msgstr "В этом Space пока нет статей."
+msgstr "В этом пространстве пока нет статей."
 
 #: templates/parts/space-blog-panel.php:87
 msgid "Write the first one. It will appear here and in your profile."
@@ -25162,9 +25162,9 @@ msgstr "Напишите первую. Она появится здесь и в 
 #, php-format
 msgid "%s sub-space"
 msgid_plural "%s sub-spaces"
-msgstr[0] "%s sub-space"
-msgstr[1] "%s sub-space"
-msgstr[2] "%s sub-space"
+msgstr[0] "%s подпространство"
+msgstr[1] "%s подпространства"
+msgstr[2] "%s подпространств"
 
 #: templates/parts/space-directory-card.php:212
 #: templates/parts/space-hero.php:211
@@ -25200,11 +25200,11 @@ msgstr "Обсуждения еще не настроены"
 
 #: templates/parts/space-discussions-panel.php:141
 msgid "Start the first topic to open Discussions for this space."
-msgstr "Начните первую тему, чтобы открыть обсуждения для этого Space."
+msgstr "Начните первую тему, чтобы открыть обсуждения для этого пространства."
 
 #: templates/parts/space-discussions-panel.php:142
 msgid "Discussions open here once a space organizer starts the first topic."
-msgstr "Обсуждения откроются здесь, как только организатор Space начнёт первую тему."
+msgstr "Обсуждения откроются здесь, как только организатор пространства начнёт первую тему."
 
 #: templates/parts/space-discussions-panel.php:144
 msgid "Start the first topic"
@@ -25212,11 +25212,11 @@ msgstr "Начать первую тему"
 
 #: templates/parts/space-feed-panel.php:163
 msgid "You were removed from this space by a moderator, so you can read it but not post or join."
-msgstr "Модератор исключил Вас из этого Space, поэтому Вы можете его читать, но не публиковать и не вступать."
+msgstr "Модератор исключил Вас из этого пространства, поэтому Вы можете его читать, но не публиковать и не вступать."
 
 #: templates/parts/space-feed-panel.php:181
 msgid "This space is archived. You can still read past activity, but new posts, comments, and joins are disabled."
-msgstr "Этот space архивирован. Вы все еще можете читать прошлую активность, но новые посты, комментарии и присоединения отключены."
+msgstr "Это пространство архивировано. Вы все еще можете читать прошлую активность, но новые посты, комментарии и присоединения отключены."
 
 #: templates/parts/space-feed-panel.php:196
 msgid "Restore this space"
@@ -25224,20 +25224,20 @@ msgstr "Восстановить это пространство"
 
 #: templates/parts/space-feed-panel.php:233
 msgid "Search posts in this space"
-msgstr "Искать публикации в этом пространстве"
+msgstr "Искать посты в этом пространстве"
 
 #: templates/parts/space-feed-panel.php:240
 msgid "Search posts in this space…"
-msgstr "Искать публикации в этом пространстве…"
+msgstr "Искать посты в этом пространстве…"
 
 #. translators: 1: number of matching posts, 2: the search term.
 #: templates/parts/space-feed-panel.php:259
 #, php-format
 msgid "%1$s post matching “%2$s”"
 msgid_plural "%1$s posts matching “%2$s”"
-msgstr[0] "%1$s публикация по запросу «%2$s»"
-msgstr[1] "%1$s публикации по запросу «%2$s»"
-msgstr[2] "%1$s публикаций по запросу «%2$s»"
+msgstr[0] "%1$s пост по запросу «%2$s»"
+msgstr[1] "%1$s поста по запросу «%2$s»"
+msgstr[2] "%1$s постов по запросу «%2$s»"
 
 #: templates/parts/space-feed-panel.php:281
 msgid "Posting is restricted"
@@ -25245,7 +25245,7 @@ msgstr "Публикация ограничена"
 
 #: templates/parts/space-feed-panel.php:282
 msgid "Only the space owner and moderators can post here. You can still react and reply."
-msgstr "Только владелец space и модераторы могут публиковать здесь. Вы все еще можете реагировать и отвечать."
+msgstr "Только владелец пространства и модераторы могут публиковать здесь. Вы все еще можете реагировать и отвечать."
 
 #: templates/parts/space-feed-panel.php:302
 msgid "Join to participate"
@@ -25253,7 +25253,7 @@ msgstr "Присоединитесь, чтобы участвовать"
 
 #: templates/parts/space-feed-panel.php:303
 msgid "Sign in to post, react, and reply in this space."
-msgstr "Войдите, чтобы публиковать, реагировать и отвечать в этом space."
+msgstr "Войдите, чтобы публиковать, реагировать и отвечать в этом пространстве."
 
 #: templates/parts/space-feed-panel.php:328
 msgid "Join the conversation"
@@ -25261,15 +25261,15 @@ msgstr "Присоединитесь к беседе"
 
 #: templates/parts/space-feed-panel.php:329
 msgid "Join the space to post and reply."
-msgstr "Присоединитесь к space, чтобы публиковать и отвечать."
+msgstr "Присоединитесь к пространству, чтобы публиковать и отвечать."
 
 #: templates/parts/space-feed-panel.php:337
 msgid "Join space"
-msgstr "Присоединиться к space"
+msgstr "Присоединиться к пространству"
 
 #: templates/parts/space-feed-panel.php:358
 msgid "No matching posts"
-msgstr "Подходящих публикаций нет"
+msgstr "Подходящих постов нет"
 
 #: templates/parts/space-feed-panel.php:359
 msgid "Nothing in this space matches that search. Try a different or shorter term."
@@ -25281,11 +25281,11 @@ msgstr "До архивации этого пространства публик
 
 #: templates/parts/space-feed-panel.php:372
 msgid "Be the first to post in this space."
-msgstr "Будьте первым, кто публикует в этом space."
+msgstr "Будьте первым, кто публикует в этом пространстве."
 
 #: templates/parts/space-feed-panel.php:377
 msgid "Space feed"
-msgstr "Лента space"
+msgstr "Лента пространства"
 
 #: templates/parts/space-feed-panel.php:417 templates/search/results.php:625
 msgid "Search results pages"
@@ -25323,7 +25323,7 @@ msgstr "Вы пожаловались на это пространство"
 
 #: templates/parts/space-hero.php:417
 msgid "Space sections"
-msgstr "Разделы space"
+msgstr "Разделы пространства"
 
 #: templates/parts/space-hero.php:457
 msgid "Enter a member's @handle or an email address to invite them to this space."
@@ -25386,11 +25386,11 @@ msgstr "Попробуйте очистить фильтр или поиск."
 
 #: templates/parts/space-members-body.php:474
 msgid "This space has no active members yet."
-msgstr "В этом пространстве еще нет активных членов."
+msgstr "В этом пространстве еще нет активных участников."
 
 #: templates/parts/space-members-body.php:499
 msgid "Members page navigation"
-msgstr "Навигация по странице членов"
+msgstr "Навигация по странице участников"
 
 #: templates/parts/space-members-panel.php:90
 msgid "Owners"
@@ -25414,11 +25414,11 @@ msgstr "Модераторов пока нет."
 
 #: templates/parts/space-members-panel.php:99
 msgid "No members in this role yet."
-msgstr "Членов в этой роли пока нет."
+msgstr "Участников в этой роли пока нет."
 
 #: templates/parts/space-members-panel.php:118
 msgid "Filter members by role"
-msgstr "Фильтровать членов по ролям"
+msgstr "Фильтровать участников по ролям"
 
 #: templates/parts/space-no-access.php:25
 msgid "Reports from this space are in Community Admin"
@@ -25481,7 +25481,7 @@ msgstr "Передать право собственности"
 
 #: templates/parts/space-settings-panel-danger.php:88
 msgid "Hand the space over to another active member. You will become a regular member."
-msgstr "Передайте space другому активному члену. Вы станете обычным членом."
+msgstr "Передайте пространство другому активному участнику. Вы станете обычным участником."
 
 #: templates/parts/space-settings-panel-danger.php:110
 #: templates/parts/space-settings-panel-danger.php:120
@@ -25496,20 +25496,20 @@ msgstr "Снова открыть пространство. Участники �
 #: templates/parts/space-settings-panel-danger.php:135
 #: templates/parts/space-settings-panel-danger.php:294
 msgid "Archive space"
-msgstr "Архивировать space"
+msgstr "Архивировать пространство"
 
 #: templates/parts/space-settings-panel-danger.php:126
 msgid "Make the space read-only. Members can still view posts but new activity is disabled. You can restore it later."
-msgstr "Перевести пространство в режим только для чтения. Участники смогут просматривать публикации, но новая активность будет отключена. Позже вы сможете восстановить пространство."
+msgstr "Перевести пространство в режим только для чтения. Участники смогут просматривать посты, но новая активность будет отключена. Позже вы сможете восстановить пространство."
 
 #: templates/parts/space-settings-panel-danger.php:141
 #: templates/parts/space-settings-panel-danger.php:150
 msgid "Delete space"
-msgstr "Удалить space"
+msgstr "Удалить пространство"
 
 #: templates/parts/space-settings-panel-danger.php:142
 msgid "Permanently remove the space, its posts, and its memberships. This action cannot be undone."
-msgstr "Навсегда удалите space, его посты и его членства. Это действие не может быть отменено."
+msgstr "Навсегда удалите пространство, его посты и его членства. Это действие не может быть отменено."
 
 #: templates/parts/space-settings-panel-danger.php:191
 msgid "There is nobody to transfer this space to: you are its only active member."
@@ -25521,7 +25521,7 @@ msgstr "Пригласите участника, дождитесь его вс�
 
 #: templates/parts/space-settings-panel-danger.php:208
 msgid "Pick the new space owner. You will be demoted to a regular member."
-msgstr "Выберите нового владельца space. Вы будете понижены в должности до обычного члена."
+msgstr "Выберите нового владельца пространства. Вы будете понижены в должности до обычного участника."
 
 #: templates/parts/space-settings-panel-danger.php:213
 msgid "- Pick an active member -"
@@ -25533,11 +25533,11 @@ msgstr "Передать"
 
 #: templates/parts/space-settings-panel-danger.php:267
 msgid "Archive this space?"
-msgstr "Архивировать этот space?"
+msgstr "Архивировать это пространство?"
 
 #: templates/parts/space-settings-panel-danger.php:276
 msgid "The space will become read-only. Members can still view past activity, but new posts and joins will be disabled."
-msgstr "Space станет только для чтения. Члены все еще могут просматривать прошлую активность, но новые посты и присоединения будут отключены."
+msgstr "Пространство станет только для чтения. Участники все еще могут просматривать прошлую активность, но новые посты и присоединения будут отключены."
 
 #: templates/parts/space-settings-panel-fields.php:75
 #: templates/spaces/settings.php:664
@@ -25554,7 +25554,7 @@ msgstr "На этом сообществе не зарегистрированы
 
 #: templates/parts/space-settings-panel-fields.php:112
 msgid "Show as a tab in this space"
-msgstr "Показать как вкладку в этом space"
+msgstr "Показать как вкладку в этом пространстве"
 
 #: templates/parts/space-settings-panel-fields.php:120
 msgid "Save fields"
@@ -25562,11 +25562,11 @@ msgstr "Сохранить поля"
 
 #: templates/parts/space-settings-panel-general.php:116
 msgid "Basic information about your space."
-msgstr "Основная информация о вашем space."
+msgstr "Основная информация о вашем пространстве."
 
 #: templates/parts/space-settings-panel-general.php:120
 msgid "Space icon"
-msgstr "Значок space"
+msgstr "Значок пространства"
 
 #: templates/parts/space-settings-panel-general.php:133
 #: templates/parts/space-settings-panel-general.php:197
@@ -25596,7 +25596,7 @@ msgstr "Только владелец пространства может мен
 
 #: templates/parts/space-settings-panel-general.php:232
 msgid "Space name"
-msgstr "Имя space"
+msgstr "Имя пространства"
 
 #: templates/parts/space-settings-panel-general.php:255
 msgid "160 characters max. Shown in the spaces directory."
@@ -25689,11 +25689,11 @@ msgstr "Включите дополнительные возможности д�
 
 #: templates/parts/space-settings-panel-integrations.php:172
 msgid "Only the space owner can change these. They decide whether this space has a discussion, a media tab, an articles tab, and whether its activity reaches the main feed."
-msgstr "Изменить это может только владелец Space. Они определяют, есть ли в этом Space обсуждения, вкладка медиа, вкладка статей и попадает ли его активность в основную ленту."
+msgstr "Изменить это может только владелец пространства. Они определяют, есть ли в этом пространстве обсуждения, вкладка медиа, вкладка статей и попадает ли его активность в основную ленту."
 
 #: templates/parts/space-settings-panel-integrations.php:187
 msgid "This space has its own discussion area for topics and replies."
-msgstr "В этом Space есть собственный раздел обсуждений для тем и ответов."
+msgstr "В этом пространстве есть собственный раздел обсуждений для тем и ответов."
 
 #: templates/parts/space-settings-panel-integrations.php:189
 msgid "Give this space its own discussion area. Turn the switch on and a discussion is created for it automatically."
@@ -25736,7 +25736,7 @@ msgstr "Публиковать в основную ленту"
 
 #: templates/parts/space-settings-panel-integrations.php:263
 msgid "When on, new posts and discussion topics from this space also appear in the main activity feed. When off, they stay inside this space."
-msgstr "Если включено, новые публикации и темы обсуждений из этого пространства также появляются в общей ленте активности. Если выключено, они остаются только внутри пространства."
+msgstr "Если включено, новые посты и темы обсуждений из этого пространства также появляются в общей ленте активности. Если выключено, они остаются только внутри пространства."
 
 #: templates/parts/space-settings-panel-integrations.php:273
 msgid "Media tab"
@@ -25774,7 +25774,7 @@ msgstr "Вкладка «Рейтинг»"
 #: templates/parts/space-settings-panel-integrations.php:313
 #, php-format
 msgid "Show a Leaderboard tab ranking this space's members by their %s across the community."
-msgstr "Показывать вкладку «Рейтинг» с участниками этого Space по показателю «%s» во всём сообществе."
+msgstr "Показывать вкладку «Рейтинг» с участниками этого пространства по показателю «%s» во всём сообществе."
 
 #: templates/parts/space-settings-panel-integrations.php:317
 msgid "Enable Leaderboard tab"
@@ -25786,15 +25786,15 @@ msgstr "Вкладка «Статьи»"
 
 #: templates/parts/space-settings-panel-integrations.php:340
 msgid "Show an Articles tab so members can write and read articles for this space."
-msgstr "Показывать вкладку «Статьи», чтобы участники могли писать и читать статьи для этого Space."
+msgstr "Показывать вкладку «Статьи», чтобы участники могли писать и читать статьи для этого пространства."
 
 #: templates/parts/space-settings-panel-integrations.php:344
 msgid "Private spaces do not have an Articles tab."
-msgstr "У закрытых Spaces нет вкладки «Статьи»."
+msgstr "У закрытых пространств нет вкладки «Статьи»."
 
 #: templates/parts/space-settings-panel-integrations.php:346
 msgid "Nothing is deleted. Articles already written for this space show in the site feed instead, and turning this back on restores them."
-msgstr "Ничего не удаляется. Уже написанные для этого Space статьи показываются в ленте сайта, а при повторном включении восстанавливаются."
+msgstr "Ничего не удаляется. Уже написанные для этого пространства статьи показываются в ленте сайта, а при повторном включении восстанавливаются."
 
 #: templates/parts/space-settings-panel-integrations.php:349
 msgid "Enable Articles tab"
@@ -25935,12 +25935,12 @@ msgstr "Плагин не активен"
 msgid "%d active member"
 msgid_plural "%d active members"
 msgstr[0] "%d активный участник"
-msgstr[1] "%d активных членов"
-msgstr[2] "%d активных членов"
+msgstr[1] "%d активных участника"
+msgstr[2] "%d активных участников"
 
 #: templates/parts/space-settings-panel-members.php:105
 msgid "No active members yet."
-msgstr "Активных членов еще нет."
+msgstr "Активных участников еще нет."
 
 #: templates/parts/space-settings-panel-members.php:178
 msgid "Remove moderator"
@@ -25956,7 +25956,7 @@ msgstr "Участники, которым запрещено повторно �
 
 #: templates/parts/space-settings-panel-members.php:270
 msgid "Invite member"
-msgstr "Пригласить члена"
+msgstr "Пригласить участника"
 
 #: templates/parts/space-settings-panel-members.php:272
 msgid "Enter a member's @handle or an email address to invite them."
@@ -25964,7 +25964,7 @@ msgstr "Введите @имя участника или адрес электр
 
 #: templates/parts/space-settings-panel-moderation.php:74
 msgid "Control what members can post in this space."
-msgstr "Контролируйте, что члены могут публиковать в этом space."
+msgstr "Контролируйте, что участники могут публиковать в этом пространстве."
 
 #: templates/parts/space-settings-panel-moderation.php:84
 msgid "One word or phrase per line"
@@ -25972,19 +25972,19 @@ msgstr "Одно слово или фраза в строке"
 
 #: templates/parts/space-settings-panel-moderation.php:87
 msgid "One word or phrase per line, added to whatever the site already blocks. A post using any of them is rejected. Whole words only, so \"art\" does not block \"start\". Add * to catch variants: \"spam*\" also blocks \"spammer\"."
-msgstr "Одно слово или фраза в строке, добавляются к тем, которые уже заблокированы на сайте. Публикация с любым из них будет отклонена. Учитываются только целые слова, поэтому «art» не блокирует «start». Добавьте *, чтобы перехватывать варианты: «spam*» также блокирует «spammer»."
+msgstr "Одно слово или фраза в строке, добавляются к тем, которые уже заблокированы на сайте. Пост с любым из них будет отклонён. Учитываются только целые слова, поэтому «art» не блокирует «start». Добавьте *, чтобы перехватывать варианты: «spam*» также блокирует «spammer»."
 
 #: templates/parts/space-settings-panel-notifications.php:74
 msgid "Default notification setting applied when a new member joins this space."
-msgstr "Параметр уведомления по умолчанию, применяемый, когда новый участник присоединяется к этому space."
+msgstr "Параметр уведомления по умолчанию, применяемый, когда новый участник присоединяется к этому пространству."
 
 #: templates/parts/space-settings-panel-notifications.php:78
 msgid "Default notification preference for new members"
-msgstr "Предпочтение уведомления по умолчанию для новых членов"
+msgstr "Предпочтение уведомления по умолчанию для новых участников"
 
 #: templates/parts/space-settings-panel-notifications.php:95
 msgid "Individual members can override this in their own notification settings."
-msgstr "Отдельные члены могут переопределить это в своих собственных параметрах уведомлений."
+msgstr "Отдельные участники могут переопределить это в своих собственных параметрах уведомлений."
 
 #: templates/parts/space-settings-panel-permissions.php:124
 #: templates/spaces/settings.php:623
@@ -25993,7 +25993,7 @@ msgstr "Разрешения"
 
 #: templates/parts/space-settings-panel-permissions.php:125
 msgid "Who can post, invite, and join this space."
-msgstr "Кто может публиковать, приглашать и присоединяться к этому space."
+msgstr "Кто может публиковать, приглашать и присоединяться к этому пространству."
 
 #: templates/parts/space-settings-panel-permissions.php:144
 msgid "Moderators and owner only"
@@ -26025,19 +26025,19 @@ msgstr "Этот тип пространства доступен только �
 
 #: templates/parts/space-settings-panel-permissions.php:213
 msgid "New members are added to this space automatically. They can leave at any time."
-msgstr "Новые члены автоматически добавляются в этот space. Они могут уйти в любое время."
+msgstr "Новые участники автоматически добавляются в это пространство. Они могут уйти в любое время."
 
 #: templates/parts/space-settings-panel-permissions.php:225
 msgid "Leave all unchecked to auto-join every new member. Tick types to auto-join only members assigned that type. Only applies when auto-join is on."
-msgstr "Оставьте все непроверенными для автоматического присоединения каждого нового участника. Отметьте типы для автоматического присоединения только членов, назначенных этого типа. Применяется только при включенном автоматическом присоединении."
+msgstr "Оставьте все непроверенными для автоматического присоединения каждого нового участника. Отметьте типы для автоматического присоединения только участников, назначенных этого типа. Применяется только при включенном автоматическом присоединении."
 
 #: templates/parts/space-settings-panel-privacy.php:64
 msgid "Who can see and join your space."
-msgstr "Кто может видеть и присоединяться к вашему space."
+msgstr "Кто может видеть и присоединяться к вашему пространству."
 
 #: templates/parts/space-settings-panel-privacy.php:68
 msgid "Space visibility"
-msgstr "Видимость space"
+msgstr "Видимость пространства"
 
 #: templates/parts/space-settings-panel-privacy.php:71
 msgid "Open: listed in directory, anyone can join"
@@ -26115,13 +26115,13 @@ msgstr "Ваши связи"
 #: templates/profile/connections.php:76
 #, php-format
 msgid "%s's Connections"
-msgstr "Связи %s"
+msgstr "Подключения %s"
 
 #. translators: %s: formatted connection count
 #: templates/profile/connections.php:86
 #, php-format
 msgid "%s Connections"
-msgstr "%s связей"
+msgstr "%s подключений"
 
 #: templates/profile/connections.php:91
 msgid "Back to profile"
@@ -26129,21 +26129,21 @@ msgstr "Вернуться к профилю"
 
 #: templates/profile/connections.php:118
 msgid "No connections to show"
-msgstr "Нет связей для отображения"
+msgstr "Нет подключений для отображения"
 
 #: templates/profile/connections.php:125
 msgid "Connect with other members to see them here."
-msgstr "Свяжитесь с другими членами, чтобы увидеть их здесь."
+msgstr "Свяжитесь с другими участниками, чтобы увидеть их здесь."
 
 #. translators: %s: member display name.
 #: templates/profile/connections.php:129
 #, php-format
 msgid "%s hasn't made any connections public yet."
-msgstr "%s еще не сделал свои связи общедоступными."
+msgstr "%s еще не сделал свои подключения общедоступными."
 
 #: templates/profile/connections.php:144
 msgid "Connections page navigation"
-msgstr "Навигация страницы связей"
+msgstr "Навигация страницы подключений"
 
 #: templates/profile/edit.php:37
 msgid "You do not have permission to edit this profile."
@@ -26183,7 +26183,7 @@ msgstr "Только подписчики могут видеть этот пр�
 
 #: templates/profile/view.php:56
 msgid "Only connections can see this profile."
-msgstr "Только соединения могут видеть этот профиль."
+msgstr "Только подключения могут видеть этот профиль."
 
 #: templates/profile/view.php:67
 msgid "Log in to see if you can view it."
@@ -26237,11 +26237,11 @@ msgstr "Самые свежие"
 
 #: templates/search/results.php:756
 msgid "Advanced member filters"
-msgstr "Продвинутые фильтры членов"
+msgstr "Продвинутые фильтры участников"
 
 #: templates/search/results.php:766
 msgid "Membership plan"
-msgstr "Тарифный план"
+msgstr "Тариф"
 
 #: templates/search/results.php:768
 msgid "Any plan"
@@ -26249,7 +26249,7 @@ msgstr "Любой тариф"
 
 #: templates/search/results.php:787
 msgid "Member of space"
-msgstr "Член пространства"
+msgstr "Участник пространства"
 
 #: templates/search/results.php:789
 msgid "Any space"
@@ -26257,7 +26257,7 @@ msgstr "Любое пространство"
 
 #: templates/search/results.php:808
 msgid "Member label"
-msgstr "Метка члена"
+msgstr "Метка участника"
 
 #: templates/search/results.php:810
 msgid "Any label"
@@ -26498,7 +26498,7 @@ msgstr "Управлять этим пространством"
 
 #: templates/spaces/admin.php:170
 msgid "Review the roster, change roles, and remove members."
-msgstr "Просмотрите список, измените роли и удалите членов."
+msgstr "Просмотрите список, измените роли и удалите участников."
 
 #: templates/spaces/admin.php:179
 msgid "Name, privacy, posting rules, ownership, and the danger zone."
@@ -26506,7 +26506,7 @@ msgstr "Имя, конфиденциальность, правила пости�
 
 #: templates/spaces/admin.php:188
 msgid "Work the report queue and manage banned members."
-msgstr "Работайте с очередью отчетов и управляйте забаненными членами."
+msgstr "Работайте с очередью отчетов и управляйте забаненными участниками."
 
 #: templates/spaces/directory.php:234
 msgid "Sort: Popular"
@@ -26519,7 +26519,7 @@ msgstr "A → Z"
 #: templates/spaces/directory.php:256 templates/spaces/directory.php:588
 #: templates/spaces/directory.php:709
 msgid "Upgrade to create a space"
-msgstr "Обновите тариф, чтобы создать Space"
+msgstr "Обновите тариф, чтобы создать пространство"
 
 #. translators: %s: total number of spaces.
 #: templates/spaces/directory.php:266
@@ -26626,7 +26626,7 @@ msgstr "Фильтр модерации"
 
 #: templates/spaces/moderation.php:223
 msgid "Pending members"
-msgstr "Ожидающие члены"
+msgstr "Ожидающие участники"
 
 #: templates/spaces/moderation.php:230
 msgid "Activity log"
@@ -26634,11 +26634,11 @@ msgstr "Журнал активности"
 
 #: templates/spaces/moderation.php:243 templates/spaces/moderation.php:514
 msgid "Pending member requests"
-msgstr "Ожидающие запросы членов"
+msgstr "Ожидающие запросы участников"
 
 #: templates/spaces/moderation.php:247
 msgid "Members warned (7d)"
-msgstr "Членам выданы предупреждения (7д)"
+msgstr "Участникам выданы предупреждения (7д)"
 
 #: templates/spaces/moderation.php:251
 msgid "Actions taken (all time)"
@@ -26671,7 +26671,7 @@ msgstr "модератор этого пространства"
 
 #: templates/spaces/moderation.php:349
 msgid "member of this space"
-msgstr "член этого пространства"
+msgstr "участник этого пространства"
 
 #: templates/spaces/moderation.php:352
 msgid "not a member"
@@ -26691,9 +26691,9 @@ msgstr[2] "%d жалоб"
 #, php-format
 msgid "%d member from this space reported this."
 msgid_plural "%d members from this space reported this."
-msgstr[0] "%d член из этого пространства сообщил об этом."
-msgstr[1] "%d члена из этого пространства сообщили об этом."
-msgstr[2] "%d членов из этого пространства сообщили об этом."
+msgstr[0] "%d участник из этого пространства сообщил об этом."
+msgstr[1] "%d участника из этого пространства сообщили об этом."
+msgstr[2] "%d участников из этого пространства сообщили об этом."
 
 #: templates/spaces/moderation.php:419
 msgid "It will be hidden from the space."
@@ -26711,7 +26711,7 @@ msgstr "Учётная запись на платформе при этом не
 #: templates/spaces/moderation.php:477
 #, php-format
 msgid "\"Remove from space\" removes this member from %s only; it does not suspend their platform account."
-msgstr "\"Удалить из пространства\" удаляет этого члена только из %s; это не приостановит его аккаунт платформы."
+msgstr "\"Удалить из пространства\" удаляет этого участника только из %s; это не приостановит его аккаунт платформы."
 
 #: templates/spaces/moderation.php:505
 msgid "No pending requests"
@@ -26761,7 +26761,7 @@ msgstr "Одобрить / отклонить запросы на присоед
 
 #: templates/spaces/moderation.php:665
 msgid "Warn or remove members from this space"
-msgstr "Предупредить или удалить членов из этого пространства"
+msgstr "Предупредить или удалить участников из этого пространства"
 
 #: templates/spaces/moderation.php:670
 msgid "Suspend accounts platform-wide"
@@ -26785,7 +26785,7 @@ msgstr "Администратор сайта может выдать модер
 
 #: templates/spaces/paywall.php:44
 msgid "Members-only space"
-msgstr "Пространство только для членов"
+msgstr "Пространство только для участников"
 
 #. translators: %s: membership tier name.
 #: templates/spaces/paywall.php:55
@@ -26815,27 +26815,27 @@ msgstr "Не удалось сохранить ваши изменения. По
 
 #: assets/js/admin/activity-bulk.js:51
 msgid "Delete posts?"
-msgstr "Удалить публикации?"
+msgstr "Удалить посты?"
 
 #. translators: %d: number of posts.
 #: assets/js/admin/activity-bulk.js:52
 msgid "Delete %d post? This cannot be undone."
 msgid_plural "Delete %d posts? This cannot be undone."
-msgstr[0] "Удалить %d публикацию? Это действие нельзя отменить."
-msgstr[1] "Удалить %d публикации? Это действие нельзя отменить."
-msgstr[2] "Удалить %d публикаций? Это действие нельзя отменить."
+msgstr[0] "Удалить %d пост? Это действие нельзя отменить."
+msgstr[1] "Удалить %d поста? Это действие нельзя отменить."
+msgstr[2] "Удалить %d постов? Это действие нельзя отменить."
 
 #: assets/js/admin/activity-bulk.js:58
 msgid "Hide posts?"
-msgstr "Скрыть публикации?"
+msgstr "Скрыть посты?"
 
 #. translators: %d: number of posts.
 #: assets/js/admin/activity-bulk.js:59
 msgid "Hide %d post from the feed?"
 msgid_plural "Hide %d posts from the feed?"
-msgstr[0] "Скрыть %d публикацию из ленты?"
-msgstr[1] "Скрыть %d публикации из ленты?"
-msgstr[2] "Скрыть %d публикаций из ленты?"
+msgstr[0] "Скрыть %d пост из ленты?"
+msgstr[1] "Скрыть %d поста из ленты?"
+msgstr[2] "Скрыть %d постов из ленты?"
 
 #: assets/js/admin/avatar-settings.js:28
 msgid "Select Image"
@@ -26962,9 +26962,9 @@ msgstr "Не удалось установить: ошибка сети."
 #: assets/js/admin/spaces.js:38
 msgid "Delete %d space with its posts and member list? This cannot be undone."
 msgid_plural "Delete %d spaces with their posts and member lists? This cannot be undone."
-msgstr[0] "Удалить %d Space вместе с его постами и списком участников? Это действие нельзя отменить."
-msgstr[1] "Удалить %d Spaces вместе с их постами и списками участников? Это действие нельзя отменить."
-msgstr[2] "Удалить %d Spaces вместе с их постами и списками участников? Это действие нельзя отменить."
+msgstr[0] "Удалить %d пространство вместе с его постами и списком участников? Это действие нельзя отменить."
+msgstr[1] "Удалить %d пространства вместе с их постами и списками участников? Это действие нельзя отменить."
+msgstr[2] "Удалить %d пространств вместе с их постами и списками участников? Это действие нельзя отменить."
 
 #: assets/js/admin/spaces.js:315
 msgid "Saved."
@@ -27012,7 +27012,7 @@ msgstr "Обзор (по всему сообществу)"
 
 #: assets/js/blocks.js:313
 msgid "Posts per page"
-msgstr "Публикаций на странице"
+msgstr "Постов на странице"
 
 #: assets/js/blocks.js:316
 msgid "Members per page"
@@ -27072,7 +27072,7 @@ msgstr "Показывать статистику"
 
 #: assets/js/blocks.js:350
 msgid "Shows how many connections you have in common with this member."
-msgstr "Показывает, сколько у вас общих связей с этим участником."
+msgstr "Показывает, сколько у вас общих подключений с этим участником."
 
 #: assets/js/blocks.js:358
 msgid "Field group (slug)"
@@ -27164,7 +27164,7 @@ msgstr "Композитор постов"
 
 #: assets/js/blocks.js:533
 msgid "Member Card"
-msgstr "Карточка члена"
+msgstr "Карточка участника"
 
 #: assets/js/blocks.js:534
 msgid "Follow Button"
@@ -27172,7 +27172,7 @@ msgstr "Кнопка подписки"
 
 #: assets/js/blocks.js:535
 msgid "Connection Button"
-msgstr "Кнопка соединения"
+msgstr "Кнопка подключения"
 
 #: assets/js/blocks.js:536
 msgid "Space Directory"
@@ -27302,7 +27302,7 @@ msgstr "Поиск не удался"
 
 #: assets/js/shell/extras.js:431
 msgid "/ search  |  n new post  |  g+f feed  |  g+s spaces  |  g+m members"
-msgstr "/ поиск  |  n новая публикация  |  g+f лента  |  g+s пространства  |  g+m участники"
+msgstr "/ поиск  |  n новый пост  |  g+f лента  |  g+s пространства  |  g+m участники"
 
 #: assets/js/shell/font-scale.js:228
 msgid "Expand navigation"
@@ -27531,7 +27531,7 @@ msgstr "Мои пространства"
 #: blocks/bn-my-spaces/block.json
 msgctxt "block description"
 msgid "Lists the spaces the current user is a member of."
-msgstr "Перечисляет пространства, членом которых является текущий пользователь."
+msgstr "Перечисляет пространства, участником которых является текущий пользователь."
 
 #: blocks/bn-my-spaces/block.json blocks/bn-space-directory/block.json
 #: blocks/bn-spaces-showcase/block.json

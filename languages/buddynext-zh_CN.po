@@ -465,7 +465,7 @@ msgstr "列出我的收藏"
 
 #: includes/Abilities/FeedAbilities.php:322
 msgid "Returns one page of the current member's bookmarked post IDs, newest first; with expand set to posts, the posts themselves."
-msgstr "返回当前成员收藏的动态 ID 的一页内容（按时间从新到旧）；将 expand 设为 posts 时返回动态本身。"
+msgstr "返回当前成员收藏的动态 ID 的一页内容（按时间从新到旧）；将 expand 设为 动态 时返回动态本身。"
 
 #: includes/Abilities/FeedAbilities.php:354
 msgid "List my notifications"
@@ -764,7 +764,7 @@ msgstr "加入空间"
 
 #: includes/Abilities/SpaceAbilities.php:143
 msgid "Joins an open Space, or sends a join request to a private one. A Space that needs a membership plan refuses until the member holds one."
-msgstr "加入开放空间，或向私密空间发送加入申请。需要会员计划的空间在成员持有计划之前会拒绝加入。"
+msgstr "加入开放空间，或向私密空间发送加入申请。需要会员方案的空间在成员持有方案之前会拒绝加入。"
 
 #: includes/Abilities/SpaceAbilities.php:162
 msgid "Leave a Space"
@@ -1973,7 +1973,7 @@ msgstr "社交"
 #: includes/Notifications/NotificationMessageService.php:657
 #: includes/Notifications/NotificationPrefCatalogue.php:110
 msgid "New follower"
-msgstr "新关注者"
+msgstr "新粉丝"
 
 #: includes/Admin/EmailEditor.php:128
 msgid "When someone follows you"
@@ -1992,7 +1992,7 @@ msgstr "当有人向您发送好友请求时"
 #: includes/Notifications/NotificationMessageService.php:672
 #: includes/Notifications/NotificationPrefCatalogue.php:134
 msgid "Connection accepted"
-msgstr "连接已接受"
+msgstr "好友已接受"
 
 #: includes/Admin/EmailEditor.php:138
 msgid "When a connection request is accepted"
@@ -2283,7 +2283,7 @@ msgstr "再次发布前，请先阅读此内容"
 
 #: includes/Admin/EmailEditor.php:277
 msgid "Hi {{user_name}},\n\nA moderator has issued a warning about your recent activity on <strong>{{site_name}}</strong>.\n\n{{notification_message}}\n\n<a href=\"{{action_url}}\">Review our guidelines →</a>"
-msgstr "{{user_name}}，您好：\n\n审核员就您最近在 <strong>{{site_name}}</strong> 上的活动发出了警告。\n\n{{notification_message}}\n\n<a href=\"{{action_url}}\">查看我们的准则 →</a>"
+msgstr "{{user_name}}，您好：\n\n版主就您最近在 <strong>{{site_name}}</strong> 上的活动发出了警告。\n\n{{notification_message}}\n\n<a href=\"{{action_url}}\">查看我们的准则 →</a>"
 
 #: includes/Admin/EmailEditor.php:280
 #: includes/Moderation/ModerationLogService.php:335
@@ -2348,11 +2348,11 @@ msgstr "您的内容已从 {{site_name}} 移除"
 
 #: includes/Admin/EmailEditor.php:300
 msgid "A moderator removed one of your posts"
-msgstr "审核员移除了您的一条动态"
+msgstr "版主移除了您的一条动态"
 
 #: includes/Admin/EmailEditor.php:301
 msgid "Hi {{user_name}},\n\nA moderator has removed content you posted on <strong>{{site_name}}</strong>.\n\n{{notification_message}}\n\n<a href=\"{{action_url}}\">Review our guidelines →</a>"
-msgstr "{{user_name}}，您好：\n\n审核员已删除您在 <strong>{{site_name}}</strong> 上发布的内容。\n\n{{notification_message}}\n\n<a href=\"{{action_url}}\">查看我们的准则 →</a>"
+msgstr "{{user_name}}，您好：\n\n版主已删除您在 <strong>{{site_name}}</strong> 上发布的内容。\n\n{{notification_message}}\n\n<a href=\"{{action_url}}\">查看我们的准则 →</a>"
 
 #: includes/Admin/EmailEditor.php:304
 msgid "Unsuspension confirmation"
@@ -3032,7 +3032,7 @@ msgstr "%d%% 的成员"
 #: includes/Admin/IntegrationControlsAdmin.php:37
 #, php-format
 msgid "Discussions need Jetonomy %s or newer. Update Jetonomy to turn them on; your forums and posts are kept."
-msgstr "讨论功能需要 Jetonomy %s 或更高版本。请更新 Jetonomy 以启用;您的论坛和帖子会被保留。"
+msgstr "讨论功能需要 Jetonomy %s 或更高版本。请更新 Jetonomy 以启用;您的论坛和动态会被保留。"
 
 #. translators: %s: required minimum version.
 #: includes/Admin/IntegrationControlsAdmin.php:40
@@ -4784,7 +4784,7 @@ msgstr "公开"
 #: templates/partials/composer.php:772 templates/partials/explore-card.php:254
 #: templates/partials/post-card.php:461
 msgid "Members only"
-msgstr "仅限会员"
+msgstr "仅限成员"
 
 #: includes/Admin/Members/ProfileFieldsManager.php:1602
 #: includes/Admin/Settings.php:1216 templates/partials/post-card.php:406
@@ -5291,7 +5291,7 @@ msgstr "未知"
 
 #: includes/Admin/ModerationQueue.php:461
 msgid "Main feed"
-msgstr "主动态流"
+msgstr "主动态"
 
 #: includes/Admin/ModerationQueue.php:484
 msgid "Reject and delete this post?"
@@ -6512,7 +6512,7 @@ msgstr "外部服务更改成员角色的功能现已关闭。"
 
 #: includes/Admin/Settings.php:94
 msgid "A connected service has changed member roles on this site before. For safety this now needs your permission. Plans, abilities and credits are not affected."
-msgstr "已连接的服务此前曾更改过本站的成员角色。为保障安全，现在此类更改需要您的许可。套餐、能力和积分不受影响。"
+msgstr "已连接的服务此前曾更改过本站的成员角色。为保障安全，现在此类更改需要您的许可。方案、能力和积分不受影响。"
 
 #: includes/Admin/Settings.php:95
 msgid "Review the Webhooks settings"
@@ -6641,7 +6641,7 @@ msgstr "应用推荐设置"
 
 #: includes/Admin/Settings.php:584
 msgid "Activity feed: posts, polls, reactions, comments, shares, bookmarks"
-msgstr "动态流：帖子、投票、表情回应、评论、分享、书签"
+msgstr "动态：动态、投票、表情回应、评论、分享、书签"
 
 #: includes/Admin/Settings.php:585
 msgid "Spaces, member directory, profiles, full-text search"
@@ -6693,7 +6693,7 @@ msgstr "全站及各空间数据分析，支持导出 CSV"
 
 #: includes/Admin/Settings.php:597
 msgid "Private/gated spaces, post approval, paywall, membership plans"
-msgstr "私密/受限空间、动态审核、付费墙、会员套餐"
+msgstr "私密/受限空间、动态审核、付费墙、会员方案"
 
 #: includes/Admin/Settings.php:598
 msgid "Advanced profile fields + custom member labels"
@@ -6949,7 +6949,7 @@ msgstr "打开独立的媒体页面"
 
 #: includes/Admin/Settings.php:1093
 msgid "Members post media as activity updates. \"Open the activity\" keeps every media link inside the feed: its /media/ page redirects to the post it was shared in, so media is not exposed as a separate public URL. \"Open a dedicated media page\" keeps a standalone page per item, for gallery-style sites."
-msgstr "成员以动态更新的形式发布媒体。“打开其所属的动态”会将所有媒体链接保留在动态流中:其 /media/ 页面会重定向到分享该媒体的动态,因此媒体不会以独立的公开 URL 暴露。“打开独立的媒体页面”则为每个项目保留一个独立页面,适用于相册式网站。"
+msgstr "成员以动态更新的形式发布媒体。“打开其所属的动态”会将所有媒体链接保留在动态中:其 /media/ 页面会重定向到分享该媒体的动态,因此媒体不会以独立的公开 URL 暴露。“打开独立的媒体页面”则为每个项目保留一个独立页面,适用于相册式网站。"
 
 #: includes/Admin/Settings.php:1095
 msgid "Needs MediaVerse. Activate it to choose how media links open."
@@ -7014,7 +7014,7 @@ msgstr "手机端社区页面底部的导航栏。关闭后将隐藏手机端导
 #: includes/Admin/Settings.php:1206 includes/Core/PageRouter.php:1313
 #: assets/js/blocks.js:529
 msgid "Activity Feed"
-msgstr "动态流"
+msgstr "动态"
 
 #: includes/Admin/Settings.php:1212
 msgid "Default post visibility"
@@ -7722,7 +7722,7 @@ msgstr "允许从外部更改角色"
 
 #: includes/Admin/Settings.php:2298 includes/Admin/Settings.php:3742
 msgid "Off by default. When on, a signed request can set a member to community admin, moderator or member. Leave it off unless a service you run needs it: your shared secret authorises every action, and this is the most powerful one. Plans, abilities and credits work either way."
-msgstr "默认关闭。开启后，经签名的请求可将成员设为社区管理员、版主或普通成员。除非您运行的服务需要此功能，否则请保持关闭：您的共享密钥会授权每一项操作，而这是权限最大的一项。套餐、能力和积分不受此设置影响。"
+msgstr "默认关闭。开启后，经签名的请求可将成员设为社区管理员、版主或普通成员。除非您运行的服务需要此功能，否则请保持关闭：您的共享密钥会授权每一项操作，而这是权限最大的一项。方案、能力和积分不受此设置影响。"
 
 #: includes/Admin/Settings.php:2306 includes/Admin/Settings.php:3748
 msgid "Create an account for a new buyer"
@@ -7730,7 +7730,7 @@ msgstr "为新买家创建账户"
 
 #: includes/Admin/Settings.php:2307 includes/Admin/Settings.php:3749
 msgid "Off by default. When on, a signed request that gives a plan, an ability or credits to an email address with no account creates the member (as a new member, never an administrator) and emails them a link to set their password. Use it when you take payment in another tool and connect it with Make or Zapier. Accounts are only created from requests signed with your secret."
-msgstr "默认关闭。开启后，若经签名的请求为一个尚无账户的邮箱地址分配套餐、能力或积分，系统将创建该成员（始终为普通成员，绝不会是管理员），并向其发送设置密码的链接。适用于您在其他工具中收款并通过 Make 或 Zapier 与之连接的情况。仅会通过使用您密钥签名的请求创建账户。"
+msgstr "默认关闭。开启后，若经签名的请求为一个尚无账户的邮箱地址分配方案、能力或积分，系统将创建该成员（始终为普通成员，绝不会是管理员），并向其发送设置密码的链接。适用于您在其他工具中收款并通过 Make 或 Zapier 与之连接的情况。仅会通过使用您密钥签名的请求创建账户。"
 
 #: includes/Admin/Settings.php:2501
 msgid "The pasted Apple .p8 private key could not be read, so the previous key was kept. Paste the full file contents, including the BEGIN and END lines."
@@ -8174,7 +8174,7 @@ msgstr "将 JSON 以 POST 方式发送至此处。使用 HMAC-SHA256 和共享�
 
 #: includes/Admin/Settings.php:3777
 msgid "Example: give a plan after a payment"
-msgstr "示例：付款后分配套餐"
+msgstr "示例：付款后分配方案"
 
 #: includes/Admin/Settings.php:3780
 msgid "Copy example"
@@ -8182,7 +8182,7 @@ msgstr "复制示例"
 
 #: includes/Admin/Settings.php:3782
 msgid "Use extend_plan with a new expires_at when a renewal is paid, and cancel_plan when the buyer cancels (access lasts to the end of the period; send \"at_period_end\": false to end it now). reference, amount and currency are kept on the member's plan so you can match the payment; they are not counted as revenue. Plans need BuddyNext Pro."
-msgstr "续费付款成功时，请使用 extend_plan 并设置新的 expires_at；买家取消时，请使用 cancel_plan（权限将持续至当前周期结束；若要立即结束，请发送 \"at_period_end\": false）。reference、amount 和 currency 将保存在成员的套餐中，便于您核对付款，但不计入收入。套餐功能需要 BuddyNext Pro。"
+msgstr "续费付款成功时，请使用 extend_plan 并设置新的 expires_at；买家取消时，请使用 cancel_plan（权限将持续至当前周期结束；若要立即结束，请发送 \"at_period_end\": false）。reference、amount 和 currency 将保存在成员的方案中，便于您核对付款，但不计入收入。方案功能需要 BuddyNext Pro。"
 
 #: includes/Admin/Settings.php:3789
 msgid "Recent requests"
@@ -10689,7 +10689,7 @@ msgstr "此讨论跟随所在空间。要更改谁可以查看或加入，请在
 #: includes/Bridges/JetonomyBridge.php:3236
 #, php-format
 msgid "This discussion follows its Space and cannot be opened up here. Update Jetonomy to %s or newer."
-msgstr "此讨论遵循其 Space 的设置,无法在此处开放。请将 Jetonomy 更新到 %s 或更高版本。"
+msgstr "此讨论遵循其 空间 的设置,无法在此处开放。请将 Jetonomy 更新到 %s 或更高版本。"
 
 #: includes/Bridges/JetonomyBridge.php:3277
 msgid "This cannot be posted because it contains content that is not allowed in this community."
@@ -12232,11 +12232,11 @@ msgstr "%d 位成员"
 
 #: includes/Core/AssetService.php:1544 templates/spaces/paywall.php:36
 msgid "This space is available to members only."
-msgstr "此空间仅供会员访问。"
+msgstr "此空间仅供成员访问。"
 
 #: includes/Core/AssetService.php:1545 templates/spaces/paywall.php:41
 msgid "Become a Member"
-msgstr "成为会员"
+msgstr "成为成员"
 
 #: includes/Core/AssetService.php:1546 templates/spaces/paywall.php:71
 msgid "Membership purchase is not configured yet. Please check back soon."
@@ -12538,7 +12538,7 @@ msgstr "无法创建空间。"
 
 #: includes/Core/AssetService.php:1642 templates/profile/edit.php:438
 msgid "See plans"
-msgstr "查看套餐"
+msgstr "查看方案"
 
 #: includes/Core/AssetService.php:1643
 #: templates/partials/create-space-modal.php:250
@@ -12683,7 +12683,7 @@ msgstr "取消关联此讨论？"
 
 #: includes/Core/AssetService.php:1696
 msgid "The discussion and its posts stay where they are, and everyone who is a member of this space stays a member. New discussion posts stop appearing in this space. You can turn Discussion on again later to create or link one."
-msgstr "讨论及其中的帖子将保持不变，此空间的所有成员也将保留其成员身份。新的讨论帖子将不再显示在此空间中。你之后可以重新开启讨论，以创建或关联讨论。"
+msgstr "讨论及其中的动态将保持不变，此空间的所有成员也将保留其成员身份。新的讨论动态将不再显示在此空间中。你之后可以重新开启讨论，以创建或关联讨论。"
 
 #: includes/Core/AssetService.php:1697
 #: templates/parts/settings-connected-accounts.php:75
@@ -14445,7 +14445,7 @@ msgstr "可安装应用(PWA)"
 
 #: includes/Core/FeatureRegistry.php:518
 msgid "Let members install the community as an app on their phone or computer. Without a connection it shows an offline notice."
-msgstr "允许成员将社区安装为手机或电脑上的应用。无网络连接时会显示离线提示。"
+msgstr "允许成员将社区安装为手机或电脑上的应用。无网络好友时会显示离线提示。"
 
 #: includes/Core/FeatureRegistry.php:521
 msgid "Scheduled posts"
@@ -14585,7 +14585,7 @@ msgstr "{{actor_name}} 在 {{site_name}} 上关注了您"
 
 #: includes/Core/Installer.php:3922
 msgid "You have a new follower"
-msgstr "您有一位新的关注者"
+msgstr "您有一位新的粉丝"
 
 #: includes/Core/Installer.php:3923
 msgid "<p>Hi {{user_name}},</p><p><strong>{{actor_name}}</strong> started following you on {{site_name}}. <a href=\"{{action_url}}\">View their profile.</a></p><p><a href=\"{{unsubscribe_url}}\">Unsubscribe</a></p>"
@@ -15173,7 +15173,7 @@ msgstr "wbcomdesigns.com 未授权本站点的 BuddyNext 插件更新（原因�
 #: includes/Core/PresetActivation.php:342
 #, php-format
 msgid "BuddyNext could not reach wbcomdesigns.com to authorise plugin updates (%s). Updates will not download until this succeeds. If this host blocks outgoing connections, allow requests to wbcomdesigns.com, then retry."
-msgstr "BuddyNext 无法连接 wbcomdesigns.com 以获取插件更新授权（%s）。在授权成功之前，更新将无法下载。如果该主机屏蔽了对外连接，请允许访问 wbcomdesigns.com，然后重试。"
+msgstr "BuddyNext 无法好友 wbcomdesigns.com 以获取插件更新授权（%s）。在授权成功之前，更新将无法下载。如果该主机屏蔽了对外好友，请允许访问 wbcomdesigns.com，然后重试。"
 
 #: includes/Core/PresetActivation.php:350
 msgid "Retry activation now"
@@ -17428,7 +17428,7 @@ msgstr "你的动态收到的表情回应"
 
 #: includes/Notifications/NotificationPrefCatalogue.php:148
 msgid "Someone reacted to a post you authored."
-msgstr "有人对您发布的帖子作出了回应。"
+msgstr "有人对您发布的动态作出了回应。"
 
 #: includes/Notifications/NotificationPrefCatalogue.php:155
 msgid "Reactions on your comments"
@@ -17460,7 +17460,7 @@ msgstr "你的动态被分享"
 
 #: includes/Notifications/NotificationPrefCatalogue.php:180
 msgid "Someone shared a post you authored."
-msgstr "有人分享了您发布的帖子。"
+msgstr "有人分享了您发布的动态。"
 
 #: includes/Notifications/NotificationPrefCatalogue.php:187
 #: includes/Sidebar/Providers/NotificationsSidebarProvider.php:82
@@ -17469,7 +17469,7 @@ msgstr "提及你的内容"
 
 #: includes/Notifications/NotificationPrefCatalogue.php:188
 msgid "Someone mentioned you in a post or comment."
-msgstr "有人在帖子或评论中提及了您。"
+msgstr "有人在动态或评论中提及了您。"
 
 #: includes/Notifications/NotificationPrefCatalogue.php:197
 msgid "New members joining your space"
@@ -18174,7 +18174,7 @@ msgstr "未知操作：“%s”。"
 
 #: includes/Outbound/AccessWebhookController.php:541
 msgid "Send \"plan\" with the plan's slug."
-msgstr "请发送 \"plan\" 并附上套餐的别名。"
+msgstr "请发送 \"plan\" 并附上方案的别名。"
 
 #: includes/Outbound/AccessWebhookController.php:544
 msgid "extend_plan needs \"expires_at\", the new end date."
@@ -18182,7 +18182,7 @@ msgstr "extend_plan 需要提供 \"expires_at\"（新的到期日期）。"
 
 #: includes/Outbound/AccessWebhookController.php:582
 msgid "Membership plans need BuddyNext Pro."
-msgstr "会员套餐需要 BuddyNext Pro。"
+msgstr "会员方案需要 BuddyNext Pro。"
 
 #: includes/Outbound/AccessWebhookController.php:601
 msgid "Role must be admin, moderator, or member."
@@ -18452,7 +18452,7 @@ msgstr "颜色"
 
 #: includes/Profile/FieldType.php:1105 templates/profile/edit.php:644
 msgid "Not available on your current plan."
-msgstr "当前套餐不可用。"
+msgstr "当前方案不可用。"
 
 #: includes/Profile/FieldType.php:1143
 msgid "This field cannot be edited here. Your saved value is kept."
@@ -18920,7 +18920,7 @@ msgstr "您已离线"
 
 #: includes/PWA/PwaService.php:397
 msgid "This page is not available without a connection. Your community is waiting once you are back online."
-msgstr "无网络连接时无法访问此页面。恢复联网后,您的社区将在此等候。"
+msgstr "无网络好友时无法访问此页面。恢复联网后,您的社区将在此等候。"
 
 #: includes/PWA/PwaService.php:399
 msgid "Go to the community"
@@ -20175,7 +20175,7 @@ msgstr "该应用"
 
 #: templates/auth/connect-app.php:47
 msgid "This connection link is not valid"
-msgstr "此连接链接无效"
+msgstr "此好友链接无效"
 
 #: templates/auth/connect-app.php:49
 msgid "The link that opened this page did not come from an app this site recognises. Go back to the app and try connecting again."
@@ -21197,11 +21197,11 @@ msgstr "浏览动态"
 
 #: templates/feed/explore.php:69
 msgid "Explore is not available on your plan"
-msgstr "你的套餐不支持“探索”功能"
+msgstr "你的方案不支持“探索”功能"
 
 #: templates/feed/explore.php:74
 msgid "Discovering new members, spaces, and posts is part of a higher plan on this community."
-msgstr "发现新成员、空间和动态属于本社区更高级套餐的功能。"
+msgstr "发现新成员、空间和动态属于本社区更高级方案的功能。"
 
 #. translators: 1: the member count phrase, 2: the space count phrase, 3: the post count phrase.
 #: templates/feed/explore.php:162
@@ -25912,7 +25912,7 @@ msgstr "账户与设置"
 
 #: templates/profile/edit.php:427
 msgid "This section is not part of your current plan."
-msgstr "此部分不属于您当前的套餐。"
+msgstr "此部分不属于您当前的方案。"
 
 #: templates/profile/edit.php:505
 msgid "Remove this entry"
@@ -25924,7 +25924,7 @@ msgstr "选择最能描述您的类型。将即时保存。"
 
 #: templates/profile/view.php:54
 msgid "Only followers can see this profile."
-msgstr "只有关注者可以查看此个人资料。"
+msgstr "只有粉丝可以查看此个人资料。"
 
 #: templates/profile/view.php:56
 msgid "Only connections can see this profile."
@@ -25986,11 +25986,11 @@ msgstr "高级成员筛选"
 
 #: templates/search/results.php:766
 msgid "Membership plan"
-msgstr "会员套餐"
+msgstr "会员方案"
 
 #: templates/search/results.php:768
 msgid "Any plan"
-msgstr "任意套餐"
+msgstr "任意方案"
 
 #: templates/search/results.php:787
 msgid "Member of space"
@@ -26568,7 +26568,7 @@ msgstr "隐藏动态？"
 #: assets/js/admin/activity-bulk.js:59
 msgid "Hide %d post from the feed?"
 msgid_plural "Hide %d posts from the feed?"
-msgstr[0] "将 %d 条动态从动态流中隐藏？"
+msgstr[0] "将 %d 条动态从动态中隐藏？"
 
 #: assets/js/admin/avatar-settings.js:28
 msgid "Select Image"
@@ -27038,12 +27038,12 @@ msgstr "展开导航"
 #: blocks/bn-activity-feed/block.json
 msgctxt "block title"
 msgid "Activity Feed"
-msgstr "动态流"
+msgstr "动态"
 
 #: blocks/bn-activity-feed/block.json
 msgctxt "block description"
 msgid "Displays the community activity feed. Scope to home, profile, space, or explore."
-msgstr "显示社区动态流。可限定为首页、个人资料、空间或探索页面。"
+msgstr "显示社区动态。可限定为首页、个人资料、空间或探索页面。"
 
 #: blocks/bn-activity-feed/block.json blocks/bn-connection-button/block.json
 #: blocks/bn-follow-button/block.json blocks/bn-header-user-menu/block.json

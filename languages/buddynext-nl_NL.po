@@ -345,7 +345,7 @@ msgstr "Communityfeed"
 
 #: includes/Abilities/FeedAbilities.php:32
 msgid "Read the home feed, post, comment, react and bookmark."
-msgstr "Lees de homefeed, plaats posts, reageer, geef reacties en sla bladwijzers op."
+msgstr "Lees de homefeed, plaats berichten, reageer, geef reacties en sla bladwijzers op."
 
 #: includes/Abilities/FeedAbilities.php:36
 msgid "Community notifications"
@@ -357,7 +357,7 @@ msgstr "Lees meldingen en markeer ze als gelezen."
 
 #: includes/Abilities/FeedAbilities.php:45
 msgid "The post ID."
-msgstr "De post-ID."
+msgstr "Het bericht-ID."
 
 #: includes/Abilities/FeedAbilities.php:67
 msgid "Read my home feed"
@@ -365,7 +365,7 @@ msgstr "Mijn homefeed lezen"
 
 #: includes/Abilities/FeedAbilities.php:68
 msgid "Returns one page of the current member's home feed, newest first, with only the posts the member may see. Pass next_cursor back as cursor for the next page."
-msgstr "Geeft één pagina van de homefeed van het huidige lid terug, nieuwste eerst, met alleen de posts die het lid mag zien. Geef next_cursor door als cursor voor de volgende pagina."
+msgstr "Geeft één pagina van de homefeed van het huidige lid terug, nieuwste eerst, met alleen de berichten die het lid mag zien. Geef next_cursor door als cursor voor de volgende pagina."
 
 #: includes/Abilities/FeedAbilities.php:87
 msgid "The next_cursor from the previous page."
@@ -373,7 +373,7 @@ msgstr "De next_cursor van de vorige pagina."
 
 #: includes/Abilities/FeedAbilities.php:107
 msgid "Create a post"
-msgstr "Een post maken"
+msgstr "Een bericht maken"
 
 #: includes/Abilities/FeedAbilities.php:108
 msgid "Publishes a text post as the current member, on their profile or in a Space they may post in. The community's posting rules (approval, rate limits, banned words) apply."
@@ -385,39 +385,39 @@ msgstr "Plaats in deze ruimte in plaats van op het profiel."
 
 #: includes/Abilities/FeedAbilities.php:134
 msgid "Edit my post"
-msgstr "Mijn post bewerken"
+msgstr "Mijn bericht bewerken"
 
 #: includes/Abilities/FeedAbilities.php:135
 msgid "Changes the text or audience of a post the current member may edit."
-msgstr "Wijzigt de tekst of het publiek van een post die het huidige lid mag bewerken."
+msgstr "Wijzigt de tekst of het publiek van een bericht die het huidige lid mag bewerken."
 
 #: includes/Abilities/FeedAbilities.php:162
 msgid "Delete my post"
-msgstr "Mijn post verwijderen"
+msgstr "Mijn bericht verwijderen"
 
 #: includes/Abilities/FeedAbilities.php:163
 msgid "Deletes a post the current member may delete, with its comments and reactions."
-msgstr "Verwijdert een post die het huidige lid mag verwijderen, met bijbehorende reacties en emoji-reacties."
+msgstr "Verwijdert een bericht die het huidige lid mag verwijderen, met bijbehorende reacties en emoji-reacties."
 
 #: includes/Abilities/FeedAbilities.php:179
 msgid "The post (or comment) ID."
-msgstr "De ID van de post (of reactie)."
+msgstr "De ID van het bericht (of reactie)."
 
 #: includes/Abilities/FeedAbilities.php:197
 msgid "Read the comments on a post"
-msgstr "De reacties op een post lezen"
+msgstr "De reacties op een bericht lezen"
 
 #: includes/Abilities/FeedAbilities.php:198
 msgid "Returns one page of a post's comments with their replies, as the current user may see them."
-msgstr "Geeft één pagina met reacties op een post terug, met hun antwoorden, zoals de huidige gebruiker ze mag zien."
+msgstr "Geeft één pagina met reacties op een bericht terug, met hun antwoorden, zoals de huidige gebruiker ze mag zien."
 
 #: includes/Abilities/FeedAbilities.php:225
 msgid "Comment on a post"
-msgstr "Reageren op een post"
+msgstr "Reageren op een bericht"
 
 #: includes/Abilities/FeedAbilities.php:226
 msgid "Adds a comment to a post as the current member. Pass parent_id to reply to a comment."
-msgstr "Voegt een reactie toe aan een post als het huidige lid. Geef parent_id mee om op een reactie te antwoorden."
+msgstr "Voegt een reactie toe aan een bericht als het huidige lid. Geef parent_id mee om op een reactie te antwoorden."
 
 #: includes/Abilities/FeedAbilities.php:236
 msgid "The comment being replied to."
@@ -437,7 +437,7 @@ msgstr "De reactie-ID."
 
 #: includes/Abilities/FeedAbilities.php:262
 msgid "React to a post or comment"
-msgstr "Reageren met een emoji op een post of reactie"
+msgstr "Reageren met een emoji op een bericht of reactie"
 
 #: includes/Abilities/FeedAbilities.php:263
 msgid "Toggles the current member's reaction: adds it, switches it to the given reaction, or removes it when the member already reacted with that one. has_reacted tells which."
@@ -449,11 +449,11 @@ msgstr "Een reactietype dat de site heeft ingeschakeld, bijvoorbeeld like."
 
 #: includes/Abilities/FeedAbilities.php:293
 msgid "Bookmark a post"
-msgstr "Een bladwijzer maken voor een post"
+msgstr "Een bladwijzer maken voor een bericht"
 
 #: includes/Abilities/FeedAbilities.php:294
 msgid "Saves a post the current member can see to their bookmarks."
-msgstr "Slaat een post die het huidige lid kan zien op in de bladwijzers."
+msgstr "Slaat een bericht die het huidige lid kan zien op in de bladwijzers."
 
 #: includes/Abilities/FeedAbilities.php:307
 msgid "Remove a bookmark"
@@ -461,7 +461,7 @@ msgstr "Een bladwijzer verwijderen"
 
 #: includes/Abilities/FeedAbilities.php:308
 msgid "Removes a post from the current member's bookmarks."
-msgstr "Verwijdert een post uit de bladwijzers van het huidige lid."
+msgstr "Verwijdert een bericht uit de bladwijzers van het huidige lid."
 
 #: includes/Abilities/FeedAbilities.php:321
 msgid "List my bookmarks"
@@ -469,7 +469,7 @@ msgstr "Mijn bladwijzers tonen"
 
 #: includes/Abilities/FeedAbilities.php:322
 msgid "Returns one page of the current member's bookmarked post IDs, newest first; with expand set to posts, the posts themselves."
-msgstr "Geeft één pagina met post-ID's uit de bladwijzers van het huidige lid terug, nieuwste eerst; met expand ingesteld op posts de posts zelf."
+msgstr "Geeft één pagina met bericht-ID's uit de bladwijzers van het huidige lid terug, nieuwste eerst; met expand ingesteld op berichten de berichten zelf."
 
 #: includes/Abilities/FeedAbilities.php:354
 msgid "List my notifications"
@@ -616,7 +616,7 @@ msgstr "Een lid dempen"
 
 #: includes/Abilities/MemberAbilities.php:285
 msgid "Hides a member's posts from the current user's feed without telling them."
-msgstr "Verbergt de posts van een lid in de feed van de huidige gebruiker zonder dat het lid dit merkt."
+msgstr "Verbergt de berichten van een lid in de feed van de huidige gebruiker zonder dat het lid dit merkt."
 
 #: includes/Abilities/ModerationAbilities.php:32
 msgid "Community moderation"
@@ -668,7 +668,7 @@ msgstr "Gemelde inhoud verwijderen"
 
 #: includes/Abilities/ModerationAbilities.php:124
 msgid "Removes the post or comment a report points at and closes the report."
-msgstr "Verwijdert de post of reactie waar een melding naar verwijst en sluit de melding."
+msgstr "Verwijdert het bericht of reactie waar een melding naar verwijst en sluit de melding."
 
 #: includes/Abilities/ModerationAbilities.php:137
 msgid "Suspend a member"
@@ -720,7 +720,7 @@ msgstr "Het communityoverzicht lezen"
 
 #: includes/Abilities/ModerationAbilities.php:232
 msgid "Returns the numbers on the Community Admin overview: members (total, new today), active Spaces, posts today and yesterday, open and urgent reports, pending join requests."
-msgstr "Geeft de cijfers van het overzicht van Community Admin terug: leden (totaal, nieuw vandaag), actieve ruimtes, posts vandaag en gisteren, openstaande en urgente meldingen, openstaande deelnameverzoeken."
+msgstr "Geeft de cijfers van het overzicht van Community Admin terug: leden (totaal, nieuw vandaag), actieve ruimtes, berichten vandaag en gisteren, openstaande en urgente meldingen, openstaande deelnameverzoeken."
 
 #: includes/Abilities/SpaceAbilities.php:29 includes/Admin/Spaces.php:159
 msgid "Community Spaces"
@@ -1302,7 +1302,7 @@ msgstr "(geen tekst)"
 #: templates/parts/search-result-section-posts.php:145
 #: assets/js/shell/extras.js:273
 msgid "Post"
-msgstr "Post"
+msgstr "Bericht"
 
 #: includes/Admin/ActivityAdmin.php:748
 #: includes/Bridges/WPMediaVerseBridge.php:877
@@ -2188,7 +2188,7 @@ msgstr "Bekijk wat er is geplaatst"
 
 #: includes/Admin/EmailEditor.php:226
 msgid "Hi {{user_name}},\n\n{{actor_name}} posted in a space you belong to on <strong>{{site_name}}</strong>.\n\n{{notification_message}}\n\n<a href=\"{{action_url}}\">Read the post →</a>"
-msgstr "Hallo {{user_name}},\n\n{{actor_name}} heeft iets geplaatst in een ruimte waar je lid van bent op <strong>{{site_name}}</strong>.\n\n{{notification_message}}\n\n<a href=\"{{action_url}}\">Lees de post →</a>"
+msgstr "Hallo {{user_name}},\n\n{{actor_name}} heeft iets geplaatst in een ruimte waar je lid van bent op <strong>{{site_name}}</strong>.\n\n{{notification_message}}\n\n<a href=\"{{action_url}}\">Lees het bericht →</a>"
 
 #: includes/Admin/EmailEditor.php:229
 msgid "Space role changed"
@@ -2307,7 +2307,7 @@ msgstr "Wanneer een bericht dat ter beoordeling is vastgehouden, wordt goedgekeu
 
 #: includes/Admin/EmailEditor.php:283
 msgid "Your post on {{site_name}} is now live"
-msgstr "Je post op {{site_name}} staat nu online"
+msgstr "Je bericht op {{site_name}} staat nu online"
 
 #: includes/Admin/EmailEditor.php:284
 msgid "It passed review"
@@ -2315,7 +2315,7 @@ msgstr "Hij is goedgekeurd"
 
 #: includes/Admin/EmailEditor.php:285
 msgid "Hi {{user_name}},\n\nYour post on <strong>{{site_name}}</strong> has been approved and is now visible to the community.\n\n<a href=\"{{action_url}}\">View your post →</a>"
-msgstr "Hallo {{user_name}},\n\nJe post op <strong>{{site_name}}</strong> is goedgekeurd en is nu zichtbaar voor de community.\n\n<a href=\"{{action_url}}\">Bekijk je post →</a>"
+msgstr "Hallo {{user_name}},\n\nJe bericht op <strong>{{site_name}}</strong> is goedgekeurd en is nu zichtbaar voor de community.\n\n<a href=\"{{action_url}}\">Bekijk je bericht →</a>"
 
 #: includes/Admin/EmailEditor.php:288
 #: includes/Notifications/NotificationMessageService.php:827
@@ -2329,15 +2329,15 @@ msgstr "Wanneer een bericht dat ter beoordeling is vastgehouden, wordt afgewezen
 
 #: includes/Admin/EmailEditor.php:291
 msgid "About your recent post on {{site_name}}"
-msgstr "Over je recente post op {{site_name}}"
+msgstr "Over je recente bericht op {{site_name}}"
 
 #: includes/Admin/EmailEditor.php:292
 msgid "Your post was not published"
-msgstr "Je post is niet geplaatst"
+msgstr "Je bericht is niet geplaatst"
 
 #: includes/Admin/EmailEditor.php:293
 msgid "Hi {{user_name}},\n\nYour recent post on <strong>{{site_name}}</strong> was not approved for publication.\n\n{{notification_message}}\n\n<a href=\"{{action_url}}\">Review our guidelines →</a>"
-msgstr "Hallo {{user_name}},\n\nJe recente post op <strong>{{site_name}}</strong> is niet goedgekeurd voor publicatie.\n\n{{notification_message}}\n\n<a href=\"{{action_url}}\">Bekijk onze richtlijnen →</a>"
+msgstr "Hallo {{user_name}},\n\nJe recente bericht op <strong>{{site_name}}</strong> is niet goedgekeurd voor publicatie.\n\n{{notification_message}}\n\n<a href=\"{{action_url}}\">Bekijk onze richtlijnen →</a>"
 
 #: includes/Admin/EmailEditor.php:296 includes/Admin/EmailLog.php:201
 #: includes/Core/AssetService.php:2102
@@ -2357,7 +2357,7 @@ msgstr "Inhoud van jou is verwijderd van {{site_name}}"
 
 #: includes/Admin/EmailEditor.php:300
 msgid "A moderator removed one of your posts"
-msgstr "Een moderator heeft een van je posts verwijderd"
+msgstr "Een moderator heeft een van je berichten verwijderd"
 
 #: includes/Admin/EmailEditor.php:301
 msgid "Hi {{user_name}},\n\nA moderator has removed content you posted on <strong>{{site_name}}</strong>.\n\n{{notification_message}}\n\n<a href=\"{{action_url}}\">Review our guidelines →</a>"
@@ -5182,7 +5182,7 @@ msgstr "Groep maken"
 
 #: includes/Admin/ModerationQueue.php:78
 msgid "Posts held for approval. Approve them to publish, or reject to remove."
-msgstr "Posts die op goedkeuring wachten. Keur ze goed om te publiceren, of wijs ze af om ze te verwijderen."
+msgstr "Berichten die op goedkeuring wachten. Keur ze goed om te publiceren, of wijs ze af om ze te verwijderen."
 
 #: includes/Admin/ModerationQueue.php:87 templates/community-admin.php:353
 #: templates/community-admin.php:929 templates/spaces/moderation.php:216
@@ -5288,7 +5288,7 @@ msgstr "Berichten die wachten op goedkeuring"
 
 #: includes/Admin/ModerationQueue.php:389
 msgid "Posts are not held for approval"
-msgstr "Posts worden niet vastgehouden voor goedkeuring"
+msgstr "Berichten worden niet vastgehouden voor goedkeuring"
 
 #: includes/Admin/ModerationQueue.php:390
 msgid "Nothing waiting"
@@ -5296,11 +5296,11 @@ msgstr "Niets in afwachting"
 
 #: includes/Admin/ModerationQueue.php:392
 msgid "Posts go live as soon as they are written. Reported content is handled under Reports."
-msgstr "Posts gaan live zodra ze zijn geschreven. Gemelde inhoud wordt afgehandeld onder Meldingen."
+msgstr "Berichten gaan live zodra ze zijn geschreven. Gemelde inhoud wordt afgehandeld onder Meldingen."
 
 #: includes/Admin/ModerationQueue.php:393
 msgid "All held posts have been reviewed."
-msgstr "Alle vastgehouden posts zijn beoordeeld."
+msgstr "Alle vastgehouden berichten zijn beoordeeld."
 
 #: includes/Admin/ModerationQueue.php:403
 msgid "Held"
@@ -5723,11 +5723,11 @@ msgstr "Profielvelden en bio"
 
 #: includes/Admin/NavManager.php:802
 msgid "The member's scheduled posts (shown to them only)"
-msgstr "De geplande posts van het lid (alleen voor hem of haar zichtbaar)"
+msgstr "De geplande berichten van het lid (alleen voor hem of haar zichtbaar)"
 
 #: includes/Admin/NavManager.php:803
 msgid "The member's posts awaiting review (shown to them only)"
-msgstr "De posts van het lid die op beoordeling wachten (alleen voor hem of haar zichtbaar)"
+msgstr "De berichten van het lid die op beoordeling wachten (alleen voor hem of haar zichtbaar)"
 
 #: includes/Admin/NavManager.php:804
 msgid "The member's own documents (shown to them only)"
@@ -7688,7 +7688,7 @@ msgstr "Na aanmelding"
 
 #: includes/Admin/Settings.php:2203
 msgid "Where members go after logging in: a page on your site, for example /spaces/, or a full address. Leave empty for the activity feed. A member who was sent to log in from a specific page, such as a Space, a post or a profile, goes back to that page instead; from the home page or a main directory they come here."
-msgstr "Waar leden naartoe gaan na het inloggen: een pagina op je site, bijvoorbeeld /spaces/, of een volledig adres. Laat leeg voor de activiteitenfeed. Een lid dat vanaf een specifieke pagina, zoals een ruimte, een post of een profiel, naar het inloggen is gestuurd, gaat in plaats daarvan terug naar die pagina; vanaf de homepage of een hoofdgids komen ze hier."
+msgstr "Waar leden naartoe gaan na het inloggen: een pagina op je site, bijvoorbeeld /spaces/, of een volledig adres. Laat leeg voor de activiteitenfeed. Een lid dat vanaf een specifieke pagina, zoals een ruimte, een bericht of een profiel, naar het inloggen is gestuurd, gaat in plaats daarvan terug naar die pagina; vanaf de homepage of een hoofdgids komen ze hier."
 
 #: includes/Admin/Settings.php:2212
 msgid "After logout"
@@ -7704,7 +7704,7 @@ msgstr "Na onboarding"
 
 #: includes/Admin/Settings.php:2223
 msgid "Where new members go after onboarding: a page on your site, for example /spaces/, or a full address. Leave empty for the activity feed. A member who signed up from a specific page, such as a Space, a post or a profile, goes back to that page instead; from the home page or a main directory they come here. A pending Space invite comes first."
-msgstr "Waar nieuwe leden naartoe gaan na de onboarding: een pagina op je site, bijvoorbeeld /spaces/, of een volledig adres. Laat leeg voor de activiteitenfeed. Een lid dat zich vanaf een specifieke pagina heeft aangemeld, zoals een ruimte, een post of een profiel, gaat in plaats daarvan terug naar die pagina; vanaf de homepage of een hoofdgids komen ze hier. Een openstaande ruimte-uitnodiging gaat voor."
+msgstr "Waar nieuwe leden naartoe gaan na de onboarding: een pagina op je site, bijvoorbeeld /spaces/, of een volledig adres. Laat leeg voor de activiteitenfeed. Een lid dat zich vanaf een specifieke pagina heeft aangemeld, zoals een ruimte, een bericht of een profiel, gaat in plaats daarvan terug naar die pagina; vanaf de homepage of een hoofdgids komen ze hier. Een openstaande ruimte-uitnodiging gaat voor."
 
 #: includes/Admin/Settings.php:2230 includes/Admin/Settings.php:2239
 #: includes/Admin/Settings.php:3248
@@ -9416,13 +9416,13 @@ msgstr "Alle BuddyNext-gegevens verwijderen wanneer de plugin wordt verwijderd"
 
 #: includes/Admin/ToolsTab.php:559
 msgid "Default is off: a delete keeps your spaces, posts, members and settings so a reinstall restores everything. When on, deleting BuddyNext removes every community table, setting and member preference, and the pages BuddyNext created (Activity, Members, Spaces and the other community pages). BuddyNext Pro follows the same choice when you delete it. Financial records (invoices and subscriptions) are always kept."
-msgstr "Standaard uit: bij verwijderen blijven je ruimtes, posts, leden en instellingen behouden, zodat een herinstallatie alles herstelt. Indien aan, verwijdert het verwijderen van BuddyNext elke communitytabel, instelling en ledenvoorkeur, en de pagina's die BuddyNext heeft gemaakt (Activiteit, Leden, Ruimtes en de andere communitypagina's). BuddyNext Pro volgt dezelfde keuze wanneer je het verwijdert. Financiële gegevens (facturen en abonnementen) blijven altijd bewaard."
+msgstr "Standaard uit: bij verwijderen blijven je ruimtes, berichten, leden en instellingen behouden, zodat een herinstallatie alles herstelt. Indien aan, verwijdert het verwijderen van BuddyNext elke communitytabel, instelling en ledenvoorkeur, en de pagina's die BuddyNext heeft gemaakt (Activiteit, Leden, Ruimtes en de andere communitypagina's). BuddyNext Pro volgt dezelfde keuze wanneer je het verwijdert. Financiële gegevens (facturen en abonnementen) blijven altijd bewaard."
 
 #. translators: %s: the site's uploads folder path, e.g. wp-content/uploads
 #: includes/Admin/ToolsTab.php:565
 #, php-format
 msgid "Uploaded files are never deleted: avatars and covers stay in %s (the bn-avatars, bn-covers, bn-space-avatars and bn-space-covers folders) and photos shared in posts stay where they were uploaded (the Media Library, or MediaVerse when it handles your media), so you can remove them yourself."
-msgstr "Geüploade bestanden worden nooit verwijderd: avatars en omslagen blijven in %s (de mappen bn-avatars, bn-covers, bn-space-avatars en bn-space-covers) en foto's die in posts zijn gedeeld blijven waar ze zijn geüpload (de mediabibliotheek, of MediaVerse als die je media beheert), zodat je ze zelf kunt verwijderen."
+msgstr "Geüploade bestanden worden nooit verwijderd: avatars en omslagen blijven in %s (de mappen bn-avatars, bn-covers, bn-space-avatars en bn-space-covers) en foto's die in berichten zijn gedeeld blijven waar ze zijn geüpload (de mediabibliotheek, of MediaVerse als die je media beheert), zodat je ze zelf kunt verwijderen."
 
 #: includes/Admin/ToolsTab.php:570
 msgid "This cannot be undone. Take a database backup before you delete the plugin with this on."
@@ -9440,7 +9440,7 @@ msgstr "Typ %s om gegevensverwijdering in te schakelen"
 
 #: includes/Admin/ToolsTab.php:590
 msgid "Deleting BuddyNext will then permanently remove your members' community data (profiles, follows, connections, preferences), every space, post, comment and reaction, all BuddyNext settings, and the community pages BuddyNext created. Kept: uploaded files (avatars, covers and post photos) and financial records (invoices and subscriptions)."
-msgstr "Het verwijderen van BuddyNext wist dan permanent de communitygegevens van je leden (profielen, volgers, connecties, voorkeuren), elke ruimte, post, reactie en emoji-reactie, alle BuddyNext-instellingen en de communitypagina's die BuddyNext heeft gemaakt. Bewaard blijven: geüploade bestanden (avatars, omslagen en postfoto's) en financiële gegevens (facturen en abonnementen)."
+msgstr "Het verwijderen van BuddyNext wist dan permanent de communitygegevens van je leden (profielen, volgers, connecties, voorkeuren), elke ruimte, bericht, reactie en emoji-reactie, alle BuddyNext-instellingen en de communitypagina's die BuddyNext heeft gemaakt. Bewaard blijven: geüploade bestanden (avatars, omslagen en postfoto's) en financiële gegevens (facturen en abonnementen)."
 
 #: includes/Admin/ToolsTab.php:591
 msgid "Delete all community data on uninstall?"
@@ -10731,7 +10731,7 @@ msgstr "Deze discussie volgt zijn Ruimte. Wijzig in de instellingen van de Ruimt
 #: includes/Bridges/JetonomyBridge.php:3236
 #, php-format
 msgid "This discussion follows its Space and cannot be opened up here. Update Jetonomy to %s or newer."
-msgstr "Deze discussie volgt haar Space en kan hier niet worden geopend. Werk Jetonomy bij naar %s of nieuwer."
+msgstr "Deze discussie volgt haar Ruimte en kan hier niet worden geopend. Werk Jetonomy bij naar %s of nieuwer."
 
 #: includes/Bridges/JetonomyBridge.php:3277
 msgid "This cannot be posted because it contains content that is not allowed in this community."
@@ -11903,7 +11903,7 @@ msgstr "Kies een einddatum voor de poll in de toekomst."
 
 #: includes/Core/AssetService.php:1349 includes/Feed/PostService.php:5593
 msgid "The poll would end before the post is published. Pick a later end time or an earlier publish time."
-msgstr "De poll zou eindigen voordat de post wordt gepubliceerd. Kies een latere einddatum of een eerdere publicatiedatum."
+msgstr "De poll zou eindigen voordat het bericht wordt gepubliceerd. Kies een latere einddatum of een eerdere publicatiedatum."
 
 #: includes/Core/AssetService.php:1350
 msgid "Saving draft…"
@@ -12604,11 +12604,11 @@ msgstr "Je ziet de berichten ervan niet meer en kun later weer lid worden."
 
 #: includes/Core/AssetService.php:1649
 msgid "You will lose access to its posts, and you will need a new invitation to come back."
-msgstr "Je verliest de toegang tot de posts en je hebt een nieuwe uitnodiging nodig om terug te komen."
+msgstr "Je verliest de toegang tot de berichten en je hebt een nieuwe uitnodiging nodig om terug te komen."
 
 #: includes/Core/AssetService.php:1650
 msgid "You will lose access to its posts, and you will have to ask to join again and be approved."
-msgstr "Je verliest de toegang tot de posts en moet opnieuw vragen om deel te nemen en worden goedgekeurd."
+msgstr "Je verliest de toegang tot de berichten en moet opnieuw vragen om deel te nemen en worden goedgekeurd."
 
 #: includes/Core/AssetService.php:1651
 msgid "You will also lose your moderator role here, and it is not restored if you join again."
@@ -12870,7 +12870,7 @@ msgstr "dit lid"
 
 #: includes/Core/AssetService.php:1773
 msgid "You will not see each other’s posts, comments, reactions or profile, and they cannot message, invite or notify you. You can unblock them later from their profile."
-msgstr "Jullie zien elkaars posts, reacties, emoji-reacties en profiel niet meer, en ze kunnen je geen berichten sturen, uitnodigen of meldingen sturen. Je kunt ze later deblokkeren vanaf hun profiel."
+msgstr "Jullie zien elkaars berichten, reacties, emoji-reacties en profiel niet meer, en ze kunnen je geen berichten sturen, uitnodigen of meldingen sturen. Je kunt ze later deblokkeren vanaf hun profiel."
 
 #. translators: %s: member display name.
 #: includes/Core/AssetService.php:1778
@@ -14347,7 +14347,7 @@ msgstr "BuddyNext-achtergrondtaken draaien niet"
 
 #: includes/Core/CronScheduler.php:343
 msgid "Some BuddyNext background tasks have been waiting for more than an hour. A working site runs them within minutes. Until they run, email digests are not sent and large updates (re-indexing search, changes to a whole space) are not finished. New posts are still searchable straight away."
-msgstr "Sommige BuddyNext-achtergrondtaken wachten al meer dan een uur. Een werkende site voert ze binnen enkele minuten uit. Totdat ze draaien worden er geen e-maildigests verstuurd en zijn grote updates (zoekindex opnieuw opbouwen, wijzigingen aan een hele ruimte) niet afgerond. Nieuwe posts zijn nog steeds meteen doorzoekbaar."
+msgstr "Sommige BuddyNext-achtergrondtaken wachten al meer dan een uur. Een werkende site voert ze binnen enkele minuten uit. Totdat ze draaien worden er geen e-maildigests verstuurd en zijn grote updates (zoekindex opnieuw opbouwen, wijzigingen aan een hele ruimte) niet afgerond. Nieuwe berichten zijn nog steeds meteen doorzoekbaar."
 
 #: includes/Core/CronScheduler.php:344
 msgid "The usual cause is that WordPress cannot start its own background requests: WP-Cron is turned off without a server cron job, or the host or a firewall blocks the site from calling itself. Ask your host to add a server cron job that runs wp-cron.php every minute, and check the loopback request result on this screen."
@@ -14491,7 +14491,7 @@ msgstr "Installeerbare app (PWA)"
 
 #: includes/Core/FeatureRegistry.php:518
 msgid "Let members install the community as an app on their phone or computer. Without a connection it shows an offline notice."
-msgstr "Laat leden de community als app op hun telefoon of computer installeren. Zonder verbinding wordt een offline-melding getoond."
+msgstr "Laat leden de community als app op hun telefoon of computer installeren. Zonder connectie wordt een offline-melding getoond."
 
 #: includes/Core/FeatureRegistry.php:521
 msgid "Scheduled posts"
@@ -14667,47 +14667,47 @@ msgstr "{{actor_name}} heeft je genoemd op {{site_name}}"
 
 #: includes/Core/Installer.php:3940
 msgid "Someone mentioned you in a post"
-msgstr "Iemand heeft je genoemd in een post"
+msgstr "Iemand heeft je genoemd in een bericht"
 
 #: includes/Core/Installer.php:3941
 msgid "<p>Hi {{user_name}},</p><p><strong>{{actor_name}}</strong> mentioned you on {{site_name}}. <a href=\"{{action_url}}\">See the post.</a></p><p><a href=\"{{unsubscribe_url}}\">Unsubscribe</a></p>"
-msgstr "<p>Hallo {{user_name}},</p><p><strong>{{actor_name}}</strong> heeft je genoemd op {{site_name}}. <a href=\"{{action_url}}\">Bekijk de post.</a></p><p><a href=\"{{unsubscribe_url}}\">Afmelden</a></p>"
+msgstr "<p>Hallo {{user_name}},</p><p><strong>{{actor_name}}</strong> heeft je genoemd op {{site_name}}. <a href=\"{{action_url}}\">Bekijk het bericht.</a></p><p><a href=\"{{unsubscribe_url}}\">Afmelden</a></p>"
 
 #: includes/Core/Installer.php:3945
 msgid "Someone reacted to your post on {{site_name}}"
-msgstr "Iemand heeft gereageerd op je post op {{site_name}}"
+msgstr "Iemand heeft gereageerd op je bericht op {{site_name}}"
 
 #: includes/Core/Installer.php:3946
 msgid "New reaction on your post"
-msgstr "Nieuwe reactie op je post"
+msgstr "Nieuwe reactie op je bericht"
 
 #: includes/Core/Installer.php:3947
 msgid "<p>Hi {{user_name}},</p><p>Your post received a reaction on {{site_name}}. <a href=\"{{action_url}}\">See the reactions.</a></p><p><a href=\"{{unsubscribe_url}}\">Unsubscribe</a></p>"
-msgstr "<p>Hallo {{user_name}},</p><p>Je post heeft een reactie gekregen op {{site_name}}. <a href=\"{{action_url}}\">Bekijk de reacties.</a></p><p><a href=\"{{unsubscribe_url}}\">Afmelden</a></p>"
+msgstr "<p>Hallo {{user_name}},</p><p>Je bericht heeft een reactie gekregen op {{site_name}}. <a href=\"{{action_url}}\">Bekijk de reacties.</a></p><p><a href=\"{{unsubscribe_url}}\">Afmelden</a></p>"
 
 #: includes/Core/Installer.php:3951
 msgid "{{actor_name}} commented on your post on {{site_name}}"
-msgstr "{{actor_name}} heeft gereageerd op je post op {{site_name}}"
+msgstr "{{actor_name}} heeft gereageerd op je bericht op {{site_name}}"
 
 #: includes/Core/Installer.php:3952
 msgid "Someone commented on your post"
-msgstr "Iemand heeft op je post gereageerd"
+msgstr "Iemand heeft op je bericht gereageerd"
 
 #: includes/Core/Installer.php:3953
 msgid "<p>Hi {{user_name}},</p><p><strong>{{actor_name}}</strong> commented on your post on {{site_name}}. <a href=\"{{action_url}}\">View the comment.</a></p><p><a href=\"{{unsubscribe_url}}\">Unsubscribe</a></p>"
-msgstr "<p>Hallo {{user_name}},</p><p><strong>{{actor_name}}</strong> heeft gereageerd op je post op {{site_name}}. <a href=\"{{action_url}}\">Bekijk de reactie.</a></p><p><a href=\"{{unsubscribe_url}}\">Afmelden</a></p>"
+msgstr "<p>Hallo {{user_name}},</p><p><strong>{{actor_name}}</strong> heeft gereageerd op je bericht op {{site_name}}. <a href=\"{{action_url}}\">Bekijk de reactie.</a></p><p><a href=\"{{unsubscribe_url}}\">Afmelden</a></p>"
 
 #: includes/Core/Installer.php:3957
 msgid "{{actor_name}} shared your post on {{site_name}}"
-msgstr "{{actor_name}} heeft je post gedeeld op {{site_name}}"
+msgstr "{{actor_name}} heeft je bericht gedeeld op {{site_name}}"
 
 #: includes/Core/Installer.php:3958
 msgid "Someone shared your post"
-msgstr "Iemand heeft je post gedeeld"
+msgstr "Iemand heeft je bericht gedeeld"
 
 #: includes/Core/Installer.php:3959
 msgid "<p>Hi {{user_name}},</p><p><strong>{{actor_name}}</strong> shared your post on {{site_name}}. <a href=\"{{action_url}}\">View the share.</a></p><p><a href=\"{{unsubscribe_url}}\">Unsubscribe</a></p>"
-msgstr "<p>Hallo {{user_name}},</p><p><strong>{{actor_name}}</strong> heeft je post gedeeld op {{site_name}}. <a href=\"{{action_url}}\">Bekijk het gedeelde bericht.</a></p><p><a href=\"{{unsubscribe_url}}\">Afmelden</a></p>"
+msgstr "<p>Hallo {{user_name}},</p><p><strong>{{actor_name}}</strong> heeft je bericht gedeeld op {{site_name}}. <a href=\"{{action_url}}\">Bekijk het gedeelde bericht.</a></p><p><a href=\"{{unsubscribe_url}}\">Afmelden</a></p>"
 
 #: includes/Core/Installer.php:3963
 msgid "{{actor_name}} invited you to join {{space_name}}"
@@ -14931,7 +14931,7 @@ msgstr "Gemeld lid bekijken"
 
 #: includes/Core/ObjectLabels.php:433
 msgid "View reported post"
-msgstr "Gemelde post bekijken"
+msgstr "Gemelde bericht bekijken"
 
 #: includes/Core/ObjectLabels.php:435
 msgid "View reported comment"
@@ -15044,7 +15044,7 @@ msgstr "Deze persoon blokkeren zal:"
 
 #: includes/Core/PageRouter.php:2315
 msgid "Hide their posts, comments, reactions and profile from you, and yours from them."
-msgstr "Verberg hun posts, reacties, emoji-reacties en profiel voor jou, en die van jou voor hen."
+msgstr "Verberg hun berichten, reacties, emoji-reacties en profiel voor jou, en die van jou voor hen."
 
 #: includes/Core/PageRouter.php:2316
 msgid "Stop them following, messaging, inviting or notifying you."
@@ -15219,7 +15219,7 @@ msgstr "wbcomdesigns.com heeft plugin-updates voor BuddyNext op deze site niet g
 #: includes/Core/PresetActivation.php:342
 #, php-format
 msgid "BuddyNext could not reach wbcomdesigns.com to authorise plugin updates (%s). Updates will not download until this succeeds. If this host blocks outgoing connections, allow requests to wbcomdesigns.com, then retry."
-msgstr "BuddyNext kon wbcomdesigns.com niet bereiken om plugin-updates te autoriseren (%s). Updates worden niet gedownload zolang dit niet lukt. Als je server uitgaande verbindingen blokkeert, sta dan verzoeken naar wbcomdesigns.com toe en probeer het opnieuw."
+msgstr "BuddyNext kon wbcomdesigns.com niet bereiken om plugin-updates te autoriseren (%s). Updates worden niet gedownload zolang dit niet lukt. Als je server uitgaande connecties blokkeert, sta dan verzoeken naar wbcomdesigns.com toe en probeer het opnieuw."
 
 #: includes/Core/PresetActivation.php:350
 msgid "Retry activation now"
@@ -15584,7 +15584,7 @@ msgstr "Bericht niet gevonden."
 
 #: includes/Feed/PostService.php:261
 msgid "This kind of post is published by its own plugin and cannot be created here."
-msgstr "Dit soort post wordt door zijn eigen plugin gepubliceerd en kan hier niet worden gemaakt."
+msgstr "Dit soort bericht wordt door zijn eigen plugin gepubliceerd en kan hier niet worden gemaakt."
 
 #: includes/Feed/PostService.php:274
 msgid "That document could not be attached."
@@ -16080,7 +16080,7 @@ msgstr "Nog geen reacties."
 
 #: includes/Media/MediaAssets.php:114
 msgid "View all comments on the post"
-msgstr "Alle reacties op de post bekijken"
+msgstr "Alle reacties op het bericht bekijken"
 
 #: includes/Media/MediaAssets.php:115
 msgid "Log in to react and comment."
@@ -16134,7 +16134,7 @@ msgstr "Het gaat naar de prullenbak en wordt niet meer op deze site getoond. Een
 #: includes/Media/MediaAssets.php:143
 #: templates/partials/media-upload-composer.php:65
 msgid "A post with no other media is hidden too, and comes back with its text and comments if this is restored."
-msgstr "Een post zonder andere media wordt ook verborgen en komt met tekst en reacties terug als dit wordt hersteld."
+msgstr "Een bericht zonder andere media wordt ook verborgen en komt met tekst en reacties terug als dit wordt hersteld."
 
 #: includes/Media/MediaAssets.php:147
 msgid "Media deleted"
@@ -17134,8 +17134,8 @@ msgstr "Je verzoek om lid te worden van %s is afgewezen."
 #, php-format
 msgid "%1$s posted %2$d new post in %3$s."
 msgid_plural "%1$s posted %2$d new posts in %3$s."
-msgstr[0] "%1$s heeft %2$d nieuwe post geplaatst in %3$s."
-msgstr[1] "%1$s heeft %2$d nieuwe posts geplaatst in %3$s."
+msgstr[0] "%1$s heeft %2$d nieuwe bericht geplaatst in %3$s."
+msgstr[1] "%1$s heeft %2$d nieuwe berichten geplaatst in %3$s."
 
 #. translators: 1: actor display name, 2: space name.
 #: includes/Notifications/NotificationMessageService.php:338
@@ -18188,7 +18188,7 @@ msgstr "Alles is ingesteld. Open je dashboard om leden uit te nodigen, of bekijk
 #: includes/Onboarding/SetupWizard.php:1564
 #, php-format
 msgid "Sample content added: %1$d members, %2$d spaces, %3$d posts. Remove it anytime from Tools → Demo Content."
-msgstr "Voorbeeldinhoud toegevoegd: %1$d leden, %2$d ruimtes, %3$d posts. Verwijder het op elk moment via Tools → Demo Content."
+msgstr "Voorbeeldinhoud toegevoegd: %1$d leden, %2$d ruimtes, %3$d berichten. Verwijder het op elk moment via Tools → Demo Content."
 
 #: includes/Onboarding/SetupWizard.php:1573
 msgid "New community feeling empty? Add sample members, spaces, and posts to visualise the layout. You can remove it cleanly later from Tools."
@@ -18244,7 +18244,7 @@ msgstr "Onbekende actie: \"%s\"."
 
 #: includes/Outbound/AccessWebhookController.php:541
 msgid "Send \"plan\" with the plan's slug."
-msgstr "Stuur \"plan\" mee met de slug van het plan."
+msgstr "Stuur \"plan\" mee met de slug van het abonnement."
 
 #: includes/Outbound/AccessWebhookController.php:544
 msgid "extend_plan needs \"expires_at\", the new end date."
@@ -18995,7 +18995,7 @@ msgstr "Je bent offline"
 
 #: includes/PWA/PwaService.php:397
 msgid "This page is not available without a connection. Your community is waiting once you are back online."
-msgstr "Deze pagina is niet beschikbaar zonder verbinding. Je community wacht op je zodra je weer online bent."
+msgstr "Deze pagina is niet beschikbaar zonder connectie. Je community wacht op je zodra je weer online bent."
 
 #: includes/PWA/PwaService.php:399
 msgid "Go to the community"
@@ -19027,7 +19027,7 @@ msgstr "Leden hebben het afgelopen uur gepost, maar niemand is als online geregi
 
 #: includes/Realtime/PresenceService.php:157
 msgid "The usual cause is a page cache that serves saved pages to signed-in members, or a security rule that blocks the BuddyNext REST API. Ask your host to skip page caching for signed-in visitors and to allow requests to /wp-json/buddynext/v1/. Posts made only from a mobile app can also show this, because an app does not open site pages."
-msgstr "De gebruikelijke oorzaak is een paginacache die opgeslagen pagina's aan ingelogde leden toont, of een beveiligingsregel die de BuddyNext REST API blokkeert. Vraag je host paginacaching over te slaan voor ingelogde bezoekers en verzoeken naar /wp-json/buddynext/v1/ toe te staan. Posts die alleen vanuit een mobiele app zijn gemaakt kunnen dit ook veroorzaken, omdat een app geen sitepagina's opent."
+msgstr "De gebruikelijke oorzaak is een paginacache die opgeslagen pagina's aan ingelogde leden toont, of een beveiligingsregel die de BuddyNext REST API blokkeert. Vraag je host paginacaching over te slaan voor ingelogde bezoekers en verzoeken naar /wp-json/buddynext/v1/ toe te staan. Berichten die alleen vanuit een mobiele app zijn gemaakt kunnen dit ook veroorzaken, omdat een app geen sitepagina's opent."
 
 #. translators: %s: comma-separated list of unrecognised parameter names.
 #: includes/REST/BaseRestController.php:154
@@ -19313,7 +19313,7 @@ msgstr "Dit lid kon niet worden beperkt. Probeer het opnieuw."
 
 #: includes/SocialGraph/ConnectionController.php:47
 msgid "Optional message included with the connection request (capped at 280 characters)."
-msgstr "Optioneel bericht bij het verbindingsverzoek (maximaal 280 tekens)."
+msgstr "Optioneel bericht bij het connectieverzoek (maximaal 280 tekens)."
 
 #: includes/SocialGraph/ConnectionController.php:282
 msgid "You cannot connect with this member."
@@ -19325,7 +19325,7 @@ msgstr "Je kunt geen connectie maken met jezelf."
 
 #: includes/SocialGraph/ConnectionService.php:95
 msgid "This member does not accept connection requests from you."
-msgstr "Dit lid accepteert geen verbindingsverzoeken van jou."
+msgstr "Dit lid accepteert geen connectieverzoeken van jou."
 
 #: includes/SocialGraph/ConnectionService.php:201
 msgid "This member declined your connection request. You can try again later."
@@ -19334,11 +19334,11 @@ msgstr "Dit lid heeft je verbindingsverzoek geweigerd. Je kunt het later opnieuw
 #: includes/SocialGraph/ConnectionService.php:228
 #: includes/SocialGraph/ConnectionService.php:271
 msgid "The connection request could not be saved. Try again."
-msgstr "Het verbindingsverzoek kon niet worden opgeslagen. Probeer het opnieuw."
+msgstr "Het connectieverzoek kon niet worden opgeslagen. Probeer het opnieuw."
 
 #: includes/SocialGraph/ConnectionService.php:243
 msgid "A connection request already exists for this pair."
-msgstr "Er bestaat al een verbindingsverzoek voor deze twee leden."
+msgstr "Er bestaat al een connectieverzoek voor deze twee leden."
 
 #. translators: %s: the maximum number of connections.
 #: includes/SocialGraph/ConnectionService.php:315
@@ -19350,7 +19350,7 @@ msgstr "Deze connectie kan niet worden geaccepteerd: een van de twee leden heeft
 #: includes/SocialGraph/ConnectionService.php:401
 #: includes/SocialGraph/ConnectionService.php:430
 msgid "No pending connection request was found."
-msgstr "Er is geen openstaand verbindingsverzoek gevonden."
+msgstr "Er is geen openstaand connectieverzoek gevonden."
 
 #: includes/SocialGraph/ConnectionService.php:472
 #: includes/SocialGraph/ConnectionService.php:492
@@ -20257,7 +20257,7 @@ msgstr "de app"
 
 #: templates/auth/connect-app.php:47
 msgid "This connection link is not valid"
-msgstr "Deze verbindingslink is niet geldig"
+msgstr "Deze connectielink is niet geldig"
 
 #: templates/auth/connect-app.php:49
 msgid "The link that opened this page did not come from an app this site recognises. Go back to the app and try connecting again."
@@ -20671,7 +20671,7 @@ msgstr "Neem contact op met support"
 
 #: templates/blocks/activity-feed.php:57
 msgid "This member's posts are private."
-msgstr "De posts van dit lid zijn privé."
+msgstr "De berichten van dit lid zijn privé."
 
 #: templates/blocks/activity-feed.php:57
 #: templates/parts/space-feed-panel.php:369
@@ -20706,19 +20706,19 @@ msgstr "geplaatst in %s"
 
 #: templates/blocks/connection-button.php:102
 msgid "Accept connection request"
-msgstr "Verbindingsverzoek accepteren"
+msgstr "Connectieverzoek accepteren"
 
 #: templates/blocks/connection-button.php:114
 msgid "Decline connection request"
-msgstr "Verbindingsverzoek weigeren"
+msgstr "Connectieverzoek weigeren"
 
 #: templates/blocks/connection-button.php:145
 msgid "Cancel connection request"
-msgstr "Verbindingsverzoek annuleren"
+msgstr "Connectieverzoek annuleren"
 
 #: templates/blocks/connection-button.php:161
 msgid "Send connection request"
-msgstr "Verbindingsverzoek versturen"
+msgstr "Connectieverzoek versturen"
 
 #: templates/blocks/follow-button.php:84
 msgid "Unfollow member"
@@ -21882,7 +21882,7 @@ msgstr[1] "%d actieve strikes"
 
 #: templates/moderation/account-status.php:243
 msgid "Community guideline strike"
-msgstr "Strike gemeenschapsrichtlijnen"
+msgstr "Strike communityrichtlijnen"
 
 #. translators: %d: number of warnings.
 #: templates/moderation/account-status.php:262
@@ -21894,7 +21894,7 @@ msgstr[1] "%d waarschuwingen"
 
 #: templates/moderation/account-status.php:276
 msgid "Community guideline warning"
-msgstr "Waarschuwing gemeenschapsrichtlijnen"
+msgstr "Waarschuwing communityrichtlijnen"
 
 #: templates/moderation/account-status.php:292
 msgid "Your appeals"
@@ -22145,7 +22145,7 @@ msgstr "Wat wil je delen"
 #: templates/partials/composer.php:220
 msgctxt "composer mode tab"
 msgid "Post"
-msgstr "Post"
+msgstr "Bericht"
 
 #: templates/partials/composer.php:357
 msgid "Post content"
@@ -22288,7 +22288,7 @@ msgstr "Plaatsen in"
 
 #: templates/partials/composer.php:723
 msgid "Who can see this post"
-msgstr "Wie kan deze post zien"
+msgstr "Wie kan dit bericht zien"
 
 #: templates/partials/composer.php:735
 msgid "Visible to everyone."
@@ -23517,8 +23517,8 @@ msgstr "Volg #%s"
 msgctxt "Count label for the number of posts"
 msgid "Post"
 msgid_plural "Posts"
-msgstr[0] "Post"
-msgstr[1] "Posts"
+msgstr[0] "Bericht"
+msgstr[1] "Berichten"
 
 #: templates/parts/hashtag-hero.php:169
 #: templates/parts/hashtag-sidebar-about.php:94
@@ -24182,7 +24182,7 @@ msgstr "Openstaande volgverzoeken"
 
 #: templates/parts/profile/people-panel.php:78
 msgid "Connection requests"
-msgstr "Verbindingsverzoeken"
+msgstr "Connectieverzoeken"
 
 #: templates/parts/profile/people-panel.php:79 templates/spaces/admin.php:136
 msgid "Pending requests"
@@ -24636,7 +24636,7 @@ msgstr "Wie mijn profiel kan zien"
 
 #: templates/parts/settings-privacy-fields.php:136
 msgid "Controls who can open your profile page. Your name and photo can still appear in the Members directory, in search and on posts you share. Use Private account to limit your posts."
-msgstr "Bepaalt wie je profielpagina kan openen. Je naam en foto kunnen nog steeds verschijnen in de ledengids, in zoekresultaten en bij posts die je deelt. Gebruik Privéaccount om je posts te beperken."
+msgstr "Bepaalt wie je profielpagina kan openen. Je naam en foto kunnen nog steeds verschijnen in de ledengids, in zoekresultaten en bij berichten die je deelt. Gebruik Privéaccount om je berichten te beperken."
 
 #: templates/parts/settings-privacy-fields.php:137
 msgid "Who can follow me"
@@ -24652,7 +24652,7 @@ msgstr "Wie mij mag melden met een @vermelding"
 
 #: templates/parts/settings-privacy-fields.php:139
 msgid "Choose whose @mentions in posts and comments send you a notification. Anyone can still type your name, and it still links to your profile."
-msgstr "Kies van wie @vermeldingen in posts en reacties je een melding sturen. Iedereen kan nog steeds je naam typen en die verwijst nog steeds naar je profiel."
+msgstr "Kies van wie @vermeldingen in berichten en reacties je een melding sturen. Iedereen kan nog steeds je naam typen en die verwijst nog steeds naar je profiel."
 
 #: templates/parts/settings-privacy-fields.php:140
 msgid "Private account"
@@ -25152,7 +25152,7 @@ msgstr "Er is niets geplaatst voordat deze ruimte werd gearchiveerd."
 
 #: templates/parts/space-feed-panel.php:372
 msgid "Be the first to post in this space."
-msgstr "Wees de eerste die in deze ruimte post."
+msgstr "Wees de eerste die in deze ruimte bericht."
 
 #: templates/parts/space-feed-panel.php:377
 msgid "Space feed"
@@ -26824,8 +26824,8 @@ msgstr "Installatie mislukt: netwerkfout."
 #: assets/js/admin/spaces.js:38
 msgid "Delete %d space with its posts and member list? This cannot be undone."
 msgid_plural "Delete %d spaces with their posts and member lists? This cannot be undone."
-msgstr[0] "%d ruimte met bijbehorende posts en ledenlijst verwijderen? Dit kan niet ongedaan worden gemaakt."
-msgstr[1] "%d ruimtes met bijbehorende posts en ledenlijsten verwijderen? Dit kan niet ongedaan worden gemaakt."
+msgstr[0] "%d ruimte met bijbehorende berichten en ledenlijst verwijderen? Dit kan niet ongedaan worden gemaakt."
+msgstr[1] "%d ruimtes met bijbehorende berichten en ledenlijsten verwijderen? Dit kan niet ongedaan worden gemaakt."
 
 #: assets/js/admin/spaces.js:315
 msgid "Saved."
@@ -27439,7 +27439,7 @@ msgstr "Berichtencomposer"
 #: blocks/bn-post-composer/block.json
 msgctxt "block description"
 msgid "Post creation box: what's on your mind."
-msgstr "Vak voor het maken van een post: waar denk je aan."
+msgstr "Vak voor het maken van een bericht: waar denk je aan."
 
 #: blocks/bn-post-composer/block.json
 msgctxt "block keyword"

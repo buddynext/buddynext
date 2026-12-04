@@ -102,11 +102,11 @@ msgstr "Aspetto di integrazione \"%s\" sconosciuto. Valori previsti: nav, feed o
 
 #: bootstrap.php:1255
 msgid "Next-generation community for WordPress."
-msgstr "Comunità di nuova generazione per WordPress."
+msgstr "Community di nuova generazione per WordPress."
 
 #: bootstrap.php:1256
 msgid "Join the conversation, build real connections, and grow in a community that is truly yours."
-msgstr "Partecipa alla conversazione, costruisci vere connessioni e cresci in una comunità che è veramente tua."
+msgstr "Partecipa alla conversazione, costruisci vere connessioni e cresci in una community che è veramente tua."
 
 #: bootstrap.php:1258
 msgid "Free forever. No credit card required."
@@ -724,7 +724,7 @@ msgstr "Restituisce i numeri della panoramica di Community Admin: membri (totale
 
 #: includes/Abilities/SpaceAbilities.php:29 includes/Admin/Spaces.php:159
 msgid "Community Spaces"
-msgstr "Spazi della comunità"
+msgstr "Spazi della community"
 
 #: includes/Abilities/SpaceAbilities.php:30
 msgid "Find, join and leave Spaces, and manage the members of Spaces you run."
@@ -1016,7 +1016,7 @@ msgstr "Contenuto"
 #: templates/parts/search-result-section-spaces.php:147 assets/js/blocks.js:417
 #: assets/js/shell/extras.js:275
 msgid "Space"
-msgstr "Space"
+msgstr "Spazio"
 
 #: includes/Admin/ActivityAdmin.php:266 includes/Admin/ActivityAdmin.php:326
 #: includes/Admin/AdminHub.php:90
@@ -1614,7 +1614,7 @@ msgstr "Persone"
 #: includes/Spaces/SpaceLinkService.php:335
 #: templates/parts/hashtag-sidebar-about.php:86
 msgid "Community"
-msgstr "Comunità"
+msgstr "Community"
 
 #: includes/Admin/AdminHub.php:2047
 msgid "Messaging"
@@ -1806,7 +1806,7 @@ msgstr "Spazio: %s"
 #: includes/Admin/AnnouncementsAdmin.php:165
 #, php-format
 msgid "Space #%d"
-msgstr "Space #%d"
+msgstr "Spazio #%d"
 
 #: includes/Admin/AnnouncementsAdmin.php:175 includes/Admin/Spaces.php:546
 #: includes/Admin/Spaces.php:735
@@ -1878,7 +1878,7 @@ msgstr "Logo"
 
 #: includes/Admin/AppearanceTab.php:88
 msgid "Shown at the top of the navigation rail. A wide PNG/SVG around 160×40 works best. Leave empty to show the community name instead."
-msgstr "Visualizzato in cima alla barra di navigazione. Una immagine PNG/SVG ampia di circa 160×40 funziona meglio. Lascia vuoto per mostrare il nome della comunità."
+msgstr "Visualizzato in cima alla barra di navigazione. Una immagine PNG/SVG ampia di circa 160×40 funziona meglio. Lascia vuoto per mostrare il nome della community."
 
 #: includes/Admin/AppearanceTab.php:92
 msgid "Logo image"
@@ -1898,7 +1898,7 @@ msgstr "Colore del brand"
 
 #: includes/Admin/AppearanceTab.php:113
 msgid "Your community accent: used for buttons, links, active tabs, and badges across every member-facing screen. Click the swatch to pick, or paste a hex code."
-msgstr "Il colore di accento della community: viene usato per pulsanti, link, schede attive e distintivi in tutte le schermate visibili ai membri. Fai clic sul campione per sceglierlo, oppure incolla un codice esadecimale."
+msgstr "Il colore di accento della community: viene usato per pulsanti, link, schede attive e badge in tutte le schermate visibili ai membri. Fai clic sul campione per sceglierlo, oppure incolla un codice esadecimale."
 
 #: includes/Admin/AppearanceTab.php:120 includes/Admin/AppearanceTab.php:134
 msgid "Default theme"
@@ -2106,7 +2106,7 @@ msgstr "Invito a spazio"
 
 #: includes/Admin/EmailEditor.php:191
 msgid "When invited to join a space"
-msgstr "Quando sei invitato a unirti a uno Space"
+msgstr "Quando sei invitato a unirti a uno Spazio"
 
 #: includes/Admin/EmailEditor.php:195
 msgid "Space join requested"
@@ -2114,7 +2114,7 @@ msgstr "Richiesta di iscrizione allo spazio"
 
 #: includes/Admin/EmailEditor.php:196
 msgid "When a member requests to join your space"
-msgstr "Quando un membro richiede di unirti al tuo Space"
+msgstr "Quando un membro richiede di unirti al tuo Spazio"
 
 #: includes/Admin/EmailEditor.php:200
 #: includes/Notifications/NotificationMessageService.php:722
@@ -2125,7 +2125,7 @@ msgstr "Richiesta di spazio approvata"
 
 #: includes/Admin/EmailEditor.php:201
 msgid "When a space join request is approved"
-msgstr "Quando una richiesta di partecipazione a Space è stata approvata"
+msgstr "Quando una richiesta di partecipazione a Spazio è stata approvata"
 
 #: includes/Admin/EmailEditor.php:205 includes/Admin/Settings.php:4017
 msgid "Space joined"
@@ -2432,7 +2432,7 @@ msgstr "Digest giornaliero"
 
 #: includes/Admin/EmailEditor.php:342
 msgid "Daily summary of community activity"
-msgstr "Riepilogo giornaliero dell'attività della comunità"
+msgstr "Riepilogo giornaliero dell'attività della community"
 
 #: includes/Admin/EmailEditor.php:346 includes/Admin/EmailLog.php:205
 #: includes/Notifications/NotificationMessageService.php:852
@@ -2442,7 +2442,7 @@ msgstr "Digest settimanale"
 
 #: includes/Admin/EmailEditor.php:347
 msgid "Weekly summary of community activity"
-msgstr "Riepilogo settimanale dell'attività della comunità"
+msgstr "Riepilogo settimanale dell'attività della community"
 
 #: includes/Admin/EmailEditor.php:351 includes/Core/CoreHubs.php:83
 msgid "Onboarding"
@@ -2918,7 +2918,7 @@ msgstr "Impostazioni predefinite di identità, messaggi e scoperta."
 #: includes/Admin/GetStartedScreen.php:234
 #: includes/Onboarding/SetupWizard.php:1605
 msgid "View your community"
-msgstr "Visualizza la tua comunità"
+msgstr "Visualizza la tua community"
 
 #: includes/Admin/GetStartedScreen.php:235
 msgid "Open the live site your members see."
@@ -2930,11 +2930,11 @@ msgstr "Approfondimenti"
 
 #: includes/Admin/Insights.php:45
 msgid "At-a-glance community metrics, computed from your own data."
-msgstr "Metriche della comunità a colpo d'occhio, calcolate dai tuoi dati."
+msgstr "Metriche della community a colpo d'occhio, calcolate dai tuoi dati."
 
 #: includes/Admin/Insights.php:53
 msgid "BuddyNext community"
-msgstr "Comunità BuddyNext"
+msgstr "Community BuddyNext"
 
 #: includes/Admin/Insights.php:69
 msgid "At a glance"
@@ -5630,7 +5630,7 @@ msgstr "Pagine & URL"
 
 #: includes/Admin/NavManager.php:116
 msgid "Set the URL for each community hub. Hubs are virtual routes by default; optionally back one with a WordPress page."
-msgstr "Imposta l'URL per ogni hub della comunità. Gli hub sono route virtuali per impostazione predefinita; facoltativamente supporta uno con una pagina WordPress."
+msgstr "Imposta l'URL per ogni hub della community. Gli hub sono route virtuali per impostazione predefinita; facoltativamente supporta uno con una pagina WordPress."
 
 #: includes/Admin/NavManager.php:169
 msgid "Pages & URLs saved."
@@ -5646,7 +5646,7 @@ msgstr "Gli slug URL sono stati salvati, ma non è stato possibile creare una nu
 
 #: includes/Admin/NavManager.php:184
 msgid "Community hubs"
-msgstr "Hub della comunità"
+msgstr "Hub della community"
 
 #: includes/Admin/NavManager.php:187
 msgid "Each hub is reachable at your site URL plus its slug. Changing a slug changes the address, and links to the old address redirect to the new one while the hub has a WordPress page. Hubs are virtual routes: assign a WordPress page if you want a page-builder layout, a real menu entry, page-level SEO, or old links kept after a rename."
@@ -5837,11 +5837,11 @@ msgstr "Connessioni reciproche"
 
 #: includes/Admin/NavManager.php:999
 msgid "Posts and activity inside this space"
-msgstr "Post e attività all'interno di questo Space"
+msgstr "Post e attività all'interno di questo Spazio"
 
 #: includes/Admin/NavManager.php:1007
 msgid "Members of this space"
-msgstr "Membri di questo Space"
+msgstr "Membri di questo Spazio"
 
 #: includes/Admin/NavManager.php:1017 includes/Nav/Providers/SpaceNav.php:248
 #: includes/Sidebar/Providers/SpaceSidebarProvider.php:197
@@ -5854,7 +5854,7 @@ msgstr "Spazi annidati in questo spazio"
 
 #: includes/Admin/NavManager.php:1028
 msgid "Media shared inside this space"
-msgstr "Media condiviso all'interno di questo Space"
+msgstr "Media condiviso all'interno di questo Spazio"
 
 #: includes/Admin/NavManager.php:1033 includes/Core/PageRouter.php:1398
 #: includes/Nav/Providers/ProfileNav.php:188
@@ -5865,7 +5865,7 @@ msgstr "Informazioni"
 
 #: includes/Admin/NavManager.php:1036
 msgid "Space description and details"
-msgstr "Descrizione e dettagli di Space"
+msgstr "Descrizione e dettagli di Spazio"
 
 #: includes/Admin/NavManager.php:1111
 msgid "Header account dropdown link"
@@ -5879,7 +5879,7 @@ msgstr "Feed principale (eredita la pagina di navigazione principale)"
 #: templates/settings/notifications.php:473 templates/spaces/directory.php:698
 #: templates/spaces/invite-invalid.php:27
 msgid "Browse spaces"
-msgstr "Sfoglia i Space"
+msgstr "Sfoglia gli spazi"
 
 #: includes/Admin/NavManager.php:1151
 msgid "Centre compose button: fixed slot, always shown."
@@ -5933,7 +5933,7 @@ msgstr "- Pagine profilo dei membri"
 
 #: includes/Admin/NavManager.php:1254 includes/Admin/NavManager.php:1342
 msgid "Space Tabs"
-msgstr "— Pagine di dettaglio Space"
+msgstr "— Pagine di dettaglio Spazio"
 
 #: includes/Admin/NavManager.php:1254
 msgid "- Space detail pages"
@@ -6300,7 +6300,7 @@ msgstr "Classifica dei punti della community."
 
 #: includes/Admin/NavManager.php:2575
 msgid "Main community feed"
-msgstr "Feed principale della comunità"
+msgstr "Feed principale della community"
 
 #: includes/Admin/NavManager.php:2580 includes/Core/PageRouter.php:1354
 #: includes/Core/Plugin.php:966 includes/Core/SurfaceMeta.php:140
@@ -6314,11 +6314,11 @@ msgstr "Scopri i post di tutta la community"
 
 #: includes/Admin/NavManager.php:2596
 msgid "Browse and manage spaces"
-msgstr "Sfoglia e gestisci i Space"
+msgstr "Sfoglia e gestisci gli spazi"
 
 #: includes/Admin/NavManager.php:2601 templates/shell/rail.php:211
 msgid "My spaces"
-msgstr "I miei space"
+msgstr "I miei spazio"
 
 #: includes/Admin/NavManager.php:2604
 msgid "Expandable list of the member's own spaces. It always sits under Spaces, so its position here does not move it. Hide it to keep the rail short."
@@ -6431,19 +6431,19 @@ msgstr "Pubblica annunci per tutta la community"
 
 #: includes/Admin/RolesTab.php:59
 msgid "Create spaces"
-msgstr "Crea uno Space"
+msgstr "Crea uno Spazio"
 
 #: includes/Admin/RolesTab.php:60
 msgid "Join spaces"
-msgstr "Unisciti ai Space"
+msgstr "Unisciti ai Spazio"
 
 #: includes/Admin/RolesTab.php:61
 msgid "Post in spaces"
-msgstr "Pubblica nei Space"
+msgstr "Pubblica nei Spazio"
 
 #: includes/Admin/RolesTab.php:62
 msgid "Moderate spaces"
-msgstr "Moderare i Space"
+msgstr "Moderare gli spazi"
 
 #: includes/Admin/RolesTab.php:65
 msgid "Follow members"
@@ -6511,7 +6511,7 @@ msgstr "Permessi dei ruoli salvati."
 
 #: includes/Admin/RolesTab.php:160
 msgid "Choose the minimum community role required for each action. Roles are ranked Member → Moderator → Admin; a higher role inherits everything below it. Site administrators always have full access."
-msgstr "Scegli il ruolo minimo della comunità richiesto per ogni azione. I ruoli sono classificati Membro → Moderatore → Admin; un ruolo più alto eredita tutto ciò che è al di sotto. Gli amministratori del sito hanno sempre accesso completo."
+msgstr "Scegli il ruolo minimo della community richiesto per ogni azione. I ruoli sono classificati Membro → Moderatore → Admin; un ruolo più alto eredita tutto ciò che è al di sotto. Gli amministratori del sito hanno sempre accesso completo."
 
 #: includes/Admin/RolesTab.php:169
 msgid "Minimum role"
@@ -6648,11 +6648,11 @@ msgstr "Consenti a BuddyNext di raccogliere dati di utilizzo anonimi."
 
 #: includes/Admin/Settings.php:544
 msgid "Recommended settings applied. Your community is ready to go."
-msgstr "Impostazioni consigliate applicate. La tua comunità è pronta."
+msgstr "Impostazioni consigliate applicate. La tua community è pronta."
 
 #: includes/Admin/Settings.php:555
 msgid "Recommended for new communities"
-msgstr "Consigliato per le nuove comunità"
+msgstr "Consigliato per le nuove community"
 
 #: includes/Admin/Settings.php:557
 msgid "Turn on the full community experience in one click: public discovery, direct messaging, polls, reactions, shares, bookmarks, link previews, emoji, default notifications, and baseline spam protection. You can fine-tune everything afterwards."
@@ -6668,7 +6668,7 @@ msgstr "Feed delle attività: post, sondaggi, reazioni, commenti, condivisioni, 
 
 #: includes/Admin/Settings.php:585
 msgid "Spaces, member directory, profiles, full-text search"
-msgstr "Space, directory dei membri, profili, ricerca full-text"
+msgstr "Spazio, directory dei membri, profili, ricerca full-text"
 
 #: includes/Admin/Settings.php:586
 msgid "1:1 direct messages (via MediaVerse)"
@@ -6712,7 +6712,7 @@ msgstr "Moderazione avanzata: regole su parole chiave/link, IA, azioni di gruppo
 
 #: includes/Admin/Settings.php:596
 msgid "Site + per-space analytics with CSV export"
-msgstr "Analitiche del sito e per Space con esportazione CSV"
+msgstr "Analitiche del sito e per Spazio con esportazione CSV"
 
 #: includes/Admin/Settings.php:597
 msgid "Private/gated spaces, post approval, paywall, membership plans"
@@ -6748,7 +6748,7 @@ msgstr "Identità del marchio, impostazioni predefinite di scoperta e baseline d
 
 #: includes/Admin/Settings.php:651
 msgid "Pick which features your community uses. Core features always run."
-msgstr "Scegli quali funzionalità usa la tua comunità. Le funzionalità principali funzionano sempre."
+msgstr "Scegli quali funzionalità usa la tua community. Le funzionalità principali funzionano sempre."
 
 #: includes/Admin/Settings.php:652
 msgid "Control who can sign up and how new accounts are verified."
@@ -6760,7 +6760,7 @@ msgstr "Seguire, connettere e bloccare: le relazioni che alimentano il feed."
 
 #: includes/Admin/Settings.php:654
 msgid "Defaults for the Spaces module: who can create, how deep they nest."
-msgstr "Impostazioni predefinite per il modulo Space: chi può creare, quanto in profondità possono nidificare."
+msgstr "Impostazioni predefinite per il modulo Spazio: chi può creare, quanto in profondità possono nidificare."
 
 #: includes/Admin/Settings.php:655
 msgid "In-app + email notification rules and the events that trigger them."
@@ -6768,7 +6768,7 @@ msgstr "Regole di notifica in-app e email e gli eventi che le attivano."
 
 #: includes/Admin/Settings.php:656
 msgid "Sender identity and delivery configuration for outgoing community email."
-msgstr "Configurazione dell'identità e della consegna del mittente per la posta in uscita della comunità."
+msgstr "Configurazione dell'identità e della consegna del mittente per la posta in uscita della community."
 
 #: includes/Admin/Settings.php:657
 msgid "Site-wide moderation toggles: reporting, auto-hide thresholds, mod roles."
@@ -6784,7 +6784,7 @@ msgstr "Conservazione dei dati, esportazione e controlli della privacy dei membr
 
 #: includes/Admin/Settings.php:660
 msgid "Push community events to external services in real time."
-msgstr "Invia eventi della comunità a servizi esterni in tempo reale."
+msgstr "Invia eventi della community a servizi esterni in tempo reale."
 
 #. translators: %s: the administrator's own IP address.
 #: includes/Admin/Settings.php:811
@@ -6932,7 +6932,7 @@ msgstr "Identità della community"
 
 #: includes/Admin/Settings.php:1049 includes/Onboarding/SetupWizard.php:933
 msgid "Community name"
-msgstr "Nome della comunità"
+msgstr "Nome della community"
 
 #: includes/Admin/Settings.php:1050
 msgid "Displayed in the site header, emails, and browser title."
@@ -6944,7 +6944,7 @@ msgstr "Descrizione della community"
 
 #: includes/Admin/Settings.php:1060
 msgid "Short description shown on the community landing page and in meta tags."
-msgstr "Breve descrizione mostrata nella pagina di destinazione della comunità e nei meta tag."
+msgstr "Breve descrizione mostrata nella pagina di destinazione della community e nei meta tag."
 
 #: includes/Admin/Settings.php:1067
 msgid "Discovery"
@@ -7000,15 +7000,15 @@ msgstr "Quante schede di membri per riga su desktop. Un valore fisso limita la r
 
 #: includes/Admin/Settings.php:1152
 msgid "Space directory columns (desktop)"
-msgstr "Colonne della directory di Space (desktop)"
+msgstr "Colonne della directory di Spazio (desktop)"
 
 #: includes/Admin/Settings.php:1156
 msgid "How many space cards per row on desktop in the Spaces directory. A fixed value caps the row and still steps down on tablet and mobile; Auto fits as many as the width allows."
-msgstr "Quante schede di Space per riga su desktop nella directory di Spaces. Un valore fisso limita la riga e si riduce su tablet e mobile; Automatico adatta il numero di colonne alla larghezza disponibile."
+msgstr "Quante schede di Spazio per riga su desktop nella directory di Spazi. Un valore fisso limita la riga e si riduce su tablet e mobile; Automatico adatta il numero di colonne alla larghezza disponibile."
 
 #: includes/Admin/Settings.php:1163 templates/shell/hub-shell.php:125
 msgid "Community menu"
-msgstr "Menu della Comunità"
+msgstr "Menu della Community"
 
 #: includes/Admin/Settings.php:1169
 msgid "Community navigation (theme menu, rail and mobile bar)"
@@ -7024,7 +7024,7 @@ msgstr "Mostra la barra laterale su desktop"
 
 #: includes/Admin/Settings.php:1180
 msgid "The left navigation rail on desktop hub pages. Turn off to hide the desktop rail while keeping the mobile bottom bar. Only applies when community navigation (above) is on."
-msgstr "La barra di navigazione a sinistra sulle pagine dell'hub desktop. Disattiva questa opzione per nascondere la barra desktop mantenendo la barra mobile inferiore. Si applica solo quando la navigazione della comunità (sopra) è attiva."
+msgstr "La barra di navigazione a sinistra sulle pagine dell'hub desktop. Disattiva questa opzione per nascondere la barra desktop mantenendo la barra mobile inferiore. Si applica solo quando la navigazione della community (sopra) è attiva."
 
 #: includes/Admin/Settings.php:1187
 msgid "Show the mobile bottom tab bar"
@@ -7032,7 +7032,7 @@ msgstr "Mostra la barra di schede inferiore su mobile"
 
 #: includes/Admin/Settings.php:1189
 msgid "The bottom navigation bar on mobile hub pages. Turn off to hide the mobile bar while keeping the desktop rail. Only applies when community navigation (above) is on."
-msgstr "La barra di navigazione inferiore sulle pagine dell'hub mobile. Disattiva questa opzione per nascondere la barra mobile mantenendo la barra desktop. Si applica solo quando la navigazione della comunità (sopra) è attiva."
+msgstr "La barra di navigazione inferiore sulle pagine dell'hub mobile. Disattiva questa opzione per nascondere la barra mobile mantenendo la barra desktop. Si applica solo quando la navigazione della community (sopra) è attiva."
 
 #: includes/Admin/Settings.php:1206 includes/Core/PageRouter.php:1313
 #: assets/js/blocks.js:529
@@ -7138,7 +7138,7 @@ msgstr "Impostato in MediaVerse: %s. I membri possono scegliere questa opzione o
 
 #: includes/Admin/Settings.php:1385
 msgid "Who can create spaces"
-msgstr "Chi può creare Space"
+msgstr "Chi può creare Spazio"
 
 #: includes/Admin/Settings.php:1386
 msgid "Set under Members > Roles & Capabilities."
@@ -7166,7 +7166,7 @@ msgstr "Limita il numero di spazi che un membro può creare"
 
 #: includes/Admin/Settings.php:1461
 msgid "Max spaces per member"
-msgstr "Max Space per membro"
+msgstr "Max Spazio per membro"
 
 #: includes/Admin/Settings.php:1463
 msgid "Maximum number of spaces a single member can create. Admins are exempt."
@@ -7174,11 +7174,11 @@ msgstr "Numero massimo di spazi che un singolo membro può creare. Gli amministr
 
 #: includes/Admin/Settings.php:1470
 msgid "Allow sub-spaces"
-msgstr "Consenti sub-Space"
+msgstr "Consenti sub-Spazio"
 
 #: includes/Admin/Settings.php:1473
 msgid "Let space owners create spaces nested inside their own. Turn off to keep every space top-level."
-msgstr "Permetti ai proprietari di Space di creare Space nidificati all'interno dei loro. Disattiva questa opzione per mantenere ogni Space di livello superiore."
+msgstr "Permetti ai proprietari di Spazio di creare Spazio nidificati all'interno dei loro. Disattiva questa opzione per mantenere ogni Spazio di livello superiore."
 
 #: includes/Admin/Settings.php:1481
 msgid "Cap sub-spaces per space"
@@ -7186,7 +7186,7 @@ msgstr "Limita i sottospazi per spazio"
 
 #: includes/Admin/Settings.php:1482
 msgid "Max sub-spaces per space"
-msgstr "Max sub-Space per Space"
+msgstr "Max sub-Spazio per Spazio"
 
 #: includes/Admin/Settings.php:1484
 msgid "Maximum number of sub-spaces a space owner can create inside their space. Applies only while Allow sub-spaces is on."
@@ -7194,23 +7194,23 @@ msgstr "Numero massimo di sottospazi che il proprietario di uno spazio può crea
 
 #: includes/Admin/Settings.php:1491
 msgid "New-space defaults"
-msgstr "Impostazioni predefinite di Space"
+msgstr "Impostazioni predefinite di Spazio"
 
 #: includes/Admin/Settings.php:1497
 msgid "Default visibility for new spaces"
-msgstr "Visibilità predefinita per i nuovi Space"
+msgstr "Visibilità predefinita per i nuovi Spazio"
 
 #: includes/Admin/Settings.php:1506
 msgid "The visibility a space starts with when created. Owners can still change it per space."
-msgstr "La visibilità con cui uno Space inizia al momento della creazione. I proprietari possono comunque cambiarla per ogni Space."
+msgstr "La visibilità con cui uno Spazio inizia al momento della creazione. I proprietari possono comunque cambiarla per ogni Spazio."
 
 #: includes/Admin/Settings.php:1513
 msgid "Default category for new spaces"
-msgstr "Categoria predefinita per i nuovi Space"
+msgstr "Categoria predefinita per i nuovi Spazio"
 
 #: includes/Admin/Settings.php:1526
 msgid "New spaces without a chosen category are filed here. Manage the list under Spaces → Directory → Categories."
-msgstr "I nuovi Space senza una categoria scelta vengono archiviati qui. Gestisci l'elenco in Space → Directory → Categorie."
+msgstr "I nuovi Spazio senza una categoria scelta vengono archiviati qui. Gestisci l'elenco in Spazio → Directory → Categorie."
 
 #: includes/Admin/Settings.php:1560
 msgid "Auto-moderation thresholds"
@@ -7392,7 +7392,7 @@ msgstr "Notifica i membri per impostazione predefinita quando vengono menzionati
 #: includes/Admin/Settings.php:1785
 #: includes/Notifications/NotificationMessageService.php:707
 msgid "New space member"
-msgstr "Nuovo membro di Space"
+msgstr "Nuovo membro di Spazio"
 
 #: includes/Admin/Settings.php:1787
 msgid "Notify space owners by default when someone joins their space."
@@ -7436,7 +7436,7 @@ msgstr "Nome del mittente"
 
 #: includes/Admin/Settings.php:1878
 msgid "Display name shown in the \"From:\" field of all community emails. Defaults to your site name."
-msgstr "Nome visualizzato nel campo \"Da:\" di tutte le email della comunità. Per impostazione predefinita è il nome del tuo sito."
+msgstr "Nome visualizzato nel campo \"Da:\" di tutte le email della community. Per impostazione predefinita è il nome del tuo sito."
 
 #: includes/Admin/Settings.php:1886
 msgid "From address"
@@ -7452,7 +7452,7 @@ msgstr "Indirizzo di risposta"
 
 #: includes/Admin/Settings.php:1899
 msgid "Optional. If set, replies to community emails go here instead of the From address. Applied to every BuddyNext email."
-msgstr "Opzionale. Se impostato, le risposte alle email della comunità vanno qui invece che all'indirizzo del mittente. Applicato a ogni email di BuddyNext."
+msgstr "Opzionale. Se impostato, le risposte alle email della community vanno qui invece che all'indirizzo del mittente. Applicato a ogni email di BuddyNext."
 
 #: includes/Admin/Settings.php:1906
 msgid "Email footer"
@@ -7519,7 +7519,7 @@ msgstr "Modalità di registrazione"
 
 #: includes/Admin/Settings.php:1990 includes/Admin/Settings.php:2937
 msgid "Controls who can create a new account on your community."
-msgstr "Controlla chi può creare un nuovo account nella tua comunità."
+msgstr "Controlla chi può creare un nuovo account nella tua community."
 
 #: includes/Admin/Settings.php:1998 includes/Admin/Settings.php:3002
 #: includes/Onboarding/SetupWizard.php:1037
@@ -7765,7 +7765,7 @@ msgstr "Impostazioni di BuddyNext"
 
 #: includes/Admin/Settings.php:2578
 msgid "Configure your community platform"
-msgstr "Configura la tua piattaforma di comunità"
+msgstr "Configura la tua piattaforma di community"
 
 #: includes/Admin/Settings.php:2606 includes/Onboarding/SetupWizard.php:165
 msgid "Registration"
@@ -7785,7 +7785,7 @@ msgstr "Core (sempre attivo)"
 
 #: includes/Admin/Settings.php:2727
 msgid "Community features"
-msgstr "Funzioni della Comunità"
+msgstr "Funzioni della Community"
 
 #: includes/Admin/Settings.php:2728
 msgid "Power-user integrations"
@@ -8064,7 +8064,7 @@ msgstr "Parte della famiglia Wbcom"
 
 #: includes/Admin/Settings.php:3453
 msgid "BuddyNext is the community engine of the Wbcom stack: gamification, discussions, courses, messaging, listings, jobs, and more. Every plugin works on its own, and you can add any of them below in one click. The family keeps growing, so check back for new releases."
-msgstr "BuddyNext è il motore della comunità dello stack Wbcom: gamificazione, discussioni, corsi, messaggi, annunci, lavori e altro. Ogni plugin funziona in modo indipendente e puoi aggiungere uno qualsiasi di loro qui sotto con un clic. La famiglia continua a crescere, quindi torna a trovarci per i nuovi rilasci."
+msgstr "BuddyNext è il motore della community dello stack Wbcom: gamificazione, discussioni, corsi, messaggi, annunci, lavori e altro. Ogni plugin funziona in modo indipendente e puoi aggiungere uno qualsiasi di loro qui sotto con un clic. La famiglia continua a crescere, quindi torna a trovarci per i nuovi rilasci."
 
 #: includes/Admin/Settings.php:3456
 msgid "Explore the full Wbcom family"
@@ -9032,7 +9032,7 @@ msgstr[1] "Eliminare questi spazi?"
 #: includes/Admin/Spaces.php:1083
 #: templates/partials/space-delete-confirm-modal.php:57
 msgid "This permanently deletes the space, all of its posts, and all member relationships. This cannot be undone."
-msgstr "Ciò elimina permanentemente lo Space, tutti i suoi post e tutte le relazioni dei membri. Questa operazione non può essere annullata."
+msgstr "Ciò elimina permanentemente lo Spazio, tutti i suoi post e tutte le relazioni dei membri. Questa operazione non può essere annullata."
 
 #: includes/Admin/Spaces.php:1084
 msgid "A big space disappears at once and is cleared away in the background, which can take a few minutes. Not sure? Close this and use Archive instead: it keeps everything and makes the space read-only."
@@ -9290,7 +9290,7 @@ msgstr "Ripara i contatori"
 
 #: includes/Admin/ToolsTab.php:369
 msgid "Recompute cached counts that can drift after imports or manual database changes. Safe to run any time; may take a moment on large communities."
-msgstr "Ricalcola i conteggi memorizzati nella cache che possono variare dopo le importazioni o i cambiamenti manuali del database. Sicuro da eseguire in qualsiasi momento; potrebbe richiedere un momento su comunità di grandi dimensioni."
+msgstr "Ricalcola i conteggi memorizzati nella cache che possono variare dopo le importazioni o i cambiamenti manuali del database. Sicuro da eseguire in qualsiasi momento; potrebbe richiedere un momento su community di grandi dimensioni."
 
 #: includes/Admin/ToolsTab.php:373
 msgid "Recount space members"
@@ -9495,7 +9495,7 @@ msgstr "Cache svuotata."
 
 #: includes/Admin/ToolsTab.php:1080
 msgid "Search index rebuild started. It runs in the background and may take a few minutes on large communities."
-msgstr "Ricompilazione dell'indice di ricerca avviata. Viene eseguita in background e potrebbe richiedere alcuni minuti su comunità di grandi dimensioni."
+msgstr "Ricompilazione dell'indice di ricerca avviata. Viene eseguita in background e potrebbe richiedere alcuni minuti su community di grandi dimensioni."
 
 #: includes/Admin/ToolsTab.php:1082
 msgid "Processed a batch of background tasks. Large backlogs clear over several runs."
@@ -9746,7 +9746,7 @@ msgstr "La tua password è stata ripristinata. Ora puoi accedere."
 
 #: includes/Auth/AuthController.php:2086 includes/Auth/AuthController.php:2130
 msgid "Email verification is not enabled on this community."
-msgstr "La verifica dell'email non è abilitata su questa comunità."
+msgstr "La verifica dell'email non è abilitata su questa community."
 
 #: includes/Auth/AuthController.php:2101
 msgid "Verification email sent."
@@ -10044,7 +10044,7 @@ msgstr "Benvenuto a %s"
 #: includes/Auth/RegistrationEmailListener.php:155
 #, php-format
 msgid "Welcome aboard, %1$s! Your account at %2$s is ready. Jump in, complete your profile, and start connecting with the community: %3$s"
-msgstr "Benvenuto a bordo, %1$s! Il tuo account su %2$s è pronto. Entra, completa il tuo profilo e inizia a connetterti con la comunità: %3$s"
+msgstr "Benvenuto a bordo, %1$s! Il tuo account su %2$s è pronto. Entra, completa il tuo profilo e inizia a connetterti con la community: %3$s"
 
 #. translators: %s: site name
 #: includes/Auth/RegistrationEmailListener.php:195
@@ -10096,7 +10096,7 @@ msgstr "Ciao %1$s, grazie per il tuo interesse in %2$s. Sfortunatamente la tua r
 
 #: includes/Auth/RegistrationEmailListener.php:338
 msgid "our community"
-msgstr "la nostra comunità"
+msgstr "la nostra community"
 
 #: includes/Auth/RegistrationGuard.php:131
 msgid "Sign-ups from your network are not allowed."
@@ -10498,7 +10498,7 @@ msgstr "Il token di verifica è scaduto. Richiedi uno nuovo."
 
 #: includes/Blocks/BlockRegistrar.php:335
 msgid "Community Home"
-msgstr "Home della comunità"
+msgstr "Home della community"
 
 #: includes/Blocks/BlockRegistrar.php:336
 msgid "Activity feed with space directory sidebar."
@@ -10567,7 +10567,7 @@ msgstr "Solo questo membro vede il completamento del proprio profilo."
 #: includes/Core/AssetService.php:1363 templates/partials/post-card.php:408
 #: templates/parts/space-members-body.php:319
 msgid "Space members"
-msgstr "Membri di Space"
+msgstr "Membri di Spazio"
 
 #: includes/Bridges/EventonomyAccess.php:138
 msgid "Only members of this event's Space see the whole event. Everyone else sees the title, date, city and cover, and a way to join."
@@ -10731,7 +10731,7 @@ msgstr "Questa discussione segue il suo Spazio. Cambia chi può vederla o unirsi
 #: includes/Bridges/JetonomyBridge.php:3236
 #, php-format
 msgid "This discussion follows its Space and cannot be opened up here. Update Jetonomy to %s or newer."
-msgstr "Questa discussione segue il suo Space e non può essere aperta da qui. Aggiorna Jetonomy alla versione %s o successiva."
+msgstr "Questa discussione segue il suo Spazio e non può essere aperta da qui. Aggiorna Jetonomy alla versione %s o successiva."
 
 #: includes/Bridges/JetonomyBridge.php:3277
 msgid "This cannot be posted because it contains content that is not allowed in this community."
@@ -11090,7 +11090,7 @@ msgstr "Non puoi togliere il pin da questo commento."
 
 #: includes/Comments/CommentController.php:479
 msgid "Comments are turned off on this community."
-msgstr "I commenti sono disattivati su questa comunità."
+msgstr "I commenti sono disattivati su questa community."
 
 #: includes/Comments/CommentService.php:59
 #: includes/Comments/CommentService.php:152
@@ -11620,7 +11620,7 @@ msgstr "Segnala questo post"
 #: includes/Core/AssetService.php:1606 includes/Core/AssetService.php:1654
 #: includes/Core/AssetService.php:2004
 msgid "Report submitted. Thanks for keeping the community safe."
-msgstr "Segnalazione inviata. Grazie per aver mantenuto la comunità al sicuro."
+msgstr "Segnalazione inviata. Grazie per aver mantenuto la community al sicuro."
 
 #: includes/Core/AssetService.php:1269
 msgid "You reported this post."
@@ -12277,7 +12277,7 @@ msgstr "%d membri"
 
 #: includes/Core/AssetService.php:1544 templates/spaces/paywall.php:36
 msgid "This space is available to members only."
-msgstr "Questo Space è disponibile solo ai membri."
+msgstr "Questo Spazio è disponibile solo ai membri."
 
 #: includes/Core/AssetService.php:1545 templates/spaces/paywall.php:41
 msgid "Become a Member"
@@ -12289,7 +12289,7 @@ msgstr "L'acquisto dell'iscrizione non è ancora configurato. Torna presto."
 
 #: includes/Core/AssetService.php:1547
 msgid "Could not join this space."
-msgstr "Non è stato possibile aderire a questo Space."
+msgstr "Non è stato possibile aderire a questo Spazio."
 
 #: includes/Core/AssetService.php:1549
 msgid "Invite link ready."
@@ -12509,11 +12509,11 @@ msgstr "Il nome non corrisponde."
 
 #: includes/Core/AssetService.php:1622
 msgid "Space deleted."
-msgstr "Space eliminato."
+msgstr "Spazio eliminato."
 
 #: includes/Core/AssetService.php:1623
 msgid "Could not delete the space."
-msgstr "Non è stato possibile eliminare questo Space."
+msgstr "Non è stato possibile eliminare questo Spazio."
 
 #: includes/Core/AssetService.php:1624 templates/onboarding/index.php:802
 #: templates/spaces/settings.php:1111 assets/js/admin/spaces.js:308
@@ -12538,7 +12538,7 @@ msgstr "Non è stato possibile salvare le autorizzazioni."
 
 #: includes/Core/AssetService.php:1630
 msgid "Could not archive the space. Try again."
-msgstr "Non è stato possibile archiviare questo Space. Riprova."
+msgstr "Non è stato possibile archiviare questo Spazio. Riprova."
 
 #: includes/Core/AssetService.php:1631
 msgid "Space restored."
@@ -12575,11 +12575,11 @@ msgstr "Creazione in corso…"
 
 #: includes/Core/AssetService.php:1640
 msgid "Space created."
-msgstr "Space creato."
+msgstr "Spazio creato."
 
 #: includes/Core/AssetService.php:1641
 msgid "Could not create the space."
-msgstr "Non è stato possibile creare questo Space."
+msgstr "Non è stato possibile creare questo Spazio."
 
 #: includes/Core/AssetService.php:1642 templates/profile/edit.php:438
 msgid "See plans"
@@ -12588,7 +12588,7 @@ msgstr "Vedi piani"
 #: includes/Core/AssetService.php:1643
 #: templates/partials/create-space-modal.php:250
 msgid "Create space"
-msgstr "Crea Space"
+msgstr "Crea Spazio"
 
 #: includes/Core/AssetService.php:1645
 msgid "Please confirm"
@@ -12686,13 +12686,13 @@ msgstr "Icona rimossa."
 #: includes/Core/AssetService.php:1680
 #, php-format
 msgid "%d sub-space"
-msgstr "%d sub-space"
+msgstr "%d sub-spazio"
 
 #. translators: %d: number of sub-spaces
 #: includes/Core/AssetService.php:1682
 #, php-format
 msgid "%d sub-spaces"
-msgstr "%d sub-spaces"
+msgstr "%d sub-spazi"
 
 #: includes/Core/AssetService.php:1683 templates/spaces/directory.php:766
 msgid "Spaces directory pages"
@@ -14385,7 +14385,7 @@ msgstr "Pagine di profilo per membro con copertina, avatar, bio, campi personali
 
 #: includes/Core/FeatureRegistry.php:450
 msgid "Topic-scoped sub-communities with their own posts, members, settings."
-msgstr "Sotto-comunità con ambito tematico con i loro post, membri, impostazioni."
+msgstr "Sotto-community con ambito tematico con i loro post, membri, impostazioni."
 
 #: includes/Core/FeatureRegistry.php:453
 msgid "Follows, connections, blocks"
@@ -14507,7 +14507,7 @@ msgstr "Webhook in uscita"
 
 #: includes/Core/FeatureRegistry.php:526
 msgid "Send signed HTTPS POSTs to external endpoints on community events. Power-user feature."
-msgstr "Invia POST HTTPS firmati agli endpoint esterni su eventi della comunità. Funzionalità per utenti avanzati."
+msgstr "Invia POST HTTPS firmati agli endpoint esterni su eventi della community. Funzionalità per utenti avanzati."
 
 #. translators: %s: icon slug that has no SVG file.
 #: includes/Core/IconService.php:558
@@ -15460,7 +15460,7 @@ msgstr "Il feed Esplora è disponibile solo per i membri."
 #: templates/parts/hashtag-sidebar-top-contributors.php:75
 #: templates/parts/post-body.php:502
 msgid "Community Member"
-msgstr "Membro della comunità"
+msgstr "Membro della community"
 
 #: includes/Feed/FeedController.php:1185
 msgid "This space is members only. Join to view its posts."
@@ -17183,7 +17183,7 @@ msgstr "Un moderatore ha emesso un avvertimento sulla tua attività."
 
 #: includes/Notifications/NotificationMessageService.php:386
 msgid "You are close to an account strike. Please review the community guidelines."
-msgstr "Sei vicino/a a ricevere un'infrazione all'account. Si prega di rivedere le linee guida della comunità."
+msgstr "Sei vicino/a a ricevere un'infrazione all'account. Si prega di rivedere le linee guida della community."
 
 #. translators: 1: the member's current active strike count, 2: strikes at which the account is suspended.
 #: includes/Notifications/NotificationMessageService.php:394
@@ -17193,7 +17193,7 @@ msgstr "Il tuo account ha ricevuto un richiamo (%1$d di %2$d). Al raggiungimento
 
 #: includes/Notifications/NotificationMessageService.php:399
 msgid "Your account received a strike for a community guideline breach."
-msgstr "Il tuo account ha ricevuto un'infrazione per una violazione delle linee guida della comunità."
+msgstr "Il tuo account ha ricevuto un'infrazione per una violazione delle linee guida della community."
 
 #: includes/Notifications/NotificationMessageService.php:402
 #: includes/Notifications/NotificationPrefCatalogue.php:328
@@ -17224,7 +17224,7 @@ msgstr "Il tuo ricorso è stato revisionato."
 
 #: includes/Notifications/NotificationMessageService.php:425
 msgid "Your report was reviewed. Thank you for keeping the community safe."
-msgstr "La tua segnalazione è stata revisionata. Grazie per aver mantenuto la comunità sicura."
+msgstr "La tua segnalazione è stata revisionata. Grazie per aver mantenuto la community sicura."
 
 #: includes/Notifications/NotificationMessageService.php:428
 msgid "New content was reported and is awaiting review."
@@ -17276,7 +17276,7 @@ msgstr "Un tuo contenuto è stato rimosso da un moderatore."
 
 #: includes/Notifications/NotificationMessageService.php:468
 msgid "Finish setting up your profile to get the most out of the community."
-msgstr "Termina l'impostazione del tuo profilo per ottenere il massimo dalla comunità."
+msgstr "Termina l'impostazione del tuo profilo per ottenere il massimo dalla community."
 
 #: includes/Notifications/NotificationMessageService.php:471
 msgid "Your daily digest is ready."
@@ -17592,7 +17592,7 @@ msgstr "Il proprietario dello spazio o un moderatore ha rimosso i media che hai 
 
 #: includes/Notifications/NotificationPrefCatalogue.php:268
 msgid "An admin or space moderator posted an announcement."
-msgstr "Un amministratore o un moderatore space ha pubblicato un annuncio."
+msgstr "Un amministratore o un moderatore spazio ha pubblicato un annuncio."
 
 #: includes/Notifications/NotificationPrefCatalogue.php:275
 msgid "Space role changes"
@@ -17628,7 +17628,7 @@ msgstr "Sei vicino/a a ricevere un'infrazione all'account."
 
 #: includes/Notifications/NotificationPrefCatalogue.php:320
 msgid "Your account received a community-guideline strike."
-msgstr "Il tuo account ha ricevuto un'infrazione per le linee guida della comunità."
+msgstr "Il tuo account ha ricevuto un'infrazione per le linee guida della community."
 
 #: includes/Notifications/NotificationPrefCatalogue.php:327
 msgid "Account suspended"
@@ -17867,7 +17867,7 @@ msgstr "Salta questo passaggio"
 
 #: includes/Onboarding/SetupWizard.php:925
 msgid "What should your community be called?"
-msgstr "Come dovrebbe essere chiamata la tua comunità?"
+msgstr "Come dovrebbe essere chiamata la tua community?"
 
 #: includes/Onboarding/SetupWizard.php:926
 msgid "A name and a single brand colour. You can refine the rest of your theme later."
@@ -17893,7 +17893,7 @@ msgstr "Usato per pulsanti primari, link e stati attivi."
 
 #: includes/Onboarding/SetupWizard.php:978
 msgid "Who can join your community?"
-msgstr "Chi può unirsi alla tua comunità?"
+msgstr "Chi può unirsi alla tua community?"
 
 #: includes/Onboarding/SetupWizard.php:979
 msgid "Pick how new members get in. You can tighten or loosen this any time."
@@ -17909,7 +17909,7 @@ msgstr "Registrazione aperta"
 
 #: includes/Onboarding/SetupWizard.php:986
 msgid "Anyone can sign up directly. Best for public communities."
-msgstr "Chiunque può iscriversi direttamente. Migliore per le comunità pubbliche."
+msgstr "Chiunque può iscriversi direttamente. Migliore per le community pubbliche."
 
 #: includes/Onboarding/SetupWizard.php:990
 msgid "Invite only"
@@ -18068,7 +18068,7 @@ msgstr "Off-topic"
 
 #: includes/Onboarding/SetupWizard.php:1258
 msgid "How should spaces be organised?"
-msgstr "Come dovrebbero essere organizzati gli Space?"
+msgstr "Come dovrebbero essere organizzati gli Spazio?"
 
 #: includes/Onboarding/SetupWizard.php:1259
 msgid "Spaces are themed rooms (Help, Announcements, Off-topic…). Pick a few starter categories to sort them into."
@@ -18076,7 +18076,7 @@ msgstr "Gli spazi sono stanze tematiche (Aiuto, Annunci, Off-topic…). Scegli a
 
 #: includes/Onboarding/SetupWizard.php:1260
 msgid "Editable later in Spaces → Categories."
-msgstr "Modificabile in seguito in Space → Categorie."
+msgstr "Modificabile in seguito in Spazio → Categorie."
 
 #: includes/Onboarding/SetupWizard.php:1265
 msgid "Starter categories"
@@ -18093,19 +18093,19 @@ msgstr "Separati da virgola. Lascia vuoto per impostare le categorie in seguito.
 #: includes/Onboarding/SetupWizard.php:1299
 #: includes/Onboarding/SetupWizard.php:1676
 msgid "Community Feed"
-msgstr "Feed Comunità"
+msgstr "Feed Community"
 
 #: includes/Onboarding/SetupWizard.php:1303
 msgid "Main activity stream for your community."
-msgstr "Flusso di attività principale per la tua comunità."
+msgstr "Flusso di attività principale per la tua community."
 
 #: includes/Onboarding/SetupWizard.php:1310
 msgid "Browse and search community members."
-msgstr "Sfoglia e cerca i membri della comunità."
+msgstr "Sfoglia e cerca i membri della community."
 
 #: includes/Onboarding/SetupWizard.php:1317
 msgid "Browse and join community spaces."
-msgstr "Sfoglia e unisciti agli Space della comunità."
+msgstr "Sfoglia e unisciti agli Spazio della community."
 
 #: includes/Onboarding/SetupWizard.php:1322
 msgid "Set up the pages members will visit"
@@ -18141,7 +18141,7 @@ msgstr "I visitatori vedranno il feed delle attività invece del blog predefinit
 
 #: includes/Onboarding/SetupWizard.php:1454
 msgid "What’s powering your community?"
-msgstr "Cosa alimenta la tua comunità?"
+msgstr "Cosa alimenta la tua community?"
 
 #: includes/Onboarding/SetupWizard.php:1456
 msgid "These companion plugins extend BuddyNext. Tick only the ones you want: Continue installs and activates those, and nothing else. You can add the rest any time."
@@ -18178,7 +18178,7 @@ msgstr "Verrà scaricato"
 
 #: includes/Onboarding/SetupWizard.php:1552
 msgid "Your community is ready."
-msgstr "La tua comunità è pronta."
+msgstr "La tua community è pronta."
 
 #: includes/Onboarding/SetupWizard.php:1553
 msgid "Everything is configured. Open your dashboard to start inviting members, or jump to the front-end to see what they’ll see."
@@ -18192,7 +18192,7 @@ msgstr "Contenuti di esempio aggiunti: %1$d membri, %2$d spazi, %3$d post. Rimuo
 
 #: includes/Onboarding/SetupWizard.php:1573
 msgid "New community feeling empty? Add sample members, spaces, and posts to visualise the layout. You can remove it cleanly later from Tools."
-msgstr "La nuova comunità sembra vuota? Aggiungi membri di esempio, spaces e post per visualizzare il layout. Puoi rimuoverli facilmente in seguito da Strumenti."
+msgstr "La nuova community sembra vuota? Aggiungi membri di esempio, spazi e post per visualizzare il layout. Puoi rimuoverli facilmente in seguito da Strumenti."
 
 #: includes/Onboarding/SetupWizard.php:1594
 msgid "Add sample content"
@@ -18361,7 +18361,7 @@ msgstr "Avviso cookie"
 
 #: includes/Privacy/PrivacyTools.php:99
 msgid "This community runs on BuddyNext. When you register and take part, BuddyNext stores the profile details you provide, the posts, comments, reactions, and polls you create, your follows and connections, the spaces you join, direct messages you send, and community notifications. It also records limited technical data such as IP addresses for spam protection and moderation."
-msgstr "Questa comunità funziona con BuddyNext. Quando ti registri e partecipi, BuddyNext memorizza i dettagli del profilo che fornisci, i post, i commenti, le reazioni e i sondaggi che crei, i tuoi seguiti e connessioni, gli spaces a cui ti unisci, i messaggi diretti che invii e le notifiche della comunità. Registra anche dati tecnici limitati come gli indirizzi IP per la protezione dello spam e la moderazione."
+msgstr "Questa community funziona con BuddyNext. Quando ti registri e partecipi, BuddyNext memorizza i dettagli del profilo che fornisci, i post, i commenti, le reazioni e i sondaggi che crei, i tuoi seguiti e connessioni, gli spazi a cui ti unisci, i messaggi diretti che invii e le notifiche della community. Registra anche dati tecnici limitati come gli indirizzi IP per la protezione dello spam e la moderazione."
 
 #: includes/Privacy/PrivacyTools.php:100
 msgid "You can download a copy of your data or request deletion of your account at any time from your account settings, subject to the tools your site owner has enabled. Financial records tied to purchases may be retained where the law requires it."
@@ -18510,7 +18510,7 @@ msgstr "Radio"
 
 #: includes/Profile/FieldType.php:189
 msgid "Space Categories"
-msgstr "Space Categorie"
+msgstr "Spazio Categorie"
 
 #: includes/Profile/FieldType.php:219
 msgid "Member Type"
@@ -18639,7 +18639,7 @@ msgstr "Nome personalizzato dei punti"
 
 #: includes/Profile/GamificationAchievements.php:71
 msgid "Badge pages for visitors"
-msgstr "Pagine dei distintivi per i visitatori"
+msgstr "Pagine dei badge per i visitatori"
 
 #: includes/Profile/GamificationAchievements.php:447
 msgid "All-time rank"
@@ -18656,7 +18656,7 @@ msgstr "Serie di giorni"
 
 #: includes/Profile/GamificationAchievements.php:604
 msgid "Badges"
-msgstr "Distintivi"
+msgstr "Badge"
 
 #. translators: 1: badges earned, 2: total badges available.
 #: includes/Profile/GamificationAchievements.php:609
@@ -18830,7 +18830,7 @@ msgstr "La password dell'account, inserita di nuovo per confermare un'eliminazio
 
 #: includes/Profile/ProfileController.php:867
 msgid "Data export is not available on this community."
-msgstr "L'esportazione dei dati non è disponibile in questa comunità."
+msgstr "L'esportazione dei dati non è disponibile in questa community."
 
 #: includes/Profile/ProfileController.php:886
 msgid "You recently requested an export. Please wait a few minutes before trying again."
@@ -18838,7 +18838,7 @@ msgstr "Hai richiesto di recente un'esportazione. Attendi alcuni minuti prima di
 
 #: includes/Profile/ProfileController.php:952
 msgid "Account deletion is not available on this community."
-msgstr "L'eliminazione dell'account non è disponibile in questa comunità."
+msgstr "L'eliminazione dell'account non è disponibile in questa community."
 
 #: includes/Profile/ProfileController.php:967
 msgid "Administrators cannot delete their own account here."
@@ -19003,7 +19003,7 @@ msgstr "Vai alla community"
 
 #: includes/Reactions/ReactionController.php:209
 msgid "Reactions are turned off on this community."
-msgstr "Le reazioni sono disattivate in questa comunità."
+msgstr "Le reazioni sono disattivate in questa community."
 
 #: includes/Realtime/PresenceService.php:107
 msgid "BuddyNext online status"
@@ -19089,7 +19089,7 @@ msgstr "Filtra i membri per competenze (corrispondenza parziale)."
 
 #: includes/Search/SearchController.php:194
 msgid "Return only members of this space ID."
-msgstr "Restituisci solo i membri di questo ID Space."
+msgstr "Restituisci solo i membri di questo ID Spazio."
 
 #: includes/Search/SearchController.php:200
 msgid "connections = only viewer's accepted connections; everyone = all members (default)."
@@ -19491,11 +19491,11 @@ msgstr "Solo menzioni"
 
 #: includes/Spaces/CoreSpaceFields.php:288
 msgid "Push space posts to the activity feed"
-msgstr "Spingi i post dello Space al feed di attività"
+msgstr "Spingi i post dello Spazio al feed di attività"
 
 #: includes/Spaces/CoreSpaceFields.php:300
 msgid "Show the Media tab in this space"
-msgstr "Mostra la scheda Media in questo Space"
+msgstr "Mostra la scheda Media in questo Spazio"
 
 #: includes/Spaces/CoreSpaceFields.php:312
 msgid "Show the Leaderboard tab in this space"
@@ -19597,8 +19597,8 @@ msgstr "Categoria non trovata."
 #, php-format
 msgid "Cannot delete: %d space is still assigned to this category."
 msgid_plural "Cannot delete: %d spaces are still assigned to this category."
-msgstr[0] "Impossibile eliminare: %d space è ancora assegnato a questa categoria."
-msgstr[1] "Non puoi eliminare: %d spaces sono ancora assegnati a questa categoria."
+msgstr[0] "Impossibile eliminare: %d spazio è ancora assegnato a questa categoria."
+msgstr[1] "Non puoi eliminare: %d spazi sono ancora assegnati a questa categoria."
 
 #: includes/Spaces/SpaceCategoryService.php:315
 #: includes/Spaces/SpaceCategoryService.php:372
@@ -19700,11 +19700,11 @@ msgstr "Questa richiesta indica due tipi di spazio diversi: `type` e `visibility
 #: includes/Spaces/SpaceController.php:1619
 #: includes/Spaces/SpaceService.php:477 includes/Spaces/SpaceService.php:3489
 msgid "The selected parent space does not exist."
-msgstr "Lo space padre selezionato non esiste."
+msgstr "Lo spazio padre selezionato non esiste."
 
 #: includes/Spaces/SpaceController.php:1621
 msgid "You can only add a sub-space to a space you manage."
-msgstr "Puoi aggiungere un sub-space solo a uno space che gestisci."
+msgstr "Puoi aggiungere un sub-spazio solo a uno spazio che gestisci."
 
 #: includes/Spaces/SpaceController.php:1626
 msgid "A name is required."
@@ -19720,7 +19720,7 @@ msgstr "Uno slug è obbligatorio."
 
 #: includes/Spaces/SpaceController.php:1639
 msgid "Invalid space type."
-msgstr "Tipo di space non valido."
+msgstr "Tipo di spazio non valido."
 
 #: includes/Spaces/SpaceController.php:1643
 msgid "Description must be 160 characters or fewer."
@@ -19737,11 +19737,11 @@ msgstr "Non puoi vedere le esclusioni dagli spazi di questo membro."
 #: includes/Spaces/SpaceController.php:1991
 #: includes/Spaces/SpaceController.php:2496
 msgid "You do not have access to this space."
-msgstr "Non hai accesso a questo space."
+msgstr "Non hai accesso a questo spazio."
 
 #: includes/Spaces/SpaceController.php:2105
 msgid "You do not have permission to edit this space."
-msgstr "Non hai il permesso di modificare questo space."
+msgstr "Non hai il permesso di modificare questo spazio."
 
 #: includes/Spaces/SpaceController.php:2238
 msgid "Confirmation name does not match."
@@ -19753,7 +19753,7 @@ msgstr "I contenuti multimediali non sono attivi per questo spazio."
 
 #: includes/Spaces/SpaceController.php:2562
 msgid "Only space owners and moderators can view pending requests."
-msgstr "Solo i proprietari dello space e i moderatori possono visualizzare le richieste in sospeso."
+msgstr "Solo i proprietari dello spazio e i moderatori possono visualizzare le richieste in sospeso."
 
 #: includes/Spaces/SpaceController.php:2622
 msgid "You joined this space."
@@ -19769,7 +19769,7 @@ msgstr "Ti sei unito. Riceverai notizie da questo spazio quando qualcuno ti menz
 
 #: includes/Spaces/SpaceController.php:2665
 msgid "You have been banned from this space."
-msgstr "Sei stato bannato da questo space."
+msgstr "Sei stato bannato da questo spazio."
 
 #: includes/Spaces/SpaceController.php:2695
 msgid "Please finish setting up your account before joining this space."
@@ -19777,7 +19777,7 @@ msgstr "Completa la configurazione del tuo account prima di iscriverti a questo 
 
 #: includes/Spaces/SpaceController.php:2761
 msgid "This space is invite only. You must be invited to join."
-msgstr "Questo space è solo su invito. Devi essere invitato per unirti."
+msgstr "Questo spazio è solo su invito. Devi essere invitato per unirti."
 
 #: includes/Spaces/SpaceController.php:2990
 msgid "Only the space owner or a moderator can manage the invite link."
@@ -19787,7 +19787,7 @@ msgstr "Solo il proprietario dello spazio o un moderatore può gestire il link d
 #: includes/Spaces/SpaceController.php:3163
 #: includes/Spaces/SpaceMemberService.php:427
 msgid "Only the space owner or a moderator can invite members."
-msgstr "Solo il proprietario dello space o un moderatore può invitare i membri."
+msgstr "Solo il proprietario dello spazio o un moderatore può invitare i membri."
 
 #: includes/Spaces/SpaceController.php:3109
 msgid "No member found with that @handle or email."
@@ -19802,7 +19802,7 @@ msgstr "È richiesto un parametro user_id o identifier."
 #: includes/Spaces/SpaceMemberService.php:265
 #: includes/Spaces/SpaceMemberService.php:419
 msgid "This space is archived and is not accepting new members."
-msgstr "Questo space è archiviato e non accetta nuovi membri."
+msgstr "Questo spazio è archiviato e non accetta nuovi membri."
 
 #: includes/Spaces/SpaceController.php:3183
 msgid "You have sent a lot of invitations. Try again later."
@@ -19865,7 +19865,7 @@ msgstr "Solo i proprietari e i moderatori possono rimuovere i membri."
 
 #: includes/Spaces/SpaceController.php:3542
 msgid "The space owner cannot be removed."
-msgstr "Il proprietario dello space non può essere rimosso."
+msgstr "Il proprietario dello spazio non può essere rimosso."
 
 #: includes/Spaces/SpaceController.php:3547
 msgid "This person is no longer a member of this space."
@@ -19882,11 +19882,11 @@ msgstr "È richiesto un new_owner_id."
 #: includes/Spaces/SpaceController.php:3586
 #: includes/Spaces/SpaceService.php:1080
 msgid "Only the space owner can transfer ownership."
-msgstr "Solo il proprietario dello space può trasferire la proprietà."
+msgstr "Solo il proprietario dello spazio può trasferire la proprietà."
 
 #: includes/Spaces/SpaceController.php:3593
 msgid "The new owner must be an active member of the space."
-msgstr "Il nuovo proprietario deve essere un membro attivo dello space."
+msgstr "Il nuovo proprietario deve essere un membro attivo dello spazio."
 
 #: includes/Spaces/SpaceController.php:3731
 msgid "File must be under 5MB."
@@ -19899,7 +19899,7 @@ msgstr "Il file deve essere inferiore a 2MB."
 #: includes/Spaces/SpaceController.php:3897
 #: includes/Spaces/SpaceLinksController.php:80
 msgid "You do not have permission to manage this space."
-msgstr "Non hai il permesso di gestire questo space."
+msgstr "Non hai il permesso di gestire questo spazio."
 
 #: includes/Spaces/SpaceFieldRegistry.php:559
 msgid "You do not have permission to change this setting."
@@ -19927,12 +19927,12 @@ msgstr "Questo spazio non esiste più."
 #: includes/Spaces/SpaceMemberService.php:297
 #: includes/Spaces/SpaceMemberService.php:306
 msgid "You are banned from this space."
-msgstr "Sei bannato da questo space."
+msgstr "Sei bannato da questo spazio."
 
 #: includes/Spaces/SpaceMemberService.php:391
 #: includes/Spaces/SpaceMemberService.php:3160
 msgid "You cannot join this space."
-msgstr "Non puoi unirti a questo space."
+msgstr "Non puoi unirti a questo spazio."
 
 #: includes/Spaces/SpaceMemberService.php:447
 msgid "Already a member of this space, so no invitation was sent."
@@ -19944,7 +19944,7 @@ msgstr "Già invitato a questo spazio, quindi non è stato inviato un nuovo invi
 
 #: includes/Spaces/SpaceMemberService.php:583
 msgid "Only the space owner or a moderator can approve join requests."
-msgstr "Solo il proprietario dello space o un moderatore può approvare le richieste di iscrizione."
+msgstr "Solo il proprietario dello spazio o un moderatore può approvare le richieste di iscrizione."
 
 #: includes/Spaces/SpaceMemberService.php:591
 #: includes/Spaces/SpaceMemberService.php:632
@@ -19953,11 +19953,11 @@ msgstr "Nessuna richiesta di iscrizione in attesa trovata per questo membro."
 
 #: includes/Spaces/SpaceMemberService.php:623
 msgid "Only the space owner or a moderator can decline join requests."
-msgstr "Solo il proprietario dello space o un moderatore può rifiutare le richieste di iscrizione."
+msgstr "Solo il proprietario dello spazio o un moderatore può rifiutare le richieste di iscrizione."
 
 #: includes/Spaces/SpaceMemberService.php:683
 msgid "The space owner cannot leave. Delete the space or transfer ownership first."
-msgstr "Il proprietario dello space non può andarsene. Elimina lo space o trasferisci la proprietà prima."
+msgstr "Il proprietario dello spazio non può andarsene. Elimina lo spazio o trasferisci la proprietà prima."
 
 #: includes/Spaces/SpaceMemberService.php:744
 msgid "Your membership just changed. Reload the page and try again."
@@ -19969,7 +19969,7 @@ msgstr "Preferenza di notifica non valida."
 
 #: includes/Spaces/SpaceMemberService.php:810
 msgid "You must be a member of the space to change notification preferences."
-msgstr "Devi essere un membro dello space per modificare le preferenze di notifica."
+msgstr "Devi essere un membro dello spazio per modificare le preferenze di notifica."
 
 #: includes/Spaces/SpaceMemberService.php:878
 #: includes/Spaces/SpaceMemberService.php:901
@@ -19982,7 +19982,7 @@ msgstr "Ruolo non valido."
 
 #: includes/Spaces/SpaceMemberService.php:1119
 msgid "Only the space owner can change member roles."
-msgstr "Solo il proprietario dello space può modificare i ruoli dei membri."
+msgstr "Solo il proprietario dello spazio può modificare i ruoli dei membri."
 
 #: includes/Spaces/SpaceMemberService.php:1124
 msgid "That person is not a member of this space."
@@ -19998,7 +19998,7 @@ msgstr "Il ruolo del proprietario dello spazio non può essere modificato qui. T
 
 #: includes/Spaces/SpaceMemberService.php:2495
 msgid "Invalid space or user ID."
-msgstr "ID space o utente non valido."
+msgstr "ID spazio o utente non valido."
 
 #: includes/Spaces/SpaceMemberService.php:2499
 #: includes/Spaces/SpaceService.php:1071
@@ -20007,7 +20007,7 @@ msgstr "Questo membro non esiste."
 
 #: includes/Spaces/SpaceMemberService.php:2504
 msgid "You do not have permission to ban members from this space."
-msgstr "Non hai il permesso di bannare i membri da questo space."
+msgstr "Non hai il permesso di bannare i membri da questo spazio."
 
 #: includes/Spaces/SpaceMemberService.php:2533
 msgid "The space owner cannot be banned from their own space."
@@ -20019,11 +20019,11 @@ msgstr "Non puoi escluderti da uno spazio. Esci invece."
 
 #: includes/Spaces/SpaceMemberService.php:2692
 msgid "You do not have permission to unban members from this space."
-msgstr "Non hai il permesso di sbannare i membri da questo space."
+msgstr "Non hai il permesso di sbannare i membri da questo spazio."
 
 #: includes/Spaces/SpacePostGuard.php:83
 msgid "You do not have permission to post in this space."
-msgstr "Non hai il permesso di postare in questo space."
+msgstr "Non hai il permesso di postare in questo spazio."
 
 #: includes/Spaces/SpaceReturnLink.php:44
 msgid "You came here from an event."
@@ -20055,7 +20055,7 @@ msgstr "Questa categoria è riservata solo ai sottospazi. Scegline un'altra per 
 
 #: includes/Spaces/SpaceService.php:373
 msgid "A space slug is required."
-msgstr "Uno slug dello space è obbligatorio."
+msgstr "Uno slug dello spazio è obbligatorio."
 
 #: includes/Spaces/SpaceService.php:377 includes/Spaces/SpaceService.php:739
 msgid "That slug is reserved. Please choose another."
@@ -20069,11 +20069,11 @@ msgstr "Questo slug è già occupato."
 #: includes/Spaces/SpaceService.php:426
 #, php-format
 msgid "You have reached the maximum of %d spaces."
-msgstr "Hai raggiunto il massimo di %d spaces."
+msgstr "Hai raggiunto il massimo di %d spazi."
 
 #: includes/Spaces/SpaceService.php:449 includes/Spaces/SpaceService.php:3474
 msgid "Sub-spaces are disabled on this community."
-msgstr "I sub-spaces sono disabilitati su questa comunità."
+msgstr "I sub-spazi sono disabilitati su questa community."
 
 #: includes/Spaces/SpaceService.php:485
 msgid "This space is archived. Restore it before adding a sub-space."
@@ -20081,7 +20081,7 @@ msgstr "Questo spazio è archiviato. Ripristinalo prima di aggiungere un sottosp
 
 #: includes/Spaces/SpaceService.php:494 includes/Spaces/SpaceService.php:3494
 msgid "Spaces may only be nested two levels deep."
-msgstr "Gli spaces possono essere annidati solo due livelli di profondità."
+msgstr "Gli spazi possono essere annidati solo due livelli di profondità."
 
 #. translators: %d: maximum number of sub-spaces allowed per parent.
 #: includes/Spaces/SpaceService.php:513
@@ -20093,11 +20093,11 @@ msgstr[1] "Questo spazio ha già il numero massimo di %d sottospazi."
 
 #: includes/Spaces/SpaceService.php:692
 msgid "You do not have permission to update this space."
-msgstr "Non hai il permesso di aggiornare questo space."
+msgstr "Non hai il permesso di aggiornare questo spazio."
 
 #: includes/Spaces/SpaceService.php:877
 msgid "You do not have permission to archive this space."
-msgstr "Non hai il permesso di archiviare questo space."
+msgstr "Non hai il permesso di archiviare questo spazio."
 
 #: includes/Spaces/SpaceService.php:882
 msgid "This space is being deleted. Delete it again to finish."
@@ -20109,25 +20109,25 @@ msgstr "Ripristinando questo sottospazio, gli spazi finirebbero annidati su tre 
 
 #: includes/Spaces/SpaceService.php:1423
 msgid "You do not have permission to delete this space."
-msgstr "Non hai il permesso di eliminare questo space."
+msgstr "Non hai il permesso di eliminare questo spazio."
 
 #: includes/Spaces/SpaceService.php:3478
 msgid "A space cannot be its own parent."
-msgstr "Uno space non può essere il suo stesso genitore."
+msgstr "Uno spazio non può essere il suo stesso genitore."
 
 #: includes/Spaces/SpaceService.php:3500
 msgid "Move or remove this space's sub-spaces before nesting it under another space."
-msgstr "Sposta o rimuovi i sub-spaces di questo space prima di annidarlo sotto un altro space."
+msgstr "Sposta o rimuovi i sub-spazi di questo spazio prima di annidarlo sotto un altro spazio."
 
 #: includes/Spaces/SpaceService.php:3504
 msgid "You can only move a space under one you manage."
-msgstr "Puoi spostare uno space solo sotto uno che gestisci."
+msgstr "Puoi spostare uno spazio solo sotto uno che gestisci."
 
 #. translators: %d: maximum number of sub-spaces allowed per parent.
 #: includes/Spaces/SpaceService.php:3513
 #, php-format
 msgid "This space already has the maximum of %d sub-spaces."
-msgstr "Questo space ha già il massimo di %d sub-spaces."
+msgstr "Questo spazio ha già il massimo di %d sub-spazi."
 
 #: includes/Widgets/OnlineMembersWidget.php:23
 msgid "BuddyNext: Online Members"
@@ -20135,7 +20135,7 @@ msgstr "BuddyNext: Membri Online"
 
 #: includes/Widgets/OnlineMembersWidget.php:25
 msgid "Displays recently active community members."
-msgstr "Mostra i membri della comunità attivi di recente."
+msgstr "Mostra i membri della community attivi di recente."
 
 #: includes/Widgets/OnlineMembersWidget.php:46
 #: includes/Widgets/OnlineMembersWidget.php:137
@@ -20162,7 +20162,7 @@ msgstr "BuddyNext: Attività Recente"
 
 #: includes/Widgets/RecentActivityWidget.php:25
 msgid "Displays recent site-wide community activity."
-msgstr "Mostra l'attività recente della comunità a livello di sito."
+msgstr "Mostra l'attività recente della community a livello di sito."
 
 #: includes/Widgets/RecentActivityWidget.php:39
 #: includes/Widgets/RecentActivityWidget.php:117
@@ -20188,7 +20188,7 @@ msgstr "BuddyNext: Hashtag di Tendenza"
 
 #: includes/Widgets/TrendingHashtagsWidget.php:25
 msgid "Displays trending community hashtags."
-msgstr "Mostra gli hashtag di tendenza della comunità."
+msgstr "Mostra gli hashtag di tendenza della community."
 
 #: includes/Widgets/TrendingHashtagsWidget.php:39
 #: includes/Widgets/TrendingHashtagsWidget.php:92 assets/js/blocks.js:531
@@ -20483,7 +20483,7 @@ msgstr "I link di invito scadono e possono essere usati una sola volta. Chiedi u
 
 #: templates/auth/signup.php:144
 msgid "This community is invite-only. You need a valid invitation link to create an account."
-msgstr "Questa comunità è solo su invito. Hai bisogno di un link di invito valido per creare un account."
+msgstr "Questa community è solo su invito. Hai bisogno di un link di invito valido per creare un account."
 
 #: templates/auth/signup.php:158
 msgid "Request an invitation"
@@ -20501,7 +20501,7 @@ msgstr "Chiedi a un membro di questa community di inviarti un invito."
 
 #: templates/auth/signup.php:275 templates/parts/guest-cta.php:36
 msgid "Join the community"
-msgstr "Unisciti alla comunità"
+msgstr "Unisciti alla community"
 
 #: templates/auth/signup.php:309
 msgid "Use the standard sign-up form"
@@ -20680,7 +20680,7 @@ msgstr "Nessun post ancora"
 
 #: templates/blocks/activity-feed.php:58
 msgid "Be the first to share something with the community!"
-msgstr "Sii il primo a condividere qualcosa con la comunità!"
+msgstr "Sii il primo a condividere qualcosa con la community!"
 
 #: templates/blocks/activity-feed.php:95
 msgid "See more in the feed"
@@ -20752,16 +20752,16 @@ msgstr "Quando le persone si iscriveranno, appariranno qui."
 #: templates/blocks/my-spaces.php:37 templates/spaces/directory.php:358
 #: assets/js/blocks.js:541
 msgid "My Spaces"
-msgstr "I Miei Spaces"
+msgstr "I Miei Spazi"
 
 #: templates/blocks/my-spaces.php:44 templates/blocks/space-directory.php:76
 #: templates/spaces/directory.php:573
 msgid "No spaces yet"
-msgstr "Nessuno space ancora"
+msgstr "Nessuno spazio ancora"
 
 #: templates/blocks/my-spaces.php:45
 msgid "You haven't joined any spaces yet."
-msgstr "Non ti sei ancora unito a nessuno space."
+msgstr "Non ti sei ancora unito a nessuno spazio."
 
 #. translators: %d: new (unseen) notification count
 #: templates/blocks/notification-bell.php:26
@@ -20845,17 +20845,17 @@ msgstr "Cerca…"
 
 #: templates/blocks/space-directory.php:77
 msgid "Open spaces will appear here once they are created."
-msgstr "Gli spaces aperti appariranno qui una volta creati."
+msgstr "Gli spazi aperti appariranno qui una volta creati."
 
 #: templates/blocks/space-directory.php:133
 #: templates/blocks/spaces-showcase.php:139
 #: templates/parts/sidebar-your-spaces.php:71
 msgid "Browse all spaces"
-msgstr "Sfoglia tutti i Spaces"
+msgstr "Sfoglia tutti gli spazi"
 
 #: templates/blocks/spaces-showcase.php:134 templates/feed/explore.php:269
 msgid "No spaces to show yet"
-msgstr "Nessuno Space da mostrare ancora"
+msgstr "Nessuno Spazio da mostrare ancora"
 
 #: templates/blocks/spaces-showcase.php:136
 msgid "Spaces will appear here once they match this block’s settings."
@@ -20893,25 +20893,25 @@ msgstr "Scrittura"
 
 #: templates/community-admin.php:24
 msgid "You do not have permission to access the Community Admin Panel."
-msgstr "Non hai il permesso di accedere al Pannello di Amministrazione della Comunità."
+msgstr "Non hai il permesso di accedere al Pannello di Amministrazione della Community."
 
 #: templates/community-admin.php:304
 msgid "Community Admin Panel"
-msgstr "Pannello di Amministrazione della Comunità"
+msgstr "Pannello di Amministrazione della Community"
 
 #: templates/community-admin.php:306
 msgid "Community Manager"
-msgstr "Gestore della Comunità"
+msgstr "Gestore della Community"
 
 #. translators: %s: site name.
 #: templates/community-admin.php:311
 #, php-format
 msgid "Managing: %s community"
-msgstr "Gestione: comunità %s"
+msgstr "Gestione: community %s"
 
 #: templates/community-admin.php:320
 msgid "Back to community"
-msgstr "Torna alla comunità"
+msgstr "Torna alla community"
 
 #: templates/community-admin.php:328
 msgid "Admin navigation"
@@ -21059,7 +21059,7 @@ msgstr "Pagine di invito"
 
 #: templates/community-admin.php:848
 msgid "Community metrics"
-msgstr "Metriche della comunità"
+msgstr "Metriche della community"
 
 #. translators: %s: number of new members today (already i18n-formatted).
 #: templates/community-admin.php:859
@@ -21069,11 +21069,11 @@ msgstr "%s nuovo oggi"
 
 #: templates/community-admin.php:868
 msgid "Active spaces"
-msgstr "Space attivi"
+msgstr "Spazio attivi"
 
 #: templates/community-admin.php:870
 msgid "across the community"
-msgstr "in tutta la comunità"
+msgstr "in tutta la community"
 
 #: templates/community-admin.php:874 templates/community-admin.php:978
 #: templates/spaces/admin.php:141 templates/spaces/moderation.php:239
@@ -21102,7 +21102,7 @@ msgstr "Adesioni in sospeso"
 
 #: templates/community-admin.php:917
 msgid "invite-only spaces"
-msgstr "Space solo su invito"
+msgstr "Spazio solo su invito"
 
 #: templates/community-admin.php:925
 msgid "Admin sections"
@@ -21301,8 +21301,8 @@ msgstr "Esplora · %1$s · %2$s · %3$s"
 #, php-format
 msgid "%s space"
 msgid_plural "%s spaces"
-msgstr[0] "%s Space"
-msgstr[1] "%s Space"
+msgstr[0] "%s Spazio"
+msgstr[1] "%s Spazio"
 
 #. translators: %s: formatted post count.
 #. translators: %s: number of posts.
@@ -21319,15 +21319,15 @@ msgstr[1] "%s post"
 
 #: templates/feed/explore.php:178
 msgid "What's happening in the community"
-msgstr "Cosa sta accadendo nella comunità"
+msgstr "Cosa sta accadendo nella community"
 
 #: templates/feed/explore.php:185 templates/parts/search-empty-state.php:95
 msgid "Search the community"
-msgstr "Cerca nella comunità"
+msgstr "Cerca nella community"
 
 #: templates/feed/explore.php:191
 msgid "Search posts, people, spaces, hashtags…"
-msgstr "Cerca post, persone, Space, hashtag…"
+msgstr "Cerca post, persone, Spazio, hashtag…"
 
 #: templates/feed/explore.php:203
 msgid "Filter what to explore"
@@ -21371,7 +21371,7 @@ msgstr "Il tuo feed è vuoto"
 
 #: templates/feed/home.php:323
 msgid "Follow members or join spaces to start seeing posts here."
-msgstr "Segui i membri o aderisci ai Space per iniziare a vedere i post qui."
+msgstr "Segui i membri o aderisci ai Spazio per iniziare a vedere i post qui."
 
 #: templates/feed/home.php:324
 msgid "Discover members"
@@ -21391,11 +21391,11 @@ msgstr "Trova persone da seguire"
 
 #: templates/feed/home.php:336
 msgid "Join your first space"
-msgstr "Aderisci al tuo primo Space"
+msgstr "Aderisci al tuo primo Spazio"
 
 #: templates/feed/home.php:337
 msgid "Posts from spaces you join appear here."
-msgstr "I post dai Space a cui aderisci compaiono qui."
+msgstr "I post dai Spazio a cui aderisci compaiono qui."
 
 #: templates/feed/home.php:343
 msgid "Build your network"
@@ -21431,7 +21431,7 @@ msgstr "Questo post è privato o non disponibile."
 
 #: templates/feed/single-post.php:86
 msgid "It may have been deleted, made private, or restricted to a space you are not in."
-msgstr "Potrebbe essere stato eliminato, reso privato, o limitato a uno Space a cui non appartieni."
+msgstr "Potrebbe essere stato eliminato, reso privato, o limitato a uno Spazio a cui non appartieni."
 
 #: templates/feed/single-post.php:112 templates/parts/space-hero.php:184
 msgid "Breadcrumb"
@@ -21449,7 +21449,7 @@ msgstr "Crea un account per rispondere, reagire e seguire le persone nell'intera
 
 #: templates/gamification/leaderboard.php:58
 msgid "The leaderboard requires the gamification plugin to be active. Install and activate it to start earning points and see where you rank in the community."
-msgstr "La classifica richiede che il plugin di gamification sia attivo. Installalo e attivalo per iniziare a guadagnare punti e vedere dove ti classifica nella comunità."
+msgstr "La classifica richiede che il plugin di gamification sia attivo. Installalo e attivalo per iniziare a guadagnare punti e vedere dove ti classifica nella community."
 
 #: templates/gamification/leaderboard.php:336
 msgid "All time"
@@ -21477,7 +21477,7 @@ msgstr "Gamificazione"
 
 #: templates/gamification/leaderboard.php:377
 msgid "Top contributors across this community."
-msgstr "I principali contributori in tutta questa comunità."
+msgstr "I principali contributori in tutta questa community."
 
 #: templates/gamification/leaderboard.php:383
 msgid "Your stats"
@@ -21593,8 +21593,8 @@ msgstr "Badge guadagnati"
 #, php-format
 msgid "%d more badge"
 msgid_plural "%d more badges"
-msgstr[0] "%d distintivo in più"
-msgstr[1] "%d distintivi in più"
+msgstr[0] "%d badge in più"
+msgstr[1] "%d badge in più"
 
 #. translators: %d: number of further items not shown.
 #: templates/gamification/leaderboard.php:683
@@ -21640,7 +21640,7 @@ msgstr[1] "%d badge guadagnati"
 
 #: templates/gamification/leaderboard.php:881
 msgid "Earn your first badge by contributing to the community."
-msgstr "Guadagna il tuo primo badge contribuendo alla comunità."
+msgstr "Guadagna il tuo primo badge contribuendo alla community."
 
 #: templates/gamification/leaderboard.php:890
 msgid "Your Streak"
@@ -21882,7 +21882,7 @@ msgstr[1] "%d colpi attivi"
 
 #: templates/moderation/account-status.php:243
 msgid "Community guideline strike"
-msgstr "Colpo per linea guida della comunità"
+msgstr "Colpo per linea guida della community"
 
 #. translators: %d: number of warnings.
 #: templates/moderation/account-status.php:262
@@ -21894,7 +21894,7 @@ msgstr[1] "%d avvertenze"
 
 #: templates/moderation/account-status.php:276
 msgid "Community guideline warning"
-msgstr "Avvertenza per linea guida della comunità"
+msgstr "Avvertenza per linea guida della community"
 
 #: templates/moderation/account-status.php:292
 msgid "Your appeals"
@@ -21987,7 +21987,7 @@ msgstr "(facoltativo)"
 
 #: templates/onboarding/index.php:417
 msgid "Tell the community a bit about yourself..."
-msgstr "Racconta un po' di te alla comunità..."
+msgstr "Racconta un po' di te alla community..."
 
 #: templates/onboarding/index.php:430 templates/onboarding/index.php:495
 #: templates/onboarding/index.php:594 templates/onboarding/index.php:702
@@ -22008,7 +22008,7 @@ msgstr "Argomenti di interesse"
 
 #: templates/onboarding/index.php:478
 msgid "Pick a few to personalize your community."
-msgstr "Scegline alcuni per personalizzare la tua comunità."
+msgstr "Scegline alcuni per personalizzare la tua community."
 
 #: templates/onboarding/index.php:522
 msgid "Join some spaces"
@@ -22016,7 +22016,7 @@ msgstr "Unisciti ad alcuni spazi"
 
 #: templates/onboarding/index.php:523
 msgid "Spaces are topic-focused communities. Join the ones that interest you."
-msgstr "Spazi sono comunità focalizzate su argomenti. Unisciti a quelle che ti interessano."
+msgstr "Spazi sono community focalizzate su argomenti. Unisciti a quelle che ti interessano."
 
 #: templates/onboarding/index.php:576
 msgid "No spaces available yet. You can explore spaces after setup."
@@ -22378,7 +22378,7 @@ msgstr "Questo post è riservato ai membri."
 
 #: templates/partials/explore-card.php:303
 msgid "Community poll"
-msgstr "Sondaggio della comunità"
+msgstr "Sondaggio della community"
 
 #. translators: %s: poll category/context label
 #: templates/partials/explore-card.php:312
@@ -22754,7 +22754,7 @@ msgstr "Digita %s per confermare."
 
 #: templates/partials/space-delete-confirm-modal.php:97
 msgid "Type the space name to confirm"
-msgstr "Digita il nome dello Space per confermare"
+msgstr "Digita il nome dello Spazio per confermare"
 
 #: templates/partials/space-file-single.php:51
 msgid "PDF document"
@@ -23467,7 +23467,7 @@ msgstr "Aggiornamento elenco"
 
 #: templates/parts/guest-cta.php:27
 msgid "You're browsing as a guest. Create an account to post, follow people, and join spaces."
-msgstr "Stai navigando come ospite. Crea un account per pubblicare, seguire persone e aderire ai Space."
+msgstr "Stai navigando come ospite. Crea un account per pubblicare, seguire persone e aderire ai Spazio."
 
 #: templates/parts/guest-cta.php:39
 msgid "Sign up free"
@@ -23709,11 +23709,11 @@ msgstr "I nuovi follower, le richieste di connessione e le connessioni accettate
 
 #: templates/parts/notifications-empty.php:93
 msgid "No space activity"
-msgstr "Nessuna attività nello Space"
+msgstr "Nessuna attività nello Spazio"
 
 #: templates/parts/notifications-empty.php:94
 msgid "Invites, join requests, and new posts in your spaces will appear here."
-msgstr "Gli inviti, le richieste di iscrizione e i nuovi post nei tuoi Spaces appariranno qui."
+msgstr "Gli inviti, le richieste di iscrizione e i nuovi post nei tuoi Spazi appariranno qui."
 
 #: templates/parts/notifications-empty.php:98
 msgid "No new messages"
@@ -24006,7 +24006,7 @@ msgstr "Ad esempio: Ingegnere del software presso Acme Co."
 
 #: templates/parts/profile-edit-hero.php:86
 msgid "Shown under your name across the community."
-msgstr "Mostrato sotto il tuo nome in tutta la comunità."
+msgstr "Mostrato sotto il tuo nome in tutta la community."
 
 #: templates/parts/profile-edit-hero.php:117
 #: templates/parts/profile-edit-hero.php:118
@@ -24041,7 +24041,7 @@ msgstr "Anteprima profilo"
 
 #: templates/parts/profile-edit-sidebar.php:122
 msgid "How other members see your profile card across the community."
-msgstr "Come gli altri membri vedono la tua carta profilo in tutta la comunità."
+msgstr "Come gli altri membri vedono la tua carta profilo in tutta la community."
 
 #: templates/parts/profile-edit-sidebar.php:129
 msgid "Field Visibility"
@@ -24284,7 +24284,7 @@ msgstr "Prova parole chiave diverse o rimuovi un filtro dalla barra laterale."
 
 #: templates/parts/search-empty-state.php:86
 msgid "Search the entire community"
-msgstr "Cerca in tutta la comunità"
+msgstr "Cerca in tutta la community"
 
 #: templates/parts/search-empty-state.php:98
 msgid "Find members, posts, spaces and hashtags. Press"
@@ -24300,7 +24300,7 @@ msgstr "per cancellare."
 
 #: templates/parts/search-hero.php:66
 msgid "Search community"
-msgstr "Comunità di ricerca"
+msgstr "Community di ricerca"
 
 #: templates/parts/search-hero.php:78
 msgid "Search members, posts, spaces, hashtags"
@@ -24410,11 +24410,11 @@ msgstr "Contrassegna come verificato"
 
 #: templates/parts/settings-account-fields.php:226
 msgid "Your address is not verified. Confirm it to show the verified badge on your profile."
-msgstr "Il tuo indirizzo non è verificato. Confermalo per mostrare il distintivo di verifica sul tuo profilo."
+msgstr "Il tuo indirizzo non è verificato. Confermalo per mostrare il badge di verifica sul tuo profilo."
 
 #: templates/parts/settings-account-fields.php:227
 msgid "Your address is not verified. Verify it to show the verified badge on your profile."
-msgstr "Il tuo indirizzo non è verificato. Verificalo per mostrare il distintivo di verifica sul tuo profilo."
+msgstr "Il tuo indirizzo non è verificato. Verificalo per mostrare il badge di verifica sul tuo profilo."
 
 #: templates/parts/settings-account-fields.php:240
 msgid "Current password"
@@ -24789,7 +24789,7 @@ msgstr "Sfoglia"
 
 #: templates/parts/sidebar-explore-browse.php:63
 msgid "All spaces"
-msgstr "Tutti gli Space"
+msgstr "Tutti gli Spazio"
 
 #: templates/parts/sidebar-explore-people.php:69
 msgid "People to discover"
@@ -24981,11 +24981,11 @@ msgstr "Argomenti di tendenza"
 
 #: templates/parts/sidebar-your-spaces.php:31
 msgid "Your Spaces"
-msgstr "I tuoi Spaces"
+msgstr "I tuoi Spazi"
 
 #: templates/parts/sidebar-your-spaces.php:31
 msgid "Discover Spaces"
-msgstr "Scopri Spaces"
+msgstr "Scopri Spazi"
 
 #. translators: %d: unread space posts count
 #: templates/parts/sidebar-your-spaces.php:64
@@ -24997,7 +24997,7 @@ msgstr[1] "%d post non letti"
 
 #: templates/parts/sidebar-your-spaces.php:75
 msgid "Join your first space."
-msgstr "Unisciti al tuo primo Space."
+msgstr "Unisciti al tuo primo Spazio."
 
 #: templates/parts/space-about-panel.php:102
 msgid "No description yet."
@@ -26346,7 +26346,7 @@ msgstr "Comprimi navigazione"
 #: templates/shell/rail.php:237
 #, php-format
 msgid "See all %d spaces"
-msgstr "Vedi tutti gli %d space"
+msgstr "Vedi tutti gli %d spazio"
 
 #: templates/shell/right-sidebar.php:49
 msgid "Sidebar"
@@ -26463,7 +26463,7 @@ msgstr "Non sei ancora in nessuno spazio"
 
 #: templates/spaces/directory.php:693
 msgid "Browse the community to find spaces to join, or create your own."
-msgstr "Sfoglia la comunità per trovare spazi a cui aderire, o creane uno tuo."
+msgstr "Sfoglia la community per trovare spazi a cui aderire, o creane uno tuo."
 
 #. translators: %s: human-readable time difference, e.g. "2 hours".
 #: templates/spaces/directory.php:736
@@ -27175,7 +27175,7 @@ msgstr "Feed attività"
 #: blocks/bn-activity-feed/block.json
 msgctxt "block description"
 msgid "Displays the community activity feed. Scope to home, profile, space, or explore."
-msgstr "Visualizza il feed attività della comunità. Ambito: home, profilo, spazio o esplora."
+msgstr "Visualizza il feed attività della community. Ambito: home, profilo, spazio o esplora."
 
 #: blocks/bn-activity-feed/block.json blocks/bn-connection-button/block.json
 #: blocks/bn-follow-button/block.json blocks/bn-header-user-menu/block.json
@@ -27231,7 +27231,7 @@ msgstr "vetrina"
 #: blocks/bn-spaces-showcase/block.json
 msgctxt "block keyword"
 msgid "community"
-msgstr "comunità"
+msgstr "community"
 
 #: blocks/bn-community-activity/block.json
 msgctxt "block keyword"
@@ -27385,7 +27385,7 @@ msgstr "in evidenza"
 #: blocks/bn-my-spaces/block.json
 msgctxt "block title"
 msgid "My Spaces"
-msgstr "Miei spazi"
+msgstr "I Miei Spazi"
 
 #: blocks/bn-my-spaces/block.json
 msgctxt "block description"
@@ -27552,7 +27552,7 @@ msgstr "Directory spazi"
 #: blocks/bn-space-directory/block.json
 msgctxt "block description"
 msgid "Filterable grid of community spaces, filterable by category and membership."
-msgstr "Griglia spazi comunità filtrabile, filtrabile per categoria e iscrizione."
+msgstr "Griglia spazi community filtrabile, filtrabile per categoria e iscrizione."
 
 #: blocks/bn-spaces-showcase/block.json
 msgctxt "block title"
