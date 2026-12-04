@@ -108,6 +108,10 @@ This matches the standard expectation that deleting an account removes the perso
 
 A member's WordPress privacy export includes their memberships and invoices. A privacy erase request does not remove invoices or the subscriptions behind them: they are financial records the site must keep for tax purposes, and the erase report says so.
 
+## What changed in 1.3.1
+
+- **Private accounts cover held photos.** When a member makes their account private, every photo in their library is narrowed with the rest, including a photo still waiting for review. When a moderator approves it later, it does not become public.
+
 ## Related
 
 - [The Guest Experience](09-guest-experience.md) - what a logged-out visitor sees, and Private Community

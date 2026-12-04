@@ -91,6 +91,10 @@ Free includes the complete feed: Home with all four filter tabs, the public Expl
 
 Pro adds AI relevance ranking to the For you tab. In Free, For you is ordered chronologically with a connections-first weighting; in Pro it is re-ranked so the posts most likely to matter to each member rise to the top. Everything else in this page is the same in both editions.
 
+## What changed in 1.3.1
+
+- **New posts appear in place.** After you post or repost, your new card arrives at the top of the feed without a page reload, so you keep your place. **Load more** swaps in a page that was fetched ahead of time, so the click feels instant.
+
 ## Related
 
 - [Post Composer](02-post-composer.md) - the box that publishes into the feed

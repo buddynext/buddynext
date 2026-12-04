@@ -114,6 +114,11 @@ Both emails are scheduled the moment a member registers. As soon as the member c
 - **Guests cannot access it.** Onboarding is for signed-in members only. Logged-out visitors are not shown the wizard.
 - **It is reliable.** Finishing saves every step together, so a member's choices are kept even if their connection drops during the redirect.
 
+## What changed in 1.3.1
+
+- **Members return to where they were going.** A member who logs in or signs up from a link, then has to finish onboarding first, is taken back to that page when they finish or skip, once. A generic return (the home page or a main hub) goes to your **After onboarding** setting instead. Finishing, skipping, and the no-JavaScript Skip button all follow the same rule.
+- **Space invites survive onboarding.** A person invited to a Space by link who signs up and goes through onboarding still ends up in that Space, and the invite code is not left in the address bar.
+
 ## What changed in 1.3.0
 
 - With JavaScript turned off the wizard shows a plain **Skip setup** button that completes onboarding and opens the activity feed, so a member is never stuck on the page.

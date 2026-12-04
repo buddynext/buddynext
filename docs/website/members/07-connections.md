@@ -68,6 +68,10 @@ The Connect control renders automatically in profile context - the profile heade
 
 The control reflects the current state for the viewer: Connect, Requested (request sent), Accept / Decline (request received), or Connected. It respects the connection-note setting, so when the note step is off the button is one click.
 
+## What changed in 1.3.1
+
+- **Mutual counts leave out hidden members.** The "N mutual" number on a profile, and the connection degree shown next to a name, count only people you can see. A blocked, suspended or hidden member is never counted, so the number matches the list.
+
 ## Related
 
 - [Following Members](06-following.md) - the open, one-way counterpart to a connection

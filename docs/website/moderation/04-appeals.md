@@ -47,6 +47,10 @@ Site administrators see pending appeals under **BuddyNext > Moderation > Appeals
 
 The appeals workflow described here - submit, review, approve or deny, and lift-on-approval - is part of BuddyNext free. Pro extends moderation with its own rules and tooling, but the member's right to appeal a suspension and a moderator's ability to resolve it are included in the free plugin.
 
+## What changed in 1.3.1
+
+- **Members are pointed to the appeal.** When a suspended member tries to post, comment, react, follow, connect, join a Space or send a message, the refusal says their account is suspended and gives a **Review your account status** link to the page where they can appeal. This holds in the app and on the site, and for direct messages.
+
 ## Related
 
 - [Moderating a Member](03-user-moderation.md) - the suspensions an appeal disputes

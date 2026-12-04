@@ -117,6 +117,10 @@ To remove a default avatar or cover image you previously set, use the remove con
 
 Everything on this page - viewing profiles, editing display name and bio, avatar and cover uploads, custom fields with per-field privacy, claiming a handle with live availability checking, and the profile header and member card blocks - is part of BuddyNext free.
 
+## What changed in 1.3.1
+
+- **A name is never an email address.** If an account was created with only an email (an import or a shop plugin does this), the member's name is their first and last name, or their handle, never the address. New accounts get a name or handle at sign-up. The 1.3.1 update replaces names that were stored as addresses. Email addresses also never find a member in search.
+
 ## Related
 
 - [Custom Profile Fields](02-profile-fields.md) - the fields that fill out the profile below the header

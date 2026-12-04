@@ -61,3 +61,7 @@ A link is a shortcut into a space, not a way around your site's rules:
 ## After someone joins
 
 Members who came in through the link are flagged **"Joined via invite link"** on the space's Members tab, visible to you and your moderators. It is a quiet note for your own reference; the member does not see it, and it disappears if they leave.
+
+## What changed in 1.3.1
+
+- **The link survives sign-up.** Someone who opens the link, creates an account and completes onboarding still joins the Space, even though the invite code is removed from the address afterwards. If the invite is refused (reset, switched off, or the Space needs a plan), they see that reason instead of a generic error.

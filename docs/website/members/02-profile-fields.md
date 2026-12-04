@@ -189,6 +189,10 @@ On the registration and "Almost there" forms, a problem with an answer (a missin
 - **Empty profiles hide the feature.** A field with no value does not render on the profile view. A brand-new community with empty profiles will look sparse until members fill fields in, which is why setting a few fields to show on registration is worth doing.
 - **The starter set is yours to keep or change.** BuddyNext seeds a few groups (Basic Info, Social Links, Work Experience, Education, Skills, and Interests) so you are not starting from a blank slate. You can edit, reorder, or extend them - see [Member Interests](11-interests.md) for the one field with a system role.
 
+## What changed in 1.3.1
+
+- **Owners can turn any field Off.** Untick **On** in a field's row on **BuddyNext > Members > Profile Fields**, Core fields such as Location or Pronouns included. An Off field disappears from every member screen (profile, completion, directory filters, onboarding, sign-up) and its stored answers are kept, so turning it back On restores exactly what members had. An Off searchable field also leaves search.
+
 ## Free vs Pro
 
 The free plan covers the basics: the everyday field types listed above (text, paragraph, number, URL, email, phone, date, yes/no, dropdown, radio, multi-select, and color), grouped into sections with visibility, required, searchable, show-on-registration and show-in-header controls. For a typical community a handful of well-chosen fields is enough to get started.

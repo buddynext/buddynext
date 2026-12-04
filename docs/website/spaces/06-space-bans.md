@@ -63,6 +63,10 @@ The one related space setting is the default notification preference for new mem
 
 Space bans, the per-space ban list, and unbanning are all included in the free plugin. There is no Pro upgrade required to ban a member from a space.
 
+## What changed in 1.3.1
+
+- **Site moderators can ban in any Space.** A moderator from Community Admin can ban or lift a ban in any Space, not only the ones they run. They cannot ban the Space owner, themselves, or a peer or anyone above them, and they cannot lift a ban placed by someone ranked above them. A stronger ban placed later takes over the earlier one and keeps its reason. Rosters drop a member the moment they are banned, suspended, shadow-banned or blocked.
+
 ## What changed in 1.3.0
 
 - A ban can carry a **reason** of up to 500 characters. It is kept with the ban and shown in the Banned members list, wrapped and cut to three lines. The reason is also written to the moderation log, so it is still there after you lift the ban.

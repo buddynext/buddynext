@@ -123,6 +123,10 @@ MediaVerse Pro extends the messaging engine with:
 
 These are engine-level upgrades. Activating MediaVerse Pro lights them up inside the same BuddyNext messaging experience; you do not change anything in BuddyNext itself to use them.
 
+## What changed in 1.3.1
+
+- **Pending review is shown.** A photo, video or file that is held for moderation shows a **Pending review** label to its owner and to moderators, in the feed, on the post page, on profile and Space Media tabs, in the lightbox, on Explore and in direct messages. Everyone else sees nothing until it is approved. A file sent in an open message thread shows the label after a reload.
+
 ## Related
 
 - [Integrations Overview](01-overview.md) - how every companion plugin connects.

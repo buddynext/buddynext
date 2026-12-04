@@ -64,6 +64,14 @@ When a member signs in from a BuddyNext mobile app, the app sends them to a conn
 - **Sign out everywhere.** From their account settings, a member can end every active session on all devices at once - useful if they signed in on a shared or lost device.
 - **Social sign-in.** If you enable social login, the matching provider buttons appear on the login form too. See the Social Login page.
 
+## What changed in 1.3.1
+
+- **Where the member goes next follows one rule.** A page they were heading to (a Space, a post, a profile, a gated page) wins. A generic return, such as the home page or the Activity, People, Spaces, Notifications or Messages page, goes to your **After login** setting instead. Administrators always go to the page they asked for. A page address that carries a filter or a post number counts as a specific page.
+- **Opening a Log in link while signed in** takes the member to where the link points, not always to the feed, including a Log in link from an email or an old browser tab.
+- **Log in links no longer pile up.** A Log in or Sign up button on the login page itself (in a theme header, for example) returns the member to the page they came from, instead of back to the login page.
+- **Notices never become the destination.** The "you are signed in" and other one-time notices BuddyNext adds to a link, and tracking tags such as `utm_` and `fbclid`, are ignored when it decides where to send the member.
+- **Suspended members are told so.** A suspended member who tries to post, message or join sees that their account is suspended, with a **Review your account status** link to appeal, instead of being asked to log in again.
+
 ## Related
 
 - [Registration](01-registration.md) - the create-account side of the same form

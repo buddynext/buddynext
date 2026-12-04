@@ -73,6 +73,10 @@ Member types - creating types, assigning them, self-selectable types, the direct
 
 Editorial **Member Labels** are a Pro addition and serve a different purpose. Where a member type is the member's category (one per member, and what the directory filters by), Member Labels are owner-applied editorial badges such as Verified, Expert, or Staff that you can stack on top of a member's type - they appear on profiles and post bylines to signal standing and trust. If you want recognition badges layered over your member types, see Member Labels.
 
+## What changed in 1.3.1
+
+- **Renaming or deleting a type reaches everyone.** The change applies to every holder at once on a small site. On a large site it works through members in background batches of 500, and members not yet reached already read correctly. Space auto-join filters follow a rename or delete; a filter left naming only deleted types turns auto-join off rather than letting everyone in.
+
 ## Related
 
 - [Member Directory](04-member-directory.md) - where type badges and the type filter appear
