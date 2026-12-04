@@ -1185,7 +1185,7 @@ class MediaController extends BaseRestController {
 	}
 
 	/**
-	 * DELETE /me/albums/{id} — delete an album + its item links (owner only).
+	 * DELETE /me/albums/{id} — delete an album through MediaVerse (owner only).
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @return WP_REST_Response|WP_Error
@@ -1197,11 +1197,12 @@ class MediaController extends BaseRestController {
 			return $gate;
 		}
 
-		$svc = MediaClient::albums();
-		if ( $svc && method_exists( $svc, 'delete_all_items' ) ) {
-			$svc->delete_all_items( $album_id );
+		// MediaVerse owns the delete: its route removes the album, its items and
+		// its index pointers, under its own permission rules.
+		$deleted = MediaClient::delete_album( $album_id );
+		if ( is_wp_error( $deleted ) ) {
+			return $deleted;
 		}
-		wp_delete_post( $album_id, true );
 
 		return new WP_REST_Response(
 			array(

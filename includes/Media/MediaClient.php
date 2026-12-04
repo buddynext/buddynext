@@ -200,6 +200,43 @@ class MediaClient {
 	}
 
 	/**
+	 * Delete an album through MediaVerse's own door, DELETE /mvs/v1/albums/{id}.
+	 *
+	 * BuddyNext never deletes MediaVerse content itself (owner, 2026-12-04): the
+	 * engine's route applies its own permission check and rate limit, and its
+	 * delete releases the album's items and fires mvs_album_deleted. Dispatched
+	 * in-process, so MediaVerse judges the member who asked for the delete.
+	 *
+	 * @param int $album_id Album (mvs_album) id.
+	 * @param int $as_user  Member to act as when it is not the current user (a
+	 *                      space deleted in a background job); 0 = current user.
+	 * @return true|\WP_Error The engine's refusal is passed through unchanged.
+	 */
+	public static function delete_album( int $album_id, int $as_user = 0 ): bool|\WP_Error {
+		$previous = get_current_user_id();
+		$switch   = $as_user > 0 && $as_user !== $previous;
+		if ( $switch ) {
+			wp_set_current_user( $as_user );
+		}
+
+		$response = rest_do_request( new \WP_REST_Request( 'DELETE', '/mvs/v1/albums/' . $album_id ) );
+
+		if ( $switch ) {
+			wp_set_current_user( $previous );
+		}
+
+		if ( $response->is_error() ) {
+			$error = $response->as_error();
+			// No such route: an engine without the album API. Refuse, never delete it ourselves.
+			return 'rest_no_route' === $error->get_error_code()
+				? new \WP_Error( 'bn_album_delete_unavailable', __( 'Albums are unavailable right now.', 'buddynext' ), array( 'status' => 503 ) )
+				: $error;
+		}
+
+		return true;
+	}
+
+	/**
 	 * The media-to-space link repository (which spaces a file is linked into).
 	 *
 	 * @return object|null

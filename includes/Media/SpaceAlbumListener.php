@@ -20,7 +20,7 @@ namespace BuddyNext\Media;
 use BuddyNext\Contracts\ListenerInterface;
 
 /**
- * Removes a space's albums when the space itself goes.
+ * Hands a deleted space's albums to MediaVerse's own delete.
  */
 class SpaceAlbumListener implements ListenerInterface {
 
@@ -30,21 +30,24 @@ class SpaceAlbumListener implements ListenerInterface {
 	 * @return void
 	 */
 	public function register(): void {
-		add_action( 'buddynext_space_deleted', array( $this, 'on_space_deleted' ) );
+		add_action( 'buddynext_space_deleted', array( $this, 'on_space_deleted' ), 10, 2 );
 	}
 
 	/**
-	 * Delete every album belonging to a deleted space.
+	 * Ask MediaVerse to delete every album belonging to a deleted space.
 	 *
-	 * Items are removed through the engine first so its own index and album-item
-	 * rows are cleared, then the album post itself - the same order the REST
-	 * delete uses, rather than a second opinion about what deleting an album
-	 * means.
+	 * BuddyNext never deletes MediaVerse content itself (owner, 2026-12-04): each
+	 * album goes through MediaVerse's own delete (MediaClient::delete_album), as
+	 * the member who deleted the space, so MediaVerse's permission rules decide
+	 * and its delete releases the items. An album MediaVerse refuses stays in
+	 * place, still tagged with the dead space, so it 404s on every BuddyNext
+	 * surface and stays out of its creator's profile grid.
 	 *
 	 * @param int $space_id Space that was deleted.
+	 * @param int $user_id  Member who deleted it.
 	 * @return void
 	 */
-	public function on_space_deleted( $space_id ): void {
+	public function on_space_deleted( $space_id, $user_id = 0 ): void {
 		$space_id = (int) $space_id;
 		if ( $space_id <= 0 || ! post_type_exists( 'mvs_album' ) ) {
 			return;
@@ -73,16 +76,14 @@ class SpaceAlbumListener implements ListenerInterface {
 			return;
 		}
 
-		$service = MediaClient::albums();
-
+		$kept = 0;
 		foreach ( $albums as $album_id ) {
-			$album_id = (int) $album_id;
+			$kept += true === MediaClient::delete_album( (int) $album_id, (int) $user_id ) ? 0 : 1;
+		}
 
-			if ( $service && method_exists( $service, 'delete_all_items' ) ) {
-				$service->delete_all_items( $album_id );
-			}
-
-			wp_delete_post( $album_id, true );
+		if ( $kept > 0 ) {
+			// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- one line per deleted space, for the site owner's log.
+			error_log( sprintf( 'BuddyNext: MediaVerse kept %d album(s) of deleted space %d; they stay hidden from every BuddyNext page.', $kept, $space_id ) );
 		}
 	}
 }

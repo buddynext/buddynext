@@ -132,7 +132,8 @@ class Galleries {
 		$out = array();
 		foreach ( (array) $albums->albums_for_media( $media_id ) as $album_id ) {
 			$space_id = self::album_space( (int) $album_id );
-			if ( $space_id > 0 ) {
+			// A deleted space's albums stay with MediaVerse; they are not a space to warn about.
+			if ( $space_id > 0 && null !== buddynext_service( 'spaces' )->get( $space_id ) ) {
 				$out[] = array(
 					'id'       => (int) $album_id,
 					'title'    => self::album_title( (int) $album_id ),
