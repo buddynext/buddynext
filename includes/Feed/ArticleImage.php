@@ -62,9 +62,10 @@ final class ArticleImage {
 	private const COVER_FALLBACK_H = 338;
 
 	/**
-	 * Shortest side a thumbnail needs (the 192px crop).
+	 * Shortest side a thumbnail needs: 1.5x the feed block's 96px picture slot (--bn-feed-pic), so a small
+	 * featured image (320x180) fills the slot sharply, while a 120px logo is still never enlarged into a tile.
 	 */
-	private const THUMB_MIN = 192;
+	private const THUMB_MIN = 144;
 
 	/**
 	 * True only while BuddyNext itself cuts article crops.

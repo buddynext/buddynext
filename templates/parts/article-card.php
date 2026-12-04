@@ -19,6 +19,7 @@
  * @var string                     $title      Title ('' shows "(untitled)").
  * @var string                     $excerpt    Short plain-text intro ('' = none).
  * @var array<string, mixed>|null  $image      {url, width, height} or null for a text-only card.
+ * @var array<string, mixed>|null  $thumb      {url, width, height} of an image too small for the cover: shown in the square picture slot beside the text (feed card only).
  * @var string                     $date_iso   ISO 8601 date for <time> ('' = no date line).
  * @var string                     $date_label Date as shown.
  * @var string[]                   $writers    Names of the other writers ('' / empty = none).
@@ -35,6 +36,7 @@ $bn_ac_title   = isset( $title ) ? trim( (string) $title ) : '';
 $bn_ac_title   = '' !== $bn_ac_title ? $bn_ac_title : __( '(untitled)', 'buddynext' );
 $bn_ac_excerpt = isset( $excerpt ) ? trim( (string) $excerpt ) : '';
 $bn_ac_image   = isset( $image ) && is_array( $image ) && '' !== (string) ( $image['url'] ?? '' ) ? $image : null;
+$bn_ac_thumb   = 'cover' === $bn_ac_variant && null === $bn_ac_image && isset( $thumb ) && is_array( $thumb ) && '' !== (string) ( $thumb['url'] ?? '' ) ? $thumb : null;
 $bn_ac_iso     = isset( $date_iso ) ? (string) $date_iso : '';
 $bn_ac_date    = isset( $date_label ) ? (string) $date_label : '';
 $bn_ac_writers = isset( $writers ) && is_array( $writers ) ? array_values( array_filter( array_map( 'strval', $writers ) ) ) : array();
@@ -48,7 +50,12 @@ if ( $bn_ac_w <= 0 || $bn_ac_h <= 0 ) {
 	list( $bn_ac_w, $bn_ac_h ) = $bn_ac_nominal;
 }
 ?>
-<article class="bn-article-card" data-variant="<?php echo esc_attr( $bn_ac_variant ); ?>"<?php echo null === $bn_ac_image ? ' data-image="none"' : ''; ?>>
+<article class="bn-article-card<?php echo 'cover' === $bn_ac_variant ? ' bn-post-card__bridge-card' : ''; ?>" data-variant="<?php echo esc_attr( $bn_ac_variant ); ?>"<?php echo null === $bn_ac_image ? ' data-image="none"' : ''; ?><?php echo null !== $bn_ac_thumb ? ' data-thumb="1"' : ''; ?>>
+	<?php if ( null !== $bn_ac_thumb ) : ?>
+		<a class="bn-article-card__media" href="<?php echo esc_url( $bn_ac_url ); ?>" tabindex="-1" aria-hidden="true">
+			<img src="<?php echo esc_url( (string) $bn_ac_thumb['url'] ); ?>" width="<?php echo (int) ( $bn_ac_thumb['width'] ?? 192 ); ?>" height="<?php echo (int) ( $bn_ac_thumb['height'] ?? 192 ); ?>" alt="" loading="lazy" decoding="async">
+		</a>
+	<?php endif; ?>
 	<?php if ( null !== $bn_ac_image ) : ?>
 		<a class="bn-article-card__media" href="<?php echo esc_url( $bn_ac_url ); ?>" tabindex="-1" aria-hidden="true">
 			<img src="<?php echo esc_url( (string) $bn_ac_image['url'] ); ?>" width="<?php echo (int) $bn_ac_w; ?>" height="<?php echo (int) $bn_ac_h; ?>" alt="" loading="lazy" decoding="async">
@@ -57,7 +64,7 @@ if ( $bn_ac_w <= 0 || $bn_ac_h <= 0 ) {
 
 	<div class="bn-article-card__body">
 		<?php if ( 'cover' === $bn_ac_variant ) : ?>
-			<span class="bn-article-card__kicker"><?php buddynext_icon( 'file-text' ); ?><?php esc_html_e( 'Article', 'buddynext' ); ?></span>
+			<span class="bn-post-card__bridge-kind"><span class="bn-post-card__bridge-icon" aria-hidden="true"><?php buddynext_icon( 'file-text' ); ?></span><span class="bn-post-card__bridge-source"><?php esc_html_e( 'Article', 'buddynext' ); ?></span></span>
 		<?php endif; ?>
 
 		<h3 class="bn-article-card__title"><a href="<?php echo esc_url( $bn_ac_url ); ?>"><?php echo esc_html( $bn_ac_title ); ?></a></h3>
@@ -89,10 +96,6 @@ if ( $bn_ac_w <= 0 || $bn_ac_h <= 0 ) {
 
 		<?php if ( '' !== $bn_ac_excerpt ) : ?>
 			<p class="bn-article-card__excerpt"><?php echo esc_html( $bn_ac_excerpt ); ?></p>
-		<?php endif; ?>
-
-		<?php if ( 'cover' === $bn_ac_variant ) : ?>
-			<a class="bn-article-card__read" href="<?php echo esc_url( $bn_ac_url ); ?>"><?php esc_html_e( 'Read article', 'buddynext' ); ?></a>
 		<?php endif; ?>
 
 		<?php if ( '' !== $bn_ac_edit ) : ?>

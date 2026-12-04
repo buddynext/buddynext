@@ -265,7 +265,7 @@ class MemberBlogSpaceBlogTabTest extends \WP_UnitTestCase {
 		$this->assertSame( $articles, $this->bridge->space_articles( $space, $this->reader, null, 20 )['items'], 'identical hydrated cards' );
 
 		$html = $this->panel( $space, $this->reader );
-		$this->assertSame( 2, substr_count( $html, 'class="bn-article-card"' ), 'the shared article card, once per article' );
+		$this->assertSame( 2, substr_count( $html, 'class="bn-article-card bn-post-card__bridge-card"' ), 'the shared article card, once per article' );
 		$this->assertStringNotContainsString( 'A plain post', $html );
 	}
 

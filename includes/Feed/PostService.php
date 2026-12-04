@@ -5749,6 +5749,11 @@ class PostService {
 			$post['link_meta'] = BlogPostListener::live_link_meta( $post['link_meta'] );
 		}
 
+		// A text-only card type (job, discussion) never shows a picture, even on a card made before that rule: dropped here, on every read, so the feed, REST, the app and Explore agree and the stored row is left alone.
+		if ( is_array( $post['link_meta'] ?? null ) && IntegrationActivity::is_text_only( (string) ( $post['type'] ?? '' ) ) ) {
+			unset( $post['link_meta']['image'], $post['link_meta']['thumbnail'], $post['link_meta']['thumb'] );
+		}
+
 		return $post;
 	}
 

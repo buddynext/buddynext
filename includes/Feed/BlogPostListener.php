@@ -970,10 +970,14 @@ class BlogPostListener implements ListenerInterface {
 			$image = '' !== $thumb ? array( 'url' => $thumb ) : null;
 		}
 
+		// A featured image too small for the 16:9 cover still fills the square picture slot; the live thumb_image is {url,width,height} or null.
+		$thumb = is_array( $meta['thumb_image'] ?? null ) ? $meta['thumb_image'] : null;
+
 		ob_start();
 		buddynext_get_template(
 			'parts/article-card.php',
 			array(
+				'thumb'   => null === $image ? $thumb : null,
 				'variant' => 'cover',
 				'url'     => $url,
 				'title'   => isset( $link['title'] ) ? (string) $link['title'] : '',

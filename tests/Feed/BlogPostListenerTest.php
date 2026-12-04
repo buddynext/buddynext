@@ -357,7 +357,7 @@ class BlogPostListenerTest extends \WP_UnitTestCase {
 			)
 		);
 		$this->assertStringContainsString( 'data-variant="cover"', $html, 'the feed keeps the article cover card' );
-		$this->assertStringNotContainsString( 'bn-post-card__bridge-card', $html );
+		$this->assertStringContainsString( 'bn-post-card__bridge-card', $html, 'the article card is the shared feed block, but not a partner card type (below)' );
 		$this->assertArrayNotHasKey( BlogPostListener::TYPE, \BuddyNext\Feed\IntegrationActivity::card_types(), 'article is not a partner card type, so Explore, the app and live facts keep treating it as an article' );
 	}
 }

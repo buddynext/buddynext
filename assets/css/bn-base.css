@@ -201,6 +201,19 @@ html:has( .bn-app__main, .bn-app--auth ) { scrollbar-gutter: stable; }
 	/* The floor for every other target (text links, inline controls): WCAG 2.5.8 AA. */
 	--bn-tap-min: 24px;
 
+	/* Shared feed block: the ONE box every attached item in a post sits in (discussion, job, listing, course, badge,
+	   article, event, link, reshared post). Every size lives here so a design change is a one-line edit. */
+	--bn-feed-block-bg: var(--bn-sunken);
+	--bn-feed-block-border: var(--bn-line);
+	--bn-feed-block-radius: var(--bn-r-md);
+	--bn-feed-block-pad: var(--bn-s4);
+	--bn-feed-pic: 96px;           /* picture slot: partner cover, link thumb, badge plate, event cover or date tile */
+	--bn-feed-pic-radius: 8px;
+	--bn-feed-kicker-size: var(--bn-text-2xs);
+	--bn-feed-title-size: var(--bn-text-md);
+	--bn-feed-meta-size: var(--bn-text-sm);
+	--bn-feed-text-size: var(--bn-text-sm);
+
 	/* Radius — single source. Adopt the host theme's global corner radius
 	   (BuddyX/BuddyX Pro/Reign expose --global-border-radius via the Customizer)
 	   so BN cards/buttons match the site's chosen roundness; fall back to 10px
@@ -5740,4 +5753,12 @@ html[data-bn-font-scale="120"] { font-size: 120%; }
 /* A dialog is open: the page behind it does not scroll. */
 body.bn-modal-open {
 	overflow: hidden;
+}
+
+@media (max-width: 640px) {
+	:root,
+	.bn-app {
+		--bn-feed-pic: 72px;
+		--bn-feed-block-pad: var(--bn-s3);
+	}
 }

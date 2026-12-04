@@ -347,13 +347,9 @@ if ( 'post-forum' === $bn_kind ) :
 	?>
 	<article class="ec-card is-forum span-tall" data-kind="post-forum">
 		<a class="ec-body" href="<?php echo esc_url( $bn_purl ); ?>">
-			<div class="ec-kicker">
-				<?php
-				echo '' !== $bn_kicker
-					/* translators: %s: topic category/context label */
-					? esc_html( sprintf( __( 'Topic · %s', 'buddynext' ), $bn_kicker ) )
-					: esc_html__( 'Topic', 'buddynext' );
-				?>
+			<div class="ec-kicker ec-kicker--block">
+				<?php buddynext_icon( 'message-circle' ); ?>
+				<span><?php esc_html_e( 'Discussion', 'buddynext' ); ?></span>
 			</div>
 			<div class="ec-title"><?php echo esc_html( wp_trim_words( $bn_headline, 16, '…' ) ); ?></div>
 			<?php if ( '' !== $bn_excerpt ) : ?>
@@ -407,13 +403,9 @@ if ( 'post-article' === $bn_kind ) :
 			<?php endif; ?>
 		</a>
 		<div class="ec-body">
-			<div class="ec-kicker">
-				<?php
-				echo '' !== $bn_kicker
-					/* translators: %s: hashtag. */
-					? esc_html( sprintf( __( 'Article · %s', 'buddynext' ), $bn_kicker ) )
-					: esc_html__( 'Article', 'buddynext' );
-				?>
+			<div class="ec-kicker ec-kicker--block">
+				<?php buddynext_icon( 'file-text' ); ?>
+				<span><?php esc_html_e( 'Article', 'buddynext' ); ?></span>
 			</div>
 			<?php if ( '' !== $bn_art_title ) : ?>
 				<a class="ec-title" href="<?php echo esc_url( $bn_art_href ); ?>"><?php echo esc_html( wp_trim_words( $bn_art_title, 14, '…' ) ); ?></a>
@@ -456,6 +448,10 @@ if ( 'post-integration' === $bn_kind && empty( $bn_post['is_locked'] ) ) :
 			break;
 		}
 	}
+	// A text-only type (a job) never shows a picture, even from a card stored with one.
+	if ( \BuddyNext\Feed\IntegrationActivity::is_text_only( $bn_ic_type ) ) {
+		$bn_ic_cover = '';
+	}
 	$bn_ic_href  = trim( (string) ( $bn_ic_meta['url'] ?? '' ) );
 	$bn_ic_href  = '' !== $bn_ic_href ? $bn_ic_href : $bn_purl;
 	$bn_ic_title = trim( (string) ( $bn_ic_meta['title'] ?? '' ) );
@@ -482,7 +478,7 @@ if ( 'post-integration' === $bn_kind && empty( $bn_post['is_locked'] ) ) :
 			</a>
 		<?php endif; ?>
 		<div class="ec-body">
-			<div class="ec-kicker ec-kicker--integration">
+			<div class="ec-kicker ec-kicker--block">
 				<?php buddynext_icon( $bn_ic_def['icon'] ); ?>
 				<span><?php echo esc_html( '' !== $bn_ic_def['label'] ? $bn_ic_def['label'] : __( 'Post', 'buddynext' ) ); ?></span>
 			</div>

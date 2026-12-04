@@ -778,6 +778,16 @@ class IntegrationActivity {
 	}
 
 	/**
+	 * Whether a card type never shows a picture (a discussion, or a type registered with picture false).
+	 *
+	 * @param string $type Card post type.
+	 * @return bool
+	 */
+	public static function is_text_only( string $type ): bool {
+		return 'discussion' === $type || false === ( self::card_types()[ $type ]['picture'] ?? true );
+	}
+
+	/**
 	 * Every typed integration card, keyed by post type: the source label and icon
 	 * the feed card and the Explore card both show. One list, so a bridge's card
 	 * reads the same on the feed and on Explore, and Explore can never fall back
@@ -795,7 +805,7 @@ class IntegrationActivity {
 		 *
 		 * @since 1.2.6
 		 *
-		 * @param array<string,array{label:string,icon:string}> $types Post type => { label, icon }.
+		 * @param array<string,array{label:string,icon:string,picture?:bool}> $types Post type => { label, icon, picture }; picture false = text-only card.
 		 */
 		$types = (array) apply_filters( 'buddynext_integration_card_types', array() );
 
@@ -803,8 +813,10 @@ class IntegrationActivity {
 		foreach ( $types as $type => $card ) {
 			if ( is_string( $type ) && '' !== $type && is_array( $card ) && ! empty( $card['label'] ) ) {
 				$out[ $type ] = array(
-					'label' => (string) $card['label'],
-					'icon'  => (string) ( $card['icon'] ?? 'link' ),
+					'label'   => (string) $card['label'],
+					'icon'    => (string) ( $card['icon'] ?? 'link' ),
+					// false = a text-only card type (a job): no picture slot, whatever image was stored.
+					'picture' => ! isset( $card['picture'] ) || (bool) $card['picture'],
 				);
 			}
 		}
@@ -939,12 +951,7 @@ class IntegrationActivity {
 		// writes BOTH names and a caller building this array by hand will reach for
 		// the obvious one. Reading only one of the two is how the covers went
 		// missing the first time.
-		$image = (string) ( $link['thumb'] ?? $link['image'] ?? '' );
-
-		$classes = 'bn-post-card__bridge-card bn-post-card__bridge-card--grid bn-post-card__bridge-card--' . sanitize_html_class( $type );
-		if ( '' !== $image ) {
-			$classes .= ' has-cover';
-		}
+		$image = self::is_text_only( $type ) ? '' : (string) ( $link['thumb'] ?? $link['image'] ?? '' );
 
 		// What a member needs to judge the card without opening it, and what they can do from it.
 		$link_meta = isset( $args['link_meta'] ) && is_array( $args['link_meta'] ) ? $args['link_meta'] : array();
@@ -961,6 +968,15 @@ class IntegrationActivity {
 		}
 		if ( '' !== $resolved['text'] ) {
 			$desc = $resolved['text'];
+		}
+		// A description that only repeats the title (a resume with no summary stores its headline) is the title printed twice.
+		if ( 0 === strcasecmp( trim( $desc ), trim( $title ) ) ) {
+			$desc = '';
+		}
+
+		$classes = 'bn-post-card__bridge-card bn-post-card__bridge-card--grid bn-post-card__bridge-card--' . sanitize_html_class( $type );
+		if ( '' !== $image ) {
+			$classes .= ' has-cover';
 		}
 
 		$html = '<div class="' . esc_attr( $classes ) . '">';

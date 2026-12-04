@@ -342,14 +342,12 @@ do_action( 'buddynext_part_post_body_before', $args );
 					</div>
 				<?php endif; ?>
 				<div class="bn-post-card__link-info">
+					<span class="bn-post-card__bridge-kind"><span class="bn-post-card__bridge-icon" aria-hidden="true"><?php buddynext_icon( 'link' ); ?></span><span class="bn-post-card__bridge-source bn-post-card__link-domain"><?php echo esc_html( '' !== $bn_link_domain ? $bn_link_domain : __( 'Link', 'buddynext' ) ); ?></span></span>
 					<?php if ( '' !== $bn_link_title ) : ?>
 						<p class="bn-post-card__link-title"><?php echo esc_html( $bn_link_title ); ?></p>
 					<?php endif; ?>
 					<?php if ( '' !== $bn_link_desc ) : ?>
 						<p class="bn-post-card__link-desc"><?php echo esc_html( $bn_link_desc ); ?></p>
-					<?php endif; ?>
-					<?php if ( '' !== $bn_link_domain ) : ?>
-						<span class="bn-post-card__link-domain"><?php echo esc_html( $bn_link_domain ); ?></span>
 					<?php endif; ?>
 				</div>
 			</a>
@@ -471,10 +469,9 @@ do_action( 'buddynext_part_post_body_before', $args );
 			<span class="bn-post-card__bridge-title"><?php esc_html_e( 'This discussion is no longer available.', 'buddynext' ); ?></span>
 		</div>
 		<?php else : ?>
-		<div class="bn-post-card__bridge-card bn-post-card__bridge-card--discussion">
-			<span class="bn-post-card__bridge-icon" aria-hidden="true"><?php buddynext_icon( 'message-circle' ); ?></span>
+		<div class="bn-post-card__bridge-card bn-post-card__bridge-card--grid bn-post-card__bridge-card--discussion">
 			<div class="bn-post-card__bridge-content">
-				<span class="bn-post-card__bridge-source"><?php esc_html_e( 'Discussion', 'buddynext' ); ?></span>
+				<span class="bn-post-card__bridge-kind"><span class="bn-post-card__bridge-icon" aria-hidden="true"><?php buddynext_icon( 'message-circle' ); ?></span><span class="bn-post-card__bridge-source"><?php esc_html_e( 'Discussion', 'buddynext' ); ?></span></span>
 				<?php if ( '' !== $bn_link_url ) : ?>
 					<a class="bn-post-card__bridge-title" href="<?php echo esc_url( $bn_link_url ); ?>"><?php echo esc_html( $bn_disc_title ); ?></a>
 				<?php else : ?>
