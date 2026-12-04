@@ -45,19 +45,20 @@ class AuthController {
 				'callback'            => array( $this, 'login' ),
 				'permission_callback' => '__return_true',
 				'args'                => array(
-					'user'     => array(
+					'user'        => array(
 						'required' => true,
 						'type'     => 'string',
 					),
-					'password' => array(
+					'password'    => array(
 						'required' => true,
 						'type'     => 'string',
 					),
-					'remember' => array(
+					'remember'    => array(
 						'required' => false,
 						'type'     => 'boolean',
 						'default'  => false,
 					),
+					'redirect_to' => self::redirect_to_arg(),
 				),
 			)
 		);
@@ -78,6 +79,7 @@ class AuthController {
 						'required' => true,
 						'type'     => 'string',
 					),
+					'redirect_to' => self::redirect_to_arg(),
 				),
 			)
 		);
@@ -154,6 +156,7 @@ class AuthController {
 						'required' => false,
 						'type'     => 'string',
 					),
+					'redirect_to'      => self::redirect_to_arg(),
 				),
 			)
 		);
@@ -2468,6 +2471,24 @@ class AuthController {
 		}
 
 		return wp_validate_redirect( $requested, $fallback );
+	}
+
+	/**
+	 * The optional `redirect_to` argument of the login, 2FA and register routes.
+	 *
+	 * Declared so the spec and OPTIONS show it. The value stays the raw string the
+	 * handler reads: safe_destination() and remember_signup_return() apply the
+	 * redirect rules, so nothing is validated or rewritten here.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function redirect_to_arg(): array {
+		return array(
+			'required'          => false,
+			'type'              => 'string',
+			'description'       => 'Where to send the member afterwards. Only a same-site address is followed; a generic page gives way to the After login setting.',
+			'sanitize_callback' => static fn( $value ): string => is_scalar( $value ) ? (string) $value : '',
+		);
 	}
 
 	/**

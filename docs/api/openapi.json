@@ -1117,6 +1117,10 @@
                                     },
                                     "code": {
                                         "type": "string"
+                                    },
+                                    "redirect_to": {
+                                        "type": "string",
+                                        "description": "Where to send the member afterwards. Only a same-site address is followed; a generic page gives way to the After login setting."
                                     }
                                 },
                                 "required": [
@@ -1571,6 +1575,10 @@
                                     "remember": {
                                         "type": "boolean",
                                         "default": false
+                                    },
+                                    "redirect_to": {
+                                        "type": "string",
+                                        "description": "Where to send the member afterwards. Only a same-site address is followed; a generic page gives way to the After login setting."
                                     }
                                 },
                                 "required": [
@@ -1727,6 +1735,10 @@
                                     },
                                     "challenge_answer": {
                                         "type": "string"
+                                    },
+                                    "redirect_to": {
+                                        "type": "string",
+                                        "description": "Where to send the member afterwards. Only a same-site address is followed; a generic page gives way to the After login setting."
                                     }
                                 },
                                 "required": [
@@ -23439,6 +23451,10 @@
                     "offender_suspended": {
                         "type": "boolean"
                     },
+                    "offender_suspended_by": {
+                        "type": "integer",
+                        "description": "Who issued the reported person's active suspension: a user ID, or 0 for the system or when they are not suspended."
+                    },
                     "created_at": {
                         "type": "string"
                     },
@@ -24280,6 +24296,96 @@
                                 "share_url": {
                                     "type": "string",
                                     "format": "uri"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "SpaceDiscussion": {
+                "type": "object",
+                "properties": {
+                    "has_discussion": {
+                        "type": "boolean"
+                    },
+                    "enabled": {
+                        "type": "boolean"
+                    },
+                    "forum_id": {
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "url": {
+                        "type": "string"
+                    }
+                }
+            },
+            "SpacesDiscussionSearch": {
+                "type": "object",
+                "properties": {
+                    "results": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "id": {
+                                    "type": "integer"
+                                },
+                                "title": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "MembersDiscussions": {
+                "type": "object",
+                "properties": {
+                    "accepted_answers": {
+                        "type": "integer"
+                    },
+                    "reputation": {
+                        "type": "integer"
+                    },
+                    "trust_level": {
+                        "type": "integer"
+                    },
+                    "discussion_count": {
+                        "type": "integer"
+                    },
+                    "discussions": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "id": {
+                                    "type": "integer"
+                                },
+                                "title": {
+                                    "type": "string"
+                                },
+                                "url": {
+                                    "type": "string",
+                                    "format": "uri"
+                                },
+                                "reply_count": {
+                                    "type": "integer"
+                                },
+                                "vote_score": {
+                                    "type": "integer"
+                                },
+                                "space_name": {
+                                    "type": "string"
+                                },
+                                "created_at": {
+                                    "type": "string"
+                                },
+                                "created_at_gmt": {
+                                    "type": "string",
+                                    "format": "date-time"
                                 }
                             }
                         }
