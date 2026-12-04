@@ -5,7 +5,7 @@ Requires at least: 6.9
 Tested up to: 7.1
 Requires PHP: 8.1
 Requires MySQL: 5.7.8 (or MariaDB 10.2.7)
-Stable tag: 1.3.0
+Stable tag: 1.3.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -72,6 +72,50 @@ Yes. Network Activate it (BuddyNext first, then Pro). One community runs on the 
 Direct messaging and media are powered by the MediaVerse companion plugin. BuddyNext gates those surfaces until it is active.
 
 == Changelog ==
+
+= 1.3.1 - December 2026 =
+
+Search follows who is searching, a member's email address is never shown as a name, a suspended member can reach the appeal page, and all ten languages are fully translated. Lockstep with BuddyNext Pro 1.3.1 - install and test both together.
+
+* New      - Search shows each person the posts they may read, including followers-only, connections-only, members-only and only-me posts, with result totals, tab counts and pages that match.
+* New      - An AI assistant can run member, feed, Space, moderation and community-overview actions through the Abilities API, with the same permissions, privacy and holds as the app.
+* New      - Owners can turn any profile field off, Core fields included, which hides it everywhere and keeps every stored answer.
+* New      - A new post or repost appears at the top of the feed in place, without reloading the page or losing your scroll position.
+* Improve  - Album Delete shows only where MediaVerse allows it, and album and Space deletes go through MediaVerse with its own permission and rate-limit rules.
+* Improve  - Load more on the feed prefetches the next page, so the click is near instant.
+* Improve  - All ten shipped languages are fully translated, and each core term uses one word throughout.
+* Improve  - A signed-in member who opens a Log in link goes to the page the link points to, and a specific return page wins over the After login and After onboarding settings.
+* Improve  - Tracking and one-time link parameters such as utm_source, fbclid and invite keys are dropped from return links, and a Space invite survives sign-up and onboarding.
+* Improve  - Deleting or renaming a large member type works through its members in background batches.
+* Improve  - Space rosters update in one step when someone is hidden, blocked or suspended, and a suspension's expiry is honoured at once.
+* Improve  - The Suspensions tab pages through every active suspension, and Notifications tabs and totals leave out what the list hides.
+* Improve  - Explore's newest members and member count stay fast on large communities.
+* Improve  - Tap targets reach 40px and faint text reads at 4.5:1 in light and dark mode, and toasts wrap long text.
+* Improve  - Get Started tells the owner the truth on a fresh site, and the Community menu lands in the theme's primary location, including on Reign.
+* Improve  - A page builder's theme builder can no longer replace a BuddyNext page.
+* Fix      - A member's email address is never shown as their name or handle, and an address no longer finds them in search; existing members are repaired on upgrade.
+* Fix      - The search index follows every name and handle change, and a topic, job, listing or event whose source is gone drops out of results with the total corrected.
+* Fix      - A suspended member is told they are suspended, with the appeal link, instead of being asked to log in, including when messaging or enrolling in a Learnomy course.
+* Fix      - A suspended member can still be enrolled by a completed paid order, and only an active, charged Learnomy plan counts as paid.
+* Fix      - A guest's My Spaces is empty on every screen instead of listing the public directory.
+* Fix      - MediaVerse content is never deleted by BuddyNext; an album MediaVerse keeps is detached from the deleted Space and closed, and a rate-limited delete retries later.
+* Fix      - A member hidden from you no longer shows in directories, search, suggestions, mutual counts, comments, leaderboards or notifications, and no refusal reveals that the account exists.
+* Fix      - Members report only what they can see, a block no longer stops a report, and removed content cannot be reported.
+* Fix      - A suspended member cannot write through partner walls by overriding the request method, and a hold never fails open.
+* Fix      - Space banned words also apply to comments, forum replies, edits and the text of link previews.
+* Fix      - A private account's held photo is narrowed with the rest of its content, and media held for review shows Pending review to its owner and moderators.
+* Fix      - Space bans by a stronger actor take over cleanly, and site moderators can lift suspensions and ban in any Space from Community Admin.
+* Fix      - A deleted member's comments keep other people's replies visible, and an edit can no longer blank a post.
+* Fix      - Hashtags clear when a post's text is cleared, and compact post lists no longer count post views.
+* Fix      - Article cards name what the member did, and an article's comment count leaves out hidden comments.
+* Fix      - Email tokens with no value no longer leave a stray space, so an unknown plan reads Your membership.
+* Fix      - Only partner plugins can create partner card types such as discussions, jobs, events and courses.
+* Fix      - Admin Spaces keeps the chosen sort across paging and search.
+* Security - Hardened member visibility, report, repost and suspension checks across every screen, REST route and partner wall.
+* Dev      - Abilities register through one registry on buddynext_register_abilities, and the 28 permission-only abilities that did nothing are gone.
+* Dev      - New buddynext_space_albums_delete job, Handle::reindex_on_identity_change() and the buddynext_space_delete_chunk_cards action; discovery_exclude_sql() is deprecated.
+* Dev      - The OpenAPI document adds GET /community-admin/overview, can_delete on albums, offender_suspended_by and redirect_to, and the developer docs add an Abilities API page.
+* Compat   - Tested with Jetonomy 2.1.0, WPMediaVerse 2.7.1, WB Member Blog 4.6.0 and WB Gamification 1.7.0. Aligned with BuddyNext Pro 1.3.1. Install both updates together.
 
 = 1.3.0 - November 2026 =
 
