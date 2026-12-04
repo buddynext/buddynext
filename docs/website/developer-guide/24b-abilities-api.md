@@ -121,7 +121,7 @@ Category `buddynext-spaces`.
 | Ability | Verb | Input (`*` required) | Returns | Who may run it | Backing route |
 |---|---|---|---|---|---|
 | `buddynext-spaces/list-spaces` | GET | `search`, `type`, `orderby`, `per_page`, `page` | `items`, `total`, `total_pages`, `page` | Anyone the Spaces directory is open to. | GET `/spaces` |
-| `buddynext-spaces/list-my-spaces` | GET | `search`, `type`, `orderby`, `per_page`, `page` | `items`, `total`, `total_pages`, `page` | A signed-in member. A guest request also runs and returns the public Spaces directory, not an empty list. | GET `/spaces` |
+| `buddynext-spaces/list-my-spaces` | GET | `search`, `type`, `orderby`, `per_page`, `page` | `items`, `total`, `total_pages`, `page` | A signed-in member. A guest request runs and gets an empty list, the same as the REST route. | GET `/spaces` |
 | `buddynext-spaces/get-space` | GET | `id`* | `id`, `name`, `slug`, `description`, `type`, `member_count`, `join_method`, `membership_status` | Anyone. A private Space shows its name and type to guests; its content and member list stay members-only. | GET `/spaces/{id}` |
 | `buddynext-spaces/join-space` | POST | `id`* | `joined`, `requested`, `message` | A signed-in member who may join. | POST `/spaces/{id}/join` |
 | `buddynext-spaces/leave-space` | POST | `id`* | `left` | A member of the Space (not its owner). | POST `/spaces/{id}/leave` |

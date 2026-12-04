@@ -35,7 +35,7 @@ Selecting a space opens its home page: the space header, an about panel, a membe
 
 ### My Spaces
 
-Every member has a "My Spaces" view listing the spaces they belong to, so their groups are one click away. It can be filtered by category. This is also where pending join requests show up while a member waits to be approved.
+Every member has a "My Spaces" view listing the spaces they belong to, so their groups are one click away. A visitor who is not signed in sees an empty list there, not the public directory. It can be filtered by category. This is also where pending join requests show up while a member waits to be approved.
 
 ### Join, leave, or request to join
 
