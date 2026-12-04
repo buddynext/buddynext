@@ -141,4 +141,36 @@ class OnboardingReturnTest extends \WP_UnitTestCase {
 
 		$this->assertSame( home_url( '/spaces/book-club/' ), AuthController::take_signup_return( $this->user_id, '' ) );
 	}
+
+	/**
+	 * The one-time "just signed in" arg does not make a hub page specific (card 10553075011):
+	 * a generic first page gives way to the owner's After onboarding page.
+	 *
+	 * @return void
+	 */
+	public function test_signed_in_marker_on_a_hub_gives_way_to_the_owner_page(): void {
+		$owner_page = home_url( '/welcome-aboard/' );
+		update_option( \BuddyNext\Core\RedirectSettings::OPT_ONBOARDING, $owner_page );
+		try {
+			$this->gate_on( 'activity', \BuddyNext\Auth\SessionIssuer::FIRST_PAGE_ARG . '=x' );
+			$this->assertSame( $owner_page, \BuddyNext\Onboarding\OnboardingService::completion_destination( $this->user_id ) );
+		} finally {
+			delete_option( \BuddyNext\Core\RedirectSettings::OPT_ONBOARDING );
+		}
+	}
+
+	/**
+	 * A deep link still wins with the marker on it, and the marker is not replayed.
+	 *
+	 * @return void
+	 */
+	public function test_signed_in_marker_on_a_deep_link_keeps_the_deep_link(): void {
+		update_option( \BuddyNext\Core\RedirectSettings::OPT_ONBOARDING, home_url( '/welcome-aboard/' ) );
+		try {
+			$this->gate_on( 'spaces/team', \BuddyNext\Auth\SessionIssuer::FIRST_PAGE_ARG . '=x' );
+			$this->assertSame( home_url( user_trailingslashit( 'spaces/team' ) ), \BuddyNext\Onboarding\OnboardingService::completion_destination( $this->user_id ) );
+		} finally {
+			delete_option( \BuddyNext\Core\RedirectSettings::OPT_ONBOARDING );
+		}
+	}
 }

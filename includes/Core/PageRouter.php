@@ -4599,12 +4599,65 @@ class PageRouter {
 	}
 
 	/**
-	 * A URL without tracking keys (utm_*, fbclid, gclid, msclkid, ref) or one-shot
-	 * keys (invite, key, autologin, _wpnonce, redirect_to, action, loggedout).
+	 * Query args that mark a URL for one page view rather than choose what it shows:
+	 * BuddyNext's own notice, status, error and token flags, plus WordPress one-shot
+	 * keys. They never make a landing page specific and are never replayed from a
+	 * stored return. A new flag goes here; tests/Core/OneShotArgsTest fails until
+	 * every arg BuddyNext adds is classed as one-shot or as content.
 	 *
-	 * Those neither make a landing page specific nor may be replayed later from a
-	 * stored return. A Space invite still reaches signup through its own pending
-	 * list, not through the return URL.
+	 * @var string[]
+	 */
+	public const ONE_SHOT_ARGS = array(
+		\BuddyNext\Auth\SessionIssuer::FIRST_PAGE_ARG,
+		'bn_notice',
+		'bn_error',
+		'bn_verified',
+		'bn_email_changed',
+		'bn_unsub_status',
+		'bn_social_error',
+		'bn_provision_error',
+		'bn_invite',
+		'bn_demo',
+		'bn_isolation',
+		'bn_bulk',
+		'bn_bulk_done',
+		'bn_bulk_failed',
+		'cat_msg',
+		'deleted',
+		'delete_error',
+		'archived',
+		'bn_pf_notice',
+		'bn_sent',
+		'bn_provision_forum',
+		'msg',
+		'saved',
+		'wizard',
+		'return_to',
+		'kudos_err',
+		'registration',
+		'bn_verify',
+		'bn_verify_email',
+		'bn_pending',
+		'bn_unsub',
+		'uid',
+		'sig',
+		'redo',
+		'_step',
+		'invite',
+		'key',
+		'autologin',
+		'_wpnonce',
+		'redirect_to',
+		'action',
+		'loggedout',
+	);
+
+	/**
+	 * A URL without tracking keys (utm_*, fbclid, gclid, msclkid, ref) or the
+	 * one-shot args in ONE_SHOT_ARGS.
+	 *
+	 * A Space invite still reaches signup through its own pending list, not through
+	 * the return URL.
 	 *
 	 * @param string $url URL.
 	 * @return string
@@ -4615,7 +4668,7 @@ class PageRouter {
 			return $url;
 		}
 		wp_parse_str( $query, $args );
-		$noise = array( 'fbclid', 'gclid', 'msclkid', 'ref', 'invite', 'key', 'autologin', '_wpnonce', 'redirect_to', 'action', 'loggedout' );
+		$noise = array_merge( array( 'fbclid', 'gclid', 'msclkid', 'ref' ), self::ONE_SHOT_ARGS );
 		foreach ( array_keys( $args ) as $name ) {
 			if ( 0 === strpos( (string) $name, 'utm_' ) ) {
 				$noise[] = (string) $name;
