@@ -180,6 +180,8 @@ class PostService {
 		'listing',
 		'course',
 		'badge',
+		// A public WPMediaVerse album announcing itself (see Bridges\MediaVerseAlbumCards).
+		'album',
 		// A member publishing a post on the site. Its own type rather than the
 		// generic 'link' - per the bridge contract, so Explore and the feed can
 		// classify it, and so it renders as an article card instead of a bare
@@ -224,7 +226,7 @@ class PostService {
 	 *
 	 * @var string[]
 	 */
-	private const PARTNER_CARD_TYPES = array( 'discussion', 'job', 'resume', 'event', 'listing', 'course', 'badge', 'article' );
+	private const PARTNER_CARD_TYPES = array( 'discussion', 'job', 'resume', 'event', 'listing', 'course', 'badge', 'article', 'album' );
 
 	/**
 	 * The link_meta keys a member's own post may carry: the link preview.

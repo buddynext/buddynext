@@ -171,4 +171,30 @@ class GalleryUploadGroupingTest extends \WP_UnitTestCase {
 		$this->assertIsInt( $id );
 		$this->assertSame( array( $id ), $this->posts_for( array( 9061, 9062 ) ) );
 	}
+
+	public function test_photos_that_arrived_through_a_public_album_get_no_post(): void {
+		$album = (int) wp_insert_post( array( 'post_type' => 'mvs_album', 'post_status' => 'publish', 'post_author' => $this->owner ) );
+		add_filter(
+			'buddynext_media_service',
+			static function ( $service, string $key ) {
+				return 'albums' === $key ? new class() {
+					public function album_of( int $id ): int {
+						return (int) ( GalleryUploadGroupingTest::$media[ $id ]['album'] ?? 0 );
+					}
+					public function get_privacy( int $id ): string {
+						return 'public';
+					}
+				} : $service;
+			},
+			10,
+			2
+		);
+		foreach ( array( 9071, 9072 ) as $id ) {
+			self::$media[ $id ] = array( 'author' => $this->owner, 'privacy' => 'public', 'album' => $album );
+		}
+		self::$media[9073] = array( 'author' => $this->owner, 'privacy' => 'public' );
+		$this->run_jobs_for( array( 9071, 9072, 9073 ) );
+		$this->assertSame( array(), $this->posts_for( array( 9071, 9072 ) ), 'the album stands for them' );
+		$this->assertCount( 1, $this->posts_for( array( 9073 ) ), 'a loose photo is unchanged' );
+	}
 }

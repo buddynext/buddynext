@@ -420,6 +420,8 @@ class WPMediaVerseBridge {
 		// via the same WPMediaVerse path and then creates its OWN feed post — is
 		// never duplicated.
 		add_action( 'mvs_media_uploaded', array( $this, 'on_media_uploaded' ), 10, 4 );
+		// A public album is one card of its own (and its photos are not posted one by one).
+		( new MediaVerseAlbumCards() )->register();
 		add_action( 'buddynext_feed_home_before', array( $this, 'render_stories_bar' ) );
 		add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_stories_bar_module' ) );
 
@@ -612,7 +614,7 @@ class WPMediaVerseBridge {
 		$post_id = 0;
 		$carried = array();
 		foreach ( array_map( 'intval', (array) $repo->get_group_media_ids( $group ) ) as $mid ) {
-			if ( (int) $repo->get_author( $mid ) !== $user_id || '1' === (string) $repo->get( $mid, 'is_story' ) ) {
+			if ( (int) $repo->get_author( $mid ) !== $user_id || '1' === (string) $repo->get( $mid, 'is_story' ) || MediaVerseAlbumCards::photo_belongs_to_public_album( $mid ) ) {
 				continue;
 			}
 			$in_posts = $posts->ids_with_media( $mid, 'published', 'draft', 'pending', 'scheduled', 'under_review' );
@@ -843,6 +845,11 @@ class WPMediaVerseBridge {
 		// public post would widen it again (on_post_privacy_changed), so only a file
 		// that is still public right now gets a card.
 		if ( is_object( $repo ) && method_exists( $repo, 'get' ) && 'public' !== (string) $repo->get( $media_id, 'privacy' ) ) {
+			return;
+		}
+
+		// A photo added through a public album is the album's card, not a post of its own.
+		if ( in_array( (string) $media_type, array( 'photo', 'image' ), true ) && MediaVerseAlbumCards::photo_belongs_to_public_album( $media_id ) ) {
 			return;
 		}
 
