@@ -54,7 +54,7 @@ add_filter(
 );
 ```
 
-> **Important:** `ReactionService::enabled_reactions()` builds each reaction's `icon_url` as `assets/icons/reaction-{slug}.svg` inside BuddyNext. An add-on slug has no bundled SVG, so supply the `char` (a glyph or emoji) and `color` through `buddynext_reaction_meta` so the picker button is never blank. BuddyNext resolves the runtime list through `ReactionService::reaction_types()` - never read the `REACTION_TYPES` constant directly, or you bypass the filters.
+> **Important:** `ReactionService::enabled_reactions()` builds each reaction's `icon_url` with `IconService::emoji_url( $slug )`, which points at the bundled `assets/emoji/{slug}.svg` and is empty for an add-on slug. Supply the `char` (a glyph or emoji) and `color` through `buddynext_reaction_meta` so the picker button is never blank, or return an icon URL from the `buddynext_emoji_url` filter (`$url`, `$slug`). BuddyNext resolves the runtime list through `ReactionService::reaction_types()` - never read the `REACTION_TYPES` constant directly, or you bypass the filters.
 
 ---
 

@@ -179,7 +179,7 @@ Narrower hooks around announcements, members-only posts, the feed templates, and
 
 ### Add a custom reaction type
 
-`buddynext_reaction_types` adds the slug; `buddynext_reaction_meta` supplies its label (and optional emoji char / colour). The slug must be lowercase alphanumeric, and for a complete UI it needs an icon at `assets/icons/reaction-{slug}.svg` and a `--bn-reaction-{slug}` colour token. Adding the slug without the icon and CSS leaves the picker broken, so ship both.
+`buddynext_reaction_types` adds the slug; `buddynext_reaction_meta` supplies its label (and optional emoji char / colour). The slug must be lowercase alphanumeric, and for a complete UI it needs an icon (return its URL from the `buddynext_emoji_url` filter, which receives `$url` and `$slug`, or supply a `char` through `buddynext_reaction_meta`) and a `--bn-reaction-{slug}` colour token. Adding the slug without the icon and CSS leaves the picker broken, so ship both.
 
 ```php
 // 1. Register the slug.

@@ -14,6 +14,7 @@ declare( strict_types=1 );
 
 namespace BuddyNext\Reactions;
 
+use BuddyNext\Core\IconService;
 use WP_Error;
 use BuddyNext\Moderation\InteractionGuard;
 
@@ -240,9 +241,9 @@ class ReactionService {
 		 * Filter the allowed reaction type slugs.
 		 *
 		 * Return an array of lowercase alphanumeric slugs. Each slug must have a
-		 * corresponding SVG at assets/icons/reaction-{slug}.svg and a CSS colour
-		 * token --bn-reaction-{slug}. Adding a new type here without providing
-		 * the icon/CSS will cause a broken UI in the reaction picker.
+		 * a CSS colour token --bn-reaction-{slug}, and either a bundled emoji at
+		 * assets/emoji/{slug}.svg or a `char` and `color` from
+		 * buddynext_reaction_meta (or a URL from buddynext_emoji_url).
 		 *
 		 * @since 1.0.0
 		 *
@@ -341,7 +342,7 @@ class ReactionService {
 				'label'    => self::label( $slug ),
 				'char'     => (string) ( $meta['char'] ?? '' ),
 				'color'    => (string) ( $meta['color'] ?? '' ),
-				'icon_url' => defined( 'BUDDYNEXT_URL' ) ? BUDDYNEXT_URL . 'assets/icons/reaction-' . rawurlencode( $slug ) . '.svg' : '',
+				'icon_url' => IconService::emoji_url( $slug ),
 			);
 		}
 

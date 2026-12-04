@@ -290,6 +290,7 @@ class ReactionController extends BaseRestController {
 				'display_name' => (string) get_the_author_meta( 'display_name', $row['user_id'] ),
 				'avatar_url'   => (string) get_avatar_url( $row['user_id'], array( 'size' => 32 ) ),
 				'emoji'        => $row['emoji'],
+				'emoji_url'    => \BuddyNext\Core\IconService::emoji_url( (string) $row['emoji'] ),
 				'created_at'   => $row['created_at'],
 			);
 		}

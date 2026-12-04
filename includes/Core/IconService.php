@@ -89,10 +89,22 @@ class IconService {
 		if ( '' === $slug ) {
 			return '';
 		}
-		if ( ! file_exists( self::emoji_dir() . $slug . '.svg' ) ) {
-			return '';
-		}
-		return plugins_url( 'assets/emoji/' . $slug . '.svg', BUDDYNEXT_DIR . 'buddynext.php' );
+		$url = file_exists( self::emoji_dir() . $slug . '.svg' )
+			? plugins_url( 'assets/emoji/' . $slug . '.svg', BUDDYNEXT_DIR . 'buddynext.php' )
+			: '';
+
+		/**
+		 * Filter the asset URL for an emoji slug.
+		 *
+		 * Lets an add-on that registers a custom reaction supply its own icon.
+		 * Return an empty string to fall back to the `char` glyph.
+		 *
+		 * @since 1.3.1
+		 *
+		 * @param string $url  Bundled asset URL, or '' when the slug has none.
+		 * @param string $slug Sanitized emoji slug.
+		 */
+		return (string) apply_filters( 'buddynext_emoji_url', $url, $slug );
 	}
 
 	/**

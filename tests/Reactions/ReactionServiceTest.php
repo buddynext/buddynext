@@ -238,4 +238,36 @@ class ReactionServiceTest extends \WP_UnitTestCase {
 		$slugs = array_column( ReactionService::enabled_reactions(), 'slug' );
 		$this->assertContains( 'celebrate', $slugs );
 	}
+
+	/**
+	 * Every built-in reaction's icon_url resolves to a file that exists.
+	 * Negative on the old code: it pointed at assets/icons/reaction-<slug>.svg,
+	 * which never existed for like and love.
+	 *
+	 * @return void
+	 */
+	public function test_enabled_reactions_icon_url_resolves_to_a_real_file(): void {
+		foreach ( ReactionService::enabled_reactions() as $reaction ) {
+			$this->assertNotSame( '', $reaction['icon_url'], $reaction['slug'] );
+			$path = BUDDYNEXT_DIR . 'assets/emoji/' . $reaction['slug'] . '.svg';
+			$this->assertFileExists( $path, $reaction['slug'] );
+			$this->assertStringContainsString( '/assets/emoji/' . $reaction['slug'] . '.svg', $reaction['icon_url'] );
+		}
+	}
+
+	/**
+	 * The buddynext_emoji_url filter supplies an icon for a custom slug.
+	 *
+	 * @return void
+	 */
+	public function test_emoji_url_filter_applies(): void {
+		$this->assertSame( '', \BuddyNext\Core\IconService::emoji_url( 'zzcustom' ) );
+		add_filter(
+			'buddynext_emoji_url',
+			static fn( string $url, string $slug ): string => 'zzcustom' === $slug ? 'https://example.test/z.svg' : $url,
+			10,
+			2
+		);
+		$this->assertSame( 'https://example.test/z.svg', \BuddyNext\Core\IconService::emoji_url( 'zzcustom' ) );
+	}
 }

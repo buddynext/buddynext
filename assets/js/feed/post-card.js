@@ -215,7 +215,6 @@ function resolveReactionSet( list ) {
 		}
 	}
 
-	const base = list && list.dataset.emojiBase ? list.dataset.emojiBase : '';
 	return [
 		{ slug: 'like',  label: t( 'reactionLike',  'Like' ) },
 		{ slug: 'love',  label: t( 'reactionLove',  'Love' ) },
@@ -227,7 +226,7 @@ function resolveReactionSet( list ) {
 		...r,
 		char:      '',
 		color:     '',
-		emoji_url: base ? base + r.slug + '.svg' : '',
+		emoji_url: '',
 	} ) );
 }
 
@@ -1270,7 +1269,7 @@ function setCommentCount( card, n ) {
  * are built here with safe DOM methods and appended into the SSR list — never
  * carrying data-wp-* directives (the rows are JS-built; per the Interactivity
  * contract directives stay on the server-rendered shell). */
-function buildReactorRow( r, emojiBase ) {
+function buildReactorRow( r ) {
 	const li = document.createElement( 'li' );
 	li.className = 'bn-reactors-popover__item';
 	if ( r.avatar_url ) {
@@ -1286,9 +1285,9 @@ function buildReactorRow( r, emojiBase ) {
 	name.className = 'bn-reactors-popover__name';
 	name.textContent = r.display_name || fmt( t( 'userNumber', 'User #%s' ), r.user_id );
 	li.appendChild( name );
-	if ( r.emoji && emojiBase ) {
+	if ( r.emoji && r.emoji_url ) {
 		const img = document.createElement( 'img' );
-		img.src = emojiBase + r.emoji + '.svg';
+		img.src = r.emoji_url;
 		img.alt = r.emoji;
 		img.width = 18;
 		img.height = 18;
@@ -1970,8 +1969,7 @@ store( 'buddynext/post-card', {
 					const items = ( res.data && res.data.items ) || [];
 					const total = ( res.data && res.data.total ) || items.length;
 					ctx.reactionCount = total;
-					const emojiBase = document.querySelector( '[data-emoji-base]' )?.dataset.emojiBase || '';
-					items.forEach( ( r ) => listEl.appendChild( buildReactorRow( r, emojiBase ) ) );
+					items.forEach( ( r ) => listEl.appendChild( buildReactorRow( r ) ) );
 				} else {
 					const err = document.createElement( 'li' );
 					err.className = 'bn-reactors-popover__error';
