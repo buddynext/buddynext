@@ -94,4 +94,17 @@ class LoginTwoFactorTicketTest extends WP_UnitTestCase {
 		$this->assertSame( '', TwoFactorService::pending_ticket( '' ) );
 		$this->assertSame( '', TwoFactorService::pending_ticket( 'expired' ) );
 	}
+
+	/**
+	 * The login card offers two seams for another sign-in door.
+	 */
+	public function test_login_template_fires_the_door_seams(): void {
+		$fired = array();
+		add_action( 'buddynext_login_after_form', static function () use ( &$fired ): void { $fired[] = 'after_form'; } );
+		add_action( 'buddynext_login_panels', static function () use ( &$fired ): void { $fired[] = 'panels'; } );
+
+		$this->login_context();
+
+		$this->assertSame( array( 'after_form', 'panels' ), $fired );
+	}
 }

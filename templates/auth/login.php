@@ -215,6 +215,17 @@ $signup_url = \BuddyNext\Core\PageRouter::signup_url( null ); // Carries the vis
 					</button>
 				</form>
 
+				<?php
+				/**
+				 * Fires under the password form, inside the sign-in panel.
+				 *
+				 * A place for another sign-in door (Pro's emailed login link) to add its entry point.
+				 *
+				 * @since 1.3.1
+				 */
+				do_action( 'buddynext_login_after_form' );
+				?>
+
 				<?php if ( ! empty( $social_providers ) ) : ?>
 					<div class="bn-auth-divider"><?php esc_html_e( 'or continue with', 'buddynext' ); ?></div>
 					<div class="bn-auth-social">
@@ -308,6 +319,20 @@ $signup_url = \BuddyNext\Core\PageRouter::signup_url( null ); // Carries the vis
 					</button>
 				</div>
 			</section>
+
+			<?php
+			/**
+			 * Fires after the sign-in and two-step panels, inside the login card.
+			 *
+			 * Panels printed here are siblings of the Free panels; an add-on shows one by
+			 * hiding `.bn-auth-panel[data-active]` on the card the way `.bn-2fa-active` does.
+			 * The card's Interactivity context (`buddynext/auth-login`) is readable from a
+			 * nested store, so an add-on can open the two-step panel with a ticket.
+			 *
+			 * @since 1.3.1
+			 */
+			do_action( 'buddynext_login_panels' );
+			?>
 		</div>
 	</div>
 	</div>

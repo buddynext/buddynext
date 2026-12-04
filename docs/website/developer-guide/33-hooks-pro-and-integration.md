@@ -481,3 +481,7 @@ How it behaves:
 ## Two-factor hand-off from a door with no code screen
 
 A door that cannot show the code step itself (social sign-in) redirects to the login page as `?bn_2fa=<ticket>`. `TwoFactorService::pending_ticket( $raw )` returns the ticket only while it is live, and `auth/login.php` opens its existing code step from it. An expired or made-up value shows the plain form with a session-expired notice. `AuthController::mask_email()` is public so another door can hint the address the same way.
+
+### Login card seams
+
+`buddynext_login_after_form` fires under the password form and `buddynext_login_panels` fires after the sign-in and two-step panels, both inside the login card (`auth/login.php`, since 1.3.1). Pro's login link prints its entry point and its panels there. A panel of your own is a sibling of the Free panels: add a class to `.bn-auth-card` that hides `.bn-auth-panel[data-active]`, the way `.bn-2fa-active` does. A store nested in the card can read the card's context with `getContext( 'buddynext/auth-login' )` and open the two-step panel by setting `twofaToken`, `emailHint` and `twofaStep`.
