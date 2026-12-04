@@ -132,7 +132,7 @@ class CronScheduler {
 	 *                                      chains; they never restart once the schema is stamped.
 	 *   buddynext_async_space_post_fanout / _announcement_fanout  In-app notification
 	 *                                      records for a post already published.
-	 *   buddynext_mvs_media_activity       The feed post for an upload already made.
+	 *   buddynext_mvs_media_activity / _group_activity  The feed post for an upload already made.
 	 *   buddynext_jetonomy_import_cards    The feed cards of forum topics an import already created.
 	 *   buddynext_member_type_holders_chunk A member type the owner deleted or renamed: its holders.
 	 * The webhook retry (buddynext_webhook_retry_single) is a WP-Cron single event, so
@@ -170,6 +170,7 @@ class CronScheduler {
 		'buddynext_async_space_post_fanout',
 		'buddynext_async_announcement_fanout',
 		'buddynext_mvs_media_activity',
+		'buddynext_mvs_group_activity',
 		'buddynext_jetonomy_import_cards',
 		'buddynext_member_type_holders_chunk',
 	);

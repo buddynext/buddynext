@@ -451,6 +451,7 @@ class WPMediaVerseBridge {
 		add_action( 'buddynext_post_created', array( $this, 'on_post_privacy_changed' ), 10, 1 );
 		add_action( 'buddynext_post_updated', array( $this, 'on_post_privacy_changed' ), 10, 1 );
 		add_action( 'buddynext_mvs_media_activity', array( $this, 'publish_media_activity' ), 10, 3 );
+		add_action( 'buddynext_mvs_group_activity', array( $this, 'publish_group_activity' ), 10, 2 );
 		add_filter( 'mvs_story_keep_item', array( $this, 'keep_story_item_in_post' ), 10, 2 );
 
 		// Withdraw the media feed card when its source is deleted, so the feed
@@ -548,11 +549,19 @@ class WPMediaVerseBridge {
 			return;
 		}
 
-		$args = array( $media_id, $user_id, (string) $media_type );
+		$args  = array( $media_id, $user_id, (string) $media_type );
+		$hook  = 'buddynext_mvs_media_activity';
+		$group = $this->photo_group_key( $media_id, (string) $media_type );
+		if ( '' !== $group ) {
+			// One job per gallery: the job reads every public sibling when it runs, so
+			// a 30-photo upload is one post and not 30.
+			$hook = 'buddynext_mvs_group_activity';
+			$args = array( $group, $user_id );
+		}
 
 		if ( function_exists( 'as_schedule_single_action' ) && function_exists( 'as_next_scheduled_action' ) ) {
-			if ( ! as_next_scheduled_action( 'buddynext_mvs_media_activity', $args, 'buddynext' ) ) {
-				as_schedule_single_action( time() + 120, 'buddynext_mvs_media_activity', $args, 'buddynext' );
+			if ( ! as_next_scheduled_action( $hook, $args, 'buddynext' ) ) {
+				as_schedule_single_action( time() + 120, $hook, $args, 'buddynext' );
 			}
 			return;
 		}
@@ -560,6 +569,94 @@ class WPMediaVerseBridge {
 		// No Action Scheduler (rare): publish inline, accepting the small
 		// composer-duplicate risk over losing the activity entirely.
 		$this->publish_media_activity( $media_id, $user_id, (string) $media_type );
+	}
+
+	/**
+	 * The gallery key of a photo upload, or '' when it is a single photo, a video or audio.
+	 *
+	 * @param int    $media_id   Media id.
+	 * @param string $media_type Resolved media type.
+	 * @return string
+	 */
+	private function photo_group_key( int $media_id, string $media_type ): string {
+		$repo = MediaClient::repo();
+		if ( ! in_array( $media_type, array( 'photo', 'image' ), true ) || ! is_object( $repo ) || ! method_exists( $repo, 'get' ) ) {
+			return '';
+		}
+		return (string) $repo->get( $media_id, 'media_group' );
+	}
+
+	/**
+	 * Publish one photo post for a gallery upload, or add a late file to the post it already has.
+	 *
+	 * Only public files by this member are included, in the gallery's own order.
+	 * A file a sibling's post already carries is not added twice, so two jobs for
+	 * the same gallery make one post. Past the per-post file cap the extra files stay in
+	 * the member's library and no second post is made.
+	 *
+	 * @param string $group   MediaVerse gallery key.
+	 * @param int    $user_id Uploader.
+	 * @return void
+	 */
+	public function publish_group_activity( $group, $user_id ): void {
+		$group   = (string) $group;
+		$user_id = (int) $user_id;
+		$repo    = MediaClient::repo();
+		if ( '' === $group || $user_id <= 0 || ! buddynext_integration_enabled( 'media', 'feed' )
+			|| ! is_object( $repo ) || ! method_exists( $repo, 'get_group_media_ids' ) ) {
+			return;
+		}
+
+		$posts   = new PostService();
+		$public  = array();
+		$post_id = 0;
+		$carried = array();
+		foreach ( array_map( 'intval', (array) $repo->get_group_media_ids( $group ) ) as $mid ) {
+			if ( (int) $repo->get_author( $mid ) !== $user_id || '1' === (string) $repo->get( $mid, 'is_story' ) ) {
+				continue;
+			}
+			$in_posts = $posts->ids_with_media( $mid, 'published', 'draft', 'pending', 'scheduled', 'under_review' );
+			if ( array() !== $in_posts ) {
+				$post_id = $post_id > 0 ? $post_id : (int) $in_posts[0];
+				continue;
+			}
+			if ( 'public' === (string) $repo->get( $mid, 'privacy' ) ) {
+				$public[] = $mid;
+			}
+		}
+		if ( array() === $public ) {
+			return;
+		}
+
+		$existing = $post_id > 0 ? $posts->get( $post_id ) : null;
+		if ( is_array( $existing ) && (int) $existing['user_id'] === $user_id && 'photo' === (string) $existing['type'] ) {
+			// A late upload joins the post the gallery already has. The edit window guards
+			// the member's own edits; this is the system finishing their upload.
+			$open = static fn() => 0;
+			add_filter( 'pre_option_buddynext_post_edit_window', $open );
+			$done = $posts->update( $post_id, $user_id, array( 'media_ids' => array_merge( (array) $existing['media_ids'], $public ) ) );
+			remove_filter( 'pre_option_buddynext_post_edit_window', $open );
+			$carried = true === $done ? $public : array();
+		} elseif ( $post_id <= 0 ) {
+			// A copy of an upload WPMediaVerse already recorded: flagged so reward
+			// listeners do not pay the same upload twice (card 10343975769).
+			$made    = IntegrationActivity::as_mirror(
+				static fn() => ( new PostService() )->create(
+					$user_id,
+					array(
+						'type'           => 'photo',
+						'content'        => '',
+						'media_ids'      => $public,
+						'uncapped_media' => true,
+					)
+				)
+			);
+			$carried = ! is_wp_error( $made ) && (int) $made > 0 ? $public : array();
+		}
+
+		foreach ( $carried as $mid ) {
+			$this->carry_comments_onto_card( $mid );
+		}
 	}
 
 	/**
@@ -746,6 +843,13 @@ class WPMediaVerseBridge {
 		// public post would widen it again (on_post_privacy_changed), so only a file
 		// that is still public right now gets a card.
 		if ( is_object( $repo ) && method_exists( $repo, 'get' ) && 'public' !== (string) $repo->get( $media_id, 'privacy' ) ) {
+			return;
+		}
+
+		// A gallery upload is one post, however many files it has.
+		$group = $this->photo_group_key( $media_id, (string) $media_type );
+		if ( '' !== $group ) {
+			$this->publish_group_activity( $group, $user_id );
 			return;
 		}
 

@@ -289,7 +289,7 @@ This tells MediaVerse to suppress its own floating chat panel, standalone messag
 
 For follows, media comments, favorites and direct messages, BuddyNext sends the notification (bell, email, push) and tells MediaVerse to skip its own copy (`mvs_should_send_notification`). Reactions and mentions stay MediaVerse's; BuddyNext only shows them. A media notification opens the post the media is in, or the media's own page when it has no post (`buddynext_media_notification_url`).
 
-A photo's feed card is created by an Action Scheduler job (`buddynext_mvs_media_activity`) two minutes after the upload, so a composer post can claim the photo first. When that job creates the card it copies the comments already written onto it, inside the job, so the member's request never pays for it.
+A photo's feed card is created by an Action Scheduler job (`buddynext_mvs_media_activity`) two minutes after the upload, so a composer post can claim the photo first. Photos uploaded together as a gallery (a shared `media_group`) are one job per gallery (`buddynext_mvs_group_activity`): one post with every public file in gallery order, and a later upload joins that post. Only the member's public files are included. When that job creates the card it copies the comments already written onto it, inside the job, so the member's request never pays for it.
 
 ### Two-way follow mirror
 

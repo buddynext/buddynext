@@ -135,6 +135,7 @@ Content from another plugin, passed with its text on `buddynext_index_hashtags( 
 | `buddynext_regen_article_crops` | One-time pass after the 1.3.0 upgrade: cuts the article cover and thumbnail crops for published articles' featured images, 20 posts a batch, then purges the page cache once if anything changed | `int $after_post_id, int $changed` |
 | `buddynext_resolve_removed_content_reports` | One-time pass after the 1.3.1 upgrade: resolves, as the system, the open reports on posts and comments that were already removed, 200 reports a batch, one moderation-log row per item, no reporter notifications | `int $after_report_id` |
 | `buddynext_mvs_media_activity` | A MediaVerse upload is turned into a feed post, two minutes after the upload | `$media_id, $user_id, $media_type` |
+| `buddynext_mvs_group_activity` | A MediaVerse gallery upload becomes one photo post (or joins the one it already has); one pending job per gallery | `$group, $user_id` |
 
 Rules for any new fan-out you add:
 
