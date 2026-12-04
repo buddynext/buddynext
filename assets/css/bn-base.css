@@ -783,11 +783,6 @@ html[data-bn-font-scale="120"] { --bn-text-scale: 1.2; }
 		--bn-focus: var(--bn-accent);
 		--bn-ring:  0 0 0 2px var(--bn-surface), 0 0 0 4px var(--bn-focus);
 	}
-
-	/* Buttons + badges using color-mix gradients fall back to flat colour. */
-	.bn-btn[data-variant="ai"] {
-		background: linear-gradient(135deg, var(--bn-accent), var(--bn-jetonomy));
-	}
 }
 
 /* ────────────────────────────────────────────────────────────────────────
@@ -3222,11 +3217,6 @@ html[data-bn-font-scale="120"] { font-size: 120%; }
 	color: var(--bn-danger-fg);
 }
 .bn-btn[data-variant="danger"]:hover { filter: brightness(1.05); }
-
-.bn-btn[data-variant="ai"] {
-	background: linear-gradient(135deg, var(--bn-accent), var(--bn-jetonomy));
-	color: var(--bn-accent-fg);
-}
 
 .bn-btn[data-variant][disabled],
 .bn-btn[data-variant][aria-disabled="true"] {
