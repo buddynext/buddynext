@@ -11,9 +11,9 @@
  *
  * Composed from v2 primitives in bn-base.css. Mirrors the hero visual
  * language of `templates/profile/view.php` so view + edit feel like the
- * same surface. Saves via REST POST `buddynext/v1/profile/me` (JSON,
+ * same surface. Saves via REST PUT `buddynext/v1/me/profile` (JSON,
  * nonce in X-WP-Nonce header). Cover/avatar upload via REST POST
- * `buddynext/v1/profile/avatar`.
+ * `buddynext/v1/me/avatar`.
  *
  * @package BuddyNext
  * @since   1.0.0

@@ -51,7 +51,6 @@ class DestinationPrecedenceTest extends \WP_UnitTestCase {
 	 */
 	private function login_to( string $requested, int $user_id ): string {
 		$m = new \ReflectionMethod( AuthController::class, 'safe_destination' );
-		$m->setAccessible( true );
 
 		return (string) $m->invoke( null, $requested, $user_id );
 	}

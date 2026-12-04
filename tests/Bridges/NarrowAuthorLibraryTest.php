@@ -126,7 +126,6 @@ class NarrowAuthorLibraryTest extends \WP_UnitTestCase {
 
 		$bridge = ( new \ReflectionClass( WPMediaVerseBridge::class ) )->newInstanceWithoutConstructor();
 		$narrow = new \ReflectionMethod( WPMediaVerseBridge::class, 'narrow_author_library' );
-		$narrow->setAccessible( true );
 		$narrow->invoke( $bridge, $author, 1 );
 
 		$this->assertSame( 'followers', $repo->rows[2]['privacy'], 'the held item is narrowed too' );
