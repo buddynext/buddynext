@@ -75,11 +75,11 @@ Category `buddynext-feed`.
 |---|---|---|---|---|---|
 | `buddynext-feed/get-home-feed` | GET | `filter`, `per_page`, `cursor` | `items`, `next_cursor` | Any signed-in member. | GET `/feed/home` |
 | `buddynext-feed/create-post` | POST | `content`*, `space_id`, `privacy`, `members_only` | `id`, `user_id`, `type`, `content`, `privacy`, `status`, `comment_count`, `created_at` | A signed-in member who may post (a Space post needs the Space post permission); posting rules apply. | POST `/posts` |
-| `buddynext-feed/update-post` | POST | `id`*, `content`, `privacy`, `members_only` | `id`, `user_id`, `type`, `content`, `privacy`, `status`, `comment_count`, `created_at` | The post author. | PUT `/posts/{id}` |
-| `buddynext-feed/delete-post` | DELETE | `id`* | `deleted` | The post author, a site administrator, a moderator of the post's Space, or a member granted "Delete anyone's post". | DELETE `/posts/{id}` |
+| `buddynext-feed/update-post` | POST | `id`*, `content`, `privacy`, `members_only` | `id`, `user_id`, `type`, `content`, `privacy`, `status`, `comment_count`, `created_at` | The post author or a site administrator. | PUT `/posts/{id}` |
+| `buddynext-feed/delete-post` | DELETE | `id`* | `deleted` | The post author, a site administrator, a community moderator, or a role granted "Delete anyone's post". A Space moderator is refused unless they also hold one of those. | DELETE `/posts/{id}` |
 | `buddynext-feed/list-comments` | GET | `object_type`*, `object_id`*, `per_page`, `page` | `items`, `total` | Anyone who may read the post. | GET `/comments` |
 | `buddynext-feed/add-comment` | POST | `object_type`*, `object_id`*, `content`*, `parent_id` | `id`, `user_id`, `object_type`, `object_id`, `content`, `author_name`, `created_at` | A signed-in member who may comment. | POST `/comments` |
-| `buddynext-feed/delete-comment` | DELETE | `id`* | `deleted` | The comment author, or a moderator who may remove it. | DELETE `/comments/{id}` |
+| `buddynext-feed/delete-comment` | DELETE | `id`* | `deleted` | The comment author, a site administrator, or a community moderator. A Space moderator is refused. | DELETE `/comments/{id}` |
 | `buddynext-feed/toggle-reaction` | POST | `object_type`*, `object_id`*, `emoji` | `has_reacted`, `emoji`, `count` | A signed-in member, with Reactions on. | POST `/reactions/toggle` |
 | `buddynext-feed/bookmark-post` | POST | `id`* | `bookmarked` | A signed-in member, with Bookmarks on. | POST `/posts/{id}/bookmark` |
 | `buddynext-feed/remove-bookmark` | POST | `id`* | `bookmarked` | A signed-in member. | DELETE `/posts/{id}/bookmark` |
@@ -121,17 +121,17 @@ Category `buddynext-spaces`.
 | Ability | Verb | Input (`*` required) | Returns | Who may run it | Backing route |
 |---|---|---|---|---|---|
 | `buddynext-spaces/list-spaces` | GET | `search`, `type`, `orderby`, `per_page`, `page` | `items`, `total`, `total_pages`, `page` | Anyone the Spaces directory is open to. | GET `/spaces` |
-| `buddynext-spaces/list-my-spaces` | GET | `search`, `type`, `orderby`, `per_page`, `page` | `items`, `total`, `total_pages`, `page` | A signed-in member. | GET `/spaces` |
-| `buddynext-spaces/get-space` | GET | `id`* | `id`, `name`, `slug`, `description`, `type`, `member_count`, `join_method`, `membership_status` | Anyone who may see the Space. | GET `/spaces/{id}` |
+| `buddynext-spaces/list-my-spaces` | GET | `search`, `type`, `orderby`, `per_page`, `page` | `items`, `total`, `total_pages`, `page` | A signed-in member. A guest request also runs and returns the public Spaces directory, not an empty list. | GET `/spaces` |
+| `buddynext-spaces/get-space` | GET | `id`* | `id`, `name`, `slug`, `description`, `type`, `member_count`, `join_method`, `membership_status` | Anyone. A private Space shows its name and type to guests; its content and member list stay members-only. | GET `/spaces/{id}` |
 | `buddynext-spaces/join-space` | POST | `id`* | `joined`, `requested`, `message` | A signed-in member who may join. | POST `/spaces/{id}/join` |
 | `buddynext-spaces/leave-space` | POST | `id`* | `left` | A member of the Space (not its owner). | POST `/spaces/{id}/leave` |
-| `buddynext-spaces/list-space-members` | GET | `id`*, `search`, `role`, `per_page`, `cursor` | `items`, `total` | Anyone who may see the Space. | GET `/spaces/{id}/members` |
-| `buddynext-spaces/list-join-requests` | GET | `id`*, `per_page`, `page` | `items`, `total` | The Space owner or a Space moderator. | GET `/spaces/{id}/pending-requests` |
-| `buddynext-spaces/approve-join-request` | POST | `id`*, `user_id`* | `approved` | The Space owner or a Space moderator. | POST `/spaces/{id}/members/{user_id}/approve` |
-| `buddynext-spaces/decline-join-request` | POST | `id`*, `user_id`* | `declined` | The Space owner or a Space moderator. | POST `/spaces/{id}/members/{user_id}/decline` |
+| `buddynext-spaces/list-space-members` | GET | `id`*, `search`, `role`, `per_page`, `cursor` | `items`, `total` | Members of the Space and site administrators. A guest or non-member is refused for a private Space. | GET `/spaces/{id}/members` |
+| `buddynext-spaces/list-join-requests` | GET | `id`*, `per_page`, `page` | `items`, `total` | The Space owner, a Space moderator, or a site administrator. A community moderator without a Space role is refused. | GET `/spaces/{id}/pending-requests` |
+| `buddynext-spaces/approve-join-request` | POST | `id`*, `user_id`* | `approved` | The Space owner, a Space moderator, or a site administrator. | POST `/spaces/{id}/members/{user_id}/approve` |
+| `buddynext-spaces/decline-join-request` | POST | `id`*, `user_id`* | `declined` | The Space owner, a Space moderator, or a site administrator. | POST `/spaces/{id}/members/{user_id}/decline` |
 | `buddynext-spaces/ban-member` | POST | `id`*, `user_id`*, `reason` | `banned`, `space_id`, `user_id` | The Space owner, a Space moderator, or a site moderator. | POST `/spaces/{id}/bans` |
 | `buddynext-spaces/unban-member` | POST | `id`*, `user_id`* | `banned`, `space_id`, `user_id` | The Space owner, a Space moderator, or a site moderator. | DELETE `/spaces/{id}/bans/{user_id}` |
-| `buddynext-spaces/change-member-role` | POST | `id`*, `user_id`*, `role`* | `role` | Whoever may change roles in that Space. | PUT `/spaces/{id}/members/{user_id}/role` |
+| `buddynext-spaces/change-member-role` | POST | `id`*, `user_id`*, `role`* | `role` | The Space owner or a site administrator. A Space moderator is refused. | PUT `/spaces/{id}/members/{user_id}/role` |
 
 ### Moderation (Free)
 
@@ -139,11 +139,11 @@ Category `buddynext-moderation`.
 
 | Ability | Verb | Input (`*` required) | Returns | Who may run it | Backing route |
 |---|---|---|---|---|---|
-| `buddynext-moderation/list-reports` | GET | `space_id`, `object_type`, `reason`, `per_page`, `page` | `items`, `total` | A moderator (review-queue permission). | GET `/reports/queue` |
-| `buddynext-moderation/dismiss-report` | POST | `id`* | `dismissed` | A moderator with access to that report. | POST `/reports/{id}/dismiss` |
-| `buddynext-moderation/remove-reported-content` | POST | `id`* | `removed` | A moderator with access to that report. | POST `/reports/{id}/remove` |
-| `buddynext-moderation/suspend-member` | POST | `id`*, `reason`, `reason_code`, `note`, `duration_days`, `hide_posts` | `suspension_id` | A moderator. | POST `/users/{id}/suspend` |
-| `buddynext-moderation/lift-suspension` | POST | `id`* | `suspended` | A moderator. | DELETE `/users/{id}/suspend` |
+| `buddynext-moderation/list-reports` | GET | `space_id`, `object_type`, `reason`, `per_page`, `page` | `items`, `total` | A community moderator or administrator sees every report. A Space owner or Space moderator sees the reports from their own Spaces. Everyone else is refused. | GET `/reports/queue` |
+| `buddynext-moderation/dismiss-report` | POST | `id`* | `dismissed` | A community moderator, a site administrator, or the owner or a moderator of the Space the report came from. A report outside any Space needs a community moderator or administrator. | POST `/reports/{id}/dismiss` |
+| `buddynext-moderation/remove-reported-content` | POST | `id`* | `removed` | A community moderator, a site administrator, or the owner or a moderator of the Space the report came from. A report outside any Space needs a community moderator or administrator. | POST `/reports/{id}/remove` |
+| `buddynext-moderation/suspend-member` | POST | `id`*, `reason`, `reason_code`, `note`, `duration_days`, `hide_posts` | `suspension_id` | A community moderator, who must set a duration, or a site administrator, who may also suspend with no end date. | POST `/users/{id}/suspend` |
+| `buddynext-moderation/lift-suspension` | POST | `id`* | `suspended` | A community moderator or a site administrator. | DELETE `/users/{id}/suspend` |
 | `buddynext-moderation/list-appeals` | GET | `per_page`, `page` | `items`, `total` | A site administrator. | GET `/appeals` |
 | `buddynext-moderation/approve-appeal` | POST | `id`*, `note` | `appeal_id`, `decision` | A site administrator. | POST `/appeals/{id}/approve` |
 | `buddynext-moderation/deny-appeal` | POST | `id`*, `note` | `appeal_id`, `decision` | A site administrator. | POST `/appeals/{id}/deny` |
@@ -168,7 +168,7 @@ Category `buddynext-membership`.
 | `buddynext-membership/list-member-subscriptions` | GET | `id`* | `items`, `total` | A site administrator. | GET `/buddynext-pro/v1/users/{id}/subscriptions` |
 | `buddynext-membership/grant-plan` | POST | `id`*, `tier_id`*, `expires_at` | `id` | A site administrator. | POST `/buddynext-pro/v1/users/{id}/subscriptions` |
 | `buddynext-membership/cancel-member-subscription` | POST | `id`*, `sub_id`* | `cancelled` | A site administrator. | POST `/buddynext-pro/v1/users/{id}/subscriptions/{sub_id}/cancel` |
-| `buddynext-membership/get-overview` | GET | none | `plans`, `paying_members`, `mrr`, `received_last_30_days` | A moderator or community admin (the Community Admin panel gate). | GET `/buddynext-pro/v1/membership/overview` |
+| `buddynext-membership/get-overview` | GET | none | `plans`, `paying_members`, `mrr`, `received_last_30_days` | A site administrator. | GET `/buddynext-pro/v1/membership/overview` |
 
 ## Annotations
 
