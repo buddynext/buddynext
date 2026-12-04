@@ -25,7 +25,9 @@
   "« plan »",
   "arrière-plan",
   "Space Learnomy",
-  "Activity, Members, Spaces"
+  "Activity, Members, Spaces",
+  "expand=posts",
+  "\\bhome\\W{1,3}profile\\W{1,3}space\\b"
  ],
  "terms": {
   "space": {
@@ -34,7 +36,9 @@
     "de_DE": {
      "canon": "Space",
      "forbid": [
-      "\\b(?:Bereich|Raum|Räum)\\w*"
+      "\\b(?:Bereich|Raum|Räum)\\w*",
+      "\\bUnter(?:bereich|räum|raum)\\w*",
+      "Space-S(?![A-Za-z])"
      ]
     },
     "es_ES": {
@@ -165,7 +169,10 @@
     "de_DE": {
      "canon": "Tarif",
      "forbid": [
-      "\\bPl(?:an|ans|äne|änen)\\b"
+      "\\bPl(?:an|ans|äne|änen)\\b",
+      "(?:Standard|Mitgliedschafts|Abrechnungs)plan\\w*",
+      "Planberechtigung\\w*",
+      "plangebunden"
      ]
     },
     "es_ES": {
