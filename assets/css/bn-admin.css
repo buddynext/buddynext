@@ -51,6 +51,8 @@
    ========================================================================== */
 
 :root {
+	/* Literal white on a brand fill; fixed in both themes, as before. */
+	--bn-admin-on-brand:      #fff;
 	/* --bn-a-* tokens alias the v2 --bn-* source in bn-base.css. They exist
 	 * only to preserve the admin's class surface; new admin code should
 	 * reference --bn-* directly. Dark mode flips through the v2 source. */
@@ -1273,7 +1275,7 @@ select.bn-text-input {
 	cursor: pointer;
 }
 .bn-int-pill:hover { border-color: var(--bn-a-brand); }
-.bn-int-pill.is-active { background: var(--bn-a-brand); border-color: var(--bn-a-brand); color: #fff; }
+.bn-int-pill.is-active { background: var(--bn-a-brand); border-color: var(--bn-a-brand); color: var(--bn-admin-on-brand); }
 .bn-int-pill:focus-visible, .bn-int-chev:focus-visible { outline: 2px solid var(--bn-a-brand); outline-offset: 2px; }
 
 .bn-int-group {
@@ -1310,7 +1312,7 @@ select.bn-text-input {
 	block-size: 40px;
 	border-radius: var(--bn-a-r-lg);
 	background: var(--bn-a-brand);
-	color: #fff;
+	color: var(--bn-admin-on-brand);
 	font-weight: var(--bn-a-fw-bold);
 	font-size: var(--bn-a-text-base);
 }
