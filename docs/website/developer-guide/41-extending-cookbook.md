@@ -520,7 +520,7 @@ BuddyNext can isolate its community routes for speed: on those routes, plugin is
 Most of the time you do nothing:
 
 - **Consent, security, membership, backup and translation plugins are kept automatically and can never be stripped.** They sit in the never-strip floor (`PluginIsolation::essentials()`), so an owner is not even offered a switch to strip them - stripping a firewall, a paywall or a cookie banner on the community's front door is a compliance/access incident, not a performance trade-off. The canonical cookie-consent case (WPConsent, CookieYes, Complianz, Cookiebot, and the like) needs **no code at all**.
-- **Every other active plugin is kept by default too.** Isolation strips only the plugins the owner explicitly ticks at **Admin > BuddyNext > Platform > Plugin isolation**. To keep a plugin loaded, the owner simply does not tick it there.
+- **Every other active plugin is kept by default too.** Isolation strips only the plugins the owner explicitly ticks at **Admin > BuddyNext > Settings > Plugin isolation**. To keep a plugin loaded, the owner simply does not tick it there.
 
 You only reach for code in two cases, and neither needs a mu-plugin:
 
@@ -557,7 +557,7 @@ One more seam, for a security control BuddyNext does not already recognise:
 
 - `buddynext_isolation_security_plugins` (string[]) - the list of security/access plugins that are *always* kept on community routes. Add a firewall, login limiter or access-control plugin BuddyNext has not seen, so it joins the never-strip floor rather than the general keep-list. Prefer this over `buddynext_isolation_plugins` when the plugin is a security control, so it is floored like the built-in ones.
 
-There is no runtime filter for the master on/off switch. It is the owner setting under **Platform > Plugin isolation** and nothing else: the plugin-strip enforcer is the isolation mu-plugin, which runs before any plugin loads and so can never see a PHP filter. A former `buddynext_isolation_enabled` filter reached only the asset side, which desynced the two layers, so it was removed.
+There is no runtime filter for the master on/off switch. It is the owner setting under **Settings > Plugin isolation** and nothing else: the plugin-strip enforcer is the isolation mu-plugin, which runs before any plugin loads and so can never see a PHP filter. A former `buddynext_isolation_enabled` filter reached only the asset side, which desynced the two layers, so it was removed.
 
 ---
 

@@ -191,7 +191,7 @@ On the registration and "Almost there" forms, a problem with an answer (a missin
 
 ## What changed in 1.3.1
 
-- **Owners can turn any field Off.** Untick **On** in a field's row on **BuddyNext > Members > Profile Fields**, Core fields such as Location or Pronouns included. An Off field disappears from every member screen (profile, completion, directory filters, onboarding, sign-up) and its stored answers are kept, so turning it back On restores exactly what members had. An Off searchable field also leaves search.
+- **Owners can turn any field Off.** Untick **On** in a field's row on **BuddyNext > People > Members directory > Profile Fields**, Core fields such as Location or Pronouns included. An Off field disappears from every member screen (profile, completion, directory filters, onboarding, sign-up) and its stored answers are kept, so turning it back On restores exactly what members had. An Off searchable field also leaves search.
 
 ## Free vs Pro
 

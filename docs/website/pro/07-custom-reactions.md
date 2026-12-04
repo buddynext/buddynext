@@ -31,7 +31,7 @@ Custom reactions behave exactly like the built-in ones for counting, switching, 
 
 ## Setting it up (for owners)
 
-Open **BuddyNext** in wp-admin and go to **Engagement > Reactions**. The tab is switched on by the **Custom reactions** entry in the Features catalogue (on by default). The screen has three parts: the default reactions, your current custom reactions, and the form to add a new one.
+Open **BuddyNext** in wp-admin and go to **Community > Reactions**. The tab is switched on by the **Custom reactions** entry in the Features catalogue (on by default). The screen has three parts: the default reactions, your current custom reactions, and the form to add a new one.
 
 ### Add a reaction
 
@@ -43,13 +43,13 @@ Open **BuddyNext** in wp-admin and go to **Engagement > Reactions**. The tab is 
 
 The **Current custom reactions** table lists each reaction with its label, emoji, slug, and order. Each row gives you two controls:
 
-- **Switching a reaction off.** This screen has no on/off toggle. You turn a custom reaction off, without deleting it, in the reaction palette under **Engagement > Social**. A reaction that is switched off shows **(off)** next to its label here, drops out of the picker, and keeps its definition and the reactions members already left. Switch it back on there to return it.
+- **Switching a reaction off.** This screen has no on/off toggle. You turn a custom reaction off, without deleting it, in the reaction palette under **Community > Social**. A reaction that is switched off shows **(off)** next to its label here, drops out of the picker, and keeps its definition and the reactions members already left. Switch it back on there to return it.
 - **Order.** Up (↑) and down (↓) buttons that move the reaction earlier or later in the picker. The arrows are greyed out at the ends of the list.
 - **Remove.** Deletes the reaction after a confirmation prompt. There is no edit-in-place - to rename a reaction or change its emoji, remove it and add it again.
 
 ### The default reactions
 
-The **Default reactions** section shows the six emoji that ship with BuddyNext Free, dimmed if they are currently turned off. These are managed in BuddyNext Free, not on this screen. To enable or disable them, follow the link to **Engagement > Social**. Your custom reactions appear alongside whichever defaults are enabled.
+The **Default reactions** section shows the six emoji that ship with BuddyNext Free, dimmed if they are currently turned off. These are managed in BuddyNext Free, not on this screen. To enable or disable them, follow the link to **Community > Social**. Your custom reactions appear alongside whichever defaults are enabled.
 
 ### Settings reference
 
@@ -68,7 +68,7 @@ The Add a reaction form has these inputs:
 - **You pick from a built-in emoji set.** The picker offers the Microsoft Fluent emoji that ship with BuddyNext. If every available emoji is already in use, the form tells you so. There is no free-text emoji or image upload.
 - **No duplicates.** You cannot add an emoji that is already a built-in reaction, and you cannot add the same custom emoji twice. The form blocks both with a clear message.
 - **Label is required.** An empty label is rejected, and so is a label over 80 characters.
-- **Switching off is reversible; removing is not.** Switching a reaction off in Engagement > Social takes it out of the picker but preserves its definition and the reactions members already left, so you can turn it back on later. Removing a reaction deletes it - the reactions members already left using it are deleted too, but other reactions are untouched.
+- **Switching off is reversible; removing is not.** Switching a reaction off in Community > Social takes it out of the picker but preserves its definition and the reactions members already left, so you can turn it back on later. Removing a reaction deletes it - the reactions members already left using it are deleted too, but other reactions are untouched.
 - **Only admins can manage reactions.** Adding and removing custom reactions is limited to site administrators.
 
 ## Free vs Pro

@@ -47,11 +47,11 @@ A site administrator, or the owner or a moderator of the space the post is in, c
 
 Comments are on by default. You can turn the whole feature off, and you can set how many comments a member may post per minute.
 
-The feature toggle lives under **BuddyNext > Platform > Features**. The comment rate limit lives under **BuddyNext > Automation > Controls**.
+The feature toggle lives under **BuddyNext > Settings > Features**. The comment rate limit lives under **BuddyNext > Moderation > Controls**.
 
 | Setting | What it does | Default |
 |---|---|---|
-| Comments feature | Master on/off switch for comments. When off, the comment area is removed from posts everywhere - on the page and over the API. Found under Platform > Features. | On |
+| Comments feature | Master on/off switch for comments. When off, the comment area is removed from posts everywhere - on the page and over the API. Found under Settings > Features. | On |
 | Comment rate limit (per minute) | The maximum number of comments a member can post in one minute. Untick the box to turn rate limiting off. | 30 |
 
 > **Tip:** The comment rate limit is your first line of defence against comment spam and flooding. Lowering it slows down anyone trying to bury a thread, without affecting normal members who comment at a human pace.

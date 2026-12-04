@@ -130,8 +130,8 @@ The `Upgrade` and `Connection` headers are the part people miss - without them t
 
 Realtime is optional and off by default. The community works without it, using polling. To use a server:
 
-1. Go to **Platform → Features** and switch on **Realtime**. This is the one on/off switch for the feature.
-2. Go to **Realtime & Push → Realtime** and fill in the **Connection** fields:
+1. Go to **Settings > Features** and switch on **Realtime**. This is the one on/off switch for the feature.
+2. Go to **Connect > Realtime** and fill in the **Connection** fields:
 
 | Field | Value |
 |---|---|

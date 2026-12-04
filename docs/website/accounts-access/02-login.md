@@ -39,14 +39,14 @@ You can publish the login form two ways:
 - **The built-in login hub.** Your community already has a login page, so members can sign in there with no extra setup.
 - **The `[buddynext_auth]` shortcode.** Add the shortcode to any page to embed the same branded form wherever you want it. The same form carries both sign-in and create-account, so one page covers login and sign-up.
 
-To place it: edit a page, add a shortcode block (or type it directly), enter `[buddynext_auth]`, and publish. Where members land after signing in is set globally under **BuddyNext > Members > Registration & Login** (blank = the activity feed), not per page.
+To place it: edit a page, add a shortcode block (or type it directly), enter `[buddynext_auth]`, and publish. Where members land after signing in is set globally under **BuddyNext > People > Registration & Login** (blank = the activity feed), not per page.
 
 ### Where members land after signing in
 
 - **Default.** After a successful sign-in, members go to the activity feed. This applies no matter which login form they used - the built-in login hub, a theme login form, or any other way they signed in - a member never lands on a WordPress dashboard they have no reason to see.
-- **Custom destination.** Set **After login** in the Redirects section under **BuddyNext > Members > Registration & Login** to send members to a specific page (for example `/spaces/`) or a full address instead of the feed. A link a member was sent to, such as a gated page, always takes priority.
+- **Custom destination.** Set **After login** in the Redirects section under **BuddyNext > People > Registration & Login** to send members to a specific page (for example `/spaces/`) or a full address instead of the feed. A link a member was sent to, such as a gated page, always takes priority.
 - **After signing out**, members return to your branded login page, ready to sign back in, instead of the default WordPress "you are logged out" screen. You can set a different destination with **After logout** in the same section.
-- **Welcome panel.** The login and sign-up forms share the same branded side panel. Control it under **BuddyNext > Members > Registration & Login**, in the Login & Sign-up Panel section (show or hide it, plus the heading, tagline, featured quote, and banner image). Those settings apply to both screens.
+- **Welcome panel.** The login and sign-up forms share the same branded side panel. Control it under **BuddyNext > People > Registration & Login**, in the Login & Sign-up Panel section (show or hide it, plus the heading, tagline, featured quote, and banner image). Those settings apply to both screens.
 
 There is no separate login settings tab - login shares the welcome panel and the same pages as sign-up, and it honors the same account states (a member awaiting admin approval or with an unconfirmed email is gated exactly as the registration flow describes).
 

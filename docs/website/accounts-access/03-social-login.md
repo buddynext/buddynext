@@ -38,7 +38,7 @@ These five are the providers BuddyNext ships and walks you through setting up. T
 
 ## Setting it up (for owners)
 
-Social login is configured under **BuddyNext > Members > Registration & Login**, in the Social Login section. For each network you want to offer, you create a free app on that provider's site, paste the provider's keys into BuddyNext (two for most providers, four for Apple), and copy one redirect link back into the provider. No coding is required.
+Social login is configured under **BuddyNext > People > Registration & Login**, in the Social Login section. For each network you want to offer, you create a free app on that provider's site, paste the provider's keys into BuddyNext (two for most providers, four for Apple), and copy one redirect link back into the provider. No coding is required.
 
 ### Steps for each provider
 

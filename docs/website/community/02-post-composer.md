@@ -45,7 +45,7 @@ The Article tab does not save or report a draft itself. Drafts of an article liv
 
 The editor is WB Member Blog when it is active (see [WB Member Blog](../integrations/09-member-blog.md)), otherwise the WordPress editor for members who can use it. Members who cannot write, and logged-out visitors, see the composer with no tabs. Space composers and the composer on a profile have no Article tab. A published article reaches the feed as one article card.
 
-Owners turn the tab off with the **Navigation** switch on the **Articles** card in **BuddyNext > Integration Settings**. The switch is there whether or not WB Member Blog is active; with Member Blog active it also controls the profile Articles tab. Developers can offer the tab in space or profile composers with the `buddynext_composer_article_tab` filter (see the developer guide's Integration Bridges page).
+Owners turn the tab off with the **Navigation** switch on the **Articles** card in **BuddyNext > Connect > Integration Settings**. The switch is there whether or not WB Member Blog is active; with Member Blog active it also controls the profile Articles tab. Developers can offer the tab in space or profile composers with the `buddynext_composer_article_tab` filter (see the developer guide's Integration Bridges page).
 
 ### Choosing who sees a post
 
@@ -82,7 +82,7 @@ The composer's behavior is controlled from three admin tabs, shown in the **Wher
 | Post edit window (minutes) | Engagement > Social (Activity Feed) | How many minutes after posting a member can still edit their post. Untick the box for no limit. Administrators are never limited. | 60 |
 | Enable link previews | Engagement > Social (Activity Feed) | Whether pasted links get an auto-fetched preview card. Turn off to stop the community from fetching external pages. | On |
 | Enable emoji picker | Engagement > Social (Activity Feed) | Whether the emoji picker is available in the composer. | On |
-| Polls | Platform > Features | Whether members can create poll posts. | On |
+| Polls | Settings > Features | Whether members can create poll posts. | On |
 | Post rate limit (per minute) | Automation > Controls | Maximum posts one member may publish per minute, to stop flooding. Untick the box to disable. Administrators and moderators are exempt. | 10 |
 | Comment rate limit (per minute) | Automation > Controls | Maximum comments one member may publish per minute. | 30 |
 | Duplicate post window (minutes) | Automation > Controls | If a member re-posts identical text within this many minutes, the duplicate is published but flagged into the moderation queue for review. Untick the box to disable. | 0 (off) |
@@ -109,7 +109,7 @@ The composer itself, including the schedule clock, link previews, emoji picker, 
 
 Pro adds two things on top:
 
-- **Scheduled posts management** - a queue view of everything a member has lined up, plus an admin screen (BuddyNext > Campaigns > Scheduled Posts) where the owner can see every scheduled post on the site and cancel it or publish it immediately. Free schedules and reschedules a post from the composer and the post's own edit form; Pro is where the queue is managed as a whole.
+- **Scheduled posts management** - a queue view of everything a member has lined up, plus an admin screen (BuddyNext > Messaging > Scheduled Posts) where the owner can see every scheduled post on the site and cancel it or publish it immediately. Free schedules and reschedules a post from the composer and the post's own edit form; Pro is where the queue is managed as a whole.
 - **Multi-pin** - pin more than one post to a profile at a time. Free allows a single profile pin.
 
 ## Related

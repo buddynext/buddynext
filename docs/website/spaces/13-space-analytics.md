@@ -19,7 +19,7 @@ Only the people who can already open the space's admin page - the space owner, i
 
 ## Turning it on (site owner)
 
-This is **off by default**, so a site administrator decides whether space owners get their own numbers. It lives under **BuddyNext > Engagement > Insights**, at the top of the Analytics section: **Show space owners their stats**. Turn it on and every space's admin page gains the Last 30 days row; leave it off and analytics stay with site administrators only.
+This is **off by default**, so a site administrator decides whether space owners get their own numbers. It lives under **BuddyNext > Community > Insights**, at the top of the Analytics section: **Show space owners their stats**. Turn it on and every space's admin page gains the Last 30 days row; leave it off and analytics stay with site administrators only.
 
 It is part of the Analytics feature, so if Analytics is switched off there are no numbers to show and the row does not appear.
 

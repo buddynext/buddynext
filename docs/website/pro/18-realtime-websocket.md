@@ -33,7 +33,7 @@ If the server is unreachable, the member sees no error - the experience falls ba
 
 ## Setting it up (for owners)
 
-Realtime settings live in the BuddyNext admin under **Realtime & Push > Realtime**. The page opens with a setup guide for choosing a server. Realtime has its own switch in the Features catalogue, **Realtime**, which is off by default. Turn it on first; the Realtime screen then shows whether it is off, on but not yet configured, or on and configured. Its Features row also links here with **Open its settings**. The older standalone Realtime address forwards into the BuddyNext admin, so old bookmarks open with the BuddyNext sidebar.
+Realtime settings live in the BuddyNext admin under **Connect > Realtime**. The page opens with a setup guide for choosing a server. Realtime has its own switch in the Features catalogue, **Realtime**, which is off by default. Turn it on first; the Realtime screen then shows whether it is off, on but not yet configured, or on and configured. Its Features row also links here with **Open its settings**. The older standalone Realtime address forwards into the BuddyNext admin, so old bookmarks open with the BuddyNext sidebar.
 
 ### Requirements
 

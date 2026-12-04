@@ -6,7 +6,7 @@ BuddyNext Pro is built to work with whichever payment gateway you connect, not j
 
 ![What members see - the pricing page where they pick a plan and check out through the gateway you offer](../images/membership-pricing.webp)
 
-> **Before you start:** These gateways come with BuddyNext Pro. You need Pro active and the Monetization layer turned on (Platform → Features, "Memberships & monetization"), then open BuddyNext settings, Monetization section, Payment Gateways tab. This page covers the shared gateway model plus PayPal, Points, the Offline method, and the Test sandbox. Stripe has its own page - see Stripe Payments.
+> **Before you start:** These gateways come with BuddyNext Pro. You need Pro active and the Monetization layer turned on (Settings > Features, "Memberships & monetization"), then open BuddyNext settings, Monetization section, Payment Gateways tab. This page covers the shared gateway model plus PayPal, Points, the Offline method, and the Test sandbox. Stripe has its own page - see Stripe Payments.
 
 ## Why use it
 

@@ -90,7 +90,7 @@ Because every email uses the same shell, your whole outbound mail looks consiste
 
 ## The Email Log (1.0.4)
 
-**BuddyNext > Notifications > Email Log** lists every email the community has sent, newest first. It is read-only and exists to answer one question fast: *"did that email actually go out?"*
+**BuddyNext > Messaging > Email Log** lists every email the community has sent, newest first. It is read-only and exists to answer one question fast: *"did that email actually go out?"*
 
 - **Search** by the member's name, username or email to see everything sent to them. Each row shows the member's own avatar.
 - **All emails** narrows the list to one kind of email. They are grouped by area: Account, Connections and followers, Posts and messages, Spaces, Moderation, Membership, Announcements and digests.

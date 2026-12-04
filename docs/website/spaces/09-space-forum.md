@@ -35,7 +35,7 @@ The forum is delivered by the Jetonomy companion plugin. There is almost nothing
 
 ### Install the Jetonomy companion
 
-1. In the BuddyNext admin, open **Platform > Add-ons**.
+1. In the BuddyNext admin, open **Connect > Add-ons**.
 2. Find Jetonomy in the companion list and click **Install free**. BuddyNext handles the download for you - there is no manual upload or plugin search. Click **Activate** if it only installed.
 3. Once Jetonomy is active, the Discussions tab can be added to any space, and a member's own discussions show on their profile.
 

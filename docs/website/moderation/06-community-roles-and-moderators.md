@@ -43,7 +43,7 @@ There are two places to change a member's community role. Both write the same ro
 
 **From the front end** - open the **Community Admin** panel (the **Community Admin** tab at the end of the front-end **Settings** tabs, visible to moderators and admins), go to **Members**, and pick a new role from the dropdown next to the person. The change saves immediately.
 
-**From the WordPress admin** - go to **BuddyNext > Members > Directory**, open the member to edit them, and set their role in the **Community role** section (Member, Moderator or Admin). Save the profile. The directory table also shows each member's community role in a **Community role** column.
+**From the WordPress admin** - go to **BuddyNext > People > Members directory**, open the member to edit them, and set their role in the **Community role** section (Member, Moderator or Admin). Save the profile. The directory table also shows each member's community role in a **Community role** column.
 
 A few rules keep this safe:
 
@@ -53,7 +53,7 @@ A few rules keep this safe:
 
 ## Tune what each role can do
 
-The table above is the starting point, not a fixed rule. Open **Members > Roles & Capabilities** to change the minimum role each ability needs - for example, letting members create spaces, or requiring admin to pin a post. Every ability in the community reads from this one place, so a change here applies everywhere at once.
+The table above is the starting point, not a fixed rule. Open **People > Roles & Capabilities** to change the minimum role each ability needs - for example, letting members create spaces, or requiring admin to pin a post. Every ability in the community reads from this one place, so a change here applies everywhere at once.
 
 For the full list of abilities and how to override them in code, see [Roles and Capabilities](../developer-guide/39-roles-and-capabilities.md) in the developer guide.
 

@@ -33,7 +33,7 @@ Bookmarks are on by default. One setting controls whether members can save posts
 
 | Setting | What it does | Default |
 |---------|--------------|---------|
-| Bookmarks (BuddyNext > Platform > Features) | Lets members save posts to a private bookmarks list. Turn it off to remove the Save action from post cards. | On |
+| Bookmarks (BuddyNext > Settings > Features) | Lets members save posts to a private bookmarks list. Turn it off to remove the Save action from post cards. | On |
 
 When the setting is off, the Save action no longer appears on post cards, the **Bookmarks** menu item is hidden, and anyone who opens `/me/bookmarks/` is sent to the activity feed. Posts members saved earlier are kept, and come back if you turn the setting on again.
 

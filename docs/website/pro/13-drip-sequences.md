@@ -2,7 +2,7 @@
 
 A drip sequence is an automated series of emails that goes out to a member over time, on a schedule you set. You build the sequence once, choose what starts it, and BuddyNext sends each step at the right moment without any further work from you. Drip Sequences is a Pro feature.
 
-![The Campaigns Drip admin tab where you build an automated drip email sequence](../images/admin-drip.webp)
+![The Messaging > Drip Sequences admin tab where you build an automated drip email sequence](../images/admin-drip.webp)
 
 ## Why use it
 
@@ -27,11 +27,11 @@ Members stay in control of their inbox:
 
 ## Setting it up (for owners)
 
-Drip sequences are managed in the BuddyNext admin under **Campaigns > Drip sequences**. They also have their own switch in the Features catalogue, **Drip sequences**, which is on by default.
+Drip sequences are managed in the BuddyNext admin under **Messaging > Drip Sequences**. They also have their own switch in the Features catalogue, **Drip sequences**, which is on by default.
 
 ### Create a sequence
 
-1. Open **Campaigns > Drip sequences**. If you have none yet, you will see "No sequences yet".
+1. Open **Messaging > Drip Sequences**. If you have none yet, you will see "No sequences yet".
 2. In the **New sequence** form, give the sequence a name (for example, "Welcome Journey") and choose a trigger.
 3. Select **Create sequence**. The new sequence starts disabled so you can build its steps first. Use **Edit steps** on its row to add them, then **Enable** it when it is ready to go live.
 

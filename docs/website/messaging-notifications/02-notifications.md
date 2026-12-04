@@ -76,7 +76,7 @@ You do not need to refresh the page to see new activity. The bell badge checks f
 
 ## Setting it up (for owners)
 
-Notifications are on out of the box - there is nothing a member must enable to start receiving them. As the owner, what you control is the default state for the most common notification types, so new members start with sensible settings they can later adjust. Those defaults live under **BuddyNext > Notifications > Notifications** and are covered in Notification Preferences.
+Notifications are on out of the box - there is nothing a member must enable to start receiving them. As the owner, what you control is the default state for the most common notification types, so new members start with sensible settings they can later adjust. Those defaults live under **BuddyNext > Messaging > Notifications** and are covered in Notification Preferences.
 
 The bell ships as part of the user menu, which you place in your header with the `[buddynext_user_menu]` shortcut (BuddyNext-aware themes already include it). It shows the bell icon with the live unread badge for the logged-in member and links to the full Notifications page. Logged-out visitors see nothing. The standalone Notification Bell block is no longer offered in the block inserter.
 

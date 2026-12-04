@@ -47,7 +47,7 @@ Every integration is a bridge: BuddyNext checks whether the companion plugin is 
 
 ### Find the integrations screen
 
-Open BuddyNext and go to **Platform > Add-ons**. Each companion shows as a card with its name, a one-line description of what it adds, and its current state:
+Open BuddyNext and go to **Connect > Add-ons**. Each companion shows as a card with its name, a one-line description of what it adds, and its current state:
 
 - Connected - the companion is installed and running, and the integration is live.
 - Installed, activate - the companion is installed but not activated. Select **Activate** to turn the integration on.
@@ -114,7 +114,7 @@ This is the screen to visit when you want a companion's data without its menu cl
 - An integration does nothing until its companion is present. BuddyNext loads zero integration code for a companion that is not installed, so unused integrations never affect performance.
 - The catalog is extensible. Pro and third-party plugins can add their own entries, so the set of integrations you see can grow beyond the built-in list above.
 - Running BuddyPress or BuddyBoss alongside BuddyNext is not supported. Treat them as a migration source only.
-- Several Pro capabilities each have one switch in **Platform > Features**. That is separate from the integrations above, which have no Features switch.
+- Several Pro capabilities each have one switch in **Settings > Features**. That is separate from the integrations above, which have no Features switch.
 - One-click install only ever downloads from wbcomdesigns.com. BuddyNext will not install an arbitrary plugin from an arbitrary source through this screen.
 - **Whether the free companion is enough depends on the integration.** For most, installing the free version lights up the community surfacing, and the Pro version of that companion adds more. But WP Career Board, WB Listora, Learnomy and Eventonomy surface into the community through bridges that ship in **BuddyNext Pro** - install the companion on its own and it works as its own plugin, but you will not get the community surfacing described here until BuddyNext Pro is active. Each integration's own page states which applies.
 - BuddyNext works fully standalone. If you never install a single companion, the social core - profiles, feed, spaces, follows, connections, notifications - works on its own.

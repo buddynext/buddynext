@@ -10,39 +10,35 @@ The BuddyNext admin hub is the single place you manage your whole community from
 
 ## What it is
 
-Every BuddyNext screen lives under one top-level **BuddyNext** menu in wp-admin, organized into sections. The sections are ordered from setup through day-to-day operation, and each holds a small, focused set of tabs. The goal is that a new owner can guess where a setting is from its job, and find it on the first try.
+Every BuddyNext screen lives under one top-level **BuddyNext** menu in wp-admin, organized into groups along a bar at the top: Home, People, Community, Moderation, Messaging, Monetization, Connect and Settings. Each group holds a small, focused set of tabs. The goal is that a new owner can guess where a setting is from its job, and find it on the first try.
 
 ## Why it is organized this way
 
-A community platform has a lot of settings. Listing them flat would be unusable. Grouping them by purpose means you spend less time hunting: branding and pages sit under Settings, anything about people sits under Members, anything about communities sits under Spaces, and so on. Pro features slot into the same sections rather than into a separate menu, so the structure stays the same as your community grows.
+A community platform has a lot of settings. Listing them flat would be unusable. Grouping them by purpose means you spend less time hunting: branding and pages sit under Settings, anything about people sits under People, spaces and the feed sit under Community, and so on. Pro features slot into the same sections rather than into a separate menu, so the structure stays the same as your community grows.
 
 
 ## Navigation map
 
 Tabs marked **(Pro)** require BuddyNext Pro. Everything else is in the free plugin.
 
-| Section | Tabs | What you configure |
-|---------|------|--------------------|
-| **Settings** | General; Appearance; Navigation; Pages & URLs; White-label **(Pro)** | Core community name and identity, theme appearance and brand color, the front-end navigation menu, and the URL for each community hub. |
-| **Get Started** | Home; License **(Pro)** | Find your way around a new install, work through setup, and enter your Pro license key so the plugin receives automatic updates. |
-| **Platform** | Features; Add-ons; Tools; Webhooks; Plugin isolation | Turn whole features on or off, install and connect companion plugins, run maintenance tools, send outbound webhooks to other systems, and choose which other plugins load on community pages. |
-| **Integration Settings** | One screen | Control how each companion plugin surfaces inside BuddyNext. This is its own section in the menu, next to Platform. |
-| **Members** | Directory; Labels **(Pro)**; Registration & Login; Roles & Capabilities; Privacy & Data | Manage the member directory (with its Profile Fields, Avatar & cover, Member Types and Invites sub-tabs), apply member labels, set how people register, sign in and verify, define roles and capabilities, and set privacy defaults and data tools. |
-| **Spaces** | Directory; Settings | Manage the spaces directory (with its Categories sub-tab) and set how new ones start (who can create them is under Members > Roles & Capabilities). |
-| **Engagement** | Insights; Announcements; Activity; Social; Reactions **(Pro)** | View engagement insights, post site-wide announcements, manage posts, set activity feed defaults and connection behavior, and (Pro) choose a custom set of reactions. |
-| **Notifications** | Notifications; Email; Email Templates; Email Log | Set notification defaults and channels, configure sending email identity, edit the email templates members receive, and review a log of every message sent. |
-| **Realtime & Push (Pro)** | Realtime; Push; Push prefs | Configure real-time updates, web and mobile push delivery, and the default push preferences for members. |
-| **Campaigns (Pro)** | Broadcasts; Drip Sequences; Scheduled Posts; AI Feed | Send broadcast emails, build automated drip sequences, schedule posts, and configure AI feed ranking. |
-| **Moderation** | Controls; Pending; Reports; Suspensions; Appeals; Rules **(Pro)**; AI Moderation **(Pro)**; Bulk Moderation **(Pro)**; Moderation Log | Set moderation policy, review pending content, work the report queue, manage suspensions, handle member appeals, and read the log of who moderated what. Pro adds automatic rules, AI-assisted moderation and bulk actions to the same section. |
+| Group | Tabs | What you configure |
+|-------|------|--------------------|
+| **Home** | Home | Find your way around a new install and work through setup. |
+| **People** | Members directory; Labels **(Pro)**; Registration & Login; Roles & Capabilities; Privacy & Data | Manage the member directory (with its Pending, Profile Fields, Avatar & cover, Member Types and Invites sub-tabs), apply member labels, set how people register, sign in and verify, define roles and capabilities, and set privacy defaults and personal-data tools. |
+| **Community** | Spaces directory; Space settings; Activity; Insights; Announcements; Social; Reactions **(Pro)** | Manage the spaces directory (with its Categories sub-tab) and set how new spaces start (who can create them is under People > Roles & Capabilities), manage posts, view engagement insights, post site-wide announcements, set activity feed defaults and connection behavior, and (Pro) choose a custom set of reactions. |
+| **Moderation** | Pending; Reports; Suspensions; Appeals; Moderation Log; Controls; Rules **(Pro)**; AI Moderation **(Pro)**; Bulk Moderation **(Pro)** | Review pending content, work the report queue, manage suspensions, handle member appeals, read the log of who moderated what, and set moderation policy. Pro adds automatic rules, AI-assisted moderation and bulk actions. |
+| **Messaging** | Notifications; Email; Email Templates; Email Log; Push **(Pro)**; Push prefs **(Pro)**; Broadcasts **(Pro)**; Drip Sequences **(Pro)**; Scheduled Posts **(Pro)**; AI Feed **(Pro)** | Set notification defaults and channels, configure the sending email identity, edit the email templates members receive, review a log of every message sent, and (Pro) configure push delivery, send broadcast emails, build drip sequences, schedule posts and set up AI feed ranking. |
 | **Monetization (Pro)** | Plans; Subscriptions; Payment Gateways; Coupons; Paywall | Define paid membership plans, manage subscriptions, issue discount coupons, configure the paywall prompt, and connect payment gateways (Stripe, PayPal, points). |
+| **Connect** | Integration Settings; Add-ons; Webhooks; Realtime **(Pro)** | Control how each companion plugin surfaces inside BuddyNext, install and connect companion plugins, send outbound webhooks to other systems, and (Pro) configure real-time updates. |
+| **Settings** | General; Appearance; Navigation; Pages & URLs; White-label **(Pro)**; Features; Tools; Plugin isolation; License **(Pro)** | Community name and identity, theme appearance and brand color, the front-end navigation menu, the URL for each community hub, the on/off switch for every feature, maintenance tools, which other plugins load on community pages, and your Pro license key so the plugin receives automatic updates. |
 
-> **Note:** Sections marked (Pro) and individual (Pro) tabs appear only when BuddyNext Pro is active. With the free plugin alone you see Get Started, Members, Spaces, Engagement, Notifications, Moderation, Platform, Integration Settings and Settings, with the Pro-only tabs inside them hidden. Free also shows an **Upgrade** section with a **Free vs Pro** comparison, which is an upsell rather than a place to configure anything.
+> **Note:** Items marked (Pro) appear only when BuddyNext Pro is active. With the free plugin alone you see Home, People, Community, Moderation, Messaging, Connect and Settings, with the Pro-only tabs inside them hidden. A group opens on its first tab, and the other tabs of the group sit in a row beneath the group bar. Free also shows an **Upgrade** link with a **Free vs Pro** comparison, which is an upsell rather than a place to configure anything.
 
 > **Tip:** Every text area in BuddyNext's admin screens has a resize handle at its bottom corner. Drag it to make a long field, such as a notice or an email footer, taller while you edit.
 
-## Turning features on and off: Platform > Features
+## Turning features on and off: Settings > Features
 
-Every capability has exactly one on/off switch, and it lives in **BuddyNext > Platform > Features**. There is no second switch hidden in a settings tab.
+Every capability has exactly one on/off switch, and it lives in **BuddyNext > Settings > Features**. There is no second switch hidden in a settings tab.
 
 | Kind | What it means | Examples |
 |------|---------------|----------|
@@ -68,12 +64,12 @@ The admin had a full quality pass in 1.0.4, so screenshots from earlier versions
 - **The menu folds on phones.** Below 783px wide, the BuddyNext admin menu folds behind one button that names where you are, such as "Members > Pending". Tap it to see the full menu. Tablets and desktop keep the side menu.
 - **The setup reminder can be hidden.** "BuddyNext setup is not complete" shows only on the Dashboard and BuddyNext screens, not on other plugins' screens. Use **Hide this message** to hide it for your own account.
 - **A greyed-out setting keeps its value.** When a control is greyed out because something it depends on is off, saving the screen leaves its stored value alone. For example, saving with Reactions off no longer resets your chosen reactions.
-- **Features rows link to their settings.** On **Platform > Features**, a feature that has its own settings screen, such as Push, Realtime or the AI features, shows **Open its settings** while it is on. The link opens the screen inside the BuddyNext admin.
+- **Features rows link to their settings.** On **Settings > Features**, a feature that has its own settings screen, such as Push, Realtime or the AI features, shows **Open its settings** while it is on. The link opens the screen inside the BuddyNext admin.
 - **Integration Settings shows the next step.** Each companion that is not yet connected shows its real next action: **Activate**, **Install** on its card, or **Needs BuddyNext Pro**. A companion that needs Pro also carries a **Connects with BuddyNext Pro** badge on its Add-ons card, with one button to activate or get Pro. A box is named as active only when its companion plugin is active.
-- **Failed installs say why.** If a companion install fails on **Platform > Add-ons**, the error shows under the button on that card.
+- **Failed installs say why.** If a companion install fails on **Connect > Add-ons**, the error shows under the button on that card.
 - **Bulk Delete asks first.** Bulk **Delete** on Spaces and Members asks you to confirm and names how many items it will remove. Afterwards the result says what really happened, including any that failed and the limit on featured spaces.
 
-![A Platform > Features row that is on, with its Open its settings link](../images/admin-features-open-settings.webp)
+![A Settings > Features row that is on, with its Open its settings link](../images/admin-features-open-settings.webp)
 
 ## Dark mode follows your theme (1.0.7)
 
@@ -155,7 +151,7 @@ Each section has its own deep-dive in this documentation:
 - For who can join and how members are managed, see the [Members documentation](../members/01-member-profiles.md).
 - For communities, categories, and membership rules, see the [Spaces documentation](../spaces/01-spaces-overview.md).
 - For reactions, notifications, email, and moderation, see the [Activity Feed](../community/01-activity-feed.md), [Notifications](../messaging-notifications/02-notifications.md), and [Moderation Queue](../moderation/02-moderation-queue.md) pages.
-- For Pro sections (Realtime & Push, Campaigns, Monetization) and the Pro moderation tabs, see the [BuddyNext Pro documentation](../pro/01-membership-plans.md). (Insights is a free feature - see [Community Insights](06-community-insights.md).)
+- For the Pro groups and tabs (Monetization, Push, Broadcasts, Drip Sequences, Scheduled Posts, AI Feed, Realtime) and the Pro moderation tabs, see the [BuddyNext Pro documentation](../pro/01-membership-plans.md). (Insights is a free feature - see [Community Insights](06-community-insights.md).)
 
 ## What changed in 1.3.0
 

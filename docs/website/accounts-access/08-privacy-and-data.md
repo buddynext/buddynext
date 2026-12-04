@@ -15,7 +15,7 @@ People share more freely when they trust that they can get their data back and w
 
 ## Owner settings
 
-These live in the admin area under **BuddyNext > Members > Privacy & Data**.
+These live in the admin area under **BuddyNext > People > Privacy & Data**.
 
 | Setting | What it controls | Default |
 |---|---|---|

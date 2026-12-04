@@ -2,7 +2,7 @@
 
 Outbound webhooks let your community send a signed message to an outside service every time something happens - a member registers, a post is created, someone follows another member, a report is filed. Free BuddyNext includes the full webhook engine but limits you to one registered destination. Pro removes that limit so you can connect as many outbound destinations as you need.
 
-![The Platform > Webhooks admin tab where you register multiple outbound webhook destinations](../images/admin-webhooks.webp)
+![The Connect > Webhooks admin tab where you register multiple outbound webhook destinations](../images/admin-webhooks.webp)
 
 ## Why use it
 
@@ -36,7 +36,7 @@ Everything about how a single webhook behaves is unchanged:
 |---|---|---|
 | Maximum registered endpoints | The number of outbound webhook endpoints you can register at once. Free allows one; Pro lifts the limit so you can register as many as you need. | Free: 1. Pro: unlimited |
 
-There is nothing extra to switch on in Pro. The webhook engine itself is part of free BuddyNext and has its own **Webhooks** switch under Platform > Features; the endpoint list and form are on **Platform > Webhooks**. Once Pro is active, the **Register endpoint** form (New endpoint URL, Events to forward) simply stops blocking you after the first endpoint - add a second, a third, and beyond, each with its own URL, events, and secret.
+There is nothing extra to switch on in Pro. The webhook engine itself is part of free BuddyNext and has its own **Webhooks** switch under Settings > Features; the endpoint list and form are on **Connect > Webhooks**. Once Pro is active, the **Register endpoint** form (New endpoint URL, Events to forward) simply stops blocking you after the first endpoint - add a second, a third, and beyond, each with its own URL, events, and secret.
 
 
 ## Good to know

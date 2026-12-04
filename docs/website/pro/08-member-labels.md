@@ -32,7 +32,7 @@ Setup has two parts: defining a label, then assigning it to members.
 
 ### Create a label
 
-Open **BuddyNext** in wp-admin and go to **Members > Labels**. In the **Add new label** form (or with the **Add label** button at the top), fill in the fields and select **Add label**. The screen is switched on by the **Member labels** entry in the Features catalogue (on by default). The new label appears in the labels table.
+Open **BuddyNext** in wp-admin and go to **People > Labels**. In the **Add new label** form (or with the **Add label** button at the top), fill in the fields and select **Add label**. The screen is switched on by the **Member labels** entry in the Features catalogue (on by default). The new label appears in the labels table.
 
 | Setting | What it does | Default |
 |---|---|---|

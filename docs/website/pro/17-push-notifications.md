@@ -44,7 +44,7 @@ To stop push on the current browser, use **Turn off on this device** in the pane
 
 ## Setting it up (for owners)
 
-Push settings live in the BuddyNext admin under **Realtime & Push > Push**. The page opens with a short setup guide. Push also has its own switch in the Features catalogue, **Push notifications**, which is off by default. Turn it on first; once it is on, its Features row links here with **Open its settings**. A screen status line then tells you whether push is off, on but not yet configured, or on and configured.
+Push settings live in the BuddyNext admin under **Messaging > Push**. The page opens with a short setup guide. Push also has its own switch in the Features catalogue, **Push notifications**, which is off by default. Turn it on first; once it is on, its Features row links here with **Open its settings**. A screen status line then tells you whether push is off, on but not yet configured, or on and configured.
 
 ### Requirements
 

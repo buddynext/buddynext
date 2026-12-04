@@ -41,11 +41,11 @@ Each post and comment shows a running count of reactions. Open the "who reacted"
 
 Reactions are on by default. You can turn the whole feature off, and you can decide which of the six emoji members are allowed to use.
 
-The feature toggle lives under **BuddyNext > Platform > Features**. The reaction palette lives under **BuddyNext > Engagement > Social**, in the **Reactions** control of the Activity Feed section.
+The feature toggle lives under **BuddyNext > Settings > Features**. The reaction palette lives under **BuddyNext > Community > Social**, in the **Reactions** control of the Activity Feed section.
 
 | Setting | What it does | Default |
 |---|---|---|
-| Reactions feature | Master on/off switch for reactions. When off, the reaction picker and counts are removed everywhere - on the page and over the API. Found under **Platform > Features**. | On |
+| Reactions feature | Master on/off switch for reactions. When off, the reaction picker and counts are removed everywhere - on the page and over the API. Found under **Settings > Features**. | On |
 | Reaction palette | Choose which of the six reactions (like, love, haha, wow, sad, angry) members may use on posts and comments, plus any custom reactions you have added with Pro. If you untick them all, every reaction stays on. | All six enabled |
 
 > **Note:** The reaction palette only takes effect while the Reactions feature is on. If you turn the feature off, the palette is disabled and shows a pointer back to the feature toggle.

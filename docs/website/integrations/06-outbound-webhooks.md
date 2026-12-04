@@ -2,7 +2,7 @@
 
 Outbound webhooks are how BuddyNext tells the rest of your tools when something happens in your community. You give BuddyNext a web address to notify, pick the events you care about, and from then on BuddyNext sends a secure message to that address shortly after each event - no plugin to build, no code to write.
 
-![BuddyNext admin Platform > Webhooks tab for configuring outbound webhook endpoints and events](../images/admin-webhooks.webp)
+![BuddyNext admin Connect > Webhooks tab for configuring outbound webhook endpoints and events](../images/admin-webhooks.webp)
 
 ## Why use it
 
@@ -23,11 +23,11 @@ Webhooks are managed inside BuddyNext and are available to administrators only. 
 
 ### Turn webhooks on
 
-Outbound webhooks are an opt-in feature and are off by default. Go to **BuddyNext > Platform > Features** and switch on **Outbound webhooks**. Until you do, the **Outbound endpoints** section of **Platform > Webhooks** shows only a pointer back to Features, and no events are sent.
+Outbound webhooks are an opt-in feature and are off by default. Go to **BuddyNext > Settings > Features** and switch on **Outbound webhooks**. Until you do, the **Outbound endpoints** section of **Connect > Webhooks** shows only a pointer back to Features, and no events are sent.
 
 ### Add a destination
 
-Go to **BuddyNext > Platform > Webhooks**, find **Outbound endpoints**, and fill in the form. You provide:
+Go to **BuddyNext > Connect > Webhooks**, find **Outbound endpoints**, and fill in the form. You provide:
 
 - **New endpoint URL.** This is where BuddyNext sends each event. It has to be a secure (https) address - plain, unsecured addresses are not accepted.
 - **Events to forward.** Tick the events this destination should receive. The screen asks for at least one event.
@@ -112,7 +112,7 @@ The top of the Webhooks screen also has an **Inbound access webhook (always acti
 
 | Setting | What it does | Default |
 |---|---|---|
-| Outbound webhooks (Platform > Features) | Turns the outbound feature on. | Off |
+| Outbound webhooks (Settings > Features) | Turns the outbound feature on. | Off |
 | New endpoint URL | Where each event is sent. Must be a secure (https) address; unsecured addresses are rejected. | None - required for each destination |
 | Events to forward | The events this destination receives. The screen needs at least one ticked. | None ticked |
 | Signing secret | The private key used to secure each message. Created for you; the screen does not display it. | Created for you |

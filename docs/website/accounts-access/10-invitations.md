@@ -20,7 +20,7 @@ required way in when you run the community as invite-only.
 
 ## Where to find it
 
-Everything lives under **BuddyNext > Members > Directory > Invites**. There is also a shortcut
+Everything lives under **BuddyNext > People > Members directory > Invites**. There is also a shortcut
 button on the **Registration & Login** settings tab that jumps you straight here.
 
 Sending invitations is an owner action - it needs the WordPress *manage options*
@@ -28,7 +28,7 @@ capability, so administrators send them, not members.
 
 ## Sending a single invitation
 
-1. Go to **BuddyNext > Members > Directory > Invites**.
+1. Go to **BuddyNext > People > Members directory > Invites**.
 2. Enter the person's **email address** (and optionally a first name, which
    personalises the email).
 3. Choose **Send invitation**. BuddyNext emails them a personal link.
@@ -83,7 +83,7 @@ For any invitation you can:
 ## The emails invitations send
 
 Invitations use BuddyNext's own email templates, which you can edit under
-**Notifications > Email Templates**:
+**Messaging > Email Templates**:
 
 - The **bulk invite** email is what a CSV-invited member receives.
 - Inviting an existing member into a **space** is a different thing. It sends them a space invitation notification, and the **Space invite** template (in the Spaces group) controls its email wording. To bring in many people at once, use a space's [invite link](../spaces/11-invite-with-a-link.md) instead.

@@ -50,7 +50,7 @@ The **Forum email** card in the member's notification settings holds the forum e
 
 Jetonomy installs from inside BuddyNext - no manual upload or plugin search.
 
-1. Go to **BuddyNext > Platform > Add-ons**.
+1. Go to **BuddyNext > Connect > Add-ons**.
 2. Find the **Jetonomy** card. Its description reads "Forum-style threaded discussions and Q&A boards."
 3. Select **Install free**. BuddyNext pulls the plugin from the Wbcom store and installs it. The card then shows **Connected**.
 
@@ -95,7 +95,7 @@ Each space owner decides whether their space has a discussion. Under **Manage sp
 
 Space discussions need **Jetonomy 2.1.0 or newer**. Jetonomy 2.1.0 added the one door that keeps a forum linked to a Space as open as the Space; older versions would let a Space owner open a private forum.
 
-If an older Jetonomy is installed, the Discussions tab, forum provisioning and forum linking are switched off. Nothing is deleted: your forums and posts are kept, and they come back when you update. A forum that was already linked to a Space stays protected meanwhile: Jetonomy's own edit screen and API cannot change its visibility, join setting or status, and refuse with a note to update Jetonomy to 2.1.0 or newer. **BuddyNext > Integration Settings** shows the reason: "Discussions need Jetonomy 2.1.0 or newer. Update Jetonomy to turn them on; your forums and posts are kept."
+If an older Jetonomy is installed, the Discussions tab, forum provisioning and forum linking are switched off. Nothing is deleted: your forums and posts are kept, and they come back when you update. A forum that was already linked to a Space stays protected meanwhile: Jetonomy's own edit screen and API cannot change its visibility, join setting or status, and refuse with a note to update Jetonomy to 2.1.0 or newer. **BuddyNext > Connect > Integration Settings** shows the reason: "Discussions need Jetonomy 2.1.0 or newer. Update Jetonomy to turn them on; your forums and posts are kept."
 
 ## Good to know
 

@@ -12,7 +12,7 @@ On a new community there are no member counts or activity yet, so every automati
 
 ## How it works (site owner, in the admin)
 
-Everything is under **BuddyNext > Spaces > Directory**.
+Everything is under **BuddyNext > Community > Spaces directory**.
 
 ### Featuring a space
 

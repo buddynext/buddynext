@@ -101,7 +101,7 @@ curl -X POST https://example.com/wp-json/buddynext/v1/auth/login \
   }'
 ```
 
-Parameters: `user` (required, email or username), `password` (required), `remember` (optional boolean, default `false`), `redirect_to` (optional URL, read from the request though not declared in the route's argument list). When the account has 2FA enabled, complete the challenge:
+Parameters: `user` (required, email or username), `password` (required), `remember` (optional boolean, default `false`), `redirect_to` (optional URL, a declared argument on login, 2FA and register; only a same-site address is followed, and a generic page gives way to the After login setting). When the account has 2FA enabled, complete the challenge:
 
 ```bash
 curl -X POST https://example.com/wp-json/buddynext/v1/auth/2fa \

@@ -8,7 +8,7 @@ A community holds months or years of members' posts, spaces and conversations. D
 
 ## Where the setting lives
 
-Go to **BuddyNext > Platform > Tools** and find **Data on uninstall**. The checkbox is **Delete all BuddyNext data when the plugin is uninstalled**.
+Go to **BuddyNext > Settings > Tools** and find **Data on uninstall**. The checkbox is **Delete all BuddyNext data when the plugin is uninstalled**.
 
 - Deactivating BuddyNext never touches data, whatever this setting says. Only **Delete** on the Plugins screen reads it.
 - BuddyNext Pro follows the same setting when you delete Pro.

@@ -99,7 +99,7 @@ Plan pages for each platform:
 
 ### Bulk-inviting members by CSV
 
-Go to **BuddyNext > Members > Directory > Invites** and find **Send bulk invitations**. Choose a **CSV file** where each line is `email` or `email,first_name`, then choose **Send invitations**.
+Go to **BuddyNext > People > Members directory > Invites** and find **Send bulk invitations**. Choose a **CSV file** where each line is `email` or `email,first_name`, then choose **Send invitations**.
 
 Some rules to know:
 

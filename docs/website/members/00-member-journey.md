@@ -67,7 +67,7 @@ The final step is an optional upgrade offer - the Pro plan, its benefits, and it
 
 ## Stage 3 - The member home
 
-Finishing the wizard drops the new member on the **activity feed**, already filled with posts from the spaces they joined and the people they followed. If they came in through a space invite link, they land in that space instead, and an owner can pick a different page in **Members > Registration & Login > After onboarding**.
+Finishing the wizard drops the new member on the **activity feed**, already filled with posts from the spaces they joined and the people they followed. If they came in through a space invite link, they land in that space instead, and an owner can pick a different page in **People > Registration & Login > After onboarding**.
 
 Their own profile is set up to nudge the next action rather than sit blank.
 

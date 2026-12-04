@@ -2,7 +2,7 @@
 
 BuddyNext registers these WP-CLI command namespaces in Free, all in `Plugin::init()` and loaded only when WP-CLI is running: `wp buddynext demo` (the demo-data seeder), `wp buddynext cert` (the functional-certification harness), `wp buddynext repair-space-owners` (a one-off orphan sweep), `wp buddynext repair-discussion-visibility` (a one-off visibility sweep for discussions provisioned before visibility was derived from the space type), `wp buddynext reconcile-media-privacy` (bring stored media privacy back in line with its post), `wp buddynext handles` (check / repair / reconcile member handles that mentions cannot parse), `wp buddynext repair-search-index` (remove search rows whose content is gone), `wp buddynext bridge-status` (report integration-bridge version freshness), and `wp buddynext qa-fixtures` plus `wp buddynext qa-reset` (deterministic QA data and harness cleanup - **development trees only**). This page documents their subcommands, what they seed or verify, and example invocations.
 
-![The Platform > Tools admin tab for maintenance and CLI-adjacent operations](../images/admin-tools.webp)
+![The Settings > Tools admin tab for maintenance and CLI-adjacent operations](../images/admin-tools.webp)
 
 ![The admin dashboard you inspect after running the demo seeder documented on this page](../images/admin-overview.webp)
 

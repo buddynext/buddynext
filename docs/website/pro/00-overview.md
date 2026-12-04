@@ -54,7 +54,7 @@ Pro is also the bridge to the rest of the Wbcom suite, so a course, an event, a 
 
 ## One switch per capability
 
-Each Pro capability that has its own admin screen has one on/off switch in the Features catalogue (BuddyNext > Platform > Features). Turning one off hides its admin screen and stops its feature; nothing else changes. The old per-feature options were folded into these switches, and member push preferences now follow the Push switch. Gated spaces, content protection, and the other membership features sit under the one **Memberships & monetization** switch. Scheduled posts is a free feature that uses the same catalogue.
+Each Pro capability that has its own admin screen has one on/off switch in the Features catalogue (BuddyNext > Settings > Features). Turning one off hides its admin screen and stops its feature; nothing else changes. The old per-feature options were folded into these switches, and member push preferences now follow the Push switch. Gated spaces, content protection, and the other membership features sit under the one **Memberships & monetization** switch. Scheduled posts is a free feature that uses the same catalogue.
 
 | Switch | Default |
 |---|---|

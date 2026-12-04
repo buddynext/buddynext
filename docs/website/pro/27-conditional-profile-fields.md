@@ -22,7 +22,7 @@ The admin member editor (BuddyNext > Members > Directory, then Edit on a member)
 
 ## Setting it up (for owners)
 
-1. Go to **BuddyNext > Members > Directory > Profile Fields**.
+1. Go to **BuddyNext > People > Members directory > Profile Fields**.
 2. Open **Add Field**, or the edit panel of an existing field.
 3. Tick **Only show this field when**.
 4. Pick the field that decides, choose **is** or **is not**, and tick the answers.

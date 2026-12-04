@@ -9,7 +9,7 @@ Problems that show up as a community grows: slow lists, stale-looking data, and 
 **Likely cause:** There is no persistent object cache installed. Without one, `wp_cache_*` values are request-local - they're computed, used once, and thrown away, so the same expensive lookups (unread counts, the member directory, the first page of the feed) are recomputed on every single request instead of being reused.
 
 **Fix:**
-1. Check whether you have one: **BuddyNext > Platform > Tools > Object cache** reports the status directly (and will warn you past a few thousand members if one is missing); or check **Tools > Site Health > Info > Caching** in wp-admin; or run `wp eval 'var_dump( wp_using_ext_object_cache() );'` - `true` means you have one, `false` means you don't.
+1. Check whether you have one: **BuddyNext > Settings > Tools > Object cache** reports the status directly (and will warn you past a few thousand members if one is missing); or check **Tools > Site Health > Info > Caching** in wp-admin; or run `wp eval 'var_dump( wp_using_ext_object_cache() );'` - `true` means you have one, `false` means you don't.
 2. Install a persistent object cache: **Redis Object Cache** if your host offers Redis (the common choice), **Memcached** if your host offers that instead, **SQLite Object Cache** if your host offers neither (still a real improvement over nothing), or **APCu** only on a genuine single-server setup.
 
 This is a recommendation, not a strict requirement - BuddyNext works without one, it's just slower, and the gap widens with member count. See [Object Cache at Scale](../getting-started/09-object-cache-at-scale.md).
@@ -21,9 +21,9 @@ This is a recommendation, not a strict requirement - BuddyNext works without one
 **Likely cause:** The limits do not need a persistent object cache. BuddyNext counts posts from the database, and counts comments and sign-ups in a database table when no object cache is present. The usual causes are a switch that is off, an exempt account, or a shared IP address.
 
 **Fix:**
-1. Open **BuddyNext > Automation > Controls > Content safeguards** and check that **Rate-limit posting** and **Rate-limit commenting** are ticked, with the numbers you expect. Unticked means no limit.
+1. Open **BuddyNext > Moderation > Controls > Content safeguards** and check that **Rate-limit posting** and **Rate-limit commenting** are ticked, with the numbers you expect. Unticked means no limit.
 2. Test as an ordinary member. Administrators and moderators are exempt from the post limit.
-3. For sign-ups, open **BuddyNext > Members > Registration & Login > Spam & Abuse Protection** and check **Rate-limit sign-ups per IP** (default 5 per hour).
+3. For sign-ups, open **BuddyNext > People > Registration & Login > Spam & Abuse Protection** and check **Rate-limit sign-ups per IP** (default 5 per hour).
 4. The sign-up limit counts per IP address. If your site sits behind a proxy or CDN that hides visitors' real addresses, everyone can look like one IP address, so the limit trips too early for the whole site. Open **Tools > Site Health**: BuddyNext warns there when all recent members share one address. A passing result says what it found: different addresses, too few recent sign-ins to judge, a local site (check skipped), or a `buddynext_client_ip` filter supplying the address (check skipped). The fix belongs to your host: turn on Cloudflare's "Restore visitor IP", or the nginx `real_ip` module, or Apache `mod_remoteip`. A developer can also map the real address with the `buddynext_client_ip` filter, which every BuddyNext limit (sign-up, sign-in, password reset, social sign-in) and the IP blocklist read.
 
 See [Content Safeguards](../moderation/05-content-safeguards.md).
@@ -42,13 +42,13 @@ See [Near-Real-Time Updates](../engagement/03-realtime-updates.md) and [Real-tim
 
 **Symptom:** A plugin unrelated to the community loads and adds overhead specifically on the feed, spaces, or profile pages, even though it does nothing there.
 
-**Fix:** Use **Plugin Isolation** (BuddyNext > Platform > Plugin isolation) to skip that plugin on community routes only - it is off by default and, once turned on, keeps every plugin loading until you explicitly tick one to skip, so nothing is silently disabled. This is a performance tool, not a security boundary, and it changes nothing on the rest of the site. See [Plugin Isolation](../getting-started/08a-plugin-isolation.md).
+**Fix:** Use **Plugin Isolation** (BuddyNext > Settings > Plugin isolation) to skip that plugin on community routes only - it is off by default and, once turned on, keeps every plugin loading until you explicitly tick one to skip, so nothing is silently disabled. This is a performance tool, not a security boundary, and it changes nothing on the rest of the site. See [Plugin Isolation](../getting-started/08a-plugin-isolation.md).
 
 ## Data still looks stale after switching Search off and back on for an integration
 
-**Symptom:** Turning a companion integration's "Search" switch (under **BuddyNext > Integration Settings**) back on doesn't seem to bring old content back into search immediately.
+**Symptom:** Turning a companion integration's "Search" switch (under **BuddyNext > Connect > Integration Settings**) back on doesn't seem to bring old content back into search immediately.
 
-**Explanation, not a bug:** Switching search off for an integration removes the content already in the search index, not just new content - that's deliberate, so a search switch that left old results behind wouldn't actually work as "off." Switching it back on re-indexes content as it is created or updated going forward, not instantly in bulk. If you need existing content re-indexed immediately after re-enabling search, use **Rebuild search index** under **BuddyNext > Platform > Tools**, or wait for members to naturally interact with (update) that content.
+**Explanation, not a bug:** Switching search off for an integration removes the content already in the search index, not just new content - that's deliberate, so a search switch that left old results behind wouldn't actually work as "off." Switching it back on re-indexes content as it is created or updated going forward, not instantly in bulk. If you need existing content re-indexed immediately after re-enabling search, use **Rebuild search index** under **BuddyNext > Settings > Tools**, or wait for members to naturally interact with (update) that content.
 
 See [Integrations Overview](../integrations/01-overview.md).
 

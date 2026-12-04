@@ -72,18 +72,18 @@ You are not limited to the built-in Spaces directory. Two blocks let you drop sp
 
 ## Setting it up (for owners)
 
-Space behavior is configured under **BuddyNext > Spaces > Settings**. These controls set the defaults and limits for every space on the site; individual space owners then manage their own space from its settings page.
+Space behavior is configured under **BuddyNext > Community > Space settings**. These controls set the defaults and limits for every space on the site; individual space owners then manage their own space from its settings page.
 
 | Setting | What it does | Default |
 |---------|--------------|---------|
-| Who can create spaces | Set under **Members > Roles & Capabilities** (the **Create spaces** row). Admins-only prevents members from creating unmoderated spaces. | Any member |
+| Who can create spaces | Set under **People > Roles & Capabilities** (the **Create spaces** row). Admins-only prevents members from creating unmoderated spaces. | Any member |
 | Max spaces per member | Maximum number of spaces one member can create. Untick the box for no limit. Admins are exempt. | 0 (no limit) |
 | Allow sub-spaces | Lets space owners create spaces nested inside their own. Turn off to keep every space top-level. | On |
 | Max sub-spaces per space | Maximum number of sub-spaces an owner can create inside their space. Untick the box for no limit. | 0 (no limit) |
 | Default visibility for new spaces | The type a space starts with when created (Open, Private, or Secret). Owners can still change it per space. | Open |
 | Default category for new spaces | The category a new space is filed under when none is chosen. Manage the category list under Spaces, Directory, Categories. | None |
 
-> **Note:** Spaces is a core feature. It appears locked on in **Platform > Features** and cannot be switched off, so there is no master switch to look for.
+> **Note:** Spaces is a core feature. It appears locked on in **Settings > Features** and cannot be switched off, so there is no master switch to look for.
 
 ## Good to know
 

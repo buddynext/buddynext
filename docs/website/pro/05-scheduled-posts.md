@@ -2,7 +2,7 @@
 
 Scheduled posts let a member write something now and have it publish automatically at a future date and time. The post stays out of every feed until its moment arrives, then goes live on its own. Scheduled posts are a **free BuddyNext feature**. Pro adds an admin queue where you can review, publish early, or cancel anything that is waiting, and lets you make scheduling a membership plan perk.
 
-![The Campaigns > Scheduled Posts admin tab where you review the queue of scheduled posts](../images/admin-scheduled.webp)
+![The Messaging > Scheduled Posts admin tab where you review the queue of scheduled posts](../images/admin-scheduled.webp)
 
 ## Why use it
 
@@ -40,7 +40,7 @@ Only the author of a scheduled post can reschedule or cancel it.
 
 ### The scheduled posts queue
 
-Pro adds a **Scheduled Posts** admin page (BuddyNext > Campaigns > Scheduled Posts) that lists every post waiting to publish across the community, ordered by the soonest scheduled time first. For each post you see its ID, author, type, an excerpt, and the scheduled time shown in your site's timezone.
+Pro adds a **Scheduled Posts** admin page (BuddyNext > Messaging > Scheduled Posts) that lists every post waiting to publish across the community, ordered by the soonest scheduled time first. For each post you see its ID, author, type, an excerpt, and the scheduled time shown in your site's timezone.
 
 
 The queue gives owners three actions.
@@ -51,7 +51,7 @@ The queue gives owners three actions.
 | Cancel | Reverts that post to a draft and removes it from the queue. The content is kept, not deleted. |
 | Publish overdue posts now | Publishes every post whose scheduled time has already passed, in one click. Useful if you want to flush anything that is due right away rather than wait for the next automatic run. |
 
-The only switch is **Scheduled posts** in the Features catalogue (BuddyNext > Platform > Features), which is on by default. Turn it off and the composer's clock is hidden, new posts can no longer be scheduled, and the Pro queue page and routes are removed. Posts already scheduled still publish. There is nothing else to configure.
+The only switch is **Scheduled posts** in the Features catalogue (BuddyNext > Settings > Features), which is on by default. Turn it off and the composer's clock is hidden, new posts can no longer be scheduled, and the Pro queue page and routes are removed. Posts already scheduled still publish. There is nothing else to configure.
 
 The queue is **paginated at 50 posts a page**, with a prev/next pager and the full count in the heading, so the screen stays usable on a community with thousands of posts waiting.
 

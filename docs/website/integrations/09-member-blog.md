@@ -48,7 +48,7 @@ A comment on an article and the same comment on its feed card are kept in step b
 2. In Member Blog's settings (the Pages tab), map its **Post Page** - the front-end page where members write. BuddyNext reads this first to build the "Write a new article" link, and falls back to the Dashboard Page when no Post Page is set.
 3. That is all. The Articles tab appears on member profiles automatically.
 
-The **Articles** card on **BuddyNext > Integration Settings** has two switches, plus **Articles in Spaces** (see below):
+The **Articles** card on **BuddyNext > Connect > Integration Settings** has two switches, plus **Articles in Spaces** (see below):
 
 | Setting | What it does | Default |
 |---|---|---|

@@ -64,7 +64,7 @@ BuddyNext shows the Files screens for spaces and profiles. MediaVerse Pro holds 
 
 MediaVerse installs from inside BuddyNext - no manual upload or plugin search.
 
-1. Go to **BuddyNext > Platform > Add-ons**.
+1. Go to **BuddyNext > Connect > Add-ons**.
 2. Find the **MediaVerse** card. Its description reads "Direct messaging, media galleries, and social feeds."
 3. Select **Install free**. BuddyNext pulls the plugin from the Wbcom store and installs it for you. The card then shows **Connected**.
 
@@ -77,7 +77,7 @@ If the plugin is already installed but switched off, the card shows an **Activat
 
 The moment MediaVerse is active alongside BuddyNext, the bridge between them attaches automatically. There is nothing further to configure for basic messaging - the engine's own chat panel, standalone messages page, and notifications step aside so BuddyNext owns the experience. Members get direct messaging, media in posts, and the Media sidebar link with no extra setup.
 
-Messages are switched on or off in MediaVerse (**MediaVerse > Settings > Messages**, "Turn on private messages"). When they are off, the **Direct messages** row under **Platform > Features** offers a one-click **Turn on** (or **Install MediaVerse** if it is missing), and the setup checklist has a **Turn on messages** step that completes once messaging is on. **Platform > Features** shows whether Direct messages are on and links to that setting, and **Settings > General > Direct Messaging** shows the current "Who can message members" level with a **Change in MediaVerse** button. With Messages off, the Messages page, the Message buttons and message notifications are hidden, and stored conversations are kept for when you turn it back on.
+Messages are switched on or off in MediaVerse (**MediaVerse > Settings > Messages**, "Turn on private messages"). When they are off, the **Direct messages** row under **Settings > Features** offers a one-click **Turn on** (or **Install MediaVerse** if it is missing), and the setup checklist has a **Turn on messages** step that completes once messaging is on. **Settings > Features** shows whether Direct messages are on and links to that setting, and **Settings > General > Direct Messaging** shows the current "Who can message members" level with a **Change in MediaVerse** button. With Messages off, the Messages page, the Message buttons and message notifications are hidden, and stored conversations are kept for when you turn it back on.
 
 Who can message whom is MediaVerse's own rule: the site-wide level set there, which members can keep or tighten in their BuddyNext privacy settings, plus BuddyNext's blocks (see Direct Messaging and Blocking and Muting).
 

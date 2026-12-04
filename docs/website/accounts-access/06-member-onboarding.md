@@ -15,7 +15,7 @@ The onboarding wizard is a guided first-session flow that opens right after a ne
 5. **Notifications** - choose how to be notified (email, in-app, push).
 6. **Membership** - an optional upgrade offer, shown only when the site has paid plans.
 
-The member can move forward and back through the steps, or skip the wizard entirely at any point. When they finish, BuddyNext lands them on the activity feed, which already shows the spaces and people they just picked. A member who came in through a space invite link lands in that space, and you can choose a different page under **Members > Registration & Login > After onboarding**.
+The member can move forward and back through the steps, or skip the wizard entirely at any point. When they finish, BuddyNext lands them on the activity feed, which already shows the spaces and people they just picked. A member who came in through a space invite link lands in that space, and you can choose a different page under **People > Registration & Login > After onboarding**.
 
 ## Why it matters
 
@@ -83,7 +83,7 @@ The wizard is on by default and needs no configuration to work. The settings bel
 
 The wizard is controlled by the **Member onboarding flow** feature.
 
-1. Go to **BuddyNext > Platform > Features**.
+1. Go to **BuddyNext > Settings > Features**.
 2. Find **Member onboarding flow** and toggle it on or off.
 
 When the feature is on, any logged-in member who has not yet finished (or skipped) the wizard is sent to it on their next page view. When it is off, no member is ever redirected to onboarding.

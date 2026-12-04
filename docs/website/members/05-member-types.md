@@ -26,7 +26,7 @@ When a type is set to **Lock it once chosen**, the profile form warns the member
 
 ## Setting it up (for owners)
 
-Member types are managed under **BuddyNext > Members > Directory > Member Types** in the admin. From there you create types, edit them, and assign them to members.
+Member types are managed under **BuddyNext > People > Members directory > Member Types** in the admin. From there you create types, edit them, and assign them to members.
 
 ### Creating and editing a type
 
@@ -53,7 +53,7 @@ Open a member from the admin members list and use the **Member Type** dropdown i
 
 ### Finding and exporting members of one type
 
-Once at least one type exists, the admin members list (**BuddyNext > Members > Directory**) has an **All types** dropdown next to the role filter. Pick a type to list only its members; each row shows the member's type. **Export CSV** then downloads the same filtered list, including a Member type column. See [Exporting members](14-admin-editing-a-member.md#exporting-members).
+Once at least one type exists, the admin members list (**BuddyNext > People > Members directory**) has an **All types** dropdown next to the role filter. Pick a type to list only its members; each row shows the member's type. **Export CSV** then downloads the same filtered list, including a Member type column. See [Exporting members](14-admin-editing-a-member.md#exporting-members).
 
 ### Self-selectable types
 

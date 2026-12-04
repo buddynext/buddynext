@@ -84,7 +84,7 @@ Beyond the profile Events tab and community-wide surfacing, a space can run its 
 
 **Held and suspended members cannot register.** A member the community holds out (an unverified email, a pending approval or plan hold, or a suspension) cannot register for an event or buy a ticket. Eventonomy shows them the reason instead. Site administrators are never held. An organiser can still add an attendee.
 
-**A private community keeps events private.** While **Require login to view the community** is on (**Members > Privacy & Data**), a guest who opens an event page, the calendar, a place page, an event list or a calendar download is sent to the community login and returns to the event after signing in.
+**A private community keeps events private.** While **Require login to view the community** is on (**People > Privacy & Data**), a guest who opens an event page, the calendar, a place page, an event list or a calendar download is sent to the community login and returns to the event after signing in.
 
 Space owners and moderators can edit and manage the attendees of their Space's events; orders, refunds and deleting stay with the event's host and site administrators. This part works with BuddyNext Free alone. An Eventonomy older than 2.0.0 does not ask these questions, so nothing changes there.
 

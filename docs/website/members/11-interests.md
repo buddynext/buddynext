@@ -27,7 +27,7 @@ Interests influence **ranking, not inclusion** - a member still sees the whole c
 
 ## Setting it up (for owners)
 
-1. Create meaningful **space categories** under **BuddyNext > Spaces > Directory**, in the **Categories** sub-tab - these are the interest choices members see.
+1. Create meaningful **space categories** under **BuddyNext > Community > Spaces directory**, in the **Categories** sub-tab - these are the interest choices members see.
 2. Keep **Show in the spaces directory** on for each category you want members to pick, and do not set it to **Subspaces only**. Only categories shown in the directory and not limited to subspaces are offered as interests, in onboarding and on the profile Interests field.
 3. That's it. The onboarding step, the profile field, and the personalization engines all follow your categories automatically.
 

@@ -26,7 +26,7 @@ The first time the app loads, it caches the home shell. If a member opens the ap
 
 ## Setting it up (for owners)
 
-The app experience is active by default on the front end and needs no admin action to turn on. The only admin control is an on/off switch, **Installable app (PWA)**, under **BuddyNext > Platform > Features**. There is no settings screen to configure the app itself: it works the moment your community is live, using sensible defaults drawn from your existing site.
+The app experience is active by default on the front end and needs no admin action to turn on. The only admin control is an on/off switch, **Installable app (PWA)**, under **BuddyNext > Settings > Features**. There is no settings screen to configure the app itself: it works the moment your community is live, using sensible defaults drawn from your existing site.
 
 | What it covers | What it does | Default |
 |---|---|---|

@@ -45,7 +45,7 @@ Because it decides so early, the model is deliberately safe:
 
 ## Turning it on and choosing what to skip
 
-1. Go to **BuddyNext > Platform > Plugin isolation**.
+1. Go to **BuddyNext > Settings > Plugin isolation**.
 2. Turn **Enable route isolation** on.
 3. Under **Plugins on this site** you will see your active plugins. Switch on the ones you want to **skip on community
    routes** - the plugins your feed, spaces, and profiles do not need.
@@ -82,7 +82,7 @@ This is almost always isolation stripping a plugin the community pages actually 
 use. If a feature works on a normal page but disappears on the feed, a space, or a
 profile:
 
-1. Go to **BuddyNext > Platform > Plugin isolation**.
+1. Go to **BuddyNext > Settings > Plugin isolation**.
 2. Find that plugin in the list and make sure its switch is **off** (not skipped).
 3. Click **Save changes**, and reload the community page.
 

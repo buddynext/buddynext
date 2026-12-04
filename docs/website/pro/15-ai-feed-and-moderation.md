@@ -65,13 +65,13 @@ Semantic search is the exception: it needs the **OpenAI** connector on that same
 
 ### Check the connection
 
-Both AI screens (**Campaigns > AI Feed** and **Automation > AI Moderation**) open with the same **AI provider** box. It shows whether a provider is connected ("Disconnected" with a **Manage Connectors** link when not), the model that last answered, and the last failure (source, code, message and how long ago, in the provider's own words). A failing call is recorded and shown here; it is never silent.
+Both AI screens (**Messaging > AI Feed** and **Moderation > AI Moderation**) open with the same **AI provider** box. It shows whether a provider is connected ("Disconnected" with a **Manage Connectors** link when not), the model that last answered, and the last failure (source, code, message and how long ago, in the provider's own words). A failing call is recorded and shown here; it is never silent.
 
 Press **Test connection** (administrators only) to run one short text request and one embedding request and see two results in plain words, for example "<provider> answered with <model>" or "OpenAI answered with text-embedding-3-small". A red text result says no provider is connected or gives the provider's error; a red search result says the OpenAI connector is missing or its key was refused. Test connection also clears the remembered "no provider" answer, so after you fix a key, smart replies and AI moderation work again straight away instead of after a wait. If semantic search is on and the OpenAI connector has no key, BuddyNext admin screens also show a notice with an **Open Connectors** link, and search uses keyword matching only. Below WordPress 7.0 the box says AI needs WordPress 7.0 and an AI provider in Settings > Connectors.
 
 ### Step 2: configure the AI Feed page
 
-Open **Campaigns > AI Feed**. This page covers ranking, semantic search, and smart replies. The screen only appears when **AI suite** is on.
+Open **Messaging > AI Feed**. This page covers ranking, semantic search, and smart replies. The screen only appears when **AI suite** is on.
 
 | Setting | What it does | Default |
 |---|---|---|
@@ -85,7 +85,7 @@ Open **Campaigns > AI Feed**. This page covers ranking, semantic search, and sma
 
 ### Step 3: configure the AI Moderation page
 
-Open **Automation > AI Moderation**. This page controls how the classifier scores and acts on content. It only appears when **AI moderation** is on.
+Open **Moderation > AI Moderation**. This page controls how the classifier scores and acts on content. It only appears when **AI moderation** is on.
 
 | Setting | What it does | Default |
 |---|---|---|
