@@ -56,7 +56,7 @@ def parse(path):
             if m:
                 key = m.group(1)
                 val = ast.literal_eval(m.group(3))
-                if key == "msgid" and cur and "id" in cur:
+                if key == "msgid" and cur and cur["id"] is not None:
                     flush()
                 if cur is None:
                     cur = {"line": no, "flags": flags, "ctx": "", "id": None, "plural": None, "str": {}}
@@ -142,4 +142,5 @@ def main():
     return 1 if failed else 0
 
 
-sys.exit(main())
+if __name__ == "__main__":
+    sys.exit(main())

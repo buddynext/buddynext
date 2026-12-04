@@ -479,6 +479,13 @@ if ! bn_heavy_gate_skipped "translation coverage"; then
 	php bin/check-i18n-coverage.php || fail "a shipped locale has untranslated or fuzzy strings - translate them, then bin/i18n.sh"
 fi
 
+# Glossary: one word per core product term (Space, Community, Plan, ...) per locale, chosen in
+# .wbcom-i18n-variants.json. Fails on a forbidden variant in any shipped msgstr.
+section "Translation glossary"
+if ! bn_heavy_gate_skipped "translation glossary"; then
+	python3 bin/check-i18n-glossary.py || fail "a translation uses a variant of a glossary term - use the chosen word (see .wbcom-i18n-variants.json), then bin/i18n.sh"
+fi
+
 # Translation READINESS (anyone can add a language): every user-facing string wrapped, correctly
 # domained and structured (ordered placeholders, _n() plurals, no concatenation), loadable. Ratchet
 # baselines list triaged findings; bin/test-i18n-gates.sh is the negative control.
