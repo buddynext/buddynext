@@ -17,6 +17,7 @@ This release makes search, names and profiles follow who is looking, lets an ass
 - **Return pages.** After login and after onboarding, a specific page the member was going to wins, and a generic one goes to your After login or After onboarding setting.
 - **Ten languages.** BuddyNext and BuddyNext Pro are fully translated in German, Spanish, French, Italian, Japanese, Korean, Dutch, Brazilian Portuguese, Russian and Simplified Chinese, with the same word for the same thing throughout.
 - **Plans.** Deleting a plan cancels billing at the provider without refunds, plan profile groups read as ticked meaning included, and the Personal Analytics switch is explained (BuddyNext Pro).
+- **PeepSo import.** The free BuddyNext Importer now reads a PeepSo community as well as BuddyPress and BuddyBoss: profile fields, VIP icons as member types, groups and pages as Spaces, posts, comments, reactions, polls, journal posts, friends, follows, blocks, albums, photos and private messages, each with its original date. Stories, file attachments, scheduled and pending posts and a few group settings are listed before the run and not carried. See Moving Your Existing Members and Content.
 
 ## Better for members
 

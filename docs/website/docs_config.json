@@ -13,7 +13,7 @@
     { "name": "Moderation & Trust", "folder": "moderation", "description": "Reporting, the moderation queue, moderating members, appeals, content safeguards and warnings." },
     { "name": "Integrations", "folder": "integrations", "description": "How BuddyNext works with MediaVerse, Jetonomy, WB Gamification, WP Career Board, WB Listora, Learnomy and outbound webhooks." },
     { "name": "Recipes", "folder": "recipes", "description": "Step-by-step setups for common goals, from a paid community to moderating at scale." },
-    { "name": "Migrating from BuddyPress", "folder": "migrating-from-buddypress", "description": "Moving from BuddyPress or BuddyBoss: what maps to what, and how to bring members and content across." },
+    { "name": "Migrating from BuddyPress", "folder": "migrating-from-buddypress", "description": "Moving from BuddyPress, BuddyBoss or PeepSo: what maps to what, and how to bring members and content across." },
     { "name": "Pro Features", "folder": "pro", "description": "What BuddyNext Pro adds: membership plans, payments, content protection, scheduled posts and more." },
     { "name": "Developer Guide", "folder": "developer-guide", "description": "Architecture, data model, REST API, hooks, WP-CLI and how to extend BuddyNext." },
     { "name": "FAQ", "folder": "faq", "description": "Answers to common questions about spaces, members, moderation and integrations." },

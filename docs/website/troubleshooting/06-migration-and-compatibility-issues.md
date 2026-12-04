@@ -1,6 +1,6 @@
 # Migration and Compatibility Issues
 
-Problems moving a BuddyPress or BuddyBoss community into BuddyNext, and running BuddyNext next to the plugin you are replacing.
+Problems moving a BuddyPress, BuddyBoss or PeepSo community into BuddyNext, and running BuddyNext next to the plugin you are replacing.
 
 ## BuddyPress or BuddyBoss is still active alongside BuddyNext
 
@@ -16,7 +16,7 @@ See [Moving your existing members and content](../migrating-from-buddypress/04-m
 
 **Symptom:** BuddyNext Importer finds no source, or reports far less than you expected.
 
-**Likely cause:** The importer reads the old community's tables straight from your database. If those tables are gone, it has nothing to read. It picks the source it finds, BuddyBoss first and then BuddyPress.
+**Likely cause:** The importer reads the old community's tables straight from your database. If those tables are gone, it has nothing to read. It picks the source it finds, BuddyBoss first, then BuddyPress, then PeepSo.
 
 **Fix:**
 1. Make sure the old plugin's data is still in the database, and that you are running the importer on a copy that has it.
@@ -47,7 +47,7 @@ Re-running never duplicates anything, because the importer keeps temporary worki
 
 ## Moving from a hosted platform
 
-The importer covers WordPress-native sources only. For Mighty Networks, the team runs an assisted migration through the Mighty Networks API; see [Migrate from Mighty Networks](https://buddynext.com/migrate/mighty-networks/). For Circle, Skool or Discourse you export what the platform lets you export, invite members to new accounts and rebuild the content, or ask the team to do it for you. See the [migration overview](https://buddynext.com/migrate/). The full process is in [Assisted migration from Mighty Networks, Circle, Skool and Discourse](../migrating-from-buddypress/06-assisted-migration-from-hosted-platforms.md).
+The importer covers BuddyPress, BuddyBoss and PeepSo, which keep their data in your own database. For Mighty Networks, the team runs an assisted migration through the Mighty Networks API; see [Migrate from Mighty Networks](https://buddynext.com/migrate/mighty-networks/). For Circle, Skool or Discourse you export what the platform lets you export, invite members to new accounts and rebuild the content, or ask the team to do it for you. See the [migration overview](https://buddynext.com/migrate/). The full process is in [Assisted migration from Mighty Networks, Circle, Skool and Discourse](../migrating-from-buddypress/06-assisted-migration-from-hosted-platforms.md).
 
 ## Related
 

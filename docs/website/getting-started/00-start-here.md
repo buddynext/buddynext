@@ -65,7 +65,7 @@ Jump straight to the goal you have in mind. (Some goals cross several features; 
 - **...launch a paid community** - [Membership Plans](../pro/01-membership-plans.md), then [Stripe Payments](../pro/03-stripe-payments.md), then [Gated Spaces](../pro/02-gated-spaces.md).
 - **...run a private or invite-only space** - [Space Types and Privacy](../spaces/03-space-types-and-privacy.md), and to charge for it, [Gated Spaces](../pro/02-gated-spaces.md).
 - **...keep the community safe as it grows** - [Moderation Queue](../moderation/02-moderation-queue.md), then Pro's [Auto-Moderation](../pro/14-auto-moderation.md) and [Bulk Moderation](../pro/16-bulk-moderation.md).
-- **...move from BuddyPress or BuddyBoss** - [BuddyNext vs BuddyPress](../migrating-from-buddypress/01-buddynext-vs-buddypress.md) and [Migrating Your Data](../migrating-from-buddypress/04-migrating-your-data.md).
+- **...move from BuddyPress, BuddyBoss or PeepSo** - [BuddyNext vs BuddyPress](../migrating-from-buddypress/01-buddynext-vs-buddypress.md) and [Migrating Your Data](../migrating-from-buddypress/04-migrating-your-data.md).
 - **...switch a capability on or off** - the single on/off list is **Settings > Features**; see [Admin Overview](04-admin-overview.md).
 - **...let members message each other** - [Direct Messaging](../messaging-notifications/01-direct-messaging.md).
 - **...add courses, events, or a jobs board** - [Integrations Overview](../integrations/01-overview.md).
@@ -85,7 +85,7 @@ Every Pro feature page ends with a short "Free vs Pro" note so you can see exact
 ## Where to go next
 
 - **New here?** Read the [Introduction](01-introduction.md), then [Installation](02-installation.md).
-- **Coming from BuddyPress or BuddyBoss?** Start with [Migrating from BuddyPress](../migrating-from-buddypress/01-buddynext-vs-buddypress.md).
+- **Coming from BuddyPress, BuddyBoss or PeepSo?** Start with [Migrating from BuddyPress](../migrating-from-buddypress/01-buddynext-vs-buddypress.md).
 - **Ready to grow or charge for access?** Browse the Pro section, starting with [Membership Plans](../pro/01-membership-plans.md).
 - **Building or customizing?** Open the [Developer Guide](../developer-guide/01-overview.md).
 

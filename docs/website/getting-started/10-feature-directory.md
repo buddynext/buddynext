@@ -25,7 +25,7 @@ Everything BuddyNext can do, and the page that documents it. This is the exhaust
 - [Launch a Paid Community](../recipes/01-launch-a-paid-community.md) **(Pro)**
 - [Run a Private or Invite-Only Space](../recipes/02-private-client-space.md) **(Free / Pro)**
 - [Moderate at Scale](../recipes/03-moderate-at-scale.md) **(Free / Pro)**
-- [Migrate from BuddyPress or BuddyBoss](../recipes/04-migrate-from-buddypress.md) **(Free)**
+- [Migrate from BuddyPress, BuddyBoss or PeepSo](../recipes/04-migrate-from-buddypress.md) **(Free)**
 - [Grow with Email](../recipes/05-grow-with-email.md) **(Pro)**
 - [Reward and Retain Members](../recipes/06-reward-and-retain-members.md) **(Free / Pro)**
 - [Make It Fully Your Own](../recipes/07-white-label-your-community.md) **(Free / Pro)**
@@ -173,7 +173,7 @@ Everything BuddyNext can do, and the page that documents it. This is the exhaust
 - [Member Blog](../integrations/09-member-blog.md) **(Free)**
 - [Eventonomy](../integrations/10-eventonomy.md) - events and RSVPs **(Free)**
 
-## Migrating from BuddyPress or BuddyBoss
+## Migrating from BuddyPress, BuddyBoss or PeepSo
 
 - [BuddyNext vs BuddyPress](../migrating-from-buddypress/01-buddynext-vs-buddypress.md) **(Free)**
 - [Concept Glossary](../migrating-from-buddypress/02-concept-glossary.md) **(Free)**

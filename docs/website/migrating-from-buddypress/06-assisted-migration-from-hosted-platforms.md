@@ -1,6 +1,6 @@
 # Assisted migration from Mighty Networks, Circle, Skool and Discourse
 
-The self-serve BuddyNext Importer covers BuddyPress and BuddyBoss only. It reads those plugins' tables from your own database. Hosted platforms keep their data on their own servers, so the importer cannot reach it.
+The self-serve BuddyNext Importer covers BuddyPress, BuddyBoss and PeepSo only. It reads those plugins' tables from your own database. Hosted platforms keep their data on their own servers, so the importer cannot reach it.
 
 If you are moving off a hosted platform, there are two routes. For Mighty Networks, our team runs a done-for-you migration through the Mighty Networks API. For Circle, Skool and Discourse, there is no importer and no API migration, so you rebuild with our help if you want it.
 
@@ -10,7 +10,7 @@ For exactly what the self-serve importer moves, see [Moving Your Existing Member
 
 | You are moving from | Route |
 |---|---|
-| BuddyPress or BuddyBoss | Self-serve BuddyNext Importer |
+| BuddyPress, BuddyBoss or PeepSo | Self-serve BuddyNext Importer |
 | Mighty Networks | Assisted migration through the Mighty Networks API |
 | Circle, Skool or Discourse | Export what the platform allows, rebuild, and invite by CSV |
 
@@ -121,6 +121,6 @@ Members create a new account from their invitation. Nothing carries over from th
 
 ## Related
 
-- [Moving Your Existing Members and Content](04-migrating-your-data.md) - the BuddyPress and BuddyBoss importer.
+- [Moving Your Existing Members and Content](04-migrating-your-data.md) - the BuddyPress, BuddyBoss and PeepSo importer.
 - [What Changed for Members](05-what-changed-for-members.md) - a page you can share with your community.
 - [Migration and Compatibility Issues](../troubleshooting/06-migration-and-compatibility-issues.md)
