@@ -588,6 +588,9 @@ class FeedController extends BaseRestController {
 
 		$format = function_exists( 'buddynext_format_content' );
 
+		// Primed above by buddynext_feed_items_primed, so this is a cache read, not a query.
+		$previews = ! empty( $owner_map ) ? buddynext_service( 'comments' )->previews_for_posts( $owner_map, $viewer ) : array();
+
 		foreach ( $items as &$item ) {
 			$pid    = absint( $item['id'] ?? 0 );
 			$aid    = absint( $item['user_id'] ?? 0 );
@@ -605,6 +608,9 @@ class FeedController extends BaseRestController {
 			// Up to FACE_STACK_SIZE leading reactors, so a client can render the stack
 			// beside reaction_count without a second request per card.
 			$item['top_reactors'] = $reactors[ $pid ] ?? array();
+
+			// The one comment a client may preview under the card (most reacted, else newest), or null.
+			$item['preview_comment'] = $previews[ $pid ] ?? null;
 
 			$item['content_html'] = $format
 				? buddynext_format_content( (string) ( $item['content'] ?? '' ) )

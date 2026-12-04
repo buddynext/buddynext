@@ -16,6 +16,7 @@ namespace BuddyNext\Comments;
 use WP_Error;
 use BuddyNext\Core\CacheService;
 use BuddyNext\Core\RateLimiter;
+use BuddyNext\Feed\PostService;
 use BuddyNext\Moderation\InteractionGuard;
 use BuddyNext\Moderation\ModerationService;
 use BuddyNext\Moderation\SafeguardService;
@@ -39,6 +40,12 @@ class CommentService {
 	 * Default comments per page.
 	 */
 	private const DEFAULT_LIMIT = 20;
+
+	/**
+	 * Seconds a post's preview comment is kept. Short: a reaction on a comment can move the winner
+	 * without touching the thread's last_changed.
+	 */
+	private const PREVIEW_TTL = 60;
 
 	/**
 	 * Create a comment on an object.
@@ -1326,6 +1333,181 @@ class CommentService {
 		wp_cache_set( $cache_key, $result, self::CACHE_GROUP, self::CACHE_TTL );
 
 		return $result;
+	}
+
+	/**
+	 * Whether a member may add a comment to a post: the rule the post card's Comment control follows.
+	 *
+	 * Comments switched on, the "Comment on posts" ability, not banned from the post's Space, and the
+	 * post published. The template and the congratulate state both ask here, so they cannot drift.
+	 * Blocks and the like are the write's own gate (InteractionGuard); this is the offer, not the write.
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param array<string,mixed> $post   Post row (`status`, `space_id`).
+	 * @param int                 $viewer Member (0 = guest).
+	 * @return bool
+	 */
+	public static function viewer_can_comment( array $post, int $viewer ): bool {
+		if ( $viewer <= 0 || null !== buddynext_feature_refusal( 'comments' ) ) {
+			return false;
+		}
+		if ( empty( PostService::STATUSES[ (string) ( $post['status'] ?? 'published' ) ]['readable'] ) ) {
+			return false;
+		}
+		$space_id = (int) ( $post['space_id'] ?? 0 );
+		if ( $space_id > 0 && buddynext_service( 'permissions' )->is_space_banned( $viewer, $space_id ) ) {
+			return false;
+		}
+		return buddynext_can( $viewer, 'buddynext-comments/create' );
+	}
+
+	/**
+	 * The one comment a feed card previews under a post, for each post of a page.
+	 *
+	 * The top-level comment with the most reactions, or the newest when none has a
+	 * reaction (a tie also goes to the newest). A pinned comment does not override this.
+	 * The privacy of list() applies: nothing from a member hidden from the viewer
+	 * (block, hide-posts suspension, shadow ban) or restricted by the post owner (the
+	 * owner and admins still see it), a hidden comment only to its author and to site
+	 * moderators, never a deleted one.
+	 *
+	 * Constant queries at any page size: reacted comments grouped by post, a MAX(id)
+	 * fallback for the posts with none, one IN fetch of the winners with an avatar
+	 * prime. A post's answer is cached against its thread's last_changed.
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param array<int,int> $post_owner_by_id Post id => the post owner's id.
+	 * @param int            $viewer           Viewer (0 = guest).
+	 * @return array<int,array<string,mixed>|null> Post id => preview, or null when it has no comment to show.
+	 */
+	public function previews_for_posts( array $post_owner_by_id, int $viewer ): array {
+		$owners = array();
+		foreach ( $post_owner_by_id as $pid => $owner ) {
+			if ( (int) $pid > 0 ) {
+				$owners[ (int) $pid ] = (int) $owner;
+			}
+		}
+		if ( array() === $owners ) {
+			return array();
+		}
+
+		$hidden_ids = array_map( 'intval', buddynext_service( 'privacy' )->hidden_member_ids( $viewer ) );
+		$restricted = buddynext_service( 'blocks' )->restricted_users_map( array_values( array_unique( $owners ) ) );
+		$is_admin   = $viewer > 0 && user_can( $viewer, 'manage_options' );
+		$sees_all   = $viewer > 0 && (bool) buddynext_service( 'moderation' )->can_moderate_space_content( $viewer, 0 );
+
+		// Per post: who is left out, and the cache key that says so.
+		$out     = array();
+		$missing = array();
+		$exclude = array();
+		foreach ( $owners as $pid => $owner ) {
+			$skip = $hidden_ids;
+			if ( $viewer !== $owner && ! $is_admin ) {
+				$skip = array_merge( $skip, array_map( 'intval', (array) ( $restricted[ $owner ] ?? array() ) ) );
+			}
+			$skip = array_values( array_diff( array_unique( $skip ), array( $viewer ) ) );
+			sort( $skip );
+			$exclude[ $pid ] = $skip;
+			$salt            = CacheService::last_changed( self::CACHE_GROUP, "thread:post:{$pid}" );
+			$cache_key       = "preview_{$pid}_{$salt}_" . md5( implode( ',', $skip ) . '|' . ( $sees_all ? 'all' : $viewer ) );
+			$cached          = wp_cache_get( $cache_key, self::CACHE_GROUP );
+			if ( is_array( $cached ) ) {
+				$out[ $pid ] = $cached['comment'];
+			} else {
+				$missing[ $pid ] = $cache_key;
+			}
+		}
+		if ( array() === $missing ) {
+			return $out;
+		}
+
+		global $wpdb;
+		$ids = array_keys( $missing );
+
+		// Posts that share an exclusion list share a clause, so one query serves the page.
+		$by_skip = array();
+		foreach ( $ids as $pid ) {
+			$by_skip[ implode( ',', $exclude[ $pid ] ) ][] = $pid;
+		}
+		$scopes = array();
+		foreach ( $by_skip as $skip => $pids ) {
+			$scopes[] = '( c.object_id IN ( ' . implode( ', ', $pids ) . ' )' . ( '' === $skip ? '' : " AND c.user_id NOT IN ( {$skip} )" ) . ' )';
+		}
+		// ints only: ids come from absint-style casts above.
+		$where = "c.object_type = 'post' AND c.parent_id IS NULL AND c.is_deleted = 0 AND ( " . implode( ' OR ', $scopes ) . ' )';
+		if ( ! $sees_all ) {
+			$where .= $wpdb->prepare( ' AND ( c.is_hidden = 0 OR c.user_id = %d )', $viewer );
+		}
+
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		// 1. The reacted comments, counted per comment, then the leader of each post, in the database.
+		// STRAIGHT_JOIN keeps the page's own comments (thread index) as the driving table: left to choose, the
+		// planner can start from every comment reaction on the site.
+		// GROUP_CONCAT's length cap only cuts the tail of the ordered list, never its first id.
+		$won = array();
+		foreach ( (array) $wpdb->get_results(
+			"SELECT t.post_id, SUBSTRING_INDEX( GROUP_CONCAT( t.id ORDER BY t.n DESC, t.created_at DESC, t.id DESC ), ',', 1 ) AS winner
+			   FROM ( SELECT c.object_id AS post_id, c.id, c.created_at, COUNT(*) AS n
+			            FROM {$wpdb->prefix}bn_comments c
+			           STRAIGHT_JOIN {$wpdb->prefix}bn_reactions r ON r.object_type = 'comment' AND r.object_id = c.id
+			           WHERE {$where}
+			           GROUP BY c.id, c.object_id, c.created_at ) t
+			  GROUP BY t.post_id",
+			ARRAY_A
+		) as $row ) {
+			$won[ (int) $row['post_id'] ] = (int) $row['winner'];
+		}
+
+		// 2. No reactions on a post: its newest comment.
+		$bare = array_values( array_diff( $ids, array_keys( $won ) ) );
+		if ( array() !== $bare ) {
+			$bare_where = $where . ' AND c.object_id IN ( ' . implode( ', ', $bare ) . ' )';
+			foreach ( (array) $wpdb->get_results(
+				"SELECT c.object_id AS post_id, MAX( c.id ) AS winner FROM {$wpdb->prefix}bn_comments c WHERE {$bare_where} GROUP BY c.object_id",
+				ARRAY_A
+			) as $row ) {
+				$won[ (int) $row['post_id'] ] = (int) $row['winner'];
+			}
+		}
+
+		// 3. The winners, in one fetch.
+		$rows = array();
+		if ( array() !== $won ) {
+			foreach ( (array) $wpdb->get_results(
+				"SELECT * FROM {$wpdb->prefix}bn_comments WHERE id IN ( " . implode( ', ', array_values( $won ) ) . ' )',
+				ARRAY_A
+			) as $row ) {
+				$rows[ (int) $row['id'] ] = $this->hydrate( $row );
+			}
+		}
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+
+		\BuddyNext\Profile\AvatarService::prime( array_column( $rows, 'user_id' ) );
+
+		foreach ( $missing as $pid => $cache_key ) {
+			$row     = $rows[ $won[ $pid ] ?? 0 ] ?? null;
+			$comment = null;
+			if ( null !== $row ) {
+				$author  = (int) $row['user_id'];
+				$comment = array(
+					'id'         => $row['id'],
+					'user_id'    => $author,
+					'author'     => array(
+						'id'           => $author,
+						'display_name' => (string) get_the_author_meta( 'display_name', $author ),
+						'avatar_url'   => (string) get_avatar_url( $author, array( 'size' => 48 ) ),
+					),
+					'content'    => wp_strip_all_tags( (string) $row['content'] ),
+					'created_at' => $row['created_at'],
+				);
+			}
+			wp_cache_set( $cache_key, array( 'comment' => $comment ), self::CACHE_GROUP, self::PREVIEW_TTL );
+			$out[ $pid ] = $comment;
+		}
+
+		return $out;
 	}
 
 	/**

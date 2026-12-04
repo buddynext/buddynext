@@ -89,6 +89,8 @@ The canonical six reaction slugs are `like`, `love`, `haha`, `wow`, `sad`, `angr
 | `buddynext_feed_items` | filter | A feed page is about to be returned | `array $items, string $scope, int $viewer_id, array $args` |
 | `buddynext_post_impression` | action | Each item on a served feed page is rendered | `int $post_id, int $viewer_id, string $surface` (`home_feed`, `profile_feed`, `space_feed`, `explore_feed`) |
 
+**Feed item REST fields (since 1.3.1).** Each item the feed routes return carries `preview_comment`: the one top-level comment a client may preview under the card, or `null` when there is none. It is the comment with the most reactions, the newest when none has a reaction (a tie also goes to the newest); a pinned comment does not change it. It follows the comment list's privacy: nothing from a member blocked either way, hidden from the viewer, or restricted by the post owner (the owner and admins still see it), a held comment only to its author and site moderators, never a deleted one. Shape: `id`, `user_id`, `author` (`id`, `display_name`, `avatar_url`), `content` (plain text), `created_at`. A page costs a fixed number of queries at any size (see `CommentService::previews_for_posts()`), and each post's answer is cached for 60 seconds against its thread. The reactors route (`GET /reactions/list`) adds `emoji_url` to each row, and a custom reaction's icon comes from the `buddynext_emoji_url` filter.
+
 > **Warning:** `buddynext_post_impression` fires once per item per served page and can run dozens of times per request. Keep listeners cheap: defer counting work to Action Scheduler rather than writing to the database inside the hook.
 
 ## Composer template seams

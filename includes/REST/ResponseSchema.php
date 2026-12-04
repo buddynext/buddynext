@@ -1316,6 +1316,7 @@ final class ResponseSchema {
 					'type'  => 'array',
 					'items' => array( 'type' => 'object' ),
 				),
+				'preview_comment'      => array( 'type' => array( 'object', 'null' ) ),
 				'content_html'         => array( 'type' => 'string' ),
 				'viewer_state'         => array(
 					'type'       => 'object',

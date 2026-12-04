@@ -46,6 +46,9 @@ class FeedListener implements ListenerInterface {
 		// One live read per card type for the whole page, on the web feed and on REST alike.
 		add_action( 'buddynext_feed_items_primed', array( IntegrationActivity::class, 'prime_live' ), 5, 2 );
 		add_filter( 'buddynext_feed_item_enriched', array( IntegrationActivity::class, 'enrich_item' ), 20, 2 );
+		// The preview comment under each card, for the page, before cards are enriched. REST only until
+		// a card template reads it: the web feed would pay for a field it does not draw.
+		add_action( 'buddynext_feed_items_primed', array( $this, 'prime_preview_comments' ), 6, 2 );
 
 		add_action( 'buddynext_post_created', array( $this, 'bust_writer' ), 10, 2 );
 		add_action( 'buddynext_post_deleted', array( $this, 'bust_writer' ), 10, 2 );
@@ -129,5 +132,25 @@ class FeedListener implements ListenerInterface {
 	 */
 	public function bust_space( int $space_id ): void {
 		$this->cache->invalidate_space( $space_id );
+	}
+
+	/**
+	 * Warm the preview comments of one page of feed items (one batch, cached per post).
+	 *
+	 * @param array<int,array<string,mixed>> $items  Feed items.
+	 * @param int                            $viewer Viewer id.
+	 * @return void
+	 */
+	public function prime_preview_comments( $items, $viewer ): void {
+		if ( ! defined( 'REST_REQUEST' ) || ! REST_REQUEST ) {
+			return;
+		}
+		$owners = array();
+		foreach ( (array) $items as $item ) {
+			if ( ! empty( $item['id'] ) ) {
+				$owners[ (int) $item['id'] ] = (int) ( $item['user_id'] ?? 0 );
+			}
+		}
+		buddynext_service( 'comments' )->previews_for_posts( $owners, (int) $viewer );
 	}
 }
