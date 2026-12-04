@@ -81,6 +81,7 @@ Search follows who is searching, a member's email address is never shown as a na
 * New      - An AI assistant can run member, feed, Space, moderation and community-overview actions through the Abilities API, with the same permissions, privacy and holds as the app.
 * New      - Owners can turn any profile field off, Core fields included, which hides it everywhere and keeps every stored answer.
 * New      - A new post or repost appears at the top of the feed in place, without reloading the page or losing your scroll position.
+* Improve  - Every card inside a post - article, discussion, job, listing, course, badge, link and reshare - is the same grey box with an icon and label, a bold title and one picture size, and the Read article link is gone.
 * Improve  - A partner can narrow search results per viewer with the buddynext_search_viewable_ids filter, and Explore event cards for a Space show a non-member the title, date and the Space's join button instead of a refusal.
 * Improve  - Album Delete shows only where MediaVerse allows it, and album and Space deletes go through MediaVerse with its own permission and rate-limit rules.
 * Improve  - Load more on the feed prefetches the next page, so the click is near instant.
