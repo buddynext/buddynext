@@ -528,11 +528,21 @@ class AssetService {
 		// per-theme shim, on ordinary theme pages as well as hub pages. Fully
 		// delegated from the document, so it needs no data and no mount point and
 		// survives a client-side navigation.
+		// Open-a-panel pattern (prefetch on intent, cached reopen, delayed
+		// placeholder). A classic script on window.bnPanel so the module post-card
+		// reaches it too; every caller falls back to a plain fetch without it.
+		wp_register_script(
+			'bn-panel-cache',
+			$this->assets_url . 'js/shell/panel-cache.js',
+			array(),
+			$this->module_version( 'js/shell/panel-cache.js' ),
+			true
+		);
 		wp_register_script(
 			'bn-header-user-menu',
 			$this->assets_url . 'js/header/user-menu.js',
-			array(),
-			$v,
+			array( 'bn-panel-cache' ),
+			$this->module_version( 'js/header/user-menu.js' ),
 			true
 		);
 

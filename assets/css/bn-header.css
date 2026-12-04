@@ -371,6 +371,35 @@
 	text-align: center;
 }
 
+/* While the list loads it already holds the height of a full page of rows
+   (8 x one row), so the panel does not grow when the rows arrive. The
+   placeholder rows are only drawn after a short delay (user-menu.js). */
+.bn-block-notification-bell .bn-notif-panel__list[aria-busy="true"] {
+	min-block-size: calc(8 * var(--bn-notif-row, 72px) + var(--bn-s2));
+}
+
+.bn-block-notification-bell .bn-notif-panel__skel {
+	block-size: var(--bn-notif-row, 72px);
+	margin: 0;
+	background:
+		linear-gradient(var(--bn-sunken), var(--bn-sunken)) var(--bn-s4) 16px / 32px 32px no-repeat,
+		linear-gradient(var(--bn-sunken), var(--bn-sunken)) 56px 18px / 55% 10px no-repeat,
+		linear-gradient(var(--bn-sunken), var(--bn-sunken)) 56px 42px / 30% 8px no-repeat;
+	animation: bn-notif-skel 1.4s ease-in-out infinite;
+}
+
+[dir="rtl"] .bn-block-notification-bell .bn-notif-panel__skel {
+	background-position: calc(100% - var(--bn-s4)) 16px, calc(100% - 56px) 18px, calc(100% - 56px) 42px;
+}
+
+@keyframes bn-notif-skel {
+	50% { opacity: 0.55; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.bn-block-notification-bell .bn-notif-panel__skel { animation: none; }
+}
+
 .bn-block-notification-bell .bn-notif-panel__all {
 	display: block;
 	width: auto;

@@ -99,6 +99,7 @@ Search follows who is searching, a member's email address is never shown as a na
 * Fix      - A member's email address is never shown as their name or handle, and an address no longer finds them in search; existing members are repaired on upgrade.
 * Fix      - The search index follows every name and handle change, and a topic, job, listing or event whose source is gone drops out of results with the total corrected.
 * Fix      - A suspended member is told they are suspended, with the appeal link, instead of being asked to log in, including when messaging or enrolling in a Learnomy course.
+* Fix      - The notification bell and the who-reacted popup no longer open empty and jump when the list arrives: they start loading when you point at, focus or touch them, show the last list at once on reopen, and hold their final height while loading.
 * Fix      - A suspended member can still be enrolled by a completed paid order, and only an active, charged Learnomy plan counts as paid.
 * Fix      - A guest's My Spaces is empty on every screen instead of listing the public directory.
 * Fix      - MediaVerse content is never deleted by BuddyNext; an album MediaVerse keeps is detached from the deleted Space and closed, and a rate-limited delete retries later.

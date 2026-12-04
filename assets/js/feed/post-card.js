@@ -1297,6 +1297,36 @@ function buildReactorRow( r ) {
 	return li;
 }
 
+/* Who-reacted fetch + open pattern, shared with the notification bell through
+ * window.bnPanel (shell/panel-cache.js). Looked up at call time, so a missing
+ * helper (an optimiser dropped it) degrades to a plain fetch, never a break. */
+function reactorsFetcher( objectType, objectId ) {
+	return () => restFetch(
+		'/reactions/list?object_type=' + encodeURIComponent( objectType ) + '&object_id=' + encodeURIComponent( objectId ) + '&limit=100',
+		{ nonce: viewer().restNonce, toastOnError: false }
+	).then( ( res ) => {
+		if ( ! res.ok ) {
+			throw new Error( 'reactions' );
+		}
+		return res.data || {};
+	} );
+}
+
+function reactorsPanel() {
+	return window.bnPanel || { open: ( key, fetcher, cb ) => fetcher().then( cb.show, cb.fail ) };
+}
+
+// Hover, focus or touch on a trigger starts the request (no request at load).
+[ 'pointerenter', 'focusin', 'touchstart' ].forEach( ( type ) => {
+	document.addEventListener( type, ( e ) => {
+		const trigger = window.bnPanel && e.target.closest ? e.target.closest( '.bn-post-card__reactors-trigger' ) : null;
+		if ( trigger && trigger.dataset.bnObjectId ) {
+			const { bnObjectType: kind = 'post', bnObjectId: id } = trigger.dataset;
+			window.bnPanel.prefetch( 'reactors:' + kind + ':' + id, reactorsFetcher( kind, id ) );
+		}
+	}, { capture: true, passive: true } );
+} );
+
 /* ── Post card ───────────────────────────────────────────────────────────── */
 
 /**
@@ -1931,11 +1961,11 @@ store( 'buddynext/post-card', {
 		 *
 		 * @param {MouseEvent} event The click event on the reactors trigger.
 		 */
-		* toggleReactors( event ) {
+		toggleReactors( event ) {
 			const ctx      = getContext();
 			const willOpen = ! ctx.reactorsOpen;
 			ctx.reactorsOpen = willOpen;
-			if ( ! willOpen || ctx.reactorsLoaded ) {
+			if ( ! willOpen ) {
 				return;
 			}
 			// Resolve the SSR list container scoped to THIS reactor wrap so a
@@ -1953,38 +1983,37 @@ store( 'buddynext/post-card', {
 			}
 			const objectType = ( trigger && trigger.dataset.bnObjectType ) || 'post';
 			const objectId   = ( trigger && trigger.dataset.bnObjectId ) || ctx.postId;
-			ctx.reactorsLoaded = true;
-			while ( listEl.firstChild ) { listEl.removeChild( listEl.firstChild ); }
-			const loading = document.createElement( 'li' );
-			loading.className = 'bn-reactors-popover__loading';
-			loading.textContent = t( 'loading', 'Loading…' );
-			listEl.appendChild( loading );
-			try {
-				const res = yield restFetch(
-					'/reactions/list?object_type=' + encodeURIComponent( objectType ) + '&object_id=' + encodeURIComponent( objectId ) + '&limit=100',
-					{ nonce: viewer().restNonce, toastOnError: false }
-				);
-				while ( listEl.firstChild ) { listEl.removeChild( listEl.firstChild ); }
-				if ( res.ok ) {
-					const items = ( res.data && res.data.items ) || [];
-					const total = ( res.data && res.data.total ) || items.length;
-					ctx.reactionCount = total;
-					items.forEach( ( r ) => listEl.appendChild( buildReactorRow( r ) ) );
-				} else {
-					const err = document.createElement( 'li' );
-					err.className = 'bn-reactors-popover__error';
-					err.textContent = t( 'reactionsLoadFailed', 'Could not load reactions. Try again.' );
-					listEl.appendChild( err );
-					ctx.reactorsLoaded = false;
-				}
-			} catch ( _e ) {
-				while ( listEl.firstChild ) { listEl.removeChild( listEl.firstChild ); }
-				const err = document.createElement( 'li' );
-				err.className = 'bn-reactors-popover__error';
-				err.textContent = t( 'reactionsLoadFailed', 'Could not load reactions. Try again.' );
-				listEl.appendChild( err );
-				ctx.reactorsLoaded = false;
-			}
+			const rows       = ( trigger && Number( trigger.dataset.bnCount ) ) || ctx.reactionCount || 3;
+			const note       = ( cls, text ) => {
+				const li = document.createElement( 'li' );
+				li.className = cls;
+				li.textContent = text;
+				listEl.replaceChildren( li );
+			};
+			// Cached people first, refreshed quietly; with nothing yet, placeholder
+			// rows at the final height after a short delay (see shell/panel-cache.js).
+			listEl.style.setProperty( '--bn-reactor-rows', String( Math.min( rows, 7 ) ) );
+			listEl.setAttribute( 'aria-busy', 'true' );
+			reactorsPanel().open( 'reactors:' + objectType + ':' + objectId, reactorsFetcher( objectType, objectId ), {
+				pending: () => {
+					listEl.replaceChildren( ...Array.from( { length: Math.min( rows, 7 ) }, () => {
+						const li = document.createElement( 'li' );
+						li.className = 'bn-reactors-popover__skel';
+						li.setAttribute( 'aria-hidden', 'true' );
+						return li;
+					} ) );
+				},
+				fail: () => {
+					listEl.setAttribute( 'aria-busy', 'false' );
+					note( 'bn-reactors-popover__error', t( 'reactionsLoadFailed', 'Could not load reactions. Try again.' ) );
+				},
+				show: ( data ) => {
+					const items = ( data && data.items ) || [];
+					listEl.setAttribute( 'aria-busy', 'false' );
+					ctx.reactionCount = ( data && data.total ) || items.length;
+					listEl.replaceChildren( ...items.map( buildReactorRow ) );
+				},
+			} );
 		},
 		/**
 		 * Dismiss this card's open popovers (reaction picker, options menu) when

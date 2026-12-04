@@ -209,6 +209,59 @@
 	}
 
 	/**
+	 * Placeholder rows at the height of the final list, so filling it in does
+	 * not move anything. Decorative: the list's aria-busy carries the state.
+	 *
+	 * @param {HTMLElement} list List.
+	 * @return {void}
+	 */
+	function skeleton( list ) {
+		var rows = [];
+		var li;
+		var i;
+
+		for ( i = 0; i < 8; i++ ) {
+			li = document.createElement( 'li' );
+			li.className = 'bn-notif-panel__skel';
+			li.setAttribute( 'aria-hidden', 'true' );
+			rows.push( li );
+		}
+		list.replaceChildren.apply( list, rows );
+	}
+
+	/**
+	 * Fetch the latest notifications (no side effects: safe to run on hover).
+	 *
+	 * @param {HTMLElement} panel Panel.
+	 * @return {Promise<Object>} REST payload.
+	 */
+	function fetchNotifications( panel ) {
+		return api( panel, '?per_page=8', 'GET' ).then( function ( res ) {
+			if ( ! res.ok ) {
+				throw new Error( String( res.status ) );
+			}
+			return res.json();
+		} );
+	}
+
+	/**
+	 * Warm the list when the member shows intent to open the bell.
+	 *
+	 * @param {Node} target Event target.
+	 * @return {void}
+	 */
+	function warm( target ) {
+		var root  = target && target.closest ? rootOf( target ) : null;
+		var panel = root && root.querySelector( '.bn-notif-panel' );
+
+		if ( panel && ! root.classList.contains( OPEN_CLASS ) && window.bnPanel && ! window.matchMedia( PHONE ).matches ) {
+			window.bnPanel.prefetch( panel.dataset.endpoint, function () {
+				return fetchNotifications( panel );
+			} );
+		}
+	}
+
+	/**
 	 * Fill the panel with the latest notifications and clear the badge.
 	 *
 	 * @param {HTMLElement} panel Panel.
@@ -218,22 +271,31 @@
 	function loadNotifications( panel, root ) {
 		var list = panel.querySelector( '.bn-notif-panel__list' );
 		var mark = panel.querySelector( '[data-bn-notif-markall]' );
+		var seen = false;
 		var i18n = {};
+		var bus  = window.bnPanel || {
+			open: function ( key, fetch, cb ) {
+				skeleton( list );
+				fetch().then( cb.show, cb.fail );
+			},
+		};
 		try {
 			i18n = JSON.parse( panel.dataset.i18n || '{}' );
 		} catch ( e ) {}
 
-		status( list, i18n.loading || '' );
 		list.setAttribute( 'aria-busy', 'true' );
 
-		api( panel, '?per_page=8', 'GET' )
-			.then( function ( res ) {
-				if ( ! res.ok ) {
-					throw new Error( String( res.status ) );
-				}
-				return res.json();
-			} )
-			.then( function ( data ) {
+		bus.open( panel.dataset.endpoint, function () {
+			return fetchNotifications( panel );
+		}, {
+			pending: function () {
+				skeleton( list );
+			},
+			fail: function () {
+				list.setAttribute( 'aria-busy', 'false' );
+				status( list, i18n.error || '' );
+			},
+			show: function ( data ) {
 				var items = ( data && data.items ) || [];
 				list.setAttribute( 'aria-busy', 'false' );
 				if ( ! items.length ) {
@@ -246,6 +308,11 @@
 					return ! it.is_read;
 				} );
 				// Seen, not read: the badge clears, the rows keep their unread dot.
+				// Once per open: the cached paint and the refresh both land here.
+				if ( seen ) {
+					return;
+				}
+				seen = true;
 				api( panel, '/seen', 'POST' ).then( function ( res ) {
 					var badge = root.querySelector( '.bn-notification-badge' );
 					if ( res.ok && badge ) {
@@ -268,11 +335,8 @@
 						} );
 					}
 				} );
-			} )
-			.catch( function () {
-				list.setAttribute( 'aria-busy', 'false' );
-				status( list, i18n.error || '' );
-			} );
+			},
+		} );
 	}
 
 	/**
@@ -292,6 +356,14 @@
 		}
 	}
 
+	// Intent: hover, keyboard focus or a touch on the bell starts the request, so
+	// the list is usually ready by the click. Nothing runs at page load.
+	[ 'pointerenter', 'focusin', 'touchstart' ].forEach( function ( type ) {
+		document.addEventListener( type, function ( event ) {
+			warm( event.target );
+		}, { capture: true, passive: true } );
+	} );
+
 	document.addEventListener( 'click', function ( event ) {
 		var caret = event.target.closest ? event.target.closest( TOGGLES ) : null;
 		var markAll = event.target.closest ? event.target.closest( '[data-bn-notif-markall]' ) : null;
@@ -310,6 +382,11 @@
 				if ( res.ok ) {
 					panel.querySelectorAll( '.is-unread' ).forEach( function ( el ) {
 						el.classList.remove( 'is-unread' );
+					} );
+					// The next open paints the cached rows, so they must agree.
+					var cached = window.bnPanel && window.bnPanel.peek( panel.dataset.endpoint );
+					( ( cached && cached.items ) || [] ).forEach( function ( it ) {
+						it.is_read = true;
 					} );
 					// Keep focus inside the panel as the button disappears.
 					markAll.hidden = true;

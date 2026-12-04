@@ -3533,6 +3533,16 @@ a.bn-post-card__bridge-title:hover { color: var(--bn-accent-text); }
 	font-size: var(--bn-text-sm);
 }
 
+/* Loading holds the final rows' height (from the reaction count); the placeholder
+   rows are drawn only after a short delay (post-card.js). */
+.bn-reactors-popover__list[aria-busy="true"] {
+	min-block-size: calc(var(--bn-reactor-rows, 3) * 48px + var(--bn-s2));
+}
+.bn-reactors-popover__skel {
+	block-size: 48px;
+	background: linear-gradient(var(--bn-sunken), var(--bn-sunken)) var(--bn-s3) 50% / 60% 12px no-repeat;
+}
+
 /* Summary trigger button — looks just like the existing chips group
    but adds cursor:pointer + hover wash so it feels clickable. */
 .bn-post-card__reactors-trigger {
