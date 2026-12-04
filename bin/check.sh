@@ -301,6 +301,21 @@ else
 	note "bin/check-cross-plugin-guards.php missing"
 fi
 
+# 3d. Time standard - every shown date goes through buddynext_date_local(), the one
+# formatter (site timezone, translated names). A raw wp_date() / date_i18n() /
+# mysql2date() / get_date_from_gmt() picks its own timezone, so two screens can
+# disagree on the day near midnight. Standard: wbcom-time-standard.md.
+section "Time standard (one date formatter)"
+if [ -f bin/time-standard-check.php ]; then
+	if php bin/time-standard-check.php .; then
+		:
+	else
+		fail "raw date call - route it through buddynext_date_local(), or add a time-ok: <reason> comment"
+	fi
+else
+	fail "bin/time-standard-check.php missing"
+fi
+
 # 3bc. Surface map — the store-per-hub contract must match source.
 #
 # audit/surface-map.json records hub -> module -> namespace -> actions, generated

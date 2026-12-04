@@ -2289,7 +2289,7 @@ class FieldType {
 				// Both sides are calendar dates: the birth date is timezone-free and today
 				// is the site's today, so the birthday itself counts on the right day.
 				$birth = new \DateTimeImmutable( gmdate( 'Y-m-d', $ts ) );
-				$now   = new \DateTimeImmutable( wp_date( 'Y-m-d' ) );
+				$now   = new \DateTimeImmutable( buddynext_date_local( time(), 'Y-m-d' ) );
 
 				// A future date has no age. Show nothing rather than a negative number.
 				if ( $birth > $now ) {
@@ -2306,11 +2306,11 @@ class FieldType {
 
 			case 'month_year':
 				// A date-only value has no timezone: format it in UTC or west-of-UTC sites show the day before.
-				return wp_date( 'F Y', $ts, new \DateTimeZone( 'UTC' ) );
+				return buddynext_date_local( $ts, 'F Y', new \DateTimeZone( 'UTC' ) );
 
 			case 'date':
 			default:
-				return wp_date( (string) get_option( 'date_format', 'F j, Y' ), $ts, new \DateTimeZone( 'UTC' ) );
+				return buddynext_date_local( $ts, (string) get_option( 'date_format', 'F j, Y' ), new \DateTimeZone( 'UTC' ) );
 		}
 	}
 

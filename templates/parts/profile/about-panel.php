@@ -158,7 +158,7 @@ $bn_ap_render_entry = static function ( array $entry ) use ( $bn_ap_is_empty, $b
 			}
 			if ( 'date' === $bn_ap_unit ) {
 				$ts = strtotime( $v );
-				return false !== $ts ? date_i18n( 'M Y', $ts ) : $v;
+				return false !== $ts ? buddynext_date_local( $ts, 'M Y', new \DateTimeZone( 'UTC' ) ) : $v;
 			}
 			return $v;
 		};

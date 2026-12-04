@@ -199,7 +199,7 @@ do_action( 'buddynext_part_sidebar_greeting_streak_before', $args );
 			$bn_cell_aria = sprintf(
 				/* translators: 1: date, 2: active/inactive */
 				_x( '%1$s: %2$s', 'streak cell aria label', 'buddynext' ),
-				date_i18n( get_option( 'date_format' ), strtotime( $bn_cell['date'] ) ),
+				buddynext_date_local( (int) strtotime( $bn_cell['date'] ), (string) get_option( 'date_format' ), new \DateTimeZone( 'UTC' ) ),
 				$bn_cell['active']
 					? __( 'active', 'buddynext' )
 					: __( 'no activity', 'buddynext' )

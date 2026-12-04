@@ -227,7 +227,7 @@ class Insights {
 
 		$signups = array();
 		for ( $i = 13; $i >= 0; $i-- ) {
-			$day             = wp_date( 'Y-m-d', $now - $i * DAY_IN_SECONDS );
+			$day             = buddynext_date_local( $now - $i * DAY_IN_SECONDS, 'Y-m-d' );
 			$signups[ $day ] = isset( $rows[ $day ] ) ? (int) $rows[ $day ]->c : 0;
 		}
 
@@ -276,7 +276,7 @@ class Insights {
 		$max  = max( 1, max( $signups ) );
 		$utc  = new \DateTimeZone( 'UTC' );
 		$days = array_keys( $signups );
-		$date = static fn( string $day, string $format ): string => (string) wp_date( $format, (int) strtotime( $day . ' 12:00:00 UTC' ), $utc );
+		$date = static fn( string $day, string $format ): string => buddynext_date_local( $day . ' 12:00:00', $format, $utc );
 
 		echo '<ol class="bn-spark">';
 		foreach ( $signups as $day => $count ) {

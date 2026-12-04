@@ -205,14 +205,14 @@ do_action( 'buddynext_part_post_byline_before', $args );
 			// unformatted. Someone in Delhi hovering a post made at 20:03 their time
 			// saw "2026-07-20 14:33:02". The product's own rule is UTC on the wire,
 			// site timezone on screen (buddynext_time_ago() past a week does exactly
-			// this), so the tooltip now uses wp_date() with the owner's configured
+			// this), so the tooltip now uses buddynext_date_local() with the owner's configured
 			// date and time formats rather than a format hardcoded here.
 			$bn_byline_ts = strtotime( (string) $args['created_at'] . ' UTC' );
 			?>
 			><time
 				class="bn-post-card__time"
 				datetime="<?php echo esc_attr( false !== $bn_byline_ts ? gmdate( 'c', $bn_byline_ts ) : (string) $args['created_at'] ); ?>"
-				title="<?php echo esc_attr( false !== $bn_byline_ts ? wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), $bn_byline_ts ) : (string) $args['created_at'] ); ?>"
+				title="<?php echo esc_attr( false !== $bn_byline_ts ? buddynext_date_local( $bn_byline_ts, get_option( 'date_format' ) . ' ' . get_option( 'time_format' ) ) : (string) $args['created_at'] ); ?>"
 			><?php echo $args['post_time']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- already escaped inside producer ?></time></a>
 
 			<?php if ( '' !== (string) $args['edited_label'] ) : ?>

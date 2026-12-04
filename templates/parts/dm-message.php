@@ -72,7 +72,7 @@ $media       = is_array( $msg['media'] ?? null ) ? $msg['media'] : null;
 $read_by_all = ! empty( $msg['read_by_recipient'] );
 
 $msg_ts = is_numeric( $msg_at ) ? (int) $msg_at : strtotime( (string) $msg_at );
-$clock  = '' === (string) $msg_at ? '' : wp_date( get_option( 'time_format', 'g:i A' ), $msg_ts );
+$clock  = '' === (string) $msg_at ? '' : buddynext_date_local( (int) $msg_ts, (string) get_option( 'time_format', 'g:i A' ) );
 $iso    = '' === (string) $msg_at ? '' : gmdate( 'c', $msg_ts );
 
 $bn_classes = array_merge( array( 'bn-dm-msg' ), array_filter( (array) $args['classes'], 'is_string' ) );

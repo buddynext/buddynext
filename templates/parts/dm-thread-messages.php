@@ -120,9 +120,9 @@ do_action( 'buddynext_part_dm_thread_messages_before', $args );
 	foreach ( $messages_iter as $msg ) :
 		$msg_at    = $msg['created_at'] ?? '';
 		$msg_ts    = is_numeric( $msg_at ) ? (int) $msg_at : strtotime( (string) $msg_at );
-		$msg_date  = wp_date( 'Y-m-d', $msg_ts );
-		$today     = wp_date( 'Y-m-d' );
-		$yesterday = wp_date( 'Y-m-d', time() - 86400 );
+		$msg_date  = buddynext_date_local( (int) $msg_ts, 'Y-m-d' );
+		$today     = buddynext_date_local( time(), 'Y-m-d' );
+		$yesterday = buddynext_date_local( time() - 86400, 'Y-m-d' );
 
 		if ( $msg_date !== $prev_date ) :
 			if ( $msg_date === $today ) {
@@ -130,7 +130,7 @@ do_action( 'buddynext_part_dm_thread_messages_before', $args );
 			} elseif ( $msg_date === $yesterday ) {
 				$date_label = __( 'Yesterday', 'buddynext' );
 			} else {
-				$date_label = wp_date( get_option( 'date_format', 'F j, Y' ), $msg_ts );
+				$date_label = buddynext_date_local( (int) $msg_ts, (string) get_option( 'date_format', 'F j, Y' ) );
 			}
 			?>
 			<div class="bn-dm-divider" role="separator">

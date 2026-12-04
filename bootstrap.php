@@ -2307,7 +2307,7 @@ function buddynext_time_ago( string $gmt_datetime ): string {
 	 * Both sides of the year comparison are resolved in the SITE timezone
 	 * (Settings > General), never the server's or the viewer's.
 	 */
-	$is_current_year = get_date_from_gmt( $gmt_datetime, 'Y' ) === current_time( 'Y' );
+	$is_current_year = buddynext_date_local( $gmt_datetime, 'Y' ) === current_time( 'Y' );
 
 	/**
 	 * Filters the date format used once a timestamp is too old for relative time.
@@ -2336,27 +2336,35 @@ function buddynext_time_ago( string $gmt_datetime ): string {
  * translated month and day names, before formatting. Use this for calendar-style displays ("Joined June 2026");
  * use buddynext_time_ago() for "X ago" durations.
  *
- * @param string $gmt_datetime A 'Y-m-d H:i:s' datetime stored in UTC.
- * @param string $format       PHP date format. Defaults to the site date_format option.
+ * This is the one date formatter: no other file calls wp_date(), date_i18n(),
+ * mysql2date() or get_date_from_gmt() (bin/time-standard-check.php fails the build).
+ *
+ * @param string|int         $when   A 'Y-m-d H:i:s' datetime stored in UTC, or a Unix timestamp.
+ * @param string             $format PHP date format. Defaults to the site date_format option.
+ * @param \DateTimeZone|null $tz     Timezone to show in. Defaults to the site timezone; pass UTC for
+ *                                   a calendar date that has no timezone (a birthday, a report day).
  * @return string Escaped localized date string, or '' when empty/invalid.
  */
-function buddynext_date_local( string $gmt_datetime, string $format = '' ): string {
-	if ( '' === trim( $gmt_datetime ) ) {
-		return '';
+function buddynext_date_local( string|int $when, string $format = '', ?\DateTimeZone $tz = null ): string {
+	if ( is_int( $when ) ) {
+		$timestamp = $when;
+	} else {
+		if ( '' === trim( $when ) ) {
+			return '';
+		}
+		$timestamp = strtotime( $when . ' UTC' );
+		if ( false === $timestamp ) {
+			return '';
+		}
 	}
 
 	if ( '' === $format ) {
 		$format = (string) get_option( 'date_format', 'F j, Y' );
 	}
 
-	$timestamp = strtotime( $gmt_datetime . ' UTC' );
-	if ( false === $timestamp ) {
-		return '';
-	}
-
 	// wp_date() converts to the site timezone AND translates month and day names;
 	// get_date_from_gmt() did the first only, so a German site read "7. October".
-	return esc_html( (string) wp_date( $format, $timestamp, wp_timezone() ) );
+	return esc_html( (string) wp_date( $format, $timestamp, $tz ?? wp_timezone() ) ); // time-ok: the one formatter.
 }
 
 /**

@@ -434,7 +434,7 @@ class EmailLog {
 							$email     = $this->type_label( (string) $row->type );
 							$is_failed = 'failed' === (string) $row->status;
 							if ( ! empty( $row->digest_date ) ) {
-								$email .= ' · ' . date_i18n( (string) get_option( 'date_format' ), (int) strtotime( (string) $row->digest_date ) );
+								$email .= ' · ' . buddynext_date_local( (int) strtotime( (string) $row->digest_date ), (string) get_option( 'date_format' ), new \DateTimeZone( 'UTC' ) );
 							}
 							?>
 							<tr>

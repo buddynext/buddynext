@@ -760,9 +760,9 @@ if ( $bn_dead_share && (bool) apply_filters( 'buddynext_hide_dead_reshares', fal
 	if ( $bn_pc_is_scheduled && '' !== $bn_pc_scheduled_at ) {
 		$bn_pc_sched_ts = strtotime( $bn_pc_scheduled_at . ' UTC' );
 		if ( $bn_pc_sched_ts ) {
-			$bn_pc_sched_fmt = wp_date(
-				(string) get_option( 'date_format', 'F j, Y' ) . ' ' . (string) get_option( 'time_format', 'g:i a' ),
-				$bn_pc_sched_ts
+			$bn_pc_sched_fmt = buddynext_date_local(
+				$bn_pc_sched_ts,
+				(string) get_option( 'date_format', 'F j, Y' ) . ' ' . (string) get_option( 'time_format', 'g:i a' )
 			);
 			?>
 			<div class="bn-post-card__scheduled">
