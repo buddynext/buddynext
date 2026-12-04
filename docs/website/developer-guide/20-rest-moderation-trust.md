@@ -100,6 +100,14 @@ Per-user trust actions. All require the Moderator plan (a site admin, a communit
 
 A "role manager" is a WordPress administrator (`manage_options`) or a member who already holds the `admin` community role - so an existing community admin can promote/demote others without needing a WordPress role.
 
+## Community Admin overview
+
+| Method | Path | Auth | Purpose |
+|--------|------|------|---------|
+| GET | `/community-admin/overview` | Review-queue permission | The platform numbers the Community Admin overview shows, read-only (since 1.3.1). Returns `members_total`, `members_new_today`, `active_spaces`, `posts_today`, `posts_yesterday`, `posts_pct` (the change from yesterday, in percent), `open_reports`, `urgent_reports` and `pending_joins`. |
+
+The gate is the same one that opens the Community Admin panel: a site administrator, a community moderator, or a member granted `buddynext-moderation/review-queue`. A guest gets `401`, a member without the permission gets `403` (`rest_forbidden`). The `buddynext-community/get-overview` ability runs this route.
+
 ## Space bans
 
 Per-space bans. Gated by `require_space_owner_or_admin` - site admins plus the owner/moderators of the target space.

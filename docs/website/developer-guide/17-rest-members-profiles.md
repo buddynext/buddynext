@@ -30,6 +30,8 @@ Permission callbacks fall into a few classes used throughout this surface:
 | `require_edit_any_profile` | Resolves `buddynext-profile/edit-any` through the role map |
 | `can_set_user_type` | Self-assignable types, or admin for any user |
 
+> **A member's name is never an email address.** `name` and `display_name` on every member payload (profile, directory, search, mentions, feed authors) are a real name or the member's handle, never an email address, and an email address never finds a member in search. New accounts get their first and last name, or their handle, at registration. The 1.3.1 upgrade step replaces address-shaped names already stored; `wp buddynext handles repair --email-shaped --yes` re-runs the handle half for members imported later.
+
 > **Note:** Public-read routes (`__return_true`) do not return everything to everyone. The Profile, Directory, and Member-Type services apply per-viewer privacy gates (profile visibility, directory opt-out, blocked/restricted relationships) before a row is serialized.
 
 ## /me/* - the self-service surface

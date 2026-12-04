@@ -1,6 +1,6 @@
 # WP-CLI Commands
 
-BuddyNext registers these WP-CLI command namespaces in Free, all in `Plugin::init()` and loaded only when WP-CLI is running: `wp buddynext demo` (the demo-data seeder), `wp buddynext cert` (the functional-certification harness), `wp buddynext repair-space-owners` (a one-off orphan sweep), `wp buddynext repair-discussion-visibility` (a one-off visibility sweep for discussions provisioned before visibility was derived from the space type), `wp buddynext reconcile-media-privacy` (bring stored media privacy back in line with its post), `wp buddynext handles` (check / repair / reconcile member handles that mentions cannot parse), `wp buddynext bridge-status` (report integration-bridge version freshness), and `wp buddynext qa-fixtures` plus `wp buddynext qa-reset` (deterministic QA data and harness cleanup - **development trees only**). This page documents their subcommands, what they seed or verify, and example invocations.
+BuddyNext registers these WP-CLI command namespaces in Free, all in `Plugin::init()` and loaded only when WP-CLI is running: `wp buddynext demo` (the demo-data seeder), `wp buddynext cert` (the functional-certification harness), `wp buddynext repair-space-owners` (a one-off orphan sweep), `wp buddynext repair-discussion-visibility` (a one-off visibility sweep for discussions provisioned before visibility was derived from the space type), `wp buddynext reconcile-media-privacy` (bring stored media privacy back in line with its post), `wp buddynext handles` (check / repair / reconcile member handles that mentions cannot parse), `wp buddynext repair-search-index` (remove search rows whose content is gone), `wp buddynext bridge-status` (report integration-bridge version freshness), and `wp buddynext qa-fixtures` plus `wp buddynext qa-reset` (deterministic QA data and harness cleanup - **development trees only**). This page documents their subcommands, what they seed or verify, and example invocations.
 
 ![The Platform > Tools admin tab for maintenance and CLI-adjacent operations](../images/admin-tools.webp)
 
@@ -17,6 +17,7 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
     \WP_CLI::add_command( 'buddynext repair-discussion-visibility', \BuddyNext\Bridges\DiscussionVisibilityRepairCommand::class );
     \WP_CLI::add_command( 'buddynext reconcile-media-privacy', \BuddyNext\Bridges\MediaPrivacyRepairCommand::class );
     \WP_CLI::add_command( 'buddynext handles', new \BuddyNext\Profile\HandleCommand() );
+    \WP_CLI::add_command( 'buddynext repair-search-index', \BuddyNext\Search\SearchIndexRepairCommand::class );
     \WP_CLI::add_command( 'buddynext bridge-status', new \BuddyNext\Integrations\BridgeStatusCommand() );
 
     // Registered only when dev/QaFixturesCommand.php is present.
@@ -187,6 +188,25 @@ wp buddynext repair-space-owners --dry-run
 # Then let it write.
 wp buddynext repair-space-owners
 ```
+
+## wp buddynext repair-search-index
+
+Removes search index rows whose content no longer exists. Search already drops such a row when it meets one, so this is for an owner who wants the whole index clean at once, for example after a bulk delete that skipped the owning plugin's hooks. A type whose owning plugin is switched off, or cannot tell whether the content exists, is never touched. It works in batches of 500 rows, so it is safe on a large site.
+
+| Flag | Effect |
+|---|---|
+| `--type=<type>` | Check one object type only: `discussion`, `job`, `listing`, `event`, `post`, `space` or `user`. |
+| `--dry-run` | Count what would be removed without deleting anything. |
+
+```bash
+# See what it would remove first.
+wp buddynext repair-search-index --dry-run
+
+# Then clean one type.
+wp buddynext repair-search-index --type=discussion
+```
+
+It prints one `type: count` line per object type and a final `Removed N of M checked row(s).` (or `Would remove` with `--dry-run`).
 
 ## wp buddynext repair-discussion-visibility
 

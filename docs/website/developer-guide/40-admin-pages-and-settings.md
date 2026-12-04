@@ -307,7 +307,7 @@ Core consumers to copy from: `includes/Admin/Spaces.php`, `includes/Admin/Member
 
 ## Provider secrets are encrypted at rest (Pro)
 
-Provider credentials - the FCM service-account JSON, the Soketi secret, the Stripe and PayPal secret keys, the Expo and FCM tokens, the AI embedding key - are **encrypted before they are written to the options table**. A plain database export (or a plugin that dumps options) no longer reveals them.
+Provider credentials - the FCM service-account JSON, the Soketi secret, the Stripe and PayPal secret keys, the Expo and FCM tokens - are **encrypted before they are written to the options table**. A plain database export (or a plugin that dumps options) no longer reveals them.
 
 How it works, and its honest limit:
 

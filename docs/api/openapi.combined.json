@@ -3,7 +3,7 @@
     "info": {
         "title": "BuddyNext REST API (Free + Pro)",
         "description": "The complete REST surface of BuddyNext: the Free plugin under `buddynext/v1` and BuddyNext Pro under `buddynext-pro/v1` (membership, payments, AI, analytics, email, push, moderation). Generated from the live route registry by bin/gen-openapi.php; do not hand-edit. The narrative reference lives in the Developer Guide.",
-        "version": "1.2.9",
+        "version": "1.3.0",
         "contact": {
             "name": "Wbcom Designs",
             "url": "https://wbcomdesigns.com"
@@ -4779,6 +4779,41 @@
                 ]
             }
         },
+        "/buddynext-pro/v1/membership/overview": {
+            "get": {
+                "tags": [
+                    "Pro: Membership"
+                ],
+                "operationId": "get_buddynext_pro_v1_membership_overview",
+                "summary": "GET /buddynext-pro/v1/membership/overview",
+                "responses": {
+                    "200": {
+                        "description": "Success.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MembershipOverview"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not authenticated."
+                    },
+                    "403": {
+                        "description": "Authenticated but not permitted."
+                    }
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    },
+                    {
+                        "appPassword": []
+                    }
+                ]
+            }
+        },
         "/buddynext-pro/v1/membership/plans": {
             "get": {
                 "tags": [
@@ -9545,6 +9580,41 @@
                 }
             }
         },
+        "/buddynext/v1/community-admin/overview": {
+            "get": {
+                "tags": [
+                    "Misc"
+                ],
+                "operationId": "get_buddynext_v1_community_admin_overview",
+                "summary": "GET /buddynext/v1/community-admin/overview",
+                "responses": {
+                    "200": {
+                        "description": "Success.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CommunityAdminOverview"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not authenticated."
+                    },
+                    "403": {
+                        "description": "Authenticated but not permitted."
+                    }
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    },
+                    {
+                        "appPassword": []
+                    }
+                ]
+            }
+        },
         "/buddynext/v1/companions/install": {
             "post": {
                 "tags": [
@@ -10159,6 +10229,16 @@
                                 "network"
                             ],
                             "default": "for-you"
+                        }
+                    },
+                    {
+                        "name": "space_id",
+                        "in": "query",
+                        "required": false,
+                        "description": "",
+                        "schema": {
+                            "type": "integer",
+                            "default": 0
                         }
                     }
                 ],
@@ -12582,7 +12662,15 @@
                             "enum": [
                                 "all",
                                 "unread",
-                                "read"
+                                "read",
+                                "reaction",
+                                "comment",
+                                "mention",
+                                "follow",
+                                "space",
+                                "message",
+                                "jobs",
+                                "achievements"
                             ],
                             "default": "all"
                         }
@@ -14697,7 +14785,7 @@
                                     },
                                     "privacy": {
                                         "type": "string",
-                                        "description": "Audience: public, followers, connections, private."
+                                        "description": "Audience: public, followers, connections, space_members or private (members = public, empty = site default). Any other value is refused with 400."
                                     },
                                     "members_only": {
                                         "type": "boolean",
@@ -15785,6 +15873,10 @@
                                     "show_in_header": {
                                         "type": "boolean"
                                     },
+                                    "is_active": {
+                                        "type": "boolean",
+                                        "description": "Whether members see the field. Off keeps every stored value."
+                                    },
                                     "visibility": {
                                         "type": "string"
                                     },
@@ -15894,6 +15986,10 @@
                                     },
                                     "show_in_header": {
                                         "type": "boolean"
+                                    },
+                                    "is_active": {
+                                        "type": "boolean",
+                                        "description": "Whether members see the field. Off keeps every stored value."
                                     },
                                     "visibility": {
                                         "type": "string"
@@ -19712,7 +19808,7 @@
                         "name": "type",
                         "in": "query",
                         "required": false,
-                        "description": "Only posts of this type: 'article' lists the space's article cards (the Space Blog tab). Omit for every post.",
+                        "description": "Only posts of this type: 'article' lists the space's article cards (the Space Articles tab). Omit for every post.",
                         "schema": {
                             "type": "string",
                             "enum": [
@@ -23200,6 +23296,21 @@
                         }
                     },
                     {
+                        "name": "status",
+                        "in": "query",
+                        "required": false,
+                        "description": "",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "member",
+                                "bannable",
+                                "banned"
+                            ],
+                            "default": "member"
+                        }
+                    },
+                    {
                         "name": "per_page",
                         "in": "query",
                         "required": false,
@@ -24271,6 +24382,38 @@
                 "type": "object",
                 "description": "Result of a write operation. The fields depend on the operation.",
                 "additionalProperties": true
+            },
+            "CommunityAdminOverview": {
+                "type": "object",
+                "properties": {
+                    "members_total": {
+                        "type": "integer"
+                    },
+                    "members_new_today": {
+                        "type": "integer"
+                    },
+                    "active_spaces": {
+                        "type": "integer"
+                    },
+                    "posts_today": {
+                        "type": "integer"
+                    },
+                    "posts_yesterday": {
+                        "type": "integer"
+                    },
+                    "posts_pct": {
+                        "type": "integer"
+                    },
+                    "open_reports": {
+                        "type": "integer"
+                    },
+                    "urgent_reports": {
+                        "type": "integer"
+                    },
+                    "pending_joins": {
+                        "type": "integer"
+                    }
+                }
             },
             "MembersPortfolio": {
                 "type": "object",
@@ -30660,6 +30803,9 @@
                     },
                     "per_page": {
                         "type": "integer"
+                    },
+                    "has_more": {
+                        "type": "boolean"
                     }
                 }
             },
@@ -30879,96 +31025,6 @@
                                 "share_url": {
                                     "type": "string",
                                     "format": "uri"
-                                }
-                            }
-                        }
-                    }
-                }
-            },
-            "SpaceDiscussion": {
-                "type": "object",
-                "properties": {
-                    "has_discussion": {
-                        "type": "boolean"
-                    },
-                    "enabled": {
-                        "type": "boolean"
-                    },
-                    "forum_id": {
-                        "type": "integer"
-                    },
-                    "name": {
-                        "type": "string"
-                    },
-                    "url": {
-                        "type": "string"
-                    }
-                }
-            },
-            "SpacesDiscussionSearch": {
-                "type": "object",
-                "properties": {
-                    "results": {
-                        "type": "array",
-                        "items": {
-                            "type": "object",
-                            "properties": {
-                                "id": {
-                                    "type": "integer"
-                                },
-                                "title": {
-                                    "type": "string"
-                                }
-                            }
-                        }
-                    }
-                }
-            },
-            "MembersDiscussions": {
-                "type": "object",
-                "properties": {
-                    "accepted_answers": {
-                        "type": "integer"
-                    },
-                    "reputation": {
-                        "type": "integer"
-                    },
-                    "trust_level": {
-                        "type": "integer"
-                    },
-                    "discussion_count": {
-                        "type": "integer"
-                    },
-                    "discussions": {
-                        "type": "array",
-                        "items": {
-                            "type": "object",
-                            "properties": {
-                                "id": {
-                                    "type": "integer"
-                                },
-                                "title": {
-                                    "type": "string"
-                                },
-                                "url": {
-                                    "type": "string",
-                                    "format": "uri"
-                                },
-                                "reply_count": {
-                                    "type": "integer"
-                                },
-                                "vote_score": {
-                                    "type": "integer"
-                                },
-                                "space_name": {
-                                    "type": "string"
-                                },
-                                "created_at": {
-                                    "type": "string"
-                                },
-                                "created_at_gmt": {
-                                    "type": "string",
-                                    "format": "date-time"
                                 }
                             }
                         }
@@ -31605,6 +31661,43 @@
                     "expires_at_gmt": {
                         "type": "string",
                         "format": "date-time"
+                    }
+                }
+            },
+            "MembershipOverview": {
+                "type": "object",
+                "properties": {
+                    "plans": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "id": {
+                                    "type": "integer"
+                                },
+                                "name": {
+                                    "type": "string"
+                                },
+                                "active_members": {
+                                    "type": "integer"
+                                }
+                            }
+                        }
+                    },
+                    "paying_members": {
+                        "type": "integer"
+                    },
+                    "mrr": {
+                        "type": "object",
+                        "additionalProperties": {
+                            "type": "number"
+                        }
+                    },
+                    "received_last_30_days": {
+                        "type": "object",
+                        "additionalProperties": {
+                            "type": "number"
+                        }
                     }
                 }
             },
