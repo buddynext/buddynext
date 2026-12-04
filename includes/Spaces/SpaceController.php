@@ -1117,27 +1117,10 @@ class SpaceController extends BaseRestController {
 
 		// "My Spaces" scope — restrict to spaces the viewer owns or actively
 		// belongs to. The service's `member` arg INNER JOINs active memberships
-		// (which include the owner row written at creation). Logged-in only.
-		$mine_param       = $request->get_param( 'mine' );
-		$membership_param = $request->get_param( 'membership' );
-		$bn_wants_mine    = in_array( (string) $mine_param, array( '1', 'true', 'yes' ), true );
-		$bn_wants_bucket  = in_array( (string) $membership_param, array( 'managed', 'joined' ), true );
-
-		// A guest belongs to no Space, so their "My Spaces" is empty - never the
-		// public directory (the list-my-spaces ability relays this answer as is).
-		if ( 0 === $viewer && ( $bn_wants_mine || $bn_wants_bucket ) ) {
-			$bn_empty = in_array( (string) $request->get_param( 'paginate' ), array( '1', 'true', 'yes' ), true )
-				? array(
-					'items'       => array(),
-					'total'       => 0,
-					'total_pages' => 0,
-					'page'        => 1,
-				)
-				: array();
-			return new WP_REST_Response( $bn_empty, 200 );
-		}
-
-		if ( $viewer > 0 && $bn_wants_mine ) {
+		// (which include the owner row written at creation). A guest is passed as
+		// member 0, which the service answers with an empty set.
+		$mine_param = $request->get_param( 'mine' );
+		if ( in_array( (string) $mine_param, array( '1', 'true', 'yes' ), true ) ) {
 			$args['member'] = $viewer;
 		}
 
@@ -1145,7 +1128,8 @@ class SpaceController extends BaseRestController {
 		// owns or moderates, 'joined' = plain membership. Implies the member scope,
 		// so a client can request just one bucket (each with its own pagination).
 		// The response also carries `viewer_role` per space for client-side grouping.
-		if ( $viewer > 0 && $bn_wants_bucket ) {
+		$membership_param = $request->get_param( 'membership' );
+		if ( in_array( (string) $membership_param, array( 'managed', 'joined' ), true ) ) {
 			$args['member']      = $viewer;
 			$args['member_role'] = 'managed' === (string) $membership_param ? 'manage' : 'joined';
 		}

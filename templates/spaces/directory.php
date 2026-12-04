@@ -136,7 +136,7 @@ if ( $bn_render_sections ) {
 	// exclude_space_ids through every page and shift the offset by the
 	// pinned count, not just page 1.
 	$bn_featured_pinned = array();
-	if ( 1 === $bn_paged && '' === $bn_visibility && '' === $bn_cat_slug ) {
+	if ( 1 === $bn_paged && '' === $bn_visibility && '' === $bn_cat_slug && ! isset( $bn_query_args['member'] ) ) {
 		$bn_featured_pinned = $bn_space_service->featured_spaces( $current_user_id, 6, 'directory_grid' );
 	}
 

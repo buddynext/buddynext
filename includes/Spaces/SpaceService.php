@@ -1920,9 +1920,10 @@ class SpaceService {
 		}
 
 		// My spaces: everything the viewer belongs to, optionally narrowed to the
-		// ones they manage or the ones they only joined.
+		// ones they manage or the ones they only joined. A guest's is an empty set
+		// (member 0, see list_query_scope()), listed as a plain empty grid.
 		$is_mine = 'mine' === $scope && $viewer_id > 0;
-		if ( $is_mine ) {
+		if ( 'mine' === $scope ) {
 			$args['member'] = $viewer_id;
 			if ( in_array( $membership, array( 'managed', 'joined' ), true ) ) {
 				$args['member_role'] = 'managed' === $membership ? 'manage' : 'joined';
@@ -2582,6 +2583,12 @@ class SpaceService {
 
 		$params = array();
 		$where  = array();
+
+		// A member scope ("my Spaces", managed, joined) asked for a guest (member 0)
+		// is an empty set, never the unscoped directory.
+		if ( array_key_exists( 'member', $args ) && 0 === $member_id ) {
+			$where[] = '1=0';
+		}
 
 		// Visibility scope for unlisted (secret-equivalent) spaces. Site admins
 		// see all; other viewers see only secret spaces they own or actively
