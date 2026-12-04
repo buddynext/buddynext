@@ -2982,12 +2982,13 @@ class PostService {
 		$hashtag_ids = array();
 
 		foreach ( array_chunk( $post_ids, self::CASCADE_CHUNK ) as $chunk ) {
-			$in = implode( ',', array_map( 'absint', $chunk ) );
+			$chunk = array_map( 'absint', $chunk );
+			$in    = implode( ',', array_fill( 0, count( $chunk ), '%d' ) );
 
 			// Comment ids for these posts, gathered before the comments go, so the
 			// comment-keyed sweep below has its targets.
-			// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared -- $in is an absint-mapped id list, injection-safe.
-			$comment_rows = (array) $wpdb->get_results( "SELECT id, object_id, user_id FROM {$wpdb->prefix}bn_comments WHERE object_type = 'post' AND object_id IN ({$in})", ARRAY_A );
+			// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- $in / $cin are counted %d placeholder lists bound through prepare().
+			$comment_rows = (array) $wpdb->get_results( $wpdb->prepare( "SELECT id, object_id, user_id FROM {$wpdb->prefix}bn_comments WHERE object_type = 'post' AND object_id IN ({$in})", $chunk ), ARRAY_A );
 
 			// Comment-keyed child rows first (reactions/notifications/reports whose
 			// object_type='comment'), chunked the same way for a post carrying tens
@@ -2998,37 +2999,38 @@ class PostService {
 				$comments_by_post[ (int) $comment_row['object_id'] ][ (int) $comment_row['id'] ] = (int) $comment_row['user_id'];
 			}
 			foreach ( array_chunk( $comment_ids, self::CASCADE_CHUNK ) as $comment_chunk ) {
-				$cin              = implode( ',', array_map( 'absint', $comment_chunk ) );
-				$notif_recipients = array_merge( $notif_recipients, (array) $wpdb->get_col( "SELECT DISTINCT recipient_id FROM {$wpdb->prefix}bn_notifications WHERE object_type = 'comment' AND object_id IN ({$cin})" ) );
-				$del( "DELETE FROM {$wpdb->prefix}bn_reactions WHERE object_type = 'comment' AND object_id IN ({$cin})" );
-				$del( "DELETE FROM {$wpdb->prefix}bn_notifications WHERE object_type = 'comment' AND object_id IN ({$cin})" );
-				$del( "DELETE FROM {$wpdb->prefix}bn_reports WHERE object_type = 'comment' AND object_id IN ({$cin})" );
+				$comment_chunk    = array_map( 'absint', $comment_chunk );
+				$cin              = implode( ',', array_fill( 0, count( $comment_chunk ), '%d' ) );
+				$notif_recipients = array_merge( $notif_recipients, (array) $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT recipient_id FROM {$wpdb->prefix}bn_notifications WHERE object_type = 'comment' AND object_id IN ({$cin})", $comment_chunk ) ) );
+				$del( $wpdb->prepare( "DELETE FROM {$wpdb->prefix}bn_reactions WHERE object_type = 'comment' AND object_id IN ({$cin})", $comment_chunk ) );
+				$del( $wpdb->prepare( "DELETE FROM {$wpdb->prefix}bn_notifications WHERE object_type = 'comment' AND object_id IN ({$cin})", $comment_chunk ) );
+				$del( $wpdb->prepare( "DELETE FROM {$wpdb->prefix}bn_reports WHERE object_type = 'comment' AND object_id IN ({$cin})", $comment_chunk ) );
 			}
 
 			// Post-keyed child rows.
-			$del( "DELETE FROM {$wpdb->prefix}bn_poll_votes WHERE post_id IN ({$in})" );
-			$del( "DELETE FROM {$wpdb->prefix}bn_poll_options WHERE post_id IN ({$in})" );
-			$del( "DELETE FROM {$wpdb->prefix}bn_reactions WHERE object_type = 'post' AND object_id IN ({$in})" );
-			$del( "DELETE FROM {$wpdb->prefix}bn_comments WHERE object_type = 'post' AND object_id IN ({$in})" );
-			$del( "DELETE FROM {$wpdb->prefix}bn_shares WHERE post_id IN ({$in})" );
-			$del( "DELETE FROM {$wpdb->prefix}bn_bookmarks WHERE post_id IN ({$in})" );
+			$del( $wpdb->prepare( "DELETE FROM {$wpdb->prefix}bn_poll_votes WHERE post_id IN ({$in})", $chunk ) );
+			$del( $wpdb->prepare( "DELETE FROM {$wpdb->prefix}bn_poll_options WHERE post_id IN ({$in})", $chunk ) );
+			$del( $wpdb->prepare( "DELETE FROM {$wpdb->prefix}bn_reactions WHERE object_type = 'post' AND object_id IN ({$in})", $chunk ) );
+			$del( $wpdb->prepare( "DELETE FROM {$wpdb->prefix}bn_comments WHERE object_type = 'post' AND object_id IN ({$in})", $chunk ) );
+			$del( $wpdb->prepare( "DELETE FROM {$wpdb->prefix}bn_shares WHERE post_id IN ({$in})", $chunk ) );
+			$del( $wpdb->prepare( "DELETE FROM {$wpdb->prefix}bn_bookmarks WHERE post_id IN ({$in})", $chunk ) );
 			// Only the posts' own links: the table also holds media, discussions and
 			// jobs (object_type), whose ids can equal a post id.
-			$hashtag_ids = array_merge( $hashtag_ids, (array) $wpdb->get_col( "SELECT DISTINCT hashtag_id FROM {$wpdb->prefix}bn_post_hashtags WHERE object_type = 'post' AND post_id IN ({$in})" ) );
-			$del( "DELETE FROM {$wpdb->prefix}bn_post_hashtags WHERE object_type = 'post' AND post_id IN ({$in})" );
+			$hashtag_ids = array_merge( $hashtag_ids, (array) $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT hashtag_id FROM {$wpdb->prefix}bn_post_hashtags WHERE object_type = 'post' AND post_id IN ({$in})", $chunk ) ) );
+			$del( $wpdb->prepare( "DELETE FROM {$wpdb->prefix}bn_post_hashtags WHERE object_type = 'post' AND post_id IN ({$in})", $chunk ) );
 			// create() mirrors attached media into MediaVerse's link store; detach
 			// it here or the link outlives the post (the media itself stays in its
 			// owner's library). Through the engine seam, never its table directly.
-			$media_post_ids = $wpdb->get_col( "SELECT DISTINCT post_id FROM {$wpdb->prefix}bn_post_media WHERE post_id IN ({$in})" );
-			$del( "DELETE FROM {$wpdb->prefix}bn_post_media WHERE post_id IN ({$in})" );
+			$media_post_ids = $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT post_id FROM {$wpdb->prefix}bn_post_media WHERE post_id IN ({$in})", $chunk ) );
+			$del( $wpdb->prepare( "DELETE FROM {$wpdb->prefix}bn_post_media WHERE post_id IN ({$in})", $chunk ) );
 			foreach ( (array) $media_post_ids as $media_post_id ) {
 				\BuddyNext\Media\ObjectMediaLink::set( \BuddyNext\Media\ObjectMediaLink::POST, (int) $media_post_id, array() );
 			}
-			$notif_recipients = array_merge( $notif_recipients, (array) $wpdb->get_col( "SELECT DISTINCT recipient_id FROM {$wpdb->prefix}bn_notifications WHERE object_type = 'post' AND object_id IN ({$in})" ) );
+			$notif_recipients = array_merge( $notif_recipients, (array) $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT recipient_id FROM {$wpdb->prefix}bn_notifications WHERE object_type = 'post' AND object_id IN ({$in})", $chunk ) ) );
 			// A merged Space-post bell that still holds other posts stays: the list points it at the newest live one.
-			$del( "DELETE FROM {$wpdb->prefix}bn_notifications WHERE object_type = 'post' AND object_id IN ({$in}) AND NOT ( type = 'bn.space_new_post' AND IF( JSON_VALID( data ), JSON_LENGTH( data, '$.items' ), 0 ) > 1 )" );
-			$del( "DELETE FROM {$wpdb->prefix}bn_reports WHERE object_type = 'post' AND object_id IN ({$in})" );
-			// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared
+			$del( $wpdb->prepare( "DELETE FROM {$wpdb->prefix}bn_notifications WHERE object_type = 'post' AND object_id IN ({$in}) AND NOT ( type = 'bn.space_new_post' AND IF( JSON_VALID( data ), JSON_LENGTH( data, '$.items' ), 0 ) > 1 )", $chunk ) );
+			$del( $wpdb->prepare( "DELETE FROM {$wpdb->prefix}bn_reports WHERE object_type = 'post' AND object_id IN ({$in})", $chunk ) );
+			// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
 		}
 
 		$hashtag_ids = array_values( array_unique( array_filter( array_map( 'intval', $hashtag_ids ) ) ) );
@@ -3210,7 +3212,7 @@ class PostService {
 		// mid-sweep failure rolls back all-or-nothing. Guarded against the test
 		// harness for the same reason delete() is.
 		$bn_use_txn = ! defined( 'WP_TESTS_DOMAIN' );
-		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.SchemaChange -- $in is an absint-mapped id list, injection-safe.
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- $in is an absint-mapped id list, injection-safe.
 		if ( $bn_use_txn ) {
 			$wpdb->query( 'START TRANSACTION' );
 		}
@@ -3220,8 +3222,9 @@ class PostService {
 		$deleted      = 0;
 		$bn_delete_ok = true;
 		foreach ( array_chunk( $post_ids, self::CASCADE_CHUNK ) as $chunk ) {
-			$in     = implode( ',', array_map( 'absint', $chunk ) );
-			$result = $wpdb->query( "DELETE FROM {$wpdb->prefix}bn_posts WHERE id IN ({$in})" );
+			$chunk  = array_map( 'absint', $chunk );
+			$in     = implode( ',', array_fill( 0, count( $chunk ), '%d' ) );
+			$result = $wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->prefix}bn_posts WHERE id IN ({$in})", $chunk ) );
 			if ( false === $result ) {
 				$bn_delete_ok = false;
 				break;
@@ -3233,7 +3236,7 @@ class PostService {
 			if ( $bn_use_txn ) {
 				$wpdb->query( 'ROLLBACK' );
 			}
-			// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.SchemaChange
+			// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
 			return 0;
 		}
 		if ( $bn_use_txn ) {
@@ -4234,7 +4237,7 @@ class PostService {
 		// nothing rather than orphaning children (card 10264292876). Guarded against
 		// the test harness for the same reason delete() is.
 		$bn_use_txn = ! defined( 'WP_TESTS_DOMAIN' );
-		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.SchemaChange -- $in is an absint-mapped id list, injection-safe.
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- $in is an absint-mapped id list, injection-safe.
 		if ( $bn_use_txn ) {
 			$wpdb->query( 'START TRANSACTION' );
 		}
@@ -4244,8 +4247,9 @@ class PostService {
 		$deleted      = 0;
 		$bn_delete_ok = true;
 		foreach ( array_chunk( $post_ids, self::CASCADE_CHUNK ) as $chunk ) {
-			$in     = implode( ',', array_map( 'absint', $chunk ) );
-			$result = $wpdb->query( "DELETE FROM {$wpdb->prefix}bn_posts WHERE id IN ({$in})" );
+			$chunk  = array_map( 'absint', $chunk );
+			$in     = implode( ',', array_fill( 0, count( $chunk ), '%d' ) );
+			$result = $wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->prefix}bn_posts WHERE id IN ({$in})", $chunk ) );
 			if ( false === $result ) {
 				$bn_delete_ok = false;
 				break;
@@ -4257,7 +4261,7 @@ class PostService {
 			if ( $bn_use_txn ) {
 				$wpdb->query( 'ROLLBACK' );
 			}
-			// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.SchemaChange
+			// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
 			return 0;
 		}
 		if ( $bn_use_txn ) {

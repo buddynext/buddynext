@@ -289,11 +289,13 @@ class EmailLog {
 		$where_sql = $where ? ( 'WHERE ' . implode( ' AND ', $where ) ) : '';
 
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders -- admin-only debug read, intentionally uncached; WHERE built from a fixed set of prepared clauses.
-		$total  = $args
+		$total = $args
 			? (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$table} {$where_sql}", $args ) )
+			// gate-ok: empty $args branch; $where_sql is built only from fixed clauses and %s placeholders, so with no args it holds no value.
 			: (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$table} {$where_sql}" );
 		$failed = $base_args
 			? (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$table} {$failed_sql}", $base_args ) )
+			// gate-ok: empty $base_args branch; $failed_sql is fixed clauses plus status = 'failed', no value to bind.
 			: (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$table} {$failed_sql}" );
 		// A page past the end (an old link, a hand-edited URL) shows the last page,
 		// not an empty state that claims no email was ever sent.

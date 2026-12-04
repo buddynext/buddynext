@@ -206,6 +206,7 @@ class MemberDirectoryService {
 		$where = empty( $clauses ) ? '1=1' : implode( "\n   AND ", $clauses );
 
 		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		// gate-ok: every entry in $clauses was built with $wpdb->prepare() above (or is a fixed predicate), so $where carries only bound values.
 		$total = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->users} WHERE {$where}" );
 		// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 

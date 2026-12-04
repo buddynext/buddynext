@@ -2501,6 +2501,7 @@ class SpaceService {
 			// total by sub-spaces/unlisted rows the grid never shows. The earlier
 			// version omitted $where_sql on this branch, which was the bug. No prepare()
 			// since there are no placeholders to bind.
+			// gate-ok: no params on this branch; $where_sql holds only fixed, param-less predicates (e.g. parent_id IS NULL), nothing to bind.
 			$total = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}bn_spaces {$where_sql}" );
 		}
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching

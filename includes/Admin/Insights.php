@@ -187,7 +187,6 @@ class Insights {
 		}
 
 		global $wpdb;
-		$p     = $wpdb->prefix;
 		$now   = time();
 		$d7    = gmdate( 'Y-m-d H:i:s', $now - 7 * DAY_IN_SECONDS );
 		$d30ts = $now - 30 * DAY_IN_SECONDS;
@@ -197,18 +196,18 @@ class Insights {
 		$members_new_7d = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->users} WHERE user_registered >= %s" . buddynext_member_scope_sql( $wpdb->users . '.ID', ' AND ' ), $d7 ) );
 		$active_30d     = (int) $wpdb->get_var(
 			$wpdb->prepare(
-				"SELECT COUNT(*) FROM {$p}bn_presence WHERE last_active >= %d",
+				"SELECT COUNT(*) FROM {$wpdb->prefix}bn_presence WHERE last_active >= %d",
 				$d30ts
 			)
 		);
 
-		$posts_total     = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$p}bn_posts" );
-		$posts_7d        = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$p}bn_posts WHERE created_at >= %s", $d7 ) );
-		$spaces_total    = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$p}bn_spaces" );
-		$comments_total  = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$p}bn_comments" );
-		$reactions_total = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$p}bn_reactions" );
-		$connections_tot = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$p}bn_connections WHERE status = 'accepted'" );
-		$follows_total   = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$p}bn_follows WHERE status = 'approved'" );
+		$posts_total     = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}bn_posts" );
+		$posts_7d        = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}bn_posts WHERE created_at >= %s", $d7 ) );
+		$spaces_total    = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}bn_spaces" );
+		$comments_total  = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}bn_comments" );
+		$reactions_total = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}bn_reactions" );
+		$connections_tot = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}bn_connections WHERE status = 'accepted'" );
+		$follows_total   = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}bn_follows WHERE status = 'approved'" );
 
 		// 14-day signup histogram (oldest → newest), zero-filled, bucketed by the site's day.
 		$site_tz = wp_timezone();

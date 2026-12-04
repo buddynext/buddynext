@@ -756,7 +756,8 @@ class MemberCleanupService {
 				);
 				$this->adjust_peers( $counters, array_map( 'intval', (array) $peers ), 'bn_connection_count' );
 
-				return (int) $wpdb->query( "DELETE FROM {$p}bn_connections WHERE id IN ( " . self::id_list( $connection_ids ) . ' )' );
+				$connection_ids = array_map( 'intval', $connection_ids );
+				return (int) $wpdb->query( $wpdb->prepare( "DELETE FROM {$p}bn_connections WHERE id IN ( " . implode( ',', array_fill( 0, count( $connection_ids ), '%d' ) ) . ' )', $connection_ids ) );
 			},
 			$removed
 		);

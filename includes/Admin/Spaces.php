@@ -1265,10 +1265,11 @@ class Spaces extends AdminPageBase {
 			foreach ( $spaces as $bn_idx => $bn_row ) {
 				$spaces[ $bn_idx ]['is_deleting'] = \BuddyNext\Spaces\SpaceService::is_deleting( (int) $bn_row['id'] );
 			}
-			$ids_in = implode( ',', array_map( 'absint', $page_ids ) );
+			$page_ids = array_map( 'absint', $page_ids );
+			$ids_in   = implode( ',', array_fill( 0, count( $page_ids ), '%d' ) );
 
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared
-			$pending_rows = $wpdb->get_results( "SELECT space_id, COUNT(*) AS cnt FROM {$wpdb->prefix}bn_space_members WHERE status = 'pending' AND space_id IN ({$ids_in}) GROUP BY space_id" );
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- counted %d list, every id bound.
+			$pending_rows = $wpdb->get_results( $wpdb->prepare( "SELECT space_id, COUNT(*) AS cnt FROM {$wpdb->prefix}bn_space_members WHERE status = 'pending' AND space_id IN ({$ids_in}) GROUP BY space_id", $page_ids ) );
 			$pending_map  = array();
 			foreach ( (array) $pending_rows as $pr ) {
 				$pending_map[ (int) $pr->space_id ] = (int) $pr->cnt;
@@ -1277,9 +1278,10 @@ class Spaces extends AdminPageBase {
 			$parent_ids   = array_values( array_unique( array_filter( array_map( static fn( array $s ): int => $s['parent_id'], $spaces ) ) ) );
 			$parent_names = array();
 			if ( $parent_ids ) {
-				$pids_in = implode( ',', array_map( 'absint', $parent_ids ) );
-				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared
-				$prows = $wpdb->get_results( "SELECT id, name FROM {$wpdb->prefix}bn_spaces WHERE id IN ({$pids_in})" );
+				$parent_ids = array_map( 'absint', $parent_ids );
+				$pids_in    = implode( ',', array_fill( 0, count( $parent_ids ), '%d' ) );
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- counted %d list, every id bound.
+				$prows = $wpdb->get_results( $wpdb->prepare( "SELECT id, name FROM {$wpdb->prefix}bn_spaces WHERE id IN ({$pids_in})", $parent_ids ) );
 				foreach ( (array) $prows as $p ) {
 					$parent_names[ (int) $p->id ] = (string) $p->name;
 				}

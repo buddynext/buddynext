@@ -349,7 +349,7 @@ class InviteService {
 		$where = $this->status_where( $status );
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		return (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}bn_invites {$where}" );
+		return (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}bn_invites {$where}" ); // gate-ok: $where is status_where()'s fixed switch; its only value is the server clock (current_time, esc_sql'd), never request input.
 	}
 
 	/**

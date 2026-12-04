@@ -3405,7 +3405,7 @@ class Installer {
 				}
 
 				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-				$wpdb->query( "ALTER TABLE `{$table}` {$spec['clause']}" );
+				$wpdb->query( "ALTER TABLE `{$table}` {$spec['clause']}" ); // gate-ok: schema DDL on the plugin's own table; table, column clause and index names come from the hard-coded schema map in this class, never input, and identifiers cannot be bound by prepare().
 			}
 		}
 		foreach ( $table_columns as $table_slug => $columns ) {
@@ -3416,7 +3416,7 @@ class Installer {
 				}
 
 				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-				$wpdb->query( "ALTER TABLE `{$table}` {$clause}" );
+				$wpdb->query( "ALTER TABLE `{$table}` {$clause}" ); // gate-ok: schema DDL on the plugin's own table; table, column clause and index names come from the hard-coded schema map in this class, never input, and identifiers cannot be bound by prepare().
 			}
 		}
 		foreach ( $table_indexes as $table_slug => $indexes ) {
@@ -3427,7 +3427,7 @@ class Installer {
 				}
 
 				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-				$wpdb->query( "ALTER TABLE `{$table}` {$clause}" );
+				$wpdb->query( "ALTER TABLE `{$table}` {$clause}" ); // gate-ok: schema DDL on the plugin's own table; table, column clause and index names come from the hard-coded schema map in this class, never input, and identifiers cannot be bound by prepare().
 			}
 		}
 		$wpdb->suppress_errors( false );
@@ -3535,7 +3535,7 @@ class Installer {
 			// part here is a hardcoded constant, so there is no untrusted input.
 			$cols = implode( ', ', $columns );
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-			$wpdb->query( "ALTER TABLE `{$table}` DROP INDEX `{$index}`, ADD KEY `{$index}` ({$cols})" );
+			$wpdb->query( "ALTER TABLE `{$table}` DROP INDEX `{$index}`, ADD KEY `{$index}` ({$cols})" ); // gate-ok: schema DDL on the plugin's own table; table, column clause and index names come from the hard-coded schema map in this class, never input, and identifiers cannot be bound by prepare().
 		}
 	}
 
@@ -3562,7 +3562,7 @@ class Installer {
 		foreach ( $redundant as list( $table, $index, $covering ) ) {
 			if ( self::index_exists( $table, $index ) && self::index_exists( $table, $covering ) ) {
 				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- fixed table and index names.
-				$wpdb->query( "ALTER TABLE `{$table}` DROP INDEX `{$index}`" );
+				$wpdb->query( "ALTER TABLE `{$table}` DROP INDEX `{$index}`" ); // gate-ok: schema DDL on the plugin's own table; table, column clause and index names come from the hard-coded schema map in this class, never input, and identifiers cannot be bound by prepare().
 			}
 		}
 	}
@@ -3595,7 +3595,7 @@ class Installer {
 		);
 
 		if ( $width > 100 ) {
-			$wpdb->query( "UPDATE {$p}bn_spaces SET name = LEFT( name, 100 ) WHERE CHAR_LENGTH( name ) > 100" );
+			$wpdb->query( "UPDATE {$wpdb->prefix}bn_spaces SET name = LEFT( name, 100 ) WHERE CHAR_LENGTH( name ) > 100" );
 		}
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 	}
@@ -4381,7 +4381,7 @@ class Installer {
 		global $wpdb;
 
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		$existing_spaces = (int) $wpdb->get_var( "SELECT COUNT(*) FROM `{$p}bn_spaces`" );
+		$existing_spaces = (int) $wpdb->get_var( "SELECT COUNT(*) FROM `{$wpdb->prefix}bn_spaces`" );
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		if ( $existing_spaces > 0 ) {
 			return;
