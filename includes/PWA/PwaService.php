@@ -429,6 +429,7 @@ class PwaService {
 			. '<button type="button" class="bn-btn" data-variant="primary" data-bn-offline-retry>%7$s</button>'
 			. '<a class="bn-btn" data-variant="ghost" href="%8$s">%9$s</a>'
 			. '</p></main>'
+			// gate-ok: offline page served by the service worker from cache with no WordPress runtime, so nothing can enqueue; the script is the precached file, not inline code.
 			. '<script src="%10$sassets/js/pwa/offline.js"></script>'
 			. '</body></html>',
 			get_language_attributes(),

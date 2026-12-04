@@ -600,7 +600,7 @@ class AdminHub {
 		// admin CSS — we can't `unset` them from $submenu because WP's
 		// permission check (`get_plugin_page_hook()`) walks that array
 		// to validate page access, and removing the entry returns a 403.
-		add_action( 'admin_head', array( $this, 'inject_empty_li_hide_css' ) );
+		add_action( 'admin_enqueue_scripts', array( $this, 'inject_empty_li_hide_css' ) );
 		// Keep BuddyNext's own admin screens clean: clear the admin-notice hooks
 		// so unrelated nags (the host theme's TGMPA "recommended plugins" notice,
 		// other plugins' "set up" notices, etc.) don't crowd the settings UI. The
@@ -770,19 +770,21 @@ class AdminHub {
 	}
 
 	/**
-	 * Print a tiny CSS rule that hides empty-label submenu rows from the
+	 * Add a tiny CSS rule that hides empty-label submenu rows from the
 	 * BuddyNext sidebar entry only. Pro Admin classes register their
 	 * legacy `?page=X` URLs with `menu_title=''` so old bookmarks resolve;
 	 * those rows render as `<li><a></a></li>` and accumulate whitespace
 	 * below the real sections. This rule hides them visually while
-	 * leaving the page handlers + access check intact.
+	 * leaving the page handlers + access check intact. It rides on core's
+	 * admin-menu stylesheet, which every admin screen loads.
 	 *
 	 * @return void
 	 */
 	public function inject_empty_li_hide_css(): void {
-		echo '<style id="bn-admin-hub-prune">'
-			. '#toplevel_page_' . esc_attr( self::TOP_SLUG ) . ' .wp-submenu li:has(> a:empty){display:none;}'
-			. '</style>';
+		wp_add_inline_style(
+			'admin-menu',
+			'#toplevel_page_' . sanitize_html_class( self::TOP_SLUG ) . ' .wp-submenu li:has(> a:empty){display:none;}'
+		);
 	}
 
 	/**

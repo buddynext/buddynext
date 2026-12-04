@@ -339,7 +339,11 @@ class Appearance {
 	}
 
 	/**
-	 * Print admin custom CSS in the document head (last, so it can override).
+	 * Print the admin's custom CSS in the document head, last so it can override.
+	 *
+	 * It goes through the style API (an inline-only handle printed here at
+	 * wp_head 99) rather than an echoed <style>: enqueued in wp_enqueue_scripts it
+	 * would print before themes that print their own styles later in wp_head.
 	 *
 	 * The field is manage_options-gated; we still neutralise any `</style>`
 	 * break-out attempt on output.
@@ -357,6 +361,9 @@ class Appearance {
 		// browsers still parse as a closing tag. A regex covers them all without
 		// touching valid CSS (which never contains `</style`).
 		$css = (string) preg_replace( '#<\s*/\s*style#i', '', $css );
-		echo "\n<style id=\"bn-custom-css\">\n" . $css . "\n</style>\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- CSS, every </style> break-out form stripped above; admin-only field.
+		// No source file: the handle only carries the inline CSS (<style id="bn-custom-inline-css">).
+		wp_register_style( 'bn-custom', false ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- no src, nothing to version.
+		wp_add_inline_style( 'bn-custom', $css );
+		wp_print_styles( array( 'bn-custom' ) );
 	}
 }
