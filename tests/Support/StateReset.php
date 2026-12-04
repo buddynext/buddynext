@@ -106,7 +106,10 @@ final class StateReset implements BeforeTestHook {
 		// locale must not read the previous test's folding.
 		\BuddyNext\Core\AssetService::class                => array( 'slug_fold_map' => null ),
 		\BuddyNext\SocialGraph\BlockService::class         => array( 'blocking_pair_cache' => array() ),
-		\BuddyNext\SocialGraph\ConnectionService::class    => array( 'degree_memo' => array() ),
+		\BuddyNext\SocialGraph\ConnectionService::class    => array(
+			'degree_memo'      => array(),
+			'hidden_hash_memo' => array(),
+		),
 		// The hard-ban memo, and its "forget on ban/unban" hooks: the suite resets hooks
 		// between tests, so the flag must reset too or later tests read a stale ban.
 		\BuddyNext\Core\PermissionService::class           => array(
@@ -179,7 +182,12 @@ final class StateReset implements BeforeTestHook {
 			'dropped_notice'    => array(),
 			'answered_in_space' => array(),
 		),
-		\BuddyNext\Feed\BlogCommentSync::class             => array( 'syncing' => false ),
+		// A classic-form submission flag and the has_card() memo are per request.
+		\BuddyNext\Feed\BlogCommentSync::class             => array(
+			'syncing'      => false,
+			'classic_post' => 0,
+			'card_memo'    => array(),
+		),
 		// Re-entrancy flags, plus the per-request documents config keyed by viewer.
 		// One entry per class: a second key for the same class would silently replace this one.
 		\BuddyNext\Bridges\WPMediaVerseBridge::class       => array(

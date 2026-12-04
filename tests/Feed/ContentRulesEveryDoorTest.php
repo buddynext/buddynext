@@ -365,7 +365,7 @@ class ContentRulesEveryDoorTest extends WP_UnitTestCase {
 		$this->assertWPError( $result, 'A blocked IP published a repost note.' );
 		$this->assertSame( 'blocked_ip', $result->get_error_code() );
 
-		unset( $_SERVER['REMOTE_ADDR'] );
+		$_SERVER['REMOTE_ADDR'] = '127.0.0.1'; // The WP test default; unsetting it broke later tests that submit a comment.
 		delete_option( 'buddynext_blocked_ips' );
 	}
 

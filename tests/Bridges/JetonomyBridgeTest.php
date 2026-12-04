@@ -2196,6 +2196,9 @@ class JetonomyBridgeTest extends \WP_UnitTestCase {
 	public function test_a_forum_page_loads_the_saved_text_size_script_and_other_pages_do_not(): void {
 		global $wp_query;
 		$wp_query = new \WP_Query();
+		// A fresh script registry: a handle an earlier test left enqueued (bn-shell-extras depends on
+		// bn-mobile-more) would otherwise count bn-mobile-more as enqueued here.
+		$GLOBALS['wp_scripts'] = new \WP_Scripts();
 		$reset    = static function (): void {
 			wp_dequeue_script( 'bn-shell-font-scale' );
 			wp_dequeue_script( 'bn-mobile-more' );

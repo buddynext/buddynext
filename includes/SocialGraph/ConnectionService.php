@@ -32,6 +32,13 @@ class ConnectionService {
 	private static array $degree_memo = array();
 
 	/**
+	 * Per-request hidden_hash() answers, keyed "viewer.rule-version".
+	 *
+	 * @var array<string,string>
+	 */
+	private static array $hidden_hash_memo = array();
+
+	/**
 	 * Cache group for all connection data.
 	 */
 	/**
@@ -1183,10 +1190,9 @@ class ConnectionService {
 	 * @return string
 	 */
 	private function hidden_hash( int $viewer_id ): string {
-		static $memo = array();
-		$key         = $viewer_id . '.' . PrivacyService::rule_version();
+		$key = $viewer_id . '.' . PrivacyService::rule_version();
 
-		return $memo[ $key ] ??= md5( implode( ',', buddynext_service( 'privacy' )->hidden_member_ids( $viewer_id ) ) );
+		return self::$hidden_hash_memo[ $key ] ??= md5( implode( ',', buddynext_service( 'privacy' )->hidden_member_ids( $viewer_id ) ) );
 	}
 
 	/**

@@ -61,6 +61,13 @@ class BlogCommentSync implements ListenerInterface {
 	private static $classic_post = 0;
 
 	/**
+	 * Per-request has_card() answers, keyed by post id.
+	 *
+	 * @var array<int,bool>
+	 */
+	private static array $card_memo = array();
+
+	/**
 	 * Run a write that must not echo back through the sync handlers, and always lift the guard.
 	 *
 	 * @param callable $write The cross-boundary write.
@@ -305,9 +312,7 @@ class BlogCommentSync implements ListenerInterface {
 	 * @return bool
 	 */
 	private function has_card( int $post_id ): bool {
-		static $memo = array();
-
-		return $memo[ $post_id ] ??= $post_id > 0 && $this->card_id_for_post( $post_id ) > 0;
+		return self::$card_memo[ $post_id ] ??= $post_id > 0 && $this->card_id_for_post( $post_id ) > 0;
 	}
 
 	/**

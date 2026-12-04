@@ -1076,7 +1076,8 @@ class MemberBlogBridge {
 				// 4.5.1 (2026-11-04): get_dashboard_url and bp_member_blog_get_settings unchanged from 4.5.0.
 				// 4.5.2 (2026-11-11, 1.2.9 release site): every hook and API above checked at the tag; 4.5.2 changed only CSS, POT and Pro notices.
 				// 4.5.3 (2026-11-20): the write hub also reads bp_post_page / bp_dashboard_page and bp_member_blog_user_can_create; all unchanged.
-				'tested_version'      => self::available() ? '4.5.3' : ( $existing['tested_version'] ?? null ),
+				// 4.6.0 (2026-12-04): every hook above fires with the same arguments at the tag, and every function and setting read is still there.
+				'tested_version'      => self::available() ? '4.6.0' : ( $existing['tested_version'] ?? null ),
 			)
 		);
 
