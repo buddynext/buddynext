@@ -489,8 +489,8 @@ class InviteManager {
 							<td><?php echo esc_html( (string) $invite['email'] ); ?></td>
 							<td><?php echo esc_html( (string) ( $invite['first_name'] ?? '' ) ); ?></td>
 							<td><span class="bn-badge" data-tone="<?php echo esc_attr( $badge_tone ); ?>"><?php echo esc_html( $badge_label ); ?></span></td>
-							<td><?php echo '' !== $created_disp ? $created_disp : esc_html( '—' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- buddynext_date_local() returns esc_html()'d output. ?></td>
-							<td><?php echo '' !== $expires_disp ? $expires_disp : esc_html( '—' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- buddynext_date_local() returns esc_html()'d output. ?></td>
+							<td><?php echo esc_html( '' !== $created_disp ? $created_disp : '—' ); ?></td>
+							<td><?php echo esc_html( '' !== $expires_disp ? $expires_disp : '—' ); ?></td>
 							<td>
 								<?php
 								$invite_id  = (int) ( $invite['id'] ?? 0 );

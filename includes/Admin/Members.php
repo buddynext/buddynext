@@ -2032,7 +2032,7 @@ class Members extends AdminPageBase {
 												<span>
 													<?php
 													/* translators: %s: date the member joined. */
-													echo esc_html( sprintf( __( 'Joined %s', 'buddynext' ), wp_strip_all_tags( (string) buddynext_date_local( $member['registered'], 'M j, Y' ) ) ) );
+													echo esc_html( sprintf( __( 'Joined %s', 'buddynext' ), buddynext_date_local( $member['registered'], 'M j, Y' ) ) );
 													?>
 												</span>
 												<?php if ( $member['last_active'] > 0 ) : ?>
@@ -2089,7 +2089,7 @@ class Members extends AdminPageBase {
 								</td>
 								<td class="bn-col-muted bn-col-secondary" data-colname="<?php esc_attr_e( 'Joined', 'buddynext' ); ?>">
 									<time datetime="<?php echo esc_attr( \BuddyNext\Core\Dates::iso8601( $member['registered'] ) ); ?>">
-										<?php echo wp_kses_post( buddynext_date_local( $member['registered'], 'M j, Y' ) ); ?>
+										<?php echo esc_html( buddynext_date_local( $member['registered'], 'M j, Y' ) ); ?>
 									</time>
 								</td>
 								<td class="bn-col-muted bn-col-secondary" data-colname="<?php esc_attr_e( 'Last active', 'buddynext' ); ?>">

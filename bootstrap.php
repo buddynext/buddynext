@@ -2325,7 +2325,7 @@ function buddynext_time_ago( string $gmt_datetime ): string {
 		$gmt_datetime
 	);
 
-	return buddynext_date_local( $gmt_datetime, $format );
+	return esc_html( buddynext_date_local( $gmt_datetime, $format ) );
 }
 
 /**
@@ -2343,7 +2343,10 @@ function buddynext_time_ago( string $gmt_datetime ): string {
  * @param string             $format PHP date format. Defaults to the site date_format option.
  * @param \DateTimeZone|null $tz     Timezone to show in. Defaults to the site timezone; pass UTC for
  *                                   a calendar date that has no timezone (a birthday, a report day).
- * @return string Escaped localized date string, or '' when empty/invalid.
+ * Returns the raw string: escape it at output (esc_html / esc_attr), and use it
+ * as-is in emails, CSV, JSON and other plain text.
+ *
+ * @return string Localized date string (not escaped), or '' when empty/invalid.
  */
 function buddynext_date_local( string|int $when, string $format = '', ?\DateTimeZone $tz = null ): string {
 	if ( is_int( $when ) ) {
@@ -2364,7 +2367,7 @@ function buddynext_date_local( string|int $when, string $format = '', ?\DateTime
 
 	// wp_date() converts to the site timezone AND translates month and day names;
 	// get_date_from_gmt() did the first only, so a German site read "7. October".
-	return esc_html( (string) wp_date( $format, $timestamp, $tz ?? wp_timezone() ) ); // time-ok: the one formatter.
+	return (string) wp_date( $format, $timestamp, $tz ?? wp_timezone() ); // time-ok: the one formatter.
 }
 
 /**

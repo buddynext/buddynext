@@ -1102,7 +1102,7 @@ class PrivacyTools implements ListenerInterface {
 	 * @return string
 	 */
 	private function site_time( string $utc ): string {
-		return wp_specialchars_decode( buddynext_date_local( $utc, 'Y-m-d H:i' ), ENT_QUOTES );
+		return buddynext_date_local( $utc, 'Y-m-d H:i' );
 	}
 
 	/**

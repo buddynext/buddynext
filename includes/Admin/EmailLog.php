@@ -473,7 +473,7 @@ class EmailLog {
 									$sent_exact = buddynext_date_local( (string) $row->sent_at, 'M j, Y g:i a' );
 									?>
 									<?php if ( '' !== $sent_ago ) : ?>
-										<time datetime="<?php echo esc_attr( (string) $row->sent_at ); ?>Z" title="<?php echo $sent_exact; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- buddynext_date_local() returns esc_html()'d output, quotes encoded. ?>"><?php echo $sent_ago; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- buddynext_time_ago() returns escaped output. ?></time>
+										<time datetime="<?php echo esc_attr( (string) $row->sent_at ); ?>Z" title="<?php echo esc_attr( $sent_exact ); ?>"><?php echo $sent_ago; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- buddynext_time_ago() returns escaped output. ?></time>
 									<?php else : ?>
 										<?php echo esc_html( '—' ); ?>
 									<?php endif; ?>

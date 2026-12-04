@@ -801,7 +801,7 @@ $posts_pct_abs = abs( $posts_pct );
 											printf(
 												/* translators: %s: formatted expiry date. */
 												esc_html__( 'Expires %s', 'buddynext' ),
-												wp_kses_post( buddynext_date_local( (string) $bn_inv_exp ) )
+												esc_html( buddynext_date_local( (string) $bn_inv_exp ) )
 											);
 										}
 										?>

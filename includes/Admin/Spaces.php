@@ -647,7 +647,7 @@ class Spaces extends AdminPageBase {
 												<span>
 													<?php
 													/* translators: %s: date the space was created. */
-													echo esc_html( sprintf( __( 'Created %s', 'buddynext' ), wp_strip_all_tags( (string) $created ) ) );
+													echo esc_html( sprintf( __( 'Created %s', 'buddynext' ), (string) $created ) );
 													?>
 												</span>
 											</span>
