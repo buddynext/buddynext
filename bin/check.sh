@@ -472,6 +472,13 @@ fi
 section "Translation structure"
 py_gate bin/check-translations.py "a translated entry lost a placeholder or a .po/.mo is malformed - restore the placeholder and rebuild the .mo (see bin/check-translations.py)"
 
+# Coverage: every shipped locale answers every msgid (floor in .i18n-coverage.json, 100%). Fails
+# on any empty or fuzzy msgstr, so a new string cannot ship untranslated in the ten locales.
+section "Translation coverage"
+if ! bn_heavy_gate_skipped "translation coverage"; then
+	php bin/check-i18n-coverage.php || fail "a shipped locale has untranslated or fuzzy strings - translate them, then bin/i18n.sh"
+fi
+
 # Translation READINESS (anyone can add a language): every user-facing string wrapped, correctly
 # domained and structured (ordered placeholders, _n() plurals, no concatenation), loadable. Ratchet
 # baselines list triaged findings; bin/test-i18n-gates.sh is the negative control.
