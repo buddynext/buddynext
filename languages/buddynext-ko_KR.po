@@ -465,7 +465,7 @@ msgstr "내 북마크 목록"
 
 #: includes/Abilities/FeedAbilities.php:322
 msgid "Returns one page of the current member's bookmarked post IDs, newest first; with expand set to posts, the posts themselves."
-msgstr "현재 멤버가 북마크한 게시물 ID를 최신순으로 한 페이지 반환하며, expand를 posts로 설정하면 게시물 자체를 반환합니다."
+msgstr "현재 멤버가 북마크한 게시물 ID를 최신순으로 한 페이지 반환하며, expand=posts로 설정하면 게시물 자체를 반환합니다."
 
 #: includes/Abilities/FeedAbilities.php:354
 msgid "List my notifications"
@@ -27032,7 +27032,7 @@ msgstr "활동 피드"
 #: blocks/bn-activity-feed/block.json
 msgctxt "block description"
 msgid "Displays the community activity feed. Scope to home, profile, space, or explore."
-msgstr "커뮤니티 활동 피드를 표시해요. 홈, 프로필, 스페이스, 탐색 중 범위를 선택할 수 있어요."
+msgstr "커뮤니티 활동 피드를 표시해요. 범위는 home, profile, space, explore 중에서 선택할 수 있어요."
 
 #: blocks/bn-activity-feed/block.json blocks/bn-connection-button/block.json
 #: blocks/bn-follow-button/block.json blocks/bn-header-user-menu/block.json

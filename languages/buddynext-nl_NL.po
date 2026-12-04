@@ -469,7 +469,7 @@ msgstr "Mijn bladwijzers tonen"
 
 #: includes/Abilities/FeedAbilities.php:322
 msgid "Returns one page of the current member's bookmarked post IDs, newest first; with expand set to posts, the posts themselves."
-msgstr "Geeft één pagina met bericht-ID's uit de bladwijzers van het huidige lid terug, nieuwste eerst; met expand ingesteld op berichten de berichten zelf."
+msgstr "Geeft één pagina met bericht-ID's uit de bladwijzers van het huidige lid terug, nieuwste eerst; met expand=posts de berichten zelf."
 
 #: includes/Abilities/FeedAbilities.php:354
 msgid "List my notifications"
@@ -10731,7 +10731,7 @@ msgstr "Deze discussie volgt zijn Ruimte. Wijzig in de instellingen van de Ruimt
 #: includes/Bridges/JetonomyBridge.php:3236
 #, php-format
 msgid "This discussion follows its Space and cannot be opened up here. Update Jetonomy to %s or newer."
-msgstr "Deze discussie volgt haar Ruimte en kan hier niet worden geopend. Werk Jetonomy bij naar %s of nieuwer."
+msgstr "Deze discussie volgt haar ruimte en kan hier niet worden geopend. Werk Jetonomy bij naar %s of nieuwer."
 
 #: includes/Bridges/JetonomyBridge.php:3277
 msgid "This cannot be posted because it contains content that is not allowed in this community."
@@ -27176,7 +27176,7 @@ msgstr "Activiteitenfeed"
 #: blocks/bn-activity-feed/block.json
 msgctxt "block description"
 msgid "Displays the community activity feed. Scope to home, profile, space, or explore."
-msgstr "Toont de activiteitenfeed van de community. Beperk tot start, profiel, ruimte of verkennen."
+msgstr "Toont de activiteitenfeed van de community. Beperk tot home, profile, space of explore."
 
 #: blocks/bn-activity-feed/block.json blocks/bn-connection-button/block.json
 #: blocks/bn-follow-button/block.json blocks/bn-header-user-menu/block.json

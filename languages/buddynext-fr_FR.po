@@ -469,7 +469,7 @@ msgstr "Lister mes favoris"
 
 #: includes/Abilities/FeedAbilities.php:322
 msgid "Returns one page of the current member's bookmarked post IDs, newest first; with expand set to posts, the posts themselves."
-msgstr "Renvoie une page des ID de publications en favoris du membre actuel, du plus récent au plus ancien ; avec expand défini sur posts, les publications elles-mêmes."
+msgstr "Renvoie une page des ID de publications en favoris du membre actuel, du plus récent au plus ancien ; avec expand=posts, les publications elles-mêmes."
 
 #: includes/Abilities/FeedAbilities.php:354
 msgid "List my notifications"
@@ -27175,7 +27175,7 @@ msgstr "Fil d'actualité"
 #: blocks/bn-activity-feed/block.json
 msgctxt "block description"
 msgid "Displays the community activity feed. Scope to home, profile, space, or explore."
-msgstr "Affiche le fil d'actualité de la communauté. Portée : accueil, profil, espace ou découverte."
+msgstr "Affiche le fil d'actualité de la communauté. Portée : home, profile, space ou explore."
 
 #: blocks/bn-activity-feed/block.json blocks/bn-connection-button/block.json
 #: blocks/bn-follow-button/block.json blocks/bn-header-user-menu/block.json

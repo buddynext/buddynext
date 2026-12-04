@@ -469,7 +469,7 @@ msgstr "Meine Lesezeichen auflisten"
 
 #: includes/Abilities/FeedAbilities.php:322
 msgid "Returns one page of the current member's bookmarked post IDs, newest first; with expand set to posts, the posts themselves."
-msgstr "Gibt eine Seite der Beitrags-IDs aus den Lesezeichen des aktuellen Mitglieds zurück, neueste zuerst; mit expand auf Beiträge stattdessen die Beiträge selbst."
+msgstr "Gibt eine Seite der Beitrags-IDs aus den Lesezeichen des aktuellen Mitglieds zurück, neueste zuerst; mit expand=posts stattdessen die Beiträge selbst."
 
 #: includes/Abilities/FeedAbilities.php:354
 msgid "List my notifications"
@@ -648,7 +648,7 @@ msgstr "Meldungswarteschlange auflisten"
 
 #: includes/Abilities/ModerationAbilities.php:80
 msgid "Returns one page of open reports the current user may review, oldest first; pass space_id for one Space's queue."
-msgstr "Gibt eine Seite offener Meldungen zurück, die der aktuelle Nutzer prüfen darf, älteste zuerst; gib space_id für die Warteschlange eines Space an."
+msgstr "Gibt eine Seite offener Meldungen zurück, die der aktuelle Nutzer prüfen darf, älteste zuerst; gib space_id für die Warteschlange eines Spaces an."
 
 #: includes/Abilities/ModerationAbilities.php:86
 msgid "Only reports in this Space."
@@ -768,7 +768,7 @@ msgstr "Einem Space beitreten"
 
 #: includes/Abilities/SpaceAbilities.php:143
 msgid "Joins an open Space, or sends a join request to a private one. A Space that needs a membership plan refuses until the member holds one."
-msgstr "Tritt einem offenen Space bei oder sendet eine Beitrittsanfrage an einen privaten. Ein Space, der einen Mitgliedschaftsplan erfordert, lehnt ab, bis das Mitglied einen besitzt."
+msgstr "Tritt einem offenen Space bei oder sendet eine Beitrittsanfrage an einen privaten. Ein Space, der einen Mitgliedschaftstarif erfordert, lehnt ab, bis das Mitglied einen besitzt."
 
 #: includes/Abilities/SpaceAbilities.php:162
 msgid "Leave a Space"
@@ -780,19 +780,19 @@ msgstr "Entfernt das aktuelle Mitglied aus einem Space, dem es angehört. Der In
 
 #: includes/Abilities/SpaceAbilities.php:176
 msgid "List a Space's members"
-msgstr "Mitglieder eines Space auflisten"
+msgstr "Mitglieder eines Spaces auflisten"
 
 #: includes/Abilities/SpaceAbilities.php:177
 msgid "Returns the members of a Space the current user may see, with their Space role. Members hidden from the viewer are left out."
-msgstr "Gibt die Mitglieder eines Space zurück, die der aktuelle Nutzer sehen darf, mit ihrer Space-Rolle. Für den Betrachter verborgene Mitglieder werden ausgelassen."
+msgstr "Gibt die Mitglieder eines Spaces zurück, die der aktuelle Nutzer sehen darf, mit ihrer Space-Rolle. Für den Betrachter verborgene Mitglieder werden ausgelassen."
 
 #: includes/Abilities/SpaceAbilities.php:210
 msgid "List a Space's join requests"
-msgstr "Beitrittsanfragen eines Space auflisten"
+msgstr "Beitrittsanfragen eines Spaces auflisten"
 
 #: includes/Abilities/SpaceAbilities.php:211
 msgid "Returns the pending join requests of a Space the current user manages."
-msgstr "Gibt die ausstehenden Beitrittsanfragen eines Space zurück, den der aktuelle Nutzer verwaltet."
+msgstr "Gibt die ausstehenden Beitrittsanfragen eines Spaces zurück, den der aktuelle Nutzer verwaltet."
 
 #: includes/Abilities/SpaceAbilities.php:239
 msgid "Approve a join request"
@@ -2699,7 +2699,7 @@ msgstr "Neuer Kommentar"
 #: includes/Admin/EmailLog.php:194
 #: includes/Notifications/NotificationMessageService.php:717
 msgid "Space join request"
-msgstr "Anfrage zum Beitreten des Space"
+msgstr "Anfrage zum Beitreten des Spaces"
 
 #: includes/Admin/EmailLog.php:196 includes/Admin/Settings.php:4008
 msgid "Member unsuspended"
@@ -5754,7 +5754,7 @@ msgstr "In diesem Space geteilte Dokumente"
 
 #: includes/Admin/NavManager.php:812
 msgid "Members of this space ranked by points"
-msgstr "Mitglieder dieses Space, nach Punkten gerankt"
+msgstr "Mitglieder dieses Spaces, nach Punkten gerankt"
 
 #: includes/Admin/NavManager.php:813
 msgid "Review queue for space moderators"
@@ -5762,7 +5762,7 @@ msgstr "Prüfungswarteschlange für Space-Moderatoren"
 
 #: includes/Admin/NavManager.php:814
 msgid "Link to this space's forum (Jetonomy)"
-msgstr "Link zum Forum dieses Space (Jetonomy)"
+msgstr "Link zum Forum dieses Spaces (Jetonomy)"
 
 #. translators: %1$s: label of the parent tab, e.g. "Network".
 #: includes/Admin/NavManager.php:839
@@ -5841,12 +5841,12 @@ msgstr "Beiträge und Aktivitäten in diesem Space"
 
 #: includes/Admin/NavManager.php:1007
 msgid "Members of this space"
-msgstr "Mitglieder dieses Space"
+msgstr "Mitglieder dieses Spaces"
 
 #: includes/Admin/NavManager.php:1017 includes/Nav/Providers/SpaceNav.php:248
 #: includes/Sidebar/Providers/SpaceSidebarProvider.php:197
 msgid "Sub-spaces"
-msgstr "Unterräume"
+msgstr "Sub-Spaces"
 
 #: includes/Admin/NavManager.php:1020
 msgid "Spaces nested inside this space"
@@ -6210,15 +6210,15 @@ msgstr "Dieser Tab wird zu JEDEM Space hinzugefügt, daher muss der Link auf den
 
 #: includes/Admin/NavManager.php:2079
 msgid "that space's address, for example /spaces/design-critique/"
-msgstr "die Adresse des Space, zum Beispiel /spaces/design-critique/"
+msgstr "die Adresse des Spaces, zum Beispiel /spaces/design-critique/"
 
 #: includes/Admin/NavManager.php:2080
 msgid "that space's slug, for example design-critique"
-msgstr "der Slug des Space, zum Beispiel design-critique"
+msgstr "der Slug des Spaces, zum Beispiel design-critique"
 
 #: includes/Admin/NavManager.php:2081
 msgid "that space's numeric ID"
-msgstr "die numerische ID dieses Space"
+msgstr "die numerische ID dieses Spaces"
 
 #: includes/Admin/NavManager.php:2084
 msgid "This tab is added to EVERY profile, so the link points at whichever member is being viewed. Use a placeholder and it is filled in per member:"
@@ -7181,7 +7181,7 @@ msgstr "Lasse Space-Besitzer Spaces in ihrem eigenen verschachteln. Schalte aus,
 
 #: includes/Admin/Settings.php:1481
 msgid "Cap sub-spaces per space"
-msgstr "Unterbereiche pro Space begrenzen"
+msgstr "Sub-Spaces pro Space begrenzen"
 
 #: includes/Admin/Settings.php:1482
 msgid "Max sub-spaces per space"
@@ -7189,7 +7189,7 @@ msgstr "Max. Sub-Spaces pro Space"
 
 #: includes/Admin/Settings.php:1484
 msgid "Maximum number of sub-spaces a space owner can create inside their space. Applies only while Allow sub-spaces is on."
-msgstr "Maximale Anzahl an Unterbereichen, die ein Space-Inhaber innerhalb seines Space erstellen kann. Gilt nur, solange Unterbereiche erlauben aktiviert ist."
+msgstr "Maximale Anzahl an Sub-Spaces, die ein Space-Inhaber innerhalb seines Spaces erstellen kann. Gilt nur, solange Sub-Spaces erlauben aktiviert ist."
 
 #: includes/Admin/Settings.php:1491
 msgid "New-space defaults"
@@ -8763,7 +8763,7 @@ msgstr "Kein Benutzer hat diesen Benutzernamen oder diese E-Mail-Adresse."
 
 #: includes/Admin/Spaces.php:286 includes/Spaces/SpaceService.php:1091
 msgid "A banned member cannot be made the owner of this space."
-msgstr "Ein gesperrtes Mitglied kann nicht zum Besitzer dieses Space gemacht werden."
+msgstr "Ein gesperrtes Mitglied kann nicht zum Besitzer dieses Spaces gemacht werden."
 
 #: includes/Admin/Spaces.php:288
 msgid "The owner could not be changed."
@@ -8777,7 +8777,7 @@ msgstr "Du kannst bis zu %d Spaces hervorheben. Hebe zuerst einen davon auf."
 
 #: includes/Admin/Spaces.php:306
 msgid "Sub-spaces cannot be featured, because featured spaces show top-level spaces only. Feature its parent space instead."
-msgstr "Unterbereiche können nicht hervorgehoben werden, da hervorgehobene Spaces nur oberste Spaces anzeigen. Hebe stattdessen den übergeordneten Space hervor."
+msgstr "Sub-Spaces können nicht hervorgehoben werden, da hervorgehobene Spaces nur oberste Spaces anzeigen. Hebe stattdessen den übergeordneten Space hervor."
 
 #: includes/Admin/Spaces.php:312
 msgid "Space featured."
@@ -8785,7 +8785,7 @@ msgstr "Space hervorgehoben."
 
 #: includes/Admin/Spaces.php:312
 msgid "Space unfeatured."
-msgstr "Hervorhebung des Space aufgehoben."
+msgstr "Hervorhebung des Spaces aufgehoben."
 
 #: includes/Admin/Spaces.php:315
 msgid "The space could not be deleted. It may already be gone."
@@ -8994,7 +8994,7 @@ msgstr "Verwenden für"
 
 #: includes/Admin/Spaces.php:948
 msgid "Main spaces and subspaces"
-msgstr "Hauptbereiche und Unterbereiche"
+msgstr "Hauptbereiche und Sub-Spaces"
 
 #: includes/Admin/Spaces.php:949
 msgid "Main spaces only"
@@ -9002,7 +9002,7 @@ msgstr "Nur Hauptbereiche"
 
 #: includes/Admin/Spaces.php:950
 msgid "Subspaces only"
-msgstr "Nur Unterbereiche"
+msgstr "Nur Sub-Spaces"
 
 #: includes/Admin/Spaces.php:953
 msgid "Where members can pick this category when they create or edit a space."
@@ -9111,8 +9111,8 @@ msgstr[1] "%d waren bereits hervorgehoben."
 #, php-format
 msgid "%d sub-space was skipped, because featured spaces show top-level spaces only."
 msgid_plural "%d sub-spaces were skipped, because featured spaces show top-level spaces only."
-msgstr[0] "%d Unterbereich wurde übersprungen, weil hervorgehobene Spaces nur oberste Spaces anzeigen."
-msgstr[1] "%d Unterbereiche wurden übersprungen, weil hervorgehobene Spaces nur oberste Spaces anzeigen."
+msgstr[0] "%d Sub-Space wurde übersprungen, weil hervorgehobene Spaces nur oberste Spaces anzeigen."
+msgstr[1] "%d Sub-Spaces wurden übersprungen, weil hervorgehobene Spaces nur oberste Spaces anzeigen."
 
 #: includes/Admin/ToolsTab.php:54
 msgid "Tools"
@@ -10570,7 +10570,7 @@ msgstr "Space-Mitglieder"
 
 #: includes/Bridges/EventonomyAccess.php:138
 msgid "Only members of this event's Space see the whole event. Everyone else sees the title, date, city and cover, and a way to join."
-msgstr "Nur Mitglieder des Space dieses Events sehen das ganze Event. Alle anderen sehen Titel, Datum, Ort und Titelbild sowie eine Möglichkeit zum Beitreten."
+msgstr "Nur Mitglieder des Spaces dieses Events sehen das ganze Event. Alle anderen sehen Titel, Datum, Ort und Titelbild sowie eine Möglichkeit zum Beitreten."
 
 #: includes/Bridges/EventonomyAccess.php:192
 msgid "Your account is suspended, so you cannot register for events right now."
@@ -10746,7 +10746,7 @@ msgstr "Die Diskussion konnte nicht erstellt werden."
 
 #: includes/Bridges/JetonomyBridge.php:3900
 msgid "Only the space owner or a moderator can start its discussions, once the owner has turned Discussion on."
-msgstr "Nur der Besitzer des Space oder ein Moderator kann Diskussionen starten, sobald der Besitzer Diskussionen aktiviert hat."
+msgstr "Nur der Besitzer des Spaces oder ein Moderator kann Diskussionen starten, sobald der Besitzer Diskussionen aktiviert hat."
 
 #: includes/Bridges/JetonomyBridge.php:3912 includes/Core/AssetService.php:1829
 #: includes/Integrations/CompanionGithubUi.php:123
@@ -10841,7 +10841,7 @@ msgstr "Space nicht gefunden."
 
 #: includes/Bridges/JetonomyBridge.php:5025
 msgid "Only the space owner can change its discussion."
-msgstr "Nur der Besitzer des Space kann dessen Diskussion ändern."
+msgstr "Nur der Besitzer des Spaces kann dessen Diskussion ändern."
 
 #: includes/Bridges/JetonomyBridge.php:5026
 msgid "Discussions are turned off on this site."
@@ -10857,7 +10857,7 @@ msgstr "Forum-Benachrichtigungen in der BuddyNext-Glocke"
 
 #: includes/Bridges/JetonomyBridge.php:5195
 msgid "Removing a deleted Space's forum with its topics"
-msgstr "Forum eines gelöschten Space samt Themen entfernen"
+msgstr "Forum eines gelöschten Spaces samt Themen entfernen"
 
 #: includes/Bridges/JetonomyBridge.php:5386 templates/feed/explore.php:272
 msgid "No discussions yet"
@@ -12727,7 +12727,7 @@ msgstr "Diese Diskussion trennen?"
 
 #: includes/Core/AssetService.php:1696
 msgid "The discussion and its posts stay where they are, and everyone who is a member of this space stays a member. New discussion posts stop appearing in this space. You can turn Discussion on again later to create or link one."
-msgstr "Die Diskussion und ihre Beiträge bleiben, wo sie sind, und alle Mitglieder dieses Space bleiben Mitglieder. Neue Diskussionsbeiträge erscheinen nicht mehr in diesem Space. Du kannst Diskussion später wieder einschalten, um eine neue zu erstellen oder zu verknüpfen."
+msgstr "Die Diskussion und ihre Beiträge bleiben, wo sie sind, und alle Mitglieder dieses Spaces bleiben Mitglieder. Neue Diskussionsbeiträge erscheinen nicht mehr in diesem Space. Du kannst Diskussion später wieder einschalten, um eine neue zu erstellen oder zu verknüpfen."
 
 #: includes/Core/AssetService.php:1697
 #: templates/parts/settings-connected-accounts.php:75
@@ -15555,7 +15555,7 @@ msgstr "Inhaltswarnung-Kategorie (nsfw, spoilers, violence, language)."
 
 #: includes/Feed/PostController.php:121
 msgid "Future publish datetime, UTC Y-m-d H:i:s (requires schedule-post capability)."
-msgstr "Zukünftiges Veröffentlichungsdatum/-Zeit, UTC Y-m-d H:i:s (erfordert schedule-Beitrag-Berechtigung)."
+msgstr "Zukünftiges Veröffentlichungsdatum/-Zeit, UTC Y-m-d H:i:s (erfordert schedule-post-Berechtigung)."
 
 #: includes/Feed/PostController.php:126
 msgid "Announcement auto-expire datetime, UTC Y-m-d H:i:s (type=announcement)."
@@ -16192,7 +16192,7 @@ msgstr "Album nicht gefunden."
 
 #: includes/Media/MediaController.php:865
 msgid "You need to be a member of this space to add photos."
-msgstr "Du musst ein Mitglied dieses Space sein, um Fotos hinzuzufügen."
+msgstr "Du musst ein Mitglied dieses Spaces sein, um Fotos hinzuzufügen."
 
 #: includes/Media/MediaController.php:880
 msgid "No media to add."
@@ -16304,11 +16304,11 @@ msgstr "Dein Konto ist gesperrt und kann nicht mit Inhalten interagieren."
 
 #: includes/Moderation/ModerationController.php:932
 msgid "You can only view the log of a space you moderate."
-msgstr "Du kannst nur das Protokoll eines Space einsehen, den du moderierst."
+msgstr "Du kannst nur das Protokoll eines Spaces einsehen, den du moderierst."
 
 #: includes/Moderation/ModerationController.php:1147
 msgid "You can only view the reports of a space you moderate."
-msgstr "Du kannst nur die Meldungen eines Space einsehen, den du moderierst."
+msgstr "Du kannst nur die Meldungen eines Spaces einsehen, den du moderierst."
 
 #: includes/Moderation/ModerationController.php:1202
 #: includes/Moderation/ModerationController.php:1230
@@ -16988,7 +16988,7 @@ msgstr "pref muss eines von: all, mentions_only, none sein."
 
 #: includes/Notifications/NotificationController.php:678
 msgid "You must be a member of the space to set its notification preference."
-msgstr "Du musst ein Mitglied des Space sein, um seine Benachrichtigungseinstellung zu ändern."
+msgstr "Du musst ein Mitglied des Spaces sein, um seine Benachrichtigungseinstellung zu ändern."
 
 #: includes/Notifications/NotificationController.php:687
 msgid "Could not save space notification preference."
@@ -17554,7 +17554,7 @@ msgstr "Du wurdest eingeladen, einem Space beizutreten."
 #: includes/Notifications/NotificationPrefCatalogue.php:213
 #: templates/community-admin.php:1300
 msgid "Space join requests"
-msgstr "Anfragen zum Beitreten eines Space"
+msgstr "Anfragen zum Beitreten eines Spaces"
 
 #: includes/Notifications/NotificationPrefCatalogue.php:214
 msgid "Someone requested to join a space you moderate."
@@ -17562,7 +17562,7 @@ msgstr "Jemand hat gefordert, einem Space beizutreten, den du moderierst."
 
 #: includes/Notifications/NotificationPrefCatalogue.php:222
 msgid "Your request to join a space was approved."
-msgstr "Deine Anfrage zum Beitreten eines Space wurde genehmigt."
+msgstr "Deine Anfrage zum Beitreten eines Spaces wurde genehmigt."
 
 #: includes/Notifications/NotificationPrefCatalogue.php:230
 msgid "You became the owner of a space."
@@ -17570,7 +17570,7 @@ msgstr "Du bist Besitzer von einem Space geworden."
 
 #: includes/Notifications/NotificationPrefCatalogue.php:238
 msgid "Your request to join a space was declined."
-msgstr "Deine Anfrage zum Beitreten eines Space wurde abgelehnt."
+msgstr "Deine Anfrage zum Beitreten eines Spaces wurde abgelehnt."
 
 #: includes/Notifications/NotificationPrefCatalogue.php:245
 msgid "New posts in your spaces"
@@ -19047,7 +19047,7 @@ msgstr "Pro: Filtere Mitglieder nach aktivem Abonnement-Tier-Slug."
 
 #: includes/Search/SearchController.php:96
 msgid "Restrict results to one space. On a member search (Pro) this means active members of the space; on any other type it means content posted in it."
-msgstr "Ergebnisse auf einen Space beschränken. Bei einer Mitgliedersuche (Pro) sind damit aktive Mitglieder des Space gemeint; bei allen anderen Typen Beiträge, die dort veröffentlicht wurden."
+msgstr "Ergebnisse auf einen Space beschränken. Bei einer Mitgliedersuche (Pro) sind damit aktive Mitglieder des Spaces gemeint; bei allen anderen Typen Beiträge, die dort veröffentlicht wurden."
 
 #: includes/Search/SearchController.php:102
 msgid "Pro: filter members assigned this label slug."
@@ -19243,7 +19243,7 @@ msgstr "Besitzer"
 #: includes/Sidebar/Providers/SpaceSidebarProvider.php:441
 #: templates/parts/space-subspaces-panel.php:105
 msgid "Organize this space into focused sub-spaces members can join on their own."
-msgstr "Organisiere diesen Space in fokussierten Unterräumen, denen Mitglieder selbst beitreten können."
+msgstr "Organisiere diesen Space in fokussierten Sub-Spaces, denen Mitglieder selbst beitreten können."
 
 #. translators: 1: sub-spaces already created, 2: maximum allowed.
 #: includes/Sidebar/Providers/SpaceSidebarProvider.php:453
@@ -19257,7 +19257,7 @@ msgstr "%1$d von %2$d Sub-Spaces verwendet"
 #: templates/parts/space-subspaces-panel.php:136
 #: templates/parts/space-subspaces-panel.php:150
 msgid "Add sub-space"
-msgstr "Unterraum hinzufügen"
+msgstr "Sub-Space hinzufügen"
 
 #: includes/Sidebar/Providers/SpaceSidebarProvider.php:477
 #: templates/parts/space-subspaces-panel.php:139
@@ -19414,7 +19414,7 @@ msgstr "Optional. Mitglieder können diesen Space über die Suche nach einem Ort
 #: includes/Spaces/CoreSpaceFields.php:125
 #: templates/parts/space-settings-panel-general.php:322
 msgid "Space opens on"
-msgstr "Standard-Tab des Space"
+msgstr "Standard-Tab des Spaces"
 
 #: includes/Spaces/CoreSpaceFields.php:126
 #: templates/parts/space-settings-panel-general.php:346
@@ -19621,7 +19621,7 @@ msgstr "Du kannst diesen Space nicht verwalten."
 
 #: includes/Spaces/SpaceController.php:906
 msgid "You cannot change this space setting."
-msgstr "Du kannst diese Einstellung des Space nicht ändern."
+msgstr "Du kannst diese Einstellung des Spaces nicht ändern."
 
 #: includes/Spaces/SpaceController.php:920
 msgid "Join approval applies only to direct-join spaces; this space type manages joins its own way."
@@ -19633,7 +19633,7 @@ msgstr "Die Medien sind nicht verfügbar."
 
 #: includes/Spaces/SpaceController.php:984
 msgid "This item is not on this space's drive."
-msgstr "Dieses Element befindet sich nicht im Laufwerk dieses Space."
+msgstr "Dieses Element befindet sich nicht im Laufwerk dieses Spaces."
 
 #: includes/Spaces/SpaceController.php:996
 msgid "You cannot remove this item from the space."
@@ -19649,7 +19649,7 @@ msgstr "Das Element konnte nicht aus dem Space verschoben werden."
 
 #: includes/Spaces/SpaceController.php:1457
 msgid "Space name. Required, 100 characters or fewer."
-msgstr "Name des Space. Erforderlich, höchstens 100 Zeichen."
+msgstr "Name des Spaces. Erforderlich, höchstens 100 Zeichen."
 
 #: includes/Spaces/SpaceController.php:1461
 msgid "URL slug. Derived from the name when omitted."
@@ -19669,7 +19669,7 @@ msgstr "Alias für `type`, aufgelöst zum Typ mit dieser Sichtbarkeit. Werden be
 
 #: includes/Spaces/SpaceController.php:1496
 msgid "Space description."
-msgstr "Beschreibung des Space."
+msgstr "Beschreibung des Spaces."
 
 #: includes/Spaces/SpaceController.php:1501
 msgid "Space category id."
@@ -19677,7 +19677,7 @@ msgstr "ID der Space-Kategorie."
 
 #: includes/Spaces/SpaceController.php:1506
 msgid "Parent space id, to create a sub-space."
-msgstr "ID des übergeordneten Space, um einen Unterbereich zu erstellen."
+msgstr "ID des übergeordneten Spaces, um einen Sub-Space zu erstellen."
 
 #: includes/Spaces/SpaceController.php:1547
 #: includes/Spaces/SpaceController.php:1571
@@ -19702,7 +19702,7 @@ msgstr "Der ausgewählte übergeordnete Space existiert nicht."
 
 #: includes/Spaces/SpaceController.php:1621
 msgid "You can only add a sub-space to a space you manage."
-msgstr "Du kannst nur einen Unterraum zu einem Space hinzufügen, den du verwaltest."
+msgstr "Du kannst nur einen Sub-Space zu einem Space hinzufügen, den du verwaltest."
 
 #: includes/Spaces/SpaceController.php:1626
 msgid "A name is required."
@@ -19867,7 +19867,7 @@ msgstr "Der Space-Inhaber kann nicht entfernt werden."
 
 #: includes/Spaces/SpaceController.php:3547
 msgid "This person is no longer a member of this space."
-msgstr "Diese Person ist kein Mitglied dieses Space mehr."
+msgstr "Diese Person ist kein Mitglied dieses Spaces mehr."
 
 #: includes/Spaces/SpaceController.php:3557
 msgid "Could not remove the member."
@@ -19884,7 +19884,7 @@ msgstr "Nur der Space-Inhaber kann den Besitz übertragen."
 
 #: includes/Spaces/SpaceController.php:3593
 msgid "The new owner must be an active member of the space."
-msgstr "Der neue Inhaber muss ein aktives Mitglied des Space-S sein."
+msgstr "Der neue Inhaber muss ein aktives Mitglied des Spaces sein."
 
 #: includes/Spaces/SpaceController.php:3731
 msgid "File must be under 5MB."
@@ -19934,7 +19934,7 @@ msgstr "Du kannst diesem Space nicht beitreten."
 
 #: includes/Spaces/SpaceMemberService.php:447
 msgid "Already a member of this space, so no invitation was sent."
-msgstr "Bereits Mitglied dieses Space, daher wurde keine Einladung gesendet."
+msgstr "Bereits Mitglied dieses Spaces, daher wurde keine Einladung gesendet."
 
 #: includes/Spaces/SpaceMemberService.php:455
 msgid "Already invited to this space, so no new invitation was sent."
@@ -19967,7 +19967,7 @@ msgstr "Ungültige Benachrichtigungspräferenz."
 
 #: includes/Spaces/SpaceMemberService.php:810
 msgid "You must be a member of the space to change notification preferences."
-msgstr "Du musst Mitglied des Space-S sein, um Benachrichtigungspräferenzen zu ändern."
+msgstr "Du musst Mitglied des Spaces sein, um Benachrichtigungspräferenzen zu ändern."
 
 #: includes/Spaces/SpaceMemberService.php:878
 #: includes/Spaces/SpaceMemberService.php:901
@@ -19984,7 +19984,7 @@ msgstr "Nur der Space-Inhaber kann Mitgliedsrollen ändern."
 
 #: includes/Spaces/SpaceMemberService.php:1124
 msgid "That person is not a member of this space."
-msgstr "Diese Person ist kein Mitglied dieses Space."
+msgstr "Diese Person ist kein Mitglied dieses Spaces."
 
 #: includes/Spaces/SpaceMemberService.php:1150
 msgid "Ownership is transferred, not assigned as a role. Use the transfer-ownership action."
@@ -20045,11 +20045,11 @@ msgstr "Diese Kategorie existiert nicht. Wähle eine andere."
 
 #: includes/Spaces/SpaceService.php:317
 msgid "That category is for main spaces only. Pick another one for this subspace."
-msgstr "Diese Kategorie ist nur für Hauptbereiche gedacht. Wähle für diesen Unterbereich eine andere."
+msgstr "Diese Kategorie ist nur für Hauptbereiche gedacht. Wähle für diesen Sub-Space eine andere."
 
 #: includes/Spaces/SpaceService.php:318
 msgid "That category is for subspaces only. Pick another one for this space."
-msgstr "Diese Kategorie ist nur für Unterbereiche gedacht. Wähle für diesen Space eine andere."
+msgstr "Diese Kategorie ist nur für Sub-Spaces gedacht. Wähle für diesen Space eine andere."
 
 #: includes/Spaces/SpaceService.php:373
 msgid "A space slug is required."
@@ -20071,11 +20071,11 @@ msgstr "Du hast das Maximum von %d Spaces erreicht."
 
 #: includes/Spaces/SpaceService.php:449 includes/Spaces/SpaceService.php:3474
 msgid "Sub-spaces are disabled on this community."
-msgstr "Unterräume sind in dieser Community deaktiviert."
+msgstr "Sub-Spaces sind in dieser Community deaktiviert."
 
 #: includes/Spaces/SpaceService.php:485
 msgid "This space is archived. Restore it before adding a sub-space."
-msgstr "Dieser Space ist archiviert. Stelle ihn wieder her, bevor du einen Unterbereich hinzufügst."
+msgstr "Dieser Space ist archiviert. Stelle ihn wieder her, bevor du einen Sub-Space hinzufügst."
 
 #: includes/Spaces/SpaceService.php:494 includes/Spaces/SpaceService.php:3494
 msgid "Spaces may only be nested two levels deep."
@@ -20086,8 +20086,8 @@ msgstr "Spaces können nur zwei Ebenen tief verschachtelt werden."
 #, php-format
 msgid "This space already has the maximum of %d sub-space."
 msgid_plural "This space already has the maximum of %d sub-spaces."
-msgstr[0] "Dieser Space hat bereits die maximale Anzahl von %d Unterbereich."
-msgstr[1] "Dieser Space hat bereits die maximale Anzahl von %d Unterbereichen."
+msgstr[0] "Dieser Space hat bereits die maximale Anzahl von %d Sub-Space."
+msgstr[1] "Dieser Space hat bereits die maximale Anzahl von %d Sub-Spaces."
 
 #: includes/Spaces/SpaceService.php:692
 msgid "You do not have permission to update this space."
@@ -20103,7 +20103,7 @@ msgstr "Dieser Space wird gerade gelöscht. Lösche ihn erneut, um den Vorgang a
 
 #: includes/Spaces/SpaceService.php:901
 msgid "Restoring this sub-space would nest spaces three levels deep. Move its parent to the top level first."
-msgstr "Wenn du diesen Unterbereich wiederherstellst, würden Spaces drei Ebenen tief verschachtelt. Verschiebe zuerst den übergeordneten Space auf die oberste Ebene."
+msgstr "Wenn du diesen Sub-Space wiederherstellst, würden Spaces drei Ebenen tief verschachtelt. Verschiebe zuerst den übergeordneten Space auf die oberste Ebene."
 
 #: includes/Spaces/SpaceService.php:1423
 msgid "You do not have permission to delete this space."
@@ -20115,7 +20115,7 @@ msgstr "Ein Space kann nicht sein eigener übergeordneter Space sein."
 
 #: includes/Spaces/SpaceService.php:3500
 msgid "Move or remove this space's sub-spaces before nesting it under another space."
-msgstr "Verschiebe oder entferne die Unterräume dieses Space-S, bevor du ihn unter einen anderen Space verschachtelst."
+msgstr "Verschiebe oder entferne die Sub-Spaces dieses Spaces, bevor du ihn unter einen anderen Space verschachtelst."
 
 #: includes/Spaces/SpaceService.php:3504
 msgid "You can only move a space under one you manage."
@@ -20125,7 +20125,7 @@ msgstr "Du kannst einen Space nur unter einen verschieben, den du verwaltest."
 #: includes/Spaces/SpaceService.php:3513
 #, php-format
 msgid "This space already has the maximum of %d sub-spaces."
-msgstr "Dieser Space hat bereits das Maximum von %d Unterräumen."
+msgstr "Dieser Space hat bereits das Maximum von %d Sub-Spaces."
 
 #: includes/Widgets/OnlineMembersWidget.php:23
 msgid "BuddyNext: Online Members"
@@ -21467,7 +21467,7 @@ msgstr "Diese Woche"
 #: templates/gamification/leaderboard.php:366
 #, php-format
 msgid "This space's members, ranked by their %s across the community."
-msgstr "Die Mitglieder dieses Space, nach ihren %s in der gesamten Community gerankt."
+msgstr "Die Mitglieder dieses Spaces, nach ihren %s in der gesamten Community gerankt."
 
 #: templates/gamification/leaderboard.php:374
 msgid "Gamification"
@@ -22716,7 +22716,7 @@ msgstr "Dies ist ein privater Space"
 #: templates/partials/space-content-gate.php:46
 #, php-format
 msgid "You are a member of this space. Reading and posting here is included with %s."
-msgstr "Du bist Mitglied dieses Space. Lesen und Schreiben sind im Tarif %s enthalten."
+msgstr "Du bist Mitglied dieses Spaces. Lesen und Schreiben sind im Tarif %s enthalten."
 
 #: templates/partials/space-content-gate.php:50
 msgid "Accept the invitation above to read posts and participate."
@@ -25033,7 +25033,7 @@ msgstr "Schreibe den ersten. Er erscheint hier und in deinem Profil."
 msgid "%s sub-space"
 msgid_plural "%s sub-spaces"
 msgstr[0] "%s Sub-Space"
-msgstr[1] "%s Unterräume"
+msgstr[1] "%s Sub-Spaces"
 
 #: templates/parts/space-directory-card.php:212
 #: templates/parts/space-hero.php:211
@@ -25145,7 +25145,7 @@ msgstr "In diesem Space passt nichts zu deiner Suche. Versuche es mit einem ande
 
 #: templates/parts/space-feed-panel.php:371
 msgid "Nothing was posted before this space was archived."
-msgstr "Vor der Archivierung dieses Space wurde nichts gepostet."
+msgstr "Vor der Archivierung dieses Spaces wurde nichts gepostet."
 
 #: templates/parts/space-feed-panel.php:372
 msgid "Be the first to post in this space."
@@ -25209,7 +25209,7 @@ msgstr "Mitglieder sind privat"
 
 #: templates/parts/space-members-body.php:244
 msgid "Only members of this space can see who else is in it. Join the space to see the full member list."
-msgstr "Nur Mitglieder dieses Space können sehen, wer sonst noch drin ist. Tritt dem Space bei, um die vollständige Mitgliederliste zu sehen."
+msgstr "Nur Mitglieder dieses Spaces können sehen, wer sonst noch drin ist. Tritt dem Space bei, um die vollständige Mitgliederliste zu sehen."
 
 #: templates/parts/space-members-body.php:252
 #: templates/parts/space-no-access.php:41
@@ -25313,7 +25313,7 @@ msgstr "Du verwaltest diesen Space nicht mehr"
 
 #: templates/parts/space-no-access.php:38
 msgid "Your access to manage this space has changed. You can still view and take part in it."
-msgstr "Dein Zugriff zum Verwalten dieses Space-S hat sich geändert. Du kannst ihn immer noch anschauen und daran teilnehmen."
+msgstr "Dein Zugriff zum Verwalten dieses Spaces hat sich geändert. Du kannst ihn immer noch anschauen und daran teilnehmen."
 
 #: templates/parts/space-no-access.php:45
 msgid "You don’t moderate this space"
@@ -25459,7 +25459,7 @@ msgstr "Empfohlen 1500×500. Wird bei Leerzeichen auf einen Farbverlauf zurückg
 
 #: templates/parts/space-settings-panel-general.php:227
 msgid "Only the space owner can change the name, description, house rules, category and parent space. You can still manage everything else here."
-msgstr "Nur der Eigentümer des Space kann den Namen, die Beschreibung, die Hausregeln, die Kategorie und den übergeordneten Space ändern. Du kannst hier alles andere noch verwalten."
+msgstr "Nur der Eigentümer des Spaces kann den Namen, die Beschreibung, die Hausregeln, die Kategorie und den übergeordneten Space ändern. Du kannst hier alles andere noch verwalten."
 
 #: templates/parts/space-settings-panel-general.php:232
 msgid "Space name"
@@ -25487,7 +25487,7 @@ msgstr "Eigene Markenfarbe für diesen Space verwenden"
 
 #: templates/parts/space-settings-panel-general.php:318
 msgid "Sets the space accent. Leave unchecked to use the default colour derived from the space."
-msgstr "Legt die Akzentfarbe des Space fest. Lass das Feld leer, um die aus dem Space abgeleitete Standardfarbe zu verwenden."
+msgstr "Legt die Akzentfarbe des Spaces fest. Lass das Feld leer, um die aus dem Space abgeleitete Standardfarbe zu verwenden."
 
 #: templates/parts/space-settings-panel-general.php:331
 msgid "the first tab"
@@ -25543,7 +25543,7 @@ msgstr "Hier werden nur die ersten %d obersten Spaces angezeigt. Aktiviere JavaS
 
 #: templates/parts/space-settings-panel-general.php:464
 msgid "Choose a space to nest this one under, or move it back to the top level. Only spaces you manage are listed. Start typing to search when there are many. Members and content are never moved: only where the space sits."
-msgstr "Wähle einen Space, unter den dieser eingeordnet werden soll, oder verschiebe ihn zurück auf die oberste Ebene. Es werden nur Spaces angezeigt, die du verwaltest. Bei vielen Spaces kannst du einfach tippen, um zu suchen. Mitglieder und Inhalte werden nicht verschoben, sondern nur die Position des Space."
+msgstr "Wähle einen Space, unter den dieser eingeordnet werden soll, oder verschiebe ihn zurück auf die oberste Ebene. Es werden nur Spaces angezeigt, die du verwaltest. Bei vielen Spaces kannst du einfach tippen, um zu suchen. Mitglieder und Inhalte werden nicht verschoben, sondern nur die Position des Spaces."
 
 #: templates/parts/space-settings-panel-integrations.php:113
 #: templates/parts/space-settings-panel-integrations.php:342
@@ -25582,7 +25582,7 @@ msgstr "Diskussionen aktivieren"
 
 #: templates/parts/space-settings-panel-integrations.php:239
 msgid "This space’s earlier discussion comes back when you turn Discussion on. Clear it to create a new one, or search for another:"
-msgstr "Die frühere Diskussion dieses Space kehrt zurück, wenn du Diskussion einschaltest. Leere das Feld, um eine neue zu erstellen, oder suche nach einer anderen:"
+msgstr "Die frühere Diskussion dieses Spaces kehrt zurück, wenn du Diskussion einschaltest. Leere das Feld, um eine neue zu erstellen, oder suche nach einer anderen:"
 
 #: templates/parts/space-settings-panel-integrations.php:239
 msgid "Already have a discussion? Link it instead (optional):"
@@ -25603,7 +25603,7 @@ msgstr "Aktivität zum Hauptfeed teilen"
 
 #: templates/parts/space-settings-panel-integrations.php:263
 msgid "When on, new posts and discussion topics from this space also appear in the main activity feed. When off, they stay inside this space."
-msgstr "Wenn aktiviert, erscheinen neue Beiträge und Diskussionsthemen aus diesem Space auch im Haupt-Aktivitäts-Feed. Wenn deaktiviert, bleiben sie innerhalb dieses Space."
+msgstr "Wenn aktiviert, erscheinen neue Beiträge und Diskussionsthemen aus diesem Space auch im Haupt-Aktivitäts-Feed. Wenn deaktiviert, bleiben sie innerhalb dieses Spaces."
 
 #: templates/parts/space-settings-panel-integrations.php:273
 msgid "Media tab"
@@ -25641,7 +25641,7 @@ msgstr "Rangliste-Tab"
 #: templates/parts/space-settings-panel-integrations.php:313
 #, php-format
 msgid "Show a Leaderboard tab ranking this space's members by their %s across the community."
-msgstr "Zeige einen Bestenlisten-Tab, der die Mitglieder dieses Space nach ihren %s in der gesamten Community rankt."
+msgstr "Zeige einen Bestenlisten-Tab, der die Mitglieder dieses Spaces nach ihren %s in der gesamten Community rankt."
 
 #: templates/parts/space-settings-panel-integrations.php:317
 msgid "Enable Leaderboard tab"
@@ -25818,7 +25818,7 @@ msgstr "Gesperrte Mitglieder"
 
 #: templates/parts/space-settings-panel-members.php:216
 msgid "Members blocked from rejoining this space. Unban to let them request or join again."
-msgstr "Mitglieder, die vom Wiederbetreten dieses Space ausgesperrt sind. Hebe die Sperrung auf, damit sie beitreten oder eine Anfrage stellen können."
+msgstr "Mitglieder, die vom Wiederbetreten dieses Spaces ausgesperrt sind. Hebe die Sperrung auf, damit sie beitreten oder eine Anfrage stellen können."
 
 #: templates/parts/space-settings-panel-members.php:270
 msgid "Invite member"
@@ -25871,11 +25871,11 @@ msgstr "Nur Besitzer (Ankündigungen)"
 
 #: templates/parts/space-settings-panel-permissions.php:151
 msgid "Only the space owner can change who may post."
-msgstr "Nur der Eigentümer des Space kann festlegen, wer posten darf."
+msgstr "Nur der Eigentümer des Spaces kann festlegen, wer posten darf."
 
 #: templates/parts/space-settings-panel-permissions.php:169
 msgid "Only the space owner can change who may invite new members."
-msgstr "Nur der Eigentümer des Space kann festlegen, wer neue Mitglieder einladen darf."
+msgstr "Nur der Eigentümer des Spaces kann festlegen, wer neue Mitglieder einladen darf."
 
 #: templates/parts/space-settings-panel-permissions.php:185
 msgid "Anyone can read this space, but new members must be approved by the owner or a moderator."
@@ -26115,7 +26115,7 @@ msgstr "Beliebiger Tarif"
 
 #: templates/search/results.php:787
 msgid "Member of space"
-msgstr "Mitglied eines Space-S"
+msgstr "Mitglied eines Spaces"
 
 #: templates/search/results.php:789
 msgid "Any space"
@@ -26527,11 +26527,11 @@ msgstr[1] "%d Verweise"
 
 #: templates/spaces/moderation.php:347
 msgid "owner of this space"
-msgstr "Eigentümer dieses Space"
+msgstr "Eigentümer dieses Spaces"
 
 #: templates/spaces/moderation.php:348
 msgid "moderator of this space"
-msgstr "Moderator dieses Space"
+msgstr "Moderator dieses Spaces"
 
 #: templates/spaces/moderation.php:349
 msgid "member of this space"
@@ -26647,7 +26647,7 @@ msgstr "Ein Website-Administrator kann plattformweite Moderation gewähren."
 
 #: templates/spaces/paywall.php:44
 msgid "Members-only space"
-msgstr "Nur für Mitglieder Space"
+msgstr "Space nur für Mitglieder"
 
 #. translators: %s: membership tier name.
 #: templates/spaces/paywall.php:55
@@ -26657,7 +26657,7 @@ msgstr "Erfordert die %s-Mitgliedschaft."
 
 #: templates/spaces/settings.php:164
 msgid "Only the space owner can change these integrations."
-msgstr "Nur der Eigentümer des Space kann diese Integrationen ändern."
+msgstr "Nur der Eigentümer des Spaces kann diese Integrationen ändern."
 
 #: templates/spaces/settings.php:265
 msgid "The discussion could not be created, so it was not enabled. Your other changes were saved."
@@ -27173,7 +27173,7 @@ msgstr "Aktivitäts-Feed"
 #: blocks/bn-activity-feed/block.json
 msgctxt "block description"
 msgid "Displays the community activity feed. Scope to home, profile, space, or explore."
-msgstr "Zeigt den Community-Aktivitäts-Feed an. Space auf Startseite, Profil, Space oder Erkunden."
+msgstr "Zeigt den Community-Aktivitäts-Feed an. Scope: home, profile, space oder explore."
 
 #: blocks/bn-activity-feed/block.json blocks/bn-connection-button/block.json
 #: blocks/bn-follow-button/block.json blocks/bn-header-user-menu/block.json

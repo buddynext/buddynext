@@ -469,7 +469,7 @@ msgstr "Listar meus favoritos"
 
 #: includes/Abilities/FeedAbilities.php:322
 msgid "Returns one page of the current member's bookmarked post IDs, newest first; with expand set to posts, the posts themselves."
-msgstr "Retorna uma página dos IDs de posts salvos pelo membro atual, dos mais recentes aos mais antigos; com expand definido como posts, retorna os próprios posts."
+msgstr "Retorna uma página dos IDs de posts salvos pelo membro atual, dos mais recentes aos mais antigos; com expand=posts, retorna os próprios posts."
 
 #: includes/Abilities/FeedAbilities.php:354
 msgid "List my notifications"
@@ -2106,7 +2106,7 @@ msgstr "Convite para espaço"
 
 #: includes/Admin/EmailEditor.php:191
 msgid "When invited to join a space"
-msgstr "Solicitação de Entrada em Espaço"
+msgstr "Solicitação de Entrada em espaço"
 
 #: includes/Admin/EmailEditor.php:195
 msgid "Space join requested"
@@ -27018,7 +27018,7 @@ msgstr "Pesquisar em"
 
 #: assets/js/blocks.js:530
 msgid "Post Composer"
-msgstr "Compositor de Posts"
+msgstr "Compositor de posts"
 
 #: assets/js/blocks.js:533
 msgid "Member Card"
@@ -27173,7 +27173,7 @@ msgstr "Feed de Atividade"
 #: blocks/bn-activity-feed/block.json
 msgctxt "block description"
 msgid "Displays the community activity feed. Scope to home, profile, space, or explore."
-msgstr "Exibe o feed de atividade da comunidade. Escopo para início, perfil, espaço ou explorar."
+msgstr "Exibe o feed de atividade da comunidade. Escopo: home, profile, space ou explore."
 
 #: blocks/bn-activity-feed/block.json blocks/bn-connection-button/block.json
 #: blocks/bn-follow-button/block.json blocks/bn-header-user-menu/block.json
@@ -27424,7 +27424,7 @@ msgstr "sino"
 #: blocks/bn-post-composer/block.json
 msgctxt "block title"
 msgid "Post Composer"
-msgstr "Compositor de Posts"
+msgstr "Compositor de posts"
 
 #: blocks/bn-post-composer/block.json
 msgctxt "block description"

@@ -469,7 +469,7 @@ msgstr "Listar mis marcadores"
 
 #: includes/Abilities/FeedAbilities.php:322
 msgid "Returns one page of the current member's bookmarked post IDs, newest first; with expand set to posts, the posts themselves."
-msgstr "Devuelve una página de los ID de publicaciones guardadas por el miembro actual, de más reciente a más antigua; con expand en publicaciones, devuelve las publicaciones completas."
+msgstr "Devuelve una página de los ID de publicaciones guardadas por el miembro actual, de más reciente a más antigua; con expand=posts, devuelve las publicaciones completas."
 
 #: includes/Abilities/FeedAbilities.php:354
 msgid "List my notifications"
@@ -2106,7 +2106,7 @@ msgstr "Invitación a espacio"
 
 #: includes/Admin/EmailEditor.php:191
 msgid "When invited to join a space"
-msgstr "Cuando se te invita a unirte a un Espacio"
+msgstr "Cuando se te invita a unirte a un espacio"
 
 #: includes/Admin/EmailEditor.php:195
 msgid "Space join requested"
@@ -2114,7 +2114,7 @@ msgstr "Solicitud para unirse al espacio"
 
 #: includes/Admin/EmailEditor.php:196
 msgid "When a member requests to join your space"
-msgstr "Cuando un miembro solicita unirse a tu Espacio"
+msgstr "Cuando un miembro solicita unirse a tu espacio"
 
 #: includes/Admin/EmailEditor.php:200
 #: includes/Notifications/NotificationMessageService.php:722
@@ -2125,7 +2125,7 @@ msgstr "Solicitud de espacio aprobada"
 
 #: includes/Admin/EmailEditor.php:201
 msgid "When a space join request is approved"
-msgstr "Cuando se aprueba una solicitud para unirse a un Espacio"
+msgstr "Cuando se aprueba una solicitud para unirse a un espacio"
 
 #: includes/Admin/EmailEditor.php:205 includes/Admin/Settings.php:4017
 msgid "Space joined"
@@ -6825,7 +6825,7 @@ msgstr "Nada: noindex en todas las páginas de la comunidad"
 
 #: includes/Admin/Settings.php:892
 msgid "Controls the robots meta tag on BuddyNext front-end pages. Profiles and spaces always respect their own privacy settings regardless of this setting."
-msgstr "Controla la etiqueta meta de robots en las páginas frontend de BuddyNext. Los perfiles y Espacios siempre respetan sus propias configuraciones de privacidad independientemente de esta configuración."
+msgstr "Controla la etiqueta meta de robots en las páginas frontend de BuddyNext. Los perfiles y espacios siempre respetan sus propias configuraciones de privacidad independientemente de esta configuración."
 
 #: includes/Admin/Settings.php:899
 msgid "Cookie consent"
@@ -7395,7 +7395,7 @@ msgstr "Nuevo miembro del espacio"
 
 #: includes/Admin/Settings.php:1787
 msgid "Notify space owners by default when someone joins their space."
-msgstr "Notifica a los propietarios del Espacio por defecto cuando alguien se une a su Espacio."
+msgstr "Notifica a los propietarios del espacio por defecto cuando alguien se une a su espacio."
 
 #: includes/Admin/Settings.php:1794
 msgid "Email digest"
@@ -8731,11 +8731,11 @@ msgstr "Directorio de espacios"
 
 #: includes/Admin/Spaces.php:80 includes/Admin/Spaces.php:168
 msgid "Manage all spaces and categories."
-msgstr "Gestiona todos los Espacios y categorías."
+msgstr "Gestiona todos los espacios y categorías."
 
 #: includes/Admin/Spaces.php:202
 msgid "Spaces admin sections"
-msgstr "Secciones de administración de Espacios"
+msgstr "Secciones de administración de espacios"
 
 #: includes/Admin/Spaces.php:207 includes/Admin/Spaces.php:846
 msgid "Categories"
@@ -8841,15 +8841,15 @@ msgstr "Añadir un espacio por nombre…"
 
 #: includes/Admin/Spaces.php:436 templates/spaces/directory.php:318
 msgid "Search spaces"
-msgstr "Buscar Espacios"
+msgstr "Buscar espacios"
 
 #: includes/Admin/Spaces.php:443 templates/spaces/directory.php:317
 msgid "Search spaces…"
-msgstr "Buscar Espacios…"
+msgstr "Buscar espacios…"
 
 #: includes/Admin/Spaces.php:447
 msgid "Filter spaces by visibility"
-msgstr "Filtrar Espacios por visibilidad"
+msgstr "Filtrar espacios por visibilidad"
 
 #: includes/Admin/Spaces.php:515 templates/spaces/directory.php:423
 msgid "Sort spaces"
@@ -8862,7 +8862,7 @@ msgstr "Más reciente"
 
 #: includes/Admin/Spaces.php:556
 msgid "Select all spaces"
-msgstr "Seleccionar todos los Espacios"
+msgstr "Seleccionar todos los espacios"
 
 #: includes/Admin/Spaces.php:561 includes/Admin/Spaces.php:666
 msgid "Join requests"
@@ -8939,7 +8939,7 @@ msgstr "Terminar de eliminar"
 
 #: includes/Admin/Spaces.php:791
 msgid "Spaces pagination"
-msgstr "Paginación de Espacios"
+msgstr "Paginación de espacios"
 
 #: includes/Admin/Spaces.php:829
 msgid "Category saved."
@@ -8970,7 +8970,7 @@ msgstr "Crea una abajo."
 
 #: includes/Admin/Spaces.php:911
 msgid "Delete this category? Spaces using it will be uncategorised."
-msgstr "¿Eliminar esta categoría? Los Espacios que la utilizan serán sin categorizar."
+msgstr "¿Eliminar esta categoría? Los espacios que la utilizan serán sin categorizar."
 
 #: includes/Admin/Spaces.php:912
 msgid "Delete category?"
@@ -9010,7 +9010,7 @@ msgstr "Dónde los miembros pueden elegir esta categoría al crear o editar un e
 
 #: includes/Admin/Spaces.php:959
 msgid "Show in the spaces directory"
-msgstr "Mostrar en el directorio de Espacios"
+msgstr "Mostrar en el directorio de espacios"
 
 #: includes/Admin/Spaces.php:960
 msgid "Also offered as an interest members can pick during onboarding and on their profile, unless it is for subspaces only."
@@ -9031,7 +9031,7 @@ msgstr[1] "¿Eliminar estos espacios?"
 #: includes/Admin/Spaces.php:1083
 #: templates/partials/space-delete-confirm-modal.php:57
 msgid "This permanently deletes the space, all of its posts, and all member relationships. This cannot be undone."
-msgstr "Esto elimina permanentemente el Espacio, todas sus publicaciones y todas las relaciones de miembros. Esto no se puede deshacer."
+msgstr "Esto elimina permanentemente el espacio, todas sus publicaciones y todas las relaciones de miembros. Esto no se puede deshacer."
 
 #: includes/Admin/Spaces.php:1084
 msgid "A big space disappears at once and is cleared away in the background, which can take a few minutes. Not sure? Close this and use Archive instead: it keeps everything and makes the space read-only."
@@ -9293,7 +9293,7 @@ msgstr "Recalcula los conteos en caché que pueden cambiar después de importaci
 
 #: includes/Admin/ToolsTab.php:373
 msgid "Recount space members"
-msgstr "Recontar miembros del Espacio"
+msgstr "Recontar miembros del espacio"
 
 #: includes/Admin/ToolsTab.php:374
 msgid "Recount follow counts"
@@ -10730,7 +10730,7 @@ msgstr "Esta discusión sigue a su Espacio. Cambia quién puede verla o unirse e
 #: includes/Bridges/JetonomyBridge.php:3236
 #, php-format
 msgid "This discussion follows its Space and cannot be opened up here. Update Jetonomy to %s or newer."
-msgstr "Este debate sigue a su Espacio y no se puede abrir desde aquí. Actualiza Jetonomy a la versión %s o posterior."
+msgstr "Este debate sigue a su espacio y no se puede abrir desde aquí. Actualiza Jetonomy a la versión %s o posterior."
 
 #: includes/Bridges/JetonomyBridge.php:3277
 msgid "This cannot be posted because it contains content that is not allowed in this community."
@@ -15277,7 +15277,7 @@ msgstr "Llena la comunidad con miembros, espacios, publicaciones, comentarios, r
 #: includes/Demo/DemoAdmin.php:75
 #, php-format
 msgid "Installed: %1$d members, %2$d spaces, %3$d posts, %4$d profile fields."
-msgstr "Instalado: %1$d miembros, %2$d Espacios, %3$d publicaciones, %4$d campos de perfil."
+msgstr "Instalado: %1$d miembros, %2$d espacios, %3$d publicaciones, %4$d campos de perfil."
 
 #: includes/Demo/DemoAdmin.php:85 includes/Demo/DemoAdmin.php:153
 msgid "Remove all demo data? This cannot be undone."
@@ -15463,7 +15463,7 @@ msgstr "Miembro de la comunidad"
 
 #: includes/Feed/FeedController.php:1185
 msgid "This space is members only. Join to view its posts."
-msgstr "Este Espacio es solo para miembros. Únete para ver sus publicaciones."
+msgstr "Este espacio es solo para miembros. Únete para ver sus publicaciones."
 
 #: includes/Feed/FeedController.php:1208
 msgid "Announcements are disabled."
@@ -15519,7 +15519,7 @@ msgstr "Restringe la publicación a miembros de pago. Solo la respetan los propi
 
 #: includes/Feed/PostController.php:74
 msgid "Target space ID; 0 or omitted posts to the global feed."
-msgstr "ID del Espacio de destino; 0 u omitido publica en el feed global."
+msgstr "ID del espacio de destino; 0 u omitido publica en el feed global."
 
 #: includes/Feed/PostController.php:79
 msgid "Attached media attachment IDs."
@@ -15631,7 +15631,7 @@ msgstr "No tienes permiso para crear este anuncio."
 
 #: includes/Feed/PostService.php:550
 msgid "This space is archived and no longer accepts new posts."
-msgstr "Este Espacio está archivado y ya no acepta nuevas publicaciones."
+msgstr "Este espacio está archivado y ya no acepta nuevas publicaciones."
 
 #: includes/Feed/PostService.php:559
 msgid "Your account is suspended and cannot create posts."
@@ -16337,7 +16337,7 @@ msgstr "No tienes permiso para ver la cola de moderación."
 
 #: includes/Moderation/ModerationController.php:1572
 msgid "You must be a space owner or moderator."
-msgstr "Debes ser propietario del Espacio o moderador."
+msgstr "Debes ser propietario del espacio o moderador."
 
 #: includes/Moderation/ModerationController.php:1617
 msgid "You cannot warn this member."
@@ -16877,7 +16877,7 @@ msgstr "Aquí aparecerán los archivos compartidos con este espacio."
 
 #: includes/Nav/Providers/SpaceNav.php:821
 msgid "No media in this space yet"
-msgstr "Sin medios en este Espacio aún"
+msgstr "Sin medios en este espacio aún"
 
 #: includes/Nav/Providers/SpaceNav.php:822
 msgid "Share a photo to get started."
@@ -16988,11 +16988,11 @@ msgstr "pref debe ser uno de: all, mentions_only, none."
 
 #: includes/Notifications/NotificationController.php:678
 msgid "You must be a member of the space to set its notification preference."
-msgstr "Debes ser miembro del Espacio para establecer su preferencia de notificación."
+msgstr "Debes ser miembro del espacio para establecer su preferencia de notificación."
 
 #: includes/Notifications/NotificationController.php:687
 msgid "Could not save space notification preference."
-msgstr "No se pudo guardar la preferencia de notificación del Espacio."
+msgstr "No se pudo guardar la preferencia de notificación del espacio."
 
 #. translators: 1: author name, 2: space name, 3: excerpt of the announcement.
 #: includes/Notifications/NotificationListener.php:1828
@@ -18508,7 +18508,7 @@ msgstr "Radio"
 
 #: includes/Profile/FieldType.php:189
 msgid "Space Categories"
-msgstr "Categorías de Espacio"
+msgstr "Categorías de espacio"
 
 #: includes/Profile/FieldType.php:219
 msgid "Member Type"
@@ -20849,11 +20849,11 @@ msgstr "Los espacios abiertos aparecerán aquí una vez que se creen."
 #: templates/blocks/spaces-showcase.php:139
 #: templates/parts/sidebar-your-spaces.php:71
 msgid "Browse all spaces"
-msgstr "Explora todos los Espacios"
+msgstr "Explora todos los espacios"
 
 #: templates/blocks/spaces-showcase.php:134 templates/feed/explore.php:269
 msgid "No spaces to show yet"
-msgstr "Sin Espacios para mostrar aún"
+msgstr "Sin espacios para mostrar aún"
 
 #: templates/blocks/spaces-showcase.php:136
 msgid "Spaces will appear here once they match this block’s settings."
@@ -21299,8 +21299,8 @@ msgstr "Explorar · %1$s · %2$s · %3$s"
 #, php-format
 msgid "%s space"
 msgid_plural "%s spaces"
-msgstr[0] "%s Espacio"
-msgstr[1] "%s Espacios"
+msgstr[0] "%s espacio"
+msgstr[1] "%s espacios"
 
 #. translators: %s: formatted post count.
 #. translators: %s: number of posts.
@@ -21369,7 +21369,7 @@ msgstr "Tu feed está vacío"
 
 #: templates/feed/home.php:323
 msgid "Follow members or join spaces to start seeing posts here."
-msgstr "Sigue a miembros o únete a Espacios para comenzar a ver publicaciones aquí."
+msgstr "Sigue a miembros o únete a espacios para comenzar a ver publicaciones aquí."
 
 #: templates/feed/home.php:324
 msgid "Discover members"
@@ -21389,11 +21389,11 @@ msgstr "Encuentra personas para seguir"
 
 #: templates/feed/home.php:336
 msgid "Join your first space"
-msgstr "Únete a tu primer Espacio"
+msgstr "Únete a tu primer espacio"
 
 #: templates/feed/home.php:337
 msgid "Posts from spaces you join appear here."
-msgstr "Las publicaciones de los Espacios a los que te unes aparecen aquí."
+msgstr "Las publicaciones de los espacios a los que te unes aparecen aquí."
 
 #: templates/feed/home.php:343
 msgid "Build your network"
@@ -21429,7 +21429,7 @@ msgstr "Esta publicación es privada o no está disponible."
 
 #: templates/feed/single-post.php:86
 msgid "It may have been deleted, made private, or restricted to a space you are not in."
-msgstr "Puede haber sido eliminada, hecha privada, o restringida a un Espacio en el que no estás."
+msgstr "Puede haber sido eliminada, hecha privada, o restringida a un espacio en el que no estás."
 
 #: templates/feed/single-post.php:112 templates/parts/space-hero.php:184
 msgid "Breadcrumb"
@@ -22752,7 +22752,7 @@ msgstr "Escribe %s para confirmar."
 
 #: templates/partials/space-delete-confirm-modal.php:97
 msgid "Type the space name to confirm"
-msgstr "Escribe el nombre del Espacio para confirmar"
+msgstr "Escribe el nombre del espacio para confirmar"
 
 #: templates/partials/space-file-single.php:51
 msgid "PDF document"
@@ -23465,7 +23465,7 @@ msgstr "Actualizando lista"
 
 #: templates/parts/guest-cta.php:27
 msgid "You're browsing as a guest. Create an account to post, follow people, and join spaces."
-msgstr "Estás navegando como invitado. Crea una cuenta para publicar, seguir personas y unirse a Espacios."
+msgstr "Estás navegando como invitado. Crea una cuenta para publicar, seguir personas y unirse a espacios."
 
 #: templates/parts/guest-cta.php:39
 msgid "Sign up free"
@@ -23707,11 +23707,11 @@ msgstr "Los nuevos seguidores, solicitudes de conexión y conexiones aceptadas a
 
 #: templates/parts/notifications-empty.php:93
 msgid "No space activity"
-msgstr "Sin actividad de Espacio"
+msgstr "Sin actividad de espacio"
 
 #: templates/parts/notifications-empty.php:94
 msgid "Invites, join requests, and new posts in your spaces will appear here."
-msgstr "Las invitaciones, solicitudes de adhesión y nuevas publicaciones en tus Espacios aparecerán aquí."
+msgstr "Las invitaciones, solicitudes de adhesión y nuevas publicaciones en tus espacios aparecerán aquí."
 
 #: templates/parts/notifications-empty.php:98
 msgid "No new messages"
@@ -24787,7 +24787,7 @@ msgstr "Examina"
 
 #: templates/parts/sidebar-explore-browse.php:63
 msgid "All spaces"
-msgstr "Todos los Espacios"
+msgstr "Todos los espacios"
 
 #: templates/parts/sidebar-explore-people.php:69
 msgid "People to discover"
@@ -24979,11 +24979,11 @@ msgstr "Temas en tendencia"
 
 #: templates/parts/sidebar-your-spaces.php:31
 msgid "Your Spaces"
-msgstr "Tus Espacios"
+msgstr "Tus espacios"
 
 #: templates/parts/sidebar-your-spaces.php:31
 msgid "Discover Spaces"
-msgstr "Descubre Espacios"
+msgstr "Descubre espacios"
 
 #. translators: %d: unread space posts count
 #: templates/parts/sidebar-your-spaces.php:64
@@ -24995,7 +24995,7 @@ msgstr[1] "%d publicaciones sin leer"
 
 #: templates/parts/sidebar-your-spaces.php:75
 msgid "Join your first space."
-msgstr "Únete a tu primer Espacio."
+msgstr "Únete a tu primer espacio."
 
 #: templates/parts/space-about-panel.php:102
 msgid "No description yet."
@@ -27173,7 +27173,7 @@ msgstr "Feed de actividad"
 #: blocks/bn-activity-feed/block.json
 msgctxt "block description"
 msgid "Displays the community activity feed. Scope to home, profile, space, or explore."
-msgstr "Muestra el feed de actividad de la comunidad. Alcance en inicio, perfil, espacio o exploración."
+msgstr "Muestra el feed de actividad de la comunidad. Alcance: home, profile, space o explore."
 
 #: blocks/bn-activity-feed/block.json blocks/bn-connection-button/block.json
 #: blocks/bn-follow-button/block.json blocks/bn-header-user-menu/block.json
@@ -27399,7 +27399,7 @@ msgstr "espacios"
 #: blocks/bn-my-spaces/block.json
 msgctxt "block keyword"
 msgid "my-spaces"
-msgstr "my-espacios"
+msgstr "my-spaces"
 
 #: blocks/bn-my-spaces/block.json
 msgctxt "block keyword"

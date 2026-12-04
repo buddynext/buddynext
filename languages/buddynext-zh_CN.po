@@ -465,7 +465,7 @@ msgstr "列出我的收藏"
 
 #: includes/Abilities/FeedAbilities.php:322
 msgid "Returns one page of the current member's bookmarked post IDs, newest first; with expand set to posts, the posts themselves."
-msgstr "返回当前成员收藏的动态 ID 的一页内容（按时间从新到旧）；将 expand 设为 动态 时返回动态本身。"
+msgstr "返回当前成员收藏的动态 ID 的一页内容（按时间从新到旧）；将 expand=posts 时返回动态本身。"
 
 #: includes/Abilities/FeedAbilities.php:354
 msgid "List my notifications"
@@ -14445,7 +14445,7 @@ msgstr "可安装应用(PWA)"
 
 #: includes/Core/FeatureRegistry.php:518
 msgid "Let members install the community as an app on their phone or computer. Without a connection it shows an offline notice."
-msgstr "允许成员将社区安装为手机或电脑上的应用。无网络好友时会显示离线提示。"
+msgstr "允许成员将社区安装为手机或电脑上的应用。无网络连接时会显示离线提示。"
 
 #: includes/Core/FeatureRegistry.php:521
 msgid "Scheduled posts"
@@ -18920,7 +18920,7 @@ msgstr "您已离线"
 
 #: includes/PWA/PwaService.php:397
 msgid "This page is not available without a connection. Your community is waiting once you are back online."
-msgstr "无网络好友时无法访问此页面。恢复联网后,您的社区将在此等候。"
+msgstr "无网络连接时无法访问此页面。恢复联网后,您的社区将在此等候。"
 
 #: includes/PWA/PwaService.php:399
 msgid "Go to the community"
@@ -27043,7 +27043,7 @@ msgstr "动态"
 #: blocks/bn-activity-feed/block.json
 msgctxt "block description"
 msgid "Displays the community activity feed. Scope to home, profile, space, or explore."
-msgstr "显示社区动态。可限定为首页、个人资料、空间或探索页面。"
+msgstr "显示社区动态。可限定范围为 home、profile、space 或 explore。"
 
 #: blocks/bn-activity-feed/block.json blocks/bn-connection-button/block.json
 #: blocks/bn-follow-button/block.json blocks/bn-header-user-menu/block.json

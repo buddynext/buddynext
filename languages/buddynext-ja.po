@@ -465,7 +465,7 @@ msgstr "自分のブックマークを一覧表示する"
 
 #: includes/Abilities/FeedAbilities.php:322
 msgid "Returns one page of the current member's bookmarked post IDs, newest first; with expand set to posts, the posts themselves."
-msgstr "現在のメンバーがブックマークした投稿 ID を新しい順に1ページ分返します。expand に 投稿 を指定すると、投稿そのものを返します。"
+msgstr "現在のメンバーがブックマークした投稿 ID を新しい順に1ページ分返します。expand=posts を指定すると、投稿そのものを返します。"
 
 #: includes/Abilities/FeedAbilities.php:354
 msgid "List my notifications"
@@ -27032,7 +27032,7 @@ msgstr "アクティビティフィード"
 #: blocks/bn-activity-feed/block.json
 msgctxt "block description"
 msgid "Displays the community activity feed. Scope to home, profile, space, or explore."
-msgstr "コミュニティのアクティビティフィードを表示します。表示範囲はホーム、プロフィール、スペース、探索から選択できます。"
+msgstr "コミュニティのアクティビティフィードを表示します。表示範囲は home、profile、space、explore から選択できます。"
 
 #: blocks/bn-activity-feed/block.json blocks/bn-connection-button/block.json
 #: blocks/bn-follow-button/block.json blocks/bn-header-user-menu/block.json

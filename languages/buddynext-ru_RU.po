@@ -473,7 +473,7 @@ msgstr "Показать мои закладки"
 
 #: includes/Abilities/FeedAbilities.php:322
 msgid "Returns one page of the current member's bookmarked post IDs, newest first; with expand set to posts, the posts themselves."
-msgstr "Возвращает одну страницу ID постов в закладках текущего участника, сначала новые; если для expand задано posts, возвращает сами посты."
+msgstr "Возвращает одну страницу ID постов в закладках текущего участника, сначала новые; если expand=posts, возвращает сами посты."
 
 #: includes/Abilities/FeedAbilities.php:354
 msgid "List my notifications"
@@ -2035,7 +2035,7 @@ msgstr "Когда кто-то комментирует ваш пост"
 
 #: includes/Admin/EmailEditor.php:152 includes/Admin/EmailLog.php:191
 msgid "Post shared"
-msgstr "Постом поделились"
+msgstr "Поделились постом"
 
 #: includes/Admin/EmailEditor.php:153
 msgid "When someone shares your post"
@@ -27316,7 +27316,7 @@ msgstr "Лента активности"
 #: blocks/bn-activity-feed/block.json
 msgctxt "block description"
 msgid "Displays the community activity feed. Scope to home, profile, space, or explore."
-msgstr "Отображает ленту активности сообщества. Область охвата: главная, профиль, пространство или исследование."
+msgstr "Отображает ленту активности сообщества. Область охвата: home, profile, space или explore."
 
 #: blocks/bn-activity-feed/block.json blocks/bn-connection-button/block.json
 #: blocks/bn-follow-button/block.json blocks/bn-header-user-menu/block.json
