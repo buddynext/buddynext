@@ -108,6 +108,35 @@ class IconService {
 	}
 
 	/**
+	 * The animated version of an emoji, for the post and comment pickers.
+	 *
+	 * BuddyNext bundles none, so this is '' until an add-on returns a URL from
+	 * `buddynext_emoji_animated_url`. The static `emoji_url()` stays the icon
+	 * everywhere else (counts, reactor rows, the reacted button).
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param string $slug Reaction emoji slug.
+	 * @return string Animated asset URL, or '' when there is none.
+	 */
+	public static function emoji_animated_url( string $slug ): string {
+		$slug = sanitize_file_name( $slug );
+		if ( '' === $slug ) {
+			return '';
+		}
+
+		/**
+		 * Filter the animated asset URL for an emoji slug.
+		 *
+		 * @since 1.3.1
+		 *
+		 * @param string $url  Animated asset URL; '' by default.
+		 * @param string $slug Sanitized emoji slug.
+		 */
+		return (string) apply_filters( 'buddynext_emoji_animated_url', '', $slug );
+	}
+
+	/**
 	 * Render an `<img>` tag for a reaction emoji.
 	 *
 	 * The image is loaded from `assets/emoji/<slug>.svg` — sourced from

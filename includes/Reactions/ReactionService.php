@@ -321,7 +321,7 @@ class ReactionService {
 	 * char, colour token, and SVG icon URL (buddynext_reaction_meta supplies the
 	 * char/colour; Pro custom slugs ship their own reaction-{slug}.svg).
 	 *
-	 * @return array<int,array{slug:string,label:string,char:string,color:string,icon_url:string}>
+	 * @return array<int,array{slug:string,label:string,char:string,color:string,icon_url:string,animated_url:string}>
 	 */
 	public static function enabled_reactions(): array {
 		$reactions = array();
@@ -338,11 +338,12 @@ class ReactionService {
 			);
 
 			$reactions[] = array(
-				'slug'     => $slug,
-				'label'    => self::label( $slug ),
-				'char'     => (string) ( $meta['char'] ?? '' ),
-				'color'    => (string) ( $meta['color'] ?? '' ),
-				'icon_url' => IconService::emoji_url( $slug ),
+				'slug'         => $slug,
+				'label'        => self::label( $slug ),
+				'char'         => (string) ( $meta['char'] ?? '' ),
+				'color'        => (string) ( $meta['color'] ?? '' ),
+				'icon_url'     => IconService::emoji_url( $slug ),
+				'animated_url' => IconService::emoji_animated_url( $slug ),
 			);
 		}
 

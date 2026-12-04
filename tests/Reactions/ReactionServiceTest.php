@@ -224,7 +224,7 @@ class ReactionServiceTest extends \WP_UnitTestCase {
 		$base = ReactionService::enabled_reactions();
 		$this->assertNotEmpty( $base );
 		$this->assertSame(
-			array( 'slug', 'label', 'char', 'color', 'icon_url' ),
+			array( 'slug', 'label', 'char', 'color', 'icon_url', 'animated_url' ),
 			array_keys( $base[0] )
 		);
 
@@ -269,5 +269,23 @@ class ReactionServiceTest extends \WP_UnitTestCase {
 			2
 		);
 		$this->assertSame( 'https://example.test/z.svg', \BuddyNext\Core\IconService::emoji_url( 'zzcustom' ) );
+	}
+
+	/**
+	 * The animated URL is empty until an add-on supplies one through the filter.
+	 *
+	 * @return void
+	 */
+	public function test_emoji_animated_url_filter_applies(): void {
+		$this->assertSame( '', \BuddyNext\Core\IconService::emoji_animated_url( 'like' ) );
+		add_filter(
+			'buddynext_emoji_animated_url',
+			static fn( string $url, string $slug ): string => 'like' === $slug ? 'https://example.test/like.gif' : $url,
+			10,
+			2
+		);
+		$by_slug = array_column( ReactionService::enabled_reactions(), 'animated_url', 'slug' );
+		$this->assertSame( 'https://example.test/like.gif', $by_slug['like'] );
+		$this->assertSame( '', $by_slug['love'] );
 	}
 }
