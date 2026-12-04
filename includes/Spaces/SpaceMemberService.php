@@ -1282,7 +1282,7 @@ class SpaceMemberService {
 	 *                                  1-based, default 1); per_page (int, 1-100,
 	 *                                  default 20); role (string, restrict to one
 	 *                                  membership role); search (string, LIKE match on
-	 *                                  display_name / user_login / user_nicename).
+	 *                                  display_name / user_nicename).
 	 * @return array{items: array<int, array{user_id:int, space_ids:int[], role:string, joined_at:string, display_name:string, user_nicename:string}>, total: int}
 	 */
 	public function list_members_across_spaces( array $args ): array {
@@ -1328,9 +1328,9 @@ class SpaceMemberService {
 			$params[] = $role;
 		}
 		if ( '' !== $search ) {
+			// Never user_login: a sign-in credential, often an email address.
 			$like     = '%' . $wpdb->esc_like( $search ) . '%';
-			$where   .= ' AND ( u.display_name LIKE %s OR u.user_login LIKE %s OR u.user_nicename LIKE %s )';
-			$params[] = $like;
+			$where   .= ' AND ( u.display_name LIKE %s OR u.user_nicename LIKE %s )';
 			$params[] = $like;
 			$params[] = $like;
 		}
@@ -1450,7 +1450,7 @@ class SpaceMemberService {
 	 * unaffected.
 	 *
 	 * Optional $args refine the roster (all default to the original behaviour):
-	 *   search (string)  — match display_name / user_login / user_nicename (LIKE).
+	 *   search (string)  — match display_name / user_nicename (LIKE).
 	 *   role   (string)  — restrict to one role: 'owner' | 'moderator' | 'member'.
 	 *
 	 * @param int                  $space_id  Space ID.
@@ -1491,15 +1491,14 @@ class SpaceMemberService {
 			// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		}
 
-		// Optional name search across the three identity columns.
+		// Optional search by name or handle (never the login, a credential).
 		$search_where = '';
 		$search       = isset( $args['search'] ) ? trim( (string) $args['search'] ) : '';
 		if ( '' !== $search ) {
 			$like = '%' . $wpdb->esc_like( $search ) . '%';
 			// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 			$search_where = $wpdb->prepare(
-				' AND ( u.display_name LIKE %s OR u.user_login LIKE %s OR u.user_nicename LIKE %s )',
-				$like,
+				' AND ( u.display_name LIKE %s OR u.user_nicename LIKE %s )',
 				$like,
 				$like
 			);
@@ -1649,8 +1648,7 @@ class SpaceMemberService {
 			if ( '' !== $search ) {
 				$like = '%' . $wpdb->esc_like( $search ) . '%';
 				$sql .= $wpdb->prepare(
-					' AND ( u.display_name LIKE %s OR u.user_login LIKE %s OR u.user_nicename LIKE %s )',
-					$like,
+					' AND ( u.display_name LIKE %s OR u.user_nicename LIKE %s )',
 					$like,
 					$like
 				);
@@ -2227,7 +2225,7 @@ class SpaceMemberService {
 			// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		}
 
-		// Optional name search across the three identity columns — needs the JOIN.
+		// Optional search by name or handle, never the login — needs the JOIN.
 		$search_where = '';
 		$search_join  = '';
 		$search       = isset( $args['search'] ) ? trim( (string) $args['search'] ) : '';
@@ -2236,8 +2234,7 @@ class SpaceMemberService {
 			$like        = '%' . $wpdb->esc_like( $search ) . '%';
 			// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 			$search_where = $wpdb->prepare(
-				' AND ( u.display_name LIKE %s OR u.user_login LIKE %s OR u.user_nicename LIKE %s )',
-				$like,
+				' AND ( u.display_name LIKE %s OR u.user_nicename LIKE %s )',
 				$like,
 				$like
 			);

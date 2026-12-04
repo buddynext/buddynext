@@ -1099,7 +1099,8 @@ class EmailSender {
 	}
 
 	/**
-	 * Return the display name for a user, falling back to login.
+	 * Return the display name for a user, falling back to their handle (never
+	 * the login: it is a credential, and often an email address).
 	 *
 	 * @param int $user_id User ID.
 	 * @return string Display name.
@@ -1109,6 +1110,6 @@ class EmailSender {
 		if ( false === $user ) {
 			return '';
 		}
-		return '' !== $user->display_name ? $user->display_name : $user->user_login;
+		return '' !== $user->display_name ? $user->display_name : $user->user_nicename;
 	}
 }

@@ -767,6 +767,7 @@ final class Handle {
 	 * (directory, profile, author page, REST, mentions, emails). The name becomes
 	 * the member's first and last name, or their handle until they set one
 	 * (card 10571499654). A display name that is not an address is left alone.
+	 * The search index is refreshed, so the address no longer matches a search.
 	 *
 	 * @since 1.3.1
 	 *
@@ -780,20 +781,72 @@ final class Handle {
 			return false;
 		}
 
-		$name = trim( get_user_meta( $user_id, 'first_name', true ) . ' ' . get_user_meta( $user_id, 'last_name', true ) );
-		if ( '' === $name || str_contains( $name, '@' ) ) {
-			$name = (string) $user->user_nicename;
-		}
-
 		$updated = wp_update_user(
 			array(
 				'ID'           => $user_id,
-				'display_name' => $name,
+				'display_name' => self::name_instead_of_email( $user_id, $user->to_array() ),
 			)
 		);
 		clean_user_cache( $user_id );
+		if ( is_wp_error( $updated ) ) {
+			return false;
+		}
 
-		return ! is_wp_error( $updated );
+		/** This action is documented in includes/Profile/ProfileService.php */
+		do_action( 'buddynext_index_user', $user_id );
+
+		return true;
+	}
+
+	/**
+	 * Keep an email address out of a display name saved on an existing account.
+	 *
+	 * The write-side half of hide_email_name(): profile.php offers the username
+	 * (an address, for these members) as a "display name publicly as" choice, and
+	 * imports or shop plugins update accounts with it. New accounts are handled on
+	 * user_register, once their handle is final.
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param array<string,mixed>      $data     User row about to be written.
+	 * @param bool                     $update   Whether an existing account is updated.
+	 * @param int|null                 $user_id  Member, on update.
+	 * @param array<string,mixed>|null $userdata Raw data passed to wp_insert_user().
+	 * @return array<string,mixed>
+	 */
+	public static function keep_email_out_of_name( $data, $update = false, $user_id = null, $userdata = null ) {
+		if ( ! is_array( $data ) || ! $update || ! is_email( trim( (string) ( $data['display_name'] ?? '' ) ) ) ) {
+			return $data;
+		}
+
+		$data['display_name'] = self::name_instead_of_email( (int) $user_id, array_merge( (array) $userdata, $data ) );
+
+		return $data;
+	}
+
+	/**
+	 * The public name for a member whose display name is an email address: their
+	 * first and last name, else their handle, else user-{id} when the handle is
+	 * still built from the address.
+	 *
+	 * @param int                 $user_id Member.
+	 * @param array<string,mixed> $fields  user_nicename, user_login, user_email, optionally first_name and last_name.
+	 * @return string
+	 */
+	private static function name_instead_of_email( int $user_id, array $fields ): string {
+		$first = $fields['first_name'] ?? get_user_meta( $user_id, 'first_name', true );
+		$last  = $fields['last_name'] ?? get_user_meta( $user_id, 'last_name', true );
+		$name  = trim( (string) $first . ' ' . (string) $last );
+		if ( '' !== $name && ! str_contains( $name, '@' ) ) {
+			return $name;
+		}
+
+		$handle = (string) ( $fields['user_nicename'] ?? '' );
+		if ( '' === $handle || self::is_email_derived( $handle, (string) ( $fields['user_login'] ?? '' ), (string) ( $fields['user_email'] ?? '' ) ) ) {
+			return 'user-' . $user_id;
+		}
+
+		return $handle;
 	}
 
 	/**

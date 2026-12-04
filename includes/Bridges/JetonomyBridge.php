@@ -5844,7 +5844,7 @@ class JetonomyBridge {
 	 *
 	 * @param int $space_id BuddyNext space ID.
 	 * @param int $limit    Max rows (1-50). Default 20.
-	 * @return object[] Each row: id, title, slug, reply_count, vote_score, created_at, author_id, author_name, author_login.
+	 * @return object[] Each row: id, title, slug, reply_count, vote_score, created_at, author_id, author_name, author_login (the handle, never the login).
 	 */
 	public function space_discussions( int $space_id, int $limit = 20 ): array {
 		$rows = $this->public_space_discussions( $space_id, $limit );
@@ -5864,7 +5864,7 @@ class JetonomyBridge {
 			$wpdb->prepare(
 				"SELECT p.id, p.title, p.slug, p.reply_count, p.vote_score, p.created_at,
 				        p.is_sticky, p.is_closed, p.is_resolved, p.accepted_reply_id,
-				        p.author_id, u.display_name AS author_name, u.user_login AS author_login{$this->anonymous_column( 'p' )}
+				        p.author_id, u.display_name AS author_name, u.user_nicename AS author_login{$this->anonymous_column( 'p' )}
 				 FROM {$wpdb->prefix}jt_posts p
 				 LEFT JOIN {$wpdb->users} u ON u.ID = p.author_id
 				 WHERE p.space_id = %d AND p.status = 'publish' AND p.is_private = 1 AND p.author_id = %d
@@ -5944,7 +5944,7 @@ class JetonomyBridge {
 			$wpdb->prepare(
 				"SELECT p.id, p.title, p.slug, p.reply_count, p.vote_score, p.created_at,
 				        p.is_sticky, p.is_closed, p.is_resolved, p.accepted_reply_id,
-				        p.author_id, u.display_name AS author_name, u.user_login AS author_login{$this->anonymous_column( 'p' )}
+				        p.author_id, u.display_name AS author_name, u.user_nicename AS author_login{$this->anonymous_column( 'p' )}
 				 FROM {$wpdb->prefix}jt_posts p
 				 LEFT JOIN {$wpdb->users} u ON u.ID = p.author_id
 				 WHERE p.space_id = %d AND p.status = 'publish' AND p.is_private = 0
