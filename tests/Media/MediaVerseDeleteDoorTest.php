@@ -171,11 +171,35 @@ class MediaVerseDeleteDoorTest extends \WP_UnitTestCase {
 		$this->assertSame( array(), $this->wp_deletes );
 	}
 
-	public function test_an_album_mediaverse_keeps_stays_hidden_and_tagged(): void {
+	public function test_a_space_owner_deleting_their_space_gets_mediaverse_to_remove_its_albums(): void {
 		$this->install_door();
-		$owner        = self::factory()->user->create();
-		$creator      = self::factory()->user->create();
-		$space        = buddynext_service( 'spaces' )->create( $owner, array( 'name' => 'Kept Space', 'slug' => 'kept-space', 'type' => 'open' ) );
+		$owner   = self::factory()->user->create();
+		$creator = self::factory()->user->create();
+		$space   = buddynext_service( 'spaces' )->create( $owner, array( 'name' => 'Owner Space', 'slug' => 'owner-space', 'type' => 'open' ) );
+		$album   = self::factory()->post->create( array( 'post_type' => 'mvs_album', 'post_author' => $creator ) );
+		update_post_meta( $album, Galleries::SPACE_META, $space );
+		wp_set_current_user( $owner );
+
+		$this->assertTrue( buddynext_service( 'spaces' )->delete( $space, $owner ) );
+
+		$this->assertSame( array( array( $album, $owner ) ), $this->door_calls, 'MediaVerse was asked as the owner, never as user 0.' );
+		$this->assertSame( array(), $this->wp_deletes );
+	}
+
+	private function get_album_as( int $album, int $viewer ) {
+		wp_set_current_user( $viewer );
+		$request = new WP_REST_Request( 'GET', '/buddynext/v1/albums/' . $album );
+		$request->set_param( 'id', $album );
+		return ( new MediaController() )->get_album( $request );
+	}
+
+	public function test_an_album_mediaverse_keeps_is_untied_and_closed(): void {
+		$this->install_door();
+		$owner   = self::factory()->user->create();
+		$creator = self::factory()->user->create();
+		$former  = self::factory()->user->create();
+		$space   = buddynext_service( 'spaces' )->create( $owner, array( 'name' => 'Kept Space', 'slug' => 'kept-space', 'type' => 'open' ) );
+		buddynext_service( 'space_members' )->join( $space, $former );
 		$album        = self::factory()->post->create( array( 'post_type' => 'mvs_album', 'post_author' => $creator ) );
 		$this->refuse = array( $owner );
 		update_post_meta( $album, Galleries::SPACE_META, $space );
@@ -185,9 +209,17 @@ class MediaVerseDeleteDoorTest extends \WP_UnitTestCase {
 
 		$this->assertNotNull( get_post( $album ), 'MediaVerse kept it; BuddyNext did not delete it.' );
 		$this->assertSame( array(), $this->wp_deletes );
-		$this->assertSame( $space, Galleries::album_space( $album ), 'The tag stays, so it never lands on the creator profile.' );
-		$this->assertSame( array(), Galleries::user_albums( $creator, $creator ) );
-		$this->assertFalse( Galleries::can_view_album( $album, $creator ) );
+		$this->assertSame( 0, Galleries::album_space( $album ), 'Untied from the dead space id, so no later space inherits it.' );
+		$this->assertTrue( metadata_exists( 'post', $album, Galleries::SPACE_META ), 'Still marked a space album.' );
+		$this->assertSame( array(), Galleries::space_albums( $space, $owner ), 'A space with the old id lists nothing.' );
+		$this->assertSame( array(), Galleries::user_albums( $creator, $creator ), 'Never lands on the creator profile.' );
+		foreach ( array( 0 => 'guest', $former => 'former member', $owner => 'former owner', $creator => 'creator' ) as $viewer => $who ) {
+			$this->assertFalse( Galleries::can_view_album( $album, (int) $viewer ), "Closed to the $who." );
+		}
+		foreach ( array( 0, $former, $owner ) as $viewer ) {
+			$this->assertWPError( $this->get_album_as( $album, $viewer ), 'The album route 404s.' );
+		}
+		$this->assertNotWPError( $this->get_album_as( $album, $creator ), 'Its creator still reaches their own album, as MediaVerse lets them.' );
 	}
 
 	/**

@@ -113,6 +113,23 @@ class Galleries {
 	}
 
 	/**
+	 * Untie a kept album from its deleted space, keeping it a space album.
+	 *
+	 * For an album MediaVerse would not delete with its space. BuddyNext's own
+	 * tag goes to 0: no space id, so a later space can never inherit it (an
+	 * auto-increment id can be handed out again after a MySQL 5.7 restart), and
+	 * the tag still exists, so the album stays off its creator's profile and
+	 * can_view_album() keeps it closed on every BuddyNext surface. The album
+	 * itself is MediaVerse's and is left as it is.
+	 *
+	 * @param int $album_id Album (mvs_album) id.
+	 * @return void
+	 */
+	public static function orphan_space_album( int $album_id ): void {
+		update_post_meta( $album_id, self::SPACE_META, 0 );
+	}
+
+	/**
 	 * Space albums a media item belongs to.
 	 *
 	 * Used to tell a member what removing a photo is about to affect. A photo
@@ -391,6 +408,10 @@ class Galleries {
 		$space_id = self::album_space( $album_id );
 		if ( $space_id > 0 ) {
 			return self::can_view_space( $space_id, $viewer_id );
+		}
+		// A deleted space's album (orphan_space_album) has no audience left: closed.
+		if ( metadata_exists( 'post', $album_id, self::SPACE_META ) ) {
+			return false;
 		}
 
 		// A hidden member's own albums are hidden like their media (owner_hidden): from a guest, a member, a

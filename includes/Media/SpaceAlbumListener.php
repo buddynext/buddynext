@@ -40,8 +40,10 @@ class SpaceAlbumListener implements ListenerInterface {
 	 * album goes through MediaVerse's own delete (MediaClient::delete_album), as
 	 * the member who deleted the space, so MediaVerse's permission rules decide
 	 * and its delete releases the items. An album MediaVerse refuses stays in
-	 * place, still tagged with the dead space, so it 404s on every BuddyNext
-	 * surface and stays out of its creator's profile grid.
+	 * place and is untied from the dead space id (Galleries::orphan_space_album),
+	 * so it is closed on every BuddyNext surface and no later space inherits it.
+	 * The actor is the member who deleted the space: SpaceService::delete() only
+	 * runs for an owner or admin, and the background delete job carries that id.
 	 *
 	 * @param int $space_id Space that was deleted.
 	 * @param int $user_id  Member who deleted it.
@@ -49,7 +51,9 @@ class SpaceAlbumListener implements ListenerInterface {
 	 */
 	public function on_space_deleted( $space_id, $user_id = 0 ): void {
 		$space_id = (int) $space_id;
-		if ( $space_id <= 0 || ! post_type_exists( 'mvs_album' ) ) {
+		// No post_type_exists() gate: with MediaVerse off the delete is refused and
+		// the albums must still be untied from the space id below.
+		if ( $space_id <= 0 ) {
 			return;
 		}
 
@@ -78,12 +82,15 @@ class SpaceAlbumListener implements ListenerInterface {
 
 		$kept = 0;
 		foreach ( $albums as $album_id ) {
-			$kept += true === MediaClient::delete_album( (int) $album_id, (int) $user_id ) ? 0 : 1;
+			if ( true !== MediaClient::delete_album( (int) $album_id, (int) $user_id ) ) {
+				Galleries::orphan_space_album( (int) $album_id );
+				++$kept;
+			}
 		}
 
 		if ( $kept > 0 ) {
 			// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- one line per deleted space, for the site owner's log.
-			error_log( sprintf( 'BuddyNext: MediaVerse kept %d album(s) of deleted space %d; they stay hidden from every BuddyNext page.', $kept, $space_id ) );
+			error_log( sprintf( 'BuddyNext: MediaVerse kept %d album(s) of deleted space %d; they are closed on every BuddyNext page.', $kept, $space_id ) );
 		}
 	}
 }
