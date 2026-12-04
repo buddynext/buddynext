@@ -669,6 +669,36 @@ class SpaceService {
 	}
 
 	/**
+	 * The plan a set of Spaces is gated on, read in one query.
+	 *
+	 * A caller sorting many Spaces into gated and not gated (an event list's Space filter) must not load every
+	 * row through get() just to read one column. A Space that no longer exists is left out of the answer.
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param int[] $space_ids Space IDs.
+	 * @return array<int, string> Existing Space id => required_ability ('' when not gated).
+	 */
+	public function required_abilities( array $space_ids ): array {
+		$ids = array_values( array_unique( array_filter( array_map( 'absint', $space_ids ) ) ) );
+		if ( array() === $ids ) {
+			return array();
+		}
+
+		global $wpdb;
+		$placeholders = implode( ', ', array_fill( 0, count( $ids ), '%d' ) );
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- placeholders from array_fill( %d ), every id bound; primary key lookup.
+		$rows = (array) $wpdb->get_results( $wpdb->prepare( "SELECT id, required_ability FROM {$wpdb->prefix}bn_spaces WHERE id IN ( {$placeholders} )", ...$ids ), ARRAY_A );
+		// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
+
+		$out = array();
+		foreach ( $rows as $row ) {
+			$out[ (int) $row['id'] ] = (string) ( $row['required_ability'] ?? '' );
+		}
+		return $out;
+	}
+
+	/**
 	 * Update a space.
 	 *
 	 * Only the owner (or a user with manage_options) may update a space.

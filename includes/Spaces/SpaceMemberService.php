@@ -3104,6 +3104,42 @@ class SpaceMemberService {
 	}
 
 	/**
+	 * What a Space offers one viewer as a membership action: one word every surface reads the same way.
+	 *
+	 * The directory card, a card that points into a Space (an event teaser) and the REST payload of such a card all
+	 * ask this, so a rule changes in one place. 'login' (a guest may sign in to join), 'manage' (owner or moderator),
+	 * 'joined', 'pending' (a request is waiting), 'join' (direct), 'request' (needs approval), or 'none' (nothing to
+	 * offer: an archived Space for a guest, a plan or hold that refuses them, an invite-only Space).
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param array<string, mixed>      $space      Space row.
+	 * @param int                       $viewer_id  Viewer (0 = logged out).
+	 * @param array<string, mixed>|null $membership Viewer's membership for this Space (`role`, `status`); null when none.
+	 * @return string
+	 */
+	public function join_state( array $space, int $viewer_id, ?array $membership = null ): string {
+		if ( $viewer_id <= 0 ) {
+			return empty( $space['is_archived'] ) ? 'login' : 'none';
+		}
+		$status = (string) ( $membership['status'] ?? '' );
+		if ( 'active' === $status ) {
+			return in_array( (string) ( $membership['role'] ?? '' ), array( 'moderator', 'owner' ), true ) ? 'manage' : 'joined';
+		}
+		if ( 'pending' === $status ) {
+			return 'pending';
+		}
+		if ( ! $this->can_join( $space, $viewer_id ) ) {
+			return 'none';
+		}
+		$method = \BuddyNext\Spaces\SpaceTypeRegistry::instance()->join_method( (string) ( $space['type'] ?? 'open' ) );
+		if ( 'invite' === $method ) {
+			return 'none';
+		}
+		return 'direct' === $method ? 'join' : 'request';
+	}
+
+	/**
 	 * Build the WP_Error returned when a join/request is denied by the
 	 * buddynext_can_join_space gate.
 	 *

@@ -1487,6 +1487,7 @@ class SearchService {
 		// off `total` below, so the count never reveals them.
 		$listed = count( $items );
 		$items  = $this->drop_hidden_posts( $items, $viewer_id );
+		$items  = $this->drop_unviewable_by_owner( $items, $viewer_id );
 		$items  = $this->drop_missing_members( $items );
 		$items  = $this->drop_gone_objects( $items );
 		// A dropped row is not this viewer's result, so it leaves the total too (a count must not reveal it).
@@ -1735,6 +1736,62 @@ class SearchService {
 		}
 
 		return $kept;
+	}
+
+	/**
+	 * Let the plugin that owns a type narrow a page of its rows to what this viewer may open.
+	 *
+	 * The index stores only public or private, so a partner row indexed private for a Space (a Space members
+	 * event) matches every member of the Space, including one the partner would still refuse (a held or
+	 * suspended member, a plan that lapsed). The owner of the type answers once per type per page, with the
+	 * ids it lets through. The seam can only narrow: an id the page did not hold is never added, and null
+	 * (nobody answered) keeps the page as it is. Dropped rows leave `total` in search() like every other gate.
+	 *
+	 * @param array<int, array<string, mixed>> $items     Result rows.
+	 * @param int                              $viewer_id Viewing user ID (0 = guest).
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function drop_unviewable_by_owner( array $items, int $viewer_id ): array {
+		if ( ! has_filter( 'buddynext_search_viewable_ids' ) ) {
+			return $items;
+		}
+
+		$by_type = array();
+		foreach ( $items as $item ) {
+			$by_type[ (string) ( $item['object_type'] ?? '' ) ][] = (int) ( $item['object_id'] ?? 0 );
+		}
+
+		$allowed = array();
+		foreach ( $by_type as $type => $ids ) {
+			/**
+			 * Narrow a page of one type's search rows to the ids this viewer may open.
+			 *
+			 * Narrow only: Free keeps ids that were on the page and ignores any other. Called once per type per
+			 * page, after the index's own visibility and the post audience gate.
+			 *
+			 * @since 1.3.1
+			 *
+			 * @param int[]|null $viewable  Ids the viewer may open; null = no opinion (the default).
+			 * @param string     $type      Object type of the rows.
+			 * @param int[]      $ids       Ids of that type on this page.
+			 * @param int        $viewer_id Viewer (0 = guest).
+			 */
+			$answer = apply_filters( 'buddynext_search_viewable_ids', null, (string) $type, $ids, $viewer_id );
+			if ( is_array( $answer ) ) {
+				$allowed[ $type ] = array_flip( array_intersect( $ids, array_map( 'intval', $answer ) ) );
+			}
+		}
+		if ( ! $allowed ) {
+			return $items;
+		}
+
+		return array_values(
+			array_filter(
+				$items,
+				static fn( array $item ): bool => ! isset( $allowed[ (string) ( $item['object_type'] ?? '' ) ] )
+					|| isset( $allowed[ (string) $item['object_type'] ][ (int) ( $item['object_id'] ?? 0 ) ] )
+			)
+		);
 	}
 
 	/**

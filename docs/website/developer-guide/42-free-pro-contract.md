@@ -24,7 +24,7 @@ Boot order is fixed and load-bearing: Free boots at `plugins_loaded:15` (firing 
 
 Pro reads existing Free services out of the container by key rather than instantiating Free classes itself. These are the keys Pro depends on; renaming or removing one in Free breaks Pro.
 
-**All 18 of them.** This list is derived from code (every `buddynext_service( '…' )` call and every `$c->get( '…' )` inside a Pro bind closure), not from a manifest field. If you rename a Free container key, every row here is a break.
+**All 19 of them.** This list is derived from code (every `buddynext_service( '…' )` call and every `$c->get( '…' )` inside a Pro bind closure), not from a manifest field. If you rename a Free container key, every row here is a break.
 
 | Key | Free class | Consumed by (Pro) | Purpose |
 |---|---|---|---|
@@ -45,6 +45,7 @@ Pro reads existing Free services out of the container by key rather than instant
 | `reactions` | `Reactions\ReactionService` | `Reactions\CustomReactionsService` | Extend Free's reaction set. |
 | `search` | `Search\SearchService` | `Search\SavedSearchService` | Run a saved search through the live search service. |
 | `spaces` | `Spaces\SpaceService` | `Admin\BroadcastAdmin`, `Admin\MembershipAdmin`, `Search\AdvancedSearchFilters`, `Realtime\RealtimeAssets` | Resolve spaces for targeting, filtering, and realtime channels. |
+| `space_members` | `Spaces\SpaceMemberService` | `Integrations\Eventonomy\EventTeaser`, `Bridges\EventonomyBridge` | Ask a Space's own join state and the viewer's membership for a Space members event teaser (`join_state()`, `membership_map()`). |
 | `webhooks` | `Outbound\OutboundWebhookService` | `Membership\MembershipWebhookListener` | Fire outbound webhooks on membership events. |
 
 Resolve a Free service from a Pro (or addon) class through the container, never with `new`:

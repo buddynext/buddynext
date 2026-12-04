@@ -232,12 +232,21 @@ class EventonomyAccess {
 		}
 		$key = 'spaces:' . $uid;
 		if ( ! isset( self::$ids_memo[ $key ] ) ) {
-			$service = new SpaceService();
-			$ids     = array();
-			foreach ( array_slice( ( new \BuddyNext\Spaces\SpaceMemberService() )->spaces_for_user( $uid ), 0, 500 ) as $space_id ) {
-				$space = $service->get( (int) $space_id );
-				if ( is_array( $space ) && ( '' === (string) ( $space['required_ability'] ?? '' ) || SpaceVisibility::has_member_access( $space, $uid ) ) ) {
-					$ids[] = (int) $space_id;
+			$service   = new SpaceService();
+			$member_of = array_slice( ( new \BuddyNext\Spaces\SpaceMemberService() )->spaces_for_user( $uid ), 0, 500 );
+			// One read sorts the Spaces: a deleted one is not in the answer, a Space with no plan stays without
+			// being loaded, and only a gated one is loaded to ask whether this member still holds the plan.
+			$abilities = $service->required_abilities( $member_of );
+			$gated     = array_keys( array_filter( $abilities, static fn( string $ability ): bool => '' !== $ability ) );
+			$service->prime( $gated );
+			$ids = array();
+			foreach ( $member_of as $space_id ) {
+				$space_id = (int) $space_id;
+				if ( ! isset( $abilities[ $space_id ] ) ) {
+					continue;
+				}
+				if ( '' === $abilities[ $space_id ] || SpaceVisibility::has_member_access( $service->get( $space_id ), $uid ) ) {
+					$ids[] = $space_id;
 				}
 			}
 			self::$ids_memo[ $key ] = $ids;

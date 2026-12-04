@@ -204,6 +204,42 @@ class EventonomyAccessTest extends \WP_UnitTestCase {
 		remove_filter( 'buddynext_can_view_space_content', $gate );
 	}
 
+	public function test_visible_space_ids_reads_a_big_membership_in_a_few_queries(): void {
+		global $wpdb;
+		// 500 plain Spaces (no plan), two gated ones (one the member still holds, one lapsed) and one deleted Space,
+		// so 503 memberships: the 500 newest are listed, and the answer must not cost a read per Space.
+		$mine = $this->space( 'open' );
+		$this->join( $mine, $this->member );
+		$table = $wpdb->prefix . 'bn_spaces';
+		$wpdb->query( "INSERT INTO {$table} (name, slug, type, owner_id, created_at) SELECT CONCAT('Bulk ', seq), CONCAT('bulk-q-', seq), 'open', {$this->owner}, UTC_TIMESTAMP() FROM (SELECT @n := @n + 1 AS seq FROM (SELECT 1 UNION SELECT 2 UNION SELECT 3 UNION SELECT 4 UNION SELECT 5 UNION SELECT 6 UNION SELECT 7 UNION SELECT 8 UNION SELECT 9 UNION SELECT 10) a, (SELECT 1 UNION SELECT 2 UNION SELECT 3 UNION SELECT 4 UNION SELECT 5 UNION SELECT 6 UNION SELECT 7 UNION SELECT 8 UNION SELECT 9 UNION SELECT 10) b, (SELECT 1 UNION SELECT 2 UNION SELECT 3 UNION SELECT 4 UNION SELECT 5) c, (SELECT @n := 0) init) t" ); // phpcs:ignore
+		$bulk = array_map( 'intval', $wpdb->get_col( "SELECT id FROM {$table} WHERE slug LIKE 'bulk-q-%'" ) ); // phpcs:ignore
+		$this->assertCount( 500, $bulk, 'Precondition: 500 bulk Spaces.' );
+		$members = $wpdb->prefix . 'bn_space_members';
+		foreach ( array_chunk( $bulk, 100 ) as $chunk ) {
+			$wpdb->query( "INSERT INTO {$members} (space_id, user_id, role, status, joined_at) VALUES " . implode( ',', array_map( fn( $id ) => "({$id}, {$this->member}, 'member', 'active', '2020-01-01 00:00:00')", $chunk ) ) ); // phpcs:ignore
+		}
+		$held   = $this->space( 'open', 'tier:pro' );
+		$lapsed = $this->space( 'open', 'tier:max' );
+		$gone   = $this->space( 'open' );
+		foreach ( array( $held, $lapsed, $gone ) as $id ) {
+			$this->join( $id, $this->member );
+		}
+		$wpdb->delete( $table, array( 'id' => $gone ) );
+		wp_cache_flush();
+		add_filter( 'buddynext_can_view_space_content', static fn( $ok, $space_id ) => (int) $space_id === $held, 10, 2 );
+
+		get_userdata( $this->member ); // The viewer is always loaded by the request before any list is asked.
+		$before = $wpdb->num_queries;
+		$ids    = $this->access->visible_space_ids( null, $this->member );
+		$spent  = $wpdb->num_queries - $before;
+
+		$this->assertLessThanOrEqual( 5, $spent, 'Memberships, one ability read, one prime: not a read per Space.' );
+		$this->assertContains( $held, $ids, 'The plan still held.' );
+		$this->assertNotContains( $lapsed, $ids, 'The lapsed plan.' );
+		$this->assertNotContains( $gone, $ids, 'The deleted Space.' );
+		$this->assertLessThanOrEqual( 500, count( $ids ), 'The cut stays at 500.' );
+	}
+
 	public function test_a_guest_and_a_held_member_list_no_space_events(): void {
 		$space = $this->space( 'open' );
 		$this->join( $space, $this->member );

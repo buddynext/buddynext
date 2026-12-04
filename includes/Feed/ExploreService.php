@@ -139,7 +139,8 @@ class ExploreService {
 		$cached = wp_cache_get( $cache_key, self::CACHE_GROUP );
 
 		if ( is_array( $cached ) ) {
-			self::prime_card_users( (array) ( $cached['items'] ?? array() ), $viewer );
+			$cached['items'] = $this->fit_partner_cards( (array) ( $cached['items'] ?? array() ), $viewer );
+			self::prime_card_users( (array) $cached['items'], $viewer );
 			return $cached;
 		}
 
@@ -163,9 +164,62 @@ class ExploreService {
 		$result['filter'] = $filter;
 
 		wp_cache_set( $cache_key, $result, self::CACHE_GROUP, self::CACHE_TTL );
-		self::prime_card_users( (array) ( $result['items'] ?? array() ), $viewer );
+		// After the cache write: a partner card is judged for the viewer at read time, so joining a Space or an
+		// edit in the partner shows at once instead of when the cached deck expires.
+		$result['items'] = $this->fit_partner_cards( (array) ( $result['items'] ?? array() ), $viewer );
+		self::prime_card_users( (array) $result['items'], $viewer );
 
 		return $result;
+	}
+
+	/**
+	 * Let each partner own what its cards say to THIS viewer.
+	 *
+	 * A typed card (an event) is stored with a snapshot of the partner's item taken when the card was made. For
+	 * a viewer the partner would not show the item to (an event of a Space they are not in), that snapshot is
+	 * more than they may see, so the partner can swap it for what it allows (a teaser). The same answer feeds the
+	 * REST feed item, so the Explore page and the app agree. Called once per page with every typed card.
+	 *
+	 * @param array<int,array<string,mixed>> $cards  Deck cards.
+	 * @param int                            $viewer Viewer (0 = guest).
+	 * @return array<int,array<string,mixed>>
+	 */
+	private function fit_partner_cards( array $cards, int $viewer ): array {
+		if ( ! has_filter( 'buddynext_explore_deck_posts' ) ) {
+			return $cards;
+		}
+		$types = array_keys( IntegrationActivity::card_types() );
+		$posts = array();
+		foreach ( $cards as $i => $card ) {
+			if ( is_array( $card['post'] ?? null ) && in_array( (string) ( $card['post']['type'] ?? '' ), $types, true ) ) {
+				$posts[ $i ] = $card['post'];
+			}
+		}
+		if ( ! $posts ) {
+			return $cards;
+		}
+
+		/**
+		 * Filter the typed (partner) post rows of an Explore page for the viewer.
+		 *
+		 * Keyed by position in the page; return the same keys. A partner replaces `link_meta` of its own cards with
+		 * what the viewer may see, and leaves a key out to drop a card that should say nothing to this viewer (the
+		 * item is gone). Called once per page, after the deck cache, so it is viewer-fresh.
+		 *
+		 * @since 1.3.1
+		 *
+		 * @param array<int,array<string,mixed>> $posts  Post rows (type is a registered card type).
+		 * @param int                            $viewer Viewer (0 = guest).
+		 */
+		$fitted = (array) apply_filters( 'buddynext_explore_deck_posts', $posts, $viewer );
+		foreach ( $posts as $i => $unused ) {
+			if ( is_array( $fitted[ $i ] ?? null ) ) {
+				$cards[ $i ]['post'] = $fitted[ $i ];
+			} else {
+				unset( $cards[ $i ] );
+			}
+		}
+		return array_values( $cards );
 	}
 
 	/**

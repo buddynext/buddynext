@@ -1,0 +1,53 @@
+<?php
+/**
+ * The one word a Space offers a viewer as a membership action (directory card, event teaser, REST).
+ *
+ * @package BuddyNext\Tests\Spaces
+ */
+
+declare( strict_types=1 );
+
+namespace BuddyNext\Tests\Spaces;
+
+use BuddyNext\Spaces\SpaceMemberService;
+use BuddyNext\Spaces\SpaceService;
+
+/**
+ * @covers \BuddyNext\Spaces\SpaceMemberService::join_state
+ */
+class SpaceJoinStateTest extends \WP_UnitTestCase {
+
+	private function space( string $type, int $owner ): array {
+		$id = (int) ( new SpaceService() )->create(
+			$owner,
+			array(
+				'name' => 'Js ' . wp_generate_password( 5, false, false ),
+				'slug' => 'js-' . strtolower( wp_generate_password( 8, false, false ) ),
+				'type' => $type,
+			)
+		);
+		return (array) ( new SpaceService() )->get( $id );
+	}
+
+	public function test_each_viewer_gets_the_offer_the_space_would_accept(): void {
+		$owner  = self::factory()->user->create();
+		$other  = self::factory()->user->create();
+		$open   = $this->space( 'open', $owner );
+		$closed = $this->space( 'private', $owner );
+		$members = new SpaceMemberService();
+
+		$this->assertSame( 'login', $members->join_state( $open, 0 ) );
+		$this->assertSame( 'join', $members->join_state( $open, $other ) );
+		$this->assertSame( 'request', $members->join_state( $closed, $other ) );
+		$this->assertSame( 'manage', $members->join_state( $open, $owner, array( 'role' => 'owner', 'status' => 'active' ) ) );
+		$this->assertSame( 'joined', $members->join_state( $open, $other, array( 'role' => 'member', 'status' => 'active' ) ) );
+		$this->assertSame( 'pending', $members->join_state( $closed, $other, array( 'role' => 'member', 'status' => 'pending' ) ) );
+
+		$open['is_archived'] = 1;
+		$this->assertSame( 'none', $members->join_state( $open, 0 ), 'An archived Space offers a guest nothing.' );
+		$this->assertSame( 'none', $members->join_state( $open, $other ) );
+
+		add_filter( 'buddynext_can_join_space', '__return_false' );
+		$this->assertSame( 'none', $members->join_state( $closed, $other ), 'A gate that refuses them offers nothing.' );
+	}
+}

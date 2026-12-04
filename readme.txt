@@ -81,6 +81,7 @@ Search follows who is searching, a member's email address is never shown as a na
 * New      - An AI assistant can run member, feed, Space, moderation and community-overview actions through the Abilities API, with the same permissions, privacy and holds as the app.
 * New      - Owners can turn any profile field off, Core fields included, which hides it everywhere and keeps every stored answer.
 * New      - A new post or repost appears at the top of the feed in place, without reloading the page or losing your scroll position.
+* Improve  - A partner can narrow search results per viewer with the buddynext_search_viewable_ids filter, and Explore event cards for a Space show a non-member the title, date and the Space's join button instead of a refusal.
 * Improve  - Album Delete shows only where MediaVerse allows it, and album and Space deletes go through MediaVerse with its own permission and rate-limit rules.
 * Improve  - Load more on the feed prefetches the next page, so the click is near instant.
 * Improve  - All ten shipped languages are fully translated, and each core term uses one word throughout.
@@ -93,6 +94,7 @@ Search follows who is searching, a member's email address is never shown as a na
 * Improve  - Tap targets reach 40px and faint text reads at 4.5:1 in light and dark mode, and toasts wrap long text.
 * Improve  - Get Started tells the owner the truth on a fresh site, and the Community menu lands in the theme's primary location, including on Reign.
 * Improve  - A page builder's theme builder can no longer replace a BuddyNext page.
+* Fix      - A member's Space list for Eventonomy events loads in a few queries however many Spaces they belong to, and a deleted Space no longer counts.
 * Fix      - A member's email address is never shown as their name or handle, and an address no longer finds them in search; existing members are repaired on upgrade.
 * Fix      - The search index follows every name and handle change, and a topic, job, listing or event whose source is gone drops out of results with the total corrected.
 * Fix      - A suspended member is told they are suspended, with the appeal link, instead of being asked to log in, including when messaging or enrolling in a Learnomy course.

@@ -59,6 +59,23 @@ A third-party bridge attaches the same way - hook `buddynext_load_bridges` and w
 | `BuddyXBridge` | BuddyX theme | `'buddyx'` or `'buddyx-pro'` is the active template | always wired | `buddyx_is_full_width_page` (provide) so plugin pages escape the theme's `.container` wrapper |
 | `PwaService` (PWA, not a companion bridge) | none (first-party) | always wired | n/a | Serves the web-app manifest + service worker; opt-out filter `buddynext_pwa_register_sw` |
 
+### Narrowing search rows and Explore cards for the viewer (1.3.1)
+
+A partner item that only some people may open (an Eventonomy event for the members of one Space) is indexed with the visibility BuddyNext understands, `private` plus its `space_id`, so only that Space's members match it. The owner of the type then has the last word per viewer, because a member of the Space can still be held, suspended or off the plan:
+
+```php
+add_filter( 'buddynext_search_viewable_ids', function ( $viewable, string $type, array $ids, int $viewer ) {
+	if ( 'event' !== $type ) {
+		return $viewable; // null = no opinion.
+	}
+	return my_plugin_ids_the_viewer_may_open( $ids, $viewer ); // One read for the whole page.
+}, 10, 4 );
+```
+
+`SearchService::search()` calls it once per type per page after the index and post-audience gates. The answer can only narrow: ids that were not on the page are ignored, and every dropped row also leaves `total`, so results, suggestions and counts agree.
+
+Typed cards are judged for the viewer in the same way. The cached Explore deck holds the partner's snapshot, so `buddynext_explore_deck_posts( array $posts, int $viewer )` runs after the cache, once per page, with every typed card keyed by position. A partner replaces `link_meta` with what the viewer may see (Eventonomy returns a teaser: title, date, the Space and its join state, no RSVP or counts) and leaves a key out to drop a card whose item is gone. The REST feed item filter returns the same shape, so the page and the app agree. The join button of a Space is the shared `parts/space-join-action.php`, fed by `SpaceMemberService::join_state()`.
+
 ### Typed cards on the feed and on Explore
 
 A bridge that publishes a feed activity (`IntegrationActivity::publish()` with its own `$type`) registers that type once, and the feed card and the Explore card both read it:
