@@ -69,12 +69,14 @@ Everyone, the owner included, sees published posts only. With no posts yet, your
 
 Members can write an article for an open Space: the Space gets an **Articles** tab listing its articles, and a **Write for this Space** button for members who may post there. If you want articles on member profiles and in the feed only, turn this off.
 
-Go to **Integration Settings**, open the **WB Member Blog** row and switch **Articles in Spaces** off, then save.
+Go to **Integration Settings**, open the **Articles** card and switch **Articles in Spaces** off, then save.
 
 - The **Articles** tab in Spaces and every **Write for this Space** button are hidden, and the write form ignores a Space link. A bookmarked `/spaces/your-space/blog/` address simply opens the Space.
 - Nothing is deleted. Articles written for an open Space show in the site feed instead; they were already public. Articles written for a private or secret Space stay members-only in that Space.
 - Turning it back on restores the Space for every article. The cards are moved in the background in small batches, so a large site is not slowed down.
 - The switch shows disabled, with the reason, while WB Member Blog is not active or Navigation is off for the row. The **Articles in Spaces** switch follows the **Navigation** switch on the same card as you click: turn Navigation off and it switches off and disables at once, turn Navigation back on and it returns to the choice you had saved. **Settings > Navigation** shows the Space **Articles** tab as off in Integration Settings.
+
+If a Space is deleted, its articles are not deleted: they stay published and their cards move to the site feed.
 
 This switch is site-wide. Each open Space owner can also switch articles off for their own Space.
 

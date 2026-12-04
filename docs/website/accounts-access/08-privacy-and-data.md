@@ -94,6 +94,8 @@ Deleting a member account is a full erasure - there is no "keep my content" opti
 - Your personal profile data, preferences, follows, connections, and blocks are erased.
 - Your posts and comments are permanently deleted along with the account - genuinely removed, not just hidden from view. Once the deletion runs, they are gone.
 
+Messages and uploaded media live in WPMediaVerse, so they are exported and erased by MediaVerse's own privacy tools, not by BuddyNext.
+
 This matches the standard expectation that deleting an account removes the person and their content, rather than keeping it under another name.
 
 ## Good to know

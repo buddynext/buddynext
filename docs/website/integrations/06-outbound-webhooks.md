@@ -77,11 +77,11 @@ If you are wiring this into a popular automation service like Zapier, Make, or n
 
 ### Delivery and retries
 
-A delivery counts as successful when your destination confirms it received the message. If it does not, BuddyNext does not give up at once - it tries the same delivery again a few times, waiting a little longer between each attempt (up to three tries, starting after about five minutes and roughly doubling the wait each time). As soon as one attempt succeeds, the retries stop. If every attempt fails, the delivery is marked as failed.
+A delivery counts as successful when your destination confirms it received the message. If it does not, BuddyNext does not give up at once - it tries the same delivery again up to three more times, waiting about 5, 10 and then 20 minutes between tries. As soon as one attempt succeeds, the retries stop. If every attempt fails, the delivery is marked as failed.
 
 ### What happens to a destination that keeps failing
 
-A destination that keeps failing is switched off on its own. After three failed deliveries in a row, BuddyNext deactivates it and stops sending new events there, so it is not wasting time on an address that is no longer answering. Its status in the table changes from **Active** to **Disabled**.
+A destination that keeps failing is switched off on its own. After three failed delivery attempts in a row (retries count as attempts), BuddyNext deactivates it and stops sending new events there, so it is not wasting time on an address that is no longer answering. Its status in the table changes from **Active** to **Disabled**.
 
 > **Note:** You are told when this happens: BuddyNext emails the site administrator (the address under Settings > General) naming the destination, and a developer can show a dashboard notice from the `buddynext_webhook_auto_disabled` hook. To bring a switched-off destination back, fix the receiving address, then select **Re-enable** on its row. A developer can also re-enable it through the REST API.
 
@@ -118,7 +118,7 @@ The top of the Webhooks screen also has an **Inbound access webhook (always acti
 | Signing secret | The private key used to secure each message. Created for you; the screen does not display it. | Created for you |
 | Number of destinations | How many destinations you can add, counting switched-off ones. | 1 on the free plan |
 | Retry attempts | How many times a failed delivery is retried before it is given up. | 3, with a growing wait between tries |
-| Auto-switch-off threshold | Failures in a row before a destination is switched off. | 3 |
+| Auto-switch-off threshold | Failed delivery attempts in a row (retries count) before a destination is switched off. | 3 |
 | Create an account for a new buyer | Lets a signed request for an email address with no account create the member, then emails them a set-password link. | Off |
 | Allow role changes from outside | Lets a signed request set a member to community admin, moderator or member. Off unless you need it: it is the most powerful thing the connection can do. | Off |
 
