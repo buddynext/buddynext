@@ -75,6 +75,8 @@ These companion plugins extend specific BuddyNext features. They are all optiona
 
 BuddyNext and BuddyNext Pro are fully translated into ten languages: German, Spanish, French, Italian, Japanese, Korean, Dutch, Brazilian Portuguese, Russian and Simplified Chinese. Set your language under **Settings > General > Site Language** (or a member's own language on their WordPress profile) and the screens, emails and notices follow it, the same word for the same thing throughout. For any other language, add a translation with a plugin such as Loco Translate.
 
+![The Site Language setting on the WordPress Settings > General screen](../images/admin-site-language.webp)
+
 ## Good to know
 
 - **Order matters.** Install and activate the free plugin first, then Pro, then any companions. Pro requires the free plugin to be active.

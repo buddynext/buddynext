@@ -18,7 +18,11 @@ The result is fewer public disputes, fewer angry direct messages, and a membersh
 
 A member submits an appeal against a specific suspension and waits for a moderator's decision.
 
-1. **Open the appeal.** A suspended member opens their account status page (the link in the suspension email and notification) and finds **Appeal this decision**, tied to the suspension they want to dispute.
+1. **Open the appeal.** A suspended member opens their account status page (the link in the suspension email and notification) and finds **Appeal this decision**, tied to the suspension they want to dispute. A banner on every community page also links there: "Your account is suspended. You can read the community, but you cannot post or react until it is lifted. See why and appeal."
+
+![The banner a suspended member sees on the community pages, with the See why and appeal link](../images/member-suspended-banner.webp)
+
+![The account status page showing the reason, the dates and the Appeal this decision form](../images/member-account-status-suspended.webp)
 2. **Explain the case.** The member writes a message making their case - why they believe the suspension was applied in error, or what has changed.
 3. **Submit.** The appeal is recorded with a pending status. The member is told it was received, and the site's administrators are notified that a new appeal is waiting. A member can have only one open appeal per suspension.
 4. **Wait for the decision.** The member cannot post while suspended, but the appeal itself is unaffected by the suspension. They are notified once a moderator approves or denies it.

@@ -128,6 +128,8 @@ These are engine-level upgrades. Activating MediaVerse Pro lights them up inside
 
 - **Pending review is shown.** A photo, video or file that is held for moderation shows a **Pending review** label to its owner and to moderators, in the feed, on the post page, on profile and Space Media tabs, in the lightbox, on Explore and in direct messages. Everyone else sees nothing until it is approved. A file sent in an open message thread shows the label after a reload.
 
+![A photo held for review on its post page, with the Pending review label on the photo](../images/media-pending-review.webp)
+
 ## Related
 
 - [Integrations Overview](01-overview.md) - how every companion plugin connects.

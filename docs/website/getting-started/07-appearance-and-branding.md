@@ -44,6 +44,8 @@ Under **Settings > General**, the **Community menu** section decides how members
 
 The last two apply only while **Community navigation** is on. To rename, reorder or hide individual menu items, use **Settings > Navigation**.
 
+![The Community menu section of BuddyNext Settings > General with its three switches](../images/admin-community-menu.webp)
+
 ## Layout (page width)
 
 Under **Settings > Appearance > Layout** you choose how wide the community pages are on desktop:

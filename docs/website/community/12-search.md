@@ -33,6 +33,14 @@ Above the results, type tabs let you narrow to a single kind of result:
 - Hashtags
 - Media
 
+A site that runs Jetonomy, Eventonomy, Career Board or Listora adds a tab for each one (Discussions, Events, Jobs, Listings). Every tab shows its count, so you can see where the matches are before you open one.
+
+![Search results for a member, with a count on every type tab](../images/search-tabs-member.webp)
+
+A visitor who is not logged in sees the same tabs and counts, limited to what is public.
+
+![The same search for a visitor who is not logged in](../images/search-tabs-guest.webp)
+
 Selecting a tab shows only that section, which is faster when you already know what you are looking for.
 
 ### Sort and date controls
