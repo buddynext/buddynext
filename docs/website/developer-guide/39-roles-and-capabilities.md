@@ -64,7 +64,7 @@ There are **two** lists in code and they are not the same list. Know which one y
 
 Enforcement is the list that matters for `buddynext_can()`. The Roles tab only decides whether an owner gets a control for it.
 
-Capabilities are permission keys, not WordPress abilities. Since 1.3.1 BuddyNext registers only executable abilities with the WordPress Abilities API (for example `buddynext-members/get-profile`), each one running the matching REST route as the current user; extensions add theirs on the `buddynext_register_abilities` action. The `buddynext_abilities` filter is deprecated and no longer read.
+Capabilities are permission keys, not WordPress abilities. Since 1.3.1 BuddyNext registers only executable abilities with the WordPress Abilities API (for example `buddynext-members/get-profile`), each one running the matching REST route as the current user; extensions add theirs on the `buddynext_register_abilities` action. The full list, with inputs, outputs and who may run each, is on the Abilities API page (24b-abilities-api). The `buddynext_abilities` filter is deprecated and no longer read.
 
 The role map holds 28 generic capabilities:
 

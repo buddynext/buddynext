@@ -1,0 +1,208 @@
+# Abilities API
+
+**Free + Pro** - the Free plugin registers the community abilities; BuddyNext Pro adds the Membership ones. Both need WordPress 6.9 or newer, where the Abilities API is part of core. On older WordPress nothing is registered and nothing breaks.
+
+An ability is a named action that an assistant, an automation or another plugin can discover and run: "read my home feed", "approve this join request", "suspend this member". Each one has a label, a plain description, an input schema, an output schema and a permission check, all readable from a REST endpoint. BuddyNext registers 54 abilities (47 in Free, 7 in Pro), grouped into seven categories.
+
+This is different from the permission keys on the Roles screen (`buddynext-feed/create-post` and the like). Those say who is allowed to do something and are edited by the site owner; they are not abilities. An ability is something you can run.
+
+## Contract
+
+| Fact | Detail |
+|---|---|
+| Names | `buddynext-<domain>/<outcome>`, for example `buddynext-spaces/join-space`. |
+| Categories | `buddynext-feed`, `buddynext-notifications`, `buddynext-members`, `buddynext-spaces`, `buddynext-moderation`, `buddynext-community` (Free) and `buddynext-membership` (Pro). |
+| Discovery | `GET /wp-json/wp-abilities/v1/abilities` lists them, `GET /wp-json/wp-abilities/v1/abilities/{name}` describes one, `GET /wp-json/wp-abilities/v1/categories` lists the categories. Every BuddyNext ability is exposed to REST (`show_in_rest`). |
+| Running | `/wp-json/wp-abilities/v1/abilities/{name}/run`. The HTTP verb follows the ability's annotations: `GET` for read-only abilities, `DELETE` for destructive and idempotent ones, `POST` for the rest. |
+| Authentication | The same as the rest of WordPress REST: the browser cookie with an `X-WP-Nonce` header, or an Application Password over HTTP Basic auth. An assistant acts as the member whose credentials it holds. |
+| Backed by | The BuddyNext REST route that already does the job (the last column of the tables below). |
+
+## One answer, whichever door
+
+An ability never has its own copy of a rule. Running one dispatches the matching REST route inside WordPress, as the signed-in user, so the route's argument checks, its permission check and every gate that sits in front of the REST API all apply unchanged: the private-community gate, a membership hold, a suspension, a hidden Space, the member-visibility rules that hide blocked, suspended or opted-out members. The consequence is the parity rule:
+
+> An ability gives each viewer exactly the REST answer. For a guest, a member and a blocked member, running the ability and calling the route return the same data or the same refusal, with the same error code and status.
+
+So an assistant can never read more than the member could read in the app, and never write what the member could not write. A refusal comes back as the route's own error (`code`, `message`, `data.status`), including the suspended-member refusal with its `appeal_url`. The permission check that `wp-abilities/v1` runs before execution uses the route's own permission callback and fails closed: if the route cannot be matched, the ability is refused.
+
+## Call one
+
+Discover what a client may run:
+
+```bash
+curl -s -u "ada:APP-PASSWORD-HERE" \
+  "https://example.com/wp-json/wp-abilities/v1/abilities?category=buddynext-spaces"
+```
+
+Run a read-only ability with `GET`, passing each input property as `input[name]=value` in the query string:
+
+```bash
+curl -s -u "ada:APP-PASSWORD-HERE" -G \
+  "https://example.com/wp-json/wp-abilities/v1/abilities/buddynext-spaces/list-spaces/run" \
+  --data-urlencode 'input[search]=design' --data-urlencode 'input[per_page]=5'
+```
+
+Run a write ability with `POST`, passing the input inside an `input` key of the JSON body:
+
+```bash
+curl -s -u "ada:APP-PASSWORD-HERE" -X POST \
+  "https://example.com/wp-json/wp-abilities/v1/abilities/buddynext-spaces/join-space/run" \
+  -H 'Content-Type: application/json' \
+  -d '{"input":{"id":12}}'
+```
+
+A destructive, idempotent ability such as `buddynext-feed/delete-post` is run with `DELETE` and the input in the `input[name]=value` query parameters. An ability with no required input may be run with no `input` at all.
+
+The input is validated against the ability's schema before anything runs (unknown properties are refused), and a failure answers `400` with the validation message. An ability that the current user may not run answers `403`.
+
+### Lists
+
+A list ability returns `{ "items": [...], "total": N }`, or `{ "items": [...], "next_cursor": "..." }` for cursor-paged lists. Pass `next_cursor` back as `cursor` for the next page. `total` is present when the route reports one.
+
+### Assistants and MCP clients
+
+Any client that can read `/wp-abilities/v1` can list and run these abilities: a script, a WordPress plugin calling `wp_get_ability( 'buddynext-spaces/join-space' )->execute( array( 'id' => 12 ) )` (which runs as the current user), or an assistant bridge that exposes WordPress abilities as tools. BuddyNext does not ship a Model Context Protocol server and does not mark its abilities for one; connecting an MCP client is the job of the bridge you install, which decides which abilities to publish.
+
+## The abilities
+
+`*` marks a required input. The Verb column is the HTTP verb that runs the ability on `/wp-abilities/v1`. "Backing route" is relative to `/wp-json/buddynext/v1` (the Pro ones are written in full).
+
+### Feed (Free)
+
+Category `buddynext-feed`.
+
+| Ability | Verb | Input (`*` required) | Returns | Who may run it | Backing route |
+|---|---|---|---|---|---|
+| `buddynext-feed/get-home-feed` | GET | `filter`, `per_page`, `cursor` | `items`, `next_cursor` | Any signed-in member. | GET `/feed/home` |
+| `buddynext-feed/create-post` | POST | `content`*, `space_id`, `privacy`, `members_only` | `id`, `user_id`, `type`, `content`, `privacy`, `status`, `comment_count`, `created_at` | A signed-in member who may post (a Space post needs the Space post permission); posting rules apply. | POST `/posts` |
+| `buddynext-feed/update-post` | POST | `id`*, `content`, `privacy`, `members_only` | `id`, `user_id`, `type`, `content`, `privacy`, `status`, `comment_count`, `created_at` | The post author. | PUT `/posts/{id}` |
+| `buddynext-feed/delete-post` | DELETE | `id`* | `deleted` | The post author, a site administrator, a moderator of the post's Space, or a member granted "Delete anyone's post". | DELETE `/posts/{id}` |
+| `buddynext-feed/list-comments` | GET | `object_type`*, `object_id`*, `per_page`, `page` | `items`, `total` | Anyone who may read the post. | GET `/comments` |
+| `buddynext-feed/add-comment` | POST | `object_type`*, `object_id`*, `content`*, `parent_id` | `id`, `user_id`, `object_type`, `object_id`, `content`, `author_name`, `created_at` | A signed-in member who may comment. | POST `/comments` |
+| `buddynext-feed/delete-comment` | DELETE | `id`* | `deleted` | The comment author, or a moderator who may remove it. | DELETE `/comments/{id}` |
+| `buddynext-feed/toggle-reaction` | POST | `object_type`*, `object_id`*, `emoji` | `has_reacted`, `emoji`, `count` | A signed-in member, with Reactions on. | POST `/reactions/toggle` |
+| `buddynext-feed/bookmark-post` | POST | `id`* | `bookmarked` | A signed-in member, with Bookmarks on. | POST `/posts/{id}/bookmark` |
+| `buddynext-feed/remove-bookmark` | POST | `id`* | `bookmarked` | A signed-in member. | DELETE `/posts/{id}/bookmark` |
+| `buddynext-feed/list-bookmarks` | GET | `expand`, `per_page`, `page` | `ids`, `items` | A signed-in member. | GET `/me/bookmarks` |
+
+### Notifications (Free)
+
+Category `buddynext-notifications`.
+
+| Ability | Verb | Input (`*` required) | Returns | Who may run it | Backing route |
+|---|---|---|---|---|---|
+| `buddynext-notifications/list-notifications` | GET | `filter`, `per_page`, `cursor` | `items`, `next_cursor` | A signed-in member (their own). | GET `/me/notifications` |
+| `buddynext-notifications/get-unread-count` | GET | none | `count`, `by_tab` | A signed-in member (their own). | GET `/me/notifications/unread-count` |
+| `buddynext-notifications/mark-notification-read` | POST | `id`* | `read` | A signed-in member (their own). | POST `/me/notifications/{id}/read` |
+| `buddynext-notifications/mark-all-notifications-read` | POST | none | `read` | A signed-in member (their own). | POST `/me/notifications/read-all` |
+
+### Members (Free)
+
+Category `buddynext-members`.
+
+| Ability | Verb | Input (`*` required) | Returns | Who may run it | Backing route |
+|---|---|---|---|---|---|
+| `buddynext-members/get-profile` | GET | `id`* | `user_id`, `display_name`, `avatar_url`, `follower_count`, `following_count`, `post_count`, `is_self`, `is_following` | Anyone the profile is visible to. | GET `/users/{id}/profile` |
+| `buddynext-members/search-members` | GET | `search`, `sort`, `per_page`, `cursor` | `items`, `next_cursor`, `total` | Anyone who may open the directory. | GET `/members` |
+| `buddynext-members/update-my-profile` | POST | `display_name` | `saved`, `errors`, `profile` | A signed-in member (their own profile). | PUT `/me/profile` |
+| `buddynext-members/follow-member` | POST | `id`* | `following`, `pending` | A signed-in member. | POST `/users/{id}/follow` |
+| `buddynext-members/unfollow-member` | POST | `id`* | `following` | A signed-in member. | DELETE `/users/{id}/follow` |
+| `buddynext-members/send-connection-request` | POST | `id`*, `note` | `status` | A signed-in member who may connect. | POST `/users/{id}/connect` |
+| `buddynext-members/accept-connection-request` | POST | `id`* | `status` | The member who received the request. | POST `/users/{id}/connect/accept` |
+| `buddynext-members/decline-connection-request` | POST | `id`* | `status` | The member who received the request. | POST `/users/{id}/connect/decline` |
+| `buddynext-members/list-my-connections` | GET | `per_page`, `cursor` | `ids`, `total`, `next_cursor` | A signed-in member. | GET `/me/connections` |
+| `buddynext-members/block-member` | DELETE | `id`* | `blocked` | A signed-in member. | POST `/users/{id}/block` |
+| `buddynext-members/mute-member` | POST | `id`* | `muted` | A signed-in member. | POST `/users/{id}/mute` |
+
+### Spaces (Free)
+
+Category `buddynext-spaces`.
+
+| Ability | Verb | Input (`*` required) | Returns | Who may run it | Backing route |
+|---|---|---|---|---|---|
+| `buddynext-spaces/list-spaces` | GET | `search`, `type`, `orderby`, `per_page`, `page` | `items`, `total`, `total_pages`, `page` | Anyone the Spaces directory is open to. | GET `/spaces` |
+| `buddynext-spaces/list-my-spaces` | GET | `search`, `type`, `orderby`, `per_page`, `page` | `items`, `total`, `total_pages`, `page` | A signed-in member. | GET `/spaces` |
+| `buddynext-spaces/get-space` | GET | `id`* | `id`, `name`, `slug`, `description`, `type`, `member_count`, `join_method`, `membership_status` | Anyone who may see the Space. | GET `/spaces/{id}` |
+| `buddynext-spaces/join-space` | POST | `id`* | `joined`, `requested`, `message` | A signed-in member who may join. | POST `/spaces/{id}/join` |
+| `buddynext-spaces/leave-space` | POST | `id`* | `left` | A member of the Space (not its owner). | POST `/spaces/{id}/leave` |
+| `buddynext-spaces/list-space-members` | GET | `id`*, `search`, `role`, `per_page`, `cursor` | `items`, `total` | Anyone who may see the Space. | GET `/spaces/{id}/members` |
+| `buddynext-spaces/list-join-requests` | GET | `id`*, `per_page`, `page` | `items`, `total` | The Space owner or a Space moderator. | GET `/spaces/{id}/pending-requests` |
+| `buddynext-spaces/approve-join-request` | POST | `id`*, `user_id`* | `approved` | The Space owner or a Space moderator. | POST `/spaces/{id}/members/{user_id}/approve` |
+| `buddynext-spaces/decline-join-request` | POST | `id`*, `user_id`* | `declined` | The Space owner or a Space moderator. | POST `/spaces/{id}/members/{user_id}/decline` |
+| `buddynext-spaces/ban-member` | POST | `id`*, `user_id`*, `reason` | `banned`, `space_id`, `user_id` | The Space owner, a Space moderator, or a site moderator. | POST `/spaces/{id}/bans` |
+| `buddynext-spaces/unban-member` | POST | `id`*, `user_id`* | `banned`, `space_id`, `user_id` | The Space owner, a Space moderator, or a site moderator. | DELETE `/spaces/{id}/bans/{user_id}` |
+| `buddynext-spaces/change-member-role` | POST | `id`*, `user_id`*, `role`* | `role` | Whoever may change roles in that Space. | PUT `/spaces/{id}/members/{user_id}/role` |
+
+### Moderation (Free)
+
+Category `buddynext-moderation`.
+
+| Ability | Verb | Input (`*` required) | Returns | Who may run it | Backing route |
+|---|---|---|---|---|---|
+| `buddynext-moderation/list-reports` | GET | `space_id`, `object_type`, `reason`, `per_page`, `page` | `items`, `total` | A moderator (review-queue permission). | GET `/reports/queue` |
+| `buddynext-moderation/dismiss-report` | POST | `id`* | `dismissed` | A moderator with access to that report. | POST `/reports/{id}/dismiss` |
+| `buddynext-moderation/remove-reported-content` | POST | `id`* | `removed` | A moderator with access to that report. | POST `/reports/{id}/remove` |
+| `buddynext-moderation/suspend-member` | POST | `id`*, `reason`, `reason_code`, `note`, `duration_days`, `hide_posts` | `suspension_id` | A moderator. | POST `/users/{id}/suspend` |
+| `buddynext-moderation/lift-suspension` | POST | `id`* | `suspended` | A moderator. | DELETE `/users/{id}/suspend` |
+| `buddynext-moderation/list-appeals` | GET | `per_page`, `page` | `items`, `total` | A site administrator. | GET `/appeals` |
+| `buddynext-moderation/approve-appeal` | POST | `id`*, `note` | `appeal_id`, `decision` | A site administrator. | POST `/appeals/{id}/approve` |
+| `buddynext-moderation/deny-appeal` | POST | `id`*, `note` | `appeal_id`, `decision` | A site administrator. | POST `/appeals/{id}/deny` |
+
+### Community overview (Free)
+
+Category `buddynext-community`.
+
+| Ability | Verb | Input (`*` required) | Returns | Who may run it | Backing route |
+|---|---|---|---|---|---|
+| `buddynext-community/get-overview` | GET | none | `members_total`, `members_new_today`, `active_spaces`, `posts_today`, `posts_yesterday`, `posts_pct`, `open_reports`, `urgent_reports`, `pending_joins` | A moderator or community admin (the Community Admin panel gate). | GET `/community-admin/overview` |
+
+### Membership (Pro)
+
+Category `buddynext-membership`.
+
+| Ability | Verb | Input (`*` required) | Returns | Who may run it | Backing route |
+|---|---|---|---|---|---|
+| `buddynext-membership/list-plans` | GET | none | `items`, `total` | Anyone the plans route is open to. | GET `/buddynext-pro/v1/membership/plans` |
+| `buddynext-membership/list-my-subscriptions` | GET | none | `items`, `total` | A signed-in member (their own). | GET `/buddynext-pro/v1/me/subscriptions` |
+| `buddynext-membership/list-my-invoices` | GET | `per_page`, `cursor` | `items`, `next_cursor`, `total` | A signed-in member (their own). | GET `/buddynext-pro/v1/me/invoices` |
+| `buddynext-membership/list-member-subscriptions` | GET | `id`* | `items`, `total` | A site administrator. | GET `/buddynext-pro/v1/users/{id}/subscriptions` |
+| `buddynext-membership/grant-plan` | POST | `id`*, `tier_id`*, `expires_at` | `id` | A site administrator. | POST `/buddynext-pro/v1/users/{id}/subscriptions` |
+| `buddynext-membership/cancel-member-subscription` | POST | `id`*, `sub_id`* | `cancelled` | A site administrator. | POST `/buddynext-pro/v1/users/{id}/subscriptions/{sub_id}/cancel` |
+| `buddynext-membership/get-overview` | GET | none | `plans`, `paying_members`, `mrr`, `received_last_30_days` | A moderator or community admin (the Community Admin panel gate). | GET `/buddynext-pro/v1/membership/overview` |
+
+## Annotations
+
+Each ability declares three annotations that a client can use to decide whether to ask first: `readonly` (it only reads), `destructive` (it removes or overwrites data) and `idempotent` (repeating it changes nothing more). The destructive abilities are `delete-post`, `delete-comment`, `block-member`, `ban-member`, `remove-reported-content`, `suspend-member` and `cancel-member-subscription`. A client should confirm with the member before running one.
+
+## Add your own
+
+Register categories and abilities on the `buddynext_register_abilities` action. The action receives the shared `BuddyNext\Abilities\Registry`; Free and Pro both fill it the same way.
+
+```php
+add_action( 'buddynext_register_abilities', function ( \BuddyNext\Abilities\Registry $registry ) {
+	$registry->add_category( 'my-addon', __( 'My add-on', 'my-addon' ), __( 'What it does.', 'my-addon' ) );
+
+	$registry->add(
+		'my-addon/get-space',
+		array(
+			'label'         => __( 'Read a Space', 'my-addon' ),
+			'description'   => __( 'Returns one Space as the current user may see it.', 'my-addon' ),
+			'category'      => 'my-addon',
+			'input_schema'  => \BuddyNext\Abilities\Registry::input( array( 'id' => array( 'type' => 'integer' ) ), array( 'id' ) ),
+			'output_schema' => \BuddyNext\Abilities\Registry::output( array( 'name' => array( 'type' => 'string' ) ) ),
+			'readonly'      => true,
+			'rest'          => array( 'GET', '/buddynext/v1/spaces/{id}' ),
+		)
+	);
+} );
+```
+
+The `rest` pair names the route to run. Each `{key}` in the path is filled from the input and the remaining input goes as query (`GET`, `DELETE`) or body parameters. Optional keys: `fixed` (route parameters always sent, for example `mine => 1`), `list` (the route answers a bare list; the ability returns `{ items, total }`), `destructive` and `idempotent`. Back an ability with a route so the parity rule holds for it too.
+
+The old `buddynext_abilities` filter is deprecated since 1.3.1 and no longer read. The 28 permission "adverts" it used to register (abilities that did nothing when run) are gone.
+
+## Notes
+
+- Abilities need an authenticated request to do anything for a member. A guest request can run only what the route itself allows guests to do.
+- Membership abilities appear only while BuddyNext Pro is active. The write ones (grant, cancel) and the overview are for site administrators.
+- The output schemas describe the fields a client can rely on; a route may return more.
