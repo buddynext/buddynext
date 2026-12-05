@@ -87,6 +87,10 @@ test.describe('feed / poll', () => {
 
             const inputs = page.locator(pollOptionInput);
             for (let i = 0; i < opts.length; i++) {
+                // The panel opens with two rows; a member adds each further row with "Add option".
+                if (!(await inputs.nth(i).isVisible())) {
+                    await page.locator('.bn-composer__poll-add').first().click();
+                }
                 await inputs.nth(i).fill(opts[i]);
             }
 
@@ -159,6 +163,10 @@ test.describe('feed / poll', () => {
 
             const inputs = page.locator(pollOptionInput);
             for (let i = 0; i < opts.length; i++) {
+                // The panel opens with two rows; a member adds each further row with "Add option".
+                if (!(await inputs.nth(i).isVisible())) {
+                    await page.locator('.bn-composer__poll-add').first().click();
+                }
                 await inputs.nth(i).fill(opts[i]);
             }
 

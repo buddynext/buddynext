@@ -240,6 +240,21 @@ class PostService {
 	private const MEMBER_LINK_META_KEYS = array( 'title', 'description', 'thumbnail', 'thumb_w', 'thumb_h' );
 
 	/**
+	 * Card types only an integration publishes: the fixed set plus every registered
+	 * integration card type, less `media` and `document`, which members make too.
+	 *
+	 * @return string[]
+	 */
+	private static function partner_card_types(): array {
+		return array_values(
+			array_diff(
+				array_merge( self::PARTNER_CARD_TYPES, array_keys( IntegrationActivity::card_types() ) ),
+				array( 'media', 'document' )
+			)
+		);
+	}
+
+	/**
 	 * Reduce a member's post to what a member may write.
 	 *
 	 * A partner card is trusted by every reader that pairs it with partner
@@ -253,11 +268,7 @@ class PostService {
 	 * @return array<string, mixed>|WP_Error The fields to save, or an error.
 	 */
 	private static function member_post_data( string $type, array $data ): array|WP_Error {
-		$partner_types = array_diff(
-			array_merge( self::PARTNER_CARD_TYPES, array_keys( IntegrationActivity::card_types() ) ),
-			array( 'media', 'document' )
-		);
-		if ( in_array( $type, $partner_types, true ) ) {
+		if ( in_array( $type, self::partner_card_types(), true ) ) {
 			return new WP_Error(
 				'partner_card_type',
 				__( 'This kind of post is published by its own plugin and cannot be created here.', 'buddynext' ),
@@ -1382,12 +1393,17 @@ class PostService {
 	 * The author's queue: posts waiting for their publish time, and drafts taken out of that
 	 * queue (cancelled by the author or an admin, or abandoned after failed publishes). Nothing
 	 * else shows a draft to its author, so without these a cancelled post is hidden from them.
-	 * A card a media source withdrew is also 'draft' but is not the author's to manage.
+	 * A card a media source withdrew is also 'draft' but is not the author's to manage, and
+	 * neither is an integration card a partner unpublished (a discussion taken down, say).
 	 *
 	 * @return string SQL condition on bn_posts for one placeholder (user id).
 	 */
 	private function queue_condition(): string {
+		// sanitize_key() leaves only [a-z0-9_-], so the list is safe inside the fragment and adds no placeholder.
+		$partner = "'" . implode( "','", array_filter( array_map( 'sanitize_key', self::partner_card_types() ) ) ) . "'";
+
 		return "user_id = %d AND ( status = 'scheduled' OR ( status = 'draft' AND scheduled_at IS NULL
+			AND type NOT IN ( {$partner} )
 			AND JSON_EXTRACT( IF( JSON_VALID( link_meta ), link_meta, '{}' ), '$.media_withdrawn' ) IS NULL ) )";
 	}
 

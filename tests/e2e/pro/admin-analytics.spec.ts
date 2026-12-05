@@ -152,22 +152,23 @@ test.describe('J-977 per-member engagement', () => {
             // Idempotent: a prior interrupted run may have left this member's own
             // ping events behind, which would otherwise be counted TWICE against
             // an expected total computed from the seed loop alone.
-            $wpdb->delete( $wpdb->prefix . 'bn_analytics_events', array( 'actor_id' => ${memberId}, 'event_type' => 'e2e.engagement.ping' ) );
+            // Top members counts only AnalyticsService::ACTIVE_EVENTS, so the seed is a real active type.
+            $wpdb->delete( $wpdb->prefix . 'bn_analytics_events', array( 'actor_id' => ${memberId}, 'event_type' => 'reaction.added' ) );
             $current_max = 0;
             $rows = ( new \\BuddyNextPro\\Analytics\\AnalyticsService() )->top_members( 1 );
             if ( ! empty( $rows ) ) { $current_max = (int) $rows[0]['event_count']; }
             $target = $current_max + 25;
             for ( $i = 0; $i < $target; $i++ ) {
-                \\BuddyNextPro\\Analytics\\AnalyticsCollector::record( 'e2e.engagement.ping', ${memberId}, null, null, array() );
+                \\BuddyNextPro\\Analytics\\AnalyticsCollector::record( 'reaction.added', ${memberId}, null, null, array() );
             }
             wp_cache_flush();
-            // The admin card's row total is this member's REAL, total event count
-            // (GROUP BY actor_id, every event_type) - not just the ${'e2e.engagement.ping'}
-            // rows this fixture added. A brand-new member normally has none of its
+            // The admin card's row total is this member's REAL count of active events
+            // (GROUP BY actor_id over ACTIVE_EVENTS) - not just the reaction rows this
+            // fixture added. A brand-new member normally has none of its
             // own, but asserting the loop count directly assumes that rather than
             // verifying it; reading it back is the same one query the admin page
             // itself runs, so the assertion cannot drift from server truth.
-            $actual = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}bn_analytics_events WHERE actor_id = %d", ${memberId} ) );
+            $actual = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}bn_analytics_events WHERE actor_id = %d AND event_type IN ('" . implode( "','", \\BuddyNextPro\\Analytics\\AnalyticsService::ACTIVE_EVENTS ) . "')", ${memberId} ) );
             echo wp_json_encode( array(
                 'target'        => $target,
                 // Same formatter the admin table itself uses (number_format_i18n),
@@ -189,7 +190,7 @@ test.describe('J-977 per-member engagement', () => {
         }
         await php(`
             global $wpdb;
-            $wpdb->delete( $wpdb->prefix . 'bn_analytics_events', array( 'actor_id' => ${memberId}, 'event_type' => 'e2e.engagement.ping' ) );
+            $wpdb->delete( $wpdb->prefix . 'bn_analytics_events', array( 'actor_id' => ${memberId}, 'event_type' => 'reaction.added' ) );
             wp_cache_flush();
         `);
     });

@@ -12,6 +12,7 @@ import {
 
 type BookmarkIds = { ids: number[] };
 type PostRow = {
+    id?: number;
     content?: string;
     shared_post_id?: number | null;
     share_count?: number;
@@ -171,8 +172,13 @@ test.describe('feed / bookmarks + share', () => {
 
             // EFFECT: the reshare is a stored post that points at the original and carries my quote.
             expect(shareRes.status(), 'POST /posts/{id}/share').toBe(200);
-            const reshareId = Number(((await shareRes.json()) as { post_id?: number }).post_id ?? 0);
-            expect(reshareId, 'share response names the reshare post').toBeGreaterThan(0);
+            // The card refreshes right after the share, which can drop the response body from the
+            // browser; the server is read for the reshare instead (my newest post pointing at the original).
+            const home = await restGet<{ items?: PostRow[] }>(page.request, myNonce, '/feed/home');
+            const reshareId = Number(
+                (home.body.items ?? []).find((p) => Number(p.shared_post_id) === origId)?.id ?? 0
+            );
+            expect(reshareId, 'my home feed holds the reshare of the original').toBeGreaterThan(0);
             const stored = await restGet<PostRow>(page.request, myNonce, `/posts/${reshareId}`);
             expect(stored.status, 'GET the reshare post').toBe(200);
             expect(Number(stored.body.shared_post_id), 'reshare points at the original').toBe(origId);

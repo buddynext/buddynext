@@ -80,4 +80,24 @@ class QueuedDraftsTest extends \WP_UnitTestCase {
 		$this->assertSame( 2, $service->user_scheduled_count( $author ) );
 		$this->assertSame( 1, $service->user_scheduled_count( $other ), "the other member's own draft is theirs to see" );
 	}
+
+	/**
+	 * An integration card a partner unpublished is a 'draft' too, but not the author's to
+	 * manage: it stays off their Scheduled tab and out of its count.
+	 *
+	 * @return void
+	 */
+	public function test_an_unpublished_integration_card_is_not_in_the_queue(): void {
+		global $wpdb;
+		$author  = self::factory()->user->create();
+		$service = new PostService();
+
+		$queued = $this->post( $author, 'scheduled' );
+		$card   = $this->post( $author, 'draft' );
+		$wpdb->update( $wpdb->prefix . 'bn_posts', array( 'type' => 'discussion' ), array( 'id' => $card ) );
+
+		$ids = array_map( 'intval', array_column( $service->user_scheduled_posts( $author, 20 )['items'], 'id' ) );
+		$this->assertSame( array( $queued ), $ids );
+		$this->assertSame( 1, $service->user_scheduled_count( $author ) );
+	}
 }

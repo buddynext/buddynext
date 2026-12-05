@@ -1,5 +1,6 @@
 import { test, expect } from '../_fixtures/auth.fixture';
 import { wp } from '../_fixtures/wp';
+import { softSkip } from '../_fixtures/precondition';
 
 /**
  * J-63 AI moderation toggle (Pro).
@@ -51,7 +52,7 @@ test.describe('pro / ai moderation', () => {
         ]).catch(() => undefined);
     });
 
-    test('AI moderation toggle visible in settings', async ({ authenticatedPage: page }) => {
+    test('AI moderation toggle visible in settings', async ({ authenticatedPage: page }, testInfo) => {
         const OPTION = 'buddynextpro_ai_mod_scan_posts_enabled';
         const readOption = async (): Promise<boolean> =>
             (await wp(['eval', `echo get_option( '${OPTION}', false ) ? '1' : '0';`])).trim() === '1';
@@ -67,6 +68,16 @@ test.describe('pro / ai moderation', () => {
                 await expect(toggle).toBeChecked();
             } else {
                 await expect(toggle).not.toBeChecked();
+            }
+
+            // No connected provider: the section is locked (inert) by design, so it can only be
+            // checked as locked; the save round trip needs a provider.
+            const connected =
+                (await wp(['eval', 'echo \\BuddyNextPro\\AI\\AiClientBridge::available() ? "1" : "0";'])).trim() === '1';
+            if (!connected) {
+                await expect(page.locator('.bn-ai-group__body.is-locked', { has: toggle }).last()).toHaveAttribute('inert', '');
+                softSkip(testInfo, 'No AI provider connected on this site: the section is locked as designed; save round trip not walked.');
+                return;
             }
 
             // EFFECT: flipping the switch and saving writes the option (options.php),
