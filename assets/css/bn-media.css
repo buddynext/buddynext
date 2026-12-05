@@ -12,7 +12,7 @@
    lightbox still pages through every item. */
 .bn-post-card__media-grid {
 	display: grid;
-	gap: 2px;
+	gap: var( --bn-s1, 4px );
 	margin: var( --bn-s3, 12px ) 0 0;
 	border-radius: var( --bn-r-md, 10px );
 	overflow: hidden;

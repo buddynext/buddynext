@@ -1221,9 +1221,6 @@
 	background: var(--bn-badge-plate);
 	box-shadow: var(--bn-shadow-sm);
 }
-.bn-post-card__bridge-card--badge .bn-post-card__bridge-cover img {
-	object-fit: contain;
-}
 .bn-post-card__bridge-card--badge.has-cover {
 	flex-wrap: nowrap;
 }
@@ -4994,6 +4991,107 @@ a.bn-composer__error-retry[hidden] { display: none; }
 	}
 }
 
+/* ── 1.3.1 engagement: the shared card box, Congratulate, the comment preview ─────────────────────────── */
+
+/* Family kicker colour (icon and label only): an existing palette token mixed toward the ink, so it reads at 4.5:1 on
+   the box and follows the ink in dark mode. Event, Talk, Media, Market, Learn, Reward, Work; neutral keeps the grey. */
+.bn-post-card__bridge-card[data-family] { --bn-family: var(--bn-ink-3); }
+.bn-post-card__bridge-card[data-family="event"]  { --bn-family: color-mix(in oklab, var(--bn-events) 60%, var(--bn-ink)); }
+.bn-post-card__bridge-card[data-family="talk"]   { --bn-family: color-mix(in oklab, var(--bn-jetonomy) 60%, var(--bn-ink)); }
+.bn-post-card__bridge-card[data-family="media"]  { --bn-family: color-mix(in oklab, var(--bn-media) 60%, var(--bn-ink)); }
+.bn-post-card__bridge-card[data-family="market"] { --bn-family: color-mix(in oklab, var(--bn-paid) 60%, var(--bn-ink)); }
+.bn-post-card__bridge-card[data-family="learn"]  { --bn-family: color-mix(in oklab, var(--bn-info) 60%, var(--bn-ink)); }
+.bn-post-card__bridge-card[data-family="reward"] { --bn-family: color-mix(in oklab, var(--bn-warn) 60%, var(--bn-ink)); }
+.bn-post-card__bridge-card[data-family="work"]   { --bn-family: color-mix(in oklab, var(--bn-accent) 60%, var(--bn-ink)); }
+.bn-post-card__bridge-card[data-family] .bn-post-card__bridge-source,
+.bn-post-card__bridge-card[data-family] .bn-post-card__bridge-kind .bn-post-card__bridge-icon { color: var(--bn-family); }
+
+/* The whole box is one link: the title link stretches over it. Buttons sit above it and keep their own target. */
+.bn-post-card__bridge-card,
+.bn-article-card[data-variant="cover"] { position: relative; }
+.bn-post-card__bridge-card a.bn-post-card__bridge-title::after,
+.bn-article-card[data-variant="cover"] .bn-article-card__title a::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: 0;
+	border-radius: inherit;
+}
+.bn-post-card__bridge-card .bn-post-card__bridge-actions,
+.bn-post-card__bridge-card .bn-post-card__bridge-facts { position: relative; z-index: 1; }
+.bn-post-card__bridge-card:has( a.bn-post-card__bridge-title:hover ),
+.bn-article-card[data-variant="cover"]:has( .bn-article-card__title a:hover ) { border-color: var(--bn-line-strong); }
+.bn-post-card__bridge-card a.bn-post-card__bridge-title:hover,
+.bn-article-card[data-variant="cover"] .bn-article-card__title a:hover { text-decoration: underline; }
+/* One tab stop with one ring: around the box, not the title text. */
+.bn-post-card__bridge-card a.bn-post-card__bridge-title:focus-visible,
+.bn-article-card[data-variant="cover"] .bn-article-card__title a:focus-visible { outline: none; }
+.bn-post-card__bridge-card:has( a.bn-post-card__bridge-title:focus-visible ),
+.bn-article-card[data-variant="cover"]:has( .bn-article-card__title a:focus-visible ) {
+	outline: 2px solid var(--bn-accent);
+	outline-offset: 2px;
+}
+
+/* A blog cover never fills the feed: 16:9, cropped from the centre, at most 360px high. */
+.bn-article-card[data-variant="cover"] .bn-article-card__media { max-block-size: 360px; }
+
+/* A badge's art fills its round plate (a wide image is cropped from the centre, never letterboxed). */
+.bn-post-card__bridge-card--badge .bn-post-card__bridge-cover img,
+.bn-post-card__bridge-card--badge.bn-post-card__bridge-card--grid.has-cover > .bn-post-card__bridge-cover img {
+	inline-size: 100%;
+	block-size: 100%;
+	object-fit: cover;
+	border-radius: var(--bn-r-full);
+}
+
+/* Buttons: a grid child of the card. Wide: at the end of the row, centred on the box. Narrow: one full-width row. */
+.bn-post-card__bridge-card--grid:has( > .bn-post-card__bridge-actions ) {
+	grid-template-columns: minmax(0, 1fr) auto;
+	grid-template-areas: "head actions" "text actions";
+}
+.bn-post-card__bridge-card--grid.has-cover:has( > .bn-post-card__bridge-actions ) {
+	grid-template-columns: var(--bn-feed-pic) minmax(0, 1fr) auto;
+	grid-template-areas: "cover head actions" "cover text actions";
+}
+.bn-post-card__bridge-card--grid > .bn-post-card__bridge-actions {
+	grid-area: actions;
+	align-self: center;
+	justify-content: flex-end;
+	margin-block-start: 0;
+}
+@media (max-width: 640px) {
+	.bn-post-card__bridge-card--grid:has( > .bn-post-card__bridge-actions ) {
+		grid-template-columns: minmax(0, 1fr);
+		grid-template-areas: "head" "text" "actions";
+	}
+	.bn-post-card__bridge-card--grid.has-cover:has( > .bn-post-card__bridge-actions ) {
+		grid-template-columns: var(--bn-feed-pic) minmax(0, 1fr);
+		grid-template-areas: "cover head" "cover text" "actions actions";
+	}
+	.bn-post-card__bridge-card--grid > .bn-post-card__bridge-actions {
+		margin-block-start: var(--bn-s1);
+		justify-content: stretch;
+	}
+	.bn-post-card__bridge-card--grid > .bn-post-card__bridge-actions > .bn-btn { flex: 1 1 0; justify-content: center; }
+}
+
+/* Congratulate: a plain secondary button. Both labels are laid out in one cell and the idle one is the visible one,
+   so "Congratulated" never changes the button's size, in any language. Done is a quiet fill, no tick. */
+.bn-post-card__congratulate { gap: var(--bn-s2); min-block-size: var(--bn-tap, 40px); }
+.bn-post-card__congratulate-icon { display: inline-flex; }
+.bn-post-card__congratulate-icon svg { inline-size: 16px; block-size: 16px; }
+.bn-post-card__congratulate-label { display: inline-grid; }
+.bn-post-card__congratulate-label > span { grid-area: 1 / 1; text-align: center; }
+.bn-post-card__congratulate-done { visibility: hidden; }
+.bn-post-card__congratulate.is-done .bn-post-card__congratulate-todo { visibility: hidden; }
+.bn-post-card__congratulate.is-done .bn-post-card__congratulate-done { visibility: visible; }
+.bn-post-card__congratulate.is-done {
+	background: var(--bn-sunken);
+	border-color: var(--bn-line);
+	color: var(--bn-ink-2);
+	cursor: default;
+}
+
 /* Comment preview: one comment under the action bar. The bubble, Reply and View all open the thread. */
 .bn-comment-preview {
 	display: flex;
@@ -5062,3 +5160,41 @@ a.bn-composer__error-retry[hidden] { display: none; }
 .bn-comment-preview__all { min-block-size: var(--bn-tap, 40px); padding-inline: var(--bn-s3); font-size: var(--bn-text-sm); }
 .bn-comment-preview__meta a:hover,
 .bn-comment-preview__all:hover { color: var(--bn-ink); text-decoration: underline; }
+
+/* An album with no cover, or a badge or course with no picture: the picture slot holds a tile with the card's own icon. */
+.bn-post-card__bridge-cover--tile {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background: var(--bn-media-bg);
+	color: var(--bn-family, var(--bn-ink-3));
+}
+.bn-post-card__bridge-cover--tile svg { inline-size: 32px; block-size: 32px; }
+
+/* Badge card: the picture slot is a round medal with a gold ring. Art of any shape is cropped from the centre to fill
+   it; with no art the slot is a gold medal with the award icon. A badge's level is a small chip. */
+.bn-post-card__bridge-card--badge.bn-post-card__bridge-card--grid.has-cover > .bn-post-card__bridge-cover {
+	box-sizing: border-box;
+	padding: 0;
+	border: 3px solid var(--bn-warn);
+	border-radius: var(--bn-r-full);
+	background: color-mix(in oklab, var(--bn-warn) 22%, var(--bn-surface));
+	box-shadow: inset 0 0 0 3px var(--bn-surface);
+}
+.bn-post-card__bridge-card[data-family="reward"] .bn-post-card__bridge-cover--tile {
+	background: radial-gradient(circle at 50% 40%, color-mix(in oklab, var(--bn-warn) 8%, var(--bn-surface)), color-mix(in oklab, var(--bn-warn) 30%, var(--bn-surface)));
+	color: var(--bn-family);
+}
+.bn-post-card__bridge-card--badge .bn-post-card__bridge-cover--tile svg { inline-size: 44px; block-size: 44px; }
+.bn-post-card__bridge-facts--chips li > span:last-child {
+	padding: 2px var(--bn-s3);
+	border-radius: var(--bn-r-full);
+	background: color-mix(in oklab, var(--bn-ink) 8%, transparent);
+	color: var(--bn-ink-2);
+	font-size: var(--bn-text-xs);
+	font-weight: var(--bn-fw-semibold);
+	line-height: 20px;
+}
+@media (max-width: 640px) {
+	.bn-post-card__bridge-card--badge .bn-post-card__bridge-cover--tile svg { inline-size: 34px; block-size: 34px; }
+}

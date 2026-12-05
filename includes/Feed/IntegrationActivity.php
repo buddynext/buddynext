@@ -935,6 +935,11 @@ class IntegrationActivity {
 			$label = $registered['label'] ?? '';
 		}
 
+		// What the member did, not what the thing is: the kicker of a shared badge reads "Badge earned".
+		if ( 'badge' === $type ) {
+			$label = __( 'Badge earned', 'buddynext' );
+		}
+
 		// No link to point at → let the caller fall back to the plain-text body.
 		if ( '' === $url ) {
 			return '';
@@ -980,12 +985,15 @@ class IntegrationActivity {
 			$desc = '';
 		}
 
+		// An album or an achievement (a badge, a course) with no picture keeps the picture
+		// slot: a tile with its own icon (a gold medal for a badge), so it is the same size as one with a picture.
+		$tile    = '' === $image && ( 'album' === $type || 'reward' === self::family( $type ) ) && ! self::is_text_only( $type );
 		$classes = 'bn-post-card__bridge-card bn-post-card__bridge-card--grid bn-post-card__bridge-card--' . sanitize_html_class( $type );
-		if ( '' !== $image ) {
+		if ( '' !== $image || $tile ) {
 			$classes .= ' has-cover';
 		}
 
-		$html = '<div class="' . esc_attr( $classes ) . '">';
+		$html = '<div class="' . esc_attr( $classes ) . '" data-family="' . esc_attr( self::family( $type ) ) . '">';
 
 		if ( '' !== $image ) {
 			// Decorative: the title beneath it is the accessible name of the same
@@ -993,6 +1001,8 @@ class IntegrationActivity {
 			$html .= '<a class="bn-post-card__bridge-cover" href="' . esc_url( $url ) . '" tabindex="-1" aria-hidden="true">';
 			$html .= '<img src="' . esc_url( $image ) . '" alt="" loading="lazy" decoding="async" />';
 			$html .= '</a>';
+		} elseif ( $tile ) {
+			$html .= '<a class="bn-post-card__bridge-cover bn-post-card__bridge-cover--tile" href="' . esc_url( $url ) . '" tabindex="-1" aria-hidden="true">' . buddynext_get_icon( $icon ) . '</a>';
 		}
 
 		// The type icon sits in front of the label, so the text has the card's full width.
@@ -1003,11 +1013,14 @@ class IntegrationActivity {
 		}
 		$html .= '</span>';
 		$html .= '<a class="bn-post-card__bridge-title" href="' . esc_url( $url ) . '">' . esc_html( $title ) . '</a>';
-		$html .= self::render_parts( $facts, $actions );
+		// A badge's level is a small chip, not another icon beside the kicker's.
+		$html .= self::render_facts( $facts, 'badge' === $type );
 		$html .= '</div>';
 		if ( '' !== $desc ) {
 			$html .= '<p class="bn-post-card__bridge-text">' . esc_html( $desc ) . '</p>';
 		}
+		// A grid child of the card, not of the text column: right and centred on a wide card, a full row on a narrow one.
+		$html .= self::render_actions( $actions, self::congratulate_button( $args, $type ) );
 		$html .= '</div>';
 
 		return $html;
@@ -1209,6 +1222,65 @@ class IntegrationActivity {
 	}
 
 	/**
+	 * The family a card type belongs to, which tints its kicker (icon and label) with one of the existing palette tokens.
+	 *
+	 * Event, Talk, Media, Market, Reward (badge, course, certificate), Work, else neutral. The colour is chosen in CSS from `data-family`.
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param string $type Card post type.
+	 * @return string Family slug.
+	 */
+	public static function family( string $type ): string {
+		$families = array(
+			'event'       => 'event',
+			'discussion'  => 'talk',
+			'album'       => 'media',
+			'media'       => 'media',
+			'photo'       => 'media',
+			'video'       => 'media',
+			'listing'     => 'market',
+			// One gold achievement kicker for what a member earned: a badge, a completed course, a certificate.
+			'course'      => 'reward',
+			'certificate' => 'reward',
+			'badge'       => 'reward',
+			'job'         => 'work',
+		);
+		return $families[ $type ] ?? 'neutral';
+	}
+
+	/**
+	 * The Congratulate button of an achievement card, or '' when this viewer is not offered it.
+	 *
+	 * A plain secondary button. Pressing it opens the comment box with the greeting in it and sends nothing
+	 * (post-card.js, actions.congratulate). Once the viewer has commented it reads "Congratulated". Both
+	 * labels are always laid out, so the state never changes the button's size.
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param array<string,mixed> $args Post-body args ({ bn_post }).
+	 * @param string              $type Card post type.
+	 * @return string Escaped markup.
+	 */
+	private static function congratulate_button( array $args, string $type ): string {
+		$post = isset( $args['bn_post'] ) && is_array( $args['bn_post'] ) ? $args['bn_post'] : array();
+		if ( empty( self::card_types()[ $type ]['congratulate'] ) || empty( $post['id'] ) ) {
+			return '';
+		}
+		$state = self::congratulate_state( $post, get_current_user_id() );
+		if ( ! $state['allowed'] ) {
+			return '';
+		}
+		return '<button type="button" class="bn-btn bn-post-card__congratulate' . ( $state['done'] ? ' is-done' : '' ) . '" data-size="sm" data-variant="secondary" data-bn-congratulate'
+			. ' data-prefill="' . esc_attr( $state['prefill'] ) . '"' . ( $state['done'] ? ' aria-disabled="true"' : '' ) . ' data-wp-on--click="actions.congratulate">'
+			. '<span class="bn-post-card__congratulate-icon" aria-hidden="true">' . buddynext_get_icon( 'party-popper' ) . '</span>'
+			. '<span class="bn-post-card__congratulate-label">'
+			. '<span class="bn-post-card__congratulate-todo">' . esc_html__( 'Congratulate', 'buddynext' ) . '</span>'
+			. '<span class="bn-post-card__congratulate-done">' . esc_html__( 'Congratulated', 'buddynext' ) . '</span>'
+			. '</span></button>';
+	}
+
+	/**
 	 * The facts line and button row of a card, ready to echo (escaped).
 	 *
 	 * One markup for every card, so the hand-written discussion card and the shared bridge card cannot drift.
@@ -1217,25 +1289,52 @@ class IntegrationActivity {
 	 *
 	 * @param array<int,array{icon:string,text:string}> $facts   Cleaned facts (see facts()).
 	 * @param array<int,array{label:string,url:string}> $actions Cleaned buttons (see actions()).
+	 * @param string                                    $extra   Escaped markup of a button that is not a link (Congratulate), drawn last in the row.
 	 * @return string
 	 */
-	public static function render_parts( array $facts, array $actions ): string {
-		$html = '';
-		if ( array() !== $facts ) {
-			$html .= '<ul class="bn-post-card__bridge-facts">';
-			foreach ( $facts as $fact ) {
-				$html .= '<li>' . ( '' !== $fact['icon'] ? '<span class="bn-post-card__bridge-fact-icon" aria-hidden="true">' . buddynext_get_icon( $fact['icon'] ) . '</span>' : '' ) . '<span>' . esc_html( $fact['text'] ) . '</span></li>';
-			}
-			$html .= '</ul>';
+	public static function render_parts( array $facts, array $actions, string $extra = '' ): string {
+		return self::render_facts( $facts ) . self::render_actions( $actions, $extra );
+	}
+
+	/**
+	 * The facts line of a card, ready to echo (escaped); '' when there are none.
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param array<int,array{icon:string,text:string}> $facts Cleaned facts (see facts()).
+	 * @param bool                                      $chips Draw each fact as a small chip with no icon (a badge's level).
+	 * @return string
+	 */
+	public static function render_facts( array $facts, bool $chips = false ): string {
+		if ( array() === $facts ) {
+			return '';
 		}
-		if ( array() !== $actions ) {
-			$html .= '<div class="bn-post-card__bridge-actions">';
-			foreach ( $actions as $i => $action ) {
-				$html .= '<a class="bn-btn" data-size="sm" data-variant="' . ( 0 === $i ? 'primary' : 'secondary' ) . '" href="' . esc_url( $action['url'] ) . '">' . esc_html( $action['label'] ) . '</a>';
-			}
-			$html .= '</div>';
+		$html = '<ul class="bn-post-card__bridge-facts' . ( $chips ? ' bn-post-card__bridge-facts--chips' : '' ) . '">';
+		foreach ( $facts as $fact ) {
+			$icon  = ! $chips && '' !== $fact['icon'] ? '<span class="bn-post-card__bridge-fact-icon" aria-hidden="true">' . buddynext_get_icon( $fact['icon'] ) . '</span>' : '';
+			$html .= '<li>' . $icon . '<span>' . esc_html( $fact['text'] ) . '</span></li>';
 		}
-		return $html;
+		return $html . '</ul>';
+	}
+
+	/**
+	 * The button row of a card, ready to echo (escaped); '' when there is no button.
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param array<int,array{label:string,url:string}> $actions Cleaned buttons (see actions()).
+	 * @param string                                    $extra   Escaped markup of a button that is not a link (Congratulate), drawn last.
+	 * @return string
+	 */
+	public static function render_actions( array $actions, string $extra = '' ): string {
+		if ( array() === $actions && '' === $extra ) {
+			return '';
+		}
+		$html = '<div class="bn-post-card__bridge-actions">';
+		foreach ( $actions as $i => $action ) {
+			$html .= '<a class="bn-btn" data-size="sm" data-variant="' . ( 0 === $i ? 'primary' : 'secondary' ) . '" href="' . esc_url( $action['url'] ) . '">' . esc_html( $action['label'] ) . '</a>';
+		}
+		return $html . $extra . '</div>';
 	}
 
 	/**

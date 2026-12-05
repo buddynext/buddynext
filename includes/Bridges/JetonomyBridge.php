@@ -976,8 +976,11 @@ class JetonomyBridge {
 		$facts   = array(
 			array(
 				'icon' => 'message-circle',
-				/* translators: %d: number of replies. */
-				'text' => sprintf( _n( '%d reply', '%d replies', $replies, 'buddynext' ), $replies ),
+				// No zero count: an unanswered topic invites the first reply instead of announcing "0 replies".
+				'text' => 0 === $replies
+					? __( 'Be the first to reply', 'buddynext' )
+					/* translators: %d: number of replies. */
+					: sprintf( _n( '%d reply', '%d replies', $replies, 'buddynext' ), $replies ),
 			),
 		);
 		if ( 0 !== $votes ) {

@@ -86,7 +86,11 @@ Search follows who is searching, a member's email address is never shown as a na
 * New      - Feed items in the app API carry the one comment worth previewing under the post, the most reacted or else the newest, under the same privacy rules as the comment list.
 * New      - Badge, course and certificate cards tell the app whether the viewer may congratulate, whether they already did, and a greeting to start from.
 * New      - A feed card shows the one comment worth reading under its action bar, with Reply and View all comments opening the thread.
+* New      - Badge, course and certificate cards have a Congratulate button that opens the comment box with a greeting and never sends it, and it reads Congratulated, at the same size, once you have commented.
 * Improve  - Every card inside a post - article, discussion, job, listing, course, badge, link and reshare - is the same grey box with an icon and label, a bold title and one picture size, and the Read article link is gone.
+* Improve  - A badge card is a round gold-ringed medal with its art cropped to fill the circle, a Badge earned label and the level as a small chip, and the labels of attached cards are tinted by kind.
+* Improve  - The whole attached card opens its item, its buttons sit at the right of the box and fill a row on a phone, an album with no cover keeps a picture tile, a blog cover stops at 360px and photo galleries use a 4px gap.
+* Improve  - An unanswered discussion says Be the first to reply instead of 0 replies.
 * Improve  - A partner can narrow search results per viewer with the buddynext_search_viewable_ids filter, and an Explore event card for someone outside its open Space shows the title, date, Space, a Space members chip and one join action (Log in to join, Join, Request to join, Requested or See plans) instead of a refusal.
 * Improve  - An open Space that asks owners to approve joins offers Request to join wherever a join button shows, as the join route already treats it.
 * Improve  - Album Delete shows only where MediaVerse allows it, and album and Space deletes go through MediaVerse with its own permission and rate-limit rules.
