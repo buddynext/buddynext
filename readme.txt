@@ -159,6 +159,7 @@ New attached-item feed cards with a comment preview and Congratulate, boxed poll
 * Fix      - On a phone, a message in a conversation shows its Reply, React, Unsend and Delete buttons only after you tap it, instead of four buttons under every bubble.
 * Fix      - A video uploaded in a chat, an edited post or an album keeps its real poster, like the composer's.
 * Fix      - An app or AI assistant asking whether it may take an action gets the same answer the action gives, including for moderators, Space roles and switched-off features.
+* Fix      - A MediaVerse photo comment that is removed, marked spam or restored updates its feed copy, and is no longer posted twice.
 * Fix      - Posts and comments keep everything you type, including text like &lt;3 or -&gt;.
 * Fix      - Posts in a Space that needs a paid plan show only to members who hold the plan, in every feed.
 * Fix      - A post with a content warning stays covered on Explore, in search and on hashtag feeds.
