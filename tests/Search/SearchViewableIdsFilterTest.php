@@ -71,4 +71,27 @@ class SearchViewableIdsFilterTest extends \WP_UnitTestCase {
 		add_filter( 'buddynext_search_viewable_ids', static fn() => array( 9101, 424242 ) );
 		$this->assertSame( array( 9101 ), $this->ids( $this->search->search( 'Zorblax', 'gizmo', 20, 1, 0 ) ), 'An id the page never held is ignored.' );
 	}
+
+	/**
+	 * A gone object must leave the index even when its owner also answers the viewable seam.
+	 *
+	 * The owner's viewable answer omits a deleted object, so if that gate ran first the row would be hidden
+	 * but never reach the existence check that deindexes it.
+	 */
+	public function test_a_gone_object_is_deindexed_even_when_the_owner_answers_viewable(): void {
+		\BuddyNext\Core\ObjectLabels::answer_for( 'gizmo', static fn( array $ids ): array => array_values( array_intersect( $ids, array( 9101 ) ) ) );
+		\BuddyNext\Core\ObjectLabels::flush();
+		add_filter( 'buddynext_search_viewable_ids', static fn( $v, $type ) => 'gizmo' === $type ? array( 9101 ) : $v, 10, 2 );
+
+		$result = $this->search->search( 'Zorblax', 'gizmo', 20, 1, 0 );
+
+		$this->assertSame( array( 9101 ), $this->ids( $result ) );
+		$this->assertSame( 1, $result['total'] );
+		$this->assertSame( 0, (int) $GLOBALS['wpdb']->get_var( $GLOBALS['wpdb']->prepare( "SELECT COUNT(*) FROM {$GLOBALS['wpdb']->prefix}bn_search_index WHERE object_type = %s AND object_id = %d", 'gizmo', 9102 ) ), 'The gone row is removed from the index.' );
+	}
+
+	public function tear_down(): void {
+		\BuddyNext\Core\ObjectLabels::flush();
+		parent::tear_down();
+	}
 }
