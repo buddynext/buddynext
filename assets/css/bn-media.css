@@ -100,7 +100,7 @@
 	background: oklch( 22% 0.01 var( --bn-hue, 264 ) );
 }
 
-/* Video play overlay */
+/* Video play overlay: a 44px dark circle centred on the tile, the length in the corner. The tile opens the lightbox. */
 .bn-media-tile__play {
 	position: absolute;
 	inset: 0;
@@ -108,29 +108,51 @@
 	align-items: center;
 	justify-content: center;
 	color: oklch( 100% 0 0 );
-	background: oklch( 0% 0 0 / 0.18 );
 	pointer-events: none;
 }
-.bn-media-tile__play-icon { width: 2.75rem; height: 2.75rem; filter: drop-shadow( 0 1px 3px oklch( 0% 0 0 / 0.5 ) ); }
+.bn-media-tile__play-icon {
+	inline-size: 44px;
+	block-size: 44px;
+	padding: 12px;
+	box-sizing: border-box;
+	border-radius: var( --bn-r-full );
+	background: oklch( 0% 0 0 / 0.65 );
+	fill: currentcolor;
+}
+[dir="rtl"] .bn-media-tile__play-icon { transform: scaleX( -1 ); }
+.bn-media-tile > .bn-media-card__length { pointer-events: none; }
 
-/* Audio tile — a themed, dark-aware square card (icon + title + native player),
- * not a raw player floating in an empty cell. */
+/* Audio tile (profile and Space Media): a tinted square. A 44px play button, the title clamped and the length;
+ * play happens in the tile (card-player.js) with a thin progress line, the title and the rest of the tile open the
+ * lightbox. */
 .bn-media-tile--audio {
 	display: flex;
 	flex-direction: column;
 	gap: var( --bn-s2, 8px );
 	align-items: center;
 	justify-content: center;
-	padding: var( --bn-s3, 12px );
-	background: var( --bn-sunken, oklch( 97% 0.004 0 ) );
-	cursor: default;
+	padding: var( --bn-s3, 12px ) var( --bn-s3, 12px ) var( --bn-s4, 16px );
+	background: var( --bn-media-bg, var( --bn-sunken, oklch( 97% 0.004 0 ) ) );
+	cursor: pointer;
 }
-.bn-media-tile--audio .bn-media-tile__audio-icon { color: var( --bn-ink-3, oklch( 58% 0.008 0 ) ); }
-.bn-media-tile--audio .bn-media-tile__audio-icon svg { width: 2rem; height: 2rem; }
-/* The music icon doubles as the "open details" button (opens the lightbox — the
-   same manage/privacy surface image and video tiles use). Reset the native button
-   chrome so it still reads as the icon; it is the only clickable-to-open affordance
-   because the <audio controls> below it owns its own clicks (playback). */
+.bn-media-tile--audio .bn-media-card__play { flex: none; }
+.bn-media-tile--audio .bn-media-card__media { display: none; }
+.bn-media-tile--audio .bn-media-card__time { color: var( --bn-ink-2 ); font-size: 12px; font-variant-numeric: tabular-nums; }
+.bn-media-tile__line {
+	position: absolute;
+	inset-inline: 0;
+	inset-block-end: 0;
+	block-size: 3px;
+	background: color-mix( in oklab, var( --bn-ink ) 12%, transparent );
+}
+.bn-media-tile__line::after {
+	content: "";
+	display: block;
+	block-size: 100%;
+	inline-size: var( --bn-progress, 0% );
+	background: var( --bn-accent-solid );
+}
+/* The title opens the lightbox (the same manage/privacy surface image and video tiles use). */
 .bn-media-tile__audio-open {
 	appearance: none;
 	padding: 0;
@@ -138,11 +160,11 @@
 	background: none;
 	cursor: pointer;
 	color: inherit;
-	line-height: 0;
-	border-radius: var(--bn-r-sm);
+	font: inherit;
+	border-radius: var( --bn-r-sm );
 }
 .bn-media-tile__audio-open:focus-visible {
-	outline: 2px solid var( --bn-accent, currentColor );
+	outline: 2px solid var( --bn-focus, currentColor );
 	outline-offset: 3px;
 }
 /* Audio on the lightbox stage: no image to fill the frame, so center a
@@ -154,19 +176,20 @@ audio.bn-lightbox__media {
 	height: 54px;
 }
 .bn-media-tile__audio-title {
-	max-width: 100%;
+	display: -webkit-box;
+	-webkit-line-clamp: 2;
+	line-clamp: 2;
+	-webkit-box-orient: vertical;
+	max-inline-size: 100%;
+	overflow: hidden;
+	overflow-wrap: anywhere;
 	font-size: var( --bn-text-sm, 0.875rem );
 	font-weight: 600;
+	line-height: 1.3;
 	color: var( --bn-ink-2, oklch( 40% 0.01 0 ) );
 	text-align: center;
-	overflow: hidden;
-	text-overflow: ellipsis;
-	white-space: nowrap;
 }
-.bn-media-tile__audio-player { width: 100%; max-width: 280px; }
 
-/* Gallery audio tile (profile and Space Media): the body wraps nothing of its own. A single clip in a post is a playable card (.bn-media-card). */
-.bn-media-tile__audio-body { display: contents; }
 /* "Pending review" on a tile MediaVerse holds for review. Only its owner and
  * moderators are ever shown the item. Text and icon, never colour alone; surface
  * and ink tokens, so it follows light and dark. Bottom corner, clear of the
@@ -216,9 +239,6 @@ audio.bn-lightbox__media {
 
 /* Theme the native audio control to the active scheme so it doesn't render a
  * light pill on the dark card (and vice-versa). */
-[data-bn-theme="dark"] .bn-media-tile__audio-player,
-[data-theme="dark"] .bn-media-tile__audio-player,
-[data-bx-mode="dark"] .bn-media-tile__audio-player,
 [data-bn-theme="dark"] .bn-lightbox__media,
 [data-theme="dark"] .bn-lightbox__media,
 [data-bx-mode="dark"] .bn-lightbox__media {
@@ -882,8 +902,8 @@ textarea.bn-lightbox__field-input { min-block-size: 72px; }
 .bn-media-card__play:focus-visible { outline: 2px solid var( --bn-focus ); outline-offset: 2px; }
 .bn-media-card__icon { inline-size: 20px; block-size: 20px; fill: currentcolor; }
 .bn-media-card__icon--pause { display: none; }
-.bn-media-card.is-playing .bn-media-card__icon--play { display: none; }
-.bn-media-card.is-playing .bn-media-card__icon--pause { display: block; }
+[data-bn-media-card].is-playing .bn-media-card__icon--play { display: none; }
+[data-bn-media-card].is-playing .bn-media-card__icon--pause { display: block; }
 
 /* Audio: the play button in the shared picture slot, then a progress bar and the time. */
 .bn-media-card--audio,
@@ -958,6 +978,7 @@ textarea.bn-lightbox__field-input { min-block-size: 72px; }
 }
 .bn-media-card__stage .bn-media-card__icon { inline-size: 26px; block-size: 26px; }
 .bn-media-card__length {
+	line-height: 1.4;
 	position: absolute;
 	inset-inline-end: var( --bn-s2 );
 	inset-block-end: var( --bn-s2 );
@@ -984,7 +1005,8 @@ textarea.bn-lightbox__field-input { min-block-size: 72px; }
 }
 .bn-media-card--row > .bn-media-card__stage { display: none; grid-column: 1 / -1; margin-block-end: var( --bn-s3 ); border-radius: var( --bn-feed-pic-radius ); overflow: hidden; }
 .bn-media-card--row.is-started > .bn-media-card__stage { display: flex; }
-.bn-media-card--row.is-started .bn-media-card__slot .bn-media-card__play { display: inline-flex; }
+/* Once the stage is open the native controls play and pause; the row's button steps aside but keeps its box, so nothing shifts. */
+.bn-media-card--row.is-started .bn-media-card__slot .bn-media-card__play { display: inline-flex; visibility: hidden; }
 .bn-media-card--row .bn-media-card__time { display: block; margin-block-start: var( --bn-s1 ); }
 
 @media ( max-width: 640px ) {
@@ -994,3 +1016,20 @@ textarea.bn-lightbox__field-input { min-block-size: 72px; }
 }
 /* The play control is a flipped triangle in RTL so it points the way the clip runs. */
 [dir="rtl"] .bn-media-card__icon--play { transform: scaleX( -1 ); }
+
+/* Audio in a chat bubble: a 36px play button, a progress bar and the time, playing in place. */
+.bn-dm-audio {
+	display: flex;
+	align-items: center;
+	gap: var( --bn-s2 );
+	inline-size: 260px;
+	max-inline-size: 100%;
+	padding: var( --bn-s2 ) var( --bn-s3 );
+	border: 1px solid var( --bn-line );
+	border-radius: var( --bn-r-lg );
+	background: var( --bn-sunken );
+}
+.bn-dm-audio .bn-media-card__play { flex: none; inline-size: 36px; block-size: 36px; }
+.bn-dm-audio .bn-media-card__icon { inline-size: 16px; block-size: 16px; }
+.bn-dm-audio .bn-media-card__media { display: none; }
+.bn-dm-audio .bn-media-card__seek { z-index: auto; }

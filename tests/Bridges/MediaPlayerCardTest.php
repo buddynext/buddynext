@@ -315,4 +315,35 @@ class MediaPlayerCardTest extends \WP_UnitTestCase {
 		// An audio clip is not a video row, whatever its poster.
 		$this->assertStringNotContainsString( 'bn-media-card--row', $this->render( 32, 2 ) );
 	}
+
+	/**
+	 * Gallery tiles: a video keeps its lightbox tile with the length; an audio clip plays in the tile.
+	 */
+	public function test_gallery_tiles_show_the_length_and_audio_plays_in_the_tile(): void {
+		wp_set_current_user( self::factory()->user->create() );
+		$html = \BuddyNext\Media\MediaRenderer::gallery( array( 1, 2 ) );
+		$this->assertStringContainsString( 'bn-media-tile--video', $html );
+		$this->assertStringContainsString( '<span class="bn-media-card__length">1:42</span>', $html );
+		$this->assertStringContainsString( 'bn-media-tile--audio', $html );
+		$this->assertStringContainsString( 'data-bn-card-play', $html );
+		$this->assertStringContainsString( 'bn-media-tile__line', $html );
+		// Downloads off on the audio clip: no native menu entry, and the old native bar is gone.
+		$this->assertStringContainsString( 'controlsList="nodownload"', $html );
+		$this->assertStringNotContainsString( 'controls ', $html );
+		$this->assertStringNotContainsString( 'bn-media-tile__audio-player', $html );
+	}
+
+	/**
+	 * A chat audio row has the 36px control, the bar and the time; the native player only inside noscript.
+	 */
+	public function test_chat_audio_row(): void {
+		$row = \BuddyNext\Media\MediaRenderer::chat_audio( 'https://files.test/a.mp3', 62, true );
+		$this->assertStringContainsString( 'class="bn-dm-audio"', $row );
+		$this->assertStringContainsString( 'data-bn-card-play', $row );
+		$this->assertStringContainsString( 'type="range"', $row );
+		$this->assertStringContainsString( '>1:02<', $row );
+		$this->assertStringContainsString( 'controlsList="nodownload"', $row );
+		$this->assertMatchesRegularExpression( '#<noscript><audio [^>]*controls#', $row );
+		$this->assertSame( '', \BuddyNext\Media\MediaRenderer::length_badge( 0 ) );
+	}
 }

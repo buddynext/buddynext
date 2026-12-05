@@ -314,30 +314,23 @@ class MediaRenderer {
 				. 'aria-label="' . esc_attr( self::held_name( __( 'Play video', 'buddynext' ), $held ) ) . '">'
 				. $poster
 				. '<span class="bn-media-tile__play" aria-hidden="true">' . IconService::render( 'play', 'bn-media-tile__play-icon' ) . '</span>'
+				. self::length_badge( (int) ( $d['duration'] ?? 0 ) )
 				. $held_html
 				. '</button>';
 		}
 
 		if ( 'audio' === $type ) {
-			// Visible text: the track's title, not its image alt.
-			$audio_name  = esc_html( (string) $d['title'] );
-			$audio_title = '' !== $audio_name ? '<span class="bn-media-tile__audio-title">' . $audio_name . '</span>' : '';
-			// The music icon is the OPEN affordance — the same lightbox image/video
-			// tiles open, so audio reaches the identical MediaVerse detail/manage
-			// surface (privacy, delete, reactions, comments) instead of being the one
-			// type with no way to change privacy (card 10268294892). It stays a
-			// separate element (a <button>, not a wrapper around the tile) so the
-			// native <audio controls> keeps playing inline on the tile — "play on the
-			// same spot" is unchanged — and so both the collage and single-post-card
-			// grid layouts, which target .bn-media-tile__audio-icon directly, are
-			// untouched. data-media-src gives the lightbox the file to load.
-			return '<div class="bn-media-tile bn-media-tile--audio" data-bn-media-id="' . $id . '" data-media-type="audio" data-media-src="' . $full . '"' . $post_attr . $no_download_attr . $held_attr . '>'
+			// A tinted square: play in the tile (card-player.js, with a progress line), the title and the rest of
+			// the tile open the lightbox, the same manage/privacy surface image and video tiles use.
+			$audio_name = (string) $d['title'];
+			$length     = self::duration_label( (int) ( $d['duration'] ?? 0 ) );
+			return '<div class="bn-media-tile bn-media-tile--audio" data-bn-media-card="audio" data-bn-media-id="' . $id . '" data-media-type="audio" data-media-src="' . $full . '"' . $post_attr . $no_download_attr . $held_attr . '>'
 				. $held_html
-				. '<button type="button" class="bn-media-tile__audio-icon bn-media-tile__audio-open" aria-label="' . esc_attr__( 'Open audio details', 'buddynext' ) . '">' . IconService::render( 'music', '' ) . '</button>'
-				. '<div class="bn-media-tile__audio-body">'
-				. $audio_title
-				. '<audio class="bn-media-tile__audio-player" controls' . ( $no_download ? ' controlsList="nodownload"' : '' ) . ' preload="none" src="' . $full . '"></audio>'
-				. '</div>'
+				. self::play_button( 'audio', $audio_name )
+				. '<button type="button" class="bn-media-tile__audio-open bn-media-tile__audio-title">' . esc_html( '' !== $audio_name ? $audio_name : __( 'Audio', 'buddynext' ) ) . '</button>'
+				. '<audio class="bn-media-card__media" preload="none"' . ( $no_download ? ' controlsList="nodownload"' : '' ) . ' src="' . $full . '"></audio>'
+				. '<span class="bn-media-card__time" data-length="' . esc_attr( $length ) . '">' . esc_html( $length ) . '</span>'
+				. '<span class="bn-media-tile__line" aria-hidden="true"></span>'
 				. '</div>';
 		}
 
@@ -401,6 +394,69 @@ class MediaRenderer {
 	public static function held_name( string $name, bool $held ): string {
 		/* translators: %s: what the media tile does or shows, for example "Play video" or a photo's description. */
 		return $held ? sprintf( __( '%s, pending review', 'buddynext' ), $name ) : $name;
+	}
+
+	/**
+	 * The round play control every playable card, tile and bubble shares (card-player.js drives it).
+	 *
+	 * A button here; the feed card prints its own link so it can fall back to the media page with JS off.
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param string $type  video|audio.
+	 * @param string $title Title of the clip ('' = none).
+	 * @return string
+	 */
+	public static function play_button( string $type, string $title = '' ): string {
+		$name  = '' !== $title
+			/* translators: %s: the title of a video or audio clip. */
+			? sprintf( 'video' === $type ? __( 'Play video: %s', 'buddynext' ) : __( 'Play audio: %s', 'buddynext' ), $title )
+			: ( 'video' === $type ? __( 'Play video', 'buddynext' ) : __( 'Play audio', 'buddynext' ) );
+		$pause = '' !== $title
+			/* translators: %s: the title of a video or audio clip. */
+			? sprintf( __( 'Pause: %s', 'buddynext' ), $title )
+			: __( 'Pause', 'buddynext' );
+		return '<button type="button" class="bn-media-card__play" data-bn-card-play data-label-play="' . esc_attr( $name ) . '" data-label-pause="' . esc_attr( $pause ) . '" aria-label="' . esc_attr( $name ) . '">'
+			. IconService::render( 'play', 'bn-media-card__icon bn-media-card__icon--play' )
+			. IconService::render( 'pause', 'bn-media-card__icon bn-media-card__icon--pause' )
+			. '</button>';
+	}
+
+	/**
+	 * The length badge on a video tile ('' when the length is unknown).
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param int $seconds Length in seconds.
+	 * @return string
+	 */
+	public static function length_badge( int $seconds ): string {
+		$label = self::duration_label( $seconds );
+		return '' !== $label ? '<span class="bn-media-card__length">' . esc_html( $label ) . '</span>' : '';
+	}
+
+	/**
+	 * An audio clip in a chat bubble: a 36px play button, a progress bar and the time, playing in place.
+	 *
+	 * assets/js/messages/store.js buildAudioRow() builds the same DOM for a message sent or polled in the page;
+	 * change the two together. With JS blocked the native player inside <noscript> takes over.
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param string $src    File address the viewer may open.
+	 * @param int    $length Length in seconds (0 = unknown).
+	 * @param bool   $nodl   Whether downloads are off for this clip.
+	 * @return string
+	 */
+	public static function chat_audio( string $src, int $length, bool $nodl ): string {
+		$label = self::duration_label( $length );
+		return '<div class="bn-dm-audio" data-bn-media-card="audio">'
+			. self::play_button( 'audio' )
+			. '<audio class="bn-media-card__media" preload="none"' . ( $nodl ? ' controlsList="nodownload"' : '' ) . ' src="' . esc_url( $src ) . '"></audio>'
+			. '<input class="bn-media-card__seek" type="range" min="0" max="100" step="0.1" value="0" disabled aria-label="' . esc_attr__( 'Seek', 'buddynext' ) . '">'
+			. '<span class="bn-media-card__time" data-length="' . esc_attr( $label ) . '">' . esc_html( $label ) . '</span>'
+			. '<noscript><audio class="bn-dm-msg__audio" controls' . ( $nodl ? ' controlsList="nodownload"' : '' ) . ' preload="none" src="' . esc_url( $src ) . '"></audio></noscript>'
+			. '</div>';
 	}
 
 	/**

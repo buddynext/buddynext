@@ -30,9 +30,12 @@
 
 	function paint( card ) {
 		var p = parts( card ), m = p.media;
-		if ( ! m || ! p.time ) { return; }
+		if ( ! m ) { return; }
 		var total = isFinite( m.duration ) && m.duration > 0 ? m.duration : 0;
 		if ( p.seek && total ) { p.seek.value = String( ( m.currentTime / total ) * 100 ); }
+		// A tile draws its thin progress line from this.
+		if ( total ) { card.style.setProperty( '--bn-progress', ( ( m.currentTime / total ) * 100 ) + '%' ); }
+		if ( ! p.time ) { return; }
 		var len = p.time.getAttribute( 'data-length' ) || '';
 		p.time.textContent = m.currentTime > 0 || ! m.paused ? clock( m.currentTime ) + ' / ' + ( total ? clock( total ) : len ) : len;
 	}

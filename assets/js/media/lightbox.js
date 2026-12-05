@@ -1482,7 +1482,7 @@
 		// A tile, or the title of a playable clip card (MediaRenderer::feed_card): one viewer for both.
 		var tile = e.target.closest( '.bn-media-tile[data-bn-media-id], [data-bn-card-open]' );
 		if ( ! tile ) { return; }
-		if ( e.target.closest( 'audio, video' ) ) { return; }
+		if ( e.target.closest( 'audio, video, [data-bn-card-play]' ) ) { return; }
 		var type = tile.getAttribute( 'data-media-type' );
 		if ( ! isOpenableType( type ) ) { return; }
 		e.preventDefault();
