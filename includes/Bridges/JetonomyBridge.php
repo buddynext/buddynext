@@ -4128,8 +4128,8 @@ class JetonomyBridge {
 				$data     = array(
 					'post_id'       => $topic_id,
 					'author_id'     => $user_id,
-					'content'       => wp_kses_post( $content ),
-					'content_plain' => wp_strip_all_tags( $content ),
+					'content'       => buddynext_text_to_html( $content ),
+					'content_plain' => $content,
 				);
 				$reply_id = \Jetonomy\Models\Reply::create( $parent_reply > 0 ? $data + array( 'parent_id' => $parent_reply ) : $data );
 				if ( $parent_reply > 0 && is_wp_error( $reply_id ) ) {
@@ -4275,8 +4275,8 @@ class JetonomyBridge {
 				\Jetonomy\Models\Reply::update(
 					$reply_id,
 					array(
-						'content'       => wp_kses_post( $content ),
-						'content_plain' => wp_strip_all_tags( $content ),
+						'content'       => buddynext_text_to_html( $content ),
+						'content_plain' => $content,
 					)
 				);
 			}

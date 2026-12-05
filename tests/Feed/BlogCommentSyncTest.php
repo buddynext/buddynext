@@ -223,6 +223,56 @@ class BlogCommentSyncTest extends \WP_UnitTestCase {
 	}
 
 	/**
+	 * The card's plain text reads on the article exactly as typed, with no live tag, and comes back unchanged.
+	 *
+	 * @return void
+	 */
+	public function test_card_text_reads_as_typed_on_the_article_and_round_trips(): void {
+		$typed    = 'SECQAY I <3 this -> great, x < 5 and y > 3, thanks <john> see <img src="https://example.com/pixel.gif"> Q&A &amp; more';
+		$comments = new CommentService();
+		$bn_id    = (int) $comments->create( $this->member, 'post', $this->card_id, $typed );
+		$wp_id    = $comments->get_sync_reply_id( $bn_id );
+		$wp       = get_comment( $wp_id );
+
+		$shown = apply_filters( 'comment_text', $wp->comment_content, $wp );
+		$this->assertStringNotContainsString( '<img', $shown, 'a typed tag is never live on the article' );
+		$this->assertStringNotContainsString( '<john', $shown );
+		$this->assertSame( $typed, html_entity_decode( wp_strip_all_tags( $wp->comment_content ), ENT_QUOTES, 'UTF-8' ), 'the article holds the typed text, escaped once' );
+
+		// Edit on the card: same rule.
+		$comments->update( $bn_id, $this->member, 'Now x < 5 & <b>y</b>' );
+		$this->assertSame( 'Now x &lt; 5 &amp; &lt;b&gt;y&lt;/b&gt;', get_comment( $wp_id )->comment_content );
+
+		// Round trip: the article copy edited in wp-admin (stored escaped) comes back to the card as the same text, once decoded.
+		wp_update_comment( array( 'comment_ID' => $wp_id, 'comment_content' => get_comment( $wp_id )->comment_content ) );
+		$this->assertSame( 'Now x < 5 & <b>y</b>', $comments->get( $bn_id )['content'], 'no double escape or double convert' );
+		$this->assertSame( $typed, ( new CommentService() )->get( (int) $comments->create( $this->member, 'post', $this->card_id, $typed ) )['content'], 'card keeps what was typed' );
+	}
+
+	/**
+	 * A comment written on the article is HTML: it reaches the card as clean text with its link kept.
+	 *
+	 * @return void
+	 */
+	public function test_article_html_comment_reaches_the_card_as_text(): void {
+		$wp_id = $this->wp_comment( '<p>Read <a href="https://example.com/a?x=1&amp;y=2">this guide</a> and <strong>enjoy</strong> Q&amp;A</p>' );
+		$this->assertSame( 'Read this guide (https://example.com/a?x=1&y=2) and enjoy Q&A', $this->copy_of( $wp_id )['content'] );
+	}
+
+	/**
+	 * A link typed on the card is still a working link on the article.
+	 *
+	 * @return void
+	 */
+	public function test_card_link_still_links_on_the_article(): void {
+		$comments = new CommentService();
+		$bn_id    = (int) $comments->create( $this->member, 'post', $this->card_id, 'See https://example.com/a?x=1&y=2 now' );
+		$wp       = get_comment( $comments->get_sync_reply_id( $bn_id ) );
+		$shown    = apply_filters( 'comment_text', $wp->comment_content, $wp );
+		$this->assertMatchesRegularExpression( '#<a href="https://example.com/a\?x=1(&amp;|&\#038;)y=2"#', $shown );
+	}
+
+	/**
 	 * A reply stays a reply on the other side, both ways.
 	 *
 	 * @return void

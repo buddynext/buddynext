@@ -2189,6 +2189,19 @@ function buddynext_incoming_member_text( string $text, string $format = '' ): st
 }
 
 /**
+ * Plain member text as HTML, for a store that holds HTML (a WordPress comment, a forum reply).
+ *
+ * Escaped once; the way back declares 'content_format' => 'html' and decodes once. Not esc_html():
+ * that leaves an existing entity alone, so a typed "&amp;" would read "&" on the other side.
+ *
+ * @param string $text Plain text as typed.
+ * @return string HTML.
+ */
+function buddynext_text_to_html( string $text ): string {
+	return htmlspecialchars( $text, ENT_NOQUOTES | ENT_SUBSTITUTE, 'UTF-8' );
+}
+
+/**
  * Shorten stored member text to a number of words, without deleting what sits between "<" and ">".
  *
  * The core trimmer runs wp_strip_all_tags() first, which reads "I <3 this -> great" as a tag and

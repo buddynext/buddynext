@@ -4526,7 +4526,7 @@ class WPMediaVerseBridge {
 				   AND ( %d = 0 OR object_id = %d )
 				 ORDER BY id DESC LIMIT 1",
 				(int) $comment->user_id,
-				wp_kses_post( $comment->comment_content ),
+				buddynext_incoming_member_text( (string) $comment->comment_content, 'html' ), // As the mirror stored it.
 				$media_id,
 				$bn_post_id,
 				$bn_post_id

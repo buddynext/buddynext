@@ -118,8 +118,17 @@ class MemberTextOutputTest extends \WP_UnitTestCase {
 	}
 
 	public function test_a_blog_comment_mirrored_from_a_card_comment_carries_no_script(): void {
-		$this->assertStringNotContainsString( '<script', wp_kses_post( 'x<script>alert(1)</script>' ), 'The sync passes the card comment through this filter.' );
+		$this->assertSame( '&lt;script&gt;alert(1)&lt;/script&gt; &amp;amp;', buddynext_text_to_html( '<script>alert(1)</script> &amp;' ), 'Plain text is escaped once, an existing entity too.' );
 		$src = (string) file_get_contents( dirname( __DIR__, 2 ) . '/includes/Feed/BlogCommentSync.php' );
-		$this->assertSame( 2, preg_match_all( "/'comment_content'\s+=> wp_kses_post\( \\\$content \)/", $src ), 'Both sync writes sanitise.' );
+		$this->assertSame( 2, substr_count( $src, "'comment_content'" ) , 'Two sync writes.' );
+		$this->assertSame( 2, substr_count( $src, '=> buddynext_text_to_html( $content )' ), 'Both escape the plain text.' );
+		$this->assertStringNotContainsString( 'wp_kses_post', $src );
+	}
+
+	public function test_a_forum_reply_mirrored_from_a_card_comment_is_escaped_text_with_a_plain_copy(): void {
+		$src = (string) file_get_contents( dirname( __DIR__, 2 ) . '/includes/Bridges/JetonomyBridge.php' );
+		$this->assertSame( 2, substr_count( $src, "'content'       => buddynext_text_to_html( \$content )," ), 'Create and edit escape the plain text for the forum\'s HTML.' );
+		$this->assertSame( 2, substr_count( $src, "'content_plain' => \$content," ), 'The plain copy is the text as typed, never tag-stripped.' );
+		$this->assertStringNotContainsString( 'wp_kses_post( $content )', $src );
 	}
 }
