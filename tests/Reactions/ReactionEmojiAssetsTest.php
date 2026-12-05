@@ -76,4 +76,14 @@ class ReactionEmojiAssetsTest extends \WP_UnitTestCase {
 		$css = (string) file_get_contents( BUDDYNEXT_DIR . 'assets/css/bn-feed.css' );
 		$this->assertStringContainsString( '@media (prefers-reduced-motion: reduce)', $css );
 	}
+
+	public function test_the_picker_opens_from_its_trigger_with_40px_targets_and_the_still_waits_for_the_animation(): void {
+		$css = (string) file_get_contents( BUDDYNEXT_DIR . 'assets/css/bn-feed.css' );
+		$this->assertStringContainsString( "left: auto;\n\tinset-inline-start: 0;\n\ttransform: none;\n\twidth: max-content;", $css, 'Anchored to the trigger with a logical edge, so RTL mirrors.' );
+		$this->assertStringContainsString( "min-inline-size: var(--bn-tap, 40px);\n\tmin-block-size: var(--bn-tap, 40px);", $css );
+		$js = (string) file_get_contents( BUDDYNEXT_DIR . 'assets/js/feed/post-card.js' );
+		// A file that opens on a near-neutral frame is hidden behind the still until it has been running a moment.
+		$this->assertStringContainsString( "slot.style.backgroundImage    = 'url(\"' + still + '\")';", $js );
+		$this->assertStringContainsString( "img.style.opacity = '0';", $js );
+	}
 }

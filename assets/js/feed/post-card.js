@@ -781,9 +781,23 @@ function bnAnimatePicker( picker ) {
 		const still = img.getAttribute( 'src' ) || '';
 		const probe = new Image();
 		probe.onload = () => {
-			img.dataset.stillSrc  = still;
-			img.dataset.animated  = '1';
+			img.dataset.stillSrc = still;
+			img.dataset.animated = '1';
+			// Some files open on a near-neutral first frame (wow, sad): the still stays on screen, painted behind the
+			// image, until the animation has been running for a moment, then the animation fades in over it.
+			const slot = img.parentElement;
+			if ( slot ) {
+				slot.style.backgroundImage    = 'url("' + still + '")';
+				slot.style.backgroundSize     = 'contain';
+				slot.style.backgroundRepeat   = 'no-repeat';
+				slot.style.backgroundPosition = 'center';
+			}
+			img.style.opacity = '0';
 			img.setAttribute( 'src', url );
+			setTimeout( () => {
+				img.style.transition = 'opacity 140ms linear';
+				img.style.opacity    = '1';
+			}, 280 );
 		};
 		probe.src = url;
 	} );
