@@ -4764,13 +4764,20 @@ html[data-bn-font-scale="120"] { font-size: 120%; }
 .bn-app .bn-composer__tool:active,
 .bn-app .bn-composer__tool:focus-visible {
 	box-sizing: border-box;
-	width: 32px;
-	height: 32px;
+	height: var(--bn-tap, 40px);
 	min-width: 0;
 	min-height: 0;
 	padding: 0;
 	margin: 0;
 	border: 0;
+}
+/* Icon-only tools are square; a labelled tool (Pro's Help me write) sizes itself. */
+.bn-app .bn-composer__tool:where(:not(.bn-composer__tool--labelled)),
+.bn-app .bn-composer__tool:where(:not(.bn-composer__tool--labelled)):hover,
+.bn-app .bn-composer__tool:where(:not(.bn-composer__tool--labelled)):focus,
+.bn-app .bn-composer__tool:where(:not(.bn-composer__tool--labelled)):active,
+.bn-app .bn-composer__tool:where(:not(.bn-composer__tool--labelled)):focus-visible {
+	width: var(--bn-tap, 40px);
 }
 .bn-app .bn-post-card__action-btn,
 .bn-app .bn-post-card__action-btn:hover,

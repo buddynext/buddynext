@@ -131,6 +131,7 @@ New attached-item feed cards with a comment preview and Congratulate, boxed poll
 * Fix      - The lightbox header leaves a gap between the author's avatar and name.
 * Fix      - The Comment button no longer jumps the page: a post with no comments opens straight to the box without a placeholder, and the box takes focus without scrolling a tall card.
 * Fix      - A photo, video or audio file the composer rejects stays in the attachment row with its reason, and Post waits for it.
+* Fix      - A composer tool or panel close button is now a 40px target, and the More button shows a dot and says which tool is on when schedule or announcement is folded into it on a phone.
 * Fix      - A member's Space list for Eventonomy events loads in a few queries however many Spaces they belong to, and a deleted Space no longer counts.
 * Fix      - Signing in with Google, Facebook, GitHub, Discord or Apple as a member with two-factor on now opens the code step instead of a plain password form.
 * Fix      - A member's email address is never shown as their name or handle, and an address no longer finds them in search; existing members are repaired on upgrade.

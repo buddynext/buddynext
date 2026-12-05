@@ -1364,6 +1364,11 @@ class AssetService {
 					'toolPoll'                  => __( 'poll', 'buddynext' ),
 					'toolAnnouncement'          => __( 'announcement', 'buddynext' ),
 					'toolDocument'              => __( 'document', 'buddynext' ),
+					'toolSchedule'              => __( 'schedule', 'buddynext' ),
+					'toolMembersOnly'           => __( 'members only', 'buddynext' ),
+					'moreTools'                 => __( 'More tools', 'buddynext' ),
+					/* translators: 1: More tools, 2: the tools that are on, such as "schedule, announcement" */
+					'moreToolsOn'               => __( '%1$s, %2$s on', 'buddynext' ),
 					/* translators: 1: the tool already on the post, 2: the tool being added (poll, announcement or document) */
 					'toolConflict'              => __( 'A post can have a poll, an announcement or a document, not two of them. Remove the %1$s to add the %2$s?', 'buddynext' ),
 					/* translators: %s: poll, announcement or document */

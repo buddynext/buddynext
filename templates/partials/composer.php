@@ -758,9 +758,13 @@ if ( $composer_article_summary['pending'] > 0 ) {
 					aria-controls="<?php echo esc_attr( $bn_composer_more_id ); ?>"
 					data-wp-bind--aria-expanded="state.moreOpen"
 					data-wp-on--click="actions.toggleMore"
+					data-wp-bind--aria-label="state.moreLabel"
+					data-wp-bind--title="state.moreLabel"
+					data-wp-class--has-active="state.moreActive"
 					aria-label="<?php esc_attr_e( 'More tools', 'buddynext' ); ?>"
 					title="<?php esc_attr_e( 'More tools', 'buddynext' ); ?>">
 					<?php buddynext_icon( 'more-horizontal' ); ?>
+					<span class="bn-composer__more-dot" aria-hidden="true"></span>
 				</button>
 				<div class="bn-composer__more-tools"
 					id="<?php echo esc_attr( $bn_composer_more_id ); ?>"

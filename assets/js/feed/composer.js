@@ -945,6 +945,26 @@ const { state, actions } = store( 'buddynext/post-composer', {
 		get privacyOpen() {
 			try { return !! getContext().privacyOpen; } catch ( _e ) { return false; }
 		},
+		// Tools folded behind More on a phone that are switched on, so the button can say so.
+		get moreActiveTools() {
+			try {
+				const ctx = getContext();
+				return [
+					ctx.composerType === 'poll' ? toolName( 'poll' ) : '',
+					ctx.scheduleOpen ? t( 'toolSchedule', 'schedule' ) : '',
+					ctx.composerType === 'announcement' ? toolName( 'announcement' ) : '',
+					ctx.membersOnly ? t( 'toolMembersOnly', 'members only' ) : '',
+				].filter( Boolean );
+			} catch ( _e ) { return []; }
+		},
+		get moreActive() {
+			return this.moreActiveTools.length > 0;
+		},
+		get moreLabel() {
+			const on   = this.moreActiveTools;
+			const base = t( 'moreTools', 'More tools' );
+			return on.length ? t( 'moreToolsOn', '%1$s, %2$s on' ).replace( '%1$s', base ).replace( '%2$s', on.join( ', ' ) ) : base;
+		},
 		get moreOpen() {
 			try { return !! getContext().moreOpen; } catch ( _e ) { return false; }
 		},

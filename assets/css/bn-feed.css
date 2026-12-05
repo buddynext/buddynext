@@ -2648,8 +2648,11 @@ a.bn-post-card__bridge-title:hover { color: var(--bn-accent-text); }
 .bn-comment-skeleton {
 	display: flex;
 	gap: var(--bn-s3);
-	align-items: center;
+	align-items: flex-start;
 	padding: var(--bn-s2) 0;
+	/* A real one-line comment card is about 90px: a placeholder of the same height keeps the thread from growing when it lands. */
+	min-block-size: 90px;
+	box-sizing: border-box;
 }
 
 .bn-comment-skeleton__avatar {
@@ -2662,6 +2665,7 @@ a.bn-post-card__bridge-title:hover { color: var(--bn-accent-text); }
 .bn-comment-skeleton__line {
 	flex: 1;
 	height: 14px;
+	margin-block-start: var(--bn-s2);
 	border-radius: var(--bn-r-sm);
 }
 
@@ -3648,6 +3652,18 @@ a.bn-post-card__bridge-title:hover { color: var(--bn-accent-text); }
 @media (max-width: 640px) {
 	.bn-composer__tool.bn-composer__more {
 		display: inline-flex;
+	}
+	.bn-composer__more-dot { display: none; }
+	.bn-composer__more.has-active .bn-composer__more-dot {
+		display: block;
+		position: absolute;
+		inset-block-start: var(--bn-s2);
+		inset-inline-end: var(--bn-s2);
+		inline-size: var(--bn-s2);
+		block-size: var(--bn-s2);
+		border-radius: 50%;
+		background: var(--bn-accent-text);
+		box-shadow: 0 0 0 2px var(--bn-surface);
 	}
 	.bn-composer__more[aria-expanded="true"] {
 		background: var(--bn-accent-100);
