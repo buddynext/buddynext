@@ -271,6 +271,26 @@ class SocialLogin {
 		add_action( 'init', array( $this, 'register_routes' ) );
 		add_action( 'template_redirect', array( $this, 'maybe_handle' ) );
 		add_action( 'rest_api_init', array( $this, 'register_rest' ) );
+		add_action( 'send_headers', array( self::class, 'protect_ticket_page' ) );
+	}
+
+	/**
+	 * The login page opened with `?bn_2fa=<ticket>` carries a live sign-in ticket in its address:
+	 * never cached, and never sent on in a referrer.
+	 *
+	 * @since 1.3.1
+	 *
+	 * @return void
+	 */
+	public static function protect_ticket_page(): void {
+		if ( ! isset( $_GET['bn_2fa'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- presence only.
+			return;
+		}
+		if ( ! defined( 'DONOTCACHEPAGE' ) ) {
+			define( 'DONOTCACHEPAGE', true );
+		}
+		nocache_headers();
+		header( 'Referrer-Policy: no-referrer' );
 	}
 
 	/**
