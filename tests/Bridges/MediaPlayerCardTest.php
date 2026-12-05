@@ -114,7 +114,7 @@ class MediaPlayerCardTest extends \WP_UnitTestCase {
 			 */
 			public function get_thumbnail_url_for_viewer( int $id, string $size = '' ): string {
 				unset( $size );
-				return 'https://files.test/poster-' . $id . '.jpg';
+				return 5 === $id ? '' : 'https://files.test/poster-' . $id . '.jpg';
 			}
 		};
 		$this->privacy = new class() {
@@ -292,5 +292,27 @@ class MediaPlayerCardTest extends \WP_UnitTestCase {
 		$html = \BuddyNext\Media\MediaRenderer::grid( array( 1 ), 9 );
 		$this->assertStringNotContainsString( 'bn-media-tile', $html );
 		$this->assertStringNotContainsString( 'Clip 1', $html );
+	}
+
+	/**
+	 * A library video with no real preview is a compact row; one with a preview keeps the 16:9 card.
+	 */
+	public function test_video_without_a_preview_is_a_compact_row(): void {
+		wp_set_current_user( self::factory()->user->create() );
+		$row = $this->render( 30, 5 );
+		$this->assertStringContainsString( 'bn-media-card--row', $row );
+		$this->assertStringContainsString( 'data-bn-media-card="video"', $row );
+		$this->assertStringContainsString( 'bn-media-card__slot', $row );
+		$this->assertStringContainsString( '1:42', $row );
+		$this->assertStringNotContainsString( 'bn-media-card__length', $row );
+		$this->assertStringNotContainsString( 'poster=', $row );
+
+		$card = $this->render( 31, 1 );
+		$this->assertStringNotContainsString( 'bn-media-card--row', $card );
+		$this->assertStringContainsString( 'bn-media-card__length', $card );
+		$this->assertStringContainsString( 'poster="https://files.test/poster-1.jpg"', $card );
+
+		// An audio clip is not a video row, whatever its poster.
+		$this->assertStringNotContainsString( 'bn-media-card--row', $this->render( 32, 2 ) );
 	}
 }

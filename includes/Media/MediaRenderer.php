@@ -475,12 +475,25 @@ class MediaRenderer {
 		$shell      = 'bn-post-card__bridge-card bn-post-card__bridge-card--media bn-media-card bn-media-card--' . $type;
 
 		if ( $video ) {
-			// MediaVerse's stand-in poster is a film strip; a dark frame reads better than a placeholder picture.
-			$thumb  = (string) ( $d['thumb'] ?? '' );
-			$poster = '' !== $thumb && $thumb !== MediaClient::default_video_poster() ? ' poster="' . esc_url( $thumb ) . '"' : '';
+			// MediaVerse's stand-in poster is a film strip, not a picture of the clip.
+			$thumb   = (string) ( $d['thumb'] ?? '' );
+			$preview = '' !== $thumb && $thumb !== MediaClient::default_video_poster();
+			$poster  = $preview ? ' poster="' . esc_url( $thumb ) . '"' : '';
+			$media   = '<video class="bn-media-card__media" preload="none" playsinline' . $poster . $nodl_att . ' src="' . esc_url( $src ) . '"></video>';
+
+			if ( ! $preview ) {
+				// No picture to show: a compact row like audio. The 16:9 stage stays closed until play.
+				return '<div class="' . $shell . ' bn-media-card--row has-cover" data-family="media" data-bn-media-card="video">'
+					. '<div class="bn-media-card__stage">' . $media . '</div>'
+					. '<div class="bn-media-card__slot">' . $control . '</div>'
+					. '<div class="bn-post-card__bridge-content">' . $kicker . $heading
+					. ( '' !== $length ? '<span class="bn-media-card__time" data-length="' . esc_attr( $length ) . '">' . esc_html( $length ) . '</span>' : '' )
+					. '</div></div>';
+			}
+
 			return '<div class="' . $shell . '" data-family="media" data-bn-media-card="video">'
 				. '<div class="bn-media-card__stage">'
-				. '<video class="bn-media-card__media" preload="none" playsinline' . $poster . $nodl_att . ' src="' . esc_url( $src ) . '"></video>'
+				. $media
 				. $control
 				. ( '' !== $length ? '<span class="bn-media-card__length">' . esc_html( $length ) . '</span>' : '' )
 				. '</div>'

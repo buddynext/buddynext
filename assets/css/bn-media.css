@@ -886,7 +886,8 @@ textarea.bn-lightbox__field-input { min-block-size: 72px; }
 .bn-media-card.is-playing .bn-media-card__icon--pause { display: block; }
 
 /* Audio: the play button in the shared picture slot, then a progress bar and the time. */
-.bn-media-card--audio {
+.bn-media-card--audio,
+.bn-media-card--row {
 	display: grid;
 	grid-template-columns: var( --bn-feed-pic ) minmax( 0, 1fr );
 	column-gap: var( --bn-s3 );
@@ -901,7 +902,8 @@ textarea.bn-lightbox__field-input { min-block-size: 72px; }
 	border-radius: var( --bn-feed-pic-radius );
 	background: var( --bn-media-bg );
 }
-.bn-media-card--audio > .bn-post-card__bridge-content { min-inline-size: 0; }
+.bn-media-card--audio > .bn-post-card__bridge-content,
+.bn-media-card--row > .bn-post-card__bridge-content { min-inline-size: 0; }
 .bn-media-card__bar {
 	display: flex;
 	align-items: center;
@@ -970,6 +972,20 @@ textarea.bn-lightbox__field-input { min-block-size: 72px; }
 .bn-media-card.is-started .bn-media-card__play,
 .bn-media-card.is-started .bn-media-card__length { display: none; }
 .bn-media-card__info { display: flex; flex-direction: column; gap: var( --bn-s1 ); padding: var( --bn-feed-block-pad ); }
+
+/* A video with no picture of its own is a row like audio; its 16:9 stage opens above the row on play. */
+.bn-media-card--video.bn-media-card--row {
+	display: grid;
+	grid-template-columns: var( --bn-feed-pic ) minmax( 0, 1fr );
+	column-gap: var( --bn-s3 );
+	align-items: center;
+	padding: var( --bn-feed-block-pad );
+	overflow: visible;
+}
+.bn-media-card--row > .bn-media-card__stage { display: none; grid-column: 1 / -1; margin-block-end: var( --bn-s3 ); border-radius: var( --bn-feed-pic-radius ); overflow: hidden; }
+.bn-media-card--row.is-started > .bn-media-card__stage { display: flex; }
+.bn-media-card--row.is-started .bn-media-card__slot .bn-media-card__play { display: inline-flex; }
+.bn-media-card--row .bn-media-card__time { display: block; margin-block-start: var( --bn-s1 ); }
 
 @media ( max-width: 640px ) {
 	.bn-media-card--audio { grid-template-columns: var( --bn-feed-pic ) minmax( 0, 1fr ); }
