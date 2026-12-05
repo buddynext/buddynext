@@ -4993,3 +4993,72 @@ a.bn-composer__error-retry[hidden] { display: none; }
 		min-block-size: 40px;
 	}
 }
+
+/* Comment preview: one comment under the action bar. The bubble, Reply and View all open the thread. */
+.bn-comment-preview {
+	display: flex;
+	align-items: flex-start;
+	gap: var(--bn-s2);
+	margin-block-start: var(--bn-s3);
+}
+.bn-comment-preview[hidden] { display: none; }
+.bn-comment-preview__avatar {
+	flex: none;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	inline-size: 28px;
+	block-size: 28px;
+	border-radius: var(--bn-r-full);
+	overflow: hidden;
+	background: var(--bn-accent);
+	color: var(--bn-surface);
+	font-size: var(--bn-text-2xs);
+	font-weight: 600;
+	text-decoration: none;
+}
+.bn-comment-preview__avatar img { inline-size: 100%; block-size: 100%; object-fit: cover; display: block; }
+.bn-comment-preview__main { flex: 1 1 0; min-inline-size: 0; }
+.bn-comment-preview__bubble,
+.bn-comment-preview__bubble:visited {
+	display: block;
+	max-inline-size: 100%;
+	box-sizing: border-box;
+	padding: var(--bn-s2) var(--bn-s3);
+	border-radius: var(--bn-r-lg);
+	background: var(--bn-sunken);
+	color: var(--bn-ink);
+	text-decoration: none;
+	inline-size: fit-content;
+}
+.bn-comment-preview__name { display: block; font-size: var(--bn-text-sm); font-weight: 600; }
+.bn-comment-preview__text {
+	display: -webkit-box;
+	-webkit-line-clamp: 3;
+	line-clamp: 3;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
+	overflow-wrap: anywhere;
+	font-size: var(--bn-text-sm);
+	line-height: 1.5;
+}
+.bn-comment-preview__meta {
+	display: flex;
+	align-items: center;
+	gap: var(--bn-s3);
+	padding-inline: var(--bn-s3);
+	font-size: var(--bn-text-xs);
+	color: var(--bn-ink-3);
+}
+.bn-comment-preview__meta a,
+.bn-comment-preview__all {
+	display: inline-flex;
+	align-items: center;
+	min-block-size: var(--bn-tap-min, 24px);
+	color: var(--bn-ink-2);
+	font-weight: 600;
+	text-decoration: none;
+}
+.bn-comment-preview__all { min-block-size: var(--bn-tap, 40px); padding-inline: var(--bn-s3); font-size: var(--bn-text-sm); }
+.bn-comment-preview__meta a:hover,
+.bn-comment-preview__all:hover { color: var(--bn-ink); text-decoration: underline; }

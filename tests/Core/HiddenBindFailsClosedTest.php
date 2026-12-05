@@ -286,4 +286,19 @@ class HiddenBindFailsClosedTest extends \WP_UnitTestCase {
 		}
 		$this->assertSame( array(), $wrong );
 	}
+
+	/**
+	 * The comment preview under a card is the one thing here that is VISIBLE from the server and hidden by the store.
+	 *
+	 * Visible is the fail-closed side: with a missing or stale store the preview stays, and its links open the post
+	 * page. Bound to a getter that exists in the card's own store, never hidden by the server, never negated.
+	 */
+	public function test_the_comment_preview_is_shown_by_the_server_and_hidden_only_by_a_real_getter(): void {
+		$mine = array_values( array_filter( self::hidden_binds(), static fn( array $b ): bool => str_ends_with( $b['file'], 'templates/parts/post-comment-preview.php' ) ) );
+		$this->assertCount( 1, $mine, 'The scan sees the preview bind; if it does not, it is not guarding it.' );
+		$this->assertSame( 'state.previewHidden', $mine[0]['bind'] );
+		$this->assertFalse( $mine[0]['server_hidden'], 'The server never hides the preview.' );
+		$this->assertContains( 'buddynext/post-card', $mine[0]['namespaces'] );
+		$this->assertArrayHasKey( 'previewHidden', self::store_keys()['buddynext/post-card'] );
+	}
 }

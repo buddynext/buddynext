@@ -904,6 +904,25 @@ if ( $bn_dead_share && (bool) apply_filters( 'buddynext_hide_dead_reshares', fal
 	);
 	?>
 
+	<?php
+	// The one comment worth showing under the action bar. The permalink opens the thread itself, so there the
+	// preview would only repeat it. The batch is primed per page; a card the page did not prime shows none.
+	if ( $bn_comments_enabled && 'single' !== $context && $comment_count > 0 ) {
+		$bn_preview = \BuddyNext\Feed\FeedListener::preview_for( $bn_post_id );
+		if ( null !== $bn_preview ) {
+			buddynext_get_template(
+				'parts/post-comment-preview.php',
+				array(
+					'preview'       => $bn_preview,
+					'bn_post_id'    => $bn_post_id,
+					'comment_count' => $comment_count,
+					'post_url'      => PageRouter::post_url( $bn_post_id ),
+				)
+			);
+		}
+	}
+	?>
+
 	<!-- Comments expand region -->
 	<?php
 	// Only render the comments region when there is something to put in it for this

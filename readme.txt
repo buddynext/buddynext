@@ -85,6 +85,7 @@ Search follows who is searching, a member's email address is never shown as a na
 * New      - A public MediaVerse album announces itself as one feed card that shows its title, cover and item count to each viewer, and photos added through a public album no longer get a post each.
 * New      - Feed items in the app API carry the one comment worth previewing under the post, the most reacted or else the newest, under the same privacy rules as the comment list.
 * New      - Badge, course and certificate cards tell the app whether the viewer may congratulate, whether they already did, and a greeting to start from.
+* New      - A feed card shows the one comment worth reading under its action bar, with Reply and View all comments opening the thread.
 * Improve  - Every card inside a post - article, discussion, job, listing, course, badge, link and reshare - is the same grey box with an icon and label, a bold title and one picture size, and the Read article link is gone.
 * Improve  - A partner can narrow search results per viewer with the buddynext_search_viewable_ids filter, and an Explore event card for someone outside its open Space shows the title, date, Space, a Space members chip and one join action (Log in to join, Join, Request to join, Requested or See plans) instead of a refusal.
 * Improve  - An open Space that asks owners to approve joins offers Request to join wherever a join button shows, as the join route already treats it.

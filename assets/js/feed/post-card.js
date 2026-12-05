@@ -1440,6 +1440,47 @@ async function bnLoadMoreComments( listEl, btn ) {
 	}
 }
 
+/**
+ * Open a card's thread: the box takes the caret, the comments load, and the preview comment goes for good.
+ *
+ * The caller has already set ctx.commentsOpen. Shared by the Comment button, the preview's links and Congratulate
+ * (the Interactivity runtime cannot call one action from another).
+ *
+ * @param {Object} ctx The card's context.
+ */
+function* bnOpenThread( ctx ) {
+	ctx.previewGone = true;
+	// The form opens: put the caret in its box so the next keystroke is the comment, by mouse or keyboard.
+	const focusInput = () => {
+		const input = document.querySelector( '[data-comment-input="' + ctx.postId + '"]' );
+		if ( input && input.getClientRects().length ) { input.focus( { preventScroll: false } ); }
+	};
+	requestAnimationFrame( focusInput );
+	// Delegate to the shared module-level generator (see bnLoadComments)
+	// — `this.loadComments()` / `actions.loadComments()` both fail in
+	// the Interactivity API runtime (undefined `this`; wrapped action
+	// not yield*-iterable), which left the thread stuck on skeletons.
+	yield* bnLoadComments( ctx );
+	// Re-focus after the thread draws, unless the member has already moved on to something else.
+	const now = document.activeElement;
+	if ( ! now || now === document.body || ( now.closest && now.closest( '[data-wp-on--click="actions.openComments"]' ) ) ) {
+		focusInput();
+	}
+}
+
+/**
+ * A comment now exists from this member on the post: an achievement card's Congratulate button reads "Congratulated".
+ * Plain DOM, so it needs no seeded state and the button keeps its size (both labels are always laid out).
+ *
+ * @param {number} postId Post id.
+ */
+function bnMarkCongratulated( postId ) {
+	document.querySelectorAll( 'article[data-post-id="' + postId + '"] [data-bn-congratulate]' ).forEach( ( btn ) => {
+		btn.classList.add( 'is-done' );
+		btn.setAttribute( 'aria-disabled', 'true' );
+	} );
+}
+
 function* bnLoadComments( ctx ) {
 	const listEl = document.querySelector( '[data-comment-list="' + ctx.postId + '"]' );
 	if ( ! listEl || listEl.dataset.loaded ) {
@@ -1667,6 +1708,11 @@ store( 'buddynext/post-card', {
 		// post-card.php binds hidden to !state.commentsOpen, so a missing store keeps it shut.
 		get commentsOpen() {
 			try { return !! getContext().commentsOpen; } catch ( _e ) { return false; }
+		},
+		// The preview comment under the action bar goes once the thread has been opened: the thread shows it
+		// and everything newer. Not bound hidden at first paint, so a missing store only leaves the preview visible.
+		get previewHidden() {
+			try { const c = getContext(); return !! ( c.commentsOpen || c.previewGone ); } catch ( _e ) { return false; }
 		},
 		// "Who reacted" popover — single source is context.reactorsOpen.
 		/** @deprecated 1.3.1, removal planned 1.5.0. Bind hidden to !state.reactorsExpanded. */
@@ -2752,22 +2798,55 @@ store( 'buddynext/post-card', {
 			if ( ! ctx.commentsOpen ) {
 				return;
 			}
-			// The form opens: put the caret in its box so the next keystroke is the comment, by mouse or keyboard.
-			const focusInput = () => {
-				const input = document.querySelector( '[data-comment-input="' + ctx.postId + '"]' );
-				if ( input && input.getClientRects().length ) { input.focus( { preventScroll: false } ); }
-			};
-			requestAnimationFrame( focusInput );
-			// Delegate to the shared module-level generator (see bnLoadComments)
-			// — `this.loadComments()` / `actions.loadComments()` both fail in
-			// the Interactivity API runtime (undefined `this`; wrapped action
-			// not yield*-iterable), which left the thread stuck on skeletons.
-			yield* bnLoadComments( ctx );
-			// Re-focus after the thread draws, unless the member has already moved on to something else.
-			const now = document.activeElement;
-			if ( ! now || now === document.body || ( now.closest && now.closest( '[data-wp-on--click="actions.openComments"]' ) ) ) {
-				focusInput();
+			yield* bnOpenThread( ctx );
+		},
+		/**
+		 * The preview comment, its Reply and "View all N comments" are links to the post's page. A plain click
+		 * opens the thread here instead; a modified click, a middle click or a missing script keeps the link.
+		 *
+		 * @param {MouseEvent} event Click event.
+		 */
+		* openThreadFromPreview( event ) {
+			if ( event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey ) {
+				return;
 			}
+			event.preventDefault();
+			const ctx = getContext();
+			ctx.commentsOpen = true;
+			yield* bnOpenThread( ctx );
+		},
+		/**
+		 * Congratulate: open the comment box with the greeting in it, caret at the end, and send nothing.
+		 * The greeting is the server's text (data-prefill), so it is translated and names the member.
+		 *
+		 * @param {MouseEvent} event Click event.
+		 */
+		* congratulate( event ) {
+			const btn = event.target.closest( '[data-bn-congratulate]' );
+			if ( ! btn || 'true' === btn.getAttribute( 'aria-disabled' ) ) {
+				return;
+			}
+			const ctx        = getContext();
+			ctx.commentsOpen = true;
+			const prefill    = btn.dataset.prefill || '';
+			const fill       = () => {
+				const input = document.querySelector( '[data-comment-input="' + ctx.postId + '"]' );
+				if ( ! input || ! input.getClientRects().length ) { return false; }
+				// A greeting the member already started is theirs: never overwrite it.
+				if ( ! input.value.trim() ) {
+					input.value = prefill;
+					input.dispatchEvent( new Event( 'input', { bubbles: true } ) );
+				}
+				input.focus( { preventScroll: false } );
+				input.setSelectionRange( input.value.length, input.value.length );
+				return true;
+			};
+			// The box is shown by the store after this action returns: fill it as soon as it is on screen.
+			for ( let i = 0; i < 20 && ! fill(); i++ ) {
+				yield new Promise( ( r ) => requestAnimationFrame( r ) );
+			}
+			yield* bnLoadComments( ctx );
+			fill();
 		},
 		* submitComment() {
 			const ctx     = getContext();
@@ -2851,6 +2930,7 @@ store( 'buddynext/post-card', {
 					}
 					clearField( inputEl );
 					showStoredCommentCount( ctx.postId, res.data );
+					bnMarkCongratulated( ctx.postId );
 					if ( window.bnToast ) { window.bnToast( t( 'commentAdded', 'Comment added' ) ); }
 				} else {
 					// Surface the server's actual reason — create() now preserves

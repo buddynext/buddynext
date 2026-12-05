@@ -208,6 +208,8 @@ final class StateReset implements BeforeTestHook {
 			'card_member'    => array(),
 			'viewer_commented' => array(),
 		),
+		// The page's primed preview comments: one request's batch, never the next test's.
+		\BuddyNext\Feed\FeedListener::class              => array( 'previews' => array() ),
 		\BuddyNext\Outbound\WebhookLog::class              => array( 'in_request' => false ),
 		// Per-REQUEST record of spaces unlocked by opening a valid invite link. Must
 		// not survive a test whose invite/space rows rolled back underneath it, or
