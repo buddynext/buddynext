@@ -154,31 +154,34 @@ class LoginGateMessageTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Another plugin's lockout on the authenticate chain is shown as it is, the same for a
-	 * right and a wrong password, and never for an account that is not locked.
+	 * Another plugin's lockout of the visitor (it refuses every login, existing or not) is shown
+	 * as it is, the same for a right and a wrong password. A lockout that only one account gets
+	 * stays generic, so the answer never tells an existing account from a missing one.
 	 *
 	 * @return void
 	 */
 	public function test_a_lockout_on_the_authenticate_chain_is_shown(): void {
 		$this->account( 'qafix_locked' );
-		$this->account( 'qafix_free' );
 
-		$lock = static fn( $user, $username ) => 'qafix_locked' === $username
-			? new WP_Error( 'other_plugin_locked', '<strong>Too many attempts.</strong> Try again in 15 minutes.' )
-			: $user;
-		add_filter( 'authenticate', $lock, 100, 2 );
-
+		$visitor_lock = static fn() => new WP_Error( 'other_plugin_locked', '<strong>Too many attempts.</strong> Try again in 15 minutes.' );
+		add_filter( 'authenticate', $visitor_lock, 100, 2 );
 		$right = $this->login( 'qafix_locked', self::PASSWORD );
 		$wrong = $this->login( 'qafix_locked', 'wrong' );
-		$other = $this->login( 'qafix_free', 'wrong' );
-
-		remove_filter( 'authenticate', $lock, 100 );
+		remove_filter( 'authenticate', $visitor_lock, 100 );
 
 		$this->assertSame( 403, $right->get_status() );
 		$this->assertSame( 'other_plugin_locked', $right->get_data()['code'] );
 		$this->assertSame( 'Too many attempts. Try again in 15 minutes.', $right->get_data()['message'] );
 		$this->assertSame( $right->get_data(), $wrong->get_data(), 'The same answer whatever the password.' );
-		$this->assert_generic( $other );
+
+		$account_lock = static fn( $user, $username ) => 'qafix_locked' === $username
+			? new WP_Error( 'other_plugin_locked', 'Too many attempts.' )
+			: $user;
+		add_filter( 'authenticate', $account_lock, 100, 2 );
+		$per_account = $this->login( 'qafix_locked', 'wrong' );
+		remove_filter( 'authenticate', $account_lock, 100 );
+
+		$this->assert_generic( $per_account );
 	}
 
 	/**

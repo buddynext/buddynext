@@ -74,7 +74,8 @@ class AppConfigController {
 	 *
 	 * @var int
 	 */
-	private const STRINGS_PER_MINUTE = 20;
+	// One call per app launch or language change; generous so a school or office sharing one address is not refused (the app keeps its English strings if it is).
+	private const STRINGS_PER_MINUTE = 120;
 
 	/**
 	 * Register the public route.

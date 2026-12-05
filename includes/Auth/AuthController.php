@@ -972,8 +972,10 @@ class AuthController {
 	 * Proven password-independent by asking the chain again with an empty
 	 * password: core stops before any user lookup or hash, so account-state gates
 	 * (wp_authenticate_user) and gates that only fire on a correct password stay
-	 * silent and the answer stays generic. The message is the same for a right and
-	 * a wrong password, so it confirms nothing; credential codes never pass.
+	 * silent and the answer stays generic. It must also answer the same for a login
+	 * that cannot exist, so it never tells an existing account from a missing one:
+	 * a per-account lockout stays generic, a lockout of the visitor is shown.
+	 * Credential codes never pass.
 	 *
 	 * @since 1.3.1
 	 *
@@ -988,12 +990,17 @@ class AuthController {
 		}
 
 		// No application-password pass in the probe: it would hash every app password the account holds.
+		// The same refusal must also come back for a login that cannot exist, so it is a lockout of the
+		// visitor (for example by address), never something that tells an existing account from a missing one.
 		add_filter( 'application_password_is_api_request', '__return_false', PHP_INT_MAX );
-		$probe = apply_filters( 'authenticate', null, $login, '' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core's hook.
+		$probe   = apply_filters( 'authenticate', null, $login, '' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core's hook.
+		$control = apply_filters( 'authenticate', null, 'bn-no-such-' . wp_generate_password( 12, false, false ), '' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core's hook.
 		remove_filter( 'application_password_is_api_request', '__return_false', PHP_INT_MAX );
 
-		if ( ! is_wp_error( $probe ) || ! in_array( $codes[0], $probe->get_error_codes(), true ) ) {
-			return null;
+		foreach ( array( $probe, $control ) as $answer ) {
+			if ( ! is_wp_error( $answer ) || ! in_array( $codes[0], $answer->get_error_codes(), true ) ) {
+				return null;
+			}
 		}
 
 		$message = wp_strip_all_tags( (string) $error->get_error_message( $codes[0] ) );

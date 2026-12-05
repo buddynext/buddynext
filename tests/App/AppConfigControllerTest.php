@@ -828,7 +828,7 @@ class AppConfigControllerTest extends \WP_UnitTestCase {
 	public function test_app_strings_is_rate_limited_per_address(): void {
 		$_SERVER['REMOTE_ADDR'] = '203.0.113.' . wp_rand( 1, 250 );
 		$statuses = array();
-		for ( $i = 0; $i < 25; $i++ ) {
+		for ( $i = 0; $i < 125; $i++ ) {
 			$statuses[] = $this->post_strings( array( 'a' => 'Log in' ) )->get_status();
 		}
 		$this->assertSame( 200, $statuses[0] );
