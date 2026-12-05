@@ -86,7 +86,8 @@ Search follows who is searching, a member's email address is never shown as a na
 * New      - Feed items in the app API carry the one comment worth previewing under the post, the most reacted or else the newest, under the same privacy rules as the comment list.
 * New      - Badge, course and certificate cards tell the app whether the viewer may congratulate, whether they already did, and a greeting to start from.
 * Improve  - Every card inside a post - article, discussion, job, listing, course, badge, link and reshare - is the same grey box with an icon and label, a bold title and one picture size, and the Read article link is gone.
-* Improve  - A partner can narrow search results per viewer with the buddynext_search_viewable_ids filter, and Explore event cards for a Space show a non-member the title, date and the Space's join button instead of a refusal.
+* Improve  - A partner can narrow search results per viewer with the buddynext_search_viewable_ids filter, and an Explore event card for someone outside its open Space shows the title, date, Space, a Space members chip and one join action (Log in to join, Join, Request to join, Requested or See plans) instead of a refusal.
+* Improve  - An open Space that asks owners to approve joins offers Request to join wherever a join button shows, as the join route already treats it.
 * Improve  - Album Delete shows only where MediaVerse allows it, and album and Space deletes go through MediaVerse with its own permission and rate-limit rules.
 * Improve  - Load more on the feed prefetches the next page, so the click is near instant.
 * Improve  - All ten shipped languages are fully translated, and each core term uses one word throughout.
@@ -99,6 +100,7 @@ Search follows who is searching, a member's email address is never shown as a na
 * Improve  - Tap targets reach 40px and faint text reads at 4.5:1 in light and dark mode, and toasts wrap long text.
 * Improve  - Get Started tells the owner the truth on a fresh site, and the Community menu lands in the theme's primary location, including on Reign.
 * Improve  - A page builder's theme builder can no longer replace a BuddyNext page.
+* Fix      - In dark mode the attached box in a post is slightly lighter than the post instead of darker, for every card type.
 * Fix      - A member's Space list for Eventonomy events loads in a few queries however many Spaces they belong to, and a deleted Space no longer counts.
 * Fix      - Signing in with Google, Facebook, GitHub, Discord or Apple as a member with two-factor on now opens the code step instead of a plain password form.
 * Fix      - A member's email address is never shown as their name or handle, and an address no longer finds them in search; existing members are repaired on upgrade.
