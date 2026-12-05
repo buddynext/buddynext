@@ -4646,7 +4646,8 @@ class WPMediaVerseBridge {
 				'object_type' => 'post',
 				'object_id'   => $bn_post_id,
 				'user_id'     => $user_id,
-				'content'     => wp_kses_post( $comment->comment_content ),
+				// A WordPress comment holds '&', '<' and '>' as entities; the card keeps the text as typed.
+				'content'     => buddynext_clean_member_text( html_entity_decode( (string) $comment->comment_content, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8' ) ),
 				// Top-level in the post thread. It MUST be NULL, not 0: the feed
 				// thread query filters `parent_id IS NULL` (CommentService), and
 				// `0 IS NULL` is false — a mirrored row written with 0 is stored,

@@ -561,7 +561,8 @@ class BlogCommentSync implements ListenerInterface {
 							'user_id'              => (int) $user_id,
 							'comment_author'       => $user->display_name,
 							'comment_author_email' => $user->user_email,
-							'comment_content'      => $content,
+							// Stored text is as typed, and wp_insert_comment() runs no filter: the blog's comment is made safe here.
+							'comment_content'      => wp_kses_post( $content ),
 							'comment_type'         => 'comment',
 							// Mirrored from a member who already passed the community's own
 							// permission gate, so it enters approved rather than sitting in
@@ -689,7 +690,7 @@ class BlogCommentSync implements ListenerInterface {
 					wp_slash(
 						array(
 							'comment_ID'      => (int) $wp_comment->comment_ID,
-							'comment_content' => $content,
+							'comment_content' => wp_kses_post( $content ),
 						)
 					)
 				);

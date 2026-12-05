@@ -76,6 +76,8 @@ class SinglePostMeta {
 				'url'         => PageRouter::post_url( $post_id ),
 				'title'       => self::build_document_title( $post ),
 				'description' => self::build_description( $post ),
+				// The member's own words are plain text, so HeadMeta keeps what sits between "<" and ">".
+				'plain_text'  => '' !== self::strip_to_plain( (string) ( $post['content'] ?? '' ) ),
 				// CONTENT imagery only — attached media, then a link thumbnail,
 				// then the author's real (uploaded) avatar. No site fallback rung
 				// here: HeadMeta adds that AFTER deciding whether this post has
