@@ -1693,37 +1693,87 @@ function bnMarkCongratulated( postId ) {
 	} );
 }
 
+/**
+ * The comment count the card's button shows, or NaN when it is not on screen.
+ *
+ * @param {number|string} postId Post id.
+ * @return {number}
+ */
+function bnKnownCommentCount( postId ) {
+	const countEl = document.querySelector( 'article[data-post-id="' + postId + '"] [data-wp-on--click="actions.openComments"] .bn-post-card__action-count' );
+	return countEl ? parseInt( countEl.textContent, 10 ) : NaN;
+}
+
+/**
+ * First page of a thread, as the open-a-panel helper's fetcher (see shell/panel-cache.js).
+ *
+ * @param {Element} listEl The [data-comment-list] container.
+ * @return {Function}
+ */
+function commentsFetcher( listEl ) {
+	const postId = listEl.dataset.commentList;
+	return () => restFetch(
+		'/comments?object_type=post&object_id=' + postId + '&per_page=' + bnCommentPageSize( listEl ) + '&page=1&render=html',
+		{ nonce: viewer().restNonce, toastOnError: false }
+	).then( ( res ) => {
+		if ( ! res.ok ) {
+			throw new Error( 'comments' );
+		}
+		return res.data;
+	} );
+}
+
+// Hover, focus or touch on a Comment button starts the first-page request; the click reuses it.
+// Nothing runs at page load, and a thread already on screen or known empty has nothing to fetch.
+[ 'pointerenter', 'focusin', 'touchstart' ].forEach( ( type ) => {
+	document.addEventListener( type, ( e ) => {
+		const btn  = window.bnPanel && e.target.closest ? e.target.closest( '[data-wp-on--click="actions.openComments"]' ) : null;
+		const card = btn ? btn.closest( 'article[data-post-id]' ) : null;
+		if ( ! card ) { return; }
+		const listEl = document.querySelector( '[data-comment-list="' + card.dataset.postId + '"]' );
+		if ( listEl && ! listEl.dataset.loaded && 0 !== bnKnownCommentCount( card.dataset.postId ) ) {
+			window.bnPanel.prefetch( 'comments:' + card.dataset.postId, commentsFetcher( listEl ) );
+		}
+	}, { capture: true, passive: true } );
+} );
+
 function* bnLoadComments( ctx ) {
 	const listEl = document.querySelector( '[data-comment-list="' + ctx.postId + '"]' );
 	if ( ! listEl || listEl.dataset.loaded ) {
 		return;
 	}
 
-	// Skeleton rows while we fetch - three placeholder bars so the region does not collapse and the
-	// member knows the thread is loading. A post with no comments has nothing to wait for: no
-	// placeholder, so the box does not open tall and shrink again.
+	// Placeholder rows only when the load is slow (the helper waits ~150ms), as many as the thread
+	// will have on its first page (max 3), so a fast load never flashes them and the card does not
+	// open tall and shrink. A post with no comments has nothing to wait for.
 	while ( listEl.firstChild ) {
 		listEl.removeChild( listEl.firstChild );
 	}
-	const countEl = document.querySelector( 'article[data-post-id="' + ctx.postId + '"] [data-wp-on--click="actions.openComments"] .bn-post-card__action-count' );
-	const known   = countEl ? parseInt( countEl.textContent, 10 ) : NaN;
-	for ( let s = 0; s < ( 0 === known ? 0 : 3 ); s++ ) {
-		const sk = document.createElement( 'div' );
-		sk.className = 'bn-comment-skeleton';
-		const skAvatar = document.createElement( 'span' );
-		skAvatar.className = 'bn-skeleton bn-comment-skeleton__avatar';
-		const skLine   = document.createElement( 'span' );
-		skLine.className   = 'bn-skeleton bn-comment-skeleton__line';
-		sk.appendChild( skAvatar );
-		sk.appendChild( skLine );
-		listEl.appendChild( sk );
-	}
+	const known = bnKnownCommentCount( ctx.postId );
+	const rows  = Math.min( Number.isNaN( known ) ? 3 : known, bnCommentPageSize( listEl ), 3 );
+	const drawSkeleton = () => {
+		for ( let s = 0; s < rows; s++ ) {
+			const sk = document.createElement( 'div' );
+			sk.className = 'bn-comment-skeleton';
+			const skAvatar = document.createElement( 'span' );
+			skAvatar.className = 'bn-skeleton bn-comment-skeleton__avatar';
+			const skLine   = document.createElement( 'span' );
+			skLine.className   = 'bn-skeleton bn-comment-skeleton__line';
+			sk.appendChild( skAvatar );
+			sk.appendChild( skLine );
+			listEl.appendChild( sk );
+		}
+	};
 
 	try {
-		const res = yield restFetch(
-			'/comments?object_type=post&object_id=' + ctx.postId + '&per_page=' + bnCommentPageSize( listEl ) + '&page=1&render=html',
-			{ nonce: viewer().restNonce, toastOnError: false }
-		);
+		// A reopen finds the thread already on screen (loaded), so only a first open reaches here.
+		const res = yield new Promise( ( resolve, reject ) => {
+			reactorsPanel().open( 'comments:' + ctx.postId, commentsFetcher( listEl ), {
+				pending: rows ? drawSkeleton : null,
+				show: ( data ) => resolve( { ok: true, data } ),
+				fail: ( err ) => ( err && 'comments' === err.message ? resolve( { ok: false } ) : reject( err ) ),
+			} );
+		} );
 		while ( listEl.firstChild ) {
 			listEl.removeChild( listEl.firstChild );
 		}

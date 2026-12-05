@@ -2655,6 +2655,13 @@ a.bn-post-card__bridge-title:hover { color: var(--bn-accent-text); }
 	box-sizing: border-box;
 }
 
+/* Phones: the comment text wraps, so a real row is about 110px. */
+@media (max-width: 640px) {
+	.bn-comment-skeleton {
+		min-block-size: 110px;
+	}
+}
+
 .bn-comment-skeleton__avatar {
 	width: 32px;
 	height: 32px;
