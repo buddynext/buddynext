@@ -105,6 +105,7 @@ Search follows who is searching, a member's email address is never shown as a na
 * Improve  - The poll composer is one boxed panel with two options to start, Add option up to five, a remove button on each extra option, and an Ends in choice of No end, 1 day, 3 days, 1 week or a picked date shown in site time; Post stays off until there is a question and two options.
 * Improve  - The schedule and announcement settings use the same boxed panel as the poll, say the site time zone, show their error beside the field, and the Post button reads Schedule while a time is set.
 * Improve  - A post is a poll, an announcement or has a document, never two: the composer asks before it replaces one with another, and the server refuses the combination instead of dropping the poll or the announcement.
+* Improve  - An audio file in the composer shows its name, its length and a small player.
 * Improve  - Load more on the feed prefetches the next page, so the click is near instant.
 * Improve  - All ten shipped languages are fully translated, and each core term uses one word throughout.
 * Improve  - A signed-in member who opens a Log in link goes to the page the link points to, and a specific return page wins over the After login and After onboarding settings.
@@ -118,6 +119,7 @@ Search follows who is searching, a member's email address is never shown as a na
 * Improve  - A page builder's theme builder can no longer replace a BuddyNext page.
 * Fix      - In dark mode the attached box in a post is slightly lighter than the post instead of darker, for every card type.
 * Fix      - A post can no longer be scheduled for a time that has passed, and an announcement can no longer end before or when it is published; the composer and the app say so in plain words and nothing is saved.
+* Fix      - A photo, video or audio file the composer rejects now stays in the attachment row with its reason until you remove it, and Post waits instead of publishing the text without the file.
 * Fix      - A member's Space list for Eventonomy events loads in a few queries however many Spaces they belong to, and a deleted Space no longer counts.
 * Fix      - Signing in with Google, Facebook, GitHub, Discord or Apple as a member with two-factor on now opens the code step instead of a plain password form.
 * Fix      - A member's email address is never shown as their name or handle, and an address no longer finds them in search; existing members are repaired on upgrade.

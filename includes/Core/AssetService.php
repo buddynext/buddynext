@@ -1356,6 +1356,9 @@ class AssetService {
 					'reviewAccountStatus'       => __( 'Review your account status', 'buddynext' ),
 					'pollMinOptions'            => __( 'Add at least two poll options.', 'buddynext' ),
 					'schedule'                  => __( 'Schedule', 'buddynext' ),
+					/* translators: %s: file name */
+					'removeFailedFile'          => __( 'Remove %s', 'buddynext' ),
+					'failedFileBlocksPost'      => __( 'A file did not attach. Remove it, or add it again, before you post.', 'buddynext' ),
 					'schedulePickFuture'        => __( 'Pick a time in the future.', 'buddynext' ),
 					'announceAfterPublish'      => __( 'Choose a time after the publish time.', 'buddynext' ),
 					'toolPoll'                  => __( 'poll', 'buddynext' ),

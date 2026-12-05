@@ -3791,6 +3791,40 @@ a.bn-post-card__bridge-title:hover { color: var(--bn-accent-text); }
 	gap: var(--bn-s2);
 }
 
+/* A file that could not be attached stays in the row, in words, until it is removed. */
+.bn-composer__media-failed {
+	display: flex;
+	align-items: center;
+	gap: var(--bn-s2);
+	inline-size: 100%;
+	padding-inline: var(--bn-s3) var(--bn-s1);
+	min-block-size: var(--bn-tap, 40px);
+	border: 1px solid var(--bn-danger);
+	border-radius: var(--bn-r-md);
+	background: var(--bn-danger-bg);
+	font-size: var(--text-sm);
+	color: var(--bn-danger-text);
+}
+.bn-composer__media-failed-text { flex: 1; min-inline-size: 0; overflow-wrap: anywhere; }
+.bn-composer__media-failed-remove { inline-size: var(--bn-tap, 40px); block-size: var(--bn-tap, 40px); flex: none; }
+
+/* Audio keeps the tile but gets the room to show its name, length and a small player. */
+.bn-composer__media-preview .bn-composer__media-thumb--audio {
+	inline-size: 100%;
+	max-inline-size: 22rem;
+	block-size: auto;
+	min-block-size: 80px;
+	display: flex;
+	align-items: center;
+}
+.bn-composer__media-preview .bn-composer__media-thumb--audio .bn-composer__media-kind { position: static; inline-size: 56px; align-self: stretch; flex: none; }
+.bn-composer__media-preview .bn-composer__media-thumb--audio .bn-composer__media-spinner { display: none; }
+.bn-composer__media-preview .bn-composer__media-thumb--audio .bn-composer__media-progress { position: absolute; inset-block-start: var(--bn-s1); inset-inline-end: var(--bn-s2); inset-block-end: auto; inset-inline-start: auto; background: transparent; color: var(--text-2); font-size: var(--text-xs, 12px); }
+.bn-composer__media-audio { display: flex; flex-direction: column; gap: 2px; padding: var(--bn-s2); min-inline-size: 0; flex: 1; }
+.bn-composer__media-audio-name { font-size: var(--text-sm); font-weight: 600; color: var(--text-1); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bn-composer__media-audio-length { font-size: var(--text-xs, 12px); color: var(--text-2); }
+.bn-composer__media-audio audio { inline-size: 100%; block-size: 32px; }
+
 /* "Also add to my story" under the media thumbs: a native checkbox whose whole
    label is the tap target, with the 24-hour hint beneath. */
 .bn-composer__story {

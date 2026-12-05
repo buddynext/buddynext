@@ -403,6 +403,45 @@ function toolFree( ctx, target ) {
 	return true;
 }
 
+/**
+ * A tile that stays in the attachment row for a file that could not be attached, until the member
+ * removes it. A toast alone vanished and Post then published the text without the file, silently.
+ *
+ * @param {HTMLElement|null} area    The preview row.
+ * @param {File}             file    The rejected file.
+ * @param {string}           message Why it was rejected.
+ * @return {void}
+ */
+function addFailedTile( area, file, message ) {
+	if ( ! area ) { return; }
+	area.hidden = false;
+	const tile = document.createElement( 'div' );
+	tile.className = 'bn-composer__media-failed';
+	tile.setAttribute( 'role', 'alert' );
+	const text = document.createElement( 'span' );
+	text.className = 'bn-composer__media-failed-text';
+	const name = document.createElement( 'b' );
+	name.textContent = file.name || '';
+	text.append( name, document.createTextNode( ' ' + message ) );
+	const remove = document.createElement( 'button' );
+	remove.type = 'button';
+	remove.className = 'bn-modal__close bn-composer__media-failed-remove';
+	remove.setAttribute( 'aria-label', fmt( t( 'removeFailedFile', 'Remove %s' ), file.name || '' ) );
+	remove.textContent = '×';
+	remove.addEventListener( 'click', () => {
+		tile.remove();
+		if ( ! area.children.length ) { area.hidden = true; }
+	} );
+	tile.append( text, remove );
+	area.appendChild( tile );
+}
+
+/** @param {number} seconds Length. @return {string} m:ss */
+function clock( seconds ) {
+	const s = Math.max( 0, Math.round( seconds ) );
+	return Math.floor( s / 60 ) + ':' + String( s % 60 ).padStart( 2, '0' );
+}
+
 const POLL_MAX_OPTIONS = 5;
 const POLL_DAYS        = { '1d': 1, '3d': 3, '1w': 7 };
 
@@ -1147,6 +1186,7 @@ const { state, actions } = store( 'buddynext/post-composer', {
 						} );
 						if ( invalid ) {
 							bnToast( invalid, { tone: 'danger' } );
+							addFailedTile( previewArea, file, invalid );
 							_mediaState.uploading--;
 							syncUploading( composerCtx );
 							continue;
@@ -1194,6 +1234,26 @@ const { state, actions } = store( 'buddynext/post-composer', {
 								icon.className = 'bn-composer__media-kind';
 								icon.appendChild( bnMediaKindIconSvg( kind ) );
 								thumb.appendChild( icon );
+							}
+							if ( 'audio' === kind ) {
+								// A note icon alone says nothing: show the file name, its length and a player.
+								const meta = document.createElement( 'span' );
+								meta.className = 'bn-composer__media-audio';
+								const label = document.createElement( 'span' );
+								label.className = 'bn-composer__media-audio-name';
+								label.textContent = file.name || '';
+								const length = document.createElement( 'span' );
+								length.className = 'bn-composer__media-audio-length';
+								const player = document.createElement( 'audio' );
+								player.controls = true;
+								player.preload = 'metadata';
+								player.src = URL.createObjectURL( file );
+								player.setAttribute( 'aria-label', file.name || '' );
+								player.addEventListener( 'loadedmetadata', () => {
+									if ( isFinite( player.duration ) ) { length.textContent = clock( player.duration ); }
+								} );
+								meta.append( label, length, player );
+								thumb.appendChild( meta );
 							}
 							const spinner = document.createElement( 'span' );
 							spinner.className = 'bn-composer__media-spinner';
@@ -1305,7 +1365,7 @@ const { state, actions } = store( 'buddynext/post-composer', {
 										_mediaState.previews = _mediaState.previews.filter( ( p ) => p.id !== mediaId );
 										composerCtx.mediaCount = _mediaState.ids.length;
 										thumb.remove();
-										if ( ! _mediaState.ids.length && previewArea ) {
+										if ( ! _mediaState.ids.length && previewArea && ! previewArea.querySelector( '.bn-composer__media-failed' ) ) {
 											previewArea.hidden = true;
 										}
 										// Delete the already-uploaded file so removing the preview
@@ -1319,19 +1379,15 @@ const { state, actions } = store( 'buddynext/post-composer', {
 							// is not left behind, then surface why.
 							if ( thumb ) {
 								thumb.remove();
-								if ( previewArea && ! _mediaState.ids.length ) {
-									previewArea.hidden = true;
-								}
 							}
 							// Surface the real status. 404 = media engine inactive.
 							// eslint-disable-next-line no-console
 							console.error( '[BuddyNext] Media upload failed:', out.status );
-							bnToast(
-								404 === out.status
-									? t( 'mediaEngineInactive', 'Image uploads are unavailable (media engine not active).' )
-									: fmt( t( 'uploadFailedError', 'Could not upload %s (error %d).' ), ( file.name || t( 'image', 'image' ) ), out.status || 0 ),
-								{ tone: 'danger' }
-							);
+							const failMsg = 404 === out.status
+								? t( 'mediaEngineInactive', 'Image uploads are unavailable (media engine not active).' )
+								: fmt( t( 'uploadFailedError', 'Could not upload %s (error %d).' ), ( file.name || t( 'image', 'image' ) ), out.status || 0 );
+							bnToast( failMsg, { tone: 'danger' } );
+							addFailedTile( previewArea, file, failMsg );
 						}
 					}
 
@@ -1625,6 +1681,14 @@ const { state, actions } = store( 'buddynext/post-composer', {
 				ctx.waitNotice   = true;
 				return;
 			}
+			// A file that did not attach stays visible in the row. Posting now would publish the text
+			// alone with no word of it, so stop and say what to do.
+			if ( document.querySelector( '.bn-composer__media-failed' ) ) {
+				ctx.errorMessage   = t( 'failedFileBlocksPost', 'A file did not attach. Remove it, or add it again, before you post.' );
+				ctx.errorRetryable = false;
+				ctx.submitting     = false;
+				return;
+			}
 			// Allow media-only posts, but an empty composer (no text AND no attached
 			// media) must not silently no-op — surface a validation message so the
 			// member gets feedback, mirroring the poll-options check below. For a
@@ -1830,7 +1894,7 @@ const { state, actions } = store( 'buddynext/post-composer', {
 					ctx.mediaCount       = 0;
 					document.querySelectorAll( '.bn-composer__media-preview' ).forEach( function ( area ) {
 						area.hidden = true;
-						area.querySelectorAll( '.bn-composer__media-thumb' ).forEach( function ( el ) { el.remove(); } );
+						area.querySelectorAll( '.bn-composer__media-thumb, .bn-composer__media-failed' ).forEach( function ( el ) { el.remove(); } );
 					} );
 
 					// Reset every sub-form — schedule, poll and announcement — so the next
@@ -2060,7 +2124,7 @@ const { state, actions } = store( 'buddynext/post-composer', {
 			const previewArea = document.querySelector( '.bn-composer__media-preview' );
 			if ( previewArea ) {
 				previewArea.hidden = true;
-				previewArea.querySelectorAll( '.bn-composer__media-thumb' ).forEach( ( el ) => el.remove() );
+				previewArea.querySelectorAll( '.bn-composer__media-thumb, .bn-composer__media-failed' ).forEach( ( el ) => el.remove() );
 			}
 		},
 		toggleStory( event ) {
