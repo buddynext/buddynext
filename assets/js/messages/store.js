@@ -21,7 +21,7 @@ import { restError, restFetch, toastRestError } from '@buddynext/rest-client';
 // Shared client-side thumbnail only — DM upload stays on MediaVerse's own
 // conversation-scoped (privacy:'dm') endpoint; this just unifies the fast
 // small preview so a large attachment doesn't decode full-res into the chip.
-import { mediaPreview } from '@buddynext/upload-core';
+import { mediaPreview, dataUrlToBlob } from '@buddynext/upload-core';
 
 /* -- i18n -------------------------------------------------------------- */
 /* Translated strings are injected server-side into the Interactivity state
@@ -1695,7 +1695,7 @@ const messagesStore = store( 'buddynext/messages', {
 			// Fast small client preview (shared core) — replaces a full-res object
 			// URL so a large image doesn't decode megapixels into the tiny chip.
 			let preview = '';
-			if ( file.type.indexOf( 'image/' ) === 0 ) {
+			if ( file.type.indexOf( 'image/' ) === 0 || file.type.indexOf( 'video/' ) === 0 ) {
 				preview = yield mediaPreview( file );
 			}
 			ctx.attachmentPreview = preview;
@@ -1712,6 +1712,11 @@ const messagesStore = store( 'buddynext/messages', {
 			const fd = new FormData();
 			fd.append( 'file', file );
 			fd.append( 'privacy', 'dm' );
+			// The captured frame rides along so a chat video keeps a real poster (BuddyNext stages it on the way through).
+			const posterBlob = file.type.indexOf( 'video/' ) === 0 ? dataUrlToBlob( preview ) : null;
+			if ( posterBlob ) {
+				fd.append( 'thumbnail', posterBlob, 'poster.jpg' );
+			}
 
 			// Undo the optimistic chip and tell the member why. toastOnError:false
 			// suppresses restFetch's own toast, so this handler owns the failure UX:

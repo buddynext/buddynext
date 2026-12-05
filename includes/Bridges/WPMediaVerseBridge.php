@@ -435,6 +435,7 @@ class WPMediaVerseBridge {
 		add_filter( 'buddynext_render_post_body_media', array( $this, 'render_feed_card' ), 10, 2 );
 		add_filter( 'buddynext_integration_card_preview', array( $this, 'explore_card_preview' ), 10, 2 );
 		add_filter( 'buddynext_card_live', array( $this, 'live_media_cards' ), 10, 4 );
+		add_filter( 'rest_request_after_callbacks', array( $this, 'stage_chat_poster' ), 10, 3 );
 		// Card label + icon, read by the feed card and the Explore card alike.
 		add_filter(
 			'buddynext_integration_card_types',
@@ -1025,6 +1026,35 @@ class WPMediaVerseBridge {
 	 * @param array<string,mixed> $args Render args from the post-body seam.
 	 * @return array<string,mixed>
 	 */
+	/**
+	 * Give a chat video the poster the browser captured.
+	 *
+	 * MediaVerse's chat upload route has no poster field, so a video attached in a message had only the stand-in
+	 * poster. The composer posts the captured frame as `thumbnail`; once MediaVerse has stored the file, it goes
+	 * through the same MediaClient::apply_client_poster() the media route uses. Best-effort: a missing frame, a
+	 * failed upload or a poster the engine made itself changes nothing.
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param mixed            $response Route response.
+	 * @param array            $handler  Matched handler (unused).
+	 * @param \WP_REST_Request $request  Request.
+	 * @return mixed The response, unchanged.
+	 */
+	public function stage_chat_poster( $response, $handler, $request ) {
+		unset( $handler );
+		if ( ! $request instanceof \WP_REST_Request || 'POST' !== $request->get_method() || '/mvs/v1/messages/upload' !== $request->get_route() ) {
+			return $response;
+		}
+		$data     = $response instanceof \WP_REST_Response ? $response->get_data() : null;
+		$media_id = is_array( $data ) ? (int) ( $data['media_id'] ?? 0 ) : 0;
+		$thumb    = $request->get_file_params()['thumbnail'] ?? null;
+		if ( $media_id > 0 && is_array( $thumb ) && ! empty( $thumb['tmp_name'] ) && empty( $thumb['error'] ) ) {
+			MediaClient::apply_client_poster( $media_id, (string) $thumb['tmp_name'] );
+		}
+		return $response;
+	}
+
 	/**
 	 * Descriptors of the playable (video, audio) media cards on a page, for one viewer, in one prime.
 	 *

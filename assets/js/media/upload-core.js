@@ -179,7 +179,7 @@ export async function mediaPreview( file ) {
  * @param {string} dataUrl A data: URL.
  * @return {Blob|null} The decoded Blob, or null when the input isn't a data URL.
  */
-function dataUrlToBlob( dataUrl ) {
+export function dataUrlToBlob( dataUrl ) {
 	if ( ! dataUrl || 0 !== String( dataUrl ).indexOf( 'data:' ) ) {
 		return null;
 	}
@@ -232,8 +232,12 @@ export async function uploadMedia( file, opts = {} ) {
 	// the server can stage it for videos the engine can't extract an embedded frame
 	// from — otherwise the feed shows the default poster while the composer showed
 	// the real frame. Only for video; images/audio never send one.
-	if ( opts.thumbnail && /^video\//.test( file.type || '' ) ) {
-		const posterBlob = dataUrlToBlob( opts.thumbnail );
+	// A caller that did not capture one (edit post, albums) gets the frame taken here, so
+	// no upload path leaves a video with the stand-in poster. An empty string means "none".
+	const isVideo = /^video\//.test( file.type || '' );
+	const frame   = undefined === opts.thumbnail && isVideo ? await makeVideoThumb( file ) : opts.thumbnail;
+	if ( frame && isVideo ) {
+		const posterBlob = dataUrlToBlob( frame );
 		if ( posterBlob ) {
 			fd.append( 'thumbnail', posterBlob, 'poster.jpg' );
 		}
