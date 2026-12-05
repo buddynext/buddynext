@@ -273,7 +273,8 @@ class FeedService {
 	 * which the space feed decides, but is not promoted here (owner decision
 	 * 2026-10-11, card 10392816788).
 	 *
-	 * An event card of an open Space stays in even when a plan gates that Space: it shows
+	 * When a partner says so (buddynext_explore_keeps_gated_event_cards, default false), an
+	 * event card of an open Space stays in even when a plan gates that Space: it shows
 	 * non-members only as a teaser (title, date, See plans or Log in to join), which the
 	 * partner builds in buddynext_explore_deck_posts and drops when there is none. The
 	 * Space's other posts stay out.
@@ -292,6 +293,24 @@ class FeedService {
 		$private_where = FollowService::private_author_where( $viewer );
 		$members       = $this->members_tier( $viewer );
 
+		/**
+		 * Whether an event card of a plan-gated open Space may stay on Explore and For you.
+		 *
+		 * Only a partner that turns such a card into a teaser (and drops it when it has none) may say yes, so the
+		 * full card is never shown. False: a gated Space's event cards stay out like the rest of its posts.
+		 *
+		 * @since 1.3.1
+		 *
+		 * @param bool $keeps Default false.
+		 */
+		$gated_events = (bool) apply_filters( 'buddynext_explore_keeps_gated_event_cards', false )
+			? "OR (
+					type = 'event'
+					AND space_id IN ( SELECT id FROM {$wpdb->prefix}bn_spaces WHERE type = 'open' )
+					AND privacy IN ( 'public', 'space_members'{$members} )
+				)"
+			: '';
+
 		return "(
 			(
 				( ( space_id IS NULL OR space_id = 0 ) AND privacy IN ( 'public'{$members} ) )
@@ -299,11 +318,7 @@ class FeedService {
 					space_id IN ( " . \BuddyNext\Spaces\SpaceVisibility::public_open_spaces_sql() . " )
 					AND privacy IN ( 'public', 'space_members'{$members} )
 				)
-				OR (
-					type = 'event'
-					AND space_id IN ( SELECT id FROM {$wpdb->prefix}bn_spaces WHERE type = 'open' )
-					AND privacy IN ( 'public', 'space_members'{$members} )
-				)
+				{$gated_events}
 			)
 			{$private_where}
 		)";

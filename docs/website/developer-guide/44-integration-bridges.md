@@ -574,3 +574,13 @@ A partner item that any signed-in member may open, and nobody else (an Eventonom
 ```
 
 The card is stored at `bn_posts.privacy = 'members'` and the row at `bn_search_index.visibility = 'members'`. Both are for an active member only: signed in, not held, not suspended (`MemberHold::is_active_member()`). A guest never gets either in a feed, Explore, the app API or the post page, and the post page answers 403. Only a partner publish can store the audience: a member's own post that asks for `members` means the composer's "Members only" chip and stays public.
+
+### Explore keeps a gated Space's event cards only for a teaser (1.3.1)
+
+Explore, For you and the REST explore feed read one predicate, `FeedService::explore_space_where()`. A plan-gated open Space is left out of it, event cards included. A partner that turns an event card into a teaser for a viewer who may not open it, and drops the card when it has none, can ask Free to keep those cards:
+
+```php
+add_filter( 'buddynext_explore_keeps_gated_event_cards', '__return_true' ); // Default false.
+```
+
+Return true only beside a `buddynext_explore_deck_posts` callback (and the REST item filter) that replaces the card's `link_meta` with the teaser, so the full card is never shown. Pro registers it in `EventonomyBridge::init()` only when Eventonomy 2.0 (`evnm_get_events`) is active. With it false, a gated Space's event cards stay out like the rest of its posts. A private Space's cards are never kept.
