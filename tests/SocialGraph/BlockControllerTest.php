@@ -132,4 +132,27 @@ class BlockControllerTest extends \WP_UnitTestCase {
 
 		$this->assertSame( 400, $response->get_status() );
 	}
+
+	/**
+	 * Mute then restrict, or restrict then mute: the second never answers success
+	 * when one bn_blocks row per pair cannot store it (it used to say 200 and store nothing).
+	 */
+	public function test_a_second_relationship_is_never_a_false_success(): void {
+		wp_set_current_user( $this->alice );
+		$post = static fn( string $path ): \WP_REST_Response => rest_do_request( new \WP_REST_Request( 'POST', $path ) );
+		$svc  = buddynext_service( 'blocks' );
+
+		$this->assertSame( 200, $post( "/buddynext/v1/users/{$this->bob}/mute" )->get_status() );
+		$second = $post( "/buddynext/v1/users/{$this->bob}/restrict" );
+		$this->assertSame( 409, $second->get_status() );
+		$this->assertSame( 'bn_relationship_exists', $second->get_data()['code'] );
+		$this->assertTrue( $svc->is_muted( $this->alice, $this->bob ), 'The mute stands.' );
+		$this->assertSame( 200, $post( "/buddynext/v1/users/{$this->bob}/mute" )->get_status(), 'Repeating the same action is still fine.' );
+
+		$svc->unmute( $this->alice, $this->bob );
+		$this->assertSame( 200, $post( "/buddynext/v1/users/{$this->bob}/restrict" )->get_status() );
+		$this->assertSame( 409, $post( "/buddynext/v1/users/{$this->bob}/mute" )->get_status() );
+		$this->assertTrue( $svc->is_restricted( $this->alice, $this->bob ) );
+		$this->assertFalse( $svc->is_muted( $this->alice, $this->bob ) );
+	}
 }

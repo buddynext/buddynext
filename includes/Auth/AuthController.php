@@ -965,6 +965,46 @@ class AuthController {
 	}
 
 	/**
+	 * Another plugin's refusal that answers the same whatever the password (a
+	 * lockout on the `authenticate` chain), passed through so a locked member is
+	 * told so instead of "not right".
+	 *
+	 * Proven password-independent by asking the chain again with an empty
+	 * password: core stops before any user lookup or hash, so account-state gates
+	 * (wp_authenticate_user) and gates that only fire on a correct password stay
+	 * silent and the answer stays generic. The message is the same for a right and
+	 * a wrong password, so it confirms nothing; credential codes never pass.
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param WP_Error $error What wp_authenticate() returned.
+	 * @param string   $login Login the chain was asked with.
+	 * @return WP_Error|null The refusal to show, or null for the generic answer.
+	 */
+	private static function password_independent_refusal( WP_Error $error, string $login ): ?WP_Error {
+		$codes = array_values( array_diff( $error->get_error_codes(), self::LOGIN_CREDENTIAL_CODES ) );
+		if ( array() === $codes ) {
+			return null;
+		}
+
+		// No application-password pass in the probe: it would hash every app password the account holds.
+		add_filter( 'application_password_is_api_request', '__return_false', PHP_INT_MAX );
+		$probe = apply_filters( 'authenticate', null, $login, '' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core's hook.
+		remove_filter( 'application_password_is_api_request', '__return_false', PHP_INT_MAX );
+
+		if ( ! is_wp_error( $probe ) || ! in_array( $codes[0], $probe->get_error_codes(), true ) ) {
+			return null;
+		}
+
+		$message = wp_strip_all_tags( (string) $error->get_error_message( $codes[0] ) );
+		if ( '' === $message ) {
+			$message = __( 'This account cannot sign in right now.', 'buddynext' );
+		}
+
+		return new WP_Error( $codes[0], $message, array( 'status' => 403 ) );
+	}
+
+	/**
 	 * Hash checked when a sign-in names no account, so an absent account costs one password
 	 * hash like a real one. Made on this site, and remade when its hash settings change,
 	 * so its cost matches the hashes in the users table.
@@ -1038,6 +1078,11 @@ class AuthController {
 			$gate = self::authenticate_gate_error( $user, $user_input, $password );
 			if ( $gate instanceof WP_Error ) {
 				return $gate;
+			}
+
+			$lockout = self::password_independent_refusal( $user, $login );
+			if ( $lockout instanceof WP_Error ) {
+				return $lockout;
 			}
 
 			// Genuine credential failure. The message stays deliberately generic
@@ -1240,6 +1285,10 @@ class AuthController {
 		$deleted = \WP_Application_Passwords::delete_application_password( get_current_user_id(), $uuid );
 
 		if ( is_wp_error( $deleted ) ) {
+			// Core's error carries no status, which REST answers as a 500.
+			if ( 'application_password_not_found' === $deleted->get_error_code() ) {
+				$deleted->add_data( array( 'status' => 404 ) );
+			}
 			return $deleted;
 		}
 

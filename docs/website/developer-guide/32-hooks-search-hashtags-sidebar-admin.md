@@ -166,7 +166,7 @@ Narrower hooks around the admin screens, URL routing, the page head, and renderi
 
 | Hook | Type | Fired when | Parameters |
 |---|---|---|---|
-| `buddynext_admin_menu_sections` | filter | The admin menu decides which hub sections keep a WP admin menu link (default `get-started`, `members`, `moderation`, `settings`). | `string[] $keys` |
+| `buddynext_admin_menu_sections` | filter | The admin menu decides which hub sections keep a WP admin menu link (default `get-started`; the sidebar then lists the hub's groups). | `string[] $keys` |
 | `buddynext_admin_docs_url` | filter | The admin "Docs" button builds its link. The default points at the guide for the current section and tab. | `string $url, string $section, string $tab` |
 | `buddynext_admin_notice_owner_dirs` | filter | The Hub strips other plugins' admin notices. Add your plugin's directory so its notice survives on Hub screens. | `string[] $dirs` (normalised, trailing-slashed paths) |
 | `buddynext_settings_tabs` | filter | The Settings hub tab strip is built. Register your own section as `slug => label`; the slug must resolve through `PageRouter::settings_url()` and you provide the template. | `array $tabs, string $active` |

@@ -23,6 +23,7 @@ use BuddyNext\Contracts\ListenerInterface;
  *   - suspended members       (bn_user_suspensions)
  *   - shadow-banned members   (bn_shadow_banned user meta)
  *   - directory opt-outs      (bn_privacy_show_in_directory user meta)
+ *   - "Only me" profiles      (bn_privacy_profile_visibility user meta)
  *
  * The count is cached for an hour, and MemberTypeService busts it when a TYPE changes.
  * Nothing busted it when a member entered or left one of those three groups, so
@@ -52,6 +53,7 @@ class MemberDirectoryListener implements ListenerInterface {
 	private const WATCHED_META = array(
 		'bn_shadow_banned',
 		'bn_privacy_show_in_directory',
+		'bn_privacy_profile_visibility',
 	);
 
 	/**

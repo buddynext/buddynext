@@ -164,7 +164,18 @@ New attached-item feed cards with a comment preview and Congratulate, boxed poll
 * Fix      - Posts in a Space that needs a paid plan show only to members who hold the plan, in every feed.
 * Fix      - A post with a content warning stays covered on Explore, in search and on hashtag feeds.
 * Fix      - The Following tab tells a member who follows people but has nothing new to read "Nothing new from the people you follow." instead of saying they follow no one.
+* Fix      - A member whose profile is set to Only me no longer appears in the directory, search or suggestions.
+* Fix      - A member can no longer take a page's address, such as messages or notifications, or the name buddynext as their handle.
+* Fix      - A reshared post keeps the original's content warning.
+* Fix      - A member locked out by another plugin's sign-in limit is told so instead of being told the password is wrong.
+* Fix      - Switching off the installable app removes its manifest at once instead of up to an hour later.
+* Fix      - Explore, Community Admin and Insights count members, Spaces and posts the same way.
+* Fix      - Removing an app password that does not exist answers not found instead of a server error.
+* Fix      - The wp-admin menu lists the same sections, in the same words and order, as the bar at the top of the BuddyNext admin.
+* Fix      - Spanish shows Iniciar sesión for Log in.
+* Fix      - Muting a member you have restricted, or restricting one you have muted, now says why it cannot instead of reporting success.
 * Security - Hardened member visibility, report, repost and suspension checks across every screen, REST route and integration.
+* Security - The app translation route refuses an oversized request and limits how often one address may call it.
 * Dev      - Abilities register through one registry on buddynext_register_abilities, and the 28 permission-only abilities that did nothing are gone.
 * Dev      - New buddynext_space_albums_delete job, Handle::reindex_on_identity_change() and the buddynext_space_delete_chunk_cards action; discovery_exclude_sql() is deprecated.
 * Dev      - The OpenAPI document adds GET /community-admin/overview, can_delete on albums, offender_suspended_by and redirect_to, and the developer docs add an Abilities API page.

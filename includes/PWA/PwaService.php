@@ -516,7 +516,10 @@ class PwaService {
 	public function rest_manifest(): \WP_REST_Response {
 		$response = new \WP_REST_Response( $this->get_manifest(), 200 );
 		$response->header( 'Content-Type', 'application/manifest+json' );
-		$response->header( 'Cache-Control', 'public, max-age=3600' );
+		// Revalidated like the worker and the offline page: an hour's max-age kept
+		// answering 200 from the browser cache after the owner switched the app off
+		// (the route is gone then), and kept a stale name or colour after a rebrand.
+		$response->header( 'Cache-Control', 'no-cache' );
 		return $response;
 	}
 

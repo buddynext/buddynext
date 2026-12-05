@@ -192,7 +192,8 @@ class Insights {
 		$d30ts = $now - 30 * DAY_IN_SECONDS;
 
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared
-		$members_total  = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->users}" . buddynext_member_scope_sql( $wpdb->users . '.ID', ' WHERE ' ) );
+		// Members, Spaces and posts: CommunityCounts, the figures Explore shows too.
+		$members_total  = \BuddyNext\Core\CommunityCounts::members();
 		$members_new_7d = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->users} WHERE user_registered >= %s" . buddynext_member_scope_sql( $wpdb->users . '.ID', ' AND ' ), $d7 ) );
 		$active_30d     = (int) $wpdb->get_var(
 			$wpdb->prepare(
@@ -201,9 +202,9 @@ class Insights {
 			)
 		);
 
-		$posts_total     = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}bn_posts" );
-		$posts_7d        = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}bn_posts WHERE created_at >= %s", $d7 ) );
-		$spaces_total    = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}bn_spaces" );
+		$posts_total     = \BuddyNext\Core\CommunityCounts::posts();
+		$posts_7d        = \BuddyNext\Core\CommunityCounts::posts( $d7 );
+		$spaces_total    = \BuddyNext\Core\CommunityCounts::spaces();
 		$comments_total  = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}bn_comments" );
 		$reactions_total = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}bn_reactions" );
 		$connections_tot = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}bn_connections WHERE status = 'accepted'" );

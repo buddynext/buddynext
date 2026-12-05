@@ -4929,9 +4929,11 @@ class PageRouter {
 	 *
 	 * Handles a member could use to pose as the site or its staff ("@support",
 	 * "@moderator") or as one of its doors. A community that runs a real support
-	 * account gives it the handle from wp-admin > Edit Member.
+	 * account gives it the handle from wp-admin > Edit Member. Every page's slug
+	 * (hub_profile_slugs()) joins this tier, read from the page mapping.
 	 *
 	 * @since 1.3.0
+	 * @since 1.3.1 Page slugs come from the hub registry, not this list; adds the brand.
 	 */
 	public const RESERVED_IMPERSONATION_SLUGS = array(
 		'administrator',
@@ -4949,9 +4951,7 @@ class PageRouter {
 		'register',
 		'api',
 		'wp-admin',
-		'members',
-		'spaces',
-		'activity',
+		'buddynext',
 	);
 
 	/**
@@ -4979,7 +4979,7 @@ class PageRouter {
 	public static function reserved_profile_slugs( bool $is_admin_actor = false ): array {
 		$reserved = $is_admin_actor
 			? self::RESERVED_ROUTE_SLUGS
-			: array_merge( self::RESERVED_ROUTE_SLUGS, self::RESERVED_IMPERSONATION_SLUGS );
+			: array_merge( self::RESERVED_ROUTE_SLUGS, self::RESERVED_IMPERSONATION_SLUGS, self::hub_profile_slugs() );
 
 		/**
 		 * Filter the profile slugs no member may claim.
@@ -4994,6 +4994,35 @@ class PageRouter {
 		$reserved = (array) apply_filters( 'buddynext_reserved_profile_slugs', $reserved, $is_admin_actor );
 
 		return array_values( array_filter( array_map( 'sanitize_title', $reserved ) ) );
+	}
+
+	/**
+	 * Every page's slug, from the page mapping: each registered hub (Free, Pro and
+	 * bridges) at its current slug and its default one, so renaming a page
+	 * reserves the new word. Before the registry fills, the core map stands in.
+	 *
+	 * @since 1.3.1
+	 *
+	 * @return string[]
+	 */
+	private static function hub_profile_slugs(): array {
+		$pairs = array();
+		foreach ( HubRegistry::instance()->all() as $hub ) {
+			$pairs[ $hub->slug_option ] = $hub->default_slug;
+		}
+		if ( array() === $pairs ) {
+			$pairs = CoreHubs::DEFAULT_SLUGS;
+		}
+
+		// From the autoloaded options (a saved slug is autoloaded), so a hub whose slug
+		// was never saved costs no query; sign-up derives logins in a tight budget.
+		$saved = wp_load_alloptions();
+		$slugs = array();
+		foreach ( $pairs as $option => $default ) {
+			$slugs[] = $default;
+			$slugs[] = trim( (string) ( $saved[ $option ] ?? '' ) );
+		}
+		return array_filter( $slugs );
 	}
 
 	/**

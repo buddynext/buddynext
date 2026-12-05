@@ -786,4 +786,52 @@ class AppConfigControllerTest extends \WP_UnitTestCase {
 
 		remove_filter( 'buddynext_settings_tabs', $extra );
 	}
+
+	/**
+	 * POST /app/strings with a map of the given size, from one address.
+	 *
+	 * @param array<string,string> $strings Key => English source.
+	 * @return \WP_REST_Response
+	 */
+	private function post_strings( array $strings ) {
+		$request = new \WP_REST_Request( 'POST', '/buddynext/v1/app/strings' );
+		$request->set_header( 'Content-Type', 'application/json' );
+		$request->set_body( (string) wp_json_encode( array( 'locale' => 'es', 'strings' => $strings ) ) );
+		return rest_get_server()->dispatch( $request );
+	}
+
+	/**
+	 * Over the cap is a 400, not a silent truncation; the app's whole catalogue fits.
+	 *
+	 * @return void
+	 */
+	public function test_app_strings_refuses_more_keys_than_the_cap(): void {
+		$_SERVER['REMOTE_ADDR'] = '198.51.100.' . wp_rand( 1, 250 );
+		$over = array();
+		for ( $i = 0; $i <= \BuddyNext\App\AppConfigController::MAX_STRINGS; $i++ ) {
+			$over[ 'k' . $i ] = 'Log in';
+		}
+		$response = $this->post_strings( $over );
+		$this->assertSame( 400, $response->get_status() );
+		$this->assertSame( 'bn_app_strings_too_many', $response->get_data()['code'] );
+
+		$ok = $this->post_strings( array( 'auth.login' => 'Log in' ) );
+		$this->assertSame( 200, $ok->get_status() );
+		$this->assertSame( 'Iniciar sesión', $ok->get_data()['auth.login'], 'es_ES says "Iniciar sesión", not "Conectar".' );
+	}
+
+	/**
+	 * One address gets a bounded number of requests a minute.
+	 *
+	 * @return void
+	 */
+	public function test_app_strings_is_rate_limited_per_address(): void {
+		$_SERVER['REMOTE_ADDR'] = '203.0.113.' . wp_rand( 1, 250 );
+		$statuses = array();
+		for ( $i = 0; $i < 25; $i++ ) {
+			$statuses[] = $this->post_strings( array( 'a' => 'Log in' ) )->get_status();
+		}
+		$this->assertSame( 200, $statuses[0] );
+		$this->assertContains( 429, $statuses );
+	}
 }

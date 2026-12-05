@@ -71,4 +71,18 @@ class CreateSpaceLimitUpgradeUrlTest extends \WP_UnitTestCase {
 		$this->assertSame( 422, $data['data']['status'] );
 		$this->assertSame( array(), $data['data']['params'] );
 	}
+
+	public function test_an_archived_space_does_not_count_toward_the_cap(): void {
+		$member = self::factory()->user->create( array( 'role' => 'subscriber' ) );
+		update_option( 'buddynext_space_max_per_member', 1 );
+		$spaces = buddynext_service( 'spaces' );
+
+		$first = $spaces->create( $member, array( 'name' => 'First space', 'slug' => 'first-space' ) );
+		$this->assertIsInt( $first );
+		$this->assertTrue( $spaces->archive( $first, $member ) );
+
+		$second = $spaces->create( $member, array( 'name' => 'Second space', 'slug' => 'second-space' ) );
+		$this->assertIsInt( $second, 'With the first archived, the member is under the cap.' );
+		$this->assertInstanceOf( \WP_Error::class, $spaces->create( $member, array( 'name' => 'Third space', 'slug' => 'third-space' ) ), 'The live one counts.' );
+	}
 }

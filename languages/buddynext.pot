@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-05T11:09:23+00:00\n"
+"POT-Creation-Date: 2026-12-05T14:14:27+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: buddynext\n"
@@ -17,7 +17,7 @@ msgstr ""
 #. Plugin Name of the plugin
 #: buddynext.php
 #: includes/Admin/AdminHub.php:1550
-#: includes/Admin/AdminHub.php:1776
+#: includes/Admin/AdminHub.php:1795
 #: includes/Admin/NavMenuMetabox.php:69
 #: includes/Admin/NavMenuMetabox.php:145
 #: includes/Auth/AuthRestHealth.php:98
@@ -1235,7 +1235,7 @@ msgstr ""
 #: includes/Core/PageRouter.php:2346
 #: includes/Notifications/IntegrationNotificationListener.php:306
 #: templates/partials/explore-card.php:129
-#: templates/partials/explore-card.php:630
+#: templates/partials/explore-card.php:664
 #: templates/parts/space-members-body.php:447
 msgid "View"
 msgstr ""
@@ -1480,8 +1480,8 @@ msgid "Post"
 msgstr ""
 
 #: includes/Admin/ActivityAdmin.php:748
-#: includes/Bridges/WPMediaVerseBridge.php:1222
-#: includes/Bridges/WPMediaVerseBridge.php:1223
+#: includes/Bridges/WPMediaVerseBridge.php:1225
+#: includes/Bridges/WPMediaVerseBridge.php:1226
 #: includes/Feed/IntegrationActivity.php:919
 #: includes/Feed/IntegrationActivity.php:920
 msgid "Photo"
@@ -1491,10 +1491,10 @@ msgstr ""
 #: includes/Admin/NavManager.php:946
 #: includes/Admin/NavManager.php:1025
 #: includes/Admin/NavManager.php:2530
-#: includes/Bridges/WPMediaVerseBridge.php:444
-#: includes/Bridges/WPMediaVerseBridge.php:2527
-#: includes/Bridges/WPMediaVerseBridge.php:2554
-#: includes/Bridges/WPMediaVerseBridge.php:2565
+#: includes/Bridges/WPMediaVerseBridge.php:447
+#: includes/Bridges/WPMediaVerseBridge.php:2530
+#: includes/Bridges/WPMediaVerseBridge.php:2557
+#: includes/Bridges/WPMediaVerseBridge.php:2568
 #: includes/Core/PageRouter.php:1403
 #: includes/Core/Plugin.php:1031
 #: includes/Nav/Providers/ProfileNav.php:210
@@ -1546,7 +1546,7 @@ msgstr ""
 #: includes/Feed/IntegrationActivity.php:918
 #: includes/Notifications/NotificationMessageService.php:817
 #: templates/partials/composer.php:584
-#: templates/partials/post-card.php:633
+#: templates/partials/post-card.php:640
 msgid "Announcement"
 msgstr ""
 
@@ -1724,7 +1724,7 @@ msgid "Notifications"
 msgstr ""
 
 #: includes/Admin/AdminHub.php:109
-#: includes/Admin/AdminHub.php:2045
+#: includes/Admin/AdminHub.php:2064
 #: includes/Admin/EmailEditor.php:250
 #: includes/Admin/EmailLog.php:522
 #: includes/Admin/RolesTab.php:71
@@ -1745,7 +1745,7 @@ msgid "Automation"
 msgstr ""
 
 #: includes/Admin/AdminHub.php:121
-#: includes/Admin/AdminHub.php:2047
+#: includes/Admin/AdminHub.php:2066
 msgid "Monetization"
 msgstr ""
 
@@ -1763,7 +1763,7 @@ msgid "Integration Settings"
 msgstr ""
 
 #: includes/Admin/AdminHub.php:144
-#: includes/Admin/AdminHub.php:2049
+#: includes/Admin/AdminHub.php:2068
 #: includes/Admin/GetStartedScreen.php:228
 #: includes/Admin/NavManager.php:2682
 #: includes/Core/PageRouter.php:1388
@@ -1799,52 +1799,52 @@ msgstr ""
 msgid "Unsaved changes"
 msgstr ""
 
-#: includes/Admin/AdminHub.php:1724
-#: includes/Admin/AdminHub.php:1725
+#: includes/Admin/AdminHub.php:1743
+#: includes/Admin/AdminHub.php:1744
 #: includes/Admin/Settings.php:175
 msgid "License"
 msgstr ""
 
-#: includes/Admin/AdminHub.php:1750
-#: includes/Admin/AdminHub.php:1751
+#: includes/Admin/AdminHub.php:1769
+#: includes/Admin/AdminHub.php:1770
 #: includes/Admin/IntegrationControlsAdmin.php:86
 #: includes/Admin/Settings.php:147
 #: includes/Admin/Settings.php:2612
 msgid "Add-ons"
 msgstr ""
 
-#: includes/Admin/AdminHub.php:1772
+#: includes/Admin/AdminHub.php:1791
 #: includes/Admin/AdminPageBase.php:60
 #: includes/Onboarding/SetupWizard.php:726
 msgid "You do not have permission to view this page."
 msgstr ""
 
-#: includes/Admin/AdminHub.php:1777
+#: includes/Admin/AdminHub.php:1796
 msgid "Nothing is registered here yet."
 msgstr ""
 
-#: includes/Admin/AdminHub.php:1828
+#: includes/Admin/AdminHub.php:1847
 msgid "You do not have permission to view this tab."
 msgstr ""
 
 #. translators: %s: the tab actually shown.
-#: includes/Admin/AdminHub.php:1867
+#: includes/Admin/AdminHub.php:1886
 #, php-format
 msgid "The screen you asked for belongs to a feature that is turned off, or to a plugin that is not active. Showing “%s” instead."
 msgstr ""
 
-#: includes/Admin/AdminHub.php:1872
-#: includes/Admin/AdminHub.php:1888
+#: includes/Admin/AdminHub.php:1891
+#: includes/Admin/AdminHub.php:1907
 msgid "Turn features on or off"
 msgstr ""
 
 #. translators: %s: the tab actually shown.
-#: includes/Admin/AdminHub.php:1883
+#: includes/Admin/AdminHub.php:1902
 #, php-format
 msgid "The screen you asked for is not available here. It may belong to a feature that is turned off or a plugin that is not active, or the setting may have moved. Showing “%s” instead."
 msgstr ""
 
-#: includes/Admin/AdminHub.php:1929
+#: includes/Admin/AdminHub.php:1948
 #: includes/Admin/IntegrationControlsAdmin.php:198
 #: includes/Bridges/JetonomyBridge.php:6168
 #: includes/Core/PageRouter.php:1490
@@ -1863,21 +1863,21 @@ msgstr ""
 msgid "Search"
 msgstr ""
 
-#: includes/Admin/AdminHub.php:1944
+#: includes/Admin/AdminHub.php:1963
 msgid "Docs"
 msgstr ""
 
-#: includes/Admin/AdminHub.php:2042
+#: includes/Admin/AdminHub.php:2061
 #: includes/Admin/GetStartedScreen.php:38
 #: includes/Bridges/JetonomyBridge.php:6163
 msgid "Home"
 msgstr ""
 
-#: includes/Admin/AdminHub.php:2043
+#: includes/Admin/AdminHub.php:2062
 msgid "People"
 msgstr ""
 
-#: includes/Admin/AdminHub.php:2044
+#: includes/Admin/AdminHub.php:2063
 #: includes/Admin/SetupVideosScreen.php:38
 #: includes/Onboarding/SetupWizard.php:664
 #: includes/Spaces/SpaceLinkService.php:335
@@ -1885,11 +1885,11 @@ msgstr ""
 msgid "Community"
 msgstr ""
 
-#: includes/Admin/AdminHub.php:2046
+#: includes/Admin/AdminHub.php:2065
 msgid "Messaging"
 msgstr ""
 
-#: includes/Admin/AdminHub.php:2048
+#: includes/Admin/AdminHub.php:2067
 #: includes/Core/AssetService.php:1114
 #: includes/Core/AssetService.php:1468
 #: includes/Core/AssetService.php:1997
@@ -1901,45 +1901,45 @@ msgstr ""
 msgid "Connect"
 msgstr ""
 
-#: includes/Admin/AdminHub.php:2155
-#: includes/Admin/AdminHub.php:2208
+#: includes/Admin/AdminHub.php:2174
+#: includes/Admin/AdminHub.php:2227
 msgid "BuddyNext sections"
 msgstr ""
 
-#: includes/Admin/AdminHub.php:2182
+#: includes/Admin/AdminHub.php:2201
 msgid "BuddyNext navigation"
 msgstr ""
 
-#: includes/Admin/AdminHub.php:2192
+#: includes/Admin/AdminHub.php:2211
 msgid "Menu"
 msgstr ""
 
 #. translators: %d: number of items awaiting attention on this tab.
-#: includes/Admin/AdminHub.php:2262
+#: includes/Admin/AdminHub.php:2281
 #, php-format
 msgid "%d item awaiting attention"
 msgid_plural "%d items awaiting attention"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/Admin/AdminHub.php:2293
+#: includes/Admin/AdminHub.php:2312
 msgid "Guide for this page"
 msgstr ""
 
-#: includes/Admin/AdminHub.php:2298
+#: includes/Admin/AdminHub.php:2317
 msgid "FAQ"
 msgstr ""
 
-#: includes/Admin/AdminHub.php:2306
+#: includes/Admin/AdminHub.php:2325
 msgid "API docs"
 msgstr ""
 
-#: includes/Admin/AdminHub.php:2311
+#: includes/Admin/AdminHub.php:2330
 msgid "Code snippets on GitHub"
 msgstr ""
 
-#: includes/Admin/AdminHub.php:2316
-#: includes/Admin/AdminHub.php:2317
+#: includes/Admin/AdminHub.php:2335
+#: includes/Admin/AdminHub.php:2336
 msgid "Help and resources"
 msgstr ""
 
@@ -3465,7 +3465,7 @@ msgid "View all insights →"
 msgstr ""
 
 #. translators: 1: count, 2: date
-#: includes/Admin/Insights.php:289
+#: includes/Admin/Insights.php:290
 #, php-format
 msgid "%1$d signup on %2$s"
 msgid_plural "%1$d signups on %2$s"
@@ -3473,7 +3473,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: percentage of members
-#: includes/Admin/Insights.php:312
+#: includes/Admin/Insights.php:313
 #, php-format
 msgid "%d%% of members"
 msgstr ""
@@ -4698,7 +4698,7 @@ msgid "Could not create the invite. Try again."
 msgstr ""
 
 #: includes/Admin/Members/InviteManager.php:352
-#: includes/Auth/AuthController.php:1397
+#: includes/Auth/AuthController.php:1446
 #: includes/Core/AssetService.php:2603
 msgid "Please enter a valid email address."
 msgstr ""
@@ -4797,7 +4797,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: includes/Admin/Members/MemberEditForm.php:73
-#: includes/Auth/AuthController.php:2377
+#: includes/Auth/AuthController.php:2426
 #: includes/Bridges/JetonomyBridge.php:4938
 #: includes/Bridges/JetonomyBridge.php:4954
 #: includes/Bridges/MemberBlogRestController.php:74
@@ -5356,7 +5356,7 @@ msgstr ""
 #: includes/Core/AssetService.php:1398
 #: templates/partials/composer.php:719
 #: templates/partials/composer.php:853
-#: templates/partials/explore-card.php:424
+#: templates/partials/explore-card.php:430
 #: templates/partials/post-card.php:461
 msgid "Members only"
 msgstr ""
@@ -5872,8 +5872,8 @@ msgstr ""
 
 #: includes/Admin/ModerationQueue.php:460
 #: includes/Search/SearchService.php:598
-#: includes/Search/SearchService.php:1954
-#: includes/Search/SearchService.php:2057
+#: includes/Search/SearchService.php:1960
+#: includes/Search/SearchService.php:2063
 #: includes/Widgets/RecentActivityWidget.php:68
 #: templates/parts/search-result-section-media.php:135
 #: templates/spaces/moderation.php:289
@@ -7619,7 +7619,7 @@ msgid "Needs MediaVerse. Activate it to choose how media links open."
 msgstr ""
 
 #: includes/Admin/Settings.php:1105
-#: includes/Bridges/WPMediaVerseBridge.php:717
+#: includes/Bridges/WPMediaVerseBridge.php:720
 msgid "Stories"
 msgstr ""
 
@@ -10267,6 +10267,17 @@ msgstr ""
 msgid "This server cannot check uploaded files because the PHP fileinfo extension is missing. Ask your host to enable it, then import again."
 msgstr ""
 
+#. translators: %d: most strings one request may ask for.
+#: includes/App/AppConfigController.php:149
+#, php-format
+msgid "Ask for at most %d strings in one request."
+msgstr ""
+
+#: includes/App/AppConfigController.php:157
+#: includes/Auth/AuthController.php:810
+msgid "Too many attempts. Please wait a few minutes and try again."
+msgstr ""
+
 #: includes/Auth/AppleClientSecret.php:65
 msgid "Apple sign-in is missing one of its credentials."
 msgstr ""
@@ -10357,86 +10368,83 @@ msgstr ""
 msgid "Check your inbox to confirm."
 msgstr ""
 
-#: includes/Auth/AuthController.php:810
-msgid "Too many attempts. Please wait a few minutes and try again."
-msgstr ""
-
 #: includes/Auth/AuthController.php:960
+#: includes/Auth/AuthController.php:1001
 msgid "This account cannot sign in right now."
 msgstr ""
 
-#: includes/Auth/AuthController.php:1005
+#: includes/Auth/AuthController.php:1045
 #: includes/Auth/LoginGuard.php:108
 #: includes/Auth/LoginGuard.php:139
 msgid "Sign-in from your network is not allowed."
 msgstr ""
 
-#: includes/Auth/AuthController.php:1015
+#: includes/Auth/AuthController.php:1055
 msgid "Please enter your email or username and your password."
 msgstr ""
 
-#: includes/Auth/AuthController.php:1048
+#: includes/Auth/AuthController.php:1093
 #: includes/Core/AssetService.php:2574
 msgid "That email, username or password is not right."
 msgstr ""
 
-#: includes/Auth/AuthController.php:1112
-#: includes/Auth/AuthController.php:1234
+#: includes/Auth/AuthController.php:1157
+#: includes/Auth/AuthController.php:1279
 msgid "Application passwords are not available on this site."
 msgstr ""
 
 #. translators: %s: community name.
-#: includes/Auth/AuthController.php:1118
+#: includes/Auth/AuthController.php:1163
 #, php-format
 msgid "%s app"
 msgstr ""
 
-#: includes/Auth/AuthController.php:1273
+#: includes/Auth/AuthController.php:1322
 msgid "Your sign-in session expired. Please enter your password again."
 msgstr ""
 
-#: includes/Auth/AuthController.php:1289
+#: includes/Auth/AuthController.php:1338
 msgid "Incorrect or expired code."
 msgstr ""
 
-#: includes/Auth/AuthController.php:1335
+#: includes/Auth/AuthController.php:1384
 msgid "If your session is still valid, a code is on its way to your email."
 msgstr ""
 
-#: includes/Auth/AuthController.php:1399
+#: includes/Auth/AuthController.php:1448
 msgid "An account already exists with this email address."
 msgstr ""
 
-#: includes/Auth/AuthController.php:1418
+#: includes/Auth/AuthController.php:1467
 msgid "Username must be at least 3 characters."
 msgstr ""
 
-#: includes/Auth/AuthController.php:1420
+#: includes/Auth/AuthController.php:1469
 msgid "Username contains invalid characters."
 msgstr ""
 
-#: includes/Auth/AuthController.php:1422
+#: includes/Auth/AuthController.php:1471
 msgid "This username is already taken."
 msgstr ""
 
-#: includes/Auth/AuthController.php:1426
+#: includes/Auth/AuthController.php:1475
 #: includes/Auth/CoreRegistration.php:571
 msgid "This username is reserved. Please choose another."
 msgstr ""
 
-#: includes/Auth/AuthController.php:1431
-#: includes/Auth/AuthController.php:2053
+#: includes/Auth/AuthController.php:1480
+#: includes/Auth/AuthController.php:2102
 msgid "Password must be at least 8 characters."
 msgstr ""
 
-#: includes/Auth/AuthController.php:1441
-#: includes/Auth/AuthController.php:1672
+#: includes/Auth/AuthController.php:1490
+#: includes/Auth/AuthController.php:1721
 msgid "You must accept the Terms of Service to continue."
 msgstr ""
 
 #. translators: %s: field label.
-#: includes/Auth/AuthController.php:1445
-#: includes/Auth/AuthController.php:1676
+#: includes/Auth/AuthController.php:1494
+#: includes/Auth/AuthController.php:1725
 #: includes/Core/AssetService.php:2009
 #: includes/Profile/ProfileController.php:1730
 #: includes/Profile/ProfileController.php:1752
@@ -10446,85 +10454,85 @@ msgstr ""
 msgid "%s is required."
 msgstr ""
 
-#: includes/Auth/AuthController.php:1457
-#: includes/Auth/AuthController.php:1687
-#: includes/Auth/AuthController.php:2050
+#: includes/Auth/AuthController.php:1506
+#: includes/Auth/AuthController.php:1736
+#: includes/Auth/AuthController.php:2099
 msgid "Please correct the errors below."
 msgstr ""
 
-#: includes/Auth/AuthController.php:1546
-#: includes/Auth/AuthController.php:1716
+#: includes/Auth/AuthController.php:1595
+#: includes/Auth/AuthController.php:1765
 msgid "Your account was created and is awaiting administrator approval."
 msgstr ""
 
-#: includes/Auth/AuthController.php:1638
+#: includes/Auth/AuthController.php:1687
 msgid "Your sign-up session expired. Please start again."
 msgstr ""
 
-#: includes/Auth/AuthController.php:1870
+#: includes/Auth/AuthController.php:1919
 msgid "If an account matches that email or username, we have sent a link to reset its password."
 msgstr ""
 
 #. translators: 1: site name, 2: username, 3: reset URL, 4: button colour.
-#: includes/Auth/AuthController.php:1935
+#: includes/Auth/AuthController.php:1984
 #, php-format
 msgid "<p>Someone requested a password reset for your %1$s account (<strong>%2$s</strong>).</p><p>If this was you, set a new password using the button below. If it wasn't, you can ignore this email and your password will stay the same.</p><p><a href=\"%3$s\" style=\"display:inline-block;background:%4$s;color:#ffffff;text-decoration:none;padding:10px 20px;border-radius:6px;font-weight:600;\">Reset my password</a></p><p style=\"font-size:13px;color:#6b7280;\">Or paste this link into your browser:<br>%3$s</p>"
 msgstr ""
 
 #. translators: %s: site name.
-#: includes/Auth/AuthController.php:1944
+#: includes/Auth/AuthController.php:1993
 #, php-format
 msgid "Reset your %s password"
 msgstr ""
 
 #. translators: %s: site name.
-#: includes/Auth/AuthController.php:2013
+#: includes/Auth/AuthController.php:2062
 #, php-format
 msgid "Your %s account is ready"
 msgstr ""
 
 #. translators: 1: site name, 2: email address, 3: set-password URL.
-#: includes/Auth/AuthController.php:2018
+#: includes/Auth/AuthController.php:2067
 #, php-format
 msgid "<p>Welcome. An account has been created for you on %1$s with the email address <strong>%2$s</strong>.</p><p>Choose a password to sign in for the first time.</p><p><a href=\"%3$s\">Set your password</a></p><p>If the button does not work, copy this link into your browser:<br>%3$s</p>"
 msgstr ""
 
-#: includes/Auth/AuthController.php:2063
+#: includes/Auth/AuthController.php:2112
 msgid "This password-reset link has expired or is invalid. Please request a new one."
 msgstr ""
 
-#: includes/Auth/AuthController.php:2074
+#: includes/Auth/AuthController.php:2123
 msgid "Your password has been reset. You can now sign in."
 msgstr ""
 
-#: includes/Auth/AuthController.php:2091
-#: includes/Auth/AuthController.php:2135
+#: includes/Auth/AuthController.php:2140
+#: includes/Auth/AuthController.php:2184
 msgid "Email verification is not enabled on this community."
 msgstr ""
 
-#: includes/Auth/AuthController.php:2106
+#: includes/Auth/AuthController.php:2155
 msgid "Verification email sent."
 msgstr ""
 
-#: includes/Auth/AuthController.php:2144
+#: includes/Auth/AuthController.php:2193
 #: includes/Auth/VerificationService.php:322
 msgid "Your email address is already verified."
 msgstr ""
 
-#: includes/Auth/AuthController.php:2154
+#: includes/Auth/AuthController.php:2203
 #: includes/Core/AssetService.php:2057
 msgid "Your email address is now marked as verified."
 msgstr ""
 
-#: includes/Auth/AuthController.php:2199
+#: includes/Auth/AuthController.php:2248
 msgid "A verification token is required."
 msgstr ""
 
-#: includes/Auth/AuthController.php:2210
+#: includes/Auth/AuthController.php:2259
 msgid "This verification link is no longer valid. Request a new one."
 msgstr ""
 
-#: includes/Auth/AuthController.php:2340
+#: includes/Auth/AuthController.php:2389
 #: includes/Bridges/JetonomyBridge.php:4807
 #: includes/Hashtags/HashtagController.php:281
 #: includes/Moderation/ModerationController.php:1598
@@ -10537,7 +10545,7 @@ msgstr ""
 msgid "You must be logged in."
 msgstr ""
 
-#: includes/Auth/AuthController.php:2357
+#: includes/Auth/AuthController.php:2406
 #: includes/Feed/FeedController.php:1268
 msgid "You do not have permission to do this."
 msgstr ""
@@ -11351,7 +11359,7 @@ msgstr ""
 
 #: includes/Bridges/EventonomyAccess.php:125
 #: includes/Core/AssetService.php:1402
-#: templates/partials/explore-card.php:612
+#: templates/partials/explore-card.php:629
 #: templates/partials/post-card.php:408
 #: templates/parts/space-members-body.php:319
 msgid "Space members"
@@ -11716,7 +11724,7 @@ msgstr ""
 
 #: includes/Bridges/JetonomyBridge.php:6033
 #: includes/Core/AssetService.php:1230
-#: templates/partials/post-card.php:656
+#: templates/partials/post-card.php:663
 #: templates/parts/comment.php:127
 #: templates/parts/dm-rail-item.php:171
 #: templates/parts/dm-rail.php:199
@@ -11826,58 +11834,58 @@ msgstr ""
 msgid "WB Member Blog is not active, so there are no articles to place in Spaces. Activate it to use this setting."
 msgstr ""
 
-#: includes/Bridges/WPMediaVerseBridge.php:448
-#: includes/Bridges/WPMediaVerseBridge.php:4256
+#: includes/Bridges/WPMediaVerseBridge.php:451
+#: includes/Bridges/WPMediaVerseBridge.php:4259
 msgid "Document"
 msgstr ""
 
-#: includes/Bridges/WPMediaVerseBridge.php:1220
+#: includes/Bridges/WPMediaVerseBridge.php:1223
 #: includes/Feed/IntegrationActivity.php:921
 #: includes/Media/MediaRenderer.php:507
 msgid "Video"
 msgstr ""
 
-#: includes/Bridges/WPMediaVerseBridge.php:1221
+#: includes/Bridges/WPMediaVerseBridge.php:1224
 #: includes/Feed/IntegrationActivity.php:922
 #: includes/Media/MediaRenderer.php:330
 #: includes/Media/MediaRenderer.php:507
 msgid "Audio"
 msgstr ""
 
-#: includes/Bridges/WPMediaVerseBridge.php:2270
+#: includes/Bridges/WPMediaVerseBridge.php:2273
 msgid "Connections: people you are connected with"
 msgstr ""
 
-#: includes/Bridges/WPMediaVerseBridge.php:2405
+#: includes/Bridges/WPMediaVerseBridge.php:2408
 msgid "shared a video"
 msgstr ""
 
-#: includes/Bridges/WPMediaVerseBridge.php:2407
+#: includes/Bridges/WPMediaVerseBridge.php:2410
 msgid "shared an audio clip"
 msgstr ""
 
-#: includes/Bridges/WPMediaVerseBridge.php:2409
+#: includes/Bridges/WPMediaVerseBridge.php:2412
 msgid "shared a file"
 msgstr ""
 
-#: includes/Bridges/WPMediaVerseBridge.php:2568
+#: includes/Bridges/WPMediaVerseBridge.php:2571
 #: templates/partials/media-tab.php:132
 #: templates/partials/media-tab.php:225
 msgid "Albums"
 msgstr ""
 
-#: includes/Bridges/WPMediaVerseBridge.php:2699
-#: includes/Bridges/WPMediaVerseBridge.php:2721
+#: includes/Bridges/WPMediaVerseBridge.php:2702
+#: includes/Bridges/WPMediaVerseBridge.php:2724
 msgid "Your account is suspended and cannot send messages."
 msgstr ""
 
 #. translators: %s: the reason the member picked in the media report form.
-#: includes/Bridges/WPMediaVerseBridge.php:2955
+#: includes/Bridges/WPMediaVerseBridge.php:2958
 #, php-format
 msgid "Reported on a photo or video as: %s"
 msgstr ""
 
-#: includes/Bridges/WPMediaVerseBridge.php:4301
+#: includes/Bridges/WPMediaVerseBridge.php:4304
 #: includes/Integrations/CompanionGithubUi.php:110
 #: templates/partials/media-lightbox.php:76
 #: templates/partials/media-lightbox.php:133
@@ -11885,7 +11893,7 @@ msgstr ""
 msgid "Download"
 msgstr ""
 
-#: includes/Bridges/WPMediaVerseBridge.php:4371
+#: includes/Bridges/WPMediaVerseBridge.php:4374
 msgid "This document isn’t available to you."
 msgstr ""
 
@@ -13246,7 +13254,7 @@ msgstr ""
 #. translators: %s: formatted member count.
 #: includes/Core/AssetService.php:1540
 #: includes/Core/AssetService.php:1542
-#: includes/Profile/MemberDirectoryService.php:1440
+#: includes/Profile/MemberDirectoryService.php:1443
 #, php-format
 msgid "%s member in the community"
 msgid_plural "%s members in the community"
@@ -13257,7 +13265,7 @@ msgstr[1] ""
 #. translators: %s: formatted number of members online.
 #: includes/Core/AssetService.php:1544
 #: includes/Core/AssetService.php:1546
-#: includes/Profile/MemberDirectoryService.php:1433
+#: includes/Profile/MemberDirectoryService.php:1436
 #, php-format
 msgid "%s member online"
 msgid_plural "%s members online"
@@ -13269,7 +13277,7 @@ msgstr[1] ""
 #. translators: %s: formatted number of members matching the filters.
 #: includes/Core/AssetService.php:1548
 #: includes/Core/AssetService.php:1550
-#: includes/Profile/MemberDirectoryService.php:1437
+#: includes/Profile/MemberDirectoryService.php:1440
 #, php-format
 msgid "%s member found"
 msgid_plural "%s members found"
@@ -13884,14 +13892,14 @@ msgstr ""
 #: includes/Core/AssetService.php:1792
 #: includes/Media/MediaRenderer.php:314
 #: includes/Media/MediaRenderer.php:414
-#: templates/partials/explore-card.php:707
+#: templates/partials/explore-card.php:545
 #: templates/parts/dm-message.php:147
 msgid "Play video"
 msgstr ""
 
 #: includes/Core/AssetService.php:1793
 #: includes/Media/MediaRenderer.php:414
-#: templates/partials/explore-card.php:707
+#: templates/partials/explore-card.php:545
 msgid "Play audio"
 msgstr ""
 
@@ -20569,11 +20577,23 @@ msgstr ""
 msgid "Could not mute this member. Try again."
 msgstr ""
 
-#: includes/SocialGraph/BlockService.php:275
+#: includes/SocialGraph/BlockService.php:253
+msgid "You have blocked this member, which already hides them from you."
+msgstr ""
+
+#: includes/SocialGraph/BlockService.php:254
+msgid "You have muted this member. Unmute them first to restrict them."
+msgstr ""
+
+#: includes/SocialGraph/BlockService.php:255
+msgid "You have restricted this member. Unrestrict them first to mute them."
+msgstr ""
+
+#: includes/SocialGraph/BlockService.php:313
 msgid "You cannot restrict yourself."
 msgstr ""
 
-#: includes/SocialGraph/BlockService.php:294
+#: includes/SocialGraph/BlockService.php:332
 msgid "Could not restrict this member. Try again."
 msgstr ""
 
@@ -21422,7 +21442,7 @@ msgid "No members are online right now."
 msgstr ""
 
 #: includes/Widgets/OnlineMembersWidget.php:145
-#: includes/Widgets/RecentActivityWidget.php:126
+#: includes/Widgets/RecentActivityWidget.php:125
 #: includes/Widgets/TrendingHashtagsWidget.php:100
 msgid "Title:"
 msgstr ""
@@ -21440,7 +21460,7 @@ msgid "Displays recent site-wide community activity."
 msgstr ""
 
 #: includes/Widgets/RecentActivityWidget.php:39
-#: includes/Widgets/RecentActivityWidget.php:118
+#: includes/Widgets/RecentActivityWidget.php:117
 msgid "Recent Activity"
 msgstr ""
 
@@ -21448,12 +21468,12 @@ msgstr ""
 msgid "No recent activity yet."
 msgstr ""
 
-#: includes/Widgets/RecentActivityWidget.php:81
-#: templates/blocks/community-activity.php:141
+#: includes/Widgets/RecentActivityWidget.php:80
+#: templates/blocks/community-activity.php:140
 msgid "posted"
 msgstr ""
 
-#: includes/Widgets/RecentActivityWidget.php:130
+#: includes/Widgets/RecentActivityWidget.php:129
 msgid "Number of items to show:"
 msgstr ""
 
@@ -22005,7 +22025,7 @@ msgid "Public posts from the community will appear here."
 msgstr ""
 
 #. translators: %s: space name.
-#: templates/blocks/community-activity.php:136
+#: templates/blocks/community-activity.php:135
 #, php-format
 msgid "posted in %s"
 msgstr ""
@@ -23736,26 +23756,27 @@ msgstr ""
 msgid "Open post by %s"
 msgstr ""
 
-#: templates/partials/explore-card.php:406
+#: templates/partials/explore-card.php:402
+#: templates/parts/post-body.php:575
 msgid "The text and any picture stay hidden until you open the post."
 msgstr ""
 
-#: templates/partials/explore-card.php:407
+#: templates/partials/explore-card.php:403
 #: templates/parts/post-cw-overlay.php:77
 msgid "Show anyway"
 msgstr ""
 
-#: templates/partials/explore-card.php:423
-#: templates/partials/post-card.php:857
+#: templates/partials/explore-card.php:429
+#: templates/partials/post-card.php:864
 msgid "This post is for members."
 msgstr ""
 
-#: templates/partials/explore-card.php:426
+#: templates/partials/explore-card.php:432
 msgid "Open post"
 msgstr ""
 
 #. translators: %s: formatted number of votes.
-#: templates/partials/explore-card.php:446
+#: templates/partials/explore-card.php:452
 #, php-format
 msgid "%s vote"
 msgid_plural "%s votes"
@@ -23763,67 +23784,67 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: formatted number of further options.
-#: templates/partials/explore-card.php:447
+#: templates/partials/explore-card.php:453
 #, php-format
 msgid "%s more option"
 msgid_plural "%s more options"
 msgstr[0] ""
 msgstr[1] ""
 
-#: templates/partials/explore-card.php:454
+#: templates/partials/explore-card.php:460
 msgid "Community poll"
 msgstr ""
 
-#: templates/partials/explore-card.php:458
+#: templates/partials/explore-card.php:464
 msgid "Vote"
 msgstr ""
 
-#: templates/partials/explore-card.php:480
+#: templates/partials/explore-card.php:486
 #: templates/parts/post-body.php:481
 msgid "This discussion is no longer available."
 msgstr ""
 
 #. translators: %s: formatted reply count.
-#: templates/partials/explore-card.php:497
+#: templates/partials/explore-card.php:503
 #, php-format
 msgid "%s reply"
 msgid_plural "%s replies"
 msgstr[0] ""
 msgstr[1] ""
 
-#: templates/partials/explore-card.php:499
+#: templates/partials/explore-card.php:505
 msgid "Open discussion"
 msgstr ""
 
-#: templates/partials/explore-card.php:529
+#: templates/partials/explore-card.php:535
 msgid "Read article"
 msgstr ""
 
-#: templates/partials/explore-card.php:621
+#: templates/partials/explore-card.php:655
 msgid "View event"
 msgstr ""
 
-#: templates/partials/explore-card.php:622
+#: templates/partials/explore-card.php:656
 msgid "View job"
 msgstr ""
 
-#: templates/partials/explore-card.php:623
+#: templates/partials/explore-card.php:657
 msgid "View listing"
 msgstr ""
 
-#: templates/partials/explore-card.php:624
+#: templates/partials/explore-card.php:658
 msgid "View course"
 msgstr ""
 
-#: templates/partials/explore-card.php:625
+#: templates/partials/explore-card.php:659
 msgid "View resume"
 msgstr ""
 
-#: templates/partials/explore-card.php:626
+#: templates/partials/explore-card.php:660
 msgid "View album"
 msgstr ""
 
-#: templates/partials/explore-card.php:627
+#: templates/partials/explore-card.php:661
 msgid "View badge"
 msgstr ""
 
@@ -24028,38 +24049,38 @@ msgid "Section navigation"
 msgstr ""
 
 #. translators: %s: name of the member who shared the post.
-#: templates/partials/post-card.php:548
+#: templates/partials/post-card.php:555
 #, php-format
 msgid "%s shared a post that is no longer available."
 msgstr ""
 
-#: templates/partials/post-card.php:642
+#: templates/partials/post-card.php:649
 msgid "End"
 msgstr ""
 
-#: templates/partials/post-card.php:647
+#: templates/partials/post-card.php:654
 msgid "Dismiss announcement"
 msgstr ""
 
-#: templates/partials/post-card.php:655
+#: templates/partials/post-card.php:662
 msgid "Pinned post"
 msgstr ""
 
 #. translators: %s: formatted scheduled publish date and time.
-#: templates/partials/post-card.php:767
+#: templates/partials/post-card.php:774
 #, php-format
 msgid "Scheduled for %s"
 msgstr ""
 
-#: templates/partials/post-card.php:785
+#: templates/partials/post-card.php:792
 msgid "Waiting for a moderator to review this post."
 msgstr ""
 
-#: templates/partials/post-card.php:797
+#: templates/partials/post-card.php:804
 msgid "Under review. Only you can see this post until a moderator has looked at it."
 msgstr ""
 
-#: templates/partials/post-card.php:964
+#: templates/partials/post-card.php:971
 #: templates/parts/post-comment-form.php:39
 msgid "Write a comment..."
 msgstr ""
@@ -25263,15 +25284,15 @@ msgstr ""
 msgid "Shared post"
 msgstr ""
 
-#: templates/parts/post-body.php:586
+#: templates/parts/post-body.php:592
 msgid "View original post"
 msgstr ""
 
-#: templates/parts/post-body.php:588
+#: templates/parts/post-body.php:595
 msgid "View activity"
 msgstr ""
 
-#: templates/parts/post-body.php:594
+#: templates/parts/post-body.php:601
 msgid "Original post is no longer available."
 msgstr ""
 
