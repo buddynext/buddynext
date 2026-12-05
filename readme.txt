@@ -88,28 +88,28 @@ New attached-item feed cards with a comment preview and Congratulate, boxed poll
 * New      - A card can be for signed-in members only: no guest, held member or suspended member sees it in a feed, Explore or on the post page, and search matches.
 * New      - A new post or repost appears at the top of the feed in place, without reloading the page or losing your scroll position.
 * New      - A gallery uploaded to MediaVerse is one feed post with every public photo in gallery order, and a photo added to it later joins that post.
-* New      - A public MediaVerse album announces itself as one feed card that shows its title, cover and item count to each viewer, and photos added through a public album no longer get a post each.
+* New      - A public MediaVerse album is one feed card with its title, cover and item count, and its photos no longer get a post each.
 * New      - Feed items in the mobile app carry the one comment worth previewing under the post, the most reacted or else the newest, under the same privacy rules as the comment list.
 * New      - Badge, course and certificate cards tell the app whether the viewer may congratulate, whether they already did, and a greeting to start from.
 * New      - A feed card shows the one comment worth reading under its action bar, with Reply and View all comments opening the thread.
-* New      - Badge, course and certificate cards have a Congratulate button that opens the comment box with a greeting and never sends it, and it reads Congratulated, at the same size, once you have commented.
+* New      - Badge, course and certificate cards have a Congratulate button that opens the comment box with a greeting and never sends it.
 * Improve  - The Features tab can show a tag beside a row, which Pro uses to mark the AI features that use your AI key.
-* Improve  - Every card inside a post - article, discussion, job, listing, course, badge, link and reshare - is the same grey box with an icon and label, a bold title and one picture size, and the Read article link is gone.
+* Improve  - Every card inside a post is the same grey box with an icon and label, a bold title and one picture size.
 * Improve  - The six reactions are Noto Emoji stills everywhere they show, the pickers lift and name a reaction, choosing one gives a single burst, and reduced motion keeps everything still.
 * Improve  - A discussion card on Explore opens the forum topic page, like the feed card, and shows the same unavailable line when the topic is gone.
-* Improve  - A badge card is a round gold-ringed medal with its art cropped to fill the circle, a Badge earned label and the level as a small chip, and the labels of attached cards are tinted by kind.
-* Improve  - The whole attached card opens its item, its buttons sit at the right of the box and fill a row on a phone, an album with no cover keeps a picture tile, a blog cover stops at 360px and photo galleries use a 4px gap.
+* Improve  - A badge card is a round gold-ringed medal with a Badge earned label and the level as a small chip.
+* Improve  - The whole attached card opens its item, and its buttons fill a row on a phone.
 * Improve  - An unanswered discussion says Be the first to reply instead of 0 replies.
-* Improve  - An Explore event card for someone outside its open Space shows the title, date, Space, a Space members chip and one join action (Log in to join, Join, Request to join or Requested) instead of a refusal.
+* Improve  - An Explore event card for someone outside its open Space shows the title, date and one join action instead of a refusal.
 * Improve  - An open Space that asks owners to approve joins offers Request to join wherever a join button shows, as the join route already treats it.
 * Improve  - Album Delete shows only where MediaVerse allows it, and album and Space deletes go through MediaVerse with its own permission and rate-limit rules.
-* Improve  - The poll composer is one boxed panel with two options to start, Add option up to five, a remove button on each extra option, and an Ends in choice of No end, 1 day, 3 days, 1 week or a picked date shown in site time; Post stays off until there is a question and two options.
-* Improve  - The schedule and announcement settings use the same boxed panel as the poll, say the site time zone, show their error beside the field, and the Post button reads Schedule while a time is set.
-* Improve  - A post is a poll, an announcement or has a document, never two: the composer asks before it replaces one with another, and the server refuses the combination instead of dropping the poll or the announcement.
+* Improve  - The poll composer is one boxed panel with two options to start, up to five, and an Ends in choice shown in site time.
+* Improve  - The schedule and announcement settings use the same boxed panel as the poll and say the site time zone.
+* Improve  - A post is a poll, an announcement or has a document, never two, and the composer asks before it replaces one.
 * Improve  - An audio file in the composer shows its name, its length and a small player.
 * Improve  - A new poll card shows no 0% bars or 0 votes: it reads Be the first to vote until someone votes.
-* Improve  - A video or audio upload from the MediaVerse library plays in its feed card, a 16:9 picture or a play button with a progress bar and the length, one clip at a time, and it follows MediaVerse's download setting.
-* Improve  - Audio and video in a post use the same play-in-place card as a MediaVerse upload, with the title opening the lightbox, and a clip you have no file for no longer shows a dead play tile.
+* Improve  - A video or audio upload from the MediaVerse library plays in its feed card, one clip at a time.
+* Improve  - Audio and video in a post play in place like a MediaVerse upload, and a clip with no file no longer shows a dead play tile.
 * Improve  - Load more on the feed prefetches the next page, so the click is near instant.
 * Improve  - All ten shipped languages are fully translated, and each core term uses one word throughout.
 * Improve  - A signed-in member who opens a Log in link goes to the page the link points to, and a specific return page wins over the After login and After onboarding settings.
@@ -121,11 +121,11 @@ New attached-item feed cards with a comment preview and Congratulate, boxed poll
 * Improve  - Tap targets reach 40px and faint text reads at 4.5:1 in light and dark mode, and toasts wrap long text.
 * Improve  - Get Started tells the owner the truth on a fresh site, and the Community menu lands in the theme's primary location, including on Reign.
 * Improve  - A page builder's theme builder can no longer replace a BuddyNext page.
-* Fix      - An open Space that needs a paid plan offers See plans to a signed-in member without it, on the Space directory, in the feed and in the Space event teaser, instead of no button.
-* Fix      - A post can no longer be scheduled for a time that has passed, and an announcement can no longer end before or when it is published; the composer and the app say so in plain words and nothing is saved.
+* Fix      - An open Space that needs a paid plan offers See plans to a signed-in member who does not have the plan, on the directory, the Space and its event teasers.
+* Fix      - A post can no longer be scheduled for a time that has passed, and an announcement can no longer end before it starts.
 * Fix      - The lightbox header leaves a gap between the author's avatar and name.
 * Fix      - The Comment button no longer jumps the page: a post with no comments opens straight to the box without a placeholder, and the box takes focus without scrolling a tall card.
-* Fix      - A photo, video or audio file the composer rejects now stays in the attachment row with its reason until you remove it, and Post waits instead of publishing the text without the file.
+* Fix      - A photo, video or audio file the composer rejects stays in the attachment row with its reason, and Post waits for it.
 * Fix      - A member's Space list for Eventonomy events loads in a few queries however many Spaces they belong to, and a deleted Space no longer counts.
 * Fix      - Signing in with Google, Facebook, GitHub, Discord or Apple as a member with two-factor on now opens the code step instead of a plain password form.
 * Fix      - A member's email address is never shown as their name or handle, and an address no longer finds them in search; existing members are repaired on upgrade.

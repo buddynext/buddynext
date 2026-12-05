@@ -273,6 +273,11 @@ class FeedService {
 	 * which the space feed decides, but is not promoted here (owner decision
 	 * 2026-10-11, card 10392816788).
 	 *
+	 * An event card of an open Space stays in even when a plan gates that Space: it shows
+	 * non-members only as a teaser (title, date, See plans or Log in to join), which the
+	 * partner builds in buddynext_explore_deck_posts and drops when there is none. The
+	 * Space's other posts stay out.
+	 *
 	 * Bracketed, bare column refs on bn_posts, no params - replaces the old bare
 	 * `privacy = 'public'` on the Explore grid and its matching pulse count.
 	 *
@@ -292,6 +297,11 @@ class FeedService {
 				( ( space_id IS NULL OR space_id = 0 ) AND privacy IN ( 'public'{$members} ) )
 				OR (
 					space_id IN ( " . \BuddyNext\Spaces\SpaceVisibility::public_open_spaces_sql() . " )
+					AND privacy IN ( 'public', 'space_members'{$members} )
+				)
+				OR (
+					type = 'event'
+					AND space_id IN ( SELECT id FROM {$wpdb->prefix}bn_spaces WHERE type = 'open' )
 					AND privacy IN ( 'public', 'space_members'{$members} )
 				)
 			)

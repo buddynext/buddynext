@@ -77,6 +77,24 @@ class PublicOpenSpacesSqlTest extends WP_UnitTestCase {
 		$this->assertNotContains( (int) $gate_id, $seen );
 	}
 
+	public function test_a_gated_open_spaces_event_card_stays_on_explore_for_the_teaser_but_a_private_spaces_does_not(): void {
+		global $wpdb;
+		$owner    = self::factory()->user->create();
+		$stranger = self::factory()->user->create();
+		$card     = function ( int $space ) use ( $wpdb, $owner ): int {
+			$wpdb->insert( $wpdb->prefix . 'bn_posts', array( 'user_id' => $owner, 'space_id' => $space, 'type' => 'event', 'content' => 'event card', 'privacy' => 'public', 'status' => 'published' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			return (int) $wpdb->insert_id;
+		};
+		$gated   = $card( $this->space( $owner, 'open', 'tier:pro' ) );
+		$private = $card( $this->space( $owner, 'private', 'tier:pro' ) );
+
+		$where = buddynext_service( 'feed' )->explore_space_where( $stranger );
+		$seen  = array_map( 'intval', (array) $wpdb->get_col( "SELECT id FROM {$wpdb->prefix}bn_posts WHERE {$where}" ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+
+		$this->assertContains( $gated, $seen );
+		$this->assertNotContains( $private, $seen );
+	}
+
 	public function test_a_space_an_add_on_hides_for_one_viewer_leaves_their_home_feed(): void {
 		$owner  = self::factory()->user->create();
 		$viewer = self::factory()->user->create();
