@@ -62,4 +62,23 @@ class SpaceJoinStateTest extends \WP_UnitTestCase {
 		$this->assertSame( 'request', $members->join_state( $open, $other ), 'The join route turns this join into a request, so the offer says so.' );
 		$this->assertSame( 'login', $members->join_state( $open, 0 ), 'A guest still signs in first.' );
 	}
+
+	public function test_a_plan_that_keeps_a_signed_in_non_member_out_offers_plans_and_a_guest_still_logs_in(): void {
+		$owner = self::factory()->user->create();
+		$other = self::factory()->user->create();
+		$open  = $this->space( 'open', $owner );
+		$members = new SpaceMemberService();
+
+		// What a plan add-on does: refuses the join, and names the plan when that is the reason.
+		add_filter( 'buddynext_can_join_space', '__return_false' );
+		$this->assertSame( 'none', $members->join_state( $open, $other ), 'No plan named: nothing to offer.' );
+		add_filter( 'buddynext_space_gate_plan_name', static fn() => 'Studio Plan' );
+		$this->assertSame( 'plans', $members->join_state( $open, $other ) );
+		$this->assertSame( 'login', $members->join_state( $open, 0 ), 'A guest signs in first; a subscriber then walks in.' );
+		$this->assertSame( 'joined', $members->join_state( $open, $other, array( 'role' => 'member', 'status' => 'active' ) ) );
+
+		$this->assertSame( buddynext_space_url( (string) $open['slug'] ), rtrim( $members->join_plans_url( $open, $other ), '/' ) . '/', 'Without a paywall link the Space page, which carries the paywall.' );
+		add_filter( 'buddynext_space_join_denied_data', static fn( $d ) => $d + array( 'paywall' => array( 'cta_url' => 'https://example.test/plans/' ) ) );
+		$this->assertSame( 'https://example.test/plans/', $members->join_plans_url( $open, $other ) );
+	}
 }

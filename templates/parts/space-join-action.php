@@ -3,8 +3,8 @@
  * BuddyNext template part: space-join-action.
  *
  * The one membership button of a Space for the viewer in front of it: Log in to join, Manage / Joined,
- * Requested, Join, or Request to join (nothing where the Space takes no join from this person: invite-only, a plan
- * gate that refuses them, an archived Space for a guest). Used by the directory card and by any card that offers a
+ * Requested, Join, Request to join, or See plans (a plan keeps them out; nothing where the Space takes no join from this person: invite-only, a hold
+ * that refuses them, an archived Space for a guest). Used by the directory card and by any card that offers a
  * way into a Space (an event teaser), so every surface asks the same rules. The buttons are driven by the
  * `buddynext/spaces` Interactivity store: the caller wraps this part in an element carrying
  * `data-wp-interactive="buddynext/spaces"` (the directory grid already is) and enqueues the `spaces` assets.
@@ -38,7 +38,7 @@ $bn_dc_state      = buddynext_service( 'space_members' )->join_state( $bn_dc_spa
 ?>
 	<?php
 	// 'none' renders nothing, on purpose: an archived Space (no Join for anyone, so no "Log in to join" either), a
-	// gate that refuses this member (a plan gate, a suspension: a button that 403s reads as available until the
+	// gate that refuses this member (a suspension: a button that 403s reads as available until the
 	// member spends a click on it), or an invite-only Space (members get in by invitation, not by asking).
 	?>
 	<?php if ( 'login' === $bn_dc_state ) : ?>
@@ -48,6 +48,14 @@ $bn_dc_state      = buddynext_service( 'space_members' )->join_state( $bn_dc_spa
 			data-variant="primary"
 			data-size="sm"
 		><?php esc_html_e( 'Log in to join', 'buddynext' ); ?></a>
+
+	<?php elseif ( 'plans' === $bn_dc_state ) : ?>
+		<a
+			href="<?php echo esc_url( buddynext_service( 'space_members' )->join_plans_url( $bn_dc_space, $bn_dc_uid ) ); ?>"
+			class="bn-btn"
+			data-variant="primary"
+			data-size="sm"
+		><?php esc_html_e( 'See plans', 'buddynext' ); ?></a>
 
 	<?php elseif ( 'manage' === $bn_dc_state ) : ?>
 		<a

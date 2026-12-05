@@ -3108,8 +3108,10 @@ class SpaceMemberService {
 	 *
 	 * The directory card, a card that points into a Space (an event teaser) and the REST payload of such a card all
 	 * ask this, so a rule changes in one place. 'login' (a guest may sign in to join), 'manage' (owner or moderator),
-	 * 'joined', 'pending' (a request is waiting), 'join' (direct), 'request' (needs approval), or 'none' (nothing to
-	 * offer: an archived Space for a guest, a plan or hold that refuses them, an invite-only Space).
+	 * 'joined', 'pending' (a request is waiting), 'join' (direct), 'request' (needs approval), 'plans' (a signed-in
+	 * non-member a plan keeps out: show See plans, with join_plans_url()), or 'none' (nothing to offer: an archived
+	 * Space for a guest, a hold or ban that refuses them, an invite-only Space). A guest of a plan-gated Space still
+	 * gets 'login': signing in lets a subscriber straight in, and anyone without the plan then meets the Space's paywall.
 	 *
 	 * @since 1.3.1
 	 *
@@ -3130,7 +3132,9 @@ class SpaceMemberService {
 			return 'pending';
 		}
 		if ( ! $this->can_join( $space, $viewer_id ) ) {
-			return 'none';
+			// A plan is what stops this member: offer the plans, not a dead end. Asked through the same
+			// `buddynext_space_gate_plan_name` seam the Space page uses, so Free never names a Pro class.
+			return '' !== (string) apply_filters( 'buddynext_space_gate_plan_name', '', $space, $viewer_id ) ? 'plans' : 'none';
 		}
 		$method = \BuddyNext\Spaces\SpaceTypeRegistry::instance()->join_method( (string) ( $space['type'] ?? 'open' ) );
 		if ( 'invite' === $method ) {
@@ -3141,6 +3145,24 @@ class SpaceMemberService {
 			return 'join';
 		}
 		return 'request';
+	}
+
+	/**
+	 * Where "See plans" goes for a Space a plan keeps this member out of.
+	 *
+	 * Reads the paywall a listener attaches to the join-denial payload (the same `cta_url` the Space page and the
+	 * REST 403 carry); without one, the Space page itself, which carries the paywall.
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param array<string, mixed> $space     Space row.
+	 * @param int                  $viewer_id Viewer.
+	 * @return string URL.
+	 */
+	public function join_plans_url( array $space, int $viewer_id ): string {
+		$data = (array) apply_filters( 'buddynext_space_join_denied_data', array( 'status' => 403 ), (int) ( $space['id'] ?? 0 ), $viewer_id, $space, 'join' );
+		$url  = (string) ( $data['paywall']['cta_url'] ?? '' );
+		return '' !== $url ? $url : (string) \BuddyNext\Core\PageRouter::space_url( (int) ( $space['id'] ?? 0 ) );
 	}
 
 	/**

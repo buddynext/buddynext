@@ -121,6 +121,7 @@ New attached-item feed cards with a comment preview and Congratulate, boxed poll
 * Improve  - Tap targets reach 40px and faint text reads at 4.5:1 in light and dark mode, and toasts wrap long text.
 * Improve  - Get Started tells the owner the truth on a fresh site, and the Community menu lands in the theme's primary location, including on Reign.
 * Improve  - A page builder's theme builder can no longer replace a BuddyNext page.
+* Fix      - An open Space that needs a paid plan offers See plans to a signed-in member without it, on the Space directory, in the feed and in the Space event teaser, instead of no button.
 * Fix      - A post can no longer be scheduled for a time that has passed, and an announcement can no longer end before or when it is published; the composer and the app say so in plain words and nothing is saved.
 * Fix      - The lightbox header leaves a gap between the author's avatar and name.
 * Fix      - The Comment button no longer jumps the page: a post with no comments opens straight to the box without a placeholder, and the box takes focus without scrolling a tall card.
