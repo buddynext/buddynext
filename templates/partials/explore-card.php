@@ -540,6 +540,17 @@ if ( 'post-article' === $bn_kind ) {
 	return;
 }
 
+// The compact play row a posterless video or audio card shows: play icon, what it is, its length, and a link to the post when given one.
+$bn_playrow = static function ( string $type, string $length = '', string $href = '' ): string {
+	$label = 'audio' === $type ? __( 'Play audio', 'buddynext' ) : __( 'Play video', 'buddynext' );
+	$icon  = buddynext_get_icon( 'audio' === $type ? 'music' : 'play' );
+	$btn   = '' !== $href
+		? '<a class="ec-playrow__btn" href="' . esc_url( $href ) . '" aria-label="' . esc_attr( $label ) . '">' . $icon . '</a>'
+		: '<span class="ec-playrow__btn" aria-hidden="true">' . $icon . '</span>';
+	return '<p class="ec-playrow">' . $btn . '<span>' . esc_html( $label ) . '</span>'
+		. ( '' !== $length ? '<span class="ec-playrow__time">' . esc_html( $length ) . '</span>' : '' ) . '</p>';
+};
+
 // ── post-integration: a typed bridge card (event, job, listing, course, badge, album, media, ...). ──
 // Same data as its feed card: the stored link_meta, the viewer's live answers and IntegrationActivity::resolve().
 if ( 'post-integration' === $bn_kind ) {
@@ -621,6 +632,23 @@ if ( 'post-integration' === $bn_kind ) {
 		buddynext_get_template( 'parts/event-teaser-action.php', array( 'teaser' => $bn_ic_meta ) );
 		echo '</div>';
 		$bn_ic_pre .= (string) ob_get_clean();
+	}
+
+	// A video or audio card with no cover keeps the feed's compact play row (length from the saved fact) instead of an empty slot.
+	$bn_ic_clip = 'media' === $bn_type && '' === $bn_ic_cover && ! $bn_ic_teaser ? array(
+		'play'  => 'video',
+		'music' => 'audio',
+	)[ trim( (string) ( $bn_ic_meta['icon'] ?? '' ) ) ] ?? '' : '';
+	if ( '' !== $bn_ic_clip ) {
+		$bn_ic_len = '';
+		foreach ( $bn_ic_res['facts'] as $bn_ic_fact ) {
+			if ( 'clock' === ( $bn_ic_fact['icon'] ?? '' ) ) {
+				$bn_ic_len = (string) $bn_ic_fact['text'];
+				break;
+			}
+		}
+		$bn_ic_pre   = $bn_playrow( $bn_ic_clip, $bn_ic_len, $bn_ic_href );
+		$bn_ic_facts = '';
 	}
 
 	$bn_ic_actions = array(
@@ -710,7 +738,7 @@ if ( 'post-media' === $bn_kind ) {
 			'words' => '' !== $bn_plain ? array( ...$bn_words( $bn_plain ) ) : null,
 			// No poster: a play row that links to the post, never a plain-text card or an empty box.
 			'pre'   => '' === $bn_cover && in_array( $bn_mtype, array( 'video', 'audio' ), true )
-				? '<p class="ec-playrow"><span class="ec-playrow__btn" aria-hidden="true">' . buddynext_get_icon( 'audio' === $bn_mtype ? 'music' : 'play' ) . '</span><span>' . esc_html( 'audio' === $bn_mtype ? __( 'Play audio', 'buddynext' ) : __( 'Play video', 'buddynext' ) ) . '</span></p>' // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- buddynext_get_icon() returns kses-sanitized SVG.
+				? $bn_playrow( $bn_mtype ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside the helper; the icon is kses-sanitized SVG.
 				: '',
 		)
 	);

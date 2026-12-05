@@ -483,6 +483,7 @@ a.ec-title:hover { color: var(--bn-accent-text, var(--brand)); }
 .ec-playrow { display: flex; align-items: center; gap: var(--bn-s3); margin: 0; padding: var(--bn-s3); border-radius: var(--bn-r-md); background: var(--bg-subtle); font-size: var(--text-sm); color: var(--text-1); }
 .ec-playrow__btn { display: grid; place-items: center; inline-size: 36px; block-size: 36px; border-radius: var(--bn-r-full); background: var(--text-1); color: var(--bg); }
 .ec-playrow__btn svg { inline-size: 16px; block-size: 16px; }
+.ec-playrow__time { margin-inline-start: auto; color: var(--text-2); font-variant-numeric: tabular-nums; }
 
 /* Integration card (event, job, listing, course, badge, media, document, open
    to work). The kicker carries the integration's icon; events add a calendar

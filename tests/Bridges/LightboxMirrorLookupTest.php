@@ -66,4 +66,45 @@ class LightboxMirrorLookupTest extends \WP_UnitTestCase {
 		( new WPMediaVerseBridge() )->withdraw_lightbox_comment( $this->lightbox_comment( $markup ) );
 		$this->assertTrue( $this->is_deleted( $new ) );
 	}
+
+	/**
+	 * Trash or spam, then restore, through the real WordPress hooks the bridge listens on.
+	 *
+	 * @dataProvider provide_removals
+	 */
+	public function test_a_restored_lightbox_comment_brings_its_copy_back_once( string $remove, string $restore ): void {
+		$bridge = new WPMediaVerseBridge();
+		foreach ( array( 'trashed_comment', 'spammed_comment' ) as $hook ) {
+			add_action( $hook, array( $bridge, 'withdraw_lightbox_comment' ) );
+		}
+		foreach ( array( 'untrashed_comment', 'unspammed_comment' ) as $hook ) {
+			add_action( $hook, array( $bridge, 'restore_lightbox_comment' ) );
+		}
+		$markup = '&lt;3 &amp; so good';
+		$id     = (int) wp_insert_comment(
+			array( 'comment_post_ID' => self::factory()->post->create(), 'user_id' => $this->member, 'comment_content' => $markup, 'comment_approved' => 1 )
+		);
+		add_comment_meta( $id, 'mvs_media_id', self::MEDIA );
+		$copy   = $this->mirror( buddynext_incoming_member_text( $markup, 'html' ) );
+		global $wpdb;
+		$wpdb->update( $wpdb->prefix . 'bn_comments', array( 'created_at' => get_comment( $id )->comment_date_gmt ), array( 'id' => $copy ) );
+
+		$remove( $id );
+		$this->assertTrue( $this->is_deleted( $copy ), 'The copy leaves the feed.' );
+		$restore( $id );
+		$this->assertFalse( $this->is_deleted( $copy ), 'The copy is back.' );
+		$this->assertSame( '<3 & so good', (string) $wpdb->get_var( $wpdb->prepare( "SELECT content FROM {$wpdb->prefix}bn_comments WHERE id = %d", $copy ) ) );
+		$this->assertSame( 1, (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}bn_comments WHERE media_id = " . self::MEDIA . ' AND is_deleted = 0' ), 'One live copy, not two.' );
+
+		$restore( $id ); // A second restore finds nothing withdrawn and changes nothing.
+		$this->assertSame( 1, (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}bn_comments WHERE media_id = " . self::MEDIA ) );
+	}
+
+	/** @return array<string,array{0:callable,1:callable}> */
+	public static function provide_removals(): array {
+		return array(
+			'trash' => array( 'wp_trash_comment', 'wp_untrash_comment' ),
+			'spam'  => array( 'wp_spam_comment', 'wp_unspam_comment' ),
+		);
+	}
 }

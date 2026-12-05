@@ -409,6 +409,9 @@ class WPMediaVerseBridge {
 		add_action( 'delete_comment', array( $this, 'withdraw_lightbox_comment' ) );
 		add_action( 'trashed_comment', array( $this, 'withdraw_lightbox_comment' ) );
 		add_action( 'spammed_comment', array( $this, 'withdraw_lightbox_comment' ) );
+		// ...and bring it back when an admin restores it (BlogCommentSync does the same for blog comments).
+		add_action( 'untrashed_comment', array( $this, 'restore_lightbox_comment' ) );
+		add_action( 'unspammed_comment', array( $this, 'restore_lightbox_comment' ) );
 		add_filter( 'buddynext_notification_should_send', array( $this, 'mute_mirror_notifications' ) );
 		// Media notifications open the post the media is in, or the media page.
 		add_filter( 'buddynext_media_notification_url', array( $this, 'media_notification_url' ), 10, 2 );
@@ -4559,8 +4562,7 @@ class WPMediaVerseBridge {
 	 *
 	 * Soft-deletes through CommentService (count, cache and hooks follow) as the
 	 * comment's own author, the same way the Jetonomy bridge withdraws replies.
-	 * ponytail: an untrash does not bring the copy back (delete() blanks the text
-	 * the copy is matched by); add a source-id column if restore is ever needed.
+	 * restore_lightbox_comment() brings it back on untrash or unspam.
 	 *
 	 * @param int|string $comment_id WordPress comment id.
 	 * @return void
@@ -4578,6 +4580,42 @@ class WPMediaVerseBridge {
 		$mirror = self::mirror_comment_id( $media_id, $comment );
 		if ( $mirror > 0 ) {
 			buddynext_service( 'comments' )->delete( $mirror, (int) $comment->user_id );
+		}
+	}
+
+	/**
+	 * Bring the BuddyNext copy back when a trashed or spammed lightbox comment is restored.
+	 *
+	 * A withdrawn copy has no text left to match by, so it is found by who wrote it, on which
+	 * photo, and when (a copy keeps the comment's own date), then restored with the comment's text.
+	 *
+	 * @param int|string $comment_id WordPress comment id.
+	 * @return void
+	 */
+	public function restore_lightbox_comment( $comment_id ): void {
+		if ( ! buddynext_is_community_site() || ! function_exists( 'buddynext_service' ) ) {
+			return;
+		}
+		$comment  = get_comment( (int) $comment_id );
+		$media_id = $comment ? (int) get_comment_meta( (int) $comment->comment_ID, 'mvs_media_id', true ) : 0;
+		if ( ! $comment || $media_id <= 0 ) {
+			return;
+		}
+		global $wpdb;
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$copy = (int) $wpdb->get_var(
+			$wpdb->prepare(
+				"SELECT id FROM {$wpdb->prefix}bn_comments
+				 WHERE object_type = 'post' AND user_id = %d AND media_id = %d AND is_deleted = 1 AND created_at = %s
+				 ORDER BY id DESC LIMIT 1",
+				(int) $comment->user_id,
+				$media_id,
+				(string) $comment->comment_date_gmt
+			)
+		);
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		if ( $copy > 0 ) {
+			buddynext_service( 'comments' )->restore( $copy, (string) $comment->comment_content, 'html' );
 		}
 	}
 

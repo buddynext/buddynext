@@ -182,6 +182,31 @@ class ExploreCardFrameTest extends \WP_UnitTestCase {
 		$this->assertStringNotContainsString( '<span>Media</span>', $html );
 	}
 
+	public function test_a_video_or_audio_card_with_no_cover_shows_the_play_row_with_its_length(): void {
+		add_filter(
+			'buddynext_integration_card_types',
+			static function ( array $types ): array {
+				$types['media'] = array( 'label' => 'Media', 'icon' => 'image' );
+				return $types;
+			}
+		);
+		foreach ( array( 'play' => 'Play video', 'music' => 'Play audio' ) as $icon => $label ) {
+			$meta = array(
+				'url'   => 'https://example.org/m',
+				'title' => 'Garden stage',
+				'icon'  => $icon,
+				'facts' => array( array( 'icon' => 'clock', 'text' => '2:05' ) ),
+			);
+			$id   = $this->make_post( 'x', array( 'type' => 'media', 'link_url' => 'https://example.org/m', 'link_meta' => wp_json_encode( $meta ) ) );
+			$html = $this->card( $id, 'post-integration' );
+			$this->assertStringContainsString( 'class="ec-playrow"', $html, "$icon: the play row." );
+			$this->assertStringContainsString( $label, $html );
+			$this->assertStringContainsString( '<span class="ec-playrow__time">2:05</span>', $html );
+			$this->assertSame( 1, substr_count( $html, '2:05' ), "$icon: the length is said once." );
+			$this->assertMatchesRegularExpression( '#<a class="ec-playrow__btn" href="[^"]+"#', $html, "$icon: the row links to the post." );
+		}
+	}
+
 	// ── Body text ───────────────────────────────────────────────────────────
 
 	public function test_a_three_line_update_keeps_its_lines_and_its_tags_are_links(): void {
