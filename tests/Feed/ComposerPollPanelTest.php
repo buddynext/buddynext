@@ -63,7 +63,10 @@ class ComposerPollPanelTest extends \WP_UnitTestCase {
 	public function test_no_poll_ui_when_polls_are_off(): void {
 		update_option( 'buddynext_features', array( 'polls' => 0 ) );
 		$html = $this->render();
-		$this->assertStringNotContainsString( 'bn-composer__poll', $html );
+		// The schedule and announcement panels reuse the poll panel's box classes, so check the poll's own parts.
+		foreach ( array( 'bn-composer__poll-options', 'bn-composer__poll-row', 'bn-composer__poll-option', 'bn-composer__poll-add', 'bn-composer__poll-chip', 'bn-composer__poll-end-input' ) as $part ) {
+			$this->assertStringNotContainsString( $part, $html, "No $part when polls are off." );
+		}
 		$this->assertStringNotContainsString( 'actions.togglePoll', $html );
 		$this->assertStringContainsString( 'bn-composer__submit', $html, 'Posting still works.' );
 	}
