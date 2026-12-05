@@ -971,6 +971,17 @@ class EmailSender {
 			}
 		}
 
+		// Tokens are text. In the HTML body each is escaped once here (links as URLs); the
+		// message was escaped above. The plain-text subject keeps them as they are.
+		if ( $html ) {
+			foreach ( $tokens as $token => $value ) {
+				if ( '{{notification_message}}' === $token ) {
+					continue;
+				}
+				$tokens[ $token ] = str_ends_with( $token, '_url}}' ) ? esc_url( $value ) : esc_html( $value );
+			}
+		}
+
 		// An empty value takes the space after its token with it, so "Your {{tier_name}}
 		// membership" reads "Your membership" when the plan is unknown, in owner-edited
 		// templates too, never a doubled word or space.

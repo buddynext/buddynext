@@ -107,6 +107,14 @@ class MemberTextOutputTest extends \WP_UnitTestCase {
 		$render = new \ReflectionMethod( $sender, 'render' );
 		$body   = (string) $render->invoke( $sender, '<p>{{notification_message}}</p>', $this->author, array( 'type' => 'bn.space_post', 'message' => 'Ann posted: ' . $text ), true );
 		$this->assertStringNotContainsString( $payload, $body, 'html email body' );
+
+		// Every token is text: a name or any caller value carrying markup is escaped in the HTML body, kept in the subject.
+		$data    = array( 'type' => 'bn.space_post', 'space_name' => $payload, 'post_url' => 'https://example.com/?a=1&b=2' );
+		$body    = (string) $render->invoke( $sender, '<p>{{space_name}} <a href="{{post_url}}">x</a></p>', $this->author, $data, true );
+		$subject = (string) $render->invoke( $sender, '{{space_name}}', $this->author, $data, false );
+		$this->assertStringNotContainsString( $payload, $body, 'html email token' );
+		$this->assertSame( $payload, $subject, 'plain subject keeps the token as typed' );
+		$this->assertStringContainsString( 'href="https://example.com/?a=1&#038;b=2"', $body, 'a url token is a url' );
 	}
 
 	public function test_a_blog_comment_mirrored_from_a_card_comment_carries_no_script(): void {
