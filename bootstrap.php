@@ -2088,7 +2088,9 @@ function buddynext_get_emoji( string $slug, string $css_class = '', ?string $alt
  */
 function buddynext_clean_member_text( string $text ): string {
 	$text = (string) wp_check_invalid_utf8( $text, true );
-	return trim( (string) preg_replace( '/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/', '', $text ) );
+	$text = (string) preg_replace( '/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/', '', $text );
+	// Leading and trailing blanks include the invisible ones (no-break and zero-width spaces), so a post of only those is empty.
+	return (string) preg_replace( '/^[\s\x{00A0}\x{2000}-\x{200D}\x{202F}\x{205F}\x{2060}\x{3000}\x{FEFF}]+|[\s\x{00A0}\x{2000}-\x{200D}\x{202F}\x{205F}\x{2060}\x{3000}\x{FEFF}]+$/u', '', $text );
 }
 
 /**

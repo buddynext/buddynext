@@ -99,6 +99,23 @@ class EmptyPostRejectedTest extends \WP_UnitTestCase {
 	}
 
 	/**
+	 * No-break and zero-width spaces look like nothing, so a post or comment of only those is empty too;
+	 * typed text such as "&nbsp;" or "<p></p>" is words and shows as typed.
+	 *
+	 * @return void
+	 */
+	public function test_invisible_spaces_only_are_rejected_and_typed_entities_are_words(): void {
+		foreach ( array( "\u{00A0}\u{00A0}", "\u{200B}\u{FEFF}", " \u{00A0}\n\u{200D} " ) as $blank ) {
+			$result = $this->posts->create( $this->author, array( 'content' => $blank ) );
+			$this->assertWPError( $result );
+			$this->assertSame( 'empty_post', $result->get_error_code() );
+		}
+		$this->assertSame( "a\u{00A0}b", buddynext_clean_member_text( "\u{200B} a\u{00A0}b \u{00A0}" ), 'only the ends are trimmed' );
+		$this->assertIsInt( $this->posts->create( $this->author, array( 'content' => '&nbsp;' ) ) );
+		$this->assertIsInt( $this->posts->create( $this->author, array( 'content' => '<p></p>' ) ) );
+	}
+
+	/**
 	 * It answers 400, not 500 - this is a malformed request, and the REST layer
 	 * defaults to 500 when no status is given.
 	 *
