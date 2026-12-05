@@ -301,6 +301,7 @@ if ( ! $bn_active_renderable ) {
 					'gate_is_plan' => $bn_gate_is_plan,
 					'gate_plan'    => $bn_gate_plan,
 					'is_invited'   => $is_invited,
+					'space_id'     => (int) $space_id,
 				)
 			);
 			// The gate card is purely informational: the space hero (always rendered

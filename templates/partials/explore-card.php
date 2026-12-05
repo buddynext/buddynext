@@ -496,8 +496,7 @@ if ( 'post-integration' === $bn_kind && empty( $bn_post['is_locked'] ) ) :
 		$bn_ic_lead  = '';
 		$bn_ic_facts = array_filter(
 			array(
-				trim( (string) ( $bn_ic_meta['date_label'] ?? '' ) ),
-				trim( (string) ( $bn_ic_meta['space']['name'] ?? '' ) ),
+				trim( implode( ' · ', array_filter( array( trim( (string) ( $bn_ic_meta['date_label'] ?? '' ) ), trim( (string) ( $bn_ic_meta['time_label'] ?? '' ) ) ) ) ) ),
 			)
 		);
 	}
@@ -534,6 +533,9 @@ if ( 'post-integration' === $bn_kind && empty( $bn_post['is_locked'] ) ) :
 				<p class="ec-excerpt"><?php echo esc_html( wp_trim_words( $bn_ic_desc, 20, '…' ) ); ?></p>
 			<?php endif; ?>
 			<?php if ( $bn_ic_teaser ) : ?>
+				<?php if ( '' !== trim( (string) ( $bn_ic_meta['space']['name'] ?? '' ) ) ) : ?>
+					<p class="ec-facts"><?php echo esc_html( trim( (string) $bn_ic_meta['space']['name'] ) ); ?></p>
+				<?php endif; ?>
 				<p class="ec-facts"><span class="ec-chip"><?php esc_html_e( 'Space members', 'buddynext' ); ?></span></p>
 				<div class="ec-teaser-action">
 					<?php buddynext_get_template( 'parts/event-teaser-action.php', array( 'teaser' => $bn_ic_meta ) ); ?>

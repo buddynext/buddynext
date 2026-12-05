@@ -19,6 +19,7 @@
  *   bool   $gate_is_plan Whether the gate is a required membership plan (vs private).
  *   string $gate_plan    Plan name, when $gate_is_plan (may be '').
  *   bool   $is_invited   Whether the viewer has a pending invitation to accept.
+ *   int    $space_id     The gated Space (for the `buddynext_space_content_gate_after` action).
  *
  * @package BuddyNext
  */
@@ -54,3 +55,14 @@ $is_invited   = ! empty( $is_invited );
 		?>
 	</p>
 </div>
+<?php
+/**
+ * Fires under the gate card, for a partner to add what a viewer outside the Space may still see (the Space's
+ * event teasers). Nothing of the Space's posts belongs here.
+ *
+ * @since 1.3.1
+ *
+ * @param int $space_id The gated Space.
+ * @param int $viewer   Viewer (0 = logged out).
+ */
+do_action( 'buddynext_space_content_gate_after', isset( $space_id ) ? (int) $space_id : 0, get_current_user_id() );

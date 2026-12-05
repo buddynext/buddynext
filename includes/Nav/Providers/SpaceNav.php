@@ -413,6 +413,7 @@ final class SpaceNav {
 				'gate_is_plan' => '' !== $gate_plan,
 				'gate_plan'    => $gate_plan,
 				'is_invited'   => $is_invited,
+				'space_id'     => $space_id,
 			)
 		);
 	}

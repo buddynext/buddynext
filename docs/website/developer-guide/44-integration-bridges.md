@@ -584,3 +584,11 @@ add_filter( 'buddynext_explore_keeps_gated_event_cards', '__return_true' ); // D
 ```
 
 Return true only beside a `buddynext_explore_deck_posts` callback (and the REST item filter) that replaces the card's `link_meta` with the teaser, so the full card is never shown. Pro registers it in `EventonomyBridge::init()` only when Eventonomy 2.0 (`evnm_get_events`) is active. With it false, a gated Space's event cards stay out like the rest of its posts. A private Space's cards are never kept.
+
+The same flag switches the teasers on the gated Space's own page. The gate card (`partials/space-content-gate.php`) ends with an action a partner uses to add what an outsider may still see:
+
+```php
+do_action( 'buddynext_space_content_gate_after', $space_id, $viewer_id ); // Under the lock card; never the Space's posts.
+```
+
+Pro answers it with the Space's next upcoming Space members events as teasers (title, date and time, the Space, one join action), only for an open Space and only while the flag is true. The payload carries `time_label` beside `date_label`.
