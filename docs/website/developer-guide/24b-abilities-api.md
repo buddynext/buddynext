@@ -23,6 +23,8 @@ An ability never has its own copy of a rule. Running one dispatches the matching
 
 > An ability gives each viewer exactly the REST answer. For a guest, a member and a blocked member, running the ability and calling the route return the same data or the same refusal, with the same error code and status.
 
+The permission answer follows the same rule. "May this viewer run it?" is asked by the route's own permission check, and that check asks the question the action asks: the post's author or a moderator for an edit, the Space team for a join request, the role an owner raised on Roles & Capabilities, and whether the feature behind it (Comments, Reactions, Bookmarks) is switched on. A viewer who is told "permitted" is not then refused with a 403 for who they are or what is switched off. An ability whose module is off refuses at permission time with the module's own error (`comments_disabled`, `reactions_disabled`, `bookmarks_disabled`). What only the run can know (a full or paid Space, a post that was deleted a moment ago, the member you may not outrank) is still answered when the ability runs.
+
 So an assistant can never read more than the member could read in the app, and never write what the member could not write. A refusal comes back as the route's own error (`code`, `message`, `data.status`), including the suspended-member refusal with its `appeal_url`. The permission check that `wp-abilities/v1` runs before execution uses the route's own permission callback and fails closed: if the route cannot be matched, the ability is refused.
 
 ## Call one
@@ -75,7 +77,7 @@ Category `buddynext-feed`.
 |---|---|---|---|---|---|
 | `buddynext-feed/get-home-feed` | GET | `filter`, `per_page`, `cursor` | `items`, `next_cursor` | Any signed-in member. | GET `/feed/home` |
 | `buddynext-feed/create-post` | POST | `content`*, `space_id`, `privacy`, `members_only` | `id`, `user_id`, `type`, `content`, `privacy`, `status`, `comment_count`, `created_at` | A signed-in member who may post (a Space post needs the Space post permission); posting rules apply. | POST `/posts` |
-| `buddynext-feed/update-post` | POST | `id`*, `content`, `privacy`, `members_only` | `id`, `user_id`, `type`, `content`, `privacy`, `status`, `comment_count`, `created_at` | The post author or a site administrator. | PUT `/posts/{id}` |
+| `buddynext-feed/update-post` | POST | `id`*, `content`, `privacy`, `members_only` | `id`, `user_id`, `type`, `content`, `privacy`, `status`, `comment_count`, `created_at` | The post author while the edit window is open, the owner or a moderator of the Space the post is in, a site administrator, or a role granted "Edit anyone's post" (administrators by default; a community moderator is not). | PUT `/posts/{id}` |
 | `buddynext-feed/delete-post` | DELETE | `id`* | `deleted` | The post author, a site administrator, a community moderator, or a role granted "Delete anyone's post". A Space moderator is refused unless they also hold one of those. | DELETE `/posts/{id}` |
 | `buddynext-feed/list-comments` | GET | `object_type`*, `object_id`*, `per_page`, `page` | `items`, `total` | Anyone who may read the post. | GET `/comments` |
 | `buddynext-feed/add-comment` | POST | `object_type`*, `object_id`*, `content`*, `parent_id` | `id`, `user_id`, `object_type`, `object_id`, `content`, `author_name`, `created_at` | A signed-in member who may comment. | POST `/comments` |

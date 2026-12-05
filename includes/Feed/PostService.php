@@ -2406,22 +2406,23 @@ class PostService {
 	}
 
 	/**
-	 * Update an existing post's content or privacy.
+	 * Why a member may not edit a post, or null when they may.
 	 *
-	 * Sets edited_at to the current UTC time when what readers see changes (text,
-	 * media, link preview, content warning); a save that changes nothing writes
-	 * nothing. Only the post owner may update.
-	 * Non-admin authors are held to the buddynext_post_edit_window (minutes)
-	 * unless the post has not published yet (status = scheduled), which is exempt.
+	 * The one answer for the edit: update() returns it, and the PUT route asks it
+	 * as its permission_callback so an app is told "permitted" only when the edit
+	 * would not be refused. Covers a suspended member, a post that is not theirs
+	 * (and they do not moderate), a post the member may not see, the edit window,
+	 * and a post with no editable text.
 	 *
-	 * @param int   $post_id  Post to update.
-	 * @param int   $user_id  Requesting user (must be owner).
-	 * @param array $data     Fields to change: content, privacy, content_warning, content_warning_type,
-	 *                        media_ids (the full new list: add and remove), scheduled_at, members_only,
-	 *                        remove_link_preview.
-	 * @return true|WP_Error True on success, WP_Error on permission / edit-window / content-safeguard failure.
+	 * @since 1.3.1
+	 *
+	 * @param int                       $post_id Post to edit.
+	 * @param int                       $user_id Acting member.
+	 * @param array<string, mixed>      $data    The edit; only `content` matters here.
+	 * @param array<string, mixed>|null $row     Set to the post row when it exists.
+	 * @return WP_Error|null
 	 */
-	public function update( int $post_id, int $user_id, array $data ): bool|WP_Error {
+	public function edit_refusal( int $post_id, int $user_id, array $data = array(), ?array &$row = null ): ?WP_Error {
 		// Suspended users are locked out of all content actions, editing included -
 		// create() gates the same way (spec 09-moderation: "cannot post/comment/react").
 		// Without this an already-suspended member could keep rewriting their existing
@@ -2491,6 +2492,33 @@ class PostService {
 				array( 'status' => 403 )
 			);
 		}
+
+		return null;
+	}
+
+	/**
+	 * Update an existing post's content or privacy.
+	 *
+	 * Sets edited_at to the current UTC time when what readers see changes (text,
+	 * media, link preview, content warning); a save that changes nothing writes
+	 * nothing. Only the post owner may update.
+	 * Non-admin authors are held to the buddynext_post_edit_window (minutes)
+	 * unless the post has not published yet (status = scheduled), which is exempt.
+	 *
+	 * @param int   $post_id  Post to update.
+	 * @param int   $user_id  Requesting user (must be owner).
+	 * @param array $data     Fields to change: content, privacy, content_warning, content_warning_type,
+	 *                        media_ids (the full new list: add and remove), scheduled_at, members_only,
+	 *                        remove_link_preview.
+	 * @return true|WP_Error True on success, WP_Error on permission / edit-window / content-safeguard failure.
+	 */
+	public function update( int $post_id, int $user_id, array $data ): bool|WP_Error {
+		$row     = null;
+		$refusal = $this->edit_refusal( $post_id, $user_id, $data, $row );
+		if ( null !== $refusal ) {
+			return $refusal;
+		}
+		$row_status = is_array( $row ) ? (string) $row['status'] : '';
 
 		// Re-scan edited content through the content safeguards (banned words +
 		// blocked links + Pro keyword hooks). create() runs the full safeguard

@@ -283,7 +283,10 @@ class ModerationController extends BaseRestController {
 			array(
 				'methods'             => WP_REST_Server::CREATABLE,
 				'callback'            => array( $this, 'dismiss_report' ),
-				'permission_callback' => array( $this, 'require_auth' ),
+				'permission_callback' => fn( WP_REST_Request $request ) => $this->require_report_action(
+					$request,
+					__( 'You do not have permission to action reports.', 'buddynext' )
+				),
 			)
 		);
 
@@ -313,7 +316,10 @@ class ModerationController extends BaseRestController {
 			array(
 				'methods'             => WP_REST_Server::CREATABLE,
 				'callback'            => array( $this, 'remove_report_content' ),
-				'permission_callback' => array( $this, 'require_auth' ),
+				'permission_callback' => fn( WP_REST_Request $request ) => $this->require_report_action(
+					$request,
+					__( 'You do not have permission to remove content.', 'buddynext' )
+				),
 			)
 		);
 
@@ -372,7 +378,7 @@ class ModerationController extends BaseRestController {
 			array(
 				'methods'             => WP_REST_Server::CREATABLE,
 				'callback'            => array( $this, 'suspend_user' ),
-				'permission_callback' => array( $this, 'require_moderator' ),
+				'permission_callback' => fn() => $this->require_suspend_ability( __( 'You do not have permission to suspend members.', 'buddynext' ) ),
 				'args'                => array(
 					'id'            => array(
 						'required' => true,
@@ -546,7 +552,7 @@ class ModerationController extends BaseRestController {
 			array(
 				'methods'             => WP_REST_Server::DELETABLE,
 				'callback'            => array( $this, 'delete_suspension' ),
-				'permission_callback' => array( $this, 'require_moderator' ),
+				'permission_callback' => fn() => $this->require_suspend_ability( __( 'You do not have permission to lift suspensions.', 'buddynext' ) ),
 				'args'                => array(
 					'id' => array(
 						'required' => true,
@@ -958,11 +964,6 @@ class ModerationController extends BaseRestController {
 		$report_id = (int) $request->get_param( 'id' );
 		$actor_id  = get_current_user_id();
 
-		$scope = $this->guard_report_scope( $report_id );
-		if ( is_wp_error( $scope ) ) {
-			return $scope;
-		}
-
 		$result = $service->dismiss( $report_id, $actor_id );
 
 		if ( is_wp_error( $result ) ) {
@@ -1038,11 +1039,6 @@ class ModerationController extends BaseRestController {
 		$service   = new ModerationService();
 		$report_id = (int) $request->get_param( 'id' );
 		$actor_id  = get_current_user_id();
-
-		$scope = $this->guard_report_scope( $report_id );
-		if ( is_wp_error( $scope ) ) {
-			return $scope;
-		}
 
 		$result = $service->remove_content( $report_id, $actor_id );
 
@@ -1517,6 +1513,70 @@ class ModerationController extends BaseRestController {
 	 */
 	public function require_log_access(): bool|WP_Error {
 		return $this->holds_moderation_authority( get_current_user_id() ) ? true : $this->require_queue_access();
+	}
+
+	/**
+	 * Permission callback for dismissing a report or removing its content: the
+	 * answer ModerationService gives when it acts.
+	 *
+	 * A site moderator holding the dismiss ability, or an owner or moderator of the
+	 * Space the report was raised in (ModerationService::can_action_report(), the rule
+	 * set_status() and remove_content() apply). The refusal is the one the member got
+	 * before: "You cannot moderate this report" for someone with no moderation
+	 * standing at all, the service's own message for a moderator whose ability does
+	 * not cover the action. A missing report passes so the handler answers its own 404.
+	 *
+	 * @param WP_REST_Request $request Incoming request (reads the report `id`).
+	 * @param string          $message Message when a moderator lacks the ability for this action.
+	 * @return true|WP_Error
+	 */
+	protected function require_report_action( WP_REST_Request $request, string $message ): bool|WP_Error {
+		$auth = $this->require_auth();
+		if ( true !== $auth ) {
+			return $auth;
+		}
+
+		$report_id = (int) $request->get_param( 'id' );
+		$actor_id  = get_current_user_id();
+		$service   = new ModerationService();
+		if ( $service->can_action_report( $actor_id, $report_id ) ) {
+			return true;
+		}
+
+		$scope = $this->guard_report_scope( $report_id );
+		return is_wp_error( $scope ) ? $scope : new WP_Error( 'forbidden', $message, array( 'status' => 403 ) );
+	}
+
+	/**
+	 * Permission callback for suspending a member and lifting a suspension: the
+	 * suspend-user ability, which the service requires.
+	 *
+	 * The route used require_moderator(), which admits any of four moderation abilities; a
+	 * moderator who holds only review-queue passed it and was then refused by the
+	 * service. A member with no moderation ability at all still gets the coarse
+	 * refusal. What depends on the target (the site owner, rank) stays in the service.
+	 *
+	 * @param string $message Message the service refuses with.
+	 * @return true|WP_Error
+	 */
+	protected function require_suspend_ability( string $message ): bool|WP_Error {
+		if ( buddynext_can( get_current_user_id(), 'buddynext-moderation/suspend-user' ) ) {
+			return true;
+		}
+
+		$coarse = $this->require_moderator();
+		if ( true !== $coarse ) {
+			return $coarse;
+		}
+
+		return new WP_Error(
+			'forbidden',
+			$message,
+			array(
+				'status' => 403,
+				'reason' => 'permission',
+			)
+		);
 	}
 
 	/**

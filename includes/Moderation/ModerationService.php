@@ -2237,7 +2237,7 @@ class ModerationService {
 	 * @param int $report_id Report being actioned.
 	 * @return bool
 	 */
-	private function can_action_report( int $actor_id, int $report_id ): bool {
+	public function can_action_report( int $actor_id, int $report_id ): bool {
 		// A site administrator OR a site-wide community moderator may action any
 		// report; a space moderator may action reports in their own space. The
 		// site-moderator branch is what this card added — a promoted moderator who

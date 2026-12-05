@@ -38,7 +38,7 @@ class PostController extends BaseRestController {
 			array(
 				'methods'             => 'POST',
 				'callback'            => array( $this, 'create_post' ),
-				'permission_callback' => array( $this, 'require_auth' ),
+				'permission_callback' => array( $this, 'require_create_post' ),
 				// Schema for the create-post payload: gives the REST layer type
 				// validation + sanitisation + self-documentation. Every field is
 				// optional here — PostService::create() owns the business rules
@@ -142,12 +142,12 @@ class PostController extends BaseRestController {
 				array(
 					'methods'             => 'PUT',
 					'callback'            => array( $this, 'update_post' ),
-					'permission_callback' => array( $this, 'require_auth' ),
+					'permission_callback' => array( $this, 'require_edit_post' ),
 				),
 				array(
 					'methods'             => 'DELETE',
 					'callback'            => array( $this, 'delete_post' ),
-					'permission_callback' => array( $this, 'require_auth' ),
+					'permission_callback' => array( $this, 'require_delete_post' ),
 				),
 			)
 		);
@@ -232,6 +232,75 @@ class PostController extends BaseRestController {
 	}
 
 	/**
+	 * Permission callback for creating a post.
+	 *
+	 * Posting inside a Space is governed by the Space post capability (with the
+	 * Space as context), a feed post by create-post, and a scheduled post also by
+	 * schedule-post. Asked here, the route tells a client the answer the post
+	 * gives; PostService::create() keeps the checks that read the content.
+	 *
+	 * @param WP_REST_Request $request Incoming request.
+	 * @return true|WP_Error
+	 */
+	public function require_create_post( WP_REST_Request $request ): bool|WP_Error {
+		$auth = $this->require_auth();
+		if ( true !== $auth ) {
+			return $auth;
+		}
+
+		$space_id = (int) $request->get_param( 'space_id' );
+		$gate     = $space_id > 0
+			? $this->require_cap( 'buddynext-spaces/post', array( 'space_id' => $space_id ) )
+			: $this->require_cap( 'buddynext-feed/create-post' );
+		if ( is_wp_error( $gate ) ) {
+			return $gate;
+		}
+
+		return $request->get_param( 'scheduled_at' ) ? $this->require_cap( 'buddynext-feed/schedule-post' ) : true;
+	}
+
+	/**
+	 * Permission callback for editing a post: the answer PostService::update() gives.
+	 *
+	 * The service's own refusal (suspended, not the author or a moderator, edit
+	 * window closed) is returned when it is a 401/403. A missing or hidden post
+	 * passes so the handler answers its own 404.
+	 *
+	 * @param WP_REST_Request $request Incoming request.
+	 * @return true|WP_Error
+	 */
+	public function require_edit_post( WP_REST_Request $request ): bool|WP_Error {
+		$auth = $this->require_auth();
+		if ( true !== $auth ) {
+			return $auth;
+		}
+
+		$data = null !== $request->get_param( 'content' ) ? array( 'content' => (string) $request->get_param( 'content' ) ) : array();
+		return $this->permission_refusal( ( new PostService() )->edit_refusal( (int) $request->get_param( 'id' ), get_current_user_id(), $data ) );
+	}
+
+	/**
+	 * Permission callback for deleting a post.
+	 *
+	 * Deleting your own post is always allowed; deleting another member's needs
+	 * the delete-any-post capability. A missing post passes so the handler
+	 * answers its own 404.
+	 *
+	 * @param WP_REST_Request $request Incoming request.
+	 * @return true|WP_Error
+	 */
+	public function require_delete_post( WP_REST_Request $request ): bool|WP_Error {
+		$auth = $this->require_auth();
+		if ( true !== $auth ) {
+			return $auth;
+		}
+
+		$author_id = ( new PostService() )->get_author_id( (int) $request->get_param( 'id' ) );
+
+		return $author_id > 0 && get_current_user_id() !== $author_id ? $this->require_cap( 'buddynext-feed/delete-any-post' ) : true;
+	}
+
+	/**
 	 * Create a post.
 	 *
 	 * @param WP_REST_Request $request Incoming request.
@@ -240,24 +309,6 @@ class PostController extends BaseRestController {
 	public function create_post( WP_REST_Request $request ): WP_REST_Response|WP_Error {
 		$user_id  = get_current_user_id();
 		$space_id = $request->get_param( 'space_id' ) ? (int) $request->get_param( 'space_id' ) : null;
-
-		// Role-map enforcement. Posting inside a space is governed by the
-		// space-post capability (with space context); a feed post by the
-		// create-post capability. Scheduling additionally requires schedule-post.
-		if ( $space_id ) {
-			$gate = $this->require_cap( 'buddynext-spaces/post', array( 'space_id' => $space_id ) );
-		} else {
-			$gate = $this->require_cap( 'buddynext-feed/create-post' );
-		}
-		if ( is_wp_error( $gate ) ) {
-			return $gate;
-		}
-		if ( $request->get_param( 'scheduled_at' ) ) {
-			$sched_gate = $this->require_cap( 'buddynext-feed/schedule-post' );
-			if ( is_wp_error( $sched_gate ) ) {
-				return $sched_gate;
-			}
-		}
 
 		$data = array(
 			'type'                    => sanitize_key( $request->get_param( 'type' ) ?? 'text' ),
@@ -535,16 +586,6 @@ class PostController extends BaseRestController {
 		$post_id = (int) $request->get_param( 'id' );
 		$user_id = get_current_user_id();
 		$service = new PostService();
-
-		// Deleting someone else's post requires the delete-any-post capability;
-		// deleting your own is always allowed (delete-own-post, member default).
-		$author_id = (int) $service->get_author_id( $post_id );
-		if ( $author_id > 0 && $author_id !== $user_id ) {
-			$gate = $this->require_cap( 'buddynext-feed/delete-any-post' );
-			if ( is_wp_error( $gate ) ) {
-				return $gate;
-			}
-		}
 
 		$result = $service->delete( $post_id, $user_id );
 

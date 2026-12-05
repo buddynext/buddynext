@@ -35,7 +35,7 @@ class ReactionController extends BaseRestController {
 			array(
 				'methods'             => WP_REST_Server::CREATABLE,
 				'callback'            => array( $this, 'toggle' ),
-				'permission_callback' => array( $this, 'require_interact' ),
+				'permission_callback' => array( $this, 'require_react' ),
 				'args'                => array(
 					'object_type' => array(
 						'required'          => true,
@@ -144,11 +144,6 @@ class ReactionController extends BaseRestController {
 	 *                                   actor is suspended or blocked.
 	 */
 	public function toggle( WP_REST_Request $request ) {
-		$gate = $this->reactions_enabled_gate();
-		if ( is_wp_error( $gate ) ) {
-			return $gate;
-		}
-
 		$service     = new ReactionService();
 		$user_id     = get_current_user_id();
 		$object_type = (string) $request->get_param( 'object_type' );
@@ -207,6 +202,17 @@ class ReactionController extends BaseRestController {
 	 */
 	private function reactions_enabled_gate() {
 		return buddynext_feature_refusal( 'reactions', 'reactions_disabled', __( 'Reactions are turned off on this community.', 'buddynext' ) ) ?? true;
+	}
+
+	/**
+	 * Permission callback for reacting: a member who may interact, on a site with Reactions on.
+	 *
+	 * @return true|WP_Error
+	 */
+	public function require_react(): bool|WP_Error {
+		$allowed = $this->require_interact();
+
+		return true === $allowed ? $this->reactions_enabled_gate() : $allowed;
 	}
 
 

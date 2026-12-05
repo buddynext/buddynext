@@ -571,6 +571,31 @@ class CommentService {
 	 * @return true|WP_Error
 	 */
 	public function delete( int $comment_id, int $user_id ): bool|WP_Error {
+		$refusal = $this->delete_refusal( $comment_id, $user_id );
+		if ( null !== $refusal ) {
+			return $refusal;
+		}
+
+		$this->soft_delete( $comment_id, $user_id );
+
+		return true;
+	}
+
+	/**
+	 * Why a member may not delete a comment, or null when they may.
+	 *
+	 * The one answer for the delete: delete() returns it, and the DELETE route
+	 * asks it as its permission_callback so an app is told "permitted" only when
+	 * the delete would not be refused. The author may; anyone else needs
+	 * "Delete anyone's post".
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param int $comment_id Comment to delete.
+	 * @param int $user_id    Acting member.
+	 * @return WP_Error|null A 404 when the comment is missing, a 403 when it is not theirs.
+	 */
+	public function delete_refusal( int $comment_id, int $user_id ): ?WP_Error {
 		$comment = $this->get( $comment_id );
 
 		if ( null === $comment ) {
@@ -581,9 +606,7 @@ class CommentService {
 			return new WP_Error( 'forbidden', __( 'You cannot delete this comment.', 'buddynext' ), array( 'status' => 403 ) );
 		}
 
-		$this->soft_delete( $comment_id, $user_id );
-
-		return true;
+		return null;
 	}
 
 	/**

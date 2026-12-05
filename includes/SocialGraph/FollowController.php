@@ -37,12 +37,12 @@ class FollowController extends BaseRestController {
 				array(
 					'methods'             => 'POST',
 					'callback'            => array( $this, 'follow' ),
-					'permission_callback' => array( $this, 'require_auth' ),
+					'permission_callback' => array( $this, 'require_follow' ),
 				),
 				array(
 					'methods'             => 'DELETE',
 					'callback'            => array( $this, 'unfollow' ),
-					'permission_callback' => array( $this, 'require_auth' ),
+					'permission_callback' => array( $this, 'require_follow' ),
 				),
 			)
 		);
@@ -247,16 +247,23 @@ class FollowController extends BaseRestController {
 	}
 
 	/**
+	 * Permission callback for following and unfollowing: a signed-in member whose
+	 * role may follow. Unfollow is gated like follow, so a role denied the follow
+	 * capability cannot change follow state either way.
+	 *
+	 * @return true|WP_Error
+	 */
+	public function require_follow(): bool|WP_Error {
+		return $this->require_auth_cap( 'buddynext-connections/follow' );
+	}
+
+	/**
 	 * Follow a user.
 	 *
 	 * @param WP_REST_Request $request Incoming request.
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public function follow( WP_REST_Request $request ): WP_REST_Response|WP_Error {
-		$gate = $this->require_cap( 'buddynext-connections/follow' );
-		if ( is_wp_error( $gate ) ) {
-			return $gate;
-		}
 		$target_id  = (int) $request->get_param( 'id' );
 		$current_id = get_current_user_id();
 
@@ -303,12 +310,6 @@ class FollowController extends BaseRestController {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public function unfollow( WP_REST_Request $request ): WP_REST_Response|WP_Error {
-		// Gate symmetrically with follow(): a role denied the follow capability must
-		// not be able to mutate follow state via unfollow either.
-		$gate = $this->require_cap( 'buddynext-connections/follow' );
-		if ( is_wp_error( $gate ) ) {
-			return $gate;
-		}
 		$target_id  = (int) $request->get_param( 'id' );
 		$current_id = get_current_user_id();
 

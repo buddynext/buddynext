@@ -37,7 +37,7 @@ class BookmarkController extends BaseRestController {
 				array(
 					'methods'             => 'POST',
 					'callback'            => array( $this, 'bookmark' ),
-					'permission_callback' => array( $this, 'require_interact' ),
+					'permission_callback' => array( $this, 'require_bookmark' ),
 				),
 				array(
 					'methods'             => 'DELETE',
@@ -94,6 +94,22 @@ class BookmarkController extends BaseRestController {
 	}
 
 	/**
+	 * Permission callback for saving a post: a member who may interact, on a site with Bookmarks on.
+	 *
+	 * Removing a bookmark and reading the saved list stay open when the feature is
+	 * off, so a member can still clear or see what they saved earlier.
+	 *
+	 * @return true|WP_Error
+	 */
+	public function require_bookmark(): bool|WP_Error {
+		$allowed = $this->require_interact();
+
+		return true === $allowed
+			? ( buddynext_feature_refusal( 'bookmarks', 'bookmarks_disabled', __( 'Bookmarks are turned off on this community.', 'buddynext' ) ) ?? true )
+			: $allowed;
+	}
+
+	/**
 	 * Bookmark a post.
 	 *
 	 * @param WP_REST_Request $request Incoming request.
@@ -102,11 +118,6 @@ class BookmarkController extends BaseRestController {
 	public function bookmark( WP_REST_Request $request ): WP_REST_Response|WP_Error {
 		$post_id = (int) $request->get_param( 'id' );
 		$user_id = get_current_user_id();
-
-		$off = buddynext_feature_refusal( 'bookmarks', 'bookmarks_disabled', __( 'Bookmarks are turned off on this community.', 'buddynext' ) );
-		if ( $off ) {
-			return $off;
-		}
 
 		// Same gate the read endpoints use: no engagement with a post the viewer
 		// cannot see.
