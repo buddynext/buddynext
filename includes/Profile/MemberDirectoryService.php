@@ -859,7 +859,8 @@ class MemberDirectoryService {
 	 * so a member hidden from one is hidden from all. Excluded: a member hidden
 	 * from this viewer by the read rule (PrivacyService::hidden_members_where(): a
 	 * block either way, a hide-posts suspension or a shadow ban; nothing for site
-	 * staff), the "Show me in the member directory" opt-out, and an account still
+	 * staff), a profile set to "Only me" (PrivacyService::unlisted_where(); the
+	 * member and staff still see it), the "Show me in the member directory" opt-out, and an account still
 	 * waiting for administrator approval (ApprovalGuard::held_where()). A plain
 	 * suspension locks actions only and does not hide the member (1.3.1).
 	 * Each is a correlated NOT EXISTS on an indexed key, so the cost is bounded per
@@ -890,9 +891,11 @@ class MemberDirectoryService {
 			ApprovalGuard::held_where( $user_col ),
 		);
 
-		$hidden = buddynext_service( 'privacy' )->hidden_members_where( $user_col, $viewer_id, true );
-		if ( '' !== $hidden ) {
-			$clauses[] = $hidden;
+		$privacy = buddynext_service( 'privacy' );
+		foreach ( array( $privacy->hidden_members_where( $user_col, $viewer_id, true ), $privacy->unlisted_where( $user_col, $viewer_id ) ) as $hidden ) {
+			if ( '' !== $hidden ) {
+				$clauses[] = $hidden;
+			}
 		}
 
 		// Network only: a member is a user with a role on the main site.

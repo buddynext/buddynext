@@ -56,6 +56,21 @@ class HandleReservedNamesTest extends \WP_UnitTestCase {
 	}
 
 	/**
+	 * Every page slug is reserved from the page mapping, and a renamed page reserves its new slug.
+	 */
+	public function test_page_slugs_and_the_brand_are_reserved(): void {
+		$member = self::factory()->user->create();
+
+		foreach ( array( 'messages', 'notifications', 'members', 'spaces', 'activity', 'buddynext' ) as $word ) {
+			$this->assertFalse( PageRouter::is_slug_available( $word, $member ), "a member may not take @$word" );
+		}
+
+		update_option( 'buddynext_slug_spaces', 'circles' );
+		$this->assertFalse( PageRouter::is_slug_available( 'circles', $member ), 'the renamed page slug is reserved' );
+		$this->assertTrue( PageRouter::is_reserved_profile_slug( 'spaces' ), 'the default stays reserved' );
+	}
+
+	/**
 	 * The filter extends the list and knows which tier is asking.
 	 */
 	public function test_filter_extends_the_list(): void {

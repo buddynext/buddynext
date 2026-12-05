@@ -566,24 +566,31 @@ do_action( 'buddynext_part_post_body_before', $args );
 					$orig_thumb = (string) $orig_link_meta['thumbnail'];
 				}
 				$orig_has_text = '' !== trim( (string) $orig_content );
+				// The original's content warning covers its words and picture here too
+				// (the Explore card's rule); the link opens the post, where Show anyway lives.
+				$orig_cw = buddynext_content_warning_label( (array) $bn_shared_post );
 				?>
 				<a class="bn-post-card__shared-content-link" href="<?php echo esc_url( $orig_single_url ); ?>">
-					<?php if ( $orig_has_text ) : ?>
-						<span class="bn-post-card__shared-content"><?php echo nl2br( buddynext_text_to_html( buddynext_trim_words( (string) $orig_content, 60 ) ) ); ?></span>
-					<?php endif; ?>
-					<?php if ( '' !== $orig_thumb ) : ?>
-						<span class="bn-post-card__shared-thumb">
-							<img src="<?php echo esc_url( $orig_thumb ); ?>" alt="" loading="lazy" decoding="async">
-							<?php if ( 'link' === $orig_type ) : ?>
-								<span class="bn-post-card__shared-play" aria-hidden="true"><?php buddynext_icon( 'play' ); ?></span>
-							<?php endif; ?>
-						</span>
-					<?php endif; ?>
-					<?php if ( '' !== $orig_link_title ) : ?>
-						<span class="bn-post-card__shared-linktitle"><?php echo esc_html( wp_trim_words( $orig_link_title, 18, '…' ) ); ?></span>
-					<?php endif; ?>
-					<?php if ( ! $orig_has_text && '' === $orig_thumb && '' === $orig_link_title ) : ?>
-						<span class="bn-post-card__shared-empty"><?php esc_html_e( 'View original post', 'buddynext' ); ?></span>
+					<?php if ( '' !== $orig_cw ) : ?>
+						<span class="bn-post-card__shared-content bn-post-card__shared-covered"><strong><?php echo esc_html( $orig_cw ); ?></strong><br><?php esc_html_e( 'The text and any picture stay hidden until you open the post.', 'buddynext' ); ?></span>
+					<?php else : ?>
+						<?php if ( $orig_has_text ) : ?>
+							<span class="bn-post-card__shared-content"><?php echo nl2br( buddynext_text_to_html( buddynext_trim_words( (string) $orig_content, 60 ) ) ); ?></span>
+						<?php endif; ?>
+						<?php if ( '' !== $orig_thumb ) : ?>
+							<span class="bn-post-card__shared-thumb">
+								<img src="<?php echo esc_url( $orig_thumb ); ?>" alt="" loading="lazy" decoding="async">
+								<?php if ( 'link' === $orig_type ) : ?>
+									<span class="bn-post-card__shared-play" aria-hidden="true"><?php buddynext_icon( 'play' ); ?></span>
+								<?php endif; ?>
+							</span>
+						<?php endif; ?>
+						<?php if ( '' !== $orig_link_title ) : ?>
+							<span class="bn-post-card__shared-linktitle"><?php echo esc_html( wp_trim_words( $orig_link_title, 18, '…' ) ); ?></span>
+						<?php endif; ?>
+						<?php if ( ! $orig_has_text && '' === $orig_thumb && '' === $orig_link_title ) : ?>
+							<span class="bn-post-card__shared-empty"><?php esc_html_e( 'View original post', 'buddynext' ); ?></span>
+						<?php endif; ?>
 					<?php endif; ?>
 					<span class="bn-post-card__shared-viewlink"><?php esc_html_e( 'View activity', 'buddynext' ); ?></span>
 				</a>

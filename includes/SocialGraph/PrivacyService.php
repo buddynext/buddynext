@@ -693,6 +693,38 @@ class PrivacyService {
 	}
 
 	/**
+	 * Members whose profile is "Only me" are unlisted: never FOUND by anyone else.
+	 *
+	 * The discovery half of profile_visibility, applied by
+	 * MemberDirectoryService::exclusion_clauses() (directory, GET /members and its
+	 * mention lookup, suggestions, Explore, sidebars, counts) and by member search.
+	 * Their posts and comments still follow their own audience: unlisted, not
+	 * vanished. Site staff see them (as with the read rule); the member sees
+	 * themself.
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param string $column    Table-qualified member ID column (code, never user input).
+	 * @param int    $viewer_id Viewer (0 = logged out, or a cache shared across viewers).
+	 * @return string Bare predicate (no leading AND), or '' when the viewer sees everyone.
+	 */
+	public function unlisted_where( string $column, int $viewer_id ): string {
+		global $wpdb;
+
+		if ( $this->moderation()->sees_hidden_authors( $viewer_id ) ) {
+			return '';
+		}
+
+		$column = (string) preg_replace( '/[^a-zA-Z0-9_.]/', '', $column );
+		$self   = $viewer_id > 0 ? $column . ' = ' . $viewer_id . ' OR ' : '';
+
+		return "( {$self}NOT EXISTS ( SELECT 1 FROM {$wpdb->usermeta} bn_unl
+			WHERE bn_unl.user_id = {$column}
+			  AND bn_unl.meta_key = '" . self::META_PREFIX . "profile_visibility'
+			  AND bn_unl.meta_value = 'private' ) )";
+	}
+
+	/**
 	 * The read rule as a list of member IDs hidden from a viewer.
 	 *
 	 * For lists cached across viewers or filtered in PHP. With $among: which of

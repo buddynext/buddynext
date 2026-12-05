@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BuddyNext 1.3.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/buddynext\n"
-"POT-Creation-Date: 2026-12-05T11:09:10+00:00\n"
+"POT-Creation-Date: 2026-12-05T14:13:18+00:00\n"
 "PO-Revision-Date: 2026-07-08T06:01:07+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -16,7 +16,7 @@ msgstr ""
 
 #. Plugin Name of the plugin
 #: buddynext.php includes/Admin/AdminHub.php:1550
-#: includes/Admin/AdminHub.php:1776 includes/Admin/NavMenuMetabox.php:69
+#: includes/Admin/AdminHub.php:1795 includes/Admin/NavMenuMetabox.php:69
 #: includes/Admin/NavMenuMetabox.php:145 includes/Auth/AuthRestHealth.php:98
 #: includes/Blocks/BlockRegistrar.php:235 includes/Core/CronScheduler.php:313
 #: includes/Core/Installer.php:640 includes/Core/Installer.php:693
@@ -1129,7 +1129,7 @@ msgstr "반응 · 댓글 · 공유"
 #: includes/Core/PageRouter.php:2346
 #: includes/Notifications/IntegrationNotificationListener.php:306
 #: templates/partials/explore-card.php:129
-#: templates/partials/explore-card.php:630
+#: templates/partials/explore-card.php:664
 #: templates/parts/space-members-body.php:447
 msgid "View"
 msgstr "보기"
@@ -1336,8 +1336,8 @@ msgid "Post"
 msgstr "게시물"
 
 #: includes/Admin/ActivityAdmin.php:748
-#: includes/Bridges/WPMediaVerseBridge.php:1222
-#: includes/Bridges/WPMediaVerseBridge.php:1223
+#: includes/Bridges/WPMediaVerseBridge.php:1225
+#: includes/Bridges/WPMediaVerseBridge.php:1226
 #: includes/Feed/IntegrationActivity.php:919
 #: includes/Feed/IntegrationActivity.php:920
 msgid "Photo"
@@ -1345,10 +1345,10 @@ msgstr "사진"
 
 #: includes/Admin/ActivityAdmin.php:749 includes/Admin/NavManager.php:946
 #: includes/Admin/NavManager.php:1025 includes/Admin/NavManager.php:2530
-#: includes/Bridges/WPMediaVerseBridge.php:444
-#: includes/Bridges/WPMediaVerseBridge.php:2527
-#: includes/Bridges/WPMediaVerseBridge.php:2554
-#: includes/Bridges/WPMediaVerseBridge.php:2565
+#: includes/Bridges/WPMediaVerseBridge.php:447
+#: includes/Bridges/WPMediaVerseBridge.php:2530
+#: includes/Bridges/WPMediaVerseBridge.php:2557
+#: includes/Bridges/WPMediaVerseBridge.php:2568
 #: includes/Core/PageRouter.php:1403 includes/Core/Plugin.php:1031
 #: includes/Nav/Providers/ProfileNav.php:210
 #: includes/Nav/Providers/SpaceNav.php:265
@@ -1391,7 +1391,7 @@ msgstr "공유"
 #: includes/Admin/AnnouncementsAdmin.php:130 includes/Admin/EmailEditor.php:237
 #: includes/Admin/EmailLog.php:202 includes/Feed/IntegrationActivity.php:918
 #: includes/Notifications/NotificationMessageService.php:817
-#: templates/partials/composer.php:584 templates/partials/post-card.php:633
+#: templates/partials/composer.php:584 templates/partials/post-card.php:640
 msgid "Announcement"
 msgstr "공지"
 
@@ -1522,7 +1522,7 @@ msgstr "스페이스"
 msgid "Notifications"
 msgstr "알림"
 
-#: includes/Admin/AdminHub.php:109 includes/Admin/AdminHub.php:2045
+#: includes/Admin/AdminHub.php:109 includes/Admin/AdminHub.php:2064
 #: includes/Admin/EmailEditor.php:250 includes/Admin/EmailLog.php:522
 #: includes/Admin/RolesTab.php:71 includes/Admin/Settings.php:2611
 #: includes/Core/FeatureRegistry.php:473 includes/Core/PageRouter.php:1391
@@ -1538,7 +1538,7 @@ msgstr "모더레이션"
 msgid "Automation"
 msgstr "자동화"
 
-#: includes/Admin/AdminHub.php:121 includes/Admin/AdminHub.php:2047
+#: includes/Admin/AdminHub.php:121 includes/Admin/AdminHub.php:2066
 msgid "Monetization"
 msgstr "수익화"
 
@@ -1553,7 +1553,7 @@ msgstr "캠페인"
 msgid "Integration Settings"
 msgstr "연동 설정"
 
-#: includes/Admin/AdminHub.php:144 includes/Admin/AdminHub.php:2049
+#: includes/Admin/AdminHub.php:144 includes/Admin/AdminHub.php:2068
 #: includes/Admin/GetStartedScreen.php:228 includes/Admin/NavManager.php:2682
 #: includes/Core/PageRouter.php:1388 includes/Nav/ShellNavService.php:146
 #: includes/Nav/UserLinks.php:113 templates/community-admin.php:361
@@ -1581,47 +1581,47 @@ msgstr "업그레이드"
 msgid "Unsaved changes"
 msgstr "저장되지 않은 변경 사항"
 
-#: includes/Admin/AdminHub.php:1724 includes/Admin/AdminHub.php:1725
+#: includes/Admin/AdminHub.php:1743 includes/Admin/AdminHub.php:1744
 #: includes/Admin/Settings.php:175
 msgid "License"
 msgstr "라이선스"
 
-#: includes/Admin/AdminHub.php:1750 includes/Admin/AdminHub.php:1751
+#: includes/Admin/AdminHub.php:1769 includes/Admin/AdminHub.php:1770
 #: includes/Admin/IntegrationControlsAdmin.php:86
 #: includes/Admin/Settings.php:147 includes/Admin/Settings.php:2612
 msgid "Add-ons"
 msgstr "추가 기능"
 
-#: includes/Admin/AdminHub.php:1772 includes/Admin/AdminPageBase.php:60
+#: includes/Admin/AdminHub.php:1791 includes/Admin/AdminPageBase.php:60
 #: includes/Onboarding/SetupWizard.php:726
 msgid "You do not have permission to view this page."
 msgstr "이 페이지를 볼 권한이 없습니다."
 
-#: includes/Admin/AdminHub.php:1777
+#: includes/Admin/AdminHub.php:1796
 msgid "Nothing is registered here yet."
 msgstr "아직 등록된 항목이 없습니다."
 
-#: includes/Admin/AdminHub.php:1828
+#: includes/Admin/AdminHub.php:1847
 msgid "You do not have permission to view this tab."
 msgstr "이 탭을 볼 권한이 없습니다."
 
 #. translators: %s: the tab actually shown.
-#: includes/Admin/AdminHub.php:1867
+#: includes/Admin/AdminHub.php:1886
 #, php-format
 msgid "The screen you asked for belongs to a feature that is turned off, or to a plugin that is not active. Showing “%s” instead."
 msgstr "요청하신 화면은 꺼져 있는 기능이나 활성화되지 않은 플러그인에 속합니다. 대신 “%s” 탭을 표시합니다."
 
-#: includes/Admin/AdminHub.php:1872 includes/Admin/AdminHub.php:1888
+#: includes/Admin/AdminHub.php:1891 includes/Admin/AdminHub.php:1907
 msgid "Turn features on or off"
 msgstr "기능 켜기/끄기"
 
 #. translators: %s: the tab actually shown.
-#: includes/Admin/AdminHub.php:1883
+#: includes/Admin/AdminHub.php:1902
 #, php-format
 msgid "The screen you asked for is not available here. It may belong to a feature that is turned off or a plugin that is not active, or the setting may have moved. Showing “%s” instead."
 msgstr "요청하신 화면은 여기서 사용할 수 없습니다. 꺼져 있는 기능이나 활성화되지 않은 플러그인에 속해 있거나, 설정이 이동했을 수 있습니다. 대신 “%s”을(를) 표시합니다."
 
-#: includes/Admin/AdminHub.php:1929
+#: includes/Admin/AdminHub.php:1948
 #: includes/Admin/IntegrationControlsAdmin.php:198
 #: includes/Bridges/JetonomyBridge.php:6168 includes/Core/PageRouter.php:1490
 #: includes/Core/Plugin.php:986 includes/Core/SurfaceMeta.php:134
@@ -1633,31 +1633,31 @@ msgstr "요청하신 화면은 여기서 사용할 수 없습니다. 꺼져 있�
 msgid "Search"
 msgstr "검색"
 
-#: includes/Admin/AdminHub.php:1944
+#: includes/Admin/AdminHub.php:1963
 msgid "Docs"
 msgstr "문서"
 
-#: includes/Admin/AdminHub.php:2042 includes/Admin/GetStartedScreen.php:38
+#: includes/Admin/AdminHub.php:2061 includes/Admin/GetStartedScreen.php:38
 #: includes/Bridges/JetonomyBridge.php:6163
 msgid "Home"
 msgstr "홈"
 
-#: includes/Admin/AdminHub.php:2043
+#: includes/Admin/AdminHub.php:2062
 msgid "People"
 msgstr "사람"
 
-#: includes/Admin/AdminHub.php:2044 includes/Admin/SetupVideosScreen.php:38
+#: includes/Admin/AdminHub.php:2063 includes/Admin/SetupVideosScreen.php:38
 #: includes/Onboarding/SetupWizard.php:664
 #: includes/Spaces/SpaceLinkService.php:335
 #: templates/parts/hashtag-sidebar-about.php:86
 msgid "Community"
 msgstr "커뮤니티"
 
-#: includes/Admin/AdminHub.php:2046
+#: includes/Admin/AdminHub.php:2065
 msgid "Messaging"
 msgstr "메시지"
 
-#: includes/Admin/AdminHub.php:2048 includes/Core/AssetService.php:1114
+#: includes/Admin/AdminHub.php:2067 includes/Core/AssetService.php:1114
 #: includes/Core/AssetService.php:1468 includes/Core/AssetService.php:1997
 #: templates/blocks/connection-button.php:164
 #: templates/partials/connection-button.php:191
@@ -1666,42 +1666,42 @@ msgstr "메시지"
 msgid "Connect"
 msgstr "연결하기"
 
-#: includes/Admin/AdminHub.php:2155 includes/Admin/AdminHub.php:2208
+#: includes/Admin/AdminHub.php:2174 includes/Admin/AdminHub.php:2227
 msgid "BuddyNext sections"
 msgstr "BuddyNext 섹션"
 
-#: includes/Admin/AdminHub.php:2182
+#: includes/Admin/AdminHub.php:2201
 msgid "BuddyNext navigation"
 msgstr "BuddyNext 탐색"
 
-#: includes/Admin/AdminHub.php:2192
+#: includes/Admin/AdminHub.php:2211
 msgid "Menu"
 msgstr "메뉴"
 
 #. translators: %d: number of items awaiting attention on this tab.
-#: includes/Admin/AdminHub.php:2262
+#: includes/Admin/AdminHub.php:2281
 #, php-format
 msgid "%d item awaiting attention"
 msgid_plural "%d items awaiting attention"
 msgstr[0] "확인이 필요한 항목 %d개"
 
-#: includes/Admin/AdminHub.php:2293
+#: includes/Admin/AdminHub.php:2312
 msgid "Guide for this page"
 msgstr "이 페이지 안내"
 
-#: includes/Admin/AdminHub.php:2298
+#: includes/Admin/AdminHub.php:2317
 msgid "FAQ"
 msgstr "FAQ"
 
-#: includes/Admin/AdminHub.php:2306
+#: includes/Admin/AdminHub.php:2325
 msgid "API docs"
 msgstr "API 문서"
 
-#: includes/Admin/AdminHub.php:2311
+#: includes/Admin/AdminHub.php:2330
 msgid "Code snippets on GitHub"
 msgstr "GitHub의 코드 스니펫"
 
-#: includes/Admin/AdminHub.php:2316 includes/Admin/AdminHub.php:2317
+#: includes/Admin/AdminHub.php:2335 includes/Admin/AdminHub.php:2336
 msgid "Help and resources"
 msgstr "도움말 및 리소스"
 
@@ -3210,14 +3210,14 @@ msgid "View all insights →"
 msgstr "모든 인사이트 보기 →"
 
 #. translators: 1: count, 2: date
-#: includes/Admin/Insights.php:289
+#: includes/Admin/Insights.php:290
 #, php-format
 msgid "%1$d signup on %2$s"
 msgid_plural "%1$d signups on %2$s"
 msgstr[0] "%2$s 가입 %1$d건"
 
 #. translators: %d: percentage of members
-#: includes/Admin/Insights.php:312
+#: includes/Admin/Insights.php:313
 #, php-format
 msgid "%d%% of members"
 msgstr "멤버의 %d%%"
@@ -4340,7 +4340,7 @@ msgid "Could not create the invite. Try again."
 msgstr "초대를 만들 수 없습니다. 다시 시도하세요."
 
 #: includes/Admin/Members/InviteManager.php:352
-#: includes/Auth/AuthController.php:1397 includes/Core/AssetService.php:2603
+#: includes/Auth/AuthController.php:1446 includes/Core/AssetService.php:2603
 msgid "Please enter a valid email address."
 msgstr "올바른 이메일 주소를 입력해 주세요."
 
@@ -4436,7 +4436,7 @@ msgid_plural "Contributors"
 msgstr[0] "기고자"
 
 #: includes/Admin/Members/MemberEditForm.php:73
-#: includes/Auth/AuthController.php:2377
+#: includes/Auth/AuthController.php:2426
 #: includes/Bridges/JetonomyBridge.php:4938
 #: includes/Bridges/JetonomyBridge.php:4954
 #: includes/Bridges/MemberBlogRestController.php:74
@@ -4971,7 +4971,7 @@ msgstr "공개"
 
 #: includes/Admin/Members/ProfileFieldsManager.php:1601
 #: includes/Core/AssetService.php:1398 templates/partials/composer.php:719
-#: templates/partials/composer.php:853 templates/partials/explore-card.php:424
+#: templates/partials/composer.php:853 templates/partials/explore-card.php:430
 #: templates/partials/post-card.php:461
 msgid "Members only"
 msgstr "멤버 전용"
@@ -5470,8 +5470,8 @@ msgid "Held"
 msgstr "보류됨"
 
 #: includes/Admin/ModerationQueue.php:460 includes/Search/SearchService.php:598
-#: includes/Search/SearchService.php:1954
-#: includes/Search/SearchService.php:2057
+#: includes/Search/SearchService.php:1960
+#: includes/Search/SearchService.php:2063
 #: includes/Widgets/RecentActivityWidget.php:68
 #: templates/parts/search-result-section-media.php:135
 #: templates/spaces/moderation.php:289
@@ -7124,7 +7124,7 @@ msgstr "멤버는 미디어를 활동 업데이트로 게시합니다. \"게시�
 msgid "Needs MediaVerse. Activate it to choose how media links open."
 msgstr "MediaVerse가 필요합니다. 미디어 링크가 열리는 방식을 선택하려면 활성화하세요."
 
-#: includes/Admin/Settings.php:1105 includes/Bridges/WPMediaVerseBridge.php:717
+#: includes/Admin/Settings.php:1105 includes/Bridges/WPMediaVerseBridge.php:720
 msgid "Stories"
 msgstr "스토리"
 
@@ -9662,6 +9662,17 @@ msgstr "해당 가져오기 파일을 읽을 수 없습니다."
 msgid "This server cannot check uploaded files because the PHP fileinfo extension is missing. Ask your host to enable it, then import again."
 msgstr "PHP fileinfo 확장 기능이 없어 이 서버에서 업로드된 파일을 확인할 수 없습니다. 호스팅 업체에 활성화를 요청한 다음 다시 가져오세요."
 
+#. translators: %d: most strings one request may ask for.
+#: includes/App/AppConfigController.php:149
+#, php-format
+msgid "Ask for at most %d strings in one request."
+msgstr "한 번의 요청에 최대 %d개의 문자열까지 요청할 수 있습니다."
+
+#: includes/App/AppConfigController.php:157
+#: includes/Auth/AuthController.php:810
+msgid "Too many attempts. Please wait a few minutes and try again."
+msgstr "시도가 너무 많습니다. 몇 분 후에 다시 시도해 주세요."
+
 #: includes/Auth/AppleClientSecret.php:65
 msgid "Apple sign-in is missing one of its credentials."
 msgstr "Apple 로그인에 필요한 인증 정보 중 일부가 없습니다."
@@ -9742,79 +9753,75 @@ msgstr "해당 이메일 주소로 등록된 계정이 이미 있습니다."
 msgid "Check your inbox to confirm."
 msgstr "받은 편지함을 확인하여 인증해 주세요."
 
-#: includes/Auth/AuthController.php:810
-msgid "Too many attempts. Please wait a few minutes and try again."
-msgstr "시도가 너무 많습니다. 몇 분 후에 다시 시도해 주세요."
-
-#: includes/Auth/AuthController.php:960
+#: includes/Auth/AuthController.php:960 includes/Auth/AuthController.php:1001
 msgid "This account cannot sign in right now."
 msgstr "이 계정은 지금 로그인할 수 없습니다."
 
-#: includes/Auth/AuthController.php:1005 includes/Auth/LoginGuard.php:108
+#: includes/Auth/AuthController.php:1045 includes/Auth/LoginGuard.php:108
 #: includes/Auth/LoginGuard.php:139
 msgid "Sign-in from your network is not allowed."
 msgstr "현재 네트워크에서는 로그인할 수 없습니다."
 
-#: includes/Auth/AuthController.php:1015
+#: includes/Auth/AuthController.php:1055
 msgid "Please enter your email or username and your password."
 msgstr "이메일 또는 사용자 이름과 비밀번호를 입력해 주세요."
 
-#: includes/Auth/AuthController.php:1048 includes/Core/AssetService.php:2574
+#: includes/Auth/AuthController.php:1093 includes/Core/AssetService.php:2574
 msgid "That email, username or password is not right."
 msgstr "이메일, 사용자 이름 또는 비밀번호가 올바르지 않습니다."
 
-#: includes/Auth/AuthController.php:1112 includes/Auth/AuthController.php:1234
+#: includes/Auth/AuthController.php:1157 includes/Auth/AuthController.php:1279
 msgid "Application passwords are not available on this site."
 msgstr "이 사이트에서는 애플리케이션 비밀번호를 사용할 수 없습니다."
 
 #. translators: %s: community name.
-#: includes/Auth/AuthController.php:1118
+#: includes/Auth/AuthController.php:1163
 #, php-format
 msgid "%s app"
 msgstr "%s 앱"
 
-#: includes/Auth/AuthController.php:1273
+#: includes/Auth/AuthController.php:1322
 msgid "Your sign-in session expired. Please enter your password again."
 msgstr "로그인 세션이 만료되었습니다. 비밀번호를 다시 입력해 주세요."
 
-#: includes/Auth/AuthController.php:1289
+#: includes/Auth/AuthController.php:1338
 msgid "Incorrect or expired code."
 msgstr "코드가 올바르지 않거나 만료되었습니다."
 
-#: includes/Auth/AuthController.php:1335
+#: includes/Auth/AuthController.php:1384
 msgid "If your session is still valid, a code is on its way to your email."
 msgstr "세션이 아직 유효하다면, 코드가 이메일로 발송됩니다."
 
-#: includes/Auth/AuthController.php:1399
+#: includes/Auth/AuthController.php:1448
 msgid "An account already exists with this email address."
 msgstr "이 이메일 주소로 등록된 계정이 이미 있습니다."
 
-#: includes/Auth/AuthController.php:1418
+#: includes/Auth/AuthController.php:1467
 msgid "Username must be at least 3 characters."
 msgstr "사용자 이름은 3자 이상이어야 합니다."
 
-#: includes/Auth/AuthController.php:1420
+#: includes/Auth/AuthController.php:1469
 msgid "Username contains invalid characters."
 msgstr "사용자 이름에 사용할 수 없는 문자가 포함되어 있습니다."
 
-#: includes/Auth/AuthController.php:1422
+#: includes/Auth/AuthController.php:1471
 msgid "This username is already taken."
 msgstr "이미 사용 중인 사용자 이름입니다."
 
-#: includes/Auth/AuthController.php:1426 includes/Auth/CoreRegistration.php:571
+#: includes/Auth/AuthController.php:1475 includes/Auth/CoreRegistration.php:571
 msgid "This username is reserved. Please choose another."
 msgstr "이 사용자 이름은 예약되어 있습니다. 다른 이름을 선택하세요."
 
-#: includes/Auth/AuthController.php:1431 includes/Auth/AuthController.php:2053
+#: includes/Auth/AuthController.php:1480 includes/Auth/AuthController.php:2102
 msgid "Password must be at least 8 characters."
 msgstr "비밀번호는 8자 이상이어야 해요."
 
-#: includes/Auth/AuthController.php:1441 includes/Auth/AuthController.php:1672
+#: includes/Auth/AuthController.php:1490 includes/Auth/AuthController.php:1721
 msgid "You must accept the Terms of Service to continue."
 msgstr "계속하려면 이용약관에 동의해야 해요."
 
 #. translators: %s: field label.
-#: includes/Auth/AuthController.php:1445 includes/Auth/AuthController.php:1676
+#: includes/Auth/AuthController.php:1494 includes/Auth/AuthController.php:1725
 #: includes/Core/AssetService.php:2009
 #: includes/Profile/ProfileController.php:1730
 #: includes/Profile/ProfileController.php:1752
@@ -9824,81 +9831,81 @@ msgstr "계속하려면 이용약관에 동의해야 해요."
 msgid "%s is required."
 msgstr "%s은(는) 필수 항목이에요."
 
-#: includes/Auth/AuthController.php:1457 includes/Auth/AuthController.php:1687
-#: includes/Auth/AuthController.php:2050
+#: includes/Auth/AuthController.php:1506 includes/Auth/AuthController.php:1736
+#: includes/Auth/AuthController.php:2099
 msgid "Please correct the errors below."
 msgstr "아래 오류를 수정해 주세요."
 
-#: includes/Auth/AuthController.php:1546 includes/Auth/AuthController.php:1716
+#: includes/Auth/AuthController.php:1595 includes/Auth/AuthController.php:1765
 msgid "Your account was created and is awaiting administrator approval."
 msgstr "계정이 만들어졌으며 관리자의 승인을 기다리고 있어요."
 
-#: includes/Auth/AuthController.php:1638
+#: includes/Auth/AuthController.php:1687
 msgid "Your sign-up session expired. Please start again."
 msgstr "회원가입 세션이 만료되었어요. 다시 시도해 주세요."
 
-#: includes/Auth/AuthController.php:1870
+#: includes/Auth/AuthController.php:1919
 msgid "If an account matches that email or username, we have sent a link to reset its password."
 msgstr "입력하신 이메일 또는 사용자 이름과 일치하는 계정이 있다면 비밀번호 재설정 링크를 보내드렸어요."
 
 #. translators: 1: site name, 2: username, 3: reset URL, 4: button colour.
-#: includes/Auth/AuthController.php:1935
+#: includes/Auth/AuthController.php:1984
 #, php-format
 msgid "<p>Someone requested a password reset for your %1$s account (<strong>%2$s</strong>).</p><p>If this was you, set a new password using the button below. If it wasn't, you can ignore this email and your password will stay the same.</p><p><a href=\"%3$s\" style=\"display:inline-block;background:%4$s;color:#ffffff;text-decoration:none;padding:10px 20px;border-radius:6px;font-weight:600;\">Reset my password</a></p><p style=\"font-size:13px;color:#6b7280;\">Or paste this link into your browser:<br>%3$s</p>"
 msgstr "<p>누군가 %1$s 계정(<strong>%2$s</strong>)의 비밀번호 재설정을 요청했습니다.</p><p>본인이 요청하셨다면 아래 버튼으로 새 비밀번호를 설정하세요. 본인이 아니라면 이 이메일을 무시하셔도 되며 비밀번호는 그대로 유지됩니다.</p><p><a href=\"%3$s\" style=\"display:inline-block;background:%4$s;color:#ffffff;text-decoration:none;padding:10px 20px;border-radius:6px;font-weight:600;\">비밀번호 재설정</a></p><p style=\"font-size:13px;color:#6b7280;\">또는 이 링크를 브라우저에 붙여넣으세요:<br>%3$s</p>"
 
 #. translators: %s: site name.
-#: includes/Auth/AuthController.php:1944
+#: includes/Auth/AuthController.php:1993
 #, php-format
 msgid "Reset your %s password"
 msgstr "%s 비밀번호 재설정"
 
 #. translators: %s: site name.
-#: includes/Auth/AuthController.php:2013
+#: includes/Auth/AuthController.php:2062
 #, php-format
 msgid "Your %s account is ready"
 msgstr "%s 계정이 준비되었습니다"
 
 #. translators: 1: site name, 2: email address, 3: set-password URL.
-#: includes/Auth/AuthController.php:2018
+#: includes/Auth/AuthController.php:2067
 #, php-format
 msgid "<p>Welcome. An account has been created for you on %1$s with the email address <strong>%2$s</strong>.</p><p>Choose a password to sign in for the first time.</p><p><a href=\"%3$s\">Set your password</a></p><p>If the button does not work, copy this link into your browser:<br>%3$s</p>"
 msgstr "<p>환영합니다. <strong>%2$s</strong> 이메일 주소로 %1$s에 계정이 만들어졌습니다.</p><p>처음 로그인하려면 비밀번호를 설정해 주세요.</p><p><a href=\"%3$s\">비밀번호 설정하기</a></p><p>버튼이 작동하지 않으면 아래 링크를 복사해 브라우저에 붙여 넣어 주세요:<br>%3$s</p>"
 
-#: includes/Auth/AuthController.php:2063
+#: includes/Auth/AuthController.php:2112
 msgid "This password-reset link has expired or is invalid. Please request a new one."
 msgstr "이 비밀번호 재설정 링크는 만료되었거나 유효하지 않아요. 새로 요청해 주세요."
 
-#: includes/Auth/AuthController.php:2074
+#: includes/Auth/AuthController.php:2123
 msgid "Your password has been reset. You can now sign in."
 msgstr "비밀번호가 재설정되었어요. 이제 로그인할 수 있어요."
 
-#: includes/Auth/AuthController.php:2091 includes/Auth/AuthController.php:2135
+#: includes/Auth/AuthController.php:2140 includes/Auth/AuthController.php:2184
 msgid "Email verification is not enabled on this community."
 msgstr "이 커뮤니티에서는 이메일 인증이 사용되지 않아요."
 
-#: includes/Auth/AuthController.php:2106
+#: includes/Auth/AuthController.php:2155
 msgid "Verification email sent."
 msgstr "인증 이메일을 보냈어요."
 
-#: includes/Auth/AuthController.php:2144
+#: includes/Auth/AuthController.php:2193
 #: includes/Auth/VerificationService.php:322
 msgid "Your email address is already verified."
 msgstr "이메일 주소는 이미 인증되었어요."
 
-#: includes/Auth/AuthController.php:2154 includes/Core/AssetService.php:2057
+#: includes/Auth/AuthController.php:2203 includes/Core/AssetService.php:2057
 msgid "Your email address is now marked as verified."
 msgstr "이메일 주소가 인증된 것으로 표시되었어요."
 
-#: includes/Auth/AuthController.php:2199
+#: includes/Auth/AuthController.php:2248
 msgid "A verification token is required."
 msgstr "인증 토큰이 필요해요."
 
-#: includes/Auth/AuthController.php:2210
+#: includes/Auth/AuthController.php:2259
 msgid "This verification link is no longer valid. Request a new one."
 msgstr "이 인증 링크는 더 이상 유효하지 않아요. 새로 요청해 주세요."
 
-#: includes/Auth/AuthController.php:2340
+#: includes/Auth/AuthController.php:2389
 #: includes/Bridges/JetonomyBridge.php:4807
 #: includes/Hashtags/HashtagController.php:281
 #: includes/Moderation/ModerationController.php:1598
@@ -9911,7 +9918,7 @@ msgstr "이 인증 링크는 더 이상 유효하지 않아요. 새로 요청해
 msgid "You must be logged in."
 msgstr "로그인해야 해요."
 
-#: includes/Auth/AuthController.php:2357 includes/Feed/FeedController.php:1268
+#: includes/Auth/AuthController.php:2406 includes/Feed/FeedController.php:1268
 msgid "You do not have permission to do this."
 msgstr "이 작업을 수행할 권한이 없어요."
 
@@ -10731,7 +10738,7 @@ msgid "Only this member sees their profile completion."
 msgstr "이 멤버만 자신의 프로필 완성도를 볼 수 있습니다."
 
 #: includes/Bridges/EventonomyAccess.php:125
-#: includes/Core/AssetService.php:1402 templates/partials/explore-card.php:612
+#: includes/Core/AssetService.php:1402 templates/partials/explore-card.php:629
 #: templates/partials/post-card.php:408
 #: templates/parts/space-members-body.php:319
 msgid "Space members"
@@ -11077,7 +11084,7 @@ msgid "Anonymous"
 msgstr "익명"
 
 #: includes/Bridges/JetonomyBridge.php:6033 includes/Core/AssetService.php:1230
-#: templates/partials/post-card.php:656 templates/parts/comment.php:127
+#: templates/partials/post-card.php:663 templates/parts/comment.php:127
 #: templates/parts/dm-rail-item.php:171 templates/parts/dm-rail.php:199
 msgid "Pinned"
 msgstr "고정됨"
@@ -11182,56 +11189,56 @@ msgstr "끄면 글은 멤버 프로필과 피드용으로만 작성되고, 스�
 msgid "WB Member Blog is not active, so there are no articles to place in Spaces. Activate it to use this setting."
 msgstr "WB Member Blog가 활성화되어 있지 않아 스페이스에 넣을 글이 없습니다. 이 설정을 사용하려면 활성화하세요."
 
-#: includes/Bridges/WPMediaVerseBridge.php:448
-#: includes/Bridges/WPMediaVerseBridge.php:4256
+#: includes/Bridges/WPMediaVerseBridge.php:451
+#: includes/Bridges/WPMediaVerseBridge.php:4259
 msgid "Document"
 msgstr "문서"
 
-#: includes/Bridges/WPMediaVerseBridge.php:1220
+#: includes/Bridges/WPMediaVerseBridge.php:1223
 #: includes/Feed/IntegrationActivity.php:921
 #: includes/Media/MediaRenderer.php:507
 msgid "Video"
 msgstr "동영상"
 
-#: includes/Bridges/WPMediaVerseBridge.php:1221
+#: includes/Bridges/WPMediaVerseBridge.php:1224
 #: includes/Feed/IntegrationActivity.php:922
 #: includes/Media/MediaRenderer.php:330 includes/Media/MediaRenderer.php:507
 msgid "Audio"
 msgstr "오디오"
 
-#: includes/Bridges/WPMediaVerseBridge.php:2270
+#: includes/Bridges/WPMediaVerseBridge.php:2273
 msgid "Connections: people you are connected with"
 msgstr "연결: 나와 연결된 사람들"
 
-#: includes/Bridges/WPMediaVerseBridge.php:2405
+#: includes/Bridges/WPMediaVerseBridge.php:2408
 msgid "shared a video"
 msgstr "동영상을 공유했습니다"
 
-#: includes/Bridges/WPMediaVerseBridge.php:2407
+#: includes/Bridges/WPMediaVerseBridge.php:2410
 msgid "shared an audio clip"
 msgstr "오디오 클립을 공유했습니다"
 
-#: includes/Bridges/WPMediaVerseBridge.php:2409
+#: includes/Bridges/WPMediaVerseBridge.php:2412
 msgid "shared a file"
 msgstr "파일을 공유했습니다"
 
-#: includes/Bridges/WPMediaVerseBridge.php:2568
+#: includes/Bridges/WPMediaVerseBridge.php:2571
 #: templates/partials/media-tab.php:132 templates/partials/media-tab.php:225
 msgid "Albums"
 msgstr "앨범"
 
-#: includes/Bridges/WPMediaVerseBridge.php:2699
-#: includes/Bridges/WPMediaVerseBridge.php:2721
+#: includes/Bridges/WPMediaVerseBridge.php:2702
+#: includes/Bridges/WPMediaVerseBridge.php:2724
 msgid "Your account is suspended and cannot send messages."
 msgstr "계정이 정지되어 메시지를 보낼 수 없습니다."
 
 #. translators: %s: the reason the member picked in the media report form.
-#: includes/Bridges/WPMediaVerseBridge.php:2955
+#: includes/Bridges/WPMediaVerseBridge.php:2958
 #, php-format
 msgid "Reported on a photo or video as: %s"
 msgstr "사진 또는 동영상에서 신고된 사유: %s"
 
-#: includes/Bridges/WPMediaVerseBridge.php:4301
+#: includes/Bridges/WPMediaVerseBridge.php:4304
 #: includes/Integrations/CompanionGithubUi.php:110
 #: templates/partials/media-lightbox.php:76
 #: templates/partials/media-lightbox.php:133
@@ -11239,7 +11246,7 @@ msgstr "사진 또는 동영상에서 신고된 사유: %s"
 msgid "Download"
 msgstr "다운로드"
 
-#: includes/Bridges/WPMediaVerseBridge.php:4371
+#: includes/Bridges/WPMediaVerseBridge.php:4374
 msgid "This document isn’t available to you."
 msgstr "이 문서는 사용할 수 없습니다."
 
@@ -12487,7 +12494,7 @@ msgstr "멤버를 불러오지 못했어요. 연결을 확인하고 다시 시�
 #. translators: %s: formatted member count (exactly 1).
 #. translators: %s: formatted member count.
 #: includes/Core/AssetService.php:1540 includes/Core/AssetService.php:1542
-#: includes/Profile/MemberDirectoryService.php:1440
+#: includes/Profile/MemberDirectoryService.php:1443
 #, php-format
 msgid "%s member in the community"
 msgid_plural "%s members in the community"
@@ -12496,7 +12503,7 @@ msgstr[0] "커뮤니티 멤버 %s명"
 #. translators: %s: formatted number of members online (exactly 1).
 #. translators: %s: formatted number of members online.
 #: includes/Core/AssetService.php:1544 includes/Core/AssetService.php:1546
-#: includes/Profile/MemberDirectoryService.php:1433
+#: includes/Profile/MemberDirectoryService.php:1436
 #, php-format
 msgid "%s member online"
 msgid_plural "%s members online"
@@ -12506,7 +12513,7 @@ msgstr[0] "멤버 %s명 접속 중"
 #. translators: %s: formatted number of members found.
 #. translators: %s: formatted number of members matching the filters.
 #: includes/Core/AssetService.php:1548 includes/Core/AssetService.php:1550
-#: includes/Profile/MemberDirectoryService.php:1437
+#: includes/Profile/MemberDirectoryService.php:1440
 #, php-format
 msgid "%s member found"
 msgid_plural "%s members found"
@@ -13076,13 +13083,13 @@ msgid "This attachment is no longer available."
 msgstr "이 첨부 파일은 더 이상 사용할 수 없어요."
 
 #: includes/Core/AssetService.php:1792 includes/Media/MediaRenderer.php:314
-#: includes/Media/MediaRenderer.php:414 templates/partials/explore-card.php:707
+#: includes/Media/MediaRenderer.php:414 templates/partials/explore-card.php:545
 #: templates/parts/dm-message.php:147
 msgid "Play video"
 msgstr "동영상 재생"
 
 #: includes/Core/AssetService.php:1793 includes/Media/MediaRenderer.php:414
-#: templates/partials/explore-card.php:707
+#: templates/partials/explore-card.php:545
 msgid "Play audio"
 msgstr "오디오 재생"
 
@@ -19630,11 +19637,23 @@ msgstr "자기 자신을 음소거할 수 없어요."
 msgid "Could not mute this member. Try again."
 msgstr "이 멤버를 음소거하지 못했어요. 다시 시도해 주세요."
 
-#: includes/SocialGraph/BlockService.php:275
+#: includes/SocialGraph/BlockService.php:253
+msgid "You have blocked this member, which already hides them from you."
+msgstr "이 멤버를 차단했으므로 이미 표시되지 않습니다."
+
+#: includes/SocialGraph/BlockService.php:254
+msgid "You have muted this member. Unmute them first to restrict them."
+msgstr "이 멤버를 음소거했습니다. 제한하려면 먼저 음소거를 해제하세요."
+
+#: includes/SocialGraph/BlockService.php:255
+msgid "You have restricted this member. Unrestrict them first to mute them."
+msgstr "이 멤버를 제한했습니다. 음소거하려면 먼저 제한을 해제하세요."
+
+#: includes/SocialGraph/BlockService.php:313
 msgid "You cannot restrict yourself."
 msgstr "자기 자신을 제한할 수 없어요."
 
-#: includes/SocialGraph/BlockService.php:294
+#: includes/SocialGraph/BlockService.php:332
 msgid "Could not restrict this member. Try again."
 msgstr "이 멤버를 제한하지 못했어요. 다시 시도해 주세요."
 
@@ -20475,7 +20494,7 @@ msgid "No members are online right now."
 msgstr "지금 접속 중인 멤버가 없어요."
 
 #: includes/Widgets/OnlineMembersWidget.php:145
-#: includes/Widgets/RecentActivityWidget.php:126
+#: includes/Widgets/RecentActivityWidget.php:125
 #: includes/Widgets/TrendingHashtagsWidget.php:100
 msgid "Title:"
 msgstr "제목:"
@@ -20493,7 +20512,7 @@ msgid "Displays recent site-wide community activity."
 msgstr "커뮤니티 전체의 최근 활동을 표시해요."
 
 #: includes/Widgets/RecentActivityWidget.php:39
-#: includes/Widgets/RecentActivityWidget.php:118
+#: includes/Widgets/RecentActivityWidget.php:117
 msgid "Recent Activity"
 msgstr "최근 활동"
 
@@ -20501,12 +20520,12 @@ msgstr "최근 활동"
 msgid "No recent activity yet."
 msgstr "아직 최근 활동이 없어요."
 
-#: includes/Widgets/RecentActivityWidget.php:81
-#: templates/blocks/community-activity.php:141
+#: includes/Widgets/RecentActivityWidget.php:80
+#: templates/blocks/community-activity.php:140
 msgid "posted"
 msgstr "게시함"
 
-#: includes/Widgets/RecentActivityWidget.php:130
+#: includes/Widgets/RecentActivityWidget.php:129
 msgid "Number of items to show:"
 msgstr "표시할 항목 수:"
 
@@ -21040,7 +21059,7 @@ msgid "Public posts from the community will appear here."
 msgstr "커뮤니티의 공개 게시물이 여기에 표시돼요."
 
 #. translators: %s: space name.
-#: templates/blocks/community-activity.php:136
+#: templates/blocks/community-activity.php:135
 #, php-format
 msgid "posted in %s"
 msgstr "%s에 게시했어요"
@@ -22720,89 +22739,89 @@ msgstr "더 보기"
 msgid "Open post by %s"
 msgstr "%s님의 게시물 열기"
 
-#: templates/partials/explore-card.php:406
+#: templates/partials/explore-card.php:402 templates/parts/post-body.php:575
 msgid "The text and any picture stay hidden until you open the post."
 msgstr "게시물을 열기 전까지 텍스트와 이미지는 숨겨집니다."
 
-#: templates/partials/explore-card.php:407
+#: templates/partials/explore-card.php:403
 #: templates/parts/post-cw-overlay.php:77
 msgid "Show anyway"
 msgstr "그래도 보기"
 
-#: templates/partials/explore-card.php:423 templates/partials/post-card.php:857
+#: templates/partials/explore-card.php:429 templates/partials/post-card.php:864
 msgid "This post is for members."
 msgstr "이 게시물은 멤버만 볼 수 있어요."
 
-#: templates/partials/explore-card.php:426
+#: templates/partials/explore-card.php:432
 msgid "Open post"
 msgstr "게시물 열기"
 
 #. translators: %s: formatted number of votes.
-#: templates/partials/explore-card.php:446
+#: templates/partials/explore-card.php:452
 #, php-format
 msgid "%s vote"
 msgid_plural "%s votes"
 msgstr[0] "%s표"
 
 #. translators: %s: formatted number of further options.
-#: templates/partials/explore-card.php:447
+#: templates/partials/explore-card.php:453
 #, php-format
 msgid "%s more option"
 msgid_plural "%s more options"
 msgstr[0] "옵션 %s개 더"
 
-#: templates/partials/explore-card.php:454
+#: templates/partials/explore-card.php:460
 msgid "Community poll"
 msgstr "커뮤니티 투표"
 
-#: templates/partials/explore-card.php:458
+#: templates/partials/explore-card.php:464
 msgid "Vote"
 msgstr "투표"
 
-#: templates/partials/explore-card.php:480 templates/parts/post-body.php:481
+#: templates/partials/explore-card.php:486 templates/parts/post-body.php:481
 msgid "This discussion is no longer available."
 msgstr "이 토론은 더 이상 볼 수 없어요."
 
 #. translators: %s: formatted reply count.
-#: templates/partials/explore-card.php:497
+#: templates/partials/explore-card.php:503
 #, php-format
 msgid "%s reply"
 msgid_plural "%s replies"
 msgstr[0] "답글 %s개"
 
-#: templates/partials/explore-card.php:499
+#: templates/partials/explore-card.php:505
 msgid "Open discussion"
 msgstr "토론 열기"
 
-#: templates/partials/explore-card.php:529
+#: templates/partials/explore-card.php:535
 msgid "Read article"
 msgstr "아티클 읽기"
 
-#: templates/partials/explore-card.php:621
+#: templates/partials/explore-card.php:655
 msgid "View event"
 msgstr "이벤트 보기"
 
-#: templates/partials/explore-card.php:622
+#: templates/partials/explore-card.php:656
 msgid "View job"
 msgstr "구인 보기"
 
-#: templates/partials/explore-card.php:623
+#: templates/partials/explore-card.php:657
 msgid "View listing"
 msgstr "목록 보기"
 
-#: templates/partials/explore-card.php:624
+#: templates/partials/explore-card.php:658
 msgid "View course"
 msgstr "강의 보기"
 
-#: templates/partials/explore-card.php:625
+#: templates/partials/explore-card.php:659
 msgid "View resume"
 msgstr "이력서 보기"
 
-#: templates/partials/explore-card.php:626
+#: templates/partials/explore-card.php:660
 msgid "View album"
 msgstr "앨범 보기"
 
-#: templates/partials/explore-card.php:627
+#: templates/partials/explore-card.php:661
 msgid "View badge"
 msgstr "배지 보기"
 
@@ -23002,38 +23021,38 @@ msgid "Section navigation"
 msgstr "섹션 탐색"
 
 #. translators: %s: name of the member who shared the post.
-#: templates/partials/post-card.php:548
+#: templates/partials/post-card.php:555
 #, php-format
 msgid "%s shared a post that is no longer available."
 msgstr "%s님이 공유한 게시물은 더 이상 볼 수 없어요."
 
-#: templates/partials/post-card.php:642
+#: templates/partials/post-card.php:649
 msgid "End"
 msgstr "끝"
 
-#: templates/partials/post-card.php:647
+#: templates/partials/post-card.php:654
 msgid "Dismiss announcement"
 msgstr "공지 닫기"
 
-#: templates/partials/post-card.php:655
+#: templates/partials/post-card.php:662
 msgid "Pinned post"
 msgstr "고정된 게시물"
 
 #. translators: %s: formatted scheduled publish date and time.
-#: templates/partials/post-card.php:767
+#: templates/partials/post-card.php:774
 #, php-format
 msgid "Scheduled for %s"
 msgstr "%s에 예약됨"
 
-#: templates/partials/post-card.php:785
+#: templates/partials/post-card.php:792
 msgid "Waiting for a moderator to review this post."
 msgstr "이 게시물을 운영자가 검토할 때까지 기다리는 중이에요."
 
-#: templates/partials/post-card.php:797
+#: templates/partials/post-card.php:804
 msgid "Under review. Only you can see this post until a moderator has looked at it."
 msgstr "검토 중이에요. 운영자가 확인하기 전까지는 나만 이 게시물을 볼 수 있어요."
 
-#: templates/partials/post-card.php:964
+#: templates/partials/post-card.php:971
 #: templates/parts/post-comment-form.php:39
 msgid "Write a comment..."
 msgstr "댓글을 입력하세요..."
@@ -24216,15 +24235,15 @@ msgstr "투표 마감"
 msgid "Shared post"
 msgstr "공유된 게시물"
 
-#: templates/parts/post-body.php:586
+#: templates/parts/post-body.php:592
 msgid "View original post"
 msgstr "원본 게시물 보기"
 
-#: templates/parts/post-body.php:588
+#: templates/parts/post-body.php:595
 msgid "View activity"
 msgstr "활동 보기"
 
-#: templates/parts/post-body.php:594
+#: templates/parts/post-body.php:601
 msgid "Original post is no longer available."
 msgstr "원본 게시물은 더 이상 볼 수 없어요."
 

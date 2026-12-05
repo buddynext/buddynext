@@ -374,4 +374,15 @@ class PwaServiceTest extends \WP_UnitTestCase {
 		$this->assertStringContainsString( '<meta name="theme-color" content="#123456">', $head );
 		$this->assertStringContainsString( 'rel="manifest"', $head );
 	}
+
+	/**
+	 * The manifest is revalidated, so switching the app off answers 404 at once
+	 * instead of a cached 200 for an hour, like the worker and the offline page.
+	 *
+	 * @return void
+	 */
+	public function test_manifest_is_revalidated_not_cached_for_an_hour(): void {
+		$headers = $this->pwa->rest_manifest()->get_headers();
+		$this->assertSame( 'no-cache', $headers['Cache-Control'] ?? '' );
+	}
 }

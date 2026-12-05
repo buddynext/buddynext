@@ -175,4 +175,20 @@ class AppPayloadGapsTest extends \WP_UnitTestCase {
 			'A member changed the site-wide digest setting through their own prefs route.'
 		);
 	}
+
+	/**
+	 * Revoking an app password that does not exist is a 404, not a 500.
+	 *
+	 * @return void
+	 */
+	public function test_revoking_an_unknown_app_password_is_not_found(): void {
+		if ( ! class_exists( '\WP_Application_Passwords' ) ) {
+			$this->markTestSkipped( 'Application passwords are unavailable in this WordPress build.' );
+		}
+
+		$response = rest_do_request( new \WP_REST_Request( 'DELETE', '/buddynext/v1/auth/app-password/' . wp_generate_uuid4() ) );
+
+		$this->assertSame( 404, $response->get_status() );
+		$this->assertSame( 'application_password_not_found', $response->get_data()['code'] );
+	}
 }

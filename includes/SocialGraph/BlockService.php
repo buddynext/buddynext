@@ -203,6 +203,13 @@ class BlockService {
 
 		$this->invalidate_block_cache( $muter_id, $muted_id );
 
+		if ( 0 === (int) $wpdb->rows_affected ) {
+			$held = $this->held_relationship( $muter_id, $muted_id, 'mute' );
+			if ( $held instanceof WP_Error ) {
+				return $held;
+			}
+		}
+
 		if ( $wpdb->rows_affected > 0 ) {
 			/**
 			 * Fires after a user mutes another.
@@ -218,6 +225,37 @@ class BlockService {
 		}
 
 		return true;
+	}
+
+	/**
+	 * Why a mute or restrict stored nothing: the pair already holds another relationship.
+	 *
+	 * One bn_blocks row per pair holds one type, so a second, different action cannot
+	 * be stored next to the first. It must say so rather than answer success.
+	 * shortcut: one relationship per pair; holding mute and restrict together needs
+	 * the primary key to include `type` (a schema change, owner's call).
+	 *
+	 * @param int    $actor_id  Member acting.
+	 * @param int    $target_id Member acted on.
+	 * @param string $wanted    'mute' or 'restrict'.
+	 * @return WP_Error|null Null when the pair already holds $wanted (nothing to store).
+	 */
+	private function held_relationship( int $actor_id, int $target_id, string $wanted ): ?WP_Error {
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- one row by primary key, only after a write stored nothing.
+		$type = (string) $wpdb->get_var( $wpdb->prepare( "SELECT type FROM {$wpdb->prefix}bn_blocks WHERE blocker_id = %d AND blocked_id = %d", $actor_id, $target_id ) );
+
+		if ( '' === $type || $type === $wanted ) {
+			return null;
+		}
+
+		$messages = array(
+			'block'    => __( 'You have blocked this member, which already hides them from you.', 'buddynext' ),
+			'mute'     => __( 'You have muted this member. Unmute them first to restrict them.', 'buddynext' ),
+			'restrict' => __( 'You have restricted this member. Unrestrict them first to mute them.', 'buddynext' ),
+		);
+
+		return new WP_Error( 'bn_relationship_exists', $messages[ $type ] ?? $messages['block'], array( 'status' => 409 ) );
 	}
 
 	/**
@@ -295,6 +333,13 @@ class BlockService {
 		}
 
 		$this->invalidate_block_cache( $actor_id, $target_id );
+
+		if ( 0 === (int) $wpdb->rows_affected ) {
+			$held = $this->held_relationship( $actor_id, $target_id, 'restrict' );
+			if ( $held instanceof WP_Error ) {
+				return $held;
+			}
+		}
 
 		if ( $wpdb->rows_affected > 0 ) {
 			/**

@@ -1012,6 +1012,12 @@ class SearchService {
 		// An author held back (awaiting approval, or a partner's hold) is not found.
 		$excluded_where = ' AND ' . \BuddyNext\Auth\ApprovalGuard::held_where( 'si.author_id' );
 
+		// A member whose profile is "Only me" is not found (the directory's rule); their posts still are.
+		$unlisted = $privacy->unlisted_where( 'si.author_id', $viewer_id );
+		if ( '' !== $unlisted ) {
+			$excluded_where .= " AND ( si.object_type NOT IN ('user','member') OR {$unlisted} )";
+		}
+
 		/**
 		 * Filter the query args before SQL is built for the search.
 		 *

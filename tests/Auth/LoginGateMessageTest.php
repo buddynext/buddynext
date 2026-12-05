@@ -154,6 +154,34 @@ class LoginGateMessageTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Another plugin's lockout on the authenticate chain is shown as it is, the same for a
+	 * right and a wrong password, and never for an account that is not locked.
+	 *
+	 * @return void
+	 */
+	public function test_a_lockout_on_the_authenticate_chain_is_shown(): void {
+		$this->account( 'qafix_locked' );
+		$this->account( 'qafix_free' );
+
+		$lock = static fn( $user, $username ) => 'qafix_locked' === $username
+			? new WP_Error( 'other_plugin_locked', '<strong>Too many attempts.</strong> Try again in 15 minutes.' )
+			: $user;
+		add_filter( 'authenticate', $lock, 100, 2 );
+
+		$right = $this->login( 'qafix_locked', self::PASSWORD );
+		$wrong = $this->login( 'qafix_locked', 'wrong' );
+		$other = $this->login( 'qafix_free', 'wrong' );
+
+		remove_filter( 'authenticate', $lock, 100 );
+
+		$this->assertSame( 403, $right->get_status() );
+		$this->assertSame( 'other_plugin_locked', $right->get_data()['code'] );
+		$this->assertSame( 'Too many attempts. Try again in 15 minutes.', $right->get_data()['message'] );
+		$this->assertSame( $right->get_data(), $wrong->get_data(), 'The same answer whatever the password.' );
+		$this->assert_generic( $other );
+	}
+
+	/**
 	 * A blocked IP hears the same refusal whatever its password, on the address the block reads.
 	 *
 	 * @return void
@@ -273,6 +301,7 @@ class LoginGateMessageTest extends WP_UnitTestCase {
 
 	/**
 	 * A reportable gate must not speak over an unreportable refusal, on any code of the error.
+	 * Since 1.3.1 a password-independent lockout speaks for itself (owner); the hold stays unsaid.
 	 *
 	 * @return void
 	 */
@@ -282,7 +311,7 @@ class LoginGateMessageTest extends WP_UnitTestCase {
 
 		$first = static fn(): WP_Error => new WP_Error( 'too_many_attempts', 'Locked out.' );
 		add_filter( 'authenticate', $first, 40 );
-		$this->assert_generic( $this->login( 'qafix_both', self::PASSWORD ) );
+		$this->assert_locked_out( $this->login( 'qafix_both', self::PASSWORD ) );
 		remove_filter( 'authenticate', $first, 40 );
 
 		$second = static function (): WP_Error {
@@ -291,7 +320,7 @@ class LoginGateMessageTest extends WP_UnitTestCase {
 			return $error;
 		};
 		add_filter( 'authenticate', $second, 40 );
-		$this->assert_generic( $this->login( 'qafix_both', self::PASSWORD ) );
+		$this->assert_locked_out( $this->login( 'qafix_both', self::PASSWORD ) );
 		remove_filter( 'authenticate', $second, 40 );
 
 		$this->assertSame( 403, $this->login( 'qafix_both', self::PASSWORD )->get_status(), 'Alone, the hold is still reported.' );
@@ -305,6 +334,18 @@ class LoginGateMessageTest extends WP_UnitTestCase {
 	public function test_ordinary_member_still_signs_in(): void {
 		$this->account( 'qafix_ok' );
 		$this->assertSame( 200, $this->login( 'qafix_ok', self::PASSWORD )->get_status() );
+	}
+
+	/**
+	 * The lockout's own words, never the approval hold behind it.
+	 *
+	 * @param \WP_REST_Response $response Response.
+	 * @return void
+	 */
+	private function assert_locked_out( $response ): void {
+		$this->assertSame( 403, $response->get_status() );
+		$this->assertSame( 'too_many_attempts', $response->get_data()['code'] );
+		$this->assertSame( 'Locked out.', $response->get_data()['message'] );
 	}
 
 	/**

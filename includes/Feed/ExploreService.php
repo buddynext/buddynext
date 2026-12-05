@@ -283,8 +283,8 @@ class ExploreService {
 	 * Community "pulse" counts for the Explore hero (members, spaces, posts).
 	 *
 	 * Cached for five minutes so the hero never adds query load on a busy
-	 * discovery surface. The member figure is core's stored user count; the
-	 * space + post COUNTs are bundled into the same transient.
+	 * discovery surface. Each figure is CommunityCounts', the same number
+	 * Community Admin and Insights show.
 	 *
 	 * @return array{members:int, spaces:int, posts:int}
 	 */
@@ -294,35 +294,10 @@ class ExploreService {
 			return $cached;
 		}
 
-		global $wpdb;
-
-		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared
-		$spaces = (int) $wpdb->get_var(
-			"SELECT COUNT(*) FROM {$wpdb->prefix}bn_spaces WHERE type IN ('open','private') AND is_archived = 0"
-		);
-		// Count only the posts the deck would actually surface (same guard as
-		// FeedService::explore_feed) so the pulse stat matches the grid: no reshares,
-		// no authorless rows, nothing blank. Counted as a logged-out visitor because
-		// the figure is cached for every viewer, so it must not depend on who built it.
-		$posts = (int) $wpdb->get_var(
-			"SELECT COUNT(*) FROM {$wpdb->prefix}bn_posts
-			  WHERE " . $this->feed->explore_space_where( 0 ) . " AND status = 'published'" . $this->feed->explore_renderable_where()
-		);
-		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared
-
-		// get_user_count() reads core's stored count instead of count_users(), which LIKE-scans
-		// every usermeta row per role. Past 10,000 users (wp_is_large_user_count) core refreshes
-		// it daily, so it can lag a day: fine for a display figure. Multisite keeps count_users(),
-		// because the stored count is network-wide and this hero shows one site's members.
-		$members = is_multisite() ? -1 : get_user_count();
-		if ( $members < 0 ) {
-			$user_counts = count_users();
-			$members     = (int) ( $user_counts['total_users'] ?? 0 );
-		}
 		$pulse = array(
-			'members' => $members,
-			'spaces'  => $spaces,
-			'posts'   => $posts,
+			'members' => \BuddyNext\Core\CommunityCounts::members(),
+			'spaces'  => \BuddyNext\Core\CommunityCounts::spaces(),
+			'posts'   => \BuddyNext\Core\CommunityCounts::posts(),
 		);
 
 		set_transient( 'buddynext_explore_pulse', $pulse, 5 * MINUTE_IN_SECONDS );
