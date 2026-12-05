@@ -32,7 +32,7 @@ class JetonomyDiscussionCardTest extends \WP_UnitTestCase {
 		$this->assertSame( array(), $card['actions'], 'The title is the way in: no button.' );
 	}
 
-	public function test_closed_unanswered_topic_shows_no_zero_votes(): void {
+	public function test_closed_unanswered_topic_shows_no_zero_votes_and_no_zero_replies(): void {
 		$card = JetonomyBridge::discussion_card(
 			array(
 				'reply_count' => 0,
@@ -41,7 +41,7 @@ class JetonomyDiscussionCardTest extends \WP_UnitTestCase {
 			),
 			array()
 		);
-		$this->assertSame( array( '0 replies', 'Closed' ), array_column( $card['facts'], 'text' ) );
+		$this->assertSame( array( 'Be the first to reply', 'Closed' ), array_column( $card['facts'], 'text' ) );
 	}
 
 	public function test_other_card_types_and_cards_without_a_topic_id_are_left_alone(): void {
