@@ -355,6 +355,54 @@ function setDraftStatus( ctx, status, transient ) {
 	}
 }
 
+/**
+ * The site timezone's name as the server reports it ("Asia/Kolkata" or "+05:30").
+ *
+ * @param {Object} ctx Composer context.
+ * @return {string} Zone name.
+ */
+function tzWords( ctx ) {
+	return ctx.tzName || '';
+}
+
+/** @param {string} sql UTC "Y-m-d H:i:s". @return {number} ms, or 0. */
+function utcMs( sql ) {
+	return sql ? new Date( sql.replace( ' ', 'T' ) + 'Z' ).getTime() || 0 : 0;
+}
+
+/** The one tool a post carries: 'document', 'poll', 'announcement' or ''. */
+function carriedTool( ctx ) {
+	if ( ( ctx.documentId || 0 ) > 0 ) { return 'document'; }
+	return 'poll' === ctx.composerType || 'announcement' === ctx.composerType ? ctx.composerType : '';
+}
+
+function toolName( kind ) {
+	return {
+		poll:         t( 'toolPoll', 'poll' ),
+		announcement: t( 'toolAnnouncement', 'announcement' ),
+		document:     t( 'toolDocument', 'document' ),
+	}[ kind ] || '';
+}
+
+/**
+ * Ask before a tool replaces another. A post is a poll, an announcement or has a document,
+ * never two: the composer used to close one silently and submit dropped the poll or the
+ * announcement when a document was attached. Returns false (and opens the question) on a clash.
+ *
+ * @param {Object} ctx    Composer context.
+ * @param {string} target Tool being opened.
+ * @return {boolean} True when nothing is in the way.
+ */
+function toolFree( ctx, target ) {
+	const cur = carriedTool( ctx );
+	if ( cur && cur !== target ) {
+		ctx.conflictTarget = target;
+		return false;
+	}
+	ctx.conflictTarget = '';
+	return true;
+}
+
 const POLL_MAX_OPTIONS = 5;
 const POLL_DAYS        = { '1d': 1, '3d': 3, '1w': 7 };
 
@@ -397,7 +445,7 @@ function pollEndWords( ctx ) {
 		weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'UTC',
 	} ).format( site );
 	/* translators: %s: date and time, e.g. "Tue, 8 Dec, 5:00 pm" */
-	return t( 'pollVoteUntil', 'Members can vote until %s (site time).' ).replace( '%s', when );
+	return t( 'pollVoteUntil', 'Members can vote until %1$s, site time (%2$s).' ).replace( '%1$s', when ).replace( '%2$s', tzWords( ctx ) );
 }
 
 /**
@@ -458,6 +506,7 @@ function resetComposerSubForms( ctx ) {
 	ctx.pollDuration = '3d';
 	ctx.pollEndUtc   = '';
 	ctx.pollError    = '';
+	ctx.conflictTarget = '';
 
 	ctx.membersOnly = false;
 	ctx.addToStory  = false;
@@ -678,7 +727,7 @@ function restoreDraftsOnLoad() {
 
 onNavReady( restoreDraftsOnLoad );
 
-const { state } = store( 'buddynext/post-composer', {
+const { state, actions } = store( 'buddynext/post-composer', {
 	state: {
 		get open() {
 			try { return !! getContext().composerOpen; } catch ( _e ) { return false; }
@@ -703,6 +752,8 @@ const { state } = store( 'buddynext/post-composer', {
 			try {
 				const ctx = getContext();
 				if ( ctx.submitting ) { return true; }
+				if ( ctx.scheduleOpen && ( ! ctx.scheduledAt || state.scheduleError ) ) { return true; }
+				if ( 'announcement' === ctx.composerType && state.announceError ) { return true; }
 				return 'poll' === ctx.composerType && ( ! ( ctx.content || '' ).trim() || ctx.pollFilled < 2 );
 			} catch ( _e ) { return false; }
 		},
@@ -749,6 +800,39 @@ const { state } = store( 'buddynext/post-composer', {
 		},
 		get pollEndWords() {
 			try { return pollEndWords( getContext() ); } catch ( _e ) { return ''; }
+		},
+		get scheduleError() {
+			try {
+				const ms = utcMs( getContext().scheduledAt );
+				return ms && ms < Date.now() - 60000 ? t( 'schedulePickFuture', 'Pick a time in the future.' ) : '';
+			} catch ( _e ) { return ''; }
+		},
+		get scheduleInvalid() {
+			try { return state.scheduleError ? 'true' : 'false'; } catch ( _e ) { return 'false'; }
+		},
+		get announceError() {
+			try {
+				const ctx = getContext();
+				const exp = utcMs( ctx.announcementExpiresAt );
+				return exp && exp <= Math.max( utcMs( ctx.scheduleOpen ? ctx.scheduledAt : '' ), Date.now() ) ? t( 'announceAfterPublish', 'Choose a time after the publish time.' ) : '';
+			} catch ( _e ) { return ''; }
+		},
+		get announceInvalid() {
+			try { return state.announceError ? 'true' : 'false'; } catch ( _e ) { return 'false'; }
+		},
+		get conflictText() {
+			try {
+				const ctx = getContext();
+				if ( ! ctx.conflictTarget ) { return ''; }
+				return t( 'toolConflict', 'A post can have a poll, an announcement or a document, not two of them. Remove the %1$s to add the %2$s?' )
+					.replace( '%1$s', toolName( carriedTool( ctx ) ) ).replace( '%2$s', toolName( ctx.conflictTarget ) );
+			} catch ( _e ) { return ''; }
+		},
+		get conflictKeep() {
+			try { return t( 'toolKeep', 'Keep the %s' ).replace( '%s', toolName( carriedTool( getContext() ) ) ); } catch ( _e ) { return ''; }
+		},
+		get conflictSwitch() {
+			try { return t( 'toolSwitch', 'Remove and add the %s' ).replace( '%s', toolName( getContext().conflictTarget ) ); } catch ( _e ) { return ''; }
 		},
 		get isScheduled() {
 			try { return !! getContext().scheduleOpen; } catch ( _e ) { return false; }
@@ -885,7 +969,11 @@ const { state } = store( 'buddynext/post-composer', {
 			try { return getContext().privacy === 'private'; } catch ( _e ) { return false; }
 		},
 		get submitLabel() {
-			try { return getContext().submitting ? t( 'posting', 'Posting…' ) : t( 'post', 'Post' ); } catch ( _e ) { return t( 'post', 'Post' ); }
+			try {
+				const ctx = getContext();
+				if ( ctx.submitting ) { return t( 'posting', 'Posting…' ); }
+				return ctx.scheduleOpen ? t( 'schedule', 'Schedule' ) : t( 'post', 'Post' );
+			} catch ( _e ) { return t( 'post', 'Post' ); }
 		},
 		/** @deprecated 1.3.1, removal planned 1.5.0. Bind hidden to !state.draftStatus and !state.hasDraft. */
 		get draftStatusHidden() {
@@ -1276,6 +1364,7 @@ const { state } = store( 'buddynext/post-composer', {
 		 * to the wrong audience. One document per post.
 		 */
 		pickDocument() {
+			if ( ! toolFree( getContext(), 'document' ) ) { return; }
 			const composerEl = document.querySelector( '.bn-composer[data-wp-interactive="buddynext/post-composer"]' );
 			const docInput   = document.querySelector( '.bn-composer__doc-input' );
 			if ( ! docInput || ! composerEl ) {
@@ -1358,6 +1447,7 @@ const { state } = store( 'buddynext/post-composer', {
 		togglePoll() {
 			const ctx        = getContext();
 			ctx.composerOpen = true;
+			if ( 'poll' !== ctx.composerType && ! toolFree( ctx, 'poll' ) ) { return; }
 			ctx.composerType = ctx.composerType === 'poll' ? 'text' : 'poll';
 			syncPollFilled( ctx );
 		},
@@ -1409,10 +1499,34 @@ const { state } = store( 'buddynext/post-composer', {
 			ctx.pollEndUtc = utc;
 			ctx.pollError  = '';
 		},
+		dismissConflict() {
+			getContext().conflictTarget = '';
+		},
+		confirmConflict() {
+			const ctx    = getContext();
+			const target = ctx.conflictTarget;
+			const cur    = carriedTool( ctx );
+			ctx.conflictTarget = '';
+			if ( 'document' === cur ) {
+				actions.removeDocument();
+			} else if ( 'poll' === cur || 'announcement' === cur ) {
+				ctx.composerType = 'text';
+				ctx.announcementExpiresAt = '';
+				document.querySelectorAll( '.bn-composer__poll-option, #bn-composer-announce-expiry, #bn-composer-poll-end' ).forEach( ( el ) => { el.value = ''; } );
+				ctx.pollRows = 2; ctx.pollFilled = 0; ctx.pollError = ''; ctx.pollDuration = '3d'; ctx.pollEndUtc = '';
+			}
+			if ( 'poll' === target ) { actions.togglePoll(); }
+			else if ( 'announcement' === target ) { actions.toggleAnnouncement(); }
+			else if ( 'document' === target ) { actions.pickDocument(); }
+		},
 		toggleSchedule() {
 			const ctx          = getContext();
 			ctx.composerOpen   = true;
 			ctx.scheduleOpen   = ! ctx.scheduleOpen;
+			if ( ctx.scheduleOpen ) {
+				const when = document.querySelector( '#bn-composer-schedule-at' );
+				if ( when ) { when.min = siteNowInputValue(); }
+			}
 			// Clear any chosen datetime when the affordance is closed so a
 			// re-opened-then-cancelled composer never silently schedules.
 			if ( ! ctx.scheduleOpen ) {
@@ -1437,6 +1551,7 @@ const { state } = store( 'buddynext/post-composer', {
 		toggleAnnouncement() {
 			const ctx        = getContext();
 			ctx.composerOpen = true;
+			if ( 'announcement' !== ctx.composerType && ! toolFree( ctx, 'announcement' ) ) { return; }
 			ctx.composerType = ctx.composerType === 'announcement' ? 'text' : 'announcement';
 			if ( ctx.composerType !== 'announcement' ) {
 				ctx.announcementExpiresAt = '';

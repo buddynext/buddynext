@@ -288,6 +288,8 @@ if ( $composer_article_summary['pending'] > 0 ) {
 				'pollDuration'          => '3d',
 				'pollEndUtc'            => '',
 				'pollError'             => '',
+				'conflictTarget'        => '',
+				'tzName'                => wp_timezone()->getName(),
 				'defaultPlaceholder'    => (string) $args['placeholder'],
 				'draftStatus'           => '',
 				'hasDraft'              => false,
@@ -533,79 +535,90 @@ if ( $composer_article_summary['pending'] > 0 ) {
 		<?php if ( $composer_can_schedule ) : ?>
 		<div class="bn-composer__schedule"
 			hidden
+			role="group"
+			aria-labelledby="bn-composer-schedule-title"
 			data-wp-bind--hidden="!state.isScheduled">
-			<label class="bn-composer__schedule-label" for="bn-composer-schedule-at">
-				<?php buddynext_icon( 'clock' ); ?>
-				<span>
-					<?php
-					// Name the zone. The control is read as SITE time (WP's timezone setting) —
-					// the same zone the post card renders with wp_date() — so an author in a
-					// different zone is not left guessing whose clock the digits belong to.
-					printf(
-						/* translators: %s: the site's timezone, e.g. "Asia/Kolkata" or "+00:00". */
-						esc_html__( 'Publish at (%s)', 'buddynext' ),
-						esc_html( wp_timezone()->getName() )
-					);
-					?>
-				</span>
-			</label>
+			<div class="bn-composer__poll-head">
+				<p class="bn-composer__poll-question" id="bn-composer-schedule-title">
+					<span aria-hidden="true"><?php buddynext_icon( 'clock' ); ?></span>
+					<?php esc_html_e( 'Schedule', 'buddynext' ); ?>
+				</p>
+				<button type="button"
+					class="bn-modal__close bn-composer__schedule-clear"
+					data-wp-on--click="actions.toggleSchedule"
+					aria-label="<?php esc_attr_e( 'Cancel scheduling', 'buddynext' ); ?>"
+					title="<?php esc_attr_e( 'Cancel scheduling', 'buddynext' ); ?>">
+					<?php buddynext_icon( 'x' ); ?>
+				</button>
+			</div>
+			<label class="bn-composer__schedule-label" for="bn-composer-schedule-at"><?php esc_html_e( 'Publish on', 'buddynext' ); ?></label>
 			<input
 				type="datetime-local"
 				id="bn-composer-schedule-at"
 				class="bn-composer__schedule-input"
 				data-wp-on--input="actions.setScheduledAt"
+				data-wp-bind--aria-invalid="state.scheduleInvalid"
 				aria-label="<?php esc_attr_e( 'Publish date and time', 'buddynext' ); ?>">
-			<button
-				type="button"
-				class="bn-composer__schedule-clear"
-				data-wp-on--click="actions.toggleSchedule"
-				aria-label="<?php esc_attr_e( 'Cancel scheduling', 'buddynext' ); ?>"
-				title="<?php esc_attr_e( 'Cancel scheduling', 'buddynext' ); ?>">
-				<?php buddynext_icon( 'x' ); ?>
-			</button>
+			<p class="bn-composer__poll-error" role="alert" hidden
+				data-wp-bind--hidden="!state.scheduleError"
+				data-wp-text="state.scheduleError"></p>
+			<p class="bn-composer__panel-note">
+				<?php
+				/* translators: %s: the site's timezone name, e.g. "Asia/Kolkata". */
+				printf( esc_html__( 'Times are site time (%s).', 'buddynext' ), esc_html( wp_timezone()->getName() ) );
+				?>
+			</p>
 		</div>
 		<?php endif; ?>
 
 		<?php if ( $composer_can_announce ) : ?>
-		<div class="bn-composer__schedule"
+		<div class="bn-composer__schedule bn-composer__announce"
 			hidden
+			role="group"
+			aria-labelledby="bn-composer-announce-title"
 			data-wp-bind--hidden="!state.isAnnouncement">
-			<label class="bn-composer__schedule-label" for="bn-composer-announce-expiry">
-				<?php buddynext_icon( 'megaphone' ); ?>
-				<span>
-					<?php
-					// Same zone disclosure as the Publish-at field above: both inputs run through the
-					// store's toUtcSqlDatetime(), which reads the digits as SITE time and never consults
-					// the browser's zone. This field used to omit that, so identical behaviour was
-					// disclosed on one control and hidden on the other.
-					//
-					// The panel only renders once Announcement is toggled on, and the megaphone sits
-					// inside this very label, so re-stating "Announcement" bought nothing while making
-					// the label wider than the row it lives in.
-					printf(
-						/* translators: %s: the site's timezone, e.g. "Asia/Kolkata" or "+00:00". */
-						esc_html__( 'Auto-expire at (%s), optional', 'buddynext' ),
-						esc_html( wp_timezone()->getName() )
-					);
-					?>
-				</span>
-			</label>
+			<div class="bn-composer__poll-head">
+				<p class="bn-composer__poll-question" id="bn-composer-announce-title">
+					<span aria-hidden="true"><?php buddynext_icon( 'megaphone' ); ?></span>
+					<?php esc_html_e( 'Announcement', 'buddynext' ); ?>
+				</p>
+				<button type="button"
+					class="bn-modal__close bn-composer__schedule-clear"
+					data-wp-on--click="actions.toggleAnnouncement"
+					aria-label="<?php esc_attr_e( 'Cancel announcement', 'buddynext' ); ?>"
+					title="<?php esc_attr_e( 'Cancel announcement', 'buddynext' ); ?>">
+					<?php buddynext_icon( 'x' ); ?>
+				</button>
+			</div>
+			<label class="bn-composer__schedule-label" for="bn-composer-announce-expiry"><?php esc_html_e( 'Stop showing on (optional)', 'buddynext' ); ?></label>
 			<input
 				type="datetime-local"
 				id="bn-composer-announce-expiry"
 				class="bn-composer__schedule-input"
 				data-wp-on--input="actions.setAnnouncementExpiry"
+				data-wp-bind--aria-invalid="state.announceInvalid"
 				aria-label="<?php esc_attr_e( 'Announcement expiry date and time', 'buddynext' ); ?>">
-			<button
-				type="button"
-				class="bn-composer__schedule-clear"
-				data-wp-on--click="actions.toggleAnnouncement"
-				aria-label="<?php esc_attr_e( 'Cancel announcement', 'buddynext' ); ?>"
-				title="<?php esc_attr_e( 'Cancel announcement', 'buddynext' ); ?>">
-				<?php buddynext_icon( 'x' ); ?>
-			</button>
+			<p class="bn-composer__poll-error" role="alert" hidden
+				data-wp-bind--hidden="!state.announceError"
+				data-wp-text="state.announceError"></p>
+			<p class="bn-composer__panel-note">
+				<?php
+				/* translators: %s: the site's timezone name, e.g. "Asia/Kolkata". */
+				printf( esc_html__( 'Pinned to the top of the feed until then. Times are site time (%s).', 'buddynext' ), esc_html( wp_timezone()->getName() ) );
+				?>
+			</p>
 		</div>
 		<?php endif; ?>
+
+		<div class="bn-composer__conflict" role="alert" hidden data-wp-bind--hidden="!state.conflictText">
+			<p class="bn-composer__conflict-text" data-wp-text="state.conflictText"></p>
+			<div class="bn-composer__conflict-actions">
+				<button type="button" class="bn-btn" data-variant="secondary" data-size="sm"
+					data-wp-on--click="actions.dismissConflict" data-wp-text="state.conflictKeep"></button>
+				<button type="button" class="bn-btn" data-variant="primary" data-size="sm"
+					data-wp-on--click="actions.confirmConflict" data-wp-text="state.conflictSwitch"></button>
+			</div>
+		</div>
 
 		<div class="bn-composer__tools">
 

@@ -4131,7 +4131,9 @@ a.bn-post-card__bridge-title:hover { color: var(--bn-accent-text); }
 .bn-comment__emoji-trigger img,
 .bn-comment__emoji-trigger svg { width: 18px; height: 18px; display: block; }
 
-.bn-composer__poll-options {
+/* One boxed panel style for poll, schedule and announcement. */
+.bn-composer__poll-options,
+.bn-composer__schedule {
 	display: flex;
 	flex-direction: column;
 	gap: var(--bn-s2);
@@ -4249,36 +4251,16 @@ a.bn-post-card__bridge-title:hover { color: var(--bn-accent-text); }
 .bn-composer__poll-option:focus { outline: 2px solid transparent; outline-offset: 2px; border-color: var(--brand); }
 .bn-composer__poll-option::placeholder { color: var(--text-3); }
 
-.bn-composer__schedule {
-	display: flex;
-	align-items: center;
-	gap: var(--bn-s2);
-	/* WRAPS, and the input carries a real flex-basis. The row used to be single-line with a
-	   non-shrinking label, which made it correct only while the label happened to be short:
-	   at 390px "Publish at (Asia/Kolkata)" already crushed the datetime input to 32px, and the
-	   longer announcement label pushed both the input and the × clear button entirely outside
-	   the row — unreachable, not merely cramped. A row whose correctness depends on the length
-	   of a translatable string is a bug in the row. The label now drops to its own line when it
-	   cannot share one, and the input keeps a usable width instead of absorbing the shortfall. */
-	flex-wrap: wrap;
-}
 .bn-composer__schedule-label {
-	display: inline-flex;
-	align-items: center;
-	gap: var(--bn-s1);
 	font-size: var(--text-sm);
 	font-weight: 600;
-	color: var(--text-2);
-	/* May shrink and wrap its own text; it no longer wins the row outright. */
-	min-width: 0;
+	color: var(--text-1);
 }
-.bn-composer__schedule-label svg { width: 16px; height: 16px; flex-shrink: 0; }
 .bn-composer__schedule-input {
-	/* Basis ~= the intrinsic width of a rendered "mm/dd/yyyy --:--", so the row wraps
-	   before the control becomes too narrow to read the value it holds. */
-	flex: 1 1 11rem;
-	min-width: 0;
-	background: var(--bn-sunken);
+	inline-size: 100%;
+	max-inline-size: 22rem;
+	min-block-size: var(--bn-tap, 40px);
+	background: var(--bn-surface);
 	border: 1px solid var(--bn-line-control);
 	border-radius: var(--bn-r-md);
 	padding: var(--bn-s2) var(--bn-s3);
@@ -4287,20 +4269,29 @@ a.bn-post-card__bridge-title:hover { color: var(--bn-accent-text); }
 	color: var(--text-1);
 }
 .bn-composer__schedule-input:focus { outline: 2px solid transparent; outline-offset: 2px; border-color: var(--brand); }
-.bn-composer__schedule-clear {
-	background: transparent;
-	border: 0;
-	padding: 2px;
-	border-radius: var(--bn-r-sm);
-	color: var(--text-3);
-	cursor: pointer;
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	flex-shrink: 0;
+.bn-composer__schedule-input[aria-invalid="true"] { border-color: var(--bn-danger); }
+.bn-composer__schedule .bn-modal__close {
+	inline-size: var(--bn-tap, 40px);
+	block-size: var(--bn-tap, 40px);
+	flex: none;
 }
-.bn-composer__schedule-clear:hover { color: var(--text-1); background: var(--bg-subtle); }
-.bn-composer__schedule-clear svg { width: 16px; height: 16px; }
+.bn-composer__panel-note {
+	margin: 0;
+	font-size: var(--text-sm);
+	color: var(--text-2);
+}
+.bn-composer__conflict {
+	display: flex;
+	flex-direction: column;
+	gap: var(--bn-s2);
+	padding: var(--bn-s3);
+	background: var(--bg-subtle);
+	border: 1px solid var(--bn-line);
+	border-radius: var(--bn-r-md);
+}
+.bn-composer__conflict[hidden] { display: none; }
+.bn-composer__conflict-text { margin: 0; font-size: var(--text-sm); color: var(--text-1); }
+.bn-composer__conflict-actions { display: flex; flex-wrap: wrap; gap: var(--bn-s2); }
 
 [data-bn-theme="dark"] .bn-composer__privacy,
 [data-theme="dark"] .bn-composer__privacy,
@@ -5282,56 +5273,4 @@ a.bn-composer__error-retry[hidden] { display: none; }
 }
 @media (max-width: 640px) {
 	.bn-post-card__bridge-card--badge .bn-post-card__bridge-cover--tile svg { inline-size: 34px; block-size: 34px; }
-}
-
-/* Reactions: the picker lifts a reaction 1.3x and names it; choosing one gives the reacted mark a single burst. The
-   animated pictures (BuddyNext Pro) swap in when the picker opens; everything else is a still. */
-.bn-post-card__emoji-btn { position: relative; }
-.bn-post-card__emoji-btn:hover,
-.bn-post-card__emoji-btn:focus-visible { transform: scale(1.3) translateY(-4px); }
-.bn-comment__react-option:hover { transform: scale(1.3) translateY(-3px); }
-.bn-post-card__emoji-btn::after,
-.bn-comment__react-option::after {
-	content: attr(aria-label);
-	position: absolute;
-	inset-block-end: calc(100% + var(--bn-s2));
-	inset-inline-start: 50%;
-	translate: -50% 0;
-	padding: 2px var(--bn-s2);
-	border-radius: var(--bn-r-sm);
-	background: var(--bn-ink);
-	color: var(--bn-surface);
-	font-size: var(--bn-text-2xs);
-	font-weight: var(--bn-fw-semibold);
-	line-height: 16px;
-	white-space: nowrap;
-	pointer-events: none;
-	opacity: 0;
-}
-[dir="rtl"] .bn-post-card__emoji-btn::after,
-[dir="rtl"] .bn-comment__react-option::after { translate: 50% 0; }
-.bn-post-card__emoji-btn:hover::after,
-.bn-post-card__emoji-btn:focus-visible::after,
-.bn-comment__react-option:hover::after,
-.bn-comment__react-option:focus-visible::after { opacity: 1; }
-.bn-comment__react-option { position: relative; }
-.bn-post-card__emoji-picker .bn-emoji,
-.bn-comment__react-option img { image-rendering: auto; }
-@keyframes bn-react-burst {
-	0%   { transform: scale(1); }
-	35%  { transform: scale(1.55) rotate(-6deg); }
-	70%  { transform: scale(0.95) rotate(3deg); }
-	100% { transform: scale(1); }
-}
-.bn-post-card__react-icon[data-bn-burst],
-.bn-comment__like-icon[data-bn-burst] { animation: bn-react-burst 600ms cubic-bezier(0.34, 1.56, 0.64, 1) 1; }
-@media (prefers-reduced-motion: reduce) {
-	.bn-post-card__emoji-btn,
-	.bn-comment__react-option { transition: none; }
-	.bn-post-card__emoji-btn:hover,
-	.bn-post-card__emoji-btn:focus-visible,
-	.bn-post-card__emoji-btn:active,
-	.bn-comment__react-option:hover { transform: none; animation: none; }
-	.bn-post-card__react-icon[data-bn-burst],
-	.bn-comment__like-icon[data-bn-burst] { animation: none; }
 }

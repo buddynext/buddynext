@@ -103,6 +103,8 @@ Search follows who is searching, a member's email address is never shown as a na
 * Improve  - An open Space that asks owners to approve joins offers Request to join wherever a join button shows, as the join route already treats it.
 * Improve  - Album Delete shows only where MediaVerse allows it, and album and Space deletes go through MediaVerse with its own permission and rate-limit rules.
 * Improve  - The poll composer is one boxed panel with two options to start, Add option up to five, a remove button on each extra option, and an Ends in choice of No end, 1 day, 3 days, 1 week or a picked date shown in site time; Post stays off until there is a question and two options.
+* Improve  - The schedule and announcement settings use the same boxed panel as the poll, say the site time zone, show their error beside the field, and the Post button reads Schedule while a time is set.
+* Improve  - A post is a poll, an announcement or has a document, never two: the composer asks before it replaces one with another, and the server refuses the combination instead of dropping the poll or the announcement.
 * Improve  - Load more on the feed prefetches the next page, so the click is near instant.
 * Improve  - All ten shipped languages are fully translated, and each core term uses one word throughout.
 * Improve  - A signed-in member who opens a Log in link goes to the page the link points to, and a specific return page wins over the After login and After onboarding settings.

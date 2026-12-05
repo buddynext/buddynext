@@ -284,6 +284,15 @@ class PostController extends BaseRestController {
 		// because the card is rendered per viewer. PostService::create() checks the
 		// poster can see the document, so a crafted id cannot attach another's.
 		$document_id = (int) ( $request->get_param( 'document_id' ) ?? 0 );
+		// A post carries one of poll, announcement or document. Typing it 'document' here would
+		// drop the poll options or the announcement without a word, so refuse instead.
+		if ( $document_id > 0 && in_array( $data['type'], array( 'poll', 'announcement' ), true ) ) {
+			return new WP_Error(
+				'tool_conflict',
+				__( 'A post can have a poll, an announcement or a document, not two of them.', 'buddynext' ),
+				array( 'status' => 400 )
+			);
+		}
 		if ( 'document' === $data['type'] || $document_id > 0 ) {
 			$data['type']      = 'document';
 			$data['link_meta'] = array( 'doc_id' => $document_id );
