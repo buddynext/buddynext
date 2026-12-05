@@ -42,6 +42,6 @@ class ComposerAttachmentFailureTest extends \WP_UnitTestCase {
 	public function test_a_file_that_failed_to_attach_blocks_post(): void {
 		$js = (string) file_get_contents( BUDDYNEXT_DIR . 'assets/js/feed/composer.js' );
 		$this->assertStringContainsString( ".bn-composer__media-failed", $js );
-		$this->assertMatchesRegularExpression( "/document\.querySelector\( '\.bn-composer__media-failed' \) \) \{\s+ctx\.errorMessage/", $js, 'Submit stops while a rejected file is still in the row.' );
+		$this->assertMatchesRegularExpression( "/root\.querySelector\( '\.bn-composer__media-failed' \) \) \{\s+ctx\.errorMessage/", $js, 'Submit stops while a rejected file is still in the row.' );
 	}
 }
