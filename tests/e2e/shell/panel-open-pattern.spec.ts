@@ -1,6 +1,8 @@
 import { test, expect } from '../_fixtures/auth.fixture';
 
 /**
+ * J-915-shell-panel-open-pattern.
+ *
  * Open-a-panel pattern (shell/panel-cache.js): the notification bell.
  *
  * - no notifications request at page load;

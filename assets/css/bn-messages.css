@@ -1091,7 +1091,9 @@
  * :focus-visible), which made the focused textarea draw a second border INSIDE
  * the row's border - a nested double box. Reset the border here so only the
  * row shows a single box on focus. */
-.bn-dm-composer__input:focus-visible {
+/* Doubled class: bn-base's .bn-textarea.bn-textarea:focus-visible (0,3,0) painted the
+ * ring on the textarea itself, inside the row's ring. */
+.bn-dm-composer__row .bn-dm-composer__input.bn-dm-composer__input:focus-visible {
 	outline: 1px solid transparent;
 	border: none;
 	box-shadow: none;
