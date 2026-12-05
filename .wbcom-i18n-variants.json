@@ -27,7 +27,10 @@
   "Space Learnomy",
   "Activity, Members, Spaces",
   "expand=posts",
-  "\\bhome\\W{1,3}profile\\W{1,3}space\\b"
+  "\\bhome\\W{1,3}profile\\W{1,3}space\\b",
+  "BuddyNext Pro AI",
+  "WordPress AI Client",
+  "AI Client"
  ],
  "terms": {
   "space": {
@@ -646,6 +649,47 @@
      "canon": "徽章",
      "forbid": [
       "勋章"
+     ]
+    }
+   }
+  },
+  "ai": {
+   "match": "\\bAI\\b",
+   "locales": {
+    "de_DE": {
+     "canon": "KI",
+     "forbid": [
+      "(?<!\\w)AI(?!\\w)"
+     ]
+    },
+    "es_ES": {
+     "canon": "IA",
+     "forbid": [
+      "(?<!\\w)AI(?!\\w)"
+     ]
+    },
+    "fr_FR": {
+     "canon": "IA",
+     "forbid": [
+      "(?<!\\w)AI(?!\\w)"
+     ]
+    },
+    "it_IT": {
+     "canon": "IA",
+     "forbid": [
+      "(?<!\\w)AI(?!\\w)"
+     ]
+    },
+    "pt_BR": {
+     "canon": "IA",
+     "forbid": [
+      "(?<!\\w)AI(?!\\w)"
+     ]
+    },
+    "ru_RU": {
+     "canon": "ИИ",
+     "forbid": [
+      "(?<!\\w)AI(?!\\w)"
      ]
     }
    }

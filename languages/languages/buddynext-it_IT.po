@@ -6893,7 +6893,7 @@ msgstr "Campi profilo avanzati + etichette di membri personalizzate"
 
 #: includes/Admin/Settings.php:599
 msgid "AI feed ranking + AI content moderation"
-msgstr "Ranking dei feed con AI + moderazione dei contenuti con AI"
+msgstr "Ranking dei feed con l'IA + moderazione dei contenuti con l'IA"
 
 #: includes/Admin/Settings.php:600
 msgid "Saved searches + advanced filters"
@@ -16862,15 +16862,15 @@ msgstr "Ricorso approvato"
 
 #: includes/Moderation/ModerationLogService.php:342
 msgid "AI: content removed"
-msgstr "AI: contenuto rimosso"
+msgstr "IA: contenuto rimosso"
 
 #: includes/Moderation/ModerationLogService.php:343
 msgid "AI: escalated"
-msgstr "AI: escalato"
+msgstr "IA: escalato"
 
 #: includes/Moderation/ModerationLogService.php:344
 msgid "AI: dismissed"
-msgstr "AI: archiviato"
+msgstr "IA: archiviato"
 
 #: includes/Moderation/ModerationService.php:130
 msgid "Fake account"

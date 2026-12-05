@@ -6892,7 +6892,7 @@ msgstr "Campos de perfil avançados + rótulos de membro personalizados"
 
 #: includes/Admin/Settings.php:599
 msgid "AI feed ranking + AI content moderation"
-msgstr "Classificação de feed por AI + moderação de conteúdo por AI"
+msgstr "Classificação de feed por IA + moderação de conteúdo por IA"
 
 #: includes/Admin/Settings.php:600
 msgid "Saved searches + advanced filters"

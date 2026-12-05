@@ -6892,7 +6892,7 @@ msgstr "Erweiterte Profilfelder + benutzerdefinierte Mitgliedsetiketten"
 
 #: includes/Admin/Settings.php:599
 msgid "AI feed ranking + AI content moderation"
-msgstr "AI-Feed-Ranking + AI-Inhaltsmoderation"
+msgstr "KI-Feed-Ranking + KI-Inhaltsmoderation"
 
 #: includes/Admin/Settings.php:600
 msgid "Saved searches + advanced filters"

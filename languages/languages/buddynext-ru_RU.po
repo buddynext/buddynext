@@ -6927,7 +6927,7 @@ msgstr "Продвинутые поля профиля + пользовател�
 
 #: includes/Admin/Settings.php:599
 msgid "AI feed ranking + AI content moderation"
-msgstr "AI рейтинг ленты + AI модерирование контента"
+msgstr "ИИ рейтинг ленты + ИИ модерирование контента"
 
 #: includes/Admin/Settings.php:600
 msgid "Saved searches + advanced filters"
