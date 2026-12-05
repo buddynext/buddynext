@@ -56,6 +56,22 @@ class MediaRenderer {
 		// permalink is resolved once here rather than per media lookup.
 		$permalink = $source_post_id > 0 ? PageRouter::post_url( $source_post_id ) : '';
 
+		// A video or audio clip is a card that plays in place (feed_card); photos stay in the collage.
+		$cards = '';
+		$rest  = array();
+		foreach ( $items as $item ) {
+			if ( ! in_array( (string) $item['type'], array( 'video', 'audio' ), true ) ) {
+				$rest[] = $item;
+				continue;
+			}
+			// A clip the viewer has no file for is left out: no dead play tile, no title or poster of it.
+			$cards .= self::feed_card( $item, $source_post_id, $permalink );
+		}
+		$items = $rest;
+		if ( array() === $items ) {
+			return $cards;
+		}
+
 		$count = count( $items );
 		$grid  = $count >= 4 ? '4' : (string) $count;
 
@@ -70,6 +86,7 @@ class MediaRenderer {
 			$html .= self::tile( $item, $more, $single, $source_post_id, $permalink );
 		}
 		$html .= '</div>';
+		$html .= $cards;
 
 		return $html;
 	}
@@ -413,12 +430,14 @@ class MediaRenderer {
 	 *
 	 * @since 1.3.1
 	 *
-	 * @param array<string,mixed> $d     A MediaUrlResolver descriptor.
-	 * @param string              $label Kicker words ("Video", "Audio").
-	 * @param string              $icon  Kicker icon slug.
+	 * @param array<string,mixed> $d         A MediaUrlResolver descriptor.
+	 * @param int                 $post_id   Feed post the clip was posted in (0 for a library card). With one, the title
+	 *                                       opens the lightbox (reactions, privacy, share of that post) and keeps the
+	 *                                       media page as its link.
+	 * @param string              $post_link Address of that post, for the lightbox's Share.
 	 * @return string Card HTML, or '' when this is not a playable video or audio the viewer has a file for.
 	 */
-	public static function feed_card( array $d, string $label, string $icon ): string {
+	public static function feed_card( array $d, int $post_id = 0, string $post_link = '' ): string {
 		$type = (string) ( $d['type'] ?? '' );
 		$src  = (string) ( $d['url'] ?? '' );
 		$page = (string) ( $d['permalink'] ?? '' );
@@ -426,6 +445,9 @@ class MediaRenderer {
 			return '';
 		}
 
+		$video = 'video' === $type;
+		$label = $video ? __( 'Video', 'buddynext' ) : __( 'Audio', 'buddynext' );
+		$icon  = $video ? 'play' : 'music';
 		$title = trim( (string) ( $d['title'] ?? '' ) );
 		if ( '' === $title ) {
 			$title = $label;
@@ -443,10 +465,16 @@ class MediaRenderer {
 			. '</a>';
 		$kicker     = '<span class="bn-post-card__bridge-kind"><span class="bn-post-card__bridge-icon" aria-hidden="true">' . IconService::render( $icon ) . '</span>'
 			. '<span class="bn-post-card__bridge-source">' . esc_html( $label ) . '</span></span>';
-		$heading    = '<a class="bn-post-card__bridge-title" href="' . esc_url( $page ) . '">' . esc_html( $title ) . '</a>';
+		// A clip posted in a feed post opens the lightbox, the way its photos do; the media page stays the link.
+		$open       = $post_id > 0
+			? ' data-bn-card-open data-bn-media-id="' . (int) $d['id'] . '" data-media-type="' . esc_attr( $type ) . '" data-media-src="' . esc_url( $src ) . '" data-post-id="' . $post_id . '"'
+				. ( '' !== $post_link ? ' data-post-permalink="' . esc_url( $post_link ) . '"' : '' ) . ( $nodl ? ' data-no-download="1"' : '' )
+			: '';
+		$held       = ! empty( $d['held'] ) ? self::held_label( true ) : '';
+		$heading    = '<a class="bn-post-card__bridge-title" href="' . esc_url( $page ) . '"' . $open . '>' . esc_html( $title ) . '</a>' . $held;
 		$shell      = 'bn-post-card__bridge-card bn-post-card__bridge-card--media bn-media-card bn-media-card--' . $type;
 
-		if ( 'video' === $type ) {
+		if ( $video ) {
 			// MediaVerse's stand-in poster is a film strip; a dark frame reads better than a placeholder picture.
 			$thumb  = (string) ( $d['thumb'] ?? '' );
 			$poster = '' !== $thumb && $thumb !== MediaClient::default_video_poster() ? ' poster="' . esc_url( $thumb ) . '"' : '';

@@ -15,6 +15,7 @@ use BuddyNext\Bridges\WPMediaVerseBridge;
  * @covers \BuddyNext\Bridges\WPMediaVerseBridge::live_media_cards
  * @covers \BuddyNext\Bridges\WPMediaVerseBridge::render_feed_card
  * @covers \BuddyNext\Media\MediaRenderer::feed_card
+ * @covers \BuddyNext\Media\MediaRenderer::grid
  */
 class MediaPlayerCardTest extends \WP_UnitTestCase {
 
@@ -54,7 +55,7 @@ class MediaPlayerCardTest extends \WP_UnitTestCase {
 			 */
 			public function get( int $id, string $key ) {
 				return array(
-					'media_type'        => 2 === $id ? 'audio' : 'video',
+					'media_type'        => 2 === $id ? 'audio' : ( 4 === $id ? 'image' : 'video' ),
 					'status'            => 'publish',
 					'title'             => 'Clip ' . $id,
 					'duration'          => '102',
@@ -233,5 +234,63 @@ class MediaPlayerCardTest extends \WP_UnitTestCase {
 		// Rendering the primed cards asks nothing more.
 		$this->render( 105, 2 );
 		$this->assertSame( 1, $this->repo->prefetches );
+	}
+
+	/**
+	 * A clip posted from the composer is the same card as a library clip, with the old tile gone.
+	 */
+	public function test_composer_post_renders_the_same_card_as_the_library(): void {
+		wp_set_current_user( self::factory()->user->create() );
+		$library  = $this->render( 20, 1 );
+		$composer = \BuddyNext\Media\MediaRenderer::grid( array( 1 ), 0 );
+		$this->assertStringContainsString( 'data-bn-media-card="video"', $composer );
+		$this->assertStringNotContainsString( 'bn-media-tile--video', $composer );
+		$this->assertStringNotContainsString( '<audio class="bn-media-tile__audio-player"', \BuddyNext\Media\MediaRenderer::grid( array( 2 ), 0 ) );
+
+		// Same card, apart from the lightbox hooks a post adds to the title.
+		$strip = static fn( string $h ): string => (string) preg_replace( '/ data-[a-z-]+="[^"]*"| data-bn-card-open/', '', $h );
+		$this->assertSame( $strip( $library ), $strip( $composer ) );
+
+		$in_post = \BuddyNext\Media\MediaRenderer::grid( array( 1 ), 55 );
+		$this->assertStringContainsString( 'data-bn-card-open', $in_post );
+		$this->assertStringContainsString( 'data-post-id="55"', $in_post );
+	}
+
+	/**
+	 * Photos keep the collage and a clip beside them is a card; download off holds for composer audio.
+	 */
+	public function test_photos_keep_their_grid_and_download_off_holds(): void {
+		wp_set_current_user( self::factory()->user->create() );
+		$html = \BuddyNext\Media\MediaRenderer::grid( array( 4, 2 ), 0 );
+		$this->assertStringContainsString( 'bn-media-tile--image', $html );
+		$this->assertStringContainsString( 'data-bn-media-card="audio"', $html );
+		$this->assertStringContainsString( 'controlsList="nodownload"', $html );
+	}
+
+	/**
+	 * A composer clip the viewer has no file for leaves no tile, title or poster behind.
+	 */
+	public function test_composer_clip_without_a_file_is_left_out(): void {
+		wp_set_current_user( self::factory()->user->create() );
+		add_filter( 'buddynext_media_service', fn( $r, $k ) => 'media_repository' === $k ? new class( $this->repo ) {
+			/** @var object */
+			private $inner;
+			/** @param object $inner Wrapped repository. */
+			public function __construct( $inner ) {
+				$this->inner = $inner;
+			}
+			/** @param int $id Media id. @return string */
+			public function get_broadcast_url( int $id ): string {
+				unset( $id );
+				return '';
+			}
+			/** @param string $name Method. @param array $args Arguments. @return mixed */
+			public function __call( $name, $args ) {
+				return $this->inner->$name( ...$args );
+			}
+		} : $r, 20, 2 );
+		$html = \BuddyNext\Media\MediaRenderer::grid( array( 1 ), 9 );
+		$this->assertStringNotContainsString( 'bn-media-tile', $html );
+		$this->assertStringNotContainsString( 'Clip 1', $html );
 	}
 }

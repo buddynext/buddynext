@@ -1135,8 +1135,7 @@ class WPMediaVerseBridge {
 		if ( null === $d || (int) $d['id'] !== $media_id ) {
 			return '';
 		}
-		$video = 'video' === (string) $d['type'];
-		return \BuddyNext\Media\MediaRenderer::feed_card( $d, $video ? __( 'Video', 'buddynext' ) : __( 'Audio', 'buddynext' ), $video ? 'play' : 'music' );
+		return \BuddyNext\Media\MediaRenderer::feed_card( $d );
 	}
 
 	/**

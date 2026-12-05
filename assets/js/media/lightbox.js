@@ -290,9 +290,11 @@
 		gallery.forEach( function ( item ) {
 			if ( item.id === id ) { item.noDownload = noDownload; }
 		} );
-		document.querySelectorAll( '.bn-media-tile[data-bn-media-id="' + id + '"]' ).forEach( function ( tile ) {
+		document.querySelectorAll( '.bn-media-tile[data-bn-media-id="' + id + '"], [data-bn-card-open][data-bn-media-id="' + id + '"]' ).forEach( function ( tile ) {
 			if ( noDownload ) { tile.setAttribute( 'data-no-download', '1' ); } else { tile.removeAttribute( 'data-no-download' ); }
 			setNoDownload( tile.querySelector( 'audio' ), noDownload );
+			var card = tile.closest( '[data-bn-media-card]' );
+			if ( card ) { setNoDownload( card.querySelector( 'video, audio' ), noDownload ); }
 		} );
 	}
 
@@ -1477,7 +1479,8 @@
 	// player must PLAY, not open — skip clicks that land inside an <audio>/<video>
 	// element (its own controls). The music icon and the rest of the tile still open.
 	document.addEventListener( 'click', function ( e ) {
-		var tile = e.target.closest( '.bn-media-tile[data-bn-media-id]' );
+		// A tile, or the title of a playable clip card (MediaRenderer::feed_card): one viewer for both.
+		var tile = e.target.closest( '.bn-media-tile[data-bn-media-id], [data-bn-card-open]' );
 		if ( ! tile ) { return; }
 		if ( e.target.closest( 'audio, video' ) ) { return; }
 		var type = tile.getAttribute( 'data-media-type' );
@@ -1485,7 +1488,7 @@
 		e.preventDefault();
 		var grid  = tile.closest( '[data-bn-media-grid]' ) || tile.parentElement;
 		var tiles = Array.prototype.slice.call(
-			grid.querySelectorAll( '.bn-media-tile[data-bn-media-id]' )
+			grid.querySelectorAll( '.bn-media-tile[data-bn-media-id], [data-bn-card-open]' )
 		).filter( function ( t ) {
 			return isOpenableType( t.getAttribute( 'data-media-type' ) );
 		} );
