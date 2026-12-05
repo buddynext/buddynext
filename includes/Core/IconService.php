@@ -152,13 +152,17 @@ class IconService {
 	 *                          translated name (e.g. `like` → `Like`).
 	 *                          Pass `''` explicitly for a decorative image
 	 *                          (an `aria-hidden="true"` empty-alt is emitted).
+	 * @param bool   $animated  A picker's image: carry the animated version in `data-animated-src` when an add-on
+	 *                          supplies one (the page swaps it in when the picker opens, never for reduced motion).
 	 * @return string Sanitized `<img>` markup, safe to echo.
 	 */
-	public static function render_emoji( string $slug, string $css_class = '', ?string $alt = null ): string {
+	public static function render_emoji( string $slug, string $css_class = '', ?string $alt = null, bool $animated = false ): string {
 		$url = self::emoji_url( $slug );
 		if ( '' === $url ) {
 			return '';
 		}
+		$anim = $animated ? self::emoji_animated_url( $slug ) : '';
+		$data = '' !== $anim ? ' data-animated-src="' . esc_url( $anim ) . '"' : '';
 
 		$classes = 'bn-emoji' . ( '' !== $css_class ? ' ' . $css_class : '' );
 
@@ -168,17 +172,19 @@ class IconService {
 
 		if ( '' === $alt ) {
 			return sprintf(
-				'<img src="%s" class="%s" alt="" aria-hidden="true" width="20" height="20" loading="lazy" decoding="async" />',
+				'<img src="%s" class="%s" alt="" aria-hidden="true" width="20" height="20" loading="lazy" decoding="async"%s />',
 				esc_url( $url ),
-				esc_attr( $classes )
+				esc_attr( $classes ),
+				$data
 			);
 		}
 
 		return sprintf(
-			'<img src="%s" class="%s" alt="%s" width="20" height="20" loading="lazy" decoding="async" />',
+			'<img src="%s" class="%s" alt="%s" width="20" height="20" loading="lazy" decoding="async"%s />',
 			esc_url( $url ),
 			esc_attr( $classes ),
-			esc_attr( $alt )
+			esc_attr( $alt ),
+			$data
 		);
 	}
 

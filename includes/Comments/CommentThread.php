@@ -257,7 +257,7 @@ final class CommentThread {
 	 * (suspended, or the owner raised "React, share, bookmark and vote").
 	 *
 	 * @param int $viewer_id Viewer.
-	 * @return array<int, array{slug:string, label:string, char:string, color:string, emoji_url:string}>
+	 * @return array<int, array{slug:string, label:string, char:string, color:string, emoji_url:string, animated_url:string}>
 	 */
 	public static function reaction_set( int $viewer_id ): array {
 		if ( ! buddynext_feature_enabled( 'reactions' ) ) {
@@ -279,6 +279,8 @@ final class CommentThread {
 				'char'      => (string) ( $reaction['char'] ?? '' ),
 				'color'     => (string) ( $reaction['color'] ?? '' ),
 				'emoji_url' => \BuddyNext\Core\IconService::emoji_url( $slug ),
+				// The picker's animated version ('' without an add-on); the still stays everywhere else.
+				'animated_url' => \BuddyNext\Core\IconService::emoji_animated_url( $slug ),
 			);
 		}
 		return $set;

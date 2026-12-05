@@ -208,6 +208,7 @@ function resolveReactionSet( list ) {
 						char:      String( r.char || '' ),
 						color:     String( r.color || '' ),
 						emoji_url: String( r.emoji_url || '' ),
+						animated_url: String( r.animated_url || '' ),
 					} ) );
 			}
 		} catch ( _e ) {
@@ -251,7 +252,8 @@ function reactionMetaFor( type ) {
 	}
 	const img = btn.querySelector( 'img' );
 	if ( img && img.getAttribute( 'src' ) ) {
-		return { slug: type, char: '', color: '', emoji_url: img.getAttribute( 'src' ) };
+		// The reacted button is never animated: read the still, not the picker's swapped file.
+		return { slug: type, char: '', color: '', emoji_url: img.dataset.stillSrc || img.getAttribute( 'src' ) };
 	}
 	const chip  = btn.querySelector( '.bn-reaction-icon' );
 	const glyph = btn.querySelector( '.bn-reaction-glyph' );
@@ -748,6 +750,61 @@ function paintCommentReaction( btn, slug, listEl ) {
 	btn.querySelector( '.bn-comment__like-label' ).textContent = meta ? meta.label : t( 'react', 'React' );
 }
 
+/**
+ * Reduced motion is a stated preference: pickers and the choice burst stay still.
+ *
+ * @return {boolean} True when the visitor asked for less motion.
+ */
+function bnReducedMotion() {
+	return !! ( window.matchMedia && window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches );
+}
+
+/**
+ * Swap a picker's still emoji for the animated version an add-on supplied (BuddyNext Pro).
+ *
+ * Runs when the picker opens, never before, and only for the images that carry `data-animated-src`: nothing is
+ * fetched on a site with no animated set, for reduced motion, or outside the pickers. The still stays on screen
+ * until the animated file has arrived, and a file that fails to load leaves the still. The still address is kept
+ * in `data-still-src`, which is what the reacted button copies.
+ *
+ * @param {Element|null} picker The picker element.
+ */
+function bnAnimatePicker( picker ) {
+	if ( ! picker || bnReducedMotion() ) {
+		return;
+	}
+	picker.querySelectorAll( 'img[data-animated-src]' ).forEach( ( img ) => {
+		const url = img.getAttribute( 'data-animated-src' );
+		if ( ! url || '1' === img.dataset.animated ) {
+			return;
+		}
+		const still = img.getAttribute( 'src' ) || '';
+		const probe = new Image();
+		probe.onload = () => {
+			img.dataset.stillSrc  = still;
+			img.dataset.animated  = '1';
+			img.setAttribute( 'src', url );
+		};
+		probe.src = url;
+	} );
+}
+
+/**
+ * One burst on the mark of the reaction just chosen. Nothing for reduced motion.
+ *
+ * @param {Element|null} el The reacted icon.
+ */
+function bnBurst( el ) {
+	if ( ! el || bnReducedMotion() ) {
+		return;
+	}
+	// An attribute, not a class: the Like icon's class is rewritten by its own bind on every state change.
+	el.removeAttribute( 'data-bn-burst' );
+	void el.offsetWidth; // Restart the animation when two reactions follow each other.
+	el.setAttribute( 'data-bn-burst', '1' );
+	setTimeout( () => el.removeAttribute( 'data-bn-burst' ), 650 );
+}
+
 const bnPickerTimers = new WeakMap();
 
 function openCommentPicker( wrap ) {
@@ -757,6 +814,7 @@ function openCommentPicker( wrap ) {
 		// Unhide, then clamp: a hidden element has no box to measure.
 		picker.hidden = false;
 		bnClampPopoverToViewport( picker );
+		bnAnimatePicker( picker );
 	}
 }
 
@@ -789,6 +847,7 @@ async function sendCommentReaction( btn, type ) {
 
 	// Optimistic, rolled back on failure.
 	paintCommentReaction( btn, next, listEl );
+	if ( next ) { bnBurst( btn.querySelector( '.bn-comment__like-icon' ) ); }
 	countEl.textContent = String( Math.max( 0, cur + delta ) );
 	try {
 		const res = await restFetch( '/reactions/toggle', {
@@ -1857,6 +1916,9 @@ store( 'buddynext/post-card', {
 			}
 
 			ctx.reactionPickerOpen = willOpen;
+			if ( willOpen ) {
+				bnAnimatePicker( getElement()?.ref?.closest( '.bn-post-card' )?.querySelector( '.bn-post-card__emoji-picker' ) || null );
+			}
 
 			// Remember which picker is open and dismiss it on scroll so it never
 			// floats over the sticky header once its card scrolls away.
@@ -1905,6 +1967,8 @@ store( 'buddynext/post-card', {
 			// toggling the reaction off.
 			ctx.reactionType  = newType;
 			ctx.reactionLabel = newType ? label : ( viewer().reactDefaultLabel || 'Like' );
+			// One burst on the chosen reaction's mark (the Like button's icon), when there is one.
+			if ( newType ) { bnBurst( cardEl && cardEl.querySelector( '.bn-post-card__react-icon' ) ); }
 
 			try {
 				const res = yield restFetch( '/reactions/toggle', {

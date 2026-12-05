@@ -71,6 +71,11 @@ Yes. Network Activate it (BuddyNext first, then Pro). One community runs on the 
 
 Direct messaging and media are powered by the MediaVerse companion plugin. BuddyNext gates those surfaces until it is active.
 
+== Credits ==
+
+* Reaction emoji: Noto Emoji by Google (https://github.com/googlefonts/noto-emoji), Copyright 2013 Google, Inc., licensed under the Apache License 2.0. The files are unmodified; the licence text and a checksum for each file are in assets/emoji/NOTICE.
+* Other emoji: Microsoft Fluent Emoji (MIT code, CC BY 4.0 assets). Icons: Lucide (ISC).
+
 == Changelog ==
 
 = 1.3.1 - December 2026 =
@@ -89,6 +94,7 @@ Search follows who is searching, a member's email address is never shown as a na
 * New      - A feed card shows the one comment worth reading under its action bar, with Reply and View all comments opening the thread.
 * New      - Badge, course and certificate cards have a Congratulate button that opens the comment box with a greeting and never sends it, and it reads Congratulated, at the same size, once you have commented.
 * Improve  - Every card inside a post - article, discussion, job, listing, course, badge, link and reshare - is the same grey box with an icon and label, a bold title and one picture size, and the Read article link is gone.
+* Improve  - The six reactions are Noto Emoji stills everywhere they show, the pickers lift and name a reaction, choosing one gives a single burst, and reduced motion keeps everything still.
 * Improve  - A discussion card on Explore opens the forum topic page, like the feed card, and shows the same unavailable line when the topic is gone.
 * Improve  - A badge card is a round gold-ringed medal with its art cropped to fill the circle, a Badge earned label and the level as a small chip, and the labels of attached cards are tinted by kind.
 * Improve  - The whole attached card opens its item, its buttons sit at the right of the box and fill a row on a phone, an album with no cover keeps a picture tile, a blog cover stops at 360px and photo galleries use a 4px gap.
