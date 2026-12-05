@@ -374,12 +374,16 @@
 /* While the list loads it already holds the height of a full page of rows
    (8 x one row), so the panel does not grow when the rows arrive. The
    placeholder rows are only drawn after a short delay (user-menu.js). */
+.bn-block-notification-bell .bn-notif-panel__list {
+	--bn-notif-row: 72px; /* One notification row; the loading list and its placeholders size from it. */
+}
+
 .bn-block-notification-bell .bn-notif-panel__list[aria-busy="true"] {
-	min-block-size: calc(8 * var(--bn-notif-row, 72px) + var(--bn-s2));
+	min-block-size: calc(8 * var(--bn-notif-row) + var(--bn-s2));
 }
 
 .bn-block-notification-bell .bn-notif-panel__skel {
-	block-size: var(--bn-notif-row, 72px);
+	block-size: var(--bn-notif-row);
 	margin: 0;
 	background:
 		linear-gradient(var(--bn-sunken), var(--bn-sunken)) var(--bn-s4) 16px / 32px 32px no-repeat,
