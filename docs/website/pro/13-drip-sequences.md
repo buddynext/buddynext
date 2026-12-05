@@ -16,6 +16,7 @@ Members do not set anything up. Once you enable a sequence with a matching trigg
 
 - When a member registers (or finishes onboarding, depending on the sequence's trigger), they are enrolled automatically.
 - Each step has a day: the number of days after the member joined the sequence. Day 0 goes out at the next delivery run; day 3 goes out three days after joining, day 7 a week after.
+- BuddyNext already sends a welcome email when someone joins (edit it under **Settings > Email**). The starter Welcome series therefore begins at day 3; do not add a second "Welcome" email at day 0.
 - The emails are sent through BuddyNext's normal email system, so they carry your community's branding and From address.
 
 ### Unsubscribing

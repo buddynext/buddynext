@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BuddyNext 1.3.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/buddynext\n"
-"POT-Creation-Date: 2026-12-05T11:09:10+00:00\n"
+"POT-Creation-Date: 2026-12-05T14:24:32+00:00\n"
 "PO-Revision-Date: 2026-07-08T06:01:07+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -1129,7 +1129,7 @@ msgstr "リアクション · コメント · シェア"
 #: includes/Core/PageRouter.php:2346
 #: includes/Notifications/IntegrationNotificationListener.php:306
 #: templates/partials/explore-card.php:129
-#: templates/partials/explore-card.php:630
+#: templates/partials/explore-card.php:664
 #: templates/parts/space-members-body.php:447
 msgid "View"
 msgstr "表示"
@@ -1336,8 +1336,8 @@ msgid "Post"
 msgstr "投稿"
 
 #: includes/Admin/ActivityAdmin.php:748
-#: includes/Bridges/WPMediaVerseBridge.php:1222
-#: includes/Bridges/WPMediaVerseBridge.php:1223
+#: includes/Bridges/WPMediaVerseBridge.php:1225
+#: includes/Bridges/WPMediaVerseBridge.php:1226
 #: includes/Feed/IntegrationActivity.php:919
 #: includes/Feed/IntegrationActivity.php:920
 msgid "Photo"
@@ -1345,10 +1345,10 @@ msgstr "写真"
 
 #: includes/Admin/ActivityAdmin.php:749 includes/Admin/NavManager.php:946
 #: includes/Admin/NavManager.php:1025 includes/Admin/NavManager.php:2530
-#: includes/Bridges/WPMediaVerseBridge.php:444
-#: includes/Bridges/WPMediaVerseBridge.php:2527
-#: includes/Bridges/WPMediaVerseBridge.php:2554
-#: includes/Bridges/WPMediaVerseBridge.php:2565
+#: includes/Bridges/WPMediaVerseBridge.php:447
+#: includes/Bridges/WPMediaVerseBridge.php:2530
+#: includes/Bridges/WPMediaVerseBridge.php:2557
+#: includes/Bridges/WPMediaVerseBridge.php:2568
 #: includes/Core/PageRouter.php:1403 includes/Core/Plugin.php:1031
 #: includes/Nav/Providers/ProfileNav.php:210
 #: includes/Nav/Providers/SpaceNav.php:265
@@ -1391,7 +1391,7 @@ msgstr "シェア"
 #: includes/Admin/AnnouncementsAdmin.php:130 includes/Admin/EmailEditor.php:237
 #: includes/Admin/EmailLog.php:202 includes/Feed/IntegrationActivity.php:918
 #: includes/Notifications/NotificationMessageService.php:817
-#: templates/partials/composer.php:584 templates/partials/post-card.php:633
+#: templates/partials/composer.php:584 templates/partials/post-card.php:640
 msgid "Announcement"
 msgstr "お知らせ"
 
@@ -4971,7 +4971,7 @@ msgstr "公開"
 
 #: includes/Admin/Members/ProfileFieldsManager.php:1601
 #: includes/Core/AssetService.php:1398 templates/partials/composer.php:719
-#: templates/partials/composer.php:853 templates/partials/explore-card.php:424
+#: templates/partials/composer.php:853 templates/partials/explore-card.php:430
 #: templates/partials/post-card.php:461
 msgid "Members only"
 msgstr "メンバー限定"
@@ -7124,7 +7124,7 @@ msgstr "メンバーはメディアをアクティビティの更新として投
 msgid "Needs MediaVerse. Activate it to choose how media links open."
 msgstr "MediaVerse が必要です。有効にすると、メディアリンクの開き方を選択できます。"
 
-#: includes/Admin/Settings.php:1105 includes/Bridges/WPMediaVerseBridge.php:717
+#: includes/Admin/Settings.php:1105 includes/Bridges/WPMediaVerseBridge.php:720
 msgid "Stories"
 msgstr "ストーリー"
 
@@ -10731,7 +10731,7 @@ msgid "Only this member sees their profile completion."
 msgstr "プロフィールの完成度は、このメンバー本人にのみ表示されます。"
 
 #: includes/Bridges/EventonomyAccess.php:125
-#: includes/Core/AssetService.php:1402 templates/partials/explore-card.php:612
+#: includes/Core/AssetService.php:1402 templates/partials/explore-card.php:629
 #: templates/partials/post-card.php:408
 #: templates/parts/space-members-body.php:319
 msgid "Space members"
@@ -11077,7 +11077,7 @@ msgid "Anonymous"
 msgstr "匿名"
 
 #: includes/Bridges/JetonomyBridge.php:6033 includes/Core/AssetService.php:1230
-#: templates/partials/post-card.php:656 templates/parts/comment.php:127
+#: templates/partials/post-card.php:663 templates/parts/comment.php:127
 #: templates/parts/dm-rail-item.php:171 templates/parts/dm-rail.php:199
 msgid "Pinned"
 msgstr "ピン留め済み"
@@ -11182,56 +11182,56 @@ msgstr "オフにすると、記事はメンバーのプロフィールとフィ
 msgid "WB Member Blog is not active, so there are no articles to place in Spaces. Activate it to use this setting."
 msgstr "WB Member Blogが有効ではないため、スペースに配置できる記事がありません。この設定を使うには有効化してください。"
 
-#: includes/Bridges/WPMediaVerseBridge.php:448
-#: includes/Bridges/WPMediaVerseBridge.php:4256
+#: includes/Bridges/WPMediaVerseBridge.php:451
+#: includes/Bridges/WPMediaVerseBridge.php:4259
 msgid "Document"
 msgstr "ドキュメント"
 
-#: includes/Bridges/WPMediaVerseBridge.php:1220
+#: includes/Bridges/WPMediaVerseBridge.php:1223
 #: includes/Feed/IntegrationActivity.php:921
 #: includes/Media/MediaRenderer.php:507
 msgid "Video"
 msgstr "動画"
 
-#: includes/Bridges/WPMediaVerseBridge.php:1221
+#: includes/Bridges/WPMediaVerseBridge.php:1224
 #: includes/Feed/IntegrationActivity.php:922
 #: includes/Media/MediaRenderer.php:330 includes/Media/MediaRenderer.php:507
 msgid "Audio"
 msgstr "音声"
 
-#: includes/Bridges/WPMediaVerseBridge.php:2270
+#: includes/Bridges/WPMediaVerseBridge.php:2273
 msgid "Connections: people you are connected with"
 msgstr "つながり: あなたとつながっている人"
 
-#: includes/Bridges/WPMediaVerseBridge.php:2405
+#: includes/Bridges/WPMediaVerseBridge.php:2408
 msgid "shared a video"
 msgstr "動画を共有しました"
 
-#: includes/Bridges/WPMediaVerseBridge.php:2407
+#: includes/Bridges/WPMediaVerseBridge.php:2410
 msgid "shared an audio clip"
 msgstr "音声クリップを共有しました"
 
-#: includes/Bridges/WPMediaVerseBridge.php:2409
+#: includes/Bridges/WPMediaVerseBridge.php:2412
 msgid "shared a file"
 msgstr "ファイルを共有しました"
 
-#: includes/Bridges/WPMediaVerseBridge.php:2568
+#: includes/Bridges/WPMediaVerseBridge.php:2571
 #: templates/partials/media-tab.php:132 templates/partials/media-tab.php:225
 msgid "Albums"
 msgstr "アルバム"
 
-#: includes/Bridges/WPMediaVerseBridge.php:2699
-#: includes/Bridges/WPMediaVerseBridge.php:2721
+#: includes/Bridges/WPMediaVerseBridge.php:2702
+#: includes/Bridges/WPMediaVerseBridge.php:2724
 msgid "Your account is suspended and cannot send messages."
 msgstr "アカウントが停止されているため、メッセージを送信できません。"
 
 #. translators: %s: the reason the member picked in the media report form.
-#: includes/Bridges/WPMediaVerseBridge.php:2955
+#: includes/Bridges/WPMediaVerseBridge.php:2958
 #, php-format
 msgid "Reported on a photo or video as: %s"
 msgstr "写真または動画で報告された理由: %s"
 
-#: includes/Bridges/WPMediaVerseBridge.php:4301
+#: includes/Bridges/WPMediaVerseBridge.php:4304
 #: includes/Integrations/CompanionGithubUi.php:110
 #: templates/partials/media-lightbox.php:76
 #: templates/partials/media-lightbox.php:133
@@ -11239,7 +11239,7 @@ msgstr "写真または動画で報告された理由: %s"
 msgid "Download"
 msgstr "ダウンロード"
 
-#: includes/Bridges/WPMediaVerseBridge.php:4371
+#: includes/Bridges/WPMediaVerseBridge.php:4374
 msgid "This document isn’t available to you."
 msgstr "このドキュメントはご利用いただけません。"
 
@@ -11846,7 +11846,7 @@ msgstr "この投稿を削除しますか？"
 msgid "Could not delete this post. Try again."
 msgstr "この投稿を削除できませんでした。もう一度お試しください。"
 
-#: includes/Core/AssetService.php:1289 includes/Feed/PostService.php:2481
+#: includes/Core/AssetService.php:1289 includes/Feed/PostService.php:2494
 msgid "This post cannot be edited."
 msgstr "この投稿は編集できません。"
 
@@ -12170,11 +12170,11 @@ msgstr "投票の締め切りを選んでください。"
 msgid "Members can vote until %1$s, site time (%2$s)."
 msgstr "メンバーは%1$sまで投票できます（サイト時間、%2$s）。"
 
-#: includes/Core/AssetService.php:1387 includes/Feed/PostService.php:5744
+#: includes/Core/AssetService.php:1387 includes/Feed/PostService.php:5757
 msgid "Pick a poll end time in the future."
 msgstr "投票の終了時刻は未来の時刻を選んでください。"
 
-#: includes/Core/AssetService.php:1388 includes/Feed/PostService.php:5799
+#: includes/Core/AssetService.php:1388 includes/Feed/PostService.php:5812
 msgid "The poll would end before the post is published. Pick a later end time or an earlier publish time."
 msgstr "投稿が公開される前に投票が終了してしまいます。終了時刻を遅くするか、公開時刻を早くしてください。"
 
@@ -13076,13 +13076,13 @@ msgid "This attachment is no longer available."
 msgstr "この添付ファイルは利用できなくなりました。"
 
 #: includes/Core/AssetService.php:1792 includes/Media/MediaRenderer.php:314
-#: includes/Media/MediaRenderer.php:414 templates/partials/explore-card.php:707
+#: includes/Media/MediaRenderer.php:414 templates/partials/explore-card.php:545
 #: templates/parts/dm-message.php:147
 msgid "Play video"
 msgstr "動画を再生"
 
 #: includes/Core/AssetService.php:1793 includes/Media/MediaRenderer.php:414
-#: templates/partials/explore-card.php:707
+#: templates/partials/explore-card.php:545
 msgid "Play audio"
 msgstr "音声を再生"
 
@@ -15886,12 +15886,12 @@ msgstr "リンクプレビューは無効になっています。"
 msgid "A valid URL is required."
 msgstr "有効な URL を入力してください。"
 
-#: includes/Feed/PostController.php:494 includes/Feed/PostService.php:2072
-#: includes/Feed/PostService.php:2086 includes/Feed/PostService.php:2110
-#: includes/Feed/PostService.php:2160 includes/Feed/PostService.php:2201
-#: includes/Feed/PostService.php:2471 includes/Feed/PostService.php:2682
-#: includes/Feed/PostService.php:4468 includes/Feed/PostService.php:4607
-#: includes/Feed/PostService.php:5562 includes/Feed/ShareService.php:75
+#: includes/Feed/PostController.php:494 includes/Feed/PostService.php:2085
+#: includes/Feed/PostService.php:2099 includes/Feed/PostService.php:2123
+#: includes/Feed/PostService.php:2173 includes/Feed/PostService.php:2214
+#: includes/Feed/PostService.php:2484 includes/Feed/PostService.php:2695
+#: includes/Feed/PostService.php:4481 includes/Feed/PostService.php:4620
+#: includes/Feed/PostService.php:5575 includes/Feed/ShareService.php:75
 #: includes/Moderation/ModerationController.php:1461
 #: includes/Moderation/ModerationController.php:2095
 #: includes/REST/BaseRestController.php:453
@@ -15918,7 +15918,7 @@ msgstr "不明な公開範囲です。次のいずれかを使用してくださ
 msgid "Invalid post type: %s."
 msgstr "投稿タイプが無効です: %s。"
 
-#: includes/Feed/PostService.php:461 includes/Feed/PostService.php:2725
+#: includes/Feed/PostService.php:461 includes/Feed/PostService.php:2738
 msgid "Add something to your post before sharing it."
 msgstr "投稿を共有する前に、内容を入力してください。"
 
@@ -15970,80 +15970,80 @@ msgstr "添付ファイルの一部が見つかりませんでした。"
 msgid "You can only attach media you uploaded."
 msgstr "添付できるのはご自身がアップロードしたメディアのみです。"
 
-#: includes/Feed/PostService.php:1921
+#: includes/Feed/PostService.php:1934
 msgid "Log in to view"
 msgstr "ログインして表示"
 
-#: includes/Feed/PostService.php:2131 includes/Feed/PostService.php:2148
-#: includes/Feed/PostService.php:2169
+#: includes/Feed/PostService.php:2144 includes/Feed/PostService.php:2161
+#: includes/Feed/PostService.php:2182
 msgid "You do not have permission to view this post."
 msgstr "この投稿を表示する権限がありません。"
 
-#: includes/Feed/PostService.php:2439
+#: includes/Feed/PostService.php:2452
 msgid "Your account is suspended and cannot edit posts."
 msgstr "アカウントが停止されているため、投稿を編集できません。"
 
-#: includes/Feed/PostService.php:2498
+#: includes/Feed/PostService.php:2511
 msgid "The time window for editing this post has passed."
 msgstr "この投稿を編集できる期間が過ぎています。"
 
-#: includes/Feed/PostService.php:2631
+#: includes/Feed/PostService.php:2644
 msgid "Only a scheduled post can be rescheduled."
 msgstr "日時を変更できるのは予約済みの投稿のみです。"
 
-#: includes/Feed/PostService.php:2642 includes/Feed/PostService.php:5769
+#: includes/Feed/PostService.php:2655 includes/Feed/PostService.php:5782
 msgid "That is not a valid date and time."
 msgstr "有効な日時ではありません。"
 
-#: includes/Feed/PostService.php:2767
+#: includes/Feed/PostService.php:2780
 msgid "Only a site admin or a space owner or moderator can change members-only on a post."
 msgstr "投稿のメンバー限定設定を変更できるのは、サイト管理者、またはスペースの管理者・モデレーターのみです。"
 
-#: includes/Feed/PostService.php:2934
+#: includes/Feed/PostService.php:2947
 msgid "The post could not be deleted. Try again."
 msgstr "投稿を削除できませんでした。もう一度お試しください。"
 
-#: includes/Feed/PostService.php:4477
+#: includes/Feed/PostService.php:4490
 msgid "Posts in a space cannot be pinned. Use an announcement to feature a post."
 msgstr "スペース内の投稿はピン留めできません。投稿を目立たせるには、お知らせを使用してください。"
 
-#: includes/Feed/PostService.php:4487 includes/Feed/PostService.php:4614
-#: includes/Feed/PostService.php:5571
+#: includes/Feed/PostService.php:4500 includes/Feed/PostService.php:4627
+#: includes/Feed/PostService.php:5584
 msgid "You are not the owner of this post."
 msgstr "この投稿の所有者ではありません。"
 
-#: includes/Feed/PostService.php:4493
+#: includes/Feed/PostService.php:4506
 msgid "Only a published post can be pinned."
 msgstr "固定できるのは公開済みの投稿のみです。"
 
 #. translators: %d: the maximum number of pinned posts allowed in this scope.
-#: includes/Feed/PostService.php:4540
+#: includes/Feed/PostService.php:4553
 #, php-format
 msgid "You have reached the maximum of %d pinned post."
 msgid_plural "You have reached the maximum of %d pinned posts."
 msgstr[0] "ピン留めできる投稿の上限（%d件）に達しています。"
 
-#: includes/Feed/PostService.php:5656
+#: includes/Feed/PostService.php:5669
 msgid "You do not have permission to moderate this post."
 msgstr "この投稿を管理する権限がありません。"
 
-#: includes/Feed/PostService.php:5736
+#: includes/Feed/PostService.php:5749
 msgid "That poll end time is not a valid date and time."
 msgstr "その投票の終了時刻は、有効な日時ではありません。"
 
-#: includes/Feed/PostService.php:5772
+#: includes/Feed/PostService.php:5785
 msgid "Choose a publish time in the future."
 msgstr "未来の公開時刻を選んでください。"
 
-#: includes/Feed/PostService.php:5778
+#: includes/Feed/PostService.php:5791
 msgid "The announcement must end after it is published."
 msgstr "お知らせの終了は公開より後にしてください。"
 
-#: includes/Feed/PostService.php:6558
+#: includes/Feed/PostService.php:6571
 msgid "The link redirected somewhere we will not follow."
 msgstr "リンク先が追跡対象外のページにリダイレクトされました。"
 
-#: includes/Feed/PostService.php:6565
+#: includes/Feed/PostService.php:6578
 msgid "The link redirected too many times."
 msgstr "リンクのリダイレクトが多すぎます。"
 
@@ -17268,12 +17268,12 @@ msgid "Stop emails like this"
 msgstr "このようなメールの受信を停止する"
 
 #. translators: 1: year, 2: site name.
-#: includes/Notifications/EmailSender.php:822
+#: includes/Notifications/EmailSender.php:825
 #, php-format
 msgid "© %1$s %2$s. All rights reserved."
 msgstr "© %1$s %2$s. 無断転載を禁じます。"
 
-#: includes/Notifications/EmailSender.php:964
+#: includes/Notifications/EmailSender.php:981
 #: includes/Notifications/NotificationMessageService.php:1190
 #: includes/Notifications/NotificationMessageService.php:1208
 #: includes/Notifications/NotificationMessageService.php:1317
@@ -20475,7 +20475,7 @@ msgid "No members are online right now."
 msgstr "現在オンラインのメンバーはいません。"
 
 #: includes/Widgets/OnlineMembersWidget.php:145
-#: includes/Widgets/RecentActivityWidget.php:126
+#: includes/Widgets/RecentActivityWidget.php:125
 #: includes/Widgets/TrendingHashtagsWidget.php:100
 msgid "Title:"
 msgstr "タイトル："
@@ -20493,7 +20493,7 @@ msgid "Displays recent site-wide community activity."
 msgstr "コミュニティ全体の最近のアクティビティを表示します。"
 
 #: includes/Widgets/RecentActivityWidget.php:39
-#: includes/Widgets/RecentActivityWidget.php:118
+#: includes/Widgets/RecentActivityWidget.php:117
 msgid "Recent Activity"
 msgstr "最近のアクティビティ"
 
@@ -20501,12 +20501,12 @@ msgstr "最近のアクティビティ"
 msgid "No recent activity yet."
 msgstr "まだ最近のアクティビティはありません。"
 
-#: includes/Widgets/RecentActivityWidget.php:81
-#: templates/blocks/community-activity.php:141
+#: includes/Widgets/RecentActivityWidget.php:80
+#: templates/blocks/community-activity.php:140
 msgid "posted"
 msgstr "投稿しました"
 
-#: includes/Widgets/RecentActivityWidget.php:130
+#: includes/Widgets/RecentActivityWidget.php:129
 msgid "Number of items to show:"
 msgstr "表示する項目数："
 
@@ -21040,7 +21040,7 @@ msgid "Public posts from the community will appear here."
 msgstr "コミュニティの公開投稿がここに表示されます。"
 
 #. translators: %s: space name.
-#: templates/blocks/community-activity.php:136
+#: templates/blocks/community-activity.php:135
 #, php-format
 msgid "posted in %s"
 msgstr "%sに投稿"
@@ -22720,89 +22720,89 @@ msgstr "続きを読む"
 msgid "Open post by %s"
 msgstr "%sの投稿を開く"
 
-#: templates/partials/explore-card.php:406
+#: templates/partials/explore-card.php:402
 msgid "The text and any picture stay hidden until you open the post."
 msgstr "投稿を開くまで、テキストと画像は非表示のままです。"
 
-#: templates/partials/explore-card.php:407
+#: templates/partials/explore-card.php:403
 #: templates/parts/post-cw-overlay.php:77
 msgid "Show anyway"
 msgstr "そのまま表示"
 
-#: templates/partials/explore-card.php:423 templates/partials/post-card.php:857
+#: templates/partials/explore-card.php:429 templates/partials/post-card.php:875
 msgid "This post is for members."
 msgstr "この投稿はメンバー向けです。"
 
-#: templates/partials/explore-card.php:426
+#: templates/partials/explore-card.php:432
 msgid "Open post"
 msgstr "投稿を開く"
 
 #. translators: %s: formatted number of votes.
-#: templates/partials/explore-card.php:446
+#: templates/partials/explore-card.php:452
 #, php-format
 msgid "%s vote"
 msgid_plural "%s votes"
 msgstr[0] "%s票"
 
 #. translators: %s: formatted number of further options.
-#: templates/partials/explore-card.php:447
+#: templates/partials/explore-card.php:453
 #, php-format
 msgid "%s more option"
 msgid_plural "%s more options"
 msgstr[0] "ほか%s件の選択肢"
 
-#: templates/partials/explore-card.php:454
+#: templates/partials/explore-card.php:460
 msgid "Community poll"
 msgstr "コミュニティのアンケート"
 
-#: templates/partials/explore-card.php:458
+#: templates/partials/explore-card.php:464
 msgid "Vote"
 msgstr "投票"
 
-#: templates/partials/explore-card.php:480 templates/parts/post-body.php:481
+#: templates/partials/explore-card.php:486 templates/parts/post-body.php:481
 msgid "This discussion is no longer available."
 msgstr "このディスカッションは利用できなくなりました。"
 
 #. translators: %s: formatted reply count.
-#: templates/partials/explore-card.php:497
+#: templates/partials/explore-card.php:503
 #, php-format
 msgid "%s reply"
 msgid_plural "%s replies"
 msgstr[0] "%s への返信"
 
-#: templates/partials/explore-card.php:499
+#: templates/partials/explore-card.php:505
 msgid "Open discussion"
 msgstr "ディスカッションを開く"
 
-#: templates/partials/explore-card.php:529
+#: templates/partials/explore-card.php:535
 msgid "Read article"
 msgstr "記事を読む"
 
-#: templates/partials/explore-card.php:621
+#: templates/partials/explore-card.php:655
 msgid "View event"
 msgstr "イベントを表示"
 
-#: templates/partials/explore-card.php:622
+#: templates/partials/explore-card.php:656
 msgid "View job"
 msgstr "求人を表示"
 
-#: templates/partials/explore-card.php:623
+#: templates/partials/explore-card.php:657
 msgid "View listing"
 msgstr "掲載を表示"
 
-#: templates/partials/explore-card.php:624
+#: templates/partials/explore-card.php:658
 msgid "View course"
 msgstr "コースを表示"
 
-#: templates/partials/explore-card.php:625
+#: templates/partials/explore-card.php:659
 msgid "View resume"
 msgstr "履歴書を表示"
 
-#: templates/partials/explore-card.php:626
+#: templates/partials/explore-card.php:660
 msgid "View album"
 msgstr "アルバムを表示"
 
-#: templates/partials/explore-card.php:627
+#: templates/partials/explore-card.php:661
 msgid "View badge"
 msgstr "バッジを表示"
 
@@ -23002,38 +23002,42 @@ msgid "Section navigation"
 msgstr "セクションナビゲーション"
 
 #. translators: %s: name of the member who shared the post.
-#: templates/partials/post-card.php:548
+#: templates/partials/post-card.php:555
 #, php-format
 msgid "%s shared a post that is no longer available."
 msgstr "%sがシェアした投稿は現在ご覧いただけません。"
 
-#: templates/partials/post-card.php:642
+#: templates/partials/post-card.php:649
 msgid "End"
 msgstr "終了"
 
-#: templates/partials/post-card.php:647
+#: templates/partials/post-card.php:654
 msgid "Dismiss announcement"
 msgstr "お知らせを閉じる"
 
-#: templates/partials/post-card.php:655
+#: templates/partials/post-card.php:662
 msgid "Pinned post"
 msgstr "固定された投稿"
 
 #. translators: %s: formatted scheduled publish date and time.
-#: templates/partials/post-card.php:767
+#: templates/partials/post-card.php:774
 #, php-format
 msgid "Scheduled for %s"
 msgstr "%sに公開予定"
 
-#: templates/partials/post-card.php:785
+#: templates/partials/post-card.php:788
+msgid "Not published. This post is a draft you can edit or delete."
+msgstr "未公開です。この投稿は下書きで、編集または削除できます。"
+
+#: templates/partials/post-card.php:803
 msgid "Waiting for a moderator to review this post."
 msgstr "この投稿はモデレーターの確認を待っています。"
 
-#: templates/partials/post-card.php:797
+#: templates/partials/post-card.php:815
 msgid "Under review. Only you can see this post until a moderator has looked at it."
 msgstr "審査中です。モデレーターが確認するまで、この投稿はあなたにのみ表示されます。"
 
-#: templates/partials/post-card.php:964
+#: templates/partials/post-card.php:982
 #: templates/parts/post-comment-form.php:39
 msgid "Write a comment..."
 msgstr "コメントを入力..."

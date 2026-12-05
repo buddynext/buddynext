@@ -596,6 +596,9 @@ class EmailSender {
 	 * @return bool True when wp_mail() reports success.
 	 */
 	public static function send_with_identity( string $to, string $subject, string $body, array $headers, string $log_type = '' ): bool {
+		// A subject is plain text. Rows saved before 1.3.1 hold "<" as "&lt;" (sanitize_text_field), which would arrive as the code.
+		$subject = str_replace( '&lt;', '<', $subject );
+
 		// Always branded: resolvers fall back to the site name / admin email when
 		// the owner hasn't set a custom identity, so no BuddyNext email ever sends
 		// as the bare WordPress default.
@@ -896,6 +899,20 @@ class EmailSender {
 	 */
 	private function wrap_email_html( string $body, string $subject = '', string $preheader = '' ): string {
 		return self::brand_wrap( $body, $subject, $preheader );
+	}
+
+	/**
+	 * An email subject as typed: one line of plain text, "<" and ">" kept.
+	 *
+	 * The one cleaner for every subject a person writes (templates, campaigns, drip steps).
+	 * sanitize_text_field() turns "I <3 BN" into "I &lt;3 BN", which then arrives as the code.
+	 * A subject is a mail header, never HTML, so nothing is escaped here.
+	 *
+	 * @param mixed $subject Submitted subject.
+	 * @return string
+	 */
+	public static function clean_subject( $subject ): string {
+		return trim( (string) preg_replace( '/\s+/u', ' ', buddynext_clean_member_text( (string) $subject ) ) );
 	}
 
 	/**

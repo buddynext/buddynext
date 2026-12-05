@@ -656,7 +656,7 @@ class EmailEditor {
 		$this->ensure_table_or_die();
 
 		$slug         = $this->sanitize_template_type( sanitize_text_field( wp_unslash( $_POST['template_slug'] ?? '' ) ) );
-		$subject      = sanitize_text_field( wp_unslash( $_POST['subject'] ?? '' ) );
+		$subject      = \BuddyNext\Notifications\EmailSender::clean_subject( wp_unslash( $_POST['subject'] ?? '' ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- cleaned by clean_subject().
 		$preview_text = sanitize_text_field( wp_unslash( $_POST['preview_text'] ?? '' ) );
 		$body_html    = wp_kses_post( wp_unslash( $_POST['body_html'] ?? '' ) );
 		$enabled      = ! empty( $_POST['enabled'] );
@@ -702,7 +702,7 @@ class EmailEditor {
 			// (no JS copied them across) means the saved version.
 			$draft = isset( $_POST['draft_subject'], $_POST['draft_body'] )
 				? array(
-					'subject' => sanitize_text_field( wp_unslash( $_POST['draft_subject'] ) ),
+					'subject' => \BuddyNext\Notifications\EmailSender::clean_subject( wp_unslash( $_POST['draft_subject'] ) ), // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- cleaned by clean_subject().
 					'body'    => wp_kses_post( wp_unslash( $_POST['draft_body'] ) ),
 				)
 				: null;

@@ -779,6 +779,17 @@ if ( $bn_dead_share && (bool) apply_filters( 'buddynext_hide_dead_reshares', fal
 		}
 	}
 
+	// A draft on the owner's Scheduled tab: taken out of the queue (cancelled, or abandoned after
+	// failed publishes). Nothing else says why it is not in the feed.
+	if ( 'draft' === (string) ( $bn_post['status'] ?? '' ) && $is_own_post ) {
+		?>
+		<div class="bn-post-card__scheduled">
+			<?php buddynext_icon( 'clock' ); ?>
+			<span><?php esc_html_e( 'Not published. This post is a draft you can edit or delete.', 'buddynext' ); ?></span>
+		</div>
+		<?php
+	}
+
 	// Held for approval (the owner's "Pending" tab). Without this the card is
 	// indistinguishable from a published post, and the author is left to guess
 	// why it never reached the feed - which is the state the Pending tab exists

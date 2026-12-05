@@ -164,6 +164,8 @@ New attached-item feed cards with a comment preview and Congratulate, boxed poll
 * Fix      - Posts in a Space that needs a paid plan show only to members who hold the plan, in every feed.
 * Fix      - A post with a content warning stays covered on Explore, in search and on hashtag feeds.
 * Fix      - The Following tab tells a member who follows people but has nothing new to read "Nothing new from the people you follow." instead of saying they follow no one.
+* Fix      - A "<" typed in an email template subject arrives as typed instead of as "&lt;".
+* Fix      - A scheduled post that is cancelled or abandoned after failed publishes stays on its author's Scheduled tab as a draft instead of disappearing.
 * Security - Hardened member visibility, report, repost and suspension checks across every screen, REST route and integration.
 * Dev      - Abilities register through one registry on buddynext_register_abilities, and the 28 permission-only abilities that did nothing are gone.
 * Dev      - New buddynext_space_albums_delete job, Handle::reindex_on_identity_change() and the buddynext_space_delete_chunk_cards action; discovery_exclude_sql() is deprecated.

@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BuddyNext 1.3.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/buddynext\n"
-"POT-Creation-Date: 2026-12-05T11:09:10+00:00\n"
+"POT-Creation-Date: 2026-12-05T14:24:32+00:00\n"
 "PO-Revision-Date: 2026-07-08T06:01:07+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -1129,7 +1129,7 @@ msgstr "表情回应 · 评论 · 分享"
 #: includes/Core/PageRouter.php:2346
 #: includes/Notifications/IntegrationNotificationListener.php:306
 #: templates/partials/explore-card.php:129
-#: templates/partials/explore-card.php:630
+#: templates/partials/explore-card.php:664
 #: templates/parts/space-members-body.php:447
 msgid "View"
 msgstr "查看"
@@ -1336,8 +1336,8 @@ msgid "Post"
 msgstr "动态"
 
 #: includes/Admin/ActivityAdmin.php:748
-#: includes/Bridges/WPMediaVerseBridge.php:1222
-#: includes/Bridges/WPMediaVerseBridge.php:1223
+#: includes/Bridges/WPMediaVerseBridge.php:1225
+#: includes/Bridges/WPMediaVerseBridge.php:1226
 #: includes/Feed/IntegrationActivity.php:919
 #: includes/Feed/IntegrationActivity.php:920
 msgid "Photo"
@@ -1345,10 +1345,10 @@ msgstr "图片"
 
 #: includes/Admin/ActivityAdmin.php:749 includes/Admin/NavManager.php:946
 #: includes/Admin/NavManager.php:1025 includes/Admin/NavManager.php:2530
-#: includes/Bridges/WPMediaVerseBridge.php:444
-#: includes/Bridges/WPMediaVerseBridge.php:2527
-#: includes/Bridges/WPMediaVerseBridge.php:2554
-#: includes/Bridges/WPMediaVerseBridge.php:2565
+#: includes/Bridges/WPMediaVerseBridge.php:447
+#: includes/Bridges/WPMediaVerseBridge.php:2530
+#: includes/Bridges/WPMediaVerseBridge.php:2557
+#: includes/Bridges/WPMediaVerseBridge.php:2568
 #: includes/Core/PageRouter.php:1403 includes/Core/Plugin.php:1031
 #: includes/Nav/Providers/ProfileNav.php:210
 #: includes/Nav/Providers/SpaceNav.php:265
@@ -1391,7 +1391,7 @@ msgstr "分享"
 #: includes/Admin/AnnouncementsAdmin.php:130 includes/Admin/EmailEditor.php:237
 #: includes/Admin/EmailLog.php:202 includes/Feed/IntegrationActivity.php:918
 #: includes/Notifications/NotificationMessageService.php:817
-#: templates/partials/composer.php:584 templates/partials/post-card.php:633
+#: templates/partials/composer.php:584 templates/partials/post-card.php:640
 msgid "Announcement"
 msgstr "公告"
 
@@ -4977,7 +4977,7 @@ msgstr "公开"
 
 #: includes/Admin/Members/ProfileFieldsManager.php:1601
 #: includes/Core/AssetService.php:1398 templates/partials/composer.php:719
-#: templates/partials/composer.php:853 templates/partials/explore-card.php:424
+#: templates/partials/composer.php:853 templates/partials/explore-card.php:430
 #: templates/partials/post-card.php:461
 msgid "Members only"
 msgstr "仅限成员"
@@ -7135,7 +7135,7 @@ msgstr "成员以动态更新的形式发布媒体。“打开其所属的动态
 msgid "Needs MediaVerse. Activate it to choose how media links open."
 msgstr "需要 MediaVerse。启用后可选择媒体链接的打开方式。"
 
-#: includes/Admin/Settings.php:1105 includes/Bridges/WPMediaVerseBridge.php:717
+#: includes/Admin/Settings.php:1105 includes/Bridges/WPMediaVerseBridge.php:720
 msgid "Stories"
 msgstr "快拍"
 
@@ -10742,7 +10742,7 @@ msgid "Only this member sees their profile completion."
 msgstr "只有该成员本人能看到自己的资料完成度。"
 
 #: includes/Bridges/EventonomyAccess.php:125
-#: includes/Core/AssetService.php:1402 templates/partials/explore-card.php:612
+#: includes/Core/AssetService.php:1402 templates/partials/explore-card.php:629
 #: templates/partials/post-card.php:408
 #: templates/parts/space-members-body.php:319
 msgid "Space members"
@@ -11088,7 +11088,7 @@ msgid "Anonymous"
 msgstr "匿名"
 
 #: includes/Bridges/JetonomyBridge.php:6033 includes/Core/AssetService.php:1230
-#: templates/partials/post-card.php:656 templates/parts/comment.php:127
+#: templates/partials/post-card.php:663 templates/parts/comment.php:127
 #: templates/parts/dm-rail-item.php:171 templates/parts/dm-rail.php:199
 msgid "Pinned"
 msgstr "已置顶"
@@ -11193,56 +11193,56 @@ msgstr "关闭后，文章只会写给成员主页和动态，空间中的文章
 msgid "WB Member Blog is not active, so there are no articles to place in Spaces. Activate it to use this setting."
 msgstr "WB Member Blog 未启用，因此没有可放入空间的文章。启用后才能使用此设置。"
 
-#: includes/Bridges/WPMediaVerseBridge.php:448
-#: includes/Bridges/WPMediaVerseBridge.php:4256
+#: includes/Bridges/WPMediaVerseBridge.php:451
+#: includes/Bridges/WPMediaVerseBridge.php:4259
 msgid "Document"
 msgstr "文档"
 
-#: includes/Bridges/WPMediaVerseBridge.php:1220
+#: includes/Bridges/WPMediaVerseBridge.php:1223
 #: includes/Feed/IntegrationActivity.php:921
 #: includes/Media/MediaRenderer.php:507
 msgid "Video"
 msgstr "视频"
 
-#: includes/Bridges/WPMediaVerseBridge.php:1221
+#: includes/Bridges/WPMediaVerseBridge.php:1224
 #: includes/Feed/IntegrationActivity.php:922
 #: includes/Media/MediaRenderer.php:330 includes/Media/MediaRenderer.php:507
 msgid "Audio"
 msgstr "音频"
 
-#: includes/Bridges/WPMediaVerseBridge.php:2270
+#: includes/Bridges/WPMediaVerseBridge.php:2273
 msgid "Connections: people you are connected with"
 msgstr "好友：与你建立联系的人"
 
-#: includes/Bridges/WPMediaVerseBridge.php:2405
+#: includes/Bridges/WPMediaVerseBridge.php:2408
 msgid "shared a video"
 msgstr "分享了一个视频"
 
-#: includes/Bridges/WPMediaVerseBridge.php:2407
+#: includes/Bridges/WPMediaVerseBridge.php:2410
 msgid "shared an audio clip"
 msgstr "分享了一段音频"
 
-#: includes/Bridges/WPMediaVerseBridge.php:2409
+#: includes/Bridges/WPMediaVerseBridge.php:2412
 msgid "shared a file"
 msgstr "分享了一个文件"
 
-#: includes/Bridges/WPMediaVerseBridge.php:2568
+#: includes/Bridges/WPMediaVerseBridge.php:2571
 #: templates/partials/media-tab.php:132 templates/partials/media-tab.php:225
 msgid "Albums"
 msgstr "相册"
 
-#: includes/Bridges/WPMediaVerseBridge.php:2699
-#: includes/Bridges/WPMediaVerseBridge.php:2721
+#: includes/Bridges/WPMediaVerseBridge.php:2702
+#: includes/Bridges/WPMediaVerseBridge.php:2724
 msgid "Your account is suspended and cannot send messages."
 msgstr "你的账号已被暂停，无法发送消息。"
 
 #. translators: %s: the reason the member picked in the media report form.
-#: includes/Bridges/WPMediaVerseBridge.php:2955
+#: includes/Bridges/WPMediaVerseBridge.php:2958
 #, php-format
 msgid "Reported on a photo or video as: %s"
 msgstr "在照片或视频中被举报，原因：%s"
 
-#: includes/Bridges/WPMediaVerseBridge.php:4301
+#: includes/Bridges/WPMediaVerseBridge.php:4304
 #: includes/Integrations/CompanionGithubUi.php:110
 #: templates/partials/media-lightbox.php:76
 #: templates/partials/media-lightbox.php:133
@@ -11250,7 +11250,7 @@ msgstr "在照片或视频中被举报，原因：%s"
 msgid "Download"
 msgstr "下载"
 
-#: includes/Bridges/WPMediaVerseBridge.php:4371
+#: includes/Bridges/WPMediaVerseBridge.php:4374
 msgid "This document isn’t available to you."
 msgstr "您无法访问此文档。"
 
@@ -11857,7 +11857,7 @@ msgstr "确定删除此动态吗？"
 msgid "Could not delete this post. Try again."
 msgstr "无法删除此动态，请重试。"
 
-#: includes/Core/AssetService.php:1289 includes/Feed/PostService.php:2481
+#: includes/Core/AssetService.php:1289 includes/Feed/PostService.php:2494
 msgid "This post cannot be edited."
 msgstr "此动态无法编辑。"
 
@@ -12181,11 +12181,11 @@ msgstr "选择投票截止时间。"
 msgid "Members can vote until %1$s, site time (%2$s)."
 msgstr "成员可在 %1$s 前投票（站点时间，%2$s）。"
 
-#: includes/Core/AssetService.php:1387 includes/Feed/PostService.php:5744
+#: includes/Core/AssetService.php:1387 includes/Feed/PostService.php:5757
 msgid "Pick a poll end time in the future."
 msgstr "请选择未来的投票结束时间。"
 
-#: includes/Core/AssetService.php:1388 includes/Feed/PostService.php:5799
+#: includes/Core/AssetService.php:1388 includes/Feed/PostService.php:5812
 msgid "The poll would end before the post is published. Pick a later end time or an earlier publish time."
 msgstr "投票将在动态发布之前结束。请选择更晚的结束时间或更早的发布时间。"
 
@@ -13087,13 +13087,13 @@ msgid "This attachment is no longer available."
 msgstr "该附件已不可用。"
 
 #: includes/Core/AssetService.php:1792 includes/Media/MediaRenderer.php:314
-#: includes/Media/MediaRenderer.php:414 templates/partials/explore-card.php:707
+#: includes/Media/MediaRenderer.php:414 templates/partials/explore-card.php:545
 #: templates/parts/dm-message.php:147
 msgid "Play video"
 msgstr "播放视频"
 
 #: includes/Core/AssetService.php:1793 includes/Media/MediaRenderer.php:414
-#: templates/partials/explore-card.php:707
+#: templates/partials/explore-card.php:545
 msgid "Play audio"
 msgstr "播放音频"
 
@@ -15897,12 +15897,12 @@ msgstr "链接预览已关闭。"
 msgid "A valid URL is required."
 msgstr "需要有效的 URL。"
 
-#: includes/Feed/PostController.php:494 includes/Feed/PostService.php:2072
-#: includes/Feed/PostService.php:2086 includes/Feed/PostService.php:2110
-#: includes/Feed/PostService.php:2160 includes/Feed/PostService.php:2201
-#: includes/Feed/PostService.php:2471 includes/Feed/PostService.php:2682
-#: includes/Feed/PostService.php:4468 includes/Feed/PostService.php:4607
-#: includes/Feed/PostService.php:5562 includes/Feed/ShareService.php:75
+#: includes/Feed/PostController.php:494 includes/Feed/PostService.php:2085
+#: includes/Feed/PostService.php:2099 includes/Feed/PostService.php:2123
+#: includes/Feed/PostService.php:2173 includes/Feed/PostService.php:2214
+#: includes/Feed/PostService.php:2484 includes/Feed/PostService.php:2695
+#: includes/Feed/PostService.php:4481 includes/Feed/PostService.php:4620
+#: includes/Feed/PostService.php:5575 includes/Feed/ShareService.php:75
 #: includes/Moderation/ModerationController.php:1461
 #: includes/Moderation/ModerationController.php:2095
 #: includes/REST/BaseRestController.php:453
@@ -15929,7 +15929,7 @@ msgstr "未知的受众。请使用以下之一：%s。"
 msgid "Invalid post type: %s."
 msgstr "无效的动态类型:%s。"
 
-#: includes/Feed/PostService.php:461 includes/Feed/PostService.php:2725
+#: includes/Feed/PostService.php:461 includes/Feed/PostService.php:2738
 msgid "Add something to your post before sharing it."
 msgstr "分享前请先为动态添加内容。"
 
@@ -15981,80 +15981,80 @@ msgstr "找不到一个或多个附件。"
 msgid "You can only attach media you uploaded."
 msgstr "您只能附加自己上传的媒体文件。"
 
-#: includes/Feed/PostService.php:1921
+#: includes/Feed/PostService.php:1934
 msgid "Log in to view"
 msgstr "登录后查看"
 
-#: includes/Feed/PostService.php:2131 includes/Feed/PostService.php:2148
-#: includes/Feed/PostService.php:2169
+#: includes/Feed/PostService.php:2144 includes/Feed/PostService.php:2161
+#: includes/Feed/PostService.php:2182
 msgid "You do not have permission to view this post."
 msgstr "您没有权限查看该动态。"
 
-#: includes/Feed/PostService.php:2439
+#: includes/Feed/PostService.php:2452
 msgid "Your account is suspended and cannot edit posts."
 msgstr "您的账户已被暂停,无法编辑动态。"
 
-#: includes/Feed/PostService.php:2498
+#: includes/Feed/PostService.php:2511
 msgid "The time window for editing this post has passed."
 msgstr "此动态的编辑时限已过。"
 
-#: includes/Feed/PostService.php:2631
+#: includes/Feed/PostService.php:2644
 msgid "Only a scheduled post can be rescheduled."
 msgstr "只有定时发布的动态才能重新安排时间。"
 
-#: includes/Feed/PostService.php:2642 includes/Feed/PostService.php:5769
+#: includes/Feed/PostService.php:2655 includes/Feed/PostService.php:5782
 msgid "That is not a valid date and time."
 msgstr "日期和时间无效。"
 
-#: includes/Feed/PostService.php:2767
+#: includes/Feed/PostService.php:2780
 msgid "Only a site admin or a space owner or moderator can change members-only on a post."
 msgstr "只有网站管理员、空间所有者或版主可以更改动态的仅限成员查看设置。"
 
-#: includes/Feed/PostService.php:2934
+#: includes/Feed/PostService.php:2947
 msgid "The post could not be deleted. Try again."
 msgstr "无法删除该动态,请重试。"
 
-#: includes/Feed/PostService.php:4477
+#: includes/Feed/PostService.php:4490
 msgid "Posts in a space cannot be pinned. Use an announcement to feature a post."
 msgstr "空间中的动态无法置顶。如需突出显示动态,请使用公告。"
 
-#: includes/Feed/PostService.php:4487 includes/Feed/PostService.php:4614
-#: includes/Feed/PostService.php:5571
+#: includes/Feed/PostService.php:4500 includes/Feed/PostService.php:4627
+#: includes/Feed/PostService.php:5584
 msgid "You are not the owner of this post."
 msgstr "您不是此文章的所有者。"
 
-#: includes/Feed/PostService.php:4493
+#: includes/Feed/PostService.php:4506
 msgid "Only a published post can be pinned."
 msgstr "只能置顶已发布的动态。"
 
 #. translators: %d: the maximum number of pinned posts allowed in this scope.
-#: includes/Feed/PostService.php:4540
+#: includes/Feed/PostService.php:4553
 #, php-format
 msgid "You have reached the maximum of %d pinned post."
 msgid_plural "You have reached the maximum of %d pinned posts."
 msgstr[0] "您已达到 %d 条置顶动态的上限。"
 
-#: includes/Feed/PostService.php:5656
+#: includes/Feed/PostService.php:5669
 msgid "You do not have permission to moderate this post."
 msgstr "您没有权限管理此动态。"
 
-#: includes/Feed/PostService.php:5736
+#: includes/Feed/PostService.php:5749
 msgid "That poll end time is not a valid date and time."
 msgstr "该投票结束时间不是有效的日期和时间。"
 
-#: includes/Feed/PostService.php:5772
+#: includes/Feed/PostService.php:5785
 msgid "Choose a publish time in the future."
 msgstr "请选择未来的发布时间。"
 
-#: includes/Feed/PostService.php:5778
+#: includes/Feed/PostService.php:5791
 msgid "The announcement must end after it is published."
 msgstr "公告必须在发布之后结束。"
 
-#: includes/Feed/PostService.php:6558
+#: includes/Feed/PostService.php:6571
 msgid "The link redirected somewhere we will not follow."
 msgstr "该链接跳转至我们无法访问的地址。"
 
-#: includes/Feed/PostService.php:6565
+#: includes/Feed/PostService.php:6578
 msgid "The link redirected too many times."
 msgstr "该链接跳转次数过多。"
 
@@ -17279,12 +17279,12 @@ msgid "Stop emails like this"
 msgstr "停止此类邮件"
 
 #. translators: 1: year, 2: site name.
-#: includes/Notifications/EmailSender.php:822
+#: includes/Notifications/EmailSender.php:825
 #, php-format
 msgid "© %1$s %2$s. All rights reserved."
 msgstr "© %1$s %2$s 版权所有。"
 
-#: includes/Notifications/EmailSender.php:964
+#: includes/Notifications/EmailSender.php:981
 #: includes/Notifications/NotificationMessageService.php:1190
 #: includes/Notifications/NotificationMessageService.php:1208
 #: includes/Notifications/NotificationMessageService.php:1317
@@ -20486,7 +20486,7 @@ msgid "No members are online right now."
 msgstr "当前没有在线成员。"
 
 #: includes/Widgets/OnlineMembersWidget.php:145
-#: includes/Widgets/RecentActivityWidget.php:126
+#: includes/Widgets/RecentActivityWidget.php:125
 #: includes/Widgets/TrendingHashtagsWidget.php:100
 msgid "Title:"
 msgstr "标题："
@@ -20504,7 +20504,7 @@ msgid "Displays recent site-wide community activity."
 msgstr "显示全站最近的社区动态。"
 
 #: includes/Widgets/RecentActivityWidget.php:39
-#: includes/Widgets/RecentActivityWidget.php:118
+#: includes/Widgets/RecentActivityWidget.php:117
 msgid "Recent Activity"
 msgstr "最近动态"
 
@@ -20512,12 +20512,12 @@ msgstr "最近动态"
 msgid "No recent activity yet."
 msgstr "暂无最近动态。"
 
-#: includes/Widgets/RecentActivityWidget.php:81
-#: templates/blocks/community-activity.php:141
+#: includes/Widgets/RecentActivityWidget.php:80
+#: templates/blocks/community-activity.php:140
 msgid "posted"
 msgstr "已发布"
 
-#: includes/Widgets/RecentActivityWidget.php:130
+#: includes/Widgets/RecentActivityWidget.php:129
 msgid "Number of items to show:"
 msgstr "显示条目数量："
 
@@ -21051,7 +21051,7 @@ msgid "Public posts from the community will appear here."
 msgstr "社区中的公开动态将显示在这里。"
 
 #. translators: %s: space name.
-#: templates/blocks/community-activity.php:136
+#: templates/blocks/community-activity.php:135
 #, php-format
 msgid "posted in %s"
 msgstr "发布于 %s"
@@ -22731,89 +22731,89 @@ msgstr "阅读更多"
 msgid "Open post by %s"
 msgstr "打开%s的动态"
 
-#: templates/partials/explore-card.php:406
+#: templates/partials/explore-card.php:402
 msgid "The text and any picture stay hidden until you open the post."
 msgstr "在你打开动态之前，文字和图片会保持隐藏。"
 
-#: templates/partials/explore-card.php:407
+#: templates/partials/explore-card.php:403
 #: templates/parts/post-cw-overlay.php:77
 msgid "Show anyway"
 msgstr "仍然显示"
 
-#: templates/partials/explore-card.php:423 templates/partials/post-card.php:857
+#: templates/partials/explore-card.php:429 templates/partials/post-card.php:875
 msgid "This post is for members."
 msgstr "此动态仅限成员查看。"
 
-#: templates/partials/explore-card.php:426
+#: templates/partials/explore-card.php:432
 msgid "Open post"
 msgstr "打开动态"
 
 #. translators: %s: formatted number of votes.
-#: templates/partials/explore-card.php:446
+#: templates/partials/explore-card.php:452
 #, php-format
 msgid "%s vote"
 msgid_plural "%s votes"
 msgstr[0] "%s 票"
 
 #. translators: %s: formatted number of further options.
-#: templates/partials/explore-card.php:447
+#: templates/partials/explore-card.php:453
 #, php-format
 msgid "%s more option"
 msgid_plural "%s more options"
 msgstr[0] "另有 %s 个选项"
 
-#: templates/partials/explore-card.php:454
+#: templates/partials/explore-card.php:460
 msgid "Community poll"
 msgstr "社区投票"
 
-#: templates/partials/explore-card.php:458
+#: templates/partials/explore-card.php:464
 msgid "Vote"
 msgstr "投票"
 
-#: templates/partials/explore-card.php:480 templates/parts/post-body.php:481
+#: templates/partials/explore-card.php:486 templates/parts/post-body.php:481
 msgid "This discussion is no longer available."
 msgstr "此讨论已不可用。"
 
 #. translators: %s: formatted reply count.
-#: templates/partials/explore-card.php:497
+#: templates/partials/explore-card.php:503
 #, php-format
 msgid "%s reply"
 msgid_plural "%s replies"
 msgstr[0] "%s 条回复"
 
-#: templates/partials/explore-card.php:499
+#: templates/partials/explore-card.php:505
 msgid "Open discussion"
 msgstr "打开讨论"
 
-#: templates/partials/explore-card.php:529
+#: templates/partials/explore-card.php:535
 msgid "Read article"
 msgstr "阅读文章"
 
-#: templates/partials/explore-card.php:621
+#: templates/partials/explore-card.php:655
 msgid "View event"
 msgstr "查看活动"
 
-#: templates/partials/explore-card.php:622
+#: templates/partials/explore-card.php:656
 msgid "View job"
 msgstr "查看职位"
 
-#: templates/partials/explore-card.php:623
+#: templates/partials/explore-card.php:657
 msgid "View listing"
 msgstr "查看列表"
 
-#: templates/partials/explore-card.php:624
+#: templates/partials/explore-card.php:658
 msgid "View course"
 msgstr "查看课程"
 
-#: templates/partials/explore-card.php:625
+#: templates/partials/explore-card.php:659
 msgid "View resume"
 msgstr "查看简历"
 
-#: templates/partials/explore-card.php:626
+#: templates/partials/explore-card.php:660
 msgid "View album"
 msgstr "查看相册"
 
-#: templates/partials/explore-card.php:627
+#: templates/partials/explore-card.php:661
 msgid "View badge"
 msgstr "查看徽章"
 
@@ -23013,38 +23013,42 @@ msgid "Section navigation"
 msgstr "版块导航"
 
 #. translators: %s: name of the member who shared the post.
-#: templates/partials/post-card.php:548
+#: templates/partials/post-card.php:555
 #, php-format
 msgid "%s shared a post that is no longer available."
 msgstr "%s分享了一条已不可用的动态。"
 
-#: templates/partials/post-card.php:642
+#: templates/partials/post-card.php:649
 msgid "End"
 msgstr "结束"
 
-#: templates/partials/post-card.php:647
+#: templates/partials/post-card.php:654
 msgid "Dismiss announcement"
 msgstr "关闭公告"
 
-#: templates/partials/post-card.php:655
+#: templates/partials/post-card.php:662
 msgid "Pinned post"
 msgstr "置顶动态"
 
 #. translators: %s: formatted scheduled publish date and time.
-#: templates/partials/post-card.php:767
+#: templates/partials/post-card.php:774
 #, php-format
 msgid "Scheduled for %s"
 msgstr "定时发布于 %s"
 
-#: templates/partials/post-card.php:785
+#: templates/partials/post-card.php:788
+msgid "Not published. This post is a draft you can edit or delete."
+msgstr "未发布。这条动态是草稿，你可以编辑或删除。"
+
+#: templates/partials/post-card.php:803
 msgid "Waiting for a moderator to review this post."
 msgstr "正在等待版主审核此动态。"
 
-#: templates/partials/post-card.php:797
+#: templates/partials/post-card.php:815
 msgid "Under review. Only you can see this post until a moderator has looked at it."
 msgstr "审核中。在版主审核之前,只有你可以看到此动态。"
 
-#: templates/partials/post-card.php:964
+#: templates/partials/post-card.php:982
 #: templates/parts/post-comment-form.php:39
 msgid "Write a comment..."
 msgstr "写下评论……"
