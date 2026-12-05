@@ -35,12 +35,12 @@ Two tiles show **requests today, of 1,000** and **requests in the last 30 days**
 
 | Setting | What it does | Default |
 |---|---|---|
-| **Site daily limit** | The most AI requests the whole site makes in a day. Every request counts, including moderation. At the limit, background AI checks pause until the next day, and an administrator's own clicks still work. | 1,000 |
+| **Site daily limit** | The most AI requests the whole site makes in a day. Every request counts, including moderation. Background checks (AI moderation as content is posted, search indexing and the report review) use at most half of it; the rest is kept for members. When the half is spent, those checks fall back to the built-in checks or wait until the next day, and members' own requests carry on up to the limit. An administrator's own clicks still work at the limit. | 1,000 |
 | **Daily limit per member** | How many Suggested replies, Help me write and AI search requests each member can make a day. The same number, counted separately, is how many of a member's own posts, comments, edits and direct messages AI moderation checks a day, so posting never uses up their writing help. A member over the limit still gets normal keyword search. WordPress administrators are not limited per member. | 50 |
 
 When a member reaches their limit the button says so and shows when it resets, in site time. When fewer than six are left, it shows how many remain.
 
-When a member's content reaches that limit for the day, AI moderation stops checking it: each further item that day is published and reported to your moderators for review, with no AI call. Other members' content is still checked, so one member posting a lot cannot use up the site limit for everyone.
+When a member's content reaches that limit for the day, AI moderation stops checking it and their content gets the site's built-in checks only, exactly as during a provider outage: nothing is published unchecked, and no report is filed because of the limit. Other members' content is still checked, so one member posting a lot cannot use up the site limit for everyone.
 
 ## No AI key needed
 
