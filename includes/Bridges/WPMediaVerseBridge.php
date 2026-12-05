@@ -611,6 +611,31 @@ class WPMediaVerseBridge {
 			return;
 		}
 
+		// One run per gallery at a time: two jobs for the same gallery both read "no post yet"
+		// and each made one. The second waits, then finds the first's post and joins it.
+		global $wpdb;
+		$lock = substr( 'bn_mvs_group_' . $wpdb->prefix . md5( $group ), 0, 64 );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$held = 1 === (int) $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, 10)', $lock ) );
+		try {
+			$this->publish_group_locked( $repo, $group, $user_id );
+		} finally {
+			if ( $held ) {
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+				$wpdb->get_var( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $lock ) );
+			}
+		}
+	}
+
+	/**
+	 * The read-then-create of publish_group_activity(), run under the gallery's lock.
+	 *
+	 * @param object $repo    MediaVerse media repository.
+	 * @param string $group   Gallery key.
+	 * @param int    $user_id Uploader.
+	 * @return void
+	 */
+	private function publish_group_locked( $repo, string $group, int $user_id ): void {
 		$posts   = new PostService();
 		$public  = array();
 		$post_id = 0;
