@@ -43,7 +43,7 @@ foreach ( $pos as $po ) {
 	$tmp    = tempnam( sys_get_temp_dir(), 'bnpo' );
 	$pot    = "{$root}/languages/{$domain}.pot";
 	shell_exec( 'msgmerge --quiet --no-fuzzy-matching --no-wrap -o ' . escapeshellarg( $tmp ) . ' ' . escapeshellarg( $po ) . ' ' . escapeshellarg( $pot ) . ' 2>&1' );
-	$out    = (string) shell_exec( 'msgfmt --statistics -o /dev/null ' . escapeshellarg( $tmp ) . ' 2>&1' );
+	$out = (string) shell_exec( 'msgfmt --statistics -o /dev/null ' . escapeshellarg( $tmp ) . ' 2>&1' );
 	unlink( $tmp );
 	$count  = static function ( string $label ) use ( $out ): int {
 		return preg_match( '/(\d+) ' . $label . '/', $out, $m ) ? (int) $m[1] : 0;
