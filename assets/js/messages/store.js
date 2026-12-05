@@ -331,6 +331,7 @@ function normalizeMedia( msg ) {
 			url: s.url || s.permalink || '',
 			downloadUrl: s.download_url || s.url || s.permalink || '',
 			title: s.title || '',
+			duration: parseInt( s.duration, 10 ) || 0,
 			// The item's own answer when the engine sends one; a just-sent item
 			// otherwise follows the site switch, as its per-item flag is fresh.
 			noDownload: false === s.allow_download || false === messagesStore.state.downloads,
@@ -422,6 +423,109 @@ function buildPlayOverlay() {
 	return span;
 }
 
+/**
+ * A length as a clock (1:42), like MediaRenderer::duration_label().
+ *
+ * @param {number} seconds Length in seconds.
+ * @return {string} '' when unknown.
+ */
+function clockLabel( seconds ) {
+	const s = Math.max( 0, Math.floor( Number( seconds ) || 0 ) );
+	if ( ! s ) {
+		return '';
+	}
+	const h = Math.floor( s / 3600 ), m = Math.floor( ( s % 3600 ) / 60 ), r = s % 60;
+	return ( h ? h + ':' + String( m ).padStart( 2, '0' ) : String( m ) ) + ':' + String( r ).padStart( 2, '0' );
+}
+
+/**
+ * The length badge on a video tile, as MediaRenderer::length_badge() prints it.
+ *
+ * @param {number} seconds Length in seconds.
+ * @return {HTMLElement|null} Badge, or null when the length is unknown.
+ */
+function buildLengthBadge( seconds ) {
+	const label = clockLabel( seconds );
+	if ( ! label ) {
+		return null;
+	}
+	const span = document.createElement( 'span' );
+	span.className = 'bn-media-card__length';
+	span.textContent = label;
+	return span;
+}
+
+/**
+ * An audio clip in a bubble: play button, progress bar and time. Mirrors MediaRenderer::chat_audio()
+ * (templates/parts/dm-message.php) - change the two together; assets/js/media/card-player.js drives both.
+ *
+ * @param {Object} media Normalised media ({ url, noDownload, duration }).
+ * @return {HTMLElement} The row.
+ */
+function buildAudioRow( media ) {
+	const svgNs = 'http://www.w3.org/2000/svg';
+	const icon = ( cls, children ) => {
+		const svg = document.createElementNS( svgNs, 'svg' );
+		svg.setAttribute( 'class', 'bn-icon bn-media-card__icon ' + cls );
+		svg.setAttribute( 'viewBox', '0 0 24 24' );
+		svg.setAttribute( 'fill', 'none' );
+		svg.setAttribute( 'stroke', 'currentColor' );
+		svg.setAttribute( 'stroke-width', '2' );
+		svg.setAttribute( 'stroke-linecap', 'round' );
+		svg.setAttribute( 'stroke-linejoin', 'round' );
+		children.forEach( ( c ) => {
+			const el = document.createElementNS( svgNs, c.tag );
+			Object.keys( c.attrs ).forEach( ( k ) => el.setAttribute( k, c.attrs[ k ] ) );
+			svg.appendChild( el );
+		} );
+		return svg;
+	};
+
+	const row = document.createElement( 'div' );
+	row.className = 'bn-dm-audio';
+	row.setAttribute( 'data-bn-media-card', 'audio' );
+
+	const play = document.createElement( 'button' );
+	play.type = 'button';
+	play.className = 'bn-media-card__play';
+	play.setAttribute( 'data-bn-card-play', '' );
+	play.setAttribute( 'data-label-play', t( 'playAudio', 'Play audio' ) );
+	play.setAttribute( 'data-label-pause', t( 'pauseAudio', 'Pause' ) );
+	play.setAttribute( 'aria-label', t( 'playAudio', 'Play audio' ) );
+	play.appendChild( icon( 'bn-media-card__icon--play', [ { tag: 'path', attrs: { d: 'M6 3 L20 12 L6 21 Z' } } ] ) );
+	play.appendChild( icon( 'bn-media-card__icon--pause', [
+		{ tag: 'rect', attrs: { x: '6', y: '4', width: '4', height: '16', rx: '1' } },
+		{ tag: 'rect', attrs: { x: '14', y: '4', width: '4', height: '16', rx: '1' } },
+	] ) );
+	row.appendChild( play );
+
+	const audio = document.createElement( 'audio' );
+	audio.className = 'bn-media-card__media';
+	audio.preload = 'none';
+	if ( media.noDownload ) { audio.setAttribute( 'controlsList', 'nodownload' ); }
+	audio.src = media.url;
+	row.appendChild( audio );
+
+	const seek = document.createElement( 'input' );
+	seek.type = 'range';
+	seek.className = 'bn-media-card__seek';
+	seek.min = '0';
+	seek.max = '100';
+	seek.step = '0.1';
+	seek.value = '0';
+	seek.disabled = true;
+	seek.setAttribute( 'aria-label', t( 'seek', 'Seek' ) );
+	row.appendChild( seek );
+
+	const label = clockLabel( media.duration );
+	const time = document.createElement( 'span' );
+	time.className = 'bn-media-card__time';
+	time.setAttribute( 'data-length', label );
+	time.textContent = label;
+	row.appendChild( time );
+	return row;
+}
+
 function buildMessageNode( msg, viewer ) {
 	const isMine = parseInt( msg.sender_id, 10 ) === parseInt( viewer, 10 );
 	const body   = msg.body != null ? msg.body : ( msg.content || '' );
@@ -462,6 +566,8 @@ function buildMessageNode( msg, viewer ) {
 				tile.appendChild( poster );
 			}
 			tile.appendChild( buildPlayOverlay() );
+			const badge = buildLengthBadge( media.duration );
+			if ( badge ) { tile.appendChild( badge ); }
 			wrapM.appendChild( tile );
 		} else if ( 'image' === media.type && media.id && ( media.thumbnail || media.url ) ) {
 			// Canonical BN media tile so the shared lightbox
@@ -499,13 +605,7 @@ function buildMessageNode( msg, viewer ) {
 			link.appendChild( img );
 			wrapM.appendChild( link );
 		} else if ( 'audio' === media.type && media.url ) {
-			const audio = document.createElement( 'audio' );
-			audio.className = 'bn-dm-msg__audio';
-			audio.controls = true;
-			audio.preload = 'none';
-			if ( media.noDownload ) { audio.setAttribute( 'controlsList', 'nodownload' ); }
-			audio.src = media.url;
-			wrapM.appendChild( audio );
+			wrapM.appendChild( buildAudioRow( media ) );
 		} else if ( media.url ) {
 			const a = document.createElement( 'a' );
 			a.className = 'bn-dm-msg__file';

@@ -568,6 +568,8 @@ class MessagesData {
 				// per-request cache from building media_share, so this is no extra query.
 				$repo          = \BuddyNext\Media\MediaClient::repo();
 				$media['held'] = $repo && $media['id'] > 0 && 'pending' === (string) $repo->get( $media['id'], 'moderation_status' );
+				// A clip's length for the play badge; the same cached row.
+				$media['duration'] = $repo && $media['id'] > 0 && in_array( $media['type'], array( 'video', 'audio' ), true ) ? (int) $repo->get( $media['id'], 'duration' ) : 0;
 			} elseif ( $attach ) {
 				$media = array(
 					'type'      => 0 === strpos( (string) self::val( $attach, 'mime', '' ), 'image/' ) ? 'image' : 'file',

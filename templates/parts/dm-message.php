@@ -149,6 +149,7 @@ do_action( 'buddynext_part_dm_message_before', $args );
 							<img class="bn-media-tile__img" src="<?php echo esc_url( $bn_m_thumb ); ?>" alt="<?php echo esc_attr( $bn_m_title ); ?>" loading="lazy" decoding="async">
 						<?php endif; ?>
 						<span class="bn-media-tile__play" aria-hidden="true"><?php echo \BuddyNext\Core\IconService::render( 'play', 'bn-media-tile__play-icon' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- IconService::render() returns wp_kses()-sanitized SVG. ?></span>
+						<?php echo \BuddyNext\Media\MediaRenderer::length_badge( (int) ( $media['duration'] ?? 0 ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- MediaRenderer escapes the label. ?>
 						<?php echo $bn_m_held ? \BuddyNext\Media\MediaRenderer::held_label() : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- held_label() escapes its text and returns kses-sanitized SVG. ?>
 					</button>
 				<?php elseif ( 'image' === $bn_m_type && $bn_m_id > 0 && ( '' !== $bn_m_thumb || '' !== $bn_m_url ) ) : ?>
@@ -163,7 +164,7 @@ do_action( 'buddynext_part_dm_message_before', $args );
 						<img class="bn-media-tile__img" src="<?php echo esc_url( '' !== $bn_m_thumb ? $bn_m_thumb : $bn_m_url ); ?>" alt="<?php echo esc_attr( $bn_m_title ); ?>" loading="lazy" decoding="async">
 					</a>
 				<?php elseif ( 'audio' === $bn_m_type && '' !== $bn_m_url ) : ?>
-					<audio class="bn-dm-msg__audio" controls<?php echo \BuddyNext\Media\MediaClient::downloads_allowed( $bn_m_id ) ? '' : ' controlsList="nodownload"'; ?> preload="none" src="<?php echo esc_url( $bn_m_url ); ?>"></audio>
+					<?php echo \BuddyNext\Media\MediaRenderer::chat_audio( $bn_m_url, (int) ( $media['duration'] ?? 0 ), ! \BuddyNext\Media\MediaClient::downloads_allowed( $bn_m_id ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- MediaRenderer escapes every attribute. ?>
 				<?php else : ?>
 					<a class="bn-dm-msg__file" href="<?php echo esc_url( '' !== $bn_m_dl ? $bn_m_dl : $bn_m_url ); ?>" target="_blank" rel="noopener">
 						<?php buddynext_icon( 'paperclip' ); ?>
