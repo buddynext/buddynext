@@ -14,7 +14,7 @@ cd "$(dirname "$0")/.." || exit 1
 
 # file  ceiling-KB  # note (measured gzipped size when the ceiling was set)
 CEILINGS='
-assets/css/bn-base.css   58  # 57.0 KB on 2026-12-03: the shared token layer and every member-facing primitive, loaded once per page; route sheets carry the rest
+assets/css/bn-base.css   60  # 58.4 KB on 2026-12-05 (57.0 KB on 2026-12-03): the shared token layer and every member-facing primitive, loaded once per page; +1.4 KB is 1.3.1 feature CSS (phone search Refine toggle, 40px composer targets, Request to join, shared attached-item card block)
 assets/css/bn-admin.css  49  # 48.9 KB on 2026-12-03: every BuddyNext admin screen shares one sheet, loaded on BuddyNext admin pages only
 assets/css/bn-feed.css   41  # 40.4 KB on 2026-12-05 (37.2 KB on 2026-12-03): the feed, composer and post card, loaded only on routes that render a feed; +3.3 KB is 1.3.1 feature CSS (comment preview, poll/schedule/announcement composer panels, congratulate card, reaction picker), no dead rules among it
 '
