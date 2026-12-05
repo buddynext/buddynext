@@ -50,12 +50,13 @@ $bn_dc_state      = buddynext_service( 'space_members' )->join_state( $bn_dc_spa
 		><?php esc_html_e( 'Log in to join', 'buddynext' ); ?></a>
 
 	<?php elseif ( 'plans' === $bn_dc_state ) : ?>
+		<?php $bn_dc_plans = buddynext_service( 'space_members' )->join_plans( $bn_dc_space, $bn_dc_uid ); ?>
 		<a
-			href="<?php echo esc_url( buddynext_service( 'space_members' )->join_plans_url( $bn_dc_space, $bn_dc_uid ) ); ?>"
+			href="<?php echo esc_url( $bn_dc_plans['url'] ); ?>"
 			class="bn-btn"
 			data-variant="primary"
 			data-size="sm"
-		><?php esc_html_e( 'See plans', 'buddynext' ); ?></a>
+		><?php echo esc_html( $bn_dc_plans['label'] ); ?></a>
 
 	<?php elseif ( 'manage' === $bn_dc_state ) : ?>
 		<a

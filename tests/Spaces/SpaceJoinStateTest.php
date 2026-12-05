@@ -81,4 +81,15 @@ class SpaceJoinStateTest extends \WP_UnitTestCase {
 		add_filter( 'buddynext_space_join_denied_data', static fn( $d ) => $d + array( 'paywall' => array( 'cta_url' => 'https://example.test/plans/' ) ) );
 		$this->assertSame( 'https://example.test/plans/', $members->join_plans_url( $open, $other ) );
 	}
+
+	public function test_the_plans_button_says_what_the_paywall_says_and_defaults_to_see_plans(): void {
+		$owner   = self::factory()->user->create();
+		$other   = self::factory()->user->create();
+		$open    = $this->space( 'open', $owner );
+		$members = new SpaceMemberService();
+
+		$this->assertSame( 'See plans', $members->join_plans( $open, $other )['label'] );
+		add_filter( 'buddynext_space_join_denied_data', static fn( $d ) => $d + array( 'paywall' => array( 'cta_label' => 'Become a patron' ) ) );
+		$this->assertSame( 'Become a patron', $members->join_plans( $open, $other )['label'] );
+	}
 }

@@ -3148,10 +3148,30 @@ class SpaceMemberService {
 	}
 
 	/**
-	 * Where "See plans" goes for a Space a plan keeps this member out of.
+	 * Where "See plans" goes, and what the button says, for a Space a plan keeps this member out of.
 	 *
-	 * Reads the paywall a listener attaches to the join-denial payload (the same `cta_url` the Space page and the
-	 * REST 403 carry); without one, the Space page itself, which carries the paywall.
+	 * Reads the paywall a listener attaches to the join-denial payload (the same `cta_url` and `cta_label` the Space
+	 * page and the REST 403 carry, so the owner's per-Space-then-global button label shows on every plan button);
+	 * without one, the Space page itself, which carries the paywall, and "See plans".
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param array<string, mixed> $space     Space row.
+	 * @param int                  $viewer_id Viewer.
+	 * @return array{url:string,label:string}
+	 */
+	public function join_plans( array $space, int $viewer_id ): array {
+		$data  = (array) apply_filters( 'buddynext_space_join_denied_data', array( 'status' => 403 ), (int) ( $space['id'] ?? 0 ), $viewer_id, $space, 'join' );
+		$url   = (string) ( $data['paywall']['cta_url'] ?? '' );
+		$label = (string) ( $data['paywall']['cta_label'] ?? '' );
+		return array(
+			'url'   => '' !== $url ? $url : (string) \BuddyNext\Core\PageRouter::space_url( (int) ( $space['id'] ?? 0 ) ),
+			'label' => '' !== $label ? $label : __( 'See plans', 'buddynext' ),
+		);
+	}
+
+	/**
+	 * Where "See plans" goes for a Space a plan keeps this member out of.
 	 *
 	 * @since 1.3.1
 	 *
@@ -3160,9 +3180,7 @@ class SpaceMemberService {
 	 * @return string URL.
 	 */
 	public function join_plans_url( array $space, int $viewer_id ): string {
-		$data = (array) apply_filters( 'buddynext_space_join_denied_data', array( 'status' => 403 ), (int) ( $space['id'] ?? 0 ), $viewer_id, $space, 'join' );
-		$url  = (string) ( $data['paywall']['cta_url'] ?? '' );
-		return '' !== $url ? $url : (string) \BuddyNext\Core\PageRouter::space_url( (int) ( $space['id'] ?? 0 ) );
+		return $this->join_plans( $space, $viewer_id )['url'];
 	}
 
 	/**

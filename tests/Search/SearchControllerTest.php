@@ -300,4 +300,48 @@ class SearchControllerTest extends \WP_Test_REST_TestCase {
 
 		remove_filter( 'buddynext_search_item_url', $answer, 10 );
 	}
+
+	/**
+	 * REST /search and /search/suggest run the container's search service, so Pro's semantic override reaches the app.
+	 *
+	 * @return void
+	 */
+	public function test_rest_search_uses_the_container_search_service(): void {
+		$container = \BuddyNext\Core\Container::instance();
+		$original  = $container->get( 'search' );
+		$stub      = new class() extends SearchService {
+			/** @var string[] */
+			public array $calls = array();
+
+			public function search( string $query, string $type = '', int $per_page = 20, int $page = 1, int $viewer_id = 0 ): array {
+				$this->calls[] = 'search';
+				return array( 'items' => array(), 'total' => 777, 'page' => $page, 'per_page' => $per_page );
+			}
+
+			public function grouped_search( string $query, int $viewer_id = 0, int $per_group = 5 ): array {
+				$this->calls[] = 'grouped';
+				return array();
+			}
+		};
+		$container->bind( 'search', static fn() => $stub );
+
+		try {
+			$typed = new WP_REST_Request( 'GET', '/buddynext/v1/search' );
+			$typed->set_param( 'q', 'anything' );
+			$typed->set_param( 'type', 'post' );
+			$this->assertSame( 777, rest_do_request( $typed )->get_data()['total'] );
+
+			$grouped = new WP_REST_Request( 'GET', '/buddynext/v1/search' );
+			$grouped->set_param( 'q', 'anything' );
+			rest_do_request( $grouped );
+
+			$suggest = new WP_REST_Request( 'GET', '/buddynext/v1/search/suggest' );
+			$suggest->set_param( 'q', 'anything' );
+			rest_do_request( $suggest );
+
+			$this->assertSame( array( 'search', 'grouped', 'grouped' ), $stub->calls );
+		} finally {
+			$container->bind( 'search', static fn() => $original );
+		}
+	}
 }

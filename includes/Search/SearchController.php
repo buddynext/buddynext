@@ -18,7 +18,6 @@ declare( strict_types=1 );
 namespace BuddyNext\Search;
 
 use BuddyNext\Profile\MemberDirectoryService;
-use BuddyNext\Search\SearchService;
 use WP_Error;
 use WP_REST_Request;
 use WP_REST_Response;
@@ -267,7 +266,7 @@ class SearchController extends \BuddyNext\REST\BaseRestController {
 
 		$per_group = (int) ( $request->get_param( 'per_group' ) ?? 5 );
 		$viewer_id = get_current_user_id();
-		$groups    = ( new SearchService() )->grouped_search( $query, $viewer_id, $per_group );
+		$groups    = buddynext_service( 'search' )->grouped_search( $query, $viewer_id, $per_group );
 
 		return new WP_REST_Response(
 			array(
@@ -301,7 +300,8 @@ class SearchController extends \BuddyNext\REST\BaseRestController {
 
 		$type      = (string) ( $request->get_param( 'type' ) ?? '' );
 		$viewer_id = get_current_user_id();
-		$service   = new SearchService();
+		// The container service, so Pro's semantic override reaches REST and the app as it does the results page.
+		$service = buddynext_service( 'search' );
 
 		// Collect any advanced member-filter params passed by the client and
 		// inject them into the buddynext_search_query_args seam for the duration

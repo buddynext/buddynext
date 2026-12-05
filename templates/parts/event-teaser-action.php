@@ -27,8 +27,11 @@ if ( 'plans' === $bn_et_state ) {
 	// A plan is what stops this member: the plans page, or the Space's own paywall. Nothing is charged from the feed.
 	$bn_et_href = (string) ( $bn_et_teaser['join']['url'] ?? '' );
 	if ( '' !== $bn_et_href ) {
+		// The button says what the owner set (per Space, then site-wide), the same label every plan button reads.
+		$bn_et_plan_space = $bn_et_sid > 0 ? buddynext_service( 'spaces' )->get( $bn_et_sid ) : null;
+		$bn_et_label      = is_array( $bn_et_plan_space ) ? buddynext_service( 'space_members' )->join_plans( $bn_et_plan_space, $bn_et_uid )['label'] : __( 'See plans', 'buddynext' );
 		?>
-		<a class="bn-btn" data-variant="primary" data-size="sm" href="<?php echo esc_url( $bn_et_href ); ?>"><?php esc_html_e( 'See plans', 'buddynext' ); ?></a>
+		<a class="bn-btn" data-variant="primary" data-size="sm" href="<?php echo esc_url( $bn_et_href ); ?>"><?php echo esc_html( $bn_et_label ); ?></a>
 		<?php
 	}
 	return;
