@@ -125,6 +125,7 @@ New attached-item feed cards with a comment preview and Congratulate, boxed poll
 * Improve  - A video with no preview picture is a compact play row, like audio, and a video with a real poster keeps the 16:9 card.
 * Improve  - Profile and Space Media tiles show a 44px play circle and the length on video and play audio in the tile with a progress line, and chat audio plays in a row in the bubble while chat video opens the private viewer.
 * Fix      - An open Space that needs a paid plan offers See plans to a signed-in member who does not have the plan, on the directory, the Space and its event teasers.
+* Fix      - The page of an open Space that needs a paid plan shows one card naming the plan, to guests and non-members alike, instead of a private-space card under the paywall.
 * Fix      - A post can no longer be scheduled for a time that has passed, and an announcement can no longer end before it starts.
 * Fix      - The lightbox header leaves a gap between the author's avatar and name.
 * Fix      - The Comment button no longer jumps the page: a post with no comments opens straight to the box without a placeholder, and the box takes focus without scrolling a tall card.
@@ -151,7 +152,6 @@ New attached-item feed cards with a comment preview and Congratulate, boxed poll
 * Fix      - Admin Spaces keeps the chosen sort across paging and search.
 * Fix      - Like and Love reaction icons load in the app and in the who-reacted list, which read icon files that did not exist.
 * Fix      - A video uploaded in a chat, an edited post or an album keeps its real poster, like the composer's.
-* Fix      - On a phone, a message in a conversation shows its Reply, React, Unsend and Delete buttons only after you tap it, instead of four buttons under every bubble.
 * Security - Hardened member visibility, report, repost and suspension checks across every screen, REST route and integration.
 * Dev      - Abilities register through one registry on buddynext_register_abilities, and the 28 permission-only abilities that did nothing are gone.
 * Dev      - New buddynext_space_albums_delete job, Handle::reindex_on_identity_change() and the buddynext_space_delete_chunk_cards action; discovery_exclude_sql() is deprecated.

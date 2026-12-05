@@ -35,6 +35,47 @@ class SpaceContentGateSeamTest extends \WP_UnitTestCase {
 		$this->assertSame( array( array( 42, $viewer ) ), $seen );
 	}
 
+	private function gate_html( array $args ): string {
+		ob_start();
+		buddynext_get_template( 'partials/space-content-gate.php', $args );
+		return (string) ob_get_clean();
+	}
+
+	public function test_a_plan_gated_open_space_shows_one_card_and_no_private_wording_to_a_guest(): void {
+		add_filter( 'buddynext_space_gate_plan_name', static fn() => 'Studio Plan' );
+		wp_set_current_user( 0 );
+		$space = array( 'id' => 42, 'type' => 'open' );
+
+		// On the Space page the paywall is the one card; the gate prints nothing of its own.
+		$page = $this->gate_html( array( 'space_id' => 42, 'gate_space' => $space, 'gate_paywalled' => true ) );
+		$this->assertStringNotContainsString( 'bn-sh-gate', $page );
+		$this->assertStringNotContainsString( 'private space', $page );
+
+		// Without the paywall (the public feed entry) the one card names the plan, not "private".
+		$feed = $this->gate_html( array( 'space_id' => 42, 'gate_space' => $space ) );
+		$this->assertSame( 1, substr_count( $feed, 'class="bn-card bn-sh-gate"' ) );
+		$this->assertStringContainsString( 'Studio Plan', $feed );
+		$this->assertStringNotContainsString( 'private space', $feed );
+	}
+
+	public function test_a_private_space_keeps_its_private_copy_even_when_a_plan_is_named(): void {
+		add_filter( 'buddynext_space_gate_plan_name', static fn() => 'Studio Plan' );
+		wp_set_current_user( 0 );
+
+		$html = $this->gate_html( array( 'space_id' => 7, 'gate_space' => array( 'id' => 7, 'type' => 'private' ), 'gate_paywalled' => true ) );
+
+		$this->assertSame( 1, substr_count( $html, 'class="bn-card bn-sh-gate"' ) );
+		$this->assertStringContainsString( 'This is a private space', $html );
+		$this->assertStringNotContainsString( 'Studio Plan', $html );
+	}
+
+	public function test_an_open_space_with_no_plan_gate_keeps_the_generic_copy(): void {
+		wp_set_current_user( 0 );
+		$html = $this->gate_html( array( 'space_id' => 7, 'gate_space' => array( 'id' => 7, 'type' => 'open' ), 'gate_paywalled' => true ) );
+
+		$this->assertStringContainsString( 'This is a private space', $html );
+	}
+
 	public function test_an_explore_teaser_card_shows_the_time_beside_the_date_and_nothing_else_of_the_event(): void {
 		$post = array(
 			'id'        => 9,

@@ -277,31 +277,18 @@ if ( ! $bn_active_renderable ) {
 			// string is its private vocabulary, and Free has no business parsing
 			// "tier:pro" into a plan name. Pro answers; Free degrades to the generic
 			// line when it is absent.
-			$bn_gate_plan = '';
-			if ( null !== $bn_member_role_now ) {
-				/**
-				 * Name the plan a gated space requires, for the gate card's copy.
-				 *
-				 * @since 1.1.6
-				 *
-				 * @param string $name  Plan name, '' when unknown or not gated by a plan.
-				 * @param array  $space The space row.
-				 * @param int    $user  Viewing member.
-				 */
-				$bn_gate_plan = (string) apply_filters( 'buddynext_space_gate_plan_name', '', $bn_space_row, $current_user_id );
-			}
-			$bn_gate_is_plan = '' !== $bn_gate_plan;
-			?>
-			<?php
+			// The partial asks Pro for the plan name itself; this page carries the plan paywall under the hero,
+			// so an open plan-gated Space shows that one card (no private-space card beside it).
 			// Shared with SpaceNav::render_feed()'s gated branch, so the space-home
 			// tab body and the public feed entry render the identical gate card.
 			buddynext_get_template(
 				'partials/space-content-gate.php',
 				array(
-					'gate_is_plan' => $bn_gate_is_plan,
-					'gate_plan'    => $bn_gate_plan,
-					'is_invited'   => $is_invited,
-					'space_id'     => (int) $space_id,
+					'gate_space'     => $bn_space_row,
+					'gate_is_member' => null !== $bn_member_role_now,
+					'gate_paywalled' => true,
+					'is_invited'     => $is_invited,
+					'space_id'       => (int) $space_id,
 				)
 			);
 			// The gate card is purely informational: the space hero (always rendered
