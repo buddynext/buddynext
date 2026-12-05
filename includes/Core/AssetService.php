@@ -1582,7 +1582,6 @@ class AssetService {
 					/* translators: %d: number of members. */
 					'membersCount'                    => __( '%d members', 'buddynext' ),
 					'paywallMembersOnly'              => __( 'This space is available to members only.', 'buddynext' ),
-					'paywallBecomeMember'             => __( 'Become a Member', 'buddynext' ),
 					'paywallNotConfigured'            => __( 'Membership purchase is not configured yet. Please check back soon.', 'buddynext' ),
 					'couldNotJoin'                    => __( 'Could not join this space.', 'buddynext' ),
 					// Invite-link panel (space settings).

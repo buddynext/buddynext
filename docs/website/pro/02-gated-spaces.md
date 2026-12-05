@@ -2,7 +2,7 @@
 
 A gated space is a space only members on a particular plan can join. When someone without the right membership tries to enter, BuddyNext shows a paywall - a friendly upgrade prompt with your call to action - instead of letting them in.
 
-![A gated space as a member without the plan sees it: the space header, then "This space is available to members only" with the plan it needs and a Become a Member button](../images/space-gated.webp)
+![A gated space as a member without the plan sees it: the space header, then "This space is available to members only" with the plan it needs and a See plans button](../images/space-gated.webp)
 
 ![The Monetization > Paywall tab where the upgrade prompt for gated spaces is configured](../images/admin-paywall.webp)
 
@@ -50,7 +50,7 @@ A space that needs a plan keeps its content and its member list to people the pl
 
 - **Member list.** The space's member list (the Members page, the app and the leaderboard) is shown only to people who may read the space. A guest or a member without the plan gets a "not allowed" answer.
 - **Feeds.** Posts from a gated space do not appear in the site-wide activity feed, Explore or the hashtag feeds for people who have not joined it. A member who joined it and still holds the plan sees them in their own feed. If the plan lapses, the member stays on the member list but the space's posts leave their feed and the space page shows the paywall, until they renew. New posts in the space do not notify them either.
-- **Events (with Eventonomy 2.0).** An event open only to the space's members shows a preview to someone without the plan. The preview uses the space's own wording: "This event is for (space name) members", your paywall description, and your paywall button. With no CTA URL set, the button is **See membership plans** when the site can sell a plan, and there is no button when it cannot. A member whose plan lapsed sees "Your membership has ended" with **Renew membership**. A secret space shows no preview.
+- **Events (with Eventonomy 2.0).** An event open only to the space's members shows a preview to someone without the plan. The preview uses the space's own wording: "This event is for (space name) members", your paywall description, and your paywall button. With no CTA URL set, the button is **See plans** when the site can sell a plan, and there is no button when it cannot. A member whose plan lapsed sees "Your membership has ended" with **Renew membership**. A secret space shows no preview.
 - **The way back.** A member who goes from the space or an event to buy a plan gets a **Continue where you left off** button on the purchase confirmation, which returns them to that page.
 - **Search.** A member who holds the plan but has not joined still finds the space's posts through search.
 
@@ -83,7 +83,7 @@ These apply to every gated space unless a space overrides them.
 | Setting | What it does | Default |
 |---|---|---|
 | CTA URL | Where the upgrade button points: your own pricing page, a WooCommerce product, or any checkout URL. Leave blank to link the plan that opens the space or the membership pricing page, or no button at all when nothing that opens it is on sale. | (empty) |
-| Button label | The text on the upgrade button. | Become a Member |
+| Button label | The text on the upgrade button. | See plans |
 | Description | The copy shown under the paywall heading. | (empty) |
 | Show annual savings badge | Shows members how much they save by paying annually, on the pricing page. | On |
 

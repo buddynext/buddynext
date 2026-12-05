@@ -2,7 +2,7 @@
 
 Content Protection locks individual community posts, and sections inside any page, behind membership. Non-members see a short teaser and a friendly locked card inviting them to join; members with the right plan see the full content.
 
-![A gated space as a member without the plan sees it: the space header, then "This space is available to members only" with the plan it needs and a Become a Member button](../images/space-gated.webp)
+![A gated space as a member without the plan sees it: the space header, then "This space is available to members only" with the plan it needs and a See plans button](../images/space-gated.webp)
 
 ![The Paywall tab configuring the upgrade prompt shown on protected content](../images/admin-paywall.webp)
 
@@ -73,7 +73,7 @@ The locked card non-members see has a heading, a short note, and a call-to-actio
 | Setting | What it controls | Default |
 |---|---|---|
 | Call-to-action URL | Where the locked card's button sends non-members to upgrade. Shared with the space paywall. | The membership pricing page (`/membership-plans/` by default) |
-| Call-to-action label | The text on the locked card's button. Shared with the space paywall. | "Become a Member" |
+| Call-to-action label | The text on the locked card's button. Shared with the space paywall. | "See plans" |
 
 The locked card reads "Members only" with the note "This content is available to members." followed by "Upgrade your plan to keep reading." for a logged-in member or "Join to keep reading." for a visitor; with nothing to buy it stops after the first sentence. A locked community post shows its own join prompt: its button always reads "Become a member" and goes to the same URL, and it is hidden when no plan that unlocks the content is on sale.
 

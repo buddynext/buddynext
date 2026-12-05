@@ -503,7 +503,7 @@ function surfacePaywall( btn, spaceId, data ) {
 		body.appendChild( p );
 	}
 
-	var label = ( paywall && paywall.cta_label ) ? paywall.cta_label : t( 'paywallBecomeMember', 'Become a Member' );
+	var label = ( paywall && paywall.cta_label ) ? paywall.cta_label : t( 'seePlans', 'See plans' );
 
 	if ( paywall && paywall.cta_url ) {
 		var a = document.createElement( 'a' );
