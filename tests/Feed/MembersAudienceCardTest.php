@@ -137,6 +137,7 @@ class MembersAudienceCardTest extends \WP_UnitTestCase {
 		$this->assertSame( 404, ( new PostService() )->visibility_error( $id, $pending )->get_error_data()['status'] );
 		$this->assertSame( array(), ( new PostService() )->filter_visible( array( $id ), $pending ) );
 		delete_user_meta( $pending, 'bn_pending_approval' );
+		do_action( 'buddynext_member_approved', $pending );
 		$this->assertTrue( \BuddyNext\Auth\MemberHold::is_active_member( $pending ), 'Approved: an active member again.' );
 	}
 
@@ -218,30 +219,91 @@ class MembersAudienceCardTest extends \WP_UnitTestCase {
 	}
 
 	/**
-	 * A row stored with an invalid privacy (strict SQL mode off) is repaired to 'members' by the
-	 * v81 step, a public row is left alone, and a second pass changes nothing.
+	 * Blank a row's privacy the way non-strict SQL mode did (ENUM index 0).
 	 */
-	public function test_the_upgrade_step_repairs_an_invalid_privacy_row_to_members(): void {
+	private function blank_privacy( int $id ): void {
 		global $wpdb;
-		$t      = $wpdb->prefix . 'bn_posts';
-		$bad    = $this->card( 7020, true );
-		$public = $this->card( 7021, false );
-		$mode   = (string) $wpdb->get_var( 'SELECT @@SESSION.sql_mode' );
+		$t    = $wpdb->prefix . 'bn_posts';
+		$mode = (string) $wpdb->get_var( 'SELECT @@SESSION.sql_mode' );
 		$wpdb->query( "SET SESSION sql_mode = ''" );
-		$wpdb->query( $wpdb->prepare( "UPDATE {$t} SET privacy = '' WHERE id = %d", $bad ) );
+		$wpdb->query( $wpdb->prepare( "UPDATE {$t} SET privacy = '' WHERE id = %d", $id ) );
 		$wpdb->query( $wpdb->prepare( 'SET SESSION sql_mode = %s', $mode ) );
-		$this->assertSame( '0', (string) $wpdb->get_var( $wpdb->prepare( "SELECT privacy + 0 FROM {$t} WHERE id = %d", $bad ) ), 'Precondition: the row is invalid.' );
+		$this->assertSame( '0', (string) $wpdb->get_var( $wpdb->prepare( "SELECT privacy + 0 FROM {$t} WHERE id = %d", $id ) ), 'Precondition: the row is invalid.' );
+	}
+
+	private function privacy_of( int $id ): string {
+		global $wpdb;
+		return (string) $wpdb->get_var( $wpdb->prepare( "SELECT privacy FROM {$wpdb->prefix}bn_posts WHERE id = %d", $id ) );
+	}
+
+	/**
+	 * The v81 step: a blank event card becomes 'members', any other blank row (a text post) becomes
+	 * 'private' and is never widened, a public row is left alone, and a second pass changes nothing.
+	 */
+	public function test_the_upgrade_step_repairs_blank_rows_without_widening_them(): void {
+		$event  = $this->card( 7020, true );
+		$public = $this->card( 7021, false );
+		$text   = (int) ( new PostService() )->create( $this->author, array( 'content' => 'only me, blanked by an import', 'privacy' => 'private' ) );
+		$this->blank_privacy( $event );
+		$this->blank_privacy( $text );
 
 		$run = new \ReflectionMethod( Installer::class, 'maybe_migrate_members_cards' );
 		$run->setAccessible( true );
 		$run->invoke( null, 80 );
 
-		$this->assertSame( 'members', (string) $wpdb->get_var( $wpdb->prepare( "SELECT privacy FROM {$t} WHERE id = %d", $bad ) ) );
-		$this->assertSame( 'public', (string) $wpdb->get_var( $wpdb->prepare( "SELECT privacy FROM {$t} WHERE id = %d", $public ) ), 'A public card is unaffected.' );
+		$this->assertSame( 'members', $this->privacy_of( $event ), 'A blank event card is a members card.' );
+		$this->assertSame( 'private', $this->privacy_of( $text ), 'A blank text post is never widened to members.' );
+		$this->assertSame( 'public', $this->privacy_of( $public ), 'A public card is unaffected.' );
 		$run->invoke( null, 80 );
-		$this->assertSame( 'members', (string) $wpdb->get_var( $wpdb->prepare( "SELECT privacy FROM {$t} WHERE id = %d", $bad ) ), 'Idempotent.' );
+		$this->assertSame( 'members', $this->privacy_of( $event ), 'Idempotent.' );
+		$this->assertSame( 'private', $this->privacy_of( $text ), 'Idempotent.' );
+		$this->assertSame( 'public', $this->privacy_of( $public ) );
 		wp_cache_flush();
-		$this->assertSame( 404, $this->rest_status( 0, '/buddynext/v1/posts/' . $bad ), 'A guest gets 404.' );
-		$this->assertSame( 200, $this->rest_status( $this->member, '/buddynext/v1/posts/' . $bad ), 'An active member reads it.' );
+		$this->assertSame( 404, $this->rest_status( 0, '/buddynext/v1/posts/' . $event ), 'A guest gets 404.' );
+		$this->assertSame( 200, $this->rest_status( $this->member, '/buddynext/v1/posts/' . $event ), 'An active member reads the event card.' );
+		$this->assertNotSame( 200, $this->rest_status( $this->member, '/buddynext/v1/posts/' . $text ), 'A member does not read the blanked text post.' );
+		$this->assertSame( 200, $this->rest_status( $this->author, '/buddynext/v1/posts/' . $text ), 'Its author still does.' );
+	}
+
+	/**
+	 * An author PATCH that re-sends a members card's own audience keeps it; an explicit other audience still applies.
+	 */
+	public function test_an_author_update_resending_members_keeps_the_members_audience(): void {
+		$id      = $this->card( 7050, true );
+		$service = new PostService();
+		$result  = $service->update( $id, $this->author, array( 'privacy' => 'members' ) );
+		$this->assertTrue( true === $result, is_wp_error( $result ) ? $result->get_error_code() : '' );
+		$this->assertSame( 'members', $this->privacy_of( $id ), 'Re-sent members stays members.' );
+		$service->update( $id, $this->author, array( 'privacy' => 'private' ) );
+		$this->assertSame( 'private', $this->privacy_of( $id ), 'An explicit different audience applies.' );
+	}
+
+	/**
+	 * Active-member answers are remembered per request and forgotten when a suspension or approval changes.
+	 */
+	public function test_active_member_answer_is_remembered_until_a_suspension_changes_it(): void {
+		$calls = 0;
+		$count = static function ( $h ) use ( &$calls ) {
+			++$calls;
+			return $h;
+		};
+		add_filter( 'buddynext_member_hold', $count );
+		$this->assertTrue( \BuddyNext\Auth\MemberHold::is_active_member( $this->member ) );
+		$this->assertTrue( \BuddyNext\Auth\MemberHold::is_active_member( $this->member ) );
+		$this->assertSame( 1, $calls, 'The hold filter ran once for two asks.' );
+		remove_filter( 'buddynext_member_hold', $count );
+		buddynext_service( 'moderation' )->suspend_user( $this->member, self::factory()->user->create( array( 'role' => 'administrator' ) ), 'test' );
+		$this->assertFalse( \BuddyNext\Auth\MemberHold::is_active_member( $this->member ), 'A suspension in the same request is seen.' );
+	}
+
+	/**
+	 * The Congratulate prefill has no dangling comma when the author cannot be read.
+	 */
+	public function test_congratulate_prefill_without_an_author_has_no_name_slot(): void {
+		$m = new \ReflectionMethod( IntegrationActivity::class, 'congratulate_state' );
+		$m->setAccessible( true );
+		$this->assertSame( 'Congratulations! 🎉', $m->invoke( null, array( 'id' => 1, 'user_id' => 0 ), $this->member )['prefill'] );
+		$named = self::factory()->user->create( array( 'display_name' => 'Asha Rao' ) );
+		$this->assertSame( 'Congratulations, Asha! 🎉', $m->invoke( null, array( 'id' => 1, 'user_id' => $named ), $this->member )['prefill'] );
 	}
 }

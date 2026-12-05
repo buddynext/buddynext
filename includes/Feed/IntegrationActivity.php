@@ -1198,16 +1198,20 @@ class IntegrationActivity {
 				$flagged[ $type ] = true;
 			}
 		}
-		$ids = array();
+		$ids     = array();
+		$authors = array();
 		foreach ( $items as $item ) {
 			$id = (int) ( $item['id'] ?? 0 );
 			if ( $id > 0 && isset( $flagged[ (string) ( $item['type'] ?? '' ) ] ) && (int) ( $item['user_id'] ?? 0 ) !== $viewer ) {
-				$ids[ $id ] = $id;
+				$ids[ $id ]                        = $id;
+				$authors[ (int) $item['user_id'] ] = true;
 			}
 		}
 		if ( array() === $ids ) {
 			return;
 		}
+		// One query for the page's authors, so the prefill's get_userdata() per card is a cache hit.
+		cache_users( array_keys( $authors ) );
 		global $wpdb;
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- the IN list is built from %d placeholders.
 		$done = $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT object_id FROM {$wpdb->prefix}bn_comments WHERE user_id = %d AND object_type = 'post' AND object_id IN ( " . implode( ', ', array_fill( 0, count( $ids ), '%d' ) ) . ' ) AND is_deleted = 0', $viewer, ...array_values( $ids ) ) );
@@ -1244,7 +1248,7 @@ class IntegrationActivity {
 			'allowed' => $viewer > 0 && $viewer !== $author && \BuddyNext\Comments\CommentService::viewer_can_comment( $item, $viewer ),
 			'done'    => ! empty( self::$viewer_commented[ $post_id ] ),
 			/* translators: %s: the first name of the member being congratulated. */
-			'prefill' => sprintf( __( 'Congratulations, %s! 🎉', 'buddynext' ), $name ),
+			'prefill' => '' !== $name ? sprintf( __( 'Congratulations, %s! 🎉', 'buddynext' ), $name ) : __( 'Congratulations! 🎉', 'buddynext' ),
 		);
 	}
 

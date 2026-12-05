@@ -298,7 +298,7 @@ class PostService {
 	/**
 	 * Cache group for post data.
 	 */
-	private const CACHE_GROUP = 'buddynext_posts';
+	public const CACHE_GROUP = 'buddynext_posts';
 
 	/**
 	 * Cache TTL in seconds (10 minutes).
@@ -2691,12 +2691,18 @@ class PostService {
 
 		// The audience is the author's choice: an edit by anyone else never
 		// widens (or narrows) who can see the post.
-		if ( isset( $data['privacy'] ) && (int) ( $this->get( $post_id )['user_id'] ?? 0 ) === $user_id ) {
-			$fields['privacy'] = self::normalize_privacy( (string) $data['privacy'] );
-			if ( is_wp_error( $fields['privacy'] ) ) {
-				return $fields['privacy'];
+		$stored_post = isset( $data['privacy'] ) ? $this->get( $post_id ) : null;
+		if ( $stored_post && (int) ( $stored_post['user_id'] ?? 0 ) === $user_id ) {
+			// A members card re-sending its own audience (or none) keeps it: normalize_privacy()
+			// would turn that 'members' into the composer's public.
+			$keeps_members = 'members' === ( $stored_post['privacy'] ?? '' ) && in_array( (string) $data['privacy'], array( 'members', '' ), true );
+			if ( ! $keeps_members ) {
+				$fields['privacy'] = self::normalize_privacy( (string) $data['privacy'] );
+				if ( is_wp_error( $fields['privacy'] ) ) {
+					return $fields['privacy'];
+				}
+				$formats[] = '%s';
 			}
-			$formats[] = '%s';
 		}
 		if ( array_key_exists( 'content_warning', $data ) ) {
 			$fields['content_warning'] = ! empty( $data['content_warning'] ) ? 1 : 0;

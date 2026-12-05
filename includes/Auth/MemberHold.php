@@ -35,12 +35,32 @@ use BuddyNext\Contracts\ListenerInterface;
 final class MemberHold implements ListenerInterface {
 
 	/**
+	 * Active-member answers for this request, by user id.
+	 *
+	 * @var array<int,bool>
+	 */
+	private static array $active_memo = array();
+
+	/**
 	 * Hook the web gate.
 	 *
 	 * @return void
 	 */
 	public function register(): void {
 		add_action( 'template_redirect', array( $this, 'maybe_redirect' ), 8 );
+		// A suspension or an approval changes the answer within the same request.
+		foreach ( array( 'buddynext_user_suspended', 'buddynext_member_suspended', 'buddynext_user_unsuspended', 'buddynext_member_approved' ) as $hook ) {
+			add_action( $hook, array( self::class, 'forget_active' ) );
+		}
+	}
+
+	/**
+	 * Drop the remembered active-member answers.
+	 *
+	 * @return void
+	 */
+	public static function forget_active(): void {
+		self::$active_memo = array();
 	}
 
 	/**
@@ -98,7 +118,8 @@ final class MemberHold implements ListenerInterface {
 	 * @return bool
 	 */
 	public static function is_active_member( int $user_id ): bool {
-		return $user_id > 0
+		// Asked several times per feed request and runs the buddynext_member_hold filter, so remembered per request.
+		return self::$active_memo[ $user_id ] ??= $user_id > 0
 			&& null === self::get( $user_id )
 			// An account still awaiting approval (or held by a plugin's own hold meta) is not a member yet.
 			&& ! ApprovalGuard::is_held( $user_id )

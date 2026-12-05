@@ -527,8 +527,8 @@ class Installer {
 	 *      Also one ENUM value appended last ('members', signed-in members only) on
 	 *      bn_search_index.visibility and bn_posts.privacy: dbDelta widens each in place
 	 *      (metadata-only), existing rows keep their value.
-	 * 81 - bn_posts rows stored with an invalid privacy ('', ENUM index 0) move to 'members'
-	 *      (maybe_migrate_members_cards).
+	 * 81 - bn_posts rows stored with an invalid privacy ('', ENUM index 0): event cards move to 'members',
+	 *      every other one to 'private' (maybe_migrate_members_cards).
 	 */
 	private const SCHEMA_VERSION = 81;
 
@@ -1778,11 +1778,13 @@ class Installer {
 	 *
 	 * A members-only event card was once published with an argument PostService did not take, and
 	 * on a site with strict SQL mode off MySQL stored privacy '' (ENUM index 0) instead of
-	 * refusing it. Such a row matches no audience clause and no gate names it. Every such row is
-	 * an Eventonomy members-level event card or a row nothing can prove public, so each becomes
-	 * 'members': the narrowest audience that still lets an active member read it, and a guest
-	 * never gets it. Keyset chunks of 500 by primary key, and a repaired row no longer matches, so
-	 * a second pass changes nothing. Logs the count.
+	 * refusing it. Such a row matches no audience clause, so only its author could see it. Only
+	 * integration cards of type 'event' carrying an event_id in link_meta were written by that bug,
+	 * so only those become 'members'. Any other blank row (an import, an older writer) has an
+	 * unknown intended audience and goes to 'private', the safest one: still only its author sees
+	 * it, as before. Search needs no re-index: both '' and 'members' (and 'private') index as
+	 * non-public. Keyset chunks of 500 by primary key, and a repaired row no longer matches, so a
+	 * second pass changes nothing. Logs the counts.
 	 *
 	 * @since 1.3.1
 	 *
@@ -1795,22 +1797,33 @@ class Installer {
 		}
 		global $wpdb;
 		$table = $wpdb->prefix . 'bn_posts';
-		$after = 0;
-		$fixed = 0;
-		do {
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table is the site prefix.
-			$ids = (array) $wpdb->get_col( $wpdb->prepare( "SELECT id FROM {$table} WHERE id > %d AND privacy + 0 = 0 ORDER BY id ASC LIMIT 500", $after ) );
-			if ( ! $ids ) {
-				break;
-			}
-			$after = (int) end( $ids );
-			$in    = implode( ',', array_map( 'intval', $ids ) );
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- ids are cast to int.
-			$fixed += (int) $wpdb->query( "UPDATE {$table} SET privacy = 'members', updated_at = UTC_TIMESTAMP() WHERE id IN ({$in}) AND privacy + 0 = 0" );
-			$batch  = count( $ids );
-		} while ( 500 === $batch );
-		if ( $fixed > 0 ) {
-			error_log( sprintf( 'BuddyNext 1.3.1 upgrade: %d bn_posts rows with an invalid privacy moved to members.', $fixed ) ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
+		// Event cards first, so the catch-all pass below only sees what is left.
+		$event_card = "type = 'event' AND link_meta IS NOT NULL AND JSON_VALID( link_meta ) AND JSON_EXTRACT( link_meta, '$.event_id' ) IS NOT NULL";
+		$moved      = array();
+		foreach ( array(
+			'members' => $event_card,
+			'private' => '1 = 1',
+		) as $to => $scope ) {
+			$after        = 0;
+			$moved[ $to ] = 0;
+			do {
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table is the site prefix, $scope is a fixed fragment above.
+				$ids = (array) $wpdb->get_col( $wpdb->prepare( "SELECT id FROM {$table} WHERE id > %d AND privacy + 0 = 0 AND {$scope} ORDER BY id ASC LIMIT 500", $after ) );
+				if ( ! $ids ) {
+					break;
+				}
+				$after = (int) end( $ids );
+				$in    = implode( ',', array_map( 'intval', $ids ) );
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- ids are cast to int, $to is a fixed literal.
+				$moved[ $to ] += (int) $wpdb->query( "UPDATE {$table} SET privacy = '{$to}', updated_at = UTC_TIMESTAMP() WHERE id IN ({$in}) AND privacy + 0 = 0" );
+				foreach ( $ids as $id ) {
+					wp_cache_delete( 'post_' . (int) $id, \BuddyNext\Feed\PostService::CACHE_GROUP );
+				}
+				$batch = count( $ids );
+			} while ( 500 === $batch );
+		}
+		if ( array_sum( $moved ) > 0 ) {
+			error_log( sprintf( 'BuddyNext 1.3.1 upgrade: bn_posts rows with an invalid privacy repaired: %d event cards to members, %d others to private.', $moved['members'], $moved['private'] ) ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
 		}
 	}
 

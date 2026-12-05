@@ -85,6 +85,10 @@ final class StateReset implements BeforeTestHook {
 		\BuddyNext\Feed\ArticleProvider::class            => array(
 			'resolved' => array(),
 		),
+		// Active-member answers are remembered for one request.
+		\BuddyNext\Auth\MemberHold::class               => array(
+			'active_memo' => array(),
+		),
 		\BuddyNext\Moderation\SafeguardService::class     => array(
 			'bulk_depth' => 0,
 		),
