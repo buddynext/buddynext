@@ -7,6 +7,11 @@
  * as translated (multi-line msgstr and plural forms included); fuzzy is not
  * translated because gettext does not use it.
  *
+ * Each .po is measured AFTER an in-memory-equivalent msgmerge against the current
+ * .pot (a temp file, the shipped .po is never written), the same merge bin/i18n.sh
+ * runs. Counting the .po as it stands let a catalogue that was never merged report
+ * 100% while every string added since was missing.
+ *
  * The floor lives in .i18n-coverage.json ({"floor_percent": 100}). Lower it only
  * on purpose, in the commit that explains why.
  *
@@ -35,7 +40,11 @@ $failed = false;
 echo "==> i18n coverage ({$domain}), floor {$floor}%\n";
 foreach ( $pos as $po ) {
 	$locale = substr( basename( $po, '.po' ), strlen( $domain ) + 1 );
-	$out    = (string) shell_exec( 'msgfmt --statistics -o /dev/null ' . escapeshellarg( $po ) . ' 2>&1' );
+	$tmp    = tempnam( sys_get_temp_dir(), 'bnpo' );
+	$pot    = "{$root}/languages/{$domain}.pot";
+	shell_exec( 'msgmerge --quiet --no-fuzzy-matching --no-wrap -o ' . escapeshellarg( $tmp ) . ' ' . escapeshellarg( $po ) . ' ' . escapeshellarg( $pot ) . ' 2>&1' );
+	$out    = (string) shell_exec( 'msgfmt --statistics -o /dev/null ' . escapeshellarg( $tmp ) . ' 2>&1' );
+	unlink( $tmp );
 	$count  = static function ( string $label ) use ( $out ): int {
 		return preg_match( '/(\d+) ' . $label . '/', $out, $m ) ? (int) $m[1] : 0;
 	};
