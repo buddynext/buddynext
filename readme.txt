@@ -80,16 +80,16 @@ Direct messaging and media are powered by the MediaVerse companion plugin. Buddy
 
 = 1.3.1 - December 2026 =
 
-Search follows who is searching, a member's email address is never shown as a name, a suspended member can reach the appeal page, and all ten languages are fully translated. Lockstep with BuddyNext Pro 1.3.1 - install and test both together.
+New attached-item feed cards with a comment preview and Congratulate, boxed poll and schedule panels in the post box, and Noto Emoji reactions.
 
 * New      - Search shows each person the posts they may read, including followers-only, connections-only, members-only and only-me posts, with result totals, tab counts and pages that match.
 * New      - An AI assistant can run member, feed, Space, moderation and community-overview actions through the Abilities API, with the same permissions, privacy and holds as the app.
 * New      - Owners can turn any profile field off, Core fields included, which hides it everywhere and keeps every stored answer.
-* New      - A partner card can be for signed-in members only: it is stored at a members audience that no guest, held member or suspended member reaches in a feed, Explore, the app API or the post page, and the search index has a matching members visibility.
+* New      - A card can be for signed-in members only: no guest, held member or suspended member sees it in a feed, Explore or on the post page, and search matches.
 * New      - A new post or repost appears at the top of the feed in place, without reloading the page or losing your scroll position.
 * New      - A gallery uploaded to MediaVerse is one feed post with every public photo in gallery order, and a photo added to it later joins that post.
 * New      - A public MediaVerse album announces itself as one feed card that shows its title, cover and item count to each viewer, and photos added through a public album no longer get a post each.
-* New      - Feed items in the app API carry the one comment worth previewing under the post, the most reacted or else the newest, under the same privacy rules as the comment list.
+* New      - Feed items in the mobile app carry the one comment worth previewing under the post, the most reacted or else the newest, under the same privacy rules as the comment list.
 * New      - Badge, course and certificate cards tell the app whether the viewer may congratulate, whether they already did, and a greeting to start from.
 * New      - A feed card shows the one comment worth reading under its action bar, with Reply and View all comments opening the thread.
 * New      - Badge, course and certificate cards have a Congratulate button that opens the comment box with a greeting and never sends it, and it reads Congratulated, at the same size, once you have commented.
@@ -100,7 +100,7 @@ Search follows who is searching, a member's email address is never shown as a na
 * Improve  - A badge card is a round gold-ringed medal with its art cropped to fill the circle, a Badge earned label and the level as a small chip, and the labels of attached cards are tinted by kind.
 * Improve  - The whole attached card opens its item, its buttons sit at the right of the box and fill a row on a phone, an album with no cover keeps a picture tile, a blog cover stops at 360px and photo galleries use a 4px gap.
 * Improve  - An unanswered discussion says Be the first to reply instead of 0 replies.
-* Improve  - A partner can narrow search results per viewer with the buddynext_search_viewable_ids filter, and an Explore event card for someone outside its open Space shows the title, date, Space, a Space members chip and one join action (Log in to join, Join, Request to join, Requested or See plans) instead of a refusal.
+* Improve  - An Explore event card for someone outside its open Space shows the title, date, Space, a Space members chip and one join action (Log in to join, Join, Request to join or Requested) instead of a refusal.
 * Improve  - An open Space that asks owners to approve joins offers Request to join wherever a join button shows, as the join route already treats it.
 * Improve  - Album Delete shows only where MediaVerse allows it, and album and Space deletes go through MediaVerse with its own permission and rate-limit rules.
 * Improve  - The poll composer is one boxed panel with two options to start, Add option up to five, a remove button on each extra option, and an Ends in choice of No end, 1 day, 3 days, 1 week or a picked date shown in site time; Post stays off until there is a question and two options.
@@ -121,10 +121,8 @@ Search follows who is searching, a member's email address is never shown as a na
 * Improve  - Tap targets reach 40px and faint text reads at 4.5:1 in light and dark mode, and toasts wrap long text.
 * Improve  - Get Started tells the owner the truth on a fresh site, and the Community menu lands in the theme's primary location, including on Reign.
 * Improve  - A page builder's theme builder can no longer replace a BuddyNext page.
-* Fix      - In dark mode the attached box in a post is slightly lighter than the post instead of darker, for every card type.
 * Fix      - A post can no longer be scheduled for a time that has passed, and an announcement can no longer end before or when it is published; the composer and the app say so in plain words and nothing is saved.
 * Fix      - The lightbox header leaves a gap between the author's avatar and name.
-* Fix      - A members-only event card now answers a guest or a member who is not active with page not found instead of a refusal, and cards an earlier build saved with a blank audience are set to members-only on upgrade.
 * Fix      - The Comment button no longer jumps the page: a post with no comments opens straight to the box without a placeholder, and the box takes focus without scrolling a tall card.
 * Fix      - A photo, video or audio file the composer rejects now stays in the attachment row with its reason until you remove it, and Post waits instead of publishing the text without the file.
 * Fix      - A member's Space list for Eventonomy events loads in a few queries however many Spaces they belong to, and a deleted Space no longer counts.
@@ -136,9 +134,8 @@ Search follows who is searching, a member's email address is never shown as a na
 * Fix      - A suspended member can still be enrolled by a completed paid order, and only an active, charged Learnomy plan counts as paid.
 * Fix      - A guest's My Spaces is empty on every screen instead of listing the public directory.
 * Fix      - MediaVerse content is never deleted by BuddyNext; an album MediaVerse keeps is detached from the deleted Space and closed, and a rate-limited delete retries later.
-* Fix      - A member hidden from you no longer shows in directories, search, suggestions, mutual counts, comments, leaderboards or notifications, and no refusal reveals that the account exists.
+* Fix      - A member hidden from you no longer shows in directories, search, suggestions, mutual counts, comments, leaderboards or notifications.
 * Fix      - Members report only what they can see, a block no longer stops a report, and removed content cannot be reported.
-* Fix      - A suspended member cannot write through partner walls by overriding the request method, and a hold never fails open.
 * Fix      - Space banned words also apply to comments, forum replies, edits and the text of link previews.
 * Fix      - A private account's held photo is narrowed with the rest of its content, and media held for review shows Pending review to its owner and moderators.
 * Fix      - Space bans by a stronger actor take over cleanly, and site moderators can lift suspensions and ban in any Space from Community Admin.
@@ -146,10 +143,10 @@ Search follows who is searching, a member's email address is never shown as a na
 * Fix      - Hashtags clear when a post's text is cleared, and compact post lists no longer count post views.
 * Fix      - Article cards name what the member did, and an article's comment count leaves out hidden comments.
 * Fix      - Email tokens with no value no longer leave a stray space, so an unknown plan reads Your membership.
-* Fix      - Only partner plugins can create partner card types such as discussions, jobs, events and courses.
+* Fix      - Only the plugin behind a card type, such as discussions, jobs, events and courses, can create cards of that type.
 * Fix      - Admin Spaces keeps the chosen sort across paging and search.
 * Fix      - Like and Love reaction icons load in the app and in the who-reacted list, which read icon files that did not exist.
-* Security - Hardened member visibility, report, repost and suspension checks across every screen, REST route and partner wall.
+* Security - Hardened member visibility, report, repost and suspension checks across every screen, REST route and integration.
 * Dev      - Abilities register through one registry on buddynext_register_abilities, and the 28 permission-only abilities that did nothing are gone.
 * Dev      - New buddynext_space_albums_delete job, Handle::reindex_on_identity_change() and the buddynext_space_delete_chunk_cards action; discovery_exclude_sql() is deprecated.
 * Dev      - The OpenAPI document adds GET /community-admin/overview, can_delete on albums, offender_suspended_by and redirect_to, and the developer docs add an Abilities API page.
@@ -157,6 +154,7 @@ Search follows who is searching, a member's email address is never shown as a na
 * Dev      - A composer panel hook, buddynext_composer_panels, lets an add-on print a boxed panel under the post box beside the tool it adds through buddynext_composer_tools.
 * Dev      - Filters buddynext_login_after_form and buddynext_login_panels let another sign-in door print its entry point under the password form and its panels after the sign-in and two-step panels.
 * Dev      - The buddynext_safeguard_check filter now receives a seventh argument, true when the duplicate-post or new-member gate will hold the post anyway.
+* Dev      - The buddynext_search_viewable_ids filter lets an integration narrow search results per viewer.
 * Compat   - Tested with Jetonomy 2.1.0, WPMediaVerse 2.7.1, WB Member Blog 4.6.0 and WB Gamification 1.7.1. Aligned with BuddyNext Pro 1.3.1. Install both updates together.
 
 = 1.3.0 - November 2026 =
