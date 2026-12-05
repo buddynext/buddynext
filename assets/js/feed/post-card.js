@@ -896,7 +896,7 @@ function bnLiveStart( host ) {
 		o.src           = face.url;
 		( isImg ? face.ref.parentElement : face.ref ).appendChild( o );
 		live.overlay = o;
-		setTimeout( () => {
+		window.setTimeout( () => {
 			if ( o.isConnected ) {
 				o.style.transition = 'opacity 140ms linear';
 				o.style.opacity    = '1';
@@ -904,8 +904,7 @@ function bnLiveStart( host ) {
 		}, 280 );
 	};
 	if ( bnLiveLoaded.has( face.url ) ) {
-		attach();
-		return;
+		return attach();
 	}
 	const probe  = new Image();
 	probe.onload = () => {
