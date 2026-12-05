@@ -434,6 +434,7 @@ class WPMediaVerseBridge {
 		// photo branch upstream and never reached the seam at all.
 		add_filter( 'buddynext_render_post_body_media', array( $this, 'render_feed_card' ), 10, 2 );
 		add_filter( 'buddynext_integration_card_preview', array( $this, 'explore_card_preview' ), 10, 2 );
+		add_filter( 'buddynext_card_live', array( $this, 'live_media_cards' ), 10, 4 );
 		// Card label + icon, read by the feed card and the Explore card alike.
 		add_filter(
 			'buddynext_integration_card_types',
@@ -973,6 +974,12 @@ class WPMediaVerseBridge {
 
 		$args = is_array( $args ) ? $args : array();
 
+		// A video or audio clip the viewer may open plays right in the card.
+		$player = $this->player_card( $args );
+		if ( '' !== $player ) {
+			return $player;
+		}
+
 		$args = $this->hydrate_media_preview( $args );
 
 		// "Video", "Audio" or "Photo" with its own icon, rather than a bare "Media", read for this
@@ -1018,6 +1025,120 @@ class WPMediaVerseBridge {
 	 * @param array<string,mixed> $args Render args from the post-body seam.
 	 * @return array<string,mixed>
 	 */
+	/**
+	 * Descriptors of the playable (video, audio) media cards on a page, for one viewer, in one prime.
+	 *
+	 * Answers `buddynext_card_live` for the `media` type. The engine's rows and meta are loaded for the
+	 * whole page in two queries (prefetch), then each card's descriptor reads from that cache, so a page
+	 * of fifty clips costs what a page of two does. A clip the viewer may not open gets no answer here,
+	 * and render_feed_card() gives it the compact, titleless card, so no file address is ever printed
+	 * for it. The answer also names the title, page and poster for the app and Explore.
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param array<int,array> $answers Earlier answers.
+	 * @param string           $type    Card type.
+	 * @param array<int,array> $cards   Post id => stored link meta.
+	 * @param int              $viewer  Viewer (0 = guest).
+	 * @return array<int,array>
+	 */
+	public function live_media_cards( $answers, $type = '', $cards = array(), $viewer = 0 ): array {
+		$answers = is_array( $answers ) ? $answers : array();
+		$repo    = MediaClient::repo();
+		if ( 'media' !== $type || ! is_array( $cards ) || ! is_object( $repo ) ) {
+			return $answers;
+		}
+
+		$ids = array();
+		foreach ( $cards as $post_id => $meta ) {
+			$media_id = (int) ( $meta['media_id'] ?? 0 );
+			if ( $media_id > 0 ) {
+				$ids[ (int) $post_id ] = $media_id;
+			}
+		}
+		if ( array() === $ids ) {
+			return $answers;
+		}
+		if ( method_exists( $repo, 'prefetch' ) ) {
+			$repo->prefetch( array_values( $ids ) );
+		}
+
+		foreach ( $ids as $post_id => $media_id ) {
+			$d = $this->playable_descriptor( $media_id, (int) $viewer );
+			if ( null === $d ) {
+				continue;
+			}
+			self::$players[ $post_id ] = $d;
+			$answer                    = array(
+				'title' => (string) $d['title'],
+				'url'   => (string) $d['permalink'],
+			);
+			if ( '' !== (string) $d['thumb'] && (string) $d['thumb'] !== MediaClient::default_video_poster() ) {
+				$answer['image'] = (string) $d['thumb'];
+			}
+			$length = \BuddyNext\Media\MediaRenderer::duration_label( (int) $d['duration'] );
+			if ( '' !== $length ) {
+				$answer['facts'] = array(
+					array(
+						'icon' => 'clock',
+						'text' => $length,
+					),
+				);
+			}
+			$answers[ $post_id ] = $answer;
+		}
+
+		return $answers;
+	}
+
+	/**
+	 * Descriptors by feed post id, filled by live_media_cards() for the page being rendered.
+	 *
+	 * @var array<int,array<string,mixed>>
+	 */
+	private static array $players = array();
+
+	/**
+	 * The descriptor of a video or audio clip this viewer may open, else null.
+	 *
+	 * @param int $media_id Media id.
+	 * @param int $viewer   Viewer (0 = guest).
+	 * @return array<string,mixed>|null
+	 */
+	private function playable_descriptor( int $media_id, int $viewer ): ?array {
+		$privacy = MediaClient::privacy();
+		if ( is_object( $privacy ) && method_exists( $privacy, 'can_view' ) && ! $privacy->can_view( $media_id, $viewer ) ) {
+			return null;
+		}
+		$d = \BuddyNext\Media\MediaUrlResolver::descriptor( $media_id );
+		return null !== $d && in_array( (string) $d['type'], array( 'video', 'audio' ), true ) && '' !== (string) $d['url'] ? $d : null;
+	}
+
+	/**
+	 * The playable card of a media post, or '' when it is not one for this viewer.
+	 *
+	 * Reads the page's prime; a card rendered alone (a single post, an embed) primes just itself.
+	 *
+	 * @param array<string,mixed> $args Post-body args.
+	 * @return string
+	 */
+	private function player_card( array $args ): string {
+		$post_id  = (int) ( $args['bn_post_id'] ?? 0 );
+		$media_id = (int) ( $args['link_preview']['media_id'] ?? 0 );
+		if ( $post_id <= 0 || $media_id <= 0 ) {
+			return '';
+		}
+		if ( ! isset( self::$players[ $post_id ] ) ) {
+			$this->live_media_cards( array(), 'media', array( $post_id => array( 'media_id' => $media_id ) ), get_current_user_id() );
+		}
+		$d = self::$players[ $post_id ] ?? null;
+		if ( null === $d || (int) $d['id'] !== $media_id ) {
+			return '';
+		}
+		$video = 'video' === (string) $d['type'];
+		return \BuddyNext\Media\MediaRenderer::feed_card( $d, $video ? __( 'Video', 'buddynext' ) : __( 'Audio', 'buddynext' ), $video ? 'play' : 'music' );
+	}
+
 	/**
 	 * Explore's media card: the same per-viewer title and cover as the feed card.
 	 *
@@ -1090,9 +1211,7 @@ class WPMediaVerseBridge {
 				$link['facts'] = array(
 					array(
 						'icon' => 'clock',
-						'text' => $seconds >= 3600
-							? sprintf( '%d:%02d:%02d', intdiv( $seconds, 3600 ), intdiv( $seconds % 3600, 60 ), $seconds % 60 )
-							: sprintf( '%d:%02d', intdiv( $seconds, 60 ), $seconds % 60 ),
+						'text' => \BuddyNext\Media\MediaRenderer::duration_label( $seconds ),
 					),
 				);
 			}

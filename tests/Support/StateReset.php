@@ -197,6 +197,7 @@ final class StateReset implements BeforeTestHook {
 			'documents_config_memo'    => array(),
 			'document_memo'            => array(),
 			'moderation_answers'       => array(),
+			'players'                  => array(),
 		),
 		// Per-request answers to the wp-admin moderation capability.
 		\BuddyNext\Admin\ModerationQueue::class            => array( 'moderate_answers' => array() ),

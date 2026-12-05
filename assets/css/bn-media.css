@@ -424,6 +424,7 @@ body.bn-lightbox-open { overflow: hidden; }
 .bn-lightbox__author { display: flex; align-items: center; gap: var( --bn-s2, 8px ); min-width: 0; }
 .bn-lightbox__author-avatar { width: 36px; height: 36px; border-radius: 999px; object-fit: cover; }
 .bn-lightbox__author-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bn-lightbox__author-link { display: flex; align-items: center; gap: var( --bn-s2, 8px ); min-inline-size: 0; color: inherit; text-decoration: none; }
 .bn-lightbox__close {
 	flex-shrink: 0;
 	display: inline-flex;
@@ -916,3 +917,123 @@ textarea.bn-lightbox__field-input { min-block-size: 72px; }
 	.bn-lightbox--dm .bn-lightbox__media { max-height: 100vh; }
 }
 
+
+/* Playable feed card: a video or audio upload plays in place (card-player.js). The box, kicker and title
+   come from the shared bridge card; this is only the player. Controls sit above the title link that
+   stretches over the box. */
+.bn-media-card__media { display: block; }
+.bn-media-card__bar > audio { display: none; }
+
+.bn-media-card__play {
+	position: relative;
+	z-index: 1;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	inline-size: 48px;
+	block-size: 48px;
+	border-radius: var( --bn-r-full );
+	background: var( --bn-accent-solid );
+	color: var( --bn-accent-fg );
+	text-decoration: none;
+}
+.bn-media-card__play:hover { filter: brightness( 1.08 ); }
+.bn-media-card__play:focus-visible { outline: 2px solid var( --bn-focus ); outline-offset: 2px; }
+.bn-media-card__icon { inline-size: 20px; block-size: 20px; fill: currentcolor; }
+.bn-media-card__icon--pause { display: none; }
+.bn-media-card.is-playing .bn-media-card__icon--play { display: none; }
+.bn-media-card.is-playing .bn-media-card__icon--pause { display: block; }
+
+/* Audio: the play button in the shared picture slot, then a progress bar and the time. */
+.bn-media-card--audio {
+	display: grid;
+	grid-template-columns: var( --bn-feed-pic ) minmax( 0, 1fr );
+	column-gap: var( --bn-s3 );
+	align-items: center;
+}
+.bn-media-card__slot {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	inline-size: var( --bn-feed-pic );
+	block-size: var( --bn-feed-pic );
+	border-radius: var( --bn-feed-pic-radius );
+	background: var( --bn-media-bg );
+}
+.bn-media-card--audio > .bn-post-card__bridge-content { min-inline-size: 0; }
+.bn-media-card__bar {
+	display: flex;
+	align-items: center;
+	gap: var( --bn-s3 );
+	min-block-size: 40px;
+}
+.bn-media-card__seek {
+	position: relative;
+	z-index: 1;
+	flex: 1;
+	min-inline-size: 0;
+	block-size: 24px;
+	margin: 0;
+	background: none;
+	accent-color: var( --bn-accent-solid );
+	cursor: pointer;
+}
+.bn-media-card__seek:disabled { cursor: default; opacity: 0.55; }
+.bn-media-card__time {
+	color: var( --bn-ink-2 );
+	font-size: 12px;
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+
+/* Video: a 16:9 picture, at most 360px high, play button over it, length in the corner. No poster is a dark frame. */
+.bn-media-card--video { display: flex; flex-direction: column; gap: 0; padding: 0; overflow: hidden; align-items: stretch; }
+.bn-media-card__stage {
+	position: relative;
+	z-index: 1;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	inline-size: 100%;
+	aspect-ratio: 16 / 9;
+	max-block-size: 360px;
+	background: oklch( 0% 0 0 );
+}
+.bn-media-card__stage .bn-media-card__media {
+	position: absolute;
+	inset: 0;
+	inline-size: 100%;
+	block-size: 100%;
+	object-fit: contain;
+	background: oklch( 0% 0 0 );
+}
+.bn-media-card__stage .bn-media-card__play {
+	inline-size: 64px;
+	block-size: 64px;
+	background: oklch( 0% 0 0 / 0.65 );
+	color: oklch( 100% 0 0 );
+}
+.bn-media-card__stage .bn-media-card__icon { inline-size: 26px; block-size: 26px; }
+.bn-media-card__length {
+	position: absolute;
+	inset-inline-end: var( --bn-s2 );
+	inset-block-end: var( --bn-s2 );
+	padding: 3px var( --bn-s2 );
+	border-radius: 6px;
+	background: oklch( 0% 0 0 / 0.75 );
+	color: oklch( 100% 0 0 );
+	font-size: 12px;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+}
+.bn-media-card.is-started .bn-media-card__play,
+.bn-media-card.is-started .bn-media-card__length { display: none; }
+.bn-media-card__info { display: flex; flex-direction: column; gap: var( --bn-s1 ); padding: var( --bn-feed-block-pad ); }
+
+@media ( max-width: 640px ) {
+	.bn-media-card--audio { grid-template-columns: var( --bn-feed-pic ) minmax( 0, 1fr ); }
+	.bn-media-card__play { inline-size: 44px; block-size: 44px; }
+	.bn-media-card__stage .bn-media-card__play { inline-size: 56px; block-size: 56px; }
+}
+/* The play control is a flipped triangle in RTL so it points the way the clip runs. */
+[dir="rtl"] .bn-media-card__icon--play { transform: scaleX( -1 ); }

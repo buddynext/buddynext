@@ -107,6 +107,7 @@ Search follows who is searching, a member's email address is never shown as a na
 * Improve  - A post is a poll, an announcement or has a document, never two: the composer asks before it replaces one with another, and the server refuses the combination instead of dropping the poll or the announcement.
 * Improve  - An audio file in the composer shows its name, its length and a small player.
 * Improve  - A new poll card shows no 0% bars or 0 votes: it reads Be the first to vote until someone votes.
+* Improve  - A video or audio upload from the MediaVerse library plays in its feed card, a 16:9 picture or a play button with a progress bar and the length, one clip at a time, and it follows MediaVerse's download setting.
 * Improve  - Load more on the feed prefetches the next page, so the click is near instant.
 * Improve  - All ten shipped languages are fully translated, and each core term uses one word throughout.
 * Improve  - A signed-in member who opens a Log in link goes to the page the link points to, and a specific return page wins over the After login and After onboarding settings.
@@ -120,6 +121,7 @@ Search follows who is searching, a member's email address is never shown as a na
 * Improve  - A page builder's theme builder can no longer replace a BuddyNext page.
 * Fix      - In dark mode the attached box in a post is slightly lighter than the post instead of darker, for every card type.
 * Fix      - A post can no longer be scheduled for a time that has passed, and an announcement can no longer end before or when it is published; the composer and the app say so in plain words and nothing is saved.
+* Fix      - The lightbox header leaves a gap between the author's avatar and name.
 * Fix      - A photo, video or audio file the composer rejects now stays in the attachment row with its reason until you remove it, and Post waits instead of publishing the text without the file.
 * Fix      - A member's Space list for Eventonomy events loads in a few queries however many Spaces they belong to, and a deleted Space no longer counts.
 * Fix      - Signing in with Google, Facebook, GitHub, Discord or Apple as a member with two-factor on now opens the code step instead of a plain password form.

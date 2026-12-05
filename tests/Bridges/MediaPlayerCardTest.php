@@ -1,0 +1,237 @@
+<?php
+/**
+ * An upload from the MediaVerse library plays in its feed card, for the viewers who may open it.
+ *
+ * @package BuddyNext\Tests\Bridges
+ */
+
+declare( strict_types=1 );
+
+namespace BuddyNext\Tests\Bridges;
+
+use BuddyNext\Bridges\WPMediaVerseBridge;
+
+/**
+ * @covers \BuddyNext\Bridges\WPMediaVerseBridge::live_media_cards
+ * @covers \BuddyNext\Bridges\WPMediaVerseBridge::render_feed_card
+ * @covers \BuddyNext\Media\MediaRenderer::feed_card
+ */
+class MediaPlayerCardTest extends \WP_UnitTestCase {
+
+	/**
+	 * Fake engine repository: media 1 video, 2 audio, 3 private video; 2 forbids downloads.
+	 *
+	 * @var object
+	 */
+	private $repo;
+
+	/**
+	 * Fake privacy service: media 3 is closed to everyone but its owner.
+	 *
+	 * @var object
+	 */
+	private $privacy;
+
+	/**
+	 * Install the fakes and clear the per-request answers.
+	 */
+	public function set_up(): void {
+		parent::set_up();
+		$this->repo    = new class() {
+			/**
+			 * Prefetch calls, for the constant-query check.
+			 *
+			 * @var int
+			 */
+			public $prefetches = 0;
+
+			/**
+			 * Read a field.
+			 *
+			 * @param int    $id  Media id.
+			 * @param string $key Field.
+			 * @return mixed
+			 */
+			public function get( int $id, string $key ) {
+				return array(
+					'media_type'        => 2 === $id ? 'audio' : 'video',
+					'status'            => 'publish',
+					'title'             => 'Clip ' . $id,
+					'duration'          => '102',
+					'moderation_status' => 'approved',
+					'allow_download'    => 2 === $id ? '0' : '1',
+				)[ $key ] ?? '';
+			}
+
+			/**
+			 * Load a page of rows at once.
+			 *
+			 * @param array $ids Media ids.
+			 * @return void
+			 */
+			public function prefetch( array $ids ): void {
+				unset( $ids );
+				++$this->prefetches;
+			}
+
+			/**
+			 * Downloads answer, like the engine's.
+			 *
+			 * @param int $id Media id.
+			 * @return bool
+			 */
+			public function downloads_allowed( int $id ): bool {
+				return 2 !== $id;
+			}
+
+			/**
+			 * Signed file address.
+			 *
+			 * @param int $id Media id.
+			 * @return string
+			 */
+			public function get_broadcast_url( int $id ): string {
+				return 'https://files.test/secret-' . $id . '.mp4';
+			}
+
+			/**
+			 * Page address.
+			 *
+			 * @param int $id Media id.
+			 * @return string
+			 */
+			public function get_permalink( int $id ): string {
+				return 'https://example.test/media/' . $id . '/';
+			}
+
+			/**
+			 * Poster.
+			 *
+			 * @param int    $id   Media id.
+			 * @param string $size Size.
+			 * @return string
+			 */
+			public function get_thumbnail_url_for_viewer( int $id, string $size = '' ): string {
+				unset( $size );
+				return 'https://files.test/poster-' . $id . '.jpg';
+			}
+		};
+		$this->privacy = new class() {
+			/**
+			 * The one viewer who may open media 3.
+			 *
+			 * @var int
+			 */
+			public $owner = 0;
+
+			/**
+			 * Whether a viewer may open an item.
+			 *
+			 * @param int $id   Media id.
+			 * @param int $user Viewer.
+			 * @return bool
+			 */
+			public function can_view( int $id, int $user = 0 ): bool {
+				return 3 !== $id || ( $this->owner > 0 && $this->owner === $user );
+			}
+		};
+		add_filter(
+			'buddynext_media_service',
+			function ( $resolved, $key ) {
+				return 'media_repository' === $key ? $this->repo : ( 'privacy' === $key ? $this->privacy : $resolved );
+			},
+			10,
+			2
+		);
+		$prop = new \ReflectionProperty( WPMediaVerseBridge::class, 'players' );
+		$prop->setValue( null, array() );
+	}
+
+	/**
+	 * Render the card of a post the way the post body does.
+	 *
+	 * @param int $post_id  Post id.
+	 * @param int $media_id Media id.
+	 * @return string
+	 */
+	private function render( int $post_id, int $media_id ): string {
+		return ( new WPMediaVerseBridge() )->render_feed_card(
+			'',
+			array(
+				'bn_post_id'   => $post_id,
+				'bn_post_type' => 'media',
+				'link_preview' => array(
+					'url'      => 'https://example.test/media/' . $media_id . '/',
+					'media_id' => $media_id,
+				),
+				'link_meta'    => array( 'media_id' => $media_id ),
+			)
+		);
+	}
+
+	/**
+	 * An existing card (a stored media id and nothing else) gets the player, loaded on play only.
+	 */
+	public function test_existing_card_gets_a_player_that_loads_on_play(): void {
+		wp_set_current_user( self::factory()->user->create() );
+		$html = $this->render( 10, 1 );
+		$this->assertStringContainsString( 'data-bn-media-card="video"', $html );
+		$this->assertStringContainsString( 'preload="none"', $html );
+		$this->assertStringContainsString( '1:42', $html );
+		$this->assertStringContainsString( 'href="https://example.test/media/1/"', $html );
+		$this->assertStringNotContainsString( ' autoplay', $html );
+	}
+
+	/**
+	 * A viewer who may not open the media gets the compact card and never the file address.
+	 */
+	public function test_no_file_url_for_a_viewer_without_access(): void {
+		wp_set_current_user( self::factory()->user->create() );
+		$html = $this->render( 11, 3 );
+		$this->assertStringNotContainsString( 'secret-3', $html );
+		$this->assertStringNotContainsString( 'data-bn-media-card', $html );
+		$this->assertStringNotContainsString( 'Clip 3', $html );
+
+		$answers = ( new WPMediaVerseBridge() )->live_media_cards( array(), 'media', array( 11 => array( 'media_id' => 3 ) ), get_current_user_id() );
+		$this->assertArrayNotHasKey( 11, $answers );
+	}
+
+	/**
+	 * The owner is allowed, so the same card plays for them.
+	 */
+	public function test_owner_gets_the_player(): void {
+		$this->privacy->owner = self::factory()->user->create();
+		wp_set_current_user( $this->privacy->owner );
+		$this->assertStringContainsString( 'secret-3', $this->render( 11, 3 ) );
+	}
+
+	/**
+	 * Downloads off: the player drops the browser's download control.
+	 */
+	public function test_download_off_has_no_download_control(): void {
+		wp_set_current_user( self::factory()->user->create() );
+		$audio = $this->render( 12, 2 );
+		$this->assertStringContainsString( 'data-bn-media-card="audio"', $audio );
+		$this->assertStringContainsString( 'controlsList="nodownload"', $audio );
+		$this->assertStringNotContainsString( 'download=', $audio );
+		$this->assertStringNotContainsString( 'controlsList', $this->render( 13, 1 ) );
+	}
+
+	/**
+	 * A page of cards asks the engine for its rows once, however many there are.
+	 */
+	public function test_one_prime_for_a_whole_page(): void {
+		wp_set_current_user( self::factory()->user->create() );
+		$cards = array();
+		for ( $i = 1; $i <= 30; $i++ ) {
+			$cards[ 100 + $i ] = array( 'media_id' => 1 + ( $i % 2 ) );
+		}
+		$answers = ( new WPMediaVerseBridge() )->live_media_cards( array(), 'media', $cards, get_current_user_id() );
+		$this->assertCount( 30, $answers );
+		$this->assertSame( 1, $this->repo->prefetches );
+
+		// Rendering the primed cards asks nothing more.
+		$this->render( 105, 2 );
+		$this->assertSame( 1, $this->repo->prefetches );
+	}
+}

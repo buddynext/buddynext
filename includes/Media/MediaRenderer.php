@@ -385,4 +385,89 @@ class MediaRenderer {
 		/* translators: %s: what the media tile does or shows, for example "Play video" or a photo's description. */
 		return $held ? sprintf( __( '%s, pending review', 'buddynext' ), $name ) : $name;
 	}
+
+	/**
+	 * A length as a clock: 1:42, or 1:02:03 from an hour up.
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param int $seconds Length in seconds.
+	 * @return string '' when the length is unknown.
+	 */
+	public static function duration_label( int $seconds ): string {
+		if ( $seconds <= 0 ) {
+			return '';
+		}
+		return $seconds >= 3600
+			? sprintf( '%d:%02d:%02d', intdiv( $seconds, 3600 ), intdiv( $seconds % 3600, 60 ), $seconds % 60 )
+			: sprintf( '%d:%02d', intdiv( $seconds, 60 ), $seconds % 60 );
+	}
+
+	/**
+	 * A video or audio upload as a playable feed card.
+	 *
+	 * Built from one descriptor (MediaUrlResolver), so the file, poster and length are what MediaVerse
+	 * answers for THIS viewer, and from the engine's download answer, like the tiles above. The element
+	 * carries preload="none", so nothing is fetched until play; assets/js/media/card-player.js does the
+	 * playing, one clip at a time. With JS blocked the play control is a plain link to the media page.
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param array<string,mixed> $d     A MediaUrlResolver descriptor.
+	 * @param string              $label Kicker words ("Video", "Audio").
+	 * @param string              $icon  Kicker icon slug.
+	 * @return string Card HTML, or '' when this is not a playable video or audio the viewer has a file for.
+	 */
+	public static function feed_card( array $d, string $label, string $icon ): string {
+		$type = (string) ( $d['type'] ?? '' );
+		$src  = (string) ( $d['url'] ?? '' );
+		$page = (string) ( $d['permalink'] ?? '' );
+		if ( ! in_array( $type, array( 'video', 'audio' ), true ) || '' === $src || '' === $page ) {
+			return '';
+		}
+
+		$title = trim( (string) ( $d['title'] ?? '' ) );
+		if ( '' === $title ) {
+			$title = $label;
+		}
+		$length   = self::duration_label( (int) ( $d['duration'] ?? 0 ) );
+		$nodl     = ! MediaClient::downloads_allowed( (int) $d['id'] );
+		$nodl_att = $nodl ? ' controlsList="nodownload" disablepictureinpicture' : '';
+		/* translators: %s: the title of a video or audio clip. */
+		$play_name  = esc_attr( sprintf( 'video' === $type ? __( 'Play video: %s', 'buddynext' ) : __( 'Play audio: %s', 'buddynext' ), $title ) );
+		/* translators: %s: the title of a video or audio clip. */
+		$pause_name = esc_attr( sprintf( __( 'Pause: %s', 'buddynext' ), $title ) );
+		$control    = '<a class="bn-media-card__play" role="button" href="' . esc_url( $page ) . '" data-bn-card-play data-label-play="' . $play_name . '" data-label-pause="' . $pause_name . '" aria-label="' . $play_name . '">'
+			. IconService::render( 'play', 'bn-media-card__icon bn-media-card__icon--play' )
+			. IconService::render( 'pause', 'bn-media-card__icon bn-media-card__icon--pause' )
+			. '</a>';
+		$kicker     = '<span class="bn-post-card__bridge-kind"><span class="bn-post-card__bridge-icon" aria-hidden="true">' . IconService::render( $icon ) . '</span>'
+			. '<span class="bn-post-card__bridge-source">' . esc_html( $label ) . '</span></span>';
+		$heading    = '<a class="bn-post-card__bridge-title" href="' . esc_url( $page ) . '">' . esc_html( $title ) . '</a>';
+		$shell      = 'bn-post-card__bridge-card bn-post-card__bridge-card--media bn-media-card bn-media-card--' . $type;
+
+		if ( 'video' === $type ) {
+			// MediaVerse's stand-in poster is a film strip; a dark frame reads better than a placeholder picture.
+			$thumb  = (string) ( $d['thumb'] ?? '' );
+			$poster = '' !== $thumb && $thumb !== MediaClient::default_video_poster() ? ' poster="' . esc_url( $thumb ) . '"' : '';
+			return '<div class="' . $shell . '" data-family="media" data-bn-media-card="video">'
+				. '<div class="bn-media-card__stage">'
+				. '<video class="bn-media-card__media" preload="none" playsinline' . $poster . $nodl_att . ' src="' . esc_url( $src ) . '"></video>'
+				. $control
+				. ( '' !== $length ? '<span class="bn-media-card__length">' . esc_html( $length ) . '</span>' : '' )
+				. '</div>'
+				. '<div class="bn-media-card__info">' . $kicker . $heading . '</div>'
+				. '</div>';
+		}
+
+		return '<div class="' . $shell . ' has-cover" data-family="media" data-bn-media-card="audio">'
+			. '<div class="bn-media-card__slot">' . $control . '</div>'
+			. '<div class="bn-post-card__bridge-content">' . $kicker . $heading
+			. '<div class="bn-media-card__bar">'
+			. '<audio class="bn-media-card__media" preload="none"' . $nodl_att . ' src="' . esc_url( $src ) . '"></audio>'
+			/* translators: %s: the title of an audio clip. */
+			. '<input class="bn-media-card__seek" type="range" min="0" max="100" step="0.1" value="0" disabled aria-label="' . esc_attr( sprintf( __( 'Seek: %s', 'buddynext' ), $title ) ) . '">'
+			. '<span class="bn-media-card__time" data-length="' . esc_attr( $length ) . '">' . esc_html( $length ) . '</span>'
+			. '</div></div></div>';
+	}
 }
