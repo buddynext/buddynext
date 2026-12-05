@@ -35,6 +35,10 @@ When a space is gated:
 
 The All gated spaces perk is the all-access pass. A plan that grants it lets its subscribers into any gated space, whatever specific plans each space asks for. Use it when you want one plan to unlock everything, instead of listing spaces on the plan.
 
+A member holds one paid plan at a time. If you sell a Space's plan on its own, buying it replaces the member's current plan, so they keep only what the new plan includes. To let members keep their plan and add a Space, put that Space on the plans they already buy, or use the All gated spaces perk.
+
+Only the Paywall and plan screens change which plans open a Space. A Space owner or moderator editing the Space cannot add, change or remove its plan.
+
 ### What a blocked member sees
 
 When a logged-in member who lacks access opens a gated space, BuddyNext shows the paywall in place of the space content: a heading ("This space is available to members only."), your description, and an upgrade button. Unless you set a CTA URL, the upgrade button needs a payment gateway switched on; without one the member sees "Membership purchase is not configured yet. Please check back soon." instead. When a space is opened by more than one plan, the prompt names them cheapest-first (for example "Available on Basic or Premium"), so the member sees the most affordable way in. A member who already holds any plan that opens the space - or an all-access plan - is never shown the paywall. The button points to the call-to-action link you set. With no link set, it goes to the plan's own page when one plan is on offer, Unlisted plans included, or to your pricing page when several listed plans are. A hidden Unlisted plan is not named or linked while a listed plan opens the same space. When none of the space's plans can be bought, only a listed all-access plan can stand in; otherwise there is no button. The same paywall content is also returned through the API when a join is declined, so a headless or third-party front end can show its own version.
