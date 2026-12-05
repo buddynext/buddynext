@@ -699,6 +699,42 @@ class SpaceService {
 	}
 
 	/**
+	 * Write a Space's required_ability as the system, not as a user.
+	 *
+	 * For Pro's plan rows, which are the source of truth for the gate: update() capability-checks its actor, so a
+	 * deleted or banned owner, cron or CLI would be refused and the column left empty, which reads as an open
+	 * Space. Caches bust and buddynext_space_updated fires (actor 0) exactly as update() does.
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param int    $space_id Space ID.
+	 * @param string $ability  Ability slug, or '' to clear the gate.
+	 * @return bool Whether the Space exists and the column now holds the value.
+	 */
+	public function set_required_ability( int $space_id, string $ability ): bool {
+		$space = $this->get( $space_id );
+		if ( null === $space ) {
+			return false;
+		}
+
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		if ( false === $wpdb->update( $wpdb->prefix . 'bn_spaces', array( 'required_ability' => $ability ), array( 'id' => $space_id ), array( '%s' ), array( '%d' ) ) ) {
+			return false;
+		}
+
+		wp_cache_delete( "space_{$space_id}", self::CACHE_GROUP );
+		if ( '' !== (string) ( $space['slug'] ?? '' ) ) {
+			wp_cache_delete( "space_slug_{$space['slug']}", self::CACHE_GROUP );
+		}
+		self::flush_space_lists();
+		\BuddyNext\Core\PageRouter::forget_space_url( $space_id );
+		do_action( 'buddynext_space_updated', $space_id, 0, array( 'required_ability' => $ability ), (string) ( $space['type'] ?? '' ) );
+
+		return true;
+	}
+
+	/**
 	 * Update a space.
 	 *
 	 * Only the owner (or a user with manage_options) may update a space.
