@@ -523,6 +523,19 @@ class PostService {
 			}
 		}
 
+		// Publish time and announcement expiry must make sense together. Checked before any
+		// write; a publish time inside the clock-skew grace is "now" and stored as no schedule.
+		$window_error = $this->schedule_window_error(
+			(string) ( $data['scheduled_at'] ?? '' ),
+			'announcement' === $type ? (string) ( $data['announcement_expires_at'] ?? '' ) : ''
+		);
+		if ( is_wp_error( $window_error ) ) {
+			return $window_error;
+		}
+		if ( ! empty( $data['scheduled_at'] ) && strtotime( (string) $data['scheduled_at'] ) <= time() ) {
+			$data['scheduled_at'] = null;
+		}
+
 		if ( 'announcement' === $type ) {
 			$ann_space_id = (int) ( $data['space_id'] ?? 0 );
 
@@ -2584,12 +2597,16 @@ class PostService {
 				);
 			}
 
-			if ( $ts <= time() ) {
-				return new WP_Error(
-					'schedule_in_past',
-					__( 'Pick a time in the future. To publish it now, use Publish Now.', 'buddynext' ),
-					array( 'status' => 400 )
+			// Only a CHANGED time is judged: an old row whose time has already passed (or sits
+			// beside an older expiry) must still save the edit that does not touch it.
+			if ( gmdate( 'Y-m-d H:i:s', $ts ) !== (string) ( $current['scheduled_at'] ?? '' ) ) {
+				$window_error = $this->schedule_window_error(
+					gmdate( 'Y-m-d H:i:s', $ts ),
+					'announcement' === ( $current['type'] ?? '' ) ? (string) ( $current['site_pin_expires_at'] ?? '' ) : ''
 				);
+				if ( is_wp_error( $window_error ) ) {
+					return $window_error;
+				}
 			}
 
 			$poll_end = (string) ( $current['poll_options'][0]['end_date'] ?? '' );
@@ -4785,6 +4802,10 @@ class PostService {
 			return false;
 		}
 
+		if ( is_wp_error( $this->schedule_window_error( $scheduled_at, 'announcement' === ( $current['type'] ?? '' ) ? (string) ( $current['site_pin_expires_at'] ?? '' ) : '' ) ) ) {
+			return false;
+		}
+
 		global $wpdb;
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$updated = $wpdb->update(
@@ -5667,6 +5688,38 @@ class PostService {
 		}
 
 		return $this->poll_opens_after_end( $end_date, $scheduled_at );
+	}
+
+	/**
+	 * Refuse a publish time in the past, or an announcement expiry at or before its publish time.
+	 *
+	 * A publish time up to 60 seconds old counts as "now" (clock skew between browser and server).
+	 * An expiry is compared with the publish time, or with now when the post is not scheduled.
+	 *
+	 * @param string $scheduled_at UTC publish time; '' = publish now.
+	 * @param string $expires_at   UTC announcement expiry; '' = none.
+	 * @return WP_Error|null
+	 */
+	private function schedule_window_error( string $scheduled_at, string $expires_at ): ?WP_Error {
+		$now     = time();
+		$publish = $now;
+
+		if ( '' !== trim( $scheduled_at ) ) {
+			$publish = strtotime( $scheduled_at );
+			if ( false === $publish ) {
+				return new WP_Error( 'invalid_schedule', __( 'That is not a valid date and time.', 'buddynext' ), array( 'status' => 400 ) );
+			}
+			if ( $publish < $now - 60 ) {
+				return new WP_Error( 'schedule_in_past', __( 'Choose a publish time in the future.', 'buddynext' ), array( 'status' => 400 ) );
+			}
+		}
+
+		$expires = '' === trim( $expires_at ) ? false : strtotime( $expires_at );
+		if ( false !== $expires && $expires <= max( $publish, $now ) ) {
+			return new WP_Error( 'announcement_expiry_before_publish', __( 'The announcement must end after it is published.', 'buddynext' ), array( 'status' => 400 ) );
+		}
+
+		return null;
 	}
 
 	/**
