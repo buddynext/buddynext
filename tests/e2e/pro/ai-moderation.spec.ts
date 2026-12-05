@@ -7,25 +7,14 @@ import { wp } from '../_fixtures/wp';
  * Covers: cap-moderate-with-ai
  * Roles: admin
  *
- * The toggle is not on the generic Settings screen (`bn_ai_moderation` /
- * `[data-toggle="ai-moderation"]` never existed there) - AIModAdmin registers
- * its own tab under the Moderation hub (`AdminHub::register_tab('moderation',
- * 'ai', ...)`, legacy slug `buddynextpro-ai-moderation`), landing at
- * admin.php?page=buddynext-moderation&tab=ai. The real, always-rendered
- * control is `buddynextpro_ai_mod_scan_posts_enabled` ("Also monitor all new
- * posts"), built by `AdminPageBase::render_toggle_row()` as
- * `#bn-toggle-buddynextpro_ai_mod_scan_posts_enabled`.
+ * The AI moderation controls live on Settings > AI (admin.php?page=buddynext-settings&tab=ai),
+ * in the "Review reported content with AI" section. The control under test is
+ * `buddynextpro_ai_mod_scan_posts_enabled` ("Also monitor all new posts"), built by
+ * `AdminPageBase::render_toggle_row()` as `#bn-toggle-buddynextpro_ai_mod_scan_posts_enabled`.
  *
- * `AIModAdmin::register()` (the call that wires the tab into AdminHub at all)
- * only runs when the `ai-moderation` FEATURE TOGGLE is on
- * (Plugin.php's $bn_feature_of map + buddynext_feature_enabled() gate) - it is
- * a default-off feature, so on a fresh site `?tab=ai` silently falls back to
- * whatever OTHER Moderation tab is registered (observed: "Controls"). That is
- * a site-config precondition the harness sets up itself, same as every other
- * Pro spec seeding a tier/plan/default - NOT external AI infra: the toggle
- * renders regardless of whether an AI provider is connected (the connector
- * only gates whether the automation actually RUNS - AIModAdmin's own copy:
- * "until then it stays off"). So this is a spec-setup fix, not a soft-skip.
+ * The Settings > AI tab registers only while the `ai` or `ai-moderation` FEATURE TOGGLE is on, so the
+ * harness switches `ai-moderation` on itself. The section is inert (not editable) until a provider is
+ * connected, so this spec needs a connected provider on the site it runs against.
  */
 test.describe('pro / ai moderation', () => {
     test.fixme(process.env.BN_PRO !== '1', 'AI moderation lands in Pro only.');
@@ -69,7 +58,7 @@ test.describe('pro / ai moderation', () => {
         const before = await readOption();
 
         try {
-            await page.goto('/wp-admin/admin.php?page=buddynext-moderation&tab=ai');
+            await page.goto('/wp-admin/admin.php?page=buddynext-settings&tab=ai');
             const toggle = page.locator(`#bn-toggle-${OPTION}`);
             await expect(toggle).toBeVisible();
 

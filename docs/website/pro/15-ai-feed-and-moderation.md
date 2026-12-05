@@ -25,9 +25,25 @@ These features send text to your provider, which bills you directly. BuddyNext a
 | **Suggested replies** | Under a post, a member can ask for three reply ideas shown as chips. They pick one, edit it and post it like any comment. | Off |
 | **Help me write** | In the post box, a member gets starter ideas, or can improve, shorten or make friendlier their own draft. It fills the box, offers Undo and never posts for them. | Off |
 | **AI search** | Search results are ranked by meaning as well as keywords. Needs an OpenAI key in **Settings > Connectors**. Signed-out visitors always get normal keyword search. | Off |
-| **AI moderation** | Checks new content and holds what looks harmful for a moderator. Choose which kinds it reads: **Posts**, **Comments**, **Edits**, **Direct messages**. | Posts on, the rest off |
+| **AI moderation** | Checks new content as it is posted and holds what looks harmful for a moderator. Choose which kinds it reads: **Posts**, **Comments**, **Edits**, **Direct messages**, and how sure it must be before it blocks. | Posts on, the rest off |
 
 AI moderation never sends content that the built-in Content Safeguards already held, or anything from staff. Comments, edits and direct messages are off by default, so a provider never reads a private message unless you turn that on. Identical text from the same member is checked once a day, so a repost makes no second call.
+
+### Review reported content with AI
+
+Directly under the AI moderation rows, this section is a different job from the check above. AI moderation checks new content as it is posted. **Review reported content with AI** works through reports members filed, on a schedule. It needs **AI moderation** switched on in **Settings > Features** and a connected provider.
+
+| Control | What it does | Default |
+|---|---|---|
+| **Let AI review the report queue** | On a schedule, AI reviews open reports in one batch. | Off |
+| **How often** | Once a day, twice a day or every hour (the last costs more). Shows when the next review runs. | Once a day |
+| **Auto-remove at or above** | When AI is at least this sure and the tone is not safe, it removes the content and resolves the report. Keep it high. | 0.90 |
+| **Flag for a human at or above** | Reports scoring between this and the auto-remove value go to a person to review. Below it, the report is dismissed as likely unfounded. | 0.70 |
+| **Max reports per run** | Caps how many reports each run reviews; the rest wait for the next run. | 200 |
+| **Also monitor all new posts** | Each run also scans new member posts and files spam, abusive, toxic or self-harm content into the queue. | Off |
+| **Run AI review now** | Reviews the current backlog at once, up to the cap. Available when the review is on and a provider is connected. Save your changes first. | |
+
+The review counts as background work: it stops for the day when the background half of the site limit is spent, and the reports it did not reach stay pending for you. If the provider is down, reports it cannot judge go to a person instead of being removed or dismissed. The Moderation screen carries one line pointing here: "AI review of reports is under Settings > AI".
 
 ### Daily limits and usage
 
