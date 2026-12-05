@@ -300,6 +300,13 @@ if ( ! $bn_active_renderable ) {
 		<?php else : ?>
 
 			<?php
+			// An outsider on a public tab (About, where they land) gets the same partner extras the gate card
+			// carries (a paid Space's event teasers), once, ahead of the tab's own panel. The gate branch above
+			// fires it through the partial, so a page never fires it twice.
+			if ( $gate_feed ) {
+				/** This action is documented in templates/partials/space-content-gate.php. */
+				do_action( 'buddynext_space_content_gate_after', (int) $space_id, get_current_user_id() );
+			}
 			// Every in-hub tab renders through the registry content seam now — the
 			// active panel (feed/about/media/discussions), and only that one, paints
 			// itself from the registry. The active tab is normalized above, so this

@@ -58,6 +58,29 @@ class SpaceContentGateSeamTest extends \WP_UnitTestCase {
 		$this->assertStringNotContainsString( 'private space', $feed );
 	}
 
+	public function test_the_about_page_of_a_gated_open_space_has_the_partner_extras_once_and_no_gate_card(): void {
+		$owner    = self::factory()->user->create();
+		$space_id = (int) buddynext_service( 'spaces' )->create( $owner, array( 'name' => 'Gated About', 'slug' => 'gated-about-' . wp_generate_password( 6, false, false ), 'type' => 'open' ) );
+		add_filter( 'buddynext_can_view_space_content', '__return_false' );
+		add_filter( 'buddynext_space_gate_plan_name', static fn() => 'Studio Plan' );
+		$fired = 0;
+		add_action( 'buddynext_space_content_gate_after', static function () use ( &$fired ): void { ++$fired; } );
+		wp_set_current_user( 0 );
+
+		foreach ( array( 'about', 'feed' ) as $tab ) {
+			$fired = 0;
+			set_query_var( 'bn_space_action', $tab );
+			ob_start();
+			buddynext_get_template( 'spaces/home.php', array( 'space_id' => $space_id ) );
+			$html = (string) ob_get_clean();
+
+			$this->assertSame( 1, $fired, "The partner extras fire once on the $tab tab." );
+			$this->assertStringNotContainsString( 'private space', $html );
+			// The paywall is Pro's card; Free prints no gate card of its own for an open plan-gated Space.
+			$this->assertSame( 0, substr_count( $html, 'class="bn-card bn-sh-gate"' ) );
+		}
+	}
+
 	public function test_a_private_space_keeps_its_private_copy_even_when_a_plan_is_named(): void {
 		add_filter( 'buddynext_space_gate_plan_name', static fn() => 'Studio Plan' );
 		wp_set_current_user( 0 );
