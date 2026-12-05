@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BuddyNext 1.3.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/buddynext\n"
-"POT-Creation-Date: 2026-12-05T14:13:18+00:00\n"
+"POT-Creation-Date: 2026-12-05T14:50:22+00:00\n"
 "PO-Revision-Date: 2026-07-01T06:06:38+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -11906,7 +11906,7 @@ msgstr "Eliminare questo post?"
 msgid "Could not delete this post. Try again."
 msgstr "Impossibile eliminare questo post. Riprova."
 
-#: includes/Core/AssetService.php:1289 includes/Feed/PostService.php:2481
+#: includes/Core/AssetService.php:1289 includes/Feed/PostService.php:2491
 msgid "This post cannot be edited."
 msgstr "Questo post non può essere modificato."
 
@@ -12230,11 +12230,11 @@ msgstr "Scegli quando si chiude il voto."
 msgid "Members can vote until %1$s, site time (%2$s)."
 msgstr "I membri possono votare fino a %1$s, ora del sito (%2$s)."
 
-#: includes/Core/AssetService.php:1387 includes/Feed/PostService.php:5744
+#: includes/Core/AssetService.php:1387 includes/Feed/PostService.php:5754
 msgid "Pick a poll end time in the future."
 msgstr "Scegli un orario di fine del sondaggio nel futuro."
 
-#: includes/Core/AssetService.php:1388 includes/Feed/PostService.php:5799
+#: includes/Core/AssetService.php:1388 includes/Feed/PostService.php:5809
 msgid "The poll would end before the post is published. Pick a later end time or an earlier publish time."
 msgstr "Il sondaggio finirebbe prima della pubblicazione del post. Scegli un orario di fine più tardi o un orario di pubblicazione prima."
 
@@ -15952,12 +15952,12 @@ msgstr "Le anteprime dei link sono disabilitate."
 msgid "A valid URL is required."
 msgstr "Un URL valido è obbligatorio."
 
-#: includes/Feed/PostController.php:494 includes/Feed/PostService.php:2072
-#: includes/Feed/PostService.php:2086 includes/Feed/PostService.php:2110
-#: includes/Feed/PostService.php:2160 includes/Feed/PostService.php:2201
-#: includes/Feed/PostService.php:2471 includes/Feed/PostService.php:2682
-#: includes/Feed/PostService.php:4468 includes/Feed/PostService.php:4607
-#: includes/Feed/PostService.php:5562 includes/Feed/ShareService.php:75
+#: includes/Feed/PostController.php:494 includes/Feed/PostService.php:2082
+#: includes/Feed/PostService.php:2096 includes/Feed/PostService.php:2120
+#: includes/Feed/PostService.php:2170 includes/Feed/PostService.php:2211
+#: includes/Feed/PostService.php:2481 includes/Feed/PostService.php:2692
+#: includes/Feed/PostService.php:4478 includes/Feed/PostService.php:4617
+#: includes/Feed/PostService.php:5572 includes/Feed/ShareService.php:75
 #: includes/Moderation/ModerationController.php:1461
 #: includes/Moderation/ModerationController.php:2095
 #: includes/REST/BaseRestController.php:453
@@ -15984,7 +15984,7 @@ msgstr "Pubblico sconosciuto. Usa uno tra: %s."
 msgid "Invalid post type: %s."
 msgstr "Tipo di post non valido: %s."
 
-#: includes/Feed/PostService.php:461 includes/Feed/PostService.php:2725
+#: includes/Feed/PostService.php:461 includes/Feed/PostService.php:2735
 msgid "Add something to your post before sharing it."
 msgstr "Aggiungi qualcosa al tuo post prima di condividerlo."
 
@@ -16036,81 +16036,81 @@ msgstr "Uno o più allegati non sono stati trovati."
 msgid "You can only attach media you uploaded."
 msgstr "Puoi allegare solo i file multimediali che hai caricato."
 
-#: includes/Feed/PostService.php:1921
+#: includes/Feed/PostService.php:1931
 msgid "Log in to view"
 msgstr "Accedi per visualizzare"
 
-#: includes/Feed/PostService.php:2131 includes/Feed/PostService.php:2148
-#: includes/Feed/PostService.php:2169
+#: includes/Feed/PostService.php:2141 includes/Feed/PostService.php:2158
+#: includes/Feed/PostService.php:2179
 msgid "You do not have permission to view this post."
 msgstr "Non hai l'autorizzazione per visualizzare questo post."
 
-#: includes/Feed/PostService.php:2439
+#: includes/Feed/PostService.php:2449
 msgid "Your account is suspended and cannot edit posts."
 msgstr "Il tuo account è sospeso e non puoi modificare i post."
 
-#: includes/Feed/PostService.php:2498
+#: includes/Feed/PostService.php:2508
 msgid "The time window for editing this post has passed."
 msgstr "La finestra temporale per modificare questo post è scaduta."
 
-#: includes/Feed/PostService.php:2631
+#: includes/Feed/PostService.php:2641
 msgid "Only a scheduled post can be rescheduled."
 msgstr "Solo un post programmato può essere riprogrammato."
 
-#: includes/Feed/PostService.php:2642 includes/Feed/PostService.php:5769
+#: includes/Feed/PostService.php:2652 includes/Feed/PostService.php:5779
 msgid "That is not a valid date and time."
 msgstr "Data e ora non valide."
 
-#: includes/Feed/PostService.php:2767
+#: includes/Feed/PostService.php:2777
 msgid "Only a site admin or a space owner or moderator can change members-only on a post."
 msgstr "Solo un amministratore del sito, il proprietario dello spazio o un moderatore può modificare la riservatezza di un post."
 
-#: includes/Feed/PostService.php:2934
+#: includes/Feed/PostService.php:2944
 msgid "The post could not be deleted. Try again."
 msgstr "Impossibile eliminare il post. Riprova."
 
-#: includes/Feed/PostService.php:4477
+#: includes/Feed/PostService.php:4487
 msgid "Posts in a space cannot be pinned. Use an announcement to feature a post."
 msgstr "I post in uno spazio non possono essere fissati. Usa un annuncio per mettere in evidenza un post."
 
-#: includes/Feed/PostService.php:4487 includes/Feed/PostService.php:4614
-#: includes/Feed/PostService.php:5571
+#: includes/Feed/PostService.php:4497 includes/Feed/PostService.php:4624
+#: includes/Feed/PostService.php:5581
 msgid "You are not the owner of this post."
 msgstr "Non sei il proprietario di questo post."
 
-#: includes/Feed/PostService.php:4493
+#: includes/Feed/PostService.php:4503
 msgid "Only a published post can be pinned."
 msgstr "Solo un post pubblicato può essere fissato."
 
 #. translators: %d: the maximum number of pinned posts allowed in this scope.
-#: includes/Feed/PostService.php:4540
+#: includes/Feed/PostService.php:4550
 #, php-format
 msgid "You have reached the maximum of %d pinned post."
 msgid_plural "You have reached the maximum of %d pinned posts."
 msgstr[0] "Hai raggiunto il massimo di %d post fissato."
 msgstr[1] "Hai raggiunto il massimo di %d post fissati."
 
-#: includes/Feed/PostService.php:5656
+#: includes/Feed/PostService.php:5666
 msgid "You do not have permission to moderate this post."
 msgstr "Non hai il permesso di moderare questo post."
 
-#: includes/Feed/PostService.php:5736
+#: includes/Feed/PostService.php:5746
 msgid "That poll end time is not a valid date and time."
 msgstr "L'orario di fine del sondaggio non è una data e un'ora valide."
 
-#: includes/Feed/PostService.php:5772
+#: includes/Feed/PostService.php:5782
 msgid "Choose a publish time in the future."
 msgstr "Scegli un orario di pubblicazione futuro."
 
-#: includes/Feed/PostService.php:5778
+#: includes/Feed/PostService.php:5788
 msgid "The announcement must end after it is published."
 msgstr "L'annuncio deve terminare dopo la pubblicazione."
 
-#: includes/Feed/PostService.php:6558
+#: includes/Feed/PostService.php:6568
 msgid "The link redirected somewhere we will not follow."
 msgstr "Il link reindirizza a una destinazione che non seguiremo."
 
-#: includes/Feed/PostService.php:6565
+#: includes/Feed/PostService.php:6575
 msgid "The link redirected too many times."
 msgstr "Il link ha reindirizzato troppe volte."
 
@@ -17346,12 +17346,12 @@ msgid "Stop emails like this"
 msgstr "Smetti di ricevere email come questa"
 
 #. translators: 1: year, 2: site name.
-#: includes/Notifications/EmailSender.php:822
+#: includes/Notifications/EmailSender.php:825
 #, php-format
 msgid "© %1$s %2$s. All rights reserved."
 msgstr "© %1$s %2$s. Tutti i diritti riservati."
 
-#: includes/Notifications/EmailSender.php:964
+#: includes/Notifications/EmailSender.php:981
 #: includes/Notifications/NotificationMessageService.php:1190
 #: includes/Notifications/NotificationMessageService.php:1208
 #: includes/Notifications/NotificationMessageService.php:1317
@@ -22859,7 +22859,7 @@ msgstr "Il testo e le immagini restano nascosti finché non apri il post."
 msgid "Show anyway"
 msgstr "Mostra comunque"
 
-#: templates/partials/explore-card.php:429 templates/partials/post-card.php:864
+#: templates/partials/explore-card.php:429 templates/partials/post-card.php:875
 msgid "This post is for members."
 msgstr "Questo post è riservato ai membri."
 
@@ -23158,15 +23158,19 @@ msgstr "Post fissato"
 msgid "Scheduled for %s"
 msgstr "Programmato per %s"
 
-#: templates/partials/post-card.php:792
+#: templates/partials/post-card.php:788
+msgid "Not published. This post is a draft you can edit or delete."
+msgstr "Non pubblicato. Questo post è una bozza che puoi modificare o eliminare."
+
+#: templates/partials/post-card.php:803
 msgid "Waiting for a moderator to review this post."
 msgstr "In attesa che un moderatore verifichi questo post."
 
-#: templates/partials/post-card.php:804
+#: templates/partials/post-card.php:815
 msgid "Under review. Only you can see this post until a moderator has looked at it."
 msgstr "In revisione. Solo tu puoi vedere questo post finché un moderatore non l'avrà esaminato."
 
-#: templates/partials/post-card.php:971
+#: templates/partials/post-card.php:982
 #: templates/parts/post-comment-form.php:39
 msgid "Write a comment..."
 msgstr "Scrivi un commento..."

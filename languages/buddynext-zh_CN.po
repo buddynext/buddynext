@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BuddyNext 1.3.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/buddynext\n"
-"POT-Creation-Date: 2026-12-05T14:13:18+00:00\n"
+"POT-Creation-Date: 2026-12-05T14:50:22+00:00\n"
 "PO-Revision-Date: 2026-07-08T06:01:07+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -11864,7 +11864,7 @@ msgstr "确定删除此动态吗？"
 msgid "Could not delete this post. Try again."
 msgstr "无法删除此动态，请重试。"
 
-#: includes/Core/AssetService.php:1289 includes/Feed/PostService.php:2481
+#: includes/Core/AssetService.php:1289 includes/Feed/PostService.php:2491
 msgid "This post cannot be edited."
 msgstr "此动态无法编辑。"
 
@@ -12188,11 +12188,11 @@ msgstr "选择投票截止时间。"
 msgid "Members can vote until %1$s, site time (%2$s)."
 msgstr "成员可在 %1$s 前投票（站点时间，%2$s）。"
 
-#: includes/Core/AssetService.php:1387 includes/Feed/PostService.php:5744
+#: includes/Core/AssetService.php:1387 includes/Feed/PostService.php:5754
 msgid "Pick a poll end time in the future."
 msgstr "请选择未来的投票结束时间。"
 
-#: includes/Core/AssetService.php:1388 includes/Feed/PostService.php:5799
+#: includes/Core/AssetService.php:1388 includes/Feed/PostService.php:5809
 msgid "The poll would end before the post is published. Pick a later end time or an earlier publish time."
 msgstr "投票将在动态发布之前结束。请选择更晚的结束时间或更早的发布时间。"
 
@@ -15904,12 +15904,12 @@ msgstr "链接预览已关闭。"
 msgid "A valid URL is required."
 msgstr "需要有效的 URL。"
 
-#: includes/Feed/PostController.php:494 includes/Feed/PostService.php:2072
-#: includes/Feed/PostService.php:2086 includes/Feed/PostService.php:2110
-#: includes/Feed/PostService.php:2160 includes/Feed/PostService.php:2201
-#: includes/Feed/PostService.php:2471 includes/Feed/PostService.php:2682
-#: includes/Feed/PostService.php:4468 includes/Feed/PostService.php:4607
-#: includes/Feed/PostService.php:5562 includes/Feed/ShareService.php:75
+#: includes/Feed/PostController.php:494 includes/Feed/PostService.php:2082
+#: includes/Feed/PostService.php:2096 includes/Feed/PostService.php:2120
+#: includes/Feed/PostService.php:2170 includes/Feed/PostService.php:2211
+#: includes/Feed/PostService.php:2481 includes/Feed/PostService.php:2692
+#: includes/Feed/PostService.php:4478 includes/Feed/PostService.php:4617
+#: includes/Feed/PostService.php:5572 includes/Feed/ShareService.php:75
 #: includes/Moderation/ModerationController.php:1461
 #: includes/Moderation/ModerationController.php:2095
 #: includes/REST/BaseRestController.php:453
@@ -15936,7 +15936,7 @@ msgstr "未知的受众。请使用以下之一：%s。"
 msgid "Invalid post type: %s."
 msgstr "无效的动态类型:%s。"
 
-#: includes/Feed/PostService.php:461 includes/Feed/PostService.php:2725
+#: includes/Feed/PostService.php:461 includes/Feed/PostService.php:2735
 msgid "Add something to your post before sharing it."
 msgstr "分享前请先为动态添加内容。"
 
@@ -15988,80 +15988,80 @@ msgstr "找不到一个或多个附件。"
 msgid "You can only attach media you uploaded."
 msgstr "您只能附加自己上传的媒体文件。"
 
-#: includes/Feed/PostService.php:1921
+#: includes/Feed/PostService.php:1931
 msgid "Log in to view"
 msgstr "登录后查看"
 
-#: includes/Feed/PostService.php:2131 includes/Feed/PostService.php:2148
-#: includes/Feed/PostService.php:2169
+#: includes/Feed/PostService.php:2141 includes/Feed/PostService.php:2158
+#: includes/Feed/PostService.php:2179
 msgid "You do not have permission to view this post."
 msgstr "您没有权限查看该动态。"
 
-#: includes/Feed/PostService.php:2439
+#: includes/Feed/PostService.php:2449
 msgid "Your account is suspended and cannot edit posts."
 msgstr "您的账户已被暂停,无法编辑动态。"
 
-#: includes/Feed/PostService.php:2498
+#: includes/Feed/PostService.php:2508
 msgid "The time window for editing this post has passed."
 msgstr "此动态的编辑时限已过。"
 
-#: includes/Feed/PostService.php:2631
+#: includes/Feed/PostService.php:2641
 msgid "Only a scheduled post can be rescheduled."
 msgstr "只有定时发布的动态才能重新安排时间。"
 
-#: includes/Feed/PostService.php:2642 includes/Feed/PostService.php:5769
+#: includes/Feed/PostService.php:2652 includes/Feed/PostService.php:5779
 msgid "That is not a valid date and time."
 msgstr "日期和时间无效。"
 
-#: includes/Feed/PostService.php:2767
+#: includes/Feed/PostService.php:2777
 msgid "Only a site admin or a space owner or moderator can change members-only on a post."
 msgstr "只有网站管理员、空间所有者或版主可以更改动态的仅限成员查看设置。"
 
-#: includes/Feed/PostService.php:2934
+#: includes/Feed/PostService.php:2944
 msgid "The post could not be deleted. Try again."
 msgstr "无法删除该动态,请重试。"
 
-#: includes/Feed/PostService.php:4477
+#: includes/Feed/PostService.php:4487
 msgid "Posts in a space cannot be pinned. Use an announcement to feature a post."
 msgstr "空间中的动态无法置顶。如需突出显示动态,请使用公告。"
 
-#: includes/Feed/PostService.php:4487 includes/Feed/PostService.php:4614
-#: includes/Feed/PostService.php:5571
+#: includes/Feed/PostService.php:4497 includes/Feed/PostService.php:4624
+#: includes/Feed/PostService.php:5581
 msgid "You are not the owner of this post."
 msgstr "您不是此文章的所有者。"
 
-#: includes/Feed/PostService.php:4493
+#: includes/Feed/PostService.php:4503
 msgid "Only a published post can be pinned."
 msgstr "只能置顶已发布的动态。"
 
 #. translators: %d: the maximum number of pinned posts allowed in this scope.
-#: includes/Feed/PostService.php:4540
+#: includes/Feed/PostService.php:4550
 #, php-format
 msgid "You have reached the maximum of %d pinned post."
 msgid_plural "You have reached the maximum of %d pinned posts."
 msgstr[0] "您已达到 %d 条置顶动态的上限。"
 
-#: includes/Feed/PostService.php:5656
+#: includes/Feed/PostService.php:5666
 msgid "You do not have permission to moderate this post."
 msgstr "您没有权限管理此动态。"
 
-#: includes/Feed/PostService.php:5736
+#: includes/Feed/PostService.php:5746
 msgid "That poll end time is not a valid date and time."
 msgstr "该投票结束时间不是有效的日期和时间。"
 
-#: includes/Feed/PostService.php:5772
+#: includes/Feed/PostService.php:5782
 msgid "Choose a publish time in the future."
 msgstr "请选择未来的发布时间。"
 
-#: includes/Feed/PostService.php:5778
+#: includes/Feed/PostService.php:5788
 msgid "The announcement must end after it is published."
 msgstr "公告必须在发布之后结束。"
 
-#: includes/Feed/PostService.php:6558
+#: includes/Feed/PostService.php:6568
 msgid "The link redirected somewhere we will not follow."
 msgstr "该链接跳转至我们无法访问的地址。"
 
-#: includes/Feed/PostService.php:6565
+#: includes/Feed/PostService.php:6575
 msgid "The link redirected too many times."
 msgstr "该链接跳转次数过多。"
 
@@ -17286,12 +17286,12 @@ msgid "Stop emails like this"
 msgstr "停止此类邮件"
 
 #. translators: 1: year, 2: site name.
-#: includes/Notifications/EmailSender.php:822
+#: includes/Notifications/EmailSender.php:825
 #, php-format
 msgid "© %1$s %2$s. All rights reserved."
 msgstr "© %1$s %2$s 版权所有。"
 
-#: includes/Notifications/EmailSender.php:964
+#: includes/Notifications/EmailSender.php:981
 #: includes/Notifications/NotificationMessageService.php:1190
 #: includes/Notifications/NotificationMessageService.php:1208
 #: includes/Notifications/NotificationMessageService.php:1317
@@ -22759,7 +22759,7 @@ msgstr "在你打开动态之前，文字和图片会保持隐藏。"
 msgid "Show anyway"
 msgstr "仍然显示"
 
-#: templates/partials/explore-card.php:429 templates/partials/post-card.php:864
+#: templates/partials/explore-card.php:429 templates/partials/post-card.php:875
 msgid "This post is for members."
 msgstr "此动态仅限成员查看。"
 
@@ -23055,15 +23055,19 @@ msgstr "置顶动态"
 msgid "Scheduled for %s"
 msgstr "定时发布于 %s"
 
-#: templates/partials/post-card.php:792
+#: templates/partials/post-card.php:788
+msgid "Not published. This post is a draft you can edit or delete."
+msgstr "未发布。这条动态是草稿，你可以编辑或删除。"
+
+#: templates/partials/post-card.php:803
 msgid "Waiting for a moderator to review this post."
 msgstr "正在等待版主审核此动态。"
 
-#: templates/partials/post-card.php:804
+#: templates/partials/post-card.php:815
 msgid "Under review. Only you can see this post until a moderator has looked at it."
 msgstr "审核中。在版主审核之前,只有你可以看到此动态。"
 
-#: templates/partials/post-card.php:971
+#: templates/partials/post-card.php:982
 #: templates/parts/post-comment-form.php:39
 msgid "Write a comment..."
 msgstr "写下评论……"

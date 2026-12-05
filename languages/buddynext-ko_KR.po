@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BuddyNext 1.3.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/buddynext\n"
-"POT-Creation-Date: 2026-12-05T14:13:18+00:00\n"
+"POT-Creation-Date: 2026-12-05T14:50:22+00:00\n"
 "PO-Revision-Date: 2026-07-08T06:01:07+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -11853,7 +11853,7 @@ msgstr "이 게시물을 삭제할까요?"
 msgid "Could not delete this post. Try again."
 msgstr "이 게시물을 삭제하지 못했어요. 다시 시도해 주세요."
 
-#: includes/Core/AssetService.php:1289 includes/Feed/PostService.php:2481
+#: includes/Core/AssetService.php:1289 includes/Feed/PostService.php:2491
 msgid "This post cannot be edited."
 msgstr "이 게시물은 수정할 수 없어요."
 
@@ -12177,11 +12177,11 @@ msgstr "투표 마감 시간을 선택하세요."
 msgid "Members can vote until %1$s, site time (%2$s)."
 msgstr "멤버는 사이트 시간 %1$s(%2$s)까지 투표할 수 있습니다."
 
-#: includes/Core/AssetService.php:1387 includes/Feed/PostService.php:5744
+#: includes/Core/AssetService.php:1387 includes/Feed/PostService.php:5754
 msgid "Pick a poll end time in the future."
 msgstr "미래의 투표 종료 시간을 선택하세요."
 
-#: includes/Core/AssetService.php:1388 includes/Feed/PostService.php:5799
+#: includes/Core/AssetService.php:1388 includes/Feed/PostService.php:5809
 msgid "The poll would end before the post is published. Pick a later end time or an earlier publish time."
 msgstr "게시물이 게시되기 전에 투표가 종료됩니다. 더 늦은 종료 시간이나 더 이른 게시 시간을 선택하세요."
 
@@ -15893,12 +15893,12 @@ msgstr "링크 미리보기가 비활성화되어 있어요."
 msgid "A valid URL is required."
 msgstr "올바른 URL을 입력해 주세요."
 
-#: includes/Feed/PostController.php:494 includes/Feed/PostService.php:2072
-#: includes/Feed/PostService.php:2086 includes/Feed/PostService.php:2110
-#: includes/Feed/PostService.php:2160 includes/Feed/PostService.php:2201
-#: includes/Feed/PostService.php:2471 includes/Feed/PostService.php:2682
-#: includes/Feed/PostService.php:4468 includes/Feed/PostService.php:4607
-#: includes/Feed/PostService.php:5562 includes/Feed/ShareService.php:75
+#: includes/Feed/PostController.php:494 includes/Feed/PostService.php:2082
+#: includes/Feed/PostService.php:2096 includes/Feed/PostService.php:2120
+#: includes/Feed/PostService.php:2170 includes/Feed/PostService.php:2211
+#: includes/Feed/PostService.php:2481 includes/Feed/PostService.php:2692
+#: includes/Feed/PostService.php:4478 includes/Feed/PostService.php:4617
+#: includes/Feed/PostService.php:5572 includes/Feed/ShareService.php:75
 #: includes/Moderation/ModerationController.php:1461
 #: includes/Moderation/ModerationController.php:2095
 #: includes/REST/BaseRestController.php:453
@@ -15925,7 +15925,7 @@ msgstr "알 수 없는 공개 대상입니다. 다음 중 하나를 사용하세
 msgid "Invalid post type: %s."
 msgstr "잘못된 게시물 유형이에요: %s."
 
-#: includes/Feed/PostService.php:461 includes/Feed/PostService.php:2725
+#: includes/Feed/PostService.php:461 includes/Feed/PostService.php:2735
 msgid "Add something to your post before sharing it."
 msgstr "게시물을 공유하기 전에 내용을 입력해 주세요."
 
@@ -15977,80 +15977,80 @@ msgstr "첨부 파일 중 일부를 찾을 수 없어요."
 msgid "You can only attach media you uploaded."
 msgstr "직접 업로드한 미디어만 첨부할 수 있어요."
 
-#: includes/Feed/PostService.php:1921
+#: includes/Feed/PostService.php:1931
 msgid "Log in to view"
 msgstr "로그인하여 보기"
 
-#: includes/Feed/PostService.php:2131 includes/Feed/PostService.php:2148
-#: includes/Feed/PostService.php:2169
+#: includes/Feed/PostService.php:2141 includes/Feed/PostService.php:2158
+#: includes/Feed/PostService.php:2179
 msgid "You do not have permission to view this post."
 msgstr "이 게시물을 볼 권한이 없어요."
 
-#: includes/Feed/PostService.php:2439
+#: includes/Feed/PostService.php:2449
 msgid "Your account is suspended and cannot edit posts."
 msgstr "계정이 정지되어 게시물을 수정할 수 없어요."
 
-#: includes/Feed/PostService.php:2498
+#: includes/Feed/PostService.php:2508
 msgid "The time window for editing this post has passed."
 msgstr "이 게시물을 수정할 수 있는 시간이 지났어요."
 
-#: includes/Feed/PostService.php:2631
+#: includes/Feed/PostService.php:2641
 msgid "Only a scheduled post can be rescheduled."
 msgstr "예약된 게시물만 예약 시간을 변경할 수 있어요."
 
-#: includes/Feed/PostService.php:2642 includes/Feed/PostService.php:5769
+#: includes/Feed/PostService.php:2652 includes/Feed/PostService.php:5779
 msgid "That is not a valid date and time."
 msgstr "올바르지 않은 날짜와 시간이에요."
 
-#: includes/Feed/PostService.php:2767
+#: includes/Feed/PostService.php:2777
 msgid "Only a site admin or a space owner or moderator can change members-only on a post."
 msgstr "사이트 관리자 또는 스페이스 소유자나 운영자만 게시물의 멤버 전용 설정을 변경할 수 있어요."
 
-#: includes/Feed/PostService.php:2934
+#: includes/Feed/PostService.php:2944
 msgid "The post could not be deleted. Try again."
 msgstr "게시물을 삭제하지 못했어요. 다시 시도해 주세요."
 
-#: includes/Feed/PostService.php:4477
+#: includes/Feed/PostService.php:4487
 msgid "Posts in a space cannot be pinned. Use an announcement to feature a post."
 msgstr "스페이스의 게시물은 고정할 수 없어요. 게시물을 강조하려면 공지를 사용해 주세요."
 
-#: includes/Feed/PostService.php:4487 includes/Feed/PostService.php:4614
-#: includes/Feed/PostService.php:5571
+#: includes/Feed/PostService.php:4497 includes/Feed/PostService.php:4624
+#: includes/Feed/PostService.php:5581
 msgid "You are not the owner of this post."
 msgstr "이 게시물의 소유자가 아니에요."
 
-#: includes/Feed/PostService.php:4493
+#: includes/Feed/PostService.php:4503
 msgid "Only a published post can be pinned."
 msgstr "공개된 게시물만 고정할 수 있어요."
 
 #. translators: %d: the maximum number of pinned posts allowed in this scope.
-#: includes/Feed/PostService.php:4540
+#: includes/Feed/PostService.php:4550
 #, php-format
 msgid "You have reached the maximum of %d pinned post."
 msgid_plural "You have reached the maximum of %d pinned posts."
 msgstr[0] "고정할 수 있는 게시물 최대 개수(%d개)에 도달했어요."
 
-#: includes/Feed/PostService.php:5656
+#: includes/Feed/PostService.php:5666
 msgid "You do not have permission to moderate this post."
 msgstr "이 게시물을 관리할 권한이 없어요."
 
-#: includes/Feed/PostService.php:5736
+#: includes/Feed/PostService.php:5746
 msgid "That poll end time is not a valid date and time."
 msgstr "해당 투표 종료 시간은 올바른 날짜와 시간이 아닙니다."
 
-#: includes/Feed/PostService.php:5772
+#: includes/Feed/PostService.php:5782
 msgid "Choose a publish time in the future."
 msgstr "미래의 게시 시간을 선택하세요."
 
-#: includes/Feed/PostService.php:5778
+#: includes/Feed/PostService.php:5788
 msgid "The announcement must end after it is published."
 msgstr "공지는 게시된 후에 끝나야 합니다."
 
-#: includes/Feed/PostService.php:6558
+#: includes/Feed/PostService.php:6568
 msgid "The link redirected somewhere we will not follow."
 msgstr "링크가 따라갈 수 없는 곳으로 연결되었어요."
 
-#: includes/Feed/PostService.php:6565
+#: includes/Feed/PostService.php:6575
 msgid "The link redirected too many times."
 msgstr "링크가 너무 많이 리디렉션되었어요."
 
@@ -17275,12 +17275,12 @@ msgid "Stop emails like this"
 msgstr "이런 이메일 수신 중지"
 
 #. translators: 1: year, 2: site name.
-#: includes/Notifications/EmailSender.php:822
+#: includes/Notifications/EmailSender.php:825
 #, php-format
 msgid "© %1$s %2$s. All rights reserved."
 msgstr "© %1$s %2$s. 모든 권리 보유."
 
-#: includes/Notifications/EmailSender.php:964
+#: includes/Notifications/EmailSender.php:981
 #: includes/Notifications/NotificationMessageService.php:1190
 #: includes/Notifications/NotificationMessageService.php:1208
 #: includes/Notifications/NotificationMessageService.php:1317
@@ -22748,7 +22748,7 @@ msgstr "게시물을 열기 전까지 텍스트와 이미지는 숨겨집니다.
 msgid "Show anyway"
 msgstr "그래도 보기"
 
-#: templates/partials/explore-card.php:429 templates/partials/post-card.php:864
+#: templates/partials/explore-card.php:429 templates/partials/post-card.php:875
 msgid "This post is for members."
 msgstr "이 게시물은 멤버만 볼 수 있어요."
 
@@ -23044,15 +23044,19 @@ msgstr "고정된 게시물"
 msgid "Scheduled for %s"
 msgstr "%s에 예약됨"
 
-#: templates/partials/post-card.php:792
+#: templates/partials/post-card.php:788
+msgid "Not published. This post is a draft you can edit or delete."
+msgstr "게시되지 않았습니다. 이 게시물은 수정하거나 삭제할 수 있는 임시 저장 글입니다."
+
+#: templates/partials/post-card.php:803
 msgid "Waiting for a moderator to review this post."
 msgstr "이 게시물을 운영자가 검토할 때까지 기다리는 중이에요."
 
-#: templates/partials/post-card.php:804
+#: templates/partials/post-card.php:815
 msgid "Under review. Only you can see this post until a moderator has looked at it."
 msgstr "검토 중이에요. 운영자가 확인하기 전까지는 나만 이 게시물을 볼 수 있어요."
 
-#: templates/partials/post-card.php:971
+#: templates/partials/post-card.php:982
 #: templates/parts/post-comment-form.php:39
 msgid "Write a comment..."
 msgstr "댓글을 입력하세요..."

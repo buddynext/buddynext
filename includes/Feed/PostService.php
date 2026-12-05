@@ -1379,9 +1379,22 @@ class PostService {
 	}
 
 	/**
-	 * List a user's own scheduled (future) posts, soonest first, hydrated through
-	 * the canonical mapper. Powers the owner-only profile "Scheduled" tab and
-	 * GET /me/scheduled-posts.
+	 * The author's queue: posts waiting for their publish time, and drafts taken out of that
+	 * queue (cancelled by the author or an admin, or abandoned after failed publishes). Nothing
+	 * else shows a draft to its author, so without these a cancelled post is hidden from them.
+	 * A card a media source withdrew is also 'draft' but is not the author's to manage.
+	 *
+	 * @return string SQL condition on bn_posts for one placeholder (user id).
+	 */
+	private function queue_condition(): string {
+		return "user_id = %d AND ( status = 'scheduled' OR ( status = 'draft' AND scheduled_at IS NULL
+			AND JSON_EXTRACT( IF( JSON_VALID( link_meta ), link_meta, '{}' ), '$.media_withdrawn' ) IS NULL ) )";
+	}
+
+	/**
+	 * List a user's own queued posts (scheduled, soonest first, then drafts returned from the
+	 * queue by their last change), hydrated through the canonical mapper. Powers the owner-only
+	 * profile "Scheduled" tab and GET /me/scheduled-posts.
 	 *
 	 * @param int         $user_id Author user ID.
 	 * @param int         $limit   Rows per page (1-100). Default 20.
@@ -1398,10 +1411,10 @@ class PostService {
 
 		global $wpdb;
 		$page          = $this->keyset_page(
-			"SELECT *, scheduled_at AS bn_cursor_ts, id AS bn_cursor_id FROM {$wpdb->prefix}bn_posts
-			 WHERE user_id = %d AND status = 'scheduled'",
+			"SELECT *, COALESCE( scheduled_at, updated_at ) AS bn_cursor_ts, id AS bn_cursor_id FROM {$wpdb->prefix}bn_posts
+			 WHERE " . $this->queue_condition(),
 			array( $user_id ),
-			array( 'scheduled_at', 'id' ),
+			array( 'COALESCE( scheduled_at, updated_at )', 'id' ),
 			true,
 			$cursor,
 			$limit
@@ -1411,7 +1424,7 @@ class PostService {
 	}
 
 	/**
-	 * Count a user's scheduled posts — the figure the owner-only "Scheduled"
+	 * Count a user's queued posts (see queue_condition()) — the figure the owner-only "Scheduled"
 	 * tab badge shows.
 	 *
 	 * @param int $user_id Author user ID.
@@ -1420,13 +1433,10 @@ class PostService {
 	public function user_scheduled_count( int $user_id ): int {
 		global $wpdb;
 
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		return (int) $wpdb->get_var(
-			$wpdb->prepare(
-				"SELECT COUNT(*) FROM {$wpdb->prefix}bn_posts WHERE user_id = %d AND status = 'scheduled'",
-				$user_id
-			)
-		);
+		$sql = "SELECT COUNT(*) FROM {$wpdb->prefix}bn_posts WHERE " . $this->queue_condition();
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- queue_condition() is a fixed fragment with one placeholder.
+		return (int) $wpdb->get_var( $wpdb->prepare( $sql, $user_id ) );
 	}
 
 	/**

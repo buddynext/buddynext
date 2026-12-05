@@ -174,6 +174,8 @@ New attached-item feed cards with a comment preview and Congratulate, boxed poll
 * Fix      - The wp-admin menu lists the same sections, in the same words and order, as the bar at the top of the BuddyNext admin.
 * Fix      - Spanish shows Iniciar sesión for Log in.
 * Fix      - Muting a member you have restricted, or restricting one you have muted, now says why it cannot instead of reporting success.
+* Fix      - A "<" typed in an email template subject arrives as typed instead of as "&lt;".
+* Fix      - A scheduled post that is cancelled or abandoned after failed publishes stays on its author's Scheduled tab as a draft instead of disappearing.
 * Security - Hardened member visibility, report, repost and suspension checks across every screen, REST route and integration.
 * Security - The app translation route refuses an oversized request and limits how often one address may call it.
 * Dev      - Abilities register through one registry on buddynext_register_abilities, and the 28 permission-only abilities that did nothing are gone.
