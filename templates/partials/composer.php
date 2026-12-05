@@ -620,6 +620,19 @@ if ( $composer_article_summary['pending'] > 0 ) {
 			</div>
 		</div>
 
+		<?php
+		/**
+		 * Composer panel injection point: a boxed panel under the text and above the tool row,
+		 * for an add-on tool whose button came in through `buddynext_composer_tools` (Pro's Help
+		 * me write). Print markup that is rendered hidden and revealed by the add-on's own script.
+		 *
+		 * @since 1.3.1
+		 *
+		 * @param array $args Composer arguments (user_id, space_id, has_pro ...).
+		 */
+		do_action( 'buddynext_composer_panels', $args );
+		?>
+
 		<div class="bn-composer__tools">
 
 			<?php // Icon tools grouped so they wrap together as one left-aligned cluster instead of a single icon (e.g. the space members-only lock) stranding on a second row beside Post. ?>

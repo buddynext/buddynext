@@ -93,6 +93,7 @@ Search follows who is searching, a member's email address is never shown as a na
 * New      - Badge, course and certificate cards tell the app whether the viewer may congratulate, whether they already did, and a greeting to start from.
 * New      - A feed card shows the one comment worth reading under its action bar, with Reply and View all comments opening the thread.
 * New      - Badge, course and certificate cards have a Congratulate button that opens the comment box with a greeting and never sends it, and it reads Congratulated, at the same size, once you have commented.
+* Improve  - The Features tab can show a tag beside a row, which Pro uses to mark the AI features that use your AI key.
 * Improve  - Every card inside a post - article, discussion, job, listing, course, badge, link and reshare - is the same grey box with an icon and label, a bold title and one picture size, and the Read article link is gone.
 * Improve  - The six reactions are Noto Emoji stills everywhere they show, the pickers lift and name a reaction, choosing one gives a single burst, and reduced motion keeps everything still.
 * Improve  - A discussion card on Explore opens the forum topic page, like the feed card, and shows the same unavailable line when the topic is gone.
@@ -151,6 +152,7 @@ Search follows who is searching, a member's email address is never shown as a na
 * Dev      - The OpenAPI document adds GET /community-admin/overview, can_delete on albums, offender_suspended_by and redirect_to, and the developer docs add an Abilities API page.
 * Dev      - New filters buddynext_emoji_url, buddynext_emoji_animated_url and buddynext_album_item_gets_own_card, a congratulate flag on buddynext_integration_card_types, and REST fields preview_comment, card.congratulate, emoji_url and animated_url.
 * Compat   - Tested with Jetonomy 2.1.0, WPMediaVerse 2.7.1, WB Member Blog 4.6.0 and WB Gamification 1.7.1. Aligned with BuddyNext Pro 1.3.1. Install both updates together.
+* Dev      - A composer panel hook, buddynext_composer_panels, lets an add-on print a boxed panel under the post box beside the tool it adds through buddynext_composer_tools.
 
 = 1.3.0 - November 2026 =
 

@@ -66,7 +66,7 @@ Pro registers 19 admin pages, each a `submenu` under the `buddynext` parent, all
 | `buddynextpro-push-prefs` | Push Preferences |
 | `buddynextpro-realtime` | Realtime |
 | `buddynextpro-scheduled-posts` | Scheduled Posts |
-| `buddynextpro-ai-feed` | AI Feed |
+| `buddynextpro-ai` | AI (Settings > AI) |
 | `buddynextpro-ai-moderation` | AI Moderation |
 | `buddynextpro-payments` | Payments |
 | `buddynextpro-whitelabel` | White-label |

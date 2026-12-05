@@ -2809,6 +2809,9 @@ class Settings extends AdminPageBase implements ProvidesSettings {
 						<div class="bn-feature-row__head">
 							<span class="bn-feature-row__label"><?php echo esc_html( $feature['label'] ); ?></span>
 							<span class="bn-badge" data-tone="<?php echo esc_attr( $badge_tone ); ?>"><?php echo esc_html( $badge_label ); ?></span>
+							<?php if ( ! empty( $feature['tag']['text'] ) ) : ?>
+								<span class="bn-badge bn-feature-row__tag" data-tone="<?php echo esc_attr( (string) ( $feature['tag']['tone'] ?? 'neutral' ) ); ?>"><?php echo esc_html( (string) $feature['tag']['text'] ); ?></span>
+							<?php endif; ?>
 						</div>
 						<p class="bn-feature-row__desc"><?php echo esc_html( $feature['description'] ); ?></p>
 						<?php if ( $dep_missing ) : ?>

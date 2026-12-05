@@ -301,4 +301,31 @@ class HiddenBindFailsClosedTest extends \WP_UnitTestCase {
 		$this->assertContains( 'buddynext/post-card', $mine[0]['namespaces'] );
 		$this->assertArrayHasKey( 'previewHidden', self::store_keys()['buddynext/post-card'] );
 	}
+
+	/**
+	 * Pro's Help me write tool sits in the post composer, where a customer incident would cost the
+	 * most. Its button and panel must be printed hidden, the button revealed only by a store getter
+	 * that exists, and the composer must hold the seam that carries the panel.
+	 */
+	public function test_the_composer_ai_tool_is_rendered_hidden_and_revealed_only_by_its_store(): void {
+		$seam = (string) file_get_contents( BUDDYNEXT_DIR . 'templates/partials/composer.php' );
+		$this->assertStringContainsString( "do_action( 'buddynext_composer_panels'", $seam );
+		$this->assertStringContainsString( "'buddynext_composer_tools'", $seam );
+
+		$pro = '';
+		foreach ( self::roots() as $root ) {
+			if ( is_file( $root . 'includes/AI/WriteToolRenderer.php' ) ) {
+				$pro = $root;
+			}
+		}
+		if ( '' === $pro ) {
+			$this->markTestSkipped( 'Pro is not configured (BUDDYNEXT_PRO_DIR).' );
+		}
+		$src = (string) file_get_contents( $pro . 'includes/AI/WriteToolRenderer.php' );
+		$this->assertMatchesRegularExpression( '/bn-ai-write__tool"\s+hidden\b.{0,200}?data-wp-bind--hidden="!state\.ready"/s', $src );
+		$this->assertMatchesRegularExpression( '/class="bn-ai-write"\s+hidden/', $src );
+		$store = (string) file_get_contents( $pro . 'assets/js/ai-write/store.js' );
+		$this->assertStringContainsString( 'get ready()', $store );
+		$this->assertStringNotContainsString( 'localStorage', $store, 'No mode is restored from a draft.' );
+	}
 }

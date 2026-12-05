@@ -1,6 +1,8 @@
 # AI Feed and Moderation
 
-BuddyNext Pro adds three AI-assisted features that share one connection: AI feed ranking re-orders the home feed by how relevant each post is likely to be for the person viewing it, AI moderation scores new content for risk before it goes live, and smart replies offer a member ready-to-edit responses to a conversation. All three are off by default and need to be turned on and configured before they do anything. A fourth feature, AI semantic search, re-ranks search results by meaning. It is configured on the same screen as feed ranking.
+BuddyNext Pro adds three AI-assisted features that share one connection: AI feed ranking re-orders the home feed by how relevant each post is likely to be for the person viewing it, AI moderation scores new content for risk before it goes live, and smart replies offer a member ready-to-edit responses to a conversation. All three are off by default and need to be turned on and configured before they do anything. A fourth feature, AI semantic search, re-ranks search results by meaning. Everything is configured on one screen, **Settings > AI**, which also shows your AI provider once, today's usage and the two daily limits (1,000 requests a day for the site, 50 per member; WordPress administrators are not limited per member).
+
+**Help me write** is a fifth, off by default: in the post box it offers four starter ideas or an Improve, Make shorter and Make friendlier rewrite of the member's own draft. It fills the box, with Undo, and never posts. It uses the same per-member limit as suggested replies. Moderation reads posts by default; comments, edits and direct messages are off until you turn them on, and identical text from the same member is checked once a day.
 
 ![The AI Feed admin tab](../images/admin-ai-feed.webp)
 

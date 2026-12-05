@@ -353,10 +353,6 @@ class AdminHub {
 			'section'  => 'campaigns',
 			'position' => 30,
 		),
-		'growth:ai-feed'                => array(
-			'section'  => 'campaigns',
-			'position' => 40,
-		),
 
 		// Moderation — the daily work, in the order a moderator meets it, ending
 		// with the record of what was done.
@@ -1376,7 +1372,6 @@ class AdminHub {
 					'broadcasts'           => 'megaphone',
 					'drip'                 => 'mail',
 					'scheduled'            => 'clock',
-					'ai-feed'              => 'sparkles',
 					// Monetization section.
 					'tiers'                => 'crown',
 					'subscriptions'        => 'repeat-2',
@@ -1983,6 +1978,9 @@ class AdminHub {
 			'integration-settings' => 'integrations/01-overview/',
 		);
 		$tab_overrides    = array(
+			'settings'      => array(
+				'ai' => 'pro/15-ai-feed-and-moderation/',
+			),
 			'members'       => array(
 				'registration' => 'accounts-access/01-registration/',
 				'roles'        => 'members/12-roles-and-permissions/',
@@ -1998,7 +1996,6 @@ class AdminHub {
 				'broadcasts' => 'pro/12-broadcast-email/',
 				'drip'       => 'pro/13-drip-sequences/',
 				'scheduled'  => 'pro/05-scheduled-posts/',
-				'ai-feed'    => 'pro/15-ai-feed-and-moderation/',
 			),
 			'moderation'    => array(
 				'appeals' => 'moderation/04-appeals/',
