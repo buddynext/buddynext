@@ -107,6 +107,10 @@ The distinction decides what happens to access:
 
 Only a **paid** order can be refunded, and refunds accumulate: BuddyNext tracks how much of an order has already been returned and will not let the total exceed what was charged, so two partial refunds cannot quietly over-refund an order. The money is returned through the gateway that took it.
 
+### Refunds made in Stripe before 1.3.1 (Match and apply)
+
+Before 1.3.1, a refund made in the Stripe dashboard for a member's first subscription payment could not find its order, so the member kept the plan and the order stayed Paid. Those refunds are listed under **Monetization > Subscriptions > Needs review**, in **Refunds that match no order**. Click **Match and apply** on a Stripe row and confirm: BuddyNext finds the order, records the refund on it and updates revenue, exactly as a live refund does now. A full refund ends the plan and a partial one keeps it. Nothing is refunded again, because the money is already back with the member. Applying the same row twice changes nothing, and a row that still matches no order stays listed.
+
 ### Free trials start at the provider (1.1.5)
 
 If a plan advertises a free trial, the trial is now created **at the payment provider** rather than only being recorded locally. Previously a plan could promise a trial and still charge the card in full on day one, because the trial length never reached Stripe.
