@@ -612,11 +612,10 @@ class FeedController extends BaseRestController {
 			// The one comment a client may preview under the card (most reacted, else newest), or null.
 			$item['preview_comment'] = $previews[ $pid ] ?? null;
 
-			$item['content_html'] = $format
-				? buddynext_format_content( (string) ( $item['content'] ?? '' ) )
-				: (string) ( $item['content'] ?? '' );
-			// The member's own text for edit boxes and apps (pre-1.3.1 rows hold it entity-encoded).
-			$item['content'] = buddynext_plain_text( (string) ( $item['content'] ?? '' ) );
+			// Stored text as displayed (an upgrade-time row is converted, see buddynext_member_text()).
+			// `content` is set to it below, after the members-only gate, which reads the stored text.
+			$bn_text              = buddynext_member_text( 'post', (int) ( $item['id'] ?? 0 ), (string) ( $item['content'] ?? '' ) );
+			$item['content_html'] = $format ? buddynext_format_content( $bn_text ) : $bn_text;
 
 			// Members-only gate: a paywalled post keeps its author + meta for
 			// everyone, but its body collapses to a teaser + a locked flag for a
@@ -639,6 +638,9 @@ class FeedController extends BaseRestController {
 
 			if ( ! empty( $item['members_only'] ) ) {
 				$item = $this->apply_members_only_gate( $item, $viewer, $format );
+			}
+			if ( empty( $item['is_locked'] ) && ! $item['card_unavailable'] ) {
+				$item['content'] = $bn_text;
 			}
 
 			// Whether the app may offer its share sheet (link works for anyone).
@@ -877,12 +879,12 @@ class FeedController extends BaseRestController {
 	private function shape_announcement( array $post ): array {
 		$author_id = (int) ( $post['user_id'] ?? 0 );
 		$author    = $author_id ? get_userdata( $author_id ) : null;
-		$content   = (string) ( $post['content'] ?? '' );
+		$content   = buddynext_member_text( 'post', (int) ( $post['id'] ?? 0 ), (string) ( $post['content'] ?? '' ) );
 
 		return array(
 			'id'           => (int) ( $post['id'] ?? 0 ),
 			'space_id'     => (int) ( $post['space_id'] ?? 0 ),
-			'content'      => buddynext_plain_text( $content ),
+			'content'      => $content,
 			'content_html' => function_exists( 'buddynext_format_content' ) ? buddynext_format_content( $content ) : $content,
 			'created_at'   => (string) ( $post['created_at'] ?? '' ),
 			'expires_at'   => $post['site_pin_expires_at'] ?? null,
@@ -1125,14 +1127,14 @@ class FeedController extends BaseRestController {
 		foreach ( $page['items'] as $row ) {
 			$items[] = array(
 				'id'               => (int) $row['id'],
-				'content'          => buddynext_plain_text( (string) $row['content'] ),
-				'content_html'     => buddynext_format_content( (string) $row['content'] ),
+				'content'          => buddynext_member_text( 'comment', (int) $row['id'], (string) $row['content'] ),
+				'content_html'     => buddynext_format_content( buddynext_member_text( 'comment', (int) $row['id'], (string) $row['content'] ) ),
 				'created_at'       => (string) $row['created_at'],
 				'post_id'          => (int) $row['object_id'],
 				'post_type'        => (string) $row['post_type'],
 				'post_author_name' => (string) $row['post_author_name'],
 				// The same short context the web tab shows, never the whole post.
-				'post_excerpt'     => buddynext_trim_words( (string) $row['post_content'], 15 ),
+				'post_excerpt'     => buddynext_trim_words( buddynext_member_text( 'post', (int) $row['object_id'], (string) $row['post_content'] ), 15 ),
 				'post_url'         => \BuddyNext\Core\PageRouter::post_url( (int) $row['object_id'] ),
 			);
 		}

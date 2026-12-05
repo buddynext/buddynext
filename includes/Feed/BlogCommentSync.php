@@ -501,7 +501,8 @@ class BlogCommentSync implements ListenerInterface {
 				$comments = new CommentService();
 				// CommentService applies its own permission gate and sanitizes; a
 				// WP_Error simply means no mirrored comment.
-				$bn_comment_id = $comments->create( $author_id, 'post', $card_id, $content, $parent_id );
+				// A WordPress comment is markup: converted to plain text once, here.
+				$bn_comment_id = $comments->create( $author_id, 'post', $card_id, $content, $parent_id, null, 'html' );
 				if ( ! is_wp_error( $bn_comment_id ) && (int) $bn_comment_id > 0 ) {
 						$comments->set_sync_reply_id( (int) $bn_comment_id, (int) $comment_id );
 				}
@@ -530,7 +531,7 @@ class BlogCommentSync implements ListenerInterface {
 		}
 
 		$comment = ( new CommentService() )->get( (int) $comment_id );
-		$content = null !== $comment ? trim( (string) ( $comment['content'] ?? '' ) ) : '';
+		$content = null !== $comment ? trim( buddynext_member_text( 'comment', (int) $comment_id, (string) ( $comment['content'] ?? '' ) ) ) : '';
 		if ( '' === $content || (int) $user_id <= 0 ) {
 			return;
 		}
@@ -662,7 +663,7 @@ class BlogCommentSync implements ListenerInterface {
 
 		self::quiet(
 			function () use ( $content, $copy ) {
-				( new CommentService() )->update( (int) $copy['id'], (int) $copy['user_id'], $content );
+				( new CommentService() )->update( (int) $copy['id'], (int) $copy['user_id'], $content, 'html' );
 			}
 		);
 	}
@@ -679,7 +680,7 @@ class BlogCommentSync implements ListenerInterface {
 		}
 		$wp_comment = $this->post_copy_of( (int) $comment_id );
 		$comment    = null !== $wp_comment ? ( new CommentService() )->get( (int) $comment_id ) : null;
-		$content    = null !== $comment ? trim( (string) ( $comment['content'] ?? '' ) ) : '';
+		$content    = null !== $comment ? trim( buddynext_member_text( 'comment', (int) $comment_id, (string) ( $comment['content'] ?? '' ) ) ) : '';
 		if ( null === $wp_comment || '' === $content ) {
 			return;
 		}

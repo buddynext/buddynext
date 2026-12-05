@@ -529,14 +529,23 @@ class Installer {
 	 *      (metadata-only), existing rows keep their value.
 	 * 81 - bn_posts rows stored with an invalid privacy ('', ENUM index 0): event cards move to 'members',
 	 *      every other one to 'private' (maybe_migrate_members_cards).
+	 * 82 - post and comment text is stored exactly as typed. Rows saved before it went through wp_kses_post;
+	 *      run() records the newest ids in the option buddynext_member_text_legacy and those rows are
+	 *      converted on read by buddynext_member_text(). No row is rewritten; deleting the option
+	 *      restores reading them as stored. No table change.
 	 */
-	private const SCHEMA_VERSION = 81;
+	private const SCHEMA_VERSION = 82;
 
 	/**
 	 * Bump when a default in email_default_history() changes, so the upgrade moves
 	 * unedited copies to the new wording.
 	 */
 	private const EMAIL_DEFAULTS_VERSION = 6;
+
+	/**
+	 * Ids of the posts, comments and share notes the old save path wrote (see run()).
+	 */
+	public const LEGACY_TEXT_OPTION = 'buddynext_member_text_legacy';
 
 	/**
 	 * One-shot corrections of seeded field flags that have already been applied.
@@ -1605,6 +1614,25 @@ class Installer {
 			update_option( 'buddynext_schema_version', self::SCHEMA_VERSION );
 			delete_option( self::PENDING_MIGRATIONS_OPTION );
 		}
+	}
+
+	/**
+	 * The newest post, comment and share-note ids at this moment: everything at or below them was
+	 * written by the old save path (v82). See buddynext_member_text().
+	 *
+	 * @return array<string,int>
+	 */
+	private static function member_text_limits(): array {
+		global $wpdb;
+		$p = $wpdb->prefix;
+
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- one-off, table names are the site prefix.
+		return array(
+			'posts'    => (int) $wpdb->get_var( "SELECT MAX(id) FROM {$p}bn_posts" ),
+			'comments' => (int) $wpdb->get_var( "SELECT MAX(id) FROM {$p}bn_comments" ),
+			'shares'   => (int) $wpdb->get_var( "SELECT MAX(id) FROM {$p}bn_shares" ),
+		);
+		// phpcs:enable
 	}
 
 	/**
@@ -2855,6 +2883,23 @@ class Installer {
 		// clear at the end of run() can tell a pre-1.2.0 upgrade from a same-version
 		// reactivation (card 10264291915).
 		$stored_schema = (int) get_option( 'buddynext_schema_version', 0 );
+
+		// Rows at or below these ids were saved through wp_kses_post (v82) and are read through
+		// buddynext_member_text(); a new site starts at 0 so every row is as typed. add_option()
+		// keeps the first value, so a re-run never moves the line. Delete the option and every row
+		// reads as stored.
+		if ( $stored_schema < 82 ) {
+			add_option(
+				self::LEGACY_TEXT_OPTION,
+				$is_fresh_install ? array(
+					'posts'    => 0,
+					'comments' => 0,
+					'shares'   => 0,
+				) : self::member_text_limits(),
+				'',
+				true
+			);
+		}
 
 		// Create/upgrade every bn_* table. Split out so the PHPUnit bootstrap can
 		// create the schema without the first-run seeds / hub pages / mu-plugin

@@ -1817,7 +1817,7 @@ class NotificationListener implements ListenerInterface {
 		// Without them the template's {{notification_message}} rendered empty.
 		$space   = $space_id > 0 ? ( new \BuddyNext\Spaces\SpaceService() )->get( $space_id ) : null;
 		$post    = buddynext_service( 'post_service' )->get( $post_id );
-		$excerpt = buddynext_trim_words( (string) ( $post['content'] ?? '' ), 30 );
+		$excerpt = buddynext_trim_words( buddynext_member_text( 'post', $post_id, (string) ( $post['content'] ?? '' ) ), 30 );
 		// A site-wide announcement (space 0) belongs to the whole community.
 		$names   = array(
 			'author' => (string) get_the_author_meta( 'display_name', $author_id ),

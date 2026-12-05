@@ -318,7 +318,7 @@ class ActivityAdmin implements ListenerInterface {
 								</td>
 								<td class="bn-activity-content" data-colname="<?php esc_attr_e( 'Content', 'buddynext' ); ?>">
 									<span class="bn-badge" data-tone="<?php echo esc_attr( $this->type_tone( (string) $row['type'], (int) $row['is_announcement'] ) ); ?>"><?php echo esc_html( $this->type_label( (string) $row['type'] ) ); ?></span>
-									<span class="bn-activity-preview"><?php echo esc_html( $this->preview( (string) $row['content'] ) ); ?></span>
+									<span class="bn-activity-preview"><?php echo esc_html( $this->preview( buddynext_member_text( 'post', (int) $row['id'], (string) $row['content'] ) ) ); ?></span>
 								</td>
 								<td data-colname="<?php esc_attr_e( 'Space', 'buddynext' ); ?>">
 									<?php echo $sid > 0 && isset( $space_names[ $sid ] ) ? esc_html( $space_names[ $sid ] ) : '<span class="bn-col-muted">—</span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- literal dash only. ?>
@@ -431,7 +431,7 @@ class ActivityAdmin implements ListenerInterface {
 					<input type="hidden" name="post_id" value="<?php echo esc_attr( (string) $post_id ); ?>">
 					<?php wp_nonce_field( 'bn_activity_edit_' . $post_id ); ?>
 					<label for="bn-activity-content" class="screen-reader-text"><?php esc_html_e( 'Activity content', 'buddynext' ); ?></label>
-					<textarea id="bn-activity-content" name="content" class="bn-textarea large-text" rows="8"><?php echo esc_textarea( buddynext_plain_text( (string) $post['content'] ) ); ?></textarea>
+					<textarea id="bn-activity-content" name="content" class="bn-textarea large-text" rows="8"><?php echo esc_textarea( buddynext_member_text( 'post', (int) $post['id'], (string) $post['content'] ) ); ?></textarea>
 					<?php $this->render_edit_attachments( $post ); ?>
 					<p class="bn-activity-edit__actions">
 						<button type="submit" class="bn-btn" data-variant="primary"><?php esc_html_e( 'Save changes', 'buddynext' ); ?></button>

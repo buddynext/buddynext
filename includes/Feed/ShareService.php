@@ -468,7 +468,7 @@ class ShareService {
 				return array(
 					'id'         => (int) $r['id'],
 					'post_id'    => (int) $r['post_id'],
-					'content'    => $r['content'],
+					'content'    => buddynext_member_text( 'share', (int) $r['id'], (string) $r['content'] ),
 					'created_at' => $r['created_at'],
 				);
 			},

@@ -507,7 +507,7 @@ do_action( 'buddynext_part_post_body_before', $args );
 			$orig_username       = $orig_author ? esc_html( \BuddyNext\Core\PageRouter::member_handle( (int) $orig_author->ID ) ) : '';
 			$orig_avatar         = get_avatar_url( (int) ( $bn_shared_post['user_id'] ?? 0 ), array( 'size' => 40 ) );
 			$orig_time           = buddynext_time_ago( (string) ( $bn_shared_post['created_at'] ?? '' ) );
-			$orig_content        = $bn_shared_post['content'] ?? '';
+			$orig_content        = buddynext_member_text( 'post', (int) ( $bn_shared_post['id'] ?? 0 ), (string) ( $bn_shared_post['content'] ?? '' ) );
 			$orig_post_url       = PageRouter::profile_url( (int) ( $bn_shared_post['user_id'] ?? 0 ) );
 				$orig_single_url = PageRouter::post_url( (int) ( $bn_shared_post['id'] ?? 0 ) );
 			$orig_initials       = AvatarService::initials_for( (string) $orig_name );

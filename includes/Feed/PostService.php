@@ -404,7 +404,8 @@ class PostService {
 	public function create( int $user_id, array $data ): int|WP_Error {
 		$type = $data['type'] ?? 'text';
 		if ( isset( $data['content'] ) && is_string( $data['content'] ) ) {
-			$data['content'] = buddynext_clean_member_text( $data['content'] );
+			// Member input is plain text; a programmatic writer with markup says 'content_format' => 'html'.
+			$data['content'] = buddynext_incoming_member_text( $data['content'], (string) ( $data['content_format'] ?? '' ) );
 		}
 
 		if ( ! in_array( $type, self::allowed_types(), true ) ) {
@@ -1921,7 +1922,7 @@ class PostService {
 
 		return array(
 			'locked' => true,
-			'teaser' => $this->members_only_teaser( buddynext_plain_text( (string) ( $post['content'] ?? '' ) ) ),
+			'teaser' => $this->members_only_teaser( buddynext_member_text( 'post', (int) ( $post['id'] ?? 0 ), (string) ( $post['content'] ?? '' ) ) ),
 			'cta'    => (array) apply_filters( 'buddynext_members_only_cta', $default_cta, $viewer, $post_ctx ),
 		);
 	}
@@ -2523,7 +2524,7 @@ class PostService {
 		}
 		$row_status = is_array( $row ) ? (string) $row['status'] : '';
 		if ( isset( $data['content'] ) && is_string( $data['content'] ) ) {
-			$data['content'] = buddynext_clean_member_text( $data['content'] );
+			$data['content'] = buddynext_incoming_member_text( $data['content'], (string) ( $data['content_format'] ?? '' ) );
 		}
 
 		// Re-scan edited content through the content safeguards (banned words +
@@ -2584,7 +2585,8 @@ class PostService {
 		$formats = array( '%s' );
 
 		if ( isset( $data['content'] ) ) {
-			$fields['content'] = $data['content'];
+			// A row saved before 1.3.1 keeps the encoding it was saved in (see buddynext_member_text()).
+			$fields['content'] = buddynext_member_text_for_storage( 'post', $post_id, (string) $data['content'] );
 			$formats[]         = '%s';
 		}
 
@@ -2841,7 +2843,7 @@ class PostService {
 		// must not send notifications in the author's name.
 		if ( in_array( 'content', $changed, true ) && ! empty( self::STATUSES[ $row_status ]['readable'] )
 			&& (int) ( $row['user_id'] ?? 0 ) === $user_id ) {
-			$this->notify_mentions( $user_id, $post_id, (string) $fields['content'], (string) ( $row['content'] ?? '' ) );
+			$this->notify_mentions( $user_id, $post_id, (string) $data['content'], buddynext_member_text( 'post', $post_id, (string) ( $row['content'] ?? '' ) ) );
 		}
 
 		/**

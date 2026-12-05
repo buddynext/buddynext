@@ -218,7 +218,7 @@ $bn_reactions = buddynext_feature_enabled( 'reactions' ) ? (int) ( $bn_post['rea
 $bn_comments  = (int) ( $bn_post['comment_count'] ?? 0 );
 $bn_shares    = (int) ( $bn_post['share_count'] ?? 0 );
 $bn_created   = (string) ( $bn_post['created_at'] ?? '' );
-$bn_plain     = trim( buddynext_plain_text( (string) ( $bn_post['content'] ?? '' ) ) );
+$bn_plain     = trim( buddynext_member_text( 'post', (int) ( $bn_post['id'] ?? 0 ), (string) ( $bn_post['content'] ?? '' ) ) );
 
 // Generated posts (a synced Jetonomy topic, an integration card) carry the real
 // headline in link_meta['title'] while content is just the activity verb

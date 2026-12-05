@@ -2092,21 +2092,98 @@ function buddynext_clean_member_text( string $text ): string {
 }
 
 /**
- * Stored post or comment text as the member typed it, for display, edit boxes, REST and previews.
+ * Markup (the form old rows and programmatic writers hold) as the plain text it displays as.
  *
- * Text saved before 1.3.1 went through wp_kses_post, so its '&', '<' and '>' sit in the row as
- * '&amp;', '&lt;' and '&gt;'; those are decoded once here. Text saved since is stored as typed,
- * and a bare '&' (one that starts no entity) proves it, so it is returned untouched and a typed
- * "&amp;" stays "&amp;". Tags are never stripped: the text is plain, the caller escapes at output.
+ * Block endings become line breaks, list items get "- ", a link keeps its address ("label (url)",
+ * or just the address when the label is the address), every other tag goes, then entities decode
+ * once. Tags are removed BEFORE the decode, so a "&lt;" in the source stays text.
  *
- * @param string $stored Content as stored.
+ * The one converter: buddynext_member_text() reads legacy rows through it and a writer that
+ * declares 'content_format' => 'html' is converted by it at write.
+ *
+ * @param string $markup Entity-encoded text, with or without tags.
  * @return string Plain text, not escaped.
  */
-function buddynext_plain_text( string $stored ): string {
-	if ( preg_match( '/&(?!#?\w+;)/', $stored ) ) {
-		return $stored;
+function buddynext_markup_to_text( string $markup ): string {
+	if ( false === strpbrk( $markup, '&<' ) ) {
+		return $markup;
 	}
-	return html_entity_decode( $stored, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8' );
+	$text = (string) preg_replace_callback(
+		'#<a\s[^>]*?href\s*=\s*(["\'])(.*?)\1[^>]*>(.*?)</a>#is',
+		static function ( array $m ): string {
+			$label = trim( html_entity_decode( wp_strip_all_tags( $m[3] ), ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML5, 'UTF-8' ) );
+			$url   = trim( html_entity_decode( $m[2], ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML5, 'UTF-8' ) );
+			if ( '' === $url || 0 === stripos( $url, 'javascript:' ) || '#' === $url[0] ) {
+				return $m[3];
+			}
+			return ( '' === $label || rtrim( $label, '/' ) === rtrim( $url, '/' ) ) ? $m[2] : $m[3] . ' (' . $m[2] . ')';
+		},
+		$markup
+	);
+	$text = (string) preg_replace( '#<li\b[^>]*>#i', '- ', $text );
+	$text = (string) preg_replace( '#<(ul|ol)\b[^>]*>|</(p|div|h[1-6]|li|ul|ol|tr|blockquote)>|<br\s*/?>#i', "\n", $text );
+	$text = html_entity_decode( wp_strip_all_tags( $text ), ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML5, 'UTF-8' );
+	$text = (string) preg_replace( array( '/[ \t]+\n/', '/\n{3,}/' ), array( "\n", "\n\n" ), $text );
+
+	return trim( $text );
+}
+
+/**
+ * Stored post, comment or share-note text as it is displayed, edited, indexed and quoted.
+ *
+ * The single reader rule. Text saved before 1.3.1 (id at or below the limit recorded when the site
+ * upgraded, option buddynext_member_text_legacy) went through wp_kses_post: converted here on every
+ * read, never rewritten. Anything above the limit is exactly what the member typed. Delete the
+ * option and every row reads as stored. Not escaped: the caller escapes at output.
+ *
+ * @param string $kind   'post', 'comment' or 'share'.
+ * @param int    $id     Row id in that table.
+ * @param string $stored Content as stored.
+ * @return string Plain text.
+ */
+function buddynext_member_text( string $kind, int $id, string $stored ): string {
+	return buddynext_is_legacy_text( $kind, $id ) ? buddynext_markup_to_text( $stored ) : $stored;
+}
+
+/**
+ * Whether a row was saved by the old save path (see buddynext_member_text()).
+ *
+ * @param string $kind 'post', 'comment' or 'share'.
+ * @param int    $id   Row id.
+ * @return bool
+ */
+function buddynext_is_legacy_text( string $kind, int $id ): bool {
+	$limits = get_option( \BuddyNext\Core\Installer::LEGACY_TEXT_OPTION );
+
+	return $id > 0 && is_array( $limits ) && $id <= (int) ( $limits[ $kind . 's' ] ?? 0 );
+}
+
+/**
+ * Member text as it goes into the row. A legacy row keeps the encoding it was saved in ('&', '<' and
+ * '>' as entities, as wp_kses_post wrote them) so buddynext_member_text() reads old and edited rows
+ * the same way; every other row is stored as typed.
+ *
+ * @param string $kind 'post', 'comment' or 'share'.
+ * @param int    $id   Row id being edited.
+ * @param string $text Cleaned text as typed.
+ * @return string
+ */
+function buddynext_member_text_for_storage( string $kind, int $id, string $text ): string {
+	return buddynext_is_legacy_text( $kind, $id ) ? htmlspecialchars( $text, ENT_NOQUOTES | ENT_SUBSTITUTE, 'UTF-8' ) : $text;
+}
+
+/**
+ * The text of a write that declares its format.
+ *
+ * Member input (REST, composer) is plain text and stays as typed. A programmatic writer that has
+ * markup passes 'content_format' => 'html' and it is converted once here, then cleaned.
+ *
+ * @param string $text   Submitted text.
+ * @param string $format 'html' for markup, anything else for plain text.
+ * @return string Cleaned plain text.
+ */
+function buddynext_incoming_member_text( string $text, string $format = '' ): string {
+	return buddynext_clean_member_text( 'html' === $format ? buddynext_markup_to_text( $text ) : $text );
 }
 
 /**
@@ -2121,7 +2198,7 @@ function buddynext_plain_text( string $stored ): string {
  * @return string Plain text, not escaped.
  */
 function buddynext_trim_words( string $stored, int $num_words = 55, ?string $more = null ): string {
-	$text = str_replace( '<', "\x01", buddynext_plain_text( $stored ) );
+	$text = str_replace( '<', "\x01", $stored );
 
 	return str_replace( "\x01", '<', wp_trim_words( $text, $num_words, $more ) );
 }
@@ -2136,8 +2213,7 @@ function buddynext_trim_words( string $stored, int $num_words = 55, ?string $mor
  * @return string HTML-safe content with linked tags and mentions.
  */
 function buddynext_format_content( string $content ): string {
-	$content = buddynext_plain_text( $content );
-
+	// Stored text is exactly what the member typed; escape it once, here.
 	// Encode only the three characters dangerous in HTML text content (<, >, &).
 	// esc_html() also encodes apostrophes to &#039; which wp_kses() then
 	// double-encodes (&→&amp;), causing the entity to display literally in the

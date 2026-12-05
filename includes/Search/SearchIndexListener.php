@@ -580,7 +580,7 @@ class SearchIndexListener implements ListenerInterface {
 
 		$author_id  = (int) $row['user_id'];
 		$visibility = self::post_index_visibility( $row );
-		$content    = self::post_index_text( (string) $row['content'] );
+		$content    = self::post_index_text( $post_id, (string) $row['content'] );
 
 		buddynext_service( 'search' )->index(
 			'post',
@@ -600,11 +600,12 @@ class SearchIndexListener implements ListenerInterface {
 	 * The text is stored entity-escaped, the form SearchSnippet reads: it strips
 	 * real tags, then decodes, so the member's own "<" and ">" come back as typed.
 	 *
-	 * @param string $stored Post content as stored.
+	 * @param int    $post_id Post id.
+	 * @param string $stored  Post content as stored.
 	 * @return string Index text.
 	 */
-	private static function post_index_text( string $stored ): string {
-		return htmlspecialchars( buddynext_plain_text( $stored ), ENT_NOQUOTES | ENT_SUBSTITUTE, 'UTF-8' );
+	private static function post_index_text( int $post_id, string $stored ): string {
+		return htmlspecialchars( buddynext_member_text( 'post', $post_id, $stored ), ENT_NOQUOTES | ENT_SUBSTITUTE, 'UTF-8' );
 	}
 
 	/**
@@ -773,7 +774,7 @@ class SearchIndexListener implements ListenerInterface {
 					'post',
 					(int) $row['id'],
 					'',
-					self::post_index_text( (string) $row['content'] ),
+					self::post_index_text( (int) $row['id'], (string) $row['content'] ),
 					(int) $row['user_id'],
 					$visibility,
 					(int) $row['space_id']

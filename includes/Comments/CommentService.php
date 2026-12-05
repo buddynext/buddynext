@@ -57,10 +57,12 @@ class CommentService {
 	 * @param int|null    $parent_id   Parent comment ID for replies, or null.
 	 * @param string|null $created_at  Optional backdated UTC timestamp (importer
 	 *                                 seam — see Core\Backdate). Clamped to now.
+	 * @param string      $content_format 'html' when a programmatic writer sends markup: it is converted to
+	 *                                 plain text once here. Member input is plain text and stays as typed.
 	 * @return int|WP_Error Inserted comment ID or WP_Error.
 	 */
-	public function create( int $user_id, string $object_type, int $object_id, string $content, ?int $parent_id = null, ?string $created_at = null ): int|WP_Error {
-		$content = buddynext_clean_member_text( $content );
+	public function create( int $user_id, string $object_type, int $object_id, string $content, ?int $parent_id = null, ?string $created_at = null, string $content_format = '' ): int|WP_Error {
+		$content = buddynext_incoming_member_text( $content, $content_format );
 
 		if ( '' === $content ) {
 			return new WP_Error( 'empty_content', __( 'Comment content cannot be empty.', 'buddynext' ) );
@@ -450,9 +452,10 @@ class CommentService {
 	 * @param int    $comment_id Comment to update.
 	 * @param int    $user_id    User requesting the update.
 	 * @param string $content    New content.
+	 * @param string $content_format 'html' when a programmatic writer sends markup (converted once); member input stays as typed.
 	 * @return true|WP_Error
 	 */
-	public function update( int $comment_id, int $user_id, string $content ): bool|WP_Error {
+	public function update( int $comment_id, int $user_id, string $content, string $content_format = '' ): bool|WP_Error {
 		$comment = $this->get( $comment_id );
 
 		if ( null === $comment ) {
@@ -470,7 +473,7 @@ class CommentService {
 			return new WP_Error( 'forbidden', __( 'You cannot edit this comment.', 'buddynext' ), array( 'status' => 403 ) );
 		}
 
-		$content = buddynext_clean_member_text( $content );
+		$content = buddynext_incoming_member_text( $content, $content_format );
 
 		if ( '' === $content ) {
 			return new WP_Error( 'empty_content', __( 'Comment content cannot be empty.', 'buddynext' ), array( 'status' => 400 ) );
@@ -495,7 +498,7 @@ class CommentService {
 		}
 
 		// Saving the same text is not an edit: no "(edited)" marker, no event.
-		if ( (string) $comment['content'] === $content ) {
+		if ( buddynext_member_text( 'comment', $comment_id, (string) $comment['content'] ) === $content ) {
 			return true;
 		}
 
@@ -515,7 +518,7 @@ class CommentService {
 		$wpdb->update(
 			$wpdb->prefix . 'bn_comments',
 			array(
-				'content'    => $content,
+				'content'    => buddynext_member_text_for_storage( 'comment', $comment_id, $content ),
 				'is_edited'  => 1,
 				'updated_at' => current_time( 'mysql', true ),
 			),
@@ -739,7 +742,7 @@ class CommentService {
 			$wpdb->prefix . 'bn_comments',
 			array(
 				'is_deleted' => 0,
-				'content'    => $content,
+				'content'    => buddynext_member_text_for_storage( 'comment', $comment_id, $content ),
 				'updated_at' => current_time( 'mysql', true ),
 			),
 			array( 'id' => $comment_id ),
@@ -1526,7 +1529,7 @@ class CommentService {
 						'display_name' => (string) get_the_author_meta( 'display_name', $author ),
 						'avatar_url'   => (string) get_avatar_url( $author, array( 'size' => 48 ) ),
 					),
-					'content'    => buddynext_plain_text( (string) $row['content'] ),
+					'content'    => buddynext_member_text( 'comment', (int) $row['id'], (string) $row['content'] ),
 					'created_at' => $row['created_at'],
 				);
 			}

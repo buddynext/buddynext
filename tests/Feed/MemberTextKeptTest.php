@@ -19,7 +19,6 @@ use WP_REST_Server;
 
 /**
  * @covers ::buddynext_clean_member_text
- * @covers ::buddynext_plain_text
  * @covers \BuddyNext\Feed\PostService
  * @covers \BuddyNext\Comments\CommentService
  */
@@ -58,6 +57,8 @@ class MemberTextKeptTest extends \WP_UnitTestCase {
 			'script'       => array( '<script>alert(1)</script>' ),
 			'ampersand'    => array( 'Tom & Jerry' ),
 			'typed entity' => array( 'write &amp; for R&D' ),
+			'lone entity'  => array( '&amp;' ),
+			'tag text'     => array( '<img src=x onerror=alert(1)>' ),
 		);
 	}
 
@@ -111,16 +112,16 @@ class MemberTextKeptTest extends \WP_UnitTestCase {
 		$this->assertSame( 'café 日本', buddynext_clean_member_text( 'café 日本' ), 'Multibyte text is kept.' );
 	}
 
-	public function test_old_kses_encoded_rows_display_and_edit_right(): void {
-		$this->assertSame( 'Tom & Jerry <3', buddynext_plain_text( 'Tom &amp; Jerry &lt;3' ) );
-		$this->assertSame( 'Tom &amp; Jerry', buddynext_format_content( 'Tom &amp; Jerry' ) );
-		$this->assertSame( '&lt;script&gt;x&lt;/script&gt;', buddynext_format_content( '&lt;script&gt;x&lt;/script&gt;' ) );
+	public function test_readers_never_decode_stored_text(): void {
+		$this->assertSame( 'Tom &amp;amp; Jerry', buddynext_format_content( 'Tom &amp; Jerry' ), 'A typed &amp; shows as typed.' );
+		$this->assertSame( '&amp;lt;b&amp;gt;', buddynext_format_content( '&lt;b&gt;' ) );
 	}
 
 	public function test_new_raw_rows_are_escaped_once(): void {
 		$this->assertSame( 'I &lt;3 this -&gt; great', buddynext_format_content( 'I <3 this -> great' ) );
 		$this->assertSame( 'Tom &amp; Jerry', buddynext_format_content( 'Tom & Jerry' ) );
 		$this->assertSame( 'a &amp;amp; b &amp;', buddynext_format_content( 'a &amp; b &' ), 'A typed entity beside a bare & stays as typed.' );
+		$this->assertSame( '&amp;amp;', buddynext_format_content( '&amp;' ), 'A lone typed entity stays as typed.' );
 		$this->assertSame( '&lt;script&gt;alert(1)&lt;/script&gt;', buddynext_format_content( '<script>alert(1)</script>' ) );
 	}
 
@@ -132,7 +133,7 @@ class MemberTextKeptTest extends \WP_UnitTestCase {
 	}
 
 	public function test_search_snippet_keeps_the_typed_text(): void {
-		$indexed = htmlspecialchars( buddynext_plain_text( 'I <3 this -> great' ), ENT_NOQUOTES );
+		$indexed = htmlspecialchars( 'I <3 this -> great', ENT_NOQUOTES );
 		$this->assertSame( 'I &lt;3 this -&gt; great', str_replace( array( '<mark>', '</mark>' ), '', \BuddyNext\Search\SearchSnippet::render( $indexed, 'great' ) ) );
 	}
 
@@ -151,6 +152,5 @@ class MemberTextKeptTest extends \WP_UnitTestCase {
 
 	public function test_notification_excerpt_and_admin_preview_keep_the_text(): void {
 		$this->assertSame( 'I <3 this -> great', buddynext_trim_words( 'I <3 this -> great', 30 ) );
-		$this->assertSame( 'a < b > c', trim( buddynext_plain_text( 'a < b > c' ) ) );
 	}
 }

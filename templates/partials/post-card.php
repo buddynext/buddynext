@@ -64,12 +64,13 @@ if ( ! empty( $bn_post['members_only'] ) ) {
 }
 $bn_members_locked = ! empty( $bn_post['is_locked'] );
 $bn_members_cta    = $bn_members_locked ? (array) ( $bn_post['members_only_cta'] ?? array() ) : array();
-$post_content      = (string) ( $bn_post['content'] ?? '' );
-$post_privacy      = $bn_post['privacy'] ?? 'public';
-$post_privacy      = in_array( $post_privacy, PostService::valid_privacy_values(), true )
+// The text as displayed: a locked post carries its teaser, an earlier-version row is converted (buddynext_member_text()).
+$post_content = $bn_members_locked ? (string) ( $bn_post['content'] ?? '' ) : buddynext_member_text( 'post', (int) ( $bn_post['id'] ?? 0 ), (string) ( $bn_post['content'] ?? '' ) );
+$post_privacy = $bn_post['privacy'] ?? 'public';
+$post_privacy = in_array( $post_privacy, PostService::valid_privacy_values(), true )
 	? $post_privacy
 	: 'public';
-$is_pinned         = ! empty( $bn_post['is_pinned'] );
+$is_pinned    = ! empty( $bn_post['is_pinned'] );
 // The "Pinned" badge is surface-relative: a post is pinned to a member's PROFILE
 // strip, never to the global home/explore/single/bookmarks feed — and no longer
 // to a space (spaces surface important content through Announcements, not pins).

@@ -140,7 +140,7 @@ class AnnouncementsAdmin {
 							$space_id = (int) ( $row['space_id'] ?? 0 );
 							$status   = $this->compute_status( $row, $now );
 							$is_feat  = ( $id === $featured_id );
-							$excerpt  = buddynext_trim_words( (string) ( $row['content'] ?? '' ), 14, '…' );
+							$excerpt  = buddynext_trim_words( buddynext_member_text( 'post', $id, (string) ( $row['content'] ?? '' ) ), 14, '…' );
 							$is_site  = ( 0 === $space_id );
 							?>
 							<tr>

@@ -76,16 +76,14 @@ class FormatContentTest extends \WP_UnitTestCase {
 	}
 
 	/**
-	 * An ampersand is encoded exactly ONCE whether the caller passes raw text or the
-	 * wp_kses_post-escaped stored value — no more '&amp;amp;' rendering as a literal
-	 * '&amp;' (card 10280255141).
+	 * Stored text is exactly what the member typed (the v82 upgrade decoded the old kses rows),
+	 * so it is escaped once and a typed entity shows as typed.
 	 *
 	 * @return void
 	 */
 	public function test_ampersand_is_encoded_exactly_once(): void {
 		$this->assertSame( 'Tom &amp; Jerry', buddynext_format_content( 'Tom & Jerry' ), 'Raw ampersand encodes once.' );
-		$this->assertSame( 'Tom &amp; Jerry', buddynext_format_content( 'Tom &amp; Jerry' ), 'Pre-escaped ampersand must not double-encode.' );
-		$this->assertStringNotContainsString( '&amp;amp;', buddynext_format_content( 'A &amp; B &amp; C' ) );
+		$this->assertSame( 'Tom &amp;amp; Jerry', buddynext_format_content( 'Tom &amp; Jerry' ), 'A typed &amp; is shown as typed.' );
 	}
 
 	/**
@@ -95,7 +93,7 @@ class FormatContentTest extends \WP_UnitTestCase {
 	 * @return void
 	 */
 	public function test_tags_are_re_escaped_not_executed(): void {
-		$this->assertSame( '&lt;script&gt;x&lt;/script&gt;', buddynext_format_content( '&lt;script&gt;x&lt;/script&gt;' ) );
+		$this->assertSame( '&lt;script&gt;x&lt;/script&gt;', buddynext_format_content( '<script>x</script>' ) );
 		$this->assertSame( '&lt;b&gt;raw&lt;/b&gt;', buddynext_format_content( '<b>raw</b>' ) );
 	}
 }

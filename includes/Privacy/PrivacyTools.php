@@ -1267,7 +1267,7 @@ class PrivacyTools implements ListenerInterface {
 					),
 					array(
 						'name'  => __( 'Content', 'buddynext' ),
-						'value' => (string) $row['content'],
+						'value' => buddynext_member_text( 'post', (int) $row['id'], (string) $row['content'] ),
 					),
 					array(
 						'name'  => __( 'Link', 'buddynext' ),
@@ -1329,7 +1329,7 @@ class PrivacyTools implements ListenerInterface {
 					),
 					array(
 						'name'  => __( 'Comment', 'buddynext' ),
-						'value' => (string) $row['content'],
+						'value' => buddynext_member_text( 'comment', (int) $row['id'], (string) $row['content'] ),
 					),
 					array(
 						'name'  => __( 'Deleted', 'buddynext' ),

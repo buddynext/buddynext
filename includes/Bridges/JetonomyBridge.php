@@ -4115,7 +4115,7 @@ class JetonomyBridge {
 		}
 
 		$comment = ( new \BuddyNext\Comments\CommentService() )->get( $comment_id );
-		$content = null !== $comment ? trim( (string) ( $comment['content'] ?? '' ) ) : '';
+		$content = null !== $comment ? trim( buddynext_member_text( 'comment', (int) $comment_id, (string) ( $comment['content'] ?? '' ) ) ) : '';
 		if ( '' === $content ) {
 			return;
 		}
@@ -4266,7 +4266,7 @@ class JetonomyBridge {
 			return;
 		}
 		$comment = $comments->get( $comment_id );
-		$content = null !== $comment ? trim( (string) ( $comment['content'] ?? '' ) ) : '';
+		$content = null !== $comment ? trim( buddynext_member_text( 'comment', (int) $comment_id, (string) ( $comment['content'] ?? '' ) ) ) : '';
 		if ( '' === $content ) {
 			return;
 		}

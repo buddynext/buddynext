@@ -355,15 +355,15 @@ final class ObjectLabels {
 			$row = $wpdb->get_row( $wpdb->prepare( "SELECT content, JSON_UNQUOTE( JSON_EXTRACT( link_meta, '$.title' ) ) AS title FROM {$wpdb->prefix}bn_posts WHERE id = %d", $object_id ), ARRAY_A );
 			// A bridged card (discussion, event, job ...) stores boilerplate content
 			// ("started a discussion") and its real title in link_meta.
-			$content = (string) ( ! empty( $row['title'] ) && 'null' !== $row['title'] ? $row['title'] : ( $row['content'] ?? '' ) );
+			$content = ! empty( $row['title'] ) && 'null' !== $row['title'] ? (string) $row['title'] : buddynext_member_text( 'post', $object_id, (string) ( $row['content'] ?? '' ) );
 		} elseif ( 'comment' === $object_type ) {
-			$content = (string) $wpdb->get_var( $wpdb->prepare( "SELECT content FROM {$wpdb->prefix}bn_comments WHERE id = %d", $object_id ) );
+			$content = buddynext_member_text( 'comment', $object_id, (string) $wpdb->get_var( $wpdb->prepare( "SELECT content FROM {$wpdb->prefix}bn_comments WHERE id = %d", $object_id ) ) );
 		}
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		if ( '' === $content ) {
 			return '';
 		}
-		$content = trim( (string) preg_replace( '/\s+/', ' ', buddynext_plain_text( $content ) ) );
+		$content = trim( (string) preg_replace( '/\s+/', ' ', $content ) );
 		if ( '' === $content ) {
 			return '';
 		}
