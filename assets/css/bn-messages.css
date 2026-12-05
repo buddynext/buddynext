@@ -1602,6 +1602,27 @@
 		display: none;
 	}
 
+	/* Flush to the bar: the column's own bottom padding (which fitViewport also subtracts) is the 20px gap otherwise. */
+	.bn-app.bn-app[data-bn-hub="messages"] .bn-app__main {
+		padding-block-end: 0;
+	}
+}
+
+/*
+ * A full-height chat owns the viewport: the rail list and the thread log scroll,
+ * the page does not, so the theme's footer cannot add scroll below the composer.
+ * Locked on the document, not by hiding theme footer markup (the shell stopped
+ * guessing that). Only on tall phones: in landscape the pane keeps its 480px
+ * floor and the page must stay scrollable to reach it.
+ */
+@media (max-width: 768px) and (min-height: 760px) {
+	html:has(.bn-split.bn-dm),
+	html:has(.bn-split.bn-dm) body {
+		overflow: hidden;
+	}
+}
+
+@media (max-width: 768px) {
 	/*
 	 * Restore the HEIGHT contract the grid provided for free.
 	 *
