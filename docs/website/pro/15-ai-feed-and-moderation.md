@@ -36,9 +36,11 @@ Two tiles show **requests today, of 1,000** and **requests in the last 30 days**
 | Setting | What it does | Default |
 |---|---|---|
 | **Site daily limit** | The most AI requests the whole site makes in a day. Every request counts, including moderation. At the limit, background AI checks pause until the next day, and an administrator's own clicks still work. | 1,000 |
-| **Daily limit per member** | How many Suggested replies and Help me write requests each member can make a day. WordPress administrators are not limited per member. | 50 |
+| **Daily limit per member** | How many Suggested replies and Help me write requests each member can make a day. The same number, counted separately, is how many of a member's own posts AI moderation checks a day, so posting never uses up their writing help. WordPress administrators are not limited per member. | 50 |
 
 When a member reaches their limit the button says so and shows when it resets, in site time. When fewer than six are left, it shows how many remain.
+
+When a member's posts reach that limit for the day, AI moderation stops checking them: each further post that day is published and reported to your moderators for review, with no AI call. Other members' posts are still checked, so one member posting a lot cannot use up the site limit for everyone.
 
 ## No AI key needed
 
