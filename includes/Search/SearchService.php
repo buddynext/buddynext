@@ -1495,8 +1495,8 @@ class SearchService {
 		$items  = $this->drop_hidden_posts( $items, $viewer_id );
 		$items  = $this->drop_missing_members( $items );
 		// Gone rows go first: an owner's viewable answer omits a deleted object, which would hide the row and keep it indexed.
-		$items  = $this->drop_gone_objects( $items );
-		$items  = $this->drop_unviewable_by_owner( $items, $viewer_id );
+		$items = $this->drop_gone_objects( $items );
+		$items = $this->drop_unviewable_by_owner( $items, $viewer_id );
 		// A dropped row is not this viewer's result, so it leaves the total too (a count must not reveal it).
 		$total = max( 0, $total - ( $listed - count( $items ) ) );
 
