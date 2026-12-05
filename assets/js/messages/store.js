@@ -424,6 +424,34 @@ function buildPlayOverlay() {
 }
 
 /**
+ * How long an audio or video file is, read from the file in the browser before it uploads.
+ *
+ * The chat upload route does not answer with a length, so the bubble that appears the moment the message is
+ * sent gets it from here instead of waiting for a reload.
+ *
+ * @param {File} file The attachment.
+ * @return {Promise<number>} Whole seconds, or 0 when unknown (not audio or video, or the browser cannot read it).
+ */
+function fileDuration( file ) {
+	return new Promise( ( resolve ) => {
+		if ( ! /^(audio|video)\//.test( file.type || '' ) ) {
+			resolve( 0 );
+			return;
+		}
+		const el  = document.createElement( 0 === file.type.indexOf( 'video/' ) ? 'video' : 'audio' );
+		const url = URL.createObjectURL( file );
+		const done = ( seconds ) => {
+			URL.revokeObjectURL( url );
+			resolve( seconds );
+		};
+		el.preload = 'metadata';
+		el.onloadedmetadata = () => done( isFinite( el.duration ) ? Math.round( el.duration ) : 0 );
+		el.onerror = () => done( 0 );
+		el.src = url;
+	} );
+}
+
+/**
  * A length as a clock (1:42), like MediaRenderer::duration_label().
  *
  * @param {number} seconds Length in seconds.
@@ -1084,6 +1112,8 @@ const messagesStore = store( 'buddynext/messages', {
 				attachmentName: ctx.attachmentName,
 				attachmentPreview: ctx.attachmentPreview,
 			};
+			// Taken before the composer clears: the bubble shows the length the moment it appears.
+			const sentDuration = parseInt( ctx.attachmentDuration, 10 ) || 0;
 			const pendingMedia = mediaId
 				? { type: 'image', thumbnail: ctx.attachmentPreview || '', url: '', title: ctx.attachmentName || '' }
 				: null;
@@ -1109,6 +1139,11 @@ const messagesStore = store( 'buddynext/messages', {
 				const msg = res.data || {};
 				if ( pendingMedia && ! msg.media && ! msg.media_share ) {
 					msg.media = pendingMedia;
+				}
+				// MediaVerse's reply carries no length; fill it from the file when the answer has none.
+				const sentMedia = msg.media_share || msg.media;
+				if ( sentDuration && sentMedia && ! parseInt( sentMedia.duration, 10 ) ) {
+					sentMedia.duration = sentDuration;
 				}
 				// Force scroll: the reader just sent this, so jump them to it.
 					appendMessage( msg, ctx.userId, true );
@@ -1793,6 +1828,8 @@ const messagesStore = store( 'buddynext/messages', {
 			ctx.attachmentName    = file.name;
 			ctx.attachmentVisible = true;
 			ctx.attachmentId      = 0;
+			ctx.attachmentDuration = 0;
+			fileDuration( file ).then( ( seconds ) => { ctx.attachmentDuration = seconds; } );
 			// Fast small client preview (shared core) — replaces a full-res object
 			// URL so a large image doesn't decode megapixels into the tiny chip.
 			let preview = '';
@@ -1872,6 +1909,7 @@ const messagesStore = store( 'buddynext/messages', {
 		clearAttachment() {
 			const ctx = getContext();
 			ctx.attachmentId        = 0;
+			ctx.attachmentDuration  = 0;
 			ctx.attachmentName      = '';
 			ctx.attachmentPreview   = '';
 			ctx.attachmentVisible   = false;
