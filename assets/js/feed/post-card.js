@@ -909,7 +909,7 @@ function bnLiveStart( host ) {
 	const probe  = new Image();
 	probe.onload = () => {
 		bnLiveLoaded.add( face.url );
-		attach();
+		return attach();
 	};
 	probe.src = face.url;
 }
