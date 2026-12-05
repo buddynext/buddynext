@@ -60,7 +60,7 @@ class CommentService {
 	 * @return int|WP_Error Inserted comment ID or WP_Error.
 	 */
 	public function create( int $user_id, string $object_type, int $object_id, string $content, ?int $parent_id = null, ?string $created_at = null ): int|WP_Error {
-		$content = wp_kses_post( trim( $content ) );
+		$content = buddynext_clean_member_text( $content );
 
 		if ( '' === $content ) {
 			return new WP_Error( 'empty_content', __( 'Comment content cannot be empty.', 'buddynext' ) );
@@ -151,7 +151,7 @@ class CommentService {
 		if ( is_wp_error( $filtered ) ) {
 			return $filtered;
 		}
-		$content     = wp_kses_post( (string) ( $filtered['content'] ?? $content ) );
+		$content     = buddynext_clean_member_text( (string) ( $filtered['content'] ?? $content ) );
 		$object_type = (string) ( $filtered['object_type'] ?? $object_type );
 		$object_id   = (int) ( $filtered['object_id'] ?? $object_id );
 		$parent_id   = isset( $filtered['parent_id'] ) ? (int) $filtered['parent_id'] : null;
@@ -470,7 +470,7 @@ class CommentService {
 			return new WP_Error( 'forbidden', __( 'You cannot edit this comment.', 'buddynext' ), array( 'status' => 403 ) );
 		}
 
-		$content = wp_kses_post( trim( $content ) );
+		$content = buddynext_clean_member_text( $content );
 
 		if ( '' === $content ) {
 			return new WP_Error( 'empty_content', __( 'Comment content cannot be empty.', 'buddynext' ), array( 'status' => 400 ) );
@@ -489,7 +489,7 @@ class CommentService {
 		if ( is_wp_error( $filtered ) ) {
 			return $filtered;
 		}
-		$content = wp_kses_post( (string) ( $filtered['content'] ?? $content ) );
+		$content = buddynext_clean_member_text( (string) ( $filtered['content'] ?? $content ) );
 		if ( '' === $content ) {
 			return new WP_Error( 'empty_content', __( 'Comment content cannot be empty.', 'buddynext' ), array( 'status' => 400 ) );
 		}
@@ -728,7 +728,7 @@ class CommentService {
 	 */
 	public function restore( int $comment_id, string $content ): bool {
 		$comment = $this->get( $comment_id );
-		$content = wp_kses_post( trim( $content ) );
+		$content = buddynext_clean_member_text( $content );
 		if ( null === $comment || empty( $comment['is_deleted'] ) || '' === $content ) {
 			return false;
 		}
@@ -1526,7 +1526,7 @@ class CommentService {
 						'display_name' => (string) get_the_author_meta( 'display_name', $author ),
 						'avatar_url'   => (string) get_avatar_url( $author, array( 'size' => 48 ) ),
 					),
-					'content'    => wp_strip_all_tags( (string) $row['content'] ),
+					'content'    => buddynext_plain_text( (string) $row['content'] ),
 					'created_at' => $row['created_at'],
 				);
 			}

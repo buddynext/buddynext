@@ -85,7 +85,7 @@ class FormatContentTest extends \WP_UnitTestCase {
 	public function test_ampersand_is_encoded_exactly_once(): void {
 		$this->assertSame( 'Tom &amp; Jerry', buddynext_format_content( 'Tom & Jerry' ), 'Raw ampersand encodes once.' );
 		$this->assertSame( 'Tom &amp; Jerry', buddynext_format_content( 'Tom &amp; Jerry' ), 'Pre-escaped ampersand must not double-encode.' );
-		$this->assertStringNotContainsString( '&amp;amp;', buddynext_format_content( 'A & B &amp; C' ) );
+		$this->assertStringNotContainsString( '&amp;amp;', buddynext_format_content( 'A &amp; B &amp; C' ) );
 	}
 
 	/**

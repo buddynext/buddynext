@@ -363,7 +363,7 @@ final class ObjectLabels {
 		if ( '' === $content ) {
 			return '';
 		}
-		$content = trim( (string) preg_replace( '/\s+/', ' ', wp_strip_all_tags( $content ) ) );
+		$content = trim( (string) preg_replace( '/\s+/', ' ', buddynext_plain_text( $content ) ) );
 		if ( '' === $content ) {
 			return '';
 		}

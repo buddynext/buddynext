@@ -85,13 +85,14 @@ class EmptyPostRejectedTest extends \WP_UnitTestCase {
 	}
 
 	/**
-	 * Neither are bare tags - the check strips markup before judging, so an
-	 * editor that submits "<p></p>" cannot smuggle a blank post through.
+	 * Neither is text of only control characters: the member's own cleaner removes
+	 * them before the empty check. Typed markup such as "<p></p>" is words, kept as typed.
 	 *
 	 * @return void
 	 */
 	public function test_markup_with_no_text_is_rejected(): void {
-		$result = $this->posts->create( $this->author, array( 'content' => '<p></p><br />' ) );
+		// Text is plain: markup typed by a member is words, so only whitespace and control characters count as nothing.
+		$result = $this->posts->create( $this->author, array( 'content' => " \x00\n\t " ) );
 
 		$this->assertWPError( $result );
 		$this->assertSame( 'empty_post', $result->get_error_code() );

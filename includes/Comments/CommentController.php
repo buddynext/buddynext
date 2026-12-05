@@ -205,7 +205,7 @@ class CommentController extends BaseRestController {
 		$user_id     = get_current_user_id();
 		$object_type = (string) ( $request->get_param( 'object_type' ) ?? '' );
 		$object_id   = (int) $request->get_param( 'object_id' );
-		$content     = wp_kses_post( (string) ( $request->get_param( 'content' ) ?? '' ) );
+		$content     = (string) ( $request->get_param( 'content' ) ?? '' );
 		$parent_id   = $request->get_param( 'parent_id' ) !== null ? (int) $request->get_param( 'parent_id' ) : null;
 
 		// The post behind this target must be one the viewer can actually see. The
@@ -290,7 +290,7 @@ class CommentController extends BaseRestController {
 		$service    = new CommentService();
 		$comment_id = (int) $request->get_param( 'id' );
 		$user_id    = get_current_user_id();
-		$content    = wp_kses_post( (string) ( $request->get_param( 'content' ) ?? '' ) );
+		$content    = (string) ( $request->get_param( 'content' ) ?? '' );
 
 		// An edit is taking part in the thread: closed on a post that is hidden,
 		// removed or unpublished, the same as a new comment.

@@ -312,7 +312,7 @@ class PostController extends BaseRestController {
 
 		$data = array(
 			'type'                    => sanitize_key( $request->get_param( 'type' ) ?? 'text' ),
-			'content'                 => wp_kses_post( (string) ( $request->get_param( 'content' ) ?? '' ) ),
+			'content'                 => (string) ( $request->get_param( 'content' ) ?? '' ),
 			'privacy'                 => null !== $request->get_param( 'privacy' ) ? sanitize_key( (string) $request->get_param( 'privacy' ) ) : null,
 			'space_id'                => $space_id,
 			'media_ids'               => $request->get_param( 'media_ids' ),
@@ -522,7 +522,7 @@ class PostController extends BaseRestController {
 
 		$data = array();
 		if ( null !== $request->get_param( 'content' ) ) {
-			$data['content'] = wp_kses_post( (string) $request->get_param( 'content' ) );
+			$data['content'] = (string) $request->get_param( 'content' );
 		}
 		if ( null !== $request->get_param( 'privacy' ) ) {
 			$data['privacy'] = sanitize_key( $request->get_param( 'privacy' ) );
@@ -572,6 +572,7 @@ class PostController extends BaseRestController {
 		// feed list and the comment PUT already send.
 		$post                 = (array) $service->get( $post_id );
 		$post['content_html'] = buddynext_format_content( (string) ( $post['content'] ?? '' ) );
+		$post['content']      = buddynext_plain_text( (string) ( $post['content'] ?? '' ) );
 
 		return new WP_REST_Response( $post, 200 );
 	}

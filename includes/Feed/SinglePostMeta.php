@@ -226,14 +226,13 @@ class SinglePostMeta {
 	}
 
 	/**
-	 * Strip HTML, collapse whitespace, and decode entities for meta-text use.
+	 * Collapse whitespace and decode legacy entities for meta-text use (the text is plain; tags are not stripped).
 	 *
 	 * @param string $raw Raw post content (may contain HTML, mentions, hashtags).
 	 * @return string Plain text safe to embed in a meta-tag content attribute.
 	 */
 	private static function strip_to_plain( string $raw ): string {
-		$plain = wp_strip_all_tags( $raw, true );
-		$plain = html_entity_decode( $plain, ENT_QUOTES, 'UTF-8' );
+		$plain = buddynext_plain_text( $raw );
 		$plain = (string) preg_replace( '/\s+/u', ' ', $plain );
 		return trim( $plain );
 	}

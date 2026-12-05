@@ -2076,6 +2076,57 @@ function buddynext_get_emoji( string $slug, string $css_class = '', ?string $alt
 }
 
 /**
+ * Clean member-typed post or comment text for storage.
+ *
+ * The one save-time sanitiser for member text: valid UTF-8, control characters
+ * removed (tab and newlines kept), trimmed. It does no HTML processing, so what
+ * the member typed ("I <3 this -> great") is what is stored; every reader escapes
+ * at output through buddynext_format_content() or esc_html().
+ *
+ * @param string $text Raw text as submitted.
+ * @return string Text safe to store.
+ */
+function buddynext_clean_member_text( string $text ): string {
+	$text = (string) wp_check_invalid_utf8( $text, true );
+	return trim( (string) preg_replace( '/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/', '', $text ) );
+}
+
+/**
+ * Stored post or comment text as the member typed it, for display, edit boxes, REST and previews.
+ *
+ * Text saved before 1.3.1 went through wp_kses_post, so its '&', '<' and '>' sit in the row as
+ * '&amp;', '&lt;' and '&gt;'; those are decoded once here. Text saved since is stored as typed,
+ * and a bare '&' (one that starts no entity) proves it, so it is returned untouched and a typed
+ * "&amp;" stays "&amp;". Tags are never stripped: the text is plain, the caller escapes at output.
+ *
+ * @param string $stored Content as stored.
+ * @return string Plain text, not escaped.
+ */
+function buddynext_plain_text( string $stored ): string {
+	if ( preg_match( '/&(?!#?\w+;)/', $stored ) ) {
+		return $stored;
+	}
+	return html_entity_decode( $stored, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8' );
+}
+
+/**
+ * Shorten stored member text to a number of words, without deleting what sits between "<" and ">".
+ *
+ * The core trimmer runs wp_strip_all_tags() first, which reads "I <3 this -> great" as a tag and
+ * returns "I great". Post and comment text is plain, so "<" is held back from that step.
+ *
+ * @param string      $stored    Content as stored.
+ * @param int         $num_words Words to keep.
+ * @param string|null $more      Suffix when trimmed (WordPress default when null).
+ * @return string Plain text, not escaped.
+ */
+function buddynext_trim_words( string $stored, int $num_words = 55, ?string $more = null ): string {
+	$text = str_replace( '<', "\x01", buddynext_plain_text( $stored ) );
+
+	return str_replace( "\x01", '<', wp_trim_words( $text, $num_words, $more ) );
+}
+
+/**
  * Format post content: convert #hashtag and @mention patterns to clickable links.
  *
  * Hashtags link to the BuddyNext hashtag feed (/activity/hashtag/{slug}/).
@@ -2085,13 +2136,7 @@ function buddynext_get_emoji( string $slug, string $css_class = '', ?string $alt
  * @return string HTML-safe content with linked tags and mentions.
  */
 function buddynext_format_content( string $content ): string {
-	// Every caller passes STORED content, which is persisted wp_kses_post-escaped —
-	// so a bare '&' is already '&amp;' in the DB (comments and posts alike). The
-	// htmlspecialchars() below would then re-encode that to '&amp;amp;' and render a
-	// literal '&amp;' in the browser (card 10280255141). Decode entities first so
-	// the escape is applied exactly ONCE, whatever the caller passes — idempotent on
-	// raw text (nothing to decode) and correct on pre-escaped text.
-	$content = html_entity_decode( $content, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8' );
+	$content = buddynext_plain_text( $content );
 
 	// Encode only the three characters dangerous in HTML text content (<, >, &).
 	// esc_html() also encodes apostrophes to &#039; which wp_kses() then

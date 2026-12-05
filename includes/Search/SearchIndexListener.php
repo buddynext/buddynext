@@ -580,7 +580,7 @@ class SearchIndexListener implements ListenerInterface {
 
 		$author_id  = (int) $row['user_id'];
 		$visibility = self::post_index_visibility( $row );
-		$content    = wp_strip_all_tags( (string) $row['content'] );
+		$content    = self::post_index_text( (string) $row['content'] );
 
 		buddynext_service( 'search' )->index(
 			'post',
@@ -591,6 +591,20 @@ class SearchIndexListener implements ListenerInterface {
 			$visibility,
 			(int) $row['space_id']
 		);
+	}
+
+	/**
+	 * A post's text as the search index keeps it.
+	 *
+	 * Posts are plain text, so tags are not stripped (that deleted "<3 this ->").
+	 * The text is stored entity-escaped, the form SearchSnippet reads: it strips
+	 * real tags, then decodes, so the member's own "<" and ">" come back as typed.
+	 *
+	 * @param string $stored Post content as stored.
+	 * @return string Index text.
+	 */
+	private static function post_index_text( string $stored ): string {
+		return htmlspecialchars( buddynext_plain_text( $stored ), ENT_NOQUOTES | ENT_SUBSTITUTE, 'UTF-8' );
 	}
 
 	/**
@@ -759,7 +773,7 @@ class SearchIndexListener implements ListenerInterface {
 					'post',
 					(int) $row['id'],
 					'',
-					wp_strip_all_tags( (string) $row['content'] ),
+					self::post_index_text( (string) $row['content'] ),
 					(int) $row['user_id'],
 					$visibility,
 					(int) $row['space_id']

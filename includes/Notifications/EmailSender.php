@@ -357,7 +357,7 @@ class EmailSender {
 		}
 
 		$subject = $this->render( $subject_src, $user_id, $data );
-		$body    = $this->render( $body_src, $user_id, $data );
+		$body    = $this->render( $body_src, $user_id, $data, true );
 
 		// A member-controlled email always carries a way to turn it off. Many default
 		// and owner-edited bodies carry no {{unsubscribe_url}}, so add the link here
@@ -908,9 +908,10 @@ class EmailSender {
 	 * @param string $template Raw template string containing placeholders.
 	 * @param int    $user_id  Recipient user ID for personalised tokens.
 	 * @param array  $data     Notification data — keys become additional placeholders.
+	 * @param bool   $html     True for the HTML body (member text is escaped); false for subject and preheader.
 	 * @return string Rendered string with placeholders replaced.
 	 */
-	private function render( string $template, int $user_id, array $data ): string {
+	private function render( string $template, int $user_id, array $data, bool $html = false ): string {
 		$notification_type = (string) ( $data['type'] ?? '' );
 
 		$actor_id   = isset( $data['sender_id'] ) ? (int) $data['sender_id'] : 0;
@@ -948,7 +949,8 @@ class EmailSender {
 			'{{first_name}}'           => '' !== $first_name ? $first_name : $display_name,
 			'{{user_email}}'           => $recipient ? (string) $recipient->user_email : '',
 			'{{actor_name}}'           => $actor_name,
-			'{{notification_message}}' => (string) ( $data['message'] ?? '' ),
+			// The message can quote a member's words; in the HTML body it is escaped once here.
+			'{{notification_message}}' => $html ? esc_html( (string) ( $data['message'] ?? '' ) ) : (string) ( $data['message'] ?? '' ),
 			'{{unsubscribe_url}}'      => $this->unsubscribe_url( $user_id, $notification_type ),
 			'{{current_year}}'         => gmdate( 'Y' ),
 			'{{recipient_name}}'       => $display_name,

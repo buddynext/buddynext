@@ -426,11 +426,11 @@ class ModerationQueue {
 		$post_id = (int) ( $row['id'] ?? 0 );
 		$author  = (string) ( $row['author_name'] ?? '' );
 		$space   = (string) ( $row['space_name'] ?? '' );
-		$excerpt = wp_trim_words( wp_strip_all_tags( (string) ( $row['content'] ?? '' ) ), 24, '…' );
+		$excerpt = buddynext_trim_words( (string) ( $row['content'] ?? '' ), 24, '…' );
 		if ( '' === $excerpt && ! empty( $row['link_url'] ) ) {
 			$excerpt = (string) $row['link_url'];
 		}
-		$bn_full_text = trim( wp_strip_all_tags( (string) ( $row['content'] ?? '' ) ) );
+		$bn_full_text = trim( buddynext_plain_text( (string) ( $row['content'] ?? '' ) ) );
 		$bn_link      = (string) ( $row['link_url'] ?? '' );
 		// A held post is hidden from the front end, so there is no public URL to
 		// "view" it — the moderator must read the full text here to decide. The

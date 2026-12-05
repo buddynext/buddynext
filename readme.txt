@@ -156,6 +156,7 @@ New attached-item feed cards with a comment preview and Congratulate, boxed poll
 * Fix      - On a phone, a message in a conversation shows its Reply, React, Unsend and Delete buttons only after you tap it, instead of four buttons under every bubble.
 * Fix      - A video uploaded in a chat, an edited post or an album keeps its real poster, like the composer's.
 * Fix      - An app or AI assistant asking whether it may take an action gets the same answer the action gives, including for moderators, Space roles and switched-off features.
+* Fix      - Posts and comments keep everything you type, including text like &lt;3 or -&gt;.
 * Security - Hardened member visibility, report, repost and suspension checks across every screen, REST route and integration.
 * Dev      - Abilities register through one registry on buddynext_register_abilities, and the 28 permission-only abilities that did nothing are gone.
 * Dev      - New buddynext_space_albums_delete job, Handle::reindex_on_identity_change() and the buddynext_space_delete_chunk_cards action; discovery_exclude_sql() is deprecated.

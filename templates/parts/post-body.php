@@ -454,7 +454,7 @@ do_action( 'buddynext_part_post_body_before', $args );
 		// Show the discussion topic title (carried in link_meta) and link to the
 		// thread — not the activity verb. The source label stays generic; the
 		// underlying discussion engine is never named on the front end.
-		$bn_disc_title = '' !== $bn_link_title ? $bn_link_title : wp_trim_words( wp_strip_all_tags( $bn_body_content ), 14 );
+		$bn_disc_title = '' !== $bn_link_title ? $bn_link_title : buddynext_trim_words( $bn_body_content, 14 );
 
 		/**
 		 * Filters a discussion card's link for this render.
@@ -564,7 +564,7 @@ do_action( 'buddynext_part_post_body_before', $args );
 				?>
 				<a class="bn-post-card__shared-content-link" href="<?php echo esc_url( $orig_single_url ); ?>">
 					<?php if ( $orig_has_text ) : ?>
-						<span class="bn-post-card__shared-content"><?php echo wp_kses_post( nl2br( wp_trim_words( $orig_content, 60 ) ) ); ?></span>
+						<span class="bn-post-card__shared-content"><?php echo nl2br( esc_html( buddynext_trim_words( (string) $orig_content, 60 ) ) ); ?></span>
 					<?php endif; ?>
 					<?php if ( '' !== $orig_thumb ) : ?>
 						<span class="bn-post-card__shared-thumb">

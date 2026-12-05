@@ -246,6 +246,8 @@ final class CommentThread {
 		// Escaped text with @mentions and #hashtags linked, as post bodies render.
 		// The raw `content` stays for the edit field.
 		$comment['content_html'] = buddynext_format_content( (string) $comment['content'] );
+		// `content` is the member's own text (what the edit box and apps show); rows saved before 1.3.1 hold it entity-encoded.
+		$comment['content'] = buddynext_plain_text( (string) $comment['content'] );
 
 		return $comment;
 	}

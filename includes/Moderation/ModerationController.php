@@ -62,7 +62,7 @@ class ModerationController extends BaseRestController {
 				array(
 					'methods'             => WP_REST_Server::CREATABLE,
 					'callback'            => array( $this, 'submit_report' ),
-					'permission_callback' => array( $this, 'require_auth' ),
+					'permission_callback' => array( $this, 'require_report' ),
 					'args'                => array(
 						'object_type' => array(
 							'required'          => true,
@@ -866,16 +866,21 @@ class ModerationController extends BaseRestController {
 	}
 
 	/**
+	 * Permission for POST /reports: a signed-in member the owner's roles allow to report.
+	 *
+	 * @return true|WP_Error
+	 */
+	public function require_report(): bool|WP_Error {
+		return $this->require_auth_cap( 'buddynext-moderation/report' );
+	}
+
+	/**
 	 * Submit a content report.
 	 *
 	 * @param WP_REST_Request $request Request object.
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public function submit_report( WP_REST_Request $request ): WP_REST_Response|WP_Error {
-		$gate = $this->require_cap( 'buddynext-moderation/report' );
-		if ( is_wp_error( $gate ) ) {
-			return $gate;
-		}
 		$result = ( new ModerationService() )->report(
 			get_current_user_id(),
 			(string) ( $request->get_param( 'object_type' ) ?? '' ),

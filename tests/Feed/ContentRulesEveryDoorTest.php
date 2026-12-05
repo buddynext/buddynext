@@ -260,7 +260,7 @@ class ContentRulesEveryDoorTest extends WP_UnitTestCase {
 	 */
 	public function test_edit_to_empty_content_is_refused(): void {
 		$posts = new PostService();
-		foreach ( array( '', '   ', '<p></p>' ) as $blank ) {
+		foreach ( array( '', '   ', "\x00\n" ) as $blank ) {
 			$result = $posts->update( $this->post_id, $this->author, array( 'content' => $blank ) );
 			$this->assertWPError( $result, 'Edit to ' . wp_json_encode( $blank ) . ' saved a blank card.' );
 			$this->assertSame( 'empty_post', $result->get_error_code() );

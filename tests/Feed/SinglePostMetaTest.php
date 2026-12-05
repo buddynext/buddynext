@@ -22,16 +22,15 @@ class SinglePostMetaTest extends \WP_UnitTestCase {
 		Installer::run();
 	}
 
-	public function test_build_description_strips_html_and_truncates(): void {
+	public function test_build_description_keeps_typed_text_and_truncates(): void {
 		$post = array(
 			'id'      => 1,
-			'content' => '<p>Hello <strong>world</strong>! This is a long description that exceeds the 160 character cap so we can verify the truncation logic keeps the ellipsis at the end without breaking words in half mid-sentence ever.</p>',
+			'content' => 'Hello world &amp; I <3 this -> great! This is a long description that exceeds the 160 character cap so we can verify the truncation logic keeps the ellipsis at the end without breaking words in half mid-sentence ever.',
 		);
 
 		$out = SinglePostMeta::build_description( $post );
 
-		$this->assertStringNotContainsString( '<', $out );
-		$this->assertStringNotContainsString( '>', $out );
+		$this->assertStringContainsString( 'I <3 this -> great', $out, 'Plain text is not stripped.' );
 		$this->assertLessThanOrEqual( 161, mb_strlen( $out ) ); // 160 + ellipsis.
 		$this->assertStringEndsWith( '…', $out );
 	}

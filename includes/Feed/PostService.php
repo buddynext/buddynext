@@ -403,6 +403,9 @@ class PostService {
 	 */
 	public function create( int $user_id, array $data ): int|WP_Error {
 		$type = $data['type'] ?? 'text';
+		if ( isset( $data['content'] ) && is_string( $data['content'] ) ) {
+			$data['content'] = buddynext_clean_member_text( $data['content'] );
+		}
 
 		if ( ! in_array( $type, self::allowed_types(), true ) ) {
 			return new WP_Error(
@@ -1775,7 +1778,7 @@ class PostService {
 	 * @return bool
 	 */
 	public static function has_body( array $data ): bool {
-		return '' !== trim( wp_strip_all_tags( (string) ( $data['content'] ?? '' ) ) )
+		return '' !== trim( (string) ( $data['content'] ?? '' ) )
 			|| ( ! empty( $data['media_ids'] ) && is_array( $data['media_ids'] ) )
 			|| ( ! empty( $data['options'] ) && is_array( $data['options'] ) )
 			|| '' !== trim( (string) ( $data['link_url'] ?? '' ) )
@@ -1918,7 +1921,7 @@ class PostService {
 
 		return array(
 			'locked' => true,
-			'teaser' => $this->members_only_teaser( wp_strip_all_tags( (string) ( $post['content'] ?? '' ) ) ),
+			'teaser' => $this->members_only_teaser( buddynext_plain_text( (string) ( $post['content'] ?? '' ) ) ),
 			'cta'    => (array) apply_filters( 'buddynext_members_only_cta', $default_cta, $viewer, $post_ctx ),
 		);
 	}
@@ -2519,6 +2522,9 @@ class PostService {
 			return $refusal;
 		}
 		$row_status = is_array( $row ) ? (string) $row['status'] : '';
+		if ( isset( $data['content'] ) && is_string( $data['content'] ) ) {
+			$data['content'] = buddynext_clean_member_text( $data['content'] );
+		}
 
 		// Re-scan edited content through the content safeguards (banned words +
 		// blocked links + Pro keyword hooks). create() runs the full safeguard

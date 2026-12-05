@@ -64,7 +64,7 @@ if ( ! empty( $bn_post['members_only'] ) ) {
 }
 $bn_members_locked = ! empty( $bn_post['is_locked'] );
 $bn_members_cta    = $bn_members_locked ? (array) ( $bn_post['members_only_cta'] ?? array() ) : array();
-$post_content      = wp_specialchars_decode( $bn_post['content'] ?? '', ENT_QUOTES );
+$post_content      = (string) ( $bn_post['content'] ?? '' );
 $post_privacy      = $bn_post['privacy'] ?? 'public';
 $post_privacy      = in_array( $post_privacy, PostService::valid_privacy_values(), true )
 	? $post_privacy
@@ -513,7 +513,7 @@ $card_class_attr = implode( ' ', array_map( 'sanitize_html_class', $card_classes
 // reacting to a tombstone would only propagate it.
 $bn_dead_share   = 'share' === $bn_post_type && $shared_post_id > 0 && null === $shared_post;
 $bn_hollow_share = $bn_dead_share
-	&& '' === trim( wp_strip_all_tags( (string) $post_content ) )
+	&& '' === trim( $post_content )
 	&& empty( $media_ids )
 	&& '' === (string) $link_url
 	&& empty( $poll_options );

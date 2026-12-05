@@ -270,6 +270,23 @@ class AbilityPermissionParityTest extends AbilityParityTestCase {
 		$this->assertSame( array(), $failures, count( $failures ) . " ability/viewer pairs disagree with the owner's roles:\n" . implode( "\n", $failures ) );
 	}
 
+	public function test_report_submission_refuses_at_permission_time(): void {
+		$f = $this->fixtures();
+		remove_all_filters( 'buddynext_role_map' );
+		add_filter( 'buddynext_role_map', static fn( array $map ): array => array( 'buddynext-moderation/report' => 'moderator' ) + $map );
+		$this->forget_role_map();
+
+		wp_set_current_user( $f['viewers']['member'] );
+		$route = rest_get_server()->get_routes()['/buddynext/v1/reports'];
+		$post  = array_values( array_filter( $route, static fn( array $h ): bool => isset( $h['methods']['POST'] ) ) )[0];
+		$gate  = $post['permission_callback']( new \WP_REST_Request( 'POST', '/buddynext/v1/reports' ) );
+		$this->assertInstanceOf( WP_Error::class, $gate, 'The route itself says no, not the handler after it.' );
+		$this->assertSame( 403, $gate->get_error_data()['status'] );
+
+		$rest = $this->rest( $f['viewers']['member'], 'POST', '/buddynext/v1/reports', array( 'object_type' => 'post', 'object_id' => $f['post'], 'reason' => 'spam' ) );
+		$this->assertSame( 403, $rest->get_status() );
+	}
+
 	public function test_switched_off_features_refuse_at_permission_time(): void {
 		$failures = $this->disagreements(
 			array(),

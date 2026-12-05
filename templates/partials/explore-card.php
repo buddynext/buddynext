@@ -218,7 +218,7 @@ $bn_reactions = buddynext_feature_enabled( 'reactions' ) ? (int) ( $bn_post['rea
 $bn_comments  = (int) ( $bn_post['comment_count'] ?? 0 );
 $bn_shares    = (int) ( $bn_post['share_count'] ?? 0 );
 $bn_created   = (string) ( $bn_post['created_at'] ?? '' );
-$bn_plain     = trim( wp_strip_all_tags( (string) ( $bn_post['content'] ?? '' ) ) );
+$bn_plain     = trim( buddynext_plain_text( (string) ( $bn_post['content'] ?? '' ) ) );
 
 // Generated posts (a synced Jetonomy topic, an integration card) carry the real
 // headline in link_meta['title'] while content is just the activity verb
@@ -369,9 +369,9 @@ if ( 'post-forum' === $bn_kind ) :
 				<?php buddynext_icon( 'message-circle' ); ?>
 				<span><?php esc_html_e( 'Discussion', 'buddynext' ); ?></span>
 			</div>
-			<div class="ec-title"><?php echo esc_html( wp_trim_words( $bn_headline, 16, '…' ) ); ?></div>
+			<div class="ec-title"><?php echo esc_html( buddynext_trim_words( $bn_headline, 16, '…' ) ); ?></div>
 			<?php if ( '' !== $bn_excerpt ) : ?>
-				<div class="ec-text"><?php echo esc_html( wp_trim_words( $bn_excerpt, 28, '…' ) ); ?></div>
+				<div class="ec-text"><?php echo esc_html( buddynext_trim_words( $bn_excerpt, 28, '…' ) ); ?></div>
 			<?php endif; ?>
 			<div class="ec-thread-meta">
 				<span><?php buddynext_icon( 'user' ); ?><?php echo esc_html( $bn_aname ); ?></span>
@@ -605,7 +605,7 @@ if ( 'post-media' === $bn_kind ) :
 		<div class="ec-body">
 			<div class="ec-kicker"><?php echo esc_html( $bn_mkicker ); ?></div>
 			<?php if ( '' !== $bn_headline ) : ?>
-				<a class="ec-title" href="<?php echo esc_url( $bn_purl ); ?>"><?php echo esc_html( wp_trim_words( $bn_headline, 16, '…' ) ); ?></a>
+				<a class="ec-title" href="<?php echo esc_url( $bn_purl ); ?>"><?php echo esc_html( buddynext_trim_words( $bn_headline, 16, '…' ) ); ?></a>
 			<?php endif; ?>
 			<?php $bn_render_foot( $bn_av, $bn_atone, $bn_aname, $bn_aurl, $bn_reactions, $bn_comments ); ?>
 		</div>
@@ -626,7 +626,7 @@ endif;
 				: esc_html__( 'Post', 'buddynext' );
 			?>
 		</div>
-		<div class="ec-title"><?php echo esc_html( wp_trim_words( $bn_headline, 24, '…' ) ); ?></div>
+		<div class="ec-title"><?php echo esc_html( buddynext_trim_words( $bn_headline, 24, '…' ) ); ?></div>
 	</a>
 	<?php $bn_render_foot( $bn_av, $bn_atone, $bn_aname, $bn_aurl, $bn_reactions, $bn_comments ); ?>
 </article>

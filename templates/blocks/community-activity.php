@@ -88,7 +88,7 @@ echo get_block_wrapper_attributes(
 				$bn_ca_avatar  = (string) get_avatar_url( $bn_ca_author, array( 'size' => 80 ) );
 				$bn_ca_pid     = (int) ( $bn_ca_item['id'] ?? 0 );
 				$bn_ca_link    = $bn_ca_pid > 0 ? (string) PageRouter::post_url( $bn_ca_pid ) : '';
-				$bn_ca_excerpt = wp_trim_words( wp_strip_all_tags( (string) ( $bn_ca_item['content'] ?? '' ) ), 18 );
+				$bn_ca_excerpt = buddynext_trim_words( (string) ( $bn_ca_item['content'] ?? '' ), 18 );
 
 				// A job, listing, course or event post stores what the member did
 				// ("posted a new job") as its content, not words of their own. The row
