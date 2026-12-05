@@ -4135,6 +4135,10 @@ a.bn-post-card__bridge-title:hover { color: var(--bn-accent-text); }
 	display: flex;
 	flex-direction: column;
 	gap: var(--bn-s2);
+	padding: var(--bn-s3);
+	background: var(--bg-subtle);
+	border: 1px solid var(--bn-line);
+	border-radius: var(--bn-r-md);
 }
 .bn-composer__poll-head {
 	display: flex;
@@ -4143,23 +4147,104 @@ a.bn-post-card__bridge-title:hover { color: var(--bn-accent-text); }
 	gap: var(--bn-s2);
 }
 .bn-composer__poll-question,
-.bn-composer__poll-end-label {
+.bn-composer__poll-duration-label {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--bn-s1);
 	font-size: var(--text-sm);
 	font-weight: 600;
 	color: var(--text-2);
 	margin: 0;
 }
-/* Poll-cancel reuses the canonical .bn-modal__close primitive (bn-base.css) so
-   every composer close button shares one size, token set, and hover state. */
+.bn-composer__poll-question {
+	font-size: var(--text-xs, 11px);
+	font-weight: 700;
+	letter-spacing: .06em;
+	text-transform: uppercase;
+}
+.bn-composer__poll-question svg { width: 14px; height: 14px; }
+/* Remove buttons reuse the canonical .bn-modal__close primitive (bn-base.css); the
+   composer needs them at the full 40px target. */
+.bn-composer__poll-options .bn-modal__close {
+	inline-size: var(--bn-tap, 40px);
+	block-size: var(--bn-tap, 40px);
+	flex: none;
+}
+.bn-composer__poll-row {
+	display: flex;
+	align-items: center;
+	gap: var(--bn-s2);
+}
+.bn-composer__poll-row[hidden] { display: none; }
+.bn-composer__poll-row .bn-composer__poll-option { flex: 1; min-inline-size: 0; }
+.bn-composer__poll-error {
+	margin: 0;
+	font-size: var(--text-sm);
+	color: var(--bn-danger-text);
+}
+.bn-composer__poll-add {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: var(--bn-s2);
+	inline-size: 100%;
+	min-block-size: var(--bn-tap, 40px);
+	background: transparent;
+	border: 1px dashed var(--bn-line-control);
+	border-radius: var(--bn-r-md);
+	font-size: var(--text-sm);
+	font-weight: 600;
+	color: var(--bn-accent-text);
+	cursor: pointer;
+}
+.bn-composer__poll-add[hidden] { display: none; }
+.bn-composer__poll-add svg { width: 14px; height: 14px; }
+.bn-composer__poll-duration {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--bn-s2);
+	margin-block-start: var(--bn-s2);
+	padding-block-start: var(--bn-s3);
+	border-block-start: 1px solid var(--bn-line);
+}
+.bn-composer__poll-chip {
+	min-block-size: var(--bn-tap, 40px);
+	padding-inline: var(--bn-s3);
+	border: 1px solid var(--bn-line-control);
+	border-radius: 999px;
+	background: var(--bn-surface);
+	font-size: var(--text-sm);
+	font-weight: 600;
+	color: var(--text-1);
+	cursor: pointer;
+}
+.bn-composer__poll-chip[aria-pressed="true"] {
+	background: color-mix(in oklab, var(--bn-accent) 14%, var(--bn-surface));
+	border-color: var(--bn-accent);
+	color: var(--bn-accent-text);
+}
+.bn-composer__poll-end-input { min-block-size: var(--bn-tap, 40px); }
+.bn-composer__poll-end-input[hidden] { display: none; }
+.bn-composer__poll-end-words {
+	flex-basis: 100%;
+	margin: 0;
+	font-size: var(--text-sm);
+	color: var(--text-2);
+}
 .bn-composer__poll-option {
+	min-block-size: var(--bn-tap, 40px);
 	width: 100%;
-	background: var(--bg-subtle);
+	background: var(--bn-surface);
 	border: 1px solid var(--bn-line-control);
 	border-radius: var(--bn-r-md);
 	padding: var(--bn-s2) var(--bn-s3);
 	font-family: var(--font-body);
 	font-size: var(--text-sm);
 	color: var(--text-1);
+}
+@media (max-width: 640px) {
+	.bn-composer__poll-duration-label { flex-basis: 100%; }
 }
 .bn-composer__poll-option:focus { outline: 2px solid transparent; outline-offset: 2px; border-color: var(--brand); }
 .bn-composer__poll-option::placeholder { color: var(--text-3); }
@@ -4228,7 +4313,7 @@ a.bn-post-card__bridge-title:hover { color: var(--bn-accent-text); }
 [data-bn-theme="dark"] .bn-composer__poll-option,
 [data-theme="dark"] .bn-composer__poll-option,
 [data-bx-mode="dark"] .bn-composer__poll-option {
-	background: var(--bg-subtle);
+	background: var(--bn-surface);
 	border-color: var(--bn-line-control);
 	color: var(--text-1);
 }

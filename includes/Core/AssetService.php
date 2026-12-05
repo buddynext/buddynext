@@ -1355,6 +1355,15 @@ class AssetService {
 					'resendVerification'        => __( 'Resend verification email', 'buddynext' ),
 					'reviewAccountStatus'       => __( 'Review your account status', 'buddynext' ),
 					'pollMinOptions'            => __( 'Add at least two poll options.', 'buddynext' ),
+					'pollQuestionPlaceholder'   => __( 'Ask your question…', 'buddynext' ),
+					'pollSecondOption'          => __( 'Add a second option.', 'buddynext' ),
+					'pollAddOption'             => __( 'Add option', 'buddynext' ),
+					/* translators: %d: number of options that can still be added */
+					'pollAddOptionLeft'         => __( 'Add option (%d left)', 'buddynext' ),
+					'pollStaysOpen'             => __( 'The poll stays open.', 'buddynext' ),
+					'pollPickDate'              => __( 'Pick when voting closes.', 'buddynext' ),
+					/* translators: %s: date and time in site time, e.g. Tue, 8 Dec, 5:00 pm */
+					'pollVoteUntil'             => __( 'Members can vote until %s (site time).', 'buddynext' ),
 					'pollEndPast'               => __( 'Pick a poll end time in the future.', 'buddynext' ),
 					'pollEndBeforePublish'      => __( 'The poll would end before the post is published. Pick a later end time or an earlier publish time.', 'buddynext' ),
 					'savingDraft'               => __( 'Saving draft…', 'buddynext' ),

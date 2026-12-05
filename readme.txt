@@ -96,6 +96,7 @@ Search follows who is searching, a member's email address is never shown as a na
 * Improve  - A partner can narrow search results per viewer with the buddynext_search_viewable_ids filter, and an Explore event card for someone outside its open Space shows the title, date, Space, a Space members chip and one join action (Log in to join, Join, Request to join, Requested or See plans) instead of a refusal.
 * Improve  - An open Space that asks owners to approve joins offers Request to join wherever a join button shows, as the join route already treats it.
 * Improve  - Album Delete shows only where MediaVerse allows it, and album and Space deletes go through MediaVerse with its own permission and rate-limit rules.
+* Improve  - The poll composer is one boxed panel with two options to start, Add option up to five, a remove button on each extra option, and an Ends in choice of No end, 1 day, 3 days, 1 week or a picked date shown in site time; Post stays off until there is a question and two options.
 * Improve  - Load more on the feed prefetches the next page, so the click is near instant.
 * Improve  - All ten shipped languages are fully translated, and each core term uses one word throughout.
 * Improve  - A signed-in member who opens a Log in link goes to the page the link points to, and a specific return page wins over the After login and After onboarding settings.

@@ -19,7 +19,7 @@ import { bnToast } from '@buddynext/shell-dialog';
 import { restError, restFetch , toastRestError } from '@buddynext/rest-client';
 import { onNavReady } from '@buddynext/nav-init';
 import { mediaPreview, mediaKind, uploadMedia, deleteMedia, validateMedia } from '@buddynext/upload-core';
-import { t, fmt, bnShowPosted, clearField, autoResizeTextarea, toUtcSqlDatetime, siteNowInputValue } from '@buddynext/feed-shared';
+import { t, fmt, bnShowPosted, clearField, autoResizeTextarea, toUtcSqlDatetime, siteNowInputValue, siteTzOffset } from '@buddynext/feed-shared';
 import { bnClampPopoverToViewport } from '@buddynext/popover';
 
 /* ── Post composer ───────────────────────────────────────────────────────── */
@@ -355,6 +355,66 @@ function setDraftStatus( ctx, status, transient ) {
 	}
 }
 
+const POLL_MAX_OPTIONS = 5;
+const POLL_DAYS        = { '1d': 1, '3d': 3, '1w': 7 };
+
+/**
+ * Poll deadline as UTC "Y-m-d H:i:s" from the chosen duration ('' = no end).
+ * Presets count from now, so the end is fresh at the moment the post is sent.
+ *
+ * @param {Object} ctx Composer context.
+ * @return {string} UTC datetime or ''.
+ */
+function pollEndUtc( ctx ) {
+	// Page cached before the update: its markup has no duration chips, only the date input.
+	if ( undefined === ctx.pollDuration ) {
+		const legacy = document.querySelector( '.bn-composer__poll-end-input' );
+		return legacy && legacy.value ? toUtcSqlDatetime( legacy.value ) : '';
+	}
+	if ( 'custom' === ctx.pollDuration ) {
+		return ctx.pollEndUtc || '';
+	}
+	const days = POLL_DAYS[ ctx.pollDuration ];
+	return days ? new Date( Date.now() + days * 86400000 ).toISOString().slice( 0, 19 ).replace( 'T', ' ' ) : '';
+}
+
+/**
+ * The poll end in words, in SITE time (the site offset applied to a UTC clock).
+ *
+ * @param {Object} ctx Composer context.
+ * @return {string} Sentence for under the duration chips.
+ */
+function pollEndWords( ctx ) {
+	if ( 'none' === ctx.pollDuration ) {
+		return t( 'pollStaysOpen', 'The poll stays open.' );
+	}
+	const utc = pollEndUtc( ctx );
+	if ( ! utc ) {
+		return t( 'pollPickDate', 'Pick when voting closes.' );
+	}
+	const site = new Date( new Date( utc.replace( ' ', 'T' ) + 'Z' ).getTime() + siteTzOffset() * 1000 );
+	const when = new Intl.DateTimeFormat( document.documentElement.lang || undefined, {
+		weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'UTC',
+	} ).format( site );
+	/* translators: %s: date and time, e.g. "Tue, 8 Dec, 5:00 pm" */
+	return t( 'pollVoteUntil', 'Members can vote until %s (site time).' ).replace( '%s', when );
+}
+
+/**
+ * Count the filled poll options into the context (drives the Post button).
+ *
+ * @param {Object} ctx Composer context.
+ * @return {void}
+ */
+function syncPollFilled( ctx ) {
+	let filled = 0;
+	document.querySelectorAll( '.bn-composer__poll-option' ).forEach( ( el ) => {
+		if ( el.value.trim() && ! el.closest( '.bn-composer__poll-row' ).hidden ) { filled++; }
+	} );
+	ctx.pollFilled = filled;
+	if ( filled >= 2 ) { ctx.pollError = ''; }
+}
+
 /**
  * Clear every composer sub-form — the context state AND the DOM inputs.
  *
@@ -392,6 +452,12 @@ function resetComposerSubForms( ctx ) {
 	ctx.scheduleOpen          = false;
 	ctx.scheduledAt           = '';
 	ctx.announcementExpiresAt = '';
+
+	ctx.pollRows     = 2;
+	ctx.pollFilled   = 0;
+	ctx.pollDuration = '3d';
+	ctx.pollEndUtc   = '';
+	ctx.pollError    = '';
 
 	ctx.membersOnly = false;
 	ctx.addToStory  = false;
@@ -626,6 +692,63 @@ const { state } = store( 'buddynext/post-composer', {
 		/** @deprecated 1.3.1, removal planned 1.5.0. Bind hidden to !state.isPoll. */
 		get isNotPoll() {
 			try { return getContext().composerType !== 'poll'; } catch ( _e ) { return true; }
+		},
+		get promptPlaceholder() {
+			try {
+				const ctx = getContext();
+				return 'poll' === ctx.composerType ? t( 'pollQuestionPlaceholder', 'Ask your question…' ) : ctx.defaultPlaceholder;
+			} catch ( _e ) { return ''; }
+		},
+		get submitDisabled() {
+			try {
+				const ctx = getContext();
+				if ( ctx.submitting ) { return true; }
+				return 'poll' === ctx.composerType && ( ! ( ctx.content || '' ).trim() || ctx.pollFilled < 2 );
+			} catch ( _e ) { return false; }
+		},
+		get pollRow3Shown() {
+			try { return getContext().pollRows >= 3; } catch ( _e ) { return false; }
+		},
+		get pollRow4Shown() {
+			try { return getContext().pollRows >= 4; } catch ( _e ) { return false; }
+		},
+		get pollRow5Shown() {
+			try { return getContext().pollRows >= 5; } catch ( _e ) { return false; }
+		},
+		get pollFull() {
+			try { return getContext().pollRows >= POLL_MAX_OPTIONS; } catch ( _e ) { return false; }
+		},
+		get pollAddLabel() {
+			try {
+				const left = POLL_MAX_OPTIONS - getContext().pollRows;
+				return left < POLL_MAX_OPTIONS - 2
+					? t( 'pollAddOptionLeft', 'Add option (%d left)' ).replace( '%d', String( left ) )
+					: t( 'pollAddOption', 'Add option' );
+			} catch ( _e ) { return ''; }
+		},
+		get pollChip_none() {
+			try { return getContext().pollDuration === 'none' ? 'true' : 'false'; } catch ( _e ) { return 'false'; }
+		},
+		get pollChip_1d() {
+			try { return getContext().pollDuration === '1d' ? 'true' : 'false'; } catch ( _e ) { return 'false'; }
+		},
+		get pollChip_3d() {
+			try { return getContext().pollDuration === '3d' ? 'true' : 'false'; } catch ( _e ) { return 'false'; }
+		},
+		get pollChip_1w() {
+			try { return getContext().pollDuration === '1w' ? 'true' : 'false'; } catch ( _e ) { return 'false'; }
+		},
+		get pollChip_custom() {
+			try { return getContext().pollDuration === 'custom' ? 'true' : 'false'; } catch ( _e ) { return 'false'; }
+		},
+		get pollCustom() {
+			try { return 'custom' === getContext().pollDuration; } catch ( _e ) { return false; }
+		},
+		get pollError() {
+			try { return getContext().pollError || ''; } catch ( _e ) { return ''; }
+		},
+		get pollEndWords() {
+			try { return pollEndWords( getContext() ); } catch ( _e ) { return ''; }
 		},
 		get isScheduled() {
 			try { return !! getContext().scheduleOpen; } catch ( _e ) { return false; }
@@ -1236,8 +1359,55 @@ const { state } = store( 'buddynext/post-composer', {
 			const ctx        = getContext();
 			ctx.composerOpen = true;
 			ctx.composerType = ctx.composerType === 'poll' ? 'text' : 'poll';
-			const endInput = document.querySelector( '.bn-composer__poll-end-input' );
-			if ( endInput ) { endInput.min = siteNowInputValue(); }
+			syncPollFilled( ctx );
+		},
+		onPollOption() {
+			syncPollFilled( getContext() );
+		},
+		checkPollOptions() {
+			const ctx = getContext();
+			syncPollFilled( ctx );
+			// Someone started the poll but has only one option: say so beside the fields.
+			ctx.pollError = 1 === ctx.pollFilled ? t( 'pollSecondOption', 'Add a second option.' ) : ctx.pollError;
+		},
+		addPollOption() {
+			const ctx = getContext();
+			if ( ctx.pollRows >= POLL_MAX_OPTIONS ) { return; }
+			ctx.pollRows++;
+			const row = document.querySelector( '.bn-composer__poll-row[data-row="' + ctx.pollRows + '"] .bn-composer__poll-option' );
+			if ( row ) { row.focus(); }
+		},
+		removePollOption( event ) {
+			const ctx    = getContext();
+			const rows   = Array.prototype.slice.call( document.querySelectorAll( '.bn-composer__poll-row' ) );
+			const at     = rows.indexOf( event.currentTarget.closest( '.bn-composer__poll-row' ) );
+			const values = rows.map( ( r ) => r.querySelector( '.bn-composer__poll-option' ).value );
+			values.splice( at, 1 );
+			values.push( '' );
+			rows.forEach( ( r, i ) => { r.querySelector( '.bn-composer__poll-option' ).value = values[ i ]; } );
+			ctx.pollRows = Math.max( 2, ctx.pollRows - 1 );
+			syncPollFilled( ctx );
+		},
+		setPollDuration( event ) {
+			const ctx        = getContext();
+			ctx.pollDuration = event.currentTarget.dataset.duration;
+			ctx.pollError    = ctx.pollFilled >= 2 || 1 !== ctx.pollFilled ? '' : ctx.pollError;
+			if ( 'custom' === ctx.pollDuration ) {
+				const input = document.querySelector( '.bn-composer__poll-end-input' );
+				if ( input ) { input.min = siteNowInputValue(); input.focus(); }
+			}
+		},
+		onPollEnd( event ) {
+			const ctx = getContext();
+			const utc = toUtcSqlDatetime( event.target.value );
+			const ms  = utc ? new Date( utc.replace( ' ', 'T' ) + 'Z' ).getTime() : 0;
+			if ( utc && ms <= Date.now() ) {
+				ctx.pollEndUtc = '';
+				ctx.pollError  = t( 'pollEndPast', 'Pick a poll end time in the future.' );
+				return;
+			}
+			ctx.pollEndUtc = utc;
+			ctx.pollError  = '';
 		},
 		toggleSchedule() {
 			const ctx          = getContext();
@@ -1439,32 +1609,30 @@ const { state } = store( 'buddynext/post-composer', {
 				} );
 				if ( options.length < 2 ) {
 					ctx.submitting   = false;
-					ctx.errorMessage = t( 'pollMinOptions', 'Add at least two poll options.' );
+					ctx.pollError    = t( 'pollMinOptions', 'Add at least two poll options.' );
 					return;
 				}
 				body.options = options.map( ( o ) => o.label );
 
-				// Optional poll deadline → UTC "Y-m-d H:i:s" (same conversion as
-				// scheduled posts). After this moment the server rejects new votes
-				// and the card renders a closed state.
-				const endInput = document.querySelector( '.bn-composer__poll-end-input' );
-				const endRaw   = endInput ? endInput.value.trim() : '';
-				if ( endRaw ) {
-					const endUtc = toUtcSqlDatetime( endRaw );
-					// `endUtc` is already UTC, so compare instants, not the browser's wall clock.
-					const endMs  = endUtc ? new Date( endUtc.replace( ' ', 'T' ) + 'Z' ).getTime() : 0;
+				// Poll deadline: a preset duration or the picked date, sent as UTC
+				// "Y-m-d H:i:s". After it the server rejects votes and the card shows closed.
+				if ( 'custom' === ctx.pollDuration && ! ctx.pollEndUtc ) {
+					ctx.submitting = false;
+					ctx.pollError  = t( 'pollPickDate', 'Pick when voting closes.' );
+					return;
+				}
+				const endUtc = pollEndUtc( ctx );
+				if ( endUtc ) {
+					const endMs = new Date( endUtc.replace( ' ', 'T' ) + 'Z' ).getTime();
 					let endError = '';
-					if ( ! endUtc ) {
-						endError = t( 'scheduleInvalid', 'Pick a valid date and time.' );
-					} else if ( endMs <= Date.now() ) {
+					if ( endMs <= Date.now() ) {
 						endError = t( 'pollEndPast', 'Pick a poll end time in the future.' );
 					} else if ( ctx.scheduledAt && endMs <= new Date( ctx.scheduledAt.replace( ' ', 'T' ) + 'Z' ).getTime() ) {
 						endError = t( 'pollEndBeforePublish', 'The poll would end before the post is published. Pick a later end time or an earlier publish time.' );
 					}
 					if ( endError ) {
-						ctx.submitting     = false;
-						ctx.errorMessage   = endError;
-						ctx.errorRetryable = false;
+						ctx.submitting = false;
+						ctx.pollError  = endError;
 						return;
 					}
 					body.poll_end_date = endUtc;

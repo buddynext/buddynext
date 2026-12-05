@@ -101,6 +101,6 @@ class ComposerToolsTest extends \WP_UnitTestCase {
 
 		update_option( 'buddynext_features', array( 'polls' => 1 ) );
 		$on = $this->render( $author );
-		$this->assertMatchesRegularExpression( '/<div class="bn-composer__poll-options"\s+hidden\s+data-wp-bind--hidden="!state\.isPoll">/', $on, 'Polls on: the panel starts hidden and stays hidden without the store.' );
+		$this->assertMatchesRegularExpression( '/<div class="bn-composer__poll-options"\s+hidden\s+data-wp-bind--hidden="!state\.isPoll"[^>]*>/', $on, 'Polls on: the panel starts hidden and stays hidden without the store.' );
 	}
 }

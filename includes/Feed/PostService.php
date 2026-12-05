@@ -505,16 +505,23 @@ class PostService {
 				return $off;
 			}
 			$options = $data['options'] ?? array();
+			if ( is_array( $options ) ) {
+				// A blank label is not an option: count and store only what has text.
+				$options         = array_values( array_filter( array_map( static fn( $o ) => is_string( $o ) ? trim( $o ) : '', $options ), 'strlen' ) );
+				$data['options'] = $options;
+			}
 			if ( ! is_array( $options ) || count( $options ) < 2 ) {
 				return new WP_Error(
 					'poll_requires_options',
-					__( 'A poll requires at least two options.', 'buddynext' )
+					__( 'A poll requires at least two options.', 'buddynext' ),
+					array( 'status' => 400 )
 				);
 			}
 			if ( count( $options ) > 5 ) {
 				return new WP_Error(
 					'too_many_options',
-					__( 'Polls may have at most 5 options.', 'buddynext' )
+					__( 'Polls may have at most 5 options.', 'buddynext' ),
+					array( 'status' => 400 )
 				);
 			}
 			$poll_end_error = $this->poll_end_error( $data['poll_end_date'] ?? '', (string) ( $data['scheduled_at'] ?? '' ) );
