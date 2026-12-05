@@ -52,6 +52,12 @@ The feature toggle lives under **BuddyNext > Settings > Features**. The reaction
 
 > **Tip:** Trimming the palette to a smaller set (for example, removing angry) is a simple way to steer the tone of your community without disabling reactions entirely.
 
+## What changed in 1.3.1
+
+- **Noto Emoji.** The six reactions are drawn as Noto Emoji stills everywhere they show: the picker, the counts, the who-reacted list, notifications and the app. The picker lifts and names the reaction under your pointer, and choosing one plays a single burst. With reduced motion turned on in the member's device, everything stays still.
+- **Animated reactions (Pro).** With BuddyNext Pro, the picker plays an animated version of each reaction, and a member's own reaction button, the reaction count they point at and a reaction on a comment animate while hovered or focused. They stay still on touch screens and for reduced motion. See [Custom Reactions](../pro/07-custom-reactions.md).
+- **Like and Love icons** now load in the app and in the who-reacted list.
+
 ## Good to know
 
 - One reaction per item. A member can hold at most one reaction on a given post or comment. Reacting again with the same emoji removes it; reacting with a different emoji swaps it.

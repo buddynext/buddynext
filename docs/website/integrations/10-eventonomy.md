@@ -53,6 +53,15 @@ Eventonomy gets a card named **Events** on the **Integration Settings** screen, 
 
 The event experience itself - who can create events, RSVP rules, calendar display - is configured in Eventonomy, not here. These switches only decide where the results show up inside your community.
 
+## What changed in 1.3.1
+
+- **Event teasers with one action.** On Explore, an event for people outside its Space shows its title, date, time of day and one action instead of a refusal. A member of an open Space sees **Join**; for an open Space that asks owners to approve joins it reads **Request to join**; for an open Space that needs a paid plan, a signed-in member without the plan sees **See plans**.
+- **A paid Space's own page lists its upcoming events.** The page of an open Space that needs a paid plan shows one card naming the plan, and below it the Space's upcoming event teasers, to guests and non-members alike.
+- **Who's going (Pro).** With BuddyNext Pro, an event card shows who is going, with the people you follow first.
+- **Events in search.** An event open to every signed-in member is found in search by active members and shown in the feed only to them. An event for a Space's members is found only by the people who may open it. Guests, held and suspended members never see either.
+- **The feed card.** An event card is the same grey box as every other attached item, with an **Event** label, one picture or a date tile, state chips on the date line, and **Going** and **Maybe** on the right. See [Feed Cards](../community/15-feed-cards.md).
+- **Faster Space lists.** A member's list of Spaces for their events loads in a few queries however many Spaces they belong to, and a deleted Space no longer counts.
+
 ## Events in a space
 
 Beyond the profile Events tab and community-wide surfacing, a space can run its own events board on an **Events** tab.

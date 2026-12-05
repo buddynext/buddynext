@@ -1,13 +1,26 @@
 # What's New in 1.3.1
 
-This release makes search, names and profiles follow who is looking, lets an assistant run community actions through the Abilities API, and makes the AI features tell you plainly when they are connected and what they send.
+This release gives the feed one shared card look with a comment preview and Congratulate, adds audio and video players, a boxed Poll panel in the post box, event teasers, and one Settings > AI screen with Help me write and daily limits. It also makes search, names and profiles follow who is looking and lets an assistant run community actions through the Abilities API.
 
 > **Note:** BuddyNext free and BuddyNext Pro are released together. Update both at the same time and test them together.
+
+## Headline features
+
+- **Feed cards.** Badges, courses, certificates, discussions, jobs and events share one grey card with a label, a bold title and one picture. Each can show the one comment worth reading, with **Reply** and **View all comments**, and badge, course and certificate cards have a **Congratulate** button that opens the comment box with a greeting and never sends it. See [Feed Cards](../community/15-feed-cards.md).
+- **Galleries and albums.** A MediaVerse gallery is one feed post with every public photo, and a public album is one card with its title, cover and count.
+- **Audio and video players.** Clips play in place in the feed, on profile and Space Media tiles and in chat, one at a time. See [Audio and Video Players](../community/16-audio-and-video-players.md).
+- **Post box.** The Poll panel is one boxed panel with two options to start, **Add option** up to five, and **Ends in** choices (No end, 1 day, 3 days, 1 week, Pick date) shown in site time. Schedule and announcement use the same boxed panel. A post is a poll, an announcement or a document, never two, and the composer asks before it replaces one. A draft stays in the place it was written, and the **More** button on a phone shows a dot when a folded tool is on. A post cannot be scheduled in the past. See [Post Composer](../community/02-post-composer.md) and [Polls](../community/06-polls.md).
+- **Noto Emoji reactions, animated with Pro.** The six reactions are Noto Emoji stills, and with Pro the pickers and your own reaction animate, staying still for reduced motion. See [Reactions](../community/04-reactions.md).
+- **Event teasers.** An event for people outside its Space shows its title, date, time and one action: **Join**, **Request to join** or **See plans**, on Explore and on a paid Space's own page. With Pro an event card shows who is going. Members-only events are found in search only by the people who may open them. See [Eventonomy](../integrations/10-eventonomy.md).
+- **Settings > AI (Pro).** One screen replaces **Campaigns > AI Feed** and the separate AI Moderation tab: your provider, Suggested replies, Help me write, AI search, AI moderation per kind of content, a site daily limit (1,000) and a daily limit per member (50, administrators not limited), and the Smart feed, which needs no AI key. See [AI Settings](../pro/15-ai-feed-and-moderation.md) and [Help Me Write](../pro/15a-help-me-write.md).
+- **Email me a login link (Pro).** Members can sign in with a one-time emailed link. It is off by default and has its own switch in Settings > Features. See [Email Me a Login Link](../pro/29-email-login-link.md).
+
+> **Upgrade note:** AI moderation no longer reads comments, edits or direct messages by default. Posts are still checked. Turn any of them back on under **Settings > AI**.
 
 ## Better for site owners
 
 - **Abilities for assistants.** BuddyNext registers 54 real actions with the WordPress Abilities API (47 in Free, 7 in Pro): read the home feed, post and comment, follow and connect, manage Space join requests and bans, work the reports queue, suspend members and decide appeals, and read the community and membership overviews. Each one gives a member exactly what the app would, so an assistant never sees or does more than the member could. This needs WordPress 6.9 or newer. See the Abilities API page in the Developer Guide.
-- **AI provider status and Test connection.** Both AI screens (Messaging > AI Feed and Moderation > AI Moderation) now open with an AI provider box that shows whether a provider is connected, the model that last answered and the last failure in the provider's own words. **Test connection** checks one short text request and one search request and tells you in plain words which worked. A failing key is no longer silent (BuddyNext Pro).
+- **AI provider status and Test connection.** The AI screen (Settings > AI) opens with an AI provider box that shows whether a provider is connected, the model that last answered and the last failure in the provider's own words. **Test connection** checks one short text request and one search request and tells you in plain words which worked. A failing key is no longer silent (BuddyNext Pro).
 - **Semantic search uses the OpenAI connector.** The separate embedding key and model settings are gone. Semantic search reads the OpenAI key from Settings > Connectors, and a notice appears if search is on and the key is missing. Only public and members-only posts are sent, and a post that stops being one of those loses its stored data. A privacy paragraph for your policy is added under Settings > Privacy (BuddyNext Pro).
 - **Community and membership overview numbers** are available to administrators and moderators as read-only data, matching the numbers on the Community Admin and Membership screens.
 - **Search follows who is searching.** Members find members-only, followers-only, connections-only and only-me posts they are allowed to open, visitors and locked members do not, and the counts and pages agree. New command `wp buddynext repair-search-index` clears search rows whose content is gone.
@@ -49,5 +62,5 @@ This release makes search, names and profiles follow who is looking, lets an ass
 ## Related
 
 - [Abilities API](../developer-guide/24b-abilities-api.md)
-- [AI Feed and Moderation](../pro/15-ai-feed-and-moderation.md)
+- [AI Settings](../pro/15-ai-feed-and-moderation.md)
 - [Search](../community/12-search.md)

@@ -22,10 +22,22 @@ A member types into the composer and clicks **Post**. The post is created and ap
 - **Photo and media** - attach photos, videos or audio from the **Add photo, video or audio** button. A member can only attach their own media. A post carries at most 4 files; the composer stops at that number and the server holds the same limit. Developers can change it with the `buddynext_max_media_per_post` filter.
 - **Document** - attach a file with the **Attach a document** button. It posts as a document card. Documents are stored by MediaVerse.
 - **Link** - paste a URL into the post. The community fetches the page's title, description, and thumbnail in the background and attaches a preview card. The preview may take a moment to appear after posting.
-- **Poll** - turn the post into a poll with 2 to 5 options, and an optional closing date. The end-time picker starts at the current time. A past time, an invalid time, or a time before the post's own publish time is refused with a message, so a poll never closes before it opens. Other members vote, with one vote per member per poll.
+- **Poll** - turn the post into a poll. The **Poll** tool opens one boxed panel with two options to start, **Add option** up to five, and an **Ends in** choice. See [Polls](06-polls.md).
 - **Also add to my story** - with MediaVerse Pro stories on, a public photo or video post from the home feed shows this option. Once the post is live, each photo or video is also added to the member's story. See [MediaVerse](../integrations/02-wpmediaverse.md#stories-on-the-home-feed).
-- **Schedule** - pick a future date and time. The post is held and published automatically when that time arrives; it stays out of the feed until then. The control is labelled with your site's timezone (for example "Publish at (Europe/Berlin)"), so the time you type is the time the post card will show.
+- **Schedule** - the **Schedule for later** tool opens a boxed **Schedule** panel with a **Publish on** date and time. The post is held and published when that time arrives. The panel names your site's timezone (for example "Times are site time (Europe/Berlin)"), so the time you type is the time the post card will show. A time that has already passed is refused.
+- **Announcement** - the **Post as announcement** tool (for members allowed to pin) opens a boxed panel with the same look and the site timezone. An announcement cannot end before it starts.
+- **Help me write** (Pro) - with Pro and AI turned on, a writing helper appears beside the tools. See [Help Me Write](../pro/15a-help-me-write.md).
 
+
+### One tool at a time
+
+A post is a poll, an announcement or a document, never two of them. If a member opens a second one while the first is in use, the composer asks first, for example "A post can have a poll, an announcement or a document, not two of them. Remove the poll to add the announcement?" with **Keep the poll** and **Remove and add the announcement**. Nothing is thrown away until they choose.
+
+![The composer asking whether to replace a poll with an announcement](../images/composer-replace-tool.webp)
+
+A schedule can sit beside any of them, because it only decides when the post goes out.
+
+![The Schedule panel in the composer, showing Publish on and the site time zone](../images/composer-schedule-panel.webp)
 
 ### The composer card
 
@@ -33,7 +45,7 @@ The composer is one card with a soft border and rounded corners. When a member c
 
 A member with a profile photo sees it beside the box. A member with no photo sees their initials on a soft tinted disc instead. Keyboard focus on a tab, tool, audience control or button shows one 2px accent ring.
 
-On a phone, the document, poll, schedule, announcement, members-only and partner tools fold behind one **More** button (the three dots). Tap it to open the tools on their own row. Press Escape or tap outside to close it; focus returns to the **More** button. On a desktop all the tools stay in the row and there is no **More** button.
+On a phone, the document, poll, schedule, announcement, members-only and partner tools fold behind one **More** button (the three dots). When a folded tool is in use, the **More** button shows a small dot and names which tool is on, so a poll or schedule is never hidden. Tap it to open the tools on their own row. Press Escape or tap outside to close it; focus returns to the **More** button. On a desktop all the tools stay in the row and there is no **More** button.
 
 ### Writing an article
 
@@ -71,7 +83,7 @@ A member can pin one of their own posts to the top of their profile so visitors 
 
 ### Drafts
 
-As a member writes in Post mode, the composer saves the in-progress post as a draft so nothing is lost if they navigate away or close the tab, and shows a **Draft saved** note beside the button. Article mode makes no draft claim of its own; the article editor keeps article drafts.
+As a member writes in Post mode, the composer saves the in-progress post as a draft so nothing is lost if they navigate away or close the tab, and shows a **Draft saved** note beside the button. A draft belongs to the place it was written: a draft started in a Space comes back only in that Space, and a draft started on the home feed stays on the home feed. Article mode makes no draft claim of its own; the article editor keeps article drafts.
 
 ## Setting it up (for owners)
 
@@ -97,7 +109,7 @@ The composer's behavior is controlled from three admin tabs, shown in the **Wher
 - **The schedule tool is in the Free composer.** A Free member can pick a future time and the post stays hidden until then, because the feed never shows future-dated posts. What Pro adds is a place to see and manage scheduled posts, not the clock itself.
 - **Scheduling is a capability you can withdraw.** "Schedule posts" is one of the role capabilities under BuddyNext > Members > Roles & Capabilities. It is granted to members by default; clear it for a role and that role gets no schedule control in the composer, and cannot reschedule an existing post either.
 - **Schedule times are site times.** Every schedule control reads and writes in the timezone set at WordPress **Settings > General**, and names that zone in its label. An author in a different timezone sees the same digits on the control and on the published post card, rather than two numbers for the same instant.
-- **Polls have 2 to 5 options.** The composer offers two required option fields and three optional ones; fewer than two is rejected with a clear message. Each member gets one vote per poll, and a vote can be switched or removed but not stacked. A poll can also carry an optional closing date, after which it stops accepting votes.
+- **Polls have 2 to 5 options.** The panel starts with two and **Add option** adds up to five; fewer than two filled-in options is rejected with a clear message. Each member gets one vote per poll, and a vote can be switched or removed but not stacked. By default a poll closes after 3 days.
 - **Announcements need permission.** The megaphone (**Post as announcement**) button shows only for administrators, and for space owners and moderators inside their own space. The post pins to the top of the feed as the announcement banner described in Activity Feed, with an optional **Auto-expire at** time.
 - **Suspended members cannot post.** A suspended account is blocked from creating posts, comments, and reactions until the suspension ends.
 - **Unverified members are prompted to verify.** If your community enforces email verification, a member who has not confirmed their address sees a prompt in the composer instead of the post going through, with a **Resend verification email** button right there. Once they verify, posting works normally. When email verification is not enforced, this never appears.

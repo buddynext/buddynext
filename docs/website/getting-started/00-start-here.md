@@ -40,7 +40,7 @@ Everything BuddyNext can do, grouped. Free is complete on its own; Pro adds the 
 | Memberships and monetization | Paid plans, gated spaces, content paywalls, coupons and tax | Pro | [Membership Plans](../pro/01-membership-plans.md), [Gated Spaces](../pro/02-gated-spaces.md) |
 | Payments | Stripe checkout, payment gateways, renewals and refunds | Pro | [Stripe Payments](../pro/03-stripe-payments.md), [Payment Gateways](../pro/22-payment-gateways.md) |
 | Email and automation | Broadcast emails, drip sequences, scheduled posts, renewal reminders | Pro | [Broadcast Email](../pro/12-broadcast-email.md), [Drip Sequences](../pro/13-drip-sequences.md) |
-| AI and advanced moderation | AI-assisted feed and moderation, auto-moderation rules, bulk moderation | Pro | [AI Feed and Moderation](../pro/15-ai-feed-and-moderation.md), [Auto-Moderation](../pro/14-auto-moderation.md) |
+| AI and advanced moderation | AI-assisted feed and moderation, auto-moderation rules, bulk moderation | Pro | [AI Settings](../pro/15-ai-feed-and-moderation.md), [Auto-Moderation](../pro/14-auto-moderation.md) |
 | Real-time and push | Live updates over WebSocket, browser and mobile push notifications | Pro | [Push Notifications](../pro/17-push-notifications.md), [Real-time](../pro/18-realtime-websocket.md) |
 | Analytics | Deeper insight into activity, growth and engagement | Pro | [Analytics](../pro/11-analytics.md) |
 | Personalization and white-label | Custom reactions, member labels, advanced profile fields, full white-label and space branding | Pro | [White-label](../pro/20-white-label.md), [Custom Reactions](../pro/07-custom-reactions.md) |

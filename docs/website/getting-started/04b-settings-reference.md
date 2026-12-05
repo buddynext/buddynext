@@ -43,7 +43,7 @@ If you would rather jump straight to a setting by name, the admin has a command 
 | Appeals | Appeals from suspended or actioned members. | [Appeals](../moderation/04-appeals.md) |
 | Moderation Log | A read-only record of who moderated what. | [Moderation Queue](../moderation/02-moderation-queue.md) |
 | Controls | Content safeguards: rate limits, banned words, blocked links and IPs. | [Content Safeguards](../moderation/05-content-safeguards.md) |
-| Rules, AI Moderation, Bulk Moderation (Pro) | Rule-based auto-moderation, AI-assisted moderation and bulk actions. | [Auto-Moderation Rules](../pro/14-auto-moderation.md), [AI Feed and Moderation](../pro/15-ai-feed-and-moderation.md) |
+| Rules, Bulk Moderation (Pro) | Rule-based auto-moderation and bulk actions. AI moderation is set under Settings > AI. | [Auto-Moderation Rules](../pro/14-auto-moderation.md), [AI Settings](../pro/15-ai-feed-and-moderation.md) |
 
 ## Messaging
 
@@ -55,7 +55,7 @@ If you would rather jump straight to a setting by name, the admin has a command 
 | Email Log | A record of the emails BuddyNext sent, for troubleshooting delivery. | [Transactional Email System](../messaging-notifications/04-email-system.md) |
 | Push, Push prefs (Pro) | Web and app push delivery and the default push preferences for members. | [Push Notifications](../pro/17-push-notifications.md) |
 | Broadcasts, Drip Sequences, Scheduled Posts (Pro) | Broadcast email, automated drip sequences and the queue of scheduled posts. | [Broadcast Email](../pro/12-broadcast-email.md), [Drip Sequences](../pro/13-drip-sequences.md), [Scheduled Posts](../pro/05-scheduled-posts.md) |
-| AI (Pro, under Settings) | The AI provider and Test connection, what each AI feature is used for, which kinds of content AI moderation reads, the site and per-member daily limits, usage, and the smart feed. | [AI Feed and Moderation](../pro/15-ai-feed-and-moderation.md) |
+| AI (Pro, under Settings) | The AI provider and Test connection, what each AI feature is used for, which kinds of content AI moderation reads, the site and per-member daily limits, usage, and the smart feed. | [AI Settings](../pro/15-ai-feed-and-moderation.md) |
 
 ## Monetization (Pro)
 

@@ -25,7 +25,7 @@ The result is fewer items in the moderation queue, less moderator fatigue, and a
 Members never configure safeguards - they experience them. When a member writes a post or comment, the checks run in order before the content is saved:
 
 1. **Blocked IP** - the cheapest, hardest stop. If the member's IP address is on the blocklist, the post is refused.
-2. **Banned words** - if the content contains a banned word or phrase (site-wide, or specific to the space they are posting in), the post is rejected with a clear message.
+2. **Banned words** - if the content contains a banned word or phrase (site-wide, or specific to the space they are posting in), the post is rejected with a clear message. A Space's own banned words also apply to comments, forum replies, edits and the text of link previews; a banned word in a link preview drops the preview, not the post.
 3. **Blocked link domains** - if the post attaches a link to a blocked domain, it is refused.
 4. **Post rate limit** - if the member has already hit the per-minute post cap, they are asked to slow down.
 5. **Banned hashtags** - if the post uses a hashtag on the banned list, it is refused.
@@ -92,4 +92,4 @@ The free safeguards on this page run first and stack with these Pro tools throug
 - [Direct Messaging](../messaging-notifications/01-direct-messaging.md) - the same banned-word and blocked-link checks applied to messages
 - [Notifications](../messaging-notifications/02-notifications.md) - the post-approved / post-not-approved events a held post triggers
 - [Auto-Moderation Rules](../pro/14-auto-moderation.md) - the Pro rules that stack on this pipeline
-- [AI Feed and Moderation](../pro/15-ai-feed-and-moderation.md) - Pro automated content scoring
+- [AI Settings](../pro/15-ai-feed-and-moderation.md) - Pro automated content scoring

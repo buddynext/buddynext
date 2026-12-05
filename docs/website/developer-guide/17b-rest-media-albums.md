@@ -44,7 +44,7 @@ The **media lightbox** is the one exception, and it is deliberate: it is a brows
 | POST | `/me/albums/{id}/items` | require_auth | Add media to an album (owner only) |
 | DELETE | `/me/albums/{id}/items/{media_id}` | require_auth | Remove one media item from an album (owner only) |
 | PUT | `/me/albums/{id}` | require_auth | Update title, description, privacy, or cover (owner only) |
-| DELETE | `/me/albums/{id}` | require_auth | Delete an album and its item links (owner only) |
+| DELETE | `/me/albums/{id}` | require_auth | Delete an album and its item links (owner only). The album response carries `can_delete`; deletes go through MediaVerse with its own permission and rate-limit rules |
 | PUT | `/me/albums/{id}/reorder` | require_auth | Set the item order within an album (owner only) |
 
 `{id}` and `{media_id}` match `[\d]+` and are sanitized with `absint`.

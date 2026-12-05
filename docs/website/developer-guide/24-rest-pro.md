@@ -158,6 +158,8 @@ The `labels` array on a member's profile payload carries `slug`, `name`, `color`
 | GET | `/moderation/bulk/{batch_id}` | Admin | Poll the status of a bulk moderation batch. |
 | POST | `/ai/classify` | Admin | Classify content (moderation signal). Registered only while the `ai-moderation` feature is on. |
 | POST | `/ai/reply-suggestions` | Commenter | AI smart-reply suggestions for a thread. Body: `post_id`, optional `parent_comment_id` (reply under that comment) and `count`. Registered only while the `ai` feature is on. |
+| POST | `/ai/write` | Poster | Help me write. Body: `mode` (`ideas`, `improve`, `shorten` or `friendlier`), optional `draft` and `space_id`. Only the first 2,000 characters of the draft are used. Counts against the per-member and site daily limits. Registered only while the `ai` feature is on. |
+| GET | `/ai/usage` | Admin | AI requests for the site: today against the site daily limit, and per day for the last `days` (1 to 30, default 30). |
 
 ### Scheduled posts
 

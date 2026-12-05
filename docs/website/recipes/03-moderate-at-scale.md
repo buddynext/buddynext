@@ -26,7 +26,7 @@ Moderation on BuddyNext is reactive by design - members post freely, and problem
    Full guide: [Auto-Moderation](../pro/14-auto-moderation.md).
 
 5. **Clear backlogs in bulk (Pro).** When a spam wave hits, action many items at once instead of one at a time.
-   Full guide: [Bulk Moderation](../pro/16-bulk-moderation.md). To let AI pre-sort the queue, see [AI Feed and Moderation](../pro/15-ai-feed-and-moderation.md).
+   Full guide: [Bulk Moderation](../pro/16-bulk-moderation.md). To let AI pre-sort the queue, see [AI Settings](../pro/15-ai-feed-and-moderation.md).
 
 ## What your members see
 

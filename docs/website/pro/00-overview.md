@@ -24,6 +24,7 @@ Free notifies members inside the community. Pro lets you reach them proactively 
 - **Broadcast email** - compose one message and send or schedule it to a group. [Broadcast Email](12-broadcast-email.md)
 - **Drip sequences** - a series that sends automatically as members reach a stage: welcome a new member, onboard them over their first week, win back a lapsed one. [Drip Sequences](13-drip-sequences.md)
 - **Scheduled posts** - members queue posts ahead so the community never looks empty on a quiet day. Scheduling is part of free BuddyNext; Pro adds the admin queue and the plan perk. [Scheduled Posts](05-scheduled-posts.md)
+- **Email me a login link** - members sign in with a one-time link sent to their email; off until you turn it on. [Email Me a Login Link](29-email-login-link.md)
 - **Push notifications** - browser and mobile push so members come back without email. [Push Notifications](17-push-notifications.md)
 - **Real-time updates** - the feed, notifications, and messages update live over WebSocket, no refresh. [Real-time](18-realtime-websocket.md), [Server Deployment](25-realtime-server-deployment.md)
 
@@ -32,7 +33,7 @@ Free notifies members inside the community. Pro lets you reach them proactively 
 The free report-and-review queue is enough for a small community. Pro adds the tools that keep a large one manageable.
 
 - **Auto-moderation** - rules that flag or hold content matching patterns you choose, before a human sees it. [Auto-Moderation](14-auto-moderation.md)
-- **AI feed and moderation** - let AI help rank the feed and pre-sort the moderation queue. [AI Feed and Moderation](15-ai-feed-and-moderation.md)
+- **AI settings** - one Settings > AI screen for your provider, Help me write, suggested replies, AI search, AI moderation, daily limits and the smart feed. [AI Settings](15-ai-feed-and-moderation.md)
 - **Bulk moderation** - action many items at once when a spam wave hits. [Bulk Moderation](16-bulk-moderation.md)
 - **Analytics** - deeper insight into activity, growth, and engagement than the free at-a-glance numbers. [Analytics](11-analytics.md)
 

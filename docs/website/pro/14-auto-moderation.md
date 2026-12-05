@@ -114,7 +114,7 @@ These ship ready to use. Toggle them on or off and change their settings; their 
 
 ## Rules and AI moderation together
 
-Rules are fixed conditions you write; they need no AI provider and send nothing to anyone. **AI moderation** is a separate switch in the Features catalogue that scores content with the AI provider you connect in Settings > Connectors (WordPress 7.0). It runs after your rules, only on content they let through, and a provider outage never blocks a post. See [AI Feed and Moderation](15-ai-feed-and-moderation.md) for what it sends to the provider, what triggers a call and how to test the connection.
+Rules are fixed conditions you write; they need no AI provider and send nothing to anyone. **AI moderation** is a separate switch in the Features catalogue that scores content with the AI provider you connect in Settings > Connectors (WordPress 7.0). It runs after your rules, only on content they let through, and a provider outage never blocks a post. See [AI Settings](15-ai-feed-and-moderation.md) for what it sends to the provider, what triggers a call and how to test the connection.
 
 ## Free vs Pro
 
@@ -123,6 +123,6 @@ The free plugin ships the core Content Safeguards - the always-on checks that pr
 ## Related
 
 - [Content Safeguards](../moderation/05-content-safeguards.md) - the free always-on checks these rules layer on.
-- [AI Feed and Moderation](15-ai-feed-and-moderation.md) - AI scoring instead of fixed keywords.
+- [AI Settings](15-ai-feed-and-moderation.md) - AI scoring instead of fixed keywords.
 - [Bulk Moderation](16-bulk-moderation.md) - act on many flagged items at once.
 - [Moderation Queue](../moderation/02-moderation-queue.md) - where flagged content waits for review.

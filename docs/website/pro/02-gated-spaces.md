@@ -104,6 +104,12 @@ Gating spaces behind a membership, the paywall prompt, and the per-space overrid
 
 Within Pro, both linking a space to a plan and the paywall prompt are managed from the admin Paywall tab. A visible badge on gated spaces is planned but not part of the current release.
 
+## What changed in 1.3.1
+
+- **See plans.** An open Space that needs a paid plan offers **See plans** to a signed-in member who does not have the plan, in the Spaces directory, on the Space and on its event teasers.
+- **One card on the Space page.** The page of such a Space shows a single card naming the plan, to guests and non-members alike, instead of a private-Space card under the paywall. Below it the Space's upcoming event teasers are listed.
+- **A plan can stop members creating Spaces.** Each plan has a **Can create Spaces** perk, on for every existing plan. When it is off, the member sees the plan's own message and upgrade link instead of a refusal.
+
 ## What changed in 1.3.0
 
 - A guest or a free member who opens a plan-gated space sees the plan prompt and a button to the pricing page (a guest also sees Log in).

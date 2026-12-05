@@ -145,7 +145,7 @@ Everything BuddyNext can do, and the page that documents it. This is the exhaust
 ## Pro: moderation, AI, and analytics
 
 - [Auto-Moderation](../pro/14-auto-moderation.md) **(Pro)**
-- [AI Feed and Moderation](../pro/15-ai-feed-and-moderation.md) **(Pro)**
+- [AI Settings](../pro/15-ai-feed-and-moderation.md) **(Pro)**
 - [Bulk Moderation](../pro/16-bulk-moderation.md) **(Pro)**
 - [Analytics](../pro/11-analytics.md) **(Pro)**
 

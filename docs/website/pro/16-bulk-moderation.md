@@ -70,5 +70,5 @@ Bulk Moderation is a Pro feature. The free plugin includes the report queue and 
 
 - [Moderation Queue](../moderation/02-moderation-queue.md) - the single-item queue these actions batch.
 - [Auto-Moderation Rules](14-auto-moderation.md) - rules that flag content before you review it.
-- [AI Feed and Moderation](15-ai-feed-and-moderation.md) - AI scoring of the report queue.
+- [AI Settings](15-ai-feed-and-moderation.md) - AI scoring of the report queue.
 - [User Moderation](../moderation/03-user-moderation.md) - the warn and suspend actions applied in bulk.

@@ -82,7 +82,7 @@ Drafts and scheduled campaigns have an **Edit** button and a **Schedule** or **R
 
 ### Cancelling or deleting
 
-A scheduled or sending campaign has a **Cancel** button. It clears the queued recipients and resets the campaign to a draft. **Delete** removes a campaign and its recipient records for good, after a confirmation.
+A scheduled or sending campaign has a **Cancel** button. It stops the send at every stage and resets the campaign to a draft. People who already received the email are kept on record and skipped if you send the campaign again. **Delete** removes a campaign and its recipient records for good, after a confirmation.
 
 ### Viewing recipients
 
