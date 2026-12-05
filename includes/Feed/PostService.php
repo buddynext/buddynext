@@ -2145,12 +2145,13 @@ class PostService {
 		}
 
 		// Gate 3c — signed-in members only. A guest, and a held or suspended member, may not read it.
+		// 404, not 403: a 403 would confirm the post exists to someone the audience excludes.
 		if ( 'members' === ( $post['privacy'] ?? '' ) && ! $is_author && ! $viewer_is_admin
 			&& ! \BuddyNext\Auth\MemberHold::is_active_member( $viewer_id ) ) {
 			return new WP_Error(
-				'post_forbidden',
-				__( 'You do not have permission to view this post.', 'buddynext' ),
-				array( 'status' => 403 )
+				'post_not_found',
+				__( 'Post not found.', 'buddynext' ),
+				array( 'status' => 404 )
 			);
 		}
 

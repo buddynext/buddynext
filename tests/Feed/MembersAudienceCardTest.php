@@ -27,6 +27,7 @@ use WP_REST_Request;
  * @covers \BuddyNext\Feed\PostService::visibility_error
  * @covers \BuddyNext\Feed\PostService::filter_visible
  * @covers \BuddyNext\Feed\IntegrationActivity::set_audience_by_meta
+ * @covers \BuddyNext\Core\Installer::maybe_migrate_members_cards
  */
 class MembersAudienceCardTest extends \WP_UnitTestCase {
 
@@ -110,11 +111,33 @@ class MembersAudienceCardTest extends \WP_UnitTestCase {
 		$this->assertNotContains( $id, $deck );
 		$this->assertContains( $control, $deck );
 
-		$this->assertSame( 403, $this->rest_status( 0, '/buddynext/v1/posts/' . $id ), 'REST single post.' );
+		$this->assertSame( 404, $this->rest_status( 0, '/buddynext/v1/posts/' . $id ), 'REST single post.' );
 		$this->assertSame( 200, $this->rest_status( 0, '/buddynext/v1/posts/' . $control ) );
 		$this->assertInstanceOf( \WP_Error::class, ( new PostService() )->visibility_error( $id, 0 ), 'The post page gate.' );
 		$this->assertNull( ( new PostService() )->visibility_error( $control, 0 ) );
 		$this->assertSame( array(), ( new PostService() )->filter_visible( array( $id ), 0 ) );
+	}
+
+	public function test_the_members_card_is_stored_as_members_in_strict_and_non_strict_sql_mode(): void {
+		global $wpdb;
+		$mode = (string) $wpdb->get_var( 'SELECT @@SESSION.sql_mode' );
+		foreach ( array( 7030 => 'STRICT_ALL_TABLES', 7031 => '' ) as $eid => $set ) {
+			$wpdb->query( $wpdb->prepare( 'SET SESSION sql_mode = %s', $set ) );
+			$id = $this->card( $eid, true );
+			$this->assertSame( 'members', (string) $wpdb->get_var( $wpdb->prepare( "SELECT privacy FROM {$wpdb->prefix}bn_posts WHERE id = %d", $id ) ), "sql_mode '$set'." );
+		}
+		$wpdb->query( $wpdb->prepare( 'SET SESSION sql_mode = %s', $mode ) );
+	}
+
+	public function test_an_account_awaiting_approval_is_not_an_active_member(): void {
+		$id      = $this->card( 7040, true );
+		$pending = self::factory()->user->create();
+		update_user_meta( $pending, 'bn_pending_approval', '1' );
+		$this->assertFalse( \BuddyNext\Auth\MemberHold::is_active_member( $pending ) );
+		$this->assertSame( 404, ( new PostService() )->visibility_error( $id, $pending )->get_error_data()['status'] );
+		$this->assertSame( array(), ( new PostService() )->filter_visible( array( $id ), $pending ) );
+		delete_user_meta( $pending, 'bn_pending_approval' );
+		$this->assertTrue( \BuddyNext\Auth\MemberHold::is_active_member( $pending ), 'Approved: an active member again.' );
 	}
 
 	public function test_a_card_in_an_open_space_is_not_in_its_feed_for_a_guest(): void {
@@ -149,8 +172,13 @@ class MembersAudienceCardTest extends \WP_UnitTestCase {
 		foreach ( array( 'held' => $this->held, 'suspended' => $this->suspended ) as $label => $viewer ) {
 			$this->assertNotContains( $id, $this->explore_ids( $viewer ), "$label: Explore." );
 			$this->assertNotContains( $id, $this->ids( $feed->home_feed( $viewer, null, 50 ) ), "$label: home." );
-			$this->assertSame( 403, $this->rest_status( $viewer, '/buddynext/v1/posts/' . $id ), "$label: REST." );
-			$this->assertInstanceOf( \WP_Error::class, ( new PostService() )->visibility_error( $id, $viewer ), "$label: post gate." );
+			// A held member is refused every BuddyNext REST route by RestHoldGate (same 403 for a public post), so
+			// that answer reveals nothing about this card; the post gate itself answers 404 for both.
+			$expect = 'held' === $label ? $this->rest_status( $viewer, '/buddynext/v1/posts/' . $this->card( 7008, false ) ) : 404;
+			$this->assertSame( $expect, $this->rest_status( $viewer, '/buddynext/v1/posts/' . $id ), "$label: REST." );
+			$gate = ( new PostService() )->visibility_error( $id, $viewer );
+			$this->assertInstanceOf( \WP_Error::class, $gate, "$label: post gate." );
+			$this->assertSame( 404, $gate->get_error_data()['status'], "$label: post gate is 404." );
 			$this->assertSame( array(), ( new PostService() )->filter_visible( array( $id ), $viewer ), "$label: filter." );
 		}
 		// The author always reads their own card.
@@ -187,5 +215,33 @@ class MembersAudienceCardTest extends \WP_UnitTestCase {
 		$request->set_param( 'filter', 'all' );
 		$data = rest_do_request( $request )->get_data();
 		return array_map( static fn( $i ) => (int) ( $i['post']['id'] ?? 0 ), (array) ( $data['items'] ?? array() ) );
+	}
+
+	/**
+	 * A row stored with an invalid privacy (strict SQL mode off) is repaired to 'members' by the
+	 * v81 step, a public row is left alone, and a second pass changes nothing.
+	 */
+	public function test_the_upgrade_step_repairs_an_invalid_privacy_row_to_members(): void {
+		global $wpdb;
+		$t      = $wpdb->prefix . 'bn_posts';
+		$bad    = $this->card( 7020, true );
+		$public = $this->card( 7021, false );
+		$mode   = (string) $wpdb->get_var( 'SELECT @@SESSION.sql_mode' );
+		$wpdb->query( "SET SESSION sql_mode = ''" );
+		$wpdb->query( $wpdb->prepare( "UPDATE {$t} SET privacy = '' WHERE id = %d", $bad ) );
+		$wpdb->query( $wpdb->prepare( 'SET SESSION sql_mode = %s', $mode ) );
+		$this->assertSame( '0', (string) $wpdb->get_var( $wpdb->prepare( "SELECT privacy + 0 FROM {$t} WHERE id = %d", $bad ) ), 'Precondition: the row is invalid.' );
+
+		$run = new \ReflectionMethod( Installer::class, 'maybe_migrate_members_cards' );
+		$run->setAccessible( true );
+		$run->invoke( null, 80 );
+
+		$this->assertSame( 'members', (string) $wpdb->get_var( $wpdb->prepare( "SELECT privacy FROM {$t} WHERE id = %d", $bad ) ) );
+		$this->assertSame( 'public', (string) $wpdb->get_var( $wpdb->prepare( "SELECT privacy FROM {$t} WHERE id = %d", $public ) ), 'A public card is unaffected.' );
+		$run->invoke( null, 80 );
+		$this->assertSame( 'members', (string) $wpdb->get_var( $wpdb->prepare( "SELECT privacy FROM {$t} WHERE id = %d", $bad ) ), 'Idempotent.' );
+		wp_cache_flush();
+		$this->assertSame( 404, $this->rest_status( 0, '/buddynext/v1/posts/' . $bad ), 'A guest gets 404.' );
+		$this->assertSame( 200, $this->rest_status( $this->member, '/buddynext/v1/posts/' . $bad ), 'An active member reads it.' );
 	}
 }

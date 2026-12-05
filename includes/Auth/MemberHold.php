@@ -87,7 +87,7 @@ final class MemberHold implements ListenerInterface {
 	}
 
 	/**
-	 * Whether a signed-in member counts as an active member: not held and not suspended.
+	 * Whether a signed-in member counts as an active member: not held, not awaiting approval and not suspended.
 	 *
 	 * The one answer for content meant for "any signed-in member" (the members search tier, the
 	 * members feed audience). Guests are never active members.
@@ -100,6 +100,8 @@ final class MemberHold implements ListenerInterface {
 	public static function is_active_member( int $user_id ): bool {
 		return $user_id > 0
 			&& null === self::get( $user_id )
+			// An account still awaiting approval (or held by a plugin's own hold meta) is not a member yet.
+			&& ! ApprovalGuard::is_held( $user_id )
 			&& ! buddynext_service( 'moderation' )->is_suspended( $user_id );
 	}
 

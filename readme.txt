@@ -123,6 +123,8 @@ Search follows who is searching, a member's email address is never shown as a na
 * Fix      - In dark mode the attached box in a post is slightly lighter than the post instead of darker, for every card type.
 * Fix      - A post can no longer be scheduled for a time that has passed, and an announcement can no longer end before or when it is published; the composer and the app say so in plain words and nothing is saved.
 * Fix      - The lightbox header leaves a gap between the author's avatar and name.
+* Fix      - A members-only event card now answers a guest or a member who is not active with page not found instead of a refusal, and cards an earlier build saved with a blank audience are set to members-only on upgrade.
+* Fix      - The Comment button no longer jumps the page: a post with no comments opens straight to the box without a placeholder, and the box takes focus without scrolling a tall card.
 * Fix      - A photo, video or audio file the composer rejects now stays in the attachment row with its reason until you remove it, and Post waits instead of publishing the text without the file.
 * Fix      - A member's Space list for Eventonomy events loads in a few queries however many Spaces they belong to, and a deleted Space no longer counts.
 * Fix      - Signing in with Google, Facebook, GitHub, Discord or Apple as a member with two-factor on now opens the code step instead of a plain password form.

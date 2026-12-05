@@ -1526,7 +1526,11 @@ function* bnOpenThread( ctx ) {
 	// The form opens: put the caret in its box so the next keystroke is the comment, by mouse or keyboard.
 	const focusInput = () => {
 		const input = document.querySelector( '[data-comment-input="' + ctx.postId + '"]' );
-		if ( input && input.getClientRects().length ) { input.focus( { preventScroll: false } ); }
+		if ( ! input || ! input.getClientRects().length ) { return; }
+		// Focus without the browser's own scroll (it jumps a tall card's page), then bring the box into
+		// view only when it is off-screen.
+		input.focus( { preventScroll: true } );
+		input.scrollIntoView( { block: 'nearest' } );
 	};
 	requestAnimationFrame( focusInput );
 	// Delegate to the shared module-level generator (see bnLoadComments)
@@ -1560,12 +1564,15 @@ function* bnLoadComments( ctx ) {
 		return;
 	}
 
-	// Skeleton rows while we fetch — three placeholder bars so the region
-	// does not collapse and the user knows the thread is loading.
+	// Skeleton rows while we fetch - three placeholder bars so the region does not collapse and the
+	// member knows the thread is loading. A post with no comments has nothing to wait for: no
+	// placeholder, so the box does not open tall and shrink again.
 	while ( listEl.firstChild ) {
 		listEl.removeChild( listEl.firstChild );
 	}
-	for ( let s = 0; s < 3; s++ ) {
+	const countEl = document.querySelector( 'article[data-post-id="' + ctx.postId + '"] [data-wp-on--click="actions.openComments"] .bn-post-card__action-count' );
+	const known   = countEl ? parseInt( countEl.textContent, 10 ) : NaN;
+	for ( let s = 0; s < ( 0 === known ? 0 : 3 ); s++ ) {
 		const sk = document.createElement( 'div' );
 		sk.className = 'bn-comment-skeleton';
 		const skAvatar = document.createElement( 'span' );

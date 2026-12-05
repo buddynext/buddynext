@@ -527,8 +527,10 @@ class Installer {
 	 *      Also one ENUM value appended last ('members', signed-in members only) on
 	 *      bn_search_index.visibility and bn_posts.privacy: dbDelta widens each in place
 	 *      (metadata-only), existing rows keep their value.
+	 * 81 - bn_posts rows stored with an invalid privacy ('', ENUM index 0) move to 'members'
+	 *      (maybe_migrate_members_cards).
 	 */
-	private const SCHEMA_VERSION = 80;
+	private const SCHEMA_VERSION = 81;
 
 	/**
 	 * Bump when a default in email_default_history() changes, so the upgrade moves
@@ -1588,6 +1590,9 @@ class Installer {
 		// v79: bring saved nav positions back into 1-999 so Save works again.
 		self::maybe_repair_nav_positions( $bn_stored_schema );
 
+		// v81: members-only partner cards stored with an invalid privacy move to 'members'.
+		self::maybe_migrate_members_cards( $bn_stored_schema );
+
 		// run() is authoritative on the schema version: it stamps it when the schema
 		// is healthy and deliberately WITHHOLDS it when install_schema() recorded a
 		// failure (a missing table/column, or an index widen that did not take).
@@ -1766,6 +1771,46 @@ class Installer {
 		\BuddyNext\SocialGraph\UserCleanupListener::queue_leftovers( 'auto_join', 0 );
 		\BuddyNext\SocialGraph\UserCleanupListener::queue_leftovers( 'polls', 0 );
 		\BuddyNext\SocialGraph\UserCleanupListener::queue_leftovers( 'handles', 0 );
+	}
+
+	/**
+	 * Repair bn_posts rows stored with an invalid privacy (v81).
+	 *
+	 * A members-only event card was once published with an argument PostService did not take, and
+	 * on a site with strict SQL mode off MySQL stored privacy '' (ENUM index 0) instead of
+	 * refusing it. Such a row matches no audience clause and no gate names it. Every such row is
+	 * an Eventonomy members-level event card or a row nothing can prove public, so each becomes
+	 * 'members': the narrowest audience that still lets an active member read it, and a guest
+	 * never gets it. Keyset chunks of 500 by primary key, and a repaired row no longer matches, so
+	 * a second pass changes nothing. Logs the count.
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param int $stored_schema Schema version before this upgrade.
+	 * @return void
+	 */
+	private static function maybe_migrate_members_cards( int $stored_schema ): void {
+		if ( $stored_schema >= 81 ) {
+			return;
+		}
+		global $wpdb;
+		$table = $wpdb->prefix . 'bn_posts';
+		$after = 0;
+		$fixed = 0;
+		do {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table is the site prefix.
+			$ids = (array) $wpdb->get_col( $wpdb->prepare( "SELECT id FROM {$table} WHERE id > %d AND privacy + 0 = 0 ORDER BY id ASC LIMIT 500", $after ) );
+			if ( ! $ids ) {
+				break;
+			}
+			$after = (int) end( $ids );
+			$in    = implode( ',', array_map( 'intval', $ids ) );
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- ids are cast to int.
+			$fixed += (int) $wpdb->query( "UPDATE {$table} SET privacy = 'members', updated_at = UTC_TIMESTAMP() WHERE id IN ({$in}) AND privacy + 0 = 0" );
+		} while ( 500 === count( $ids ) );
+		if ( $fixed > 0 ) {
+			error_log( sprintf( 'BuddyNext 1.3.1 upgrade: %d bn_posts rows with an invalid privacy moved to members.', $fixed ) ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
+		}
 	}
 
 	/**
