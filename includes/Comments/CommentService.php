@@ -902,7 +902,7 @@ class CommentService {
 			}
 		}
 		$is_owner = $viewer_id > 0 && $viewer_id === $post_owner_id;
-		$is_admin = $viewer_id > 0 && user_can( $viewer_id, 'manage_options' );
+		$is_admin = $this->is_site_admin( $viewer_id );
 
 		// Who may SEE a hidden ("Under review") comment: its own author (handled
 		// per-row below) and moderators. "Moderator" here is the same scope the
@@ -1395,7 +1395,7 @@ class CommentService {
 
 		$hidden_ids = array_map( 'intval', buddynext_service( 'privacy' )->hidden_member_ids( $viewer ) );
 		$restricted = buddynext_service( 'blocks' )->restricted_users_map( array_values( array_unique( $owners ) ) );
-		$is_admin   = $viewer > 0 && user_can( $viewer, 'manage_options' );
+		$is_admin   = $this->is_site_admin( $viewer );
 		$sees_all   = $viewer > 0 && (bool) buddynext_service( 'moderation' )->can_moderate_space_content( $viewer, 0 );
 
 		// Per post: who is left out, and the cache key that says so.
@@ -1475,8 +1475,12 @@ class CommentService {
 		// 3. The winners, in one fetch.
 		$rows = array();
 		if ( array() !== $won ) {
+			$winner_ids = array_values( $won );
 			foreach ( (array) $wpdb->get_results(
-				"SELECT * FROM {$wpdb->prefix}bn_comments WHERE id IN ( " . implode( ', ', array_values( $won ) ) . ' )',
+				$wpdb->prepare(
+					"SELECT * FROM {$wpdb->prefix}bn_comments WHERE id IN ( " . implode( ', ', array_fill( 0, count( $winner_ids ), '%d' ) ) . ' )',
+					...$winner_ids
+				),
 				ARRAY_A
 			) as $row ) {
 				$rows[ (int) $row['id'] ] = $this->hydrate( $row );
@@ -1658,6 +1662,17 @@ class CommentService {
 	 * Replies read per batch of the orphaned-reply upgrade step.
 	 */
 	private const ORPHAN_BATCH = 500;
+
+	/**
+	 * Whether the viewer is a site administrator: the one boundary that sees a restricted
+	 * member's comments, shared by the thread listing and the feed preview.
+	 *
+	 * @param int $viewer Viewer user ID (0 = signed out).
+	 * @return bool
+	 */
+	private function is_site_admin( int $viewer ): bool {
+		return $viewer > 0 && user_can( $viewer, 'manage_options' );
+	}
 
 	/**
 	 * The Space a feed post belongs to (0 = none or no such post).

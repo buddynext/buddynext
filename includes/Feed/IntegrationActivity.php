@@ -1209,8 +1209,8 @@ class IntegrationActivity {
 			return;
 		}
 		global $wpdb;
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- ints only.
-		$done = $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT object_id FROM {$wpdb->prefix}bn_comments WHERE user_id = %d AND object_type = 'post' AND object_id IN ( " . implode( ', ', $ids ) . ' ) AND is_deleted = 0', $viewer ) );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- the IN list is built from %d placeholders.
+		$done = $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT object_id FROM {$wpdb->prefix}bn_comments WHERE user_id = %d AND object_type = 'post' AND object_id IN ( " . implode( ', ', array_fill( 0, count( $ids ), '%d' ) ) . ' ) AND is_deleted = 0', $viewer, ...array_values( $ids ) ) );
 		foreach ( $ids as $id ) {
 			self::$viewer_commented[ $id ] = false;
 		}

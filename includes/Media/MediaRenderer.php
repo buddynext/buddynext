@@ -408,7 +408,7 @@ class MediaRenderer {
 	 * @return string
 	 */
 	public static function play_button( string $type, string $title = '' ): string {
-		$name  = '' !== $title
+		$name = '' !== $title
 			/* translators: %s: the title of a video or audio clip. */
 			? sprintf( 'video' === $type ? __( 'Play video: %s', 'buddynext' ) : __( 'Play audio: %s', 'buddynext' ), $title )
 			: ( 'video' === $type ? __( 'Play video', 'buddynext' ) : __( 'Play audio', 'buddynext' ) );
@@ -438,7 +438,7 @@ class MediaRenderer {
 	/**
 	 * An audio clip in a chat bubble: a 36px play button, a progress bar and the time, playing in place.
 	 *
-	 * assets/js/messages/store.js buildAudioRow() builds the same DOM for a message sent or polled in the page;
+	 * The script assets/js/messages/store.js buildAudioRow() builds the same DOM for a message sent or polled in the page;
 	 * change the two together. With JS blocked the native player inside <noscript> takes over.
 	 *
 	 * @since 1.3.1
@@ -450,11 +450,13 @@ class MediaRenderer {
 	 */
 	public static function chat_audio( string $src, int $length, bool $nodl ): string {
 		$label = self::duration_label( $length );
+		$seek  = esc_attr__( 'Seek', 'buddynext' );
+		$error = esc_attr__( 'Can\'t play this', 'buddynext' );
 		return '<div class="bn-dm-audio" data-bn-media-card="audio">'
 			. self::play_button( 'audio' )
 			. '<audio class="bn-media-card__media" preload="none"' . ( $nodl ? ' controlsList="nodownload"' : '' ) . ' src="' . esc_url( $src ) . '"></audio>'
-			. '<input class="bn-media-card__seek" type="range" min="0" max="100" step="0.1" value="0" disabled aria-label="' . esc_attr__( 'Seek', 'buddynext' ) . '">'
-			. '<span class="bn-media-card__time" data-length="' . esc_attr( $label ) . '" data-error="' . esc_attr__( 'Can\'t play this', 'buddynext' ) . '">' . esc_html( $label ) . '</span>'
+			. '<input class="bn-media-card__seek" type="range" min="0" max="100" step="0.1" value="0" disabled aria-label="' . $seek . '">'
+			. '<span class="bn-media-card__time" data-length="' . esc_attr( $label ) . '" data-error="' . $error . '">' . esc_html( $label ) . '</span>'
 			. '<noscript><audio class="bn-dm-msg__audio" controls' . ( $nodl ? ' controlsList="nodownload"' : '' ) . ' preload="none" src="' . esc_url( $src ) . '"></audio></noscript>'
 			. '</div>';
 	}
@@ -512,7 +514,7 @@ class MediaRenderer {
 		$nodl     = ! MediaClient::downloads_allowed( (int) $d['id'] );
 		$nodl_att = $nodl ? ' controlsList="nodownload" disablepictureinpicture' : '';
 		/* translators: %s: the title of a video or audio clip. */
-		$play_name  = esc_attr( sprintf( 'video' === $type ? __( 'Play video: %s', 'buddynext' ) : __( 'Play audio: %s', 'buddynext' ), $title ) );
+		$play_name = esc_attr( sprintf( 'video' === $type ? __( 'Play video: %s', 'buddynext' ) : __( 'Play audio: %s', 'buddynext' ), $title ) );
 		/* translators: %s: the title of a video or audio clip. */
 		$pause_name = esc_attr( sprintf( __( 'Pause: %s', 'buddynext' ), $title ) );
 		$control    = '<a class="bn-media-card__play" role="button" href="' . esc_url( $page ) . '" data-bn-card-play data-label-play="' . $play_name . '" data-label-pause="' . $pause_name . '" aria-label="' . $play_name . '">'
@@ -522,18 +524,18 @@ class MediaRenderer {
 		$kicker     = '<span class="bn-post-card__bridge-kind"><span class="bn-post-card__bridge-icon" aria-hidden="true">' . IconService::render( $icon ) . '</span>'
 			. '<span class="bn-post-card__bridge-source">' . esc_html( $label ) . '</span></span>';
 		// A clip posted in a feed post opens the lightbox, the way its photos do; the media page stays the link.
-		$open       = $post_id > 0
+		$open    = $post_id > 0
 			? ' data-bn-card-open data-bn-media-id="' . (int) $d['id'] . '" data-media-type="' . esc_attr( $type ) . '" data-media-src="' . esc_url( $src ) . '" data-post-id="' . $post_id . '"'
 				. ( '' !== $post_link ? ' data-post-permalink="' . esc_url( $post_link ) . '"' : '' ) . ( $nodl ? ' data-no-download="1"' : '' )
 			: '';
-		$held       = ! empty( $d['held'] ) ? self::held_label( true ) : '';
-		$heading    = '<a class="bn-post-card__bridge-title" href="' . esc_url( $page ) . '"' . $open . '>' . esc_html( $title ) . '</a>' . $held;
-		$shell      = 'bn-post-card__bridge-card bn-post-card__bridge-card--media bn-media-card bn-media-card--' . $type;
+		$held    = ! empty( $d['held'] ) ? self::held_label( true ) : '';
+		$heading = '<a class="bn-post-card__bridge-title" href="' . esc_url( $page ) . '"' . $open . '>' . esc_html( $title ) . '</a>' . $held;
+		$shell   = 'bn-post-card__bridge-card bn-post-card__bridge-card--media bn-media-card bn-media-card--' . $type;
 
 		if ( $video ) {
 			// MediaVerse's stand-in poster is a film strip, not a picture of the clip.
 			$thumb   = (string) ( $d['thumb'] ?? '' );
-			$preview = '' !== $thumb && $thumb !== MediaClient::default_video_poster();
+			$preview = '' !== $thumb && MediaClient::default_video_poster() !== $thumb;
 			$poster  = $preview ? ' poster="' . esc_url( $thumb ) . '"' : '';
 			$media   = '<video class="bn-media-card__media" preload="none" playsinline' . $poster . $nodl_att . ' src="' . esc_url( $src ) . '"></video>';
 

@@ -426,9 +426,13 @@ do_action( 'buddynext_part_post_body_before', $args );
 					data-wp-text="state.pollTotalVotesText"
 				>
 					<?php
-					/* translators: %d: number of votes. */
 					// No zeros: a poll nobody has voted on invites the first vote.
-					echo esc_html( $bn_poll_total > 0 ? sprintf( _n( '%d vote', '%d votes', $bn_poll_total, 'buddynext' ), $bn_poll_total ) : __( 'Be the first to vote', 'buddynext' ) );
+					if ( $bn_poll_total > 0 ) {
+						/* translators: %d: number of votes. */
+						echo esc_html( sprintf( _n( '%d vote', '%d votes', $bn_poll_total, 'buddynext' ), $bn_poll_total ) );
+					} else {
+						echo esc_html__( 'Be the first to vote', 'buddynext' );
+					}
 					?>
 				</p>
 				<?php if ( $bn_poll_closed ) : ?>

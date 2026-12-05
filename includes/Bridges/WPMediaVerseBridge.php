@@ -1103,7 +1103,7 @@ class WPMediaVerseBridge {
 				'title' => (string) $d['title'],
 				'url'   => (string) $d['permalink'],
 			);
-			if ( '' !== (string) $d['thumb'] && (string) $d['thumb'] !== MediaClient::default_video_poster() ) {
+			if ( '' !== (string) $d['thumb'] && MediaClient::default_video_poster() !== (string) $d['thumb'] ) {
 				$answer['image'] = (string) $d['thumb'];
 			}
 			$length = \BuddyNext\Media\MediaRenderer::duration_label( (int) $d['duration'] );

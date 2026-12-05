@@ -1807,7 +1807,8 @@ class Installer {
 			$in    = implode( ',', array_map( 'intval', $ids ) );
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- ids are cast to int.
 			$fixed += (int) $wpdb->query( "UPDATE {$table} SET privacy = 'members', updated_at = UTC_TIMESTAMP() WHERE id IN ({$in}) AND privacy + 0 = 0" );
-		} while ( 500 === count( $ids ) );
+			$batch  = count( $ids );
+		} while ( 500 === $batch );
 		if ( $fixed > 0 ) {
 			error_log( sprintf( 'BuddyNext 1.3.1 upgrade: %d bn_posts rows with an invalid privacy moved to members.', $fixed ) ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
 		}

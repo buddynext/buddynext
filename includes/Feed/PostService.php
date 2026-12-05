@@ -507,7 +507,7 @@ class PostService {
 			$options = $data['options'] ?? array();
 			if ( is_array( $options ) ) {
 				// A blank label is not an option: count and store only what has text.
-				$options         = array_values( array_filter( array_map( static fn( $o ) => is_string( $o ) ? trim( $o ) : '', $options ), 'strlen' ) );
+				$options         = array_values( array_filter( array_map( static fn( $o ) => is_string( $o ) ? trim( $o ) : '', $options ), static fn( string $o ): bool => '' !== $o ) );
 				$data['options'] = $options;
 			}
 			if ( ! is_array( $options ) || count( $options ) < 2 ) {
@@ -3867,25 +3867,30 @@ class PostService {
 	public function set_link_meta_members_audience( string $type, string $meta_key, int $value, bool $members ): int {
 		global $wpdb;
 
-		$match = "type = %s AND link_meta IS NOT NULL AND JSON_VALID( link_meta )
-			   AND CAST( JSON_UNQUOTE( JSON_EXTRACT( link_meta, %s ) ) AS UNSIGNED ) = %d";
+		$match = 'type = %s AND link_meta IS NOT NULL AND JSON_VALID( link_meta )
+			   AND CAST( JSON_UNQUOTE( JSON_EXTRACT( link_meta, %s ) ) AS UNSIGNED ) = %d';
 		$args  = array( $type, '$.' . $meta_key, $value );
-		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $match is a fixed fragment.
+		// Fixed SQL fragments, chosen by the flag; no caller input reaches them.
+		$from_privacy = $members ? "privacy IN ( 'public', 'space_members' )" : "privacy = 'members'";
+		$to_privacy   = $members ? "'members'" : "IF( COALESCE( space_id, 0 ) > 0, 'space_members', 'public' )";
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- $match is a fixed fragment that carries its own placeholders.
 		$rows = (array) $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT id, space_id FROM {$wpdb->prefix}bn_posts WHERE {$match} AND " . ( $members ? "privacy IN ( 'public', 'space_members' )" : "privacy = 'members'" ),
+				"SELECT id, space_id FROM {$wpdb->prefix}bn_posts WHERE {$match} AND {$from_privacy}",
 				...$args
 			),
 			ARRAY_A
 		);
-		$ids = array_values( array_filter( array_map( static fn( $row ) => (int) $row['id'], $rows ) ) );
+		$ids  = array_values( array_filter( array_map( static fn( $row ) => (int) $row['id'], $rows ) ) );
 		if ( array() === $ids ) {
 			return 0;
 		}
 
-		$in      = implode( ',', $ids );
 		$changed = $wpdb->query(
-			"UPDATE {$wpdb->prefix}bn_posts SET privacy = " . ( $members ? "'members'" : "IF( COALESCE( space_id, 0 ) > 0, 'space_members', 'public' )" ) . ", updated_at = UTC_TIMESTAMP() WHERE id IN ({$in})"
+			$wpdb->prepare(
+				"UPDATE {$wpdb->prefix}bn_posts SET privacy = {$to_privacy}, updated_at = UTC_TIMESTAMP() WHERE id IN ( " . implode( ', ', array_fill( 0, count( $ids ), '%d' ) ) . ' )',
+				...$ids
+			)
 		);
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 
@@ -4810,7 +4815,8 @@ class PostService {
 			return false;
 		}
 
-		if ( is_wp_error( $this->schedule_window_error( $scheduled_at, 'announcement' === ( $current['type'] ?? '' ) ? (string) ( $current['site_pin_expires_at'] ?? '' ) : '' ) ) ) {
+		$pin_expiry = 'announcement' === ( $current['type'] ?? '' ) ? (string) ( $current['site_pin_expires_at'] ?? '' ) : '';
+		if ( is_wp_error( $this->schedule_window_error( $scheduled_at, $pin_expiry ) ) ) {
 			return false;
 		}
 

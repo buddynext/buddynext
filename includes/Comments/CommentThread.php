@@ -274,11 +274,11 @@ final class CommentThread {
 				continue;
 			}
 			$set[] = array(
-				'slug'      => $slug,
-				'label'     => (string) ( $reaction['label'] ?? $slug ),
-				'char'      => (string) ( $reaction['char'] ?? '' ),
-				'color'     => (string) ( $reaction['color'] ?? '' ),
-				'emoji_url' => \BuddyNext\Core\IconService::emoji_url( $slug ),
+				'slug'         => $slug,
+				'label'        => (string) ( $reaction['label'] ?? $slug ),
+				'char'         => (string) ( $reaction['char'] ?? '' ),
+				'color'        => (string) ( $reaction['color'] ?? '' ),
+				'emoji_url'    => \BuddyNext\Core\IconService::emoji_url( $slug ),
 				// The picker's animated version ('' without an add-on); the still stays everywhere else.
 				'animated_url' => \BuddyNext\Core\IconService::emoji_animated_url( $slug ),
 			);
