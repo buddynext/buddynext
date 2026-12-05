@@ -153,8 +153,10 @@ Search follows who is searching, a member's email address is never shown as a na
 * Dev      - New buddynext_space_albums_delete job, Handle::reindex_on_identity_change() and the buddynext_space_delete_chunk_cards action; discovery_exclude_sql() is deprecated.
 * Dev      - The OpenAPI document adds GET /community-admin/overview, can_delete on albums, offender_suspended_by and redirect_to, and the developer docs add an Abilities API page.
 * Dev      - New filters buddynext_emoji_url, buddynext_emoji_animated_url and buddynext_album_item_gets_own_card, a congratulate flag on buddynext_integration_card_types, and REST fields preview_comment, card.congratulate, emoji_url and animated_url.
-* Compat   - Tested with Jetonomy 2.1.0, WPMediaVerse 2.7.1, WB Member Blog 4.6.0 and WB Gamification 1.7.1. Aligned with BuddyNext Pro 1.3.1. Install both updates together.
 * Dev      - A composer panel hook, buddynext_composer_panels, lets an add-on print a boxed panel under the post box beside the tool it adds through buddynext_composer_tools.
+* Dev      - Filters buddynext_login_after_form and buddynext_login_panels let another sign-in door print its entry point under the password form and its panels after the sign-in and two-step panels.
+* Dev      - The buddynext_safeguard_check filter now receives a seventh argument, true when the duplicate-post or new-member gate will hold the post anyway.
+* Compat   - Tested with Jetonomy 2.1.0, WPMediaVerse 2.7.1, WB Member Blog 4.6.0 and WB Gamification 1.7.1. Aligned with BuddyNext Pro 1.3.1. Install both updates together.
 
 = 1.3.0 - November 2026 =
 
