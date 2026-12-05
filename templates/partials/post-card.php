@@ -463,13 +463,14 @@ if ( '' === $privacy_label && ! empty( $bn_post['members_only'] ) ) {
 }
 
 // ── Content warning label ──────────────────────────────────────────────────────
-$cw_labels  = array(
-	'nsfw'     => esc_html__( 'NSFW', 'buddynext' ),
-	'spoilers' => esc_html__( 'Spoilers', 'buddynext' ),
-	'violence' => esc_html__( 'Violence', 'buddynext' ),
-	'language' => esc_html__( 'Strong Language', 'buddynext' ),
+$cw_display = esc_html(
+	buddynext_content_warning_label(
+		array(
+			'content_warning'      => 1,
+			'content_warning_type' => $cw_type,
+		)
+	)
 );
-$cw_display = $cw_type && isset( $cw_labels[ $cw_type ] ) ? $cw_labels[ $cw_type ] : esc_html__( 'Sensitive content', 'buddynext' );
 
 // ── Link preview fields ────────────────────────────────────────────────────────
 $link_title  = $link_meta['title'] ?? '';

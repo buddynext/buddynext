@@ -600,7 +600,7 @@ class SearchService {
 			// A feed post has no title of its own; its opening words identify it, as on
 			// any social platform. Untitled is only for a row with no text at all.
 			$excerpt       = trim( wp_specialchars_decode( wp_strip_all_tags( (string) ( $item['content'] ?? '' ) ), ENT_QUOTES ) );
-			$item['title'] = '' !== $excerpt ? buddynext_trim_words( $excerpt, 10, "\xE2\x80\xA6" ) : __( 'Untitled', 'buddynext' );
+			$item['title'] = '' !== $excerpt ? buddynext_trim_words( $excerpt, 10, "\xE2\x80\xA6" ) : ( '' !== (string) ( $item['cover_label'] ?? '' ) ? (string) $item['cover_label'] : __( 'Untitled', 'buddynext' ) );
 		}
 
 		$item['url']      = $this->resolve_item_url( $type, $object_id );
@@ -1492,7 +1492,7 @@ class SearchService {
 		// rows this gate still drops (relationship-private posts in a shared Space) come
 		// off `total` below, so the count never reveals them.
 		$listed = count( $items );
-		$items  = $this->drop_hidden_posts( $items, $viewer_id );
+		$items  = $this->cover_warned_posts( $this->drop_hidden_posts( $items, $viewer_id ) );
 		$items  = $this->drop_missing_members( $items );
 		// Gone rows go first: an owner's viewable answer omits a deleted object, which would hide the row and keep it indexed.
 		$items = $this->drop_gone_objects( $items );
@@ -1856,6 +1856,33 @@ class SearchService {
 	}
 
 	/**
+	 * Cover the words of a post that carries a content warning.
+	 *
+	 * Search lists a post with no "Show anyway" button, so its text is taken out of the row here, the one
+	 * place every consumer reads from (result page, typeahead, REST): `content` is emptied and
+	 * `cover_label` holds the warning's label (buddynext_content_warning_label()).
+	 *
+	 * @param array<int,array<string,mixed>> $items Search rows.
+	 * @return array<int,array<string,mixed>>
+	 */
+	private function cover_warned_posts( array $items ): array {
+		$posts = buddynext_service( 'post_service' );
+		foreach ( $items as $i => $item ) {
+			if ( 'post' !== ( $item['object_type'] ?? '' ) ) {
+				continue;
+			}
+			$post  = $posts->get( (int) ( $item['object_id'] ?? 0 ) );
+			$label = is_array( $post ) ? buddynext_content_warning_label( $post ) : '';
+			if ( '' !== $label ) {
+				$items[ $i ]['content']     = '';
+				$items[ $i ]['title']       = '';
+				$items[ $i ]['cover_label'] = $label;
+			}
+		}
+		return $items;
+	}
+
+	/**
 	 * Turn raw search() items into presentation-ready rows for a result section.
 	 *
 	 * The search index only stores object_id / title / content / author_id, so a
@@ -2038,6 +2065,7 @@ class SearchService {
 				'reactions'       => $post ? (int) $post['reaction_count'] : 0,
 				'comments'        => $post ? (int) $post['comment_count'] : 0,
 				'shares'          => $post ? (int) $post['share_count'] : 0,
+				'cover_label'     => (string) ( $item['cover_label'] ?? '' ),
 				'snippet_source'  => (string) ( $item['content'] ?? '' ),
 			);
 		}

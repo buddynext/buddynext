@@ -246,6 +246,10 @@ class ExploreService {
 		}
 		\BuddyNext\Profile\AvatarService::prime( $ids );
 
+		// One live-answer call per partner card type for the whole page, as the feed does: facts, buttons and an album's
+		// cover and count come from the owning plugin, never one lookup per card.
+		IntegrationActivity::prime_live( array_values( array_filter( array_column( $items, 'post' ), 'is_array' ) ), $viewer );
+
 		$peers = array_values( array_diff( array_unique( $members ), array( $viewer ) ) );
 		if ( $viewer > 0 && $peers ) {
 			buddynext_service( 'follows' )->following_map( $viewer, $peers );

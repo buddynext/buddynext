@@ -237,7 +237,7 @@ class PostService {
 	 *
 	 * @var string[]
 	 */
-	private const MEMBER_LINK_META_KEYS = array( 'title', 'description', 'thumbnail' );
+	private const MEMBER_LINK_META_KEYS = array( 'title', 'description', 'thumbnail', 'thumb_w', 'thumb_h' );
 
 	/**
 	 * Reduce a member's post to what a member may write.
@@ -287,7 +287,11 @@ class PostService {
 		$preview = array();
 		foreach ( self::MEMBER_LINK_META_KEYS as $key ) {
 			if ( isset( $meta[ $key ] ) && is_scalar( $meta[ $key ] ) && '' !== (string) $meta[ $key ] ) {
-				$preview[ $key ] = 'thumbnail' === $key ? esc_url_raw( (string) $meta[ $key ] ) : sanitize_text_field( (string) $meta[ $key ] );
+				$preview[ $key ] = match ( $key ) {
+					'thumbnail'          => esc_url_raw( (string) $meta[ $key ] ),
+					'thumb_w', 'thumb_h' => absint( $meta[ $key ] ),
+					default              => sanitize_text_field( (string) $meta[ $key ] ),
+				};
 			}
 		}
 		$data['link_meta'] = array() !== array_filter( $preview ) ? $preview : null;
@@ -1527,7 +1531,7 @@ class PostService {
 		$hidden = buddynext_service( 'privacy' )->hidden_members_where( 'c.user_id', $viewer_id );
 		$page   = $this->keyset_page(
 			"SELECT c.id, c.content, c.created_at, c.object_id,
-			        p.content AS post_content, p.type AS post_type,
+			        p.content AS post_content, p.content_warning AS post_content_warning, p.content_warning_type AS post_content_warning_type, p.type AS post_type,
 			        u.display_name AS post_author_name,
 			        c.created_at AS bn_cursor_ts, c.id AS bn_cursor_id
 			 FROM {$wpdb->prefix}bn_comments c
@@ -6229,10 +6233,60 @@ class PostService {
 	 * Requests' own 10s default and a host that cannot resolve blocks past the
 	 * 5s set here.
 	 *
+	 * The picture's size is recorded once beside its address (thumb_w, thumb_h), so a card can choose
+	 * its layout without loading a third-party image to find out; see thumbnail_size().
+	 *
 	 * @param string $url URL to fetch.
-	 * @return array{title: string, description: string, thumbnail: string}
+	 * @return array{title: string, description: string, thumbnail: string, thumb_w?: int, thumb_h?: int}
 	 */
 	private static function fetch_og_meta( string $url ): array {
+		$meta = self::scrape_og_meta( $url );
+		if ( '' !== $meta['thumbnail'] && ! isset( $meta['thumb_w'] ) ) {
+			$meta += self::thumbnail_size( $meta['thumbnail'] );
+		}
+		return $meta;
+	}
+
+	/**
+	 * Width and height of a remote picture, from a byte-range read of its first 64 KB.
+	 *
+	 * One short request at fetch time, the only moment the remote host is asked; nothing is copied or
+	 * stored but the two numbers, in the post's own link_meta. Same SSRF guard as the page fetch.
+	 * Returns [] when the size cannot be read, so the card treats the picture as unmeasured.
+	 *
+	 * @param string $image Picture URL.
+	 * @return array{thumb_w?: int, thumb_h?: int}
+	 */
+	private static function thumbnail_size( string $image ): array {
+		if ( ! self::url_is_safe_for_fetch( $image ) ) {
+			return array();
+		}
+		$response = wp_remote_get(
+			$image,
+			array(
+				'timeout'             => 3,
+				'redirection'         => 2,
+				'limit_response_size' => 65536,
+				'headers'             => array( 'Range' => 'bytes=0-65535' ),
+			)
+		);
+		if ( is_wp_error( $response ) || ! in_array( (int) wp_remote_retrieve_response_code( $response ), array( 200, 206 ), true ) ) {
+			return array();
+		}
+		$size = @getimagesizefromstring( (string) wp_remote_retrieve_body( $response ) ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- a truncated or non-image body returns false.
+		return is_array( $size ) && $size[0] > 0 && $size[1] > 0 ? array(
+			'thumb_w' => (int) $size[0],
+			'thumb_h' => (int) $size[1],
+		) : array();
+	}
+
+	/**
+	 * Read the page's Open Graph tags (see fetch_og_meta()).
+	 *
+	 * @param string $url URL to fetch.
+	 * @return array{title: string, description: string, thumbnail: string, thumb_w?: int, thumb_h?: int}
+	 */
+	private static function scrape_og_meta( string $url ): array {
 		$meta = array(
 			'title'       => '',
 			'description' => '',
@@ -6307,6 +6361,14 @@ class PostService {
 		if ( '' === $meta['thumbnail'] ) {
 			$image             = self::xpath_first( $xpath, '//meta[@property="og:image"]/@content' );
 			$meta['thumbnail'] = esc_url_raw( trim( $image ) );
+
+			// The page's own declared size, when it gives one: no request needed.
+			$bn_w = (int) self::xpath_first( $xpath, '//meta[@property="og:image:width"]/@content' );
+			$bn_h = (int) self::xpath_first( $xpath, '//meta[@property="og:image:height"]/@content' );
+			if ( '' !== $meta['thumbnail'] && $bn_w > 0 && $bn_h > 0 ) {
+				$meta['thumb_w'] = $bn_w;
+				$meta['thumb_h'] = $bn_h;
+			}
 		}
 
 		return $meta;

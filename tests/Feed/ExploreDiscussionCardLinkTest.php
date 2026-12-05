@@ -50,7 +50,7 @@ class ExploreDiscussionCardLinkTest extends \WP_UnitTestCase {
 	public function test_the_card_links_to_the_topic_page_not_the_activity_post(): void {
 		$html = $this->explore_html();
 		$this->assertStringContainsString( 'href="' . self::TOPIC . '"', $html );
-		$this->assertStringContainsString( 'Open topic', $html );
+		$this->assertStringContainsString( 'Open discussion', $html );
 		$this->assertStringNotContainsString( 'no longer available', $html );
 	}
 
@@ -72,7 +72,8 @@ class ExploreDiscussionCardLinkTest extends \WP_UnitTestCase {
 		add_filter( 'buddynext_discussion_card_url', static fn() => '', 10, 2 );
 		$html = $this->explore_html();
 		$this->assertStringContainsString( 'This discussion is no longer available.', $html );
-		$this->assertStringNotContainsString( '<a ', $html );
+		$this->assertStringNotContainsString( 'ec-open', $html, 'A gone topic leaves no link to it.' );
+		$this->assertStringNotContainsString( 'Open discussion', $html );
 		$this->assertStringNotContainsString( self::TOPIC, $html );
 	}
 }

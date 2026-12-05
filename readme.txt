@@ -125,6 +125,8 @@ New attached-item feed cards with a comment preview and Congratulate, boxed poll
 * Improve  - A video with no preview picture is a compact play row, like audio, and a video with a real poster keeps the 16:9 card.
 * Improve  - Profile and Space Media tiles show a 44px play circle and the length on video and play audio in the tile with a progress line, and chat audio plays in a row in the bubble while chat video opens the private viewer.
 * Improve  - Search results on a phone start at the top of the screen, with filters one tap away under Refine.
+* Improve  - Every Explore card uses the same frame and author line, with the right label for each type.
+* Improve  - A link preview picture shows on Explore and in the feed only when it loads and is landscape and at least about 500 by 260; otherwise the card shows the words, title and domain.
 * Fix      - An open Space that needs a paid plan offers See plans to a signed-in member who does not have the plan, on the directory, the Space and its event teasers.
 * Fix      - The page of an open Space that needs a paid plan shows one card naming the plan, to guests and non-members alike, instead of a private-space card under the paywall.
 * Fix      - A post can no longer be scheduled for a time that has passed, and an announcement can no longer end before it starts.
@@ -159,6 +161,8 @@ New attached-item feed cards with a comment preview and Congratulate, boxed poll
 * Fix      - An app or AI assistant asking whether it may take an action gets the same answer the action gives, including for moderators, Space roles and switched-off features.
 * Fix      - Posts and comments keep everything you type, including text like &lt;3 or -&gt;.
 * Fix      - Posts in a Space that needs a paid plan show only to members who hold the plan, in every feed.
+* Fix      - A post with a content warning stays covered on Explore, in search and on hashtag feeds.
+* Fix      - The Following tab tells a member who follows people but has nothing new to read "Nothing new from the people you follow." instead of saying they follow no one.
 * Security - Hardened member visibility, report, repost and suspension checks across every screen, REST route and integration.
 * Dev      - Abilities register through one registry on buddynext_register_abilities, and the 28 permission-only abilities that did nothing are gone.
 * Dev      - New buddynext_space_albums_delete job, Handle::reindex_on_identity_change() and the buddynext_space_delete_chunk_cards action; discovery_exclude_sql() is deprecated.

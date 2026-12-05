@@ -249,6 +249,8 @@ function maybeDetectLink( ctx ) {
 				title:       data.title || '',
 				description: data.description || '',
 				thumbnail:   data.thumbnail || '',
+				thumb_w:     data.thumb_w || 0,
+				thumb_h:     data.thumb_h || 0,
 				sig:         data.sig || '',
 			};
 		} catch ( _e ) {

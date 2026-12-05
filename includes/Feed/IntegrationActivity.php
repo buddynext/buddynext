@@ -895,6 +895,44 @@ class IntegrationActivity {
 	}
 
 	/**
+	 * The label and icon a post type shows on a card: the registered card type, else the core type.
+	 *
+	 * ONE answer for the Explore card, so a card never hardcodes its own word. A registered bridge type
+	 * (event, job, album ...) wins; core post types (announcement, photo, video, audio, link, poll, article,
+	 * discussion) are named here; anything else reads "Post".
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param string $type Post type.
+	 * @return array{label:string,icon:string}
+	 */
+	public static function type_label_icon( string $type ): array {
+		$registered = self::card_types()[ $type ] ?? null;
+		if ( null !== $registered && '' !== $registered['label'] ) {
+			return array(
+				'label' => $registered['label'],
+				'icon'  => $registered['icon'],
+			);
+		}
+		$core = array(
+			'announcement' => array( __( 'Announcement', 'buddynext' ), 'megaphone' ),
+			'photo'        => array( __( 'Photo', 'buddynext' ), 'image' ),
+			'image'        => array( __( 'Photo', 'buddynext' ), 'image' ),
+			'video'        => array( __( 'Video', 'buddynext' ), 'play' ),
+			'audio'        => array( __( 'Audio', 'buddynext' ), 'music' ),
+			'link'         => array( __( 'Link', 'buddynext' ), 'link' ),
+			'poll'         => array( __( 'Poll', 'buddynext' ), 'bar-chart-2' ),
+			'article'      => array( __( 'Article', 'buddynext' ), 'file-text' ),
+			'discussion'   => array( __( 'Discussion', 'buddynext' ), 'message-circle' ),
+		);
+		$def  = $core[ $type ] ?? array( __( 'Post', 'buddynext' ), 'file-text' );
+		return array(
+			'label' => $def[0],
+			'icon'  => $def[1],
+		);
+	}
+
+	/**
 	 * The stored title a card may keep once its partner is gone.
 	 *
 	 * Media and document titles are decided per viewer at render by the partner, so

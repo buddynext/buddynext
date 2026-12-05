@@ -2219,6 +2219,64 @@ function buddynext_trim_words( string $stored, int $num_words = 55, ?string $mor
 }
 
 /**
+ * The cover label of a post that carries a content warning, or '' when it has none.
+ *
+ * ONE rule for every place that prints a post's words away from the post card: Explore, search
+ * snippets, widgets, the activity block, a reply's parent line, notification emails. A caller that
+ * gets a label back prints it INSTEAD of the text and never reads the content, so the words are not
+ * in the page at all. The post page and the feed card cover the same posts client-side with
+ * "Show anyway" (templates/parts/post-cw-overlay.php), which needs the text in the page; every
+ * surface that has no reveal button leaves the text out.
+ *
+ * @since 1.3.1
+ *
+ * @param array<string,mixed> $post A post row with content_warning and content_warning_type.
+ * @return string Translated label (NSFW, Spoilers, Violence, Strong Language, Sensitive content), or ''.
+ */
+function buddynext_content_warning_label( array $post ): string {
+	if ( empty( $post['content_warning'] ) ) {
+		return '';
+	}
+	$labels = array(
+		'nsfw'     => __( 'NSFW', 'buddynext' ),
+		'spoilers' => __( 'Spoilers', 'buddynext' ),
+		'violence' => __( 'Violence', 'buddynext' ),
+		'language' => __( 'Strong Language', 'buddynext' ),
+	);
+	return $labels[ (string) ( $post['content_warning_type'] ?? '' ) ] ?? __( 'Sensitive content', 'buddynext' );
+}
+
+/**
+ * Whether a link card shows its third-party picture, from the size recorded when the link was fetched.
+ *
+ * ONE rule for the feed's link card and the Explore card. A remote picture is shown only when it is
+ * landscape and at least 500 x 260; a smaller one would be stretched and looks poor in a shop window.
+ *
+ *   - 'none'       : the link has no picture.
+ *   - 'show'       : recorded size is landscape and big enough.
+ *   - 'text'       : recorded size is too small or not landscape: lay the card out as text.
+ *   - 'unmeasured' : no size recorded (an older post): show the picture, marked so a picture that
+ *                    fails to load swaps the card to the text layout (assets/js/feed, data-bn-pic).
+ *
+ * @since 1.3.1
+ *
+ * @param array<string,mixed> $meta link_meta (thumbnail or image or thumb, thumb_w, thumb_h).
+ * @return string none|show|text|unmeasured
+ */
+function buddynext_link_picture_state( array $meta ): string {
+	$src = trim( (string) ( $meta['thumbnail'] ?? $meta['image'] ?? $meta['thumb'] ?? '' ) );
+	if ( '' === $src ) {
+		return 'none';
+	}
+	$w = (int) ( $meta['thumb_w'] ?? 0 );
+	$h = (int) ( $meta['thumb_h'] ?? 0 );
+	if ( $w <= 0 || $h <= 0 ) {
+		return 'unmeasured';
+	}
+	return ( $w > $h && $w >= 500 && $h >= 260 ) ? 'show' : 'text';
+}
+
+/**
  * Format post content: convert #hashtag and @mention patterns to clickable links.
  *
  * Hashtags link to the BuddyNext hashtag feed (/activity/hashtag/{slug}/).

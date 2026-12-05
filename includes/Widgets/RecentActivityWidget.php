@@ -74,7 +74,7 @@ class RecentActivityWidget extends \WP_Widget {
 				$meta  = is_string( $row['link_meta'] ?? null ) ? json_decode( (string) $row['link_meta'], true ) : ( $row['link_meta'] ?? null );
 				$title = is_array( $meta ) ? trim( (string) ( $meta['title'] ?? '' ) ) : '';
 				$verb  = '' !== $title ? \BuddyNext\Feed\IntegrationActivity::action_line( (string) ( $row['type'] ?? '' ), (string) $row['content'], $title ) : '';
-				$body  = trim( buddynext_member_text( 'post', (int) $row['id'], (string) $row['content'] ) );
+				$body  = buddynext_content_warning_label( (array) $row ) ?: trim( buddynext_member_text( 'post', (int) $row['id'], (string) $row['content'] ) );
 				$text  = buddynext_trim_words( ( '' !== $verb || '' === $body ) ? $title : $body, 10 );
 				if ( '' === $verb && '' === $text ) {
 					$verb = __( 'posted', 'buddynext' );

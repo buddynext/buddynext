@@ -348,6 +348,12 @@ do_action( 'buddynext_feed_home_before', $current_user_id );
 		);
 		$empty        = $empty_states[ $bn_filter ] ?? $empty_states['for-you'];
 
+		// A member who follows people but has nothing readable from them is not "following no one".
+		if ( 'following' === $bn_filter && $current_user_id > 0 && buddynext_service( 'follows' )->following_count( $current_user_id ) > 0 ) {
+			$empty['title'] = __( 'Nothing new from the people you follow.', 'buddynext' );
+			$empty['text']  = __( 'New posts from them will show up here. You can also find more people to follow.', 'buddynext' );
+		}
+
 		/*
 		 * A community with nobody in it needs a different sentence.
 		 *

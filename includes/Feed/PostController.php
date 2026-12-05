@@ -457,6 +457,9 @@ class PostController extends BaseRestController {
 				'title'       => (string) ( $meta['title'] ?? '' ),
 				'description' => (string) ( $meta['description'] ?? '' ),
 				'thumbnail'   => (string) ( $meta['thumbnail'] ?? '' ),
+				// The picture's size, read once here and sent back in link_meta so the card can pick its layout.
+				'thumb_w'     => (int) ( $meta['thumb_w'] ?? 0 ),
+				'thumb_h'     => (int) ( $meta['thumb_h'] ?? 0 ),
 				// Sent back in link_meta.sig on POST /posts so the post keeps this preview as resolved here.
 				'sig'         => PostService::preview_signature( $url, $meta ),
 			),

@@ -129,9 +129,12 @@ do_action( 'buddynext_part_search_result_section_posts_before', $args );
 			$comments_c   = (int) ( $post_item['comments'] ?? 0 );
 			$shares_c     = (int) ( $post_item['shares'] ?? 0 );
 			$snippet_src  = (string) ( $post_item['snippet_source'] ?? '' );
-			$snippet_html = null !== $bn_highlight_fn
-				? (string) call_user_func( $bn_highlight_fn, $snippet_src, $bn_query )
-				: esc_html( $snippet_src );
+			$cover_label  = (string) ( $post_item['cover_label'] ?? '' );
+			$snippet_html = '' !== $cover_label
+				? '<em class="bn-search-row__cover">' . esc_html( $cover_label ) . '</em>'
+				: ( null !== $bn_highlight_fn
+					? (string) call_user_func( $bn_highlight_fn, $snippet_src, $bn_query )
+					: esc_html( $snippet_src ) );
 			?>
 			<article class="bn-card bn-search-row bn-search-row--post" data-interactive>
 				<header class="bn-search-row__head">

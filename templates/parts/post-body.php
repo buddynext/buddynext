@@ -332,12 +332,17 @@ do_action( 'buddynext_part_post_body_before', $args );
 				rel="noopener noreferrer"
 				aria-label="<?php echo esc_attr( '' !== $bn_link_title ? $bn_link_title : $bn_link_domain ); ?>"
 			>
-				<?php if ( '' !== $bn_link_thumb ) : ?>
+				<?php
+				// The one picture rule, shared with Explore: a recorded small or portrait picture is left out.
+				$bn_link_pic = buddynext_link_picture_state( array_merge( (array) $args['link_meta'], array( 'thumbnail' => $bn_link_thumb ) ) );
+				if ( 'show' === $bn_link_pic || 'unmeasured' === $bn_link_pic ) :
+					?>
 					<div class="bn-post-card__link-thumb">
 						<img
 							src="<?php echo esc_url( $bn_link_thumb ); ?>"
 							alt=""
 							loading="lazy"
+							<?php echo 'unmeasured' === $bn_link_pic ? 'data-bn-pic' : ''; ?>
 						>
 					</div>
 				<?php endif; ?>

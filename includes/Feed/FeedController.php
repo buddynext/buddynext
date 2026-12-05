@@ -1104,6 +1104,23 @@ class FeedController extends BaseRestController {
 	}
 
 	/**
+	 * The short line of the post a reply answers: its opening words, or the warning's label when the post
+	 * carries a content warning (a reply row has no "Show anyway", so the words stay out).
+	 *
+	 * @param array<string,mixed> $row A user_replies() row.
+	 * @return string Plain text.
+	 */
+	public static function reply_post_excerpt( array $row ): string {
+		$label = buddynext_content_warning_label(
+			array(
+				'content_warning'      => $row['post_content_warning'] ?? 0,
+				'content_warning_type' => $row['post_content_warning_type'] ?? '',
+			)
+		);
+		return '' !== $label ? $label : buddynext_trim_words( buddynext_member_text( 'post', (int) ( $row['object_id'] ?? 0 ), (string) ( $row['post_content'] ?? '' ) ), 15 );
+	}
+
+	/**
 	 * A member's replies, newest first, each with the post it answers (profile
 	 * Replies tab).
 	 *
@@ -1131,7 +1148,7 @@ class FeedController extends BaseRestController {
 				'post_type'        => (string) $row['post_type'],
 				'post_author_name' => (string) $row['post_author_name'],
 				// The same short context the web tab shows, never the whole post.
-				'post_excerpt'     => buddynext_trim_words( buddynext_member_text( 'post', (int) $row['object_id'], (string) $row['post_content'] ), 15 ),
+				'post_excerpt'     => self::reply_post_excerpt( $row ),
 				'post_url'         => \BuddyNext\Core\PageRouter::post_url( (int) $row['object_id'] ),
 			);
 		}

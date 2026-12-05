@@ -1012,19 +1012,9 @@ class WPMediaVerseBridge {
 		// card's own item (the repository field is media_type).
 		$label = '';
 		$icon  = '';
-		$repo  = MediaClient::repo();
-		$id    = (int) ( $args['link_preview']['media_id'] ?? 0 );
-		if ( $id > 0 && is_object( $repo ) && method_exists( $repo, 'get' ) ) {
-			$kinds = array(
-				'video' => array( __( 'Video', 'buddynext' ), 'play' ),
-				'audio' => array( __( 'Audio', 'buddynext' ), 'music' ),
-				'image' => array( __( 'Photo', 'buddynext' ), 'image' ),
-				'photo' => array( __( 'Photo', 'buddynext' ), 'image' ),
-			);
-			$kind  = $kinds[ strtolower( (string) $repo->get( $id, 'media_type' ) ) ] ?? null;
-			if ( null !== $kind ) {
-				list( $label, $icon ) = $kind;
-			}
+		$kind  = $this->media_kind( (int) ( $args['link_preview']['media_id'] ?? 0 ) );
+		if ( null !== $kind ) {
+			list( $label, $icon ) = $kind;
 		}
 
 		return IntegrationActivity::render_bridge_card( $args, $icon, $label );
@@ -1206,7 +1196,33 @@ class WPMediaVerseBridge {
 			return $meta;
 		}
 
-		return (array) ( $this->hydrate_media_preview( array( 'link_preview' => $meta ) )['link_preview'] ?? $meta );
+		$meta = (array) ( $this->hydrate_media_preview( array( 'link_preview' => $meta ) )['link_preview'] ?? $meta );
+		$kind = $this->media_kind( (int) ( $meta['media_id'] ?? 0 ) );
+		if ( null !== $kind ) {
+			list( $meta['label'], $meta['icon'] ) = $kind;
+		}
+
+		return $meta;
+	}
+
+	/**
+	 * "Video", "Audio" or "Photo" with its own icon for a MediaVerse item, so a card never reads a bare "Media".
+	 *
+	 * @param int $media_id MediaVerse item id.
+	 * @return array{0:string,1:string}|null Label and icon, or null when the item is unknown.
+	 */
+	private function media_kind( int $media_id ): ?array {
+		$repo = MediaClient::repo();
+		if ( $media_id <= 0 || ! is_object( $repo ) || ! method_exists( $repo, 'get' ) ) {
+			return null;
+		}
+		$kinds = array(
+			'video' => array( __( 'Video', 'buddynext' ), 'play' ),
+			'audio' => array( __( 'Audio', 'buddynext' ), 'music' ),
+			'image' => array( __( 'Photo', 'buddynext' ), 'image' ),
+			'photo' => array( __( 'Photo', 'buddynext' ), 'image' ),
+		);
+		return $kinds[ strtolower( (string) $repo->get( $media_id, 'media_type' ) ) ] ?? null;
 	}
 
 	/**
