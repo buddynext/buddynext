@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BuddyNext 1.3.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/buddynext\n"
-"POT-Creation-Date: 2026-12-05T02:27:01+00:00\n"
+"POT-Creation-Date: 2026-12-05T02:41:13+00:00\n"
 "PO-Revision-Date: 2026-07-01T06:06:38+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -211,8 +211,8 @@ msgstr "В корзину"
 #: includes/Admin/Members/ProfileFieldsManager.php:2483
 #: includes/Admin/NavManager.php:2106 includes/Admin/Spaces.php:914
 #: includes/Admin/Spaces.php:1093 includes/Admin/Spaces.php:1137
-#: includes/Core/AssetService.php:1223 includes/Core/AssetService.php:1623
-#: includes/Core/AssetService.php:1942 includes/Core/PageRouter.php:2311
+#: includes/Core/AssetService.php:1223 includes/Core/AssetService.php:1628
+#: includes/Core/AssetService.php:1947 includes/Core/PageRouter.php:2311
 #: templates/notifications/index.php:430
 #: templates/partials/create-space-modal.php:242
 #: templates/partials/media-tab.php:302 templates/partials/media-tab.php:353
@@ -341,7 +341,7 @@ msgstr[2] "%d м назад"
 
 #. translators: %d: number of hours.
 #: bootstrap.php:2292 includes/Core/AssetService.php:1213
-#: includes/Core/AssetService.php:2395
+#: includes/Core/AssetService.php:2400
 #, php-format
 msgid "%dh ago"
 msgid_plural "%dh ago"
@@ -937,7 +937,7 @@ msgid "Filter"
 msgstr "Фильтр"
 
 #: includes/Admin/ActivityAdmin.php:221 includes/Admin/EmailLog.php:387
-#: includes/Core/AssetService.php:2444
+#: includes/Core/AssetService.php:2449
 #: templates/partials/media-upload-composer.php:160
 #: templates/parts/space-feed-panel.php:248
 msgid "Clear"
@@ -977,8 +977,8 @@ msgstr "Массовые действия"
 #: includes/Admin/Members/MemberTypesManager.php:294
 #: includes/Admin/Spaces.php:547 includes/Admin/Spaces.php:758
 #: includes/Admin/Spaces.php:915 includes/Core/AssetService.php:1225
-#: includes/Core/AssetService.php:1834 includes/Core/AssetService.php:1880
-#: includes/Core/AssetService.php:2344 includes/Media/MediaAssets.php:156
+#: includes/Core/AssetService.php:1839 includes/Core/AssetService.php:1885
+#: includes/Core/AssetService.php:2349 includes/Media/MediaAssets.php:156
 #: templates/notifications/index.php:427
 #: templates/partials/media-lightbox.php:160
 #: templates/partials/media-tab.php:93 templates/partials/media-tab.php:238
@@ -992,7 +992,7 @@ msgid "Delete"
 msgstr "Удалить"
 
 #: includes/Admin/ActivityAdmin.php:252 includes/Admin/Settings.php:3702
-#: includes/Core/AssetService.php:2548 templates/auth/login.php:185
+#: includes/Core/AssetService.php:2553 templates/auth/login.php:185
 #: templates/auth/signup.php:518 assets/js/admin/activity-bulk.js:61
 #: assets/js/admin/settings.js:444 assets/js/admin/settings.js:457
 msgid "Hide"
@@ -1007,7 +1007,7 @@ msgstr "Восстановить"
 
 #: includes/Admin/ActivityAdmin.php:255 includes/Admin/Members.php:1921
 #: includes/Admin/ModerationQueue.php:357 includes/Admin/Spaces.php:549
-#: includes/Core/AssetService.php:1639 includes/Core/AssetService.php:1943
+#: includes/Core/AssetService.php:1644 includes/Core/AssetService.php:1948
 #: templates/parts/filter-strip.php:201 templates/parts/filter-strip.php:206
 msgid "Apply"
 msgstr "Применить"
@@ -1029,7 +1029,7 @@ msgstr "Содержание"
 
 #: includes/Admin/ActivityAdmin.php:265 includes/Admin/ActivityAdmin.php:323
 #: includes/Admin/ModerationQueue.php:402 includes/Admin/Spaces.php:558
-#: includes/Admin/Spaces.php:601 includes/Core/AssetService.php:2189
+#: includes/Admin/Spaces.php:601 includes/Core/AssetService.php:2194
 #: includes/Privacy/PrivacyTools.php:937 includes/Privacy/PrivacyTools.php:1083
 #: includes/Sidebar/Providers/SpaceSidebarProvider.php:415
 #: templates/community-admin.php:1313 templates/partials/explore-card.php:148
@@ -1218,9 +1218,9 @@ msgstr "Удалить: %s"
 #: includes/Admin/Members/AvatarSettings.php:88
 #: includes/Admin/Members/AvatarSettings.php:292
 #: includes/Admin/Members/AvatarSettings.php:353
-#: includes/Admin/Settings.php:3993 includes/Core/AssetService.php:1908
-#: includes/Core/AssetService.php:2010 includes/Core/AssetService.php:2140
-#: includes/Core/AssetService.php:2497 includes/Media/MediaAssets.php:147
+#: includes/Admin/Settings.php:3993 includes/Core/AssetService.php:1913
+#: includes/Core/AssetService.php:2015 includes/Core/AssetService.php:2145
+#: includes/Core/AssetService.php:2502 includes/Media/MediaAssets.php:147
 #: templates/community-admin.php:1124 templates/partials/composer.php:410
 #: templates/partials/media-upload-composer.php:62
 #: templates/partials/space-file-single.php:115
@@ -1441,7 +1441,7 @@ msgstr "Начать"
 #: includes/Admin/ModerationQueue.php:319 includes/Admin/NavManager.php:1004
 #: includes/Admin/NavManager.php:2628 includes/Admin/SetupVideosScreen.php:37
 #: includes/Admin/Spaces.php:560 includes/Admin/Spaces.php:665
-#: includes/Core/AssetService.php:2084 includes/Core/CoreHubs.php:78
+#: includes/Core/AssetService.php:2089 includes/Core/CoreHubs.php:78
 #: includes/Core/PageRouter.php:1317 includes/Core/PageRouter.php:1397
 #: includes/Core/Plugin.php:974 includes/Core/SurfaceMeta.php:87
 #: includes/Nav/Providers/SpaceNav.php:230 includes/Nav/ShellNavService.php:86
@@ -1565,7 +1565,7 @@ msgstr "Реал-тайм и Push"
 msgid "Upgrade"
 msgstr "Обновить"
 
-#: includes/Admin/AdminHub.php:822 includes/Core/AssetService.php:2397
+#: includes/Admin/AdminHub.php:822 includes/Core/AssetService.php:2402
 #: templates/parts/profile-edit-save-bar.php:80
 #: templates/settings/notifications.php:544 templates/spaces/settings.php:1102
 msgid "Unsaved changes"
@@ -1648,7 +1648,7 @@ msgid "Messaging"
 msgstr "Обмен сообщениями"
 
 #: includes/Admin/AdminHub.php:2048 includes/Core/AssetService.php:1114
-#: includes/Core/AssetService.php:1463 includes/Core/AssetService.php:1993
+#: includes/Core/AssetService.php:1468 includes/Core/AssetService.php:1998
 #: templates/blocks/connection-button.php:164
 #: templates/partials/connection-button.php:191
 #: templates/parts/member-card.php:528 templates/parts/profile-actions.php:281
@@ -1723,7 +1723,7 @@ msgstr "Восстановить по умолчанию"
 #: includes/Admin/EmailEditor.php:1302
 #: includes/Admin/Members/ApprovalManager.php:417
 #: includes/Admin/Spaces.php:1075 includes/Admin/Spaces.php:1122
-#: includes/Core/AssetService.php:1237 includes/Core/AssetService.php:1679
+#: includes/Core/AssetService.php:1237 includes/Core/AssetService.php:1684
 #: includes/Core/PageRouter.php:2309
 #: templates/partials/create-space-modal.php:76
 #: templates/partials/media-lightbox.php:56
@@ -2060,7 +2060,7 @@ msgid "When someone shares your post"
 msgstr "Когда кто-то делится вашим постом"
 
 #: includes/Admin/EmailEditor.php:157 includes/Admin/EmailLog.php:192
-#: includes/Core/AssetService.php:1766 templates/messages/native.php:230
+#: includes/Core/AssetService.php:1771 templates/messages/native.php:230
 #: templates/parts/dm-compose-modal.php:38 templates/parts/dm-rail.php:266
 #: templates/parts/dm-rail.php:281
 msgid "New message"
@@ -2495,7 +2495,7 @@ msgstr ""
 "<a href=\"{{action_url}}\">Ознакомиться с правилами →</a>"
 
 #: includes/Admin/EmailEditor.php:296 includes/Admin/EmailLog.php:201
-#: includes/Core/AssetService.php:2141
+#: includes/Core/AssetService.php:2146
 #: includes/Moderation/ModerationLogService.php:334
 #: includes/Notifications/NotificationMessageService.php:767
 #: includes/Notifications/NotificationPrefCatalogue.php:416
@@ -3160,10 +3160,10 @@ msgstr "Реакции"
 
 #: includes/Admin/Insights.php:121 includes/Admin/NavManager.php:978
 #: includes/Admin/RolesTab.php:64 includes/Admin/Settings.php:1287
-#: includes/Core/AssetService.php:1395 includes/Core/AssetService.php:2086
+#: includes/Core/AssetService.php:1400 includes/Core/AssetService.php:2091
 #: includes/Nav/Providers/ProfileNav.php:113
 #: includes/Nav/Providers/ProfileNav.php:280
-#: templates/directory/members.php:257 templates/partials/composer.php:835
+#: templates/directory/members.php:257 templates/partials/composer.php:839
 #: templates/partials/media-upload-composer.php:151
 #: templates/parts/profile-edit-sidebar.php:155 templates/profile/edit.php:200
 msgid "Connections"
@@ -3288,7 +3288,7 @@ msgstr "Скрыто от участников"
 #: includes/Admin/IntegrationControlsAdmin.php:175
 #: includes/Admin/IntegrationControlsAdmin.php:235
 #: includes/Admin/Settings.php:3504 includes/Core/AssetService.php:1115
-#: includes/Core/AssetService.php:1464 includes/Core/AssetService.php:2026
+#: includes/Core/AssetService.php:1469 includes/Core/AssetService.php:2031
 #: templates/blocks/connection-button.php:132
 #: templates/partials/connection-button.php:158
 #: templates/parts/member-card.php:524 templates/parts/profile-actions.php:296
@@ -3575,7 +3575,7 @@ msgstr "Участник не заблокирован. Попробуйте е�
 #: includes/Admin/ModerationQueue.php:708
 #: includes/Admin/ModerationQueue.php:786 includes/Admin/Settings.php:3803
 #: includes/Admin/Settings.php:3820 includes/Core/AssetService.php:1216
-#: includes/Core/AssetService.php:1647 includes/Core/AssetService.php:1777
+#: includes/Core/AssetService.php:1652 includes/Core/AssetService.php:1782
 #: includes/Messages/MessagesData.php:174 includes/Privacy/PrivacyTools.php:823
 #: includes/Privacy/PrivacyTools.php:881
 #: includes/Sidebar/Providers/SpaceSidebarProvider.php:545
@@ -3603,7 +3603,7 @@ msgstr[1] "Участника"
 msgstr[2] "Участников"
 
 #: includes/Admin/Members.php:704 includes/Admin/Members.php:778
-#: includes/Admin/ModerationQueue.php:867 includes/Core/AssetService.php:1646
+#: includes/Admin/ModerationQueue.php:867 includes/Core/AssetService.php:1651
 #: includes/Sidebar/Providers/SpaceSidebarProvider.php:349
 #: templates/community-admin.php:560 templates/community-admin.php:568
 #: templates/parts/sidebar-profile-member-of.php:46
@@ -3619,7 +3619,7 @@ msgstr[2] "Модераторы"
 
 #: includes/Admin/Members.php:705 includes/Admin/Members.php:777
 #: includes/Admin/Members/MemberDisplay.php:80
-#: includes/Core/AssetService.php:1776 includes/Core/PageRouter.php:1394
+#: includes/Core/AssetService.php:1781 includes/Core/PageRouter.php:1394
 #: includes/Messages/MessagesData.php:174
 #: includes/Sidebar/Providers/SpaceSidebarProvider.php:555
 #: templates/community-admin.php:330 templates/community-admin.php:562
@@ -3712,7 +3712,7 @@ msgid "You do not have permission to do that."
 msgstr "У вас нет разрешения на это."
 
 #: includes/Admin/Members.php:1760 includes/Admin/ModerationQueue.php:1661
-#: includes/Core/AssetService.php:2173
+#: includes/Core/AssetService.php:2178
 msgid "Member suspended."
 msgstr "Участник приостановлен."
 
@@ -3828,13 +3828,13 @@ msgid "Suspend members"
 msgstr "Блокирование участников"
 
 #: includes/Admin/Members.php:1918 includes/Admin/Members.php:2165
-#: includes/Core/AssetService.php:2161
+#: includes/Core/AssetService.php:2166
 msgid "Suspend"
 msgstr "Приостановить"
 
 #: includes/Admin/Members.php:1919 includes/Admin/Members.php:2150
 #: includes/Admin/Members/MemberEditForm.php:289
-#: includes/Core/AssetService.php:2179 templates/community-admin.php:530
+#: includes/Core/AssetService.php:2184 templates/community-admin.php:530
 msgid "Unsuspend"
 msgstr "Восстановить"
 
@@ -3859,8 +3859,8 @@ msgid "Member type"
 msgstr "Тип участника"
 
 #: includes/Admin/Members.php:1955 includes/Admin/Members.php:2090
-#: includes/Core/AssetService.php:1407 includes/Core/AssetService.php:1567
-#: includes/Core/AssetService.php:2267 includes/Privacy/PrivacyTools.php:949
+#: includes/Core/AssetService.php:1412 includes/Core/AssetService.php:1572
+#: includes/Core/AssetService.php:2272 includes/Privacy/PrivacyTools.php:949
 #: templates/onboarding/index.php:569
 #: templates/parts/search-result-section-spaces.php:181
 #: templates/parts/space-hero.php:285 templates/parts/space-join-action.php:77
@@ -3910,7 +3910,7 @@ msgstr "Никогда"
 #: includes/Admin/Members.php:2122
 #: includes/Admin/Members/ApprovalManager.php:394
 #: includes/Admin/ModerationQueue.php:472
-#: includes/Admin/ModerationQueue.php:806 includes/Core/AssetService.php:2206
+#: includes/Admin/ModerationQueue.php:806 includes/Core/AssetService.php:2211
 #: templates/community-admin.php:1348
 #: templates/parts/profile/people-panel.php:167
 #: templates/spaces/moderation.php:557
@@ -3929,7 +3929,7 @@ msgstr "Дополнительные действия для %s"
 
 #: includes/Admin/Members.php:2158
 #: includes/Admin/Members/MemberEditForm.php:303
-#: includes/Admin/ModerationQueue.php:1521 includes/Core/AssetService.php:2159
+#: includes/Admin/ModerationQueue.php:1521 includes/Core/AssetService.php:2164
 msgid "Suspend this member?"
 msgstr "Приостановить этого участника?"
 
@@ -3966,23 +3966,23 @@ msgstr "Закрыть диалог"
 msgid "Are you sure?"
 msgstr "Вы уверены?"
 
-#: includes/Admin/Members.php:2257 includes/Core/AssetService.php:2162
+#: includes/Admin/Members.php:2257 includes/Core/AssetService.php:2167
 msgid "Reason (shown to the member)"
 msgstr "Причина (видна участнику)"
 
-#: includes/Admin/Members.php:2259 includes/Core/AssetService.php:2163
+#: includes/Admin/Members.php:2259 includes/Core/AssetService.php:2168
 msgid "Choose a reason"
 msgstr "Выберите причину"
 
-#: includes/Admin/Members.php:2266 includes/Core/AssetService.php:2164
+#: includes/Admin/Members.php:2266 includes/Core/AssetService.php:2169
 msgid "Note (optional, required for Other)"
 msgstr "Примечание (необязательно, обязательно для «Другое»)"
 
-#: includes/Admin/Members.php:2270 includes/Core/AssetService.php:2165
+#: includes/Admin/Members.php:2270 includes/Core/AssetService.php:2170
 msgid "Suspension length"
 msgstr "Срок блокировки"
 
-#: includes/Admin/Members.php:2272 includes/Core/AssetService.php:2169
+#: includes/Admin/Members.php:2272 includes/Core/AssetService.php:2174
 #: templates/partials/composer.php:510
 #: templates/parts/space-settings-panel-invite.php:51
 msgid "1 day"
@@ -4002,15 +4002,15 @@ msgstr "30 дней"
 msgid "90 days"
 msgstr "90 дней"
 
-#: includes/Admin/Members.php:2277 includes/Core/AssetService.php:2166
+#: includes/Admin/Members.php:2277 includes/Core/AssetService.php:2171
 msgid "Indefinite (until lifted)"
 msgstr "Бессрочно (до снятия)"
 
-#: includes/Admin/Members.php:2284 includes/Core/AssetService.php:2170
+#: includes/Admin/Members.php:2284 includes/Core/AssetService.php:2175
 msgid "Hide their posts while suspended"
 msgstr "Скрыть посты участника на время блокировки"
 
-#: includes/Admin/Members.php:2308 includes/Core/AssetService.php:1681
+#: includes/Admin/Members.php:2308 includes/Core/AssetService.php:1686
 #: includes/Core/PageRouter.php:2310 assets/js/admin/avatar-settings.js:83
 #: assets/js/admin/bn-admin-dialogs.js:73
 #: assets/js/admin/bn-admin-dialogs.js:122
@@ -4345,7 +4345,7 @@ msgid "Could not resend the invite: it may no longer exist."
 msgstr "Не удалось повторно отправить приглашение: возможно, оно больше не существует."
 
 #: includes/Admin/Members/InviteManager.php:337
-#: includes/Core/AssetService.php:1671 includes/Core/AssetService.php:2509
+#: includes/Core/AssetService.php:1676 includes/Core/AssetService.php:2514
 #: includes/Spaces/SpaceController.php:3249
 msgid "Invitation sent"
 msgstr "Приглашение отправлено"
@@ -4370,7 +4370,7 @@ msgid "Could not create the invite. Try again."
 msgstr "Не удалось создать приглашение. Попробуйте ещё раз."
 
 #: includes/Admin/Members/InviteManager.php:352
-#: includes/Auth/AuthController.php:1397 includes/Core/AssetService.php:2599
+#: includes/Auth/AuthController.php:1397 includes/Core/AssetService.php:2604
 msgid "Please enter a valid email address."
 msgstr "Пожалуйста, введите действительный адрес электронной почты."
 
@@ -4580,7 +4580,7 @@ msgid "Last login: %s"
 msgstr "Последний вход: %s"
 
 #: includes/Admin/Members/MemberEditForm.php:254
-#: includes/Core/AssetService.php:1474
+#: includes/Core/AssetService.php:1479
 #: templates/blocks/members-showcase.php:158 templates/community-admin.php:1404
 #: templates/parts/dm-info-panel.php:74
 #: templates/parts/dm-thread-header.php:151 templates/parts/member-card.php:437
@@ -4807,7 +4807,7 @@ msgstr "Однократно"
 #: includes/Admin/Members/ProfileFieldsManager.php:1972
 #: includes/Admin/Settings.php:2802
 #: includes/Admin/Settings/SettingsDriver.php:260
-#: includes/Core/AssetService.php:1935 includes/Privacy/PrivacyTools.php:1327
+#: includes/Core/AssetService.php:1940 includes/Privacy/PrivacyTools.php:1327
 #: templates/parts/settings-account-fields.php:283
 #: templates/settings/notifications.php:392
 msgid "On"
@@ -4817,7 +4817,7 @@ msgstr "Вкл"
 #: includes/Admin/Members/ProfileFieldsManager.php:1896
 #: includes/Admin/Settings.php:2802
 #: includes/Admin/Settings/SettingsDriver.php:260
-#: includes/Core/AssetService.php:1936 templates/messages/native.php:47
+#: includes/Core/AssetService.php:1941 templates/messages/native.php:47
 #: templates/parts/settings-account-fields.php:283
 #: templates/settings/notifications.php:93
 #: templates/settings/notifications.php:393
@@ -4991,9 +4991,9 @@ msgid "Not deleted - the confirmation text did not match. Type the exact name (o
 msgstr "Не удалено - текст подтверждения не совпадает. Введите точное имя (или DELETE), чтобы удалить элемент с сохраненными значениями участников."
 
 #: includes/Admin/Members/ProfileFieldsManager.php:1600
-#: includes/Admin/Settings.php:1215 includes/Core/AssetService.php:1392
-#: includes/Core/AssetService.php:1573 includes/Core/AssetService.php:2083
-#: templates/partials/composer.php:792 templates/partials/composer.php:811
+#: includes/Admin/Settings.php:1215 includes/Core/AssetService.php:1397
+#: includes/Core/AssetService.php:1578 includes/Core/AssetService.php:2088
+#: templates/partials/composer.php:796 templates/partials/composer.php:815
 #: templates/partials/explore-card.php:158 templates/partials/media-tab.php:294
 #: templates/partials/media-upload-composer.php:149
 #: templates/partials/post-card.php:404
@@ -5002,8 +5002,8 @@ msgid "Public"
 msgstr "Публичный"
 
 #: includes/Admin/Members/ProfileFieldsManager.php:1601
-#: includes/Core/AssetService.php:1393 templates/partials/composer.php:719
-#: templates/partials/composer.php:849 templates/partials/explore-card.php:254
+#: includes/Core/AssetService.php:1398 templates/partials/composer.php:719
+#: templates/partials/composer.php:853 templates/partials/explore-card.php:254
 #: templates/partials/post-card.php:460
 msgid "Members only"
 msgstr "Только участники"
@@ -5019,8 +5019,8 @@ msgid "Connections only"
 msgstr "Только подключения"
 
 #: includes/Admin/Members/ProfileFieldsManager.php:1604
-#: includes/Admin/Settings.php:1218 includes/Core/AssetService.php:1396
-#: includes/Core/AssetService.php:2087 templates/partials/composer.php:862
+#: includes/Admin/Settings.php:1218 includes/Core/AssetService.php:1401
+#: includes/Core/AssetService.php:2092 templates/partials/composer.php:866
 #: templates/partials/media-tab.php:296
 #: templates/partials/media-upload-composer.php:152
 #: templates/partials/post-card.php:408
@@ -5637,15 +5637,15 @@ msgstr "Апелляция"
 msgid "Decision"
 msgstr "Решение"
 
-#: includes/Admin/ModerationQueue.php:804 includes/Core/AssetService.php:2210
+#: includes/Admin/ModerationQueue.php:804 includes/Core/AssetService.php:2215
 msgid "Optional note"
 msgstr "Примечание (необязательно)"
 
-#: includes/Admin/ModerationQueue.php:805 includes/Core/AssetService.php:2211
+#: includes/Admin/ModerationQueue.php:805 includes/Core/AssetService.php:2216
 msgid "Note for the member (optional)"
 msgstr "Примечание для участника (необязательно)"
 
-#: includes/Admin/ModerationQueue.php:807 includes/Core/AssetService.php:2213
+#: includes/Admin/ModerationQueue.php:807 includes/Core/AssetService.php:2218
 #: templates/community-admin.php:1286
 msgid "Deny"
 msgstr "Отклонить"
@@ -5801,11 +5801,11 @@ msgstr "Предупреждение о содержимом добавлено.
 msgid "Content warning removed."
 msgstr "Предупреждение о содержимом снято."
 
-#: includes/Admin/ModerationQueue.php:1660 includes/Core/AssetService.php:2149
+#: includes/Admin/ModerationQueue.php:1660 includes/Core/AssetService.php:2154
 msgid "Strike issued."
 msgstr "Предупреждение выдано."
 
-#: includes/Admin/ModerationQueue.php:1662 includes/Core/AssetService.php:2180
+#: includes/Admin/ModerationQueue.php:1662 includes/Core/AssetService.php:2185
 msgid "Suspension lifted."
 msgstr "Приостановка снята."
 
@@ -6000,10 +6000,10 @@ msgstr "Нравится"
 msgid "Posts the member has liked"
 msgstr "Посты, которые понравились участнику"
 
-#: includes/Admin/NavManager.php:962 includes/Core/AssetService.php:1394
-#: includes/Core/AssetService.php:2085 includes/Nav/Providers/ProfileNav.php:94
+#: includes/Admin/NavManager.php:962 includes/Core/AssetService.php:1399
+#: includes/Core/AssetService.php:2090 includes/Nav/Providers/ProfileNav.php:94
 #: includes/Nav/Providers/ProfileNav.php:293
-#: templates/blocks/profile-header.php:81 templates/partials/composer.php:823
+#: templates/blocks/profile-header.php:81 templates/partials/composer.php:827
 #: templates/partials/media-upload-composer.php:150
 #: templates/parts/profile-edit-sidebar.php:148 templates/profile/edit.php:199
 msgid "Followers"
@@ -6014,7 +6014,7 @@ msgid "Members following this member"
 msgstr "Участники, следящие за этим участником"
 
 #: includes/Admin/NavManager.php:970 includes/Core/AssetService.php:1088
-#: includes/Core/AssetService.php:1462 includes/Core/AssetService.php:2269
+#: includes/Core/AssetService.php:1467 includes/Core/AssetService.php:2274
 #: includes/Core/PageRouter.php:2328 includes/Nav/Providers/ProfileNav.php:104
 #: includes/Nav/Providers/ProfileNav.php:305
 #: templates/blocks/follow-button.php:50 templates/blocks/profile-header.php:85
@@ -6092,7 +6092,7 @@ msgstr "Значок уведомления"
 
 #. translators: %s: member display name.
 #: includes/Admin/NavManager.php:1165 includes/Admin/NavManager.php:2655
-#: includes/Core/AssetService.php:1987 includes/Core/PageRouter.php:1507
+#: includes/Core/AssetService.php:1992 includes/Core/PageRouter.php:1507
 #: includes/Nav/ShellNavService.php:119
 #: includes/Onboarding/OnboardingService.php:158
 #: templates/partials/mobile-nav.php:136
@@ -6561,7 +6561,7 @@ msgstr "Страница, которая отображает формы вхо�
 msgid "The current member's own profile."
 msgstr "Собственный профиль текущего участника."
 
-#: includes/Admin/NavManager.php:2664 includes/Core/AssetService.php:1473
+#: includes/Admin/NavManager.php:2664 includes/Core/AssetService.php:1478
 #: templates/blocks/profile-header.php:111 templates/parts/member-card.php:446
 #: templates/parts/profile-actions-overflow.php:120
 #: templates/parts/profile-actions.php:107
@@ -8364,7 +8364,7 @@ msgid "These settings secure the inbound POST buddynext/v1/webhook/access endpoi
 msgstr "Эти настройки защищают входящую конечную точку POST buddynext/v1/webhook/access. Они остаются активными независимо от того, включена ли функция веб-хуков: этот переключатель управляет только исходящими конечными точками ниже."
 
 #: includes/Admin/Settings.php:3701 includes/Admin/Settings.php:3703
-#: includes/Core/AssetService.php:2549 templates/auth/login.php:184
+#: includes/Core/AssetService.php:2554 templates/auth/login.php:184
 #: templates/auth/login.php:187 templates/auth/signup.php:517
 #: templates/auth/signup.php:520 templates/gamification/leaderboard.php:521
 #: assets/js/admin/settings.js:458 assets/js/blocks.js:406
@@ -8950,7 +8950,7 @@ msgstr "Категории"
 msgid "Space deleted successfully."
 msgstr "Пространство успешно удалено."
 
-#: includes/Admin/Spaces.php:266 includes/Core/AssetService.php:1664
+#: includes/Admin/Spaces.php:266 includes/Core/AssetService.php:1669
 msgid "Space archived."
 msgstr "Пространство заархивировано."
 
@@ -9119,7 +9119,7 @@ msgstr "Создано %s"
 msgid "No activity yet"
 msgstr "Пока нет активности"
 
-#: includes/Admin/Spaces.php:694 includes/Core/AssetService.php:1572
+#: includes/Admin/Spaces.php:694 includes/Core/AssetService.php:1577
 #: templates/parts/settings-account-fields.php:351
 #: templates/parts/space-join-action.php:67
 msgid "Manage"
@@ -9772,7 +9772,7 @@ msgstr "Передайте столбец с указанием таблицы."
 
 #: includes/Auth/ApprovalGuard.php:165 includes/Auth/ApprovalGuard.php:183
 #: includes/Auth/SocialLogin.php:1418 includes/Bridges/MemberBlogBridge.php:401
-#: includes/Core/AssetService.php:2609
+#: includes/Core/AssetService.php:2614
 msgid "Your account is awaiting administrator approval."
 msgstr "Ваш аккаунт ожидает одобрения администратора."
 
@@ -9796,7 +9796,7 @@ msgstr "Слишком много попыток подключения. Под�
 msgid "Account not found."
 msgstr "Аккаунт не найден."
 
-#: includes/Auth/AuthController.php:616 includes/Core/AssetService.php:2060
+#: includes/Auth/AuthController.php:616 includes/Core/AssetService.php:2065
 msgid "Enter your current password."
 msgstr "Введите свой текущий пароль."
 
@@ -9804,11 +9804,11 @@ msgstr "Введите свой текущий пароль."
 msgid "Current password does not match."
 msgstr "Текущий пароль не совпадает."
 
-#: includes/Auth/AuthController.php:623 includes/Core/AssetService.php:2061
+#: includes/Auth/AuthController.php:623 includes/Core/AssetService.php:2066
 msgid "Enter a new password."
 msgstr "Введите новый пароль."
 
-#: includes/Auth/AuthController.php:625 includes/Core/AssetService.php:2062
+#: includes/Auth/AuthController.php:625 includes/Core/AssetService.php:2067
 msgid "Use at least 8 characters."
 msgstr "Используйте не менее 8 символов."
 
@@ -9829,7 +9829,7 @@ msgstr "Это уже ваша электронная почта."
 msgid "An account with that email already exists."
 msgstr "Аккаунт с этой электронной почтой уже существует."
 
-#: includes/Auth/AuthController.php:724 includes/Core/AssetService.php:2044
+#: includes/Auth/AuthController.php:724 includes/Core/AssetService.php:2049
 msgid "Check your inbox to confirm."
 msgstr "Проверьте свой почтовый ящик для подтверждения."
 
@@ -9850,7 +9850,7 @@ msgstr "Вход из вашей сети не разрешён."
 msgid "Please enter your email or username and your password."
 msgstr "Пожалуйста, введите вашу электронную почту или имя пользователя и пароль."
 
-#: includes/Auth/AuthController.php:1048 includes/Core/AssetService.php:2570
+#: includes/Auth/AuthController.php:1048 includes/Core/AssetService.php:2575
 msgid "That email, username or password is not right."
 msgstr "Неверный адрес электронной почты, имя пользователя или пароль."
 
@@ -9906,7 +9906,7 @@ msgstr "Вы должны принять Условия обслуживания
 
 #. translators: %s: field label.
 #: includes/Auth/AuthController.php:1445 includes/Auth/AuthController.php:1676
-#: includes/Core/AssetService.php:2005
+#: includes/Core/AssetService.php:2010
 #: includes/Profile/ProfileController.php:1730
 #: includes/Profile/ProfileController.php:1752
 #: includes/Profile/ProfileService.php:1170
@@ -9977,7 +9977,7 @@ msgstr "Письмо подтверждения отправлено."
 msgid "Your email address is already verified."
 msgstr "Ваш адрес электронной почты уже проверен."
 
-#: includes/Auth/AuthController.php:2154 includes/Core/AssetService.php:2053
+#: includes/Auth/AuthController.php:2154 includes/Core/AssetService.php:2058
 msgid "Your email address is now marked as verified."
 msgstr "Ваш адрес электронной почты теперь подтверждён."
 
@@ -10822,7 +10822,7 @@ msgid "Only this member sees their profile completion."
 msgstr "Только этот участник видит заполненность своего профиля."
 
 #: includes/Bridges/EventonomyAccess.php:125
-#: includes/Core/AssetService.php:1397 templates/partials/explore-card.php:539
+#: includes/Core/AssetService.php:1402 templates/partials/explore-card.php:539
 #: templates/partials/post-card.php:407
 #: templates/parts/space-members-body.php:319
 msgid "Space members"
@@ -11014,7 +11014,7 @@ msgstr "Не удалось создать обсуждение."
 msgid "Only the space owner or a moderator can start its discussions, once the owner has turned Discussion on."
 msgstr "Начинать обсуждения в пространстве могут только его владелец или модератор, и только после того, как владелец включит Обсуждения."
 
-#: includes/Bridges/JetonomyBridge.php:3915 includes/Core/AssetService.php:1868
+#: includes/Bridges/JetonomyBridge.php:3915 includes/Core/AssetService.php:1873
 #: includes/Integrations/CompanionGithubUi.php:123
 #: includes/PWA/PwaService.php:398 templates/notifications/index.php:471
 msgid "Try again"
@@ -11162,7 +11162,7 @@ msgstr "Отправьте запрос на вступление в это пр
 msgid "Join to start a discussion"
 msgstr "Присоединитесь, чтобы начать обсуждение"
 
-#: includes/Bridges/JetonomyBridge.php:5445 includes/Core/AssetService.php:1569
+#: includes/Bridges/JetonomyBridge.php:5445 includes/Core/AssetService.php:1574
 #: templates/parts/space-hero.php:352 templates/parts/space-join-action.php:120
 msgid "Request to join"
 msgstr "Запрос на присоединение"
@@ -11460,17 +11460,17 @@ msgstr "Alex"
 msgid "Jordan Lee"
 msgstr "Jordan Lee"
 
-#: includes/Core/AssetService.php:1069 includes/Core/AssetService.php:2070
-#: includes/Core/AssetService.php:2288 includes/Core/AssetService.php:2572
-#: includes/Core/AssetService.php:2604 includes/Core/AssetService.php:2626
-#: includes/Core/AssetService.php:2644 includes/Core/PageRouter.php:2339
+#: includes/Core/AssetService.php:1069 includes/Core/AssetService.php:2075
+#: includes/Core/AssetService.php:2293 includes/Core/AssetService.php:2577
+#: includes/Core/AssetService.php:2609 includes/Core/AssetService.php:2631
+#: includes/Core/AssetService.php:2649 includes/Core/PageRouter.php:2339
 #: templates/messages/native.php:233
 #: templates/partials/space-file-single.php:118
 msgid "Something went wrong. Try again."
 msgstr "Что-то пошло не так. Попробуйте снова."
 
-#: includes/Core/AssetService.php:1087 includes/Core/AssetService.php:1461
-#: includes/Core/AssetService.php:2268 includes/Core/PageRouter.php:2327
+#: includes/Core/AssetService.php:1087 includes/Core/AssetService.php:1466
+#: includes/Core/AssetService.php:2273 includes/Core/PageRouter.php:2327
 #: templates/blocks/follow-button.php:52 templates/onboarding/index.php:677
 #: templates/partials/follow-button.php:143
 #: templates/parts/hashtag-sidebar-related.php:149
@@ -11479,8 +11479,8 @@ msgstr "Что-то пошло не так. Попробуйте снова."
 msgid "Follow"
 msgstr "Следить"
 
-#: includes/Core/AssetService.php:1089 includes/Core/AssetService.php:1465
-#: includes/Core/AssetService.php:1568 includes/Core/AssetService.php:2270
+#: includes/Core/AssetService.php:1089 includes/Core/AssetService.php:1470
+#: includes/Core/AssetService.php:1573 includes/Core/AssetService.php:2275
 #: includes/Core/PageRouter.php:2329 includes/Privacy/PrivacyTools.php:839
 #: templates/blocks/follow-button.php:48
 #: templates/partials/connection-button.php:174
@@ -11499,52 +11499,52 @@ msgstr "Подписаться на участника"
 msgid "Unfollow this member"
 msgstr "Отписаться от участника"
 
-#: includes/Core/AssetService.php:1092 includes/Core/AssetService.php:1466
+#: includes/Core/AssetService.php:1092 includes/Core/AssetService.php:1471
 #: templates/blocks/follow-button.php:84 templates/parts/member-card.php:484
 msgid "Cancel follow request"
 msgstr "Отменить запрос на подписку"
 
 #. translators: %s: the member's public handle.
-#: includes/Core/AssetService.php:1094 includes/Core/AssetService.php:1491
-#: includes/Core/AssetService.php:2436 includes/Core/PageRouter.php:2334
+#: includes/Core/AssetService.php:1094 includes/Core/AssetService.php:1496
+#: includes/Core/AssetService.php:2441 includes/Core/PageRouter.php:2334
 #, php-format
 msgid "Unfollowed @%s"
 msgstr "Перестали следить за @%s"
 
-#: includes/Core/AssetService.php:1095 includes/Core/AssetService.php:1492
-#: includes/Core/AssetService.php:2033
+#: includes/Core/AssetService.php:1095 includes/Core/AssetService.php:1497
+#: includes/Core/AssetService.php:2038
 msgid "Undo"
 msgstr "Отменить"
 
 #. translators: %s: the member's public handle.
-#: includes/Core/AssetService.php:1097 includes/Core/AssetService.php:1470
-#: includes/Core/AssetService.php:2440 includes/Core/PageRouter.php:2338
+#: includes/Core/AssetService.php:1097 includes/Core/AssetService.php:1475
+#: includes/Core/AssetService.php:2445 includes/Core/PageRouter.php:2338
 #, php-format
 msgid "Follow request to @%s cancelled"
 msgstr "Запрос на подписку к @%s отменен"
 
 #. translators: %s: the member's public handle.
-#: includes/Core/AssetService.php:1099 includes/Core/AssetService.php:1468
-#: includes/Core/AssetService.php:2438 includes/Core/PageRouter.php:2336
+#: includes/Core/AssetService.php:1099 includes/Core/AssetService.php:1473
+#: includes/Core/AssetService.php:2443 includes/Core/PageRouter.php:2336
 #, php-format
 msgid "Follow request sent to @%s"
 msgstr "Запрос на подписку отправлен @%s"
 
 #. translators: %s: the member's public handle.
-#: includes/Core/AssetService.php:1101 includes/Core/AssetService.php:1494
-#: includes/Core/AssetService.php:2434 includes/Core/PageRouter.php:2332
+#: includes/Core/AssetService.php:1101 includes/Core/AssetService.php:1499
+#: includes/Core/AssetService.php:2439 includes/Core/PageRouter.php:2332
 #, php-format
 msgid "Now following @%s"
 msgstr "Теперь следим за @%s"
 
 #. translators: %s: the member's public handle.
-#: includes/Core/AssetService.php:1103 includes/Core/AssetService.php:1496
+#: includes/Core/AssetService.php:1103 includes/Core/AssetService.php:1501
 #, php-format
 msgid "Could not unfollow @%s. Try again."
 msgstr "Не удалось перестать следить за @%s. Попробуйте снова."
 
 #. translators: %s: the member's public handle.
-#: includes/Core/AssetService.php:1105 includes/Core/AssetService.php:1498
+#: includes/Core/AssetService.php:1105 includes/Core/AssetService.php:1503
 #, php-format
 msgid "Could not follow @%s. Try again."
 msgstr "Не удалось следить за @%s. Попробуйте снова."
@@ -11560,13 +11560,13 @@ msgid "Could not approve request. Try again."
 msgstr "Не удалось одобрить запрос. Попробуйте снова."
 
 #. translators: %s: the member's public handle.
-#: includes/Core/AssetService.php:1111 includes/Core/AssetService.php:1516
+#: includes/Core/AssetService.php:1111 includes/Core/AssetService.php:1521
 #, php-format
 msgid "Request from @%s declined"
 msgstr "Запрос от @%s отклонен"
 
 #: includes/Core/AssetService.php:1112 includes/Core/AssetService.php:1128
-#: includes/Core/AssetService.php:1517
+#: includes/Core/AssetService.php:1522
 msgid "Could not decline request. Try again."
 msgstr "Не удалось отклонить запрос. Попробуйте снова."
 
@@ -11575,13 +11575,13 @@ msgid "Respond"
 msgstr "Ответить"
 
 #. translators: %s: the member's public handle.
-#: includes/Core/AssetService.php:1118 includes/Core/AssetService.php:1500
+#: includes/Core/AssetService.php:1118 includes/Core/AssetService.php:1505
 #, php-format
 msgid "Add a personal message to your request to @%s, or send it without one."
 msgstr "Добавьте личное сообщение к вашему запросу к @%s или отправьте его без него."
 
 #. translators: %s: the member's public handle.
-#: includes/Core/AssetService.php:1120 includes/Core/AssetService.php:1502
+#: includes/Core/AssetService.php:1120 includes/Core/AssetService.php:1507
 #, php-format
 msgid "Connection request sent to @%s"
 msgstr "Запрос подключения отправлен @%s"
@@ -11591,33 +11591,33 @@ msgid "Could not send connection request. Try again."
 msgstr "Не удалось отправить запрос подключения. Попробуйте снова."
 
 #. translators: %s: the member's public handle.
-#: includes/Core/AssetService.php:1123 includes/Core/AssetService.php:1506
+#: includes/Core/AssetService.php:1123 includes/Core/AssetService.php:1511
 #, php-format
 msgid "Request to @%s withdrawn"
 msgstr "Запрос к @%s отозван"
 
-#: includes/Core/AssetService.php:1124 includes/Core/AssetService.php:1507
+#: includes/Core/AssetService.php:1124 includes/Core/AssetService.php:1512
 msgid "Could not withdraw request. Try again."
 msgstr "Не удалось отозвать запрос. Попробуйте снова."
 
 #. translators: %s: the member's public handle.
-#: includes/Core/AssetService.php:1126 includes/Core/AssetService.php:1513
+#: includes/Core/AssetService.php:1126 includes/Core/AssetService.php:1518
 #, php-format
 msgid "Connected with @%s"
 msgstr "Подключено к @%s"
 
-#: includes/Core/AssetService.php:1127 includes/Core/AssetService.php:1514
+#: includes/Core/AssetService.php:1127 includes/Core/AssetService.php:1519
 msgid "Could not accept request. Try again."
 msgstr "Не удалось принять запрос. Попробуйте снова."
 
 #. translators: %s: the member's public handle.
-#: includes/Core/AssetService.php:1130 includes/Core/AssetService.php:1509
+#: includes/Core/AssetService.php:1130 includes/Core/AssetService.php:1514
 #, php-format
 msgid "Disconnected from @%s"
 msgstr "Отключено от @%s"
 
-#: includes/Core/AssetService.php:1131 includes/Core/AssetService.php:1510
-#: includes/Core/AssetService.php:2025
+#: includes/Core/AssetService.php:1131 includes/Core/AssetService.php:1515
+#: includes/Core/AssetService.php:2030
 msgid "Could not disconnect. Try again."
 msgstr "Не удалось отключиться. Попробуйте снова."
 
@@ -11660,7 +11660,7 @@ msgstr "Вы"
 msgid "Member #%s"
 msgstr "Участник №%s"
 
-#: includes/Core/AssetService.php:1220 includes/Core/AssetService.php:1423
+#: includes/Core/AssetService.php:1220 includes/Core/AssetService.php:1428
 #: assets/js/admin/settings.js:208 assets/js/blocks.js:102
 #: assets/js/blocks.js:133 assets/js/blocks.js:185
 msgid "Loading…"
@@ -11679,7 +11679,7 @@ msgstr "Повторить"
 msgid "Reply"
 msgstr "Ответить"
 
-#: includes/Core/AssetService.php:1227 includes/Core/AssetService.php:1479
+#: includes/Core/AssetService.php:1227 includes/Core/AssetService.php:1484
 #: includes/Core/PageRouter.php:2348 templates/community-admin.php:1022
 #: templates/partials/media-lightbox.php:166 templates/parts/comment.php:185
 #: templates/parts/member-card.php:255
@@ -11708,13 +11708,13 @@ msgstr "(отредактировано)"
 msgid " (edited)"
 msgstr " (отредактировано)"
 
-#: includes/Core/AssetService.php:1233 includes/Core/AssetService.php:1912
+#: includes/Core/AssetService.php:1233 includes/Core/AssetService.php:1917
 msgid "This cannot be undone."
 msgstr "Это нельзя отменить."
 
-#: includes/Core/AssetService.php:1234 includes/Core/AssetService.php:1710
-#: includes/Core/AssetService.php:1711 includes/Core/AssetService.php:2354
-#: includes/Core/AssetService.php:2472 assets/js/admin/settings.js:155
+#: includes/Core/AssetService.php:1234 includes/Core/AssetService.php:1715
+#: includes/Core/AssetService.php:1716 includes/Core/AssetService.php:2359
+#: includes/Core/AssetService.php:2477 assets/js/admin/settings.js:155
 #: assets/js/admin/settings.js:192 assets/js/admin/settings.js:247
 #: assets/js/admin/settings.js:278
 msgid "Network error. Try again."
@@ -11780,7 +11780,7 @@ msgstr "Злость"
 msgid "Sign in to react to comments."
 msgstr "Войдите, чтобы реагировать на комментарии."
 
-#: includes/Core/AssetService.php:1248 includes/Core/AssetService.php:1615
+#: includes/Core/AssetService.php:1248 includes/Core/AssetService.php:1620
 msgid "Could not update your reaction. Try again."
 msgstr "Не удалось обновить вашу реакцию. Попробуйте снова."
 
@@ -11890,9 +11890,9 @@ msgstr "%d комментариев"
 msgid "Report this post"
 msgstr "Пожаловаться на этот пост"
 
-#: includes/Core/AssetService.php:1278 includes/Core/AssetService.php:1529
-#: includes/Core/AssetService.php:1641 includes/Core/AssetService.php:1689
-#: includes/Core/AssetService.php:2043
+#: includes/Core/AssetService.php:1278 includes/Core/AssetService.php:1534
+#: includes/Core/AssetService.php:1646 includes/Core/AssetService.php:1694
+#: includes/Core/AssetService.php:2048
 msgid "Report submitted. Thanks for keeping the community safe."
 msgstr "Жалоба отправлена. Спасибо, что помогаете сохранить безопасность сообщества."
 
@@ -11909,9 +11909,9 @@ msgstr "Модераторы её проверят. Спасибо, что по�
 msgid "Back to feed"
 msgstr "Назад в ленту"
 
-#: includes/Core/AssetService.php:1282 includes/Core/AssetService.php:1530
-#: includes/Core/AssetService.php:1643 includes/Core/AssetService.php:1690
-#: includes/Core/AssetService.php:2042
+#: includes/Core/AssetService.php:1282 includes/Core/AssetService.php:1535
+#: includes/Core/AssetService.php:1648 includes/Core/AssetService.php:1695
+#: includes/Core/AssetService.php:2047
 msgid "Could not submit report. Try again."
 msgstr "Не удалось отправить жалобу. Попробуйте еще раз."
 
@@ -12111,18 +12111,18 @@ msgstr "Не удалось переповторно опубликовать. �
 msgid "Link copied"
 msgstr "Ссылка скопирована"
 
-#: includes/Core/AssetService.php:1343 includes/Core/AssetService.php:2029
+#: includes/Core/AssetService.php:1343 includes/Core/AssetService.php:2034
 msgid "Could not copy link."
 msgstr "Не удалось скопировать ссылку."
 
-#: includes/Core/AssetService.php:1344 includes/Core/AssetService.php:1622
-#: templates/partials/composer.php:897
+#: includes/Core/AssetService.php:1344 includes/Core/AssetService.php:1627
+#: templates/partials/composer.php:901
 #: templates/partials/media-lightbox.php:186
 msgctxt "verb: publish button"
 msgid "Post"
 msgstr "Опубликовать"
 
-#: includes/Core/AssetService.php:1345 includes/Core/AssetService.php:1624
+#: includes/Core/AssetService.php:1345 includes/Core/AssetService.php:1629
 #: includes/Media/MediaAssets.php:126
 msgid "Posting…"
 msgstr "Публикация…"
@@ -12155,7 +12155,7 @@ msgstr "Не удалось опубликовать ваш пост. Попро
 msgid "You don’t have permission to post here."
 msgstr "У вас нет разрешения публиковать здесь."
 
-#: includes/Core/AssetService.php:1353 includes/Core/AssetService.php:2625
+#: includes/Core/AssetService.php:1353 includes/Core/AssetService.php:2630
 msgid "Verification email sent. Check your inbox."
 msgstr "Письмо с подтверждением отправлено. Проверьте входящие."
 
@@ -12195,154 +12195,173 @@ msgstr "объявление"
 msgid "document"
 msgstr "документ"
 
-#. translators: 1: the tool already on the post, 2: the tool being added (poll, announcement or document)
+#: includes/Core/AssetService.php:1367
+msgid "schedule"
+msgstr "запланировать"
+
 #: includes/Core/AssetService.php:1368
+msgid "members only"
+msgstr "только для участников"
+
+#: includes/Core/AssetService.php:1369 templates/partials/composer.php:764
+#: templates/partials/composer.php:765
+msgid "More tools"
+msgstr "Другие инструменты"
+
+#. translators: 1: More tools, 2: the tools that are on, such as "schedule, announcement"
+#: includes/Core/AssetService.php:1371
+#, php-format
+msgid "%1$s, %2$s on"
+msgstr "%1$s, включено: %2$s"
+
+#. translators: 1: the tool already on the post, 2: the tool being added (poll, announcement or document)
+#: includes/Core/AssetService.php:1373
 #, php-format
 msgid "A post can have a poll, an announcement or a document, not two of them. Remove the %1$s to add the %2$s?"
 msgstr "В одном посте может быть опрос, объявление или документ, но не два сразу. Убрать: %1$s. Добавить: %2$s?"
 
 #. translators: %s: poll, announcement or document
-#: includes/Core/AssetService.php:1370
+#: includes/Core/AssetService.php:1375
 #, php-format
 msgid "Keep the %s"
 msgstr "Оставить: %s"
 
 #. translators: %s: poll, announcement or document
-#: includes/Core/AssetService.php:1372
+#: includes/Core/AssetService.php:1377
 #, php-format
 msgid "Remove and add the %s"
 msgstr "Убрать и добавить: %s"
 
-#: includes/Core/AssetService.php:1373
+#: includes/Core/AssetService.php:1378
 msgid "Ask your question…"
 msgstr "Задайте свой вопрос…"
 
-#: includes/Core/AssetService.php:1374
+#: includes/Core/AssetService.php:1379
 msgid "Add a second option."
 msgstr "Добавьте второй вариант."
 
-#: includes/Core/AssetService.php:1375 templates/partials/composer.php:503
+#: includes/Core/AssetService.php:1380 templates/partials/composer.php:503
 msgid "Add option"
 msgstr "Добавить вариант"
 
 #. translators: %d: number of options that can still be added
-#: includes/Core/AssetService.php:1377
+#: includes/Core/AssetService.php:1382
 #, php-format
 msgid "Add option (%d left)"
 msgstr "Добавить вариант (осталось %d)"
 
-#: includes/Core/AssetService.php:1378
+#: includes/Core/AssetService.php:1383
 msgid "The poll stays open."
 msgstr "Опрос остаётся открытым."
 
-#: includes/Core/AssetService.php:1379
+#: includes/Core/AssetService.php:1384
 msgid "Pick when voting closes."
 msgstr "Выберите, когда закончится голосование."
 
 #. translators: 1: date and time in site time, e.g. Tue, 8 Dec, 5:00 pm; 2: timezone name, e.g. India Standard Time
-#: includes/Core/AssetService.php:1381
+#: includes/Core/AssetService.php:1386
 #, php-format
 msgid "Members can vote until %1$s, site time (%2$s)."
 msgstr "Участники могут голосовать до %1$s по времени сайта (%2$s)."
 
-#: includes/Core/AssetService.php:1382 includes/Feed/PostService.php:5699
+#: includes/Core/AssetService.php:1387 includes/Feed/PostService.php:5699
 msgid "Pick a poll end time in the future."
 msgstr "Выберите время окончания опроса в будущем."
 
-#: includes/Core/AssetService.php:1383 includes/Feed/PostService.php:5754
+#: includes/Core/AssetService.php:1388 includes/Feed/PostService.php:5754
 msgid "The poll would end before the post is published. Pick a later end time or an earlier publish time."
 msgstr "Опрос закончился бы до публикации поста. Выберите более позднее время окончания или более раннее время публикации."
 
-#: includes/Core/AssetService.php:1384
+#: includes/Core/AssetService.php:1389
 msgid "Saving draft…"
 msgstr "Сохранение черновика…"
 
-#: includes/Core/AssetService.php:1385
+#: includes/Core/AssetService.php:1390
 msgid "Draft saved"
 msgstr "Черновик сохранен"
 
-#: includes/Core/AssetService.php:1386
+#: includes/Core/AssetService.php:1391
 msgid "Draft restored"
 msgstr "Черновик восстановлен"
 
-#: includes/Core/AssetService.php:1387
+#: includes/Core/AssetService.php:1392
 msgid "Schedule room"
 msgstr "Запланировать сеанс"
 
-#: includes/Core/AssetService.php:1388
+#: includes/Core/AssetService.php:1393
 msgid "Scheduling…"
 msgstr "Планирование…"
 
-#: includes/Core/AssetService.php:1389
+#: includes/Core/AssetService.php:1394
 msgid "Title and start time are required."
 msgstr "Требуются название и время начала."
 
-#: includes/Core/AssetService.php:1390
+#: includes/Core/AssetService.php:1395
 msgid "Voice room scheduled"
 msgstr "Голосовой сеанс запланирован"
 
-#: includes/Core/AssetService.php:1391
+#: includes/Core/AssetService.php:1396
 msgid "Could not schedule the voice room. Try again."
 msgstr "Не удалось запланировать голосовой сеанс. Попробуйте еще раз."
 
-#: includes/Core/AssetService.php:1398
+#: includes/Core/AssetService.php:1403
 msgid "Image uploads are not available on this site."
 msgstr "Загрузка изображений недоступна на этом сайте."
 
-#: includes/Core/AssetService.php:1399
+#: includes/Core/AssetService.php:1404
 msgid "Image uploads are unavailable (media engine not active)."
 msgstr "Загрузка изображений недоступна (механизм мультимедиа не активирован)."
 
 #. translators: %d: maximum number of files
 #. translators: %d: maximum number of files on one post.
-#: includes/Core/AssetService.php:1401 includes/Feed/PostService.php:1143
+#: includes/Core/AssetService.php:1406 includes/Feed/PostService.php:1143
 #, php-format
 msgid "You can attach at most %d files per post."
 msgstr "К одному посту можно прикрепить не более %d файлов."
 
-#: includes/Core/AssetService.php:1402
+#: includes/Core/AssetService.php:1407
 msgid "Only 1 more file can be added."
 msgstr "Можно добавить ещё только 1 файл."
 
 #. translators: %d: number of additional files
-#: includes/Core/AssetService.php:1404
+#: includes/Core/AssetService.php:1409
 #, php-format
 msgid "Only %d more files can be added."
 msgstr "Можно добавить ещё только %d файлов."
 
 #. translators: 1: file name, 2: HTTP status code
-#: includes/Core/AssetService.php:1406
+#: includes/Core/AssetService.php:1411
 #, php-format
 msgid "Could not upload %1$s (error %2$d)."
 msgstr "Не удалось загрузить %1$s (ошибка %2$d)."
 
-#: includes/Core/AssetService.php:1408
+#: includes/Core/AssetService.php:1413
 msgid "1 new post: click to show"
 msgstr "1 новый пост: нажмите, чтобы показать"
 
 #. translators: %d: number of new posts
-#: includes/Core/AssetService.php:1410
+#: includes/Core/AssetService.php:1415
 #, php-format
 msgid "%d new posts: click to show"
 msgstr "Новых постов: %d. Нажмите, чтобы показать"
 
 #. translators: %d: the display ceiling for the new-posts pill (e.g. "99+ new posts").
-#: includes/Core/AssetService.php:1412
+#: includes/Core/AssetService.php:1417
 #, php-format
 msgid "%d+ new posts: click to show"
 msgstr "Более %d новых постов: нажмите, чтобы показать"
 
-#: includes/Core/AssetService.php:1413
+#: includes/Core/AssetService.php:1418
 msgid "1 new comment: show"
 msgstr "1 новый комментарий: показать"
 
 #. translators: %d: number of new comments
-#: includes/Core/AssetService.php:1415
+#: includes/Core/AssetService.php:1420
 #, php-format
 msgid "%d new comments: show"
 msgstr "Новых комментариев: %d. Показать"
 
-#: includes/Core/AssetService.php:1419 includes/Core/AssetService.php:1480
+#: includes/Core/AssetService.php:1424 includes/Core/AssetService.php:1485
 #: templates/parts/comment.php:183 templates/parts/member-card.php:263
 #: templates/parts/post-options-menu.php:187
 #: templates/parts/profile-actions-overflow.php:157
@@ -12350,70 +12369,70 @@ msgstr "Новых комментариев: %d. Показать"
 msgid "Reported"
 msgstr "Зарегистрирована"
 
-#: includes/Core/AssetService.php:1420
+#: includes/Core/AssetService.php:1425
 msgid "You already reported this."
 msgstr "Вы уже это сообщили."
 
 #. translators: %d: number of comments not shown yet.
-#: includes/Core/AssetService.php:1422
+#: includes/Core/AssetService.php:1427
 #: templates/parts/post-comments-list.php:105
 #, php-format
 msgid "View more comments (%d)"
 msgstr "Показать больше комментариев (%d)"
 
-#: includes/Core/AssetService.php:1424
+#: includes/Core/AssetService.php:1429
 msgid "1 vote"
 msgstr "1 голос"
 
-#: includes/Core/AssetService.php:1425 templates/parts/post-body.php:434
+#: includes/Core/AssetService.php:1430 templates/parts/post-body.php:434
 msgid "Be the first to vote"
 msgstr "Проголосуйте первым"
 
 #. translators: 1: poll option text, 2: percentage of votes.
-#: includes/Core/AssetService.php:1427 templates/parts/post-body.php:402
+#: includes/Core/AssetService.php:1432 templates/parts/post-body.php:402
 #, php-format
 msgid "%1$s: %2$d%%, your vote"
 msgstr "%1$s: %2$d%%, ваш голос"
 
 #. translators: %d: number of votes.
-#: includes/Core/AssetService.php:1429
+#: includes/Core/AssetService.php:1434
 #, php-format
 msgid "%d votes"
 msgstr "%d голосов"
 
-#: includes/Core/AssetService.php:1430
+#: includes/Core/AssetService.php:1435
 msgid "Add a question for your poll."
 msgstr "Добавьте вопрос для вашего опроса."
 
-#: includes/Core/AssetService.php:1431
+#: includes/Core/AssetService.php:1436
 msgid "Write something to share."
 msgstr "Напишите что-нибудь, чтобы поделиться."
 
-#: includes/Core/AssetService.php:1432 includes/Core/AssetService.php:1614
+#: includes/Core/AssetService.php:1437 includes/Core/AssetService.php:1619
 msgid "Could not share this post. Try again."
 msgstr "Не удалось поделиться этим постом. Попробуйте еще раз."
 
-#: includes/Core/AssetService.php:1436
+#: includes/Core/AssetService.php:1441
 msgid "Could not dismiss this announcement. Try again."
 msgstr "Не удалось скрыть это объявление. Попробуйте еще раз."
 
-#: includes/Core/AssetService.php:1437
+#: includes/Core/AssetService.php:1442
 msgid "Only images, video and audio can be attached."
 msgstr "Можно прикреплять только изображения, видео и аудио."
 
 #. translators: %d: maximum upload size in megabytes.
-#: includes/Core/AssetService.php:1439 templates/partials/media-tab.php:83
+#: includes/Core/AssetService.php:1444 templates/partials/media-tab.php:83
 #: templates/partials/media-upload-composer.php:49
 #, php-format
 msgid "File is larger than the %d MB allowed."
 msgstr "Файл больше разрешенного размера: %d МБ."
 
-#: includes/Core/AssetService.php:1444
+#: includes/Core/AssetService.php:1449
 #: templates/parts/post-comments-list.php:109
 msgid "Some replies aren't shown."
 msgstr "Некоторые ответы не отображаются."
 
-#: includes/Core/AssetService.php:1471
+#: includes/Core/AssetService.php:1476
 #: templates/blocks/connection-button.php:104
 #: templates/partials/connection-button.php:125
 #: templates/parts/dm-request-banner.php:39 templates/parts/member-card.php:547
@@ -12423,7 +12442,7 @@ msgstr "Некоторые ответы не отображаются."
 msgid "Accept"
 msgstr "Принять"
 
-#: includes/Core/AssetService.php:1472
+#: includes/Core/AssetService.php:1477
 #: templates/blocks/connection-button.php:116
 #: templates/community-admin.php:1355
 #: templates/partials/connection-button.php:140
@@ -12435,7 +12454,7 @@ msgstr "Принять"
 msgid "Decline"
 msgstr "Отклонить"
 
-#: includes/Core/AssetService.php:1475
+#: includes/Core/AssetService.php:1480
 #: includes/Notifications/NotificationMessageService.php:757
 #: templates/parts/dm-composer.php:121 templates/parts/member-card.php:232
 #: templates/parts/profile-actions-overflow.php:93
@@ -12444,124 +12463,124 @@ msgstr "Отклонить"
 msgid "Message"
 msgstr "Сообщение"
 
-#: includes/Core/AssetService.php:1476 includes/Core/AssetService.php:1965
+#: includes/Core/AssetService.php:1481 includes/Core/AssetService.php:1970
 #: templates/parts/member-card.php:240
 #: templates/parts/profile-actions-overflow.php:129
 msgid "Mute"
 msgstr "Отключить звук"
 
-#: includes/Core/AssetService.php:1477 includes/Core/AssetService.php:1964
+#: includes/Core/AssetService.php:1482 includes/Core/AssetService.php:1969
 #: templates/parts/member-card.php:240
 #: templates/parts/notifications-sidecard-muted.php:135
 #: templates/parts/settings-relations.php:65
 msgid "Unmute"
 msgstr "Включить звук"
 
-#: includes/Core/AssetService.php:1478 includes/Core/AssetService.php:1813
-#: includes/Core/AssetService.php:1969 includes/Core/PageRouter.php:2343
+#: includes/Core/AssetService.php:1483 includes/Core/AssetService.php:1818
+#: includes/Core/AssetService.php:1974 includes/Core/PageRouter.php:2343
 #: templates/partials/media-lightbox.php:169
 #: templates/parts/member-card.php:246
 #: templates/parts/profile-actions-overflow.php:141
 msgid "Block"
 msgstr "Заблокировать"
 
-#: includes/Core/AssetService.php:1481 templates/parts/member-card.php:260
+#: includes/Core/AssetService.php:1486 templates/parts/member-card.php:260
 #: templates/parts/profile-actions-overflow.php:154
 msgid "You reported this member"
 msgstr "Вы пожаловались на этого участника"
 
-#: includes/Core/AssetService.php:1482
+#: includes/Core/AssetService.php:1487
 #: templates/partials/media-lightbox.php:152
 msgid "More actions"
 msgstr "Еще действия"
 
-#: includes/Core/AssetService.php:1483 templates/parts/member-card.php:312
+#: includes/Core/AssetService.php:1488 templates/parts/member-card.php:312
 #: templates/parts/post-byline.php:139
 msgid "1st"
 msgstr "1-й"
 
-#: includes/Core/AssetService.php:1484 templates/parts/member-card.php:312
+#: includes/Core/AssetService.php:1489 templates/parts/member-card.php:312
 #: templates/parts/post-byline.php:140
 msgid "2nd"
 msgstr "2-й"
 
-#: includes/Core/AssetService.php:1485
+#: includes/Core/AssetService.php:1490
 msgid "1 mutual connection"
 msgstr "1 общее подключение"
 
 #. translators: %d: number of mutual connections
-#: includes/Core/AssetService.php:1487
+#: includes/Core/AssetService.php:1492
 #, php-format
 msgid "%d mutual connections"
 msgstr "%d взаимных подключений"
 
-#: includes/Core/AssetService.php:1488
+#: includes/Core/AssetService.php:1493
 msgid "Next »"
 msgstr "Далее »"
 
-#: includes/Core/AssetService.php:1489
+#: includes/Core/AssetService.php:1494
 #: includes/Notifications/NotificationMessageService.php:364
 msgid "member"
 msgstr "участник"
 
 #. translators: %s: the member's public handle.
-#: includes/Core/AssetService.php:1504
+#: includes/Core/AssetService.php:1509
 #, php-format
 msgid "Could not send request to @%s. Try again."
 msgstr "Не удалось отправить запрос @%s. Попробуйте еще раз."
 
-#: includes/Core/AssetService.php:1511
+#: includes/Core/AssetService.php:1516
 msgid "Could not update connection. Try again."
 msgstr "Не удалось обновить подключение. Попробуйте еще раз."
 
 #. translators: %s: the member's public handle.
-#: includes/Core/AssetService.php:1519
+#: includes/Core/AssetService.php:1524
 #, php-format
 msgid "Muted @%s"
 msgstr "Отключен звук @%s"
 
 #. translators: %s: the member's public handle.
 #. translators: %s: member handle
-#: includes/Core/AssetService.php:1521
+#: includes/Core/AssetService.php:1526
 #: templates/parts/notifications-sidecard-muted.php:103
 #: templates/parts/settings-relations.php:67
 #, php-format
 msgid "Unmuted @%s"
 msgstr "Включен звук @%s"
 
-#: includes/Core/AssetService.php:1522
+#: includes/Core/AssetService.php:1527
 msgid "Could not update mute state. Try again."
 msgstr "Не удалось обновить состояние отключения звука. Попробуйте еще раз."
 
 #. translators: %s: member display name.
-#: includes/Core/AssetService.php:1524 includes/Core/AssetService.php:1811
+#: includes/Core/AssetService.php:1529 includes/Core/AssetService.php:1816
 #: includes/Core/PageRouter.php:2314
 #, php-format
 msgid "Block %s?"
 msgstr "Заблокировать %s?"
 
-#: includes/Core/AssetService.php:1525 includes/Core/PageRouter.php:2315
+#: includes/Core/AssetService.php:1530 includes/Core/PageRouter.php:2315
 msgid "Block this member?"
 msgstr "Заблокировать этого участника?"
 
 #. translators: %s: member display name.
-#: includes/Core/AssetService.php:1527 includes/Core/AssetService.php:1815
-#: includes/Core/AssetService.php:2038
+#: includes/Core/AssetService.php:1532 includes/Core/AssetService.php:1820
+#: includes/Core/AssetService.php:2043
 #, php-format
 msgid "%s blocked"
 msgstr "%s заблокирован"
 
-#: includes/Core/AssetService.php:1528 includes/Core/AssetService.php:2040
+#: includes/Core/AssetService.php:1533 includes/Core/AssetService.php:2045
 msgid "Could not block. Try again."
 msgstr "Не удалось заблокировать. Попробуйте еще раз."
 
-#: includes/Core/AssetService.php:1531
+#: includes/Core/AssetService.php:1536
 msgid "Could not load members. Check your connection and try again."
 msgstr "Не удалось загрузить участников. Проверьте подключение и попробуйте еще раз."
 
 #. translators: %s: formatted member count (exactly 1).
 #. translators: %s: formatted member count.
-#: includes/Core/AssetService.php:1535 includes/Core/AssetService.php:1537
+#: includes/Core/AssetService.php:1540 includes/Core/AssetService.php:1542
 #: includes/Profile/MemberDirectoryService.php:1440
 #, php-format
 msgid "%s member in the community"
@@ -12572,7 +12591,7 @@ msgstr[2] "%s участников в сообществе"
 
 #. translators: %s: formatted number of members online (exactly 1).
 #. translators: %s: formatted number of members online.
-#: includes/Core/AssetService.php:1539 includes/Core/AssetService.php:1541
+#: includes/Core/AssetService.php:1544 includes/Core/AssetService.php:1546
 #: includes/Profile/MemberDirectoryService.php:1433
 #, php-format
 msgid "%s member online"
@@ -12584,7 +12603,7 @@ msgstr[2] "%s участников онлайн"
 #. translators: %s: formatted number of members found (exactly 1).
 #. translators: %s: formatted number of members found.
 #. translators: %s: formatted number of members matching the filters.
-#: includes/Core/AssetService.php:1543 includes/Core/AssetService.php:1545
+#: includes/Core/AssetService.php:1548 includes/Core/AssetService.php:1550
 #: includes/Profile/MemberDirectoryService.php:1437
 #, php-format
 msgid "%s member found"
@@ -12593,7 +12612,7 @@ msgstr[0] "Найден %s участник"
 msgstr[1] "Найдено %s участника"
 msgstr[2] "Найдено %s участников"
 
-#: includes/Core/AssetService.php:1566 includes/Core/AssetService.php:2266
+#: includes/Core/AssetService.php:1571 includes/Core/AssetService.php:2271
 #: templates/onboarding/index.php:569
 #: templates/parts/search-result-section-spaces.php:180
 #: templates/parts/space-hero.php:331 templates/parts/space-hero.php:343
@@ -12602,7 +12621,7 @@ msgid "Join"
 msgstr "Присоединиться"
 
 #. translators: %s: name of the space this sub-space belongs to.
-#: includes/Core/AssetService.php:1571
+#: includes/Core/AssetService.php:1576
 #: includes/Sidebar/Providers/SpacesDirectorySidebarProvider.php:334
 #: templates/parts/sidebar-profile-member-of.php:58
 #: templates/parts/space-directory-card.php:145 templates/shell/rail.php:225
@@ -12611,2058 +12630,2058 @@ msgctxt "sub-space parent label"
 msgid "in %s"
 msgstr "в %s"
 
-#: includes/Core/AssetService.php:1574 templates/parts/space-hero.php:284
+#: includes/Core/AssetService.php:1579 templates/parts/space-hero.php:284
 msgid "Joined - click to leave"
 msgstr "Присоединено — нажмите, чтобы выйти"
 
-#: includes/Core/AssetService.php:1575
+#: includes/Core/AssetService.php:1580
 msgid "Request pending - click to cancel"
 msgstr "Запрос ожидает — нажмите, чтобы отменить"
 
-#: includes/Core/AssetService.php:1576 includes/Core/AssetService.php:1773
+#: includes/Core/AssetService.php:1581 includes/Core/AssetService.php:1778
 msgid "1 member"
 msgstr "1 участник"
 
 #. translators: %d: number of members.
-#: includes/Core/AssetService.php:1578 includes/Core/AssetService.php:1775
+#: includes/Core/AssetService.php:1583 includes/Core/AssetService.php:1780
 #, php-format
 msgid "%d members"
 msgstr "%d участников"
 
-#: includes/Core/AssetService.php:1579 templates/spaces/paywall.php:36
+#: includes/Core/AssetService.php:1584 templates/spaces/paywall.php:36
 msgid "This space is available to members only."
 msgstr "Это сообщество доступно только участникам."
 
-#: includes/Core/AssetService.php:1580 templates/spaces/paywall.php:41
+#: includes/Core/AssetService.php:1585 templates/spaces/paywall.php:41
 msgid "Become a Member"
 msgstr "Стать участником"
 
-#: includes/Core/AssetService.php:1581 templates/spaces/paywall.php:71
+#: includes/Core/AssetService.php:1586 templates/spaces/paywall.php:71
 msgid "Membership purchase is not configured yet. Please check back soon."
 msgstr "Покупка членства еще не настроена. Пожалуйста, вернитесь позже."
 
-#: includes/Core/AssetService.php:1582
+#: includes/Core/AssetService.php:1587
 msgid "Could not join this space."
 msgstr "Не удалось присоединиться к этому сообществу."
 
-#: includes/Core/AssetService.php:1584
+#: includes/Core/AssetService.php:1589
 msgid "Invite link ready."
 msgstr "Ссылка-приглашение готова."
 
-#: includes/Core/AssetService.php:1585
+#: includes/Core/AssetService.php:1590
 msgid "Could not save the invite link."
 msgstr "Не удалось сохранить ссылку-приглашение."
 
-#: includes/Core/AssetService.php:1586 assets/js/admin/settings.js:301
+#: includes/Core/AssetService.php:1591 assets/js/admin/settings.js:301
 msgid "Copied"
 msgstr "Скопировано"
 
-#: includes/Core/AssetService.php:1587
+#: includes/Core/AssetService.php:1592
 msgid "Could not copy. Select the link and copy it manually."
 msgstr "Не удалось скопировать. Выделите ссылку и скопируйте её вручную."
 
-#: includes/Core/AssetService.php:1588
+#: includes/Core/AssetService.php:1593
 msgid "Reset the invite link?"
 msgstr "Сбросить ссылку-приглашение?"
 
-#: includes/Core/AssetService.php:1589
+#: includes/Core/AssetService.php:1594
 msgid "The current link stops working immediately and a new one is created."
 msgstr "Текущая ссылка перестанет работать сразу, и будет создана новая."
 
-#: includes/Core/AssetService.php:1590
+#: includes/Core/AssetService.php:1595
 #: templates/parts/space-settings-panel-invite.php:170
 msgid "Reset link"
 msgstr "Сбросить ссылку"
 
-#: includes/Core/AssetService.php:1591
+#: includes/Core/AssetService.php:1596
 msgid "Turn off the invite link?"
 msgstr "Отключить ссылку-приглашение?"
 
-#: includes/Core/AssetService.php:1592
+#: includes/Core/AssetService.php:1597
 msgid "The current link stops working immediately and can’t be restored. People who already joined stay members."
 msgstr "Текущая ссылка перестанет работать сразу и не может быть восстановлена. Участники, которые уже присоединились, остаются в пространстве."
 
-#: includes/Core/AssetService.php:1593
+#: includes/Core/AssetService.php:1598
 #: templates/parts/space-settings-panel-invite.php:178
 msgid "Turn off link"
 msgstr "Отключить ссылку"
 
-#: includes/Core/AssetService.php:1594
+#: includes/Core/AssetService.php:1599
 msgid "Invite link turned off."
 msgstr "Ссылка-приглашение отключена."
 
-#: includes/Core/AssetService.php:1596
+#: includes/Core/AssetService.php:1601
 msgid "Remove this link?"
 msgstr "Удалить эту ссылку?"
 
-#: includes/Core/AssetService.php:1597
+#: includes/Core/AssetService.php:1602
 msgid "Members stay in the space. New people who get access to it will no longer be added, and nobody is removed when they lose it."
 msgstr "Участники останутся в пространстве. Новые люди, которые получат к нему доступ, добавляться не будут, а тем, кто его потеряет, доступ не отзывается."
 
-#: includes/Core/AssetService.php:1598
+#: includes/Core/AssetService.php:1603
 #: templates/parts/space-settings-panel-links.php:98
 msgid "Remove link"
 msgstr "Удалить ссылку"
 
-#: includes/Core/AssetService.php:1599
+#: includes/Core/AssetService.php:1604
 msgid "Link removed."
 msgstr "Ссылка удалена."
 
-#: includes/Core/AssetService.php:1600
+#: includes/Core/AssetService.php:1605
 msgid "Could not remove the link."
 msgstr "Не удалось удалить ссылку."
 
-#: includes/Core/AssetService.php:1604
+#: includes/Core/AssetService.php:1609
 msgid "Could not send your request."
 msgstr "Не удалось отправить ваш запрос."
 
-#: includes/Core/AssetService.php:1605
+#: includes/Core/AssetService.php:1610
 msgid "Invitation accepted."
 msgstr "Приглашение принято."
 
-#: includes/Core/AssetService.php:1606 includes/Core/AssetService.php:2351
+#: includes/Core/AssetService.php:1611 includes/Core/AssetService.php:2356
 msgid "Could not accept the invitation."
 msgstr "Не удалось принять приглашение."
 
-#: includes/Core/AssetService.php:1607 includes/Core/AssetService.php:2352
+#: includes/Core/AssetService.php:1612 includes/Core/AssetService.php:2357
 msgid "Invitation declined."
 msgstr "Приглашение отклонено."
 
-#: includes/Core/AssetService.php:1608 includes/Core/AssetService.php:2353
+#: includes/Core/AssetService.php:1613 includes/Core/AssetService.php:2358
 msgid "Could not decline the invitation."
 msgstr "Не удалось отклонить приглашение."
 
-#: includes/Core/AssetService.php:1609
+#: includes/Core/AssetService.php:1614
 msgid "You left this space."
 msgstr "Вы покинули это пространство."
 
-#: includes/Core/AssetService.php:1610
+#: includes/Core/AssetService.php:1615
 msgid "Could not leave this space. Try again."
 msgstr "Не удалось покинуть это пространство. Попробуйте ещё раз."
 
-#: includes/Core/AssetService.php:1611
+#: includes/Core/AssetService.php:1616
 msgid "Join request cancelled."
 msgstr "Запрос на вступление отменён."
 
-#: includes/Core/AssetService.php:1612
+#: includes/Core/AssetService.php:1617
 msgid "Could not cancel your request. Try again."
 msgstr "Не удалось отменить запрос. Попробуйте ещё раз."
 
-#: includes/Core/AssetService.php:1613
+#: includes/Core/AssetService.php:1618
 msgid "Could not post. Try again."
 msgstr "Не удалось опубликовать. Попробуйте ещё раз."
 
-#: includes/Core/AssetService.php:1616
+#: includes/Core/AssetService.php:1621
 msgid "Request approved."
 msgstr "Запрос одобрен."
 
 #. translators: %s: number of join requests still waiting.
 #. translators: %s is the pending count.
-#: includes/Core/AssetService.php:1618 templates/spaces/moderation.php:520
+#: includes/Core/AssetService.php:1623 templates/spaces/moderation.php:520
 #, php-format
 msgid "%s awaiting approval"
 msgstr "Ожидают одобрения: %s"
 
-#: includes/Core/AssetService.php:1619
+#: includes/Core/AssetService.php:1624
 msgid "Request declined."
 msgstr "Запрос отклонен."
 
-#: includes/Core/AssetService.php:1620
+#: includes/Core/AssetService.php:1625
 msgid "Could not approve the request."
 msgstr "Не удалось одобрить запрос."
 
-#: includes/Core/AssetService.php:1621
+#: includes/Core/AssetService.php:1626
 msgid "Could not decline the request."
 msgstr "Не удалось отклонить запрос."
 
-#: includes/Core/AssetService.php:1631 includes/Core/AssetService.php:1945
+#: includes/Core/AssetService.php:1636 includes/Core/AssetService.php:1950
 msgid "Reposition cover photo"
 msgstr "Переместить фото обложки"
 
-#: includes/Core/AssetService.php:1632 includes/Core/AssetService.php:1946
+#: includes/Core/AssetService.php:1637 includes/Core/AssetService.php:1951
 msgid "Drag to reposition · scroll or use the slider to zoom"
 msgstr "Перетащите для переместить · прокрутите или используйте ползунок для масштабирования"
 
-#: includes/Core/AssetService.php:1633 includes/Core/AssetService.php:1947
+#: includes/Core/AssetService.php:1638 includes/Core/AssetService.php:1952
 msgid "Cover framing. Use the arrow keys to move the picture, plus and minus to zoom."
 msgstr "Кадрирование обложки. Стрелками перемещайте изображение, плюсом и минусом меняйте масштаб."
 
-#: includes/Core/AssetService.php:1634 includes/Core/AssetService.php:1949
+#: includes/Core/AssetService.php:1639 includes/Core/AssetService.php:1954
 #: templates/parts/profile-edit-hero.php:138
 #: templates/parts/space-settings-panel-general.php:208
 msgid "Reposition"
 msgstr "Изменить положение"
 
-#: includes/Core/AssetService.php:1635 includes/Core/AssetService.php:1950
+#: includes/Core/AssetService.php:1640 includes/Core/AssetService.php:1955
 msgid "Could not save the position. Try again."
 msgstr "Не удалось сохранить положение. Попробуйте ещё раз."
 
-#: includes/Core/AssetService.php:1636 includes/Core/AssetService.php:1951
+#: includes/Core/AssetService.php:1641 includes/Core/AssetService.php:1956
 msgid "Cover position saved."
 msgstr "Положение обложки сохранено."
 
-#: includes/Core/AssetService.php:1637 includes/Core/AssetService.php:1952
+#: includes/Core/AssetService.php:1642 includes/Core/AssetService.php:1957
 msgid "Position ready: click Save changes to keep it"
 msgstr "Положение готово: нажмите «Сохранить изменения», чтобы сохранить его"
 
-#: includes/Core/AssetService.php:1638 includes/Core/AssetService.php:1941
+#: includes/Core/AssetService.php:1643 includes/Core/AssetService.php:1946
 msgid "Zoom"
 msgstr "Масштаб"
 
-#: includes/Core/AssetService.php:1640
+#: includes/Core/AssetService.php:1645
 msgid "Report post"
 msgstr "Пожаловаться на пост"
 
-#: includes/Core/AssetService.php:1642 includes/Core/AssetService.php:2041
+#: includes/Core/AssetService.php:1647 includes/Core/AssetService.php:2046
 msgid "Report this profile"
 msgstr "Сообщить об этом профиле"
 
-#: includes/Core/AssetService.php:1644
+#: includes/Core/AssetService.php:1649
 msgid "Shared!"
 msgstr "Поделено!"
 
-#: includes/Core/AssetService.php:1645
+#: includes/Core/AssetService.php:1650
 msgid "Role updated."
 msgstr "Роль обновлена."
 
-#: includes/Core/AssetService.php:1648
+#: includes/Core/AssetService.php:1653
 msgid "Could not update role."
 msgstr "Не удалось обновить роль."
 
-#: includes/Core/AssetService.php:1649
+#: includes/Core/AssetService.php:1654
 msgid "Member removed."
 msgstr "Участник удален."
 
-#: includes/Core/AssetService.php:1650
+#: includes/Core/AssetService.php:1655
 msgid "Could not remove member."
 msgstr "Не удалось удалить участника."
 
-#: includes/Core/AssetService.php:1651
+#: includes/Core/AssetService.php:1656
 msgid "Member banned."
 msgstr "Участник забанен."
 
-#: includes/Core/AssetService.php:1652
+#: includes/Core/AssetService.php:1657
 msgid "Could not ban member."
 msgstr "Не удалось забанить участника."
 
-#: includes/Core/AssetService.php:1653
+#: includes/Core/AssetService.php:1658
 msgid "Choose a new owner."
 msgstr "Выберите нового владельца."
 
-#: includes/Core/AssetService.php:1654
+#: includes/Core/AssetService.php:1659
 msgid "Ownership transferred."
 msgstr "Право собственности передано."
 
-#: includes/Core/AssetService.php:1655 includes/Spaces/SpaceService.php:1372
+#: includes/Core/AssetService.php:1660 includes/Spaces/SpaceService.php:1372
 msgid "Could not transfer ownership."
 msgstr "Не удалось передать право собственности."
 
-#: includes/Core/AssetService.php:1656
+#: includes/Core/AssetService.php:1661
 msgid "The name does not match."
 msgstr "Имя не совпадает."
 
-#: includes/Core/AssetService.php:1657
+#: includes/Core/AssetService.php:1662
 msgid "Space deleted."
 msgstr "Сообщество удалено."
 
-#: includes/Core/AssetService.php:1658
+#: includes/Core/AssetService.php:1663
 msgid "Could not delete the space."
 msgstr "Не удалось удалить сообщество."
 
-#: includes/Core/AssetService.php:1659 templates/onboarding/index.php:802
+#: includes/Core/AssetService.php:1664 templates/onboarding/index.php:802
 #: templates/spaces/settings.php:1111 assets/js/admin/spaces.js:308
 msgid "Saving…"
 msgstr "Сохранение…"
 
-#: includes/Core/AssetService.php:1660
+#: includes/Core/AssetService.php:1665
 msgid "Changes saved."
 msgstr "Изменения сохранены."
 
-#: includes/Core/AssetService.php:1661
+#: includes/Core/AssetService.php:1666
 msgid "Could not save changes."
 msgstr "Не удалось сохранить изменения."
 
-#: includes/Core/AssetService.php:1662
+#: includes/Core/AssetService.php:1667
 msgid "Permissions saved."
 msgstr "Разрешения сохранены."
 
-#: includes/Core/AssetService.php:1663
+#: includes/Core/AssetService.php:1668
 msgid "Could not save permissions."
 msgstr "Не удалось сохранить разрешения."
 
-#: includes/Core/AssetService.php:1665
+#: includes/Core/AssetService.php:1670
 msgid "Could not archive the space. Try again."
 msgstr "Не удалось архивировать сообщество. Попробуйте еще раз."
 
-#: includes/Core/AssetService.php:1666
+#: includes/Core/AssetService.php:1671
 msgid "Space restored."
 msgstr "Пространство восстановлено."
 
-#: includes/Core/AssetService.php:1667
+#: includes/Core/AssetService.php:1672
 msgid "Could not restore the space. Try again."
 msgstr "Не удалось восстановить пространство. Попробуйте снова."
 
-#: includes/Core/AssetService.php:1668
+#: includes/Core/AssetService.php:1673
 msgid "Could not update notification preference."
 msgstr "Не удалось обновить предпочтение уведомления."
 
-#: includes/Core/AssetService.php:1669
+#: includes/Core/AssetService.php:1674
 msgid "Notification preference saved."
 msgstr "Предпочтение уведомления сохранено."
 
-#: includes/Core/AssetService.php:1670 includes/Core/AssetService.php:2508
+#: includes/Core/AssetService.php:1675 includes/Core/AssetService.php:2513
 msgid "Enter a username or email address."
 msgstr "Введите имя пользователя или адрес электронной почты."
 
-#: includes/Core/AssetService.php:1672 includes/Core/AssetService.php:2510
+#: includes/Core/AssetService.php:1677 includes/Core/AssetService.php:2515
 #: includes/Spaces/SpaceController.php:3293
 msgid "Could not send the invitation."
 msgstr "Не удалось отправить приглашение."
 
-#: includes/Core/AssetService.php:1673
+#: includes/Core/AssetService.php:1678
 msgid "Please enter a name."
 msgstr "Пожалуйста, введите имя."
 
-#: includes/Core/AssetService.php:1674
+#: includes/Core/AssetService.php:1679
 msgid "Creating…"
 msgstr "Создание…"
 
-#: includes/Core/AssetService.php:1675
+#: includes/Core/AssetService.php:1680
 msgid "Space created."
 msgstr "Сообщество создано."
 
-#: includes/Core/AssetService.php:1676
+#: includes/Core/AssetService.php:1681
 msgid "Could not create the space."
 msgstr "Не удалось создать сообщество."
 
-#: includes/Core/AssetService.php:1677
+#: includes/Core/AssetService.php:1682
 #: templates/parts/event-teaser-action.php:31
 #: templates/parts/space-join-action.php:58 templates/profile/edit.php:438
 msgid "See plans"
 msgstr "Посмотреть тарифы"
 
-#: includes/Core/AssetService.php:1678
+#: includes/Core/AssetService.php:1683
 #: templates/partials/create-space-modal.php:250
 msgid "Create space"
 msgstr "Создать сообщество"
 
-#: includes/Core/AssetService.php:1680
+#: includes/Core/AssetService.php:1685
 msgid "Please confirm"
 msgstr "Пожалуйста, подтвердите"
 
-#: includes/Core/AssetService.php:1682
+#: includes/Core/AssetService.php:1687
 msgid "Leave this space?"
 msgstr "Покинуть это пространство?"
 
-#: includes/Core/AssetService.php:1683
+#: includes/Core/AssetService.php:1688
 msgid "You will stop seeing its posts and can join again later."
 msgstr "Вы перестанете видеть его посты и сможете снова присоединиться позже."
 
-#: includes/Core/AssetService.php:1684
+#: includes/Core/AssetService.php:1689
 msgid "You will lose access to its posts, and you will need a new invitation to come back."
 msgstr "Вы потеряете доступ к его постам, а чтобы вернуться, понадобится новое приглашение."
 
-#: includes/Core/AssetService.php:1685
+#: includes/Core/AssetService.php:1690
 msgid "You will lose access to its posts, and you will have to ask to join again and be approved."
 msgstr "Вы потеряете доступ к его постам, а чтобы вернуться, нужно будет снова подать запрос на вступление и получить одобрение."
 
-#: includes/Core/AssetService.php:1686
+#: includes/Core/AssetService.php:1691
 msgid "You will also lose your moderator role here, and it is not restored if you join again."
 msgstr "Вы также потеряете здесь роль модератора, и она не восстановится при повторном вступлении."
 
-#: includes/Core/AssetService.php:1687 includes/Core/AssetService.php:1785
+#: includes/Core/AssetService.php:1692 includes/Core/AssetService.php:1790
 #: templates/messages/native.php:236
 msgid "Leave"
 msgstr "Выход"
 
-#: includes/Core/AssetService.php:1688 templates/parts/space-hero.php:365
+#: includes/Core/AssetService.php:1693 templates/parts/space-hero.php:365
 msgid "Report this space"
 msgstr "Пожаловаться на пространство"
 
-#: includes/Core/AssetService.php:1695
+#: includes/Core/AssetService.php:1700
 msgid "1 space available"
 msgstr "Доступно 1 пространство"
 
 #. translators: %s: number of spaces.
-#: includes/Core/AssetService.php:1697
+#: includes/Core/AssetService.php:1702
 #, php-format
 msgid "%s spaces available"
 msgstr "Доступно пространств: %s"
 
-#: includes/Core/AssetService.php:1698
+#: includes/Core/AssetService.php:1703
 msgid "1 result"
 msgstr "1 результат"
 
 #. translators: %s: number of matching spaces.
-#: includes/Core/AssetService.php:1700
+#: includes/Core/AssetService.php:1705
 #, php-format
 msgid "%s results"
 msgstr "Результатов: %s"
 
-#: includes/Core/AssetService.php:1701
+#: includes/Core/AssetService.php:1706
 msgid "Could not upload cover."
 msgstr "Не удалось загрузить обложку."
 
-#: includes/Core/AssetService.php:1702 includes/Core/AssetService.php:1889
+#: includes/Core/AssetService.php:1707 includes/Core/AssetService.php:1894
 #: templates/partials/media-tab.php:97
 msgid "Cover updated"
 msgstr "Обложка обновлена"
 
-#: includes/Core/AssetService.php:1703
+#: includes/Core/AssetService.php:1708
 msgid "Could not remove cover."
 msgstr "Не удалось удалить обложку."
 
-#: includes/Core/AssetService.php:1704
+#: includes/Core/AssetService.php:1709
 msgid "Cover removed."
 msgstr "Обложка удалена."
 
-#: includes/Core/AssetService.php:1705 templates/partials/media-tab.php:344
+#: includes/Core/AssetService.php:1710 templates/partials/media-tab.php:344
 #: templates/partials/media-upload-composer.php:166
 #: templates/partials/space-files-tab.php:76
 msgid "Uploading…"
 msgstr "Загрузка…"
 
-#: includes/Core/AssetService.php:1706
+#: includes/Core/AssetService.php:1711
 msgid "Could not upload icon."
 msgstr "Не удалось загрузить значок."
 
-#: includes/Core/AssetService.php:1707
+#: includes/Core/AssetService.php:1712
 msgid "Icon updated."
 msgstr "Значок обновлен."
 
-#: includes/Core/AssetService.php:1708
+#: includes/Core/AssetService.php:1713
 msgid "Could not remove icon."
 msgstr "Не удалось удалить значок."
 
-#: includes/Core/AssetService.php:1709
+#: includes/Core/AssetService.php:1714
 msgid "Icon removed."
 msgstr "Значок удален."
 
 #. translators: %d: number of sub-spaces
-#: includes/Core/AssetService.php:1715
+#: includes/Core/AssetService.php:1720
 #, php-format
 msgid "%d sub-space"
 msgstr "%d подпространство"
 
 #. translators: %d: number of sub-spaces
-#: includes/Core/AssetService.php:1717
+#: includes/Core/AssetService.php:1722
 #, php-format
 msgid "%d sub-spaces"
 msgstr "Подпространств: %d"
 
-#: includes/Core/AssetService.php:1718 templates/spaces/directory.php:766
+#: includes/Core/AssetService.php:1723 templates/spaces/directory.php:766
 msgid "Spaces directory pages"
 msgstr "Страницы каталога пространств"
 
-#: includes/Core/AssetService.php:1719
+#: includes/Core/AssetService.php:1724
 msgid "Next ›"
 msgstr "Далее ›"
 
-#: includes/Core/AssetService.php:1723
+#: includes/Core/AssetService.php:1728
 msgid "Could not search spaces. Check your connection and try again."
 msgstr "Не удалось найти пространства. Проверьте подключение и попробуйте снова."
 
-#: includes/Core/AssetService.php:1724
+#: includes/Core/AssetService.php:1729
 msgid "No top-level spaces you manage match that name."
 msgstr "Ни одно из управляемых вами пространств верхнего уровня не соответствует этому названию."
 
-#: includes/Core/AssetService.php:1725
+#: includes/Core/AssetService.php:1730
 msgid "Showing the first matches: keep typing to narrow the list."
 msgstr "Показаны первые совпадения: продолжайте вводить текст, чтобы сузить список."
 
-#: includes/Core/AssetService.php:1728
+#: includes/Core/AssetService.php:1733
 msgid "Could not search discussions. Check your connection and try again."
 msgstr "Не удалось найти обсуждения. Проверьте подключение и попробуйте снова."
 
-#: includes/Core/AssetService.php:1729
+#: includes/Core/AssetService.php:1734
 msgid "No discussions found. Leave this empty to create a new one."
 msgstr "Обсуждений не найдено. Оставьте поле пустым, чтобы создать новое."
 
-#: includes/Core/AssetService.php:1730
+#: includes/Core/AssetService.php:1735
 msgid "Unlink this discussion?"
 msgstr "Отвязать это обсуждение?"
 
-#: includes/Core/AssetService.php:1731
+#: includes/Core/AssetService.php:1736
 msgid "The discussion and its posts stay where they are, and everyone who is a member of this space stays a member. New discussion posts stop appearing in this space. You can turn Discussion on again later to create or link one."
 msgstr "Обсуждение и его посты останутся на месте, а все участники пространства сохранят членство. Новые посты обсуждения перестанут появляться в этом пространстве. Позже вы сможете снова включить обсуждение, чтобы создать или привязать его."
 
-#: includes/Core/AssetService.php:1732
+#: includes/Core/AssetService.php:1737
 #: templates/parts/settings-connected-accounts.php:75
 #: templates/parts/space-settings-panel-integrations.php:217
 msgid "Unlink"
 msgstr "Отменить связь"
 
-#: includes/Core/AssetService.php:1733
+#: includes/Core/AssetService.php:1738
 msgid "Discussion unlinked."
 msgstr "Обсуждение отвязано."
 
-#: includes/Core/AssetService.php:1734
+#: includes/Core/AssetService.php:1739
 msgid "Request sent: you’ll be notified when it’s approved."
 msgstr "Запрос отправлен: вы получите уведомление, когда его одобрят."
 
-#: includes/Core/AssetService.php:1764
+#: includes/Core/AssetService.php:1769
 msgid "Could not send. Try again."
 msgstr "Не удалось отправить. Попробуйте снова."
 
-#: includes/Core/AssetService.php:1765 templates/messages/native.php:231
+#: includes/Core/AssetService.php:1770 templates/messages/native.php:231
 #: templates/parts/dm-compose-modal.php:48
 msgid "New group"
 msgstr "Новая группа"
 
-#: includes/Core/AssetService.php:1767
+#: includes/Core/AssetService.php:1772
 msgid "Search for a person to message."
 msgstr "Поиск человека для отправки сообщения."
 
-#: includes/Core/AssetService.php:1768
+#: includes/Core/AssetService.php:1773
 msgid "No people found."
 msgstr "Люди не найдены."
 
-#: includes/Core/AssetService.php:1772
+#: includes/Core/AssetService.php:1777
 msgid "Could not search right now. Try again."
 msgstr "Сейчас не удалось выполнить поиск. Попробуйте снова."
 
-#: includes/Core/AssetService.php:1778 includes/Messages/MessagesData.php:175
+#: includes/Core/AssetService.php:1783 includes/Messages/MessagesData.php:175
 #: templates/messages/native.php:241 templates/parts/space-members-body.php:383
 msgid "Make member"
 msgstr "Сделать участником"
 
-#: includes/Core/AssetService.php:1779 includes/Messages/MessagesData.php:175
+#: includes/Core/AssetService.php:1784 includes/Messages/MessagesData.php:175
 #: templates/messages/native.php:240
 msgid "Make admin"
 msgstr "Сделать администратором"
 
-#: includes/Core/AssetService.php:1780
+#: includes/Core/AssetService.php:1785
 msgid "Group renamed"
 msgstr "Группа переименована"
 
-#: includes/Core/AssetService.php:1781
+#: includes/Core/AssetService.php:1786
 msgid "Something went wrong."
 msgstr "Что-то пошло не так."
 
-#: includes/Core/AssetService.php:1782
+#: includes/Core/AssetService.php:1787
 msgid "Could not create the group."
 msgstr "Не удалось создать группу."
 
-#: includes/Core/AssetService.php:1783 templates/messages/native.php:234
+#: includes/Core/AssetService.php:1788 templates/messages/native.php:234
 msgid "Leave this group?"
 msgstr "Покинуть эту группу?"
 
-#: includes/Core/AssetService.php:1784 templates/messages/native.php:235
+#: includes/Core/AssetService.php:1789 templates/messages/native.php:235
 msgid "You will stop receiving messages from this conversation."
 msgstr "Вы перестанете получать сообщения из этого разговора."
 
-#: includes/Core/AssetService.php:1786 templates/parts/dm-message.php:171
+#: includes/Core/AssetService.php:1791 templates/parts/dm-message.php:171
 msgid "Attachment"
 msgstr "Приложение"
 
-#: includes/Core/AssetService.php:1787 templates/parts/dm-message.php:176
+#: includes/Core/AssetService.php:1792 templates/parts/dm-message.php:176
 msgid "This attachment is no longer available."
 msgstr "Это вложение больше недоступно."
 
-#: includes/Core/AssetService.php:1788 includes/Media/MediaRenderer.php:314
+#: includes/Core/AssetService.php:1793 includes/Media/MediaRenderer.php:314
 #: includes/Media/MediaRenderer.php:414 templates/parts/dm-message.php:147
 msgid "Play video"
 msgstr "Воспроизвести видео"
 
-#: includes/Core/AssetService.php:1789 includes/Media/MediaRenderer.php:414
+#: includes/Core/AssetService.php:1794 includes/Media/MediaRenderer.php:414
 msgid "Play audio"
 msgstr "Воспроизвести аудио"
 
-#: includes/Core/AssetService.php:1790 includes/Media/MediaRenderer.php:418
+#: includes/Core/AssetService.php:1795 includes/Media/MediaRenderer.php:418
 msgid "Pause"
 msgstr "Пауза"
 
-#: includes/Core/AssetService.php:1791 includes/Media/MediaRenderer.php:453
+#: includes/Core/AssetService.php:1796 includes/Media/MediaRenderer.php:453
 msgid "Seek"
 msgstr "Перемотка"
 
-#: includes/Core/AssetService.php:1792 includes/Media/MediaRenderer.php:332
+#: includes/Core/AssetService.php:1797 includes/Media/MediaRenderer.php:332
 #: includes/Media/MediaRenderer.php:454 includes/Media/MediaRenderer.php:548
 #: includes/Media/MediaRenderer.php:569
 msgid "Can't play this"
 msgstr "Не удаётся воспроизвести"
 
-#: includes/Core/AssetService.php:1795
+#: includes/Core/AssetService.php:1800
 msgid "Could not attach that file. Try a different one."
 msgstr "Не удалось прикрепить этот файл. Выберите другой."
 
-#: includes/Core/AssetService.php:1796 templates/parts/dm-info-panel.php:83
+#: includes/Core/AssetService.php:1801 templates/parts/dm-info-panel.php:83
 msgid "No photos shared yet."
 msgstr "Фотографий еще не поделены."
 
-#: includes/Core/AssetService.php:1797
+#: includes/Core/AssetService.php:1802
 msgid "No photos to share yet."
 msgstr "Нет фотографий для совместного использования."
 
-#: includes/Core/AssetService.php:1798
+#: includes/Core/AssetService.php:1803
 msgid "Close emoji picker"
 msgstr "Закрыть выбор эмодзи"
 
-#: includes/Core/AssetService.php:1799
+#: includes/Core/AssetService.php:1804
 msgid "You can no longer message this person."
 msgstr "Вы больше не можете отправлять сообщения этому человеку."
 
-#: includes/Core/AssetService.php:1800
+#: includes/Core/AssetService.php:1805
 msgid "This person isn’t accepting messages right now."
 msgstr "Этот человек сейчас не принимает сообщения."
 
-#: includes/Core/AssetService.php:1801
+#: includes/Core/AssetService.php:1806
 msgid "This person only accepts messages from people they follow back."
 msgstr "Этот участник принимает сообщения только от тех, на кого он сам подписан."
 
-#: includes/Core/AssetService.php:1802
+#: includes/Core/AssetService.php:1807
 msgid "You’re sending messages too quickly: please wait a moment."
 msgstr "Вы отправляете сообщения слишком быстро: подождите немного."
 
-#: includes/Core/AssetService.php:1803
+#: includes/Core/AssetService.php:1808
 msgid "That message is too long to send."
 msgstr "Это сообщение слишком длинное для отправки."
 
-#: includes/Core/AssetService.php:1804
+#: includes/Core/AssetService.php:1809
 msgid "You can no longer post to this conversation."
 msgstr "Вы больше не можете публиковать в этом разговоре."
 
-#: includes/Core/AssetService.php:1805
+#: includes/Core/AssetService.php:1810
 msgid "Your message couldn’t be sent. Try again."
 msgstr "Не удалось отправить ваше сообщение. Попробуйте снова."
 
-#: includes/Core/AssetService.php:1806
+#: includes/Core/AssetService.php:1811
 msgid "Report this message"
 msgstr "Пожаловаться на это сообщение"
 
-#: includes/Core/AssetService.php:1807
+#: includes/Core/AssetService.php:1812
 msgid "Message reported. Our moderators will review it."
 msgstr "Сообщение зафиксировано. Наши модераторы его проверят."
 
-#: includes/Core/AssetService.php:1808
+#: includes/Core/AssetService.php:1813
 msgid "Could not report this message. Try again."
 msgstr "Не удалось сообщить об этом сообщении. Попробуйте еще раз."
 
-#: includes/Core/AssetService.php:1809
+#: includes/Core/AssetService.php:1814
 msgid "this member"
 msgstr "этот участник"
 
-#: includes/Core/AssetService.php:1812
+#: includes/Core/AssetService.php:1817
 msgid "You will not see each other’s posts, comments, reactions or profile, and they cannot message, invite or notify you. You can unblock them later from their profile."
 msgstr "Вы не будете видеть посты, комментарии, реакции и профиль друг друга, а он не сможет писать Вам, приглашать Вас или отправлять Вам уведомления. Позже Вы можете разблокировать участника в его профиле."
 
 #. translators: %s: member display name.
-#: includes/Core/AssetService.php:1817
+#: includes/Core/AssetService.php:1822
 #, php-format
 msgid "Could not block %s. Try again."
 msgstr "Не удалось заблокировать %s. Попробуйте еще раз."
 
 #. translators: %s: member display name.
-#: includes/Core/AssetService.php:1819
+#: includes/Core/AssetService.php:1824
 #, php-format
 msgid "%s unblocked"
 msgstr "%s разблокирован"
 
 #. translators: %s: member display name.
-#: includes/Core/AssetService.php:1821
+#: includes/Core/AssetService.php:1826
 #, php-format
 msgid "Could not unblock %s. Try again."
 msgstr "Не удалось разблокировать %s. Попробуйте ещё раз."
 
-#: includes/Core/AssetService.php:1822
+#: includes/Core/AssetService.php:1827
 msgid "Report this member"
 msgstr "Пожаловаться на этого участника"
 
-#: includes/Core/AssetService.php:1823
+#: includes/Core/AssetService.php:1828
 msgid "Already sent."
 msgstr "Уже отправлено."
 
-#: includes/Core/AssetService.php:1824
+#: includes/Core/AssetService.php:1829
 msgid "Conversation muted"
 msgstr "Беседа отключена от уведомлений"
 
-#: includes/Core/AssetService.php:1825
+#: includes/Core/AssetService.php:1830
 msgid "Conversation unmuted"
 msgstr "Уведомления беседы включены"
 
-#: includes/Core/AssetService.php:1826
+#: includes/Core/AssetService.php:1831
 msgid "Could not update this conversation. Try again."
 msgstr "Не удалось обновить эту беседу. Попробуйте ещё раз."
 
-#: includes/Core/AssetService.php:1827
+#: includes/Core/AssetService.php:1832
 msgid "Could not save your reaction. Try again."
 msgstr "Не удалось сохранить Вашу реакцию. Попробуйте ещё раз."
 
-#: includes/Core/AssetService.php:1828
+#: includes/Core/AssetService.php:1833
 msgid "Reported. Our moderators will review it."
 msgstr "Сообщено. Наши модераторы это проверят."
 
-#: includes/Core/AssetService.php:1829
+#: includes/Core/AssetService.php:1834
 msgid "Could not submit the report. Try again."
 msgstr "Не удалось отправить отчет. Попробуйте еще раз."
 
-#: includes/Core/AssetService.php:1832
+#: includes/Core/AssetService.php:1837
 msgid "Delete this message?"
 msgstr "Удалить это сообщение?"
 
-#: includes/Core/AssetService.php:1833
+#: includes/Core/AssetService.php:1838
 msgid "This removes the message for everyone and leaves a \"message deleted\" note. This cannot be undone."
 msgstr "Это удаляет сообщение для всех и оставляет заметку \"сообщение удалено\". Это невозможно отменить."
 
-#: includes/Core/AssetService.php:1835
+#: includes/Core/AssetService.php:1840
 msgid "This message was deleted"
 msgstr "Это сообщение было удалено"
 
-#: includes/Core/AssetService.php:1836
+#: includes/Core/AssetService.php:1841
 msgid "You can only delete your own messages."
 msgstr "Вы можете удалять только свои сообщения."
 
-#: includes/Core/AssetService.php:1837
+#: includes/Core/AssetService.php:1842
 msgid "Could not delete the message. Try again."
 msgstr "Не удалось удалить сообщение. Попробуйте ещё раз."
 
-#: includes/Core/AssetService.php:1838
+#: includes/Core/AssetService.php:1843
 msgid "Unsend this message?"
 msgstr "Отозвать это сообщение?"
 
-#: includes/Core/AssetService.php:1839
+#: includes/Core/AssetService.php:1844
 msgid "This removes the message for everyone, with no trace. Unsend only works for a short time after sending."
 msgstr "Это удаляет сообщение для всех без следов. Отозвание работает только короткое время после отправки."
 
-#: includes/Core/AssetService.php:1840
+#: includes/Core/AssetService.php:1845
 msgid "Unsend"
 msgstr "Отозвать"
 
-#: includes/Core/AssetService.php:1841
+#: includes/Core/AssetService.php:1846
 msgid "The time to unsend this message has passed. You can still delete it."
 msgstr "Время для отозвания этого сообщения истекло. Вы все еще можете его удалить."
 
-#: includes/Core/AssetService.php:1842
+#: includes/Core/AssetService.php:1847
 msgid "You can only unsend your own messages."
 msgstr "Вы можете отозвать только свои сообщения."
 
-#: includes/Core/AssetService.php:1843
+#: includes/Core/AssetService.php:1848
 msgid "Could not unsend the message. Try again."
 msgstr "Не удалось отозвать сообщение. Попробуйте ещё раз."
 
-#: includes/Core/AssetService.php:1847
+#: includes/Core/AssetService.php:1852
 msgid "Could not delete this conversation. Try again."
 msgstr "Не удалось удалить этот диалог. Попробуйте снова."
 
-#: includes/Core/AssetService.php:1865
+#: includes/Core/AssetService.php:1870
 msgid "Could not load this album."
 msgstr "Не удалось загрузить этот альбом."
 
-#: includes/Core/AssetService.php:1866
+#: includes/Core/AssetService.php:1871
 msgid "Could not load your media."
 msgstr "Не удалось загрузить ваши медиафайлы."
 
-#: includes/Core/AssetService.php:1867
+#: includes/Core/AssetService.php:1872
 msgid "Something went wrong. Check your connection and try again."
 msgstr "Что-то пошло не так. Проверьте подключение и попробуйте снова."
 
-#: includes/Core/AssetService.php:1869
+#: includes/Core/AssetService.php:1874
 msgid "Could not save the new order. Your photos were put back."
 msgstr "Не удалось сохранить новый порядок. Ваши фотографии возвращены на прежние места."
 
-#: includes/Core/AssetService.php:1873 templates/partials/media-tab.php:87
+#: includes/Core/AssetService.php:1878 templates/partials/media-tab.php:87
 msgid "Album created"
 msgstr "Альбом создан"
 
-#: includes/Core/AssetService.php:1874 templates/partials/media-tab.php:88
+#: includes/Core/AssetService.php:1879 templates/partials/media-tab.php:88
 msgid "Album updated"
 msgstr "Альбом обновлён"
 
-#: includes/Core/AssetService.php:1875 templates/partials/media-tab.php:94
+#: includes/Core/AssetService.php:1880 templates/partials/media-tab.php:94
 msgid "Album deleted"
 msgstr "Альбом удалён"
 
-#: includes/Core/AssetService.php:1876 templates/partials/media-tab.php:89
+#: includes/Core/AssetService.php:1881 templates/partials/media-tab.php:89
 msgid "Could not save the album."
 msgstr "Не удалось сохранить альбом."
 
-#: includes/Core/AssetService.php:1877 templates/partials/media-tab.php:95
+#: includes/Core/AssetService.php:1882 templates/partials/media-tab.php:95
 msgid "Could not delete the album."
 msgstr "Не удалось удалить альбом."
 
-#: includes/Core/AssetService.php:1878 templates/partials/media-tab.php:91
+#: includes/Core/AssetService.php:1883 templates/partials/media-tab.php:91
 msgid "Delete this album?"
 msgstr "Удалить этот альбом?"
 
-#: includes/Core/AssetService.php:1879 templates/partials/media-tab.php:92
+#: includes/Core/AssetService.php:1884 templates/partials/media-tab.php:92
 msgid "The photos stay in your media."
 msgstr "Фотографии остаются в вашей медиатеке."
 
-#: includes/Core/AssetService.php:1881 templates/partials/media-tab.php:104
+#: includes/Core/AssetService.php:1886 templates/partials/media-tab.php:104
 msgid "This album is empty."
 msgstr "Этот альбом пуст."
 
-#: includes/Core/AssetService.php:1882 templates/partials/media-tab.php:99
+#: includes/Core/AssetService.php:1887 templates/partials/media-tab.php:99
 msgid "Added to album"
 msgstr "Добавлено в альбом"
 
-#: includes/Core/AssetService.php:1883 templates/partials/media-tab.php:100
+#: includes/Core/AssetService.php:1888 templates/partials/media-tab.php:100
 msgid "Could not add media."
 msgstr "Не удалось добавить медиа."
 
-#: includes/Core/AssetService.php:1884 templates/partials/media-tab.php:105
+#: includes/Core/AssetService.php:1889 templates/partials/media-tab.php:105
 msgid "Remove from album"
 msgstr "Удалить из альбома"
 
-#: includes/Core/AssetService.php:1885 templates/partials/media-tab.php:106
+#: includes/Core/AssetService.php:1890 templates/partials/media-tab.php:106
 msgid "Remove this from the album?"
 msgstr "Удалить это из альбома?"
 
-#: includes/Core/AssetService.php:1886 templates/partials/media-tab.php:107
+#: includes/Core/AssetService.php:1891 templates/partials/media-tab.php:107
 msgid "Removed from album"
 msgstr "Удалено из альбома"
 
-#: includes/Core/AssetService.php:1887 includes/Core/AssetService.php:1910
+#: includes/Core/AssetService.php:1892 includes/Core/AssetService.php:1915
 #: templates/partials/media-tab.php:108
 #: templates/partials/media-upload-composer.php:69
 msgid "Could not remove."
 msgstr "Не удалось удалить."
 
-#: includes/Core/AssetService.php:1888 templates/partials/media-tab.php:96
+#: includes/Core/AssetService.php:1893 templates/partials/media-tab.php:96
 msgid "Set as cover"
 msgstr "Установить как обложку"
 
-#: includes/Core/AssetService.php:1890 templates/partials/media-tab.php:98
+#: includes/Core/AssetService.php:1895 templates/partials/media-tab.php:98
 msgid "Could not set the cover."
 msgstr "Не удалось установить обложку."
 
-#: includes/Core/AssetService.php:1891 templates/partials/media-tab.php:101
+#: includes/Core/AssetService.php:1896 templates/partials/media-tab.php:101
 msgid "Could not upload that file."
 msgstr "Не удалось загрузить этот файл."
 
 #. translators: 1: file number, 2: files being uploaded.
-#: includes/Core/AssetService.php:1893
+#: includes/Core/AssetService.php:1898
 #, php-format
 msgid "File %1$d of %2$d"
 msgstr "Файл %1$d из %2$d"
 
-#: includes/Core/AssetService.php:1894 templates/partials/media-tab.php:102
+#: includes/Core/AssetService.php:1899 templates/partials/media-tab.php:102
 msgid "Uploaded and selected. Choose Add to put it in the album."
 msgstr "Файл загружен и выбран. Нажмите «Добавить», чтобы поместить его в альбом."
 
-#: includes/Core/AssetService.php:1895 templates/partials/media-tab.php:103
+#: includes/Core/AssetService.php:1900 templates/partials/media-tab.php:103
 msgid "Uploaded and selected. Choose Add to put them in the album."
 msgstr "Файлы загружены и выбраны. Нажмите «Добавить», чтобы поместить их в альбом."
 
-#: includes/Core/AssetService.php:1896
+#: includes/Core/AssetService.php:1901
 msgid "Uploaded and shared to your feed. Choose Add to also put it in the album."
 msgstr "Файл загружен и опубликован в вашей ленте. Нажмите «Добавить», чтобы также поместить его в альбом."
 
-#: includes/Core/AssetService.php:1897
+#: includes/Core/AssetService.php:1902
 msgid "Uploaded and shared to your feed. Choose Add to also put them in the album."
 msgstr "Файлы загружены и опубликованы в вашей ленте. Нажмите «Добавить», чтобы также поместить их в альбом."
 
-#: includes/Core/AssetService.php:1907 templates/partials/media-tab.php:170
+#: includes/Core/AssetService.php:1912 templates/partials/media-tab.php:170
 #: templates/partials/media-upload-composer.php:61
 msgid "No media uploaded yet."
 msgstr "Медиа еще не загружена."
 
-#: includes/Core/AssetService.php:1909
+#: includes/Core/AssetService.php:1914
 #: templates/partials/media-upload-composer.php:68
 msgid "Media removed"
 msgstr "Медиафайл удалён"
 
-#: includes/Core/AssetService.php:1911
+#: includes/Core/AssetService.php:1916
 #: templates/partials/media-upload-composer.php:63
 msgid "Remove this media?"
 msgstr "Удалить эту медиа?"
 
 #. translators: %s: comma-separated list of space album names.
 #. translators: %s: comma-separated space album titles.
-#: includes/Core/AssetService.php:1914 includes/Media/MediaAssets.php:155
+#: includes/Core/AssetService.php:1919 includes/Media/MediaAssets.php:155
 #: templates/partials/media-upload-composer.php:67
 #, php-format
 msgid "It will also be removed from these space albums: %s"
 msgstr "Он также будет удалён из этих альбомов пространств: %s"
 
-#: includes/Core/AssetService.php:1931
+#: includes/Core/AssetService.php:1936
 msgid "Crop avatar"
 msgstr "Обрезать аватар"
 
-#: includes/Core/AssetService.php:1932
+#: includes/Core/AssetService.php:1937
 msgid "Avatar preview. Use the arrow keys to move the picture."
 msgstr "Предпросмотр аватара. Стрелками перемещайте изображение."
 
-#: includes/Core/AssetService.php:1933
+#: includes/Core/AssetService.php:1938
 msgid "Choose a JPG, PNG, GIF or WebP picture."
 msgstr "Выберите изображение в формате JPG, PNG, GIF или WebP."
 
-#: includes/Core/AssetService.php:1934
+#: includes/Core/AssetService.php:1939
 msgid "Setup key copied"
 msgstr "Ключ настройки скопирован"
 
-#: includes/Core/AssetService.php:1937
+#: includes/Core/AssetService.php:1942
 msgid "Backup codes copied"
 msgstr "Резервные коды скопированы"
 
-#: includes/Core/AssetService.php:1938
+#: includes/Core/AssetService.php:1943
 msgid "Could not copy. Select the text and copy it yourself."
 msgstr "Не удалось скопировать. Выделите текст и скопируйте его самостоятельно."
 
-#: includes/Core/AssetService.php:1939
+#: includes/Core/AssetService.php:1944
 msgid "That picture could not be opened. Choose a different JPG, PNG, GIF or WebP file."
 msgstr "Не удалось открыть это изображение. Выберите другой файл JPG, PNG, GIF или WebP."
 
-#: includes/Core/AssetService.php:1940
+#: includes/Core/AssetService.php:1945
 msgid "Position your avatar"
 msgstr "Разместите свой аватар"
 
-#: includes/Core/AssetService.php:1944
+#: includes/Core/AssetService.php:1949
 msgid "Could not process the image. Try a different file."
 msgstr "Не удалось обработать изображение. Попробуйте другой файл."
 
-#: includes/Core/AssetService.php:1948 includes/Core/AssetService.php:2396
+#: includes/Core/AssetService.php:1953 includes/Core/AssetService.php:2401
 #: templates/parts/profile-edit-save-bar.php:37
 #: templates/settings/notifications.php:549
 msgid "Saving..."
 msgstr "Сохранение..."
 
-#: includes/Core/AssetService.php:1953
+#: includes/Core/AssetService.php:1958
 msgid "This field"
 msgstr "Это поле"
 
-#: includes/Core/AssetService.php:1954
+#: includes/Core/AssetService.php:1959
 msgid "Avatar could not be saved"
 msgstr "Аватар не удалось сохранить"
 
-#: includes/Core/AssetService.php:1955
+#: includes/Core/AssetService.php:1960
 msgid "Cover could not be saved"
 msgstr "Обложку не удалось сохранить"
 
-#: includes/Core/AssetService.php:1956
+#: includes/Core/AssetService.php:1961
 msgid "Photo updated."
 msgstr "Фото обновлено."
 
-#: includes/Core/AssetService.php:1957
+#: includes/Core/AssetService.php:1962
 msgid "Profile saved"
 msgstr "Профиль сохранен"
 
-#: includes/Core/AssetService.php:1958
+#: includes/Core/AssetService.php:1963
 msgid "Some fields need attention"
 msgstr "Некоторые поля требуют внимания"
 
-#: includes/Core/AssetService.php:1959
+#: includes/Core/AssetService.php:1964
 msgid "Could not save. Try again."
 msgstr "Не удалось сохранить. Попробуйте ещё раз."
 
-#: includes/Core/AssetService.php:1960 includes/Core/AssetService.php:2264
+#: includes/Core/AssetService.php:1965 includes/Core/AssetService.php:2269
 msgid "Reserved"
 msgstr "Зарезервировано"
 
-#: includes/Core/AssetService.php:1961 includes/Core/AssetService.php:2263
+#: includes/Core/AssetService.php:1966 includes/Core/AssetService.php:2268
 msgid "Taken"
 msgstr "Занято"
 
-#: includes/Core/AssetService.php:1962 includes/Core/AssetService.php:2265
+#: includes/Core/AssetService.php:1967 includes/Core/AssetService.php:2270
 #: templates/parts/settings-account-fields.php:109
 msgid "Not available"
 msgstr "Недоступно"
 
-#: includes/Core/AssetService.php:1963 includes/Profile/FieldType.php:1712
+#: includes/Core/AssetService.php:1968 includes/Profile/FieldType.php:1712
 #: templates/parts/profile/about-panel.php:170
 msgid "Present"
 msgstr "По настоящее время"
 
-#: includes/Core/AssetService.php:1966
+#: includes/Core/AssetService.php:1971
 #: templates/parts/settings-relations.php:61
 msgid "Unrestrict"
 msgstr "Снять ограничение"
 
-#: includes/Core/AssetService.php:1967
+#: includes/Core/AssetService.php:1972
 #: templates/parts/profile-actions-overflow.php:135
 msgid "Restrict"
 msgstr "Ограничить"
 
-#: includes/Core/AssetService.php:1968 templates/messages/native.php:334
+#: includes/Core/AssetService.php:1973 templates/messages/native.php:334
 #: templates/messages/native.php:449 templates/parts/settings-relations.php:57
 msgid "Unblock"
 msgstr "Разблокировать"
 
 #. translators: %d: number of remaining two-factor backup codes (singular).
-#: includes/Core/AssetService.php:1971
+#: includes/Core/AssetService.php:1976
 #, php-format
 msgid "%d backup code left."
 msgstr "%d резервный код остался."
 
 #. translators: %d: number of remaining two-factor backup codes (plural).
-#: includes/Core/AssetService.php:1973
+#: includes/Core/AssetService.php:1978
 #, php-format
 msgid "%d backup codes left."
 msgstr "%d резервных кодов осталось."
 
-#: includes/Core/AssetService.php:1974
+#: includes/Core/AssetService.php:1979
 msgid "Your data export has downloaded."
 msgstr "Ваш экспорт данных загружен."
 
-#: includes/Core/AssetService.php:1975
+#: includes/Core/AssetService.php:1980
 msgid "Could not export your data. Try again."
 msgstr "Не удалось экспортировать ваши данные. Попробуйте ещё раз."
 
-#: includes/Core/AssetService.php:1976
+#: includes/Core/AssetService.php:1981
 msgid "Delete your account?"
 msgstr "Удалить ваш аккаунт?"
 
-#: includes/Core/AssetService.php:1977
+#: includes/Core/AssetService.php:1982
 msgid "This permanently deletes your account and removes your data. This cannot be undone."
 msgstr "Это навсегда удалит ваш аккаунт и удалит ваши данные. Это нельзя отменить."
 
-#: includes/Core/AssetService.php:1978
+#: includes/Core/AssetService.php:1983
 #: templates/parts/settings-privacy-fields.php:211
 #: templates/parts/settings-privacy-fields.php:218
 msgid "Delete my account"
 msgstr "Удалить мой аккаунт"
 
-#: includes/Core/AssetService.php:1983
+#: includes/Core/AssetService.php:1988
 msgid "Your password"
 msgstr "Ваш пароль"
 
-#: includes/Core/AssetService.php:1984
+#: includes/Core/AssetService.php:1989
 msgid "Enter your password to confirm."
 msgstr "Введите пароль для подтверждения."
 
-#: includes/Core/AssetService.php:1985
+#: includes/Core/AssetService.php:1990
 msgid "Could not delete your account."
 msgstr "Не удалось удалить ваш аккаунт."
 
-#: includes/Core/AssetService.php:1986
+#: includes/Core/AssetService.php:1991
 msgid "Could not delete your account. Try again."
 msgstr "Не удалось удалить ваш аккаунт. Попробуйте ещё раз."
 
-#: includes/Core/AssetService.php:1988
+#: includes/Core/AssetService.php:1993
 msgid "Profile link copied"
 msgstr "Ссылка профиля скопирована"
 
-#: includes/Core/AssetService.php:1989
+#: includes/Core/AssetService.php:1994
 msgid "Could not copy. Long-press the URL."
 msgstr "Не удалось скопировать. Нажмите и удерживайте URL."
 
 #. translators: %s: profile URL.
-#: includes/Core/AssetService.php:1991
+#: includes/Core/AssetService.php:1996
 #, php-format
 msgid "Copy this link: %s"
 msgstr "Скопируйте эту ссылку: %s"
 
-#: includes/Core/AssetService.php:1992
+#: includes/Core/AssetService.php:1997
 msgid "Account unlinked"
 msgstr "Аккаунт отвязан"
 
-#: includes/Core/AssetService.php:1994
+#: includes/Core/AssetService.php:1999
 msgid "Could not unlink. Try again."
 msgstr "Не удалось отвязать. Попробуйте снова."
 
-#: includes/Core/AssetService.php:1995
+#: includes/Core/AssetService.php:2000
 msgid "Member type updated"
 msgstr "Тип участника обновлен"
 
-#: includes/Core/AssetService.php:1996
+#: includes/Core/AssetService.php:2001
 msgid "Could not update member type"
 msgstr "Не удалось обновить тип участника"
 
 #. translators: %s: member type name
-#: includes/Core/AssetService.php:1998
+#: includes/Core/AssetService.php:2003
 #, php-format
 msgid "Choose %s?"
 msgstr "Выбрать %s?"
 
-#: includes/Core/AssetService.php:1999
+#: includes/Core/AssetService.php:2004
 msgid "You can only pick this once. After that, only an admin can change it."
 msgstr "Это можно выбрать только один раз. После этого изменить может только администратор."
 
-#: includes/Core/AssetService.php:2000
+#: includes/Core/AssetService.php:2005
 msgid "Choose"
 msgstr "Выбрать"
 
-#: includes/Core/AssetService.php:2001
+#: includes/Core/AssetService.php:2006
 msgid "Preference saved"
 msgstr "Предпочтение сохранено"
 
-#: includes/Core/AssetService.php:2002
+#: includes/Core/AssetService.php:2007
 #: includes/Profile/ProfileController.php:1543
 msgid "Display name is required."
 msgstr "Отображаемое имя обязательно."
 
-#: includes/Core/AssetService.php:2003
+#: includes/Core/AssetService.php:2008
 #: includes/Profile/ProfileController.php:1576
 msgid "Enter a valid URL (https://example.com)."
 msgstr "Введите действительный URL (https://example.com)."
 
-#: includes/Core/AssetService.php:2006
+#: includes/Core/AssetService.php:2011
 msgid "Avatar ready: click Save changes to keep it"
 msgstr "Аватар готов: нажмите «Сохранить изменения», чтобы сохранить его"
 
-#: includes/Core/AssetService.php:2007
+#: includes/Core/AssetService.php:2012
 msgid "Could not prepare image. Try again."
 msgstr "Не удалось подготовить изображение. Попробуйте снова."
 
-#: includes/Core/AssetService.php:2008
+#: includes/Core/AssetService.php:2013
 msgid "Remove profile photo?"
 msgstr "Удалить фотографию профиля?"
 
-#: includes/Core/AssetService.php:2009
+#: includes/Core/AssetService.php:2014
 msgid "Your photo will be replaced with your initials. You can upload a new one any time."
 msgstr "Ваша фотография будет заменена вашими инициалами. Вы можете загрузить новую в любое время."
 
-#: includes/Core/AssetService.php:2011
+#: includes/Core/AssetService.php:2016
 msgid "Profile photo removed"
 msgstr "Фотография профиля удалена"
 
-#: includes/Core/AssetService.php:2012
+#: includes/Core/AssetService.php:2017
 msgid "Could not remove your photo. Try again."
 msgstr "Не удалось удалить вашу фотографию. Попробуйте снова."
 
-#: includes/Core/AssetService.php:2013
+#: includes/Core/AssetService.php:2018
 msgid "Cover ready: click Save changes to keep it"
 msgstr "Обложка готова: нажмите «Сохранить изменения», чтобы сохранить её"
 
-#: includes/Core/AssetService.php:2014
+#: includes/Core/AssetService.php:2019
 msgid "Followed"
 msgstr "Подписан"
 
-#: includes/Core/AssetService.php:2015
+#: includes/Core/AssetService.php:2020
 msgid "Could not follow. Try again."
 msgstr "Не удалось подписаться. Попробуйте снова."
 
-#: includes/Core/AssetService.php:2016
+#: includes/Core/AssetService.php:2021
 msgid "Unfollowed"
 msgstr "Отписан"
 
-#: includes/Core/AssetService.php:2017
+#: includes/Core/AssetService.php:2022
 msgid "Could not unfollow. Try again."
 msgstr "Не удалось отписаться. Попробуйте снова."
 
-#: includes/Core/AssetService.php:2018 includes/Core/PageRouter.php:2369
+#: includes/Core/AssetService.php:2023 includes/Core/PageRouter.php:2369
 msgid "Add a personal message to your connection request, or send it without one."
 msgstr "Добавьте личное сообщение к вашему запросу на подключение или отправьте его без одного."
 
-#: includes/Core/AssetService.php:2019
+#: includes/Core/AssetService.php:2024
 msgid "Connection request sent"
 msgstr "Запрос на подключение отправлен"
 
-#: includes/Core/AssetService.php:2020
+#: includes/Core/AssetService.php:2025
 msgid "Could not send request"
 msgstr "Не удалось отправить запрос"
 
-#: includes/Core/AssetService.php:2021
+#: includes/Core/AssetService.php:2026
 msgid "Request withdrawn"
 msgstr "Запрос отозван"
 
-#: includes/Core/AssetService.php:2022
+#: includes/Core/AssetService.php:2027
 msgid "Could not withdraw the request. Try again."
 msgstr "Не удалось отозвать запрос. Попробуйте ещё раз."
 
-#: includes/Core/AssetService.php:2023
+#: includes/Core/AssetService.php:2028
 msgid "Could not accept the request. Try again."
 msgstr "Не удалось принять запрос. Попробуйте ещё раз."
 
-#: includes/Core/AssetService.php:2024
+#: includes/Core/AssetService.php:2029
 msgid "Could not decline the request. Try again."
 msgstr "Не удалось отклонить запрос. Попробуйте ещё раз."
 
-#: includes/Core/AssetService.php:2027
+#: includes/Core/AssetService.php:2032
 msgid "Request declined"
 msgstr "Запрос отклонен"
 
-#: includes/Core/AssetService.php:2028
+#: includes/Core/AssetService.php:2033
 msgid "Disconnected"
 msgstr "Отключен"
 
-#: includes/Core/AssetService.php:2030
+#: includes/Core/AssetService.php:2035
 msgid "Unmuted"
 msgstr "Звук включен"
 
-#: includes/Core/AssetService.php:2031
+#: includes/Core/AssetService.php:2036
 #: templates/parts/settings-relations.php:44
 #: templates/parts/settings-relations.php:102
 msgid "Muted"
 msgstr "Звук отключен"
 
-#: includes/Core/AssetService.php:2032
+#: includes/Core/AssetService.php:2037
 msgid "Could not update mute state"
 msgstr "Не удалось обновить состояние отключения звука"
 
-#: includes/Core/AssetService.php:2034
+#: includes/Core/AssetService.php:2039
 msgid "No longer restricted"
 msgstr "Больше не ограничено"
 
-#: includes/Core/AssetService.php:2035
+#: includes/Core/AssetService.php:2040
 msgid "Restricted. They can still see your profile, but their comments are hidden from others."
 msgstr "Ограничено. Они по-прежнему могут видеть ваш профиль, но их комментарии скрыты от других."
 
-#: includes/Core/AssetService.php:2036
+#: includes/Core/AssetService.php:2041
 msgid "Could not update restrict state"
 msgstr "Не удалось обновить состояние ограничения"
 
-#: includes/Core/AssetService.php:2039
+#: includes/Core/AssetService.php:2044
 msgid "Member blocked"
 msgstr "Участник заблокирован"
 
-#: includes/Core/AssetService.php:2045
+#: includes/Core/AssetService.php:2050
 msgid "Could not send verification email. Try again."
 msgstr "Не удалось отправить письмо с подтверждением. Попробуйте снова."
 
-#: includes/Core/AssetService.php:2052
+#: includes/Core/AssetService.php:2057
 msgid "Could not verify. Try again."
 msgstr "Не удалось подтвердить. Попробуйте ещё раз."
 
-#: includes/Core/AssetService.php:2054
+#: includes/Core/AssetService.php:2059
 msgid "Too short"
 msgstr "Слишком коротко"
 
-#: includes/Core/AssetService.php:2055 includes/Core/AssetService.php:2544
-#: includes/Core/AssetService.php:2592
+#: includes/Core/AssetService.php:2060 includes/Core/AssetService.php:2549
+#: includes/Core/AssetService.php:2597
 msgid "Weak"
 msgstr "Слабо"
 
-#: includes/Core/AssetService.php:2056 includes/Core/AssetService.php:2545
-#: includes/Core/AssetService.php:2593
+#: includes/Core/AssetService.php:2061 includes/Core/AssetService.php:2550
+#: includes/Core/AssetService.php:2598
 msgid "Fair"
 msgstr "Среднее"
 
-#: includes/Core/AssetService.php:2057 includes/Core/AssetService.php:2546
-#: includes/Core/AssetService.php:2594
+#: includes/Core/AssetService.php:2062 includes/Core/AssetService.php:2551
+#: includes/Core/AssetService.php:2599
 msgid "Good"
 msgstr "Хорошо"
 
-#: includes/Core/AssetService.php:2058 includes/Core/AssetService.php:2547
-#: includes/Core/AssetService.php:2595
+#: includes/Core/AssetService.php:2063 includes/Core/AssetService.php:2552
+#: includes/Core/AssetService.php:2600
 msgid "Strong"
 msgstr "Сильно"
 
-#: includes/Core/AssetService.php:2059
+#: includes/Core/AssetService.php:2064
 msgid "Excellent"
 msgstr "Отлично"
 
-#: includes/Core/AssetService.php:2063
+#: includes/Core/AssetService.php:2068
 msgid "Passwords do not match."
 msgstr "Пароли не совпадают."
 
-#: includes/Core/AssetService.php:2064
+#: includes/Core/AssetService.php:2069
 msgid "Password updated"
 msgstr "Пароль обновлён"
 
-#: includes/Core/AssetService.php:2065
+#: includes/Core/AssetService.php:2070
 msgid "Could not change password. Try again."
 msgstr "Не удалось изменить пароль. Попробуйте снова."
 
-#: includes/Core/AssetService.php:2066
+#: includes/Core/AssetService.php:2071
 msgid "Signed out of every other session"
 msgstr "Выполнен выход из всех остальных сеансов"
 
-#: includes/Core/AssetService.php:2067
+#: includes/Core/AssetService.php:2072
 msgid "Could not sign out everywhere. Try again."
 msgstr "Не удалось выйти отовсюду. Попробуйте снова."
 
-#: includes/Core/AssetService.php:2068
+#: includes/Core/AssetService.php:2073
 msgid "Could not start setup. Try again."
 msgstr "Не удалось начать установку. Попробуйте снова."
 
-#: includes/Core/AssetService.php:2069
+#: includes/Core/AssetService.php:2074
 msgid "That code did not match."
 msgstr "Этот код не совпадает."
 
-#: includes/Core/AssetService.php:2071
+#: includes/Core/AssetService.php:2076
 #: templates/parts/settings-account-fields.php:330
 msgid "Two-factor authentication is on."
 msgstr "Двухфакторная аутентификация включена."
 
-#: includes/Core/AssetService.php:2072
+#: includes/Core/AssetService.php:2077
 msgid "QR code for your authenticator app"
 msgstr "QR-код для приложения-аутентификатора"
 
-#: includes/Core/AssetService.php:2073
+#: includes/Core/AssetService.php:2078
 msgid "Enter your password."
 msgstr "Введите ваш пароль."
 
-#: includes/Core/AssetService.php:2074
+#: includes/Core/AssetService.php:2079
 msgid "Could not regenerate codes."
 msgstr "Не удалось заново создать коды."
 
-#: includes/Core/AssetService.php:2075
+#: includes/Core/AssetService.php:2080
 msgid "Two-factor authentication is off."
 msgstr "Двухфакторная аутентификация отключена."
 
-#: includes/Core/AssetService.php:2076
+#: includes/Core/AssetService.php:2081
 msgid "Could not turn off two-factor."
 msgstr "Не удалось отключить двухфакторную аутентификацию."
 
-#: includes/Core/AssetService.php:2077
+#: includes/Core/AssetService.php:2082
 msgid "Unblocked"
 msgstr "Разблокирован"
 
-#: includes/Core/AssetService.php:2078
+#: includes/Core/AssetService.php:2083
 msgid "Could not unblock"
 msgstr "Не удалось разблокировать"
 
-#: includes/Core/AssetService.php:2082 templates/profile/edit.php:269
+#: includes/Core/AssetService.php:2087 templates/profile/edit.php:269
 msgid "Who can see this field"
 msgstr "Кто может видеть это поле"
 
-#: includes/Core/AssetService.php:2092
+#: includes/Core/AssetService.php:2097
 msgid "Remove cover photo?"
 msgstr "Удалить фото обложки?"
 
-#: includes/Core/AssetService.php:2093
+#: includes/Core/AssetService.php:2098
 msgid "Your cover photo will be cleared. You can upload a new one any time."
 msgstr "Фото обложки будет удалено. Вы можете загрузить новое в любой момент."
 
-#: includes/Core/AssetService.php:2094
+#: includes/Core/AssetService.php:2099
 msgid "Cover photo removed"
 msgstr "Фото обложки удалено"
 
-#: includes/Core/AssetService.php:2095
+#: includes/Core/AssetService.php:2100
 msgid "Could not remove your cover. Try again."
 msgstr "Не удалось удалить обложку. Попробуйте ещё раз."
 
-#: includes/Core/AssetService.php:2096
+#: includes/Core/AssetService.php:2101
 msgid "Follow request sent"
 msgstr "Запрос на подписку отправлен"
 
-#: includes/Core/AssetService.php:2097
+#: includes/Core/AssetService.php:2102
 msgid "Follow request withdrawn"
 msgstr "Запрос на подписку отозван"
 
-#: includes/Core/AssetService.php:2114
+#: includes/Core/AssetService.php:2119
 msgid "Member role updated."
 msgstr "Роль участника обновлена."
 
-#: includes/Core/AssetService.php:2115
+#: includes/Core/AssetService.php:2120
 msgid "Could not update the role. Try again."
 msgstr "Не удалось обновить роль. Попробуйте ещё раз."
 
-#: includes/Core/AssetService.php:2124
+#: includes/Core/AssetService.php:2129
 msgid "Could not dismiss the report. Try again."
 msgstr "Не удалось отклонить отчет. Попробуйте снова."
 
-#: includes/Core/AssetService.php:2125
+#: includes/Core/AssetService.php:2130
 msgid "Content policy reminder"
 msgstr "Напоминание о правилах публикации контента"
 
-#: includes/Core/AssetService.php:2126
+#: includes/Core/AssetService.php:2131
 msgid "Warn this member?"
 msgstr "Предупредить этого участника?"
 
-#: includes/Core/AssetService.php:2127
+#: includes/Core/AssetService.php:2132
 msgid "They are notified and can read this message on their Account status page."
 msgstr "Участник получит уведомление и сможет прочитать это сообщение на странице статуса аккаунта."
 
-#: includes/Core/AssetService.php:2128
+#: includes/Core/AssetService.php:2133
 msgid "Send warning"
 msgstr "Отправить предупреждение"
 
-#: includes/Core/AssetService.php:2129
+#: includes/Core/AssetService.php:2134
 msgid "Issue a strike?"
 msgstr "Вынести страйк?"
 
-#: includes/Core/AssetService.php:2130
+#: includes/Core/AssetService.php:2135
 msgid "They can read this reason on their Account status page. Strikes add up toward automatic suspension."
 msgstr "Участник сможет прочитать эту причину на странице статуса аккаунта. Страйки суммируются и ведут к автоматической блокировке."
 
-#: includes/Core/AssetService.php:2131
+#: includes/Core/AssetService.php:2136
 msgid "Issue strike"
 msgstr "Вынести страйк"
 
-#: includes/Core/AssetService.php:2132
+#: includes/Core/AssetService.php:2137
 msgid "Add a reason. The member will see it."
 msgstr "Укажите причину. Участник её увидит."
 
-#: includes/Core/AssetService.php:2133
+#: includes/Core/AssetService.php:2138
 msgid "Space rule violation"
 msgstr "Нарушение правил пространства"
 
-#: includes/Core/AssetService.php:2134
+#: includes/Core/AssetService.php:2139
 msgid "Strike issued for reported content"
 msgstr "Предупреждение выдано за контент, на который поступила жалоба"
 
-#: includes/Core/AssetService.php:2135
+#: includes/Core/AssetService.php:2140
 msgid "Content warning applied"
 msgstr "Предупреждение о содержимом установлено"
 
-#: includes/Core/AssetService.php:2136
+#: includes/Core/AssetService.php:2141
 msgid "Content warning cleared"
 msgstr "Предупреждение о содержимом снято"
 
-#: includes/Core/AssetService.php:2137
+#: includes/Core/AssetService.php:2142
 msgid "Could not update the content warning. Try again."
 msgstr "Не удалось обновить предупреждение о содержимом. Попробуйте ещё раз."
 
-#: includes/Core/AssetService.php:2138 templates/spaces/moderation.php:418
+#: includes/Core/AssetService.php:2143 templates/spaces/moderation.php:418
 msgid "Remove this content?"
 msgstr "Удалить это содержимое?"
 
-#: includes/Core/AssetService.php:2139
+#: includes/Core/AssetService.php:2144
 msgid "The reported item will be taken down from public view and the report marked resolved."
 msgstr "Указанный элемент будет удален из открытого доступа, а отчет будет помечен как разрешенный."
 
-#: includes/Core/AssetService.php:2142
+#: includes/Core/AssetService.php:2147
 msgid "Could not remove the content. Try again."
 msgstr "Не удалось удалить содержимое. Попробуйте снова."
 
-#: includes/Core/AssetService.php:2143
+#: includes/Core/AssetService.php:2148
 #: includes/Moderation/ModerationLogService.php:333
 #: includes/Notifications/NotificationMessageService.php:807
 msgid "Report resolved"
 msgstr "Отчет разрешен"
 
-#: includes/Core/AssetService.php:2144
+#: includes/Core/AssetService.php:2149
 msgid "Could not resolve the report. Try again."
 msgstr "Не удалось рассмотреть жалобу. Попробуйте ещё раз."
 
-#: includes/Core/AssetService.php:2145
+#: includes/Core/AssetService.php:2150
 #: includes/Moderation/ModerationLogService.php:332
 #: includes/Notifications/NotificationMessageService.php:837
 msgid "Report escalated"
 msgstr "Жалоба передана выше"
 
-#: includes/Core/AssetService.php:2146
+#: includes/Core/AssetService.php:2151
 msgid "Could not escalate the report. Try again."
 msgstr "Не удалось передать жалобу выше. Попробуйте ещё раз."
 
-#: includes/Core/AssetService.php:2147 includes/Core/AssetService.php:2222
+#: includes/Core/AssetService.php:2152 includes/Core/AssetService.php:2227
 msgid "Warning sent."
 msgstr "Предупреждение отправлено."
 
-#: includes/Core/AssetService.php:2148 includes/Core/AssetService.php:2223
+#: includes/Core/AssetService.php:2153 includes/Core/AssetService.php:2228
 msgid "Could not warn the member."
 msgstr "Не удалось предупредить участника."
 
-#: includes/Core/AssetService.php:2150
+#: includes/Core/AssetService.php:2155
 msgid "Could not issue a strike."
 msgstr "Не удалось выдать предупреждение."
 
-#: includes/Core/AssetService.php:2154
+#: includes/Core/AssetService.php:2159
 #: includes/Moderation/ModerationLogService.php:320
 msgid "Strike reversed"
 msgstr "Предупреждение отменено"
 
-#: includes/Core/AssetService.php:2155
+#: includes/Core/AssetService.php:2160
 #: includes/Moderation/ModerationService.php:1719
 msgid "Could not reverse the strike. Try again."
 msgstr "Не удалось отменить предупреждение. Попробуйте ещё раз."
 
-#: includes/Core/AssetService.php:2156
+#: includes/Core/AssetService.php:2161
 msgid "This member has no active strikes."
 msgstr "У этого участника нет активных предупреждений."
 
 #. translators: %d: number of active strikes.
-#: includes/Core/AssetService.php:2158
+#: includes/Core/AssetService.php:2163
 #, php-format
 msgid "Reverse the most recent strike (%d active)"
 msgstr "Отменить последнее предупреждение (активных: %d)"
 
-#: includes/Core/AssetService.php:2160
+#: includes/Core/AssetService.php:2165
 msgid "They lose posting access, and see the reason you choose on their account page and in the suspension email."
 msgstr "Участник теряет возможность публиковать материалы и видит выбранную вами причину на странице своего аккаунта и в письме о приостановке доступа."
 
 #. translators: %d: number of days.
-#: includes/Core/AssetService.php:2168
+#: includes/Core/AssetService.php:2173
 #, php-format
 msgid "%d days"
 msgstr "%d дн."
 
-#: includes/Core/AssetService.php:2171 assets/js/admin/members.js:132
+#: includes/Core/AssetService.php:2176 assets/js/admin/members.js:132
 msgid "Choose a reason. The member will see it."
 msgstr "Выберите причину. Участник её увидит."
 
-#: includes/Core/AssetService.php:2172 assets/js/admin/members.js:135
+#: includes/Core/AssetService.php:2177 assets/js/admin/members.js:135
 msgid "Add a note to explain the reason when you choose Other."
 msgstr "Добавьте пояснение, если выбрали вариант «Другое»."
 
-#: includes/Core/AssetService.php:2174
+#: includes/Core/AssetService.php:2179
 msgid "Could not suspend the member."
 msgstr "Не удалось приостановить доступ участнику."
 
 #. translators: %s: member display name.
-#: includes/Core/AssetService.php:2176
+#: includes/Core/AssetService.php:2181
 #, php-format
 msgid "Lift %s's suspension?"
 msgstr "Снять приостановку с %s?"
 
-#: includes/Core/AssetService.php:2177
+#: includes/Core/AssetService.php:2182
 msgid "Lift this suspension?"
 msgstr "Снять эту приостановку?"
 
-#: includes/Core/AssetService.php:2178
+#: includes/Core/AssetService.php:2183
 msgid "They can post and take part again straight away. This is recorded in the moderation log."
 msgstr "Участник сразу сможет снова публиковать и участвовать. Это записывается в журнал модерации."
 
-#: includes/Core/AssetService.php:2181
+#: includes/Core/AssetService.php:2186
 msgid "This suspension was already lifted."
 msgstr "Эта приостановка уже снята."
 
-#: includes/Core/AssetService.php:2182
+#: includes/Core/AssetService.php:2187
 msgid "Could not lift the suspension. Try again."
 msgstr "Не удалось снять приостановку. Попробуйте ещё раз."
 
-#: includes/Core/AssetService.php:2183
+#: includes/Core/AssetService.php:2188
 msgid "Could not load this member's Spaces. Try again."
 msgstr "Не удалось загрузить пространства этого участника. Попробуйте ещё раз."
 
-#: includes/Core/AssetService.php:2184
+#: includes/Core/AssetService.php:2189
 msgid "This member is no longer in a Space you can ban them from."
 msgstr "Этот участник больше не состоит в пространстве, где Вы можете его заблокировать."
 
 #. translators: %s: member display name.
-#: includes/Core/AssetService.php:2186
+#: includes/Core/AssetService.php:2191
 #, php-format
 msgid "Ban %s from a Space?"
 msgstr "Заблокировать %s в пространстве?"
 
-#: includes/Core/AssetService.php:2187
+#: includes/Core/AssetService.php:2192
 msgid "They leave the Space and cannot rejoin until the ban is lifted. This is recorded in the moderation log."
 msgstr "Участник покидает пространство и не может вступить снова, пока блокировка не снята. Это записывается в журнал модерации."
 
-#: includes/Core/AssetService.php:2188 includes/Core/AssetService.php:2502
+#: includes/Core/AssetService.php:2193 includes/Core/AssetService.php:2507
 #: templates/parts/space-settings-panel-members.php:201
 msgid "Ban"
 msgstr "Забанить"
 
-#: includes/Core/AssetService.php:2190
+#: includes/Core/AssetService.php:2195
 msgid "Reason (optional)"
 msgstr "Причина (необязательно)"
 
-#: includes/Core/AssetService.php:2191
+#: includes/Core/AssetService.php:2196
 msgid "Banned from the Space."
 msgstr "Заблокирован в пространстве."
 
-#: includes/Core/AssetService.php:2192
+#: includes/Core/AssetService.php:2197
 msgid "Could not ban the member. Try again."
 msgstr "Не удалось заблокировать участника. Попробуйте ещё раз."
 
-#: includes/Core/AssetService.php:2193
+#: includes/Core/AssetService.php:2198
 msgid "This member has no Space bans now."
 msgstr "У этого участника сейчас нет блокировок в пространствах."
 
 #. translators: %s: member display name.
-#: includes/Core/AssetService.php:2195
+#: includes/Core/AssetService.php:2200
 #, php-format
 msgid "Lift a Space ban for %s?"
 msgstr "Снять блокировку в пространстве для %s?"
 
-#: includes/Core/AssetService.php:2196
+#: includes/Core/AssetService.php:2201
 msgid "They can ask to join that Space again. This is recorded in the moderation log."
 msgstr "Участник сможет снова подать запрос на вступление в это пространство. Это записывается в журнал модерации."
 
-#: includes/Core/AssetService.php:2197
+#: includes/Core/AssetService.php:2202
 msgid "Lift ban"
 msgstr "Снять блокировку"
 
-#: includes/Core/AssetService.php:2198
+#: includes/Core/AssetService.php:2203
 msgid "Space ban lifted."
 msgstr "Блокировка в пространстве снята."
 
-#: includes/Core/AssetService.php:2199
+#: includes/Core/AssetService.php:2204
 msgid "That ban was already lifted."
 msgstr "Эта блокировка уже снята."
 
-#: includes/Core/AssetService.php:2200
+#: includes/Core/AssetService.php:2205
 msgid "Could not lift the ban. Try again."
 msgstr "Не удалось снять блокировку. Попробуйте ещё раз."
 
-#: includes/Core/AssetService.php:2201
+#: includes/Core/AssetService.php:2206
 msgid "Describe why you are appealing (at least 10 characters)."
 msgstr "Опишите, почему вы подаёте апелляцию (не менее 10 символов)."
 
-#: includes/Core/AssetService.php:2202
+#: includes/Core/AssetService.php:2207
 msgid "Your appeal has been submitted."
 msgstr "Ваша апелляция была подана."
 
-#: includes/Core/AssetService.php:2203
+#: includes/Core/AssetService.php:2208
 msgid "Could not submit your appeal. Try again."
 msgstr "Не удалось подать вашу апелляцию. Попробуйте снова."
 
-#: includes/Core/AssetService.php:2204
+#: includes/Core/AssetService.php:2209
 msgid "Approve this appeal?"
 msgstr "Одобрить эту апелляцию?"
 
-#: includes/Core/AssetService.php:2205
+#: includes/Core/AssetService.php:2210
 msgid "The member’s suspension will be lifted and they will be notified."
 msgstr "Приостановка участника будет снята, и он будет уведомлен."
 
-#: includes/Core/AssetService.php:2207
+#: includes/Core/AssetService.php:2212
 msgid "Appeal approved: suspension lifted."
 msgstr "Апелляция одобрена: приостановка доступа снята."
 
-#: includes/Core/AssetService.php:2208
+#: includes/Core/AssetService.php:2213
 msgid "Could not approve the appeal. Try again."
 msgstr "Не удалось одобрить апелляцию. Попробуйте снова."
 
-#: includes/Core/AssetService.php:2209
+#: includes/Core/AssetService.php:2214
 msgid "Deny this appeal?"
 msgstr "Отклонить эту апелляцию?"
 
-#: includes/Core/AssetService.php:2212
+#: includes/Core/AssetService.php:2217
 msgid "The suspension stays in place. The member will be notified of the decision."
 msgstr "Приостановка остается в силе. Участник будет уведомлен о решении."
 
-#: includes/Core/AssetService.php:2214
+#: includes/Core/AssetService.php:2219
 #: includes/Moderation/ModerationLogService.php:339
 msgid "Appeal denied"
 msgstr "Апелляция отклонена"
 
-#: includes/Core/AssetService.php:2215
+#: includes/Core/AssetService.php:2220
 msgid "Could not deny the appeal. Try again."
 msgstr "Не удалось отклонить апелляцию. Попробуйте снова."
 
-#: includes/Core/AssetService.php:2216 templates/spaces/moderation.php:463
+#: includes/Core/AssetService.php:2221 templates/spaces/moderation.php:463
 msgid "Remove this member from the space?"
 msgstr "Удалить этого участника из пространства?"
 
-#: includes/Core/AssetService.php:2217 includes/Core/AssetService.php:2496
+#: includes/Core/AssetService.php:2222 includes/Core/AssetService.php:2501
 msgid "They will lose access to this space immediately."
 msgstr "Они сразу потеряют доступ к этому пространству."
 
-#: includes/Core/AssetService.php:2224
+#: includes/Core/AssetService.php:2229
 msgid "Could not remove the member from this space. Try again."
 msgstr "Не удалось удалить участника из этого пространства. Попробуйте ещё раз."
 
-#: includes/Core/AssetService.php:2225
+#: includes/Core/AssetService.php:2230
 msgid "Could not approve the join request. Try again."
 msgstr "Не удалось одобрить заявку на вступление. Попробуйте ещё раз."
 
-#: includes/Core/AssetService.php:2226
+#: includes/Core/AssetService.php:2231
 msgid "Could not decline the join request. Try again."
 msgstr "Не удалось отклонить заявку на вступление. Попробуйте ещё раз."
 
 #. translators: 1: current step number, 2: total step count
-#: includes/Core/AssetService.php:2254
+#: includes/Core/AssetService.php:2259
 #, php-format
 msgid "Step %1$s of %2$s"
 msgstr "Шаг %1$s из %2$s"
 
-#: includes/Core/AssetService.php:2255
+#: includes/Core/AssetService.php:2260
 msgid "Display name must be at least 2 characters."
 msgstr "Отображаемое имя должно содержать минимум 2 символа."
 
-#: includes/Core/AssetService.php:2256 templates/auth/signup.php:446
+#: includes/Core/AssetService.php:2261 templates/auth/signup.php:446
 #: templates/onboarding/index.php:869
 msgid "Your name"
 msgstr "Ваше имя"
 
-#: includes/Core/AssetService.php:2257
+#: includes/Core/AssetService.php:2262
 msgid "@username"
 msgstr "@имя_пользователя"
 
-#: includes/Core/AssetService.php:2258 templates/onboarding/index.php:878
+#: includes/Core/AssetService.php:2263 templates/onboarding/index.php:878
 msgid "Add a short bio so people know what you're into."
 msgstr "Добавьте краткую биографию, чтобы люди знали, что вас интересует."
 
-#: includes/Core/AssetService.php:2259
+#: includes/Core/AssetService.php:2264
 msgid "Checking…"
 msgstr "Проверка…"
 
-#: includes/Core/AssetService.php:2260
+#: includes/Core/AssetService.php:2265
 msgid "Available"
 msgstr "Доступно"
 
-#: includes/Core/AssetService.php:2271
+#: includes/Core/AssetService.php:2276
 msgid "Follow request sent."
 msgstr "Запрос на подписку отправлен."
 
-#: includes/Core/AssetService.php:2272
+#: includes/Core/AssetService.php:2277
 msgid "Skipped. You can fill in your profile any time."
 msgstr "Пропущено. Заполнить профиль можно в любое время."
 
-#: includes/Core/AssetService.php:2273
+#: includes/Core/AssetService.php:2278
 msgid "Joined the space."
 msgstr "Присоединились к пространству."
 
-#: includes/Core/AssetService.php:2274
+#: includes/Core/AssetService.php:2279
 msgid "Left the space."
 msgstr "Покинули пространство."
 
-#: includes/Core/AssetService.php:2275
+#: includes/Core/AssetService.php:2280
 msgid "Could not update space. Try again."
 msgstr "Не удалось обновить пространство. Попробуйте ещё раз."
 
-#: includes/Core/AssetService.php:2276
+#: includes/Core/AssetService.php:2281
 msgid "Following."
 msgstr "Подписан."
 
-#: includes/Core/AssetService.php:2277
+#: includes/Core/AssetService.php:2282
 msgid "Unfollowed."
 msgstr "Отписан."
 
-#: includes/Core/AssetService.php:2278
+#: includes/Core/AssetService.php:2283
 msgid "Could not update follow. Try again."
 msgstr "Не удалось изменить подписку. Попробуйте ещё раз."
 
 #. translators: %s: maximum upload size in megabytes.
-#: includes/Core/AssetService.php:2280
+#: includes/Core/AssetService.php:2285
 #, php-format
 msgid "Image too large. Max %sMB."
 msgstr "Изображение слишком большое. Максимум: %s МБ."
 
 #. translators: 1: maximum megapixels, 2: maximum pixels on a single side
-#: includes/Core/AssetService.php:2282
+#: includes/Core/AssetService.php:2287
 #, php-format
 msgid "That image is too large to process (over %1$s megapixels or %2$s pixels on a side). Please choose a smaller photo."
 msgstr "Это изображение слишком большое для обработки (более %1$s мегапикселей или %2$s пикселей по стороне). Выберите фото меньшего размера."
 
-#: includes/Core/AssetService.php:2283
+#: includes/Core/AssetService.php:2288
 msgid "Could not upload photo. Try again."
 msgstr "Не удалось загрузить фото. Попробуйте ещё раз."
 
-#: includes/Core/AssetService.php:2284
+#: includes/Core/AssetService.php:2289
 msgid "Profile photo updated."
 msgstr "Фотография профиля обновлена."
 
-#: includes/Core/AssetService.php:2285
+#: includes/Core/AssetService.php:2290
 msgid "You are all set. Welcome aboard!"
 msgstr "Все готово. Добро пожаловать на борт!"
 
-#: includes/Core/AssetService.php:2286
+#: includes/Core/AssetService.php:2291
 msgid "Could not finish onboarding. Try again."
 msgstr "Не удалось завершить знакомство с сайтом. Попробуйте ещё раз."
 
-#: includes/Core/AssetService.php:2287
+#: includes/Core/AssetService.php:2292
 msgid "Could not save your interests. Try again."
 msgstr "Не удалось сохранить ваши интересы. Попробуйте ещё раз."
 
-#: includes/Core/AssetService.php:2293
+#: includes/Core/AssetService.php:2298
 msgid "Your profile could not be saved. Please check your details and try again."
 msgstr "Не удалось сохранить профиль. Проверьте данные и попробуйте ещё раз."
 
-#: includes/Core/AssetService.php:2294
+#: includes/Core/AssetService.php:2299
 msgid "That username is not available. Please choose another."
 msgstr "Это имя пользователя недоступно. Выберите другое."
 
-#: includes/Core/AssetService.php:2295
+#: includes/Core/AssetService.php:2300
 msgid "Your notification settings could not be saved. Try again."
 msgstr "Не удалось сохранить настройки уведомлений. Попробуйте ещё раз."
 
-#: includes/Core/AssetService.php:2338
+#: includes/Core/AssetService.php:2343
 msgid "Could not mark all as read."
 msgstr "Не удалось отметить все как прочитанные."
 
 #. translators: %d: number of selected notifications.
-#: includes/Core/AssetService.php:2340
+#: includes/Core/AssetService.php:2345
 #, php-format
 msgid "%d selected"
 msgstr "Выбрано: %d"
 
-#: includes/Core/AssetService.php:2341
+#: includes/Core/AssetService.php:2346
 msgid "Delete notifications"
 msgstr "Удалить уведомления"
 
 #. translators: %d: number of selected notifications.
-#: includes/Core/AssetService.php:2343
+#: includes/Core/AssetService.php:2348
 #, php-format
 msgid "%d selected notifications will be deleted. This cannot be undone."
 msgstr "Выбранные уведомления (%d) будут удалены. Это действие нельзя отменить."
 
 #. translators: %d: number of notifications deleted.
-#: includes/Core/AssetService.php:2346
+#: includes/Core/AssetService.php:2351
 #, php-format
 msgid "%d notifications deleted."
 msgstr "Удалено уведомлений: %d."
 
-#: includes/Core/AssetService.php:2347
+#: includes/Core/AssetService.php:2352
 msgid "Could not delete the notifications. Try again."
 msgstr "Не удалось удалить уведомления. Попробуйте ещё раз."
 
-#: includes/Core/AssetService.php:2348
+#: includes/Core/AssetService.php:2353
 msgid "Could not mark this notification as read."
 msgstr "Не удалось отметить это уведомление как прочитанное."
 
-#: includes/Core/AssetService.php:2349
+#: includes/Core/AssetService.php:2354
 msgid "Could not dismiss. Try again."
 msgstr "Не удалось отклонить. Попробуйте снова."
 
-#: includes/Core/AssetService.php:2350
+#: includes/Core/AssetService.php:2355
 msgid "Invitation accepted: you have joined the space."
 msgstr "Приглашение принято: вы вступили в пространство."
 
 #. translators: %s is the formatted number of unread notifications (e.g. "12" or "99+").
-#: includes/Core/AssetService.php:2364
+#: includes/Core/AssetService.php:2369
 #: templates/parts/notifications-hero.php:96
 #, php-format
 msgid "%s unread"
 msgstr "Непрочитанных: %s"
 
-#: includes/Core/AssetService.php:2367
+#: includes/Core/AssetService.php:2372
 msgid "Could not update those requests."
 msgstr "Не удалось обновить эти заявки."
 
 #. translators: 1: number handled, 2: number no longer pending.
-#: includes/Core/AssetService.php:2369
+#: includes/Core/AssetService.php:2374
 #, php-format
 msgid "%1$d handled, %2$d no longer pending."
 msgstr "Обработано: %1$d, больше не ожидают: %2$d."
 
 #. translators: %d: number of members approved.
-#: includes/Core/AssetService.php:2371
+#: includes/Core/AssetService.php:2376
 #, php-format
 msgid "%d members approved."
 msgstr "Одобрено участников: %d."
 
 #. translators: %d: number of requests declined.
-#: includes/Core/AssetService.php:2373
+#: includes/Core/AssetService.php:2378
 #, php-format
 msgid "%d requests declined."
 msgstr "Отклонено заявок: %d."
 
-#: includes/Core/AssetService.php:2389
+#: includes/Core/AssetService.php:2394
 msgid "Just now"
 msgstr "Только что"
 
 #. translators: %d: number of seconds
-#: includes/Core/AssetService.php:2391
+#: includes/Core/AssetService.php:2396
 #, php-format
 msgid "%ds ago"
 msgstr "%d сек назад"
 
 #. translators: %d: number of minutes
-#: includes/Core/AssetService.php:2393
+#: includes/Core/AssetService.php:2398
 #, php-format
 msgid "%d min ago"
 msgstr "%d мин назад"
 
 #. translators: %s: relative time the prefs were last saved (e.g. "2 min ago")
-#: includes/Core/AssetService.php:2399
+#: includes/Core/AssetService.php:2404
 #, php-format
 msgid "Saved %s"
 msgstr "Сохранено %s"
 
-#: includes/Core/AssetService.php:2400
+#: includes/Core/AssetService.php:2405
 msgid "Space preference saved."
 msgstr "Предпочтение пространства сохранено."
 
-#: includes/Core/AssetService.php:2401
+#: includes/Core/AssetService.php:2406
 msgid "Could not save space preference."
 msgstr "Не удалось сохранить предпочтение пространства."
 
-#: includes/Core/AssetService.php:2402
+#: includes/Core/AssetService.php:2407
 msgid "Could not save preferences."
 msgstr "Не удалось сохранить предпочтения."
 
-#: includes/Core/AssetService.php:2403
+#: includes/Core/AssetService.php:2408
 msgid "Preferences saved."
 msgstr "Предпочтения сохранены."
 
-#: includes/Core/AssetService.php:2406
+#: includes/Core/AssetService.php:2411
 msgid "You will no longer receive newsletters or announcements."
 msgstr "Вы больше не будете получать рассылки и объявления."
 
-#: includes/Core/AssetService.php:2407
+#: includes/Core/AssetService.php:2412
 msgid "You will receive newsletters and announcements again."
 msgstr "Вы снова будете получать рассылки и объявления."
 
-#: includes/Core/AssetService.php:2408
+#: includes/Core/AssetService.php:2413
 msgid "Could not update your broadcast email preference."
 msgstr "Не удалось изменить настройку рассылочных писем."
 
-#: includes/Core/AssetService.php:2409
+#: includes/Core/AssetService.php:2414
 msgid "Email preference saved."
 msgstr "Настройки почтовых уведомлений сохранены."
 
-#: includes/Core/AssetService.php:2410
+#: includes/Core/AssetService.php:2415
 msgid "Could not save your email preference."
 msgstr "Не удалось сохранить настройки почтовых уведомлений."
 
-#: includes/Core/AssetService.php:2427
+#: includes/Core/AssetService.php:2432
 msgid "Please name this search first."
 msgstr "Пожалуйста, сначала назовите этот поиск."
 
-#: includes/Core/AssetService.php:2428
+#: includes/Core/AssetService.php:2433
 msgid "Search saved."
 msgstr "Поиск сохранен."
 
-#: includes/Core/AssetService.php:2429
+#: includes/Core/AssetService.php:2434
 msgid "Saving searches is not available right now."
 msgstr "Сохранение поисков сейчас недоступно."
 
-#: includes/Core/AssetService.php:2430
+#: includes/Core/AssetService.php:2435
 msgid "Could not save this search. Try again."
 msgstr "Не удалось сохранить этот поиск. Попробуйте ещё раз."
 
-#: includes/Core/AssetService.php:2431
+#: includes/Core/AssetService.php:2436
 msgid "Could not delete this saved search. Try again."
 msgstr "Не удалось удалить этот сохранённый поиск. Попробуйте ещё раз."
 
-#: includes/Core/AssetService.php:2432
+#: includes/Core/AssetService.php:2437
 msgid "Could not update this follow. Try again."
 msgstr "Не удалось обновить эту подписку. Попробуйте ещё раз."
 
-#: includes/Core/AssetService.php:2441
+#: includes/Core/AssetService.php:2446
 msgid "Could not update your membership. Try again."
 msgstr "Не удалось обновить Ваше членство. Попробуйте ещё раз."
 
-#: includes/Core/AssetService.php:2442
+#: includes/Core/AssetService.php:2447
 msgid "Recent searches"
 msgstr "Недавние поиски"
 
-#: includes/Core/AssetService.php:2443
+#: includes/Core/AssetService.php:2448
 msgid "Recent:"
 msgstr "Недавние:"
 
-#: includes/Core/AssetService.php:2445
+#: includes/Core/AssetService.php:2450
 msgid "Search suggestions"
 msgstr "Предложения поиска"
 
-#: includes/Core/AssetService.php:2467
+#: includes/Core/AssetService.php:2472
 msgid "Could not update follow state. Try again."
 msgstr "Не удалось обновить состояние подписки. Попробуйте снова."
 
 #. translators: %s: hashtag slug (without the leading #)
-#: includes/Core/AssetService.php:2469
+#: includes/Core/AssetService.php:2474
 #, php-format
 msgid "Unfollowed #%s"
 msgstr "Отписаны #%s"
 
 #. translators: %s: hashtag slug (without the leading #)
-#: includes/Core/AssetService.php:2471
+#: includes/Core/AssetService.php:2476
 #, php-format
 msgid "Following #%s"
 msgstr "Подписаны на #%s"
 
-#: includes/Core/AssetService.php:2489
+#: includes/Core/AssetService.php:2494
 msgid "Remove this member?"
 msgstr "Удалить этого участника?"
 
 #. translators: %s: the member's name.
-#: includes/Core/AssetService.php:2491
+#: includes/Core/AssetService.php:2496
 #, php-format
 msgid "Remove %s from this space?"
 msgstr "Удалить %s из этого пространства?"
 
 #. translators: %s: the member's name.
-#: includes/Core/AssetService.php:2493
+#: includes/Core/AssetService.php:2498
 #, php-format
 msgid "Ban %s from this space?"
 msgstr "Заблокировать %s в этом пространстве?"
 
-#: includes/Core/AssetService.php:2494
+#: includes/Core/AssetService.php:2499
 msgid "Reason (optional, kept in the moderation log)"
 msgstr "Причина (необязательно, сохраняется в журнале модерации)"
 
-#: includes/Core/AssetService.php:2495
+#: includes/Core/AssetService.php:2500
 msgid "Reason for the ban"
 msgstr "Причина блокировки"
 
-#: includes/Core/AssetService.php:2498
+#: includes/Core/AssetService.php:2503
 msgid "Could not remove member. Try again."
 msgstr "Не удалось удалить участника. Попробуйте снова."
 
-#: includes/Core/AssetService.php:2499
+#: includes/Core/AssetService.php:2504
 msgid "Could not update role. Try again."
 msgstr "Не удалось обновить роль. Попробуйте снова."
 
-#: includes/Core/AssetService.php:2500
+#: includes/Core/AssetService.php:2505
 msgid "Ban this member?"
 msgstr "Забанить этого участника?"
 
-#: includes/Core/AssetService.php:2501
+#: includes/Core/AssetService.php:2506
 msgid "They will be removed and blocked from rejoining this space."
 msgstr "Они будут удалены и заблокированы от повторного присоединения к этому пространству."
 
-#: includes/Core/AssetService.php:2503
+#: includes/Core/AssetService.php:2508
 msgid "Could not ban member. Try again."
 msgstr "Не удалось забанить участника. Попробуйте снова."
 
-#: includes/Core/AssetService.php:2504
+#: includes/Core/AssetService.php:2509
 msgid "Unban this member?"
 msgstr "Снять блокировку с этого участника?"
 
-#: includes/Core/AssetService.php:2505
+#: includes/Core/AssetService.php:2510
 msgid "They will be able to request or join this space again."
 msgstr "Участник снова сможет подать заявку на вступление или вступить в это пространство."
 
-#: includes/Core/AssetService.php:2506
+#: includes/Core/AssetService.php:2511
 #: templates/parts/space-settings-panel-members.php:259
 msgid "Unban"
 msgstr "Снять блокировку"
 
-#: includes/Core/AssetService.php:2507
+#: includes/Core/AssetService.php:2512
 msgid "Could not unban member. Try again."
 msgstr "Не удалось снять блокировку с участника. Попробуйте ещё раз."
 
-#: includes/Core/AssetService.php:2526
+#: includes/Core/AssetService.php:2531
 msgid "Fields saved"
 msgstr "Поля сохранены"
 
-#: includes/Core/AssetService.php:2527
+#: includes/Core/AssetService.php:2532
 msgid "Could not save the fields. Try again."
 msgstr "Не удалось сохранить поля. Попробуйте снова."
 
 #. translators: %s: masked email address the code was sent to
-#: includes/Core/AssetService.php:2567
+#: includes/Core/AssetService.php:2572
 #, php-format
 msgid "Code sent to %s"
 msgstr "Код отправлен на %s"
 
-#: includes/Core/AssetService.php:2568
+#: includes/Core/AssetService.php:2573
 msgid "Code sent: check your email"
 msgstr "Код отправлен: проверьте электронную почту"
 
-#: includes/Core/AssetService.php:2569
+#: includes/Core/AssetService.php:2574
 msgid "Enter your email and password to sign in."
 msgstr "Введите ваш адрес электронной почты и пароль для входа."
 
-#: includes/Core/AssetService.php:2571
+#: includes/Core/AssetService.php:2576
 msgid "Signed in."
 msgstr "Вошли в систему."
 
-#: includes/Core/AssetService.php:2573
+#: includes/Core/AssetService.php:2578
 msgid "That code was not correct."
 msgstr "Этот код был неправильным."
 
-#: includes/Core/AssetService.php:2574
+#: includes/Core/AssetService.php:2579
 msgid "If your session is still valid, a code is on its way."
 msgstr "Если ваш сеанс все еще действителен, код уже в пути."
 
-#: includes/Core/AssetService.php:2575
+#: includes/Core/AssetService.php:2580
 msgid "Could not send the code. Try your authenticator app."
 msgstr "Не удалось отправить код. Попробуйте приложение для аутентификации."
 
-#: includes/Core/AssetService.php:2596
+#: includes/Core/AssetService.php:2601
 msgid "Please fill in your email and password."
 msgstr "Укажите адрес электронной почты и пароль."
 
-#: includes/Core/AssetService.php:2597
+#: includes/Core/AssetService.php:2602
 msgid "Please enter a password."
 msgstr "Введите пароль."
 
-#: includes/Core/AssetService.php:2598
+#: includes/Core/AssetService.php:2603
 msgid "Please enter your email address."
 msgstr "Введите адрес электронной почты."
 
-#: includes/Core/AssetService.php:2600
+#: includes/Core/AssetService.php:2605
 msgid "Please agree to the Terms of Service and Privacy Policy to continue."
 msgstr "Пожалуйста, согласитесь с условиями обслуживания и политикой конфиденциальности, чтобы продолжить."
 
-#: includes/Core/AssetService.php:2601
+#: includes/Core/AssetService.php:2606
 msgid "Please answer the verification question."
 msgstr "Пожалуйста, ответьте на вопрос проверки."
 
-#: includes/Core/AssetService.php:2602
+#: includes/Core/AssetService.php:2607
 msgid "Could not create your account."
 msgstr "Не удалось создать вашу учетную запись."
 
-#: includes/Core/AssetService.php:2603
+#: includes/Core/AssetService.php:2608
 msgid "Account created. Welcome aboard!"
 msgstr "Учетная запись создана. Добро пожаловать на борт!"
 
-#: includes/Core/AssetService.php:2608
+#: includes/Core/AssetService.php:2613
 msgid "Please choose a username."
 msgstr "Выберите имя пользователя."
 
-#: includes/Core/AssetService.php:2642
+#: includes/Core/AssetService.php:2647
 msgid "Please enter your email or username."
 msgstr "Пожалуйста, введите ваш адрес электронной почты или имя пользователя."
 
-#: includes/Core/AssetService.php:2643
+#: includes/Core/AssetService.php:2648
 msgid "If an account matches, a reset link is on its way."
 msgstr "Если учетная запись совпадает, ссылка для сброса уже в пути."
 
-#: includes/Core/AssetService.php:2645
+#: includes/Core/AssetService.php:2650
 msgid "Please choose a new password."
 msgstr "Пожалуйста, выберите новый пароль."
 
-#: includes/Core/AssetService.php:2646
+#: includes/Core/AssetService.php:2651
 msgid "Could not reset your password."
 msgstr "Не удалось сбросить ваш пароль."
 
-#: includes/Core/AssetService.php:2647
+#: includes/Core/AssetService.php:2652
 msgid "Password updated. Please sign in."
 msgstr "Пароль обновлен. Пожалуйста, войдите."
 
@@ -22790,39 +22809,35 @@ msgstr "Опубликовать как объявление (закреплен
 msgid "Members only: non-members see a teaser and a join prompt"
 msgstr "Только для участников: не участники видят анонс и приглашение присоединиться"
 
-#: templates/partials/composer.php:761 templates/partials/composer.php:762
-msgid "More tools"
-msgstr "Другие инструменты"
-
-#: templates/partials/composer.php:791
+#: templates/partials/composer.php:795
 msgid "Posting to"
 msgstr "Публикация в"
 
-#: templates/partials/composer.php:800
+#: templates/partials/composer.php:804
 msgid "Who can see this post"
 msgstr "Кто может видеть этот пост"
 
-#: templates/partials/composer.php:812
+#: templates/partials/composer.php:816
 msgid "Visible to everyone."
 msgstr "Видимо для всех."
 
-#: templates/partials/composer.php:824
+#: templates/partials/composer.php:828
 msgid "Only people who follow you."
 msgstr "Только люди, которые вас подписаны."
 
-#: templates/partials/composer.php:836
+#: templates/partials/composer.php:840
 msgid "Only your accepted connections."
 msgstr "Только ваши принятые подключения."
 
-#: templates/partials/composer.php:850
+#: templates/partials/composer.php:854
 msgid "Non-members see a teaser and a join prompt."
 msgstr "Не участники видят анонс и приглашение присоединиться."
 
-#: templates/partials/composer.php:863
+#: templates/partials/composer.php:867
 msgid "Saved for your eyes only."
 msgstr "Сохранено только для вас."
 
-#: templates/partials/composer.php:882 templates/partials/composer.php:883
+#: templates/partials/composer.php:886 templates/partials/composer.php:887
 msgid "Discard draft"
 msgstr "Отклонить черновик"
 
