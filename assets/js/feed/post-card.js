@@ -1082,6 +1082,7 @@ async function submitReply( form ) {
 			}
 			clearField( ta );
 			form.hidden = true;
+			dropCommentsCache( postId );
 			showStoredCommentCount( postId, res.data );
 			return;
 		}
@@ -1185,6 +1186,7 @@ async function saveCommentEdit( form ) {
 			mark.textContent = t( 'edited', '(edited)' );
 			header.appendChild( mark );
 		}
+		dropCommentsCache( commentScope( card ).postId );
 		closeCommentEditor( form );
 		bnToast( t( 'commentUpdated', 'Comment updated' ), { tone: 'success' } );
 	} catch ( _e ) {
@@ -1219,6 +1221,7 @@ async function deleteComment( card ) {
 		para.hidden              = false;
 	}
 	commentPart( card, '.bn-comment__actions' )?.remove();
+	dropCommentsCache( postId );
 	showStoredCommentCount( postId, res.data );
 	bnToast( t( 'commentDeletedToast', 'Comment deleted' ), { tone: 'success' } );
 }
@@ -1737,6 +1740,11 @@ function commentsFetcher( listEl ) {
 	}, { capture: true, passive: true } );
 } );
 
+// A comment write makes the cached first page wrong; the next open fetches again.
+function dropCommentsCache( postId ) {
+	if ( window.bnPanel && window.bnPanel.invalidate ) { window.bnPanel.invalidate( 'comments:' + postId ); }
+}
+
 function* bnLoadComments( ctx ) {
 	const listEl = document.querySelector( '[data-comment-list="' + ctx.postId + '"]' );
 	if ( ! listEl || listEl.dataset.loaded ) {
@@ -1772,7 +1780,7 @@ function* bnLoadComments( ctx ) {
 				pending: rows ? drawSkeleton : null,
 				show: ( data ) => resolve( { ok: true, data } ),
 				fail: ( err ) => ( err && 'comments' === err.message ? resolve( { ok: false } ) : reject( err ) ),
-			} );
+			}, { fresh: true } );
 		} );
 		while ( listEl.firstChild ) {
 			listEl.removeChild( listEl.firstChild );
@@ -3203,6 +3211,7 @@ store( 'buddynext/post-card', {
 						bnInsertComment( listEl, res.data, { postId: ctx.postId, depth: 0 } );
 					}
 					clearField( inputEl );
+					dropCommentsCache( ctx.postId );
 					showStoredCommentCount( ctx.postId, res.data );
 					bnMarkCongratulated( ctx.postId );
 					if ( window.bnToast ) { window.bnToast( t( 'commentAdded', 'Comment added' ) ); }

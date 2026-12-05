@@ -420,8 +420,14 @@ function utcMs( sql ) {
 
 /** The one tool a post carries: 'document', 'poll', 'announcement' or ''. */
 function carriedTool( ctx ) {
-	if ( ( ctx.documentId || 0 ) > 0 ) { return 'document'; }
+	if ( ( ctx.documentId || 0 ) > 0 || ctx.documentUploading ) { return 'document'; }
 	return 'poll' === ctx.composerType || 'announcement' === ctx.composerType ? ctx.composerType : '';
+}
+
+/** Remove a preview tile and free the blob URL its audio player holds. */
+function dropThumb( el ) {
+	el.querySelectorAll( 'audio' ).forEach( ( a ) => { if ( 0 === a.src.indexOf( 'blob:' ) ) { URL.revokeObjectURL( a.src ); } } );
+	el.remove();
 }
 
 function toolName( kind ) {
@@ -958,12 +964,14 @@ const { state, actions } = store( 'buddynext/post-composer', {
 			} catch ( _e ) { return []; }
 		},
 		get moreActive() {
-			return this.moreActiveTools.length > 0;
+			try { return state.moreActiveTools.length > 0; } catch ( _e ) { return false; }
 		},
 		get moreLabel() {
-			const on   = this.moreActiveTools;
 			const base = t( 'moreTools', 'More tools' );
-			return on.length ? t( 'moreToolsOn', '%1$s, %2$s on' ).replace( '%1$s', base ).replace( '%2$s', on.join( ', ' ) ) : base;
+			try {
+				const on = state.moreActiveTools;
+				return on.length ? t( 'moreToolsOn', '%1$s, %2$s on' ).replace( '%1$s', base ).replace( '%2$s', on.join( ', ' ) ) : base;
+			} catch ( _e ) { return base; }
 		},
 		get moreOpen() {
 			try { return !! getContext().moreOpen; } catch ( _e ) { return false; }
@@ -1436,7 +1444,7 @@ const { state, actions } = store( 'buddynext/post-composer', {
 										_mediaState.ids = _mediaState.ids.filter( ( id ) => id !== mediaId );
 										_mediaState.previews = _mediaState.previews.filter( ( p ) => p.id !== mediaId );
 										composerCtx.mediaCount = _mediaState.ids.length;
-										thumb.remove();
+										dropThumb( thumb );
 										if ( ! _mediaState.ids.length && previewArea && ! previewArea.querySelector( '.bn-composer__media-failed' ) ) {
 											previewArea.hidden = true;
 										}
@@ -1450,7 +1458,7 @@ const { state, actions } = store( 'buddynext/post-composer', {
 							// Upload failed: drop the placeholder tile so a broken image
 							// is not left behind, then surface why.
 							if ( thumb ) {
-								thumb.remove();
+								dropThumb( thumb );
 							}
 							// Surface the real status. 404 = media engine inactive.
 							// eslint-disable-next-line no-console
@@ -1744,6 +1752,8 @@ const { state, actions } = store( 'buddynext/post-composer', {
 		},
 		* submit() {
 			const ctx     = getContext();
+			// This composer only: a second one on the page must not block (or be blocked by) it.
+			const root    = getElement()?.ref?.closest( '[data-wp-interactive="buddynext/post-composer"]' ) || document;
 			const content = ( ctx.content || '' ).trim();
 			// Already submitting: swallow the repeat click, no message.
 			if ( ctx.submitting ) {
@@ -1760,7 +1770,7 @@ const { state, actions } = store( 'buddynext/post-composer', {
 			}
 			// A file that did not attach stays visible in the row. Posting now would publish the text
 			// alone with no word of it, so stop and say what to do.
-			if ( document.querySelector( '.bn-composer__media-failed' ) ) {
+			if ( root.querySelector( '.bn-composer__media-failed' ) ) {
 				ctx.errorMessage   = t( 'failedFileBlocksPost', 'A file did not attach. Remove it, or add it again, before you post.' );
 				ctx.errorRetryable = false;
 				ctx.submitting     = false;
@@ -1971,7 +1981,7 @@ const { state, actions } = store( 'buddynext/post-composer', {
 					ctx.mediaCount       = 0;
 					document.querySelectorAll( '.bn-composer__media-preview' ).forEach( function ( area ) {
 						area.hidden = true;
-						area.querySelectorAll( '.bn-composer__media-thumb, .bn-composer__media-failed' ).forEach( function ( el ) { el.remove(); } );
+						area.querySelectorAll( '.bn-composer__media-thumb, .bn-composer__media-failed' ).forEach( dropThumb );
 					} );
 
 					// Reset every sub-form — schedule, poll and announcement — so the next
@@ -2181,6 +2191,7 @@ const { state, actions } = store( 'buddynext/post-composer', {
 		},
 		cancel() {
 			const ctx          = getContext();
+			const root         = getElement()?.ref?.closest( '[data-wp-interactive="buddynext/post-composer"]' ) || document;
 			ctx.composerOpen   = false;
 			ctx.content        = '';
 			ctx.submitting     = false;
@@ -2198,10 +2209,10 @@ const { state, actions } = store( 'buddynext/post-composer', {
 			_mediaState.ids      = [];
 			_mediaState.previews = [];
 			ctx.mediaCount       = 0;
-			const previewArea = document.querySelector( '.bn-composer__media-preview' );
+			const previewArea = root.querySelector( '.bn-composer__media-preview' );
 			if ( previewArea ) {
 				previewArea.hidden = true;
-				previewArea.querySelectorAll( '.bn-composer__media-thumb, .bn-composer__media-failed' ).forEach( ( el ) => el.remove() );
+				previewArea.querySelectorAll( '.bn-composer__media-thumb, .bn-composer__media-failed' ).forEach( dropThumb );
 			}
 		},
 		toggleStory( event ) {

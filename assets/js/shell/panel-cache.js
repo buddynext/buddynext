@@ -72,11 +72,13 @@
 		 * @param {string}   key   Cache key.
 		 * @param {Function} fetch Returns a Promise of the data.
 		 * @param {Object}   cb    show( data ), pending(), fail( err ).
+		 * @param {Object}   opts  Optional. fresh: ignore cached rows older than the TTL.
 		 * @return {void}
 		 */
-		open: function ( key, fetch, cb ) {
+		open: function ( key, fetch, cb, opts ) {
 			var e     = entries[ key ];
-			var shown = !! ( e && e.data );
+			// opts.fresh: rows older than the TTL are no cache (a thread must not show a stale paint).
+			var shown = !! ( e && e.data && ( ! ( opts && opts.fresh ) || Date.now() - e.at < TTL_MS ) );
 			var timer = 0;
 
 			if ( shown ) {
@@ -94,6 +96,16 @@
 					cb.fail( err );
 				}
 			} );
+		},
+
+		/**
+		 * Forget a key after a write, so the next open fetches.
+		 *
+		 * @param {string} key Cache key.
+		 * @return {void}
+		 */
+		invalidate: function ( key ) {
+			delete entries[ key ];
 		},
 
 		/**

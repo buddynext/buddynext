@@ -45,7 +45,11 @@
 		if ( ! p.media ) { return; }
 		if ( p.media.paused ) {
 			var started = p.media.play();
-			if ( started && started.catch ) { started.catch( function () { fail( card ); } ); }
+			if ( started && started.catch ) { started.catch( function ( err ) {
+				// A pause or another clip aborts a pending play(), and autoplay policy refuses it: neither is a bad file.
+				// A real media failure also fires the element's error event, handled below.
+				if ( err && 'NotSupportedError' === err.name ) { fail( card ); }
+			} ); }
 		} else {
 			p.media.pause();
 		}

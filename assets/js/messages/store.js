@@ -432,6 +432,9 @@ function buildPlayOverlay() {
  * @param {File} file The attachment.
  * @return {Promise<number>} Whole seconds, or 0 when unknown (not audio or video, or the browser cannot read it).
  */
+// The file whose length is wanted now: a slower read for an earlier pick must not land on a newer one.
+let durationFor = null;
+
 function fileDuration( file ) {
 	return new Promise( ( resolve ) => {
 		if ( ! /^(audio|video)\//.test( file.type || '' ) ) {
@@ -440,7 +443,13 @@ function fileDuration( file ) {
 		}
 		const el  = document.createElement( 0 === file.type.indexOf( 'video/' ) ? 'video' : 'audio' );
 		const url = URL.createObjectURL( file );
+		// Metadata that never fires must not hold the element and blob for good.
+		const timer = window.setTimeout( () => done( 0 ), 8000 );
 		const done = ( seconds ) => {
+			window.clearTimeout( timer );
+			el.onloadedmetadata = el.onerror = null;
+			el.removeAttribute( 'src' );
+			el.load();
 			URL.revokeObjectURL( url );
 			resolve( seconds );
 		};
@@ -1849,7 +1858,8 @@ const messagesStore = store( 'buddynext/messages', {
 			ctx.attachmentVisible = true;
 			ctx.attachmentId      = 0;
 			ctx.attachmentDuration = 0;
-			fileDuration( file ).then( ( seconds ) => { ctx.attachmentDuration = seconds; } );
+			durationFor = file;
+			fileDuration( file ).then( ( seconds ) => { if ( durationFor === file ) { ctx.attachmentDuration = seconds; } } );
 			// Fast small client preview (shared core) — replaces a full-res object
 			// URL so a large image doesn't decode megapixels into the tiny chip.
 			let preview = '';
@@ -2385,8 +2395,13 @@ const messagesStore = store( 'buddynext/messages', {
 								return;
 							}
 							const pos = getComputedStyle( el ).position;
-							if ( 'fixed' === pos || 'sticky' === pos ) {
-								cover = Math.max( cover, Math.ceil( el.getBoundingClientRect().bottom - box.top ) );
+							if ( 'fixed' !== pos && 'sticky' !== pos ) {
+								return;
+							}
+							// Chrome only: a header or nav, or a bar across the viewport. A cookie notice or a corner widget is not.
+							const r = el.getBoundingClientRect();
+							if ( el.matches( 'header, nav, [role="banner"], [role="navigation"], .site-header, #masthead' ) || r.width >= window.innerWidth * 0.8 ) {
+								cover = Math.max( cover, Math.min( 160, Math.ceil( r.bottom - box.top ) ) );
 							}
 						} );
 					}
