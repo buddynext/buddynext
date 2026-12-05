@@ -395,7 +395,8 @@ function swapButtonState( btn, newState ) {
 	// clobbering it with a text-only textContent) so a client-side join doesn't
 	// leave the button visually half-rendered until the next reload.
 	var newLabel = labelMap[ newState ];
-	var iconCheck = 'joined' === newState ? t( 'iconCheck', '' ) : '';
+	// An event teaser's button keeps its size across Join / Requested / Joined, so it never gets the icon.
+	var iconCheck = 'joined' === newState && ! btn.closest( '.bn-event-teaser__join' ) ? t( 'iconCheck', '' ) : '';
 	if ( iconCheck ) {
 		btn.textContent = '';
 		var iconTpl = document.createElement( 'template' );

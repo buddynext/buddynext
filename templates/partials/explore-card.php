@@ -344,9 +344,27 @@ endif;
 
 // ── post-forum: tinted, taller discussion/thread card ───────────────────────
 if ( 'post-forum' === $bn_kind ) :
+	// A discussion opens the forum's topic page, as the feed card does: the stored link, confirmed by the bridge that
+	// owns it (buddynext_discussion_card_url, documented in parts/post-body.php). '' means the topic is gone.
+	$bn_fc_url  = trim( (string) ( $bn_post['link_url'] ?? ( is_array( $bn_link_meta ) ? ( $bn_link_meta['url'] ?? '' ) : '' ) ) );
+	$bn_fc_href = '' !== $bn_fc_url ? (string) apply_filters( 'buddynext_discussion_card_url', $bn_fc_url, is_array( $bn_link_meta ) ? $bn_link_meta : array() ) : $bn_purl;
+	if ( '' === $bn_fc_href ) :
+		?>
+	<article class="ec-card is-forum span-tall is-unavailable" data-kind="post-forum">
+		<div class="ec-body">
+			<div class="ec-kicker ec-kicker--block">
+				<?php buddynext_icon( 'message-circle' ); ?>
+				<span><?php esc_html_e( 'Discussion', 'buddynext' ); ?></span>
+			</div>
+			<div class="ec-title"><?php esc_html_e( 'This discussion is no longer available.', 'buddynext' ); ?></div>
+		</div>
+	</article>
+		<?php
+		return;
+	endif;
 	?>
 	<article class="ec-card is-forum span-tall" data-kind="post-forum">
-		<a class="ec-body" href="<?php echo esc_url( $bn_purl ); ?>">
+		<a class="ec-body" href="<?php echo esc_url( $bn_fc_href ); ?>">
 			<div class="ec-kicker ec-kicker--block">
 				<?php buddynext_icon( 'message-circle' ); ?>
 				<span><?php esc_html_e( 'Discussion', 'buddynext' ); ?></span>
@@ -372,7 +390,7 @@ if ( 'post-forum' === $bn_kind ) :
 			</div>
 		</a>
 		<div class="ec-foot ec-foot--forum">
-			<a class="ec-open-thread" href="<?php echo esc_url( $bn_purl ); ?>">
+			<a class="ec-open-thread" href="<?php echo esc_url( $bn_fc_href ); ?>">
 				<?php esc_html_e( 'Open topic', 'buddynext' ); ?>
 				<span aria-hidden="true">&rarr;</span>
 			</a>
@@ -470,6 +488,19 @@ if ( 'post-integration' === $bn_kind && empty( $bn_post['is_locked'] ) ) :
 			trim( (string) ( $bn_ic_meta['city'] ?? '' ) ),
 		)
 	);
+	// A teaser (a Space members event this viewer may not open): date, the Space and one join action, nothing else.
+	$bn_ic_teaser = ! empty( $bn_ic_meta['teaser'] ) && 'event' === $bn_ic_type;
+	if ( $bn_ic_teaser ) {
+		$bn_ic_cover = '';
+		$bn_ic_desc  = '';
+		$bn_ic_lead  = '';
+		$bn_ic_facts = array_filter(
+			array(
+				trim( (string) ( $bn_ic_meta['date_label'] ?? '' ) ),
+				trim( (string) ( $bn_ic_meta['space']['name'] ?? '' ) ),
+			)
+		);
+	}
 	?>
 	<article class="ec-card is-integration<?php echo '' !== $bn_ic_cover ? ' has-cover' : ''; ?>" data-kind="post-integration" data-type="<?php echo esc_attr( $bn_ic_type ); ?>">
 		<?php if ( '' !== $bn_ic_cover ) : ?>
@@ -501,6 +532,12 @@ if ( 'post-integration' === $bn_kind && empty( $bn_post['is_locked'] ) ) :
 			<?php endif; ?>
 			<?php if ( '' !== $bn_ic_desc ) : ?>
 				<p class="ec-excerpt"><?php echo esc_html( wp_trim_words( $bn_ic_desc, 20, '…' ) ); ?></p>
+			<?php endif; ?>
+			<?php if ( $bn_ic_teaser ) : ?>
+				<p class="ec-facts"><span class="ec-chip"><?php esc_html_e( 'Space members', 'buddynext' ); ?></span></p>
+				<div class="ec-teaser-action">
+					<?php buddynext_get_template( 'parts/event-teaser-action.php', array( 'teaser' => $bn_ic_meta ) ); ?>
+				</div>
 			<?php endif; ?>
 			<?php $bn_render_foot( $bn_av, $bn_atone, $bn_aname, $bn_aurl, $bn_reactions, $bn_comments ); ?>
 		</div>

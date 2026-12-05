@@ -526,6 +526,30 @@ a.ec-title:hover { color: var(--bn-accent-text, var(--brand)); }
 	color: var(--bn-ink-2);
 }
 
+/* Event kicker takes the event family colour, mixed toward the ink so it reads at 4.5:1 on the box in light and dark. */
+.ec-card.is-integration[data-type="event"] .ec-kicker--block {
+	color: color-mix(in oklab, var(--bn-events) 60%, var(--bn-ink));
+}
+
+/* Event teaser: the "Space members" chip and the one join action. */
+.ec-chip {
+	display: inline-flex;
+	align-items: center;
+	padding: 2px var(--bn-s3);
+	border-radius: var(--bn-r-full);
+	background: color-mix(in oklab, var(--bn-ink) 8%, transparent);
+	color: var(--bn-ink-2);
+	font-size: var(--bn-text-xs);
+	font-weight: var(--bn-fw-semibold);
+	line-height: 20px;
+}
+.ec-teaser-action .bn-btn { min-block-size: var(--bn-tap, 40px); min-inline-size: 7rem; }
+@media (max-width: 640px) {
+	.ec-teaser-action,
+	.ec-teaser-action .bn-event-teaser__join { display: block; }
+	.ec-teaser-action .bn-btn { inline-size: 100%; justify-content: center; }
+}
+
 /* ── Mobile ──────────────────────────────────────────────────────────────── */
 @media (max-width: 640px) {
 	.ec-date { min-inline-size: 40px; }

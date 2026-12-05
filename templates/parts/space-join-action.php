@@ -15,6 +15,7 @@
  * @var array $space           Required. Hydrated space row.
  * @var array $membership      Optional. Viewer's membership for THIS space (`[ 'role', 'status' ]`) or null.
  * @var int   $current_user_id Optional. Viewer ID (0 = logged out).
+ * @var bool  $primary         Optional. A card whose one action is this button (an event teaser) asks for Request to join as the primary style.
  */
 
 declare( strict_types=1 );
@@ -30,6 +31,7 @@ if ( null === $bn_dc_space ) {
 
 $bn_dc_membership = isset( $membership ) && is_array( $membership ) ? $membership : null;
 $bn_dc_uid        = isset( $current_user_id ) ? (int) $current_user_id : 0;
+$bn_dc_request    = ! empty( $primary ) ? 'primary' : 'secondary';
 $space_id         = (int) $bn_dc_space['id'];
 $space_slug       = (string) ( $bn_dc_space['slug'] ?? '' );
 $bn_dc_state      = buddynext_service( 'space_members' )->join_state( $bn_dc_space, $bn_dc_uid, $bn_dc_membership );
@@ -102,7 +104,7 @@ $bn_dc_state      = buddynext_service( 'space_members' )->join_state( $bn_dc_spa
 	<?php elseif ( 'request' === $bn_dc_state ) : ?>
 		<button
 			class="bn-btn"
-			data-variant="secondary"
+			data-variant="<?php echo esc_attr( $bn_dc_request ); ?>"
 			data-size="sm"
 			data-current-state="request"
 			data-wp-on--click="actions.requestJoin"
