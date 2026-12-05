@@ -106,6 +106,7 @@ Search follows who is searching, a member's email address is never shown as a na
 * Improve  - The schedule and announcement settings use the same boxed panel as the poll, say the site time zone, show their error beside the field, and the Post button reads Schedule while a time is set.
 * Improve  - A post is a poll, an announcement or has a document, never two: the composer asks before it replaces one with another, and the server refuses the combination instead of dropping the poll or the announcement.
 * Improve  - An audio file in the composer shows its name, its length and a small player.
+* Improve  - A new poll card shows no 0% bars or 0 votes: it reads Be the first to vote until someone votes.
 * Improve  - Load more on the feed prefetches the next page, so the click is near instant.
 * Improve  - All ten shipped languages are fully translated, and each core term uses one word throughout.
 * Improve  - A signed-in member who opens a Log in link goes to the page the link points to, and a specific return page wins over the After login and After onboarding settings.

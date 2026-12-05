@@ -414,6 +414,8 @@ do_action( 'buddynext_part_post_body_before', $args );
 						<span class="bn-post-card__poll-option-text"><?php echo esc_html( $opt_text ); ?></span>
 						<span
 							class="bn-post-card__poll-pct"
+							<?php echo $bn_poll_total > 0 ? '' : 'hidden'; ?>
+							data-wp-bind--hidden="!state.pollHasVotes"
 							data-wp-text="state.pollOptionPctText"
 							aria-hidden="true"
 						><?php echo absint( $opt_pct ); ?>%</span>
@@ -425,7 +427,8 @@ do_action( 'buddynext_part_post_body_before', $args );
 				>
 					<?php
 					/* translators: %d: number of votes. */
-					echo esc_html( sprintf( _n( '%d vote', '%d votes', $bn_poll_total, 'buddynext' ), $bn_poll_total ) );
+					// No zeros: a poll nobody has voted on invites the first vote.
+					echo esc_html( $bn_poll_total > 0 ? sprintf( _n( '%d vote', '%d votes', $bn_poll_total, 'buddynext' ), $bn_poll_total ) : __( 'Be the first to vote', 'buddynext' ) );
 					?>
 				</p>
 				<?php if ( $bn_poll_closed ) : ?>

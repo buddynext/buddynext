@@ -1724,9 +1724,13 @@ store( 'buddynext/post-card', {
 				return 'bn-post-card__poll-option' + ( isVoted ? ' is-voted' : '' );
 			} catch ( _e ) { return 'bn-post-card__poll-option'; }
 		},
+		get pollHasVotes() {
+			try { return ( getContext().pollTotalVotes || 0 ) > 0; } catch ( _e ) { return false; }
+		},
 		get pollTotalVotesText() {
 			try {
 				const n = getContext().pollTotalVotes || 0;
+				if ( 0 === n ) { return t( 'pollFirstVote', 'Be the first to vote' ); }
 				return n === 1 ? t( 'oneVote', '1 vote' ) : fmt( t( 'manyVotes', '%d votes' ), n );
 			} catch ( _e ) { return fmt( t( 'manyVotes', '%d votes' ), 0 ); }
 		},

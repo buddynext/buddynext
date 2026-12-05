@@ -1422,6 +1422,7 @@ class AssetService {
 					'viewMoreCommentsCount'     => __( 'View more comments (%d)', 'buddynext' ),
 					'loadingComments'           => __( 'Loading…', 'buddynext' ),
 					'oneVote'                   => __( '1 vote', 'buddynext' ),
+					'pollFirstVote' => __( 'Be the first to vote', 'buddynext' ),
 					/* translators: 1: poll option text, 2: percentage of votes. */
 					'pollOptionYourVote'        => __( '%1$s: %2$d%%, your vote', 'buddynext' ),
 					/* translators: %d: number of votes. */
