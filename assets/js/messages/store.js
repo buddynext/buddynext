@@ -1225,7 +1225,8 @@ const messagesStore = store( 'buddynext/messages', {
 				// Touch: a tap on a message's own text or time row reveals its actions
 				// (CSS keeps them collapsed under hover:none). Links, media and players
 				// keep their own behaviour; one message is open at a time.
-				const tapped = event.target.closest( '.bn-dm-msg' );
+				// Only the bubble or time row counts as the message; blank space beside it is empty thread and closes the open bar.
+				const tapped = event.target.closest( '.bn-dm-bubble, .bn-dm-msg__meta' ) ? event.target.closest( '.bn-dm-msg' ) : null;
 				const open   = document.querySelector( '.bn-dm-msg.is-actions-open' );
 				if ( open && open !== tapped ) {
 					open.classList.remove( 'is-actions-open' );
@@ -2354,14 +2355,51 @@ const messagesStore = store( 'buddynext/messages', {
 			if ( ! ref ) {
 				return;
 			}
+			// The page is scroll-locked on tall phones (bn-messages.css), so it must rest at the top or the pane head is out of reach.
+			// Browser scroll restoration, focus and anchoring can still move a locked page: put it back, except while a field is
+			// focused (iOS scrolls the page to keep the composer above the keyboard).
+			const lock = window.matchMedia( '(max-width: 768px) and (min-height: 640px)' );
+			const pin  = () => {
+				if ( ! ref.isConnected ) {
+					window.removeEventListener( 'scroll', pin );
+					return;
+				}
+				if ( lock.matches && window.scrollY && ! document.activeElement?.matches( 'input, textarea, [contenteditable]' ) ) {
+					window.scrollTo( 0, 0 );
+				}
+			};
+			pin();
+			window.addEventListener( 'scroll', pin, { passive: true } );
 			const sync = () => {
-				const top  = Math.round( ref.getBoundingClientRect().top + window.scrollY );
+				// A theme's sticky/fixed header can paint over the pane's top (Reign's
+				// stays stuck below the toolbar even at scroll 0). Measure what really
+				// covers the pane's top edge and push the pane below it, so the head
+				// and back button stay clickable. Only measurable at scroll 0.
+				if ( 0 === window.scrollY ) {
+					ref.style.removeProperty( '--bn-msg-cover' );
+					const box   = ref.getBoundingClientRect();
+					let cover   = 0;
+					if ( box.top >= 0 && box.top < window.innerHeight ) {
+						document.elementsFromPoint( box.left + box.width / 2, box.top + 1 ).forEach( ( el ) => {
+							if ( el.contains( ref ) || ref.contains( el ) || 'HTML' === el.tagName ) {
+								return;
+							}
+							const pos = getComputedStyle( el ).position;
+							if ( 'fixed' === pos || 'sticky' === pos ) {
+								cover = Math.max( cover, Math.ceil( el.getBoundingClientRect().bottom - box.top ) );
+							}
+						} );
+					}
+					ref.style.setProperty( '--bn-msg-cover', cover + 'px' );
+				}
+				const cover = parseInt( ref.style.getPropertyValue( '--bn-msg-cover' ), 10 ) || 0;
+				const top   = Math.round( ref.getBoundingClientRect().top + window.scrollY ) - cover;
 				// Include the content column's bottom padding so nothing sits below
 				// the pane (the page never scrolls), and on mobile that padding is
 				// the bottom-nav clearance (88px) — keeping the composer above it.
 				const main = ref.closest( '.bn-app__main' );
 				const padB = main ? ( parseInt( getComputedStyle( main ).paddingBottom, 10 ) || 0 ) : 0;
-				ref.style.setProperty( '--bn-msg-chrome', ( top + padB ) + 'px' );
+				ref.style.setProperty( '--bn-msg-chrome', ( top + cover + padB ) + 'px' );
 			};
 			sync();
 			window.addEventListener( 'resize', sync, { passive: true } );

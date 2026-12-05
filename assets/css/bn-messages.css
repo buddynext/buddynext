@@ -47,6 +47,8 @@
 	height: calc(100dvh - var(--bn-msg-chrome, 200px));
 	overflow: hidden;
 	min-height: 480px;
+	/* Room for a theme header that paints over the pane's top; measured by fitViewport, 0 when nothing covers it. */
+	margin-block-start: var(--bn-msg-cover, 0px);
 	border: 0;
 	border-radius: 0;
 	background: transparent;
@@ -1597,9 +1599,9 @@
 		height: calc(100dvh - var(--bn-msg-chrome, 200px) - var(--bn-mobile-nav-h, 60px));
 	}
 
-	/* The pane already reserves the bar's height, so the footer spacer would only add dead scroll below it. */
-	body:has(.bn-split.bn-dm) .bn-mobile-nav-spacer {
-		display: none;
+	/* A phone has no room for the 480px desktop floor: header + toolbar + bar leave ~390px at 667px tall. */
+	.bn-split.bn-dm {
+		min-height: 320px;
 	}
 
 	/* Flush to the bar: the column's own bottom padding (which fitViewport also subtracts) is the 20px gap otherwise. */
@@ -1612,13 +1614,19 @@
  * A full-height chat owns the viewport: the rail list and the thread log scroll,
  * the page does not, so the theme's footer cannot add scroll below the composer.
  * Locked on the document, not by hiding theme footer markup (the shell stopped
- * guessing that). Only on tall phones: in landscape the pane keeps its 480px
- * floor and the page must stay scrollable to reach it.
+ * guessing that). Only where the pane's 320px floor still fits above the bar
+ * (toolbar + header + 320 + bar ~ 640px); a shorter screen keeps page scroll and
+ * the footer spacer so the composer can be reached.
  */
-@media (max-width: 768px) and (min-height: 760px) {
+@media (max-width: 768px) and (min-height: 640px) {
 	html:has(.bn-split.bn-dm),
 	html:has(.bn-split.bn-dm) body {
 		overflow: hidden;
+	}
+
+	/* The pane already reserves the bar's height, so the footer spacer would only add dead scroll below it. */
+	body:has(.bn-split.bn-dm) .bn-mobile-nav-spacer {
+		display: none;
 	}
 }
 
