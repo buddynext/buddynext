@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-05T05:15:00+00:00\n"
+"POT-Creation-Date: 2026-12-05T06:56:58+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: buddynext\n"
@@ -23,9 +23,9 @@ msgstr ""
 #: includes/Auth/AuthRestHealth.php:98
 #: includes/Blocks/BlockRegistrar.php:235
 #: includes/Core/CronScheduler.php:313
-#: includes/Core/Installer.php:632
-#: includes/Core/Installer.php:685
-#: includes/Core/Installer.php:719
+#: includes/Core/Installer.php:631
+#: includes/Core/Installer.php:684
+#: includes/Core/Installer.php:718
 #: includes/Moderation/SafeguardService.php:685
 #: includes/Privacy/PrivacyTools.php:102
 #: includes/Privacy/PrivacyTools.php:113
@@ -234,8 +234,8 @@ msgstr ""
 #: includes/Admin/Spaces.php:1093
 #: includes/Admin/Spaces.php:1137
 #: includes/Core/AssetService.php:1223
-#: includes/Core/AssetService.php:1628
-#: includes/Core/AssetService.php:1947
+#: includes/Core/AssetService.php:1627
+#: includes/Core/AssetService.php:1946
 #: includes/Core/PageRouter.php:2311
 #: templates/notifications/index.php:430
 #: templates/partials/create-space-modal.php:242
@@ -375,7 +375,7 @@ msgstr[1] ""
 #. translators: %d: number of hours.
 #: bootstrap.php:2292
 #: includes/Core/AssetService.php:1213
-#: includes/Core/AssetService.php:2400
+#: includes/Core/AssetService.php:2399
 #, php-format
 msgid "%dh ago"
 msgid_plural "%dh ago"
@@ -984,7 +984,7 @@ msgstr ""
 
 #: includes/Admin/ActivityAdmin.php:221
 #: includes/Admin/EmailLog.php:387
-#: includes/Core/AssetService.php:2449
+#: includes/Core/AssetService.php:2448
 #: templates/partials/media-upload-composer.php:160
 #: templates/parts/space-feed-panel.php:248
 msgid "Clear"
@@ -1028,9 +1028,9 @@ msgstr ""
 #: includes/Admin/Spaces.php:758
 #: includes/Admin/Spaces.php:915
 #: includes/Core/AssetService.php:1225
-#: includes/Core/AssetService.php:1839
-#: includes/Core/AssetService.php:1885
-#: includes/Core/AssetService.php:2349
+#: includes/Core/AssetService.php:1838
+#: includes/Core/AssetService.php:1884
+#: includes/Core/AssetService.php:2348
 #: includes/Media/MediaAssets.php:156
 #: templates/notifications/index.php:427
 #: templates/partials/media-lightbox.php:160
@@ -1050,7 +1050,7 @@ msgstr ""
 
 #: includes/Admin/ActivityAdmin.php:252
 #: includes/Admin/Settings.php:3702
-#: includes/Core/AssetService.php:2553
+#: includes/Core/AssetService.php:2552
 #: templates/auth/login.php:185
 #: templates/auth/signup.php:518
 #: assets/js/admin/activity-bulk.js:61
@@ -1070,8 +1070,8 @@ msgstr ""
 #: includes/Admin/Members.php:1921
 #: includes/Admin/ModerationQueue.php:357
 #: includes/Admin/Spaces.php:549
-#: includes/Core/AssetService.php:1644
-#: includes/Core/AssetService.php:1948
+#: includes/Core/AssetService.php:1643
+#: includes/Core/AssetService.php:1947
 #: templates/parts/filter-strip.php:201
 #: templates/parts/filter-strip.php:206
 msgid "Apply"
@@ -1099,7 +1099,7 @@ msgstr ""
 #: includes/Admin/ModerationQueue.php:402
 #: includes/Admin/Spaces.php:558
 #: includes/Admin/Spaces.php:601
-#: includes/Core/AssetService.php:2194
+#: includes/Core/AssetService.php:2193
 #: includes/Privacy/PrivacyTools.php:937
 #: includes/Privacy/PrivacyTools.php:1083
 #: includes/Sidebar/Providers/SpaceSidebarProvider.php:415
@@ -1323,10 +1323,10 @@ msgstr ""
 #: includes/Admin/Members/AvatarSettings.php:292
 #: includes/Admin/Members/AvatarSettings.php:353
 #: includes/Admin/Settings.php:3993
-#: includes/Core/AssetService.php:1913
-#: includes/Core/AssetService.php:2015
-#: includes/Core/AssetService.php:2145
-#: includes/Core/AssetService.php:2502
+#: includes/Core/AssetService.php:1912
+#: includes/Core/AssetService.php:2014
+#: includes/Core/AssetService.php:2144
+#: includes/Core/AssetService.php:2501
 #: includes/Media/MediaAssets.php:147
 #: templates/community-admin.php:1124
 #: templates/partials/composer.php:410
@@ -1590,7 +1590,7 @@ msgstr ""
 #: includes/Admin/SetupVideosScreen.php:37
 #: includes/Admin/Spaces.php:560
 #: includes/Admin/Spaces.php:665
-#: includes/Core/AssetService.php:2089
+#: includes/Core/AssetService.php:2088
 #: includes/Core/CoreHubs.php:78
 #: includes/Core/PageRouter.php:1317
 #: includes/Core/PageRouter.php:1397
@@ -1763,7 +1763,7 @@ msgid "Upgrade"
 msgstr ""
 
 #: includes/Admin/AdminHub.php:822
-#: includes/Core/AssetService.php:2402
+#: includes/Core/AssetService.php:2401
 #: templates/parts/profile-edit-save-bar.php:80
 #: templates/settings/notifications.php:544
 #: templates/spaces/settings.php:1102
@@ -1863,7 +1863,7 @@ msgstr ""
 #: includes/Admin/AdminHub.php:2048
 #: includes/Core/AssetService.php:1114
 #: includes/Core/AssetService.php:1468
-#: includes/Core/AssetService.php:1998
+#: includes/Core/AssetService.php:1997
 #: templates/blocks/connection-button.php:164
 #: templates/partials/connection-button.php:191
 #: templates/parts/member-card.php:528
@@ -1946,7 +1946,7 @@ msgstr ""
 #: includes/Admin/Spaces.php:1075
 #: includes/Admin/Spaces.php:1122
 #: includes/Core/AssetService.php:1237
-#: includes/Core/AssetService.php:1684
+#: includes/Core/AssetService.php:1683
 #: includes/Core/PageRouter.php:2309
 #: templates/partials/create-space-modal.php:76
 #: templates/partials/media-lightbox.php:56
@@ -2320,7 +2320,7 @@ msgstr ""
 
 #: includes/Admin/EmailEditor.php:157
 #: includes/Admin/EmailLog.php:192
-#: includes/Core/AssetService.php:1771
+#: includes/Core/AssetService.php:1770
 #: templates/messages/native.php:230
 #: templates/parts/dm-compose-modal.php:38
 #: templates/parts/dm-rail.php:266
@@ -2700,7 +2700,7 @@ msgstr ""
 
 #: includes/Admin/EmailEditor.php:296
 #: includes/Admin/EmailLog.php:201
-#: includes/Core/AssetService.php:2146
+#: includes/Core/AssetService.php:2145
 #: includes/Moderation/ModerationLogService.php:334
 #: includes/Notifications/NotificationMessageService.php:767
 #: includes/Notifications/NotificationPrefCatalogue.php:416
@@ -3389,7 +3389,7 @@ msgstr ""
 #: includes/Admin/RolesTab.php:64
 #: includes/Admin/Settings.php:1287
 #: includes/Core/AssetService.php:1400
-#: includes/Core/AssetService.php:2091
+#: includes/Core/AssetService.php:2090
 #: includes/Nav/Providers/ProfileNav.php:113
 #: includes/Nav/Providers/ProfileNav.php:280
 #: templates/directory/members.php:257
@@ -3521,7 +3521,7 @@ msgstr ""
 #: includes/Admin/Settings.php:3504
 #: includes/Core/AssetService.php:1115
 #: includes/Core/AssetService.php:1469
-#: includes/Core/AssetService.php:2031
+#: includes/Core/AssetService.php:2030
 #: templates/blocks/connection-button.php:132
 #: templates/partials/connection-button.php:158
 #: templates/parts/member-card.php:524
@@ -3818,15 +3818,15 @@ msgstr ""
 #: includes/Admin/Settings.php:3803
 #: includes/Admin/Settings.php:3820
 #: includes/Core/AssetService.php:1216
-#: includes/Core/AssetService.php:1652
-#: includes/Core/AssetService.php:1782
+#: includes/Core/AssetService.php:1651
+#: includes/Core/AssetService.php:1781
 #: includes/Messages/MessagesData.php:174
 #: includes/Privacy/PrivacyTools.php:823
 #: includes/Privacy/PrivacyTools.php:881
 #: includes/Sidebar/Providers/SpaceSidebarProvider.php:545
 #: includes/Sidebar/Providers/SpaceSidebarProvider.php:596
 #: includes/Sidebar/Providers/SpaceSidebarProvider.php:624
-#: includes/Spaces/SpaceController.php:2594
+#: includes/Spaces/SpaceController.php:2688
 #: templates/community-admin.php:559
 #: templates/community-admin.php:1242
 #: templates/community-admin.php:1312
@@ -3856,7 +3856,7 @@ msgstr[1] ""
 #: includes/Admin/Members.php:704
 #: includes/Admin/Members.php:778
 #: includes/Admin/ModerationQueue.php:867
-#: includes/Core/AssetService.php:1651
+#: includes/Core/AssetService.php:1650
 #: includes/Sidebar/Providers/SpaceSidebarProvider.php:349
 #: templates/community-admin.php:560
 #: templates/community-admin.php:568
@@ -3873,7 +3873,7 @@ msgstr[1] ""
 #: includes/Admin/Members.php:705
 #: includes/Admin/Members.php:777
 #: includes/Admin/Members/MemberDisplay.php:80
-#: includes/Core/AssetService.php:1781
+#: includes/Core/AssetService.php:1780
 #: includes/Core/PageRouter.php:1394
 #: includes/Messages/MessagesData.php:174
 #: includes/Sidebar/Providers/SpaceSidebarProvider.php:555
@@ -3965,15 +3965,15 @@ msgstr[1] ""
 #: includes/Admin/ModerationQueue.php:1171
 #: includes/Auth/CoreRegistration.php:451
 #: includes/CommunityAdmin/OverviewController.php:57
-#: includes/Moderation/ModerationController.php:1781
-#: includes/REST/BaseRestController.php:207
-#: includes/REST/BaseRestController.php:283
+#: includes/Moderation/ModerationController.php:1830
+#: includes/REST/BaseRestController.php:253
+#: includes/REST/BaseRestController.php:329
 msgid "You do not have permission to do that."
 msgstr ""
 
 #: includes/Admin/Members.php:1760
 #: includes/Admin/ModerationQueue.php:1661
-#: includes/Core/AssetService.php:2178
+#: includes/Core/AssetService.php:2177
 msgid "Member suspended."
 msgstr ""
 
@@ -4097,14 +4097,14 @@ msgstr ""
 
 #: includes/Admin/Members.php:1918
 #: includes/Admin/Members.php:2165
-#: includes/Core/AssetService.php:2166
+#: includes/Core/AssetService.php:2165
 msgid "Suspend"
 msgstr ""
 
 #: includes/Admin/Members.php:1919
 #: includes/Admin/Members.php:2150
 #: includes/Admin/Members/MemberEditForm.php:289
-#: includes/Core/AssetService.php:2184
+#: includes/Core/AssetService.php:2183
 #: templates/community-admin.php:530
 msgid "Unsuspend"
 msgstr ""
@@ -4137,7 +4137,7 @@ msgstr ""
 #: includes/Admin/Members.php:2090
 #: includes/Core/AssetService.php:1412
 #: includes/Core/AssetService.php:1572
-#: includes/Core/AssetService.php:2272
+#: includes/Core/AssetService.php:2271
 #: includes/Privacy/PrivacyTools.php:949
 #: templates/onboarding/index.php:569
 #: templates/parts/search-result-section-spaces.php:181
@@ -4194,7 +4194,7 @@ msgstr ""
 #: includes/Admin/Members/ApprovalManager.php:394
 #: includes/Admin/ModerationQueue.php:472
 #: includes/Admin/ModerationQueue.php:806
-#: includes/Core/AssetService.php:2211
+#: includes/Core/AssetService.php:2210
 #: templates/community-admin.php:1348
 #: templates/parts/profile/people-panel.php:167
 #: templates/spaces/moderation.php:557
@@ -4215,7 +4215,7 @@ msgstr ""
 #: includes/Admin/Members.php:2158
 #: includes/Admin/Members/MemberEditForm.php:303
 #: includes/Admin/ModerationQueue.php:1521
-#: includes/Core/AssetService.php:2164
+#: includes/Core/AssetService.php:2163
 msgid "Suspend this member?"
 msgstr ""
 
@@ -4256,27 +4256,27 @@ msgid "Are you sure?"
 msgstr ""
 
 #: includes/Admin/Members.php:2257
-#: includes/Core/AssetService.php:2167
+#: includes/Core/AssetService.php:2166
 msgid "Reason (shown to the member)"
 msgstr ""
 
 #: includes/Admin/Members.php:2259
-#: includes/Core/AssetService.php:2168
+#: includes/Core/AssetService.php:2167
 msgid "Choose a reason"
 msgstr ""
 
 #: includes/Admin/Members.php:2266
-#: includes/Core/AssetService.php:2169
+#: includes/Core/AssetService.php:2168
 msgid "Note (optional, required for Other)"
 msgstr ""
 
 #: includes/Admin/Members.php:2270
-#: includes/Core/AssetService.php:2170
+#: includes/Core/AssetService.php:2169
 msgid "Suspension length"
 msgstr ""
 
 #: includes/Admin/Members.php:2272
-#: includes/Core/AssetService.php:2174
+#: includes/Core/AssetService.php:2173
 #: templates/partials/composer.php:510
 #: templates/parts/space-settings-panel-invite.php:51
 msgid "1 day"
@@ -4299,17 +4299,17 @@ msgid "90 days"
 msgstr ""
 
 #: includes/Admin/Members.php:2277
-#: includes/Core/AssetService.php:2171
+#: includes/Core/AssetService.php:2170
 msgid "Indefinite (until lifted)"
 msgstr ""
 
 #: includes/Admin/Members.php:2284
-#: includes/Core/AssetService.php:2175
+#: includes/Core/AssetService.php:2174
 msgid "Hide their posts while suspended"
 msgstr ""
 
 #: includes/Admin/Members.php:2308
-#: includes/Core/AssetService.php:1686
+#: includes/Core/AssetService.php:1685
 #: includes/Core/PageRouter.php:2310
 #: assets/js/admin/avatar-settings.js:83
 #: assets/js/admin/bn-admin-dialogs.js:73
@@ -4645,9 +4645,9 @@ msgid "Could not resend the invite: it may no longer exist."
 msgstr ""
 
 #: includes/Admin/Members/InviteManager.php:337
-#: includes/Core/AssetService.php:1676
-#: includes/Core/AssetService.php:2514
-#: includes/Spaces/SpaceController.php:3249
+#: includes/Core/AssetService.php:1675
+#: includes/Core/AssetService.php:2513
+#: includes/Spaces/SpaceController.php:3323
 msgid "Invitation sent"
 msgstr ""
 
@@ -4672,7 +4672,7 @@ msgstr ""
 
 #: includes/Admin/Members/InviteManager.php:352
 #: includes/Auth/AuthController.php:1397
-#: includes/Core/AssetService.php:2604
+#: includes/Core/AssetService.php:2603
 msgid "Please enter a valid email address."
 msgstr ""
 
@@ -4793,11 +4793,11 @@ msgstr[1] ""
 #: includes/SocialGraph/BlockController.php:147
 #: includes/SocialGraph/BlockController.php:188
 #: includes/SocialGraph/BlockController.php:343
-#: includes/SocialGraph/ConnectionController.php:274
-#: includes/SocialGraph/FollowController.php:266
-#: includes/SocialGraph/FollowController.php:318
-#: includes/SocialGraph/FollowController.php:502
-#: includes/Spaces/SpaceController.php:1920
+#: includes/SocialGraph/ConnectionController.php:279
+#: includes/SocialGraph/FollowController.php:273
+#: includes/SocialGraph/FollowController.php:319
+#: includes/SocialGraph/FollowController.php:503
+#: includes/Spaces/SpaceController.php:1932
 #: includes/Spaces/SpaceMemberService.php:437
 #: templates/onboarding/index.php:37
 #: templates/profile/connections.php:29
@@ -5122,7 +5122,7 @@ msgstr ""
 #: includes/Admin/Members/ProfileFieldsManager.php:1972
 #: includes/Admin/Settings.php:2802
 #: includes/Admin/Settings/SettingsDriver.php:260
-#: includes/Core/AssetService.php:1940
+#: includes/Core/AssetService.php:1939
 #: includes/Privacy/PrivacyTools.php:1327
 #: templates/parts/settings-account-fields.php:283
 #: templates/settings/notifications.php:392
@@ -5133,7 +5133,7 @@ msgstr ""
 #: includes/Admin/Members/ProfileFieldsManager.php:1896
 #: includes/Admin/Settings.php:2802
 #: includes/Admin/Settings/SettingsDriver.php:260
-#: includes/Core/AssetService.php:1941
+#: includes/Core/AssetService.php:1940
 #: templates/messages/native.php:47
 #: templates/parts/settings-account-fields.php:283
 #: templates/settings/notifications.php:93
@@ -5313,7 +5313,7 @@ msgstr ""
 #: includes/Admin/Settings.php:1215
 #: includes/Core/AssetService.php:1397
 #: includes/Core/AssetService.php:1578
-#: includes/Core/AssetService.php:2088
+#: includes/Core/AssetService.php:2087
 #: templates/partials/composer.php:796
 #: templates/partials/composer.php:815
 #: templates/partials/explore-card.php:158
@@ -5349,7 +5349,7 @@ msgstr ""
 #: includes/Admin/Members/ProfileFieldsManager.php:1604
 #: includes/Admin/Settings.php:1218
 #: includes/Core/AssetService.php:1401
-#: includes/Core/AssetService.php:2092
+#: includes/Core/AssetService.php:2091
 #: templates/partials/composer.php:866
 #: templates/partials/media-tab.php:296
 #: templates/partials/media-upload-composer.php:152
@@ -5982,17 +5982,17 @@ msgid "Decision"
 msgstr ""
 
 #: includes/Admin/ModerationQueue.php:804
-#: includes/Core/AssetService.php:2215
+#: includes/Core/AssetService.php:2214
 msgid "Optional note"
 msgstr ""
 
 #: includes/Admin/ModerationQueue.php:805
-#: includes/Core/AssetService.php:2216
+#: includes/Core/AssetService.php:2215
 msgid "Note for the member (optional)"
 msgstr ""
 
 #: includes/Admin/ModerationQueue.php:807
-#: includes/Core/AssetService.php:2218
+#: includes/Core/AssetService.php:2217
 #: templates/community-admin.php:1286
 msgid "Deny"
 msgstr ""
@@ -6160,12 +6160,12 @@ msgid "Content warning removed."
 msgstr ""
 
 #: includes/Admin/ModerationQueue.php:1660
-#: includes/Core/AssetService.php:2154
+#: includes/Core/AssetService.php:2153
 msgid "Strike issued."
 msgstr ""
 
 #: includes/Admin/ModerationQueue.php:1662
-#: includes/Core/AssetService.php:2185
+#: includes/Core/AssetService.php:2184
 msgid "Suspension lifted."
 msgstr ""
 
@@ -6371,7 +6371,7 @@ msgstr ""
 
 #: includes/Admin/NavManager.php:962
 #: includes/Core/AssetService.php:1399
-#: includes/Core/AssetService.php:2090
+#: includes/Core/AssetService.php:2089
 #: includes/Nav/Providers/ProfileNav.php:94
 #: includes/Nav/Providers/ProfileNav.php:293
 #: templates/blocks/profile-header.php:81
@@ -6389,7 +6389,7 @@ msgstr ""
 #: includes/Admin/NavManager.php:970
 #: includes/Core/AssetService.php:1088
 #: includes/Core/AssetService.php:1467
-#: includes/Core/AssetService.php:2274
+#: includes/Core/AssetService.php:2273
 #: includes/Core/PageRouter.php:2328
 #: includes/Nav/Providers/ProfileNav.php:104
 #: includes/Nav/Providers/ProfileNav.php:305
@@ -6476,7 +6476,7 @@ msgstr ""
 #. translators: %s: member display name.
 #: includes/Admin/NavManager.php:1165
 #: includes/Admin/NavManager.php:2655
-#: includes/Core/AssetService.php:1992
+#: includes/Core/AssetService.php:1991
 #: includes/Core/PageRouter.php:1507
 #: includes/Nav/ShellNavService.php:119
 #: includes/Onboarding/OnboardingService.php:158
@@ -8846,7 +8846,7 @@ msgstr ""
 
 #: includes/Admin/Settings.php:3701
 #: includes/Admin/Settings.php:3703
-#: includes/Core/AssetService.php:2554
+#: includes/Core/AssetService.php:2553
 #: templates/auth/login.php:184
 #: templates/auth/login.php:187
 #: templates/auth/signup.php:517
@@ -9450,7 +9450,7 @@ msgid "Space deleted successfully."
 msgstr ""
 
 #: includes/Admin/Spaces.php:266
-#: includes/Core/AssetService.php:1669
+#: includes/Core/AssetService.php:1668
 msgid "Space archived."
 msgstr ""
 
@@ -9467,7 +9467,7 @@ msgid "No user has that username or email."
 msgstr ""
 
 #: includes/Admin/Spaces.php:286
-#: includes/Spaces/SpaceService.php:1121
+#: includes/Spaces/SpaceService.php:1157
 msgid "A banned member cannot be made the owner of this space."
 msgstr ""
 
@@ -10279,7 +10279,7 @@ msgstr ""
 #: includes/Auth/ApprovalGuard.php:183
 #: includes/Auth/SocialLogin.php:1438
 #: includes/Bridges/MemberBlogBridge.php:401
-#: includes/Core/AssetService.php:2614
+#: includes/Core/AssetService.php:2613
 msgid "Your account is awaiting administrator approval."
 msgstr ""
 
@@ -10307,7 +10307,7 @@ msgid "Account not found."
 msgstr ""
 
 #: includes/Auth/AuthController.php:616
-#: includes/Core/AssetService.php:2065
+#: includes/Core/AssetService.php:2064
 msgid "Enter your current password."
 msgstr ""
 
@@ -10316,12 +10316,12 @@ msgid "Current password does not match."
 msgstr ""
 
 #: includes/Auth/AuthController.php:623
-#: includes/Core/AssetService.php:2066
+#: includes/Core/AssetService.php:2065
 msgid "Enter a new password."
 msgstr ""
 
 #: includes/Auth/AuthController.php:625
-#: includes/Core/AssetService.php:2067
+#: includes/Core/AssetService.php:2066
 msgid "Use at least 8 characters."
 msgstr ""
 
@@ -10344,7 +10344,7 @@ msgid "An account with that email already exists."
 msgstr ""
 
 #: includes/Auth/AuthController.php:724
-#: includes/Core/AssetService.php:2049
+#: includes/Core/AssetService.php:2048
 msgid "Check your inbox to confirm."
 msgstr ""
 
@@ -10367,7 +10367,7 @@ msgid "Please enter your email or username and your password."
 msgstr ""
 
 #: includes/Auth/AuthController.php:1048
-#: includes/Core/AssetService.php:2575
+#: includes/Core/AssetService.php:2574
 msgid "That email, username or password is not right."
 msgstr ""
 
@@ -10428,7 +10428,7 @@ msgstr ""
 #. translators: %s: field label.
 #: includes/Auth/AuthController.php:1445
 #: includes/Auth/AuthController.php:1676
-#: includes/Core/AssetService.php:2010
+#: includes/Core/AssetService.php:2009
 #: includes/Profile/ProfileController.php:1730
 #: includes/Profile/ProfileController.php:1752
 #: includes/Profile/ProfileService.php:1170
@@ -10503,7 +10503,7 @@ msgid "Your email address is already verified."
 msgstr ""
 
 #: includes/Auth/AuthController.php:2154
-#: includes/Core/AssetService.php:2058
+#: includes/Core/AssetService.php:2057
 msgid "Your email address is now marked as verified."
 msgstr ""
 
@@ -10518,9 +10518,9 @@ msgstr ""
 #: includes/Auth/AuthController.php:2340
 #: includes/Bridges/JetonomyBridge.php:4807
 #: includes/Hashtags/HashtagController.php:281
-#: includes/Moderation/ModerationController.php:1533
-#: includes/Moderation/ModerationController.php:1559
-#: includes/Moderation/ModerationController.php:1588
+#: includes/Moderation/ModerationController.php:1582
+#: includes/Moderation/ModerationController.php:1608
+#: includes/Moderation/ModerationController.php:1637
 #: includes/Onboarding/InviteController.php:102
 #: includes/Onboarding/OnboardingController.php:523
 #: includes/Realtime/RealtimeController.php:108
@@ -11536,7 +11536,7 @@ msgid "Only the space owner or a moderator can start its discussions, once the o
 msgstr ""
 
 #: includes/Bridges/JetonomyBridge.php:3915
-#: includes/Core/AssetService.php:1873
+#: includes/Core/AssetService.php:1872
 #: includes/Integrations/CompanionGithubUi.php:123
 #: includes/PWA/PwaService.php:398
 #: templates/notifications/index.php:471
@@ -11595,34 +11595,34 @@ msgstr ""
 #: includes/Feed/FeedController.php:1168
 #: includes/Feed/FeedController.php:1185
 #: includes/Media/MediaController.php:703
-#: includes/Spaces/SpaceController.php:892
-#: includes/Spaces/SpaceController.php:971
-#: includes/Spaces/SpaceController.php:1705
-#: includes/Spaces/SpaceController.php:1755
-#: includes/Spaces/SpaceController.php:1780
-#: includes/Spaces/SpaceController.php:1972
-#: includes/Spaces/SpaceController.php:1985
-#: includes/Spaces/SpaceController.php:2083
-#: includes/Spaces/SpaceController.php:2231
-#: includes/Spaces/SpaceController.php:2341
-#: includes/Spaces/SpaceController.php:2483
-#: includes/Spaces/SpaceController.php:2552
+#: includes/Spaces/SpaceController.php:904
+#: includes/Spaces/SpaceController.php:983
+#: includes/Spaces/SpaceController.php:1717
+#: includes/Spaces/SpaceController.php:1767
+#: includes/Spaces/SpaceController.php:1792
+#: includes/Spaces/SpaceController.php:1984
+#: includes/Spaces/SpaceController.php:1997
+#: includes/Spaces/SpaceController.php:2095
+#: includes/Spaces/SpaceController.php:2243
+#: includes/Spaces/SpaceController.php:2353
+#: includes/Spaces/SpaceController.php:2495
 #: includes/Spaces/SpaceController.php:2655
-#: includes/Spaces/SpaceController.php:2967
-#: includes/Spaces/SpaceController.php:2988
-#: includes/Spaces/SpaceController.php:3079
-#: includes/Spaces/SpaceController.php:3157
-#: includes/Spaces/SpaceController.php:3361
-#: includes/Spaces/SpaceController.php:3437
-#: includes/Spaces/SpaceController.php:3477
-#: includes/Spaces/SpaceController.php:3581
-#: includes/Spaces/SpaceController.php:3895
+#: includes/Spaces/SpaceController.php:2749
+#: includes/Spaces/SpaceController.php:3041
+#: includes/Spaces/SpaceController.php:3062
+#: includes/Spaces/SpaceController.php:3153
+#: includes/Spaces/SpaceController.php:3231
+#: includes/Spaces/SpaceController.php:3435
+#: includes/Spaces/SpaceController.php:3511
+#: includes/Spaces/SpaceController.php:3551
+#: includes/Spaces/SpaceController.php:3655
+#: includes/Spaces/SpaceController.php:3969
 #: includes/Spaces/SpaceLinksController.php:77
 #: includes/Spaces/SpaceMemberService.php:2526
-#: includes/Spaces/SpaceService.php:715
-#: includes/Spaces/SpaceService.php:901
-#: includes/Spaces/SpaceService.php:1097
-#: includes/Spaces/SpaceService.php:1445
+#: includes/Spaces/SpaceService.php:751
+#: includes/Spaces/SpaceService.php:937
+#: includes/Spaces/SpaceService.php:1133
+#: includes/Spaces/SpaceService.php:1481
 #: templates/spaces/admin.php:38
 #: templates/spaces/admin.php:44
 #: templates/spaces/home.php:38
@@ -11880,31 +11880,31 @@ msgstr ""
 msgid "This document isn’t available to you."
 msgstr ""
 
-#: includes/Comments/CommentController.php:252
+#: includes/Comments/CommentController.php:237
 msgid "Comment could not be retrieved after creation."
 msgstr ""
 
-#: includes/Comments/CommentController.php:325
+#: includes/Comments/CommentController.php:310
 msgid "Comment could not be retrieved after update."
 msgstr ""
 
-#: includes/Comments/CommentController.php:377
-#: includes/Comments/CommentController.php:413
-#: includes/Comments/CommentController.php:441
+#: includes/Comments/CommentController.php:362
+#: includes/Comments/CommentController.php:398
+#: includes/Comments/CommentController.php:426
 #: includes/Comments/CommentService.php:459
-#: includes/Comments/CommentService.php:577
+#: includes/Comments/CommentService.php:602
 msgid "Comment not found."
 msgstr ""
 
-#: includes/Comments/CommentController.php:422
+#: includes/Comments/CommentController.php:407
 msgid "You cannot pin this comment."
 msgstr ""
 
-#: includes/Comments/CommentController.php:445
+#: includes/Comments/CommentController.php:430
 msgid "You cannot unpin this comment."
 msgstr ""
 
-#: includes/Comments/CommentController.php:479
+#: includes/Comments/CommentController.php:464
 msgid "Comments are turned off on this community."
 msgstr ""
 
@@ -11955,7 +11955,7 @@ msgstr ""
 msgid "You cannot edit this comment."
 msgstr ""
 
-#: includes/Comments/CommentService.php:581
+#: includes/Comments/CommentService.php:606
 msgid "You cannot delete this comment."
 msgstr ""
 
@@ -12008,12 +12008,12 @@ msgid "Jordan Lee"
 msgstr ""
 
 #: includes/Core/AssetService.php:1069
-#: includes/Core/AssetService.php:2075
-#: includes/Core/AssetService.php:2293
-#: includes/Core/AssetService.php:2577
-#: includes/Core/AssetService.php:2609
-#: includes/Core/AssetService.php:2631
-#: includes/Core/AssetService.php:2649
+#: includes/Core/AssetService.php:2074
+#: includes/Core/AssetService.php:2292
+#: includes/Core/AssetService.php:2576
+#: includes/Core/AssetService.php:2608
+#: includes/Core/AssetService.php:2630
+#: includes/Core/AssetService.php:2648
 #: includes/Core/PageRouter.php:2339
 #: templates/messages/native.php:233
 #: templates/partials/space-file-single.php:118
@@ -12022,7 +12022,7 @@ msgstr ""
 
 #: includes/Core/AssetService.php:1087
 #: includes/Core/AssetService.php:1466
-#: includes/Core/AssetService.php:2273
+#: includes/Core/AssetService.php:2272
 #: includes/Core/PageRouter.php:2327
 #: templates/blocks/follow-button.php:52
 #: templates/onboarding/index.php:677
@@ -12037,7 +12037,7 @@ msgstr ""
 #: includes/Core/AssetService.php:1089
 #: includes/Core/AssetService.php:1470
 #: includes/Core/AssetService.php:1573
-#: includes/Core/AssetService.php:2275
+#: includes/Core/AssetService.php:2274
 #: includes/Core/PageRouter.php:2329
 #: includes/Privacy/PrivacyTools.php:839
 #: templates/blocks/follow-button.php:48
@@ -12068,7 +12068,7 @@ msgstr ""
 #. translators: %s: the member's public handle.
 #: includes/Core/AssetService.php:1094
 #: includes/Core/AssetService.php:1496
-#: includes/Core/AssetService.php:2441
+#: includes/Core/AssetService.php:2440
 #: includes/Core/PageRouter.php:2334
 #, php-format
 msgid "Unfollowed @%s"
@@ -12076,14 +12076,14 @@ msgstr ""
 
 #: includes/Core/AssetService.php:1095
 #: includes/Core/AssetService.php:1497
-#: includes/Core/AssetService.php:2038
+#: includes/Core/AssetService.php:2037
 msgid "Undo"
 msgstr ""
 
 #. translators: %s: the member's public handle.
 #: includes/Core/AssetService.php:1097
 #: includes/Core/AssetService.php:1475
-#: includes/Core/AssetService.php:2445
+#: includes/Core/AssetService.php:2444
 #: includes/Core/PageRouter.php:2338
 #, php-format
 msgid "Follow request to @%s cancelled"
@@ -12092,7 +12092,7 @@ msgstr ""
 #. translators: %s: the member's public handle.
 #: includes/Core/AssetService.php:1099
 #: includes/Core/AssetService.php:1473
-#: includes/Core/AssetService.php:2443
+#: includes/Core/AssetService.php:2442
 #: includes/Core/PageRouter.php:2336
 #, php-format
 msgid "Follow request sent to @%s"
@@ -12101,7 +12101,7 @@ msgstr ""
 #. translators: %s: the member's public handle.
 #: includes/Core/AssetService.php:1101
 #: includes/Core/AssetService.php:1499
-#: includes/Core/AssetService.php:2439
+#: includes/Core/AssetService.php:2438
 #: includes/Core/PageRouter.php:2332
 #, php-format
 msgid "Now following @%s"
@@ -12199,7 +12199,7 @@ msgstr ""
 
 #: includes/Core/AssetService.php:1131
 #: includes/Core/AssetService.php:1515
-#: includes/Core/AssetService.php:2030
+#: includes/Core/AssetService.php:2029
 msgid "Could not disconnect. Try again."
 msgstr ""
 
@@ -12307,15 +12307,15 @@ msgid " (edited)"
 msgstr ""
 
 #: includes/Core/AssetService.php:1233
-#: includes/Core/AssetService.php:1917
+#: includes/Core/AssetService.php:1916
 msgid "This cannot be undone."
 msgstr ""
 
 #: includes/Core/AssetService.php:1234
+#: includes/Core/AssetService.php:1714
 #: includes/Core/AssetService.php:1715
-#: includes/Core/AssetService.php:1716
-#: includes/Core/AssetService.php:2359
-#: includes/Core/AssetService.php:2477
+#: includes/Core/AssetService.php:2358
+#: includes/Core/AssetService.php:2476
 #: assets/js/admin/settings.js:155
 #: assets/js/admin/settings.js:192
 #: assets/js/admin/settings.js:247
@@ -12389,7 +12389,7 @@ msgid "Sign in to react to comments."
 msgstr ""
 
 #: includes/Core/AssetService.php:1248
-#: includes/Core/AssetService.php:1620
+#: includes/Core/AssetService.php:1619
 msgid "Could not update your reaction. Try again."
 msgstr ""
 
@@ -12503,9 +12503,9 @@ msgstr ""
 
 #: includes/Core/AssetService.php:1278
 #: includes/Core/AssetService.php:1534
-#: includes/Core/AssetService.php:1646
-#: includes/Core/AssetService.php:1694
-#: includes/Core/AssetService.php:2048
+#: includes/Core/AssetService.php:1645
+#: includes/Core/AssetService.php:1693
+#: includes/Core/AssetService.php:2047
 msgid "Report submitted. Thanks for keeping the community safe."
 msgstr ""
 
@@ -12525,9 +12525,9 @@ msgstr ""
 
 #: includes/Core/AssetService.php:1282
 #: includes/Core/AssetService.php:1535
-#: includes/Core/AssetService.php:1648
-#: includes/Core/AssetService.php:1695
-#: includes/Core/AssetService.php:2047
+#: includes/Core/AssetService.php:1647
+#: includes/Core/AssetService.php:1694
+#: includes/Core/AssetService.php:2046
 msgid "Could not submit report. Try again."
 msgstr ""
 
@@ -12559,7 +12559,7 @@ msgid "Could not delete this post. Try again."
 msgstr ""
 
 #: includes/Core/AssetService.php:1289
-#: includes/Feed/PostService.php:2473
+#: includes/Feed/PostService.php:2474
 msgid "This post cannot be edited."
 msgstr ""
 
@@ -12734,12 +12734,12 @@ msgid "Link copied"
 msgstr ""
 
 #: includes/Core/AssetService.php:1343
-#: includes/Core/AssetService.php:2034
+#: includes/Core/AssetService.php:2033
 msgid "Could not copy link."
 msgstr ""
 
 #: includes/Core/AssetService.php:1344
-#: includes/Core/AssetService.php:1627
+#: includes/Core/AssetService.php:1626
 #: templates/partials/composer.php:901
 #: templates/partials/media-lightbox.php:186
 msgctxt "verb: publish button"
@@ -12747,7 +12747,7 @@ msgid "Post"
 msgstr ""
 
 #: includes/Core/AssetService.php:1345
-#: includes/Core/AssetService.php:1629
+#: includes/Core/AssetService.php:1628
 #: includes/Media/MediaAssets.php:126
 msgid "Posting…"
 msgstr ""
@@ -12781,7 +12781,7 @@ msgid "You don’t have permission to post here."
 msgstr ""
 
 #: includes/Core/AssetService.php:1353
-#: includes/Core/AssetService.php:2630
+#: includes/Core/AssetService.php:2629
 msgid "Verification email sent. Check your inbox."
 msgstr ""
 
@@ -12895,12 +12895,12 @@ msgid "Members can vote until %1$s, site time (%2$s)."
 msgstr ""
 
 #: includes/Core/AssetService.php:1387
-#: includes/Feed/PostService.php:5705
+#: includes/Feed/PostService.php:5733
 msgid "Pick a poll end time in the future."
 msgstr ""
 
 #: includes/Core/AssetService.php:1388
-#: includes/Feed/PostService.php:5760
+#: includes/Feed/PostService.php:5788
 msgid "The poll would end before the post is published. Pick a later end time or an earlier publish time."
 msgstr ""
 
@@ -13046,7 +13046,7 @@ msgid "Write something to share."
 msgstr ""
 
 #: includes/Core/AssetService.php:1437
-#: includes/Core/AssetService.php:1619
+#: includes/Core/AssetService.php:1618
 msgid "Could not share this post. Try again."
 msgstr ""
 
@@ -13108,14 +13108,14 @@ msgid "Message"
 msgstr ""
 
 #: includes/Core/AssetService.php:1481
-#: includes/Core/AssetService.php:1970
+#: includes/Core/AssetService.php:1969
 #: templates/parts/member-card.php:240
 #: templates/parts/profile-actions-overflow.php:129
 msgid "Mute"
 msgstr ""
 
 #: includes/Core/AssetService.php:1482
-#: includes/Core/AssetService.php:1969
+#: includes/Core/AssetService.php:1968
 #: templates/parts/member-card.php:240
 #: templates/parts/notifications-sidecard-muted.php:135
 #: templates/parts/settings-relations.php:65
@@ -13123,8 +13123,8 @@ msgid "Unmute"
 msgstr ""
 
 #: includes/Core/AssetService.php:1483
-#: includes/Core/AssetService.php:1818
-#: includes/Core/AssetService.php:1974
+#: includes/Core/AssetService.php:1817
+#: includes/Core/AssetService.php:1973
 #: includes/Core/PageRouter.php:2343
 #: templates/partials/media-lightbox.php:169
 #: templates/parts/member-card.php:246
@@ -13205,7 +13205,7 @@ msgstr ""
 
 #. translators: %s: member display name.
 #: includes/Core/AssetService.php:1529
-#: includes/Core/AssetService.php:1816
+#: includes/Core/AssetService.php:1815
 #: includes/Core/PageRouter.php:2314
 #, php-format
 msgid "Block %s?"
@@ -13218,14 +13218,14 @@ msgstr ""
 
 #. translators: %s: member display name.
 #: includes/Core/AssetService.php:1532
-#: includes/Core/AssetService.php:1820
-#: includes/Core/AssetService.php:2043
+#: includes/Core/AssetService.php:1819
+#: includes/Core/AssetService.php:2042
 #, php-format
 msgid "%s blocked"
 msgstr ""
 
 #: includes/Core/AssetService.php:1533
-#: includes/Core/AssetService.php:2045
+#: includes/Core/AssetService.php:2044
 msgid "Could not block. Try again."
 msgstr ""
 
@@ -13268,7 +13268,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: includes/Core/AssetService.php:1571
-#: includes/Core/AssetService.php:2271
+#: includes/Core/AssetService.php:2270
 #: templates/onboarding/index.php:569
 #: templates/parts/search-result-section-spaces.php:180
 #: templates/parts/space-hero.php:331
@@ -13299,13 +13299,13 @@ msgid "Request pending - click to cancel"
 msgstr ""
 
 #: includes/Core/AssetService.php:1581
-#: includes/Core/AssetService.php:1778
+#: includes/Core/AssetService.php:1777
 msgid "1 member"
 msgstr ""
 
 #. translators: %d: number of members.
 #: includes/Core/AssetService.php:1583
-#: includes/Core/AssetService.php:1780
+#: includes/Core/AssetService.php:1779
 #, php-format
 msgid "%d members"
 msgstr ""
@@ -13316,589 +13316,585 @@ msgid "This space is available to members only."
 msgstr ""
 
 #: includes/Core/AssetService.php:1585
-#: templates/spaces/paywall.php:41
-msgid "Become a Member"
-msgstr ""
-
-#: includes/Core/AssetService.php:1586
 #: templates/spaces/paywall.php:71
 msgid "Membership purchase is not configured yet. Please check back soon."
 msgstr ""
 
-#: includes/Core/AssetService.php:1587
+#: includes/Core/AssetService.php:1586
 msgid "Could not join this space."
 msgstr ""
 
-#: includes/Core/AssetService.php:1589
+#: includes/Core/AssetService.php:1588
 msgid "Invite link ready."
 msgstr ""
 
-#: includes/Core/AssetService.php:1590
+#: includes/Core/AssetService.php:1589
 msgid "Could not save the invite link."
 msgstr ""
 
-#: includes/Core/AssetService.php:1591
+#: includes/Core/AssetService.php:1590
 #: assets/js/admin/settings.js:301
 msgid "Copied"
 msgstr ""
 
-#: includes/Core/AssetService.php:1592
+#: includes/Core/AssetService.php:1591
 msgid "Could not copy. Select the link and copy it manually."
 msgstr ""
 
-#: includes/Core/AssetService.php:1593
+#: includes/Core/AssetService.php:1592
 msgid "Reset the invite link?"
 msgstr ""
 
-#: includes/Core/AssetService.php:1594
+#: includes/Core/AssetService.php:1593
 msgid "The current link stops working immediately and a new one is created."
 msgstr ""
 
-#: includes/Core/AssetService.php:1595
+#: includes/Core/AssetService.php:1594
 #: templates/parts/space-settings-panel-invite.php:170
 msgid "Reset link"
 msgstr ""
 
-#: includes/Core/AssetService.php:1596
+#: includes/Core/AssetService.php:1595
 msgid "Turn off the invite link?"
 msgstr ""
 
-#: includes/Core/AssetService.php:1597
+#: includes/Core/AssetService.php:1596
 msgid "The current link stops working immediately and can’t be restored. People who already joined stay members."
 msgstr ""
 
-#: includes/Core/AssetService.php:1598
+#: includes/Core/AssetService.php:1597
 #: templates/parts/space-settings-panel-invite.php:178
 msgid "Turn off link"
 msgstr ""
 
-#: includes/Core/AssetService.php:1599
+#: includes/Core/AssetService.php:1598
 msgid "Invite link turned off."
 msgstr ""
 
-#: includes/Core/AssetService.php:1601
+#: includes/Core/AssetService.php:1600
 msgid "Remove this link?"
 msgstr ""
 
-#: includes/Core/AssetService.php:1602
+#: includes/Core/AssetService.php:1601
 msgid "Members stay in the space. New people who get access to it will no longer be added, and nobody is removed when they lose it."
 msgstr ""
 
-#: includes/Core/AssetService.php:1603
+#: includes/Core/AssetService.php:1602
 #: templates/parts/space-settings-panel-links.php:98
 msgid "Remove link"
 msgstr ""
 
-#: includes/Core/AssetService.php:1604
+#: includes/Core/AssetService.php:1603
 msgid "Link removed."
 msgstr ""
 
-#: includes/Core/AssetService.php:1605
+#: includes/Core/AssetService.php:1604
 msgid "Could not remove the link."
 msgstr ""
 
-#: includes/Core/AssetService.php:1609
+#: includes/Core/AssetService.php:1608
 msgid "Could not send your request."
 msgstr ""
 
-#: includes/Core/AssetService.php:1610
+#: includes/Core/AssetService.php:1609
 msgid "Invitation accepted."
+msgstr ""
+
+#: includes/Core/AssetService.php:1610
+#: includes/Core/AssetService.php:2355
+msgid "Could not accept the invitation."
 msgstr ""
 
 #: includes/Core/AssetService.php:1611
 #: includes/Core/AssetService.php:2356
-msgid "Could not accept the invitation."
+msgid "Invitation declined."
 msgstr ""
 
 #: includes/Core/AssetService.php:1612
 #: includes/Core/AssetService.php:2357
-msgid "Invitation declined."
-msgstr ""
-
-#: includes/Core/AssetService.php:1613
-#: includes/Core/AssetService.php:2358
 msgid "Could not decline the invitation."
 msgstr ""
 
-#: includes/Core/AssetService.php:1614
+#: includes/Core/AssetService.php:1613
 msgid "You left this space."
 msgstr ""
 
-#: includes/Core/AssetService.php:1615
+#: includes/Core/AssetService.php:1614
 msgid "Could not leave this space. Try again."
 msgstr ""
 
-#: includes/Core/AssetService.php:1616
+#: includes/Core/AssetService.php:1615
 msgid "Join request cancelled."
 msgstr ""
 
-#: includes/Core/AssetService.php:1617
+#: includes/Core/AssetService.php:1616
 msgid "Could not cancel your request. Try again."
 msgstr ""
 
-#: includes/Core/AssetService.php:1618
+#: includes/Core/AssetService.php:1617
 msgid "Could not post. Try again."
 msgstr ""
 
-#: includes/Core/AssetService.php:1621
+#: includes/Core/AssetService.php:1620
 msgid "Request approved."
 msgstr ""
 
 #. translators: %s: number of join requests still waiting.
 #. translators: %s is the pending count.
-#: includes/Core/AssetService.php:1623
+#: includes/Core/AssetService.php:1622
 #: templates/spaces/moderation.php:520
 #, php-format
 msgid "%s awaiting approval"
 msgstr ""
 
-#: includes/Core/AssetService.php:1624
+#: includes/Core/AssetService.php:1623
 msgid "Request declined."
 msgstr ""
 
-#: includes/Core/AssetService.php:1625
+#: includes/Core/AssetService.php:1624
 msgid "Could not approve the request."
 msgstr ""
 
-#: includes/Core/AssetService.php:1626
+#: includes/Core/AssetService.php:1625
 msgid "Could not decline the request."
+msgstr ""
+
+#: includes/Core/AssetService.php:1635
+#: includes/Core/AssetService.php:1949
+msgid "Reposition cover photo"
 msgstr ""
 
 #: includes/Core/AssetService.php:1636
 #: includes/Core/AssetService.php:1950
-msgid "Reposition cover photo"
+msgid "Drag to reposition · scroll or use the slider to zoom"
 msgstr ""
 
 #: includes/Core/AssetService.php:1637
 #: includes/Core/AssetService.php:1951
-msgid "Drag to reposition · scroll or use the slider to zoom"
-msgstr ""
-
-#: includes/Core/AssetService.php:1638
-#: includes/Core/AssetService.php:1952
 msgid "Cover framing. Use the arrow keys to move the picture, plus and minus to zoom."
 msgstr ""
 
-#: includes/Core/AssetService.php:1639
-#: includes/Core/AssetService.php:1954
+#: includes/Core/AssetService.php:1638
+#: includes/Core/AssetService.php:1953
 #: templates/parts/profile-edit-hero.php:138
 #: templates/parts/space-settings-panel-general.php:208
 msgid "Reposition"
 msgstr ""
 
+#: includes/Core/AssetService.php:1639
+#: includes/Core/AssetService.php:1954
+msgid "Could not save the position. Try again."
+msgstr ""
+
 #: includes/Core/AssetService.php:1640
 #: includes/Core/AssetService.php:1955
-msgid "Could not save the position. Try again."
+msgid "Cover position saved."
 msgstr ""
 
 #: includes/Core/AssetService.php:1641
 #: includes/Core/AssetService.php:1956
-msgid "Cover position saved."
-msgstr ""
-
-#: includes/Core/AssetService.php:1642
-#: includes/Core/AssetService.php:1957
 msgid "Position ready: click Save changes to keep it"
 msgstr ""
 
-#: includes/Core/AssetService.php:1643
-#: includes/Core/AssetService.php:1946
+#: includes/Core/AssetService.php:1642
+#: includes/Core/AssetService.php:1945
 msgid "Zoom"
 msgstr ""
 
-#: includes/Core/AssetService.php:1645
+#: includes/Core/AssetService.php:1644
 msgid "Report post"
 msgstr ""
 
-#: includes/Core/AssetService.php:1647
-#: includes/Core/AssetService.php:2046
+#: includes/Core/AssetService.php:1646
+#: includes/Core/AssetService.php:2045
 msgid "Report this profile"
 msgstr ""
 
-#: includes/Core/AssetService.php:1649
+#: includes/Core/AssetService.php:1648
 msgid "Shared!"
 msgstr ""
 
-#: includes/Core/AssetService.php:1650
+#: includes/Core/AssetService.php:1649
 msgid "Role updated."
 msgstr ""
 
-#: includes/Core/AssetService.php:1653
+#: includes/Core/AssetService.php:1652
 msgid "Could not update role."
 msgstr ""
 
-#: includes/Core/AssetService.php:1654
+#: includes/Core/AssetService.php:1653
 msgid "Member removed."
 msgstr ""
 
-#: includes/Core/AssetService.php:1655
+#: includes/Core/AssetService.php:1654
 msgid "Could not remove member."
 msgstr ""
 
-#: includes/Core/AssetService.php:1656
+#: includes/Core/AssetService.php:1655
 msgid "Member banned."
 msgstr ""
 
-#: includes/Core/AssetService.php:1657
+#: includes/Core/AssetService.php:1656
 msgid "Could not ban member."
 msgstr ""
 
-#: includes/Core/AssetService.php:1658
+#: includes/Core/AssetService.php:1657
 msgid "Choose a new owner."
 msgstr ""
 
-#: includes/Core/AssetService.php:1659
+#: includes/Core/AssetService.php:1658
 msgid "Ownership transferred."
 msgstr ""
 
-#: includes/Core/AssetService.php:1660
-#: includes/Spaces/SpaceService.php:1372
+#: includes/Core/AssetService.php:1659
+#: includes/Spaces/SpaceService.php:1408
 msgid "Could not transfer ownership."
 msgstr ""
 
-#: includes/Core/AssetService.php:1661
+#: includes/Core/AssetService.php:1660
 msgid "The name does not match."
 msgstr ""
 
-#: includes/Core/AssetService.php:1662
+#: includes/Core/AssetService.php:1661
 msgid "Space deleted."
 msgstr ""
 
-#: includes/Core/AssetService.php:1663
+#: includes/Core/AssetService.php:1662
 msgid "Could not delete the space."
 msgstr ""
 
-#: includes/Core/AssetService.php:1664
+#: includes/Core/AssetService.php:1663
 #: templates/onboarding/index.php:802
 #: templates/spaces/settings.php:1111
 #: assets/js/admin/spaces.js:308
 msgid "Saving…"
 msgstr ""
 
-#: includes/Core/AssetService.php:1665
+#: includes/Core/AssetService.php:1664
 msgid "Changes saved."
 msgstr ""
 
-#: includes/Core/AssetService.php:1666
+#: includes/Core/AssetService.php:1665
 msgid "Could not save changes."
 msgstr ""
 
-#: includes/Core/AssetService.php:1667
+#: includes/Core/AssetService.php:1666
 msgid "Permissions saved."
 msgstr ""
 
-#: includes/Core/AssetService.php:1668
+#: includes/Core/AssetService.php:1667
 msgid "Could not save permissions."
 msgstr ""
 
-#: includes/Core/AssetService.php:1670
+#: includes/Core/AssetService.php:1669
 msgid "Could not archive the space. Try again."
 msgstr ""
 
-#: includes/Core/AssetService.php:1671
+#: includes/Core/AssetService.php:1670
 msgid "Space restored."
 msgstr ""
 
-#: includes/Core/AssetService.php:1672
+#: includes/Core/AssetService.php:1671
 msgid "Could not restore the space. Try again."
 msgstr ""
 
-#: includes/Core/AssetService.php:1673
+#: includes/Core/AssetService.php:1672
 msgid "Could not update notification preference."
 msgstr ""
 
-#: includes/Core/AssetService.php:1674
+#: includes/Core/AssetService.php:1673
 msgid "Notification preference saved."
 msgstr ""
 
-#: includes/Core/AssetService.php:1675
-#: includes/Core/AssetService.php:2513
+#: includes/Core/AssetService.php:1674
+#: includes/Core/AssetService.php:2512
 msgid "Enter a username or email address."
 msgstr ""
 
-#: includes/Core/AssetService.php:1677
-#: includes/Core/AssetService.php:2515
-#: includes/Spaces/SpaceController.php:3293
+#: includes/Core/AssetService.php:1676
+#: includes/Core/AssetService.php:2514
+#: includes/Spaces/SpaceController.php:3367
 msgid "Could not send the invitation."
 msgstr ""
 
-#: includes/Core/AssetService.php:1678
+#: includes/Core/AssetService.php:1677
 msgid "Please enter a name."
 msgstr ""
 
-#: includes/Core/AssetService.php:1679
+#: includes/Core/AssetService.php:1678
 msgid "Creating…"
 msgstr ""
 
-#: includes/Core/AssetService.php:1680
+#: includes/Core/AssetService.php:1679
 msgid "Space created."
 msgstr ""
 
-#: includes/Core/AssetService.php:1681
+#: includes/Core/AssetService.php:1680
 msgid "Could not create the space."
 msgstr ""
 
-#: includes/Core/AssetService.php:1682
+#: includes/Core/AssetService.php:1681
 #: templates/parts/event-teaser-action.php:31
 #: templates/parts/space-join-action.php:58
 #: templates/profile/edit.php:438
+#: templates/spaces/paywall.php:41
 msgid "See plans"
 msgstr ""
 
-#: includes/Core/AssetService.php:1683
+#: includes/Core/AssetService.php:1682
 #: templates/partials/create-space-modal.php:250
 msgid "Create space"
 msgstr ""
 
-#: includes/Core/AssetService.php:1685
+#: includes/Core/AssetService.php:1684
 msgid "Please confirm"
 msgstr ""
 
-#: includes/Core/AssetService.php:1687
+#: includes/Core/AssetService.php:1686
 msgid "Leave this space?"
 msgstr ""
 
-#: includes/Core/AssetService.php:1688
+#: includes/Core/AssetService.php:1687
 msgid "You will stop seeing its posts and can join again later."
 msgstr ""
 
-#: includes/Core/AssetService.php:1689
+#: includes/Core/AssetService.php:1688
 msgid "You will lose access to its posts, and you will need a new invitation to come back."
 msgstr ""
 
-#: includes/Core/AssetService.php:1690
+#: includes/Core/AssetService.php:1689
 msgid "You will lose access to its posts, and you will have to ask to join again and be approved."
 msgstr ""
 
-#: includes/Core/AssetService.php:1691
+#: includes/Core/AssetService.php:1690
 msgid "You will also lose your moderator role here, and it is not restored if you join again."
 msgstr ""
 
-#: includes/Core/AssetService.php:1692
-#: includes/Core/AssetService.php:1790
+#: includes/Core/AssetService.php:1691
+#: includes/Core/AssetService.php:1789
 #: templates/messages/native.php:236
 msgid "Leave"
 msgstr ""
 
-#: includes/Core/AssetService.php:1693
+#: includes/Core/AssetService.php:1692
 #: templates/parts/space-hero.php:365
 msgid "Report this space"
 msgstr ""
 
-#: includes/Core/AssetService.php:1700
+#: includes/Core/AssetService.php:1699
 msgid "1 space available"
 msgstr ""
 
 #. translators: %s: number of spaces.
-#: includes/Core/AssetService.php:1702
+#: includes/Core/AssetService.php:1701
 #, php-format
 msgid "%s spaces available"
 msgstr ""
 
-#: includes/Core/AssetService.php:1703
+#: includes/Core/AssetService.php:1702
 msgid "1 result"
 msgstr ""
 
 #. translators: %s: number of matching spaces.
-#: includes/Core/AssetService.php:1705
+#: includes/Core/AssetService.php:1704
 #, php-format
 msgid "%s results"
 msgstr ""
 
-#: includes/Core/AssetService.php:1706
+#: includes/Core/AssetService.php:1705
 msgid "Could not upload cover."
 msgstr ""
 
-#: includes/Core/AssetService.php:1707
-#: includes/Core/AssetService.php:1894
+#: includes/Core/AssetService.php:1706
+#: includes/Core/AssetService.php:1893
 #: templates/partials/media-tab.php:97
 msgid "Cover updated"
 msgstr ""
 
-#: includes/Core/AssetService.php:1708
+#: includes/Core/AssetService.php:1707
 msgid "Could not remove cover."
 msgstr ""
 
-#: includes/Core/AssetService.php:1709
+#: includes/Core/AssetService.php:1708
 msgid "Cover removed."
 msgstr ""
 
-#: includes/Core/AssetService.php:1710
+#: includes/Core/AssetService.php:1709
 #: templates/partials/media-tab.php:344
 #: templates/partials/media-upload-composer.php:166
 #: templates/partials/space-files-tab.php:76
 msgid "Uploading…"
 msgstr ""
 
-#: includes/Core/AssetService.php:1711
+#: includes/Core/AssetService.php:1710
 msgid "Could not upload icon."
 msgstr ""
 
-#: includes/Core/AssetService.php:1712
+#: includes/Core/AssetService.php:1711
 msgid "Icon updated."
 msgstr ""
 
-#: includes/Core/AssetService.php:1713
+#: includes/Core/AssetService.php:1712
 msgid "Could not remove icon."
 msgstr ""
 
-#: includes/Core/AssetService.php:1714
+#: includes/Core/AssetService.php:1713
 msgid "Icon removed."
 msgstr ""
 
 #. translators: %d: number of sub-spaces
-#: includes/Core/AssetService.php:1720
+#: includes/Core/AssetService.php:1719
 #, php-format
 msgid "%d sub-space"
 msgstr ""
 
 #. translators: %d: number of sub-spaces
-#: includes/Core/AssetService.php:1722
+#: includes/Core/AssetService.php:1721
 #, php-format
 msgid "%d sub-spaces"
 msgstr ""
 
-#: includes/Core/AssetService.php:1723
+#: includes/Core/AssetService.php:1722
 #: templates/spaces/directory.php:766
 msgid "Spaces directory pages"
 msgstr ""
 
-#: includes/Core/AssetService.php:1724
+#: includes/Core/AssetService.php:1723
 msgid "Next ›"
 msgstr ""
 
-#: includes/Core/AssetService.php:1728
+#: includes/Core/AssetService.php:1727
 msgid "Could not search spaces. Check your connection and try again."
 msgstr ""
 
-#: includes/Core/AssetService.php:1729
+#: includes/Core/AssetService.php:1728
 msgid "No top-level spaces you manage match that name."
 msgstr ""
 
-#: includes/Core/AssetService.php:1730
+#: includes/Core/AssetService.php:1729
 msgid "Showing the first matches: keep typing to narrow the list."
 msgstr ""
 
-#: includes/Core/AssetService.php:1733
+#: includes/Core/AssetService.php:1732
 msgid "Could not search discussions. Check your connection and try again."
 msgstr ""
 
-#: includes/Core/AssetService.php:1734
+#: includes/Core/AssetService.php:1733
 msgid "No discussions found. Leave this empty to create a new one."
 msgstr ""
 
-#: includes/Core/AssetService.php:1735
+#: includes/Core/AssetService.php:1734
 msgid "Unlink this discussion?"
 msgstr ""
 
-#: includes/Core/AssetService.php:1736
+#: includes/Core/AssetService.php:1735
 msgid "The discussion and its posts stay where they are, and everyone who is a member of this space stays a member. New discussion posts stop appearing in this space. You can turn Discussion on again later to create or link one."
 msgstr ""
 
-#: includes/Core/AssetService.php:1737
+#: includes/Core/AssetService.php:1736
 #: templates/parts/settings-connected-accounts.php:75
 #: templates/parts/space-settings-panel-integrations.php:217
 msgid "Unlink"
 msgstr ""
 
-#: includes/Core/AssetService.php:1738
+#: includes/Core/AssetService.php:1737
 msgid "Discussion unlinked."
 msgstr ""
 
-#: includes/Core/AssetService.php:1739
+#: includes/Core/AssetService.php:1738
 msgid "Request sent: you’ll be notified when it’s approved."
 msgstr ""
 
-#: includes/Core/AssetService.php:1769
+#: includes/Core/AssetService.php:1768
 msgid "Could not send. Try again."
 msgstr ""
 
-#: includes/Core/AssetService.php:1770
+#: includes/Core/AssetService.php:1769
 #: templates/messages/native.php:231
 #: templates/parts/dm-compose-modal.php:48
 msgid "New group"
 msgstr ""
 
-#: includes/Core/AssetService.php:1772
+#: includes/Core/AssetService.php:1771
 msgid "Search for a person to message."
 msgstr ""
 
-#: includes/Core/AssetService.php:1773
+#: includes/Core/AssetService.php:1772
 msgid "No people found."
 msgstr ""
 
-#: includes/Core/AssetService.php:1777
+#: includes/Core/AssetService.php:1776
 msgid "Could not search right now. Try again."
 msgstr ""
 
-#: includes/Core/AssetService.php:1783
+#: includes/Core/AssetService.php:1782
 #: includes/Messages/MessagesData.php:175
 #: templates/messages/native.php:241
 #: templates/parts/space-members-body.php:383
 msgid "Make member"
 msgstr ""
 
-#: includes/Core/AssetService.php:1784
+#: includes/Core/AssetService.php:1783
 #: includes/Messages/MessagesData.php:175
 #: templates/messages/native.php:240
 msgid "Make admin"
 msgstr ""
 
-#: includes/Core/AssetService.php:1785
+#: includes/Core/AssetService.php:1784
 msgid "Group renamed"
 msgstr ""
 
-#: includes/Core/AssetService.php:1786
+#: includes/Core/AssetService.php:1785
 msgid "Something went wrong."
 msgstr ""
 
-#: includes/Core/AssetService.php:1787
+#: includes/Core/AssetService.php:1786
 msgid "Could not create the group."
 msgstr ""
 
-#: includes/Core/AssetService.php:1788
+#: includes/Core/AssetService.php:1787
 #: templates/messages/native.php:234
 msgid "Leave this group?"
 msgstr ""
 
-#: includes/Core/AssetService.php:1789
+#: includes/Core/AssetService.php:1788
 #: templates/messages/native.php:235
 msgid "You will stop receiving messages from this conversation."
 msgstr ""
 
-#: includes/Core/AssetService.php:1791
+#: includes/Core/AssetService.php:1790
 #: templates/parts/dm-message.php:171
 msgid "Attachment"
 msgstr ""
 
-#: includes/Core/AssetService.php:1792
+#: includes/Core/AssetService.php:1791
 #: templates/parts/dm-message.php:176
 msgid "This attachment is no longer available."
 msgstr ""
 
-#: includes/Core/AssetService.php:1793
+#: includes/Core/AssetService.php:1792
 #: includes/Media/MediaRenderer.php:314
 #: includes/Media/MediaRenderer.php:414
 #: templates/parts/dm-message.php:147
 msgid "Play video"
 msgstr ""
 
-#: includes/Core/AssetService.php:1794
+#: includes/Core/AssetService.php:1793
 #: includes/Media/MediaRenderer.php:414
 msgid "Play audio"
 msgstr ""
 
-#: includes/Core/AssetService.php:1795
+#: includes/Core/AssetService.php:1794
 #: includes/Media/MediaRenderer.php:418
 msgid "Pause"
 msgstr ""
 
-#: includes/Core/AssetService.php:1796
+#: includes/Core/AssetService.php:1795
 #: includes/Media/MediaRenderer.php:453
 msgid "Seek"
 msgstr ""
 
-#: includes/Core/AssetService.php:1797
+#: includes/Core/AssetService.php:1796
 #: includes/Media/MediaRenderer.php:332
 #: includes/Media/MediaRenderer.php:454
 #: includes/Media/MediaRenderer.php:548
@@ -13906,425 +13902,425 @@ msgstr ""
 msgid "Can't play this"
 msgstr ""
 
-#: includes/Core/AssetService.php:1800
+#: includes/Core/AssetService.php:1799
 msgid "Could not attach that file. Try a different one."
 msgstr ""
 
-#: includes/Core/AssetService.php:1801
+#: includes/Core/AssetService.php:1800
 #: templates/parts/dm-info-panel.php:83
 msgid "No photos shared yet."
 msgstr ""
 
-#: includes/Core/AssetService.php:1802
+#: includes/Core/AssetService.php:1801
 msgid "No photos to share yet."
 msgstr ""
 
-#: includes/Core/AssetService.php:1803
+#: includes/Core/AssetService.php:1802
 msgid "Close emoji picker"
 msgstr ""
 
-#: includes/Core/AssetService.php:1804
+#: includes/Core/AssetService.php:1803
 msgid "You can no longer message this person."
 msgstr ""
 
-#: includes/Core/AssetService.php:1805
+#: includes/Core/AssetService.php:1804
 msgid "This person isn’t accepting messages right now."
 msgstr ""
 
-#: includes/Core/AssetService.php:1806
+#: includes/Core/AssetService.php:1805
 msgid "This person only accepts messages from people they follow back."
 msgstr ""
 
-#: includes/Core/AssetService.php:1807
+#: includes/Core/AssetService.php:1806
 msgid "You’re sending messages too quickly: please wait a moment."
 msgstr ""
 
-#: includes/Core/AssetService.php:1808
+#: includes/Core/AssetService.php:1807
 msgid "That message is too long to send."
 msgstr ""
 
-#: includes/Core/AssetService.php:1809
+#: includes/Core/AssetService.php:1808
 msgid "You can no longer post to this conversation."
 msgstr ""
 
-#: includes/Core/AssetService.php:1810
+#: includes/Core/AssetService.php:1809
 msgid "Your message couldn’t be sent. Try again."
 msgstr ""
 
-#: includes/Core/AssetService.php:1811
+#: includes/Core/AssetService.php:1810
 msgid "Report this message"
 msgstr ""
 
-#: includes/Core/AssetService.php:1812
+#: includes/Core/AssetService.php:1811
 msgid "Message reported. Our moderators will review it."
 msgstr ""
 
-#: includes/Core/AssetService.php:1813
+#: includes/Core/AssetService.php:1812
 msgid "Could not report this message. Try again."
 msgstr ""
 
-#: includes/Core/AssetService.php:1814
+#: includes/Core/AssetService.php:1813
 msgid "this member"
 msgstr ""
 
-#: includes/Core/AssetService.php:1817
+#: includes/Core/AssetService.php:1816
 msgid "You will not see each other’s posts, comments, reactions or profile, and they cannot message, invite or notify you. You can unblock them later from their profile."
 msgstr ""
 
 #. translators: %s: member display name.
-#: includes/Core/AssetService.php:1822
+#: includes/Core/AssetService.php:1821
 #, php-format
 msgid "Could not block %s. Try again."
 msgstr ""
 
 #. translators: %s: member display name.
-#: includes/Core/AssetService.php:1824
+#: includes/Core/AssetService.php:1823
 #, php-format
 msgid "%s unblocked"
 msgstr ""
 
 #. translators: %s: member display name.
-#: includes/Core/AssetService.php:1826
+#: includes/Core/AssetService.php:1825
 #, php-format
 msgid "Could not unblock %s. Try again."
 msgstr ""
 
-#: includes/Core/AssetService.php:1827
+#: includes/Core/AssetService.php:1826
 msgid "Report this member"
 msgstr ""
 
-#: includes/Core/AssetService.php:1828
+#: includes/Core/AssetService.php:1827
 msgid "Already sent."
 msgstr ""
 
-#: includes/Core/AssetService.php:1829
+#: includes/Core/AssetService.php:1828
 msgid "Conversation muted"
 msgstr ""
 
-#: includes/Core/AssetService.php:1830
+#: includes/Core/AssetService.php:1829
 msgid "Conversation unmuted"
 msgstr ""
 
-#: includes/Core/AssetService.php:1831
+#: includes/Core/AssetService.php:1830
 msgid "Could not update this conversation. Try again."
 msgstr ""
 
-#: includes/Core/AssetService.php:1832
+#: includes/Core/AssetService.php:1831
 msgid "Could not save your reaction. Try again."
 msgstr ""
 
-#: includes/Core/AssetService.php:1833
+#: includes/Core/AssetService.php:1832
 msgid "Reported. Our moderators will review it."
 msgstr ""
 
-#: includes/Core/AssetService.php:1834
+#: includes/Core/AssetService.php:1833
 msgid "Could not submit the report. Try again."
 msgstr ""
 
-#: includes/Core/AssetService.php:1837
+#: includes/Core/AssetService.php:1836
 msgid "Delete this message?"
 msgstr ""
 
-#: includes/Core/AssetService.php:1838
+#: includes/Core/AssetService.php:1837
 msgid "This removes the message for everyone and leaves a \"message deleted\" note. This cannot be undone."
 msgstr ""
 
-#: includes/Core/AssetService.php:1840
+#: includes/Core/AssetService.php:1839
 msgid "This message was deleted"
 msgstr ""
 
-#: includes/Core/AssetService.php:1841
+#: includes/Core/AssetService.php:1840
 msgid "You can only delete your own messages."
 msgstr ""
 
-#: includes/Core/AssetService.php:1842
+#: includes/Core/AssetService.php:1841
 msgid "Could not delete the message. Try again."
 msgstr ""
 
-#: includes/Core/AssetService.php:1843
+#: includes/Core/AssetService.php:1842
 msgid "Unsend this message?"
 msgstr ""
 
-#: includes/Core/AssetService.php:1844
+#: includes/Core/AssetService.php:1843
 msgid "This removes the message for everyone, with no trace. Unsend only works for a short time after sending."
 msgstr ""
 
-#: includes/Core/AssetService.php:1845
+#: includes/Core/AssetService.php:1844
 msgid "Unsend"
 msgstr ""
 
-#: includes/Core/AssetService.php:1846
+#: includes/Core/AssetService.php:1845
 msgid "The time to unsend this message has passed. You can still delete it."
 msgstr ""
 
-#: includes/Core/AssetService.php:1847
+#: includes/Core/AssetService.php:1846
 msgid "You can only unsend your own messages."
 msgstr ""
 
-#: includes/Core/AssetService.php:1848
+#: includes/Core/AssetService.php:1847
 msgid "Could not unsend the message. Try again."
 msgstr ""
 
-#: includes/Core/AssetService.php:1852
+#: includes/Core/AssetService.php:1851
 msgid "Could not delete this conversation. Try again."
 msgstr ""
 
-#: includes/Core/AssetService.php:1870
+#: includes/Core/AssetService.php:1869
 msgid "Could not load this album."
 msgstr ""
 
-#: includes/Core/AssetService.php:1871
+#: includes/Core/AssetService.php:1870
 msgid "Could not load your media."
 msgstr ""
 
-#: includes/Core/AssetService.php:1872
+#: includes/Core/AssetService.php:1871
 msgid "Something went wrong. Check your connection and try again."
 msgstr ""
 
-#: includes/Core/AssetService.php:1874
+#: includes/Core/AssetService.php:1873
 msgid "Could not save the new order. Your photos were put back."
 msgstr ""
 
-#: includes/Core/AssetService.php:1878
+#: includes/Core/AssetService.php:1877
 #: templates/partials/media-tab.php:87
 msgid "Album created"
 msgstr ""
 
-#: includes/Core/AssetService.php:1879
+#: includes/Core/AssetService.php:1878
 #: templates/partials/media-tab.php:88
 msgid "Album updated"
 msgstr ""
 
-#: includes/Core/AssetService.php:1880
+#: includes/Core/AssetService.php:1879
 #: templates/partials/media-tab.php:94
 msgid "Album deleted"
 msgstr ""
 
-#: includes/Core/AssetService.php:1881
+#: includes/Core/AssetService.php:1880
 #: templates/partials/media-tab.php:89
 msgid "Could not save the album."
 msgstr ""
 
-#: includes/Core/AssetService.php:1882
+#: includes/Core/AssetService.php:1881
 #: templates/partials/media-tab.php:95
 msgid "Could not delete the album."
 msgstr ""
 
-#: includes/Core/AssetService.php:1883
+#: includes/Core/AssetService.php:1882
 #: templates/partials/media-tab.php:91
 msgid "Delete this album?"
 msgstr ""
 
-#: includes/Core/AssetService.php:1884
+#: includes/Core/AssetService.php:1883
 #: templates/partials/media-tab.php:92
 msgid "The photos stay in your media."
 msgstr ""
 
-#: includes/Core/AssetService.php:1886
+#: includes/Core/AssetService.php:1885
 #: templates/partials/media-tab.php:104
 msgid "This album is empty."
 msgstr ""
 
-#: includes/Core/AssetService.php:1887
+#: includes/Core/AssetService.php:1886
 #: templates/partials/media-tab.php:99
 msgid "Added to album"
 msgstr ""
 
-#: includes/Core/AssetService.php:1888
+#: includes/Core/AssetService.php:1887
 #: templates/partials/media-tab.php:100
 msgid "Could not add media."
 msgstr ""
 
-#: includes/Core/AssetService.php:1889
+#: includes/Core/AssetService.php:1888
 #: templates/partials/media-tab.php:105
 msgid "Remove from album"
 msgstr ""
 
-#: includes/Core/AssetService.php:1890
+#: includes/Core/AssetService.php:1889
 #: templates/partials/media-tab.php:106
 msgid "Remove this from the album?"
 msgstr ""
 
-#: includes/Core/AssetService.php:1891
+#: includes/Core/AssetService.php:1890
 #: templates/partials/media-tab.php:107
 msgid "Removed from album"
 msgstr ""
 
-#: includes/Core/AssetService.php:1892
-#: includes/Core/AssetService.php:1915
+#: includes/Core/AssetService.php:1891
+#: includes/Core/AssetService.php:1914
 #: templates/partials/media-tab.php:108
 #: templates/partials/media-upload-composer.php:69
 msgid "Could not remove."
 msgstr ""
 
-#: includes/Core/AssetService.php:1893
+#: includes/Core/AssetService.php:1892
 #: templates/partials/media-tab.php:96
 msgid "Set as cover"
 msgstr ""
 
-#: includes/Core/AssetService.php:1895
+#: includes/Core/AssetService.php:1894
 #: templates/partials/media-tab.php:98
 msgid "Could not set the cover."
 msgstr ""
 
-#: includes/Core/AssetService.php:1896
+#: includes/Core/AssetService.php:1895
 #: templates/partials/media-tab.php:101
 msgid "Could not upload that file."
 msgstr ""
 
 #. translators: 1: file number, 2: files being uploaded.
-#: includes/Core/AssetService.php:1898
+#: includes/Core/AssetService.php:1897
 #, php-format
 msgid "File %1$d of %2$d"
 msgstr ""
 
-#: includes/Core/AssetService.php:1899
+#: includes/Core/AssetService.php:1898
 #: templates/partials/media-tab.php:102
 msgid "Uploaded and selected. Choose Add to put it in the album."
 msgstr ""
 
-#: includes/Core/AssetService.php:1900
+#: includes/Core/AssetService.php:1899
 #: templates/partials/media-tab.php:103
 msgid "Uploaded and selected. Choose Add to put them in the album."
 msgstr ""
 
-#: includes/Core/AssetService.php:1901
+#: includes/Core/AssetService.php:1900
 msgid "Uploaded and shared to your feed. Choose Add to also put it in the album."
 msgstr ""
 
-#: includes/Core/AssetService.php:1902
+#: includes/Core/AssetService.php:1901
 msgid "Uploaded and shared to your feed. Choose Add to also put them in the album."
 msgstr ""
 
-#: includes/Core/AssetService.php:1912
+#: includes/Core/AssetService.php:1911
 #: templates/partials/media-tab.php:170
 #: templates/partials/media-upload-composer.php:61
 msgid "No media uploaded yet."
 msgstr ""
 
-#: includes/Core/AssetService.php:1914
+#: includes/Core/AssetService.php:1913
 #: templates/partials/media-upload-composer.php:68
 msgid "Media removed"
 msgstr ""
 
-#: includes/Core/AssetService.php:1916
+#: includes/Core/AssetService.php:1915
 #: templates/partials/media-upload-composer.php:63
 msgid "Remove this media?"
 msgstr ""
 
 #. translators: %s: comma-separated list of space album names.
 #. translators: %s: comma-separated space album titles.
-#: includes/Core/AssetService.php:1919
+#: includes/Core/AssetService.php:1918
 #: includes/Media/MediaAssets.php:155
 #: templates/partials/media-upload-composer.php:67
 #, php-format
 msgid "It will also be removed from these space albums: %s"
 msgstr ""
 
-#: includes/Core/AssetService.php:1936
+#: includes/Core/AssetService.php:1935
 msgid "Crop avatar"
 msgstr ""
 
-#: includes/Core/AssetService.php:1937
+#: includes/Core/AssetService.php:1936
 msgid "Avatar preview. Use the arrow keys to move the picture."
 msgstr ""
 
-#: includes/Core/AssetService.php:1938
+#: includes/Core/AssetService.php:1937
 msgid "Choose a JPG, PNG, GIF or WebP picture."
 msgstr ""
 
-#: includes/Core/AssetService.php:1939
+#: includes/Core/AssetService.php:1938
 msgid "Setup key copied"
 msgstr ""
 
-#: includes/Core/AssetService.php:1942
+#: includes/Core/AssetService.php:1941
 msgid "Backup codes copied"
 msgstr ""
 
-#: includes/Core/AssetService.php:1943
+#: includes/Core/AssetService.php:1942
 msgid "Could not copy. Select the text and copy it yourself."
 msgstr ""
 
-#: includes/Core/AssetService.php:1944
+#: includes/Core/AssetService.php:1943
 msgid "That picture could not be opened. Choose a different JPG, PNG, GIF or WebP file."
 msgstr ""
 
-#: includes/Core/AssetService.php:1945
+#: includes/Core/AssetService.php:1944
 msgid "Position your avatar"
 msgstr ""
 
-#: includes/Core/AssetService.php:1949
+#: includes/Core/AssetService.php:1948
 msgid "Could not process the image. Try a different file."
 msgstr ""
 
-#: includes/Core/AssetService.php:1953
-#: includes/Core/AssetService.php:2401
+#: includes/Core/AssetService.php:1952
+#: includes/Core/AssetService.php:2400
 #: templates/parts/profile-edit-save-bar.php:37
 #: templates/settings/notifications.php:549
 msgid "Saving..."
 msgstr ""
 
-#: includes/Core/AssetService.php:1958
+#: includes/Core/AssetService.php:1957
 msgid "This field"
 msgstr ""
 
-#: includes/Core/AssetService.php:1959
+#: includes/Core/AssetService.php:1958
 msgid "Avatar could not be saved"
 msgstr ""
 
-#: includes/Core/AssetService.php:1960
+#: includes/Core/AssetService.php:1959
 msgid "Cover could not be saved"
 msgstr ""
 
-#: includes/Core/AssetService.php:1961
+#: includes/Core/AssetService.php:1960
 msgid "Photo updated."
 msgstr ""
 
-#: includes/Core/AssetService.php:1962
+#: includes/Core/AssetService.php:1961
 msgid "Profile saved"
 msgstr ""
 
-#: includes/Core/AssetService.php:1963
+#: includes/Core/AssetService.php:1962
 msgid "Some fields need attention"
 msgstr ""
 
-#: includes/Core/AssetService.php:1964
+#: includes/Core/AssetService.php:1963
 msgid "Could not save. Try again."
 msgstr ""
 
-#: includes/Core/AssetService.php:1965
-#: includes/Core/AssetService.php:2269
+#: includes/Core/AssetService.php:1964
+#: includes/Core/AssetService.php:2268
 msgid "Reserved"
 msgstr ""
 
-#: includes/Core/AssetService.php:1966
-#: includes/Core/AssetService.php:2268
+#: includes/Core/AssetService.php:1965
+#: includes/Core/AssetService.php:2267
 msgid "Taken"
 msgstr ""
 
-#: includes/Core/AssetService.php:1967
-#: includes/Core/AssetService.php:2270
+#: includes/Core/AssetService.php:1966
+#: includes/Core/AssetService.php:2269
 #: templates/parts/settings-account-fields.php:109
 msgid "Not available"
 msgstr ""
 
-#: includes/Core/AssetService.php:1968
+#: includes/Core/AssetService.php:1967
 #: includes/Profile/FieldType.php:1712
 #: templates/parts/profile/about-panel.php:170
 msgid "Present"
 msgstr ""
 
-#: includes/Core/AssetService.php:1971
+#: includes/Core/AssetService.php:1970
 #: templates/parts/settings-relations.php:61
 msgid "Unrestrict"
 msgstr ""
 
-#: includes/Core/AssetService.php:1972
+#: includes/Core/AssetService.php:1971
 #: templates/parts/profile-actions-overflow.php:135
 msgid "Restrict"
 msgstr ""
 
-#: includes/Core/AssetService.php:1973
+#: includes/Core/AssetService.php:1972
 #: templates/messages/native.php:334
 #: templates/messages/native.php:449
 #: templates/parts/settings-relations.php:57
@@ -14332,1106 +14328,1106 @@ msgid "Unblock"
 msgstr ""
 
 #. translators: %d: number of remaining two-factor backup codes (singular).
-#: includes/Core/AssetService.php:1976
+#: includes/Core/AssetService.php:1975
 #, php-format
 msgid "%d backup code left."
 msgstr ""
 
 #. translators: %d: number of remaining two-factor backup codes (plural).
-#: includes/Core/AssetService.php:1978
+#: includes/Core/AssetService.php:1977
 #, php-format
 msgid "%d backup codes left."
 msgstr ""
 
-#: includes/Core/AssetService.php:1979
+#: includes/Core/AssetService.php:1978
 msgid "Your data export has downloaded."
 msgstr ""
 
-#: includes/Core/AssetService.php:1980
+#: includes/Core/AssetService.php:1979
 msgid "Could not export your data. Try again."
 msgstr ""
 
-#: includes/Core/AssetService.php:1981
+#: includes/Core/AssetService.php:1980
 msgid "Delete your account?"
 msgstr ""
 
-#: includes/Core/AssetService.php:1982
+#: includes/Core/AssetService.php:1981
 msgid "This permanently deletes your account and removes your data. This cannot be undone."
 msgstr ""
 
-#: includes/Core/AssetService.php:1983
+#: includes/Core/AssetService.php:1982
 #: templates/parts/settings-privacy-fields.php:211
 #: templates/parts/settings-privacy-fields.php:218
 msgid "Delete my account"
 msgstr ""
 
-#: includes/Core/AssetService.php:1988
+#: includes/Core/AssetService.php:1987
 msgid "Your password"
 msgstr ""
 
-#: includes/Core/AssetService.php:1989
+#: includes/Core/AssetService.php:1988
 msgid "Enter your password to confirm."
 msgstr ""
 
-#: includes/Core/AssetService.php:1990
+#: includes/Core/AssetService.php:1989
 msgid "Could not delete your account."
 msgstr ""
 
-#: includes/Core/AssetService.php:1991
+#: includes/Core/AssetService.php:1990
 msgid "Could not delete your account. Try again."
 msgstr ""
 
-#: includes/Core/AssetService.php:1993
+#: includes/Core/AssetService.php:1992
 msgid "Profile link copied"
 msgstr ""
 
-#: includes/Core/AssetService.php:1994
+#: includes/Core/AssetService.php:1993
 msgid "Could not copy. Long-press the URL."
 msgstr ""
 
 #. translators: %s: profile URL.
-#: includes/Core/AssetService.php:1996
+#: includes/Core/AssetService.php:1995
 #, php-format
 msgid "Copy this link: %s"
 msgstr ""
 
-#: includes/Core/AssetService.php:1997
+#: includes/Core/AssetService.php:1996
 msgid "Account unlinked"
 msgstr ""
 
-#: includes/Core/AssetService.php:1999
+#: includes/Core/AssetService.php:1998
 msgid "Could not unlink. Try again."
 msgstr ""
 
-#: includes/Core/AssetService.php:2000
+#: includes/Core/AssetService.php:1999
 msgid "Member type updated"
 msgstr ""
 
-#: includes/Core/AssetService.php:2001
+#: includes/Core/AssetService.php:2000
 msgid "Could not update member type"
 msgstr ""
 
 #. translators: %s: member type name
-#: includes/Core/AssetService.php:2003
+#: includes/Core/AssetService.php:2002
 #, php-format
 msgid "Choose %s?"
 msgstr ""
 
-#: includes/Core/AssetService.php:2004
+#: includes/Core/AssetService.php:2003
 msgid "You can only pick this once. After that, only an admin can change it."
 msgstr ""
 
-#: includes/Core/AssetService.php:2005
+#: includes/Core/AssetService.php:2004
 msgid "Choose"
 msgstr ""
 
-#: includes/Core/AssetService.php:2006
+#: includes/Core/AssetService.php:2005
 msgid "Preference saved"
 msgstr ""
 
-#: includes/Core/AssetService.php:2007
+#: includes/Core/AssetService.php:2006
 #: includes/Profile/ProfileController.php:1543
 msgid "Display name is required."
 msgstr ""
 
-#: includes/Core/AssetService.php:2008
+#: includes/Core/AssetService.php:2007
 #: includes/Profile/ProfileController.php:1576
 msgid "Enter a valid URL (https://example.com)."
 msgstr ""
 
-#: includes/Core/AssetService.php:2011
+#: includes/Core/AssetService.php:2010
 msgid "Avatar ready: click Save changes to keep it"
 msgstr ""
 
-#: includes/Core/AssetService.php:2012
+#: includes/Core/AssetService.php:2011
 msgid "Could not prepare image. Try again."
 msgstr ""
 
-#: includes/Core/AssetService.php:2013
+#: includes/Core/AssetService.php:2012
 msgid "Remove profile photo?"
 msgstr ""
 
-#: includes/Core/AssetService.php:2014
+#: includes/Core/AssetService.php:2013
 msgid "Your photo will be replaced with your initials. You can upload a new one any time."
 msgstr ""
 
-#: includes/Core/AssetService.php:2016
+#: includes/Core/AssetService.php:2015
 msgid "Profile photo removed"
 msgstr ""
 
-#: includes/Core/AssetService.php:2017
+#: includes/Core/AssetService.php:2016
 msgid "Could not remove your photo. Try again."
 msgstr ""
 
-#: includes/Core/AssetService.php:2018
+#: includes/Core/AssetService.php:2017
 msgid "Cover ready: click Save changes to keep it"
 msgstr ""
 
-#: includes/Core/AssetService.php:2019
+#: includes/Core/AssetService.php:2018
 msgid "Followed"
 msgstr ""
 
-#: includes/Core/AssetService.php:2020
+#: includes/Core/AssetService.php:2019
 msgid "Could not follow. Try again."
 msgstr ""
 
-#: includes/Core/AssetService.php:2021
+#: includes/Core/AssetService.php:2020
 msgid "Unfollowed"
 msgstr ""
 
-#: includes/Core/AssetService.php:2022
+#: includes/Core/AssetService.php:2021
 msgid "Could not unfollow. Try again."
 msgstr ""
 
-#: includes/Core/AssetService.php:2023
+#: includes/Core/AssetService.php:2022
 #: includes/Core/PageRouter.php:2369
 msgid "Add a personal message to your connection request, or send it without one."
 msgstr ""
 
-#: includes/Core/AssetService.php:2024
+#: includes/Core/AssetService.php:2023
 msgid "Connection request sent"
 msgstr ""
 
-#: includes/Core/AssetService.php:2025
+#: includes/Core/AssetService.php:2024
 msgid "Could not send request"
 msgstr ""
 
-#: includes/Core/AssetService.php:2026
+#: includes/Core/AssetService.php:2025
 msgid "Request withdrawn"
 msgstr ""
 
-#: includes/Core/AssetService.php:2027
+#: includes/Core/AssetService.php:2026
 msgid "Could not withdraw the request. Try again."
 msgstr ""
 
-#: includes/Core/AssetService.php:2028
+#: includes/Core/AssetService.php:2027
 msgid "Could not accept the request. Try again."
 msgstr ""
 
-#: includes/Core/AssetService.php:2029
+#: includes/Core/AssetService.php:2028
 msgid "Could not decline the request. Try again."
 msgstr ""
 
-#: includes/Core/AssetService.php:2032
+#: includes/Core/AssetService.php:2031
 msgid "Request declined"
 msgstr ""
 
-#: includes/Core/AssetService.php:2033
+#: includes/Core/AssetService.php:2032
 msgid "Disconnected"
 msgstr ""
 
-#: includes/Core/AssetService.php:2035
+#: includes/Core/AssetService.php:2034
 msgid "Unmuted"
 msgstr ""
 
-#: includes/Core/AssetService.php:2036
+#: includes/Core/AssetService.php:2035
 #: templates/parts/settings-relations.php:44
 #: templates/parts/settings-relations.php:102
 msgid "Muted"
 msgstr ""
 
-#: includes/Core/AssetService.php:2037
+#: includes/Core/AssetService.php:2036
 msgid "Could not update mute state"
 msgstr ""
 
-#: includes/Core/AssetService.php:2039
+#: includes/Core/AssetService.php:2038
 msgid "No longer restricted"
 msgstr ""
 
-#: includes/Core/AssetService.php:2040
+#: includes/Core/AssetService.php:2039
 msgid "Restricted. They can still see your profile, but their comments are hidden from others."
 msgstr ""
 
-#: includes/Core/AssetService.php:2041
+#: includes/Core/AssetService.php:2040
 msgid "Could not update restrict state"
 msgstr ""
 
-#: includes/Core/AssetService.php:2044
+#: includes/Core/AssetService.php:2043
 msgid "Member blocked"
 msgstr ""
 
-#: includes/Core/AssetService.php:2050
+#: includes/Core/AssetService.php:2049
 msgid "Could not send verification email. Try again."
 msgstr ""
 
-#: includes/Core/AssetService.php:2057
+#: includes/Core/AssetService.php:2056
 msgid "Could not verify. Try again."
 msgstr ""
 
-#: includes/Core/AssetService.php:2059
+#: includes/Core/AssetService.php:2058
 msgid "Too short"
+msgstr ""
+
+#: includes/Core/AssetService.php:2059
+#: includes/Core/AssetService.php:2548
+#: includes/Core/AssetService.php:2596
+msgid "Weak"
 msgstr ""
 
 #: includes/Core/AssetService.php:2060
 #: includes/Core/AssetService.php:2549
 #: includes/Core/AssetService.php:2597
-msgid "Weak"
+msgid "Fair"
 msgstr ""
 
 #: includes/Core/AssetService.php:2061
 #: includes/Core/AssetService.php:2550
 #: includes/Core/AssetService.php:2598
-msgid "Fair"
+msgid "Good"
 msgstr ""
 
 #: includes/Core/AssetService.php:2062
 #: includes/Core/AssetService.php:2551
 #: includes/Core/AssetService.php:2599
-msgid "Good"
-msgstr ""
-
-#: includes/Core/AssetService.php:2063
-#: includes/Core/AssetService.php:2552
-#: includes/Core/AssetService.php:2600
 msgid "Strong"
 msgstr ""
 
-#: includes/Core/AssetService.php:2064
+#: includes/Core/AssetService.php:2063
 msgid "Excellent"
 msgstr ""
 
-#: includes/Core/AssetService.php:2068
+#: includes/Core/AssetService.php:2067
 msgid "Passwords do not match."
 msgstr ""
 
-#: includes/Core/AssetService.php:2069
+#: includes/Core/AssetService.php:2068
 msgid "Password updated"
 msgstr ""
 
-#: includes/Core/AssetService.php:2070
+#: includes/Core/AssetService.php:2069
 msgid "Could not change password. Try again."
 msgstr ""
 
-#: includes/Core/AssetService.php:2071
+#: includes/Core/AssetService.php:2070
 msgid "Signed out of every other session"
 msgstr ""
 
-#: includes/Core/AssetService.php:2072
+#: includes/Core/AssetService.php:2071
 msgid "Could not sign out everywhere. Try again."
 msgstr ""
 
-#: includes/Core/AssetService.php:2073
+#: includes/Core/AssetService.php:2072
 msgid "Could not start setup. Try again."
 msgstr ""
 
-#: includes/Core/AssetService.php:2074
+#: includes/Core/AssetService.php:2073
 msgid "That code did not match."
 msgstr ""
 
-#: includes/Core/AssetService.php:2076
+#: includes/Core/AssetService.php:2075
 #: templates/parts/settings-account-fields.php:330
 msgid "Two-factor authentication is on."
 msgstr ""
 
-#: includes/Core/AssetService.php:2077
+#: includes/Core/AssetService.php:2076
 msgid "QR code for your authenticator app"
 msgstr ""
 
-#: includes/Core/AssetService.php:2078
+#: includes/Core/AssetService.php:2077
 msgid "Enter your password."
 msgstr ""
 
-#: includes/Core/AssetService.php:2079
+#: includes/Core/AssetService.php:2078
 msgid "Could not regenerate codes."
 msgstr ""
 
-#: includes/Core/AssetService.php:2080
+#: includes/Core/AssetService.php:2079
 msgid "Two-factor authentication is off."
 msgstr ""
 
-#: includes/Core/AssetService.php:2081
+#: includes/Core/AssetService.php:2080
 msgid "Could not turn off two-factor."
 msgstr ""
 
-#: includes/Core/AssetService.php:2082
+#: includes/Core/AssetService.php:2081
 msgid "Unblocked"
 msgstr ""
 
-#: includes/Core/AssetService.php:2083
+#: includes/Core/AssetService.php:2082
 msgid "Could not unblock"
 msgstr ""
 
-#: includes/Core/AssetService.php:2087
+#: includes/Core/AssetService.php:2086
 #: templates/profile/edit.php:269
 msgid "Who can see this field"
 msgstr ""
 
-#: includes/Core/AssetService.php:2097
+#: includes/Core/AssetService.php:2096
 msgid "Remove cover photo?"
 msgstr ""
 
-#: includes/Core/AssetService.php:2098
+#: includes/Core/AssetService.php:2097
 msgid "Your cover photo will be cleared. You can upload a new one any time."
 msgstr ""
 
-#: includes/Core/AssetService.php:2099
+#: includes/Core/AssetService.php:2098
 msgid "Cover photo removed"
 msgstr ""
 
-#: includes/Core/AssetService.php:2100
+#: includes/Core/AssetService.php:2099
 msgid "Could not remove your cover. Try again."
 msgstr ""
 
-#: includes/Core/AssetService.php:2101
+#: includes/Core/AssetService.php:2100
 msgid "Follow request sent"
 msgstr ""
 
-#: includes/Core/AssetService.php:2102
+#: includes/Core/AssetService.php:2101
 msgid "Follow request withdrawn"
 msgstr ""
 
-#: includes/Core/AssetService.php:2119
+#: includes/Core/AssetService.php:2118
 msgid "Member role updated."
 msgstr ""
 
-#: includes/Core/AssetService.php:2120
+#: includes/Core/AssetService.php:2119
 msgid "Could not update the role. Try again."
 msgstr ""
 
-#: includes/Core/AssetService.php:2129
+#: includes/Core/AssetService.php:2128
 msgid "Could not dismiss the report. Try again."
 msgstr ""
 
-#: includes/Core/AssetService.php:2130
+#: includes/Core/AssetService.php:2129
 msgid "Content policy reminder"
 msgstr ""
 
-#: includes/Core/AssetService.php:2131
+#: includes/Core/AssetService.php:2130
 msgid "Warn this member?"
 msgstr ""
 
-#: includes/Core/AssetService.php:2132
+#: includes/Core/AssetService.php:2131
 msgid "They are notified and can read this message on their Account status page."
 msgstr ""
 
-#: includes/Core/AssetService.php:2133
+#: includes/Core/AssetService.php:2132
 msgid "Send warning"
 msgstr ""
 
-#: includes/Core/AssetService.php:2134
+#: includes/Core/AssetService.php:2133
 msgid "Issue a strike?"
 msgstr ""
 
-#: includes/Core/AssetService.php:2135
+#: includes/Core/AssetService.php:2134
 msgid "They can read this reason on their Account status page. Strikes add up toward automatic suspension."
 msgstr ""
 
-#: includes/Core/AssetService.php:2136
+#: includes/Core/AssetService.php:2135
 msgid "Issue strike"
 msgstr ""
 
-#: includes/Core/AssetService.php:2137
+#: includes/Core/AssetService.php:2136
 msgid "Add a reason. The member will see it."
 msgstr ""
 
-#: includes/Core/AssetService.php:2138
+#: includes/Core/AssetService.php:2137
 msgid "Space rule violation"
 msgstr ""
 
-#: includes/Core/AssetService.php:2139
+#: includes/Core/AssetService.php:2138
 msgid "Strike issued for reported content"
 msgstr ""
 
-#: includes/Core/AssetService.php:2140
+#: includes/Core/AssetService.php:2139
 msgid "Content warning applied"
 msgstr ""
 
-#: includes/Core/AssetService.php:2141
+#: includes/Core/AssetService.php:2140
 msgid "Content warning cleared"
 msgstr ""
 
-#: includes/Core/AssetService.php:2142
+#: includes/Core/AssetService.php:2141
 msgid "Could not update the content warning. Try again."
 msgstr ""
 
-#: includes/Core/AssetService.php:2143
+#: includes/Core/AssetService.php:2142
 #: templates/spaces/moderation.php:418
 msgid "Remove this content?"
 msgstr ""
 
-#: includes/Core/AssetService.php:2144
+#: includes/Core/AssetService.php:2143
 msgid "The reported item will be taken down from public view and the report marked resolved."
 msgstr ""
 
-#: includes/Core/AssetService.php:2147
+#: includes/Core/AssetService.php:2146
 msgid "Could not remove the content. Try again."
 msgstr ""
 
-#: includes/Core/AssetService.php:2148
+#: includes/Core/AssetService.php:2147
 #: includes/Moderation/ModerationLogService.php:333
 #: includes/Notifications/NotificationMessageService.php:807
 msgid "Report resolved"
 msgstr ""
 
-#: includes/Core/AssetService.php:2149
+#: includes/Core/AssetService.php:2148
 msgid "Could not resolve the report. Try again."
 msgstr ""
 
-#: includes/Core/AssetService.php:2150
+#: includes/Core/AssetService.php:2149
 #: includes/Moderation/ModerationLogService.php:332
 #: includes/Notifications/NotificationMessageService.php:837
 msgid "Report escalated"
 msgstr ""
 
-#: includes/Core/AssetService.php:2151
+#: includes/Core/AssetService.php:2150
 msgid "Could not escalate the report. Try again."
+msgstr ""
+
+#: includes/Core/AssetService.php:2151
+#: includes/Core/AssetService.php:2226
+msgid "Warning sent."
 msgstr ""
 
 #: includes/Core/AssetService.php:2152
 #: includes/Core/AssetService.php:2227
-msgid "Warning sent."
-msgstr ""
-
-#: includes/Core/AssetService.php:2153
-#: includes/Core/AssetService.php:2228
 msgid "Could not warn the member."
 msgstr ""
 
-#: includes/Core/AssetService.php:2155
+#: includes/Core/AssetService.php:2154
 msgid "Could not issue a strike."
 msgstr ""
 
-#: includes/Core/AssetService.php:2159
+#: includes/Core/AssetService.php:2158
 #: includes/Moderation/ModerationLogService.php:320
 msgid "Strike reversed"
 msgstr ""
 
-#: includes/Core/AssetService.php:2160
+#: includes/Core/AssetService.php:2159
 #: includes/Moderation/ModerationService.php:1719
 msgid "Could not reverse the strike. Try again."
 msgstr ""
 
-#: includes/Core/AssetService.php:2161
+#: includes/Core/AssetService.php:2160
 msgid "This member has no active strikes."
 msgstr ""
 
 #. translators: %d: number of active strikes.
-#: includes/Core/AssetService.php:2163
+#: includes/Core/AssetService.php:2162
 #, php-format
 msgid "Reverse the most recent strike (%d active)"
 msgstr ""
 
-#: includes/Core/AssetService.php:2165
+#: includes/Core/AssetService.php:2164
 msgid "They lose posting access, and see the reason you choose on their account page and in the suspension email."
 msgstr ""
 
 #. translators: %d: number of days.
-#: includes/Core/AssetService.php:2173
+#: includes/Core/AssetService.php:2172
 #, php-format
 msgid "%d days"
 msgstr ""
 
-#: includes/Core/AssetService.php:2176
+#: includes/Core/AssetService.php:2175
 #: assets/js/admin/members.js:132
 msgid "Choose a reason. The member will see it."
 msgstr ""
 
-#: includes/Core/AssetService.php:2177
+#: includes/Core/AssetService.php:2176
 #: assets/js/admin/members.js:135
 msgid "Add a note to explain the reason when you choose Other."
 msgstr ""
 
-#: includes/Core/AssetService.php:2179
+#: includes/Core/AssetService.php:2178
 msgid "Could not suspend the member."
 msgstr ""
 
 #. translators: %s: member display name.
-#: includes/Core/AssetService.php:2181
+#: includes/Core/AssetService.php:2180
 #, php-format
 msgid "Lift %s's suspension?"
 msgstr ""
 
-#: includes/Core/AssetService.php:2182
+#: includes/Core/AssetService.php:2181
 msgid "Lift this suspension?"
 msgstr ""
 
-#: includes/Core/AssetService.php:2183
+#: includes/Core/AssetService.php:2182
 msgid "They can post and take part again straight away. This is recorded in the moderation log."
 msgstr ""
 
-#: includes/Core/AssetService.php:2186
+#: includes/Core/AssetService.php:2185
 msgid "This suspension was already lifted."
 msgstr ""
 
-#: includes/Core/AssetService.php:2187
+#: includes/Core/AssetService.php:2186
 msgid "Could not lift the suspension. Try again."
 msgstr ""
 
-#: includes/Core/AssetService.php:2188
+#: includes/Core/AssetService.php:2187
 msgid "Could not load this member's Spaces. Try again."
 msgstr ""
 
-#: includes/Core/AssetService.php:2189
+#: includes/Core/AssetService.php:2188
 msgid "This member is no longer in a Space you can ban them from."
 msgstr ""
 
 #. translators: %s: member display name.
-#: includes/Core/AssetService.php:2191
+#: includes/Core/AssetService.php:2190
 #, php-format
 msgid "Ban %s from a Space?"
 msgstr ""
 
-#: includes/Core/AssetService.php:2192
+#: includes/Core/AssetService.php:2191
 msgid "They leave the Space and cannot rejoin until the ban is lifted. This is recorded in the moderation log."
 msgstr ""
 
-#: includes/Core/AssetService.php:2193
-#: includes/Core/AssetService.php:2507
+#: includes/Core/AssetService.php:2192
+#: includes/Core/AssetService.php:2506
 #: templates/parts/space-settings-panel-members.php:201
 msgid "Ban"
 msgstr ""
 
-#: includes/Core/AssetService.php:2195
+#: includes/Core/AssetService.php:2194
 msgid "Reason (optional)"
 msgstr ""
 
-#: includes/Core/AssetService.php:2196
+#: includes/Core/AssetService.php:2195
 msgid "Banned from the Space."
 msgstr ""
 
-#: includes/Core/AssetService.php:2197
+#: includes/Core/AssetService.php:2196
 msgid "Could not ban the member. Try again."
 msgstr ""
 
-#: includes/Core/AssetService.php:2198
+#: includes/Core/AssetService.php:2197
 msgid "This member has no Space bans now."
 msgstr ""
 
 #. translators: %s: member display name.
-#: includes/Core/AssetService.php:2200
+#: includes/Core/AssetService.php:2199
 #, php-format
 msgid "Lift a Space ban for %s?"
 msgstr ""
 
-#: includes/Core/AssetService.php:2201
+#: includes/Core/AssetService.php:2200
 msgid "They can ask to join that Space again. This is recorded in the moderation log."
 msgstr ""
 
-#: includes/Core/AssetService.php:2202
+#: includes/Core/AssetService.php:2201
 msgid "Lift ban"
 msgstr ""
 
-#: includes/Core/AssetService.php:2203
+#: includes/Core/AssetService.php:2202
 msgid "Space ban lifted."
 msgstr ""
 
-#: includes/Core/AssetService.php:2204
+#: includes/Core/AssetService.php:2203
 msgid "That ban was already lifted."
 msgstr ""
 
-#: includes/Core/AssetService.php:2205
+#: includes/Core/AssetService.php:2204
 msgid "Could not lift the ban. Try again."
 msgstr ""
 
-#: includes/Core/AssetService.php:2206
+#: includes/Core/AssetService.php:2205
 msgid "Describe why you are appealing (at least 10 characters)."
 msgstr ""
 
-#: includes/Core/AssetService.php:2207
+#: includes/Core/AssetService.php:2206
 msgid "Your appeal has been submitted."
 msgstr ""
 
-#: includes/Core/AssetService.php:2208
+#: includes/Core/AssetService.php:2207
 msgid "Could not submit your appeal. Try again."
 msgstr ""
 
-#: includes/Core/AssetService.php:2209
+#: includes/Core/AssetService.php:2208
 msgid "Approve this appeal?"
 msgstr ""
 
-#: includes/Core/AssetService.php:2210
+#: includes/Core/AssetService.php:2209
 msgid "The member’s suspension will be lifted and they will be notified."
 msgstr ""
 
-#: includes/Core/AssetService.php:2212
+#: includes/Core/AssetService.php:2211
 msgid "Appeal approved: suspension lifted."
 msgstr ""
 
-#: includes/Core/AssetService.php:2213
+#: includes/Core/AssetService.php:2212
 msgid "Could not approve the appeal. Try again."
 msgstr ""
 
-#: includes/Core/AssetService.php:2214
+#: includes/Core/AssetService.php:2213
 msgid "Deny this appeal?"
 msgstr ""
 
-#: includes/Core/AssetService.php:2217
+#: includes/Core/AssetService.php:2216
 msgid "The suspension stays in place. The member will be notified of the decision."
 msgstr ""
 
-#: includes/Core/AssetService.php:2219
+#: includes/Core/AssetService.php:2218
 #: includes/Moderation/ModerationLogService.php:339
 msgid "Appeal denied"
 msgstr ""
 
-#: includes/Core/AssetService.php:2220
+#: includes/Core/AssetService.php:2219
 msgid "Could not deny the appeal. Try again."
 msgstr ""
 
-#: includes/Core/AssetService.php:2221
+#: includes/Core/AssetService.php:2220
 #: templates/spaces/moderation.php:463
 msgid "Remove this member from the space?"
 msgstr ""
 
-#: includes/Core/AssetService.php:2222
-#: includes/Core/AssetService.php:2501
+#: includes/Core/AssetService.php:2221
+#: includes/Core/AssetService.php:2500
 msgid "They will lose access to this space immediately."
 msgstr ""
 
-#: includes/Core/AssetService.php:2229
+#: includes/Core/AssetService.php:2228
 msgid "Could not remove the member from this space. Try again."
 msgstr ""
 
-#: includes/Core/AssetService.php:2230
+#: includes/Core/AssetService.php:2229
 msgid "Could not approve the join request. Try again."
 msgstr ""
 
-#: includes/Core/AssetService.php:2231
+#: includes/Core/AssetService.php:2230
 msgid "Could not decline the join request. Try again."
 msgstr ""
 
 #. translators: 1: current step number, 2: total step count
-#: includes/Core/AssetService.php:2259
+#: includes/Core/AssetService.php:2258
 #, php-format
 msgid "Step %1$s of %2$s"
 msgstr ""
 
-#: includes/Core/AssetService.php:2260
+#: includes/Core/AssetService.php:2259
 msgid "Display name must be at least 2 characters."
 msgstr ""
 
-#: includes/Core/AssetService.php:2261
+#: includes/Core/AssetService.php:2260
 #: templates/auth/signup.php:446
 #: templates/onboarding/index.php:869
 msgid "Your name"
 msgstr ""
 
-#: includes/Core/AssetService.php:2262
+#: includes/Core/AssetService.php:2261
 msgid "@username"
 msgstr ""
 
-#: includes/Core/AssetService.php:2263
+#: includes/Core/AssetService.php:2262
 #: templates/onboarding/index.php:878
 msgid "Add a short bio so people know what you're into."
 msgstr ""
 
-#: includes/Core/AssetService.php:2264
+#: includes/Core/AssetService.php:2263
 msgid "Checking…"
 msgstr ""
 
-#: includes/Core/AssetService.php:2265
+#: includes/Core/AssetService.php:2264
 msgid "Available"
 msgstr ""
 
-#: includes/Core/AssetService.php:2276
+#: includes/Core/AssetService.php:2275
 msgid "Follow request sent."
 msgstr ""
 
-#: includes/Core/AssetService.php:2277
+#: includes/Core/AssetService.php:2276
 msgid "Skipped. You can fill in your profile any time."
 msgstr ""
 
-#: includes/Core/AssetService.php:2278
+#: includes/Core/AssetService.php:2277
 msgid "Joined the space."
 msgstr ""
 
-#: includes/Core/AssetService.php:2279
+#: includes/Core/AssetService.php:2278
 msgid "Left the space."
 msgstr ""
 
-#: includes/Core/AssetService.php:2280
+#: includes/Core/AssetService.php:2279
 msgid "Could not update space. Try again."
 msgstr ""
 
-#: includes/Core/AssetService.php:2281
+#: includes/Core/AssetService.php:2280
 msgid "Following."
 msgstr ""
 
-#: includes/Core/AssetService.php:2282
+#: includes/Core/AssetService.php:2281
 msgid "Unfollowed."
 msgstr ""
 
-#: includes/Core/AssetService.php:2283
+#: includes/Core/AssetService.php:2282
 msgid "Could not update follow. Try again."
 msgstr ""
 
 #. translators: %s: maximum upload size in megabytes.
-#: includes/Core/AssetService.php:2285
+#: includes/Core/AssetService.php:2284
 #, php-format
 msgid "Image too large. Max %sMB."
 msgstr ""
 
 #. translators: 1: maximum megapixels, 2: maximum pixels on a single side
-#: includes/Core/AssetService.php:2287
+#: includes/Core/AssetService.php:2286
 #, php-format
 msgid "That image is too large to process (over %1$s megapixels or %2$s pixels on a side). Please choose a smaller photo."
 msgstr ""
 
-#: includes/Core/AssetService.php:2288
+#: includes/Core/AssetService.php:2287
 msgid "Could not upload photo. Try again."
 msgstr ""
 
-#: includes/Core/AssetService.php:2289
+#: includes/Core/AssetService.php:2288
 msgid "Profile photo updated."
 msgstr ""
 
-#: includes/Core/AssetService.php:2290
+#: includes/Core/AssetService.php:2289
 msgid "You are all set. Welcome aboard!"
 msgstr ""
 
-#: includes/Core/AssetService.php:2291
+#: includes/Core/AssetService.php:2290
 msgid "Could not finish onboarding. Try again."
 msgstr ""
 
-#: includes/Core/AssetService.php:2292
+#: includes/Core/AssetService.php:2291
 msgid "Could not save your interests. Try again."
 msgstr ""
 
-#: includes/Core/AssetService.php:2298
+#: includes/Core/AssetService.php:2297
 msgid "Your profile could not be saved. Please check your details and try again."
 msgstr ""
 
-#: includes/Core/AssetService.php:2299
+#: includes/Core/AssetService.php:2298
 msgid "That username is not available. Please choose another."
 msgstr ""
 
-#: includes/Core/AssetService.php:2300
+#: includes/Core/AssetService.php:2299
 msgid "Your notification settings could not be saved. Try again."
 msgstr ""
 
-#: includes/Core/AssetService.php:2343
+#: includes/Core/AssetService.php:2342
 msgid "Could not mark all as read."
 msgstr ""
 
 #. translators: %d: number of selected notifications.
-#: includes/Core/AssetService.php:2345
+#: includes/Core/AssetService.php:2344
 #, php-format
 msgid "%d selected"
 msgstr ""
 
-#: includes/Core/AssetService.php:2346
+#: includes/Core/AssetService.php:2345
 msgid "Delete notifications"
 msgstr ""
 
 #. translators: %d: number of selected notifications.
-#: includes/Core/AssetService.php:2348
+#: includes/Core/AssetService.php:2347
 #, php-format
 msgid "%d selected notifications will be deleted. This cannot be undone."
 msgstr ""
 
 #. translators: %d: number of notifications deleted.
-#: includes/Core/AssetService.php:2351
+#: includes/Core/AssetService.php:2350
 #, php-format
 msgid "%d notifications deleted."
 msgstr ""
 
-#: includes/Core/AssetService.php:2352
+#: includes/Core/AssetService.php:2351
 msgid "Could not delete the notifications. Try again."
 msgstr ""
 
-#: includes/Core/AssetService.php:2353
+#: includes/Core/AssetService.php:2352
 msgid "Could not mark this notification as read."
 msgstr ""
 
-#: includes/Core/AssetService.php:2354
+#: includes/Core/AssetService.php:2353
 msgid "Could not dismiss. Try again."
 msgstr ""
 
-#: includes/Core/AssetService.php:2355
+#: includes/Core/AssetService.php:2354
 msgid "Invitation accepted: you have joined the space."
 msgstr ""
 
 #. translators: %s is the formatted number of unread notifications (e.g. "12" or "99+").
-#: includes/Core/AssetService.php:2369
+#: includes/Core/AssetService.php:2368
 #: templates/parts/notifications-hero.php:96
 #, php-format
 msgid "%s unread"
 msgstr ""
 
-#: includes/Core/AssetService.php:2372
+#: includes/Core/AssetService.php:2371
 msgid "Could not update those requests."
 msgstr ""
 
 #. translators: 1: number handled, 2: number no longer pending.
-#: includes/Core/AssetService.php:2374
+#: includes/Core/AssetService.php:2373
 #, php-format
 msgid "%1$d handled, %2$d no longer pending."
 msgstr ""
 
 #. translators: %d: number of members approved.
-#: includes/Core/AssetService.php:2376
+#: includes/Core/AssetService.php:2375
 #, php-format
 msgid "%d members approved."
 msgstr ""
 
 #. translators: %d: number of requests declined.
-#: includes/Core/AssetService.php:2378
+#: includes/Core/AssetService.php:2377
 #, php-format
 msgid "%d requests declined."
 msgstr ""
 
-#: includes/Core/AssetService.php:2394
+#: includes/Core/AssetService.php:2393
 msgid "Just now"
 msgstr ""
 
 #. translators: %d: number of seconds
-#: includes/Core/AssetService.php:2396
+#: includes/Core/AssetService.php:2395
 #, php-format
 msgid "%ds ago"
 msgstr ""
 
 #. translators: %d: number of minutes
-#: includes/Core/AssetService.php:2398
+#: includes/Core/AssetService.php:2397
 #, php-format
 msgid "%d min ago"
 msgstr ""
 
 #. translators: %s: relative time the prefs were last saved (e.g. "2 min ago")
-#: includes/Core/AssetService.php:2404
+#: includes/Core/AssetService.php:2403
 #, php-format
 msgid "Saved %s"
 msgstr ""
 
-#: includes/Core/AssetService.php:2405
+#: includes/Core/AssetService.php:2404
 msgid "Space preference saved."
 msgstr ""
 
-#: includes/Core/AssetService.php:2406
+#: includes/Core/AssetService.php:2405
 msgid "Could not save space preference."
 msgstr ""
 
-#: includes/Core/AssetService.php:2407
+#: includes/Core/AssetService.php:2406
 msgid "Could not save preferences."
 msgstr ""
 
-#: includes/Core/AssetService.php:2408
+#: includes/Core/AssetService.php:2407
 msgid "Preferences saved."
 msgstr ""
 
-#: includes/Core/AssetService.php:2411
+#: includes/Core/AssetService.php:2410
 msgid "You will no longer receive newsletters or announcements."
 msgstr ""
 
-#: includes/Core/AssetService.php:2412
+#: includes/Core/AssetService.php:2411
 msgid "You will receive newsletters and announcements again."
 msgstr ""
 
-#: includes/Core/AssetService.php:2413
+#: includes/Core/AssetService.php:2412
 msgid "Could not update your broadcast email preference."
 msgstr ""
 
-#: includes/Core/AssetService.php:2414
+#: includes/Core/AssetService.php:2413
 msgid "Email preference saved."
 msgstr ""
 
-#: includes/Core/AssetService.php:2415
+#: includes/Core/AssetService.php:2414
 msgid "Could not save your email preference."
 msgstr ""
 
-#: includes/Core/AssetService.php:2432
+#: includes/Core/AssetService.php:2431
 msgid "Please name this search first."
 msgstr ""
 
-#: includes/Core/AssetService.php:2433
+#: includes/Core/AssetService.php:2432
 msgid "Search saved."
 msgstr ""
 
-#: includes/Core/AssetService.php:2434
+#: includes/Core/AssetService.php:2433
 msgid "Saving searches is not available right now."
 msgstr ""
 
-#: includes/Core/AssetService.php:2435
+#: includes/Core/AssetService.php:2434
 msgid "Could not save this search. Try again."
 msgstr ""
 
-#: includes/Core/AssetService.php:2436
+#: includes/Core/AssetService.php:2435
 msgid "Could not delete this saved search. Try again."
 msgstr ""
 
-#: includes/Core/AssetService.php:2437
+#: includes/Core/AssetService.php:2436
 msgid "Could not update this follow. Try again."
 msgstr ""
 
-#: includes/Core/AssetService.php:2446
+#: includes/Core/AssetService.php:2445
 msgid "Could not update your membership. Try again."
 msgstr ""
 
-#: includes/Core/AssetService.php:2447
+#: includes/Core/AssetService.php:2446
 msgid "Recent searches"
 msgstr ""
 
-#: includes/Core/AssetService.php:2448
+#: includes/Core/AssetService.php:2447
 msgid "Recent:"
 msgstr ""
 
-#: includes/Core/AssetService.php:2450
+#: includes/Core/AssetService.php:2449
 msgid "Search suggestions"
 msgstr ""
 
-#: includes/Core/AssetService.php:2472
+#: includes/Core/AssetService.php:2471
 msgid "Could not update follow state. Try again."
 msgstr ""
 
 #. translators: %s: hashtag slug (without the leading #)
-#: includes/Core/AssetService.php:2474
+#: includes/Core/AssetService.php:2473
 #, php-format
 msgid "Unfollowed #%s"
 msgstr ""
 
 #. translators: %s: hashtag slug (without the leading #)
-#: includes/Core/AssetService.php:2476
+#: includes/Core/AssetService.php:2475
 #, php-format
 msgid "Following #%s"
 msgstr ""
 
-#: includes/Core/AssetService.php:2494
+#: includes/Core/AssetService.php:2493
 msgid "Remove this member?"
 msgstr ""
 
 #. translators: %s: the member's name.
-#: includes/Core/AssetService.php:2496
+#: includes/Core/AssetService.php:2495
 #, php-format
 msgid "Remove %s from this space?"
 msgstr ""
 
 #. translators: %s: the member's name.
-#: includes/Core/AssetService.php:2498
+#: includes/Core/AssetService.php:2497
 #, php-format
 msgid "Ban %s from this space?"
 msgstr ""
 
-#: includes/Core/AssetService.php:2499
+#: includes/Core/AssetService.php:2498
 msgid "Reason (optional, kept in the moderation log)"
 msgstr ""
 
-#: includes/Core/AssetService.php:2500
+#: includes/Core/AssetService.php:2499
 msgid "Reason for the ban"
 msgstr ""
 
-#: includes/Core/AssetService.php:2503
+#: includes/Core/AssetService.php:2502
 msgid "Could not remove member. Try again."
 msgstr ""
 
-#: includes/Core/AssetService.php:2504
+#: includes/Core/AssetService.php:2503
 msgid "Could not update role. Try again."
 msgstr ""
 
-#: includes/Core/AssetService.php:2505
+#: includes/Core/AssetService.php:2504
 msgid "Ban this member?"
 msgstr ""
 
-#: includes/Core/AssetService.php:2506
+#: includes/Core/AssetService.php:2505
 msgid "They will be removed and blocked from rejoining this space."
 msgstr ""
 
-#: includes/Core/AssetService.php:2508
+#: includes/Core/AssetService.php:2507
 msgid "Could not ban member. Try again."
 msgstr ""
 
-#: includes/Core/AssetService.php:2509
+#: includes/Core/AssetService.php:2508
 msgid "Unban this member?"
 msgstr ""
 
-#: includes/Core/AssetService.php:2510
+#: includes/Core/AssetService.php:2509
 msgid "They will be able to request or join this space again."
 msgstr ""
 
-#: includes/Core/AssetService.php:2511
+#: includes/Core/AssetService.php:2510
 #: templates/parts/space-settings-panel-members.php:259
 msgid "Unban"
 msgstr ""
 
-#: includes/Core/AssetService.php:2512
+#: includes/Core/AssetService.php:2511
 msgid "Could not unban member. Try again."
 msgstr ""
 
-#: includes/Core/AssetService.php:2531
+#: includes/Core/AssetService.php:2530
 msgid "Fields saved"
 msgstr ""
 
-#: includes/Core/AssetService.php:2532
+#: includes/Core/AssetService.php:2531
 msgid "Could not save the fields. Try again."
 msgstr ""
 
 #. translators: %s: masked email address the code was sent to
-#: includes/Core/AssetService.php:2572
+#: includes/Core/AssetService.php:2571
 #, php-format
 msgid "Code sent to %s"
 msgstr ""
 
-#: includes/Core/AssetService.php:2573
+#: includes/Core/AssetService.php:2572
 msgid "Code sent: check your email"
 msgstr ""
 
-#: includes/Core/AssetService.php:2574
+#: includes/Core/AssetService.php:2573
 msgid "Enter your email and password to sign in."
 msgstr ""
 
-#: includes/Core/AssetService.php:2576
+#: includes/Core/AssetService.php:2575
 msgid "Signed in."
 msgstr ""
 
-#: includes/Core/AssetService.php:2578
+#: includes/Core/AssetService.php:2577
 msgid "That code was not correct."
 msgstr ""
 
-#: includes/Core/AssetService.php:2579
+#: includes/Core/AssetService.php:2578
 msgid "If your session is still valid, a code is on its way."
 msgstr ""
 
-#: includes/Core/AssetService.php:2580
+#: includes/Core/AssetService.php:2579
 msgid "Could not send the code. Try your authenticator app."
 msgstr ""
 
-#: includes/Core/AssetService.php:2601
+#: includes/Core/AssetService.php:2600
 msgid "Please fill in your email and password."
 msgstr ""
 
-#: includes/Core/AssetService.php:2602
+#: includes/Core/AssetService.php:2601
 msgid "Please enter a password."
 msgstr ""
 
-#: includes/Core/AssetService.php:2603
+#: includes/Core/AssetService.php:2602
 msgid "Please enter your email address."
 msgstr ""
 
-#: includes/Core/AssetService.php:2605
+#: includes/Core/AssetService.php:2604
 msgid "Please agree to the Terms of Service and Privacy Policy to continue."
 msgstr ""
 
-#: includes/Core/AssetService.php:2606
+#: includes/Core/AssetService.php:2605
 msgid "Please answer the verification question."
 msgstr ""
 
-#: includes/Core/AssetService.php:2607
+#: includes/Core/AssetService.php:2606
 msgid "Could not create your account."
 msgstr ""
 
-#: includes/Core/AssetService.php:2608
+#: includes/Core/AssetService.php:2607
 msgid "Account created. Welcome aboard!"
 msgstr ""
 
-#: includes/Core/AssetService.php:2613
+#: includes/Core/AssetService.php:2612
 msgid "Please choose a username."
 msgstr ""
 
-#: includes/Core/AssetService.php:2647
+#: includes/Core/AssetService.php:2646
 msgid "Please enter your email or username."
 msgstr ""
 
-#: includes/Core/AssetService.php:2648
+#: includes/Core/AssetService.php:2647
 msgid "If an account matches, a reset link is on its way."
 msgstr ""
 
-#: includes/Core/AssetService.php:2650
+#: includes/Core/AssetService.php:2649
 msgid "Please choose a new password."
 msgstr ""
 
-#: includes/Core/AssetService.php:2651
+#: includes/Core/AssetService.php:2650
 msgid "Could not reset your password."
 msgstr ""
 
-#: includes/Core/AssetService.php:2652
+#: includes/Core/AssetService.php:2651
 msgid "Password updated. Please sign in."
 msgstr ""
 
@@ -15660,385 +15656,385 @@ msgstr ""
 msgid "No icon file for \"%s\": it will render as nothing at all."
 msgstr ""
 
-#: includes/Core/Installer.php:605
+#: includes/Core/Installer.php:604
 msgid "BuddyNext database tables"
 msgstr ""
 
-#: includes/Core/Installer.php:609
+#: includes/Core/Installer.php:608
 msgid "BuddyNext memory limit"
 msgstr ""
 
-#: includes/Core/Installer.php:638
+#: includes/Core/Installer.php:637
 msgid "BuddyNext has enough PHP memory"
 msgstr ""
 
 #. translators: %d: recommended memory floor in MB.
-#: includes/Core/Installer.php:643
+#: includes/Core/Installer.php:642
 #, php-format
 msgid "PHP memory_limit is at or above the %d MB BuddyNext recommends with the full plugin family active."
 msgstr ""
 
 #. translators: %d: recommended memory floor in MB.
-#: includes/Core/Installer.php:653
+#: includes/Core/Installer.php:652
 #, php-format
 msgid "BuddyNext recommends at least %d MB of PHP memory"
 msgstr ""
 
 #. translators: 1: current memory_limit (e.g. 128M), 2: recommended floor in MB.
-#: includes/Core/Installer.php:660
+#: includes/Core/Installer.php:659
 #, php-format
 msgid "PHP memory_limit is %1$s. With BuddyNext, its Pro layer and the media/integration plugins all active, a request can exhaust that and fail with a fatal error. Raise memory_limit to at least %2$d MB in php.ini or wp-config.php."
 msgstr ""
 
-#: includes/Core/Installer.php:682
+#: includes/Core/Installer.php:681
 msgid "BuddyNext database tables are all present"
 msgstr ""
 
-#: includes/Core/Installer.php:688
+#: includes/Core/Installer.php:687
 msgid "Every table BuddyNext needs exists."
 msgstr ""
 
 #. translators: 1: number of missing tables, 2: total expected.
-#: includes/Core/Installer.php:698
+#: includes/Core/Installer.php:697
 #, php-format
 msgid "%1$d of %2$d BuddyNext tables are missing, so features that use them will appear to work and save nothing."
 msgstr ""
 
-#: includes/Core/Installer.php:706
+#: includes/Core/Installer.php:705
 msgid "The database reported:"
 msgstr ""
 
-#: includes/Core/Installer.php:716
+#: includes/Core/Installer.php:715
 msgid "BuddyNext database tables are missing"
 msgstr ""
 
-#: includes/Core/Installer.php:726
+#: includes/Core/Installer.php:725
 msgid "Check and repair the database"
 msgstr ""
 
 #. translators: 1: server name, e.g. MariaDB. 2: required version. 3: detected version.
-#: includes/Core/Installer.php:884
+#: includes/Core/Installer.php:883
 #, php-format
 msgid "BuddyNext needs %1$s %2$s or newer and this server runs %3$s. Its database tables use the JSON column type, which older servers reject, so installing here would create only part of the schema and lose data without reporting an error."
 msgstr ""
 
-#: includes/Core/Installer.php:3960
+#: includes/Core/Installer.php:3959
 msgid "Verify your email address on {{site_name}}"
 msgstr ""
 
-#: includes/Core/Installer.php:3961
+#: includes/Core/Installer.php:3960
 msgid "Click the link to confirm your address"
 msgstr ""
 
-#: includes/Core/Installer.php:3962
+#: includes/Core/Installer.php:3961
 msgid "<p>Hi {{user_name}},</p><p>Please verify your email address by clicking the link below:</p><p><a href=\"{{verify_url}}\">Verify my email</a></p><p>This link expires in 48 hours.</p>"
 msgstr ""
 
-#: includes/Core/Installer.php:3966
+#: includes/Core/Installer.php:3965
 msgid "Confirm your new email address on {{site_name}}"
 msgstr ""
 
-#: includes/Core/Installer.php:3967
+#: includes/Core/Installer.php:3966
 msgid "Confirm the email change on your account"
 msgstr ""
 
-#: includes/Core/Installer.php:3968
+#: includes/Core/Installer.php:3967
 msgid "<p>Hi {{user_name}},</p><p>You asked to change the email address on your {{site_name}} account to this inbox. Confirm the change by clicking the link below:</p><p><a href=\"{{verify_url}}\">Confirm my new email</a></p><p>This link expires in 24 hours. If you did not request this, ignore this email and your address stays the same.</p>"
 msgstr ""
 
-#: includes/Core/Installer.php:3972
+#: includes/Core/Installer.php:3971
 msgid "Welcome to {{site_name}}"
 msgstr ""
 
-#: includes/Core/Installer.php:3973
+#: includes/Core/Installer.php:3972
 msgid "Your community account is ready"
 msgstr ""
 
-#: includes/Core/Installer.php:3974
+#: includes/Core/Installer.php:3973
 msgid "<p>Hi {{user_name}},</p><p>Welcome to {{site_name}}. Your account is all set: <a href=\"{{action_url}}\">start exploring</a>.</p>"
 msgstr ""
 
-#: includes/Core/Installer.php:3978
+#: includes/Core/Installer.php:3977
 msgid "New announcement in {{space_name}}"
 msgstr ""
 
-#: includes/Core/Installer.php:3979
+#: includes/Core/Installer.php:3978
 msgid "An announcement was posted in {{space_name}}"
 msgstr ""
 
-#: includes/Core/Installer.php:3980
+#: includes/Core/Installer.php:3979
 msgid "<p>Hi {{user_name}},</p><p>{{notification_message}}</p><p><a href=\"{{action_url}}\">Read it</a></p>"
 msgstr ""
 
-#: includes/Core/Installer.php:3984
+#: includes/Core/Installer.php:3983
 msgid "{{actor_name}} started following you on {{site_name}}"
 msgstr ""
 
-#: includes/Core/Installer.php:3985
+#: includes/Core/Installer.php:3984
 msgid "You have a new follower"
 msgstr ""
 
-#: includes/Core/Installer.php:3986
+#: includes/Core/Installer.php:3985
 msgid "<p>Hi {{user_name}},</p><p><strong>{{actor_name}}</strong> started following you on {{site_name}}. <a href=\"{{action_url}}\">View their profile.</a></p><p><a href=\"{{unsubscribe_url}}\">Unsubscribe</a></p>"
 msgstr ""
 
-#: includes/Core/Installer.php:3990
+#: includes/Core/Installer.php:3989
 msgid "{{actor_name}} wants to connect on {{site_name}}"
 msgstr ""
 
-#: includes/Core/Installer.php:3991
+#: includes/Core/Installer.php:3990
 msgid "You have a new connection request"
 msgstr ""
 
-#: includes/Core/Installer.php:3992
+#: includes/Core/Installer.php:3991
 msgid "<p>Hi {{user_name}},</p><p><strong>{{actor_name}}</strong> sent you a connection request on {{site_name}}. <a href=\"{{action_url}}\">View the request.</a></p><p><a href=\"{{unsubscribe_url}}\">Unsubscribe</a></p>"
 msgstr ""
 
-#: includes/Core/Installer.php:3996
+#: includes/Core/Installer.php:3995
 msgid "{{actor_name}} accepted your connection request on {{site_name}}"
 msgstr ""
 
-#: includes/Core/Installer.php:3997
+#: includes/Core/Installer.php:3996
 msgid "You are now connected"
 msgstr ""
 
-#: includes/Core/Installer.php:3998
+#: includes/Core/Installer.php:3997
 msgid "<p>Hi {{user_name}},</p><p><strong>{{actor_name}}</strong> accepted your connection request on {{site_name}}. <a href=\"{{action_url}}\">View their profile.</a></p><p><a href=\"{{unsubscribe_url}}\">Unsubscribe</a></p>"
 msgstr ""
 
-#: includes/Core/Installer.php:4002
+#: includes/Core/Installer.php:4001
 msgid "{{actor_name}} mentioned you on {{site_name}}"
 msgstr ""
 
-#: includes/Core/Installer.php:4003
+#: includes/Core/Installer.php:4002
 msgid "Someone mentioned you in a post"
 msgstr ""
 
-#: includes/Core/Installer.php:4004
+#: includes/Core/Installer.php:4003
 msgid "<p>Hi {{user_name}},</p><p><strong>{{actor_name}}</strong> mentioned you on {{site_name}}. <a href=\"{{action_url}}\">See the post.</a></p><p><a href=\"{{unsubscribe_url}}\">Unsubscribe</a></p>"
 msgstr ""
 
-#: includes/Core/Installer.php:4008
+#: includes/Core/Installer.php:4007
 msgid "Someone reacted to your post on {{site_name}}"
 msgstr ""
 
-#: includes/Core/Installer.php:4009
+#: includes/Core/Installer.php:4008
 msgid "New reaction on your post"
 msgstr ""
 
-#: includes/Core/Installer.php:4010
+#: includes/Core/Installer.php:4009
 msgid "<p>Hi {{user_name}},</p><p>Your post received a reaction on {{site_name}}. <a href=\"{{action_url}}\">See the reactions.</a></p><p><a href=\"{{unsubscribe_url}}\">Unsubscribe</a></p>"
 msgstr ""
 
-#: includes/Core/Installer.php:4014
+#: includes/Core/Installer.php:4013
 msgid "{{actor_name}} commented on your post on {{site_name}}"
 msgstr ""
 
-#: includes/Core/Installer.php:4015
+#: includes/Core/Installer.php:4014
 msgid "Someone commented on your post"
 msgstr ""
 
-#: includes/Core/Installer.php:4016
+#: includes/Core/Installer.php:4015
 msgid "<p>Hi {{user_name}},</p><p><strong>{{actor_name}}</strong> commented on your post on {{site_name}}. <a href=\"{{action_url}}\">View the comment.</a></p><p><a href=\"{{unsubscribe_url}}\">Unsubscribe</a></p>"
 msgstr ""
 
-#: includes/Core/Installer.php:4020
+#: includes/Core/Installer.php:4019
 msgid "{{actor_name}} shared your post on {{site_name}}"
 msgstr ""
 
-#: includes/Core/Installer.php:4021
+#: includes/Core/Installer.php:4020
 msgid "Someone shared your post"
 msgstr ""
 
-#: includes/Core/Installer.php:4022
+#: includes/Core/Installer.php:4021
 msgid "<p>Hi {{user_name}},</p><p><strong>{{actor_name}}</strong> shared your post on {{site_name}}. <a href=\"{{action_url}}\">View the share.</a></p><p><a href=\"{{unsubscribe_url}}\">Unsubscribe</a></p>"
 msgstr ""
 
-#: includes/Core/Installer.php:4026
+#: includes/Core/Installer.php:4025
 msgid "{{actor_name}} invited you to join {{space_name}}"
 msgstr ""
 
-#: includes/Core/Installer.php:4027
+#: includes/Core/Installer.php:4026
 msgid "Join this community space"
 msgstr ""
 
-#: includes/Core/Installer.php:4028
+#: includes/Core/Installer.php:4027
 msgid "<p>Hi {{user_name}},</p><p><strong>{{actor_name}}</strong> invited you to join <strong>{{space_name}}</strong> on {{site_name}}. <a href=\"{{action_url}}\">View the invitation.</a></p><p><a href=\"{{unsubscribe_url}}\">Unsubscribe</a></p>"
 msgstr ""
 
-#: includes/Core/Installer.php:4032
+#: includes/Core/Installer.php:4031
 msgid "{{actor_name}} asked to join {{space_name}}"
 msgstr ""
 
-#: includes/Core/Installer.php:4033
+#: includes/Core/Installer.php:4032
 msgid "A member wants to join your space"
 msgstr ""
 
-#: includes/Core/Installer.php:4034
+#: includes/Core/Installer.php:4033
 msgid "<p>Hi {{user_name}},</p><p><strong>{{actor_name}}</strong> asked to join <strong>{{space_name}}</strong> on {{site_name}}. <a href=\"{{action_url}}\">Review the request.</a></p><p><a href=\"{{unsubscribe_url}}\">Unsubscribe</a></p>"
 msgstr ""
 
-#: includes/Core/Installer.php:4038
+#: includes/Core/Installer.php:4037
 msgid "Your request to join {{space_name}} was approved"
 msgstr ""
 
-#: includes/Core/Installer.php:4039
+#: includes/Core/Installer.php:4038
 msgid "Welcome to {{space_name}}"
 msgstr ""
 
-#: includes/Core/Installer.php:4040
+#: includes/Core/Installer.php:4039
 msgid "<p>Hi {{user_name}},</p><p>Your request to join <strong>{{space_name}}</strong> on {{site_name}} has been approved. <a href=\"{{action_url}}\">Visit the space.</a></p><p><a href=\"{{unsubscribe_url}}\">Unsubscribe</a></p>"
 msgstr ""
 
-#: includes/Core/Installer.php:4044
+#: includes/Core/Installer.php:4043
 msgid "A moderation action was taken on your {{site_name}} account"
 msgstr ""
 
-#: includes/Core/Installer.php:4045
+#: includes/Core/Installer.php:4044
 msgid "Important account notice"
 msgstr ""
 
-#: includes/Core/Installer.php:4046
+#: includes/Core/Installer.php:4045
 msgid "<p>Hi {{user_name}},</p><p>A moderation strike has been issued on your account at {{site_name}}. Please review the community guidelines to avoid further action.</p>"
 msgstr ""
 
-#: includes/Core/Installer.php:4050
+#: includes/Core/Installer.php:4049
 msgid "Your {{site_name}} account has received multiple strikes"
 msgstr ""
 
-#: includes/Core/Installer.php:4051
+#: includes/Core/Installer.php:4050
 msgid "You have received multiple moderation strikes"
 msgstr ""
 
-#: includes/Core/Installer.php:4052
+#: includes/Core/Installer.php:4051
 msgid "<p>Hi {{user_name}},</p><p>Your account on {{site_name}} has received multiple moderation strikes. Please review our community guidelines to avoid further action.</p><p>If you believe this is in error, you can contact our moderation team.</p><p><a href=\"{{unsubscribe_url}}\">Unsubscribe</a></p>"
 msgstr ""
 
-#: includes/Core/Installer.php:4056
+#: includes/Core/Installer.php:4055
 msgid "Your {{site_name}} account has been suspended"
 msgstr ""
 
-#: includes/Core/Installer.php:4057
+#: includes/Core/Installer.php:4056
 msgid "Your account has been suspended"
 msgstr ""
 
-#: includes/Core/Installer.php:4058
+#: includes/Core/Installer.php:4057
 msgid "<p>Hi {{user_name}},</p><p>Your account on {{site_name}} has been suspended. While it is suspended you cannot post or interact with the community.</p><p><strong>Reason:</strong> {{reason}}<br><strong>Suspended until:</strong> {{expires_at}}</p><p>If you think this was a mistake, you can appeal from your account page.</p><p><a href=\"{{action_url}}\">See your account status</a></p><p><a href=\"{{unsubscribe_url}}\">Unsubscribe</a></p>"
 msgstr ""
 
-#: includes/Core/Installer.php:4062
+#: includes/Core/Installer.php:4061
 msgid "Your {{site_name}} appeal has been reviewed"
 msgstr ""
 
-#: includes/Core/Installer.php:4063
+#: includes/Core/Installer.php:4062
 msgid "Your moderation appeal has been resolved"
 msgstr ""
 
-#: includes/Core/Installer.php:4064
+#: includes/Core/Installer.php:4063
 msgid "<p>Hi {{user_name}},</p><p>Your appeal on {{site_name}} has been reviewed and <strong>{{decision}}</strong>.</p><p>If you have questions about this decision, please contact our moderation team.</p><p><a href=\"{{unsubscribe_url}}\">Unsubscribe</a></p>"
 msgstr ""
 
-#: includes/Core/Installer.php:4068
+#: includes/Core/Installer.php:4067
 msgid "New content report awaiting review on {{site_name}}"
 msgstr ""
 
-#: includes/Core/Installer.php:4069
+#: includes/Core/Installer.php:4068
 msgid "A member reported content for moderation"
 msgstr ""
 
-#: includes/Core/Installer.php:4070
+#: includes/Core/Installer.php:4069
 msgid "<p>Hi {{user_name}},</p><p>A new report was filed on {{site_name}} and is waiting in the moderation queue.</p><p><a href=\"{{action_url}}\">Review the moderation queue &rarr;</a></p><p><a href=\"{{unsubscribe_url}}\">Unsubscribe</a></p>"
 msgstr ""
 
-#: includes/Core/Installer.php:4074
+#: includes/Core/Installer.php:4073
 msgid "Your daily digest from {{site_name}}"
 msgstr ""
 
-#: includes/Core/Installer.php:4075
+#: includes/Core/Installer.php:4074
 msgid "Here's what happened on {{site_name}} today"
 msgstr ""
 
-#: includes/Core/Installer.php:4076
+#: includes/Core/Installer.php:4075
 msgid "<p>Hi {{user_name}},</p><p>Here's a summary of your notifications from today on <a href=\"{{action_url}}\">{{site_name}}</a>:</p>{{notification_list}}<p><a href=\"{{unsubscribe_url}}\">Unsubscribe from digest emails</a></p>"
 msgstr ""
 
-#: includes/Core/Installer.php:4080
+#: includes/Core/Installer.php:4079
 msgid "Your weekly digest from {{site_name}}"
 msgstr ""
 
-#: includes/Core/Installer.php:4081
+#: includes/Core/Installer.php:4080
 msgid "Here's your weekly round-up from {{site_name}}"
 msgstr ""
 
-#: includes/Core/Installer.php:4082
+#: includes/Core/Installer.php:4081
 msgid "<p>Hi {{user_name}},</p><p>Here's a summary of your notifications from this week on <a href=\"{{action_url}}\">{{site_name}}</a>:</p>{{notification_list}}<p><a href=\"{{unsubscribe_url}}\">Unsubscribe from digest emails</a></p>"
 msgstr ""
 
-#: includes/Core/Installer.php:4086
+#: includes/Core/Installer.php:4085
 msgid "You've been invited to join {{site_name}}"
 msgstr ""
 
-#: includes/Core/Installer.php:4087
+#: includes/Core/Installer.php:4086
 msgid "Accept your invitation and create your account"
 msgstr ""
 
-#: includes/Core/Installer.php:4088
+#: includes/Core/Installer.php:4087
 msgid "<p>Hi {{first_name}},</p><p>You've been invited to join <strong>{{site_name}}</strong>!</p><p><a href=\"{{invite_url}}\">Accept invitation &rarr;</a></p><p>This invitation expires in 7 days.</p>"
 msgstr ""
 
-#: includes/Core/Installer.php:4092
+#: includes/Core/Installer.php:4091
 msgid "Finish setting up your {{site_name}} profile"
 msgstr ""
 
-#: includes/Core/Installer.php:4093
+#: includes/Core/Installer.php:4092
 msgid "Complete your onboarding to get the most out of the community"
 msgstr ""
 
-#: includes/Core/Installer.php:4094
+#: includes/Core/Installer.php:4093
 msgid "<p>Hi {{recipient_name}},</p><p>You're almost there! Complete your profile setup on <strong>{{site_name}}</strong> to connect with the community.</p><p><a href=\"{{onboarding_url}}\">Complete your profile &rarr;</a></p>"
 msgstr ""
 
-#: includes/Core/Installer.php:4098
+#: includes/Core/Installer.php:4097
 msgid "{{actor_name}} sent you a message on {{site_name}}"
 msgstr ""
 
-#: includes/Core/Installer.php:4099
+#: includes/Core/Installer.php:4098
 msgid "You have a new direct message"
 msgstr ""
 
-#: includes/Core/Installer.php:4100
+#: includes/Core/Installer.php:4099
 msgid "<p>Hi {{user_name}},</p><p><strong>{{actor_name}}</strong> sent you a direct message on {{site_name}}. <a href=\"{{action_url}}\">Read it.</a></p><p><a href=\"{{unsubscribe_url}}\">Unsubscribe</a></p>"
 msgstr ""
 
-#: includes/Core/Installer.php:4104
+#: includes/Core/Installer.php:4103
 msgid "{{actor_name}} commented on your media on {{site_name}}"
 msgstr ""
 
-#: includes/Core/Installer.php:4105
+#: includes/Core/Installer.php:4104
 msgid "Someone commented on your media"
 msgstr ""
 
-#: includes/Core/Installer.php:4106
+#: includes/Core/Installer.php:4105
 msgid "<p>Hi {{user_name}},</p><p><strong>{{actor_name}}</strong> commented on your media on {{site_name}}. <a href=\"{{action_url}}\">View the comment.</a></p><p><a href=\"{{unsubscribe_url}}\">Unsubscribe</a></p>"
 msgstr ""
 
-#: includes/Core/Installer.php:4110
+#: includes/Core/Installer.php:4109
 msgid "{{actor_name}} favorited your media on {{site_name}}"
 msgstr ""
 
-#: includes/Core/Installer.php:4111
+#: includes/Core/Installer.php:4110
 msgid "Your media received a new favorite"
 msgstr ""
 
-#: includes/Core/Installer.php:4112
+#: includes/Core/Installer.php:4111
 msgid "<p>Hi {{user_name}},</p><p><strong>{{actor_name}}</strong> favorited your media on {{site_name}}. <a href=\"{{action_url}}\">View it.</a></p><p><a href=\"{{unsubscribe_url}}\">Unsubscribe</a></p>"
 msgstr ""
 
-#: includes/Core/Installer.php:4477
+#: includes/Core/Installer.php:4476
 msgid "Open Discussion"
 msgstr ""
 
-#: includes/Core/Installer.php:4479
+#: includes/Core/Installer.php:4478
 msgid "A community space for open conversation."
 msgstr ""
 
@@ -16594,7 +16590,7 @@ msgstr ""
 msgid "You cannot interact with this content."
 msgstr ""
 
-#: includes/Feed/BookmarkController.php:106
+#: includes/Feed/BookmarkController.php:108
 msgid "Bookmarks are turned off on this community."
 msgstr ""
 
@@ -16741,33 +16737,33 @@ msgstr ""
 msgid "Announcement auto-expire datetime, UTC Y-m-d H:i:s (type=announcement)."
 msgstr ""
 
-#: includes/Feed/PostController.php:292
+#: includes/Feed/PostController.php:343
 msgid "A post can have a poll, an announcement or a document, not two of them."
 msgstr ""
 
-#: includes/Feed/PostController.php:383
+#: includes/Feed/PostController.php:434
 msgid "Link previews are disabled."
 msgstr ""
 
-#: includes/Feed/PostController.php:392
+#: includes/Feed/PostController.php:443
 msgid "A valid URL is required."
 msgstr ""
 
-#: includes/Feed/PostController.php:440
+#: includes/Feed/PostController.php:491
 #: includes/Feed/PostService.php:2065
 #: includes/Feed/PostService.php:2079
 #: includes/Feed/PostService.php:2103
 #: includes/Feed/PostService.php:2153
 #: includes/Feed/PostService.php:2194
-#: includes/Feed/PostService.php:2463
-#: includes/Feed/PostService.php:2643
-#: includes/Feed/PostService.php:4429
-#: includes/Feed/PostService.php:4568
-#: includes/Feed/PostService.php:5523
+#: includes/Feed/PostService.php:2464
+#: includes/Feed/PostService.php:2671
+#: includes/Feed/PostService.php:4457
+#: includes/Feed/PostService.php:4596
+#: includes/Feed/PostService.php:5551
 #: includes/Feed/ShareService.php:73
-#: includes/Moderation/ModerationController.php:1460
-#: includes/Moderation/ModerationController.php:2030
-#: includes/REST/BaseRestController.php:407
+#: includes/Moderation/ModerationController.php:1456
+#: includes/Moderation/ModerationController.php:2079
+#: includes/REST/BaseRestController.php:453
 msgid "Post not found."
 msgstr ""
 
@@ -16792,7 +16788,7 @@ msgid "Invalid post type: %s."
 msgstr ""
 
 #: includes/Feed/PostService.php:454
-#: includes/Feed/PostService.php:2686
+#: includes/Feed/PostService.php:2714
 msgid "Add something to your post before sharing it."
 msgstr ""
 
@@ -16854,74 +16850,74 @@ msgstr ""
 msgid "You do not have permission to view this post."
 msgstr ""
 
-#: includes/Feed/PostService.php:2431
+#: includes/Feed/PostService.php:2432
 msgid "Your account is suspended and cannot edit posts."
 msgstr ""
 
-#: includes/Feed/PostService.php:2490
+#: includes/Feed/PostService.php:2491
 msgid "The time window for editing this post has passed."
 msgstr ""
 
-#: includes/Feed/PostService.php:2592
+#: includes/Feed/PostService.php:2620
 msgid "Only a scheduled post can be rescheduled."
 msgstr ""
 
-#: includes/Feed/PostService.php:2603
-#: includes/Feed/PostService.php:5730
+#: includes/Feed/PostService.php:2631
+#: includes/Feed/PostService.php:5758
 msgid "That is not a valid date and time."
 msgstr ""
 
-#: includes/Feed/PostService.php:2728
+#: includes/Feed/PostService.php:2756
 msgid "Only a site admin or a space owner or moderator can change members-only on a post."
 msgstr ""
 
-#: includes/Feed/PostService.php:2895
+#: includes/Feed/PostService.php:2923
 msgid "The post could not be deleted. Try again."
 msgstr ""
 
-#: includes/Feed/PostService.php:4438
+#: includes/Feed/PostService.php:4466
 msgid "Posts in a space cannot be pinned. Use an announcement to feature a post."
 msgstr ""
 
-#: includes/Feed/PostService.php:4448
-#: includes/Feed/PostService.php:4575
-#: includes/Feed/PostService.php:5532
+#: includes/Feed/PostService.php:4476
+#: includes/Feed/PostService.php:4603
+#: includes/Feed/PostService.php:5560
 msgid "You are not the owner of this post."
 msgstr ""
 
-#: includes/Feed/PostService.php:4454
+#: includes/Feed/PostService.php:4482
 msgid "Only a published post can be pinned."
 msgstr ""
 
 #. translators: %d: the maximum number of pinned posts allowed in this scope.
-#: includes/Feed/PostService.php:4501
+#: includes/Feed/PostService.php:4529
 #, php-format
 msgid "You have reached the maximum of %d pinned post."
 msgid_plural "You have reached the maximum of %d pinned posts."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/Feed/PostService.php:5617
+#: includes/Feed/PostService.php:5645
 msgid "You do not have permission to moderate this post."
 msgstr ""
 
-#: includes/Feed/PostService.php:5697
+#: includes/Feed/PostService.php:5725
 msgid "That poll end time is not a valid date and time."
 msgstr ""
 
-#: includes/Feed/PostService.php:5733
+#: includes/Feed/PostService.php:5761
 msgid "Choose a publish time in the future."
 msgstr ""
 
-#: includes/Feed/PostService.php:5739
+#: includes/Feed/PostService.php:5767
 msgid "The announcement must end after it is published."
 msgstr ""
 
-#: includes/Feed/PostService.php:6461
+#: includes/Feed/PostService.php:6489
 msgid "The link redirected somewhere we will not follow."
 msgstr ""
 
-#: includes/Feed/PostService.php:6468
+#: includes/Feed/PostService.php:6496
 msgid "The link redirected too many times."
 msgstr ""
 
@@ -17530,55 +17526,75 @@ msgstr ""
 msgid "Your account is suspended and cannot interact with content."
 msgstr ""
 
-#: includes/Moderation/ModerationController.php:932
+#: includes/Moderation/ModerationController.php:288
+#: includes/Moderation/ModerationService.php:4046
+msgid "You do not have permission to action reports."
+msgstr ""
+
+#: includes/Moderation/ModerationController.php:321
+#: includes/Moderation/ModerationService.php:1209
+msgid "You do not have permission to remove content."
+msgstr ""
+
+#: includes/Moderation/ModerationController.php:381
+#: includes/Moderation/ModerationService.php:2548
+msgid "You do not have permission to suspend members."
+msgstr ""
+
+#: includes/Moderation/ModerationController.php:555
+#: includes/Moderation/ModerationService.php:2762
+msgid "You do not have permission to lift suspensions."
+msgstr ""
+
+#: includes/Moderation/ModerationController.php:938
 msgid "You can only view the log of a space you moderate."
 msgstr ""
 
-#: includes/Moderation/ModerationController.php:1147
+#: includes/Moderation/ModerationController.php:1143
 msgid "You can only view the reports of a space you moderate."
 msgstr ""
 
-#: includes/Moderation/ModerationController.php:1202
-#: includes/Moderation/ModerationController.php:1230
+#: includes/Moderation/ModerationController.php:1198
+#: includes/Moderation/ModerationController.php:1226
 msgid "This post is not awaiting approval."
 msgstr ""
 
-#: includes/Moderation/ModerationController.php:1257
+#: includes/Moderation/ModerationController.php:1253
 msgid "You cannot moderate this post."
 msgstr ""
 
-#: includes/Moderation/ModerationController.php:1282
+#: includes/Moderation/ModerationController.php:1278
 msgid "You cannot moderate this report."
 msgstr ""
 
-#: includes/Moderation/ModerationController.php:1452
+#: includes/Moderation/ModerationController.php:1448
 msgid "content_warning_type must be one of: nsfw, spoilers, violence, language."
 msgstr ""
 
-#: includes/Moderation/ModerationController.php:1466
+#: includes/Moderation/ModerationController.php:1462
 msgid "Failed to update content warning."
 msgstr ""
 
-#: includes/Moderation/ModerationController.php:1544
+#: includes/Moderation/ModerationController.php:1593
 msgid "You do not have permission to view the moderation queue."
 msgstr ""
 
-#: includes/Moderation/ModerationController.php:1572
+#: includes/Moderation/ModerationController.php:1621
 msgid "You must be a space owner or moderator."
 msgstr ""
 
-#: includes/Moderation/ModerationController.php:1617
+#: includes/Moderation/ModerationController.php:1666
 msgid "You cannot warn this member."
 msgstr ""
 
-#: includes/Moderation/ModerationController.php:1649
-#: includes/Moderation/ModerationController.php:1683
+#: includes/Moderation/ModerationController.php:1698
+#: includes/Moderation/ModerationController.php:1732
 #: includes/Moderation/ModerationService.php:4509
 #: includes/Moderation/ModerationService.php:4861
 msgid "Invalid user ID."
 msgstr ""
 
-#: includes/Moderation/ModerationController.php:2056
+#: includes/Moderation/ModerationController.php:2105
 msgid "No active ban was found to lift for this member."
 msgstr ""
 
@@ -17726,10 +17742,6 @@ msgstr ""
 msgid "Unhandled automated moderation action \"%s\": it was configured, and nothing ran."
 msgstr ""
 
-#: includes/Moderation/ModerationService.php:1209
-msgid "You do not have permission to remove content."
-msgstr ""
-
 #: includes/Moderation/ModerationService.php:1221
 #: includes/Moderation/ModerationService.php:4076
 msgid "Report not found."
@@ -17819,10 +17831,6 @@ msgstr ""
 msgid "The site owner's account cannot be suspended."
 msgstr ""
 
-#: includes/Moderation/ModerationService.php:2548
-msgid "You do not have permission to suspend members."
-msgstr ""
-
 #: includes/Moderation/ModerationService.php:2561
 msgid "You cannot suspend your own account."
 msgstr ""
@@ -17834,10 +17842,6 @@ msgstr ""
 
 #: includes/Moderation/ModerationService.php:2657
 msgid "Only a community or site admin can suspend a member indefinitely. Set a duration to suspend as a moderator."
-msgstr ""
-
-#: includes/Moderation/ModerationService.php:2762
-msgid "You do not have permission to lift suspensions."
 msgstr ""
 
 #: includes/Moderation/ModerationService.php:2805
@@ -17877,10 +17881,6 @@ msgstr ""
 
 #: includes/Moderation/ModerationService.php:3925
 msgid "That appeal has already been resolved."
-msgstr ""
-
-#: includes/Moderation/ModerationService.php:4046
-msgid "You do not have permission to action reports."
 msgstr ""
 
 #: includes/Moderation/ModerationService.php:4130
@@ -20133,12 +20133,12 @@ msgid "Choose the group this field belongs to: send group_id for an existing gro
 msgstr ""
 
 #: includes/Profile/ProfileController.php:2477
-#: includes/Spaces/SpaceController.php:3830
+#: includes/Spaces/SpaceController.php:3904
 msgid "There is no cover photo to reposition."
 msgstr ""
 
 #: includes/Profile/ProfileController.php:2482
-#: includes/Spaces/SpaceController.php:3835
+#: includes/Spaces/SpaceController.php:3909
 msgid "That position is not valid."
 msgstr ""
 
@@ -20162,17 +20162,17 @@ msgstr ""
 
 #: includes/Profile/ProfileController.php:2670
 #: includes/Profile/ProfileController.php:2790
-#: includes/Spaces/SpaceController.php:3725
+#: includes/Spaces/SpaceController.php:3799
 msgid "No file uploaded or upload error."
 msgstr ""
 
 #: includes/Profile/ProfileController.php:2698
-#: includes/Spaces/SpaceController.php:3750
+#: includes/Spaces/SpaceController.php:3824
 msgid "Only JPEG, PNG, or WebP images are accepted."
 msgstr ""
 
 #: includes/Profile/ProfileController.php:2818
-#: includes/Spaces/SpaceController.php:3750
+#: includes/Spaces/SpaceController.php:3824
 msgid "Only JPEG, PNG, GIF, or WebP images are accepted."
 msgstr ""
 
@@ -20254,7 +20254,7 @@ msgstr ""
 msgid "Go to the community"
 msgstr ""
 
-#: includes/Reactions/ReactionController.php:209
+#: includes/Reactions/ReactionController.php:204
 msgid "Reactions are turned off on this community."
 msgstr ""
 
@@ -20288,11 +20288,11 @@ msgstr ""
 msgid "Unrecognised parameters: %s. Nothing was saved."
 msgstr ""
 
-#: includes/REST/BaseRestController.php:464
+#: includes/REST/BaseRestController.php:510
 msgid "You can no longer take part in this space."
 msgstr ""
 
-#: includes/REST/BaseRestController.php:491
+#: includes/REST/BaseRestController.php:537
 msgid "The \"page\" parameter is no longer supported on this route. Use \"per_page\" with the \"cursor\" from a prior response's next_cursor."
 msgstr ""
 
@@ -20570,7 +20570,7 @@ msgstr ""
 msgid "Optional message included with the connection request (capped at 280 characters)."
 msgstr ""
 
-#: includes/SocialGraph/ConnectionController.php:282
+#: includes/SocialGraph/ConnectionController.php:287
 msgid "You cannot connect with this member."
 msgstr ""
 
@@ -20616,12 +20616,12 @@ msgstr ""
 msgid "No accepted connection found."
 msgstr ""
 
-#: includes/SocialGraph/FollowController.php:274
+#: includes/SocialGraph/FollowController.php:281
 msgid "You cannot follow this member."
 msgstr ""
 
-#: includes/SocialGraph/FollowController.php:627
-#: includes/SocialGraph/FollowController.php:653
+#: includes/SocialGraph/FollowController.php:628
+#: includes/SocialGraph/FollowController.php:654
 msgid "No pending follow request from that member."
 msgstr ""
 
@@ -20874,287 +20874,302 @@ msgstr ""
 msgid "Category name produced an empty slug."
 msgstr ""
 
-#: includes/Spaces/SpaceController.php:862
+#: includes/Spaces/SpaceController.php:395
+msgid "Only space owners and moderators can view pending requests."
+msgstr ""
+
+#: includes/Spaces/SpaceController.php:521
+#: includes/Spaces/SpaceMemberService.php:583
+msgid "Only the space owner or a moderator can approve join requests."
+msgstr ""
+
+#: includes/Spaces/SpaceController.php:535
+#: includes/Spaces/SpaceMemberService.php:623
+msgid "Only the space owner or a moderator can decline join requests."
+msgstr ""
+
+#: includes/Spaces/SpaceController.php:874
 msgid "You cannot manage this space."
 msgstr ""
 
-#: includes/Spaces/SpaceController.php:906
+#: includes/Spaces/SpaceController.php:918
 msgid "You cannot change this space setting."
 msgstr ""
 
-#: includes/Spaces/SpaceController.php:920
+#: includes/Spaces/SpaceController.php:932
 msgid "Join approval applies only to direct-join spaces; this space type manages joins its own way."
 msgstr ""
 
-#: includes/Spaces/SpaceController.php:976
+#: includes/Spaces/SpaceController.php:988
 msgid "Media is unavailable."
 msgstr ""
 
-#: includes/Spaces/SpaceController.php:984
+#: includes/Spaces/SpaceController.php:996
 msgid "This item is not on this space's drive."
 msgstr ""
 
-#: includes/Spaces/SpaceController.php:996
+#: includes/Spaces/SpaceController.php:1008
 msgid "You cannot remove this item from the space."
 msgstr ""
 
-#: includes/Spaces/SpaceController.php:1000
+#: includes/Spaces/SpaceController.php:1012
 msgid "Could not resolve the item owner."
 msgstr ""
 
-#: includes/Spaces/SpaceController.php:1009
+#: includes/Spaces/SpaceController.php:1021
 msgid "Could not move the item out of the space."
 msgstr ""
 
-#: includes/Spaces/SpaceController.php:1458
+#: includes/Spaces/SpaceController.php:1470
 msgid "Space name. Required, 100 characters or fewer."
 msgstr ""
 
-#: includes/Spaces/SpaceController.php:1462
+#: includes/Spaces/SpaceController.php:1474
 msgid "URL slug. Derived from the name when omitted."
 msgstr ""
 
 #. translators: %s: comma-separated list of accepted space types.
-#: includes/Spaces/SpaceController.php:1483
+#: includes/Spaces/SpaceController.php:1495
 #, php-format
 msgid "Space type. Canonical parameter; defaults to the site default. One of: %s."
 msgstr ""
 
 #. translators: %s: comma-separated list of accepted visibilities.
-#: includes/Spaces/SpaceController.php:1491
+#: includes/Spaces/SpaceController.php:1503
 #, php-format
 msgid "Alias for `type`, resolved to the type carrying that visibility. Sending both with different meanings is refused. One of: %s."
 msgstr ""
 
-#: includes/Spaces/SpaceController.php:1497
+#: includes/Spaces/SpaceController.php:1509
 msgid "Space description."
 msgstr ""
 
-#: includes/Spaces/SpaceController.php:1502
+#: includes/Spaces/SpaceController.php:1514
 msgid "Space category id."
 msgstr ""
 
-#: includes/Spaces/SpaceController.php:1507
+#: includes/Spaces/SpaceController.php:1519
 msgid "Parent space id, to create a sub-space."
 msgstr ""
 
-#: includes/Spaces/SpaceController.php:1548
-#: includes/Spaces/SpaceController.php:1572
-#: includes/Spaces/SpaceController.php:1650
+#: includes/Spaces/SpaceController.php:1560
+#: includes/Spaces/SpaceController.php:1584
+#: includes/Spaces/SpaceController.php:1662
 msgid "Validation failed."
 msgstr ""
 
 #. translators: %s: comma-separated list of accepted values.
-#: includes/Spaces/SpaceController.php:1554
+#: includes/Spaces/SpaceController.php:1566
 #, php-format
 msgid "Unknown visibility. Accepted values: %s."
 msgstr ""
 
-#: includes/Spaces/SpaceController.php:1576
+#: includes/Spaces/SpaceController.php:1588
 msgid "This request asks for two different space types at once: `type` and `visibility` disagree. Send one of them."
 msgstr ""
 
-#: includes/Spaces/SpaceController.php:1620
+#: includes/Spaces/SpaceController.php:1632
 #: includes/Spaces/SpaceService.php:477
-#: includes/Spaces/SpaceService.php:3527
+#: includes/Spaces/SpaceService.php:3563
 msgid "The selected parent space does not exist."
 msgstr ""
 
-#: includes/Spaces/SpaceController.php:1622
+#: includes/Spaces/SpaceController.php:1634
 msgid "You can only add a sub-space to a space you manage."
 msgstr ""
 
-#: includes/Spaces/SpaceController.php:1627
+#: includes/Spaces/SpaceController.php:1639
 msgid "A name is required."
 msgstr ""
 
-#: includes/Spaces/SpaceController.php:1629
+#: includes/Spaces/SpaceController.php:1641
 msgid "Name must be 100 characters or fewer."
 msgstr ""
 
-#: includes/Spaces/SpaceController.php:1636
+#: includes/Spaces/SpaceController.php:1648
 msgid "A slug is required."
 msgstr ""
 
-#: includes/Spaces/SpaceController.php:1640
+#: includes/Spaces/SpaceController.php:1652
 msgid "Invalid space type."
 msgstr ""
 
-#: includes/Spaces/SpaceController.php:1644
+#: includes/Spaces/SpaceController.php:1656
 msgid "Description must be 160 characters or fewer."
 msgstr ""
 
-#: includes/Spaces/SpaceController.php:1684
+#: includes/Spaces/SpaceController.php:1696
 msgid "This slug is already in use."
 msgstr ""
 
-#: includes/Spaces/SpaceController.php:1917
+#: includes/Spaces/SpaceController.php:1929
 msgid "You cannot see this member's Space bans."
 msgstr ""
 
-#: includes/Spaces/SpaceController.php:1992
-#: includes/Spaces/SpaceController.php:2497
+#: includes/Spaces/SpaceController.php:2004
+#: includes/Spaces/SpaceController.php:2509
 msgid "You do not have access to this space."
 msgstr ""
 
-#: includes/Spaces/SpaceController.php:2106
+#: includes/Spaces/SpaceController.php:2118
 msgid "You do not have permission to edit this space."
 msgstr ""
 
-#: includes/Spaces/SpaceController.php:2239
+#: includes/Spaces/SpaceController.php:2251
 msgid "Confirmation name does not match."
 msgstr ""
 
-#: includes/Spaces/SpaceController.php:2358
+#: includes/Spaces/SpaceController.php:2370
 msgid "Media is not enabled for this space."
 msgstr ""
 
-#: includes/Spaces/SpaceController.php:2563
-msgid "Only space owners and moderators can view pending requests."
-msgstr ""
-
-#: includes/Spaces/SpaceController.php:2623
-msgid "You joined this space."
-msgstr ""
-
-#: includes/Spaces/SpaceController.php:2625
-msgid "You joined. New posts here will appear in your notifications. You can change this with the bell on the space page."
+#: includes/Spaces/SpaceController.php:2596
+#: includes/Spaces/SpaceMemberService.php:1119
+msgid "Only the space owner can change member roles."
 msgstr ""
 
 #: includes/Spaces/SpaceController.php:2627
-msgid "You joined. You will hear from this space when someone mentions you. You can change this with the bell on the space page."
-msgstr ""
-
-#: includes/Spaces/SpaceController.php:2666
 msgid "You have been banned from this space."
 msgstr ""
 
-#: includes/Spaces/SpaceController.php:2696
+#: includes/Spaces/SpaceController.php:2717
+msgid "You joined this space."
+msgstr ""
+
+#: includes/Spaces/SpaceController.php:2719
+msgid "You joined. New posts here will appear in your notifications. You can change this with the bell on the space page."
+msgstr ""
+
+#: includes/Spaces/SpaceController.php:2721
+msgid "You joined. You will hear from this space when someone mentions you. You can change this with the bell on the space page."
+msgstr ""
+
+#: includes/Spaces/SpaceController.php:2781
 msgid "Please finish setting up your account before joining this space."
 msgstr ""
 
-#: includes/Spaces/SpaceController.php:2762
+#: includes/Spaces/SpaceController.php:2836
 msgid "This space is invite only. You must be invited to join."
 msgstr ""
 
-#: includes/Spaces/SpaceController.php:2991
+#: includes/Spaces/SpaceController.php:3065
 msgid "Only the space owner or a moderator can manage the invite link."
 msgstr ""
 
-#: includes/Spaces/SpaceController.php:3084
-#: includes/Spaces/SpaceController.php:3164
+#: includes/Spaces/SpaceController.php:3158
+#: includes/Spaces/SpaceController.php:3238
 #: includes/Spaces/SpaceMemberService.php:427
 msgid "Only the space owner or a moderator can invite members."
 msgstr ""
 
-#: includes/Spaces/SpaceController.php:3110
+#: includes/Spaces/SpaceController.php:3184
 msgid "No member found with that @handle or email."
 msgstr ""
 
-#: includes/Spaces/SpaceController.php:3120
+#: includes/Spaces/SpaceController.php:3194
 msgid "A user_id or identifier parameter is required."
 msgstr ""
 
-#: includes/Spaces/SpaceController.php:3173
+#: includes/Spaces/SpaceController.php:3247
 #: includes/Spaces/SpaceMemberService.php:131
 #: includes/Spaces/SpaceMemberService.php:265
 #: includes/Spaces/SpaceMemberService.php:419
 msgid "This space is archived and is not accepting new members."
 msgstr ""
 
-#: includes/Spaces/SpaceController.php:3184
+#: includes/Spaces/SpaceController.php:3258
 msgid "You have sent a lot of invitations. Try again later."
 msgstr ""
 
-#: includes/Spaces/SpaceController.php:3232
+#: includes/Spaces/SpaceController.php:3306
 msgid "This person can't be invited right now. If they already have an invitation, they can use that one."
 msgstr ""
 
-#: includes/Spaces/SpaceController.php:3264
+#: includes/Spaces/SpaceController.php:3338
 msgid "Already invited to the site, so no new email was sent. They will join this space when they accept."
 msgstr ""
 
-#: includes/Spaces/SpaceController.php:3273
+#: includes/Spaces/SpaceController.php:3347
 msgid "Already invited. This address has a pending invitation."
 msgstr ""
 
-#: includes/Spaces/SpaceController.php:3278
+#: includes/Spaces/SpaceController.php:3352
 msgid "Already invited to another space. Once they accept that invitation, you can invite them here by name."
 msgstr ""
 
-#: includes/Spaces/SpaceController.php:3283
+#: includes/Spaces/SpaceController.php:3357
 msgid "That address already belongs to a member. Invite them by their @handle."
 msgstr ""
 
-#: includes/Spaces/SpaceController.php:3288
+#: includes/Spaces/SpaceController.php:3362
 msgid "The invitation could not be emailed. Try again later."
 msgstr ""
 
-#: includes/Spaces/SpaceController.php:3338
+#: includes/Spaces/SpaceController.php:3412
 msgid "At least one user_id is required."
 msgstr ""
 
 #. translators: %d: maximum number of members per bulk decision.
-#: includes/Spaces/SpaceController.php:3351
+#: includes/Spaces/SpaceController.php:3425
 #, php-format
 msgid "Up to %d members can be decided at once."
 msgstr ""
 
-#: includes/Spaces/SpaceController.php:3394
+#: includes/Spaces/SpaceController.php:3468
 msgid "Those join requests are no longer pending."
 msgstr ""
 
-#: includes/Spaces/SpaceController.php:3395
+#: includes/Spaces/SpaceController.php:3469
 msgid "You do not have permission to decide these requests."
 msgstr ""
 
-#: includes/Spaces/SpaceController.php:3427
-#: includes/Spaces/SpaceController.php:3467
+#: includes/Spaces/SpaceController.php:3501
+#: includes/Spaces/SpaceController.php:3541
 msgid "A user_id parameter is required."
 msgstr ""
 
-#: includes/Spaces/SpaceController.php:3506
+#: includes/Spaces/SpaceController.php:3580
 msgid "Role must be moderator or member."
 msgstr ""
 
-#: includes/Spaces/SpaceController.php:3537
+#: includes/Spaces/SpaceController.php:3611
 msgid "Only owners and moderators can remove members."
 msgstr ""
 
-#: includes/Spaces/SpaceController.php:3543
+#: includes/Spaces/SpaceController.php:3617
 msgid "The space owner cannot be removed."
 msgstr ""
 
-#: includes/Spaces/SpaceController.php:3548
+#: includes/Spaces/SpaceController.php:3622
 msgid "This person is no longer a member of this space."
 msgstr ""
 
-#: includes/Spaces/SpaceController.php:3558
+#: includes/Spaces/SpaceController.php:3632
 msgid "Could not remove the member."
 msgstr ""
 
-#: includes/Spaces/SpaceController.php:3576
+#: includes/Spaces/SpaceController.php:3650
 msgid "A new_owner_id is required."
 msgstr ""
 
-#: includes/Spaces/SpaceController.php:3587
-#: includes/Spaces/SpaceService.php:1110
+#: includes/Spaces/SpaceController.php:3661
+#: includes/Spaces/SpaceService.php:1146
 msgid "Only the space owner can transfer ownership."
 msgstr ""
 
-#: includes/Spaces/SpaceController.php:3594
+#: includes/Spaces/SpaceController.php:3668
 msgid "The new owner must be an active member of the space."
 msgstr ""
 
-#: includes/Spaces/SpaceController.php:3732
+#: includes/Spaces/SpaceController.php:3806
 msgid "File must be under 5MB."
 msgstr ""
 
-#: includes/Spaces/SpaceController.php:3732
+#: includes/Spaces/SpaceController.php:3806
 msgid "File must be under 2MB."
 msgstr ""
 
-#: includes/Spaces/SpaceController.php:3898
+#: includes/Spaces/SpaceController.php:3972
 #: includes/Spaces/SpaceLinksController.php:80
 msgid "You do not have permission to manage this space."
 msgstr ""
@@ -21200,17 +21215,9 @@ msgstr ""
 msgid "Already invited to this space, so no new invitation was sent."
 msgstr ""
 
-#: includes/Spaces/SpaceMemberService.php:583
-msgid "Only the space owner or a moderator can approve join requests."
-msgstr ""
-
 #: includes/Spaces/SpaceMemberService.php:591
 #: includes/Spaces/SpaceMemberService.php:632
 msgid "No pending join request found for this member."
-msgstr ""
-
-#: includes/Spaces/SpaceMemberService.php:623
-msgid "Only the space owner or a moderator can decline join requests."
 msgstr ""
 
 #: includes/Spaces/SpaceMemberService.php:683
@@ -21238,10 +21245,6 @@ msgstr ""
 msgid "Invalid role."
 msgstr ""
 
-#: includes/Spaces/SpaceMemberService.php:1119
-msgid "Only the space owner can change member roles."
-msgstr ""
-
 #: includes/Spaces/SpaceMemberService.php:1124
 msgid "That person is not a member of this space."
 msgstr ""
@@ -21259,7 +21262,7 @@ msgid "Invalid space or user ID."
 msgstr ""
 
 #: includes/Spaces/SpaceMemberService.php:2496
-#: includes/Spaces/SpaceService.php:1101
+#: includes/Spaces/SpaceService.php:1137
 msgid "That member does not exist."
 msgstr ""
 
@@ -21316,7 +21319,7 @@ msgid "A space slug is required."
 msgstr ""
 
 #: includes/Spaces/SpaceService.php:377
-#: includes/Spaces/SpaceService.php:769
+#: includes/Spaces/SpaceService.php:805
 msgid "That slug is reserved. Please choose another."
 msgstr ""
 
@@ -21331,7 +21334,7 @@ msgid "You have reached the maximum of %d spaces."
 msgstr ""
 
 #: includes/Spaces/SpaceService.php:449
-#: includes/Spaces/SpaceService.php:3512
+#: includes/Spaces/SpaceService.php:3548
 msgid "Sub-spaces are disabled on this community."
 msgstr ""
 
@@ -21340,7 +21343,7 @@ msgid "This space is archived. Restore it before adding a sub-space."
 msgstr ""
 
 #: includes/Spaces/SpaceService.php:494
-#: includes/Spaces/SpaceService.php:3532
+#: includes/Spaces/SpaceService.php:3568
 msgid "Spaces may only be nested two levels deep."
 msgstr ""
 
@@ -21352,40 +21355,40 @@ msgid_plural "This space already has the maximum of %d sub-spaces."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/Spaces/SpaceService.php:722
+#: includes/Spaces/SpaceService.php:758
 msgid "You do not have permission to update this space."
 msgstr ""
 
-#: includes/Spaces/SpaceService.php:907
+#: includes/Spaces/SpaceService.php:943
 msgid "You do not have permission to archive this space."
 msgstr ""
 
-#: includes/Spaces/SpaceService.php:912
+#: includes/Spaces/SpaceService.php:948
 msgid "This space is being deleted. Delete it again to finish."
 msgstr ""
 
-#: includes/Spaces/SpaceService.php:931
+#: includes/Spaces/SpaceService.php:967
 msgid "Restoring this sub-space would nest spaces three levels deep. Move its parent to the top level first."
 msgstr ""
 
-#: includes/Spaces/SpaceService.php:1453
+#: includes/Spaces/SpaceService.php:1489
 msgid "You do not have permission to delete this space."
 msgstr ""
 
-#: includes/Spaces/SpaceService.php:3516
+#: includes/Spaces/SpaceService.php:3552
 msgid "A space cannot be its own parent."
 msgstr ""
 
-#: includes/Spaces/SpaceService.php:3538
+#: includes/Spaces/SpaceService.php:3574
 msgid "Move or remove this space's sub-spaces before nesting it under another space."
 msgstr ""
 
-#: includes/Spaces/SpaceService.php:3542
+#: includes/Spaces/SpaceService.php:3578
 msgid "You can only move a space under one you manage."
 msgstr ""
 
 #. translators: %d: maximum number of sub-spaces allowed per parent.
-#: includes/Spaces/SpaceService.php:3551
+#: includes/Spaces/SpaceService.php:3587
 #, php-format
 msgid "This space already has the maximum of %d sub-spaces."
 msgstr ""
