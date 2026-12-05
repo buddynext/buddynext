@@ -24,7 +24,7 @@ Help me write is **off by default**.
 1. Connect an AI provider under **Settings > Connectors**.
 2. Open **BuddyNext > Settings > AI** and switch on **Help me write** under **Uses your AI key (costs money)**. **AI suite** must also be on in **Settings > Features**.
 
-Each request counts against the **Daily limit per member** (50 by default; WordPress administrators are not limited) and the **Site daily limit** (1,000 by default). A member who reaches the limit is told how many requests they used and when it resets, in site time. See [AI settings](15-ai-feed-and-moderation.md).
+With Memberships on, the tool shows only for members whose plan has the **AI features** perk; others do not see it and get no upgrade message. Each request counts against the **Daily limit per member** (50 by default; WordPress administrators are not limited) and the **Site daily limit** (1,000 by default). A member who reaches the limit is told how many requests they used and when it resets, in site time. See [AI settings](15-ai-feed-and-moderation.md).
 
 ## What is sent
 

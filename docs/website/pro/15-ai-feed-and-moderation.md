@@ -86,7 +86,7 @@ A paragraph naming these features is added to **Settings > Privacy > Policy Guid
 - **A provider outage never blocks a post.** If the provider is unreachable, suggestions hide and moderation lets content through; the built-in safeguards and your Auto-Moderation rules still apply.
 - **AI assists, it does not replace, your moderators.** Treat it as a first filter alongside your appeals process and community guidelines.
 - **Upgrading from an earlier 1.3 release:** AI moderation no longer reads comments, edits or direct messages unless you turn them on under **Settings > AI**. Posts are still checked.
-- **Plan perk.** If Memberships are on and you chose a default plan, Smart feed and AI search become a plan perk. See [Membership Plans](01-membership-plans.md).
+- **Plan perk.** If Memberships are on, the **AI features** perk on a plan covers all four member features: Smart feed, AI search, Suggested replies and Help me write. A member whose plan lacks it simply does not see the Suggest replies button or the Help me write tool, with no upgrade message, and the AI requests behind them are refused. With Memberships off everyone has them. When you update from an earlier 1.3 release on a site that had Suggested replies on and Memberships on, every existing plan is given the perk so no member loses anything; you can take it off a plan later. See [Membership Plans](01-membership-plans.md).
 
 ## Related
 

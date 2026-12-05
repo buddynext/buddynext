@@ -187,7 +187,7 @@ The full list of perks:
 | Profile | Locked Profile Groups | Group list | Empty (no group locked) |
 | Search | Saved & Advanced Searches | Toggle | Off |
 | Analytics | Personal Analytics (profile views) | Toggle | Off |
-| Discovery | AI Discovery | Toggle | Off |
+| Discovery | AI features (Smart feed, AI search, suggested replies, Help me write) | Toggle | Off |
 
 > **Note:** **Personal Analytics (profile views)** is what shows a member the profile views panel on their own profile. Visits are recorded either way; a member whose plan leaves it off sees no panel.
 
@@ -329,6 +329,16 @@ A change is refused, with a plain-language reason, when:
 - The membership is billed by another system, so its plan cannot be changed here.
 
 Every other move is allowed instantly. The same conversion logic runs behind the member's own Settings > Membership screen and the REST endpoints (`GET /buddynext-pro/v1/me/plan-change/quote` and `POST /buddynext-pro/v1/me/plan-change`) an app would use, so the website and a connected app can never disagree about what a switch is worth.
+
+### Buying a plan while you hold another (1.3.1)
+
+A member holds one paid plan at a time, so buying a plan ends the one they have. The order summary says so before payment, and it also says two more things:
+
+- **A plan from another membership plugin ends there too.** When the old plan was granted by Paid Memberships Pro, or by a WooCommerce subscription, buying the new plan cancels that level or subscription in the other plugin, so it stops billing and its next event cannot hand the old plan back. The summary says "It is cancelled in Paid Memberships Pro too, so it stops billing."
+- **A plan that cannot be ended from here holds the sale.** A plan earned by a paid WooCommerce order cannot be cancelled from BuddyNext. The order summary then names the system, disables the pay buttons and asks the member to cancel it there first, so nobody is billed twice. The same refusal applies to an app or API purchase (`external_plan_active`, HTTP 409).
+- **The Spaces the member would leave.** The summary lists the plan-gated Spaces the member belongs to that their current plan opens and the new one does not ("You will lose access to Studio Circle."). The quote route returns them as `order.loses`, and the hold as `order.blocked`.
+
+A purchase made with the Test gateway is recorded as a Test purchase, not as a plan the site gave the member, so Settings > Membership offers Cancel instead of "given to you by the site".
 
 ### Granting access without a purchase
 
