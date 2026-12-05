@@ -124,6 +124,7 @@ New attached-item feed cards with a comment preview and Congratulate, boxed poll
 * Improve  - A page builder's theme builder can no longer replace a BuddyNext page.
 * Improve  - A video with no preview picture is a compact play row, like audio, and a video with a real poster keeps the 16:9 card.
 * Improve  - Profile and Space Media tiles show a 44px play circle and the length on video and play audio in the tile with a progress line, and chat audio plays in a row in the bubble while chat video opens the private viewer.
+* Improve  - Search results on a phone start at the top of the screen, with filters one tap away under Refine.
 * Fix      - An open Space that needs a paid plan offers See plans to a signed-in member who does not have the plan, on the directory, the Space and its event teasers.
 * Fix      - The page of an open Space that needs a paid plan shows one card naming the plan, to guests and non-members alike, instead of a private-space card under the paywall.
 * Fix      - A post can no longer be scheduled for a time that has passed, and an announcement can no longer end before it starts.

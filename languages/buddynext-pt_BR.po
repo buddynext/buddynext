@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BuddyNext 1.3.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/buddynext\n"
-"POT-Creation-Date: 2026-12-05T06:50:29+00:00\n"
+"POT-Creation-Date: 2026-12-05T08:24:20+00:00\n"
 "PO-Revision-Date: 2026-07-01T06:06:38+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -19,8 +19,8 @@ msgstr ""
 #: includes/Admin/AdminHub.php:1776 includes/Admin/NavMenuMetabox.php:69
 #: includes/Admin/NavMenuMetabox.php:145 includes/Auth/AuthRestHealth.php:98
 #: includes/Blocks/BlockRegistrar.php:235 includes/Core/CronScheduler.php:313
-#: includes/Core/Installer.php:631 includes/Core/Installer.php:684
-#: includes/Core/Installer.php:718 includes/Moderation/SafeguardService.php:685
+#: includes/Core/Installer.php:640 includes/Core/Installer.php:693
+#: includes/Core/Installer.php:727 includes/Moderation/SafeguardService.php:685
 #: includes/Privacy/PrivacyTools.php:102 includes/Privacy/PrivacyTools.php:113
 #: includes/Privacy/PrivacyTools.php:128
 #: includes/Realtime/PresenceService.php:139
@@ -325,12 +325,12 @@ msgstr "Não perturbe"
 msgid "Offline"
 msgstr "Offline"
 
-#: bootstrap.php:2280 includes/Core/AssetService.php:1209
+#: bootstrap.php:2306 includes/Core/AssetService.php:1209
 msgid "just now"
 msgstr "agora mesmo"
 
 #. translators: %d: number of minutes.
-#: bootstrap.php:2286 includes/Core/AssetService.php:1211
+#: bootstrap.php:2312 includes/Core/AssetService.php:1211
 #, php-format
 msgid "%dm ago"
 msgid_plural "%dm ago"
@@ -338,7 +338,7 @@ msgstr[0] "%dm atrás"
 msgstr[1] "%dm atrás"
 
 #. translators: %d: number of hours.
-#: bootstrap.php:2292 includes/Core/AssetService.php:1213
+#: bootstrap.php:2318 includes/Core/AssetService.php:1213
 #: includes/Core/AssetService.php:2399
 #, php-format
 msgid "%dh ago"
@@ -347,7 +347,7 @@ msgstr[0] "%dh atrás"
 msgstr[1] "%dh atrás"
 
 #. translators: %d: number of days.
-#: bootstrap.php:2298 includes/Core/AssetService.php:1215
+#: bootstrap.php:2324 includes/Core/AssetService.php:1215
 #, php-format
 msgid "%dd ago"
 msgid_plural "%dd ago"
@@ -1241,7 +1241,7 @@ msgid "Remove the link preview (the text keeps the link)"
 msgstr "Remover a pré-visualização do link (o texto mantém o link)"
 
 #: includes/Admin/ActivityAdmin.php:523 includes/Admin/ActivityAdmin.php:539
-#: includes/Admin/ActivityAdmin.php:578
+#: includes/Admin/ActivityAdmin.php:579
 #: includes/Admin/AnnouncementsAdmin.php:56
 #: includes/Admin/AppearanceTab.php:189
 #: includes/Admin/IntegrationControlsAdmin.php:483
@@ -1275,7 +1275,7 @@ msgid "You do not have permission to perform this action."
 msgstr "Você não tem permissão para executar esta ação."
 
 #. translators: %s: number of posts.
-#: includes/Admin/ActivityAdmin.php:652
+#: includes/Admin/ActivityAdmin.php:653
 #, php-format
 msgid "%s post hidden from the feed."
 msgid_plural "%s posts hidden from the feed."
@@ -1283,7 +1283,7 @@ msgstr[0] "%s post ocultado do feed."
 msgstr[1] "%s posts ocultados do feed."
 
 #. translators: %s: number of posts.
-#: includes/Admin/ActivityAdmin.php:656
+#: includes/Admin/ActivityAdmin.php:657
 #, php-format
 msgid "%s post restored."
 msgid_plural "%s posts restored."
@@ -1291,7 +1291,7 @@ msgstr[0] "%s post restaurado."
 msgstr[1] "%s posts restaurados."
 
 #. translators: %s: number of posts.
-#: includes/Admin/ActivityAdmin.php:660
+#: includes/Admin/ActivityAdmin.php:661
 #, php-format
 msgid "%s post deleted."
 msgid_plural "%s posts deleted."
@@ -1299,7 +1299,7 @@ msgstr[0] "%s post excluído."
 msgstr[1] "%s posts excluídos."
 
 #. translators: %s: number of posts that could not be actioned.
-#: includes/Admin/ActivityAdmin.php:664
+#: includes/Admin/ActivityAdmin.php:665
 #, php-format
 msgid "%s could not be completed."
 msgid_plural "%s could not be completed."
@@ -3687,7 +3687,7 @@ msgstr[1] "%d não puderam ser reparados automaticamente e precisam de identific
 #: includes/Admin/ModerationQueue.php:1171
 #: includes/Auth/CoreRegistration.php:451
 #: includes/CommunityAdmin/OverviewController.php:57
-#: includes/Moderation/ModerationController.php:1830
+#: includes/Moderation/ModerationController.php:1846
 #: includes/REST/BaseRestController.php:253
 #: includes/REST/BaseRestController.php:329
 msgid "You do not have permission to do that."
@@ -3843,8 +3843,8 @@ msgstr "Tipo de membro"
 #: includes/Core/AssetService.php:2271 includes/Privacy/PrivacyTools.php:949
 #: templates/onboarding/index.php:569
 #: templates/parts/search-result-section-spaces.php:181
-#: templates/parts/space-hero.php:285 templates/parts/space-join-action.php:77
-#: templates/parts/space-join-action.php:89
+#: templates/parts/space-hero.php:285 templates/parts/space-join-action.php:78
+#: templates/parts/space-join-action.php:90
 msgid "Joined"
 msgstr "Ingressou"
 
@@ -4853,7 +4853,7 @@ msgid "Number"
 msgstr "Número"
 
 #: includes/Admin/Members/ProfileFieldsManager.php:102
-#: includes/Profile/FieldType.php:135 templates/search/results.php:668
+#: includes/Profile/FieldType.php:135 templates/search/results.php:697
 msgid "Date"
 msgstr "Data"
 
@@ -9085,7 +9085,7 @@ msgstr "Nenhuma atividade ainda"
 
 #: includes/Admin/Spaces.php:694 includes/Core/AssetService.php:1577
 #: templates/parts/settings-account-fields.php:351
-#: templates/parts/space-join-action.php:67
+#: templates/parts/space-join-action.php:68
 msgid "Manage"
 msgstr "Gerenciar"
 
@@ -9940,9 +9940,9 @@ msgstr "Este link de verificação não é mais válido. Solicite um novo."
 #: includes/Auth/AuthController.php:2340
 #: includes/Bridges/JetonomyBridge.php:4807
 #: includes/Hashtags/HashtagController.php:281
-#: includes/Moderation/ModerationController.php:1582
-#: includes/Moderation/ModerationController.php:1608
-#: includes/Moderation/ModerationController.php:1637
+#: includes/Moderation/ModerationController.php:1598
+#: includes/Moderation/ModerationController.php:1624
+#: includes/Moderation/ModerationController.php:1653
 #: includes/Onboarding/InviteController.php:102
 #: includes/Onboarding/OnboardingController.php:523
 #: includes/Realtime/RealtimeController.php:108
@@ -10910,7 +10910,7 @@ msgid "Closed"
 msgstr "Fechada"
 
 #: includes/Bridges/JetonomyBridge.php:2400
-#: includes/Spaces/SpaceMemberService.php:3218
+#: includes/Spaces/SpaceMemberService.php:3236
 msgid "This member cannot join this space, so the request stays pending."
 msgstr "Este membro não pode entrar neste espaço, por isso a solicitação continua pendente."
 
@@ -11109,7 +11109,7 @@ msgid "Join to start a discussion"
 msgstr "Participe para iniciar uma discussão"
 
 #: includes/Bridges/JetonomyBridge.php:5445 includes/Core/AssetService.php:1574
-#: templates/parts/space-hero.php:352 templates/parts/space-join-action.php:120
+#: templates/parts/space-hero.php:352 templates/parts/space-join-action.php:121
 msgid "Request to join"
 msgstr "Solicitar participação"
 
@@ -11432,7 +11432,7 @@ msgstr "Seguir"
 #: templates/partials/connection-button.php:174
 #: templates/parts/member-card.php:495 templates/parts/member-card.php:526
 #: templates/parts/search-result-section-members.php:188
-#: templates/parts/space-join-action.php:100
+#: templates/parts/space-join-action.php:101
 #: templates/spaces/moderation.php:546
 msgid "Requested"
 msgstr "Solicitado"
@@ -11886,7 +11886,7 @@ msgstr "Deletar este post?"
 msgid "Could not delete this post. Try again."
 msgstr "Não foi possível excluir este post. Tente novamente."
 
-#: includes/Core/AssetService.php:1289 includes/Feed/PostService.php:2474
+#: includes/Core/AssetService.php:1289 includes/Feed/PostService.php:2477
 msgid "This post cannot be edited."
 msgstr "Este post não pode ser editado."
 
@@ -12210,11 +12210,11 @@ msgstr "Escolha quando a votação termina."
 msgid "Members can vote until %1$s, site time (%2$s)."
 msgstr "Os membros podem votar até %1$s, horário do site (%2$s)."
 
-#: includes/Core/AssetService.php:1387 includes/Feed/PostService.php:5733
+#: includes/Core/AssetService.php:1387 includes/Feed/PostService.php:5739
 msgid "Pick a poll end time in the future."
 msgstr "Escolha um horário de término da enquete no futuro."
 
-#: includes/Core/AssetService.php:1388 includes/Feed/PostService.php:5788
+#: includes/Core/AssetService.php:1388 includes/Feed/PostService.php:5794
 msgid "The poll would end before the post is published. Pick a later end time or an earlier publish time."
 msgstr "A enquete terminaria antes de o post ser publicado. Escolha um horário de término mais tarde ou programe o post para sair mais cedo."
 
@@ -12260,7 +12260,7 @@ msgstr "Envios de imagem não estão disponíveis (mecanismo de mídia não est�
 
 #. translators: %d: maximum number of files
 #. translators: %d: maximum number of files on one post.
-#: includes/Core/AssetService.php:1406 includes/Feed/PostService.php:1143
+#: includes/Core/AssetService.php:1406 includes/Feed/PostService.php:1146
 #, php-format
 msgid "You can attach at most %d files per post."
 msgstr "Você pode anexar no máximo %d arquivos por post."
@@ -12559,7 +12559,7 @@ msgstr[1] "%s membros encontrados"
 #: templates/onboarding/index.php:569
 #: templates/parts/search-result-section-spaces.php:180
 #: templates/parts/space-hero.php:331 templates/parts/space-hero.php:343
-#: templates/parts/space-join-action.php:110 templates/spaces/directory.php:494
+#: templates/parts/space-join-action.php:111 templates/spaces/directory.php:494
 msgid "Join"
 msgstr "Participar"
 
@@ -12894,8 +12894,8 @@ msgid "Could not create the space."
 msgstr "Não foi possível criar o Espaço."
 
 #: includes/Core/AssetService.php:1681
-#: templates/parts/event-teaser-action.php:31
-#: templates/parts/space-join-action.php:58 templates/profile/edit.php:438
+#: includes/Spaces/SpaceMemberService.php:3169
+#: templates/parts/event-teaser-action.php:32 templates/profile/edit.php:438
 #: templates/spaces/paywall.php:41
 msgid "See plans"
 msgstr "Ver planos"
@@ -14848,385 +14848,385 @@ msgstr "Envie POSTs HTTPS assinados para endpoints externos em eventos da comuni
 msgid "No icon file for \"%s\": it will render as nothing at all."
 msgstr "Não há arquivo de ícone para \"%s\": nada será exibido."
 
-#: includes/Core/Installer.php:604
+#: includes/Core/Installer.php:613
 msgid "BuddyNext database tables"
 msgstr "Tabelas do banco de dados do BuddyNext"
 
-#: includes/Core/Installer.php:608
+#: includes/Core/Installer.php:617
 msgid "BuddyNext memory limit"
 msgstr "Limite de memória do BuddyNext"
 
-#: includes/Core/Installer.php:637
+#: includes/Core/Installer.php:646
 msgid "BuddyNext has enough PHP memory"
 msgstr "O BuddyNext tem memória PHP suficiente"
 
 #. translators: %d: recommended memory floor in MB.
-#: includes/Core/Installer.php:642
+#: includes/Core/Installer.php:651
 #, php-format
 msgid "PHP memory_limit is at or above the %d MB BuddyNext recommends with the full plugin family active."
 msgstr "O memory_limit do PHP está em ou acima dos %d MB recomendados pelo BuddyNext com toda a família de plugins ativa."
 
 #. translators: %d: recommended memory floor in MB.
-#: includes/Core/Installer.php:652
+#: includes/Core/Installer.php:661
 #, php-format
 msgid "BuddyNext recommends at least %d MB of PHP memory"
 msgstr "O BuddyNext recomenda pelo menos %d MB de memória PHP"
 
 #. translators: 1: current memory_limit (e.g. 128M), 2: recommended floor in MB.
-#: includes/Core/Installer.php:659
+#: includes/Core/Installer.php:668
 #, php-format
 msgid "PHP memory_limit is %1$s. With BuddyNext, its Pro layer and the media/integration plugins all active, a request can exhaust that and fail with a fatal error. Raise memory_limit to at least %2$d MB in php.ini or wp-config.php."
 msgstr "O memory_limit do PHP é %1$s. Com o BuddyNext, a camada Pro e os plugins de mídia e integração ativos, uma requisição pode esgotar essa memória e falhar com um erro fatal. Aumente o memory_limit para pelo menos %2$d MB no php.ini ou no wp-config.php."
 
-#: includes/Core/Installer.php:681
+#: includes/Core/Installer.php:690
 msgid "BuddyNext database tables are all present"
 msgstr "Todas as tabelas do banco de dados do BuddyNext existem"
 
-#: includes/Core/Installer.php:687
+#: includes/Core/Installer.php:696
 msgid "Every table BuddyNext needs exists."
 msgstr "Todas as tabelas de que o BuddyNext precisa existem."
 
 #. translators: 1: number of missing tables, 2: total expected.
-#: includes/Core/Installer.php:697
+#: includes/Core/Installer.php:706
 #, php-format
 msgid "%1$d of %2$d BuddyNext tables are missing, so features that use them will appear to work and save nothing."
 msgstr "%1$d de %2$d tabelas do BuddyNext estão ausentes. Por isso, os recursos que as usam vão parecer funcionar, mas não salvarão nada."
 
-#: includes/Core/Installer.php:705
+#: includes/Core/Installer.php:714
 msgid "The database reported:"
 msgstr "O banco de dados informou:"
 
-#: includes/Core/Installer.php:715
+#: includes/Core/Installer.php:724
 msgid "BuddyNext database tables are missing"
 msgstr "Tabelas do banco de dados do BuddyNext estão ausentes"
 
-#: includes/Core/Installer.php:725
+#: includes/Core/Installer.php:734
 msgid "Check and repair the database"
 msgstr "Verificar e reparar o banco de dados"
 
 #. translators: 1: server name, e.g. MariaDB. 2: required version. 3: detected version.
-#: includes/Core/Installer.php:883
+#: includes/Core/Installer.php:892
 #, php-format
 msgid "BuddyNext needs %1$s %2$s or newer and this server runs %3$s. Its database tables use the JSON column type, which older servers reject, so installing here would create only part of the schema and lose data without reporting an error."
 msgstr "O BuddyNext precisa de %1$s %2$s ou mais recente, e este servidor executa %3$s. As tabelas do banco de dados usam o tipo de coluna JSON, que servidores mais antigos rejeitam; por isso, a instalação aqui criaria apenas parte do esquema e perderia dados sem informar nenhum erro."
 
-#: includes/Core/Installer.php:3959
+#: includes/Core/Installer.php:4106
 msgid "Verify your email address on {{site_name}}"
 msgstr "Verifique seu e-mail em {{site_name}}"
 
-#: includes/Core/Installer.php:3960
+#: includes/Core/Installer.php:4107
 msgid "Click the link to confirm your address"
 msgstr "Clique no link para confirmar seu endereço"
 
-#: includes/Core/Installer.php:3961
+#: includes/Core/Installer.php:4108
 msgid "<p>Hi {{user_name}},</p><p>Please verify your email address by clicking the link below:</p><p><a href=\"{{verify_url}}\">Verify my email</a></p><p>This link expires in 48 hours.</p>"
 msgstr "<p>Olá, {{user_name}},</p><p>Verifique seu endereço de e-mail clicando no link abaixo:</p><p><a href=\"{{verify_url}}\">Verificar meu e-mail</a></p><p>Este link expira em 48 horas.</p>"
 
-#: includes/Core/Installer.php:3965
+#: includes/Core/Installer.php:4112
 msgid "Confirm your new email address on {{site_name}}"
 msgstr "Confirme seu novo e-mail em {{site_name}}"
 
-#: includes/Core/Installer.php:3966
+#: includes/Core/Installer.php:4113
 msgid "Confirm the email change on your account"
 msgstr "Confirme a alteração de e-mail da sua conta"
 
-#: includes/Core/Installer.php:3967
+#: includes/Core/Installer.php:4114
 msgid "<p>Hi {{user_name}},</p><p>You asked to change the email address on your {{site_name}} account to this inbox. Confirm the change by clicking the link below:</p><p><a href=\"{{verify_url}}\">Confirm my new email</a></p><p>This link expires in 24 hours. If you did not request this, ignore this email and your address stays the same.</p>"
 msgstr "<p>Olá, {{user_name}},</p><p>Você pediu para alterar o e-mail da sua conta em {{site_name}} para esta caixa de entrada. Confirme a alteração clicando no link abaixo:</p><p><a href=\"{{verify_url}}\">Confirmar meu novo e-mail</a></p><p>Este link expira em 24 horas. Se não foi você quem pediu, ignore este e-mail e seu endereço continuará o mesmo.</p>"
 
-#: includes/Core/Installer.php:3971
+#: includes/Core/Installer.php:4118
 msgid "Welcome to {{site_name}}"
 msgstr "Boas-vindas a {{site_name}}"
 
-#: includes/Core/Installer.php:3972
+#: includes/Core/Installer.php:4119
 msgid "Your community account is ready"
 msgstr "Sua conta na comunidade está pronta"
 
-#: includes/Core/Installer.php:3973
+#: includes/Core/Installer.php:4120
 msgid "<p>Hi {{user_name}},</p><p>Welcome to {{site_name}}. Your account is all set: <a href=\"{{action_url}}\">start exploring</a>.</p>"
 msgstr "<p>Olá, {{user_name}},</p><p>Boas-vindas a {{site_name}}. Sua conta está pronta: <a href=\"{{action_url}}\">comece a explorar</a>.</p>"
 
-#: includes/Core/Installer.php:3977
+#: includes/Core/Installer.php:4124
 msgid "New announcement in {{space_name}}"
 msgstr "Novo anúncio em {{space_name}}"
 
-#: includes/Core/Installer.php:3978
+#: includes/Core/Installer.php:4125
 msgid "An announcement was posted in {{space_name}}"
 msgstr "Um anúncio foi publicado em {{space_name}}"
 
-#: includes/Core/Installer.php:3979
+#: includes/Core/Installer.php:4126
 msgid "<p>Hi {{user_name}},</p><p>{{notification_message}}</p><p><a href=\"{{action_url}}\">Read it</a></p>"
 msgstr "<p>Olá, {{user_name}},</p><p>{{notification_message}}</p><p><a href=\"{{action_url}}\">Ler anúncio</a></p>"
 
-#: includes/Core/Installer.php:3983
+#: includes/Core/Installer.php:4130
 msgid "{{actor_name}} started following you on {{site_name}}"
 msgstr "{{actor_name}} começou a seguir você em {{site_name}}"
 
-#: includes/Core/Installer.php:3984
+#: includes/Core/Installer.php:4131
 msgid "You have a new follower"
 msgstr "Você tem um novo seguidor"
 
-#: includes/Core/Installer.php:3985
+#: includes/Core/Installer.php:4132
 msgid "<p>Hi {{user_name}},</p><p><strong>{{actor_name}}</strong> started following you on {{site_name}}. <a href=\"{{action_url}}\">View their profile.</a></p><p><a href=\"{{unsubscribe_url}}\">Unsubscribe</a></p>"
 msgstr "<p>Olá, {{user_name}},</p><p><strong>{{actor_name}}</strong> começou a seguir você em {{site_name}}. <a href=\"{{action_url}}\">Ver perfil.</a></p><p><a href=\"{{unsubscribe_url}}\">Cancelar inscrição</a></p>"
 
-#: includes/Core/Installer.php:3989
+#: includes/Core/Installer.php:4136
 msgid "{{actor_name}} wants to connect on {{site_name}}"
 msgstr "{{actor_name}} quer se conectar com você em {{site_name}}"
 
-#: includes/Core/Installer.php:3990
+#: includes/Core/Installer.php:4137
 msgid "You have a new connection request"
 msgstr "Você tem uma nova solicitação de conexão"
 
-#: includes/Core/Installer.php:3991
+#: includes/Core/Installer.php:4138
 msgid "<p>Hi {{user_name}},</p><p><strong>{{actor_name}}</strong> sent you a connection request on {{site_name}}. <a href=\"{{action_url}}\">View the request.</a></p><p><a href=\"{{unsubscribe_url}}\">Unsubscribe</a></p>"
 msgstr "<p>Olá, {{user_name}},</p><p><strong>{{actor_name}}</strong> enviou uma solicitação de conexão para você em {{site_name}}. <a href=\"{{action_url}}\">Ver solicitação.</a></p><p><a href=\"{{unsubscribe_url}}\">Cancelar inscrição</a></p>"
 
-#: includes/Core/Installer.php:3995
+#: includes/Core/Installer.php:4142
 msgid "{{actor_name}} accepted your connection request on {{site_name}}"
 msgstr "{{actor_name}} aceitou sua solicitação de conexão em {{site_name}}"
 
-#: includes/Core/Installer.php:3996
+#: includes/Core/Installer.php:4143
 msgid "You are now connected"
 msgstr "Vocês agora estão conectados"
 
-#: includes/Core/Installer.php:3997
+#: includes/Core/Installer.php:4144
 msgid "<p>Hi {{user_name}},</p><p><strong>{{actor_name}}</strong> accepted your connection request on {{site_name}}. <a href=\"{{action_url}}\">View their profile.</a></p><p><a href=\"{{unsubscribe_url}}\">Unsubscribe</a></p>"
 msgstr "<p>Olá, {{user_name}},</p><p><strong>{{actor_name}}</strong> aceitou sua solicitação de conexão em {{site_name}}. <a href=\"{{action_url}}\">Ver perfil.</a></p><p><a href=\"{{unsubscribe_url}}\">Cancelar inscrição</a></p>"
 
-#: includes/Core/Installer.php:4001
+#: includes/Core/Installer.php:4148
 msgid "{{actor_name}} mentioned you on {{site_name}}"
 msgstr "{{actor_name}} mencionou você em {{site_name}}"
 
-#: includes/Core/Installer.php:4002
+#: includes/Core/Installer.php:4149
 msgid "Someone mentioned you in a post"
 msgstr "Alguém mencionou você em um post"
 
-#: includes/Core/Installer.php:4003
+#: includes/Core/Installer.php:4150
 msgid "<p>Hi {{user_name}},</p><p><strong>{{actor_name}}</strong> mentioned you on {{site_name}}. <a href=\"{{action_url}}\">See the post.</a></p><p><a href=\"{{unsubscribe_url}}\">Unsubscribe</a></p>"
 msgstr "<p>Olá, {{user_name}},</p><p><strong>{{actor_name}}</strong> mencionou você em {{site_name}}. <a href=\"{{action_url}}\">Ver o post.</a></p><p><a href=\"{{unsubscribe_url}}\">Cancelar inscrição</a></p>"
 
-#: includes/Core/Installer.php:4007
+#: includes/Core/Installer.php:4154
 msgid "Someone reacted to your post on {{site_name}}"
 msgstr "Alguém reagiu ao seu post em {{site_name}}"
 
-#: includes/Core/Installer.php:4008
+#: includes/Core/Installer.php:4155
 msgid "New reaction on your post"
 msgstr "Nova reação no seu post"
 
-#: includes/Core/Installer.php:4009
+#: includes/Core/Installer.php:4156
 msgid "<p>Hi {{user_name}},</p><p>Your post received a reaction on {{site_name}}. <a href=\"{{action_url}}\">See the reactions.</a></p><p><a href=\"{{unsubscribe_url}}\">Unsubscribe</a></p>"
 msgstr "<p>Olá, {{user_name}},</p><p>Seu post recebeu uma reação em {{site_name}}. <a href=\"{{action_url}}\">Ver as reações.</a></p><p><a href=\"{{unsubscribe_url}}\">Cancelar inscrição</a></p>"
 
-#: includes/Core/Installer.php:4013
+#: includes/Core/Installer.php:4160
 msgid "{{actor_name}} commented on your post on {{site_name}}"
 msgstr "{{actor_name}} comentou no seu post em {{site_name}}"
 
-#: includes/Core/Installer.php:4014
+#: includes/Core/Installer.php:4161
 msgid "Someone commented on your post"
 msgstr "Alguém comentou no seu post"
 
-#: includes/Core/Installer.php:4015
+#: includes/Core/Installer.php:4162
 msgid "<p>Hi {{user_name}},</p><p><strong>{{actor_name}}</strong> commented on your post on {{site_name}}. <a href=\"{{action_url}}\">View the comment.</a></p><p><a href=\"{{unsubscribe_url}}\">Unsubscribe</a></p>"
 msgstr "<p>Olá, {{user_name}},</p><p><strong>{{actor_name}}</strong> comentou no seu post em {{site_name}}. <a href=\"{{action_url}}\">Ver o comentário.</a></p><p><a href=\"{{unsubscribe_url}}\">Cancelar inscrição</a></p>"
 
-#: includes/Core/Installer.php:4019
+#: includes/Core/Installer.php:4166
 msgid "{{actor_name}} shared your post on {{site_name}}"
 msgstr "{{actor_name}} compartilhou seu post em {{site_name}}"
 
-#: includes/Core/Installer.php:4020
+#: includes/Core/Installer.php:4167
 msgid "Someone shared your post"
 msgstr "Alguém compartilhou seu post"
 
-#: includes/Core/Installer.php:4021
+#: includes/Core/Installer.php:4168
 msgid "<p>Hi {{user_name}},</p><p><strong>{{actor_name}}</strong> shared your post on {{site_name}}. <a href=\"{{action_url}}\">View the share.</a></p><p><a href=\"{{unsubscribe_url}}\">Unsubscribe</a></p>"
 msgstr "<p>Olá, {{user_name}},</p><p><strong>{{actor_name}}</strong> compartilhou seu post em {{site_name}}. <a href=\"{{action_url}}\">Ver o compartilhamento.</a></p><p><a href=\"{{unsubscribe_url}}\">Cancelar inscrição</a></p>"
 
-#: includes/Core/Installer.php:4025
+#: includes/Core/Installer.php:4172
 msgid "{{actor_name}} invited you to join {{space_name}}"
 msgstr "{{actor_name}} convidou você para entrar em {{space_name}}"
 
-#: includes/Core/Installer.php:4026
+#: includes/Core/Installer.php:4173
 msgid "Join this community space"
 msgstr "Entre neste espaço da comunidade"
 
-#: includes/Core/Installer.php:4027
+#: includes/Core/Installer.php:4174
 msgid "<p>Hi {{user_name}},</p><p><strong>{{actor_name}}</strong> invited you to join <strong>{{space_name}}</strong> on {{site_name}}. <a href=\"{{action_url}}\">View the invitation.</a></p><p><a href=\"{{unsubscribe_url}}\">Unsubscribe</a></p>"
 msgstr "<p>Olá, {{user_name}},</p><p><strong>{{actor_name}}</strong> convidou você para entrar em <strong>{{space_name}}</strong> em {{site_name}}. <a href=\"{{action_url}}\">Ver o convite.</a></p><p><a href=\"{{unsubscribe_url}}\">Cancelar inscrição</a></p>"
 
-#: includes/Core/Installer.php:4031
+#: includes/Core/Installer.php:4178
 msgid "{{actor_name}} asked to join {{space_name}}"
 msgstr "{{actor_name}} pediu para entrar em {{space_name}}"
 
-#: includes/Core/Installer.php:4032
+#: includes/Core/Installer.php:4179
 msgid "A member wants to join your space"
 msgstr "Um membro quer entrar no seu espaço"
 
-#: includes/Core/Installer.php:4033
+#: includes/Core/Installer.php:4180
 msgid "<p>Hi {{user_name}},</p><p><strong>{{actor_name}}</strong> asked to join <strong>{{space_name}}</strong> on {{site_name}}. <a href=\"{{action_url}}\">Review the request.</a></p><p><a href=\"{{unsubscribe_url}}\">Unsubscribe</a></p>"
 msgstr "<p>Olá, {{user_name}},</p><p><strong>{{actor_name}}</strong> pediu para entrar em <strong>{{space_name}}</strong> em {{site_name}}. <a href=\"{{action_url}}\">Revisar a solicitação.</a></p><p><a href=\"{{unsubscribe_url}}\">Cancelar inscrição</a></p>"
 
-#: includes/Core/Installer.php:4037
+#: includes/Core/Installer.php:4184
 msgid "Your request to join {{space_name}} was approved"
 msgstr "Sua solicitação para entrar em {{space_name}} foi aprovada"
 
-#: includes/Core/Installer.php:4038
+#: includes/Core/Installer.php:4185
 msgid "Welcome to {{space_name}}"
 msgstr "Boas-vindas a {{space_name}}"
 
-#: includes/Core/Installer.php:4039
+#: includes/Core/Installer.php:4186
 msgid "<p>Hi {{user_name}},</p><p>Your request to join <strong>{{space_name}}</strong> on {{site_name}} has been approved. <a href=\"{{action_url}}\">Visit the space.</a></p><p><a href=\"{{unsubscribe_url}}\">Unsubscribe</a></p>"
 msgstr "<p>Olá, {{user_name}},</p><p>Sua solicitação para entrar em <strong>{{space_name}}</strong> em {{site_name}} foi aprovada. <a href=\"{{action_url}}\">Visitar o espaço.</a></p><p><a href=\"{{unsubscribe_url}}\">Cancelar inscrição</a></p>"
 
-#: includes/Core/Installer.php:4043
+#: includes/Core/Installer.php:4190
 msgid "A moderation action was taken on your {{site_name}} account"
 msgstr "Uma ação de moderação foi tomada na sua conta de {{site_name}}"
 
-#: includes/Core/Installer.php:4044
+#: includes/Core/Installer.php:4191
 msgid "Important account notice"
 msgstr "Aviso importante sobre sua conta"
 
-#: includes/Core/Installer.php:4045
+#: includes/Core/Installer.php:4192
 msgid "<p>Hi {{user_name}},</p><p>A moderation strike has been issued on your account at {{site_name}}. Please review the community guidelines to avoid further action.</p>"
 msgstr "<p>Olá, {{user_name}},</p><p>Uma advertência de moderação foi aplicada à sua conta em {{site_name}}. Reveja as diretrizes da comunidade para evitar novas medidas.</p>"
 
-#: includes/Core/Installer.php:4049
+#: includes/Core/Installer.php:4196
 msgid "Your {{site_name}} account has received multiple strikes"
 msgstr "Sua conta de {{site_name}} recebeu várias advertências"
 
-#: includes/Core/Installer.php:4050
+#: includes/Core/Installer.php:4197
 msgid "You have received multiple moderation strikes"
 msgstr "Você recebeu várias advertências de moderação"
 
-#: includes/Core/Installer.php:4051
+#: includes/Core/Installer.php:4198
 msgid "<p>Hi {{user_name}},</p><p>Your account on {{site_name}} has received multiple moderation strikes. Please review our community guidelines to avoid further action.</p><p>If you believe this is in error, you can contact our moderation team.</p><p><a href=\"{{unsubscribe_url}}\">Unsubscribe</a></p>"
 msgstr "<p>Olá, {{user_name}},</p><p>Sua conta em {{site_name}} recebeu várias advertências de moderação. Reveja nossas diretrizes da comunidade para evitar novas medidas.</p><p>Se você acredita que isso é um engano, entre em contato com nossa equipe de moderação.</p><p><a href=\"{{unsubscribe_url}}\">Cancelar inscrição</a></p>"
 
-#: includes/Core/Installer.php:4055
+#: includes/Core/Installer.php:4202
 msgid "Your {{site_name}} account has been suspended"
 msgstr "Sua conta de {{site_name}} foi suspensa"
 
-#: includes/Core/Installer.php:4056
+#: includes/Core/Installer.php:4203
 msgid "Your account has been suspended"
 msgstr "Sua conta foi suspensa"
 
-#: includes/Core/Installer.php:4057
+#: includes/Core/Installer.php:4204
 msgid "<p>Hi {{user_name}},</p><p>Your account on {{site_name}} has been suspended. While it is suspended you cannot post or interact with the community.</p><p><strong>Reason:</strong> {{reason}}<br><strong>Suspended until:</strong> {{expires_at}}</p><p>If you think this was a mistake, you can appeal from your account page.</p><p><a href=\"{{action_url}}\">See your account status</a></p><p><a href=\"{{unsubscribe_url}}\">Unsubscribe</a></p>"
 msgstr "<p>Olá, {{user_name}},</p><p>Sua conta em {{site_name}} foi suspensa. Enquanto estiver suspensa, você não pode publicar nem interagir com a comunidade.</p><p><strong>Motivo:</strong> {{reason}}<br><strong>Suspensa até:</strong> {{expires_at}}</p><p>Se você acha que foi um engano, pode apelar pela página da sua conta.</p><p><a href=\"{{action_url}}\">Ver o status da sua conta</a></p><p><a href=\"{{unsubscribe_url}}\">Cancelar inscrição</a></p>"
 
-#: includes/Core/Installer.php:4061
+#: includes/Core/Installer.php:4208
 msgid "Your {{site_name}} appeal has been reviewed"
 msgstr "Seu apelo em {{site_name}} foi analisado"
 
-#: includes/Core/Installer.php:4062
+#: includes/Core/Installer.php:4209
 msgid "Your moderation appeal has been resolved"
 msgstr "Seu apelo de moderação foi resolvido"
 
-#: includes/Core/Installer.php:4063
+#: includes/Core/Installer.php:4210
 msgid "<p>Hi {{user_name}},</p><p>Your appeal on {{site_name}} has been reviewed and <strong>{{decision}}</strong>.</p><p>If you have questions about this decision, please contact our moderation team.</p><p><a href=\"{{unsubscribe_url}}\">Unsubscribe</a></p>"
 msgstr "<p>Olá, {{user_name}},</p><p>Seu apelo em {{site_name}} foi analisado. Resultado: <strong>{{decision}}</strong></p><p>Se tiver dúvidas sobre esta decisão, entre em contato com nossa equipe de moderação.</p><p><a href=\"{{unsubscribe_url}}\">Cancelar inscrição</a></p>"
 
-#: includes/Core/Installer.php:4067
+#: includes/Core/Installer.php:4214
 msgid "New content report awaiting review on {{site_name}}"
 msgstr "Nova denúncia de conteúdo aguardando análise em {{site_name}}"
 
-#: includes/Core/Installer.php:4068
+#: includes/Core/Installer.php:4215
 msgid "A member reported content for moderation"
 msgstr "Um membro denunciou conteúdo para moderação"
 
-#: includes/Core/Installer.php:4069
+#: includes/Core/Installer.php:4216
 msgid "<p>Hi {{user_name}},</p><p>A new report was filed on {{site_name}} and is waiting in the moderation queue.</p><p><a href=\"{{action_url}}\">Review the moderation queue &rarr;</a></p><p><a href=\"{{unsubscribe_url}}\">Unsubscribe</a></p>"
 msgstr "<p>Olá, {{user_name}},</p><p>Uma nova denúncia foi registrada em {{site_name}} e está aguardando na fila de moderação.</p><p><a href=\"{{action_url}}\">Revisar a fila de moderação &rarr;</a></p><p><a href=\"{{unsubscribe_url}}\">Cancelar inscrição</a></p>"
 
-#: includes/Core/Installer.php:4073
+#: includes/Core/Installer.php:4220
 msgid "Your daily digest from {{site_name}}"
 msgstr "Seu resumo diário de {{site_name}}"
 
-#: includes/Core/Installer.php:4074
+#: includes/Core/Installer.php:4221
 msgid "Here's what happened on {{site_name}} today"
 msgstr "Veja o que aconteceu hoje em {{site_name}}"
 
-#: includes/Core/Installer.php:4075
+#: includes/Core/Installer.php:4222
 msgid "<p>Hi {{user_name}},</p><p>Here's a summary of your notifications from today on <a href=\"{{action_url}}\">{{site_name}}</a>:</p>{{notification_list}}<p><a href=\"{{unsubscribe_url}}\">Unsubscribe from digest emails</a></p>"
 msgstr "<p>Olá, {{user_name}},</p><p>Aqui está um resumo das suas notificações de hoje em <a href=\"{{action_url}}\">{{site_name}}</a>:</p>{{notification_list}}<p><a href=\"{{unsubscribe_url}}\">Cancelar inscrição nos e-mails de resumo</a></p>"
 
-#: includes/Core/Installer.php:4079
+#: includes/Core/Installer.php:4226
 msgid "Your weekly digest from {{site_name}}"
 msgstr "Seu resumo semanal de {{site_name}}"
 
-#: includes/Core/Installer.php:4080
+#: includes/Core/Installer.php:4227
 msgid "Here's your weekly round-up from {{site_name}}"
 msgstr "Seu resumo da semana em {{site_name}}"
 
-#: includes/Core/Installer.php:4081
+#: includes/Core/Installer.php:4228
 msgid "<p>Hi {{user_name}},</p><p>Here's a summary of your notifications from this week on <a href=\"{{action_url}}\">{{site_name}}</a>:</p>{{notification_list}}<p><a href=\"{{unsubscribe_url}}\">Unsubscribe from digest emails</a></p>"
 msgstr "<p>Olá, {{user_name}},</p><p>Aqui está um resumo das suas notificações desta semana em <a href=\"{{action_url}}\">{{site_name}}</a>:</p>{{notification_list}}<p><a href=\"{{unsubscribe_url}}\">Cancelar inscrição nos e-mails de resumo</a></p>"
 
-#: includes/Core/Installer.php:4085
+#: includes/Core/Installer.php:4232
 msgid "You've been invited to join {{site_name}}"
 msgstr "Você foi convidado para entrar em {{site_name}}"
 
-#: includes/Core/Installer.php:4086
+#: includes/Core/Installer.php:4233
 msgid "Accept your invitation and create your account"
 msgstr "Aceite o convite e crie sua conta"
 
-#: includes/Core/Installer.php:4087
+#: includes/Core/Installer.php:4234
 msgid "<p>Hi {{first_name}},</p><p>You've been invited to join <strong>{{site_name}}</strong>!</p><p><a href=\"{{invite_url}}\">Accept invitation &rarr;</a></p><p>This invitation expires in 7 days.</p>"
 msgstr "<p>Olá, {{first_name}},</p><p>Você foi convidado para entrar em <strong>{{site_name}}</strong>!</p><p><a href=\"{{invite_url}}\">Aceitar convite &rarr;</a></p><p>Este convite expira em 7 dias.</p>"
 
-#: includes/Core/Installer.php:4091
+#: includes/Core/Installer.php:4238
 msgid "Finish setting up your {{site_name}} profile"
 msgstr "Conclua a configuração do seu perfil em {{site_name}}"
 
-#: includes/Core/Installer.php:4092
+#: includes/Core/Installer.php:4239
 msgid "Complete your onboarding to get the most out of the community"
 msgstr "Conclua a integração para aproveitar ao máximo a comunidade"
 
-#: includes/Core/Installer.php:4093
+#: includes/Core/Installer.php:4240
 msgid "<p>Hi {{recipient_name}},</p><p>You're almost there! Complete your profile setup on <strong>{{site_name}}</strong> to connect with the community.</p><p><a href=\"{{onboarding_url}}\">Complete your profile &rarr;</a></p>"
 msgstr "<p>Olá, {{recipient_name}},</p><p>Você está quase lá! Conclua a configuração do seu perfil em <strong>{{site_name}}</strong> para se conectar com a comunidade.</p><p><a href=\"{{onboarding_url}}\">Completar seu perfil &rarr;</a></p>"
 
-#: includes/Core/Installer.php:4097
+#: includes/Core/Installer.php:4244
 msgid "{{actor_name}} sent you a message on {{site_name}}"
 msgstr "{{actor_name}} enviou uma mensagem para você em {{site_name}}"
 
-#: includes/Core/Installer.php:4098
+#: includes/Core/Installer.php:4245
 msgid "You have a new direct message"
 msgstr "Você tem uma nova mensagem direta"
 
-#: includes/Core/Installer.php:4099
+#: includes/Core/Installer.php:4246
 msgid "<p>Hi {{user_name}},</p><p><strong>{{actor_name}}</strong> sent you a direct message on {{site_name}}. <a href=\"{{action_url}}\">Read it.</a></p><p><a href=\"{{unsubscribe_url}}\">Unsubscribe</a></p>"
 msgstr "<p>Olá, {{user_name}},</p><p><strong>{{actor_name}}</strong> enviou uma mensagem direta para você em {{site_name}}. <a href=\"{{action_url}}\">Ler mensagem.</a></p><p><a href=\"{{unsubscribe_url}}\">Cancelar inscrição</a></p>"
 
-#: includes/Core/Installer.php:4103
+#: includes/Core/Installer.php:4250
 msgid "{{actor_name}} commented on your media on {{site_name}}"
 msgstr "{{actor_name}} comentou na sua mídia em {{site_name}}"
 
-#: includes/Core/Installer.php:4104
+#: includes/Core/Installer.php:4251
 msgid "Someone commented on your media"
 msgstr "Alguém comentou na sua mídia"
 
-#: includes/Core/Installer.php:4105
+#: includes/Core/Installer.php:4252
 msgid "<p>Hi {{user_name}},</p><p><strong>{{actor_name}}</strong> commented on your media on {{site_name}}. <a href=\"{{action_url}}\">View the comment.</a></p><p><a href=\"{{unsubscribe_url}}\">Unsubscribe</a></p>"
 msgstr "<p>Olá, {{user_name}},</p><p><strong>{{actor_name}}</strong> comentou na sua mídia em {{site_name}}. <a href=\"{{action_url}}\">Ver o comentário.</a></p><p><a href=\"{{unsubscribe_url}}\">Cancelar inscrição</a></p>"
 
-#: includes/Core/Installer.php:4109
+#: includes/Core/Installer.php:4256
 msgid "{{actor_name}} favorited your media on {{site_name}}"
 msgstr "{{actor_name}} favoritou sua mídia em {{site_name}}"
 
-#: includes/Core/Installer.php:4110
+#: includes/Core/Installer.php:4257
 msgid "Your media received a new favorite"
 msgstr "Sua mídia recebeu um novo favorito"
 
-#: includes/Core/Installer.php:4111
+#: includes/Core/Installer.php:4258
 msgid "<p>Hi {{user_name}},</p><p><strong>{{actor_name}}</strong> favorited your media on {{site_name}}. <a href=\"{{action_url}}\">View it.</a></p><p><a href=\"{{unsubscribe_url}}\">Unsubscribe</a></p>"
 msgstr "<p>Olá, {{user_name}},</p><p><strong>{{actor_name}}</strong> favoritou sua mídia em {{site_name}}. <a href=\"{{action_url}}\">Ver mídia.</a></p><p><a href=\"{{unsubscribe_url}}\">Cancelar inscrição</a></p>"
 
-#: includes/Core/Installer.php:4476
+#: includes/Core/Installer.php:4623
 msgid "Open Discussion"
 msgstr "Discussão aberta"
 
-#: includes/Core/Installer.php:4478
+#: includes/Core/Installer.php:4625
 msgid "A community space for open conversation."
 msgstr "Um espaço da comunidade para conversas livres."
 
@@ -15930,14 +15930,14 @@ msgstr "As pré-visualizações de link estão desativadas."
 msgid "A valid URL is required."
 msgstr "Uma URL válida é obrigatória."
 
-#: includes/Feed/PostController.php:491 includes/Feed/PostService.php:2065
-#: includes/Feed/PostService.php:2079 includes/Feed/PostService.php:2103
-#: includes/Feed/PostService.php:2153 includes/Feed/PostService.php:2194
-#: includes/Feed/PostService.php:2464 includes/Feed/PostService.php:2671
-#: includes/Feed/PostService.php:4457 includes/Feed/PostService.php:4596
-#: includes/Feed/PostService.php:5551 includes/Feed/ShareService.php:73
-#: includes/Moderation/ModerationController.php:1456
-#: includes/Moderation/ModerationController.php:2079
+#: includes/Feed/PostController.php:491 includes/Feed/PostService.php:2068
+#: includes/Feed/PostService.php:2082 includes/Feed/PostService.php:2106
+#: includes/Feed/PostService.php:2156 includes/Feed/PostService.php:2197
+#: includes/Feed/PostService.php:2467 includes/Feed/PostService.php:2677
+#: includes/Feed/PostService.php:4463 includes/Feed/PostService.php:4602
+#: includes/Feed/PostService.php:5557 includes/Feed/ShareService.php:73
+#: includes/Moderation/ModerationController.php:1461
+#: includes/Moderation/ModerationController.php:2095
 #: includes/REST/BaseRestController.php:453
 msgid "Post not found."
 msgstr "Post não encontrado."
@@ -15957,138 +15957,138 @@ msgid "Unknown audience. Use one of: %s."
 msgstr "Público desconhecido. Use um destes: %s."
 
 #. translators: %s: submitted post type
-#: includes/Feed/PostService.php:411
+#: includes/Feed/PostService.php:414
 #, php-format
 msgid "Invalid post type: %s."
 msgstr "Tipo de post inválido: %s."
 
-#: includes/Feed/PostService.php:454 includes/Feed/PostService.php:2714
+#: includes/Feed/PostService.php:457 includes/Feed/PostService.php:2720
 msgid "Add something to your post before sharing it."
 msgstr "Adicione algo ao seu post antes de compartilhá-lo."
 
-#: includes/Feed/PostService.php:497
+#: includes/Feed/PostService.php:500
 msgid "Please verify your email address before posting. Check your inbox for the verification link, or request a new one from your account."
 msgstr "Por favor, verifique seu endereço de email antes de postar. Verifique sua caixa de entrada para o link de verificação, ou solicite um novo da sua conta."
 
-#: includes/Feed/PostService.php:503
+#: includes/Feed/PostService.php:506
 msgid "Polls are disabled on this community."
 msgstr "As enquetes estão desativadas nesta comunidade."
 
-#: includes/Feed/PostService.php:516
+#: includes/Feed/PostService.php:519
 msgid "A poll requires at least two options."
 msgstr "Uma enquete requer no mínimo duas opções."
 
-#: includes/Feed/PostService.php:523
+#: includes/Feed/PostService.php:526
 msgid "Polls may have at most 5 options."
 msgstr "As enquetes podem ter no máximo 5 opções."
 
-#: includes/Feed/PostService.php:553
+#: includes/Feed/PostService.php:556
 msgid "Announcements are turned off for this community."
 msgstr "Os comunicados estão desativados nesta comunidade."
 
-#: includes/Feed/PostService.php:576
+#: includes/Feed/PostService.php:579
 msgid "You do not have permission to create this announcement."
 msgstr "Você não tem permissão para criar este anúncio."
 
-#: includes/Feed/PostService.php:587
+#: includes/Feed/PostService.php:590
 msgid "This space is archived and no longer accepts new posts."
 msgstr "Este espaço está arquivado e não aceita mais novos posts."
 
-#: includes/Feed/PostService.php:596
+#: includes/Feed/PostService.php:599
 msgid "Your account is suspended and cannot create posts."
 msgstr "Sua conta está suspensa e não pode criar posts."
 
-#: includes/Feed/PostService.php:775
+#: includes/Feed/PostService.php:778
 msgid "Only a site admin or a space owner or moderator can make a post members-only."
 msgstr "Somente um administrador do site, o proprietário do espaço ou um moderador pode tornar um post exclusivo para membros."
 
-#: includes/Feed/PostService.php:831
+#: includes/Feed/PostService.php:834
 msgid "Your post could not be saved. Try again."
 msgstr "Não foi possível salvar seu post. Tente novamente."
 
-#: includes/Feed/PostService.php:1170
+#: includes/Feed/PostService.php:1173
 msgid "One or more attachments could not be found."
 msgstr "Um ou mais anexos não foram encontrados."
 
-#: includes/Feed/PostService.php:1178
+#: includes/Feed/PostService.php:1181
 msgid "You can only attach media you uploaded."
 msgstr "Você só pode anexar mídia que você enviou."
 
-#: includes/Feed/PostService.php:1914
+#: includes/Feed/PostService.php:1917
 msgid "Log in to view"
 msgstr "Faça login para ver"
 
-#: includes/Feed/PostService.php:2124 includes/Feed/PostService.php:2141
-#: includes/Feed/PostService.php:2162
+#: includes/Feed/PostService.php:2127 includes/Feed/PostService.php:2144
+#: includes/Feed/PostService.php:2165
 msgid "You do not have permission to view this post."
 msgstr "Você não tem permissão para visualizar este post."
 
-#: includes/Feed/PostService.php:2432
+#: includes/Feed/PostService.php:2435
 msgid "Your account is suspended and cannot edit posts."
 msgstr "Sua conta está suspensa e não pode editar posts."
 
-#: includes/Feed/PostService.php:2491
+#: includes/Feed/PostService.php:2494
 msgid "The time window for editing this post has passed."
 msgstr "O período de tempo para editar este post expirou."
 
-#: includes/Feed/PostService.php:2620
+#: includes/Feed/PostService.php:2626
 msgid "Only a scheduled post can be rescheduled."
 msgstr "Só é possível reagendar um post agendado."
 
-#: includes/Feed/PostService.php:2631 includes/Feed/PostService.php:5758
+#: includes/Feed/PostService.php:2637 includes/Feed/PostService.php:5764
 msgid "That is not a valid date and time."
 msgstr "Data e hora inválidas."
 
-#: includes/Feed/PostService.php:2756
+#: includes/Feed/PostService.php:2762
 msgid "Only a site admin or a space owner or moderator can change members-only on a post."
 msgstr "Somente um administrador do site, o proprietário do espaço ou um moderador pode alterar a opção exclusiva para membros em um post."
 
-#: includes/Feed/PostService.php:2923
+#: includes/Feed/PostService.php:2929
 msgid "The post could not be deleted. Try again."
 msgstr "Não foi possível excluir o post. Tente novamente."
 
-#: includes/Feed/PostService.php:4466
+#: includes/Feed/PostService.php:4472
 msgid "Posts in a space cannot be pinned. Use an announcement to feature a post."
 msgstr "Posts em um espaço não podem ser fixados. Use um comunicado para destacar um post."
 
-#: includes/Feed/PostService.php:4476 includes/Feed/PostService.php:4603
-#: includes/Feed/PostService.php:5560
+#: includes/Feed/PostService.php:4482 includes/Feed/PostService.php:4609
+#: includes/Feed/PostService.php:5566
 msgid "You are not the owner of this post."
 msgstr "Você não é o proprietário deste post."
 
-#: includes/Feed/PostService.php:4482
+#: includes/Feed/PostService.php:4488
 msgid "Only a published post can be pinned."
 msgstr "Somente posts publicados podem ser fixados."
 
 #. translators: %d: the maximum number of pinned posts allowed in this scope.
-#: includes/Feed/PostService.php:4529
+#: includes/Feed/PostService.php:4535
 #, php-format
 msgid "You have reached the maximum of %d pinned post."
 msgid_plural "You have reached the maximum of %d pinned posts."
 msgstr[0] "Você atingiu o máximo de %d post fixado."
 msgstr[1] "Você atingiu o máximo de %d posts fixados."
 
-#: includes/Feed/PostService.php:5645
+#: includes/Feed/PostService.php:5651
 msgid "You do not have permission to moderate this post."
 msgstr "Você não tem permissão para moderar este post."
 
-#: includes/Feed/PostService.php:5725
+#: includes/Feed/PostService.php:5731
 msgid "That poll end time is not a valid date and time."
 msgstr "Esse horário de término da enquete não é uma data e hora válidas."
 
-#: includes/Feed/PostService.php:5761
+#: includes/Feed/PostService.php:5767
 msgid "Choose a publish time in the future."
 msgstr "Escolha um horário de publicação no futuro."
 
-#: includes/Feed/PostService.php:5767
+#: includes/Feed/PostService.php:5773
 msgid "The announcement must end after it is published."
 msgstr "O anúncio deve terminar depois de publicado."
 
-#: includes/Feed/PostService.php:6489
+#: includes/Feed/PostService.php:6495
 msgid "The link redirected somewhere we will not follow."
 msgstr "O link redirecionou para um endereço que não seguiremos."
 
-#: includes/Feed/PostService.php:6496
+#: includes/Feed/PostService.php:6502
 msgid "The link redirected too many times."
 msgstr "O link redirecionou muitas vezes."
 
@@ -16105,19 +16105,19 @@ msgstr "Você já compartilhou este post."
 msgid "Posting from your network is not allowed."
 msgstr "Postagem de sua rede não é permitida."
 
-#: includes/Feed/SinglePostMeta.php:65 includes/Feed/SinglePostMeta.php:102
+#: includes/Feed/SinglePostMeta.php:65 includes/Feed/SinglePostMeta.php:104
 #: templates/feed/single-post.php:101 templates/partials/explore-card.php:209
 msgid "Community member"
 msgstr "Membro da comunidade"
 
 #. translators: %s: post author display name
-#: includes/Feed/SinglePostMeta.php:107
+#: includes/Feed/SinglePostMeta.php:109
 #, php-format
 msgid "Post by %s"
 msgstr "Post por %s"
 
 #. translators: 1: author display name, 2: post excerpt
-#: includes/Feed/SinglePostMeta.php:112
+#: includes/Feed/SinglePostMeta.php:114
 #, php-format
 msgid "%1$s: \"%2$s\""
 msgstr "%1$s: \"%2$s\""
@@ -16707,55 +16707,55 @@ msgstr "Você não tem permissão para suspender membros."
 msgid "You do not have permission to lift suspensions."
 msgstr "Você não tem permissão para levantar suspensões."
 
-#: includes/Moderation/ModerationController.php:938
+#: includes/Moderation/ModerationController.php:943
 msgid "You can only view the log of a space you moderate."
 msgstr "Você só pode ver o registro de um espaço que modera."
 
-#: includes/Moderation/ModerationController.php:1143
+#: includes/Moderation/ModerationController.php:1148
 msgid "You can only view the reports of a space you moderate."
 msgstr "Você só pode ver as denúncias de um espaço que modera."
 
-#: includes/Moderation/ModerationController.php:1198
-#: includes/Moderation/ModerationController.php:1226
+#: includes/Moderation/ModerationController.php:1203
+#: includes/Moderation/ModerationController.php:1231
 msgid "This post is not awaiting approval."
 msgstr "Este post não está aguardando aprovação."
 
-#: includes/Moderation/ModerationController.php:1253
+#: includes/Moderation/ModerationController.php:1258
 msgid "You cannot moderate this post."
 msgstr "Você não pode moderar este post."
 
-#: includes/Moderation/ModerationController.php:1278
+#: includes/Moderation/ModerationController.php:1283
 msgid "You cannot moderate this report."
 msgstr "Você não pode moderar esta denúncia."
 
-#: includes/Moderation/ModerationController.php:1448
+#: includes/Moderation/ModerationController.php:1453
 msgid "content_warning_type must be one of: nsfw, spoilers, violence, language."
 msgstr "content_warning_type deve ser um de: nsfw, spoilers, violence, language."
 
-#: includes/Moderation/ModerationController.php:1462
+#: includes/Moderation/ModerationController.php:1467
 msgid "Failed to update content warning."
 msgstr "Falha ao atualizar o aviso de conteúdo."
 
-#: includes/Moderation/ModerationController.php:1593
+#: includes/Moderation/ModerationController.php:1609
 msgid "You do not have permission to view the moderation queue."
 msgstr "Você não tem permissão para visualizar a fila de moderação."
 
-#: includes/Moderation/ModerationController.php:1621
+#: includes/Moderation/ModerationController.php:1637
 msgid "You must be a space owner or moderator."
 msgstr "Você deve ser um proprietário ou moderador de espaço."
 
-#: includes/Moderation/ModerationController.php:1666
+#: includes/Moderation/ModerationController.php:1682
 msgid "You cannot warn this member."
 msgstr "Você não pode advertir este membro."
 
-#: includes/Moderation/ModerationController.php:1698
-#: includes/Moderation/ModerationController.php:1732
+#: includes/Moderation/ModerationController.php:1714
+#: includes/Moderation/ModerationController.php:1748
 #: includes/Moderation/ModerationService.php:4509
 #: includes/Moderation/ModerationService.php:4861
 msgid "Invalid user ID."
 msgstr "ID de usuário inválido."
 
-#: includes/Moderation/ModerationController.php:2105
+#: includes/Moderation/ModerationController.php:2121
 msgid "No active ban was found to lift for this member."
 msgstr "Nenhuma proibição ativa foi encontrada para ser levantada para este membro."
 
@@ -17328,7 +17328,7 @@ msgstr "Parar de receber e-mails como este"
 msgid "© %1$s %2$s. All rights reserved."
 msgstr "© %1$s %2$s. Todos os direitos reservados."
 
-#: includes/Notifications/EmailSender.php:962
+#: includes/Notifications/EmailSender.php:964
 #: includes/Notifications/NotificationMessageService.php:1190
 #: includes/Notifications/NotificationMessageService.php:1208
 #: includes/Notifications/NotificationMessageService.php:1317
@@ -19448,75 +19448,75 @@ msgstr "Você não pode mais participar deste espaço."
 msgid "The \"page\" parameter is no longer supported on this route. Use \"per_page\" with the \"cursor\" from a prior response's next_cursor."
 msgstr "O parâmetro \"page\" não é mais compatível com esta rota. Use \"per_page\" com o \"cursor\" do next_cursor de uma resposta anterior."
 
-#: includes/Search/SearchController.php:83
+#: includes/Search/SearchController.php:82
 msgid "Pro: filter members to an active subscription tier slug."
 msgstr "Pro: filtrar membros para um slug de nível de assinatura ativo."
 
-#: includes/Search/SearchController.php:96
+#: includes/Search/SearchController.php:95
 msgid "Restrict results to one space. On a member search (Pro) this means active members of the space; on any other type it means content posted in it."
 msgstr "Restringe os resultados a um espaço. Em uma busca de membros (Pro), isso significa membros ativos do espaço; em qualquer outro tipo, significa conteúdo publicado nele."
 
-#: includes/Search/SearchController.php:102
+#: includes/Search/SearchController.php:101
 msgid "Pro: filter members assigned this label slug."
 msgstr "Pro: filtrar membros atribuídos a este slug de rótulo."
 
-#: includes/Search/SearchController.php:108
+#: includes/Search/SearchController.php:107
 msgid "Pro: filter members whose registration date is on or after this ISO date (Y-m-d)."
 msgstr "Pro: filtrar membros cuja data de registro é em ou após esta data ISO (Y-m-d)."
 
-#: includes/Search/SearchController.php:114
+#: includes/Search/SearchController.php:113
 msgid "Pro: filter members active within the last N days (1-365)."
 msgstr "Pro: filtrar membros ativos nos últimos N dias (1-365)."
 
-#: includes/Search/SearchController.php:120
+#: includes/Search/SearchController.php:119
 msgid "Only results updated within this window."
 msgstr "Somente resultados atualizados neste período."
 
-#: includes/Search/SearchController.php:128
+#: includes/Search/SearchController.php:127
 msgid "Order results by relevance or by most recent."
 msgstr "Ordenar resultados por relevância ou pelos mais recentes."
 
-#: includes/Search/SearchController.php:161
+#: includes/Search/SearchController.php:160
 msgid "Filter members by name or username (partial match)."
 msgstr "Filtrar membros por nome ou nome de usuário (correspondência parcial)."
 
-#: includes/Search/SearchController.php:173
+#: includes/Search/SearchController.php:172
 msgid "Alias of `search`: filter members by name or username (partial match)."
 msgstr "Alias de `search`: filtra membros pelo nome ou nome de usuário (correspondência parcial)."
 
-#: includes/Search/SearchController.php:180
+#: includes/Search/SearchController.php:179
 msgid "Filter members by location (partial match)."
 msgstr "Filtrar membros por localização (correspondência parcial)."
 
-#: includes/Search/SearchController.php:187
+#: includes/Search/SearchController.php:186
 msgid "Filter members by skills (partial match)."
 msgstr "Filtrar membros por habilidades (correspondência parcial)."
 
-#: includes/Search/SearchController.php:194
+#: includes/Search/SearchController.php:193
 msgid "Return only members of this space ID."
 msgstr "Retornar apenas membros deste ID de espaço."
 
-#: includes/Search/SearchController.php:200
+#: includes/Search/SearchController.php:199
 msgid "connections = only viewer's accepted connections; everyone = all members (default)."
 msgstr "connections = apenas conexões aceitas do visualizador; everyone = todos os membros (padrão)."
 
-#: includes/Search/SearchController.php:206
+#: includes/Search/SearchController.php:205
 msgid "When true, return only members active in the last 5 minutes."
 msgstr "Quando verdadeiro, retornar apenas membros ativos nos últimos 5 minutos."
 
-#: includes/Search/SearchController.php:212
+#: includes/Search/SearchController.php:211
 msgid "Sort order: newest, alphabetical, most_active, or online."
 msgstr "Ordem de classificação: newest, alphabetical, most_active ou online."
 
-#: includes/Search/SearchController.php:232
+#: includes/Search/SearchController.php:231
 msgid "Partial query for as-you-type suggestions."
 msgstr "Consulta parcial para sugestões conforme você digita."
 
-#: includes/Search/SearchController.php:238
+#: includes/Search/SearchController.php:237
 msgid "Max suggestions per type group."
 msgstr "Máximo de sugestões por grupo de tipo."
 
-#: includes/Search/SearchController.php:297
+#: includes/Search/SearchController.php:296
 msgid "The q parameter is required."
 msgstr "O parâmetro q é obrigatório."
 
@@ -20350,7 +20350,7 @@ msgid "You are banned from this space."
 msgstr "Você foi banido deste espaço."
 
 #: includes/Spaces/SpaceMemberService.php:391
-#: includes/Spaces/SpaceMemberService.php:3219
+#: includes/Spaces/SpaceMemberService.php:3237
 msgid "You cannot join this space."
 msgstr "Você não pode participar deste espaço."
 
@@ -25612,12 +25612,12 @@ msgstr "Digite o @nome de usuário ou o e-mail de um membro para convidá-lo a e
 msgid "@handle or email address"
 msgstr "@nome de usuário ou e-mail"
 
-#: templates/parts/space-join-action.php:76
-#: templates/parts/space-join-action.php:88
+#: templates/parts/space-join-action.php:77
+#: templates/parts/space-join-action.php:89
 msgid "Joined: click to leave"
 msgstr "Participando: clique para sair"
 
-#: templates/parts/space-join-action.php:99
+#: templates/parts/space-join-action.php:100
 msgid "Request pending: click to cancel"
 msgstr "Solicitação pendente: clique para cancelar"
 
@@ -25636,7 +25636,7 @@ msgstr "Só os membros deste espaço podem ver quem mais está nele. Entre no es
 msgid "Back to space"
 msgstr "Voltar ao espaço"
 
-#: templates/parts/space-members-body.php:297 templates/search/results.php:848
+#: templates/parts/space-members-body.php:297 templates/search/results.php:877
 msgid "Reset"
 msgstr "Redefinir"
 
@@ -26493,103 +26493,115 @@ msgstr "Listagens"
 msgid "Search results for %s"
 msgstr "Resultados de busca para %s"
 
-#: templates/search/results.php:664
+#: templates/search/results.php:675
 msgid "Refine search"
 msgstr "Refinar busca"
 
-#: templates/search/results.php:672 templates/search/results.php:837
+#. translators: %d: number of filters currently applied.
+#: templates/search/results.php:684
+#, php-format
+msgid "Refine · %d active"
+msgid_plural "Refine · %d active"
+msgstr[0] "Refinar · %d ativo"
+msgstr[1] "Refinar · %d ativos"
+
+#: templates/search/results.php:687
+msgid "Refine"
+msgstr "Refinar"
+
+#: templates/search/results.php:701 templates/search/results.php:866
 msgid "Any time"
 msgstr "Qualquer hora"
 
-#: templates/search/results.php:673
+#: templates/search/results.php:702
 msgid "Past week"
 msgstr "Semana passada"
 
-#: templates/search/results.php:674
+#: templates/search/results.php:703
 msgid "Past month"
 msgstr "Mês passado"
 
-#: templates/search/results.php:675
+#: templates/search/results.php:704
 msgid "Past year"
 msgstr "Ano passado"
 
-#: templates/search/results.php:706
+#: templates/search/results.php:735
 msgid "Sort by"
 msgstr "Ordenar por"
 
-#: templates/search/results.php:710
+#: templates/search/results.php:739
 msgid "Most relevant"
 msgstr "Mais relevante"
 
-#: templates/search/results.php:711
+#: templates/search/results.php:740
 msgid "Most recent"
 msgstr "Mais recente"
 
-#: templates/search/results.php:756
+#: templates/search/results.php:785
 msgid "Advanced member filters"
 msgstr "Filtros avançados de membros"
 
-#: templates/search/results.php:766
+#: templates/search/results.php:795
 msgid "Membership plan"
 msgstr "Plano de associação"
 
-#: templates/search/results.php:768
+#: templates/search/results.php:797
 msgid "Any plan"
 msgstr "Qualquer plano"
 
-#: templates/search/results.php:787
+#: templates/search/results.php:816
 msgid "Member of space"
 msgstr "Membro do espaço"
 
-#: templates/search/results.php:789
+#: templates/search/results.php:818
 msgid "Any space"
 msgstr "Qualquer espaço"
 
-#: templates/search/results.php:808
+#: templates/search/results.php:837
 msgid "Member label"
 msgstr "Rótulo de membro"
 
-#: templates/search/results.php:810
+#: templates/search/results.php:839
 msgid "Any label"
 msgstr "Qualquer rótulo"
 
-#: templates/search/results.php:828
+#: templates/search/results.php:857
 msgid "Joined on or after"
 msgstr "Participou em ou após"
 
-#: templates/search/results.php:834
+#: templates/search/results.php:863
 msgid "Active within (days)"
 msgstr "Ativo dentro de (dias)"
 
-#: templates/search/results.php:844
+#: templates/search/results.php:873
 msgid "Apply filters"
 msgstr "Aplicar filtros"
 
-#: templates/search/results.php:868
+#: templates/search/results.php:897
 msgid "Saved searches"
 msgstr "Buscas salvas"
 
-#: templates/search/results.php:873
+#: templates/search/results.php:902
 msgid "Name this search"
 msgstr "Nomear esta busca"
 
-#: templates/search/results.php:876
+#: templates/search/results.php:905
 msgid "Name this search…"
 msgstr "Nomear esta busca…"
 
-#: templates/search/results.php:883
+#: templates/search/results.php:912
 msgid "Save current"
 msgstr "Salvar atual"
 
-#: templates/search/results.php:900
+#: templates/search/results.php:929
 msgid "Delete saved search"
 msgstr "Excluir busca salva"
 
-#: templates/search/results.php:909
+#: templates/search/results.php:938
 msgid "No saved searches yet."
 msgstr "Nenhuma busca salva ainda."
 
-#: templates/search/results.php:928
+#: templates/search/results.php:957
 msgid "Related searches"
 msgstr "Buscas relacionadas"
 

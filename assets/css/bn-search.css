@@ -433,9 +433,6 @@
 /* ── Aside (date / sort / related filters) ─────────────────────────────── */
 
 .bn-search-aside {
-	display: flex;
-	flex-direction: column;
-	gap: var(--bn-s3);
 	min-width: 0;
 }
 
@@ -514,6 +511,9 @@
 
 	.bn-search-aside {
 		order: -1;
+	}
+
+	.bn-search-aside .bn-refine__panel {
 		flex-direction: row;
 		flex-wrap: wrap;
 	}
@@ -546,8 +546,14 @@
 		padding: var(--bn-s3);
 	}
 
-	.bn-search-aside {
+	.bn-search-aside .bn-refine__panel {
 		flex-direction: column;
+	}
+
+	/* The 1024 rule's 240px flex-basis is a width in a row; in this column it
+	   became a 240px minimum height, so short cards showed blank space. */
+	.bn-search-aside__card {
+		flex: 0 0 auto;
 	}
 }
 

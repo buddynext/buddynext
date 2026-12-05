@@ -5764,3 +5764,79 @@ body.bn-modal-open {
 		--bn-feed-block-pad: var(--bn-s3);
 	}
 }
+
+
+/* Refine disclosure - the shared phone filter pattern (first user: search).
+   Markup: <details class="bn-refine"><summary class="bn-refine__toggle">label +
+   .bn-refine__chevron</summary><div class="bn-refine__panel">filters</div></details>.
+   Under 640px the panel collapses behind the toggle; from 641px up the toggle is
+   hidden and the panel is always shown. One set of markup, no JS: <details> works
+   without it. */
+.bn-refine__panel {
+	display: flex;
+	flex-direction: column;
+	gap: var(--bn-s3);
+	min-width: 0;
+}
+
+.bn-refine__toggle {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--bn-s2);
+	min-block-size: var(--bn-tap, 40px);
+	padding-block: var(--bn-s2);
+	padding-inline: var(--bn-s4);
+	border: 1px solid var(--bn-line-control);
+	border-radius: var(--bn-r-md);
+	background: var(--bn-surface);
+	color: var(--bn-ink);
+	font-size: var(--bn-text-sm);
+	font-weight: var(--bn-fw-medium);
+	cursor: pointer;
+	list-style: none;
+}
+
+.bn-refine__toggle::-webkit-details-marker {
+	display: none;
+}
+
+.bn-refine__toggle:focus-visible {
+	outline: 2px solid transparent;
+	outline-offset: 2px;
+	box-shadow: var(--bn-ring);
+}
+
+.bn-refine__chevron {
+	display: inline-flex;
+	transition: transform 0.15s;
+}
+
+.bn-refine[open] > .bn-refine__toggle .bn-refine__chevron {
+	transform: rotate(180deg);
+}
+
+.bn-refine[open] > .bn-refine__toggle {
+	margin-block-end: var(--bn-s3);
+}
+
+/* 641px and up: no toggle, panel always shown. Needs ::details-content to
+   override the closed state; a browser without it keeps the working toggle. */
+@supports selector(::details-content) {
+	@media (min-width: 641px) {
+		.bn-refine__toggle {
+			display: none;
+		}
+
+		.bn-refine::details-content {
+			content-visibility: visible;
+			display: block;
+		}
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.bn-refine__chevron {
+		transition: none;
+	}
+}
