@@ -109,6 +109,7 @@ Search follows who is searching, a member's email address is never shown as a na
 * Improve  - An audio file in the composer shows its name, its length and a small player.
 * Improve  - A new poll card shows no 0% bars or 0 votes: it reads Be the first to vote until someone votes.
 * Improve  - A video or audio upload from the MediaVerse library plays in its feed card, a 16:9 picture or a play button with a progress bar and the length, one clip at a time, and it follows MediaVerse's download setting.
+* Improve  - Audio and video in a post use the same play-in-place card as a MediaVerse upload, with the title opening the lightbox, and a clip you have no file for no longer shows a dead play tile.
 * Improve  - Load more on the feed prefetches the next page, so the click is near instant.
 * Improve  - All ten shipped languages are fully translated, and each core term uses one word throughout.
 * Improve  - A signed-in member who opens a Log in link goes to the page the link points to, and a specific return page wins over the After login and After onboarding settings.
