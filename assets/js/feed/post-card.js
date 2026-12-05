@@ -721,6 +721,9 @@ function paintReactionGlyph( parent, meta, size ) {
 		img.alt    = meta.label || '';
 		img.width  = size;
 		img.height = size;
+		if ( meta.animated_url ) {
+			img.setAttribute( 'data-animated-src', meta.animated_url );
+		}
 		parent.appendChild( img );
 		return;
 	}
@@ -818,6 +821,139 @@ function bnBurst( el ) {
 	el.setAttribute( 'data-bn-burst', '1' );
 	setTimeout( () => el.removeAttribute( 'data-bn-burst' ), 650 );
 }
+
+/**
+ * The animated file for the face of a hover target, or null: the viewer's own reaction button (its reacted mark is a
+ * background, so the file is read from the card's picker by matching the still), a reaction count pill, a comment's
+ * reaction button. `ref` is the element the animation is laid over.
+ *
+ * @param {Element} host The hovered or focused target.
+ * @return {{ref: Element, url: string}|null} The face, or null when there is no animated file.
+ */
+function bnLiveFace( host ) {
+	if ( host.matches( '.bn-post-card__action-btn--react' ) ) {
+		const ref = host.querySelector( '.bn-post-card__react-icon--reacted' );
+		const bg  = ref ? /url\("?([^")]+)"?\)/.exec( getComputedStyle( ref ).backgroundImage ) : null;
+		const card = host.closest( '.bn-post-card' );
+		if ( ! bg || ! card ) {
+			return null;
+		}
+		const abs  = ( u ) => new URL( u, location.href ).href;
+		const pick = Array.from( card.querySelectorAll( '.bn-post-card__emoji-picker img[data-animated-src]' ) )
+			.find( ( i ) => abs( i.dataset.stillSrc || i.getAttribute( 'src' ) || '' ) === abs( bg[ 1 ] ) );
+		return pick ? { ref, url: pick.getAttribute( 'data-animated-src' ) } : null;
+	}
+	const img = host.querySelector( 'img[data-animated-src]' );
+	return img ? { ref: img, url: img.getAttribute( 'data-animated-src' ) } : null;
+}
+
+const bnLiveLoaded = new Set();
+let bnLive = null;
+
+/**
+ * Back to the still: the animation is an overlay on top of it, so removing the overlay is the whole job.
+ */
+function bnLiveStop() {
+	if ( bnLive && bnLive.overlay ) {
+		bnLive.overlay.remove();
+	}
+	bnLive = null;
+}
+
+/**
+ * Play a face's animation while it is pointed at. Same file, filter and fade-over-still as the pickers: the file
+ * runs behind for a moment, then fades in. Nothing is fetched until the first hover, the address is then reused,
+ * and the overlay takes no room, so the button or pill never changes size. A failed file leaves the still.
+ *
+ * @param {Element} host The hovered or focused target.
+ */
+function bnLiveStart( host ) {
+	if ( bnLive && bnLive.host === host ) {
+		return;
+	}
+	bnLiveStop();
+	const face = bnLiveFace( host );
+	if ( ! face || ! face.url ) {
+		return;
+	}
+	const live = { host, overlay: null };
+	bnLive = live;
+	const attach = () => {
+		if ( bnLive !== live || ! face.ref.isConnected ) {
+			return;
+		}
+		const isImg = face.ref.matches( 'img' );
+		const o     = new Image();
+		o.className = 'bn-emoji-live';
+		o.alt       = '';
+		o.setAttribute( 'aria-hidden', 'true' );
+		o.style.left    = isImg ? face.ref.offsetLeft + 'px' : '0';
+		o.style.top     = isImg ? face.ref.offsetTop + 'px' : '0';
+		o.style.width   = isImg ? face.ref.offsetWidth + 'px' : '100%';
+		o.style.height  = isImg ? face.ref.offsetHeight + 'px' : '100%';
+		o.style.opacity = '0';
+		o.onerror       = () => o.remove();
+		o.src           = face.url;
+		( isImg ? face.ref.parentElement : face.ref ).appendChild( o );
+		live.overlay = o;
+		setTimeout( () => {
+			if ( o.isConnected ) {
+				o.style.transition = 'opacity 140ms linear';
+				o.style.opacity    = '1';
+			}
+		}, 280 );
+	};
+	if ( bnLiveLoaded.has( face.url ) ) {
+		attach();
+		return;
+	}
+	const probe  = new Image();
+	probe.onload = () => {
+		bnLiveLoaded.add( face.url );
+		attach();
+	};
+	probe.src = face.url;
+}
+
+/**
+ * Pointer or keyboard focus reached something: start its animation when it is one of the faces. Never on touch,
+ * never for reduced motion, and never able to break the click.
+ *
+ * @param {Event}   e     pointerover or focusin.
+ * @param {boolean} focus True for focusin.
+ */
+function bnLiveOn( e, focus ) {
+	try {
+		const t = e.target;
+		if ( ! ( t instanceof Element ) || 'touch' === e.pointerType || bnReducedMotion() || ! window.matchMedia( '(hover: hover)' ).matches ) {
+			return;
+		}
+		let host = t.closest( '.bn-post-card__summary-chip--reaction, .bn-post-card__action-btn--react, .bn-comment__like-btn' );
+		if ( focus ) {
+			// The count pills sit in one button: keyboard focus plays the leading pill.
+			const trigger = ! host && t.closest( '.bn-post-card__reactors-trigger' );
+			host = host || ( trigger && trigger.querySelector( '.bn-post-card__summary-chip--reaction' ) );
+			if ( ! t.matches( ':focus-visible' ) ) {
+				return;
+			}
+		}
+		if ( host ) {
+			bnLiveStart( host );
+		}
+	} catch ( _e ) {
+		// A still is always a safe answer.
+	}
+}
+
+document.addEventListener( 'pointerover', ( e ) => bnLiveOn( e, false ) );
+document.addEventListener( 'focusin', ( e ) => bnLiveOn( e, true ) );
+[ 'pointerout', 'focusout' ].forEach( ( type ) => {
+	document.addEventListener( type, ( e ) => {
+		if ( bnLive && ! ( e.relatedTarget instanceof Node && bnLive.host.contains( e.relatedTarget ) ) ) {
+			bnLiveStop();
+		}
+	} );
+} );
 
 const bnPickerTimers = new WeakMap();
 
