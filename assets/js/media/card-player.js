@@ -30,7 +30,7 @@
 
 	function paint( card ) {
 		var p = parts( card ), m = p.media;
-		if ( ! m ) { return; }
+		if ( ! m || card.classList.contains( 'is-failed' ) ) { return; }
 		var total = isFinite( m.duration ) && m.duration > 0 ? m.duration : 0;
 		if ( p.seek && total ) { p.seek.value = String( ( m.currentTime / total ) * 100 ); }
 		// A tile draws its thin progress line from this.
@@ -57,6 +57,16 @@
 		card.setAttribute( 'data-failed', '1' );
 		card.classList.remove( 'is-playing', 'is-started' );
 		if ( p.media ) { p.media.removeAttribute( 'controls' ); }
+		label( p, false );
+		// A card with a media page opens it; a bubble or tile with none says so in place.
+		var href = p.play && p.play.getAttribute( 'href' );
+		if ( href ) {
+			window.location.assign( href );
+		} else if ( p.time ) {
+			card.classList.add( 'is-failed' );
+			if ( p.seek ) { p.seek.disabled = true; }
+			p.time.textContent = p.time.getAttribute( 'data-error' ) || '';
+		}
 	}
 
 	document.addEventListener( 'click', function ( e ) {

@@ -521,6 +521,7 @@ function buildAudioRow( media ) {
 	const time = document.createElement( 'span' );
 	time.className = 'bn-media-card__time';
 	time.setAttribute( 'data-length', label );
+	time.setAttribute( 'data-error', t( 'cannotPlay', 'Can\'t play this' ) );
 	time.textContent = label;
 	row.appendChild( time );
 	return row;

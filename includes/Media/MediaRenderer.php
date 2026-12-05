@@ -329,7 +329,7 @@ class MediaRenderer {
 				. self::play_button( 'audio', $audio_name )
 				. '<button type="button" class="bn-media-tile__audio-open bn-media-tile__audio-title">' . esc_html( '' !== $audio_name ? $audio_name : __( 'Audio', 'buddynext' ) ) . '</button>'
 				. '<audio class="bn-media-card__media" preload="none"' . ( $no_download ? ' controlsList="nodownload"' : '' ) . ' src="' . $full . '"></audio>'
-				. '<span class="bn-media-card__time" data-length="' . esc_attr( $length ) . '">' . esc_html( $length ) . '</span>'
+				. '<span class="bn-media-card__time" data-length="' . esc_attr( $length ) . '" data-error="' . esc_attr__( 'Can\'t play this', 'buddynext' ) . '">' . esc_html( $length ) . '</span>'
 				. '<span class="bn-media-tile__line" aria-hidden="true"></span>'
 				. '</div>';
 		}
@@ -454,7 +454,7 @@ class MediaRenderer {
 			. self::play_button( 'audio' )
 			. '<audio class="bn-media-card__media" preload="none"' . ( $nodl ? ' controlsList="nodownload"' : '' ) . ' src="' . esc_url( $src ) . '"></audio>'
 			. '<input class="bn-media-card__seek" type="range" min="0" max="100" step="0.1" value="0" disabled aria-label="' . esc_attr__( 'Seek', 'buddynext' ) . '">'
-			. '<span class="bn-media-card__time" data-length="' . esc_attr( $label ) . '">' . esc_html( $label ) . '</span>'
+			. '<span class="bn-media-card__time" data-length="' . esc_attr( $label ) . '" data-error="' . esc_attr__( 'Can\'t play this', 'buddynext' ) . '">' . esc_html( $label ) . '</span>'
 			. '<noscript><audio class="bn-dm-msg__audio" controls' . ( $nodl ? ' controlsList="nodownload"' : '' ) . ' preload="none" src="' . esc_url( $src ) . '"></audio></noscript>'
 			. '</div>';
 	}
@@ -543,7 +543,7 @@ class MediaRenderer {
 					. '<div class="bn-media-card__stage">' . $media . '</div>'
 					. '<div class="bn-media-card__slot">' . $control . '</div>'
 					. '<div class="bn-post-card__bridge-content">' . $kicker . $heading
-					. ( '' !== $length ? '<span class="bn-media-card__time" data-length="' . esc_attr( $length ) . '">' . esc_html( $length ) . '</span>' : '' )
+					. ( '' !== $length ? '<span class="bn-media-card__time" data-length="' . esc_attr( $length ) . '" data-error="' . esc_attr__( 'Can\'t play this', 'buddynext' ) . '">' . esc_html( $length ) . '</span>' : '' )
 					. '</div></div>';
 			}
 
@@ -564,7 +564,7 @@ class MediaRenderer {
 			. '<audio class="bn-media-card__media" preload="none"' . $nodl_att . ' src="' . esc_url( $src ) . '"></audio>'
 			/* translators: %s: the title of an audio clip. */
 			. '<input class="bn-media-card__seek" type="range" min="0" max="100" step="0.1" value="0" disabled aria-label="' . esc_attr( sprintf( __( 'Seek: %s', 'buddynext' ), $title ) ) . '">'
-			. '<span class="bn-media-card__time" data-length="' . esc_attr( $length ) . '">' . esc_html( $length ) . '</span>'
+			. '<span class="bn-media-card__time" data-length="' . esc_attr( $length ) . '" data-error="' . esc_attr__( 'Can\'t play this', 'buddynext' ) . '">' . esc_html( $length ) . '</span>'
 			. '</div></div></div>';
 	}
 }

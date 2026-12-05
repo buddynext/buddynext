@@ -1005,8 +1005,10 @@ textarea.bn-lightbox__field-input { min-block-size: 72px; }
 }
 .bn-media-card--row > .bn-media-card__stage { display: none; grid-column: 1 / -1; margin-block-end: var( --bn-s3 ); border-radius: var( --bn-feed-pic-radius ); overflow: hidden; }
 .bn-media-card--row.is-started > .bn-media-card__stage { display: flex; }
-/* Once the stage is open the native controls play and pause; the row's button steps aside but keeps its box, so nothing shifts. */
-.bn-media-card--row.is-started .bn-media-card__slot .bn-media-card__play { display: inline-flex; visibility: hidden; }
+/* Once the stage is open its native controls play and pause, so the row drops its own button and picture slot and
+   keeps only the kicker, title and length: one set of controls. */
+.bn-media-card--video.bn-media-card--row.is-started { grid-template-columns: minmax( 0, 1fr ); }
+.bn-media-card--row.is-started > .bn-media-card__slot { display: none; }
 .bn-media-card--row .bn-media-card__time { display: block; margin-block-start: var( --bn-s1 ); }
 
 @media ( max-width: 640px ) {
@@ -1033,3 +1035,5 @@ textarea.bn-lightbox__field-input { min-block-size: 72px; }
 .bn-dm-audio .bn-media-card__icon { inline-size: 16px; block-size: 16px; }
 .bn-dm-audio .bn-media-card__media { display: none; }
 .bn-dm-audio .bn-media-card__seek { z-index: auto; }
+.bn-media-card.is-failed .bn-media-card__time,
+[data-bn-media-card].is-failed .bn-media-card__time { color: var( --bn-danger-text, var( --bn-ink-2 ) ); font-weight: 600; }

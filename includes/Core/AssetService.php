@@ -1789,6 +1789,7 @@ class AssetService {
 					'playAudio'                 => __( 'Play audio', 'buddynext' ),
 					'pauseAudio'                => __( 'Pause', 'buddynext' ),
 					'seek'                      => __( 'Seek', 'buddynext' ),
+					'cannotPlay'                => __( 'Can\'t play this', 'buddynext' ),
 					// DM attachment upload failed (too large, disallowed type, quota).
 					// Fallback only — the server's own reason is preferred when present.
 					'attachmentUploadFailed'    => __( 'Could not attach that file. Try a different one.', 'buddynext' ),
