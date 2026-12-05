@@ -3136,7 +3136,11 @@ class SpaceMemberService {
 		if ( 'invite' === $method ) {
 			return 'none';
 		}
-		return 'direct' === $method ? 'join' : 'request';
+		// An open Space that asks owners to approve joins takes a request, as the join route does.
+		if ( 'direct' === $method && ! buddynext_get_space_field( (int) ( $space['id'] ?? 0 ), 'require_join_approval' ) ) {
+			return 'join';
+		}
+		return 'request';
 	}
 
 	/**

@@ -1918,25 +1918,10 @@ a.bn-post-card__bridge-title:hover { color: var(--bn-accent-text); }
 	border-color: var(--bn-border);
 }
 
-/* Inset surfaces (chips, previews, bridge cards, content-warning overlay). */
+/* Inset surfaces (chips, content-warning overlay). The attached boxes follow the --bn-feed-block-* dark tokens. */
 [data-bn-theme="dark"] .bn-post-card__summary-chip,
 [data-theme="dark"] .bn-post-card__summary-chip,
 [data-bx-mode="dark"] .bn-post-card__summary-chip,
-[data-bn-theme="dark"] .bn-feed-block,
-[data-theme="dark"] .bn-feed-block,
-[data-bx-mode="dark"] .bn-feed-block,
-[data-bn-theme="dark"] .bn-post-card__bridge-card,
-[data-theme="dark"] .bn-post-card__bridge-card,
-[data-bx-mode="dark"] .bn-post-card__bridge-card,
-[data-bn-theme="dark"] .bn-post-card__link-preview,
-[data-theme="dark"] .bn-post-card__link-preview,
-[data-bx-mode="dark"] .bn-post-card__link-preview,
-[data-bn-theme="dark"] .bn-post-card__shared-embed,
-[data-theme="dark"] .bn-post-card__shared-embed,
-[data-bx-mode="dark"] .bn-post-card__shared-embed,
-[data-bn-theme="dark"] .bn-article-card[data-variant="cover"],
-[data-theme="dark"] .bn-article-card[data-variant="cover"],
-[data-bx-mode="dark"] .bn-article-card[data-variant="cover"],
 [data-bn-theme="dark"] .bn-post-card__cw-overlay,
 [data-theme="dark"] .bn-post-card__cw-overlay,
 [data-bx-mode="dark"] .bn-post-card__cw-overlay {

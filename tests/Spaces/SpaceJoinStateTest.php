@@ -50,4 +50,16 @@ class SpaceJoinStateTest extends \WP_UnitTestCase {
 		add_filter( 'buddynext_can_join_space', '__return_false' );
 		$this->assertSame( 'none', $members->join_state( $closed, $other ), 'A gate that refuses them offers nothing.' );
 	}
+
+	public function test_an_open_space_that_needs_approval_offers_a_request(): void {
+		$owner = self::factory()->user->create();
+		$other = self::factory()->user->create();
+		$open  = $this->space( 'open', $owner );
+		$members = new SpaceMemberService();
+
+		$this->assertSame( 'join', $members->join_state( $open, $other ) );
+		update_space_meta( (int) $open['id'], 'require_join_approval', '1' );
+		$this->assertSame( 'request', $members->join_state( $open, $other ), 'The join route turns this join into a request, so the offer says so.' );
+		$this->assertSame( 'login', $members->join_state( $open, 0 ), 'A guest still signs in first.' );
+	}
 }

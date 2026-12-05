@@ -542,6 +542,11 @@ html[data-bn-font-scale="120"] { --bn-text-scale: 1.2; }
 	--bn-events-border:   oklch(38% 0.06 var(--bn-hue-events));
 	--bn-paid-border:     oklch(38% 0.05 var(--bn-hue-paid));
 
+	/* Shared feed block in dark: an attached box sits slightly LIGHTER than the card (the raised step above the
+	   surface), never darker; the light default steps the other way. */
+	--bn-feed-block-bg:     var(--bn-raised);
+	--bn-feed-block-border: var(--bn-line-strong);
+
 	--bn-shadow-xs: 0 1px 2px oklch(0% 0 0 / 0.4);
 	--bn-shadow-sm: 0 1px 2px oklch(0% 0 0 / 0.4), 0 2px 4px oklch(0% 0 0 / 0.3);
 	--bn-shadow-md: 0 2px 4px oklch(0% 0 0 / 0.3), 0 8px 16px oklch(0% 0 0 / 0.4);
