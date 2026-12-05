@@ -151,6 +151,7 @@ New attached-item feed cards with a comment preview and Congratulate, boxed poll
 * Fix      - Admin Spaces keeps the chosen sort across paging and search.
 * Fix      - Like and Love reaction icons load in the app and in the who-reacted list, which read icon files that did not exist.
 * Fix      - A video uploaded in a chat, an edited post or an album keeps its real poster, like the composer's.
+* Fix      - On a phone, a message in a conversation shows its Reply, React, Unsend and Delete buttons only after you tap it, instead of four buttons under every bubble.
 * Security - Hardened member visibility, report, repost and suspension checks across every screen, REST route and integration.
 * Dev      - Abilities register through one registry on buddynext_register_abilities, and the 28 permission-only abilities that did nothing are gone.
 * Dev      - New buddynext_space_albums_delete job, Handle::reindex_on_identity_change() and the buddynext_space_delete_chunk_cards action; discovery_exclude_sql() is deprecated.

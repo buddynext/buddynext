@@ -907,16 +907,32 @@
  * neighbour; block-level flex + justify-content aligns it to the sender's side.
  */
 @media (hover: none) {
+	/*
+	 * Collapsed at rest so a thread is not four round buttons per bubble. A tap
+	 * on a message (onThreadClick) opens .is-actions-open; :focus-within covers a
+	 * keyboard or screen-reader user landing on a button. Collapsed by size, not
+	 * display:none, so the buttons stay in the accessibility tree.
+	 */
 	.bn-dm-msg__actions {
 		position: static;
 		display: flex;
-		opacity: 1;
-		pointer-events: auto;
+		opacity: 0;
+		pointer-events: none;
+		block-size: 0;
+		overflow: hidden;
 		top: auto;
 		bottom: auto;
 		inset-inline: auto;
 		transform: none;
 		padding: 0;
+		margin-top: 0;
+	}
+	.bn-dm-msg.is-actions-open .bn-dm-msg__actions,
+	.bn-dm-msg:focus-within .bn-dm-msg__actions {
+		opacity: 1;
+		pointer-events: auto;
+		block-size: auto;
+		overflow: visible;
 		margin-top: var(--bn-s1);
 	}
 	.bn-dm-msg:not(.is-mine) .bn-dm-msg__actions {
@@ -1573,6 +1589,17 @@
 	.bn-split.bn-dm {
 		display: flex;
 		flex-direction: column;
+		/*
+		 * The fixed bottom tab bar covers the last --bn-mobile-nav-h of the
+		 * viewport (shell/extras.js measures it, safe-area inset included), so
+		 * the pane stops above it and the composer is never under the bar.
+		 */
+		height: calc(100dvh - var(--bn-msg-chrome, 200px) - var(--bn-mobile-nav-h, 60px));
+	}
+
+	/* The pane already reserves the bar's height, so the footer spacer would only add dead scroll below it. */
+	body:has(.bn-split.bn-dm) .bn-mobile-nav-spacer {
+		display: none;
 	}
 
 	/*

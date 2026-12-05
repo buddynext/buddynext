@@ -1222,10 +1222,29 @@ const messagesStore = store( 'buddynext/messages', {
 			const trigger = event.target.closest( '[data-bn-action]' );
 			if ( ! trigger ) {
 				closeReactPops(); // Click elsewhere in the log dismisses any open picker.
+				// Touch: a tap on a message's own text or time row reveals its actions
+				// (CSS keeps them collapsed under hover:none). Links, media and players
+				// keep their own behaviour; one message is open at a time.
+				const tapped = event.target.closest( '.bn-dm-msg' );
+				const open   = document.querySelector( '.bn-dm-msg.is-actions-open' );
+				if ( open && open !== tapped ) {
+					open.classList.remove( 'is-actions-open' );
+				}
+				if ( tapped && ! event.target.closest( 'a, button, audio, video, input, .bn-dm-msg__media, .bn-dm-msg__actions' ) ) {
+					// Opening the bar on the last message grows the log below the fold; bring it into view.
+					if ( tapped.classList.toggle( 'is-actions-open' ) ) {
+						tapped.querySelector( '.bn-dm-msg__actions' )?.scrollIntoView( { block: 'nearest' } );
+					}
+				}
 				return;
 			}
 			const action = trigger.dataset.bnAction;
 			const msgEl  = trigger.closest( '.bn-dm-msg' );
+
+			// Touch: a finished action folds the bar back; opening the picker keeps it.
+			if ( msgEl && 'react' !== action ) {
+				msgEl.classList.remove( 'is-actions-open' );
+			}
 
 			if ( 'reply' === action ) {
 				actions.setReply( trigger );
