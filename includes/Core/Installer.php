@@ -1208,6 +1208,10 @@ class Installer {
 	public static function maybe_upgrade_schema(): void {
 		$stored = get_option( 'buddynext_schema_version' );
 
+		if ( false !== $stored ) {
+			self::record_legacy_text_marker( (int) $stored, false );
+		}
+
 		// Not installed yet is install_if_missing()'s job. A newer stored version is a
 		// rolled-back plugin, which wp-admin's strict compare already deals with.
 		if ( false === $stored || (int) $stored >= self::SCHEMA_VERSION || wp_installing() ) {
@@ -1633,6 +1637,35 @@ class Installer {
 			'shares'   => (int) $wpdb->get_var( "SELECT MAX(id) FROM {$p}bn_shares" ),
 		);
 		// phpcs:enable
+	}
+
+	/**
+	 * Record the newest post, comment and share ids the old save path wrote (v82).
+	 *
+	 * Rows at or below these ids were saved through wp_kses_post and are read through
+	 * buddynext_member_text(); a new site starts at 0 so every row is as typed. Called FIRST by
+	 * maybe_upgrade_schema() (before any gate that can skip or defer the upgrade, so text typed by the
+	 * new code meanwhile is never counted as old) and by run(). add_option() keeps the first value, so
+	 * the line never moves. Delete the option and every row reads as stored.
+	 *
+	 * @param int  $stored_schema   Stored schema version before this upgrade.
+	 * @param bool $is_fresh_install True on a brand-new site.
+	 * @return void
+	 */
+	private static function record_legacy_text_marker( int $stored_schema, bool $is_fresh_install ): void {
+		if ( $stored_schema >= 82 || false !== get_option( self::LEGACY_TEXT_OPTION ) ) {
+			return;
+		}
+		add_option(
+			self::LEGACY_TEXT_OPTION,
+			$is_fresh_install ? array(
+				'posts'    => 0,
+				'comments' => 0,
+				'shares'   => 0,
+			) : self::member_text_limits(),
+			'',
+			true
+		);
 	}
 
 	/**
@@ -2884,22 +2917,7 @@ class Installer {
 		// reactivation (card 10264291915).
 		$stored_schema = (int) get_option( 'buddynext_schema_version', 0 );
 
-		// Rows at or below these ids were saved through wp_kses_post (v82) and are read through
-		// buddynext_member_text(); a new site starts at 0 so every row is as typed. add_option()
-		// keeps the first value, so a re-run never moves the line. Delete the option and every row
-		// reads as stored.
-		if ( $stored_schema < 82 ) {
-			add_option(
-				self::LEGACY_TEXT_OPTION,
-				$is_fresh_install ? array(
-					'posts'    => 0,
-					'comments' => 0,
-					'shares'   => 0,
-				) : self::member_text_limits(),
-				'',
-				true
-			);
-		}
+		self::record_legacy_text_marker( $stored_schema, $is_fresh_install );
 
 		// Create/upgrade every bn_* table. Split out so the PHPUnit bootstrap can
 		// create the schema without the first-run seeds / hub pages / mu-plugin

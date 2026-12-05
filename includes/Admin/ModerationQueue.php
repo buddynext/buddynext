@@ -443,9 +443,9 @@ class ModerationQueue {
 			<td>
 				<?php if ( $bn_has_more ) : ?>
 					<details class="bn-mod-pending-content">
-						<summary><?php echo esc_html( $bn_label ); ?></summary>
+						<summary><?php echo buddynext_text_to_html( $bn_label ); ?></summary>
 						<?php if ( '' !== $bn_full_text ) : ?>
-							<div class="bn-mod-pending-content__full"><?php echo esc_html( $bn_full_text ); ?></div>
+							<div class="bn-mod-pending-content__full"><?php echo buddynext_text_to_html( $bn_full_text ); ?></div>
 						<?php endif; ?>
 						<?php if ( '' !== $bn_link ) : ?>
 							<p class="bn-mod-pending-content__link">
@@ -454,7 +454,7 @@ class ModerationQueue {
 						<?php endif; ?>
 					</details>
 				<?php else : ?>
-					<?php echo esc_html( $bn_label ); ?>
+					<?php echo buddynext_text_to_html( $bn_label ); ?>
 				<?php endif; ?>
 			</td>
 			<td><?php echo esc_html( '' !== $author ? $author : __( 'Unknown', 'buddynext' ) ); ?></td>

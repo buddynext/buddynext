@@ -60,7 +60,7 @@ class InteractionGuard {
 	 *
 	 * Refuses when the actor is suspended, or — for a post or comment target —
 	 * when a block exists between the actor and the object's author, or the
-	 * author is hidden from a non-staff actor (refuses_author()). The check
+	 * author is hidden from a non-staff actor (author_refusal()). The check
 	 * runs before any DB write so a refused interaction never persists.
 	 *
 	 * @param int    $actor_id    The user attempting the interaction.
@@ -287,22 +287,6 @@ class InteractionGuard {
 		}
 
 		return $moderation->is_suspended( $actor_id );
-	}
-
-	/**
-	 * The write rule: may the actor not engage with this author's content?
-	 *
-	 * A block either way refuses everyone party to it, staff included. An author
-	 * hidden by a hide-posts suspension or a shadow ban refuses non-staff only.
-	 * Degrades to "allowed" when the services are unavailable so the engagement
-	 * path never fatals.
-	 *
-	 * @param int $actor_id  The acting user.
-	 * @param int $author_id The engaged object's author.
-	 * @return bool True when the interaction is refused.
-	 */
-	public static function refuses_author( int $actor_id, int $author_id ): bool {
-		return null !== self::author_refusal( $actor_id, $author_id );
 	}
 
 	/**

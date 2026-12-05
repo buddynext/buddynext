@@ -426,13 +426,12 @@ class FeedController extends BaseRestController {
 	 *
 	 * @param array<string,mixed> $item   Enriched post item.
 	 * @param int                 $viewer Current user ID (0 = guest).
-	 * @param bool                $format Whether buddynext_format_content() is available.
 	 * @return array<string,mixed>
 	 */
-	private function apply_members_only_gate( array $item, int $viewer, bool $format ): array {
+	private function apply_members_only_gate( array $item, int $viewer ): array {
 		$item = buddynext_service( 'post_service' )->members_only_view( $item, $viewer );
 		if ( $item['is_locked'] ) {
-			$item['content_html'] = $format ? buddynext_format_content( (string) $item['content'] ) : (string) $item['content'];
+			$item['content_html'] = buddynext_format_content( (string) $item['content'] );
 		}
 
 		return $item;
@@ -586,8 +585,6 @@ class FeedController extends BaseRestController {
 			? buddynext_service( 'reactions' )->top_reactors_map( 'post', $post_ids, $owner_map, self::FACE_STACK_SIZE, $viewer )
 			: array();
 
-		$format = function_exists( 'buddynext_format_content' );
-
 		// Primed above by buddynext_feed_items_primed, so this is a cache read, not a query.
 		$previews = ! empty( $owner_map ) ? buddynext_service( 'comments' )->previews_for_posts( $owner_map, $viewer ) : array();
 
@@ -615,7 +612,7 @@ class FeedController extends BaseRestController {
 			// Stored text as displayed (an upgrade-time row is converted, see buddynext_member_text()).
 			// `content` is set to it below, after the members-only gate, which reads the stored text.
 			$bn_text              = buddynext_member_text( 'post', (int) ( $item['id'] ?? 0 ), (string) ( $item['content'] ?? '' ) );
-			$item['content_html'] = $format ? buddynext_format_content( $bn_text ) : $bn_text;
+			$item['content_html'] = buddynext_format_content( $bn_text );
 
 			// Members-only gate: a paywalled post keeps its author + meta for
 			// everyone, but its body collapses to a teaser + a locked flag for a
@@ -637,7 +634,7 @@ class FeedController extends BaseRestController {
 			}
 
 			if ( ! empty( $item['members_only'] ) ) {
-				$item = $this->apply_members_only_gate( $item, $viewer, $format );
+				$item = $this->apply_members_only_gate( $item, $viewer );
 			}
 			if ( empty( $item['is_locked'] ) && ! $item['card_unavailable'] ) {
 				$item['content'] = $bn_text;
@@ -885,7 +882,7 @@ class FeedController extends BaseRestController {
 			'id'           => (int) ( $post['id'] ?? 0 ),
 			'space_id'     => (int) ( $post['space_id'] ?? 0 ),
 			'content'      => $content,
-			'content_html' => function_exists( 'buddynext_format_content' ) ? buddynext_format_content( $content ) : $content,
+			'content_html' => buddynext_format_content( $content ),
 			'created_at'   => (string) ( $post['created_at'] ?? '' ),
 			'expires_at'   => $post['site_pin_expires_at'] ?? null,
 			'author'       => array(

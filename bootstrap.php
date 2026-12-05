@@ -2171,7 +2171,7 @@ function buddynext_is_legacy_text( string $kind, int $id ): bool {
  * @return string
  */
 function buddynext_member_text_for_storage( string $kind, int $id, string $text ): string {
-	return buddynext_is_legacy_text( $kind, $id ) ? htmlspecialchars( $text, ENT_NOQUOTES | ENT_SUBSTITUTE, 'UTF-8' ) : $text;
+	return buddynext_is_legacy_text( $kind, $id ) ? buddynext_text_to_html( $text ) : $text;
 }
 
 /**
@@ -2233,7 +2233,7 @@ function buddynext_format_content( string $content ): string {
 	// esc_html() also encodes apostrophes to &#039; which wp_kses() then
 	// double-encodes (&→&amp;), causing the entity to display literally in the
 	// browser. Single quotes are perfectly safe in HTML text nodes.
-	$escaped = htmlspecialchars( $content, ENT_NOQUOTES | ENT_SUBSTITUTE, 'UTF-8' );
+	$escaped = buddynext_text_to_html( $content );
 
 	// Inline code first — anything inside backticks is treated literally and
 	// is not subject to other markdown / mention / hashtag parsing below.

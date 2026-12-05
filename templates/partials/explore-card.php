@@ -313,7 +313,7 @@ if ( 'post-poll' === $bn_kind ) :
 					: esc_html__( 'Poll', 'buddynext' );
 				?>
 			</div>
-			<div class="ec-title"><?php echo esc_html( wp_trim_words( $bn_poll_q, 18, '…' ) ); ?></div>
+			<div class="ec-title"><?php echo buddynext_text_to_html( buddynext_trim_words( $bn_poll_q, 18, '…' ) ); ?></div>
 			<?php if ( $bn_poll_count > 0 ) : ?>
 				<div class="ec-poll-meta">
 					<?php
@@ -369,9 +369,9 @@ if ( 'post-forum' === $bn_kind ) :
 				<?php buddynext_icon( 'message-circle' ); ?>
 				<span><?php esc_html_e( 'Discussion', 'buddynext' ); ?></span>
 			</div>
-			<div class="ec-title"><?php echo esc_html( buddynext_trim_words( $bn_headline, 16, '…' ) ); ?></div>
+			<div class="ec-title"><?php echo buddynext_text_to_html( buddynext_trim_words( $bn_headline, 16, '…' ) ); ?></div>
 			<?php if ( '' !== $bn_excerpt ) : ?>
-				<div class="ec-text"><?php echo esc_html( buddynext_trim_words( $bn_excerpt, 28, '…' ) ); ?></div>
+				<div class="ec-text"><?php echo buddynext_text_to_html( buddynext_trim_words( $bn_excerpt, 28, '…' ) ); ?></div>
 			<?php endif; ?>
 			<div class="ec-thread-meta">
 				<span><?php buddynext_icon( 'user' ); ?><?php echo esc_html( $bn_aname ); ?></span>
@@ -426,7 +426,7 @@ if ( 'post-article' === $bn_kind ) :
 				<span><?php esc_html_e( 'Article', 'buddynext' ); ?></span>
 			</div>
 			<?php if ( '' !== $bn_art_title ) : ?>
-				<a class="ec-title" href="<?php echo esc_url( $bn_art_href ); ?>"><?php echo esc_html( wp_trim_words( $bn_art_title, 14, '…' ) ); ?></a>
+				<a class="ec-title" href="<?php echo esc_url( $bn_art_href ); ?>"><?php echo buddynext_text_to_html( buddynext_trim_words( $bn_art_title, 14, '…' ) ); ?></a>
 			<?php endif; ?>
 			<?php if ( '' !== $bn_link_desc ) : ?>
 				<p class="ec-excerpt"><?php echo esc_html( wp_trim_words( $bn_link_desc, 20, '…' ) ); ?></p>
@@ -513,7 +513,7 @@ if ( 'post-integration' === $bn_kind && empty( $bn_post['is_locked'] ) ) :
 				<span><?php echo esc_html( '' !== $bn_ic_def['label'] ? $bn_ic_def['label'] : __( 'Post', 'buddynext' ) ); ?></span>
 			</div>
 			<?php if ( '' !== $bn_ic_lead ) : ?>
-				<p class="ec-lead"><?php echo esc_html( $bn_ic_lead ); ?></p>
+				<p class="ec-lead"><?php echo buddynext_text_to_html( $bn_ic_lead ); ?></p>
 			<?php endif; ?>
 			<div class="ec-integration-head">
 				<?php if ( '' !== $bn_ic_month && '' !== $bn_ic_day ) : ?>
@@ -523,7 +523,7 @@ if ( 'post-integration' === $bn_kind && empty( $bn_post['is_locked'] ) ) :
 					</span>
 				<?php endif; ?>
 				<?php if ( '' !== $bn_ic_title ) : ?>
-					<a class="ec-title" href="<?php echo esc_url( $bn_ic_href ); ?>"><?php echo esc_html( wp_trim_words( $bn_ic_title, 14, '…' ) ); ?></a>
+					<a class="ec-title" href="<?php echo esc_url( $bn_ic_href ); ?>"><?php echo esc_html( buddynext_trim_words( $bn_ic_title, 14, '…' ) ); ?></a>
 				<?php endif; ?>
 			</div>
 			<?php if ( $bn_ic_facts ) : ?>
@@ -605,7 +605,7 @@ if ( 'post-media' === $bn_kind ) :
 		<div class="ec-body">
 			<div class="ec-kicker"><?php echo esc_html( $bn_mkicker ); ?></div>
 			<?php if ( '' !== $bn_headline ) : ?>
-				<a class="ec-title" href="<?php echo esc_url( $bn_purl ); ?>"><?php echo esc_html( buddynext_trim_words( $bn_headline, 16, '…' ) ); ?></a>
+				<a class="ec-title" href="<?php echo esc_url( $bn_purl ); ?>"><?php echo buddynext_text_to_html( buddynext_trim_words( $bn_headline, 16, '…' ) ); ?></a>
 			<?php endif; ?>
 			<?php $bn_render_foot( $bn_av, $bn_atone, $bn_aname, $bn_aurl, $bn_reactions, $bn_comments ); ?>
 		</div>
@@ -626,7 +626,7 @@ endif;
 				: esc_html__( 'Post', 'buddynext' );
 			?>
 		</div>
-		<div class="ec-title"><?php echo esc_html( buddynext_trim_words( $bn_headline, 24, '…' ) ); ?></div>
+		<div class="ec-title"><?php echo buddynext_text_to_html( buddynext_trim_words( $bn_headline, 24, '…' ) ); ?></div>
 	</a>
 	<?php $bn_render_foot( $bn_av, $bn_atone, $bn_aname, $bn_aurl, $bn_reactions, $bn_comments ); ?>
 </article>

@@ -77,4 +77,26 @@ class ExploreCardHeadlineTest extends \WP_UnitTestCase {
 		add_filter( 'buddynext_discussion_card_url', static fn( $url ) => $url, 10, 2 );
 		$this->assertSame( 'Linked Site Page Title', $this->card_for( 'discussion', 'started a discussion', 'post-forum' ) );
 	}
+
+	private function raw_card( array $post, string $kind ): string {
+		ob_start();
+		buddynext_get_template( 'partials/explore-card.php', array( 'card' => array( 'kind' => $kind, 'post' => $post ), 'current_user_id' => $this->author ) );
+		return (string) ob_get_clean();
+	}
+
+	public function test_an_integration_card_title_keeps_what_sits_between_angle_brackets(): void {
+		add_filter( 'buddynext_integration_card_types', static fn( $t ) => $t + array( 'event' => array( 'label' => 'Event', 'icon' => 'calendar' ) ) );
+		$html = $this->raw_card(
+			array( 'id' => 9, 'type' => 'event', 'content' => 'I <3 this -> party', 'link_url' => 'https://example.test/e/', 'link_meta' => array( 'url' => 'https://example.test/e/' ) ),
+			'post-integration'
+		);
+		$this->assertStringContainsString( 'I &lt;3 this -&gt; party', $html );
+	}
+
+	public function test_a_typed_entity_reads_as_typed_on_the_explore_card(): void {
+		$posts = new PostService();
+		$id    = (int) $posts->create( $this->author, array( 'content' => 'Q&amp;A night, R&D', 'type' => 'text' ) );
+		$html  = $this->raw_card( $posts->get( $id ), 'post-text' );
+		$this->assertStringContainsString( 'Q&amp;amp;A night, R&amp;D', $html, 'Escaped once, the way the feed card shows it.' );
+	}
 }

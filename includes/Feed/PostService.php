@@ -404,8 +404,7 @@ class PostService {
 	public function create( int $user_id, array $data ): int|WP_Error {
 		$type = $data['type'] ?? 'text';
 		if ( isset( $data['content'] ) && is_string( $data['content'] ) ) {
-			// Member input is plain text; a programmatic writer with markup says 'content_format' => 'html'.
-			$data['content'] = buddynext_incoming_member_text( $data['content'], (string) ( $data['content_format'] ?? '' ) );
+			$data['content'] = buddynext_clean_member_text( $data['content'] );
 		}
 
 		if ( ! in_array( $type, self::allowed_types(), true ) ) {
@@ -2524,7 +2523,7 @@ class PostService {
 		}
 		$row_status = is_array( $row ) ? (string) $row['status'] : '';
 		if ( isset( $data['content'] ) && is_string( $data['content'] ) ) {
-			$data['content'] = buddynext_incoming_member_text( $data['content'], (string) ( $data['content_format'] ?? '' ) );
+			$data['content'] = buddynext_clean_member_text( $data['content'] );
 		}
 
 		// Re-scan edited content through the content safeguards (banned words +

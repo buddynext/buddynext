@@ -564,7 +564,7 @@ do_action( 'buddynext_part_post_body_before', $args );
 				?>
 				<a class="bn-post-card__shared-content-link" href="<?php echo esc_url( $orig_single_url ); ?>">
 					<?php if ( $orig_has_text ) : ?>
-						<span class="bn-post-card__shared-content"><?php echo nl2br( esc_html( buddynext_trim_words( (string) $orig_content, 60 ) ) ); ?></span>
+						<span class="bn-post-card__shared-content"><?php echo nl2br( buddynext_text_to_html( buddynext_trim_words( (string) $orig_content, 60 ) ) ); ?></span>
 					<?php endif; ?>
 					<?php if ( '' !== $orig_thumb ) : ?>
 						<span class="bn-post-card__shared-thumb">

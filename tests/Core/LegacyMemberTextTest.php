@@ -157,12 +157,9 @@ class LegacyMemberTextTest extends \WP_UnitTestCase {
 		$this->assertSame( array( 'posts' => 0, 'comments' => 0, 'shares' => 0 ), (array) get_option( Installer::LEGACY_TEXT_OPTION ), 'A new site has no legacy rows.' );
 	}
 
-	public function test_a_programmatic_writer_declares_html_and_a_member_types_tags(): void {
+	public function test_only_comments_take_a_html_format_and_a_post_is_stored_as_typed(): void {
 		$this->upgrade();
 		$service = buddynext_service( 'post_service' );
-
-		$bridge = (int) $service->create( $this->author, array( 'type' => 'text', 'privacy' => 'public', 'content' => '<p>From a <b>bridge</b> &amp; <a href="https://example.com/z">link</a></p>', 'content_format' => 'html' ) );
-		$this->assertSame( 'From a bridge & link (https://example.com/z)', (string) $service->get( $bridge )['content'] );
 
 		$member = (int) $service->create( $this->author, array( 'type' => 'text', 'privacy' => 'public', 'content' => '<b>typed</b> &amp;' ) );
 		$this->assertSame( '<b>typed</b> &amp;', (string) $service->get( $member )['content'], 'No format flag: stored as typed.' );
@@ -182,5 +179,25 @@ class LegacyMemberTextTest extends \WP_UnitTestCase {
 		$data = $wp_rest_server->dispatch( $request )->get_data();
 		$this->assertSame( '<b>x</b> &amp;', (string) buddynext_service( 'post_service' )->get( (int) $data['id'] )['content'] );
 		$wp_rest_server = null;
+	}
+
+	public function test_the_marker_is_recorded_before_a_skipped_upgrade_can_let_new_text_in(): void {
+		$old = $this->legacy_post( 'Written by the old code' );
+		delete_option( Installer::LEGACY_TEXT_OPTION );
+		update_option( 'buddynext_schema_version', 81 );
+
+		// The upgrade is skipped (WordPress is installing): nothing reaches run().
+		wp_installing( true );
+		Installer::maybe_upgrade_schema();
+		wp_installing( false );
+
+		$limits = get_option( Installer::LEGACY_TEXT_OPTION );
+		$this->assertIsArray( $limits, 'The marker exists although run() never ran.' );
+		$this->assertGreaterThanOrEqual( $old, (int) $limits['posts'] );
+
+		$typed = $this->legacy_post( 'I <3 this -> great' ); // Typed by the new code while the upgrade waited.
+		Installer::run();
+		$this->assertLessThan( $typed, (int) get_option( Installer::LEGACY_TEXT_OPTION )['posts'], 'Text typed meanwhile is not converted later.' );
+		$this->assertSame( 'I <3 this -> great', buddynext_member_text( 'post', $typed, 'I <3 this -> great' ) );
 	}
 }

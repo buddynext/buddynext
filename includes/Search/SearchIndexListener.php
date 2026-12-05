@@ -605,7 +605,7 @@ class SearchIndexListener implements ListenerInterface {
 	 * @return string Index text.
 	 */
 	private static function post_index_text( int $post_id, string $stored ): string {
-		return htmlspecialchars( buddynext_member_text( 'post', $post_id, $stored ), ENT_NOQUOTES | ENT_SUBSTITUTE, 'UTF-8' );
+		return buddynext_text_to_html( buddynext_member_text( 'post', $post_id, $stored ) );
 	}
 
 	/**

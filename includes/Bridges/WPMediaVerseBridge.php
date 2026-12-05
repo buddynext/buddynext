@@ -4510,6 +4510,7 @@ class WPMediaVerseBridge {
 	 *
 	 * The copy keeps no id of its source, so it is found by what it was made
 	 * from: the photo, the author and the text, on a post showing that photo.
+	 * The text is matched in both stored forms (1.3.1 plain text, earlier wp_kses_post).
 	 *
 	 * @param int         $media_id   MediaVerse media id.
 	 * @param \WP_Comment $comment    The MediaVerse comment.
@@ -4522,11 +4523,12 @@ class WPMediaVerseBridge {
 		return (int) $wpdb->get_var(
 			$wpdb->prepare(
 				"SELECT id FROM {$wpdb->prefix}bn_comments
-				 WHERE object_type = 'post' AND user_id = %d AND content = %s AND media_id = %d AND is_deleted = 0
+				 WHERE object_type = 'post' AND user_id = %d AND content IN ( %s, %s ) AND media_id = %d AND is_deleted = 0
 				   AND ( %d = 0 OR object_id = %d )
 				 ORDER BY id DESC LIMIT 1",
 				(int) $comment->user_id,
-				buddynext_incoming_member_text( (string) $comment->comment_content, 'html' ), // As the mirror stored it.
+				buddynext_incoming_member_text( (string) $comment->comment_content, 'html' ), // As 1.3.1 stores it.
+				wp_kses_post( $comment->comment_content ), // As 1.3.0 and earlier stored it.
 				$media_id,
 				$bn_post_id,
 				$bn_post_id

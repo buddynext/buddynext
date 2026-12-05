@@ -61,6 +61,12 @@ class ShareServiceTest extends \WP_UnitTestCase {
 		);
 	}
 
+	public function test_the_note_is_cleaned_by_the_service_not_the_controller(): void {
+		$this->assertIsInt( $this->service->share( $this->bob, $this->post_id, "  nice \x07<3 ->  " ) );
+		global $wpdb;
+		$this->assertSame( 'nice <3 ->', (string) $wpdb->get_var( $wpdb->prepare( "SELECT content FROM {$wpdb->prefix}bn_shares WHERE user_id = %d", $this->bob ) ) );
+	}
+
 	public function test_share_creates_row(): void {
 		$share_id = $this->service->share( $this->bob, $this->post_id, '' );
 

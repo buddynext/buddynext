@@ -310,4 +310,27 @@ class BlogCommentSyncTest extends \WP_UnitTestCase {
 		$this->assertSame( array(), array_values( array_filter( $this->card_rows(), static fn( array $r ): bool => 'Before I left.' === $r['content'] ) ), 'No card copy carries the removed member\'s text.' );
 		$this->assertSame( array(), array_values( array_filter( $this->card_rows(), fn( array $r ): bool => (int) $r['user_id'] === $this->member ) ) );
 	}
+
+	/**
+	 * A comment deleted on the card (which trashes the article copy) and untrashed in WordPress comes back as
+	 * the text it displays as, not as the article's markup.
+	 *
+	 * @return void
+	 */
+	public function test_untrashed_article_comment_returns_to_the_card_as_text(): void {
+		$wp_id = $this->wp_comment( 'SECQAR salt &amp; pepper <a href="https://example.com/r" rel="nofollow ugc">recipe</a>' );
+		$copy  = $this->copy_of( $wp_id );
+		$this->assertNotNull( $copy );
+
+		( new CommentService() )->delete( (int) $copy['id'], $this->member );
+		$this->assertSame( 'trash', wp_get_comment_status( $wp_id ) );
+		$this->assertSame( '1', $this->copy_of( $wp_id )['is_deleted'] );
+
+		wp_untrash_comment( $wp_id );
+		wp_set_comment_status( $wp_id, 'approve' );
+
+		$back = $this->copy_of( $wp_id );
+		$this->assertSame( '0', $back['is_deleted'] );
+		$this->assertSame( 'SECQAR salt & pepper recipe (https://example.com/r)', $back['content'] );
+	}
 }

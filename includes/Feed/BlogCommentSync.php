@@ -612,7 +612,7 @@ class BlogCommentSync implements ListenerInterface {
 			self::quiet(
 				function () use ( $comment, $comments, $copy ) {
 					if ( ! empty( $copy['is_deleted'] ) ) {
-							$comments->restore( (int) $copy['id'], (string) $comment->comment_content );
+						$comments->restore( (int) $copy['id'], (string) $comment->comment_content, 'html' );
 					} else {
 						$comments->set_hidden( (int) $copy['id'], false );
 					}

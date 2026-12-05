@@ -145,7 +145,7 @@ class AnnouncementsAdmin {
 							?>
 							<tr>
 								<td class="column-primary">
-									<?php echo esc_html( '' !== $excerpt ? $excerpt : __( '(no text)', 'buddynext' ) ); ?>
+									<?php echo buddynext_text_to_html( '' !== $excerpt ? $excerpt : __( '(no text)', 'buddynext' ) ); ?>
 									<?php if ( $is_feat ) : ?>
 										<span class="bn-badge" data-tone="accent"><?php esc_html_e( 'Featured', 'buddynext' ); ?></span>
 									<?php endif; ?>

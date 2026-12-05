@@ -51,6 +51,8 @@ class ShareService {
 
 		global $wpdb;
 
+		$content = buddynext_clean_member_text( $content );
+
 		// Sharing a share shares its ORIGINAL (see root_post_id()). Every check
 		// below, and the card, is about that original.
 		$post_id = $this->root_post_id( $post_id );
@@ -116,7 +118,7 @@ class ShareService {
 		if ( is_wp_error( $filtered ) ) {
 			return $filtered;
 		}
-		$content = (string) ( $filtered['content'] ?? $content );
+		$content = buddynext_clean_member_text( (string) ( $filtered['content'] ?? $content ) );
 
 		// The note is member-authored text on a feed card, so it meets the same
 		// content rules a post does (banned words, blocked links, Pro keyword rules):

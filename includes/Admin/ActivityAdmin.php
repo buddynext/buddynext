@@ -318,7 +318,7 @@ class ActivityAdmin implements ListenerInterface {
 								</td>
 								<td class="bn-activity-content" data-colname="<?php esc_attr_e( 'Content', 'buddynext' ); ?>">
 									<span class="bn-badge" data-tone="<?php echo esc_attr( $this->type_tone( (string) $row['type'], (int) $row['is_announcement'] ) ); ?>"><?php echo esc_html( $this->type_label( (string) $row['type'] ) ); ?></span>
-									<span class="bn-activity-preview"><?php echo esc_html( $this->preview( buddynext_member_text( 'post', (int) $row['id'], (string) $row['content'] ) ) ); ?></span>
+									<span class="bn-activity-preview"><?php echo buddynext_text_to_html( $this->preview( buddynext_member_text( 'post', (int) $row['id'], (string) $row['content'] ) ) ); ?></span>
 								</td>
 								<td data-colname="<?php esc_attr_e( 'Space', 'buddynext' ); ?>">
 									<?php echo $sid > 0 && isset( $space_names[ $sid ] ) ? esc_html( $space_names[ $sid ] ) : '<span class="bn-col-muted">—</span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- literal dash only. ?>

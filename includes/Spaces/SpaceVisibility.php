@@ -392,7 +392,7 @@ final class SpaceVisibility {
 	 * @param int $viewer_id Viewer user ID.
 	 * @return bool
 	 */
-	private static function is_site_admin( int $viewer_id ): bool {
+	public static function is_site_admin( int $viewer_id ): bool {
 		return user_can( $viewer_id, 'manage_options' );
 	}
 }

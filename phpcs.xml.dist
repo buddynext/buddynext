@@ -100,6 +100,7 @@
 			<property name="customEscapingFunctions" type="array">
 				<element value="buddynext_date_local"/>
 				<element value="buddynext_time_ago"/>
+				<element value="buddynext_text_to_html"/>
 			</property>
 		</properties>
 	</rule>

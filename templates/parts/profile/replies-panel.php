@@ -44,8 +44,8 @@ foreach ( $bn_rp_replies as $bn_rp_reply ) :
 			<span><?php echo esc_html( sprintf( /* translators: %s: author name */ __( 'Replied to %s', 'buddynext' ), $bn_rp_reply->post_author_name ) ); ?></span>
 			<span class="bn-reply-card__time"><?php echo buddynext_time_ago( (string) $bn_rp_reply->created_at ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- buddynext_time_ago() returns esc_html()'d output. ?></span>
 		</div>
-		<div class="bn-reply-card__content"><?php echo esc_html( buddynext_trim_words( buddynext_member_text( 'comment', (int) $bn_rp_reply->id, (string) $bn_rp_reply->content ), 30 ) ); ?></div>
-		<div class="bn-reply-card__context"><?php echo esc_html( buddynext_trim_words( buddynext_member_text( 'post', (int) $bn_rp_reply->object_id, (string) $bn_rp_reply->post_content ), 15 ) ); ?></div>
+		<div class="bn-reply-card__content"><?php echo buddynext_text_to_html( buddynext_trim_words( buddynext_member_text( 'comment', (int) $bn_rp_reply->id, (string) $bn_rp_reply->content ), 30 ) ); ?></div>
+		<div class="bn-reply-card__context"><?php echo buddynext_text_to_html( buddynext_trim_words( buddynext_member_text( 'post', (int) $bn_rp_reply->object_id, (string) $bn_rp_reply->post_content ), 15 ) ); ?></div>
 	</a>
 	<?php
 endforeach;

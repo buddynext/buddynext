@@ -65,7 +65,7 @@ class Galleries {
 			return false;
 		}
 
-		if ( self::is_site_admin() ) {
+		if ( \BuddyNext\Spaces\SpaceVisibility::is_site_admin( get_current_user_id() ) ) {
 			return true;
 		}
 
@@ -625,14 +625,5 @@ class Galleries {
 		// moderate_mvs_media is registered by WPMediaVerse (MediaCapabilities); this
 		// media bridge reuses that plugin's capability rather than minting its own.
 		return $viewer_id > 0 && user_can( $viewer_id, 'moderate_mvs_media' ); // phpcs:ignore WordPress.WP.Capabilities.Unknown -- capability owned by the WPMediaVerse companion plugin.
-	}
-
-	/**
-	 * Whether the current user administers the whole site: the one site-owner boundary this class draws, kept in a single place.
-	 *
-	 * @return bool
-	 */
-	private static function is_site_admin(): bool {
-		return current_user_can( 'manage_options' );
 	}
 }

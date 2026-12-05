@@ -341,11 +341,12 @@ class FeedService {
 	}
 
 	/**
-	 * Space-readability guard for a viewer on a semi-public surface (a profile).
+	 * Space-readability guard for a viewer on a semi-public surface (a profile, and the
+	 * follow and connection arms of the home feed).
 	 *
-	 * Space privacy wins: a post that belongs to a PRIVATE or SECRET space is shown
-	 * only to a member of that space (or its own author); a non-space post or an
-	 * OPEN-space post is readable by anyone. AND-ed on TOP of the post-audience
+	 * Space privacy wins: a post that belongs to a PRIVATE, SECRET or plan-gated space is
+	 * shown only to a member who reads that space (or its own author); a non-space post or
+	 * an ungated OPEN-space post is readable by anyone. AND-ed on TOP of the post-audience
 	 * privacy clause, so the post's own audience still narrows further - this guard
 	 * only ever removes private/secret-space posts from a viewer who cannot see the
 	 * space. Prefixed with AND; two ordered %d params (both the viewer id).
@@ -871,10 +872,15 @@ class FeedService {
 	private function home_source_clause( string $filter, int $user_id ): array {
 		global $wpdb;
 
+		// Following an author (or being connected to them) decides WHOSE posts reach the
+		// viewer, never which Spaces: a post in a private or plan-gated Space reaches them
+		// only when they read that Space as a member. The same rule the profile feed applies.
+		[ $space_where, $space_params ] = $this->readable_space_where( $user_id );
+
 		switch ( $filter ) {
 			case 'following':
-				$sql    = "user_id IN ( {$this->following_subquery()} ) AND privacy IN ('public','followers'{$this->members_tier( $user_id )})";
-				$params = array( $user_id );
+				$sql    = "user_id IN ( {$this->following_subquery()} ) AND privacy IN ('public','followers'{$this->members_tier( $user_id )}) {$space_where}";
+				$params = array_merge( array( $user_id ), $space_params );
 				break;
 
 			case 'spaces':
@@ -904,8 +910,9 @@ class FeedService {
 				) AND privacy IN ('public','followers','connections'{$this->members_tier( $user_id )})"
 					// A private account's public post is for its approved followers; being
 					// connected to its author is not the same thing.
-					. FollowService::private_author_where( $user_id, 'user_id' );
-				$params = array( $user_id, $user_id, $user_id );
+					. FollowService::private_author_where( $user_id, 'user_id' )
+					. " {$space_where}";
+				$params = array_merge( array( $user_id, $user_id, $user_id ), $space_params );
 				break;
 
 			case 'for-you':
@@ -944,6 +951,7 @@ class FeedService {
 				$sql = "(
 					user_id IN ( {$this->following_subquery()} )
 					AND privacy IN ('public','followers'{$this->members_tier( $user_id )})
+					{$space_where}
 				)
 				OR user_id = %d
 				OR (
@@ -974,10 +982,12 @@ class FeedService {
 					)
 				)
 				OR {$this->explore_space_where( $user_id )}";
-				// Placeholder order: follows, own, joined-space member, joined-space
-				// audience (5), hashtag follow, hashtag member-space, its audience (5).
+				// Placeholder order: follows, its Space rule (2), own, joined-space member,
+				// joined-space audience (5), hashtag follow, hashtag member-space, its audience (5).
 				$params = array_merge(
-					array( $user_id, $user_id, $user_id ),
+					array( $user_id ),
+					$space_params,
+					array( $user_id, $user_id ),
 					$audience_params,
 					array( $user_id, $user_id ),
 					$audience_params

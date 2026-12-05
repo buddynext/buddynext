@@ -725,13 +725,14 @@ class CommentService {
 	 * comment mirrors is restored or approved again. Fires no created hook, so
 	 * nobody is notified a second time.
 	 *
-	 * @param int    $comment_id Soft-deleted comment.
-	 * @param string $content    Content to restore (delete() blanks it).
+	 * @param int    $comment_id     Soft-deleted comment.
+	 * @param string $content        Content to restore (delete() blanks it).
+	 * @param string $content_format 'html' when a programmatic writer sends markup (converted once); member input stays as typed.
 	 * @return bool True when the comment was restored.
 	 */
-	public function restore( int $comment_id, string $content ): bool {
+	public function restore( int $comment_id, string $content, string $content_format = '' ): bool {
 		$comment = $this->get( $comment_id );
-		$content = buddynext_clean_member_text( $content );
+		$content = buddynext_incoming_member_text( $content, $content_format );
 		if ( null === $comment || empty( $comment['is_deleted'] ) || '' === $content ) {
 			return false;
 		}
@@ -928,7 +929,7 @@ class CommentService {
 			}
 		}
 		$is_owner = $viewer_id > 0 && $viewer_id === $post_owner_id;
-		$is_admin = $this->is_site_admin( $viewer_id );
+		$is_admin = \BuddyNext\Spaces\SpaceVisibility::is_site_admin( $viewer_id );
 
 		// Who may SEE a hidden ("Under review") comment: its own author (handled
 		// per-row below) and moderators. "Moderator" here is the same scope the
@@ -1421,7 +1422,7 @@ class CommentService {
 
 		$hidden_ids = array_map( 'intval', buddynext_service( 'privacy' )->hidden_member_ids( $viewer ) );
 		$restricted = buddynext_service( 'blocks' )->restricted_users_map( array_values( array_unique( $owners ) ) );
-		$is_admin   = $this->is_site_admin( $viewer );
+		$is_admin   = \BuddyNext\Spaces\SpaceVisibility::is_site_admin( $viewer );
 		$sees_all   = $viewer > 0 && (bool) buddynext_service( 'moderation' )->can_moderate_space_content( $viewer, 0 );
 
 		// Per post: who is left out, and the cache key that says so.
@@ -1688,17 +1689,6 @@ class CommentService {
 	 * Replies read per batch of the orphaned-reply upgrade step.
 	 */
 	private const ORPHAN_BATCH = 500;
-
-	/**
-	 * Whether the viewer is a site administrator: the one boundary that sees a restricted
-	 * member's comments, shared by the thread listing and the feed preview.
-	 *
-	 * @param int $viewer Viewer user ID (0 = signed out).
-	 * @return bool
-	 */
-	private function is_site_admin( int $viewer ): bool {
-		return $viewer > 0 && user_can( $viewer, 'manage_options' );
-	}
 
 	/**
 	 * The Space a feed post belongs to (0 = none or no such post).

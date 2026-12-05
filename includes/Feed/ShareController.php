@@ -81,7 +81,7 @@ class ShareController extends BaseRestController {
 	public function share( WP_REST_Request $request ): WP_REST_Response|WP_Error {
 		$post_id = (int) $request->get_param( 'id' );
 		$user_id = get_current_user_id();
-		$content = buddynext_clean_member_text( (string) ( $request->get_param( 'content' ) ?? '' ) );
+		$content = (string) ( $request->get_param( 'content' ) ?? '' );
 
 		// Sharing an unpublished post republished it: the wrapper copied the
 		// original's `privacy` but not its `status`, so a draft, a post held for
