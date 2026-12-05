@@ -261,6 +261,7 @@ if ( $composer_article_summary['pending'] > 0 ) {
 				'restUrl'               => rest_url( 'buddynext/v1' ),
 				'restNonce'             => $composer_nonce,
 				'spaceId'               => $composer_space,
+				'draftContext'          => $composer_space ? 'space' : ( ! empty( $article_tab ) ? 'home' : 'profile' ),
 				'composerOpen'          => true,
 				'composerType'          => 'text',
 				'privacy'               => $default_privacy,

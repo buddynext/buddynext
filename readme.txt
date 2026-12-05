@@ -127,6 +127,7 @@ New attached-item feed cards with a comment preview and Congratulate, boxed poll
 * Fix      - An open Space that needs a paid plan offers See plans to a signed-in member who does not have the plan, on the directory, the Space and its event teasers.
 * Fix      - The page of an open Space that needs a paid plan shows one card naming the plan, to guests and non-members alike, instead of a private-space card under the paywall.
 * Fix      - A post can no longer be scheduled for a time that has passed, and an announcement can no longer end before it starts.
+* Fix      - A draft written in a Space is kept to that Space, and a home feed draft stays on the home feed.
 * Fix      - The lightbox header leaves a gap between the author's avatar and name.
 * Fix      - The Comment button no longer jumps the page: a post with no comments opens straight to the box without a placeholder, and the box takes focus without scrolling a tall card.
 * Fix      - A photo, video or audio file the composer rejects stays in the attachment row with its reason, and Post waits for it.

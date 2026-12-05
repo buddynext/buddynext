@@ -296,7 +296,7 @@ function audiencePayload( p ) {
 }
 
 /* ── Composer drafts (localStorage-backed) ───────────────────────────────
- * Stored as JSON at `bn_composer_draft_{user_id}`. We debounce writes by
+ * Stored as JSON at `bn_composer_draft_{user_id}_{context}`. We debounce writes by
  * 1.5s after the last keystroke to avoid hammering localStorage on every
  * character. A successful publish clears the draft. The server-sync seam
  * is intentionally minimal: drafts only round-trip to /me/drafts when
@@ -308,34 +308,82 @@ const DRAFT_DEBOUNCE_MS = 1500;
 const _draftTimers      = new Map();
 let   _draftStatusTimer = null;
 
-function draftKey( userId ) {
+/**
+ * Where a composer lives: `space-{id}`, `home` or `profile`. Read from the server
+ * context, never guessed from the URL. Empty means "unknown", and an unknown
+ * context neither saves nor restores (fail closed, e.g. old cached HTML).
+ *
+ * @param {Object} ctx Composer context.
+ * @return {string}
+ */
+function draftContext( ctx ) {
+	const spaceId = parseInt( ctx && ctx.spaceId, 10 ) || 0;
+	if ( spaceId > 0 ) {
+		return 'space-' + spaceId;
+	}
+	const c = ctx && ctx.draftContext;
+	return 'home' === c || 'profile' === c ? c : '';
+}
+
+function draftKey( userId, dctx ) {
+	return 'bn_composer_draft_' + ( parseInt( userId, 10 ) || 0 ) + '_' + dctx;
+}
+
+function legacyDraftKey( userId ) {
 	return 'bn_composer_draft_' + ( parseInt( userId, 10 ) || 0 );
 }
 
-function readDraft( userId ) {
+/**
+ * Read the draft written in this context. A draft saved before drafts were keyed
+ * by context (1.1.2 / 1.3.0) lives at the bare per-user key and records
+ * `spaceId`: > 0 belongs to that Space, 0 to the home feed. It is moved into its
+ * own context key the first time that context reads it, so it restores once and
+ * never elsewhere. Any other shape cannot be placed, so it is removed.
+ */
+function readDraft( userId, dctx ) {
+	if ( ! dctx ) {
+		return null;
+	}
 	try {
-		const raw = window.localStorage.getItem( draftKey( userId ) );
-		if ( ! raw ) {
-			return null;
+		const ls  = window.localStorage;
+		const old = legacyDraftKey( userId );
+		const raw = ls.getItem( old );
+		if ( raw ) {
+			let legacy = null;
+			try { legacy = JSON.parse( raw ); } catch ( _e ) {}
+			const sid  = legacy && Number.isInteger( legacy.spaceId ) && legacy.spaceId >= 0 ? legacy.spaceId : -1;
+			const home = sid < 0 ? '' : ( sid > 0 ? 'space-' + sid : 'home' );
+			if ( '' === home ) {
+				ls.removeItem( old );
+			} else if ( home === dctx && ! ls.getItem( draftKey( userId, dctx ) ) ) {
+				ls.setItem( draftKey( userId, dctx ), raw );
+				ls.removeItem( old );
+			} else if ( home === dctx ) {
+				ls.removeItem( old );
+			}
 		}
-		return JSON.parse( raw );
+		const own = ls.getItem( draftKey( userId, dctx ) );
+		return own ? JSON.parse( own ) : null;
 	} catch ( _e ) {
 		return null;
 	}
 }
 
-function writeDraft( userId, payload ) {
+function writeDraft( userId, dctx, payload ) {
 	try {
-		window.localStorage.setItem( draftKey( userId ), JSON.stringify( payload ) );
+		window.localStorage.setItem( draftKey( userId, dctx ), JSON.stringify( payload ) );
 		return true;
 	} catch ( _e ) {
 		return false;
 	}
 }
 
-function clearDraft( userId ) {
+function clearDraft( userId, dctx ) {
+	if ( ! dctx ) {
+		return;
+	}
 	try {
-		window.localStorage.removeItem( draftKey( userId ) );
+		window.localStorage.removeItem( draftKey( userId, dctx ) );
 	} catch ( _e ) {}
 }
 
@@ -567,7 +615,11 @@ function scheduleDraftSave( ctx ) {
 	if ( userId <= 0 ) {
 		return;
 	}
-	const key = String( userId );
+	const dctx = draftContext( ctx );
+	if ( ! dctx ) {
+		return;
+	}
+	const key = userId + ':' + dctx;
 	if ( _draftTimers.has( key ) ) {
 		clearTimeout( _draftTimers.get( key ) );
 	}
@@ -604,12 +656,11 @@ function scheduleDraftSave( ctx ) {
 		};
 		if ( ( payload.content || '' ).trim() === '' ) {
 			// Empty content -> drop any stale draft instead of saving '' forever.
-			clearDraft( userId );
+			clearDraft( userId, dctx );
 			ctx.hasDraft = false;
 			setDraftStatus( ctx, '', false );
 		} else {
-			if ( writeDraft( userId, payload ) ) {
-			}
+			writeDraft( userId, dctx, payload );
 			ctx.hasDraft = true;
 			setDraftStatus( ctx, t( 'draftSaved', 'Draft saved' ), true );
 		}
@@ -722,7 +773,7 @@ function restoreDraftsOnLoad() {
 			}
 		}
 
-		const draft = readDraft( userId );
+		const draft = readDraft( userId, draftContext( ctxData ) );
 		if ( ! draft || ! draft.content ) {
 			return;
 		}
@@ -736,6 +787,7 @@ function restoreDraftsOnLoad() {
 		// composerType is deliberately NOT restored -- see scheduleDraftSave().
 		// A draft from before this change may still carry one; ignoring it here is
 		// what heals those drafts without a migration.
+		// Privacy is restored only because the draft is from this very context.
 		ctxData.privacy      = draft.privacy || ctxData.privacy;
 		ctxData.hasDraft     = true;
 		ctxData.draftStatus  = t( 'draftRestored', 'Draft restored' );
@@ -1654,7 +1706,12 @@ const { state, actions } = store( 'buddynext/post-composer', {
 			const ctx = getContext();
 			const userId = parseInt( ctx.userId, 10 );
 			if ( userId > 0 ) {
-				clearDraft( userId );
+				const dctx = draftContext( ctx );
+				if ( _draftTimers.has( userId + ':' + dctx ) ) {
+					clearTimeout( _draftTimers.get( userId + ':' + dctx ) );
+					_draftTimers.delete( userId + ':' + dctx );
+				}
+				clearDraft( userId, dctx );
 			}
 			ctx.content     = '';
 			ctx.hasDraft    = false;
@@ -1868,12 +1925,12 @@ const { state, actions } = store( 'buddynext/post-composer', {
 						// Cancel any pending debounced draft save first — otherwise
 						// it fires after clearDraft() and re-writes the draft, so the
 						// content reappears in the composer after the reload.
-						const draftKey = String( userId );
-						if ( _draftTimers.has( draftKey ) ) {
-							clearTimeout( _draftTimers.get( draftKey ) );
-							_draftTimers.delete( draftKey );
+						const timerKey = userId + ':' + draftContext( ctx );
+						if ( _draftTimers.has( timerKey ) ) {
+							clearTimeout( _draftTimers.get( timerKey ) );
+							_draftTimers.delete( timerKey );
 						}
-						clearDraft( userId );
+						clearDraft( userId, draftContext( ctx ) );
 					}
 					// Empty the composer right away. The prompt textarea is
 					// input-only (no data-wp-bind--value), so resetting ctx.content
@@ -2221,7 +2278,7 @@ const { state, actions } = store( 'buddynext/post-composer', {
 			if ( pendingMentionHandle && ( ctx.spaceId === null || ctx.spaceId === undefined ) ) {
 				return;
 			}
-			const draft = readDraft( userId );
+			const draft = readDraft( userId, draftContext( ctx ) );
 			if ( ! draft || ! draft.content ) {
 				return;
 			}
