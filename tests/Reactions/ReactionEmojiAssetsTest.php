@@ -86,4 +86,24 @@ class ReactionEmojiAssetsTest extends \WP_UnitTestCase {
 		$this->assertStringContainsString( "slot.style.backgroundImage    = 'url(\"' + still + '\")';", $js );
 		$this->assertStringContainsString( "img.style.opacity = '0';", $js );
 	}
+
+	public function test_a_count_pill_and_a_comment_face_carry_the_animated_file_only_with_an_add_on(): void {
+		$this->assertStringNotContainsString( 'data-animated-src', buddynext_get_emoji( 'love', 'bn-post-card__reaction-emoji', '', true ), 'Pro off: the pill stays a still with nothing to fetch.' );
+		add_filter( 'buddynext_emoji_animated_url', static fn( $url, $slug ) => 'https://example.test/' . $slug . '.webp', 10, 2 );
+		$this->assertStringContainsString( 'data-animated-src="https://example.test/love.webp"', buddynext_get_emoji( 'love', 'bn-post-card__reaction-emoji', '', true ) );
+		$this->assertStringNotContainsString( 'data-animated-src', buddynext_get_emoji( 'love', 'bn-post-card__reaction-emoji', '' ), 'The who-reacted list and messages call it without the flag and stay stills.' );
+	}
+
+	public function test_hover_animation_waits_for_a_pointer_and_loads_nothing_at_page_load(): void {
+		$js = (string) file_get_contents( BUDDYNEXT_DIR . 'assets/js/feed/post-card.js' );
+		// Touch, no hover, and reduced motion stay still; an error never reaches the click.
+		$this->assertMatchesRegularExpression( "/'touch' === e\.pointerType \|\| bnReducedMotion\(\) \|\| ! window\.matchMedia\( '\(hover: hover\)' \)\.matches/", $js );
+		$this->assertMatchesRegularExpression( '/function bnLiveOn.*?try \{.*?\} catch/s', $js );
+		// The file is requested only from a pointer or focus handler, never at load.
+		$this->assertSame( 1, substr_count( $js, 'probe.src = face.url;' ) );
+		$this->assertStringNotContainsString( 'rel="preload"', (string) file_get_contents( BUDDYNEXT_DIR . 'templates/parts/post-reaction-summary.php' ) );
+		$this->assertStringNotContainsString( 'preload', (string) file_get_contents( BUDDYNEXT_DIR . 'includes/Core/IconService.php' ) );
+		$css = (string) file_get_contents( BUDDYNEXT_DIR . 'assets/css/bn-feed.css' );
+		$this->assertMatchesRegularExpression( '/@media \(prefers-reduced-motion: reduce\), \(hover: none\) \{\s*\.bn-emoji-live \{ display: none; \}/', $css );
+	}
 }

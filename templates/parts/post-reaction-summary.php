@@ -116,7 +116,7 @@ do_action( 'buddynext_part_post_reaction_summary_before', $args );
 					if ( '' === $bn_slug || $bn_count < 1 ) {
 						continue;
 					}
-					$bn_emoji_img = buddynext_get_emoji( $bn_slug, 'bn-post-card__reaction-emoji', '' );
+					$bn_emoji_img = buddynext_get_emoji( $bn_slug, 'bn-post-card__reaction-emoji', '', true );
 					?>
 				<span class="bn-post-card__summary-chip bn-post-card__summary-chip--reaction">
 					<?php if ( '' !== $bn_emoji_img ) : ?>

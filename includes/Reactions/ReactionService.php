@@ -1239,7 +1239,7 @@ class ReactionService {
 				'slug'  => $slug,
 				'count' => (int) ( $counts[ $slug ] ?? 0 ),
 				'emoji' => function_exists( 'buddynext_get_emoji' )
-					? buddynext_get_emoji( $slug, 'bn-post-card__reaction-emoji', '' )
+					? buddynext_get_emoji( $slug, 'bn-post-card__reaction-emoji', '', true )
 					: '',
 			);
 		}

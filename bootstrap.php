@@ -2068,10 +2068,11 @@ add_shortcode(
  * @param string      $slug      Reaction slug.
  * @param string      $css_class Optional CSS class(es).
  * @param string|null $alt       Alt text. Default null → auto-derived.
+ * @param bool        $animated  Carry the add-on's animated file in `data-animated-src` (played only while pointed at).
  * @return string `<img>` markup, safe to echo. Empty string when asset is missing.
  */
-function buddynext_get_emoji( string $slug, string $css_class = '', ?string $alt = null ): string {
-	return \BuddyNext\Core\IconService::render_emoji( $slug, $css_class, $alt );
+function buddynext_get_emoji( string $slug, string $css_class = '', ?string $alt = null, bool $animated = false ): string {
+	return \BuddyNext\Core\IconService::render_emoji( $slug, $css_class, $alt, $animated );
 }
 
 /**

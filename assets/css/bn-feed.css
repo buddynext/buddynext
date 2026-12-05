@@ -5361,6 +5361,20 @@ a.bn-composer__error-retry[hidden] { display: none; }
 	.bn-comment__like-icon[data-bn-burst] { animation: none; }
 }
 
+/* A reaction face plays its animation only while it is pointed at: an overlay laid over the still (the viewer's
+   reaction button, the pill being pointed at, a comment's reaction). It takes no room, so nothing changes size. */
+.bn-post-card__react-icon,
+.bn-post-card__summary-chip--reaction,
+.bn-comment__like-icon { position: relative; }
+.bn-emoji-live {
+	position: absolute;
+	pointer-events: none;
+	object-fit: contain;
+}
+@media (prefers-reduced-motion: reduce), (hover: none) {
+	.bn-emoji-live { display: none; }
+}
+
 /* The reaction picker opens from its trigger, inside the card (the start edge follows the reading direction), and
    every reaction in it is at least a 40px target. */
 .bn-post-card__emoji-picker {
