@@ -103,6 +103,7 @@ The composer partial exposes wrapper hooks for adding tools and modals to the po
 | `buddynext_part_composer_before` | action | Immediately before the composer markup | `array $args` |
 | `buddynext_composer_tools` | filter | The composer toolbar row is rendered | `string $html, array $args` (return escaped HTML to append a tool button) |
 | `buddynext_composer_modals` | action | After the composer, where tool modals belong | `array $args` |
+| `buddynext_composer_panels` | action | Inside the composer, under the text and above the tool row. Print a boxed panel for an add-on tool whose button came in through `buddynext_composer_tools`; render it hidden and let the add-on's own script reveal it. Since 1.3.1. | `array $args` (`user_id`, `space_id`, `has_pro` ...) |
 | `buddynext_part_composer_after` | action | Immediately after the composer markup | `array $args` |
 | `buddynext_comment_render_data` | filter | One comment is about to be rendered by `templates/parts/comment.php` (the post page, every "View more" page, a new comment or reply, an edit) | `array $comment, int $viewer_id, int $depth` (the comment as the viewer sees it: `content_html`, `author_name`, `is_pinned`, `can_*` flags, `replies`). Replaces the 1.2.7 browser filters `buddynext.comment` and `buddynext.commentNode` for changing what a comment shows; `buddynext.commentNode` still runs on a comment the browser inserts. |
 | `buddynext_comment_descendant_cap` | filter | One page of a comment thread is loaded, bounding how many descendant rows come with it | `int $cap, string $object_type, int $object_id` |
@@ -175,6 +176,7 @@ Narrower hooks around announcements, members-only posts, the feed templates, and
 | `buddynext_feed_image_variant` | filter | A feed card or link preview is choosing which MediaVerse image size to show. Return `thumb_medium` for lighter pages; the single-image 2x source (the full original) is then left out too. The lightbox still opens the full image. Since 1.2.5. | `string $variant` (default `thumb_large`; also `thumb_medium`, `thumb_thumb`) |
 | `buddynext_trending_topics_hours` | filter | The Trending Topics sidebar card is being built. Sets how far back it looks; a slower community can widen it. | `int $hours` (default `168`, seven days) |
 | `buddynext_announce_space_album_upload` | filter | Photos are added to a space album. Return `false` to stop the upload posting an activity card to that space. | `bool $announce, int $space_id, int $album_id` |
+| `buddynext_album_item_gets_own_card` | filter | A photo is added to a public MediaVerse album. By default the album's one card stands for its photos, so the photo gets no feed post of its own; return `true` to give each photo its own post as well, for example `add_filter( 'buddynext_album_item_gets_own_card', '__return_true' );`. Since 1.3.1. | `bool $own_card` (default `false`), `int $media_id, int $album_id` |
 | `buddynext_media_max_bytes` | filter | The composer and Media tab compute the upload ceiling they offer (the lower of the MediaVerse limit and the server limit). | `int $max_bytes, int $user_id` |
 
 ## Examples
