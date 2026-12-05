@@ -562,3 +562,15 @@ A theme bridge, always wired because it self-guards on the active template being
 - **Companion table access is the bridge's job.** Jetonomy `jt_*` reads and the MediaVerse follow-graph access live inside the bridge classes; downstream templates and services consume bridge methods (for example `JetonomyBridge::user_discussions()`), never the companion schema.
 - **Free/Pro boundary.** `JetonomyBridge` (+ listener), `WPMediaVerseBridge`, `GamificationBridge` (+ listener), `MemberBlogBridge`, `BuddyXBridge` and `PwaService` all live in Free and run regardless of Pro. `CareerBoardBridge`, `EventonomyBridge`, `LearnomyBridge` and `ListoraBridge` are business-application bridges that live in Pro and register on the same `buddynext_load_bridges` seam; all four are documented above. Pro also registers `WooCommerceBridge` and `PmproBridge` on a separate seam (`GrantBridgeRegistrar`, via `buddynextpro_membership_sources`) - those are membership-**grant** bridges for monetization, a different contract (`AbstractGrantBridge`) than a community-surfacing bridge, and are documented on [Membership Grant Bridges](53-membership-grant-bridges.md), not here.
 - **Docblocks may lag code.** `JetonomyBridge`'s own docblock still mentions `jetonomy_show_community_nav`; the live code no longer registers it. When a comment and the source disagree, the source is authoritative.
+
+### Cards and search rows for signed-in members only (1.3.1)
+
+A partner item that any signed-in member may open, and nobody else (an Eventonomy event at its members level), is published with the members flag and indexed with the `members` visibility:
+
+```php
+\BuddyNext\Feed\IntegrationActivity::publish_for_members( $author, $verb, $url, $title, 'event', $excerpt, 0, $meta );
+\BuddyNext\Feed\IntegrationActivity::set_audience_by_meta( 'event', 'event_id', $event_id, false ); // Level changed back: everyone again.
+( new \BuddyNext\Search\SearchService() )->index( 'event', $event_id, $title, $excerpt, $author, 'members' );
+```
+
+The card is stored at `bn_posts.privacy = 'members'` and the row at `bn_search_index.visibility = 'members'`. Both are for an active member only: signed in, not held, not suspended (`MemberHold::is_active_member()`). A guest never gets either in a feed, Explore, the app API or the post page, and the post page answers 403. Only a partner publish can store the audience: a member's own post that asks for `members` means the composer's "Members only" chip and stays public.

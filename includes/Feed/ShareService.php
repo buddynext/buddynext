@@ -176,7 +176,7 @@ class ShareService {
 
 		// Publish a feed post so the share card appears in the home feed.
 		// Inherit the original post's privacy so visibility rules are respected.
-		$privacy = in_array( $original['privacy'], PostService::valid_privacy_values(), true )
+		$privacy = in_array( $original['privacy'], PostService::stored_privacy_values(), true )
 			? (string) $original['privacy']
 			: 'public';
 

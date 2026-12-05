@@ -113,7 +113,7 @@ class SearchService {
 	 * @param string $title       Searchable title string.
 	 * @param string $content     Searchable body content (may be empty).
 	 * @param int    $author_id   User who owns/created this object.
-	 * @param string $visibility  'public' or 'private'.
+	 * @param string $visibility  'public' (everyone), 'members' (any signed-in, active member) or 'private'.
 	 * @param int    $space_id    Space ID for space-scoped content (0 = no space).
 	 */
 	public function index(
@@ -1255,6 +1255,12 @@ class SearchService {
 					. " OR ( si.space_id IN ({$space_in})"
 					. ( $locked ? " AND NOT EXISTS ( SELECT 1 FROM {$wpdb->prefix}bn_posts ml WHERE si.object_type = 'post' AND ml.id = si.object_id AND ml.members_only = 1 AND ml.user_id <> " . (int) $viewer_id . ' )' : '' )
 					. ' )';
+			}
+			// Content meant for any signed-in member (an event at Eventonomy's members level). A guest never
+			// reaches this branch; a held or suspended member does not match it either. One OR on the
+			// existing visibility_type index, decided once per search.
+			if ( \BuddyNext\Auth\MemberHold::is_active_member( $viewer_id ) ) {
+				$visibility_where .= " OR si.visibility = 'members'";
 			}
 			$visibility_where .= ' )';
 		}

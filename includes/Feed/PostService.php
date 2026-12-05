@@ -333,6 +333,18 @@ class PostService {
 	}
 
 	/**
+	 * Every privacy a stored post can carry: the writer values plus 'members', which only a partner card
+	 * published through IntegrationActivity::publish() can store (signed-in members only).
+	 *
+	 * @since 1.3.1
+	 *
+	 * @return string[]
+	 */
+	public static function stored_privacy_values(): array {
+		return array_merge( self::valid_privacy_values(), array( 'members' ) );
+	}
+
+	/**
 	 * Coerce a privacy value to a valid bn_posts.privacy ENUM member.
 	 *
 	 * The composer offers a "Members only" chip whose value is 'members', a UI
@@ -355,7 +367,10 @@ class PostService {
 	private static function normalize_privacy( string $privacy ): string|WP_Error {
 		$valid = self::valid_privacy_values();
 		if ( 'members' === $privacy ) {
-			return 'public';
+			// A partner card published through IntegrationActivity::publish() may be for signed-in
+			// members only (an Eventonomy members-level event). Any other writer asking for 'members'
+			// means the composer's "Members only" chip, which is public in this model.
+			return IntegrationActivity::is_system_publish() ? 'members' : 'public';
 		}
 		if ( in_array( $privacy, $valid, true ) ) {
 			return $privacy;
@@ -2109,6 +2124,16 @@ class PostService {
 			}
 		}
 
+		// Gate 3c — signed-in members only. A guest, and a held or suspended member, may not read it.
+		if ( 'members' === ( $post['privacy'] ?? '' ) && ! $is_author && ! $viewer_is_admin
+			&& ! \BuddyNext\Auth\MemberHold::is_active_member( $viewer_id ) ) {
+			return new WP_Error(
+				'post_forbidden',
+				__( 'You do not have permission to view this post.', 'buddynext' ),
+				array( 'status' => 403 )
+			);
+		}
+
 		// Gate 4 — private posts (author-only).
 		if ( 'private' === ( $post['privacy'] ?? '' ) && ! $is_author ) {
 			return new WP_Error(
@@ -2340,6 +2365,12 @@ class PostService {
 				if ( ! ( $viewer > 0 && $connections->are_connected( $viewer, $author_id ) ) ) {
 					continue;
 				}
+			}
+
+			// Gate 3c — signed-in members only (mirrors visibility_error()).
+			if ( 'members' === ( $post['privacy'] ?? '' ) && ! $is_author && ! $is_admin
+				&& ! \BuddyNext\Auth\MemberHold::is_active_member( $viewer ) ) {
+				continue;
 			}
 
 			// Gate 4 — private posts (author-only).
@@ -3759,7 +3790,8 @@ class PostService {
 	 *
 	 * The space-move counterpart of transition_link_meta_status(), used through
 	 * IntegrationActivity::set_space_by_meta(). Privacy follows the rule publish()
-	 * uses: 'space_members' inside a space, 'public' outside one. Each moved card's
+	 * uses: 'space_members' inside a space, 'public' outside one (a signed-in-members card keeps
+	 * 'members' wherever it sits). Each moved card's
 	 * cache is dropped and both the old and the new space feeds are told.
 	 *
 	 * @param string $type     Post type marker (e.g. 'event').
@@ -3789,6 +3821,62 @@ class PostService {
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 
 		return $this->move_rows_to_space( (array) $rows, $space_id );
+	}
+
+	/**
+	 * Set the audience of every card of a type whose link_meta id matches: signed-in members only, or everyone.
+	 *
+	 * Used through IntegrationActivity::set_audience_by_meta() when a partner item's visibility level changes.
+	 * 'members' stores privacy 'members'; otherwise a card at 'members' goes back to the privacy publish() gives
+	 * it ('space_members' inside a space, 'public' outside one). Cards at any other privacy are never touched.
+	 * Each changed card's cache is dropped and its space feed told.
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param string $type     Post type marker (e.g. 'event').
+	 * @param string $meta_key link_meta field name (e.g. 'event_id').
+	 * @param int    $value    Value to match.
+	 * @param bool   $members  True for signed-in members only, false for everyone.
+	 * @return int Cards changed.
+	 */
+	public function set_link_meta_members_audience( string $type, string $meta_key, int $value, bool $members ): int {
+		global $wpdb;
+
+		$match = "type = %s AND link_meta IS NOT NULL AND JSON_VALID( link_meta )
+			   AND CAST( JSON_UNQUOTE( JSON_EXTRACT( link_meta, %s ) ) AS UNSIGNED ) = %d";
+		$args  = array( $type, '$.' . $meta_key, $value );
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $match is a fixed fragment.
+		$rows = (array) $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT id, space_id FROM {$wpdb->prefix}bn_posts WHERE {$match} AND " . ( $members ? "privacy IN ( 'public', 'space_members' )" : "privacy = 'members'" ),
+				...$args
+			),
+			ARRAY_A
+		);
+		$ids = array_values( array_filter( array_map( static fn( $row ) => (int) $row['id'], $rows ) ) );
+		if ( array() === $ids ) {
+			return 0;
+		}
+
+		$in      = implode( ',', $ids );
+		$changed = $wpdb->query(
+			"UPDATE {$wpdb->prefix}bn_posts SET privacy = " . ( $members ? "'members'" : "IF( COALESCE( space_id, 0 ) > 0, 'space_members', 'public' )" ) . ", updated_at = UTC_TIMESTAMP() WHERE id IN ({$in})"
+		);
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+
+		$spaces = array();
+		foreach ( $rows as $row ) {
+			wp_cache_delete( 'post_' . (int) $row['id'], self::CACHE_GROUP );
+			if ( ! empty( $row['space_id'] ) ) {
+				$spaces[ (int) $row['space_id'] ] = true;
+			}
+		}
+		foreach ( array_keys( $spaces ) as $sid ) {
+			/** Documented in create(). */
+			do_action( 'buddynext_space_posts_changed', $sid );
+		}
+
+		return is_int( $changed ) ? $changed : 0;
 	}
 
 	/**
@@ -3839,7 +3927,7 @@ class PostService {
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $in is an int-mapped id list.
 		$moved = $wpdb->query(
 			$wpdb->prepare(
-				"UPDATE {$wpdb->prefix}bn_posts SET space_id = NULLIF( %d, 0 ), privacy = %s, updated_at = UTC_TIMESTAMP() WHERE id IN ({$in})",
+				"UPDATE {$wpdb->prefix}bn_posts SET space_id = NULLIF( %d, 0 ), privacy = IF( privacy = 'members', privacy, %s ), updated_at = UTC_TIMESTAMP() WHERE id IN ({$in})",
 				$space_id,
 				$space_id > 0 ? 'space_members' : 'public'
 			)
@@ -3944,7 +4032,7 @@ class PostService {
 
 		$moved = $wpdb->query(
 			$wpdb->prepare(
-				"UPDATE {$wpdb->prefix}bn_posts SET space_id = NULL, privacy = 'public', updated_at = UTC_TIMESTAMP() WHERE space_id = %d AND type = %s",
+				"UPDATE {$wpdb->prefix}bn_posts SET space_id = NULL, privacy = IF( privacy = 'members', privacy, 'public' ), updated_at = UTC_TIMESTAMP() WHERE space_id = %d AND type = %s",
 				$space_id,
 				$type
 			)

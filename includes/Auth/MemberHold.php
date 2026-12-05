@@ -87,6 +87,23 @@ final class MemberHold implements ListenerInterface {
 	}
 
 	/**
+	 * Whether a signed-in member counts as an active member: not held and not suspended.
+	 *
+	 * The one answer for content meant for "any signed-in member" (the members search tier, the
+	 * members feed audience). Guests are never active members.
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param int $user_id Member.
+	 * @return bool
+	 */
+	public static function is_active_member( int $user_id ): bool {
+		return $user_id > 0
+			&& null === self::get( $user_id )
+			&& ! buddynext_service( 'moderation' )->is_suspended( $user_id );
+	}
+
+	/**
 	 * Whether a held member may still use a REST route.
 	 *
 	 * @param array<string,mixed> $hold  Hold from get().

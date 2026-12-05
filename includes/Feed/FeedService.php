@@ -205,6 +205,20 @@ class FeedService {
 	}
 
 	/**
+	 * The 'members' audience as an extra IN() value: ", 'members'" for an active signed-in member, else ''.
+	 *
+	 * A post at the members audience (an Eventonomy members-level event card) is for any signed-in,
+	 * active member. A guest never gets the value, so every query that lists audiences for a guest stays
+	 * fail-closed; a held or suspended member does not get it either (MemberHold::is_active_member()).
+	 *
+	 * @param int $viewer_id Viewer user ID (0 = guest).
+	 * @return string SQL fragment to append inside an IN() list.
+	 */
+	private function members_tier( int $viewer_id ): string {
+		return \BuddyNext\Auth\MemberHold::is_active_member( $viewer_id ) ? ",'members'" : '';
+	}
+
+	/**
 	 * Privacy IN(...) clause for a viewer looking at a profile owner's posts.
 	 *
 	 * The viewer's audience is additive: 'public' always, plus 'followers' if
@@ -228,16 +242,17 @@ class FeedService {
 		$following = $viewer_id > 0 && $this->follows->is_following( $viewer_id, $profile_user_id );
 		$connected = $this->are_connected( $viewer_id, $profile_user_id );
 
+		$members = $this->members_tier( $viewer_id );
 		if ( $following && $connected ) {
-			return "AND privacy IN ('public','followers','connections')";
+			return "AND privacy IN ('public','followers','connections'{$members})";
 		}
 		if ( $following ) {
-			return "AND privacy IN ('public','followers')";
+			return "AND privacy IN ('public','followers'{$members})";
 		}
 		if ( $connected ) {
-			return "AND privacy IN ('public','connections')";
+			return "AND privacy IN ('public','connections'{$members})";
 		}
-		return "AND privacy = 'public'";
+		return "AND privacy IN ('public'{$members})";
 	}
 
 	/**
@@ -268,14 +283,16 @@ class FeedService {
 	public function explore_space_where( ?int $viewer_id = null ): string {
 		global $wpdb;
 
-		$private_where = FollowService::private_author_where( $viewer_id ?? get_current_user_id() );
+		$viewer        = $viewer_id ?? get_current_user_id();
+		$private_where = FollowService::private_author_where( $viewer );
+		$members       = $this->members_tier( $viewer );
 
 		return "(
 			(
-				( ( space_id IS NULL OR space_id = 0 ) AND privacy = 'public' )
+				( ( space_id IS NULL OR space_id = 0 ) AND privacy IN ( 'public'{$members} ) )
 				OR (
 					space_id IN ( " . \BuddyNext\Spaces\SpaceVisibility::public_open_spaces_sql() . " )
-					AND privacy IN ( 'public', 'space_members' )
+					AND privacy IN ( 'public', 'space_members'{$members} )
 				)
 			)
 			{$private_where}
@@ -801,8 +818,9 @@ class FeedService {
 	public function post_audience_clause( int $viewer_id ): array {
 		global $wpdb;
 
-		$sql = "(
-			privacy IN ('public','space_members')
+		$members = $this->members_tier( $viewer_id );
+		$sql     = "(
+			privacy IN ('public','space_members'{$members})
 			OR user_id = %d
 			OR ( privacy = 'followers' AND user_id IN ( {$this->following_subquery()} ) )
 			OR ( privacy = 'connections' AND user_id IN (
@@ -830,7 +848,7 @@ class FeedService {
 
 		switch ( $filter ) {
 			case 'following':
-				$sql    = "user_id IN ( {$this->following_subquery()} ) AND privacy IN ('public','followers')";
+				$sql    = "user_id IN ( {$this->following_subquery()} ) AND privacy IN ('public','followers'{$this->members_tier( $user_id )})";
 				$params = array( $user_id );
 				break;
 
@@ -858,7 +876,7 @@ class FeedService {
 					 FROM {$wpdb->prefix}bn_connections
 					 WHERE ( requester_id = %d OR recipient_id = %d )
 					   AND status = 'accepted'
-				) AND privacy IN ('public','followers','connections')"
+				) AND privacy IN ('public','followers','connections'{$this->members_tier( $user_id )})"
 					// A private account's public post is for its approved followers; being
 					// connected to its author is not the same thing.
 					. FollowService::private_author_where( $user_id, 'user_id' );
@@ -900,7 +918,7 @@ class FeedService {
 
 				$sql = "(
 					user_id IN ( {$this->following_subquery()} )
-					AND privacy IN ('public','followers')
+					AND privacy IN ('public','followers'{$this->members_tier( $user_id )})
 				)
 				OR user_id = %d
 				OR (

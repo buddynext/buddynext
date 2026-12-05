@@ -151,6 +151,51 @@ class IntegrationActivity {
 	 * @api
 	 */
 	public static function publish( int $member_id, string $content, string $link_url, string $link_title = '', string $type = 'link', string $excerpt = '', int $space_id = 0, array $meta = array(), ?string $created_at = null ) {
+		return self::publish_card( $member_id, $content, $link_url, $link_title, $type, $excerpt, $space_id, $meta, $created_at, false );
+	}
+
+	/**
+	 * Publish a typed card that only signed-in members may see (since 1.3.1).
+	 *
+	 * Same arguments and result as publish(). The card is stored at the 'members' audience, so a guest never gets
+	 * it in a feed, Explore, the app API or the post page, and a held or suspended member does not either. Use
+	 * set_audience_by_meta() to move it when the partner item's visibility changes.
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param int         $member_id  Member the card is about.
+	 * @param string      $content    What the member did ("scheduled an event").
+	 * @param string      $link_url   The partner page the card links to.
+	 * @param string      $link_title Title of the partner item.
+	 * @param string      $type       A PostService::ALLOWED_TYPES value.
+	 * @param string      $excerpt    Short excerpt of the partner item.
+	 * @param int         $space_id   BuddyNext space the item belongs to, or 0.
+	 * @param array       $meta       Extra link_meta fields.
+	 * @param string|null $created_at UTC time of the card, or null for now.
+	 * @return int|\WP_Error Post id (0 when an identical card already exists), or WP_Error.
+	 *
+	 * @api
+	 */
+	public static function publish_for_members( int $member_id, string $content, string $link_url, string $link_title = '', string $type = 'link', string $excerpt = '', int $space_id = 0, array $meta = array(), ?string $created_at = null ) {
+		return self::publish_card( $member_id, $content, $link_url, $link_title, $type, $excerpt, $space_id, $meta, $created_at, true );
+	}
+
+	/**
+	 * Shared body of publish() and publish_for_members().
+	 *
+	 * @param int         $member_id  Member.
+	 * @param string      $content    Content.
+	 * @param string      $link_url   Link.
+	 * @param string      $link_title Link title.
+	 * @param string      $type       Post type.
+	 * @param string      $excerpt    Excerpt.
+	 * @param int         $space_id   Space id.
+	 * @param array       $meta       Extra link_meta.
+	 * @param string|null $created_at UTC time or null.
+	 * @param bool        $members    Store at the signed-in-members audience.
+	 * @return int|\WP_Error
+	 */
+	private static function publish_card( int $member_id, string $content, string $link_url, string $link_title, string $type, string $excerpt, int $space_id, array $meta, ?string $created_at, bool $members ) {
 		if ( $member_id <= 0 || '' === $link_url ) {
 			return new \WP_Error( 'invalid_activity', 'member id and link url are required' );
 		}
@@ -189,7 +234,7 @@ class IntegrationActivity {
 					// space's card leaked it onto Explore and profiles (card 10312981296).
 					// 'space_members' lets the feed's space-readability guard decide:
 					// open space -> everyone, private/secret -> members only.
-					'privacy'    => $space_id > 0 ? 'space_members' : 'public',
+					'privacy'    => $members ? 'members' : ( $space_id > 0 ? 'space_members' : 'public' ),
 					'link_url'   => $link_url,
 					'link_meta'  => self::card_meta( $link_url, $link_title, $excerpt, $meta ),
 					'created_at' => $created_at,
@@ -658,6 +703,30 @@ class IntegrationActivity {
 			return 0;
 		}
 		return ( new PostService() )->move_link_meta_space( $type, $meta_key, $value, $space_id );
+	}
+
+	/**
+	 * Set who a partner item's cards are for: signed-in members only, or everyone.
+	 *
+	 * For a partner object whose visibility level can change (an event moved to "any signed-in member" and
+	 * back). The cards keep their ids, dates and comments. Call it on every partner save, after
+	 * set_space_by_meta(); cards already at the audience are untouched.
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param string $type     Card post type (e.g. 'event').
+	 * @param string $meta_key link_meta field the id was stored under (e.g. 'event_id').
+	 * @param int    $value    The partner id whose cards to change.
+	 * @param bool   $members  True for signed-in members only, false for the audience publish() gives.
+	 * @return int Cards changed.
+	 *
+	 * @api
+	 */
+	public static function set_audience_by_meta( string $type, string $meta_key, int $value, bool $members ): int {
+		if ( '' === $type || '' === $meta_key || $value <= 0 ) {
+			return 0;
+		}
+		return ( new PostService() )->set_link_meta_members_audience( $type, $meta_key, $value, $members );
 	}
 
 	/**

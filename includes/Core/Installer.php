@@ -524,6 +524,9 @@ class Installer {
 	 *  80: bn_profile_fields.is_active (default 1). An owner can turn any field Off,
 	 *      Core fields included: it leaves every member surface and its stored
 	 *      values stay (card 10335979674). dbDelta ADDs it; existing sites unchanged.
+	 *      Also one ENUM value appended last ('members', signed-in members only) on
+	 *      bn_search_index.visibility and bn_posts.privacy: dbDelta widens each in place
+	 *      (metadata-only), existing rows keep their value.
 	 */
 	private const SCHEMA_VERSION = 80;
 
@@ -4961,7 +4964,7 @@ class Installer {
 				media_ids JSON DEFAULT NULL,
 				link_url VARCHAR(2083) DEFAULT NULL,
 				link_meta JSON DEFAULT NULL,
-				privacy ENUM('public','followers','connections','space_members','private') NOT NULL DEFAULT 'public',
+				privacy ENUM('public','followers','connections','space_members','private','members') NOT NULL DEFAULT 'public',
 				status ENUM('published','draft','pending','scheduled','deleted','under_review') NOT NULL DEFAULT 'published',
 				reaction_count INT UNSIGNED NOT NULL DEFAULT 0,
 				comment_count INT UNSIGNED NOT NULL DEFAULT 0,
@@ -5375,7 +5378,7 @@ class Installer {
 				content_members LONGTEXT DEFAULT NULL,
 				author_id BIGINT(20) UNSIGNED DEFAULT NULL,
 				space_id BIGINT(20) UNSIGNED DEFAULT NULL,
-				visibility ENUM('public','private') NOT NULL DEFAULT 'public',
+				visibility ENUM('public','private','members') NOT NULL DEFAULT 'public',
 				created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
 				updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
 				PRIMARY KEY (id),

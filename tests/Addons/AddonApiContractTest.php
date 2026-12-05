@@ -107,6 +107,8 @@ class AddonApiContractTest extends WP_UnitTestCase {
 			'IntegrationActivity::rewrite_by_meta(string $type, string $meta_key, int $value, string $content, string $link_url, string $link_title=, string $excerpt=, array $meta=): int static',
 			'IntegrationActivity::rewrite(string $old_link_url, string $type, string $content, string $link_url, string $link_title=, string $excerpt=, array $meta=): int static',
 			'IntegrationActivity::set_space_by_meta(string $type, string $meta_key, int $value, int $space_id): int static',
+			'IntegrationActivity::publish_for_members(int $member_id, string $content, string $link_url, string $link_title=, string $type=, string $excerpt=, int $space_id=, array $meta=, ?string $created_at=): mixed static',
+			'IntegrationActivity::set_audience_by_meta(string $type, string $meta_key, int $value, bool $members): int static',
 			'IntegrationActivity::card_types(): array static',
 			'IntegrationActivity::render_bridge_card(array $args, string $icon=, string $label=): string static',
 		);

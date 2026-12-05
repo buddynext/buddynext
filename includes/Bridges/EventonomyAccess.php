@@ -313,8 +313,7 @@ class EventonomyAccess {
 			return self::$memo[ $key ];
 		}
 
-		$active = null === MemberHold::get( $user_id )
-			&& ! buddynext_service( 'moderation' )->is_suspended( $user_id )
+		$active = MemberHold::is_active_member( $user_id )
 			&& ( $host_id <= 0 || $host_id === $user_id || ! buddynext_service( 'blocks' )->has_blocked( $host_id, $user_id ) );
 
 		self::$memo[ $key ] = $active;

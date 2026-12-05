@@ -202,7 +202,7 @@ class SinglePostMeta {
 	 */
 	private static function is_search_excluded( array $post ): bool {
 		$privacy = (string) ( $post['privacy'] ?? 'public' );
-		if ( in_array( $privacy, array( 'private', 'followers', 'connections', 'space_members' ), true ) ) {
+		if ( in_array( $privacy, array( 'private', 'followers', 'connections', 'space_members', 'members' ), true ) ) {
 			return true;
 		}
 

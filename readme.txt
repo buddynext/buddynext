@@ -80,6 +80,7 @@ Search follows who is searching, a member's email address is never shown as a na
 * New      - Search shows each person the posts they may read, including followers-only, connections-only, members-only and only-me posts, with result totals, tab counts and pages that match.
 * New      - An AI assistant can run member, feed, Space, moderation and community-overview actions through the Abilities API, with the same permissions, privacy and holds as the app.
 * New      - Owners can turn any profile field off, Core fields included, which hides it everywhere and keeps every stored answer.
+* New      - A partner card can be for signed-in members only: it is stored at a members audience that no guest, held member or suspended member reaches in a feed, Explore, the app API or the post page, and the search index has a matching members visibility.
 * New      - A new post or repost appears at the top of the feed in place, without reloading the page or losing your scroll position.
 * New      - A gallery uploaded to MediaVerse is one feed post with every public photo in gallery order, and a photo added to it later joins that post.
 * New      - A public MediaVerse album announces itself as one feed card that shows its title, cover and item count to each viewer, and photos added through a public album no longer get a post each.
@@ -88,6 +89,7 @@ Search follows who is searching, a member's email address is never shown as a na
 * New      - A feed card shows the one comment worth reading under its action bar, with Reply and View all comments opening the thread.
 * New      - Badge, course and certificate cards have a Congratulate button that opens the comment box with a greeting and never sends it, and it reads Congratulated, at the same size, once you have commented.
 * Improve  - Every card inside a post - article, discussion, job, listing, course, badge, link and reshare - is the same grey box with an icon and label, a bold title and one picture size, and the Read article link is gone.
+* Improve  - A discussion card on Explore opens the forum topic page, like the feed card, and shows the same unavailable line when the topic is gone.
 * Improve  - A badge card is a round gold-ringed medal with its art cropped to fill the circle, a Badge earned label and the level as a small chip, and the labels of attached cards are tinted by kind.
 * Improve  - The whole attached card opens its item, its buttons sit at the right of the box and fill a row on a phone, an album with no cover keeps a picture tile, a blog cover stops at 360px and photo galleries use a 4px gap.
 * Improve  - An unanswered discussion says Be the first to reply instead of 0 replies.

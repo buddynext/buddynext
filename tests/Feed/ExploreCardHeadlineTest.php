@@ -72,6 +72,9 @@ class ExploreCardHeadlineTest extends \WP_UnitTestCase {
 	}
 
 	public function test_a_synced_discussion_keeps_its_topic_title(): void {
+		// The forum bridge confirms the topic can still be opened; the test stands in for it.
+		remove_all_filters( 'buddynext_discussion_card_url' );
+		add_filter( 'buddynext_discussion_card_url', static fn( $url ) => $url, 10, 2 );
 		$this->assertSame( 'Linked Site Page Title', $this->card_for( 'discussion', 'started a discussion', 'post-forum' ) );
 	}
 }
