@@ -177,7 +177,7 @@ jobs:
     env:
       BN_BASE_URL: http://127.0.0.1:8889
     steps:
-      # WP lives OUTSIDE the checkout so symlinking the checkout in as the plugin
+      # WP lives OUTSIDE the checkout so copying the checkout in as the plugin
       # cannot recurse (wp-content/plugins/buddynext -> the repo -> wp/ -> ...).
       # runner.temp is not available in a job-level env: (that is a startup_failure),
       # so resolve WP_DIR here where the runner context IS available and export it.
@@ -217,7 +217,11 @@ jobs:
           wp rewrite structure '/%postname%/' --path="$WP_DIR"
       - name: Activate BuddyNext + BuddyX + auto-login mu-plugin
         run: |
-          ln -s "$GITHUB_WORKSPACE" "$WP_DIR/wp-content/plugins/buddynext"
+          # A copy, not a symlink: PHP's built-in server (wp server) answered 404 for every
+          # plugin asset reached through a symlink out of the docroot, so blocks rendered
+          # with no CSS or JS. The copy leaves out what the plugin never loads at runtime.
+          rsync -a --exclude .git --exclude node_modules --exclude vendor --exclude test-results \
+            "$GITHUB_WORKSPACE/" "$WP_DIR/wp-content/plugins/buddynext/"
           wp plugin activate buddynext --path="$WP_DIR"
           wp theme install buddyx --activate --path="$WP_DIR"
           mkdir -p "$WP_DIR/wp-content/mu-plugins"
