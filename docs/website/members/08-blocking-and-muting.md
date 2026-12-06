@@ -26,9 +26,14 @@ Mute and Block are also reachable from a member's card in the directory (the keb
 
 Blocking is the strongest action. When you block someone:
 
-- Neither of you can interact with the other. The block applies in both directions.
-- Direct messages between the two of you are prevented.
-- They cannot follow you, and an existing follow relationship is cut off.
+The block applies in both directions, and the confirmation dialog lists the same things:
+
+- You do not see each other's posts, comments, reactions or profile. Their profile answers as if the member did not exist, and they drop out of the member directory, search, follower and connection lists and suggestions for you, and you for them.
+- They cannot follow you, message you, invite you or notify you, and you cannot do those things to them either.
+- Any connection or follow between you is removed.
+- Notifications either of you had from the other before the block disappear.
+
+Community moderators and site administrators still see both of you, so a block never hides anything from the people who keep the community safe. Moderation notices, such as a warning or a suspension, still reach you whoever sent them.
 
 Because blocking is a strong, hard-to-miss change, BuddyNext asks you to confirm in a short dialog before the block goes through. After you block someone, you can undo it later from your profile settings. A conversation with someone you blocked turns read-only for both of you and shows **You blocked** with an **Unblock** button, and the **Message** link on their profile opens that same screen, so you can unblock without leaving it.
 
@@ -69,6 +74,7 @@ What an owner should know:
 - **Block is directional in how you trigger it, mutual in effect.** You are the one who blocks, but the resulting wall sits between both people.
 - **Block prevents direct messages.** Once a block is in place, the two of you cannot message each other. The messaging layer checks the block list before delivering.
 - **Block prevents following.** A blocked person cannot start following you, and blocking removes the path for an existing follow.
+- **Older notices disappear.** Notifications from the other person that arrived before the block stop showing in your bell and notifications page.
 - **Mute and restrict are silent.** The other person is not notified when you mute or restrict them.
 - **Upgrading is safe.** If you mute someone and later block them, the relationship is upgraded cleanly rather than duplicated, so you never end up with conflicting states.
 - **One list to undo them all.** Right after a mute, the confirmation message has an **Undo** button. Later, use the blocked / muted / restricted list in your profile settings to reverse any of the three - you do not have to find the person's profile again.

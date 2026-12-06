@@ -58,9 +58,9 @@ class GamificationAchievements {
 					'label'            => __( 'WB Gamification', 'buddynext' ),
 					'version'          => defined( 'WB_GAM_VERSION' ) ? WB_GAM_VERSION : null,
 					// Floor: 1.6.3 introduced the toast skip-reason behaviour the
-					// bridge relies on. Tested against 1.6.5: checked against the partner code at that tag (every hook and API the bridge uses) on 2026-10-06.
+					// bridge relies on.
 					'min_version'      => '1.6.3',
-					'tested_version'   => '1.7.0', // 1.6.8 to 1.7.0 verified live 2026-11-27: every touch point of the bridge passes.
+					'tested_version'   => '1.7.1', // 1.7.0 to 1.7.1 checked 2026-12-05 against the partner code at both tags: every function, hook, route and class the bridge uses is unchanged.
 					// Kept on below these; each feature detects the API it needs
 					// (wb_gam_send_kudos, LeaderboardEngine::get_leaderboard_page,
 					// wb_gam_get_point_type_label) and the owner is told what to update.

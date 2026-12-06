@@ -16,7 +16,7 @@ The page has two sections: a queue of pending reports at the top, and a bulk use
 
 ### Bulk action on reports
 
-1. Open **Automation > Bulk Moderation** in the BuddyNext admin. The pending report queue loads with a checkbox on each row.
+1. Open **Moderation > Bulk Moderation** in the BuddyNext admin. The pending report queue loads with a checkbox on each row.
 2. Optionally narrow the queue with the type and reason filters above the table.
 3. Tick the reports you want to act on, or use the select-all checkbox in the header to select every report on the current page. When you select the whole page, a banner offers "Select all N matching this filter" so you can act on every matching report across all pages, not just the visible 25.
 4. Choose an action from the **Bulk Actions** list - **Dismiss** or **Remove content** - and optionally type a reason.
@@ -70,5 +70,5 @@ Bulk Moderation is a Pro feature. The free plugin includes the report queue and 
 
 - [Moderation Queue](../moderation/02-moderation-queue.md) - the single-item queue these actions batch.
 - [Auto-Moderation Rules](14-auto-moderation.md) - rules that flag content before you review it.
-- [AI Feed and Moderation](15-ai-feed-and-moderation.md) - AI scoring of the report queue.
+- [AI Settings](15-ai-feed-and-moderation.md) - AI scoring of the report queue.
 - [User Moderation](../moderation/03-user-moderation.md) - the warn and suspend actions applied in bulk.

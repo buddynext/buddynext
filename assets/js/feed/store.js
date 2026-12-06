@@ -25,7 +25,71 @@ const LOAD_MORE_SELECTOR = '#bn-load-more .bn-load-more__btn';
 let bnLoadMoreObserver = null;
 let bnLoadMoreFiring   = false;
 
+/* ── Prefetch the next page (card 10171389945) ─────────────────────────────
+ * Load more swaps in the server render of ?shown=N; its cost is the render
+ * (0.5-0.9s), not the bytes (about 90-110 KB gzipped). Appending only the new
+ * cards is not possible: a card is an island the API hydrates at first paint,
+ * and the router replaces a region, never adds to one. So the router fetches
+ * the next URL while the button is still a few screens away and the click
+ * swaps from its cache. Once per URL; skipped on Save-Data or 2G. The copy is
+ * stale, and loadMore() refetches, when it is older than BN_PREFETCH_TTL, after
+ * any click or form change in the feed, or after a navigation: so a reaction
+ * made meanwhile is never rolled back, and a reader who lingers gets current counts. */
+const BN_PREFETCH_TTL = 60000;
+const bnPrefetched = new Map(); // href => Date.now() of the prefetch.
+let bnPrefetchObserver = null;
+
+function bnPrefetchFresh( href ) {
+	return bnPrefetched.has( href ) && Date.now() - bnPrefetched.get( href ) < BN_PREFETCH_TTL;
+}
+
+function bnPrefetchHref( el ) {
+	return el && el.href ? el.href.split( '#' )[ 0 ] : '';
+}
+
+function bnArmPrefetch() {
+	if ( bnPrefetchObserver ) {
+		bnPrefetchObserver.disconnect();
+	}
+	const conn = navigator.connection;
+	if ( typeof window.IntersectionObserver !== 'function' || ( conn && ( conn.saveData || /2g/.test( conn.effectiveType || '' ) ) ) ) {
+		return;
+	}
+	const el = document.querySelector( LOAD_MORE_SELECTOR );
+	const href = bnPrefetchHref( el );
+	if ( ! href || bnPrefetchFresh( href ) ) {
+		return;
+	}
+	bnPrefetchObserver = new window.IntersectionObserver(
+		async ( entries ) => {
+			if ( ! entries.some( ( e ) => e.isIntersecting ) || bnPrefetchFresh( href ) ) {
+				return;
+			}
+			bnPrefetchObserver.disconnect();
+			bnPrefetched.set( href, Date.now() );
+			try {
+				const router = await import( '@wordpress/interactivity-router' );
+				// force: replace any older cached copy of this URL.
+				await router.actions.prefetch( href, { force: true } );
+			} catch ( _e ) {
+				bnPrefetched.delete( href );
+			}
+		},
+		{ rootMargin: '2000px 0px' }
+	);
+	bnPrefetchObserver.observe( el );
+}
+
+// Anything the member does in the feed after a prefetch may change what the server renders.
+[ 'click', 'change', 'submit' ].forEach( ( type ) => document.addEventListener( type, ( event ) => {
+	if ( event.target.closest && ! event.target.closest( LOAD_MORE_SELECTOR ) && event.target.closest( '[data-wp-router-region="buddynext/feed"]' ) ) {
+		bnPrefetched.clear();
+	}
+}, true ) );
+document.addEventListener( 'buddynext:navigated', () => bnPrefetched.clear() );
+
 function bnArmLoadMore() {
+	bnArmPrefetch();
 	if ( typeof window.IntersectionObserver !== 'function' ) {
 		return; // No observer support: the link still works as a click.
 	}
@@ -160,7 +224,8 @@ const feedStore = store( 'buddynext/feed', {
 
 			try {
 				const router = yield import( '@wordpress/interactivity-router' );
-				yield router.actions.navigate( href );
+				// From the prefetch cache only while it is still fresh (see bnArmPrefetch()).
+				yield router.actions.navigate( href, bnPrefetchFresh( href ) ? {} : { force: true } );
 
 				// After the swap, and again on the next frame: the router settles focus and
 				// the browser can adjust once more after layout.
@@ -939,17 +1004,77 @@ async function bnPillShowNew() {
 		return;
 	}
 	try {
-		const router = await import( '@wordpress/interactivity-router' );
-		await router.actions.navigate( url.href, { replace: true } );
-		bnPill.feed = document.querySelector( '.bn-feed-list' ) || feed;
-		document.dispatchEvent( new CustomEvent( 'buddynext:navigated', { detail: { href: url.href } } ) );
-		window.requestAnimationFrame( () => bnArmLoadMore() );
+		await bnFeedSwap( url.href );
 		// To the top of the page: the new cards start right under the composer.
 		window.scrollTo( { top: 0, behavior: window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches ? 'auto' : 'smooth' } );
 	} catch ( _e ) {
 		window.location.href = url.href;
 	}
 }
+
+/**
+ * Re-render the feed region from `href` through the Interactivity Router.
+ *
+ * The one way to add cards that work: the router hydrates what it swaps (see the
+ * loadMore action). Shared by the new-posts pill and a member's own new post.
+ *
+ * @param {string} href Same-page URL to render.
+ * @return {Promise<void>} Rejects when the router or the fetch fails.
+ */
+async function bnFeedSwap( href ) {
+	const router = await import( '@wordpress/interactivity-router' );
+	// force: a cached copy of this URL would not have the post just made.
+	await router.actions.navigate( href, { replace: true, force: true } );
+	bnPill.feed = document.querySelector( '.bn-feed-list' ) || bnPill.feed;
+	document.dispatchEvent( new CustomEvent( 'buddynext:navigated', { detail: { href } } ) );
+	window.requestAnimationFrame( () => bnArmLoadMore() );
+}
+
+/*
+   A post or repost the member just made goes on top of the feed they are on,
+   with no reload (cards 10553026610, 10171389945). Answers shared.js
+   bnShowPosted(): the same URL is rendered again with new_after just below the
+   new post, so the home feed puts it first on every filter (the viewer's own
+   posts are included there, FeedService::home_feed_new_items); the profile and
+   Space feeds are newest first, so it is first there anyway. The scroll position
+   is kept, as Load more keeps it.
+
+   Left unanswered (the caller then reloads): a page with no feed region (a
+   single post, a page without the feed, buddynext_feed_client_pagination off).
+   A continuation page (?cursor=, past six pages of Load more) is not where the
+   new post is, so that one case goes back to the first page, at the top.
+ */
+function bnShowPosted( event ) {
+	const detail = event.detail || {};
+	const id     = Number( detail.postId ) || 0;
+	if ( id <= 0 || ! document.querySelector( '[data-wp-router-region="buddynext/feed"]' ) ) {
+		return;
+	}
+	event.preventDefault();
+
+	const url = new URL( window.location.href );
+	url.hash  = '';
+	const deep = url.searchParams.has( 'cursor' );
+	if ( deep ) {
+		url.searchParams.delete( 'cursor' );
+		url.searchParams.delete( 'shown' );
+	}
+	// Keep what an earlier post or pill click already put on top: take the lower line.
+	const prev = Number( url.searchParams.get( 'new_after' ) ) || 0;
+	url.searchParams.set( 'new_after', String( prev > 0 ? Math.min( prev, id - 1 ) : id - 1 ) );
+
+	// The confirmation now: the server render of the feed can take a few seconds.
+	window.bnToast( detail.message, detail.opts );
+	const scrollY = deep ? 0 : window.scrollY;
+	bnFeedSwap( url.href ).then(
+		() => {
+			window.scrollTo( 0, scrollY );
+			window.requestAnimationFrame( () => window.scrollTo( 0, scrollY ) );
+		},
+		() => window.location.reload()
+	);
+}
+document.addEventListener( 'buddynext:posted', bnShowPosted );
 
 async function bnPillPoll() {
 	if ( ! bnPill.enabled || document.hidden || ! bnPill.restUrl ) { return; }

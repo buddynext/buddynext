@@ -61,8 +61,10 @@ $bn_ca_roles           = buddynext_service( 'roles' );
 $bn_ca_can_assign      = buddynext_can( get_current_user_id(), 'buddynext-community/assign-roles' );
 $bn_ca_can_grant_admin = current_user_can( 'manage_options' );
 if ( 'members' === $admin_section ) {
-	$bn_ca_m_page        = isset( $_GET['mpage'] ) ? max( 1, (int) $_GET['mpage'] ) : 1; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-	$bn_ca_m_search      = isset( $_GET['ms'] ) ? sanitize_text_field( wp_unslash( $_GET['ms'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+	$bn_ca_m_page   = isset( $_GET['mpage'] ) ? max( 1, (int) $_GET['mpage'] ) : 1; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+	$bn_ca_m_search = isset( $_GET['ms'] ) ? sanitize_text_field( wp_unslash( $_GET['ms'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+	// All members, or only those under an active suspension (filtered in SQL by list_members()).
+	$bn_ca_m_status      = ( isset( $_GET['mstatus'] ) && 'suspended' === $_GET['mstatus'] ) ? 'suspended' : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 	$bn_ca_admin_members = buddynext_service( 'admin_members' );
 	$bn_ca_members       = ( is_object( $bn_ca_admin_members ) && method_exists( $bn_ca_admin_members, 'list_members' ) )
 		? $bn_ca_admin_members->list_members(
@@ -70,6 +72,7 @@ if ( 'members' === $admin_section ) {
 				'page'     => $bn_ca_m_page,
 				'per_page' => 20,
 				'search'   => $bn_ca_m_search,
+				'status'   => '' !== $bn_ca_m_status ? $bn_ca_m_status : 'all',
 				'orderby'  => 'registered',
 				'order'    => 'DESC',
 			)
@@ -79,6 +82,12 @@ if ( 'members' === $admin_section ) {
 			'total'   => 0,
 			'pages'   => 1,
 		);
+	// Which rows can offer a Space ban / lift control: one batch for the page, no per-row query.
+	$bn_ca_space_members = buddynext_service( 'space_members' );
+	$bn_ca_ban_reach     = $bn_ca_space_members->space_ban_reach( array_column( (array) $bn_ca_members['members'], 'id' ), get_current_user_id() );
+	$bn_ca_mod_svc       = buddynext_service( 'moderation' );
+	$bn_ca_rest_url      = esc_url_raw( rest_url( 'buddynext/v1' ) );
+	$bn_ca_rest_nonce    = wp_create_nonce( 'wp_rest' );
 }
 
 // ── Spaces section data (only when that section is active) ────────────────────
@@ -443,12 +452,24 @@ $posts_pct_abs = abs( $posts_pct );
 						placeholder="<?php esc_attr_e( 'Search members by name, username or email…', 'buddynext' ); ?>"
 						aria-label="<?php esc_attr_e( 'Search members', 'buddynext' ); ?>"
 					/>
+					<select name="mstatus" class="bn-input bn-ca-members-status" aria-label="<?php esc_attr_e( 'Show members', 'buddynext' ); ?>">
+						<option value="" <?php selected( $bn_ca_m_status, '' ); ?>><?php esc_html_e( 'All members', 'buddynext' ); ?></option>
+						<option value="suspended" <?php selected( $bn_ca_m_status, 'suspended' ); ?>><?php esc_html_e( 'Suspended', 'buddynext' ); ?></option>
+					</select>
 					<button type="submit" class="bn-btn" data-variant="secondary" data-size="sm"><?php esc_html_e( 'Search', 'buddynext' ); ?></button>
 				</form>
 
 				<div class="bn-ca-card__body">
 					<?php if ( empty( $bn_ca_members['members'] ) ) : ?>
-						<p class="bn-ca-card__empty"><?php esc_html_e( 'No members match your search.', 'buddynext' ); ?></p>
+						<p class="bn-ca-card__empty">
+							<?php
+							if ( 'suspended' === $bn_ca_m_status && '' === $bn_ca_m_search ) {
+								esc_html_e( 'No members are suspended right now.', 'buddynext' );
+							} else {
+								esc_html_e( 'No members match your search.', 'buddynext' );
+							}
+							?>
+						</p>
 					<?php else : ?>
 						<?php
 						foreach ( $bn_ca_members['members'] as $bn_ca_m ) :
@@ -458,12 +479,21 @@ $posts_pct_abs = abs( $posts_pct );
 							$bn_ca_m_role = ( is_object( $bn_ca_roles ) && method_exists( $bn_ca_roles, 'get_role' ) ) ? $bn_ca_roles->get_role( $bn_ca_m_id ) : 'member';
 							$bn_ca_m_init = strtoupper( mb_substr( $bn_ca_m_name, 0, 1 ) );
 							$bn_ca_m_reg  = buddynext_date_local( (string) ( $bn_ca_m['registered'] ?? '' ) );
+							// Moderator controls, each shown only where the server would allow it.
+							$bn_ca_m_susp  = ! empty( $bn_ca_m['suspended'] );
+							$bn_ca_m_lift  = $bn_ca_m_susp && $bn_ca_mod_svc->can_lift_suspension( $current_user_id, $bn_ca_m_id, (int) ( $bn_ca_m['suspended_by'] ?? 0 ) );
+							$bn_ca_m_siteb = $bn_ca_space_members->site_ban_allowed( $current_user_id, $bn_ca_m_id );
+							$bn_ca_m_ban   = $bn_ca_m_siteb && in_array( $bn_ca_m_id, $bn_ca_ban_reach['member'], true );
+							$bn_ca_m_unban = $bn_ca_m_siteb && in_array( $bn_ca_m_id, $bn_ca_ban_reach['banned'], true );
 							?>
-							<div class="bn-ca-row">
+							<div class="bn-ca-row bn-ca-member-row" data-bn-member-row="<?php echo esc_attr( (string) $bn_ca_m_id ); ?>">
 								<span class="bn-avatar" data-size="sm" aria-hidden="true"><?php echo esc_html( $bn_ca_m_init ); ?></span>
 								<div class="bn-ca-row__body">
 									<span class="bn-ca-row__title">
 										<a href="<?php echo esc_url( \BuddyNext\Core\PageRouter::profile_url( $bn_ca_m_id ) ); ?>"><?php echo esc_html( $bn_ca_m_name ); ?></a>
+										<?php if ( $bn_ca_m_susp ) : ?>
+											<span class="bn-badge" data-tone="warn"><?php esc_html_e( 'Suspended', 'buddynext' ); ?></span>
+										<?php endif; ?>
 									</span>
 									<span class="bn-ca-row__sub">
 										<?php
@@ -477,6 +507,36 @@ $posts_pct_abs = abs( $posts_pct );
 									</span>
 								</div>
 								<div class="bn-ca-row__actions">
+									<?php if ( $bn_ca_m_lift || $bn_ca_m_ban || $bn_ca_m_unban ) : ?>
+										<span
+											class="bn-ca-member-row__mod"
+											data-wp-interactive="buddynext/moderation"
+											data-wp-context="
+											<?php
+											echo esc_attr(
+												(string) wp_json_encode(
+													array(
+														'userId' => $bn_ca_m_id,
+														'name' => $bn_ca_m_name,
+														'restUrl' => $bn_ca_rest_url,
+														'restNonce' => $bn_ca_rest_nonce,
+													)
+												)
+											);
+											?>
+																"
+										>
+											<?php if ( $bn_ca_m_lift ) : ?>
+												<button type="button" class="bn-btn" data-variant="secondary" data-size="sm" data-wp-on--click="actions.unsuspendUser"><?php esc_html_e( 'Unsuspend', 'buddynext' ); ?></button>
+											<?php endif; ?>
+											<?php if ( $bn_ca_m_ban ) : ?>
+												<button type="button" class="bn-btn" data-variant="secondary" data-size="sm" data-wp-on--click="actions.banFromSpace"><?php esc_html_e( 'Ban from a Space', 'buddynext' ); ?></button>
+											<?php endif; ?>
+											<?php if ( $bn_ca_m_unban ) : ?>
+												<button type="button" class="bn-btn" data-variant="secondary" data-size="sm" data-wp-on--click="actions.unbanFromSpace"><?php esc_html_e( 'Lift a Space ban', 'buddynext' ); ?></button>
+											<?php endif; ?>
+										</span>
+									<?php endif; ?>
 									<?php
 									// Role managers get a live <select> (POSTs to the role endpoint via the
 									// buddynext/community-admin store); everyone else sees a read-only badge.
@@ -519,6 +579,9 @@ $posts_pct_abs = abs( $posts_pct );
 						$bn_ca_pg_args = array();
 						if ( '' !== $bn_ca_m_search ) {
 							$bn_ca_pg_args['ms'] = $bn_ca_m_search;
+						}
+						if ( '' !== $bn_ca_m_status ) {
+							$bn_ca_pg_args['mstatus'] = $bn_ca_m_status;
 						}
 						if ( ! $bn_ca_routed ) {
 							$bn_ca_pg_args['bn_admin'] = 'members';
@@ -738,7 +801,7 @@ $posts_pct_abs = abs( $posts_pct );
 											printf(
 												/* translators: %s: formatted expiry date. */
 												esc_html__( 'Expires %s', 'buddynext' ),
-												wp_kses_post( buddynext_date_local( (string) $bn_inv_exp ) )
+												esc_html( buddynext_date_local( (string) $bn_inv_exp ) )
 											);
 										}
 										?>
@@ -1111,12 +1174,16 @@ $posts_pct_abs = abs( $posts_pct );
 													<?php echo esc_html( $rpt_is_profile ? __( 'Strike member', 'buddynext' ) : __( 'Strike author', 'buddynext' ) ); ?>
 												</button>
 												<?php if ( buddynext_can( $current_user_id, 'buddynext-moderation/issue-strike' ) ) : ?>
-													<?php // Undo a mis-issued strike. Hidden while the record is clean; state.noStrikes tracks strikeUser() live. ?>
-													<button type="button" class="bn-ca-more-menu-item" role="menuitem" data-wp-on--click="actions.reverseStrike" data-wp-bind--hidden="state.noStrikes" data-wp-bind--aria-label="state.reverseStrikeAria" <?php echo $rpt_strikes > 0 ? '' : 'hidden'; ?>>
+													<?php // Undo a mis-issued strike. Hidden while the record is clean; state.hasStrikes tracks strikeUser() live. ?>
+													<button type="button" class="bn-ca-more-menu-item" role="menuitem" data-wp-on--click="actions.reverseStrike" data-wp-bind--hidden="!state.hasStrikes" data-wp-bind--aria-label="state.reverseStrikeAria" <?php echo $rpt_strikes > 0 ? '' : 'hidden'; ?>>
 														<?php esc_html_e( 'Reverse last strike', 'buddynext' ); ?>
 													</button>
 												<?php endif; ?>
-												<?php if ( $rpt_suspended ) : ?>
+												<?php if ( $rpt_suspended && buddynext_service( 'moderation' )->can_lift_suspension( $current_user_id, $rpt_offender, (int) ( $rpt['offender_suspended_by'] ?? 0 ) ) ) : ?>
+													<button type="button" class="bn-ca-more-menu-item" role="menuitem" data-wp-on--click="actions.unsuspendUser">
+														<?php echo esc_html( $rpt_is_profile ? __( 'Unsuspend member', 'buddynext' ) : __( 'Unsuspend author', 'buddynext' ) ); ?>
+													</button>
+												<?php elseif ( $rpt_suspended ) : ?>
 													<span class="bn-badge" data-tone="warn"><?php esc_html_e( 'Already suspended', 'buddynext' ); ?></span>
 												<?php else : ?>
 													<button type="button" class="bn-ca-more-menu-item bn-ca-more-menu-item--danger" role="menuitem" data-wp-on--click="actions.suspendUser">

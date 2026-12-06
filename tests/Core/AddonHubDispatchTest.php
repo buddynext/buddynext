@@ -21,7 +21,6 @@ class AddonHubDispatchTest extends WP_UnitTestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		$ref = new \ReflectionProperty( HubRegistry::class, 'instance' );
-		$ref->setAccessible( true );
 		$ref->setValue( null, null );
 	}
 
@@ -66,7 +65,6 @@ class AddonHubDispatchTest extends WP_UnitTestCase {
 
 		// 2) addon resolve_template resolves its hub (core switch returns null for 'demo').
 		$resolve = new \ReflectionMethod( PageRouter::class, 'resolve_hub_template' );
-		$resolve->setAccessible( true );
 		$this->assertSame( 'demo/index.php', $resolve->invoke( $router, 'demo' ) );
 
 		// 3) addon query var is whitelisted.

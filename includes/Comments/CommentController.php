@@ -50,7 +50,7 @@ class CommentController extends BaseRestController {
 				array(
 					'methods'             => WP_REST_Server::CREATABLE,
 					'callback'            => array( $this, 'create' ),
-					'permission_callback' => array( $this, 'require_auth' ),
+					'permission_callback' => array( $this, 'require_create_comment' ),
 					'args'                => array(
 						'object_type' => array(
 							'required'          => true,
@@ -143,7 +143,7 @@ class CommentController extends BaseRestController {
 				array(
 					'methods'             => WP_REST_Server::DELETABLE,
 					'callback'            => array( $this, 'delete' ),
-					'permission_callback' => array( $this, 'require_auth' ),
+					'permission_callback' => array( $this, 'require_delete_comment' ),
 					'args'                => array(
 						'id' => array(
 							'required' => true,
@@ -201,26 +201,11 @@ class CommentController extends BaseRestController {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public function create( WP_REST_Request $request ): WP_REST_Response|WP_Error {
-		$gate = $this->comments_enabled_gate();
-		if ( is_wp_error( $gate ) ) {
-			return $gate;
-		}
-
-		// Enforce the "Comment on posts" minimum-role setting (Settings → Roles &
-		// Capabilities). The route's require_auth permission_callback only checks
-		// that the user is logged in; without this gate the configured role was
-		// resolved by PermissionService but never applied, so any member could
-		// comment regardless of the setting.
-		$cap_gate = $this->require_cap( 'buddynext-comments/create' );
-		if ( is_wp_error( $cap_gate ) ) {
-			return $cap_gate;
-		}
-
 		$service     = new CommentService();
 		$user_id     = get_current_user_id();
 		$object_type = (string) ( $request->get_param( 'object_type' ) ?? '' );
 		$object_id   = (int) $request->get_param( 'object_id' );
-		$content     = wp_kses_post( (string) ( $request->get_param( 'content' ) ?? '' ) );
+		$content     = (string) ( $request->get_param( 'content' ) ?? '' );
 		$parent_id   = $request->get_param( 'parent_id' ) !== null ? (int) $request->get_param( 'parent_id' ) : null;
 
 		// The post behind this target must be one the viewer can actually see. The
@@ -305,7 +290,7 @@ class CommentController extends BaseRestController {
 		$service    = new CommentService();
 		$comment_id = (int) $request->get_param( 'id' );
 		$user_id    = get_current_user_id();
-		$content    = wp_kses_post( (string) ( $request->get_param( 'content' ) ?? '' ) );
+		$content    = (string) ( $request->get_param( 'content' ) ?? '' );
 
 		// An edit is taking part in the thread: closed on a post that is hidden,
 		// removed or unpublished, the same as a new comment.
@@ -477,6 +462,42 @@ class CommentController extends BaseRestController {
 	 */
 	private function comments_enabled_gate() {
 		return buddynext_feature_refusal( 'comments', 'comments_disabled', __( 'Comments are turned off on this community.', 'buddynext' ) ) ?? true;
+	}
+
+	/**
+	 * Permission callback for adding a comment.
+	 *
+	 * A member may comment when the Comments feature is on and their role holds
+	 * "Comment on posts" (Settings > Roles & Capabilities). The route tells a client
+	 * the answer the comment gives; CommentService keeps the checks that read the
+	 * comment itself.
+	 *
+	 * @return true|WP_Error
+	 */
+	public function require_create_comment(): bool|WP_Error {
+		$auth = $this->require_auth();
+		if ( true !== $auth ) {
+			return $auth;
+		}
+
+		$gate = $this->comments_enabled_gate();
+
+		return true === $gate ? $this->require_cap( 'buddynext-comments/create' ) : $gate;
+	}
+
+	/**
+	 * Permission callback for deleting a comment: the answer CommentService::delete() gives.
+	 *
+	 * @param WP_REST_Request $request Request object.
+	 * @return true|WP_Error
+	 */
+	public function require_delete_comment( WP_REST_Request $request ): bool|WP_Error {
+		$auth = $this->require_auth();
+		if ( true !== $auth ) {
+			return $auth;
+		}
+
+		return $this->permission_refusal( ( new CommentService() )->delete_refusal( (int) $request->get_param( 'id' ), get_current_user_id() ) );
 	}
 
 	/**

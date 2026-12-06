@@ -85,6 +85,10 @@ final class StateReset implements BeforeTestHook {
 		\BuddyNext\Feed\ArticleProvider::class            => array(
 			'resolved' => array(),
 		),
+		// Active-member answers are remembered for one request.
+		\BuddyNext\Auth\MemberHold::class               => array(
+			'active_memo' => array(),
+		),
 		\BuddyNext\Moderation\SafeguardService::class     => array(
 			'bulk_depth' => 0,
 		),
@@ -106,7 +110,10 @@ final class StateReset implements BeforeTestHook {
 		// locale must not read the previous test's folding.
 		\BuddyNext\Core\AssetService::class                => array( 'slug_fold_map' => null ),
 		\BuddyNext\SocialGraph\BlockService::class         => array( 'blocking_pair_cache' => array() ),
-		\BuddyNext\SocialGraph\ConnectionService::class    => array( 'degree_memo' => array() ),
+		\BuddyNext\SocialGraph\ConnectionService::class    => array(
+			'degree_memo'      => array(),
+			'hidden_hash_memo' => array(),
+		),
 		// The hard-ban memo, and its "forget on ban/unban" hooks: the suite resets hooks
 		// between tests, so the flag must reset too or later tests read a stale ban.
 		\BuddyNext\Core\PermissionService::class           => array(
@@ -122,6 +129,8 @@ final class StateReset implements BeforeTestHook {
 		\BuddyNext\Moderation\ModerationService::class     => array(
 			// is_suspended() per user: a suspension written then rolled back must not leak.
 			'suspended_memo'      => array(),
+			// hides_posts() per user, same lifetime as suspended_memo.
+			'hides_memo'          => array(),
 			'reasons_cache'       => null,
 			'reason_labels_cache' => null,
 		),
@@ -177,7 +186,12 @@ final class StateReset implements BeforeTestHook {
 			'dropped_notice'    => array(),
 			'answered_in_space' => array(),
 		),
-		\BuddyNext\Feed\BlogCommentSync::class             => array( 'syncing' => false ),
+		// A classic-form submission flag and the has_card() memo are per request.
+		\BuddyNext\Feed\BlogCommentSync::class             => array(
+			'syncing'      => false,
+			'classic_post' => 0,
+			'card_memo'    => array(),
+		),
 		// Re-entrancy flags, plus the per-request documents config keyed by viewer.
 		// One entry per class: a second key for the same class would silently replace this one.
 		\BuddyNext\Bridges\WPMediaVerseBridge::class       => array(
@@ -187,6 +201,7 @@ final class StateReset implements BeforeTestHook {
 			'documents_config_memo'    => array(),
 			'document_memo'            => array(),
 			'moderation_answers'       => array(),
+			'players'                  => array(),
 		),
 		// Per-request answers to the wp-admin moderation capability.
 		\BuddyNext\Admin\ModerationQueue::class            => array( 'moderate_answers' => array() ),
@@ -196,7 +211,10 @@ final class StateReset implements BeforeTestHook {
 			'search_only'    => false,
 			'live'           => array(),
 			'card_member'    => array(),
+			'viewer_commented' => array(),
 		),
+		// The page's primed preview comments: one request's batch, never the next test's.
+		\BuddyNext\Feed\FeedListener::class              => array( 'previews' => array() ),
 		\BuddyNext\Outbound\WebhookLog::class              => array( 'in_request' => false ),
 		// Per-REQUEST record of spaces unlocked by opening a valid invite link. Must
 		// not survive a test whose invite/space rows rolled back underneath it, or

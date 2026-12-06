@@ -14,6 +14,8 @@ declare( strict_types=1 );
 namespace BuddyNext\Feed;
 
 use BuddyNext\Core\CacheService;
+use BuddyNext\Moderation\ModerationService;
+use BuddyNext\Moderation\SafeguardService;
 use WP_Error;
 
 /**
@@ -48,6 +50,8 @@ class ShareService {
 		}
 
 		global $wpdb;
+
+		$content = buddynext_clean_member_text( $content );
 
 		// Sharing a share shares its ORIGINAL (see root_post_id()). Every check
 		// below, and the card, is about that original.
@@ -114,7 +118,31 @@ class ShareService {
 		if ( is_wp_error( $filtered ) ) {
 			return $filtered;
 		}
-		$content = (string) ( $filtered['content'] ?? $content );
+		$content = buddynext_clean_member_text( (string) ( $filtered['content'] ?? $content ) );
+
+		// The note is member-authored text on a feed card, so it meets the same
+		// content rules a post does (banned words, blocked links, Pro keyword rules):
+		// a hard block refuses the share, a flag publishes it and files a report below.
+		// Content rules only, like a comment: the post-count gates (rate limit,
+		// duplicate, new member) stay with posts.
+		$flag = null;
+		if ( '' !== trim( $content ) ) {
+			$guard = function_exists( 'buddynext_service' ) ? buddynext_service( 'safeguard' ) : new SafeguardService();
+			// Block-listed IPs cannot publish text this way either (same gate as comments).
+			if ( $guard->ip_is_blocked( SafeguardService::client_ip() ) ) {
+				return new WP_Error(
+					'blocked_ip',
+					__( 'Posting from your network is not allowed.', 'buddynext' ),
+					array( 'status' => 403 )
+				);
+			}
+			$scan = $guard->check_content( $content, '', $user_id, 0, 'create', 'repost' );
+			if ( SafeguardService::is_flag_verdict( $scan ) ) {
+				$flag = $scan;
+			} elseif ( is_wp_error( $scan ) ) {
+				return $scan;
+			}
+		}
 
 		// INSERT IGNORE so a concurrent request that slipped past the existence
 		// check above is rejected by the user_post UNIQUE key instead of creating a
@@ -150,7 +178,7 @@ class ShareService {
 
 		// Publish a feed post so the share card appears in the home feed.
 		// Inherit the original post's privacy so visibility rules are respected.
-		$privacy = in_array( $original['privacy'], PostService::valid_privacy_values(), true )
+		$privacy = in_array( $original['privacy'], PostService::stored_privacy_values(), true )
 			? (string) $original['privacy']
 			: 'public';
 
@@ -179,6 +207,11 @@ class ShareService {
 
 		if ( $feed_post_id > 0 ) {
 			do_action( 'buddynext_post_created', $feed_post_id, $user_id, 'share' );
+
+			if ( $flag instanceof WP_Error ) {
+				ModerationService::auto_flag( 'post', $feed_post_id, SafeguardService::flag_reason( $flag ), 0, SafeguardService::report_reason( $flag ) );
+			}
+			( new PostService() )->notify_mentions( $user_id, $feed_post_id, $content );
 		}
 
 		/**
@@ -437,7 +470,7 @@ class ShareService {
 				return array(
 					'id'         => (int) $r['id'],
 					'post_id'    => (int) $r['post_id'],
-					'content'    => $r['content'],
+					'content'    => buddynext_member_text( 'share', (int) $r['id'], (string) $r['content'] ),
 					'created_at' => $r['created_at'],
 				);
 			},

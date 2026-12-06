@@ -17,6 +17,7 @@ bin
 dev
 docker
 docs
+plan
 node_modules
 test-results
 tests

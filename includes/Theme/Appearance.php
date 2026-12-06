@@ -238,9 +238,9 @@ class Appearance {
 		// scale on the owner's colour instead of the host theme's accent.
 		$css = sprintf(
 			':root,[data-bn-theme]{--bn-hue:%1$s;--bn-accent-hue:%1$s;--bn-chroma:%2$s;'
-			. '--bn-accent:%3$s;--bn-accent-500:%3$s;--bn-accent-700:color-mix(in oklch,%3$s 80%%,black);'
-			. '--brand:%3$s;--brand-hover:color-mix(in oklch,%3$s 86%%,black);'
-			. '--brand-light:color-mix(in oklch,%3$s 14%%,white);}',
+			. '--bn-accent:%3$s;--bn-accent-500:%3$s;--bn-accent-700:color-mix(in oklab,%3$s 80%%,black);'
+			. '--brand:%3$s;--brand-hover:color-mix(in oklab,%3$s 86%%,black);'
+			. '--brand-light:color-mix(in oklab,%3$s 14%%,white);}',
 			$hue,
 			$chroma,
 			$hex
@@ -252,8 +252,8 @@ class Appearance {
 		// palette while the community UI follows the admin accent.
 		$css .= sprintf(
 			'.bn-app{--wp--preset--color--primary:%1$s;'
-			. '--wp--preset--color--primary-hover:color-mix(in oklch,%1$s 86%%,black);'
-			. '--wp--preset--color--primary-light:color-mix(in oklch,%1$s 14%%,white);}',
+			. '--wp--preset--color--primary-hover:color-mix(in oklab,%1$s 86%%,black);'
+			. '--wp--preset--color--primary-light:color-mix(in oklab,%1$s 14%%,white);}',
 			$hex
 		);
 
@@ -271,8 +271,8 @@ class Appearance {
 		$css       .= $bn_primary . '{'
 			. 'background-color:var(--bn-accent-solid)!important;border-color:var(--bn-accent-solid)!important;color:var(--bn-accent-fg)!important;}'
 			. '.bn-app .bn-btn[data-variant="primary"]:not(.bn-member-row .bn-follow-btn):hover{'
-			. 'background-color:color-mix(in oklch,var(--bn-accent-solid) 82%,black)!important;'
-			. 'border-color:color-mix(in oklch,var(--bn-accent-solid) 82%,black)!important;}';
+			. 'background-color:color-mix(in oklab,var(--bn-accent-solid) 82%,black)!important;'
+			. 'border-color:color-mix(in oklab,var(--bn-accent-solid) 82%,black)!important;}';
 
 		wp_add_inline_style( 'bn-base', $css );
 	}
@@ -339,7 +339,11 @@ class Appearance {
 	}
 
 	/**
-	 * Print admin custom CSS in the document head (last, so it can override).
+	 * Print the admin's custom CSS in the document head, last so it can override.
+	 *
+	 * It goes through the style API (an inline-only handle printed here at
+	 * wp_head 99) rather than an echoed <style>: enqueued in wp_enqueue_scripts it
+	 * would print before themes that print their own styles later in wp_head.
 	 *
 	 * The field is manage_options-gated; we still neutralise any `</style>`
 	 * break-out attempt on output.
@@ -357,6 +361,9 @@ class Appearance {
 		// browsers still parse as a closing tag. A regex covers them all without
 		// touching valid CSS (which never contains `</style`).
 		$css = (string) preg_replace( '#<\s*/\s*style#i', '', $css );
-		echo "\n<style id=\"bn-custom-css\">\n" . $css . "\n</style>\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- CSS, every </style> break-out form stripped above; admin-only field.
+		// No source file: the handle only carries the inline CSS (<style id="bn-custom-inline-css">).
+		wp_register_style( 'bn-custom', false ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- no src, nothing to version.
+		wp_add_inline_style( 'bn-custom', $css );
+		wp_print_styles( array( 'bn-custom' ) );
 	}
 }

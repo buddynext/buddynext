@@ -72,7 +72,7 @@ $media       = is_array( $msg['media'] ?? null ) ? $msg['media'] : null;
 $read_by_all = ! empty( $msg['read_by_recipient'] );
 
 $msg_ts = is_numeric( $msg_at ) ? (int) $msg_at : strtotime( (string) $msg_at );
-$clock  = '' === (string) $msg_at ? '' : wp_date( get_option( 'time_format', 'g:i A' ), $msg_ts );
+$clock  = '' === (string) $msg_at ? '' : buddynext_date_local( (int) $msg_ts, (string) get_option( 'time_format', 'g:i A' ) );
 $iso    = '' === (string) $msg_at ? '' : gmdate( 'c', $msg_ts );
 
 $bn_classes = array_merge( array( 'bn-dm-msg' ), array_filter( (array) $args['classes'], 'is_string' ) );
@@ -138,20 +138,25 @@ do_action( 'buddynext_part_dm_message_before', $args );
 			$bn_m_url   = (string) ( $media['url'] ?? '' );
 			$bn_m_dl    = (string) ( $media['download'] ?? '' );
 			$bn_m_title = (string) ( $media['title'] ?? '' );
+			// Held for review by MediaVerse: same label and accessible name as a MediaRenderer tile.
+			$bn_m_held = ! empty( $media['held'] );
 			?>
 			<div class="bn-dm-msg__media" data-type="<?php echo esc_attr( $bn_m_type ); ?>">
 				<?php if ( 'video' === $bn_m_type && $bn_m_id > 0 && '' !== $bn_m_url ) : ?>
 					<?php // Same tile as MediaRenderer: a poster only when the engine made one (a video URL is not an image), the dark no-poster surface otherwise, and the play overlay either way. ?>
-					<button type="button" class="bn-media-tile bn-media-tile--video<?php echo '' === $bn_m_thumb ? ' bn-media-tile--no-poster' : ''; ?>" data-bn-media-id="<?php echo esc_attr( (string) $bn_m_id ); ?>" data-media-type="video" data-media-src="<?php echo esc_url( $bn_m_url ); ?>" data-bn-dm="1"<?php echo \BuddyNext\Media\MediaClient::downloads_allowed( $bn_m_id ) ? '' : ' data-no-download="1"'; ?> aria-label="<?php esc_attr_e( 'Play video', 'buddynext' ); ?>">
+					<button type="button" class="bn-media-tile bn-media-tile--video<?php echo '' === $bn_m_thumb ? ' bn-media-tile--no-poster' : ''; ?>" data-bn-media-id="<?php echo esc_attr( (string) $bn_m_id ); ?>" data-media-type="video" data-media-src="<?php echo esc_url( $bn_m_url ); ?>" data-bn-dm="1"<?php echo \BuddyNext\Media\MediaClient::downloads_allowed( $bn_m_id ) ? '' : ' data-no-download="1"'; ?><?php echo $bn_m_held ? ' data-bn-held="1"' : ''; ?> aria-label="<?php echo esc_attr( \BuddyNext\Media\MediaRenderer::held_name( __( 'Play video', 'buddynext' ), $bn_m_held ) ); ?>">
 						<?php if ( '' !== $bn_m_thumb ) : ?>
 							<img class="bn-media-tile__img" src="<?php echo esc_url( $bn_m_thumb ); ?>" alt="<?php echo esc_attr( $bn_m_title ); ?>" loading="lazy" decoding="async">
 						<?php endif; ?>
 						<span class="bn-media-tile__play" aria-hidden="true"><?php echo \BuddyNext\Core\IconService::render( 'play', 'bn-media-tile__play-icon' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- IconService::render() returns wp_kses()-sanitized SVG. ?></span>
+						<?php echo \BuddyNext\Media\MediaRenderer::length_badge( (int) ( $media['duration'] ?? 0 ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- MediaRenderer escapes the label. ?>
+						<?php echo $bn_m_held ? \BuddyNext\Media\MediaRenderer::held_label() : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- held_label() escapes its text and returns kses-sanitized SVG. ?>
 					</button>
 				<?php elseif ( 'image' === $bn_m_type && $bn_m_id > 0 && ( '' !== $bn_m_thumb || '' !== $bn_m_url ) ) : ?>
 					<?php // Canonical BN media tile so the shared lightbox (assets/js/media/lightbox.js) opens it in-page. data-bn-dm flags it as private DM media so the lightbox hides the social chrome (reactions/comments/favorite/share). ?>
-					<button type="button" class="bn-media-tile bn-media-tile--<?php echo esc_attr( $bn_m_type ); ?>" data-bn-media-id="<?php echo esc_attr( (string) $bn_m_id ); ?>" data-media-type="<?php echo esc_attr( $bn_m_type ); ?>" data-media-src="<?php echo esc_url( '' !== $bn_m_url ? $bn_m_url : $bn_m_thumb ); ?>" data-bn-dm="1"<?php echo \BuddyNext\Media\MediaClient::downloads_allowed( $bn_m_id ) ? '' : ' data-no-download="1"'; ?>>
+					<button type="button" class="bn-media-tile bn-media-tile--<?php echo esc_attr( $bn_m_type ); ?>" data-bn-media-id="<?php echo esc_attr( (string) $bn_m_id ); ?>" data-media-type="<?php echo esc_attr( $bn_m_type ); ?>" data-media-src="<?php echo esc_url( '' !== $bn_m_url ? $bn_m_url : $bn_m_thumb ); ?>" data-bn-dm="1"<?php echo \BuddyNext\Media\MediaClient::downloads_allowed( $bn_m_id ) ? '' : ' data-no-download="1"'; ?><?php echo $bn_m_held ? ' data-bn-held="1" aria-label="' . esc_attr( \BuddyNext\Media\MediaRenderer::held_name( '' !== $bn_m_title ? $bn_m_title : __( 'View image', 'buddynext' ), true ) ) . '"' : ''; ?>>
 						<img class="bn-media-tile__img" src="<?php echo esc_url( '' !== $bn_m_thumb ? $bn_m_thumb : $bn_m_url ); ?>" alt="<?php echo esc_attr( $bn_m_title ); ?>" loading="lazy" decoding="async">
+						<?php echo $bn_m_held ? \BuddyNext\Media\MediaRenderer::held_label() : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- held_label() escapes its text and returns kses-sanitized SVG. ?>
 					</button>
 				<?php elseif ( 'image' === $bn_m_type && ( '' !== $bn_m_thumb || '' !== $bn_m_url ) ) : ?>
 					<?php // A legacy photo stored as a plain WordPress attachment has no MediaVerse id for the lightbox, so the same tile opens the full image in a new tab. ?>
@@ -159,7 +164,7 @@ do_action( 'buddynext_part_dm_message_before', $args );
 						<img class="bn-media-tile__img" src="<?php echo esc_url( '' !== $bn_m_thumb ? $bn_m_thumb : $bn_m_url ); ?>" alt="<?php echo esc_attr( $bn_m_title ); ?>" loading="lazy" decoding="async">
 					</a>
 				<?php elseif ( 'audio' === $bn_m_type && '' !== $bn_m_url ) : ?>
-					<audio class="bn-dm-msg__audio" controls<?php echo \BuddyNext\Media\MediaClient::downloads_allowed( $bn_m_id ) ? '' : ' controlsList="nodownload"'; ?> preload="none" src="<?php echo esc_url( $bn_m_url ); ?>"></audio>
+					<?php echo \BuddyNext\Media\MediaRenderer::chat_audio( $bn_m_url, (int) ( $media['duration'] ?? 0 ), ! \BuddyNext\Media\MediaClient::downloads_allowed( $bn_m_id ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- MediaRenderer escapes every attribute. ?>
 				<?php else : ?>
 					<a class="bn-dm-msg__file" href="<?php echo esc_url( '' !== $bn_m_dl ? $bn_m_dl : $bn_m_url ); ?>" target="_blank" rel="noopener">
 						<?php buddynext_icon( 'paperclip' ); ?>

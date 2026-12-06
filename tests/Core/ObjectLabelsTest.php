@@ -253,7 +253,7 @@ class ObjectLabelsTest extends \WP_UnitTestCase {
 			'bn_posts',
 			array(
 				'user_id'    => $author,
-				'content'    => "<p>First   line\nof the post</p>",
+				'content'    => "First   line\nof <3 the post",
 				'created_at' => current_time( 'mysql', true ),
 			)
 		);
@@ -268,7 +268,7 @@ class ObjectLabelsTest extends \WP_UnitTestCase {
 			)
 		);
 
-		$this->assertSame( 'First line of the post', ObjectLabels::excerpt( 'post', $post_id ) );
+		$this->assertSame( 'First line of <3 the post', ObjectLabels::excerpt( 'post', $post_id ) );
 		$this->assertSame( 'A reply', ObjectLabels::excerpt( 'comment', $comment_id ) );
 		$this->assertSame( '', ObjectLabels::excerpt( 'user', $author ) );
 

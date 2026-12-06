@@ -32,7 +32,7 @@ The free plugin and BuddyNext Pro both declare WordPress 6.9 and PHP 8.1 as thei
 - **Themes.** Regular WordPress themes work, and BuddyX, BuddyX Pro and Reign are built for BuddyNext. See [Choosing Your Theme](02a-choosing-a-theme.md).
 - **Caching and optimisation plugins.** See [Page Cache and Optimisation Plugins](09a-page-cache-and-optimisation.md) for what was tested.
 - **Multisite.** One community per network, on the main site. See [Running BuddyNext on a Multisite Network](08b-multisite.md).
-- **BuddyPress and BuddyBoss.** Supported as a migration source only. Running either alongside BuddyNext on a live site is not supported. See [Moving your existing members and content](../migrating-from-buddypress/04-migrating-your-data.md).
+- **BuddyPress, BuddyBoss and PeepSo.** Supported as a migration source only. Running any of them alongside BuddyNext on a live site is not supported. See [Moving your existing members and content](../migrating-from-buddypress/04-migrating-your-data.md).
 - **Companion plugins.** Forums, messaging, media, courses and events come from companion plugins with their own requirements. See [Installing BuddyNext](02-installation.md) for the install order.
 
 ## If something does not work

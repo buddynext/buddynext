@@ -224,9 +224,9 @@ export function bnBlockConfirm( displayName ) {
 	const details = document.createElement( 'div' );
 	const list    = document.createElement( 'ul' );
 	[
-		si( 'blockHidePosts', 'Hide their posts and replies from your feed.' ),
-		si( 'blockStopContact', 'Stop them from following you or sending you messages.' ),
-		si( 'blockRemoveLinks', 'Remove any existing connection or follow between you.' ),
+		si( 'blockHidePosts', 'Hide their posts, comments, reactions and profile from you, and yours from them.' ),
+		si( 'blockStopContact', 'Stop them following, messaging, inviting or notifying you.' ),
+		si( 'blockRemoveLinks', 'Remove any connection or follow between you.' ),
 	].forEach( function ( line ) {
 		const li = document.createElement( 'li' );
 		li.textContent = line;
@@ -1002,6 +1002,11 @@ function paintToast( toast, o, dismiss ) {
 			link.href = o.action.href;
 		}
 		link.textContent = o.action.label;
+		// A short note and a short button share one row ("Post deleted  Undo"); anything longer puts the button
+		// under the text, so the button never squeezes a reason the member has to read.
+		if ( o.title.length + ( o.body || '' ).length > 32 || String( o.action.label ).length > 12 ) {
+			toast.classList.add( 'bn-toast--stacked' );
+		}
 		// A click on the toast dismisses it; let the link navigate instead of being swallowed.
 		link.addEventListener( 'click', function ( e ) {
 			e.stopPropagation();

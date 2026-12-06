@@ -6,11 +6,11 @@ Every member's account and profile can be opened and changed directly from the a
 
 ## Why use it
 
-Support requests are the main reason this exists. A member locked out of their email, unable to clear a bad value from a required field, or asking you to fix a typo in their bio has no way to do any of that themselves if their account is stuck - and you should not have to sign in as them to help. Opening their record from **BuddyNext > Members > Directory** and using **Edit** gives you the same fields they would see on their own Edit Profile screen, from your own admin session.
+Support requests are the main reason this exists. A member locked out of their email, unable to clear a bad value from a required field, or asking you to fix a typo in their bio has no way to do any of that themselves if their account is stuck - and you should not have to sign in as them to help. Opening their record from **BuddyNext > People > Members directory** and using **Edit** gives you the same fields they would see on their own Edit Profile screen, from your own admin session.
 
 ## Where to find it
 
-Go to **BuddyNext > Members > Directory**, find the member in the list, and select **Edit** in their row's actions (next to **View**, which opens their public profile in a new tab instead).
+Go to **BuddyNext > People > Members directory**, find the member in the list, and select **Edit** in their row's actions (next to **View**, which opens their public profile in a new tab instead).
 
 ## What you can change
 
@@ -54,7 +54,7 @@ Editing follows WordPress's own rules for editing a user, so BuddyNext never let
 
 ## Exporting members
 
-The **Export CSV** button at the top of **BuddyNext > Members > Directory** downloads the members you are looking at as a CSV file (ID, login, email, display name, registered date, whether the member is suspended, and member type). It follows the search, role, **member type** and the Active or Suspended tab you have chosen above the list, so choosing a type and exporting gives you, for example, all your Professionals as a spreadsheet. With no filter it downloads every member. Dates in the file read in your site's timezone (**Settings > General**). Because members choose their own display names, a cell that starts with `=`, `+`, `-` or `@` is written with a leading single quote so a spreadsheet shows it as plain text and never runs it as a formula. The moderation log export is written the same way.
+The **Export CSV** button at the top of **BuddyNext > People > Members directory** downloads the members you are looking at as a CSV file (ID, login, email, display name, registered date, whether the member is suspended, and member type). It follows the search, role, **member type** and the Active or Suspended tab you have chosen above the list, so choosing a type and exporting gives you, for example, all your Professionals as a spreadsheet. With no filter it downloads every member. Dates in the file read in your site's timezone (**Settings > General**). Because members choose their own display names, a cell that starts with `=`, `+`, `-` or `@` is written with a leading single quote so a spreadsheet shows it as plain text and never runs it as a formula. The moderation log export is written the same way.
 
 ## Free vs Pro
 

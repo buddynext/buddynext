@@ -289,11 +289,13 @@ class EmailLog {
 		$where_sql = $where ? ( 'WHERE ' . implode( ' AND ', $where ) ) : '';
 
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders -- admin-only debug read, intentionally uncached; WHERE built from a fixed set of prepared clauses.
-		$total  = $args
+		$total = $args
 			? (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$table} {$where_sql}", $args ) )
+			// gate-ok: empty $args branch; $where_sql is built only from fixed clauses and %s placeholders, so with no args it holds no value.
 			: (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$table} {$where_sql}" );
 		$failed = $base_args
 			? (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$table} {$failed_sql}", $base_args ) )
+			// gate-ok: empty $base_args branch; $failed_sql is fixed clauses plus status = 'failed', no value to bind.
 			: (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$table} {$failed_sql}" );
 		// A page past the end (an old link, a hand-edited URL) shows the last page,
 		// not an empty state that claims no email was ever sent.
@@ -434,7 +436,7 @@ class EmailLog {
 							$email     = $this->type_label( (string) $row->type );
 							$is_failed = 'failed' === (string) $row->status;
 							if ( ! empty( $row->digest_date ) ) {
-								$email .= ' · ' . date_i18n( (string) get_option( 'date_format' ), (int) strtotime( (string) $row->digest_date ) );
+								$email .= ' · ' . buddynext_date_local( (int) strtotime( (string) $row->digest_date ), (string) get_option( 'date_format' ), new \DateTimeZone( 'UTC' ) );
 							}
 							?>
 							<tr>
@@ -473,7 +475,7 @@ class EmailLog {
 									$sent_exact = buddynext_date_local( (string) $row->sent_at, 'M j, Y g:i a' );
 									?>
 									<?php if ( '' !== $sent_ago ) : ?>
-										<time datetime="<?php echo esc_attr( (string) $row->sent_at ); ?>Z" title="<?php echo $sent_exact; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- buddynext_date_local() returns esc_html()'d output, quotes encoded. ?>"><?php echo $sent_ago; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- buddynext_time_ago() returns escaped output. ?></time>
+										<time datetime="<?php echo esc_attr( (string) $row->sent_at ); ?>Z" title="<?php echo esc_attr( $sent_exact ); ?>"><?php echo $sent_ago; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- buddynext_time_ago() returns escaped output. ?></time>
 									<?php else : ?>
 										<?php echo esc_html( '—' ); ?>
 									<?php endif; ?>

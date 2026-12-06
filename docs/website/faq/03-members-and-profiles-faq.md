@@ -48,7 +48,7 @@ It depends on the type. If the site owner set the type to **Lock it once chosen*
 
 ## What happens to my data if I delete my account?
 
-Deletion is a full erasure with no "keep my content" option: your profile data, preferences, follows, connections, and blocks are erased, and your posts and comments are permanently deleted along with the account. This can't be undone. If you only want to step away rather than close the account for good, consider making your profile private or muting people instead. See [Privacy and Data](../accounts-access/08-privacy-and-data.md).
+Deletion is a full erasure with no "keep my content" option: your profile data, preferences, follows, connections, and blocks are erased, and your posts and comments are permanently deleted along with the account. BuddyNext never removes another plugin's content: messages and uploads in MediaVerse, for example, are erased by MediaVerse's own privacy tools. This can't be undone. If you only want to step away rather than close the account for good, consider making your profile private or muting people instead. See [Privacy and Data](../accounts-access/08-privacy-and-data.md).
 
 ## Can I get a copy of my data before I decide?
 

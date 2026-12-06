@@ -12,7 +12,7 @@ Your report is added to the moderation queue as a pending item. The person you r
 
 ## Can I report the same post more than once, or does reporting it get it removed faster?
 
-Each member can report a given item once - a second attempt is blocked. Reports from different members on the same item are grouped together, and the combined count raises the item's urgency in the queue (three or more reports marks it Urgent). Once an item reaches the Auto-Hide Threshold (five distinct reports by default), it is automatically put "Under review" and hidden from other members while a moderator decides - nothing is deleted at that point. See [Reporting Content](../moderation/01-reporting-content.md).
+Each member can report a given item once - a second attempt is blocked. Reports from different members on the same item are grouped together, and the combined count raises the item's urgency in the queue (three or more reports marks it Urgent). Once an item reaches the **Auto-hide after N reports** setting (5 by default, under Moderation > Controls; reports from accounts less than 7 days old do not count, and 0 turns auto-hide off), it is automatically put "Under review" and hidden from other members while a moderator decides - nothing is deleted at that point. See [Reporting Content](../moderation/01-reporting-content.md).
 
 ## Are photo and video reports handled the same way as post reports?
 
@@ -28,8 +28,8 @@ They escalate from lightest to heaviest:
 
 - **Warning** - a formal, recorded notice. Nothing is restricted.
 - **Strike** - a counted mark against the member. Reaching a threshold escalates automatically to a warning email, then a suspension, then (if the owner has opted in) a permanent ban.
-- **Suspension** - blocks the member from posting for a set period or indefinitely; their existing content stays visible and they can still read the community.
-- **Shadow-ban** - silently hides the member's content from everyone else. The member sees their own posts normally and is not told, which is what makes it effective against repeat spammers who would just create a new account if openly banned.
+- **Suspension** - stops the member posting, commenting and reacting for a set period or indefinitely. A plain suspension hides nothing: their profile and content stay visible and they can still read the community; only the leaderboard leaves them off. A suspended member who tries to post, comment or react is told their account is suspended and is given a link to appeal. A suspension that hides their posts also hides their comments, reactions, notifications and profile from everyone but the member and staff.
+- **Shadow-ban** - silently hides the member's posts, comments, reactions, notifications and profile from everyone else except moderators and administrators. The member sees their own posts normally and is not told, which is what makes it effective against repeat spammers who would just create a new account if openly banned.
 
 See [Moderating a Member](../moderation/03-user-moderation.md).
 
@@ -43,7 +43,7 @@ No. Sign-up spam protection is built in - it quietly screens out bots and fake s
 
 ## Is two-factor authentication required?
 
-Not by default - 2FA is opt-in, and each member decides for their own account. An owner can require it for specific roles (Administrators, Administrators and editors, or Everyone) under Members > Registration & Login. A member in a required role is held on the account setup screen until they add a second factor, but their sign-in itself still works - they are not locked out. See [Two-Factor Authentication](../accounts-access/05-two-factor-authentication.md).
+Not by default - 2FA is opt-in, and each member decides for their own account. An owner can require it for specific roles (Administrators, Administrators and editors, or Everyone) under People > Registration & Login. A member in a required role is held on the account setup screen until they add a second factor, but their sign-in itself still works - they are not locked out. See [Two-Factor Authentication](../accounts-access/05-two-factor-authentication.md).
 
 ## Related
 

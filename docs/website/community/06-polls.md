@@ -6,7 +6,7 @@ A poll is a post that asks members a question and lets them choose from a short 
 
 ![A poll card showing the question, options as result bars with percentages, and the total vote count](../images/poll-card.webp)
 
-![The BuddyNext Platform > Features tab, where the "Polls" feature toggle turns the poll composer on or off](../images/admin-features.webp)
+![The BuddyNext Settings > Features tab, where the "Polls" feature toggle turns the poll composer on or off](../images/admin-features.webp)
 
 ## Why use it
 
@@ -18,15 +18,18 @@ For an owner, polls turn the feed into a two-way channel. Use one to settle a de
 
 ### Create a poll
 
-1. Open the post composer at the top of the feed.
-2. Switch the composer to poll mode using the poll tool.
-3. Type your **question** in the main composer field. The question is required, the same as the text on any other post.
-4. Fill in the answer **options**. The composer gives you two required option fields plus three optional ones, so a poll can offer up to five choices.
-5. Optionally set a **closing date and time** in the "Poll ends" field. The picker starts at the current time, and the composer says the end must be in the future. Leave it blank to keep the poll open indefinitely.
-6. Post it. The poll appears in the feed as a card showing the question and its options.
+1. Open the post composer at the top of the feed and write your **question** in the main field. The question is required, like the text on any post.
+2. Select the **Poll** tool. One boxed **Poll** panel opens under the question.
+
+![The Poll panel in the composer with two options, Add option, and the Ends in choices](../images/composer-poll-panel.webp)
+
+3. Fill in the first two options. Select **Add option** for more, up to five. A poll needs at least two filled-in options.
+4. Choose **Ends in**: **No end**, **1 day**, **3 days** (the default), **1 week** or **Pick date**. Under the choices the panel says when voting stops, in your site's time zone, for example "Members can vote until Tue, Dec 8, 5:17 AM, site time". **Pick date** opens a date and time field; the time must be in the future and cannot be before the post's own publish time.
+5. Select **Post**. The poll appears in the feed as a card showing the question and its options.
+
+To drop the poll, select the **x** on the panel. A post is a poll, an announcement or a document, never two: if you open another while the poll is in use, the composer asks before it replaces one. See [Post Composer](02-post-composer.md#one-tool-at-a-time).
 
 > **Note:** A poll needs at least two options and offers up to five. The composer will not let you post a poll with fewer than two filled-in options.
-
 
 ### Vote
 
@@ -43,17 +46,18 @@ Polls are on by default. There is a single setting that controls whether members
 
 | Setting | What it does | Default |
 |---------|--------------|---------|
-| Polls (BuddyNext > Platform > Features) | Lets members attach a poll to their posts. Turn it off to remove the poll tool from the composer for everyone. | On |
+| Polls (BuddyNext > Settings > Features) | Lets members attach a poll to their posts. Turn it off to remove the poll tool from the composer for everyone. | On |
 
 When the setting is off, the poll tool no longer appears in the composer and members post only regular text, link, and photo updates.
 
 ## Good to know
 
-- **Minimum two options, up to five.** The composer offers two required option fields and three optional ones, so a poll carries between two and five choices. This keeps polls quick to read and quick to answer.
+- **Minimum two options, up to five.** The panel starts with two fields and **Add option** adds up to three more, so a poll carries between two and five choices. This keeps polls quick to read and quick to answer.
 - **One vote per person.** Each member can hold one vote on a poll at a time. They can switch it to another option or remove it, but they cannot stack multiple votes.
 - **The question is required.** A poll posts as a normal feed post whose text is the question, so an empty question is not allowed.
 - **Results are live.** There is no "submit" step and no waiting. The moment a vote lands, every viewer's card reflects the new totals on their next view.
-- **Optional closing date.** A poll can carry a closing date and time, set in the composer's "Poll ends" field. Once that time passes, the poll stops accepting votes and the card shows a "Poll closed" state; the results stay visible. A past or invalid end time, or one before the post's scheduled publish time, is refused with a message. Leave the field blank and the poll stays open and votable for as long as the post exists.
+- **Optional closing date.** A poll can carry a closing date and time, set with the **Ends in** choices. Once that time passes, the poll stops accepting votes and the card shows a "Poll closed" state; the results stay visible. A past or invalid end time, or one before the post's scheduled publish time, is refused with a message. Choose **No end** and the poll stays open and votable for as long as the post exists.
+- **A new poll shows no empty results.** Until someone votes, the card reads "Be the first to vote" instead of 0% bars and 0 votes.
 
 ## Related
 

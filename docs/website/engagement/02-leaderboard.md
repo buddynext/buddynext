@@ -74,6 +74,10 @@ The leaderboard is part of gamification, so its setup is the gamification setup:
 
 The leaderboard is available in the free plugin and does not require BuddyNext Pro. It needs the WB Gamification companion to supply the rankings, but not a Pro license.
 
+## What changed in 1.3.1
+
+- **Blocked pairs do not see each other.** A member you blocked, or who blocked you, is left off your leaderboard. Ranks stay real, so you may see a gap where a hidden member would be.
+
 ## Related
 
 - [Gamification: points, badges, and levels](01-gamification.md) - how the points behind the board are earned

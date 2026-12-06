@@ -108,6 +108,15 @@ class ArticleProviderTest extends \WP_UnitTestCase {
 		$this->assertFalse( ArticleProvider::show_composer_tab( $writer, array( 'surface' => 'feed' ) ), 'The Articles nav switch turns it off.' );
 	}
 
+	public function test_the_navigation_switch_that_hides_the_tab_is_offered_without_member_blog(): void {
+		$this->assertFalse( \BuddyNext\Bridges\MemberBlogBridge::available(), 'Runs without Member Blog.' );
+		$items = ( new \BuddyNext\Bridges\MemberBlogBridge() )->register_integration(
+			( new \BuddyNext\Feed\BlogPostListener() )->register_integration( array() )
+		);
+
+		$this->assertTrue( $items['blog']['has_nav'], 'Integration Settings shows the Articles Navigation switch, the one that hides the composer tab.' );
+	}
+
 	public function test_the_composer_tab_filter_has_the_last_word(): void {
 		$writer  = self::factory()->user->create( array( 'role' => 'author' ) );
 		$context = array();

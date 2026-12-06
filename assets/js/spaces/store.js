@@ -395,7 +395,8 @@ function swapButtonState( btn, newState ) {
 	// clobbering it with a text-only textContent) so a client-side join doesn't
 	// leave the button visually half-rendered until the next reload.
 	var newLabel = labelMap[ newState ];
-	var iconCheck = 'joined' === newState ? t( 'iconCheck', '' ) : '';
+	// An event teaser's button keeps its size across Join / Requested / Joined, so it never gets the icon.
+	var iconCheck = 'joined' === newState && ! btn.closest( '.bn-event-teaser__join' ) ? t( 'iconCheck', '' ) : '';
 	if ( iconCheck ) {
 		btn.textContent = '';
 		var iconTpl = document.createElement( 'template' );
@@ -502,7 +503,7 @@ function surfacePaywall( btn, spaceId, data ) {
 		body.appendChild( p );
 	}
 
-	var label = ( paywall && paywall.cta_label ) ? paywall.cta_label : t( 'paywallBecomeMember', 'Become a Member' );
+	var label = ( paywall && paywall.cta_label ) ? paywall.cta_label : t( 'seePlans', 'See plans' );
 
 	if ( paywall && paywall.cta_url ) {
 		var a = document.createElement( 'a' );
@@ -834,8 +835,8 @@ var storeInstance = store( 'buddynext/spaces', {
 	 * data-wp-bind--hidden — replacing the old imperative showState() dataset/
 	 * .hidden paint loop and the openSpaceModal()/.hidden modal toggles. The
 	 * settings page is a single global instance, so these live on global store
-	 * state (not per-element context); getters derive the per-block `hidden`
-	 * booleans because Interactivity directives can't evaluate === / ! inline.
+	 * state (not per-element context); getters derive the per-phase booleans
+	 * because directives can't evaluate === inline (only one leading !).
 	 *
 	 * savebarPhase: 'idle' | 'dirty' | 'saving' | 'saved'
 	 * ─────────────────────────────────────────────────────────────────────── */
@@ -849,12 +850,18 @@ var storeInstance = store( 'buddynext/spaces', {
 
 		// Savebar: the bar is hidden only in the idle phase; each status pill is
 		// hidden unless its phase is the active one.
+		/** @deprecated 1.3.1, removal planned 1.5.0. Bind hidden to !state.savebarHasForm. */
 		get savebarHidden() { return ! storeInstance.state.savebarHasForm; },
 		get savebarDirtyHidden() { return 'dirty' !== storeInstance.state.savebarPhase; },
+		/** @deprecated 1.3.1, removal planned 1.5.0. Bind hidden to !state.savebarSaving and !state.savebarSaved. */
 		get savebarSavingHidden() { return 'saving' !== storeInstance.state.savebarPhase; },
 		get savebarSavedHidden() { return 'saved' !== storeInstance.state.savebarPhase; },
+		// Show-getters: settings.php negates them once so a missing store keeps the bar hidden.
+		get savebarSaving() { return 'saving' === storeInstance.state.savebarPhase; },
+		get savebarSaved() { return 'saved' === storeInstance.state.savebarPhase; },
 
 		// Danger-zone modals: hidden is the negation of the open flag.
+		/** @deprecated 1.3.1, removal planned 1.5.0. Bind hidden to !state.modalTransferOpen and !state.modalArchiveOpen. */
 		get modalTransferHidden() { return ! storeInstance.state.modalTransferOpen; },
 		get modalArchiveHidden() { return ! storeInstance.state.modalArchiveOpen; },
 	},

@@ -15,11 +15,11 @@
  */
 
 import { store, getContext, getElement, withScope } from '@wordpress/interactivity';
-import { bnToast, bnReloadWithToast } from '@buddynext/shell-dialog';
+import { bnToast } from '@buddynext/shell-dialog';
 import { restError, restFetch , toastRestError } from '@buddynext/rest-client';
 import { onNavReady } from '@buddynext/nav-init';
 import { mediaPreview, mediaKind, uploadMedia, deleteMedia, validateMedia } from '@buddynext/upload-core';
-import { t, fmt, prependFeedCard, clearField, autoResizeTextarea, toUtcSqlDatetime, siteNowInputValue } from '@buddynext/feed-shared';
+import { t, fmt, bnShowPosted, clearField, autoResizeTextarea, toUtcSqlDatetime, siteNowInputValue, siteTzOffset } from '@buddynext/feed-shared';
 import { bnClampPopoverToViewport } from '@buddynext/popover';
 
 /* ── Post composer ───────────────────────────────────────────────────────── */
@@ -249,6 +249,9 @@ function maybeDetectLink( ctx ) {
 				title:       data.title || '',
 				description: data.description || '',
 				thumbnail:   data.thumbnail || '',
+				thumb_w:     data.thumb_w || 0,
+				thumb_h:     data.thumb_h || 0,
+				sig:         data.sig || '',
 			};
 		} catch ( _e ) {
 			// Network/preview failure degrades silently — the URL still posts as text.
@@ -295,7 +298,7 @@ function audiencePayload( p ) {
 }
 
 /* ── Composer drafts (localStorage-backed) ───────────────────────────────
- * Stored as JSON at `bn_composer_draft_{user_id}`. We debounce writes by
+ * Stored as JSON at `bn_composer_draft_{user_id}_{context}`. We debounce writes by
  * 1.5s after the last keystroke to avoid hammering localStorage on every
  * character. A successful publish clears the draft. The server-sync seam
  * is intentionally minimal: drafts only round-trip to /me/drafts when
@@ -307,34 +310,82 @@ const DRAFT_DEBOUNCE_MS = 1500;
 const _draftTimers      = new Map();
 let   _draftStatusTimer = null;
 
-function draftKey( userId ) {
+/**
+ * Where a composer lives: `space-{id}`, `home` or `profile`. Read from the server
+ * context, never guessed from the URL. Empty means "unknown", and an unknown
+ * context neither saves nor restores (fail closed, e.g. old cached HTML).
+ *
+ * @param {Object} ctx Composer context.
+ * @return {string}
+ */
+function draftContext( ctx ) {
+	const spaceId = parseInt( ctx && ctx.spaceId, 10 ) || 0;
+	if ( spaceId > 0 ) {
+		return 'space-' + spaceId;
+	}
+	const c = ctx && ctx.draftContext;
+	return 'home' === c || 'profile' === c ? c : '';
+}
+
+function draftKey( userId, dctx ) {
+	return 'bn_composer_draft_' + ( parseInt( userId, 10 ) || 0 ) + '_' + dctx;
+}
+
+function legacyDraftKey( userId ) {
 	return 'bn_composer_draft_' + ( parseInt( userId, 10 ) || 0 );
 }
 
-function readDraft( userId ) {
+/**
+ * Read the draft written in this context. A draft saved before drafts were keyed
+ * by context (1.1.2 / 1.3.0) lives at the bare per-user key and records
+ * `spaceId`: > 0 belongs to that Space, 0 to the home feed. It is moved into its
+ * own context key the first time that context reads it, so it restores once and
+ * never elsewhere. Any other shape cannot be placed, so it is removed.
+ */
+function readDraft( userId, dctx ) {
+	if ( ! dctx ) {
+		return null;
+	}
 	try {
-		const raw = window.localStorage.getItem( draftKey( userId ) );
-		if ( ! raw ) {
-			return null;
+		const ls  = window.localStorage;
+		const old = legacyDraftKey( userId );
+		const raw = ls.getItem( old );
+		if ( raw ) {
+			let legacy = null;
+			try { legacy = JSON.parse( raw ); } catch ( _e ) {}
+			const sid  = legacy && Number.isInteger( legacy.spaceId ) && legacy.spaceId >= 0 ? legacy.spaceId : -1;
+			const home = sid < 0 ? '' : ( sid > 0 ? 'space-' + sid : 'home' );
+			if ( '' === home ) {
+				ls.removeItem( old );
+			} else if ( home === dctx && ! ls.getItem( draftKey( userId, dctx ) ) ) {
+				ls.setItem( draftKey( userId, dctx ), raw );
+				ls.removeItem( old );
+			} else if ( home === dctx ) {
+				ls.removeItem( old );
+			}
 		}
-		return JSON.parse( raw );
+		const own = ls.getItem( draftKey( userId, dctx ) );
+		return own ? JSON.parse( own ) : null;
 	} catch ( _e ) {
 		return null;
 	}
 }
 
-function writeDraft( userId, payload ) {
+function writeDraft( userId, dctx, payload ) {
 	try {
-		window.localStorage.setItem( draftKey( userId ), JSON.stringify( payload ) );
+		window.localStorage.setItem( draftKey( userId, dctx ), JSON.stringify( payload ) );
 		return true;
 	} catch ( _e ) {
 		return false;
 	}
 }
 
-function clearDraft( userId ) {
+function clearDraft( userId, dctx ) {
+	if ( ! dctx ) {
+		return;
+	}
 	try {
-		window.localStorage.removeItem( draftKey( userId ) );
+		window.localStorage.removeItem( draftKey( userId, dctx ) );
 	} catch ( _e ) {}
 }
 
@@ -352,6 +403,159 @@ function setDraftStatus( ctx, status, transient ) {
 			ctx.draftStatus = '';
 		}, 2000 );
 	}
+}
+
+/**
+ * The site timezone's name as the server reports it ("Asia/Kolkata" or "+05:30").
+ *
+ * @param {Object} ctx Composer context.
+ * @return {string} Zone name.
+ */
+function tzWords( ctx ) {
+	return ctx.tzName || '';
+}
+
+/** @param {string} sql UTC "Y-m-d H:i:s". @return {number} ms, or 0. */
+function utcMs( sql ) {
+	return sql ? new Date( sql.replace( ' ', 'T' ) + 'Z' ).getTime() || 0 : 0;
+}
+
+/** The one tool a post carries: 'document', 'poll', 'announcement' or ''. */
+function carriedTool( ctx ) {
+	if ( ( ctx.documentId || 0 ) > 0 || ctx.documentUploading ) { return 'document'; }
+	return 'poll' === ctx.composerType || 'announcement' === ctx.composerType ? ctx.composerType : '';
+}
+
+/** Remove a preview tile and free the blob URL its audio player holds. */
+function dropThumb( el ) {
+	el.querySelectorAll( 'audio' ).forEach( ( a ) => { if ( 0 === a.src.indexOf( 'blob:' ) ) { URL.revokeObjectURL( a.src ); } } );
+	el.remove();
+}
+
+function toolName( kind ) {
+	return {
+		poll:         t( 'toolPoll', 'poll' ),
+		announcement: t( 'toolAnnouncement', 'announcement' ),
+		document:     t( 'toolDocument', 'document' ),
+	}[ kind ] || '';
+}
+
+/**
+ * Ask before a tool replaces another. A post is a poll, an announcement or has a document,
+ * never two: the composer used to close one silently and submit dropped the poll or the
+ * announcement when a document was attached. Returns false (and opens the question) on a clash.
+ *
+ * @param {Object} ctx    Composer context.
+ * @param {string} target Tool being opened.
+ * @return {boolean} True when nothing is in the way.
+ */
+function toolFree( ctx, target ) {
+	const cur = carriedTool( ctx );
+	if ( cur && cur !== target ) {
+		ctx.conflictTarget = target;
+		return false;
+	}
+	ctx.conflictTarget = '';
+	return true;
+}
+
+/**
+ * A tile that stays in the attachment row for a file that could not be attached, until the member
+ * removes it. A toast alone vanished and Post then published the text without the file, silently.
+ *
+ * @param {HTMLElement|null} area    The preview row.
+ * @param {File}             file    The rejected file.
+ * @param {string}           message Why it was rejected.
+ * @return {void}
+ */
+function addFailedTile( area, file, message ) {
+	if ( ! area ) { return; }
+	area.hidden = false;
+	const tile = document.createElement( 'div' );
+	tile.className = 'bn-composer__media-failed';
+	tile.setAttribute( 'role', 'alert' );
+	const text = document.createElement( 'span' );
+	text.className = 'bn-composer__media-failed-text';
+	const name = document.createElement( 'b' );
+	name.textContent = file.name || '';
+	text.append( name, document.createTextNode( ' ' + message ) );
+	const remove = document.createElement( 'button' );
+	remove.type = 'button';
+	remove.className = 'bn-modal__close bn-composer__media-failed-remove';
+	remove.setAttribute( 'aria-label', fmt( t( 'removeFailedFile', 'Remove %s' ), file.name || '' ) );
+	remove.textContent = '×';
+	remove.addEventListener( 'click', () => {
+		tile.remove();
+		if ( ! area.children.length ) { area.hidden = true; }
+	} );
+	tile.append( text, remove );
+	area.appendChild( tile );
+}
+
+/** @param {number} seconds Length. @return {string} m:ss */
+function clock( seconds ) {
+	const s = Math.max( 0, Math.round( seconds ) );
+	return Math.floor( s / 60 ) + ':' + String( s % 60 ).padStart( 2, '0' );
+}
+
+const POLL_MAX_OPTIONS = 5;
+const POLL_DAYS        = { '1d': 1, '3d': 3, '1w': 7 };
+
+/**
+ * Poll deadline as UTC "Y-m-d H:i:s" from the chosen duration ('' = no end).
+ * Presets count from now, so the end is fresh at the moment the post is sent.
+ *
+ * @param {Object} ctx Composer context.
+ * @return {string} UTC datetime or ''.
+ */
+function pollEndUtc( ctx ) {
+	// Page cached before the update: its markup has no duration chips, only the date input.
+	if ( undefined === ctx.pollDuration ) {
+		const legacy = document.querySelector( '.bn-composer__poll-end-input' );
+		return legacy && legacy.value ? toUtcSqlDatetime( legacy.value ) : '';
+	}
+	if ( 'custom' === ctx.pollDuration ) {
+		return ctx.pollEndUtc || '';
+	}
+	const days = POLL_DAYS[ ctx.pollDuration ];
+	return days ? new Date( Date.now() + days * 86400000 ).toISOString().slice( 0, 19 ).replace( 'T', ' ' ) : '';
+}
+
+/**
+ * The poll end in words, in SITE time (the site offset applied to a UTC clock).
+ *
+ * @param {Object} ctx Composer context.
+ * @return {string} Sentence for under the duration chips.
+ */
+function pollEndWords( ctx ) {
+	if ( 'none' === ctx.pollDuration ) {
+		return t( 'pollStaysOpen', 'The poll stays open.' );
+	}
+	const utc = pollEndUtc( ctx );
+	if ( ! utc ) {
+		return t( 'pollPickDate', 'Pick when voting closes.' );
+	}
+	const site = new Date( new Date( utc.replace( ' ', 'T' ) + 'Z' ).getTime() + siteTzOffset() * 1000 );
+	const when = new Intl.DateTimeFormat( document.documentElement.lang || undefined, {
+		weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'UTC',
+	} ).format( site );
+	/* translators: %s: date and time, e.g. "Tue, 8 Dec, 5:00 pm" */
+	return t( 'pollVoteUntil', 'Members can vote until %1$s, site time (%2$s).' ).replace( '%1$s', when ).replace( '%2$s', tzWords( ctx ) );
+}
+
+/**
+ * Count the filled poll options into the context (drives the Post button).
+ *
+ * @param {Object} ctx Composer context.
+ * @return {void}
+ */
+function syncPollFilled( ctx ) {
+	let filled = 0;
+	document.querySelectorAll( '.bn-composer__poll-option' ).forEach( ( el ) => {
+		if ( el.value.trim() && ! el.closest( '.bn-composer__poll-row' ).hidden ) { filled++; }
+	} );
+	ctx.pollFilled = filled;
+	if ( filled >= 2 ) { ctx.pollError = ''; }
 }
 
 /**
@@ -392,6 +596,13 @@ function resetComposerSubForms( ctx ) {
 	ctx.scheduledAt           = '';
 	ctx.announcementExpiresAt = '';
 
+	ctx.pollRows     = 2;
+	ctx.pollFilled   = 0;
+	ctx.pollDuration = '3d';
+	ctx.pollEndUtc   = '';
+	ctx.pollError    = '';
+	ctx.conflictTarget = '';
+
 	ctx.membersOnly = false;
 	ctx.addToStory  = false;
 
@@ -412,7 +623,11 @@ function scheduleDraftSave( ctx ) {
 	if ( userId <= 0 ) {
 		return;
 	}
-	const key = String( userId );
+	const dctx = draftContext( ctx );
+	if ( ! dctx ) {
+		return;
+	}
+	const key = userId + ':' + dctx;
 	if ( _draftTimers.has( key ) ) {
 		clearTimeout( _draftTimers.get( key ) );
 	}
@@ -449,12 +664,11 @@ function scheduleDraftSave( ctx ) {
 		};
 		if ( ( payload.content || '' ).trim() === '' ) {
 			// Empty content -> drop any stale draft instead of saving '' forever.
-			clearDraft( userId );
+			clearDraft( userId, dctx );
 			ctx.hasDraft = false;
 			setDraftStatus( ctx, '', false );
 		} else {
-			if ( writeDraft( userId, payload ) ) {
-			}
+			writeDraft( userId, dctx, payload );
 			ctx.hasDraft = true;
 			setDraftStatus( ctx, t( 'draftSaved', 'Draft saved' ), true );
 		}
@@ -567,7 +781,7 @@ function restoreDraftsOnLoad() {
 			}
 		}
 
-		const draft = readDraft( userId );
+		const draft = readDraft( userId, draftContext( ctxData ) );
 		if ( ! draft || ! draft.content ) {
 			return;
 		}
@@ -581,6 +795,7 @@ function restoreDraftsOnLoad() {
 		// composerType is deliberately NOT restored -- see scheduleDraftSave().
 		// A draft from before this change may still carry one; ignoring it here is
 		// what heals those drafts without a migration.
+		// Privacy is restored only because the draft is from this very context.
 		ctxData.privacy      = draft.privacy || ctxData.privacy;
 		ctxData.hasDraft     = true;
 		ctxData.draftStatus  = t( 'draftRestored', 'Draft restored' );
@@ -611,7 +826,7 @@ function restoreDraftsOnLoad() {
 
 onNavReady( restoreDraftsOnLoad );
 
-const { state } = store( 'buddynext/post-composer', {
+const { state, actions } = store( 'buddynext/post-composer', {
 	state: {
 		get open() {
 			try { return !! getContext().composerOpen; } catch ( _e ) { return false; }
@@ -622,12 +837,106 @@ const { state } = store( 'buddynext/post-composer', {
 		get isPoll() {
 			try { return getContext().composerType === 'poll'; } catch ( _e ) { return false; }
 		},
+		/** @deprecated 1.3.1, removal planned 1.5.0. Bind hidden to !state.isPoll. */
 		get isNotPoll() {
 			try { return getContext().composerType !== 'poll'; } catch ( _e ) { return true; }
+		},
+		get promptPlaceholder() {
+			try {
+				const ctx = getContext();
+				return 'poll' === ctx.composerType ? t( 'pollQuestionPlaceholder', 'Ask your question…' ) : ctx.defaultPlaceholder;
+			} catch ( _e ) { return ''; }
+		},
+		get submitDisabled() {
+			try {
+				const ctx = getContext();
+				if ( ctx.submitting ) { return true; }
+				if ( ctx.scheduleOpen && ( ! ctx.scheduledAt || state.scheduleError ) ) { return true; }
+				if ( 'announcement' === ctx.composerType && state.announceError ) { return true; }
+				return 'poll' === ctx.composerType && ( ! ( ctx.content || '' ).trim() || ctx.pollFilled < 2 );
+			} catch ( _e ) { return false; }
+		},
+		get pollRow3Shown() {
+			try { return getContext().pollRows >= 3; } catch ( _e ) { return false; }
+		},
+		get pollRow4Shown() {
+			try { return getContext().pollRows >= 4; } catch ( _e ) { return false; }
+		},
+		get pollRow5Shown() {
+			try { return getContext().pollRows >= 5; } catch ( _e ) { return false; }
+		},
+		get pollFull() {
+			try { return getContext().pollRows >= POLL_MAX_OPTIONS; } catch ( _e ) { return false; }
+		},
+		get pollAddLabel() {
+			try {
+				const left = POLL_MAX_OPTIONS - getContext().pollRows;
+				return left < POLL_MAX_OPTIONS - 2
+					? t( 'pollAddOptionLeft', 'Add option (%d left)' ).replace( '%d', String( left ) )
+					: t( 'pollAddOption', 'Add option' );
+			} catch ( _e ) { return ''; }
+		},
+		get pollChip_none() {
+			try { return getContext().pollDuration === 'none' ? 'true' : 'false'; } catch ( _e ) { return 'false'; }
+		},
+		get pollChip_1d() {
+			try { return getContext().pollDuration === '1d' ? 'true' : 'false'; } catch ( _e ) { return 'false'; }
+		},
+		get pollChip_3d() {
+			try { return getContext().pollDuration === '3d' ? 'true' : 'false'; } catch ( _e ) { return 'false'; }
+		},
+		get pollChip_1w() {
+			try { return getContext().pollDuration === '1w' ? 'true' : 'false'; } catch ( _e ) { return 'false'; }
+		},
+		get pollChip_custom() {
+			try { return getContext().pollDuration === 'custom' ? 'true' : 'false'; } catch ( _e ) { return 'false'; }
+		},
+		get pollCustom() {
+			try { return 'custom' === getContext().pollDuration; } catch ( _e ) { return false; }
+		},
+		get pollError() {
+			try { return getContext().pollError || ''; } catch ( _e ) { return ''; }
+		},
+		get pollEndWords() {
+			try { return pollEndWords( getContext() ); } catch ( _e ) { return ''; }
+		},
+		get scheduleError() {
+			try {
+				const ms = utcMs( getContext().scheduledAt );
+				return ms && ms < Date.now() - 60000 ? t( 'schedulePickFuture', 'Pick a time in the future.' ) : '';
+			} catch ( _e ) { return ''; }
+		},
+		get scheduleInvalid() {
+			try { return state.scheduleError ? 'true' : 'false'; } catch ( _e ) { return 'false'; }
+		},
+		get announceError() {
+			try {
+				const ctx = getContext();
+				const exp = utcMs( ctx.announcementExpiresAt );
+				return exp && exp <= Math.max( utcMs( ctx.scheduleOpen ? ctx.scheduledAt : '' ), Date.now() ) ? t( 'announceAfterPublish', 'Choose a time after the publish time.' ) : '';
+			} catch ( _e ) { return ''; }
+		},
+		get announceInvalid() {
+			try { return state.announceError ? 'true' : 'false'; } catch ( _e ) { return 'false'; }
+		},
+		get conflictText() {
+			try {
+				const ctx = getContext();
+				if ( ! ctx.conflictTarget ) { return ''; }
+				return t( 'toolConflict', 'A post can have a poll, an announcement or a document, not two of them. Remove the %1$s to add the %2$s?' )
+					.replace( '%1$s', toolName( carriedTool( ctx ) ) ).replace( '%2$s', toolName( ctx.conflictTarget ) );
+			} catch ( _e ) { return ''; }
+		},
+		get conflictKeep() {
+			try { return t( 'toolKeep', 'Keep the %s' ).replace( '%s', toolName( carriedTool( getContext() ) ) ); } catch ( _e ) { return ''; }
+		},
+		get conflictSwitch() {
+			try { return t( 'toolSwitch', 'Remove and add the %s' ).replace( '%s', toolName( getContext().conflictTarget ) ); } catch ( _e ) { return ''; }
 		},
 		get isScheduled() {
 			try { return !! getContext().scheduleOpen; } catch ( _e ) { return false; }
 		},
+		/** @deprecated 1.3.1, removal planned 1.5.0. Bind hidden to !state.isScheduled. */
 		get isNotScheduled() {
 			try { return ! getContext().scheduleOpen; } catch ( _e ) { return true; }
 		},
@@ -637,11 +946,34 @@ const { state } = store( 'buddynext/post-composer', {
 		get membersOnly() {
 			try { return !! getContext().membersOnly; } catch ( _e ) { return false; }
 		},
+		/** @deprecated 1.3.1, removal planned 1.5.0. Bind hidden to !state.isAnnouncement. */
 		get isNotAnnouncement() {
 			try { return getContext().composerType !== 'announcement'; } catch ( _e ) { return true; }
 		},
 		get privacyOpen() {
 			try { return !! getContext().privacyOpen; } catch ( _e ) { return false; }
+		},
+		// Tools folded behind More on a phone that are switched on, so the button can say so.
+		get moreActiveTools() {
+			try {
+				const ctx = getContext();
+				return [
+					ctx.composerType === 'poll' ? toolName( 'poll' ) : '',
+					ctx.scheduleOpen ? t( 'toolSchedule', 'schedule' ) : '',
+					ctx.composerType === 'announcement' ? toolName( 'announcement' ) : '',
+					ctx.membersOnly ? t( 'toolMembersOnly', 'members only' ) : '',
+				].filter( Boolean );
+			} catch ( _e ) { return []; }
+		},
+		get moreActive() {
+			try { return state.moreActiveTools.length > 0; } catch ( _e ) { return false; }
+		},
+		get moreLabel() {
+			const base = t( 'moreTools', 'More tools' );
+			try {
+				const on = state.moreActiveTools;
+				return on.length ? t( 'moreToolsOn', '%1$s, %2$s on' ).replace( '%1$s', base ).replace( '%2$s', on.join( ', ' ) ) : base;
+			} catch ( _e ) { return base; }
 		},
 		get moreOpen() {
 			try { return !! getContext().moreOpen; } catch ( _e ) { return false; }
@@ -703,14 +1035,25 @@ const { state } = store( 'buddynext/post-composer', {
 				return ! ( ctx.errorMessage || '' ) || false === ctx.errorRetryable;
 			} catch ( _e ) { return true; }
 		},
+		/** @deprecated 1.3.1, removal planned 1.5.0. Bind hidden to !state.errorMessage. */
 		get hasNoError() {
 			try { return ! ( getContext().errorMessage || '' ); } catch ( _e ) { return true; }
+		},
+		// Show-getters for the hidden binds: the template negates them once
+		// (`!state.canRetry`), so a missing or stale store leaves the server's
+		// hidden attribute in place instead of opening every panel.
+		get canRetry() {
+			return ! state.retryHidden;
+		},
+		get canResendVerify() {
+			return ! state.resendVerifyHidden;
 		},
 		get resendVerifyHidden() {
 			// Show the "Resend verification email" affordance only when the block
 			// was specifically an unverified-email 403.
 			try { return ! getContext().errorEmailUnverified; } catch ( _e ) { return true; }
 		},
+		/** @deprecated 1.3.1, removal planned 1.5.0. Bind hidden to !state.appealUrl. */
 		get appealHidden() {
 			// Show the appeal link only when the server said the block was a
 			// suspension, which it signals by shipping the URL in the error data.
@@ -747,13 +1090,24 @@ const { state } = store( 'buddynext/post-composer', {
 			try { return getContext().privacy === 'private'; } catch ( _e ) { return false; }
 		},
 		get submitLabel() {
-			try { return getContext().submitting ? t( 'posting', 'Posting…' ) : t( 'post', 'Post' ); } catch ( _e ) { return t( 'post', 'Post' ); }
+			try {
+				const ctx = getContext();
+				if ( ctx.submitting ) { return t( 'posting', 'Posting…' ); }
+				return ctx.scheduleOpen ? t( 'schedule', 'Schedule' ) : t( 'post', 'Post' );
+			} catch ( _e ) { return t( 'post', 'Post' ); }
 		},
+		/** @deprecated 1.3.1, removal planned 1.5.0. Bind hidden to !state.draftStatus and !state.hasDraft. */
 		get draftStatusHidden() {
 			try { return ! ( getContext().draftStatus || '' ); } catch ( _e ) { return true; }
 		},
 		get draftDiscardHidden() {
 			try { return ! getContext().hasDraft; } catch ( _e ) { return true; }
+		},
+		get draftStatus() {
+			try { return getContext().draftStatus || ''; } catch ( _e ) { return ''; }
+		},
+		get hasDraft() {
+			try { return !! getContext().hasDraft; } catch ( _e ) { return false; }
 		},
 		get voiceSubmitLabel() {
 			try { return getContext().submitting ? t( 'scheduling', 'Scheduling…' ) : t( 'scheduleRoom', 'Schedule room' ); } catch ( _e ) { return t( 'scheduleRoom', 'Schedule room' ); }
@@ -914,6 +1268,7 @@ const { state } = store( 'buddynext/post-composer', {
 						} );
 						if ( invalid ) {
 							bnToast( invalid, { tone: 'danger' } );
+							addFailedTile( previewArea, file, invalid );
 							_mediaState.uploading--;
 							syncUploading( composerCtx );
 							continue;
@@ -961,6 +1316,26 @@ const { state } = store( 'buddynext/post-composer', {
 								icon.className = 'bn-composer__media-kind';
 								icon.appendChild( bnMediaKindIconSvg( kind ) );
 								thumb.appendChild( icon );
+							}
+							if ( 'audio' === kind ) {
+								// A note icon alone says nothing: show the file name, its length and a player.
+								const meta = document.createElement( 'span' );
+								meta.className = 'bn-composer__media-audio';
+								const label = document.createElement( 'span' );
+								label.className = 'bn-composer__media-audio-name';
+								label.textContent = file.name || '';
+								const length = document.createElement( 'span' );
+								length.className = 'bn-composer__media-audio-length';
+								const player = document.createElement( 'audio' );
+								player.controls = true;
+								player.preload = 'metadata';
+								player.src = URL.createObjectURL( file );
+								player.setAttribute( 'aria-label', file.name || '' );
+								player.addEventListener( 'loadedmetadata', () => {
+									if ( isFinite( player.duration ) ) { length.textContent = clock( player.duration ); }
+								} );
+								meta.append( label, length, player );
+								thumb.appendChild( meta );
 							}
 							const spinner = document.createElement( 'span' );
 							spinner.className = 'bn-composer__media-spinner';
@@ -1071,8 +1446,8 @@ const { state } = store( 'buddynext/post-composer', {
 										_mediaState.ids = _mediaState.ids.filter( ( id ) => id !== mediaId );
 										_mediaState.previews = _mediaState.previews.filter( ( p ) => p.id !== mediaId );
 										composerCtx.mediaCount = _mediaState.ids.length;
-										thumb.remove();
-										if ( ! _mediaState.ids.length && previewArea ) {
+										dropThumb( thumb );
+										if ( ! _mediaState.ids.length && previewArea && ! previewArea.querySelector( '.bn-composer__media-failed' ) ) {
 											previewArea.hidden = true;
 										}
 										// Delete the already-uploaded file so removing the preview
@@ -1085,20 +1460,16 @@ const { state } = store( 'buddynext/post-composer', {
 							// Upload failed: drop the placeholder tile so a broken image
 							// is not left behind, then surface why.
 							if ( thumb ) {
-								thumb.remove();
-								if ( previewArea && ! _mediaState.ids.length ) {
-									previewArea.hidden = true;
-								}
+								dropThumb( thumb );
 							}
 							// Surface the real status. 404 = media engine inactive.
 							// eslint-disable-next-line no-console
 							console.error( '[BuddyNext] Media upload failed:', out.status );
-							bnToast(
-								404 === out.status
-									? t( 'mediaEngineInactive', 'Image uploads are unavailable (media engine not active).' )
-									: fmt( t( 'uploadFailedError', 'Could not upload %s (error %d).' ), ( file.name || t( 'image', 'image' ) ), out.status || 0 ),
-								{ tone: 'danger' }
-							);
+							const failMsg = 404 === out.status
+								? t( 'mediaEngineInactive', 'Image uploads are unavailable (media engine not active).' )
+								: fmt( t( 'uploadFailedError', 'Could not upload %s (error %d).' ), ( file.name || t( 'image', 'image' ) ), out.status || 0 );
+							bnToast( failMsg, { tone: 'danger' } );
+							addFailedTile( previewArea, file, failMsg );
 						}
 					}
 
@@ -1131,6 +1502,7 @@ const { state } = store( 'buddynext/post-composer', {
 		 * to the wrong audience. One document per post.
 		 */
 		pickDocument() {
+			if ( ! toolFree( getContext(), 'document' ) ) { return; }
 			const composerEl = document.querySelector( '.bn-composer[data-wp-interactive="buddynext/post-composer"]' );
 			const docInput   = document.querySelector( '.bn-composer__doc-input' );
 			if ( ! docInput || ! composerEl ) {
@@ -1213,14 +1585,86 @@ const { state } = store( 'buddynext/post-composer', {
 		togglePoll() {
 			const ctx        = getContext();
 			ctx.composerOpen = true;
+			if ( 'poll' !== ctx.composerType && ! toolFree( ctx, 'poll' ) ) { return; }
 			ctx.composerType = ctx.composerType === 'poll' ? 'text' : 'poll';
-			const endInput = document.querySelector( '.bn-composer__poll-end-input' );
-			if ( endInput ) { endInput.min = siteNowInputValue(); }
+			syncPollFilled( ctx );
+		},
+		onPollOption() {
+			syncPollFilled( getContext() );
+		},
+		checkPollOptions() {
+			const ctx = getContext();
+			syncPollFilled( ctx );
+			// Someone started the poll but has only one option: say so beside the fields.
+			ctx.pollError = 1 === ctx.pollFilled ? t( 'pollSecondOption', 'Add a second option.' ) : ctx.pollError;
+		},
+		addPollOption() {
+			const ctx = getContext();
+			if ( ctx.pollRows >= POLL_MAX_OPTIONS ) { return; }
+			ctx.pollRows++;
+			const row = document.querySelector( '.bn-composer__poll-row[data-row="' + ctx.pollRows + '"] .bn-composer__poll-option' );
+			if ( row ) { row.focus(); }
+		},
+		removePollOption( event ) {
+			const ctx    = getContext();
+			const rows   = Array.prototype.slice.call( document.querySelectorAll( '.bn-composer__poll-row' ) );
+			const at     = rows.indexOf( event.currentTarget.closest( '.bn-composer__poll-row' ) );
+			const values = rows.map( ( r ) => r.querySelector( '.bn-composer__poll-option' ).value );
+			values.splice( at, 1 );
+			values.push( '' );
+			rows.forEach( ( r, i ) => { r.querySelector( '.bn-composer__poll-option' ).value = values[ i ]; } );
+			ctx.pollRows = Math.max( 2, ctx.pollRows - 1 );
+			syncPollFilled( ctx );
+		},
+		setPollDuration( event ) {
+			const ctx        = getContext();
+			ctx.pollDuration = event.currentTarget.dataset.duration;
+			ctx.pollError    = ctx.pollFilled >= 2 || 1 !== ctx.pollFilled ? '' : ctx.pollError;
+			if ( 'custom' === ctx.pollDuration ) {
+				const input = document.querySelector( '.bn-composer__poll-end-input' );
+				if ( input ) { input.min = siteNowInputValue(); input.focus(); }
+			}
+		},
+		onPollEnd( event ) {
+			const ctx = getContext();
+			const utc = toUtcSqlDatetime( event.target.value );
+			const ms  = utc ? new Date( utc.replace( ' ', 'T' ) + 'Z' ).getTime() : 0;
+			if ( utc && ms <= Date.now() ) {
+				ctx.pollEndUtc = '';
+				ctx.pollError  = t( 'pollEndPast', 'Pick a poll end time in the future.' );
+				return;
+			}
+			ctx.pollEndUtc = utc;
+			ctx.pollError  = '';
+		},
+		dismissConflict() {
+			getContext().conflictTarget = '';
+		},
+		confirmConflict() {
+			const ctx    = getContext();
+			const target = ctx.conflictTarget;
+			const cur    = carriedTool( ctx );
+			ctx.conflictTarget = '';
+			if ( 'document' === cur ) {
+				actions.removeDocument();
+			} else if ( 'poll' === cur || 'announcement' === cur ) {
+				ctx.composerType = 'text';
+				ctx.announcementExpiresAt = '';
+				document.querySelectorAll( '.bn-composer__poll-option, #bn-composer-announce-expiry, #bn-composer-poll-end' ).forEach( ( el ) => { el.value = ''; } );
+				ctx.pollRows = 2; ctx.pollFilled = 0; ctx.pollError = ''; ctx.pollDuration = '3d'; ctx.pollEndUtc = '';
+			}
+			if ( 'poll' === target ) { actions.togglePoll(); }
+			else if ( 'announcement' === target ) { actions.toggleAnnouncement(); }
+			else if ( 'document' === target ) { actions.pickDocument(); }
 		},
 		toggleSchedule() {
 			const ctx          = getContext();
 			ctx.composerOpen   = true;
 			ctx.scheduleOpen   = ! ctx.scheduleOpen;
+			if ( ctx.scheduleOpen ) {
+				const when = document.querySelector( '#bn-composer-schedule-at' );
+				if ( when ) { when.min = siteNowInputValue(); }
+			}
 			// Clear any chosen datetime when the affordance is closed so a
 			// re-opened-then-cancelled composer never silently schedules.
 			if ( ! ctx.scheduleOpen ) {
@@ -1245,6 +1689,7 @@ const { state } = store( 'buddynext/post-composer', {
 		toggleAnnouncement() {
 			const ctx        = getContext();
 			ctx.composerOpen = true;
+			if ( 'announcement' !== ctx.composerType && ! toolFree( ctx, 'announcement' ) ) { return; }
 			ctx.composerType = ctx.composerType === 'announcement' ? 'text' : 'announcement';
 			if ( ctx.composerType !== 'announcement' ) {
 				ctx.announcementExpiresAt = '';
@@ -1291,7 +1736,12 @@ const { state } = store( 'buddynext/post-composer', {
 			const ctx = getContext();
 			const userId = parseInt( ctx.userId, 10 );
 			if ( userId > 0 ) {
-				clearDraft( userId );
+				const dctx = draftContext( ctx );
+				if ( _draftTimers.has( userId + ':' + dctx ) ) {
+					clearTimeout( _draftTimers.get( userId + ':' + dctx ) );
+					_draftTimers.delete( userId + ':' + dctx );
+				}
+				clearDraft( userId, dctx );
 			}
 			ctx.content     = '';
 			ctx.hasDraft    = false;
@@ -1304,6 +1754,8 @@ const { state } = store( 'buddynext/post-composer', {
 		},
 		* submit() {
 			const ctx     = getContext();
+			// This composer only: a second one on the page must not block (or be blocked by) it.
+			const root    = getElement()?.ref?.closest( '[data-wp-interactive="buddynext/post-composer"]' ) || document;
 			const content = ( ctx.content || '' ).trim();
 			// Already submitting: swallow the repeat click, no message.
 			if ( ctx.submitting ) {
@@ -1316,6 +1768,14 @@ const { state } = store( 'buddynext/post-composer', {
 			if ( _mediaState.uploading > 0 || ctx.documentUploading ) {
 				ctx.errorMessage = '';
 				ctx.waitNotice   = true;
+				return;
+			}
+			// A file that did not attach stays visible in the row. Posting now would publish the text
+			// alone with no word of it, so stop and say what to do.
+			if ( root.querySelector( '.bn-composer__media-failed' ) ) {
+				ctx.errorMessage   = t( 'failedFileBlocksPost', 'A file did not attach. Remove it, or add it again, before you post.' );
+				ctx.errorRetryable = false;
+				ctx.submitting     = false;
 				return;
 			}
 			// Allow media-only posts, but an empty composer (no text AND no attached
@@ -1417,32 +1877,30 @@ const { state } = store( 'buddynext/post-composer', {
 				} );
 				if ( options.length < 2 ) {
 					ctx.submitting   = false;
-					ctx.errorMessage = t( 'pollMinOptions', 'Add at least two poll options.' );
+					ctx.pollError    = t( 'pollMinOptions', 'Add at least two poll options.' );
 					return;
 				}
 				body.options = options.map( ( o ) => o.label );
 
-				// Optional poll deadline → UTC "Y-m-d H:i:s" (same conversion as
-				// scheduled posts). After this moment the server rejects new votes
-				// and the card renders a closed state.
-				const endInput = document.querySelector( '.bn-composer__poll-end-input' );
-				const endRaw   = endInput ? endInput.value.trim() : '';
-				if ( endRaw ) {
-					const endUtc = toUtcSqlDatetime( endRaw );
-					// `endUtc` is already UTC, so compare instants, not the browser's wall clock.
-					const endMs  = endUtc ? new Date( endUtc.replace( ' ', 'T' ) + 'Z' ).getTime() : 0;
+				// Poll deadline: a preset duration or the picked date, sent as UTC
+				// "Y-m-d H:i:s". After it the server rejects votes and the card shows closed.
+				if ( 'custom' === ctx.pollDuration && ! ctx.pollEndUtc ) {
+					ctx.submitting = false;
+					ctx.pollError  = t( 'pollPickDate', 'Pick when voting closes.' );
+					return;
+				}
+				const endUtc = pollEndUtc( ctx );
+				if ( endUtc ) {
+					const endMs = new Date( endUtc.replace( ' ', 'T' ) + 'Z' ).getTime();
 					let endError = '';
-					if ( ! endUtc ) {
-						endError = t( 'scheduleInvalid', 'Pick a valid date and time.' );
-					} else if ( endMs <= Date.now() ) {
+					if ( endMs <= Date.now() ) {
 						endError = t( 'pollEndPast', 'Pick a poll end time in the future.' );
 					} else if ( ctx.scheduledAt && endMs <= new Date( ctx.scheduledAt.replace( ' ', 'T' ) + 'Z' ).getTime() ) {
 						endError = t( 'pollEndBeforePublish', 'The poll would end before the post is published. Pick a later end time or an earlier publish time.' );
 					}
 					if ( endError ) {
-						ctx.submitting     = false;
-						ctx.errorMessage   = endError;
-						ctx.errorRetryable = false;
+						ctx.submitting = false;
+						ctx.pollError  = endError;
 						return;
 					}
 					body.poll_end_date = endUtc;
@@ -1499,12 +1957,12 @@ const { state } = store( 'buddynext/post-composer', {
 						// Cancel any pending debounced draft save first — otherwise
 						// it fires after clearDraft() and re-writes the draft, so the
 						// content reappears in the composer after the reload.
-						const draftKey = String( userId );
-						if ( _draftTimers.has( draftKey ) ) {
-							clearTimeout( _draftTimers.get( draftKey ) );
-							_draftTimers.delete( draftKey );
+						const timerKey = userId + ':' + draftContext( ctx );
+						if ( _draftTimers.has( timerKey ) ) {
+							clearTimeout( _draftTimers.get( timerKey ) );
+							_draftTimers.delete( timerKey );
 						}
-						clearDraft( userId );
+						clearDraft( userId, draftContext( ctx ) );
 					}
 					// Empty the composer right away. The prompt textarea is
 					// input-only (no data-wp-bind--value), so resetting ctx.content
@@ -1525,7 +1983,7 @@ const { state } = store( 'buddynext/post-composer', {
 					ctx.mediaCount       = 0;
 					document.querySelectorAll( '.bn-composer__media-preview' ).forEach( function ( area ) {
 						area.hidden = true;
-						area.querySelectorAll( '.bn-composer__media-thumb' ).forEach( function ( el ) { el.remove(); } );
+						area.querySelectorAll( '.bn-composer__media-thumb, .bn-composer__media-failed' ).forEach( dropThumb );
 					} );
 
 					// Reset every sub-form — schedule, poll and announcement — so the next
@@ -1567,20 +2025,13 @@ const { state } = store( 'buddynext/post-composer', {
 						postedTone = storyIds.length && storyFailed && ! isPending && ! isScheduled ? 'info' : 'success';
 					}
 
-					// Live post → prepend the server-rendered card in place (no
-					// reload). Held/scheduled posts aren't in the live feed, so just
-					// reset. If the card html is missing (or there's no feed list on
-					// this page), fall back to a reload so the new state still shows.
+					// A live post goes on top of the feed through the router (bnShowPosted). Held and
+					// scheduled posts are not in the live feed: the toast is the whole answer.
+					ctx.submitting = false;
 					if ( isPending || isScheduled ) {
-						ctx.submitting = false;
-						bnToast( postedMsg, { tone: postedTone } );
-					} else if ( prependFeedCard( created.html ) ) {
-						ctx.submitting = false;
 						bnToast( postedMsg, { tone: postedTone } );
 					} else {
-						// A server-drawn card cannot be hydrated in place, so the page reloads to show it; the
-						// toast is parked across the reload so the member still sees the confirmation.
-						bnReloadWithToast( postedMsg, { tone: postedTone } );
+						bnShowPosted( created.id, postedMsg, { tone: postedTone } );
 					}
 					return;
 				}
@@ -1742,6 +2193,7 @@ const { state } = store( 'buddynext/post-composer', {
 		},
 		cancel() {
 			const ctx          = getContext();
+			const root         = getElement()?.ref?.closest( '[data-wp-interactive="buddynext/post-composer"]' ) || document;
 			ctx.composerOpen   = false;
 			ctx.content        = '';
 			ctx.submitting     = false;
@@ -1759,10 +2211,10 @@ const { state } = store( 'buddynext/post-composer', {
 			_mediaState.ids      = [];
 			_mediaState.previews = [];
 			ctx.mediaCount       = 0;
-			const previewArea = document.querySelector( '.bn-composer__media-preview' );
+			const previewArea = root.querySelector( '.bn-composer__media-preview' );
 			if ( previewArea ) {
 				previewArea.hidden = true;
-				previewArea.querySelectorAll( '.bn-composer__media-thumb' ).forEach( ( el ) => el.remove() );
+				previewArea.querySelectorAll( '.bn-composer__media-thumb, .bn-composer__media-failed' ).forEach( dropThumb );
 			}
 		},
 		toggleStory( event ) {
@@ -1859,7 +2311,7 @@ const { state } = store( 'buddynext/post-composer', {
 			if ( pendingMentionHandle && ( ctx.spaceId === null || ctx.spaceId === undefined ) ) {
 				return;
 			}
-			const draft = readDraft( userId );
+			const draft = readDraft( userId, draftContext( ctx ) );
 			if ( ! draft || ! draft.content ) {
 				return;
 			}

@@ -67,7 +67,7 @@ final class CardFactsBackfill implements ListenerInterface {
 		}
 		set_transient( 'bn_card_facts_checked', 1, self::RECHECK );
 
-		if ( array() === self::builders() || ( function_exists( 'as_has_scheduled_action' ) && as_has_scheduled_action( self::HOOK, null, 'buddynext' ) ) ) {
+		if ( array() === self::builders() || \BuddyNext\Core\CronScheduler::is_scheduled( self::HOOK, null, 'buddynext' ) ) {
 			return;
 		}
 		as_enqueue_async_action( self::HOOK, array( 0 ), 'buddynext' );

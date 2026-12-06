@@ -660,8 +660,37 @@ $bn_search_ctx = array(
 
 			</div><!-- /.bn-search-results -->
 
-			<!-- Filter aside -->
+			<?php
+			// Active filters, counted server-side for the phone "Refine" toggle. Date and
+			// sort count when off their defaults; Pro's member filters count one each, and
+			// only while their card is on screen ($adv_in_scope is set further down, so the
+			// same test is repeated here).
+			$bn_refine_active = ( 'any' !== $date_filter ? 1 : 0 ) + ( 'relevant' !== $sort_by ? 1 : 0 );
+			if ( $adv_available && in_array( $active_tab, array( 'all', 'members' ), true ) ) {
+				$bn_refine_active += (int) ( '' !== $adv_tier_slug ) + (int) ( $adv_space_id > 0 ) + (int) ( '' !== $adv_member_label )
+					+ (int) ( '' !== $adv_joined_after ) + (int) ( $adv_active_days > 0 );
+			}
+			?>
+			<!-- Filter aside. Under 640px the panel collapses behind the shared .bn-refine toggle. -->
 			<aside class="bn-search-aside" aria-label="<?php esc_attr_e( 'Refine search', 'buddynext' ); ?>">
+			<details class="bn-refine">
+				<summary class="bn-refine__toggle">
+					<span class="bn-refine__label">
+						<?php
+						echo esc_html(
+							$bn_refine_active > 0
+								? sprintf(
+									/* translators: %d: number of filters currently applied. */
+									_n( 'Refine · %d active', 'Refine · %d active', $bn_refine_active, 'buddynext' ),
+									$bn_refine_active
+								)
+								: __( 'Refine', 'buddynext' )
+						);
+						?>
+					</span>
+					<span class="bn-refine__chevron" aria-hidden="true"><?php buddynext_icon( 'chevron-down' ); ?></span>
+				</summary>
+				<div class="bn-refine__panel">
 
 				<div class="bn-card bn-search-aside__card" data-interactive>
 					<h3 class="bn-search-aside__title">
@@ -888,7 +917,7 @@ $bn_search_ctx = array(
 								data-wp-text="context.savedMsg"
 								data-wp-bind--hidden="!context.savedMsg"></p>
 
-							<ul class="bn-search-saved__list" data-wp-bind--hidden="!state.hasSaved">
+							<ul class="bn-search-saved__list" data-wp-bind--hidden="!state.hasSaved" hidden>
 								<template data-wp-each="state.savedSearches">
 									<li class="bn-search-saved__item">
 										<a class="bn-search-saved__run"
@@ -940,6 +969,8 @@ $bn_search_ctx = array(
 					</div>
 				<?php endif; ?>
 
+				</div><!-- /.bn-refine__panel -->
+			</details>
 			</aside>
 		</div><!-- /.bn-search-layout -->
 

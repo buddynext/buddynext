@@ -203,6 +203,13 @@ class BlockService {
 
 		$this->invalidate_block_cache( $muter_id, $muted_id );
 
+		if ( 0 === (int) $wpdb->rows_affected ) {
+			$held = $this->held_relationship( $muter_id, $muted_id, 'mute' );
+			if ( $held instanceof WP_Error ) {
+				return $held;
+			}
+		}
+
 		if ( $wpdb->rows_affected > 0 ) {
 			/**
 			 * Fires after a user mutes another.
@@ -218,6 +225,37 @@ class BlockService {
 		}
 
 		return true;
+	}
+
+	/**
+	 * Why a mute or restrict stored nothing: the pair already holds another relationship.
+	 *
+	 * One bn_blocks row per pair holds one type, so a second, different action cannot
+	 * be stored next to the first. It must say so rather than answer success.
+	 * shortcut: one relationship per pair; holding mute and restrict together needs
+	 * the primary key to include `type` (a schema change, owner's call).
+	 *
+	 * @param int    $actor_id  Member acting.
+	 * @param int    $target_id Member acted on.
+	 * @param string $wanted    'mute' or 'restrict'.
+	 * @return WP_Error|null Null when the pair already holds $wanted (nothing to store).
+	 */
+	private function held_relationship( int $actor_id, int $target_id, string $wanted ): ?WP_Error {
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- one row by primary key, only after a write stored nothing.
+		$type = (string) $wpdb->get_var( $wpdb->prepare( "SELECT type FROM {$wpdb->prefix}bn_blocks WHERE blocker_id = %d AND blocked_id = %d", $actor_id, $target_id ) );
+
+		if ( '' === $type || $type === $wanted ) {
+			return null;
+		}
+
+		$messages = array(
+			'block'    => __( 'You have blocked this member, which already hides them from you.', 'buddynext' ),
+			'mute'     => __( 'You have muted this member. Unmute them first to restrict them.', 'buddynext' ),
+			'restrict' => __( 'You have restricted this member. Unrestrict them first to mute them.', 'buddynext' ),
+		);
+
+		return new WP_Error( 'bn_relationship_exists', $messages[ $type ] ?? $messages['block'], array( 'status' => 409 ) );
 	}
 
 	/**
@@ -295,6 +333,13 @@ class BlockService {
 		}
 
 		$this->invalidate_block_cache( $actor_id, $target_id );
+
+		if ( 0 === (int) $wpdb->rows_affected ) {
+			$held = $this->held_relationship( $actor_id, $target_id, 'restrict' );
+			if ( $held instanceof WP_Error ) {
+				return $held;
+			}
+		}
 
 		if ( $wpdb->rows_affected > 0 ) {
 			/**
@@ -1085,6 +1130,59 @@ class BlockService {
 	}
 
 	/**
+	 * Of the given recipients, those a notice from this sender must not reach, in
+	 * one type-aware query.
+	 *
+	 * 'block' is bidirectional (sender<->recipient, either direction); 'mute' and
+	 * 'restrict' are one-way (the recipient silenced the sender: blocker =
+	 * recipient, blocked = sender). The sender muting a recipient silences nothing.
+	 *
+	 * @param int   $sender_id     Notice sender (a post author, a reactor, ...).
+	 * @param int[] $recipient_ids Candidate recipient IDs.
+	 * @return int[] Recipient IDs whose notice must be suppressed.
+	 */
+	public function silenced_ids( int $sender_id, array $recipient_ids ): array {
+		$recipient_ids = array_values( array_unique( array_filter( array_map( 'intval', $recipient_ids ) ) ) );
+		if ( empty( $recipient_ids ) ) {
+			return array();
+		}
+
+		global $wpdb;
+
+		$ph = implode( ', ', array_fill( 0, count( $recipient_ids ), '%d' ) );
+
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber
+		$rows = $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT blocker_id, blocked_id, type FROM {$wpdb->prefix}bn_blocks
+				 WHERE ( type = 'block' AND (
+				            ( blocker_id = %d AND blocked_id IN ( {$ph} ) )
+				         OR ( blocked_id = %d AND blocker_id IN ( {$ph} ) )
+				        ) )
+				    OR ( type IN ( 'mute', 'restrict' ) AND blocked_id = %d AND blocker_id IN ( {$ph} ) )",
+				array_merge( array( $sender_id ), $recipient_ids, array( $sender_id ), $recipient_ids, array( $sender_id ), $recipient_ids )
+			),
+			ARRAY_A
+		);
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber
+
+		$silenced = array();
+		foreach ( (array) $rows as $row ) {
+			$blocker    = (int) $row['blocker_id'];
+			$blocked_id = (int) $row['blocked_id'];
+			if ( 'block' === $row['type'] ) {
+				// The recipient is whichever side is not the sender.
+				$silenced[ $blocker === $sender_id ? $blocked_id : $blocker ] = true;
+			} else {
+				// mute/restrict: the recipient is the blocker.
+				$silenced[ $blocker ] = true;
+			}
+		}
+
+		return array_keys( $silenced );
+	}
+
+	/**
 	 * Invalidate all cache keys affected by a block or mute state change.
 	 *
 	 * Clears both directions: acting user (user_a) and target user (user_b).
@@ -1120,5 +1218,10 @@ class BlockService {
 		// returns a stale verdict.
 		$pair_key = $user_a < $user_b ? "{$user_a}:{$user_b}" : "{$user_b}:{$user_a}";
 		unset( self::$blocking_pair_cache[ $pair_key ] );
+
+		// Older notices between the two leave (or return to) both bells at once.
+		if ( function_exists( 'buddynext_service' ) ) {
+			buddynext_service( 'notifications' )->forget_counts_for( array( $user_a, $user_b ) );
+		}
 	}
 }

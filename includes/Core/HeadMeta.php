@@ -327,11 +327,13 @@ final class HeadMeta {
 	/**
 	 * Truncate a description to the social-card budget.
 	 *
-	 * @param string $text Raw text (may contain HTML).
+	 * @param string $text  Raw text (may contain HTML).
+	 * @param bool   $plain True when the text is member-typed plain text (a post): tags are kept, so
+	 *                      "I <3 this -> great" survives. Other surfaces (owner descriptions) are stripped.
 	 * @return string Plain, collapsed, truncated text.
 	 */
-	public static function prepare_description( string $text ): string {
-		$text = trim( (string) preg_replace( '/\s+/u', ' ', wp_strip_all_tags( $text ) ) );
+	public static function prepare_description( string $text, bool $plain = false ): string {
+		$text = trim( (string) preg_replace( '/\s+/u', ' ', $plain ? $text : wp_strip_all_tags( $text ) ) );
 		if ( '' === $text ) {
 			return '';
 		}
@@ -371,7 +373,14 @@ final class HeadMeta {
 			$title = self::community_name();
 		}
 
-		$description = self::prepare_description( (string) ( $d['description'] ?? '' ) );
+		$plain       = ! empty( $d['plain_text'] );
+		$description = self::prepare_description( (string) ( $d['description'] ?? '' ), $plain );
+		if ( $plain ) {
+			// esc_attr() keeps a valid entity as it is, so a typed "&amp;" would read "&" in the tag:
+			// member text has its ampersands encoded first, then esc_attr() does the rest, once.
+			$description = str_replace( '&', '&amp;', $description );
+			$title       = str_replace( '&', '&amp;', $title );
+		}
 		if ( '' === $description ) {
 			// The community description is the owner's public "about this
 			// community" copy — the right thing to show even on a private

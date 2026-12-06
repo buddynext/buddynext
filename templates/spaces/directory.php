@@ -136,7 +136,7 @@ if ( $bn_render_sections ) {
 	// exclude_space_ids through every page and shift the offset by the
 	// pinned count, not just page 1.
 	$bn_featured_pinned = array();
-	if ( 1 === $bn_paged && '' === $bn_visibility && '' === $bn_cat_slug ) {
+	if ( 1 === $bn_paged && '' === $bn_visibility && '' === $bn_cat_slug && ! isset( $bn_query_args['member'] ) ) {
 		$bn_featured_pinned = $bn_space_service->featured_spaces( $current_user_id, 6, 'directory_grid' );
 	}
 
@@ -238,11 +238,22 @@ $bn_sort_options = array(
 );
 
 // Section-head actions slot — Create-space CTA (only for users allowed to create spaces).
-$bn_actions_html = '';
-if ( buddynext_can( get_current_user_id(), 'buddynext-spaces/create' ) ) {
+// A member whose PLAN withholds it (not their role) gets the way forward in its place:
+// the plan-upgrade link the refusal carries, never a button that ends in a refusal.
+$bn_can_create     = buddynext_can( get_current_user_id(), 'buddynext-spaces/create' );
+$bn_create_upgrade = ( $bn_can_create || ! is_user_logged_in() ) ? ''
+	: (string) ( ( (array) \BuddyNext\Core\PermissionService::denied_error( get_current_user_id(), 'buddynext-spaces/create' )->get_error_data() )['upgrade_url'] ?? '' );
+$bn_actions_html   = '';
+if ( $bn_can_create ) {
 	$bn_actions_html = sprintf(
 		'<button type="button" class="bn-btn" data-variant="primary" data-size="md" data-wp-on--click="actions.openCreate" data-bn-create-space-trigger>%s</button>',
 		esc_html__( 'Create a space', 'buddynext' )
+	);
+} elseif ( '' !== $bn_create_upgrade ) {
+	$bn_actions_html = sprintf(
+		'<a class="bn-btn bn-create-space-upgrade" data-variant="primary" data-size="md" href="%s">%s</a>',
+		esc_url( $bn_create_upgrade ),
+		esc_html__( 'Upgrade to create a space', 'buddynext' )
 	);
 }
 
@@ -564,7 +575,7 @@ $bn_subtitle = sprintf(
 				)
 			);
 			?>
-			<?php if ( buddynext_can( get_current_user_id(), 'buddynext-spaces/create' ) ) : ?>
+			<?php if ( $bn_can_create ) : ?>
 				<button
 					type="button"
 					class="bn-btn"
@@ -573,6 +584,8 @@ $bn_subtitle = sprintf(
 					data-wp-on--click="actions.openCreate"
 					data-bn-create-space-trigger
 				><?php esc_html_e( 'Create a space', 'buddynext' ); ?></button>
+			<?php elseif ( '' !== $bn_create_upgrade ) : ?>
+				<a class="bn-btn bn-create-space-upgrade" data-variant="primary" data-size="sm" href="<?php echo esc_url( $bn_create_upgrade ); ?>"><?php esc_html_e( 'Upgrade to create a space', 'buddynext' ); ?></a>
 			<?php endif; ?>
 		</div>
 
@@ -683,7 +696,7 @@ $bn_subtitle = sprintf(
 				?>
 				<div class="bn-sd-empty__actions">
 					<a class="bn-btn" data-variant="primary" data-size="sm" href="<?php echo esc_url( \BuddyNext\Core\PageRouter::spaces_url() ); ?>"><?php esc_html_e( 'Browse spaces', 'buddynext' ); ?></a>
-					<?php if ( buddynext_can( get_current_user_id(), 'buddynext-spaces/create' ) ) : ?>
+					<?php if ( $bn_can_create ) : ?>
 						<button
 							type="button"
 							class="bn-btn"
@@ -692,6 +705,8 @@ $bn_subtitle = sprintf(
 							data-wp-on--click="actions.openCreate"
 							data-bn-create-space-trigger
 						><?php esc_html_e( 'Create a space', 'buddynext' ); ?></button>
+					<?php elseif ( '' !== $bn_create_upgrade ) : ?>
+						<a class="bn-btn bn-create-space-upgrade" data-variant="secondary" data-size="sm" href="<?php echo esc_url( $bn_create_upgrade ); ?>"><?php esc_html_e( 'Upgrade to create a space', 'buddynext' ); ?></a>
 					<?php endif; ?>
 				</div>
 			</div>
@@ -758,7 +773,7 @@ $bn_subtitle = sprintf(
 
 	</div><!-- /.bn-sd-results -->
 
-	<?php if ( buddynext_can( get_current_user_id(), 'buddynext-spaces/create' ) ) : ?>
+	<?php if ( $bn_can_create ) : ?>
 		<?php
 		// Root spaces the viewer owns — the only spaces they may nest a sub-space
 		// under. Empty for most users, so the modal's parent field stays hidden.

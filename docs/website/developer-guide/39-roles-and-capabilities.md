@@ -1,6 +1,6 @@
 # Roles and Capabilities
 
-How BuddyNext decides who can do what. This page covers the permission model developers extend: the single `buddynext_can()` entry point, the four resolution layers in `PermissionService`, the capability catalog registered through the WordPress Abilities API, and the filter seams (`buddynext_user_can`, `buddynext_role_map`, `buddynext_abilities`) an extension uses to add, gate, or override a capability.
+How BuddyNext decides who can do what. This page covers the permission model developers extend: the single `buddynext_can()` entry point, the four resolution layers in `PermissionService`, and the filter seams (`buddynext_user_can`, `buddynext_role_map`) an extension uses to add, gate, or override a capability.
 
 ![The Members Roles admin tab gated by the capability model and buddynext_can() entry point documented here](../images/admin-roles.webp)
 
@@ -55,15 +55,16 @@ A capability mapped to `null` in the role map has no role gate - it can only be 
 
 Capabilities are dot-namespaced slugs (`buddynext-{domain}/{action}`).
 
-There are **three** lists in code and they are not the same list. Know which one you are looking at:
+There are **two** lists in code and they are not the same list. Know which one you are looking at:
 
 | List | Where | What it decides |
 |---|---|---|
 | `PermissionService::ROLE_MAP` | `includes/Core/PermissionService.php` | **Enforcement.** The default role each capability requires. This is the authority - if a slug is here, it is gated. |
-| `Abilities::CATALOG` | `includes/Core/Abilities.php` | **Registration** with the WordPress Abilities API (WP 6.9+), so the capability appears in the admin Abilities UI and can be granted or revoked through that API. On WordPress below 6.9 this no-ops silently and `PermissionService` still enforces the gate. |
 | `RolesTab::catalog()` | `includes/Admin/RolesTab.php` | **The admin Roles tab.** A deliberate subset - the capabilities a site owner is offered a UI control for. `handle_save()` drops any submitted slug that is not in it. |
 
-Enforcement is the list that matters for `buddynext_can()`. The other two only decide whether an owner gets a control for it.
+Enforcement is the list that matters for `buddynext_can()`. The Roles tab only decides whether an owner gets a control for it.
+
+Capabilities are permission keys, not WordPress abilities. Since 1.3.1 BuddyNext registers only executable abilities with the WordPress Abilities API (for example `buddynext-members/get-profile`), each one running the matching REST route as the current user; extensions add theirs on the `buddynext_register_abilities` action. The full list, with inputs, outputs and who may run each, is on the Abilities API page (24b-abilities-api). The `buddynext_abilities` filter is deprecated and no longer read.
 
 The role map holds 28 generic capabilities:
 
@@ -102,7 +103,7 @@ The role map holds 28 generic capabilities:
 
 > **`buddynext-spaces/create` is set here and nowhere else.** The Spaces > Settings tab links to this tab instead of keeping its own "Who can create spaces" select. Version 1.2.7 retired the old `buddynext_space_creation_role` option: on upgrade, a stored moderator or admin choice is copied into `bn_role_map_overrides` (unless this tab already had a row for the ability) and the option is deleted.
 
-> **`buddynext-comments/create` is grantable from the admin.** It is present in `PermissionService::ROLE_MAP`, in `Abilities::CATALOG`, and in `RolesTab::catalog()`, so it is registered with the WordPress Abilities API and renders a row ("Comment on posts") on the Roles and Capabilities tab like any other capability. The filter also works if you want to set the role in code:
+> **`buddynext-comments/create` is grantable from the admin.** It is present in `PermissionService::ROLE_MAP` and in `RolesTab::catalog()`, so it renders a row ("Comment on posts") on the Roles and Capabilities tab like any other capability. The filter also works if you want to set the role in code:
 >
 > ```php
 > add_filter( 'buddynext_role_map', static function ( array $map ): array {
@@ -133,16 +134,10 @@ if ( buddynext_can( $user_id, 'buddynext-spaces/post', array( 'space_id' => 42 )
 
 ### Register a new capability and gate it behind a role
 
-Adding a capability is two filters: register the slug with the Abilities API, then give it a role in the role map. Do both on `plugins_loaded` (or earlier) so they are in place before any check runs.
+Adding a capability is one filter: give the slug a role in the role map. Add it on `plugins_loaded` (or earlier) so it is in place before any check runs.
 
 ```php
-// 1. Add the slug to the catalog so the Abilities API registers it.
-add_filter( 'buddynext_abilities', function ( array $abilities ) {
-    $abilities[] = 'buddynext-feed/create-event';
-    return $abilities;
-} );
-
-// 2. Gate it behind a community role. 'member', 'moderator', 'admin', 'owner',
+// Gate it behind a community role. 'member', 'moderator', 'admin', 'owner',
 //    or null for "no role gate" (explicit grant / filter only).
 add_filter( 'buddynext_role_map', function ( array $map ) {
     $map['buddynext-feed/create-event'] = 'moderator';

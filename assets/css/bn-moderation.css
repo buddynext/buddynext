@@ -297,6 +297,7 @@
 .bn-ca-members-search .bn-btn,
 .bn-ca-invite-form .bn-btn {
 	flex: 0 0 auto;
+	margin-block: 0; /* host themes add a top margin to a button after a field */
 }
 
 /* Inline status notice (invite sent / skipped / error). Tinted from the tone. */
@@ -306,16 +307,30 @@
 	border: 1px solid var(--bn-accent);
 	border-radius: var(--bn-r-md);
 	font-size: var(--bn-text-sm);
-	background: color-mix( in oklch, var(--bn-accent) 10%, var(--bn-surface) );
+	background: color-mix(in oklab, var(--bn-accent) 10%, var(--bn-surface) );
 	color: var(--bn-ink);
 }
-.bn-ca-notice[data-tone="success"] { background: color-mix( in oklch, var(--bn-success, #16a34a) 14%, var(--bn-surface) ); }
-.bn-ca-notice[data-tone="danger"]  { background: color-mix( in oklch, var(--bn-danger) 14%, var(--bn-surface) ); }
-.bn-ca-notice[data-tone="info"]    { background: color-mix( in oklch, var(--bn-accent) 12%, var(--bn-surface) ); }
+.bn-ca-notice[data-tone="success"] { background: color-mix(in oklab, var(--bn-success, #16a34a) 14%, var(--bn-surface) ); }
+.bn-ca-notice[data-tone="danger"]  { background: color-mix(in oklab, var(--bn-danger) 14%, var(--bn-surface) ); }
+.bn-ca-notice[data-tone="info"]    { background: color-mix(in oklab, var(--bn-accent) 12%, var(--bn-surface) ); }
+
+/* Members row moderator controls (Unsuspend, Space ban): one group beside the role control. */
+.bn-ca-member-row__mod {
+	display: inline-flex;
+	align-items: stretch;
+	gap: var(--bn-s2);
+	flex-wrap: wrap;
+}
+
+.bn-ca-members-search .bn-ca-members-status {
+	flex: 0 0 auto;
+	width: auto;
+}
 
 /* Give the role <select> a readable minimum so "Moderator" never truncates. */
 .bn-ca-role-select {
 	min-width: 8.5rem;
+	width: auto; /* sits beside the moderator buttons, not on its own line */
 }
 
 .bn-ca-card__title {
@@ -1028,6 +1043,20 @@ a.bn-ca-more-menu-item:focus {
 	/* Keep the actions (and the end-anchored menu) on the inline-end edge. */
 	.bn-ca-report-row > .bn-ca-row__actions {
 		margin-inline-start: auto;
+	}
+
+	/* Members row: name on its own line, controls wrap below it. */
+	.bn-ca-member-row {
+		flex-wrap: wrap;
+	}
+
+	.bn-ca-member-row > .bn-ca-row__body {
+		flex-basis: calc(100% - var(--bn-s12));
+	}
+
+	.bn-ca-member-row > .bn-ca-row__actions {
+		flex-basis: 100%;
+		flex-shrink: 1;
 	}
 
 	.bn-ca-subheader {

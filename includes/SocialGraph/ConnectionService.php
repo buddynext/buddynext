@@ -32,6 +32,13 @@ class ConnectionService {
 	private static array $degree_memo = array();
 
 	/**
+	 * Per-request hidden_hash() answers, keyed "viewer.rule-version".
+	 *
+	 * @var array<string,string>
+	 */
+	private static array $hidden_hash_memo = array();
+
+	/**
 	 * Cache group for all connection data.
 	 */
 	/**
@@ -1174,6 +1181,21 @@ class ConnectionService {
 	}
 
 	/**
+	 * Hash of the members hidden from a viewer, for mutual-list cache keys.
+	 *
+	 * Worked out once per viewer per request: a profile page asks for many pairs.
+	 * Keyed by the read-rule version, so a block or ban in the same request is seen.
+	 *
+	 * @param int $viewer_id Viewer.
+	 * @return string
+	 */
+	private function hidden_hash( int $viewer_id ): string {
+		$key = $viewer_id . '.' . PrivacyService::rule_version();
+
+		return self::$hidden_hash_memo[ $key ] ??= md5( implode( ',', buddynext_service( 'privacy' )->hidden_member_ids( $viewer_id ) ) );
+	}
+
+	/**
 	 * How many connections $user_a and $user_b have in common.
 	 *
 	 * The profile header renders a single "N mutual connections" number, and it used to get
@@ -1185,7 +1207,7 @@ class ConnectionService {
 	 * as the graph shape changes, and it rides the existing per-member version keys — no new
 	 * invalidation path to keep in sync (which is its own class of bug).
 	 *
-	 * @param int $user_a First user.
+	 * @param int $user_a First user, the viewer: members hidden from them are not counted.
 	 * @param int $user_b Second user.
 	 * @return int
 	 */
@@ -1196,12 +1218,18 @@ class ConnectionService {
 
 		global $wpdb;
 
-		$cache_key = "mutual_count_{$user_a}_{$user_b}_v" . CacheService::last_changed( self::CACHE_GROUP, "conn:{$user_a}" ) . '_' . CacheService::last_changed( self::CACHE_GROUP, "conn:{$user_b}" );
+		// $user_a is the viewer: a mutual hidden from them is not counted, so the
+		// number matches mutual_connections(). The hidden set is in the key because a
+		// block, suspension or shadow ban does not touch the connection versions.
+		$privacy   = buddynext_service( 'privacy' );
+		$hidden    = $privacy->hidden_members_where( 'ca.uid', $user_a );
+		$cache_key = "mutual_count_{$user_a}_{$user_b}_v" . CacheService::last_changed( self::CACHE_GROUP, "conn:{$user_a}" ) . '_' . CacheService::last_changed( self::CACHE_GROUP, "conn:{$user_b}" ) . '_h' . $this->hidden_hash( $user_a );
 		$cached    = wp_cache_get( $cache_key, self::CACHE_GROUP );
 		if ( false !== $cached ) {
 			return (int) $cached;
 		}
 
+		// $hidden is a prepared fragment from PrivacyService.
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$count = (int) $wpdb->get_var(
 			$wpdb->prepare(
@@ -1215,7 +1243,7 @@ class ConnectionService {
 				       FROM {$wpdb->prefix}bn_connections
 				      WHERE ( requester_id = %d OR recipient_id = %d ) AND status = 'accepted'
 				 ) cb ON cb.uid = ca.uid
-				 WHERE ca.uid NOT IN ( %d, %d )",
+				 WHERE ca.uid NOT IN ( %d, %d ){$hidden}",
 				$user_a,
 				$user_a,
 				$user_a,
@@ -1243,7 +1271,7 @@ class ConnectionService {
 	 * only the mutual IDs, instead of loading both users' full connection lists
 	 * into PHP for an array_intersect() (which exhausted memory on large graphs).
 	 *
-	 * @param int $user_a First user.
+	 * @param int $user_a First user, the viewer: members hidden from them are left out.
 	 * @param int $user_b Second user.
 	 * @param int $limit  Optional cap on returned IDs (0 = all). A degree check
 	 *                    can pass 1 to test existence without materialising all.
@@ -1264,14 +1292,20 @@ class ConnectionService {
 			$limit = (int) apply_filters( 'buddynext_mutual_list_cap', self::MUTUAL_LIST_CAP, $user_a, $user_b );
 		}
 
-		$cache_key = "mutual_{$user_a}_{$user_b}_{$limit}_v" . CacheService::last_changed( self::CACHE_GROUP, "conn:{$user_a}" ) . '_' . CacheService::last_changed( self::CACHE_GROUP, "conn:{$user_b}" );
+		// Members hidden from the viewer ($user_a) are dropped in SQL, before the LIMIT,
+		// so a cap (connection_degree's LIMIT 1) counts only visible rows. The hidden
+		// set is in the key: a block, suspension or shadow ban moves no connection version.
+		$privacy   = buddynext_service( 'privacy' );
+		$hidden    = $privacy->hidden_members_where( 'ca.uid', $user_a );
+		$cache_key = "mutual_{$user_a}_{$user_b}_{$limit}_v" . CacheService::last_changed( self::CACHE_GROUP, "conn:{$user_a}" ) . '_' . CacheService::last_changed( self::CACHE_GROUP, "conn:{$user_b}" ) . '_h' . $this->hidden_hash( $user_a );
 		$cached    = wp_cache_get( $cache_key, self::CACHE_GROUP );
 		if ( false !== $cached ) {
-			return (array) $cached;
+			return array_map( 'intval', (array) $cached );
 		}
 
 		$limit_sql = $limit > 0 ? ' LIMIT ' . (int) $limit : '';
 
+		// $hidden is a prepared fragment from PrivacyService.
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$rows = $wpdb->get_col(
 			$wpdb->prepare(
@@ -1285,7 +1319,7 @@ class ConnectionService {
 				       FROM {$wpdb->prefix}bn_connections
 				      WHERE ( requester_id = %d OR recipient_id = %d ) AND status = 'accepted'
 				 ) cb ON cb.uid = ca.uid
-				 WHERE ca.uid NOT IN ( %d, %d )
+				 WHERE ca.uid NOT IN ( %d, %d ){$hidden}
 				 ORDER BY ca.uid{$limit_sql}",
 				$user_a,
 				$user_a,
@@ -1381,6 +1415,17 @@ class ConnectionService {
 			$map[ (int) $row->peer_id ][] = (int) $row->partner;
 		}
 
+		// A mutual the viewer cannot see is not shown as one (one batch for the page).
+		$hidden = array_flip( buddynext_service( 'privacy' )->hidden_member_ids( $viewer_id, array_merge( array(), ...array_values( $map ) ) ) );
+		foreach ( $map as $peer => $ids ) {
+			$ids = array_values( array_filter( $ids, static fn( int $id ): bool => ! isset( $hidden[ $id ] ) ) );
+			if ( array() === $ids ) {
+				unset( $map[ $peer ] );
+			} else {
+				$map[ $peer ] = $ids;
+			}
+		}
+
 		if ( $cap > 0 ) {
 			foreach ( $map as $peer => $ids ) {
 				$map[ $peer ] = array_slice( $ids, 0, $cap );
@@ -1420,7 +1465,8 @@ class ConnectionService {
 
 		if ( $rest ) {
 			global $wpdb;
-			$in = implode( ', ', array_fill( 0, count( $rest ), '%d' ) );
+			$in     = implode( ', ', array_fill( 0, count( $rest ), '%d' ) );
+			$hidden = buddynext_service( 'privacy' )->hidden_members_where( 'va.uid', $viewer_id ); // A hidden mutual does not make degree 2.
 			// Both directions of each author's connections (UNION ALL, not CASE), so two
 			// authors connected to each other still each see the other as a mutual.
 			// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- $in is a generated %d list bound by the merged params.
@@ -1438,7 +1484,7 @@ class ConnectionService {
 					     SELECT recipient_id AS author, requester_id AS uid FROM {$wpdb->prefix}bn_connections
 					      WHERE recipient_id IN ( {$in} ) AND status = 'accepted'
 					 ) ab ON ab.uid = va.uid
-					 WHERE va.uid <> ab.author",
+					 WHERE va.uid <> ab.author{$hidden}",
 					array_merge( array( $viewer_id, $viewer_id, $viewer_id ), $rest, $rest )
 				)
 			);

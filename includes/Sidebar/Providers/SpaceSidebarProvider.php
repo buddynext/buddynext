@@ -105,20 +105,14 @@ class SpaceSidebarProvider {
 					$viewer,
 					0,
 					0,
-					array(
-						'role'              => 'owner',
-						'exclude_suspended' => true,
-					)
+					array( 'role' => 'owner' )
 				),
 				$member_svc->get_members(
 					$space_id,
 					$viewer,
 					0,
 					0,
-					array(
-						'role'              => 'moderator',
-						'exclude_suspended' => true,
-					)
+					array( 'role' => 'moderator' )
 				)
 			)
 		);
@@ -129,10 +123,7 @@ class SpaceSidebarProvider {
 					$viewer,
 					10,
 					0,
-					array(
-						'role'              => 'member',
-						'exclude_suspended' => true,
-					)
+					array( 'role' => 'member' )
 				)
 			)
 			: array();
@@ -379,7 +370,7 @@ class SpaceSidebarProvider {
 					<?php buddynext_icon( 'calendar' ); ?>
 					<?php
 					// translators: %s is the formatted date.
-					printf( esc_html__( 'Created %s', 'buddynext' ), wp_kses_post( buddynext_date_local( (string) $space->created_at ) ) );
+					printf( esc_html__( 'Created %s', 'buddynext' ), esc_html( buddynext_date_local( (string) $space->created_at ) ) );
 					?>
 				</span>
 			<?php endif; ?>

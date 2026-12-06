@@ -51,6 +51,7 @@ Every field carries the following controls.
 | Include in search | Adds the value to member search, so members can find each other by typing it into the directory's search box or the site search. It does not add a directory filter. Available on text-style fields only. How far it reaches depends on the field's visibility - see below. | Off |
 | Ask for this on the registration form | Adds the field to the sign-up form so you collect it before the member reaches their profile. Fields in a repeating group cannot be added to sign-up. | Off |
 | Show in the profile header | Puts the field's value in the row of details under the member's name in the profile header (the default header shows Location and Website). Which fields appear, and their order, is entirely up to this flag and the field's sort order - there is no fixed list. Fields in a repeating group cannot be shown in the header. | Off, except Location and Website, which start on |
+| On | Whether members see the field at all. Turn it off and the field leaves the profile, the edit and sign-up forms, the profile header, member cards, search and the directory's location filter. Every answer members already gave is kept, and turning the field back on brings them all back. Works on Core fields too. | On |
 | Sort order | The position of the field within its group. Lower numbers appear first. | Appended last |
 | Width | How much of a row the field takes on the profile edit and signup forms: **Auto**, **Half row** or **Full row**. Two Half fields in a row sit side by side, so you can pair ZIP and City under a full-width Street. Auto keeps the usual layout: on the profile edit form paragraphs and choice lists take a full row and other fields half; on the signup form every field takes a full row. Phones always show one field per row. The profile itself (the About tab) is not affected. | Auto |
 
@@ -135,7 +136,7 @@ Since 1.0.4 the profile form is fully yours to shape:
 - **Help text and placeholders.** Every field can carry an owner-written hint that renders under its name, and an example placeholder inside the input. Both appear on the profile editor and the signup form - write them once, guide members everywhere.
 - **Sections per member type.** A group can be limited to one member type. A "Coach details" section then appears only on coaches' profiles, never on students' - and a restricted section never appears on the signup form, because the member has no type yet at that point.
 - **Remove preset sections.** The seeded Social Links, Work Experience, Education, and (since 1.0.7) Skills groups can all be deleted when they do not fit your community. Profiles simply hide a section that is gone.
-- **Core fields are protected.** Bio, headline, and location cannot be deleted, because member cards, search, and the directory depend on them. Everything else is fair game.
+- **Core fields cannot be deleted, but you can turn them off.** Headline, Bio, Location, Pronouns, Interests and the work and education end-date pairs carry a **Core** badge: member cards, search, the profile header and the directory read them, so they cannot be removed. If your community does not want one, say Location or Pronouns, untick **On** in its row. Members stop seeing it everywhere and nothing they entered is lost. Everything else is fair game.
 - **Deletes show their impact.** Removing a field or group that holds member data tells you exactly how many members are affected and asks you to type its name to confirm. The value cleanup then runs in small background batches, so deleting a field on a 100,000-member site does not slow anything down.
 
 ## Clearer field setup (1.0.7)
@@ -187,6 +188,10 @@ On the registration and "Almost there" forms, a problem with an answer (a missin
 - **Bad values are skipped, not rejected.** If a member enters a value that does not fit the field type (for example letters in a Number field), that one value is not stored and the rest of the profile still saves. The member is not shown an inline error for the skipped field today.
 - **Empty profiles hide the feature.** A field with no value does not render on the profile view. A brand-new community with empty profiles will look sparse until members fill fields in, which is why setting a few fields to show on registration is worth doing.
 - **The starter set is yours to keep or change.** BuddyNext seeds a few groups (Basic Info, Social Links, Work Experience, Education, Skills, and Interests) so you are not starting from a blank slate. You can edit, reorder, or extend them - see [Member Interests](11-interests.md) for the one field with a system role.
+
+## What changed in 1.3.1
+
+- **Owners can turn any field Off.** Untick **On** in a field's row on **BuddyNext > People > Members directory > Profile Fields**, Core fields such as Location or Pronouns included. An Off field disappears from every member screen (profile, completion, directory filters, onboarding, sign-up) and its stored answers are kept, so turning it back On restores exactly what members had. An Off searchable field also leaves search.
 
 ## Free vs Pro
 

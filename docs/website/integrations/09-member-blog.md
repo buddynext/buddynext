@@ -16,7 +16,7 @@ BuddyNext's side of this integration is deliberately small, and deliberately gen
 
 - **An Articles tab** on each member profile, listing that member's published posts - title, date, excerpt and featured image - each linking out to the post itself. The list is paged, ten posts to a page, and the tab shows a count.
 - **The tab shows only where it helps.** The Articles tab appears for members Member Blog lets write, and on any profile that has published articles. A member who cannot write sees no empty tab and no **Write** button; **Manage articles** stays.
-- **An owner route back to writing.** When you are looking at your own Articles tab, you also get **Write a new article** and **Manage articles**, plus an Edit link on each row. All of them go to Member Blog's dashboard.
+- **An owner route back to writing.** When you are looking at your own Articles tab, you also get **Write a new article** and **Manage articles**, plus an Edit link on each row. **Write a new article** and **Edit** open Member Blog's writing page (Edit opens that post); **Manage articles** opens Member Blog's dashboard.
 - **Published posts only.** The tab lists published posts, for the owner as well as for visitors. Drafts, pending and scheduled posts are not listed there; the member finds them in Member Blog.
 - **An Article tab in the What's New composer.** Members Member Blog lets write get Post / Article tabs in the main composer; the Article tab opens Member Blog's editor with the typed title filled in. See [Post Composer](../community/02-post-composer.md#writing-an-article).
 - **The Articles list follows profile visibility.** A member's articles are shown only to people who may see that member's profile: the profile's visibility setting (everyone, followers or connections) and blocks apply, on the profile tab and through the REST API alike. Someone who may not see the profile gets an empty list, not an error.
@@ -40,6 +40,7 @@ A comment on an article and the same comment on its feed card are kept in step b
 - **Moderation on the article reaches the card.** Marking a comment as spam, trashing it, or holding it for approval hides its copy on the card. Approving it again brings the copy back. Deleting it permanently removes the copy.
 - **Edits and deletes on the card reach the article.** Editing a comment on the card rewrites the article's comment. Deleting it on the card (as its author, an administrator or a moderator) moves the article's copy to the trash, so the text is no longer public and can still be restored.
 - **Replies keep their thread** on both sides.
+- **Blocks and suspensions apply.** When an article has a feed card, a comment from a member the author blocked (or who blocked the author) or from a suspended member is refused, as it is on the card. Recent Comments widgets and lists outside BuddyNext are not filtered.
 
 ## Setting it up
 
@@ -47,7 +48,7 @@ A comment on an article and the same comment on its feed card are kept in step b
 2. In Member Blog's settings (the Pages tab), map its **Post Page** - the front-end page where members write. BuddyNext reads this first to build the "Write a new article" link, and falls back to the Dashboard Page when no Post Page is set.
 3. That is all. The Articles tab appears on member profiles automatically.
 
-The **Articles** card on **BuddyNext > Integration Settings** has two switches, plus **Articles in Spaces** (see below):
+The **Articles** card on **BuddyNext > Connect > Integration Settings** has two switches, plus **Articles in Spaces** (see below):
 
 | Setting | What it does | Default |
 |---|---|---|
@@ -68,12 +69,14 @@ Everyone, the owner included, sees published posts only. With no posts yet, your
 
 Members can write an article for an open Space: the Space gets an **Articles** tab listing its articles, and a **Write for this Space** button for members who may post there. If you want articles on member profiles and in the feed only, turn this off.
 
-Go to **Integration Settings**, open the **WB Member Blog** row and switch **Articles in Spaces** off, then save.
+Go to **Integration Settings**, open the **Articles** card and switch **Articles in Spaces** off, then save.
 
 - The **Articles** tab in Spaces and every **Write for this Space** button are hidden, and the write form ignores a Space link. A bookmarked `/spaces/your-space/blog/` address simply opens the Space.
 - Nothing is deleted. Articles written for an open Space show in the site feed instead; they were already public. Articles written for a private or secret Space stay members-only in that Space.
 - Turning it back on restores the Space for every article. The cards are moved in the background in small batches, so a large site is not slowed down.
 - The switch shows disabled, with the reason, while WB Member Blog is not active or Navigation is off for the row. The **Articles in Spaces** switch follows the **Navigation** switch on the same card as you click: turn Navigation off and it switches off and disables at once, turn Navigation back on and it returns to the choice you had saved. **Settings > Navigation** shows the Space **Articles** tab as off in Integration Settings.
+
+If a Space is deleted, its articles are not deleted: they stay published and their cards move to the site feed.
 
 This switch is site-wide. Each open Space owner can also switch articles off for their own Space.
 

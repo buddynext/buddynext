@@ -902,9 +902,12 @@ class NavManager extends AdminPageBase {
 			$number[ $id ]   = $step[ $parent ];
 		}
 
+		// An unshown row goes last from its built-in order, never its saved one: the
+		// saved one is this placeholder, so adding 900 to it grew on every save.
+		$base = array_column( $this->catalogue( $scope ), 'order', 'slug' );
 		foreach ( $tabs as &$tab ) {
 			$slug         = sanitize_key( (string) ( $tab['slug'] ?? '' ) );
-			$tab['order'] = $number[ $slug ] ?? 900 + (int) ( $tab['order'] ?? 0 );
+			$tab['order'] = $number[ $slug ] ?? 900 + min( 99, (int) ( $base[ $slug ] ?? 0 ) );
 		}
 		unset( $tab );
 		return $tabs;
@@ -1797,6 +1800,8 @@ class NavManager extends AdminPageBase {
 			 */
 			// A locked tab never reaches this method at all — render_all_config_panels() skips it —
 			// so the only fixed positions left to guard are the mobile pins.
+			// No min/max on Position: every scope shares one form, so an out-of-range value in
+			// a hidden panel blocked Save with no visible error. handle_save_nav() clamps 1-999.
 			$bn_position_fixed = ( 'mobile' === $scope && in_array( $slug, array( 'create', 'profile' ), true ) );
 			?>
 			<?php if ( ! $bn_position_fixed ) : ?>
@@ -1808,8 +1813,6 @@ class NavManager extends AdminPageBase {
 						id="bn-cfg-order-<?php echo esc_attr( $scope . '-' . $slug ); ?>"
 						name="<?php echo esc_attr( $n( 'order' ) ); ?>"
 						value="<?php echo esc_attr( (string) $order ); ?>"
-						min="1"
-						max="999"
 						class="bn-cf-position-input">
 				<?php if ( 'mobile' === $scope ) : ?>
 				<span class="bn-cf-hint">
@@ -2200,7 +2203,7 @@ class NavManager extends AdminPageBase {
 				$overrides[ $slug ] = array(
 					'label'          => $submitted_label,
 					'icon'           => sanitize_key( (string) ( $cfg['icon'] ?? '' ) ),
-					'order'          => max( 1, absint( $cfg['order'] ?? 10 ) ),
+					'order'          => min( 999, max( 1, absint( $cfg['order'] ?? 10 ) ) ),
 					'hidden'         => ! in_array( $slug, $visible_slugs, true ),
 					'visibility'     => sanitize_key( (string) ( $cfg['visibility'] ?? 'all' ) ),
 					'capability'     => sanitize_text_field( (string) ( $cfg['capability'] ?? 'read' ) ),

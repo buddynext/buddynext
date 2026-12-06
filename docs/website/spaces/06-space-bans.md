@@ -46,7 +46,7 @@ Unbanning removes the ban record, so a space ban is never a one-way door. The me
 
 ## Setting it up (for owners)
 
-Space bans need no configuration. Any owner or moderator of a space can ban, view bans, and unban for that space, and a site administrator can do the same for any space. There are no plugin settings to enable first. A space moderator cannot ban or remove a member who outranks them, such as a community admin or site administrator; those members show no ban or remove controls and the request is refused.
+Space bans need no configuration. Any owner or moderator of a space can ban, view bans, and unban for that space, and a site administrator can do the same for any space. Community moderators and admins can also ban a member from any space, and lift a space ban, from the member's row in **Community Admin > Members** (**Ban from a Space** and **Lift a Space ban**); this covers every space, secret ones included. They cannot ban a space owner from their own space or anyone at or above their own role, cannot lift a ban placed by someone above them, and every ban and unban is logged. There are no plugin settings to enable first. A space moderator cannot ban or remove a member who outranks them, such as a community admin or site administrator; those members show no ban or remove controls and the request is refused.
 
 The one related space setting is the default notification preference for new members, which is covered in Space Notifications, not here.
 
@@ -62,6 +62,10 @@ The one related space setting is the default notification preference for new mem
 ## Free vs Pro
 
 Space bans, the per-space ban list, and unbanning are all included in the free plugin. There is no Pro upgrade required to ban a member from a space.
+
+## What changed in 1.3.1
+
+- **Site moderators can ban in any Space.** A moderator from Community Admin can ban or lift a ban in any Space, not only the ones they run. They cannot ban the Space owner, themselves, or a peer or anyone above them, and they cannot lift a ban placed by someone ranked above them. A stronger ban placed later takes over the earlier one and keeps its reason. Rosters drop a member the moment they are banned, suspended, shadow-banned or blocked.
 
 ## What changed in 1.3.0
 

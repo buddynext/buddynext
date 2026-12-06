@@ -76,7 +76,7 @@ You do not need to refresh the page to see new activity. The bell badge checks f
 
 ## Setting it up (for owners)
 
-Notifications are on out of the box - there is nothing a member must enable to start receiving them. As the owner, what you control is the default state for the most common notification types, so new members start with sensible settings they can later adjust. Those defaults live under **BuddyNext > Notifications > Notifications** and are covered in Notification Preferences.
+Notifications are on out of the box - there is nothing a member must enable to start receiving them. As the owner, what you control is the default state for the most common notification types, so new members start with sensible settings they can later adjust. Those defaults live under **BuddyNext > Messaging > Notifications** and are covered in Notification Preferences.
 
 The bell ships as part of the user menu, which you place in your header with the `[buddynext_user_menu]` shortcut (BuddyNext-aware themes already include it). It shows the bell icon with the live unread badge for the logged-in member and links to the full Notifications page. Logged-out visitors see nothing. The standalone Notification Bell block is no longer offered in the block inserter.
 
@@ -86,13 +86,18 @@ The bell ships as part of the user menu, which you place in your header with the
 - Marking read and dismissing are independent: read keeps the row, dismiss removes it.
 - The bell badge counts unread notifications only; reading or dismissing them brings the count down.
 - Grouped rows count as one notification toward the unread badge, no matter how many events they represent.
-- Notifications between blocked members are never created, so neither side can use them to reach the other.
+- Notifications between blocked members are never created, so neither side can use them to reach the other, and older ones disappear once a block is in place. The same goes for a hidden member (a suspension that hides their posts, or a shadow ban): their actions notify nobody. Moderation notices, such as a warning or a suspension, always arrive. Comment and reaction totals on a post still count every stored comment and reaction.
 - **Declining a connection request is silent.** A member is told when their request is accepted, and told nothing when it is not. There is no "your request was declined" notification, by design: turning someone down should not cost them a notification, and it should not put the person who declined on the spot. The request simply goes away.
 - **Notifications from a companion plugin are display-only.** Badges and level-ups (from WB Gamification), reactions on media (from MediaVerse), and forum replies, mentions, and accepted answers (from Jetonomy) all show up in your notification center so everything lands in one place - but BuddyNext does not email you about them, immediately or in a digest. The partner plugin that generated the event owns its own email, and mirroring it into an email here would mean two emails for the same thing. These types show an on-site toggle in your preferences but no email-frequency selector, because there is no email to schedule. The one exception is a mention in a media comment from MediaVerse: it has an email-frequency selector (Immediate by default).
 
 ## Free vs Pro
 
 In-app notifications, the bell, the full Notifications page, grouping, filtering, and automatic background refresh are all part of the free plugin. The free build keeps the bell current by checking for new activity on a short interval, which is enough to feel live for most communities. Pro adds instant web push so a member is alerted even when the tab is not open - see Push Notifications.
+
+## What changed in 1.3.1
+
+- **Counts match the list.** The All and Read totals and the tab numbers leave out notifications that the list hides, such as ones from people you cannot see.
+- **No bells for posts that were removed.** An announcement or Space post that was deleted or held for review before its notices went out notifies nobody. Marking all read reports what it cleared.
 
 ## What changed in 1.3.0
 

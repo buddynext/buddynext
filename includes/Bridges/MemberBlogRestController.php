@@ -4,8 +4,9 @@
  *
  * Exposes the same posts + pagination the profile Articles tab renders as a
  * JSON read model, so the app and developers read the panel from data instead
- * of scraping HTML. Backed by the bridge's own author query; drafts/pending
- * reach only the owner or an editor (same rule as the tab).
+ * of scraping HTML. Backed by the bridge's own author query: published,
+ * non-password posts only, for every viewer, owner included (same rule as
+ * the tab). Drafts and pending posts are managed in Member Blog.
  *
  * @package BuddyNext\Bridges
  */
@@ -39,8 +40,8 @@ final class MemberBlogRestController extends BaseRestController {
 				array(
 					'methods'             => 'GET',
 					'callback'            => array( $this, 'get_articles' ),
-					// Published posts are public; drafts/pending are filtered to the
-					// owner/editor inside the data method via the viewer id.
+					// Published posts only; the data method applies profile visibility
+					// and blocks for the viewer (an empty list, not an error).
 					'permission_callback' => '__return_true',
 					'args'                => array(
 						'id'       => array(

@@ -77,7 +77,9 @@ final class IntegrationRegistry {
 		 * Entry keys: `label`, `version` (the partner plugin's own version constant,
 		 * or omit when unknown), `min_version` (floor for the bridge's wired seams),
 		 * `tested_version` (the partner release the bridge was last verified against),
-		 * `has_nav`, `has_feed`, `has_search`, `rest_namespace`, `subtabs`, `icon` (an
+		 * `has_nav`, `nav_hint` (help under the Navigation switch when the default does
+		 * not fit), `has_profile_panel` (omit when the Navigation switch is the profile
+		 * tab), `has_feed`, `has_search`, `rest_namespace`, `subtabs`, `icon` (an
 		 * http(s) URL or a plugins-folder-relative path to a square image, shown beside
 		 * the name on Integration Settings; omit it for the letter tile).
 		 *
@@ -140,6 +142,12 @@ final class IntegrationRegistry {
 				// What the tab is called on screen ("Discussions", not "Jetonomy"), for
 				// the Show in navigation help. Empty when an integration adds several.
 				'nav_label'           => isset( $entry['nav_label'] ) ? (string) $entry['nav_label'] : '',
+				// Optional help under the Navigation switch, when "Adds its tab to member
+				// menus" does not describe what the switch does. Empty = the default text.
+				'nav_hint'            => isset( $entry['nav_hint'] ) ? (string) $entry['nav_hint'] : '',
+				// Whether the integration adds a member profile panel. Null when not
+				// declared: readers then fall back to has_nav.
+				'has_profile_panel'   => isset( $entry['has_profile_panel'] ) ? (bool) $entry['has_profile_panel'] : null,
 				'has_feed'            => ! empty( $entry['has_feed'] ),
 				// Whether this integration writes into the search index. Only integrations
 				// that declare it get the "Include in search" switch — otherwise the owner
@@ -275,5 +283,26 @@ final class IntegrationRegistry {
 			(array) ( $entry['feature_versions'] ?? array() ),
 			static fn( $needs ) => version_compare( $installed, (string) $needs, '<' )
 		);
+	}
+
+	/**
+	 * Whether the installed partner is a newer minor or major release than
+	 * the one its bridge was verified against: the owner-facing "Built for"
+	 * notice. A patch release changes nothing a bridge uses, so it stays quiet;
+	 * `wp buddynext bridge-status --strict` keeps the exact comparison.
+	 *
+	 * @param string $installed Installed partner version.
+	 * @param string $tested    Version the bridge was verified against.
+	 * @return bool
+	 */
+	public static function partner_ahead( string $installed, string $tested ): bool {
+		if ( '' === $installed || '' === $tested ) {
+			return false;
+		}
+		$minor = static function ( string $version ): string {
+			$parts = array_map( 'intval', explode( '.', $version ) );
+			return ( $parts[0] ?? 0 ) . '.' . ( $parts[1] ?? 0 );
+		};
+		return version_compare( $minor( $installed ), $minor( $tested ), '>' );
 	}
 }

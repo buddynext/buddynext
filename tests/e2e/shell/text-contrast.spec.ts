@@ -7,8 +7,8 @@ import { loginAs } from '../_fixtures/actor';
  *
  * Roles: owner (admin), signed in
  *
- * On the feed, a profile, notifications and the spaces directory, every text
- * element drawn in the faint text colour (--bn-ink-3) or in the accent used as
+ * On the feed, a profile, notifications, the spaces directory and messages, every
+ * text element drawn in a faint text colour (--bn-ink-3, --bn-ink-4) or in the accent used as
  * text (--bn-accent-text) reads at 4.5 to 1 or better against the background it
  * sits on, in light and in dark. Dark is switched through the theme's own colour
  * mode (BuddyX keeps it in localStorage and stamps <html data-bx-mode>), never by
@@ -25,7 +25,7 @@ import { loginAs } from '../_fixtures/actor';
  */
 
 const MEMBER = process.env.BN_TEST_USER ?? 'varundubey';
-const PAGES = ['/activity/', `/members/${MEMBER}/`, '/notifications/', '/spaces/'];
+const PAGES = ['/activity/', `/members/${MEMBER}/`, '/notifications/', '/spaces/', '/messages/'];
 const FLOOR = 4.5;
 
 type Finding = { token: string; ratio: number; where: string; text: string };
@@ -94,7 +94,7 @@ async function measure(page: Page): Promise<{ tokens: Record<string, string>; ju
         const probe = document.createElement('span');
         scope.appendChild(probe);
         const tokens: Record<string, number[]> = {};
-        for (const name of ['--bn-ink-3', '--bn-accent-text']) {
+        for (const name of ['--bn-ink-3', '--bn-ink-4', '--bn-accent-text']) {
             probe.style.color = `var(${name})`;
             tokens[name] = rgba(getComputedStyle(probe).color);
         }
@@ -137,7 +137,7 @@ async function measure(page: Page): Promise<{ tokens: Record<string, string>; ju
         });
 
         const css = (c: number[]) => `rgb(${c.slice(0, 3).map(Math.round).join(' ')} / ${c[3]})`;
-        return { tokens: { '--bn-ink-3': css(tokens['--bn-ink-3']), '--bn-accent-text': css(tokens['--bn-accent-text']) }, judged, failures, others };
+        return { tokens: { '--bn-ink-3': css(tokens['--bn-ink-3']), '--bn-ink-4': css(tokens['--bn-ink-4']), '--bn-accent-text': css(tokens['--bn-accent-text']) }, judged, failures, others };
     }, FLOOR);
 }
 

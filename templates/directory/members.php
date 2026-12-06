@@ -301,7 +301,7 @@ if ( $current_user_id > 0 ) {
 	<div
 		class="bn-md-skeleton"
 		aria-hidden="true"
-		data-wp-bind--hidden="!state.loading"
+		data-wp-bind--hidden="!context.loading"
 		hidden
 	>
 		<?php for ( $bn_sk = 0; $bn_sk < 6; $bn_sk++ ) : ?>
@@ -318,7 +318,7 @@ if ( $current_user_id > 0 ) {
 	<div
 		class="bn-md-error"
 		role="alert"
-		data-wp-bind--hidden="!state.hasError"
+		data-wp-bind--hidden="!context.hasError"
 		hidden
 	>
 		<p class="bn-md-error__copy" data-wp-text="context.error">

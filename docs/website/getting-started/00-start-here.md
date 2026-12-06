@@ -40,7 +40,7 @@ Everything BuddyNext can do, grouped. Free is complete on its own; Pro adds the 
 | Memberships and monetization | Paid plans, gated spaces, content paywalls, coupons and tax | Pro | [Membership Plans](../pro/01-membership-plans.md), [Gated Spaces](../pro/02-gated-spaces.md) |
 | Payments | Stripe checkout, payment gateways, renewals and refunds | Pro | [Stripe Payments](../pro/03-stripe-payments.md), [Payment Gateways](../pro/22-payment-gateways.md) |
 | Email and automation | Broadcast emails, drip sequences, scheduled posts, renewal reminders | Pro | [Broadcast Email](../pro/12-broadcast-email.md), [Drip Sequences](../pro/13-drip-sequences.md) |
-| AI and advanced moderation | AI-assisted feed and moderation, auto-moderation rules, bulk moderation | Pro | [AI Feed and Moderation](../pro/15-ai-feed-and-moderation.md), [Auto-Moderation](../pro/14-auto-moderation.md) |
+| AI and advanced moderation | AI-assisted feed and moderation, auto-moderation rules, bulk moderation | Pro | [AI Settings](../pro/15-ai-feed-and-moderation.md), [Auto-Moderation](../pro/14-auto-moderation.md) |
 | Real-time and push | Live updates over WebSocket, browser and mobile push notifications | Pro | [Push Notifications](../pro/17-push-notifications.md), [Real-time](../pro/18-realtime-websocket.md) |
 | Analytics | Deeper insight into activity, growth and engagement | Pro | [Analytics](../pro/11-analytics.md) |
 | Personalization and white-label | Custom reactions, member labels, advanced profile fields, full white-label and space branding | Pro | [White-label](../pro/20-white-label.md), [Custom Reactions](../pro/07-custom-reactions.md) |
@@ -65,8 +65,8 @@ Jump straight to the goal you have in mind. (Some goals cross several features; 
 - **...launch a paid community** - [Membership Plans](../pro/01-membership-plans.md), then [Stripe Payments](../pro/03-stripe-payments.md), then [Gated Spaces](../pro/02-gated-spaces.md).
 - **...run a private or invite-only space** - [Space Types and Privacy](../spaces/03-space-types-and-privacy.md), and to charge for it, [Gated Spaces](../pro/02-gated-spaces.md).
 - **...keep the community safe as it grows** - [Moderation Queue](../moderation/02-moderation-queue.md), then Pro's [Auto-Moderation](../pro/14-auto-moderation.md) and [Bulk Moderation](../pro/16-bulk-moderation.md).
-- **...move from BuddyPress or BuddyBoss** - [BuddyNext vs BuddyPress](../migrating-from-buddypress/01-buddynext-vs-buddypress.md) and [Migrating Your Data](../migrating-from-buddypress/04-migrating-your-data.md).
-- **...switch a capability on or off** - the single on/off list is **Platform > Features**; see [Admin Overview](04-admin-overview.md).
+- **...move from BuddyPress, BuddyBoss or PeepSo** - [BuddyNext vs BuddyPress](../migrating-from-buddypress/01-buddynext-vs-buddypress.md) and [Migrating Your Data](../migrating-from-buddypress/04-migrating-your-data.md).
+- **...switch a capability on or off** - the single on/off list is **Settings > Features**; see [Admin Overview](04-admin-overview.md).
 - **...let members message each other** - [Direct Messaging](../messaging-notifications/01-direct-messaging.md).
 - **...add courses, events, or a jobs board** - [Integrations Overview](../integrations/01-overview.md).
 - **...email my members** - [Broadcast Email](../pro/12-broadcast-email.md) for one-off sends, [Drip Sequences](../pro/13-drip-sequences.md) for automated series.
@@ -85,7 +85,7 @@ Every Pro feature page ends with a short "Free vs Pro" note so you can see exact
 ## Where to go next
 
 - **New here?** Read the [Introduction](01-introduction.md), then [Installation](02-installation.md).
-- **Coming from BuddyPress or BuddyBoss?** Start with [Migrating from BuddyPress](../migrating-from-buddypress/01-buddynext-vs-buddypress.md).
+- **Coming from BuddyPress, BuddyBoss or PeepSo?** Start with [Migrating from BuddyPress](../migrating-from-buddypress/01-buddynext-vs-buddypress.md).
 - **Ready to grow or charge for access?** Browse the Pro section, starting with [Membership Plans](../pro/01-membership-plans.md).
 - **Building or customizing?** Open the [Developer Guide](../developer-guide/01-overview.md).
 

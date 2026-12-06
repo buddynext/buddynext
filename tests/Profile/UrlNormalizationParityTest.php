@@ -31,7 +31,6 @@ class UrlNormalizationParityTest extends \WP_UnitTestCase {
 
 	private function invoke( string $method, ...$args ) {
 		$m = new \ReflectionMethod( ProfileController::class, $method );
-		$m->setAccessible( true );
 		return $m->invoke( $this->controller, ...$args );
 	}
 

@@ -116,6 +116,7 @@ class CronScheduler {
 	 *   buddynext_purge_member_continue    GDPR hard delete of a member's content.
 	 *   buddynext_space_delete_chunk       A Space deletion already under way.
 	 *   buddynext_space_drive_media_trash  That deletion's media trash chain.
+	 *   buddynext_space_albums_delete      Its albums MediaVerse asked us to delete later.
 	 *   buddynext_purge_field_values       Values of a profile field the owner deleted.
 	 *   buddynext_finish_upgrade           The upgrade's data migrations.
 	 *   buddynext_space_link_backfill_chunk Course-to-Space link backfill (migration).
@@ -125,12 +126,15 @@ class CronScheduler {
 	 *   buddynext_async_send_invite_email  An invite the member sent (the only delivery).
 	 *   buddynext_webhook_deliver / _deliver_one  Event payloads promised to a receiver.
 	 *   buddynext_prune_replaced_image     Old file of an image a member replaced.
-	 *   buddynext_regen_article_crops / buddynext_resync_hashtags  One-time upgrade
+	 *   buddynext_regen_article_crops / buddynext_resync_hashtags /
+	 *   buddynext_resolve_removed_content_reports /
+	 *   buddynext_repair_member_leftovers  One-time upgrade
 	 *                                      chains; they never restart once the schema is stamped.
 	 *   buddynext_async_space_post_fanout / _announcement_fanout  In-app notification
 	 *                                      records for a post already published.
-	 *   buddynext_mvs_media_activity       The feed post for an upload already made.
+	 *   buddynext_mvs_media_activity / _group_activity  The feed post for an upload already made.
 	 *   buddynext_jetonomy_import_cards    The feed cards of forum topics an import already created.
+	 *   buddynext_member_type_holders_chunk A member type the owner deleted or renamed: its holders.
 	 * The webhook retry (buddynext_webhook_retry_single) is a WP-Cron single event, so
 	 * neither cancel_pending() nor the requeue sees it; it is not on this list.
 	 *
@@ -147,6 +151,7 @@ class CronScheduler {
 		'buddynext_purge_member_continue',
 		'buddynext_space_delete_chunk',
 		'buddynext_space_drive_media_trash',
+		'buddynext_space_albums_delete',
 		'buddynext_purge_field_values',
 		'buddynext_finish_upgrade',
 		'buddynext_space_link_backfill_chunk',
@@ -160,10 +165,14 @@ class CronScheduler {
 		'buddynext_prune_replaced_image',
 		'buddynext_regen_article_crops',
 		'buddynext_resync_hashtags',
+		'buddynext_resolve_removed_content_reports',
+		'buddynext_repair_member_leftovers',
 		'buddynext_async_space_post_fanout',
 		'buddynext_async_announcement_fanout',
 		'buddynext_mvs_media_activity',
+		'buddynext_mvs_group_activity',
 		'buddynext_jetonomy_import_cards',
+		'buddynext_member_type_holders_chunk',
 	);
 
 	/**
@@ -251,6 +260,14 @@ class CronScheduler {
 		add_action( LogRetentionService::HOOK, array( $handlers, 'handle_cleanup_tokens' ), 20 );
 		add_action( LogRetentionService::HOOK, array( $handlers, 'handle_cleanup_reports' ), 20 );
 		add_action( self::JOB_RECOUNT_STATS, array( $handlers, 'handle_recount_stats' ) );
+		add_action(
+			\BuddyNext\MemberTypes\MemberTypeService::HOLDERS_HOOK,
+			static function ( $type_id, $slug ): void {
+				buddynext_service( 'member_types' )->run_holders_chunk( (int) $type_id, (string) $slug );
+			},
+			10,
+			2
+		);
 		// 1.3.0 retired these two recurring actions. A runner can reach an old row before
 		// the upgrade routine cancels it; a no-op lets that row complete instead of
 		// failing ("no callbacks are registered"). The daily retention job does the work.
@@ -353,7 +370,7 @@ class CronScheduler {
 	 * @return bool
 	 */
 	public static function has_pending( string $hook, ?array $args = null, string $group = self::GROUP ): bool {
-		if ( ! function_exists( 'as_get_scheduled_actions' ) ) {
+		if ( ! self::has_as() ) {
 			return false;
 		}
 		$query = array(
@@ -405,6 +422,13 @@ class CronScheduler {
 	public static function enqueue_once( string $hook, array $args, string $group = self::GROUP ): bool {
 		if ( ! function_exists( 'as_enqueue_async_action' ) ) {
 			return false;
+		}
+		if ( ! self::has_as() ) {
+			return self::defer_until_ready(
+				static function () use ( $hook, $args, $group ): void {
+					self::enqueue_once( $hook, $args, $group );
+				}
+			);
 		}
 		if ( as_enqueue_async_action( $hook, $args, $group, true ) ) {
 			return true;
@@ -567,6 +591,121 @@ class CronScheduler {
 			return;
 		}
 		add_action( 'action_scheduler_init', $callback );
+	}
+
+	/**
+	 * Run a scheduler call once Action Scheduler is ready, if it will be in this request.
+	 *
+	 * Action Scheduler starts on init priority 1, so a call made earlier (the schema upgrade runs on
+	 * init 0) waits for it. Loaded after init (a plugin activated in this request) it never starts,
+	 * so nothing is deferred and the caller's own fallback runs.
+	 *
+	 * @param callable $callback The scheduler call.
+	 * @return bool True when the call will run in this request.
+	 */
+	private static function defer_until_ready( callable $callback ): bool {
+		if ( did_action( 'init' ) && ! doing_action( 'init' ) ) {
+			return false;
+		}
+		add_action( 'action_scheduler_init', $callback );
+		return true;
+	}
+
+	/**
+	 * When the next PENDING run of a job is due.
+	 *
+	 * Unlike as_next_scheduled_action(), a running copy does not count, and nothing is asked before
+	 * Action Scheduler is ready.
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param string     $hook  Action hook.
+	 * @param array|null $args  Exact args to match, or null for any.
+	 * @param string     $group Action group.
+	 * @return int|false Unix time, or false when none is pending.
+	 */
+	public static function next_run( string $hook, ?array $args = null, string $group = self::GROUP ) {
+		$ids = self::find(
+			array_filter(
+				array(
+					'hook'     => $hook,
+					'args'     => $args,
+					'group'    => $group,
+					'status'   => 'pending',
+					'orderby'  => 'date',
+					'order'    => 'ASC',
+					'per_page' => 1,
+				),
+				static fn( $v ): bool => null !== $v
+			)
+		);
+		if ( array() === $ids || ! class_exists( '\ActionScheduler' ) ) {
+			return false;
+		}
+		$date = \ActionScheduler::store()->get_date( (int) $ids[0] );
+
+		return $date instanceof \DateTimeInterface ? $date->getTimestamp() : false;
+	}
+
+	/**
+	 * Is a copy of this job pending or running? as_has_scheduled_action(), never asked before Action
+	 * Scheduler is ready.
+	 *
+	 * For "is a chain already alive" checks, where a running copy counts. A job that queues its own
+	 * next run checks has_pending() instead, or it stops itself after one pass.
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param string     $hook  Action hook.
+	 * @param array|null $args  Exact args to match, or null for any.
+	 * @param string     $group Action group; '' for any.
+	 * @return bool
+	 */
+	public static function is_scheduled( string $hook, ?array $args = null, string $group = '' ): bool {
+		return self::has_as() && as_has_scheduled_action( $hook, $args, $group );
+	}
+
+	/**
+	 * Look up queued actions: as_get_scheduled_actions(), but never before Action Scheduler is ready.
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param array<string, mixed> $query         as_get_scheduled_actions() query.
+	 * @param string               $return_format 'ids' or 'OBJECT'.
+	 * @return array
+	 */
+	public static function find( array $query, string $return_format = 'ids' ): array {
+		if ( ! self::has_as() ) {
+			return array();
+		}
+
+		return (array) as_get_scheduled_actions( $query, $return_format );
+	}
+
+	/**
+	 * Cancel the pending runs of a job: as_unschedule_all_actions(), timed so Action Scheduler is ready.
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param string $hook  Action hook.
+	 * @param array  $args  Args to match (as_unschedule_all_actions(): empty with a group or no group
+	 *                      matches every args).
+	 * @param string $group Action group; '' for any.
+	 * @return void
+	 */
+	public static function cancel( string $hook, array $args = array(), string $group = '' ): void {
+		if ( ! function_exists( 'as_unschedule_all_actions' ) ) {
+			return;
+		}
+		if ( ! self::has_as() ) {
+			self::defer_until_ready(
+				static function () use ( $hook, $args, $group ): void {
+					as_unschedule_all_actions( $hook, $args, $group );
+				}
+			);
+			return;
+		}
+		as_unschedule_all_actions( $hook, $args, $group );
 	}
 
 	/**

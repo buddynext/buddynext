@@ -23,7 +23,6 @@ class UninstallPolicyConfirmTest extends \WP_UnitTestCase {
 	 */
 	private function section(): string {
 		$render = new \ReflectionMethod( ToolsTab::class, 'render_uninstall_policy_section' );
-		$render->setAccessible( true );
 		ob_start();
 		$render->invoke( new ToolsTab() );
 		return (string) ob_get_clean();

@@ -311,7 +311,7 @@
 }
 
 .bn-follow-btn--follow:hover {
-	background: color-mix(in oklch, var(--bn-accent-solid) 82%, black);
+	background: color-mix(in oklab, var(--bn-accent-solid) 82%, black);
 	border-color: transparent;
 }
 
@@ -694,7 +694,7 @@
 }
 
 .bn-form-submit:hover {
-	background: color-mix(in oklch, var(--bn-accent-solid) 82%, black);
+	background: color-mix(in oklab, var(--bn-accent-solid) 82%, black);
 }
 
 .bn-form-submit:disabled {
@@ -785,10 +785,12 @@
 	height: 18px;
 }
 /* Compound .bn-input.<class> so the icon-clearing padding beats the .bn-input
-   primitive's `padding` shorthand (else the placeholder overlaps the icon). */
+   primitive's `padding` shorthand (else the placeholder overlaps the icon). Inside
+   .bn-app the base input rule out-ranks this one, so it reads --bn-input-ps. */
 .bn-input.bn-search-input {
 	width: 100%;
-	padding-inline-start: 44px;
+	--bn-input-ps: 44px;
+	padding-inline-start: var(--bn-input-ps);
 }
 
 /* ── Block titles (widget headings) ─────────────────────────────────── */

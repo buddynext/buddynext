@@ -66,7 +66,7 @@ Both of these ask for your account password again ("Confirm your password to cha
 
 By default 2FA is opt-in: each member decides for their own account, and nobody is forced. If that is what you want, there is nothing to do.
 
-You can also **require** it. Go to **BuddyNext > Members > Registration & Login**, find the **Spam & Abuse Protection** section, and set **Require two-factor authentication**:
+You can also **require** it. Go to **BuddyNext > People > Registration & Login**, find the **Spam & Abuse Protection** section, and set **Require two-factor authentication**:
 
 | Setting | What it does | Default |
 |---|---|---|

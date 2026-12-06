@@ -24,7 +24,7 @@ The Media tab is on in every space while MediaVerse is active. A space owner who
 
 The tab appears in the space's tab strip next to Feed, Members and About.
 
-> **Note:** Space media needs the media engine (MediaVerse) active on the site, and the site-wide media integration switched on under **BuddyNext > Integration Settings**. Without those the tab does not appear even when the per-space setting is on.
+> **Note:** Space media needs the media engine (MediaVerse) active on the site, and the site-wide media integration switched on under **BuddyNext > Connect > Integration Settings**. Without those the tab does not appear even when the per-space setting is on.
 
 ## The two views
 

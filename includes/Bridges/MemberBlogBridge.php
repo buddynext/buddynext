@@ -1036,11 +1036,15 @@ class MemberBlogBridge {
 			),
 			$existing,
 			array(
-				// The Articles tab only exists with Member Blog active, so the "Show in
-				// navigation" switch is only offered then. It used to be offered always,
-				// for a tab that could not appear.
-				'has_nav'             => self::available(),
+				// Always offered: with Member Blog the switch shows the profile Articles
+				// tab; without it, it is still the owner's way to hide the composer's
+				// Article tab (the WordPress editor fallback, ArticleProvider).
+				'has_nav'             => true,
 				'nav_label'           => __( 'Articles', 'buddynext' ),
+				// Without Member Blog there is no profile Articles tab: the switch only
+				// governs the composer's Article tab, and the hint says so.
+				'has_profile_panel'   => self::available(),
+				'nav_hint'            => self::available() ? '' : __( 'Shows the Article tab in the feed composer.', 'buddynext' ),
 				// "Articles in Spaces": the stored switch is the sub-tab flag (read by
 				// BlogPostListener::spaces_enabled()), shown as an option card with its hint.
 				'subtabs'             => array( 'spaces' => __( 'Articles in Spaces', 'buddynext' ) ),
@@ -1072,7 +1076,8 @@ class MemberBlogBridge {
 				// 4.5.1 (2026-11-04): get_dashboard_url and bp_member_blog_get_settings unchanged from 4.5.0.
 				// 4.5.2 (2026-11-11, 1.2.9 release site): every hook and API above checked at the tag; 4.5.2 changed only CSS, POT and Pro notices.
 				// 4.5.3 (2026-11-20): the write hub also reads bp_post_page / bp_dashboard_page and bp_member_blog_user_can_create; all unchanged.
-				'tested_version'      => self::available() ? '4.5.3' : ( $existing['tested_version'] ?? null ),
+				// 4.6.0 (2026-12-04): every hook above fires with the same arguments at the tag, and every function and setting read is still there.
+				'tested_version'      => self::available() ? '4.6.0' : ( $existing['tested_version'] ?? null ),
 			)
 		);
 
@@ -1602,8 +1607,6 @@ class MemberBlogBridge {
 	 * "post" page with the post id (the address that class builds on a standalone
 	 * site), else the WordPress editor for a member who can use it. Empty when
 	 * there is nowhere to send them; the panel then falls back to the dashboard.
-	 * Also the composer Article tab's "Continue writing" address
-	 * (Feed\ArticleProvider::composer_summary()).
 	 *
 	 * @since 1.3.0 Public.
 	 *

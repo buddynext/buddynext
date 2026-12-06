@@ -42,7 +42,7 @@ There is nothing to configure for this specifically. A connected app that sends 
 - **Hidden content stays hidden.** BuddyNext asks the app whether the member may still see what a notification is about, and removes the row when the app deletes the job, course, event or media item.
 - **No duplicate email.** One email at most per event: either the app's own or BuddyNext's, never both.
 - **On by default.** When an app is newly connected, its notifications reach members immediately unless the app declares a kind as off by default; a member opts out rather than opting in.
-- **Blocked members.** A notification caused by someone the member has blocked, or who has blocked them, is not shown.
+- **Blocked and hidden members.** A notification caused by someone the member has blocked, who has blocked them, or who is hidden (a suspension that hides their posts, or a shadow ban) is not created, and older ones disappear.
 - **Deep links go to the source app.** Selecting a mirrored notification takes the member to the relevant screen in WP Career Board, Learnomy, or Eventonomy - BuddyNext does not try to reproduce that app's content in the notification itself.
 
 ## Free vs Pro

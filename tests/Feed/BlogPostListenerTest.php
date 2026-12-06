@@ -306,7 +306,6 @@ class BlogPostListenerTest extends \WP_UnitTestCase {
 	 */
 	public function test_queueing_a_batch_twice_leaves_one_pending_job(): void {
 		$resync = new \ReflectionMethod( BlogPostListener::class, 'queue_resync' );
-		$resync->setAccessible( true );
 
 		BlogPostListener::queue_crop_batch( 77, 1 );
 		BlogPostListener::queue_crop_batch( 77, 1 );
@@ -319,5 +318,46 @@ class BlogPostListenerTest extends \WP_UnitTestCase {
 
 		$this->assertContains( \BuddyNext\Feed\ArticleImage::REGEN_HOOK, \BuddyNext\Core\CronScheduler::DEDUPE_HOOKS );
 		$this->assertContains( BlogPostListener::RESYNC_HOOK, \BuddyNext\Core\CronScheduler::DEDUPE_HOOKS );
+	}
+
+	/**
+	 * An article card's header names what the member did, and the card keeps its cover layout.
+	 *
+	 * The card stores no content, so the verb comes from the registered article
+	 * type at render time: a card published before the type was registered gets
+	 * the same header as a new one.
+	 *
+	 * @return void
+	 */
+	public function test_article_card_header_says_published_an_article(): void {
+		$author  = self::factory()->user->create( array( 'role' => 'author' ) );
+		$post_id = (int) wp_insert_post(
+			array(
+				'post_title'   => 'Trail notes',
+				'post_content' => 'Body.',
+				'post_status'  => 'publish',
+				'post_author'  => $author,
+			)
+		);
+		$card = (array) ( new PostService() )->get( BlogPostListener::card_id_for_post( $post_id ) );
+		$this->assertSame( '', (string) $card['content'], 'the card stores no verb of its own' );
+
+		$this->assertSame(
+			'published an article',
+			\BuddyNext\Feed\IntegrationActivity::action_line( BlogPostListener::TYPE, (string) $card['content'], 'Trail notes' )
+		);
+
+		$html = ( new BlogPostListener() )->render_card(
+			'',
+			array(
+				'link_preview' => array(
+					'url'   => 'https://example.test/trail-notes/',
+					'title' => 'Trail notes',
+				),
+			)
+		);
+		$this->assertStringContainsString( 'data-variant="cover"', $html, 'the feed keeps the article cover card' );
+		$this->assertStringContainsString( 'bn-post-card__bridge-card', $html, 'the article card is the shared feed block, but not a partner card type (below)' );
+		$this->assertArrayNotHasKey( BlogPostListener::TYPE, \BuddyNext\Feed\IntegrationActivity::card_types(), 'article is not a partner card type, so Explore, the app and live facts keep treating it as an article' );
 	}
 }

@@ -164,7 +164,7 @@ class MemberExport {
 						$user->user_email,
 						$user->display_name,
 						// Stored in UTC; shown in the site's timezone like every other date.
-						wp_specialchars_decode( buddynext_date_local( (string) $user->user_registered, 'Y-m-d H:i' ), ENT_QUOTES ),
+						buddynext_date_local( (string) $user->user_registered, 'Y-m-d H:i' ),
 						isset( $suspended_set[ (int) $user->ID ] ) ? 'yes' : 'no',
 						implode( ', ', $type_names[ (int) $user->ID ] ?? array() ),
 					)

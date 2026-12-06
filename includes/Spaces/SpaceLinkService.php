@@ -462,9 +462,7 @@ final class SpaceLinkService {
 
 		if ( count( $user_ids ) >= $chunk && function_exists( 'as_enqueue_async_action' ) ) {
 			$args = array( $space_id, $source, $type, $object_id, (int) max( $user_ids ) );
-			if ( ! function_exists( 'as_has_scheduled_action' ) || ! as_has_scheduled_action( self::BACKFILL_HOOK, $args, 'buddynext' ) ) {
-				as_enqueue_async_action( self::BACKFILL_HOOK, $args, 'buddynext' );
-			}
+			\BuddyNext\Core\CronScheduler::enqueue_once( self::BACKFILL_HOOK, $args );
 		}
 		return count( $user_ids );
 	}

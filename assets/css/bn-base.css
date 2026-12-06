@@ -95,7 +95,9 @@ html:has( .bn-app__main, .bn-app--auth ) { scrollbar-gutter: stable; }
 	   flipped in dark mode: the badge sits on it like a sticker. */
 	--bn-badge-plate: oklch(97% 0 0);
 
-	/* Surfaces (three-layer system) */
+	/* Surfaces (three-layer system). Tints mix `in oklab`, never `in oklch`: a
+	   grey written oklch(L 0 0) carries hue 0, which bent accent tints to pink,
+	   and oklab has no hue to bend. */
 	--bn-canvas:   oklch(99% 0.002 var(--bn-hue));
 	--bn-surface:  oklch(100% 0 0);
 	--bn-raised:   oklch(99% 0.003 var(--bn-hue));
@@ -114,7 +116,7 @@ html:has( .bn-app__main, .bn-app--auth ) { scrollbar-gutter: stable; }
 	--bn-ink:    oklch(20% 0.01 var(--bn-hue));
 	--bn-ink-2:  oklch(40% 0.01 var(--bn-hue));
 	--bn-ink-3:  oklch(52% 0.008 var(--bn-hue)); /* AA (4.5:1) on canvas, sunken surfaces and WP's #f0f0f0 */
-	--bn-ink-4:  oklch(54% 0.005 var(--bn-hue)); /* AA (4.5:1) on canvas and cards. Was 72%, about 2.4:1: timestamps and hints could not be read. */
+	--bn-ink-4:  oklch(52% 0.005 var(--bn-hue)); /* AA (4.5:1) on canvas, cards, the unread-row tint and WP's #f0f0f0 (4.8:1). 54% read 4.4:1 on the tinted unread row. */
 
 	/* Semantic */
 	--bn-success:    oklch(55% 0.15 145);
@@ -123,6 +125,9 @@ html:has( .bn-app__main, .bn-app--auth ) { scrollbar-gutter: stable; }
 	--bn-warn-bg:    oklch(96% 0.05 75);
 	--bn-danger:     oklch(58% 0.20 25);
 	--bn-danger-bg:  oklch(96% 0.04 25);
+	/* Text and icons ON a --bn-danger fill (count badges). White in both modes: the dark-mode
+	   --bn-accent-fg is near-black and read 4.4:1 on the red; white reads 4.7:1. */
+	--bn-danger-fg:  oklch(100% 0 0);
 	--bn-info:       oklch(58% 0.14 230);
 	--bn-info-bg:    oklch(96% 0.04 230);
 
@@ -193,6 +198,21 @@ html:has( .bn-app__main, .bn-app--auth ) { scrollbar-gutter: stable; }
 	 * coarse pointer (bn-admin-hub.css); member-facing touch floors are set
 	 * directly in the tap-target block near the end of this file. */
 	--bn-tap: 40px;
+	/* The floor for every other target (text links, inline controls): WCAG 2.5.8 AA. */
+	--bn-tap-min: 24px;
+
+	/* Shared feed block: the ONE box every attached item in a post sits in (discussion, job, listing, course, badge,
+	   article, event, link, reshared post). Every size lives here so a design change is a one-line edit. */
+	--bn-feed-block-bg: var(--bn-sunken);
+	--bn-feed-block-border: var(--bn-line);
+	--bn-feed-block-radius: var(--bn-r-md);
+	--bn-feed-block-pad: var(--bn-s4);
+	--bn-feed-pic: 96px;           /* picture slot: partner cover, link thumb, badge plate, event cover or date tile */
+	--bn-feed-pic-radius: 8px;
+	--bn-feed-kicker-size: var(--bn-text-2xs);
+	--bn-feed-title-size: var(--bn-text-md);
+	--bn-feed-meta-size: var(--bn-text-sm);
+	--bn-feed-text-size: var(--bn-text-sm);
 
 	/* Radius — single source. Adopt the host theme's global corner radius
 	   (BuddyX/BuddyX Pro/Reign expose --global-border-radius via the Customizer)
@@ -236,7 +256,19 @@ html:has( .bn-app__main, .bn-app--auth ) { scrollbar-gutter: stable; }
 	/* Scrim/backdrop behind modals and overlays. Mode-aware: a plain dark
 		rgba scrim is nearly invisible over an already-dark page, so the dark
 		block below raises the opacity. */
-	--bn-overlay: color-mix(in oklch, var(--bn-ink) 55%, transparent);
+	--bn-overlay: color-mix(in oklab, var(--bn-ink) 55%, transparent);
+
+	/* Fixed-colour roles: the same value in every mode, redeclared in each dark
+		block so the intent is explicit.
+		--bn-on-fill-static: text on a saturated brand/accent fill (active pill,
+		  tile, chip, badge); stays white in dark too, as those fills stay saturated.
+		--bn-video-frame / --bn-video-thumb: player letterbox and thumbnail
+		  placeholder, matching the video, not the page theme.
+		--bn-video-control: the play-button disc over the dark frame. */
+	--bn-on-fill-static: #fff;
+	--bn-video-frame:    #0f1623;
+	--bn-video-thumb:    #dfe7f3;
+	--bn-video-control:  #fff;
 
 	/* Buttons: one height and one radius for every .bn-btn, so a dialog, a card and
 		a partner plugin read the same two tokens instead of guessing a number. */
@@ -475,7 +507,7 @@ html[data-bn-font-scale="120"] { --bn-text-scale: 1.2; }
 	--bn-ink:    oklch(96% 0.005 var(--bn-hue));
 	--bn-ink-2:  oklch(78% 0.008 var(--bn-hue));
 	--bn-ink-3:  oklch(64% 0.008 var(--bn-hue)); /* AA on every dark surface up to --bn-raised (5.1:1). Was 60%, 4.4:1 on raised. */
-	--bn-ink-4:  oklch(62% 0.008 var(--bn-hue)); /* AA on the dark canvas and cards. Was 45%, about 2.4:1. */
+	--bn-ink-4:  oklch(66% 0.008 var(--bn-hue)); /* AA on every dark canvas, card and unread-row tint, a host theme's lighter dark canvas included (4.8:1). 62% read 3.6-4.2:1. */
 
 	--bn-accent-500: oklch(72% var(--bn-chroma) var(--bn-hue));
 	--bn-accent-600: oklch(78% var(--bn-chroma) var(--bn-hue));
@@ -510,6 +542,11 @@ html[data-bn-font-scale="120"] { --bn-text-scale: 1.2; }
 	--bn-events-border:   oklch(38% 0.06 var(--bn-hue-events));
 	--bn-paid-border:     oklch(38% 0.05 var(--bn-hue-paid));
 
+	/* Shared feed block in dark: an attached box sits slightly LIGHTER than the card (the raised step above the
+	   surface), never darker; the light default steps the other way. */
+	--bn-feed-block-bg:     var(--bn-raised);
+	--bn-feed-block-border: var(--bn-line-strong);
+
 	--bn-shadow-xs: 0 1px 2px oklch(0% 0 0 / 0.4);
 	--bn-shadow-sm: 0 1px 2px oklch(0% 0 0 / 0.4), 0 2px 4px oklch(0% 0 0 / 0.3);
 	--bn-shadow-md: 0 2px 4px oklch(0% 0 0 / 0.3), 0 8px 16px oklch(0% 0 0 / 0.4);
@@ -519,6 +556,11 @@ html[data-bn-font-scale="120"] { --bn-text-scale: 1.2; }
 
 	/* Heavier scrim so the modal/backdrop separation stays visible on a dark page. */
 	--bn-overlay: oklch(0% 0 0 / 0.66);
+	/* Fixed-colour roles: unchanged in dark (see the light block). */
+	--bn-on-fill-static: #fff;
+	--bn-video-frame:    #0f1623;
+	--bn-video-thumb:    #dfe7f3;
+	--bn-video-control:  #fff;
 }
 
 /* Auto from system preference */
@@ -535,7 +577,7 @@ html[data-bn-font-scale="120"] { --bn-text-scale: 1.2; }
 		--bn-ink:   oklch(96% 0.005 var(--bn-hue));
 		--bn-ink-2: oklch(78% 0.008 var(--bn-hue));
 		--bn-ink-3: oklch(64% 0.008 var(--bn-hue));
-		--bn-ink-4: oklch(62% 0.008 var(--bn-hue));
+		--bn-ink-4: oklch(66% 0.008 var(--bn-hue));
 		--bn-accent-500: oklch(72% var(--bn-chroma) var(--bn-hue));
 		--bn-accent-100: oklch(28% 0.05 var(--bn-hue));
 		--bn-accent:     var(--bn-accent-500);
@@ -545,6 +587,11 @@ html[data-bn-font-scale="120"] { --bn-text-scale: 1.2; }
 		--bn-accent-solid: var(--bn-accent);
 		--bn-focus:      var(--bn-accent-text);
 		--bn-ring:       0 0 0 2px var(--bn-surface), 0 0 0 4px var(--bn-focus);
+		/* Fixed-colour roles: unchanged in dark (see the light block). */
+		--bn-on-fill-static: #fff;
+		--bn-video-frame:    #0f1623;
+		--bn-video-thumb:    #dfe7f3;
+		--bn-video-control:  #fff;
 	}
 }
 
@@ -670,13 +717,13 @@ html[data-bn-font-scale="120"] { --bn-text-scale: 1.2; }
 		--bn-ink:   #1f2030;
 		--bn-ink-2: #4d4f60;
 		--bn-ink-3: #666877;
-		--bn-ink-4: #737580;
+		--bn-ink-4: #686a74;
 
 		--bn-success:    #2fa66f;
 		--bn-success-bg: #e8f7ee;
 		--bn-warn:       #c98a1f;
 		--bn-warn-bg:    #fbf2da;
-		--bn-danger:     #d24a3e;
+		--bn-danger:     #c4372c;
 		--bn-danger-bg:  #fbe8e5;
 		--bn-info:       #2978c9;
 		--bn-info-bg:    #e3effa;
@@ -740,11 +787,6 @@ html[data-bn-font-scale="120"] { --bn-text-scale: 1.2; }
 
 		--bn-focus: var(--bn-accent);
 		--bn-ring:  0 0 0 2px var(--bn-surface), 0 0 0 4px var(--bn-focus);
-	}
-
-	/* Buttons + badges using color-mix gradients fall back to flat colour. */
-	.bn-btn[data-variant="ai"] {
-		background: linear-gradient(135deg, var(--bn-accent), var(--bn-jetonomy));
 	}
 }
 
@@ -1041,20 +1083,41 @@ body:has(.bn-ep-save-bar) .bn-toast-container {
 .bn-toast--achievement .bn-toast__icon { background: var(--bn-success); }
 .bn-toast--error .bn-toast__icon { background: var(--bn-danger); }
 .bn-toast--info .bn-toast__icon { background: var(--bn-info); }
-/* One line for the title and one for the detail: a long one ends in an ellipsis rather than growing the toast. */
+/* The text wraps, so a reason (a suspension, a refusal) is read whole: up to three lines of title and two of
+   detail, then an ellipsis, so a runaway string still cannot grow the toast without bound. */
 .bn-toast__text {
 	display: flex;
 	flex-direction: column;
-	flex: 1 1 auto;
+	flex: 1 1 0;
 	gap: 2px;
 	min-width: 0;
 }
 .bn-toast__title,
 .bn-toast__body {
-	display: block;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 3;
+	line-clamp: 3;
 	overflow: hidden;
-	white-space: nowrap;
-	text-overflow: ellipsis;
+	overflow-wrap: anywhere;
+}
+.bn-toast__body {
+	-webkit-line-clamp: 2;
+	line-clamp: 2;
+}
+/* A toast whose text or button is long (dialog.js adds --stacked) takes two rows: icon, text and close on the
+   first, the button under the text on the second, so the button never squeezes the text. */
+.bn-toast--stacked {
+	flex-wrap: wrap;
+	row-gap: var(--bn-s2);
+}
+.bn-toast--stacked .bn-toast__text {
+	flex-basis: calc(100% - 36px - 32px - 2 * var(--bn-s3));
+}
+.bn-toast--stacked .bn-toast__close { order: 2; }
+.bn-toast--stacked .bn-toast__action {
+	order: 3;
+	margin-inline-start: calc(36px + var(--bn-s3));
 }
 .bn-toast__body {
 	font-size: var(--bn-text-xs);
@@ -1077,7 +1140,7 @@ body:has(.bn-ep-save-bar) .bn-toast-container {
 	cursor: pointer;
 }
 .bn-toast__close svg { width: 16px; height: 16px; }
-.bn-toast__close:hover { background: color-mix(in oklch, currentColor 14%, transparent); }
+.bn-toast__close:hover { background: color-mix(in oklab, currentColor 14%, transparent); }
 .bn-toast__close:focus-visible,
 .bn-toast__action:focus-visible {
 	outline: 2px solid var(--bn-accent);
@@ -1094,7 +1157,7 @@ body:has(.bn-ep-save-bar) .bn-toast-container {
    class to fade it out. It must NOT auto-play on a fixed delay — that hid error
    toasts before they could be read. */
 .bn-toast--leaving { animation: bn-toast-out 0.25s ease forwards; }
-/* The action: a small button on the right. It is a real link (the appeal page, a course) or a real button (Undo);
+/* The action: a small button beside or under the text. It is a real link (the appeal page, a course) or a real button (Undo);
    a host theme's button fill, border and font are reset so it reads the same on every site. */
 .bn-toast__action {
 	flex: 0 0 auto;
@@ -1102,7 +1165,7 @@ body:has(.bn-ep-save-bar) .bn-toast-container {
 	align-items: center;
 	min-height: 32px;
 	padding: 0 var(--bn-s3);
-	border: 1px solid color-mix(in oklch, currentColor 40%, transparent);
+	border: 1px solid color-mix(in oklab, currentColor 40%, transparent);
 	border-radius: var(--bn-r-md);
 	background: transparent;
 	color: inherit;
@@ -1115,7 +1178,7 @@ body:has(.bn-ep-save-bar) .bn-toast-container {
 }
 .bn-toast__action:hover,
 button.bn-toast__action:hover {
-	background: color-mix(in oklch, currentColor 14%, transparent);
+	background: color-mix(in oklab, currentColor 14%, transparent);
 	color: inherit;
 	text-decoration: none;
 }
@@ -1129,6 +1192,7 @@ button.bn-toast__action:hover {
 		margin-inline-end: calc(-1 * var(--bn-s1));
 	}
 	.bn-toast__action { min-height: 40px; }
+	.bn-toast--stacked .bn-toast__text { flex-basis: calc(100% - 36px - 40px - 2 * var(--bn-s3)); }
 }
 
 @keyframes bn-toast-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
@@ -1458,7 +1522,23 @@ button.bn-toast__action:hover {
 .bn-mobile-nav {
 	display: none; /* Hidden on desktop */
 }
+/*
+ * The bar is fixed over the bottom of the viewport, so the page reserves its height
+ * ONCE, at the very end of the document: templates/partials/mobile-nav.php prints
+ * this spacer on wp_footer, after the theme's footer, on every theme. It replaced a
+ * guess at theme footer markup (`> footer`, `.site-footer`, `#colophon`) that missed
+ * Divi's Theme Builder footer and block-theme footers, plus a second clearance on
+ * .bn-app__main that only padded the column above the footer. An element, not
+ * body padding: Reign sets `body { height: 100vh }`, which absorbs body padding.
+ */
+.bn-mobile-nav-spacer {
+	display: none;
+}
 @media (max-width: 768px) {
+	.bn-mobile-nav-spacer {
+		display: block;
+		block-size: calc(var(--bn-mobile-nav-h, 60px) + var(--bn-s4));
+	}
 	.bn-mobile-nav {
 		display: flex;
 		position: fixed;
@@ -1549,7 +1629,7 @@ button.bn-toast__action:hover {
 		top: 0;
 		inset-inline-end: calc(50% - 16px);
 		background: var(--red);
-		color: var(--text-on-brand);
+		color: var(--bn-danger-fg);
 		font-size: 9px;
 		font-weight: 700;
 		min-width: 14px;
@@ -1647,22 +1727,17 @@ button.bn-toast__action:hover {
 		from { transform: translateY(100%); }
 		to   { transform: translateY(0); }
 	}
-	/* Add bottom padding to page content so it doesn't hide behind the nav */
-	.bn-hub-shell,
-	.bn-profile-container { padding-bottom: 72px; }
 }
 
 /* ── The bar on Jetonomy pages (JetonomyBridge::maybe_add_mobile_bar) ─────
-   Jetonomy renders no bar under BuddyNext, so the forum gets ours. The
-   forum's content clears it, Jetonomy's floating Reply button (which sits
+   Jetonomy renders no bar under BuddyNext, so the forum gets ours. The page
+   clears it through the same end-of-document spacer as every hub
+   (.bn-mobile-nav-spacer), Jetonomy's floating Reply button (which sits
    where the bar goes) is hidden because the inline Reply stays, and the bar
    slides away while a composer or field has focus (the phone keyboard is
    up), then returns on blur. Scoped to .jt-app + :has(.bn-mobile-nav) so no
    other page changes. */
 @media (max-width: 768px) {
-	body:has(.bn-mobile-nav) .jt-app {
-		padding-block-end: calc(var(--bn-mobile-nav-h, 60px) + var(--bn-s4));
-	}
 	body:has(.bn-mobile-nav) .jt-app a.jt-reply-fab {
 		display: none;
 	}
@@ -1830,7 +1905,7 @@ button.bn-toast__action:hover {
 /* Already-following state mirrors the post-card "Following" affordance: filled,
 	neutral, and reverting to an "Unfollow" cue on hover. */
 .bn-hover-card__follow.is-following { background: var(--bn-accent-solid); color: var(--bn-accent-fg); }
-.bn-hover-card__follow.is-following:hover { background: var(--red); border-color: var(--red); }
+.bn-hover-card__follow.is-following:hover { background: var(--red); border-color: var(--red); color: var(--bn-danger-fg); }
 
 /* ── Box-sizing reset ───────────────────────────────────────────────────── */
 
@@ -2072,6 +2147,8 @@ button.bn-toast__action:hover {
 	align-items: center;
 	gap: var(--bn-s2);
 	min-height: var(--bn-btn-h);
+	/* An icon-only button is square at the least: its padding alone gave 38px. */
+	min-inline-size: var(--bn-btn-h);
 	/* Geometry through tokens, never a literal, so the theme-bleed lock can
 	   re-apply the TOKEN on every interactive state. A lock that re-applied a
 	   literal would be 0,3,0 and out-specify every variant below — a small
@@ -2115,7 +2192,7 @@ button.bn-toast__action:hover {
 }
 
 .bn-btn-primary:hover {
-	background: color-mix(in oklch, var(--bn-accent-solid) 82%, black);
+	background: color-mix(in oklab, var(--bn-accent-solid) 82%, black);
 	color: var(--bn-accent-fg);
 }
 
@@ -2510,7 +2587,7 @@ button.bn-toast__action:hover {
 }
 .bn-member-row .bn-follow-btn[data-variant="primary"]:hover,
 .bn-member-row .bn-follow-btn[data-variant="primary"]:focus-visible {
-	background: color-mix(in oklch, var(--bn-accent-solid) 10%, transparent);
+	background: color-mix(in oklab, var(--bn-accent-solid) 10%, transparent);
 	color: var(--bn-accent-text);
 }
 
@@ -3107,7 +3184,7 @@ html[data-bn-font-scale="120"] { font-size: 120%; }
 	background: var(--bn-accent-solid);
 	color: var(--bn-accent-fg);
 }
-.bn-btn[data-variant="primary"]:hover { background: color-mix(in oklch, var(--bn-accent-solid) 82%, black); }
+.bn-btn[data-variant="primary"]:hover { background: color-mix(in oklab, var(--bn-accent-solid) 82%, black); }
 
 /* Dark mode: the light accent used for text and rings is too pale as a button fill (it reads as disabled). The primary
    button gets a deeper fill with a white label (white on L55 is 4.5:1 or better), the same family as the light theme. */
@@ -3142,14 +3219,9 @@ html[data-bn-font-scale="120"] { font-size: 120%; }
 
 .bn-btn[data-variant="danger"] {
 	background: var(--bn-danger);
-	color: oklch(99% 0 0);
+	color: var(--bn-danger-fg);
 }
 .bn-btn[data-variant="danger"]:hover { filter: brightness(1.05); }
-
-.bn-btn[data-variant="ai"] {
-	background: linear-gradient(135deg, var(--bn-accent), var(--bn-jetonomy));
-	color: var(--bn-accent-fg);
-}
 
 .bn-btn[data-variant][disabled],
 .bn-btn[data-variant][aria-disabled="true"] {
@@ -3724,12 +3796,12 @@ html[data-bn-font-scale="120"] { font-size: 120%; }
    family (0,1,1: its padding, radius, border and fill beat a bare `.bn-input`).
    <input> only: a textarea sets its own vertical padding and no theme reaches it.
    Geometry holds in every state so the text never jumps on focus. A variant that
-   needs more room at the end (an inset clear button) sets --bn-input-pe, or a
-   different size sets --bn-input-fs, the same token pattern as .bn-btn above,
-   because a literal would lose to this rule. */
+   needs more room at the end (an inset clear button) sets --bn-input-pe, one with
+   a leading icon sets --bn-input-ps, or a different size sets --bn-input-fs, the
+   same token pattern as .bn-btn above, because a literal would lose to this rule. */
 .bn-app input.bn-input {
 	padding-block: 0;
-	padding-inline: var(--bn-s3) var(--bn-input-pe, var(--bn-s3));
+	padding-inline: var(--bn-input-ps, var(--bn-s3)) var(--bn-input-pe, var(--bn-s3));
 	border-radius: var(--bn-r-md);
 	font-size: var(--bn-input-fs, var(--bn-text-sm));
 }
@@ -4692,13 +4764,20 @@ html[data-bn-font-scale="120"] { font-size: 120%; }
 .bn-app .bn-composer__tool:active,
 .bn-app .bn-composer__tool:focus-visible {
 	box-sizing: border-box;
-	width: 32px;
-	height: 32px;
+	height: var(--bn-tap, 40px);
 	min-width: 0;
 	min-height: 0;
 	padding: 0;
 	margin: 0;
 	border: 0;
+}
+/* Icon-only tools are square; a labelled tool (Pro's Help me write) sizes itself. */
+.bn-app .bn-composer__tool:where(:not(.bn-composer__tool--labelled)),
+.bn-app .bn-composer__tool:where(:not(.bn-composer__tool--labelled)):hover,
+.bn-app .bn-composer__tool:where(:not(.bn-composer__tool--labelled)):focus,
+.bn-app .bn-composer__tool:where(:not(.bn-composer__tool--labelled)):active,
+.bn-app .bn-composer__tool:where(:not(.bn-composer__tool--labelled)):focus-visible {
+	width: var(--bn-tap, 40px);
 }
 .bn-app .bn-post-card__action-btn,
 .bn-app .bn-post-card__action-btn:hover,
@@ -5223,7 +5302,7 @@ html[data-bn-font-scale="120"] { font-size: 120%; }
 /* ── Toast — v2 tone API on the existing container ──────────────────── */
 .bn-toast[data-tone="success"] { background: var(--bn-success); color: var(--bn-accent-fg); }
 .bn-toast[data-tone="warn"]    { background: var(--bn-warn);    color: var(--bn-accent-fg); }
-.bn-toast[data-tone="danger"]  { background: var(--bn-danger);  color: var(--bn-accent-fg); }
+.bn-toast[data-tone="danger"]  { background: var(--bn-danger);  color: var(--bn-danger-fg); }
 .bn-toast[data-tone="info"]    { background: var(--bn-info);    color: var(--bn-accent-fg); }
 
 /* ════════════════════════════════════════════════════════════════════════
@@ -5314,6 +5393,74 @@ html[data-bn-font-scale="120"] { font-size: 120%; }
 		min-width: 44px;
 		min-height: 44px;
 	}
+}
+
+/* ════════════════════════════════════════════════════════════════════════
+ * Hit areas on every pointer: small controls keep their drawn size, and an
+ * invisible ::after grows what the pointer can hit to the floor.
+ *
+ * Icon controls and the controls a member acts with (react, comment, follow,
+ * menus, dismiss, show password) reach --bn-tap (40px); text links and small
+ * inline controls reach --bn-tap-min (24px, WCAG 2.5.8 AA). The inset is
+ * min(0px, half the shortfall), so a control already at the floor grows by
+ * nothing and the look never changes. Equal on every side, so RTL needs no flip.
+ *
+ * :where() keeps the position rule at zero specificity: a control that is
+ * already positioned (absolute dismiss buttons) keeps its own position, which
+ * is still a containing block for the ::after. A control that later needs its
+ * own ::after must drop out of these lists rather than fight them.
+ * Touch keeps the larger floors set above and in each component's own
+ * (pointer: coarse) rule.
+ * ════════════════════════════════════════════════════════════════════════ */
+:where(
+	.bn-rail__toggle,
+	.bn-composer__tool,
+	.bn-post-card__menu,
+	.bn-post-card__action-btn,
+	.bn-md-card__menu,
+	.bn-dm-msg__action,
+	.bn-notif-row__dismiss,
+	.bn-follow-btn,
+	.bn-auth-pw__toggle
+) {
+	--bn-hit: var(--bn-tap);
+}
+:where(
+	.bn-post-card__author-name,
+	.bn-post-card__handle,
+	.bn-post-card__time-link,
+	a.bn-post-card__space-link,
+	.bn-post-card__bridge-title,
+	.bn-md-card__name a,
+	.bn-sidebar-see-all,
+	a.bn-nav-metric,
+	a.bn-pf-task__cta,
+	a.bn-sd-card__name-link,
+	a.bn-auth-link,
+	.bn-dm-compose__chip-x
+) {
+	--bn-hit: var(--bn-tap-min);
+}
+:where(
+	.bn-rail__toggle, .bn-composer__tool, .bn-post-card__menu, .bn-post-card__action-btn, .bn-md-card__menu,
+	.bn-dm-msg__action, .bn-notif-row__dismiss, .bn-follow-btn, .bn-auth-pw__toggle,
+	.bn-post-card__author-name, .bn-post-card__handle, .bn-post-card__time-link, a.bn-post-card__space-link,
+	.bn-post-card__bridge-title, .bn-md-card__name a, .bn-sidebar-see-all, a.bn-nav-metric, a.bn-pf-task__cta,
+	a.bn-sd-card__name-link, a.bn-auth-link, .bn-dm-compose__chip-x
+) {
+	position: relative;
+}
+:where(
+	.bn-rail__toggle, .bn-composer__tool, .bn-post-card__menu, .bn-post-card__action-btn, .bn-md-card__menu,
+	.bn-dm-msg__action, .bn-notif-row__dismiss, .bn-follow-btn, .bn-auth-pw__toggle,
+	.bn-post-card__author-name, .bn-post-card__handle, .bn-post-card__time-link, a.bn-post-card__space-link,
+	.bn-post-card__bridge-title, .bn-md-card__name a, .bn-sidebar-see-all, a.bn-nav-metric, a.bn-pf-task__cta,
+	a.bn-sd-card__name-link, a.bn-auth-link, .bn-dm-compose__chip-x
+)::after {
+	content: "";
+	position: absolute;
+	inset-block: min(0px, calc((100% - var(--bn-hit)) / 2));
+	inset-inline: min(0px, calc((100% - var(--bn-hit)) / 2));
 }
 
 /* Composer toolbar: on a phone the seven 44px tool targets cannot all share one
@@ -5526,9 +5673,9 @@ html[data-bn-font-scale="120"] { font-size: 120%; }
 	   full-saturation brand block — the brand shows as a gentle wash + accent border
 	   and carries into the primary button, so the invitation reads premium on any
 	   brand hue (a strong red brand looked like a warning as a solid block). */
-	background: color-mix(in oklch, var(--brand) 8%, var(--surface));
+	background: color-mix(in oklab, var(--brand) 8%, var(--surface));
 	color: var(--text-1);
-	border: 1px solid color-mix(in oklch, var(--brand) 22%, var(--border));
+	border: 1px solid color-mix(in oklab, var(--brand) 22%, var(--border));
 	border-radius: var(--bn-r-md);
 	padding: var(--bn-s5);
 	margin-bottom: var(--bn-s5);
@@ -5537,7 +5684,7 @@ html[data-bn-font-scale="120"] { font-size: 120%; }
 .bn-guest-banner p  { font-size: var(--text-sm); color: var(--text-2); margin-bottom: var(--bn-s4); line-height: 1.6; }
 .bn-banner-btns     { display: flex; gap: var(--bn-s2); flex-wrap: wrap; }
 .bn-guest-banner .bn-btn[data-variant="primary"] { background: var(--bn-accent-solid); color: var(--bn-accent-fg); border-color: var(--bn-accent-solid); }
-.bn-guest-banner .bn-btn[data-variant="primary"]:hover { background: color-mix(in oklch, var(--bn-accent-solid) 82%, black); border-color: transparent; }
+.bn-guest-banner .bn-btn[data-variant="primary"]:hover { background: color-mix(in oklab, var(--bn-accent-solid) 82%, black); border-color: transparent; }
 .bn-guest-banner .bn-btn[data-variant="ghost"],
 .bn-guest-banner .bn-btn[data-variant="ghost"]:hover { color: var(--bn-ink); border-color: var(--bn-line-control); }
 .bn-guest-banner .bn-btn[data-variant="ghost"] { background: transparent; }
@@ -5608,4 +5755,88 @@ html[data-bn-font-scale="120"] { font-size: 120%; }
 /* A dialog is open: the page behind it does not scroll. */
 body.bn-modal-open {
 	overflow: hidden;
+}
+
+@media (max-width: 640px) {
+	:root,
+	.bn-app {
+		--bn-feed-pic: 72px;
+		--bn-feed-block-pad: var(--bn-s3);
+	}
+}
+
+
+/* Refine disclosure - the shared phone filter pattern (first user: search).
+   Markup: <details class="bn-refine"><summary class="bn-refine__toggle">label +
+   .bn-refine__chevron</summary><div class="bn-refine__panel">filters</div></details>.
+   Under 640px the panel collapses behind the toggle; from 641px up the toggle is
+   hidden and the panel is always shown. One set of markup, no JS: <details> works
+   without it. */
+.bn-refine__panel {
+	display: flex;
+	flex-direction: column;
+	gap: var(--bn-s3);
+	min-width: 0;
+}
+
+.bn-refine__toggle {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--bn-s2);
+	min-block-size: var(--bn-tap, 40px);
+	padding-block: var(--bn-s2);
+	padding-inline: var(--bn-s4);
+	border: 1px solid var(--bn-line-control);
+	border-radius: var(--bn-r-md);
+	background: var(--bn-surface);
+	color: var(--bn-ink);
+	font-size: var(--bn-text-sm);
+	font-weight: var(--bn-fw-medium);
+	cursor: pointer;
+	list-style: none;
+}
+
+.bn-refine__toggle::-webkit-details-marker {
+	display: none;
+}
+
+.bn-refine__toggle:focus-visible {
+	outline: 2px solid transparent;
+	outline-offset: 2px;
+	box-shadow: var(--bn-ring);
+}
+
+.bn-refine__chevron {
+	display: inline-flex;
+	transition: transform 0.15s;
+}
+
+.bn-refine[open] > .bn-refine__toggle .bn-refine__chevron {
+	transform: rotate(180deg);
+}
+
+.bn-refine[open] > .bn-refine__toggle {
+	margin-block-end: var(--bn-s3);
+}
+
+/* 641px and up: no toggle, panel always shown. Needs ::details-content to
+   override the closed state; a browser without it keeps the working toggle. */
+@supports selector(::details-content) {
+	@media (min-width: 641px) {
+		.bn-refine__toggle {
+			display: none;
+		}
+
+		.bn-refine::details-content {
+			content-visibility: visible;
+			display: block;
+		}
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.bn-refine__chevron {
+		transition: none;
+	}
 }

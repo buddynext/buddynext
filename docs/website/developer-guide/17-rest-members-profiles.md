@@ -30,6 +30,8 @@ Permission callbacks fall into a few classes used throughout this surface:
 | `require_edit_any_profile` | Resolves `buddynext-profile/edit-any` through the role map |
 | `can_set_user_type` | Self-assignable types, or admin for any user |
 
+> **A member's name is never an email address.** `name` and `display_name` on every member payload (profile, directory, search, mentions, feed authors) are a real name or the member's handle, never an email address, and an email address never finds a member in search. New accounts get their first and last name, or their handle, at registration. The 1.3.1 upgrade step replaces address-shaped names already stored; `wp buddynext handles repair --email-shaped --yes` re-runs the handle half for members imported later.
+
 > **Note:** Public-read routes (`__return_true`) do not return everything to everyone. The Profile, Directory, and Member-Type services apply per-viewer privacy gates (profile visibility, directory opt-out, blocked/restricted relationships) before a row is serialized.
 
 ## /me/* - the self-service surface
@@ -146,7 +148,7 @@ Two-factor lives under `/account/2fa/*`; password, email, and session controls l
 | DELETE | `/users/{id}/avatar` | require_edit_any_profile | Admin removal of a user's avatar |
 | POST | `/users/{id}/cover` | require_edit_any_profile | Admin upload of a user's cover image |
 | DELETE | `/users/{id}/cover` | require_edit_any_profile | Admin removal of a user's cover image |
-| GET | `/users/{id}/spaces` | public | The spaces a member belongs to (the profile "Member of" card), as `{ id, name, slug, type, role, url }` rows. Query: `per_page` (default 5, max 50). Secret spaces appear only when the viewer is in them too; `404 user_not_found` when the viewer cannot see the profile. |
+| GET | `/users/{id}/spaces` | public | The spaces a member belongs to (the profile "Member of" card), as `{ id, name, slug, type, role, url }` rows. Query: `per_page` (default 5, max 50), `status` (`member`, default, `bannable` or `banned`). Secret spaces appear only when the viewer is in them too; `404 user_not_found` when the viewer cannot see the profile. `status=bannable` lists every active, unarchived space the member can be banned from (any visibility, never one they own); `status=banned` lists the space bans the viewer may lift (`role` is `banned`; never a ban placed by someone above the viewer). Both are for site moderators only and ignore profile privacy and blocks: `401` logged out, `403` for anyone who could not ban this member. |
 | GET | `/users/{id}/feed` | public | A user's own post timeline (gated by `buddynext_public_explore`) |
 | GET | `/users/{id}/likes` | public* | Posts the member reacted to (profile Likes tab), keyset `cursor` paging. See the feed reference. |
 | GET | `/users/{id}/replies` | public* | The member's replies with the post each answers (profile Replies tab), keyset `cursor` paging. See the feed reference. |
@@ -168,7 +170,7 @@ Registered by `MemberBlogBridge` / `MemberBlogRestController`, present only when
 
 | Method | Path | Auth | Purpose |
 |---|---|---|---|
-| GET | `/members/{id}/blog` | public, drafts/pending filtered in handler | A member's published articles, paginated (`page`, `per_page` up to 50, default 10). Honours the member's profile visibility and blocks, the same gate as every other profile panel route: a viewer who may not see the profile gets the empty list, not an error. Drafts and pending posts are visible only to the owner or an editor - the same rule the Articles tab applies. Co-written posts (Member Blog Pro co-authors) list for every writer; each item names its other writers in `co_writers` (`id`, `name`). Images (1.3.0): `cover_image` (16:9 crop) and `thumb_image` (square crop) are `{url, width, height}` or `null` when there is no usable image (none, or under 600px wide for a cover, under 192px for a thumbnail); `width`/`height` are `null` for an external image of unknown size. `cover` stays a string with the cover URL, or `null`. |
+| GET | `/members/{id}/blog` | public, profile visibility applied in handler | A member's published articles, paginated (`page`, `per_page` up to 50, default 10). Honours the member's profile visibility and blocks, the same gate as every other profile panel route: a viewer who may not see the profile gets the empty list, not an error. Only published, non-password posts are listed, for every viewer including the owner - the same rule the Articles tab applies; drafts and pending posts are managed in Member Blog. Co-written posts (Member Blog Pro co-authors) list for every writer; each item names its other writers in `co_writers` (`id`, `name`). Images (1.3.0): `cover_image` (16:9 crop) and `thumb_image` (square crop) are `{url, width, height}` or `null` when there is no usable image (none, or under 600px wide for a cover, under 192px for a thumbnail); `width`/`height` are `null` for an external image of unknown size. `cover` stays a string with the cover URL, or `null`. |
 
 ### Moderation actions targeting a user
 
@@ -211,9 +213,9 @@ Profile groups contain fields. Lists are public; all writes require `require_adm
 
 | Method | Path | Auth | Purpose |
 |---|---|---|---|
-| GET | `/profile-fields` | public | List all field definitions |
-| POST | `/profile-fields` | require_admin | Create a field (`group_id` or `group_name`, `field_key`, `label`, `type`, `options`, `description`, `placeholder`, `width`, `is_required`, `is_searchable`, `show_on_register`, `show_in_header`, `visibility`, `sort_order`) |
-| PUT | `/profile-fields/{id}` | require_admin | Update a field (any of the create fields except `field_key`: `label`, `type`, `options`, `description`, `placeholder`, `width`, `is_required`, `is_searchable`, `show_on_register`, `show_in_header`, `visibility`, `sort_order`, `group_id`) |
+| GET | `/profile-fields` | public | List the field definitions members can fill. A site administrator also gets the fields turned off, each with `is_active: false`. |
+| POST | `/profile-fields` | require_admin | Create a field (`group_id` or `group_name`, `field_key`, `label`, `type`, `options`, `description`, `placeholder`, `width`, `is_required`, `is_searchable`, `show_on_register`, `show_in_header`, `is_active`, `visibility`, `sort_order`) |
+| PUT | `/profile-fields/{id}` | require_admin | Update a field (any of the create fields except `field_key`: `label`, `type`, `options`, `description`, `placeholder`, `width`, `is_required`, `is_searchable`, `show_on_register`, `show_in_header`, `is_active`, `visibility`, `sort_order`, `group_id`) |
 | DELETE | `/profile-fields/{id}` | require_admin | Delete a field |
 | POST | `/profile-fields/{id}/reorder` | require_admin | Move a field up or down (`direction`) |
 
@@ -249,7 +251,7 @@ Type definitions are public to read and admin to write. Assignment to a user is 
 | `sort` | string | `newest` | One of `newest`, `alphabetical`, `most_active`, `online` |
 | `relation` | string | `all` | One of `all`, `following`, `connections` (viewer-relative) |
 | `member_type` | string | `""` | Filter by member-type slug |
-| `location` | string | `""` | Filter by location field |
+| `location` | string | `""` | Filter by location field. Matches only locations the viewer may see: Public for visitors, Public and Members only for logged-in members. Connections and Private locations never match. |
 | `online` | boolean | `false` | Only members currently online |
 | `cursor` | string | `""` | Opaque cursor from the previous page's `next_cursor` |
 | `per_page` | integer | `20` | Clamped to a hard maximum of 50 |

@@ -87,7 +87,6 @@ class PageCachePurgerArticlesTest extends \WP_UnitTestCase {
 				continue;
 			}
 			$prop = new \ReflectionProperty( PageCachePurger::class, $name );
-			$prop->setAccessible( true );
 			$prop->setValue( null, $empty );
 		}
 	}

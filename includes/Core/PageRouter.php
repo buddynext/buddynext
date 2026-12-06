@@ -845,7 +845,9 @@ class PageRouter {
 
 				if ( $bn_should_bounce ) {
 					set_transient( $bn_bounce_key, 1, 15 );
-					wp_safe_redirect( self::hub_url( 'buddynext_slug_activity', 'buddynext_page_activity' ) );
+					// Where the link was going, by the same rule as a fresh login (a stale or emailed "Log in" link).
+					$bn_link_to = isset( $_GET['redirect_to'] ) ? sanitize_url( wp_unslash( $_GET['redirect_to'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only redirect target, validated by safe_destination().
+					wp_safe_redirect( \BuddyNext\Auth\AuthController::safe_destination( $bn_link_to, $bn_uid ) );
 					exit;
 				}
 
@@ -1133,6 +1135,15 @@ class PageRouter {
 		if ( 'people' === $hub
 			&& '' !== (string) get_query_var( 'bn_user_slug', '' )
 			&& empty( $context['user_id'] ) ) {
+			$this->send_404();
+			return;
+		}
+
+		// A member hidden from this viewer (a block either way, a hide-posts
+		// suspension or a shadow ban) is not found, the same answer as no member at
+		// all. The member themself and site staff still open it.
+		if ( 'people' === $hub && ! empty( $context['user_id'] )
+			&& buddynext_service( 'privacy' )->is_hidden_from( (int) $context['user_id'], get_current_user_id() ) ) {
 			$this->send_404();
 			return;
 		}
@@ -1690,6 +1701,10 @@ class PageRouter {
 		self::$rendering      = $this;
 
 		add_filter( 'template_include', array( $this, 'use_hub_loader' ) );
+		// Page builders that override the template for "All Pages" (Divi's Theme Builder
+		// body at 98) would replace a hub, which answers is_page(). Re-assert the same
+		// claim late; header and footer still come from get_header()/get_footer().
+		add_filter( 'template_include', array( $this, 'use_hub_loader' ), 9999 );
 	}
 
 	/**
@@ -2299,9 +2314,9 @@ class PageRouter {
 				'blockTitleNamed'        => __( 'Block %s?', 'buddynext' ),
 				'blockTitleGeneric'      => __( 'Block this member?', 'buddynext' ),
 				'blockIntro'             => __( 'Blocking this person will:', 'buddynext' ),
-				'blockHidePosts'         => __( 'Hide their posts and replies from your feed.', 'buddynext' ),
-				'blockStopContact'       => __( 'Stop them from following you or sending you messages.', 'buddynext' ),
-				'blockRemoveLinks'       => __( 'Remove any existing connection or follow between you.', 'buddynext' ),
+				'blockHidePosts'         => __( 'Hide their posts, comments, reactions and profile from you, and yours from them.', 'buddynext' ),
+				'blockStopContact'       => __( 'Stop them following, messaging, inviting or notifying you.', 'buddynext' ),
+				'blockRemoveLinks'       => __( 'Remove any connection or follow between you.', 'buddynext' ),
 				'blockHelp'              => __( 'You can unblock from your settings at any time.', 'buddynext' ),
 				// Remove-connection confirmation (bnConfirmDisconnect).
 				/* translators: %s: the member's display name */
@@ -4225,7 +4240,7 @@ class PageRouter {
 		if ( '' === $url ) {
 			// Absolute, on the site's own host (never the Host header), with the
 			// request's query string so every filter survives.
-			$query = (string) wp_parse_url( (string) add_query_arg( array() ), PHP_URL_QUERY );
+			$query = isset( $_SERVER['REQUEST_URI'] ) ? (string) wp_parse_url( (string) add_query_arg( array() ), PHP_URL_QUERY ) : ''; // No request URI under CLI or cron.
 			$url   = self::current_url() . ( '' !== $query ? '?' . $query : '' );
 		}
 		$url = (string) preg_replace( '~/page/\d+/?(?=[?#]|$)~', '/', remove_query_arg( 'paged', $url ) );
@@ -4374,9 +4389,7 @@ class PageRouter {
 	 * @return string
 	 */
 	public static function login_url( ?string $destination = null ): string {
-		if ( null === $destination ) {
-			$destination = self::return_destination();
-		}
+		$destination = self::auth_destination( null === $destination ? self::return_destination() : $destination );
 
 		/**
 		 * Filter the login page BuddyNext sends visitors to.
@@ -4520,7 +4533,7 @@ class PageRouter {
 			return isset( $_GET['redirect_to'] ) ? wp_validate_redirect( sanitize_url( wp_unslash( $_GET['redirect_to'] ) ), '' ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only redirect target, validated.
 		}
 
-		return self::current_url();
+		return self::first_page(); // The page with its query (a filtered directory stays filtered).
 	}
 
 	/**
@@ -4549,7 +4562,148 @@ class PageRouter {
 			}
 		}
 
+		$destination = self::auth_destination( $destination );
+
 		return '' === $destination ? $url : add_query_arg( 'redirect_to', rawurlencode( $destination ), $url );
+	}
+
+	/**
+	 * Where a login or signup link sends the visitor afterwards: a page on this
+	 * site, never a login screen.
+	 *
+	 * A link built on the login page (a theme header, a block) passed the login
+	 * page itself, which already carried redirect_to, so the link nested
+	 * redirect_to inside redirect_to. A login, signup or reset screen as the
+	 * destination is replaced by the page it was going to return to.
+	 *
+	 * @param string $destination Requested destination.
+	 * @return string Same-site URL, or ''.
+	 */
+	private static function auth_destination( string $destination ): string {
+		$auth_path = trailingslashit( (string) wp_parse_url( self::auth_url(), PHP_URL_PATH ) );
+		for ( $hops = 0; '' !== $destination && $hops < 5; $hops++ ) {
+			$destination = wp_validate_redirect( $destination, '' );
+			$path        = trailingslashit( (string) wp_parse_url( $destination, PHP_URL_PATH ) );
+			// The app-connect and verify screens are real destinations under the auth hub.
+			$is_login = str_ends_with( untrailingslashit( $path ), '/wp-login.php' )
+				|| ( '/' !== $auth_path && str_starts_with( $path, $auth_path )
+					&& ! in_array( strtok( substr( $path, strlen( $auth_path ) ), '/' ), array( 'connect-app', 'verify' ), true ) );
+			if ( ! $is_login ) {
+				return $destination;
+			}
+			parse_str( (string) wp_parse_url( $destination, PHP_URL_QUERY ), $args );
+			$destination = is_string( $args['redirect_to'] ?? null ) ? $args['redirect_to'] : '';
+		}
+
+		return '';
+	}
+
+	/**
+	 * Query args that mark a URL for one page view rather than choose what it shows:
+	 * BuddyNext's own notice, status, error and token flags, plus WordPress one-shot
+	 * keys. They never make a landing page specific and are never replayed from a
+	 * stored return. A new flag goes here; tests/Core/OneShotArgsTest fails until
+	 * every arg BuddyNext adds is classed as one-shot or as content. Stripping a token
+	 * loses nothing: a Space invite rides SpaceInviteLinkService's pending list (guest
+	 * cookie, then usermeta), and reset or verify keys are single-use.
+	 *
+	 * @var string[]
+	 */
+	public const ONE_SHOT_ARGS = array(
+		\BuddyNext\Auth\SessionIssuer::FIRST_PAGE_ARG,
+		'bn_notice',
+		'bn_error',
+		'bn_verified',
+		'bn_email_changed',
+		'bn_unsub_status',
+		'bn_social_error',
+		'bn_provision_error',
+		'bn_invite',
+		'bn_demo',
+		'bn_isolation',
+		'bn_bulk',
+		'bn_bulk_done',
+		'bn_bulk_failed',
+		'cat_msg',
+		'deleted',
+		'delete_error',
+		'archived',
+		'bn_pf_notice',
+		'bn_sent',
+		'bn_provision_forum',
+		'msg',
+		'saved',
+		'wizard',
+		'kudos_err',
+		'registration',
+		'bn_verify',
+		'bn_verify_email',
+		'bn_pending',
+		'bn_unsub',
+		'uid',
+		'sig',
+		'redo',
+		'_step',
+		'invite',
+		'key',
+		'autologin',
+		'_wpnonce',
+		'redirect_to',
+		'action',
+		'loggedout',
+	);
+
+	/**
+	 * A URL without tracking keys (utm_*, fbclid, gclid, msclkid, ref) or the
+	 * one-shot args in ONE_SHOT_ARGS.
+	 *
+	 * A Space invite still reaches signup through its own pending list, not through
+	 * the return URL.
+	 *
+	 * @param string $url URL.
+	 * @return string
+	 */
+	public static function without_noise_args( string $url ): string {
+		$query = (string) wp_parse_url( $url, PHP_URL_QUERY );
+		if ( '' === $query ) {
+			return $url;
+		}
+		wp_parse_str( $query, $args );
+		$noise = array_merge( array( 'fbclid', 'gclid', 'msclkid', 'ref' ), self::ONE_SHOT_ARGS );
+		foreach ( array_keys( $args ) as $name ) {
+			if ( 0 === strpos( (string) $name, 'utm_' ) ) {
+				$noise[] = (string) $name;
+			}
+		}
+
+		return remove_query_arg( $noise, $url );
+	}
+
+	/**
+	 * Whether a return page is generic: the home page or a main hub (activity, people,
+	 * spaces, notifications, messages index).
+	 *
+	 * Owner ruling 2026-12-03: after logging in or onboarding, a specific page the
+	 * member was going to (a Space, a post, a profile) wins, and a generic one gives
+	 * way to the owner's After login / After onboarding setting. Paths come from the
+	 * page mapping, so a renamed hub is still recognised. A query makes a link
+	 * specific (/?p=42, /members/?type=coach).
+	 *
+	 * @param string $url Return page.
+	 * @return bool
+	 */
+	public static function is_generic_destination( string $url ): bool {
+		if ( '' !== (string) wp_parse_url( self::without_noise_args( $url ), PHP_URL_QUERY ) ) {
+			return false;
+		}
+		$path = untrailingslashit( (string) wp_parse_url( $url, PHP_URL_PATH ) );
+		foreach ( array( home_url( '/' ), self::activity_url(), self::people_url(), self::spaces_url(), self::notifications_url(), self::messages_url() ) as $hub ) {
+			if ( untrailingslashit( (string) wp_parse_url( $hub, PHP_URL_PATH ) ) === $path ) {
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	/**
@@ -4726,6 +4880,14 @@ class PageRouter {
 			return \BuddyNext\Profile\Handle::taken_error();
 		}
 
+		// Another member's username. Sign-in and mentions fall back to the login, so
+		// handing it out would split one name between two people. It also keeps a
+		// new member's never-shown login-shaped nicename reserved (Handle::apply_default()).
+		$login_owner = get_user_by( 'login', $slug );
+		if ( $login_owner instanceof \WP_User && (int) $login_owner->ID !== $user_id ) {
+			return \BuddyNext\Profile\Handle::taken_error();
+		}
+
 		// user_nicename. Checked EVEN IF that member also has a custom slug: the
 		// nicename stays a live fallback in resolve_user(), so their old URL still
 		// reaches them and handing it to someone else would silently redirect it.
@@ -4767,9 +4929,11 @@ class PageRouter {
 	 *
 	 * Handles a member could use to pose as the site or its staff ("@support",
 	 * "@moderator") or as one of its doors. A community that runs a real support
-	 * account gives it the handle from wp-admin > Edit Member.
+	 * account gives it the handle from wp-admin > Edit Member. Every page's slug
+	 * (hub_profile_slugs()) joins this tier, read from the page mapping.
 	 *
 	 * @since 1.3.0
+	 * @since 1.3.1 Page slugs come from the hub registry, not this list; adds the brand.
 	 */
 	public const RESERVED_IMPERSONATION_SLUGS = array(
 		'administrator',
@@ -4787,9 +4951,7 @@ class PageRouter {
 		'register',
 		'api',
 		'wp-admin',
-		'members',
-		'spaces',
-		'activity',
+		'buddynext',
 	);
 
 	/**
@@ -4817,7 +4979,7 @@ class PageRouter {
 	public static function reserved_profile_slugs( bool $is_admin_actor = false ): array {
 		$reserved = $is_admin_actor
 			? self::RESERVED_ROUTE_SLUGS
-			: array_merge( self::RESERVED_ROUTE_SLUGS, self::RESERVED_IMPERSONATION_SLUGS );
+			: array_merge( self::RESERVED_ROUTE_SLUGS, self::RESERVED_IMPERSONATION_SLUGS, self::hub_profile_slugs() );
 
 		/**
 		 * Filter the profile slugs no member may claim.
@@ -4832,6 +4994,35 @@ class PageRouter {
 		$reserved = (array) apply_filters( 'buddynext_reserved_profile_slugs', $reserved, $is_admin_actor );
 
 		return array_values( array_filter( array_map( 'sanitize_title', $reserved ) ) );
+	}
+
+	/**
+	 * Every page's slug, from the page mapping: each registered hub (Free, Pro and
+	 * bridges) at its current slug and its default one, so renaming a page
+	 * reserves the new word. Before the registry fills, the core map stands in.
+	 *
+	 * @since 1.3.1
+	 *
+	 * @return string[]
+	 */
+	private static function hub_profile_slugs(): array {
+		$pairs = array();
+		foreach ( HubRegistry::instance()->all() as $hub ) {
+			$pairs[ $hub->slug_option ] = $hub->default_slug;
+		}
+		if ( array() === $pairs ) {
+			$pairs = CoreHubs::DEFAULT_SLUGS;
+		}
+
+		// From the autoloaded options (a saved slug is autoloaded), so a hub whose slug
+		// was never saved costs no query; sign-up derives logins in a tight budget.
+		$saved = wp_load_alloptions();
+		$slugs = array();
+		foreach ( $pairs as $option => $default ) {
+			$slugs[] = $default;
+			$slugs[] = trim( (string) ( $saved[ $option ] ?? '' ) );
+		}
+		return array_filter( $slugs );
 	}
 
 	/**
@@ -4894,8 +5085,8 @@ class PageRouter {
 		// 4. A handle this member used before. Nobody else can take it
 		// (is_slug_available()), and mentions already resolve it (Handle::resolve()),
 		// so the old profile address keeps reaching the same person, as the Handle
-		// field promises.
-		return \BuddyNext\Profile\Handle::previous_owner( $slug );
+		// field promises - unless it was built from their email address.
+		return \BuddyNext\Profile\Handle::linked_previous_owner( $slug );
 	}
 
 	/**

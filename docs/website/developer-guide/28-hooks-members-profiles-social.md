@@ -126,14 +126,26 @@ These fire after the row is written and the relationship has changed.
 | `buddynext_unmute` | action | A mute is removed | `int $muter_id, int $muted_id` |
 | `buddynext_privacy_preference_changed` | action | A member changes a privacy preference | `int $user_id, string $key, string $value` |
 
+### Member visibility: one read rule (1.3.1)
+
+Whether one member is hidden from another is answered in one place, `PrivacyService` (`buddynext_service( 'privacy' )`). A member is hidden from a viewer when a block exists either way, or when the member has a suspension that hides their posts or a shadow ban. Nobody is hidden from themself, and community moderators and site administrators see through hiding. A plain suspension hides nothing. Ask these helpers instead of querying the block or suspension tables yourself:
+
+| Method | Returns |
+|---|---|
+| `is_hidden_from( int $member_id, int $viewer_id ): bool` | Whether that member is hidden from that viewer. Viewer `0` is a guest, who sees through blocks but not through hiding. |
+| `hidden_members_where( string $column, int $viewer_id, bool $not_exists = false ): string` | A prepared SQL fragment that drops hidden members from a query on `$column`. Empty for staff; otherwise it starts with ` AND `. Pass `true` for a bare correlated `NOT EXISTS` predicate (the column must be table-qualified). Use viewer `0` for a result cached for everyone, then filter per viewer with `hidden_member_ids()`. |
+| `hidden_member_ids( int $viewer_id, ?array $among = null ): int[]` | The ids hidden from the viewer, limited to `$among` when given. Empty for staff and never includes the viewer. |
+
+`MemberDirectoryService::exclusion_clauses( string $user_col, int $viewer_id )` now takes the viewer and applies this rule with the directory opt-out and approval holds; pass `0` for a shared, viewer-independent list. `ModerationService::discovery_exclude_sql()` is deprecated in 1.3.1; use `hidden_members_where()`.
+
 ## Role and capability seams
 
 | Hook | Type | Fired when | Parameters |
 |---|---|---|---|
 | `buddynext_role_map` | filter | Resolving the capability-to-role map; composes with `buddynext_user_can` | `array $map` |
-| `buddynext_abilities` | filter | Registering the ability catalog (WordPress Abilities API) | `string[] $catalog` |
+| `buddynext_register_abilities` | action | Adding ability categories and abilities to BuddyNext's Abilities registry (the `buddynext_abilities` filter is deprecated since 1.3.1) | `BuddyNext\Abilities\Registry $registry` |
 
-`buddynext_role_map` maps a capability to the role that grants it; the result composes with the permission gate so a custom role can satisfy `buddynext_can()`. Use `buddynext_abilities` to register custom ability slugs.
+`buddynext_role_map` maps a capability to the role that grants it; the result composes with the permission gate so a custom role can satisfy `buddynext_can()`. Capabilities are permission keys; executable abilities for the WordPress Abilities API are added on `buddynext_register_abilities`.
 
 ## User-overlay filters - the six read surfaces
 
@@ -351,6 +363,7 @@ The decision order is: `textarea` maps to `block`, `url` maps to `link`, any typ
 | `buddynext_field_display_text` | filter | A profile field is rendered as plain text (no HTML) for app-native rendering, notifications, and exports. Return a string to take over rendering for your own field type; return `null` to fall through to the core types | `string\|null $custom, array $field, mixed $value` |
 | `buddynext_field_rest_value` | filter | A profile field value is shaped for a REST or app payload. Same contract as above - return a value to take over, `null` to fall through | `bool\|int\|float\|string\|array\|null $custom, array $field, mixed $value` |
 | `buddynext_profile_field_is_active` | filter | A profile save, or the registration requirements check, decides whether a field applies to this submission. An inactive field is not required and not validated. Called with an EMPTY `$data` for a render check (`FieldType::is_profile_field_active()`), where returning `false` renders a locked notice instead of an input | `bool $active, array $field, array $data, int $user_id` - `$data` is keyed by `field_key`; `$user_id` is `0` for a prospect at signup |
+| `buddynext_profile_hidden_field_ids` | filter | Reading the member-facing field list. Ids returned here are hidden everywhere an Off field is hidden: the profile and its About tab, both profile REST routes, the public field list, completion and search. The admin field list still shows them and stored answers are kept. BuddyNext Pro returns conditional fields whose controlling field is Off | `int[] $ids, array $groups` - `$groups` is the full field tree, Off fields included |
 | `buddynext_profile_group_locked` | filter | A profile group is checked for lock state, meaning "not included in their plan". Defaults to `false`, so Free never locks anything | `bool $locked, string $group_key, int $user_id` |
 | `buddynext_relation_list_cap` | filter | A whole-relation list is read (followers, following, connections), bounding how many rows load at once. Raise only if you know the memory is there; the paged reads are the safer route | `int $cap, string $relation, int $user_id` |
 

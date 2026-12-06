@@ -159,7 +159,9 @@ class OnboardingService {
 			'icon'  => 'user',
 		);
 
-		if ( array() !== \BuddyNext\Profile\FieldType::category_options( true ) ) {
+		// Interests Off (the owner hid the field) drops the step like having no categories.
+		if ( array() !== \BuddyNext\Profile\FieldType::category_options( true )
+			&& ! buddynext_service( 'profiles' )->field_is_off( 'interests' ) ) {
 			$steps[] = array(
 				'key'   => 'interests',
 				'label' => __( 'Interests', 'buddynext' ),
@@ -297,7 +299,7 @@ class OnboardingService {
 		// A two-table join, run on the for-you feed, on Explore, and on the suggestion
 		// rails — several times per page for a value that changes when a member edits
 		// their interests, which is roughly never.
-		$cache_key = self::INTERESTS_KEY_PREFIX . $user_id;
+		$cache_key = self::INTERESTS_KEY_PREFIX . $user_id . '_' . \BuddyNext\Profile\ProfileService::definitions_stamp();
 		$cached    = wp_cache_get( $cache_key, self::CACHE_GROUP );
 
 		if ( is_array( $cached ) ) {
@@ -315,17 +317,42 @@ class OnboardingService {
 				  WHERE v.user_id = %d
 				    AND f.field_key = 'interests'
 				    AND f.type = 'category_multiselect'
+				    AND f.is_active = 1
 				  ORDER BY v.entry_index ASC",
 				$user_id
 			)
 		);
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 
-		$ids = array_values( array_filter( array_map( 'absint', (array) $ids ) ) );
+		$read_failed = '' !== $wpdb->last_error; // A failed read is served but never cached.
+		$ids         = array_values( array_filter( array_map( 'absint', (array) $ids ) ) );
 
-		wp_cache_set( $cache_key, $ids, self::CACHE_GROUP, self::CACHE_TTL );
+		if ( ! $read_failed ) {
+			wp_cache_set( $cache_key, $ids, self::CACHE_GROUP, self::CACHE_TTL );
+		}
 
 		return $ids;
+	}
+
+	/**
+	 * Where a member goes when onboarding is done: the one rule for every way out
+	 * (the REST finish and skip, and the no-JS skip form).
+	 *
+	 * A pending Space invite comes first: every Space they opened an invite link
+	 * for is joined now (re-validated, the list is single-use) and they land in the
+	 * first. Then a specific page they signed up from (a generic one gives way, see
+	 * AuthController::take_signup_return()), then the owner's After onboarding
+	 * setting, then the activity feed.
+	 *
+	 * @param int $user_id Member finishing onboarding.
+	 * @return string
+	 */
+	public static function completion_destination( int $user_id ): string {
+		$space_id = ( new \BuddyNext\Spaces\SpaceInviteLinkService() )->settle_pending( $user_id );
+		$fallback = \BuddyNext\Core\RedirectSettings::onboarding( \BuddyNext\Core\PageRouter::activity_url() );
+		$return   = \BuddyNext\Auth\AuthController::take_signup_return( $user_id, $fallback );
+
+		return $space_id > 0 ? \BuddyNext\Core\PageRouter::space_url( $space_id ) : $return;
 	}
 
 	/**
@@ -342,7 +369,7 @@ class OnboardingService {
 	 */
 	public static function flush_interests( int $user_id ): void {
 		if ( $user_id > 0 ) {
-			wp_cache_delete( self::INTERESTS_KEY_PREFIX . $user_id, self::CACHE_GROUP );
+			wp_cache_delete( self::INTERESTS_KEY_PREFIX . $user_id . '_' . \BuddyNext\Profile\ProfileService::definitions_stamp(), self::CACHE_GROUP );
 		}
 	}
 

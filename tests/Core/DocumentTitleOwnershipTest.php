@@ -90,7 +90,6 @@ class DocumentTitleOwnershipTest extends \WP_UnitTestCase {
 			}
 		);
 		$claim = new \ReflectionProperty( PageRouter::class, 'title_claimed' );
-		$claim->setAccessible( true );
 		$claim->setValue( null, true );
 
 		HeadMeta::emit(
@@ -141,7 +140,6 @@ class DocumentTitleOwnershipTest extends \WP_UnitTestCase {
 	 */
 	public function test_the_social_card_still_uses_the_descriptor_title(): void {
 		$claim = new \ReflectionProperty( PageRouter::class, 'title_claimed' );
-		$claim->setAccessible( true );
 		$claim->setValue( null, true );
 
 		ob_start();
@@ -178,7 +176,6 @@ class DocumentTitleOwnershipTest extends \WP_UnitTestCase {
 	 */
 	public function test_the_claim_does_not_leak_between_requests(): void {
 		$claim = new \ReflectionProperty( PageRouter::class, 'title_claimed' );
-		$claim->setAccessible( true );
 		$claim->setValue( null, true );
 		$this->assertTrue( PageRouter::title_claimed() );
 

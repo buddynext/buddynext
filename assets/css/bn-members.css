@@ -113,7 +113,7 @@
 }
 
 .bn-md-filters__view-btn[aria-pressed="true"] {
-	background: color-mix(in oklch, var(--bn-accent) 14%, var(--bn-surface));
+	background: color-mix(in oklab, var(--bn-accent) 14%, var(--bn-surface));
 	border-color: var(--bn-accent-text);
 	color: var(--bn-accent-text);
 }
@@ -393,8 +393,8 @@
 	padding: 2px 6px;
 	border-radius: 999px;
 	color: var(--bn-accent-text);
-	background: color-mix(in oklch, var(--bn-accent) 14%, var(--bn-surface));
-	border: 1px solid color-mix(in oklch, var(--bn-accent) 28%, transparent);
+	background: color-mix(in oklab, var(--bn-accent) 14%, var(--bn-surface));
+	border: 1px solid color-mix(in oklab, var(--bn-accent) 28%, transparent);
 	line-height: 1.2;
 	white-space: nowrap;
 }
@@ -930,8 +930,8 @@
 /* Active (checked) state — light success wash so it reads as engaged. */
 .bn-md-strip__online:has(.bn-md-strip__online-input:checked) {
 	color: var(--bn-success);
-	border-color: color-mix(in oklch, var(--bn-success) 36%, transparent);
-	background: color-mix(in oklch, var(--bn-success) 12%, var(--bn-surface));
+	border-color: color-mix(in oklab, var(--bn-success) 36%, transparent);
+	background: color-mix(in oklab, var(--bn-success) 12%, var(--bn-surface));
 }
 
 /* Loading skeleton. */

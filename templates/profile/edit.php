@@ -11,9 +11,9 @@
  *
  * Composed from v2 primitives in bn-base.css. Mirrors the hero visual
  * language of `templates/profile/view.php` so view + edit feel like the
- * same surface. Saves via REST POST `buddynext/v1/profile/me` (JSON,
+ * same surface. Saves via REST PUT `buddynext/v1/me/profile` (JSON,
  * nonce in X-WP-Nonce header). Cover/avatar upload via REST POST
- * `buddynext/v1/profile/avatar`.
+ * `buddynext/v1/me/avatar`.
  *
  * @package BuddyNext
  * @since   1.0.0
@@ -376,6 +376,8 @@ do_action( 'buddynext_profile_edit_before', isset( $user_id ) ? (int) $user_id :
 					'headline_label'       => (string) ( $headline_field['label'] ?? '' ),
 					'headline_placeholder' => (string) ( $headline_field['placeholder'] ?? '' ),
 					'headline_hint'        => (string) ( $headline_field['description'] ?? '' ),
+					// Off (or absent) Headline field: no input, so nothing posts it.
+					'show_headline'        => array() !== $headline_field,
 					'username'             => $user_login_str,
 					'avatar_url'           => $avatar_url,
 					'cover_url'            => $cover_url,

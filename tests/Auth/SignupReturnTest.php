@@ -28,7 +28,7 @@ class SignupReturnTest extends \WP_UnitTestCase {
 	 */
 	public function test_return_page_is_given_once(): void {
 		$user = self::factory()->user->create();
-		$page = home_url( '/members/' );
+		$page = home_url( '/spaces/book-club/' );
 
 		AuthController::remember_signup_return( $user, $page );
 

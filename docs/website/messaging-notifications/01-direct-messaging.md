@@ -43,7 +43,7 @@ The composer accepts more than text. A member can attach media to a message so t
 
 ## Setting it up (for owners)
 
-The messaging controls live in **MediaVerse > Settings > Messages** (the Social tab), because MediaVerse runs messaging. BuddyNext shows them and links there: **BuddyNext > Platform > Features** shows whether Messages is on, and **BuddyNext > Settings > General > Direct Messaging** ("Who can message members") shows the site's level with a **Change in MediaVerse** button.
+The messaging controls live in **MediaVerse > Settings > Messages** (the Social tab), because MediaVerse runs messaging. BuddyNext shows them and links there: **BuddyNext > Settings > Features** shows whether Messages is on, and **BuddyNext > Settings > General > Direct Messaging** ("Who can message members") shows the site's level with a **Change in MediaVerse** button.
 
 | Setting | What it does | Default |
 |---|---|---|

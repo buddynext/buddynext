@@ -51,7 +51,6 @@ class HubBackingPageReconcileTest extends \WP_UnitTestCase {
 	 */
 	private function reconcile( int $page_id, int $previous, string $slug ): void {
 		$m = new \ReflectionMethod( NavManager::class, 'reconcile_backing_page' );
-		$m->setAccessible( true );
 		$m->invoke( $this->nav, $page_id, $previous, $slug );
 	}
 

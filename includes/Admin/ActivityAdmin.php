@@ -318,7 +318,7 @@ class ActivityAdmin implements ListenerInterface {
 								</td>
 								<td class="bn-activity-content" data-colname="<?php esc_attr_e( 'Content', 'buddynext' ); ?>">
 									<span class="bn-badge" data-tone="<?php echo esc_attr( $this->type_tone( (string) $row['type'], (int) $row['is_announcement'] ) ); ?>"><?php echo esc_html( $this->type_label( (string) $row['type'] ) ); ?></span>
-									<span class="bn-activity-preview"><?php echo esc_html( $this->preview( (string) $row['content'] ) ); ?></span>
+									<span class="bn-activity-preview"><?php echo buddynext_text_to_html( $this->preview( buddynext_member_text( 'post', (int) $row['id'], (string) $row['content'] ) ) ); ?></span>
 								</td>
 								<td data-colname="<?php esc_attr_e( 'Space', 'buddynext' ); ?>">
 									<?php echo $sid > 0 && isset( $space_names[ $sid ] ) ? esc_html( $space_names[ $sid ] ) : '<span class="bn-col-muted">—</span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- literal dash only. ?>
@@ -431,7 +431,7 @@ class ActivityAdmin implements ListenerInterface {
 					<input type="hidden" name="post_id" value="<?php echo esc_attr( (string) $post_id ); ?>">
 					<?php wp_nonce_field( 'bn_activity_edit_' . $post_id ); ?>
 					<label for="bn-activity-content" class="screen-reader-text"><?php esc_html_e( 'Activity content', 'buddynext' ); ?></label>
-					<textarea id="bn-activity-content" name="content" class="bn-textarea large-text" rows="8"><?php echo esc_textarea( (string) $post['content'] ); ?></textarea>
+					<textarea id="bn-activity-content" name="content" class="bn-textarea large-text" rows="8"><?php echo esc_textarea( buddynext_member_text( 'post', (int) $post['id'], (string) $post['content'] ) ); ?></textarea>
 					<?php $this->render_edit_attachments( $post ); ?>
 					<p class="bn-activity-edit__actions">
 						<button type="submit" class="bn-btn" data-variant="primary"><?php esc_html_e( 'Save changes', 'buddynext' ); ?></button>
@@ -541,9 +541,10 @@ class ActivityAdmin implements ListenerInterface {
 		$post_id = isset( $_POST['post_id'] ) ? absint( wp_unslash( $_POST['post_id'] ) ) : 0;
 		check_admin_referer( 'bn_activity_edit_' . $post_id );
 
-		// Same sanitiser as a member's own edit (PostController), so an admin save
+		// Same one cleaner as a member's own edit (PostService::update), so an admin save
 		// never rewrites text the member was allowed to post.
-		$data = array( 'content' => isset( $_POST['content'] ) ? wp_kses_post( wp_unslash( $_POST['content'] ) ) : '' );
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- PostService::update() cleans member text once.
+		$data = array( 'content' => isset( $_POST['content'] ) ? wp_unslash( $_POST['content'] ) : '' );
 
 		// Detach only what was ticked: media_ids is the post's complete new list.
 		$remove = isset( $_POST['remove_media'] ) ? array_map( 'absint', (array) wp_unslash( $_POST['remove_media'] ) ) : array();
@@ -729,11 +730,10 @@ class ActivityAdmin implements ListenerInterface {
 	 * @return string
 	 */
 	private function preview( string $content ): string {
-		$text = trim( wp_strip_all_tags( $content ) );
-		if ( '' === $text ) {
+		if ( '' === trim( $content ) ) {
 			return __( '(no text)', 'buddynext' );
 		}
-		return wp_trim_words( $text, 18, '…' );
+		return buddynext_trim_words( trim( $content ), 18, '…' );
 	}
 
 	/**

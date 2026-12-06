@@ -2,7 +2,7 @@
 
 Scheduled posts let a member write something now and have it publish automatically at a future date and time. The post stays out of every feed until its moment arrives, then goes live on its own. Scheduled posts are a **free BuddyNext feature**. Pro adds an admin queue where you can review, publish early, or cancel anything that is waiting, and lets you make scheduling a membership plan perk.
 
-![The Campaigns > Scheduled Posts admin tab where you review the queue of scheduled posts](../images/admin-scheduled.webp)
+![The Messaging > Scheduled Posts admin tab where you review the queue of scheduled posts](../images/admin-scheduled.webp)
 
 ## Why use it
 
@@ -27,10 +27,10 @@ At the scheduled time, the post publishes on its own and behaves like any post m
 
 ### Change the time, or cancel
 
-A member sees their own queued posts in the **Scheduled** tab on their own profile (only they can see it). From there they can move a post to a different time.
+A member sees their own queued posts, and drafts taken out of the queue, in the **Scheduled** tab on their own profile (only they can see it). From there they can move a post to a different time.
 
 - **Reschedule.** Edit a post that is still waiting and the edit form offers a date and time control, prefilled with the slot it currently holds. Pick a new one and save. The post keeps its place in the queue at the new time. You can only move a post that has not published yet; once it is live, it is a normal post and the control is gone.
-- **Cancel.** Cancelling a scheduled post does not delete it. It reverts the post to a draft and clears its scheduled time, so the content is preserved and can be scheduled again or edited later. There is no Cancel button on the member screens yet: the author's cancel is the Pro schedule endpoint (`DELETE /buddynext-pro/v1/posts/{id}/schedule`), and an owner or admin can cancel from the admin queue.
+- **Cancel.** Cancelling a scheduled post does not delete it. It reverts the post to a draft and clears its scheduled time, so the content is preserved. The draft stays on the author's own **Scheduled** tab, marked as not published, where they can edit or delete it. The same happens when a post cannot be published after repeated attempts. There is no Cancel button on the member screens yet: the author's cancel is the Pro schedule endpoint (`DELETE /buddynext-pro/v1/posts/{id}/schedule`), and an owner or admin can cancel from the admin queue.
 
 Only the author of a scheduled post can reschedule or cancel it.
 
@@ -40,7 +40,7 @@ Only the author of a scheduled post can reschedule or cancel it.
 
 ### The scheduled posts queue
 
-Pro adds a **Scheduled Posts** admin page (BuddyNext > Campaigns > Scheduled Posts) that lists every post waiting to publish across the community, ordered by the soonest scheduled time first. For each post you see its ID, author, type, an excerpt, and the scheduled time shown in your site's timezone.
+Pro adds a **Scheduled Posts** admin page (BuddyNext > Messaging > Scheduled Posts) that lists every post waiting to publish across the community, ordered by the soonest scheduled time first. For each post you see its ID, author, type, an excerpt, and the scheduled time shown in your site's timezone.
 
 
 The queue gives owners three actions.
@@ -48,10 +48,10 @@ The queue gives owners three actions.
 | Action | What it does |
 | --- | --- |
 | Publish now | Publishes that single post immediately, ahead of its scheduled time. It goes live and triggers the normal new-post signals. |
-| Cancel | Reverts that post to a draft and removes it from the queue. The content is kept, not deleted. |
+| Cancel | Stops that post from publishing and keeps it as a draft on the author's Scheduled tab. The content is kept, not deleted. |
 | Publish overdue posts now | Publishes every post whose scheduled time has already passed, in one click. Useful if you want to flush anything that is due right away rather than wait for the next automatic run. |
 
-The only switch is **Scheduled posts** in the Features catalogue (BuddyNext > Platform > Features), which is on by default. Turn it off and the composer's clock is hidden, new posts can no longer be scheduled, and the Pro queue page and routes are removed. Posts already scheduled still publish. There is nothing else to configure.
+The only switch is **Scheduled posts** in the Features catalogue (BuddyNext > Settings > Features), which is on by default. Turn it off and the composer's clock is hidden, new posts can no longer be scheduled, and the Pro queue page and routes are removed. Posts already scheduled still publish. There is nothing else to configure.
 
 The queue is **paginated at 50 posts a page**, with a prev/next pager and the full count in the heading, so the screen stays usable on a community with thousands of posts waiting.
 
@@ -65,7 +65,7 @@ The community checks for due posts automatically and publishes any whose schedul
 
 - A scheduled time must be in the future. If a member tries to schedule a post for a time that has already passed, the request is rejected and the post is not queued.
 - Only the author of a scheduled post can cancel it. A member cannot cancel someone else's queued post. Owners and admins can still publish or cancel any post from the admin queue.
-- Cancelling never destroys content. A cancelled scheduled post becomes a draft with its scheduled time cleared, so it can be rescheduled or edited.
+- Cancelling never destroys content. A cancelled scheduled post becomes a draft with its scheduled time cleared, so the author can edit or delete it from their Scheduled tab.
 - While a post is scheduled, it is hidden from every feed and its new-post notifications are suppressed. Both happen the moment it publishes, so members are not notified about a post that is not yet visible.
 - Scheduled times are stored in UTC. The admin queue converts each one to your site's timezone, so you read it as a local time rather than raw UTC.
 - If the queue is empty, the admin page shows a clear "No scheduled posts found" message rather than a blank table.

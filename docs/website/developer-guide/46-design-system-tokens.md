@@ -109,6 +109,7 @@ BuddyNext composes its UI from a small primitive vocabulary. Variants are expres
 | Input | `.bn-input` | - | Text inputs, selects (`.bn-select`), textareas. |
 | Badge | `.bn-badge` | `data-tone` | Count and status pills. |
 | Empty state | `.bn-empty-state` | `data-tone` | Empty/zero-result card. Rendered via the `parts/empty-state.php` part. |
+| Refine disclosure | `.bn-refine` (`__toggle`, `__chevron`, `__panel`) | - | Shared phone filter disclosure: a `<details>` whose panel collapses behind the toggle under 641px and is always shown above that. First used by search. |
 
 > **Note:** Interactive states (`:hover`, `:focus`, `:active`, `[aria-selected]`) are scoped under `.bn-app` so your theme's bare-element chrome cannot bleed into BuddyNext controls, and BuddyNext's styles cannot leak out into your header. Focus rings use `--bn-ring`.
 

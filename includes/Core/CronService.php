@@ -697,7 +697,7 @@ class CronService {
 		$items = '';
 		foreach ( $shown as $n ) {
 			$line = $messages->compose( (array) $n );
-			$text = trim( wp_strip_all_tags( (string) ( $line['message'] ?? '' ) ) );
+			$text = trim( (string) ( $line['message'] ?? '' ) );
 			if ( '' === $text ) {
 				continue;
 			}

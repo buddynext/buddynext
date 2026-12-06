@@ -28,7 +28,6 @@ class UnknownTabTest extends \WP_UnitTestCase {
 	private function profile_unknown( int $user_id, string $tab ): bool {
 		set_query_var( 'bn_profile_action', $tab );
 		$method = new \ReflectionMethod( PageRouter::class, 'is_unknown_tab' );
-		$method->setAccessible( true );
 		return (bool) $method->invoke( new PageRouter(), 'people', array( 'user_id' => $user_id ) );
 	}
 
@@ -53,7 +52,6 @@ class UnknownTabTest extends \WP_UnitTestCase {
 	 */
 	public function test_space_tabs(): void {
 		$method = new \ReflectionMethod( PageRouter::class, 'is_unknown_tab' );
-		$method->setAccessible( true );
 		$run = function ( string $tab ) use ( $method ): bool {
 			set_query_var( 'bn_space_action', $tab );
 			return (bool) $method->invoke( new PageRouter(), 'spaces', array( 'space_id' => 987654 ) );

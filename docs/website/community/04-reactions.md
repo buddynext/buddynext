@@ -41,16 +41,22 @@ Each post and comment shows a running count of reactions. Open the "who reacted"
 
 Reactions are on by default. You can turn the whole feature off, and you can decide which of the six emoji members are allowed to use.
 
-The feature toggle lives under **BuddyNext > Platform > Features**. The reaction palette lives under **BuddyNext > Engagement > Social**, in the **Reactions** control of the Activity Feed section.
+The feature toggle lives under **BuddyNext > Settings > Features**. The reaction palette lives under **BuddyNext > Community > Social**, in the **Reactions** control of the Activity Feed section.
 
 | Setting | What it does | Default |
 |---|---|---|
-| Reactions feature | Master on/off switch for reactions. When off, the reaction picker and counts are removed everywhere - on the page and over the API. Found under **Platform > Features**. | On |
+| Reactions feature | Master on/off switch for reactions. When off, the reaction picker and counts are removed everywhere - on the page and over the API. Found under **Settings > Features**. | On |
 | Reaction palette | Choose which of the six reactions (like, love, haha, wow, sad, angry) members may use on posts and comments, plus any custom reactions you have added with Pro. If you untick them all, every reaction stays on. | All six enabled |
 
 > **Note:** The reaction palette only takes effect while the Reactions feature is on. If you turn the feature off, the palette is disabled and shows a pointer back to the feature toggle.
 
 > **Tip:** Trimming the palette to a smaller set (for example, removing angry) is a simple way to steer the tone of your community without disabling reactions entirely.
+
+## What changed in 1.3.1
+
+- **Noto Emoji.** The six reactions are drawn as Noto Emoji stills everywhere they show: the picker, the counts, the who-reacted list, notifications and the app. The picker lifts and names the reaction under your pointer, and choosing one plays a single burst. With reduced motion turned on in the member's device, everything stays still.
+- **Animated reactions (Pro).** With BuddyNext Pro, the picker plays an animated version of each reaction, and a member's own reaction button, the reaction count they point at and a reaction on a comment animate while hovered or focused. They stay still on touch screens and for reduced motion. See [Custom Reactions](../pro/07-custom-reactions.md).
+- **Like and Love icons** now load in the app and in the who-reacted list.
 
 ## Good to know
 

@@ -31,7 +31,6 @@ class HubDefaultSlugTest extends WP_UnitTestCase {
 		// Reset the shared registry so prior tests cannot pollute it, then
 		// populate the core hubs that default_slug() reads.
 		$ref = new \ReflectionProperty( HubRegistry::class, 'instance' );
-		$ref->setAccessible( true );
 		$ref->setValue( null, null );
 		CoreHubs::register( HubRegistry::instance() );
 	}
@@ -44,7 +43,6 @@ class HubDefaultSlugTest extends WP_UnitTestCase {
 	 */
 	public function test_registry_defaults_match_legacy_map(): void {
 		$m = new \ReflectionMethod( PageRouter::class, 'default_slug' );
-		$m->setAccessible( true );
 		$cases = array(
 			'buddynext_slug_activity'        => 'activity',
 			'buddynext_slug_people'          => 'members',
@@ -69,7 +67,6 @@ class HubDefaultSlugTest extends WP_UnitTestCase {
 	 */
 	public function test_core_urls_resolve_before_the_registry_is_filled(): void {
 		$ref = new \ReflectionProperty( HubRegistry::class, 'instance' );
-		$ref->setAccessible( true );
 		$ref->setValue( null, null );
 		delete_option( 'buddynext_slug_auth' );
 
@@ -95,7 +92,6 @@ class HubDefaultSlugTest extends WP_UnitTestCase {
 		$this->setExpectedIncorrectUsage( 'BuddyNext\\Core\\PageRouter::default_slug' );
 
 		$m = new \ReflectionMethod( PageRouter::class, 'default_slug' );
-		$m->setAccessible( true );
 
 		$this->assertSame( '', $m->invoke( null, 'buddynext_slug_unknown' ) );
 	}

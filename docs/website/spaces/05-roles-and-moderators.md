@@ -50,7 +50,7 @@ Posting and invite permissions live on the space's Permissions settings panel.
 | Who can post | Which roles may post in the space feed: all members, moderators and the owner only, or the owner only | All members |
 | Who can invite new members | Which roles may send invites: all members, moderators and the owner, or the owner only | Moderators and owner |
 | Require approval to join | When on, every join to an Open space becomes a request an owner or moderator must approve. Owners and moderators can change it. | Off |
-| Banned words (Moderation panel) | One word or phrase per line. A post using any of them is rejected, in addition to the site-wide list. Whole words only, and a trailing `*` catches variants. Owners and moderators can change it. | Empty |
+| Banned words (Moderation panel) | One word or phrase per line. A post, a comment, or an edit to either that uses any of them is rejected, in addition to the site-wide list. It covers comments made in the space's photo and video viewer and, when the space has a linked forum, its topics, replies and their edits. A repost note is the reposter's own text on their own feed, so the site-wide list applies to it, not the space's. Whole words only, and a trailing `*` catches variants. Owners and moderators can change it. | Empty |
 
 > **Note:** "Who can post" is enforced when a post is saved, not just hidden in the interface. A member below the required role who tries to post anyway is refused. Site administrators can always post.
 

@@ -262,7 +262,7 @@ async function consentVersion(): Promise<string> {
         _consentVersion = (
             await wp([
                 'eval',
-                '$s = new \\BuddyNext\\Privacy\\CookieConsentService(); $m = new ReflectionMethod( $s, "version" ); $m->setAccessible( true ); echo $m->invoke( $s );',
+                '$s = new \\BuddyNext\\Privacy\\CookieConsentService(); $m = new ReflectionMethod( $s, "version" ); echo $m->invoke( $s );',
             ]).catch(() => '1')
         ).trim() || '1';
     }

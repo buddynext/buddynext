@@ -230,10 +230,6 @@ class NotificationListener implements ListenerInterface {
 			return;
 		}
 
-		if ( $this->is_blocked( $addressee_id, $requester_id ) ) {
-			return;
-		}
-
 		buddynext_service( 'notifications' )->create(
 			array(
 				'recipient_id' => $addressee_id,
@@ -259,10 +255,6 @@ class NotificationListener implements ListenerInterface {
 		}
 
 		if ( ! function_exists( 'buddynext_service' ) ) {
-			return;
-		}
-
-		if ( $this->is_blocked( $requester_id, $addressee_id ) ) {
 			return;
 		}
 
@@ -329,10 +321,6 @@ class NotificationListener implements ListenerInterface {
 		}
 
 		if ( ! function_exists( 'buddynext_service' ) ) {
-			return;
-		}
-
-		if ( $this->is_blocked( $owner_id, $user_id ) ) {
 			return;
 		}
 
@@ -444,7 +432,7 @@ class NotificationListener implements ListenerInterface {
 		$notifications = buddynext_service( 'notifications' );
 		$told          = array();
 
-		if ( $parent_author > 0 && $parent_author !== $user_id && ! $this->is_blocked( $parent_author, $user_id ) ) {
+		if ( $parent_author > 0 && $parent_author !== $user_id ) {
 			$notifications->create(
 				array(
 					'recipient_id' => $parent_author,
@@ -459,7 +447,7 @@ class NotificationListener implements ListenerInterface {
 			$told[ $parent_author ] = true;
 		}
 
-		if ( 0 === $owner_id || $owner_id === $user_id || isset( $told[ $owner_id ] ) || $this->is_blocked( $owner_id, $user_id ) ) {
+		if ( 0 === $owner_id || $owner_id === $user_id || isset( $told[ $owner_id ] ) ) {
 			return;
 		}
 
@@ -508,10 +496,6 @@ class NotificationListener implements ListenerInterface {
 			return;
 		}
 
-		if ( $this->is_blocked( $owner_id, $user_id ) ) {
-			return;
-		}
-
 		buddynext_service( 'notifications' )->create(
 			array(
 				'recipient_id' => $owner_id,
@@ -537,10 +521,6 @@ class NotificationListener implements ListenerInterface {
 		}
 
 		if ( ! function_exists( 'buddynext_service' ) ) {
-			return;
-		}
-
-		if ( $this->is_blocked( $mentioned_user_id, $mentioner_id ) ) {
 			return;
 		}
 
@@ -599,10 +579,6 @@ class NotificationListener implements ListenerInterface {
 		}
 
 		if ( ! function_exists( 'buddynext_service' ) ) {
-			return;
-		}
-
-		if ( $this->is_blocked( $owner_id, $user_id ) ) {
 			return;
 		}
 
@@ -715,10 +691,6 @@ class NotificationListener implements ListenerInterface {
 			return;
 		}
 
-		if ( $this->is_blocked( $invited_user_id, $inviter_id ) ) {
-			return;
-		}
-
 		buddynext_service( 'notifications' )->create(
 			array(
 				'recipient_id' => $invited_user_id,
@@ -819,6 +791,11 @@ class NotificationListener implements ListenerInterface {
 		// disabled or stalled, which previously meant members got no
 		// notification at all. The first batch is the same bounded keyset query
 		// the async worker uses, so the posting request cost is capped.
+		// A hidden author's post reaches nobody's bell; staff see it in the feed.
+		if ( $this->author_hidden( $user_id ) ) {
+			return;
+		}
+
 		$batch_size = $this->fanout_batch_size();
 		$scheduler  = function_exists( 'as_enqueue_async_action' );
 
@@ -882,7 +859,8 @@ class NotificationListener implements ListenerInterface {
 		$author_id     = (int) ( $args['author_id'] ?? 0 );
 		$after_user_id = max( 0, (int) ( $args['after_user_id'] ?? 0 ) );
 
-		if ( 0 === $post_id || 0 === $space_id ) {
+		// A post gone or held since this page was queued ends the chain here.
+		if ( 0 === $post_id || 0 === $space_id || ! self::post_is_published( $post_id ) ) {
 			return;
 		}
 
@@ -965,7 +943,7 @@ class NotificationListener implements ListenerInterface {
 	 * @return void
 	 */
 	public function on_announcement_published( int $post_id, int $author_id, int $space_id = 0 ): void {
-		if ( $post_id <= 0 || ! function_exists( 'buddynext_service' ) ) {
+		if ( $post_id <= 0 || ! function_exists( 'buddynext_service' ) || $this->author_hidden( $author_id ) ) {
 			return;
 		}
 
@@ -1030,7 +1008,8 @@ class NotificationListener implements ListenerInterface {
 		$space_id      = (int) ( $args['space_id'] ?? 0 );
 		$after_user_id = max( 0, (int) ( $args['after_user_id'] ?? 0 ) );
 
-		if ( 0 === $post_id ) {
+		// An announcement gone or held since this page was queued ends the chain here.
+		if ( 0 === $post_id || ! self::post_is_published( $post_id ) ) {
 			return;
 		}
 
@@ -1142,7 +1121,7 @@ class NotificationListener implements ListenerInterface {
 		}
 
 		// Blocks/mutes/restricts suppress BOTH the bell and the email.
-		$blocked = $this->blocked_member_ids( $all_ids, $author_id );
+		$blocked = buddynext_service( 'blocks' )->silenced_ids( $author_id, $all_ids );
 		if ( ! empty( $blocked ) ) {
 			$blocked_map = array_fill_keys( $blocked, true );
 			$keep        = static fn( $id ): bool => empty( $blocked_map[ $id ] );
@@ -1175,6 +1154,14 @@ class NotificationListener implements ListenerInterface {
 	 * @return array{count:int,last_user_id:int}
 	 */
 	private function fan_out_announcement_batch( int $post_id, int $author_id, int $space_id, int $after_user_id, int $limit ): array {
+		// Deleted, held or unpublished since it was queued: no bell, no email, and the pager stops.
+		if ( ! self::post_is_published( $post_id ) ) {
+			return array(
+				'count'        => 0,
+				'last_user_id' => $after_user_id,
+			);
+		}
+
 		$page          = $this->announcement_page( $space_id, $author_id, $after_user_id, $limit );
 		$fetched_count = $page['count'];
 		$last_user_id  = $page['last_user_id'];
@@ -1460,7 +1447,7 @@ class NotificationListener implements ListenerInterface {
 		}
 
 		// Block/mute/restrict suppression — one batched, type-aware query.
-		$blocked = $this->blocked_member_ids( $candidates, $author_id );
+		$blocked = buddynext_service( 'blocks' )->silenced_ids( $author_id, $candidates );
 		if ( ! empty( $blocked ) ) {
 			$candidates = array_values( array_diff( $candidates, $blocked ) );
 		}
@@ -1549,6 +1536,14 @@ class NotificationListener implements ListenerInterface {
 	private function fan_out_space_post_batch( int $post_id, int $space_id, int $author_id, int $after_user_id, int $limit ): array {
 		global $wpdb;
 
+		// Deleted, held or unpublished since it was queued: no bell, no email, and the pager stops.
+		if ( ! self::post_is_published( $post_id ) ) {
+			return array(
+				'count'        => 0,
+				'last_user_id' => $after_user_id,
+			);
+		}
+
 		$page          = $this->space_post_page( $post_id, $space_id, $author_id, $after_user_id, $limit );
 		$fetched_count = $page['count'];
 		$last_user_id  = $page['last_user_id'];
@@ -1573,39 +1568,51 @@ class NotificationListener implements ListenerInterface {
 		// exists in the 24h window) vs. "insert" (fresh row needed).
 		$existing = array();
 		$key_ph   = implode( ', ', array_fill( 0, count( $group_keys ), '%s' ) );
+		$rid_ph   = implode( ', ', array_fill( 0, count( $recipient_ids ), '%d' ) );
+		// recipient_id leads so the lookup uses the recipient_group (recipient_id, group_key) index.
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber
 		$existing_rows = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT recipient_id, id, in_app FROM {$wpdb->prefix}bn_notifications
-				 WHERE group_key IN ( {$key_ph} ) AND is_read = 0
+				"SELECT recipient_id, id, in_app, sender_id, data FROM {$wpdb->prefix}bn_notifications
+				 WHERE recipient_id IN ( {$rid_ph} ) AND group_key IN ( {$key_ph} ) AND is_read = 0
 				   AND created_at >= UTC_TIMESTAMP() - INTERVAL 24 HOUR",
-				array_values( $group_keys )
+				array_merge( $recipient_ids, array_values( $group_keys ) )
 			),
 			ARRAY_A
 		);
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber
+		// The merged row keeps who posted which post (GroupedItems, as create() does for
+		// people rows), so it can say "X posted 2 new posts" for one person and
+		// "X and 1 other posted" only for real others. Members share a history, so rows
+		// are updated per distinct resulting data, usually one statement per batch.
+		$merged = array();
 		foreach ( (array) $existing_rows as $row ) {
 			// A row on the other side of the bell stands alone, as in create().
 			if ( isset( $bell_off[ (int) $row['recipient_id'] ] ) !== ! (int) $row['in_app'] ) {
 				continue;
 			}
 			$existing[ (int) $row['recipient_id'] ] = (int) $row['id'];
+
+			$stored                    = GroupedItems::add( (array) json_decode( (string) $row['data'], true ), (int) $row['sender_id'], $author_id, 'post', $post_id );
+			$json                      = (string) wp_json_encode( $stored );
+			$merged[ $json ]['people'] = GroupedItems::people( $stored );
+			$merged[ $json ]['ids'][]  = (int) $row['id'];
 		}
 
 		$now     = current_time( 'mysql', true );
 		$new_ids = array();
 
-		// Merge: bump group_count on existing unread rows, in chunks.
-		if ( ! empty( $existing ) ) {
-			foreach ( array_chunk( array_values( $existing ), 100 ) as $chunk ) {
+		// Merge: the row now points at the newest post (its link and its time), in chunks.
+		foreach ( $merged as $json => $group ) {
+			foreach ( array_chunk( $group['ids'], 100 ) as $chunk ) {
 				$id_ph = implode( ', ', array_fill( 0, count( $chunk ), '%d' ) );
 				// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber
 				$wpdb->query(
 					$wpdb->prepare(
 						"UPDATE {$wpdb->prefix}bn_notifications
-						 SET sender_id = %d, group_count = group_count + 1, created_at = %s
+						 SET sender_id = %d, object_id = %d, group_count = %d, data = %s, created_at = %s
 						 WHERE id IN ( {$id_ph} )",
-						array_merge( array( $author_id, $now ), $chunk )
+						array_merge( array( $author_id, $post_id, $group['people'], $json, $now ), $chunk )
 					)
 				);
 				// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber
@@ -1614,14 +1621,15 @@ class NotificationListener implements ListenerInterface {
 
 		// Insert: bulk-create rows for new recipients, in chunks.
 		$new_recipient_ids = array_values( array_diff( $recipient_ids, array_keys( $existing ) ) );
+		$first_item        = (string) wp_json_encode( GroupedItems::add( array(), 0, $author_id, 'post', $post_id ) );
 		if ( ! empty( $new_recipient_ids ) ) {
 			foreach ( array_chunk( $new_recipient_ids, 100 ) as $chunk ) {
 				$row_ph = array();
 				$values = array();
 				foreach ( $chunk as $rid ) {
-					// data column is a literal NULL (space posts carry no JSON payload).
-					$row_ph[] = '(%d, %d, %s, %s, %d, %s, %d, NULL, %d, %d, %s)';
-					array_push( $values, $rid, $author_id, 'bn.space_new_post', 'post', $post_id, $group_keys[ $rid ], 1, 0, isset( $bell_off[ $rid ] ) ? 0 : 1, $now );
+					// data starts the row's list of who posted what (see the merge above).
+					$row_ph[] = '(%d, %d, %s, %s, %d, %s, %d, %s, %d, %d, %s)';
+					array_push( $values, $rid, $author_id, 'bn.space_new_post', 'post', $post_id, $group_keys[ $rid ], 1, $first_item, 0, isset( $bell_off[ $rid ] ) ? 0 : 1, $now );
 				}
 				$rows_sql = implode( ', ', $row_ph );
 				// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber
@@ -1684,59 +1692,6 @@ class NotificationListener implements ListenerInterface {
 			'count'        => $fetched_count,
 			'last_user_id' => $last_user_id,
 		);
-	}
-
-	/**
-	 * Batch-resolve which members are in a notification-suppressing relationship
-	 * with the post author, in one type-aware query.
-	 *
-	 * Mirrors {@see self::is_blocked()} for a whole batch: 'block' is
-	 * bidirectional (author<->member, either direction); 'mute'/'restrict' are
-	 * one-way (the member silenced the author: blocker = member, blocked = author).
-	 *
-	 * @param int[] $member_ids Candidate recipient IDs.
-	 * @param int   $author_id  Post author.
-	 * @return int[] Member IDs whose notification must be suppressed.
-	 */
-	private function blocked_member_ids( array $member_ids, int $author_id ): array {
-		$member_ids = array_values( array_unique( array_filter( array_map( 'intval', $member_ids ) ) ) );
-		if ( empty( $member_ids ) ) {
-			return array();
-		}
-
-		global $wpdb;
-
-		$ph = implode( ', ', array_fill( 0, count( $member_ids ), '%d' ) );
-
-		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber
-		$rows = $wpdb->get_results(
-			$wpdb->prepare(
-				"SELECT blocker_id, blocked_id, type FROM {$wpdb->prefix}bn_blocks
-				 WHERE ( type = 'block' AND (
-				            ( blocker_id = %d AND blocked_id IN ( {$ph} ) )
-				         OR ( blocked_id = %d AND blocker_id IN ( {$ph} ) )
-				        ) )
-				    OR ( type IN ( 'mute', 'restrict' ) AND blocked_id = %d AND blocker_id IN ( {$ph} ) )",
-				array_merge( array( $author_id ), $member_ids, array( $author_id ), $member_ids, array( $author_id ), $member_ids )
-			),
-			ARRAY_A
-		);
-		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber
-
-		$blocked = array();
-		foreach ( (array) $rows as $row ) {
-			$blocker    = (int) $row['blocker_id'];
-			$blocked_id = (int) $row['blocked_id'];
-			if ( 'block' === $row['type'] ) {
-				// The member is whichever side is not the author.
-				$blocked[ $blocker === $author_id ? $blocked_id : $blocker ] = true;
-			} else {
-				// mute/restrict: the muter (recipient/member) is the blocker.
-				$blocked[ $blocker ] = true;
-			}
-		}
-
-		return array_keys( $blocked );
 	}
 
 	/**
@@ -1853,11 +1808,16 @@ class NotificationListener implements ListenerInterface {
 			return;
 		}
 
+		// The email stage runs later than the bell; the post may be gone or held by now.
+		if ( ! self::post_is_published( $post_id ) ) {
+			return;
+		}
+
 		// The email says where and what: the space, the author and a short excerpt.
 		// Without them the template's {{notification_message}} rendered empty.
 		$space   = $space_id > 0 ? ( new \BuddyNext\Spaces\SpaceService() )->get( $space_id ) : null;
 		$post    = buddynext_service( 'post_service' )->get( $post_id );
-		$excerpt = wp_trim_words( wp_strip_all_tags( (string) ( $post['content'] ?? '' ) ), 30 );
+		$excerpt = buddynext_content_warning_label( (array) $post ) ?: buddynext_trim_words( buddynext_member_text( 'post', $post_id, (string) ( $post['content'] ?? '' ) ), 30 );
 		// A site-wide announcement (space 0) belongs to the whole community.
 		$names   = array(
 			'author' => (string) get_the_author_meta( 'display_name', $author_id ),
@@ -1889,53 +1849,27 @@ class NotificationListener implements ListenerInterface {
 	}
 
 	/**
-	 * Check whether either user has blocked the other.
+	 * Whether a post is still live. Every background stage of a post's fan-out re-reads
+	 * this, because the author or a moderator can delete or hold the post between the
+	 * moment a job is queued and the moment it runs.
 	 *
-	 * Returns true when a block record exists in either direction, meaning
-	 * the notification should be suppressed.
-	 *
-	 * @param int $recipient_id Notification recipient.
-	 * @param int $sender_id    User triggering the event.
+	 * @param int $post_id Post ID.
 	 * @return bool
 	 */
-	private function is_blocked( int $recipient_id, int $sender_id ): bool {
+	private static function post_is_published( int $post_id ): bool {
 		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- one primary-key read per page, and it must see the live row.
+		return 'published' === $wpdb->get_var( $wpdb->prepare( "SELECT status FROM {$wpdb->prefix}bn_posts WHERE id = %d", $post_id ) );
+	}
 
-		// Type-aware suppression so notifications are filtered the way each
-		// relationship semantically intends:
-		//
-		// - block:    bidirectional. Suppress in either direction so the
-		// two users never see each other's events.
-		// - mute:     unidirectional. The muter (= recipient) silenced
-		// the muted user. The muted user's notifications
-		// from the muter still fire — mute is one-way.
-		// - restrict: unidirectional. Same rule as mute, with the added
-		// point that the restricted user MUST keep getting
-		// notifs from the restrictor, otherwise they'd
-		// detect they've been restricted.
-		//
-		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		$row = $wpdb->get_var(
-			$wpdb->prepare(
-				"SELECT 1 FROM {$wpdb->prefix}bn_blocks
-				 WHERE (
-					    ( type = 'block' AND (
-					        ( blocker_id = %d AND blocked_id = %d )
-					     OR ( blocker_id = %d AND blocked_id = %d )
-					    ) )
-					 OR ( type IN ( 'mute', 'restrict' ) AND blocker_id = %d AND blocked_id = %d )
-				 )
-				 LIMIT 1",
-				$recipient_id,
-				$sender_id,
-				$sender_id,
-				$recipient_id,
-				$recipient_id,
-				$sender_id
-			)
-		);
-		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-
-		return null !== $row;
+	/**
+	 * Whether an author is hidden from members (hide-posts suspension or shadow
+	 * ban), so a fan-out to a whole Space or site sends nothing.
+	 *
+	 * @param int $author_id Author.
+	 * @return bool
+	 */
+	private function author_hidden( int $author_id ): bool {
+		return buddynext_service( 'privacy' )->is_hidden_from( $author_id, 0 );
 	}
 }

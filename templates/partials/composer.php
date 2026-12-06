@@ -217,7 +217,7 @@ if ( $composer_article_summary['pending'] > 0 ) {
 			data-mode="post"
 			data-wp-bind--aria-selected="state.isPostMode"
 			data-wp-bind--tabindex="state.postTabIndex"
-			data-wp-on--click="actions.selectMode"><?php esc_html_e( 'Post', 'buddynext' ); ?></button>
+			data-wp-on--click="actions.selectMode"><?php echo esc_html_x( 'Post', 'composer mode tab', 'buddynext' ); ?></button>
 		<button type="button" role="tab" class="bn-composer-switch__tab"
 			id="<?php echo esc_attr( $composer_switch_id ); ?>-article-tab"
 			aria-controls="<?php echo esc_attr( $composer_switch_id ); ?>-article"
@@ -229,7 +229,7 @@ if ( $composer_article_summary['pending'] > 0 ) {
 			data-wp-on--click="actions.selectMode"><?php esc_html_e( 'Article', 'buddynext' ); ?></button>
 	</div>
 	<?php // My drafts, My articles and Pending sit beside the tabs (seen only with the Article tab, their space kept on Post), so the panel below stays one row tall. ?>
-	<ul class="bn-composer-switch__links" hidden data-wp-bind--hidden="state.isPostMode">
+	<ul class="bn-composer-switch__links" hidden data-wp-bind--hidden="!state.isArticleMode">
 		<?php foreach ( $composer_links as $composer_link ) : ?>
 			<?php if ( '' !== (string) ( $composer_article_provider[ $composer_link[0] ] ?? '' ) ) : ?>
 				<li>
@@ -261,6 +261,7 @@ if ( $composer_article_summary['pending'] > 0 ) {
 				'restUrl'               => rest_url( 'buddynext/v1' ),
 				'restNonce'             => $composer_nonce,
 				'spaceId'               => $composer_space,
+				'draftContext'          => $composer_space ? 'space' : ( ! empty( $article_tab ) ? 'home' : 'profile' ),
 				'composerOpen'          => true,
 				'composerType'          => 'text',
 				'privacy'               => $default_privacy,
@@ -283,6 +284,14 @@ if ( $composer_article_summary['pending'] > 0 ) {
 				'canGate'               => $composer_can_gate,
 				'membersOnly'           => false,
 				'announcementExpiresAt' => '',
+				'pollRows'              => 2,
+				'pollFilled'            => 0,
+				'pollDuration'          => '3d',
+				'pollEndUtc'            => '',
+				'pollError'             => '',
+				'conflictTarget'        => '',
+				'tzName'                => wp_timezone()->getName(),
+				'defaultPlaceholder'    => (string) $args['placeholder'],
 				'draftStatus'           => '',
 				'hasDraft'              => false,
 				'linkPreviewEnabled'    => (bool) get_option( 'buddynext_enable_link_preview', true ),
@@ -329,21 +338,21 @@ if ( $composer_article_summary['pending'] > 0 ) {
 		<div class="bn-composer__error"
 			role="alert"
 			hidden
-			data-wp-bind--hidden="state.hasNoError">
+			data-wp-bind--hidden="!state.errorMessage">
 			<span class="bn-composer__error-text" data-wp-text="state.errorMessage"></span>
 			<button class="bn-composer__error-retry"
 				type="button"
 				hidden
-				data-wp-bind--hidden="state.retryHidden"
+				data-wp-bind--hidden="!state.canRetry"
 				data-wp-on--click="actions.submit"><?php esc_html_e( 'Retry', 'buddynext' ); ?></button>
 			<button class="bn-composer__error-retry"
 				type="button"
 				hidden
-				data-wp-bind--hidden="state.resendVerifyHidden"
+				data-wp-bind--hidden="!state.canResendVerify"
 				data-wp-on--click="actions.resendVerification"><?php esc_html_e( 'Resend verification email', 'buddynext' ); ?></button>
 			<a class="bn-composer__error-retry"
 				hidden
-				data-wp-bind--hidden="state.appealHidden"
+				data-wp-bind--hidden="!state.appealUrl"
 				data-wp-bind--href="state.appealUrl"><?php esc_html_e( 'Review your account status', 'buddynext' ); ?></a>
 		</div>
 
@@ -352,6 +361,7 @@ if ( $composer_article_summary['pending'] > 0 ) {
 		<textarea class="bn-composer__prompt"
 			rows="2"
 			placeholder="<?php echo esc_attr( (string) $args['placeholder'] ); ?>"
+			data-wp-bind--placeholder="state.promptPlaceholder"
 			data-wp-on--input="actions.onInput"
 			data-wp-bind--disabled="state.submitting"
 			aria-label="<?php esc_attr_e( 'Post content', 'buddynext' ); ?>"></textarea>
@@ -377,7 +387,7 @@ if ( $composer_article_summary['pending'] > 0 ) {
 				data-wp-bind--hidden="!state.hasDocument">
 				<span class="bn-composer__doc-chip-icon" aria-hidden="true"><?php buddynext_icon( 'file-text' ); ?></span>
 				<span class="bn-composer__doc-chip-name" data-wp-text="state.documentName"></span>
-				<span class="bn-composer__doc-chip-spinner" data-wp-bind--hidden="!state.documentUploading" aria-hidden="true"></span>
+				<span class="bn-composer__doc-chip-spinner" hidden data-wp-bind--hidden="!state.documentUploading" aria-hidden="true"></span>
 				<button
 					class="bn-composer__doc-chip-remove"
 					type="button"
@@ -441,119 +451,188 @@ if ( $composer_article_summary['pending'] > 0 ) {
 		</div>
 		<?php endif; ?>
 
+		<?php if ( buddynext_feature_enabled( 'polls' ) ) : ?>
 		<div class="bn-composer__poll-options"
 			hidden
-			data-wp-bind--hidden="state.isNotPoll">
+			data-wp-bind--hidden="!state.isPoll"
+			role="group"
+			aria-labelledby="bn-composer-poll-title">
 			<div class="bn-composer__poll-head">
-				<p class="bn-composer__poll-question"><?php esc_html_e( 'Poll options (min 2)', 'buddynext' ); ?></p>
+				<p class="bn-composer__poll-question" id="bn-composer-poll-title">
+					<span aria-hidden="true"><?php buddynext_icon( 'bar-chart-2' ); ?></span>
+					<?php esc_html_e( 'Poll', 'buddynext' ); ?>
+				</p>
 				<button type="button"
-					class="bn-modal__close"
+					class="bn-modal__close bn-composer__poll-remove"
 					data-wp-on--click="actions.togglePoll"
-					aria-label="<?php esc_attr_e( 'Cancel poll', 'buddynext' ); ?>"
-					title="<?php esc_attr_e( 'Cancel poll', 'buddynext' ); ?>">
+					aria-label="<?php esc_attr_e( 'Remove poll', 'buddynext' ); ?>"
+					title="<?php esc_attr_e( 'Remove poll', 'buddynext' ); ?>">
 					<?php buddynext_icon( 'x' ); ?>
 				</button>
 			</div>
-			<input type="text" class="bn-composer__poll-option"
-				placeholder="<?php esc_attr_e( 'Option 1', 'buddynext' ); ?>"
-				aria-label="<?php esc_attr_e( 'Poll option 1', 'buddynext' ); ?>">
-			<input type="text" class="bn-composer__poll-option"
-				placeholder="<?php esc_attr_e( 'Option 2', 'buddynext' ); ?>"
-				aria-label="<?php esc_attr_e( 'Poll option 2', 'buddynext' ); ?>">
-			<input type="text" class="bn-composer__poll-option"
-				placeholder="<?php esc_attr_e( 'Option 3 (optional)', 'buddynext' ); ?>"
-				aria-label="<?php esc_attr_e( 'Poll option 3', 'buddynext' ); ?>">
-			<input type="text" class="bn-composer__poll-option"
-				placeholder="<?php esc_attr_e( 'Option 4 (optional)', 'buddynext' ); ?>"
-				aria-label="<?php esc_attr_e( 'Poll option 4', 'buddynext' ); ?>">
-			<input type="text" class="bn-composer__poll-option"
-				placeholder="<?php esc_attr_e( 'Option 5 (optional)', 'buddynext' ); ?>"
-				aria-label="<?php esc_attr_e( 'Poll option 5', 'buddynext' ); ?>">
-			<label class="bn-composer__poll-end-label" for="bn-composer-poll-end">
-				<?php esc_html_e( 'Poll ends (optional)', 'buddynext' ); ?>
-			</label>
-			<input type="datetime-local"
-				id="bn-composer-poll-end"
-				class="bn-input bn-composer__poll-end-input"
-				aria-label="<?php esc_attr_e( 'Poll end date and time', 'buddynext' ); ?>">
+			<?php for ( $bn_row = 1; $bn_row <= 5; $bn_row++ ) : ?>
+			<div class="bn-composer__poll-row"
+				data-row="<?php echo (int) $bn_row; ?>"
+				<?php echo $bn_row > 2 ? 'hidden' : ''; ?>
+				<?php echo $bn_row > 2 ? 'data-wp-bind--hidden="!state.pollRow' . (int) $bn_row . 'Shown"' : ''; ?>>
+				<input type="text" class="bn-composer__poll-option"
+					maxlength="120"
+					placeholder="<?php /* translators: %d: option number */ echo esc_attr( sprintf( __( 'Option %d', 'buddynext' ), $bn_row ) ); ?>"
+					aria-label="<?php /* translators: %d: option number */ echo esc_attr( sprintf( __( 'Poll option %d', 'buddynext' ), $bn_row ) ); ?>"
+					data-wp-on--input="actions.onPollOption"
+					data-wp-on--blur="actions.checkPollOptions">
+				<?php if ( $bn_row > 2 ) : ?>
+				<button type="button"
+					class="bn-modal__close bn-composer__poll-row-remove"
+					data-wp-on--click="actions.removePollOption"
+					aria-label="<?php /* translators: %d: option number */ echo esc_attr( sprintf( __( 'Remove option %d', 'buddynext' ), $bn_row ) ); ?>"
+					title="<?php esc_attr_e( 'Remove option', 'buddynext' ); ?>">
+					<?php buddynext_icon( 'x' ); ?>
+				</button>
+				<?php endif; ?>
+			</div>
+			<?php endfor; ?>
+			<p class="bn-composer__poll-error" role="alert" hidden
+				data-wp-bind--hidden="!state.pollError"
+				data-wp-text="state.pollError"></p>
+			<button type="button"
+				class="bn-composer__poll-add"
+				data-wp-on--click="actions.addPollOption"
+				data-wp-bind--hidden="state.pollFull">
+				<span aria-hidden="true"><?php buddynext_icon( 'plus' ); ?></span>
+				<span data-wp-text="state.pollAddLabel"><?php esc_html_e( 'Add option', 'buddynext' ); ?></span>
+			</button>
+			<div class="bn-composer__poll-duration" role="group" aria-labelledby="bn-composer-poll-ends">
+				<b class="bn-composer__poll-duration-label" id="bn-composer-poll-ends"><?php esc_html_e( 'Ends in', 'buddynext' ); ?></b>
+				<?php
+				$bn_durations = array(
+					'none'   => __( 'No end', 'buddynext' ),
+					'1d'     => __( '1 day', 'buddynext' ),
+					'3d'     => __( '3 days', 'buddynext' ),
+					'1w'     => __( '1 week', 'buddynext' ),
+					'custom' => __( 'Pick date', 'buddynext' ),
+				);
+				foreach ( $bn_durations as $bn_key => $bn_label ) :
+					?>
+				<button type="button"
+					class="bn-composer__poll-chip"
+					data-duration="<?php echo esc_attr( $bn_key ); ?>"
+					aria-pressed="<?php echo '3d' === $bn_key ? 'true' : 'false'; ?>"
+					data-wp-bind--aria-pressed="state.pollChip_<?php echo esc_attr( $bn_key ); ?>"
+					data-wp-on--click="actions.setPollDuration"><?php echo esc_html( $bn_label ); ?></button>
+				<?php endforeach; ?>
+				<input type="datetime-local"
+					id="bn-composer-poll-end"
+					class="bn-input bn-composer__poll-end-input"
+					hidden
+					data-wp-bind--hidden="!state.pollCustom"
+					data-wp-on--input="actions.onPollEnd"
+					aria-label="<?php esc_attr_e( 'Poll end date and time', 'buddynext' ); ?>">
+				<p class="bn-composer__poll-end-words" data-wp-text="state.pollEndWords"></p>
+			</div>
 		</div>
+		<?php endif; ?>
 
 		<?php if ( $composer_can_schedule ) : ?>
 		<div class="bn-composer__schedule"
 			hidden
-			data-wp-bind--hidden="state.isNotScheduled">
-			<label class="bn-composer__schedule-label" for="bn-composer-schedule-at">
-				<?php buddynext_icon( 'clock' ); ?>
-				<span>
-					<?php
-					// Name the zone. The control is read as SITE time (WP's timezone setting) —
-					// the same zone the post card renders with wp_date() — so an author in a
-					// different zone is not left guessing whose clock the digits belong to.
-					printf(
-						/* translators: %s: the site's timezone, e.g. "Asia/Kolkata" or "+00:00". */
-						esc_html__( 'Publish at (%s)', 'buddynext' ),
-						esc_html( wp_timezone()->getName() )
-					);
-					?>
-				</span>
-			</label>
+			role="group"
+			aria-labelledby="bn-composer-schedule-title"
+			data-wp-bind--hidden="!state.isScheduled">
+			<div class="bn-composer__poll-head">
+				<p class="bn-composer__poll-question" id="bn-composer-schedule-title">
+					<span aria-hidden="true"><?php buddynext_icon( 'clock' ); ?></span>
+					<?php esc_html_e( 'Schedule', 'buddynext' ); ?>
+				</p>
+				<button type="button"
+					class="bn-modal__close bn-composer__schedule-clear"
+					data-wp-on--click="actions.toggleSchedule"
+					aria-label="<?php esc_attr_e( 'Cancel scheduling', 'buddynext' ); ?>"
+					title="<?php esc_attr_e( 'Cancel scheduling', 'buddynext' ); ?>">
+					<?php buddynext_icon( 'x' ); ?>
+				</button>
+			</div>
+			<label class="bn-composer__schedule-label" for="bn-composer-schedule-at"><?php esc_html_e( 'Publish on', 'buddynext' ); ?></label>
 			<input
 				type="datetime-local"
 				id="bn-composer-schedule-at"
 				class="bn-composer__schedule-input"
 				data-wp-on--input="actions.setScheduledAt"
+				data-wp-bind--aria-invalid="state.scheduleInvalid"
 				aria-label="<?php esc_attr_e( 'Publish date and time', 'buddynext' ); ?>">
-			<button
-				type="button"
-				class="bn-composer__schedule-clear"
-				data-wp-on--click="actions.toggleSchedule"
-				aria-label="<?php esc_attr_e( 'Cancel scheduling', 'buddynext' ); ?>"
-				title="<?php esc_attr_e( 'Cancel scheduling', 'buddynext' ); ?>">
-				<?php buddynext_icon( 'x' ); ?>
-			</button>
+			<p class="bn-composer__poll-error" role="alert" hidden
+				data-wp-bind--hidden="!state.scheduleError"
+				data-wp-text="state.scheduleError"></p>
+			<p class="bn-composer__panel-note">
+				<?php
+				/* translators: %s: the site's timezone name, e.g. "Asia/Kolkata". */
+				printf( esc_html__( 'Times are site time (%s).', 'buddynext' ), esc_html( wp_timezone()->getName() ) );
+				?>
+			</p>
 		</div>
 		<?php endif; ?>
 
 		<?php if ( $composer_can_announce ) : ?>
-		<div class="bn-composer__schedule"
+		<div class="bn-composer__schedule bn-composer__announce"
 			hidden
-			data-wp-bind--hidden="state.isNotAnnouncement">
-			<label class="bn-composer__schedule-label" for="bn-composer-announce-expiry">
-				<?php buddynext_icon( 'megaphone' ); ?>
-				<span>
-					<?php
-					// Same zone disclosure as the Publish-at field above: both inputs run through the
-					// store's toUtcSqlDatetime(), which reads the digits as SITE time and never consults
-					// the browser's zone. This field used to omit that, so identical behaviour was
-					// disclosed on one control and hidden on the other.
-					//
-					// The panel only renders once Announcement is toggled on, and the megaphone sits
-					// inside this very label, so re-stating "Announcement" bought nothing while making
-					// the label wider than the row it lives in.
-					printf(
-						/* translators: %s: the site's timezone, e.g. "Asia/Kolkata" or "+00:00". */
-						esc_html__( 'Auto-expire at (%s), optional', 'buddynext' ),
-						esc_html( wp_timezone()->getName() )
-					);
-					?>
-				</span>
-			</label>
+			role="group"
+			aria-labelledby="bn-composer-announce-title"
+			data-wp-bind--hidden="!state.isAnnouncement">
+			<div class="bn-composer__poll-head">
+				<p class="bn-composer__poll-question" id="bn-composer-announce-title">
+					<span aria-hidden="true"><?php buddynext_icon( 'megaphone' ); ?></span>
+					<?php esc_html_e( 'Announcement', 'buddynext' ); ?>
+				</p>
+				<button type="button"
+					class="bn-modal__close bn-composer__schedule-clear"
+					data-wp-on--click="actions.toggleAnnouncement"
+					aria-label="<?php esc_attr_e( 'Cancel announcement', 'buddynext' ); ?>"
+					title="<?php esc_attr_e( 'Cancel announcement', 'buddynext' ); ?>">
+					<?php buddynext_icon( 'x' ); ?>
+				</button>
+			</div>
+			<label class="bn-composer__schedule-label" for="bn-composer-announce-expiry"><?php esc_html_e( 'Stop showing on (optional)', 'buddynext' ); ?></label>
 			<input
 				type="datetime-local"
 				id="bn-composer-announce-expiry"
 				class="bn-composer__schedule-input"
 				data-wp-on--input="actions.setAnnouncementExpiry"
+				data-wp-bind--aria-invalid="state.announceInvalid"
 				aria-label="<?php esc_attr_e( 'Announcement expiry date and time', 'buddynext' ); ?>">
-			<button
-				type="button"
-				class="bn-composer__schedule-clear"
-				data-wp-on--click="actions.toggleAnnouncement"
-				aria-label="<?php esc_attr_e( 'Cancel announcement', 'buddynext' ); ?>"
-				title="<?php esc_attr_e( 'Cancel announcement', 'buddynext' ); ?>">
-				<?php buddynext_icon( 'x' ); ?>
-			</button>
+			<p class="bn-composer__poll-error" role="alert" hidden
+				data-wp-bind--hidden="!state.announceError"
+				data-wp-text="state.announceError"></p>
+			<p class="bn-composer__panel-note">
+				<?php
+				/* translators: %s: the site's timezone name, e.g. "Asia/Kolkata". */
+				printf( esc_html__( 'Pinned to the top of the feed until then. Times are site time (%s).', 'buddynext' ), esc_html( wp_timezone()->getName() ) );
+				?>
+			</p>
 		</div>
 		<?php endif; ?>
+
+		<div class="bn-composer__conflict" role="alert" hidden data-wp-bind--hidden="!state.conflictText">
+			<p class="bn-composer__conflict-text" data-wp-text="state.conflictText"></p>
+			<div class="bn-composer__conflict-actions">
+				<button type="button" class="bn-btn" data-variant="secondary" data-size="sm"
+					data-wp-on--click="actions.dismissConflict" data-wp-text="state.conflictKeep"></button>
+				<button type="button" class="bn-btn" data-variant="primary" data-size="sm"
+					data-wp-on--click="actions.confirmConflict" data-wp-text="state.conflictSwitch"></button>
+			</div>
+		</div>
+
+		<?php
+		/**
+		 * Composer panel injection point: a boxed panel under the text and above the tool row,
+		 * for an add-on tool whose button came in through `buddynext_composer_tools` (Pro's Help
+		 * me write). Print markup that is rendered hidden and revealed by the add-on's own script.
+		 *
+		 * @since 1.3.1
+		 *
+		 * @param array $args Composer arguments (user_id, space_id, has_pro ...).
+		 */
+		do_action( 'buddynext_composer_panels', $args );
+		?>
 
 		<div class="bn-composer__tools">
 
@@ -679,9 +758,13 @@ if ( $composer_article_summary['pending'] > 0 ) {
 					aria-controls="<?php echo esc_attr( $bn_composer_more_id ); ?>"
 					data-wp-bind--aria-expanded="state.moreOpen"
 					data-wp-on--click="actions.toggleMore"
+					data-wp-bind--aria-label="state.moreLabel"
+					data-wp-bind--title="state.moreLabel"
+					data-wp-class--has-active="state.moreActive"
 					aria-label="<?php esc_attr_e( 'More tools', 'buddynext' ); ?>"
 					title="<?php esc_attr_e( 'More tools', 'buddynext' ); ?>">
 					<?php buddynext_icon( 'more-horizontal' ); ?>
+					<span class="bn-composer__more-dot" aria-hidden="true"></span>
 				</button>
 				<div class="bn-composer__more-tools"
 					id="<?php echo esc_attr( $bn_composer_more_id ); ?>"
@@ -790,7 +873,7 @@ if ( $composer_article_summary['pending'] > 0 ) {
 			<?php endif; ?>
 
 			<div class="bn-composer__draft"
-				data-wp-bind--hidden="state.draftStatusHidden"
+				data-wp-bind--hidden="!state.draftStatus"
 				role="status"
 				aria-live="polite"
 				hidden>
@@ -799,7 +882,7 @@ if ( $composer_article_summary['pending'] > 0 ) {
 					class="bn-composer__draft-discard"
 					type="button"
 					data-wp-on--click="actions.discardDraft"
-					data-wp-bind--hidden="state.draftDiscardHidden"
+					data-wp-bind--hidden="!state.hasDraft"
 					aria-label="<?php esc_attr_e( 'Discard draft', 'buddynext' ); ?>"
 					title="<?php esc_attr_e( 'Discard draft', 'buddynext' ); ?>"
 					hidden>
@@ -813,9 +896,9 @@ if ( $composer_article_summary['pending'] > 0 ) {
 				data-variant="primary"
 				data-size="sm"
 				data-wp-on--click="actions.submit"
-				data-wp-bind--disabled="state.submitting">
+				data-wp-bind--disabled="state.submitDisabled">
 				<span class="bn-composer__submit-label"
-					data-wp-text="state.submitLabel"><?php esc_html_e( 'Post', 'buddynext' ); ?></span>
+					data-wp-text="state.submitLabel"><?php echo esc_html_x( 'Post', 'verb: publish button', 'buddynext' ); ?></span>
 			</button>
 
 			</div><!-- .bn-composer__submit-row -->
@@ -831,7 +914,7 @@ if ( $composer_article_summary['pending'] > 0 ) {
 		id="<?php echo esc_attr( $composer_switch_id ); ?>-article"
 		aria-labelledby="<?php echo esc_attr( $composer_switch_id ); ?>-article-tab"
 		hidden
-		data-wp-bind--hidden="state.isPostMode">
+		data-wp-bind--hidden="!state.isArticleMode">
 		<?php
 		buddynext_get_template(
 			'partials/composer-article.php',

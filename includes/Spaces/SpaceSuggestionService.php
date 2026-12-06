@@ -244,10 +244,11 @@ final class SpaceSuggestionService {
 
 		if ( ! empty( $mine ) ) {
 			global $wpdb;
-			$in = implode( ',', array_map( 'absint', $mine ) );
-			// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- ids are absint-cast; result is cached by the caller.
-			$cats = (array) $wpdb->get_col( "SELECT DISTINCT category_id FROM {$wpdb->prefix}bn_spaces WHERE id IN ({$in}) AND category_id IS NOT NULL" );
-			// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			$mine = array_map( 'absint', $mine );
+			$in   = implode( ',', array_fill( 0, count( $mine ), '%d' ) );
+			// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- $in is a %d placeholder list bound through prepare(); result is cached by the caller.
+			$cats = (array) $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT category_id FROM {$wpdb->prefix}bn_spaces WHERE id IN ({$in}) AND category_id IS NOT NULL", $mine ) );
+			// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
 		}
 
 		$picks = ( new \BuddyNext\Onboarding\OnboardingService() )->get_interest_ids( $user_id );

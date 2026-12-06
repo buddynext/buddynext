@@ -2,7 +2,7 @@
 
 Broadcast email is a Pro feature that lets you send a one-off email campaign to your members. You write a campaign once - name, subject, and body - pick which members should receive it, send yourself a test, then dispatch it to everyone in the segment. Members can unsubscribe from your broadcasts at any time and manage their email preferences.
 
-![The Campaigns Broadcasts admin tab where you compose a broadcast email campaign and segment](../images/admin-broadcasts.webp)
+![The Messaging > Broadcasts admin tab where you compose a broadcast email campaign and segment](../images/admin-broadcasts.webp)
 
 ## Why use it
 
@@ -40,12 +40,12 @@ When a member has opted out, they are skipped when a campaign is dispatched, so 
 
 ## Setting it up (for owners)
 
-Broadcasts live in the BuddyNext admin under **Campaigns > Broadcasts** (the Campaigns section also holds Drip sequences). Broadcast email also has its own switch in the Features catalogue, **Email broadcasts**, which is on by default. All campaign actions require administrator access (manage options).
+Broadcasts live in the BuddyNext admin under **Messaging > Broadcasts** (Drip Sequences and Scheduled Posts sit beside it). Broadcast email also has its own switch in the Features catalogue, **Email broadcasts**, which is on by default. All campaign actions require administrator access (manage options).
 
 
 ### Creating a campaign
 
-Open **Campaigns > Broadcasts**. The page lists your campaigns (Name, Subject, Status, Created, Actions) and has a **New campaign** form below:
+Open **Messaging > Broadcasts**. The page lists your campaigns (Name, Subject, Status, Created, Actions) and has a **New campaign** form below:
 
 1. **Campaign name** - an internal name so you can find the campaign in your list. Members never see it.
 2. **Compose** - the subject line and the message body. The composer accepts HTML for headings, links, and formatting. Merge tags you can use are `{{first_name}}`, `{{user_name}}`, `{{user_email}}`, `{{site_name}}`, `{{site_url}}`, `{{login_url}}`, `{{unsubscribe_url}}` and `{{current_year}}`.
@@ -82,7 +82,7 @@ Drafts and scheduled campaigns have an **Edit** button and a **Schedule** or **R
 
 ### Cancelling or deleting
 
-A scheduled or sending campaign has a **Cancel** button. It clears the queued recipients and resets the campaign to a draft. **Delete** removes a campaign and its recipient records for good, after a confirmation.
+A scheduled or sending campaign has a **Cancel** button. It stops the send at every stage and resets the campaign to a draft. People who already received the email are kept on record and skipped if you send the campaign again. **Delete** removes a campaign and its recipient records for good, after a confirmation.
 
 ### Viewing recipients
 

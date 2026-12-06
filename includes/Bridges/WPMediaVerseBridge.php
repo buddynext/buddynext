@@ -409,6 +409,9 @@ class WPMediaVerseBridge {
 		add_action( 'delete_comment', array( $this, 'withdraw_lightbox_comment' ) );
 		add_action( 'trashed_comment', array( $this, 'withdraw_lightbox_comment' ) );
 		add_action( 'spammed_comment', array( $this, 'withdraw_lightbox_comment' ) );
+		// ...and bring it back when an admin restores it (BlogCommentSync does the same for blog comments).
+		add_action( 'untrashed_comment', array( $this, 'restore_lightbox_comment' ) );
+		add_action( 'unspammed_comment', array( $this, 'restore_lightbox_comment' ) );
 		add_filter( 'buddynext_notification_should_send', array( $this, 'mute_mirror_notifications' ) );
 		// Media notifications open the post the media is in, or the media page.
 		add_filter( 'buddynext_media_notification_url', array( $this, 'media_notification_url' ), 10, 2 );
@@ -420,6 +423,8 @@ class WPMediaVerseBridge {
 		// via the same WPMediaVerse path and then creates its OWN feed post — is
 		// never duplicated.
 		add_action( 'mvs_media_uploaded', array( $this, 'on_media_uploaded' ), 10, 4 );
+		// A public album is one card of its own (and its photos are not posted one by one).
+		( new MediaVerseAlbumCards() )->register();
 		add_action( 'buddynext_feed_home_before', array( $this, 'render_stories_bar' ) );
 		add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_stories_bar_module' ) );
 
@@ -432,6 +437,8 @@ class WPMediaVerseBridge {
 		// photo branch upstream and never reached the seam at all.
 		add_filter( 'buddynext_render_post_body_media', array( $this, 'render_feed_card' ), 10, 2 );
 		add_filter( 'buddynext_integration_card_preview', array( $this, 'explore_card_preview' ), 10, 2 );
+		add_filter( 'buddynext_card_live', array( $this, 'live_media_cards' ), 10, 4 );
+		add_filter( 'rest_request_after_callbacks', array( $this, 'stage_chat_poster' ), 10, 3 );
 		// Card label + icon, read by the feed card and the Explore card alike.
 		add_filter(
 			'buddynext_integration_card_types',
@@ -451,6 +458,7 @@ class WPMediaVerseBridge {
 		add_action( 'buddynext_post_created', array( $this, 'on_post_privacy_changed' ), 10, 1 );
 		add_action( 'buddynext_post_updated', array( $this, 'on_post_privacy_changed' ), 10, 1 );
 		add_action( 'buddynext_mvs_media_activity', array( $this, 'publish_media_activity' ), 10, 3 );
+		add_action( 'buddynext_mvs_group_activity', array( $this, 'publish_group_activity' ), 10, 2 );
 		add_filter( 'mvs_story_keep_item', array( $this, 'keep_story_item_in_post' ), 10, 2 );
 
 		// Withdraw the media feed card when its source is deleted, so the feed
@@ -548,11 +556,19 @@ class WPMediaVerseBridge {
 			return;
 		}
 
-		$args = array( $media_id, $user_id, (string) $media_type );
+		$args  = array( $media_id, $user_id, (string) $media_type );
+		$hook  = 'buddynext_mvs_media_activity';
+		$group = $this->photo_group_key( $media_id, (string) $media_type );
+		if ( '' !== $group ) {
+			// One job per gallery: the job reads every public sibling when it runs, so
+			// a 30-photo upload is one post and not 30.
+			$hook = 'buddynext_mvs_group_activity';
+			$args = array( $group, $user_id );
+		}
 
-		if ( function_exists( 'as_schedule_single_action' ) && function_exists( 'as_next_scheduled_action' ) ) {
-			if ( ! as_next_scheduled_action( 'buddynext_mvs_media_activity', $args, 'buddynext' ) ) {
-				as_schedule_single_action( time() + 120, 'buddynext_mvs_media_activity', $args, 'buddynext' );
+		if ( function_exists( 'as_schedule_single_action' ) ) {
+			if ( false === \BuddyNext\Core\CronScheduler::next_run( $hook, $args ) ) {
+				as_schedule_single_action( time() + 120, $hook, $args, 'buddynext' );
 			}
 			return;
 		}
@@ -560,6 +576,119 @@ class WPMediaVerseBridge {
 		// No Action Scheduler (rare): publish inline, accepting the small
 		// composer-duplicate risk over losing the activity entirely.
 		$this->publish_media_activity( $media_id, $user_id, (string) $media_type );
+	}
+
+	/**
+	 * The gallery key of a photo upload, or '' when it is a single photo, a video or audio.
+	 *
+	 * @param int    $media_id   Media id.
+	 * @param string $media_type Resolved media type.
+	 * @return string
+	 */
+	private function photo_group_key( int $media_id, string $media_type ): string {
+		$repo = MediaClient::repo();
+		if ( ! in_array( $media_type, array( 'photo', 'image' ), true ) || ! is_object( $repo ) || ! method_exists( $repo, 'get' ) ) {
+			return '';
+		}
+		return (string) $repo->get( $media_id, 'media_group' );
+	}
+
+	/**
+	 * Publish one photo post for a gallery upload, or add a late file to the post it already has.
+	 *
+	 * Only public files by this member are included, in the gallery's own order.
+	 * A file a sibling's post already carries is not added twice, so two jobs for
+	 * the same gallery make one post. Past the per-post file cap the extra files stay in
+	 * the member's library and no second post is made.
+	 *
+	 * @param string $group   MediaVerse gallery key.
+	 * @param int    $user_id Uploader.
+	 * @return void
+	 */
+	public function publish_group_activity( $group, $user_id ): void {
+		$group   = (string) $group;
+		$user_id = (int) $user_id;
+		$repo    = MediaClient::repo();
+		if ( '' === $group || $user_id <= 0 || ! buddynext_integration_enabled( 'media', 'feed' )
+			|| ! is_object( $repo ) || ! method_exists( $repo, 'get_group_media_ids' ) ) {
+			return;
+		}
+
+		// One run per gallery at a time: two jobs for the same gallery both read "no post yet"
+		// and each made one. The second waits, then finds the first's post and joins it.
+		global $wpdb;
+		$lock = substr( 'bn_mvs_group_' . $wpdb->prefix . md5( $group ), 0, 64 );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$held = 1 === (int) $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, 10)', $lock ) );
+		try {
+			$this->publish_group_locked( $repo, $group, $user_id );
+		} finally {
+			if ( $held ) {
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+				$wpdb->get_var( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $lock ) );
+			}
+		}
+	}
+
+	/**
+	 * The read-then-create of publish_group_activity(), run under the gallery's lock.
+	 *
+	 * @param object $repo    MediaVerse media repository.
+	 * @param string $group   Gallery key.
+	 * @param int    $user_id Uploader.
+	 * @return void
+	 */
+	private function publish_group_locked( $repo, string $group, int $user_id ): void {
+		$posts   = new PostService();
+		$public  = array();
+		$post_id = 0;
+		$carried = array();
+		foreach ( array_map( 'intval', (array) $repo->get_group_media_ids( $group ) ) as $mid ) {
+			if ( (int) $repo->get_author( $mid ) !== $user_id || '1' === (string) $repo->get( $mid, 'is_story' ) || MediaVerseAlbumCards::photo_belongs_to_public_album( $mid ) ) {
+				continue;
+			}
+			$in_posts = $posts->ids_with_media( $mid, 'published', 'draft', 'pending', 'scheduled', 'under_review' );
+			if ( array() !== $in_posts ) {
+				$post_id = $post_id > 0 ? $post_id : (int) $in_posts[0];
+				continue;
+			}
+			if ( 'public' === (string) $repo->get( $mid, 'privacy' ) ) {
+				$public[] = $mid;
+			}
+		}
+		if ( array() === $public ) {
+			return;
+		}
+
+		$existing = $post_id > 0 ? $posts->get( $post_id ) : null;
+		if ( is_array( $existing ) && (int) $existing['user_id'] === $user_id && 'photo' === (string) $existing['type'] ) {
+			// A late upload joins the post the gallery already has. The edit window guards
+			// the member's own edits; this is the system finishing their upload.
+			$open = static fn() => 0;
+			add_filter( 'pre_option_buddynext_post_edit_window', $open );
+			$done = $posts->update( $post_id, $user_id, array( 'media_ids' => array_merge( (array) $existing['media_ids'], $public ) ) );
+			remove_filter( 'pre_option_buddynext_post_edit_window', $open );
+			$carried = true === $done ? $public : array();
+		} elseif ( $post_id <= 0 ) {
+			// A copy of an upload WPMediaVerse already recorded: flagged so reward
+			// listeners do not pay the same upload twice (card 10343975769).
+			$made    = IntegrationActivity::as_mirror(
+				static fn() => ( new PostService() )->create(
+					$user_id,
+					array(
+						'type'           => 'photo',
+						'content'        => '',
+						'media_ids'      => $public,
+						'uncapped_media' => true,
+					)
+				)
+			);
+			$carried = ! is_wp_error( $made ) && (int) $made > 0 ? $public : array();
+		}
+
+		foreach ( $carried as $mid ) {
+			$this->carry_comments_onto_card( $mid );
+		}
 	}
 
 	/**
@@ -749,6 +878,18 @@ class WPMediaVerseBridge {
 			return;
 		}
 
+		// A photo added through a public album is the album's card, not a post of its own.
+		if ( in_array( (string) $media_type, array( 'photo', 'image' ), true ) && MediaVerseAlbumCards::photo_belongs_to_public_album( $media_id ) ) {
+			return;
+		}
+
+		// A gallery upload is one post, however many files it has.
+		$group = $this->photo_group_key( $media_id, (string) $media_type );
+		if ( '' !== $group ) {
+			$this->publish_group_activity( $group, $user_id );
+			return;
+		}
+
 		// Already surfaced by a post (the composer, or an earlier run of this job).
 		if ( array() !== ( new PostService() )->ids_with_media( $media_id, 'published', 'draft', 'pending', 'scheduled', 'under_review' ) ) {
 			return;
@@ -862,25 +1003,21 @@ class WPMediaVerseBridge {
 
 		$args = is_array( $args ) ? $args : array();
 
+		// A video or audio clip the viewer may open plays right in the card.
+		$player = $this->player_card( $args );
+		if ( '' !== $player ) {
+			return $player;
+		}
+
 		$args = $this->hydrate_media_preview( $args );
 
 		// "Video", "Audio" or "Photo" with its own icon, rather than a bare "Media", read for this
 		// card's own item (the repository field is media_type).
 		$label = '';
 		$icon  = '';
-		$repo  = MediaClient::repo();
-		$id    = (int) ( $args['link_preview']['media_id'] ?? 0 );
-		if ( $id > 0 && is_object( $repo ) && method_exists( $repo, 'get' ) ) {
-			$kinds = array(
-				'video' => array( __( 'Video', 'buddynext' ), 'play' ),
-				'audio' => array( __( 'Audio', 'buddynext' ), 'music' ),
-				'image' => array( __( 'Photo', 'buddynext' ), 'image' ),
-				'photo' => array( __( 'Photo', 'buddynext' ), 'image' ),
-			);
-			$kind  = $kinds[ strtolower( (string) $repo->get( $id, 'media_type' ) ) ] ?? null;
-			if ( null !== $kind ) {
-				list( $label, $icon ) = $kind;
-			}
+		$kind  = $this->media_kind( (int) ( $args['link_preview']['media_id'] ?? 0 ) );
+		if ( null !== $kind ) {
+			list( $label, $icon ) = $kind;
 		}
 
 		return IntegrationActivity::render_bridge_card( $args, $icon, $label );
@@ -908,6 +1045,148 @@ class WPMediaVerseBridge {
 	 * @return array<string,mixed>
 	 */
 	/**
+	 * Give a chat video the poster the browser captured.
+	 *
+	 * MediaVerse's chat upload route has no poster field, so a video attached in a message had only the stand-in
+	 * poster. The composer posts the captured frame as `thumbnail`; once MediaVerse has stored the file, it goes
+	 * through the same MediaClient::apply_client_poster() the media route uses. Best-effort: a missing frame, a
+	 * failed upload or a poster the engine made itself changes nothing.
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param mixed            $response Route response.
+	 * @param array            $handler  Matched handler (unused).
+	 * @param \WP_REST_Request $request  Request.
+	 * @return mixed The response, unchanged.
+	 */
+	public function stage_chat_poster( $response, $handler, $request ) {
+		unset( $handler );
+		if ( ! $request instanceof \WP_REST_Request || 'POST' !== $request->get_method() || '/mvs/v1/messages/upload' !== $request->get_route() ) {
+			return $response;
+		}
+		$data     = $response instanceof \WP_REST_Response ? $response->get_data() : null;
+		$media_id = is_array( $data ) ? (int) ( $data['media_id'] ?? 0 ) : 0;
+		$thumb    = $request->get_file_params()['thumbnail'] ?? null;
+		if ( $media_id > 0 && is_array( $thumb ) && ! empty( $thumb['tmp_name'] ) && empty( $thumb['error'] ) ) {
+			MediaClient::apply_client_poster( $media_id, (string) $thumb['tmp_name'] );
+		}
+		return $response;
+	}
+
+	/**
+	 * Descriptors of the playable (video, audio) media cards on a page, for one viewer, in one prime.
+	 *
+	 * Answers `buddynext_card_live` for the `media` type. The engine's rows and meta are loaded for the
+	 * whole page in two queries (prefetch), then each card's descriptor reads from that cache, so a page
+	 * of fifty clips costs what a page of two does. A clip the viewer may not open gets no answer here,
+	 * and render_feed_card() gives it the compact, titleless card, so no file address is ever printed
+	 * for it. The answer also names the title, page and poster for the app and Explore.
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param array<int,array> $answers Earlier answers.
+	 * @param string           $type    Card type.
+	 * @param array<int,array> $cards   Post id => stored link meta.
+	 * @param int              $viewer  Viewer (0 = guest).
+	 * @return array<int,array>
+	 */
+	public function live_media_cards( $answers, $type = '', $cards = array(), $viewer = 0 ): array {
+		$answers = is_array( $answers ) ? $answers : array();
+		$repo    = MediaClient::repo();
+		if ( 'media' !== $type || ! is_array( $cards ) || ! is_object( $repo ) ) {
+			return $answers;
+		}
+
+		$ids = array();
+		foreach ( $cards as $post_id => $meta ) {
+			$media_id = (int) ( $meta['media_id'] ?? 0 );
+			if ( $media_id > 0 ) {
+				$ids[ (int) $post_id ] = $media_id;
+			}
+		}
+		if ( array() === $ids ) {
+			return $answers;
+		}
+		if ( method_exists( $repo, 'prefetch' ) ) {
+			$repo->prefetch( array_values( $ids ) );
+		}
+
+		foreach ( $ids as $post_id => $media_id ) {
+			$d = $this->playable_descriptor( $media_id, (int) $viewer );
+			if ( null === $d ) {
+				continue;
+			}
+			self::$players[ $post_id ] = $d;
+			$answer                    = array(
+				'title' => (string) $d['title'],
+				'url'   => (string) $d['permalink'],
+			);
+			if ( '' !== (string) $d['thumb'] && MediaClient::default_video_poster() !== (string) $d['thumb'] ) {
+				$answer['image'] = (string) $d['thumb'];
+			}
+			$length = \BuddyNext\Media\MediaRenderer::duration_label( (int) $d['duration'] );
+			if ( '' !== $length ) {
+				$answer['facts'] = array(
+					array(
+						'icon' => 'clock',
+						'text' => $length,
+					),
+				);
+			}
+			$answers[ $post_id ] = $answer;
+		}
+
+		return $answers;
+	}
+
+	/**
+	 * Descriptors by feed post id, filled by live_media_cards() for the page being rendered.
+	 *
+	 * @var array<int,array<string,mixed>>
+	 */
+	private static array $players = array();
+
+	/**
+	 * The descriptor of a video or audio clip this viewer may open, else null.
+	 *
+	 * @param int $media_id Media id.
+	 * @param int $viewer   Viewer (0 = guest).
+	 * @return array<string,mixed>|null
+	 */
+	private function playable_descriptor( int $media_id, int $viewer ): ?array {
+		$privacy = MediaClient::privacy();
+		if ( is_object( $privacy ) && method_exists( $privacy, 'can_view' ) && ! $privacy->can_view( $media_id, $viewer ) ) {
+			return null;
+		}
+		$d = \BuddyNext\Media\MediaUrlResolver::descriptor( $media_id );
+		return null !== $d && in_array( (string) $d['type'], array( 'video', 'audio' ), true ) && '' !== (string) $d['url'] ? $d : null;
+	}
+
+	/**
+	 * The playable card of a media post, or '' when it is not one for this viewer.
+	 *
+	 * Reads the page's prime; a card rendered alone (a single post, an embed) primes just itself.
+	 *
+	 * @param array<string,mixed> $args Post-body args.
+	 * @return string
+	 */
+	private function player_card( array $args ): string {
+		$post_id  = (int) ( $args['bn_post_id'] ?? 0 );
+		$media_id = (int) ( $args['link_preview']['media_id'] ?? 0 );
+		if ( $post_id <= 0 || $media_id <= 0 ) {
+			return '';
+		}
+		if ( ! isset( self::$players[ $post_id ] ) ) {
+			$this->live_media_cards( array(), 'media', array( $post_id => array( 'media_id' => $media_id ) ), get_current_user_id() );
+		}
+		$d = self::$players[ $post_id ] ?? null;
+		if ( null === $d || (int) $d['id'] !== $media_id ) {
+			return '';
+		}
+		return \BuddyNext\Media\MediaRenderer::feed_card( $d );
+	}
+
+	/**
 	 * Explore's media card: the same per-viewer title and cover as the feed card.
 	 *
 	 * @param array<string,mixed> $meta Stored link_meta.
@@ -920,7 +1199,33 @@ class WPMediaVerseBridge {
 			return $meta;
 		}
 
-		return (array) ( $this->hydrate_media_preview( array( 'link_preview' => $meta ) )['link_preview'] ?? $meta );
+		$meta = (array) ( $this->hydrate_media_preview( array( 'link_preview' => $meta ) )['link_preview'] ?? $meta );
+		$kind = $this->media_kind( (int) ( $meta['media_id'] ?? 0 ) );
+		if ( null !== $kind ) {
+			list( $meta['label'], $meta['icon'] ) = $kind;
+		}
+
+		return $meta;
+	}
+
+	/**
+	 * "Video", "Audio" or "Photo" with its own icon for a MediaVerse item, so a card never reads a bare "Media".
+	 *
+	 * @param int $media_id MediaVerse item id.
+	 * @return array{0:string,1:string}|null Label and icon, or null when the item is unknown.
+	 */
+	private function media_kind( int $media_id ): ?array {
+		$repo = MediaClient::repo();
+		if ( $media_id <= 0 || ! is_object( $repo ) || ! method_exists( $repo, 'get' ) ) {
+			return null;
+		}
+		$kinds = array(
+			'video' => array( __( 'Video', 'buddynext' ), 'play' ),
+			'audio' => array( __( 'Audio', 'buddynext' ), 'music' ),
+			'image' => array( __( 'Photo', 'buddynext' ), 'image' ),
+			'photo' => array( __( 'Photo', 'buddynext' ), 'image' ),
+		);
+		return $kinds[ strtolower( (string) $repo->get( $media_id, 'media_type' ) ) ] ?? null;
 	}
 
 	/**
@@ -979,9 +1284,7 @@ class WPMediaVerseBridge {
 				$link['facts'] = array(
 					array(
 						'icon' => 'clock',
-						'text' => $seconds >= 3600
-							? sprintf( '%d:%02d:%02d', intdiv( $seconds, 3600 ), intdiv( $seconds % 3600, 60 ), $seconds % 60 )
-							: sprintf( '%d:%02d', intdiv( $seconds, 60 ), $seconds % 60 ),
+						'text' => \BuddyNext\Media\MediaRenderer::duration_label( $seconds ),
 					),
 				);
 			}
@@ -1572,7 +1875,7 @@ class WPMediaVerseBridge {
 
 		$hook = MediaPrivacyRepairCommand::HOOK;
 		// Still waiting in the queue: nothing to add.
-		if ( function_exists( 'as_has_scheduled_action' ) && as_has_scheduled_action( $hook ) ) {
+		if ( \BuddyNext\Core\CronScheduler::is_scheduled( $hook ) ) {
 			return;
 		}
 		if ( wp_next_scheduled( $hook ) ) {
@@ -1753,12 +2056,15 @@ class WPMediaVerseBridge {
 		// Every item, whatever level it holds: "all members" is wider than
 		// followers too, not only "public". settle_level() says which ones are
 		// wider; a narrower one (private, a hand-picked audience) is never touched.
+		// Every status too: an item held for review is a draft until approval
+		// publishes it, and a trashed one can be restored, so skipping either
+		// let it reopen at its old level on a private account.
 		$batch = 200;
 		$rows  = (array) $repo->query(
 			array(
 				'author_id' => $author_id,
 				'privacy'   => 'any',
-				'status'    => 'publish',
+				'status'    => '',
 				'orderby'   => 'media_id',
 				'order'     => 'ASC',
 				'id_after'  => $after_id,
@@ -1850,9 +2156,7 @@ class WPMediaVerseBridge {
 	private static function queue_author_resync( int $author_id, int $before_id = 0, int $library_after = -1 ): void {
 		$args = array( $author_id, $before_id, $library_after );
 		if ( function_exists( 'as_enqueue_async_action' ) ) {
-			if ( ! function_exists( 'as_has_scheduled_action' ) || ! as_has_scheduled_action( self::RESYNC_AUTHOR_HOOK, $args, 'buddynext' ) ) {
-				as_enqueue_async_action( self::RESYNC_AUTHOR_HOOK, $args, 'buddynext' );
-			}
+			\BuddyNext\Core\CronScheduler::enqueue_once( self::RESYNC_AUTHOR_HOOK, $args );
 			return;
 		}
 
@@ -2256,7 +2560,8 @@ class WPMediaVerseBridge {
 				// contract is docs/architecture/core-contract.md in MediaVerse.
 				'min_version'    => '2.6.2',
 				// Tested against the 2.6.2 branch on 2026-10-11.
-				'tested_version' => '2.7.0', // Verified 2026-11-23 by QA (J36) on 1.3.0 with Jetonomy 2.1.0 on the same site (three-plugin pass).
+				// 2.7.1 (2026-12-04): every mvs_/wpmediaverse_ hook BN listens to fires the same at the tag, and every MediaVerse (and MediaVerse Pro 2.7.1) class method BN calls is still there. The unreleased 2.7.2 branch (2278bd6b) was checked the same way; raise this at its release.
+				'tested_version' => '2.7.1', // 2.7.0 verified 2026-11-23 by QA (J36) on 1.3.0 with Jetonomy 2.1.0 on the same site (three-plugin pass).
 				'has_nav'        => true,
 				'nav_label'      => __( 'Media', 'buddynext' ),
 				'has_feed'       => true,
@@ -2708,11 +3013,11 @@ class WPMediaVerseBridge {
 	}
 
 	/**
-	 * Refuse a blocked member the blocker's media.
+	 * Refuse a viewer an item whose author is hidden from them.
 	 *
-	 * Same single-item rule MediaVerse applies to its own blocks: the person who
-	 * was blocked loses the item, the blocker can still open a direct link.
-	 * MediaVerse has already let the author and moderators through.
+	 * The BuddyNext read rule (PrivacyService::is_hidden_from()): a block either
+	 * way, or the author's hide-posts suspension or shadow ban; guests get the
+	 * moderation half; the author and site staff always pass.
 	 *
 	 * @param bool  $refuses  What MediaVerse decided.
 	 * @param int   $media_id Item id.
@@ -2721,8 +3026,8 @@ class WPMediaVerseBridge {
 	 * @return bool
 	 */
 	public function bn_block_refuses_media( $refuses, $media_id, $user_id, $args = array() ): bool {
-		if ( $refuses || (int) $user_id <= 0 ) {
-			return (bool) $refuses;
+		if ( $refuses ) {
+			return true;
 		}
 
 		$author = isset( $args['author_id'] ) ? (int) $args['author_id'] : 0;
@@ -2731,22 +3036,21 @@ class WPMediaVerseBridge {
 			$author = is_object( $repo ) ? (int) $repo->get( (int) $media_id, 'post_author' ) : 0;
 		}
 
-		return $author > 0 && buddynext_service( 'blocks' )->has_blocked( $author, (int) $user_id );
+		return $author > 0 && buddynext_service( 'privacy' )->is_hidden_from( $author, (int) $user_id );
 	}
 
 	/**
-	 * Add the members BuddyNext blocks, either way, to MediaVerse's hidden list.
+	 * Add the members hidden from the viewer by BuddyNext (blocks either way, plus
+	 * the site's hide-posts and shadow-banned members; none for staff) to
+	 * MediaVerse's hidden list. Guests get the moderation set.
 	 *
 	 * @param int[] $ids     Ids MediaVerse already hides.
 	 * @param int   $user_id The viewer.
 	 * @return int[]
 	 */
 	public function bn_blocked_ids( $ids, $user_id ): array {
-		$ids = (array) $ids;
-
-		return (int) $user_id > 0
-			? array_values( array_unique( array_merge( $ids, buddynext_service( 'blocks' )->block_related_ids( (int) $user_id ) ) ) )
-			: $ids;
+		// shortcut: the whole hidden set goes into MediaVerse's NOT IN list; revisit if a site carries thousands of shadow bans.
+		return array_values( array_unique( array_merge( array_map( 'intval', (array) $ids ), buddynext_service( 'privacy' )->hidden_member_ids( (int) $user_id ) ) ) );
 	}
 
 	/**
@@ -2971,11 +3275,7 @@ class WPMediaVerseBridge {
 			return;
 		}
 
-		// Nothing from someone on either side of a block.
-		if ( buddynext_service( 'blocks' )->is_blocked( $owner_id, $user_id ) ) {
-			return;
-		}
-
+		// NotificationService::create() refuses a sender hidden from the owner (a block either way included).
 		// Once per person per item, for good: taking a favourite back and adding it
 		// again must not ping the owner again. The rule post reactions follow.
 		if ( \BuddyNext\Notifications\NotificationListener::reaction_already_notified( $owner_id, "mvs_fav_{$media_id}", $user_id ) ) {
@@ -3396,18 +3696,23 @@ class WPMediaVerseBridge {
 		if ( ! self::documents_available() ) {
 			return array();
 		}
-		// The config cannot change inside one request, but building it costs a full
-		// internal REST call (~10 queries) and the composer plus a file page ask
-		// for it 2-3 times. Memoise per viewer for the request.
+		// The config cannot change inside one request, and the composer plus a file
+		// page ask for it 2-3 times. Memoise per viewer for the request.
 		$uid = get_current_user_id();
 		if ( isset( self::$documents_config_memo[ $uid ] ) ) {
 			return self::$documents_config_memo[ $uid ];
 		}
-		$res = rest_do_request( new \WP_REST_Request( 'GET', '/mvs/v1/app/config' ) );
-		if ( $res->is_error() ) {
-			return array();
+		// MediaVerse publishes the `documents` block on its own `mvs_app_config`
+		// filter, so ask that filter alone: the same block MV builds for
+		// /mvs/v1/app/config, without dispatching the REST route and building the
+		// rest of the app config (auth, legal, branding), which cost ~15 queries
+		// a Home render for a slice nobody here reads.
+		$data = (array) apply_filters( 'mvs_app_config', array() );
+		if ( ! isset( $data['documents'] ) ) {
+			// An MV that publishes the block elsewhere: fall back to the full route.
+			$res  = rest_do_request( new \WP_REST_Request( 'GET', '/mvs/v1/app/config' ) );
+			$data = $res->is_error() ? array() : (array) $res->get_data();
 		}
-		$data                                = (array) $res->get_data();
 		self::$documents_config_memo[ $uid ] = isset( $data['documents'] ) && is_array( $data['documents'] ) ? $data['documents'] : array();
 		return self::$documents_config_memo[ $uid ];
 	}
@@ -4222,6 +4527,7 @@ class WPMediaVerseBridge {
 	 *
 	 * The copy keeps no id of its source, so it is found by what it was made
 	 * from: the photo, the author and the text, on a post showing that photo.
+	 * The text is matched in both stored forms (1.3.1 plain text, earlier wp_kses_post).
 	 *
 	 * @param int         $media_id   MediaVerse media id.
 	 * @param \WP_Comment $comment    The MediaVerse comment.
@@ -4234,11 +4540,12 @@ class WPMediaVerseBridge {
 		return (int) $wpdb->get_var(
 			$wpdb->prepare(
 				"SELECT id FROM {$wpdb->prefix}bn_comments
-				 WHERE object_type = 'post' AND user_id = %d AND content = %s AND media_id = %d AND is_deleted = 0
+				 WHERE object_type = 'post' AND user_id = %d AND content IN ( %s, %s ) AND media_id = %d AND is_deleted = 0
 				   AND ( %d = 0 OR object_id = %d )
 				 ORDER BY id DESC LIMIT 1",
 				(int) $comment->user_id,
-				wp_kses_post( $comment->comment_content ),
+				buddynext_incoming_member_text( (string) $comment->comment_content, 'html' ), // As 1.3.1 stores it.
+				wp_kses_post( $comment->comment_content ), // As 1.3.0 and earlier stored it.
 				$media_id,
 				$bn_post_id,
 				$bn_post_id
@@ -4253,8 +4560,7 @@ class WPMediaVerseBridge {
 	 *
 	 * Soft-deletes through CommentService (count, cache and hooks follow) as the
 	 * comment's own author, the same way the Jetonomy bridge withdraws replies.
-	 * ponytail: an untrash does not bring the copy back (delete() blanks the text
-	 * the copy is matched by); add a source-id column if restore is ever needed.
+	 * restore_lightbox_comment() brings it back on untrash or unspam.
 	 *
 	 * @param int|string $comment_id WordPress comment id.
 	 * @return void
@@ -4272,6 +4578,42 @@ class WPMediaVerseBridge {
 		$mirror = self::mirror_comment_id( $media_id, $comment );
 		if ( $mirror > 0 ) {
 			buddynext_service( 'comments' )->delete( $mirror, (int) $comment->user_id );
+		}
+	}
+
+	/**
+	 * Bring the BuddyNext copy back when a trashed or spammed lightbox comment is restored.
+	 *
+	 * A withdrawn copy has no text left to match by, so it is found by who wrote it, on which
+	 * photo, and when (a copy keeps the comment's own date), then restored with the comment's text.
+	 *
+	 * @param int|string $comment_id WordPress comment id.
+	 * @return void
+	 */
+	public function restore_lightbox_comment( $comment_id ): void {
+		if ( ! buddynext_is_community_site() || ! function_exists( 'buddynext_service' ) ) {
+			return;
+		}
+		$comment  = get_comment( (int) $comment_id );
+		$media_id = $comment ? (int) get_comment_meta( (int) $comment->comment_ID, 'mvs_media_id', true ) : 0;
+		if ( ! $comment || $media_id <= 0 ) {
+			return;
+		}
+		global $wpdb;
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$copy = (int) $wpdb->get_var(
+			$wpdb->prepare(
+				"SELECT id FROM {$wpdb->prefix}bn_comments
+				 WHERE object_type = 'post' AND user_id = %d AND media_id = %d AND is_deleted = 1 AND created_at = %s
+				 ORDER BY id DESC LIMIT 1",
+				(int) $comment->user_id,
+				$media_id,
+				(string) $comment->comment_date_gmt
+			)
+		);
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		if ( $copy > 0 ) {
+			buddynext_service( 'comments' )->restore( $copy, (string) $comment->comment_content, 'html' );
 		}
 	}
 
@@ -4337,7 +4679,9 @@ class WPMediaVerseBridge {
 		$scan_flag = '';
 		$guard     = function_exists( 'buddynext_service' ) ? buddynext_service( 'safeguard' ) : null;
 		if ( is_object( $guard ) && method_exists( $guard, 'check_content' ) && '' !== trim( (string) $comment->comment_content ) ) {
-			$verdict = $guard->check_content( (string) $comment->comment_content, '', $user_id, 0, 'create', 'comment' );
+			// The card's Space, so that Space's own banned words apply as they do to a feed comment.
+			$bn_space = (int) $wpdb->get_var( $wpdb->prepare( "SELECT space_id FROM {$wpdb->prefix}bn_posts WHERE id = %d", $bn_post_id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			$verdict  = $guard->check_content( (string) $comment->comment_content, '', $user_id, $bn_space, 'create', 'comment' );
 			if ( SafeguardService::is_flag_verdict( $verdict ) ) {
 				$scan_flag = (string) $verdict->get_error_message();
 			} elseif ( is_wp_error( $verdict ) ) {
@@ -4356,7 +4700,8 @@ class WPMediaVerseBridge {
 				'object_type' => 'post',
 				'object_id'   => $bn_post_id,
 				'user_id'     => $user_id,
-				'content'     => wp_kses_post( $comment->comment_content ),
+				// A WordPress comment is markup (entities, tags); the card keeps the plain text it displays as.
+				'content'     => buddynext_incoming_member_text( (string) $comment->comment_content, 'html' ),
 				// Top-level in the post thread. It MUST be NULL, not 0: the feed
 				// thread query filters `parent_id IS NULL` (CommentService), and
 				// `0 IS NULL` is false — a mirrored row written with 0 is stored,
@@ -4431,12 +4776,7 @@ class WPMediaVerseBridge {
 		if ( $commenter <= 0 || $owner_id <= 0 || $owner_id === $commenter ) {
 			return;
 		}
-		$blocks = function_exists( 'buddynext_service' ) ? buddynext_service( 'blocks' ) : null;
-		if ( is_object( $blocks ) && method_exists( $blocks, 'has_blocked' )
-			&& ( $blocks->has_blocked( $owner_id, $commenter ) || $blocks->has_blocked( $commenter, $owner_id ) ) ) {
-			return;
-		}
-
+		// NotificationService::create() refuses a sender hidden from the owner (a block either way included).
 		( new NotificationService() )->create(
 			array(
 				'recipient_id' => $owner_id,

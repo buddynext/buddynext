@@ -122,7 +122,7 @@
 	height: 8px;
 	border-radius: 50%;
 	background: var(--bn-accent);
-	box-shadow: 0 0 0 4px color-mix(in oklch, var(--bn-accent) 18%, transparent);
+	box-shadow: 0 0 0 4px color-mix(in oklab, var(--bn-accent) 18%, transparent);
 }
 
 /* ── Avatar + type pill ───────────────────────────────────────────────── */
@@ -155,7 +155,7 @@
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	background: color-mix(in oklch, var(--bn-accent) 14%, var(--bn-surface));
+	background: color-mix(in oklab, var(--bn-accent) 14%, var(--bn-surface));
 	color: var(--bn-accent-text);
 }
 

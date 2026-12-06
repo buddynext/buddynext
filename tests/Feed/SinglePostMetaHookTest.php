@@ -53,7 +53,6 @@ class SinglePostMetaHookTest extends \WP_UnitTestCase {
 
 		$router = new PageRouter();
 		$method = new ReflectionMethod( PageRouter::class, 'maybe_register_single_post_meta' );
-		$method->setAccessible( true );
 		$method->invoke( $router, $post_id );
 
 		// SinglePostMeta::emit_for_post registers a wp_head priority-1
@@ -65,7 +64,6 @@ class SinglePostMetaHookTest extends \WP_UnitTestCase {
 	public function test_no_wp_head_callback_when_post_id_invalid(): void {
 		$router = new PageRouter();
 		$method = new ReflectionMethod( PageRouter::class, 'maybe_register_single_post_meta' );
-		$method->setAccessible( true );
 		$method->invoke( $router, 0 );
 
 		// No wp_head action should be registered for an invalid post.
@@ -88,7 +86,6 @@ class SinglePostMetaHookTest extends \WP_UnitTestCase {
 
 		$router = new PageRouter();
 		$method = new ReflectionMethod( PageRouter::class, 'maybe_register_single_post_meta' );
-		$method->setAccessible( true );
 		$method->invoke( $router, $post_id );
 
 		$this->assertFalse( has_action( 'wp_head' ), 'Private posts must not register OG meta for non-author viewers.' );
@@ -107,7 +104,6 @@ class SinglePostMetaHookTest extends \WP_UnitTestCase {
 
 		$router = new PageRouter();
 		$method = new ReflectionMethod( PageRouter::class, 'maybe_register_single_post_meta' );
-		$method->setAccessible( true );
 		$method->invoke( $router, $post_id );
 
 		$parts = apply_filters( 'document_title_parts', array( 'title' => 'Post' ) );

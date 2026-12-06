@@ -121,4 +121,50 @@ class LeaderboardViewerTest extends \WP_UnitTestCase {
 
 		unset( $GLOBALS['wb_gam_test']['board'], $GLOBALS['wb_gam_test']['show_rank'] );
 	}
+
+	/**
+	 * Two members in a block do not see each other's row, either way; a third member and
+	 * staff see both; every row keeps the engine's real rank.
+	 *
+	 * @return void
+	 */
+	public function test_a_block_pair_is_left_off_each_others_board(): void {
+		$blocker = self::factory()->user->create( array( 'display_name' => 'Zora Blocker' ) );
+		$blocked = self::factory()->user->create( array( 'display_name' => 'Yusuf Blocked' ) );
+		$third   = self::factory()->user->create( array( 'display_name' => 'Xia Third' ) );
+		$admin   = self::factory()->user->create( array( 'role' => 'administrator' ) );
+		$row     = static fn( int $rank, int $uid, string $name ): array => array( 'rank' => $rank, 'user_id' => $uid, 'display_name' => $name, 'avatar_url' => '', 'points' => 100 - $rank, 'rank_change' => 0, 'is_new' => false );
+
+		$GLOBALS['wb_gam_test']['board'] = array( $row( 1, $blocker, 'Zora Blocker' ), $row( 2, $blocked, 'Yusuf Blocked' ), $row( 3, $third, 'Xia Third' ) );
+		if ( array() === wb_gam_get_leaderboard() ) {
+			unset( $GLOBALS['wb_gam_test']['board'] );
+			$this->markTestSkipped( 'The partner leaderboard stub in this run cannot return rows.' );
+		}
+		$this->assertTrue( buddynext_service( 'blocks' )->block( $blocker, $blocked ) );
+
+		$render = static function ( int $viewer ): string {
+			wp_set_current_user( $viewer );
+			ob_start();
+			include BUDDYNEXT_DIR . 'templates/gamification/leaderboard.php';
+			return (string) ob_get_clean();
+		};
+
+		$html = $render( $blocker );
+		$this->assertStringNotContainsString( 'Yusuf Blocked', $html, 'The blocker sees the member they blocked.' );
+		$this->assertStringContainsString( 'Xia Third', $html );
+		$this->assertStringContainsString( 'Rank 3', $html, 'The third row lost its real rank.' );
+
+		$html = $render( $blocked );
+		$this->assertStringNotContainsString( 'Zora Blocker', $html, 'The blocked member sees the member who blocked them.' );
+		$this->assertStringContainsString( 'Xia Third', $html );
+
+		foreach ( array( 'third member' => $third, 'staff' => $admin ) as $who => $viewer ) {
+			$html = $render( $viewer );
+			$this->assertStringContainsString( 'Zora Blocker', $html, "The {$who} lost the blocker." );
+			$this->assertStringContainsString( 'Yusuf Blocked', $html, "The {$who} lost the blocked member." );
+			$this->assertStringContainsString( 'Rank 2', $html );
+		}
+
+		unset( $GLOBALS['wb_gam_test']['board'] );
+	}
 }

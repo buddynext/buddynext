@@ -298,13 +298,13 @@ class InviteService {
 	}
 
 	/**
-	 * Retrieve all pending invites (back-compat wrapper, unbounded).
+	 * Deprecated: the first 1,000 pending invites.
 	 *
-	 * Prefer get_invites() for paginated, status-filtered access.
-	 *
+	 * @deprecated 1.3.1 Use InviteService::get_invites( 'pending', $page, $per_page ), which pages.
 	 * @return array<int, array<string, mixed>>
 	 */
 	public function get_pending(): array {
+		_deprecated_function( __METHOD__, '1.3.1', "InviteService::get_invites( 'pending' )" );
 		return $this->get_invites( 'pending', 1, 1000 );
 	}
 
@@ -349,7 +349,7 @@ class InviteService {
 		$where = $this->status_where( $status );
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		return (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}bn_invites {$where}" );
+		return (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}bn_invites {$where}" ); // gate-ok: $where is status_where()'s fixed switch; its only value is the server clock (current_time, esc_sql'd), never request input.
 	}
 
 	/**

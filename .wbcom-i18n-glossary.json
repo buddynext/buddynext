@@ -4,7 +4,7 @@
   "glossary": {
     "space": {
       "meaning": "a community area where members gather and post, like a group or community hub (owner-renamable)",
-      "de_DE": "Bereich",
+      "de_DE": "Space",
       "fr_FR": "espace",
       "es_ES": "espacio",
       "it_IT": "spazio",
@@ -22,8 +22,8 @@
       "es_ES": "publicación",
       "it_IT": "post",
       "nl_NL": "bericht",
-      "pt_BR": "publicação",
-      "ru_RU": "публикация",
+      "pt_BR": "post",
+      "ru_RU": "пост",
       "ja": "投稿",
       "ko_KR": "게시물",
       "zh_CN": "动态"
@@ -306,10 +306,10 @@
       "de_DE": "Abzeichen",
       "fr_FR": "badge",
       "es_ES": "insignia",
-      "it_IT": "distintivo",
+      "it_IT": "badge",
       "nl_NL": "badge",
       "pt_BR": "emblema",
-      "ru_RU": "награда",
+      "ru_RU": "значок",
       "ja": "バッジ",
       "ko_KR": "배지",
       "zh_CN": "徽章"
@@ -335,7 +335,7 @@
       "it_IT": "connessione",
       "nl_NL": "connectie",
       "pt_BR": "conexão",
-      "ru_RU": "связь",
+      "ru_RU": "подключение",
       "ja": "つながり",
       "ko_KR": "연결",
       "zh_CN": "好友"
@@ -391,6 +391,19 @@
       "ja": "お知らせ",
       "ko_KR": "공지",
       "zh_CN": "公告"
+    },
+    "plan": {
+      "meaning": "a membership tier a member subscribes to (Pro)",
+      "de_DE": "Tarif",
+      "es_ES": "plan",
+      "fr_FR": "forfait",
+      "it_IT": "piano",
+      "nl_NL": "abonnement",
+      "pt_BR": "plano",
+      "ru_RU": "тариф",
+      "ja": "プラン",
+      "ko_KR": "플랜",
+      "zh_CN": "方案"
     }
   }
 }

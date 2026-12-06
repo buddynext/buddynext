@@ -47,7 +47,7 @@ Connections work out of the box with no required configuration. The connect flow
 
 | Setting | What it does | Default |
 |---|---|---|
-| Ask for a note when connecting (BuddyNext > Engagement > Social, Connections) | Off: one click sends the connection request, like Facebook. On: the member is asked to add a short note with their request, like LinkedIn, and that note is shown to the recipient in their connection-request inbox, next to Accept and Decline, so they can decide before accepting. The note is capped at 280 characters. | Off |
+| Ask for a note when connecting (BuddyNext > Community > Social, Connections) | Off: one click sends the connection request, like Facebook. On: the member is asked to add a short note with their request, like LinkedIn, and that note is shown to the recipient in their connection-request inbox, next to Accept and Decline, so they can decide before accepting. The note is capped at 280 characters. | Off |
 | Connection request (BuddyNext > Notifications > Notifications, Default notification preferences) | Sets whether members are notified by default when they receive a connection request. Members can still change their own preference. | On |
 
 > **Tip:** Leave the connection note off unless your community is professional or networking-focused. For most social communities, a one-click connect gets people connected faster and matches what members expect from Facebook-style sites. Turn the note on when you want members to introduce themselves before a connection is formed.
@@ -67,6 +67,10 @@ Connections work out of the box with no required configuration. The connect flow
 The Connect control renders automatically in profile context - the profile header and member cards - so members get the connect control without any setup. The standalone Connect button block is no longer offered in the block inserter.
 
 The control reflects the current state for the viewer: Connect, Requested (request sent), Accept / Decline (request received), or Connected. It respects the connection-note setting, so when the note step is off the button is one click.
+
+## What changed in 1.3.1
+
+- **Mutual counts leave out hidden members.** The "N mutual" number on a profile, and the connection degree shown next to a name, count only people you can see. A blocked, suspended or hidden member is never counted, so the number matches the list.
 
 ## Related
 

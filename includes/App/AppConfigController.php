@@ -11,6 +11,7 @@ namespace BuddyNext\App;
 
 use BuddyNext\Core\FeatureRegistry;
 use WP_REST_Request;
+use WP_Error;
 use WP_REST_Response;
 
 /**
@@ -58,6 +59,23 @@ class AppConfigController {
 	 * @var int
 	 */
 	private const CONTRACT_VERSION = 1;
+
+	/**
+	 * Most keys one POST /app/strings may ask for. The app sends its whole English
+	 * catalogue in one request (about 1,100 keys in 1.3.1), so this leaves it room.
+	 *
+	 * @var int
+	 */
+	public const MAX_STRINGS = 2000;
+
+	/**
+	 * POST /app/strings requests one address may make per minute. The app asks once
+	 * per launch; each request reads a whole .mo catalogue.
+	 *
+	 * @var int
+	 */
+	// One call per app launch or language change; generous so a school or office sharing one address is not refused (the app keeps its English strings if it is).
+	private const STRINGS_PER_MINUTE = 120;
 
 	/**
 	 * Register the public route.
@@ -118,15 +136,28 @@ class AppConfigController {
 	 * Loco/.po workflow, or the buddynext_app_strings filter below.
 	 *
 	 * @param WP_REST_Request $request Incoming request (locale + strings map).
-	 * @return WP_REST_Response
+	 * @return WP_REST_Response|WP_Error 400 over MAX_STRINGS keys, 429 over the per-address budget.
 	 */
-	public function get_strings( WP_REST_Request $request ): WP_REST_Response {
+	public function get_strings( WP_REST_Request $request ): WP_REST_Response|WP_Error {
 		$locale  = (string) $request->get_param( 'locale' );
 		$strings = (array) $request->get_param( 'strings' );
 
-		// Cap the request so a client cannot ask us to translate an unbounded map.
-		if ( count( $strings ) > 2000 ) {
-			$strings = array_slice( $strings, 0, 2000, true );
+		// Public and unauthenticated: a bounded map, and a per-address budget.
+		if ( count( $strings ) > self::MAX_STRINGS ) {
+			return new WP_Error(
+				'bn_app_strings_too_many',
+				/* translators: %d: most strings one request may ask for. */
+				sprintf( __( 'Ask for at most %d strings in one request.', 'buddynext' ), self::MAX_STRINGS ),
+				array( 'status' => 400 )
+			);
+		}
+		$ip = \BuddyNext\Moderation\SafeguardService::client_ip();
+		if ( '' !== $ip && \BuddyNext\Core\RateLimiter::hit( 'bn_app_strings_' . md5( $ip ), MINUTE_IN_SECONDS ) > self::STRINGS_PER_MINUTE ) {
+			return new WP_Error(
+				'bn_app_strings_rate_limited',
+				__( 'Too many attempts. Please wait a few minutes and try again.', 'buddynext' ),
+				array( 'status' => 429 )
+			);
 		}
 
 		// Resolve the app's BCP-47 code ('es', 'pt') to the locale the plugin's own
@@ -505,7 +536,9 @@ class AppConfigController {
 				'rest_namespace' => isset( $entry['rest_namespace'] ) ? (string) $entry['rest_namespace'] : null,
 				// True when the partner adds panels to the member profile, served by
 				// GET members/{id}/portfolio. Additive: an older server has no key.
-				'profile_panels' => ! empty( $entry['has_nav'] ),
+				// An integration whose Navigation switch is not a profile tab declares
+				// has_profile_panel; otherwise the switch implies the panel.
+				'profile_panels' => (bool) ( $entry['has_profile_panel'] ?? $entry['has_nav'] ?? false ),
 			);
 		}
 

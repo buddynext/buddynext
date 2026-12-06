@@ -41,7 +41,14 @@ class SearchService {
 	/**
 	 * Object-cache group.
 	 */
-	private const CACHE_GROUP = 'buddynext_search';
+	public const CACHE_GROUP = 'buddynext_search';
+
+	/**
+	 * Index types BuddyNext writes itself; every other type belongs to a partner bridge.
+	 *
+	 * @var string[]
+	 */
+	private const CORE_TYPES = array( 'post', 'user', 'member', 'space', 'hashtag', 'media' );
 
 	/**
 	 * Cache lifetime, in seconds.
@@ -106,7 +113,7 @@ class SearchService {
 	 * @param string $title       Searchable title string.
 	 * @param string $content     Searchable body content (may be empty).
 	 * @param int    $author_id   User who owns/created this object.
-	 * @param string $visibility  'public' or 'private'.
+	 * @param string $visibility  'public' (everyone), 'members' (any signed-in, active member) or 'private'.
 	 * @param int    $space_id    Space ID for space-scoped content (0 = no space).
 	 */
 	public function index(
@@ -522,11 +529,10 @@ class SearchService {
 	 * @return string[] Sanitized object_type slugs.
 	 */
 	public static function orphaned_object_types(): array {
-		$core = array( 'post', 'user', 'member', 'space', 'hashtag', 'media' );
-		$out  = array();
+		$out = array();
 		foreach ( \BuddyNext\Feed\PostService::allowed_types() as $type ) {
 			$type = sanitize_key( (string) $type );
-			if ( '' !== $type && ! in_array( $type, $core, true ) && \BuddyNext\Feed\PostService::is_orphaned_card( $type ) ) {
+			if ( '' !== $type && ! in_array( $type, self::CORE_TYPES, true ) && \BuddyNext\Feed\PostService::is_orphaned_card( $type ) ) {
 				$out[] = $type;
 			}
 		}
@@ -594,7 +600,7 @@ class SearchService {
 			// A feed post has no title of its own; its opening words identify it, as on
 			// any social platform. Untitled is only for a row with no text at all.
 			$excerpt       = trim( wp_specialchars_decode( wp_strip_all_tags( (string) ( $item['content'] ?? '' ) ), ENT_QUOTES ) );
-			$item['title'] = '' !== $excerpt ? wp_trim_words( $excerpt, 10, "\xE2\x80\xA6" ) : __( 'Untitled', 'buddynext' );
+			$item['title'] = '' !== $excerpt ? buddynext_trim_words( $excerpt, 10, "\xE2\x80\xA6" ) : ( '' !== (string) ( $item['cover_label'] ?? '' ) ? (string) $item['cover_label'] : __( 'Untitled', 'buddynext' ) );
 		}
 
 		$item['url']      = $this->resolve_item_url( $type, $object_id );
@@ -962,24 +968,21 @@ class SearchService {
 			$type_params = array_merge( $type_params, $orphans );
 		}
 
-		$block_where  = '';
+		// The read rule on the item's AUTHOR (every indexed type carries it in
+		// si.author_id; a member row is its own author): a block either way, a
+		// hide-posts suspension or a shadow ban; nothing for site staff. A plain
+		// suspension locks actions only and still lists. Search also keeps its own
+		// mute and restrict exclusion, both directions, as before 1.3.1.
+		$privacy      = buddynext_service( 'privacy' );
+		$block_where  = $privacy->hidden_members_where( 'si.author_id', $viewer_id );
 		$block_params = array();
 
 		if ( $viewer_id > 0 ) {
-			$privacy = buddynext_service( 'privacy' );
-
-			// Search semantics: exclude any block relationship (all types, both
-			// directions) on the item's AUTHOR. Every indexed type carries its
-			// author in si.author_id (a member row is its own author), so one
-			// predicate covers posts, members and every integration type; the
-			// object id is a post/job/event id for most types, never a user id.
-			// This also covers the forward `restrict` limit (restrict is a block
-			// relationship type). Routed through the one canonical builder.
-			[ $subject_sql, $subject_params ] = $privacy->block_exclude_sql( $viewer_id, 'si.author_id', null, null );
+			[ $subject_sql, $subject_params ] = $privacy->block_exclude_sql( $viewer_id, 'si.author_id', array( 'mute', 'restrict' ), array( 'mute', 'restrict' ) );
 
 			if ( '' !== $subject_sql ) {
 				$block_where .= ' AND ' . $subject_sql;
-				$block_params = array_merge( $block_params, $subject_params );
+				$block_params = $subject_params;
 			}
 		}
 
@@ -1006,11 +1009,14 @@ class SearchService {
 		// posts, and for every other type the day it entered the index.
 		$date_col = $post_search ? 'COALESCE( mp.created_at, si.created_at )' : 'si.created_at';
 
-		// Exclude suspended + shadow-banned authors' content from all search results
-		// via the shared discovery gate (ANY active suspension — the discoverability
-		// rule, not the hide_posts content variant). One definition shared with the
-		// member directory + explore. See ModerationService::discovery_exclude_sql().
-		$excluded_where = ' ' . buddynext_service( 'moderation' )->discovery_exclude_sql( 'si.author_id' );
+		// An author held back (awaiting approval, or a partner's hold) is not found.
+		$excluded_where = ' AND ' . \BuddyNext\Auth\ApprovalGuard::held_where( 'si.author_id' );
+
+		// A member whose profile is "Only me" is not found (the directory's rule); their posts still are.
+		$unlisted = $privacy->unlisted_where( 'si.author_id', $viewer_id );
+		if ( '' !== $unlisted ) {
+			$excluded_where .= " AND ( si.object_type NOT IN ('user','member') OR {$unlisted} )";
+		}
 
 		/**
 		 * Filter the query args before SQL is built for the search.
@@ -1232,12 +1238,37 @@ class SearchService {
 		$visibility_where = "si.visibility = 'public'";
 		if ( $viewer_id > 0 ) {
 			$viewer_spaces = self::viewer_space_ids( $viewer_id );
-			if ( ! empty( $viewer_spaces ) ) {
-				$space_in         = implode( ',', array_map( 'absint', $viewer_spaces ) );
-				$visibility_where = "( si.visibility = 'public'"
-					. " OR ( si.object_type IN ('" . implode( "','", array_map( 'sanitize_key', self::space_object_types() ) ) . "') AND si.object_id IN ({$space_in}) )"
-					. " OR ( si.space_id IN ({$space_in}) ) )";
+			$space_in      = implode( ',', array_map( 'absint', $viewer_spaces ) );
+			// A members-only post is indexed 'private' so no guest matches it. A signed-in
+			// viewer matches one only where the paywall lets them read it (else only their
+			// own) and only outside a Space or in one of theirs, so the count reveals
+			// nothing they cannot open (card 10573597326).
+			$locked           = buddynext_service( 'post_service' )->members_only_gate( array( 'members_only' => 1 ), $viewer_id )['locked'];
+			$visibility_where = "( si.visibility = 'public'"
+				. " OR ( si.object_type = 'post' AND EXISTS ( SELECT 1 FROM {$wpdb->prefix}bn_posts mo WHERE mo.id = si.object_id"
+				. " AND mo.members_only = 1 AND mo.privacy = 'public' AND mo.status = 'published'"
+				. ' AND ( mo.space_id IS NULL OR mo.space_id = 0' . ( '' !== $space_in ? " OR mo.space_id IN ({$space_in})" : '' ) . ' )'
+				. ( $locked ? ' AND mo.user_id = ' . (int) $viewer_id : '' ) . ' ) )';
+			// Followers, connections and only-me posts (and a private account's public ones)
+			// outside a Space: the feed's own audience rule, so search follows who is searching.
+			[ $audience_sql, $audience_params ] = buddynext_service( 'feed' )->post_audience_clause( $viewer_id );
+			$visibility_where                  .= " OR ( si.object_type = 'post' AND si.visibility = 'private' AND EXISTS ( SELECT 1 FROM {$wpdb->prefix}bn_posts WHERE id = si.object_id"
+				. " AND status = 'published' AND members_only = 0 AND ( space_id IS NULL OR space_id = 0 ) AND "
+				. $wpdb->prepare( $audience_sql, $audience_params ) // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- the feed's fragment; only %d viewer ids.
+				. \BuddyNext\SocialGraph\FollowService::private_author_where( $viewer_id ) . ' ) )';
+			if ( '' !== $space_in ) {
+				$visibility_where .= " OR ( si.object_type IN ('" . implode( "','", array_map( 'sanitize_key', self::space_object_types() ) ) . "') AND si.object_id IN ({$space_in}) )"
+					. " OR ( si.space_id IN ({$space_in})"
+					. ( $locked ? " AND NOT EXISTS ( SELECT 1 FROM {$wpdb->prefix}bn_posts ml WHERE si.object_type = 'post' AND ml.id = si.object_id AND ml.members_only = 1 AND ml.user_id <> " . (int) $viewer_id . ' )' : '' )
+					. ' )';
 			}
+			// Content meant for any signed-in member (an event at Eventonomy's members level). A guest never
+			// reaches this branch; a held or suspended member does not match it either. One OR on the
+			// existing visibility_type index, decided once per search.
+			if ( \BuddyNext\Auth\MemberHold::is_active_member( $viewer_id ) ) {
+				$visibility_where .= " OR si.visibility = 'members'";
+			}
+			$visibility_where .= ' )';
 		}
 
 		$total = 0;
@@ -1463,14 +1494,17 @@ class SearchService {
 		// against the SAME read gate the feed and single-post paths use. This is the
 		// one place that can leak a body via search — the row's `content` is returned
 		// here — so it is closed here (card 10264292078).
-		//
-		// ponytail: dropping rows leaves `total` counting the pre-gate matches, so a
-		// viewer whose query hits relationship-private posts in their own spaces sees a
-		// slightly high count. That is the secure direction (never a leaked body) and
-		// the index cannot answer the audience question to fix the count without a
-		// schema change; revisit if a privacy column is ever added to the index.
-		$items = $this->drop_hidden_posts( $items, $viewer_id );
-		$items = $this->drop_missing_members( $items );
+		// The SQL already narrows members-only posts to what the viewer may open; the
+		// rows this gate still drops (relationship-private posts in a shared Space) come
+		// off `total` below, so the count never reveals them.
+		$listed = count( $items );
+		$items  = $this->cover_warned_posts( $this->drop_hidden_posts( $items, $viewer_id ) );
+		$items  = $this->drop_missing_members( $items );
+		// Gone rows go first: an owner's viewable answer omits a deleted object, which would hide the row and keep it indexed.
+		$items = $this->drop_gone_objects( $items );
+		$items = $this->drop_unviewable_by_owner( $items, $viewer_id );
+		// A dropped row is not this viewer's result, so it leaves the total too (a count must not reveal it).
+		$total = max( 0, $total - ( $listed - count( $items ) ) );
 
 		/**
 		 * Filter each search result item before the set is returned.
@@ -1675,6 +1709,105 @@ class SearchService {
 	}
 
 	/**
+	 * Drop partner rows whose object is gone, and remove them from the index.
+	 *
+	 * A partner type's row (discussion, job, listing, event) is written and removed
+	 * by its bridge's hooks, so a delete that skips the partner's hook (direct SQL, a
+	 * cleanup script, a failed request) leaves a row that opens a missing page. The
+	 * page's partner rows are resolved through ObjectLabels in one query per type
+	 * (BuddyNext's own types are deindexed by its own delete paths, and members by
+	 * drop_missing_members()). A row is dropped only when its owner says the object
+	 * is gone (false). Null (a partner that is off or cannot tell) keeps the row:
+	 * plugin state is not a delete, and orphaned_object_types() already hides a
+	 * switched-off partner's rows.
+	 *
+	 * @param array<int, array<string, mixed>> $items Result rows.
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function drop_gone_objects( array $items ): array {
+		$pairs = array();
+		foreach ( $items as $item ) {
+			$type = (string) ( $item['object_type'] ?? '' );
+			if ( ! in_array( $type, self::CORE_TYPES, true ) ) {
+				$pairs[] = array( $type, (int) ( $item['object_id'] ?? 0 ) );
+			}
+		}
+		if ( ! $pairs ) {
+			return $items;
+		}
+
+		\BuddyNext\Core\ObjectLabels::prime( $pairs );
+		$kept = array();
+		foreach ( $items as $item ) {
+			$type = (string) ( $item['object_type'] ?? '' );
+			$id   = (int) ( $item['object_id'] ?? 0 );
+			if ( ! in_array( $type, self::CORE_TYPES, true ) && false === \BuddyNext\Core\ObjectLabels::exists( $type, $id ) ) {
+				$this->deindex( $type, $id );
+				continue;
+			}
+			$kept[] = $item;
+		}
+
+		return $kept;
+	}
+
+	/**
+	 * Let the plugin that owns a type narrow a page of its rows to what this viewer may open.
+	 *
+	 * The index stores only public or private, so a partner row indexed private for a Space (a Space members
+	 * event) matches every member of the Space, including one the partner would still refuse (a held or
+	 * suspended member, a plan that lapsed). The owner of the type answers once per type per page, with the
+	 * ids it lets through. The seam can only narrow: an id the page did not hold is never added, and null
+	 * (nobody answered) keeps the page as it is. Dropped rows leave `total` in search() like every other gate.
+	 *
+	 * @param array<int, array<string, mixed>> $items     Result rows.
+	 * @param int                              $viewer_id Viewing user ID (0 = guest).
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function drop_unviewable_by_owner( array $items, int $viewer_id ): array {
+		if ( ! has_filter( 'buddynext_search_viewable_ids' ) ) {
+			return $items;
+		}
+
+		$by_type = array();
+		foreach ( $items as $item ) {
+			$by_type[ (string) ( $item['object_type'] ?? '' ) ][] = (int) ( $item['object_id'] ?? 0 );
+		}
+
+		$allowed = array();
+		foreach ( $by_type as $type => $ids ) {
+			/**
+			 * Narrow a page of one type's search rows to the ids this viewer may open.
+			 *
+			 * Narrow only: Free keeps ids that were on the page and ignores any other. Called once per type per
+			 * page, after the index's own visibility and the post audience gate.
+			 *
+			 * @since 1.3.1
+			 *
+			 * @param int[]|null $viewable  Ids the viewer may open; null = no opinion (the default).
+			 * @param string     $type      Object type of the rows.
+			 * @param int[]      $ids       Ids of that type on this page.
+			 * @param int        $viewer_id Viewer (0 = guest).
+			 */
+			$answer = apply_filters( 'buddynext_search_viewable_ids', null, (string) $type, $ids, $viewer_id );
+			if ( is_array( $answer ) ) {
+				$allowed[ $type ] = array_flip( array_intersect( $ids, array_map( 'intval', $answer ) ) );
+			}
+		}
+		if ( ! $allowed ) {
+			return $items;
+		}
+
+		return array_values(
+			array_filter(
+				$items,
+				static fn( array $item ): bool => ! isset( $allowed[ (string) ( $item['object_type'] ?? '' ) ] )
+					|| isset( $allowed[ (string) $item['object_type'] ][ (int) ( $item['object_id'] ?? 0 ) ] )
+			)
+		);
+	}
+
+	/**
 	 * Drop post/media search items the viewer is not entitled to read.
 	 *
 	 * The index cannot express post audience (public/private only), so the SQL
@@ -1707,6 +1840,12 @@ class SearchService {
 		// own author, so it is left alone rather than silently vanished here.
 		$existing = array_values( array_filter( $post_ids, static fn( int $id ): bool => null !== $posts->get( $id ) ) );
 		$hidden   = array_flip( array_diff( $existing, $posts->filter_visible( $existing, $viewer_id ) ) );
+		// The feed shows a locked members-only post as a teaser; search would return its body, so it goes.
+		foreach ( $existing as $id ) {
+			if ( ! isset( $hidden[ $id ] ) && $posts->members_only_gate( (array) $posts->get( $id ), $viewer_id )['locked'] ) {
+				$hidden[ $id ] = true;
+			}
+		}
 
 		if ( empty( $hidden ) ) {
 			return $items;
@@ -1720,6 +1859,33 @@ class SearchService {
 					|| ! isset( $hidden[ (int) ( $item['object_id'] ?? 0 ) ] )
 			)
 		);
+	}
+
+	/**
+	 * Cover the words of a post that carries a content warning.
+	 *
+	 * Search lists a post with no "Show anyway" button, so its text is taken out of the row here, the one
+	 * place every consumer reads from (result page, typeahead, REST): `content` is emptied and
+	 * `cover_label` holds the warning's label (buddynext_content_warning_label()).
+	 *
+	 * @param array<int,array<string,mixed>> $items Search rows.
+	 * @return array<int,array<string,mixed>>
+	 */
+	private function cover_warned_posts( array $items ): array {
+		$posts = buddynext_service( 'post_service' );
+		foreach ( $items as $i => $item ) {
+			if ( 'post' !== ( $item['object_type'] ?? '' ) ) {
+				continue;
+			}
+			$post  = $posts->get( (int) ( $item['object_id'] ?? 0 ) );
+			$label = is_array( $post ) ? buddynext_content_warning_label( $post ) : '';
+			if ( '' !== $label ) {
+				$items[ $i ]['content']     = '';
+				$items[ $i ]['title']       = '';
+				$items[ $i ]['cover_label'] = $label;
+			}
+		}
+		return $items;
 	}
 
 	/**
@@ -1905,6 +2071,7 @@ class SearchService {
 				'reactions'       => $post ? (int) $post['reaction_count'] : 0,
 				'comments'        => $post ? (int) $post['comment_count'] : 0,
 				'shares'          => $post ? (int) $post['share_count'] : 0,
+				'cover_label'     => (string) ( $item['cover_label'] ?? '' ),
 				'snippet_source'  => (string) ( $item['content'] ?? '' ),
 			);
 		}

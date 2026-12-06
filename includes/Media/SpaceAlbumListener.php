@@ -20,9 +20,15 @@ namespace BuddyNext\Media;
 use BuddyNext\Contracts\ListenerInterface;
 
 /**
- * Removes a space's albums when the space itself goes.
+ * Hands a deleted space's albums to MediaVerse's own delete.
  */
 class SpaceAlbumListener implements ListenerInterface {
+
+	/**
+	 * Later run for the albums MediaVerse asked us to wait on (its rate limit).
+	 * Args: $space_id, $user_id - the member who deleted the space.
+	 */
+	public const RETRY_HOOK = 'buddynext_space_albums_delete';
 
 	/**
 	 * Hook the space lifecycle.
@@ -30,23 +36,31 @@ class SpaceAlbumListener implements ListenerInterface {
 	 * @return void
 	 */
 	public function register(): void {
-		add_action( 'buddynext_space_deleted', array( $this, 'on_space_deleted' ) );
+		add_action( 'buddynext_space_deleted', array( $this, 'on_space_deleted' ), 10, 2 );
+		add_action( self::RETRY_HOOK, array( $this, 'on_space_deleted' ), 10, 2 );
 	}
 
 	/**
-	 * Delete every album belonging to a deleted space.
+	 * Ask MediaVerse to delete every album belonging to a deleted space.
 	 *
-	 * Items are removed through the engine first so its own index and album-item
-	 * rows are cleared, then the album post itself - the same order the REST
-	 * delete uses, rather than a second opinion about what deleting an album
-	 * means.
+	 * BuddyNext never deletes MediaVerse content itself (owner, 2026-12-04): each
+	 * album goes through MediaVerse's own delete (MediaClient::delete_album), as
+	 * the member who deleted the space, so MediaVerse's permission rules decide
+	 * and its delete releases the items. An album MediaVerse refuses stays in
+	 * place and is untied from the dead space id (Galleries::orphan_space_album),
+	 * so it is closed on every BuddyNext surface and no later space inherits it.
+	 * The actor is the member who deleted the space: SpaceService::delete() only
+	 * runs for an owner or admin, and the background delete job carries that id.
 	 *
 	 * @param int $space_id Space that was deleted.
+	 * @param int $user_id  Member who deleted it.
 	 * @return void
 	 */
-	public function on_space_deleted( $space_id ): void {
+	public function on_space_deleted( $space_id, $user_id = 0 ): void {
 		$space_id = (int) $space_id;
-		if ( $space_id <= 0 || ! post_type_exists( 'mvs_album' ) ) {
+		// No post_type_exists() gate: with MediaVerse off the delete is refused and
+		// the albums must still be untied from the space id below.
+		if ( $space_id <= 0 ) {
 			return;
 		}
 
@@ -73,16 +87,40 @@ class SpaceAlbumListener implements ListenerInterface {
 			return;
 		}
 
-		$service = MediaClient::albums();
-
+		$kept = 0;
 		foreach ( $albums as $album_id ) {
-			$album_id = (int) $album_id;
-
-			if ( $service && method_exists( $service, 'delete_all_items' ) ) {
-				$service->delete_all_items( $album_id );
+			$result = MediaClient::delete_album( (int) $album_id, (int) $user_id );
+			if ( true === $result ) {
+				continue;
 			}
-
-			wp_delete_post( $album_id, true );
+			if ( 'mvs_rate_limited' === $result->get_error_code() ) {
+				// MediaVerse asked us to wait, it did not refuse: the rest go in a later run, as the same member.
+				$this->retry_later( $space_id, (int) $user_id, (int) ( ( (array) $result->get_error_data() )['retry_after'] ?? MINUTE_IN_SECONDS ) );
+				break;
+			}
+			Galleries::orphan_space_album( (int) $album_id );
+			++$kept;
 		}
+
+		if ( $kept > 0 ) {
+			// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- one line per deleted space, for the site owner's log.
+			error_log( sprintf( 'BuddyNext: MediaVerse kept %d album(s) of deleted space %d; they are closed on every BuddyNext page.', $kept, $space_id ) );
+		}
+	}
+
+	/**
+	 * Queue the next run for a space's remaining albums, once.
+	 *
+	 * @param int $space_id Deleted space.
+	 * @param int $user_id  Member who deleted it.
+	 * @param int $wait     Seconds MediaVerse asked for.
+	 * @return void
+	 */
+	private function retry_later( int $space_id, int $user_id, int $wait ): void {
+		$args = array( $space_id, $user_id );
+		if ( \BuddyNext\Core\CronScheduler::has_pending( self::RETRY_HOOK, $args ) ) {
+			return;
+		}
+		as_schedule_single_action( time() + max( 1, $wait ), self::RETRY_HOOK, $args, \BuddyNext\Core\CronScheduler::GROUP );
 	}
 }

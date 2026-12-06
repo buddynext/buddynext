@@ -1627,7 +1627,7 @@ class Settings extends AdminPageBase implements ProvidesSettings {
 							'label'        => __( 'Strikes before permanent ban', 'buddynext' ),
 							'default'      => \BuddyNext\Core\RecommendedDefaults::value( 'buddynext_strike_perma_ban_threshold' ),
 							'min'          => 0,
-							'hint'         => __( 'The member is permanently banned after this many lifetime strikes.', 'buddynext' ),
+							'hint'         => __( 'The member is permanently banned after this many active strikes (reversed strikes do not count), even if they are already suspended.', 'buddynext' ),
 						)
 					),
 				)
@@ -2200,7 +2200,7 @@ class Settings extends AdminPageBase implements ProvidesSettings {
 							'type'     => 'url',
 							'sanitize' => array( \BuddyNext\Core\RedirectSettings::class, 'sanitize' ),
 							'label'    => __( 'After login', 'buddynext' ),
-							'hint'     => __( 'Where members go after logging in: a page on your site, for example /spaces/, or a full address. Leave empty for the activity feed. A member who was sent to log in from a page goes back to that page instead.', 'buddynext' ),
+							'hint'     => __( 'Where members go after logging in: a page on your site, for example /spaces/, or a full address. Leave empty for the activity feed. A member who was sent to log in from a specific page, such as a Space, a post or a profile, goes back to that page instead; from the home page or a main directory they come here.', 'buddynext' ),
 						)
 					),
 					new Field(
@@ -2220,7 +2220,7 @@ class Settings extends AdminPageBase implements ProvidesSettings {
 							'type'     => 'url',
 							'sanitize' => array( \BuddyNext\Core\RedirectSettings::class, 'sanitize' ),
 							'label'    => __( 'After onboarding', 'buddynext' ),
-							'hint'     => __( 'Where new members go after onboarding: a page on your site, for example /spaces/, or a full address. Leave empty for the activity feed. A member who signed up from a page goes back to that page instead.', 'buddynext' ),
+							'hint'     => __( 'Where new members go after onboarding: a page on your site, for example /spaces/, or a full address. Leave empty for the activity feed. A member who signed up from a specific page, such as a Space, a post or a profile, goes back to that page instead; from the home page or a main directory they come here. A pending Space invite comes first.', 'buddynext' ),
 						)
 					),
 				)
@@ -2809,6 +2809,9 @@ class Settings extends AdminPageBase implements ProvidesSettings {
 						<div class="bn-feature-row__head">
 							<span class="bn-feature-row__label"><?php echo esc_html( $feature['label'] ); ?></span>
 							<span class="bn-badge" data-tone="<?php echo esc_attr( $badge_tone ); ?>"><?php echo esc_html( $badge_label ); ?></span>
+							<?php if ( ! empty( $feature['tag']['text'] ) ) : ?>
+								<span class="bn-badge bn-feature-row__tag" data-tone="<?php echo esc_attr( (string) ( $feature['tag']['tone'] ?? 'neutral' ) ); ?>"><?php echo esc_html( (string) $feature['tag']['text'] ); ?></span>
+							<?php endif; ?>
 						</div>
 						<p class="bn-feature-row__desc"><?php echo esc_html( $feature['description'] ); ?></p>
 						<?php if ( $dep_missing ) : ?>
@@ -3807,7 +3810,7 @@ class Settings extends AdminPageBase implements ProvidesSettings {
 							<?php $bn_member = get_userdata( (int) $bn_row['user_id'] ); ?>
 							<tr>
 								<td class="column-primary">
-									<?php echo wp_kses_post( buddynext_date_local( (string) $bn_row['created_at'], get_option( 'date_format' ) . ' ' . get_option( 'time_format' ) ) ); ?>
+									<?php echo esc_html( buddynext_date_local( (string) $bn_row['created_at'], get_option( 'date_format' ) . ' ' . get_option( 'time_format' ) ) ); ?>
 									<button type="button" class="toggle-row">
 										<?php buddynext_icon( 'chevron-down', 'bn-toggle-row__icon' ); ?>
 										<span class="screen-reader-text"><?php esc_html_e( 'Show more details', 'buddynext' ); ?></span>

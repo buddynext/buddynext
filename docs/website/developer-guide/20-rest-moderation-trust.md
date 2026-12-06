@@ -24,7 +24,7 @@ A report is filed by a member against an object (post, reply, user, etc.). Admin
 
 | Method | Path | Auth | Purpose |
 |--------|------|------|---------|
-| POST | `/reports` | Auth | File a report. Body: `object_type`, `object_id`, `reason`, optional `notes`, `space_id`. |
+| POST | `/reports` | Auth | File a report. Body: `object_type`, `object_id`, `reason`, optional `notes`, `space_id`. A member can report only content they can see: `404 object_not_found` when the content is gone, was removed (a deleted comment's placeholder, a post a moderator took down), or is a post or comment the reporter cannot see (a draft, a held post, a private or followers-only audience, a secret space, or a block between reporter and author in either direction). The answer is the same as for an id that does not exist. Reporting a member's profile is not affected by a block. |
 | GET | `/reports` | Moderator | List reports for a given `object_type` + `object_id` (both required). |
 | GET | `/reports/queue` | Queue | Paginated moderation queue (pending + escalated). Query: `space_id`, `object_type`, `reason`, `page`, `per_page` (default 20, max 100). Space mods see only their spaces. |
 | POST | `/reports/{id}/dismiss` | Auth + report scope | Dismiss the report (no action warranted). |
@@ -100,6 +100,14 @@ Per-user trust actions. All require the Moderator plan (a site admin, a communit
 
 A "role manager" is a WordPress administrator (`manage_options`) or a member who already holds the `admin` community role - so an existing community admin can promote/demote others without needing a WordPress role.
 
+## Community Admin overview
+
+| Method | Path | Auth | Purpose |
+|--------|------|------|---------|
+| GET | `/community-admin/overview` | Review-queue permission | The platform numbers the Community Admin overview shows, read-only (since 1.3.1). Returns `members_total`, `members_new_today`, `active_spaces`, `posts_today`, `posts_yesterday`, `posts_pct` (the change from yesterday, in percent), `open_reports`, `urgent_reports` and `pending_joins`. |
+
+The gate is the same one that opens the Community Admin panel: a site administrator, a community moderator, or a member granted `buddynext-moderation/review-queue`. A guest gets `401`, a member without the permission gets `403` (`rest_forbidden`). The `buddynext-community/get-overview` ability runs this route.
+
 ## Space bans
 
 Per-space bans. Gated by `require_space_owner_or_admin` - site admins plus the owner/moderators of the target space.
@@ -107,8 +115,8 @@ Per-space bans. Gated by `require_space_owner_or_admin` - site admins plus the o
 | Method | Path | Auth | Purpose |
 |--------|------|------|---------|
 | GET | `/spaces/{id}/bans` | Space owner/admin | List the space's bans. |
-| POST | `/spaces/{id}/bans` | Space owner/admin | Ban a user from the space. Body: `user_id` (required), optional `reason`. |
-| DELETE | `/spaces/{id}/bans/{user_id}` | Space owner/admin | Lift a user's ban from the space. |
+| POST | `/spaces/{id}/bans` | Space owner/admin, or site moderator | Ban a user from the space. Body: `user_id` (required), optional `reason`. A site moderator may ban in any space, never the space owner, themselves, or a peer or anyone above them. `404 space_not_found` when the space does not exist. Logged as `space_ban`. |
+| DELETE | `/spaces/{id}/bans/{user_id}` | Space owner/admin, or site moderator | Lift a user's ban from the space (same rank rule). A site moderator outside the space's team cannot lift a ban placed by someone above them (`403`). Logged as `space_unban`. |
 
 ## Content warnings
 

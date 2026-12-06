@@ -477,6 +477,55 @@ class IntegrationActivityTest extends \WP_UnitTestCase {
 	 *
 	 * @return void
 	 */
+	/**
+	 * A text-only type (a job, a discussion) never draws a picture, even from a card stored before that rule.
+	 */
+	public function test_a_text_only_card_type_ignores_a_stored_picture(): void {
+		add_filter(
+			'buddynext_integration_card_types',
+			static function ( array $types ): array {
+				$types['job'] = array(
+					'label'   => 'Job Listing',
+					'icon'    => 'briefcase',
+					'picture' => false,
+				);
+				return $types;
+			}
+		);
+		$html = IntegrationActivity::render_bridge_card(
+			array(
+				'bn_post_type' => 'job',
+				'post_content' => 'posted a new job',
+				'link_preview' => array(
+					'url'   => 'https://example.test/jobs/baker/',
+					'title' => 'Baker',
+					'thumb' => 'https://example.test/old-job-image.jpg',
+				),
+			)
+		);
+		remove_all_filters( 'buddynext_integration_card_types' );
+
+		$this->assertStringContainsString( 'Baker', $html );
+		$this->assertStringNotContainsString( '<img', $html, 'no picture for a text-only card' );
+		$this->assertStringNotContainsString( 'has-cover', $html );
+		$this->assertTrue( IntegrationActivity::is_text_only( 'discussion' ) );
+	}
+
+	/**
+	 * Every read of a discussion card drops its stored picture; the stored row is left alone.
+	 */
+	public function test_a_discussion_card_read_drops_a_stored_picture(): void {
+		global $wpdb;
+
+		$id = IntegrationActivity::publish( $this->member_id, 'started a discussion', 'https://example.test/discussions/77/', 'Old thread', 'discussion', '', 0, array( 'image' => 'https://example.test/old.jpg' ) );
+		$this->assertGreaterThan( 0, (int) $id );
+
+		$meta = (array) ( new \BuddyNext\Feed\PostService() )->get( (int) $id )['link_meta'];
+		$this->assertArrayNotHasKey( 'image', $meta );
+		$this->assertArrayNotHasKey( 'thumbnail', $meta );
+		$this->assertStringContainsString( 'old.jpg', (string) $wpdb->get_var( $wpdb->prepare( "SELECT link_meta FROM {$wpdb->prefix}bn_posts WHERE id = %d", (int) $id ) ), 'the stored data is untouched' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	}
+
 	public function test_render_bridge_card_builds_a_linked_card(): void {
 		$html = IntegrationActivity::render_bridge_card(
 			array(
@@ -495,6 +544,57 @@ class IntegrationActivityTest extends \WP_UnitTestCase {
 		$this->assertStringContainsString( 'Course', $html, 'the source label renders' );
 		$this->assertStringContainsString( 'href="https://example.test/courses/php-101/"', $html, 'the card links OUT to the partner page' );
 		$this->assertStringContainsString( 'PHP 101', $html, 'the linked title is the content title' );
+	}
+
+	/**
+	 * Every partner card type (the renderer all bridges share) is the one feed block: box, icon + label kicker, title.
+	 *
+	 * @dataProvider shared_block_types
+	 *
+	 * @param string $type Card post type.
+	 */
+	public function test_every_card_type_renders_the_shared_block( string $type ): void {
+		$html = IntegrationActivity::render_bridge_card(
+			array(
+				'bn_post_type' => $type,
+				'link_preview' => array(
+					'url'   => 'https://example.test/item/',
+					'title' => 'An item',
+				),
+			),
+			'link',
+			'Kind'
+		);
+
+		$this->assertStringContainsString( 'bn-post-card__bridge-card', $html, "$type: the shared box" );
+		$this->assertStringContainsString( 'bn-post-card__bridge-kind', $html, "$type: the kicker row" );
+		$this->assertStringContainsString( 'bn-post-card__bridge-icon', $html, "$type: the kicker icon" );
+		$this->assertStringContainsString( 'bn-post-card__bridge-source', $html, "$type: the kicker label" );
+		$this->assertStringContainsString( 'bn-post-card__bridge-title', $html, "$type: the title" );
+	}
+
+	/**
+	 * @return array<string,array{string}>
+	 */
+	public static function shared_block_types(): array {
+		$types = array( 'job', 'resume', 'listing', 'course', 'certificate', 'course_completed', 'badge', 'media', 'video', 'audio', 'album', 'document', 'file' );
+		return array_combine( $types, array_map( static fn( string $t ): array => array( $t ), $types ) );
+	}
+
+	public function test_a_description_that_repeats_the_title_is_dropped(): void {
+		$html = IntegrationActivity::render_bridge_card(
+			array(
+				'bn_post_type' => 'course',
+				'link_preview' => array(
+					'url'   => 'https://example.test/courses/php-101/',
+					'title' => 'Senior PHP developer',
+					'desc'  => 'Senior PHP Developer',
+				),
+			),
+			'graduation-cap',
+			'Course'
+		);
+		$this->assertStringNotContainsString( 'bridge-text', $html );
 	}
 
 	/**

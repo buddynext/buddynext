@@ -57,7 +57,6 @@ class ScaleResidualsTest extends WP_UnitTestCase {
 		);
 
 		$fetch = new \ReflectionMethod( EmailSender::class, 'get_template' );
-		$fetch->setAccessible( true );
 
 		// First call may hit the DB; every later call for the same type must not.
 		$fetch->invoke( $sender, 'digest' );
@@ -106,7 +105,6 @@ class ScaleResidualsTest extends WP_UnitTestCase {
 		$search = new SearchService();
 
 		$affordable = new \ReflectionMethod( SearchService::class, 'fuzzy_is_affordable' );
-		$affordable->setAccessible( true );
 
 		// Pretend the index is enormous.
 		add_filter( 'buddynext_search_fuzzy_max_rows', static fn(): int => 0 );
@@ -128,7 +126,6 @@ class ScaleResidualsTest extends WP_UnitTestCase {
 		$search = new SearchService();
 
 		$affordable = new \ReflectionMethod( SearchService::class, 'fuzzy_is_affordable' );
-		$affordable->setAccessible( true );
 
 		$this->assertFalse( $affordable->invoke( $search, 'a' ) );
 		$this->assertFalse( $affordable->invoke( $search, 'ab' ) );

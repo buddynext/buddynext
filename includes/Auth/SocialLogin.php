@@ -271,6 +271,26 @@ class SocialLogin {
 		add_action( 'init', array( $this, 'register_routes' ) );
 		add_action( 'template_redirect', array( $this, 'maybe_handle' ) );
 		add_action( 'rest_api_init', array( $this, 'register_rest' ) );
+		add_action( 'send_headers', array( self::class, 'protect_ticket_page' ) );
+	}
+
+	/**
+	 * The login page opened with `?bn_2fa=<ticket>` carries a live sign-in ticket in its address:
+	 * never cached, and never sent on in a referrer.
+	 *
+	 * @since 1.3.1
+	 *
+	 * @return void
+	 */
+	public static function protect_ticket_page(): void {
+		if ( ! isset( $_GET['bn_2fa'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- presence only.
+			return;
+		}
+		if ( ! defined( 'DONOTCACHEPAGE' ) ) {
+			define( 'DONOTCACHEPAGE', true );
+		}
+		nocache_headers();
+		header( 'Referrer-Policy: no-referrer' );
 	}
 
 	/**
@@ -1327,11 +1347,12 @@ class SocialLogin {
 			array_merge(
 				$extra,
 				array(
-					'email'      => (string) $pending['email'],
-					'user_login' => RegistrationService::unique_login( (string) $pending['email'] ),
-					'password'   => wp_generate_password( 24, true, true ),
-					'invite'     => (string) ( $pending['invite'] ?? '' ),
-					'social'     => array(
+					'email'    => (string) $pending['email'],
+					// No user_login: create() derives it and gives the name-based handle.
+					'name'     => (string) $pending['name'],
+					'password' => wp_generate_password( 24, true, true ),
+					'invite'   => (string) ( $pending['invite'] ?? '' ),
+					'social'   => array(
 						'provider'       => (string) $pending['provider'],
 						'uid'            => (string) $pending['uid'],
 						'email_verified' => ! empty( $pending['email_verified'] ),
@@ -1349,15 +1370,6 @@ class SocialLogin {
 		// only place the marker is set — has_known_password() assumes every other
 		// account HAS a password and demands it before a change.
 		AuthController::mark_password_generated( $user_id );
-
-		if ( '' !== (string) $pending['name'] ) {
-			wp_update_user(
-				array(
-					'ID'           => $user_id,
-					'display_name' => (string) $pending['name'],
-				)
-			);
-		}
 
 		// Adopt the provider avatar when the member has none yet.
 		if ( '' !== (string) $pending['picture'] && '' === (string) get_user_meta( $user_id, 'bn_avatar', true ) ) {

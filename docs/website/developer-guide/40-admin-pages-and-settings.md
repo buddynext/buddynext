@@ -42,7 +42,7 @@ A section appears in the sidebar **only when at least one visible tab is registe
 
 `default_sections()` declares these 13 sections, and only sections with at least one registered tab are registered. The three that register no tabs in free (Monetization, Campaigns, Realtime & Push) stay hidden until Pro is active.
 
-Only four sections keep a link in the wp-admin sidebar by default: `get-started`, `members`, `moderation` and `settings`. Every other section is registered as an unlinked page (null parent), so `admin.php?page=buddynext-spaces` and the other slugs still load and reach the same tabs through the Hub's own rail. Which sections keep a sidebar link is filterable with `buddynext_admin_menu_sections` (receives the list of section keys). While Pro is active a direct "License" link is also added, and an "Add-ons" quick link points at the Add-ons tab.
+The wp-admin sidebar lists the same groups as the Hub's top bar (Home, People, Community, Moderation, Messaging, Monetization, Connect, Settings), in the same order and words, each opening the group's first tab. Only the landing section, `get-started`, is a section link (shown as Home). Every other section is registered as an unlinked page (null parent), so `admin.php?page=buddynext-spaces` and the other slugs still load and reach the same tabs through the Hub's own rail. Extra section links can be added with `buddynext_admin_menu_sections` (receives the list of section keys). While Pro is active a direct "License" link is also added, and an "Add-ons" quick link points at the Add-ons tab.
 
 Other registered pages: `buddynext-setup` is the hidden setup wizard, and `buddynext-automod` is a retired slug that redirects to the Moderation section. Integrations is not its own section - it is a tab (origin `settings:integrations`, labelled "Add-ons") placed into the Platform section by the placement map.
 
@@ -66,8 +66,7 @@ Pro registers 19 admin pages, each a `submenu` under the `buddynext` parent, all
 | `buddynextpro-push-prefs` | Push Preferences |
 | `buddynextpro-realtime` | Realtime |
 | `buddynextpro-scheduled-posts` | Scheduled Posts |
-| `buddynextpro-ai-feed` | AI Feed |
-| `buddynextpro-ai-moderation` | AI Moderation |
+| `buddynextpro-ai` | AI (Settings > AI) |
 | `buddynextpro-payments` | Payments |
 | `buddynextpro-whitelabel` | White-label |
 | `buddynextpro-custom-reactions` | Custom Reactions |
@@ -307,7 +306,7 @@ Core consumers to copy from: `includes/Admin/Spaces.php`, `includes/Admin/Member
 
 ## Provider secrets are encrypted at rest (Pro)
 
-Provider credentials - the FCM service-account JSON, the Soketi secret, the Stripe and PayPal secret keys, the Expo and FCM tokens, the AI embedding key - are **encrypted before they are written to the options table**. A plain database export (or a plugin that dumps options) no longer reveals them.
+Provider credentials - the FCM service-account JSON, the Soketi secret, the Stripe and PayPal secret keys, the Expo and FCM tokens - are **encrypted before they are written to the options table**. A plain database export (or a plugin that dumps options) no longer reveals them.
 
 How it works, and its honest limit:
 

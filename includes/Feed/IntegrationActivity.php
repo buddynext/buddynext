@@ -151,6 +151,51 @@ class IntegrationActivity {
 	 * @api
 	 */
 	public static function publish( int $member_id, string $content, string $link_url, string $link_title = '', string $type = 'link', string $excerpt = '', int $space_id = 0, array $meta = array(), ?string $created_at = null ) {
+		return self::publish_card( $member_id, $content, $link_url, $link_title, $type, $excerpt, $space_id, $meta, $created_at, false );
+	}
+
+	/**
+	 * Publish a typed card that only signed-in members may see (since 1.3.1).
+	 *
+	 * Same arguments and result as publish(). The card is stored at the 'members' audience, so a guest never gets
+	 * it in a feed, Explore, the app API or the post page, and a held or suspended member does not either. Use
+	 * set_audience_by_meta() to move it when the partner item's visibility changes.
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param int         $member_id  Member the card is about.
+	 * @param string      $content    What the member did ("scheduled an event").
+	 * @param string      $link_url   The partner page the card links to.
+	 * @param string      $link_title Title of the partner item.
+	 * @param string      $type       A PostService::ALLOWED_TYPES value.
+	 * @param string      $excerpt    Short excerpt of the partner item.
+	 * @param int         $space_id   BuddyNext space the item belongs to, or 0.
+	 * @param array       $meta       Extra link_meta fields.
+	 * @param string|null $created_at UTC time of the card, or null for now.
+	 * @return int|\WP_Error Post id (0 when an identical card already exists), or WP_Error.
+	 *
+	 * @api
+	 */
+	public static function publish_for_members( int $member_id, string $content, string $link_url, string $link_title = '', string $type = 'link', string $excerpt = '', int $space_id = 0, array $meta = array(), ?string $created_at = null ) {
+		return self::publish_card( $member_id, $content, $link_url, $link_title, $type, $excerpt, $space_id, $meta, $created_at, true );
+	}
+
+	/**
+	 * Shared body of publish() and publish_for_members().
+	 *
+	 * @param int         $member_id  Member.
+	 * @param string      $content    Content.
+	 * @param string      $link_url   Link.
+	 * @param string      $link_title Link title.
+	 * @param string      $type       Post type.
+	 * @param string      $excerpt    Excerpt.
+	 * @param int         $space_id   Space id.
+	 * @param array       $meta       Extra link_meta.
+	 * @param string|null $created_at UTC time or null.
+	 * @param bool        $members    Store at the signed-in-members audience.
+	 * @return int|\WP_Error
+	 */
+	private static function publish_card( int $member_id, string $content, string $link_url, string $link_title, string $type, string $excerpt, int $space_id, array $meta, ?string $created_at, bool $members ) {
 		if ( $member_id <= 0 || '' === $link_url ) {
 			return new \WP_Error( 'invalid_activity', 'member id and link url are required' );
 		}
@@ -189,7 +234,7 @@ class IntegrationActivity {
 					// space's card leaked it onto Explore and profiles (card 10312981296).
 					// 'space_members' lets the feed's space-readability guard decide:
 					// open space -> everyone, private/secret -> members only.
-					'privacy'    => $space_id > 0 ? 'space_members' : 'public',
+					'privacy'    => $members ? 'members' : ( $space_id > 0 ? 'space_members' : 'public' ),
 					'link_url'   => $link_url,
 					'link_meta'  => self::card_meta( $link_url, $link_title, $excerpt, $meta ),
 					'created_at' => $created_at,
@@ -661,6 +706,30 @@ class IntegrationActivity {
 	}
 
 	/**
+	 * Set who a partner item's cards are for: signed-in members only, or everyone.
+	 *
+	 * For a partner object whose visibility level can change (an event moved to "any signed-in member" and
+	 * back). The cards keep their ids, dates and comments. Call it on every partner save, after
+	 * set_space_by_meta(); cards already at the audience are untouched.
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param string $type     Card post type (e.g. 'event').
+	 * @param string $meta_key link_meta field the id was stored under (e.g. 'event_id').
+	 * @param int    $value    The partner id whose cards to change.
+	 * @param bool   $members  True for signed-in members only, false for the audience publish() gives.
+	 * @return int Cards changed.
+	 *
+	 * @api
+	 */
+	public static function set_audience_by_meta( string $type, string $meta_key, int $value, bool $members ): int {
+		if ( '' === $type || '' === $meta_key || $value <= 0 ) {
+			return 0;
+		}
+		return ( new PostService() )->set_link_meta_members_audience( $type, $meta_key, $value, $members );
+	}
+
+	/**
 	 * Put a partner item's card(s) into another Space, found by the link the card points at.
 	 *
 	 * For items a partner identifies by URL only (a Listora listing); see set_space_by_meta() for the id form.
@@ -728,16 +797,63 @@ class IntegrationActivity {
 	}
 
 	/**
-	 * The cards of a type sitting in a Space (link and link_meta), for re-placing them.
+	 * Cards per page read by cards_in_space().
+	 *
+	 * @var int
+	 */
+	public const CARDS_PAGE = 500;
+
+	/**
+	 * One page of the cards of a type sitting in a Space, newest first, for re-placing them.
+	 *
+	 * To reach every card use walk_cards_in_space(), which pages with the cursor.
 	 *
 	 * @since 1.3.0
+	 * @since 1.3.1 Takes a $before_id cursor and returns each card's id.
 	 *
-	 * @param int    $space_id Space id.
-	 * @param string $type     Card post type.
-	 * @return array<int,array{link_url:string,link_meta:array<string,mixed>}>
+	 * @param int    $space_id  Space id.
+	 * @param string $type      Card post type.
+	 * @param int    $before_id Only cards older than this id (0 = from the newest).
+	 * @return array<int,array{id:int,link_url:string,link_meta:array<string,mixed>}>
 	 */
-	public static function cards_in_space( int $space_id, string $type ): array {
-		return ( new PostService() )->cards_in_space( $space_id, $type );
+	public static function cards_in_space( int $space_id, string $type, int $before_id = 0 ): array {
+		return ( new PostService() )->cards_in_space( $space_id, $type, self::CARDS_PAGE, $before_id );
+	}
+
+	/**
+	 * Hand every card of a type in a Space to $each_page, one page (CARDS_PAGE) at a time.
+	 *
+	 * Pages by id, so a card the callback moves out of the Space, withdraws or leaves in place is
+	 * never read twice and a Space with more cards than one page is read to the end.
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param int      $space_id  Space id.
+	 * @param string   $type      Card post type.
+	 * @param callable $each_page Receives one page: array<int,array{id:int,link_url:string,link_meta:array}>.
+	 * @return void
+	 */
+	public static function walk_cards_in_space( int $space_id, string $type, callable $each_page ): void {
+		$before = 0;
+		do {
+			$page = self::cards_in_space( $space_id, $type, $before );
+			if ( array() === $page ) {
+				return;
+			}
+			$each_page( $page );
+			$size   = count( $page );
+			$before = (int) $page[ $size - 1 ]['id'];
+		} while ( $size >= self::CARDS_PAGE );
+	}
+
+	/**
+	 * Whether a card type never shows a picture (a discussion, or a type registered with picture false).
+	 *
+	 * @param string $type Card post type.
+	 * @return bool
+	 */
+	public static function is_text_only( string $type ): bool {
+		return 'discussion' === $type || false === ( self::card_types()[ $type ]['picture'] ?? true );
 	}
 
 	/**
@@ -748,7 +864,7 @@ class IntegrationActivity {
 	 *
 	 * A bridge registers its type here in the same change that publishes it.
 	 *
-	 * @return array<string,array{label:string,icon:string}>
+	 * @return array<string,array{label:string,icon:string,picture:bool,congratulate:bool}>
 	 *
 	 * @api
 	 */
@@ -758,7 +874,7 @@ class IntegrationActivity {
 		 *
 		 * @since 1.2.6
 		 *
-		 * @param array<string,array{label:string,icon:string}> $types Post type => { label, icon }.
+		 * @param array<string,array{label:string,icon:string,picture?:bool,congratulate?:bool}> $types Post type => { label, icon, picture, congratulate }; picture false = text-only card; congratulate true = an achievement a member may congratulate (a badge, a completed course).
 		 */
 		$types = (array) apply_filters( 'buddynext_integration_card_types', array() );
 
@@ -766,12 +882,54 @@ class IntegrationActivity {
 		foreach ( $types as $type => $card ) {
 			if ( is_string( $type ) && '' !== $type && is_array( $card ) && ! empty( $card['label'] ) ) {
 				$out[ $type ] = array(
-					'label' => (string) $card['label'],
-					'icon'  => (string) ( $card['icon'] ?? 'link' ),
+					'label'        => (string) $card['label'],
+					'icon'         => (string) ( $card['icon'] ?? 'link' ),
+					// false = a text-only card type (a job): no picture slot, whatever image was stored.
+					'picture'      => ! isset( $card['picture'] ) || (bool) $card['picture'],
+					// true = an achievement card: the feed item tells a viewer whether they may congratulate and whether they already did.
+					'congratulate' => ! empty( $card['congratulate'] ),
 				);
 			}
 		}
 		return $out;
+	}
+
+	/**
+	 * The label and icon a post type shows on a card: the registered card type, else the core type.
+	 *
+	 * ONE answer for the Explore card, so a card never hardcodes its own word. A registered bridge type
+	 * (event, job, album ...) wins; core post types (announcement, photo, video, audio, link, poll, article,
+	 * discussion) are named here; anything else reads "Post".
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param string $type Post type.
+	 * @return array{label:string,icon:string}
+	 */
+	public static function type_label_icon( string $type ): array {
+		$registered = self::card_types()[ $type ] ?? null;
+		if ( null !== $registered && '' !== $registered['label'] ) {
+			return array(
+				'label' => $registered['label'],
+				'icon'  => $registered['icon'],
+			);
+		}
+		$core = array(
+			'announcement' => array( __( 'Announcement', 'buddynext' ), 'megaphone' ),
+			'photo'        => array( __( 'Photo', 'buddynext' ), 'image' ),
+			'image'        => array( __( 'Photo', 'buddynext' ), 'image' ),
+			'video'        => array( __( 'Video', 'buddynext' ), 'play' ),
+			'audio'        => array( __( 'Audio', 'buddynext' ), 'music' ),
+			'link'         => array( __( 'Link', 'buddynext' ), 'link' ),
+			'poll'         => array( __( 'Poll', 'buddynext' ), 'bar-chart-2' ),
+			'article'      => array( __( 'Article', 'buddynext' ), 'file-text' ),
+			'discussion'   => array( __( 'Discussion', 'buddynext' ), 'message-circle' ),
+		);
+		$def  = $core[ $type ] ?? array( __( 'Post', 'buddynext' ), 'file-text' );
+		return array(
+			'label' => $def[0],
+			'icon'  => $def[1],
+		);
 	}
 
 	/**
@@ -823,7 +981,8 @@ class IntegrationActivity {
 	 * The member's own words for what they did ("posted a new job", "completed a
 	 * course"), for the post header: "Alice added a new listing".
 	 *
-	 * Every bridge stores this as the post content. The header is where a feed
+	 * Every bridge stores this as the post content; an article card stores none and
+	 * reads 'published an article'. The header is where a feed
 	 * names who did what (Facebook, LinkedIn), so the card body shows only the
 	 * item itself. One helper for the feed card, the Explore card and the
 	 * Community Activity block, so a bridge never needs its own.
@@ -837,6 +996,12 @@ class IntegrationActivity {
 	 * @api
 	 */
 	public static function action_line( string $type, string $content, string $title = '' ): string {
+		// An article card stores no content (the card is the article itself), so its
+		// verb is supplied here at render time and older cards read the same. Article
+		// is not a registered card type: it keeps its own cover card and Explore card.
+		if ( BlogPostListener::TYPE === $type ) {
+			return __( 'published an article', 'buddynext' );
+		}
 		if ( ! isset( self::card_types()[ $type ] ) ) {
 			return '';
 		}
@@ -877,6 +1042,11 @@ class IntegrationActivity {
 			$label = $registered['label'] ?? '';
 		}
 
+		// What the member did, not what the thing is: the kicker of a shared badge reads "Badge earned".
+		if ( 'badge' === $type ) {
+			$label = __( 'Badge earned', 'buddynext' );
+		}
+
 		// No link to point at → let the caller fall back to the plain-text body.
 		if ( '' === $url ) {
 			return '';
@@ -895,12 +1065,7 @@ class IntegrationActivity {
 		// writes BOTH names and a caller building this array by hand will reach for
 		// the obvious one. Reading only one of the two is how the covers went
 		// missing the first time.
-		$image = (string) ( $link['thumb'] ?? $link['image'] ?? '' );
-
-		$classes = 'bn-post-card__bridge-card bn-post-card__bridge-card--grid bn-post-card__bridge-card--' . sanitize_html_class( $type );
-		if ( '' !== $image ) {
-			$classes .= ' has-cover';
-		}
+		$image = self::is_text_only( $type ) ? '' : (string) ( $link['thumb'] ?? $link['image'] ?? '' );
 
 		// What a member needs to judge the card without opening it, and what they can do from it.
 		$link_meta = isset( $args['link_meta'] ) && is_array( $args['link_meta'] ) ? $args['link_meta'] : array();
@@ -918,8 +1083,24 @@ class IntegrationActivity {
 		if ( '' !== $resolved['text'] ) {
 			$desc = $resolved['text'];
 		}
+		// A cover the partner resolved for this viewer (an album's, read per viewer) beats a stored one.
+		if ( '' !== $resolved['image'] && ! self::is_text_only( $type ) ) {
+			$image = $resolved['image'];
+		}
+		// A description that only repeats the title (a resume with no summary stores its headline) is the title printed twice.
+		if ( 0 === strcasecmp( trim( $desc ), trim( $title ) ) ) {
+			$desc = '';
+		}
 
-		$html = '<div class="' . esc_attr( $classes ) . '">';
+		// An album or an achievement (a badge, a course) with no picture keeps the picture
+		// slot: a tile with its own icon (a gold medal for a badge), so it is the same size as one with a picture.
+		$tile    = '' === $image && ( 'album' === $type || 'reward' === self::family( $type ) ) && ! self::is_text_only( $type );
+		$classes = 'bn-post-card__bridge-card bn-post-card__bridge-card--grid bn-post-card__bridge-card--' . sanitize_html_class( $type );
+		if ( '' !== $image || $tile ) {
+			$classes .= ' has-cover';
+		}
+
+		$html = '<div class="' . esc_attr( $classes ) . '" data-family="' . esc_attr( self::family( $type ) ) . '">';
 
 		if ( '' !== $image ) {
 			// Decorative: the title beneath it is the accessible name of the same
@@ -927,6 +1108,8 @@ class IntegrationActivity {
 			$html .= '<a class="bn-post-card__bridge-cover" href="' . esc_url( $url ) . '" tabindex="-1" aria-hidden="true">';
 			$html .= '<img src="' . esc_url( $image ) . '" alt="" loading="lazy" decoding="async" />';
 			$html .= '</a>';
+		} elseif ( $tile ) {
+			$html .= '<a class="bn-post-card__bridge-cover bn-post-card__bridge-cover--tile" href="' . esc_url( $url ) . '" tabindex="-1" aria-hidden="true">' . buddynext_get_icon( $icon ) . '</a>';
 		}
 
 		// The type icon sits in front of the label, so the text has the card's full width.
@@ -937,11 +1120,14 @@ class IntegrationActivity {
 		}
 		$html .= '</span>';
 		$html .= '<a class="bn-post-card__bridge-title" href="' . esc_url( $url ) . '">' . esc_html( $title ) . '</a>';
-		$html .= self::render_parts( $facts, $actions );
+		// A badge's level is a small chip, not another icon beside the kicker's.
+		$html .= self::render_facts( $facts, 'badge' === $type );
 		$html .= '</div>';
 		if ( '' !== $desc ) {
 			$html .= '<p class="bn-post-card__bridge-text">' . esc_html( $desc ) . '</p>';
 		}
+		// A grid child of the card, not of the text column: right and centred on a wide card, a full row on a narrow one.
+		$html .= self::render_actions( $actions, self::congratulate_button( $args, $type ) );
 		$html .= '</div>';
 
 		return $html;
@@ -960,6 +1146,13 @@ class IntegrationActivity {
 	 * @var int
 	 */
 	private const JOB_ARGS_MAX = 180;
+
+	/**
+	 * Post ids of achievement cards the viewer has already commented on, filled by prime_live().
+	 *
+	 * @var array<int,bool>
+	 */
+	private static array $viewer_commented = array();
 
 	/**
 	 * Post id => the member the card is about, filled with $live.
@@ -996,6 +1189,8 @@ class IntegrationActivity {
 			}
 		}
 
+		self::prime_viewer_commented( $items, $viewer );
+
 		foreach ( $by_type as $type => $cards ) {
 			/**
 			 * Live facts and actions for the partner cards of one type on this page.
@@ -1020,6 +1215,82 @@ class IntegrationActivity {
 	}
 
 	/**
+	 * Which achievement cards on this page the viewer has already commented on, in ONE query.
+	 *
+	 * Asked only when the page holds a card whose type is flagged `congratulate` that someone
+	 * else made, so a feed of plain posts costs nothing.
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param array $items  Hydrated feed rows.
+	 * @param int   $viewer Current user ID (0 = logged out).
+	 * @return void
+	 */
+	private static function prime_viewer_commented( array $items, int $viewer ): void {
+		if ( $viewer <= 0 ) {
+			return;
+		}
+		$flagged = array();
+		foreach ( self::card_types() as $type => $card ) {
+			if ( $card['congratulate'] ) {
+				$flagged[ $type ] = true;
+			}
+		}
+		$ids     = array();
+		$authors = array();
+		foreach ( $items as $item ) {
+			$id = (int) ( $item['id'] ?? 0 );
+			if ( $id > 0 && isset( $flagged[ (string) ( $item['type'] ?? '' ) ] ) && (int) ( $item['user_id'] ?? 0 ) !== $viewer ) {
+				$ids[ $id ]                        = $id;
+				$authors[ (int) $item['user_id'] ] = true;
+			}
+		}
+		if ( array() === $ids ) {
+			return;
+		}
+		// One query for the page's authors, so the prefill's get_userdata() per card is a cache hit.
+		cache_users( array_keys( $authors ) );
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- the IN list is built from %d placeholders.
+		$done = $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT object_id FROM {$wpdb->prefix}bn_comments WHERE user_id = %d AND object_type = 'post' AND object_id IN ( " . implode( ', ', array_fill( 0, count( $ids ), '%d' ) ) . ' ) AND is_deleted = 0', $viewer, ...array_values( $ids ) ) );
+		foreach ( $ids as $id ) {
+			self::$viewer_commented[ $id ] = false;
+		}
+		foreach ( (array) $done as $id ) {
+			self::$viewer_commented[ (int) $id ] = true;
+		}
+	}
+
+	/**
+	 * The congratulate state of an achievement card for one viewer.
+	 *
+	 * `allowed` is false on the viewer's own card, for a guest, and wherever the viewer could not
+	 * comment on the post (the post card's own rule). `done` is true once the viewer has commented:
+	 * any comment counts. `prefill` is the greeting a composer may start with.
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param array $item   The enriched item.
+	 * @param int   $viewer Current user ID (0 = logged out).
+	 * @return array{allowed:bool,done:bool,prefill:string}
+	 */
+	private static function congratulate_state( array $item, int $viewer ): array {
+		$post_id = (int) ( $item['id'] ?? 0 );
+		$author  = (int) ( $item['user_id'] ?? 0 );
+		$name    = '';
+		if ( $author > 0 ) {
+			$user = get_userdata( $author );
+			$name = $user ? (string) strtok( trim( $user->display_name ), ' ' ) : '';
+		}
+		return array(
+			'allowed' => $viewer > 0 && $viewer !== $author && \BuddyNext\Comments\CommentService::viewer_can_comment( $item, $viewer ),
+			'done'    => ! empty( self::$viewer_commented[ $post_id ] ),
+			/* translators: %s: the first name of the member being congratulated. */
+			'prefill' => '' !== $name ? sprintf( __( 'Congratulations, %s! 🎉', 'buddynext' ), $name ) : __( 'Congratulations! 🎉', 'buddynext' ),
+		);
+	}
+
+	/**
 	 * Put the card's facts and actions on a REST feed item, so the app reads what the page shows.
 	 *
 	 * @since 1.3.0
@@ -1029,7 +1300,6 @@ class IntegrationActivity {
 	 * @return array
 	 */
 	public static function enrich_item( array $item, int $viewer ): array {
-		unset( $viewer );
 		$type = (string) ( $item['type'] ?? '' );
 		if ( ! in_array( $type, self::live_types(), true ) ) {
 			return $item;
@@ -1042,6 +1312,9 @@ class IntegrationActivity {
 		}
 		$resolved     = self::resolve( $type, array(), self::link_meta_of( $item ), (int) ( $item['id'] ?? 0 ) );
 		$item['card'] = $resolved;
+		if ( self::card_types()[ $type ]['congratulate'] ?? false ) {
+			$item['card']['congratulate'] = self::congratulate_state( $item, $viewer );
+		}
 		return $item;
 	}
 
@@ -1060,6 +1333,65 @@ class IntegrationActivity {
 	}
 
 	/**
+	 * The family a card type belongs to, which tints its kicker (icon and label) with one of the existing palette tokens.
+	 *
+	 * Event, Talk, Media, Market, Reward (badge, course, certificate), Work, else neutral. The colour is chosen in CSS from `data-family`.
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param string $type Card post type.
+	 * @return string Family slug.
+	 */
+	public static function family( string $type ): string {
+		$families = array(
+			'event'       => 'event',
+			'discussion'  => 'talk',
+			'album'       => 'media',
+			'media'       => 'media',
+			'photo'       => 'media',
+			'video'       => 'media',
+			'listing'     => 'market',
+			// One gold achievement kicker for what a member earned: a badge, a completed course, a certificate.
+			'course'      => 'reward',
+			'certificate' => 'reward',
+			'badge'       => 'reward',
+			'job'         => 'work',
+		);
+		return $families[ $type ] ?? 'neutral';
+	}
+
+	/**
+	 * The Congratulate button of an achievement card, or '' when this viewer is not offered it.
+	 *
+	 * A plain secondary button. Pressing it opens the comment box with the greeting in it and sends nothing
+	 * (post-card.js, actions.congratulate). Once the viewer has commented it reads "Congratulated". Both
+	 * labels are always laid out, so the state never changes the button's size.
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param array<string,mixed> $args Post-body args ({ bn_post }).
+	 * @param string              $type Card post type.
+	 * @return string Escaped markup.
+	 */
+	private static function congratulate_button( array $args, string $type ): string {
+		$post = isset( $args['bn_post'] ) && is_array( $args['bn_post'] ) ? $args['bn_post'] : array();
+		if ( empty( self::card_types()[ $type ]['congratulate'] ) || empty( $post['id'] ) ) {
+			return '';
+		}
+		$state = self::congratulate_state( $post, get_current_user_id() );
+		if ( ! $state['allowed'] ) {
+			return '';
+		}
+		return '<button type="button" class="bn-btn bn-post-card__congratulate' . ( $state['done'] ? ' is-done' : '' ) . '" data-size="sm" data-variant="secondary" data-bn-congratulate'
+			. ' data-prefill="' . esc_attr( $state['prefill'] ) . '"' . ( $state['done'] ? ' aria-disabled="true"' : '' ) . ' data-wp-on--click="actions.congratulate">'
+			. '<span class="bn-post-card__congratulate-icon" aria-hidden="true">' . buddynext_get_icon( 'party-popper' ) . '</span>'
+			. '<span class="bn-post-card__congratulate-label">'
+			. '<span class="bn-post-card__congratulate-todo">' . esc_html__( 'Congratulate', 'buddynext' ) . '</span>'
+			. '<span class="bn-post-card__congratulate-done">' . esc_html__( 'Congratulated', 'buddynext' ) . '</span>'
+			. '</span></button>';
+	}
+
+	/**
 	 * The facts line and button row of a card, ready to echo (escaped).
 	 *
 	 * One markup for every card, so the hand-written discussion card and the shared bridge card cannot drift.
@@ -1068,25 +1400,52 @@ class IntegrationActivity {
 	 *
 	 * @param array<int,array{icon:string,text:string}> $facts   Cleaned facts (see facts()).
 	 * @param array<int,array{label:string,url:string}> $actions Cleaned buttons (see actions()).
+	 * @param string                                    $extra   Escaped markup of a button that is not a link (Congratulate), drawn last in the row.
 	 * @return string
 	 */
-	public static function render_parts( array $facts, array $actions ): string {
-		$html = '';
-		if ( array() !== $facts ) {
-			$html .= '<ul class="bn-post-card__bridge-facts">';
-			foreach ( $facts as $fact ) {
-				$html .= '<li>' . ( '' !== $fact['icon'] ? '<span class="bn-post-card__bridge-fact-icon" aria-hidden="true">' . buddynext_get_icon( $fact['icon'] ) . '</span>' : '' ) . '<span>' . esc_html( $fact['text'] ) . '</span></li>';
-			}
-			$html .= '</ul>';
+	public static function render_parts( array $facts, array $actions, string $extra = '' ): string {
+		return self::render_facts( $facts ) . self::render_actions( $actions, $extra );
+	}
+
+	/**
+	 * The facts line of a card, ready to echo (escaped); '' when there are none.
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param array<int,array{icon:string,text:string}> $facts Cleaned facts (see facts()).
+	 * @param bool                                      $chips Draw each fact as a small chip with no icon (a badge's level).
+	 * @return string
+	 */
+	public static function render_facts( array $facts, bool $chips = false ): string {
+		if ( array() === $facts ) {
+			return '';
 		}
-		if ( array() !== $actions ) {
-			$html .= '<div class="bn-post-card__bridge-actions">';
-			foreach ( $actions as $i => $action ) {
-				$html .= '<a class="bn-btn" data-size="sm" data-variant="' . ( 0 === $i ? 'primary' : 'secondary' ) . '" href="' . esc_url( $action['url'] ) . '">' . esc_html( $action['label'] ) . '</a>';
-			}
-			$html .= '</div>';
+		$html = '<ul class="bn-post-card__bridge-facts' . ( $chips ? ' bn-post-card__bridge-facts--chips' : '' ) . '">';
+		foreach ( $facts as $fact ) {
+			$icon  = ! $chips && '' !== $fact['icon'] ? '<span class="bn-post-card__bridge-fact-icon" aria-hidden="true">' . buddynext_get_icon( $fact['icon'] ) . '</span>' : '';
+			$html .= '<li>' . $icon . '<span>' . esc_html( $fact['text'] ) . '</span></li>';
 		}
-		return $html;
+		return $html . '</ul>';
+	}
+
+	/**
+	 * The button row of a card, ready to echo (escaped); '' when there is no button.
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param array<int,array{label:string,url:string}> $actions Cleaned buttons (see actions()).
+	 * @param string                                    $extra   Escaped markup of a button that is not a link (Congratulate), drawn last.
+	 * @return string
+	 */
+	public static function render_actions( array $actions, string $extra = '' ): string {
+		if ( array() === $actions && '' === $extra ) {
+			return '';
+		}
+		$html = '<div class="bn-post-card__bridge-actions">';
+		foreach ( $actions as $i => $action ) {
+			$html .= '<a class="bn-btn" data-size="sm" data-variant="' . ( 0 === $i ? 'primary' : 'secondary' ) . '" href="' . esc_url( $action['url'] ) . '">' . esc_html( $action['label'] ) . '</a>';
+		}
+		return $html . $extra . '</div>';
 	}
 
 	/**
@@ -1106,7 +1465,7 @@ class IntegrationActivity {
 	 * @param array<string,mixed> $link      The card's link preview.
 	 * @param array<string,mixed> $link_meta The card's stored link meta.
 	 * @param int                 $post_id   Post id (0 when unknown).
-	 * @return array{facts:array<int,array{icon:string,text:string}>,actions:array<int,array{label:string,url:string}>,title:string,text:string,url:string} A live answer may also name a better title, the short text under it and the address the title opens; '' = keep the stored ones.
+	 * @return array{facts:array<int,array{icon:string,text:string}>,actions:array<int,array{label:string,url:string}>,title:string,text:string,url:string,image:string} A live answer may also name a better title, the short text under it, the address the title opens and a cover for this viewer; '' = keep the stored ones.
 	 */
 	public static function resolve( string $type, array $link, array $link_meta, int $post_id ): array {
 		$live = $post_id > 0 ? ( self::$live[ $post_id ] ?? array() ) : array();
@@ -1160,6 +1519,7 @@ class IntegrationActivity {
 			'title'   => $title,
 			'text'    => $text,
 			'url'     => esc_url_raw( $url, array( 'http', 'https' ) ),
+			'image'   => esc_url_raw( trim( (string) ( $live['image'] ?? '' ) ), array( 'http', 'https' ) ),
 		);
 	}
 

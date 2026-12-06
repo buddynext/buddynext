@@ -171,4 +171,32 @@ class IntegrationControlsAdminTest extends \WP_UnitTestCase {
 		$this->assertMatchesRegularExpression( '/name="subtab\[qaint\]\[opt\]"[^>]*disabled[^>]*data-bn-int-needs-nav data-bn-int-saved="1"/', $html, 'disabled, its stored choice kept for the switch back' );
 		$this->assertStringContainsString( 'data-bn-int-nav-reason>', $html, 'the reason shows' );
 	}
+
+	/**
+	 * An integration's own hint replaces the default Navigation help, escaped;
+	 * Articles without Member Blog says what its switch governs.
+	 */
+	public function test_nav_hint_replaces_the_default_navigation_help(): void {
+		add_filter(
+			'buddynext_integrations',
+			static function ( array $items ): array {
+				$items['qahint'] = array(
+					'label'    => 'QA Hint',
+					'has_nav'  => true,
+					'nav_hint' => 'Shows <b>the</b> composer tab.',
+				);
+				return $items;
+			}
+		);
+		add_filter( 'buddynext_integrations', array( new \BuddyNext\Bridges\MemberBlogBridge(), 'register_integration' ), 20 );
+		\BuddyNext\Integrations\IntegrationRegistry::instance()->reset();
+
+		ob_start();
+		( new IntegrationControlsAdmin() )->render_page();
+		$html = (string) ob_get_clean();
+
+		$this->assertStringContainsString( 'Shows &lt;b&gt;the&lt;/b&gt; composer tab.', $html, 'the hint is escaped' );
+		$this->assertStringContainsString( 'Shows the Article tab in the feed composer.', $html, 'Articles without Member Blog says what its switch does' );
+		$this->assertStringContainsString( 'Adds its tab to member menus.', $html, 'an integration without a hint keeps the default' );
+	}
 }

@@ -79,17 +79,20 @@ $bn_action = static function ( string $css_class, string $icon, string $label, s
 };
 
 // One reaction glyph: the bundled emoji, else the owner's character/colour glyph.
-$bn_glyph = static function ( ?array $reaction, int $size ): void {
+$bn_glyph = static function ( ?array $reaction, int $size, bool $animated = false ): void {
 	if ( null === $reaction ) {
 		echo '&#9825;'; // ♡ - nothing chosen.
 		return;
 	}
 	if ( '' !== (string) $reaction['emoji_url'] ) {
+		// Only the picker and the viewer's own reaction face carry the animated version; the face plays only while pointed at.
+		$bn_anim = $animated && '' !== (string) ( $reaction['animated_url'] ?? '' ) ? ' data-animated-src="' . esc_url( (string) $reaction['animated_url'] ) . '"' : '';
 		printf(
-			'<img src="%1$s" alt="%2$s" width="%3$d" height="%3$d">',
+			'<img src="%1$s" alt="%2$s" width="%3$d" height="%3$d"%4$s>',
 			esc_url( (string) $reaction['emoji_url'] ),
 			esc_attr( (string) $reaction['label'] ),
-			absint( $size )
+			absint( $size ),
+			$bn_anim // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from esc_url() above.
 		);
 		return;
 	}
@@ -150,13 +153,13 @@ foreach ( (array) $reactions as $bn_r ) {
 				?>
 				<span class="bn-comment__react-wrap">
 					<button type="button" class="bn-comment__like-btn" data-reaction="<?php echo esc_attr( $bn_mine ); ?>" data-liked="<?php echo '' !== $bn_mine ? '1' : '0'; ?>" aria-pressed="<?php echo '' !== $bn_mine ? 'true' : 'false'; ?>"<?php echo '' !== $bn_tint ? ' style="' . esc_attr( $bn_tint ) . '"' : ''; ?>>
-						<span class="bn-comment__like-icon"><?php $bn_glyph( $bn_meta, 16 ); ?></span>
+						<span class="bn-comment__like-icon"><?php $bn_glyph( $bn_meta, 16, true ); ?></span>
 						<span class="bn-comment__like-label"><?php echo esc_html( $bn_meta ? (string) $bn_meta['label'] : __( 'React', 'buddynext' ) ); ?></span>
 						<span class="bn-comment__like-count"><?php echo esc_html( (string) (int) ( $bn_c['like_count'] ?? 0 ) ); ?></span>
 					</button>
 					<div class="bn-comment__react-picker" role="toolbar" aria-label="<?php esc_attr_e( 'Choose reaction', 'buddynext' ); ?>" hidden>
 						<?php foreach ( $bn_reactions_by_slug as $bn_slug => $bn_reaction ) : ?>
-							<button type="button" class="bn-comment__react-option" data-reaction="<?php echo esc_attr( (string) $bn_slug ); ?>" aria-label="<?php echo esc_attr( (string) $bn_reaction['label'] ); ?>" title="<?php echo esc_attr( (string) $bn_reaction['label'] ); ?>"><?php $bn_glyph( $bn_reaction, 28 ); ?></button>
+							<button type="button" class="bn-comment__react-option" data-reaction="<?php echo esc_attr( (string) $bn_slug ); ?>" aria-label="<?php echo esc_attr( (string) $bn_reaction['label'] ); ?>" title="<?php echo esc_attr( (string) $bn_reaction['label'] ); ?>"><?php $bn_glyph( $bn_reaction, 28, true ); ?></button>
 						<?php endforeach; ?>
 					</div>
 				</span>

@@ -111,12 +111,13 @@ class AlbumSuspendedOwnerTest extends \WP_UnitTestCase {
 	}
 
 	/**
-	 * Visible while the owner is in good standing; hidden from a guest and another member once suspended, on the
-	 * list, the single album and its pictures; a site administrator still sees it.
+	 * Visible while the owner is in good standing and under a plain suspension (actions only, 1.3.1); hidden from a
+	 * guest and another member once the suspension hides their posts, on the list, the single album and its
+	 * pictures; a site administrator still sees it.
 	 *
 	 * @return void
 	 */
-	public function test_a_suspended_members_album_is_hidden_from_guests_and_members(): void {
+	public function test_a_hidden_members_album_is_hidden_from_guests_and_members(): void {
 		$member = self::factory()->user->create();
 		$this->assertTrue( Galleries::can_view_album( $this->album, 0 ), 'Fixture is wrong: the album should be public.' );
 		$this->assertCount( 1, Galleries::user_albums( $this->owner, 0 ) );
@@ -124,10 +125,13 @@ class AlbumSuspendedOwnerTest extends \WP_UnitTestCase {
 
 		$admin = self::factory()->user->create( array( 'role' => 'administrator' ) );
 		$this->assertIsInt( buddynext_service( 'moderation' )->suspend_user( $this->owner, $admin, 'Repeated spam links', array( 'duration_days' => 7 ) ) );
+		$this->assertTrue( Galleries::can_view_album( $this->album, $member ), 'A plain suspension hid the album.' );
+		buddynext_service( 'moderation' )->unsuspend( $this->owner );
+		$this->assertIsInt( buddynext_service( 'moderation' )->suspend_user( $this->owner, $admin, 'Repeated spam links', array( 'duration_days' => 7, 'hide_posts' => true ) ) );
 
 		foreach ( array( 0, $member ) as $viewer ) {
 			wp_set_current_user( $viewer );
-			$this->assertFalse( Galleries::can_view_album( $this->album, $viewer ), 'A suspended member\'s album is still public.' );
+			$this->assertFalse( Galleries::can_view_album( $this->album, $viewer ), 'A hidden member\'s album is still public.' );
 			$this->assertSame( array(), Galleries::user_albums( $this->owner, $viewer ), 'The album list still shows it.' );
 			$this->assertSame( array(), Galleries::album_media_ids( $this->album, $viewer ), 'The album pictures are still listed.' );
 		}

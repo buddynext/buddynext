@@ -381,7 +381,7 @@ $mod_privacy = array(
 								<div class="bn-space-mod__report-body">
 									<?php if ( ! empty( $r_content ) ) : ?>
 										<blockquote class="bn-space-mod__report-quote">
-											<?php echo esc_html( wp_trim_words( $r_content, 30 ) ); ?>
+											<?php echo esc_html( buddynext_trim_words( (string) $r_content, 30 ) ); ?>
 										</blockquote>
 									<?php endif; ?>
 

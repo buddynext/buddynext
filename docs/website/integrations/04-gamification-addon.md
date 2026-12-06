@@ -81,11 +81,11 @@ A space can have its own **Leaderboard** tab, ranking only that space's members.
 
 ## Good to know
 
-- A suspended member earns no points while suspended, so no badge, level or points toast follows. They are also left off the leaderboard while suspended (with WB Gamification 1.7.0 or later). Points earned before the suspension stay, and earning and the leaderboard place return when the suspension ends.
+- A suspended member earns no points while suspended, so no badge, level or points toast follows. They are also left off the leaderboard while suspended (with WB Gamification 1.7.0 or later), as are shadow-banned members. Points earned before the suspension stay, and earning and the leaderboard place return when the suspension ends.
 - **Inert when WB Gamification is not active.** Without the companion plugin, the integration does nothing - no Achievements tab, no leaderboard link, no badge feed activity. BuddyNext checks for WB Gamification before wiring anything in, so there is no error or empty surface on a site that does not run it.
 - **The Achievements tab is data-gated.** It only appears for members who have earned a badge or any points. New members never see an empty Achievements tab.
 - **Shared credential badges post to the feed; participation badges do not.** The member chooses to share. This keeps real milestones visible without flooding the feed with routine awards.
-- **Newer WB Gamification, newer features.** Kudos, ranks, shared badges and space leaderboards need WB Gamification 1.6.5 or later. On an older version those features stay hidden instead of causing errors.
+- **Newer WB Gamification, newer features.** Kudos, space leaderboards, a custom points name and public badge pages need WB Gamification 1.6.5 or later (1.6.3 is the minimum for the integration). On an older version those features stay hidden instead of causing errors.
 - **You control every value.** All point amounts, badge definitions, and levels live in WB Gamification. BuddyNext supplies the list of community actions; you decide what each is worth.
 
 ## Free vs Pro

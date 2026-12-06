@@ -76,6 +76,17 @@ if ( '' === $redirect_to ) {
 	$redirect_to = \BuddyNext\Auth\AuthController::referer_destination();
 }
 
+// A door that cannot show the code step itself (social sign-in) sends a 2FA member
+// here with ?bn_2fa=<ticket>. Open the existing code step for a live ticket; anything
+// else (expired, made up) falls back to the plain form with the same notice.
+$twofa_ticket = '';
+if ( isset( $_GET['bn_2fa'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+	$twofa_ticket = \BuddyNext\Auth\TwoFactorService::pending_ticket( sanitize_text_field( wp_unslash( (string) $_GET['bn_2fa'] ) ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+	if ( '' === $twofa_ticket ) {
+		$login_error = __( 'Your sign-in session expired. Please sign in again.', 'buddynext' );
+	}
+}
+
 /**
  * Filter — third-party social-login providers.
  *
@@ -106,8 +117,8 @@ $signup_url = \BuddyNext\Core\PageRouter::signup_url( null ); // Carries the vis
 				'restNonce'      => $rest_nonce,
 				'restUrl'        => $rest_root,
 				'redirectTo'     => esc_url_raw( $redirect_to ),
-				'twofaStep'      => false,
-				'twofaToken'     => '',
+				'twofaStep'      => '' !== $twofa_ticket,
+				'twofaToken'     => $twofa_ticket,
 				'twofaCode'      => '',
 				'twofaError'     => '',
 				'emailHint'      => '',
@@ -199,10 +210,21 @@ $signup_url = \BuddyNext\Core\PageRouter::signup_url( null ); // Carries the vis
 						type="submit"
 						data-wp-bind--disabled="state.submitDisabled">
 						<span data-wp-bind--hidden="state.submitting"><?php esc_html_e( 'Sign in', 'buddynext' ); ?></span>
-						<span data-wp-bind--hidden="!state.submitting"><?php esc_html_e( 'Signing in...', 'buddynext' ); ?></span>
+						<span data-wp-bind--hidden="!state.submitting" hidden><?php esc_html_e( 'Signing in...', 'buddynext' ); ?></span>
 						<?php buddynext_icon( 'arrow-right' ); ?>
 					</button>
 				</form>
+
+				<?php
+				/**
+				 * Fires under the password form, inside the sign-in panel.
+				 *
+				 * A place for another sign-in door (Pro's emailed login link) to add its entry point.
+				 *
+				 * @since 1.3.1
+				 */
+				do_action( 'buddynext_login_after_form' );
+				?>
 
 				<?php if ( ! empty( $social_providers ) ) : ?>
 					<div class="bn-auth-divider"><?php esc_html_e( 'or continue with', 'buddynext' ); ?></div>
@@ -283,7 +305,7 @@ $signup_url = \BuddyNext\Core\PageRouter::signup_url( null ); // Carries the vis
 						type="submit"
 						data-wp-bind--disabled="state.twofaDisabled">
 						<span data-wp-bind--hidden="state.submitting"><?php esc_html_e( 'Verify and sign in', 'buddynext' ); ?></span>
-						<span data-wp-bind--hidden="!state.submitting"><?php esc_html_e( 'Verifying...', 'buddynext' ); ?></span>
+						<span data-wp-bind--hidden="!state.submitting" hidden><?php esc_html_e( 'Verifying...', 'buddynext' ); ?></span>
 						<?php buddynext_icon( 'arrow-right' ); ?>
 					</button>
 				</form>
@@ -293,10 +315,24 @@ $signup_url = \BuddyNext\Core\PageRouter::signup_url( null ); // Carries the vis
 						data-wp-bind--disabled="state.emailSent"
 						data-wp-on--click="actions.sendEmailCode">
 						<span data-wp-bind--hidden="state.emailSent"><?php esc_html_e( 'Email me a code instead', 'buddynext' ); ?></span>
-						<span data-wp-bind--hidden="!state.emailSent" data-wp-text="state.emailHintText"></span>
+						<span data-wp-bind--hidden="!state.emailSent" hidden data-wp-text="state.emailHintText"></span>
 					</button>
 				</div>
 			</section>
+
+			<?php
+			/**
+			 * Fires after the sign-in and two-step panels, inside the login card.
+			 *
+			 * Panels printed here are siblings of the Free panels; an add-on shows one by
+			 * hiding `.bn-auth-panel[data-active]` on the card the way `.bn-2fa-active` does.
+			 * The card's Interactivity context (`buddynext/auth-login`) is readable from a
+			 * nested store, so an add-on can open the two-step panel with a ticket.
+			 *
+			 * @since 1.3.1
+			 */
+			do_action( 'buddynext_login_panels' );
+			?>
 		</div>
 	</div>
 	</div>

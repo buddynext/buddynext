@@ -213,6 +213,8 @@
 			// The engine's download answer, printed on the tile so the player and
 			// the error fallback follow it before the /media fetch returns.
 			noDownload: '1' === tile.getAttribute( 'data-no-download' ),
+			// MediaVerse holds it for review: the tile's own (translated) label is shown on the stage.
+			held:   '1' === tile.getAttribute( 'data-bn-held' ) ? tile.querySelector( '.bn-media-tile__held' ) : null,
 		};
 	}
 
@@ -255,6 +257,11 @@
 		if ( item.noDownload && 'img' !== el.tagName.toLowerCase() ) { el.setAttribute( 'controlsList', 'nodownload' ); }
 		el.className = 'bn-lightbox__media';
 		stage.appendChild( el );
+		if ( item.held ) {
+			var held = item.held.cloneNode( true );
+			held.classList.add( 'bn-lightbox__held' );
+			stage.appendChild( held );
+		}
 		overlay.classList.toggle( 'bn-lightbox--has-nav', gallery.length > 1 );
 		// Private DM media: switch the lightbox into its slimmed (no social
 		// chrome) mode for this item.
@@ -283,9 +290,11 @@
 		gallery.forEach( function ( item ) {
 			if ( item.id === id ) { item.noDownload = noDownload; }
 		} );
-		document.querySelectorAll( '.bn-media-tile[data-bn-media-id="' + id + '"]' ).forEach( function ( tile ) {
+		document.querySelectorAll( '.bn-media-tile[data-bn-media-id="' + id + '"], [data-bn-card-open][data-bn-media-id="' + id + '"]' ).forEach( function ( tile ) {
 			if ( noDownload ) { tile.setAttribute( 'data-no-download', '1' ); } else { tile.removeAttribute( 'data-no-download' ); }
 			setNoDownload( tile.querySelector( 'audio' ), noDownload );
+			var card = tile.closest( '[data-bn-media-card]' );
+			if ( card ) { setNoDownload( card.querySelector( 'video, audio' ), noDownload ); }
 		} );
 	}
 
@@ -1470,15 +1479,16 @@
 	// player must PLAY, not open — skip clicks that land inside an <audio>/<video>
 	// element (its own controls). The music icon and the rest of the tile still open.
 	document.addEventListener( 'click', function ( e ) {
-		var tile = e.target.closest( '.bn-media-tile[data-bn-media-id]' );
+		// A tile, or the title of a playable clip card (MediaRenderer::feed_card): one viewer for both.
+		var tile = e.target.closest( '.bn-media-tile[data-bn-media-id], [data-bn-card-open]' );
 		if ( ! tile ) { return; }
-		if ( e.target.closest( 'audio, video' ) ) { return; }
+		if ( e.target.closest( 'audio, video, [data-bn-card-play]' ) ) { return; }
 		var type = tile.getAttribute( 'data-media-type' );
 		if ( ! isOpenableType( type ) ) { return; }
 		e.preventDefault();
 		var grid  = tile.closest( '[data-bn-media-grid]' ) || tile.parentElement;
 		var tiles = Array.prototype.slice.call(
-			grid.querySelectorAll( '.bn-media-tile[data-bn-media-id]' )
+			grid.querySelectorAll( '.bn-media-tile[data-bn-media-id], [data-bn-card-open]' )
 		).filter( function ( t ) {
 			return isOpenableType( t.getAttribute( 'data-media-type' ) );
 		} );

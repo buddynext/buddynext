@@ -85,6 +85,10 @@ The three types - Open, Private, and Secret - and all of their join, leave, and 
 
 BuddyNext Pro adds a fourth dimension on top of these types: **membership-gated (paid) spaces**. A gated space still uses one of the three privacy types, but it also requires the joining member to hold a specific paid entitlement before the join goes through. When a space is marked as gated, the join check verifies the member's access and shows an upgrade prompt to anyone who lacks it; members who qualify join normally. This lets you sell access to a space as part of a membership plan. See the Gated Spaces documentation for how to configure paid access and connect it to your membership plans.
 
+## What changed in 1.3.1
+
+- **Plan-limited Space creation points to upgrade.** If your plan does not include creating Spaces, the Spaces page shows an **Upgrade to create a space** link to the plans page instead of a button you cannot use (BuddyNext Pro).
+
 ## Related
 
 - [Managing Space Members](04-managing-members.md) - approvals, invites, and the Require-approval toggle

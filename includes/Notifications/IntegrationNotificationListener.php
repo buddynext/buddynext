@@ -268,14 +268,6 @@ class IntegrationNotificationListener implements ListenerInterface {
 		// fires), not the "Show in navigation" switch: hiding a tab is not a request
 		// to silence the integration. Members mute types in their own preferences.
 
-		if ( $actor > 0 ) {
-			$blocks = buddynext_service( 'blocks' );
-			if ( is_object( $blocks ) && method_exists( $blocks, 'has_blocked' )
-				&& ( $blocks->has_blocked( $recipient, $actor ) || $blocks->has_blocked( $actor, $recipient ) ) ) {
-				return 0;
-			}
-		}
-
 		$object_type = sanitize_key( (string) ( $payload['object_type'] ?? '' ) );
 		$group_key   = sanitize_key( (string) ( $payload['group_key'] ?? '' ) );
 		$context     = is_array( $payload['context'] ?? null ) ? $payload['context'] : array();

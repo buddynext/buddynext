@@ -70,7 +70,7 @@ Gamification is an integration, so setup is two steps: install the companion, th
 
 ### 1. Install the WB Gamification companion
 
-From the BuddyNext admin, open **BuddyNext > Platform > Add-ons** and install WB Gamification with one click. BuddyNext handles the download and activation for you; you do not upload a zip or search the plugin directory. Once it is active, BuddyNext starts sending member actions to it and the gamification surfaces come to life. See the Gamification integration page for the install walkthrough and what each surface lights up.
+From the BuddyNext admin, open **BuddyNext > Connect > Add-ons** and install WB Gamification with one click. BuddyNext handles the download and activation for you; you do not upload a zip or search the plugin directory. Once it is active, BuddyNext starts sending member actions to it and the gamification surfaces come to life. See the Gamification integration page for the install walkthrough and what each surface lights up.
 
 ### 2. Set the gamification hub page
 
@@ -86,7 +86,7 @@ WB Gamification publishes a hub page that hosts the leaderboard and badge views.
 
 - **The activity streak is BuddyNext's own.** The "N days in a row" card in the sidebar is the one exception to everything above: BuddyNext works it out itself, from the member's own posts, comments, and reactions. WB Gamification's own streak (shown on the Achievements tab and the leaderboard) is treated as the source of truth once it has a value for the member, so the two surfaces do not show two different streak numbers.
 - **Inert without the companion.** If WB Gamification is not installed or not active, points, badges, and levels do nothing and no errors appear. The profile tabs, badge grid, and leaderboard hide themselves, and member actions simply carry on without being scored. Installing the companion later turns everything on with no further setup on the BuddyNext side.
-- **A suspended member earns nothing.** While a member is suspended they earn no points, badges or levels, and they are left off the leaderboard. Points earned before the suspension stay, and the member returns to the leaderboard when the suspension ends. Keeping them off the leaderboard needs WB Gamification 1.7.0 or later.
+- **A suspended member earns nothing.** While a member is suspended they earn no points, badges or levels, and they are left off the leaderboard. Hidden members (a suspension that hides their posts, or a shadow ban) are left off it too. Points earned before the suspension stay, and the member returns to the leaderboard when the suspension ends. Keeping them off the leaderboard needs WB Gamification 1.7.0 or later.
 - **Self-reactions do not earn points.** Reacting to your own content awards nothing, so members cannot farm points by reacting to themselves.
 - **The owner controls the numbers.** The point values above are BuddyNext's defaults. Every value, cap, cooldown, badge, and level threshold is editable in WB Gamification, so your community's economy is yours to balance.
 - **Nothing to back-fill.** Points accrue from the moment the companion is active. Actions taken before install are not retroactively scored.

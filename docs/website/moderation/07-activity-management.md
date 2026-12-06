@@ -14,7 +14,7 @@ The Activity screen exists for exactly that. It lists all activity regardless of
 
 ## Where to find it
 
-**BuddyNext > Engagement > Activity.** The screen is restricted to site administrators.
+**BuddyNext > Community > Activity.** The screen is restricted to site administrators.
 
 ## How it works
 

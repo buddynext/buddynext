@@ -65,9 +65,12 @@ class OnlineMembersWidget extends \WP_Widget {
 			wp_cache_set( $cache_key, $ids, self::CACHE_GROUP, self::CACHE_TTL );
 		}
 
-		// The cached list is shared; drop members who hide their status per viewer.
-		$ids   = \BuddyNext\Realtime\PresenceService::without_hidden( (array) $ids, get_current_user_id() );
-		$users = empty( $ids )
+		// The cached list is shared; per viewer, drop members who hide their status
+		// and members hidden from this viewer (PrivacyService read rule, one batch).
+		$viewer = get_current_user_id();
+		$ids    = \BuddyNext\Realtime\PresenceService::without_hidden( (array) $ids, $viewer );
+		$ids    = array_values( array_diff( $ids, buddynext_service( 'privacy' )->hidden_member_ids( $viewer, $ids ) ) );
+		$users  = empty( $ids )
 			? array()
 			: get_users(
 				array(

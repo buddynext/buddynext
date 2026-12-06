@@ -81,6 +81,16 @@ class MediaAssets {
 		);
 		wp_set_script_translations( 'bn-media-lightbox', 'buddynext', BUDDYNEXT_DIR . 'languages' );
 
+		// Playable video and audio feed cards (MediaRenderer::feed_card). Delegated, so it needs no init.
+		$card_js = $dir . 'assets/js/media/card-player.js';
+		wp_enqueue_script(
+			'bn-media-card-player',
+			$url . 'assets/js/media/card-player.js',
+			array(),
+			file_exists( $card_js ) ? $base_ver . '.' . (string) filemtime( $card_js ) : $base_ver,
+			true
+		);
+
 		// Config for the interactive lightbox. It consumes WPMediaVerse at the
 		// API level only — reactions / comments / favorite / view all hit the
 		// engine REST routes (mvs/v1/media/{id}/...). The reaction set mirrors

@@ -187,28 +187,28 @@ class Insights {
 		}
 
 		global $wpdb;
-		$p     = $wpdb->prefix;
 		$now   = time();
 		$d7    = gmdate( 'Y-m-d H:i:s', $now - 7 * DAY_IN_SECONDS );
 		$d30ts = $now - 30 * DAY_IN_SECONDS;
 
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared
-		$members_total  = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->users}" . buddynext_member_scope_sql( $wpdb->users . '.ID', ' WHERE ' ) );
+		// Members, Spaces and posts: CommunityCounts, the figures Explore shows too.
+		$members_total  = \BuddyNext\Core\CommunityCounts::members();
 		$members_new_7d = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->users} WHERE user_registered >= %s" . buddynext_member_scope_sql( $wpdb->users . '.ID', ' AND ' ), $d7 ) );
 		$active_30d     = (int) $wpdb->get_var(
 			$wpdb->prepare(
-				"SELECT COUNT(*) FROM {$p}bn_presence WHERE last_active >= %d",
+				"SELECT COUNT(*) FROM {$wpdb->prefix}bn_presence WHERE last_active >= %d",
 				$d30ts
 			)
 		);
 
-		$posts_total     = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$p}bn_posts" );
-		$posts_7d        = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$p}bn_posts WHERE created_at >= %s", $d7 ) );
-		$spaces_total    = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$p}bn_spaces" );
-		$comments_total  = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$p}bn_comments" );
-		$reactions_total = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$p}bn_reactions" );
-		$connections_tot = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$p}bn_connections WHERE status = 'accepted'" );
-		$follows_total   = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$p}bn_follows WHERE status = 'approved'" );
+		$posts_total     = \BuddyNext\Core\CommunityCounts::posts();
+		$posts_7d        = \BuddyNext\Core\CommunityCounts::posts( $d7 );
+		$spaces_total    = \BuddyNext\Core\CommunityCounts::spaces();
+		$comments_total  = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}bn_comments" );
+		$reactions_total = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}bn_reactions" );
+		$connections_tot = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}bn_connections WHERE status = 'accepted'" );
+		$follows_total   = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}bn_follows WHERE status = 'approved'" );
 
 		// 14-day signup histogram (oldest → newest), zero-filled, bucketed by the site's day.
 		$site_tz = wp_timezone();
@@ -227,7 +227,7 @@ class Insights {
 
 		$signups = array();
 		for ( $i = 13; $i >= 0; $i-- ) {
-			$day             = wp_date( 'Y-m-d', $now - $i * DAY_IN_SECONDS );
+			$day             = buddynext_date_local( $now - $i * DAY_IN_SECONDS, 'Y-m-d' );
 			$signups[ $day ] = isset( $rows[ $day ] ) ? (int) $rows[ $day ]->c : 0;
 		}
 
@@ -276,7 +276,7 @@ class Insights {
 		$max  = max( 1, max( $signups ) );
 		$utc  = new \DateTimeZone( 'UTC' );
 		$days = array_keys( $signups );
-		$date = static fn( string $day, string $format ): string => (string) wp_date( $format, (int) strtotime( $day . ' 12:00:00 UTC' ), $utc );
+		$date = static fn( string $day, string $format ): string => buddynext_date_local( $day . ' 12:00:00', $format, $utc );
 
 		echo '<ol class="bn-spark">';
 		foreach ( $signups as $day => $count ) {

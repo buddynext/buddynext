@@ -5,7 +5,7 @@ Requires at least: 6.9
 Tested up to: 7.1
 Requires PHP: 8.1
 Requires MySQL: 5.7.8 (or MariaDB 10.2.7)
-Stable tag: 1.3.0
+Stable tag: 1.3.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -71,7 +71,124 @@ Yes. Network Activate it (BuddyNext first, then Pro). One community runs on the 
 
 Direct messaging and media are powered by the MediaVerse companion plugin. BuddyNext gates those surfaces until it is active.
 
+== Credits ==
+
+* Reaction emoji: Noto Emoji by Google (https://github.com/googlefonts/noto-emoji), Copyright 2013 Google, Inc., licensed under the Apache License 2.0. The files are unmodified; the licence text and a checksum for each file are in assets/emoji/NOTICE.
+* Other emoji: Microsoft Fluent Emoji (MIT code, CC BY 4.0 assets). Icons: Lucide (ISC).
+
 == Changelog ==
+
+= 1.3.1 - December 2026 =
+
+New attached-item feed cards with a comment preview and Congratulate, boxed poll and schedule panels in the post box, and Noto Emoji reactions.
+
+* New      - Search shows each person the posts they may read, including followers-only, connections-only, members-only and only-me posts, with result totals, tab counts and pages that match.
+* New      - An AI assistant can run member, feed, Space, moderation and community-overview actions through the Abilities API, with the same permissions, privacy and holds as the app.
+* New      - Owners can turn any profile field off, Core fields included, which hides it everywhere and keeps every stored answer.
+* New      - A card can be for signed-in members only: no guest, held member or suspended member sees it in a feed, Explore or on the post page, and search matches.
+* New      - A new post or repost appears at the top of the feed in place, without reloading the page or losing your scroll position.
+* New      - A gallery uploaded to MediaVerse is one feed post with every public photo in gallery order, and a photo added to it later joins that post.
+* New      - A public MediaVerse album is one feed card with its title, cover and item count, and its photos no longer get a post each.
+* New      - Feed items in the mobile app carry the one comment worth previewing under the post, the most reacted or else the newest, under the same privacy rules as the comment list.
+* New      - Badge, course and certificate cards tell the app whether the viewer may congratulate, whether they already did, and a greeting to start from.
+* New      - A feed card shows the one comment worth reading under its action bar, with Reply and View all comments opening the thread.
+* New      - Badge, course and certificate cards have a Congratulate button that opens the comment box with a greeting and never sends it.
+* Improve  - The Features tab can show a tag beside a row, which Pro uses to mark the AI features that use your AI key.
+* Improve  - Every card inside a post is the same grey box with an icon and label, a bold title and one picture size.
+* Improve  - The six reactions are Noto Emoji stills everywhere they show, the pickers lift and name a reaction, choosing one gives a single burst, and reduced motion keeps everything still.
+* Improve  - With BuddyNext Pro, your own reaction button, the reaction count you point at and a comment's reaction play their animation while hovered or focused, and stay still on touch screens and for reduced motion.
+* Improve  - A discussion card on Explore opens the forum topic page, like the feed card, and shows the same unavailable line when the topic is gone.
+* Improve  - A badge card is a round gold-ringed medal with a Badge earned label and the level as a small chip.
+* Improve  - The whole attached card opens its item, and its buttons fill a row on a phone.
+* Improve  - An unanswered discussion says Be the first to reply instead of 0 replies.
+* Improve  - An Explore event card for someone outside its open Space shows the title, date and one join action instead of a refusal.
+* Improve  - An open Space that asks owners to approve joins offers Request to join wherever a join button shows, as the join route already treats it.
+* Improve  - Album Delete shows only where MediaVerse allows it, and album and Space deletes go through MediaVerse with its own permission and rate-limit rules.
+* Improve  - The poll composer is one boxed panel with two options to start, up to five, and an Ends in choice shown in site time.
+* Improve  - The schedule and announcement settings use the same boxed panel as the poll and say the site time zone.
+* Improve  - A post is a poll, an announcement or has a document, never two, and the composer asks before it replaces one.
+* Improve  - An audio file in the composer shows its name, its length and a small player.
+* Improve  - A new poll card shows no 0% bars or 0 votes: it reads Be the first to vote until someone votes.
+* Improve  - A video or audio upload from the MediaVerse library plays in its feed card, one clip at a time.
+* Improve  - Audio and video in a post play in place like a MediaVerse upload, and a clip with no file no longer shows a dead play tile.
+* Improve  - Load more on the feed prefetches the next page, so the click is near instant.
+* Improve  - All ten shipped languages are fully translated, and each core term uses one word throughout.
+* Improve  - A signed-in member who opens a Log in link goes to the page the link points to, and a specific return page wins over the After login and After onboarding settings.
+* Improve  - Tracking and one-time link parameters such as utm_source, fbclid and invite keys are dropped from return links, and a Space invite survives sign-up and onboarding.
+* Improve  - Deleting or renaming a large member type works through its members in background batches.
+* Improve  - Space rosters update in one step when someone is hidden, blocked or suspended, and a suspension's expiry is honoured at once.
+* Improve  - The Suspensions tab pages through every active suspension, and Notifications tabs and totals leave out what the list hides.
+* Improve  - Explore's newest members and member count stay fast on large communities.
+* Improve  - Tap targets reach 40px and faint text reads at 4.5:1 in light and dark mode, and toasts wrap long text.
+* Improve  - Get Started tells the owner the truth on a fresh site, and the Community menu lands in the theme's primary location, including on Reign.
+* Improve  - A page builder's theme builder can no longer replace a BuddyNext page.
+* Improve  - A video with no preview picture is a compact play row, like audio, and a video with a real poster keeps the 16:9 card.
+* Improve  - Profile and Space Media tiles show a 44px play circle and the length on video and play audio in the tile with a progress line, and chat audio plays in a row in the bubble while chat video opens the private viewer.
+* Improve  - Search results on a phone start at the top of the screen, with filters one tap away under Refine.
+* Improve  - Every Explore card uses the same frame and author line, with the right label for each type.
+* Improve  - A link preview picture shows on Explore and in the feed only when it loads and is landscape and at least about 500 by 260; otherwise the card shows the words, title and domain.
+* Fix      - An open Space that needs a paid plan offers See plans to a signed-in member who does not have the plan, on the directory, the Space and its event teasers.
+* Fix      - The page of an open Space that needs a paid plan shows one card naming the plan, to guests and non-members alike, instead of a private-space card under the paywall.
+* Fix      - A post can no longer be scheduled for a time that has passed, and an announcement can no longer end before it starts.
+* Fix      - A draft written in a Space is kept to that Space, and a home feed draft stays on the home feed.
+* Fix      - The lightbox header leaves a gap between the author's avatar and name.
+* Fix      - The Comment button no longer jumps the page: a post with no comments opens straight to the box without a placeholder, and the box takes focus without scrolling a tall card.
+* Fix      - A photo, video or audio file the composer rejects stays in the attachment row with its reason, and Post waits for it.
+* Fix      - A composer tool or panel close button is now a 40px target, and the More button shows a dot and says which tool is on when schedule or announcement is folded into it on a phone.
+* Fix      - A member's Space list for Eventonomy events loads in a few queries however many Spaces they belong to, and a deleted Space no longer counts.
+* Fix      - Signing in with Google, Facebook, GitHub, Discord or Apple as a member with two-factor on now opens the code step instead of a plain password form.
+* Fix      - A member's email address is never shown as their name or handle, and an address no longer finds them in search; existing members are repaired on upgrade.
+* Fix      - The search index follows every name and handle change, and a topic, job, listing or event whose source is gone drops out of results with the total corrected.
+* Fix      - A suspended member is told they are suspended, with the appeal link, instead of being asked to log in, including when messaging or enrolling in a Learnomy course.
+* Fix      - The notification bell and the who-reacted popup no longer open empty and jump when the list arrives: they start loading when you point at, focus or touch them, show the last list at once on reopen, and hold their final height while loading.
+* Fix      - A suspended member can still be enrolled by a completed paid order, and only an active, charged Learnomy plan counts as paid.
+* Fix      - A guest's My Spaces is empty on every screen instead of listing the public directory.
+* Fix      - MediaVerse content is never deleted by BuddyNext; an album MediaVerse keeps is detached from the deleted Space and closed, and a rate-limited delete retries later.
+* Fix      - A member hidden from you no longer shows in directories, search, suggestions, mutual counts, comments, leaderboards or notifications.
+* Fix      - Members report only what they can see, a block no longer stops a report, and removed content cannot be reported.
+* Fix      - Space banned words also apply to comments, forum replies, edits and the text of link previews.
+* Fix      - A private account's held photo is narrowed with the rest of its content, and media held for review shows Pending review to its owner and moderators.
+* Fix      - Space bans by a stronger actor take over cleanly, and site moderators can lift suspensions and ban in any Space from Community Admin.
+* Fix      - A deleted member's comments keep other people's replies visible, and an edit can no longer blank a post.
+* Fix      - Hashtags clear when a post's text is cleared, and compact post lists no longer count post views.
+* Fix      - Article cards name what the member did, and an article's comment count leaves out hidden comments.
+* Fix      - Email tokens with no value no longer leave a stray space, so an unknown plan reads Your membership.
+* Fix      - Only the plugin behind a card type, such as discussions, jobs, events and courses, can create cards of that type.
+* Fix      - Admin Spaces keeps the chosen sort across paging and search.
+* Fix      - Like and Love reaction icons load in the app and in the who-reacted list, which read icon files that did not exist.
+* Fix      - On a phone, a message in a conversation shows its Reply, React, Unsend and Delete buttons only after you tap it, instead of four buttons under every bubble.
+* Fix      - A video uploaded in a chat, an edited post or an album keeps its real poster, like the composer's.
+* Fix      - An app or AI assistant asking whether it may take an action gets the same answer the action gives, including for moderators, Space roles and switched-off features.
+* Fix      - A MediaVerse photo comment that is removed, marked spam or restored updates its feed copy, and is no longer posted twice.
+* Fix      - Posts and comments keep everything you type, including text like &lt;3 or -&gt;.
+* Fix      - Posts in a Space that needs a paid plan show only to members who hold the plan, in every feed.
+* Fix      - A post with a content warning stays covered on Explore, in search and on hashtag feeds.
+* Fix      - The Following tab tells a member who follows people but has nothing new to read "Nothing new from the people you follow." instead of saying they follow no one.
+* Fix      - A member whose profile is set to Only me no longer appears in the directory, search or suggestions.
+* Fix      - A member can no longer take a page's address, such as messages or notifications, or the name buddynext as their handle.
+* Fix      - A reshared post keeps the original's content warning.
+* Fix      - A member locked out by another plugin's sign-in limit is told so instead of being told the password is wrong.
+* Fix      - Switching off the installable app removes its manifest at once instead of up to an hour later.
+* Fix      - Explore, Community Admin and Insights count members, Spaces and posts the same way.
+* Fix      - Removing an app password that does not exist answers not found instead of a server error.
+* Fix      - The wp-admin menu lists the same sections, in the same words and order, as the bar at the top of the BuddyNext admin.
+* Fix      - Spanish shows Iniciar sesión for Log in.
+* Fix      - Muting a member you have restricted, or restricting one you have muted, now says why it cannot instead of reporting success.
+* Fix      - A "<" typed in an email template subject arrives as typed instead of as "&lt;".
+* Fix      - A scheduled post that is cancelled or abandoned after failed publishes stays on its author's Scheduled tab as a draft instead of disappearing.
+* Fix      - Background jobs queued while an update finishes wait for the job queue to start, so the first page load after updating logs no Action Scheduler notice.
+* Security - Hardened member visibility, report, repost and suspension checks across every screen, REST route and integration.
+* Security - The app translation route refuses an oversized request and limits how often one address may call it.
+* Dev      - Abilities register through one registry on buddynext_register_abilities, and the 28 permission-only abilities that did nothing are gone.
+* Dev      - New buddynext_space_albums_delete job, Handle::reindex_on_identity_change() and the buddynext_space_delete_chunk_cards action; discovery_exclude_sql() is deprecated.
+* Dev      - The OpenAPI document adds GET /community-admin/overview, can_delete on albums, offender_suspended_by and redirect_to, and the developer docs add an Abilities API page.
+* Dev      - New filters buddynext_emoji_url, buddynext_emoji_animated_url and buddynext_album_item_gets_own_card, a congratulate flag on buddynext_integration_card_types, and REST fields preview_comment, card.congratulate, emoji_url and animated_url.
+* Dev      - A composer panel hook, buddynext_composer_panels, lets an add-on print a boxed panel under the post box beside the tool it adds through buddynext_composer_tools.
+* Dev      - Filters buddynext_login_after_form and buddynext_login_panels let another sign-in door print its entry point under the password form and its panels after the sign-in and two-step panels.
+* Dev      - The buddynext_safeguard_check filter now receives a seventh argument, true when the duplicate-post or new-member gate will hold the post anyway.
+* Dev      - The buddynext_search_viewable_ids filter lets an integration narrow search results per viewer.
+* Dev      - CronScheduler adds is_scheduled(), next_run(), find() and cancel(), and every Action Scheduler lookup or cancel in BuddyNext and BuddyNext Pro goes through it.
+* Compat   - Tested with Jetonomy 2.1.0, WPMediaVerse 2.7.1, WB Member Blog 4.6.0 and WB Gamification 1.7.1. Aligned with BuddyNext Pro 1.3.1. Install both updates together.
 
 = 1.3.0 - November 2026 =
 

@@ -215,7 +215,7 @@ do_action( 'buddynext_part_post_actions_before', $args );
 
 				// Prefer the bundled Fluent SVG; custom slugs have none, so fall
 				// back to a colour-tinted text glyph so the button is visible.
-				$bn_glyph      = \BuddyNext\Core\IconService::render_emoji( $reaction_key, '', $reaction_label );
+				$bn_glyph      = \BuddyNext\Core\IconService::render_emoji( $reaction_key, '', $reaction_label, true );
 				$bn_chip_style = '';
 				if ( '' === $bn_glyph ) {
 					if ( '' === $reaction_char ) {

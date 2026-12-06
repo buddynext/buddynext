@@ -87,6 +87,24 @@ function syncGroupUnreadLabels() {
 }
 
 /**
+ * Bring the counts in line with what a read actually cleared on the server.
+ *
+ * A grouped entry reads every unread row of its group, on any page, so the
+ * server's count ({ read: N }) is the truth; the optimistic guess is replaced by it.
+ *
+ * @param {Object}       ctx     Store context.
+ * @param {Element|null} row     Notification row.
+ * @param {number}       guessed Rows already taken off optimistically.
+ * @param {Object}       res     restFetch result.
+ */
+function settleRead( ctx, row, guessed, res ) {
+	var extra = ( parseInt( res && res.data && res.data.read, 10 ) || 0 ) - guessed;
+	if ( ! extra || ! ctx ) { return; }
+	ctx.unreadCount = Math.max( 0, ( ctx.unreadCount || 0 ) - extra );
+	adjustUnreadTabBadges( ctx, -extra, row ? row.dataset.notifType : '' );
+}
+
+/**
  * Take deleted rows off the "This week" notifications figure.
  *
  * That figure counts notifications received in the last seven days, so only a
@@ -220,6 +238,12 @@ const notificationsStore = store( 'buddynext/notifications', {
 			var n = parseInt( ctx.tabCounts[ ctx.tabKey ], 10 ) || 0;
 			return n > 99 ? '99+' : String( n );
 		},
+		// The count binds hidden to !state.tabHasCount, so a missing store keeps the server's choice.
+		get tabHasCount() {
+			var ctx = getContext();
+			return !! ( ctx && ctx.tabKey && ctx.tabCounts ) && ( parseInt( ctx.tabCounts[ ctx.tabKey ], 10 ) || 0 ) > 0;
+		},
+		/** @deprecated 1.3.1, removal planned 1.5.0. Bind hidden to !state.tabHasCount. */
 		get tabCountHidden() {
 			var ctx = getContext();
 			if ( ! ctx || ! ctx.tabKey || ! ctx.tabCounts ) { return true; }
@@ -329,6 +353,7 @@ const notificationsStore = store( 'buddynext/notifications', {
 				if ( ! res.ok ) {
 					throw res;
 				}
+				settleRead( ctx, row, wasUnread ? 1 : 0, res );
 			} catch ( e ) {
 				if ( wasUnread ) {
 					row.classList.add( 'bn-notif-row--unread' );
@@ -386,6 +411,7 @@ const notificationsStore = store( 'buddynext/notifications', {
 				if ( ! res.ok ) {
 					throw res;
 				}
+				settleRead( ctx, row, wasUnread ? 1 : 0, res );
 			} catch ( e ) {
 				if ( ctx ) {
 					ctx.unreadCount = previous;
@@ -706,14 +732,14 @@ const notificationsStore = store( 'buddynext/notifications', {
 			var notifId = btn ? btn.dataset.notifId : null;
 			if ( ! notifId || ! ctx ) { return; }
 			try {
-				await restFetch( '/' + notifId + '/read', {
+				var res = await restFetch( '/' + notifId + '/read', {
 					base: ctx.restUrl,
 					nonce: ctx.nonce,
 					method: 'POST',
 					toastOnError: false,
 				} );
-				if ( ctx.unreadCount > 0 ) {
-					ctx.unreadCount = ctx.unreadCount - 1;
+				if ( res.ok ) {
+					settleRead( ctx, event.target.closest( '.bn-notif-row' ), 0, res );
 				}
 			} catch ( _e ) {
 				// Swallow — navigation will still occur. Worst case the
@@ -790,10 +816,14 @@ onNavReady( watchNotifGroups );
  *   - 30s when the tab is idle
  *   - 5s for the first 60s after a user action ("hot" mode)
  *   - paused when document.hidden (browser tab in background)
+ *   - every 5 minutes, with no hot mode, while Pro Realtime is connected
  *
- * Pro Realtime (P3.1) dispatches a `bn:notification:new` CustomEvent on
- * window when Soketi pushes a new event; we kick the count refresh
- * immediately so Pro can pre-empt the poll. Free relies on the poll alone.
+ * Pro Realtime dispatches two document events (assets/js/realtime/store.js):
+ * `bn:realtime:connection` ({ state }) on every connection state change, and
+ * `bn:realtime:notification-new` when a notification arrives. A new
+ * notification refreshes the count at once; the slow poll is only a safety net
+ * for an event the socket missed. Any state other than 'connected' returns to
+ * the normal cadence, so a site without realtime keeps its timing.
  */
 function bootstrapNotifPolling() {
 	if ( typeof window === 'undefined' || typeof document === 'undefined' ) { return; }
@@ -803,6 +833,14 @@ function bootstrapNotifPolling() {
 	var COLD_INTERVAL = 30000;
 	var HOT_INTERVAL  = 5000;
 	var HOT_DURATION  = 60000;
+	// Live: a 2-minute safety poll, so a socket that is up but delivers nothing is caught soon.
+	var LIVE_INTERVAL = 120000;
+	var CHIME_GAP     = 3000;
+
+	// True while Pro Realtime reports its user channel subscribed. Pro may have
+	// connected before this store loaded, so start from the state it left on <html>.
+	var realtimeLive = 'connected' === document.documentElement.dataset.bnRealtime;
+	var lastChime    = 0;
 
 	var hotUntil = 0;
 	var timerId  = null;
@@ -919,7 +957,8 @@ function bootstrapNotifPolling() {
 		// covers no-Interactivity DOM (the header pill + bell badge).
 	}
 
-	async function poll() {
+	// silent: the caller plays the sound itself (a realtime notification).
+	async function poll( silent ) {
 		if ( document.hidden ) { return; }
 		var ctx = readRestData();
 		if ( ! ctx || ! ctx.restUrl ) { return; }
@@ -939,12 +978,12 @@ function bootstrapNotifPolling() {
 			paintBadge( fresh );
 
 			// Play the notification sound when the poll detects newly-arrived
-			// notifications (the count went up). bn:notification:new has no
-			// producer on Free, so without this the "Play a sound" channel never
-			// fired for poll-driven (non-realtime) notifications. The first poll
+			// notifications (the count went up), so the "Play a sound" channel
+			// works without realtime. A realtime notification plays it itself and
+			// polls silently, so it never chimes twice. The first poll
 			// only seeds lastPolledCount so an initial load with existing unread
 			// items doesn't chime.
-			if ( null !== lastPolledCount && fresh > lastPolledCount ) {
+			if ( ! silent && null !== lastPolledCount && fresh > lastPolledCount ) {
 				maybePlaySound();
 			}
 			lastPolledCount = fresh;
@@ -966,7 +1005,7 @@ function bootstrapNotifPolling() {
 
 	function schedule() {
 		if ( timerId ) { window.clearTimeout( timerId ); }
-		var interval = ( Date.now() < hotUntil ) ? HOT_INTERVAL : COLD_INTERVAL;
+		var interval = realtimeLive ? LIVE_INTERVAL : ( ( Date.now() < hotUntil ) ? HOT_INTERVAL : COLD_INTERVAL );
 		timerId = window.setTimeout( function () {
 			poll().finally( schedule );
 		}, interval );
@@ -974,21 +1013,26 @@ function bootstrapNotifPolling() {
 
 	function kickHot() {
 		hotUntil = Date.now() + HOT_DURATION;
-		// Reset the schedule so the next poll lands on the hot cadence.
-		schedule();
+		// Reset the schedule so the next poll lands on the hot cadence. Not while
+		// realtime is live: there is no hot mode then, and a reset on every click
+		// would keep pushing the safety-net poll away.
+		if ( ! realtimeLive ) {
+			schedule();
+		}
 	}
 
-	// Pro realtime seam — dispatch `bn:notification:new` on window to refresh
-	// immediately. Free has no producer; this is a no-op until Pro is active.
-	//
-	// Sound: when channels.sound === true and document.visible, play a soft
-	// chime. The audio asset is optional — if assets/sounds/notif.mp3 is
-	// missing we silently skip playback. Pro can override this seam by
-	// listening to the same event and rendering its own banner / sound.
-	window.addEventListener( 'bn:notification:new', function () {
-		kickHot();
-		poll();
+	// Pro realtime seam. Sound: a soft chime when channels.sound is on and the
+	// tab is visible; the asset is optional (bnShellData.notifSoundUrl).
+	document.addEventListener( 'bn:realtime:notification-new', function () {
+		poll( true );
 		maybePlaySound();
+	} );
+	document.addEventListener( 'bn:realtime:connection', function ( event ) {
+		var live = !! ( event && event.detail && 'connected' === event.detail.state );
+		if ( live !== realtimeLive ) {
+			realtimeLive = live;
+			schedule();
+		}
 	} );
 
 	var soundEnabledCache = null;
@@ -1016,7 +1060,9 @@ function bootstrapNotifPolling() {
 	}
 
 	function maybePlaySound() {
-		if ( document.hidden ) { return; }
+		// A push and a poll can report the same notification moments apart: chime once.
+		if ( document.hidden || Date.now() - lastChime < CHIME_GAP ) { return; }
+		lastChime = Date.now();
 		getSoundEnabled().then( function ( enabled ) {
 			if ( ! enabled ) { return; }
 			try {

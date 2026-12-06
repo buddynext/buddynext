@@ -40,6 +40,8 @@ REGISTER_TAB = re.compile(r"register_tab\(\s*'(" + SLUG + r")'\s*,\s*'(" + SLUG 
 # The loop form: register_tab( 'section', $slug, ... ) inside `foreach ($tabs as $slug ...)`.
 # When a file registers into a literal SECTION with a variable slug, its tab slugs
 # are the keys of the local `'slug' => __( 'Label' … )` tab-list array.
+# The constant form: register_tab( 'section', self::TAB, ... ) with `const TAB = 'slug'` in the same class.
+REGISTER_TAB_CONST = re.compile(r"register_tab\(\s*'(" + SLUG + r")'\s*,\s*self::(\w+)")
 REGISTER_TAB_LOOP = re.compile(r"register_tab\(\s*'(" + SLUG + r")'\s*,\s*\$")
 TAB_LIST_KEY = re.compile(r"'(" + SLUG + r")'\s*=>\s*__\(")
 # A tab may declare nested sub-tabs a hub router treats as valid links to it
@@ -112,6 +114,10 @@ def collect_registered(roots):
             src = read(path)
             for m in REGISTER_TAB.finditer(src):
                 pairs.add((m.group(1), m.group(2)))
+            for m in REGISTER_TAB_CONST.finditer(src):
+                const_m = re.search(r"const\s+" + re.escape(m.group(2)) + r"\s*=\s*'(" + SLUG + r")'", src)
+                if const_m:
+                    pairs.add((m.group(1), const_m.group(1)))
             loop_sections = {m.group(1) for m in REGISTER_TAB_LOOP.finditer(src)}
             if loop_sections:
                 keys = {m.group(1) for m in TAB_LIST_KEY.finditer(src)}

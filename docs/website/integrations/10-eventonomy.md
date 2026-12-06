@@ -29,7 +29,7 @@ Creating and managing events - the event form, dates, the calendar, and the RSVP
 - **Events are searchable in the community.** Each published event is added to community search, so a member searching for a topic finds upcoming events alongside people, spaces, and posts.
 - **A member's events show on their profile.** BuddyNext adds an Events tab to the member's profile, split into Organizing and Going (both public) plus Maybe, which only the member sees on their own profile (and Interested, with Eventonomy Pro). Logged-in members also get an **Events** link in the left navigation, in the personal group, that opens their own Events tab. An **Upcoming events** card can also appear in the feed's right sidebar.
 - **Event notifications land in one place.** Eventonomy's notifications (an RSVP confirmation, a reminder, an event change) appear in the BuddyNext bell as an Events source, so a member has a single bell for everything across the community. Members can switch each type in their notification settings under **Events**.
-- **Cancelled events come down automatically.** When an event is cancelled or deleted, its feed card and search entry are removed too, so the community only shows events that are still happening.
+- **Cancelled events come down automatically.** When an event is cancelled, its feed card is hidden and its search entry removed, and reinstating the event brings the card back. When an event is deleted, its card is removed too. Deleting a Space does not delete its events: BuddyNext tells Eventonomy, which closes the events homed in that Space. If a member leaves, is removed from or is banned from a Space, Eventonomy cancels their registrations to that Space's members-only events.
 
 > **Note:** Creating events, managing the calendar, and RSVPing happen on Eventonomy's screens. BuddyNext does not replace those - it surfaces the results in the community.
 
@@ -52,6 +52,15 @@ Eventonomy gets a card named **Events** on the **Integration Settings** screen, 
 | Search | Whether published events are found in community search. Switching it off also removes the events already in the search index. | On |
 
 The event experience itself - who can create events, RSVP rules, calendar display - is configured in Eventonomy, not here. These switches only decide where the results show up inside your community.
+
+## What changed in 1.3.1
+
+- **Event teasers with one action.** On Explore, an event for people outside its Space shows its title, date, time of day and one action instead of a refusal. A member of an open Space sees **Join**; for an open Space that asks owners to approve joins it reads **Request to join**; for an open Space that needs a paid plan, a signed-in member without the plan sees **See plans**.
+- **A paid Space's own page lists its upcoming events.** The page of an open Space that needs a paid plan shows one card naming the plan, and below it the Space's upcoming event teasers, to guests and non-members alike.
+- **Who's going (Pro).** With BuddyNext Pro, an event card shows who is going, with the people you follow first.
+- **Events in search.** An event open to every signed-in member is found in search by active members and shown in the feed only to them. An event for a Space's members is found only by the people who may open it. Guests, held and suspended members never see either.
+- **The feed card.** An event card is the same grey box as every other attached item, with an **Event** label, one picture or a date tile, state chips on the date line, and **Going** and **Maybe** on the right. See [Feed Cards](../community/15-feed-cards.md).
+- **Faster Space lists.** A member's list of Spaces for their events loads in a few queries however many Spaces they belong to, and a deleted Space no longer counts.
 
 ## Events in a space
 
@@ -84,7 +93,7 @@ Beyond the profile Events tab and community-wide surfacing, a space can run its 
 
 **Held and suspended members cannot register.** A member the community holds out (an unverified email, a pending approval or plan hold, or a suspension) cannot register for an event or buy a ticket. Eventonomy shows them the reason instead. Site administrators are never held. An organiser can still add an attendee.
 
-**A private community keeps events private.** While **Require login to view the community** is on (**Members > Privacy & Data**), a guest who opens an event page, the calendar, a place page, an event list or a calendar download is sent to the community login and returns to the event after signing in.
+**A private community keeps events private.** While **Require login to view the community** is on (**People > Privacy & Data**), a guest who opens an event page, the calendar, a place page, an event list or a calendar download is sent to the community login and returns to the event after signing in.
 
 Space owners and moderators can edit and manage the attendees of their Space's events; orders, refunds and deleting stay with the event's host and site administrators. This part works with BuddyNext Free alone. An Eventonomy older than 2.0.0 does not ask these questions, so nothing changes there.
 

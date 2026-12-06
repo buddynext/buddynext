@@ -230,7 +230,7 @@ class SpaceControllerTest extends \WP_Test_REST_TestCase {
 		$this->assertTrue( $response->get_data()['requested'] );
 	}
 
-	public function test_join_secret_space_without_invite_returns_403(): void {
+	public function test_join_secret_space_without_invite_returns_404(): void {
 		$user_id = self::factory()->user->create();
 		wp_set_current_user( $user_id );
 
@@ -243,10 +243,16 @@ class SpaceControllerTest extends \WP_Test_REST_TestCase {
 			)
 		);
 
+		// 404, not 403: a stranger cannot confirm a secret space exists
+		// (SpaceController::hide_unseen_space). The gate is attached here so the answer
+		// does not depend on whether an earlier test registered the routes.
+		add_filter( 'rest_request_before_callbacks', array( \BuddyNext\Spaces\SpaceController::class, 'hide_unseen_space' ), 5, 3 );
+
 		$request  = new WP_REST_Request( 'POST', '/buddynext/v1/spaces/' . $space_id . '/join' );
 		$response = rest_do_request( $request );
 
-		$this->assertSame( 403, $response->get_status() );
+		$this->assertSame( 404, $response->get_status() );
+		$this->assertSame( 'space_not_found', $response->as_error()->get_error_code() );
 	}
 
 	public function test_list_spaces_returns_200(): void {

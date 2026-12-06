@@ -140,12 +140,12 @@ class AnnouncementsAdmin {
 							$space_id = (int) ( $row['space_id'] ?? 0 );
 							$status   = $this->compute_status( $row, $now );
 							$is_feat  = ( $id === $featured_id );
-							$excerpt  = wp_trim_words( wp_strip_all_tags( (string) ( $row['content'] ?? '' ) ), 14, '…' );
+							$excerpt  = buddynext_trim_words( buddynext_member_text( 'post', $id, (string) ( $row['content'] ?? '' ) ), 14, '…' );
 							$is_site  = ( 0 === $space_id );
 							?>
 							<tr>
 								<td class="column-primary">
-									<?php echo esc_html( '' !== $excerpt ? $excerpt : __( '(no text)', 'buddynext' ) ); ?>
+									<?php echo buddynext_text_to_html( '' !== $excerpt ? $excerpt : __( '(no text)', 'buddynext' ) ); ?>
 									<?php if ( $is_feat ) : ?>
 										<span class="bn-badge" data-tone="accent"><?php esc_html_e( 'Featured', 'buddynext' ); ?></span>
 									<?php endif; ?>

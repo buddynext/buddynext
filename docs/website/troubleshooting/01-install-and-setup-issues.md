@@ -52,10 +52,10 @@ See [Registration](../accounts-access/01-registration.md).
 
 **Symptom:** Something that works fine on a normal WordPress page - a form, a widget, a plugin's own feature - disappears or misbehaves specifically on the feed, a space, a profile, or another community page.
 
-**Likely cause:** **Plugin isolation** (Platform > Plugin isolation) is turned on and configured to skip that plugin on community routes.
+**Likely cause:** **Plugin isolation** (Settings > Plugin isolation) is turned on and configured to skip that plugin on community routes.
 
 **Fix:**
-1. Go to **BuddyNext > Platform > Plugin isolation**.
+1. Go to **BuddyNext > Settings > Plugin isolation**.
 2. Find the plugin in the list and make sure it is **not** ticked to skip.
 3. Save and reload the community page.
 
@@ -77,7 +77,7 @@ If the missing feature belongs to one of BuddyNext's own integration partners (M
 
 **Fix:**
 1. Confirm Pro is active on the **Plugins** screen.
-2. Go to **BuddyNext > Get Started > License**, paste your Pro license key, and activate it. (The key gates updates, not features, but activating it is still the expected step after installing Pro.)
+2. Go to **BuddyNext > Settings > License**, paste your Pro license key, and activate it. (The key gates updates, not features, but activating it is still the expected step after installing Pro.)
 3. For WP Career Board, WB Listora, Learnomy, or Eventonomy surfacing specifically, confirm that companion plugin is installed and active alongside Pro - the community surfacing needs both.
 
 See [Installing BuddyNext](../getting-started/02-installation.md) and [Integrations Overview](../integrations/01-overview.md).

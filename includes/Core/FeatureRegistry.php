@@ -399,7 +399,7 @@ class FeatureRegistry {
 		 *
 		 * @since 1.2.4
 		 *
-		 * @param array<string,array{label:string,description:string}> $labels Keyed by feature slug.
+		 * @param array<string,array{label:string,description:string,tag?:array{text:string,tone:string}}> $labels Keyed by feature slug. An optional `tag` shows as a badge beside the label.
 		 */
 		$labels = (array) apply_filters( 'buddynext_feature_labels', self::labels() );
 		$out    = array();
@@ -414,6 +414,10 @@ class FeatureRegistry {
 			}
 			if ( ! isset( $feature['description'] ) ) {
 				$feature['description'] = $labels[ $slug ]['description'] ?? '';
+			}
+			// An add-on may tag a row (Pro: "Uses AI key") so the owner sees what the switch costs.
+			if ( ! isset( $feature['tag'] ) && isset( $labels[ $slug ]['tag'] ) ) {
+				$feature['tag'] = $labels[ $slug ]['tag'];
 			}
 			// Surface external-plugin availability so the Features UI can render a
 			// bridge toggle disabled (with a "Requires X" notice) when its partner

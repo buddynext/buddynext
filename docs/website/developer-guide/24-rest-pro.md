@@ -42,12 +42,13 @@ Plans are the membership plans. Plan CRUD lives under `/tiers`; the buyer-facing
 | GET | `/membership/checkout-nonce` | Public | Mint a checkout CSRF nonce for an anonymous visitor. Public by design: a nonce is session-bound CSRF protection, not a secret, and anonymous checkout (which registers the account on submit) needs to work while logged out. |
 | POST | `/membership/register` | Public | Register + buy in one call, for the native app's paid-signup funnel where `/membership/checkout` (which requires a session) has no account to attach to. Re-dispatches into Free's `POST /auth/register` first - so the spam guard, registration policy, approval hold, 2FA, and session issuer all still run with no second copy - then hands the new member to the same `run_checkout()` the web form uses. Body: `plan_id` (required), optional `gateway`, `mode`. |
 | POST | `/membership/quote` | Logged in | Return a price quote (subtotal, tax, discount, total) for a plan without charging. |
-| POST | `/me/billing-portal` | Logged in | Create a billing-portal session for the current user. |
+| POST | `/me/billing-portal` | Logged in | Create a billing-portal session for the current user. Optional body: `return_url`. |
 | GET | `/me/subscriptions` | Logged in | Current user's subscriptions. Each row carries a `capabilities` block - see below. |
 | POST | `/me/subscriptions/{id}/cancel` | Logged in | Cancel one of the current user's subscriptions. |
 | GET | `/me/plan-change/quote` | Logged in | Price a plan change (upgrade/downgrade proration) for the caller's own subscription. Body/query: `plan_id`. Distinct from `/membership/quote`, which prices a NEW purchase, not a change to an existing subscription. |
 | POST | `/me/plan-change` | Logged in | Move the caller's own subscription onto a different plan. Body: `plan_id` (required), `plan_interval` (`month` / `year`, default `month` - honoured only when the target plan sells that interval). |
 | GET | `/users/{id}/subscriptions` | Admin | A user's subscription history. |
+| GET | `/membership/overview` | Admin | The numbers on Membership > Subscriptions, read-only (since 1.3.1): `plans` (each `{ id, name, active_members }`), `paying_members`, `mrr` and `received_last_30_days` (both an object of amounts keyed by currency). The `buddynext-membership/get-overview` ability runs this route. |
 | POST | `/users/{id}/subscriptions` | Admin | Grant a member a plan (a comp). Body: `tier_id` (required), `expires_at`. Goes through the same subscription-creation path as a paid checkout with source `manual`. |
 | POST | `/users/{id}/subscriptions/{sub_id}/cancel` | Admin | Cancel one of a member's subscriptions. |
 | GET | `/me/invoices` | Logged in | The caller's billing history, newest first. Query: `cursor`, `per_page` (default 20, max 50). Returns `{ items, next_cursor, total }`. |
@@ -119,17 +120,18 @@ The `labels` array on a member's profile payload carries `slug`, `name`, `color`
 
 | Method | Path | Auth | Purpose |
 |---|---|---|---|
-| GET, POST | `/drip-sequences` | Admin | List drip sequences; create one. |
+| GET, POST | `/drip-sequences` | Admin | List drip sequences; create one. Body: `name`, `trigger` (`user_register`, `onboarding_completed` or `manual`), `enabled`. |
 | GET, PUT, DELETE | `/drip-sequences/{id}` | Admin | Get, update, delete a drip sequence. |
 | POST | `/drip-sequences/{id}/steps` | Admin | Add a step to a sequence. |
-| PUT | `/drip-sequences/{id}/steps/{index}` | Admin | Update a step at a given index. |
+| PUT | `/drip-sequences/{id}/steps/{index}` | Admin | Update a step at a given index. Body: `subject`, `body_html`, `delay_days`, `template_slug`. |
+| DELETE | `/drip-sequences/{id}/steps/{index}` | Admin | Remove one step from a sequence. |
 | POST | `/drip-sequences/{id}/enroll` | Admin | Enroll a user in a sequence. |
 
 ### Broadcasts
 
 | Method | Path | Auth | Purpose |
 |---|---|---|---|
-| GET, POST | `/broadcasts` | Admin | List broadcast campaigns; create one. |
+| GET, POST | `/broadcasts` | Admin | List broadcast campaigns; create one. Body: `name`, `subject`, `body_html`, `segment_filter` (object), `scheduled_at`. |
 | GET, PUT, DELETE | `/broadcasts/{id}` | Admin | Get, update, or delete a broadcast. |
 | POST | `/broadcasts/{id}/dispatch` | Admin | Send a broadcast now. |
 | POST | `/broadcasts/{id}/cancel` | Admin | Cancel a broadcast that is queued or mid-send. |
@@ -141,13 +143,13 @@ The `labels` array on a member's profile payload carries `slug`, `name`, `color`
 
 | Method | Path | Auth | Purpose |
 |---|---|---|---|
-| GET, POST | `/me/email-preferences` | Logged in | Read and update the current user's email unsubscribe settings. |
+| GET, POST | `/me/email-preferences` | Logged in | Read and update the current user's email unsubscribe settings. Body: `unsubscribed_all_broadcasts` (boolean). |
 
 ### Moderation rules and AI
 
 | Method | Path | Auth | Purpose |
 |---|---|---|---|
-| GET, POST | `/mod-rules` | Admin | List moderation rules; create one. |
+| GET, POST | `/mod-rules` | Admin | List moderation rules; create one. Body: `name`, `rule_type` (`keyword_block`, `link_block`, `rate_limit` or `threshold_remove`), `config` (object), `priority` (integer). |
 | GET, PUT, DELETE | `/mod-rules/{id}` | Admin | Get, update, delete a rule. |
 | POST | `/mod-rules/{id}/toggle` | Admin | Toggle a rule's enabled state. |
 | GET | `/mod-rules/defaults` | Admin | List the built-in default rule definitions. |
@@ -155,7 +157,9 @@ The `labels` array on a member's profile payload carries `slug`, `name`, `color`
 | POST | `/moderation/bulk` | Admin | Run a bulk moderation action. Body: `action` (`dismiss`, `remove`, `warn`, `suspend`) and `ids` (required), `reason`, `duration_days` (default 7), `hide_content` (default true). |
 | GET | `/moderation/bulk/{batch_id}` | Admin | Poll the status of a bulk moderation batch. |
 | POST | `/ai/classify` | Admin | Classify content (moderation signal). Registered only while the `ai-moderation` feature is on. |
-| POST | `/ai/reply-suggestions` | Commenter | AI smart-reply suggestions for a thread. Registered only while the `ai` feature is on. |
+| POST | `/ai/reply-suggestions` | Commenter | AI smart-reply suggestions for a thread. Body: `post_id`, optional `parent_comment_id` (reply under that comment) and `count`. Registered only while the `ai` feature is on. |
+| POST | `/ai/write` | Poster | Help me write. Body: `mode` (`ideas`, `improve`, `shorten` or `friendlier`), optional `draft` and `space_id`. Only the first 2,000 characters of the draft are used. Counts against the per-member and site daily limits. Registered only while the `ai` feature is on. |
+| GET | `/ai/usage` | Admin | AI requests for the site: today against the site daily limit, and per day for the last `days` (1 to 30, default 30). |
 
 ### Scheduled posts
 
@@ -229,7 +233,7 @@ The member/space Events surface for the native app (`Integrations/Eventonomy/Eve
 
 | Method | Path | Auth | Purpose |
 |---|---|---|---|
-| POST | `/realtime/auth` | Logged in (+ per-channel check) | Mint a realtime channel auth signature. See open-but-signed above. |
+| POST | `/realtime/auth` | Logged in (+ per-channel check) | Mint a realtime channel auth signature. Body: `socket_id`, `channel_name`. See open-but-signed above. |
 | POST | `/realtime/test-connection` | Admin | Test the realtime connection. |
 | POST | `/stripe/membership-webhook` | Public (signature-verified) | Membership gateway Stripe webhook receiver (`Payments/Gateways/Stripe/StripeGateway`). See open-but-signed above. |
 | POST | `/paypal/membership-webhook` | Public (signature-verified) | Membership gateway PayPal webhook receiver (`Payments/Gateways/PayPal/PayPalGateway`). |

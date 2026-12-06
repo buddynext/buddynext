@@ -9,10 +9,10 @@ Problems with BuddyNext emails that never arrive and with web push notifications
 **Likely cause:** Either BuddyNext never sent it (the template is off, or the member turned that email off), or it sent and the mail was lost between your site and the inbox. The Email Log tells you which.
 
 **Fix:**
-1. Open **BuddyNext > Notifications > Email Log** and search for the member by name, username or email.
+1. Open **BuddyNext > Messaging > Email Log** and search for the member by name, username or email.
 2. A **Sent** row means BuddyNext handed the message to WordPress. From there the trail continues with your email delivery: your SMTP plugin or your host. Ask the member to check spam and promotions folders.
 3. A **Failed** row shows the error WordPress returned. Fix that at the mail layer first.
-4. No row at all means nothing was sent. Check that the template is switched on under **Notifications > Email Templates**, and that the member has not turned that email type off in their notification preferences.
+4. No row at all means nothing was sent. Check that the template is switched on under **Messaging > Email Templates**, and that the member has not turned that email type off in their notification preferences.
 5. Send a test from the template editor. It goes out through the same sender and wrapper as a real email, so if the test does not arrive, the problem is your site's mail setup rather than the template.
 
 To improve delivery, set the From address to an address on a domain you own, and pair BuddyNext with an email-delivery (SMTP) plugin so a real provider sends the mail instead of your web server.
@@ -38,8 +38,8 @@ See [Email Digests](../messaging-notifications/05-email-digests.md).
 **Fix:** Work through these in order.
 1. Confirm BuddyNext Pro is active. Free shows in-app notifications and can email, but it cannot deliver to a device when the member is off the site.
 2. In the Features catalogue, switch on **Push notifications**. It is off by default.
-3. Under **Realtime & Push > Push**, enter the Firebase project ID and the service-account JSON.
-4. Fill in all four web fields: Web API key, Messaging sender ID, Web app ID and the VAPID public key. Leaving them blank disables browser push, even if the first two fields are correct.
+3. Under **Messaging > Push**, enter the Firebase project ID and the service-account JSON.
+4. Fill in all four web fields: Web API key, Messaging sender ID, Web app ID and the VAPID key pair (public). Leaving them blank disables browser push, even if the first two fields are correct.
 5. Check that the site is served over HTTPS. Browsers only allow push on secure origins.
 6. Use **Send test push** on the same page and read the result message. "Push is not configured" means the project ID or JSON is missing. "Push delivery is currently disabled" means the Features switch is off. "Sent, but you have no registered devices" means your credentials are fine and you have not enabled browser push on your own preferences page yet, so enable it for yourself and test again.
 

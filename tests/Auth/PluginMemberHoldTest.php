@@ -67,7 +67,7 @@ class PluginMemberHoldTest extends \WP_UnitTestCase {
 		$this->assertNotSame( '', (string) get_user_meta( $clear, 'bn_welcome_sent', true ), 'Control: an ordinary sign-up is welcomed.' );
 
 		global $wpdb;
-		$where = implode( ' AND ', \BuddyNext\Profile\MemberDirectoryService::exclusion_clauses( 'u.ID' ) );
+		$where = implode( ' AND ', \BuddyNext\Profile\MemberDirectoryService::exclusion_clauses( 'u.ID', 0 ) );
 		$ids   = array_map( 'intval', $wpdb->get_col( "SELECT u.ID FROM {$wpdb->users} u WHERE {$where}" ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$this->assertNotContains( $held, $ids, 'Held member is listed.' );
 		$this->assertContains( $clear, $ids );
@@ -99,7 +99,7 @@ class PluginMemberHoldTest extends \WP_UnitTestCase {
 			$this->assertFalse( ApprovalGuard::is_held( (int) $id ), 'An account from another path was held.' );
 		}
 		global $wpdb;
-		$where = implode( ' AND ', \BuddyNext\Profile\MemberDirectoryService::exclusion_clauses( 'u.ID' ) );
+		$where = implode( ' AND ', \BuddyNext\Profile\MemberDirectoryService::exclusion_clauses( 'u.ID', 0 ) );
 		$ids   = array_map( 'intval', $wpdb->get_col( "SELECT u.ID FROM {$wpdb->users} u WHERE {$where}" ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery
 		$this->assertContains( (int) $plain, $ids );
 		$this->assertContains( (int) $customer, $ids );
@@ -116,7 +116,7 @@ class PluginMemberHoldTest extends \WP_UnitTestCase {
 		$this->assertFalse( ApprovalGuard::is_held( $clear ) );
 
 		global $wpdb;
-		$where = implode( ' AND ', \BuddyNext\Profile\MemberDirectoryService::exclusion_clauses( 'u.ID' ) );
+		$where = implode( ' AND ', \BuddyNext\Profile\MemberDirectoryService::exclusion_clauses( 'u.ID', 0 ) );
 		$ids   = array_map( 'intval', $wpdb->get_col( "SELECT u.ID FROM {$wpdb->users} u WHERE {$where}" ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery
 		$this->assertNotContains( $held, $ids, 'A member held by an array flag is listed.' );
 		$this->assertContains( $clear, $ids );

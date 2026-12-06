@@ -39,6 +39,14 @@ class ModerationService {
 	private static array $suspended_memo = array();
 
 	/**
+	 * Per-request answers of hides_posts(), keyed by user id. Cleared with
+	 * $suspended_memo on every suspension write; primed by hidden_author_ids().
+	 *
+	 * @var array<int,bool>
+	 */
+	private static array $hides_memo = array();
+
+	/**
 	 * Object-cache group.
 	 */
 	private const CACHE_GROUP = 'buddynext_moderation';
@@ -69,6 +77,11 @@ class ModerationService {
 	 * content (posts, comments, messages, members, spaces) is never on this list.
 	 */
 	private const MIRRORED_TYPES = array( 'media', 'jetonomy_topic', 'jetonomy_reply' );
+
+	/**
+	 * Reports one pass of resolve_reports_on_removed_content() handles.
+	 */
+	private const STALE_REPORT_BATCH = 200;
 
 	/**
 	 * Memoised, filtered report-reason list (per request).
@@ -385,6 +398,43 @@ class ModerationService {
 	}
 
 	/**
+	 * Whether the reporter may not see this post or comment, or it was removed
+	 * but keeps its row (a deleted comment's placeholder). A post, and a comment's
+	 * parent post, go through PostService::visibility_error(), the one read gate
+	 * (an author hidden from the reporter, space membership, audience, unreadable
+	 * status such as draft, held, under review or taken down); a comment's own
+	 * author is checked with PrivacyService::is_hidden_from(). A member reports
+	 * only what they can see.
+	 *
+	 * @param string $object_type Object type.
+	 * @param int    $object_id   Object id.
+	 * @param int    $reporter_id Reporting user.
+	 * @return bool
+	 */
+	private function hidden_from_reporter( string $object_type, int $object_id, int $reporter_id ): bool {
+		if ( 'post' === $object_type ) {
+			return null !== ( new \BuddyNext\Feed\PostService() )->visibility_error( $object_id, $reporter_id );
+		}
+		// A hidden account answers as one that does not exist. A block stays
+		// reportable: blocking someone and reporting them go together.
+		if ( 'user' === $object_type ) {
+			return ! $this->sees_hidden_authors( $reporter_id ) && $this->hides_author_from( $object_id, $reporter_id );
+		}
+		if ( 'comment' !== $object_type ) {
+			return false;
+		}
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$row = $wpdb->get_row( $wpdb->prepare( "SELECT object_type, object_id, user_id, is_deleted FROM {$wpdb->prefix}bn_comments WHERE id = %d", $object_id ), ARRAY_A );
+		if ( ! is_array( $row ) || ! empty( $row['is_deleted'] ) ) {
+			return true;
+		}
+		// A comment by a member hidden from the reporter is not one they can see.
+		return ( 'post' === $row['object_type'] && $this->hidden_from_reporter( 'post', (int) $row['object_id'], $reporter_id ) )
+			|| buddynext_service( 'privacy' )->is_hidden_from( (int) $row['user_id'], $reporter_id );
+	}
+
+	/**
 	 * Submit a report on an object.
 	 *
 	 * Each user may only report a given object once (UNIQUE KEY enforced at DB).
@@ -427,6 +477,14 @@ class ModerationService {
 		$valid   = buddynext_validate_object_target( $object_type, $object_id, $allowed );
 		if ( is_wp_error( $valid ) ) {
 			return $valid;
+		}
+
+		// Content the reporter cannot see, or a deleted comment's placeholder, gets
+		// the same 404 as content that is gone, so a report never confirms an id.
+		// System flags (reporter 0: safeguards, AI sweep) may file on held or
+		// restricted content, so they skip this member gate.
+		if ( $reporter_id > 0 && $this->hidden_from_reporter( $object_type, $object_id, $reporter_id ) ) {
+			return new WP_Error( 'object_not_found', __( 'That content no longer exists.', 'buddynext' ), array( 'status' => 404 ) );
 		}
 
 		// A hidden (secret) space must not confirm it exists to someone who cannot
@@ -607,8 +665,25 @@ class ModerationService {
 				case 'remove':
 					// Same takedown pipeline the moderator-driven remove_content()
 					// uses, so an automated removal and a manual one behave
-					// identically (and both fire buddynext_content_removed).
-					$this->remove_object( sanitize_key( $object_type ), $object_id, 0 );
+					// identically (and both fire buddynext_content_removed). Like the
+					// manual path, a takedown that happened resolves every open report
+					// on the content as the system, so the queue does not keep offering
+					// removal work on content that is gone (card 10556665592). The rule
+					// already decided, so the moderator check is skipped (actor 0 holds
+					// no authority); the reporters are told, as after a manual removal.
+					if ( $this->remove_object( sanitize_key( $object_type ), $object_id, 0 ) ) {
+						$this->set_status(
+							$report_id,
+							0,
+							'resolved',
+							0,
+							array(
+								'action' => 'remove_content',
+								'note'   => 'Automated rule removal: ' . (string) ( $auto_action['audit_note'] ?? $auto_action['reason'] ?? '' ),
+							),
+							true
+						);
+					}
 					break;
 
 				case 'warn':
@@ -938,6 +1013,109 @@ class ModerationService {
 				$object_id
 			)
 		);
+	}
+
+	/**
+	 * Resolve one batch of open reports whose post or comment is already removed.
+	 *
+	 * A one-off 1.3.1 upgrade step (owner decision, card 10556665592). Before 1.3.1
+	 * an automated rule's takedown left the content's reports pending, so the queue
+	 * kept offering Remove and a View link that 404s. Removed means a post with
+	 * status 'deleted' or a comment with is_deleted = 1; a member deleting their own
+	 * post deletes its reports, so what is left is almost all rule takedowns. The
+	 * reports are resolved as the system with one log row per content item, and the
+	 * reporters are not notified (they were not waiting on an old report).
+	 *
+	 * Keyset by report id, STALE_REPORT_BATCH at a time.
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param int $after_id Last report id handled by the previous batch.
+	 * @return int Last report id handled, or 0 when nothing is left.
+	 */
+	public function resolve_reports_on_removed_content( int $after_id ): int {
+		global $wpdb;
+
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$rows = $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT r.id, r.object_type, r.object_id, r.space_id
+				 FROM {$wpdb->prefix}bn_reports r
+				 LEFT JOIN {$wpdb->prefix}bn_posts p ON r.object_type = 'post' AND p.id = r.object_id
+				 LEFT JOIN {$wpdb->prefix}bn_comments c ON r.object_type = 'comment' AND c.id = r.object_id
+				 WHERE r.id > %d
+				   AND r.status IN ( 'pending', 'escalated' )
+				   AND ( p.status = 'deleted' OR c.is_deleted = 1 )
+				 ORDER BY r.id
+				 LIMIT %d",
+				$after_id,
+				self::STALE_REPORT_BATCH
+			),
+			ARRAY_A
+		);
+
+		if ( empty( $rows ) ) {
+			// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			return 0;
+		}
+
+		$ids          = array_map( 'intval', wp_list_pluck( $rows, 'id' ) );
+		$placeholders = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
+
+		$now = current_time( 'mysql', true );
+
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- $placeholders is a "%d,..." list bound through ...$ids.
+		$updated = $wpdb->query(
+			$wpdb->prepare(
+				"UPDATE {$wpdb->prefix}bn_reports
+				 SET status = 'resolved', resolved_by = 0, resolved_at = %s
+				 WHERE id IN ( {$placeholders} ) AND status IN ( 'pending', 'escalated' )",
+				$now,
+				...$ids
+			)
+		);
+		if ( false === $updated ) {
+			// Stop the chain without advancing past rows that were not closed.
+			error_log( 'BuddyNext: closing reports on removed content stopped after report ' . $after_id . ': ' . $wpdb->last_error ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
+			return 0;
+		}
+
+		// Log only the reports this call closed: a moderator may have acted on one
+		// between the read and the write.
+		$closed = array_map(
+			'intval',
+			$wpdb->get_col(
+				$wpdb->prepare(
+					"SELECT id FROM {$wpdb->prefix}bn_reports
+					 WHERE id IN ( {$placeholders} ) AND status = 'resolved' AND resolved_by = 0 AND resolved_at = %s",
+					...array_merge( $ids, array( $now ) )
+				)
+			)
+		);
+		// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+
+		$logged = array();
+		$log    = new ModerationLogService();
+		foreach ( $rows as $row ) {
+			$key = $row['object_type'] . ':' . $row['object_id'];
+			if ( isset( $logged[ $key ] ) || ! in_array( (int) $row['id'], $closed, true ) ) {
+				continue;
+			}
+			$logged[ $key ] = true;
+			$log->log(
+				0,
+				'resolve_report',
+				array(
+					'object_type' => (string) $row['object_type'],
+					'object_id'   => (int) $row['object_id'],
+					'space_id'    => (int) $row['space_id'],
+					'note'        => 'Closed on update: the content had already been removed.',
+				)
+			);
+		}
+
+		return (int) end( $ids );
 	}
 
 	/**
@@ -1965,27 +2143,12 @@ class ModerationService {
 				),
 				ARRAY_A
 			);
-			// Who is ALREADY suspended, resolved in the same batch pass as the
-			// strike counts. The queue offered an active "Suspend account" button
-			// on a row whose author was already suspended, with nothing to say so:
-			// a moderator working a queue could not tell whether they had already
-			// acted. Predicate mirrors is_suspended() exactly — an active row
-			// (lifted_at IS NULL) that has not expired.
-			$suspended_rows = $wpdb->get_results(
-				$wpdb->prepare(
-					"SELECT DISTINCT user_id FROM {$wpdb->prefix}bn_user_suspensions
-					 WHERE lifted_at IS NULL
-					   AND ( expires_at IS NULL OR expires_at > UTC_TIMESTAMP() )
-					   AND user_id IN ({$placeholders})",
-					...$user_ids
-				),
-				ARRAY_A
-			);
 			// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 
-			foreach ( (array) $suspended_rows as $sus ) {
-				$suspended[ (int) $sus['user_id'] ] = true;
-			}
+			// Who is ALREADY suspended, and by whom, in the same batch pass: the
+			// row shows Unsuspend instead of Suspend, and only to a moderator the
+			// suspender does not outrank (can_lift_suspension()).
+			$suspended = $this->active_suspenders( $user_ids );
 
 			foreach ( (array) $strike_rows as $sr ) {
 				$strike_counts[ (int) $sr['user_id'] ] = (int) $sr['cnt'];
@@ -2005,6 +2168,8 @@ class ModerationService {
 			$item['offender_name']      = $uid > 0 && isset( $user_meta[ $uid ] ) ? $user_meta[ $uid ]['name'] : null;
 			$item['offender_joined']    = $uid > 0 && isset( $user_meta[ $uid ] ) ? $user_meta[ $uid ]['joined'] : null;
 			$item['offender_suspended'] = $uid > 0 && isset( $suspended[ $uid ] );
+			// Who issued that suspension (0 = system, or not suspended).
+			$item['offender_suspended_by'] = $uid > 0 ? (int) ( $suspended[ $uid ] ?? 0 ) : 0;
 		}
 		unset( $item );
 
@@ -2072,7 +2237,7 @@ class ModerationService {
 	 * @param int $report_id Report being actioned.
 	 * @return bool
 	 */
-	private function can_action_report( int $actor_id, int $report_id ): bool {
+	public function can_action_report( int $actor_id, int $report_id ): bool {
 		// A site administrator OR a site-wide community moderator may action any
 		// report; a space moderator may action reports in their own space. The
 		// site-moderator branch is what this card added — a promoted moderator who
@@ -2497,20 +2662,37 @@ class ModerationService {
 			);
 		}
 
-		// Don't stack a second active suspension on an already-suspended user —
-		// is_suspended() and the moderation queue would double-count it. A
-		// re-suspend is idempotent: return the existing active suspension's id.
-		$already = $this->get_active_suspension( $user_id );
-		if ( null !== $already ) {
-			return (int) $already['id'];
-		}
-
 		$duration_days = isset( $opts['duration_days'] ) ? absint( $opts['duration_days'] ) : null;
 		$hide_posts    = ! empty( $opts['hide_posts'] ) ? 1 : 0;
 		$expires_at    = null;
 
 		if ( $duration_days > 0 ) {
 			$expires_at = gmdate( 'Y-m-d H:i:s', strtotime( "+{$duration_days} days" ) );
+		}
+
+		// Audit at the mutator (card 10264294456). Manual callers get action
+		// 'suspend_user' with $reason; the rules engine passes action 'suspend' + a
+		// rule note and the user object ref.
+		$suspend_context = array( 'target_user_id' => $user_id );
+		$suspend_note    = (string) ( $audit['note'] ?? $reason );
+		if ( '' !== $suspend_note ) {
+			$suspend_context['note'] = $suspend_note;
+		}
+		if ( isset( $audit['object_type'] ) ) {
+			$suspend_context['object_type'] = (string) $audit['object_type'];
+			$suspend_context['object_id']   = (int) ( $audit['object_id'] ?? $user_id );
+		}
+		$suspend_action = (string) ( $audit['action'] ?? 'suspend_user' );
+
+		// Don't stack a second active suspension on an already-suspended user —
+		// is_suspended() and the moderation queue would double-count it. A stronger
+		// request (longer, permanent, or hiding content) upgrades the active row in
+		// place (card 10556576711); anything else is idempotent. Either way the
+		// existing suspension's id comes back.
+		$already = $this->get_active_suspension( $user_id );
+		if ( null !== $already ) {
+			$this->strengthen_active_suspension( $already, $actor_id, $reason, $expires_at, $duration_days > 0 ? $duration_days : null, (bool) $hide_posts, $suspend_action, $suspend_context );
+			return (int) $already['id'];
 		}
 
 		global $wpdb;
@@ -2530,6 +2712,7 @@ class ModerationService {
 			array( '%d', '%d', '%s', '%d', '%d', '%s', '%s' )
 		);
 		self::$suspended_memo = array(); // A suspension changed: forget the per-request answers.
+		self::$hides_memo     = array();
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 
 		$suspension_id = (int) $wpdb->insert_id;
@@ -2552,25 +2735,9 @@ class ModerationService {
 		 */
 		do_action( 'buddynext_user_suspended', $user_id, $actor_id, $reason, $expires_at );
 
-		// Audit at the mutator (card 10264294456). Logged only on a genuine new
-		// suspension — the idempotent re-suspend above returns early, so a no-op no
-		// longer writes a misleading row. Manual callers get action 'suspend_user'
-		// with $reason; the rules engine passes action 'suspend' + a rule note and the
-		// user object ref.
-		$suspend_context = array( 'target_user_id' => $user_id );
-		$suspend_note    = (string) ( $audit['note'] ?? $reason );
-		if ( '' !== $suspend_note ) {
-			$suspend_context['note'] = $suspend_note;
-		}
-		if ( isset( $audit['object_type'] ) ) {
-			$suspend_context['object_type'] = (string) $audit['object_type'];
-			$suspend_context['object_id']   = (int) ( $audit['object_id'] ?? $user_id );
-		}
-		( new ModerationLogService() )->log(
-			$actor_id,
-			(string) ( $audit['action'] ?? 'suspend_user' ),
-			$suspend_context
-		);
+		// Logged only on a genuine new suspension or an upgrade — the idempotent
+		// re-suspend above writes nothing, so a no-op leaves no misleading row.
+		( new ModerationLogService() )->log( $actor_id, $suspend_action, $suspend_context );
 
 		// Suspending a member actions every open report ABOUT that member — the
 		// strongest available action was taken, so their user-object reports must
@@ -2598,18 +2765,17 @@ class ModerationService {
 		// The same rank rule as suspend: a moderator cannot lift a suspension on
 		// someone above them, nor undo one that someone above them issued. Equal
 		// ranks may, and a system suspension (suspended_by 0) outranks no one.
-		$roles     = new \BuddyNext\Core\RoleService();
-		$active    = $this->get_active_suspension( $user_id );
-		$outranked = $roles->outranked_error( $user_id, $actor_id )
-			?? ( null !== $active ? $roles->outranked_error( (int) $active['suspended_by'], $actor_id ) : null );
-		if ( null !== $outranked ) {
-			$outranked->add_data(
+		// can_lift_suspension() is the one rule; the Unsuspend controls read it too.
+		$active = $this->get_active_suspension( $user_id );
+		if ( ! $this->can_lift_suspension( $actor_id, $user_id, null !== $active ? (int) $active['suspended_by'] : 0 ) ) {
+			return new WP_Error(
+				'forbidden',
+				__( 'You cannot take moderation action against someone with more authority than you.', 'buddynext' ),
 				array(
 					'status' => 403,
 					'reason' => 'outranked',
 				)
 			);
-			return $outranked;
 		}
 
 		global $wpdb;
@@ -2620,6 +2786,7 @@ class ModerationService {
 				"UPDATE {$wpdb->prefix}bn_user_suspensions
 				 SET lifted_at = %s, lifted_by = %d
 				 WHERE user_id = %d AND lifted_at IS NULL
+				   AND (expires_at IS NULL OR expires_at > UTC_TIMESTAMP())
 				 ORDER BY id DESC
 				 LIMIT 1",
 				current_time( 'mysql', true ),
@@ -2628,6 +2795,7 @@ class ModerationService {
 			)
 		);
 		self::$suspended_memo = array(); // A suspension changed: forget the per-request answers.
+		self::$hides_memo     = array();
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 
 		// No active suspension to lift — report it instead of a silent success, so
@@ -2762,6 +2930,11 @@ class ModerationService {
 		if ( $user_id <= 0 ) {
 			return false;
 		}
+		// Asked per author on every pair check, so memoise per request; every
+		// suspension write clears it.
+		if ( isset( self::$hides_memo[ $user_id ] ) ) {
+			return self::$hides_memo[ $user_id ];
+		}
 
 		global $wpdb;
 
@@ -2778,7 +2951,62 @@ class ModerationService {
 		);
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 
-		return $count > 0;
+		self::$hides_memo[ $user_id ] = $count > 0;
+		return self::$hides_memo[ $user_id ];
+	}
+
+	/**
+	 * Members whose content is hidden from other members: an active hide_posts
+	 * suspension or a shadow ban. A plain suspension is not in it.
+	 *
+	 * The batch form of hides_posts() + is_shadow_banned(), one query whatever the
+	 * size of the set. Over a candidate set it also primes the hides_posts() memo
+	 * for every candidate. Viewer rules (self, staff) are PrivacyService's.
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param int[]|null $among Candidate member IDs; null = the whole site.
+	 * @return int[] Hidden member IDs.
+	 */
+	public function hidden_author_ids( ?array $among = null ): array {
+		global $wpdb;
+
+		$in     = '';
+		$params = array();
+		if ( null !== $among ) {
+			$among = array_values( array_unique( array_filter( array_map( 'intval', $among ), static fn( int $id ): bool => $id > 0 ) ) );
+			if ( array() === $among ) {
+				return array();
+			}
+			$in     = ' AND user_id IN ( ' . implode( ', ', array_fill( 0, count( $among ), '%d' ) ) . ' )';
+			$params = array_merge( $among, $among );
+		}
+
+		$sql = "SELECT user_id, 1 AS hide_posts FROM {$wpdb->prefix}bn_user_suspensions
+			 WHERE lifted_at IS NULL AND hide_posts = 1 AND (expires_at IS NULL OR expires_at > UTC_TIMESTAMP()){$in}
+			 UNION ALL
+			 SELECT user_id, 0 AS hide_posts FROM {$wpdb->usermeta}
+			 WHERE meta_key = 'bn_shadow_banned' AND meta_value = '1'{$in}";
+
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- $in is a generated %d list bound by prepare().
+		$rows = $wpdb->get_results( array() === $params ? $sql : $wpdb->prepare( $sql, $params ), ARRAY_A );
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
+
+		$hidden = array();
+		$hides  = array();
+		foreach ( (array) $rows as $row ) {
+			$id            = (int) $row['user_id'];
+			$hidden[ $id ] = true;
+			if ( '1' === (string) $row['hide_posts'] ) {
+				$hides[ $id ] = true;
+			}
+		}
+
+		foreach ( (array) $among as $id ) {
+			self::$hides_memo[ $id ] = isset( $hides[ $id ] );
+		}
+
+		return array_keys( $hidden );
 	}
 
 	/**
@@ -2880,6 +3108,29 @@ class ModerationService {
 	}
 
 	/**
+	 * Seconds until the soonest active hide-posts suspension ends by time.
+	 *
+	 * Expiry fires no hook, so caches of what the read rule hides cap their
+	 * lifetime with this. One MIN() on the active_check index; MIN() skips
+	 * permanent (NULL expiry) rows.
+	 *
+	 * @return int Seconds, or 0 when no timed hide-posts suspension is active.
+	 */
+	public function seconds_until_next_hide_expiry(): int {
+		global $wpdb;
+
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$left = $wpdb->get_var(
+			"SELECT TIMESTAMPDIFF( SECOND, UTC_TIMESTAMP(), MIN( expires_at ) )
+			 FROM {$wpdb->prefix}bn_user_suspensions
+			 WHERE lifted_at IS NULL AND hide_posts = 1 AND (expires_at IS NULL OR expires_at > UTC_TIMESTAMP())"
+		);
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+
+		return null === $left ? 0 : max( 1, (int) $left );
+	}
+
+	/**
 	 * Run a WP_User_Query for the suspended members only, or for everyone else.
 	 *
 	 * The admin Members tabs and the member export both page through here, so the
@@ -2924,6 +3175,18 @@ class ModerationService {
 	 * @return int[] The subset that is currently suspended.
 	 */
 	public function filter_active_suspended( array $user_ids ): array {
+		return array_keys( $this->active_suspenders( $user_ids ) );
+	}
+
+	/**
+	 * Of the given user IDs, those with an active suspension, mapped to who
+	 * issued it (0 = system). The newest active row wins, as in
+	 * get_active_suspension(). One query for a page of members.
+	 *
+	 * @param int[] $user_ids User IDs to test.
+	 * @return array<int,int> Suspended user ID => suspended_by.
+	 */
+	public function active_suspenders( array $user_ids ): array {
 		$user_ids = array_values( array_filter( array_map( 'absint', $user_ids ) ) );
 		if ( empty( $user_ids ) ) {
 			return array();
@@ -2933,18 +3196,41 @@ class ModerationService {
 		$placeholders = implode( ',', array_fill( 0, count( $user_ids ), '%d' ) );
 
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
-		$ids = $wpdb->get_col(
+		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT DISTINCT user_id FROM {$wpdb->prefix}bn_user_suspensions
+				"SELECT user_id, suspended_by FROM {$wpdb->prefix}bn_user_suspensions
 				 WHERE user_id IN ({$placeholders})
 				   AND lifted_at IS NULL
-				   AND (expires_at IS NULL OR expires_at > UTC_TIMESTAMP())",
+				   AND (expires_at IS NULL OR expires_at > UTC_TIMESTAMP())
+				 ORDER BY id ASC",
 				...$user_ids
-			)
+			),
+			ARRAY_A
 		);
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
 
-		return array_map( 'absint', (array) $ids );
+		$map = array();
+		foreach ( (array) $rows as $row ) {
+			$map[ (int) $row['user_id'] ] = (int) $row['suspended_by'];
+		}
+		return $map;
+	}
+
+	/**
+	 * Whether a viewer may lift this member's suspension: the rule unsuspend_user()
+	 * enforces, for deciding which rows show an Unsuspend control. The suspend
+	 * ability, and neither the member nor whoever suspended them outranks the viewer.
+	 *
+	 * @param int $viewer_id    Viewer.
+	 * @param int $user_id      Suspended member.
+	 * @param int $suspended_by Who issued the active suspension (0 = system).
+	 * @return bool
+	 */
+	public function can_lift_suspension( int $viewer_id, int $user_id, int $suspended_by ): bool {
+		$roles = new \BuddyNext\Core\RoleService();
+		return $this->is_site_moderator( $viewer_id, 'buddynext-moderation/suspend-user' )
+			&& ! $roles->outranks( $user_id, $viewer_id )
+			&& ! $roles->outranks( $suspended_by, $viewer_id );
 	}
 
 	/**
@@ -3018,7 +3304,7 @@ class ModerationService {
 		if ( $author_id <= 0 || $author_id === $viewer_id || $this->sees_hidden_authors( $viewer_id ) ) {
 			return false;
 		}
-		return $this->hides_posts( $author_id ) || (bool) get_user_meta( $author_id, 'bn_shadow_banned', true );
+		return $this->hides_posts( $author_id ) || $this->is_shadow_banned( $author_id );
 	}
 
 	/**
@@ -3030,13 +3316,40 @@ class ModerationService {
 	 * the member keeps seeing what they post; with their own profile suddenly
 	 * empty they knew at once (card 10393846671).
 	 *
-	 * @param string $column    Author column, optionally table-qualified.
-	 * @param int    $viewer_id Viewer (0 = logged out).
-	 * @return string SQL fragment starting with AND, or '' for a moderator.
+	 * With $not_exists the same rule comes back as a bare correlated NOT EXISTS
+	 * predicate (no leading AND) for queries that cannot reopen a NOT IN subquery
+	 * (the member directory on MySQL 5.7). That form needs a table-qualified
+	 * column; PrivacyService::hidden_members_where() checks it before calling.
+	 *
+	 * @param string $column     Author column, optionally table-qualified.
+	 * @param int    $viewer_id  Viewer (0 = logged out).
+	 * @param bool   $not_exists Return the bare NOT EXISTS predicate instead.
+	 * @return string SQL fragment starting with AND (or bare), or '' for a moderator.
 	 */
-	public function hidden_authors_where( string $column, int $viewer_id ): string {
+	public function hidden_authors_where( string $column, int $viewer_id, bool $not_exists = false ): string {
+		// A bare column inside the correlated form would bind to the subquery's own
+		// user_id and hide everyone, so it fails closed with a notice.
+		if ( $not_exists && ! preg_match( '/^[a-zA-Z0-9_]+\.[a-zA-Z0-9_]+$/', $column ) ) {
+			_doing_it_wrong( __METHOD__, esc_html__( 'Pass a table-qualified column for the NOT EXISTS form.', 'buddynext' ), '1.3.1' );
+			return '0 = 1';
+		}
+
 		if ( $this->sees_hidden_authors( $viewer_id ) ) {
 			return '';
+		}
+
+		if ( $not_exists ) {
+			global $wpdb;
+			$arms = "NOT EXISTS (
+				    SELECT 1 FROM {$wpdb->prefix}bn_user_suspensions bn_hm_s
+				    WHERE bn_hm_s.user_id = {$column} AND bn_hm_s.lifted_at IS NULL AND bn_hm_s.hide_posts = 1
+				      AND (bn_hm_s.expires_at IS NULL OR bn_hm_s.expires_at > UTC_TIMESTAMP())
+				  )
+				  AND NOT EXISTS (
+				    SELECT 1 FROM {$wpdb->usermeta} bn_hm_sb
+				    WHERE bn_hm_sb.user_id = {$column} AND bn_hm_sb.meta_key = 'bn_shadow_banned' AND bn_hm_sb.meta_value = '1'
+				  )";
+			return $viewer_id > 0 ? sprintf( '( %s = %d OR ( %s ) )', $column, $viewer_id, $arms ) : "( {$arms} )";
 		}
 
 		$exclude = $this->moderation_exclude_sql( $column );
@@ -3051,20 +3364,13 @@ class ModerationService {
 	}
 
 	/**
-	 * Discovery-surface counterpart to moderation_exclude_sql().
+	 * Deprecated: member lists ask PrivacyService for the one read rule.
 	 *
-	 * Member-discovery surfaces (directory, search, explore) exclude a member from
-	 * being FOUND on ANY active suspension — not only the hide_posts = 1 content
-	 * variant. A suspended member must not surface in a member list, search result,
-	 * or explore deck regardless of whether the suspension also hides their existing
-	 * content; shadow-banned members are likewise undiscoverable. Identical NOT IN
-	 * form + hard-sanitised column to moderation_exclude_sql(); the ONLY difference
-	 * is the dropped hide_posts predicate.
+	 * Kept for two major versions for add-ons that still call it. Returns the
+	 * guest form of the read rule (hide-posts suspension, shadow ban) plus held
+	 * members, as a leading-AND fragment.
 	 *
-	 * (The member directory itself emits the same gate as NOT EXISTS clauses instead
-	 * MemberDirectoryService::exclusion_clauses(), because a NOT IN
-	 * subquery can't be reopened alongside its self-joined mutual-connection
-	 * subquery on MySQL 5.7; the gate is identical, only the SQL shape differs.)
+	 * @deprecated 1.3.1 Use PrivacyService::hidden_members_where() and ApprovalGuard::held_where().
 	 *
 	 * @param string $column ID column to filter (e.g. 'author_id', 'user_id').
 	 * @return string Raw SQL fragment — safe to embed.
@@ -3072,27 +3378,14 @@ class ModerationService {
 	public function discovery_exclude_sql( string $column = 'user_id' ): string {
 		global $wpdb;
 
-		$column = preg_replace( '/[^a-zA-Z0-9_.]/', '', $column );
-		if ( '' === $column || ! preg_match( '/^[a-zA-Z0-9_]+(?:\.[a-zA-Z0-9_]+)?$/', (string) $column ) ) {
-			$column = 'user_id';
-		}
+		_deprecated_function( __METHOD__, '1.3.1', 'PrivacyService::hidden_members_where()' );
 
-		// A member held back (awaiting approval, or held by a partner plugin through
-		// ApprovalGuard::hold_meta_keys()) is not discoverable either.
-		$hold_keys = implode( ', ', array_map( static fn( $k ) => "'" . esc_sql( $k ) . "'", \BuddyNext\Auth\ApprovalGuard::hold_meta_keys() ) );
+		$column = (string) preg_replace( '/[^a-zA-Z0-9_.]/', '', $column );
+		$column = '' === $column ? 'user_id' : $column;
+		$keys   = implode( ', ', array_map( static fn( $k ) => "'" . esc_sql( $k ) . "'", \BuddyNext\Auth\ApprovalGuard::hold_meta_keys() ) );
 
-		return "AND {$column} NOT IN (
-			    SELECT user_id FROM {$wpdb->prefix}bn_user_suspensions
-			    WHERE lifted_at IS NULL AND (expires_at IS NULL OR expires_at > UTC_TIMESTAMP())
-			  )
-			  AND {$column} NOT IN (
-			    SELECT user_id FROM {$wpdb->usermeta}
-			    WHERE meta_key = 'bn_shadow_banned' AND meta_value = '1'
-			  )
-			  AND {$column} NOT IN (
-			    SELECT user_id FROM {$wpdb->usermeta}
-			    WHERE meta_key IN ( {$hold_keys} ) AND meta_value NOT IN ( '', '0' )
-			  )";
+		return buddynext_service( 'privacy' )->hidden_members_where( $column, 0 )
+			. " AND {$column} NOT IN ( SELECT user_id FROM {$wpdb->usermeta} WHERE meta_key IN ( {$keys} ) AND meta_value NOT IN ( '', '0' ) )";
 	}
 
 	/**
@@ -3202,16 +3495,36 @@ class ModerationService {
 	}
 
 	/**
+	 * How many suspensions are active now (not lifted, not expired), for the Suspensions panel's count and pages.
+	 *
+	 * @return int
+	 */
+	public function count_active_suspensions(): int {
+		global $wpdb;
+
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$count = $wpdb->get_var(
+			"SELECT COUNT(*) FROM {$wpdb->prefix}bn_user_suspensions
+			 WHERE lifted_at IS NULL AND (expires_at IS NULL OR expires_at > UTC_TIMESTAMP())"
+		);
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+
+		return (int) $count;
+	}
+
+	/**
 	 * List every currently-active suspension (not lifted, not expired).
 	 *
-	 * Powers the admin moderation queue's Suspensions panel. Newest first.
+	 * Powers the admin moderation queue's Suspensions panel, one page at a time. Newest first.
 	 *
-	 * @param int $limit Max rows. Default 100.
+	 * @param int $limit  Max rows. Default 100.
+	 * @param int $offset Rows to skip (page offset). Default 0.
 	 * @return array<int,array<string,mixed>> Active suspension rows.
 	 */
-	public function get_active_suspensions( int $limit = 100 ): array {
+	public function get_active_suspensions( int $limit = 100, int $offset = 0 ): array {
 		global $wpdb;
-		$limit = max( 1, min( 500, $limit ) );
+		$limit  = max( 1, min( 500, $limit ) );
+		$offset = max( 0, $offset );
 
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$rows = $wpdb->get_results(
@@ -3221,8 +3534,9 @@ class ModerationService {
 				 WHERE lifted_at IS NULL
 				   AND (expires_at IS NULL OR expires_at > UTC_TIMESTAMP())
 				 ORDER BY id DESC
-				 LIMIT %d",
-				$limit
+				 LIMIT %d OFFSET %d",
+				$limit,
+				$offset
 			),
 			ARRAY_A
 		);
@@ -3421,7 +3735,7 @@ class ModerationService {
 	}
 
 	/**
-	 * List a single user's active (unlifted) suspensions, newest first.
+	 * List a single user's active suspensions (not lifted, not expired), newest first.
 	 *
 	 * @param int $user_id User id.
 	 * @return array<int,array<string,mixed>> Suspension rows.
@@ -3439,6 +3753,7 @@ class ModerationService {
 				"SELECT id, user_id, suspended_by, reason, duration_days, hide_posts, expires_at, created_at
 				 FROM {$wpdb->prefix}bn_user_suspensions
 				 WHERE user_id = %d AND lifted_at IS NULL
+				   AND (expires_at IS NULL OR expires_at > UTC_TIMESTAMP())
 				 ORDER BY created_at DESC
 				 LIMIT 50",
 				$user_id
@@ -3720,9 +4035,10 @@ class ModerationService {
 	 *                                slug). null SUPPRESSES the row — used only by an
 	 *                                internal cascade whose parent action is already
 	 *                                audited. space_id is always taken from the report.
-	 * @param bool       $mirrored    True only from close_mirrored_reports(): another
-	 *                                plugin already decided, so the authority check
-	 *                                is skipped.
+	 * @param bool       $mirrored    True only when the decision was taken elsewhere,
+	 *                                so the authority check is skipped: by another
+	 *                                plugin (close_mirrored_reports()) or by an
+	 *                                automated rule's takedown in report().
 	 * @return true|WP_Error
 	 */
 	private function set_status( int $report_id, int $actor_id, string $status, ?int $resolved_by = null, ?array $audit = array(), bool $mirrored = false ): bool|WP_Error {
@@ -4133,12 +4449,16 @@ class ModerationService {
 	}
 
 	/**
-	 * Remove the shadow-ban from a user by deleting the `bn_shadow_banned` usermeta key.
+	 * Deprecated: remove the shadow-ban from a user by deleting the `bn_shadow_banned` usermeta key.
 	 *
+	 * Nothing calls it, and it records no actor and no audit row.
+	 *
+	 * @deprecated 1.3.1 Use ModerationService::unshadow_ban(), which checks the actor and logs.
 	 * @param int $user_id User whose shadow-ban should be lifted.
 	 * @return bool True.
 	 */
 	public function remove_shadow_ban( int $user_id ): bool {
+		_deprecated_function( __METHOD__, '1.3.1', 'ModerationService::unshadow_ban()' );
 		if ( $user_id <= 0 ) {
 			return false;
 		}
@@ -4160,13 +4480,15 @@ class ModerationService {
 	}
 
 	/**
-	 * Check whether a user has the shadow-ban usermeta flag set.
+	 * Deprecated: whether a user has the shadow-ban usermeta flag set.
 	 *
+	 * @deprecated 1.3.1 Use ModerationService::is_shadow_banned().
 	 * @param int $user_id User to check.
 	 * @return bool
 	 */
 	public function check_shadow_ban( int $user_id ): bool {
-		return (bool) get_user_meta( $user_id, 'bn_shadow_banned', true );
+		_deprecated_function( __METHOD__, '1.3.1', 'ModerationService::is_shadow_banned()' );
+		return $this->is_shadow_banned( $user_id );
 	}
 
 	/**
@@ -4203,14 +4525,43 @@ class ModerationService {
 			);
 		}
 
-		// Already actively suspended — don't insert a duplicate active row.
-		if ( null !== $this->get_active_suspension( $user_id ) ) {
-			return true;
-		}
-
 		$expires_at = null;
 		if ( $duration_days > 0 ) {
 			$expires_at = gmdate( 'Y-m-d H:i:s', strtotime( "+{$duration_days} days" ) );
+		}
+
+		// A system suspension stays attributed to the SYSTEM. Falling back to
+		// get_current_user_id() credited an automatic strike-threshold ban to
+		// whoever's request happened to trip it — often the member who posted the
+		// offending content — writing a false actor into an append-only audit
+		// trail and firing buddynext_user_suspended with it.
+		//
+		// The code below already assumed this: resolve_open_user_reports() is
+		// documented as a "no-op when the actor is the system (0)", which it could
+		// never be while this line replaced the 0 with an ambient user.
+		$actor_id = max( 0, $suspended_by );
+
+		// Record the automated ban/suspension in the append-only audit trail. This
+		// bare primitive is the strike-threshold escalation path (its only callers
+		// are ModerationListener's perma-ban + threshold-suspend); manual
+		// suspensions go through suspend_user() and are logged at the moderation
+		// queue, so this does not double-log. Without it, strike-driven sanctions
+		// were invisible in bn_mod_log while every manual action was recorded.
+		$log_action  = $hide_content ? 'perma_ban' : 'suspend';
+		$log_context = array(
+			'object_type'    => 'user',
+			'object_id'      => $user_id,
+			'target_user_id' => $user_id,
+			'note'           => $reason,
+		);
+
+		// Already actively suspended: never a second active row. The strike
+		// threshold reaching the permanent-ban tier while the member sits in the
+		// plain suspension upgrades that row in place (card 10556576711).
+		$active = $this->get_active_suspension( $user_id );
+		if ( null !== $active ) {
+			$this->strengthen_active_suspension( $active, $actor_id, $reason, $expires_at, $duration_days > 0 ? $duration_days : null, $hide_content, $log_action, $log_context );
+			return true;
 		}
 
 		global $wpdb;
@@ -4241,39 +4592,14 @@ class ModerationService {
 			array( '%d', '%d', '%s', '%s', '%d', '%s' )
 		);
 		self::$suspended_memo = array(); // A suspension changed: forget the per-request answers.
+		self::$hides_memo     = array();
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 
 		if ( false === $inserted || '' !== $wpdb->last_error ) {
 			return new WP_Error( 'db_error', __( 'Could not save the suspension. Please try again.', 'buddynext' ), array( 'status' => 500 ) );
 		}
 
-		// A system suspension stays attributed to the SYSTEM. Falling back to
-		// get_current_user_id() credited an automatic strike-threshold ban to
-		// whoever's request happened to trip it — often the member who posted the
-		// offending content — writing a false actor into an append-only audit
-		// trail and firing buddynext_user_suspended with it.
-		//
-		// The code below already assumed this: resolve_open_user_reports() is
-		// documented as a "no-op when the actor is the system (0)", which it could
-		// never be while this line replaced the 0 with an ambient user.
-		$actor_id = max( 0, $suspended_by );
-
-		// Record the automated ban/suspension in the append-only audit trail. This
-		// bare primitive is the strike-threshold escalation path (its only callers
-		// are ModerationListener's perma-ban + threshold-suspend); manual
-		// suspensions go through suspend_user() and are logged at the moderation
-		// queue, so this does not double-log. Without it, strike-driven sanctions
-		// were invisible in bn_mod_log while every manual action was recorded.
-		( new ModerationLogService() )->log(
-			$actor_id,
-			$hide_content ? 'perma_ban' : 'suspend',
-			array(
-				'object_type'    => 'user',
-				'object_id'      => $user_id,
-				'target_user_id' => $user_id,
-				'note'           => $reason,
-			)
-		);
+		( new ModerationLogService() )->log( $actor_id, $log_action, $log_context );
 
 		/**
 		 * Fires after a suspension record is created.
@@ -4294,14 +4620,124 @@ class ModerationService {
 	}
 
 	/**
-	 * Delete an active suspension record for a user.
+	 * Upgrade a member's active suspension in place when a new sanction is stronger.
 	 *
-	 * Removes rows from bn_user_suspensions where user_id matches and the
-	 * suspension has not yet expired.
+	 * Both suspend paths refuse to stack a second active row, which also swallowed a
+	 * stronger sanction: the strike threshold reaching the permanent-ban tier while
+	 * the member sat in the plain suspension returned success and changed nothing,
+	 * so their content stayed visible (card 10556576711). Each part only ever gets
+	 * stronger: no expiry beats a date, a later date beats an earlier one, and
+	 * hiding content only turns on. When nothing gets stronger the call is a no-op.
+	 * An upgrade writes one audit row and fires buddynext_user_suspended once, with
+	 * the reason and expiry now in force, so the member is told what changed.
+	 *
+	 * The issuer decides who may lift the row (the rank check in unsuspend_user()).
+	 * It moves to the person who strengthened the row when they outrank the
+	 * issuer, so a moderator cannot lift an administrator's ban built on the
+	 * moderator's own suspension; it never moves down, and a system row takes
+	 * any person.
+	 *
+	 * The write is a compare-and-set on the row as read: when a concurrent sanction
+	 * or lift changed it first, the row is read again and the decision made once
+	 * more. Nothing is logged or fired unless a row really changed.
+	 *
+	 * @param array<string,mixed> $active        The active row, from get_active_suspension().
+	 * @param int                 $actor_id      Who asked for the new sanction (0 = system).
+	 * @param string              $reason        Reason for the new sanction.
+	 * @param string|null         $expires_at    Its UTC expiry, or null for no expiry.
+	 * @param int|null            $duration_days Its length in days, or null for no expiry.
+	 * @param bool                $hide          Whether it hides the member's content.
+	 * @param string              $log_action    Audit action slug.
+	 * @param array<string,mixed> $log_context   Audit context.
+	 * @return bool True when the row was strengthened.
+	 */
+	private function strengthen_active_suspension( array $active, int $actor_id, string $reason, ?string $expires_at, ?int $duration_days, bool $hide, string $log_action, array $log_context ): bool {
+		global $wpdb;
+
+		// Compare-and-set: the write only lands on the row exactly as it was read, so
+		// a sanction or lift that got in between is never overwritten. On a miss the
+		// row is read once more and the decision made again.
+		for ( $attempt = 0; $attempt < 2; $attempt++ ) {
+			if ( $attempt > 0 ) {
+				$active = $this->get_active_suspension( (int) $active['user_id'] );
+				if ( null === $active ) {
+					return false;
+				}
+			}
+
+			$current_expiry = $active['expires_at'] ?? null;
+			$longer         = null !== $current_expiry && ( null === $expires_at || $expires_at > (string) $current_expiry );
+			$hide_on        = $hide && empty( $active['hide_posts'] );
+
+			if ( ! $longer && ! $hide_on ) {
+				return false;
+			}
+
+			// The reason follows the term: a request whose own term is shorter than the
+			// one in force only adds hiding and keeps the stronger sanction's reason.
+			$not_shorter = null === $expires_at || ( null !== $current_expiry && $expires_at >= (string) $current_expiry );
+			$data        = array();
+			if ( $not_shorter ) {
+				$data['reason'] = sanitize_textarea_field( $reason );
+			}
+			if ( $longer ) {
+				$data['expires_at']    = $expires_at;
+				$data['duration_days'] = $duration_days;
+			}
+			if ( $hide_on ) {
+				$data['hide_posts'] = 1;
+			}
+			// Whoever made the sanction stronger owns it when they outrank its issuer,
+			// so the rank check on lifting refuses the lower-rank issuer. A higher
+			// issuer is never replaced by a lower one, and the system (actor 0)
+			// takes over nothing; a system row takes any person.
+			$issuer = (int) $active['suspended_by'];
+			if ( $actor_id > 0 && ( 0 === $issuer || ( new \BuddyNext\Core\RoleService() )->outranks( $actor_id, $issuer ) ) ) {
+				$data['suspended_by'] = $actor_id;
+			}
+
+			// wpdb::update() turns a null where value into IS NULL.
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			$updated              = $wpdb->update(
+				$wpdb->prefix . 'bn_user_suspensions',
+				$data,
+				array(
+					'id'         => (int) $active['id'],
+					'lifted_at'  => null,
+					'expires_at' => $current_expiry,
+					'hide_posts' => empty( $active['hide_posts'] ) ? 0 : 1,
+				)
+			);
+			self::$suspended_memo = array(); // A suspension may have changed: forget the per-request answers.
+			self::$hides_memo     = array();
+
+			if ( ! $updated ) {
+				continue;
+			}
+
+			$user_id = (int) $active['user_id'];
+			( new ModerationLogService() )->log( $actor_id, $log_action, $log_context );
+
+			/** This action is documented in includes/Moderation/ModerationService.php */
+			do_action( 'buddynext_user_suspended', $user_id, $actor_id, $not_shorter ? $reason : (string) $active['reason'], $longer ? $expires_at : $current_expiry );
+
+			$this->resolve_open_user_reports( $user_id, $actor_id );
+
+			return true;
+		}
+
+		return false;
+	}
+
+	/**
+	 * Lift every active suspension of a user, with no actor recorded.
+	 *
+	 * Marks lifted each row of the user that is not lifted and not expired; an
+	 * expired row is already over and is left alone, so this returns false for it.
 	 * Callers are responsible for capability checks before calling this method.
 	 *
 	 * @param int $user_id User to unsuspend.
-	 * @return bool True if at least one row was deleted.
+	 * @return bool True if at least one suspension was lifted.
 	 */
 	public function unsuspend( int $user_id ): bool {
 		if ( $user_id <= 0 ) {
@@ -4319,14 +4755,20 @@ class ModerationService {
 			$wpdb->prepare(
 				"UPDATE {$wpdb->prefix}bn_user_suspensions
 				 SET lifted_at = %s, lifted_by = %d
-				 WHERE user_id = %d AND lifted_at IS NULL",
+				 WHERE user_id = %d AND lifted_at IS NULL
+				   AND (expires_at IS NULL OR expires_at > UTC_TIMESTAMP())",
 				current_time( 'mysql', true ),
 				0,
 				$user_id
 			)
 		);
 		self::$suspended_memo = array(); // A suspension changed: forget the per-request answers.
+		self::$hides_memo     = array();
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+
+		if ( empty( $lifted ) ) {
+			return false;
+		}
 
 		/**
 		 * Fires after a suspension is removed.
@@ -4335,11 +4777,13 @@ class ModerationService {
 		 */
 		do_action( 'buddynext_user_unsuspended', $user_id );
 
-		return ! empty( $lifted );
+		return true;
 	}
 
 	/**
 	 * Check whether a user has an active suspension row.
+	 *
+	 * @deprecated 1.3.1 Use ModerationService::is_suspended().
 	 *
 	 * A row is active when lifted_at IS NULL (or the column does not exist in the
 	 * schema variant used here) and expires_at IS NULL or expires_at > NOW().
@@ -4348,6 +4792,7 @@ class ModerationService {
 	 * @return bool
 	 */
 	public function has_active_suspension( int $user_id ): bool {
+		_deprecated_function( __METHOD__, '1.3.1', 'ModerationService::is_suspended()' );
 		if ( $user_id <= 0 ) {
 			return false;
 		}
@@ -4517,7 +4962,7 @@ class ModerationService {
 	 * Lift a specific suspension row by its ID.
 	 *
 	 * Sets lifted_at/lifted_by on the suspension with the given ID when it is
-	 * still active (lifted_at IS NULL) and fires the unsuspend hooks so search,
+	 * still active (not lifted, not expired) and fires the unsuspend hooks so search,
 	 * gamification, and directory surfaces resync. Used by appeal approval to
 	 * lift the exact suspension that was appealed.
 	 *
@@ -4538,13 +4983,15 @@ class ModerationService {
 			$wpdb->prepare(
 				"UPDATE {$wpdb->prefix}bn_user_suspensions
 				 SET lifted_at = %s, lifted_by = %d
-				 WHERE id = %d AND lifted_at IS NULL",
+				 WHERE id = %d AND lifted_at IS NULL
+				   AND (expires_at IS NULL OR expires_at > UTC_TIMESTAMP())",
 				current_time( 'mysql', true ),
 				$actor_id > 0 ? $actor_id : 0,
 				$suspension_id
 			)
 		);
 		self::$suspended_memo = array(); // A suspension changed: forget the per-request answers.
+		self::$hides_memo     = array();
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 
 		if ( $lifted && $user_id > 0 ) {
@@ -4579,18 +5026,20 @@ class ModerationService {
 	}
 
 	/**
-	 * Spec alias: remove the shadow-ban from a user.
+	 * Deprecated spec alias: remove the shadow-ban from a user.
 	 *
 	 * Delegates to unshadow_ban() (not the actor-less remove_shadow_ban) so the
 	 * acting moderator is carried into the buddynext_user_shadow_ban_removed hook
 	 * — otherwise $actor_id was accepted and silently dropped, leaving no audit
 	 * trail of who lifted the shadow-ban.
 	 *
+	 * @deprecated 1.3.1 Use ModerationService::unshadow_ban( $user_id, $actor_id ).
 	 * @param int $actor_id Moderator performing the action.
 	 * @param int $user_id  User to unshadow-ban.
 	 * @return bool True on success.
 	 */
 	public function shadow_unban( int $actor_id, int $user_id ): bool {
+		_deprecated_function( __METHOD__, '1.3.1', 'ModerationService::unshadow_ban()' );
 		if ( $user_id <= 0 ) {
 			return false;
 		}
@@ -4605,11 +5054,14 @@ class ModerationService {
 	 * resolved/dismissed today, all-time report total, currently-suspended
 	 * accounts (active, un-lifted, un-expired suspensions — the same predicate
 	 * as is_suspended()), and the urgent count (distinct content groups with 3+
-	 * reports). The figures back the queue's stat strip.
+	 * reports).
+	 *
+	 * @deprecated 1.3.1 No caller is left.
 	 *
 	 * @return array{pending:int, resolved_today:int, total_all_time:int, suspended:int, urgent:int}
 	 */
 	public function queue_stats(): array {
+		_deprecated_function( __METHOD__, '1.3.1' );
 		global $wpdb;
 
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared

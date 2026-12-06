@@ -56,7 +56,6 @@ class MemberHandleResolvesTest extends WP_UnitTestCase {
 	private function shape( int $user_id, string $name ): array {
 		$controller = new MemberDirectoryController();
 		$method     = new ReflectionMethod( $controller, 'shape_item' );
-		$method->setAccessible( true );
 
 		return (array) $method->invoke(
 			$controller,

@@ -58,11 +58,11 @@ Email verification is controlled in three places in the admin: the **Email verif
 
 ### Step 1 - Check the feature is on
 
-Go to **BuddyNext > Platform > Features** and make sure **Email verification** is switched on. It is on by default. If you switch it off, the settings below are hidden, because they would have no effect.
+Go to **BuddyNext > Settings > Features** and make sure **Email verification** is switched on. It is on by default. If you switch it off, the settings below are hidden, because they would have no effect.
 
 ### Step 2 - Require it, and choose how strict to be
 
-Go to **BuddyNext > Members > Registration & Login**. With the feature enabled, you will see both settings.
+Go to **BuddyNext > People > Registration & Login**. With the feature enabled, you will see both settings.
 
 | Setting | What it does | Default |
 |---|---|---|

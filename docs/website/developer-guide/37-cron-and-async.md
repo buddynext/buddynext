@@ -45,6 +45,7 @@ Armed on demand and self-clearing - they do not poll when there is no work.
 | `buddynext_webhook_deliver` | Single action, per outbound dispatch | Delivers the outbound webhooks for one event off-request. Enqueued async (Action Scheduler, group `buddynext`) when an event fires; `buddynext_webhook_deliver_one` delivers a single webhook the same way. The job carries the event payload: it is what was promised to the receiver. |
 | `buddynext_space_delete_chunk` | Single action, while a Space deletion runs | Removes one chunk of a hidden Space's posts and queues the next before it works, so a killed process never ends the chain. Args: `$space_id, $user_id`. |
 | `buddynext_space_drive_media_trash` | Single action, after a Space is deleted | Trashes the Space drive's photos, videos and audio, 100 a run, continuing after the last media id it saw. Args: `$space_id, $after_id, $blocked`. |
+| `buddynext_space_albums_delete` | Single action, after a Space is deleted | Asks MediaVerse again to delete the Space's remaining albums when its rate limit said to wait, as the member who deleted the Space. Args: `$space_id, $user_id`. |
 | `buddynext_webhook_retry_single` | Single event, per failed delivery | Retries a failed webhook delivery with exponential backoff (300s base, up to 3 attempts). A WP-Cron event that carries the payload; it is dropped if it falls due while BuddyNext is deactivated. |
 | `edd_sl_sdk_weekly_license_check_{slug}` | Weekly | License-validation check from the bundled EDD Software Licensing SDK. Gates plugin updates only, never functionality. |
 
@@ -132,7 +133,9 @@ Content from another plugin, passed with its text on `buddynext_index_hashtags( 
 | `buddynext_resync_hashtags` | A batched hashtag re-sync runs | `int $offset` |
 | `buddynext_recount_hashtags` | A batched hashtag usage recount runs | `int $after_id` |
 | `buddynext_regen_article_crops` | One-time pass after the 1.3.0 upgrade: cuts the article cover and thumbnail crops for published articles' featured images, 20 posts a batch, then purges the page cache once if anything changed | `int $after_post_id, int $changed` |
+| `buddynext_resolve_removed_content_reports` | One-time pass after the 1.3.1 upgrade: resolves, as the system, the open reports on posts and comments that were already removed, 200 reports a batch, one moderation-log row per item, no reporter notifications | `int $after_report_id` |
 | `buddynext_mvs_media_activity` | A MediaVerse upload is turned into a feed post, two minutes after the upload | `$media_id, $user_id, $media_type` |
+| `buddynext_mvs_group_activity` | A MediaVerse gallery upload becomes one photo post (or joins the one it already has); one pending job per gallery | `$group, $user_id` |
 
 Rules for any new fan-out you add:
 
@@ -191,6 +194,17 @@ CronScheduler::has_pending( 'my_addon_reindex', null, 'my_addon' );         // t
 
 Those are the values a test run returned. Keep args to ids and short scalars: Action Scheduler matches args by their stored JSON, and keys longer than 191 characters are compared by hash.
 
+### Looking up and cancelling jobs: `is_scheduled()`, `next_run()`, `find()` and `cancel()`
+
+Since 1.3.1, look up or cancel queued jobs through `CronScheduler` rather than calling Action Scheduler directly. These helpers never query Action Scheduler before it is ready (it starts on `init` priority 1), so they are safe in code that runs early, such as an upgrade routine:
+
+- `is_scheduled( string $hook, ?array $args = null, string $group = '' ): bool` is true while a copy is pending or running. Use it for an "is this chain already alive" check. A job that queues its own next run should check `has_pending()` instead, or it stops itself after one pass.
+- `next_run( string $hook, ?array $args = null, string $group = 'buddynext' )` returns the Unix time of the next pending run, or `false` when none is pending. A running copy does not count.
+- `find( array $query, string $return_format = 'ids' ): array` takes an `as_get_scheduled_actions()` query.
+- `cancel( string $hook, array $args = array(), string $group = '' ): void` wraps `as_unschedule_all_actions()` and cancels pending copies only.
+
+Before Action Scheduler is ready, the lookups return nothing, and `enqueue_once()` and `cancel()` wait for `action_scheduler_init`.
+
 ### Keeping a recurring job armed: `CronScheduler::ensure_recurring()`
 
 `\BuddyNext\Core\CronScheduler::ensure_recurring( string $hook, int $first, int $interval, string $group = 'buddynext' ): int` (`$first` is the first run's timestamp, 0 for now) keeps one recurring job armed. Call it on `wp_loaded`. It does nothing outside the cron runner, wp-admin page loads and WP-CLI (so front-end, REST and AJAX requests never pay for the check), skips when the job is already queued, schedules with Action Scheduler's `unique` flag so two requests arming at once still leave one row, falls back to WP-Cron when Action Scheduler is absent (with a `_doing_it_wrong` notice, then `daily`, when no WP-Cron recurrence matches the interval), and returns the new action id (0 when nothing was scheduled).
@@ -218,7 +232,7 @@ add_action( 'wp_loaded', static function () {
 } );
 ```
 
-BuddyNext itself keeps these on deactivation: a member's GDPR hard delete (`buddynext_purge_member_continue`), a Space deletion and its media trash (`buddynext_space_delete_chunk`, `buddynext_space_drive_media_trash`), a deleted profile field's purge, the upgrade and course-link migrations, privacy-change cascades, forum access grants, sent invites, promised webhook deliveries (not the WP-Cron single retry), the old file of a replaced image, the article-crop and hashtag upgrade chains, the notifications of a post or announcement already published, and the feed post of a media upload. Pro keeps a moderator's bulk action, a sent broadcast's recipient listing, a Learnomy unlink's access revoke and the cleanup of a removed profile condition. Uninstall deletes all of BuddyNext's jobs.
+BuddyNext itself keeps these on deactivation: a member's GDPR hard delete (`buddynext_purge_member_continue`), a Space deletion, its media trash and its album deletes (`buddynext_space_delete_chunk`, `buddynext_space_drive_media_trash`, `buddynext_space_albums_delete`), a deleted profile field's purge, the upgrade and course-link migrations, privacy-change cascades, forum access grants, sent invites, promised webhook deliveries (not the WP-Cron single retry), the old file of a replaced image, the article-crop and hashtag upgrade chains, the notifications of a post or announcement already published, and the feed post of a media upload. Pro keeps a moderator's bulk action, a sent broadcast's recipient listing, a Learnomy unlink's access revoke and the cleanup of a removed profile condition. Uninstall deletes all of BuddyNext's jobs.
 
 ## Migrating to 1.3.0
 
@@ -243,6 +257,7 @@ Background-job hooks that changed in 1.3.0. Nothing changes for members or site 
 | `buddynext_finished_action_groups` | New filter. | Add your own group if your add-on runs its jobs in one. |
 | `buddynextpro_membership_daily` (Pro) | New action. | Optional. |
 | `CronScheduler::enqueue_once()`, `has_pending()`, `cancel_pending()`, `when_ready()`, `ensure_recurring()`, `flag_requeue()`, `requeue_after_activation()`, `requeue_orphaned()` | New public methods. | Optional; see above. |
+| `CronScheduler::is_scheduled()`, `next_run()`, `find()`, `cancel()` | New in 1.3.1. `enqueue_once()` and `cancel()` wait for Action Scheduler when called before it is ready. | Optional; see above. |
 | `IntegrationActivity::run_in_chunks()` | New trailing `$group` parameter (default `'buddynext'`). | An add-on passes its own group. |
 | `buddynext_space_drive_media_trash` | New in 1.3.0. Args are `$space_id, $after_id, $blocked`; each run continues after the last media id it saw. | Nothing. |
 

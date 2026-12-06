@@ -33,6 +33,14 @@ Above the results, type tabs let you narrow to a single kind of result:
 - Hashtags
 - Media
 
+A site that runs Jetonomy, Eventonomy, Career Board or Listora adds a tab for each one (Discussions, Events, Jobs, Listings). Every tab shows its count, so you can see where the matches are before you open one.
+
+![Search results for a member, with a count on every type tab](../images/search-tabs-member.webp)
+
+A visitor who is not logged in sees the same tabs and counts, limited to what is public.
+
+![The same search for a visitor who is not logged in](../images/search-tabs-guest.webp)
+
 Selecting a tab shows only that section, which is faster when you already know what you are looking for.
 
 ### Sort and date controls
@@ -117,6 +125,14 @@ Pro adds more advanced member filters to the same card, so members can also narr
 - Member label
 
 Pro also adds saved searches, so a member can save a filter combination and re-run it later. These filters apply when there is a query and do not change the free behavior - when Pro is inactive, the plan, space and label filters are hidden (the card says they appear when BuddyNext Pro is active) and core search keeps working. The space filter only ever offers spaces the viewer already belongs to, so the advanced filters stay privacy-aware.
+
+## What changed in 1.3.1
+
+- **Search follows who is searching.** Posts are found by the same people who can see them in the feed. A members-only post is found by signed-in members who may read it, never by visitors. A followers-only post is found by its author and their approved followers, a connections-only post by its author and their connections, and an only-me post by its author alone. A public post by a private account is found by that member's followers (and administrators), outside a Space. A private Space's posts are found by its members.
+- **Counts match what you can open.** The result count, the number on each type tab and the pages all count only what you may open, so a number never hints at something hidden.
+- **Content that is gone drops out.** A discussion, job, listing, event or post whose source was removed no longer shows in results or in the total. To clear every leftover row at once, ask your developer to run `wp buddynext repair-search-index` (add `--dry-run` first to see how many it would remove).
+- **An email address never finds a member.** Search matches names, handles and the profile fields you made searchable, never an email address, and a member's email is never shown as their name.
+- **A locked profile group does not make a member findable.** If a member's plan locks a profile field group, those fields no longer match in search.
 
 ## Related
 

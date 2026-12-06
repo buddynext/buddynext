@@ -332,24 +332,27 @@ do_action( 'buddynext_part_post_body_before', $args );
 				rel="noopener noreferrer"
 				aria-label="<?php echo esc_attr( '' !== $bn_link_title ? $bn_link_title : $bn_link_domain ); ?>"
 			>
-				<?php if ( '' !== $bn_link_thumb ) : ?>
+				<?php
+				// The one picture rule, shared with Explore: a recorded small or portrait picture is left out.
+				$bn_link_pic = buddynext_link_picture_state( array_merge( (array) $args['link_meta'], array( 'thumbnail' => $bn_link_thumb ) ) );
+				if ( 'show' === $bn_link_pic || 'unmeasured' === $bn_link_pic ) :
+					?>
 					<div class="bn-post-card__link-thumb">
 						<img
 							src="<?php echo esc_url( $bn_link_thumb ); ?>"
 							alt=""
 							loading="lazy"
+							<?php echo 'unmeasured' === $bn_link_pic ? 'data-bn-pic' : ''; ?>
 						>
 					</div>
 				<?php endif; ?>
 				<div class="bn-post-card__link-info">
+					<span class="bn-post-card__bridge-kind"><span class="bn-post-card__bridge-icon" aria-hidden="true"><?php buddynext_icon( 'link' ); ?></span><span class="bn-post-card__bridge-source bn-post-card__link-domain"><?php echo esc_html( '' !== $bn_link_domain ? $bn_link_domain : __( 'Link', 'buddynext' ) ); ?></span></span>
 					<?php if ( '' !== $bn_link_title ) : ?>
 						<p class="bn-post-card__link-title"><?php echo esc_html( $bn_link_title ); ?></p>
 					<?php endif; ?>
 					<?php if ( '' !== $bn_link_desc ) : ?>
 						<p class="bn-post-card__link-desc"><?php echo esc_html( $bn_link_desc ); ?></p>
-					<?php endif; ?>
-					<?php if ( '' !== $bn_link_domain ) : ?>
-						<span class="bn-post-card__link-domain"><?php echo esc_html( $bn_link_domain ); ?></span>
 					<?php endif; ?>
 				</div>
 			</a>
@@ -416,6 +419,8 @@ do_action( 'buddynext_part_post_body_before', $args );
 						<span class="bn-post-card__poll-option-text"><?php echo esc_html( $opt_text ); ?></span>
 						<span
 							class="bn-post-card__poll-pct"
+							<?php echo $bn_poll_total > 0 ? '' : 'hidden'; ?>
+							data-wp-bind--hidden="!state.pollHasVotes"
 							data-wp-text="state.pollOptionPctText"
 							aria-hidden="true"
 						><?php echo absint( $opt_pct ); ?>%</span>
@@ -426,8 +431,13 @@ do_action( 'buddynext_part_post_body_before', $args );
 					data-wp-text="state.pollTotalVotesText"
 				>
 					<?php
-					/* translators: %d: number of votes. */
-					echo esc_html( sprintf( _n( '%d vote', '%d votes', $bn_poll_total, 'buddynext' ), $bn_poll_total ) );
+					// No zeros: a poll nobody has voted on invites the first vote.
+					if ( $bn_poll_total > 0 ) {
+						/* translators: %d: number of votes. */
+						echo esc_html( sprintf( _n( '%d vote', '%d votes', $bn_poll_total, 'buddynext' ), $bn_poll_total ) );
+					} else {
+						echo esc_html__( 'Be the first to vote', 'buddynext' );
+					}
 					?>
 				</p>
 				<?php if ( $bn_poll_closed ) : ?>
@@ -449,7 +459,7 @@ do_action( 'buddynext_part_post_body_before', $args );
 		// Show the discussion topic title (carried in link_meta) and link to the
 		// thread — not the activity verb. The source label stays generic; the
 		// underlying discussion engine is never named on the front end.
-		$bn_disc_title = '' !== $bn_link_title ? $bn_link_title : wp_trim_words( wp_strip_all_tags( $bn_body_content ), 14 );
+		$bn_disc_title = '' !== $bn_link_title ? $bn_link_title : buddynext_trim_words( $bn_body_content, 14 );
 
 		/**
 		 * Filters a discussion card's link for this render.
@@ -471,10 +481,9 @@ do_action( 'buddynext_part_post_body_before', $args );
 			<span class="bn-post-card__bridge-title"><?php esc_html_e( 'This discussion is no longer available.', 'buddynext' ); ?></span>
 		</div>
 		<?php else : ?>
-		<div class="bn-post-card__bridge-card bn-post-card__bridge-card--discussion">
-			<span class="bn-post-card__bridge-icon" aria-hidden="true"><?php buddynext_icon( 'message-circle' ); ?></span>
+		<div class="bn-post-card__bridge-card bn-post-card__bridge-card--grid bn-post-card__bridge-card--discussion" data-family="talk">
 			<div class="bn-post-card__bridge-content">
-				<span class="bn-post-card__bridge-source"><?php esc_html_e( 'Discussion', 'buddynext' ); ?></span>
+				<span class="bn-post-card__bridge-kind"><span class="bn-post-card__bridge-icon" aria-hidden="true"><?php buddynext_icon( 'message-circle' ); ?></span><span class="bn-post-card__bridge-source"><?php esc_html_e( 'Discussion', 'buddynext' ); ?></span></span>
 				<?php if ( '' !== $bn_link_url ) : ?>
 					<a class="bn-post-card__bridge-title" href="<?php echo esc_url( $bn_link_url ); ?>"><?php echo esc_html( $bn_disc_title ); ?></a>
 				<?php else : ?>
@@ -503,12 +512,12 @@ do_action( 'buddynext_part_post_body_before', $args );
 			$orig_username       = $orig_author ? esc_html( \BuddyNext\Core\PageRouter::member_handle( (int) $orig_author->ID ) ) : '';
 			$orig_avatar         = get_avatar_url( (int) ( $bn_shared_post['user_id'] ?? 0 ), array( 'size' => 40 ) );
 			$orig_time           = buddynext_time_ago( (string) ( $bn_shared_post['created_at'] ?? '' ) );
-			$orig_content        = $bn_shared_post['content'] ?? '';
+			$orig_content        = buddynext_member_text( 'post', (int) ( $bn_shared_post['id'] ?? 0 ), (string) ( $bn_shared_post['content'] ?? '' ) );
 			$orig_post_url       = PageRouter::profile_url( (int) ( $bn_shared_post['user_id'] ?? 0 ) );
 				$orig_single_url = PageRouter::post_url( (int) ( $bn_shared_post['id'] ?? 0 ) );
 			$orig_initials       = AvatarService::initials_for( (string) $orig_name );
 			?>
-			<blockquote class="bn-post-card__shared bn-post-card__shared-embed" role="article" aria-label="<?php esc_attr_e( 'Shared post', 'buddynext' ); ?>">
+			<div class="bn-post-card__shared bn-post-card__shared-embed" role="article" aria-label="<?php esc_attr_e( 'Shared post', 'buddynext' ); ?>">
 				<div class="bn-post-card__shared-header">
 					<a href="<?php echo esc_url( $orig_post_url ); ?>" class="bn-post-card__shared-avatar-link" aria-hidden="true" tabindex="-1">
 						<?php if ( $orig_avatar ) : ?>
@@ -557,28 +566,35 @@ do_action( 'buddynext_part_post_body_before', $args );
 					$orig_thumb = (string) $orig_link_meta['thumbnail'];
 				}
 				$orig_has_text = '' !== trim( (string) $orig_content );
+				// The original's content warning covers its words and picture here too
+				// (the Explore card's rule); the link opens the post, where Show anyway lives.
+				$orig_cw = buddynext_content_warning_label( (array) $bn_shared_post );
 				?>
 				<a class="bn-post-card__shared-content-link" href="<?php echo esc_url( $orig_single_url ); ?>">
-					<?php if ( $orig_has_text ) : ?>
-						<span class="bn-post-card__shared-content"><?php echo wp_kses_post( nl2br( wp_trim_words( $orig_content, 60 ) ) ); ?></span>
-					<?php endif; ?>
-					<?php if ( '' !== $orig_thumb ) : ?>
-						<span class="bn-post-card__shared-thumb">
-							<img src="<?php echo esc_url( $orig_thumb ); ?>" alt="" loading="lazy" decoding="async">
-							<?php if ( 'link' === $orig_type ) : ?>
-								<span class="bn-post-card__shared-play" aria-hidden="true"><?php buddynext_icon( 'play' ); ?></span>
-							<?php endif; ?>
-						</span>
-					<?php endif; ?>
-					<?php if ( '' !== $orig_link_title ) : ?>
-						<span class="bn-post-card__shared-linktitle"><?php echo esc_html( wp_trim_words( $orig_link_title, 18, '…' ) ); ?></span>
-					<?php endif; ?>
-					<?php if ( ! $orig_has_text && '' === $orig_thumb && '' === $orig_link_title ) : ?>
-						<span class="bn-post-card__shared-empty"><?php esc_html_e( 'View original post', 'buddynext' ); ?></span>
+					<?php if ( '' !== $orig_cw ) : ?>
+						<span class="bn-post-card__shared-content bn-post-card__shared-covered"><strong><?php echo esc_html( $orig_cw ); ?></strong><br><?php esc_html_e( 'The text and any picture stay hidden until you open the post.', 'buddynext' ); ?></span>
+					<?php else : ?>
+						<?php if ( $orig_has_text ) : ?>
+							<span class="bn-post-card__shared-content"><?php echo nl2br( buddynext_text_to_html( buddynext_trim_words( (string) $orig_content, 60 ) ) ); ?></span>
+						<?php endif; ?>
+						<?php if ( '' !== $orig_thumb ) : ?>
+							<span class="bn-post-card__shared-thumb">
+								<img src="<?php echo esc_url( $orig_thumb ); ?>" alt="" loading="lazy" decoding="async">
+								<?php if ( 'link' === $orig_type ) : ?>
+									<span class="bn-post-card__shared-play" aria-hidden="true"><?php buddynext_icon( 'play' ); ?></span>
+								<?php endif; ?>
+							</span>
+						<?php endif; ?>
+						<?php if ( '' !== $orig_link_title ) : ?>
+							<span class="bn-post-card__shared-linktitle"><?php echo esc_html( wp_trim_words( $orig_link_title, 18, '…' ) ); ?></span>
+						<?php endif; ?>
+						<?php if ( ! $orig_has_text && '' === $orig_thumb && '' === $orig_link_title ) : ?>
+							<span class="bn-post-card__shared-empty"><?php esc_html_e( 'View original post', 'buddynext' ); ?></span>
+						<?php endif; ?>
 					<?php endif; ?>
 					<span class="bn-post-card__shared-viewlink"><?php esc_html_e( 'View activity', 'buddynext' ); ?></span>
 				</a>
-			</blockquote>
+			</div>
 		<?php else : ?>
 			<div class="bn-post-card__shared-missing">
 				<span aria-hidden="true"><?php buddynext_icon( 'share' ); ?></span>

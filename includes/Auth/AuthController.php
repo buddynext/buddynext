@@ -45,19 +45,20 @@ class AuthController {
 				'callback'            => array( $this, 'login' ),
 				'permission_callback' => '__return_true',
 				'args'                => array(
-					'user'     => array(
+					'user'        => array(
 						'required' => true,
 						'type'     => 'string',
 					),
-					'password' => array(
+					'password'    => array(
 						'required' => true,
 						'type'     => 'string',
 					),
-					'remember' => array(
+					'remember'    => array(
 						'required' => false,
 						'type'     => 'boolean',
 						'default'  => false,
 					),
+					'redirect_to' => self::redirect_to_arg(),
 				),
 			)
 		);
@@ -78,6 +79,7 @@ class AuthController {
 						'required' => true,
 						'type'     => 'string',
 					),
+					'redirect_to' => self::redirect_to_arg(),
 				),
 			)
 		);
@@ -154,6 +156,7 @@ class AuthController {
 						'required' => false,
 						'type'     => 'string',
 					),
+					'redirect_to'      => self::redirect_to_arg(),
 				),
 			)
 		);
@@ -962,6 +965,53 @@ class AuthController {
 	}
 
 	/**
+	 * Another plugin's refusal that answers the same whatever the password (a
+	 * lockout on the `authenticate` chain), passed through so a locked member is
+	 * told so instead of "not right".
+	 *
+	 * Proven password-independent by asking the chain again with an empty
+	 * password: core stops before any user lookup or hash, so account-state gates
+	 * (wp_authenticate_user) and gates that only fire on a correct password stay
+	 * silent and the answer stays generic. It must also answer the same for a login
+	 * that cannot exist, so it never tells an existing account from a missing one:
+	 * a per-account lockout stays generic, a lockout of the visitor is shown.
+	 * Credential codes never pass.
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param WP_Error $error What wp_authenticate() returned.
+	 * @param string   $login Login the chain was asked with.
+	 * @return WP_Error|null The refusal to show, or null for the generic answer.
+	 */
+	private static function password_independent_refusal( WP_Error $error, string $login ): ?WP_Error {
+		$codes = array_values( array_diff( $error->get_error_codes(), self::LOGIN_CREDENTIAL_CODES ) );
+		if ( array() === $codes ) {
+			return null;
+		}
+
+		// No application-password pass in the probe: it would hash every app password the account holds.
+		// The same refusal must also come back for a login that cannot exist, so it is a lockout of the
+		// visitor (for example by address), never something that tells an existing account from a missing one.
+		add_filter( 'application_password_is_api_request', '__return_false', PHP_INT_MAX );
+		$probe   = apply_filters( 'authenticate', null, $login, '' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core's hook.
+		$control = apply_filters( 'authenticate', null, 'bn-no-such-' . wp_generate_password( 12, false, false ), '' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core's hook.
+		remove_filter( 'application_password_is_api_request', '__return_false', PHP_INT_MAX );
+
+		foreach ( array( $probe, $control ) as $answer ) {
+			if ( ! is_wp_error( $answer ) || ! in_array( $codes[0], $answer->get_error_codes(), true ) ) {
+				return null;
+			}
+		}
+
+		$message = wp_strip_all_tags( (string) $error->get_error_message( $codes[0] ) );
+		if ( '' === $message ) {
+			$message = __( 'This account cannot sign in right now.', 'buddynext' );
+		}
+
+		return new WP_Error( $codes[0], $message, array( 'status' => 403 ) );
+	}
+
+	/**
 	 * Hash checked when a sign-in names no account, so an absent account costs one password
 	 * hash like a real one. Made on this site, and remade when its hash settings change,
 	 * so its cost matches the hashes in the users table.
@@ -1037,6 +1087,11 @@ class AuthController {
 				return $gate;
 			}
 
+			$lockout = self::password_independent_refusal( $user, $login );
+			if ( $lockout instanceof WP_Error ) {
+				return $lockout;
+			}
+
 			// Genuine credential failure. The message stays deliberately generic
 			// (never "no such user" / "wrong password") so the endpoint cannot be
 			// used to enumerate which emails hold accounts.
@@ -1047,7 +1102,7 @@ class AuthController {
 			);
 		}
 
-		$redirect_to = self::safe_destination( (string) $request->get_param( 'redirect_to' ) );
+		$redirect_to = self::safe_destination( (string) $request->get_param( 'redirect_to' ), (int) $user->ID );
 
 		// Two-factor gate (optional, per-user). When on, hold the session and
 		// hand back a one-time challenge ticket; the cookie is only set once a
@@ -1059,7 +1114,7 @@ class AuthController {
 					'success'        => true,
 					'twofa_required' => true,
 					'twofa_token'    => $token,
-					'email_hint'     => $this->mask_email( (string) $user->user_email ),
+					'email_hint'     => self::mask_email( (string) $user->user_email ),
 					'redirect_to'    => esc_url_raw( $redirect_to ),
 				),
 				200
@@ -1237,6 +1292,10 @@ class AuthController {
 		$deleted = \WP_Application_Passwords::delete_application_password( get_current_user_id(), $uuid );
 
 		if ( is_wp_error( $deleted ) ) {
+			// Core's error carries no status, which REST answers as a 500.
+			if ( 'application_password_not_found' === $deleted->get_error_code() ) {
+				$deleted->add_data( array( 'status' => 404 ) );
+			}
 			return $deleted;
 		}
 
@@ -1297,7 +1356,7 @@ class AuthController {
 			return new WP_Error( 'rest_2fa_refused', SessionIssuer::refusal_message( $session ), array( 'status' => 403 ) );
 		}
 
-		$redirect_to = self::safe_destination( (string) $request->get_param( 'redirect_to' ) );
+		$redirect_to = self::safe_destination( (string) $request->get_param( 'redirect_to' ), (int) $ticket['user'] );
 
 		return new WP_REST_Response(
 			array(
@@ -1338,10 +1397,12 @@ class AuthController {
 	/**
 	 * Mask an email for a privacy-safe hint (e.g. "a***e@example.com").
 	 *
+	 * Public so a sibling sign-in door (Pro's emailed login link) hints the same way.
+	 *
 	 * @param string $email Email address.
 	 * @return string
 	 */
-	private function mask_email( string $email ): string {
+	public static function mask_email( string $email ): string {
 		$at = strpos( $email, '@' );
 		if ( false === $at || $at < 1 ) {
 			return '';
@@ -1745,7 +1806,8 @@ class AuthController {
 	public const SIGNUP_RETURN_META = 'bn_signup_return';
 
 	/**
-	 * Remember the page a new member signed up from.
+	 * Remember the page a new member signed up from, or the page the onboarding
+	 * gate turned them away from (OnboardingListener::maybe_redirect_to_onboarding).
 	 *
 	 * Same site only: anything else is dropped (wp_validate_redirect()).
 	 *
@@ -1756,7 +1818,7 @@ class AuthController {
 	 * @return void
 	 */
 	public static function remember_signup_return( int $user_id, string $requested ): void {
-		$url = '' !== $requested ? wp_validate_redirect( esc_url_raw( $requested ), '' ) : '';
+		$url = '' !== $requested ? wp_validate_redirect( esc_url_raw( \BuddyNext\Core\PageRouter::without_noise_args( $requested ) ), '' ) : '';
 		if ( $user_id > 0 && '' !== $url ) {
 			update_user_meta( $user_id, self::SIGNUP_RETURN_META, $url );
 		}
@@ -1782,7 +1844,8 @@ class AuthController {
 		}
 		delete_user_meta( $user_id, self::SIGNUP_RETURN_META );
 
-		return $url;
+		// A generic page (home, a main hub) gives way to the owner's destination.
+		return \BuddyNext\Core\PageRouter::is_generic_destination( $url ) ? $fallback : $url;
 	}
 
 	/**
@@ -2414,8 +2477,7 @@ class AuthController {
 			admin_url(),
 			wp_login_url(),
 		);
-		$is_skipped = '' === $referer
-			|| untrailingslashit( $path ) === untrailingslashit( (string) wp_parse_url( home_url( '/' ), PHP_URL_PATH ) );
+		$is_skipped = '' === $referer || \BuddyNext\Core\PageRouter::is_generic_destination( $referer );
 		foreach ( $skip as $url ) {
 			$skip_path  = (string) wp_parse_url( $url, PHP_URL_PATH );
 			$is_skipped = $is_skipped || ( '' !== trim( $skip_path, '/' ) && str_starts_with( trailingslashit( $path ), trailingslashit( $skip_path ) ) );
@@ -2451,17 +2513,40 @@ class AuthController {
 	 *
 	 * @since 1.1.6
 	 *
+	 * A generic page (home, a main hub) gives way to the owner's After login setting;
+	 * an administrator keeps the page they asked for.
+	 *
 	 * @param string $requested Destination asked for by the caller.
+	 * @param int    $user_id   Member signing in.
 	 * @return string Same-origin URL, or the configured default.
 	 */
-	private static function safe_destination( string $requested ): string {
+	public static function safe_destination( string $requested, int $user_id = 0 ): string {
 		$fallback = \BuddyNext\Core\RedirectSettings::login( \BuddyNext\Core\PageRouter::activity_url() );
 
-		if ( '' === $requested ) {
+		if ( '' === $requested
+			|| ( \BuddyNext\Core\PageRouter::is_generic_destination( $requested ) && ! \BuddyNext\Core\RedirectSettings::keeps_own_destination( $user_id ) ) ) {
 			return $fallback;
 		}
 
 		return wp_validate_redirect( $requested, $fallback );
+	}
+
+	/**
+	 * The optional `redirect_to` argument of the login, 2FA and register routes.
+	 *
+	 * Declared so the spec and OPTIONS show it. The value stays the raw string the
+	 * handler reads: safe_destination() and remember_signup_return() apply the
+	 * redirect rules, so nothing is validated or rewritten here.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function redirect_to_arg(): array {
+		return array(
+			'required'          => false,
+			'type'              => 'string',
+			'description'       => 'Where to send the member afterwards. Only a same-site address is followed; a generic page gives way to the After login setting.',
+			'sanitize_callback' => static fn( $value ): string => is_scalar( $value ) ? (string) $value : '',
+		);
 	}
 
 	/**

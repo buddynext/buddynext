@@ -345,7 +345,10 @@ class SpaceController extends BaseRestController {
 			)
 		);
 
-		// The spaces a member belongs to: the profile "Member of" card.
+		// The spaces a member belongs to: the profile "Member of" card. For the
+		// community admin's Space ban controls (site moderators only), status=bannable
+		// lists every Space they can be banned from and status=banned the bans the
+		// viewer may lift.
 		register_rest_route(
 			'buddynext/v1',
 			'/users/(?P<id>[\d]+)/spaces',
@@ -354,6 +357,11 @@ class SpaceController extends BaseRestController {
 				'callback'            => array( $this, 'get_member_spaces' ),
 				'permission_callback' => '__return_true',
 				'args'                => array(
+					'status'   => array(
+						'type'    => 'string',
+						'enum'    => array( 'member', 'bannable', 'banned' ),
+						'default' => 'member',
+					),
 					'per_page' => array(
 						'type'              => 'integer',
 						'default'           => 5,
@@ -381,7 +389,11 @@ class SpaceController extends BaseRestController {
 			array(
 				'methods'             => 'GET',
 				'callback'            => array( $this, 'get_pending_requests' ),
-				'permission_callback' => array( $this, 'require_auth' ),
+				'permission_callback' => fn( WP_REST_Request $request ) => $this->require_space_team(
+					$request,
+					'rest_forbidden',
+					__( 'Only space owners and moderators can view pending requests.', 'buddynext' )
+				),
 				'args'                => $this->member_pagination_args(),
 			)
 		);
@@ -393,7 +405,7 @@ class SpaceController extends BaseRestController {
 				array(
 					'methods'             => 'POST',
 					'callback'            => array( $this, 'join_space' ),
-					'permission_callback' => array( $this, 'require_auth' ),
+					'permission_callback' => array( $this, 'require_join_space' ),
 				),
 				array(
 					'methods'             => 'DELETE',
@@ -503,7 +515,11 @@ class SpaceController extends BaseRestController {
 			array(
 				'methods'             => 'POST',
 				'callback'            => array( $this, 'approve_request' ),
-				'permission_callback' => array( $this, 'require_auth' ),
+				'permission_callback' => fn( WP_REST_Request $request ) => $this->require_space_team(
+					$request,
+					'forbidden',
+					__( 'Only the space owner or a moderator can approve join requests.', 'buddynext' )
+				),
 			)
 		);
 
@@ -513,7 +529,11 @@ class SpaceController extends BaseRestController {
 			array(
 				'methods'             => 'POST',
 				'callback'            => array( $this, 'decline_request' ),
-				'permission_callback' => array( $this, 'require_auth' ),
+				'permission_callback' => fn( WP_REST_Request $request ) => $this->require_space_team(
+					$request,
+					'forbidden',
+					__( 'Only the space owner or a moderator can decline join requests.', 'buddynext' )
+				),
 			)
 		);
 
@@ -561,7 +581,7 @@ class SpaceController extends BaseRestController {
 			array(
 				'methods'             => 'PUT',
 				'callback'            => array( $this, 'change_member_role' ),
-				'permission_callback' => array( $this, 'require_auth' ),
+				'permission_callback' => array( $this, 'require_change_member_role' ),
 			)
 		);
 
@@ -1109,9 +1129,10 @@ class SpaceController extends BaseRestController {
 
 		// "My Spaces" scope — restrict to spaces the viewer owns or actively
 		// belongs to. The service's `member` arg INNER JOINs active memberships
-		// (which include the owner row written at creation). Logged-in only.
+		// (which include the owner row written at creation). A guest is passed as
+		// member 0, which the service answers with an empty set.
 		$mine_param = $request->get_param( 'mine' );
-		if ( $viewer > 0 && null !== $mine_param && in_array( (string) $mine_param, array( '1', 'true', 'yes' ), true ) ) {
+		if ( in_array( (string) $mine_param, array( '1', 'true', 'yes' ), true ) ) {
 			$args['member'] = $viewer;
 		}
 
@@ -1120,7 +1141,7 @@ class SpaceController extends BaseRestController {
 		// so a client can request just one bucket (each with its own pagination).
 		// The response also carries `viewer_role` per space for client-side grouping.
 		$membership_param = $request->get_param( 'membership' );
-		if ( $viewer > 0 && in_array( (string) $membership_param, array( 'managed', 'joined' ), true ) ) {
+		if ( in_array( (string) $membership_param, array( 'managed', 'joined' ), true ) ) {
 			$args['member']      = $viewer;
 			$args['member_role'] = 'managed' === (string) $membership_param ? 'manage' : 'joined';
 		}
@@ -1899,13 +1920,28 @@ class SpaceController extends BaseRestController {
 		$user_id = (int) $request->get_param( 'id' );
 		$viewer  = get_current_user_id();
 		$privacy = buddynext_service( 'privacy' );
-		if ( ! get_userdata( $user_id ) || ( $privacy instanceof \BuddyNext\SocialGraph\PrivacyService && ! $privacy->can_view_profile( $viewer, $user_id ) ) ) {
+		$status  = (string) $request->get_param( 'status' );
+		$members = buddynext_service( 'space_members' );
+		// The ban lists are a moderation tool: gated on the site-ban rule, and never on
+		// profile privacy or blocks (a member who blocks a moderator must not escape a ban).
+		$for_ban = in_array( $status, array( 'bannable', 'banned' ), true );
+		if ( $for_ban && ! $members->site_ban_allowed( $viewer, $user_id ) ) {
+			return new WP_Error( 'rest_forbidden', __( 'You cannot see this member\'s Space bans.', 'buddynext' ), array( 'status' => $viewer > 0 ? 403 : 401 ) );
+		}
+		if ( ! get_userdata( $user_id ) || ( ! $for_ban && $privacy instanceof \BuddyNext\SocialGraph\PrivacyService && ! $privacy->can_view_profile( $viewer, $user_id ) ) ) {
 			return new WP_Error( 'user_not_found', __( 'Member not found.', 'buddynext' ), array( 'status' => 404 ) );
 		}
 
 		// ponytail: capped list (max 50), the card shows 5; no paging until a
 		// member's space list needs it.
-		$rows    = buddynext_service( 'space_members' )->membership_rows( $user_id, (int) $request->get_param( 'per_page' ), $viewer );
+		$per_page = (int) $request->get_param( 'per_page' );
+		if ( 'bannable' === $status ) {
+			$rows = $members->bannable_space_rows( $user_id, $per_page );
+		} elseif ( 'banned' === $status ) {
+			$rows = $members->banned_space_rows( $user_id, $per_page, $viewer );
+		} else {
+			$rows = $members->membership_rows( $user_id, $per_page, $viewer );
+		}
 		$parents = buddynext_service( 'spaces' )->parent_labels( array_column( $rows, 'parent_id' ), $viewer );
 
 		return new WP_REST_Response(
@@ -2485,12 +2521,12 @@ class SpaceController extends BaseRestController {
 		$per_page       = $per_page > 0 ? min( 100, $per_page ) : 50;
 		$cursor         = (string) $request->get_param( 'cursor' );
 
-		// The web members tab's own query args: search, role, and suspended
-		// members left out. X-WP-Total counts the same filtered set.
+		// The web members tab's own query args: search and role. The service
+		// leaves out members hidden from the viewer and held members; X-WP-Total
+		// counts the same filtered set.
 		$args  = array(
-			'search'            => (string) $request->get_param( 'search' ),
-			'role'              => (string) $request->get_param( 'role' ),
-			'exclude_suspended' => true,
+			'search' => (string) $request->get_param( 'search' ),
+			'role'   => (string) $request->get_param( 'role' ),
 		);
 		$page  = $member_service->get_members_keyset( $space_id, $viewer_id, ( '' !== $cursor ? $cursor : null ), $per_page, $args );
 		$total = $member_service->count_members( $space_id, $viewer_id, $args );
@@ -2507,6 +2543,97 @@ class SpaceController extends BaseRestController {
 		$this->flag_deprecated_page_param( $request, $response );
 
 		return $response;
+	}
+
+	/**
+	 * Permission callback for the Space team's own routes: the Space owner, a
+	 * Space moderator or a site administrator.
+	 *
+	 * The same rule SpaceMemberService applies when it acts (SpaceRoles::can_moderate
+	 * on the member's role), asked at permission time so a client is told "permitted"
+	 * only when the action would not be refused. A missing Space passes so the
+	 * handler answers its own 404.
+	 *
+	 * @param WP_REST_Request $request Incoming request (reads the Space `id`).
+	 * @param string          $code    Error code the route refuses with.
+	 * @param string          $message Message the route refuses with.
+	 * @return true|WP_Error
+	 */
+	protected function require_space_team( WP_REST_Request $request, string $code, string $message ): bool|WP_Error {
+		$auth = $this->require_auth();
+		if ( true !== $auth ) {
+			return $auth;
+		}
+
+		$space_id = (int) $request->get_param( 'id' );
+		$user_id  = get_current_user_id();
+		if ( null === ( new SpaceService() )->get( $space_id )
+			|| SpaceRoles::can_moderate( ( new SpaceMemberService() )->get_role( $space_id, $user_id ), $user_id ) ) {
+			return true;
+		}
+
+		return new WP_Error( $code, $message, array( 'status' => 403 ) );
+	}
+
+	/**
+	 * Permission callback for changing a member's Space role: the Space owner or a
+	 * site administrator (SpaceMemberService::can_change_roles(), the rule
+	 * change_role() applies).
+	 *
+	 * @param WP_REST_Request $request Incoming request (reads the Space `id`).
+	 * @return true|WP_Error
+	 */
+	public function require_change_member_role( WP_REST_Request $request ): bool|WP_Error {
+		$auth = $this->require_auth();
+		if ( true !== $auth ) {
+			return $auth;
+		}
+
+		if ( ( new SpaceMemberService() )->can_change_roles( (int) $request->get_param( 'id' ), get_current_user_id() ) ) {
+			return true;
+		}
+
+		return new WP_Error( 'forbidden', __( 'Only the space owner can change member roles.', 'buddynext' ), array( 'status' => 403 ) );
+	}
+
+	/**
+	 * Permission callback for joining a Space.
+	 *
+	 * A member banned from the Space is refused. Otherwise joining needs the Join
+	 * Spaces capability (Settings > Roles & Capabilities), except for a member
+	 * holding a standing invitation or presenting an invite link, which authorise
+	 * the join themselves. What only the join can know (a full or paid Space, an
+	 * invite-only Space without an invitation) is answered by join_space().
+	 *
+	 * @param WP_REST_Request $request Incoming request (reads the Space `id` and `invite`).
+	 * @return true|WP_Error
+	 */
+	public function require_join_space( WP_REST_Request $request ): bool|WP_Error {
+		$auth = $this->require_auth();
+		if ( true !== $auth ) {
+			return $auth;
+		}
+
+		$space_id = (int) $request->get_param( 'id' );
+		$user_id  = get_current_user_id();
+		if ( null === ( new SpaceService() )->get( $space_id ) ) {
+			return true;
+		}
+
+		$members = new SpaceMemberService();
+		if ( $members->is_banned_from_space( $space_id, $user_id ) ) {
+			return new WP_Error(
+				'space_banned',
+				__( 'You have been banned from this space.', 'buddynext' ),
+				array( 'status' => 403 )
+			);
+		}
+
+		if ( '' !== (string) ( $request->get_param( 'invite' ) ?? '' ) || 'invited' === $members->get_status( $space_id, $user_id ) ) {
+			return true;
+		}
+
+		return $this->require_cap( 'buddynext-spaces/join', array( 'space_id' => $space_id ) );
 	}
 
 	/**
@@ -2531,15 +2658,6 @@ class SpaceController extends BaseRestController {
 		}
 
 		$member_service = new SpaceMemberService();
-		$actor_role     = $member_service->get_role( $space_id, $current_id );
-
-		if ( ! SpaceRoles::can_moderate( $actor_role, $current_id ) ) {
-			return new WP_Error(
-				'rest_forbidden',
-				__( 'Only space owners and moderators can view pending requests.', 'buddynext' ),
-				array( 'status' => 403 )
-			);
-		}
 
 		// Opt-in pagination: per_page bounds the query and 'total' reports the
 		// full count (not the page size). Without per_page the original
@@ -2635,15 +2753,6 @@ class SpaceController extends BaseRestController {
 
 		$members = new SpaceMemberService();
 
-		// Enforce space ban at the REST layer before any join path executes.
-		if ( $members->is_banned_from_space( $space_id, $user_id ) ) {
-			return new WP_Error(
-				'space_banned',
-				__( 'You have been banned from this space.', 'buddynext' ),
-				array( 'status' => 403 )
-			);
-		}
-
 		// Shareable invite link: a valid token is itself the authorization to join
 		// directly, skipping the space's normal approval / invite-only routing —
 		// the same "invitation = authorization" principle as the standing
@@ -2717,17 +2826,6 @@ class SpaceController extends BaseRestController {
 				return $this->preserve_status( $result, 400 );
 			}
 			return $this->joined_response( $space_id, $user_id );
-		}
-
-		// Role-map enforcement, applied only to non-invited joins. A standing
-		// invitation is itself the authorization to join, so it returns above
-		// before this gate — otherwise a subscriber whose role-map lacks the
-		// join cap was 403'd ("Your role does not permit this action") even
-		// though they were explicitly invited. The space ban above is enforced
-		// regardless.
-		$gate = $this->require_cap( 'buddynext-spaces/join', array( 'space_id' => $space_id ) );
-		if ( is_wp_error( $gate ) ) {
-			return $gate;
 		}
 
 		// Invite-only types: require a standing invitation.
@@ -2934,6 +3032,9 @@ class SpaceController extends BaseRestController {
 			SpaceVisibility::can_view_space( $space, $viewer )
 			|| ( $viewer > 0 && null !== ( new SpaceMemberService() )->get_status( $space_id, $viewer ) )
 			|| true === ( new SpaceInviteLinkService() )->validate( $space_id, (string) $request->get_param( 'invite' ) )
+			// Site moderators ban and unban in every Space, secret ones included (owner decision
+			// 2026-12-03); the ban routes still apply site_ban_allowed() to the member.
+			|| ( preg_match( '#^/buddynext/v1/spaces/\d+/bans(?:/\d+)?$#', $route ) && in_array( $request->get_method(), array( 'POST', 'DELETE' ), true ) && buddynext_can( $viewer, 'buddynext-moderation/suspend-user' ) )
 		) ) {
 			return $response;
 		}
@@ -3098,10 +3199,12 @@ class SpaceController extends BaseRestController {
 		$result = ( new SpaceMemberService() )->invite( $space_id, $inviter_id, $invited_user_id );
 
 		if ( is_wp_error( $result ) ) {
-			if ( in_array( $result->get_error_code(), array( 'already_member', 'already_invited' ), true ) ) {
+			if ( in_array( $result->get_error_code(), array( 'already_member', 'already_invited', 'member_not_found' ), true ) ) {
 				return buddynext_can( $inviter_id, 'buddynext-moderation/review-queue' ) ? $result : $this->invite_not_sent();
 			}
-			$this->merge_error_data( $result, array( 'status' => 403 ) );
+			// 403 unless the service named its own status (staff see member_not_found as 404).
+			$data = $result->get_error_data();
+			$this->merge_error_data( $result, array( 'status' => is_array( $data ) && isset( $data['status'] ) ? (int) $data['status'] : 403 ) );
 			return $result;
 		}
 

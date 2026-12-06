@@ -95,16 +95,20 @@ class MemberDirectoryServiceTest extends \WP_UnitTestCase {
 
 	// ── Suspension + shadow-ban filtering ──────────────────────────────────
 
-	public function test_directory_excludes_suspended_users(): void {
+	public function test_directory_lists_a_plain_suspension_and_hides_a_hide_posts_one(): void {
 		$suspended = self::factory()->user->create();
+		$hidden    = self::factory()->user->create();
 
 		wp_set_current_user( $this->admin_id );
 		$this->moderation->suspend_user( $suspended, $this->admin_id, 'test', array() );
+		$this->moderation->suspend_user( $hidden, $this->admin_id, 'test', array( 'hide_posts' => true ) );
+		wp_set_current_user( $this->viewer_id );
 
-		$result = $this->service->list_members( $this->viewer_id );
+		$result = $this->service->list_members( $this->viewer_id, null, 50 );
 
-		$ids = array_column( $result['items'], 'user_id' );
-		$this->assertNotContains( $suspended, $ids );
+		$ids = array_map( 'intval', array_column( $result['items'], 'user_id' ) );
+		$this->assertContains( $suspended, $ids, 'A plain suspension locks actions only (1.3.1).' );
+		$this->assertNotContains( $hidden, $ids );
 	}
 
 	public function test_directory_excludes_shadow_banned_users(): void {
@@ -260,5 +264,39 @@ class MemberDirectoryServiceTest extends \WP_UnitTestCase {
 		$this->assertContains( $peer, $ids );
 		$this->assertNotContains( $unknown, $ids );
 		$this->assertNotContains( $this->viewer_id, $ids );
+	}
+
+	/**
+	 * The location filter matches only what the viewer may see: a guest finds Public
+	 * locations, a logged-in member also finds Members-only ones, and a Private
+	 * location is found by nobody else.
+	 */
+	public function test_location_filter_respects_each_value_visibility(): void {
+		$profiles = buddynext_service( 'profiles' );
+		$people   = array();
+		foreach ( array( 'public', 'members', 'private' ) as $visibility ) {
+			$people[ $visibility ] = self::factory()->user->create();
+			$this->assertTrue(
+				$profiles->save_profile(
+					$people[ $visibility ],
+					array(
+						'location'             => 'Qzlocburg ' . $visibility,
+						'location__visibility' => $visibility,
+					)
+				)
+			);
+		}
+
+		$found = fn( int $viewer ): array => array_map( 'intval', wp_list_pluck( $this->service->list_members( $viewer, null, 50, array( 'location' => 'Qzlocburg' ) )['items'], 'user_id' ) );
+
+		$member = $found( $this->viewer_id );
+		$this->assertContains( $people['public'], $member );
+		$this->assertContains( $people['members'], $member, 'a logged-in member finds a Members-only location' );
+		$this->assertNotContains( $people['private'], $member, 'a Private location is not found' );
+
+		$guest = $found( 0 );
+		$this->assertContains( $people['public'], $guest );
+		$this->assertNotContains( $people['members'], $guest, 'a guest does not find a Members-only location' );
+		$this->assertNotContains( $people['private'], $guest );
 	}
 }

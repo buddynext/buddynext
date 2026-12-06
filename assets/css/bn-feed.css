@@ -216,8 +216,8 @@
 	padding: 2px 6px;
 	border-radius: 999px;
 	color: var(--bn-accent-text);
-	background: color-mix(in oklch, var(--bn-accent) 14%, var(--bn-surface));
-	border: 1px solid color-mix(in oklch, var(--bn-accent) 28%, transparent);
+	background: color-mix(in oklab, var(--bn-accent) 14%, var(--bn-surface));
+	border: 1px solid color-mix(in oklab, var(--bn-accent) 28%, transparent);
 }
 .bn-post-card__degree[data-degree="2"] {
 	color: var(--bn-ink-2);
@@ -499,14 +499,14 @@
 	margin-block-start: var(--bn-s2);
 	padding: var(--bn-s2) var(--bn-s3);
 	border-radius: var(--bn-r-md);
-	background: color-mix(in oklch, var(--bn-accent) 8%, var(--bn-surface));
-	color: color-mix(in oklch, var(--bn-ink) 78%, transparent);
+	background: color-mix(in oklab, var(--bn-accent) 8%, var(--bn-surface));
+	color: color-mix(in oklab, var(--bn-ink) 78%, transparent);
 	font-size: var(--bn-text-sm);
 	font-weight: 500;
 }
 .bn-post-card__pending {
 	background: var(--bn-warn-bg);
-	color: color-mix(in oklch, var(--bn-ink) 86%, transparent);
+	color: color-mix(in oklab, var(--bn-ink) 86%, transparent);
 }
 .bn-post-card__scheduled svg,
 .bn-post-card__pending svg {
@@ -692,10 +692,6 @@
 	position: relative;
 	display: flex;
 	gap: var(--bn-s3);
-	padding: var(--bn-s3) var(--bn-s4);
-	border: 1px solid var(--bn-line);
-	border-radius: var(--bn-r-md);
-	background: var(--bn-sunken);
 	text-decoration: none;
 	transition: border-color var(--bn-dur-fast, 120ms) var(--bn-ease, ease);
 }
@@ -789,11 +785,12 @@
 }
 
 .bn-post-card__link-thumb {
-	width: 64px;
-	height: 64px;
+	width: var(--bn-feed-pic);
+	height: var(--bn-feed-pic);
 	flex-shrink: 0;
 	overflow: hidden;
-	border-radius: var(--bn-r-sm);
+	border-radius: var(--bn-feed-pic-radius);
+	border: 1px solid var(--bn-feed-block-border);
 	background: var(--bn-line-faint);
 }
 
@@ -809,9 +806,6 @@
 }
 
 .bn-post-card__link-title {
-	font-size: var(--bn-text-sm);
-	font-weight: 600;
-	color: var(--bn-ink);
 	margin: 0 0 2px;
 	white-space: nowrap;
 	overflow: hidden;
@@ -819,22 +813,7 @@
 }
 
 .bn-post-card__link-desc {
-	font-size: var(--bn-text-xs);
-	color: var(--bn-ink-3);
 	margin: 0 0 var(--bn-s1);
-	display: -webkit-box;
-	-webkit-box-orient: vertical;
-	-webkit-line-clamp: 2;
-	overflow: hidden;
-}
-
-.bn-post-card__link-domain {
-	display: inline-flex;
-	align-items: center;
-	gap: var(--bn-s1);
-	font-family: var(--bn-font-mono);
-	font-size: 10px;
-	color: var(--bn-ink-3);
 }
 
 /* Poll. */
@@ -920,6 +899,63 @@
 }
 
 /* Bridge cards: media, discussion, job. */
+/* ── Feed block (the ONE embedded-content box) ───────────────────────────
+   Every card that shows something inside a post - discussion, job, listing,
+   course, media, article, event, link preview, reshared post - is this box:
+   grey, radius, padding, an inline icon + uppercase kicker, a 15px/600 title and
+   a small body line. Each type adds its selector to the lists below; a type's own
+   rules are only for its internals (facts, cover, thumb), never box or type.
+   `.bn-feed-block` is the class for a new type with no markup of its own yet. */
+.bn-feed-block,
+.bn-post-card__bridge-card,
+.bn-post-card__link-preview,
+.bn-post-card__shared-embed,
+.bn-article-card[data-variant="cover"] {
+	border: 1px solid var(--bn-feed-block-border);
+	border-radius: var(--bn-feed-block-radius);
+	padding: var(--bn-feed-block-pad);
+	background: var(--bn-feed-block-bg);
+}
+
+.bn-post-card__bridge-title,
+.bn-article-card[data-variant="cover"] .bn-article-card__title,
+.bn-post-card__link-title {
+	display: -webkit-box;
+	-webkit-line-clamp: 2;
+	line-clamp: 2;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
+	overflow-wrap: anywhere;
+	font-size: var(--bn-feed-title-size);
+	font-weight: var(--bn-fw-semibold);
+	color: var(--bn-ink);
+	line-height: 1.35;
+	text-decoration: none;
+}
+
+.bn-post-card__bridge-text,
+.bn-post-card__link-desc,
+.bn-article-card[data-variant="cover"] .bn-article-card__excerpt {
+	display: -webkit-box;
+	-webkit-line-clamp: 2;
+	line-clamp: 2;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
+	font-size: var(--bn-feed-text-size);
+	color: var(--bn-ink-2);
+	line-height: 1.5;
+}
+
+.bn-post-card__bridge-text { margin: var(--bn-s1) 0 0; }
+
+.bn-post-card__bridge-source {
+	font-size: var(--bn-feed-kicker-size);
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+	color: var(--bn-ink-3);
+}
+
 /* ── Article card ──────────────────────────────────────────────────────────
    One component (templates/parts/article-card.php) for every surface that lists
    articles: the feed and the Space Blog tab use the 16:9 `cover` variant, the
@@ -967,24 +1003,11 @@
 	min-width: 0;
 }
 
-.bn-article-card__kicker {
-	display: inline-flex;
-	align-items: center;
-	gap: var(--bn-s1);
-	color: var(--bn-accent-text);
-	font-size: var(--bn-text-xs);
-	font-weight: var(--bn-fw-semibold);
-	text-transform: uppercase;
-	letter-spacing: var(--bn-ls-wide);
-}
-
-.bn-article-card__kicker svg {
-	inline-size: 1em;
-	block-size: 1em;
-}
-
 .bn-article-card__title {
 	margin: 0;
+}
+
+.bn-article-card[data-variant="row"] .bn-article-card__title {
 	font-family: var(--bn-font-display);
 	font-size: var(--bn-text-md);
 	font-weight: var(--bn-fw-bold);
@@ -1025,27 +1048,6 @@
 
 .bn-article-card__excerpt {
 	margin: 0;
-	color: var(--bn-ink-2);
-	font-size: var(--bn-text-sm);
-	line-height: var(--bn-leading-body);
-}
-
-.bn-article-card__read,
-.bn-article-card__read:visited {
-	align-self: flex-start;
-	display: inline-flex;
-	align-items: center;
-	min-block-size: var(--bn-tap);
-	color: var(--bn-accent-text);
-	font-size: var(--bn-text-sm);
-	font-weight: var(--bn-fw-semibold);
-	text-decoration: none;
-}
-
-.bn-article-card__read:hover,
-.bn-article-card__read:focus-visible {
-	color: var(--bn-accent-text);
-	text-decoration: underline;
 }
 
 .bn-article-card__actions {
@@ -1104,10 +1106,46 @@
 	display: flex;
 	gap: var(--bn-s3);
 	align-items: flex-start;
-	border: 1px solid var(--bn-line);
-	border-radius: var(--bn-r-md);
-	padding: var(--bn-s4);
-	background: var(--bn-sunken);
+}
+
+/* Article cover: the media sits above the text inside the shared box. */
+.bn-article-card.bn-post-card__bridge-card {
+	flex-direction: column;
+	align-items: stretch;
+	margin-block-start: var(--bn-s3);
+}
+
+/* A large cover runs edge to edge inside the box; the text keeps the box's own padding. */
+.bn-article-card[data-variant="cover"]:not([data-image="none"]):not([data-thumb]) {
+	padding: 0;
+	overflow: hidden;
+	gap: 0;
+}
+
+.bn-article-card[data-variant="cover"]:not([data-image="none"]):not([data-thumb]) .bn-article-card__media {
+	border-radius: 0;
+}
+
+.bn-article-card[data-variant="cover"]:not([data-image="none"]):not([data-thumb]) .bn-article-card__body {
+	padding: var(--bn-feed-block-pad);
+}
+
+/* A small featured image: the square picture slot at the side, the text beside it, at every width. */
+.bn-article-card[data-thumb] {
+	flex-direction: row;
+	align-items: flex-start;
+}
+
+.bn-article-card[data-thumb] .bn-article-card__media {
+	flex: 0 0 var(--bn-feed-pic);
+	inline-size: var(--bn-feed-pic);
+	aspect-ratio: 1;
+	border-radius: var(--bn-feed-pic-radius);
+	border: 1px solid var(--bn-feed-block-border);
+}
+
+.bn-article-card[data-thumb] .bn-article-card__body {
+	flex: 1 1 0;
 }
 
 .bn-post-card__bridge-icon {
@@ -1132,14 +1170,11 @@
    the stripe is what marks the card as partner content at a glance.
    The icon is aria-hidden, so hiding it costs assistive tech nothing. */
 
-.bn-post-card__bridge-card.has-cover .bn-post-card__bridge-icon {
-	display: none;
-}
-
 .bn-post-card__bridge-cover {
 	flex: 0 0 auto;
 	inline-size: 88px;
-	border-radius: var(--bn-r-sm);
+	border-radius: var(--bn-feed-pic-radius);
+	border: 1px solid var(--bn-feed-block-border);
 	overflow: hidden;
 	line-height: 0;
 	background: var(--bn-sunken);
@@ -1178,17 +1213,13 @@
    every width (never the full-width photo crop mobile gives other covers). */
 .bn-post-card__bridge-card--badge .bn-post-card__bridge-cover,
 .bn-post-card__bridge-card--badge.has-cover .bn-post-card__bridge-cover {
-	inline-size: 72px;
-	block-size: 72px;
+	inline-size: auto;
 	aspect-ratio: 1;
 	order: 0;
 	padding: var(--bn-s2);
 	border-radius: var(--bn-r-full);
 	background: var(--bn-badge-plate);
 	box-shadow: var(--bn-shadow-sm);
-}
-.bn-post-card__bridge-card--badge .bn-post-card__bridge-cover img {
-	object-fit: contain;
 }
 .bn-post-card__bridge-card--badge.has-cover {
 	flex-wrap: nowrap;
@@ -1216,10 +1247,6 @@
 	gap: var(--bn-s1);
 }
 
-.bn-post-card__bridge-card--grid.has-cover .bn-post-card__bridge-icon {
-	display: none;
-}
-
 .bn-post-card__bridge-kind .bn-post-card__bridge-icon svg {
 	inline-size: 14px;
 	block-size: 14px;
@@ -1227,8 +1254,8 @@
 .bn-post-card__bridge-card--grid > .bn-post-card__bridge-text { grid-area: text; margin: 0; }
 
 .bn-post-card__bridge-card--grid.has-cover {
-	grid-template-columns: 96px minmax(0, 1fr);
-	grid-template-areas: "cover head" "text text";
+	grid-template-columns: var(--bn-feed-pic) minmax(0, 1fr);
+	grid-template-areas: "cover head" "cover text";
 }
 
 /* One cover rule for every partner card: a square thumbnail at the side, cropped from the centre, at every
@@ -1249,12 +1276,7 @@
 
 /* A badge's emblem keeps its round plate beside the title and text. */
 .bn-post-card__bridge-card--badge.bn-post-card__bridge-card--grid.has-cover {
-	grid-template-columns: 72px minmax(0, 1fr);
-	grid-template-areas: "cover head" "cover text";
-}
-
-.bn-post-card__bridge-card--badge.bn-post-card__bridge-card--grid.has-cover > .bn-post-card__bridge-cover {
-	align-self: start;
+	grid-template-columns: var(--bn-feed-pic) minmax(0, 1fr);
 }
 
 .bn-post-card__bridge-card--badge.bn-post-card__bridge-card--grid.has-cover > .bn-post-card__bridge-cover img {
@@ -1271,7 +1293,7 @@
 	overflow: hidden;
 	list-style: none;
 	color: var(--bn-ink-2);
-	font-size: var(--bn-text-xs);
+	font-size: var(--bn-feed-meta-size);
 	line-height: 18px;
 }
 
@@ -1340,18 +1362,6 @@
 	}
 
 	/* On a phone the thumbnail stays at the side, smaller, so a card with a picture is the same height as one without. */
-	.bn-post-card__bridge-card--grid.has-cover {
-		grid-template-columns: 64px minmax(0, 1fr);
-	}
-
-	.bn-post-card__bridge-card--badge.bn-post-card__bridge-card--grid.has-cover {
-		grid-template-columns: 72px minmax(0, 1fr);
-		grid-template-areas: "cover head" "cover text";
-	}
-
-	.bn-post-card__bridge-card--badge.bn-post-card__bridge-card--grid.has-cover > .bn-post-card__bridge-cover {
-		aspect-ratio: 1;
-	}
 }
 
 /* Event activity card — date pill + title + date/time + location. Mirrors the
@@ -1434,32 +1444,7 @@
 	height: 20px;
 }
 
-.bn-post-card__bridge-source {
-	font-size: var(--bn-text-xs);
-	font-weight: 700;
-	text-transform: uppercase;
-	letter-spacing: 0.06em;
-	color: var(--bn-ink-3);
-	display: block;
-	margin-block-end: 3px;
-}
-
-.bn-post-card__bridge-title {
-	display: block;
-	font-size: var(--bn-text-base);
-	font-weight: 600;
-	color: var(--bn-ink);
-	line-height: 1.35;
-	text-decoration: none;
-}
 a.bn-post-card__bridge-title:hover { color: var(--bn-accent-text); }
-
-.bn-post-card__bridge-text {
-	font-size: var(--bn-text-sm);
-	color: var(--bn-ink-2);
-	margin: var(--bn-s1) 0 0;
-	line-height: 1.5;
-}
 
 /* Reaction summary chips — sits above the action row. */
 .bn-post-card__reactions,
@@ -1930,16 +1915,10 @@ a.bn-post-card__bridge-title:hover { color: var(--bn-accent-text); }
 	border-color: var(--bn-border);
 }
 
-/* Inset surfaces (chips, previews, bridge cards, content-warning overlay). */
+/* Inset surfaces (chips, content-warning overlay). The attached boxes follow the --bn-feed-block-* dark tokens. */
 [data-bn-theme="dark"] .bn-post-card__summary-chip,
 [data-theme="dark"] .bn-post-card__summary-chip,
 [data-bx-mode="dark"] .bn-post-card__summary-chip,
-[data-bn-theme="dark"] .bn-post-card__link-preview,
-[data-theme="dark"] .bn-post-card__link-preview,
-[data-bx-mode="dark"] .bn-post-card__link-preview,
-[data-bn-theme="dark"] .bn-post-card__bridge-card,
-[data-theme="dark"] .bn-post-card__bridge-card,
-[data-bx-mode="dark"] .bn-post-card__bridge-card,
 [data-bn-theme="dark"] .bn-post-card__cw-overlay,
 [data-theme="dark"] .bn-post-card__cw-overlay,
 [data-bx-mode="dark"] .bn-post-card__cw-overlay {
@@ -2060,11 +2039,6 @@ a.bn-post-card__bridge-title:hover { color: var(--bn-accent-text); }
 
 	.bn-post-card__action-label {
 		font-size: var(--bn-text-xs);
-	}
-
-	.bn-post-card__link-thumb {
-		width: 56px;
-		height: 56px;
 	}
 
 	.bn-feed-tab {
@@ -2343,7 +2317,8 @@ a.bn-post-card__bridge-title:hover { color: var(--bn-accent-text); }
 	padding: var(--bn-s2);
 }
 
-.bn-comment-card--deleted .bn-comment__content {
+/* Child combinators: the replies nested under a deleted comment keep normal text. */
+.bn-comment-card--deleted > .bn-comment__body > .bn-comment__content {
 	color: var(--bn-ink-3);
 	font-style: italic;
 }
@@ -2673,8 +2648,18 @@ a.bn-post-card__bridge-title:hover { color: var(--bn-accent-text); }
 .bn-comment-skeleton {
 	display: flex;
 	gap: var(--bn-s3);
-	align-items: center;
+	align-items: flex-start;
 	padding: var(--bn-s2) 0;
+	/* A real one-line comment card is about 90px: a placeholder of the same height keeps the thread from growing when it lands. */
+	min-block-size: 90px;
+	box-sizing: border-box;
+}
+
+/* Phones: the comment text wraps, so a real row is about 110px. */
+@media (max-width: 640px) {
+	.bn-comment-skeleton {
+		min-block-size: 110px;
+	}
 }
 
 .bn-comment-skeleton__avatar {
@@ -2687,6 +2672,7 @@ a.bn-post-card__bridge-title:hover { color: var(--bn-accent-text); }
 .bn-comment-skeleton__line {
 	flex: 1;
 	height: 14px;
+	margin-block-start: var(--bn-s2);
 	border-radius: var(--bn-r-sm);
 }
 
@@ -2790,13 +2776,11 @@ a.bn-post-card__bridge-title:hover { color: var(--bn-accent-text); }
 	}
 }
 
-/* ── Shared-post embed (v2 .post-card__shared blockquote) ──────────────────── */
+/* ── Shared-post embed (v2 .post-card__shared) ───────────────────────────────
+   A div, not a blockquote: a repost is a card, not a quotation, and a theme's
+   blockquote style (Reign sets italic) leaked into it. */
 .bn-post-card__shared,
 .bn-post-card__shared-embed {
-	border: 1px solid var(--bn-line);
-	border-radius: var(--bn-r-md);
-	padding: var(--bn-s4);
-	background: var(--bn-sunken);
 	margin: 0;
 }
 
@@ -3542,6 +3526,16 @@ a.bn-post-card__bridge-title:hover { color: var(--bn-accent-text); }
 	font-size: var(--bn-text-sm);
 }
 
+/* Loading holds the final rows' height (from the reaction count); the placeholder
+   rows are drawn only after a short delay (post-card.js). */
+.bn-reactors-popover__list[aria-busy="true"] {
+	min-block-size: calc(var(--bn-reactor-rows, 3) * 48px + var(--bn-s2));
+}
+.bn-reactors-popover__skel {
+	block-size: 48px;
+	background: linear-gradient(var(--bn-sunken), var(--bn-sunken)) var(--bn-s3) 50% / 60% 12px no-repeat;
+}
+
 /* Summary trigger button — looks just like the existing chips group
    but adds cursor:pointer + hover wash so it feels clickable. */
 .bn-post-card__reactors-trigger {
@@ -3665,6 +3659,18 @@ a.bn-post-card__bridge-title:hover { color: var(--bn-accent-text); }
 @media (max-width: 640px) {
 	.bn-composer__tool.bn-composer__more {
 		display: inline-flex;
+	}
+	.bn-composer__more-dot { display: none; }
+	.bn-composer__more.has-active .bn-composer__more-dot {
+		display: block;
+		position: absolute;
+		inset-block-start: var(--bn-s2);
+		inset-inline-end: var(--bn-s2);
+		inline-size: var(--bn-s2);
+		block-size: var(--bn-s2);
+		border-radius: 50%;
+		background: var(--bn-accent-text);
+		box-shadow: 0 0 0 2px var(--bn-surface);
 	}
 	.bn-composer__more[aria-expanded="true"] {
 		background: var(--bn-accent-100);
@@ -3807,6 +3813,40 @@ a.bn-post-card__bridge-title:hover { color: var(--bn-accent-text); }
 	flex-wrap: wrap;
 	gap: var(--bn-s2);
 }
+
+/* A file that could not be attached stays in the row, in words, until it is removed. */
+.bn-composer__media-failed {
+	display: flex;
+	align-items: center;
+	gap: var(--bn-s2);
+	inline-size: 100%;
+	padding-inline: var(--bn-s3) var(--bn-s1);
+	min-block-size: var(--bn-tap, 40px);
+	border: 1px solid var(--bn-danger);
+	border-radius: var(--bn-r-md);
+	background: var(--bn-danger-bg);
+	font-size: var(--text-sm);
+	color: var(--bn-danger-text);
+}
+.bn-composer__media-failed-text { flex: 1; min-inline-size: 0; overflow-wrap: anywhere; }
+.bn-composer__media-failed-remove { inline-size: var(--bn-tap, 40px); block-size: var(--bn-tap, 40px); flex: none; }
+
+/* Audio keeps the tile but gets the room to show its name, length and a small player. */
+.bn-composer__media-preview .bn-composer__media-thumb--audio {
+	inline-size: 100%;
+	max-inline-size: 22rem;
+	block-size: auto;
+	min-block-size: 80px;
+	display: flex;
+	align-items: center;
+}
+.bn-composer__media-preview .bn-composer__media-thumb--audio .bn-composer__media-kind { position: static; inline-size: 56px; align-self: stretch; flex: none; }
+.bn-composer__media-preview .bn-composer__media-thumb--audio .bn-composer__media-spinner { display: none; }
+.bn-composer__media-preview .bn-composer__media-thumb--audio .bn-composer__media-progress { position: absolute; inset-block-start: var(--bn-s1); inset-inline-end: var(--bn-s2); inset-block-end: auto; inset-inline-start: auto; background: transparent; color: var(--text-2); font-size: var(--text-xs, 12px); }
+.bn-composer__media-audio { display: flex; flex-direction: column; gap: 2px; padding: var(--bn-s2); min-inline-size: 0; flex: 1; }
+.bn-composer__media-audio-name { font-size: var(--text-sm); font-weight: 600; color: var(--text-1); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bn-composer__media-audio-length { font-size: var(--text-xs, 12px); color: var(--text-2); }
+.bn-composer__media-audio audio { inline-size: 100%; block-size: 32px; }
 
 /* "Also add to my story" under the media thumbs: a native checkbox whose whole
    label is the tap target, with the 24-hour hint beneath. */
@@ -4002,7 +4042,7 @@ a.bn-post-card__bridge-title:hover { color: var(--bn-accent-text); }
 	align-items: center;
 	justify-content: center;
 }
-.bn-composer__media-remove:hover { background: var(--red); }
+.bn-composer__media-remove:hover { background: var(--red); color: var(--bn-danger-fg); }
 
 /* Composer link preview — live OG card shown while typing a URL. Mirrors the
    in-feed post link card, with a dismiss affordance. */
@@ -4075,7 +4115,7 @@ a.bn-post-card__bridge-title:hover { color: var(--bn-accent-text); }
 	align-items: center;
 	justify-content: center;
 }
-.bn-composer__link-remove:hover { background: var(--red); }
+.bn-composer__link-remove:hover { background: var(--red); color: var(--bn-danger-fg); }
 .bn-composer__link-remove svg { width: 14px; height: 14px; }
 
 @media (max-width: 640px) {
@@ -4148,10 +4188,16 @@ a.bn-post-card__bridge-title:hover { color: var(--bn-accent-text); }
 .bn-comment__emoji-trigger img,
 .bn-comment__emoji-trigger svg { width: 18px; height: 18px; display: block; }
 
-.bn-composer__poll-options {
+/* One boxed panel style for poll, schedule and announcement. */
+.bn-composer__poll-options,
+.bn-composer__schedule {
 	display: flex;
 	flex-direction: column;
 	gap: var(--bn-s2);
+	padding: var(--bn-s3);
+	background: var(--bg-subtle);
+	border: 1px solid var(--bn-line);
+	border-radius: var(--bn-r-md);
 }
 .bn-composer__poll-head {
 	display: flex;
@@ -4160,17 +4206,95 @@ a.bn-post-card__bridge-title:hover { color: var(--bn-accent-text); }
 	gap: var(--bn-s2);
 }
 .bn-composer__poll-question,
-.bn-composer__poll-end-label {
+.bn-composer__poll-duration-label {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--bn-s1);
 	font-size: var(--text-sm);
 	font-weight: 600;
 	color: var(--text-2);
 	margin: 0;
 }
-/* Poll-cancel reuses the canonical .bn-modal__close primitive (bn-base.css) so
-   every composer close button shares one size, token set, and hover state. */
+.bn-composer__poll-question {
+	font-size: var(--text-xs, 11px);
+	font-weight: 700;
+	letter-spacing: .06em;
+	text-transform: uppercase;
+}
+.bn-composer__poll-question svg { width: 14px; height: 14px; }
+/* Remove buttons reuse the canonical .bn-modal__close primitive (bn-base.css); the
+   composer needs them at the full 40px target. */
+.bn-composer__poll-options .bn-modal__close {
+	inline-size: var(--bn-tap, 40px);
+	block-size: var(--bn-tap, 40px);
+	flex: none;
+}
+.bn-composer__poll-row {
+	display: flex;
+	align-items: center;
+	gap: var(--bn-s2);
+}
+.bn-composer__poll-row[hidden] { display: none; }
+.bn-composer__poll-row .bn-composer__poll-option { flex: 1; min-inline-size: 0; }
+.bn-composer__poll-error {
+	margin: 0;
+	font-size: var(--text-sm);
+	color: var(--bn-danger-text);
+}
+.bn-composer__poll-add {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: var(--bn-s2);
+	inline-size: 100%;
+	min-block-size: var(--bn-tap, 40px);
+	background: transparent;
+	border: 1px dashed var(--bn-line-control);
+	border-radius: var(--bn-r-md);
+	font-size: var(--text-sm);
+	font-weight: 600;
+	color: var(--bn-accent-text);
+	cursor: pointer;
+}
+.bn-composer__poll-add[hidden] { display: none; }
+.bn-composer__poll-add svg { width: 14px; height: 14px; }
+.bn-composer__poll-duration {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--bn-s2);
+	margin-block-start: var(--bn-s2);
+	padding-block-start: var(--bn-s3);
+	border-block-start: 1px solid var(--bn-line);
+}
+.bn-composer__poll-chip {
+	min-block-size: var(--bn-tap, 40px);
+	padding-inline: var(--bn-s3);
+	border: 1px solid var(--bn-line-control);
+	border-radius: 999px;
+	background: var(--bn-surface);
+	font-size: var(--text-sm);
+	font-weight: 600;
+	color: var(--text-1);
+	cursor: pointer;
+}
+.bn-composer__poll-chip[aria-pressed="true"] {
+	background: color-mix(in oklab, var(--bn-accent) 14%, var(--bn-surface));
+	border-color: var(--bn-accent);
+	color: var(--bn-accent-text);
+}
+.bn-composer__poll-end-input { min-block-size: var(--bn-tap, 40px); }
+.bn-composer__poll-end-input[hidden] { display: none; }
+.bn-composer__poll-end-words {
+	flex-basis: 100%;
+	margin: 0;
+	font-size: var(--text-sm);
+	color: var(--text-2);
+}
 .bn-composer__poll-option {
+	min-block-size: var(--bn-tap, 40px);
 	width: 100%;
-	background: var(--bg-subtle);
+	background: var(--bn-surface);
 	border: 1px solid var(--bn-line-control);
 	border-radius: var(--bn-r-md);
 	padding: var(--bn-s2) var(--bn-s3);
@@ -4178,39 +4302,22 @@ a.bn-post-card__bridge-title:hover { color: var(--bn-accent-text); }
 	font-size: var(--text-sm);
 	color: var(--text-1);
 }
+@media (max-width: 640px) {
+	.bn-composer__poll-duration-label { flex-basis: 100%; }
+}
 .bn-composer__poll-option:focus { outline: 2px solid transparent; outline-offset: 2px; border-color: var(--brand); }
 .bn-composer__poll-option::placeholder { color: var(--text-3); }
 
-.bn-composer__schedule {
-	display: flex;
-	align-items: center;
-	gap: var(--bn-s2);
-	/* WRAPS, and the input carries a real flex-basis. The row used to be single-line with a
-	   non-shrinking label, which made it correct only while the label happened to be short:
-	   at 390px "Publish at (Asia/Kolkata)" already crushed the datetime input to 32px, and the
-	   longer announcement label pushed both the input and the × clear button entirely outside
-	   the row — unreachable, not merely cramped. A row whose correctness depends on the length
-	   of a translatable string is a bug in the row. The label now drops to its own line when it
-	   cannot share one, and the input keeps a usable width instead of absorbing the shortfall. */
-	flex-wrap: wrap;
-}
 .bn-composer__schedule-label {
-	display: inline-flex;
-	align-items: center;
-	gap: var(--bn-s1);
 	font-size: var(--text-sm);
 	font-weight: 600;
-	color: var(--text-2);
-	/* May shrink and wrap its own text; it no longer wins the row outright. */
-	min-width: 0;
+	color: var(--text-1);
 }
-.bn-composer__schedule-label svg { width: 16px; height: 16px; flex-shrink: 0; }
 .bn-composer__schedule-input {
-	/* Basis ~= the intrinsic width of a rendered "mm/dd/yyyy --:--", so the row wraps
-	   before the control becomes too narrow to read the value it holds. */
-	flex: 1 1 11rem;
-	min-width: 0;
-	background: var(--bn-sunken);
+	inline-size: 100%;
+	max-inline-size: 22rem;
+	min-block-size: var(--bn-tap, 40px);
+	background: var(--bn-surface);
 	border: 1px solid var(--bn-line-control);
 	border-radius: var(--bn-r-md);
 	padding: var(--bn-s2) var(--bn-s3);
@@ -4219,20 +4326,29 @@ a.bn-post-card__bridge-title:hover { color: var(--bn-accent-text); }
 	color: var(--text-1);
 }
 .bn-composer__schedule-input:focus { outline: 2px solid transparent; outline-offset: 2px; border-color: var(--brand); }
-.bn-composer__schedule-clear {
-	background: transparent;
-	border: 0;
-	padding: 2px;
-	border-radius: var(--bn-r-sm);
-	color: var(--text-3);
-	cursor: pointer;
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	flex-shrink: 0;
+.bn-composer__schedule-input[aria-invalid="true"] { border-color: var(--bn-danger); }
+.bn-composer__schedule .bn-modal__close {
+	inline-size: var(--bn-tap, 40px);
+	block-size: var(--bn-tap, 40px);
+	flex: none;
 }
-.bn-composer__schedule-clear:hover { color: var(--text-1); background: var(--bg-subtle); }
-.bn-composer__schedule-clear svg { width: 16px; height: 16px; }
+.bn-composer__panel-note {
+	margin: 0;
+	font-size: var(--text-sm);
+	color: var(--text-2);
+}
+.bn-composer__conflict {
+	display: flex;
+	flex-direction: column;
+	gap: var(--bn-s2);
+	padding: var(--bn-s3);
+	background: var(--bg-subtle);
+	border: 1px solid var(--bn-line);
+	border-radius: var(--bn-r-md);
+}
+.bn-composer__conflict[hidden] { display: none; }
+.bn-composer__conflict-text { margin: 0; font-size: var(--text-sm); color: var(--text-1); }
+.bn-composer__conflict-actions { display: flex; flex-wrap: wrap; gap: var(--bn-s2); }
 
 [data-bn-theme="dark"] .bn-composer__privacy,
 [data-theme="dark"] .bn-composer__privacy,
@@ -4245,7 +4361,7 @@ a.bn-post-card__bridge-title:hover { color: var(--bn-accent-text); }
 [data-bn-theme="dark"] .bn-composer__poll-option,
 [data-theme="dark"] .bn-composer__poll-option,
 [data-bx-mode="dark"] .bn-composer__poll-option {
-	background: var(--bg-subtle);
+	background: var(--bn-surface);
 	border-color: var(--bn-line-control);
 	color: var(--text-1);
 }
@@ -4347,8 +4463,8 @@ li[aria-selected="true"] > .bn-composer__privacy-opt { background: var(--bg-hove
 	flex-wrap: wrap;
 	gap: var(--bn-s2);
 	padding: var(--bn-s2) var(--bn-s3);
-	background: color-mix(in oklch, var(--bn-danger) 12%, var(--bn-surface));
-	border: 1px solid color-mix(in oklch, var(--bn-danger) 30%, var(--bn-line));
+	background: color-mix(in oklab, var(--bn-danger) 12%, var(--bn-surface));
+	border: 1px solid color-mix(in oklab, var(--bn-danger) 30%, var(--bn-line));
 	border-radius: var(--bn-r-sm);
 	color: var(--bn-danger);
 	font-size: var(--bn-text-sm);
@@ -4473,7 +4589,7 @@ a.bn-composer__error-retry[hidden] { display: none; }
 	align-items: center;
 	justify-content: center;
 	border-radius: 50%;
-	background: color-mix(in oklch, var(--bn-accent, var(--brand)) 12%, var(--bn-surface));
+	background: color-mix(in oklab, var(--bn-accent, var(--brand)) 12%, var(--bn-surface));
 	color: var(--bn-accent-text, var(--bn-accent, var(--brand)));
 	margin-bottom: var(--bn-s3);
 }
@@ -4501,8 +4617,8 @@ a.bn-composer__error-retry[hidden] { display: none; }
 	align-items: center;
 	gap: var(--bn-s3);
 	padding: var(--bn-s4);
-	background: color-mix(in oklch, var(--bn-danger) 8%, var(--bn-surface));
-	border: 1px solid color-mix(in oklch, var(--bn-danger) 25%, var(--bn-line));
+	background: color-mix(in oklab, var(--bn-danger) 8%, var(--bn-surface));
+	border: 1px solid color-mix(in oklab, var(--bn-danger) 25%, var(--bn-line));
 	border-radius: var(--bn-r-md);
 	color: var(--bn-danger);
 	font-size: var(--bn-text-sm);
@@ -5006,4 +5122,295 @@ a.bn-composer__error-retry[hidden] { display: none; }
 		align-items: center;
 		min-block-size: 40px;
 	}
+}
+
+/* ── 1.3.1 engagement: the shared card box, Congratulate, the comment preview ─────────────────────────── */
+
+/* Family kicker colour (icon and label only): an existing palette token mixed toward the ink, so it reads at 4.5:1 on
+   the box and follows the ink in dark mode. Event, Talk, Media, Market, Learn, Reward, Work; neutral keeps the grey. */
+.bn-post-card__bridge-card[data-family] { --bn-family: var(--bn-ink-3); }
+.bn-post-card__bridge-card[data-family="event"]  { --bn-family: color-mix(in oklab, var(--bn-events) 60%, var(--bn-ink)); }
+.bn-post-card__bridge-card[data-family="talk"]   { --bn-family: color-mix(in oklab, var(--bn-jetonomy) 60%, var(--bn-ink)); }
+.bn-post-card__bridge-card[data-family="media"]  { --bn-family: color-mix(in oklab, var(--bn-media) 60%, var(--bn-ink)); }
+.bn-post-card__bridge-card[data-family="market"] { --bn-family: color-mix(in oklab, var(--bn-paid) 60%, var(--bn-ink)); }
+.bn-post-card__bridge-card[data-family="learn"]  { --bn-family: color-mix(in oklab, var(--bn-info) 60%, var(--bn-ink)); }
+.bn-post-card__bridge-card[data-family="reward"] { --bn-family: color-mix(in oklab, var(--bn-warn) 60%, var(--bn-ink)); }
+.bn-post-card__bridge-card[data-family="work"]   { --bn-family: color-mix(in oklab, var(--bn-accent) 60%, var(--bn-ink)); }
+.bn-post-card__bridge-card[data-family] .bn-post-card__bridge-source,
+.bn-post-card__bridge-card[data-family] .bn-post-card__bridge-kind .bn-post-card__bridge-icon { color: var(--bn-family); }
+
+/* The whole box is one link: the title link stretches over it. Buttons sit above it and keep their own target. */
+.bn-post-card__bridge-card,
+.bn-article-card[data-variant="cover"] { position: relative; }
+.bn-post-card__bridge-card a.bn-post-card__bridge-title::after,
+.bn-article-card[data-variant="cover"] .bn-article-card__title a::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: 0;
+	border-radius: inherit;
+}
+.bn-post-card__bridge-card .bn-post-card__bridge-actions,
+.bn-post-card__bridge-card .bn-post-card__bridge-facts { position: relative; z-index: 1; }
+.bn-post-card__bridge-card:has( a.bn-post-card__bridge-title:hover ),
+.bn-article-card[data-variant="cover"]:has( .bn-article-card__title a:hover ) { border-color: var(--bn-line-strong); }
+.bn-post-card__bridge-card a.bn-post-card__bridge-title:hover,
+.bn-article-card[data-variant="cover"] .bn-article-card__title a:hover { text-decoration: underline; }
+/* One tab stop with one ring: around the box, not the title text. */
+.bn-post-card__bridge-card a.bn-post-card__bridge-title:focus-visible,
+.bn-article-card[data-variant="cover"] .bn-article-card__title a:focus-visible { outline: none; }
+.bn-post-card__bridge-card:has( a.bn-post-card__bridge-title:focus-visible ),
+.bn-article-card[data-variant="cover"]:has( .bn-article-card__title a:focus-visible ) {
+	outline: 2px solid var(--bn-accent);
+	outline-offset: 2px;
+}
+
+/* A blog cover never fills the feed: 16:9, cropped from the centre, at most 360px high. */
+.bn-article-card[data-variant="cover"] .bn-article-card__media { max-block-size: 360px; }
+
+/* A badge's art fills its round plate (a wide image is cropped from the centre, never letterboxed). */
+.bn-post-card__bridge-card--badge .bn-post-card__bridge-cover img,
+.bn-post-card__bridge-card--badge.bn-post-card__bridge-card--grid.has-cover > .bn-post-card__bridge-cover img {
+	inline-size: 100%;
+	block-size: 100%;
+	object-fit: cover;
+	border-radius: var(--bn-r-full);
+}
+
+/* Buttons: a grid child of the card. Wide: at the end of the row, centred on the box. Narrow: one full-width row. */
+.bn-post-card__bridge-card--grid:has( > .bn-post-card__bridge-actions ) {
+	grid-template-columns: minmax(0, 1fr) auto;
+	grid-template-areas: "head actions" "text actions";
+}
+.bn-post-card__bridge-card--grid.has-cover:has( > .bn-post-card__bridge-actions ) {
+	grid-template-columns: var(--bn-feed-pic) minmax(0, 1fr) auto;
+	grid-template-areas: "cover head actions" "cover text actions";
+}
+.bn-post-card__bridge-card--grid > .bn-post-card__bridge-actions {
+	grid-area: actions;
+	align-self: center;
+	justify-content: flex-end;
+	margin-block-start: 0;
+}
+@media (max-width: 640px) {
+	.bn-post-card__bridge-card--grid:has( > .bn-post-card__bridge-actions ) {
+		grid-template-columns: minmax(0, 1fr);
+		grid-template-areas: "head" "text" "actions";
+	}
+	.bn-post-card__bridge-card--grid.has-cover:has( > .bn-post-card__bridge-actions ) {
+		grid-template-columns: var(--bn-feed-pic) minmax(0, 1fr);
+		grid-template-areas: "cover head" "cover text" "actions actions";
+	}
+	.bn-post-card__bridge-card--grid > .bn-post-card__bridge-actions {
+		margin-block-start: var(--bn-s1);
+		justify-content: stretch;
+	}
+	.bn-post-card__bridge-card--grid > .bn-post-card__bridge-actions > .bn-btn { flex: 1 1 0; justify-content: center; }
+}
+
+/* Congratulate: a plain secondary button. Both labels are laid out in one cell and the idle one is the visible one,
+   so "Congratulated" never changes the button's size, in any language. Done is a quiet fill, no tick. */
+.bn-post-card__congratulate { gap: var(--bn-s2); min-block-size: var(--bn-tap, 40px); }
+.bn-post-card__congratulate-icon { display: inline-flex; }
+.bn-post-card__congratulate-icon svg { inline-size: 16px; block-size: 16px; }
+.bn-post-card__congratulate-label { display: inline-grid; }
+.bn-post-card__congratulate-label > span { grid-area: 1 / 1; text-align: center; }
+.bn-post-card__congratulate-done { visibility: hidden; }
+.bn-post-card__congratulate.is-done .bn-post-card__congratulate-todo { visibility: hidden; }
+.bn-post-card__congratulate.is-done .bn-post-card__congratulate-done { visibility: visible; }
+.bn-post-card__congratulate.is-done {
+	background: var(--bn-sunken);
+	border-color: var(--bn-line);
+	color: var(--bn-ink-2);
+	cursor: default;
+}
+
+/* Comment preview: one comment under the action bar. The bubble, Reply and View all open the thread. */
+.bn-comment-preview {
+	display: flex;
+	align-items: flex-start;
+	gap: var(--bn-s2);
+	margin-block-start: var(--bn-s3);
+}
+.bn-comment-preview[hidden] { display: none; }
+.bn-comment-preview__avatar {
+	flex: none;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	inline-size: 28px;
+	block-size: 28px;
+	border-radius: var(--bn-r-full);
+	overflow: hidden;
+	background: var(--bn-accent);
+	color: var(--bn-surface);
+	font-size: var(--bn-text-2xs);
+	font-weight: 600;
+	text-decoration: none;
+}
+.bn-comment-preview__avatar img { inline-size: 100%; block-size: 100%; object-fit: cover; display: block; }
+.bn-comment-preview__main { flex: 1 1 0; min-inline-size: 0; }
+.bn-comment-preview__bubble,
+.bn-comment-preview__bubble:visited {
+	display: block;
+	max-inline-size: 100%;
+	box-sizing: border-box;
+	padding: var(--bn-s2) var(--bn-s3);
+	border-radius: var(--bn-r-lg);
+	background: var(--bn-sunken);
+	color: var(--bn-ink);
+	text-decoration: none;
+	inline-size: fit-content;
+}
+.bn-comment-preview__name { display: block; font-size: var(--bn-text-sm); font-weight: 600; }
+.bn-comment-preview__text {
+	display: -webkit-box;
+	-webkit-line-clamp: 3;
+	line-clamp: 3;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
+	overflow-wrap: anywhere;
+	font-size: var(--bn-text-sm);
+	line-height: 1.5;
+}
+.bn-comment-preview__meta {
+	display: flex;
+	align-items: center;
+	gap: var(--bn-s3);
+	padding-inline: var(--bn-s3);
+	font-size: var(--bn-text-xs);
+	color: var(--bn-ink-3);
+}
+.bn-comment-preview__meta a,
+.bn-comment-preview__all {
+	display: inline-flex;
+	align-items: center;
+	min-block-size: var(--bn-tap-min, 24px);
+	color: var(--bn-ink-2);
+	font-weight: 600;
+	text-decoration: none;
+}
+.bn-comment-preview__all { min-block-size: var(--bn-tap, 40px); padding-inline: var(--bn-s3); font-size: var(--bn-text-sm); }
+.bn-comment-preview__meta a:hover,
+.bn-comment-preview__all:hover { color: var(--bn-ink); text-decoration: underline; }
+
+/* An album with no cover, or a badge or course with no picture: the picture slot holds a tile with the card's own icon. */
+.bn-post-card__bridge-cover--tile {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background: var(--bn-media-bg);
+	color: var(--bn-family, var(--bn-ink-3));
+}
+.bn-post-card__bridge-cover--tile svg { inline-size: 32px; block-size: 32px; }
+
+/* Badge card: the picture slot is a round medal with a gold ring. Art of any shape is cropped from the centre to fill
+   it; with no art the slot is a gold medal with the award icon. A badge's level is a small chip. */
+.bn-post-card__bridge-card--badge.bn-post-card__bridge-card--grid.has-cover > .bn-post-card__bridge-cover {
+	box-sizing: border-box;
+	padding: 0;
+	border: 3px solid var(--bn-warn);
+	border-radius: var(--bn-r-full);
+	background: color-mix(in oklab, var(--bn-warn) 22%, var(--bn-surface));
+	box-shadow: inset 0 0 0 3px var(--bn-surface);
+}
+.bn-post-card__bridge-card[data-family="reward"] .bn-post-card__bridge-cover--tile {
+	background: radial-gradient(circle at 50% 40%, color-mix(in oklab, var(--bn-warn) 8%, var(--bn-surface)), color-mix(in oklab, var(--bn-warn) 30%, var(--bn-surface)));
+	color: var(--bn-family);
+}
+.bn-post-card__bridge-card--badge .bn-post-card__bridge-cover--tile svg { inline-size: 44px; block-size: 44px; }
+.bn-post-card__bridge-facts--chips li > span:last-child {
+	padding: 2px var(--bn-s3);
+	border-radius: var(--bn-r-full);
+	background: color-mix(in oklab, var(--bn-ink) 8%, transparent);
+	color: var(--bn-ink-2);
+	font-size: var(--bn-text-xs);
+	font-weight: var(--bn-fw-semibold);
+	line-height: 20px;
+}
+@media (max-width: 640px) {
+	.bn-post-card__bridge-card--badge .bn-post-card__bridge-cover--tile svg { inline-size: 34px; block-size: 34px; }
+}
+
+/* Reactions: the picker lifts a reaction 1.3x and names it; choosing one gives the reacted mark a single burst. The
+   animated pictures (BuddyNext Pro) swap in when the picker opens; everything else is a still. */
+.bn-post-card__emoji-btn { position: relative; }
+.bn-post-card__emoji-btn:hover,
+.bn-post-card__emoji-btn:focus-visible { transform: scale(1.3) translateY(-4px); }
+.bn-comment__react-option:hover { transform: scale(1.3) translateY(-3px); }
+.bn-post-card__emoji-btn::after,
+.bn-comment__react-option::after {
+	content: attr(aria-label);
+	position: absolute;
+	inset-block-end: calc(100% + var(--bn-s2));
+	inset-inline-start: 50%;
+	translate: -50% 0;
+	padding: 2px var(--bn-s2);
+	border-radius: var(--bn-r-sm);
+	background: var(--bn-ink);
+	color: var(--bn-surface);
+	font-size: var(--bn-text-2xs);
+	font-weight: var(--bn-fw-semibold);
+	line-height: 16px;
+	white-space: nowrap;
+	pointer-events: none;
+	opacity: 0;
+}
+[dir="rtl"] .bn-post-card__emoji-btn::after,
+[dir="rtl"] .bn-comment__react-option::after { translate: 50% 0; }
+.bn-post-card__emoji-btn:hover::after,
+.bn-post-card__emoji-btn:focus-visible::after,
+.bn-comment__react-option:hover::after,
+.bn-comment__react-option:focus-visible::after { opacity: 1; }
+.bn-comment__react-option { position: relative; }
+.bn-post-card__emoji-picker .bn-emoji,
+.bn-comment__react-option img { image-rendering: auto; }
+@keyframes bn-react-burst {
+	0%   { transform: scale(1); }
+	35%  { transform: scale(1.55) rotate(-6deg); }
+	70%  { transform: scale(0.95) rotate(3deg); }
+	100% { transform: scale(1); }
+}
+.bn-post-card__react-icon[data-bn-burst],
+.bn-comment__like-icon[data-bn-burst] { animation: bn-react-burst 600ms cubic-bezier(0.34, 1.56, 0.64, 1) 1; }
+@media (prefers-reduced-motion: reduce) {
+	.bn-post-card__emoji-btn,
+	.bn-comment__react-option { transition: none; }
+	.bn-post-card__emoji-btn:hover,
+	.bn-post-card__emoji-btn:focus-visible,
+	.bn-post-card__emoji-btn:active,
+	.bn-comment__react-option:hover { transform: none; animation: none; }
+	.bn-post-card__react-icon[data-bn-burst],
+	.bn-comment__like-icon[data-bn-burst] { animation: none; }
+}
+
+/* A reaction face plays its animation only while it is pointed at: an overlay laid over the still (the viewer's
+   reaction button, the pill being pointed at, a comment's reaction). It takes no room, so nothing changes size. */
+.bn-post-card__react-icon,
+.bn-post-card__summary-chip--reaction,
+.bn-comment__like-icon { position: relative; }
+.bn-emoji-live {
+	position: absolute;
+	pointer-events: none;
+	object-fit: contain;
+}
+@media (prefers-reduced-motion: reduce), (hover: none) {
+	.bn-emoji-live { display: none; }
+}
+
+/* The reaction picker opens from its trigger, inside the card (the start edge follows the reading direction), and
+   every reaction in it is at least a 40px target. */
+.bn-post-card__emoji-picker {
+	left: auto;
+	inset-inline-start: 0;
+	transform: none;
+	width: max-content;
+}
+.bn-post-card__emoji-btn,
+.bn-comment__react-option {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-inline-size: var(--bn-tap, 40px);
+	min-block-size: var(--bn-tap, 40px);
 }

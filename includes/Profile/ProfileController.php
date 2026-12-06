@@ -148,8 +148,9 @@ class ProfileController extends BaseRestController {
 			array( self::PROFILE_SHOW_ONLINE_KEY )
 		);
 
-		// Flat fields — exactly the set save_profile() resolves by field_key.
-		foreach ( (array) $service->get_flat_fields() as $field ) {
+		// Flat fields — every key save_profile() knows. Off fields stay accepted so a
+		// stale form or app build is not refused; save_profile() ignores their values.
+		foreach ( (array) $service->get_flat_fields( true ) as $field ) {
 			$key = (string) ( $field['field_key'] ?? '' );
 			if ( '' !== $key ) {
 				$keys[] = $key;
@@ -266,6 +267,11 @@ class ProfileController extends BaseRestController {
 				'required' => false,
 				'type'     => 'boolean',
 			),
+			'is_active'        => array(
+				'required'    => false,
+				'type'        => 'boolean',
+				'description' => 'Whether members see the field. Off keeps every stored value.',
+			),
 			'visibility'       => array(
 				'required'          => false,
 				'type'              => 'string',
@@ -348,7 +354,7 @@ class ProfileController extends BaseRestController {
 	 * @return array<int|string, mixed>|null
 	 */
 	private static function carry_addon_options( int $field_id, ?array $options ): ?array {
-		foreach ( buddynext_service( 'profiles' )->get_fields() as $group ) {
+		foreach ( buddynext_service( 'profiles' )->get_fields( true ) as $group ) {
 			foreach ( (array) ( $group['fields'] ?? array() ) as $field ) {
 				if ( (int) ( $field['id'] ?? 0 ) !== $field_id || ! is_array( $field['options'] ?? null ) ) {
 					continue;
@@ -1109,7 +1115,8 @@ class ProfileController extends BaseRestController {
 				? $follows->is_following( $viewer_id, $profile_user_id )
 				: false;
 		}
-		$profile['post_count'] = $this->user_post_count( $profile_user_id );
+		// The same published-only count the profile page shows (PostService owns it).
+		$profile['post_count'] = buddynext_service( 'post_service' )->user_post_count( $profile_user_id );
 
 		// Connection block — the SAME {state, can_message} shape the member
 		// directory ships. Without it the app had to follow every profile open
@@ -2008,7 +2015,9 @@ class ProfileController extends BaseRestController {
 	 * @return WP_REST_Response
 	 */
 	public function list_fields(): WP_REST_Response {
-		$groups = buddynext_service( 'profiles' )->get_fields();
+		// Members get the fields they can fill; a site manager also gets the ones
+		// turned Off (is_active false), so an admin client can turn them back On.
+		$groups = buddynext_service( 'profiles' )->get_fields( true === $this->require_admin() );
 
 		return new WP_REST_Response( array( 'groups' => $groups ), 200 );
 	}
@@ -2271,7 +2280,7 @@ class ProfileController extends BaseRestController {
 	 *
 	 * @var string[]
 	 */
-	private const FIELD_BOOL_ATTRIBUTES = array( 'is_required', 'is_searchable', 'show_on_register', 'show_in_header' );
+	private const FIELD_BOOL_ATTRIBUTES = array( 'is_required', 'is_searchable', 'show_on_register', 'show_in_header', 'is_active' );
 
 	/**
 	 * Delete a profile field definition.
@@ -2501,24 +2510,6 @@ class ProfileController extends BaseRestController {
 		( new AvatarService() )->delete_cover( $user_id );
 		delete_user_meta( $user_id, 'buddynext_cover_focal' );
 		( new \BuddyNext\Media\ImageStorageService() )->delete( 'cover', 'user', $user_id );
-	}
-
-	/**
-	 * Count a user's authored posts (top-level activity).
-	 *
-	 * @param int $user_id Target user ID.
-	 * @return int
-	 */
-	private function user_post_count( int $user_id ): int {
-		global $wpdb;
-
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		return (int) $wpdb->get_var(
-			$wpdb->prepare(
-				"SELECT COUNT(*) FROM {$wpdb->prefix}bn_posts WHERE user_id = %d",
-				$user_id
-			)
-		);
 	}
 
 	/**

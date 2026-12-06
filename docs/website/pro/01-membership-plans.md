@@ -83,7 +83,7 @@ To surface a compact version of this plan summary on another page, the shortcode
 
 ## Setting it up (for owners)
 
-Monetization is an optional layer and is off by default with Pro. You turn the whole layer on or off under Platform → Features ("Memberships & monetization"): while it is off, the pricing and My Membership pages, checkout, and gated content are all disabled; when you turn it on, the pages are created automatically.
+Monetization is an optional layer and is off by default with Pro. You turn the whole layer on or off under Settings > Features ("Memberships & monetization"): while it is off, the pricing and My Membership pages, checkout, and gated content are all disabled; when you turn it on, the pages are created automatically.
 
 All plan and subscription management lives in wp-admin under BuddyNext, in the Monetization section. You manage plans, review subscriptions, issue coupons, configure the upgrade prompt and connect gateways across five tabs: Plans, Subscriptions, Coupons, Paywall and Payment Gateways. A bookmark to an older standalone Plans, Subscriptions, Paywall or Coupons address opens the same tab inside the Monetization hub. (Paywall is covered in Gating Spaces, coupons and tax in Coupons and Tax, and gateways in Payment Gateways.)
 
@@ -172,6 +172,7 @@ The full list of perks:
 | Social | Join Open Spaces | Toggle | On |
 | Social | Hashtag Feeds | Toggle | On |
 | Social | Explore Feed | Toggle | On |
+| Social | Can create Spaces | Toggle | On |
 | Limits | Spaces Created | Number | 3 |
 | Limits | Pinned Posts | Number | 1 |
 | Limits | Group DM Size | Number | 1 |
@@ -185,14 +186,18 @@ The full list of perks:
 | Profile | Advanced Profile Fields | Toggle | Off |
 | Profile | Locked Profile Groups | Group list | Empty (no group locked) |
 | Search | Saved & Advanced Searches | Toggle | Off |
-| Analytics | Personal Analytics | Toggle | Off |
-| Discovery | AI Discovery | Toggle | Off |
+| Analytics | Personal Analytics (profile views) | Toggle | Off |
+| Discovery | AI features (Smart feed, AI search, suggested replies, Help me write) | Toggle | Off |
+
+> **Note:** **Personal Analytics (profile views)** is what shows a member the profile views panel on their own profile. Visits are recorded either way; a member whose plan leaves it off sees no panel.
 
 > **Note:** When a member's plan does not include **Follow & Connect**, the Follow and Connect buttons on member cards become a link to your plans page (or disappear when nothing can be bought) instead of a dead button.
 
+> **Note:** When a member's plan does not include **Can create Spaces**, the Create Space button on the Spaces directory becomes an "Upgrade to create a space" link to your plans page, and the REST API refuses the request with the same plan message. **Spaces Created** under Limits still sets how many a member may create when the plan allows it. Plans that existed before 1.3.1 keep this perk switched on when you update.
+
 > **Note:** The **All gated spaces** perk lets a subscriber into every space gated to a paid plan, regardless of which specific plan each space requires. To open only certain spaces, leave it off and use the **Spaces this plan unlocks** picker described below. See [Gated Spaces](02-gated-spaces.md).
 
-> **Note:** **Locked Profile Groups** lists the profile field groups a plan does *not* include. Leave it empty and every group is available.
+> **Note:** Under **Locked Profile Groups** each ticked group is included in the plan; untick a group to lock it for members on that plan. A locked group is hidden from other members on the profile and in member search. A new plan has every group ticked.
 
 > **Note:** There is no perk for the activity feed itself, and there will not be one. The feed is the community: a member on a plan with the feed switched off would land on the home page of your site with nothing to read and no way to fix it. That is a dead end, not a paywall. Every perk above leaves the member with the community still in front of them and a clear upgrade path. If an old plan of yours still has a saved Activity Feed value from an earlier release, it is simply ignored - nobody's feed is broken by it and there is nothing for you to clean up.
 
@@ -206,7 +211,7 @@ Each plan card on the Plans tab carries the controls you need:
 
 - Activate / Deactivate - flips a plan between Active and Inactive without editing it. Only Active plans show on the pricing page. Archived plans cannot be toggled this way; edit them to change status.
 - Edit - opens the full form to change name, description, pricing, status, sort order, and perks. The plan's identifier is fixed and shown read-only.
-- Delete - removes the plan permanently. Any active subscriptions on that plan end at the same time, so members lose access cleanly; cancelled and expired records are kept for your billing history. Deleting a plan does **not** stop billing at your payment provider, so cancel those memberships there first. The confirmation tells you how many members are on the plan.
+- Delete - removes the plan permanently. Every member on the plan loses access: their memberships end as if you had revoked each one, so the spaces, courses and perks that came with the plan go too. On a plan with many members this finishes in the background, and the plan shows as Archived until the last member is done. Their billing is cancelled at your payment provider too, and no refunds are issued. If a provider refuses a cancellation, the member's access still ends and a notice at the top of the admin lists each member still being billed, with the reference to cancel by hand. Cancelled and expired records are kept for your billing history. The confirmation tells you how many members are on the plan.
 
 #### The four statuses
 
@@ -325,6 +330,16 @@ A change is refused, with a plain-language reason, when:
 
 Every other move is allowed instantly. The same conversion logic runs behind the member's own Settings > Membership screen and the REST endpoints (`GET /buddynext-pro/v1/me/plan-change/quote` and `POST /buddynext-pro/v1/me/plan-change`) an app would use, so the website and a connected app can never disagree about what a switch is worth.
 
+### Buying a plan while you hold another (1.3.1)
+
+A member holds one paid plan at a time, so buying a plan ends the one they have. The order summary says so before payment, and it also says two more things:
+
+- **A plan from another membership plugin ends there too.** When the old plan was granted by Paid Memberships Pro, or by a WooCommerce subscription, buying the new plan cancels that level or subscription in the other plugin, so it stops billing and its next event cannot hand the old plan back. The summary says "It is cancelled in Paid Memberships Pro too, so it stops billing."
+- **A plan that cannot be ended from here holds the sale.** A plan earned by a paid WooCommerce order cannot be cancelled from BuddyNext. The order summary then names the system, disables the pay buttons and asks the member to cancel it there first, so nobody is billed twice. The same refusal applies to an app or API purchase (`external_plan_active`, HTTP 409).
+- **The Spaces the member would leave.** The summary lists the plan-gated Spaces the member belongs to that their current plan opens and the new one does not ("You will lose access to Studio Circle."). The quote route returns them as `order.loses`, and the hold as `order.blocked`.
+
+A purchase made with the Test gateway is recorded as a Test purchase, not as a plan the site gave the member, so Settings > Membership offers Cancel instead of "given to you by the site".
+
 ### Granting access without a purchase
 
 Not every member ends up on a plan through checkout. An owner can put a member on any plan directly, using the same door a paid checkout uses, so the entitlements, the gated spaces it opens, and the one-active-plan rule all behave exactly as they would for a real subscription.
@@ -336,7 +351,7 @@ Not every member ends up on a plan through checkout. An owner can put a member o
 
 The same section shows the member's **Billing history** and links to all their orders. Unlisted plans can be assigned this way. Apps and scripts use the cap-gated REST action `POST /buddynext-pro/v1/users/{id}/subscriptions`, with a matching `.../subscriptions/{sub_id}/cancel` to revoke it immediately. A subscription created this way is recorded with the source **Granted by admin**, as described above.
 
-**Selling through another checkout (1.2.5).** A payment taken somewhere else, on a checkout page, in Make, Zapier or n8n, can give the buyer their plan without anyone opening wp-admin. The outside tool sends a signed request to your site's access webhook to grant a plan, extend it when the buyer renews, or cancel it. A cancel lets the member keep access to the end of what they paid for, unless the tool asks for it to end now. If the tool sends the order reference and the amount paid, **Monetization > Subscriptions** shows them on that member's row, for example "Order order-1002 · $19.00", so you can match a plan to a payment. These amounts are not counted in your revenue figures, because BuddyNext did not take the money. Setup is on **Platform > Webhooks**: see [Outbound Webhooks](../integrations/06-outbound-webhooks.md) for the owner steps and [Webhooks REST](../developer-guide/23-rest-webhooks.md) for the request format.
+**Selling through another checkout (1.2.5).** A payment taken somewhere else, on a checkout page, in Make, Zapier or n8n, can give the buyer their plan without anyone opening wp-admin. The outside tool sends a signed request to your site's access webhook to grant a plan, extend it when the buyer renews, or cancel it. A cancel lets the member keep access to the end of what they paid for, unless the tool asks for it to end now. If the tool sends the order reference and the amount paid, **Monetization > Subscriptions** shows them on that member's row, for example "Order order-1002 · $19.00", so you can match a plan to a payment. These amounts are not counted in your revenue figures, because BuddyNext did not take the money. Setup is on **Connect > Webhooks**: see [Outbound Webhooks](../integrations/06-outbound-webhooks.md) for the owner steps and [Webhooks REST](../developer-guide/23-rest-webhooks.md) for the request format.
 
 Separately, the Plans tab shows a **Plans granted by other systems** panel whenever a bridge to another Wbcom app or a supported third-party system (WooCommerce, Paid Memberships Pro, and the like) is active. It lists, read-only, which purchase or level on that system currently maps to which BuddyNext plan - so you can see at a glance that, say, a WooCommerce product grants your Premium plan, without visiting that system's own screen. A mapping that points at a plan you have since deleted is called out so you can fix it. The mapping itself is configured on each system's own screen, not here.
 

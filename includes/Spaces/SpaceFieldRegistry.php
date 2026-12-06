@@ -612,6 +612,18 @@ final class SpaceFieldRegistry {
 			);
 		}
 
+		// Auto-join limited to types that no longer exist sanitises to an empty filter, which
+		// means "every new member". Fail closed: switch auto-join off in the same save.
+		$bn_toggle = $this->get_field( 'auto_join_on_signup' );
+		if ( isset( $validated['auto_join_member_types'] ) && null !== $bn_toggle
+			&& '' === (string) $validated['auto_join_member_types']['value']
+			&& AutoJoinService::names_only_dead_types( $values['auto_join_member_types'] ) ) {
+			$validated['auto_join_on_signup'] = array(
+				'field' => $bn_toggle,
+				'value' => '0',
+			);
+		}
+
 		$saved   = array();
 		$changed = array();
 		foreach ( $validated as $key => $entry ) {

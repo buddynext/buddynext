@@ -2,7 +2,7 @@
 
 A gated space is a space only members on a particular plan can join. When someone without the right membership tries to enter, BuddyNext shows a paywall - a friendly upgrade prompt with your call to action - instead of letting them in.
 
-![A gated space as a member without the plan sees it: the space header, then "This space is available to members only" with the plan it needs and a Become a Member button](../images/space-gated.webp)
+![A gated space as a member without the plan sees it: the space header, then "This space is available to members only" with the plan it needs and a See plans button](../images/space-gated.webp)
 
 ![The Monetization > Paywall tab where the upgrade prompt for gated spaces is configured](../images/admin-paywall.webp)
 
@@ -35,6 +35,10 @@ When a space is gated:
 
 The All gated spaces perk is the all-access pass. A plan that grants it lets its subscribers into any gated space, whatever specific plans each space asks for. Use it when you want one plan to unlock everything, instead of listing spaces on the plan.
 
+A member holds one paid plan at a time. If you sell a Space's plan on its own, buying it replaces the member's current plan, so they keep only what the new plan includes. To let members keep their plan and add a Space, put that Space on the plans they already buy, or use the All gated spaces perk.
+
+Only the Paywall and plan screens change which plans open a Space. A Space owner or moderator editing the Space cannot add, change or remove its plan.
+
 ### What a blocked member sees
 
 When a logged-in member who lacks access opens a gated space, BuddyNext shows the paywall in place of the space content: a heading ("This space is available to members only."), your description, and an upgrade button. Unless you set a CTA URL, the upgrade button needs a payment gateway switched on; without one the member sees "Membership purchase is not configured yet. Please check back soon." instead. When a space is opened by more than one plan, the prompt names them cheapest-first (for example "Available on Basic or Premium"), so the member sees the most affordable way in. A member who already holds any plan that opens the space - or an all-access plan - is never shown the paywall. The button points to the call-to-action link you set. With no link set, it goes to the plan's own page when one plan is on offer, Unlisted plans included, or to your pricing page when several listed plans are. A hidden Unlisted plan is not named or linked while a listed plan opens the same space. When none of the space's plans can be bought, only a listed all-access plan can stand in; otherwise there is no button. The same paywall content is also returned through the API when a join is declined, so a headless or third-party front end can show its own version.
@@ -46,7 +50,7 @@ A space that needs a plan keeps its content and its member list to people the pl
 
 - **Member list.** The space's member list (the Members page, the app and the leaderboard) is shown only to people who may read the space. A guest or a member without the plan gets a "not allowed" answer.
 - **Feeds.** Posts from a gated space do not appear in the site-wide activity feed, Explore or the hashtag feeds for people who have not joined it. A member who joined it and still holds the plan sees them in their own feed. If the plan lapses, the member stays on the member list but the space's posts leave their feed and the space page shows the paywall, until they renew. New posts in the space do not notify them either.
-- **Events (with Eventonomy 2.0).** An event open only to the space's members shows a preview to someone without the plan. The preview uses the space's own wording: "This event is for (space name) members", your paywall description, and your paywall button. With no CTA URL set, the button is **See membership plans** when the site can sell a plan, and there is no button when it cannot. A member whose plan lapsed sees "Your membership has ended" with **Renew membership**. A secret space shows no preview.
+- **Events (with Eventonomy 2.0).** An event open only to the space's members shows a preview to someone without the plan. The preview uses the space's own wording: "This event is for (space name) members", your paywall description, and your paywall button. With no CTA URL set, the button is **See plans** when the site can sell a plan, and there is no button when it cannot. A member whose plan lapsed sees "Your membership has ended" with **Renew membership**. A secret space shows no preview.
 - **The way back.** A member who goes from the space or an event to buy a plan gets a **Continue where you left off** button on the purchase confirmation, which returns them to that page.
 - **Search.** A member who holds the plan but has not joined still finds the space's posts through search.
 
@@ -79,7 +83,7 @@ These apply to every gated space unless a space overrides them.
 | Setting | What it does | Default |
 |---|---|---|
 | CTA URL | Where the upgrade button points: your own pricing page, a WooCommerce product, or any checkout URL. Leave blank to link the plan that opens the space or the membership pricing page, or no button at all when nothing that opens it is on sale. | (empty) |
-| Button label | The text on the upgrade button. | Become a Member |
+| Button label | The text on the upgrade button. | See plans |
 | Description | The copy shown under the paywall heading. | (empty) |
 | Show annual savings badge | Shows members how much they save by paying annually, on the pricing page. | On |
 
@@ -103,6 +107,12 @@ Below the global defaults, the Paywall tab lists every gated space with the plan
 Gating spaces behind a membership, the paywall prompt, and the per-space override settings are all BuddyNext Pro and depend on Membership Plans. BuddyNext Free has open and request-to-join spaces but no membership-based gating.
 
 Within Pro, both linking a space to a plan and the paywall prompt are managed from the admin Paywall tab. A visible badge on gated spaces is planned but not part of the current release.
+
+## What changed in 1.3.1
+
+- **See plans.** An open Space that needs a paid plan offers **See plans** to a signed-in member who does not have the plan, in the Spaces directory, on the Space and on its event teasers.
+- **One card on the Space page.** The page of such a Space shows a single card naming the plan, to guests and non-members alike, instead of a private-Space card under the paywall. Below it the Space's upcoming event teasers are listed.
+- **A plan can stop members creating Spaces.** Each plan has a **Can create Spaces** perk, on for every existing plan. When it is off, the member sees the plan's own message and upgrade link instead of a refusal.
 
 ## What changed in 1.3.0
 

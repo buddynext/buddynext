@@ -23,6 +23,7 @@ import sys
 
 TOKEN = re.compile(
     r"\{\{[^{}]*\}\}"                                  # {{token}}
+    r"|(?<!\{)\{[A-Za-z_][A-Za-z0-9_.-]*\}(?!\})"      # {token}
     r"|%(?:\d+\$)?[-+0#]*\d*(?:\.\d+)?[sdfuxXeEgGcoi]"  # %s %d %1$s %.2f
     r"|</?[A-Za-z][A-Za-z0-9]*"                        # HTML tag name
     r"|&(?!amp;)[A-Za-z][A-Za-z0-9]*;"                 # named entity (numeric ones are localised quotes; &amp; is an ampersand a translation may write as a word)
@@ -56,7 +57,7 @@ def parse(path):
             if m:
                 key = m.group(1)
                 val = ast.literal_eval(m.group(3))
-                if key == "msgid" and cur and "id" in cur:
+                if key == "msgid" and cur and cur["id"] is not None:
                     flush()
                 if cur is None:
                     cur = {"line": no, "flags": flags, "ctx": "", "id": None, "plural": None, "str": {}}
@@ -142,4 +143,5 @@ def main():
     return 1 if failed else 0
 
 
-sys.exit(main())
+if __name__ == "__main__":
+    sys.exit(main())

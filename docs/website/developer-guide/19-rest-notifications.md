@@ -21,12 +21,12 @@ In short:
 
 | Method | Path | Auth | Purpose |
 |---|---|---|---|
-| GET | `/me/notifications` | auth | List the current user's notifications, each enriched with a rendered message, link, icon, tone, and label. Accepts `?cursor=`, `?per_page=` (max 50), `?filter=` (`all`, `unread`, `read`; default `all`), `?offset=` (offset paging as an alternative to the cursor) and `?since=` (a timestamp lower bound). |
+| GET | `/me/notifications` | auth | List the current user's notifications, each enriched with a rendered message, link, icon, tone, and label. Accepts `?cursor=`, `?per_page=` (max 50), `?filter=` (`all`, `unread`, `read`, or a notifications-page tab: `mention`, `reaction`, `comment`, `follow`, `space`, `message`, `jobs`, `achievements`; default `all`; a tab pages over every notification of its types), `?offset=` (offset paging as an alternative to the cursor) and `?since=` (a timestamp lower bound). |
 | GET | `/me/notifications/unread-count` | auth | Bell badge numbers: `count` is the **unseen** count (rows created since the list was last viewed, cleared by `seen`, not by reading), and `by_tab` holds the per-tab unread counts for the notifications page. The route name is kept for compatibility. |
 | GET | `/me/notifications/this-week` | auth | The numbers behind the "This week" card (`notifications`, `read`, `new_followers`, `engagement`, week-over-week label and trend). Returns `404 bn_feature_disabled` while the Sidebar feature is off. |
 | PUT | `/me/notifications/seen` | auth | Advance the caller's "last seen" timestamp, clearing the bell/nav badge. Also accepts `POST`. Deliberately separate from read: viewing the list must not flip rows to `is_read=1`, or the Unread tab would empty the instant the page opens and defeat Mark-unread. Per-item read state changes only via an explicit `read`/`unread`/`read-all` call. |
 | PUT | `/me/notifications/read-all` | auth | Mark all of the current user's notifications read. Also accepts `POST`. |
-| PUT | `/me/notifications/(?P<id>[\d]+)/read` | auth | Mark one notification read. Also accepts `POST`. |
+| PUT | `/me/notifications/(?P<id>[\d]+)/read` | auth | Mark one notification read, with the unread rows it is grouped with in the list (same type and object, on any page). Returns `{ "read": N }`, the number of rows that went from unread to read (0 when it was already read). Also accepts `POST`. |
 | PUT | `/me/notifications/(?P<id>[\d]+)/unread` | auth | Mark one notification unread. Also accepts `POST`. |
 | DELETE | `/me/notifications/(?P<id>[\d]+)` | auth | Delete one of the current user's notifications. |
 | DELETE | `/me/notifications` | auth | Delete several of the current user's notifications in one call. Body: `ids`, an array of notification ids. Ids that are not the caller's are ignored. Returns `{ deleted }`, the number removed. |

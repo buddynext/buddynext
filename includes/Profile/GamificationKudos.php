@@ -307,16 +307,14 @@ class GamificationKudos {
 			return;
 		}
 
-		$viewer = get_current_user_id();
-		$blocks = buddynext_service( 'blocks' );
+		// Kudos from a member hidden from the viewer (PrivacyService read rule) is not shown, one batch.
+		$hidden = array_flip( buddynext_service( 'privacy' )->hidden_member_ids( get_current_user_id(), array_map( 'intval', array_column( $rows, 'giver_id' ) ) ) );
 		echo '<ul class="bn-gam-kudos__feed" role="list">';
 		foreach ( $rows as $row ) {
 			$giver_id = (int) ( $row['giver_id'] ?? 0 );
-			// Kudos from someone the viewer blocked (or who blocked the viewer) is not shown to the viewer.
-			if ( $viewer > 0 && $giver_id > 0 && $blocks instanceof \BuddyNext\SocialGraph\BlockService && $blocks->is_blocking_either( $viewer, $giver_id ) ) {
+			if ( isset( $hidden[ $giver_id ] ) ) {
 				continue;
 			}
-			$giver_id   = (int) ( $row['giver_id'] ?? 0 );
 			$giver_name = (string) ( $row['giver_name'] ?? __( 'Someone', 'buddynext' ) );
 			$message    = isset( $row['message'] ) ? (string) $row['message'] : '';
 			$when       = ! empty( $row['created_at'] ) ? \BuddyNext\Core\Dates::utc_timestamp( (string) $row['created_at'] ) : 0;

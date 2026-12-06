@@ -398,7 +398,6 @@ class MediaControllerTest extends \WP_UnitTestCase {
 		}
 
 		$method = new ReflectionMethod( MediaController::class, 'sanitize_privacy' );
-		$method->setAccessible( true );
 
 		$this->assertSame( 'public', $method->invoke( $this->controller, 'public' ) );
 		$this->assertSame( 'followers', $method->invoke( $this->controller, 'followers' ) );

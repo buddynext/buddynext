@@ -96,6 +96,36 @@ final class ApprovalGuard implements ListenerInterface {
 	}
 
 	/**
+	 * SQL that keeps held members out of a member list: the one copy of the hold
+	 * gate every list (directory, roster, search) appends.
+	 *
+	 * A bare correlated NOT EXISTS predicate (no leading AND). The column must be
+	 * table-qualified: a bare `user_id` would bind to usermeta's own column inside
+	 * the subquery and hide everyone, so it fails closed with a notice.
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param string $column Table-qualified member ID column, e.g. 'u.ID'.
+	 * @return string Bare predicate, safe to embed.
+	 */
+	public static function held_where( string $column ): string {
+		if ( ! preg_match( '/^[a-zA-Z0-9_]+\.[a-zA-Z0-9_]+$/', $column ) ) {
+			_doing_it_wrong( __METHOD__, esc_html__( 'Pass a table-qualified column.', 'buddynext' ), '1.3.1' );
+			return '0 = 1';
+		}
+
+		global $wpdb;
+		$keys = implode( ', ', array_map( static fn( $k ) => "'" . esc_sql( $k ) . "'", self::hold_meta_keys() ) );
+
+		return "NOT EXISTS (
+			    SELECT 1 FROM {$wpdb->usermeta} bn_hold
+			    WHERE bn_hold.user_id = {$column}
+			      AND bn_hold.meta_key IN ( {$keys} )
+			      AND bn_hold.meta_value NOT IN ( '', '0' )
+			  )";
+	}
+
+	/**
 	 * Whether a member is held back from the community (not listed, not welcomed).
 	 *
 	 * Wider than is_pending(): that is the admin-approval flag and drives the sign-in

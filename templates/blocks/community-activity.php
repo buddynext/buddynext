@@ -41,7 +41,7 @@ $bn_ca_space = ! empty( $show_space_name );
 // value falls back to everything rather than silently filtering to nothing.
 $bn_ca_show = in_array( $bn_ca_show, array( 'all', 'posts', 'discussions', 'media' ), true ) ? $bn_ca_show : 'all';
 
-$bn_ca_result = buddynext_service( 'feed' )->explore_feed( null, $bn_ca_count, $bn_ca_show );
+$bn_ca_result = buddynext_service( 'feed' )->explore_feed( null, $bn_ca_count, $bn_ca_show, false );
 $bn_ca_items  = (array) ( $bn_ca_result['items'] ?? array() );
 
 // phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped -- get_block_wrapper_attributes() escapes its own output.
@@ -88,7 +88,7 @@ echo get_block_wrapper_attributes(
 				$bn_ca_avatar  = (string) get_avatar_url( $bn_ca_author, array( 'size' => 80 ) );
 				$bn_ca_pid     = (int) ( $bn_ca_item['id'] ?? 0 );
 				$bn_ca_link    = $bn_ca_pid > 0 ? (string) PageRouter::post_url( $bn_ca_pid ) : '';
-				$bn_ca_excerpt = wp_trim_words( wp_strip_all_tags( (string) ( $bn_ca_item['content'] ?? '' ) ), 18 );
+				$bn_ca_excerpt = buddynext_content_warning_label( (array) $bn_ca_item ) ?: buddynext_trim_words( buddynext_member_text( 'post', $bn_ca_pid, (string) ( $bn_ca_item['content'] ?? '' ) ), 18 );
 
 				// A job, listing, course or event post stores what the member did
 				// ("posted a new job") as its content, not words of their own. The row

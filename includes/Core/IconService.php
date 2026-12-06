@@ -89,10 +89,51 @@ class IconService {
 		if ( '' === $slug ) {
 			return '';
 		}
-		if ( ! file_exists( self::emoji_dir() . $slug . '.svg' ) ) {
+		$url = file_exists( self::emoji_dir() . $slug . '.svg' )
+			? plugins_url( 'assets/emoji/' . $slug . '.svg', BUDDYNEXT_DIR . 'buddynext.php' )
+			: '';
+
+		/**
+		 * Filter the asset URL for an emoji slug.
+		 *
+		 * Lets an add-on that registers a custom reaction supply its own icon.
+		 * Return an empty string to fall back to the `char` glyph.
+		 *
+		 * @since 1.3.1
+		 *
+		 * @param string $url  Bundled asset URL, or '' when the slug has none.
+		 * @param string $slug Sanitized emoji slug.
+		 */
+		return (string) apply_filters( 'buddynext_emoji_url', $url, $slug );
+	}
+
+	/**
+	 * The animated version of an emoji, for the post and comment pickers.
+	 *
+	 * BuddyNext bundles none, so this is '' until an add-on returns a URL from
+	 * `buddynext_emoji_animated_url`. The static `emoji_url()` stays the icon
+	 * everywhere else (counts, reactor rows, the reacted button).
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param string $slug Reaction emoji slug.
+	 * @return string Animated asset URL, or '' when there is none.
+	 */
+	public static function emoji_animated_url( string $slug ): string {
+		$slug = sanitize_file_name( $slug );
+		if ( '' === $slug ) {
 			return '';
 		}
-		return plugins_url( 'assets/emoji/' . $slug . '.svg', BUDDYNEXT_DIR . 'buddynext.php' );
+
+		/**
+		 * Filter the animated asset URL for an emoji slug.
+		 *
+		 * @since 1.3.1
+		 *
+		 * @param string $url  Animated asset URL; '' by default.
+		 * @param string $slug Sanitized emoji slug.
+		 */
+		return (string) apply_filters( 'buddynext_emoji_animated_url', '', $slug );
 	}
 
 	/**
@@ -111,13 +152,17 @@ class IconService {
 	 *                          translated name (e.g. `like` → `Like`).
 	 *                          Pass `''` explicitly for a decorative image
 	 *                          (an `aria-hidden="true"` empty-alt is emitted).
+	 * @param bool   $animated  A picker's image: carry the animated version in `data-animated-src` when an add-on
+	 *                          supplies one (the page swaps it in when the picker opens, never for reduced motion).
 	 * @return string Sanitized `<img>` markup, safe to echo.
 	 */
-	public static function render_emoji( string $slug, string $css_class = '', ?string $alt = null ): string {
+	public static function render_emoji( string $slug, string $css_class = '', ?string $alt = null, bool $animated = false ): string {
 		$url = self::emoji_url( $slug );
 		if ( '' === $url ) {
 			return '';
 		}
+		$anim = $animated ? self::emoji_animated_url( $slug ) : '';
+		$data = '' !== $anim ? ' data-animated-src="' . esc_url( $anim ) . '"' : '';
 
 		$classes = 'bn-emoji' . ( '' !== $css_class ? ' ' . $css_class : '' );
 
@@ -127,17 +172,19 @@ class IconService {
 
 		if ( '' === $alt ) {
 			return sprintf(
-				'<img src="%s" class="%s" alt="" aria-hidden="true" width="20" height="20" loading="lazy" decoding="async" />',
+				'<img src="%s" class="%s" alt="" aria-hidden="true" width="20" height="20" loading="lazy" decoding="async"%s />',
 				esc_url( $url ),
-				esc_attr( $classes )
+				esc_attr( $classes ),
+				$data
 			);
 		}
 
 		return sprintf(
-			'<img src="%s" class="%s" alt="%s" width="20" height="20" loading="lazy" decoding="async" />',
+			'<img src="%s" class="%s" alt="%s" width="20" height="20" loading="lazy" decoding="async"%s />',
 			esc_url( $url ),
 			esc_attr( $classes ),
-			esc_attr( $alt )
+			esc_attr( $alt ),
+			$data
 		);
 	}
 

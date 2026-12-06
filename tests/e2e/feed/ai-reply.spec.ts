@@ -14,7 +14,7 @@ const MEMBER_LOGIN = process.env.BN_TEST_OTHER_USER ?? 'alice';
  * against `ReplyButtonRenderer` (hooks Free's
  * `buddynext_part_post_comment_form_after`) and `assets/js/ai-reply/store.js` —
  * the LIVE markup is `.bn-ai-reply__trigger` / `.bn-ai-reply__chip` /
- * `.bn-ai-reply__suggestions`, not the `.bn-smart-reply-chip` /
+ * `.bn-ai-reply__list`, not the `.bn-smart-reply-chip` /
  * `[data-smart-reply]` this spec asserted against before: those classes exist
  * nowhere in the renderer, so the prior version could only ever fail once
  * BN_PRO=1 actually ran it. `useSuggestion()` writes straight into the comment
@@ -34,7 +34,7 @@ test.describe('feed / AI smart-reply (Pro P2.4)', () => {
     test.fixme(process.env.BN_PRO !== '1', 'AI smart-reply is a Pro feature. Set BN_PRO=1 to run.');
 
     const trigger = '.bn-ai-reply__trigger';
-    const suggestionsPanel = '.bn-ai-reply__suggestions';
+    const suggestionsPanel = '.bn-ai-reply__list';
     const chip = '.bn-ai-reply__chip';
     const errorLine = '.bn-ai-reply__error';
 

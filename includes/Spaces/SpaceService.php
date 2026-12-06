@@ -669,6 +669,72 @@ class SpaceService {
 	}
 
 	/**
+	 * The plan a set of Spaces is gated on, read in one query.
+	 *
+	 * A caller sorting many Spaces into gated and not gated (an event list's Space filter) must not load every
+	 * row through get() just to read one column. A Space that no longer exists is left out of the answer.
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param int[] $space_ids Space IDs.
+	 * @return array<int, string> Existing Space id => required_ability ('' when not gated).
+	 */
+	public function required_abilities( array $space_ids ): array {
+		$ids = array_values( array_unique( array_filter( array_map( 'absint', $space_ids ) ) ) );
+		if ( array() === $ids ) {
+			return array();
+		}
+
+		global $wpdb;
+		$placeholders = implode( ', ', array_fill( 0, count( $ids ), '%d' ) );
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- placeholders from array_fill( %d ), every id bound; primary key lookup.
+		$rows = (array) $wpdb->get_results( $wpdb->prepare( "SELECT id, required_ability FROM {$wpdb->prefix}bn_spaces WHERE id IN ( {$placeholders} )", ...$ids ), ARRAY_A );
+		// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
+
+		$out = array();
+		foreach ( $rows as $row ) {
+			$out[ (int) $row['id'] ] = (string) ( $row['required_ability'] ?? '' );
+		}
+		return $out;
+	}
+
+	/**
+	 * Write a Space's required_ability as the system, not as a user.
+	 *
+	 * For Pro's plan rows, which are the source of truth for the gate: update() capability-checks its actor, so a
+	 * deleted or banned owner, cron or CLI would be refused and the column left empty, which reads as an open
+	 * Space. Caches bust and buddynext_space_updated fires (actor 0) exactly as update() does.
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param int    $space_id Space ID.
+	 * @param string $ability  Ability slug, or '' to clear the gate.
+	 * @return bool Whether the Space exists and the column now holds the value.
+	 */
+	public function set_required_ability( int $space_id, string $ability ): bool {
+		$space = $this->get( $space_id );
+		if ( null === $space ) {
+			return false;
+		}
+
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		if ( false === $wpdb->update( $wpdb->prefix . 'bn_spaces', array( 'required_ability' => $ability ), array( 'id' => $space_id ), array( '%s' ), array( '%d' ) ) ) {
+			return false;
+		}
+
+		wp_cache_delete( "space_{$space_id}", self::CACHE_GROUP );
+		if ( '' !== (string) ( $space['slug'] ?? '' ) ) {
+			wp_cache_delete( "space_slug_{$space['slug']}", self::CACHE_GROUP );
+		}
+		self::flush_space_lists();
+		\BuddyNext\Core\PageRouter::forget_space_url( $space_id );
+		do_action( 'buddynext_space_updated', $space_id, 0, array( 'required_ability' => $ability ), (string) ( $space['type'] ?? '' ) );
+
+		return true;
+	}
+
+	/**
 	 * Update a space.
 	 *
 	 * Only the owner (or a user with manage_options) may update a space.
@@ -1606,7 +1672,42 @@ class SpaceService {
 		$before = $count();
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		$post_ids = array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( "SELECT id FROM {$wpdb->prefix}bn_posts WHERE space_id = %d ORDER BY id ASC LIMIT %d", $space_id, self::delete_chunk() ) ) );
+		$rows  = (array) $wpdb->get_results( $wpdb->prepare( "SELECT id, type, link_url, link_meta FROM {$wpdb->prefix}bn_posts WHERE space_id = %d ORDER BY id ASC LIMIT %d", $space_id, self::delete_chunk() ), ARRAY_A );
+		$cards = array_map(
+			static function ( array $row ): array {
+				$meta = json_decode( (string) ( $row['link_meta'] ?? '' ), true );
+				return array(
+					'id'        => (int) $row['id'],
+					'type'      => (string) $row['type'],
+					'link_url'  => (string) ( $row['link_url'] ?? '' ),
+					'link_meta' => is_array( $meta ) ? $meta : array(),
+				);
+			},
+			$rows
+		);
+
+		/**
+		 * Fires before one background chunk of a deleted Space's posts is removed.
+		 *
+		 * A card whose item outlives the Space (a listing, an event) is moved out here,
+		 * in the same background-sized piece that would delete it, so a Space of any
+		 * size keeps every such card. Posts still in the Space afterwards are deleted.
+		 * A chunk that dies halfway runs again and finds only what is left.
+		 *
+		 * @since 1.3.1
+		 *
+		 * @param int                                                                    $space_id Space being deleted.
+		 * @param array<int,array{id:int,type:string,link_url:string,link_meta:array}> $cards    This chunk's posts.
+		 * @param int                                                                    $user_id  Member who asked for the deletion.
+		 */
+		do_action( 'buddynext_space_delete_chunk_cards', $space_id, $cards, $user_id );
+
+		$post_ids = array_column( $cards, 'id' );
+		if ( array() !== $post_ids && has_action( 'buddynext_space_delete_chunk_cards' ) ) {
+			// Only what a listener left in the Space. The chunk is the Space's lowest ids, so the range is exact.
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			$post_ids = array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( "SELECT id FROM {$wpdb->prefix}bn_posts WHERE space_id = %d AND id BETWEEN %d AND %d", $space_id, $post_ids[0], end( $post_ids ) ) ) );
+		}
 
 		$post_service = buddynext_service( 'post_service' );
 		foreach ( $post_ids as $post_id ) {
@@ -1885,9 +1986,10 @@ class SpaceService {
 		}
 
 		// My spaces: everything the viewer belongs to, optionally narrowed to the
-		// ones they manage or the ones they only joined.
+		// ones they manage or the ones they only joined. A guest's is an empty set
+		// (member 0, see list_query_scope()), listed as a plain empty grid.
 		$is_mine = 'mine' === $scope && $viewer_id > 0;
-		if ( $is_mine ) {
+		if ( 'mine' === $scope ) {
 			$args['member'] = $viewer_id;
 			if ( in_array( $membership, array( 'managed', 'joined' ), true ) ) {
 				$args['member_role'] = 'managed' === $membership ? 'manage' : 'joined';
@@ -2466,6 +2568,7 @@ class SpaceService {
 			// total by sub-spaces/unlisted rows the grid never shows. The earlier
 			// version omitted $where_sql on this branch, which was the bug. No prepare()
 			// since there are no placeholders to bind.
+			// gate-ok: no params on this branch; $where_sql holds only fixed, param-less predicates (e.g. parent_id IS NULL), nothing to bind.
 			$total = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}bn_spaces {$where_sql}" );
 		}
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
@@ -2546,6 +2649,12 @@ class SpaceService {
 
 		$params = array();
 		$where  = array();
+
+		// A member scope ("my Spaces", managed, joined) asked for a guest (member 0)
+		// is an empty set, never the unscoped directory.
+		if ( array_key_exists( 'member', $args ) && 0 === $member_id ) {
+			$where[] = '1=0';
+		}
 
 		// Visibility scope for unlisted (secret-equivalent) spaces. Site admins
 		// see all; other viewers see only secret spaces they own or actively
@@ -2832,7 +2941,11 @@ class SpaceService {
 			}
 		);
 
-		return array_slice( $all, 0, $limit );
+		// The cache is shared by every viewer; members hidden from this one leave after it.
+		$hidden = array_flip( buddynext_service( 'privacy' )->hidden_member_ids( get_current_user_id(), array_column( $all, 'user_id' ) ) );
+		$all    = array_filter( $all, static fn( array $row ): bool => ! isset( $hidden[ (int) $row['user_id'] ] ) );
+
+		return array_slice( array_values( $all ), 0, $limit );
 	}
 
 	/**

@@ -18,7 +18,13 @@ The result is fewer public disputes, fewer angry direct messages, and a membersh
 
 A member submits an appeal against a specific suspension and waits for a moderator's decision.
 
-1. **Open the appeal.** A suspended member opens their account status page (the link in the suspension email and notification) and finds **Appeal this decision**, tied to the suspension they want to dispute.
+1. **Open the appeal.** A suspended member opens their account status page (the link in the suspension email and notification) and finds **Appeal this decision**, tied to the suspension they want to dispute. A banner on every community page also links there: "Your account is suspended. You can read the community, but you cannot post or react until it is lifted. See why and appeal."
+
+![The banner a suspended member sees on the community pages, with the See why and appeal link](../images/member-suspended-banner.webp)
+
+![The account status page showing the reason, the dates and the Appeal this decision form](../images/member-account-status-suspended.webp)
+
+![The same account status page on a phone at 390 pixels wide](../images/member-account-status-suspended-mobile.webp)
 2. **Explain the case.** The member writes a message making their case - why they believe the suspension was applied in error, or what has changed.
 3. **Submit.** The appeal is recorded with a pending status. The member is told it was received, and the site's administrators are notified that a new appeal is waiting. A member can have only one open appeal per suspension.
 4. **Wait for the decision.** The member cannot post while suspended, but the appeal itself is unaffected by the suspension. They are notified once a moderator approves or denies it.
@@ -46,6 +52,10 @@ Site administrators see pending appeals under **BuddyNext > Moderation > Appeals
 ## Free vs Pro
 
 The appeals workflow described here - submit, review, approve or deny, and lift-on-approval - is part of BuddyNext free. Pro extends moderation with its own rules and tooling, but the member's right to appeal a suspension and a moderator's ability to resolve it are included in the free plugin.
+
+## What changed in 1.3.1
+
+- **Members are pointed to the appeal.** When a suspended member tries to post, comment, react, follow, connect, join a Space or send a message, the refusal says their account is suspended and gives a **Review your account status** link to the page where they can appeal. This holds in the app and on the site, and for direct messages.
 
 ## Related
 

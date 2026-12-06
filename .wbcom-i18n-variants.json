@@ -1,0 +1,698 @@
+{
+ "_doc": "Release gate data for bin/check-i18n-glossary.py (Free and Pro). Per core product term and locale: the one chosen rendering ('canon', chosen by what the shipped .po files already used most) and 'forbid' regexes for the variants that must not appear in a msgstr whose msgid contains the term ('match', minus 'exclude'). 'strip' removes code identifiers and product names from a msgstr before testing. The full word list for the AI translator stays in .wbcom-i18n-glossary.json; keep the two in agreement. Docs: free-internal/docs/standards/TRANSLATION-READINESS.md in buddynext-pro.",
+ "strip": [
+  "Learnomy Space",
+  "Member Blog",
+  "Member → Moderator → Admin",
+  "\\{\\{[^{}]*\\}\\}",
+  "<code>.*?</code>",
+  "`[^`]*`",
+  "/[a-z0-9_{}%$-]+(?:/[a-z0-9_{}%$-]*)*/?",
+  "\"[a-z_-]+\"",
+  "\\b(?:bn|buddynext)[-_/][\\w/-]+",
+  "\\bPOST\\b",
+  "\\[[a-z_]+[^\\]]*\\]",
+  "BuddyNext Community Nav",
+  "Open in Community",
+  "\\{[A-Za-z_]+\\}",
+  "Space do Learnomy",
+  "Community Admin",
+  "list-plans",
+  "\\bmy-spaces\\b",
+  "schedule-post",
+  "sur posts",
+  "public, followers, connections, space_members",
+  "« plan »",
+  "arrière-plan",
+  "Space Learnomy",
+  "Activity, Members, Spaces",
+  "expand=posts",
+  "\\bhome\\W{1,3}profile\\W{1,3}space\\b",
+  "BuddyNext Pro AI",
+  "WordPress AI Client",
+  "AI Client"
+ ],
+ "terms": {
+  "space": {
+   "match": "\\bspaces?\\b",
+   "locales": {
+    "de_DE": {
+     "canon": "Space",
+     "forbid": [
+      "\\b(?:Bereich|Raum|Räum)\\w*",
+      "\\bUnter(?:bereich|räum|raum)\\w*",
+      "Space-S(?![A-Za-z])"
+     ]
+    },
+    "es_ES": {
+     "canon": "espacio",
+     "forbid": [
+      "(?<!Learnomy )\\b[Ss]paces?\\b"
+     ]
+    },
+    "fr_FR": {
+     "canon": "espace",
+     "forbid": [
+      "(?<!Learnomy )\\b[Ss]paces?\\b"
+     ]
+    },
+    "it_IT": {
+     "canon": "spazio",
+     "forbid": [
+      "(?<!Learnomy )\\b[Ss]paces?\\b"
+     ]
+    },
+    "nl_NL": {
+     "canon": "ruimte",
+     "forbid": [
+      "(?<!Learnomy )\\b[Ss]paces?\\b"
+     ]
+    },
+    "pt_BR": {
+     "canon": "espaço",
+     "forbid": [
+      "(?<!Learnomy )\\b[Ss]paces?\\b"
+     ]
+    },
+    "ru_RU": {
+     "canon": "пространство",
+     "forbid": [
+      "(?<!Learnomy )\\b[Ss]paces?\\b"
+     ]
+    },
+    "ja": {
+     "canon": "スペース",
+     "forbid": [
+      "(?<!Learnomy )Spaces?\\b"
+     ]
+    },
+    "ko_KR": {
+     "canon": "스페이스",
+     "forbid": [
+      "(?<!Learnomy )Spaces?\\b"
+     ]
+    },
+    "zh_CN": {
+     "canon": "空间",
+     "forbid": [
+      "(?<!Learnomy )Spaces?\\b"
+     ]
+    }
+   }
+  },
+  "community": {
+   "match": "\\bcommunit(?:y|ies)\\b",
+   "locales": {
+    "de_DE": {
+     "canon": "Community",
+     "forbid": [
+      "\\bGemeinschaft\\w*"
+     ]
+    },
+    "es_ES": {
+     "canon": "comunidad",
+     "forbid": [
+      "\\b[Cc]ommunit(?:y|ies)\\b"
+     ]
+    },
+    "fr_FR": {
+     "canon": "communauté",
+     "forbid": [
+      "\\b[Cc]ommunit(?:y|ies)\\b"
+     ]
+    },
+    "it_IT": {
+     "canon": "community",
+     "forbid": [
+      "\\b[Cc]omunit[àa]\\w*"
+     ]
+    },
+    "nl_NL": {
+     "canon": "community",
+     "forbid": [
+      "\\b[Gg]emeenschap\\w*"
+     ]
+    },
+    "pt_BR": {
+     "canon": "comunidade",
+     "forbid": [
+      "\\b[Cc]ommunit(?:y|ies)\\b"
+     ]
+    },
+    "ru_RU": {
+     "canon": "сообщество",
+     "forbid": [
+      "\\b[Cc]ommunit(?:y|ies)\\b"
+     ]
+    },
+    "ja": {
+     "canon": "コミュニティ",
+     "forbid": [
+      "\\b[Cc]ommunit(?:y|ies)\\b"
+     ]
+    },
+    "ko_KR": {
+     "canon": "커뮤니티",
+     "forbid": [
+      "\\b[Cc]ommunit(?:y|ies)\\b"
+     ]
+    },
+    "zh_CN": {
+     "canon": "社区",
+     "forbid": [
+      "\\b[Cc]ommunit(?:y|ies)\\b",
+      "社群"
+     ]
+    }
+   }
+  },
+  "plan": {
+   "match": "\\bplans?\\b",
+   "locales": {
+    "de_DE": {
+     "canon": "Tarif",
+     "forbid": [
+      "\\bPl(?:an|ans|äne|änen)\\b",
+      "(?:Standard|Mitgliedschafts|Abrechnungs)plan\\w*",
+      "Planberechtigung\\w*",
+      "plangebunden"
+     ]
+    },
+    "es_ES": {
+     "canon": "plan",
+     "forbid": [
+      "\\b[Tt]arifa\\w*",
+      "\\b[Pp]aquete\\w*"
+     ]
+    },
+    "fr_FR": {
+     "canon": "forfait",
+     "forbid": [
+      "\\b[Pp]lans?\\b",
+      "\\b[Ff]ormules?\\b",
+      "\\b[Oo]ffres?\\b"
+     ]
+    },
+    "it_IT": {
+     "canon": "piano",
+     "forbid": [
+      "\\b[Pp]lans?\\b",
+      "\\b[Tt]ariff\\w*"
+     ]
+    },
+    "nl_NL": {
+     "canon": "abonnement",
+     "forbid": [
+      "\\b[Pp]lan(?:nen)?\\b",
+      "\\b[Pp]akket\\w*"
+     ]
+    },
+    "pt_BR": {
+     "canon": "plano",
+     "forbid": [
+      "\\b[Pp]lans?\\b",
+      "\\b[Pp]acote\\w*"
+     ]
+    },
+    "ru_RU": {
+     "canon": "тариф",
+     "forbid": [
+      "\\bплан(?:а|ы|ов|е|у|ом|ах|ам|ами)?\\b"
+     ]
+    },
+    "ja": {
+     "canon": "プラン",
+     "forbid": [
+      "\\b[Pp]lans?\\b"
+     ]
+    },
+    "ko_KR": {
+     "canon": "플랜",
+     "forbid": [
+      "요금제"
+     ]
+    },
+    "zh_CN": {
+     "canon": "方案",
+     "forbid": [
+      "套餐",
+      "计划",
+      "套装"
+     ]
+    }
+   }
+  },
+  "member": {
+   "match": "\\bmembers?\\b",
+   "locales": {
+    "de_DE": {
+     "canon": "Mitglied",
+     "forbid": []
+    },
+    "es_ES": {
+     "canon": "miembro",
+     "forbid": []
+    },
+    "fr_FR": {
+     "canon": "membre",
+     "forbid": []
+    },
+    "it_IT": {
+     "canon": "membro",
+     "forbid": []
+    },
+    "nl_NL": {
+     "canon": "lid",
+     "forbid": []
+    },
+    "pt_BR": {
+     "canon": "membro",
+     "forbid": []
+    },
+    "ru_RU": {
+     "canon": "участник",
+     "forbid": [
+      "\\b[Чч]лен(?:а|ов|ы|ам|ами|ах|у|ом|е)?\\b"
+     ]
+    },
+    "ja": {
+     "canon": "メンバー",
+     "forbid": [
+      "会員"
+     ]
+    },
+    "ko_KR": {
+     "canon": "멤버",
+     "forbid": [
+      "회원(?!가입)"
+     ]
+    },
+    "zh_CN": {
+     "canon": "成员",
+     "forbid": [
+      "会员(?!计划|资格|制|方案|套餐|权益|等级|身份|费|订阅|级别)"
+     ]
+    }
+   }
+  },
+  "feed": {
+   "match": "\\bfeeds?\\b",
+   "locales": {
+    "de_DE": {
+     "canon": "Feed",
+     "forbid": []
+    },
+    "es_ES": {
+     "canon": "feed",
+     "forbid": [
+      "\\b[Mm]uro\\b"
+     ]
+    },
+    "fr_FR": {
+     "canon": "fil d'actualité",
+     "forbid": [
+      "\\b[Ff]lux\\b"
+     ]
+    },
+    "it_IT": {
+     "canon": "feed",
+     "forbid": []
+    },
+    "nl_NL": {
+     "canon": "feed",
+     "forbid": []
+    },
+    "pt_BR": {
+     "canon": "feed",
+     "forbid": []
+    },
+    "ru_RU": {
+     "canon": "лента",
+     "forbid": []
+    },
+    "ja": {
+     "canon": "フィード",
+     "forbid": [
+      "タイムライン"
+     ]
+    },
+    "ko_KR": {
+     "canon": "피드",
+     "forbid": [
+      "타임라인"
+     ]
+    },
+    "zh_CN": {
+     "canon": "动态",
+     "forbid": [
+      "信息流",
+      "动态流",
+      "时间线"
+     ]
+    }
+   }
+  },
+  "post": {
+   "match": "\\bposts?\\b",
+   "locales": {
+    "de_DE": {
+     "canon": "Beitrag",
+     "forbid": [
+      "\\b[Pp]osts?\\b"
+     ]
+    },
+    "es_ES": {
+     "canon": "publicación",
+     "forbid": [
+      "\\b[Pp]osts?\\b"
+     ]
+    },
+    "fr_FR": {
+     "canon": "publication",
+     "forbid": [
+      "\\b[Pp]osts?\\b",
+      "\\b[Bb]illets?\\b"
+     ]
+    },
+    "it_IT": {
+     "canon": "post",
+     "forbid": []
+    },
+    "nl_NL": {
+     "canon": "bericht",
+     "forbid": [
+      "\\b[Pp]osts?\\b"
+     ]
+    },
+    "pt_BR": {
+     "canon": "post",
+     "forbid": [
+      "[Pp]ublica[çc]\\w+",
+      "[Pp]ostage\\w+"
+     ]
+    },
+    "ru_RU": {
+     "canon": "пост",
+     "forbid": [
+      "\\b[Пп]убликаци(?:й|ями|ях|ям|ю)\\b"
+     ]
+    },
+    "ja": {
+     "canon": "投稿",
+     "forbid": [
+      "\\b[Pp]osts?\\b",
+      "ポスト"
+     ]
+    },
+    "ko_KR": {
+     "canon": "게시물",
+     "forbid": [
+      "포스트",
+      "게시글",
+      "\\b[Pp]osts?\\b"
+     ]
+    },
+    "zh_CN": {
+     "canon": "动态",
+     "forbid": [
+      "帖子",
+      "贴文",
+      "\\b[Pp]osts?\\b"
+     ]
+    }
+   },
+   "exclude": "\\b(?-i:POST)\\b"
+  },
+  "connection": {
+   "match": "\\bconnections?\\b",
+   "locales": {
+    "de_DE": {
+     "canon": "Verbindung",
+     "forbid": [
+      "\\bKontakt\\w*"
+     ]
+    },
+    "es_ES": {
+     "canon": "conexión",
+     "forbid": []
+    },
+    "fr_FR": {
+     "canon": "connexion",
+     "forbid": []
+    },
+    "it_IT": {
+     "canon": "connessione",
+     "forbid": []
+    },
+    "nl_NL": {
+     "canon": "connectie",
+     "forbid": [
+      "\\b[Vv]erbinding\\w*"
+     ]
+    },
+    "pt_BR": {
+     "canon": "conexão",
+     "forbid": []
+    },
+    "ru_RU": {
+     "canon": "подключение",
+     "forbid": [
+      "\\b[Сс]оединени\\w+",
+      "\\b[Сс]вяз(?:ь|и|ей|ям|ями|ях)\\b"
+     ]
+    },
+    "ja": {
+     "canon": "つながり",
+     "forbid": [
+      "コネクション"
+     ]
+    },
+    "ko_KR": {
+     "canon": "연결",
+     "forbid": [
+      "커넥션"
+     ]
+    },
+    "zh_CN": {
+     "canon": "好友",
+     "forbid": [
+      "连接",
+      "人脉"
+     ]
+    }
+   },
+   "exclude": "your connection|connection attempt|connection screen|came from an app|internet connection|network connection|connecting|database connection|connection (?:failed|error|lost|timed)|connect to|connection to|app connection|recognise|without a connection|outbound connections|live connection|could not reach"
+  },
+  "follower": {
+   "match": "\\bfollowers?\\b",
+   "locales": {
+    "de_DE": {
+     "canon": "Follower",
+     "forbid": []
+    },
+    "es_ES": {
+     "canon": "seguidor",
+     "forbid": []
+    },
+    "fr_FR": {
+     "canon": "abonné",
+     "forbid": [
+      "\\b[Ff]ollowers?\\b"
+     ]
+    },
+    "it_IT": {
+     "canon": "follower",
+     "forbid": []
+    },
+    "nl_NL": {
+     "canon": "volger",
+     "forbid": []
+    },
+    "pt_BR": {
+     "canon": "seguidor",
+     "forbid": []
+    },
+    "ru_RU": {
+     "canon": "подписчик",
+     "forbid": []
+    },
+    "ja": {
+     "canon": "フォロワー",
+     "forbid": [
+      "フォロワ(?!ー)"
+     ]
+    },
+    "ko_KR": {
+     "canon": "팔로워",
+     "forbid": [
+      "팔로어"
+     ]
+    },
+    "zh_CN": {
+     "canon": "粉丝",
+     "forbid": [
+      "关注者"
+     ]
+    }
+   }
+  },
+  "moderator": {
+   "match": "\\bmoderators?\\b",
+   "locales": {
+    "de_DE": {
+     "canon": "Moderator",
+     "forbid": []
+    },
+    "es_ES": {
+     "canon": "moderador",
+     "forbid": []
+    },
+    "fr_FR": {
+     "canon": "modérateur",
+     "forbid": []
+    },
+    "it_IT": {
+     "canon": "moderatore",
+     "forbid": []
+    },
+    "nl_NL": {
+     "canon": "moderator",
+     "forbid": []
+    },
+    "pt_BR": {
+     "canon": "moderador",
+     "forbid": []
+    },
+    "ru_RU": {
+     "canon": "модератор",
+     "forbid": []
+    },
+    "ja": {
+     "canon": "モデレーター",
+     "forbid": [
+      "モデレータ(?!ー)"
+     ]
+    },
+    "ko_KR": {
+     "canon": "운영자",
+     "forbid": [
+      "모더레이터"
+     ]
+    },
+    "zh_CN": {
+     "canon": "版主",
+     "forbid": [
+      "审核员"
+     ]
+    }
+   }
+  },
+  "badge": {
+   "match": "\\bbadges?\\b",
+   "locales": {
+    "de_DE": {
+     "canon": "Abzeichen",
+     "forbid": [
+      "\\b[Bb]adges?\\b"
+     ]
+    },
+    "es_ES": {
+     "canon": "insignia",
+     "forbid": [
+      "\\b[Dd]istintivo\\w*",
+      "\\b[Ee]mblema\\w*"
+     ]
+    },
+    "fr_FR": {
+     "canon": "badge",
+     "forbid": []
+    },
+    "it_IT": {
+     "canon": "badge",
+     "forbid": [
+      "\\b[Dd]istintiv\\w+"
+     ]
+    },
+    "nl_NL": {
+     "canon": "badge",
+     "forbid": []
+    },
+    "pt_BR": {
+     "canon": "emblema",
+     "forbid": [
+      "\\b[Dd]istintiv\\w+",
+      "\\b[Ii]ns[ií]gnia\\w*",
+      "\\b[Bb]adges?\\b"
+     ]
+    },
+    "ru_RU": {
+     "canon": "значок",
+     "forbid": [
+      "\\b[Bb]adges?\\b",
+      "\\b[Бб]ейдж\\w*",
+      "\\b[Нн]аград\\w+"
+     ]
+    },
+    "ja": {
+     "canon": "バッジ",
+     "forbid": [
+      "バッヂ"
+     ]
+    },
+    "ko_KR": {
+     "canon": "배지",
+     "forbid": [
+      "뱃지"
+     ]
+    },
+    "zh_CN": {
+     "canon": "徽章",
+     "forbid": [
+      "勋章"
+     ]
+    }
+   }
+  },
+  "ai": {
+   "match": "\\bAI\\b",
+   "locales": {
+    "de_DE": {
+     "canon": "KI",
+     "forbid": [
+      "(?<!\\w)AI(?!\\w)"
+     ]
+    },
+    "es_ES": {
+     "canon": "IA",
+     "forbid": [
+      "(?<!\\w)AI(?!\\w)"
+     ]
+    },
+    "fr_FR": {
+     "canon": "IA",
+     "forbid": [
+      "(?<!\\w)AI(?!\\w)"
+     ]
+    },
+    "it_IT": {
+     "canon": "IA",
+     "forbid": [
+      "(?<!\\w)AI(?!\\w)"
+     ]
+    },
+    "pt_BR": {
+     "canon": "IA",
+     "forbid": [
+      "(?<!\\w)AI(?!\\w)"
+     ]
+    },
+    "ru_RU": {
+     "canon": "ИИ",
+     "forbid": [
+      "(?<!\\w)AI(?!\\w)"
+     ]
+    }
+   }
+  }
+ }
+}

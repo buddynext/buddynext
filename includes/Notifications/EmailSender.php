@@ -357,7 +357,7 @@ class EmailSender {
 		}
 
 		$subject = $this->render( $subject_src, $user_id, $data );
-		$body    = $this->render( $body_src, $user_id, $data );
+		$body    = $this->render( $body_src, $user_id, $data, true );
 
 		// A member-controlled email always carries a way to turn it off. Many default
 		// and owner-edited bodies carry no {{unsubscribe_url}}, so add the link here
@@ -596,6 +596,9 @@ class EmailSender {
 	 * @return bool True when wp_mail() reports success.
 	 */
 	public static function send_with_identity( string $to, string $subject, string $body, array $headers, string $log_type = '' ): bool {
+		// A subject is plain text. Rows saved before 1.3.1 hold "<" as "&lt;" (sanitize_text_field), which would arrive as the code.
+		$subject = str_replace( '&lt;', '<', $subject );
+
 		// Always branded: resolvers fall back to the site name / admin email when
 		// the owner hasn't set a custom identity, so no BuddyNext email ever sends
 		// as the bare WordPress default.
@@ -899,6 +902,20 @@ class EmailSender {
 	}
 
 	/**
+	 * An email subject as typed: one line of plain text, "<" and ">" kept.
+	 *
+	 * The one cleaner for every subject a person writes (templates, campaigns, drip steps).
+	 * sanitize_text_field() turns "I <3 BN" into "I &lt;3 BN", which then arrives as the code.
+	 * A subject is a mail header, never HTML, so nothing is escaped here.
+	 *
+	 * @param mixed $subject Submitted subject.
+	 * @return string
+	 */
+	public static function clean_subject( $subject ): string {
+		return trim( (string) preg_replace( '/\s+/u', ' ', buddynext_clean_member_text( (string) $subject ) ) );
+	}
+
+	/**
 	 * Render a template string with placeholder replacement.
 	 *
 	 * Replaces standard placeholders {{site_name}}, {{site_url}},
@@ -908,9 +925,10 @@ class EmailSender {
 	 * @param string $template Raw template string containing placeholders.
 	 * @param int    $user_id  Recipient user ID for personalised tokens.
 	 * @param array  $data     Notification data — keys become additional placeholders.
+	 * @param bool   $html     True for the HTML body (member text is escaped); false for subject and preheader.
 	 * @return string Rendered string with placeholders replaced.
 	 */
-	private function render( string $template, int $user_id, array $data ): string {
+	private function render( string $template, int $user_id, array $data, bool $html = false ): string {
 		$notification_type = (string) ( $data['type'] ?? '' );
 
 		$actor_id   = isset( $data['sender_id'] ) ? (int) $data['sender_id'] : 0;
@@ -948,7 +966,8 @@ class EmailSender {
 			'{{first_name}}'           => '' !== $first_name ? $first_name : $display_name,
 			'{{user_email}}'           => $recipient ? (string) $recipient->user_email : '',
 			'{{actor_name}}'           => $actor_name,
-			'{{notification_message}}' => (string) ( $data['message'] ?? '' ),
+			// The message can quote a member's words; in the HTML body it is escaped once here.
+			'{{notification_message}}' => $html ? esc_html( (string) ( $data['message'] ?? '' ) ) : (string) ( $data['message'] ?? '' ),
 			'{{unsubscribe_url}}'      => $this->unsubscribe_url( $user_id, $notification_type ),
 			'{{current_year}}'         => gmdate( 'Y' ),
 			'{{recipient_name}}'       => $display_name,
@@ -966,6 +985,26 @@ class EmailSender {
 		foreach ( $data as $key => $value ) {
 			if ( is_scalar( $value ) ) {
 				$tokens[ '{{' . $key . '}}' ] = (string) $value;
+			}
+		}
+
+		// Tokens are text. In the HTML body each is escaped once here (links as URLs); the
+		// message was escaped above. The plain-text subject keeps them as they are.
+		if ( $html ) {
+			foreach ( $tokens as $token => $value ) {
+				if ( '{{notification_message}}' === $token ) {
+					continue;
+				}
+				$tokens[ $token ] = str_ends_with( $token, '_url}}' ) ? esc_url( $value ) : esc_html( $value );
+			}
+		}
+
+		// An empty value takes the space after its token with it, so "Your {{tier_name}}
+		// membership" reads "Your membership" when the plan is unknown, in owner-edited
+		// templates too, never a doubled word or space.
+		foreach ( $tokens as $token => $value ) {
+			if ( '' === $value ) {
+				$template = str_replace( $token . ' ', '', $template );
 			}
 		}
 
@@ -1090,7 +1129,8 @@ class EmailSender {
 	}
 
 	/**
-	 * Return the display name for a user, falling back to login.
+	 * Return the display name for a user, falling back to their handle (never
+	 * the login: it is a credential, and often an email address).
 	 *
 	 * @param int $user_id User ID.
 	 * @return string Display name.
@@ -1100,6 +1140,6 @@ class EmailSender {
 		if ( false === $user ) {
 			return '';
 		}
-		return '' !== $user->display_name ? $user->display_name : $user->user_login;
+		return '' !== $user->display_name ? $user->display_name : $user->user_nicename;
 	}
 }

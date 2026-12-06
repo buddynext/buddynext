@@ -33,7 +33,7 @@ See [Gated Spaces](../pro/02-gated-spaces.md).
 **Likely causes and fixes:**
 
 - **Check which plan they're actually on.** BuddyNext treats a member as being on their most recent *active* subscription. If their plan expired, was cancelled, or was revoked, they've fallen back to the default/free plan - check **Monetization > Subscriptions**, filter by that member or plan, and confirm status is Active.
-- **Check the space is linked to that specific plan**, or that their plan carries the **Gated Space Access** (all-access) perk. A plan not listed against the space, and without the all-access perk, does not open it.
+- **Check the space is linked to that specific plan**, or that their plan carries the **All gated spaces** perk. A plan not listed against the space, and without the all-access perk, does not open it.
 - **They're mid-way through changing plans.** A plan change moves them onto the new plan immediately in most cases; a few situations (a free trial, a lifetime grant, mismatched currencies) refuse the switch instead - see [Membership Plans](../pro/01-membership-plans.md).
 
 ## An invite link says "no longer valid" or won't let someone in
@@ -65,7 +65,7 @@ See [Invite people with a link](../spaces/11-invite-with-a-link.md).
 
 - **It's Private or Secret and the viewer isn't a member.** Featuring a private or secret space never overrides its privacy - it only ever shows to people who could already see it.
 - **The onboarding "Spaces" step only shows Open featured spaces**, since that step is a one-click join flow - a featured Private or Secret space intentionally does not appear there.
-- **You've already featured 6 spaces.** BuddyNext caps featuring at 6; unfeature one first to add another.
+- **You've already featured 6 spaces.** BuddyNext caps featuring at 6 by default; unfeature one first to add another.
 - **The space was archived or deleted.** Archived or deleted spaces drop out of every featured list automatically.
 
 See [Feature Spaces for New Members](../spaces/12-featured-spaces.md).

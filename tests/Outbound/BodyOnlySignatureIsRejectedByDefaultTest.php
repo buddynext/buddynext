@@ -110,7 +110,6 @@ class BodyOnlySignatureIsRejectedByDefaultTest extends WP_UnitTestCase {
 	 */
 	private function verify( WP_REST_Request $request ) {
 		$method = new \ReflectionMethod( AccessWebhookController::class, 'verify_signature' );
-		$method->setAccessible( true );
 
 		return $method->invoke( new AccessWebhookController(), $request );
 	}

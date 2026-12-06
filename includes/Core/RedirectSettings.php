@@ -235,6 +235,17 @@ class RedirectSettings {
 	}
 
 	/**
+	 * Whether a member keeps the page they asked for after logging in, generic or
+	 * not: site administrators, who may want wp-admin or any page.
+	 *
+	 * @param int $user_id Member signing in.
+	 * @return bool
+	 */
+	public static function keeps_own_destination( int $user_id ): bool {
+		return user_can( $user_id, 'manage_options' );
+	}
+
+	/**
 	 * `login_redirect` filter callback — keep community members on the front end.
 	 *
 	 * Covers login paths that don't run through the BuddyNext auth hub
@@ -256,13 +267,14 @@ class RedirectSettings {
 		}
 
 		// Admins keep their intended destination (they may want wp-admin).
-		if ( user_can( $user, 'manage_options' ) ) {
+		if ( self::keeps_own_destination( (int) $user->ID ) ) {
 			return (string) $redirect_to;
 		}
 
-		// Honour an explicit front-end request; only override the admin bounce.
+		// Honour a specific front-end request; a generic one (home, a main hub) and the
+		// admin bounce give way to the After login setting.
 		$requested = (string) $requested_redirect_to;
-		if ( '' !== $requested && false === strpos( $requested, '/wp-admin' ) ) {
+		if ( '' !== $requested && false === strpos( $requested, '/wp-admin' ) && ! \BuddyNext\Core\PageRouter::is_generic_destination( $requested ) ) {
 			return (string) $redirect_to;
 		}
 

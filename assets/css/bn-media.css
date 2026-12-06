@@ -12,7 +12,7 @@
    lightbox still pages through every item. */
 .bn-post-card__media-grid {
 	display: grid;
-	gap: 2px;
+	gap: var( --bn-s1, 4px );
 	margin: var( --bn-s3, 12px ) 0 0;
 	border-radius: var( --bn-r-md, 10px );
 	overflow: hidden;
@@ -100,7 +100,7 @@
 	background: oklch( 22% 0.01 var( --bn-hue, 264 ) );
 }
 
-/* Video play overlay */
+/* Video play overlay: a 44px dark circle centred on the tile, the length in the corner. The tile opens the lightbox. */
 .bn-media-tile__play {
 	position: absolute;
 	inset: 0;
@@ -108,29 +108,51 @@
 	align-items: center;
 	justify-content: center;
 	color: oklch( 100% 0 0 );
-	background: oklch( 0% 0 0 / 0.18 );
 	pointer-events: none;
 }
-.bn-media-tile__play-icon { width: 2.75rem; height: 2.75rem; filter: drop-shadow( 0 1px 3px oklch( 0% 0 0 / 0.5 ) ); }
+.bn-media-tile__play-icon {
+	inline-size: 44px;
+	block-size: 44px;
+	padding: 12px;
+	box-sizing: border-box;
+	border-radius: var( --bn-r-full );
+	background: oklch( 0% 0 0 / 0.65 );
+	fill: currentcolor;
+}
+[dir="rtl"] .bn-media-tile__play-icon { transform: scaleX( -1 ); }
+.bn-media-tile > .bn-media-card__length { pointer-events: none; }
 
-/* Audio tile — a themed, dark-aware square card (icon + title + native player),
- * not a raw player floating in an empty cell. */
+/* Audio tile (profile and Space Media): a tinted square. A 44px play button, the title clamped and the length;
+ * play happens in the tile (card-player.js) with a thin progress line, the title and the rest of the tile open the
+ * lightbox. */
 .bn-media-tile--audio {
 	display: flex;
 	flex-direction: column;
 	gap: var( --bn-s2, 8px );
 	align-items: center;
 	justify-content: center;
-	padding: var( --bn-s3, 12px );
-	background: var( --bn-sunken, oklch( 97% 0.004 0 ) );
-	cursor: default;
+	padding: var( --bn-s3, 12px ) var( --bn-s3, 12px ) var( --bn-s4, 16px );
+	background: var( --bn-media-bg, var( --bn-sunken, oklch( 97% 0.004 0 ) ) );
+	cursor: pointer;
 }
-.bn-media-tile--audio .bn-media-tile__audio-icon { color: var( --bn-ink-3, oklch( 58% 0.008 0 ) ); }
-.bn-media-tile--audio .bn-media-tile__audio-icon svg { width: 2rem; height: 2rem; }
-/* The music icon doubles as the "open details" button (opens the lightbox — the
-   same manage/privacy surface image and video tiles use). Reset the native button
-   chrome so it still reads as the icon; it is the only clickable-to-open affordance
-   because the <audio controls> below it owns its own clicks (playback). */
+.bn-media-tile--audio .bn-media-card__play { flex: none; }
+.bn-media-tile--audio .bn-media-card__media { display: none; }
+.bn-media-tile--audio .bn-media-card__time { color: var( --bn-ink-2 ); font-size: 12px; font-variant-numeric: tabular-nums; }
+.bn-media-tile__line {
+	position: absolute;
+	inset-inline: 0;
+	inset-block-end: 0;
+	block-size: 3px;
+	background: color-mix( in oklab, var( --bn-ink ) 12%, transparent );
+}
+.bn-media-tile__line::after {
+	content: "";
+	display: block;
+	block-size: 100%;
+	inline-size: var( --bn-progress, 0% );
+	background: var( --bn-accent-solid );
+}
+/* The title opens the lightbox (the same manage/privacy surface image and video tiles use). */
 .bn-media-tile__audio-open {
 	appearance: none;
 	padding: 0;
@@ -138,11 +160,11 @@
 	background: none;
 	cursor: pointer;
 	color: inherit;
-	line-height: 0;
-	border-radius: var(--bn-r-sm);
+	font: inherit;
+	border-radius: var( --bn-r-sm );
 }
 .bn-media-tile__audio-open:focus-visible {
-	outline: 2px solid var( --bn-accent, currentColor );
+	outline: 2px solid var( --bn-focus, currentColor );
 	outline-offset: 3px;
 }
 /* Audio on the lightbox stage: no image to fill the frame, so center a
@@ -154,83 +176,69 @@ audio.bn-lightbox__media {
 	height: 54px;
 }
 .bn-media-tile__audio-title {
-	max-width: 100%;
+	display: -webkit-box;
+	-webkit-line-clamp: 2;
+	line-clamp: 2;
+	-webkit-box-orient: vertical;
+	max-inline-size: 100%;
+	overflow: hidden;
+	overflow-wrap: anywhere;
 	font-size: var( --bn-text-sm, 0.875rem );
 	font-weight: 600;
+	line-height: 1.3;
 	color: var( --bn-ink-2, oklch( 40% 0.01 0 ) );
 	text-align: center;
-	overflow: hidden;
-	text-overflow: ellipsis;
-	white-space: nowrap;
 }
-.bn-media-tile__audio-player { width: 100%; max-width: 280px; }
 
-/*
- * Single-audio post — a compact, premium audio card instead of a raw player in a
- * tall empty square. A two-row grid: an accent-tinted album-art square (music
- * icon) spans both rows on the left; the title sits on row 1 and the player on
- * row 2 to its right. Content-height (no forced aspect) so the card is ~as tall as
- * its contents, and full feed width so it reads as part of the post. Collage cells
- * (audio mixed with photos/videos) keep the centered column above.
- */
-.bn-media-tile__audio-body { display: contents; }
-.bn-post-card__media-grid--1 .bn-media-tile--audio {
-	flex-direction: row;
+/* "Pending review" on a tile MediaVerse holds for review. Only its owner and
+ * moderators are ever shown the item. Text and icon, never colour alone; surface
+ * and ink tokens, so it follows light and dark. Bottom corner, clear of the
+ * owner's remove button at the top; the audio tile keeps its player at the
+ * bottom, so there it sits at the top. */
+.bn-media-tile__held {
+	position: absolute;
+	inset-block-end: var( --bn-s2 );
+	inset-inline-start: var( --bn-s2 );
+	z-index: 1;
+	display: inline-flex;
 	align-items: center;
-	justify-content: flex-start;
-	gap: var( --bn-s4, 16px );
-	height: auto;
-	min-height: 0;
-	padding: var( --bn-s4, 16px );
+	gap: var( --bn-s1 );
+	max-width: calc( 100% - var( --bn-s4 ) );
+	padding: var( --bn-s1 ) var( --bn-s2 );
+	border: 1px solid var( --bn-line-control );
+	border-radius: var( --bn-r-full );
+	background: var( --bn-surface );
+	box-shadow: var( --bn-shadow-sm );
+	color: var( --bn-ink );
+	font-family: var( --bn-font-ui );
+	font-size: var( --bn-text-xs );
+	font-weight: var( --bn-fw-semibold );
+	line-height: var( --bn-leading-tight );
+	white-space: nowrap;
+	pointer-events: none;
 }
-.bn-post-card__media-grid--1 .bn-media-tile--audio .bn-media-tile__audio-icon {
-	flex: 0 0 auto;
-	display: grid;
-	place-items: center;
-	width: 3.5rem;
-	height: 3.5rem;
-	border-radius: var( --bn-r-md, 10px );
-	background: var( --bn-accent-50, oklch( 95% 0.03 var( --bn-hue, 250 ) ) );
-	color: var( --bn-accent, oklch( 62% 0.18 var( --bn-hue, 250 ) ) );
+.bn-media-tile__held-icon-wrap { display: inline-flex; flex: none; }
+.bn-media-tile__held-icon { width: 1em; height: 1em; }
+.bn-media-tile__held-text { overflow: hidden; text-overflow: ellipsis; }
+.bn-media-tile--audio .bn-media-tile__held {
+	inset-block: var( --bn-s2 ) auto;
 }
-.bn-post-card__media-grid--1 .bn-media-tile--audio .bn-media-tile__audio-icon svg { width: 1.75rem; height: 1.75rem; }
-/* Title + player are a single centred column beside the art (display:contents on
- * the body lets them flex-align as if direct children, so the group centres against
- * the art box regardless of its height — no row-span misalignment). */
-.bn-post-card__media-grid--1 .bn-media-tile__audio-body {
-	display: flex;
-	flex-direction: column;
-	justify-content: center;
-	gap: var( --bn-s2, 8px );
-	flex: 1 1 auto;
-	min-width: 0;
+/* The lightbox stage shows the same label, top corner, clear of the player controls. */
+.bn-media-tile__held.bn-lightbox__held {
+	inset-block: var( --bn-s3 ) auto;
+	inset-inline-start: var( --bn-s3 );
 }
-.bn-post-card__media-grid--1 .bn-media-tile__audio-title {
-	max-width: 100%;
-	text-align: start;
-	font-size: var( --bn-text-base, 0.9375rem );
-	color: var( --bn-ink, oklch( 22% 0.01 0 ) );
-}
-.bn-post-card__media-grid--1 .bn-media-tile__audio-player {
-	width: 100%;
-	max-width: 420px;
-}
-@media ( max-width: 480px ) {
-	.bn-post-card__media-grid--1 .bn-media-tile--audio {
-		gap: var( --bn-s3, 12px );
-		padding: var( --bn-s3, 12px );
+@media ( max-width: 640px ) {
+	.bn-media-tile__held {
+		inset-block-end: var( --bn-s1 );
+		inset-inline-start: var( --bn-s1 );
+		max-width: calc( 100% - var( --bn-s2 ) );
+		font-size: var( --bn-text-2xs );
 	}
-	.bn-post-card__media-grid--1 .bn-media-tile--audio .bn-media-tile__audio-icon {
-		width: 3rem;
-		height: 3rem;
-	}
-	.bn-post-card__media-grid--1 .bn-media-tile__audio-player { max-width: none; }
 }
+
 /* Theme the native audio control to the active scheme so it doesn't render a
  * light pill on the dark card (and vice-versa). */
-[data-bn-theme="dark"] .bn-media-tile__audio-player,
-[data-theme="dark"] .bn-media-tile__audio-player,
-[data-bx-mode="dark"] .bn-media-tile__audio-player,
 [data-bn-theme="dark"] .bn-lightbox__media,
 [data-theme="dark"] .bn-lightbox__media,
 [data-bx-mode="dark"] .bn-lightbox__media {
@@ -377,6 +385,7 @@ body.bn-lightbox-open { overflow: hidden; }
 .bn-lightbox__author { display: flex; align-items: center; gap: var( --bn-s2, 8px ); min-width: 0; }
 .bn-lightbox__author-avatar { width: 36px; height: 36px; border-radius: 999px; object-fit: cover; }
 .bn-lightbox__author-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bn-lightbox__author-link { display: flex; align-items: center; gap: var( --bn-s2, 8px ); min-inline-size: 0; color: inherit; text-decoration: none; }
 .bn-lightbox__close {
 	flex-shrink: 0;
 	display: inline-flex;
@@ -420,7 +429,7 @@ body.bn-lightbox-open { overflow: hidden; }
    dark (a fixed light --bn-accent-100 became a bright blob on the dark panel). */
 .bn-lightbox__reaction.is-active {
 	border-color: var( --bn-accent, oklch( 58% 0.13 264 ) );
-	background: color-mix( in oklch, var( --bn-accent, oklch( 58% 0.13 264 ) ) 16%, transparent );
+	background: color-mix(in oklab, var( --bn-accent, oklch( 58% 0.13 264 ) ) 16%, transparent );
 }
 .bn-lightbox__reaction-emoji { width: 20px; height: 20px; display: block; max-width: none; flex-shrink: 0; }
 .bn-lightbox__reaction-count { font-size: var( --bn-text-xs, 0.75rem ); font-weight: 600; color: var( --bn-ink-2, oklch( 40% 0.01 0 ) ); }
@@ -869,3 +878,162 @@ textarea.bn-lightbox__field-input { min-block-size: 72px; }
 	.bn-lightbox--dm .bn-lightbox__media { max-height: 100vh; }
 }
 
+
+/* Playable feed card: a video or audio upload plays in place (card-player.js). The box, kicker and title
+   come from the shared bridge card; this is only the player. Controls sit above the title link that
+   stretches over the box. */
+.bn-media-card__media { display: block; }
+.bn-media-card__bar > audio { display: none; }
+
+.bn-media-card__play {
+	position: relative;
+	z-index: 1;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	inline-size: 48px;
+	block-size: 48px;
+	border-radius: var( --bn-r-full );
+	background: var( --bn-accent-solid );
+	color: var( --bn-accent-fg );
+	text-decoration: none;
+}
+.bn-media-card__play:hover { filter: brightness( 1.08 ); }
+.bn-media-card__play:focus-visible { outline: 2px solid var( --bn-focus ); outline-offset: 2px; }
+.bn-media-card__icon { inline-size: 20px; block-size: 20px; fill: currentcolor; }
+.bn-media-card__icon--pause { display: none; }
+[data-bn-media-card].is-playing .bn-media-card__icon--play { display: none; }
+[data-bn-media-card].is-playing .bn-media-card__icon--pause { display: block; }
+
+/* Audio: the play button in the shared picture slot, then a progress bar and the time. */
+.bn-media-card--audio,
+.bn-media-card--row {
+	display: grid;
+	grid-template-columns: var( --bn-feed-pic ) minmax( 0, 1fr );
+	column-gap: var( --bn-s3 );
+	align-items: center;
+}
+.bn-media-card__slot {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	inline-size: var( --bn-feed-pic );
+	block-size: var( --bn-feed-pic );
+	border-radius: var( --bn-feed-pic-radius );
+	background: var( --bn-media-bg );
+}
+.bn-media-card--audio > .bn-post-card__bridge-content,
+.bn-media-card--row > .bn-post-card__bridge-content { min-inline-size: 0; }
+.bn-media-card__bar {
+	display: flex;
+	align-items: center;
+	gap: var( --bn-s3 );
+	min-block-size: 40px;
+}
+.bn-media-card__seek {
+	position: relative;
+	z-index: 1;
+	flex: 1;
+	min-inline-size: 0;
+	block-size: 24px;
+	margin: 0;
+	background: none;
+	accent-color: var( --bn-accent-solid );
+	cursor: pointer;
+}
+.bn-media-card__seek:disabled { cursor: default; opacity: 0.55; }
+.bn-media-card__time {
+	color: var( --bn-ink-2 );
+	font-size: 12px;
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+
+/* Video: a 16:9 picture, at most 360px high, play button over it, length in the corner. No poster is a dark frame. */
+.bn-media-card--video { display: flex; flex-direction: column; gap: 0; padding: 0; overflow: hidden; align-items: stretch; }
+.bn-media-card__stage {
+	position: relative;
+	z-index: 1;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	inline-size: 100%;
+	aspect-ratio: 16 / 9;
+	max-block-size: 360px;
+	background: oklch( 0% 0 0 );
+}
+.bn-media-card__stage .bn-media-card__media {
+	position: absolute;
+	inset: 0;
+	inline-size: 100%;
+	block-size: 100%;
+	object-fit: contain;
+	background: oklch( 0% 0 0 );
+}
+.bn-media-card__stage .bn-media-card__play {
+	inline-size: 64px;
+	block-size: 64px;
+	background: oklch( 0% 0 0 / 0.65 );
+	color: oklch( 100% 0 0 );
+}
+.bn-media-card__stage .bn-media-card__icon { inline-size: 26px; block-size: 26px; }
+.bn-media-card__length {
+	line-height: 1.4;
+	position: absolute;
+	inset-inline-end: var( --bn-s2 );
+	inset-block-end: var( --bn-s2 );
+	padding: 3px var( --bn-s2 );
+	border-radius: 6px;
+	background: oklch( 0% 0 0 / 0.75 );
+	color: oklch( 100% 0 0 );
+	font-size: 12px;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+}
+.bn-media-card.is-started .bn-media-card__play,
+.bn-media-card.is-started .bn-media-card__length { display: none; }
+.bn-media-card__info { display: flex; flex-direction: column; gap: var( --bn-s1 ); padding: var( --bn-feed-block-pad ); }
+
+/* A video with no picture of its own is a row like audio; its 16:9 stage opens above the row on play. */
+.bn-media-card--video.bn-media-card--row {
+	display: grid;
+	grid-template-columns: var( --bn-feed-pic ) minmax( 0, 1fr );
+	column-gap: var( --bn-s3 );
+	align-items: center;
+	padding: var( --bn-feed-block-pad );
+	overflow: visible;
+}
+.bn-media-card--row > .bn-media-card__stage { display: none; grid-column: 1 / -1; margin-block-end: var( --bn-s3 ); border-radius: var( --bn-feed-pic-radius ); overflow: hidden; }
+.bn-media-card--row.is-started > .bn-media-card__stage { display: flex; }
+/* Once the stage is open its native controls play and pause, so the row drops its own button and picture slot and
+   keeps only the kicker, title and length: one set of controls. */
+.bn-media-card--video.bn-media-card--row.is-started { grid-template-columns: minmax( 0, 1fr ); }
+.bn-media-card--row.is-started > .bn-media-card__slot { display: none; }
+.bn-media-card--row .bn-media-card__time { display: block; margin-block-start: var( --bn-s1 ); }
+
+@media ( max-width: 640px ) {
+	.bn-media-card--audio { grid-template-columns: var( --bn-feed-pic ) minmax( 0, 1fr ); }
+	.bn-media-card__play { inline-size: 44px; block-size: 44px; }
+	.bn-media-card__stage .bn-media-card__play { inline-size: 56px; block-size: 56px; }
+}
+/* The play control is a flipped triangle in RTL so it points the way the clip runs. */
+[dir="rtl"] .bn-media-card__icon--play { transform: scaleX( -1 ); }
+
+/* Audio in a chat bubble: a 36px play button, a progress bar and the time, playing in place. */
+.bn-dm-audio {
+	display: flex;
+	align-items: center;
+	gap: var( --bn-s2 );
+	inline-size: 260px;
+	max-inline-size: 100%;
+	padding: var( --bn-s2 ) var( --bn-s3 );
+	border: 1px solid var( --bn-line );
+	border-radius: var( --bn-r-lg );
+	background: var( --bn-sunken );
+}
+.bn-dm-audio .bn-media-card__play { flex: none; inline-size: 36px; block-size: 36px; }
+.bn-dm-audio .bn-media-card__icon { inline-size: 16px; block-size: 16px; }
+.bn-dm-audio .bn-media-card__media { display: none; }
+.bn-dm-audio .bn-media-card__seek { z-index: auto; }
+.bn-media-card.is-failed .bn-media-card__time,
+[data-bn-media-card].is-failed .bn-media-card__time { color: var( --bn-danger-text, var( --bn-ink-2 ) ); font-weight: 600; }

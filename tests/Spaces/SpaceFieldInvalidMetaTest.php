@@ -76,7 +76,6 @@ class SpaceFieldInvalidMetaTest extends WP_UnitTestCase {
 		// The v61 step directly: maybe_upgrade() runs dbDelta, whose DDL commits
 		// the test transaction and leaks rows into other tests.
 		$purge = new \ReflectionMethod( Installer::class, 'purge_error_space_meta' );
-		$purge->setAccessible( true );
 		$purge->invoke( null, $wpdb->prefix );
 
 		$this->assertSame( '', get_metadata( 'bn_space', $this->space, 'brand_color', true ) );

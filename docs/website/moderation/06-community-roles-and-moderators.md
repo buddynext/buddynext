@@ -23,6 +23,7 @@ Each role can do everything the role below it can, plus more. The table lists th
 | Issue strikes and warnings | No | Yes | Yes |
 | Review reports from every space in Community Admin | No | Yes | Yes |
 | Suspend a member for a set number of days | No | Yes | Yes |
+| Lift a suspension, and ban or unban a member in any space, from Community Admin > Members | No | Yes | Yes |
 | See posts from suspended and shadow-banned members, to review them | No | Yes | Yes |
 | Suspend a member with no end date | No | No | Yes |
 | Decide appeals | No | No | Yes |
@@ -32,7 +33,7 @@ Each role can do everything the role below it can, plus more. The table lists th
 
 Above all three sits the **site administrator** - the WordPress admin who installed BuddyNext. The site administrator can do everything an admin can, and two things no one else can: grant the top **admin** role to someone, and change what each role is allowed to do (see [Settings, below](#tune-what-each-role-can-do)).
 
-Inside a space, membership (approving join requests, banning and removing members) is run by that space's own owner and moderators. A community moderator handles reports from every space but does not run a space they are not part of, the same way they do not see inside a private or secret space. WordPress site administrators can do both everywhere.
+Inside a space, membership (approving join requests and removing members) is run by that space's own owner and moderators. A community moderator handles reports from every space but does not run a space they are not part of, the same way they do not see inside a private or secret space. The one exception is a ban: from **Community Admin > Members**, a community moderator or admin can ban a member from any space they belong to, and lift a space ban, but never the space's owner and never someone at or above their own role. Every ban and unban is written to the moderation log. WordPress site administrators can do all of this everywhere.
 
 > These are the defaults. If you have adjusted the **Roles & Capabilities** settings, your community's abilities may differ from the table above.
 
@@ -42,7 +43,7 @@ There are two places to change a member's community role. Both write the same ro
 
 **From the front end** - open the **Community Admin** panel (the **Community Admin** tab at the end of the front-end **Settings** tabs, visible to moderators and admins), go to **Members**, and pick a new role from the dropdown next to the person. The change saves immediately.
 
-**From the WordPress admin** - go to **BuddyNext > Members > Directory**, open the member to edit them, and set their role in the **Community role** section (Member, Moderator or Admin). Save the profile. The directory table also shows each member's community role in a **Community role** column.
+**From the WordPress admin** - go to **BuddyNext > People > Members directory**, open the member to edit them, and set their role in the **Community role** section (Member, Moderator or Admin). Save the profile. The directory table also shows each member's community role in a **Community role** column.
 
 A few rules keep this safe:
 
@@ -52,7 +53,7 @@ A few rules keep this safe:
 
 ## Tune what each role can do
 
-The table above is the starting point, not a fixed rule. Open **Members > Roles & Capabilities** to change the minimum role each ability needs - for example, letting members create spaces, or requiring admin to pin a post. Every ability in the community reads from this one place, so a change here applies everywhere at once.
+The table above is the starting point, not a fixed rule. Open **People > Roles & Capabilities** to change the minimum role each ability needs - for example, letting members create spaces, or requiring admin to pin a post. Every ability in the community reads from this one place, so a change here applies everywhere at once.
 
 For the full list of abilities and how to override them in code, see [Roles and Capabilities](../developer-guide/39-roles-and-capabilities.md) in the developer guide.
 

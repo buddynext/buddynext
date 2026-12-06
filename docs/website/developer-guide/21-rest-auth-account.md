@@ -101,7 +101,7 @@ curl -X POST https://example.com/wp-json/buddynext/v1/auth/login \
   }'
 ```
 
-Parameters: `user` (required, email or username), `password` (required), `remember` (optional boolean, default `false`). When the account has 2FA enabled, complete the challenge:
+Parameters: `user` (required, email or username), `password` (required), `remember` (optional boolean, default `false`), `redirect_to` (optional URL, a declared argument on login, 2FA and register; only a same-site address is followed, and a generic page gives way to the After login setting). When the account has 2FA enabled, complete the challenge:
 
 ```bash
 curl -X POST https://example.com/wp-json/buddynext/v1/auth/2fa \
@@ -147,6 +147,16 @@ curl -X POST https://example.com/wp-json/buddynext/v1/auth/change-password \
   }
 }
 ```
+
+### Where login and sign-up send the member (`redirect_to`)
+
+`POST /auth/login`, `POST /auth/2fa` and `POST /auth/register` answer with a `redirect_to` the client should open next. One rule picks it, on the login page, in the app and for a signed-in member who opens a Log in link:
+
+- A specific page wins: a Space, a post, a profile, any page the member was heading to. The value must be on your own site (`wp_validate_redirect()`); an off-site or malformed value is dropped and the owner's **After login** setting is used.
+- A generic return (the home page, or the activity, people, spaces, notifications or messages hub) gives way to the **After login** setting. Administrators keep the page they asked for.
+- `PageRouter::login_url()` and `signup_url()` build every Log in and Sign up link (theme headers, emails, the private-community gate, `wp_login_url()`). They unwrap a destination that is itself a login, sign-up, reset or `wp-login.php` URL, so `redirect_to` never nests inside `redirect_to`. The connect-app and verify screens stay real destinations.
+- A member who has not finished onboarding is sent to the wizard; the page they came to reach is remembered and handed back once when they finish or skip it. A pending Space invite still comes first.
+- One-shot arguments never make a return page specific. The notice, status, error and token flags BuddyNext adds to a URL (`bn_signed_in`, `bn_notice`, `bn_error`, `bn_verified`, `bn_invite` and the others in `PageRouter::ONE_SHOT_ARGS`), tracking keys (`utm_*`, `fbclid`, `gclid`, `msclkid`, `ref`) and WordPress's own one-shot keys are stripped before a remembered page is judged generic or specific. A deep link to a Space or post still wins.
 
 ## Notes
 

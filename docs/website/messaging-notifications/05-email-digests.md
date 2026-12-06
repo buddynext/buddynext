@@ -30,7 +30,7 @@ A member who has turned community email off entirely can turn it back on from th
 
 ## Setting it up (for owners)
 
-You control the site-wide digest switch under **BuddyNext > Notifications > Notifications**, in the **Email digest** section. The two digest emails themselves (their subject, preview, and body) are editable under BuddyNext > Notifications > Email Templates, the same way as every other email - see Transactional Email System.
+You control the site-wide digest switch under **BuddyNext > Messaging > Notifications**, in the **Email digest** section. The two digest emails themselves (their subject, preview, and body) are editable under BuddyNext > Notifications > Email Templates, the same way as every other email - see Transactional Email System.
 
 | Setting | What it does | Default |
 |---|---|---|

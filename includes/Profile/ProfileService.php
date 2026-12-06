@@ -87,7 +87,7 @@ class ProfileService {
 		// invalidate, and so tests see each state they set.
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$rows = $wpdb->get_col(
-			"SELECT field_key FROM {$wpdb->prefix}bn_profile_fields WHERE show_in_header = 1 ORDER BY sort_order ASC, id ASC"
+			"SELECT field_key FROM {$wpdb->prefix}bn_profile_fields WHERE show_in_header = 1 AND is_active = 1 ORDER BY sort_order ASC, id ASC"
 		);
 		$keys = array_values( array_map( 'strval', (array) $rows ) );
 
@@ -168,9 +168,15 @@ class ProfileService {
 	 *   ...
 	 * ]
 	 *
+	 * Fields an owner turned Off (is_active = 0) are left out, because every
+	 * member-facing caller must behave as if they do not exist. Only the screens
+	 * that manage definitions pass $include_inactive, so an owner can turn a field
+	 * back On.
+	 *
+	 * @param bool $include_inactive Include fields the owner turned Off.
 	 * @return array[]
 	 */
-	public function get_fields(): array {
+	public function get_fields( bool $include_inactive = false ): array {
 		$cached = wp_cache_get( 'all_fields', self::CACHE_GROUP );
 
 		if ( false !== $cached ) {
@@ -193,7 +199,7 @@ class ProfileService {
 			// filter_fields()'s own docblock already stated this contract - "Runs on
 			// every call ... so a plugin loading/unloading is reflected immediately" -
 			// and only this branch disagreed with it.
-			return $this->filter_fields( (array) $cached );
+			return $this->active_only( $this->filter_fields( (array) $cached ), $include_inactive );
 		}
 
 		global $wpdb;
@@ -223,6 +229,7 @@ class ProfileService {
 				f.show_on_register,
 				f.show_in_header,
 				f.is_system    AS field_is_system,
+				f.is_active    AS field_is_active,
 				f.visibility   AS field_visibility,
 				f.sort_order   AS field_sort_order
 			FROM {$wpdb->prefix}bn_profile_groups g
@@ -232,7 +239,9 @@ class ProfileService {
 		);
 
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		$groups = array();
+		// A failed read (a request racing a schema upgrade) is never cached: the next request reads again.
+		$read_failed = null === $rows || '' !== $wpdb->last_error;
+		$groups      = array();
 
 		foreach ( (array) $rows as $row ) {
 			$gid = (int) $row['group_id'];
@@ -268,6 +277,7 @@ class ProfileService {
 					'show_on_register' => (bool) ( $row['show_on_register'] ?? false ),
 					'show_in_header'   => (bool) ( $row['show_in_header'] ?? false ),
 					'is_system'        => (bool) ( $row['field_is_system'] ?? false ),
+					'is_active'        => (bool) ( $row['field_is_active'] ?? true ),
 					'visibility'       => $row['field_visibility'] ?? 'public',
 					'sort_order'       => (int) $row['field_sort_order'],
 				);
@@ -276,9 +286,74 @@ class ProfileService {
 
 		$result = array_values( $groups );
 
-		wp_cache_set( 'all_fields', $result, self::CACHE_GROUP, self::CACHE_TTL );
+		if ( ! $read_failed ) {
+			wp_cache_set( 'all_fields', $result, self::CACHE_GROUP, self::CACHE_TTL );
+		}
 
-		return $this->filter_fields( $result );
+		return $this->active_only( $this->filter_fields( $result ), $include_inactive );
+	}
+
+	/**
+	 * Drop the fields an owner turned Off from a group tree.
+	 *
+	 * @param array<int, array<string, mixed>> $groups           Normalized group tree.
+	 * @param bool                             $include_inactive Keep Off fields.
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function active_only( array $groups, bool $include_inactive ): array {
+		if ( $include_inactive ) {
+			return $groups;
+		}
+		$hidden = array_flip( $this->hidden_field_ids() );
+		foreach ( $groups as $gi => $group ) {
+			$groups[ $gi ]['fields'] = array_values(
+				array_filter(
+					(array) ( $group['fields'] ?? array() ),
+					static fn( array $f ): bool => ! empty( $f['is_active'] ) && ! isset( $hidden[ (int) ( $f['id'] ?? 0 ) ] )
+				)
+			);
+		}
+		return $groups;
+	}
+
+	/**
+	 * Fields that are On but hidden from every member for a definition-level reason
+	 * an add-on owns (Pro: a conditional field whose controlling field is Off).
+	 * Every reader that leaves Off fields out leaves these out too; admin reads
+	 * (get_fields( true )) keep them. Stored answers are never touched.
+	 *
+	 * @return int[] Field ids.
+	 */
+	public function hidden_field_ids(): array {
+		/**
+		 * Filters the ids of On fields hidden from every member, the same way Off fields are.
+		 *
+		 * @since 1.3.1
+		 *
+		 * @param int[]                            $ids    Field ids.
+		 * @param array<int, array<string, mixed>> $groups Full field tree, Off fields included.
+		 */
+		return array_map( 'intval', (array) apply_filters( 'buddynext_profile_hidden_field_ids', array(), $this->get_fields( true ) ) );
+	}
+
+	/**
+	 * Whether the owner turned this field Off.
+	 *
+	 * False for a field that does not exist, so a reader keyed on a field that was
+	 * deleted keeps the behaviour it had before Off existed.
+	 *
+	 * @param string $field_key Field key.
+	 * @return bool
+	 */
+	public function field_is_off( string $field_key ): bool {
+		foreach ( $this->get_fields( true ) as $group ) {
+			foreach ( (array) ( $group['fields'] ?? array() ) as $field ) {
+				if ( (string) ( $field['field_key'] ?? '' ) === $field_key ) {
+					return empty( $field['is_active'] ) || in_array( (int) ( $field['id'] ?? 0 ), $this->hidden_field_ids(), true );
+				}
+			}
+		}
+		return false;
 	}
 
 	/**
@@ -366,6 +441,8 @@ class ProfileService {
 			'show_on_register' => ! empty( $field['show_on_register'] ),
 			'show_in_header'   => ! empty( $field['show_in_header'] ),
 			'is_system'        => ! empty( $field['is_system'] ),
+			// A code-registered field carries no flag: it is On.
+			'is_active'        => ! array_key_exists( 'is_active', $field ) || ! empty( $field['is_active'] ),
 			'visibility'       => $visibility,
 			'sort_order'       => (int) ( $field['sort_order'] ?? 0 ),
 			'is_virtual'       => empty( $field['id'] ),
@@ -481,6 +558,19 @@ class ProfileService {
 	public static function flush_definition_cache(): void {
 		wp_cache_delete( 'all_groups', self::CACHE_GROUP );
 		wp_cache_delete( 'all_fields', self::CACHE_GROUP );
+		// Cached profiles and completion scores were built from the old definitions;
+		// their keys carry this stamp, so they are skipped from now on.
+		wp_cache_set_last_changed( self::CACHE_GROUP );
+	}
+
+	/**
+	 * Stamp of the last field-definition change, part of every per-member cache key
+	 * built from field definitions (here and in the interest readers).
+	 *
+	 * @return string
+	 */
+	public static function definitions_stamp(): string {
+		return (string) wp_cache_get_last_changed( self::CACHE_GROUP );
 	}
 
 	/**
@@ -657,8 +747,7 @@ class ProfileService {
 		);
 
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		wp_cache_delete( 'all_groups', self::CACHE_GROUP );
-		wp_cache_delete( 'all_fields', self::CACHE_GROUP );
+		self::flush_definition_cache();
 
 		return (int) $wpdb->insert_id;
 	}
@@ -721,8 +810,8 @@ class ProfileService {
 		$wpdb->query(
 			$wpdb->prepare(
 				"INSERT IGNORE INTO {$wpdb->prefix}bn_profile_fields
-					(group_id, field_key, label, type, options, description, placeholder, is_required, is_searchable, show_on_register, show_in_header, visibility, sort_order, width)
-				 VALUES (%d, %s, %s, %s, %s, %s, %s, %d, %d, %d, %d, %s, %d, %s)",
+					(group_id, field_key, label, type, options, description, placeholder, is_required, is_searchable, show_on_register, show_in_header, is_active, visibility, sort_order, width)
+				 VALUES (%d, %s, %s, %s, %s, %s, %s, %d, %d, %d, %d, %d, %s, %d, %s)",
 				$group_id,
 				$field_key,
 				sanitize_text_field( (string) ( $data['label'] ?? '' ) ),
@@ -734,6 +823,7 @@ class ProfileService {
 				(int) ( $data['is_searchable'] ?? 0 ),
 				(int) ( $data['show_on_register'] ?? 0 ),
 				(int) ( $data['show_in_header'] ?? 0 ),
+				(int) ( $data['is_active'] ?? 1 ),
 				// A new field is members-only unless the caller says otherwise. The
 				// admin form preselects the same value, so the default is the same
 				// whether a field is created through the screen, the REST route, an
@@ -761,7 +851,7 @@ class ProfileService {
 		}
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 
-		wp_cache_delete( 'all_fields', self::CACHE_GROUP );
+		self::flush_definition_cache();
 
 		return $field_id;
 	}
@@ -962,8 +1052,9 @@ class ProfileService {
 			}
 		}
 
-		$flat_fields  = $this->get_flat_fields();
-		$field_by_key = array_column( $flat_fields, null, 'field_key' );
+		$flat_fields     = $this->get_flat_fields();
+		$field_by_key    = array_column( $flat_fields, null, 'field_key' );
+		$all_flat_fields = null;
 
 		// Layer in code-registered (virtual) fields. get_flat_fields() is a DB-only
 		// query, so without this a buddynext_register_member_field() value can't be
@@ -1163,8 +1254,12 @@ class ProfileService {
 					}
 				}
 
-				$group_field_ids = array();
-				foreach ( $field_by_key as $group_field_def ) {
+				// Off sub-fields are pruned with their entry too: a removed entry is the
+				// member's own delete, and an orphan left at that index would surface
+				// on the next entry that reuses it once the field is back On.
+				$all_flat_fields ??= $this->get_flat_fields( true );
+				$group_field_ids   = array();
+				foreach ( $all_flat_fields as $group_field_def ) {
 					if ( (int) $group_field_def['group_id'] === (int) $group['id'] && ! empty( $group_field_def['id'] ) ) {
 						$group_field_ids[] = (int) $group_field_def['id'];
 					}
@@ -1454,7 +1549,7 @@ class ProfileService {
 		}
 
 		$this->bust_profile_cache( $user_id );
-		wp_cache_delete( "completion_{$user_id}", self::CACHE_GROUP );
+		wp_cache_delete( "completion_{$user_id}_" . self::definitions_stamp(), self::CACHE_GROUP );
 
 		// Auto-moderation flag: the profile saved, and the member surfaces in the
 		// moderation queue so a human reviews the flagged field afterwards.
@@ -1543,7 +1638,8 @@ class ProfileService {
 	 * @return void
 	 */
 	private function bust_profile_cache( int $user_id ): void {
-		wp_cache_delete( "profile_{$user_id}_viewer_owner", self::CACHE_GROUP );
+		$stamp = self::definitions_stamp();
+		wp_cache_delete( "profile_{$user_id}_viewer_owner_{$stamp}", self::CACHE_GROUP );
 
 		// A member's INTERESTS are profile field values, cached by OnboardingService and
 		// used to shape their for-you feed, Explore and suggestions. Onboarding is not
@@ -1560,7 +1656,7 @@ class ProfileService {
 			foreach ( array( 0, 1 ) as $follower ) {
 				foreach ( array( 0, 1 ) as $connection ) {
 					wp_cache_delete(
-						sprintf( 'profile_%d_viewer_m%d_f%d_c%d', $user_id, $member, $follower, $connection ),
+						sprintf( 'profile_%d_viewer_m%d_f%d_c%d_%s', $user_id, $member, $follower, $connection, $stamp ),
 						self::CACHE_GROUP
 					);
 				}
@@ -1745,18 +1841,6 @@ class ProfileService {
 			return null;
 		}
 
-		// Return minimal profile for suspended users (unless viewer is an admin).
-		$is_suspended = buddynext_service( 'moderation' )->is_suspended( $profile_user_id );
-		if ( $is_suspended && ! current_user_can( 'manage_options' ) ) {
-			return array(
-				'user_id'      => $profile_user_id,
-				'display_name' => __( 'Suspended member', 'buddynext' ),
-				'is_suspended' => true,
-				'groups'       => array(),
-				'avatar_url'   => '',
-			);
-		}
-
 		$is_owner = ( $viewer_id === $profile_user_id );
 
 		// Resolve follower AND connection status before the cache lookup so the
@@ -1795,6 +1879,7 @@ class ProfileService {
 				$viewer_is_connection ? 1 : 0
 			);
 		}
+		$cache_key .= '_' . self::definitions_stamp();
 
 		$cached = wp_cache_get( $cache_key, self::CACHE_GROUP );
 
@@ -1843,7 +1928,7 @@ class ProfileService {
 					v.value,
 					v.entry_visibility
 				FROM {$wpdb->prefix}bn_profile_groups g
-				INNER JOIN {$wpdb->prefix}bn_profile_fields f ON f.group_id = g.id
+				INNER JOIN {$wpdb->prefix}bn_profile_fields f ON f.group_id = g.id AND f.is_active = 1
 				LEFT JOIN {$wpdb->prefix}bn_profile_values v
 				       ON v.field_id = f.id AND v.user_id = %d
 				ORDER BY g.sort_order ASC, g.id ASC, v.entry_index ASC, f.sort_order ASC, f.id ASC",
@@ -1851,6 +1936,8 @@ class ProfileService {
 			),
 			ARRAY_A
 		);
+		// Captured now: later queries reset last_error. A failed read is served but never cached.
+		$read_failed = '' !== $wpdb->last_error;
 
 		// G2 (per-member-type profiles): a group restricted to a member type
 		// exists only on profiles of members who HOLD that type — resolved once
@@ -1870,6 +1957,7 @@ class ProfileService {
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		// Organise rows into groups → entries → fields.
 		$raw_groups = array();
+		$hidden     = array_flip( $this->hidden_field_ids() );
 
 		foreach ( (array) $rows as $row ) {
 			$gid   = (int) $row['group_id'];
@@ -1877,6 +1965,10 @@ class ProfileService {
 			$eidx  = (int) ( $row['entry_index'] ?? 0 );
 			$gtype = $row['group_type'];
 			$gvis  = $row['group_visibility'];
+
+			if ( isset( $hidden[ $fid ] ) ) {
+				continue; // Hidden like an Off field (hidden_field_ids()); the value stays stored.
+			}
 
 			// G2: skip groups restricted to a member type the profile owner does
 			// not hold — applies to every viewer, including the owner (the group
@@ -2252,7 +2344,9 @@ class ProfileService {
 			'labels'        => (array) apply_filters( 'buddynext_profile_labels', array(), $profile_user_id ),
 		);
 
-		wp_cache_set( $cache_key, $profile, self::CACHE_GROUP, self::CACHE_TTL );
+		if ( ! $read_failed ) {
+			wp_cache_set( $cache_key, $profile, self::CACHE_GROUP, self::CACHE_TTL );
+		}
 
 		// Apply AFTER the cache set so the stored blob never carries a member type —
 		// it is injected fresh on every return (see the cached-path note above), so an
@@ -2484,7 +2578,7 @@ class ProfileService {
 	 * }
 	 */
 	public function get_completion_score( int $user_id ): array {
-		$cache_key = "completion_{$user_id}";
+		$cache_key = "completion_{$user_id}_" . self::definitions_stamp();
 		$cached    = wp_cache_get( $cache_key, self::CACHE_GROUP );
 
 		if ( false !== $cached ) {
@@ -2500,13 +2594,24 @@ class ProfileService {
 			"SELECT f.id, f.is_required
 			 FROM {$wpdb->prefix}bn_profile_fields f
 			 INNER JOIN {$wpdb->prefix}bn_profile_groups g ON g.id = f.group_id
-			 WHERE g.type = 'flat'
+			 WHERE g.type = 'flat' AND f.is_active = 1
 			 ORDER BY f.sort_order ASC, f.id ASC",
 			ARRAY_A
 		);
 
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		$fields = (array) $fields;
+		// A failed read is not a score: nothing cached, no completion-changed event.
+		if ( null === $fields || '' !== $wpdb->last_error ) {
+			return array(
+				'percent'            => 0,
+				'required_filled'    => 0,
+				'required_total'     => 0,
+				'recommended_filled' => 0,
+				'recommended_total'  => 0,
+			);
+		}
+		$hidden = array_flip( $this->hidden_field_ids() );
+		$fields = array_values( array_filter( (array) $fields, static fn( array $f ): bool => ! isset( $hidden[ (int) ( $f['id'] ?? 0 ) ] ) ) );
 
 		if ( empty( $fields ) ) {
 			$score = array(
@@ -2891,9 +2996,27 @@ class ProfileService {
 		// Two columns, not one column plus a filter, because the anonymous query then never even
 		// NAMES content_members — the privacy boundary is structural instead of conditional, and
 		// there is no flag left to get wrong.
+		// A group the member's plan locks is hidden from every other viewer (get_profile()), so its
+		// values must not make them findable either. Same filter, same owner; a plan change re-runs
+		// this method (Pro fires buddynext_index_user), so nothing waits for a full reindex.
+		$locked_keys = array();
+		foreach ( $this->get_fields() as $group ) {
+			$group_key = (string) ( $group['group_key'] ?? '' );
+			/** This filter is documented in ProfileService::get_profile(). */
+			if ( '' === $group_key || ! empty( $group['is_system'] ) || ! (bool) apply_filters( 'buddynext_profile_group_locked', false, $group_key, $user_id ) ) {
+				continue;
+			}
+			foreach ( (array) ( $group['fields'] ?? array() ) as $locked_field ) {
+				$locked_keys[ 'bn_field_' . sanitize_key( (string) ( $locked_field['field_key'] ?? '' ) ) ] = true;
+			}
+		}
+
 		$directory = buddynext_service( 'member_directory' );
 		if ( is_object( $directory ) && method_exists( $directory, 'searchable_mirror_keys' ) ) {
 			foreach ( $directory->searchable_mirror_keys() as $mirror_key ) {
+				if ( isset( $locked_keys[ (string) $mirror_key ] ) ) {
+					continue;
+				}
 				$mirror_val = (string) get_user_meta( $user_id, (string) $mirror_key, true );
 				if ( '' !== $mirror_val ) {
 					$parts[] = $mirror_val;
@@ -2995,8 +3118,7 @@ class ProfileService {
 		);
 
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		wp_cache_delete( 'all_groups', self::CACHE_GROUP );
-		wp_cache_delete( 'all_fields', self::CACHE_GROUP );
+		self::flush_definition_cache();
 	}
 
 	/**
@@ -3086,8 +3208,7 @@ class ProfileService {
 		);
 
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		wp_cache_delete( 'all_groups', self::CACHE_GROUP );
-		wp_cache_delete( 'all_fields', self::CACHE_GROUP );
+		self::flush_definition_cache();
 
 		return true;
 	}
@@ -3274,7 +3395,13 @@ class ProfileService {
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$current = $wpdb->get_row(
-			$wpdb->prepare( "SELECT type, visibility, is_searchable, group_id FROM {$wpdb->prefix}bn_profile_fields WHERE id = %d", $id ),
+			$wpdb->prepare(
+				"SELECT f.type, f.visibility, f.is_searchable, f.is_active, f.group_id, g.type AS group_type
+				 FROM {$wpdb->prefix}bn_profile_fields f
+				 LEFT JOIN {$wpdb->prefix}bn_profile_groups g ON g.id = f.group_id
+				 WHERE f.id = %d",
+				$id
+			),
 			ARRAY_A
 		);
 
@@ -3389,6 +3516,12 @@ class ProfileService {
 			$format[]                 = '%d';
 		}
 
+		// Off hides the field from members; nothing stored is touched.
+		if ( isset( $data['is_active'] ) ) {
+			$update['is_active'] = $data['is_active'] ? 1 : 0;
+			$format[]            = '%d';
+		}
+
 		if ( isset( $data['visibility'] ) ) {
 			$update['visibility'] = sanitize_key( (string) $data['visibility'] );
 			$format[]             = '%s';
@@ -3431,7 +3564,7 @@ class ProfileService {
 		);
 
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		wp_cache_delete( 'all_fields', self::CACHE_GROUP );
+		self::flush_definition_cache();
 
 		// The type changed — migrate existing values into the new type's storage
 		// format so they survive it. The admin editor has always done this; the
@@ -3447,6 +3580,14 @@ class ProfileService {
 		// flips (rebuild_field_mirror is wired to this in Plugin.php). Without
 		// this the REST path would persist the toggle but leave stale mirrors.
 		do_action( 'buddynext_profile_field_updated', $id );
+
+		// A searchable repeater sub-field has no per-field mirror rebuild (above covers flat
+		// fields only), so turning it Off or On would leave the search index stale until each
+		// member saved again. Queue the existing paged full reindex instead.
+		if ( isset( $update['is_active'] ) && (int) $current['is_active'] !== $update['is_active']
+			&& ! empty( $current['is_searchable'] ) && 'flat' !== (string) $current['group_type'] ) {
+			\BuddyNext\Search\SearchService::schedule_reindex_all();
+		}
 
 		return true;
 	}
@@ -3514,7 +3655,7 @@ class ProfileService {
 			delete_metadata( 'user', 0, 'bn_field_' . $field_key, '', true );
 		}
 
-		wp_cache_delete( 'all_fields', self::CACHE_GROUP );
+		self::flush_definition_cache();
 
 		// Batched value purge (§4.3, BACKGROUND-JOBS.md pattern 2: reactive
 		// single-shot). With Action Scheduler present the worker chunks through
@@ -3742,8 +3883,7 @@ class ProfileService {
 		);
 
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		wp_cache_delete( 'all_groups', self::CACHE_GROUP );
-		wp_cache_delete( 'all_fields', self::CACHE_GROUP );
+		self::flush_definition_cache();
 	}
 
 	/**
@@ -3827,7 +3967,7 @@ class ProfileService {
 		);
 
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		wp_cache_delete( 'all_fields', self::CACHE_GROUP );
+		self::flush_definition_cache();
 	}
 
 	/**
@@ -3836,15 +3976,19 @@ class ProfileService {
 	 * Used internally by save_profile() and get_completion_score() to build
 	 * field lookup maps without the group nesting.
 	 *
+	 * Fields the owner turned Off are left out unless $include_inactive is set.
+	 *
+	 * @param bool $include_inactive Include fields the owner turned Off.
 	 * @return array[] Each element: id, group_id, group_type, field_key, type,
 	 *                 options, is_required, is_searchable, visibility, group_visibility.
 	 */
-	public function get_flat_fields(): array {
+	public function get_flat_fields( bool $include_inactive = false ): array {
 		global $wpdb;
 
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$rows = $wpdb->get_results(
-			"SELECT
+			$wpdb->prepare(
+				"SELECT
 				f.id,
 				f.group_id,
 				g.group_key  AS group_key,
@@ -3860,11 +4004,15 @@ class ProfileService {
 				f.is_required,
 				f.is_searchable,
 				f.is_system,
+				f.is_active,
 				f.visibility,
 				f.sort_order
 			 FROM {$wpdb->prefix}bn_profile_fields f
 			 INNER JOIN {$wpdb->prefix}bn_profile_groups g ON g.id = f.group_id
+			 WHERE f.is_active = 1 OR %d = 1
 			 ORDER BY f.sort_order ASC, f.id ASC",
+				$include_inactive ? 1 : 0
+			),
 			ARRAY_A
 		);
 
@@ -3887,6 +4035,7 @@ class ProfileService {
 					'is_required'            => (bool) $row['is_required'],
 					'is_searchable'          => (bool) $row['is_searchable'],
 					'is_system'              => (bool) ( $row['is_system'] ?? false ),
+					'is_active'              => (bool) ( $row['is_active'] ?? true ),
 					'visibility'             => $row['visibility'] ?? 'public',
 					'sort_order'             => (int) $row['sort_order'],
 				);
@@ -4432,6 +4581,9 @@ class ProfileService {
 		if ( '' === $purpose && isset( $_SERVER['HTTP_PURPOSE'] ) ) {
 			$purpose = sanitize_text_field( wp_unslash( $_SERVER['HTTP_PURPOSE'] ) );
 		}
+		if ( '' === $purpose && isset( $_SERVER['HTTP_X_MOZ'] ) ) {
+			$purpose = sanitize_text_field( wp_unslash( $_SERVER['HTTP_X_MOZ'] ) ); // Older Firefox prefetch.
+		}
 		if ( false !== stripos( $purpose, 'prefetch' ) || false !== stripos( $purpose, 'prerender' ) ) {
 			return false;
 		}
@@ -4727,13 +4879,13 @@ class ProfileService {
 		$ids         = array_keys( $rows );
 		$following   = array();
 		$connections = array();
-		$blocked     = array();
 
 		if ( $viewer_id > 0 ) {
 			$following   = buddynext_service( 'follows' )->following_map( $viewer_id, $ids );
 			$connections = buddynext_service( 'connections' )->statuses_for( $viewer_id, $ids );
-			$blocked     = buddynext_service( 'blocks' )->blocking_either_map( $viewer_id, $ids );
 		}
+		// The read rule, batched: the same answer can_view_profile() gives per member.
+		$hidden = array_flip( buddynext_service( 'privacy' )->hidden_member_ids( $viewer_id, $ids ) );
 
 		$privacy = buddynext_service( 'privacy' );
 		// Who may edit any profile opens a closed one, as the profile page lets a site admin.
@@ -4746,7 +4898,7 @@ class ProfileService {
 			$is_connected = 'accepted' === ( $connections[ $uid ] ?? '' );
 
 			$profile_open = $is_owner || $viewer_edits_any || (
-				empty( $blocked[ $uid ] )
+				! isset( $hidden[ $uid ] )
 				&& $privacy->profile_audience_allows( $uid, static fn(): bool => $is_follower, static fn(): bool => $is_connected )
 			);
 
@@ -4787,7 +4939,7 @@ class ProfileService {
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT f.field_key, f.visibility, g.visibility AS group_visibility, g.type_restriction,
+				"SELECT f.field_key, f.visibility, f.is_active, g.visibility AS group_visibility, g.type_restriction,
 				        v.user_id, v.value, v.entry_visibility
 				   FROM {$wpdb->prefix}bn_profile_fields f
 				   JOIN {$wpdb->prefix}bn_profile_groups g ON g.id = f.group_id
@@ -4832,6 +4984,11 @@ class ProfileService {
 				}
 
 				$def = $defs[ $key ] ?? array();
+
+				// Off wins over the stored value and every usermeta fallback.
+				if ( isset( $def['is_active'] ) && 0 === (int) $def['is_active'] ) {
+					$value = '';
+				}
 
 				$visibility = $this->effective_visibility(
 					array(

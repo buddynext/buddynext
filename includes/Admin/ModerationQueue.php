@@ -426,11 +426,11 @@ class ModerationQueue {
 		$post_id = (int) ( $row['id'] ?? 0 );
 		$author  = (string) ( $row['author_name'] ?? '' );
 		$space   = (string) ( $row['space_name'] ?? '' );
-		$excerpt = wp_trim_words( wp_strip_all_tags( (string) ( $row['content'] ?? '' ) ), 24, '…' );
+		$excerpt = buddynext_trim_words( buddynext_member_text( 'post', $post_id, (string) ( $row['content'] ?? '' ) ), 24, '…' );
 		if ( '' === $excerpt && ! empty( $row['link_url'] ) ) {
 			$excerpt = (string) $row['link_url'];
 		}
-		$bn_full_text = trim( wp_strip_all_tags( (string) ( $row['content'] ?? '' ) ) );
+		$bn_full_text = trim( buddynext_member_text( 'post', $post_id, (string) ( $row['content'] ?? '' ) ) );
 		$bn_link      = (string) ( $row['link_url'] ?? '' );
 		// A held post is hidden from the front end, so there is no public URL to
 		// "view" it — the moderator must read the full text here to decide. The
@@ -443,9 +443,9 @@ class ModerationQueue {
 			<td>
 				<?php if ( $bn_has_more ) : ?>
 					<details class="bn-mod-pending-content">
-						<summary><?php echo esc_html( $bn_label ); ?></summary>
+						<summary><?php echo buddynext_text_to_html( $bn_label ); ?></summary>
 						<?php if ( '' !== $bn_full_text ) : ?>
-							<div class="bn-mod-pending-content__full"><?php echo esc_html( $bn_full_text ); ?></div>
+							<div class="bn-mod-pending-content__full"><?php echo buddynext_text_to_html( $bn_full_text ); ?></div>
 						<?php endif; ?>
 						<?php if ( '' !== $bn_link ) : ?>
 							<p class="bn-mod-pending-content__link">
@@ -454,7 +454,7 @@ class ModerationQueue {
 						<?php endif; ?>
 					</details>
 				<?php else : ?>
-					<?php echo esc_html( $bn_label ); ?>
+					<?php echo buddynext_text_to_html( $bn_label ); ?>
 				<?php endif; ?>
 			</td>
 			<td><?php echo esc_html( '' !== $author ? $author : __( 'Unknown', 'buddynext' ) ); ?></td>
@@ -665,8 +665,15 @@ class ModerationQueue {
 	 */
 	public function render_suspensions(): void {
 		$this->maybe_notice();
-		$service     = new ModerationService();
-		$suspensions = $service->get_active_suspensions();
+		$service  = new ModerationService();
+		$per_page = 50;
+		$total    = $service->count_active_suspensions();
+		$pages    = max( 1, (int) ceil( $total / $per_page ) );
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- read-only page number.
+		$page = min( $pages, max( 1, absint( wp_unslash( $_GET['sus_page'] ?? 1 ) ) ) );
+		// phpcs:enable WordPress.Security.NonceVerification.Recommended
+
+		$suspensions = $service->get_active_suspensions( $per_page, ( $page - 1 ) * $per_page );
 
 		// Prime both members per row in one pass - the suspended member and whoever
 		// suspended them - so a long suspension list stays two queries rather than
@@ -680,12 +687,11 @@ class ModerationQueue {
 		}
 		buddynext_prime_object_labels( $bn_sus_pairs );
 		$bn_viewer = get_current_user_id();
-		$bn_roles  = buddynext_service( 'roles' );
 		?>
 		<div class="bn-settings-section">
 			<div class="bn-ss-header">
 				<span class="bn-ss-title"><?php esc_html_e( 'Active suspensions', 'buddynext' ); ?></span>
-				<span class="bn-ss-count"><?php echo esc_html( (string) count( $suspensions ) ); ?></span>
+				<span class="bn-ss-count"><?php echo esc_html( number_format_i18n( $total ) ); ?></span>
 			</div>
 			<div class="bn-ss-body">
 				<?php if ( empty( $suspensions ) ) : ?>
@@ -724,13 +730,8 @@ class ModerationQueue {
 								<td><?php echo esc_html( $s['expires_at'] ? $this->ago( (string) $s['expires_at'] ) : __( 'Permanent', 'buddynext' ) ); ?></td>
 								<td>
 									<?php
-									// The rule unsuspend_user() enforces: the suspend ability, and
-									// neither the member nor whoever suspended them outranks the viewer.
-									if (
-										buddynext_can( $bn_viewer, 'buddynext-moderation/suspend-user' )
-										&& ! $bn_roles->outranks( (int) $s['user_id'], $bn_viewer )
-										&& ! $bn_roles->outranks( (int) ( $s['suspended_by'] ?? 0 ), $bn_viewer )
-									) {
+									// The rule unsuspend_user() enforces, from the one predicate.
+									if ( $service->can_lift_suspension( $bn_viewer, (int) $s['user_id'], (int) ( $s['suspended_by'] ?? 0 ) ) ) {
 										$this->user_button( (int) $s['user_id'], 'unsuspend', __( 'Lift suspension', 'buddynext' ), 'secondary' );
 									}
 									?>
@@ -739,6 +740,16 @@ class ModerationQueue {
 						<?php endforeach; ?>
 					</tbody>
 				</table>
+					<?php
+					AdminPageBase::render_pagination(
+						$page,
+						$pages,
+						$total,
+						$per_page,
+						static fn( int $p ): string => add_query_arg( 'sus_page', $p > 1 ? $p : false ),
+						__( 'Suspensions pagination', 'buddynext' )
+					);
+					?>
 				<?php endif; ?>
 			</div>
 		</div>
@@ -1482,8 +1493,8 @@ class ModerationQueue {
 		// Already suspended: show the state, not a Suspend button. Re-suspending is
 		// a server-side no-op (suspend_user() returns the existing active
 		// suspension), so offering it told the moderator nothing and hid the one
-		// fact they needed — that this account is already out. Mirrors the frontend
-		// queue's "Already suspended" state.
+		// fact they needed — that this account is already out. The lift lives on
+		// this screen's Suspensions tab (the front-end queue offers Unsuspend inline).
 		if ( buddynext_service( 'moderation' )->is_suspended( $user_id ) ) {
 			echo '<span class="bn-badge" data-tone="warn">' . esc_html__( 'Already suspended', 'buddynext' ) . '</span>';
 			return;

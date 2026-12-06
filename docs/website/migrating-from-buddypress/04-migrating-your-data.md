@@ -14,7 +14,7 @@ In short: the people are already there, and their accounts work on day one.
 
 ## What the importer brings across
 
-Your community-specific data lives in BuddyPress or BuddyBoss storage, and BuddyNext keeps its own. The two are separate systems, so BuddyNext does not read your old data on its own - but **BuddyNext Importer** does. It is a free companion plugin ([download the latest release](https://github.com/buddynext/buddynext-importer/releases/latest), source on [GitHub](https://github.com/buddynext/buddynext-importer)), and it is the recommended route for any community with history worth keeping.
+Your community-specific data lives in BuddyPress, BuddyBoss or PeepSo storage, and BuddyNext keeps its own. The two are separate systems, so BuddyNext does not read your old data on its own - but **BuddyNext Importer** does. It is a free companion plugin ([download the latest release](https://github.com/buddynext/buddynext-importer/releases/latest), source on [GitHub](https://github.com/buddynext/buddynext-importer)), and it is the recommended route for any community with history worth keeping.
 
 It reads the old community's tables straight from your database and writes into BuddyNext through BuddyNext's own services. It moves thirteen domains, all selected by default:
 
@@ -33,7 +33,7 @@ Two nice details: a BuddyBoss group album arrives as a space-owned album rather 
 
 **It tells you exactly what arrived.** Every domain reports what it wrote against what the source held, and gives a plain-sentence reason for anything it did not write. A domain you chose to leave out reads "skipped by choice", never as a shortfall. Migration checks run from the admin screen (the **Check the migration** card, with a **Run checks** button), so you do not need WP-CLI to verify the result. Before a run starts, the source panel names the content this importer cannot carry, per kind, so there are no surprises afterwards.
 
-> **Coming from Mighty Networks, Circle, Skool or Discourse?** The importer reads BuddyPress and BuddyBoss only. See [Assisted migration from Mighty Networks, Circle, Skool and Discourse](06-assisted-migration-from-hosted-platforms.md).
+> **Coming from Mighty Networks, Circle, Skool or Discourse?** The importer reads BuddyPress, BuddyBoss and PeepSo only. See [Assisted migration from Mighty Networks, Circle, Skool and Discourse](06-assisted-migration-from-hosted-platforms.md).
 
 ### Before you start
 
@@ -42,7 +42,7 @@ Work through this list first. Each item removes a way for the run to go wrong.
 1. **Take a full backup and test that you can restore it.** An import cannot be undone from inside the plugin. Restoring a backup is the only way back.
 2. **Work on a staging copy.** Copy the live site (files and database) to a staging site or a local copy. Do the first run there.
 3. **Check your versions.** BuddyNext needs WordPress 6.9 or higher and PHP 8.1 or higher.
-4. **Keep the old data in the database.** The importer reads BuddyPress or BuddyBoss tables directly. If you have already deleted that plugin's data, there is nothing to read. Deactivating the old plugin is fine. Deleting its data is not.
+4. **Keep the old data in the database.** The importer reads BuddyPress, BuddyBoss or PeepSo tables directly. If you have already deleted that plugin's data, there is nothing to read. Deactivating the old plugin is fine. Deleting its data is not.
 5. **Activate BuddyNext.** The importer writes through BuddyNext's own services, so BuddyNext must be active.
 6. **Activate the companion plugins you need.** Forums need Jetonomy. Albums, media and private messages need WPMediaVerse. A domain whose destination plugin is not active is skipped.
 7. **Decide what you want to leave behind.** Every domain is ticked by default. If you want a clean start for some of it, such as years of old activity, untick it on the run screen.
@@ -56,7 +56,7 @@ BuddyNext Importer is a separate, free plugin. It is not part of the BuddyNext d
 
 Once it is active, the screen is at **Tools > Import to BuddyNext** in wp-admin. The same work is available from WP-CLI under `wp buddynext-import`. The two routes do the same thing, so use whichever you prefer.
 
-The importer picks the source it finds: BuddyBoss first, then BuddyPress. If both are present, BuddyBoss wins.
+The importer picks the source it finds: BuddyBoss first, then BuddyPress, then PeepSo. If more than one is present, the first of those wins. A PeepSo community is covered in its own section below.
 
 ### The screens, in order
 
@@ -96,6 +96,41 @@ Three notes on the mapping:
 - **Reactions and bookmarks depend on their parents.** A reaction needs the post it was left on. If you run only the reactions domain, the importer pulls in the domains it depends on automatically.
 - **Your member accounts are not imported.** They already exist as WordPress users. The importer attaches profile data, connections and spaces to those accounts.
 - **Anything in the source panel's "cannot carry" list is not moved.** Plan for it before you cut over, not after.
+
+### Coming from PeepSo
+
+The importer reads PeepSo straight from its tables and its files in `wp-content/peepso/`, the same way, and fills the same BuddyNext services. It never changes PeepSo's data, and every record keeps its original date. A PeepSo-only site is found on its own. Photos, albums and private messages need WPMediaVerse active; the importer will not start without it. PeepSo has no forum, so the forums domain imports nothing.
+
+| What you had in PeepSo | What it becomes in BuddyNext |
+|---|---|
+| Members' profile fields and values, with each member's field privacy | Profile fields and values |
+| VIP icons that members hold | Member types and assignments (a member holds one type; extra icons are reported) |
+| Groups and pages, with privacy, rules, avatar and cover | Spaces (a page becomes a space, so its posts and members stay usable) |
+| Group categories | Space categories (a group in several categories keeps the first) |
+| Group and page members, with owner and moderator roles | Space members |
+| Posts on profiles, groups and pages, with photos, video, audio, polls, links and YouTube | Feed posts |
+| Comments and replies | Comments |
+| Reactions | Reactions. Like, love, haha, wow, sad and angry keep their type; any other becomes a like |
+| Reposts and saved posts | Shares and bookmarks |
+| Journal (blog) posts | Article cards, keeping the original date |
+| NSFW flag and profile pins | Content warning and pinned post |
+| Friends, followers and blocked members | Connections, follows and blocks |
+| Avatars and covers | Member and space images |
+| Photo albums and photos | WPMediaVerse albums and media |
+| Private messages and their text | WPMediaVerse conversations |
+
+Members-only posts are stored as private, because a members-only value would otherwise be shown to guests.
+
+**What does not come across.** The source panel lists these with a row count before you start, and the **What was imported** table repeats them afterwards:
+
+- File attachments on file posts (the post text comes, the document does not), post background presets, and stories.
+- Scheduled posts, posts waiting for approval, and reported posts and comments. They are not published during the import.
+- Group and page followers who are not members, because BuddyNext has no way to follow a space without joining it, and per-group notification or mute choices (those members join with the default settings).
+- Group and page settings BuddyNext has no equal for, such as read-only, closed to joining or invites, auto-accept, and non-member posting.
+- Post follows, post view and read records, "edited" stamps, space pins, profile view and like totals, and per-post notification choices.
+- Unread-message markers and messages a member deleted from their own inbox.
+- VIP icons nobody holds, and reaction types BuddyNext has no match for (they import as a like).
+- Notifications, the mail queue and digests.
 
 ### How to run it
 

@@ -65,7 +65,7 @@ class Galleries {
 			return false;
 		}
 
-		if ( self::is_site_admin() ) {
+		if ( \BuddyNext\Spaces\SpaceVisibility::is_site_admin( get_current_user_id() ) ) {
 			return true;
 		}
 
@@ -113,6 +113,23 @@ class Galleries {
 	}
 
 	/**
+	 * Untie a kept album from its deleted space, keeping it a space album.
+	 *
+	 * For an album MediaVerse would not delete with its space. BuddyNext's own
+	 * tag goes to 0: no space id, so a later space can never inherit it (an
+	 * auto-increment id can be handed out again after a MySQL 5.7 restart), and
+	 * the tag still exists, so the album stays off its creator's profile and
+	 * can_view_album() keeps it closed on every BuddyNext surface. The album
+	 * itself is MediaVerse's and is left as it is.
+	 *
+	 * @param int $album_id Album (mvs_album) id.
+	 * @return void
+	 */
+	public static function orphan_space_album( int $album_id ): void {
+		update_post_meta( $album_id, self::SPACE_META, 0 );
+	}
+
+	/**
 	 * Space albums a media item belongs to.
 	 *
 	 * Used to tell a member what removing a photo is about to affect. A photo
@@ -132,7 +149,8 @@ class Galleries {
 		$out = array();
 		foreach ( (array) $albums->albums_for_media( $media_id ) as $album_id ) {
 			$space_id = self::album_space( (int) $album_id );
-			if ( $space_id > 0 ) {
+			// A deleted space's albums stay with MediaVerse; they are not a space to warn about.
+			if ( $space_id > 0 && null !== buddynext_service( 'spaces' )->get( $space_id ) ) {
 				$out[] = array(
 					'id'       => (int) $album_id,
 					'title'    => self::album_title( (int) $album_id ),
@@ -236,8 +254,9 @@ class Galleries {
 	/**
 	 * Ordered media ids owned by a user, visible to the viewer.
 	 *
-	 * Newest first. Private media is included only when the viewer is the
-	 * owner or a moderator (the engine decides — see query_by_author()).
+	 * Newest first. Which items the viewer may see (privacy, publish and
+	 * moderation state) is MediaVerse's per-viewer scope: no status is passed,
+	 * so BuddyNext never overrides what it lists to the owner and moderators.
 	 * Resolved ids are prefetched so the subsequent MediaRenderer pass does
 	 * not issue a query per tile.
 	 *
@@ -249,7 +268,7 @@ class Galleries {
 	 */
 	public static function user_media_ids( int $owner_id, int $viewer_id, int $limit = 24, int $offset = 0 ): array {
 		$repo = MediaClient::repo();
-		if ( ! $repo || ! method_exists( $repo, 'query_by_author' ) || self::owner_hidden( $owner_id ) ) {
+		if ( ! $repo || ! method_exists( $repo, 'query_by_author' ) || self::owner_hidden( $owner_id, $viewer_id ) ) {
 			return array();
 		}
 
@@ -259,7 +278,6 @@ class Galleries {
 				'viewer_id' => $viewer_id,
 				'limit'     => max( 1, $limit ),
 				'offset'    => max( 0, $offset ),
-				'status'    => 'publish',
 			)
 		);
 
@@ -279,14 +297,16 @@ class Galleries {
 	}
 
 	/**
-	 * Whether a member's media is withheld: a suspended member's profile shows nothing of them to anyone but a site
-	 * admin (ProfileService::get_profile), so the Media tab and its count follow the same rule.
+	 * Whether a member's media is withheld from a viewer: the read rule the profile itself follows
+	 * (PrivacyService::is_hidden_from(), a block either way, a hide-posts suspension or a shadow ban), so the Media
+	 * tab and its count never show what the profile does not.
 	 *
-	 * @param int $owner_id Member whose media is asked for.
+	 * @param int $owner_id  Member whose media is asked for.
+	 * @param int $viewer_id Viewer (0 = logged out).
 	 * @return bool
 	 */
-	private static function owner_hidden( int $owner_id ): bool {
-		return buddynext_service( 'moderation' )->is_suspended( $owner_id ) && ! self::is_site_admin();
+	private static function owner_hidden( int $owner_id, int $viewer_id ): bool {
+		return buddynext_service( 'privacy' )->is_hidden_from( $owner_id, $viewer_id );
 	}
 
 	/**
@@ -304,11 +324,11 @@ class Galleries {
 	 */
 	public static function user_media_count( int $owner_id, int $viewer_id ): int {
 		$repo = MediaClient::repo();
-		if ( ! $repo || ! method_exists( $repo, 'count_visible_by_author' ) || self::owner_hidden( $owner_id ) ) {
+		if ( ! $repo || ! method_exists( $repo, 'count_visible_by_author' ) || self::owner_hidden( $owner_id, $viewer_id ) ) {
 			return 0;
 		}
 
-		return (int) $repo->count_visible_by_author( $owner_id, $viewer_id, array( 'status' => 'publish' ) );
+		return (int) $repo->count_visible_by_author( $owner_id, $viewer_id );
 	}
 
 	/**
@@ -389,10 +409,14 @@ class Galleries {
 		if ( $space_id > 0 ) {
 			return self::can_view_space( $space_id, $viewer_id );
 		}
+		// A deleted space's album (orphan_space_album) has no audience left: closed.
+		if ( metadata_exists( 'post', $album_id, self::SPACE_META ) ) {
+			return false;
+		}
 
-		// A suspended member's own albums are hidden like their media (owner_hidden): from a guest, a member, a
+		// A hidden member's own albums are hidden like their media (owner_hidden): from a guest, a member, a
 		// profile list and the single-album route alike, because every one of them asks this method.
-		if ( self::owner_hidden( (int) get_post_field( 'post_author', $album_id ) ) ) {
+		if ( self::owner_hidden( (int) get_post_field( 'post_author', $album_id ), $viewer_id ) ) {
 			return false;
 		}
 
@@ -601,14 +625,5 @@ class Galleries {
 		// moderate_mvs_media is registered by WPMediaVerse (MediaCapabilities); this
 		// media bridge reuses that plugin's capability rather than minting its own.
 		return $viewer_id > 0 && user_can( $viewer_id, 'moderate_mvs_media' ); // phpcs:ignore WordPress.WP.Capabilities.Unknown -- capability owned by the WPMediaVerse companion plugin.
-	}
-
-	/**
-	 * Whether the current user administers the whole site: the one site-owner boundary this class draws, kept in a single place.
-	 *
-	 * @return bool
-	 */
-	private static function is_site_admin(): bool {
-		return current_user_can( 'manage_options' );
 	}
 }

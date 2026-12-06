@@ -200,6 +200,62 @@ class MediaClient {
 	}
 
 	/**
+	 * Delete an album through MediaVerse's own door, DELETE /mvs/v1/albums/{id}.
+	 *
+	 * BuddyNext never deletes MediaVerse content itself (owner, 2026-12-04): the
+	 * engine's route applies its own permission check and rate limit, and its
+	 * delete releases the album's items and fires mvs_album_deleted. Dispatched
+	 * in-process, so MediaVerse judges the member who asked for the delete.
+	 *
+	 * @param int $album_id Album (mvs_album) id.
+	 * @param int $as_user  Member to act as when it is not the current user (a
+	 *                      space deleted in a background job); 0 = current user.
+	 * @return true|\WP_Error The engine's refusal is passed through unchanged.
+	 */
+	public static function delete_album( int $album_id, int $as_user = 0 ): bool|\WP_Error {
+		$previous = get_current_user_id();
+		$switch   = $as_user > 0 && $as_user !== $previous;
+		if ( $switch ) {
+			wp_set_current_user( $as_user );
+		}
+
+		try {
+			$response = rest_do_request( new \WP_REST_Request( 'DELETE', '/mvs/v1/albums/' . $album_id ) );
+		} finally {
+			// A throwing engine callback must never leave the request running as another member.
+			if ( $switch ) {
+				wp_set_current_user( $previous );
+			}
+		}
+
+		if ( $response->is_error() ) {
+			$error = $response->as_error();
+			// No such route: an engine without the album API. Refuse, never delete it ourselves.
+			return 'rest_no_route' === $error->get_error_code()
+				? new \WP_Error( 'bn_album_delete_unavailable', __( 'Albums are unavailable right now.', 'buddynext' ), array( 'status' => 503 ) )
+				: $error;
+		}
+
+		return true;
+	}
+
+	/**
+	 * Whether MediaVerse lets this member delete the album.
+	 *
+	 * MediaVerse's own rule, mirrored so a Delete control is only shown to whom
+	 * it will work for: the album's owner, or a holder of moderate_mvs_media
+	 * (WPMediaVerse 2.7 AlbumController::delete_item_permissions_check and the
+	 * can_delete flag of its album response). MediaVerse keeps it private.
+	 *
+	 * @param int $album_id Album (mvs_album) id.
+	 * @param int $user_id  Member.
+	 * @return bool
+	 */
+	public static function can_delete_album( int $album_id, int $user_id ): bool {
+		return $user_id > 0 && ( (int) get_post_field( 'post_author', $album_id ) === $user_id || user_can( $user_id, 'moderate_mvs_media' ) ); // phpcs:ignore WordPress.WP.Capabilities.Unknown -- The engine registers it.
+	}
+
+	/**
 	 * The media-to-space link repository (which spaces a file is linked into).
 	 *
 	 * @return object|null

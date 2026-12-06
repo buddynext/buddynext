@@ -1202,7 +1202,6 @@ class JetonomyBridgeTest extends \WP_UnitTestCase {
 		}
 
 		$method = new \ReflectionMethod( Installer::class, 'maybe_migrate_jetonomy_link_encoding' );
-		$method->setAccessible( true );
 		$method->invoke( null );
 
 		$fixed = $wpdb->get_row( $wpdb->prepare( "SELECT link_url, link_meta FROM {$wpdb->prefix}bn_posts WHERE id = %d", $ids[0] ) );
@@ -1494,7 +1493,6 @@ class JetonomyBridgeTest extends \WP_UnitTestCase {
 		$first  = $make( 'Lookup one' );
 		$second = $make( 'Lookup two' );
 		$lookup = new \ReflectionMethod( JetonomyBridge::class, 'space_id_for_forum' );
-		$lookup->setAccessible( true );
 
 		$this->assertSame( 0, $lookup->invoke( $this->bridge, 4242 ) );
 		$before = $wpdb->num_queries;
@@ -2198,6 +2196,9 @@ class JetonomyBridgeTest extends \WP_UnitTestCase {
 	public function test_a_forum_page_loads_the_saved_text_size_script_and_other_pages_do_not(): void {
 		global $wp_query;
 		$wp_query = new \WP_Query();
+		// A fresh script registry: a handle an earlier test left enqueued (bn-shell-extras depends on
+		// bn-mobile-more) would otherwise count bn-mobile-more as enqueued here.
+		$GLOBALS['wp_scripts'] = new \WP_Scripts();
 		$reset    = static function (): void {
 			wp_dequeue_script( 'bn-shell-font-scale' );
 			wp_dequeue_script( 'bn-mobile-more' );

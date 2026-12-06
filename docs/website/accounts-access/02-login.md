@@ -39,14 +39,14 @@ You can publish the login form two ways:
 - **The built-in login hub.** Your community already has a login page, so members can sign in there with no extra setup.
 - **The `[buddynext_auth]` shortcode.** Add the shortcode to any page to embed the same branded form wherever you want it. The same form carries both sign-in and create-account, so one page covers login and sign-up.
 
-To place it: edit a page, add a shortcode block (or type it directly), enter `[buddynext_auth]`, and publish. Where members land after signing in is set globally under **BuddyNext > Members > Registration & Login** (blank = the activity feed), not per page.
+To place it: edit a page, add a shortcode block (or type it directly), enter `[buddynext_auth]`, and publish. Where members land after signing in is set globally under **BuddyNext > People > Registration & Login** (blank = the activity feed), not per page.
 
 ### Where members land after signing in
 
 - **Default.** After a successful sign-in, members go to the activity feed. This applies no matter which login form they used - the built-in login hub, a theme login form, or any other way they signed in - a member never lands on a WordPress dashboard they have no reason to see.
-- **Custom destination.** Set **After login** in the Redirects section under **BuddyNext > Members > Registration & Login** to send members to a specific page (for example `/spaces/`) or a full address instead of the feed. A link a member was sent to, such as a gated page, always takes priority.
+- **Custom destination.** Set **After login** in the Redirects section under **BuddyNext > People > Registration & Login** to send members to a specific page (for example `/spaces/`) or a full address instead of the feed. A link a member was sent to, such as a gated page, always takes priority.
 - **After signing out**, members return to your branded login page, ready to sign back in, instead of the default WordPress "you are logged out" screen. You can set a different destination with **After logout** in the same section.
-- **Welcome panel.** The login and sign-up forms share the same branded side panel. Control it under **BuddyNext > Members > Registration & Login**, in the Login & Sign-up Panel section (show or hide it, plus the heading, tagline, featured quote, and banner image). Those settings apply to both screens.
+- **Welcome panel.** The login and sign-up forms share the same branded side panel. Control it under **BuddyNext > People > Registration & Login**, in the Login & Sign-up Panel section (show or hide it, plus the heading, tagline, featured quote, and banner image). Those settings apply to both screens.
 
 There is no separate login settings tab - login shares the welcome panel and the same pages as sign-up, and it honors the same account states (a member awaiting admin approval or with an unconfirmed email is gated exactly as the registration flow describes).
 
@@ -63,6 +63,14 @@ When a member signs in from a BuddyNext mobile app, the app sends them to a conn
 - **Pending and unverified members.** A member awaiting admin approval cannot sign in until approved. A member with email verification required can sign in only as far as the verification screen until they confirm.
 - **Sign out everywhere.** From their account settings, a member can end every active session on all devices at once - useful if they signed in on a shared or lost device.
 - **Social sign-in.** If you enable social login, the matching provider buttons appear on the login form too. See the Social Login page.
+
+## What changed in 1.3.1
+
+- **Where the member goes next follows one rule.** A page they were heading to (a Space, a post, a profile, a gated page) wins. A generic return, such as the home page or the Activity, People, Spaces, Notifications or Messages page, goes to your **After login** setting instead. Administrators always go to the page they asked for. A page address that carries a filter or a post number counts as a specific page.
+- **Opening a Log in link while signed in** takes the member to where the link points, not always to the feed, including a Log in link from an email or an old browser tab.
+- **Log in links no longer pile up.** A Log in or Sign up button on the login page itself (in a theme header, for example) returns the member to the page they came from, instead of back to the login page.
+- **Notices never become the destination.** The "you are signed in" and other one-time notices BuddyNext adds to a link, and tracking tags such as `utm_` and `fbclid`, are ignored when it decides where to send the member.
+- **Suspended members are told so.** A suspended member who tries to post, message or join sees that their account is suspended, with a **Review your account status** link to appeal, instead of being asked to log in again.
 
 ## Related
 

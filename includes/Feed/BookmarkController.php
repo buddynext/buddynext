@@ -16,10 +16,6 @@ namespace BuddyNext\Feed;
 
 use BuddyNext\Feed\BookmarkService;
 use BuddyNext\Feed\PostService;
-use BuddyNext\SocialGraph\BlockService;
-use BuddyNext\SocialGraph\FollowService;
-use BuddyNext\Spaces\SpaceMemberService;
-use BuddyNext\Spaces\SpaceService;
 use WP_Error;
 use WP_REST_Request;
 use WP_REST_Response;
@@ -41,7 +37,7 @@ class BookmarkController extends BaseRestController {
 				array(
 					'methods'             => 'POST',
 					'callback'            => array( $this, 'bookmark' ),
-					'permission_callback' => array( $this, 'require_interact' ),
+					'permission_callback' => array( $this, 'require_bookmark' ),
 				),
 				array(
 					'methods'             => 'DELETE',
@@ -98,6 +94,22 @@ class BookmarkController extends BaseRestController {
 	}
 
 	/**
+	 * Permission callback for saving a post: a member who may interact, on a site with Bookmarks on.
+	 *
+	 * Removing a bookmark and reading the saved list stay open when the feature is
+	 * off, so a member can still clear or see what they saved earlier.
+	 *
+	 * @return true|WP_Error
+	 */
+	public function require_bookmark(): bool|WP_Error {
+		$allowed = $this->require_interact();
+
+		return true === $allowed
+			? ( buddynext_feature_refusal( 'bookmarks', 'bookmarks_disabled', __( 'Bookmarks are turned off on this community.', 'buddynext' ) ) ?? true )
+			: $allowed;
+	}
+
+	/**
 	 * Bookmark a post.
 	 *
 	 * @param WP_REST_Request $request Incoming request.
@@ -106,11 +118,6 @@ class BookmarkController extends BaseRestController {
 	public function bookmark( WP_REST_Request $request ): WP_REST_Response|WP_Error {
 		$post_id = (int) $request->get_param( 'id' );
 		$user_id = get_current_user_id();
-
-		$off = buddynext_feature_refusal( 'bookmarks', 'bookmarks_disabled', __( 'Bookmarks are turned off on this community.', 'buddynext' ) );
-		if ( $off ) {
-			return $off;
-		}
 
 		// Same gate the read endpoints use: no engagement with a post the viewer
 		// cannot see.
@@ -198,73 +205,22 @@ class BookmarkController extends BaseRestController {
 	/**
 	 * Hydrate a list of post IDs into visible post records.
 	 *
-	 * Applies the same visibility gates as the bookmarks template + the
-	 * PostController::get_post() endpoint: blocks, secret-space membership,
-	 * followers-only privacy, private privacy, suspended author. Deleted or
-	 * unpublished posts are filtered silently.
+	 * PostService::filter_visible() decides, the one gate every post list uses
+	 * (hidden authors, Space visibility, audience, status), resolved for the page
+	 * in one batch. Order is preserved.
 	 *
 	 * @param int[] $post_ids Post IDs to hydrate.
 	 * @param int   $viewer   Viewing user ID.
 	 * @return array<int,array<string,mixed>> Hydrated, visible posts (order preserved).
 	 */
 	private function hydrate_visible_posts( array $post_ids, int $viewer ): array {
-		if ( empty( $post_ids ) ) {
-			return array();
-		}
-
 		$post_service = new PostService();
-		$blocks       = function_exists( 'buddynext_service' ) ? buddynext_service( 'blocks' ) : new BlockService();
-		$follows      = function_exists( 'buddynext_service' ) ? buddynext_service( 'follows' ) : new FollowService();
-		$space_svc    = new SpaceService();
-		$space_mem    = new SpaceMemberService();
-
-		$visible = array();
-		foreach ( $post_ids as $post_id ) {
-			$post = $post_service->get( (int) $post_id );
-			if ( null === $post ) {
-				continue;
+		$visible      = array();
+		foreach ( $post_service->filter_visible( $post_ids, $viewer ) as $post_id ) {
+			$post = $post_service->get( $post_id );
+			if ( null !== $post ) {
+				$visible[] = $post;
 			}
-			if ( isset( $post['status'] ) && 'published' !== $post['status'] ) {
-				continue;
-			}
-
-			$author_id = (int) ( $post['user_id'] ?? 0 );
-			if ( $author_id <= 0 ) {
-				continue;
-			}
-			if ( $author_id !== $viewer && $blocks->is_blocking_either( $viewer, $author_id ) ) {
-				continue;
-			}
-
-			$space_id = (int) ( $post['space_id'] ?? 0 );
-			if ( $space_id > 0 ) {
-				$space = $space_svc->get( $space_id );
-				if ( null !== $space && 'secret' === ( $space['type'] ?? '' ) ) {
-					$is_member = $space_mem->is_member( $space_id, $viewer );
-					if ( ! $is_member && ! user_can( $viewer, 'manage_options' ) ) {
-						continue;
-					}
-				}
-			}
-
-			// Admins (manage_options) bypass followers-only, matching the secret-space
-			// gate above and the suspension gate below that already grant them access.
-			// 'private' ("Only Me") stays author-only even for admins.
-			if ( 'followers' === ( $post['privacy'] ?? '' ) && $author_id !== $viewer
-				&& ! user_can( $viewer, 'manage_options' ) ) {
-				if ( ! $follows->is_following( $viewer, $author_id ) ) {
-					continue;
-				}
-			}
-			if ( 'private' === ( $post['privacy'] ?? '' ) && $author_id !== $viewer ) {
-				continue;
-			}
-
-			if ( buddynext_service( 'moderation' )->hides_author_from( $author_id, $viewer ) ) {
-				continue;
-			}
-
-			$visible[] = $post;
 		}
 
 		return $visible;

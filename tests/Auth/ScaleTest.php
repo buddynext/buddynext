@@ -86,11 +86,9 @@ class ScaleTest extends \WP_UnitTestCase {
 		$manager = new \BuddyNext\Admin\Members\ApprovalManager();
 
 		$count = new \ReflectionMethod( $manager, 'pending_count' );
-		$count->setAccessible( true );
 		$this->assertSame( 60, $count->invoke( $manager ), 'the owner must be told the real size of the queue' );
 
 		$page_of = new \ReflectionMethod( $manager, 'pending_users' );
-		$page_of->setAccessible( true );
 
 		$this->assertCount( 50, $page_of->invoke( $manager, 1 ) );
 		$this->assertCount( 10, $page_of->invoke( $manager, 2 ), 'page 2 must be reachable' );

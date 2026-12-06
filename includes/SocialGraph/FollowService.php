@@ -987,20 +987,17 @@ class FollowService {
 			return array();
 		}
 
-		// Never suggest a user in a block relationship with the viewer (either
-		// direction). Filtered here in the service — not only at the controller —
-		// so every caller of suggestions() is protected. Resolved in one batch
-		// query (no N+1) with no bn_blocks JOIN, preserving the single-table
-		// constraint the SELECT above relies on.
+		// Never suggest a member hidden from the viewer (PrivacyService read rule:
+		// a block either way, a hide-posts suspension or a shadow ban). Applied after
+		// the ranked-id cache, so a block made since is honoured at once, in one
+		// batch for the whole list. The ranked ids are cached per viewer, and a
+		// suspension or shadow ban does not bust that cache, so this re-check stays.
 		if ( $ids ) {
-			$blocks = function_exists( 'buddynext_service' ) ? buddynext_service( 'blocks' ) : null;
-			if ( $blocks && method_exists( $blocks, 'blocking_either_map' ) ) {
-				$blocked = $blocks->blocking_either_map( $user_id, $ids );
-				if ( $blocked ) {
-					$ids = array_values(
-						array_filter( $ids, static fn( int $id ): bool => ! isset( $blocked[ $id ] ) )
-					);
-				}
+			$hidden = array_flip( buddynext_service( 'privacy' )->hidden_member_ids( $user_id, $ids ) );
+			if ( $hidden ) {
+				$ids = array_values(
+					array_filter( $ids, static fn( int $id ): bool => ! isset( $hidden[ $id ] ) )
+				);
 			}
 		}
 
@@ -1049,7 +1046,7 @@ class FollowService {
 		$exclude   = array_merge( $following, array( $user_id ) );
 
 		$scores = array();
-		foreach ( $this->fof_candidate_ids( $following, $exclude ) as $id ) {
+		foreach ( $this->fof_candidate_ids( $following, $exclude, $user_id ) as $id ) {
 			$scores[ $id ] = self::W_FOF;
 		}
 		foreach ( $this->interest_overlap_counts( $user_id, $exclude ) as $id => $shared ) {
@@ -1080,9 +1077,10 @@ class FollowService {
 	 *
 	 * @param int[] $following Viewer's (bounded) followed-user ids.
 	 * @param int[] $exclude   Ids to exclude (followed set + self).
+	 * @param int   $viewer_id Viewer the suggestions are for.
 	 * @return int[]
 	 */
-	private function fof_candidate_ids( array $following, array $exclude ): array {
+	private function fof_candidate_ids( array $following, array $exclude, int $viewer_id ): array {
 		if ( empty( $following ) ) {
 			return array();
 		}
@@ -1094,11 +1092,11 @@ class FollowService {
 		$exclude_ph = implode( ', ', array_fill( 0, count( $exclude ), '%d' ) );
 
 		// A suggestion is someone the member directory would show: the directory's
-		// own rule (suspended, shadow-banned, directory opt-out, awaiting approval).
-		// The hide_posts content gate used before let a suspended member through.
+		// own rule for this viewer (hidden members, directory opt-out, awaiting
+		// approval), so the LIMIT counts only members that can be shown.
 		// Private accounts ARE intentionally suggestible: bn_account_private
 		// gates activity visibility, not discoverability.
-		$moderation_where = 'AND ' . implode( ' AND ', \BuddyNext\Profile\MemberDirectoryService::exclusion_clauses( 'f.following_id' ) );
+		$moderation_where = 'AND ' . implode( ' AND ', \BuddyNext\Profile\MemberDirectoryService::exclusion_clauses( 'f.following_id', $viewer_id ) );
 
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- $friends_ph/$exclude_ph are generated %d lists bound via array_merge(); $moderation_where is a self-built, word-char-sanitised fragment with no placeholders.
 		$rows = $wpdb->get_col(
@@ -1209,7 +1207,7 @@ class FollowService {
 		$exclude_ph  = implode( ', ', array_fill( 0, count( $exclude ), '%d' ) );
 
 		// The member directory's "who may be found" rule, as for friends-of-friends.
-		$moderation_where = 'AND ' . implode( ' AND ', \BuddyNext\Profile\MemberDirectoryService::exclusion_clauses( 'pv.user_id' ) );
+		$moderation_where = 'AND ' . implode( ' AND ', \BuddyNext\Profile\MemberDirectoryService::exclusion_clauses( 'pv.user_id', $user_id ) );
 
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- $picks_ph/$exclude_ph are generated placeholder lists; every placeholder is bound via one array_merge() argument; $moderation_where is a self-built, word-char-sanitised fragment with no placeholders.
 		$rows = $wpdb->get_results(
@@ -1288,13 +1286,14 @@ class FollowService {
 	/**
 	 * Resolve the system 'interests' profile field id (0 when absent).
 	 *
-	 * Missing field (deleted install state, isolation harness) simply
+	 * Missing or Off field (deleted install state, owner choice, isolation harness) simply
 	 * disables the interest branch — never a throw (no-fatal contract).
 	 *
 	 * @return int
 	 */
 	private function interests_field_id(): int {
-		$cached = wp_cache_get( 'interests_field_id', self::SUGGEST_CACHE_GROUP );
+		$cache_key = 'interests_field_id_' . \BuddyNext\Profile\ProfileService::definitions_stamp();
+		$cached    = wp_cache_get( $cache_key, self::SUGGEST_CACHE_GROUP );
 		if ( false !== $cached ) {
 			return (int) $cached; // A persistent cache returns the int as a numeric string.
 		}
@@ -1303,12 +1302,14 @@ class FollowService {
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$field_id = (int) $wpdb->get_var(
 			"SELECT id FROM {$wpdb->prefix}bn_profile_fields
-			  WHERE field_key = 'interests' AND type = 'category_multiselect'
+			  WHERE field_key = 'interests' AND type = 'category_multiselect' AND is_active = 1
 			  LIMIT 1"
 		);
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 
-		wp_cache_set( 'interests_field_id', $field_id, self::SUGGEST_CACHE_GROUP, self::SUGGEST_CACHE_TTL );
+		if ( '' === $wpdb->last_error ) { // A failed read is served but never cached.
+			wp_cache_set( $cache_key, $field_id, self::SUGGEST_CACHE_GROUP, self::SUGGEST_CACHE_TTL );
+		}
 
 		return $field_id;
 	}

@@ -776,9 +776,9 @@
 	   Jetonomy (purple) + MediaVerse (teal) brand accents, which read as a
 	   generic purple/teal "AI" gradient rather than on-brand BuddyNext. */
 	background:
-		radial-gradient(circle at 20% 30%, color-mix(in oklch, var(--bn-accent) 30%, transparent), transparent 55%),
-		radial-gradient(circle at 78% 70%, color-mix(in oklch, var(--bn-accent-600, var(--bn-accent)) 20%, transparent), transparent 50%),
-		linear-gradient(135deg, var(--bn-accent-100), color-mix(in oklch, var(--bn-accent) 12%, var(--bn-sunken)));
+		radial-gradient(circle at 20% 30%, color-mix(in oklab, var(--bn-accent) 30%, transparent), transparent 55%),
+		radial-gradient(circle at 78% 70%, color-mix(in oklab, var(--bn-accent-600, var(--bn-accent)) 20%, transparent), transparent 50%),
+		linear-gradient(135deg, var(--bn-accent-100), color-mix(in oklab, var(--bn-accent) 12%, var(--bn-sunken)));
 	background-size: cover;
 	background-position: center;
 }
@@ -806,7 +806,7 @@
 	background: repeating-linear-gradient(
 		-30deg,
 		transparent 0 26px,
-		color-mix(in oklch, var(--bn-ink) 4%, transparent) 26px 27px
+		color-mix(in oklab, var(--bn-ink) 4%, transparent) 26px 27px
 	);
 	mix-blend-mode: multiply;
 	opacity: 0.55;
@@ -817,7 +817,7 @@
 	position: absolute;
 	inset-block-end: var(--bn-s3);
 	inset-inline-end: var(--bn-s3);
-	background: color-mix(in oklch, var(--bn-ink) 75%, transparent);
+	background: color-mix(in oklab, var(--bn-ink) 75%, transparent);
 	color: var(--bn-surface);
 	padding: var(--bn-s1) var(--bn-s3);
 	border-radius: var(--bn-r-sm);
@@ -836,7 +836,7 @@
 }
 .bn-pf-cover__edit:hover,
 .bn-pf-cover__edit:focus-visible {
-	background: color-mix(in oklch, var(--bn-ink) 88%, transparent);
+	background: color-mix(in oklab, var(--bn-ink) 88%, transparent);
 	color: var(--bn-surface);
 }
 /* The #cover deep link lands here: a ring, not only a darker fill (as the avatar button). */
@@ -1229,7 +1229,7 @@
 	font-size: 11px;
 	font-weight: var(--bn-fw-semibold);
 	color: var(--bn-accent-text);
-	background: color-mix(in oklch, var(--bn-accent) 14%, var(--bn-surface));
+	background: color-mix(in oklab, var(--bn-accent) 14%, var(--bn-surface));
 	border-radius: 999px;
 	padding: 1px 8px;
 }
@@ -1966,7 +1966,7 @@ a.bn-space-row:hover .bn-space-name {
 .bn-member-card .bn-avatar img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
 .bn-connected-badge { display: inline-flex; align-items: center; gap: 4px; background: var(--bn-success-bg); color: var(--green); font-size: var(--text-xs); font-weight: var(--fw-bold); padding: 3px var(--bn-s2); border-radius: var(--bn-r-full); margin-bottom: var(--bn-s3); }
 .bn-btn-view { background: var(--bn-accent-solid); color: var(--bn-accent-fg); padding: 6px var(--bn-s3); border-radius: 14px; font-size: var(--text-xs); font-weight: var(--fw-bold); cursor: pointer; border: none; font-family: var(--font-body); text-decoration: none; transition: background 0.15s; }
-.bn-btn-view:hover { background: color-mix(in oklch, var(--bn-accent-solid) 82%, black); color: var(--bn-accent-fg); }
+.bn-btn-view:hover { background: color-mix(in oklab, var(--bn-accent-solid) 82%, black); color: var(--bn-accent-fg); }
 .bn-btn-message { background: var(--bg); color: var(--text-2); padding: 6px 10px; border-radius: 14px; font-size: var(--text-base); cursor: pointer; border: 1.5px solid var(--border); font-family: var(--font-body); line-height: 1; transition: border-color 0.15s; text-decoration: none; }
 .bn-btn-message:hover { border-color: var(--brand); }
 .bn-empty-icon  { margin-bottom: var(--bn-s3); }
@@ -2172,7 +2172,7 @@ a.bn-space-row:hover .bn-space-name {
 	width: 44px;
 	height: 44px;
 	border-radius: var(--bn-r-full);
-	background: color-mix(in oklch, var(--bn-ink) 75%, transparent);
+	background: color-mix(in oklab, var(--bn-ink) 75%, transparent);
 	color: var(--bn-surface);
 	border: none;
 	box-shadow: var(--bn-shadow-sm);

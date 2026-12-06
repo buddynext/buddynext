@@ -25,7 +25,7 @@ The result is fewer items in the moderation queue, less moderator fatigue, and a
 Members never configure safeguards - they experience them. When a member writes a post or comment, the checks run in order before the content is saved:
 
 1. **Blocked IP** - the cheapest, hardest stop. If the member's IP address is on the blocklist, the post is refused.
-2. **Banned words** - if the content contains a banned word or phrase (site-wide, or specific to the space they are posting in), the post is rejected with a clear message.
+2. **Banned words** - if the content contains a banned word or phrase (site-wide, or specific to the space they are posting in), the post is rejected with a clear message. A Space's own banned words also apply to comments, forum replies, edits and the text of link previews; a banned word in a link preview drops the preview, not the post.
 3. **Blocked link domains** - if the post attaches a link to a blocked domain, it is refused.
 4. **Post rate limit** - if the member has already hit the per-minute post cap, they are asked to slow down.
 5. **Banned hashtags** - if the post uses a hashtag on the banned list, it is refused.
@@ -40,7 +40,7 @@ A flagged post is not blocked. It publishes normally, and a report is filed to t
 
 ## Setting it up (for owners)
 
-All safeguards live under **BuddyNext > Automation > Controls**. Each one is a single option you can change at any time without touching code. Leave a list empty to turn a list-based guard off. Numeric guards that can be switched off carry a tick box for it - untick the box and the number field is ignored. A few guards have no off switch and take a minimum of 1; they are marked below.
+All safeguards live under **BuddyNext > Moderation > Controls**. Each one is a single option you can change at any time without touching code. Leave a list empty to turn a list-based guard off. Numeric guards that can be switched off carry a tick box for it - untick the box and the number field is ignored. A few guards have no off switch and take a minimum of 1; they are marked below.
 
 | Setting | What it does | Default |
 |---|---|---|
@@ -56,7 +56,7 @@ All safeguards live under **BuddyNext > Automation > Controls**. Each one is a s
 | Queue alert threshold | Number of unreviewed items in the moderation queue that triggers a daily email to admins (sent to the Admin alert email), so a growing backlog does not go unnoticed. Untick **Email admins when the queue builds up** to disable it. | 20 |
 | Strikes before warning | Number of strikes against a member that triggers an automatic warning. Minimum 1; there is no off switch, and 0 is not accepted. | 2 |
 | Strikes before suspension | Number of strikes that triggers an automatic suspension. Minimum 1; there is no off switch, and 0 is not accepted. | 5 |
-| Strikes before permanent ban | Number of lifetime strikes that triggers an automatic permanent ban. Untick **Permanently ban after enough strikes** to disable. | 0 (off) |
+| Strikes before permanent ban | Number of active strikes (reversed strikes do not count) that triggers an automatic permanent ban, including for a member who is already suspended. Untick **Permanently ban after enough strikes** to disable. | 0 (off) |
 
 
 > **Tip:** Set the strike thresholds so they escalate in order: warn at the lowest count, suspend higher, permanent ban highest (or left at 0 if you never want an automatic permanent ban). A member who keeps accumulating strikes is warned first, suspended next, and only banned if the behavior continues.
@@ -92,4 +92,4 @@ The free safeguards on this page run first and stack with these Pro tools throug
 - [Direct Messaging](../messaging-notifications/01-direct-messaging.md) - the same banned-word and blocked-link checks applied to messages
 - [Notifications](../messaging-notifications/02-notifications.md) - the post-approved / post-not-approved events a held post triggers
 - [Auto-Moderation Rules](../pro/14-auto-moderation.md) - the Pro rules that stack on this pipeline
-- [AI Feed and Moderation](../pro/15-ai-feed-and-moderation.md) - Pro automated content scoring
+- [AI Settings](../pro/15-ai-feed-and-moderation.md) - Pro automated content scoring

@@ -76,23 +76,26 @@ export function bnApplyFilters( hook, value, ...args ) {
 }
 
 /**
- * Refuse to insert a server-rendered feed card client-side.
+ * Show a post the member just made (a new post or a repost), without a reload.
  *
- * DISABLED and always returns false. A post card is an Interactivity island; the
- * API hydrates islands present at first paint, so markup injected afterwards is
- * inert — React / Comment / Share / Save all dead until reload (cards 10127252280
- * and 10127947165). There is no supported client-side hydrate: WP exports no
- * public hydrate from @wordpress/interactivity, and core's router uses privateApis
- * a plugin must not depend on. Returning false routes both callers (composer
- * submit, repost) into the reload fallback they already carry, so the member gets
- * a fully-hydrated card from the server. The real fix is rendering the feed
- * through the Interactivity API itself (data-wp-each), planned separately.
+ * A server-drawn card cannot be inserted from JS: it is an Interactivity island
+ * and WP exports no public hydrate, so injected markup stays inert (cards
+ * 10127252280, 10127947165). feed/store.js answers this event the way the
+ * new-posts pill does: the Interactivity Router re-renders the feed region with
+ * the new post on top, hydrated, and the scroll position is kept. A page with no
+ * feed region leaves the event unanswered, and only then does the page reload,
+ * with the toast parked across it.
  *
- * @param {string} html Server-rendered card markup (ignored).
- * @return {boolean} Always false.
+ * @param {number} postId  The new post's id.
+ * @param {string} message Confirmation toast.
+ * @param {Object} [opts]  bnToast() options, e.g. { tone: 'success' }.
+ * @return {void}
  */
-export function prependFeedCard( html ) {
-	return false;
+export function bnShowPosted( postId, message, opts ) {
+	const event = new CustomEvent( 'buddynext:posted', { cancelable: true, detail: { postId: Number( postId ) || 0, message, opts: opts || {} } } );
+	if ( document.dispatchEvent( event ) ) {
+		window.bnReloadWithToast( message, opts );
+	}
 }
 
 /**

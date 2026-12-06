@@ -129,7 +129,6 @@ class SearchServiceTest extends \WP_UnitTestCase {
 	 */
 	private function decorate( array $item ): array {
 		$method = new \ReflectionMethod( $this->service, 'decorate_grouped_item' );
-		$method->setAccessible( true );
 
 		return $method->invoke( $this->service, $item, 'post' );
 	}
@@ -183,17 +182,22 @@ class SearchServiceTest extends \WP_UnitTestCase {
 
 	// ── Suspension + shadow-ban filtering ──────────────────────────────────
 
-	public function test_search_excludes_suspended_user_content(): void {
+	public function test_search_keeps_a_plain_suspension_and_drops_a_hide_posts_one(): void {
 		$suspended_user = self::factory()->user->create();
+		$hidden_user    = self::factory()->user->create();
 		$this->service->index( 'post', 99, 'Suspended Content', 'visible test', $suspended_user );
+		$this->service->index( 'post', 98, 'Hidden Content', 'visible test', $hidden_user );
 
 		wp_set_current_user( $this->admin_id );
 		$this->moderation->suspend_user( $suspended_user, $this->admin_id, 'test', array() );
+		$this->moderation->suspend_user( $hidden_user, $this->admin_id, 'test', array( 'hide_posts' => true ) );
+		wp_set_current_user( 0 );
 
 		$results = $this->service->search( 'visible test' );
 
-		$object_ids = array_column( $results['items'], 'object_id' );
-		$this->assertNotContains( 99, $object_ids );
+		$object_ids = array_map( 'intval', array_column( $results['items'], 'object_id' ) );
+		$this->assertContains( 99, $object_ids, 'A plain suspension locks actions only (1.3.1).' );
+		$this->assertNotContains( 98, $object_ids );
 	}
 
 	public function test_search_excludes_shadow_banned_user_content(): void {

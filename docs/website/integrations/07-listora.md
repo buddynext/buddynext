@@ -27,7 +27,7 @@ The directory itself - submitting a listing, browsing the directory, editing or 
 - **Approved reviews appear in the feed.** When a review of a published listing is approved, a "reviewed a listing" card shows the rating and an excerpt and links to the review. Editing the review refreshes the card. Rejecting or deleting the review removes it, and unpublishing the listing hides its review cards until it is republished. It follows the **Feed** switch and needs WB Listora 2.1.1 or later.
 - **Listings are searchable in the community.** Each published listing is added to community search, so a member searching for a business, service, or place finds it alongside people and spaces.
 - **A member's listings show on their profile.** BuddyNext adds a Listings panel to the member's profile **Portfolio** tab, so anyone viewing the profile sees what that member has listed (title, category or location, a Verified flag and the rating), linking out to each listing's WB Listora page. On their own profile the member also gets a **Manage Business** button that opens the WB Listora dashboard.
-- **Listings come down automatically.** When a listing leaves public view - it is unpublished, set to draft or pending, or deleted - its community surfacing is removed too, so the feed and search only show listings that are actually live.
+- **Listings come down automatically.** When a listing leaves public view (unpublished, set to draft or pending, or trashed), its feed card is hidden and its search entry removed, so the feed and search only show listings that are actually live. Republishing brings back the same card with its comments. A permanently deleted listing loses its card. Nothing is ever deleted from WB Listora.
 
 > **Note:** Submitting, editing, and managing listings happen on WB Listora's screens. BuddyNext does not replace those - it surfaces the results in the community.
 
@@ -67,11 +67,13 @@ Beyond surfacing new listings in the feed and search, WB Listora can run a curat
 
 **Requirements.** Needs BuddyNext Pro and WB Listora 1.8.0 or newer (the release that added the space-listings storage and its REST endpoints). Without them the Businesses tab simply does not appear, and the rest of the WB Listora integration - feed, search, the profile Listings panel - is unaffected. WB Listora still owns the listings themselves; this feature only decides which of them a space showcases.
 
+If a Space is deleted, its listings stay in WB Listora and their feed cards move to another open Space or the site feed.
+
 ## Good to know
 
-- **Listings appear and disappear with their public status.** BuddyNext keys off the listing's WordPress publish status: a listing becomes a feed and search entry when it goes public, and that entry is removed when the listing leaves public view or is deleted. There is no separate approval step to wire - public status is the signal.
+- **Listings appear and disappear with their public status.** BuddyNext keys off the listing's WordPress publish status: a listing becomes a feed and search entry when it goes public, and its feed card is hidden and its search entry removed when the listing leaves public view. A permanent delete removes the card. There is no separate approval step to wire - public status is the signal.
 - **Turning search off clears the index.** Switching **Search** off does not only stop new listings being indexed - it also removes the ones already there. Nothing is deleted from WB Listora itself; only the community search index is cleared. Switch it back on and listings are indexed again as they are published or updated.
-- **The published link is reconstructed so removal matches.** When a listing comes down, BuddyNext rebuilds the same published URL it surfaced, so the right feed and search entry is removed cleanly with nothing left behind.
+- **The published link is reconstructed so removal matches.** When a listing comes down, BuddyNext rebuilds the same published URL it surfaced, so the right feed and search entry is withdrawn cleanly with nothing left behind in BuddyNext. The listing itself stays in WB Listora.
 - **WB Listora keeps its own notifications for now.** This integration surfaces listings in the feed and search; WB Listora's own notifications continue to work as they do on their own.
 - **Inert when WB Listora is not installed.** Without the WB Listora plugin, the integration does nothing - no feed activity and no search entries. BuddyNext checks for WB Listora before wiring anything in, so a site without it sees no errors and no empty surfaces.
 - **WB Listora owns the data.** All listings, categories, and forms live in WB Listora. BuddyNext reacts to status changes and links out to its pages; it does not store or edit the listings.

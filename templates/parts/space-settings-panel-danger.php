@@ -152,7 +152,7 @@ do_action( 'buddynext_part_space_settings_panel_danger_before', $args );
 	</div>
 </div>
 
-<!-- Transfer-ownership modal — REACTIVE: hidden bound to the store's state.modalTransferHidden (global modalTransferOpen)
+<!-- Transfer-ownership modal — REACTIVE: hidden bound to !state.modalTransferOpen (a global flag)
 	via the buddynext/spaces state getter; the opener action flips the flag, and
 	data-bn-modal-close / Escape clear it. No imperative .hidden toggle. -->
 <div
@@ -161,7 +161,7 @@ do_action( 'buddynext_part_space_settings_panel_danger_before', $args );
 	aria-modal="true"
 	aria-labelledby="bn-transfer-title"
 	hidden
-	data-wp-bind--hidden="state.modalTransferHidden"
+	data-wp-bind--hidden="!state.modalTransferOpen"
 	data-bn-modal="transfer-ownership"
 	data-bn-space-id="<?php echo esc_attr( (string) $bn_space_id ); ?>"
 >
@@ -252,14 +252,14 @@ buddynext_get_template(
 );
 ?>
 
-<!-- Archive-space confirm modal — REACTIVE: hidden bound to the store's state.modalArchiveHidden (global modalArchiveOpen). -->
+<!-- Archive-space confirm modal — REACTIVE: hidden bound to !state.modalArchiveOpen (a global flag). -->
 <div
 	class="bn-modal-backdrop"
 	role="dialog"
 	aria-modal="true"
 	aria-labelledby="bn-archive-space-title"
 	hidden
-	data-wp-bind--hidden="state.modalArchiveHidden"
+	data-wp-bind--hidden="!state.modalArchiveOpen"
 	data-bn-modal="archive-space"
 >
 	<div class="bn-modal__panel" data-size="sm">

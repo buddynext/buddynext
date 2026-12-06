@@ -32,7 +32,7 @@
  * derive from the global scale where one exists, and define a clearly-named
  * component token only for genuinely off-grid shell geometry (icon glyph size,
  * count-badge pill size, the right-sidebar width, the notification dropdown
- * panel, the mobile bottom-bar clearance). No raw colour/typography lives here
+ * panel). No raw colour/typography lives here
  * — those always reference the global --bn-* tokens. */
 :root {
 	--bn-shell-sidebar-w:       320px;
@@ -44,7 +44,6 @@
 	--bn-notif-avatar-size:     36px;
 	--bn-rail-logo-maxh:        32px;
 	--bn-rail-logo-maxh-sm:     28px;
-	--bn-mobile-nav-clearance:  88px;
 }
 
 /* ── Full-width burst-out — .bn-app escapes the theme container ────────────
@@ -398,7 +397,7 @@ body.admin-bar .bn-app__rail {
 
 .bn-rail__badge {
 	background: var(--bn-danger);
-	color: var(--bn-accent-fg);
+	color: var(--bn-danger-fg);
 	font-size: var(--bn-text-2xs);
 	font-weight: var(--bn-fw-bold);
 	min-width: var(--bn-rail-badge-size);
@@ -652,26 +651,6 @@ body.admin-bar .bn-app__rail {
 		display: none;
 	}
 	/*
-	 * Clear the fixed bottom nav on the DOCUMENT, not on our own wrapper.
-	 *
-	 * This clearance used to sit on .bn-app__main. That reserves space inside
-	 * the plugin's column only, but .bn-mobile-nav is `position: fixed` — it
-	 * overlaps whatever occupies the bottom of the VIEWPORT, and the theme's
-	 * get_header()/get_footer() output renders outside .bn-app entirely (see
-	 * templates/shell/hub-shell.php). So on any theme with a visible footer the
-	 * bar sat on top of the copyright line: measured a 53px overlap at 390px on
-	 * Reign, with .bn-app__main carrying 88px of clearance and the footer 0.
-	 *
-	 * Padding the body instead extends the scroll area past everything the page
-	 * renders — our content AND the theme's footer — so nothing is permanently
-	 * obscured. Scoped with :has(.bn-app) so a page without the BuddyNext shell
-	 * (and therefore without the bar) keeps its own spacing; :has() is already
-	 * used elsewhere in this file and in bn-base.css.
-	 *
-	 * Deliberately NOT kept on .bn-app__main as well — two stacked clearances
-	 * would reserve 176px and leave a dead gap above the footer.
-	 */
-	/*
 	 * The shell's own root carries no theme gutter on mobile.
 	 *
 	 * .bn-app is OUR element, but a theme wrapper can still style it from outside —
@@ -694,8 +673,6 @@ body.admin-bar .bn-app__rail {
 	}
 
 	.bn-app__main {
-		padding-bottom: var(--bn-mobile-nav-clearance); /* clear .bn-mobile-nav bottom bar */
-
 		/*
 		 * ONE gutter on mobile, and it is ours.
 		 *
@@ -714,34 +691,6 @@ body.admin-bar .bn-app__rail {
 		 * the space between its border and its text.
 		 */
 		padding-inline: var(--bn-s3);
-	}
-
-	/*
-	 * ...and clear it for the THEME'S footer too, which is the half that was
-	 * missing. The rule above reserves space inside the plugin's own column, but
-	 * .bn-mobile-nav is `position: fixed` — it overlays whatever sits at the
-	 * bottom of the VIEWPORT, and get_header()/get_footer() render outside
-	 * .bn-app entirely (templates/shell/hub-shell.php). On Reign at 390px the
-	 * bar sat squarely on the copyright line.
-	 *
-	 * Padding `body` does NOT work and was tried first: the theme sets
-	 * `body { height: 100vh; box-sizing: border-box }`, so body padding is
-	 * absorbed inside that fixed box and never extends the document. body's own
-	 * last child is a zero-height <script>, so `> *:last-child` is no use
-	 * either. The footer's own box is what has to grow.
-	 *
-	 * The footer belongs to the theme, so this matches on the conventional
-	 * markup rather than one theme's class: a direct <footer>, a <footer> one
-	 * level down (body > .site > footer — Reign/BuddyX), and the two class names
-	 * WordPress themes overwhelmingly use. A theme that matches none of these
-	 * still keeps the .bn-app__main clearance above, so its own content is never
-	 * obscured — only its footer would be.
-	 */
-	body:has(.bn-app) > footer,
-	body:has(.bn-app) > * > footer,
-	body:has(.bn-app) .site-footer,
-	body:has(.bn-app) #colophon {
-		padding-bottom: var(--bn-mobile-nav-clearance);
 	}
 
 	/*

@@ -46,6 +46,9 @@ class FeedListener implements ListenerInterface {
 		// One live read per card type for the whole page, on the web feed and on REST alike.
 		add_action( 'buddynext_feed_items_primed', array( IntegrationActivity::class, 'prime_live' ), 5, 2 );
 		add_filter( 'buddynext_feed_item_enriched', array( IntegrationActivity::class, 'enrich_item' ), 20, 2 );
+		// The preview comment under each card, for the page, before cards are enriched: the REST feed and the
+		// post card template read the same primed answer.
+		add_action( 'buddynext_feed_items_primed', array( $this, 'prime_preview_comments' ), 6, 2 );
 
 		add_action( 'buddynext_post_created', array( $this, 'bust_writer' ), 10, 2 );
 		add_action( 'buddynext_post_deleted', array( $this, 'bust_writer' ), 10, 2 );
@@ -129,5 +132,51 @@ class FeedListener implements ListenerInterface {
 	 */
 	public function bust_space( int $space_id ): void {
 		$this->cache->invalidate_space( $space_id );
+	}
+
+	/**
+	 * The primed preview comments of the page being rendered, by post id (null = nothing to show).
+	 *
+	 * Filled by prime_preview_comments() and read by the post card template, which never queries: a card the
+	 * page did not prime simply has no preview.
+	 *
+	 * @var array<int,array<string,mixed>|null>
+	 */
+	private static array $previews = array();
+
+	/**
+	 * Warm the preview comments of one page of feed items (one batch, cached per post).
+	 *
+	 * A failure here leaves the cards without a preview; it never stops the feed.
+	 *
+	 * @param array<int,array<string,mixed>> $items  Feed items.
+	 * @param int                            $viewer Viewer id.
+	 * @return void
+	 */
+	public function prime_preview_comments( $items, $viewer ): void {
+		$owners = array();
+		foreach ( (array) $items as $item ) {
+			// A post with no comments has nothing to preview, so it costs no query.
+			if ( ! empty( $item['id'] ) && ( ! isset( $item['comment_count'] ) || (int) $item['comment_count'] > 0 ) ) {
+				$owners[ (int) $item['id'] ] = (int) ( $item['user_id'] ?? 0 );
+			}
+		}
+		try {
+			self::$previews = buddynext_service( 'comments' )->previews_for_posts( $owners, (int) $viewer ) + self::$previews;
+		} catch ( \Throwable $e ) {
+			unset( $e );
+		}
+	}
+
+	/**
+	 * The preview comment a card shows under its action bar, from the page's primed batch.
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param int $post_id Post id.
+	 * @return array<string,mixed>|null Null when the page was not primed for the post or it has no comment to show.
+	 */
+	public static function preview_for( int $post_id ): ?array {
+		return self::$previews[ $post_id ] ?? null;
 	}
 }

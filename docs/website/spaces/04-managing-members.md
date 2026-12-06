@@ -96,7 +96,7 @@ On the other two types the toggle is not shown, because it would have nothing to
 
 ![The admin spaces list sorted by Last Activity](../images/admin-spaces-directory.webp)
 
-The **BuddyNext > Spaces > Directory** roster in wp-admin gained two owner tools:
+The **BuddyNext > Community > Spaces directory** roster in wp-admin gained two owner tools:
 
 - **Last Activity** - each space shows when something last happened in it ("2 days ago"), and the column header sorts by it. On a large site this is how you separate the spaces that are alive from the ones that quietly died - sort by activity, review the tail, archive what nobody uses.
 - **Join Requests** - the pending column is now named for what it holds: members waiting for approval on request-to-join spaces.

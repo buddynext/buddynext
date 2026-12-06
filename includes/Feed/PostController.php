@@ -38,7 +38,7 @@ class PostController extends BaseRestController {
 			array(
 				'methods'             => 'POST',
 				'callback'            => array( $this, 'create_post' ),
-				'permission_callback' => array( $this, 'require_auth' ),
+				'permission_callback' => array( $this, 'require_create_post' ),
 				// Schema for the create-post payload: gives the REST layer type
 				// validation + sanitisation + self-documentation. Every field is
 				// optional here — PostService::create() owns the business rules
@@ -61,7 +61,7 @@ class PostController extends BaseRestController {
 					),
 					'privacy'                 => array(
 						'type'        => 'string',
-						'description' => __( 'Audience: public, followers, connections, private.', 'buddynext' ),
+						'description' => __( 'Audience: public, followers, connections, space_members or private (members = public, empty = site default). Any other value is refused with 400.', 'buddynext' ),
 						'required'    => false,
 					),
 					'members_only'            => array(
@@ -142,12 +142,12 @@ class PostController extends BaseRestController {
 				array(
 					'methods'             => 'PUT',
 					'callback'            => array( $this, 'update_post' ),
-					'permission_callback' => array( $this, 'require_auth' ),
+					'permission_callback' => array( $this, 'require_edit_post' ),
 				),
 				array(
 					'methods'             => 'DELETE',
 					'callback'            => array( $this, 'delete_post' ),
-					'permission_callback' => array( $this, 'require_auth' ),
+					'permission_callback' => array( $this, 'require_delete_post' ),
 				),
 			)
 		);
@@ -232,6 +232,75 @@ class PostController extends BaseRestController {
 	}
 
 	/**
+	 * Permission callback for creating a post.
+	 *
+	 * Posting inside a Space is governed by the Space post capability (with the
+	 * Space as context), a feed post by create-post, and a scheduled post also by
+	 * schedule-post. Asked here, the route tells a client the answer the post
+	 * gives; PostService::create() keeps the checks that read the content.
+	 *
+	 * @param WP_REST_Request $request Incoming request.
+	 * @return true|WP_Error
+	 */
+	public function require_create_post( WP_REST_Request $request ): bool|WP_Error {
+		$auth = $this->require_auth();
+		if ( true !== $auth ) {
+			return $auth;
+		}
+
+		$space_id = (int) $request->get_param( 'space_id' );
+		$gate     = $space_id > 0
+			? $this->require_cap( 'buddynext-spaces/post', array( 'space_id' => $space_id ) )
+			: $this->require_cap( 'buddynext-feed/create-post' );
+		if ( is_wp_error( $gate ) ) {
+			return $gate;
+		}
+
+		return $request->get_param( 'scheduled_at' ) ? $this->require_cap( 'buddynext-feed/schedule-post' ) : true;
+	}
+
+	/**
+	 * Permission callback for editing a post: the answer PostService::update() gives.
+	 *
+	 * The service's own refusal (suspended, not the author or a moderator, edit
+	 * window closed) is returned when it is a 401/403. A missing or hidden post
+	 * passes so the handler answers its own 404.
+	 *
+	 * @param WP_REST_Request $request Incoming request.
+	 * @return true|WP_Error
+	 */
+	public function require_edit_post( WP_REST_Request $request ): bool|WP_Error {
+		$auth = $this->require_auth();
+		if ( true !== $auth ) {
+			return $auth;
+		}
+
+		$data = null !== $request->get_param( 'content' ) ? array( 'content' => (string) $request->get_param( 'content' ) ) : array();
+		return $this->permission_refusal( ( new PostService() )->edit_refusal( (int) $request->get_param( 'id' ), get_current_user_id(), $data ) );
+	}
+
+	/**
+	 * Permission callback for deleting a post.
+	 *
+	 * Deleting your own post is always allowed; deleting another member's needs
+	 * the delete-any-post capability. A missing post passes so the handler
+	 * answers its own 404.
+	 *
+	 * @param WP_REST_Request $request Incoming request.
+	 * @return true|WP_Error
+	 */
+	public function require_delete_post( WP_REST_Request $request ): bool|WP_Error {
+		$auth = $this->require_auth();
+		if ( true !== $auth ) {
+			return $auth;
+		}
+
+		$author_id = ( new PostService() )->get_author_id( (int) $request->get_param( 'id' ) );
+
+		return $author_id > 0 && get_current_user_id() !== $author_id ? $this->require_cap( 'buddynext-feed/delete-any-post' ) : true;
+	}
+
+	/**
 	 * Create a post.
 	 *
 	 * @param WP_REST_Request $request Incoming request.
@@ -241,27 +310,9 @@ class PostController extends BaseRestController {
 		$user_id  = get_current_user_id();
 		$space_id = $request->get_param( 'space_id' ) ? (int) $request->get_param( 'space_id' ) : null;
 
-		// Role-map enforcement. Posting inside a space is governed by the
-		// space-post capability (with space context); a feed post by the
-		// create-post capability. Scheduling additionally requires schedule-post.
-		if ( $space_id ) {
-			$gate = $this->require_cap( 'buddynext-spaces/post', array( 'space_id' => $space_id ) );
-		} else {
-			$gate = $this->require_cap( 'buddynext-feed/create-post' );
-		}
-		if ( is_wp_error( $gate ) ) {
-			return $gate;
-		}
-		if ( $request->get_param( 'scheduled_at' ) ) {
-			$sched_gate = $this->require_cap( 'buddynext-feed/schedule-post' );
-			if ( is_wp_error( $sched_gate ) ) {
-				return $sched_gate;
-			}
-		}
-
 		$data = array(
 			'type'                    => sanitize_key( $request->get_param( 'type' ) ?? 'text' ),
-			'content'                 => wp_kses_post( (string) ( $request->get_param( 'content' ) ?? '' ) ),
+			'content'                 => (string) ( $request->get_param( 'content' ) ?? '' ),
 			'privacy'                 => null !== $request->get_param( 'privacy' ) ? sanitize_key( (string) $request->get_param( 'privacy' ) ) : null,
 			'space_id'                => $space_id,
 			'media_ids'               => $request->get_param( 'media_ids' ),
@@ -280,20 +331,22 @@ class PostController extends BaseRestController {
 			'announcement_expires_at' => $request->get_param( 'announcement_expires_at' ),
 		);
 
-		// A document attachment resolves to an id-only link_meta — never a title
-		// snapshot, because the card is rendered per viewer. The bridge validates
-		// the poster can actually see the document, so a crafted id cannot smuggle
-		// someone else's document into a post.
+		// A document attachment is an id-only link_meta — never a title snapshot,
+		// because the card is rendered per viewer. PostService::create() checks the
+		// poster can see the document, so a crafted id cannot attach another's.
 		$document_id = (int) ( $request->get_param( 'document_id' ) ?? 0 );
+		// A post carries one of poll, announcement or document. Typing it 'document' here would
+		// drop the poll options or the announcement without a word, so refuse instead.
+		if ( $document_id > 0 && in_array( $data['type'], array( 'poll', 'announcement' ), true ) ) {
+			return new WP_Error(
+				'tool_conflict',
+				__( 'A post can have a poll, an announcement or a document, not two of them.', 'buddynext' ),
+				array( 'status' => 400 )
+			);
+		}
 		if ( 'document' === $data['type'] || $document_id > 0 ) {
-			$doc_meta = class_exists( '\BuddyNext\Bridges\WPMediaVerseBridge' )
-				? \BuddyNext\Bridges\WPMediaVerseBridge::resolve_document_for_post( $document_id )
-				: null;
-			if ( null === $doc_meta ) {
-				return new WP_Error( 'buddynext_document_unavailable', __( 'That document could not be attached.', 'buddynext' ), array( 'status' => 400 ) );
-			}
 			$data['type']      = 'document';
-			$data['link_meta'] = $doc_meta;
+			$data['link_meta'] = array( 'doc_id' => $document_id );
 		}
 
 		$service = function_exists( 'buddynext_service' )
@@ -368,7 +421,7 @@ class PostController extends BaseRestController {
 	 *
 	 * Gated on the site-owner `buddynext_enable_link_preview` toggle (default on)
 	 * so disabling previews disables both the fetch and the rendered card. Returns
-	 * a flat { url, title, description, thumbnail } payload; empty strings when the
+	 * a flat { url, title, description, thumbnail, sig } payload; empty strings when the
 	 * URL is unreachable or carries no OG tags.
 	 *
 	 * @param WP_REST_Request $request Incoming request.
@@ -404,6 +457,11 @@ class PostController extends BaseRestController {
 				'title'       => (string) ( $meta['title'] ?? '' ),
 				'description' => (string) ( $meta['description'] ?? '' ),
 				'thumbnail'   => (string) ( $meta['thumbnail'] ?? '' ),
+				// The picture's size, read once here and sent back in link_meta so the card can pick its layout.
+				'thumb_w'     => (int) ( $meta['thumb_w'] ?? 0 ),
+				'thumb_h'     => (int) ( $meta['thumb_h'] ?? 0 ),
+				// Sent back in link_meta.sig on POST /posts so the post keeps this preview as resolved here.
+				'sig'         => PostService::preview_signature( $url, $meta ),
 			),
 			200
 		);
@@ -467,7 +525,7 @@ class PostController extends BaseRestController {
 
 		$data = array();
 		if ( null !== $request->get_param( 'content' ) ) {
-			$data['content'] = wp_kses_post( (string) $request->get_param( 'content' ) );
+			$data['content'] = (string) $request->get_param( 'content' );
 		}
 		if ( null !== $request->get_param( 'privacy' ) ) {
 			$data['privacy'] = sanitize_key( $request->get_param( 'privacy' ) );
@@ -516,7 +574,8 @@ class PostController extends BaseRestController {
 		// the card can show the edit as the next page load would. Same field the
 		// feed list and the comment PUT already send.
 		$post                 = (array) $service->get( $post_id );
-		$post['content_html'] = buddynext_format_content( (string) ( $post['content'] ?? '' ) );
+		$post['content']      = buddynext_member_text( 'post', $post_id, (string) ( $post['content'] ?? '' ) );
+		$post['content_html'] = buddynext_format_content( $post['content'] );
 
 		return new WP_REST_Response( $post, 200 );
 	}
@@ -531,16 +590,6 @@ class PostController extends BaseRestController {
 		$post_id = (int) $request->get_param( 'id' );
 		$user_id = get_current_user_id();
 		$service = new PostService();
-
-		// Deleting someone else's post requires the delete-any-post capability;
-		// deleting your own is always allowed (delete-own-post, member default).
-		$author_id = (int) $service->get_author_id( $post_id );
-		if ( $author_id > 0 && $author_id !== $user_id ) {
-			$gate = $this->require_cap( 'buddynext-feed/delete-any-post' );
-			if ( is_wp_error( $gate ) ) {
-				return $gate;
-			}
-		}
 
 		$result = $service->delete( $post_id, $user_id );
 

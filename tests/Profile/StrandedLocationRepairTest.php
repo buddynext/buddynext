@@ -101,7 +101,6 @@ class StrandedLocationRepairTest extends WP_UnitTestCase {
 	 */
 	private function upgrade(): void {
 		$run = new \ReflectionMethod( Installer::class, 'maybe_repair_stranded_location_values' );
-		$run->setAccessible( true );
 		$run->invoke( null );
 	}
 

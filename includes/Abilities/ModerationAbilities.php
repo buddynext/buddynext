@@ -1,0 +1,241 @@
+<?php // phpcs:disable WordPress.Files.FileName.NotHyphenatedLowercase,WordPress.Files.FileName.InvalidClassFileName -- PSR-4 naming used throughout this plugin.
+/**
+ * Moderation abilities: the site owner's and moderators' daily work (the reports
+ * queue, suspensions, appeals) and the read-only community overview.
+ *
+ * Each ability runs the moderation REST route as the current user (see Registry),
+ * so the Roles & Capabilities map decides who may act, and the guards those routes
+ * hold (the site owner can never be suspended) apply unchanged.
+ *
+ * @package BuddyNext\Abilities
+ */
+
+declare( strict_types=1 );
+
+namespace BuddyNext\Abilities;
+
+use BuddyNext\REST\ResponseSchema;
+
+/**
+ * Registers the buddynext-moderation and buddynext-community categories and abilities.
+ */
+final class ModerationAbilities {
+
+	/**
+	 * Add the moderation and community categories and abilities to the registry.
+	 *
+	 * @param Registry $registry The shared registry.
+	 */
+	public function register( Registry $registry ): void {
+		$registry->add_category(
+			'buddynext-moderation',
+			__( 'Community moderation', 'buddynext' ),
+			__( 'Work the reports queue, suspend members and decide appeals.', 'buddynext' )
+		);
+		$registry->add_category(
+			'buddynext-community',
+			__( 'Community overview', 'buddynext' ),
+			__( 'Read the community\'s headline numbers.', 'buddynext' )
+		);
+
+		$id        = static fn( string $what ): array => array(
+			'type'        => 'integer',
+			'minimum'     => 1,
+			'description' => $what,
+		);
+		$page      = array(
+			'type'    => 'integer',
+			'minimum' => 1,
+		);
+		$queue     = static fn( array $item ): array => Registry::output(
+			array(
+				'items' => array(
+					'type'  => 'array',
+					'items' => $item,
+				),
+				'total' => array( 'type' => 'integer' ),
+			),
+			array( 'items', 'total' )
+		);
+		$report_id = Registry::input( array( 'id' => $id( __( 'The report ID.', 'buddynext' ) ) ), array( 'id' ) );
+		$decide    = Registry::input(
+			array(
+				'id'   => $id( __( 'The appeal ID.', 'buddynext' ) ),
+				'note' => array( 'type' => 'string' ),
+			),
+			array( 'id' )
+		);
+		$decision  = Registry::output(
+			array(
+				'appeal_id' => array( 'type' => 'integer' ),
+				'decision'  => array( 'type' => 'string' ),
+			),
+			array( 'decision' )
+		);
+
+		$registry->add(
+			'buddynext-moderation/list-reports',
+			array(
+				'label'         => __( 'List the reports queue', 'buddynext' ),
+				'description'   => __( 'Returns one page of open reports the current user may review, oldest first; pass space_id for one Space\'s queue.', 'buddynext' ),
+				'category'      => 'buddynext-moderation',
+				'readonly'      => true,
+				'rest'          => array( 'GET', '/buddynext/v1/reports/queue' ),
+				'input_schema'  => Registry::input(
+					array(
+						'space_id'    => $id( __( 'Only reports in this Space.', 'buddynext' ) ),
+						'object_type' => array( 'type' => 'string' ),
+						'reason'      => array( 'type' => 'string' ),
+						'per_page'    => $page + array( 'maximum' => 100 ),
+						'page'        => $page,
+					)
+				),
+				'output_schema' => $queue(
+					Registry::output(
+						array(
+							'id'          => array( 'type' => 'integer' ),
+							'object_type' => array( 'type' => 'string' ),
+							'reason'      => array( 'type' => 'string' ),
+						),
+						array( 'id' )
+					)
+				),
+			)
+		);
+
+		$registry->add(
+			'buddynext-moderation/dismiss-report',
+			array(
+				'label'         => __( 'Dismiss a report', 'buddynext' ),
+				'description'   => __( 'Closes a report and leaves the reported content in place.', 'buddynext' ),
+				'category'      => 'buddynext-moderation',
+				'readonly'      => false,
+				'idempotent'    => true,
+				'rest'          => array( 'POST', '/buddynext/v1/reports/{id}/dismiss' ),
+				'input_schema'  => $report_id,
+				'output_schema' => Registry::output( array( 'dismissed' => array( 'type' => 'boolean' ) ), array( 'dismissed' ) ),
+			)
+		);
+
+		$registry->add(
+			'buddynext-moderation/remove-reported-content',
+			array(
+				'label'         => __( 'Remove reported content', 'buddynext' ),
+				'description'   => __( 'Removes the post or comment a report points at and closes the report.', 'buddynext' ),
+				'category'      => 'buddynext-moderation',
+				'readonly'      => false,
+				'destructive'   => true,
+				'rest'          => array( 'POST', '/buddynext/v1/reports/{id}/remove' ),
+				'input_schema'  => $report_id,
+				'output_schema' => Registry::output( array( 'removed' => array( 'type' => 'boolean' ) ), array( 'removed' ) ),
+			)
+		);
+
+		$registry->add(
+			'buddynext-moderation/suspend-member',
+			array(
+				'label'         => __( 'Suspend a member', 'buddynext' ),
+				'description'   => __( 'Suspends a member with a reason, for duration_days or until lifted. The site owner\'s account can never be suspended.', 'buddynext' ),
+				'category'      => 'buddynext-moderation',
+				'readonly'      => false,
+				'destructive'   => true,
+				'rest'          => array( 'POST', '/buddynext/v1/users/{id}/suspend' ),
+				'input_schema'  => Registry::input(
+					array(
+						'id'            => $id( __( 'The member\'s user ID.', 'buddynext' ) ),
+						'reason'        => array( 'type' => 'string' ),
+						'reason_code'   => array( 'type' => 'string' ),
+						'note'          => array( 'type' => 'string' ),
+						'duration_days' => array(
+							'type'        => 'integer',
+							'minimum'     => 1,
+							'description' => __( 'Leave out for a suspension that lasts until it is lifted.', 'buddynext' ),
+						),
+						'hide_posts'    => array( 'type' => 'boolean' ),
+					),
+					array( 'id' )
+				),
+				'output_schema' => Registry::output( array( 'suspension_id' => array( 'type' => 'integer' ) ), array( 'suspension_id' ) ),
+			)
+		);
+
+		$registry->add(
+			'buddynext-moderation/lift-suspension',
+			array(
+				'label'         => __( 'Lift a suspension', 'buddynext' ),
+				'description'   => __( 'Ends a member\'s active suspension.', 'buddynext' ),
+				'category'      => 'buddynext-moderation',
+				'readonly'      => false,
+				'idempotent'    => true,
+				'rest'          => array( 'DELETE', '/buddynext/v1/users/{id}/suspend' ),
+				'input_schema'  => Registry::input( array( 'id' => $id( __( 'The member\'s user ID.', 'buddynext' ) ) ), array( 'id' ) ),
+				'output_schema' => Registry::output( array( 'suspended' => array( 'type' => 'boolean' ) ), array( 'suspended' ) ),
+			)
+		);
+
+		$registry->add(
+			'buddynext-moderation/list-appeals',
+			array(
+				'label'         => __( 'List appeals', 'buddynext' ),
+				'description'   => __( 'Returns one page of suspension appeals waiting for a decision.', 'buddynext' ),
+				'category'      => 'buddynext-moderation',
+				'readonly'      => true,
+				'rest'          => array( 'GET', '/buddynext/v1/appeals' ),
+				'input_schema'  => Registry::input(
+					array(
+						'per_page' => $page + array( 'maximum' => 50 ),
+						'page'     => $page,
+					)
+				),
+				'output_schema' => $queue(
+					Registry::output(
+						array(
+							'id'      => array( 'type' => 'integer' ),
+							'user_id' => array( 'type' => 'integer' ),
+						),
+						array( 'id' )
+					)
+				),
+			)
+		);
+
+		$registry->add(
+			'buddynext-moderation/approve-appeal',
+			array(
+				'label'         => __( 'Approve an appeal', 'buddynext' ),
+				'description'   => __( 'Accepts a member\'s appeal, which lifts their suspension, with an optional note to them.', 'buddynext' ),
+				'category'      => 'buddynext-moderation',
+				'readonly'      => false,
+				'rest'          => array( 'POST', '/buddynext/v1/appeals/{id}/approve' ),
+				'input_schema'  => $decide,
+				'output_schema' => $decision,
+			)
+		);
+
+		$registry->add(
+			'buddynext-moderation/deny-appeal',
+			array(
+				'label'         => __( 'Deny an appeal', 'buddynext' ),
+				'description'   => __( 'Turns down a member\'s appeal; the suspension stays. An optional note goes to the member.', 'buddynext' ),
+				'category'      => 'buddynext-moderation',
+				'readonly'      => false,
+				'rest'          => array( 'POST', '/buddynext/v1/appeals/{id}/deny' ),
+				'input_schema'  => $decide,
+				'output_schema' => $decision,
+			)
+		);
+
+		$registry->add(
+			'buddynext-community/get-overview',
+			array(
+				'label'         => __( 'Read the community overview', 'buddynext' ),
+				'description'   => __( 'Returns the numbers on the Community Admin overview: members (total, new today), active Spaces, posts today and yesterday, open and urgent reports, pending join requests.', 'buddynext' ),
+				'category'      => 'buddynext-community',
+				'readonly'      => true,
+				'rest'          => array( 'GET', '/buddynext/v1/community-admin/overview' ),
+				'input_schema'  => Registry::input( array() ),
+				'output_schema' => ResponseSchema::community_admin_overview(),
+			)
+		);
+	}
+}

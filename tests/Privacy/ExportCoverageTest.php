@@ -55,11 +55,9 @@ class ExportCoverageTest extends WP_UnitTestCase {
 		$reflection = new \ReflectionClass( PrivacyTools::class );
 
 		$by_hand_method = $reflection->getMethod( 'tables_exported_by_hand' );
-		$by_hand_method->setAccessible( true );
 		$by_hand = $by_hand_method->invoke( new PrivacyTools() );
 
 		$derived_method = $reflection->getMethod( 'derived_sections' );
-		$derived_method->setAccessible( true );
 		$derived = $derived_method->invoke( new PrivacyTools() );
 
 		$covered = array_merge(
@@ -108,7 +106,6 @@ class ExportCoverageTest extends WP_UnitTestCase {
 	public function test_exclusions_and_hand_exports_do_not_overlap(): void {
 		$reflection     = new \ReflectionClass( PrivacyTools::class );
 		$by_hand_method = $reflection->getMethod( 'tables_exported_by_hand' );
-		$by_hand_method->setAccessible( true );
 		$by_hand = array_keys( $by_hand_method->invoke( new PrivacyTools() ) );
 
 		$overlap = array_intersect( $by_hand, array_keys( PrivacyTools::export_exclusions() ) );

@@ -83,7 +83,7 @@ do_action( 'buddynext_part_post_reaction_summary_before', $args );
 		// Clickable reactor-list trigger — opens the FB-style popover
 		// listing who reacted with what. The popover is SSR-present (one
 		// per card) and toggled reactively via the post-card store
-		// (context.reactorsOpen → state.reactorsHidden); the trigger sets
+		// (context.reactorsOpen → !state.reactorsExpanded); the trigger sets
 		// the open flag and lazy-loads the list. No createElement panel build.
 		$bn_reactors_label = sprintf(
 			/* translators: %d: total number of reactions */
@@ -116,7 +116,7 @@ do_action( 'buddynext_part_post_reaction_summary_before', $args );
 					if ( '' === $bn_slug || $bn_count < 1 ) {
 						continue;
 					}
-					$bn_emoji_img = buddynext_get_emoji( $bn_slug, 'bn-post-card__reaction-emoji', '' );
+					$bn_emoji_img = buddynext_get_emoji( $bn_slug, 'bn-post-card__reaction-emoji', '', true );
 					?>
 				<span class="bn-post-card__summary-chip bn-post-card__summary-chip--reaction">
 					<?php if ( '' !== $bn_emoji_img ) : ?>
@@ -153,7 +153,7 @@ do_action( 'buddynext_part_post_reaction_summary_before', $args );
 			role="dialog"
 			aria-label="<?php esc_attr_e( 'People who reacted', 'buddynext' ); ?>"
 			hidden
-			data-wp-bind--hidden="state.reactorsHidden"
+			data-wp-bind--hidden="!state.reactorsExpanded"
 		>
 			<div class="bn-reactors-popover__head" data-wp-text="state.reactorsHeading">
 				<?php

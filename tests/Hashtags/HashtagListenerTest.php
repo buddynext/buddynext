@@ -89,6 +89,36 @@ class HashtagListenerTest extends \WP_UnitTestCase {
 		$this->assertSame( array( 'beta', 'gamma' ), $this->linked_slugs( $post ), 'alpha unlinked, gamma linked, beta kept' );
 	}
 
+	/**
+	 * Clearing the text removes every tag (card 10570367781).
+	 */
+	public function test_clearing_the_text_unlinks_its_tags(): void {
+		global $wpdb;
+		$post = $this->seed_post( 'photo caption #sunset' );
+		$this->listener->async_index_hashtags( 'post', $post, '' );
+		$this->assertSame( array( 'sunset' ), $this->linked_slugs( $post ) );
+
+		$wpdb->update( $wpdb->prefix . 'bn_posts', array( 'content' => '' ), array( 'id' => $post ) );
+		$this->listener->async_index_hashtags( 'post', $post, '' );
+
+		$this->assertSame( array(), $this->linked_slugs( $post ) );
+		$this->assertSame( 0, (int) $wpdb->get_var( $wpdb->prepare( "SELECT post_count FROM {$wpdb->prefix}bn_hashtags WHERE slug = %s", 'sunset' ) ) );
+	}
+
+	/**
+	 * A partner item whose text was cleared loses its tags too.
+	 */
+	public function test_bridge_content_cleared_unlinks_its_tags(): void {
+		global $wpdb;
+		$links = static fn(): int => (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}bn_post_hashtags WHERE post_id = 991 AND object_type = 'mvs_media'" );
+
+		$this->listener->on_index_hashtags( 'mvs_media', 991, 'clip #reel' );
+		$this->assertSame( 1, $links() );
+
+		$this->listener->on_index_hashtags( 'mvs_media', 991, '' );
+		$this->assertSame( 0, $links() );
+	}
+
 	public function test_job_reads_the_saved_content_not_the_queued_text(): void {
 		global $wpdb;
 		$post = $this->seed_post( 'now #fresh' );

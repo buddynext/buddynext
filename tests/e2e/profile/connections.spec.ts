@@ -193,7 +193,7 @@ test.describe('profile / connections + messages (effect-based)', () => {
                 'the DM thread/compose pane must render for the messaged member'
             ).toBeVisible({ timeout: 10_000 });
             await expect(
-                page.getByText(await displayName(B_ID), { exact: false }).first(),
+                page.getByText(await displayName(B_ID), { exact: false }).filter({ visible: true }).first(),
                 'the opened thread names the member'
             ).toBeVisible();
 

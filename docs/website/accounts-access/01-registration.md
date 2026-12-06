@@ -57,11 +57,11 @@ You have two ways to publish the sign-up form:
 - **The built-in login and sign-up hub.** Out of the box, your community already has a login and sign-up page. New members can sign up there with no extra setup.
 - **The `[buddynext_auth]` shortcode.** Add the shortcode to any page to embed the same branded form wherever you want it. It renders the combined login and sign-up form (the same one the hub uses), so a single page handles both signing in and signing up.
 
-To place it: edit a page, add a shortcode block (or type it directly), enter `[buddynext_auth]`, and publish. Signed-out visitors see the branded login and sign-up forms; signed-in members are sent on to the activity feed. Where members land after sign-up is set globally under **BuddyNext > Members > Registration & Login**, not per page.
+To place it: edit a page, add a shortcode block (or type it directly), enter `[buddynext_auth]`, and publish. Signed-out visitors see the branded login and sign-up forms; signed-in members are sent on to the activity feed. Where members land after sign-up is set globally under **BuddyNext > People > Registration & Login**, not per page.
 
 ### Registration settings
 
-These live under **BuddyNext > Members > Registration & Login**.
+These live under **BuddyNext > People > Registration & Login**.
 
 | Setting | What it does | Default |
 |---|---|---|
@@ -99,11 +99,11 @@ BuddyNext does not add its own role picker for sign-up. New members are created 
 
 ### Choose which profile fields appear at registration
 
-You decide which profile fields show on the sign-up form. Go to **BuddyNext > Members > Directory > Profile Fields**, edit a field, and turn on **Ask for this on the registration form**. Mark a field **Required** if a member must fill it in to sign up. Required registration fields are validated inline alongside the core fields, and their answers are saved to the new member's profile automatically.
+You decide which profile fields show on the sign-up form. Go to **BuddyNext > People > Members directory > Profile Fields**, edit a field, and turn on **Ask for this on the registration form**. Mark a field **Required** if a member must fill it in to sign up. Required registration fields are validated inline alongside the core fields, and their answers are saved to the new member's profile automatically.
 
 ### Manage invitations and approvals
 
-- **Invitations.** When using Invite Only mode, manage invites under **BuddyNext > Members > Directory > Invites** - create, resend, and revoke them there. (There is a shortcut button on the Registration & Login settings tab.) For the full walkthrough, including bulk CSV invites and tracking, see [Inviting People to Your Community](10-invitations.md).
+- **Invitations.** When using Invite Only mode, manage invites under **BuddyNext > People > Members directory > Invites** - create, resend, and revoke them there. (There is a shortcut button on the Registration & Login settings tab.) For the full walkthrough, including bulk CSV invites and tracking, see [Inviting People to Your Community](10-invitations.md).
 - **Approvals.** In Admin Approval mode, pending accounts wait for review. Approve them from the **Pending** tab on the Members admin screen, or with **Approve** on the member's row; until then they cannot sign in. Each approval runs once, so a double click does not send the welcome email twice. The **Pending** tab stays available while anyone is waiting, even if you switch the registration mode away from Admin Approval. Switching the mode does not approve anyone, and a notice with a link to the queue reminds you.
 
 ![The Invites manager where owners send and track invitations](../images/admin-invites.webp)

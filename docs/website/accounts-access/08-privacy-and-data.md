@@ -15,7 +15,7 @@ People share more freely when they trust that they can get their data back and w
 
 ## Owner settings
 
-These live in the admin area under **BuddyNext > Members > Privacy & Data**.
+These live in the admin area under **BuddyNext > People > Privacy & Data**.
 
 | Setting | What it controls | Default |
 |---|---|---|
@@ -94,6 +94,8 @@ Deleting a member account is a full erasure - there is no "keep my content" opti
 - Your personal profile data, preferences, follows, connections, and blocks are erased.
 - Your posts and comments are permanently deleted along with the account - genuinely removed, not just hidden from view. Once the deletion runs, they are gone.
 
+Messages and uploaded media live in WPMediaVerse, so they are exported and erased by MediaVerse's own privacy tools, not by BuddyNext.
+
 This matches the standard expectation that deleting an account removes the person and their content, rather than keeping it under another name.
 
 ## Good to know
@@ -107,6 +109,10 @@ This matches the standard expectation that deleting an account removes the perso
 ## Memberships and invoices (BuddyNext Pro)
 
 A member's WordPress privacy export includes their memberships and invoices. A privacy erase request does not remove invoices or the subscriptions behind them: they are financial records the site must keep for tax purposes, and the erase report says so.
+
+## What changed in 1.3.1
+
+- **Private accounts cover held photos.** When a member makes their account private, every photo in their library is narrowed with the rest, including a photo still waiting for review. When a moderator approves it later, it does not become public.
 
 ## Related
 

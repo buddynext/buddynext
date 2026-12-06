@@ -16,7 +16,7 @@ defined( 'ABSPATH' ) || exit;
  * removing a public symbol bumps it, and the registry supports this and the previous value.
  */
 define( 'BUDDYNEXT_ADDON_API', 1 );
-define( 'BUDDYNEXT_VERSION', '1.3.0' );
+define( 'BUDDYNEXT_VERSION', '1.3.1' );
 define( 'BUDDYNEXT_FILE', __DIR__ . '/buddynext.php' );
 define( 'BUDDYNEXT_DIR', plugin_dir_path( BUDDYNEXT_FILE ) );
 define( 'BUDDYNEXT_URL', plugin_dir_url( BUDDYNEXT_FILE ) );
@@ -2068,10 +2068,212 @@ add_shortcode(
  * @param string      $slug      Reaction slug.
  * @param string      $css_class Optional CSS class(es).
  * @param string|null $alt       Alt text. Default null → auto-derived.
+ * @param bool        $animated  Carry the add-on's animated file in `data-animated-src` (played only while pointed at).
  * @return string `<img>` markup, safe to echo. Empty string when asset is missing.
  */
-function buddynext_get_emoji( string $slug, string $css_class = '', ?string $alt = null ): string {
-	return \BuddyNext\Core\IconService::render_emoji( $slug, $css_class, $alt );
+function buddynext_get_emoji( string $slug, string $css_class = '', ?string $alt = null, bool $animated = false ): string {
+	return \BuddyNext\Core\IconService::render_emoji( $slug, $css_class, $alt, $animated );
+}
+
+/**
+ * Clean member-typed post or comment text for storage.
+ *
+ * The one save-time sanitiser for member text: valid UTF-8, control characters
+ * removed (tab and newlines kept), trimmed. It does no HTML processing, so what
+ * the member typed ("I <3 this -> great") is what is stored; every reader escapes
+ * at output through buddynext_format_content() or esc_html().
+ *
+ * @param string $text Raw text as submitted.
+ * @return string Text safe to store.
+ */
+function buddynext_clean_member_text( string $text ): string {
+	$text = (string) wp_check_invalid_utf8( $text, true );
+	$text = (string) preg_replace( '/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/', '', $text );
+	// Leading and trailing blanks include the invisible ones (no-break and zero-width spaces), so a post of only those is empty.
+	return (string) preg_replace( '/^[\s\x{00A0}\x{2000}-\x{200D}\x{202F}\x{205F}\x{2060}\x{3000}\x{FEFF}]+|[\s\x{00A0}\x{2000}-\x{200D}\x{202F}\x{205F}\x{2060}\x{3000}\x{FEFF}]+$/u', '', $text );
+}
+
+/**
+ * Markup (the form old rows and programmatic writers hold) as the plain text it displays as.
+ *
+ * Block endings become line breaks, list items get "- ", a link keeps its address ("label (url)",
+ * or just the address when the label is the address), every other tag goes, then entities decode
+ * once. Tags are removed BEFORE the decode, so a "&lt;" in the source stays text.
+ *
+ * The one converter: buddynext_member_text() reads legacy rows through it and a writer that
+ * declares 'content_format' => 'html' is converted by it at write.
+ *
+ * @param string $markup Entity-encoded text, with or without tags.
+ * @return string Plain text, not escaped.
+ */
+function buddynext_markup_to_text( string $markup ): string {
+	if ( false === strpbrk( $markup, '&<' ) ) {
+		return $markup;
+	}
+	$text = (string) preg_replace_callback(
+		'#<a\s[^>]*?href\s*=\s*(["\'])(.*?)\1[^>]*>(.*?)</a>#is',
+		static function ( array $m ): string {
+			$label = trim( html_entity_decode( wp_strip_all_tags( $m[3] ), ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML5, 'UTF-8' ) );
+			$url   = trim( html_entity_decode( $m[2], ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML5, 'UTF-8' ) );
+			if ( '' === $url || 0 === stripos( $url, 'javascript:' ) || '#' === $url[0] ) {
+				return $m[3];
+			}
+			return ( '' === $label || rtrim( $label, '/' ) === rtrim( $url, '/' ) ) ? $m[2] : $m[3] . ' (' . $m[2] . ')';
+		},
+		$markup
+	);
+	$text = (string) preg_replace( '#<li\b[^>]*>#i', '- ', $text );
+	$text = (string) preg_replace( '#<(ul|ol)\b[^>]*>|</(p|div|h[1-6]|li|ul|ol|tr|blockquote)>|<br\s*/?>#i', "\n", $text );
+	$text = html_entity_decode( wp_strip_all_tags( $text ), ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML5, 'UTF-8' );
+	$text = (string) preg_replace( array( '/[ \t]+\n/', '/\n{3,}/' ), array( "\n", "\n\n" ), $text );
+
+	return trim( $text );
+}
+
+/**
+ * Stored post, comment or share-note text as it is displayed, edited, indexed and quoted.
+ *
+ * The single reader rule. Text saved before 1.3.1 (id at or below the limit recorded when the site
+ * upgraded, option buddynext_member_text_legacy) went through wp_kses_post: converted here on every
+ * read, never rewritten. Anything above the limit is exactly what the member typed. Delete the
+ * option and every row reads as stored. Not escaped: the caller escapes at output.
+ *
+ * @param string $kind   'post', 'comment' or 'share'.
+ * @param int    $id     Row id in that table.
+ * @param string $stored Content as stored.
+ * @return string Plain text.
+ */
+function buddynext_member_text( string $kind, int $id, string $stored ): string {
+	return buddynext_is_legacy_text( $kind, $id ) ? buddynext_markup_to_text( $stored ) : $stored;
+}
+
+/**
+ * Whether a row was saved by the old save path (see buddynext_member_text()).
+ *
+ * @param string $kind 'post', 'comment' or 'share'.
+ * @param int    $id   Row id.
+ * @return bool
+ */
+function buddynext_is_legacy_text( string $kind, int $id ): bool {
+	$limits = get_option( \BuddyNext\Core\Installer::LEGACY_TEXT_OPTION );
+
+	return $id > 0 && is_array( $limits ) && $id <= (int) ( $limits[ $kind . 's' ] ?? 0 );
+}
+
+/**
+ * Member text as it goes into the row. A legacy row keeps the encoding it was saved in ('&', '<' and
+ * '>' as entities, as wp_kses_post wrote them) so buddynext_member_text() reads old and edited rows
+ * the same way; every other row is stored as typed.
+ *
+ * @param string $kind 'post', 'comment' or 'share'.
+ * @param int    $id   Row id being edited.
+ * @param string $text Cleaned text as typed.
+ * @return string
+ */
+function buddynext_member_text_for_storage( string $kind, int $id, string $text ): string {
+	return buddynext_is_legacy_text( $kind, $id ) ? buddynext_text_to_html( $text ) : $text;
+}
+
+/**
+ * The text of a write that declares its format.
+ *
+ * Member input (REST, composer) is plain text and stays as typed. A programmatic writer that has
+ * markup passes 'content_format' => 'html' and it is converted once here, then cleaned.
+ *
+ * @param string $text   Submitted text.
+ * @param string $format 'html' for markup, anything else for plain text.
+ * @return string Cleaned plain text.
+ */
+function buddynext_incoming_member_text( string $text, string $format = '' ): string {
+	return buddynext_clean_member_text( 'html' === $format ? buddynext_markup_to_text( $text ) : $text );
+}
+
+/**
+ * Plain member text as HTML, for a store that holds HTML (a WordPress comment, a forum reply).
+ *
+ * Escaped once; the way back declares 'content_format' => 'html' and decodes once. Not esc_html():
+ * that leaves an existing entity alone, so a typed "&amp;" would read "&" on the other side.
+ *
+ * @param string $text Plain text as typed.
+ * @return string HTML.
+ */
+function buddynext_text_to_html( string $text ): string {
+	return htmlspecialchars( $text, ENT_NOQUOTES | ENT_SUBSTITUTE, 'UTF-8' );
+}
+
+/**
+ * Shorten stored member text to a number of words, without deleting what sits between "<" and ">".
+ *
+ * The core trimmer runs wp_strip_all_tags() first, which reads "I <3 this -> great" as a tag and
+ * returns "I great". Post and comment text is plain, so "<" is held back from that step.
+ *
+ * @param string      $stored    Content as stored.
+ * @param int         $num_words Words to keep.
+ * @param string|null $more      Suffix when trimmed (WordPress default when null).
+ * @return string Plain text, not escaped.
+ */
+function buddynext_trim_words( string $stored, int $num_words = 55, ?string $more = null ): string {
+	$text = str_replace( '<', "\x01", $stored );
+
+	return str_replace( "\x01", '<', wp_trim_words( $text, $num_words, $more ) );
+}
+
+/**
+ * The cover label of a post that carries a content warning, or '' when it has none.
+ *
+ * ONE rule for every place that prints a post's words away from the post card: Explore, search
+ * snippets, widgets, the activity block, a reply's parent line, notification emails. A caller that
+ * gets a label back prints it INSTEAD of the text and never reads the content, so the words are not
+ * in the page at all. The post page and the feed card cover the same posts client-side with
+ * "Show anyway" (templates/parts/post-cw-overlay.php), which needs the text in the page; every
+ * surface that has no reveal button leaves the text out.
+ *
+ * @since 1.3.1
+ *
+ * @param array<string,mixed> $post A post row with content_warning and content_warning_type.
+ * @return string Translated label (NSFW, Spoilers, Violence, Strong Language, Sensitive content), or ''.
+ */
+function buddynext_content_warning_label( array $post ): string {
+	if ( empty( $post['content_warning'] ) ) {
+		return '';
+	}
+	$labels = array(
+		'nsfw'     => __( 'NSFW', 'buddynext' ),
+		'spoilers' => __( 'Spoilers', 'buddynext' ),
+		'violence' => __( 'Violence', 'buddynext' ),
+		'language' => __( 'Strong Language', 'buddynext' ),
+	);
+	return $labels[ (string) ( $post['content_warning_type'] ?? '' ) ] ?? __( 'Sensitive content', 'buddynext' );
+}
+
+/**
+ * Whether a link card shows its third-party picture, from the size recorded when the link was fetched.
+ *
+ * ONE rule for the feed's link card and the Explore card. A remote picture is shown only when it is
+ * landscape and at least 500 x 260; a smaller one would be stretched and looks poor in a shop window.
+ *
+ *   - 'none'       : the link has no picture.
+ *   - 'show'       : recorded size is landscape and big enough.
+ *   - 'text'       : recorded size is too small or not landscape: lay the card out as text.
+ *   - 'unmeasured' : no size recorded (an older post): show the picture, marked so a picture that
+ *                    fails to load swaps the card to the text layout (assets/js/feed, data-bn-pic).
+ *
+ * @since 1.3.1
+ *
+ * @param array<string,mixed> $meta link_meta (thumbnail or image or thumb, thumb_w, thumb_h).
+ * @return string none|show|text|unmeasured
+ */
+function buddynext_link_picture_state( array $meta ): string {
+	$src = trim( (string) ( $meta['thumbnail'] ?? $meta['image'] ?? $meta['thumb'] ?? '' ) );
+	if ( '' === $src ) {
+		return 'none';
+	}
+	$w = (int) ( $meta['thumb_w'] ?? 0 );
+	$h = (int) ( $meta['thumb_h'] ?? 0 );
+	if ( $w <= 0 || $h <= 0 ) {
+		return 'unmeasured';
+	}
+	return ( $w > $h && $w >= 500 && $h >= 260 ) ? 'show' : 'text';
 }
 
 /**
@@ -2084,19 +2286,12 @@ function buddynext_get_emoji( string $slug, string $css_class = '', ?string $alt
  * @return string HTML-safe content with linked tags and mentions.
  */
 function buddynext_format_content( string $content ): string {
-	// Every caller passes STORED content, which is persisted wp_kses_post-escaped —
-	// so a bare '&' is already '&amp;' in the DB (comments and posts alike). The
-	// htmlspecialchars() below would then re-encode that to '&amp;amp;' and render a
-	// literal '&amp;' in the browser (card 10280255141). Decode entities first so
-	// the escape is applied exactly ONCE, whatever the caller passes — idempotent on
-	// raw text (nothing to decode) and correct on pre-escaped text.
-	$content = html_entity_decode( $content, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8' );
-
+	// Stored text is exactly what the member typed; escape it once, here.
 	// Encode only the three characters dangerous in HTML text content (<, >, &).
 	// esc_html() also encodes apostrophes to &#039; which wp_kses() then
 	// double-encodes (&→&amp;), causing the entity to display literally in the
 	// browser. Single quotes are perfectly safe in HTML text nodes.
-	$escaped = htmlspecialchars( $content, ENT_NOQUOTES | ENT_SUBSTITUTE, 'UTF-8' );
+	$escaped = buddynext_text_to_html( $content );
 
 	// Inline code first — anything inside backticks is treated literally and
 	// is not subject to other markdown / mention / hashtag parsing below.
@@ -2307,7 +2502,7 @@ function buddynext_time_ago( string $gmt_datetime ): string {
 	 * Both sides of the year comparison are resolved in the SITE timezone
 	 * (Settings > General), never the server's or the viewer's.
 	 */
-	$is_current_year = get_date_from_gmt( $gmt_datetime, 'Y' ) === current_time( 'Y' );
+	$is_current_year = buddynext_date_local( $gmt_datetime, 'Y' ) === current_time( 'Y' );
 
 	/**
 	 * Filters the date format used once a timestamp is too old for relative time.
@@ -2325,7 +2520,7 @@ function buddynext_time_ago( string $gmt_datetime ): string {
 		$gmt_datetime
 	);
 
-	return buddynext_date_local( $gmt_datetime, $format );
+	return esc_html( buddynext_date_local( $gmt_datetime, $format ) );
 }
 
 /**
@@ -2336,27 +2531,38 @@ function buddynext_time_ago( string $gmt_datetime ): string {
  * translated month and day names, before formatting. Use this for calendar-style displays ("Joined June 2026");
  * use buddynext_time_ago() for "X ago" durations.
  *
- * @param string $gmt_datetime A 'Y-m-d H:i:s' datetime stored in UTC.
- * @param string $format       PHP date format. Defaults to the site date_format option.
- * @return string Escaped localized date string, or '' when empty/invalid.
+ * This is the one date formatter: no other file calls wp_date(), date_i18n(),
+ * mysql2date() or get_date_from_gmt() (bin/time-standard-check.php fails the build).
+ *
+ * @param string|int         $when   A 'Y-m-d H:i:s' datetime stored in UTC, or a Unix timestamp.
+ * @param string             $format PHP date format. Defaults to the site date_format option.
+ * @param \DateTimeZone|null $tz     Timezone to show in. Defaults to the site timezone; pass UTC for
+ *                                   a calendar date that has no timezone (a birthday, a report day).
+ * Returns the raw string: escape it at output (esc_html / esc_attr), and use it
+ * as-is in emails, CSV, JSON and other plain text.
+ *
+ * @return string Localized date string (not escaped), or '' when empty/invalid.
  */
-function buddynext_date_local( string $gmt_datetime, string $format = '' ): string {
-	if ( '' === trim( $gmt_datetime ) ) {
-		return '';
+function buddynext_date_local( string|int $when, string $format = '', ?\DateTimeZone $tz = null ): string {
+	if ( is_int( $when ) ) {
+		$timestamp = $when;
+	} else {
+		if ( '' === trim( $when ) ) {
+			return '';
+		}
+		$timestamp = strtotime( $when . ' UTC' );
+		if ( false === $timestamp ) {
+			return '';
+		}
 	}
 
 	if ( '' === $format ) {
 		$format = (string) get_option( 'date_format', 'F j, Y' );
 	}
 
-	$timestamp = strtotime( $gmt_datetime . ' UTC' );
-	if ( false === $timestamp ) {
-		return '';
-	}
-
 	// wp_date() converts to the site timezone AND translates month and day names;
 	// get_date_from_gmt() did the first only, so a German site read "7. October".
-	return esc_html( (string) wp_date( $format, $timestamp, wp_timezone() ) );
+	return (string) wp_date( $format, $timestamp, $tz ?? wp_timezone() ); // time-ok: the one formatter.
 }
 
 /**

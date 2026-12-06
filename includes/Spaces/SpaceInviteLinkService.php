@@ -142,7 +142,7 @@ class SpaceInviteLinkService {
 	 * user yet to attach usermeta to) — claim_guest_pending() reads it once,
 	 * from RegistrationService::create() right after the account is inserted.
 	 * Both the guest and the already-signed-in branch below write the SAME
-	 * list shape, so OnboardingController::pending_invite_redirect() has one
+	 * list shape, so OnboardingService::completion_destination() has one
 	 * completion step regardless of which path primed it.
 	 *
 	 * @return void
@@ -295,7 +295,7 @@ class SpaceInviteLinkService {
 	 *
 	 * Called once, from RegistrationService::create() immediately after the new
 	 * account is inserted — single-use, mirroring the already-signed-in usermeta
-	 * path's single-use clear in OnboardingController::pending_invite_redirect().
+	 * path's single-use clear in OnboardingService::completion_destination().
 	 *
 	 * @return array<int, array{space_id:int,token:string,primed_at:int}>
 	 */
@@ -349,7 +349,7 @@ class SpaceInviteLinkService {
 	/**
 	 * Join a member to every still-valid space in a pending-invite list.
 	 *
-	 * Called once, when onboarding completes (OnboardingController::pending_invite_redirect()).
+	 * Called once, when onboarding completes (OnboardingService::completion_destination()).
 	 * Each entry is re-validated independently — a link may have expired or been
 	 * reset since it was primed, which just drops that one entry rather than
 	 * failing the whole batch. Mirrors the REST join path's reserve/join/mark

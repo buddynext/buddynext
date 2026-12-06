@@ -1,6 +1,6 @@
 # Tools and Maintenance
 
-Tools and Maintenance is a small health-check screen that tells you whether the behind-the-scenes parts of your community are working, and gives you a button to fix them if they are not. It covers the things every owner occasionally needs to check or fix: background tasks, the object cache, the search index, the database, counters, caches, settings export and import, and demo data. You find it under **BuddyNext > Platform > Tools**.
+Tools and Maintenance is a small health-check screen that tells you whether the behind-the-scenes parts of your community are working, and gives you a button to fix them if they are not. It covers the things every owner occasionally needs to check or fix: background tasks, the object cache, the search index, the database, counters, caches, settings export and import, and demo data. You find it under **BuddyNext > Settings > Tools**.
 
 ![The BuddyNext admin Tools tab showing background task, object cache and search index status](../images/admin-tools.webp)
 
@@ -63,7 +63,7 @@ A brand-new community has nothing in it, which makes it hard to judge what a rea
 
 ## Plugin isolation
 
-Plugin isolation has its own tab, **BuddyNext > Platform > Plugin isolation**. Some plugins do their heaviest work on every page, or add markup and scripts that only matter on their own screens. Plugin isolation lets you choose which other plugins load on BuddyNext's own community pages (the activity feed, spaces, member profiles), so they run where they are needed and stay out of the way where they are not.
+Plugin isolation has its own tab, **BuddyNext > Settings > Plugin isolation**. Some plugins do their heaviest work on every page, or add markup and scripts that only matter on their own screens. Plugin isolation lets you choose which other plugins load on BuddyNext's own community pages (the activity feed, spaces, member profiles), so they run where they are needed and stay out of the way where they are not.
 
 It is **off by default** - every plugin keeps running everywhere until you turn isolation on and pick what to skip - so nothing changes on your site until you opt in. When it is on, BuddyNext will never remove a plugin that a plugin you kept depends on, so you cannot accidentally break a feature by isolating the plugin underneath it. Reach for this only if a specific plugin is slowing your community pages or interfering with them; most sites never need it.
 

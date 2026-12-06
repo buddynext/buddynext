@@ -31,7 +31,7 @@ const MEMBER_LOGIN = process.env.BN_TEST_OTHER_USER ?? 'alice';
  * test itself (not just `finally`) so removal is also verified as part of the
  * promise, not assumed.
  *
- * Covers: cap-save-a-search-and-be-alerted
+ * Covers: cap-save-a-search-and-run-it-again
  * Roles: member
  */
 test.describe('pro / saved search', () => {

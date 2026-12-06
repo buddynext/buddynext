@@ -174,7 +174,7 @@ do_action( 'buddynext_part_member_directory_filter_bar_before', $args );
 			<span
 				class="bn-md-strip__searching"
 				aria-hidden="true"
-				data-wp-bind--hidden="!state.searching"
+				data-wp-bind--hidden="!context.searching"
 				hidden
 			><?php esc_html_e( 'Searching…', 'buddynext' ); ?></span>
 		</label>

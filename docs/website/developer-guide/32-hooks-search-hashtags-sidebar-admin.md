@@ -153,6 +153,7 @@ The admin hub owns the BuddyNext top-level menu and arranges every settings tab 
 | `buddynext_integration_reindex_item` | action | One item from the batch above is to be indexed. The bridge runs its own sync for it. New activity cards are switched off for the call, so old content is not posted to the feed again. | `string $key, int $id` |
 | `buddynext_search_item_url` | filter | A search result of a type BuddyNext does not route itself needs its link. A bridge whose content is not a WordPress post (a forum topic, an event) returns the URL. | `string $url, string $type, int $object_id` (default `''`) |
 | `buddynext_search_prime_item_urls` | action | The links for a page of search results are about to be built. A bridge whose results need a lookup per row loads them all here, in one query, and then answers `buddynext_search_item_url` from what it loaded. | `array<string,int[]> $by_type` (result ids keyed by object type) |
+| `buddynext_search_viewable_ids` | filter | A page of search rows of one type is about to be shown. The plugin that owns the type narrows the ids to what this viewer may open (a partner event indexed private for a Space still has its own rule for a held or suspended member). It can only remove rows: an id the page did not hold is ignored, `null` means no opinion, and removed rows also leave the result total. Called once per type per page, after the index visibility and the post audience gate. Since 1.3.1. | `int[]\|null $viewable` (default `null`), `string $type`, `int[] $ids`, `int $viewer_id` |
 | `buddynext_integration_search_disabled` | action | An integration's search indexing is switched OFF, so its bridge can clear what it indexed | `string $key` |
 
 > **Note:** `bn_admin_hub_sections` and `bn_admin_hub_tab_placement` use the internal `bn_*` prefix because they wire admin chrome. They are stable extension points, but treat the section/tab keys as the public contract rather than the surrounding admin classes. See Hooks Overview for the `buddynext_*` vs `bn_*` distinction.
@@ -165,7 +166,7 @@ Narrower hooks around the admin screens, URL routing, the page head, and renderi
 
 | Hook | Type | Fired when | Parameters |
 |---|---|---|---|
-| `buddynext_admin_menu_sections` | filter | The admin menu decides which hub sections keep a WP admin menu link (default `get-started`, `members`, `moderation`, `settings`). | `string[] $keys` |
+| `buddynext_admin_menu_sections` | filter | The admin menu decides which hub sections keep a WP admin menu link (default `get-started`; the sidebar then lists the hub's groups). | `string[] $keys` |
 | `buddynext_admin_docs_url` | filter | The admin "Docs" button builds its link. The default points at the guide for the current section and tab. | `string $url, string $section, string $tab` |
 | `buddynext_admin_notice_owner_dirs` | filter | The Hub strips other plugins' admin notices. Add your plugin's directory so its notice survives on Hub screens. | `string[] $dirs` (normalised, trailing-slashed paths) |
 | `buddynext_settings_tabs` | filter | The Settings hub tab strip is built. Register your own section as `slug => label`; the slug must resolve through `PageRouter::settings_url()` and you provide the template. | `array $tabs, string $active` |

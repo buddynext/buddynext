@@ -38,45 +38,46 @@ $bn_mt_albums_enabled = ! isset( $bn_mt_albums_enabled ) || (bool) $bn_mt_albums
 $bn_mt_may_choose = \BuddyNext\Bridges\WPMediaVerseBridge::members_may_choose_privacy();
 
 $bn_mt_ctx = array(
-	'restNonce'          => wp_create_nonce( 'wp_rest' ),
-	'ownerId'            => $bn_mt_owner_id,
-	'spaceId'            => $bn_mt_space_id,
+	'restNonce'            => wp_create_nonce( 'wp_rest' ),
+	'ownerId'              => $bn_mt_owner_id,
+	'spaceId'              => $bn_mt_space_id,
 	// For a space this means "may create albums here", which the space's own
 	// album_creators setting decides - not "owns this profile".
-	'isOwner'            => $bn_mt_is_owner,
-	'view'               => 'media',
-	'albums'             => array(),
-	'hasAlbums'          => false,
-	'albumsLoaded'       => false,
-	'albumsPage'         => 1,
-	'albumsHasMore'      => false,
-	'albumsLoadingMore'  => false,
-	'albumOpen'          => false,
-	'activeAlbumId'      => 0,
-	'activeAlbumTitle'   => '',
-	'activeAlbumCount'   => '',
-	'activeAlbumDesc'    => '',
-	'activeAlbumPrivacy' => 'public',
-	'createOpen'         => false,
-	'editingAlbumId'     => 0,
-	'creating'           => false,
-	'createTitle'        => '',
-	'createDesc'         => '',
-	'createPrivacy'      => 'public',
+	'isOwner'              => $bn_mt_is_owner,
+	'view'                 => 'media',
+	'albums'               => array(),
+	'hasAlbums'            => false,
+	'albumsLoaded'         => false,
+	'albumsPage'           => 1,
+	'albumsHasMore'        => false,
+	'albumsLoadingMore'    => false,
+	'albumOpen'            => false,
+	'activeAlbumId'        => 0,
+	'activeAlbumTitle'     => '',
+	'activeAlbumCount'     => '',
+	'activeAlbumDesc'      => '',
+	'activeAlbumPrivacy'   => 'public',
+	'activeAlbumCanDelete' => false,
+	'createOpen'           => false,
+	'editingAlbumId'       => 0,
+	'creating'             => false,
+	'createTitle'          => '',
+	'createDesc'           => '',
+	'createPrivacy'        => 'public',
 	// False when the site owner has locked privacy: the form then sends none, because the
 	// engine refuses a change to an album's level.
-	'canChoosePrivacy'   => $bn_mt_may_choose,
-	'pickerOpen'         => false,
+	'canChoosePrivacy'     => $bn_mt_may_choose,
+	'pickerOpen'           => false,
 	// True while an in-picker upload is in flight — disables the file input and shows
 	// the "Uploading…" note, so a member cannot fire a second batch mid-upload.
-	'pickerUploading'    => false,
-	'pickerPercent'      => 0,
-	'pickerIndex'        => 0,
-	'pickerTotal'        => 0,
+	'pickerUploading'      => false,
+	'pickerPercent'        => 0,
+	'pickerIndex'          => 0,
+	'pickerTotal'          => 0,
 	// The album picker uploads as the viewer, against the same ceiling as every
 	// other media upload. See WPMediaVerseBridge::media_max_bytes().
-	'maxSizeMB'          => \BuddyNext\Bridges\WPMediaVerseBridge::media_max_mb( get_current_user_id() ),
-	't'                  => array(
+	'maxSizeMB'            => \BuddyNext\Bridges\WPMediaVerseBridge::media_max_mb( get_current_user_id() ),
+	't'                    => array(
 		'badType'                 => __( 'Only images, video and audio can be uploaded.', 'buddynext' ),
 		/* translators: %d: maximum upload size in megabytes. */
 		'tooLarge'                => __( 'File is larger than the %d MB allowed.', 'buddynext' ),
@@ -233,7 +234,7 @@ $bn_mt_ctx = array(
 					<button type="button" class="bn-btn" data-variant="ghost" data-wp-on--click="actions.openEditAlbum">
 						<?php esc_html_e( 'Edit', 'buddynext' ); ?>
 					</button>
-					<button type="button" class="bn-btn" data-variant="ghost" data-wp-on--click="actions.deleteAlbum">
+					<button type="button" class="bn-btn" data-variant="ghost" data-wp-on--click="actions.deleteAlbum" data-wp-bind--hidden="!context.activeAlbumCanDelete">
 						<?php esc_html_e( 'Delete', 'buddynext' ); ?>
 					</button>
 				</div>
@@ -253,7 +254,7 @@ $bn_mt_ctx = array(
 			<div class="bn-modal__head">
 				<h3 class="bn-modal__title">
 					<span data-wp-bind--hidden="state.isEditing"><?php esc_html_e( 'New album', 'buddynext' ); ?></span>
-					<span data-wp-bind--hidden="!state.isEditing"><?php esc_html_e( 'Edit album', 'buddynext' ); ?></span>
+					<span data-wp-bind--hidden="!state.isEditing" hidden><?php esc_html_e( 'Edit album', 'buddynext' ); ?></span>
 				</h3>
 				<button type="button" class="bn-modal__close" aria-label="<?php esc_attr_e( 'Close', 'buddynext' ); ?>" data-wp-on--click="actions.closeCreateAlbum"><?php buddynext_icon( 'x' ); ?></button>
 			</div>
@@ -303,7 +304,7 @@ $bn_mt_ctx = array(
 					data-wp-bind--disabled="!state.createValid"
 					data-wp-on--click="actions.submitCreateAlbum">
 					<span data-wp-bind--hidden="state.isEditing"><?php esc_html_e( 'Create', 'buddynext' ); ?></span>
-					<span data-wp-bind--hidden="!state.isEditing"><?php esc_html_e( 'Save', 'buddynext' ); ?></span>
+					<span data-wp-bind--hidden="!state.isEditing" hidden><?php esc_html_e( 'Save', 'buddynext' ); ?></span>
 				</button>
 			</div>
 		</div>

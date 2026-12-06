@@ -97,7 +97,7 @@ do_action( 'buddynext_part_notifications_filter_bar_before', $args );
 			<?php echo esc_html( $filter_label ); ?>
 			<span class="bn-tab__count"
 				data-wp-text="state.tabCountLabel"
-				data-wp-bind--hidden="state.tabCountHidden"
+				data-wp-bind--hidden="!state.tabHasCount"
 				<?php echo $filter_count > 0 ? '' : 'hidden'; ?>><?php echo esc_html( (string) min( $filter_count, 99 ) ); ?></span>
 		</a>
 	<?php endforeach; ?>

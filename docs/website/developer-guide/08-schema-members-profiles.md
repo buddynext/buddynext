@@ -201,6 +201,7 @@ Individual fields within a group. Each field has a data type, optional select op
 | `show_on_register` | TINYINT(1) NOT NULL DEFAULT 0 | Whether the field appears on the registration form. |
 | `show_in_header` | TINYINT(1) NOT NULL DEFAULT 0 | Whether the field's value shows in the profile header meta row, ordered by `sort_order`. |
 | `is_system` | TINYINT(1) NOT NULL DEFAULT 0 | `1` for built-in seeded fields. |
+| `is_active` | TINYINT(1) NOT NULL DEFAULT 1 | `0` when the owner turned the field off. `ProfileService::get_fields()` and `get_flat_fields()` leave it out unless called with `true`; stored values in `bn_profile_values` are kept. Added in schema 80. |
 | `visibility` | ENUM('public','members','followers','connections','private') NOT NULL DEFAULT 'public' | Field-level visibility override. |
 | `sort_order` | INT NOT NULL DEFAULT 0 | Display ordering within the group. |
 

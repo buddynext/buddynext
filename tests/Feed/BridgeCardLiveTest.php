@@ -25,7 +25,6 @@ class BridgeCardLiveTest extends \WP_UnitTestCase {
 	public function set_up(): void {
 		parent::set_up();
 		$prop = new \ReflectionProperty( IntegrationActivity::class, 'live' );
-		$prop->setAccessible( true );
 		$prop->setValue( null, array() );
 		add_filter(
 			'buddynext_integration_card_types',

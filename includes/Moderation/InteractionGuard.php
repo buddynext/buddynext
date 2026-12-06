@@ -59,7 +59,8 @@ class InteractionGuard {
 	 * Assert that an actor may engage with an object (react / comment).
 	 *
 	 * Refuses when the actor is suspended, or — for a post or comment target —
-	 * when a block exists between the actor and the object's author. The check
+	 * when a block exists between the actor and the object's author, or the
+	 * author is hidden from a non-staff actor (author_refusal()). The check
 	 * runs before any DB write so a refused interaction never persists.
 	 *
 	 * @param int    $actor_id    The user attempting the interaction.
@@ -121,21 +122,17 @@ class InteractionGuard {
 		// (1) Suspension is object-type-agnostic: a suspended member cannot
 		// react or comment on anything.
 		if ( self::is_suspended( $actor_id ) ) {
-			return ModerationService::suspension_error(
-				__( 'Your account is suspended and cannot interact with content.', 'buddynext' )
-			);
+			return self::suspended();
 		}
 
-		// (2) Block guard: resolve the target object's author and refuse when a
-		// block exists in either direction. Only object types with a resolvable
-		// author participate; an unknown type (author 0) skips the block check.
+		// (2) Author guard: the write rule (author_refusal()). Only object types
+		// with a resolvable author participate; an unknown type (author 0) skips it.
 		$author_id = self::resolve_author( $object_type, $object_id );
-		if ( $author_id > 0 && $author_id !== $actor_id && self::is_blocking_either( $actor_id, $author_id ) ) {
-			return new WP_Error(
-				'forbidden',
-				__( 'You cannot interact with this content.', 'buddynext' ),
-				array( 'status' => 403 )
-			);
+		if ( $author_id > 0 && $author_id !== $actor_id ) {
+			$refusal = self::author_refusal( $actor_id, $author_id );
+			if ( null !== $refusal ) {
+				return $refusal;
+			}
 		}
 
 		return true;
@@ -228,11 +225,7 @@ class InteractionGuard {
 			return null;
 		}
 
-		return new WP_Error(
-			'object_not_found',
-			__( 'That content is not available.', 'buddynext' ),
-			array( 'status' => 404 )
-		);
+		return self::not_found();
 	}
 
 	/**
@@ -297,22 +290,81 @@ class InteractionGuard {
 	}
 
 	/**
-	 * Whether a block exists between the two users in either direction.
+	 * The write rule's answer.
 	 *
-	 * Resolves BlockService from the container; degrades to "not blocking" when
-	 * the service is unavailable so the engagement path never fatals.
+	 * A block is refused as such (403). A hidden author answers exactly as content
+	 * that does not exist, so no error difference can reveal a shadow ban.
 	 *
 	 * @param int $actor_id  The acting user.
 	 * @param int $author_id The engaged object's author.
-	 * @return bool True when either user has blocked the other.
+	 * @return WP_Error|null Null when allowed.
 	 */
-	private static function is_blocking_either( int $actor_id, int $author_id ): bool {
+	public static function author_refusal( int $actor_id, int $author_id ): ?WP_Error {
 		if ( ! function_exists( 'buddynext_service' ) ) {
-			return false;
+			return null;
 		}
 
 		$blocks = buddynext_service( 'blocks' );
+		if ( $blocks instanceof BlockService && $blocks->is_blocking_either( $actor_id, $author_id ) ) {
+			return new WP_Error(
+				'forbidden',
+				__( 'You cannot interact with this content.', 'buddynext' ),
+				array( 'status' => 403 )
+			);
+		}
 
-		return $blocks instanceof BlockService && $blocks->is_blocking_either( $actor_id, $author_id );
+		$moderation = buddynext_service( 'moderation' );
+		if ( $moderation instanceof ModerationService
+			&& ! $moderation->sees_hidden_authors( $actor_id )
+			&& $moderation->hides_author_from( $author_id, $actor_id )
+		) {
+			return self::not_found();
+		}
+
+		return null;
+	}
+
+	/**
+	 * The refusals that hold on content the actor may still meet elsewhere: their
+	 * own suspension, and a block either way with the author. A hidden author is
+	 * not one of them; the caller decides what a hidden card means for its page.
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param int $actor_id  Actor.
+	 * @param int $author_id Author of the content.
+	 * @return WP_Error|null
+	 */
+	public static function standing_refusal( int $actor_id, int $author_id ): ?WP_Error {
+		if ( self::is_suspended( $actor_id ) ) {
+			return self::suspended();
+		}
+		$refusal = $author_id > 0 && $author_id !== $actor_id ? self::author_refusal( $actor_id, $author_id ) : null;
+		return null !== $refusal && 'forbidden' === $refusal->get_error_code() ? $refusal : null;
+	}
+
+	/**
+	 * The refusal for a suspended actor.
+	 *
+	 * @return WP_Error
+	 */
+	private static function suspended(): WP_Error {
+		return ModerationService::suspension_error(
+			__( 'Your account is suspended and cannot interact with content.', 'buddynext' )
+		);
+	}
+
+	/**
+	 * The answer for content the actor may not know exists: the same error
+	 * buddynext_validate_object_target() gives for an id that was never there.
+	 *
+	 * @return WP_Error
+	 */
+	private static function not_found(): WP_Error {
+		return new WP_Error(
+			'object_not_found',
+			__( 'That content no longer exists.', 'buddynext' ),
+			array( 'status' => 404 )
+		);
 	}
 }

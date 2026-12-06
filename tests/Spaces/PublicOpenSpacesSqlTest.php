@@ -77,6 +77,82 @@ class PublicOpenSpacesSqlTest extends WP_UnitTestCase {
 		$this->assertNotContains( (int) $gate_id, $seen );
 	}
 
+	/** @return array{0:int,1:int,2:int} Event card ids: gated open Space, private Space, plain open Space. */
+	private function event_cards( int $owner ): array {
+		global $wpdb;
+		$card = function ( int $space ) use ( $wpdb, $owner ): int {
+			$wpdb->insert( $wpdb->prefix . 'bn_posts', array( 'user_id' => $owner, 'space_id' => $space, 'type' => 'event', 'content' => 'event card', 'privacy' => 'public', 'status' => 'published' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			return (int) $wpdb->insert_id;
+		};
+		return array( $card( $this->space( $owner, 'open', 'tier:pro' ) ), $card( $this->space( $owner, 'private', 'tier:pro' ) ), $card( $this->space( $owner, 'open' ) ) );
+	}
+
+	/** @return int[] Ids Explore and For you would read for this viewer. */
+	private function explore_ids( int $viewer ): array {
+		global $wpdb;
+		$where = buddynext_service( 'feed' )->explore_space_where( $viewer );
+		return array_map( 'intval', (array) $wpdb->get_col( "SELECT id FROM {$wpdb->prefix}bn_posts WHERE {$where}" ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+	}
+
+	public function test_without_a_teaser_partner_a_gated_spaces_event_card_stays_off_explore_and_for_you_for_guest_and_non_member(): void {
+		$owner = self::factory()->user->create();
+		list( $gated, $private, $open ) = $this->event_cards( $owner );
+
+		foreach ( array( 0, self::factory()->user->create() ) as $viewer ) {
+			$seen = $this->explore_ids( $viewer );
+			$this->assertNotContains( $gated, $seen, 'No teaser partner: the gated Space keeps its event cards.' );
+			$this->assertNotContains( $private, $seen );
+			$this->assertContains( $open, $seen );
+		}
+	}
+
+	public function test_with_a_teaser_partner_a_gated_open_spaces_event_card_stays_but_a_private_spaces_does_not(): void {
+		add_filter( 'buddynext_explore_keeps_gated_event_cards', '__return_true' );
+		$owner = self::factory()->user->create();
+		list( $gated, $private ) = $this->event_cards( $owner );
+
+		foreach ( array( 0, self::factory()->user->create() ) as $viewer ) {
+			$seen = $this->explore_ids( $viewer );
+			$this->assertContains( $gated, $seen );
+			$this->assertNotContains( $private, $seen );
+		}
+		remove_filter( 'buddynext_explore_keeps_gated_event_cards', '__return_true' );
+	}
+
+	public function test_the_teaser_partner_replaces_the_full_link_meta_of_the_kept_card_on_the_explore_deck(): void {
+		global $wpdb;
+		add_filter( 'buddynext_explore_keeps_gated_event_cards', '__return_true' );
+		$stub = static function ( array $posts ): array {
+			foreach ( $posts as $i => $post ) {
+				if ( 'event' === ( $post['type'] ?? '' ) ) {
+					$posts[ $i ]['link_meta'] = array( 'teaser' => true, 'title' => 'Teaser' );
+				}
+			}
+			return $posts;
+		};
+		add_filter( 'buddynext_explore_deck_posts', $stub );
+		add_filter( 'buddynext_render_post_body_event', '__return_empty_string' );
+		add_filter( 'buddynext_integration_card_types', static fn( array $t ): array => $t + array( 'event' => array( 'label' => 'Event', 'icon' => 'calendar' ) ) );
+
+		$owner = self::factory()->user->create();
+		list( $gated ) = $this->event_cards( $owner );
+		$wpdb->update( $wpdb->prefix . 'bn_posts', array( 'link_meta' => wp_json_encode( array( 'event_id' => 9, 'organizer_id' => 1, 'start_utc' => 'x' ) ) ), array( 'id' => $gated ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		\BuddyNext\Feed\ExploreService::flush_decks();
+		wp_set_current_user( 0 );
+
+		$deck  = ( new \BuddyNext\Feed\ExploreService() )->deck( 'all' );
+		$found = array_values( array_filter( (array) $deck['items'], static fn( $c ) => (int) ( $c['post']['id'] ?? 0 ) === $gated ) );
+
+		$this->assertNotEmpty( $found, 'The kept card reaches the deck.' );
+		$meta = $found[0]['post']['link_meta'];
+		$meta = is_string( $meta ) ? json_decode( $meta, true ) : $meta;
+		$this->assertTrue( $meta['teaser'] );
+		$this->assertArrayNotHasKey( 'organizer_id', $meta );
+		remove_all_filters( 'buddynext_explore_deck_posts' );
+		remove_filter( 'buddynext_render_post_body_event', '__return_empty_string' );
+		remove_filter( 'buddynext_explore_keeps_gated_event_cards', '__return_true' );
+	}
+
 	public function test_a_space_an_add_on_hides_for_one_viewer_leaves_their_home_feed(): void {
 		$owner  = self::factory()->user->create();
 		$viewer = self::factory()->user->create();

@@ -90,18 +90,21 @@ class SafeguardService {
 		 * @param string        $object_label What is being written: 'post' here; check_content() passes 'comment',
 		 *                                'profile', 'direct message', 'caption' and so on. A rule that counts posts
 		 *                                (a posts-per-hour limit) applies to 'post' only. Since 1.3.0.
+		 * @param bool          $held     True when the duplicate-content or new-member gate below will hold this post
+		 *                                anyway, so a paid check (AI moderation) has no reason to run. Only the 'create'
+		 *                                'post' pass computes it; check_content() passes no seventh argument. Since 1.3.1.
 		 */
-		$pro = apply_filters( 'buddynext_safeguard_check', true, $user_id, $content, $url, 'create', 'post' );
+		$flag = $this->check_duplicate_content( $user_id, $content );
+		if ( ! is_wp_error( $flag ) ) {
+			$flag = $this->check_new_member_gate( $user_id );
+		}
+
+		$pro = apply_filters( 'buddynext_safeguard_check', true, $user_id, $content, $url, 'create', 'post', is_wp_error( $flag ) );
 		if ( is_wp_error( $pro ) ) {
 			return $pro;
 		}
 
-		$dupe = $this->check_duplicate_content( $user_id, $content );
-		if ( is_wp_error( $dupe ) ) {
-			return $dupe;
-		}
-
-		return $this->check_new_member_gate( $user_id );
+		return $flag;
 	}
 
 	/**
@@ -151,6 +154,21 @@ class SafeguardService {
 
 		/** This filter is documented in includes/Moderation/SafeguardService.php */
 		return apply_filters( 'buddynext_safeguard_check', true, $user_id, $content, $url, $context, $object_label );
+	}
+
+	/**
+	 * Whether text hits the site banned-word list or the Space's own list, and nothing else.
+	 *
+	 * For text that is not the member's own words (a linked page's preview title):
+	 * runs no buddynext_safeguard_check callback, so no AI scan, strike or paid
+	 * check fires on it.
+	 *
+	 * @param string $text     Text to scan.
+	 * @param int    $space_id Space whose list also applies (0 = site list only).
+	 * @return bool
+	 */
+	public function has_banned_word( string $text, int $space_id = 0 ): bool {
+		return is_wp_error( $this->check_banned_words( $text, $space_id ) );
 	}
 
 	/**
@@ -214,6 +232,7 @@ class SafeguardService {
 			'direct message'    => __( 'direct message', 'buddynext' ),
 			'profile field'     => __( 'profile field', 'buddynext' ),
 			'poll option'       => __( 'poll option', 'buddynext' ),
+			'repost'            => __( 'repost', 'buddynext' ),
 		);
 		$bn_label  = $bn_labels[ $object_label ] ?? $object_label;
 
@@ -856,6 +875,31 @@ class SafeguardService {
 	public static function report_reason( $verdict ): string {
 		$data = $verdict instanceof WP_Error ? $verdict->get_error_data() : null;
 		return is_array( $data ) && ! empty( $data['report_reason'] ) ? (string) $data['report_reason'] : 'inappropriate';
+	}
+
+	/**
+	 * The note a flag verdict files its system report with.
+	 *
+	 * The verdict's message, plus which rule fired and the term it matched when the
+	 * verdict carries them (Pro stamps rule_name / matched_term onto the error data),
+	 * so a moderator tuning rules can see the cause.
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param WP_Error $verdict A flag verdict (see is_flag_verdict()).
+	 * @return string Report note.
+	 */
+	public static function flag_reason( WP_Error $verdict ): string {
+		$reason = (string) $verdict->get_error_message();
+		$data   = $verdict->get_error_data();
+		$bits   = array();
+		if ( is_array( $data ) && ! empty( $data['rule_name'] ) ) {
+			$bits[] = 'rule: ' . (string) $data['rule_name'];
+		}
+		if ( is_array( $data ) && ! empty( $data['matched_term'] ) ) {
+			$bits[] = 'matched: ' . (string) $data['matched_term'];
+		}
+		return empty( $bits ) ? $reason : $reason . ' (' . implode( ', ', $bits ) . ')';
 	}
 
 	/**

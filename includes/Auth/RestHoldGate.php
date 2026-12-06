@@ -100,6 +100,152 @@ final class RestHoldGate implements ListenerInterface {
 		 */
 		add_filter( 'mvs_rest_require_auth', array( $this, 'partner_gate_engaged' ) );
 		add_filter( 'mvs_rest_can_access', array( $this, 'partner_gate_allows' ) );
+
+		// After the partner's gate (priority 10): its contract is a boolean, so it
+		// can only answer a held member with its own guest wording.
+		add_filter( 'rest_pre_dispatch', array( $this, 'explain_partner_refusal' ), 12, 3 );
+
+		// Learnomy's own enrolment seam: every enrolment runs through it, including the GET enrol link.
+		add_filter( 'learnomy_pre_enroll', array( $this, 'refuse_suspended_enrolment' ), 10, 4 );
+	}
+
+	/**
+	 * Refuse a suspended member enrolling themselves in a Learnomy course.
+	 *
+	 * Deny by default once the enrollee is the person acting and is suspended:
+	 * every source is refused except the trusted ones an admin or integration
+	 * uses (manual, grant, provision, lti), and a purchase, subscription or plan membership that
+	 * Learnomy recorded as paid (refusing after payment is worse; the order and
+	 * refund flow owns money). A free checkout records a zero-amount purchase, so
+	 * it counts as self-service. Suspension is checked directly, not through
+	 * current_member_is_held(): Learnomy's enrol link is a GET, which that
+	 * write-only rule lets through. Someone else acting (an instructor, an admin,
+	 * a gateway webhook with no session) is never refused here.
+	 *
+	 * @param mixed  $can_enroll True, or an earlier WP_Error refusal (kept).
+	 * @param int    $user_id    The member being enrolled.
+	 * @param int    $course_id  Course.
+	 * @param string $source     Learnomy enrolment source.
+	 * @return mixed
+	 */
+	public function refuse_suspended_enrolment( $can_enroll, $user_id = 0, $course_id = 0, $source = '' ) {
+		$user_id = (int) $user_id;
+		if ( is_wp_error( $can_enroll ) || ! $can_enroll || $user_id <= 0 || get_current_user_id() !== $user_id
+			|| $this->is_site_admin( $user_id ) || ! $this->is_suspended( $user_id )
+			|| in_array( (string) $source, array( 'manual', 'grant', 'provision', 'lti' ), true )
+			|| $this->learnomy_recorded_payment( $user_id, (int) $course_id, (string) $source ) ) {
+			return $can_enroll;
+		}
+
+		return \BuddyNext\Moderation\ModerationService::suspension_error( __( 'Your account is suspended, so you cannot enrol in courses right now.', 'buddynext' ) );
+	}
+
+	/**
+	 * Whether Learnomy holds a paid record for this enrolment: the latest completed
+	 * course sale for a purchase; for a subscription, an active (not trialing or
+	 * past due) charged subscription to the course; for a membership, the same to a
+	 * plan that covers it (Learnomy's own plan-course map).
+	 *
+	 * @param int    $user_id   Member.
+	 * @param int    $course_id Course.
+	 * @param string $source    Enrolment source.
+	 * @return bool
+	 */
+	private function learnomy_recorded_payment( int $user_id, int $course_id, string $source ): bool {
+		if ( 'purchase' === $source && class_exists( '\Learnomy\Models\Transaction' ) ) {
+			// The latest completed sale for the course: a pending order is not paid, a free checkout is 0.
+			foreach ( \Learnomy\Models\Transaction::get_for_user_courses( $user_id, array( $course_id ), 5 ) as $txn ) {
+				if ( 'completed' === (string) ( $txn->status ?? '' ) && empty( $txn->refund_of ) ) {
+					return (float) ( $txn->amount ?? 0 ) > 0;
+				}
+			}
+			return false;
+		}
+		if ( in_array( $source, array( 'subscription', 'membership' ), true ) && class_exists( '\Learnomy\Models\Subscription' ) ) {
+			foreach ( \Learnomy\Models\Subscription::get_active_for_user( $user_id ) as $sub ) {
+				// Paid means active and charged: a trial or a failed renewal is not a payment.
+				if ( 'active' !== (string) ( $sub->status ?? '' ) || (float) ( $sub->amount ?? 0 ) <= 0
+					|| \Learnomy\Models\Subscription::is_free_tier( $sub ) ) {
+					continue;
+				}
+				// A course subscription answers 'subscription'; a paid plan enrols each covered course as 'membership'.
+				$covers = 'subscription' === $source
+					? (int) ( $sub->course_id ?? 0 ) === $course_id
+					: (int) ( $sub->plan_id ?? 0 ) > 0 && class_exists( '\Learnomy\Models\MembershipPlanCourse' )
+						&& \Learnomy\Models\MembershipPlanCourse::has_course( (int) $sub->plan_id, $course_id );
+				if ( $covers && $this->learnomy_subscription_charged( (int) ( $sub->id ?? 0 ) ) ) {
+					return true;
+				}
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * Whether a subscription's payments, where Learnomy records any, include a completed charge.
+	 *
+	 * @param int $subscription_id Learnomy subscription.
+	 * @return bool
+	 */
+	private function learnomy_subscription_charged( int $subscription_id ): bool {
+		if ( $subscription_id <= 0 || ! class_exists( '\Learnomy\Models\Transaction' ) ) {
+			return true;
+		}
+		$txns = \Learnomy\Models\Transaction::get_for_subscription( $subscription_id, 20 );
+		foreach ( $txns as $txn ) {
+			if ( 'completed' === (string) ( $txn->status ?? '' ) && empty( $txn->refund_of ) && (float) ( $txn->amount ?? 0 ) > 0 ) {
+				return true;
+			}
+		}
+		return array() === $txns; // Nothing recorded for it: the subscription row is the only record.
+	}
+
+	/**
+	 * Give a held member the real reason when a partner's gate refuses them.
+	 *
+	 * The partner (MediaVerse) learns only "no" from partner_gate_allows(), so it
+	 * answered a suspended member's DM with 401 "This community is private. Please
+	 * log in" - on a public community too - and the member thought they had been
+	 * signed out, with no appeal link. Its own coverage and exemptions still decide
+	 * which routes are refused; this only swaps the wording for the member's hold.
+	 *
+	 * @param mixed           $result  Pre-dispatch result so far.
+	 * @param mixed           $server  REST server (unused; part of the signature).
+	 * @param WP_REST_Request $request Current request.
+	 * @return mixed
+	 */
+	public function explain_partner_refusal( $result, $server, $request ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundBeforeLastUsed -- $server is part of the rest_pre_dispatch signature.
+		if ( ! $result instanceof WP_Error || 'mvs_community_private' !== $result->get_error_code()
+			|| ! $request instanceof WP_REST_Request || ! $this->current_member_is_held() ) {
+			return $result;
+		}
+
+		// A suspended member is held here only on a write (current_member_is_held() read the
+		// real HTTP method), so a write dressed as a read (?_method=GET, a batch) still gets the notice.
+		$user_id = get_current_user_id();
+		return $this->suspension_refusal( $user_id, 'POST' )
+			?? $this->hold_for( $user_id, RestRoute::normalize( $request ) )
+			?? $result;
+	}
+
+	/**
+	 * The refusal a suspended member gets on a write, or null.
+	 *
+	 * @param int    $user_id Member.
+	 * @param string $method  HTTP method.
+	 * @return WP_Error|null
+	 */
+	private function suspension_refusal( int $user_id, string $method ): ?WP_Error {
+		if ( ! in_array( strtoupper( $method ), array( 'POST', 'PUT', 'PATCH', 'DELETE' ), true ) || ! $this->is_suspended( $user_id ) ) {
+			return null;
+		}
+
+		// The established suspension error shape (code 'forbidden' + appeal_url),
+		// the same one the three original service surfaces return, so a client
+		// keying on appeal_url gets the link and the code does not vary by surface.
+		return \BuddyNext\Moderation\ModerationService::suspension_error(
+			__( 'Your account is suspended, so you cannot do that right now. You can appeal from your account.', 'buddynext' )
+		);
 	}
 
 	/**
@@ -160,7 +306,7 @@ final class RestHoldGate implements ListenerInterface {
 		// who has not finished onboarding should not read partner content either.
 		// An add-on's hold (MemberHold) is a community hold too: partner content
 		// (DMs, media) is community, never account or billing.
-		if ( $this->is_unverified_under_full_enforcement( $user_id ) || $this->needs_2fa_enrolment( $user_id ) || null !== MemberHold::get( $user_id ) ) {
+		if ( $this->has_community_hold( $user_id ) ) {
 			return true;
 		}
 
@@ -169,14 +315,60 @@ final class RestHoldGate implements ListenerInterface {
 		// suspended member is held from a partner WRITE (a DM send, a media upload)
 		// but not from a partner READ (browsing media, reading a thread). Without
 		// this a suspension wrongly blocked the entire mvs/v1 surface, GETs included.
+		// Only a plain GET, HEAD or OPTIONS is a read: core turns ?_method= and
+		// X-HTTP-Method-Override into the real method after this point, so any
+		// override counts as a write.
 		if ( $this->is_suspended( $user_id ) ) {
 			$method = isset( $_SERVER['REQUEST_METHOD'] )
 				? strtoupper( sanitize_text_field( wp_unslash( $_SERVER['REQUEST_METHOD'] ) ) )
 				: 'GET';
-			return in_array( $method, array( 'POST', 'PUT', 'PATCH', 'DELETE' ), true );
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- presence check only.
+			$override = isset( $_GET['_method'] ) || isset( $_SERVER['HTTP_X_HTTP_METHOD_OVERRIDE'] );
+
+			return $override || ! in_array( $method, array( 'GET', 'HEAD', 'OPTIONS' ), true );
 		}
 
 		return false;
+	}
+
+	/**
+	 * Whether a community hold applies to the member: an unverified email under "full"
+	 * enforcement, a forced 2FA enrolment, or an add-on's hold. Facts only, never a
+	 * display URL a filter can blank, so the gate cannot fail open.
+	 *
+	 * @param int $user_id Member.
+	 * @return bool
+	 */
+	private function has_community_hold( int $user_id ): bool {
+		return $this->is_unverified_under_full_enforcement( $user_id )
+			|| $this->needs_2fa_enrolment( $user_id )
+			|| null !== MemberHold::get( $user_id );
+	}
+
+	/**
+	 * Where to send the current member to clear their community hold, or '' when none applies.
+	 *
+	 * Only chooses the redirect: whether a hold applies is has_community_hold(). The
+	 * pages are the ones the web gates use (verify, account settings, the add-on's
+	 * page); a filter that blanks one falls back to the auth hub. A suspension is not
+	 * a hold here: it freezes writes only, and reading stays open (owner decision).
+	 *
+	 * @return string
+	 */
+	public function hold_page_url(): string {
+		$user_id = get_current_user_id();
+		if ( $user_id <= 0 || $this->is_site_admin( $user_id ) || ! $this->has_community_hold( $user_id ) ) {
+			return '';
+		}
+		if ( $this->is_unverified_under_full_enforcement( $user_id ) ) {
+			$url = \BuddyNext\Core\PageRouter::verify_url();
+		} elseif ( $this->needs_2fa_enrolment( $user_id ) ) {
+			$url = \BuddyNext\Core\PageRouter::settings_url( 'account' );
+		} else {
+			$url = (string) ( MemberHold::get( $user_id )['url'] ?? '' );
+		}
+
+		return '' !== $url ? $url : \BuddyNext\Core\PageRouter::auth_url();
 	}
 
 	/**
@@ -258,16 +450,12 @@ final class RestHoldGate implements ListenerInterface {
 		// site is also forcing into 2FA can still complete it (same reason /auth is
 		// open). DM lives on the partner (MVS) surface and is held separately via
 		// current_member_is_held(), which now scopes the suspension hold to writes.
-		if ( in_array( $request->get_method(), array( 'POST', 'PUT', 'PATCH', 'DELETE' ), true )
-			&& ! preg_match( '#^/buddynext/v1/(?:me/)?appeals(?:/|$)#', $route )
-			&& ! preg_match( '#^/buddynext/v1/account/2fa(?:/|$)#', $route )
-			&& $this->is_suspended( $user_id ) ) {
-			// The established suspension error shape (code 'forbidden' + appeal_url),
-			// the same one the three original service surfaces return, so a client
-			// keying on appeal_url gets the link and the code does not vary by surface.
-			return \BuddyNext\Moderation\ModerationService::suspension_error(
-				__( 'Your account is suspended, so you cannot do that right now. You can appeal from your account.', 'buddynext' )
-			);
+		if ( ! preg_match( '#^/buddynext/v1/(?:me/)?appeals(?:/|$)#', $route )
+			&& ! preg_match( '#^/buddynext/v1/account/2fa(?:/|$)#', $route ) ) {
+			$suspended = $this->suspension_refusal( $user_id, $request->get_method() );
+			if ( null !== $suspended ) {
+				return $suspended;
+			}
 		}
 
 		$hold = $this->hold_for( $user_id, $route );

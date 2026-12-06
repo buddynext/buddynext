@@ -20,7 +20,6 @@ class MemberBlogCoWritersTest extends \WP_UnitTestCase {
 
 	private function writers( \WP_Post $post, int $profile_uid ): array {
 		$m = new \ReflectionMethod( MemberBlogBridge::class, 'co_writers' );
-		$m->setAccessible( true );
 		return wp_list_pluck( $m->invoke( new MemberBlogBridge(), $post, $profile_uid ), 'id' );
 	}
 

@@ -236,14 +236,17 @@ final class CommentThread {
 		// Under review (auto-hidden by reports): only its author or a moderator
 		// receives it at all (CommentService drops it for everyone else). It keeps
 		// its content, is labelled, and freezes reply / react / report / pin.
-		$comment['is_hidden'] = ! empty( $comment['is_hidden'] );
+		// A deleted comment is only the placeholder: no text, so nothing is under review on
+		// screen. The hold stays on the row, so a restore comes back held.
+		$comment['is_hidden'] = ! empty( $comment['is_hidden'] ) && empty( $comment['is_deleted'] );
 		if ( $comment['is_hidden'] ) {
 			$comment['can_pin'] = false;
 		}
 
 		// Escaped text with @mentions and #hashtags linked, as post bodies render.
 		// The raw `content` stays for the edit field.
-		$comment['content_html'] = buddynext_format_content( (string) $comment['content'] );
+		$comment['content']      = buddynext_member_text( 'comment', (int) $comment['id'], (string) $comment['content'] );
+		$comment['content_html'] = buddynext_format_content( $comment['content'] );
 
 		return $comment;
 	}
@@ -255,7 +258,7 @@ final class CommentThread {
 	 * (suspended, or the owner raised "React, share, bookmark and vote").
 	 *
 	 * @param int $viewer_id Viewer.
-	 * @return array<int, array{slug:string, label:string, char:string, color:string, emoji_url:string}>
+	 * @return array<int, array{slug:string, label:string, char:string, color:string, emoji_url:string, animated_url:string}>
 	 */
 	public static function reaction_set( int $viewer_id ): array {
 		if ( ! buddynext_feature_enabled( 'reactions' ) ) {
@@ -272,11 +275,13 @@ final class CommentThread {
 				continue;
 			}
 			$set[] = array(
-				'slug'      => $slug,
-				'label'     => (string) ( $reaction['label'] ?? $slug ),
-				'char'      => (string) ( $reaction['char'] ?? '' ),
-				'color'     => (string) ( $reaction['color'] ?? '' ),
-				'emoji_url' => \BuddyNext\Core\IconService::emoji_url( $slug ),
+				'slug'         => $slug,
+				'label'        => (string) ( $reaction['label'] ?? $slug ),
+				'char'         => (string) ( $reaction['char'] ?? '' ),
+				'color'        => (string) ( $reaction['color'] ?? '' ),
+				'emoji_url'    => \BuddyNext\Core\IconService::emoji_url( $slug ),
+				// The picker's animated version ('' without an add-on); the still stays everywhere else.
+				'animated_url' => \BuddyNext\Core\IconService::emoji_animated_url( $slug ),
 			);
 		}
 		return $set;

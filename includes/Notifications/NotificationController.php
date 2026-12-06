@@ -46,7 +46,8 @@ class NotificationController extends BaseRestController {
 				'args'                => array(
 					'filter'   => array(
 						'type'              => 'string',
-						'enum'              => array( 'all', 'unread', 'read' ),
+						// Read states plus the notifications page's tabs, paged in SQL like All.
+						'enum'              => array_merge( array( 'all', 'unread', 'read' ), array_keys( NotificationService::TAB_TYPES ), array_keys( NotificationService::SOURCE_TABS ) ),
 						'default'           => 'all',
 						'sanitize_callback' => 'sanitize_key',
 					),
@@ -274,7 +275,7 @@ class NotificationController extends BaseRestController {
 		$cursor   = $request->get_param( 'cursor' ) ? (string) $request->get_param( 'cursor' ) : null;
 		$per_page = min( (int) ( $request->get_param( 'per_page' ) ?? 20 ), 50 );
 
-		// filter: all|unread|read (the app's unread-only tab). offset: page via
+		// filter: all|unread|read or a tab key (mention, reaction, ...). offset: page via
 		// LIMIT/OFFSET as an alternative to keyset cursor paging. Both are already
 		// supported by the service; they were simply never wired through here.
 		$filter = (string) ( $request->get_param( 'filter' ) ?? 'all' );
@@ -349,10 +350,10 @@ class NotificationController extends BaseRestController {
 	}
 
 	/**
-	 * Mark a single notification as read.
+	 * Mark a notification read, with the unread rows grouped with it.
 	 *
 	 * @param WP_REST_Request $request Incoming request.
-	 * @return WP_REST_Response|WP_Error
+	 * @return WP_REST_Response|WP_Error 200 { read: <rows marked read> } or a 403 WP_Error.
 	 */
 	public function mark_read( WP_REST_Request $request ): WP_REST_Response|WP_Error {
 		$notif_id = (int) $request->get_param( 'id' );
@@ -363,7 +364,8 @@ class NotificationController extends BaseRestController {
 			return $result;
 		}
 
-		return new WP_REST_Response( array( 'read' => true ), 200 );
+		// How many unread rows this read cleared (a grouped entry clears its whole group).
+		return new WP_REST_Response( array( 'read' => $result ), 200 );
 	}
 
 	/**

@@ -115,6 +115,25 @@ class BlogPostListener implements ListenerInterface {
 	}
 
 	/**
+	 * SQL that holds when the WordPress post in $column has a card: the same
+	 * pairing as card_id_for_post(), for set queries that must not ask per post.
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param string $column Table-qualified post id column, e.g. 'c.comment_post_ID'.
+	 * @return string Bare EXISTS predicate.
+	 */
+	public static function carded_where( string $column ): string {
+		global $wpdb;
+
+		return $wpdb->prepare(
+			"EXISTS ( SELECT 1 FROM {$wpdb->prefix}bn_posts bn_card WHERE bn_card.type = %s AND JSON_EXTRACT( bn_card.link_meta, %s ) = {$column} )", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $column is a caller-supplied column name, never input.
+			self::TYPE,
+			'$."' . self::META_POST_ID . '"'
+		);
+	}
+
+	/**
 	 * Hook into the post lifecycle and the renderer seam.
 	 *
 	 * @return void
@@ -951,10 +970,14 @@ class BlogPostListener implements ListenerInterface {
 			$image = '' !== $thumb ? array( 'url' => $thumb ) : null;
 		}
 
+		// A featured image too small for the 16:9 cover still fills the square picture slot; the live thumb_image is {url,width,height} or null.
+		$thumb = is_array( $meta['thumb_image'] ?? null ) ? $meta['thumb_image'] : null;
+
 		ob_start();
 		buddynext_get_template(
 			'parts/article-card.php',
 			array(
+				'thumb'   => null === $image ? $thumb : null,
 				'variant' => 'cover',
 				'url'     => $url,
 				'title'   => isset( $link['title'] ) ? (string) $link['title'] : '',

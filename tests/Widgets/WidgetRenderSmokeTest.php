@@ -5,7 +5,7 @@
  *
  * The widgets echo HTML, so these confirm they render without fatal through the
  * new cached paths (TrendingHashtags via the canonical get_trending store; Recent
- * Activity via the short-TTL cache + primed author cache).
+ * Activity via the public feed + primed author cache).
  *
  * @package BuddyNext\Tests\Widgets
  */
@@ -63,7 +63,7 @@ class WidgetRenderSmokeTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * RecentActivity renders (empty state) without fatal via the cached path.
+	 * RecentActivity renders (empty state) without fatal.
 	 *
 	 * @return void
 	 */

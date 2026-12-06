@@ -87,7 +87,6 @@ class IsolationDetectsSecurityHooksTest extends WP_UnitTestCase {
 		}
 
 		$ref = new \ReflectionMethod( PluginIsolation::class, 'scan_frontend_hooks' );
-		$ref->setAccessible( true );
 		$detected = (array) $ref->invoke( null );
 
 		$this->assertContains( $this->basename, $detected, 'A plugin hooking authenticate must be detected so isolation keeps it.' );

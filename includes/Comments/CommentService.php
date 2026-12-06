@@ -16,6 +16,7 @@ namespace BuddyNext\Comments;
 use WP_Error;
 use BuddyNext\Core\CacheService;
 use BuddyNext\Core\RateLimiter;
+use BuddyNext\Feed\PostService;
 use BuddyNext\Moderation\InteractionGuard;
 use BuddyNext\Moderation\ModerationService;
 use BuddyNext\Moderation\SafeguardService;
@@ -41,6 +42,12 @@ class CommentService {
 	private const DEFAULT_LIMIT = 20;
 
 	/**
+	 * Seconds a post's preview comment is kept. Short: a reaction on a comment can move the winner
+	 * without touching the thread's last_changed.
+	 */
+	private const PREVIEW_TTL = 60;
+
+	/**
 	 * Create a comment on an object.
 	 *
 	 * @param int         $user_id     Commenting user.
@@ -50,13 +57,21 @@ class CommentService {
 	 * @param int|null    $parent_id   Parent comment ID for replies, or null.
 	 * @param string|null $created_at  Optional backdated UTC timestamp (importer
 	 *                                 seam — see Core\Backdate). Clamped to now.
+	 * @param string      $content_format 'html' when a programmatic writer sends markup: it is converted to
+	 *                                 plain text once here. Member input is plain text and stays as typed.
 	 * @return int|WP_Error Inserted comment ID or WP_Error.
 	 */
-	public function create( int $user_id, string $object_type, int $object_id, string $content, ?int $parent_id = null, ?string $created_at = null ): int|WP_Error {
-		$content = wp_kses_post( trim( $content ) );
+	public function create( int $user_id, string $object_type, int $object_id, string $content, ?int $parent_id = null, ?string $created_at = null, string $content_format = '' ): int|WP_Error {
+		$content = buddynext_incoming_member_text( $content, $content_format );
 
 		if ( '' === $content ) {
 			return new WP_Error( 'empty_content', __( 'Comment content cannot be empty.', 'buddynext' ) );
+		}
+
+		// Every comment is signed by a live account. The blog and Discussions mirrors call this
+		// with the source's author id, which can name a member who has since been deleted.
+		if ( $user_id <= 0 || false === get_userdata( $user_id ) ) {
+			return new WP_Error( 'invalid_author', __( 'This account no longer exists.', 'buddynext' ), array( 'status' => 403 ) );
 		}
 
 		// Email-verification gate — an unverified member cannot comment until they
@@ -104,7 +119,7 @@ class CommentService {
 		// write storm at scale. The window can't slide open under steady traffic
 		// the way a TTL-reset counter would.
 		$bn_comment_rate_limit = (int) get_option( 'buddynext_comment_rate_limit', 30 );
-		if ( $bn_comment_rate_limit > 0 && $user_id > 0 && ! SafeguardService::is_bulk_import() ) {
+		if ( $bn_comment_rate_limit > 0 && ! SafeguardService::is_bulk_import() ) {
 			$bn_rate_bucket = 'bn_comment_rate_' . $user_id . '_' . (int) floor( time() / MINUTE_IN_SECONDS );
 			if ( RateLimiter::hit( $bn_rate_bucket, 2 * MINUTE_IN_SECONDS ) > $bn_comment_rate_limit ) {
 				return new WP_Error(
@@ -113,22 +128,6 @@ class CommentService {
 					array( 'status' => 429 )
 				);
 			}
-		}
-
-		// Scan the comment body for banned words (and Pro keyword/ML blocklists via
-		// the buddynext_safeguard_check filter). Posts run the full safeguard suite;
-		// comments previously ran none of it, so banned words slipped through.
-		$bn_comment_scan = buddynext_service( 'safeguard' )->check_content( $content, '', $user_id, 0, 'create', 'comment' );
-		$bn_flag_reason  = '';
-
-		// A flag publishes and reports; only a hard block rejects. This branch used
-		// to return the WP_Error unconditionally, so a severity=flag rule refused
-		// the comment outright — pre-approval by another name, and inconsistent with
-		// posts, which published the same content and filed a report.
-		if ( SafeguardService::is_flag_verdict( $bn_comment_scan ) ) {
-			$bn_flag_reason = (string) $bn_comment_scan->get_error_message();
-		} elseif ( is_wp_error( $bn_comment_scan ) ) {
-			return $bn_comment_scan;
 		}
 
 		/**
@@ -154,7 +153,7 @@ class CommentService {
 		if ( is_wp_error( $filtered ) ) {
 			return $filtered;
 		}
-		$content     = wp_kses_post( (string) ( $filtered['content'] ?? $content ) );
+		$content     = buddynext_clean_member_text( (string) ( $filtered['content'] ?? $content ) );
 		$object_type = (string) ( $filtered['object_type'] ?? $object_type );
 		$object_id   = (int) ( $filtered['object_id'] ?? $object_id );
 		$parent_id   = isset( $filtered['parent_id'] ) ? (int) $filtered['parent_id'] : null;
@@ -210,6 +209,7 @@ class CommentService {
 		}
 
 		// A comment inherits its post's space; an archived space is read-only.
+		$bn_post_space = 0;
 		if ( 'post' === $object_type ) {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 			$bn_post_row = $wpdb->get_row( $wpdb->prepare( "SELECT space_id FROM {$wpdb->prefix}bn_posts WHERE id = %d", $object_id ), ARRAY_A );
@@ -233,6 +233,23 @@ class CommentService {
 					array( 'status' => 403 )
 				);
 			}
+		}
+
+		// Scan the comment body for banned words (and Pro keyword/ML blocklists via
+		// the buddynext_safeguard_check filter), with the post's Space so that Space's
+		// own banned words apply too. Posts run the full safeguard suite; comments
+		// previously ran none of it, so banned words slipped through.
+		$bn_comment_scan = buddynext_service( 'safeguard' )->check_content( $content, '', $user_id, $bn_post_space, 'create', 'comment' );
+		$bn_flag_reason  = '';
+
+		// A flag publishes and reports; only a hard block rejects. This branch used
+		// to return the WP_Error unconditionally, so a severity=flag rule refused
+		// the comment outright — pre-approval by another name, and inconsistent with
+		// posts, which published the same content and filed a report.
+		if ( SafeguardService::is_flag_verdict( $bn_comment_scan ) ) {
+			$bn_flag_reason = (string) $bn_comment_scan->get_error_message();
+		} elseif ( is_wp_error( $bn_comment_scan ) ) {
+			return $bn_comment_scan;
 		}
 
 		$bn_stamp = \BuddyNext\Core\Backdate::resolve( $created_at );
@@ -435,9 +452,10 @@ class CommentService {
 	 * @param int    $comment_id Comment to update.
 	 * @param int    $user_id    User requesting the update.
 	 * @param string $content    New content.
+	 * @param string $content_format 'html' when a programmatic writer sends markup (converted once); member input stays as typed.
 	 * @return true|WP_Error
 	 */
-	public function update( int $comment_id, int $user_id, string $content ): bool|WP_Error {
+	public function update( int $comment_id, int $user_id, string $content, string $content_format = '' ): bool|WP_Error {
 		$comment = $this->get( $comment_id );
 
 		if ( null === $comment ) {
@@ -455,7 +473,7 @@ class CommentService {
 			return new WP_Error( 'forbidden', __( 'You cannot edit this comment.', 'buddynext' ), array( 'status' => 403 ) );
 		}
 
-		$content = wp_kses_post( trim( $content ) );
+		$content = buddynext_incoming_member_text( $content, $content_format );
 
 		if ( '' === $content ) {
 			return new WP_Error( 'empty_content', __( 'Comment content cannot be empty.', 'buddynext' ), array( 'status' => 400 ) );
@@ -474,13 +492,13 @@ class CommentService {
 		if ( is_wp_error( $filtered ) ) {
 			return $filtered;
 		}
-		$content = wp_kses_post( (string) ( $filtered['content'] ?? $content ) );
+		$content = buddynext_clean_member_text( (string) ( $filtered['content'] ?? $content ) );
 		if ( '' === $content ) {
 			return new WP_Error( 'empty_content', __( 'Comment content cannot be empty.', 'buddynext' ), array( 'status' => 400 ) );
 		}
 
 		// Saving the same text is not an edit: no "(edited)" marker, no event.
-		if ( (string) $comment['content'] === $content ) {
+		if ( buddynext_member_text( 'comment', $comment_id, (string) $comment['content'] ) === $content ) {
 			return true;
 		}
 
@@ -488,7 +506,8 @@ class CommentService {
 		// not slip in via an edit any more than on create. Mirror create(): a hard
 		// block rejects the edit, a flag verdict is allowed through (reactive
 		// moderation reports it rather than pre-blocking).
-		$bn_edit_scan = buddynext_service( 'safeguard' )->check_content( $content, '', $user_id, 0, 'edit', 'comment' );
+		$bn_edit_space = 'post' === (string) $comment['object_type'] ? $this->post_space_id( (int) $comment['object_id'] ) : 0;
+		$bn_edit_scan  = buddynext_service( 'safeguard' )->check_content( $content, '', $user_id, $bn_edit_space, 'edit', 'comment' );
 		if ( ! SafeguardService::is_flag_verdict( $bn_edit_scan ) && is_wp_error( $bn_edit_scan ) ) {
 			return $bn_edit_scan;
 		}
@@ -499,7 +518,7 @@ class CommentService {
 		$wpdb->update(
 			$wpdb->prefix . 'bn_comments',
 			array(
-				'content'    => $content,
+				'content'    => buddynext_member_text_for_storage( 'comment', $comment_id, $content ),
 				'is_edited'  => 1,
 				'updated_at' => current_time( 'mysql', true ),
 			),
@@ -555,6 +574,31 @@ class CommentService {
 	 * @return true|WP_Error
 	 */
 	public function delete( int $comment_id, int $user_id ): bool|WP_Error {
+		$refusal = $this->delete_refusal( $comment_id, $user_id );
+		if ( null !== $refusal ) {
+			return $refusal;
+		}
+
+		$this->soft_delete( $comment_id, $user_id );
+
+		return true;
+	}
+
+	/**
+	 * Why a member may not delete a comment, or null when they may.
+	 *
+	 * The one answer for the delete: delete() returns it, and the DELETE route
+	 * asks it as its permission_callback so an app is told "permitted" only when
+	 * the delete would not be refused. The author may; anyone else needs
+	 * "Delete anyone's post".
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param int $comment_id Comment to delete.
+	 * @param int $user_id    Acting member.
+	 * @return WP_Error|null A 404 when the comment is missing, a 403 when it is not theirs.
+	 */
+	public function delete_refusal( int $comment_id, int $user_id ): ?WP_Error {
 		$comment = $this->get( $comment_id );
 
 		if ( null === $comment ) {
@@ -565,9 +609,7 @@ class CommentService {
 			return new WP_Error( 'forbidden', __( 'You cannot delete this comment.', 'buddynext' ), array( 'status' => 403 ) );
 		}
 
-		$this->soft_delete( $comment_id, $user_id );
-
-		return true;
+		return null;
 	}
 
 	/**
@@ -683,13 +725,14 @@ class CommentService {
 	 * comment mirrors is restored or approved again. Fires no created hook, so
 	 * nobody is notified a second time.
 	 *
-	 * @param int    $comment_id Soft-deleted comment.
-	 * @param string $content    Content to restore (delete() blanks it).
+	 * @param int    $comment_id     Soft-deleted comment.
+	 * @param string $content        Content to restore (delete() blanks it).
+	 * @param string $content_format 'html' when a programmatic writer sends markup (converted once); member input stays as typed.
 	 * @return bool True when the comment was restored.
 	 */
-	public function restore( int $comment_id, string $content ): bool {
+	public function restore( int $comment_id, string $content, string $content_format = '' ): bool {
 		$comment = $this->get( $comment_id );
-		$content = wp_kses_post( trim( $content ) );
+		$content = buddynext_incoming_member_text( $content, $content_format );
 		if ( null === $comment || empty( $comment['is_deleted'] ) || '' === $content ) {
 			return false;
 		}
@@ -700,7 +743,7 @@ class CommentService {
 			$wpdb->prefix . 'bn_comments',
 			array(
 				'is_deleted' => 0,
-				'content'    => $content,
+				'content'    => buddynext_member_text_for_storage( 'comment', $comment_id, $content ),
 				'updated_at' => current_time( 'mysql', true ),
 			),
 			array( 'id' => $comment_id ),
@@ -795,9 +838,7 @@ class CommentService {
 		}
 
 		if ( 'post' === $object_type && $object_id > 0 && function_exists( 'buddynext_service' ) ) {
-			global $wpdb;
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-			$space_id = (int) $wpdb->get_var( $wpdb->prepare( "SELECT space_id FROM {$wpdb->prefix}bn_posts WHERE id = %d", $object_id ) );
+			$space_id = $this->post_space_id( $object_id );
 			if ( $space_id > 0 ) {
 				return (bool) buddynext_service( 'permissions' )->can(
 					$user_id,
@@ -869,26 +910,6 @@ class CommentService {
 		$page      = max( 1, (int) ( $args['page'] ?? 1 ) );
 		$viewer_id = (int) ( $args['viewer_id'] ?? get_current_user_id() );
 
-		// One root's thread instead of a page, through every visibility rule below.
-		$root_id = (int) ( $args['root_id'] ?? 0 );
-		if ( $root_id > 0 ) {
-			$root   = $this->get( $root_id );
-			$result = array(
-				'items' => null !== $root && $object_type === (string) $root['object_type'] && $object_id === (int) $root['object_id'] && empty( $root['parent_id'] ) ? array( $root ) : array(),
-				'total' => 1,
-			);
-		} else {
-			$result = $this->list_for_object( $object_type, $object_id, $per_page, $page );
-		}
-
-		// Always present, so the response shape does not change depending on whether the thread
-		// happens to be empty.
-		$result['replies_truncated'] = false;
-
-		if ( empty( $result['items'] ) ) {
-			return $result;
-		}
-
 		// Resolve restrict gate inputs once. For 'post' threads the post
 		// author is the gating user; for other object types this is a
 		// no-op (restrict is a per-owner setting).
@@ -908,7 +929,7 @@ class CommentService {
 			}
 		}
 		$is_owner = $viewer_id > 0 && $viewer_id === $post_owner_id;
-		$is_admin = $viewer_id > 0 && user_can( $viewer_id, 'manage_options' );
+		$is_admin = \BuddyNext\Spaces\SpaceVisibility::is_site_admin( $viewer_id );
 
 		// Who may SEE a hidden ("Under review") comment: its own author (handled
 		// per-row below) and moderators. "Moderator" here is the same scope the
@@ -920,12 +941,23 @@ class CommentService {
 		// post you were commented on does not grant moderation of the commenters.
 		$can_moderate_hidden = false;
 		if ( $viewer_id > 0 && 'post' === $object_type && function_exists( 'buddynext_service' ) ) {
-			global $wpdb;
-			$post_space_id       = (int) $wpdb->get_var(
-				$wpdb->prepare( "SELECT space_id FROM {$wpdb->prefix}bn_posts WHERE id = %d", $object_id )
-			);
+			$post_space_id       = $this->post_space_id( $object_id );
 			$can_moderate_hidden = (bool) buddynext_service( 'moderation' )->can_moderate_space_content( $viewer_id, $post_space_id );
 		}
+
+		// Comments by a member hidden from the viewer (a block either way, or the
+		// author's hide-posts suspension or shadow ban) and by a member the post owner
+		// restricted (unless the viewer is the owner or an admin) are left out, at
+		// every depth. PrivacyService decides, so staff and the author see them. The
+		// list is loaded once, in one batch, never per comment.
+		//
+		// Writes are not this rule: InteractionGuard refuses engaging with a
+		// blocker's own post or comment; commenting on a third party's post is fine.
+		$hidden_map = array_flip( buddynext_service( 'privacy' )->hidden_member_ids( $viewer_id ) );
+		if ( ! empty( $restricted_ids ) && ! $is_owner && ! $is_admin ) {
+			$hidden_map += array_flip( array_map( 'intval', $restricted_ids ) );
+		}
+		unset( $hidden_map[ $viewer_id ] ); // Never hide a comment from its own author.
 
 		/**
 		 * Whether a hidden comment must be dropped for this viewer. Never hides a
@@ -935,7 +967,9 @@ class CommentService {
 		 * @return bool
 		 */
 		$hide_under_review = static function ( array $comment ) use ( $viewer_id, $can_moderate_hidden ): bool {
-			if ( empty( $comment['is_hidden'] ) ) {
+			// A deleted comment shows no text, only the placeholder; keeping it visible keeps its
+			// replies visible. The hold itself stays on the row, so a restore is still held.
+			if ( empty( $comment['is_hidden'] ) || ! empty( $comment['is_deleted'] ) ) {
 				return false;
 			}
 			if ( $viewer_id > 0 && (int) ( $comment['user_id'] ?? 0 ) === $viewer_id ) {
@@ -944,120 +978,37 @@ class CommentService {
 			return ! $can_moderate_hidden;
 		};
 
-		// Blocking had no effect on comments at all.
-		//
-		// The restrict gate above is a different, narrower feature - a post owner
-		// restricting a specific commenter on their own posts - and it does not
-		// look at user-to-user blocks. So a member who blocked someone kept seeing
-		// that person's comments, name and all, on every thread. Reactions have
-		// enforced blocks in both directions for a while; comments never asked.
-		//
-		// Bidirectional, matching the feed and the member directory: hide authors
-		// the viewer blocked AND authors who blocked the viewer. One query for the
-		// whole page via blocking_either_map(), not one lookup per comment.
-		//
-		// The WRITE side is deliberately not changed. A blocked member commenting
-		// on a THIRD party's post is not a violation - blocking is not a site-wide
-		// ban, and treating it as one would let anyone silence anyone else
-		// anywhere simply by blocking them. InteractionGuard already refuses the
-		// case that does matter: engaging with the blocker's own post or comment.
+		$should_hide = static fn( int $author_id ): bool => isset( $hidden_map[ $author_id ] );
 
-		/*
-		 * Resolved for the TOP-LEVEL page here, then topped up for descendants and
-		 * the pinned comment once those are known (see resolve_blocks below).
-		 *
-		 * The map has to cover every author actually rendered, not just the roots.
-		 * The first version of this built the map from $result['items'] only while
-		 * applying $should_hide() to descendants as well — so a blocked member
-		 * whose only comment on the page was a REPLY never entered the map and
-		 * their reply rendered. That was the card's own reproduction, and it passed
-		 * my test because the test asserted on top-level ids.
-		 */
-		$blocked_map = array();
-		// Ids already looked up. Tracked separately because blocking_either_map()
-		// returns ONLY blocked peers — an unblocked author is absent from the map,
-		// not present as false — so the map alone cannot tell "not blocked" from
-		// "not yet asked", and every call would re-query the same clean authors.
-		$blocks_resolved = array();
-
-		/**
-		 * Add any not-yet-resolved author ids to $blocked_map.
-		 *
-		 * Bound by reference so $should_hide() — defined once, below, but called
-		 * before AND after the descendants query — always reads the current map.
-		 * Only unknown ids are looked up, so the second call costs nothing when a
-		 * thread's repliers already appeared at top level.
-		 *
-		 * @param int[] $ids Author ids to resolve.
-		 */
-		$resolve_blocks = static function ( array $ids ) use ( &$blocked_map, &$blocks_resolved, $viewer_id, $is_admin ): void {
-			if ( $viewer_id <= 0 || $is_admin || ! function_exists( 'buddynext_service' ) ) {
-				return;
-			}
-
-			$unknown = array();
-			foreach ( $ids as $id ) {
-				$id = (int) $id;
-				if ( $id > 0 && ! isset( $blocks_resolved[ $id ] ) ) {
-					$unknown[ $id ] = true;
-				}
-			}
-			if ( empty( $unknown ) ) {
-				return;
-			}
-
-			$blocked_map    += buddynext_service( 'blocks' )->blocking_either_map( $viewer_id, array_keys( $unknown ) );
-			$blocks_resolved = $blocks_resolved + $unknown;
-		};
-
-		$resolve_blocks(
-			array_map(
-				static fn( array $c ): int => (int) ( $c['user_id'] ?? 0 ),
-				(array) ( $result['items'] ?? array() )
-			)
-		);
-
-		$should_hide = static function ( int $author_id ) use ( $restricted_ids, $viewer_id, $is_owner, $is_admin, &$blocked_map ): bool {
-			if ( $author_id === $viewer_id ) {
-				return false; }     // never hide a comment from its own author
-			if ( isset( $blocked_map[ $author_id ] ) ) {
-				return true; }      // a block hides in both directions, for everyone
-			if ( empty( $restricted_ids ) ) {
-				return false; }
-			if ( $is_owner || $is_admin ) {
-				return false; }     // owner + admins moderate
-			return in_array( $author_id, $restricted_ids, true );
-		};
-
-		// Drop restricted authors from the top-level page. Replies are
-		// filtered inside the $attach closure below so deep threads stay
-		// consistent with the page.
-		$result['items'] = array_values(
-			array_filter(
-				$result['items'],
-				static fn( array $c ): bool => ! $should_hide( (int) $c['user_id'] ) && ! $hide_under_review( $c )
-			)
-		);
-
-		// The paged total counts hidden top-level comments (they are not is_deleted),
-		// so subtract the ones this viewer cannot see — every hidden root except their
-		// own — or the "N comments" label and load-more overcount what renders. One
-		// scoped COUNT, only for a non-moderator; a moderator sees them all and the
-		// raw total is already correct.
-		if ( ! $can_moderate_hidden && (int) ( $result['total'] ?? 0 ) > 0 ) {
-			global $wpdb;
-			$hidden_for_viewer = (int) $wpdb->get_var(
-				$wpdb->prepare(
-					"SELECT COUNT(*) FROM {$wpdb->prefix}bn_comments
-					 WHERE object_type = %s AND object_id = %d AND parent_id IS NULL
-					   AND is_hidden = 1 AND is_deleted = 0 AND user_id <> %d",
-					$object_type,
-					$object_id,
-					$viewer_id
+		// One root's thread instead of a page, through the same rules.
+		$root_id = (int) ( $args['root_id'] ?? 0 );
+		if ( $root_id > 0 ) {
+			$root   = $this->get( $root_id );
+			$keep   = null !== $root && $object_type === (string) $root['object_type'] && $object_id === (int) $root['object_id'] && empty( $root['parent_id'] )
+				&& ! $should_hide( (int) $root['user_id'] ) && ! $hide_under_review( $root );
+			$result = array(
+				'items' => $keep ? array( $root ) : array(),
+				'total' => 1,
+			);
+		} else {
+			// The page is cut in SQL by these same rules, so its total, its rows and the
+			// "View more comments (N)" count agree. Filtering after the LIMIT left pages
+			// short and the count high.
+			$result = $this->list_for_object(
+				$object_type,
+				$object_id,
+				$per_page,
+				$page,
+				array(
+					'exclude' => array_keys( $hidden_map ),
+					'review'  => $can_moderate_hidden ? null : $viewer_id,
 				)
 			);
-			$result['total']   = max( 0, (int) $result['total'] - $hidden_for_viewer );
 		}
+
+		// Always present, so the response shape does not change depending on whether the thread
+		// happens to be empty.
+		$result['replies_truncated'] = false;
 
 		if ( empty( $result['items'] ) ) {
 			return $result;
@@ -1100,18 +1051,8 @@ class CommentService {
 		// and attach their subtrees recursively up to the depth cap.
 		// Restricted commenters are dropped here so they never appear
 		// at any nesting depth either.
-		// Resolve blocks for the reply authors BEFORE filtering them. Without this
-		// a blocked member whose only comment on the page is a reply is absent from
-		// the map, $should_hide() returns false for them, and the reply renders —
-		// which is the exact case this card reported. One extra query at most, and
-		// none when every replier already appeared at top level.
-		$resolve_blocks(
-			array_map(
-				static fn( array $row ): int => (int) ( $row['user_id'] ?? 0 ),
-				$descendants
-			)
-		);
-
+		// $hidden_map already holds every member hidden from the viewer, so a reply by
+		// one is dropped even when they wrote nothing at top level.
 		$children_by_parent = array();
 		foreach ( $descendants as $row ) {
 			$hydrated_reply = $this->hydrate( $row );
@@ -1304,10 +1245,23 @@ class CommentService {
 	 * @param int    $object_id   Object ID.
 	 * @param int    $per_page    Comments per page (max 50).
 	 * @param int    $page        1-based page number.
+	 * @param array  $scope       Optional viewer cut (since 1.3.1), applied in SQL so the page and total agree:
+	 *                            exclude (int[] author ids to leave out), review (int|null: when an int, comments
+	 *                            under review are left out except that member's own; null shows them).
 	 * @return array{items: array[], total: int}
 	 */
-	public function list_for_object( string $object_type, int $object_id, int $per_page = self::DEFAULT_LIMIT, int $page = 1 ): array {
+	public function list_for_object( string $object_type, int $object_id, int $per_page = self::DEFAULT_LIMIT, int $page = 1, array $scope = array() ): array {
 		global $wpdb;
+
+		$cut     = '';
+		$exclude = array_values( array_filter( array_map( 'intval', (array) ( $scope['exclude'] ?? array() ) ) ) );
+		if ( array() !== $exclude ) {
+			sort( $exclude );
+			$cut .= ' AND c.user_id NOT IN ( ' . implode( ', ', $exclude ) . ' )';
+		}
+		if ( isset( $scope['review'] ) ) {
+			$cut .= $wpdb->prepare( ' AND ( c.is_hidden = 0 OR c.is_deleted = 1 OR c.user_id = %d )', (int) $scope['review'] );
+		}
 
 		$per_page  = min( $per_page, 50 );
 		$page      = max( 1, $page );
@@ -1315,7 +1269,7 @@ class CommentService {
 		$offset    = ( $page - 1 ) * $per_page;
 		$pinned_id = (int) get_option( 'bn_pinned_comment_' . sanitize_key( $object_type ) . '_' . $object_id, 0 );
 		$salt      = CacheService::last_changed( self::CACHE_GROUP, "thread:{$object_type}:{$object_id}" );
-		$cache_key = "list_{$object_type}_{$object_id}_{$salt}_{$per_page}_{$page}_{$pinned_id}";
+		$cache_key = "list_{$object_type}_{$object_id}_{$salt}_{$per_page}_{$page}_{$pinned_id}" . ( '' === $cut ? '' : '_' . md5( $cut ) );
 		$cached    = wp_cache_get( $cache_key, self::CACHE_GROUP );
 
 		if ( false !== $cached && is_array( $cached ) ) {
@@ -1328,15 +1282,16 @@ class CommentService {
 		// and the frontend loads only the first page — store.js never sends a page
 		// param), so OFFSET depth stays shallow. Revisit if threaded "load more"
 		// pagination ships in the UI.
-		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		// $cut is ints and a prepared fragment, built above.
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 
 		// The pinned comment takes the first slot of page one and no other: it is left
 		// out of the paged rows, so every page stays per_page long and `total` stays
 		// true. A stale pin (option left behind) is ignored.
 		$pinned = $pinned_id > 0 ? $wpdb->get_row(
 			$wpdb->prepare(
-				"SELECT * FROM {$wpdb->prefix}bn_comments
-				 WHERE id = %d AND object_type = %s AND object_id = %d AND parent_id IS NULL AND is_deleted = 0",
+				"SELECT * FROM {$wpdb->prefix}bn_comments c
+				 WHERE c.id = %d AND c.object_type = %s AND c.object_id = %d AND c.parent_id IS NULL AND c.is_deleted = 0{$cut}",
 				$pinned_id,
 				sanitize_key( $object_type ),
 				$object_id
@@ -1366,7 +1321,7 @@ class CommentService {
 				   AND ( c.is_deleted = 0 OR EXISTS (
 				       SELECT 1 FROM {$wpdb->prefix}bn_comments r
 				       WHERE r.parent_id = c.id AND r.is_deleted = 0
-				   ) )
+				   ) ){$cut}
 				 ORDER BY c.created_at ASC
 				 LIMIT %d OFFSET %d",
 				sanitize_key( $object_type ),
@@ -1385,13 +1340,13 @@ class CommentService {
 				   AND ( c.is_deleted = 0 OR EXISTS (
 				       SELECT 1 FROM {$wpdb->prefix}bn_comments r
 				       WHERE r.parent_id = c.id AND r.is_deleted = 0
-				   ) )",
+				   ) ){$cut}",
 				sanitize_key( $object_type ),
 				$object_id
 			)
 		);
 
-		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 
 		if ( $pinned && 1 === $page ) {
 			array_unshift( $rows, $pinned );
@@ -1405,6 +1360,346 @@ class CommentService {
 		wp_cache_set( $cache_key, $result, self::CACHE_GROUP, self::CACHE_TTL );
 
 		return $result;
+	}
+
+	/**
+	 * Whether a member may add a comment to a post: the rule the post card's Comment control follows.
+	 *
+	 * Comments switched on, the "Comment on posts" ability, not banned from the post's Space, and the
+	 * post published. The template and the congratulate state both ask here, so they cannot drift.
+	 * Blocks and the like are the write's own gate (InteractionGuard); this is the offer, not the write.
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param array<string,mixed> $post   Post row (`status`, `space_id`).
+	 * @param int                 $viewer Member (0 = guest).
+	 * @return bool
+	 */
+	public static function viewer_can_comment( array $post, int $viewer ): bool {
+		if ( $viewer <= 0 || null !== buddynext_feature_refusal( 'comments' ) ) {
+			return false;
+		}
+		if ( empty( PostService::STATUSES[ (string) ( $post['status'] ?? 'published' ) ]['readable'] ) ) {
+			return false;
+		}
+		$space_id = (int) ( $post['space_id'] ?? 0 );
+		if ( $space_id > 0 && buddynext_service( 'permissions' )->is_space_banned( $viewer, $space_id ) ) {
+			return false;
+		}
+		return buddynext_can( $viewer, 'buddynext-comments/create' );
+	}
+
+	/**
+	 * The one comment a feed card previews under a post, for each post of a page.
+	 *
+	 * The top-level comment with the most reactions, or the newest when none has a
+	 * reaction (a tie also goes to the newest). A pinned comment does not override this.
+	 * The privacy of list() applies: nothing from a member hidden from the viewer
+	 * (block, hide-posts suspension, shadow ban) or restricted by the post owner (the
+	 * owner and admins still see it), a hidden comment only to its author and to site
+	 * moderators, never a deleted one.
+	 *
+	 * Constant queries at any page size: reacted comments grouped by post, a MAX(id)
+	 * fallback for the posts with none, one IN fetch of the winners with an avatar
+	 * prime. A post's answer is cached against its thread's last_changed.
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param array<int,int> $post_owner_by_id Post id => the post owner's id.
+	 * @param int            $viewer           Viewer (0 = guest).
+	 * @return array<int,array<string,mixed>|null> Post id => preview, or null when it has no comment to show.
+	 */
+	public function previews_for_posts( array $post_owner_by_id, int $viewer ): array {
+		$owners = array();
+		foreach ( $post_owner_by_id as $pid => $owner ) {
+			if ( (int) $pid > 0 ) {
+				$owners[ (int) $pid ] = (int) $owner;
+			}
+		}
+		if ( array() === $owners ) {
+			return array();
+		}
+
+		$hidden_ids = array_map( 'intval', buddynext_service( 'privacy' )->hidden_member_ids( $viewer ) );
+		$restricted = buddynext_service( 'blocks' )->restricted_users_map( array_values( array_unique( $owners ) ) );
+		$is_admin   = \BuddyNext\Spaces\SpaceVisibility::is_site_admin( $viewer );
+		$sees_all   = $viewer > 0 && (bool) buddynext_service( 'moderation' )->can_moderate_space_content( $viewer, 0 );
+
+		// Per post: who is left out, and the cache key that says so.
+		$out     = array();
+		$missing = array();
+		$exclude = array();
+		foreach ( $owners as $pid => $owner ) {
+			$skip = $hidden_ids;
+			if ( $viewer !== $owner && ! $is_admin ) {
+				$skip = array_merge( $skip, array_map( 'intval', (array) ( $restricted[ $owner ] ?? array() ) ) );
+			}
+			$skip = array_values( array_diff( array_unique( $skip ), array( $viewer ) ) );
+			sort( $skip );
+			$exclude[ $pid ] = $skip;
+			$salt            = CacheService::last_changed( self::CACHE_GROUP, "thread:post:{$pid}" );
+			$cache_key       = "preview_{$pid}_{$salt}_" . md5( implode( ',', $skip ) . '|' . ( $sees_all ? 'all' : $viewer ) );
+			$cached          = wp_cache_get( $cache_key, self::CACHE_GROUP );
+			if ( is_array( $cached ) ) {
+				$out[ $pid ] = $cached['comment'];
+			} else {
+				$missing[ $pid ] = $cache_key;
+			}
+		}
+		if ( array() === $missing ) {
+			return $out;
+		}
+
+		global $wpdb;
+		$ids = array_keys( $missing );
+
+		// Posts that share an exclusion list share a clause, so one query serves the page.
+		$by_skip = array();
+		foreach ( $ids as $pid ) {
+			$by_skip[ implode( ',', $exclude[ $pid ] ) ][] = $pid;
+		}
+		$scopes = array();
+		foreach ( $by_skip as $skip => $pids ) {
+			$scopes[] = '( c.object_id IN ( ' . implode( ', ', $pids ) . ' )' . ( '' === $skip ? '' : " AND c.user_id NOT IN ( {$skip} )" ) . ' )';
+		}
+		// ints only: ids come from absint-style casts above.
+		$where = "c.object_type = 'post' AND c.parent_id IS NULL AND c.is_deleted = 0 AND ( " . implode( ' OR ', $scopes ) . ' )';
+		if ( ! $sees_all ) {
+			$where .= $wpdb->prepare( ' AND ( c.is_hidden = 0 OR c.user_id = %d )', $viewer );
+		}
+
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		// 1. The reacted comments, counted per comment, then the leader of each post, in the database.
+		// STRAIGHT_JOIN keeps the page's own comments (thread index) as the driving table: left to choose, the
+		// planner can start from every comment reaction on the site.
+		// GROUP_CONCAT's length cap only cuts the tail of the ordered list, never its first id.
+		$won = array();
+		foreach ( (array) $wpdb->get_results(
+			"SELECT t.post_id, SUBSTRING_INDEX( GROUP_CONCAT( t.id ORDER BY t.n DESC, t.created_at DESC, t.id DESC ), ',', 1 ) AS winner
+			   FROM ( SELECT c.object_id AS post_id, c.id, c.created_at, COUNT(*) AS n
+			            FROM {$wpdb->prefix}bn_comments c
+			           STRAIGHT_JOIN {$wpdb->prefix}bn_reactions r ON r.object_type = 'comment' AND r.object_id = c.id
+			           WHERE {$where}
+			           GROUP BY c.id, c.object_id, c.created_at ) t
+			  GROUP BY t.post_id",
+			ARRAY_A
+		) as $row ) {
+			$won[ (int) $row['post_id'] ] = (int) $row['winner'];
+		}
+
+		// 2. No reactions on a post: its newest comment.
+		$bare = array_values( array_diff( $ids, array_keys( $won ) ) );
+		if ( array() !== $bare ) {
+			$bare_where = $where . ' AND c.object_id IN ( ' . implode( ', ', $bare ) . ' )';
+			foreach ( (array) $wpdb->get_results(
+				"SELECT c.object_id AS post_id, MAX( c.id ) AS winner FROM {$wpdb->prefix}bn_comments c WHERE {$bare_where} GROUP BY c.object_id",
+				ARRAY_A
+			) as $row ) {
+				$won[ (int) $row['post_id'] ] = (int) $row['winner'];
+			}
+		}
+
+		// 3. The winners, in one fetch.
+		$rows = array();
+		if ( array() !== $won ) {
+			$winner_ids = array_values( $won );
+			foreach ( (array) $wpdb->get_results(
+				$wpdb->prepare(
+					"SELECT * FROM {$wpdb->prefix}bn_comments WHERE id IN ( " . implode( ', ', array_fill( 0, count( $winner_ids ), '%d' ) ) . ' )',
+					...$winner_ids
+				),
+				ARRAY_A
+			) as $row ) {
+				$rows[ (int) $row['id'] ] = $this->hydrate( $row );
+			}
+		}
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+
+		\BuddyNext\Profile\AvatarService::prime( array_column( $rows, 'user_id' ) );
+
+		foreach ( $missing as $pid => $cache_key ) {
+			$row     = $rows[ $won[ $pid ] ?? 0 ] ?? null;
+			$comment = null;
+			if ( null !== $row ) {
+				$author  = (int) $row['user_id'];
+				$comment = array(
+					'id'         => $row['id'],
+					'user_id'    => $author,
+					'author'     => array(
+						'id'           => $author,
+						'display_name' => (string) get_the_author_meta( 'display_name', $author ),
+						'avatar_url'   => (string) get_avatar_url( $author, array( 'size' => 48 ) ),
+					),
+					'content'    => buddynext_member_text( 'comment', (int) $row['id'], (string) $row['content'] ),
+					'created_at' => $row['created_at'],
+				);
+			}
+			wp_cache_set( $cache_key, array( 'comment' => $comment ), self::CACHE_GROUP, self::PREVIEW_TTL );
+			$out[ $pid ] = $comment;
+		}
+
+		return $out;
+	}
+
+	/**
+	 * Remove one chunk of a removed member's comments, keeping other people's replies.
+	 *
+	 * A comment that has replies becomes the "This comment was deleted" tombstone
+	 * (is_deleted = 1, content blanked) and is detached from the member (user_id = 0)
+	 * in the same statement, so the replies under it stay attached and the purge's
+	 * user_id count still reaches zero. A comment with no replies is deleted.
+	 * Fires no hooks: the member's own cleanup event covers listeners.
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param int $user_id Member being removed.
+	 * @param int $limit   Comments per chunk.
+	 * @return array{touched: int, post_ids: int[]} Rows changed, and the posts whose counts moved.
+	 */
+	public function remove_member_chunk( int $user_id, int $limit ): array {
+		global $wpdb;
+		$p    = $wpdb->prefix;
+		$none = array(
+			'touched'  => 0,
+			'post_ids' => array(),
+		);
+
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- id lists are bound through ...$ids.
+		// Newest first: the member's own replies are removed no later than the comments they answer.
+		$rows = (array) $wpdb->get_results(
+			$wpdb->prepare( "SELECT id, object_type, object_id FROM {$p}bn_comments WHERE user_id = %d ORDER BY id DESC LIMIT %d", $user_id, max( 1, $limit ) ),
+			ARRAY_A
+		);
+		if ( array() === $rows ) {
+			return $none;
+		}
+
+		$ids = array_map( 'intval', wp_list_pluck( $rows, 'id' ) );
+		$in  = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
+
+		// Delete what has no reply at delete time (the self-join, so a reply posted meanwhile keeps its parent).
+		// MySQL checks the join before deleting any row, so a comment whose only reply sits in this chunk
+		// becomes childless on the next pass; repeat until nothing more goes (bounded by thread depth).
+		$touched = 0;
+		for ( $pass = 0; $pass < 10; $pass++ ) {
+			$gone     = (int) $wpdb->query(
+				$wpdb->prepare(
+					"DELETE c FROM {$p}bn_comments c LEFT JOIN {$p}bn_comments k ON k.parent_id = c.id
+					 WHERE c.user_id = %d AND c.id IN ( {$in} ) AND k.id IS NULL",
+					$user_id,
+					...$ids
+				)
+			);
+			$touched += $gone;
+			if ( 0 === $gone ) {
+				break;
+			}
+		}
+		// ... and turn the rest into the placeholder: detached from the member, visible to every
+		// viewer (nothing left to review), and unlinked from its forum or blog copy so a restore
+		// there cannot write the member's text back.
+		$touched += (int) $wpdb->query(
+			$wpdb->prepare(
+				"UPDATE {$p}bn_comments SET is_deleted = 1, content = '', user_id = 0, is_hidden = 0, sync_reply_id = NULL, updated_at = UTC_TIMESTAMP()
+				 WHERE user_id = %d AND id IN ( {$in} )",
+				$user_id,
+				...$ids
+			)
+		);
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber
+
+		$post_ids = array();
+		$threads  = array();
+		foreach ( $rows as $row ) {
+			$threads[ $row['object_type'] . ':' . $row['object_id'] ] = $row;
+			if ( 'post' === $row['object_type'] ) {
+				$post_ids[] = (int) $row['object_id'];
+			}
+		}
+		foreach ( $threads as $row ) {
+			$this->bust_cache( (string) $row['object_type'], (int) $row['object_id'] );
+		}
+
+		return array(
+			'touched'  => $touched,
+			'post_ids' => array_values( array_unique( $post_ids ) ),
+		);
+	}
+
+	/**
+	 * Move one batch of orphaned replies to the top level of their thread.
+	 *
+	 * A one-off 1.3.1 upgrade step (card 10570367781): before 1.3.1 deleting a
+	 * member hard-deleted their comments, so other members' replies kept a
+	 * parent_id that names no row and the thread loader never showed them. Each
+	 * such reply becomes a top-level comment on the same object. Keyset by comment
+	 * id over replies only, ORPHAN_BATCH rows read per call.
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param int $after_id Last comment id the previous batch read.
+	 * @return int Last comment id read, or 0 when nothing is left (or a write failed).
+	 */
+	public function promote_orphaned_replies( int $after_id ): int {
+		global $wpdb;
+		$p = $wpdb->prefix;
+
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- id list bound through ...$orphans.
+		$rows = (array) $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT c.id, c.object_type, c.object_id, x.id AS parent_row
+				 FROM {$p}bn_comments c
+				 LEFT JOIN {$p}bn_comments x ON x.id = c.parent_id
+				 WHERE c.id > %d AND c.parent_id IS NOT NULL
+				 ORDER BY c.id
+				 LIMIT %d",
+				$after_id,
+				self::ORPHAN_BATCH
+			),
+			ARRAY_A
+		);
+		if ( array() === $rows ) {
+			return 0;
+		}
+
+		$orphans = array_filter( $rows, static fn( array $row ): bool => null === $row['parent_row'] );
+		if ( array() !== $orphans ) {
+			$ids     = array_map( 'intval', wp_list_pluck( $orphans, 'id' ) );
+			$in      = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
+			$updated = $wpdb->query( $wpdb->prepare( "UPDATE {$p}bn_comments SET parent_id = NULL WHERE id IN ( {$in} ) AND parent_id IS NOT NULL", ...$ids ) );
+			if ( false === $updated ) {
+				// Stop without advancing past replies that were not moved.
+				error_log( 'BuddyNext: moving orphaned replies stopped after comment ' . $after_id . ': ' . $wpdb->last_error ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
+				return 0;
+			}
+			$threads = array();
+			foreach ( $orphans as $row ) {
+				$threads[ $row['object_type'] . ':' . $row['object_id'] ] = $row;
+			}
+			foreach ( $threads as $row ) {
+				$this->bust_cache( (string) $row['object_type'], (int) $row['object_id'] );
+			}
+		}
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber
+
+		return (int) end( $rows )['id'];
+	}
+
+	/**
+	 * Replies read per batch of the orphaned-reply upgrade step.
+	 */
+	private const ORPHAN_BATCH = 500;
+
+	/**
+	 * The Space a feed post belongs to (0 = none or no such post).
+	 *
+	 * @param int $post_id Post ID.
+	 * @return int
+	 */
+	private function post_space_id( int $post_id ): int {
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		return (int) $wpdb->get_var( $wpdb->prepare( "SELECT space_id FROM {$wpdb->prefix}bn_posts WHERE id = %d", $post_id ) );
 	}
 
 	/**

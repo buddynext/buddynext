@@ -64,12 +64,13 @@ if ( ! empty( $bn_post['members_only'] ) ) {
 }
 $bn_members_locked = ! empty( $bn_post['is_locked'] );
 $bn_members_cta    = $bn_members_locked ? (array) ( $bn_post['members_only_cta'] ?? array() ) : array();
-$post_content      = wp_specialchars_decode( $bn_post['content'] ?? '', ENT_QUOTES );
-$post_privacy      = $bn_post['privacy'] ?? 'public';
-$post_privacy      = in_array( $post_privacy, PostService::valid_privacy_values(), true )
+// The text as displayed: a locked post carries its teaser, an earlier-version row is converted (buddynext_member_text()).
+$post_content = $bn_members_locked ? (string) ( $bn_post['content'] ?? '' ) : buddynext_member_text( 'post', (int) ( $bn_post['id'] ?? 0 ), (string) ( $bn_post['content'] ?? '' ) );
+$post_privacy = $bn_post['privacy'] ?? 'public';
+$post_privacy = in_array( $post_privacy, PostService::valid_privacy_values(), true )
 	? $post_privacy
 	: 'public';
-$is_pinned         = ! empty( $bn_post['is_pinned'] );
+$is_pinned    = ! empty( $bn_post['is_pinned'] );
 // The "Pinned" badge is surface-relative: a post is pinned to a member's PROFILE
 // strip, never to the global home/explore/single/bookmarks feed — and no longer
 // to a space (spaces surface important content through Announcements, not pins).
@@ -311,7 +312,7 @@ $can_react            = ( $current_user_id > 0 && $bn_reactions_enabled && $bn_c
 $bn_comments_enabled = ! function_exists( 'buddynext_service' )
 	|| ! is_object( buddynext_service( 'features' ) )
 	|| buddynext_service( 'features' )->is_enabled( 'comments' );
-$can_comment         = ( $bn_comments_enabled && ! $bn_space_banned && $bn_holds( 'buddynext-comments/create' ) );
+$can_comment         = \BuddyNext\Comments\CommentService::viewer_can_comment( (array) $bn_post, $current_user_id );
 
 // Re-shares and bookmarks are site-owner toggles (BuddyNext → Social). When the
 // owner disables a feature the corresponding action control must disappear, not
@@ -337,7 +338,6 @@ $can_share_out = buddynext_service( 'post_service' )->is_publicly_shareable( (ar
 // sees it, and the write gate refuses engagement on it too.
 if ( empty( \BuddyNext\Feed\PostService::STATUSES[ (string) ( $bn_post['status'] ?? 'published' ) ]['readable'] ) ) {
 	$can_react     = false;
-	$can_comment   = false;
 	$can_share     = false;
 	$can_share_out = false;
 	$can_bookmark  = false;
@@ -463,13 +463,14 @@ if ( '' === $privacy_label && ! empty( $bn_post['members_only'] ) ) {
 }
 
 // ── Content warning label ──────────────────────────────────────────────────────
-$cw_labels  = array(
-	'nsfw'     => esc_html__( 'NSFW', 'buddynext' ),
-	'spoilers' => esc_html__( 'Spoilers', 'buddynext' ),
-	'violence' => esc_html__( 'Violence', 'buddynext' ),
-	'language' => esc_html__( 'Strong Language', 'buddynext' ),
+$cw_display = esc_html(
+	buddynext_content_warning_label(
+		array(
+			'content_warning'      => 1,
+			'content_warning_type' => $cw_type,
+		)
+	)
 );
-$cw_display = $cw_type && isset( $cw_labels[ $cw_type ] ) ? $cw_labels[ $cw_type ] : esc_html__( 'Sensitive content', 'buddynext' );
 
 // ── Link preview fields ────────────────────────────────────────────────────────
 $link_title  = $link_meta['title'] ?? '';
@@ -514,7 +515,7 @@ $card_class_attr = implode( ' ', array_map( 'sanitize_html_class', $card_classes
 // reacting to a tombstone would only propagate it.
 $bn_dead_share   = 'share' === $bn_post_type && $shared_post_id > 0 && null === $shared_post;
 $bn_hollow_share = $bn_dead_share
-	&& '' === trim( wp_strip_all_tags( (string) $post_content ) )
+	&& '' === trim( $post_content )
 	&& empty( $media_ids )
 	&& '' === (string) $link_url
 	&& empty( $poll_options );
@@ -760,9 +761,9 @@ if ( $bn_dead_share && (bool) apply_filters( 'buddynext_hide_dead_reshares', fal
 	if ( $bn_pc_is_scheduled && '' !== $bn_pc_scheduled_at ) {
 		$bn_pc_sched_ts = strtotime( $bn_pc_scheduled_at . ' UTC' );
 		if ( $bn_pc_sched_ts ) {
-			$bn_pc_sched_fmt = wp_date(
-				(string) get_option( 'date_format', 'F j, Y' ) . ' ' . (string) get_option( 'time_format', 'g:i a' ),
-				$bn_pc_sched_ts
+			$bn_pc_sched_fmt = buddynext_date_local(
+				$bn_pc_sched_ts,
+				(string) get_option( 'date_format', 'F j, Y' ) . ' ' . (string) get_option( 'time_format', 'g:i a' )
 			);
 			?>
 			<div class="bn-post-card__scheduled">
@@ -776,6 +777,17 @@ if ( $bn_dead_share && (bool) apply_filters( 'buddynext_hide_dead_reshares', fal
 			</div>
 			<?php
 		}
+	}
+
+	// A draft on the owner's Scheduled tab: taken out of the queue (cancelled, or abandoned after
+	// failed publishes). Nothing else says why it is not in the feed.
+	if ( 'draft' === (string) ( $bn_post['status'] ?? '' ) && $is_own_post ) {
+		?>
+		<div class="bn-post-card__scheduled">
+			<?php buddynext_icon( 'clock' ); ?>
+			<span><?php esc_html_e( 'Not published. This post is a draft you can edit or delete.', 'buddynext' ); ?></span>
+		</div>
+		<?php
 	}
 
 	// Held for approval (the owner's "Pending" tab). Without this the card is
@@ -905,6 +917,25 @@ if ( $bn_dead_share && (bool) apply_filters( 'buddynext_hide_dead_reshares', fal
 	);
 	?>
 
+	<?php
+	// The one comment worth showing under the action bar. The permalink opens the thread itself, so there the
+	// preview would only repeat it. The batch is primed per page; a card the page did not prime shows none.
+	if ( $bn_comments_enabled && 'single' !== $context && $comment_count > 0 ) {
+		$bn_preview = \BuddyNext\Feed\FeedListener::preview_for( $bn_post_id );
+		if ( null !== $bn_preview ) {
+			buddynext_get_template(
+				'parts/post-comment-preview.php',
+				array(
+					'preview'       => $bn_preview,
+					'bn_post_id'    => $bn_post_id,
+					'comment_count' => $comment_count,
+					'post_url'      => PageRouter::post_url( $bn_post_id ),
+				)
+			);
+		}
+	}
+	?>
+
 	<!-- Comments expand region -->
 	<?php
 	// Only render the comments region when there is something to put in it for this
@@ -918,7 +949,7 @@ if ( $bn_dead_share && (bool) apply_filters( 'buddynext_hide_dead_reshares', fal
 	<div
 		class="bn-post-card__comments"
 		hidden
-		data-wp-bind--hidden="state.commentsHidden"
+		data-wp-bind--hidden="!state.commentsOpen"
 		data-post-id="<?php echo absint( $bn_post_id ); ?>"
 	>
 		<?php

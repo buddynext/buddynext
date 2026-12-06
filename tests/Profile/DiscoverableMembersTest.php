@@ -2,7 +2,7 @@
 /**
  * A member the directory hides is never suggested anywhere.
  *
- * "People to follow" offered a member awaiting approval and a suspended member:
+ * "People to follow" offered a member awaiting approval and a hidden member:
  * the random fill had its own copy of the gate (no approval hold), and the
  * friends-of-friends and shared-interest sources used the hide_posts content
  * gate, which a suspension without hidden posts passes. Every suggestion source
@@ -65,11 +65,16 @@ class DiscoverableMembersTest extends \WP_UnitTestCase {
 		$this->hidden['held'] = self::factory()->user->create( array( 'user_login' => 'nina_held' ) );
 		update_user_meta( $this->hidden['held'], 'bn_pending_approval', '1' );
 
-		$this->hidden['suspended'] = self::factory()->user->create( array( 'user_login' => 'nina_suspended' ) );
-		buddynext_service( 'moderation' )->suspend_user( $this->hidden['suspended'], 0, 'Spam', array( 'hide_posts' => false ) );
+		// A suspension that hides posts hides the member; a plain one locks actions only (1.3.1).
+		$this->hidden['hide_posts'] = self::factory()->user->create( array( 'user_login' => 'nina_hidden' ) );
+		buddynext_service( 'moderation' )->suspend_user( $this->hidden['hide_posts'], 0, 'Spam', array( 'hide_posts' => true ) );
 
 		$this->hidden['opted_out'] = self::factory()->user->create( array( 'user_login' => 'nina_optout' ) );
 		update_user_meta( $this->hidden['opted_out'], 'bn_privacy_show_in_directory', '0' );
+
+		// A profile set to "Only me" is unlisted: nobody else finds it (owner, 1.3.1).
+		$this->hidden['only_me'] = self::factory()->user->create( array( 'user_login' => 'nina_onlyme' ) );
+		buddynext_service( 'privacy' )->set_preference( $this->hidden['only_me'], 'profile_visibility', 'private' );
 
 		// Friend of the viewer follows everyone, so friends-of-friends sees them all.
 		$friend  = self::factory()->user->create();
@@ -101,7 +106,6 @@ class DiscoverableMembersTest extends \WP_UnitTestCase {
 
 	public function test_the_random_fill_skips_hidden_members(): void {
 		$fill = new \ReflectionMethod( \BuddyNext\Sidebar\WidgetService::class, 'random_discovery_fill' );
-		$fill->setAccessible( true );
 		$ids = (array) $fill->invoke( null, $this->viewer, 50, array( $this->viewer ) );
 
 		$this->assertContains( $this->visible, $ids );
@@ -116,6 +120,41 @@ class DiscoverableMembersTest extends \WP_UnitTestCase {
 
 		$this->assertContains( $this->visible, $ids );
 		$this->assertNotContains( $this->hidden['held'], $ids );
+		$this->assertNotContains( $this->hidden['only_me'], $ids, "Explore's newest members." );
+	}
+
+	public function test_an_only_me_member_is_not_found_in_the_directory_its_count_or_search(): void {
+		$dir    = new MemberDirectoryService();
+		$only   = $this->hidden['only_me'];
+		$listed = static fn( array $r ): array => array_map( static fn( array $i ): int => (int) $i['user_id'], $r['items'] );
+
+		$this->assertNotContains( $only, $listed( $dir->list_members( $this->viewer, null, 50 ) ), 'Directory.' );
+		$this->assertNotContains( $only, $listed( $dir->list_members( $this->viewer, null, 50, array( 'search' => 'nina' ) ) ), 'Directory search (the @-mention lookup).' );
+		$this->assertNotContains( $only, $listed( $dir->list_members( 0, null, 50 ) ), 'Directory, guest.' );
+
+		$everyone = $dir->directory_total( $this->viewer );
+		$this->assertSame( count( $listed( $dir->list_members( $this->viewer, null, 50 ) ) ), $everyone, 'The count does not reveal the member.' );
+
+		buddynext_service( 'search' )->index( 'user', $only, 'Nina Onlyme', '', $only );
+		buddynext_service( 'search' )->index( 'user', $this->visible, 'Nina Visible', '', $this->visible );
+		$found = array_map( static fn( array $i ): int => (int) $i['object_id'], (array) ( buddynext_service( 'search' )->search( 'Nina', 'user', 20, 1, $this->viewer )['items'] ?? array() ) );
+		$this->assertContains( $this->visible, $found );
+		$this->assertNotContains( $only, $found, 'Search results and the typeahead.' );
+	}
+
+	public function test_an_only_me_member_still_finds_themself_and_staff_still_see_them(): void {
+		$dir   = new MemberDirectoryService();
+		$only  = $this->hidden['only_me'];
+		$admin = self::factory()->user->create( array( 'role' => 'administrator' ) );
+		$ids   = static fn( int $viewer ): array => array_map( static fn( array $i ): int => (int) $i['user_id'], $dir->list_members( $viewer, null, 50 )['items'] );
+
+		$this->assertContains( $only, $ids( $admin ), 'Site staff see them in the directory.' );
+
+		// The directory never lists the viewer; search does, so the member finds themself there.
+		buddynext_service( 'search' )->index( 'user', $only, 'Nina Onlyme', '', $only );
+		$found = static fn( int $viewer ): array => array_map( static fn( array $i ): int => (int) $i['object_id'], (array) ( buddynext_service( 'search' )->search( 'Onlyme', 'user', 20, 1, $viewer )['items'] ?? array() ) );
+		$this->assertContains( $only, $found( $only ), 'The member finds themself.' );
+		$this->assertContains( $only, $found( $admin ), 'Site staff find them.' );
 	}
 
 	public function test_the_directory_search_does_not_list_a_member_awaiting_approval(): void {

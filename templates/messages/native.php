@@ -217,6 +217,7 @@ $bn_ctx = wp_json_encode(
 		'attachmentVisible'   => false,
 		'attachmentUploading' => false,
 		'attachmentPercent'   => 0,
+		'attachmentDuration'  => 0,
 		'mediaPickerOpen'     => false,
 		'attachmentId'        => 0,
 		'attachmentName'      => '',

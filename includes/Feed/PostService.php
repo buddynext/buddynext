@@ -180,6 +180,8 @@ class PostService {
 		'listing',
 		'course',
 		'badge',
+		// A public WPMediaVerse album announcing itself (see Bridges\MediaVerseAlbumCards).
+		'album',
 		// A member publishing a post on the site. Its own type rather than the
 		// generic 'link' - per the bridge contract, so Explore and the feed can
 		// classify it, and so it renders as an article card instead of a bare
@@ -216,9 +218,102 @@ class PostService {
 	}
 
 	/**
+	 * Card types only an integration publishes, partner active or not.
+	 *
+	 * Types a bridge registers on `buddynext_integration_card_types` join them at
+	 * runtime. `media` and `document` are not here: a member makes those too
+	 * (an album upload, a shared document), and member_post_data() handles them.
+	 *
+	 * @var string[]
+	 */
+	private const PARTNER_CARD_TYPES = array( 'discussion', 'job', 'resume', 'event', 'listing', 'course', 'badge', 'article', 'album' );
+
+	/**
+	 * The link_meta keys a member's own post may carry: the link preview.
+	 *
+	 * Every other key (a partner id such as source_post_id, post_id, job_id,
+	 * doc_id, media_id, or the `url` integration cards carry) pairs a card with
+	 * partner content, so only a bridge may write it.
+	 *
+	 * @var string[]
+	 */
+	private const MEMBER_LINK_META_KEYS = array( 'title', 'description', 'thumbnail', 'thumb_w', 'thumb_h' );
+
+	/**
+	 * Card types only an integration publishes: the fixed set plus every registered
+	 * integration card type, less `media` and `document`, which members make too.
+	 *
+	 * @return string[]
+	 */
+	private static function partner_card_types(): array {
+		return array_values(
+			array_diff(
+				array_merge( self::PARTNER_CARD_TYPES, array_keys( IntegrationActivity::card_types() ) ),
+				array( 'media', 'document' )
+			)
+		);
+	}
+
+	/**
+	 * Reduce a member's post to what a member may write.
+	 *
+	 * A partner card is trusted by every reader that pairs it with partner
+	 * content (comment sync, live facts, a bridge's refresh and de-duplication),
+	 * so a member cannot claim one: partner card types are refused, a document
+	 * is re-checked against what the member can see, and link_meta keeps only
+	 * the link preview. Runs for every write that is not a bridge publish.
+	 *
+	 * @param string               $type Post type.
+	 * @param array<string, mixed> $data Post fields.
+	 * @return array<string, mixed>|WP_Error The fields to save, or an error.
+	 */
+	private static function member_post_data( string $type, array $data ): array|WP_Error {
+		if ( in_array( $type, self::partner_card_types(), true ) ) {
+			return new WP_Error(
+				'partner_card_type',
+				__( 'This kind of post is published by its own plugin and cannot be created here.', 'buddynext' ),
+				array( 'status' => 403 )
+			);
+		}
+
+		$meta = is_array( $data['link_meta'] ?? null ) ? $data['link_meta'] : array();
+
+		if ( 'document' === $type ) {
+			// The bridge confirms the member can see the document, so a crafted id cannot attach another's.
+			$doc = class_exists( '\BuddyNext\Bridges\WPMediaVerseBridge' )
+				? \BuddyNext\Bridges\WPMediaVerseBridge::resolve_document_for_post( (int) ( $meta['doc_id'] ?? 0 ) )
+				: null;
+			if ( null === $doc ) {
+				return new WP_Error( 'buddynext_document_unavailable', __( 'That document could not be attached.', 'buddynext' ), array( 'status' => 400 ) );
+			}
+			$data['link_meta'] = $doc;
+			return $data;
+		}
+
+		// A media card is found by its link, so only the bridge's own card may carry one.
+		if ( 'media' === $type ) {
+			$data['link_url'] = '';
+		}
+
+		$preview = array();
+		foreach ( self::MEMBER_LINK_META_KEYS as $key ) {
+			if ( isset( $meta[ $key ] ) && is_scalar( $meta[ $key ] ) && '' !== (string) $meta[ $key ] ) {
+				$preview[ $key ] = match ( $key ) {
+					'thumbnail'          => esc_url_raw( (string) $meta[ $key ] ),
+					'thumb_w', 'thumb_h' => absint( $meta[ $key ] ),
+					default              => sanitize_text_field( (string) $meta[ $key ] ),
+				};
+			}
+		}
+		$data['link_meta'] = array() !== array_filter( $preview ) ? $preview : null;
+
+		return $data;
+	}
+
+	/**
 	 * Cache group for post data.
 	 */
-	private const CACHE_GROUP = 'buddynext_posts';
+	public const CACHE_GROUP = 'buddynext_posts';
 
 	/**
 	 * Cache TTL in seconds (10 minutes).
@@ -253,6 +348,18 @@ class PostService {
 	}
 
 	/**
+	 * Every privacy a stored post can carry: the writer values plus 'members', which only a partner card
+	 * published through IntegrationActivity::publish() can store (signed-in members only).
+	 *
+	 * @since 1.3.1
+	 *
+	 * @return string[]
+	 */
+	public static function stored_privacy_values(): array {
+		return array_merge( self::valid_privacy_values(), array( 'members' ) );
+	}
+
+	/**
 	 * Coerce a privacy value to a valid bn_posts.privacy ENUM member.
 	 *
 	 * The composer offers a "Members only" chip whose value is 'members', a UI
@@ -263,22 +370,36 @@ class PostService {
 	 * non-strict INSERT truncated it to '' and destroyed the post's audience (card
 	 * 10284912236 item 3). Normalising at the service — the choke point every write
 	 * path passes through — makes the corruption unreachable regardless of client:
-	 * 'members' becomes 'public', and any other unrecognised value falls back to the
-	 * configured default rather than an invalid empty string.
+	 * 'members' becomes 'public' and an empty value takes the configured default.
+	 *
+	 * Any other value is refused with 400. It used to fall back to the default
+	 * (public), so a client asking for an audience this model does not have (say
+	 * 'only_me') got a post guests could read (card 10570367998).
 	 *
 	 * @param string $privacy Requested privacy value.
-	 * @return string A valid ENUM member.
+	 * @return string|WP_Error A valid ENUM member, or WP_Error 400 for an unknown value.
 	 */
-	private static function normalize_privacy( string $privacy ): string {
+	private static function normalize_privacy( string $privacy ): string|WP_Error {
 		$valid = self::valid_privacy_values();
 		if ( 'members' === $privacy ) {
-			return 'public';
+			// A partner card published through IntegrationActivity::publish() may be for signed-in
+			// members only (an Eventonomy members-level event). Any other writer asking for 'members'
+			// means the composer's "Members only" chip, which is public in this model.
+			return IntegrationActivity::is_system_publish() ? 'members' : 'public';
 		}
 		if ( in_array( $privacy, $valid, true ) ) {
 			return $privacy;
 		}
-		$default = (string) get_option( 'buddynext_default_post_privacy', 'public' );
-		return in_array( $default, $valid, true ) ? $default : 'public';
+		if ( '' === $privacy ) {
+			$default = (string) get_option( 'buddynext_default_post_privacy', 'public' );
+			return in_array( $default, $valid, true ) ? $default : 'public';
+		}
+		return new WP_Error(
+			'invalid_privacy',
+			/* translators: %s: comma-separated list of accepted privacy values */
+			sprintf( __( 'Unknown audience. Use one of: %s.', 'buddynext' ), implode( ', ', $valid ) ),
+			array( 'status' => 400 )
+		);
 	}
 
 	/**
@@ -297,6 +418,9 @@ class PostService {
 	 */
 	public function create( int $user_id, array $data ): int|WP_Error {
 		$type = $data['type'] ?? 'text';
+		if ( isset( $data['content'] ) && is_string( $data['content'] ) ) {
+			$data['content'] = buddynext_clean_member_text( $data['content'] );
+		}
 
 		if ( ! in_array( $type, self::allowed_types(), true ) ) {
 			return new WP_Error(
@@ -304,6 +428,23 @@ class PostService {
 				/* translators: %s: submitted post type */
 				sprintf( __( 'Invalid post type: %s.', 'buddynext' ), $type )
 			);
+		}
+
+		// Only a bridge's own publish, or an import replaying the site's own content,
+		// may write a partner card or its id keys; every lookup that pairs a card with
+		// partner content trusts what is stored here. A request cannot set either signal.
+		/**
+		 * Whether an import (BuddyNext Importer's import mode) is writing this content.
+		 *
+		 * @param bool $importing Default false.
+		 */
+		$bn_member_write = ! IntegrationActivity::is_system_publish() && ! apply_filters( 'buddynext_is_importing', false );
+		$bn_preview_sig  = is_array( $data['link_meta'] ?? null ) ? (string) ( $data['link_meta']['sig'] ?? '' ) : '';
+		if ( $bn_member_write ) {
+			$data = self::member_post_data( $type, $data );
+			if ( is_wp_error( $data ) ) {
+				return $data;
+			}
 		}
 
 		/*
@@ -325,13 +466,7 @@ class PostService {
 		 * avoids telling an unverified caller their email is the problem when
 		 * the body was empty anyway.
 		 */
-		$bn_has_text     = '' !== trim( wp_strip_all_tags( (string) ( $data['content'] ?? '' ) ) );
-		$bn_has_media    = ! empty( $data['media_ids'] ) && is_array( $data['media_ids'] );
-		$bn_has_poll     = ! empty( $data['options'] ) && is_array( $data['options'] );
-		$bn_has_link     = '' !== trim( (string) ( $data['link_url'] ?? '' ) );
-		$bn_has_document = 'document' === ( $data['type'] ?? '' ) && ! empty( $data['link_meta'] );
-
-		if ( ! $bn_has_text && ! $bn_has_media && ! $bn_has_poll && ! $bn_has_link && ! $bn_has_document ) {
+		if ( ! self::has_body( $data ) ) {
 			return new WP_Error(
 				'empty_post',
 				__( 'Add something to your post before sharing it.', 'buddynext' ),
@@ -388,22 +523,42 @@ class PostService {
 				return $off;
 			}
 			$options = $data['options'] ?? array();
+			if ( is_array( $options ) ) {
+				// A blank label is not an option: count and store only what has text.
+				$options         = array_values( array_filter( array_map( static fn( $o ) => is_string( $o ) ? trim( $o ) : '', $options ), static fn( string $o ): bool => '' !== $o ) );
+				$data['options'] = $options;
+			}
 			if ( ! is_array( $options ) || count( $options ) < 2 ) {
 				return new WP_Error(
 					'poll_requires_options',
-					__( 'A poll requires at least two options.', 'buddynext' )
+					__( 'A poll requires at least two options.', 'buddynext' ),
+					array( 'status' => 400 )
 				);
 			}
 			if ( count( $options ) > 5 ) {
 				return new WP_Error(
 					'too_many_options',
-					__( 'Polls may have at most 5 options.', 'buddynext' )
+					__( 'Polls may have at most 5 options.', 'buddynext' ),
+					array( 'status' => 400 )
 				);
 			}
 			$poll_end_error = $this->poll_end_error( $data['poll_end_date'] ?? '', (string) ( $data['scheduled_at'] ?? '' ) );
 			if ( null !== $poll_end_error ) {
 				return $poll_end_error;
 			}
+		}
+
+		// Publish time and announcement expiry must make sense together. Checked before any
+		// write; a publish time inside the clock-skew grace is "now" and stored as no schedule.
+		$window_error = $this->schedule_window_error(
+			(string) ( $data['scheduled_at'] ?? '' ),
+			'announcement' === $type ? (string) ( $data['announcement_expires_at'] ?? '' ) : ''
+		);
+		if ( is_wp_error( $window_error ) ) {
+			return $window_error;
+		}
+		if ( ! empty( $data['scheduled_at'] ) && strtotime( (string) $data['scheduled_at'] ) <= time() ) {
+			$data['scheduled_at'] = null;
 		}
 
 		if ( 'announcement' === $type ) {
@@ -481,25 +636,8 @@ class PostService {
 				// was held invisibly and never reached the queue, so a moderator could
 				// neither see nor approve it. A hard block (422) still rejects outright
 				// via the else branch.
-				$flag_reason = (string) $safeguard_result->get_error_message();
+				$flag_reason = SafeguardService::flag_reason( $safeguard_result );
 				$flag_filed  = SafeguardService::report_reason( $safeguard_result );
-
-				// Append which rule fired + the term it matched so the moderation
-				// report records the cause (Pro stamps rule_name/matched_term onto the
-				// safeguard error data); tuning was previously blind.
-				$flag_data = $safeguard_result->get_error_data();
-				if ( is_array( $flag_data ) ) {
-					$flag_bits = array();
-					if ( ! empty( $flag_data['rule_name'] ) ) {
-						$flag_bits[] = 'rule: ' . (string) $flag_data['rule_name'];
-					}
-					if ( ! empty( $flag_data['matched_term'] ) ) {
-						$flag_bits[] = 'matched: ' . (string) $flag_data['matched_term'];
-					}
-					if ( ! empty( $flag_bits ) ) {
-						$flag_reason .= ' (' . implode( ', ', $flag_bits ) . ')';
-					}
-				}
 			} else {
 				// Hard block (422), suspension, rate limit, etc. — reject outright.
 				return $safeguard_result;
@@ -526,6 +664,23 @@ class PostService {
 			}
 		}
 
+		// Preview text our /link-preview resolved (signed) is the linked page's words: a word-list
+		// hit blanks it, never refusing the post. Unsigned text on a link is not stored; the queued
+		// scrape fetches the page's own. Without a link the member typed it, so it meets every rule.
+		if ( $bn_member_write && 'document' !== $type && is_array( $data['link_meta'] ?? null ) ) {
+			if ( '' !== (string) ( $data['link_url'] ?? '' ) ) {
+				$data['link_meta'] = hash_equals( self::preview_signature( (string) $data['link_url'], $data['link_meta'] ), $bn_preview_sig )
+					? self::without_banned_preview_text( $data['link_meta'], $target_space_id )
+					: null;
+			} else {
+				$bn_typed_text = trim( (string) ( $data['link_meta']['title'] ?? '' ) . "\n" . (string) ( $data['link_meta']['description'] ?? '' ) );
+				$bn_typed_scan = '' !== $bn_typed_text ? $this->get_safeguard()->check_content( $bn_typed_text, '', $user_id, $target_space_id, 'create', 'post' ) : true;
+				if ( is_wp_error( $bn_typed_scan ) && ! SafeguardService::is_flag_verdict( $bn_typed_scan ) ) {
+					return $bn_typed_scan;
+				}
+			}
+		}
+
 		/**
 		 * Filter post data before it is written on create.
 		 *
@@ -542,6 +697,11 @@ class PostService {
 			return $filtered;
 		}
 		$data = (array) $filtered;
+
+		$privacy = self::normalize_privacy( (string) ( $data['privacy'] ?? '' ) );
+		if ( is_wp_error( $privacy ) ) {
+			return $privacy;
+		}
 
 		// Authorize attached media before persisting. media_ids are WPMediaVerse
 		// media-index ids supplied by the client; without an ownership check a
@@ -647,7 +807,7 @@ class PostService {
 				'media_ids'            => $media_ids,
 				'link_url'             => $data['link_url'] ?? null,
 				'link_meta'            => $link_meta,
-				'privacy'              => self::normalize_privacy( $data['privacy'] ?? (string) get_option( 'buddynext_default_post_privacy', 'public' ) ),
+				'privacy'              => $privacy,
 				'status'               => $status,
 				'content_warning'      => ! empty( $data['content_warning'] ) ? 1 : 0,
 				'content_warning_type' => $data['content_warning_type'] ?? null,
@@ -938,21 +1098,8 @@ class PostService {
 		$flag_filed  = 'inappropriate';
 		$result      = $this->get_safeguard()->check( $user_id, $data['content'], $data['link_url'], $data['space_id'] );
 		if ( SafeguardService::is_flag_verdict( $result ) ) {
-			$flag_reason = (string) $result->get_error_message();
+			$flag_reason = SafeguardService::flag_reason( $result );
 			$flag_filed  = SafeguardService::report_reason( $result );
-			$flag_data   = $result->get_error_data();
-			if ( is_array( $flag_data ) ) {
-				$flag_bits = array();
-				if ( ! empty( $flag_data['rule_name'] ) ) {
-					$flag_bits[] = 'rule: ' . (string) $flag_data['rule_name'];
-				}
-				if ( ! empty( $flag_data['matched_term'] ) ) {
-					$flag_bits[] = 'matched: ' . (string) $flag_data['matched_term'];
-				}
-				if ( ! empty( $flag_bits ) ) {
-					$flag_reason .= ' (' . implode( ', ', $flag_bits ) . ')';
-				}
-			}
 		}
 
 		$this->run_post_published_effects( $post_id, $user_id, $type, $data, $flag_reason, $flag_filed );
@@ -1243,9 +1390,27 @@ class PostService {
 	}
 
 	/**
-	 * List a user's own scheduled (future) posts, soonest first, hydrated through
-	 * the canonical mapper. Powers the owner-only profile "Scheduled" tab and
-	 * GET /me/scheduled-posts.
+	 * The author's queue: posts waiting for their publish time, and drafts taken out of that
+	 * queue (cancelled by the author or an admin, or abandoned after failed publishes). Nothing
+	 * else shows a draft to its author, so without these a cancelled post is hidden from them.
+	 * A card a media source withdrew is also 'draft' but is not the author's to manage, and
+	 * neither is an integration card a partner unpublished (a discussion taken down, say).
+	 *
+	 * @return string SQL condition on bn_posts for one placeholder (user id).
+	 */
+	private function queue_condition(): string {
+		// sanitize_key() leaves only [a-z0-9_-], so the list is safe inside the fragment and adds no placeholder.
+		$partner = "'" . implode( "','", array_filter( array_map( 'sanitize_key', self::partner_card_types() ) ) ) . "'";
+
+		return "user_id = %d AND ( status = 'scheduled' OR ( status = 'draft' AND scheduled_at IS NULL
+			AND type NOT IN ( {$partner} )
+			AND JSON_EXTRACT( IF( JSON_VALID( link_meta ), link_meta, '{}' ), '$.media_withdrawn' ) IS NULL ) )";
+	}
+
+	/**
+	 * List a user's own queued posts (scheduled, soonest first, then drafts returned from the
+	 * queue by their last change), hydrated through the canonical mapper. Powers the owner-only
+	 * profile "Scheduled" tab and GET /me/scheduled-posts.
 	 *
 	 * @param int         $user_id Author user ID.
 	 * @param int         $limit   Rows per page (1-100). Default 20.
@@ -1262,10 +1427,10 @@ class PostService {
 
 		global $wpdb;
 		$page          = $this->keyset_page(
-			"SELECT *, scheduled_at AS bn_cursor_ts, id AS bn_cursor_id FROM {$wpdb->prefix}bn_posts
-			 WHERE user_id = %d AND status = 'scheduled'",
+			"SELECT *, COALESCE( scheduled_at, updated_at ) AS bn_cursor_ts, id AS bn_cursor_id FROM {$wpdb->prefix}bn_posts
+			 WHERE " . $this->queue_condition(),
 			array( $user_id ),
-			array( 'scheduled_at', 'id' ),
+			array( 'COALESCE( scheduled_at, updated_at )', 'id' ),
 			true,
 			$cursor,
 			$limit
@@ -1275,7 +1440,7 @@ class PostService {
 	}
 
 	/**
-	 * Count a user's scheduled posts — the figure the owner-only "Scheduled"
+	 * Count a user's queued posts (see queue_condition()) — the figure the owner-only "Scheduled"
 	 * tab badge shows.
 	 *
 	 * @param int $user_id Author user ID.
@@ -1284,13 +1449,10 @@ class PostService {
 	public function user_scheduled_count( int $user_id ): int {
 		global $wpdb;
 
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		return (int) $wpdb->get_var(
-			$wpdb->prepare(
-				"SELECT COUNT(*) FROM {$wpdb->prefix}bn_posts WHERE user_id = %d AND status = 'scheduled'",
-				$user_id
-			)
-		);
+		$sql = "SELECT COUNT(*) FROM {$wpdb->prefix}bn_posts WHERE " . $this->queue_condition();
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- queue_condition() is a fixed fragment with one placeholder.
+		return (int) $wpdb->get_var( $wpdb->prepare( $sql, $user_id ) );
 	}
 
 	/**
@@ -1391,15 +1553,17 @@ class PostService {
 		}
 
 		global $wpdb;
-		$page = $this->keyset_page(
+		// A replier hidden from the viewer lists nothing; the parent post is gated below.
+		$hidden = buddynext_service( 'privacy' )->hidden_members_where( 'c.user_id', $viewer_id );
+		$page   = $this->keyset_page(
 			"SELECT c.id, c.content, c.created_at, c.object_id,
-			        p.content AS post_content, p.type AS post_type,
+			        p.content AS post_content, p.content_warning AS post_content_warning, p.content_warning_type AS post_content_warning_type, p.type AS post_type,
 			        u.display_name AS post_author_name,
 			        c.created_at AS bn_cursor_ts, c.id AS bn_cursor_id
 			 FROM {$wpdb->prefix}bn_comments c
 			 INNER JOIN {$wpdb->prefix}bn_posts p ON p.id = c.object_id AND c.object_type = 'post'
 			 INNER JOIN {$wpdb->users} u ON u.ID = p.user_id
-			 WHERE c.user_id = %d
+			 WHERE c.user_id = %d {$hidden}
 			   AND ( c.is_hidden = 0 OR c.user_id = %d )
 			   AND p.status = 'published'
 			   AND ( p.privacy = 'public' OR p.user_id = %d )",
@@ -1632,6 +1796,27 @@ class PostService {
 	}
 
 	/**
+	 * Whether a post carries anything to show: text (tags stripped, so `<p></p>`
+	 * is empty), a photo, a poll, a link, an attached document or a shared original.
+	 *
+	 * The one emptiness rule for create() and update(). A photo, poll, link or
+	 * document post with no text is a real post.
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param array<string, mixed> $data Post fields (create input or the post as an edit leaves it).
+	 * @return bool
+	 */
+	public static function has_body( array $data ): bool {
+		return '' !== trim( (string) ( $data['content'] ?? '' ) )
+			|| ( ! empty( $data['media_ids'] ) && is_array( $data['media_ids'] ) )
+			|| ( ! empty( $data['options'] ) && is_array( $data['options'] ) )
+			|| '' !== trim( (string) ( $data['link_url'] ?? '' ) )
+			|| ( 'document' === ( $data['type'] ?? '' ) && ! empty( $data['link_meta'] ) )
+			|| ! empty( $data['shared_post_id'] );
+	}
+
+	/**
 	 * Whether a post card renders text the feed's inline editor can edit.
 	 *
 	 * The Edit control and the editor must agree. The editor edits the card's
@@ -1766,7 +1951,7 @@ class PostService {
 
 		return array(
 			'locked' => true,
-			'teaser' => $this->members_only_teaser( wp_strip_all_tags( (string) ( $post['content'] ?? '' ) ) ),
+			'teaser' => $this->members_only_teaser( buddynext_member_text( 'post', (int) ( $post['id'] ?? 0 ), (string) ( $post['content'] ?? '' ) ) ),
 			'cta'    => (array) apply_filters( 'buddynext_members_only_cta', $default_cta, $viewer, $post_ctx ),
 		);
 	}
@@ -1887,8 +2072,9 @@ class PostService {
 	 * applies and that the engagement-read endpoints (comments list, reaction count /
 	 * reactor list, poll results) reuse so they never leak engagement data on a post
 	 * the viewer may not see. Applies, in order:
-	 *   1. Block list (bidirectional) — returns a 404 WP_Error so the post's existence
-	 *      is not disclosed.
+	 *   1. Author hidden from the viewer (a block either way, a hide-posts suspension
+	 *      or a shadow ban; staff and the author see through it) — a 404 WP_Error so
+	 *      the post's existence is not disclosed.
 	 *   2. Secret/hidden-space membership — non-members (and non-admins) get a 404.
 	 *   3. Followers-only privacy, or a private account's own-timeline post — a
 	 *      non-follower (and non-author) gets a 403.
@@ -1899,11 +2085,12 @@ class PostService {
 	 * Shares its services with filter_visible()/get_post (blocks, follows, spaces,
 	 * space members, SpaceTypeRegistry) so the gate logic lives in exactly one place.
 	 *
-	 * @param int $post_id   Post to gate.
-	 * @param int $viewer_id Viewing user ID (0 = guest).
+	 * @param int  $post_id          Post to gate.
+	 * @param int  $viewer_id        Viewing user ID (0 = guest).
+	 * @param bool $past_hidden_author Skip gate 1 only, to ask whether a hidden author is the sole reason (since 1.3.1).
 	 * @return WP_Error|null A 404/403 WP_Error when the post is not viewable; null otherwise.
 	 */
-	public function visibility_error( int $post_id, int $viewer_id ): ?WP_Error {
+	public function visibility_error( int $post_id, int $viewer_id, bool $past_hidden_author = false ): ?WP_Error {
 		$post = $this->get( $post_id );
 		if ( null === $post ) {
 			return new WP_Error(
@@ -1916,18 +2103,15 @@ class PostService {
 		$author_id = (int) ( $post['user_id'] ?? 0 );
 		$is_author = $author_id > 0 && $author_id === $viewer_id;
 
-		// Gate 1 — block list (bidirectional). Return 404 to avoid existence leak.
-		if ( $viewer_id > 0 && $author_id > 0 && ! $is_author ) {
-			$blocks = function_exists( 'buddynext_service' )
-				? buddynext_service( 'blocks' )
-				: new \BuddyNext\SocialGraph\BlockService();
-			if ( $blocks->is_blocking_either( $viewer_id, $author_id ) ) {
-				return new WP_Error(
-					'post_not_found',
-					__( 'Post not found.', 'buddynext' ),
-					array( 'status' => 404 )
-				);
-			}
+		// Gate 1 — author hidden from this viewer: a block either way, or the
+		// author's hide-posts suspension or shadow ban. Staff and the author see
+		// through it. 404 so the post's existence does not leak.
+		if ( ! $past_hidden_author && buddynext_service( 'privacy' )->is_hidden_from( $author_id, $viewer_id ) ) {
+			return new WP_Error(
+				'post_not_found',
+				__( 'Post not found.', 'buddynext' ),
+				array( 'status' => 404 )
+			);
 		}
 
 		/*
@@ -1993,6 +2177,17 @@ class PostService {
 			}
 		}
 
+		// Gate 3c — signed-in members only. A guest, and a held or suspended member, may not read it.
+		// 404, not 403: a 403 would confirm the post exists to someone the audience excludes.
+		if ( 'members' === ( $post['privacy'] ?? '' ) && ! $is_author && ! $viewer_is_admin
+			&& ! \BuddyNext\Auth\MemberHold::is_active_member( $viewer_id ) ) {
+			return new WP_Error(
+				'post_not_found',
+				__( 'Post not found.', 'buddynext' ),
+				array( 'status' => 404 )
+			);
+		}
+
 		// Gate 4 — private posts (author-only).
 		if ( 'private' === ( $post['privacy'] ?? '' ) && ! $is_author ) {
 			return new WP_Error(
@@ -2027,19 +2222,6 @@ class PostService {
 		$status        = (string) ( $post['status'] ?? '' );
 		$author_exempt = $is_author && ! empty( self::STATUSES[ $status ]['pre_publication'] );
 		if ( empty( self::STATUSES[ $status ]['readable'] ) && ! $author_exempt && ! $viewer_is_admin ) {
-			return new WP_Error(
-				'post_not_found',
-				__( 'Post not found.', 'buddynext' ),
-				array( 'status' => 404 )
-			);
-		}
-
-		// Gate 6 — author hidden by a hide_posts suspension or a shadow ban, the
-		// same rule as the feed SQL. 404 like gates 1, 2 and 5.
-		$moderation = function_exists( 'buddynext_service' )
-			? buddynext_service( 'moderation' )
-			: new \BuddyNext\Moderation\ModerationService();
-		if ( $moderation->hides_author_from( $author_id, $viewer_id ) ) {
 			return new WP_Error(
 				'post_not_found',
 				__( 'Post not found.', 'buddynext' ),
@@ -2169,23 +2351,29 @@ class PostService {
 			return array();
 		}
 
-		$blocks      = function_exists( 'buddynext_service' )
-			? buddynext_service( 'blocks' )
-			: new \BuddyNext\SocialGraph\BlockService();
 		$follows     = function_exists( 'buddynext_service' )
 			? buddynext_service( 'follows' )
 			: new \BuddyNext\SocialGraph\FollowService();
 		$spaces      = new \BuddyNext\Spaces\SpaceService();
-		$moderation  = function_exists( 'buddynext_service' )
-			? buddynext_service( 'moderation' )
-			: new \BuddyNext\Moderation\ModerationService();
 		$connections = new \BuddyNext\SocialGraph\ConnectionService();
 		$is_admin    = $viewer > 0 && user_can( $viewer, 'manage_options' );
 
+		// Gate 1 — authors hidden from this viewer, resolved for the whole batch in
+		// one lookup (blocks either way, hide-posts suspensions, shadow bans).
+		$rows = array();
+		foreach ( $post_ids as $post_id ) {
+			$rows[ $post_id ] = $this->get( $post_id );
+		}
+		$hidden = array_flip(
+			buddynext_service( 'privacy' )->hidden_member_ids(
+				$viewer,
+				array_map( static fn( $p ): int => (int) ( $p['user_id'] ?? 0 ), array_filter( $rows ) )
+			)
+		);
+
 		$visible       = array();
 		$space_visible = array();
-		foreach ( $post_ids as $post_id ) {
-			$post = $this->get( $post_id );
+		foreach ( $rows as $post_id => $post ) {
 			if ( null === $post ) {
 				continue;
 			}
@@ -2194,15 +2382,10 @@ class PostService {
 			}
 
 			$author_id = (int) ( $post['user_id'] ?? 0 );
-			if ( $author_id <= 0 ) {
+			if ( $author_id <= 0 || isset( $hidden[ $author_id ] ) ) {
 				continue;
 			}
 			$is_author = $author_id === $viewer;
-
-			// Gate 1 — block list (bidirectional).
-			if ( ! $is_author && $blocks->is_blocking_either( $viewer, $author_id ) ) {
-				continue;
-			}
 
 			// Gate 2 — space-content membership, via the same SpaceVisibility
 			// decision point as visibility_error(). Memoised per space so a page
@@ -2238,13 +2421,14 @@ class PostService {
 				}
 			}
 
-			// Gate 4 — private posts (author-only).
-			if ( 'private' === ( $post['privacy'] ?? '' ) && ! $is_author ) {
+			// Gate 3c — signed-in members only (mirrors visibility_error()).
+			if ( 'members' === ( $post['privacy'] ?? '' ) && ! $is_author && ! $is_admin
+				&& ! \BuddyNext\Auth\MemberHold::is_active_member( $viewer ) ) {
 				continue;
 			}
 
-			// Gate 5 — author hidden by a hide_posts suspension or a shadow ban.
-			if ( $moderation->hides_author_from( $author_id, $viewer ) ) {
+			// Gate 4 — private posts (author-only).
+			if ( 'private' === ( $post['privacy'] ?? '' ) && ! $is_author ) {
 				continue;
 			}
 
@@ -2255,22 +2439,23 @@ class PostService {
 	}
 
 	/**
-	 * Update an existing post's content or privacy.
+	 * Why a member may not edit a post, or null when they may.
 	 *
-	 * Sets edited_at to the current UTC time when what readers see changes (text,
-	 * media, link preview, content warning); a save that changes nothing writes
-	 * nothing. Only the post owner may update.
-	 * Non-admin authors are held to the buddynext_post_edit_window (minutes)
-	 * unless the post has not published yet (status = scheduled), which is exempt.
+	 * The one answer for the edit: update() returns it, and the PUT route asks it
+	 * as its permission_callback so an app is told "permitted" only when the edit
+	 * would not be refused. Covers a suspended member, a post that is not theirs
+	 * (and they do not moderate), a post the member may not see, the edit window,
+	 * and a post with no editable text.
 	 *
-	 * @param int   $post_id  Post to update.
-	 * @param int   $user_id  Requesting user (must be owner).
-	 * @param array $data     Fields to change: content, privacy, content_warning, content_warning_type,
-	 *                        media_ids (the full new list: add and remove), scheduled_at, members_only,
-	 *                        remove_link_preview.
-	 * @return true|WP_Error True on success, WP_Error on permission / edit-window / content-safeguard failure.
+	 * @since 1.3.1
+	 *
+	 * @param int                       $post_id Post to edit.
+	 * @param int                       $user_id Acting member.
+	 * @param array<string, mixed>      $data    The edit; only `content` matters here.
+	 * @param array<string, mixed>|null $row     Set to the post row when it exists.
+	 * @return WP_Error|null
 	 */
-	public function update( int $post_id, int $user_id, array $data ): bool|WP_Error {
+	public function edit_refusal( int $post_id, int $user_id, array $data = array(), ?array &$row = null ): ?WP_Error {
 		// Suspended users are locked out of all content actions, editing included -
 		// create() gates the same way (spec 09-moderation: "cannot post/comment/react").
 		// Without this an already-suspended member could keep rewriting their existing
@@ -2341,12 +2526,43 @@ class PostService {
 			);
 		}
 
+		return null;
+	}
+
+	/**
+	 * Update an existing post's content or privacy.
+	 *
+	 * Sets edited_at to the current UTC time when what readers see changes (text,
+	 * media, link preview, content warning); a save that changes nothing writes
+	 * nothing. Only the post owner may update.
+	 * Non-admin authors are held to the buddynext_post_edit_window (minutes)
+	 * unless the post has not published yet (status = scheduled), which is exempt.
+	 *
+	 * @param int   $post_id  Post to update.
+	 * @param int   $user_id  Requesting user (must be owner).
+	 * @param array $data     Fields to change: content, privacy, content_warning, content_warning_type,
+	 *                        media_ids (the full new list: add and remove), scheduled_at, members_only,
+	 *                        remove_link_preview.
+	 * @return true|WP_Error True on success, WP_Error on permission / edit-window / content-safeguard failure.
+	 */
+	public function update( int $post_id, int $user_id, array $data ): bool|WP_Error {
+		$row     = null;
+		$refusal = $this->edit_refusal( $post_id, $user_id, $data, $row );
+		if ( null !== $refusal ) {
+			return $refusal;
+		}
+		$row_status = is_array( $row ) ? (string) $row['status'] : '';
+		if ( isset( $data['content'] ) && is_string( $data['content'] ) ) {
+			$data['content'] = buddynext_clean_member_text( $data['content'] );
+		}
+
 		// Re-scan edited content through the content safeguards (banned words +
 		// blocked links + Pro keyword hooks). create() runs the full safeguard
 		// suite; update() previously ran none, so an edit could slip banned words
 		// or a blocked link past moderation. Only the content checks apply here —
 		// rate-limit / duplicate / new-member gates are create-time concerns.
 		$edit_flag_reason = '';
+		$edit_flag_filed  = 'inappropriate';
 		$edit_space_id    = 0;
 
 		if ( isset( $data['content'] ) || isset( $data['link_url'] ) ) {
@@ -2367,7 +2583,8 @@ class PostService {
 			// rule must not be silently refused, because a flag rule that blocks is
 			// editorial pre-approval. Only a hard block (422) rejects the edit.
 			if ( SafeguardService::is_flag_verdict( $edit_scan ) ) {
-				$edit_flag_reason = (string) $edit_scan->get_error_message();
+				$edit_flag_reason = SafeguardService::flag_reason( $edit_scan );
+				$edit_flag_filed  = SafeguardService::report_reason( $edit_scan );
 			} elseif ( is_wp_error( $edit_scan ) ) {
 				return $edit_scan;
 			}
@@ -2397,7 +2614,8 @@ class PostService {
 		$formats = array( '%s' );
 
 		if ( isset( $data['content'] ) ) {
-			$fields['content'] = $data['content'];
+			// A row saved before 1.3.1 keeps the encoding it was saved in (see buddynext_member_text()).
+			$fields['content'] = buddynext_member_text_for_storage( 'post', $post_id, (string) $data['content'] );
 			$formats[]         = '%s';
 		}
 
@@ -2452,12 +2670,16 @@ class PostService {
 				);
 			}
 
-			if ( $ts <= time() ) {
-				return new WP_Error(
-					'schedule_in_past',
-					__( 'Pick a time in the future. To publish it now, use Publish Now.', 'buddynext' ),
-					array( 'status' => 400 )
+			// Only a CHANGED time is judged: an old row whose time has already passed (or sits
+			// beside an older expiry) must still save the edit that does not touch it.
+			if ( gmdate( 'Y-m-d H:i:s', $ts ) !== (string) ( $current['scheduled_at'] ?? '' ) ) {
+				$window_error = $this->schedule_window_error(
+					gmdate( 'Y-m-d H:i:s', $ts ),
+					'announcement' === ( $current['type'] ?? '' ) ? (string) ( $current['site_pin_expires_at'] ?? '' ) : ''
 				);
+				if ( is_wp_error( $window_error ) ) {
+					return $window_error;
+				}
 			}
 
 			$poll_end = (string) ( $current['poll_options'][0]['end_date'] ?? '' );
@@ -2504,16 +2726,6 @@ class PostService {
 				$formats[]      = '%s';
 			}
 
-			// A post may not end up empty, the same rule create() applies.
-			$next_text = trim( wp_strip_all_tags( (string) ( $data['content'] ?? $media_post['content'] ?? '' ) ) );
-			if ( empty( $new_media ) && '' === $next_text && in_array( $type, array( 'text', 'photo' ), true ) ) {
-				return new WP_Error(
-					'empty_post',
-					__( 'A post needs some text or at least one photo.', 'buddynext' ),
-					array( 'status' => 400 )
-				);
-			}
-
 			$fields['media_ids'] = empty( $new_media ) ? null : wp_json_encode( $new_media );
 			$formats[]           = '%s';
 			$media_change        = array(
@@ -2523,11 +2735,39 @@ class PostService {
 			);
 		}
 
+		// A post may not end up empty: create()'s rule, applied to the post as the
+		// edit leaves it (new text, new photo list, a removed link preview).
+		if ( isset( $fields['content'] ) || null !== $media_change || isset( $fields['link_url'] ) ) {
+			$next = array_merge( (array) $this->get( $post_id ), $fields );
+			if ( null !== $media_change ) {
+				$next['media_ids'] = $media_change['all'];
+			}
+			if ( 'poll' === ( $next['type'] ?? '' ) ) {
+				$next['options'] = array( 'poll' ); // A poll keeps its options; an edit never removes them.
+			}
+			if ( ! self::has_body( $next ) ) {
+				return new WP_Error(
+					'empty_post',
+					__( 'Add something to your post before sharing it.', 'buddynext' ),
+					array( 'status' => 400 )
+				);
+			}
+		}
+
 		// The audience is the author's choice: an edit by anyone else never
 		// widens (or narrows) who can see the post.
-		if ( isset( $data['privacy'] ) && (int) ( $this->get( $post_id )['user_id'] ?? 0 ) === $user_id ) {
-			$fields['privacy'] = self::normalize_privacy( (string) $data['privacy'] );
-			$formats[]         = '%s';
+		$stored_post = isset( $data['privacy'] ) ? $this->get( $post_id ) : null;
+		if ( $stored_post && (int) ( $stored_post['user_id'] ?? 0 ) === $user_id ) {
+			// A members card re-sending its own audience (or none) keeps it: normalize_privacy()
+			// would turn that 'members' into the composer's public.
+			$keeps_members = 'members' === ( $stored_post['privacy'] ?? '' ) && in_array( (string) $data['privacy'], array( 'members', '' ), true );
+			if ( ! $keeps_members ) {
+				$fields['privacy'] = self::normalize_privacy( (string) $data['privacy'] );
+				if ( is_wp_error( $fields['privacy'] ) ) {
+					return $fields['privacy'];
+				}
+				$formats[] = '%s';
+			}
 		}
 		if ( array_key_exists( 'content_warning', $data ) ) {
 			$fields['content_warning'] = ! empty( $data['content_warning'] ) ? 1 : 0;
@@ -2623,7 +2863,7 @@ class PostService {
 		// in the moderation queue for after-the-fact review — the same reactive
 		// treatment create() gives a flagged post.
 		if ( '' !== $edit_flag_reason ) {
-			ModerationService::auto_flag( 'post', $post_id, $edit_flag_reason, $edit_space_id );
+			ModerationService::auto_flag( 'post', $post_id, $edit_flag_reason, $edit_space_id, $edit_flag_filed );
 		}
 
 		// An edit that adds an @mention tells that member, as create() would have.
@@ -2632,7 +2872,7 @@ class PostService {
 		// must not send notifications in the author's name.
 		if ( in_array( 'content', $changed, true ) && ! empty( self::STATUSES[ $row_status ]['readable'] )
 			&& (int) ( $row['user_id'] ?? 0 ) === $user_id ) {
-			$this->notify_mentions( $user_id, $post_id, (string) $fields['content'], (string) ( $row['content'] ?? '' ) );
+			$this->notify_mentions( $user_id, $post_id, (string) $data['content'], buddynext_member_text( 'post', $post_id, (string) ( $row['content'] ?? '' ) ) );
 		}
 
 		/**
@@ -2871,12 +3111,13 @@ class PostService {
 		$hashtag_ids = array();
 
 		foreach ( array_chunk( $post_ids, self::CASCADE_CHUNK ) as $chunk ) {
-			$in = implode( ',', array_map( 'absint', $chunk ) );
+			$chunk = array_map( 'absint', $chunk );
+			$in    = implode( ',', array_fill( 0, count( $chunk ), '%d' ) );
 
 			// Comment ids for these posts, gathered before the comments go, so the
 			// comment-keyed sweep below has its targets.
-			// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared -- $in is an absint-mapped id list, injection-safe.
-			$comment_rows = (array) $wpdb->get_results( "SELECT id, object_id, user_id FROM {$wpdb->prefix}bn_comments WHERE object_type = 'post' AND object_id IN ({$in})", ARRAY_A );
+			// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- $in / $cin are counted %d placeholder lists bound through prepare().
+			$comment_rows = (array) $wpdb->get_results( $wpdb->prepare( "SELECT id, object_id, user_id FROM {$wpdb->prefix}bn_comments WHERE object_type = 'post' AND object_id IN ({$in})", $chunk ), ARRAY_A );
 
 			// Comment-keyed child rows first (reactions/notifications/reports whose
 			// object_type='comment'), chunked the same way for a post carrying tens
@@ -2887,36 +3128,38 @@ class PostService {
 				$comments_by_post[ (int) $comment_row['object_id'] ][ (int) $comment_row['id'] ] = (int) $comment_row['user_id'];
 			}
 			foreach ( array_chunk( $comment_ids, self::CASCADE_CHUNK ) as $comment_chunk ) {
-				$cin              = implode( ',', array_map( 'absint', $comment_chunk ) );
-				$notif_recipients = array_merge( $notif_recipients, (array) $wpdb->get_col( "SELECT DISTINCT recipient_id FROM {$wpdb->prefix}bn_notifications WHERE object_type = 'comment' AND object_id IN ({$cin})" ) );
-				$del( "DELETE FROM {$wpdb->prefix}bn_reactions WHERE object_type = 'comment' AND object_id IN ({$cin})" );
-				$del( "DELETE FROM {$wpdb->prefix}bn_notifications WHERE object_type = 'comment' AND object_id IN ({$cin})" );
-				$del( "DELETE FROM {$wpdb->prefix}bn_reports WHERE object_type = 'comment' AND object_id IN ({$cin})" );
+				$comment_chunk    = array_map( 'absint', $comment_chunk );
+				$cin              = implode( ',', array_fill( 0, count( $comment_chunk ), '%d' ) );
+				$notif_recipients = array_merge( $notif_recipients, (array) $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT recipient_id FROM {$wpdb->prefix}bn_notifications WHERE object_type = 'comment' AND object_id IN ({$cin})", $comment_chunk ) ) );
+				$del( $wpdb->prepare( "DELETE FROM {$wpdb->prefix}bn_reactions WHERE object_type = 'comment' AND object_id IN ({$cin})", $comment_chunk ) );
+				$del( $wpdb->prepare( "DELETE FROM {$wpdb->prefix}bn_notifications WHERE object_type = 'comment' AND object_id IN ({$cin})", $comment_chunk ) );
+				$del( $wpdb->prepare( "DELETE FROM {$wpdb->prefix}bn_reports WHERE object_type = 'comment' AND object_id IN ({$cin})", $comment_chunk ) );
 			}
 
 			// Post-keyed child rows.
-			$del( "DELETE FROM {$wpdb->prefix}bn_poll_votes WHERE post_id IN ({$in})" );
-			$del( "DELETE FROM {$wpdb->prefix}bn_poll_options WHERE post_id IN ({$in})" );
-			$del( "DELETE FROM {$wpdb->prefix}bn_reactions WHERE object_type = 'post' AND object_id IN ({$in})" );
-			$del( "DELETE FROM {$wpdb->prefix}bn_comments WHERE object_type = 'post' AND object_id IN ({$in})" );
-			$del( "DELETE FROM {$wpdb->prefix}bn_shares WHERE post_id IN ({$in})" );
-			$del( "DELETE FROM {$wpdb->prefix}bn_bookmarks WHERE post_id IN ({$in})" );
+			$del( $wpdb->prepare( "DELETE FROM {$wpdb->prefix}bn_poll_votes WHERE post_id IN ({$in})", $chunk ) );
+			$del( $wpdb->prepare( "DELETE FROM {$wpdb->prefix}bn_poll_options WHERE post_id IN ({$in})", $chunk ) );
+			$del( $wpdb->prepare( "DELETE FROM {$wpdb->prefix}bn_reactions WHERE object_type = 'post' AND object_id IN ({$in})", $chunk ) );
+			$del( $wpdb->prepare( "DELETE FROM {$wpdb->prefix}bn_comments WHERE object_type = 'post' AND object_id IN ({$in})", $chunk ) );
+			$del( $wpdb->prepare( "DELETE FROM {$wpdb->prefix}bn_shares WHERE post_id IN ({$in})", $chunk ) );
+			$del( $wpdb->prepare( "DELETE FROM {$wpdb->prefix}bn_bookmarks WHERE post_id IN ({$in})", $chunk ) );
 			// Only the posts' own links: the table also holds media, discussions and
 			// jobs (object_type), whose ids can equal a post id.
-			$hashtag_ids = array_merge( $hashtag_ids, (array) $wpdb->get_col( "SELECT DISTINCT hashtag_id FROM {$wpdb->prefix}bn_post_hashtags WHERE object_type = 'post' AND post_id IN ({$in})" ) );
-			$del( "DELETE FROM {$wpdb->prefix}bn_post_hashtags WHERE object_type = 'post' AND post_id IN ({$in})" );
+			$hashtag_ids = array_merge( $hashtag_ids, (array) $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT hashtag_id FROM {$wpdb->prefix}bn_post_hashtags WHERE object_type = 'post' AND post_id IN ({$in})", $chunk ) ) );
+			$del( $wpdb->prepare( "DELETE FROM {$wpdb->prefix}bn_post_hashtags WHERE object_type = 'post' AND post_id IN ({$in})", $chunk ) );
 			// create() mirrors attached media into MediaVerse's link store; detach
 			// it here or the link outlives the post (the media itself stays in its
 			// owner's library). Through the engine seam, never its table directly.
-			$media_post_ids = $wpdb->get_col( "SELECT DISTINCT post_id FROM {$wpdb->prefix}bn_post_media WHERE post_id IN ({$in})" );
-			$del( "DELETE FROM {$wpdb->prefix}bn_post_media WHERE post_id IN ({$in})" );
+			$media_post_ids = $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT post_id FROM {$wpdb->prefix}bn_post_media WHERE post_id IN ({$in})", $chunk ) );
+			$del( $wpdb->prepare( "DELETE FROM {$wpdb->prefix}bn_post_media WHERE post_id IN ({$in})", $chunk ) );
 			foreach ( (array) $media_post_ids as $media_post_id ) {
 				\BuddyNext\Media\ObjectMediaLink::set( \BuddyNext\Media\ObjectMediaLink::POST, (int) $media_post_id, array() );
 			}
-			$notif_recipients = array_merge( $notif_recipients, (array) $wpdb->get_col( "SELECT DISTINCT recipient_id FROM {$wpdb->prefix}bn_notifications WHERE object_type = 'post' AND object_id IN ({$in})" ) );
-			$del( "DELETE FROM {$wpdb->prefix}bn_notifications WHERE object_type = 'post' AND object_id IN ({$in})" );
-			$del( "DELETE FROM {$wpdb->prefix}bn_reports WHERE object_type = 'post' AND object_id IN ({$in})" );
-			// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared
+			$notif_recipients = array_merge( $notif_recipients, (array) $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT recipient_id FROM {$wpdb->prefix}bn_notifications WHERE object_type = 'post' AND object_id IN ({$in})", $chunk ) ) );
+			// A merged Space-post bell that still holds other posts stays: the list points it at the newest live one.
+			$del( $wpdb->prepare( "DELETE FROM {$wpdb->prefix}bn_notifications WHERE object_type = 'post' AND object_id IN ({$in}) AND NOT ( type = 'bn.space_new_post' AND IF( JSON_VALID( data ), JSON_LENGTH( data, '$.items' ), 0 ) > 1 )", $chunk ) );
+			$del( $wpdb->prepare( "DELETE FROM {$wpdb->prefix}bn_reports WHERE object_type = 'post' AND object_id IN ({$in})", $chunk ) );
+			// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
 		}
 
 		$hashtag_ids = array_values( array_unique( array_filter( array_map( 'intval', $hashtag_ids ) ) ) );
@@ -3098,7 +3341,7 @@ class PostService {
 		// mid-sweep failure rolls back all-or-nothing. Guarded against the test
 		// harness for the same reason delete() is.
 		$bn_use_txn = ! defined( 'WP_TESTS_DOMAIN' );
-		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.SchemaChange -- $in is an absint-mapped id list, injection-safe.
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- $in is an absint-mapped id list, injection-safe.
 		if ( $bn_use_txn ) {
 			$wpdb->query( 'START TRANSACTION' );
 		}
@@ -3108,8 +3351,9 @@ class PostService {
 		$deleted      = 0;
 		$bn_delete_ok = true;
 		foreach ( array_chunk( $post_ids, self::CASCADE_CHUNK ) as $chunk ) {
-			$in     = implode( ',', array_map( 'absint', $chunk ) );
-			$result = $wpdb->query( "DELETE FROM {$wpdb->prefix}bn_posts WHERE id IN ({$in})" );
+			$chunk  = array_map( 'absint', $chunk );
+			$in     = implode( ',', array_fill( 0, count( $chunk ), '%d' ) );
+			$result = $wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->prefix}bn_posts WHERE id IN ({$in})", $chunk ) );
 			if ( false === $result ) {
 				$bn_delete_ok = false;
 				break;
@@ -3121,7 +3365,7 @@ class PostService {
 			if ( $bn_use_txn ) {
 				$wpdb->query( 'ROLLBACK' );
 			}
-			// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.SchemaChange
+			// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
 			return 0;
 		}
 		if ( $bn_use_txn ) {
@@ -3235,9 +3479,11 @@ class PostService {
 	 * item left the old card in the feed. Retyping it in place (same id, date,
 	 * reactions and comments) lets every later lookup find it.
 	 *
-	 * Only cards an integration wrote are adopted: their link_meta carries the
-	 * `url` key IntegrationActivity has always stored, which a member's own link
-	 * post (title, description, thumbnail) does not.
+	 * Only cards an integration wrote are adopted: their link_meta carries a `url`
+	 * key equal to the card's link, as IntegrationActivity::card_meta() has always
+	 * stored it. A member's own link post keeps only title, description and
+	 * thumbnail, so matching the key (never the text) keeps a member's card whose
+	 * title or description happens to read "url" from being taken over.
 	 *
 	 * @since 1.3.0
 	 *
@@ -3257,10 +3503,10 @@ class PostService {
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
 				"SELECT id, space_id FROM {$wpdb->prefix}bn_posts
-				  WHERE type = 'link' AND link_url = %s AND link_meta LIKE %s
+				  WHERE type = 'link' AND link_url = %s AND JSON_VALID( link_meta )
+				    AND JSON_UNQUOTE( JSON_EXTRACT( link_meta, '$.url' ) ) = link_url
 				    AND ( %d = 0 OR user_id = %d )",
 				$link_url,
-				'%' . $wpdb->esc_like( '"url"' ) . '%',
 				$user_id,
 				$user_id
 			),
@@ -3640,7 +3886,8 @@ class PostService {
 	 *
 	 * The space-move counterpart of transition_link_meta_status(), used through
 	 * IntegrationActivity::set_space_by_meta(). Privacy follows the rule publish()
-	 * uses: 'space_members' inside a space, 'public' outside one. Each moved card's
+	 * uses: 'space_members' inside a space, 'public' outside one (a signed-in-members card keeps
+	 * 'members' wherever it sits). Each moved card's
 	 * cache is dropped and both the old and the new space feeds are told.
 	 *
 	 * @param string $type     Post type marker (e.g. 'event').
@@ -3670,6 +3917,67 @@ class PostService {
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 
 		return $this->move_rows_to_space( (array) $rows, $space_id );
+	}
+
+	/**
+	 * Set the audience of every card of a type whose link_meta id matches: signed-in members only, or everyone.
+	 *
+	 * Used through IntegrationActivity::set_audience_by_meta() when a partner item's visibility level changes.
+	 * 'members' stores privacy 'members'; otherwise a card at 'members' goes back to the privacy publish() gives
+	 * it ('space_members' inside a space, 'public' outside one). Cards at any other privacy are never touched.
+	 * Each changed card's cache is dropped and its space feed told.
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param string $type     Post type marker (e.g. 'event').
+	 * @param string $meta_key link_meta field name (e.g. 'event_id').
+	 * @param int    $value    Value to match.
+	 * @param bool   $members  True for signed-in members only, false for everyone.
+	 * @return int Cards changed.
+	 */
+	public function set_link_meta_members_audience( string $type, string $meta_key, int $value, bool $members ): int {
+		global $wpdb;
+
+		$match = 'type = %s AND link_meta IS NOT NULL AND JSON_VALID( link_meta )
+			   AND CAST( JSON_UNQUOTE( JSON_EXTRACT( link_meta, %s ) ) AS UNSIGNED ) = %d';
+		$args  = array( $type, '$.' . $meta_key, $value );
+		// Fixed SQL fragments, chosen by the flag; no caller input reaches them.
+		$from_privacy = $members ? "privacy IN ( 'public', 'space_members' )" : "privacy = 'members'";
+		$to_privacy   = $members ? "'members'" : "IF( COALESCE( space_id, 0 ) > 0, 'space_members', 'public' )";
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- $match is a fixed fragment that carries its own placeholders.
+		$rows = (array) $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT id, space_id FROM {$wpdb->prefix}bn_posts WHERE {$match} AND {$from_privacy}",
+				...$args
+			),
+			ARRAY_A
+		);
+		$ids  = array_values( array_filter( array_map( static fn( $row ) => (int) $row['id'], $rows ) ) );
+		if ( array() === $ids ) {
+			return 0;
+		}
+
+		$changed = $wpdb->query(
+			$wpdb->prepare(
+				"UPDATE {$wpdb->prefix}bn_posts SET privacy = {$to_privacy}, updated_at = UTC_TIMESTAMP() WHERE id IN ( " . implode( ', ', array_fill( 0, count( $ids ), '%d' ) ) . ' )',
+				...$ids
+			)
+		);
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+
+		$spaces = array();
+		foreach ( $rows as $row ) {
+			wp_cache_delete( 'post_' . (int) $row['id'], self::CACHE_GROUP );
+			if ( ! empty( $row['space_id'] ) ) {
+				$spaces[ (int) $row['space_id'] ] = true;
+			}
+		}
+		foreach ( array_keys( $spaces ) as $sid ) {
+			/** Documented in create(). */
+			do_action( 'buddynext_space_posts_changed', $sid );
+		}
+
+		return is_int( $changed ) ? $changed : 0;
 	}
 
 	/**
@@ -3720,7 +4028,7 @@ class PostService {
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $in is an int-mapped id list.
 		$moved = $wpdb->query(
 			$wpdb->prepare(
-				"UPDATE {$wpdb->prefix}bn_posts SET space_id = NULLIF( %d, 0 ), privacy = %s, updated_at = UTC_TIMESTAMP() WHERE id IN ({$in})",
+				"UPDATE {$wpdb->prefix}bn_posts SET space_id = NULLIF( %d, 0 ), privacy = IF( privacy = 'members', privacy, %s ), updated_at = UTC_TIMESTAMP() WHERE id IN ({$in})",
 				$space_id,
 				$space_id > 0 ? 'space_members' : 'public'
 			)
@@ -3743,19 +4051,23 @@ class PostService {
 	}
 
 	/**
-	 * The cards of one type in a space, as link and link_meta (bounded, newest first).
+	 * One page of the cards of one type in a space, as id, link and link_meta (newest first).
 	 *
 	 * Lets a bridge re-place its partner items' cards when the Space they sit in changes type or is
-	 * deleted. One indexed read (space_type_feed).
+	 * deleted. A Space can hold more cards than one page, so the caller walks the pages: pass the last
+	 * id of a page as $before_id for the next, until a page comes back empty. One indexed read per
+	 * page (space_type_feed).
 	 *
 	 * @since 1.3.0
+	 * @since 1.3.1 Takes a $before_id cursor and returns each card's id.
 	 *
-	 * @param int    $space_id Space id.
-	 * @param string $type     Card type (e.g. 'event').
-	 * @param int    $limit    Most rows to return.
-	 * @return array<int,array{link_url:string,link_meta:array<string,mixed>}>
+	 * @param int    $space_id  Space id.
+	 * @param string $type      Card type (e.g. 'event').
+	 * @param int    $limit     Most rows to return.
+	 * @param int    $before_id Only cards older than this id (0 = from the newest).
+	 * @return array<int,array{id:int,link_url:string,link_meta:array<string,mixed>}>
 	 */
-	public function cards_in_space( int $space_id, string $type, int $limit = 500 ): array {
+	public function cards_in_space( int $space_id, string $type, int $limit = 500, int $before_id = 0 ): array {
 		global $wpdb;
 
 		if ( $space_id <= 0 || '' === $type ) {
@@ -3764,7 +4076,14 @@ class PostService {
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$rows = (array) $wpdb->get_results(
-			$wpdb->prepare( "SELECT link_url, link_meta FROM {$wpdb->prefix}bn_posts WHERE space_id = %d AND type = %s ORDER BY id DESC LIMIT %d", $space_id, $type, max( 1, $limit ) ),
+			$wpdb->prepare(
+				"SELECT id, link_url, link_meta FROM {$wpdb->prefix}bn_posts WHERE space_id = %d AND type = %s AND ( %d = 0 OR id < %d ) ORDER BY id DESC LIMIT %d",
+				$space_id,
+				$type,
+				$before_id,
+				$before_id,
+				max( 1, $limit )
+			),
 			ARRAY_A
 		);
 
@@ -3772,6 +4091,7 @@ class PostService {
 			static function ( $row ): array {
 				$meta = json_decode( (string) ( $row['link_meta'] ?? '' ), true );
 				return array(
+					'id'        => (int) ( $row['id'] ?? 0 ),
 					'link_url'  => (string) ( $row['link_url'] ?? '' ),
 					'link_meta' => is_array( $meta ) ? $meta : array(),
 				);
@@ -3813,7 +4133,7 @@ class PostService {
 
 		$moved = $wpdb->query(
 			$wpdb->prepare(
-				"UPDATE {$wpdb->prefix}bn_posts SET space_id = NULL, privacy = 'public', updated_at = UTC_TIMESTAMP() WHERE space_id = %d AND type = %s",
+				"UPDATE {$wpdb->prefix}bn_posts SET space_id = NULL, privacy = IF( privacy = 'members', privacy, 'public' ), updated_at = UTC_TIMESTAMP() WHERE space_id = %d AND type = %s",
 				$space_id,
 				$type
 			)
@@ -4108,7 +4428,7 @@ class PostService {
 		// nothing rather than orphaning children (card 10264292876). Guarded against
 		// the test harness for the same reason delete() is.
 		$bn_use_txn = ! defined( 'WP_TESTS_DOMAIN' );
-		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.SchemaChange -- $in is an absint-mapped id list, injection-safe.
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- $in is an absint-mapped id list, injection-safe.
 		if ( $bn_use_txn ) {
 			$wpdb->query( 'START TRANSACTION' );
 		}
@@ -4118,8 +4438,9 @@ class PostService {
 		$deleted      = 0;
 		$bn_delete_ok = true;
 		foreach ( array_chunk( $post_ids, self::CASCADE_CHUNK ) as $chunk ) {
-			$in     = implode( ',', array_map( 'absint', $chunk ) );
-			$result = $wpdb->query( "DELETE FROM {$wpdb->prefix}bn_posts WHERE id IN ({$in})" );
+			$chunk  = array_map( 'absint', $chunk );
+			$in     = implode( ',', array_fill( 0, count( $chunk ), '%d' ) );
+			$result = $wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->prefix}bn_posts WHERE id IN ({$in})", $chunk ) );
 			if ( false === $result ) {
 				$bn_delete_ok = false;
 				break;
@@ -4131,7 +4452,7 @@ class PostService {
 			if ( $bn_use_txn ) {
 				$wpdb->query( 'ROLLBACK' );
 			}
-			// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.SchemaChange
+			// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
 			return 0;
 		}
 		if ( $bn_use_txn ) {
@@ -4562,6 +4883,11 @@ class PostService {
 
 		$poll_end = (string) ( $current['poll_options'][0]['end_date'] ?? '' );
 		if ( '' !== $poll_end && null !== $this->poll_opens_after_end( $poll_end, $scheduled_at ) ) {
+			return false;
+		}
+
+		$pin_expiry = 'announcement' === ( $current['type'] ?? '' ) ? (string) ( $current['site_pin_expires_at'] ?? '' ) : '';
+		if ( is_wp_error( $this->schedule_window_error( $scheduled_at, $pin_expiry ) ) ) {
 			return false;
 		}
 
@@ -5213,7 +5539,7 @@ class PostService {
 	 *
 	 * @return SafeguardService
 	 */
-	private function get_safeguard(): SafeguardService {
+	private static function get_safeguard(): SafeguardService {
 		if ( function_exists( 'buddynext_service' ) ) {
 			return buddynext_service( 'safeguard' );
 		}
@@ -5450,6 +5776,38 @@ class PostService {
 	}
 
 	/**
+	 * Refuse a publish time in the past, or an announcement expiry at or before its publish time.
+	 *
+	 * A publish time up to 60 seconds old counts as "now" (clock skew between browser and server).
+	 * An expiry is compared with the publish time, or with now when the post is not scheduled.
+	 *
+	 * @param string $scheduled_at UTC publish time; '' = publish now.
+	 * @param string $expires_at   UTC announcement expiry; '' = none.
+	 * @return WP_Error|null
+	 */
+	private function schedule_window_error( string $scheduled_at, string $expires_at ): ?WP_Error {
+		$now     = time();
+		$publish = $now;
+
+		if ( '' !== trim( $scheduled_at ) ) {
+			$publish = strtotime( $scheduled_at );
+			if ( false === $publish ) {
+				return new WP_Error( 'invalid_schedule', __( 'That is not a valid date and time.', 'buddynext' ), array( 'status' => 400 ) );
+			}
+			if ( $publish < $now - 60 ) {
+				return new WP_Error( 'schedule_in_past', __( 'Choose a publish time in the future.', 'buddynext' ), array( 'status' => 400 ) );
+			}
+		}
+
+		$expires = '' === trim( $expires_at ) ? false : strtotime( $expires_at );
+		if ( false !== $expires && $expires <= max( $publish, $now ) ) {
+			return new WP_Error( 'announcement_expiry_before_publish', __( 'The announcement must end after it is published.', 'buddynext' ), array( 'status' => 400 ) );
+		}
+
+		return null;
+	}
+
+	/**
 	 * Refuse a publish time at or after the poll's deadline: it would go live already closed.
 	 *
 	 * @param string $end_date     UTC poll deadline.
@@ -5619,6 +5977,11 @@ class PostService {
 			$post['link_meta'] = BlogPostListener::live_link_meta( $post['link_meta'] );
 		}
 
+		// A text-only card type (job, discussion) never shows a picture, even on a card made before that rule: dropped here, on every read, so the feed, REST, the app and Explore agree and the stored row is left alone.
+		if ( is_array( $post['link_meta'] ?? null ) && IntegrationActivity::is_text_only( (string) ( $post['type'] ?? '' ) ) ) {
+			unset( $post['link_meta']['image'], $post['link_meta']['thumbnail'], $post['link_meta']['thumb'] );
+		}
+
 		return $post;
 	}
 
@@ -5749,6 +6112,58 @@ class PostService {
 	}
 
 	/**
+	 * Signature that marks a link preview as resolved by this server for this URL.
+	 *
+	 * /link-preview returns it and the composer sends it back inside link_meta, so
+	 * create() can tell the page's own words from text a client typed, with no
+	 * stored state. Values are normalised the way member_post_data() stores them.
+	 *
+	 * @param string $url  Link URL.
+	 * @param array  $meta Preview (title, description, thumbnail).
+	 * @return string
+	 */
+	public static function preview_signature( string $url, array $meta ): string {
+		return wp_hash(
+			(string) wp_json_encode(
+				array(
+					esc_url_raw( $url ),
+					sanitize_text_field( (string) ( $meta['title'] ?? '' ) ),
+					sanitize_text_field( (string) ( $meta['description'] ?? '' ) ),
+					esc_url_raw( (string) ( $meta['thumbnail'] ?? '' ) ),
+				)
+			),
+			'nonce'
+		);
+	}
+
+	/**
+	 * Blank a link preview's title and description when they hit a banned word.
+	 *
+	 * The text comes from the linked page, so it meets only the site list and the
+	 * post's Space list (never the safeguard filter chain: no strike, AI or paid
+	 * check for words the member did not write), and a hit hides it rather than
+	 * refusing the post. The keys stay as empty strings so the async scrape never runs
+	 * again and puts the banned text back; the link and thumbnail are kept.
+	 *
+	 * @param array $meta     Link preview (title, description, thumbnail).
+	 * @param int   $space_id Post Space, 0 for the site feed.
+	 * @return array
+	 */
+	private static function without_banned_preview_text( array $meta, int $space_id ): array {
+		$text = trim( (string) ( $meta['title'] ?? '' ) . "\n" . (string) ( $meta['description'] ?? '' ) );
+		if ( '' === $text ) {
+			return $meta;
+		}
+
+		if ( self::get_safeguard()->has_banned_word( $text, $space_id ) ) {
+			$meta['title']       = '';
+			$meta['description'] = '';
+		}
+
+		return $meta;
+	}
+
+	/**
 	 * Resolve a queued link preview and store it on the post.
 	 *
 	 * Re-reads the row rather than trusting queued data: the post may have been
@@ -5768,7 +6183,7 @@ class PostService {
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$row = $wpdb->get_row(
 			$wpdb->prepare(
-				"SELECT link_url, link_meta FROM {$wpdb->prefix}bn_posts WHERE id = %d",
+				"SELECT space_id, link_url, link_meta FROM {$wpdb->prefix}bn_posts WHERE id = %d",
 				$post_id
 			),
 			ARRAY_A
@@ -5793,7 +6208,7 @@ class PostService {
 			return;
 		}
 
-		$meta = self::fetch_og_meta( $url );
+		$meta = self::without_banned_preview_text( self::fetch_og_meta( $url ), (int) $row['space_id'] );
 
 		// The URL yielded nothing usable (unreachable, no OG tags, SSRF-rejected).
 		// Leave link_meta empty so the card renders as a plain link instead of an
@@ -5844,10 +6259,60 @@ class PostService {
 	 * Requests' own 10s default and a host that cannot resolve blocks past the
 	 * 5s set here.
 	 *
+	 * The picture's size is recorded once beside its address (thumb_w, thumb_h), so a card can choose
+	 * its layout without loading a third-party image to find out; see thumbnail_size().
+	 *
 	 * @param string $url URL to fetch.
-	 * @return array{title: string, description: string, thumbnail: string}
+	 * @return array{title: string, description: string, thumbnail: string, thumb_w?: int, thumb_h?: int}
 	 */
 	private static function fetch_og_meta( string $url ): array {
+		$meta = self::scrape_og_meta( $url );
+		if ( '' !== $meta['thumbnail'] && ! isset( $meta['thumb_w'] ) ) {
+			$meta += self::thumbnail_size( $meta['thumbnail'] );
+		}
+		return $meta;
+	}
+
+	/**
+	 * Width and height of a remote picture, from a byte-range read of its first 64 KB.
+	 *
+	 * One short request at fetch time, the only moment the remote host is asked; nothing is copied or
+	 * stored but the two numbers, in the post's own link_meta. Same SSRF guard as the page fetch.
+	 * Returns [] when the size cannot be read, so the card treats the picture as unmeasured.
+	 *
+	 * @param string $image Picture URL.
+	 * @return array{thumb_w?: int, thumb_h?: int}
+	 */
+	private static function thumbnail_size( string $image ): array {
+		if ( ! self::url_is_safe_for_fetch( $image ) ) {
+			return array();
+		}
+		$response = wp_remote_get(
+			$image,
+			array(
+				'timeout'             => 3,
+				'redirection'         => 2,
+				'limit_response_size' => 65536,
+				'headers'             => array( 'Range' => 'bytes=0-65535' ),
+			)
+		);
+		if ( is_wp_error( $response ) || ! in_array( (int) wp_remote_retrieve_response_code( $response ), array( 200, 206 ), true ) ) {
+			return array();
+		}
+		$size = @getimagesizefromstring( (string) wp_remote_retrieve_body( $response ) ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- a truncated or non-image body returns false.
+		return is_array( $size ) && $size[0] > 0 && $size[1] > 0 ? array(
+			'thumb_w' => (int) $size[0],
+			'thumb_h' => (int) $size[1],
+		) : array();
+	}
+
+	/**
+	 * Read the page's Open Graph tags (see fetch_og_meta()).
+	 *
+	 * @param string $url URL to fetch.
+	 * @return array{title: string, description: string, thumbnail: string, thumb_w?: int, thumb_h?: int}
+	 */
+	private static function scrape_og_meta( string $url ): array {
 		$meta = array(
 			'title'       => '',
 			'description' => '',
@@ -5922,6 +6387,14 @@ class PostService {
 		if ( '' === $meta['thumbnail'] ) {
 			$image             = self::xpath_first( $xpath, '//meta[@property="og:image"]/@content' );
 			$meta['thumbnail'] = esc_url_raw( trim( $image ) );
+
+			// The page's own declared size, when it gives one: no request needed.
+			$bn_w = (int) self::xpath_first( $xpath, '//meta[@property="og:image:width"]/@content' );
+			$bn_h = (int) self::xpath_first( $xpath, '//meta[@property="og:image:height"]/@content' );
+			if ( '' !== $meta['thumbnail'] && $bn_w > 0 && $bn_h > 0 ) {
+				$meta['thumb_w'] = $bn_w;
+				$meta['thumb_h'] = $bn_h;
+			}
 		}
 
 		return $meta;

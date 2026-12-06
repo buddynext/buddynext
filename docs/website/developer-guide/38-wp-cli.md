@@ -1,8 +1,8 @@
 # WP-CLI Commands
 
-BuddyNext registers these WP-CLI command namespaces in Free, all in `Plugin::init()` and loaded only when WP-CLI is running: `wp buddynext demo` (the demo-data seeder), `wp buddynext cert` (the functional-certification harness), `wp buddynext repair-space-owners` (a one-off orphan sweep), `wp buddynext repair-discussion-visibility` (a one-off visibility sweep for discussions provisioned before visibility was derived from the space type), `wp buddynext reconcile-media-privacy` (bring stored media privacy back in line with its post), `wp buddynext handles` (check / repair / reconcile member handles that mentions cannot parse), `wp buddynext bridge-status` (report integration-bridge version freshness), and `wp buddynext qa-fixtures` plus `wp buddynext qa-reset` (deterministic QA data and harness cleanup - **development trees only**). This page documents their subcommands, what they seed or verify, and example invocations.
+BuddyNext registers these WP-CLI command namespaces in Free, all in `Plugin::init()` and loaded only when WP-CLI is running: `wp buddynext demo` (the demo-data seeder), `wp buddynext cert` (the functional-certification harness), `wp buddynext repair-space-owners` (a one-off orphan sweep), `wp buddynext repair-discussion-visibility` (a one-off visibility sweep for discussions provisioned before visibility was derived from the space type), `wp buddynext reconcile-media-privacy` (bring stored media privacy back in line with its post), `wp buddynext handles` (check / repair / reconcile member handles that mentions cannot parse), `wp buddynext repair-search-index` (remove search rows whose content is gone), `wp buddynext bridge-status` (report integration-bridge version freshness), and `wp buddynext qa-fixtures` plus `wp buddynext qa-reset` (deterministic QA data and harness cleanup - **development trees only**). This page documents their subcommands, what they seed or verify, and example invocations.
 
-![The Platform > Tools admin tab for maintenance and CLI-adjacent operations](../images/admin-tools.webp)
+![The Settings > Tools admin tab for maintenance and CLI-adjacent operations](../images/admin-tools.webp)
 
 ![The admin dashboard you inspect after running the demo seeder documented on this page](../images/admin-overview.webp)
 
@@ -17,6 +17,7 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
     \WP_CLI::add_command( 'buddynext repair-discussion-visibility', \BuddyNext\Bridges\DiscussionVisibilityRepairCommand::class );
     \WP_CLI::add_command( 'buddynext reconcile-media-privacy', \BuddyNext\Bridges\MediaPrivacyRepairCommand::class );
     \WP_CLI::add_command( 'buddynext handles', new \BuddyNext\Profile\HandleCommand() );
+    \WP_CLI::add_command( 'buddynext repair-search-index', \BuddyNext\Search\SearchIndexRepairCommand::class );
     \WP_CLI::add_command( 'buddynext bridge-status', new \BuddyNext\Integrations\BridgeStatusCommand() );
 
     // Registered only when dev/QaFixturesCommand.php is present.
@@ -188,6 +189,25 @@ wp buddynext repair-space-owners --dry-run
 wp buddynext repair-space-owners
 ```
 
+## wp buddynext repair-search-index
+
+Removes search index rows whose content no longer exists. Search already drops such a row when it meets one, so this is for an owner who wants the whole index clean at once, for example after a bulk delete that skipped the owning plugin's hooks. A type whose owning plugin is switched off, or cannot tell whether the content exists, is never touched. It works in batches of 500 rows, so it is safe on a large site.
+
+| Flag | Effect |
+|---|---|
+| `--type=<type>` | Check one object type only: `discussion`, `job`, `listing`, `event`, `post`, `space` or `user`. |
+| `--dry-run` | Count what would be removed without deleting anything. |
+
+```bash
+# See what it would remove first.
+wp buddynext repair-search-index --dry-run
+
+# Then clean one type.
+wp buddynext repair-search-index --type=discussion
+```
+
+It prints one `type: count` line per object type and a final `Removed N of M checked row(s).` (or `Would remove` with `--dry-run`).
+
 ## wp buddynext repair-discussion-visibility
 
 A one-off sweep for Jetonomy discussions provisioned by the space-forum bridge before a discussion's visibility was derived from its space's type. It walks the affected rows and recomputes visibility from the current space type, chunked so it survives a large install. Since 1.3.0 an open space gated by a membership plan counts as private here, so its forum is set private in the dry run and in the real run; run it once after upgrading to fix forums linked before 1.3.0. Each change prints as `WOULD FIX` (dry run) or `FIXED`, with the space, the discussion and the old and new visibility. With Jetonomy inactive the command stops with an error.
@@ -223,12 +243,13 @@ Finds and repairs member handles (`user_nicename`) that fall outside the mention
 | Subcommand | What it does |
 |---|---|
 | `check` | List members whose handle cannot be mentioned, with the nicename the repair would write. |
-| `repair` | Normalise unmentionable handles to what WordPress itself would have written. Dry-run by default (rewrites profile URLs); pass `--yes` to apply, or `--dry-run` to force a dry run. |
+| `repair` | Normalise unmentionable handles to what WordPress itself would have written. Dry-run by default (rewrites profile URLs); pass `--yes` to apply, or `--dry-run` to force a dry run. With `--email-shaped`, instead move members whose default handle was built from an email username to a name-based one (the same step the 1.3.1 upgrade runs in the background); handles members chose are left alone (a chosen handle whose nicename never followed it, from before 1.1.6, is re-applied), a display name that is an email address becomes the member's name or handle, and an old address-shaped handle stays reserved but no longer opens the profile. |
 | `reconcile` | Fix members with two divergent identities (handle vs. nicename). `--prefer=<handle\|nicename>` (default `handle`) picks which one survives. Dry-run by default; pass `--yes` to apply. |
 
 ```bash
 wp buddynext handles check
 wp buddynext handles repair --yes
+wp buddynext handles repair --email-shaped --yes
 wp buddynext handles reconcile --prefer=nicename --yes
 ```
 

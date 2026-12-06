@@ -76,7 +76,7 @@
 
 .bn-search-suggest__item:hover,
 .bn-search-suggest__item:focus {
-	background: color-mix(in oklch, var(--bn-accent) 12%, transparent);
+	background: color-mix(in oklab, var(--bn-accent) 12%, transparent);
 	color: var(--bn-ink);
 }
 
@@ -103,9 +103,13 @@
 	flex: 1;
 	min-width: 0;
 	height: 44px;
-	padding-inline-start: calc(var(--bn-s3) + 18px + var(--bn-s2));
-	padding-inline-end: var(--bn-s3);
-	font-size: var(--bn-text-md);
+	/* Tokens, not padding / font-size: the base .bn-app input.bn-input rule out-ranks
+	   this one, so literal values lost and the text ran under the icon. Outside .bn-app
+	   the same values apply directly. */
+	--bn-input-ps: calc(var(--bn-s3) + 18px + var(--bn-s2));
+	--bn-input-fs: var(--bn-text-md);
+	padding-inline: var(--bn-input-ps) var(--bn-s3);
+	font-size: var(--bn-input-fs);
 	font-weight: var(--bn-fw-medium);
 }
 
@@ -429,9 +433,6 @@
 /* ── Aside (date / sort / related filters) ─────────────────────────────── */
 
 .bn-search-aside {
-	display: flex;
-	flex-direction: column;
-	gap: var(--bn-s3);
 	min-width: 0;
 }
 
@@ -510,6 +511,9 @@
 
 	.bn-search-aside {
 		order: -1;
+	}
+
+	.bn-search-aside .bn-refine__panel {
 		flex-direction: row;
 		flex-wrap: wrap;
 	}
@@ -542,8 +546,14 @@
 		padding: var(--bn-s3);
 	}
 
-	.bn-search-aside {
+	.bn-search-aside .bn-refine__panel {
 		flex-direction: column;
+	}
+
+	/* The 1024 rule's 240px flex-basis is a width in a row; in this column it
+	   became a 240px minimum height, so short cards showed blank space. */
+	.bn-search-aside__card {
+		flex: 0 0 auto;
 	}
 }
 

@@ -353,10 +353,6 @@ class AdminHub {
 			'section'  => 'campaigns',
 			'position' => 30,
 		),
-		'growth:ai-feed'                => array(
-			'section'  => 'campaigns',
-			'position' => 40,
-		),
 
 		// Moderation — the daily work, in the order a moderator meets it, ending
 		// with the record of what was done.
@@ -600,7 +596,7 @@ class AdminHub {
 		// admin CSS — we can't `unset` them from $submenu because WP's
 		// permission check (`get_plugin_page_hook()`) walks that array
 		// to validate page access, and removing the entry returns a 403.
-		add_action( 'admin_head', array( $this, 'inject_empty_li_hide_css' ) );
+		add_action( 'admin_enqueue_scripts', array( $this, 'inject_empty_li_hide_css' ) );
 		// Keep BuddyNext's own admin screens clean: clear the admin-notice hooks
 		// so unrelated nags (the host theme's TGMPA "recommended plugins" notice,
 		// other plugins' "set up" notices, etc.) don't crowd the settings UI. The
@@ -770,19 +766,21 @@ class AdminHub {
 	}
 
 	/**
-	 * Print a tiny CSS rule that hides empty-label submenu rows from the
+	 * Add a tiny CSS rule that hides empty-label submenu rows from the
 	 * BuddyNext sidebar entry only. Pro Admin classes register their
 	 * legacy `?page=X` URLs with `menu_title=''` so old bookmarks resolve;
 	 * those rows render as `<li><a></a></li>` and accumulate whitespace
 	 * below the real sections. This rule hides them visually while
-	 * leaving the page handlers + access check intact.
+	 * leaving the page handlers + access check intact. It rides on core's
+	 * admin-menu stylesheet, which every admin screen loads.
 	 *
 	 * @return void
 	 */
 	public function inject_empty_li_hide_css(): void {
-		echo '<style id="bn-admin-hub-prune">'
-			. '#toplevel_page_' . esc_attr( self::TOP_SLUG ) . ' .wp-submenu li:has(> a:empty){display:none;}'
-			. '</style>';
+		wp_add_inline_style(
+			'admin-menu',
+			'#toplevel_page_' . sanitize_html_class( self::TOP_SLUG ) . ' .wp-submenu li:has(> a:empty){display:none;}'
+		);
 	}
 
 	/**
@@ -1374,7 +1372,6 @@ class AdminHub {
 					'broadcasts'           => 'megaphone',
 					'drip'                 => 'mail',
 					'scheduled'            => 'clock',
-					'ai-feed'              => 'sparkles',
 					// Monetization section.
 					'tiers'                => 'crown',
 					'subscriptions'        => 'repeat-2',
@@ -1574,8 +1571,8 @@ class AdminHub {
 		 * owner read the same navigation twice and the WP menu pushed every other
 		 * plugin below the fold.
 		 *
-		 * Only the entry points keep a menu LINK. Everything else stays one click
-		 * away inside the hub.
+		 * Only the landing section keeps a section LINK; the sidebar then lists the
+		 * hub's groups (below), so wp-admin and the hub's bar name the same places.
 		 *
 		 * Every section is still registered below, and that is not optional:
 		 * `add_submenu_page()` is what registers the screen and grants access, so
@@ -1590,6 +1587,7 @@ class AdminHub {
 		 * touching the plugin.
 		 *
 		 * @since 1.1.5
+		 * @since 1.3.1 Default is the landing section only; the hub's groups follow it.
 		 *
 		 * @param array<int,string> $keys Section keys that keep a WP admin menu link.
 		 */
@@ -1597,7 +1595,7 @@ class AdminHub {
 			'strval',
 			(array) apply_filters(
 				'buddynext_admin_menu_sections',
-				array( 'get-started', 'members', 'moderation', 'settings' )
+				array( 'get-started' )
 			)
 		);
 
@@ -1622,7 +1620,8 @@ class AdminHub {
 				// loaded fine.
 				$bn_linked ? self::TOP_SLUG : null,
 				$section['label'],
-				$section['label'],
+				// The landing row reads as its group in the hub's bar ("Home"), so both menus say the same.
+				self::TOP_SLUG === $section['slug'] ? (string) ( self::groups()[ self::section_group( (string) $key ) ] ?? $section['label'] ) : $section['label'],
 				// Core registers the page (and its menu row) only for a user holding
 				// this cap, so a section opens to whoever may open one of its tabs.
 				self::section_capability( (string) $key ),
@@ -1694,6 +1693,23 @@ class AdminHub {
 					wp_safe_redirect( '' !== $bn_slug ? admin_url( 'admin.php?page=' . $bn_slug ) : admin_url( 'admin.php?page=' . self::TOP_SLUG ) );
 					exit;
 				}
+			);
+		}
+
+		// The sidebar lists the hub's own groups, in the hub's order and words, each
+		// opening the group's first tab: one source for both menus. The landing
+		// group already has its row above.
+		$bn_home_group = self::section_group( 'get-started' );
+		foreach ( self::visible_groups() as $bn_gkey => $bn_group ) {
+			if ( (string) $bn_gkey === $bn_home_group ) {
+				continue;
+			}
+			add_submenu_page(
+				self::TOP_SLUG,
+				$bn_group['label'],
+				$bn_group['label'],
+				'read', // visible_groups() already holds only groups this user may open.
+				esc_url( $bn_group['url'] )
 			);
 		}
 
@@ -1981,6 +1997,9 @@ class AdminHub {
 			'integration-settings' => 'integrations/01-overview/',
 		);
 		$tab_overrides    = array(
+			'settings'      => array(
+				'ai' => 'pro/15-ai-feed-and-moderation/',
+			),
 			'members'       => array(
 				'registration' => 'accounts-access/01-registration/',
 				'roles'        => 'members/12-roles-and-permissions/',
@@ -1996,7 +2015,6 @@ class AdminHub {
 				'broadcasts' => 'pro/12-broadcast-email/',
 				'drip'       => 'pro/13-drip-sequences/',
 				'scheduled'  => 'pro/05-scheduled-posts/',
-				'ai-feed'    => 'pro/15-ai-feed-and-moderation/',
 			),
 			'moderation'    => array(
 				'appeals' => 'moderation/04-appeals/',

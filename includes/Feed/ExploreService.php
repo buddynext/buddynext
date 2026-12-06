@@ -139,7 +139,8 @@ class ExploreService {
 		$cached = wp_cache_get( $cache_key, self::CACHE_GROUP );
 
 		if ( is_array( $cached ) ) {
-			self::prime_card_users( (array) ( $cached['items'] ?? array() ), $viewer );
+			$cached['items'] = $this->fit_partner_cards( (array) ( $cached['items'] ?? array() ), $viewer );
+			self::prime_card_users( (array) $cached['items'], $viewer );
 			return $cached;
 		}
 
@@ -163,9 +164,62 @@ class ExploreService {
 		$result['filter'] = $filter;
 
 		wp_cache_set( $cache_key, $result, self::CACHE_GROUP, self::CACHE_TTL );
-		self::prime_card_users( (array) ( $result['items'] ?? array() ), $viewer );
+		// After the cache write: a partner card is judged for the viewer at read time, so joining a Space or an
+		// edit in the partner shows at once instead of when the cached deck expires.
+		$result['items'] = $this->fit_partner_cards( (array) ( $result['items'] ?? array() ), $viewer );
+		self::prime_card_users( (array) $result['items'], $viewer );
 
 		return $result;
+	}
+
+	/**
+	 * Let each partner own what its cards say to THIS viewer.
+	 *
+	 * A typed card (an event) is stored with a snapshot of the partner's item taken when the card was made. For
+	 * a viewer the partner would not show the item to (an event of a Space they are not in), that snapshot is
+	 * more than they may see, so the partner can swap it for what it allows (a teaser). The same answer feeds the
+	 * REST feed item, so the Explore page and the app agree. Called once per page with every typed card.
+	 *
+	 * @param array<int,array<string,mixed>> $cards  Deck cards.
+	 * @param int                            $viewer Viewer (0 = guest).
+	 * @return array<int,array<string,mixed>>
+	 */
+	private function fit_partner_cards( array $cards, int $viewer ): array {
+		if ( ! has_filter( 'buddynext_explore_deck_posts' ) ) {
+			return $cards;
+		}
+		$types = array_keys( IntegrationActivity::card_types() );
+		$posts = array();
+		foreach ( $cards as $i => $card ) {
+			if ( is_array( $card['post'] ?? null ) && in_array( (string) ( $card['post']['type'] ?? '' ), $types, true ) ) {
+				$posts[ $i ] = $card['post'];
+			}
+		}
+		if ( ! $posts ) {
+			return $cards;
+		}
+
+		/**
+		 * Filter the typed (partner) post rows of an Explore page for the viewer.
+		 *
+		 * Keyed by position in the page; return the same keys. A partner replaces `link_meta` of its own cards with
+		 * what the viewer may see, and leaves a key out to drop a card that should say nothing to this viewer (the
+		 * item is gone). Called once per page, after the deck cache, so it is viewer-fresh.
+		 *
+		 * @since 1.3.1
+		 *
+		 * @param array<int,array<string,mixed>> $posts  Post rows (type is a registered card type).
+		 * @param int                            $viewer Viewer (0 = guest).
+		 */
+		$fitted = (array) apply_filters( 'buddynext_explore_deck_posts', $posts, $viewer );
+		foreach ( $posts as $i => $unused ) {
+			if ( is_array( $fitted[ $i ] ?? null ) ) {
+				$cards[ $i ]['post'] = $fitted[ $i ];
+			} else {
+				unset( $cards[ $i ] );
+			}
+		}
+		return array_values( $cards );
 	}
 
 	/**
@@ -191,6 +245,10 @@ class ExploreService {
 			}
 		}
 		\BuddyNext\Profile\AvatarService::prime( $ids );
+
+		// One live-answer call per partner card type for the whole page, as the feed does: facts, buttons and an album's
+		// cover and count come from the owning plugin, never one lookup per card.
+		IntegrationActivity::prime_live( array_values( array_filter( array_column( $items, 'post' ), 'is_array' ) ), $viewer );
 
 		$peers = array_values( array_diff( array_unique( $members ), array( $viewer ) ) );
 		if ( $viewer > 0 && $peers ) {
@@ -225,8 +283,8 @@ class ExploreService {
 	 * Community "pulse" counts for the Explore hero (members, spaces, posts).
 	 *
 	 * Cached for five minutes so the hero never adds query load on a busy
-	 * discovery surface. count_users() is itself WP-cached; the space + post
-	 * COUNTs are bundled into the same transient.
+	 * discovery surface. Each figure is CommunityCounts', the same number
+	 * Community Admin and Insights show.
 	 *
 	 * @return array{members:int, spaces:int, posts:int}
 	 */
@@ -236,27 +294,10 @@ class ExploreService {
 			return $cached;
 		}
 
-		global $wpdb;
-
-		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared
-		$spaces = (int) $wpdb->get_var(
-			"SELECT COUNT(*) FROM {$wpdb->prefix}bn_spaces WHERE type IN ('open','private') AND is_archived = 0"
-		);
-		// Count only the posts the deck would actually surface (same guard as
-		// FeedService::explore_feed) so the pulse stat matches the grid: no reshares,
-		// no authorless rows, nothing blank. Counted as a logged-out visitor because
-		// the figure is cached for every viewer, so it must not depend on who built it.
-		$posts = (int) $wpdb->get_var(
-			"SELECT COUNT(*) FROM {$wpdb->prefix}bn_posts
-			  WHERE " . $this->feed->explore_space_where( 0 ) . " AND status = 'published'" . $this->feed->explore_renderable_where()
-		);
-		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared
-
-		$user_counts = count_users();
-		$pulse       = array(
-			'members' => (int) ( $user_counts['total_users'] ?? 0 ),
-			'spaces'  => $spaces,
-			'posts'   => $posts,
+		$pulse = array(
+			'members' => \BuddyNext\Core\CommunityCounts::members(),
+			'spaces'  => \BuddyNext\Core\CommunityCounts::spaces(),
+			'posts'   => \BuddyNext\Core\CommunityCounts::posts(),
 		);
 
 		set_transient( 'buddynext_explore_pulse', $pulse, 5 * MINUTE_IN_SECONDS );
@@ -285,14 +326,20 @@ class ExploreService {
 		$cache_key = 'discover-pool-v1:' . $pool_size;
 		$pool      = wp_cache_get( $cache_key, self::CACHE_GROUP );
 		if ( ! is_array( $pool ) ) {
+			// Built in the guest form, because the pool is shared by every viewer; the
+			// viewer's own blocks and self are taken out below, after the cache.
 			$pool = array();
-			foreach ( $this->newest_members( $pool_size, null )['items'] as $card ) {
+			foreach ( $this->newest_members( $pool_size, null, 0 )['items'] as $card ) {
 				if ( ! empty( $card['user_id'] ) ) {
 					$pool[] = (int) $card['user_id'];
 				}
 			}
 			wp_cache_set( $cache_key, $pool, self::CACHE_GROUP, self::CACHE_TTL );
 		}
+
+		$viewer_id = get_current_user_id();
+		$pool      = array_map( 'intval', $pool );
+		$pool      = array_values( array_diff( $pool, buddynext_service( 'privacy' )->hidden_member_ids( $viewer_id, $pool ), array( $viewer_id ) ) );
 
 		return buddynext_sample_ranked( $pool, $limit );
 	}
@@ -387,9 +434,9 @@ class ExploreService {
 	}
 
 	/**
-	 * Newest-members deck (offset paginated).
+	 * Newest-members deck (keyset paginated on user ID).
 	 *
-	 * @param string|null $cursor   Offset cursor ("off:N").
+	 * @param string|null $cursor   Keyset cursor ("id:N").
 	 * @param int         $per_page Members per page.
 	 * @return array{items: array<int,array<string,mixed>>, next_cursor: string|null}
 	 */
@@ -411,36 +458,41 @@ class ExploreService {
 	/**
 	 * Resolve the newest members as card payloads.
 	 *
-	 * @param int         $limit  Maximum members.
-	 * @param string|null $cursor Offset cursor (null = first page).
+	 * Newest = highest user ID, read down the primary key and stopped at the LIMIT
+	 * (wp_users has no user_registered index, so sorting by the join date read and
+	 * sorted every user). The importer keeps each member's original ID and join
+	 * date, so ID order is join order. Paged by keyset: the cursor is the last ID.
+	 *
+	 * @param int         $limit     Maximum members.
+	 * @param string|null $cursor    Keyset cursor (null = first page).
+	 * @param int|null    $viewer_id Viewer; null = the current user, 0 = the guest form
+	 *                               (a pool shared by every viewer, filtered per viewer after).
 	 * @return array{items: array<int,array<string,mixed>>, next_cursor: string|null}
 	 */
-	private function newest_members( int $limit, ?string $cursor ): array {
+	private function newest_members( int $limit, ?string $cursor, ?int $viewer_id = null ): array {
 		global $wpdb;
 
-		$offset = $this->decode_offset( $cursor );
+		$before    = $this->decode_id_cursor( $cursor );
+		$viewer_id = $viewer_id ?? get_current_user_id();
 
-		// Who may be found is the member directory's rule (suspended, shadow-banned,
-		// directory opt-out, awaiting approval), applied in the query as correlated
-		// NOT EXISTS; only the viewer and their blocks are an id list. The newest
-		// members are exactly where held sign-ups sit, so this deck needs the hold.
-		$skip     = $this->excluded_member_ids();
-		$where    = implode( ' AND ', \BuddyNext\Profile\MemberDirectoryService::exclusion_clauses( 'u.ID' ) );
-		$skip_sql = '';
-		if ( ! empty( $skip ) ) {
-			$skip_sql = ' AND u.ID NOT IN (' . implode( ',', array_map( 'intval', $skip ) ) . ')';
-		}
+		// Who may be found is the member directory's rule for this viewer (blocks
+		// either way, hidden members, directory opt-out, awaiting approval), applied
+		// in the query as correlated NOT EXISTS. The newest members are exactly where
+		// held sign-ups sit, so this deck needs the hold. The viewer is not their own
+		// discovery result.
+		$where     = implode( ' AND ', \BuddyNext\Profile\MemberDirectoryService::exclusion_clauses( 'u.ID', $viewer_id ) );
+		$skip_sql  = $viewer_id > 0 ? ' AND u.ID <> ' . (int) $viewer_id : '';
+		$skip_sql .= $before > 0 ? ' AND u.ID < ' . (int) $before : '';
 
-		// $where is literal SQL from the shared seam; $skip_sql is an int-cast list.
+		// $where is literal SQL from the shared seam; $skip_sql is an int cast.
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$ids = (array) $wpdb->get_col(
 			$wpdb->prepare(
 				"SELECT u.ID FROM {$wpdb->users} u
 				  WHERE {$where}{$skip_sql}
-				  ORDER BY u.user_registered DESC, u.ID DESC
-				  LIMIT %d OFFSET %d",
-				$limit + 1,
-				$offset
+				  ORDER BY u.ID DESC
+				  LIMIT %d",
+				$limit + 1
 			)
 		);
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
@@ -474,7 +526,7 @@ class ExploreService {
 
 		return array(
 			'items'       => $items,
-			'next_cursor' => $has_more ? $this->encode_offset( $offset + $limit ) : null,
+			'next_cursor' => $has_more && $items ? $this->encode_id_cursor( (int) end( $items )['user_id'] ) : null,
 		);
 	}
 
@@ -710,40 +762,6 @@ class ExploreService {
 	}
 
 	/**
-	 * The viewer and the members they have a block with (either direction).
-	 *
-	 * Everything else that hides a member from discovery is the directory's
-	 * rule, applied in the query (MemberDirectoryService::exclusion_clauses()).
-	 *
-	 * @return array<int,int>
-	 */
-	private function excluded_member_ids(): array {
-		$viewer  = get_current_user_id();
-		$blocked = array();
-		if ( $viewer > 0 && function_exists( 'buddynext_service' ) ) {
-			$blocks = buddynext_service( 'blocks' );
-			// Bidirectional block exclusion (the canonical helper the member directory
-			// uses) — a user who blocked the viewer must also drop out of the viewer's
-			// Explore deck, not only users the viewer blocked.
-			if ( $blocks && method_exists( $blocks, 'block_related_ids' ) ) {
-				$blocked = (array) $blocks->block_related_ids( $viewer );
-			}
-		}
-
-		return array_values(
-			array_unique(
-				array_map(
-					'intval',
-					array_merge(
-						$blocked,
-						$viewer > 0 ? array( $viewer ) : array()
-					)
-				)
-			)
-		);
-	}
-
-	/**
 	 * Encode an offset cursor.
 	 *
 	 * @param int $offset Row offset.
@@ -751,6 +769,27 @@ class ExploreService {
 	 */
 	private function encode_offset( int $offset ): string {
 		return base64_encode( 'off:' . $offset ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode
+	}
+
+	/**
+	 * Encode a keyset cursor: the last ID already shown.
+	 *
+	 * @param int $id Last ID on the page.
+	 * @return string Opaque cursor.
+	 */
+	private function encode_id_cursor( int $id ): string {
+		return base64_encode( 'id:' . $id ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode
+	}
+
+	/**
+	 * Decode a keyset cursor.
+	 *
+	 * @param string|null $cursor Opaque cursor.
+	 * @return int The ID to continue below (0 = from the top, also for an old offset cursor).
+	 */
+	private function decode_id_cursor( ?string $cursor ): int {
+		$raw = null === $cursor ? false : base64_decode( $cursor, true ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_decode
+		return ( false !== $raw && 0 === strpos( $raw, 'id:' ) ) ? max( 0, (int) substr( $raw, 3 ) ) : 0;
 	}
 
 	/**

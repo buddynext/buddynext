@@ -103,6 +103,13 @@ class Installer {
 	public const SCHEMA_FAILURE_OPTION = 'buddynext_schema_failure';
 
 	/**
+	 * Slug of the starter space seed_default_space() creates on a fresh install.
+	 *
+	 * The Get Started checklist does not count it as the owner's first space.
+	 */
+	public const SEEDED_SPACE_SLUG = 'open-discussion';
+
+	/**
 	 * Holds the schema version a site was on while its data migrations are still owed.
 	 *
 	 * @var string
@@ -506,14 +513,39 @@ class Installer {
 	 *      one type of a space's cards (its articles) pages and moves without a
 	 *      filesort or a scan of the space's whole feed. Existing installs via the
 	 *      idempotent ADD KEY in maybe_alter_tables(); read-only, no data touched.
+	 *  77: article cover and thumbnail crops (1.3.0). 78: duplicate pending jobs
+	 *      cleared (1.3.0). Both data only.
+	 *  79: the 1.3.1 data steps. Open reports on posts and comments already removed
+	 *      are resolved once as the system (card 10556665592); replies orphaned by
+	 *      earlier member deletes move to the top level and dead member-type slugs
+	 *      leave Space auto-join filters (card 10570367781); default handles built
+	 *      from an email username become name-based (card 10553074955). Data only; no table
+	 *      change. Every 1.3.1 upgrade step gates on 79.
+	 *  80: bn_profile_fields.is_active (default 1). An owner can turn any field Off,
+	 *      Core fields included: it leaves every member surface and its stored
+	 *      values stay (card 10335979674). dbDelta ADDs it; existing sites unchanged.
+	 *      Also one ENUM value appended last ('members', signed-in members only) on
+	 *      bn_search_index.visibility and bn_posts.privacy: dbDelta widens each in place
+	 *      (metadata-only), existing rows keep their value.
+	 * 81 - bn_posts rows stored with an invalid privacy ('', ENUM index 0): event cards move to 'members',
+	 *      every other one to 'private' (maybe_migrate_members_cards).
+	 * 82 - post and comment text is stored exactly as typed. Rows saved before it went through wp_kses_post;
+	 *      run() records the newest ids in the option buddynext_member_text_legacy and those rows are
+	 *      converted on read by buddynext_member_text(). No row is rewritten; deleting the option
+	 *      restores reading them as stored. No table change.
 	 */
-	private const SCHEMA_VERSION = 78;
+	private const SCHEMA_VERSION = 82;
 
 	/**
 	 * Bump when a default in email_default_history() changes, so the upgrade moves
 	 * unedited copies to the new wording.
 	 */
 	private const EMAIL_DEFAULTS_VERSION = 6;
+
+	/**
+	 * Ids of the posts, comments and share notes the old save path wrote (see run()).
+	 */
+	public const LEGACY_TEXT_OPTION = 'buddynext_member_text_legacy';
 
 	/**
 	 * One-shot corrections of seeded field flags that have already been applied.
@@ -1176,6 +1208,10 @@ class Installer {
 	public static function maybe_upgrade_schema(): void {
 		$stored = get_option( 'buddynext_schema_version' );
 
+		if ( false !== $stored ) {
+			self::record_legacy_text_marker( (int) $stored, false );
+		}
+
 		// Not installed yet is install_if_missing()'s job. A newer stored version is a
 		// rolled-back plugin, which wp-admin's strict compare already deals with.
 		if ( false === $stored || (int) $stored >= self::SCHEMA_VERSION || wp_installing() ) {
@@ -1557,6 +1593,19 @@ class Installer {
 		// v78: cancel the pending duplicate index jobs earlier builds queued.
 		self::maybe_migrate_pending_duplicates( $bn_stored_schema );
 
+		// v79: resolve the open reports left on content an automated rule removed.
+		self::maybe_migrate_removed_content_reports( $bn_stored_schema );
+
+		// v79: replies orphaned by earlier member deletes, and auto-join filters
+		// naming deleted member types, are repaired in batches.
+		self::maybe_migrate_member_leftovers( $bn_stored_schema );
+
+		// v79: bring saved nav positions back into 1-999 so Save works again.
+		self::maybe_repair_nav_positions( $bn_stored_schema );
+
+		// v81: members-only partner cards stored with an invalid privacy move to 'members'.
+		self::maybe_migrate_members_cards( $bn_stored_schema );
+
 		// run() is authoritative on the schema version: it stamps it when the schema
 		// is healthy and deliberately WITHHOLDS it when install_schema() recorded a
 		// failure (a missing table/column, or an index widen that did not take).
@@ -1569,6 +1618,54 @@ class Installer {
 			update_option( 'buddynext_schema_version', self::SCHEMA_VERSION );
 			delete_option( self::PENDING_MIGRATIONS_OPTION );
 		}
+	}
+
+	/**
+	 * The newest post, comment and share-note ids at this moment: everything at or below them was
+	 * written by the old save path (v82). See buddynext_member_text().
+	 *
+	 * @return array<string,int>
+	 */
+	private static function member_text_limits(): array {
+		global $wpdb;
+		$p = $wpdb->prefix;
+
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- one-off, table names are the site prefix.
+		return array(
+			'posts'    => (int) $wpdb->get_var( "SELECT MAX(id) FROM {$p}bn_posts" ),
+			'comments' => (int) $wpdb->get_var( "SELECT MAX(id) FROM {$p}bn_comments" ),
+			'shares'   => (int) $wpdb->get_var( "SELECT MAX(id) FROM {$p}bn_shares" ),
+		);
+		// phpcs:enable
+	}
+
+	/**
+	 * Record the newest post, comment and share ids the old save path wrote (v82).
+	 *
+	 * Rows at or below these ids were saved through wp_kses_post and are read through
+	 * buddynext_member_text(); a new site starts at 0 so every row is as typed. Called FIRST by
+	 * maybe_upgrade_schema() (before any gate that can skip or defer the upgrade, so text typed by the
+	 * new code meanwhile is never counted as old) and by run(). add_option() keeps the first value, so
+	 * the line never moves. Delete the option and every row reads as stored.
+	 *
+	 * @param int  $stored_schema   Stored schema version before this upgrade.
+	 * @param bool $is_fresh_install True on a brand-new site.
+	 * @return void
+	 */
+	private static function record_legacy_text_marker( int $stored_schema, bool $is_fresh_install ): void {
+		if ( $stored_schema >= 82 || false !== get_option( self::LEGACY_TEXT_OPTION ) ) {
+			return;
+		}
+		add_option(
+			self::LEGACY_TEXT_OPTION,
+			$is_fresh_install ? array(
+				'posts'    => 0,
+				'comments' => 0,
+				'shares'   => 0,
+			) : self::member_text_limits(),
+			'',
+			true
+		);
 	}
 
 	/**
@@ -1666,7 +1763,7 @@ class Installer {
 		if ( $stored_schema >= 77 ) {
 			return;
 		}
-		if ( function_exists( 'as_has_scheduled_action' ) && as_has_scheduled_action( \BuddyNext\Feed\ArticleImage::REGEN_HOOK ) ) {
+		if ( CronScheduler::is_scheduled( \BuddyNext\Feed\ArticleImage::REGEN_HOOK ) ) {
 			return;
 		}
 		\BuddyNext\Feed\BlogPostListener::queue_crop_batch( 0 );
@@ -1690,6 +1787,145 @@ class Installer {
 			return;
 		}
 		CronScheduler::cancel_duplicate_pending();
+	}
+
+	/**
+	 * Queue the one-off resolve of open reports on removed content (v79).
+	 *
+	 * Before 1.3.1 an automated rule's takedown left the content's reports
+	 * pending. Batched in Action Scheduler; see
+	 * ModerationService::resolve_reports_on_removed_content().
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param int $stored_schema Schema version before this upgrade.
+	 * @return void
+	 */
+	private static function maybe_migrate_removed_content_reports( int $stored_schema ): void {
+		if ( $stored_schema >= 79 ) {
+			return;
+		}
+		\BuddyNext\Moderation\ModerationListener::queue_stale_reports( 0 );
+	}
+
+	/**
+	 * Queue the one-off repair of member-delete and member-type leftovers (v79).
+	 *
+	 * Before 1.3.1 deleting a member hard-deleted their comments, hiding other
+	 * members' replies under them, and renaming or deleting a member type left its
+	 * slug in Space auto-join filters, and a deleted voter's poll votes stayed
+	 * counted. Members whose default handle was built from an email username
+	 * move to a name-based one, old handle kept in the history (card
+	 * 10553074955). Batched in Action Scheduler; see
+	 * UserCleanupListener::on_repair_leftovers() (card 10570367781).
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param int $stored_schema Schema version before this upgrade.
+	 * @return void
+	 */
+	private static function maybe_migrate_member_leftovers( int $stored_schema ): void {
+		if ( $stored_schema >= 79 ) {
+			return;
+		}
+		\BuddyNext\SocialGraph\UserCleanupListener::queue_leftovers( 'replies', 0 );
+		\BuddyNext\SocialGraph\UserCleanupListener::queue_leftovers( 'auto_join', 0 );
+		\BuddyNext\SocialGraph\UserCleanupListener::queue_leftovers( 'polls', 0 );
+		\BuddyNext\SocialGraph\UserCleanupListener::queue_leftovers( 'handles', 0 );
+	}
+
+	/**
+	 * Repair bn_posts rows stored with an invalid privacy (v81).
+	 *
+	 * A members-only event card was once published with an argument PostService did not take, and
+	 * on a site with strict SQL mode off MySQL stored privacy '' (ENUM index 0) instead of
+	 * refusing it. Such a row matches no audience clause, so only its author could see it. Only
+	 * integration cards of type 'event' carrying an event_id in link_meta were written by that bug,
+	 * so only those become 'members'. Any other blank row (an import, an older writer) has an
+	 * unknown intended audience and goes to 'private', the safest one: still only its author sees
+	 * it, as before. Search needs no re-index: both '' and 'members' (and 'private') index as
+	 * non-public. Keyset chunks of 500 by primary key, and a repaired row no longer matches, so a
+	 * second pass changes nothing. Logs the counts.
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param int $stored_schema Schema version before this upgrade.
+	 * @return void
+	 */
+	private static function maybe_migrate_members_cards( int $stored_schema ): void {
+		if ( $stored_schema >= 81 ) {
+			return;
+		}
+		global $wpdb;
+		$table = $wpdb->prefix . 'bn_posts';
+		// Event cards first, so the catch-all pass below only sees what is left.
+		$event_card = "type = 'event' AND link_meta IS NOT NULL AND JSON_VALID( link_meta ) AND JSON_EXTRACT( link_meta, '$.event_id' ) IS NOT NULL";
+		$moved      = array();
+		foreach ( array(
+			'members' => $event_card,
+			'private' => '1 = 1',
+		) as $to => $scope ) {
+			$after        = 0;
+			$moved[ $to ] = 0;
+			do {
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table is the site prefix, $scope is a fixed fragment above.
+				$ids = (array) $wpdb->get_col( $wpdb->prepare( "SELECT id FROM {$table} WHERE id > %d AND privacy + 0 = 0 AND {$scope} ORDER BY id ASC LIMIT 500", $after ) );
+				if ( ! $ids ) {
+					break;
+				}
+				$after = (int) end( $ids );
+				$in    = implode( ',', array_map( 'intval', $ids ) );
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- ids are cast to int, $to is a fixed literal.
+				$moved[ $to ] += (int) $wpdb->query( "UPDATE {$table} SET privacy = '{$to}', updated_at = UTC_TIMESTAMP() WHERE id IN ({$in}) AND privacy + 0 = 0" );
+				foreach ( $ids as $id ) {
+					wp_cache_delete( 'post_' . (int) $id, \BuddyNext\Feed\PostService::CACHE_GROUP );
+				}
+				$batch = count( $ids );
+			} while ( 500 === $batch );
+		}
+		if ( array_sum( $moved ) > 0 ) {
+			error_log( sprintf( 'BuddyNext 1.3.1 upgrade: bn_posts rows with an invalid privacy repaired: %d event cards to members, %d others to private.', $moved['members'], $moved['private'] ) ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
+		}
+	}
+
+	/**
+	 * Clamp saved Navigation positions to 1-999 (v79).
+	 *
+	 * Before 1.3.1 a tab the site did not show (Likes with Reactions off) gained
+	 * 900 on every save, and once a position passed 999 the Navigation form
+	 * would not submit on any screen (card 10569927557). A clamped tab still
+	 * goes last, which is where the placeholder put it.
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param int $stored_schema Schema version before this upgrade.
+	 * @return void
+	 */
+	private static function maybe_repair_nav_positions( int $stored_schema ): void {
+		if ( $stored_schema >= 79 ) {
+			return;
+		}
+		$options = array( 'buddynext_nav_overrides', 'buddynext_nav_overrides_profile', 'buddynext_nav_overrides_space', 'buddynext_nav_overrides_mobile', 'buddynext_nav_overrides_account' );
+		foreach ( $options as $option ) {
+			$stored = get_option( $option, null );
+			if ( ! is_array( $stored ) ) {
+				continue;
+			}
+			$changed = false;
+			foreach ( $stored as $slug => $ov ) {
+				if ( ! is_array( $ov ) || ! isset( $ov['order'] ) ) {
+					continue;
+				}
+				$order = min( 999, max( 1, (int) $ov['order'] ) );
+				if ( $order !== $ov['order'] ) {
+					$stored[ $slug ]['order'] = $order;
+					$changed                  = true;
+				}
+			}
+			if ( $changed ) {
+				update_option( $option, $stored );
+			}
+		}
 	}
 
 	/**
@@ -2116,7 +2352,7 @@ class Installer {
 	 */
 	private static function schedule_hashtag_resync(): void {
 		if ( function_exists( 'as_enqueue_async_action' ) ) {
-			if ( function_exists( 'as_has_scheduled_action' ) && as_has_scheduled_action( 'buddynext_resync_hashtags' ) ) {
+			if ( CronScheduler::is_scheduled( 'buddynext_resync_hashtags' ) ) {
 				return;
 			}
 			as_enqueue_async_action( 'buddynext_resync_hashtags', array( 0 ), 'buddynext' );
@@ -2681,6 +2917,8 @@ class Installer {
 		// reactivation (card 10264291915).
 		$stored_schema = (int) get_option( 'buddynext_schema_version', 0 );
 
+		self::record_legacy_text_marker( $stored_schema, $is_fresh_install );
+
 		// Create/upgrade every bn_* table. Split out so the PHPUnit bootstrap can
 		// create the schema without the first-run seeds / hub pages / mu-plugin
 		// that follow (which would otherwise collide with test fixtures).
@@ -3152,6 +3390,8 @@ class Installer {
 				// v75: owner-chosen width on the edit and sign-up forms. 'auto' keeps
 				// the by-type layout (FieldType::layout_width()).
 				'width'            => "ADD COLUMN width VARCHAR(8) NOT NULL DEFAULT 'auto'",
+				// v80: Off hides the field from members and keeps its values.
+				'is_active'        => 'ADD COLUMN is_active TINYINT(1) NOT NULL DEFAULT 1',
 			),
 			// v75: optional intro shown above the group's fields on the edit and
 			// sign-up forms. Empty = nothing renders.
@@ -3290,7 +3530,7 @@ class Installer {
 				}
 
 				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-				$wpdb->query( "ALTER TABLE `{$table}` {$spec['clause']}" );
+				$wpdb->query( "ALTER TABLE `{$table}` {$spec['clause']}" ); // gate-ok: schema DDL on the plugin's own table; table, column clause and index names come from the hard-coded schema map in this class, never input, and identifiers cannot be bound by prepare().
 			}
 		}
 		foreach ( $table_columns as $table_slug => $columns ) {
@@ -3301,7 +3541,7 @@ class Installer {
 				}
 
 				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-				$wpdb->query( "ALTER TABLE `{$table}` {$clause}" );
+				$wpdb->query( "ALTER TABLE `{$table}` {$clause}" ); // gate-ok: schema DDL on the plugin's own table; table, column clause and index names come from the hard-coded schema map in this class, never input, and identifiers cannot be bound by prepare().
 			}
 		}
 		foreach ( $table_indexes as $table_slug => $indexes ) {
@@ -3312,7 +3552,7 @@ class Installer {
 				}
 
 				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-				$wpdb->query( "ALTER TABLE `{$table}` {$clause}" );
+				$wpdb->query( "ALTER TABLE `{$table}` {$clause}" ); // gate-ok: schema DDL on the plugin's own table; table, column clause and index names come from the hard-coded schema map in this class, never input, and identifiers cannot be bound by prepare().
 			}
 		}
 		$wpdb->suppress_errors( false );
@@ -3420,7 +3660,7 @@ class Installer {
 			// part here is a hardcoded constant, so there is no untrusted input.
 			$cols = implode( ', ', $columns );
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-			$wpdb->query( "ALTER TABLE `{$table}` DROP INDEX `{$index}`, ADD KEY `{$index}` ({$cols})" );
+			$wpdb->query( "ALTER TABLE `{$table}` DROP INDEX `{$index}`, ADD KEY `{$index}` ({$cols})" ); // gate-ok: schema DDL on the plugin's own table; table, column clause and index names come from the hard-coded schema map in this class, never input, and identifiers cannot be bound by prepare().
 		}
 	}
 
@@ -3447,7 +3687,7 @@ class Installer {
 		foreach ( $redundant as list( $table, $index, $covering ) ) {
 			if ( self::index_exists( $table, $index ) && self::index_exists( $table, $covering ) ) {
 				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- fixed table and index names.
-				$wpdb->query( "ALTER TABLE `{$table}` DROP INDEX `{$index}`" );
+				$wpdb->query( "ALTER TABLE `{$table}` DROP INDEX `{$index}`" ); // gate-ok: schema DDL on the plugin's own table; table, column clause and index names come from the hard-coded schema map in this class, never input, and identifiers cannot be bound by prepare().
 			}
 		}
 	}
@@ -3480,7 +3720,7 @@ class Installer {
 		);
 
 		if ( $width > 100 ) {
-			$wpdb->query( "UPDATE {$p}bn_spaces SET name = LEFT( name, 100 ) WHERE CHAR_LENGTH( name ) > 100" );
+			$wpdb->query( "UPDATE {$wpdb->prefix}bn_spaces SET name = LEFT( name, 100 ) WHERE CHAR_LENGTH( name ) > 100" );
 		}
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 	}
@@ -4266,7 +4506,7 @@ class Installer {
 		global $wpdb;
 
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		$existing_spaces = (int) $wpdb->get_var( "SELECT COUNT(*) FROM `{$p}bn_spaces`" );
+		$existing_spaces = (int) $wpdb->get_var( "SELECT COUNT(*) FROM `{$wpdb->prefix}bn_spaces`" );
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		if ( $existing_spaces > 0 ) {
 			return;
@@ -4297,7 +4537,7 @@ class Installer {
 			$p . 'bn_spaces',
 			array(
 				'name'         => __( 'Open Discussion', 'buddynext' ),
-				'slug'         => 'open-discussion',
+				'slug'         => self::SEEDED_SPACE_SLUG,
 				'description'  => __( 'A community space for open conversation.', 'buddynext' ),
 				'type'         => 'open',
 				'owner_id'     => $owner,
@@ -4846,7 +5086,7 @@ class Installer {
 				media_ids JSON DEFAULT NULL,
 				link_url VARCHAR(2083) DEFAULT NULL,
 				link_meta JSON DEFAULT NULL,
-				privacy ENUM('public','followers','connections','space_members','private') NOT NULL DEFAULT 'public',
+				privacy ENUM('public','followers','connections','space_members','private','members') NOT NULL DEFAULT 'public',
 				status ENUM('published','draft','pending','scheduled','deleted','under_review') NOT NULL DEFAULT 'published',
 				reaction_count INT UNSIGNED NOT NULL DEFAULT 0,
 				comment_count INT UNSIGNED NOT NULL DEFAULT 0,
@@ -5226,6 +5466,7 @@ class Installer {
 				show_on_register TINYINT(1) NOT NULL DEFAULT 0,
 				show_in_header TINYINT(1) NOT NULL DEFAULT 0,
 				is_system TINYINT(1) NOT NULL DEFAULT 0,
+				is_active TINYINT(1) NOT NULL DEFAULT 1,
 				visibility ENUM('public','members','followers','connections','private') NOT NULL DEFAULT 'public',
 				sort_order INT NOT NULL DEFAULT 0,
 				width VARCHAR(8) NOT NULL DEFAULT 'auto',
@@ -5259,7 +5500,7 @@ class Installer {
 				content_members LONGTEXT DEFAULT NULL,
 				author_id BIGINT(20) UNSIGNED DEFAULT NULL,
 				space_id BIGINT(20) UNSIGNED DEFAULT NULL,
-				visibility ENUM('public','private') NOT NULL DEFAULT 'public',
+				visibility ENUM('public','private','members') NOT NULL DEFAULT 'public',
 				created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
 				updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
 				PRIMARY KEY (id),

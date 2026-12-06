@@ -43,7 +43,6 @@ class RelativeTimeTimezoneTest extends \WP_UnitTestCase {
 	private function queue_ago( string $utc ): string {
 		$queue  = ( new \ReflectionClass( ModerationQueue::class ) )->newInstanceWithoutConstructor();
 		$method = new \ReflectionMethod( ModerationQueue::class, 'ago' );
-		$method->setAccessible( true );
 		return (string) $method->invoke( $queue, $utc );
 	}
 

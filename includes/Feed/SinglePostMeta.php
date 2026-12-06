@@ -76,6 +76,8 @@ class SinglePostMeta {
 				'url'         => PageRouter::post_url( $post_id ),
 				'title'       => self::build_document_title( $post ),
 				'description' => self::build_description( $post ),
+				// The member's own words are plain text, so HeadMeta keeps what sits between "<" and ">".
+				'plain_text'  => '' !== self::strip_to_plain( $post ),
 				// CONTENT imagery only — attached media, then a link thumbnail,
 				// then the author's real (uploaded) avatar. No site fallback rung
 				// here: HeadMeta adds that AFTER deciding whether this post has
@@ -101,7 +103,7 @@ class SinglePostMeta {
 		$author      = $author_id > 0 ? get_userdata( $author_id ) : null;
 		$author_name = $author ? $author->display_name : __( 'Community member', 'buddynext' );
 
-		$excerpt = self::strip_to_plain( (string) ( $post['content'] ?? '' ) );
+		$excerpt = self::strip_to_plain( $post );
 		if ( '' === $excerpt ) {
 			/* translators: %s: post author display name */
 			return sprintf( __( 'Post by %s', 'buddynext' ), $author_name );
@@ -119,7 +121,7 @@ class SinglePostMeta {
 	 * @return string Plain-text description, truncated to 160 chars.
 	 */
 	public static function build_description( array $post ): string {
-		$excerpt = self::strip_to_plain( (string) ( $post['content'] ?? '' ) );
+		$excerpt = self::strip_to_plain( $post );
 		if ( '' === $excerpt ) {
 			return (string) get_bloginfo( 'description' );
 		}
@@ -202,7 +204,7 @@ class SinglePostMeta {
 	 */
 	private static function is_search_excluded( array $post ): bool {
 		$privacy = (string) ( $post['privacy'] ?? 'public' );
-		if ( in_array( $privacy, array( 'private', 'followers', 'connections', 'space_members' ), true ) ) {
+		if ( in_array( $privacy, array( 'private', 'followers', 'connections', 'space_members', 'members' ), true ) ) {
 			return true;
 		}
 
@@ -226,16 +228,15 @@ class SinglePostMeta {
 	}
 
 	/**
-	 * Strip HTML, collapse whitespace, and decode entities for meta-text use.
+	 * Collapse whitespace for meta-text use (the text is plain; tags are not stripped).
 	 *
-	 * @param string $raw Raw post content (may contain HTML, mentions, hashtags).
-	 * @return string Plain text safe to embed in a meta-tag content attribute.
+	 * @param array<string,mixed> $post Hydrated post record.
+	 * @return string Plain text, to be escaped by the caller for a meta-tag content attribute.
 	 */
-	private static function strip_to_plain( string $raw ): string {
-		$plain = wp_strip_all_tags( $raw, true );
-		$plain = html_entity_decode( $plain, ENT_QUOTES, 'UTF-8' );
-		$plain = (string) preg_replace( '/\s+/u', ' ', $plain );
-		return trim( $plain );
+	private static function strip_to_plain( array $post ): string {
+		$text = buddynext_member_text( 'post', (int) ( $post['id'] ?? 0 ), (string) ( $post['content'] ?? '' ) );
+
+		return trim( (string) preg_replace( '/\s+/u', ' ', $text ) );
 	}
 
 	/**

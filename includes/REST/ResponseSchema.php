@@ -445,6 +445,12 @@ final class ResponseSchema {
 			),
 			array(
 				'method'   => 'GET',
+				'path'     => '/community-admin/overview',
+				'resource' => 'community_admin_overview',
+				'shape'    => 'item',
+			),
+			array(
+				'method'   => 'GET',
 				'path'     => '/me/onboarding',
 				'resource' => 'me_onboarding',
 				'shape'    => 'item',
@@ -1310,6 +1316,7 @@ final class ResponseSchema {
 					'type'  => 'array',
 					'items' => array( 'type' => 'object' ),
 				),
+				'preview_comment'      => array( 'type' => array( 'object', 'null' ) ),
 				'content_html'         => array( 'type' => 'string' ),
 				'viewer_state'         => array(
 					'type'       => 'object',
@@ -1747,31 +1754,35 @@ final class ResponseSchema {
 			'title'      => 'moderation-report',
 			'type'       => 'object',
 			'properties' => array(
-				'id'                 => array( 'type' => 'integer' ),
-				'reporter_id'        => array( 'type' => 'integer' ),
-				'object_type'        => array( 'type' => 'string' ),
-				'object_id'          => array( 'type' => 'integer' ),
-				'space_id'           => array( 'type' => 'integer' ),
-				'reason'             => array( 'type' => 'string' ),
-				'reasons'            => array(
+				'id'                    => array( 'type' => 'integer' ),
+				'reporter_id'           => array( 'type' => 'integer' ),
+				'object_type'           => array( 'type' => 'string' ),
+				'object_id'             => array( 'type' => 'integer' ),
+				'space_id'              => array( 'type' => 'integer' ),
+				'reason'                => array( 'type' => 'string' ),
+				'reasons'               => array(
 					'type'  => 'array',
 					'items' => array( 'type' => 'string' ),
 				),
-				'report_count'       => array( 'type' => 'integer' ),
-				'reporter_count'     => array( 'type' => 'integer' ),
-				'notes'              => array( 'type' => 'string' ),
-				'status'             => array( 'type' => 'string' ),
-				'resolved_by'        => array( 'type' => array( 'integer', 'null' ) ),
-				'resolved_at'        => array( 'type' => array( 'string', 'null' ) ),
+				'report_count'          => array( 'type' => 'integer' ),
+				'reporter_count'        => array( 'type' => 'integer' ),
+				'notes'                 => array( 'type' => 'string' ),
+				'status'                => array( 'type' => 'string' ),
+				'resolved_by'           => array( 'type' => array( 'integer', 'null' ) ),
+				'resolved_at'           => array( 'type' => array( 'string', 'null' ) ),
 				// The reported person (user reports; the sender for message reports;
 				// 0 / null otherwise): ModerationService prime of the queue rows.
-				'offender_id'        => array( 'type' => 'integer' ),
-				'strikes_count'      => array( 'type' => 'integer' ),
-				'offender_name'      => array( 'type' => array( 'string', 'null' ) ),
-				'offender_joined'    => array( 'type' => array( 'string', 'null' ) ),
-				'offender_suspended' => array( 'type' => 'boolean' ),
-				'created_at'         => array( 'type' => 'string' ),
-				'created_at_gmt'     => array(
+				'offender_id'           => array( 'type' => 'integer' ),
+				'strikes_count'         => array( 'type' => 'integer' ),
+				'offender_name'         => array( 'type' => array( 'string', 'null' ) ),
+				'offender_joined'       => array( 'type' => array( 'string', 'null' ) ),
+				'offender_suspended'    => array( 'type' => 'boolean' ),
+				'offender_suspended_by' => array(
+					'type'        => 'integer',
+					'description' => 'Who issued the reported person\'s active suspension: a user ID, or 0 for the system or when they are not suspended.',
+				),
+				'created_at'            => array( 'type' => 'string' ),
+				'created_at_gmt'        => array(
 					'type'   => 'string',
 					'format' => 'date-time',
 				),
@@ -3115,6 +3126,31 @@ final class ResponseSchema {
 					'type'                 => 'object',
 					'additionalProperties' => array( 'type' => 'integer' ),
 				),
+			),
+		);
+	}
+
+	/**
+	 * The Community Admin overview numbers (GET /community-admin/overview).
+	 *
+	 * @return array<string,mixed>
+	 */
+	public static function community_admin_overview(): array {
+		$count = array( 'type' => 'integer' );
+		return array(
+			'$schema'    => 'http://json-schema.org/draft-04/schema#',
+			'title'      => 'community-admin-overview',
+			'type'       => 'object',
+			'properties' => array(
+				'members_total'     => $count,
+				'members_new_today' => $count,
+				'active_spaces'     => $count,
+				'posts_today'       => $count,
+				'posts_yesterday'   => $count,
+				'posts_pct'         => $count,
+				'open_reports'      => $count,
+				'urgent_reports'    => $count,
+				'pending_joins'     => $count,
 			),
 		);
 	}

@@ -169,20 +169,20 @@ do_action( 'buddynext_part_post_options_menu_before', $args );
 		<?php endif; ?>
 
 		<?php if ( ! empty( $args['can_report'] ) ) : ?>
-			<?php // Both items are present so the menu can flip Report -> Reported reactively after a report (state.hasReported), with the server-rendered hidden attribute matching the initial state to avoid a flash. ?>
+			<?php // Both items are present so the menu can flip Report -> Reported reactively after a report (context.hasReported, readable without the store), with the server-rendered hidden attribute matching the initial state to avoid a flash. ?>
 			<button
 				type="button"
 				class="bn-post-card__menu-item"
 				role="menuitem"
 				data-wp-on--click="actions.reportPost"
-				data-wp-bind--hidden="state.hasReported"
+				data-wp-bind--hidden="context.hasReported"
 				<?php echo ! empty( $args['has_reported'] ) ? 'hidden' : ''; ?>
 			><?php buddynext_icon( 'alert-triangle' ); ?> <?php esc_html_e( 'Report', 'buddynext' ); ?></button>
 			<span
 				class="bn-post-card__menu-item bn-post-card__menu-item--reported"
 				role="menuitem"
 				aria-disabled="true"
-				data-wp-bind--hidden="!state.hasReported"
+				data-wp-bind--hidden="!context.hasReported"
 				<?php echo empty( $args['has_reported'] ) ? 'hidden' : ''; ?>
 			><?php buddynext_icon( 'check' ); ?> <?php esc_html_e( 'Reported', 'buddynext' ); ?></span>
 		<?php endif; ?>

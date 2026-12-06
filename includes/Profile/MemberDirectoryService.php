@@ -163,12 +163,12 @@ class MemberDirectoryService {
 		$user_col = $wpdb->users . '.ID';
 
 		// Same exclusion set the GRID uses, or the number will not match what it shows.
-		// exclusion_clauses() drops suspended / shadow-banned / directory
-		// opt-out members (param-free NOT EXISTS strings); directory_filter_sql() adds the
-		// viewer-self, block, member_type and online_only clauses. list_members() combines
+		// exclusion_clauses() drops members hidden from this viewer and directory
+		// opt-out and held members (param-free NOT EXISTS strings); directory_filter_sql()
+		// adds the viewer-self, member_type and online_only clauses. list_members() combines
 		// exactly these two for its own count -- reusing both here is what keeps the header
 		// total and the grid honest with each other.
-		$clauses = self::exclusion_clauses( $user_col );
+		$clauses = self::exclusion_clauses( $user_col, $viewer_id );
 
 		list( $frag, $frag_params ) = $this->directory_filter_sql( $viewer_id, $filters, $user_col );
 		if ( '' !== trim( (string) $frag ) ) {
@@ -206,6 +206,7 @@ class MemberDirectoryService {
 		$where = empty( $clauses ) ? '1=1' : implode( "\n   AND ", $clauses );
 
 		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		// gate-ok: every entry in $clauses was built with $wpdb->prepare() above (or is a fixed predicate), so $where carries only bound values.
 		$total = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->users} WHERE {$where}" );
 		// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 
@@ -274,7 +275,9 @@ class MemberDirectoryService {
 	 *                                   ProfileService per the searchable_mirror
 	 *                                   contract), matching the mirror needs no
 	 *                                   per-row visibility check.
-	 *   'location'          (string)  — LIKE match against bn_field_location usermeta.
+	 *   'location'          (string)  — LIKE match against the location mirrors the viewer
+	 *                                   may read: public for everyone, members-only too
+	 *                                   for a logged-in viewer.
 	 *   'space_id'          (int)     — restrict to active members of this space.
 	 *   'connection_status' (string)  — 'connections' restricts to accepted connections
 	 *                                   of the viewer. 'everyone' (default) applies no filter.
@@ -297,8 +300,14 @@ class MemberDirectoryService {
 		$cursor_data = $this->decode_cursor( $cursor );
 
 		// Normalise filter values.
-		$search            = isset( $filters['search'] ) ? trim( (string) $filters['search'] ) : '';
-		$location          = isset( $filters['location'] ) ? trim( (string) $filters['location'] ) : '';
+		$search   = isset( $filters['search'] ) ? trim( (string) $filters['search'] ) : '';
+		$location = isset( $filters['location'] ) ? trim( (string) $filters['location'] ) : '';
+		// An owner who turned Location Off must not leave members filterable by it.
+		// Dropped from $filters too, because the result cache below is keyed on them.
+		if ( '' !== $location && buddynext_service( 'profiles' )->field_is_off( 'location' ) ) {
+			$location = '';
+			unset( $filters['location'] );
+		}
 		$member_type       = isset( $filters['member_type'] ) ? sanitize_key( (string) $filters['member_type'] ) : '';
 		$space_id          = isset( $filters['space_id'] ) ? (int) $filters['space_id'] : 0;
 		$connection_status = isset( $filters['connection_status'] ) ? (string) $filters['connection_status'] : 'everyone';
@@ -379,13 +388,6 @@ class MemberDirectoryService {
 		$joins  = array();
 		$params = array( $viewer_id );
 
-		// Location JOIN — usermeta row for bn_field_location.
-		if ( '' !== $location ) {
-			$joins[] = "INNER JOIN {$wpdb->usermeta} AS um_loc
-			            ON um_loc.user_id = u.ID
-			            AND um_loc.meta_key = 'bn_field_location'";
-		}
-
 		// Space membership JOIN — restrict to active members of a specific space.
 		if ( $space_id > 0 ) {
 			$joins[] = $wpdb->prepare(
@@ -440,31 +442,15 @@ class MemberDirectoryService {
 		// Build WHERE clauses.
 		// ------------------------------------------------------------------ //
 
-		// Exclude suspended / shadow-banned / directory-opted-out users. NOT EXISTS
-		// (not NOT IN) both avoids the MySQL 5.7 "Can't reopen table" error with the
-		// self-joined mutual subquery AND stays bounded at scale. The three clauses
-		// are the canonical set shared with the server-rendered directory
-		// (exclusion_clauses) so the two surfaces never diverge.
+		// Exclude members hidden from this viewer (blocks either way, hide-posts,
+		// shadow ban) and directory-opted-out and held members. NOT EXISTS (not NOT IN)
+		// both avoids the MySQL 5.7 "Can't reopen table" error with the self-joined
+		// mutual subquery AND stays bounded at scale. The canonical set shared with
+		// the server-rendered directory (exclusion_clauses) so the two never diverge.
 		$where_clauses = array_merge(
 			array( 'u.ID != %d' ),
-			self::exclusion_clauses( 'u.ID' )
+			self::exclusion_clauses( 'u.ID', $viewer_id )
 		);
-
-		// Bidirectional block exclusion — viewer should not see users they have
-		// blocked, AND users who have blocked the viewer should not appear either.
-		// Routed through the one canonical builder (forward + reverse `block`
-		// only — the directory has no mute/restrict semantics). The fragment
-		// carries %d/%s placeholders, so prepare it before adding to the
-		// already-final $where_clauses list. Empty for logged-out viewers.
-		[ $block_sql, $block_prepare_params ] = buddynext_service( 'privacy' )->block_exclude_sql(
-			$viewer_id,
-			'u.ID',
-			array( 'block' ),
-			array( 'block' )
-		);
-		if ( '' !== $block_sql ) {
-			$where_clauses[] = $wpdb->prepare( $block_sql, ...$block_prepare_params ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
-		}
 
 		$pin_id = 0;
 		if ( '' !== $search ) {
@@ -489,8 +475,21 @@ class MemberDirectoryService {
 		}
 
 		if ( '' !== $location ) {
-			$where_clauses[] = 'um_loc.meta_value LIKE %s';
-			$params[]        = '%' . $wpdb->esc_like( $location ) . '%';
+			// Match only the mirrors this viewer may read. sync_search_mirror() already
+			// resolved each value's effective visibility into one key: public values in
+			// bn_field_location, members-only in bn_mfield_location, connections/private
+			// in neither. EXISTS (not a JOIN) so a member with both rows counts once;
+			// MySQL runs it as a semijoin on the meta_key index range of these keys.
+			$loc_keys = array( 'bn_field_location' );
+			if ( $viewer_id > 0 ) {
+				$loc_keys[] = ProfileService::MEMBERS_MIRROR_PREFIX . 'location';
+			}
+			$where_clauses[] = "EXISTS ( SELECT 1 FROM {$wpdb->usermeta} AS um_loc
+				WHERE um_loc.user_id = u.ID
+				AND um_loc.meta_key IN ( " . implode( ', ', array_fill( 0, count( $loc_keys ), '%s' ) ) . ' )
+				AND um_loc.meta_value LIKE %s )';
+			array_push( $params, ...$loc_keys );
+			$params[] = '%' . $wpdb->esc_like( $location ) . '%';
 		}
 
 		if ( '' !== $member_type ) {
@@ -857,57 +856,47 @@ class MemberDirectoryService {
 	 *
 	 * The directory, its search, "People to follow" (friends-of-friends, shared
 	 * interests and the random fill) and the Explore people deck all read this,
-	 * so a member hidden from one is hidden from all. Excluded: an active
-	 * suspension, a shadow-ban, the "Show me in the member directory" opt-out,
-	 * and an account still waiting for administrator approval (it cannot sign in
-	 * and has not been admitted; the owner reviews it on the Members screen).
-	 * Each is a correlated NOT EXISTS on an indexed user_id / meta_key, so the
-	 * cost is bounded per candidate row and there is no materialised id list.
-	 * NOT EXISTS rather than NOT IN: a NOT IN subquery cannot be reopened beside
-	 * the directory's self-joined mutual-connection subquery on MySQL 5.7. Never
-	 * swap in moderation_exclude_sql(): that is the hide_posts CONTENT gate, a
-	 * different rule, and it let a suspended member be suggested.
+	 * so a member hidden from one is hidden from all. Excluded: a member hidden
+	 * from this viewer by the read rule (PrivacyService::hidden_members_where(): a
+	 * block either way, a hide-posts suspension or a shadow ban; nothing for site
+	 * staff), a profile set to "Only me" (PrivacyService::unlisted_where(); the
+	 * member and staff still see it), the "Show me in the member directory" opt-out, and an account still
+	 * waiting for administrator approval (ApprovalGuard::held_where()). A plain
+	 * suspension locks actions only and does not hide the member (1.3.1).
+	 * Each is a correlated NOT EXISTS on an indexed key, so the cost is bounded per
+	 * candidate row and there is no materialised id list. NOT EXISTS rather than
+	 * NOT IN: a NOT IN subquery cannot be reopened beside the directory's
+	 * self-joined mutual-connection subquery on MySQL 5.7.
 	 *
 	 * @since 1.3.0 Public, shared by every suggestion source; adds the approval hold.
+	 * @since 1.3.1 Takes the viewer; the read rule replaces the suspension arms.
 	 *
-	 * @param string $user_col Correlated user-id column of the outer query, always
-	 *                         table-qualified (`u.ID`, `f.following_id`).
-	 * @return string[] Literal `NOT EXISTS (...)` clauses, plus the network member scope.
+	 * @param string $user_col  Correlated user-id column of the outer query, always
+	 *                          table-qualified (`u.ID`, `f.following_id`).
+	 * @param int    $viewer_id Viewer; 0 for a guest or a cache shared across viewers.
+	 * @return string[] Literal SQL clauses (no placeholders), plus the network member scope.
 	 */
-	public static function exclusion_clauses( string $user_col ): array {
+	public static function exclusion_clauses( string $user_col, int $viewer_id ): array {
 		global $wpdb;
 
 		$user_col = (string) preg_replace( '/[^a-zA-Z0-9_.]/', '', $user_col );
 
-		// Held members (approval hold, or a plugin's own via ApprovalGuard::hold_meta_keys()).
-		$hold_keys = implode( ', ', array_map( static fn( $k ) => "'" . esc_sql( $k ) . "'", ApprovalGuard::hold_meta_keys() ) );
-
 		$clauses = array(
-			"NOT EXISTS (
-			    SELECT 1 FROM {$wpdb->prefix}bn_user_suspensions s_ex
-			    WHERE s_ex.user_id = {$user_col}
-			      AND s_ex.lifted_at IS NULL
-			      AND (s_ex.expires_at IS NULL OR s_ex.expires_at > UTC_TIMESTAMP())
-			  )",
-			"NOT EXISTS (
-			    SELECT 1 FROM {$wpdb->usermeta} um_ban
-			    WHERE um_ban.user_id = {$user_col}
-			      AND um_ban.meta_key = 'bn_shadow_banned'
-			      AND um_ban.meta_value = '1'
-			  )",
 			"NOT EXISTS (
 			    SELECT 1 FROM {$wpdb->usermeta} um_dir
 			    WHERE um_dir.user_id = {$user_col}
 			      AND um_dir.meta_key = 'bn_privacy_show_in_directory'
 			      AND um_dir.meta_value = '0'
 			  )",
-			"NOT EXISTS (
-			    SELECT 1 FROM {$wpdb->usermeta} um_hold
-			    WHERE um_hold.user_id = {$user_col}
-			      AND um_hold.meta_key IN ( {$hold_keys} )
-			      AND um_hold.meta_value NOT IN ( '', '0' )
-			  )",
+			ApprovalGuard::held_where( $user_col ),
 		);
+
+		$privacy = buddynext_service( 'privacy' );
+		foreach ( array( $privacy->hidden_members_where( $user_col, $viewer_id, true ), $privacy->unlisted_where( $user_col, $viewer_id ) ) as $hidden ) {
+			if ( '' !== $hidden ) {
+				$clauses[] = $hidden;
+			}
+		}
 
 		// Network only: a member is a user with a role on the main site.
 		$scope = buddynext_member_scope_sql( $user_col );
@@ -974,8 +963,9 @@ class MemberDirectoryService {
 		global $wpdb;
 
 		// The gate fragments carry NO placeholders (they interpolate only trusted
-		// table names / literal meta keys), so they are safe to embed directly.
-		$exclusions = implode( "\n     AND ", self::exclusion_clauses( 'u.ID' ) );
+		// table names / literal meta keys), so they are safe to embed directly. The
+		// guest form: the counts are shared by every viewer.
+		$exclusions = implode( "\n     AND ", self::exclusion_clauses( 'u.ID', 0 ) );
 
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$rows = $wpdb->get_results(
@@ -1013,7 +1003,7 @@ class MemberDirectoryService {
 	private function viewer_directory_type_ids( int $viewer_id ): array {
 		global $wpdb;
 
-		$exclusions = implode( "\n     AND ", self::exclusion_clauses( 'u.ID' ) );
+		$exclusions = implode( "\n     AND ", self::exclusion_clauses( 'u.ID', 0 ) );
 
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$ids = $wpdb->get_col(
@@ -1034,8 +1024,9 @@ class MemberDirectoryService {
 	/**
 	 * Build the directory WHERE-injection fragment for the server-rendered page
 	 * (templates/directory/members.php). Returns the SAME exclusion + filter logic
-	 * list_members() applies — suspended/shadowban/dir-optout NOT EXISTS, the
-	 * bidirectional block exclusion, the member-type filter (indexed
+	 * list_members() applies — exclusion_clauses() (members hidden from the viewer by
+	 * the read rule: a block either way, a hide-posts suspension or a shadow ban, none
+	 * for staff; held accounts; directory opt-out), the member-type filter (indexed
 	 * bn_member_type_assignments, NOT a usermeta value scan), and the online filter
 	 * (indexed bn_presence EXISTS) — as correlated subqueries, never as a
 	 * materialised IN / NOT IN id list. The SSR injects the prepared fragment via a
@@ -1065,25 +1056,12 @@ class MemberDirectoryService {
 		$bn_count_viewer = ! empty( $args['count_viewer'] );
 
 		$clauses = $bn_count_viewer
-			? self::exclusion_clauses( $user_col )
+			? self::exclusion_clauses( $user_col, $viewer_id )
 			: array_merge(
 				array( "{$user_col} != %d" ),
-				self::exclusion_clauses( $user_col )
+				self::exclusion_clauses( $user_col, $viewer_id )
 			);
 		$params  = $bn_count_viewer ? array() : array( $viewer_id );
-
-		// Bidirectional block exclusion — the one canonical builder list_members
-		// uses (forward + reverse `block`). Empty for logged-out viewers.
-		[ $block_sql, $block_params ] = buddynext_service( 'privacy' )->block_exclude_sql(
-			$viewer_id,
-			$user_col,
-			array( 'block' ),
-			array( 'block' )
-		);
-		if ( '' !== $block_sql ) {
-			$clauses[] = $block_sql;
-			$params    = array_merge( $params, $block_params );
-		}
 
 		// Member-type filter via the indexed assignments table (idx_type_id) rather
 		// than the unindexable bn_member_type usermeta value scan. An unknown slug
@@ -1425,9 +1403,14 @@ class MemberDirectoryService {
 		);
 		// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 
+		// A mutual the viewer cannot see is not shown as one (one batch for the page).
+		$hidden = array_flip( buddynext_service( 'privacy' )->hidden_member_ids( $viewer_id, array_column( (array) $rows, 'peer_id' ) ) );
+
 		$map = array();
 		foreach ( (array) $rows as $r ) {
-			$map[ (int) $r['target_id'] ][] = (int) $r['peer_id'];
+			if ( ! isset( $hidden[ (int) $r['peer_id'] ] ) ) {
+				$map[ (int) $r['target_id'] ][] = (int) $r['peer_id'];
+			}
 		}
 		return $map;
 	}
@@ -1495,37 +1478,12 @@ class MemberDirectoryService {
 		// returning up to $limit visible members.
 		$fetch = $limit * 3;
 
-		// Same discovery gate the directory queries use — reuse the one canonical
-		// builder instead of re-inlining the suspended / shadow-banned / opt-out
-		// NOT EXISTS clauses here, so the two surfaces can never drift apart.
-		$exclusions = implode( ' AND ', self::exclusion_clauses( 'u.ID' ) );
-
-		// Bidirectional block exclusion, through the SAME canonical builder the
-		// member directory uses (see list_members) so the two surfaces cannot
-		// drift apart.
-		//
-		// The per-row is_restricted() check further down is NOT a block check and
-		// never was: it reads bn_blocks WHERE blocker_id = viewer AND blocked_id =
-		// target AND type = 'restrict'. One direction, and a different type. So it
-		// answered "did the VIEWER restrict this person" and could never answer
-		// "did this person block the viewer" — which is the whole point of a block.
-		// Marcus blocks Priya, Priya keeps seeing Marcus in Online Now.
-		//
-		// Doing it in SQL rather than per row also keeps the over-fetch honest:
-		// blocked rows are gone before the LIMIT is applied, so the widget still
-		// returns up to $limit visible members instead of silently short-filling.
-		[ $block_sql, $block_params ] = buddynext_service( 'privacy' )->block_exclude_sql(
-			$viewer_id,
-			'u.ID',
-			array( 'block' ),
-			array( 'block' )
-		);
+		// Same discovery gate the directory queries use (the read rule for this
+		// viewer, opt-out, held), in SQL so hidden rows are gone before the LIMIT and
+		// the over-fetch still returns up to $limit visible members.
+		$exclusions = implode( ' AND ', self::exclusion_clauses( 'u.ID', $viewer_id ) );
 
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		$block_where = '' !== $block_sql
-			? ' AND ' . $wpdb->prepare( $block_sql, ...$block_params ) // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
-			: '';
-
 		// The viewer is not a discovery result. "Online Now" answers "who else is
 		// around", and a member already knows they are here - listing themselves
 		// is noise, and on a quiet community it was the ENTIRE widget: one row,
@@ -1547,7 +1505,6 @@ class MemberDirectoryService {
 				   JOIN {$wpdb->prefix}bn_presence pres ON pres.user_id = u.ID
 				  WHERE pres.last_active >= %d
 				    AND {$exclusions}
-				    {$block_where}
 				    {$self_where}
 				    {$hidden_where}
 				  ORDER BY pres.last_active DESC

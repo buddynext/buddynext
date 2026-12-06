@@ -190,9 +190,55 @@ abstract class BaseRestController {
 	 * @return true|WP_Error
 	 */
 	public function require_interact(): bool|WP_Error {
+		return $this->require_auth_cap( 'buddynext-feed/interact' );
+	}
+
+	/**
+	 * Require a logged-in member who holds a BuddyNext capability.
+	 *
+	 * The one shape behind every owner-configurable "may this member do it" route
+	 * gate ({@see self::require_interact()} is this with the interact capability).
+	 * A route that asks it in its permission_callback tells an app or an AI
+	 * assistant the same answer the action gives, instead of passing here and
+	 * refusing in the handler.
+	 *
+	 * @param string               $capability Capability slug (e.g. 'buddynext-connections/follow').
+	 * @param array<string, mixed> $context    Optional context (e.g. space_id) for contextual caps.
+	 * @return true|WP_Error
+	 */
+	protected function require_auth_cap( string $capability, array $context = array() ): bool|WP_Error {
 		$auth = $this->require_auth();
 
-		return true === $auth ? $this->require_cap( 'buddynext-feed/interact' ) : $auth;
+		return true === $auth ? $this->require_cap( $capability, $context ) : $auth;
+	}
+
+	/**
+	 * A service's refusal as a permission answer.
+	 *
+	 * A 401 or 403 is the member being told "not you", so it is the route's
+	 * permission answer, unchanged (code and message; an error that names no
+	 * status is a 403, as the handlers answer it). Anything else (null, a 404
+	 * for a missing or hidden item) passes, and the handler answers it itself: a
+	 * permission check never turns a 404 into a 403.
+	 *
+	 * @param WP_Error|null $refusal What the service would answer.
+	 * @return true|WP_Error
+	 */
+	protected function permission_refusal( ?WP_Error $refusal ): bool|WP_Error {
+		if ( null === $refusal ) {
+			return true;
+		}
+
+		$data   = $refusal->get_error_data();
+		$status = is_array( $data ) && ! empty( $data['status'] ) ? (int) $data['status'] : 403;
+		if ( ! in_array( $status, array( 401, 403 ), true ) ) {
+			return true;
+		}
+		if ( ! is_array( $data ) || empty( $data['status'] ) ) {
+			$refusal->add_data( array( 'status' => 403 ) );
+		}
+
+		return $refusal;
 	}
 
 	/**
@@ -304,32 +350,7 @@ abstract class BaseRestController {
 			return true;
 		}
 
-		$error = new WP_Error(
-			'rest_forbidden',
-			__( 'Your role does not permit this action.', 'buddynext' ),
-			array( 'status' => current_user_can( 'read' ) ? 403 : 401 )
-		);
-
-		/**
-		 * Filter the WP_Error returned when a capability check denies a REST action.
-		 *
-		 * Free's default message attributes the refusal to the member's ROLE, which is
-		 * the only reason Free itself can deny for. A listener that denies the same
-		 * capability for a different reason must be able to say so — Pro answers
-		 * `buddynext_user_can` with the member's plan entitlements, and leaving the
-		 * default message would tell a member whose PLAN withheld a feature that their
-		 * role was at fault, sending them to the wrong place to fix it.
-		 *
-		 * Listeners MUST return a WP_Error.
-		 *
-		 * @since 1.0.8
-		 *
-		 * @param WP_Error             $error      The denial error.
-		 * @param string               $capability Capability slug that was denied.
-		 * @param int                  $user_id    The member denied.
-		 * @param array<string, mixed> $context    Capability context (e.g. space_id).
-		 */
-		return apply_filters( 'buddynext_capability_denied_error', $error, $capability, $user_id, $context );
+		return \BuddyNext\Core\PermissionService::denied_error( $user_id, $capability, $context );
 	}
 
 	/**

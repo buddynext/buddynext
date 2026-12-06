@@ -756,7 +756,8 @@ class MemberCleanupService {
 				);
 				$this->adjust_peers( $counters, array_map( 'intval', (array) $peers ), 'bn_connection_count' );
 
-				return (int) $wpdb->query( "DELETE FROM {$p}bn_connections WHERE id IN ( " . self::id_list( $connection_ids ) . ' )' );
+				$connection_ids = array_map( 'intval', $connection_ids );
+				return (int) $wpdb->query( $wpdb->prepare( "DELETE FROM {$p}bn_connections WHERE id IN ( " . implode( ',', array_fill( 0, count( $connection_ids ), '%d' ) ) . ' )', $connection_ids ) );
 			},
 			$removed
 		);
@@ -787,6 +788,28 @@ class MemberCleanupService {
 			},
 			$removed
 		);
+
+		// Polls this member voted in lose that vote. The vote rows go first, then each poll's
+		// option counts are recomputed from the rows that remain (PollService::recount_polls).
+		// bn_poll_votes has no user_id index, so the member's polls are read in one scan, then
+		// cleared and recounted in slices.
+		$polls     = new \BuddyNext\Feed\PollService();
+		$voted_ids = array_map(
+			'intval',
+			(array) $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT post_id FROM {$p}bn_poll_votes WHERE user_id = %d", $user_id ) )
+		);
+		foreach ( array_chunk( $voted_ids, 100 ) as $post_ids ) {
+			$affected = (int) $wpdb->query(
+				$wpdb->prepare(
+					"DELETE FROM {$p}bn_poll_votes WHERE user_id = %d AND post_id IN ( " . self::id_list( $post_ids ) . ' )',
+					$user_id
+				)
+			);
+			$polls->recount_polls( $post_ids );
+			if ( $affected > 0 ) {
+				$removed = true;
+			}
+		}
 
 		// Sweep every table on the ERASE registry that can be cleared with a plain DELETE.
 		//
@@ -829,8 +852,9 @@ class MemberCleanupService {
 	 * it stays a loop; it just stops being an unbounded one. A 50k-post member is now 500 slices
 	 * that each finish, instead of one request that never does.
 	 *
-	 * Comments the member left on OTHER people's posts are removed the same way, and those posts'
-	 * comment_count reconciled through the canonical recounter (which invalidates by id).
+	 * The member's comments go through CommentService::remove_member_chunk(): one with replies
+	 * becomes a detached tombstone so other members' replies stay, the rest are deleted, and the
+	 * posts they sat on are recounted through the canonical recounter (which invalidates by id).
 	 *
 	 * @param int $user_id Member being removed.
 	 * @return array{done: bool, removed: bool} done=true when no content is left.
@@ -864,43 +888,15 @@ class MemberCleanupService {
 			$removed = true;
 		}
 
-		// Their comments on other people's posts, one chunk at a time, recounting the posts they
-		// were removed from.
-		$commented_on = array_map(
-			'intval',
-			(array) $wpdb->get_col(
-				$wpdb->prepare(
-					"SELECT DISTINCT object_id FROM {$p}bn_comments WHERE user_id = %d AND object_type = 'post' LIMIT %d",
-					$user_id,
-					$chunk
-				)
-			)
-		);
-
-		if ( array() !== $commented_on ) {
-			$deleted = (int) $wpdb->query(
-				$wpdb->prepare(
-					"DELETE FROM {$p}bn_comments WHERE user_id = %d AND object_type = 'post' AND object_id IN ( " . self::id_list( $commented_on ) . ' )',
-					$user_id
-				)
-			);
-			if ( $deleted > 0 ) {
-				$removed = true;
-			}
-
-			if ( is_object( $post_service ) && method_exists( $post_service, 'recount_counters' ) ) {
-				$post_service->recount_counters( $commented_on );
-			}
-		}
-
-		// Comments on anything that is not a post (and any the chunk above did not match) — small,
-		// and swept once the post-attached ones are drained, so nothing is left keyed to the member.
-		$other_comments = (int) $wpdb->get_var(
-			$wpdb->prepare( "SELECT COUNT(*) FROM {$p}bn_comments WHERE user_id = %d AND object_type <> 'post'", $user_id )
-		);
-		if ( $other_comments > 0 ) {
-			$wpdb->query( $wpdb->prepare( "DELETE FROM {$p}bn_comments WHERE user_id = %d AND object_type <> 'post'", $user_id ) );
+		// Their comments, one chunk at a time. A comment other members replied to stays as a
+		// "This comment was deleted" tombstone detached from the member, so the replies stay in
+		// the thread; the rest are deleted. The posts they sat on are recounted.
+		$chunk_cs = ( new \BuddyNext\Comments\CommentService() )->remove_member_chunk( $user_id, $chunk );
+		if ( $chunk_cs['touched'] > 0 ) {
 			$removed = true;
+		}
+		if ( array() !== $chunk_cs['post_ids'] && is_object( $post_service ) && method_exists( $post_service, 'recount_counters' ) ) {
+			$post_service->recount_counters( $chunk_cs['post_ids'] );
 		}
 
 		$posts_left    = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$p}bn_posts WHERE user_id = %d", $user_id ) );

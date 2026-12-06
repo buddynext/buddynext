@@ -30,6 +30,19 @@ final class HandleRepair {
 	private const CHUNK = 500;
 
 	/**
+	 * Most renames per upgrade batch. Each rename checks the handle history (a
+	 * LIKE over every member's history, ~50 ms at 100k members), so a batch of
+	 * fully email-shaped members stops here and the next batch resumes after it.
+	 */
+	private const RENAME_BATCH = 50;
+
+	/**
+	 * Seconds one upgrade batch may run before it stops and the chain resumes
+	 * after the last member it reached.
+	 */
+	private const TIME_BUDGET = 20;
+
+	/**
 	 * Transient the Members screen caches the count in.
 	 */
 	public const COUNT_CACHE = 'bn_unmentionable_handles';
@@ -287,6 +300,157 @@ final class HandleRepair {
 			'skipped'    => $skipped,
 			'changes'    => $changes,
 			'skips'      => $skips,
+		);
+	}
+
+	/**
+	 * Move one batch of members off anything public built from their email address.
+	 *
+	 * Three cases, each re-read just before the write so a member who changed
+	 * something since the scan is left alone:
+	 *
+	 * - No chosen handle (bn_profile_slug empty) and an email-derived nicename:
+	 *   Handle::apply_default() moves them to their default handle.
+	 * - A chosen handle whose nicename never followed it (written before 1.1.6,
+	 *   when a rename stored only bn_profile_slug) and an email-derived nicename:
+	 *   Handle::set() re-applies the chosen handle, so the nicename follows.
+	 * - A display name that is an email address: Handle::hide_email_name().
+	 *
+	 * Old handles stay in the history (reserved, and never answering a lookup
+	 * because they are built from the address).
+	 *
+	 * Keyset over wp_users.ID: at most CHUNK rows scanned, RENAME_BATCH changes
+	 * and TIME_BUDGET seconds per call, so the upgrade job holds at any member
+	 * count (measured: the scan is ~2 ms per batch at 100k members); a batch that
+	 * stops early returns the last member reached, and
+	 * UserCleanupListener::on_repair_leftovers() queues the rest.
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param int  $after_id Keyset cursor: the last user id already scanned.
+	 * @param bool $dry_run  Report only.
+	 * @return array{last:int,changes:array<int,array{id:int,from:string,to:string}>,skips:array<int,array{id:int,from:string,reason:string}>}
+	 *               `last` is 0 when nothing was left to scan.
+	 */
+	public function rename_email_shaped( int $after_id, bool $dry_run = false ): array {
+		global $wpdb;
+
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$rows = (array) $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT u.ID, u.user_login, u.user_email, u.user_nicename, u.display_name, m.meta_value AS custom
+				 FROM {$wpdb->users} u
+				 LEFT JOIN {$wpdb->usermeta} m ON m.user_id = u.ID AND m.meta_key = %s
+				 WHERE u.ID > %d
+				 ORDER BY u.ID ASC LIMIT %d",
+				'bn_profile_slug',
+				$after_id,
+				self::CHUNK
+			),
+			ARRAY_A
+		);
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+
+		$out     = array(
+			'last'    => 0,
+			'changes' => array(),
+			'skips'   => array(),
+		);
+		$started = microtime( true );
+		foreach ( $rows as $row ) {
+			$user_id     = (int) $row['ID'];
+			$out['last'] = $user_id;
+			$custom      = (string) $row['custom'];
+			$stale       = Handle::is_email_derived( (string) $row['user_nicename'], (string) $row['user_login'], (string) $row['user_email'] )
+				&& ( '' === $custom || $custom !== $row['user_nicename'] );
+			$email_name  = (bool) is_email( trim( (string) $row['display_name'] ) );
+			if ( ! $stale && ! $email_name ) {
+				continue;
+			}
+
+			// Re-read: the member may have changed their handle or name since the scan.
+			clean_user_cache( $user_id );
+			$user = get_userdata( $user_id );
+			if ( ! $user instanceof \WP_User ) {
+				continue;
+			}
+
+			if ( $stale ) {
+				$this->move_handle( $user, $dry_run, $out );
+			}
+			if ( $email_name && is_email( trim( (string) $user->display_name ) ) ) {
+				$to = 'a name or the handle';
+				if ( ! $dry_run ) {
+					// The handle move saves the account, and that save already replaces
+					// the name (Handle::keep_email_out_of_name()), so read it again.
+					Handle::hide_email_name( $user_id );
+					$fresh = get_userdata( $user_id );
+					if ( ! $fresh instanceof \WP_User || is_email( trim( (string) $fresh->display_name ) ) ) {
+						// Refused write, or the member was deleted mid-batch.
+						$out['skips'][] = array(
+							'id'     => $user_id,
+							'from'   => 'display name (an email address)',
+							'reason' => __( 'The display name could not be replaced.', 'buddynext' ),
+						);
+						continue;
+					}
+					$to = (string) $fresh->display_name;
+				}
+				$out['changes'][] = array(
+					'id'   => $user_id,
+					'from' => 'display name (an email address)',
+					'to'   => $to,
+				);
+			}
+			if ( count( $out['changes'] ) >= self::RENAME_BATCH || microtime( true ) - $started >= self::TIME_BUDGET ) {
+				break;
+			}
+		}
+
+		return $out;
+	}
+
+	/**
+	 * Move one member's handle off their address (see rename_email_shaped()).
+	 *
+	 * @param \WP_User                                                                                                                        $user    Member, freshly read.
+	 * @param bool                                                                                                                            $dry_run Report only.
+	 * @param array{last:int,changes:array<int,array{id:int,from:string,to:string}>,skips:array<int,array{id:int,from:string,reason:string}>} $out     Batch report.
+	 * @return void
+	 */
+	private function move_handle( \WP_User $user, bool $dry_run, array &$out ): void {
+		$user_id = (int) $user->ID;
+		$from    = (string) $user->user_nicename;
+		$custom  = (string) get_user_meta( $user_id, 'bn_profile_slug', true );
+		if ( ! Handle::is_email_derived( $from, (string) $user->user_login, (string) $user->user_email ) || $custom === $from ) {
+			return;
+		}
+
+		$to = '' === $custom ? Handle::default_for( $user ) : $custom;
+		if ( $to === $from ) {
+			return;
+		}
+		if ( ! $dry_run ) {
+			$result = '' === $custom ? Handle::apply_default( $user_id, $to ) : Handle::set( $user_id, $custom, true );
+			if ( is_wp_error( $result ) && '' !== $custom ) {
+				// The chosen handle is taken, reserved or no longer valid: never leave the address-built one.
+				$result = Handle::apply_default( $user_id, Handle::default_for( $user ) );
+			}
+			if ( is_wp_error( $result ) ) {
+				$out['skips'][] = array(
+					'id'     => $user_id,
+					'from'   => $from,
+					'reason' => $result->get_error_message(),
+				);
+				return;
+			}
+			$fresh = get_userdata( $user_id );
+			$to    = $fresh instanceof \WP_User ? (string) $fresh->user_nicename : $to;
+		}
+		$out['changes'][] = array(
+			'id'   => $user_id,
+			'from' => $from,
+			'to'   => $to,
 		);
 	}
 

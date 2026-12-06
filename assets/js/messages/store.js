@@ -21,7 +21,7 @@ import { restError, restFetch, toastRestError } from '@buddynext/rest-client';
 // Shared client-side thumbnail only — DM upload stays on MediaVerse's own
 // conversation-scoped (privacy:'dm') endpoint; this just unifies the fast
 // small preview so a large attachment doesn't decode full-res into the chip.
-import { mediaPreview } from '@buddynext/upload-core';
+import { mediaPreview, dataUrlToBlob } from '@buddynext/upload-core';
 
 /* -- i18n -------------------------------------------------------------- */
 /* Translated strings are injected server-side into the Interactivity state
@@ -331,6 +331,7 @@ function normalizeMedia( msg ) {
 			url: s.url || s.permalink || '',
 			downloadUrl: s.download_url || s.url || s.permalink || '',
 			title: s.title || '',
+			duration: parseInt( s.duration, 10 ) || 0,
 			// The item's own answer when the engine sends one; a just-sent item
 			// otherwise follows the site switch, as its per-item flag is fresh.
 			noDownload: false === s.allow_download || false === messagesStore.state.downloads,
@@ -422,6 +423,147 @@ function buildPlayOverlay() {
 	return span;
 }
 
+/**
+ * How long an audio or video file is, read from the file in the browser before it uploads.
+ *
+ * The chat upload route does not answer with a length, so the bubble that appears the moment the message is
+ * sent gets it from here instead of waiting for a reload.
+ *
+ * @param {File} file The attachment.
+ * @return {Promise<number>} Whole seconds, or 0 when unknown (not audio or video, or the browser cannot read it).
+ */
+// The file whose length is wanted now: a slower read for an earlier pick must not land on a newer one.
+let durationFor = null;
+
+function fileDuration( file ) {
+	return new Promise( ( resolve ) => {
+		if ( ! /^(audio|video)\//.test( file.type || '' ) ) {
+			resolve( 0 );
+			return;
+		}
+		const el  = document.createElement( 0 === file.type.indexOf( 'video/' ) ? 'video' : 'audio' );
+		const url = URL.createObjectURL( file );
+		// Metadata that never fires must not hold the element and blob for good.
+		const timer = window.setTimeout( () => done( 0 ), 8000 );
+		const done = ( seconds ) => {
+			window.clearTimeout( timer );
+			el.onloadedmetadata = el.onerror = null;
+			el.removeAttribute( 'src' );
+			el.load();
+			URL.revokeObjectURL( url );
+			resolve( seconds );
+		};
+		el.preload = 'metadata';
+		el.onloadedmetadata = () => done( isFinite( el.duration ) ? Math.round( el.duration ) : 0 );
+		el.onerror = () => done( 0 );
+		el.src = url;
+	} );
+}
+
+/**
+ * A length as a clock (1:42), like MediaRenderer::duration_label().
+ *
+ * @param {number} seconds Length in seconds.
+ * @return {string} '' when unknown.
+ */
+function clockLabel( seconds ) {
+	const s = Math.max( 0, Math.floor( Number( seconds ) || 0 ) );
+	if ( ! s ) {
+		return '';
+	}
+	const h = Math.floor( s / 3600 ), m = Math.floor( ( s % 3600 ) / 60 ), r = s % 60;
+	return ( h ? h + ':' + String( m ).padStart( 2, '0' ) : String( m ) ) + ':' + String( r ).padStart( 2, '0' );
+}
+
+/**
+ * The length badge on a video tile, as MediaRenderer::length_badge() prints it.
+ *
+ * @param {number} seconds Length in seconds.
+ * @return {HTMLElement|null} Badge, or null when the length is unknown.
+ */
+function buildLengthBadge( seconds ) {
+	const label = clockLabel( seconds );
+	if ( ! label ) {
+		return null;
+	}
+	const span = document.createElement( 'span' );
+	span.className = 'bn-media-card__length';
+	span.textContent = label;
+	return span;
+}
+
+/**
+ * An audio clip in a bubble: play button, progress bar and time. Mirrors MediaRenderer::chat_audio()
+ * (templates/parts/dm-message.php) - change the two together; assets/js/media/card-player.js drives both.
+ *
+ * @param {Object} media Normalised media ({ url, noDownload, duration }).
+ * @return {HTMLElement} The row.
+ */
+function buildAudioRow( media ) {
+	const svgNs = 'http://www.w3.org/2000/svg';
+	const icon = ( cls, children ) => {
+		const svg = document.createElementNS( svgNs, 'svg' );
+		svg.setAttribute( 'class', 'bn-icon bn-media-card__icon ' + cls );
+		svg.setAttribute( 'viewBox', '0 0 24 24' );
+		svg.setAttribute( 'fill', 'none' );
+		svg.setAttribute( 'stroke', 'currentColor' );
+		svg.setAttribute( 'stroke-width', '2' );
+		svg.setAttribute( 'stroke-linecap', 'round' );
+		svg.setAttribute( 'stroke-linejoin', 'round' );
+		children.forEach( ( c ) => {
+			const el = document.createElementNS( svgNs, c.tag );
+			Object.keys( c.attrs ).forEach( ( k ) => el.setAttribute( k, c.attrs[ k ] ) );
+			svg.appendChild( el );
+		} );
+		return svg;
+	};
+
+	const row = document.createElement( 'div' );
+	row.className = 'bn-dm-audio';
+	row.setAttribute( 'data-bn-media-card', 'audio' );
+
+	const play = document.createElement( 'button' );
+	play.type = 'button';
+	play.className = 'bn-media-card__play';
+	play.setAttribute( 'data-bn-card-play', '' );
+	play.setAttribute( 'data-label-play', t( 'playAudio', 'Play audio' ) );
+	play.setAttribute( 'data-label-pause', t( 'pauseAudio', 'Pause' ) );
+	play.setAttribute( 'aria-label', t( 'playAudio', 'Play audio' ) );
+	play.appendChild( icon( 'bn-media-card__icon--play', [ { tag: 'path', attrs: { d: 'M6 3 L20 12 L6 21 Z' } } ] ) );
+	play.appendChild( icon( 'bn-media-card__icon--pause', [
+		{ tag: 'rect', attrs: { x: '6', y: '4', width: '4', height: '16', rx: '1' } },
+		{ tag: 'rect', attrs: { x: '14', y: '4', width: '4', height: '16', rx: '1' } },
+	] ) );
+	row.appendChild( play );
+
+	const audio = document.createElement( 'audio' );
+	audio.className = 'bn-media-card__media';
+	audio.preload = 'none';
+	if ( media.noDownload ) { audio.setAttribute( 'controlsList', 'nodownload' ); }
+	audio.src = media.url;
+	row.appendChild( audio );
+
+	const seek = document.createElement( 'input' );
+	seek.type = 'range';
+	seek.className = 'bn-media-card__seek';
+	seek.min = '0';
+	seek.max = '100';
+	seek.step = '0.1';
+	seek.value = '0';
+	seek.disabled = true;
+	seek.setAttribute( 'aria-label', t( 'seek', 'Seek' ) );
+	row.appendChild( seek );
+
+	const label = clockLabel( media.duration );
+	const time = document.createElement( 'span' );
+	time.className = 'bn-media-card__time';
+	time.setAttribute( 'data-length', label );
+	time.setAttribute( 'data-error', t( 'cannotPlay', 'Can\'t play this' ) );
+	time.textContent = label;
+	row.appendChild( time );
+	return row;
+}
+
 function buildMessageNode( msg, viewer ) {
 	const isMine = parseInt( msg.sender_id, 10 ) === parseInt( viewer, 10 );
 	const body   = msg.body != null ? msg.body : ( msg.content || '' );
@@ -462,6 +604,8 @@ function buildMessageNode( msg, viewer ) {
 				tile.appendChild( poster );
 			}
 			tile.appendChild( buildPlayOverlay() );
+			const badge = buildLengthBadge( media.duration );
+			if ( badge ) { tile.appendChild( badge ); }
 			wrapM.appendChild( tile );
 		} else if ( 'image' === media.type && media.id && ( media.thumbnail || media.url ) ) {
 			// Canonical BN media tile so the shared lightbox
@@ -499,13 +643,7 @@ function buildMessageNode( msg, viewer ) {
 			link.appendChild( img );
 			wrapM.appendChild( link );
 		} else if ( 'audio' === media.type && media.url ) {
-			const audio = document.createElement( 'audio' );
-			audio.className = 'bn-dm-msg__audio';
-			audio.controls = true;
-			audio.preload = 'none';
-			if ( media.noDownload ) { audio.setAttribute( 'controlsList', 'nodownload' ); }
-			audio.src = media.url;
-			wrapM.appendChild( audio );
+			wrapM.appendChild( buildAudioRow( media ) );
 		} else if ( media.url ) {
 			const a = document.createElement( 'a' );
 			a.className = 'bn-dm-msg__file';
@@ -983,6 +1121,8 @@ const messagesStore = store( 'buddynext/messages', {
 				attachmentName: ctx.attachmentName,
 				attachmentPreview: ctx.attachmentPreview,
 			};
+			// Taken before the composer clears: the bubble shows the length the moment it appears.
+			const sentDuration = parseInt( ctx.attachmentDuration, 10 ) || 0;
 			const pendingMedia = mediaId
 				? { type: 'image', thumbnail: ctx.attachmentPreview || '', url: '', title: ctx.attachmentName || '' }
 				: null;
@@ -1008,6 +1148,11 @@ const messagesStore = store( 'buddynext/messages', {
 				const msg = res.data || {};
 				if ( pendingMedia && ! msg.media && ! msg.media_share ) {
 					msg.media = pendingMedia;
+				}
+				// MediaVerse's reply carries no length; fill it from the file when the answer has none.
+				const sentMedia = msg.media_share || msg.media;
+				if ( sentDuration && sentMedia && ! parseInt( sentMedia.duration, 10 ) ) {
+					sentMedia.duration = sentDuration;
 				}
 				// Force scroll: the reader just sent this, so jump them to it.
 					appendMessage( msg, ctx.userId, true );
@@ -1086,10 +1231,30 @@ const messagesStore = store( 'buddynext/messages', {
 			const trigger = event.target.closest( '[data-bn-action]' );
 			if ( ! trigger ) {
 				closeReactPops(); // Click elsewhere in the log dismisses any open picker.
+				// Touch: a tap on a message's own text or time row reveals its actions
+				// (CSS keeps them collapsed under hover:none). Links, media and players
+				// keep their own behaviour; one message is open at a time.
+				// Only the bubble or time row counts as the message; blank space beside it is empty thread and closes the open bar.
+				const tapped = event.target.closest( '.bn-dm-bubble, .bn-dm-msg__meta' ) ? event.target.closest( '.bn-dm-msg' ) : null;
+				const open   = document.querySelector( '.bn-dm-msg.is-actions-open' );
+				if ( open && open !== tapped ) {
+					open.classList.remove( 'is-actions-open' );
+				}
+				if ( tapped && ! event.target.closest( 'a, button, audio, video, input, .bn-dm-msg__media, .bn-dm-msg__actions' ) ) {
+					// Opening the bar on the last message grows the log below the fold; bring it into view.
+					if ( tapped.classList.toggle( 'is-actions-open' ) ) {
+						tapped.querySelector( '.bn-dm-msg__actions' )?.scrollIntoView( { block: 'nearest' } );
+					}
+				}
 				return;
 			}
 			const action = trigger.dataset.bnAction;
 			const msgEl  = trigger.closest( '.bn-dm-msg' );
+
+			// Touch: a finished action folds the bar back; opening the picker keeps it.
+			if ( msgEl && 'react' !== action ) {
+				msgEl.classList.remove( 'is-actions-open' );
+			}
 
 			if ( 'reply' === action ) {
 				actions.setReply( trigger );
@@ -1692,10 +1857,13 @@ const messagesStore = store( 'buddynext/messages', {
 			ctx.attachmentName    = file.name;
 			ctx.attachmentVisible = true;
 			ctx.attachmentId      = 0;
+			ctx.attachmentDuration = 0;
+			durationFor = file;
+			fileDuration( file ).then( ( seconds ) => { if ( durationFor === file ) { ctx.attachmentDuration = seconds; } } );
 			// Fast small client preview (shared core) — replaces a full-res object
 			// URL so a large image doesn't decode megapixels into the tiny chip.
 			let preview = '';
-			if ( file.type.indexOf( 'image/' ) === 0 ) {
+			if ( file.type.indexOf( 'image/' ) === 0 || file.type.indexOf( 'video/' ) === 0 ) {
 				preview = yield mediaPreview( file );
 			}
 			ctx.attachmentPreview = preview;
@@ -1712,6 +1880,11 @@ const messagesStore = store( 'buddynext/messages', {
 			const fd = new FormData();
 			fd.append( 'file', file );
 			fd.append( 'privacy', 'dm' );
+			// The captured frame rides along so a chat video keeps a real poster (BuddyNext stages it on the way through).
+			const posterBlob = file.type.indexOf( 'video/' ) === 0 ? dataUrlToBlob( preview ) : null;
+			if ( posterBlob ) {
+				fd.append( 'thumbnail', posterBlob, 'poster.jpg' );
+			}
 
 			// Undo the optimistic chip and tell the member why. toastOnError:false
 			// suppresses restFetch's own toast, so this handler owns the failure UX:
@@ -1766,6 +1939,7 @@ const messagesStore = store( 'buddynext/messages', {
 		clearAttachment() {
 			const ctx = getContext();
 			ctx.attachmentId        = 0;
+			ctx.attachmentDuration  = 0;
 			ctx.attachmentName      = '';
 			ctx.attachmentPreview   = '';
 			ctx.attachmentVisible   = false;
@@ -2191,14 +2365,56 @@ const messagesStore = store( 'buddynext/messages', {
 			if ( ! ref ) {
 				return;
 			}
+			// The page is scroll-locked on tall phones (bn-messages.css), so it must rest at the top or the pane head is out of reach.
+			// Browser scroll restoration, focus and anchoring can still move a locked page: put it back, except while a field is
+			// focused (iOS scrolls the page to keep the composer above the keyboard).
+			const lock = window.matchMedia( '(max-width: 768px) and (min-height: 640px)' );
+			const pin  = () => {
+				if ( ! ref.isConnected ) {
+					window.removeEventListener( 'scroll', pin );
+					return;
+				}
+				if ( lock.matches && window.scrollY && ! document.activeElement?.matches( 'input, textarea, [contenteditable]' ) ) {
+					window.scrollTo( 0, 0 );
+				}
+			};
+			pin();
+			window.addEventListener( 'scroll', pin, { passive: true } );
 			const sync = () => {
-				const top  = Math.round( ref.getBoundingClientRect().top + window.scrollY );
+				// A theme's sticky/fixed header can paint over the pane's top (Reign's
+				// stays stuck below the toolbar even at scroll 0). Measure what really
+				// covers the pane's top edge and push the pane below it, so the head
+				// and back button stay clickable. Only measurable at scroll 0.
+				if ( 0 === window.scrollY ) {
+					ref.style.removeProperty( '--bn-msg-cover' );
+					const box   = ref.getBoundingClientRect();
+					let cover   = 0;
+					if ( box.top >= 0 && box.top < window.innerHeight ) {
+						document.elementsFromPoint( box.left + box.width / 2, box.top + 1 ).forEach( ( el ) => {
+							if ( el.contains( ref ) || ref.contains( el ) || 'HTML' === el.tagName ) {
+								return;
+							}
+							const pos = getComputedStyle( el ).position;
+							if ( 'fixed' !== pos && 'sticky' !== pos ) {
+								return;
+							}
+							// Chrome only: a header or nav, or a bar across the viewport. A cookie notice or a corner widget is not.
+							const r = el.getBoundingClientRect();
+							if ( el.matches( 'header, nav, [role="banner"], [role="navigation"], .site-header, #masthead' ) || r.width >= window.innerWidth * 0.8 ) {
+								cover = Math.max( cover, Math.min( 160, Math.ceil( r.bottom - box.top ) ) );
+							}
+						} );
+					}
+					ref.style.setProperty( '--bn-msg-cover', cover + 'px' );
+				}
+				const cover = parseInt( ref.style.getPropertyValue( '--bn-msg-cover' ), 10 ) || 0;
+				const top   = Math.round( ref.getBoundingClientRect().top + window.scrollY ) - cover;
 				// Include the content column's bottom padding so nothing sits below
 				// the pane (the page never scrolls), and on mobile that padding is
 				// the bottom-nav clearance (88px) — keeping the composer above it.
 				const main = ref.closest( '.bn-app__main' );
 				const padB = main ? ( parseInt( getComputedStyle( main ).paddingBottom, 10 ) || 0 ) : 0;
-				ref.style.setProperty( '--bn-msg-chrome', ( top + padB ) + 'px' );
+				ref.style.setProperty( '--bn-msg-chrome', ( top + cover + padB ) + 'px' );
 			};
 			sync();
 			window.addEventListener( 'resize', sync, { passive: true } );

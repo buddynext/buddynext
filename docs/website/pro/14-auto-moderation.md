@@ -2,7 +2,7 @@
 
 Auto-moderation rules let you set conditions that act on content automatically - blocking a banned word, flagging a spammy link, capping how fast someone can post, or removing content that gets reported too many times. Rules run on their own, the moment content is submitted or reported, so you are not the only line of defense. Auto-Moderation Rules is a Pro feature.
 
-![The Automation > Rules admin tab where you define auto-moderation rules and thresholds](../images/admin-automod.webp)
+![The Moderation > Rules admin tab where you define auto-moderation rules and thresholds](../images/admin-automod.webp)
 
 ## Why use it
 
@@ -23,7 +23,7 @@ The community sees the effect - less spam, fewer abusive posts - without any vis
 
 ## Setting it up (for owners)
 
-Auto-moderation rules are managed at **BuddyNext > Automation > Rules**. They have their own switch in the Features catalogue, **Moderation rules**, which is on by default. The rules apply to posts, comments, direct messages, and member profile fields; the rate limit applies to posts only. BuddyNext ships a set of built-in default rules so the screen is never blank and sensible protection is in place from day one. You can toggle the defaults on or off, adjust their settings, and add your own rules alongside them. The **Test a phrase** box at the top of the screen lets you paste text and see which enabled rules would flag or block it, and the exact term that trips each. Nothing is saved.
+Auto-moderation rules are managed at **BuddyNext > Moderation > Rules**. They have their own switch in the Features catalogue, **Moderation rules**, which is on by default. The rules apply to posts, comments, direct messages, and member profile fields; the rate limit applies to posts only. BuddyNext ships a set of built-in default rules so the screen is never blank and sensible protection is in place from day one. You can toggle the defaults on or off, adjust their settings, and add your own rules alongside them. The **Test a phrase** box at the top of the screen lets you paste text and see which enabled rules would flag or block it, and the exact term that trips each. Nothing is saved.
 
 ### Rule types
 
@@ -112,6 +112,10 @@ These ship ready to use. Toggle them on or off and change their settings; their 
 - **Rules layer on top of free safeguards.** Pro rules run alongside BuddyNext's built-in content checks, not instead of them. The free plugin already hides content automatically once it collects 5 reports (the **Auto-hide after N reports** setting), which is why the Pro report-threshold rule is off by default: leave it off unless you want reported content removed outright rather than held for a moderator.
 - **The rate limit never blocks an edit.** A member at or over the hourly cap can still edit their existing posts. Only new posts are refused. Content rules (keyword, link, AI) still apply to the edit, so this is not a loophole.
 
+## Rules and AI moderation together
+
+Rules are fixed conditions you write; they need no AI provider and send nothing to anyone. **AI moderation** is a separate switch in the Features catalogue that scores content with the AI provider you connect in Settings > Connectors (WordPress 7.0). It runs after your rules, only on content they let through, and a provider outage never blocks a post. See [AI Settings](15-ai-feed-and-moderation.md) for what it sends to the provider, what triggers a call and how to test the connection.
+
 ## Free vs Pro
 
 The free plugin ships the core Content Safeguards - the always-on checks that protect submission, plus the moderator report queue and manual actions. Auto-Moderation Rules is the Pro layer on top: the configurable rule engine (keyword, link, rate-limit, and report-threshold rules), severities, priorities, and the built-in defaults. For automatic classification that scores content with AI rather than matching fixed keywords, see AI Moderation.
@@ -119,6 +123,6 @@ The free plugin ships the core Content Safeguards - the always-on checks that pr
 ## Related
 
 - [Content Safeguards](../moderation/05-content-safeguards.md) - the free always-on checks these rules layer on.
-- [AI Feed and Moderation](15-ai-feed-and-moderation.md) - AI scoring instead of fixed keywords.
+- [AI Settings](15-ai-feed-and-moderation.md) - AI scoring instead of fixed keywords.
 - [Bulk Moderation](16-bulk-moderation.md) - act on many flagged items at once.
 - [Moderation Queue](../moderation/02-moderation-queue.md) - where flagged content waits for review.

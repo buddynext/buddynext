@@ -22,6 +22,17 @@ Served by `SearchController`. `/search` is the unified search across content typ
 | GET | `/search/members` | Public | Member search/directory (cursor-paginated). Params: `cursor`, `per_page` (default 20, max 50), `search` (alias `q`), `location`, `skills`, `space_id`, `connection_status`, `online_only`, `sort` (`newest`, `alphabetical`, `most_active`, `online`). |
 | GET | `/search/suggest` | Public | Grouped as-you-type suggestions. Params: `q` (required), `per_group` (default 5, max 10). A blank/too-short `q` returns an empty `groups` list rather than an error. |
 
+### Search follows who is searching
+
+Search reads the same audience rules as the feed, per viewer, so the result list, the total, the tab counts and the pages always agree:
+
+- **Members-only posts** are found only by logged-in members who may read them. A visitor, or a member the post is locked to, neither finds the post nor sees it in a count.
+- **Followers-only posts** are found by the author and their approved followers. **Connections-only posts** are found by the author and their accepted connections. **Only-me posts** are found by the author alone. A public post by a private account is found by that member's followers and by administrators, outside a Space.
+- **Space posts** keep their Space rules: a private Space's posts are found by its members.
+- A row whose source is gone (a topic, job, listing, event, post or Space removed without the owning plugin's hooks) drops out of the results and the total on the same request. To sweep the whole index at once, run `wp buddynext repair-search-index` (see the WP-CLI page).
+- A member's email address never finds them and is never shown as their name; see the Members page.
+- A profile field group that a member's plan locks does not make that member findable by those fields.
+
 The `type` parameter on `/search` narrows results to one object type (for example members, spaces, or posts); omit it to return grouped results keyed by type. The Pro-only member filters are registered on `/search` so app and REST clients can pass them and so the schema documents them - Free forwards them through the `buddynext_search_query_args` filter seam, and they are simply ignored when Pro is not active.
 
 ## Hashtags

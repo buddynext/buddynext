@@ -403,6 +403,7 @@ $activity_url = \BuddyNext\Core\PageRouter::activity_url();
 					<span class="bn-ob-field__hint" id="bn-ob-username-hint"><?php echo esc_html( \BuddyNext\Profile\Handle::hint() ); ?></span>
 				</div>
 
+				<?php if ( ! buddynext_service( 'profiles' )->field_is_off( 'bio' ) ) : ?>
 				<div class="bn-ob-field">
 					<label class="bn-ob-label" for="bn-ob-bio">
 						<?php esc_html_e( 'Bio', 'buddynext' ); ?>
@@ -416,6 +417,7 @@ $activity_url = \BuddyNext\Core\PageRouter::activity_url();
 						placeholder="<?php esc_attr_e( 'Tell the community a bit about yourself...', 'buddynext' ); ?>"
 						data-wp-on--input="actions.setBio"><?php echo esc_textarea( $bio ); ?></textarea>
 				</div>
+				<?php endif; ?>
 			</div>
 
 			<div class="bn-ob-actions">
@@ -797,7 +799,7 @@ $activity_url = \BuddyNext\Core\PageRouter::activity_url();
 						data-wp-bind--disabled="state.saving"
 						data-wp-on--click="actions.finish">
 						<span data-wp-bind--hidden="state.saving"><?php esc_html_e( 'Finish', 'buddynext' ); ?></span>
-						<span data-wp-bind--hidden="!state.saving"><?php esc_html_e( 'Saving…', 'buddynext' ); ?></span>
+						<span data-wp-bind--hidden="!state.saving" hidden><?php esc_html_e( 'Saving…', 'buddynext' ); ?></span>
 					</button>
 				<?php else : ?>
 					<?php // An addon appended a step after this one, so this is no longer the finish line. ?>
@@ -871,9 +873,11 @@ $activity_url = \BuddyNext\Core\PageRouter::activity_url();
 							</div>
 						</div>
 					</div>
-					<p class="bn-ob-preview-card__bio" data-wp-text="state.previewBio">
-						<?php echo esc_html( '' !== (string) $bio ? $bio : __( "Add a short bio so people know what you're into.", 'buddynext' ) ); ?>
-					</p>
+					<?php if ( ! buddynext_service( 'profiles' )->field_is_off( 'bio' ) ) : ?>
+						<p class="bn-ob-preview-card__bio" data-wp-text="state.previewBio">
+							<?php echo esc_html( '' !== (string) $bio ? $bio : __( "Add a short bio so people know what you're into.", 'buddynext' ) ); ?>
+						</p>
+					<?php endif; ?>
 				</div>
 
 				<p class="bn-ob-canvas__caption">

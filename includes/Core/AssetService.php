@@ -528,11 +528,21 @@ class AssetService {
 		// per-theme shim, on ordinary theme pages as well as hub pages. Fully
 		// delegated from the document, so it needs no data and no mount point and
 		// survives a client-side navigation.
+		// Open-a-panel pattern (prefetch on intent, cached reopen, delayed
+		// placeholder). A classic script on window.bnPanel so the module post-card
+		// reaches it too; every caller falls back to a plain fetch without it.
+		wp_register_script(
+			'bn-panel-cache',
+			$this->assets_url . 'js/shell/panel-cache.js',
+			array(),
+			$this->module_version( 'js/shell/panel-cache.js' ),
+			true
+		);
 		wp_register_script(
 			'bn-header-user-menu',
 			$this->assets_url . 'js/header/user-menu.js',
-			array(),
-			$v,
+			array( 'bn-panel-cache' ),
+			$this->module_version( 'js/header/user-menu.js' ),
 			true
 		);
 
@@ -1331,7 +1341,7 @@ class AssetService {
 					'repostFailed'              => __( 'Could not repost. Try again.', 'buddynext' ),
 					'linkCopied'                => __( 'Link copied', 'buddynext' ),
 					'linkCopyFailed'            => __( 'Could not copy link.', 'buddynext' ),
-					'post'                      => __( 'Post', 'buddynext' ),
+					'post'                      => _x( 'Post', 'verb: publish button', 'buddynext' ),
 					'posting'                   => __( 'Posting…', 'buddynext' ),
 					'postPublished'             => __( 'Post published', 'buddynext' ),
 					'postedToStory'             => __( 'Posted and added to your story.', 'buddynext' ),
@@ -1345,6 +1355,35 @@ class AssetService {
 					'resendVerification'        => __( 'Resend verification email', 'buddynext' ),
 					'reviewAccountStatus'       => __( 'Review your account status', 'buddynext' ),
 					'pollMinOptions'            => __( 'Add at least two poll options.', 'buddynext' ),
+					'schedule'                  => __( 'Schedule', 'buddynext' ),
+					/* translators: %s: file name */
+					'removeFailedFile'          => __( 'Remove %s', 'buddynext' ),
+					'failedFileBlocksPost'      => __( 'A file did not attach. Remove it, or add it again, before you post.', 'buddynext' ),
+					'schedulePickFuture'        => __( 'Pick a time in the future.', 'buddynext' ),
+					'announceAfterPublish'      => __( 'Choose a time after the publish time.', 'buddynext' ),
+					'toolPoll'                  => __( 'poll', 'buddynext' ),
+					'toolAnnouncement'          => __( 'announcement', 'buddynext' ),
+					'toolDocument'              => __( 'document', 'buddynext' ),
+					'toolSchedule'              => __( 'schedule', 'buddynext' ),
+					'toolMembersOnly'           => __( 'members only', 'buddynext' ),
+					'moreTools'                 => __( 'More tools', 'buddynext' ),
+					/* translators: 1: More tools, 2: the tools that are on, such as "schedule, announcement" */
+					'moreToolsOn'               => __( '%1$s, %2$s on', 'buddynext' ),
+					/* translators: 1: the tool already on the post, 2: the tool being added (poll, announcement or document) */
+					'toolConflict'              => __( 'A post can have a poll, an announcement or a document, not two of them. Remove the %1$s to add the %2$s?', 'buddynext' ),
+					/* translators: %s: poll, announcement or document */
+					'toolKeep'                  => __( 'Keep the %s', 'buddynext' ),
+					/* translators: %s: poll, announcement or document */
+					'toolSwitch'                => __( 'Remove and add the %s', 'buddynext' ),
+					'pollQuestionPlaceholder'   => __( 'Ask your question…', 'buddynext' ),
+					'pollSecondOption'          => __( 'Add a second option.', 'buddynext' ),
+					'pollAddOption'             => __( 'Add option', 'buddynext' ),
+					/* translators: %d: number of options that can still be added */
+					'pollAddOptionLeft'         => __( 'Add option (%d left)', 'buddynext' ),
+					'pollStaysOpen'             => __( 'The poll stays open.', 'buddynext' ),
+					'pollPickDate'              => __( 'Pick when voting closes.', 'buddynext' ),
+					/* translators: 1: date and time in site time, e.g. Tue, 8 Dec, 5:00 pm; 2: timezone name, e.g. India Standard Time */
+					'pollVoteUntil'             => __( 'Members can vote until %1$s, site time (%2$s).', 'buddynext' ),
 					'pollEndPast'               => __( 'Pick a poll end time in the future.', 'buddynext' ),
 					'pollEndBeforePublish'      => __( 'The poll would end before the post is published. Pick a later end time or an earlier publish time.', 'buddynext' ),
 					'savingDraft'               => __( 'Saving draft…', 'buddynext' ),
@@ -1388,6 +1427,7 @@ class AssetService {
 					'viewMoreCommentsCount'     => __( 'View more comments (%d)', 'buddynext' ),
 					'loadingComments'           => __( 'Loading…', 'buddynext' ),
 					'oneVote'                   => __( '1 vote', 'buddynext' ),
+					'pollFirstVote'             => __( 'Be the first to vote', 'buddynext' ),
 					/* translators: 1: poll option text, 2: percentage of votes. */
 					'pollOptionYourVote'        => __( '%1$s: %2$d%%, your vote', 'buddynext' ),
 					/* translators: %d: number of votes. */
@@ -1542,7 +1582,6 @@ class AssetService {
 					/* translators: %d: number of members. */
 					'membersCount'                    => __( '%d members', 'buddynext' ),
 					'paywallMembersOnly'              => __( 'This space is available to members only.', 'buddynext' ),
-					'paywallBecomeMember'             => __( 'Become a Member', 'buddynext' ),
 					'paywallNotConfigured'            => __( 'Membership purchase is not configured yet. Please check back soon.', 'buddynext' ),
 					'couldNotJoin'                    => __( 'Could not join this space.', 'buddynext' ),
 					// Invite-link panel (space settings).
@@ -1584,7 +1623,7 @@ class AssetService {
 					'requestDeclined'                 => __( 'Request declined.', 'buddynext' ),
 					'couldNotApproveRequest'          => __( 'Could not approve the request.', 'buddynext' ),
 					'couldNotDeclineRequest'          => __( 'Could not decline the request.', 'buddynext' ),
-					'post'                            => __( 'Post', 'buddynext' ),
+					'post'                            => _x( 'Post', 'verb: publish button', 'buddynext' ),
 					'cancel'                          => __( 'Cancel', 'buddynext' ),
 					'posting'                         => __( 'Posting…', 'buddynext' ),
 					// Cover-reposition modal (media/cover-reposition.js). The modal
@@ -1751,6 +1790,10 @@ class AssetService {
 					'attachment'                => __( 'Attachment', 'buddynext' ),
 					'attachmentGone'            => __( 'This attachment is no longer available.', 'buddynext' ),
 					'playVideo'                 => __( 'Play video', 'buddynext' ),
+					'playAudio'                 => __( 'Play audio', 'buddynext' ),
+					'pauseAudio'                => __( 'Pause', 'buddynext' ),
+					'seek'                      => __( 'Seek', 'buddynext' ),
+					'cannotPlay'                => __( 'Can\'t play this', 'buddynext' ),
 					// DM attachment upload failed (too large, disallowed type, quota).
 					// Fallback only — the server's own reason is preferred when present.
 					'attachmentUploadFailed'    => __( 'Could not attach that file. Try a different one.', 'buddynext' ),
@@ -1770,7 +1813,7 @@ class AssetService {
 					'thisMember'                => __( 'this member', 'buddynext' ),
 					/* translators: %s: member display name. */
 					'blockTitle'                => __( 'Block %s?', 'buddynext' ),
-					'blockBody'                 => __( 'They will not be able to message you, and you will not see each other across the community. You can unblock them later from their profile.', 'buddynext' ),
+					'blockBody'                 => __( 'You will not see each other’s posts, comments, reactions or profile, and they cannot message, invite or notify you. You can unblock them later from their profile.', 'buddynext' ),
 					'blockConfirm'              => __( 'Block', 'buddynext' ),
 					/* translators: %s: member display name. */
 					'blockSuccess'              => __( '%s blocked', 'buddynext' ),
@@ -2133,6 +2176,32 @@ class AssetService {
 					'suspendNeedNote'       => __( 'Add a note to explain the reason when you choose Other.', 'buddynext' ),
 					'userSuspended'         => __( 'Member suspended.', 'buddynext' ),
 					'suspendUserFailed'     => __( 'Could not suspend the member.', 'buddynext' ),
+					/* translators: %s: member display name. */
+					'unsuspendTitleNamed'   => __( 'Lift %s\'s suspension?', 'buddynext' ),
+					'unsuspendTitle'        => __( 'Lift this suspension?', 'buddynext' ),
+					'unsuspendBody'         => __( 'They can post and take part again straight away. This is recorded in the moderation log.', 'buddynext' ),
+					'unsuspendLabel'        => __( 'Unsuspend', 'buddynext' ),
+					'userUnsuspended'       => __( 'Suspension lifted.', 'buddynext' ),
+					'alreadyUnsuspended'    => __( 'This suspension was already lifted.', 'buddynext' ),
+					'unsuspendFailed'       => __( 'Could not lift the suspension. Try again.', 'buddynext' ),
+					'spacesLoadFailed'      => __( 'Could not load this member\'s Spaces. Try again.', 'buddynext' ),
+					'noSpacesToBan'         => __( 'This member is no longer in a Space you can ban them from.', 'buddynext' ),
+					/* translators: %s: member display name. */
+					'banFromSpaceTitle'     => __( 'Ban %s from a Space?', 'buddynext' ),
+					'banFromSpaceBody'      => __( 'They leave the Space and cannot rejoin until the ban is lifted. This is recorded in the moderation log.', 'buddynext' ),
+					'banLabel'              => __( 'Ban', 'buddynext' ),
+					'spaceFieldLabel'       => __( 'Space', 'buddynext' ),
+					'banReasonLabel'        => __( 'Reason (optional)', 'buddynext' ),
+					'spaceBanned'           => __( 'Banned from the Space.', 'buddynext' ),
+					'spaceBanFailed'        => __( 'Could not ban the member. Try again.', 'buddynext' ),
+					'noSpaceBans'           => __( 'This member has no Space bans now.', 'buddynext' ),
+					/* translators: %s: member display name. */
+					'unbanFromSpaceTitle'   => __( 'Lift a Space ban for %s?', 'buddynext' ),
+					'unbanFromSpaceBody'    => __( 'They can ask to join that Space again. This is recorded in the moderation log.', 'buddynext' ),
+					'unbanLabel'            => __( 'Lift ban', 'buddynext' ),
+					'spaceUnbanned'         => __( 'Space ban lifted.', 'buddynext' ),
+					'alreadyUnbanned'       => __( 'That ban was already lifted.', 'buddynext' ),
+					'spaceUnbanFailed'      => __( 'Could not lift the ban. Try again.', 'buddynext' ),
 					'appealTooShort'        => __( 'Describe why you are appealing (at least 10 characters).', 'buddynext' ),
 					'appealSubmitted'       => __( 'Your appeal has been submitted.', 'buddynext' ),
 					'appealSubmitFailed'    => __( 'Could not submit your appeal. Try again.', 'buddynext' ),

@@ -137,6 +137,26 @@ class SpaceSuccessionTest extends \WP_UnitTestCase {
 	}
 
 	/**
+	 * The admin fallback skips the outgoing owner, even when they are the lowest-id admin
+	 * (card 10570367781: the one-admin query returned the outgoing owner, then rejected it).
+	 *
+	 * @return void
+	 */
+	public function test_admin_fallback_excludes_the_outgoing_admin(): void {
+		global $wpdb;
+		$outgoing = (int) self::factory()->user->create( array( 'role' => 'administrator' ) );
+		$other    = (int) self::factory()->user->create( array( 'role' => 'administrator' ) );
+		// Make the outgoing owner the lowest-id administrator, whatever the test site holds.
+		foreach ( get_users( array( 'role' => 'administrator', 'fields' => 'ID', 'exclude' => array( $outgoing, $other ) ) ) as $uid ) {
+			( new \WP_User( (int) $uid ) )->set_role( 'subscriber' );
+		}
+		$this->assertSame( array( $outgoing, $other ), array_map( 'intval', get_users( array( 'role' => 'administrator', 'orderby' => 'ID', 'order' => 'ASC', 'fields' => 'ID' ) ) ) );
+		$wpdb->update( $wpdb->prefix . 'bn_spaces', array( 'owner_id' => $outgoing ), array( 'id' => $this->space_id ) );
+
+		$this->assertSame( $other, ( new SpaceSuccession() )->find_heir( $this->space_id, $outgoing ) );
+	}
+
+	/**
 	 * Banned members are never eligible.
 	 *
 	 * @return void

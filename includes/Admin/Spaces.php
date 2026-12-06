@@ -219,6 +219,9 @@ class Spaces extends AdminPageBase {
 		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- read-only list filter.
 		$bn_orderby = sanitize_key( wp_unslash( $_GET['orderby'] ?? 'created_at' ) );
 		// phpcs:enable WordPress.Security.NonceVerification.Recommended
+		// Every link and form on the list carries a non-default sort, so paging,
+		// searching or switching type never drops the owner back to "Newest".
+		$bn_sort_keep = 'created_at' !== $bn_orderby ? $bn_orderby : '';
 
 		$data   = $this->list_spaces(
 			array(
@@ -426,6 +429,9 @@ class Spaces extends AdminPageBase {
 					<?php if ( '' !== $type ) : ?>
 						<input type="hidden" name="type" value="<?php echo esc_attr( $type ); ?>">
 					<?php endif; ?>
+					<?php if ( '' !== $bn_sort_keep ) : ?>
+						<input type="hidden" name="orderby" value="<?php echo esc_attr( $bn_sort_keep ); ?>">
+					<?php endif; ?>
 					<label class="screen-reader-text" for="bn-spaces-search">
 						<?php esc_html_e( 'Search spaces', 'buddynext' ); ?>
 					</label>
@@ -439,7 +445,18 @@ class Spaces extends AdminPageBase {
 			</div>
 			<div class="bn-ss-body">
 				<div class="bn-segment" role="group" aria-label="<?php esc_attr_e( 'Filter spaces by visibility', 'buddynext' ); ?>">
-					<a href="<?php echo esc_url( add_query_arg( 's', $search, $base_url ) ); ?>"
+					<?php
+					$bn_all_url = add_query_arg(
+						array_filter(
+							array(
+								's'       => $search,
+								'orderby' => $bn_sort_keep,
+							)
+						),
+						$base_url
+					);
+					?>
+					<a href="<?php echo esc_url( $bn_all_url ); ?>"
 						class="bn-segment__item<?php echo '' === $type ? ' is-active' : ''; ?>"
 						aria-selected="<?php echo '' === $type ? 'true' : 'false'; ?>">
 						<?php esc_html_e( 'All', 'buddynext' ); ?>
@@ -454,8 +471,9 @@ class Spaces extends AdminPageBase {
 					foreach ( $type_labels as $t_slug => $t_label ) :
 						$tab_url = add_query_arg(
 							array(
-								'type' => $t_slug,
-								's'    => $search,
+								'type'    => $t_slug,
+								's'       => $search,
+								'orderby' => '' !== $bn_sort_keep ? $bn_sort_keep : false,
 							),
 							$base_url
 						);
@@ -470,8 +488,9 @@ class Spaces extends AdminPageBase {
 						<?php
 						$bn_featured_url = add_query_arg(
 							array(
-								'type' => 'featured',
-								's'    => $search,
+								'type'    => 'featured',
+								's'       => $search,
+								'orderby' => '' !== $bn_sort_keep ? $bn_sort_keep : false,
 							),
 							$base_url
 						);
@@ -486,9 +505,11 @@ class Spaces extends AdminPageBase {
 				<?php
 				// Sort sits beside the type filter so it still works where the Last activity and
 				// Created column headings are hidden to fit the card (see .bn-col-secondary).
-				$bn_sort_args = array(
-					's'    => $search,
-					'type' => $type,
+				$bn_sort_args = array_filter(
+					array(
+						's'    => $search,
+						'type' => $type,
+					)
 				);
 				?>
 				<div class="bn-segment bn-spaces-sort" role="group" aria-label="<?php esc_attr_e( 'Sort spaces', 'buddynext' ); ?>">
@@ -538,8 +559,8 @@ class Spaces extends AdminPageBase {
 							<th scope="col"><?php esc_html_e( 'Type', 'buddynext' ); ?></th>
 							<th scope="col"><?php esc_html_e( 'Members', 'buddynext' ); ?></th>
 							<th scope="col"><?php esc_html_e( 'Join requests', 'buddynext' ); ?></th>
-							<th scope="col" class="bn-col-secondary"><a href="<?php echo esc_url( add_query_arg( 'orderby', 'last_active_at' ) ); ?>" class="bn-th-sort<?php echo 'last_active_at' === $bn_orderby ? ' is-active' : ''; ?>"><?php esc_html_e( 'Last activity', 'buddynext' ); ?></a></th>
-							<th scope="col" class="bn-col-secondary"><a href="<?php echo esc_url( remove_query_arg( 'orderby' ) ); ?>" class="bn-th-sort<?php echo 'created_at' === $bn_orderby ? ' is-active' : ''; ?>"><?php esc_html_e( 'Created', 'buddynext' ); ?></a></th>
+							<th scope="col" class="bn-col-secondary"><a href="<?php echo esc_url( add_query_arg( array_merge( $bn_sort_args, array( 'orderby' => 'last_active_at' ) ), $base_url ) ); ?>" class="bn-th-sort<?php echo 'last_active_at' === $bn_orderby ? ' is-active' : ''; ?>"><?php esc_html_e( 'Last activity', 'buddynext' ); ?></a></th>
+							<th scope="col" class="bn-col-secondary"><a href="<?php echo esc_url( add_query_arg( array_merge( $bn_sort_args, array( 'orderby' => 'created_at' ) ), $base_url ) ); ?>" class="bn-th-sort<?php echo 'created_at' === $bn_orderby ? ' is-active' : ''; ?>"><?php esc_html_e( 'Created', 'buddynext' ); ?></a></th>
 							<th scope="col"><?php esc_html_e( 'Actions', 'buddynext' ); ?></th>
 						</tr>
 					</thead>
@@ -626,7 +647,7 @@ class Spaces extends AdminPageBase {
 												<span>
 													<?php
 													/* translators: %s: date the space was created. */
-													echo esc_html( sprintf( __( 'Created %s', 'buddynext' ), wp_strip_all_tags( (string) $created ) ) );
+													echo esc_html( sprintf( __( 'Created %s', 'buddynext' ), (string) $created ) );
 													?>
 												</span>
 											</span>
@@ -754,13 +775,14 @@ class Spaces extends AdminPageBase {
 				(int) $pages,
 				(int) $total,
 				self::DEFAULT_PER_PAGE,
-				static function ( int $p ) use ( $search, $type, $base_url ): string {
+				static function ( int $p ) use ( $search, $type, $bn_sort_keep, $base_url ): string {
 					return add_query_arg(
 						array_filter(
 							array(
-								'paged' => $p > 1 ? $p : false,
-								's'     => '' !== $search ? $search : false,
-								'type'  => '' !== $type ? $type : false,
+								'paged'   => $p > 1 ? $p : false,
+								's'       => '' !== $search ? $search : false,
+								'type'    => '' !== $type ? $type : false,
+								'orderby' => '' !== $bn_sort_keep ? $bn_sort_keep : false,
 							)
 						),
 						$base_url
@@ -1154,6 +1176,11 @@ class Spaces extends AdminPageBase {
 		if ( ! in_array( $orderby, $allowed_columns, true ) ) {
 			$orderby = 'created_at';
 		}
+		// Tied sort values (same activity time, never active, same second) page by
+		// id in the same direction, so a row is never repeated or skipped across
+		// pages. InnoDB secondary keys end in the primary key, so admin_recent,
+		// admin_active and (type-filtered Newest) admin_type still serve the full ORDER BY.
+		$order_sql = 'id' === $orderby ? "id {$order}" : "{$orderby} {$order}, id {$order}";
 
 		$allowed_types = array( 'open', 'private', 'secret' );
 
@@ -1194,7 +1221,7 @@ class Spaces extends AdminPageBase {
 			);
 			$rows  = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 				$wpdb->prepare( // phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber
-					"SELECT * FROM {$table} {$where} ORDER BY {$orderby} {$order} LIMIT %d OFFSET %d", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+					"SELECT * FROM {$table} {$where} ORDER BY {$order_sql} LIMIT %d OFFSET %d", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 					array_merge( $params, array( $per_page, $offset ) )
 				)
 			);
@@ -1204,7 +1231,7 @@ class Spaces extends AdminPageBase {
 			);
 			$rows  = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 				$wpdb->prepare(
-					"SELECT * FROM {$table} ORDER BY {$orderby} {$order} LIMIT %d OFFSET %d", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+					"SELECT * FROM {$table} ORDER BY {$order_sql} LIMIT %d OFFSET %d", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 					$per_page,
 					$offset
 				)
@@ -1238,10 +1265,11 @@ class Spaces extends AdminPageBase {
 			foreach ( $spaces as $bn_idx => $bn_row ) {
 				$spaces[ $bn_idx ]['is_deleting'] = \BuddyNext\Spaces\SpaceService::is_deleting( (int) $bn_row['id'] );
 			}
-			$ids_in = implode( ',', array_map( 'absint', $page_ids ) );
+			$page_ids = array_map( 'absint', $page_ids );
+			$ids_in   = implode( ',', array_fill( 0, count( $page_ids ), '%d' ) );
 
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared
-			$pending_rows = $wpdb->get_results( "SELECT space_id, COUNT(*) AS cnt FROM {$wpdb->prefix}bn_space_members WHERE status = 'pending' AND space_id IN ({$ids_in}) GROUP BY space_id" );
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- counted %d list, every id bound.
+			$pending_rows = $wpdb->get_results( $wpdb->prepare( "SELECT space_id, COUNT(*) AS cnt FROM {$wpdb->prefix}bn_space_members WHERE status = 'pending' AND space_id IN ({$ids_in}) GROUP BY space_id", $page_ids ) );
 			$pending_map  = array();
 			foreach ( (array) $pending_rows as $pr ) {
 				$pending_map[ (int) $pr->space_id ] = (int) $pr->cnt;
@@ -1250,9 +1278,10 @@ class Spaces extends AdminPageBase {
 			$parent_ids   = array_values( array_unique( array_filter( array_map( static fn( array $s ): int => $s['parent_id'], $spaces ) ) ) );
 			$parent_names = array();
 			if ( $parent_ids ) {
-				$pids_in = implode( ',', array_map( 'absint', $parent_ids ) );
-				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared
-				$prows = $wpdb->get_results( "SELECT id, name FROM {$wpdb->prefix}bn_spaces WHERE id IN ({$pids_in})" );
+				$parent_ids = array_map( 'absint', $parent_ids );
+				$pids_in    = implode( ',', array_fill( 0, count( $parent_ids ), '%d' ) );
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- counted %d list, every id bound.
+				$prows = $wpdb->get_results( $wpdb->prepare( "SELECT id, name FROM {$wpdb->prefix}bn_spaces WHERE id IN ({$pids_in})", $parent_ids ) );
 				foreach ( (array) $prows as $p ) {
 					$parent_names[ (int) $p->id ] = (string) $p->name;
 				}

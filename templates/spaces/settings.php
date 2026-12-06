@@ -1089,7 +1089,7 @@ foreach ( $builtin_tabs as $bn_t ) {
 		role="region"
 		aria-label="<?php esc_attr_e( 'Save changes', 'buddynext' ); ?>"
 		data-bn-space-settings-savebar
-		data-wp-bind--hidden="state.savebarHidden"
+		data-wp-bind--hidden="!state.savebarHasForm"
 		hidden
 	>
 		<div class="bn-space-settings__savebar-inner">
@@ -1104,7 +1104,7 @@ foreach ( $builtin_tabs as $bn_t ) {
 			<div
 				class="bn-space-settings__savebar-status bn-space-settings__savebar-status--saving"
 				data-bn-savebar-state="saving"
-				data-wp-bind--hidden="state.savebarSavingHidden"
+				data-wp-bind--hidden="!state.savebarSaving"
 				hidden
 			>
 				<span class="bn-space-settings__savebar-spinner" aria-hidden="true"></span>
@@ -1113,7 +1113,7 @@ foreach ( $builtin_tabs as $bn_t ) {
 			<div
 				class="bn-space-settings__savebar-status bn-space-settings__savebar-status--saved"
 				data-bn-savebar-state="saved"
-				data-wp-bind--hidden="state.savebarSavedHidden"
+				data-wp-bind--hidden="!state.savebarSaved"
 				hidden
 			>
 				<?php buddynext_icon( 'check' ); ?>

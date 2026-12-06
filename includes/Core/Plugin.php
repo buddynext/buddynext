@@ -239,6 +239,10 @@ class Plugin {
 			// a deleted user); succession only guards deletions from now on.
 			\WP_CLI::add_command( 'buddynext repair-space-owners', \BuddyNext\Spaces\SpaceOwnerRepairCommand::class );
 
+			// Search drops a row whose content is gone as it meets it; this cleans the
+			// whole index at once after a bulk delete that skipped the owner's hooks.
+			\WP_CLI::add_command( 'buddynext repair-search-index', \BuddyNext\Search\SearchIndexRepairCommand::class );
+
 			// Discussions provisioned before visibility was derived from the
 			// space type were created world-readable whatever the space was.
 			// A one-off sweep, not an activation migration: it changes who can
@@ -467,6 +471,13 @@ class Plugin {
 		// differs (a dot becomes a hyphen) - see Handle::authenticate().
 		add_filter( 'authenticate', array( \BuddyNext\Profile\Handle::class, 'authenticate' ), 25, 3 );
 
+		// An email username never becomes the public @handle - see Handle::on_user_register().
+		add_action( 'user_register', array( \BuddyNext\Profile\Handle::class, 'on_user_register' ), 0 );
+		// ...and no later save makes an email address the public name.
+		add_filter( 'wp_pre_insert_user_data', array( \BuddyNext\Profile\Handle::class, 'keep_email_out_of_name' ), 10, 4 );
+		// A save that changes a member's name or handle refreshes their search index entry.
+		add_action( 'profile_update', array( \BuddyNext\Profile\Handle::class, 'reindex_on_identity_change' ), 10, 2 );
+
 		// Approval-mode gate: block sign-in for accounts awaiting administrator
 		// approval (set during registration when buddynext_reg_mode = 'approval').
 		// Binds to the password chain AND to application passwords, which reach
@@ -536,6 +547,9 @@ class Plugin {
 
 		// Bust per-viewer space-suggestion caches on membership / follow changes.
 		( new \BuddyNext\Spaces\SpaceSuggestionListener() )->register();
+
+		// Space rosters follow the read rule: a shadow ban, suspension or block retires them.
+		( new \BuddyNext\SocialGraph\ReadRuleListener() )->register();
 
 		// Shareable invite links: inspect ?invite= before the onboarding gate
 		// (template_redirect:5) and the space visibility gate (dispatch:10), so a

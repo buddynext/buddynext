@@ -85,16 +85,34 @@ class EmptyPostRejectedTest extends \WP_UnitTestCase {
 	}
 
 	/**
-	 * Neither are bare tags - the check strips markup before judging, so an
-	 * editor that submits "<p></p>" cannot smuggle a blank post through.
+	 * Neither is text of only control characters: the member's own cleaner removes
+	 * them before the empty check. Typed markup such as "<p></p>" is words, kept as typed.
 	 *
 	 * @return void
 	 */
 	public function test_markup_with_no_text_is_rejected(): void {
-		$result = $this->posts->create( $this->author, array( 'content' => '<p></p><br />' ) );
+		// Text is plain: markup typed by a member is words, so only whitespace and control characters count as nothing.
+		$result = $this->posts->create( $this->author, array( 'content' => " \x00\n\t " ) );
 
 		$this->assertWPError( $result );
 		$this->assertSame( 'empty_post', $result->get_error_code() );
+	}
+
+	/**
+	 * No-break and zero-width spaces look like nothing, so a post or comment of only those is empty too;
+	 * typed text such as "&nbsp;" or "<p></p>" is words and shows as typed.
+	 *
+	 * @return void
+	 */
+	public function test_invisible_spaces_only_are_rejected_and_typed_entities_are_words(): void {
+		foreach ( array( "\u{00A0}\u{00A0}", "\u{200B}\u{FEFF}", " \u{00A0}\n\u{200D} " ) as $blank ) {
+			$result = $this->posts->create( $this->author, array( 'content' => $blank ) );
+			$this->assertWPError( $result );
+			$this->assertSame( 'empty_post', $result->get_error_code() );
+		}
+		$this->assertSame( "a\u{00A0}b", buddynext_clean_member_text( "\u{200B} a\u{00A0}b \u{00A0}" ), 'only the ends are trimmed' );
+		$this->assertIsInt( $this->posts->create( $this->author, array( 'content' => '&nbsp;' ) ) );
+		$this->assertIsInt( $this->posts->create( $this->author, array( 'content' => '<p></p>' ) ) );
 	}
 
 	/**

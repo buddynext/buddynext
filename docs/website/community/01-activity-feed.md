@@ -64,10 +64,10 @@ The feed works out of the box. Two owner settings shape its behavior, and a few 
 | Setting | What it does | Default |
 |---------|--------------|---------|
 | Public explore feed | Whether the Explore feed is visible to the public, including logged-out visitors. Turn this off to keep all activity behind sign-in. Found under **BuddyNext > Settings > General > Discovery**. | On |
-| Default post visibility | The audience a new post gets when the member does not pick one. See Post Privacy and Visibility for the available levels. Found under **BuddyNext > Engagement > Social > Activity Feed**. | Public |
-| Polls | Whether members can create poll posts in the feed. This is a feature toggle under **BuddyNext > Platform > Features**, not a feed setting. | On |
-| Re-shares | Whether the share action appears on posts. Toggled under **BuddyNext > Platform > Features**. | On |
-| Bookmarks | Whether the bookmark action appears on posts. Toggled under **BuddyNext > Platform > Features**. | On |
+| Default post visibility | The audience a new post gets when the member does not pick one. See Post Privacy and Visibility for the available levels. Found under **BuddyNext > Community > Social > Activity Feed**. | Public |
+| Polls | Whether members can create poll posts in the feed. This is a feature toggle under **BuddyNext > Settings > Features**, not a feed setting. | On |
+| Re-shares | Whether the share action appears on posts. Toggled under **BuddyNext > Settings > Features**. | On |
+| Bookmarks | Whether the bookmark action appears on posts. Toggled under **BuddyNext > Settings > Features**. | On |
 
 > **Tip:** If you run a members-only community, turn off the public Explore feed. Members still get their full Home feed after signing in; only the logged-out public view goes away.
 
@@ -83,13 +83,17 @@ The feed is available as an editor block, so you can place it on any page or bui
 - **The new-posts pill shows working posts.** Clicking **N new posts** loads the posts from the server, so Like, Comment and Bookmark work on them straight away.
 - **Post action labels.** The reaction button reads **Like** until you react, then shows your reaction (for example **Love**) with its icon. The save button reads **Bookmark**.
 - **A card whose partner plugin is gone stays harmless.** If the plugin that created a feed card (for example a listing, event or course) is removed, the card keeps its title and a neutral line with no dead link, and its automatic sentence cannot be edited.
-- **Moderation is respected everywhere.** Posts from suspended or shadow-banned authors are hidden from the feed, Explore, and permalinks for everyone except the author and moderators, so moderators can still review them.
+- **Moderation is respected everywhere.** Posts from hidden authors (a suspension that hides their posts, or a shadow ban) are hidden from the feed, Explore, and permalinks for everyone except the author and staff (community moderators and site administrators), so staff can still review them. A plain suspension hides nothing.
 
 ## Free vs Pro
 
 Free includes the complete feed: Home with all four filter tabs, the public Explore view, single-post permalinks, the "N new posts" pill, infinite scroll, and the announcement banner.
 
 Pro adds AI relevance ranking to the For you tab. In Free, For you is ordered chronologically with a connections-first weighting; in Pro it is re-ranked so the posts most likely to matter to each member rise to the top. Everything else in this page is the same in both editions.
+
+## What changed in 1.3.1
+
+- **New posts appear in place.** After you post or repost, your new card arrives at the top of the feed without a page reload, so you keep your place. **Load more** swaps in a page that was fetched ahead of time, so the click feels instant.
 
 ## Related
 

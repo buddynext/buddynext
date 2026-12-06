@@ -3,7 +3,7 @@
  *
  * Split out of feed/store.js: the buddynext/share-modal store powers the Share
  * button wherever a post or profile is shareable — the activity feed, in-space
- * feeds, single posts, and member profiles. Its shared helpers (t, prependFeedCard)
+ * feeds, single posts, and member profiles. Its shared helpers (t, bnShowPosted)
  * come from ./shared.js, the same instances the feed store uses; getContext and
  * restFetch are the standard imports. Loaded as a relative import from
  * feed/store.js so it registers exactly where @buddynext/feed is enqueued.
@@ -13,7 +13,7 @@
 
 import { store, getContext } from '@wordpress/interactivity';
 import { restError, restFetch } from '@buddynext/rest-client';
-import { t, prependFeedCard } from '@buddynext/feed-shared';
+import { t, bnShowPosted } from '@buddynext/feed-shared';
 
 // Focus-trap, Escape-to-close and focus-return are handled for EVERY modal by
 // the shared shell/modal-a11y controller (it watches .bn-modal-backdrop), so
@@ -32,6 +32,7 @@ store( 'buddynext/share-modal', {
 		get error() {
 			try { return getContext().error || ''; } catch ( _e ) { return ''; }
 		},
+		/** @deprecated 1.3.1, removal planned 1.5.0. Bind hidden to !state.error. */
 		get hasNoError() {
 			try { return ! ( getContext().error || '' ); } catch ( _e ) { return true; }
 		},
@@ -41,9 +42,22 @@ store( 'buddynext/share-modal', {
 		get excerpt() {
 			try { return getContext().excerpt || ''; } catch ( _e ) { return ''; }
 		},
+		/** @deprecated 1.3.1, removal planned 1.5.0. Bind hidden to !state.canNativeShare. */
 		get cannotNativeShare() {
 			return ! ( typeof navigator !== 'undefined' && navigator.share );
 		},
+		// Show-getters for the hidden binds (negated once in share-modal.php) so a
+		// missing store keeps the server's hidden attribute.
+		get canNativeShare() {
+			return typeof navigator !== 'undefined' && !! navigator.share;
+		},
+		get hasPreview() {
+			try {
+				const ctx = getContext();
+				return !! ( ctx.author || ctx.excerpt );
+			} catch ( _e ) { return false; }
+		},
+		/** @deprecated 1.3.1, removal planned 1.5.0. Bind hidden to !state.hasPreview. */
 		get hasNoPreview() {
 			try {
 				const ctx = getContext();
@@ -112,16 +126,11 @@ store( 'buddynext/share-modal', {
 					body:    { content: ( ctx.note || '' ).trim() },
 				} );
 				if ( res.ok ) {
-					if ( window.bnToast ) { window.bnToast( t( 'reposted', 'Reposted' ), 'success' ); }
 					ctx.open = false;
 					ctx.busy = false;
 					ctx.note = '';
-					// Prepend the server-rendered repost card in place (no reload),
-					// mirroring the composer. Fall back to a reload only when no card
-					// html came back or there's no feed list on this page.
-					if ( ! prependFeedCard( res.data && res.data.html ) ) {
-						setTimeout( function () { window.location.reload(); }, 500 );
-					}
+					// The repost goes on top of the feed, as a new post does (shared.js bnShowPosted).
+					bnShowPosted( res.data && res.data.post_id, t( 'reposted', 'Reposted' ), { tone: 'success' } );
 					return;
 				}
 				// Show the server's specific reason (e.g. "You have already shared

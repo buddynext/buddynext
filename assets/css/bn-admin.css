@@ -279,7 +279,7 @@
 .bn-notice__dismiss:hover,
 .bn-notice__dismiss:focus-visible {
 	color: var(--bn-a-text-1);
-	background: color-mix(in oklch, var(--bn-a-text-1) 8%, transparent);
+	background: color-mix(in oklab, var(--bn-a-text-1) 8%, transparent);
 }
 
 .bn-notice__dismiss:focus-visible {
@@ -1273,7 +1273,7 @@ select.bn-text-input {
 	cursor: pointer;
 }
 .bn-int-pill:hover { border-color: var(--bn-a-brand); }
-.bn-int-pill.is-active { background: var(--bn-a-brand); border-color: var(--bn-a-brand); color: #fff; }
+.bn-int-pill.is-active { background: var(--bn-a-brand); border-color: var(--bn-a-brand); color: var(--bn-on-fill-static); }
 .bn-int-pill:focus-visible, .bn-int-chev:focus-visible { outline: 2px solid var(--bn-a-brand); outline-offset: 2px; }
 
 .bn-int-group {
@@ -1310,7 +1310,7 @@ select.bn-text-input {
 	block-size: 40px;
 	border-radius: var(--bn-a-r-lg);
 	background: var(--bn-a-brand);
-	color: #fff;
+	color: var(--bn-on-fill-static);
 	font-weight: var(--bn-a-fw-bold);
 	font-size: var(--bn-a-text-base);
 }
@@ -2480,7 +2480,7 @@ table.bn-table tr:hover td {
 .bn-btn-primary:hover,
 .bn-btn-primary:focus,
 .bn-btn-primary:active {
-	background: color-mix(in oklch, var(--bn-a-brand) 82%, black);
+	background: color-mix(in oklab, var(--bn-a-brand) 82%, black);
 	color: var(--bn-accent-fg);
 }
 
@@ -3521,7 +3521,7 @@ td .bn-btn[data-variant="danger"]:focus-visible {
 }
 .bn-reaction-palette__item:has(input:checked) {
 	border-color: var(--bn-accent);
-	background: color-mix(in oklch, var(--bn-accent) 8%, var(--bn-a-bg));
+	background: color-mix(in oklab, var(--bn-accent) 8%, var(--bn-a-bg));
 }
 .bn-reaction-palette__emoji {
 	width: 20px;
@@ -3570,7 +3570,7 @@ td .bn-btn[data-variant="danger"]:focus-visible {
 .bn-cr-emoji-tile:has(input:checked) {
 	border-color: var(--bn-accent);
 	box-shadow: 0 0 0 1px var(--bn-accent);
-	background: color-mix(in oklch, var(--bn-accent) 8%, var(--bn-a-bg));
+	background: color-mix(in oklab, var(--bn-accent) 8%, var(--bn-a-bg));
 }
 .bn-cr-emoji-tile__img { width: 28px; height: 28px; }
 .bn-cr-emoji-tile__name {
@@ -5151,30 +5151,19 @@ code.bn-ep-code {
    in to its mobile markup, so these keep their columns, and the card scrolls sideways instead of hiding the Actions
    column behind its rounded corners. */
 @media (max-width: 782px) {
-	/* On a phone the long first column is narrower and the row buttons wrap, so the table fits the card (it scrolls only
-	   when a row still cannot fit). */
+	/* The table fills the card and wraps its text between words; a column never gets narrower than its longest word
+	   (table-layout:auto), so a row that still cannot fit makes the card scroll sideways. A fixed layout with a guessed
+	   min-width split the card evenly instead and cut words mid-letter ("Automati c suspensi on" on Suspensions). */
 	.bn-admin-hub__content .bn-settings-section .bn-ss-body > table.widefat.widefat.widefat {
 		display: table;
-		table-layout: fixed;
+		table-layout: auto;
 		width: 100%;
-		/* Narrower than this the columns hold a word or two each and break mid-word; the card scrolls sideways instead. */
-		min-width: 34rem;
-	}
-	.bn-admin-hub__content .bn-settings-section .bn-ss-body > table.widefat.widefat.widefat:has(th:nth-child(6)) {
-		min-width: 46rem;
 	}
 	.bn-admin-hub__content .bn-settings-section .bn-ss-body > table.widefat.widefat.widefat th,
 	.bn-admin-hub__content .bn-settings-section .bn-ss-body > table.widefat.widefat.widefat td {
 		min-width: 0;
 		overflow-wrap: break-word;
 		padding-inline: var(--bn-a-s2, 8px);
-	}
-	/* Column widths by role: the text columns keep enough room for a whole word, the last column holds the buttons. */
-	.bn-admin-hub__content .bn-settings-section .bn-ss-body > table.widefat.widefat.widefat th:first-child {
-		width: 24%;
-	}
-	.bn-admin-hub__content .bn-settings-section .bn-ss-body > table.widefat.widefat.widefat th:last-child {
-		width: 28%;
 	}
 	.bn-admin-hub__content .bn-settings-section .bn-ss-body > table.widefat.widefat.widefat td:last-child .bn-row-actions {
 		flex-wrap: wrap;

@@ -203,7 +203,6 @@ class PluginIsolationFloorTest extends \WP_UnitTestCase {
 	 */
 	private function mu_plugin_source(): string {
 		$method = new \ReflectionMethod( Installer::class, 'mu_plugin_content' );
-		$method->setAccessible( true );
 
 		return (string) $method->invoke( null );
 	}

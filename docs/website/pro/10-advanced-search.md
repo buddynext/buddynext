@@ -58,7 +58,7 @@ If a data source is empty - no plans, no labels - that filter's dropdown simply 
 
 ## Good to know
 
-- Results respect visibility and safety rules: searches return public members, exclude anyone the searcher has blocked, and exclude suspended or shadow-banned members. The space filter only offers spaces the searcher already belongs to, so it never reveals private membership lists.
+- Results respect visibility and safety rules: searches return public members, exclude anyone the searcher has blocked or who has blocked them, and exclude hidden members (a suspension that hides their posts, or a shadow ban). A plainly suspended member is still found. The space filter only offers spaces the searcher already belongs to, so it never reveals private membership lists.
 - Filters are checked before they run - the plan, label, and space must be real ones, the join date must be a valid date (year-month-day), and active-within is capped at 365 days (a larger number is treated as 365; zero or less is ignored). A malformed filter is simply ignored rather than applied.
 - The filters refine the active member search. They run when a search term is present, not on the empty-query directory list. See Search for how the base directory browse differs from a search.
 - The plan, space, and label dropdowns appear only when there is data to populate them. On a fresh site with no plans or labels yet, members see the join-date and active-within filters and a short hint that plan, space and label filters appear when BuddyNext Pro is active.

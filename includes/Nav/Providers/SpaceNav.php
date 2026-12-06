@@ -398,21 +398,18 @@ final class SpaceNav {
 			return;
 		}
 
-		// Content-gated for this viewer. Mirror spaces/home.php: the plan name is
-		// only asked for when the viewer IS a member still gated by a plan (Pro
-		// answers the filter; Free returns '' and the card shows the generic line).
+		// Content-gated for this viewer. The partial asks Pro for the plan name; this entry has no hero, so
+		// an open plan-gated Space keeps its own card here (naming the plan), not the private-space copy.
 		$role       = $viewer_id > 0 ? ( new SpaceMemberService() )->get_role( $space_id, $viewer_id ) : null;
-		$gate_plan  = null !== $role
-			? (string) apply_filters( 'buddynext_space_gate_plan_name', '', $space_row, $viewer_id )
-			: '';
 		$is_invited = $viewer_id > 0 && 'invited' === (string) ( new SpaceMemberService() )->get_status( $space_id, $viewer_id );
 
 		buddynext_get_template(
 			'partials/space-content-gate.php',
 			array(
-				'gate_is_plan' => '' !== $gate_plan,
-				'gate_plan'    => $gate_plan,
-				'is_invited'   => $is_invited,
+				'gate_space'     => $space_row,
+				'gate_is_member' => null !== $role,
+				'is_invited'     => $is_invited,
+				'space_id'       => $space_id,
 			)
 		);
 	}

@@ -76,4 +76,71 @@ class JetonomyBannedWordsTest extends WP_UnitTestCase {
 		delete_option( 'buddynext_blocked_domains' );
 		$this->assertWPError( $result );
 	}
+
+	/**
+	 * A forum linked to a Space whose own list bans a word, and a forum linked to another Space,
+	 * each with one topic and one reply in Jetonomy's tables (shadowed here; Jetonomy is not loaded).
+	 *
+	 * @return array{0:int,1:int} Topic ids: one in the listed Space's forum, one in the other forum.
+	 */
+	private function space_forums(): array {
+		global $wpdb;
+		if ( ! class_exists( '\\Jetonomy\\Models\\Post' ) ) {
+			// phpcs:ignore Squiz.PHP.Eval.Discouraged -- test-only stand-in: the bridge only checks that the partner class exists.
+			eval( 'namespace Jetonomy\\Models; class Post {}' );
+		}
+		\BuddyNext\Core\Installer::run();
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$wpdb->query( "CREATE TABLE IF NOT EXISTS {$wpdb->prefix}jt_posts ( id BIGINT UNSIGNED NOT NULL, space_id BIGINT UNSIGNED NOT NULL DEFAULT 0, PRIMARY KEY (id) )" );
+		$wpdb->query( "CREATE TABLE IF NOT EXISTS {$wpdb->prefix}jt_replies ( id BIGINT UNSIGNED NOT NULL, post_id BIGINT UNSIGNED NOT NULL DEFAULT 0, PRIMARY KEY (id) )" );
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$owner  = self::factory()->user->create();
+		$topics = array();
+		foreach ( array( 'zzspaceword', '' ) as $i => $list ) {
+			$space = (int) ( new \BuddyNext\Spaces\SpaceService() )->create( $owner, array( 'name' => "Words $i", 'slug' => 'words-' . $i . '-' . wp_rand( 1000, 99999 ), 'type' => 'open' ) );
+			$forum = 770000 + wp_rand( 1, 99999 );
+			update_space_meta( $space, 'jetonomy_forum_id', (string) $forum );
+			if ( '' !== $list ) {
+				update_space_meta( $space, 'banned_words', $list );
+			}
+			$topic = 880000 + wp_rand( 1, 99999 );
+			$wpdb->replace( $wpdb->prefix . 'jt_posts', array( 'id' => $topic, 'space_id' => $forum ) );
+			$wpdb->replace( $wpdb->prefix . 'jt_replies', array( 'id' => $topic + 1, 'post_id' => $topic ) );
+			$topics[] = $topic;
+		}
+		return $topics;
+	}
+
+	public function test_a_spaces_own_banned_word_refuses_a_reply_in_its_forum_only(): void {
+		list( $in_space, $elsewhere ) = $this->space_forums();
+		$bridge = new JetonomyBridge();
+		$author = self::factory()->user->create();
+
+		$this->assertWPError( $bridge->check_new_reply( array( 'content' => 'a zzspaceword here', 'post_id' => $in_space, 'author_id' => $author ) ), 'A reply in the Space\'s forum met the Space list.' );
+		$ok = array( 'content' => 'a zzspaceword here', 'post_id' => $elsewhere, 'author_id' => $author );
+		$this->assertSame( $ok, $bridge->check_new_reply( $ok ), 'Another forum does not inherit the list.' );
+	}
+
+	public function test_a_spaces_own_banned_word_refuses_a_topic_or_reply_edit_in_its_forum_only(): void {
+		list( $in_space, $elsewhere ) = $this->space_forums();
+		$bridge = new JetonomyBridge();
+		wp_set_current_user( self::factory()->user->create() );
+		$routes = array(
+			"/jetonomy/v1/posts/{$in_space}"                 => true,
+			'/jetonomy/v1/replies/' . ( $in_space + 1 )      => true,
+			"/jetonomy/v1/posts/{$elsewhere}"                => false,
+			'/jetonomy/v1/replies/' . ( $elsewhere + 1 )     => false,
+		);
+		foreach ( $routes as $route => $refused ) {
+			$edit = new \WP_REST_Request( 'PATCH', $route );
+			$edit->set_param( 'content', 'edited into zzspaceword' );
+			$result = $bridge->check_forum_edit( null, array(), $edit );
+			if ( $refused ) {
+				$this->assertWPError( $result, $route );
+				$this->assertStringNotContainsString( 'zzspaceword', $result->get_error_message() );
+			} else {
+				$this->assertNull( $result, $route );
+			}
+		}
+	}
 }

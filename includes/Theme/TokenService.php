@@ -304,11 +304,11 @@ class TokenService {
 			// not follow the host palette. --bn-accent-500 references Reign with
 			// a literal fallback so there is no var() cycle with --bn-accent.
 			'--bn-accent-500' => 'var(--reign-accent-color, oklch(58% var(--bn-chroma) var(--bn-hue)))',
-			'--bn-accent-50'  => 'color-mix(in oklch, var(--bn-accent-500) 6%, var(--bn-surface))',
-			'--bn-accent-100' => 'color-mix(in oklch, var(--bn-accent-500) 12%, var(--bn-surface))',
-			'--bn-accent-200' => 'color-mix(in oklch, var(--bn-accent-500) 24%, var(--bn-surface))',
-			'--bn-accent-300' => 'color-mix(in oklch, var(--bn-accent-500) 40%, var(--bn-surface))',
-			'--bn-accent-400' => 'color-mix(in oklch, var(--bn-accent-500) 65%, var(--bn-surface))',
+			'--bn-accent-50'  => 'color-mix(in oklab, var(--bn-accent-500) 6%, var(--bn-surface))',
+			'--bn-accent-100' => 'color-mix(in oklab, var(--bn-accent-500) 12%, var(--bn-surface))',
+			'--bn-accent-200' => 'color-mix(in oklab, var(--bn-accent-500) 24%, var(--bn-surface))',
+			'--bn-accent-300' => 'color-mix(in oklab, var(--bn-accent-500) 40%, var(--bn-surface))',
+			'--bn-accent-400' => 'color-mix(in oklab, var(--bn-accent-500) 65%, var(--bn-surface))',
 			'--bn-accent-600' => 'color-mix(in oklab, var(--bn-accent-500) 85%, var(--bn-ink))',
 			'--bn-accent-800' => 'color-mix(in oklab, var(--bn-accent-500) 68%, var(--bn-ink))',
 			'--bn-accent-900' => 'color-mix(in oklab, var(--bn-accent-500) 52%, var(--bn-ink))',
@@ -351,11 +351,11 @@ class TokenService {
 			'--bn-accent'     => 'var(--color-theme-primary, var(--bn-accent-500))',
 			'--bn-accent-700' => 'var(--button-background-hover-color, oklch(42% calc(var(--bn-chroma) * 0.9) var(--bn-hue)))',
 			'--bn-accent-500' => 'var(--color-theme-primary, oklch(58% var(--bn-chroma) var(--bn-hue)))',
-			'--bn-accent-50'  => 'color-mix(in oklch, var(--bn-accent-500) 6%, var(--bn-surface))',
-			'--bn-accent-100' => 'color-mix(in oklch, var(--bn-accent-500) 12%, var(--bn-surface))',
-			'--bn-accent-200' => 'color-mix(in oklch, var(--bn-accent-500) 24%, var(--bn-surface))',
-			'--bn-accent-300' => 'color-mix(in oklch, var(--bn-accent-500) 40%, var(--bn-surface))',
-			'--bn-accent-400' => 'color-mix(in oklch, var(--bn-accent-500) 65%, var(--bn-surface))',
+			'--bn-accent-50'  => 'color-mix(in oklab, var(--bn-accent-500) 6%, var(--bn-surface))',
+			'--bn-accent-100' => 'color-mix(in oklab, var(--bn-accent-500) 12%, var(--bn-surface))',
+			'--bn-accent-200' => 'color-mix(in oklab, var(--bn-accent-500) 24%, var(--bn-surface))',
+			'--bn-accent-300' => 'color-mix(in oklab, var(--bn-accent-500) 40%, var(--bn-surface))',
+			'--bn-accent-400' => 'color-mix(in oklab, var(--bn-accent-500) 65%, var(--bn-surface))',
 			'--bn-accent-600' => 'color-mix(in oklab, var(--bn-accent-500) 85%, var(--bn-ink))',
 			'--bn-accent-800' => 'color-mix(in oklab, var(--bn-accent-500) 68%, var(--bn-ink))',
 			'--bn-accent-900' => 'color-mix(in oklab, var(--bn-accent-500) 52%, var(--bn-ink))',
@@ -367,14 +367,14 @@ class TokenService {
 			'--bn-raised'     => 'color-mix(in oklab, var(--bn-surface) 94%, var(--bn-ink))',
 			// Borders.
 			'--bn-line'       => 'var(--global-border-color, oklch(92% 0.005 var(--bn-hue)))',
-			'--bn-line-faint' => 'color-mix(in oklch, var(--bn-line) 55%, var(--bn-surface))',
+			'--bn-line-faint' => 'color-mix(in oklab, var(--bn-line) 55%, var(--bn-surface))',
 			// Text — site-title for headings/strong ink, font-color for body.
 			'--bn-ink'        => 'var(--color-site-title, oklch(20% 0.01 var(--bn-hue)))',
 			'--bn-ink-2'      => 'var(--global-font-color, oklch(40% 0.01 var(--bn-hue)))',
 			// 82% of the theme's text colour: tab labels, handles and section
 			// subtitles are written in this, and at 70% they sat at about 3.6:1 on
 			// BuddyX's page and 3.9:1 on its cards. 82% clears 4.5:1 on both.
-			'--bn-ink-3'      => 'color-mix(in oklch, var(--bn-ink-2) 82%, var(--bn-surface))',
+			'--bn-ink-3'      => 'color-mix(in oklab, var(--bn-ink-2) 82%, var(--bn-surface))',
 		);
 
 		// BuddyX stores typography per element in the customizer: `typography_option`

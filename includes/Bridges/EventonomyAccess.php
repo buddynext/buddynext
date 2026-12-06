@@ -183,13 +183,15 @@ class EventonomyAccess {
 	 */
 	public function refuse_held( $data, $context = array() ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed
 		if ( ! is_wp_error( $data ) && is_user_logged_in() && ( new \BuddyNext\Auth\RestHoldGate() )->current_member_is_held() ) {
-			$hold    = \BuddyNext\Auth\MemberHold::get( get_current_user_id() );
-			$message = '' !== (string) ( $hold['message'] ?? '' )
-				? (string) $hold['message']
-				: ( buddynext_service( 'moderation' )->is_suspended( get_current_user_id() )
-					? __( 'Your account is suspended, so you cannot register for events right now.', 'buddynext' )
-					: __( 'Finish setting up your account before you register for events.', 'buddynext' ) );
-			return new \WP_Error( 'buddynext_member_held', $message, array( 'status' => 403 ) );
+			$hold = \BuddyNext\Auth\MemberHold::get( get_current_user_id() );
+			if ( '' !== (string) ( $hold['message'] ?? '' ) ) {
+				return new \WP_Error( 'buddynext_member_held', (string) $hold['message'], array( 'status' => 403 ) );
+			}
+			if ( buddynext_service( 'moderation' )->is_suspended( get_current_user_id() ) ) {
+				// Carries the appeal link, like every other suspension refusal.
+				return \BuddyNext\Moderation\ModerationService::suspension_error( __( 'Your account is suspended, so you cannot register for events right now.', 'buddynext' ) );
+			}
+			return new \WP_Error( 'buddynext_member_held', __( 'Finish setting up your account before you register for events.', 'buddynext' ), array( 'status' => 403 ) );
 		}
 		return $data;
 	}
@@ -230,12 +232,21 @@ class EventonomyAccess {
 		}
 		$key = 'spaces:' . $uid;
 		if ( ! isset( self::$ids_memo[ $key ] ) ) {
-			$service = new SpaceService();
-			$ids     = array();
-			foreach ( array_slice( ( new \BuddyNext\Spaces\SpaceMemberService() )->spaces_for_user( $uid ), 0, 500 ) as $space_id ) {
-				$space = $service->get( (int) $space_id );
-				if ( is_array( $space ) && ( '' === (string) ( $space['required_ability'] ?? '' ) || SpaceVisibility::has_member_access( $space, $uid ) ) ) {
-					$ids[] = (int) $space_id;
+			$service   = new SpaceService();
+			$member_of = array_slice( ( new \BuddyNext\Spaces\SpaceMemberService() )->spaces_for_user( $uid ), 0, 500 );
+			// One read sorts the Spaces: a deleted one is not in the answer, a Space with no plan stays without
+			// being loaded, and only a gated one is loaded to ask whether this member still holds the plan.
+			$abilities = $service->required_abilities( $member_of );
+			$gated     = array_keys( array_filter( $abilities, static fn( string $ability ): bool => '' !== $ability ) );
+			$service->prime( $gated );
+			$ids = array();
+			foreach ( $member_of as $space_id ) {
+				$space_id = (int) $space_id;
+				if ( ! isset( $abilities[ $space_id ] ) ) {
+					continue;
+				}
+				if ( '' === $abilities[ $space_id ] || SpaceVisibility::has_member_access( $service->get( $space_id ), $uid ) ) {
+					$ids[] = $space_id;
 				}
 			}
 			self::$ids_memo[ $key ] = $ids;
@@ -302,8 +313,7 @@ class EventonomyAccess {
 			return self::$memo[ $key ];
 		}
 
-		$active = null === MemberHold::get( $user_id )
-			&& ! buddynext_service( 'moderation' )->is_suspended( $user_id )
+		$active = MemberHold::is_active_member( $user_id )
 			&& ( $host_id <= 0 || $host_id === $user_id || ! buddynext_service( 'blocks' )->has_blocked( $host_id, $user_id ) );
 
 		self::$memo[ $key ] = $active;

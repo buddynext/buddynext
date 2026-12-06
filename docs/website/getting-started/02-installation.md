@@ -44,7 +44,7 @@ Pro is a separate plugin that you install on top of the free one. It is not in t
 2. Make sure the free BuddyNext plugin is active.
 3. In wp-admin, go to **Plugins > Add New > Upload Plugin**, choose the BuddyNext Pro zip, and click **Install Now**.
 4. Click **Activate**.
-5. Go to **BuddyNext > Get Started > License**, paste your Pro license key, and activate it. The License tab appears only once Pro is active.
+5. Go to **BuddyNext > Settings > License**, paste your Pro license key, and activate it. The License tab appears only once Pro is active.
 
 Licence checks and update checks go to `updates.wbcomdesigns.com` and fall back to `wbcomdesigns.com` on their own if that address cannot be reached. If your firewall limits outgoing requests, allow both addresses.
 
@@ -54,7 +54,7 @@ Before an update of BuddyNext or BuddyNext Pro installs, BuddyNext checks that t
 
 ## Optional companion plugins
 
-These companion plugins extend specific BuddyNext features. They are all optional - install only the ones whose features you want. Each installs with the **Install free** button under **BuddyNext > Platform > Add-ons** (the same catalog the setup wizard's Addons step offers). A plugin that is already installed shows **Activate** instead.
+These companion plugins extend specific BuddyNext features. They are all optional - install only the ones whose features you want. Each installs with the **Install free** button under **BuddyNext > Connect > Add-ons** (the same catalog the setup wizard's Addons step offers). A plugin that is already installed shows **Activate** instead.
 
 | Companion | What it adds | Required for |
 |-----------|--------------|--------------|
@@ -71,12 +71,18 @@ These companion plugins extend specific BuddyNext features. They are all optiona
 
 > **Tip:** MediaVerse is the one most communities add first, because it powers both private messaging and photo posts. Its free version is enough to get started. BuddyNext Pro does not bundle MediaVerse; it is a separate plugin with its own editions.
 
+## Language
+
+BuddyNext and BuddyNext Pro are fully translated into ten languages: German, Spanish, French, Italian, Japanese, Korean, Dutch, Brazilian Portuguese, Russian and Simplified Chinese. Set your language under **Settings > General > Site Language** (or a member's own language on their WordPress profile) and the screens, emails and notices follow it, the same word for the same thing throughout. For any other language, add a translation with a plugin such as Loco Translate.
+
+![The Site Language setting on the WordPress Settings > General screen](../images/admin-site-language.webp)
+
 ## Good to know
 
 - **Order matters.** Install and activate the free plugin first, then Pro, then any companions. Pro requires the free plugin to be active.
 - **No build step.** BuddyNext and Pro ship with everything they need. You never have to run a build command or install developer dependencies.
 - **Companions are independent.** Removing a companion only disables the feature it powered (for example, deactivating MediaVerse hides the Messages tab). The rest of BuddyNext keeps working.
-- **Updates.** Free updates arrive like any WordPress plugin. Pro updates require an active license key entered under Get Started > License.
+- **Updates.** Free updates arrive like any WordPress plugin. Pro updates require an active license key entered under Settings > License.
 
 ## What's next
 

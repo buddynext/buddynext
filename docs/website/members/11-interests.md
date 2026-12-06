@@ -27,7 +27,7 @@ Interests influence **ranking, not inclusion** - a member still sees the whole c
 
 ## Setting it up (for owners)
 
-1. Create meaningful **space categories** under **BuddyNext > Spaces > Directory**, in the **Categories** sub-tab - these are the interest choices members see.
+1. Create meaningful **space categories** under **BuddyNext > Community > Spaces directory**, in the **Categories** sub-tab - these are the interest choices members see.
 2. Keep **Show in the spaces directory** on for each category you want members to pick, and do not set it to **Subspaces only**. Only categories shown in the directory and not limited to subspaces are offered as interests, in onboarding and on the profile Interests field.
 3. That's it. The onboarding step, the profile field, and the personalization engines all follow your categories automatically.
 
@@ -35,7 +35,7 @@ You can view (but not edit) each member's picks from the admin member profile - 
 
 ## Good to know
 
-- The Interests profile field is a protected system field: it cannot be deleted from the profile-fields editor, because suggestions and feed ranking depend on it.
+- The Interests profile field is a protected system field: it cannot be deleted from the profile-fields editor, because suggestions and feed ranking depend on it. You can turn it off with its **On** switch: onboarding then skips the Interests step, and suggestions and the feed stop using members' picks. The picks are kept and count again when you turn it back on.
 - A member with no picks simply gets the default (non-personalized) suggestions - nothing breaks.
 - A member who picked a category before you hid it keeps that pick; it is just no longer offered to others.
 - Categories you rename update everywhere; categories you delete disappear from members' picks gracefully.

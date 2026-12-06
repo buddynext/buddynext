@@ -15,7 +15,7 @@ The onboarding wizard is a guided first-session flow that opens right after a ne
 5. **Notifications** - choose how to be notified (email, in-app, push).
 6. **Membership** - an optional upgrade offer, shown only when the site has paid plans.
 
-The member can move forward and back through the steps, or skip the wizard entirely at any point. When they finish, BuddyNext lands them on the activity feed, which already shows the spaces and people they just picked. A member who came in through a space invite link lands in that space, and you can choose a different page under **Members > Registration & Login > After onboarding**.
+The member can move forward and back through the steps, or skip the wizard entirely at any point. When they finish, BuddyNext lands them on the activity feed, which already shows the spaces and people they just picked. A member who came in through a space invite link lands in that space, and you can choose a different page under **People > Registration & Login > After onboarding**.
 
 ## Why it matters
 
@@ -83,7 +83,7 @@ The wizard is on by default and needs no configuration to work. The settings bel
 
 The wizard is controlled by the **Member onboarding flow** feature.
 
-1. Go to **BuddyNext > Platform > Features**.
+1. Go to **BuddyNext > Settings > Features**.
 2. Find **Member onboarding flow** and toggle it on or off.
 
 When the feature is on, any logged-in member who has not yet finished (or skipped) the wizard is sent to it on their next page view. When it is off, no member is ever redirected to onboarding.
@@ -113,6 +113,11 @@ Both emails are scheduled the moment a member registers. As soon as the member c
 - **Already done.** Once a member finishes or skips, the wizard never shows again. Re-opening the page just sends them on to the activity feed. A member can run it again from **Settings > Account > Profile setup** (**Run setup again**).
 - **Guests cannot access it.** Onboarding is for signed-in members only. Logged-out visitors are not shown the wizard.
 - **It is reliable.** Finishing saves every step together, so a member's choices are kept even if their connection drops during the redirect.
+
+## What changed in 1.3.1
+
+- **Members return to where they were going.** A member who logs in or signs up from a link, then has to finish onboarding first, is taken back to that page when they finish or skip, once. A generic return (the home page or a main hub) goes to your **After onboarding** setting instead. Finishing, skipping, and the no-JavaScript Skip button all follow the same rule.
+- **Space invites survive onboarding.** A person invited to a Space by link who signs up and goes through onboarding still ends up in that Space, and the invite code is not left in the address bar.
 
 ## What changed in 1.3.0
 

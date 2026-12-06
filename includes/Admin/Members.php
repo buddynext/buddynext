@@ -277,9 +277,7 @@ class Members extends AdminPageBase {
 			// Which of this page's members are suspended, in one batch through the
 			// canonical moderation service rather than a hand-rolled suspensions
 			// query (card 10296532578).
-			$suspended_set = array_flip(
-				( new \BuddyNext\Moderation\ModerationService() )->filter_active_suspended( $result_ids )
-			);
+			$suspended_set = ( new \BuddyNext\Moderation\ModerationService() )->active_suspenders( $result_ids );
 
 			// Prime usermeta cache for this batch — prevents extra queries during
 			// avatar rendering and any meta reads that follow in template loops.
@@ -322,6 +320,7 @@ class Members extends AdminPageBase {
 				'display'          => $user->display_name,
 				'registered'       => $user->user_registered,
 				'suspended'        => isset( $suspended_set[ $user->ID ] ),
+				'suspended_by'     => (int) ( $suspended_set[ $user->ID ] ?? 0 ),
 				'pending_approval' => (bool) get_user_meta( $user->ID, 'bn_pending_approval', true ),
 				'role'             => ( (array) $user->roles )[0] ?? 'subscriber',
 				'last_active'      => $presence_map[ $user->ID ] ?? 0,
@@ -1137,9 +1136,7 @@ class Members extends AdminPageBase {
 			// Drop the stored image variations too — usermeta alone orphans the
 			// uploads/bn-avatars/{user_id}/ files on disk.
 			( new \BuddyNext\Media\ImageStorageService() )->delete( 'avatar', 'user', (int) $user_id );
-			wp_cache_delete( "profile_{$user_id}_viewer_owner", 'buddynext_profiles' );
-			wp_cache_delete( "profile_{$user_id}_viewer_follower", 'buddynext_profiles' );
-			wp_cache_delete( "profile_{$user_id}_viewer_public", 'buddynext_profiles' );
+			buddynext_service( 'profiles' )->invalidate_profile_cache( (int) $user_id );
 		}
 
 		// Handle avatar upload.
@@ -1158,9 +1155,7 @@ class Members extends AdminPageBase {
 				$partial_error = 'avatar_failed';
 			} else {
 				update_user_meta( $user_id, 'bn_avatar', esc_url_raw( $uploaded ) );
-				wp_cache_delete( "profile_{$user_id}_viewer_owner", 'buddynext_profiles' );
-				wp_cache_delete( "profile_{$user_id}_viewer_follower", 'buddynext_profiles' );
-				wp_cache_delete( "profile_{$user_id}_viewer_public", 'buddynext_profiles' );
+				buddynext_service( 'profiles' )->invalidate_profile_cache( (int) $user_id );
 			}
 		}
 
@@ -2037,7 +2032,7 @@ class Members extends AdminPageBase {
 												<span>
 													<?php
 													/* translators: %s: date the member joined. */
-													echo esc_html( sprintf( __( 'Joined %s', 'buddynext' ), wp_strip_all_tags( (string) buddynext_date_local( $member['registered'], 'M j, Y' ) ) ) );
+													echo esc_html( sprintf( __( 'Joined %s', 'buddynext' ), buddynext_date_local( $member['registered'], 'M j, Y' ) ) );
 													?>
 												</span>
 												<?php if ( $member['last_active'] > 0 ) : ?>
@@ -2094,7 +2089,7 @@ class Members extends AdminPageBase {
 								</td>
 								<td class="bn-col-muted bn-col-secondary" data-colname="<?php esc_attr_e( 'Joined', 'buddynext' ); ?>">
 									<time datetime="<?php echo esc_attr( \BuddyNext\Core\Dates::iso8601( $member['registered'] ) ); ?>">
-										<?php echo wp_kses_post( buddynext_date_local( $member['registered'], 'M j, Y' ) ); ?>
+										<?php echo esc_html( buddynext_date_local( $member['registered'], 'M j, Y' ) ); ?>
 									</time>
 								</td>
 								<td class="bn-col-muted bn-col-secondary" data-colname="<?php esc_attr_e( 'Last active', 'buddynext' ); ?>">

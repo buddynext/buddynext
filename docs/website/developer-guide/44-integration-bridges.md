@@ -53,11 +53,28 @@ A third-party bridge attaches the same way - hook `buddynext_load_bridges` and w
 | `GamificationBridge` | wb-gamification | per-surface `function_exists( 'wb_gam_*' )` checks | `gamification` | Consumes `wb_gam_badge_shared` to post a credential-badge feed activity when the member shares the badge (with its artwork and description). Point awards for BuddyNext activity are owned by the wb-gamification plugin's own `integrations/buddynext.php` manifest, not this bridge. |
 | `CareerBoardBridge` (registered in Pro) | WP Career Board (`wp-career-board`) | `defined( 'WCB_VERSION' )` guard inside the bridge | `careerboard` | `wcb_job_created`, `wcb_job_expired`, `wcbp_resume_published`, `wcb_notification_created` (consume) -> `bn_search_index` (`object_type='job'`) + `bn_notifications`; pure inbound listener |
 | `ListoraBridge` (registered in Pro) | WB Listora (business listings) | `defined( 'WB_LISTORA_VERSION' )` guard inside the bridge | `listora` | `transition_post_status`, `before_delete_post` (consume) -> `bn_search_index` (`object_type='listing'`) + feed `listing` cards via `IntegrationActivity`; no notification mirror yet (WB Listora has no creation hook to mirror from) |
-| `MemberBlogBridge` | WB Member Blog (front-end publishing) | `defined( 'BUDDYPRESS_MEMBER_BLOG_VERSION' )`, checked lazily per surface, not at hook time | `blog` (shares the `feed` aspect Free's `BlogPostListener` already registers) | Merges the `nav` aspect onto the shared `blog` registry entry; adds an "Articles" profile tab + REST via `MemberBlogRestController`; consumes no companion hook - the feed side is generic site tracking, not this bridge |
+| `MemberBlogBridge` | WB Member Blog (front-end publishing) | `defined( 'BUDDYPRESS_MEMBER_BLOG_VERSION' )`, checked lazily per surface, not at hook time | `blog` (shares the `feed` aspect Free's `BlogPostListener` already registers) | Merges the `nav` aspect onto the shared `blog` registry entry (offered with or without Member Blog; without it the entry declares `has_profile_panel => false` and a `nav_hint`, because the switch then only governs the composer's Article tab); adds an "Articles" profile tab + REST via `MemberBlogRestController`; consumes no companion hook - the feed side is generic site tracking, not this bridge |
 | `LearnomyBridge` (registered in Pro) | Learnomy | `defined( 'LEARNOMY_VERSION' )` guard inside the bridge | `learnomy` | `learnomy_certificate_issued`, `learnomy_course_completed`, `learnomy_certificate_expired`, `learnomy_certificate_revoked` (consume) -> outcome feed cards |
 | `EventonomyBridge` (registered in Pro) | Eventonomy | `defined( 'EVENTONOMY_VERSION' )` guard inside the bridge | `eventonomy` | `evnm_after_create_event`, `evnm_after_create_rsvp`, `evnm_event_status_changed` (consume) -> space-scoped feed cards + search |
 | `BuddyXBridge` | BuddyX theme | `'buddyx'` or `'buddyx-pro'` is the active template | always wired | `buddyx_is_full_width_page` (provide) so plugin pages escape the theme's `.container` wrapper |
 | `PwaService` (PWA, not a companion bridge) | none (first-party) | always wired | n/a | Serves the web-app manifest + service worker; opt-out filter `buddynext_pwa_register_sw` |
+
+### Narrowing search rows and Explore cards for the viewer (1.3.1)
+
+A partner item that only some people may open (an Eventonomy event for the members of one Space) is indexed with the visibility BuddyNext understands, `private` plus its `space_id`, so only that Space's members match it. The owner of the type then has the last word per viewer, because a member of the Space can still be held, suspended or off the plan:
+
+```php
+add_filter( 'buddynext_search_viewable_ids', function ( $viewable, string $type, array $ids, int $viewer ) {
+	if ( 'event' !== $type ) {
+		return $viewable; // null = no opinion.
+	}
+	return my_plugin_ids_the_viewer_may_open( $ids, $viewer ); // One read for the whole page.
+}, 10, 4 );
+```
+
+`SearchService::search()` calls it once per type per page after the index and post-audience gates. The answer can only narrow: ids that were not on the page are ignored, and every dropped row also leaves `total`, so results, suggestions and counts agree.
+
+Typed cards are judged for the viewer in the same way. The cached Explore deck holds the partner's snapshot, so `buddynext_explore_deck_posts( array $posts, int $viewer )` runs after the cache, once per page, with every typed card keyed by position. A partner replaces `link_meta` with what the viewer may see (Eventonomy returns a teaser: title, date, the Space and its join state, no RSVP or counts) and leaves a key out to drop a card whose item is gone. The REST feed item filter returns the same shape, so the page and the app agree. The join button of a Space is the shared `parts/space-join-action.php`, fed by `SpaceMemberService::join_state()`.
 
 ### Typed cards on the feed and on Explore
 
@@ -103,21 +120,21 @@ Bump `tested_version` once per release, after checking every hook and API the br
 
 Two surfaces read them:
 
-1. **Integration Settings** (BuddyNext -> Integration Settings) shows one badge per integration: *Active*, *Update needed* (installed `< min_version`), or *Newer partner* (installed `> tested_version` - informational; the partner is ahead of the bridge, which still works and is due a refresh).
-2. **CLI gate** `wp buddynext bridge-status` walks the registry and prints installed / floor / tested / state per bridge. It exits non-zero when any bridge is below its floor; `--strict` also fails when a partner is ahead of `tested_version`. Run it in CI so bridges cannot silently fall behind as partners ship.
+1. **Integration Settings** (BuddyNext -> Integration Settings) shows one badge per integration: *Active*, *Update needed* (installed `< min_version`), or *Built for X* (the installed partner is a newer minor or major release than `tested_version` - informational; the partner is ahead of the bridge, which still works and is due a refresh). A patch release of the partner (1.8.3 to 1.8.6) shows no notice (`IntegrationRegistry::partner_ahead()`).
+2. **CLI gate** `wp buddynext bridge-status` walks the registry and prints installed / floor / tested / state per bridge. It exits non-zero when any bridge is below its floor; `--strict` also fails when a partner is ahead of `tested_version` by any release, patch included. Run it in CI so bridges cannot silently fall behind as partners ship.
 
 Current declared values (update the row when you re-verify a bridge against a new partner release):
 
 | Integration | Partner constant | `min_version` | `tested_version` |
 |---|---|---|---|
-| `media` | `MVS_VERSION` | 2.6.2 | 2.6.2 |
-| `gamification` | `WB_GAM_VERSION` | 1.6.3 | 1.7.0 |
+| `media` | `MVS_VERSION` | 2.6.2 | 2.7.1 |
+| `gamification` | `WB_GAM_VERSION` | 1.6.3 | 1.7.1 |
 | `careerboard` | `WCB_VERSION` | 1.4.3 | 1.8.6 |
-| `learnomy` | `LEARNOMY_VERSION` | 1.9.4 | 2.4.1 |
-| `eventonomy` | `EVENTONOMY_VERSION` | 1.6.0 | 1.8.0 |
+| `learnomy` | `LEARNOMY_VERSION` | 1.9.4 | 2.4.2 |
+| `eventonomy` | `EVENTONOMY_VERSION` | 1.6.0 | 2.0.0 |
 | `jetonomy` | `JETONOMY_VERSION` | 2.1.0 (the whole bridge is off below it) | 2.1.0 |
-| `listora` | `WB_LISTORA_VERSION` | (none) | 1.9.0 |
-| `blog` | `BUDDYPRESS_MEMBER_BLOG_VERSION` | (none) | 4.5.3 |
+| `listora` | `WB_LISTORA_VERSION` | (none) | 2.1.3 |
+| `blog` | `BUDDYPRESS_MEMBER_BLOG_VERSION` | (none) | 4.6.0 |
 
 ## Product icons
 
@@ -272,7 +289,7 @@ This tells MediaVerse to suppress its own floating chat panel, standalone messag
 
 For follows, media comments, favorites and direct messages, BuddyNext sends the notification (bell, email, push) and tells MediaVerse to skip its own copy (`mvs_should_send_notification`). Reactions and mentions stay MediaVerse's; BuddyNext only shows them. A media notification opens the post the media is in, or the media's own page when it has no post (`buddynext_media_notification_url`).
 
-A photo's feed card is created by an Action Scheduler job (`buddynext_mvs_media_activity`) two minutes after the upload, so a composer post can claim the photo first. When that job creates the card it copies the comments already written onto it, inside the job, so the member's request never pays for it.
+A photo's feed card is created by an Action Scheduler job (`buddynext_mvs_media_activity`) two minutes after the upload, so a composer post can claim the photo first. Photos uploaded together as a gallery (a shared `media_group`) are one job per gallery (`buddynext_mvs_group_activity`): one post with every public file in gallery order, and a later upload joins that post. Only the member's public files are included. When that job creates the card it copies the comments already written onto it, inside the job, so the member's request never pays for it.
 
 ### Two-way follow mirror
 
@@ -545,3 +562,33 @@ A theme bridge, always wired because it self-guards on the active template being
 - **Companion table access is the bridge's job.** Jetonomy `jt_*` reads and the MediaVerse follow-graph access live inside the bridge classes; downstream templates and services consume bridge methods (for example `JetonomyBridge::user_discussions()`), never the companion schema.
 - **Free/Pro boundary.** `JetonomyBridge` (+ listener), `WPMediaVerseBridge`, `GamificationBridge` (+ listener), `MemberBlogBridge`, `BuddyXBridge` and `PwaService` all live in Free and run regardless of Pro. `CareerBoardBridge`, `EventonomyBridge`, `LearnomyBridge` and `ListoraBridge` are business-application bridges that live in Pro and register on the same `buddynext_load_bridges` seam; all four are documented above. Pro also registers `WooCommerceBridge` and `PmproBridge` on a separate seam (`GrantBridgeRegistrar`, via `buddynextpro_membership_sources`) - those are membership-**grant** bridges for monetization, a different contract (`AbstractGrantBridge`) than a community-surfacing bridge, and are documented on [Membership Grant Bridges](53-membership-grant-bridges.md), not here.
 - **Docblocks may lag code.** `JetonomyBridge`'s own docblock still mentions `jetonomy_show_community_nav`; the live code no longer registers it. When a comment and the source disagree, the source is authoritative.
+
+### Cards and search rows for signed-in members only (1.3.1)
+
+A partner item that any signed-in member may open, and nobody else (an Eventonomy event at its members level), is published with the members flag and indexed with the `members` visibility:
+
+```php
+\BuddyNext\Feed\IntegrationActivity::publish_for_members( $author, $verb, $url, $title, 'event', $excerpt, 0, $meta );
+\BuddyNext\Feed\IntegrationActivity::set_audience_by_meta( 'event', 'event_id', $event_id, false ); // Level changed back: everyone again.
+( new \BuddyNext\Search\SearchService() )->index( 'event', $event_id, $title, $excerpt, $author, 'members' );
+```
+
+The card is stored at `bn_posts.privacy = 'members'` and the row at `bn_search_index.visibility = 'members'`. Both are for an active member only: signed in, not held, not suspended (`MemberHold::is_active_member()`). A guest never gets either in a feed, Explore, the app API or the post page, and the post page answers 403. Only a partner publish can store the audience: a member's own post that asks for `members` means the composer's "Members only" chip and stays public.
+
+### Explore keeps a gated Space's event cards only for a teaser (1.3.1)
+
+Explore, For you and the REST explore feed read one predicate, `FeedService::explore_space_where()`. A plan-gated open Space is left out of it, event cards included. A partner that turns an event card into a teaser for a viewer who may not open it, and drops the card when it has none, can ask Free to keep those cards:
+
+```php
+add_filter( 'buddynext_explore_keeps_gated_event_cards', '__return_true' ); // Default false.
+```
+
+Return true only beside a `buddynext_explore_deck_posts` callback (and the REST item filter) that replaces the card's `link_meta` with the teaser, so the full card is never shown. Pro registers it in `EventonomyBridge::init()` only when Eventonomy 2.0 (`evnm_get_events`) is active. With it false, a gated Space's event cards stay out like the rest of its posts. A private Space's cards are never kept.
+
+The same flag switches the teasers on the gated Space's own page. The gate card (`partials/space-content-gate.php`) ends with an action a partner uses to add what an outsider may still see:
+
+```php
+do_action( 'buddynext_space_content_gate_after', $space_id, $viewer_id ); // Under the lock card; never the Space's posts.
+```
+
+Pro answers it with the Space's next upcoming Space members events as teasers (title, date and time, the Space, one join action), only for an open Space and only while the flag is true. The payload carries `time_label` beside `date_label`.

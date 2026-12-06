@@ -157,7 +157,7 @@ buddynext_can( int $user_id, string $capability, array $context = array() ): boo
 
 Never call `current_user_can()` against a BuddyNext capability or read `bn_community_role` directly - route it through `buddynext_can()` so all four resolution layers (WP admin, role map, explicit grant, the `buddynext_user_can` filter) and the space-ban short-circuit apply.
 
-The role map holds 28 capabilities. All 28 are registered through the WordPress Abilities API (WP 6.9+). Three further space-scoped ones are resolved by dedicated per-space methods:
+The role map holds 28 capabilities. They are permission keys checked by `buddynext_can()`, not WordPress abilities. Three further space-scoped ones are resolved by dedicated per-space methods:
 
 ```text
 buddynext-profile/edit-own        buddynext-spaces/create          buddynext-connections/follow
@@ -177,7 +177,7 @@ buddynext-feed/interact           buddynext-moderation/dismiss
                                                                      buddynext-own-space
 ```
 
-To add a capability you filter `buddynext_abilities` (register the slug) and `buddynext_role_map` (give it a minimum role); to override one decision you filter `buddynext_user_can`. For the four-layer resolution model, the role hierarchy, explicit grants, and the filter seams, see the Roles and Capabilities page.
+To add a capability you filter `buddynext_role_map` (give it a minimum role); to override one decision you filter `buddynext_user_can`. For the four-layer resolution model, the role hierarchy, explicit grants, and the filter seams, see the Roles and Capabilities page.
 
 ## 6. Hooks cheat-sheet
 
@@ -222,6 +222,6 @@ If you are porting a customization that touched BuddyPress messages, bbPress, or
 
 - **No `$bp` global, no component detection.** Your addon depends on BuddyNext directly. Guard only on `function_exists( 'buddynext_service' )` if you ship a plugin that can run without it.
 - **Build links with `PageRouter::*_url()`.** Hub slugs are admin-configurable; a hand-rolled `/members/{id}/` path can break on a renamed slug.
-- **Hook on `plugins_loaded` or later.** Every seam (`buddynext_register_nav`, `buddynext_abilities`, the service seams) fires at `plugins_loaded:15`+, so register there. There is no early `bp-custom.php` load step.
+- **Hook on `plugins_loaded` or later.** Every seam (`buddynext_register_nav`, `buddynext_register_abilities`, the service seams) fires at `plugins_loaded:15`+, so register there. There is no early `bp-custom.php` load step.
 - **Argument order changed.** Re-check every space, reaction, comment, and report hook signature against the table above before porting a listener - a wrong `accepted_args` or positional assumption fails silently.
 - **Frontend is REST, not ajax.** Do not add a `wp_ajax_*` handler for a frontend feature; the REST boundary is CI-gated. Register a route under your own namespace or extend through the documented seams.

@@ -7,8 +7,8 @@ import { test, expect } from '../_fixtures/auth.fixture';
  *
  * Every plugin on a BuddyNext page raises toasts through one function, so the member sees one shape and one
  * flow whoever says it. Covers: two on screen on a desktop and one on a phone (640px and narrower), every toast
- * one shared width, nothing dropped, a real close button, Escape closing the newest, the count-up keeping the
- * final text for a screen reader, and an image icon accepting only a safe URL.
+ * one shared width, long text wrapping instead of cut off, nothing dropped, a real close button, Escape closing
+ * the newest, the count-up keeping the final text for a screen reader, and an image icon accepting only a safe URL.
  *
  * Runs on every project: the mobile (iPhone 14, 390px) pass is the one-at-a-time check.
  */
@@ -39,18 +39,18 @@ test.describe('shared toast stack', () => {
         await page.evaluate(() => {
             const t = (window as unknown as { bnToast: (m: unknown, o?: unknown) => unknown }).bnToast;
             t('First thing happened', 'success');
-            t({ title: 'Second: a long title that goes on well past forty characters', body: 'A detail line that is longer than the toast is wide, so it must end in an ellipsis', type: 'info' });
+            t({ title: 'Second: a long title that goes on well past forty characters', body: 'A detail line that is longer than the toast is wide, so it wraps', type: 'info' });
             t('Third waits its turn', 'info');
             t({ title: 'Fourth has a button', type: 'success', href: '/members/', linkLabel: 'See it' });
         });
 
-        // Never more than the cap on screen, each 64px tall at the one shared width.
+        // Never more than the cap on screen, at the one shared width, and bounded however long the text.
         await expect.poll(async () => (await seen(page)).titles.length).toBeGreaterThan(0);
         for (let i = 0; i < 12; i++) {
             const now = await seen(page);
             expect(now.titles.length, 'more toasts on screen than the cap').toBeLessThanOrEqual(cap);
             expect(new Set(now.widths).size, 'toasts are not one width').toBeLessThanOrEqual(1);
-            now.heights.forEach((h) => expect(h).toBeLessThanOrEqual(72));
+            now.heights.forEach((h) => expect(h).toBeLessThanOrEqual(160));
             await page.waitForTimeout(250);
         }
 
@@ -72,6 +72,35 @@ test.describe('shared toast stack', () => {
         expect(order[0]).toBe('First thing happened');
         expect(order[2]).toBe('Third waits its turn');
 
+    });
+
+    test('J-999 a refusal with a button is read whole; a short note keeps its button beside it', async ({ authenticatedPage: page }) => {
+        // Card 10552473233: the suspension toast showed "Your ..." because the button squeezed the one-line title.
+        const message = 'Your account is suspended, so you cannot do that right now. You can appeal from your account.';
+        await page.evaluate((m) => {
+            const t = (window as unknown as { bnToast: (m: unknown, o?: unknown) => unknown }).bnToast;
+            t(m, { tone: 'danger', timeout: 20_000, action: { href: '/me/account-status/', label: 'Review your account status' } });
+        }, message);
+        const toast = page.locator('.bn-toast-container > .bn-toast').first();
+        await expect(toast).toBeVisible();
+        const long = await toast.evaluate((el) => {
+            const title = el.querySelector('.bn-toast__title') as HTMLElement;
+            const text = (el.querySelector('.bn-toast__text') as HTMLElement).getBoundingClientRect();
+            const action = (el.querySelector('.bn-toast__action') as HTMLElement).getBoundingClientRect();
+            return { clipped: title.scrollHeight > title.clientHeight + 1 || title.scrollWidth > title.clientWidth + 1, below: action.top >= text.bottom - 1 };
+        });
+        expect(long.clipped, 'the suspension reason is cut off').toBe(false);
+        expect(long.below, 'a long reason keeps its button under the text').toBe(true);
+        await page.keyboard.press('Escape');
+        await expect(page.locator('.bn-toast-container > .bn-toast')).toHaveCount(0);
+
+        await page.evaluate(() => {
+            const t = (window as unknown as { bnToast: (m: unknown, o?: unknown) => unknown }).bnToast;
+            t('Post deleted', { tone: 'success', timeout: 20_000, action: { onClick: () => undefined, label: 'Undo' } });
+        });
+        const short = page.locator('.bn-toast-container > .bn-toast').first();
+        await expect(short).toBeVisible();
+        expect((await short.boundingBox())?.height ?? 0, 'a short note with Undo stays one row').toBeLessThanOrEqual(72);
     });
 
     test('J-999 a toast has a labelled close button and Escape closes the newest', async ({ authenticatedPage: page }) => {

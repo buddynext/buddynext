@@ -77,6 +77,13 @@ Deleting a space is permanent and removes everything tied to it. When a space is
 - The space's reports, moderation log entries, and member bans.
 - The space itself.
 
+Content that belongs to a companion plugin is not BuddyNext's to delete, so deleting a space hands it to the plugin that owns it:
+
+- **WPMediaVerse:** the space's albums are deleted through MediaVerse's own delete, with MediaVerse's permission rules, and the files in the space's drive are moved to the MediaVerse trash. Anything MediaVerse refuses stays in MediaVerse, closed off from the deleted space.
+- **Jetonomy:** a forum BuddyNext created for the space is removed through Jetonomy's own delete. A forum an owner linked from elsewhere is hidden and locked but kept, and a forum that belongs to a course is left as it is.
+- **Eventonomy:** BuddyNext tells Eventonomy, which closes the events homed in the space.
+- **Member Blog and Listing plugins:** articles and listings stay where they are, and their feed cards move to the site feed or another open space.
+
 Sub-spaces are **not** deleted. If the space you delete is a parent, each of its sub-spaces is kept and moved up to the top level, becoming an independent space with all of its own members and posts intact - rather than being removed or left pointing at a parent that no longer exists.
 
 Only the owner or a site admin can delete a space.
@@ -103,7 +110,7 @@ These settings live under the plugin's Spaces settings. They set the platform-wi
 
 | Setting | What it does | Default |
 |---------|--------------|---------|
-| Who can create spaces | Set under **Members > Roles & Capabilities** (the **Create spaces** row); this tab links there. Set it to admins to run a curated, official-spaces-only community. | Any member |
+| Who can create spaces | Set under **People > Roles & Capabilities** (the **Create spaces** row); this tab links there. Set it to admins to run a curated, official-spaces-only community. | Any member |
 | Maximum spaces per member | The cap on how many active spaces one member may own. Archived spaces do not count toward the cap. Untick the box for no limit. | 0 (unlimited) |
 | Allow sub-spaces | Whether members may nest a space under a parent space. Turn off to keep every space top-level. | On |
 | Maximum sub-spaces per parent | The cap on how many sub-spaces a single parent space may contain. Untick the box for no limit. | 0 (unlimited) |

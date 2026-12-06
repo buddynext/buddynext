@@ -44,7 +44,7 @@ To stop push on the current browser, use **Turn off on this device** in the pane
 
 ## Setting it up (for owners)
 
-Push settings live in the BuddyNext admin under **Realtime & Push > Push**. The page opens with a short setup guide. Push also has its own switch in the Features catalogue, **Push notifications**, which is off by default. Turn it on first; once it is on, its Features row links here with **Open its settings**. A screen status line then tells you whether push is off, on but not yet configured, or on and configured.
+Push settings live in the BuddyNext admin under **Messaging > Push**. The page opens with a short setup guide. Push also has its own switch in the Features catalogue, **Push notifications**, which is off by default. Turn it on first; once it is on, its Features row links here with **Open its settings**. A screen status line then tells you whether push is off, on but not yet configured, or on and configured.
 
 ### Requirements
 
@@ -93,7 +93,7 @@ The result message tells you what happened:
 - Turning a notification type's **In-app** switch off clears only the bell. Email, push and digests for that type keep working, and a push still goes out for it.
 - Push is layered on top of your existing notifications. It does not create new notification types - it delivers the ones you already have to off-site devices.
 - Delivery respects each member's per-type push preferences. A member who muted a type will not get a push for it, even though it still appears in their in-app notifications.
-- Registered devices that have gone stale (uninstalled, permission revoked) are pruned automatically when Firebase reports them as gone, so the device list stays clean over time.
+- Registered devices that have gone stale (uninstalled, permission revoked) are pruned automatically when Firebase or Expo reports them as gone, so the device list stays clean over time.
 - Web push requires the site to be served over HTTPS, because browsers only allow push on secure origins.
 - If a member already enabled push in a browser, returning to the preferences page may show the panel in its idle state until they interact with it again. Re-enabling is harmless - it does not create a duplicate device.
 - All push delivery is per member: each member only ever receives pushes for their own notifications, on their own registered devices.

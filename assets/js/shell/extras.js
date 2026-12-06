@@ -1040,4 +1040,53 @@
 		window.addEventListener( 'load', positionRail );
 		document.addEventListener( 'buddynext:navigated', positionRail );
 	}() );
+	// ── Third-party link pictures ────────────────────────────────────────────
+	// A link card's picture is a remote file. Server-side the card already drops a picture whose
+	// recorded size is too small (buddynext_link_picture_state()); an image with NO recorded size
+	// (an older post) is marked data-bn-pic and settled here: if it fails to load, or loads too small
+	// or portrait, its box is removed and the card keeps its text layout. Never a broken or stretched
+	// picture. One delegated listener for the feed link card and the Explore card alike.
+	( function () {
+		var MIN_W = 500;
+		var MIN_H = 260;
+
+		function settle( img ) {
+			var ok = img.naturalWidth >= MIN_W && img.naturalHeight >= MIN_H && img.naturalWidth > img.naturalHeight;
+			if ( ok ) {
+				img.removeAttribute( 'data-bn-pic' );
+				return;
+			}
+			var box = img.closest( '.bn-post-card__link-thumb, .ec-link__pic' );
+			if ( box ) {
+				box.remove();
+			}
+		}
+
+		// Image events do not bubble: listen in the capture phase on the document.
+		document.addEventListener( 'error', function ( e ) {
+			if ( e.target && e.target.matches && e.target.matches( 'img[data-bn-pic]' ) ) {
+				settle( e.target );
+			}
+		}, true );
+		document.addEventListener( 'load', function ( e ) {
+			if ( e.target && e.target.matches && e.target.matches( 'img[data-bn-pic]' ) ) {
+				settle( e.target );
+			}
+		}, true );
+
+		// Pictures that finished (or failed) before this script ran, including after a client navigation.
+		function sweep() {
+			document.querySelectorAll( 'img[data-bn-pic]' ).forEach( function ( img ) {
+				if ( img.complete ) {
+					settle( img );
+				}
+			} );
+		}
+		if ( 'loading' === document.readyState ) {
+			document.addEventListener( 'DOMContentLoaded', sweep );
+		} else {
+			sweep();
+		}
+		document.addEventListener( 'buddynext:navigated', sweep );
+	}() );
 }() );

@@ -1,25 +1,28 @@
 # Reaction emoji assets
 
-Vendored Microsoft Fluent Emoji SVGs (Flat style, 32×32) used by
-`templates/parts/post-reaction-summary.php` and other surfaces that
-display the 6 canonical BuddyNext reaction types.
+Vendored emoji SVGs used by `templates/parts/post-reaction-summary.php` and
+every other surface that shows the 6 canonical BuddyNext reaction types.
+Since 1.3.1 those six are Google's Noto Emoji (Apache 2.0, see `NOTICE`); the
+rest of this folder is Microsoft Fluent Emoji.
 
 ## Source
 
-[microsoft/fluentui-emoji](https://github.com/microsoft/fluentui-emoji)
-— Licensed MIT for the code, CC-BY 4.0 for the graphical assets.
+The six built-in reactions: [googlefonts/noto-emoji](https://github.com/googlefonts/noto-emoji)
+`2D/svg`, Apache License 2.0, Copyright 2013 Google, Inc. The files are the
+upstream files unmodified; `NOTICE` has the licence text and a SHA-256 for each.
 
-## Mapping
+| BuddyNext reaction slug | Noto file |
+| --- | --- |
+| `like`  | `emoji_u1f44d.svg` (thumbs up) |
+| `love`  | `emoji_u2764.svg` (red heart) |
+| `haha`  | `emoji_u1f602.svg` (face with tears of joy) |
+| `wow`   | `emoji_u1f632.svg` (astonished face) |
+| `sad`   | `emoji_u1f62d.svg` (loudly crying face) |
+| `angry` | `emoji_u1f620.svg` (angry face) |
 
-| BuddyNext reaction slug | Fluent Emoji asset | Source file |
-| --- | --- | --- |
-| `like`  | Thumbs up           | `assets/Thumbs up/Default/Flat/thumbs_up_flat_default.svg` |
-| `love`  | Red heart           | `assets/Red heart/Flat/red_heart_flat.svg` |
-| `haha`  | Face with tears of joy | `assets/Face with tears of joy/Flat/face_with_tears_of_joy_flat.svg` |
-| `wow`   | Astonished face     | `assets/Astonished face/Flat/astonished_face_flat.svg` |
-| `sad`   | Loudly crying face  | `assets/Loudly crying face/Flat/loudly_crying_face_flat.svg` |
-| `angry` | Angry face          | `assets/Angry face/Flat/angry_face_flat.svg` |
-| `celebrate` | Party popper     | `assets/Party popper/Flat/party_popper_flat.svg` |
+The extra emoji below (celebrate, fire, rocket ...) stay Microsoft Fluent Emoji
+([microsoft/fluentui-emoji](https://github.com/microsoft/fluentui-emoji), MIT code,
+CC BY 4.0 assets).
 
 These six match `ReactionService::REACTION_TYPES`.
 

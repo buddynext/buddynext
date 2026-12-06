@@ -405,7 +405,14 @@ class SetupWizard {
 			if ( ! array_key_exists( $key, $data ) ) {
 				continue;
 			}
-			update_option( 'buddynext_' . $key, $sanitize( $data[ $key ] ) );
+			$option = 'buddynext_' . $key;
+			$value  = $sanitize( $data[ $key ] );
+			// A value equal to the registered default writes no row through
+			// update_option(), and the Get Started checklist reads the row as the
+			// owner's choice; add_option() writes it then (no-op when a row exists).
+			if ( ! update_option( $option, $value ) ) {
+				add_option( $option, $value );
+			}
 		}
 	}
 
@@ -642,9 +649,14 @@ class SetupWizard {
 	 * Create a "Community" menu (Feed, Members, Spaces) once, so the hub pages are
 	 * reachable from the site header.
 	 *
-	 * Assigned to a theme location only when the theme has a primary-style location
-	 * with no menu in it; an existing menu is never replaced or edited, and a block
-	 * theme (no locations) just gets the menu to place in the Site Editor.
+	 * Assigned to one empty theme location: the first whose key or label reads as
+	 * the main header menu (primary, main, header); BuddyNext's own locations are
+	 * never a target. With no such location the menu is left for the owner to place,
+	 * since the first registered one may be a plugin's widget or a footer.
+	 * Themes name their locations freely (Reign's is menu-1, "Primary - Logged in
+	 * users"), so the key alone missed them. An assigned location is never replaced,
+	 * an existing menu is never edited, and a block theme (no locations) just gets
+	 * the menu to place in the Site Editor.
 	 *
 	 * @return void
 	 */
@@ -682,13 +694,23 @@ class SetupWizard {
 			);
 		}
 
-		$locations = get_nav_menu_locations();
-		foreach ( array_keys( get_registered_nav_menus() ) as $location ) {
-			if ( false !== stripos( $location, 'primary' ) && empty( $locations[ $location ] ) ) {
-				$locations[ $location ] = $menu_id;
-				set_theme_mod( 'nav_menu_locations', $locations );
+		// The theme's own locations: BuddyNext registers buddynext-community for its nav.
+		$registered = array_filter(
+			get_registered_nav_menus(),
+			static fn( $location ): bool => ! str_starts_with( (string) $location, 'buddynext-' ),
+			ARRAY_FILTER_USE_KEY
+		);
+		$target     = '';
+		foreach ( $registered as $location => $label ) {
+			if ( preg_match( '/primary|main|header/i', $location . ' ' . $label ) ) {
+				$target = (string) $location;
 				break;
 			}
+		}
+		$locations = get_nav_menu_locations();
+		if ( '' !== $target && empty( $locations[ $target ] ) ) {
+			$locations[ $target ] = $menu_id;
+			set_theme_mod( 'nav_menu_locations', $locations );
 		}
 	}
 
@@ -1234,7 +1256,7 @@ class SetupWizard {
 
 		$this->render_step_head(
 			__( 'How should spaces be organised?', 'buddynext' ),
-			__( 'Spaces are themed rooms (Help, Announcements, Off-topic…). Pick some starter categories: your members can suggest more later.', 'buddynext' ),
+			__( 'Spaces are themed rooms (Help, Announcements, Off-topic…). Pick a few starter categories to sort them into.', 'buddynext' ),
 			__( 'Editable later in Spaces → Categories.', 'buddynext' )
 		);
 		?>

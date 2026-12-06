@@ -38,7 +38,7 @@ class ConnectionController extends BaseRestController {
 				array(
 					'methods'             => 'POST',
 					'callback'            => array( $this, 'send_request' ),
-					'permission_callback' => array( $this, 'require_auth' ),
+					'permission_callback' => array( $this, 'require_connect' ),
 					'args'                => array(
 						'note' => array(
 							'type'              => 'string',
@@ -255,16 +255,21 @@ class ConnectionController extends BaseRestController {
 	}
 
 	/**
+	 * Permission callback for a connection request: a signed-in member whose role may connect.
+	 *
+	 * @return true|WP_Error
+	 */
+	public function require_connect(): bool|WP_Error {
+		return $this->require_auth_cap( 'buddynext-connections/connect' );
+	}
+
+	/**
 	 * Send a connection request to another user.
 	 *
 	 * @param WP_REST_Request $request Incoming request.
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public function send_request( WP_REST_Request $request ): WP_REST_Response|WP_Error {
-		$gate = $this->require_cap( 'buddynext-connections/connect' );
-		if ( is_wp_error( $gate ) ) {
-			return $gate;
-		}
 		$target_id  = (int) $request->get_param( 'id' );
 		$current_id = get_current_user_id();
 

@@ -34,6 +34,18 @@ On BuddyX, BuddyX Pro and Reign the theme sets light or dark mode for the whole 
 
 BuddyNext does not add its own light/dark switch. Instead it follows the toggle your WordPress theme already provides. If your site runs a theme with a color-mode toggle, such as BuddyX or Reign, flipping that toggle switches BuddyNext along with it, with no extra setup. Dark mode reaches the whole community - including form controls, profile skill chips, and badges - so a dark layout stays dark end to end.
 
+## Community menu
+
+Under **Settings > General**, the **Community menu** section decides how members move around the community. There are three switches, all on by default:
+
+- **Community navigation (theme menu, rail and mobile bar)** adds the Feed, Members and Spaces menu to your theme and shows the desktop rail and the mobile bottom bar. Turn it off to use only your theme's own menu. The rail and the bottom bar go too.
+- **Show the desktop sidebar rail** is the left navigation rail on desktop community pages. Turn it off to hide the rail and keep the mobile bottom bar.
+- **Show the mobile bottom tab bar** is the bar along the bottom of the screen on phones. Turn it off to hide the bar and keep the desktop rail.
+
+The last two apply only while **Community navigation** is on. To rename, reorder or hide individual menu items, use **Settings > Navigation**.
+
+![The Community menu section of BuddyNext Settings > General with its three switches](../images/admin-community-menu.webp)
+
 ## Layout (page width)
 
 Under **Settings > Appearance > Layout** you choose how wide the community pages are on desktop:

@@ -1,6 +1,6 @@
 # Migration and Compatibility Issues
 
-Problems moving a BuddyPress or BuddyBoss community into BuddyNext, and running BuddyNext next to the plugin you are replacing.
+Problems moving a BuddyPress, BuddyBoss or PeepSo community into BuddyNext, and running BuddyNext next to the plugin you are replacing.
 
 ## BuddyPress or BuddyBoss is still active alongside BuddyNext
 
@@ -16,7 +16,7 @@ See [Moving your existing members and content](../migrating-from-buddypress/04-m
 
 **Symptom:** BuddyNext Importer finds no source, or reports far less than you expected.
 
-**Likely cause:** The importer reads the old community's tables straight from your database. If those tables are gone, it has nothing to read. It picks the source it finds, BuddyBoss first and then BuddyPress.
+**Likely cause:** The importer reads the old community's tables straight from your database. If those tables are gone, it has nothing to read. It picks the source it finds, BuddyBoss first, then BuddyPress, then PeepSo.
 
 **Fix:**
 1. Make sure the old plugin's data is still in the database, and that you are running the importer on a copy that has it.
@@ -27,7 +27,7 @@ See [Moving your existing members and content](../migrating-from-buddypress/04-m
 
 **Symptom:** The report says a domain was skipped, and your forums, albums or private messages are missing.
 
-**Likely cause:** Some domains need a companion plugin active at the destination. Forums need Jetonomy, and media and private messages need WPMediaVerse. A domain whose destination plugin is not active is skipped, and the importer says so.
+**Likely cause:** Some domains need a companion plugin active at the destination. Forums need Jetonomy; if it is not active, the forums step is skipped and the report says so. The importer will not start at all unless WPMediaVerse is active, because photos, video, audio and messages are stored there.
 
 **Fix:** Activate the companion plugin, then run the importer again. Re-running does not create duplicates.
 
@@ -43,11 +43,11 @@ See [Moving your existing members and content](../migrating-from-buddypress/04-m
 
 ## Re-running the import, and when to clean up
 
-Re-running never duplicates anything, because the importer keeps temporary working tables that remember what it already moved. Remove them last, with **Remove import data** on the same screen or `wp buddynext-import cleanup`, once you are completely finished. Clearing them early removes the protection against a second run creating duplicates.
+Re-running never duplicates anything, because the importer keeps temporary working tables that remember what it already moved. Remove them last, with **Remove import data** on the same screen or `wp buddynext-import cleanup`, once you are completely finished. After you remove them, the importer will not run again on this site, so keep them until you are completely finished.
 
 ## Moving from a hosted platform
 
-The importer covers WordPress-native sources only. For Mighty Networks, the team runs an assisted migration through the Mighty Networks API; see [Migrate from Mighty Networks](https://buddynext.com/migrate/mighty-networks/). For Circle, Skool or Discourse you export what the platform lets you export, invite members to new accounts and rebuild the content, or ask the team to do it for you. See the [migration overview](https://buddynext.com/migrate/). The full process is in [Assisted migration from Mighty Networks, Circle, Skool and Discourse](../migrating-from-buddypress/06-assisted-migration-from-hosted-platforms.md).
+The importer covers BuddyPress, BuddyBoss and PeepSo, which keep their data in your own database. For Mighty Networks, the team runs an assisted migration through the Mighty Networks API; see [Migrate from Mighty Networks](https://buddynext.com/migrate/mighty-networks/). For Circle, Skool or Discourse you export what the platform lets you export, invite members to new accounts and rebuild the content, or ask the team to do it for you. See the [migration overview](https://buddynext.com/migrate/). The full process is in [Assisted migration from Mighty Networks, Circle, Skool and Discourse](../migrating-from-buddypress/06-assisted-migration-from-hosted-platforms.md).
 
 ## Related
 

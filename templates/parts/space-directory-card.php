@@ -29,7 +29,6 @@ declare( strict_types=1 );
 defined( 'ABSPATH' ) || exit;
 
 use BuddyNext\Core\IconService;
-use BuddyNext\Core\PageRouter;
 use BuddyNext\Spaces\SpaceService;
 use BuddyNext\Spaces\SpaceTypeRegistry;
 
@@ -58,13 +57,7 @@ $bn_dc_active = isset( $active_label ) ? (string) $active_label : '';
 $bn_dc_compact = ! empty( $compact );
 $bn_dc_action  = ! isset( $show_action ) || (bool) $show_action;
 
-$space_id = (int) $bn_dc_space['id'];
-// 'admin' is not a space role (ALLOWED_ROLES = owner|moderator|member); site
-// admins are gated server-side via manage_options. Dead branch removed.
-$is_admin_mod = $bn_dc_membership && in_array( $bn_dc_membership['role'], array( 'moderator', 'owner' ), true ) && 'active' === $bn_dc_membership['status'];
-$is_member    = $bn_dc_membership && 'active' === $bn_dc_membership['status'];
-$is_pending   = $bn_dc_membership && 'pending' === $bn_dc_membership['status'];
-
+$space_id      = (int) $bn_dc_space['id'];
 $space_type    = (string) ( $bn_dc_space['type'] ?? 'open' );
 $space_name    = (string) ( $bn_dc_space['name'] ?? '' );
 $space_slug    = (string) ( $bn_dc_space['slug'] ?? '' );
@@ -201,98 +194,16 @@ $bn_dc_join_method = SpaceTypeRegistry::instance()->join_method( (string) $space
 
 		<?php if ( $bn_dc_action ) : ?>
 		<div class="bn-sd-card__foot">
-			<?php if ( 0 === $bn_dc_uid && ! empty( $bn_dc_space['is_archived'] ) ) : ?>
-				<?php // Archived: no Join for anyone, so no "Log in to join" either. ?>
-			<?php elseif ( 0 === $bn_dc_uid ) : ?>
-				<a
-					href="<?php echo esc_url( PageRouter::login_url( buddynext_space_url( $space_slug ) ) ); ?>"
-					class="bn-btn"
-					data-variant="primary"
-					data-size="sm"
-				><?php esc_html_e( 'Log in to join', 'buddynext' ); ?></a>
-
-			<?php elseif ( $is_admin_mod ) : ?>
-				<a
-					href="<?php echo esc_url( buddynext_space_settings_url( $space_slug ) ); ?>"
-					class="bn-btn"
-					data-variant="secondary"
-					data-size="sm"
-					data-bn-card-manage
-				><?php esc_html_e( 'Manage', 'buddynext' ); ?></a>
-				<?php if ( 'moderator' === $bn_dc_membership['role'] ) : // A moderator can still leave; only the owner cannot. ?>
-				<button
-					class="bn-btn"
-					data-variant="secondary"
-					data-size="sm"
-					data-current-state="joined"
-					data-wp-on--click="actions.leaveSpace"
-					data-space-id="<?php echo esc_attr( (string) $space_id ); ?>"
-					aria-label="<?php esc_attr_e( 'Joined: click to leave', 'buddynext' ); ?>"
-				><?php buddynext_icon( 'check' ); ?> <?php esc_html_e( 'Joined', 'buddynext' ); ?></button>
-				<?php endif; ?>
-
-			<?php elseif ( $is_member ) : ?>
-				<button
-					class="bn-btn"
-					data-variant="secondary"
-					data-size="sm"
-					data-current-state="joined"
-					data-wp-on--click="actions.leaveSpace"
-					data-space-id="<?php echo esc_attr( (string) $space_id ); ?>"
-					aria-label="<?php esc_attr_e( 'Joined: click to leave', 'buddynext' ); ?>"
-				><?php buddynext_icon( 'check' ); ?> <?php esc_html_e( 'Joined', 'buddynext' ); ?></button>
-
-			<?php elseif ( $is_pending ) : ?>
-				<button
-					class="bn-btn"
-					data-variant="secondary"
-					data-size="sm"
-					data-current-state="pending"
-					data-wp-on--click="actions.cancelJoinRequest"
-					data-space-id="<?php echo esc_attr( (string) $space_id ); ?>"
-					aria-label="<?php esc_attr_e( 'Request pending: click to cancel', 'buddynext' ); ?>"
-				><?php esc_html_e( 'Requested', 'buddynext' ); ?></button>
-
-			<?php elseif ( ! buddynext_service( 'space_members' )->can_join( $bn_dc_space, $bn_dc_uid ) ) : ?>
-				<?php
-				// The gate refuses this member, so neither join CTA belongs on the
-				// card. Same rule as space-hero.php: can_join() runs the
-				// buddynext_can_join_space filter, which is the plan gate rather than
-				// the open/private distinction — a plain private space answers true
-				// and still reaches "Request to join" below.
-				//
-				// Without this a plan-gated space sat in the directory offering a
-				// button that returns 403, which is worse than a locked-looking card:
-				// it reads as available until the member spends a click on it.
-				?>
-
-			<?php elseif ( 'invite' === $bn_dc_join_method ) : ?>
-				<?php
-				// Invite-only (hidden) spaces take no join requests: members get in by
-				// invitation. A site admin can see them in the directory; offering
-				// "Request to join" there asked the space for something it never grants.
-				?>
-
-			<?php elseif ( 'direct' === $bn_dc_join_method ) : ?>
-				<button
-					class="bn-btn"
-					data-variant="primary"
-					data-size="sm"
-					data-current-state="join"
-					data-wp-on--click="actions.joinSpace"
-					data-space-id="<?php echo esc_attr( (string) $space_id ); ?>"
-				><?php esc_html_e( 'Join', 'buddynext' ); ?></button>
-
-			<?php else : ?>
-				<button
-					class="bn-btn"
-					data-variant="secondary"
-					data-size="sm"
-					data-current-state="request"
-					data-wp-on--click="actions.requestJoin"
-					data-space-id="<?php echo esc_attr( (string) $space_id ); ?>"
-				><?php esc_html_e( 'Request to join', 'buddynext' ); ?></button>
-			<?php endif; ?>
+			<?php
+			buddynext_get_template(
+				'parts/space-join-action.php',
+				array(
+					'space'           => $bn_dc_space,
+					'membership'      => $bn_dc_membership,
+					'current_user_id' => $bn_dc_uid,
+				)
+			);
+			?>
 		</div>
 		<?php endif; ?>
 	</div>

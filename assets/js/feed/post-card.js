@@ -18,7 +18,7 @@ import { store, getContext, getElement } from '@wordpress/interactivity';
 import { bnConfirm, bnReloadWithToast, bnReportDialog, bnToast } from '@buddynext/shell-dialog';
 import { restError, restFetch, toastRestError } from '@buddynext/rest-client';
 import { uploadMedia, validateMedia } from '@buddynext/upload-core';
-import { t, fmt, prependFeedCard, bnApplyFilters, escapeHtml, clearField, toUtcSqlDatetime, toSiteInputValue, siteNowInputValue } from '@buddynext/feed-shared';
+import { t, fmt, bnApplyFilters, escapeHtml, clearField, toUtcSqlDatetime, toSiteInputValue, siteNowInputValue } from '@buddynext/feed-shared';
 import { bnClampPopoverToViewport } from '@buddynext/popover';
 
 /**
@@ -208,6 +208,7 @@ function resolveReactionSet( list ) {
 						char:      String( r.char || '' ),
 						color:     String( r.color || '' ),
 						emoji_url: String( r.emoji_url || '' ),
+						animated_url: String( r.animated_url || '' ),
 					} ) );
 			}
 		} catch ( _e ) {
@@ -215,7 +216,6 @@ function resolveReactionSet( list ) {
 		}
 	}
 
-	const base = list && list.dataset.emojiBase ? list.dataset.emojiBase : '';
 	return [
 		{ slug: 'like',  label: t( 'reactionLike',  'Like' ) },
 		{ slug: 'love',  label: t( 'reactionLove',  'Love' ) },
@@ -227,7 +227,7 @@ function resolveReactionSet( list ) {
 		...r,
 		char:      '',
 		color:     '',
-		emoji_url: base ? base + r.slug + '.svg' : '',
+		emoji_url: '',
 	} ) );
 }
 
@@ -252,7 +252,8 @@ function reactionMetaFor( type ) {
 	}
 	const img = btn.querySelector( 'img' );
 	if ( img && img.getAttribute( 'src' ) ) {
-		return { slug: type, char: '', color: '', emoji_url: img.getAttribute( 'src' ) };
+		// The reacted button is never animated: read the still, not the picker's swapped file.
+		return { slug: type, char: '', color: '', emoji_url: img.dataset.stillSrc || img.getAttribute( 'src' ) };
 	}
 	const chip  = btn.querySelector( '.bn-reaction-icon' );
 	const glyph = btn.querySelector( '.bn-reaction-glyph' );
@@ -460,8 +461,8 @@ const BN_REACTION_SCROLL_CLOSE_PX = 24;
  * @param {number}  depth         0 = top-level, 1 = reply, 2 = reply-of-reply (capped).
  * @return {HTMLElement}
  */
-/* prependFeedCard() and bnApplyFilters() moved to ./shared.js so the split store
- * files (composer, share-modal, post-card) reach one instance. */
+/* bnApplyFilters() lives in ./shared.js so the split store files (composer,
+ * share-modal, post-card) reach one instance. */
 
 /**
  * Append a "Resend verification email" control to a comment/reply error box.
@@ -720,6 +721,9 @@ function paintReactionGlyph( parent, meta, size ) {
 		img.alt    = meta.label || '';
 		img.width  = size;
 		img.height = size;
+		if ( meta.animated_url ) {
+			img.setAttribute( 'data-animated-src', meta.animated_url );
+		}
 		parent.appendChild( img );
 		return;
 	}
@@ -749,6 +753,207 @@ function paintCommentReaction( btn, slug, listEl ) {
 	btn.querySelector( '.bn-comment__like-label' ).textContent = meta ? meta.label : t( 'react', 'React' );
 }
 
+/**
+ * Reduced motion is a stated preference: pickers and the choice burst stay still.
+ *
+ * @return {boolean} True when the visitor asked for less motion.
+ */
+function bnReducedMotion() {
+	return !! ( window.matchMedia && window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches );
+}
+
+/**
+ * Swap a picker's still emoji for the animated version an add-on supplied (BuddyNext Pro).
+ *
+ * Runs when the picker opens, never before, and only for the images that carry `data-animated-src`: nothing is
+ * fetched on a site with no animated set, for reduced motion, or outside the pickers. The still stays on screen
+ * until the animated file has arrived, and a file that fails to load leaves the still. The still address is kept
+ * in `data-still-src`, which is what the reacted button copies.
+ *
+ * @param {Element|null} picker The picker element.
+ */
+function bnAnimatePicker( picker ) {
+	if ( ! picker || bnReducedMotion() ) {
+		return;
+	}
+	picker.querySelectorAll( 'img[data-animated-src]' ).forEach( ( img ) => {
+		const url = img.getAttribute( 'data-animated-src' );
+		if ( ! url || '1' === img.dataset.animated ) {
+			return;
+		}
+		const still = img.getAttribute( 'src' ) || '';
+		const probe = new Image();
+		probe.onload = () => {
+			img.dataset.stillSrc = still;
+			img.dataset.animated = '1';
+			// Some files open on a near-neutral first frame (wow, sad): the still stays on screen, painted behind the
+			// image, until the animation has been running for a moment, then the animation fades in over it.
+			const slot = img.parentElement;
+			if ( slot ) {
+				slot.style.backgroundImage    = 'url("' + still + '")';
+				slot.style.backgroundSize     = 'contain';
+				slot.style.backgroundRepeat   = 'no-repeat';
+				slot.style.backgroundPosition = 'center';
+			}
+			img.style.opacity = '0';
+			img.setAttribute( 'src', url );
+			setTimeout( () => {
+				img.style.transition = 'opacity 140ms linear';
+				img.style.opacity    = '1';
+			}, 280 );
+		};
+		probe.src = url;
+	} );
+}
+
+/**
+ * One burst on the mark of the reaction just chosen. Nothing for reduced motion.
+ *
+ * @param {Element|null} el The reacted icon.
+ */
+function bnBurst( el ) {
+	if ( ! el || bnReducedMotion() ) {
+		return;
+	}
+	// An attribute, not a class: the Like icon's class is rewritten by its own bind on every state change.
+	el.removeAttribute( 'data-bn-burst' );
+	void el.offsetWidth; // Restart the animation when two reactions follow each other.
+	el.setAttribute( 'data-bn-burst', '1' );
+	setTimeout( () => el.removeAttribute( 'data-bn-burst' ), 650 );
+}
+
+/**
+ * The animated file for the face of a hover target, or null: the viewer's own reaction button (its reacted mark is a
+ * background, so the file is read from the card's picker by matching the still), a reaction count pill, a comment's
+ * reaction button. `ref` is the element the animation is laid over.
+ *
+ * @param {Element} host The hovered or focused target.
+ * @return {{ref: Element, url: string}|null} The face, or null when there is no animated file.
+ */
+function bnLiveFace( host ) {
+	if ( host.matches( '.bn-post-card__action-btn--react' ) ) {
+		const ref = host.querySelector( '.bn-post-card__react-icon--reacted' );
+		const bg  = ref ? /url\("?([^")]+)"?\)/.exec( getComputedStyle( ref ).backgroundImage ) : null;
+		const card = host.closest( '.bn-post-card' );
+		if ( ! bg || ! card ) {
+			return null;
+		}
+		const abs  = ( u ) => new URL( u, location.href ).href;
+		const pick = Array.from( card.querySelectorAll( '.bn-post-card__emoji-picker img[data-animated-src]' ) )
+			.find( ( i ) => abs( i.dataset.stillSrc || i.getAttribute( 'src' ) || '' ) === abs( bg[ 1 ] ) );
+		return pick ? { ref, url: pick.getAttribute( 'data-animated-src' ) } : null;
+	}
+	const img = host.querySelector( 'img[data-animated-src]' );
+	return img ? { ref: img, url: img.getAttribute( 'data-animated-src' ) } : null;
+}
+
+const bnLiveLoaded = new Set();
+let bnLive = null;
+
+/**
+ * Back to the still: the animation is an overlay on top of it, so removing the overlay is the whole job.
+ */
+function bnLiveStop() {
+	if ( bnLive && bnLive.overlay ) {
+		bnLive.overlay.remove();
+	}
+	bnLive = null;
+}
+
+/**
+ * Play a face's animation while it is pointed at. Same file, filter and fade-over-still as the pickers: the file
+ * runs behind for a moment, then fades in. Nothing is fetched until the first hover, the address is then reused,
+ * and the overlay takes no room, so the button or pill never changes size. A failed file leaves the still.
+ *
+ * @param {Element} host The hovered or focused target.
+ */
+function bnLiveStart( host ) {
+	if ( bnLive && bnLive.host === host ) {
+		return;
+	}
+	bnLiveStop();
+	const face = bnLiveFace( host );
+	if ( ! face || ! face.url ) {
+		return;
+	}
+	const live = { host, overlay: null };
+	bnLive = live;
+	const attach = () => {
+		if ( bnLive !== live || ! face.ref.isConnected ) {
+			return;
+		}
+		const isImg = face.ref.matches( 'img' );
+		const o     = new Image();
+		o.className = 'bn-emoji-live';
+		o.alt       = '';
+		o.setAttribute( 'aria-hidden', 'true' );
+		o.style.left    = isImg ? face.ref.offsetLeft + 'px' : '0';
+		o.style.top     = isImg ? face.ref.offsetTop + 'px' : '0';
+		o.style.width   = isImg ? face.ref.offsetWidth + 'px' : '100%';
+		o.style.height  = isImg ? face.ref.offsetHeight + 'px' : '100%';
+		o.style.opacity = '0';
+		o.onerror       = () => o.remove();
+		o.src           = face.url;
+		( isImg ? face.ref.parentElement : face.ref ).appendChild( o );
+		live.overlay = o;
+		window.setTimeout( () => {
+			if ( o.isConnected ) {
+				o.style.transition = 'opacity 140ms linear';
+				o.style.opacity    = '1';
+			}
+		}, 280 );
+	};
+	if ( bnLiveLoaded.has( face.url ) ) {
+		return attach();
+	}
+	const probe  = new Image();
+	probe.onload = () => {
+		bnLiveLoaded.add( face.url );
+		return attach();
+	};
+	probe.src = face.url;
+}
+
+/**
+ * Pointer or keyboard focus reached something: start its animation when it is one of the faces. Never on touch,
+ * never for reduced motion, and never able to break the click.
+ *
+ * @param {Event}   e     pointerover or focusin.
+ * @param {boolean} focus True for focusin.
+ */
+function bnLiveOn( e, focus ) {
+	try {
+		const t = e.target;
+		if ( ! ( t instanceof Element ) || 'touch' === e.pointerType || bnReducedMotion() || ! window.matchMedia( '(hover: hover)' ).matches ) {
+			return;
+		}
+		let host = t.closest( '.bn-post-card__summary-chip--reaction, .bn-post-card__action-btn--react, .bn-comment__like-btn' );
+		if ( focus ) {
+			// The count pills sit in one button: keyboard focus plays the leading pill.
+			const trigger = ! host && t.closest( '.bn-post-card__reactors-trigger' );
+			host = host || ( trigger && trigger.querySelector( '.bn-post-card__summary-chip--reaction' ) );
+			if ( ! t.matches( ':focus-visible' ) ) {
+				return;
+			}
+		}
+		if ( host ) {
+			bnLiveStart( host );
+		}
+	} catch ( _e ) {
+		// A still is always a safe answer.
+	}
+}
+
+document.addEventListener( 'pointerover', ( e ) => bnLiveOn( e, false ) );
+document.addEventListener( 'focusin', ( e ) => bnLiveOn( e, true ) );
+[ 'pointerout', 'focusout' ].forEach( ( type ) => {
+	document.addEventListener( type, ( e ) => {
+		if ( bnLive && ! ( e.relatedTarget instanceof Node && bnLive.host.contains( e.relatedTarget ) ) ) {
+			bnLiveStop();
+		}
+	} );
+} );
+
 const bnPickerTimers = new WeakMap();
 
 function openCommentPicker( wrap ) {
@@ -758,6 +963,7 @@ function openCommentPicker( wrap ) {
 		// Unhide, then clamp: a hidden element has no box to measure.
 		picker.hidden = false;
 		bnClampPopoverToViewport( picker );
+		bnAnimatePicker( picker );
 	}
 }
 
@@ -790,6 +996,7 @@ async function sendCommentReaction( btn, type ) {
 
 	// Optimistic, rolled back on failure.
 	paintCommentReaction( btn, next, listEl );
+	if ( next ) { bnBurst( btn.querySelector( '.bn-comment__like-icon' ) ); }
 	countEl.textContent = String( Math.max( 0, cur + delta ) );
 	try {
 		const res = await restFetch( '/reactions/toggle', {
@@ -875,6 +1082,7 @@ async function submitReply( form ) {
 			}
 			clearField( ta );
 			form.hidden = true;
+			dropCommentsCache( postId );
 			showStoredCommentCount( postId, res.data );
 			return;
 		}
@@ -978,6 +1186,7 @@ async function saveCommentEdit( form ) {
 			mark.textContent = t( 'edited', '(edited)' );
 			header.appendChild( mark );
 		}
+		dropCommentsCache( commentScope( card ).postId );
 		closeCommentEditor( form );
 		bnToast( t( 'commentUpdated', 'Comment updated' ), { tone: 'success' } );
 	} catch ( _e ) {
@@ -1012,6 +1221,7 @@ async function deleteComment( card ) {
 		para.hidden              = false;
 	}
 	commentPart( card, '.bn-comment__actions' )?.remove();
+	dropCommentsCache( postId );
 	showStoredCommentCount( postId, res.data );
 	bnToast( t( 'commentDeletedToast', 'Comment deleted' ), { tone: 'success' } );
 }
@@ -1270,7 +1480,7 @@ function setCommentCount( card, n ) {
  * are built here with safe DOM methods and appended into the SSR list — never
  * carrying data-wp-* directives (the rows are JS-built; per the Interactivity
  * contract directives stay on the server-rendered shell). */
-function buildReactorRow( r, emojiBase ) {
+function buildReactorRow( r ) {
 	const li = document.createElement( 'li' );
 	li.className = 'bn-reactors-popover__item';
 	if ( r.avatar_url ) {
@@ -1286,9 +1496,9 @@ function buildReactorRow( r, emojiBase ) {
 	name.className = 'bn-reactors-popover__name';
 	name.textContent = r.display_name || fmt( t( 'userNumber', 'User #%s' ), r.user_id );
 	li.appendChild( name );
-	if ( r.emoji && emojiBase ) {
+	if ( r.emoji && r.emoji_url ) {
 		const img = document.createElement( 'img' );
-		img.src = emojiBase + r.emoji + '.svg';
+		img.src = r.emoji_url;
 		img.alt = r.emoji;
 		img.width = 18;
 		img.height = 18;
@@ -1297,6 +1507,36 @@ function buildReactorRow( r, emojiBase ) {
 	}
 	return li;
 }
+
+/* Who-reacted fetch + open pattern, shared with the notification bell through
+ * window.bnPanel (shell/panel-cache.js). Looked up at call time, so a missing
+ * helper (an optimiser dropped it) degrades to a plain fetch, never a break. */
+function reactorsFetcher( objectType, objectId ) {
+	return () => restFetch(
+		'/reactions/list?object_type=' + encodeURIComponent( objectType ) + '&object_id=' + encodeURIComponent( objectId ) + '&limit=100',
+		{ nonce: viewer().restNonce, toastOnError: false }
+	).then( ( res ) => {
+		if ( ! res.ok ) {
+			throw new Error( 'reactions' );
+		}
+		return res.data || {};
+	} );
+}
+
+function reactorsPanel() {
+	return window.bnPanel || { open: ( key, fetcher, cb ) => fetcher().then( cb.show, cb.fail ) };
+}
+
+// Hover, focus or touch on a trigger starts the request (no request at load).
+[ 'pointerenter', 'focusin', 'touchstart' ].forEach( ( type ) => {
+	document.addEventListener( type, ( e ) => {
+		const trigger = window.bnPanel && e.target.closest ? e.target.closest( '.bn-post-card__reactors-trigger' ) : null;
+		if ( trigger && trigger.dataset.bnObjectId ) {
+			const { bnObjectType: kind = 'post', bnObjectId: id } = trigger.dataset;
+			window.bnPanel.prefetch( 'reactors:' + kind + ':' + id, reactorsFetcher( kind, id ) );
+		}
+	}, { capture: true, passive: true } );
+} );
 
 /* ── Post card ───────────────────────────────────────────────────────────── */
 
@@ -1411,34 +1651,137 @@ async function bnLoadMoreComments( listEl, btn ) {
 	}
 }
 
+/**
+ * Open a card's thread: the box takes the caret, the comments load, and the preview comment goes for good.
+ *
+ * The caller has already set ctx.commentsOpen. Shared by the Comment button, the preview's links and Congratulate
+ * (the Interactivity runtime cannot call one action from another).
+ *
+ * @param {Object} ctx The card's context.
+ */
+function* bnOpenThread( ctx ) {
+	ctx.previewGone = true;
+	// The form opens: put the caret in its box so the next keystroke is the comment, by mouse or keyboard.
+	const focusInput = () => {
+		const input = document.querySelector( '[data-comment-input="' + ctx.postId + '"]' );
+		if ( ! input || ! input.getClientRects().length ) { return; }
+		// Focus without the browser's own scroll (it jumps a tall card's page), then bring the box into
+		// view only when it is off-screen.
+		input.focus( { preventScroll: true } );
+		input.scrollIntoView( { block: 'nearest' } );
+	};
+	requestAnimationFrame( focusInput );
+	// Delegate to the shared module-level generator (see bnLoadComments)
+	// — `this.loadComments()` / `actions.loadComments()` both fail in
+	// the Interactivity API runtime (undefined `this`; wrapped action
+	// not yield*-iterable), which left the thread stuck on skeletons.
+	yield* bnLoadComments( ctx );
+	// Re-focus after the thread draws, unless the member has already moved on to something else.
+	const now = document.activeElement;
+	if ( ! now || now === document.body || ( now.closest && now.closest( '[data-wp-on--click="actions.openComments"]' ) ) ) {
+		focusInput();
+	}
+}
+
+/**
+ * A comment now exists from this member on the post: an achievement card's Congratulate button reads "Congratulated".
+ * Plain DOM, so it needs no seeded state and the button keeps its size (both labels are always laid out).
+ *
+ * @param {number} postId Post id.
+ */
+function bnMarkCongratulated( postId ) {
+	document.querySelectorAll( 'article[data-post-id="' + postId + '"] [data-bn-congratulate]' ).forEach( ( btn ) => {
+		btn.classList.add( 'is-done' );
+		btn.setAttribute( 'aria-disabled', 'true' );
+	} );
+}
+
+/**
+ * The comment count the card's button shows, or NaN when it is not on screen.
+ *
+ * @param {number|string} postId Post id.
+ * @return {number}
+ */
+function bnKnownCommentCount( postId ) {
+	const countEl = document.querySelector( 'article[data-post-id="' + postId + '"] [data-wp-on--click="actions.openComments"] .bn-post-card__action-count' );
+	return countEl ? parseInt( countEl.textContent, 10 ) : NaN;
+}
+
+/**
+ * First page of a thread, as the open-a-panel helper's fetcher (see shell/panel-cache.js).
+ *
+ * @param {Element} listEl The [data-comment-list] container.
+ * @return {Function}
+ */
+function commentsFetcher( listEl ) {
+	const postId = listEl.dataset.commentList;
+	return () => restFetch(
+		'/comments?object_type=post&object_id=' + postId + '&per_page=' + bnCommentPageSize( listEl ) + '&page=1&render=html',
+		{ nonce: viewer().restNonce, toastOnError: false }
+	).then( ( res ) => {
+		if ( ! res.ok ) {
+			throw new Error( 'comments' );
+		}
+		return res.data;
+	} );
+}
+
+// Hover, focus or touch on a Comment button starts the first-page request; the click reuses it.
+// Nothing runs at page load, and a thread already on screen or known empty has nothing to fetch.
+[ 'pointerenter', 'focusin', 'touchstart' ].forEach( ( type ) => {
+	document.addEventListener( type, ( e ) => {
+		const btn  = window.bnPanel && e.target.closest ? e.target.closest( '[data-wp-on--click="actions.openComments"]' ) : null;
+		const card = btn ? btn.closest( 'article[data-post-id]' ) : null;
+		if ( ! card ) { return; }
+		const listEl = document.querySelector( '[data-comment-list="' + card.dataset.postId + '"]' );
+		if ( listEl && ! listEl.dataset.loaded && 0 !== bnKnownCommentCount( card.dataset.postId ) ) {
+			window.bnPanel.prefetch( 'comments:' + card.dataset.postId, commentsFetcher( listEl ) );
+		}
+	}, { capture: true, passive: true } );
+} );
+
+// A comment write makes the cached first page wrong; the next open fetches again.
+function dropCommentsCache( postId ) {
+	if ( window.bnPanel && window.bnPanel.invalidate ) { window.bnPanel.invalidate( 'comments:' + postId ); }
+}
+
 function* bnLoadComments( ctx ) {
 	const listEl = document.querySelector( '[data-comment-list="' + ctx.postId + '"]' );
 	if ( ! listEl || listEl.dataset.loaded ) {
 		return;
 	}
 
-	// Skeleton rows while we fetch — three placeholder bars so the region
-	// does not collapse and the user knows the thread is loading.
+	// Placeholder rows only when the load is slow (the helper waits ~150ms), as many as the thread
+	// will have on its first page (max 3), so a fast load never flashes them and the card does not
+	// open tall and shrink. A post with no comments has nothing to wait for.
 	while ( listEl.firstChild ) {
 		listEl.removeChild( listEl.firstChild );
 	}
-	for ( let s = 0; s < 3; s++ ) {
-		const sk = document.createElement( 'div' );
-		sk.className = 'bn-comment-skeleton';
-		const skAvatar = document.createElement( 'span' );
-		skAvatar.className = 'bn-skeleton bn-comment-skeleton__avatar';
-		const skLine   = document.createElement( 'span' );
-		skLine.className   = 'bn-skeleton bn-comment-skeleton__line';
-		sk.appendChild( skAvatar );
-		sk.appendChild( skLine );
-		listEl.appendChild( sk );
-	}
+	const known = bnKnownCommentCount( ctx.postId );
+	const rows  = Math.min( Number.isNaN( known ) ? 3 : known, bnCommentPageSize( listEl ), 3 );
+	const drawSkeleton = () => {
+		for ( let s = 0; s < rows; s++ ) {
+			const sk = document.createElement( 'div' );
+			sk.className = 'bn-comment-skeleton';
+			const skAvatar = document.createElement( 'span' );
+			skAvatar.className = 'bn-skeleton bn-comment-skeleton__avatar';
+			const skLine   = document.createElement( 'span' );
+			skLine.className   = 'bn-skeleton bn-comment-skeleton__line';
+			sk.appendChild( skAvatar );
+			sk.appendChild( skLine );
+			listEl.appendChild( sk );
+		}
+	};
 
 	try {
-		const res = yield restFetch(
-			'/comments?object_type=post&object_id=' + ctx.postId + '&per_page=' + bnCommentPageSize( listEl ) + '&page=1&render=html',
-			{ nonce: viewer().restNonce, toastOnError: false }
-		);
+		// A reopen finds the thread already on screen (loaded), so only a first open reaches here.
+		const res = yield new Promise( ( resolve, reject ) => {
+			reactorsPanel().open( 'comments:' + ctx.postId, commentsFetcher( listEl ), {
+				pending: rows ? drawSkeleton : null,
+				show: ( data ) => resolve( { ok: true, data } ),
+				fail: ( err ) => ( err && 'comments' === err.message ? resolve( { ok: false } ) : reject( err ) ),
+			}, { fresh: true } );
+		} );
 		while ( listEl.firstChild ) {
 			listEl.removeChild( listEl.firstChild );
 		}
@@ -1539,6 +1882,7 @@ store( 'buddynext/post-card', {
 		get optionsOpen() {
 			try { return !! getContext().optionsOpen; } catch ( _e ) { return false; }
 		},
+		/** @deprecated 1.3.1, removal planned 1.5.0. Bind hidden to context.hasReported. */
 		get hasReported() {
 			try { return !! getContext().hasReported; } catch ( _e ) { return false; }
 		},
@@ -1594,9 +1938,13 @@ store( 'buddynext/post-card', {
 				return 'bn-post-card__poll-option' + ( isVoted ? ' is-voted' : '' );
 			} catch ( _e ) { return 'bn-post-card__poll-option'; }
 		},
+		get pollHasVotes() {
+			try { return ( getContext().pollTotalVotes || 0 ) > 0; } catch ( _e ) { return false; }
+		},
 		get pollTotalVotesText() {
 			try {
 				const n = getContext().pollTotalVotes || 0;
+				if ( 0 === n ) { return t( 'pollFirstVote', 'Be the first to vote' ); }
 				return n === 1 ? t( 'oneVote', '1 vote' ) : fmt( t( 'manyVotes', '%d votes' ), n );
 			} catch ( _e ) { return fmt( t( 'manyVotes', '%d votes' ), 0 ); }
 		},
@@ -1630,10 +1978,21 @@ store( 'buddynext/post-card', {
 				return 'bn-post-card__action-btn';
 			}
 		},
+		/** @deprecated 1.3.1, removal planned 1.5.0. Bind hidden to !state.commentsOpen. */
 		get commentsHidden() {
 			try { return ! getContext().commentsOpen; } catch ( _e ) { return true; }
 		},
+		// post-card.php binds hidden to !state.commentsOpen, so a missing store keeps it shut.
+		get commentsOpen() {
+			try { return !! getContext().commentsOpen; } catch ( _e ) { return false; }
+		},
+		// The preview comment under the action bar goes once the thread has been opened: the thread shows it
+		// and everything newer. Not bound hidden at first paint, so a missing store only leaves the preview visible.
+		get previewHidden() {
+			try { const c = getContext(); return !! ( c.commentsOpen || c.previewGone ); } catch ( _e ) { return false; }
+		},
 		// "Who reacted" popover — single source is context.reactorsOpen.
+		/** @deprecated 1.3.1, removal planned 1.5.0. Bind hidden to !state.reactorsExpanded. */
 		get reactorsHidden() {
 			try { return ! getContext().reactorsOpen; } catch ( _e ) { return true; }
 		},
@@ -1775,6 +2134,9 @@ store( 'buddynext/post-card', {
 			}
 
 			ctx.reactionPickerOpen = willOpen;
+			if ( willOpen ) {
+				bnAnimatePicker( getElement()?.ref?.closest( '.bn-post-card' )?.querySelector( '.bn-post-card__emoji-picker' ) || null );
+			}
 
 			// Remember which picker is open and dismiss it on scroll so it never
 			// floats over the sticky header once its card scrolls away.
@@ -1823,6 +2185,8 @@ store( 'buddynext/post-card', {
 			// toggling the reaction off.
 			ctx.reactionType  = newType;
 			ctx.reactionLabel = newType ? label : ( viewer().reactDefaultLabel || 'Like' );
+			// One burst on the chosen reaction's mark (the Like button's icon), when there is one.
+			if ( newType ) { bnBurst( cardEl && cardEl.querySelector( '.bn-post-card__react-icon' ) ); }
 
 			try {
 				const res = yield restFetch( '/reactions/toggle', {
@@ -1925,11 +2289,11 @@ store( 'buddynext/post-card', {
 		 *
 		 * @param {MouseEvent} event The click event on the reactors trigger.
 		 */
-		* toggleReactors( event ) {
+		toggleReactors( event ) {
 			const ctx      = getContext();
 			const willOpen = ! ctx.reactorsOpen;
 			ctx.reactorsOpen = willOpen;
-			if ( ! willOpen || ctx.reactorsLoaded ) {
+			if ( ! willOpen ) {
 				return;
 			}
 			// Resolve the SSR list container scoped to THIS reactor wrap so a
@@ -1947,39 +2311,37 @@ store( 'buddynext/post-card', {
 			}
 			const objectType = ( trigger && trigger.dataset.bnObjectType ) || 'post';
 			const objectId   = ( trigger && trigger.dataset.bnObjectId ) || ctx.postId;
-			ctx.reactorsLoaded = true;
-			while ( listEl.firstChild ) { listEl.removeChild( listEl.firstChild ); }
-			const loading = document.createElement( 'li' );
-			loading.className = 'bn-reactors-popover__loading';
-			loading.textContent = t( 'loading', 'Loading…' );
-			listEl.appendChild( loading );
-			try {
-				const res = yield restFetch(
-					'/reactions/list?object_type=' + encodeURIComponent( objectType ) + '&object_id=' + encodeURIComponent( objectId ) + '&limit=100',
-					{ nonce: viewer().restNonce, toastOnError: false }
-				);
-				while ( listEl.firstChild ) { listEl.removeChild( listEl.firstChild ); }
-				if ( res.ok ) {
-					const items = ( res.data && res.data.items ) || [];
-					const total = ( res.data && res.data.total ) || items.length;
-					ctx.reactionCount = total;
-					const emojiBase = document.querySelector( '[data-emoji-base]' )?.dataset.emojiBase || '';
-					items.forEach( ( r ) => listEl.appendChild( buildReactorRow( r, emojiBase ) ) );
-				} else {
-					const err = document.createElement( 'li' );
-					err.className = 'bn-reactors-popover__error';
-					err.textContent = t( 'reactionsLoadFailed', 'Could not load reactions. Try again.' );
-					listEl.appendChild( err );
-					ctx.reactorsLoaded = false;
-				}
-			} catch ( _e ) {
-				while ( listEl.firstChild ) { listEl.removeChild( listEl.firstChild ); }
-				const err = document.createElement( 'li' );
-				err.className = 'bn-reactors-popover__error';
-				err.textContent = t( 'reactionsLoadFailed', 'Could not load reactions. Try again.' );
-				listEl.appendChild( err );
-				ctx.reactorsLoaded = false;
-			}
+			const rows       = ( trigger && Number( trigger.dataset.bnCount ) ) || ctx.reactionCount || 3;
+			const note       = ( cls, text ) => {
+				const li = document.createElement( 'li' );
+				li.className = cls;
+				li.textContent = text;
+				listEl.replaceChildren( li );
+			};
+			// Cached people first, refreshed quietly; with nothing yet, placeholder
+			// rows at the final height after a short delay (see shell/panel-cache.js).
+			listEl.style.setProperty( '--bn-reactor-rows', String( Math.min( rows, 7 ) ) );
+			listEl.setAttribute( 'aria-busy', 'true' );
+			reactorsPanel().open( 'reactors:' + objectType + ':' + objectId, reactorsFetcher( objectType, objectId ), {
+				pending: () => {
+					listEl.replaceChildren( ...Array.from( { length: Math.min( rows, 7 ) }, () => {
+						const li = document.createElement( 'li' );
+						li.className = 'bn-reactors-popover__skel';
+						li.setAttribute( 'aria-hidden', 'true' );
+						return li;
+					} ) );
+				},
+				fail: () => {
+					listEl.setAttribute( 'aria-busy', 'false' );
+					note( 'bn-reactors-popover__error', t( 'reactionsLoadFailed', 'Could not load reactions. Try again.' ) );
+				},
+				show: ( data ) => {
+					const items = ( data && data.items ) || [];
+					listEl.setAttribute( 'aria-busy', 'false' );
+					ctx.reactionCount = ( data && data.total ) || items.length;
+					listEl.replaceChildren( ...items.map( buildReactorRow ) );
+				},
+			} );
 		},
 		/**
 		 * Dismiss this card's open popovers (reaction picker, options menu) when
@@ -2718,22 +3080,55 @@ store( 'buddynext/post-card', {
 			if ( ! ctx.commentsOpen ) {
 				return;
 			}
-			// The form opens: put the caret in its box so the next keystroke is the comment, by mouse or keyboard.
-			const focusInput = () => {
-				const input = document.querySelector( '[data-comment-input="' + ctx.postId + '"]' );
-				if ( input && input.getClientRects().length ) { input.focus( { preventScroll: false } ); }
-			};
-			requestAnimationFrame( focusInput );
-			// Delegate to the shared module-level generator (see bnLoadComments)
-			// — `this.loadComments()` / `actions.loadComments()` both fail in
-			// the Interactivity API runtime (undefined `this`; wrapped action
-			// not yield*-iterable), which left the thread stuck on skeletons.
-			yield* bnLoadComments( ctx );
-			// Re-focus after the thread draws, unless the member has already moved on to something else.
-			const now = document.activeElement;
-			if ( ! now || now === document.body || ( now.closest && now.closest( '[data-wp-on--click="actions.openComments"]' ) ) ) {
-				focusInput();
+			yield* bnOpenThread( ctx );
+		},
+		/**
+		 * The preview comment, its Reply and "View all N comments" are links to the post's page. A plain click
+		 * opens the thread here instead; a modified click, a middle click or a missing script keeps the link.
+		 *
+		 * @param {MouseEvent} event Click event.
+		 */
+		* openThreadFromPreview( event ) {
+			if ( event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey ) {
+				return;
 			}
+			event.preventDefault();
+			const ctx = getContext();
+			ctx.commentsOpen = true;
+			yield* bnOpenThread( ctx );
+		},
+		/**
+		 * Congratulate: open the comment box with the greeting in it, caret at the end, and send nothing.
+		 * The greeting is the server's text (data-prefill), so it is translated and names the member.
+		 *
+		 * @param {MouseEvent} event Click event.
+		 */
+		* congratulate( event ) {
+			const btn = event.target.closest( '[data-bn-congratulate]' );
+			if ( ! btn || 'true' === btn.getAttribute( 'aria-disabled' ) ) {
+				return;
+			}
+			const ctx        = getContext();
+			ctx.commentsOpen = true;
+			const prefill    = btn.dataset.prefill || '';
+			const fill       = () => {
+				const input = document.querySelector( '[data-comment-input="' + ctx.postId + '"]' );
+				if ( ! input || ! input.getClientRects().length ) { return false; }
+				// A greeting the member already started is theirs: never overwrite it.
+				if ( ! input.value.trim() ) {
+					input.value = prefill;
+					input.dispatchEvent( new Event( 'input', { bubbles: true } ) );
+				}
+				input.focus( { preventScroll: false } );
+				input.setSelectionRange( input.value.length, input.value.length );
+				return true;
+			};
+			// The box is shown by the store after this action returns: fill it as soon as it is on screen.
+			for ( let i = 0; i < 20 && ! fill(); i++ ) {
+				yield new Promise( ( r ) => requestAnimationFrame( r ) );
+			}
+			yield* bnLoadComments( ctx );
+			fill();
 		},
 		* submitComment() {
 			const ctx     = getContext();
@@ -2816,7 +3211,9 @@ store( 'buddynext/post-card', {
 						bnInsertComment( listEl, res.data, { postId: ctx.postId, depth: 0 } );
 					}
 					clearField( inputEl );
+					dropCommentsCache( ctx.postId );
 					showStoredCommentCount( ctx.postId, res.data );
+					bnMarkCongratulated( ctx.postId );
 					if ( window.bnToast ) { window.bnToast( t( 'commentAdded', 'Comment added' ) ); }
 				} else {
 					// Surface the server's actual reason — create() now preserves

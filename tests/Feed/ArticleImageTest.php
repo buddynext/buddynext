@@ -59,7 +59,6 @@ class ArticleImageTest extends \WP_UnitTestCase {
 		imagefilledrectangle( $img, 0, 0, $width - 1, $height - 1, (int) imagecolorallocate( $img, 40, 110, 200 ) );
 		imagefilledellipse( $img, intdiv( $width, 2 ), intdiv( $height, 2 ), intdiv( $width, 2 ), intdiv( $height, 2 ), (int) imagecolorallocate( $img, 230, 120, 40 ) );
 		'png' === $ext ? imagepng( $img, $file ) : imagejpeg( $img, $file, 80 );
-		imagedestroy( $img );
 		$this->files[] = $file;
 
 		return (int) self::factory()->attachment->create_upload_object( $file, $parent );
@@ -287,7 +286,7 @@ class ArticleImageTest extends \WP_UnitTestCase {
 		$cover = ArticleImage::for_attachment( $att, 'cover' );
 		$this->assertSame( array( 768, 432 ), array( $cover['width'], $cover['height'] ), 'the smallest file at least 600x338' );
 		$this->assertStringEndsWith( 'photo-768x432.jpg', $cover['url'] );
-		$this->assertSame( 900, ArticleImage::for_attachment( $att, 'thumb' )['width'], 'smallest with a 192px short side (the tile crops its middle)' );
+		$this->assertSame( 300, ArticleImage::for_attachment( $att, 'thumb' )['width'], 'smallest with a 144px short side (the tile crops its middle)' );
 	}
 
 	public function test_no_file_is_stretched_past_its_size(): void {
@@ -453,7 +452,6 @@ class ArticleImageTest extends \WP_UnitTestCase {
 		$this->clear_queue();
 
 		$step = new \ReflectionMethod( Installer::class, 'maybe_migrate_article_crops' );
-		$step->setAccessible( true );
 		$step->invoke( null, 77 );
 		$this->assertFalse( $this->queued( array( 0, 0 ) ), 'a current site queues nothing' );
 
@@ -484,9 +482,9 @@ class ArticleImageTest extends \WP_UnitTestCase {
 		$this->assertStringContainsString( 'data-variant="cover"', $html );
 		$this->assertStringContainsString( 'class="bn-article-card__media"', $html );
 		$this->assertStringContainsString( 'width="800" height="675"', $html );
-		$this->assertStringContainsString( 'class="bn-article-card__kicker"', $html );
-		$this->assertStringContainsString( 'class="bn-article-card__read"', $html );
-		$this->assertStringContainsString( 'Read article', $html );
+		$this->assertStringContainsString( 'bn-post-card__bridge-kind', $html, 'the shared kicker: icon and label' );
+		$this->assertStringContainsString( 'bn-post-card__bridge-card', $html, 'the cover card is the shared feed block' );
+		$this->assertStringNotContainsString( 'Read article', $html, 'the title is the way in; no second link' );
 		$this->assertStringNotContainsString( 'data-image="none"', $html );
 	}
 

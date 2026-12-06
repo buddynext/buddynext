@@ -393,7 +393,7 @@ final class Handle {
 		// every mention and link written before the rename — and because
 		// is_slug_available() refuses a used handle to everyone else, an old
 		// mention can never start pointing at a different person.
-		$previous_owner = self::previous_owner( $handle );
+		$previous_owner = self::linked_previous_owner( $handle );
 		if ( $previous_owner instanceof \WP_User ) {
 			return $previous_owner;
 		}
@@ -514,6 +514,12 @@ final class Handle {
 			return self::taken_error();
 		}
 
+		// Another member's username, as PageRouter::slug_refusal() refuses it.
+		$login_owner = get_user_by( 'login', $handle );
+		if ( $login_owner instanceof \WP_User && (int) $login_owner->ID !== $user_id ) {
+			return self::taken_error();
+		}
+
 		$reserved = self::previous_owner( $handle );
 		if ( $reserved instanceof \WP_User && (int) $reserved->ID !== $user_id ) {
 			return self::taken_error();
@@ -604,15 +610,312 @@ final class Handle {
 	 * URL-safe the way WordPress makes a nicename, or user-{id} when nothing of
 	 * the username survives (a username in a non-Latin script).
 	 *
+	 * A username that is an email address is never used: core would publish
+	 * jane-doeexample-com in every profile URL and mention, which is the address.
+	 * Such a member gets name_handle() instead.
+	 *
 	 * @since 1.3.0
+	 * @since 1.3.1 Email usernames get a name-based handle.
 	 *
 	 * @param \WP_User $user Member.
 	 * @return string
 	 */
 	public static function default_for( \WP_User $user ): string {
-		// The way core derives a nicename: strict ASCII username, then a slug.
-		$safe = sanitize_title( sanitize_user( mb_substr( (string) $user->user_login, 0, 50 ), true ) );
-		return true === self::validate( $safe ) ? $safe : 'user-' . (int) $user->ID;
+		$login = (string) $user->user_login;
+		if ( ! is_email( $login ) ) {
+			// The way core derives a nicename: strict ASCII username, then a slug.
+			$safe = sanitize_title( sanitize_user( mb_substr( $login, 0, 50 ), true ) );
+			return true === self::validate( $safe ) ? $safe : 'user-' . (int) $user->ID;
+		}
+
+		return self::name_default( $user );
+	}
+
+	/**
+	 * The name-based handle for a member: name_handle() over their display name,
+	 * then first and last name.
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param \WP_User $user Member.
+	 * @return string
+	 */
+	public static function name_default( \WP_User $user ): string {
+		$user_id = (int) $user->ID;
+
+		return self::name_handle(
+			array(
+				(string) $user->display_name,
+				trim( get_user_meta( $user_id, 'first_name', true ) . ' ' . get_user_meta( $user_id, 'last_name', true ) ),
+			),
+			(string) $user->user_login,
+			(string) $user->user_email,
+			$user_id
+		);
+	}
+
+	/**
+	 * A free handle built from the first usable name, or user-{id}.
+	 *
+	 * A name is skipped when it holds an `@`, when it is just the username (core
+	 * copies the login into display_name when no name is given), or when its slug
+	 * is the whole address. A name that happens to equal the address's local part
+	 * is still the member's own name and is used (owner decision, 2026-12-03).
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param string[] $names   Candidate names, best first.
+	 * @param string   $login   Username.
+	 * @param string   $email   Email address.
+	 * @param int      $user_id Member the handle is for.
+	 * @return string
+	 */
+	public static function name_handle( array $names, string $login, string $email, int $user_id ): string {
+		foreach ( $names as $name ) {
+			$name = trim( (string) $name );
+			if ( '' === $name || str_contains( $name, '@' ) || $name === $login ) {
+				continue;
+			}
+			$base = trim( substr( sanitize_title( sanitize_user( $name, true ) ), 0, self::MAX_LENGTH - 4 ), '-' );
+			if ( true !== self::validate( $base ) || self::is_email_derived( $base, '', $email ) || ( is_email( $login ) && self::is_email_derived( $base, '', $login ) ) ) {
+				continue;
+			}
+			// shortcut: tries -2 to -20 only; a twenty-first same-name member gets user-{id}.
+			for ( $n = 1; $n <= 20; $n++ ) {
+				$candidate = 1 === $n ? $base : $base . '-' . $n;
+				if ( \BuddyNext\Core\PageRouter::is_slug_available( $candidate, $user_id ) ) {
+					return $candidate;
+				}
+			}
+		}
+
+		return 'user-' . $user_id;
+	}
+
+	/**
+	 * Whether a handle was built from the member's email address.
+	 *
+	 * True for a handle holding an `@`, and for the slug core makes of the address
+	 * (or, when the username is an address, of the username and its local part),
+	 * with or without core's -2 de-duplication suffix. The local part counts only
+	 * when the username is an email: a username like `bob` is the member's own
+	 * choice even when their address happens to start the same way.
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param string $handle Handle to test.
+	 * @param string $login  The member's username.
+	 * @param string $email  The member's email address.
+	 * @return bool
+	 */
+	public static function is_email_derived( string $handle, string $login, string $email ): bool {
+		if ( '' === $handle ) {
+			return false;
+		}
+		if ( str_contains( $handle, '@' ) ) {
+			return true;
+		}
+
+		$sources = array( $email );
+		if ( is_email( $login ) ) {
+			$sources[] = $login;
+			$sources[] = (string) strstr( $login, '@', true );
+		}
+		$unsuffixed = (string) preg_replace( '/-\d+\z/', '', $handle );
+		foreach ( $sources as $source ) {
+			$slug = '' === $source ? '' : sanitize_title( mb_substr( $source, 0, 50 ) );
+			if ( '' !== $slug && ( $slug === $handle || $slug === $unsuffixed ) ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * Give a new account with an email username its name-based default handle,
+	 * and never an email address as its display name.
+	 *
+	 * Runs first on `user_register`, so no listener (welcome email, search index)
+	 * sees the address-shaped nicename or name core wrote. Goes through
+	 * apply_default(), the same write as the upgrade step. The address-shaped
+	 * value stays in the history, so nobody else can take it, and
+	 * linked_previous_owner() never answers a lookup for it, so an address cannot
+	 * be tested for membership.
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param int $user_id New member.
+	 * @return void
+	 */
+	public static function on_user_register( int $user_id ): void {
+		$user = get_userdata( $user_id );
+		if ( ! $user instanceof \WP_User ) {
+			return;
+		}
+		if ( '' === (string) get_user_meta( $user_id, 'bn_profile_slug', true )
+			&& self::is_email_derived( (string) $user->user_nicename, (string) $user->user_login, (string) $user->user_email ) ) {
+			self::apply_default( $user_id, self::default_for( $user ) );
+		}
+		self::hide_email_name( $user_id );
+	}
+
+	/**
+	 * Replace a display name that is an email address.
+	 *
+	 * Core copies the username into display_name when no name is given, so an
+	 * email username becomes the public name on every surface that prints one
+	 * (directory, profile, author page, REST, mentions, emails). The name becomes
+	 * the member's first and last name, or their handle until they set one
+	 * (card 10571499654). A display name that is not an address is left alone.
+	 * The search index follows through reindex_on_identity_change().
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param int $user_id Member.
+	 * @return bool True when the name was replaced.
+	 */
+	public static function hide_email_name( int $user_id ): bool {
+		clean_user_cache( $user_id );
+		$user = get_userdata( $user_id );
+		if ( ! $user instanceof \WP_User || ! is_email( trim( (string) $user->display_name ) ) ) {
+			return false;
+		}
+
+		$updated = wp_update_user(
+			array(
+				'ID'           => $user_id,
+				'display_name' => self::name_instead_of_email( $user_id, $user->to_array() ),
+			)
+		);
+		clean_user_cache( $user_id );
+
+		return ! is_wp_error( $updated );
+	}
+
+	/**
+	 * Refresh a member's search index entry whenever a save changes their name
+	 * or handle, whichever path made the save (profile edit, wp-admin, an import,
+	 * keep_email_out_of_name() during a handle move, the upgrade step).
+	 *
+	 * Hooked to `profile_update`, so it follows the stored values, not the return
+	 * value of whichever helper asked for the save: the index title is the
+	 * display name, and a stale one keeps answering searches for the old name.
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param int   $user_id  Member.
+	 * @param mixed $old_user The account as it was before the save.
+	 * @return void
+	 */
+	public static function reindex_on_identity_change( $user_id, $old_user = null ): void {
+		$user_id = (int) $user_id;
+		$user    = get_userdata( $user_id );
+		if ( ! $user instanceof \WP_User || ! $old_user instanceof \WP_User ) {
+			return;
+		}
+		if ( $user->display_name === $old_user->display_name && $user->user_nicename === $old_user->user_nicename ) {
+			return;
+		}
+
+		/** This action is documented in includes/Profile/ProfileService.php */
+		do_action( 'buddynext_index_user', $user_id );
+	}
+
+	/**
+	 * Keep an email address out of a display name saved on an existing account.
+	 *
+	 * The write-side half of hide_email_name(): profile.php offers the username
+	 * (an address, for these members) as a "display name publicly as" choice, and
+	 * imports or shop plugins update accounts with it. New accounts are handled on
+	 * user_register, once their handle is final.
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param array<string,mixed>      $data     User row about to be written.
+	 * @param bool                     $update   Whether an existing account is updated.
+	 * @param int|null                 $user_id  Member, on update.
+	 * @param array<string,mixed>|null $userdata Raw data passed to wp_insert_user().
+	 * @return array<string,mixed>
+	 */
+	public static function keep_email_out_of_name( $data, $update = false, $user_id = null, $userdata = null ) {
+		if ( ! is_array( $data ) || ! $update || ! is_email( trim( (string) ( $data['display_name'] ?? '' ) ) ) ) {
+			return $data;
+		}
+
+		$data['display_name'] = self::name_instead_of_email( (int) $user_id, array_merge( (array) $userdata, $data ) );
+
+		return $data;
+	}
+
+	/**
+	 * The public name for a member whose display name is an email address: their
+	 * first and last name, else their handle, else user-{id} when the handle is
+	 * still built from the address.
+	 *
+	 * @param int                 $user_id Member.
+	 * @param array<string,mixed> $fields  user_nicename, user_login, user_email, optionally first_name and last_name.
+	 * @return string
+	 */
+	private static function name_instead_of_email( int $user_id, array $fields ): string {
+		$first = $fields['first_name'] ?? get_user_meta( $user_id, 'first_name', true );
+		$last  = $fields['last_name'] ?? get_user_meta( $user_id, 'last_name', true );
+		$name  = trim( (string) $first . ' ' . (string) $last );
+		if ( '' !== $name && ! str_contains( $name, '@' ) ) {
+			return $name;
+		}
+
+		$handle = (string) ( $fields['user_nicename'] ?? '' );
+		if ( '' === $handle || self::is_email_derived( $handle, (string) ( $fields['user_login'] ?? '' ), (string) ( $fields['user_email'] ?? '' ) ) ) {
+			return 'user-' . $user_id;
+		}
+
+		return $handle;
+	}
+
+	/**
+	 * Put a member on a handle nobody chose: $handle, or user-{id} when $handle
+	 * cannot be had (taken in a race, reserved since). The member reads as "on
+	 * the default" afterwards; the old handle stays in the history.
+	 *
+	 * The one write behind new accounts, BuddyNext's own signup and the 1.3.1
+	 * upgrade step.
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param int    $user_id  Member.
+	 * @param string $handle   Handle to try first.
+	 * @param bool   $keep_old False when the old nicename was never shown (an
+	 *                         account being created): it is left out of the
+	 *                         history, so it never resolves. It stays reserved
+	 *                         because it is the member's login, and
+	 *                         PageRouter::slug_refusal() refuses another member's
+	 *                         login.
+	 * @return true|\WP_Error
+	 */
+	public static function apply_default( int $user_id, string $handle, bool $keep_old = true ): bool|\WP_Error {
+		$user = get_userdata( $user_id );
+		$old  = $user instanceof \WP_User ? (string) $user->user_nicename : '';
+
+		$set = self::set( $user_id, $handle, true );
+		if ( is_wp_error( $set ) ) {
+			$set = self::set( $user_id, 'user-' . $user_id, true );
+		}
+		if ( is_wp_error( $set ) ) {
+			return $set;
+		}
+
+		delete_user_meta( $user_id, 'bn_profile_slug' );
+		if ( ! $keep_old ) {
+			$history = array_values( array_diff( self::history( $user_id ), array( $old ) ) );
+			if ( array() === $history ) {
+				delete_user_meta( $user_id, self::HISTORY_META );
+			} else {
+				update_user_meta( $user_id, self::HISTORY_META, $history );
+			}
+		}
+		clean_user_cache( $user_id );
+
+		return true;
 	}
 
 	/**
@@ -735,6 +1038,29 @@ final class Handle {
 		$stored = get_user_meta( $user_id, self::HISTORY_META, true );
 
 		return is_array( $stored ) ? array_values( array_filter( array_map( 'strval', $stored ) ) ) : array();
+	}
+
+	/**
+	 * The member who used this handle before, for a lookup (a profile URL or a
+	 * mention).
+	 *
+	 * An old handle built from the member's address stays reserved through
+	 * previous_owner() but never answers here: typing an address must not reveal
+	 * who holds it. A username the member chose stays linkable even when it
+	 * matches their local part, so their old links keep working.
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param string $handle Handle without a leading `@`.
+	 * @return \WP_User|null
+	 */
+	public static function linked_previous_owner( string $handle ): ?\WP_User {
+		$owner = self::previous_owner( $handle );
+		if ( $owner instanceof \WP_User && self::is_email_derived( $handle, (string) $owner->user_login, (string) $owner->user_email ) ) {
+			return null;
+		}
+
+		return $owner;
 	}
 
 	/**

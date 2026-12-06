@@ -48,6 +48,10 @@ class ComposerToolsTest extends \WP_UnitTestCase {
 		$this->assertStringContainsString( 'data-wp-on--click="actions.toggleMore"', $more[0] );
 		$this->assertStringContainsString( 'aria-label="More tools"', $more[0] );
 		$this->assertStringContainsString( 'title="More tools"', $more[0] );
+		// A tool that is on inside More says so on the button: a dot, and a name that lists what is on.
+		$this->assertStringContainsString( 'data-wp-bind--aria-label="state.moreLabel"', $more[0] );
+		$this->assertStringContainsString( 'data-wp-class--has-active="state.moreActive"', $more[0] );
+		$this->assertStringContainsString( 'bn-composer__more-dot', $html );
 
 		$this->assertSame( 1, preg_match( '/aria-controls="([^"]+)"/', $more[0], $controls ) );
 		$this->assertSame( 1, preg_match( '/<div class="bn-composer__more-tools"\s+id="' . preg_quote( $controls[1], '/' ) . '"[^>]*data-wp-class--is-open="state.moreOpen"/s', $html ), 'aria-controls names the tools row.' );
@@ -89,5 +93,18 @@ class ComposerToolsTest extends \WP_UnitTestCase {
 
 		update_user_meta( $uid, 'bn_avatar', 'https://example.org/ada.jpg' );
 		$this->assertMatchesRegularExpression( '/bn-composer__avatar".*?<img src="https:\/\/example\.org\/ada\.jpg/s', $this->render( $uid ), 'With a photo: the photo.' );
+	}
+
+	public function test_polls_off_renders_no_poll_panel_and_polls_on_renders_it_shut(): void {
+		$author = self::factory()->user->create( array( 'role' => 'author' ) );
+
+		update_option( 'buddynext_features', array( 'polls' => 0 ) );
+		$off = $this->render( $author );
+		$this->assertStringNotContainsString( 'bn-composer__poll-options', $off, 'No poll panel to open when polls are off.' );
+		$this->assertStringNotContainsString( 'actions.togglePoll', $off );
+
+		update_option( 'buddynext_features', array( 'polls' => 1 ) );
+		$on = $this->render( $author );
+		$this->assertMatchesRegularExpression( '/<div class="bn-composer__poll-options"\s+hidden\s+data-wp-bind--hidden="!state\.isPoll"[^>]*>/', $on, 'Polls on: the panel starts hidden and stays hidden without the store.' );
 	}
 }

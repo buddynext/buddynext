@@ -69,7 +69,6 @@ class PageCachePurgerTest extends \WP_UnitTestCase {
 	private function forget_purges(): void {
 		$this->purged = array();
 		$prop         = new \ReflectionProperty( PageCachePurger::class, 'purged' );
-		$prop->setAccessible( true );
 		$prop->setValue( null, array() );
 	}
 
@@ -169,7 +168,6 @@ class PageCachePurgerTest extends \WP_UnitTestCase {
 		$reset    = function (): void {
 			$this->purged = array();
 			$prop         = new \ReflectionProperty( PageCachePurger::class, 'purged' );
-			$prop->setAccessible( true );
 			$prop->setValue( null, array() );
 		};
 
@@ -280,7 +278,6 @@ class PageCachePurgerTest extends \WP_UnitTestCase {
 	 */
 	public function test_saving_an_owner_setting_flushes_the_page_cache_but_a_runtime_flag_does_not(): void {
 		$reset = new \ReflectionProperty( PageCachePurger::class, 'purged_all' );
-		$reset->setAccessible( true );
 		$reset->setValue( null, false );
 
 		$flushed = 0;

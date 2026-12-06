@@ -14,6 +14,7 @@ declare( strict_types=1 );
 
 namespace BuddyNext\Reactions;
 
+use BuddyNext\Core\IconService;
 use WP_Error;
 use BuddyNext\Moderation\InteractionGuard;
 
@@ -240,9 +241,9 @@ class ReactionService {
 		 * Filter the allowed reaction type slugs.
 		 *
 		 * Return an array of lowercase alphanumeric slugs. Each slug must have a
-		 * corresponding SVG at assets/icons/reaction-{slug}.svg and a CSS colour
-		 * token --bn-reaction-{slug}. Adding a new type here without providing
-		 * the icon/CSS will cause a broken UI in the reaction picker.
+		 * a CSS colour token --bn-reaction-{slug}, and either a bundled emoji at
+		 * assets/emoji/{slug}.svg or a `char` and `color` from
+		 * buddynext_reaction_meta (or a URL from buddynext_emoji_url).
 		 *
 		 * @since 1.0.0
 		 *
@@ -320,7 +321,7 @@ class ReactionService {
 	 * char, colour token, and SVG icon URL (buddynext_reaction_meta supplies the
 	 * char/colour; Pro custom slugs ship their own reaction-{slug}.svg).
 	 *
-	 * @return array<int,array{slug:string,label:string,char:string,color:string,icon_url:string}>
+	 * @return array<int,array{slug:string,label:string,char:string,color:string,icon_url:string,animated_url:string}>
 	 */
 	public static function enabled_reactions(): array {
 		$reactions = array();
@@ -337,11 +338,12 @@ class ReactionService {
 			);
 
 			$reactions[] = array(
-				'slug'     => $slug,
-				'label'    => self::label( $slug ),
-				'char'     => (string) ( $meta['char'] ?? '' ),
-				'color'    => (string) ( $meta['color'] ?? '' ),
-				'icon_url' => defined( 'BUDDYNEXT_URL' ) ? BUDDYNEXT_URL . 'assets/icons/reaction-' . rawurlencode( $slug ) . '.svg' : '',
+				'slug'         => $slug,
+				'label'        => self::label( $slug ),
+				'char'         => (string) ( $meta['char'] ?? '' ),
+				'color'        => (string) ( $meta['color'] ?? '' ),
+				'icon_url'     => IconService::emoji_url( $slug ),
+				'animated_url' => IconService::emoji_animated_url( $slug ),
 			);
 		}
 
@@ -409,9 +411,9 @@ class ReactionService {
 	}
 
 	/**
-	 * Toggle a reaction and return the updated counts for all types.
+	 * Deprecated: toggle a reaction and return the updated counts for all types.
 	 *
-	 * Spec-named alias for toggle() that also returns a full counts array.
+	 * Alias for toggle() that also returns a full counts array.
 	 *
 	 * - Same emoji as existing: removes the reaction.
 	 * - Different emoji from existing: replaces the existing reaction.
@@ -422,8 +424,10 @@ class ReactionService {
 	 * @param int    $object_id   Object ID.
 	 * @param string $reaction_type Emoji identifier (one of the six allowed types).
 	 * @return array New reaction counts keyed by emoji slug.
+	 * @deprecated 1.3.1 Use ReactionService::toggle(), then ReactionService::get_counts().
 	 */
 	public function toggle_reaction( int $user_id, string $object_type, int $object_id, string $reaction_type ): array {
+		_deprecated_function( __METHOD__, '1.3.1', 'ReactionService::toggle()' );
 		$this->toggle( $user_id, $object_type, $object_id, $reaction_type );
 		return $this->get_counts( $object_type, $object_id );
 	}
@@ -597,14 +601,17 @@ class ReactionService {
 
 		global $wpdb;
 
+		// Reactors hidden from the viewer are left out; the stored total stays as it is.
+		$hidden = buddynext_service( 'privacy' )->hidden_members_where( 'user_id', $viewer_id );
+
 		// bn_reactions has a composite PRIMARY KEY (user_id, object_type, object_id)
 		// and no `id` column, so order by created_at only — the old query
 		// referenced a non-existent `id` and was silently erroring out.
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
 				"SELECT user_id, emoji, created_at FROM {$wpdb->prefix}bn_reactions
-				 WHERE object_type = %s AND object_id = %d
+				 WHERE object_type = %s AND object_id = %d {$hidden}
 				 ORDER BY created_at DESC
 				 LIMIT %d",
 				sanitize_key( $object_type ),
@@ -613,6 +620,7 @@ class ReactionService {
 			),
 			ARRAY_A
 		);
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 
 		$restricted_ids = array();
 		$post_owner_id  = 0;
@@ -710,12 +718,14 @@ class ReactionService {
 		$slice  = $limit + self::TOP_REACTORS_BUFFER;
 		$rows   = array();
 		$chunks = array_chunk( $object_ids, self::TOP_REACTORS_CHUNK );
+		// Inside each arm, before its LIMIT, so a hidden reactor never takes a slot.
+		$hidden = buddynext_service( 'privacy' )->hidden_members_where( 'user_id', $viewer_id );
 		foreach ( $chunks as $chunk ) {
 			$arms = array();
 			$args = array();
 			foreach ( $chunk as $oid ) {
 				$arms[] = "(SELECT user_id, object_id, created_at FROM {$wpdb->prefix}bn_reactions
-					WHERE object_type = %s AND object_id = %d
+					WHERE object_type = %s AND object_id = %d {$hidden}
 					ORDER BY created_at DESC, user_id DESC
 					LIMIT %d)";
 				$args[] = $object_type;
@@ -1229,7 +1239,7 @@ class ReactionService {
 				'slug'  => $slug,
 				'count' => (int) ( $counts[ $slug ] ?? 0 ),
 				'emoji' => function_exists( 'buddynext_get_emoji' )
-					? buddynext_get_emoji( $slug, 'bn-post-card__reaction-emoji', '' )
+					? buddynext_get_emoji( $slug, 'bn-post-card__reaction-emoji', '', true )
 					: '',
 			);
 		}

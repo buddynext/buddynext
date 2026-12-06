@@ -217,7 +217,7 @@ $signup_url = \BuddyNext\Core\PageRouter::signup_url();
 							type="submit"
 							data-wp-bind--disabled="state.submitting">
 							<span data-wp-bind--hidden="state.submitting"><?php esc_html_e( 'Create my account', 'buddynext' ); ?></span>
-							<span data-wp-bind--hidden="!state.submitting"><?php esc_html_e( 'Creating account…', 'buddynext' ); ?></span>
+							<span data-wp-bind--hidden="!state.submitting" hidden><?php esc_html_e( 'Creating account…', 'buddynext' ); ?></span>
 						</button>
 					</form>
 				</section>

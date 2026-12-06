@@ -226,6 +226,17 @@ else
 	note "bin/check-icons.sh missing"
 fi
 
+# 3a0. Bundle ceilings for the sheets gate-check P2 exempts. Release gate: the
+# ceilings are re-measured once the release's CSS work lands, not per commit.
+section "Bundle size ceilings"
+if ! bn_heavy_gate_skipped "bundle size ceilings"; then
+	if [ -x bin/check-bundle-size.sh ]; then
+		bin/check-bundle-size.sh || fail "stylesheet over its gzipped ceiling - see bin/check-bundle-size.sh"
+	else
+		note "bin/check-bundle-size.sh missing"
+	fi
+fi
+
 # 3a1. No inline <script> in admin PHP — hard gate.
 #
 # Blocking, unlike the tab cap below, because the tree is clean today: this can
@@ -288,6 +299,21 @@ if [ -f bin/check-cross-plugin-guards.php ]; then
 	fi
 else
 	note "bin/check-cross-plugin-guards.php missing"
+fi
+
+# 3d. Time standard - every shown date goes through buddynext_date_local(), the one
+# formatter (site timezone, translated names). A raw wp_date() / date_i18n() /
+# mysql2date() / get_date_from_gmt() picks its own timezone, so two screens can
+# disagree on the day near midnight. Standard: wbcom-time-standard.md.
+section "Time standard (one date formatter)"
+if [ -f bin/time-standard-check.php ]; then
+	if php bin/time-standard-check.php .; then
+		:
+	else
+		fail "raw date call - route it through buddynext_date_local(), or add a time-ok: <reason> comment"
+	fi
+else
+	fail "bin/time-standard-check.php missing"
 fi
 
 # 3bc. Surface map — the store-per-hub contract must match source.
@@ -429,11 +455,32 @@ py_gate bin/check-directive-paths.py "a directive is bound to an expression — 
 section "Client IP reader"
 py_gate bin/check-client-ip.py "the client address is read outside SafeguardService::client_ip() - see above"
 
+# Member visibility has one owner (1.3.1). Only the files listed in the script may query
+# the block table, the suspension table or the shadow-ban meta key; every other surface
+# asks PrivacyService, so blocks, suspensions and shadow bans cannot drift apart again.
+section "Visibility SQL owners"
+if bin/check-visibility-sql-owners.sh; then
+	:
+else
+	fail "raw block / suspension / shadow-ban SQL outside its owners - ask PrivacyService"
+fi
+
 # ensure_recurring() is ( $hook, $first, $interval, $group ) since 1.3.0. A caller left on
 # the old ( $hook, $interval ) order fataled every scheduling request (ArgumentCountError),
 # and a swapped pair schedules the first run decades away; PHPStan sees neither.
 section "ensure_recurring argument order"
 py_gate bin/check-ensure-recurring.py "an ensure_recurring() call uses the pre-1.3.0 argument order - see above"
+
+# Action Scheduler lookups and cancels have one door (1.3.1): CronScheduler waits for Action
+# Scheduler to be ready and counts pending or running copies on purpose. A direct as_has / as_next /
+# as_get / as_unschedule call raised "called before the Action Scheduler data store was initialized"
+# on the upgrade request. Pro runs the same script on its own code.
+section "Action Scheduler calls (CronScheduler only)"
+if bin/check-as-calls.sh; then
+	:
+else
+	fail "direct Action Scheduler lookup or cancel outside CronScheduler - see above"
+fi
 
 # The shipped .pot matches the code. A stale template hides every new string from all
 # locales (1.3.0's translatable email defaults reached no .po because the .pot predated them).
@@ -450,6 +497,20 @@ fi
 # translated msgstr that lost a placeholder, a malformed .po/.mo. bin/test-translation-gate.sh is the negative control.
 section "Translation structure"
 py_gate bin/check-translations.py "a translated entry lost a placeholder or a .po/.mo is malformed - restore the placeholder and rebuild the .mo (see bin/check-translations.py)"
+
+# Coverage: every shipped locale answers every msgid (floor in .i18n-coverage.json, 100%). Fails
+# on any empty or fuzzy msgstr, so a new string cannot ship untranslated in the ten locales.
+section "Translation coverage"
+if ! bn_heavy_gate_skipped "translation coverage"; then
+	php bin/check-i18n-coverage.php || fail "a shipped locale has untranslated or fuzzy strings - translate them, then bin/i18n.sh"
+fi
+
+# Glossary: one word per core product term (Space, Community, Plan, ...) per locale, chosen in
+# .wbcom-i18n-variants.json. Fails on a forbidden variant in any shipped msgstr.
+section "Translation glossary"
+if ! bn_heavy_gate_skipped "translation glossary"; then
+	python3 bin/check-i18n-glossary.py || fail "a translation uses a variant of a glossary term - use the chosen word (see .wbcom-i18n-variants.json), then bin/i18n.sh"
+fi
 
 # Translation READINESS (anyone can add a language): every user-facing string wrapped, correctly
 # domained and structured (ordered placeholders, _n() plurals, no concatenation), loadable. Ratchet

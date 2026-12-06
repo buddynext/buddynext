@@ -242,6 +242,9 @@ class JetonomyBridge {
 		// from the soft delete above. Mirrors jetonomy_after_delete_reply, which
 		// the reply side already hooks.
 		add_action( 'jetonomy_after_delete_post', array( $this, 'on_post_hard_deleted' ), 10, 1 );
+		// A topic removed past that hook (direct SQL, a cleanup script) still leaves a search row; search asks
+		// whether the topic exists and drops the row when it does not.
+		\BuddyNext\Core\ObjectLabels::answer_for( 'discussion', array( $this, 'existing_discussion_ids' ) );
 		// A Space purge removes its topics in bulk, so jetonomy_after_delete_post never fires for them; Jetonomy tells the
 		// host community with this instead, once per purged topic. The ids are gathered and removed in batches.
 		add_action( 'jetonomy_community_notification_removed', array( $this, 'on_purged_object_removed' ), 10, 2 );
@@ -973,8 +976,11 @@ class JetonomyBridge {
 		$facts   = array(
 			array(
 				'icon' => 'message-circle',
-				/* translators: %d: number of replies. */
-				'text' => sprintf( _n( '%d reply', '%d replies', $replies, 'buddynext' ), $replies ),
+				// No zero count: an unanswered topic invites the first reply instead of announcing "0 replies".
+				'text' => 0 === $replies
+					? __( 'Be the first to reply', 'buddynext' )
+					/* translators: %d: number of replies. */
+					: sprintf( _n( '%d reply', '%d replies', $replies, 'buddynext' ), $replies ),
 			),
 		);
 		if ( 0 !== $votes ) {
@@ -1068,6 +1074,34 @@ class JetonomyBridge {
 			)
 		);
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
+	}
+
+	/**
+	 * The discussion ids among those given that still have a jt_posts row.
+	 *
+	 * One query for a whole page (the buddynext_object_exists answer for 'discussion').
+	 * Null when the read fails, so a missing table is "cannot tell", never "gone".
+	 *
+	 * @param int[] $ids Discussion (jt_posts) ids.
+	 * @return int[]|null
+	 */
+	public function existing_discussion_ids( array $ids ): ?array {
+		global $wpdb;
+
+		$ids = array_values( array_filter( array_map( 'intval', $ids ) ) );
+		if ( ! $ids ) {
+			return array();
+		}
+
+		$placeholders = implode( ', ', array_fill( 0, count( $ids ), '%d' ) );
+		$suppress     = $wpdb->suppress_errors();
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- $placeholders is a counted "%d, ..." list and every id is bound.
+		$found = $wpdb->get_col( $wpdb->prepare( "SELECT id FROM {$wpdb->prefix}jt_posts WHERE id IN ( {$placeholders} )", ...$ids ) );
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
+		$failed = '' !== (string) $wpdb->last_error;
+		$wpdb->suppress_errors( $suppress );
+
+		return $failed ? null : array_map( 'intval', (array) $found );
 	}
 
 	/**
@@ -3071,15 +3105,38 @@ class JetonomyBridge {
 	 * @return mixed The response, or a WP_Error that refuses the edit.
 	 */
 	public function check_forum_edit( $response, $handler, $request ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.Found -- filter signature.
-		if ( ! $request instanceof \WP_REST_Request || 'PATCH' !== $request->get_method() || ! preg_match( '#^/jetonomy/v1/(?:posts|replies)/\d+$#', $request->get_route() ) ) {
+		if ( ! $request instanceof \WP_REST_Request || 'PATCH' !== $request->get_method() || ! preg_match( '#^/jetonomy/v1/(posts|replies)/(\d+)$#', $request->get_route(), $target ) ) {
 			return $response;
 		}
 		$text = trim( (string) $request->get_param( 'title' ) . "\n" . (string) $request->get_param( 'content' ) );
 		if ( '' === $text || is_wp_error( $response ) ) {
 			return $response;
 		}
-		$checked = $this->scan_forum_text( array( 'author_id' => get_current_user_id() ), $text );
+		$checked = $this->scan_forum_text( array( 'author_id' => get_current_user_id() ), $text, $this->space_id_for_forum_item( 'replies' === $target[1] ? 'reply' : 'topic', (int) $target[2] ) );
 		return is_wp_error( $checked ) ? $checked : $response;
+	}
+
+	/**
+	 * The BuddyNext Space of the forum a topic or reply lives in (0 = none), so a forum
+	 * write in a Space meets that Space's own banned words.
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param string $kind 'topic' (jt_posts.id) or 'reply' (jt_replies.id).
+	 * @param int    $id   Topic or reply id.
+	 * @return int
+	 */
+	private function space_id_for_forum_item( string $kind, int $id ): int {
+		if ( $id <= 0 || ! class_exists( 'Jetonomy\Models\Post' ) ) {
+			return 0;
+		}
+		global $wpdb;
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$forum_id = 'reply' === $kind
+			? $wpdb->get_var( $wpdb->prepare( "SELECT p.space_id FROM {$wpdb->prefix}jt_replies r INNER JOIN {$wpdb->prefix}jt_posts p ON p.id = r.post_id WHERE r.id = %d", $id ) )
+			: $wpdb->get_var( $wpdb->prepare( "SELECT space_id FROM {$wpdb->prefix}jt_posts WHERE id = %d", $id ) );
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		return $this->space_id_for_forum( (int) $forum_id );
 	}
 
 	/**
@@ -3193,7 +3250,7 @@ class JetonomyBridge {
 	 * @return mixed The data, or a WP_Error that refuses the reply.
 	 */
 	public function check_new_reply( $data ) {
-		return is_array( $data ) ? $this->scan_forum_text( $data, (string) ( $data['content'] ?? '' ) ) : $data;
+		return is_array( $data ) ? $this->scan_forum_text( $data, (string) ( $data['content'] ?? '' ), $this->space_id_for_forum_item( 'topic', (int) ( $data['post_id'] ?? 0 ) ) ) : $data;
 	}
 
 	/**
@@ -4058,7 +4115,7 @@ class JetonomyBridge {
 		}
 
 		$comment = ( new \BuddyNext\Comments\CommentService() )->get( $comment_id );
-		$content = null !== $comment ? trim( (string) ( $comment['content'] ?? '' ) ) : '';
+		$content = null !== $comment ? trim( buddynext_member_text( 'comment', (int) $comment_id, (string) ( $comment['content'] ?? '' ) ) ) : '';
 		if ( '' === $content ) {
 			return;
 		}
@@ -4071,8 +4128,8 @@ class JetonomyBridge {
 				$data     = array(
 					'post_id'       => $topic_id,
 					'author_id'     => $user_id,
-					'content'       => wp_kses_post( $content ),
-					'content_plain' => wp_strip_all_tags( $content ),
+					'content'       => buddynext_text_to_html( $content ),
+					'content_plain' => $content,
 				);
 				$reply_id = \Jetonomy\Models\Reply::create( $parent_reply > 0 ? $data + array( 'parent_id' => $parent_reply ) : $data );
 				if ( $parent_reply > 0 && is_wp_error( $reply_id ) ) {
@@ -4209,7 +4266,7 @@ class JetonomyBridge {
 			return;
 		}
 		$comment = $comments->get( $comment_id );
-		$content = null !== $comment ? trim( (string) ( $comment['content'] ?? '' ) ) : '';
+		$content = null !== $comment ? trim( buddynext_member_text( 'comment', (int) $comment_id, (string) ( $comment['content'] ?? '' ) ) ) : '';
 		if ( '' === $content ) {
 			return;
 		}
@@ -4218,8 +4275,8 @@ class JetonomyBridge {
 				\Jetonomy\Models\Reply::update(
 					$reply_id,
 					array(
-						'content'       => wp_kses_post( $content ),
-						'content_plain' => wp_strip_all_tags( $content ),
+						'content'       => buddynext_text_to_html( $content ),
+						'content_plain' => $content,
 					)
 				);
 			}
@@ -5790,7 +5847,7 @@ class JetonomyBridge {
 	 *
 	 * @param int $space_id BuddyNext space ID.
 	 * @param int $limit    Max rows (1-50). Default 20.
-	 * @return object[] Each row: id, title, slug, reply_count, vote_score, created_at, author_id, author_name, author_login.
+	 * @return object[] Each row: id, title, slug, reply_count, vote_score, created_at, author_id, author_name, author_login (the handle, never the login).
 	 */
 	public function space_discussions( int $space_id, int $limit = 20 ): array {
 		$rows = $this->public_space_discussions( $space_id, $limit );
@@ -5810,7 +5867,7 @@ class JetonomyBridge {
 			$wpdb->prepare(
 				"SELECT p.id, p.title, p.slug, p.reply_count, p.vote_score, p.created_at,
 				        p.is_sticky, p.is_closed, p.is_resolved, p.accepted_reply_id,
-				        p.author_id, u.display_name AS author_name, u.user_login AS author_login{$this->anonymous_column( 'p' )}
+				        p.author_id, u.display_name AS author_name, u.user_nicename AS author_login{$this->anonymous_column( 'p' )}
 				 FROM {$wpdb->prefix}jt_posts p
 				 LEFT JOIN {$wpdb->users} u ON u.ID = p.author_id
 				 WHERE p.space_id = %d AND p.status = 'publish' AND p.is_private = 1 AND p.author_id = %d
@@ -5890,7 +5947,7 @@ class JetonomyBridge {
 			$wpdb->prepare(
 				"SELECT p.id, p.title, p.slug, p.reply_count, p.vote_score, p.created_at,
 				        p.is_sticky, p.is_closed, p.is_resolved, p.accepted_reply_id,
-				        p.author_id, u.display_name AS author_name, u.user_login AS author_login{$this->anonymous_column( 'p' )}
+				        p.author_id, u.display_name AS author_name, u.user_nicename AS author_login{$this->anonymous_column( 'p' )}
 				 FROM {$wpdb->prefix}jt_posts p
 				 LEFT JOIN {$wpdb->users} u ON u.ID = p.author_id
 				 WHERE p.space_id = %d AND p.status = 'publish' AND p.is_private = 0

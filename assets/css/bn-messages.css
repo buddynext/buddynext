@@ -47,6 +47,8 @@
 	height: calc(100dvh - var(--bn-msg-chrome, 200px));
 	overflow: hidden;
 	min-height: 480px;
+	/* Room for a theme header that paints over the pane's top; measured by fitViewport, 0 when nothing covers it. */
+	margin-block-start: var(--bn-msg-cover, 0px);
 	border: 0;
 	border-radius: 0;
 	background: transparent;
@@ -214,7 +216,7 @@
 }
 
 .bn-dm-rail__item.is-unread {
-	background: color-mix(in oklch, var(--bn-accent) 4%, transparent);
+	background: color-mix(in oklab, var(--bn-accent) 4%, transparent);
 }
 
 .bn-dm-rail__item-info {
@@ -252,6 +254,11 @@
 	color: var(--bn-ink-4);
 	flex-shrink: 0;
 	letter-spacing: var(--bn-ls-wide);
+}
+
+/* The open conversation's row is a raised tint: the faint ink drops under 4.5:1 there, so it takes the secondary ink. */
+.bn-dm-rail__item[aria-current="true"] .bn-dm-rail__item-time {
+	color: var(--bn-ink-2);
 }
 
 .bn-dm-rail__item.is-unread .bn-dm-rail__item-time {
@@ -377,6 +384,11 @@
 	display: none;
 }
 
+/* The page h1 sits in the rail; the thread's own title only exists while the rail is hidden (mobile). */
+.bn-dm-pane__title {
+	display: none;
+}
+
 .bn-dm-pane__identity {
 	flex: 1;
 	min-width: 0;
@@ -430,7 +442,8 @@
  */
 .bn-dm-pane__actions .bn-btn,
 .bn-dm-pane__back {
-	min-inline-size: 0;
+	/* Pinned to the tap floor, never a theme's wider min-width nor the 30-38px the padding alone gives. */
+	min-inline-size: var(--bn-tap);
 	flex-shrink: 0;
 }
 
@@ -622,8 +635,8 @@
 }
 
 .bn-dm-bubble.is-mine .bn-dm-bubble__quoted {
-	background: color-mix(in oklch, var(--bn-accent-fg) 20%, transparent);
-	border-inline-start-color: color-mix(in oklch, var(--bn-accent-fg) 60%, transparent);
+	background: color-mix(in oklab, var(--bn-accent-fg) 20%, transparent);
+	border-inline-start-color: color-mix(in oklab, var(--bn-accent-fg) 60%, transparent);
 	color: var(--bn-accent-fg);
 }
 
@@ -771,7 +784,8 @@
 	transform: translateY(-50%);
 	display: inline-flex;
 	align-items: center;
-	gap: var(--bn-s1);
+	/* 32px buttons 8px apart: each hit area (bn-base.css) reaches 40px without taking its neighbour's. */
+	gap: var(--bn-s2);
 	opacity: 0;
 	pointer-events: none;
 	transition: opacity var(--bn-dur-fast) var(--bn-ease);
@@ -812,8 +826,8 @@
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	width: 26px;
-	height: 26px;
+	width: var(--bn-s8);
+	height: var(--bn-s8);
 	padding: 0;
 	border: 1px solid var(--bn-line);
 	border-radius: var(--bn-r-full);
@@ -895,16 +909,32 @@
  * neighbour; block-level flex + justify-content aligns it to the sender's side.
  */
 @media (hover: none) {
+	/*
+	 * Collapsed at rest so a thread is not four round buttons per bubble. A tap
+	 * on a message (onThreadClick) opens .is-actions-open; :focus-within covers a
+	 * keyboard or screen-reader user landing on a button. Collapsed by size, not
+	 * display:none, so the buttons stay in the accessibility tree.
+	 */
 	.bn-dm-msg__actions {
 		position: static;
 		display: flex;
-		opacity: 1;
-		pointer-events: auto;
+		opacity: 0;
+		pointer-events: none;
+		block-size: 0;
+		overflow: hidden;
 		top: auto;
 		bottom: auto;
 		inset-inline: auto;
 		transform: none;
 		padding: 0;
+		margin-top: 0;
+	}
+	.bn-dm-msg.is-actions-open .bn-dm-msg__actions,
+	.bn-dm-msg:focus-within .bn-dm-msg__actions {
+		opacity: 1;
+		pointer-events: auto;
+		block-size: auto;
+		overflow: visible;
 		margin-top: var(--bn-s1);
 	}
 	.bn-dm-msg:not(.is-mine) .bn-dm-msg__actions {
@@ -1061,7 +1091,9 @@
  * :focus-visible), which made the focused textarea draw a second border INSIDE
  * the row's border - a nested double box. Reset the border here so only the
  * row shows a single box on focus. */
-.bn-dm-composer__input:focus-visible {
+/* Doubled class: bn-base's .bn-textarea.bn-textarea:focus-visible (0,3,0) painted the
+ * ring on the textarea itself, inside the row's ring. */
+.bn-dm-composer__row .bn-dm-composer__input.bn-dm-composer__input:focus-visible {
 	outline: 1px solid transparent;
 	border: none;
 	box-shadow: none;
@@ -1561,8 +1593,46 @@
 	.bn-split.bn-dm {
 		display: flex;
 		flex-direction: column;
+		/*
+		 * The fixed bottom tab bar covers the last --bn-mobile-nav-h of the
+		 * viewport (shell/extras.js measures it, safe-area inset included), so
+		 * the pane stops above it and the composer is never under the bar.
+		 */
+		height: calc(100dvh - var(--bn-msg-chrome, 200px) - var(--bn-mobile-nav-h, 60px));
 	}
 
+	/* A phone has no room for the 480px desktop floor: header + toolbar + bar leave ~390px at 667px tall. */
+	.bn-split.bn-dm {
+		min-height: 320px;
+	}
+
+	/* Flush to the bar: the column's own bottom padding (which fitViewport also subtracts) is the 20px gap otherwise. */
+	.bn-app.bn-app[data-bn-hub="messages"] .bn-app__main {
+		padding-block-end: 0;
+	}
+}
+
+/*
+ * A full-height chat owns the viewport: the rail list and the thread log scroll,
+ * the page does not, so the theme's footer cannot add scroll below the composer.
+ * Locked on the document, not by hiding theme footer markup (the shell stopped
+ * guessing that). Only where the pane's 320px floor still fits above the bar
+ * (toolbar + header + 320 + bar ~ 640px); a shorter screen keeps page scroll and
+ * the footer spacer so the composer can be reached.
+ */
+@media (max-width: 768px) and (min-height: 640px) {
+	html:has(.bn-split.bn-dm),
+	html:has(.bn-split.bn-dm) body {
+		overflow: hidden;
+	}
+
+	/* The pane already reserves the bar's height, so the footer spacer would only add dead scroll below it. */
+	body:has(.bn-split.bn-dm) .bn-mobile-nav-spacer {
+		display: none;
+	}
+}
+
+@media (max-width: 768px) {
 	/*
 	 * Restore the HEIGHT contract the grid provided for free.
 	 *
@@ -1625,6 +1695,10 @@
 
 	.bn-split.bn-dm.is-thread-open .bn-dm-pane__back {
 		display: inline-flex;
+	}
+
+	.bn-split.bn-dm.is-thread-open .bn-dm-pane__title {
+		display: block;
 	}
 
 	/*

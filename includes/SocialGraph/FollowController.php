@@ -37,12 +37,12 @@ class FollowController extends BaseRestController {
 				array(
 					'methods'             => 'POST',
 					'callback'            => array( $this, 'follow' ),
-					'permission_callback' => array( $this, 'require_auth' ),
+					'permission_callback' => array( $this, 'require_follow' ),
 				),
 				array(
 					'methods'             => 'DELETE',
 					'callback'            => array( $this, 'unfollow' ),
-					'permission_callback' => array( $this, 'require_auth' ),
+					'permission_callback' => array( $this, 'require_follow' ),
 				),
 			)
 		);
@@ -247,16 +247,23 @@ class FollowController extends BaseRestController {
 	}
 
 	/**
+	 * Permission callback for following and unfollowing: a signed-in member whose
+	 * role may follow. Unfollow is gated like follow, so a role denied the follow
+	 * capability cannot change follow state either way.
+	 *
+	 * @return true|WP_Error
+	 */
+	public function require_follow(): bool|WP_Error {
+		return $this->require_auth_cap( 'buddynext-connections/follow' );
+	}
+
+	/**
 	 * Follow a user.
 	 *
 	 * @param WP_REST_Request $request Incoming request.
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public function follow( WP_REST_Request $request ): WP_REST_Response|WP_Error {
-		$gate = $this->require_cap( 'buddynext-connections/follow' );
-		if ( is_wp_error( $gate ) ) {
-			return $gate;
-		}
 		$target_id  = (int) $request->get_param( 'id' );
 		$current_id = get_current_user_id();
 
@@ -303,12 +310,6 @@ class FollowController extends BaseRestController {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public function unfollow( WP_REST_Request $request ): WP_REST_Response|WP_Error {
-		// Gate symmetrically with follow(): a role denied the follow capability must
-		// not be able to mutate follow state via unfollow either.
-		$gate = $this->require_cap( 'buddynext-connections/follow' );
-		if ( is_wp_error( $gate ) ) {
-			return $gate;
-		}
 		$target_id  = (int) $request->get_param( 'id' );
 		$current_id = get_current_user_id();
 
@@ -505,9 +506,9 @@ class FollowController extends BaseRestController {
 	}
 
 	/**
-	 * A keyset page whose block-filtering can never strand the walk.
+	 * A keyset page whose hidden-member filtering can never strand the walk.
 	 *
-	 * Block-filtering (filter_blocked()) runs AFTER the keyset page is cut, so a page
+	 * Filtering (filter_hidden()) runs AFTER the keyset page is cut, so a page
 	 * whose every id is block-hidden used to come back as ids:[] with a NON-null
 	 * next_cursor. A client that stops on an empty page then truncated the whole list
 	 * at the first fully-blocked page. This advances through fully-blocked pages until
@@ -527,15 +528,15 @@ class FollowController extends BaseRestController {
 	 */
 	private function filled_keyset_page( callable $page_fn, ?string $cursor, int $per_page, int $viewer_id ): array {
 		$page = $page_fn( $cursor, $per_page );
-		$ids  = $this->filter_blocked( (array) ( $page['ids'] ?? array() ), $viewer_id );
+		$ids  = $this->filter_hidden( (array) ( $page['ids'] ?? array() ), $viewer_id );
 		$next = $page['next_cursor'] ?? null;
 
-		// Loop only while the page is entirely blocked AND more pages remain. Bounded
-		// by the viewer's block-list size, which is human-scale; a genuinely enormous
-		// block list is walked in one request rather than truncating the list.
+		// Loop only while the page is entirely hidden AND more pages remain. Bounded
+		// by how many hidden members the list holds, which is human-scale; a long run
+		// of them is walked in one request rather than truncating the list.
 		while ( empty( $ids ) && null !== $next ) {
 			$page = $page_fn( $next, $per_page );
-			$ids  = $this->filter_blocked( (array) ( $page['ids'] ?? array() ), $viewer_id );
+			$ids  = $this->filter_hidden( (array) ( $page['ids'] ?? array() ), $viewer_id );
 			$next = $page['next_cursor'] ?? null;
 		}
 
@@ -546,30 +547,21 @@ class FollowController extends BaseRestController {
 	}
 
 	/**
-	 * Drop any ID that has a block relationship with the viewer in either direction.
-	 *
-	 * For logged-out viewers (viewer_id === 0) the list is returned untouched —
-	 * there is no relationship to filter against.
+	 * Drop any member hidden from the viewer (PrivacyService read rule: a block
+	 * either way, a hide-posts suspension or a shadow ban; nothing for staff), in
+	 * one batch for the page. A guest gets the moderation half.
 	 *
 	 * @param array<int, int> $ids       List of user IDs from the follow service.
 	 * @param int             $viewer_id Current user (0 if logged out).
 	 * @return array<int, int>
 	 */
-	private function filter_blocked( array $ids, int $viewer_id ): array {
-		if ( $viewer_id <= 0 || empty( $ids ) ) {
-			return array_values( array_map( 'intval', $ids ) );
+	private function filter_hidden( array $ids, int $viewer_id ): array {
+		$ids = array_map( 'intval', $ids );
+		if ( empty( $ids ) ) {
+			return $ids;
 		}
 
-		$blocks = buddynext_service( 'blocks' );
-
-		return array_values(
-			array_filter(
-				array_map( 'intval', $ids ),
-				static function ( int $other_id ) use ( $blocks, $viewer_id ): bool {
-					return $other_id === $viewer_id || ! $blocks->is_blocking_either( $viewer_id, $other_id );
-				}
-			)
-		);
+		return array_values( array_diff( $ids, buddynext_service( 'privacy' )->hidden_member_ids( $viewer_id, $ids ) ) );
 	}
 
 	/**

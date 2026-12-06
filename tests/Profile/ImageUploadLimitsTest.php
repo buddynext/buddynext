@@ -73,7 +73,6 @@ class ImageUploadLimitsTest extends \WP_UnitTestCase {
 
 		$im = imagecreatetruecolor( $width, $height );
 		imagejpeg( $im, $path, 60 );
-		imagedestroy( $im );
 
 		$this->temp_files[] = $path;
 
@@ -95,7 +94,6 @@ class ImageUploadLimitsTest extends \WP_UnitTestCase {
 	 */
 	private function validate( array $file, string $kind ) {
 		$method = new \ReflectionMethod( ProfileController::class, 'validate_image_upload' );
-		$method->setAccessible( true );
 
 		return $method->invoke( new ProfileController(), $file, $kind );
 	}

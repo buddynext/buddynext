@@ -56,6 +56,22 @@ class MediaRenderer {
 		// permalink is resolved once here rather than per media lookup.
 		$permalink = $source_post_id > 0 ? PageRouter::post_url( $source_post_id ) : '';
 
+		// A video or audio clip is a card that plays in place (feed_card); photos stay in the collage.
+		$cards = '';
+		$rest  = array();
+		foreach ( $items as $item ) {
+			if ( ! in_array( (string) $item['type'], array( 'video', 'audio' ), true ) ) {
+				$rest[] = $item;
+				continue;
+			}
+			// A clip the viewer has no file for is left out: no dead play tile, no title or poster of it.
+			$cards .= self::feed_card( $item, $source_post_id, $permalink );
+		}
+		$items = $rest;
+		if ( array() === $items ) {
+			return $cards;
+		}
+
 		$count = count( $items );
 		$grid  = $count >= 4 ? '4' : (string) $count;
 
@@ -70,6 +86,7 @@ class MediaRenderer {
 			$html .= self::tile( $item, $more, $single, $source_post_id, $permalink );
 		}
 		$html .= '</div>';
+		$html .= $cards;
 
 		return $html;
 	}
@@ -247,7 +264,8 @@ class MediaRenderer {
 		$type      = (string) $d['type'];
 		$raw_thumb = (string) $d['thumb'];
 		$full      = esc_url( (string) $d['url'] );
-		$alt       = esc_attr( '' !== (string) ( $d['alt'] ?? '' ) ? (string) $d['alt'] : (string) $d['title'] );
+		$alt_raw   = '' !== (string) ( $d['alt'] ?? '' ) ? (string) $d['alt'] : (string) $d['title'];
+		$alt       = esc_attr( $alt_raw );
 		$more_attr = $more > 0 ? ' data-bn-media-more="' . (int) $more . '"' : '';
 
 		// Reserve the tile's box before the lazy image loads: emit intrinsic
@@ -276,6 +294,12 @@ class MediaRenderer {
 		$no_download      = in_array( $type, array( 'video', 'audio' ), true ) && ! MediaClient::downloads_allowed( (int) $id );
 		$no_download_attr = $no_download ? ' data-no-download="1"' : '';
 
+		// Held for review: a visible label (text + icon, never colour alone), the state on the tile
+		// for the lightbox, and the same words in the button name a screen reader announces.
+		$held      = ! empty( $d['held'] );
+		$held_attr = $held ? ' data-bn-held="1"' : '';
+		$held_html = $held ? self::held_label() : '';
+
 		if ( 'video' === $type ) {
 			// Only paint a poster <img> when the engine produced a real
 			// thumbnail. With no poster (e.g. no server-side frame extraction)
@@ -286,32 +310,27 @@ class MediaRenderer {
 				: '';
 
 			return '<button type="button" class="bn-media-tile bn-media-tile--video' . ( '' === $poster ? ' bn-media-tile--no-poster' : '' ) . '" '
-				. 'data-bn-media-id="' . $id . '" data-media-type="video" data-media-src="' . $full . '"' . $more_attr . $post_attr . $no_download_attr . ' '
-				. 'aria-label="' . esc_attr__( 'Play video', 'buddynext' ) . '">'
+				. 'data-bn-media-id="' . $id . '" data-media-type="video" data-media-src="' . $full . '"' . $more_attr . $post_attr . $no_download_attr . $held_attr . ' '
+				. 'aria-label="' . esc_attr( self::held_name( __( 'Play video', 'buddynext' ), $held ) ) . '">'
 				. $poster
 				. '<span class="bn-media-tile__play" aria-hidden="true">' . IconService::render( 'play', 'bn-media-tile__play-icon' ) . '</span>'
+				. self::length_badge( (int) ( $d['duration'] ?? 0 ) )
+				. $held_html
 				. '</button>';
 		}
 
 		if ( 'audio' === $type ) {
-			// Visible text: the track's title, not its image alt.
-			$audio_name  = esc_html( (string) $d['title'] );
-			$audio_title = '' !== $audio_name ? '<span class="bn-media-tile__audio-title">' . $audio_name . '</span>' : '';
-			// The music icon is the OPEN affordance — the same lightbox image/video
-			// tiles open, so audio reaches the identical MediaVerse detail/manage
-			// surface (privacy, delete, reactions, comments) instead of being the one
-			// type with no way to change privacy (card 10268294892). It stays a
-			// separate element (a <button>, not a wrapper around the tile) so the
-			// native <audio controls> keeps playing inline on the tile — "play on the
-			// same spot" is unchanged — and so both the collage and single-post-card
-			// grid layouts, which target .bn-media-tile__audio-icon directly, are
-			// untouched. data-media-src gives the lightbox the file to load.
-			return '<div class="bn-media-tile bn-media-tile--audio" data-bn-media-id="' . $id . '" data-media-type="audio" data-media-src="' . $full . '"' . $post_attr . $no_download_attr . '>'
-				. '<button type="button" class="bn-media-tile__audio-icon bn-media-tile__audio-open" aria-label="' . esc_attr__( 'Open audio details', 'buddynext' ) . '">' . IconService::render( 'music', '' ) . '</button>'
-				. '<div class="bn-media-tile__audio-body">'
-				. $audio_title
-				. '<audio class="bn-media-tile__audio-player" controls' . ( $no_download ? ' controlsList="nodownload"' : '' ) . ' preload="none" src="' . $full . '"></audio>'
-				. '</div>'
+			// A tinted square: play in the tile (card-player.js, with a progress line), the title and the rest of
+			// the tile open the lightbox, the same manage/privacy surface image and video tiles use.
+			$audio_name = (string) $d['title'];
+			$length     = self::duration_label( (int) ( $d['duration'] ?? 0 ) );
+			return '<div class="bn-media-tile bn-media-tile--audio" data-bn-media-card="audio" data-bn-media-id="' . $id . '" data-media-type="audio" data-media-src="' . $full . '"' . $post_attr . $no_download_attr . $held_attr . '>'
+				. $held_html
+				. self::play_button( 'audio', $audio_name )
+				. '<button type="button" class="bn-media-tile__audio-open bn-media-tile__audio-title">' . esc_html( '' !== $audio_name ? $audio_name : __( 'Audio', 'buddynext' ) ) . '</button>'
+				. '<audio class="bn-media-card__media" preload="none"' . ( $no_download ? ' controlsList="nodownload"' : '' ) . ' src="' . $full . '"></audio>'
+				. '<span class="bn-media-card__time" data-length="' . esc_attr( $length ) . '" data-error="' . esc_attr__( 'Can\'t play this', 'buddynext' ) . '">' . esc_html( $length ) . '</span>'
+				. '<span class="bn-media-tile__line" aria-hidden="true"></span>'
 				. '</div>';
 		}
 
@@ -342,9 +361,212 @@ class MediaRenderer {
 		$img = '<img class="bn-media-tile__img" src="' . $img_src . '"' . $srcset . $dim_attr . $fallback_attr . ' alt="' . $alt . '" loading="lazy" decoding="async">';
 
 		return '<button type="button" class="bn-media-tile bn-media-tile--image" '
-			. 'data-bn-media-id="' . $id . '" data-media-type="image" data-media-src="' . $full . '"' . $more_attr . $post_attr . ' '
-			. 'aria-label="' . ( '' !== $alt ? $alt : esc_attr__( 'View image', 'buddynext' ) ) . '">'
+			. 'data-bn-media-id="' . $id . '" data-media-type="image" data-media-src="' . $full . '"' . $more_attr . $post_attr . $held_attr . ' '
+			. 'aria-label="' . esc_attr( self::held_name( '' !== $alt_raw ? $alt_raw : __( 'View image', 'buddynext' ), $held ) ) . '">'
 			. ( '' !== $sources ? '<picture class="bn-media-tile__picture">' . $sources . $img . '</picture>' : $img )
+			. $held_html
 			. '</button>';
+	}
+
+	/**
+	 * The "Pending review" label drawn on a tile MediaVerse holds for review.
+	 *
+	 * Shared by every tile, the DM bubble and the Explore card; the lightbox copies it, so the words live here once.
+	 * On a tile it is hidden from screen readers, because the tile's accessible name already says it (held_name()).
+	 *
+	 * @param bool $announce True where nothing else names the state, so screen readers read the label itself.
+	 * @return string HTML.
+	 */
+	public static function held_label( bool $announce = false ): string {
+		return '<span class="bn-media-tile__held"' . ( $announce ? '' : ' aria-hidden="true"' ) . '>'
+			. '<span class="bn-media-tile__held-icon-wrap" aria-hidden="true">' . IconService::render( 'clock', 'bn-media-tile__held-icon' ) . '</span>'
+			. '<span class="bn-media-tile__held-text">' . esc_html__( 'Pending review', 'buddynext' ) . '</span>'
+			. '</span>';
+	}
+
+	/**
+	 * A tile's accessible name, with the held state added when MediaVerse holds the item.
+	 *
+	 * @param string $name Name without the state (unescaped).
+	 * @param bool   $held Whether the item is held for review.
+	 * @return string Unescaped name.
+	 */
+	public static function held_name( string $name, bool $held ): string {
+		/* translators: %s: what the media tile does or shows, for example "Play video" or a photo's description. */
+		return $held ? sprintf( __( '%s, pending review', 'buddynext' ), $name ) : $name;
+	}
+
+	/**
+	 * The round play control every playable card, tile and bubble shares (card-player.js drives it).
+	 *
+	 * A button here; the feed card prints its own link so it can fall back to the media page with JS off.
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param string $type  video|audio.
+	 * @param string $title Title of the clip ('' = none).
+	 * @return string
+	 */
+	public static function play_button( string $type, string $title = '' ): string {
+		$name = '' !== $title
+			/* translators: %s: the title of a video or audio clip. */
+			? sprintf( 'video' === $type ? __( 'Play video: %s', 'buddynext' ) : __( 'Play audio: %s', 'buddynext' ), $title )
+			: ( 'video' === $type ? __( 'Play video', 'buddynext' ) : __( 'Play audio', 'buddynext' ) );
+		$pause = '' !== $title
+			/* translators: %s: the title of a video or audio clip. */
+			? sprintf( __( 'Pause: %s', 'buddynext' ), $title )
+			: __( 'Pause', 'buddynext' );
+		return '<button type="button" class="bn-media-card__play" data-bn-card-play data-label-play="' . esc_attr( $name ) . '" data-label-pause="' . esc_attr( $pause ) . '" aria-label="' . esc_attr( $name ) . '">'
+			. IconService::render( 'play', 'bn-media-card__icon bn-media-card__icon--play' )
+			. IconService::render( 'pause', 'bn-media-card__icon bn-media-card__icon--pause' )
+			. '</button>';
+	}
+
+	/**
+	 * The length badge on a video tile ('' when the length is unknown).
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param int $seconds Length in seconds.
+	 * @return string
+	 */
+	public static function length_badge( int $seconds ): string {
+		$label = self::duration_label( $seconds );
+		return '' !== $label ? '<span class="bn-media-card__length">' . esc_html( $label ) . '</span>' : '';
+	}
+
+	/**
+	 * An audio clip in a chat bubble: a 36px play button, a progress bar and the time, playing in place.
+	 *
+	 * The script assets/js/messages/store.js buildAudioRow() builds the same DOM for a message sent or polled in the page;
+	 * change the two together. With JS blocked the native player inside <noscript> takes over.
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param string $src    File address the viewer may open.
+	 * @param int    $length Length in seconds (0 = unknown).
+	 * @param bool   $nodl   Whether downloads are off for this clip.
+	 * @return string
+	 */
+	public static function chat_audio( string $src, int $length, bool $nodl ): string {
+		$label = self::duration_label( $length );
+		$seek  = esc_attr__( 'Seek', 'buddynext' );
+		$error = esc_attr__( 'Can\'t play this', 'buddynext' );
+		return '<div class="bn-dm-audio" data-bn-media-card="audio">'
+			. self::play_button( 'audio' )
+			. '<audio class="bn-media-card__media" preload="none"' . ( $nodl ? ' controlsList="nodownload"' : '' ) . ' src="' . esc_url( $src ) . '"></audio>'
+			. '<input class="bn-media-card__seek" type="range" min="0" max="100" step="0.1" value="0" disabled aria-label="' . $seek . '">'
+			. '<span class="bn-media-card__time" data-length="' . esc_attr( $label ) . '" data-error="' . $error . '">' . esc_html( $label ) . '</span>'
+			. '<noscript><audio class="bn-dm-msg__audio" controls' . ( $nodl ? ' controlsList="nodownload"' : '' ) . ' preload="none" src="' . esc_url( $src ) . '"></audio></noscript>'
+			. '</div>';
+	}
+
+	/**
+	 * A length as a clock: 1:42, or 1:02:03 from an hour up.
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param int $seconds Length in seconds.
+	 * @return string '' when the length is unknown.
+	 */
+	public static function duration_label( int $seconds ): string {
+		if ( $seconds <= 0 ) {
+			return '';
+		}
+		return $seconds >= 3600
+			? sprintf( '%d:%02d:%02d', intdiv( $seconds, 3600 ), intdiv( $seconds % 3600, 60 ), $seconds % 60 )
+			: sprintf( '%d:%02d', intdiv( $seconds, 60 ), $seconds % 60 );
+	}
+
+	/**
+	 * A video or audio upload as a playable feed card.
+	 *
+	 * Built from one descriptor (MediaUrlResolver), so the file, poster and length are what MediaVerse
+	 * answers for THIS viewer, and from the engine's download answer, like the tiles above. The element
+	 * carries preload="none", so nothing is fetched until play; assets/js/media/card-player.js does the
+	 * playing, one clip at a time. With JS blocked the play control is a plain link to the media page.
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param array<string,mixed> $d         A MediaUrlResolver descriptor.
+	 * @param int                 $post_id   Feed post the clip was posted in (0 for a library card). With one, the title
+	 *                                       opens the lightbox (reactions, privacy, share of that post) and keeps the
+	 *                                       media page as its link.
+	 * @param string              $post_link Address of that post, for the lightbox's Share.
+	 * @return string Card HTML, or '' when this is not a playable video or audio the viewer has a file for.
+	 */
+	public static function feed_card( array $d, int $post_id = 0, string $post_link = '' ): string {
+		$type = (string) ( $d['type'] ?? '' );
+		$src  = (string) ( $d['url'] ?? '' );
+		$page = (string) ( $d['permalink'] ?? '' );
+		if ( ! in_array( $type, array( 'video', 'audio' ), true ) || '' === $src || '' === $page ) {
+			return '';
+		}
+
+		$video = 'video' === $type;
+		$label = $video ? __( 'Video', 'buddynext' ) : __( 'Audio', 'buddynext' );
+		$icon  = $video ? 'play' : 'music';
+		$title = trim( (string) ( $d['title'] ?? '' ) );
+		if ( '' === $title ) {
+			$title = $label;
+		}
+		$length   = self::duration_label( (int) ( $d['duration'] ?? 0 ) );
+		$nodl     = ! MediaClient::downloads_allowed( (int) $d['id'] );
+		$nodl_att = $nodl ? ' controlsList="nodownload" disablepictureinpicture' : '';
+		/* translators: %s: the title of a video or audio clip. */
+		$play_name = esc_attr( sprintf( 'video' === $type ? __( 'Play video: %s', 'buddynext' ) : __( 'Play audio: %s', 'buddynext' ), $title ) );
+		/* translators: %s: the title of a video or audio clip. */
+		$pause_name = esc_attr( sprintf( __( 'Pause: %s', 'buddynext' ), $title ) );
+		$control    = '<a class="bn-media-card__play" role="button" href="' . esc_url( $page ) . '" data-bn-card-play data-label-play="' . $play_name . '" data-label-pause="' . $pause_name . '" aria-label="' . $play_name . '">'
+			. IconService::render( 'play', 'bn-media-card__icon bn-media-card__icon--play' )
+			. IconService::render( 'pause', 'bn-media-card__icon bn-media-card__icon--pause' )
+			. '</a>';
+		$kicker     = '<span class="bn-post-card__bridge-kind"><span class="bn-post-card__bridge-icon" aria-hidden="true">' . IconService::render( $icon ) . '</span>'
+			. '<span class="bn-post-card__bridge-source">' . esc_html( $label ) . '</span></span>';
+		// A clip posted in a feed post opens the lightbox, the way its photos do; the media page stays the link.
+		$open    = $post_id > 0
+			? ' data-bn-card-open data-bn-media-id="' . (int) $d['id'] . '" data-media-type="' . esc_attr( $type ) . '" data-media-src="' . esc_url( $src ) . '" data-post-id="' . $post_id . '"'
+				. ( '' !== $post_link ? ' data-post-permalink="' . esc_url( $post_link ) . '"' : '' ) . ( $nodl ? ' data-no-download="1"' : '' )
+			: '';
+		$held    = ! empty( $d['held'] ) ? self::held_label( true ) : '';
+		$heading = '<a class="bn-post-card__bridge-title" href="' . esc_url( $page ) . '"' . $open . '>' . esc_html( $title ) . '</a>' . $held;
+		$shell   = 'bn-post-card__bridge-card bn-post-card__bridge-card--media bn-media-card bn-media-card--' . $type;
+
+		if ( $video ) {
+			// MediaVerse's stand-in poster is a film strip, not a picture of the clip.
+			$thumb   = (string) ( $d['thumb'] ?? '' );
+			$preview = '' !== $thumb && MediaClient::default_video_poster() !== $thumb;
+			$poster  = $preview ? ' poster="' . esc_url( $thumb ) . '"' : '';
+			$media   = '<video class="bn-media-card__media" preload="none" playsinline' . $poster . $nodl_att . ' src="' . esc_url( $src ) . '"></video>';
+
+			if ( ! $preview ) {
+				// No picture to show: a compact row like audio. The 16:9 stage stays closed until play.
+				return '<div class="' . $shell . ' bn-media-card--row has-cover" data-family="media" data-bn-media-card="video">'
+					. '<div class="bn-media-card__stage">' . $media . '</div>'
+					. '<div class="bn-media-card__slot">' . $control . '</div>'
+					. '<div class="bn-post-card__bridge-content">' . $kicker . $heading
+					. ( '' !== $length ? '<span class="bn-media-card__time" data-length="' . esc_attr( $length ) . '" data-error="' . esc_attr__( 'Can\'t play this', 'buddynext' ) . '">' . esc_html( $length ) . '</span>' : '' )
+					. '</div></div>';
+			}
+
+			return '<div class="' . $shell . '" data-family="media" data-bn-media-card="video">'
+				. '<div class="bn-media-card__stage">'
+				. $media
+				. $control
+				. ( '' !== $length ? '<span class="bn-media-card__length">' . esc_html( $length ) . '</span>' : '' )
+				. '</div>'
+				. '<div class="bn-media-card__info">' . $kicker . $heading . '</div>'
+				. '</div>';
+		}
+
+		return '<div class="' . $shell . ' has-cover" data-family="media" data-bn-media-card="audio">'
+			. '<div class="bn-media-card__slot">' . $control . '</div>'
+			. '<div class="bn-post-card__bridge-content">' . $kicker . $heading
+			. '<div class="bn-media-card__bar">'
+			. '<audio class="bn-media-card__media" preload="none"' . $nodl_att . ' src="' . esc_url( $src ) . '"></audio>'
+			/* translators: %s: the title of an audio clip. */
+			. '<input class="bn-media-card__seek" type="range" min="0" max="100" step="0.1" value="0" disabled aria-label="' . esc_attr( sprintf( __( 'Seek: %s', 'buddynext' ), $title ) ) . '">'
+			. '<span class="bn-media-card__time" data-length="' . esc_attr( $length ) . '" data-error="' . esc_attr__( 'Can\'t play this', 'buddynext' ) . '">' . esc_html( $length ) . '</span>'
+			. '</div></div></div>';
 	}
 }

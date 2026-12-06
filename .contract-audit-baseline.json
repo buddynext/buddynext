@@ -500,6 +500,26 @@
       "id": "hook-consumed-never-fired:buddynext_space_link_backfill_chunk",
       "reason": "Action Scheduler hook: SpaceLinkService::BACKFILL_HOOK is queued with as_enqueue_async_action( self::BACKFILL_HOOK, ... ) and Action Scheduler fires it. The scanner only matches literal do_action() names. False positive.",
       "severity": "error"
+    },
+    {
+      "id": "hook-consumed-never-fired:buddynext_daily_queue_check",
+      "reason": "Fired, but under a class constant the scanner cannot follow: ModerationListener::QUEUE_CHECK_HOOK is queued through CronScheduler::ensure_recurring() (Action Scheduler), and the queue runner fires it; the handler is bound in the same class. The scanner reads literal hook names only. False positive.",
+      "severity": "error"
+    },
+    {
+      "id": "hook-consumed-never-fired:buddynext_inbox_active",
+      "reason": "Filter answered by the integration plugins: they call apply_filters( 'buddynext_inbox_active', false, <integration>, $user_id ) from their own repos (Learnomy community-notification-contract, Career Board), so no firing exists in the Free/Pro pair. IntegrationNotificationListener::filter_inbox_active() is covered by tests/Notifications/InboxActiveSeamTest.php. False positive.",
+      "severity": "error"
+    },
+    {
+      "id": "hook-consumed-never-fired:buddynext_pro_cb_resume_access_sync",
+      "reason": "Fired, but under a class constant the scanner cannot follow: CareerBoardBridge::RESUME_ACCESS_SYNC_HOOK is queued through CronScheduler::enqueue_once() (Action Scheduler), and the queue runner fires it; the handler is bound in the same class. The scanner reads literal hook names only. False positive.",
+      "severity": "error"
+    },
+    {
+      "id": "hook-consumed-never-fired:buddynext_pro_learnomy_refresh_cards",
+      "reason": "Fired, but under a class constant the scanner cannot follow: LearnomyBridge::REFRESH_HOOK is queued through as_enqueue_async_action() (Action Scheduler), and the queue runner fires it; the handler is bound in the same class. The scanner reads literal hook names only. False positive.",
+      "severity": "error"
     }
   ]
 }

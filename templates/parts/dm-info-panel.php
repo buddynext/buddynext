@@ -89,7 +89,7 @@ $bn_tone     = isset( $tone ) ? (string) $tone : '';
 				<button type="button" class="bn-btn" data-variant="ghost" data-size="sm" data-wp-bind--disabled="context.infoBusy" data-wp-on--click="actions.toggleMute">
 					<?php buddynext_icon( 'bell-off' ); ?>
 					<span data-wp-bind--hidden="context.isMuted"><?php esc_html_e( 'Mute conversation', 'buddynext' ); ?></span>
-					<span data-wp-bind--hidden="!context.isMuted"><?php esc_html_e( 'Unmute conversation', 'buddynext' ); ?></span>
+					<span data-wp-bind--hidden="!context.isMuted" hidden><?php esc_html_e( 'Unmute conversation', 'buddynext' ); ?></span>
 				</button>
 				<button type="button" class="bn-btn" data-variant="ghost" data-size="sm" data-wp-bind--disabled="context.infoBusy" data-wp-on--click="actions.reportRecipient">
 					<?php buddynext_icon( 'flag' ); ?>
@@ -99,7 +99,7 @@ $bn_tone     = isset( $tone ) ? (string) $tone : '';
 					<?php buddynext_icon( 'ban' ); ?>
 					<span><?php esc_html_e( 'Block this member', 'buddynext' ); ?></span>
 				</button>
-				<button type="button" class="bn-btn" data-variant="ghost" data-size="sm" data-wp-bind--hidden="!context.viewerBlocked" data-wp-bind--disabled="context.infoBusy" data-wp-on--click="actions.unblockRecipient">
+				<button type="button" class="bn-btn" data-variant="ghost" data-size="sm" hidden data-wp-bind--hidden="!context.viewerBlocked" data-wp-bind--disabled="context.infoBusy" data-wp-on--click="actions.unblockRecipient">
 					<?php buddynext_icon( 'ban' ); ?>
 					<span><?php esc_html_e( 'Unblock this member', 'buddynext' ); ?></span>
 				</button>

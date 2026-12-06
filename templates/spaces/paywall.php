@@ -4,7 +4,7 @@
  *
  * Rendered when a logged-in viewer is a non-member of a space that requires a
  * membership tier they do not hold. Shows a blurred/locked preview, the
- * admin-configured description, and a "Become a Member" CTA.
+ * admin-configured description, and a "See plans" CTA.
  *
  * The CTA is an anchor pointing OUT to wherever the site sells access (the
  * membership pricing page, WooCommerce, a payment link). The first-party
@@ -38,7 +38,7 @@ $bn_pw_desc      = isset( $description ) ? (string) $description : '';
 $bn_pw_cta_url   = isset( $cta_url ) ? (string) $cta_url : '';
 $bn_pw_cta_label = isset( $cta_label ) && '' !== (string) $cta_label
 	? (string) $cta_label
-	: __( 'Become a Member', 'buddynext' );
+	: __( 'See plans', 'buddynext' );
 $bn_pw_tier_name = isset( $tier_name ) ? (string) $tier_name : '';
 ?>
 <div class="bn-paywall" data-space-id="<?php echo esc_attr( (string) $bn_pw_space_id ); ?>" role="region" aria-label="<?php esc_attr_e( 'Members-only space', 'buddynext' ); ?>">
