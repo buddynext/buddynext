@@ -1763,7 +1763,7 @@ class Installer {
 		if ( $stored_schema >= 77 ) {
 			return;
 		}
-		if ( function_exists( 'as_has_scheduled_action' ) && as_has_scheduled_action( \BuddyNext\Feed\ArticleImage::REGEN_HOOK ) ) {
+		if ( CronScheduler::is_scheduled( \BuddyNext\Feed\ArticleImage::REGEN_HOOK ) ) {
 			return;
 		}
 		\BuddyNext\Feed\BlogPostListener::queue_crop_batch( 0 );
@@ -2352,7 +2352,7 @@ class Installer {
 	 */
 	private static function schedule_hashtag_resync(): void {
 		if ( function_exists( 'as_enqueue_async_action' ) ) {
-			if ( function_exists( 'as_has_scheduled_action' ) && as_has_scheduled_action( 'buddynext_resync_hashtags' ) ) {
+			if ( CronScheduler::is_scheduled( 'buddynext_resync_hashtags' ) ) {
 				return;
 			}
 			as_enqueue_async_action( 'buddynext_resync_hashtags', array( 0 ), 'buddynext' );

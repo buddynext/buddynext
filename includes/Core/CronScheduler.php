@@ -370,7 +370,7 @@ class CronScheduler {
 	 * @return bool
 	 */
 	public static function has_pending( string $hook, ?array $args = null, string $group = self::GROUP ): bool {
-		if ( ! function_exists( 'as_get_scheduled_actions' ) ) {
+		if ( ! self::has_as() ) {
 			return false;
 		}
 		$query = array(
@@ -422,6 +422,13 @@ class CronScheduler {
 	public static function enqueue_once( string $hook, array $args, string $group = self::GROUP ): bool {
 		if ( ! function_exists( 'as_enqueue_async_action' ) ) {
 			return false;
+		}
+		if ( ! self::has_as() ) {
+			return self::defer_until_ready(
+				static function () use ( $hook, $args, $group ): void {
+					self::enqueue_once( $hook, $args, $group );
+				}
+			);
 		}
 		if ( as_enqueue_async_action( $hook, $args, $group, true ) ) {
 			return true;
@@ -584,6 +591,121 @@ class CronScheduler {
 			return;
 		}
 		add_action( 'action_scheduler_init', $callback );
+	}
+
+	/**
+	 * Run a scheduler call once Action Scheduler is ready, if it will be in this request.
+	 *
+	 * Action Scheduler starts on init priority 1, so a call made earlier (the schema upgrade runs on
+	 * init 0) waits for it. Loaded after init (a plugin activated in this request) it never starts,
+	 * so nothing is deferred and the caller's own fallback runs.
+	 *
+	 * @param callable $callback The scheduler call.
+	 * @return bool True when the call will run in this request.
+	 */
+	private static function defer_until_ready( callable $callback ): bool {
+		if ( did_action( 'init' ) && ! doing_action( 'init' ) ) {
+			return false;
+		}
+		add_action( 'action_scheduler_init', $callback );
+		return true;
+	}
+
+	/**
+	 * When the next PENDING run of a job is due.
+	 *
+	 * Unlike as_next_scheduled_action(), a running copy does not count, and nothing is asked before
+	 * Action Scheduler is ready.
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param string     $hook  Action hook.
+	 * @param array|null $args  Exact args to match, or null for any.
+	 * @param string     $group Action group.
+	 * @return int|false Unix time, or false when none is pending.
+	 */
+	public static function next_run( string $hook, ?array $args = null, string $group = self::GROUP ) {
+		$ids = self::find(
+			array_filter(
+				array(
+					'hook'     => $hook,
+					'args'     => $args,
+					'group'    => $group,
+					'status'   => 'pending',
+					'orderby'  => 'date',
+					'order'    => 'ASC',
+					'per_page' => 1,
+				),
+				static fn( $v ): bool => null !== $v
+			)
+		);
+		if ( array() === $ids || ! class_exists( '\ActionScheduler' ) ) {
+			return false;
+		}
+		$date = \ActionScheduler::store()->get_date( (int) $ids[0] );
+
+		return $date instanceof \DateTimeInterface ? $date->getTimestamp() : false;
+	}
+
+	/**
+	 * Is a copy of this job pending or running? as_has_scheduled_action(), never asked before Action
+	 * Scheduler is ready.
+	 *
+	 * For "is a chain already alive" checks, where a running copy counts. A job that queues its own
+	 * next run checks has_pending() instead, or it stops itself after one pass.
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param string     $hook  Action hook.
+	 * @param array|null $args  Exact args to match, or null for any.
+	 * @param string     $group Action group; '' for any.
+	 * @return bool
+	 */
+	public static function is_scheduled( string $hook, ?array $args = null, string $group = '' ): bool {
+		return self::has_as() && as_has_scheduled_action( $hook, $args, $group );
+	}
+
+	/**
+	 * Look up queued actions: as_get_scheduled_actions(), but never before Action Scheduler is ready.
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param array<string, mixed> $query         as_get_scheduled_actions() query.
+	 * @param string               $return_format 'ids' or 'OBJECT'.
+	 * @return array
+	 */
+	public static function find( array $query, string $return_format = 'ids' ): array {
+		if ( ! self::has_as() ) {
+			return array();
+		}
+
+		return (array) as_get_scheduled_actions( $query, $return_format );
+	}
+
+	/**
+	 * Cancel the pending runs of a job: as_unschedule_all_actions(), timed so Action Scheduler is ready.
+	 *
+	 * @since 1.3.1
+	 *
+	 * @param string $hook  Action hook.
+	 * @param array  $args  Args to match (as_unschedule_all_actions(): empty with a group or no group
+	 *                      matches every args).
+	 * @param string $group Action group; '' for any.
+	 * @return void
+	 */
+	public static function cancel( string $hook, array $args = array(), string $group = '' ): void {
+		if ( ! function_exists( 'as_unschedule_all_actions' ) ) {
+			return;
+		}
+		if ( ! self::has_as() ) {
+			self::defer_until_ready(
+				static function () use ( $hook, $args, $group ): void {
+					as_unschedule_all_actions( $hook, $args, $group );
+				}
+			);
+			return;
+		}
+		as_unschedule_all_actions( $hook, $args, $group );
 	}
 
 	/**

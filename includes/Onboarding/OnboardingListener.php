@@ -126,8 +126,7 @@ class OnboardingListener implements ListenerInterface {
 	private function schedule_nudges( int $user_id ): void {
 		$args = array( $user_id );
 		foreach ( $this->nudge_hooks() as $hook => $offset ) {
-			if ( function_exists( 'as_next_scheduled_action' )
-				&& false !== as_next_scheduled_action( $hook, $args, self::NUDGE_GROUP ) ) {
+			if ( false !== \BuddyNext\Core\CronScheduler::next_run( $hook, $args, self::NUDGE_GROUP ) ) {
 				continue; // Already pending for this member.
 			}
 			as_schedule_single_action( time() + $offset, $hook, $args, self::NUDGE_GROUP );
@@ -198,7 +197,7 @@ class OnboardingListener implements ListenerInterface {
 		}
 		$args = array( $user_id );
 		foreach ( $hooks as $hook => $offset ) {
-			$had = as_get_scheduled_actions(
+			$had = \BuddyNext\Core\CronScheduler::find(
 				array(
 					'hook'     => $hook,
 					'args'     => $args,
@@ -379,9 +378,7 @@ class OnboardingListener implements ListenerInterface {
 			wp_clear_scheduled_hook( $hook, $args );
 			// The Action Scheduler single actions scheduled at registration — they
 			// would no-op now that the member has onboarded, so drop them.
-			if ( function_exists( 'as_unschedule_action' ) ) {
-				as_unschedule_action( $hook, $args, self::NUDGE_GROUP );
-			}
+			\BuddyNext\Core\CronScheduler::cancel( $hook, $args, self::NUDGE_GROUP );
 		}
 	}
 

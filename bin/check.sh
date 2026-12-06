@@ -471,6 +471,17 @@ fi
 section "ensure_recurring argument order"
 py_gate bin/check-ensure-recurring.py "an ensure_recurring() call uses the pre-1.3.0 argument order - see above"
 
+# Action Scheduler lookups and cancels have one door (1.3.1): CronScheduler waits for Action
+# Scheduler to be ready and counts pending or running copies on purpose. A direct as_has / as_next /
+# as_get / as_unschedule call raised "called before the Action Scheduler data store was initialized"
+# on the upgrade request. Pro runs the same script on its own code.
+section "Action Scheduler calls (CronScheduler only)"
+if bin/check-as-calls.sh; then
+	:
+else
+	fail "direct Action Scheduler lookup or cancel outside CronScheduler - see above"
+fi
+
 # The shipped .pot matches the code. A stale template hides every new string from all
 # locales (1.3.0's translatable email defaults reached no .po because the .pot predated them).
 section "Translation template fresh"

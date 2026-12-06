@@ -194,6 +194,17 @@ CronScheduler::has_pending( 'my_addon_reindex', null, 'my_addon' );         // t
 
 Those are the values a test run returned. Keep args to ids and short scalars: Action Scheduler matches args by their stored JSON, and keys longer than 191 characters are compared by hash.
 
+### Looking up and cancelling jobs: `is_scheduled()`, `next_run()`, `find()` and `cancel()`
+
+Since 1.3.1, look up or cancel queued jobs through `CronScheduler` rather than calling Action Scheduler directly. These helpers never query Action Scheduler before it is ready (it starts on `init` priority 1), so they are safe in code that runs early, such as an upgrade routine:
+
+- `is_scheduled( string $hook, ?array $args = null, string $group = '' ): bool` is true while a copy is pending or running. Use it for an "is this chain already alive" check. A job that queues its own next run should check `has_pending()` instead, or it stops itself after one pass.
+- `next_run( string $hook, ?array $args = null, string $group = 'buddynext' )` returns the Unix time of the next pending run, or `false` when none is pending. A running copy does not count.
+- `find( array $query, string $return_format = 'ids' ): array` takes an `as_get_scheduled_actions()` query.
+- `cancel( string $hook, array $args = array(), string $group = '' ): void` wraps `as_unschedule_all_actions()` and cancels pending copies only.
+
+Before Action Scheduler is ready, the lookups return nothing, and `enqueue_once()` and `cancel()` wait for `action_scheduler_init`.
+
 ### Keeping a recurring job armed: `CronScheduler::ensure_recurring()`
 
 `\BuddyNext\Core\CronScheduler::ensure_recurring( string $hook, int $first, int $interval, string $group = 'buddynext' ): int` (`$first` is the first run's timestamp, 0 for now) keeps one recurring job armed. Call it on `wp_loaded`. It does nothing outside the cron runner, wp-admin page loads and WP-CLI (so front-end, REST and AJAX requests never pay for the check), skips when the job is already queued, schedules with Action Scheduler's `unique` flag so two requests arming at once still leave one row, falls back to WP-Cron when Action Scheduler is absent (with a `_doing_it_wrong` notice, then `daily`, when no WP-Cron recurrence matches the interval), and returns the new action id (0 when nothing was scheduled).
@@ -246,6 +257,7 @@ Background-job hooks that changed in 1.3.0. Nothing changes for members or site 
 | `buddynext_finished_action_groups` | New filter. | Add your own group if your add-on runs its jobs in one. |
 | `buddynextpro_membership_daily` (Pro) | New action. | Optional. |
 | `CronScheduler::enqueue_once()`, `has_pending()`, `cancel_pending()`, `when_ready()`, `ensure_recurring()`, `flag_requeue()`, `requeue_after_activation()`, `requeue_orphaned()` | New public methods. | Optional; see above. |
+| `CronScheduler::is_scheduled()`, `next_run()`, `find()`, `cancel()` | New in 1.3.1. `enqueue_once()` and `cancel()` wait for Action Scheduler when called before it is ready. | Optional; see above. |
 | `IntegrationActivity::run_in_chunks()` | New trailing `$group` parameter (default `'buddynext'`). | An add-on passes its own group. |
 | `buddynext_space_drive_media_trash` | New in 1.3.0. Args are `$space_id, $after_id, $blocked`; each run continues after the last media id it saw. | Nothing. |
 

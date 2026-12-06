@@ -334,6 +334,12 @@ call cannot do: dedupe (`enqueue_once`, `has_pending`), recurring (`ensure_recur
 $first, $interval, $group )`), `when_ready`, `cancel_pending`, and the after-activation requeue
 (`flag_requeue`, `requeue_after_activation`); pruning lives in `LogRetentionService`. Pro keeps
 no copy.
+**Every Action Scheduler lookup or cancel goes through it, in Free and Pro:** `has_pending()`
+(pending only), `is_scheduled()` (pending or running), `next_run()`, `find()` and `cancel()`. They
+never ask Action Scheduler before it is ready (init priority 1; the schema upgrade runs on init 0),
+and `enqueue_once()` / `cancel()` wait for it. `bin/check-as-calls.sh` (run by `bin/check.sh` here and
+in Pro) fails on a direct `as_has_scheduled_action` / `as_next_scheduled_action` /
+`as_get_scheduled_actions` / `as_unschedule_action` / `as_unschedule_all_actions` call.
 Full rules and the job register: `buddynext-pro/free-internal/docs/standards/BACKGROUND-JOBS.md`;
 public reference: `docs/website/developer-guide/37-cron-and-async.md`.
 

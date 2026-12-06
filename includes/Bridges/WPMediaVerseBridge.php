@@ -566,8 +566,8 @@ class WPMediaVerseBridge {
 			$args = array( $group, $user_id );
 		}
 
-		if ( function_exists( 'as_schedule_single_action' ) && function_exists( 'as_next_scheduled_action' ) ) {
-			if ( ! as_next_scheduled_action( $hook, $args, 'buddynext' ) ) {
+		if ( function_exists( 'as_schedule_single_action' ) ) {
+			if ( false === \BuddyNext\Core\CronScheduler::next_run( $hook, $args ) ) {
 				as_schedule_single_action( time() + 120, $hook, $args, 'buddynext' );
 			}
 			return;
@@ -1875,7 +1875,7 @@ class WPMediaVerseBridge {
 
 		$hook = MediaPrivacyRepairCommand::HOOK;
 		// Still waiting in the queue: nothing to add.
-		if ( function_exists( 'as_has_scheduled_action' ) && as_has_scheduled_action( $hook ) ) {
+		if ( \BuddyNext\Core\CronScheduler::is_scheduled( $hook ) ) {
 			return;
 		}
 		if ( wp_next_scheduled( $hook ) ) {
@@ -2156,9 +2156,7 @@ class WPMediaVerseBridge {
 	private static function queue_author_resync( int $author_id, int $before_id = 0, int $library_after = -1 ): void {
 		$args = array( $author_id, $before_id, $library_after );
 		if ( function_exists( 'as_enqueue_async_action' ) ) {
-			if ( ! function_exists( 'as_has_scheduled_action' ) || ! as_has_scheduled_action( self::RESYNC_AUTHOR_HOOK, $args, 'buddynext' ) ) {
-				as_enqueue_async_action( self::RESYNC_AUTHOR_HOOK, $args, 'buddynext' );
-			}
+			\BuddyNext\Core\CronScheduler::enqueue_once( self::RESYNC_AUTHOR_HOOK, $args );
 			return;
 		}
 

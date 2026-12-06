@@ -176,6 +176,7 @@ New attached-item feed cards with a comment preview and Congratulate, boxed poll
 * Fix      - Muting a member you have restricted, or restricting one you have muted, now says why it cannot instead of reporting success.
 * Fix      - A "<" typed in an email template subject arrives as typed instead of as "&lt;".
 * Fix      - A scheduled post that is cancelled or abandoned after failed publishes stays on its author's Scheduled tab as a draft instead of disappearing.
+* Fix      - Background jobs queued while an update finishes wait for the job queue to start, so the first page load after updating logs no Action Scheduler notice.
 * Security - Hardened member visibility, report, repost and suspension checks across every screen, REST route and integration.
 * Security - The app translation route refuses an oversized request and limits how often one address may call it.
 * Dev      - Abilities register through one registry on buddynext_register_abilities, and the 28 permission-only abilities that did nothing are gone.
@@ -186,6 +187,7 @@ New attached-item feed cards with a comment preview and Congratulate, boxed poll
 * Dev      - Filters buddynext_login_after_form and buddynext_login_panels let another sign-in door print its entry point under the password form and its panels after the sign-in and two-step panels.
 * Dev      - The buddynext_safeguard_check filter now receives a seventh argument, true when the duplicate-post or new-member gate will hold the post anyway.
 * Dev      - The buddynext_search_viewable_ids filter lets an integration narrow search results per viewer.
+* Dev      - CronScheduler adds is_scheduled(), next_run(), find() and cancel(), and every Action Scheduler lookup or cancel in BuddyNext and BuddyNext Pro goes through it.
 * Compat   - Tested with Jetonomy 2.1.0, WPMediaVerse 2.7.1, WB Member Blog 4.6.0 and WB Gamification 1.7.1. Aligned with BuddyNext Pro 1.3.1. Install both updates together.
 
 = 1.3.0 - November 2026 =
