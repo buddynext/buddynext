@@ -45,4 +45,36 @@ class MissingRouteSeoRebuildTest extends \WP_UnitTestCase {
 		$this->assertTrue( is_404() );
 		$this->assertGreaterThan( $resets, \RankMath\Paper\Paper::$resets, 'Rank Math keeps the hub head it built at `wp`.' );
 	}
+
+	/**
+	 * Soft 404s (BuddyNext's own not-found page in the community layout) tell an SEO plugin there is no
+	 * canonical, that the page is noindex, and that it is "Page not found".
+	 *
+	 * @dataProvider soft_404_urls
+	 */
+	public function test_a_soft_404_hands_seo_plugins_no_canonical_and_noindex( string $path ): void {
+		$this->go_to( home_url( $path ) );
+		$resets = \RankMath\Paper\Paper::$resets;
+
+		ob_start();
+		( new PageRouter() )->dispatch_hub_template();
+		ob_end_clean();
+
+		$this->assertSame( '', apply_filters( 'wpseo_canonical', home_url( '/members/' ) ) );
+		$this->assertSame( '', apply_filters( 'rank_math/frontend/canonical', home_url( '/members/' ) ) );
+		$this->assertSame( '', apply_filters( 'wpseo_opengraph_url', home_url( '/members/' ) ) );
+		$this->assertSame( 'noindex', apply_filters( 'rank_math/frontend/robots', array( 'index' => 'index', 'follow' => 'follow' ) )['index'] );
+		$this->assertStringStartsWith( 'Page not found', (string) apply_filters( 'rank_math/frontend/title', 'Members' ) );
+		$this->assertGreaterThan( $resets, \RankMath\Paper\Paper::$resets );
+	}
+
+	/**
+	 * @return array<string,array{0:string}>
+	 */
+	public static function soft_404_urls(): array {
+		return array(
+			'past the last page' => array( '/members/page/999/' ),
+			'missing post'       => array( '/p/999999999/' ),
+		);
+	}
 }

@@ -1201,8 +1201,7 @@ class PageRouter {
 		if ( $bn_past_last_page ) {
 			status_header( 404 );
 			nocache_headers();
-			add_filter( 'wp_robots', 'wp_robots_no_robots' );
-			remove_action( 'wp_head', 'rel_canonical' );
+			HeadMeta::emit_not_found();
 			$template = 'parts/past-last-page.php';
 		}
 
@@ -2044,6 +2043,7 @@ class PageRouter {
 			|| null !== $posts->visibility_error( $post_id, $viewer_id ) ) {
 			status_header( 404 );
 			nocache_headers();
+			HeadMeta::emit_not_found();
 			return;
 		}
 

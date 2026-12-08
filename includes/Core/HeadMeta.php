@@ -200,6 +200,47 @@ final class HeadMeta {
 	}
 
 	/**
+	 * Describe a not-found page that BuddyNext still renders in the community layout.
+	 *
+	 * The page past the end of a list and a missing post answer 404 without WordPress's 404 state, so the
+	 * route keeps its layout. An SEO plugin would describe it as the hub page it is served from; this tells it
+	 * there is no canonical or og:url, that the page is noindex, and that its title is "Page not found".
+	 *
+	 * @return void
+	 */
+	public static function emit_not_found(): void {
+		$title = __( 'Page not found', 'buddynext' );
+		$none  = static fn(): string => '';
+		add_filter( 'wp_robots', 'wp_robots_no_robots' );
+		remove_action( 'wp_head', 'rel_canonical' );
+		remove_action( 'wp_head', 'wp_shortlink_wp_head', 10 );
+		add_filter(
+			'document_title_parts',
+			static function ( array $parts ) use ( $title ): array {
+				$parts['title'] = $title;
+				unset( $parts['page'] );
+				return $parts;
+			}
+		);
+		foreach ( array( 'wpseo_canonical', 'wpseo_opengraph_url', 'rank_math/frontend/canonical', 'rank_math/opengraph/url' ) as $hook ) {
+			add_filter( $hook, $none );
+		}
+		add_filter( 'wpseo_robots', static fn(): string => 'noindex, follow' );
+		add_filter(
+			'rank_math/frontend/robots',
+			static function ( $robots ): array {
+				$robots          = (array) $robots;
+				$robots['index'] = 'noindex';
+				return $robots;
+			}
+		);
+		$seo_title = static fn(): string => $title . ' ' . apply_filters( 'document_title_separator', '-' ) . ' ' . buddynext_site_name();
+		add_filter( 'wpseo_title', $seo_title );
+		add_filter( 'rank_math/frontend/title', $seo_title );
+		self::rebuild_seo_plugin_head();
+	}
+
+	/**
 	 * Make an SEO plugin rebuild its head values for the route as BuddyNext now describes it.
 	 *
 	 * Rank Math builds its canonical, title and description once, at `wp`, before a BuddyNext route has been
