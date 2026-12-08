@@ -78,6 +78,34 @@ Direct messaging and media are powered by the MediaVerse companion plugin. Buddy
 
 == Changelog ==
 
+= 1.3.2 - December 2026 =
+
+Fixes for SEO plugins, group chats, Pages & URLs and phone layouts, with every new string translated in 10 languages.
+
+* Improve  - With Yoast or Rank Math active, profile, space, post and hashtag pages give the SEO plugin their own title, description, image and canonical link, and BuddyNext no longer removes any of its tags.
+* Improve  - A group chat's "X added Y" line is a centred note that notifies no one in the chat, and the member who was added is told once.
+* Improve  - New group in Messages appears only for members whose plan allows group chats.
+* Improve  - An author is told when their scheduled post is returned to drafts.
+* Improve  - The member directory sorts the same way on the page, in the URL and through the REST API.
+* Improve  - Buttons share one corner radius, and on BuddyX they follow the theme's button radius.
+* Improve  - The dark primary button follows the site accent colour, and sticky sidebars pin below a sticky theme header.
+* Improve  - The Pages & URLs slug check names the slug the save will store and refuses a slug with no letters or numbers.
+* Improve  - Plugin isolation says when a skipped plugin still loads on BuddyNext pages because a kept plugin requires it.
+* Improve  - The profile header settings name the fields the header shows.
+* Fix      - With Rank Math active, profiles and spaces no longer point their canonical link at the Members or Spaces page, and single posts get one.
+* Fix      - A hub page swap keeps the hub's slug, and a slug conflict names the page or post that holds it.
+* Fix      - A hidden Connections or Followers tab still opens its owner's pending requests, and answering the last one no longer reloads into a 404.
+* Fix      - A licence activation failure shows in BuddyNext's own row on the Plugins screen.
+* Fix      - License and Add-ons highlight their own entry in the admin menu.
+* Fix      - Profile Fields > Add field opens even when the screen's script does not load.
+* Fix      - The media viewer hides the per-item Allow downloads box while site media downloads are off.
+* Fix      - A feature stored as "false", "0" or "off" reads as off.
+* Fix      - Tapping the header avatar opens the profile, and the name chip opens the menu.
+* Fix      - On a phone, sign-in fits the screen, the tab bar and Share panel paint a solid surface, the Messages header sits under the admin bar, and small avatars and names get a full tap area.
+* Fix      - BuddyX's sticky header offset is read from the variable BuddyX actually sets.
+* Fix      - The upgrade also removes failed runs of retired cleanup tasks.
+* Compat   - Aligned with BuddyNext Pro 1.3.2. Install both updates together.
+
 = 1.3.1 - December 2026 =
 
 New attached-item feed cards with a comment preview and Congratulate, boxed poll and schedule panels in the post box, and Noto Emoji reactions.
