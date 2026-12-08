@@ -1552,8 +1552,9 @@ button.bn-toast__action:hover {
 		bottom: 0;
 		inset-inline: 0;
 		z-index: 9500;
-		background: var(--bg);
-		border-top: 1px solid var(--border);
+		/* Surface, not the page wash: a host theme may paint the page translucent (Reign), and content scrolls under this bar. */
+		background: var(--bn-surface);
+		border-top: 1px solid var(--bn-line);
 		padding: var(--bn-s1) 0 calc(var(--bn-s1) + env(safe-area-inset-bottom, 0px));
 		box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.06);
 	}

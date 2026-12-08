@@ -778,7 +778,8 @@ a.bn-files__name:focus-visible {
 	padding: var(--bn-s5);
 	border: 1px solid var(--bn-line);
 	border-radius: var(--bn-r-lg);
-	background: var(--bn-canvas);
+	/* Surface, not the page wash: a host theme may paint the page translucent (Reign), and this floats over content. */
+	background: var(--bn-surface);
 	box-shadow: var(--bn-shadow-lg);
 }
 
