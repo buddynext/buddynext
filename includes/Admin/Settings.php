@@ -2878,7 +2878,7 @@ class Settings extends AdminPageBase implements ProvidesSettings {
 								<input
 									type="hidden"
 									name="buddynext_features[<?php echo esc_attr( $slug ); ?>]"
-									value="<?php echo $state[ $slug ] ? '1' : '0'; ?>">
+									value="<?php echo filter_var( $state[ $slug ], FILTER_VALIDATE_BOOLEAN ) ? '1' : '0'; ?>">
 							<?php endif; ?>
 							<label class="bn-toggle-label" title="<?php echo esc_attr( sprintf( /* translators: %s: required plugin name */ __( 'Requires the %s plugin', 'buddynext' ), $required_plugin ) ); ?>">
 								<input
