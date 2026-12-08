@@ -221,7 +221,11 @@ class IsolationAdmin {
 									<p class="bn-field-hint">
 										<?php
 										echo esc_html( $bn_file );
-										if ( $bn_skipped && $bn_isolation_on ) {
+										$bn_needed_by = $bn_skipped ? self::kept_dependents( (string) $bn_file, $bn_stripped ) : array();
+										if ( array() !== $bn_needed_by ) {
+											/* translators: %s: comma-separated names of the plugins that require this one. */
+											echo ': ' . esc_html( sprintf( __( 'still loads on BuddyNext pages, because %s requires it', 'buddynext' ), implode( ', ', $bn_needed_by ) ) );
+										} elseif ( $bn_skipped && $bn_isolation_on ) {
 											echo ': ' . esc_html__( 'skipped on BuddyNext pages', 'buddynext' );
 										} elseif ( $bn_skipped ) {
 											echo ': ' . esc_html__( 'will be skipped once isolation is on', 'buddynext' );
@@ -251,6 +255,31 @@ class IsolationAdmin {
 			</div>
 		</form>
 		<?php
+	}
+
+	/**
+	 * Names of the active plugins the owner keeps that require this one (their `Requires Plugins` header, read by
+	 * WordPress core). While any of them loads, the isolation mu-plugin keeps this plugin loaded too, so a skip is
+	 * not in effect and the row must say why.
+	 *
+	 * @param string              $file     Plugin basename.
+	 * @param array<string,mixed> $stripped Basenames the owner skips.
+	 * @return string[]
+	 */
+	private static function kept_dependents( string $file, array $stripped ): array {
+		if ( ! class_exists( 'WP_Plugin_Dependencies' ) ) {
+			return array();
+		}
+		\WP_Plugin_Dependencies::initialize();
+		$slug    = str_contains( $file, '/' ) ? dirname( $file ) : basename( $file, '.php' );
+		$plugins = get_plugins();
+		$names   = array();
+		foreach ( \WP_Plugin_Dependencies::get_dependents( $slug ) as $dependent ) {
+			if ( is_plugin_active( $dependent ) && ! isset( $stripped[ $dependent ] ) ) {
+				$names[] = (string) ( $plugins[ $dependent ]['Name'] ?? $dependent );
+			}
+		}
+		return $names;
 	}
 
 	/**
