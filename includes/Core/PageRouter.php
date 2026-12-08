@@ -1852,17 +1852,7 @@ class PageRouter {
 			if ( '' === $tab || 'edit' === $tab ) {
 				return false;
 			}
-			$nav   = buddynext_nav( new \BuddyNext\Nav\NavContext( 'profile', (int) $context['user_id'], (int) $viewer ) );
-			$known = array();
-			foreach ( $nav->layer( 'primary' ) as $item ) {
-				$known[] = (string) $item->id;
-				foreach ( $item->children as $child ) {
-					$known[] = (string) $child->id;
-				}
-			}
-			foreach ( $nav->layer( 'metric' ) as $item ) {
-				$known[] = (string) $item->id;
-			}
+			$known   = buddynext_nav( new \BuddyNext\Nav\NavContext( 'profile', (int) $context['user_id'], (int) $viewer ) )->routable_ids();
 			$surface = 'profile';
 		} elseif ( 'spaces' === $hub && ! empty( $context['space_id'] ) ) {
 			$tab = sanitize_key( (string) get_query_var( 'bn_space_action', '' ) );

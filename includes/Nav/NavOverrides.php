@@ -71,14 +71,16 @@ final class NavOverrides {
 	}
 
 	/**
-	 * Whether a main-scope item that has no rail row of its own (the My-spaces
-	 * switcher) is hidden from this viewer, by the hide switch or the access gate.
+	 * Whether an item is hidden from this viewer, by the hide switch or the access
+	 * gate: a main-scope item that has no rail row of its own (the My-spaces
+	 * switcher), or a profile tab a menu link points at.
 	 *
-	 * @param string $slug Main-scope item slug.
+	 * @param string $slug  Item slug.
+	 * @param string $scope Override scope (main or profile).
 	 * @return bool
 	 */
-	public function is_hidden( string $slug ): bool {
-		$ov = (array) ( $this->overrides( 'main' )[ sanitize_key( $slug ) ] ?? array() );
+	public function is_hidden( string $slug, string $scope = 'main' ): bool {
+		$ov = (array) ( $this->overrides( $scope )[ sanitize_key( $slug ) ] ?? array() );
 		return ! empty( $ov['hidden'] ) || $this->tab_denied( $ov );
 	}
 
@@ -120,6 +122,28 @@ final class NavOverrides {
 		}
 		if ( ! empty( $ov['login_required'] ) && ! $logged_in ) {
 			return true;
+		}
+		return false;
+	}
+
+	/**
+	 * Whether a hidden profile tab is this member's own request list with requests
+	 * waiting: Connections with a received connection request, Followers with a
+	 * pending follow request. Other viewers and guests never get it back.
+	 *
+	 * @param string                    $id  Nav item id.
+	 * @param \BuddyNext\Nav\NavContext $ctx Resolution context.
+	 * @return bool
+	 */
+	private function owner_has_requests( string $id, \BuddyNext\Nav\NavContext $ctx ): bool {
+		if ( 'profile' !== $ctx->surface || ! $ctx->is_self() ) {
+			return false;
+		}
+		if ( 'connections' === $id ) {
+			return array() !== buddynext_service( 'connections' )->pending_received( $ctx->subject_id, 1 );
+		}
+		if ( 'followers' === $id ) {
+			return buddynext_service( 'follows' )->pending_followers_count( $ctx->subject_id ) > 0;
 		}
 		return false;
 	}
@@ -367,8 +391,17 @@ final class NavOverrides {
 			if ( '' !== $id && isset( $overrides[ $id ] ) ) {
 				$ov = (array) $overrides[ $id ];
 
-				if ( ! empty( $ov['hidden'] ) || $this->tab_denied( $ov ) ) {
-					continue; // Drop hidden / gated items.
+				if ( $this->tab_denied( $ov ) ) {
+					continue; // Drop gated items.
+				}
+				if ( ! empty( $ov['hidden'] ) ) {
+					if ( ! $this->owner_has_requests( $id, $ctx ) ) {
+						continue; // Drop hidden items.
+					}
+					// The owner hid the tab, but its request list is where this member
+					// accepts pending requests (the bell links there): answer the route,
+					// draw no tab.
+					$item['route_only'] = true;
 				}
 				if ( isset( $ov['label'] ) && '' !== (string) $ov['label'] ) {
 					$item['label'] = sanitize_text_field( (string) $ov['label'] );
