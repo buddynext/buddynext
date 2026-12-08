@@ -1028,33 +1028,15 @@ class WPMediaVerseBridge {
 	}
 
 	/**
-	 * Resolve a media card's title and cover AT RENDER, for the current viewer.
-	 *
-	 * The card stores only the media id (see publish_media_activity), so both are
-	 * read live. That is the whole point: a signed thumbnail URL expires in an
-	 * hour, and a frozen title outlives the privacy of the file it names.
-	 *
-	 * The cover comes from `get_thumbnail_url_for_viewer()`, which authorises
-	 * against the person reading the feed and returns '' when they may not see the
-	 * media - so a file whose privacy was tightened after posting stops showing
-	 * its poster to everyone, rather than continuing to serve a URL minted when it
-	 * was public. `get_broadcast_thumbnail_url()` would NOT do this: it resolves
-	 * anonymously, which is right for emission and wrong for rendering.
-	 *
-	 * Degrades quietly. No MediaVerse, no repository, or a media row that has
-	 * since been deleted leaves title and cover empty, and render_bridge_card()
-	 * falls back to the verb plus the link - the compact card, not a broken one.
-	 *
-	 * @param array<string,mixed> $args Render args from the post-body seam.
-	 * @return array<string,mixed>
-	 */
-	/**
 	 * Give a chat video the poster the browser captured.
 	 *
 	 * MediaVerse's chat upload route has no poster field, so a video attached in a message had only the stand-in
 	 * poster. The composer posts the captured frame as `thumbnail`; once MediaVerse has stored the file, it goes
 	 * through the same MediaClient::apply_client_poster() the media route uses. Best-effort: a missing frame, a
 	 * failed upload or a poster the engine made itself changes nothing.
+	 *
+	 * MediaVerse 2.8.0 applies the poster in its own upload route, so this is only for 2.6.2 - 2.7.x:
+	 * delete the method and its filter when the bridge's min_version reaches 2.8.0.
 	 *
 	 * @since 1.3.1
 	 *

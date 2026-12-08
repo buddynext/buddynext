@@ -183,6 +183,7 @@ $bn_ctx = wp_json_encode(
 		'mvsRest'             => esc_url_raw( rest_url( 'mvs/v1' ) ),
 		'mvsProRest'          => esc_url_raw( rest_url( 'mvs-pro/v1' ) ),
 		'groupsEnabled'       => MessagesData::groups_enabled(),
+		'canCreateGroup'      => MessagesData::can_create_group( $viewer ),
 		'bnRest'              => esc_url_raw( rest_url( 'buddynext/v1' ) ),
 		'nonce'               => wp_create_nonce( 'wp_rest' ),
 		'userId'              => $viewer,

@@ -5,8 +5,8 @@
  * The "New message" recipient picker. A member-search field whose results are
  * fetched from buddynext/v1/members and rendered by the messages store.
  *
- * Two modes (the group mode is shown only when WPMediaVerse Pro is active, via
- * `context.groupsEnabled`):
+ * Two modes (the group mode is shown only to a member who may start a group, via
+ * `context.canCreateGroup`):
  *   - Direct  : picking a member navigates to /messages/?to={id}, which
  *               find-or-creates the 1-to-1 conversation.
  *   - Group   : picking members adds them as chips; a name + "Create group"
@@ -42,8 +42,8 @@ defined( 'ABSPATH' ) || exit;
 		</div>
 
 		<div class="bn-modal__body">
-			<?php /* Mode switch — only when group chat is available. */ ?>
-			<div class="bn-dm-compose__modes" data-wp-bind--hidden="!context.groupsEnabled" role="tablist">
+			<?php /* Mode switch — only for a member who may start a group. */ ?>
+			<div class="bn-dm-compose__modes" data-wp-bind--hidden="!context.canCreateGroup" role="tablist">
 				<button type="button" class="bn-dm-compose__mode" data-wp-class--is-active="state.composeIsDm" data-wp-on--click="actions.setComposeDm"><?php esc_html_e( 'Direct message', 'buddynext' ); ?></button>
 				<button type="button" class="bn-dm-compose__mode" data-wp-class--is-active="state.composeIsGroup" data-wp-on--click="actions.setComposeGroup"><?php esc_html_e( 'New group', 'buddynext' ); ?></button>
 			</div>
