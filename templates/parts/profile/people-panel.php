@@ -176,10 +176,13 @@ if ( ! empty( $bn_pp_pending ) && 'following' !== $bn_pp_relation ) :
 <?php
 // The owner's list is a router region: accepting or approving a request re-renders
 // it from the server (follow-store.js refreshPeopleList), so the new person shows
-// with live Follow / Connect buttons instead of a stale empty state.
+// with live Follow / Connect buttons instead of a stale empty state. A tab the
+// owner hid opens only while requests wait (NavOverrides), so after the last
+// answer the same address is a 404: data-bn-route-only skips that refresh.
 if ( $bn_pp_is_owner ) :
+	$bn_pp_route_only = ( new \BuddyNext\Nav\NavOverrides() )->is_hidden( $bn_pp_relation, 'profile' );
 	?>
-	<div data-wp-interactive="buddynext/connection-requests" data-wp-router-region="buddynext/profile-people">
+	<div data-wp-interactive="buddynext/connection-requests" data-wp-router-region="buddynext/profile-people"<?php echo $bn_pp_route_only ? ' data-bn-route-only' : ''; ?>>
 <?php endif; ?>
 <?php if ( ! empty( $bn_pp_members ) ) : ?>
 	<?php
