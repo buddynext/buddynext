@@ -42,7 +42,7 @@ The media viewer (the full-screen lightbox a member gets when they click a photo
 Both are hidden on your own media. The same menu also offers **Edit** where the viewer may edit the item, **Delete** for the person allowed to delete it, and **Remove from space** for a space owner or moderator looking at media on a space drive.
 
 - **Delete moves to the trash.** The viewer's **Delete** and the **Remove** on a media tile do the same thing: the item goes to the trash and can be restored, under one rule and one message. A post whose only media was that item is hidden until you restore it. Nothing is deleted for good from here.
-- **Allow downloads applies on Save.** In the viewer's **Edit** panel, **Allow downloads** takes effect as soon as you save, with no page reload, in the viewer and on every tile of that item on the page. Turning it off removes the **Download** button and the player's download option. Audio and video players also lose the right-click menu. The hint under the switch says it cannot stop someone who can play or see the file from saving or recording it, so treat it as a deterrent.
+- **Downloads follow the site switch first.** Photos, video and audio can be downloaded only while **Allow Downloads** is on in MediaVerse's **Display** settings. With it off, nothing can be downloaded and the viewer's **Edit** panel has no download box at all. With it on, the **Edit** panel offers **Allow downloads** for that one item, which takes effect as soon as you save, with no page reload, in the viewer and on every tile of that item on the page. Turning it off removes the **Download** button and the player's download option. Audio and video players also lose the right-click menu. The hint under the box says it cannot stop someone who can play or see the file from saving or recording it, so treat it as a deterrent.
 
 This matters more than it looks. The bridge sends the standalone media page back to the post the media came from, which is what keeps a member inside the community rather than bouncing them into a separate media plugin's page. That page happened to be the one carrying MediaVerse's own Report button - so without these controls, a BuddyNext community would have had no way at all for a member to report a photo. The lightbox is the media viewer on a BuddyNext site, so the controls belong there.
 
@@ -57,6 +57,8 @@ With MediaVerse Pro and its **Stories** setting on, a stories bar sits at the to
 ### Files in spaces and on profiles
 
 BuddyNext shows the Files screens for spaces and profiles. MediaVerse Pro holds the files and applies the rules. Members can **Upload** a file or **Link** an existing one in a space's Files tab, and space owners and moderators manage the folders. A space owner turns the Files tab on under **Manage space > Integrations**. See Space Media and Albums for the full walkthrough. Files need MediaVerse Pro; without it the Files tab is not offered.
+
+Files are documents, a separate flow from photos, video and audio, with their own download setting: **Allow document downloads** under MediaVerse Pro's **Documents** settings (on by default). Media's **Allow Downloads** switch and the per-item box do not apply to them. Anyone who may open a file can download it while that setting is on; the file's owner and site moderators always can.
 
 ## Setting it up (for owners)
 
