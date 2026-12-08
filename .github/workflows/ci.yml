@@ -236,8 +236,10 @@ jobs:
         run: npx playwright install --with-deps chromium
       # BLOCKING: the block/shortcode journeys are verified green on a Free+seeded
       # harness, so a regression here fails the build. This is the mandatory gate.
+      # The two shell guards set their own accent / header height on the page, so
+      # they hold on the CI theme as on Reign or BuddyX.
       - name: Browser journeys — blocks & shortcodes (blocking)
-        run: npx playwright test tests/e2e/blocks --project=desktop --reporter=list
+        run: npx playwright test tests/e2e/blocks tests/e2e/shell/dark-primary-accent.spec.ts tests/e2e/shell/sticky-offset.spec.ts --project=desktop --reporter=list
         env:
           BN_WP_PATH: ${{ runner.temp }}/wp
           BN_TEST_USER: admin

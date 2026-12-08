@@ -289,16 +289,17 @@ class TokenService {
 	 * admin bar is not included; BN's own admin-bar rules add it.
 	 *
 	 * Reign publishes --reign-header-height and --reign-topbar-height; BuddyX
-	 * publishes --bx-header-height. Another theme sets --bn-topbar-h through
-	 * buddynext_theme_token_map.
+	 * 5.2+ publishes --bx-sticky-header-height (0 when the header is not sticky;
+	 * older BuddyX leaves it unset, so the rails keep their old offset). Another
+	 * theme sets --bn-topbar-h through buddynext_theme_token_map.
 	 *
 	 * @return array<string, array{0:string, 1:string}> template => [ body selector, value ].
 	 */
 	private function sticky_header_offsets(): array {
 		return array(
 			'reign-theme' => array( 'body.reign-sticky-header', 'calc(var(--reign-header-height, 0px) + var(--reign-topbar-height, 0px))' ),
-			'buddyx'      => array( 'body.sticky-header', 'var(--bx-header-height, 0px)' ),
-			'buddyx-pro'  => array( 'body.sticky-header', 'var(--bx-header-height, 0px)' ),
+			'buddyx'      => array( 'body.sticky-header', 'var(--bx-sticky-header-height, 0px)' ),
+			'buddyx-pro'  => array( 'body.sticky-header', 'var(--bx-sticky-header-height, 0px)' ),
 		);
 	}
 
