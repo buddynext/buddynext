@@ -568,6 +568,17 @@ function buildMessageNode( msg, viewer ) {
 	const isMine = parseInt( msg.sender_id, 10 ) === parseInt( viewer, 10 );
 	const body   = msg.body != null ? msg.body : ( msg.content || '' );
 
+	// The engine's own line ("X added Y"): a centred note, no avatar, bubble,
+	// actions or receipt. Matches templates/parts/dm-message.php.
+	if ( 'system' === msg.message_type ) {
+		const note = document.createElement( 'div' );
+		note.className = 'bn-dm-msg bn-dm-msg--system';
+		note.dataset.msgId = String( msg.id || 0 );
+		note.setAttribute( 'role', 'note' );
+		note.textContent = body;
+		return note;
+	}
+
 	const wrap = document.createElement( 'div' );
 	wrap.className = 'bn-dm-msg' + ( isMine ? ' is-mine' : '' );
 	wrap.dataset.msgId = String( msg.id || 0 );

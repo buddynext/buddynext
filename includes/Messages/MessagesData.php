@@ -582,6 +582,8 @@ class MessagesData {
 			$messages[] = array(
 				'id'                => (int) self::val( $m, 'id', 0 ),
 				'body'              => (string) self::val( $m, 'content', '' ),
+				// 'system' = the engine's own line ("X added Y"), drawn as a note, not a bubble.
+				'message_type'      => (string) self::val( $m, 'message_type', 'text' ),
 				'created_at'        => (string) self::val( $m, 'created_at', '' ),
 				'sender_id'         => $sender_id,
 				'reactions'         => $reactions,

@@ -10,7 +10,7 @@
  *
  * @package BuddyNext
  *
- * @var array  $message         Required. MVS message row.
+ * @var array  $message         Required. MVS message row; message_type 'system' renders a centred note.
  * @var int    $current_user_id Required. Viewing user ID.
  * @var int    $thread_tone        Optional. Avatar tone slot 1..8 for the other user. Default 1.
  * @var string $thread_initials    Optional. Two-character initials for the other user. Default ''.
@@ -75,8 +75,13 @@ $msg_ts = is_numeric( $msg_at ) ? (int) $msg_at : strtotime( (string) $msg_at );
 $clock  = '' === (string) $msg_at ? '' : buddynext_date_local( (int) $msg_ts, (string) get_option( 'time_format', 'g:i A' ) );
 $iso    = '' === (string) $msg_at ? '' : gmdate( 'c', $msg_ts );
 
+// A system line ("X added Y") is the engine's note, not anyone's message: a
+// centred line with no avatar, bubble, actions, reactions or receipt.
+$is_system  = 'system' === (string) ( $msg['message_type'] ?? '' );
 $bn_classes = array_merge( array( 'bn-dm-msg' ), array_filter( (array) $args['classes'], 'is_string' ) );
-if ( $is_mine ) {
+if ( $is_system ) {
+	$bn_classes[] = 'bn-dm-msg--system';
+} elseif ( $is_mine ) {
 	$bn_classes[] = 'is-mine';
 }
 /** Computed root-class list. @var array<int,string> $bn_classes */
@@ -96,6 +101,14 @@ $bn_class   = trim(
 );
 
 do_action( 'buddynext_part_dm_message_before', $args );
+
+if ( $is_system ) :
+	?>
+	<div class="<?php echo esc_attr( $bn_class ); ?>" data-msg-id="<?php echo esc_attr( (string) $msg_id ); ?>" role="note"><?php echo $msg_body; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wp_kses() above. ?></div>
+	<?php
+	do_action( 'buddynext_part_dm_message_after', $args );
+	return;
+endif;
 ?>
 <div class="<?php echo esc_attr( $bn_class ); ?>" data-msg-id="<?php echo esc_attr( (string) $msg_id ); ?>">
 	<?php if ( ! $is_mine ) : ?>

@@ -560,6 +560,22 @@
 	background: var(--bn-line-faint);
 }
 
+/* ── System line ("X added Y") ─────────────────────────────────────────────
+   The engine's note, not a message: centred and muted like the day divider,
+   no bubble. Keeps .bn-dm-msg so de-duplication and paging find it. */
+.bn-dm-msg.bn-dm-msg--system {
+	display: block;
+	align-self: center;
+	max-width: 100%;
+	margin: var(--bn-s2) 0;
+	padding-inline: var(--bn-s4);
+	font-size: var(--bn-text-xs);
+	line-height: var(--bn-leading-normal);
+	color: var(--bn-ink-3);
+	text-align: center;
+	overflow-wrap: anywhere;
+}
+
 /* ── Message row ─────────────────────────────────────────────────────────── */
 .bn-dm-msg {
 	display: flex;
@@ -581,7 +597,7 @@
    default align-items: stretch left a max-width row's horizontal position
    under-specified, so incoming bubbles drifted toward centre. Sent rows pin
    right via .is-mine above; received rows pin left here. */
-.bn-dm-msg:not(.is-mine) {
+.bn-dm-msg:not(.is-mine):not(.bn-dm-msg--system) {
 	align-self: flex-start;
 }
 
