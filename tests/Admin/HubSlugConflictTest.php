@@ -174,6 +174,30 @@ class HubSlugConflictTest extends \WP_UnitTestCase {
 		$this->assertSame( 'warn', $this->nav->check_slug_status( 'crew-future', 'feed' ), 'Save refuses a scheduled page, so the probe warns.' );
 	}
 
+	public function test_the_notice_names_only_a_page_or_post_the_admin_may_read(): void {
+		wp_set_current_user( (int) self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		$page  = $this->make_page( 'crew-named' );
+		$other = (int) self::factory()->post->create(
+			array(
+				'post_type'   => 'wp_block',
+				'post_title'  => 'Secret pattern',
+				'post_status' => 'publish',
+			)
+		);
+
+		$_GET = array(
+			'bn_conflict_hub'  => 'feed',
+			'bn_conflict_kind' => 'page',
+			'bn_conflict_slug' => 'crew-named',
+			'bn_conflict_page' => (string) $page,
+		);
+		$this->assertStringContainsString( 'Crew-named', $this->call( 'conflict_message' ) );
+
+		$_GET['bn_conflict_page'] = (string) $other;
+		$this->assertStringNotContainsString( 'Secret pattern', $this->call( 'conflict_message' ), 'A crafted id never prints another post type\'s title.' );
+		$_GET = array();
+	}
+
 	public function test_the_probe_reads_every_registered_hub_not_a_fixed_list(): void {
 		// The old probe checked six hard-coded hubs; any other hub's slug read as free.
 		$catalogue = ( new \ReflectionMethod( NavManager::class, 'page_hub_catalogue' ) )->invoke( $this->nav );

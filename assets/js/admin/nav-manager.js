@@ -268,7 +268,7 @@
 		if ( 'free' === status ) {
 			hintEl.textContent = i18n.slugFree || __( 'Slug is available', 'buddynext' );
 		} else if ( 'warn' === status ) {
-			hintEl.textContent = i18n.slugWarn || __( 'An existing page uses this slug, it will become unreachable', 'buddynext' );
+			hintEl.textContent = i18n.slugWarn || __( 'A page already uses this slug. Saving will be refused unless you choose that page as this hub\'s page.', 'buddynext' );
 		} else {
 			hintEl.textContent = i18n.slugBlock || __( 'This slug is reserved or used by another hub', 'buddynext' );
 		}

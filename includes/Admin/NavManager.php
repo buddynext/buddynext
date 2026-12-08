@@ -552,8 +552,12 @@ class NavManager extends AdminPageBase {
 			/* translators: 1: URL slug, 2: hub name, 3: the other hub's name. */
 			return sprintf( __( '"%1$s" cannot be the %2$s URL because %3$s already uses it. Nothing was saved: give each hub its own slug.', 'buddynext' ), $slug, $hub_label, (string) $catalogue[ $other ]['label'] );
 		}
+		// The id arrives in the URL: name only a page or post this admin may read.
 		$holder = $page_id > 0 ? get_post( $page_id ) : null;
-		if ( 'page' === $kind && $holder instanceof \WP_Post ) {
+		if ( 'page' === $kind && $holder instanceof \WP_Post
+			&& in_array( $holder->post_type, array( 'page', 'post' ), true )
+			&& current_user_can( 'read_post', $holder->ID )
+		) {
 			return sprintf(
 				/* translators: 1: URL slug, 2: hub name, 3: page or post title, 4: its status (Published, Private, Scheduled, Pending). */
 				__( '"%1$s" cannot be the %2$s URL because the page "%3$s" (%4$s) already uses it. Nothing was saved: choose that page as the %2$s page, change its slug, or choose another slug.', 'buddynext' ),
@@ -700,7 +704,7 @@ class NavManager extends AdminPageBase {
 				'i18n'      => array(
 					'slugHint'  => __( 'URL path for this hub, for example "members" → /members/. Saving flushes rewrite rules automatically.', 'buddynext' ),
 					'slugFree'  => __( 'Slug is available', 'buddynext' ),
-					'slugWarn'  => __( 'An existing page uses this slug, it will become unreachable', 'buddynext' ),
+					'slugWarn'  => __( 'A page already uses this slug. Saving will be refused unless you choose that page as this hub\'s page.', 'buddynext' ),
 					'slugBlock' => __( 'This slug is reserved or used by another hub', 'buddynext' ),
 				),
 			)
