@@ -155,6 +155,21 @@ class CronSchedulerTest extends \WP_UnitTestCase {
 	 * so the setting the admin could actually see did nothing. LogRetentionService is now
 	 * the sole owner; scheduling these again would restore the duplicate.
 	 */
+	/**
+	 * A retired hook's runs that failed with "no callbacks registered" are litter too: the upgrade removes them.
+	 */
+	public function test_the_upgrade_removes_failed_runs_of_retired_hooks(): void {
+		$id = as_schedule_single_action( time() - 60, 'buddynext_cleanup_activity_log', array(), CronScheduler::GROUP );
+		\ActionScheduler::store()->mark_failure( $id );
+		$kept = as_schedule_single_action( time() - 60, 'buddynext_daily_digest', array(), CronScheduler::GROUP );
+		\ActionScheduler::store()->mark_failure( $kept );
+
+		CronScheduler::run_cron_migration();
+
+		$this->assertSame( array(), CronScheduler::find( array( 'hook' => 'buddynext_cleanup_activity_log', 'status' => 'failed' ) ) );
+		$this->assertContains( $kept, array_map( 'intval', CronScheduler::find( array( 'hook' => 'buddynext_daily_digest', 'status' => 'failed' ) ) ), 'A live job\'s failures stay for the owner to see.' );
+	}
+
 	public function test_retired_log_retention_jobs_are_not_scheduled(): void {
 		$this->scheduler->schedule_events();
 		$this->assertFalse( as_has_scheduled_action( 'buddynext_cleanup_notifications', array(), CronScheduler::GROUP ) );
