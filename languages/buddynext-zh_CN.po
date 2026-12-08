@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BuddyNext 1.3.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/buddynext\n"
-"POT-Creation-Date: 2026-12-05T14:50:22+00:00\n"
+"POT-Creation-Date: 2026-12-08T10:31:12+00:00\n"
 "PO-Revision-Date: 2026-07-08T06:01:07+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -15,8 +15,8 @@ msgstr ""
 "X-Domain: buddynext\n"
 
 #. Plugin Name of the plugin
-#: buddynext.php includes/Admin/AdminHub.php:1550
-#: includes/Admin/AdminHub.php:1795 includes/Admin/NavMenuMetabox.php:69
+#: buddynext.php includes/Admin/AdminHub.php:1577
+#: includes/Admin/AdminHub.php:1822 includes/Admin/NavMenuMetabox.php:69
 #: includes/Admin/NavMenuMetabox.php:145 includes/Auth/AuthRestHealth.php:98
 #: includes/Blocks/BlockRegistrar.php:235 includes/Core/CronScheduler.php:313
 #: includes/Core/Installer.php:640 includes/Core/Installer.php:693
@@ -133,7 +133,7 @@ msgstr "BuddyNext 加载中…"
 msgid "New folder"
 msgstr "新建文件夹"
 
-#: bootstrap.php:1519 includes/Admin/NavManager.php:1148
+#: bootstrap.php:1519 includes/Admin/NavManager.php:1307
 #: templates/partials/media-tab.php:306
 msgid "Create"
 msgstr "创建"
@@ -147,7 +147,7 @@ msgid "Rename folder"
 msgstr "重命名文件夹"
 
 #: bootstrap.php:1522 includes/Core/AssetService.php:1222
-#: includes/Media/MediaAssets.php:136 templates/partials/media-lightbox.php:129
+#: includes/Media/MediaAssets.php:139 templates/partials/media-lightbox.php:129
 #: templates/partials/media-tab.php:307 templates/parts/dm-group-panel.php:47
 msgid "Save"
 msgstr "保存"
@@ -207,12 +207,12 @@ msgstr "移至回收站"
 #: includes/Admin/EmailEditor.php:1270 includes/Admin/EmailEditor.php:1315
 #: includes/Admin/Members.php:2305 includes/Admin/Members/AvatarSettings.php:89
 #: includes/Admin/Members/ProfileFieldsManager.php:2241
-#: includes/Admin/Members/ProfileFieldsManager.php:2419
-#: includes/Admin/Members/ProfileFieldsManager.php:2483
-#: includes/Admin/NavManager.php:2106 includes/Admin/Spaces.php:914
+#: includes/Admin/Members/ProfileFieldsManager.php:2420
+#: includes/Admin/Members/ProfileFieldsManager.php:2484
+#: includes/Admin/NavManager.php:2265 includes/Admin/Spaces.php:914
 #: includes/Admin/Spaces.php:1093 includes/Admin/Spaces.php:1137
 #: includes/Core/AssetService.php:1223 includes/Core/AssetService.php:1627
-#: includes/Core/AssetService.php:1946 includes/Core/PageRouter.php:2311
+#: includes/Core/AssetService.php:1946 includes/Core/PageRouter.php:2301
 #: templates/notifications/index.php:430
 #: templates/partials/create-space-modal.php:242
 #: templates/partials/media-tab.php:302 templates/partials/media-tab.php:353
@@ -234,7 +234,7 @@ msgstr "移至回收站"
 #: assets/js/admin/avatar-settings.js:95
 #: assets/js/admin/bn-admin-dialogs.js:121
 #: assets/js/admin/bn-admin-dialogs.js:295
-#: assets/js/admin/bn-admin-dialogs.js:605 assets/js/admin/spaces.js:48
+#: assets/js/admin/bn-admin-dialogs.js:607 assets/js/admin/spaces.js:48
 #: assets/js/admin/spaces.js:110 assets/js/admin/spaces.js:134
 msgid "Cancel"
 msgstr "取消"
@@ -277,7 +277,7 @@ msgstr "此操作无法撤销。"
 
 #. translators: %d: number of items.
 #. translators: %d: number of items in the album.
-#: bootstrap.php:1551 includes/Admin/NavManager.php:1401
+#: bootstrap.php:1551 includes/Admin/NavManager.php:1560
 #: includes/Bridges/MediaVerseAlbumCards.php:244
 #: templates/partials/space-files-trash.php:84
 #, php-format
@@ -324,42 +324,42 @@ msgstr "请勿打扰"
 msgid "Offline"
 msgstr "离线"
 
-#: bootstrap.php:2241 includes/Admin/ModerationQueue.php:1429
+#: bootstrap.php:2242 includes/Admin/ModerationQueue.php:1429
 #: templates/parts/moderation-cw-control.php:33
 msgid "NSFW"
 msgstr "NSFW（不适宜工作场所）"
 
-#: bootstrap.php:2242 includes/Admin/ModerationQueue.php:1430
+#: bootstrap.php:2243 includes/Admin/ModerationQueue.php:1430
 #: templates/parts/moderation-cw-control.php:34
 msgid "Spoilers"
 msgstr "剧透"
 
-#: bootstrap.php:2243 includes/Admin/ModerationQueue.php:1431
+#: bootstrap.php:2244 includes/Admin/ModerationQueue.php:1431
 #: templates/parts/moderation-cw-control.php:35
 msgid "Violence"
 msgstr "暴力"
 
-#: bootstrap.php:2244
+#: bootstrap.php:2245
 msgid "Strong Language"
 msgstr "粗俗语言"
 
-#: bootstrap.php:2246
+#: bootstrap.php:2247
 msgid "Sensitive content"
 msgstr "敏感内容"
 
-#: bootstrap.php:2474 includes/Core/AssetService.php:1209
+#: bootstrap.php:2475 includes/Core/AssetService.php:1209
 msgid "just now"
 msgstr "刚刚"
 
 #. translators: %d: number of minutes.
-#: bootstrap.php:2480 includes/Core/AssetService.php:1211
+#: bootstrap.php:2481 includes/Core/AssetService.php:1211
 #, php-format
 msgid "%dm ago"
 msgid_plural "%dm ago"
 msgstr[0] "%d分钟前"
 
 #. translators: %d: number of hours.
-#: bootstrap.php:2486 includes/Core/AssetService.php:1213
+#: bootstrap.php:2487 includes/Core/AssetService.php:1213
 #: includes/Core/AssetService.php:2399
 #, php-format
 msgid "%dh ago"
@@ -367,7 +367,7 @@ msgid_plural "%dh ago"
 msgstr[0] "%d小时前"
 
 #. translators: %d: number of days.
-#: bootstrap.php:2492 includes/Core/AssetService.php:1215
+#: bootstrap.php:2493 includes/Core/AssetService.php:1215
 #, php-format
 msgid "%dd ago"
 msgid_plural "%dd ago"
@@ -570,8 +570,8 @@ msgstr "另一位成员的用户 ID。"
 
 #: includes/Abilities/MemberAbilities.php:83 includes/Admin/Members.php:1860
 #: templates/community-admin.php:453
-#: templates/parts/member-directory-filter-bar.php:155
-#: templates/parts/member-directory-filter-bar.php:163
+#: templates/parts/member-directory-filter-bar.php:165
+#: templates/parts/member-directory-filter-bar.php:173
 #: templates/parts/space-members-body.php:273
 msgid "Search members"
 msgstr "搜索成员"
@@ -886,8 +886,8 @@ msgstr "%s 是为旧版社区插件开发的，需要其作者进行更新。"
 msgid "%1$s needs its partner plugin updated to version %2$s or newer."
 msgstr "%1$s 需要其配套插件更新至 %2$s 或更高版本。"
 
-#: includes/Admin/ActivityAdmin.php:72 includes/Admin/NavManager.php:1132
-#: includes/Admin/NavManager.php:2572 includes/Core/CoreHubs.php:77
+#: includes/Admin/ActivityAdmin.php:72 includes/Admin/NavManager.php:1291
+#: includes/Admin/NavManager.php:2708 includes/Core/CoreHubs.php:77
 #: includes/Core/Plugin.php:966 includes/Core/SurfaceMeta.php:141
 #: includes/Nav/ShellNavService.php:72 templates/feed/home.php:159
 #: templates/feed/single-post.php:116 templates/partials/mobile-nav.php:91
@@ -924,7 +924,7 @@ msgstr "按类型筛选"
 
 #: includes/Admin/ActivityAdmin.php:200 includes/Admin/Members.php:1881
 #: templates/community-admin.php:198
-#: templates/parts/member-directory-filter-bar.php:201
+#: templates/parts/member-directory-filter-bar.php:212
 msgid "All types"
 msgstr "全部类型"
 
@@ -991,7 +991,7 @@ msgstr "批量操作"
 #: includes/Admin/Spaces.php:547 includes/Admin/Spaces.php:758
 #: includes/Admin/Spaces.php:915 includes/Core/AssetService.php:1225
 #: includes/Core/AssetService.php:1838 includes/Core/AssetService.php:1884
-#: includes/Core/AssetService.php:2348 includes/Media/MediaAssets.php:156
+#: includes/Core/AssetService.php:2348 includes/Media/MediaAssets.php:159
 #: templates/notifications/index.php:427
 #: templates/partials/media-lightbox.php:160
 #: templates/partials/media-tab.php:93 templates/partials/media-tab.php:238
@@ -1126,7 +1126,7 @@ msgstr "表情回应 · 评论 · 分享"
 
 #: includes/Admin/ActivityAdmin.php:343 includes/Admin/Members.php:2118
 #: includes/Admin/NavManager.php:283 includes/Admin/Spaces.php:689
-#: includes/Core/PageRouter.php:2346
+#: includes/Core/PageRouter.php:2336
 #: includes/Notifications/IntegrationNotificationListener.php:306
 #: templates/partials/explore-card.php:129
 #: templates/partials/explore-card.php:664
@@ -1183,7 +1183,7 @@ msgstr "动态内容"
 #: includes/Admin/AppearanceTab.php:177 includes/Admin/EmailEditor.php:1042
 #: includes/Admin/EmailEditor.php:1170
 #: includes/Admin/IntegrationControlsAdmin.php:352
-#: includes/Admin/IsolationAdmin.php:250
+#: includes/Admin/IsolationAdmin.php:254
 #: includes/Admin/Members/AvatarSettings.php:186
 #: includes/Admin/Members/MemberEditForm.php:621
 #: includes/Admin/Members/ProfileFieldsManager.php:1825
@@ -1234,7 +1234,7 @@ msgstr "移除 %s"
 #: includes/Admin/Members/AvatarSettings.php:353
 #: includes/Admin/Settings.php:3993 includes/Core/AssetService.php:1912
 #: includes/Core/AssetService.php:2014 includes/Core/AssetService.php:2144
-#: includes/Core/AssetService.php:2501 includes/Media/MediaAssets.php:147
+#: includes/Core/AssetService.php:2501 includes/Media/MediaAssets.php:150
 #: templates/community-admin.php:1124 templates/partials/composer.php:410
 #: templates/partials/media-upload-composer.php:62
 #: templates/partials/space-file-single.php:115
@@ -1264,7 +1264,7 @@ msgstr "移除链接预览（文本中的链接将保留）"
 #: includes/Admin/AnnouncementsAdmin.php:56
 #: includes/Admin/AppearanceTab.php:189
 #: includes/Admin/IntegrationControlsAdmin.php:483
-#: includes/Admin/IsolationAdmin.php:268 includes/Admin/Members.php:592
+#: includes/Admin/IsolationAdmin.php:297 includes/Admin/Members.php:592
 #: includes/Admin/Members.php:623 includes/Admin/Members.php:660
 #: includes/Admin/Members.php:800 includes/Admin/Members.php:828
 #: includes/Admin/Members.php:1045
@@ -1280,7 +1280,7 @@ msgstr "移除链接预览（文本中的链接将保留）"
 #: includes/Admin/Members/ProfileFieldsManager.php:1456
 #: includes/Admin/Members/ProfileFieldsManager.php:1491
 #: includes/Admin/ModerationQueue.php:1621 includes/Admin/NavManager.php:316
-#: includes/Admin/NavManager.php:2127 includes/Admin/RolesTab.php:267
+#: includes/Admin/NavManager.php:2286 includes/Admin/RolesTab.php:267
 #: includes/Admin/Settings.php:457 includes/Admin/Settings.php:483
 #: includes/Admin/Settings.php:502 includes/Admin/Settings.php:520
 #: includes/Admin/SetupChecklist.php:123 includes/Admin/SetupChecklist.php:181
@@ -1336,19 +1336,19 @@ msgid "Post"
 msgstr "动态"
 
 #: includes/Admin/ActivityAdmin.php:748
-#: includes/Bridges/WPMediaVerseBridge.php:1225
-#: includes/Bridges/WPMediaVerseBridge.php:1226
+#: includes/Bridges/WPMediaVerseBridge.php:1211
+#: includes/Bridges/WPMediaVerseBridge.php:1212
 #: includes/Feed/IntegrationActivity.php:919
 #: includes/Feed/IntegrationActivity.php:920
 msgid "Photo"
 msgstr "图片"
 
-#: includes/Admin/ActivityAdmin.php:749 includes/Admin/NavManager.php:946
-#: includes/Admin/NavManager.php:1025 includes/Admin/NavManager.php:2530
-#: includes/Bridges/WPMediaVerseBridge.php:447
-#: includes/Bridges/WPMediaVerseBridge.php:2530
-#: includes/Bridges/WPMediaVerseBridge.php:2557
-#: includes/Bridges/WPMediaVerseBridge.php:2568
+#: includes/Admin/ActivityAdmin.php:749 includes/Admin/NavManager.php:1105
+#: includes/Admin/NavManager.php:1184 includes/Admin/NavManager.php:2666
+#: includes/Bridges/WPMediaVerseBridge.php:451
+#: includes/Bridges/WPMediaVerseBridge.php:2514
+#: includes/Bridges/WPMediaVerseBridge.php:2541
+#: includes/Bridges/WPMediaVerseBridge.php:2552
 #: includes/Core/PageRouter.php:1403 includes/Core/Plugin.php:1031
 #: includes/Nav/Providers/ProfileNav.php:210
 #: includes/Nav/Providers/SpaceNav.php:265
@@ -1380,7 +1380,7 @@ msgid "Poll"
 msgstr "投票"
 
 #: includes/Admin/ActivityAdmin.php:753 includes/Core/AssetService.php:1308
-#: includes/Notifications/NotificationMessageService.php:697
+#: includes/Notifications/NotificationMessageService.php:714
 #: templates/partials/media-lightbox.php:120
 #: templates/partials/space-file-single.php:162
 #: templates/parts/post-actions.php:298
@@ -1390,7 +1390,7 @@ msgstr "分享"
 #: includes/Admin/ActivityAdmin.php:754
 #: includes/Admin/AnnouncementsAdmin.php:130 includes/Admin/EmailEditor.php:237
 #: includes/Admin/EmailLog.php:202 includes/Feed/IntegrationActivity.php:918
-#: includes/Notifications/NotificationMessageService.php:817
+#: includes/Notifications/NotificationMessageService.php:844
 #: templates/partials/composer.php:584 templates/partials/post-card.php:640
 msgid "Announcement"
 msgstr "公告"
@@ -1426,7 +1426,7 @@ msgid "Pending"
 msgstr "待处理"
 
 #: includes/Admin/ActivityAdmin.php:789 includes/Core/AssetService.php:1260
-#: includes/Notifications/NotificationMessageService.php:792
+#: includes/Notifications/NotificationMessageService.php:819
 #: templates/moderation/account-status.php:67 templates/parts/comment.php:130
 msgid "Under review"
 msgstr "审核中"
@@ -1448,8 +1448,8 @@ msgstr "开始使用"
 #: includes/Admin/Members.php:1487
 #: includes/Admin/Members/MemberTypesManager.php:223
 #: includes/Admin/Members/MemberTypesManager.php:247
-#: includes/Admin/ModerationQueue.php:319 includes/Admin/NavManager.php:1004
-#: includes/Admin/NavManager.php:2628 includes/Admin/SetupVideosScreen.php:37
+#: includes/Admin/ModerationQueue.php:319 includes/Admin/NavManager.php:1163
+#: includes/Admin/NavManager.php:2764 includes/Admin/SetupVideosScreen.php:37
 #: includes/Admin/Spaces.php:560 includes/Admin/Spaces.php:665
 #: includes/Core/AssetService.php:2088 includes/Core/CoreHubs.php:78
 #: includes/Core/PageRouter.php:1317 includes/Core/PageRouter.php:1397
@@ -1461,7 +1461,7 @@ msgstr "开始使用"
 #: templates/blocks/member-directory.php:83
 #: templates/blocks/members-showcase.php:104 templates/community-admin.php:340
 #: templates/community-admin.php:438 templates/community-admin.php:851
-#: templates/directory/members.php:76 templates/feed/explore.php:129
+#: templates/directory/members.php:77 templates/feed/explore.php:129
 #: templates/partials/media-tab.php:295 templates/partials/mobile-nav.php:127
 #: templates/parts/dm-thread-header.php:147
 #: templates/parts/member-directory-hero.php:68
@@ -1481,7 +1481,7 @@ msgstr "成员"
 #: includes/Admin/AdminHub.php:84 includes/Admin/EmailEditor.php:188
 #: includes/Admin/EmailLog.php:521 includes/Admin/GetStartedScreen.php:210
 #: includes/Admin/Insights.php:109 includes/Admin/ModerationQueue.php:320
-#: includes/Admin/NavManager.php:1140 includes/Admin/NavManager.php:2593
+#: includes/Admin/NavManager.php:1299 includes/Admin/NavManager.php:2729
 #: includes/Admin/RolesTab.php:58 includes/Admin/Settings.php:2608
 #: includes/Admin/SetupVideosScreen.php:36 includes/Admin/Spaces.php:204
 #: includes/Admin/Spaces.php:426 includes/Admin/Spaces.php:855
@@ -1489,7 +1489,7 @@ msgstr "成员"
 #: includes/Core/FeatureRegistry.php:453 includes/Core/PageRouter.php:1318
 #: includes/Core/Plugin.php:978 includes/Core/SurfaceMeta.php:78
 #: includes/Nav/ShellNavService.php:93 includes/Nav/UserLinks.php:107
-#: includes/Notifications/NotificationPrefCatalogue.php:636
+#: includes/Notifications/NotificationPrefCatalogue.php:653
 #: includes/Onboarding/OnboardingService.php:174
 #: includes/Onboarding/SetupWizard.php:175
 #: includes/Onboarding/SetupWizard.php:1313
@@ -1506,11 +1506,11 @@ msgstr "成员"
 msgid "Spaces"
 msgstr "空间"
 
-#: includes/Admin/AdminHub.php:96 includes/Admin/NavManager.php:1157
-#: includes/Admin/NavManager.php:2620 includes/Admin/Settings.php:144
+#: includes/Admin/AdminHub.php:96 includes/Admin/NavManager.php:1316
+#: includes/Admin/NavManager.php:2756 includes/Admin/Settings.php:144
 #: includes/Admin/Settings.php:2609 includes/Core/CoreHubs.php:81
 #: includes/Core/FeatureRegistry.php:461 includes/Core/PageRouter.php:1320
-#: includes/Core/PageRouter.php:4316 includes/Core/Plugin.php:982
+#: includes/Core/PageRouter.php:4306 includes/Core/Plugin.php:982
 #: includes/Nav/ShellNavService.php:100 includes/Nav/UserLinks.php:95
 #: includes/Onboarding/OnboardingService.php:184
 #: templates/blocks/notification-bell.php:99
@@ -1522,12 +1522,12 @@ msgstr "空间"
 msgid "Notifications"
 msgstr "通知"
 
-#: includes/Admin/AdminHub.php:109 includes/Admin/AdminHub.php:2064
+#: includes/Admin/AdminHub.php:109 includes/Admin/AdminHub.php:2091
 #: includes/Admin/EmailEditor.php:250 includes/Admin/EmailLog.php:522
 #: includes/Admin/RolesTab.php:71 includes/Admin/Settings.php:2611
 #: includes/Core/FeatureRegistry.php:473 includes/Core/PageRouter.php:1391
 #: includes/Nav/Providers/SpaceNav.php:336
-#: includes/Notifications/NotificationPrefCatalogue.php:640
+#: includes/Notifications/NotificationPrefCatalogue.php:657
 #: templates/community-admin.php:348
 #: templates/parts/space-settings-panel-moderation.php:73
 #: templates/spaces/admin.php:187 templates/spaces/settings.php:633
@@ -1538,7 +1538,7 @@ msgstr "内容审核"
 msgid "Automation"
 msgstr "自动化"
 
-#: includes/Admin/AdminHub.php:121 includes/Admin/AdminHub.php:2066
+#: includes/Admin/AdminHub.php:121 includes/Admin/AdminHub.php:2093
 msgid "Monetization"
 msgstr "变现"
 
@@ -1548,13 +1548,13 @@ msgstr "活动推广"
 
 #: includes/Admin/AdminHub.php:138
 #: includes/Admin/IntegrationControlsAdmin.php:54
-#: includes/Admin/NavManager.php:1607 includes/Admin/NavManager.php:1614
+#: includes/Admin/NavManager.php:1766 includes/Admin/NavManager.php:1773
 #: includes/Admin/Settings.php:2760 includes/Admin/Settings.php:3440
 msgid "Integration Settings"
 msgstr "集成设置"
 
-#: includes/Admin/AdminHub.php:144 includes/Admin/AdminHub.php:2068
-#: includes/Admin/GetStartedScreen.php:228 includes/Admin/NavManager.php:2682
+#: includes/Admin/AdminHub.php:144 includes/Admin/AdminHub.php:2095
+#: includes/Admin/GetStartedScreen.php:228 includes/Admin/NavManager.php:2818
 #: includes/Core/PageRouter.php:1388 includes/Nav/ShellNavService.php:146
 #: includes/Nav/UserLinks.php:113 templates/community-admin.php:361
 #: templates/parts/settings-nav.php:24 templates/parts/space-hero.php:268
@@ -1570,58 +1570,58 @@ msgstr "平台"
 msgid "Realtime & Push"
 msgstr "实时与推送"
 
-#: includes/Admin/AdminHub.php:161 includes/Core/PageRouter.php:2330
+#: includes/Admin/AdminHub.php:161 includes/Core/PageRouter.php:2320
 #: templates/profile/edit.php:424
 msgid "Upgrade"
 msgstr "升级"
 
-#: includes/Admin/AdminHub.php:822 includes/Core/AssetService.php:2401
+#: includes/Admin/AdminHub.php:823 includes/Core/AssetService.php:2401
 #: templates/parts/profile-edit-save-bar.php:80
 #: templates/settings/notifications.php:544 templates/spaces/settings.php:1102
 msgid "Unsaved changes"
 msgstr "有未保存的更改"
 
-#: includes/Admin/AdminHub.php:1743 includes/Admin/AdminHub.php:1744
+#: includes/Admin/AdminHub.php:1770 includes/Admin/AdminHub.php:1771
 #: includes/Admin/Settings.php:175
 msgid "License"
 msgstr "许可证"
 
-#: includes/Admin/AdminHub.php:1769 includes/Admin/AdminHub.php:1770
+#: includes/Admin/AdminHub.php:1796 includes/Admin/AdminHub.php:1797
 #: includes/Admin/IntegrationControlsAdmin.php:86
 #: includes/Admin/Settings.php:147 includes/Admin/Settings.php:2612
 msgid "Add-ons"
 msgstr "扩展组件"
 
-#: includes/Admin/AdminHub.php:1791 includes/Admin/AdminPageBase.php:60
+#: includes/Admin/AdminHub.php:1818 includes/Admin/AdminPageBase.php:60
 #: includes/Onboarding/SetupWizard.php:726
 msgid "You do not have permission to view this page."
 msgstr "您没有权限查看此页面。"
 
-#: includes/Admin/AdminHub.php:1796
+#: includes/Admin/AdminHub.php:1823
 msgid "Nothing is registered here yet."
 msgstr "这里暂时还没有注册任何内容。"
 
-#: includes/Admin/AdminHub.php:1847
+#: includes/Admin/AdminHub.php:1874
 msgid "You do not have permission to view this tab."
 msgstr "您没有权限查看此选项卡。"
 
 #. translators: %s: the tab actually shown.
-#: includes/Admin/AdminHub.php:1886
+#: includes/Admin/AdminHub.php:1913
 #, php-format
 msgid "The screen you asked for belongs to a feature that is turned off, or to a plugin that is not active. Showing “%s” instead."
 msgstr "您请求的页面所属功能已关闭，或所属插件未启用。现改为显示“%s”。"
 
-#: includes/Admin/AdminHub.php:1891 includes/Admin/AdminHub.php:1907
+#: includes/Admin/AdminHub.php:1918 includes/Admin/AdminHub.php:1934
 msgid "Turn features on or off"
 msgstr "开启或关闭功能"
 
 #. translators: %s: the tab actually shown.
-#: includes/Admin/AdminHub.php:1902
+#: includes/Admin/AdminHub.php:1929
 #, php-format
 msgid "The screen you asked for is not available here. It may belong to a feature that is turned off or a plugin that is not active, or the setting may have moved. Showing “%s” instead."
 msgstr "您请求的页面在此处不可用。它可能属于已关闭的功能或未启用的插件，也可能该设置已被移动。已改为显示“%s”。"
 
-#: includes/Admin/AdminHub.php:1948
+#: includes/Admin/AdminHub.php:1975
 #: includes/Admin/IntegrationControlsAdmin.php:198
 #: includes/Bridges/JetonomyBridge.php:6168 includes/Core/PageRouter.php:1490
 #: includes/Core/Plugin.php:986 includes/Core/SurfaceMeta.php:134
@@ -1633,31 +1633,31 @@ msgstr "您请求的页面在此处不可用。它可能属于已关闭的功能
 msgid "Search"
 msgstr "搜索"
 
-#: includes/Admin/AdminHub.php:1963
+#: includes/Admin/AdminHub.php:1990
 msgid "Docs"
 msgstr "文档"
 
-#: includes/Admin/AdminHub.php:2061 includes/Admin/GetStartedScreen.php:38
+#: includes/Admin/AdminHub.php:2088 includes/Admin/GetStartedScreen.php:38
 #: includes/Bridges/JetonomyBridge.php:6163
 msgid "Home"
 msgstr "首页"
 
-#: includes/Admin/AdminHub.php:2062
+#: includes/Admin/AdminHub.php:2089
 msgid "People"
 msgstr "成员"
 
-#: includes/Admin/AdminHub.php:2063 includes/Admin/SetupVideosScreen.php:38
+#: includes/Admin/AdminHub.php:2090 includes/Admin/SetupVideosScreen.php:38
 #: includes/Onboarding/SetupWizard.php:664
 #: includes/Spaces/SpaceLinkService.php:335
 #: templates/parts/hashtag-sidebar-about.php:86
 msgid "Community"
 msgstr "社区"
 
-#: includes/Admin/AdminHub.php:2065
+#: includes/Admin/AdminHub.php:2092
 msgid "Messaging"
 msgstr "消息"
 
-#: includes/Admin/AdminHub.php:2067 includes/Core/AssetService.php:1114
+#: includes/Admin/AdminHub.php:2094 includes/Core/AssetService.php:1114
 #: includes/Core/AssetService.php:1468 includes/Core/AssetService.php:1997
 #: templates/blocks/connection-button.php:164
 #: templates/partials/connection-button.php:191
@@ -1666,42 +1666,42 @@ msgstr "消息"
 msgid "Connect"
 msgstr "连接"
 
-#: includes/Admin/AdminHub.php:2174 includes/Admin/AdminHub.php:2227
+#: includes/Admin/AdminHub.php:2201 includes/Admin/AdminHub.php:2254
 msgid "BuddyNext sections"
 msgstr "BuddyNext 栏目"
 
-#: includes/Admin/AdminHub.php:2201
+#: includes/Admin/AdminHub.php:2228
 msgid "BuddyNext navigation"
 msgstr "BuddyNext 导航"
 
-#: includes/Admin/AdminHub.php:2211
+#: includes/Admin/AdminHub.php:2238
 msgid "Menu"
 msgstr "菜单"
 
 #. translators: %d: number of items awaiting attention on this tab.
-#: includes/Admin/AdminHub.php:2281
+#: includes/Admin/AdminHub.php:2308
 #, php-format
 msgid "%d item awaiting attention"
 msgid_plural "%d items awaiting attention"
 msgstr[0] "%d 项待处理"
 
-#: includes/Admin/AdminHub.php:2312
+#: includes/Admin/AdminHub.php:2339
 msgid "Guide for this page"
 msgstr "本页指南"
 
-#: includes/Admin/AdminHub.php:2317
+#: includes/Admin/AdminHub.php:2344
 msgid "FAQ"
 msgstr "常见问题"
 
-#: includes/Admin/AdminHub.php:2325
+#: includes/Admin/AdminHub.php:2352
 msgid "API docs"
 msgstr "API 文档"
 
-#: includes/Admin/AdminHub.php:2330
+#: includes/Admin/AdminHub.php:2357
 msgid "Code snippets on GitHub"
 msgstr "GitHub 上的代码片段"
 
-#: includes/Admin/AdminHub.php:2335 includes/Admin/AdminHub.php:2336
+#: includes/Admin/AdminHub.php:2362 includes/Admin/AdminHub.php:2363
 msgid "Help and resources"
 msgstr "帮助和资源"
 
@@ -1717,13 +1717,13 @@ msgstr "%s选择器"
 msgid "Select image"
 msgstr "选择图片"
 
-#: includes/Admin/AdminPageBase.php:922 assets/js/admin/bn-admin-dialogs.js:578
-#: assets/js/admin/bn-admin-dialogs.js:600
+#: includes/Admin/AdminPageBase.php:922 assets/js/admin/bn-admin-dialogs.js:580
+#: assets/js/admin/bn-admin-dialogs.js:602
 msgid "Restore default settings?"
 msgstr "要恢复默认设置吗？"
 
 #: includes/Admin/AdminPageBase.php:923 includes/Admin/AdminPageBase.php:942
-#: assets/js/admin/bn-admin-dialogs.js:604
+#: assets/js/admin/bn-admin-dialogs.js:606
 msgid "Restore defaults"
 msgstr "恢复默认值"
 
@@ -1732,7 +1732,7 @@ msgstr "恢复默认值"
 #: includes/Admin/Members/ApprovalManager.php:417
 #: includes/Admin/Spaces.php:1075 includes/Admin/Spaces.php:1122
 #: includes/Core/AssetService.php:1237 includes/Core/AssetService.php:1683
-#: includes/Core/PageRouter.php:2309
+#: includes/Core/PageRouter.php:2299
 #: templates/partials/create-space-modal.php:76
 #: templates/partials/media-lightbox.php:56
 #: templates/partials/media-lightbox.php:77
@@ -1748,7 +1748,7 @@ msgstr "恢复默认值"
 #: templates/parts/space-settings-panel-danger.php:204
 #: templates/parts/space-settings-panel-danger.php:271
 #: templates/settings/notifications.php:579
-#: assets/js/admin/bn-admin-dialogs.js:583 assets/js/admin/spaces.js:96
+#: assets/js/admin/bn-admin-dialogs.js:585 assets/js/admin/spaces.js:96
 msgid "Close"
 msgstr "关闭"
 
@@ -1793,7 +1793,7 @@ msgstr "上一页"
 #: templates/partials/space-files-tab.php:634
 #: templates/partials/space-files-trash.php:157
 #: templates/parts/profile/articles-panel.php:147
-#: templates/parts/profile/people-panel.php:258
+#: templates/parts/profile/people-panel.php:261
 #: templates/parts/space-feed-panel.php:436
 #: templates/parts/space-members-body.php:516 templates/search/results.php:640
 msgid "Next"
@@ -1880,7 +1880,7 @@ msgid "Delete this announcement permanently?"
 msgstr "要永久删除此公告吗？"
 
 #: includes/Admin/AppearanceTab.php:37 includes/Admin/GetStartedScreen.php:222
-#: includes/Core/PageRouter.php:4318 templates/settings/appearance.php:66
+#: includes/Core/PageRouter.php:4308 templates/settings/appearance.php:66
 msgid "Appearance"
 msgstr "外观"
 
@@ -1979,7 +1979,7 @@ msgstr "全宽"
 msgid "Theme default (%dpx)"
 msgstr "主题默认值（%dpx）"
 
-#: includes/Admin/AppearanceTab.php:160 includes/Admin/NavManager.php:1573
+#: includes/Admin/AppearanceTab.php:160 includes/Admin/NavManager.php:1732
 msgid "Custom"
 msgstr "自定义"
 
@@ -2000,7 +2000,7 @@ msgid "Email Templates"
 msgstr "邮件模板"
 
 #: includes/Admin/EmailEditor.php:55 includes/Admin/NavManager.php:99
-#: includes/Admin/NavManager.php:1873 includes/Admin/RolesTab.php:110
+#: includes/Admin/NavManager.php:2032 includes/Admin/RolesTab.php:110
 #: includes/Admin/ToolsTab.php:56 templates/parts/taxonomy-editor.php:121
 msgid "Advanced"
 msgstr "高级"
@@ -2016,7 +2016,7 @@ msgstr "社交"
 
 #: includes/Admin/EmailEditor.php:127 includes/Admin/EmailLog.php:185
 #: includes/Admin/Settings.php:1740
-#: includes/Notifications/NotificationMessageService.php:657
+#: includes/Notifications/NotificationMessageService.php:674
 #: includes/Notifications/NotificationPrefCatalogue.php:110
 msgid "New follower"
 msgstr "新粉丝"
@@ -2035,7 +2035,7 @@ msgstr "当有人向您发送好友请求时"
 
 #: includes/Admin/EmailEditor.php:137 includes/Admin/EmailLog.php:187
 #: includes/Admin/Settings.php:4019
-#: includes/Notifications/NotificationMessageService.php:672
+#: includes/Notifications/NotificationMessageService.php:689
 #: includes/Notifications/NotificationPrefCatalogue.php:134
 msgid "Connection accepted"
 msgstr "好友已接受"
@@ -2045,7 +2045,7 @@ msgid "When a connection request is accepted"
 msgstr "当好友请求被接受时"
 
 #: includes/Admin/EmailEditor.php:142 includes/Admin/EmailLog.php:188
-#: includes/Notifications/NotificationMessageService.php:702
+#: includes/Notifications/NotificationMessageService.php:719
 msgid "Mention"
 msgstr "提及"
 
@@ -2070,7 +2070,7 @@ msgid "When someone shares your post"
 msgstr "当有人分享您的动态时"
 
 #: includes/Admin/EmailEditor.php:157 includes/Admin/EmailLog.php:192
-#: includes/Core/AssetService.php:1770 templates/messages/native.php:230
+#: includes/Core/AssetService.php:1770 templates/messages/native.php:231
 #: templates/parts/dm-compose-modal.php:38 templates/parts/dm-rail.php:266
 #: templates/parts/dm-rail.php:281
 msgid "New message"
@@ -2145,7 +2145,7 @@ msgstr ""
 "<a href=\"{{action_url}}\">查看回复 →</a>"
 
 #: includes/Admin/EmailEditor.php:178
-#: includes/Notifications/NotificationMessageService.php:857
+#: includes/Notifications/NotificationMessageService.php:884
 msgid "Media comment"
 msgstr "媒体评论"
 
@@ -2162,7 +2162,7 @@ msgid "When someone favorites your media"
 msgstr "当有人收藏您的媒体时"
 
 #: includes/Admin/EmailEditor.php:190 includes/Admin/EmailLog.php:193
-#: includes/Notifications/NotificationMessageService.php:712
+#: includes/Notifications/NotificationMessageService.php:729
 msgid "Space invite"
 msgstr "空间邀请"
 
@@ -2179,8 +2179,8 @@ msgid "When a member requests to join your space"
 msgstr "当成员申请加入您的空间时"
 
 #: includes/Admin/EmailEditor.php:200
-#: includes/Notifications/NotificationMessageService.php:722
-#: includes/Notifications/NotificationMessageService.php:732
+#: includes/Notifications/NotificationMessageService.php:739
+#: includes/Notifications/NotificationMessageService.php:749
 #: includes/Notifications/NotificationPrefCatalogue.php:221
 msgid "Space request approved"
 msgstr "空间申请已批准"
@@ -2220,7 +2220,7 @@ msgstr ""
 "<a href=\"{{action_url}}\">打个招呼 →</a>"
 
 #: includes/Admin/EmailEditor.php:213
-#: includes/Notifications/NotificationMessageService.php:737
+#: includes/Notifications/NotificationMessageService.php:754
 #: includes/Notifications/NotificationPrefCatalogue.php:237
 msgid "Space request declined"
 msgstr "空间申请已被拒绝"
@@ -2364,7 +2364,7 @@ msgstr ""
 
 #: includes/Admin/EmailEditor.php:252
 #: includes/Moderation/ModerationLogService.php:319
-#: includes/Notifications/NotificationPrefCatalogue.php:319
+#: includes/Notifications/NotificationPrefCatalogue.php:336
 msgid "Strike issued"
 msgstr "已发出违规记录"
 
@@ -2373,7 +2373,7 @@ msgid "When a moderation strike is issued to a member"
 msgstr "当成员被给予管理处分时"
 
 #: includes/Admin/EmailEditor.php:257 includes/Admin/EmailLog.php:198
-#: includes/Notifications/NotificationMessageService.php:772
+#: includes/Notifications/NotificationMessageService.php:799
 msgid "Strike warning"
 msgstr "违规警告"
 
@@ -2392,8 +2392,8 @@ msgstr "当成员被停用时"
 
 #: includes/Admin/EmailEditor.php:267 includes/Admin/EmailLog.php:200
 #: includes/Moderation/ModerationLogService.php:340
-#: includes/Notifications/NotificationMessageService.php:802
-#: includes/Notifications/NotificationPrefCatalogue.php:362
+#: includes/Notifications/NotificationMessageService.php:829
+#: includes/Notifications/NotificationPrefCatalogue.php:379
 msgid "Appeal resolved"
 msgstr "申诉已处理"
 
@@ -2437,8 +2437,8 @@ msgstr ""
 
 #: includes/Admin/EmailEditor.php:280
 #: includes/Moderation/ModerationLogService.php:335
-#: includes/Notifications/NotificationMessageService.php:822
-#: includes/Notifications/NotificationPrefCatalogue.php:400
+#: includes/Notifications/NotificationMessageService.php:849
+#: includes/Notifications/NotificationPrefCatalogue.php:417
 msgid "Post approved"
 msgstr "动态已通过审核"
 
@@ -2469,8 +2469,8 @@ msgstr ""
 "<a href=\"{{action_url}}\">查看您的动态 →</a>"
 
 #: includes/Admin/EmailEditor.php:288
-#: includes/Notifications/NotificationMessageService.php:827
-#: includes/Notifications/NotificationPrefCatalogue.php:408
+#: includes/Notifications/NotificationMessageService.php:854
+#: includes/Notifications/NotificationPrefCatalogue.php:425
 msgid "Post not approved"
 msgstr "动态未通过审核"
 
@@ -2507,8 +2507,8 @@ msgstr ""
 #: includes/Admin/EmailEditor.php:296 includes/Admin/EmailLog.php:201
 #: includes/Core/AssetService.php:2145
 #: includes/Moderation/ModerationLogService.php:334
-#: includes/Notifications/NotificationMessageService.php:767
-#: includes/Notifications/NotificationPrefCatalogue.php:416
+#: includes/Notifications/NotificationMessageService.php:794
+#: includes/Notifications/NotificationPrefCatalogue.php:433
 msgid "Content removed"
 msgstr "内容已被移除"
 
@@ -2615,8 +2615,8 @@ msgid "Digests"
 msgstr "摘要"
 
 #: includes/Admin/EmailEditor.php:341 includes/Admin/EmailLog.php:204
-#: includes/Notifications/NotificationMessageService.php:847
-#: includes/Notifications/NotificationPrefCatalogue.php:434
+#: includes/Notifications/NotificationMessageService.php:874
+#: includes/Notifications/NotificationPrefCatalogue.php:451
 msgid "Daily digest"
 msgstr "每日摘要"
 
@@ -2625,8 +2625,8 @@ msgid "Daily summary of community activity"
 msgstr "社区动态的每日摘要"
 
 #: includes/Admin/EmailEditor.php:346 includes/Admin/EmailLog.php:205
-#: includes/Notifications/NotificationMessageService.php:852
-#: includes/Notifications/NotificationPrefCatalogue.php:447
+#: includes/Notifications/NotificationMessageService.php:879
+#: includes/Notifications/NotificationPrefCatalogue.php:464
 msgid "Weekly digest"
 msgstr "每周摘要"
 
@@ -2872,7 +2872,7 @@ msgid "Membership"
 msgstr "会员资格"
 
 #: includes/Admin/EmailLog.php:186 includes/Admin/Settings.php:1749
-#: includes/Notifications/NotificationMessageService.php:667
+#: includes/Notifications/NotificationMessageService.php:684
 #: includes/Notifications/NotificationPrefCatalogue.php:126
 msgid "Connection request"
 msgstr "好友请求"
@@ -2886,7 +2886,7 @@ msgid "New comment"
 msgstr "新评论"
 
 #: includes/Admin/EmailLog.php:194
-#: includes/Notifications/NotificationMessageService.php:717
+#: includes/Notifications/NotificationMessageService.php:734
 msgid "Space join request"
 msgstr "空间加入申请"
 
@@ -2895,7 +2895,7 @@ msgid "Member unsuspended"
 msgstr "成员已解除停用"
 
 #: includes/Admin/EmailLog.php:199
-#: includes/Notifications/NotificationMessageService.php:812
+#: includes/Notifications/NotificationMessageService.php:839
 msgid "New report"
 msgstr "新举报"
 
@@ -3019,7 +3019,7 @@ msgstr "邮件日志分页"
 #: includes/Admin/EmailLog.php:518
 #: includes/Admin/Members/MemberEditForm.php:333
 #: includes/Admin/Members/MemberEditForm.php:435
-#: includes/Core/PageRouter.php:4315
+#: includes/Core/PageRouter.php:4305
 #: templates/parts/settings-account-fields.php:56
 msgid "Account"
 msgstr "账户"
@@ -3140,7 +3140,7 @@ msgid "Active, last 30 days"
 msgstr "近 30 天活跃"
 
 #: includes/Admin/Insights.php:102 includes/Admin/ModerationQueue.php:317
-#: includes/Admin/NavManager.php:930 includes/Nav/Providers/ProfileNav.php:135
+#: includes/Admin/NavManager.php:1089 includes/Nav/Providers/ProfileNav.php:135
 #: templates/community-admin.php:199 templates/feed/explore.php:131
 #: templates/parts/search-result-section-posts.php:88
 #: templates/search/results.php:381 assets/js/blocks.js:408
@@ -3164,12 +3164,12 @@ msgstr "评论"
 msgid "Reactions"
 msgstr "表情回应"
 
-#: includes/Admin/Insights.php:121 includes/Admin/NavManager.php:978
+#: includes/Admin/Insights.php:121 includes/Admin/NavManager.php:1137
 #: includes/Admin/RolesTab.php:64 includes/Admin/Settings.php:1287
 #: includes/Core/AssetService.php:1400 includes/Core/AssetService.php:2090
 #: includes/Nav/Providers/ProfileNav.php:113
 #: includes/Nav/Providers/ProfileNav.php:280
-#: templates/directory/members.php:257 templates/partials/composer.php:839
+#: templates/directory/members.php:251 templates/partials/composer.php:839
 #: templates/partials/media-upload-composer.php:151
 #: templates/parts/profile-edit-sidebar.php:155 templates/profile/edit.php:200
 msgid "Connections"
@@ -3314,7 +3314,7 @@ msgid "Adds its tab to member menus."
 msgstr "将其标签页添加到成员菜单。"
 
 #: includes/Admin/IntegrationControlsAdmin.php:197
-#: includes/Admin/NavManager.php:996 includes/Nav/Providers/SpaceNav.php:218
+#: includes/Admin/NavManager.php:1155 includes/Nav/Providers/SpaceNav.php:218
 #: assets/js/blocks.js:309
 msgid "Feed"
 msgstr "动态"
@@ -3478,16 +3478,22 @@ msgstr "BuddyNext 和 Wbcom 系列插件始终保留。其他已启用的插件�
 msgid "No other plugins are active on this site, so there is nothing to skip."
 msgstr "本站点上没有其他已启用的插件，因此无需跳过任何插件。"
 
-#: includes/Admin/IsolationAdmin.php:225
+#. translators: %s: comma-separated names of the plugins that require this one.
+#: includes/Admin/IsolationAdmin.php:227
+#, php-format
+msgid "still loads on BuddyNext pages, because %s requires it"
+msgstr "仍会在 BuddyNext 页面上加载，因为 %s 需要它"
+
+#: includes/Admin/IsolationAdmin.php:229
 msgid "skipped on BuddyNext pages"
 msgstr "在 BuddyNext 页面上跳过"
 
-#: includes/Admin/IsolationAdmin.php:227
+#: includes/Admin/IsolationAdmin.php:231
 msgid "will be skipped once isolation is on"
 msgstr "开启隔离后将被跳过"
 
 #. translators: %s: plugin name.
-#: includes/Admin/IsolationAdmin.php:239
+#: includes/Admin/IsolationAdmin.php:243
 #, php-format
 msgid "Skip %s on BuddyNext pages"
 msgstr "在 BuddyNext 页面上跳过 %s"
@@ -3578,14 +3584,14 @@ msgstr "成员未被停用。请重试。"
 #: includes/Admin/ModerationQueue.php:786 includes/Admin/Settings.php:3803
 #: includes/Admin/Settings.php:3820 includes/Core/AssetService.php:1216
 #: includes/Core/AssetService.php:1651 includes/Core/AssetService.php:1781
-#: includes/Messages/MessagesData.php:174 includes/Privacy/PrivacyTools.php:823
+#: includes/Messages/MessagesData.php:188 includes/Privacy/PrivacyTools.php:823
 #: includes/Privacy/PrivacyTools.php:881
 #: includes/Sidebar/Providers/SpaceSidebarProvider.php:545
 #: includes/Sidebar/Providers/SpaceSidebarProvider.php:596
 #: includes/Sidebar/Providers/SpaceSidebarProvider.php:624
 #: includes/Spaces/SpaceController.php:2688 templates/community-admin.php:559
 #: templates/community-admin.php:1242 templates/community-admin.php:1312
-#: templates/community-admin.php:1382 templates/messages/native.php:239
+#: templates/community-admin.php:1382 templates/messages/native.php:240
 #: templates/parts/search-result-section-members.php:160
 #: templates/parts/sidebar-profile-member-of.php:47
 #: templates/parts/space-discussions-panel.php:77
@@ -3618,10 +3624,10 @@ msgstr[0] "版主"
 #: includes/Admin/Members.php:705 includes/Admin/Members.php:777
 #: includes/Admin/Members/MemberDisplay.php:80
 #: includes/Core/AssetService.php:1780 includes/Core/PageRouter.php:1394
-#: includes/Messages/MessagesData.php:174
+#: includes/Messages/MessagesData.php:188
 #: includes/Sidebar/Providers/SpaceSidebarProvider.php:555
 #: templates/community-admin.php:330 templates/community-admin.php:562
-#: templates/community-admin.php:566 templates/messages/native.php:238
+#: templates/community-admin.php:566 templates/messages/native.php:239
 #: templates/parts/sidebar-profile-member-of.php:45
 #: templates/parts/space-hero.php:275
 msgid "Admin"
@@ -3780,13 +3786,14 @@ msgid "Filter by member type"
 msgstr "按成员类型筛选"
 
 #: includes/Admin/Members.php:1889
-#: templates/parts/member-directory-filter-bar.php:233
+#: templates/parts/member-directory-filter-bar.php:245
 msgid "Sort members"
 msgstr "排序成员"
 
 #: includes/Admin/Members.php:1891 includes/Admin/ModerationQueue.php:353
+#: includes/Profile/MemberDirectoryService.php:1144
+#: includes/Profile/MemberDirectoryService.php:1164
 #: templates/community-admin.php:998
-#: templates/parts/member-directory-filter-bar.php:236
 msgid "Newest first"
 msgstr "最新优先"
 
@@ -3795,7 +3802,7 @@ msgid "Name A to Z"
 msgstr "姓名 A 到 Z"
 
 #: includes/Admin/Members.php:1893 includes/Admin/Spaces.php:524
-#: templates/parts/member-directory-filter-bar.php:240
+#: includes/Profile/MemberDirectoryService.php:1146
 msgid "Recently active"
 msgstr "最近活跃"
 
@@ -3876,7 +3883,7 @@ msgstr "类型：%s"
 #. translators: %s: formatted join date.
 #: includes/Admin/Members.php:2035
 #: includes/Admin/Members/MemberEditForm.php:219
-#: templates/partials/explore-card.php:115 templates/parts/profile-hero.php:380
+#: templates/partials/explore-card.php:115 templates/parts/profile-hero.php:398
 #: templates/parts/space-members-body.php:342
 #, php-format
 msgid "Joined %s"
@@ -3999,7 +4006,7 @@ msgid "Hide their posts while suspended"
 msgstr "停用期间隐藏其动态"
 
 #: includes/Admin/Members.php:2308 includes/Core/AssetService.php:1685
-#: includes/Core/PageRouter.php:2310 assets/js/admin/avatar-settings.js:83
+#: includes/Core/PageRouter.php:2300 assets/js/admin/avatar-settings.js:83
 #: assets/js/admin/bn-admin-dialogs.js:73
 #: assets/js/admin/bn-admin-dialogs.js:122
 #: assets/js/admin/bn-admin-dialogs.js:294 assets/js/admin/spaces.js:129
@@ -4098,7 +4105,7 @@ msgstr "待审核成员页面"
 #: templates/partials/space-files-tab.php:623
 #: templates/partials/space-files-trash.php:154
 #: templates/parts/profile/articles-panel.php:130
-#: templates/parts/profile/people-panel.php:251
+#: templates/parts/profile/people-panel.php:254
 #: templates/parts/space-feed-panel.php:420
 #: templates/parts/space-members-body.php:507 templates/search/results.php:627
 msgid "Previous"
@@ -4343,7 +4350,7 @@ msgid "Could not create the invite. Try again."
 msgstr "无法创建邀请。请重试。"
 
 #: includes/Admin/Members/InviteManager.php:352
-#: includes/Auth/AuthController.php:1446 includes/Core/AssetService.php:2603
+#: includes/Auth/AuthController.php:1453 includes/Core/AssetService.php:2603
 msgid "Please enter a valid email address."
 msgstr "请输入有效的电子邮件地址。"
 
@@ -4439,7 +4446,7 @@ msgid_plural "Contributors"
 msgstr[0] "投稿者"
 
 #: includes/Admin/Members/MemberEditForm.php:73
-#: includes/Auth/AuthController.php:2426
+#: includes/Auth/AuthController.php:2433
 #: includes/Bridges/JetonomyBridge.php:4938
 #: includes/Bridges/JetonomyBridge.php:4954
 #: includes/Bridges/MemberBlogRestController.php:74
@@ -4841,7 +4848,7 @@ msgstr "长文本"
 
 #
 #: includes/Admin/Members/ProfileFieldsManager.php:78
-#: includes/Admin/NavManager.php:2062 includes/Profile/FieldType.php:111
+#: includes/Admin/NavManager.php:2221 includes/Profile/FieldType.php:111
 msgid "URL"
 msgstr "URL"
 
@@ -5027,7 +5034,7 @@ msgid "Multiple entries"
 msgstr "多条记录"
 
 #: includes/Admin/Members/ProfileFieldsManager.php:1650
-#: includes/Admin/Members/ProfileFieldsManager.php:2465
+#: includes/Admin/Members/ProfileFieldsManager.php:2466
 msgid "Single entry"
 msgstr "单条记录"
 
@@ -5096,7 +5103,7 @@ msgid "Delete group"
 msgstr "删除分组"
 
 #: includes/Admin/Members/ProfileFieldsManager.php:1814
-#: includes/Admin/Members/ProfileFieldsManager.php:2458
+#: includes/Admin/Members/ProfileFieldsManager.php:2459
 #: templates/parts/dm-compose-modal.php:57
 #: templates/parts/dm-group-panel.php:44
 msgid "Group name"
@@ -5171,7 +5178,7 @@ msgid "Core field - used by search and member cards. It cannot be deleted, but i
 msgstr "核心字段，用于搜索和成员卡片。无法删除，但可以关闭。"
 
 #: includes/Admin/Members/ProfileFieldsManager.php:1985
-#: includes/Admin/NavManager.php:1571
+#: includes/Admin/NavManager.php:1730
 msgid "Core"
 msgstr "核心"
 
@@ -5206,7 +5213,7 @@ msgid "%s (provided by an add-on that is not active)"
 msgstr "%s（由未启用的扩展提供）"
 
 #: includes/Admin/Members/ProfileFieldsManager.php:2115
-#: includes/Messages/MessagesData.php:141
+#: includes/Messages/MessagesData.php:155
 msgid "Group"
 msgstr "分组"
 
@@ -5316,35 +5323,35 @@ msgstr "例如：空输入框内显示的示例值"
 msgid "Show on the registration form"
 msgstr "在注册表单中显示"
 
-#: includes/Admin/Members/ProfileFieldsManager.php:2449
+#: includes/Admin/Members/ProfileFieldsManager.php:2450
 msgid "Add group"
 msgstr "添加分组"
 
-#: includes/Admin/Members/ProfileFieldsManager.php:2452
+#: includes/Admin/Members/ProfileFieldsManager.php:2453
 msgid "Add a new profile group"
 msgstr "添加新的个人资料分组"
 
-#: includes/Admin/Members/ProfileFieldsManager.php:2460
+#: includes/Admin/Members/ProfileFieldsManager.php:2461
 msgid "For example: Work Experience"
 msgstr "例如：工作经历"
 
-#: includes/Admin/Members/ProfileFieldsManager.php:2463
+#: includes/Admin/Members/ProfileFieldsManager.php:2464
 msgid "Group type"
 msgstr "分组类型"
 
-#: includes/Admin/Members/ProfileFieldsManager.php:2466
+#: includes/Admin/Members/ProfileFieldsManager.php:2467
 msgid "Multiple entries (for example past jobs)"
 msgstr "多条记录（例如过往工作经历）"
 
-#: includes/Admin/Members/ProfileFieldsManager.php:2470
+#: includes/Admin/Members/ProfileFieldsManager.php:2471
 msgid "Default visibility"
 msgstr "默认可见性"
 
-#: includes/Admin/Members/ProfileFieldsManager.php:2479
+#: includes/Admin/Members/ProfileFieldsManager.php:2480
 msgid "Single entry: one value per field (for example bio, headline). Multiple entries: members can add several items (for example multiple jobs)."
 msgstr "单条模式：每个字段只能填写一个值（例如个人简介、标题）。多条模式：成员可以添加多项内容（例如多份工作经历）。"
 
-#: includes/Admin/Members/ProfileFieldsManager.php:2482
+#: includes/Admin/Members/ProfileFieldsManager.php:2483
 #: templates/parts/dm-compose-modal.php:86
 msgid "Create group"
 msgstr "创建群组"
@@ -5407,7 +5414,7 @@ msgid "Reported content"
 msgstr "被举报的内容"
 
 #: includes/Admin/ModerationQueue.php:250
-#: includes/Admin/ModerationQueue.php:709 includes/Core/PageRouter.php:2351
+#: includes/Admin/ModerationQueue.php:709 includes/Core/PageRouter.php:2341
 #: templates/moderation/account-status.php:122
 msgid "Reason"
 msgstr "原因"
@@ -5524,7 +5531,7 @@ msgid "(deleted member)"
 msgstr "（已删除的成员）"
 
 #: includes/Admin/ModerationQueue.php:612 includes/Admin/Settings.php:561
-#: includes/Core/PageRouter.php:2345
+#: includes/Core/PageRouter.php:2335
 #: includes/Notifications/EmailDispatchListener.php:204
 #: templates/community-admin.php:1116 templates/parts/notification-row.php:158
 #: templates/spaces/moderation.php:409
@@ -5792,11 +5799,6 @@ msgid "Pages & URLs saved."
 msgstr "页面与网址已保存。"
 
 #
-#: includes/Admin/NavManager.php:171
-msgid "That URL slug is already used by another hub or an existing page. Nothing was saved: change the slug and try again."
-msgstr "该 URL 别名已被其他中心页或现有页面使用。未保存任何内容：请更改别名后重试。"
-
-#
 #: includes/Admin/NavManager.php:177
 msgid "Your URL slugs were saved, but a new backing page could not be created. Try again, or choose an existing page for that hub instead."
 msgstr "您的 URL 别名已保存，但无法创建新的后盾页面。请重试，或为该中心页选择一个现有页面。"
@@ -5859,106 +5861,133 @@ msgid "Create page"
 msgstr "创建页面"
 
 #
-#: includes/Admin/NavManager.php:546
+#: includes/Admin/NavManager.php:541
+msgid "That URL slug is already used by another hub or an existing page. Nothing was saved: change the slug and try again."
+msgstr "该 URL 别名已被其他中心页或现有页面使用。未保存任何内容：请更改别名后重试。"
+
+#. translators: 1: URL slug, 2: hub name.
+#: includes/Admin/NavManager.php:549
+#, php-format
+msgid "\"%1$s\" is a WordPress address and cannot be the %2$s URL. Nothing was saved: choose another slug."
+msgstr "“%1$s”是 WordPress 地址，不能用作 %2$s 的 URL。未保存任何内容：请选择其他别名。"
+
+#. translators: 1: URL slug, 2: hub name, 3: the other hub's name.
+#: includes/Admin/NavManager.php:553
+#, php-format
+msgid "\"%1$s\" cannot be the %2$s URL because %3$s already uses it. Nothing was saved: give each hub its own slug."
+msgstr "“%1$s”不能用作 %2$s 的 URL，因为 %3$s 已在使用。未保存任何内容：请为每个枢纽设置各自的别名。"
+
+#. translators: 1: URL slug, 2: hub name, 3: page or post title, 4: its status (Published, Private, Scheduled, Pending).
+#: includes/Admin/NavManager.php:563
+#, php-format
+msgid "\"%1$s\" cannot be the %2$s URL because the page \"%3$s\" (%4$s) already uses it. Nothing was saved: choose that page as the %2$s page, change its slug, or choose another slug."
+msgstr "“%1$s”不能用作 %2$s 的 URL，因为页面“%3$s”（%4$s）已在使用。未保存任何内容：请将该页面选为 %2$s 页面、修改其别名，或选择其他别名。"
+
+#: includes/Admin/NavManager.php:566
+msgid "(no title)"
+msgstr "（无标题）"
+
+#
+#: includes/Admin/NavManager.php:705
 msgid "URL path for this hub, for example \"members\" → /members/. Saving flushes rewrite rules automatically."
 msgstr "此中心页的 URL 路径，例如“members”→ /members/。保存时会自动刷新重写规则。"
 
-#: includes/Admin/NavManager.php:547 assets/js/admin/nav-manager.js:269
+#: includes/Admin/NavManager.php:706 assets/js/admin/nav-manager.js:275
 msgid "Slug is available"
 msgstr "别名可用"
 
-#: includes/Admin/NavManager.php:548 assets/js/admin/nav-manager.js:271
-msgid "An existing page uses this slug, it will become unreachable"
-msgstr "已有页面使用该别名，将无法访问"
+#: includes/Admin/NavManager.php:707 assets/js/admin/nav-manager.js:277
+msgid "A page already uses this slug. Saving will be refused unless you choose that page as this hub's page."
+msgstr "已有页面在使用此别名。除非将该页面选为此枢纽的页面，否则无法保存。"
 
-#: includes/Admin/NavManager.php:549 assets/js/admin/nav-manager.js:273
+#: includes/Admin/NavManager.php:708 assets/js/admin/nav-manager.js:279
 msgid "This slug is reserved or used by another hub"
 msgstr "该别名已被保留或已被其他枢纽使用"
 
-#: includes/Admin/NavManager.php:801
+#: includes/Admin/NavManager.php:960
 msgid "Profile fields and bio"
 msgstr "资料字段和简介"
 
-#: includes/Admin/NavManager.php:802
+#: includes/Admin/NavManager.php:961
 msgid "The member's scheduled posts (shown to them only)"
 msgstr "成员的定时发布动态（仅对其本人显示）"
 
-#: includes/Admin/NavManager.php:803
+#: includes/Admin/NavManager.php:962
 msgid "The member's posts awaiting review (shown to them only)"
 msgstr "成员等待审核的动态（仅对其本人显示）"
 
-#: includes/Admin/NavManager.php:804
+#: includes/Admin/NavManager.php:963
 msgid "The member's own documents (shown to them only)"
 msgstr "成员自己的文档（仅对其本人显示）"
 
-#: includes/Admin/NavManager.php:805
+#: includes/Admin/NavManager.php:964
 msgid "Connections, followers and following"
 msgstr "好友、粉丝和关注"
 
-#: includes/Admin/NavManager.php:806
+#: includes/Admin/NavManager.php:965
 msgid "Discussions the member has published (Jetonomy)"
 msgstr "成员发布的讨论（Jetonomy）"
 
-#: includes/Admin/NavManager.php:807
+#: includes/Admin/NavManager.php:966
 msgid "Articles the member has written (Member Blog)"
 msgstr "成员撰写的文章（Member Blog）"
 
-#: includes/Admin/NavManager.php:808
+#: includes/Admin/NavManager.php:967
 msgid "Panels that integrations add for the member, such as listings or courses"
 msgstr "集成为成员添加的面板，例如列表或课程"
 
-#: includes/Admin/NavManager.php:811
+#: includes/Admin/NavManager.php:970
 msgid "Documents shared inside this space"
 msgstr "此空间内共享的文档"
 
-#: includes/Admin/NavManager.php:812
+#: includes/Admin/NavManager.php:971
 msgid "Members of this space ranked by points"
 msgstr "此空间成员按积分的排名"
 
-#: includes/Admin/NavManager.php:813
+#: includes/Admin/NavManager.php:972
 msgid "Review queue for space moderators"
 msgstr "空间版主的审核队列"
 
-#: includes/Admin/NavManager.php:814
+#: includes/Admin/NavManager.php:973
 msgid "Link to this space's forum (Jetonomy)"
 msgstr "链接到此空间的论坛（Jetonomy）"
 
 #. translators: %1$s: label of the parent tab, e.g. "Network".
-#: includes/Admin/NavManager.php:839
+#: includes/Admin/NavManager.php:998
 #, php-format
 msgid "Sub-tab inside %1$s. Hidden whenever %1$s is hidden."
 msgstr "%1$s 内的子标签页。%1$s 隐藏时它也会隐藏。"
 
-#: includes/Admin/NavManager.php:843 includes/Admin/NavManager.php:1938
-#: includes/Admin/NavManager.php:2488
+#: includes/Admin/NavManager.php:1002 includes/Admin/NavManager.php:2097
+#: includes/Admin/NavManager.php:2624
 msgid "Added by another plugin"
 msgstr "由其他插件添加"
 
-#: includes/Admin/NavManager.php:933
+#: includes/Admin/NavManager.php:1092
 msgid "Member's public posts"
 msgstr "成员的公开动态"
 
-#: includes/Admin/NavManager.php:938 includes/Nav/Providers/ProfileNav.php:199
+#: includes/Admin/NavManager.php:1097 includes/Nav/Providers/ProfileNav.php:199
 msgid "Replies"
 msgstr "回复"
 
-#: includes/Admin/NavManager.php:941
+#: includes/Admin/NavManager.php:1100
 msgid "Comments and replies the member has posted"
 msgstr "成员发布的评论和回复"
 
-#: includes/Admin/NavManager.php:949
+#: includes/Admin/NavManager.php:1108
 msgid "Photos and videos shared by this member"
 msgstr "该成员分享的照片和视频"
 
-#: includes/Admin/NavManager.php:954 includes/Nav/Providers/ProfileNav.php:239
+#: includes/Admin/NavManager.php:1113 includes/Nav/Providers/ProfileNav.php:239
 msgid "Likes"
 msgstr "点赞"
 
-#: includes/Admin/NavManager.php:957
+#: includes/Admin/NavManager.php:1116
 msgid "Posts the member has liked"
 msgstr "成员点赞过的动态"
 
-#: includes/Admin/NavManager.php:962 includes/Core/AssetService.php:1399
+#: includes/Admin/NavManager.php:1121 includes/Core/AssetService.php:1399
 #: includes/Core/AssetService.php:2089 includes/Nav/Providers/ProfileNav.php:94
 #: includes/Nav/Providers/ProfileNav.php:293
 #: templates/blocks/profile-header.php:81 templates/partials/composer.php:827
@@ -5967,16 +5996,16 @@ msgstr "成员点赞过的动态"
 msgid "Followers"
 msgstr "粉丝"
 
-#: includes/Admin/NavManager.php:965
+#: includes/Admin/NavManager.php:1124
 msgid "Members following this member"
 msgstr "关注该成员的成员"
 
-#: includes/Admin/NavManager.php:970 includes/Core/AssetService.php:1088
+#: includes/Admin/NavManager.php:1129 includes/Core/AssetService.php:1088
 #: includes/Core/AssetService.php:1467 includes/Core/AssetService.php:2273
-#: includes/Core/PageRouter.php:2328 includes/Nav/Providers/ProfileNav.php:104
+#: includes/Core/PageRouter.php:2318 includes/Nav/Providers/ProfileNav.php:104
 #: includes/Nav/Providers/ProfileNav.php:305
 #: templates/blocks/follow-button.php:50 templates/blocks/profile-header.php:85
-#: templates/directory/members.php:253 templates/feed/home.php:213
+#: templates/directory/members.php:247 templates/feed/home.php:213
 #: templates/onboarding/index.php:677 templates/partials/follow-button.php:141
 #: templates/parts/hashtag-hero.php:115
 #: templates/parts/hashtag-sidebar-related.php:148
@@ -5986,70 +6015,70 @@ msgstr "关注该成员的成员"
 msgid "Following"
 msgstr "正在关注"
 
-#: includes/Admin/NavManager.php:973
+#: includes/Admin/NavManager.php:1132
 msgid "Members this member follows"
 msgstr "该成员关注的成员"
 
-#: includes/Admin/NavManager.php:981
+#: includes/Admin/NavManager.php:1140
 msgid "Mutual connections"
 msgstr "互相好友"
 
-#: includes/Admin/NavManager.php:999
+#: includes/Admin/NavManager.php:1158
 msgid "Posts and activity inside this space"
 msgstr "该空间内的动态和活动"
 
-#: includes/Admin/NavManager.php:1007
+#: includes/Admin/NavManager.php:1166
 msgid "Members of this space"
 msgstr "该空间的成员"
 
-#: includes/Admin/NavManager.php:1017 includes/Nav/Providers/SpaceNav.php:248
+#: includes/Admin/NavManager.php:1176 includes/Nav/Providers/SpaceNav.php:248
 #: includes/Sidebar/Providers/SpaceSidebarProvider.php:197
 msgid "Sub-spaces"
 msgstr "子空间"
 
-#: includes/Admin/NavManager.php:1020
+#: includes/Admin/NavManager.php:1179
 msgid "Spaces nested inside this space"
 msgstr "嵌套在此空间内的空间"
 
-#: includes/Admin/NavManager.php:1028
+#: includes/Admin/NavManager.php:1187
 msgid "Media shared inside this space"
 msgstr "该空间内分享的媒体"
 
-#: includes/Admin/NavManager.php:1033 includes/Core/PageRouter.php:1400
+#: includes/Admin/NavManager.php:1192 includes/Core/PageRouter.php:1400
 #: includes/Nav/Providers/ProfileNav.php:188
 #: includes/Nav/Providers/SpaceNav.php:321
 #: templates/parts/space-about-panel.php:96
 msgid "About"
 msgstr "关于"
 
-#: includes/Admin/NavManager.php:1036
+#: includes/Admin/NavManager.php:1195
 msgid "Space description and details"
 msgstr "空间简介和详情"
 
-#: includes/Admin/NavManager.php:1111
+#: includes/Admin/NavManager.php:1270
 msgid "Header account dropdown link"
 msgstr "页眉账户下拉菜单链接"
 
-#: includes/Admin/NavManager.php:1135
+#: includes/Admin/NavManager.php:1294
 msgid "Home feed (inherits main nav page)"
 msgstr "首页动态（继承主导航页面）"
 
-#: includes/Admin/NavManager.php:1143 templates/feed/home.php:338
+#: includes/Admin/NavManager.php:1302 templates/feed/home.php:338
 #: templates/settings/notifications.php:473 templates/spaces/directory.php:698
 #: templates/spaces/invite-invalid.php:27
 msgid "Browse spaces"
 msgstr "浏览空间"
 
-#: includes/Admin/NavManager.php:1151
+#: includes/Admin/NavManager.php:1310
 msgid "Centre compose button: fixed slot, always shown."
 msgstr "中间发布按钮：固定位置，始终显示。"
 
-#: includes/Admin/NavManager.php:1160
+#: includes/Admin/NavManager.php:1319
 msgid "Notification badge"
 msgstr "通知徽章"
 
 #. translators: %s: member display name.
-#: includes/Admin/NavManager.php:1165 includes/Admin/NavManager.php:2655
+#: includes/Admin/NavManager.php:1324 includes/Admin/NavManager.php:2791
 #: includes/Core/AssetService.php:1991 includes/Core/PageRouter.php:1507
 #: includes/Nav/ShellNavService.php:119
 #: includes/Onboarding/OnboardingService.php:158
@@ -6058,357 +6087,357 @@ msgstr "通知徽章"
 msgid "Profile"
 msgstr "个人资料"
 
-#: includes/Admin/NavManager.php:1168
+#: includes/Admin/NavManager.php:1327
 msgid "Profile shortcut: fixed slot, always shown."
 msgstr "个人资料快捷方式：固定位置，始终显示。"
 
-#: includes/Admin/NavManager.php:1183
+#: includes/Admin/NavManager.php:1342
 msgid "Navigation Manager"
 msgstr "导航管理器"
 
-#: includes/Admin/NavManager.php:1192
+#: includes/Admin/NavManager.php:1351
 msgid "Configure page assignments, reorder tabs, and control visibility for each navigation hub."
 msgstr "配置各导航中心的页面分配、调整标签顺序并控制其可见性。"
 
-#: includes/Admin/NavManager.php:1227
+#: includes/Admin/NavManager.php:1386
 msgid "Navigation settings saved."
 msgstr "导航设置已保存。"
 
-#: includes/Admin/NavManager.php:1244 includes/Admin/NavManager.php:1330
+#: includes/Admin/NavManager.php:1403 includes/Admin/NavManager.php:1489
 msgid "Main Navigation"
 msgstr "主导航"
 
-#: includes/Admin/NavManager.php:1244
+#: includes/Admin/NavManager.php:1403
 msgid "- Community Nav Bar"
 msgstr "- 社区导航栏"
 
-#: includes/Admin/NavManager.php:1249 includes/Admin/NavManager.php:1336
+#: includes/Admin/NavManager.php:1408 includes/Admin/NavManager.php:1495
 msgid "Profile Tabs"
 msgstr "个人资料标签"
 
-#: includes/Admin/NavManager.php:1249
+#: includes/Admin/NavManager.php:1408
 msgid "- Member profile pages"
 msgstr "- 成员个人资料页面"
 
-#: includes/Admin/NavManager.php:1254 includes/Admin/NavManager.php:1342
+#: includes/Admin/NavManager.php:1413 includes/Admin/NavManager.php:1501
 msgid "Space Tabs"
 msgstr "空间标签"
 
-#: includes/Admin/NavManager.php:1254
+#: includes/Admin/NavManager.php:1413
 msgid "- Space detail pages"
 msgstr "- 空间详情页面"
 
-#: includes/Admin/NavManager.php:1256
+#: includes/Admin/NavManager.php:1415
 msgid "Spaces open on the first tab in this list. A space owner can choose a different starting tab in their space settings."
 msgstr "空间默认打开此列表中的第一个标签。空间所有者可以在其空间设置中选择其他起始标签。"
 
-#: includes/Admin/NavManager.php:1262 includes/Admin/NavManager.php:1348
+#: includes/Admin/NavManager.php:1421 includes/Admin/NavManager.php:1507
 msgid "Mobile Bottom Nav"
 msgstr "移动端底部导航"
 
-#: includes/Admin/NavManager.php:1262
+#: includes/Admin/NavManager.php:1421
 msgid "- Bottom navigation bar"
 msgstr "- 底部导航栏"
 
-#: includes/Admin/NavManager.php:1268 includes/Admin/NavManager.php:1354
+#: includes/Admin/NavManager.php:1427 includes/Admin/NavManager.php:1513
 msgid "Account Dropdown"
 msgstr "账户下拉菜单"
 
-#: includes/Admin/NavManager.php:1268
+#: includes/Admin/NavManager.php:1427
 msgid "- The header avatar menu"
 msgstr "- 页眉头像菜单"
 
-#: includes/Admin/NavManager.php:1325
+#: includes/Admin/NavManager.php:1484
 msgid "Navigation scope"
 msgstr "导航范围"
 
-#: includes/Admin/NavManager.php:1357
+#: includes/Admin/NavManager.php:1516
 msgid "Compatible plugins can add their own links to these menus automatically."
 msgstr "兼容的插件可以自动将其链接添加到这些菜单中。"
 
-#: includes/Admin/NavManager.php:1360
+#: includes/Admin/NavManager.php:1519
 msgid "For developers"
 msgstr "开发者须知"
 
-#: includes/Admin/NavManager.php:1364
+#: includes/Admin/NavManager.php:1523
 msgid "Any plugin can inject links into any scope: <code>buddynext_register_nav()</code> / <code>buddynext_nav_items</code> (profile + space tabs and metrics), <code>buddynext_rail_items</code> (left rail), <code>buddynext_context_nav</code> (sub-nav)."
 msgstr "任何插件都可以向任意范围注入链接：<code>buddynext_register_nav()</code> / <code>buddynext_nav_items</code>（个人资料和空间标签及指标）、<code>buddynext_rail_items</code>（左侧栏）、<code>buddynext_context_nav</code>（子导航）。"
 
-#: includes/Admin/NavManager.php:1445
+#: includes/Admin/NavManager.php:1604
 msgid "Add a custom link to the account dropdown"
 msgstr "向账户下拉菜单添加自定义链接"
 
-#: includes/Admin/NavManager.php:1445
+#: includes/Admin/NavManager.php:1604
 msgid "Add a custom link to the main navigation"
 msgstr "向主导航添加自定义链接"
 
-#: includes/Admin/NavManager.php:1447
+#: includes/Admin/NavManager.php:1606
 msgid "Add custom link"
 msgstr "添加自定义链接"
 
 #. translators: %s: the buddynext_register_nav hook name, in code formatting.
-#: includes/Admin/NavManager.php:1459
+#: includes/Admin/NavManager.php:1618
 #, php-format
 msgid "Tabs on this surface are added in code, with %s: which can render real content, show a count badge and gate itself by capability. See the developer guide."
 msgstr "此位置的标签通过代码添加，使用 %s：可以渲染实际内容、显示计数徽章，并按权限控制显示。请参阅开发者指南。"
 
-#: includes/Admin/NavManager.php:1543
+#: includes/Admin/NavManager.php:1702
 msgid "Always centred"
 msgstr "始终居中"
 
-#: includes/Admin/NavManager.php:1549 includes/Admin/NavManager.php:1550
+#: includes/Admin/NavManager.php:1708 includes/Admin/NavManager.php:1709
 msgid "Drag to reorder"
 msgstr "拖动以重新排序"
 
-#: includes/Admin/NavManager.php:1565
+#: includes/Admin/NavManager.php:1724
 msgid "Fixed"
 msgstr "固定"
 
-#: includes/Admin/NavManager.php:1569
+#: includes/Admin/NavManager.php:1728
 msgid "Add-on"
 msgstr "附加组件"
 
-#: includes/Admin/NavManager.php:1576
+#: includes/Admin/NavManager.php:1735
 msgid "Off in Integration Settings"
 msgstr "在集成设置中已关闭"
 
 #. translators: %s: required plugin name
-#: includes/Admin/NavManager.php:1584
+#: includes/Admin/NavManager.php:1743
 #, php-format
 msgid "Requires %s"
 msgstr "需要 %s"
 
 #. translators: %s: required plugin name
-#: includes/Admin/NavManager.php:1598
+#: includes/Admin/NavManager.php:1757
 #, php-format
 msgid "Unavailable: install and activate the %s plugin to enable messaging."
 msgstr "不可用：请安装并启用 %s 插件以开启私信功能。"
 
 #. translators: 1: integration name, 2: link to Integration Settings.
-#: includes/Admin/NavManager.php:1605
+#: includes/Admin/NavManager.php:1764
 #, php-format
 msgid "Not shown on the site: the sub-tab switch for %1$s is off in %2$s."
 msgstr "未在站点上显示：%1$s 的子标签页开关在 %2$s 中已关闭。"
 
 #. translators: 1: integration name, 2: link to Integration Settings.
-#: includes/Admin/NavManager.php:1612
+#: includes/Admin/NavManager.php:1771
 #, php-format
 msgid "Not shown on the site: \"Show in navigation\" is off for %1$s in %2$s."
 msgstr "未在站点上显示：%1$s 的“在导航中显示”在 %2$s 中已关闭。"
 
 #. translators: %s: tab label
-#: includes/Admin/NavManager.php:1629
+#: includes/Admin/NavManager.php:1788
 #, php-format
 msgid "Configure %s"
 msgstr "配置%s"
 
-#: includes/Admin/NavManager.php:1641
+#: includes/Admin/NavManager.php:1800
 msgid "This slot is fixed and cannot be hidden or moved."
 msgstr "此位置已固定，无法隐藏或移动。"
 
-#: includes/Admin/NavManager.php:1642
+#: includes/Admin/NavManager.php:1801
 msgid "Always shown"
 msgstr "始终显示"
 
 #. translators: %s: required plugin name
-#: includes/Admin/NavManager.php:1649 includes/Admin/Settings.php:2883
+#: includes/Admin/NavManager.php:1808 includes/Admin/Settings.php:2883
 #, php-format
 msgid "Requires the %s plugin"
 msgstr "需要 %s 插件"
 
-#: includes/Admin/NavManager.php:1652
+#: includes/Admin/NavManager.php:1811
 msgid "Hidden, click to show"
 msgstr "已隐藏，点击显示"
 
-#: includes/Admin/NavManager.php:1652
+#: includes/Admin/NavManager.php:1811
 msgid "Visible, click to hide"
 msgstr "已显示，点击隐藏"
 
-#: includes/Admin/NavManager.php:1667
+#: includes/Admin/NavManager.php:1826
 msgid "Show tab"
 msgstr "显示标签"
 
-#: includes/Admin/NavManager.php:1667
+#: includes/Admin/NavManager.php:1826
 msgid "Hide tab"
 msgstr "隐藏标签"
 
-#: includes/Admin/NavManager.php:1756
+#: includes/Admin/NavManager.php:1915
 msgid "Label"
 msgstr "标签"
 
-#: includes/Admin/NavManager.php:1778 templates/parts/taxonomy-editor.php:187
+#: includes/Admin/NavManager.php:1937 templates/parts/taxonomy-editor.php:187
 msgid "Icon"
 msgstr "图标"
 
-#: includes/Admin/NavManager.php:1810
+#: includes/Admin/NavManager.php:1969
 msgid "Position"
 msgstr "位置"
 
-#: includes/Admin/NavManager.php:1819
+#: includes/Admin/NavManager.php:1978
 msgid "The Create button always sits in the centre of the bar; the other slots arrange around it."
 msgstr "“创建”按钮始终位于导航栏中央，其他位置围绕它排列。"
 
 #. translators: %s: link to the Pages & URLs tab.
-#: includes/Admin/NavManager.php:1835
+#: includes/Admin/NavManager.php:1994
 #, php-format
 msgid "This hub's URL slug and backing WordPress page are managed in the %s tab."
 msgstr "此中心页的 URL 别名及其对应的 WordPress 页面，请在 %s 标签中管理。"
 
-#: includes/Admin/NavManager.php:1836
+#: includes/Admin/NavManager.php:1995
 msgid "Pages &amp; URLs"
 msgstr "页面与 URL"
 
-#: includes/Admin/NavManager.php:1845 templates/parts/space-about-panel.php:159
+#: includes/Admin/NavManager.php:2004 templates/parts/space-about-panel.php:159
 msgid "Visibility"
 msgstr "可见范围"
 
-#: includes/Admin/NavManager.php:1850 includes/Admin/RolesTab.php:90
+#: includes/Admin/NavManager.php:2009 includes/Admin/RolesTab.php:90
 #: includes/Spaces/CoreSpaceFields.php:160
 #: includes/Spaces/CoreSpaceFields.php:182 templates/community-admin.php:456
-#: templates/directory/members.php:249
+#: templates/directory/members.php:243
 #: templates/parts/space-settings-panel-permissions.php:141
 #: templates/parts/space-settings-panel-permissions.php:159
 msgid "All members"
 msgstr "所有成员"
 
-#: includes/Admin/NavManager.php:1853
+#: includes/Admin/NavManager.php:2012
 msgid "Logged-in only"
 msgstr "仅限已登录用户"
 
-#: includes/Admin/NavManager.php:1856 includes/Admin/RolesTab.php:92
+#: includes/Admin/NavManager.php:2015 includes/Admin/RolesTab.php:92
 msgid "Admins only"
 msgstr "仅限管理员"
 
-#: includes/Admin/NavManager.php:1859
+#: includes/Admin/NavManager.php:2018
 msgid "Custom capability"
 msgstr "自定义权限"
 
-#: includes/Admin/NavManager.php:1865
+#: includes/Admin/NavManager.php:2024
 msgid "Who can see this item. Anyone it is hidden from also cannot open its page and sees a \"not available\" notice instead."
 msgstr "谁可以看到此项目。对于无法查看此项目的人，其页面也无法打开，并会显示“不可用”提示。"
 
-#: includes/Admin/NavManager.php:1866
+#: includes/Admin/NavManager.php:2025
 msgid "Who can see this item. It is hidden from everyone else."
 msgstr "谁可以看到此项目。其他人将无法看到。"
 
-#: includes/Admin/NavManager.php:1876
+#: includes/Admin/NavManager.php:2035
 msgid "Required capability"
 msgstr "所需权限"
 
-#: includes/Admin/NavManager.php:1884
+#: includes/Admin/NavManager.php:2043
 msgid "A WordPress capability, for example read or edit_posts. Used when Visibility is set to \"Custom capability\": members whose role lacks it will not see this item. Leave as read to allow everyone."
 msgstr "WordPress 权限，例如 read 或 edit_posts。仅当“可见范围”设为“自定义权限”时生效：角色不具备该权限的成员将看不到此项。保留为 read 即允许所有人查看。"
 
-#: includes/Admin/NavManager.php:1895
+#: includes/Admin/NavManager.php:2054
 msgid "Login required"
 msgstr "需要登录"
 
-#: includes/Admin/NavManager.php:1898
+#: includes/Admin/NavManager.php:2057
 msgid "Redirect guests to login page"
 msgstr "将访客重定向到登录页面"
 
-#: includes/Admin/NavManager.php:1921
+#: includes/Admin/NavManager.php:2080
 msgid "Guest label"
 msgstr "访客标签"
 
-#: includes/Admin/NavManager.php:1927
+#: includes/Admin/NavManager.php:2086
 msgid "Shown to guests instead"
 msgstr "改为向访客显示"
 
-#: includes/Admin/NavManager.php:1930
+#: includes/Admin/NavManager.php:2089
 msgid "Shown in the menu to visitors who are not logged in."
 msgstr "未登录的访客在菜单中看到的内容。"
 
-#: includes/Admin/NavManager.php:1939
+#: includes/Admin/NavManager.php:2098
 msgid "- Hide it here, or remove it in the plugin that adds it."
 msgstr "- 在此处隐藏它，或在添加它的插件中移除它。"
 
-#: includes/Admin/NavManager.php:1946
+#: includes/Admin/NavManager.php:2105
 msgid "Core tab"
 msgstr "核心标签"
 
-#: includes/Admin/NavManager.php:1947
+#: includes/Admin/NavManager.php:2106
 msgid "- Cannot be removed, only hidden."
 msgstr "- 无法删除，只能隐藏。"
 
-#: includes/Admin/NavManager.php:1955
+#: includes/Admin/NavManager.php:2114
 msgid "Delete this custom tab"
 msgstr "删除此自定义标签"
 
-#: includes/Admin/NavManager.php:1958
+#: includes/Admin/NavManager.php:2117
 msgid "Removes the tab on Save. Custom tabs (unlike core tabs) can be deleted."
 msgstr "保存后将移除该标签。自定义标签（与核心标签不同）可以删除。"
 
-#: includes/Admin/NavManager.php:1978
+#: includes/Admin/NavManager.php:2137
 msgid "Mobile nav note"
 msgstr "移动端导航说明"
 
-#: includes/Admin/NavManager.php:1981
+#: includes/Admin/NavManager.php:2140
 msgid "Only the top 5 visible items are displayed in the mobile bottom bar. Drag to reorder; toggle to include or exclude."
 msgstr "移动端底部栏仅显示前 5 个可见项目。拖动可重新排序；切换开关可包含或排除该项。"
 
-#: includes/Admin/NavManager.php:2052
+#: includes/Admin/NavManager.php:2211
 msgid "Tab label"
 msgstr "标签名称"
 
-#: includes/Admin/NavManager.php:2057
+#: includes/Admin/NavManager.php:2216
 msgid "For example: Resources"
 msgstr "例如：资源"
 
 #
-#: includes/Admin/NavManager.php:2072
+#: includes/Admin/NavManager.php:2231
 msgid "{space_url}handbook/"
 msgstr "{space_url}handbook/"
 
-#: includes/Admin/NavManager.php:2072
+#: includes/Admin/NavManager.php:2231
 msgid "https://example.com"
 msgstr "https://example.com"
 
-#: includes/Admin/NavManager.php:2076
+#: includes/Admin/NavManager.php:2235
 msgid "This tab is added to EVERY space, so the link must point at whichever space the member is viewing. Use a placeholder and it is filled in per space:"
 msgstr "此标签会添加到每个空间中，因此链接必须指向成员当前查看的空间。请使用占位符，系统会为每个空间自动填充："
 
-#: includes/Admin/NavManager.php:2079
+#: includes/Admin/NavManager.php:2238
 msgid "that space's address, for example /spaces/design-critique/"
 msgstr "该空间的地址，例如 /spaces/design-critique/"
 
-#: includes/Admin/NavManager.php:2080
+#: includes/Admin/NavManager.php:2239
 msgid "that space's slug, for example design-critique"
 msgstr "该空间的别名，例如 design-critique"
 
-#: includes/Admin/NavManager.php:2081
+#: includes/Admin/NavManager.php:2240
 msgid "that space's numeric ID"
 msgstr "该空间的数字 ID"
 
-#: includes/Admin/NavManager.php:2084
+#: includes/Admin/NavManager.php:2243
 msgid "This tab is added to EVERY profile, so the link points at whichever member is being viewed. Use a placeholder and it is filled in per member:"
 msgstr "此标签会添加到每个个人资料页，因此链接指向当前查看的成员。使用占位符，系统会为每位成员分别填入对应内容："
 
-#: includes/Admin/NavManager.php:2087
+#: includes/Admin/NavManager.php:2246
 msgid "that member's profile address"
 msgstr "该成员的个人资料地址"
 
-#: includes/Admin/NavManager.php:2088
+#: includes/Admin/NavManager.php:2247
 msgid "that member's username"
 msgstr "该成员的用户名"
 
-#: includes/Admin/NavManager.php:2089
+#: includes/Admin/NavManager.php:2248
 msgid "that member's numeric ID"
 msgstr "该成员的数字 ID"
 
-#: includes/Admin/NavManager.php:2095
+#: includes/Admin/NavManager.php:2254
 msgid "Enter a full web address (https://example.com) or a path on this site (/support). This link goes to the same place for everyone."
 msgstr "请输入完整网址（如 https://example.com）或本站路径（如 /support）。此链接对所有人指向同一位置。"
 
-#: includes/Admin/NavManager.php:2102
+#: includes/Admin/NavManager.php:2261
 msgid "Add tab"
 msgstr "添加标签"
 
-#: includes/Admin/NavManager.php:2530
+#: includes/Admin/NavManager.php:2666
 msgid "The member's own media library."
 msgstr "成员自己的媒体库。"
 
-#: includes/Admin/NavManager.php:2531 includes/Bridges/JetonomyBridge.php:1563
+#: includes/Admin/NavManager.php:2667 includes/Bridges/JetonomyBridge.php:1563
 #: includes/Bridges/JetonomyBridge.php:5128
 #: includes/Bridges/JetonomyBridge.php:5153
 #: includes/Bridges/JetonomyBridge.php:5201 includes/Core/Plugin.php:1018
@@ -6421,29 +6450,29 @@ msgstr "成员自己的媒体库。"
 msgid "Discussions"
 msgstr "讨论"
 
-#: includes/Admin/NavManager.php:2531
+#: includes/Admin/NavManager.php:2667
 msgid "The community forum home."
 msgstr "社区论坛首页。"
 
-#: includes/Admin/NavManager.php:2532 includes/Bridges/JetonomyBridge.php:1583
+#: includes/Admin/NavManager.php:2668 includes/Bridges/JetonomyBridge.php:1583
 msgid "My discussions"
 msgstr "我的讨论"
 
-#: includes/Admin/NavManager.php:2532
+#: includes/Admin/NavManager.php:2668
 msgid "Discussions the member has started."
 msgstr "成员发起的讨论。"
 
-#: includes/Admin/NavManager.php:2533 includes/Admin/Settings.php:3911
+#: includes/Admin/NavManager.php:2669 includes/Admin/Settings.php:3911
 #: includes/Admin/Settings.php:3943
 #: includes/Notifications/IntegrationNotificationListener.php:614
 msgid "Events"
 msgstr "事件"
 
-#: includes/Admin/NavManager.php:2533
+#: includes/Admin/NavManager.php:2669
 msgid "Events the member is hosting or attending."
 msgstr "成员主办或参加的活动。"
 
-#: includes/Admin/NavManager.php:2534 includes/Bridges/JetonomyBridge.php:6173
+#: includes/Admin/NavManager.php:2670 includes/Bridges/JetonomyBridge.php:6173
 #: includes/Core/PageRouter.php:1358 includes/Core/Plugin.php:995
 #: includes/Nav/Providers/SpaceNav.php:279
 #: includes/Profile/GamificationAchievements.php:200
@@ -6453,94 +6482,94 @@ msgstr "成员主办或参加的活动。"
 msgid "Leaderboard"
 msgstr "排行榜"
 
-#: includes/Admin/NavManager.php:2534
+#: includes/Admin/NavManager.php:2670
 msgid "Community points leaderboard."
 msgstr "社区积分排行榜。"
 
-#: includes/Admin/NavManager.php:2575
+#: includes/Admin/NavManager.php:2711
 msgid "Main community feed"
 msgstr "社区动态"
 
-#: includes/Admin/NavManager.php:2580 includes/Core/PageRouter.php:1356
+#: includes/Admin/NavManager.php:2716 includes/Core/PageRouter.php:1356
 #: includes/Core/Plugin.php:970 includes/Core/SurfaceMeta.php:140
 #: includes/Nav/ShellNavService.php:79 templates/feed/explore.php:232
 msgid "Explore"
 msgstr "探索"
 
-#: includes/Admin/NavManager.php:2583
+#: includes/Admin/NavManager.php:2719
 msgid "Discover posts from across the community"
 msgstr "浏览社区中的所有动态"
 
-#: includes/Admin/NavManager.php:2596
+#: includes/Admin/NavManager.php:2732
 msgid "Browse and manage spaces"
 msgstr "浏览和管理空间"
 
-#: includes/Admin/NavManager.php:2601 templates/shell/rail.php:211
+#: includes/Admin/NavManager.php:2737 templates/shell/rail.php:211
 msgid "My spaces"
 msgstr "我的空间"
 
-#: includes/Admin/NavManager.php:2604
+#: includes/Admin/NavManager.php:2740
 msgid "Expandable list of the member's own spaces. It always sits under Spaces, so its position here does not move it. Hide it to keep the rail short."
 msgstr "成员自己空间的可展开列表。它始终位于“空间”之下，因此此处的位置不会改变它。隐藏它可让侧栏保持简短。"
 
-#: includes/Admin/NavManager.php:2611 includes/Core/CoreHubs.php:80
+#: includes/Admin/NavManager.php:2747 includes/Core/CoreHubs.php:80
 #: includes/Core/PageRouter.php:1319 includes/Core/Plugin.php:1007
 #: includes/Header/HeaderUserSection.php:141
 #: includes/Nav/ShellNavService.php:108 includes/Nav/UserLinks.php:89
-#: includes/Notifications/NotificationPrefCatalogue.php:638
+#: includes/Notifications/NotificationPrefCatalogue.php:655
 #: includes/Sidebar/Providers/NotificationsSidebarProvider.php:127
 #: templates/community-admin.php:201 templates/notifications/index.php:369
 #: templates/parts/dm-rail.php:123
 msgid "Messages"
 msgstr "消息"
 
-#: includes/Admin/NavManager.php:2614 includes/Core/FeatureRegistry.php:517
+#: includes/Admin/NavManager.php:2750 includes/Core/FeatureRegistry.php:517
 #: includes/Notifications/NotificationPrefCatalogue.php:293
 msgid "Direct messages"
 msgstr "私信"
 
-#: includes/Admin/NavManager.php:2623
+#: includes/Admin/NavManager.php:2759
 msgid "Activity notifications"
 msgstr "动态通知"
 
-#: includes/Admin/NavManager.php:2631
+#: includes/Admin/NavManager.php:2767
 msgid "Page that renders the member directory and individual profile URLs."
 msgstr "用于显示成员目录及各成员个人资料地址的页面。"
 
-#: includes/Admin/NavManager.php:2640 includes/Core/CoreHubs.php:82
+#: includes/Admin/NavManager.php:2776 includes/Core/CoreHubs.php:82
 msgid "Login / Register"
 msgstr "登录 / 注册"
 
-#: includes/Admin/NavManager.php:2643
+#: includes/Admin/NavManager.php:2779
 msgid "Page that renders the login, registration, and password reset forms."
 msgstr "用于显示登录、注册和密码重置表单的页面。"
 
-#: includes/Admin/NavManager.php:2658
+#: includes/Admin/NavManager.php:2794
 msgid "The current member's own profile."
 msgstr "当前成员自己的个人资料。"
 
-#: includes/Admin/NavManager.php:2664 includes/Core/AssetService.php:1478
+#: includes/Admin/NavManager.php:2800 includes/Core/AssetService.php:1478
 #: templates/blocks/profile-header.php:111 templates/parts/member-card.php:446
 #: templates/parts/profile-actions-overflow.php:120
 #: templates/parts/profile-actions.php:107
 msgid "Edit profile"
 msgstr "编辑个人资料"
 
-#: includes/Admin/NavManager.php:2667
+#: includes/Admin/NavManager.php:2803
 msgid "Edit the current member's own profile."
 msgstr "编辑当前成员自己的个人资料。"
 
-#: includes/Admin/NavManager.php:2673 includes/Core/FeatureRegistry.php:505
+#: includes/Admin/NavManager.php:2809 includes/Core/FeatureRegistry.php:505
 #: includes/Core/PageRouter.php:1352 includes/Nav/ShellNavService.php:137
 #: includes/Nav/UserLinks.php:101 templates/feed/bookmarks.php:82
 msgid "Bookmarks"
 msgstr "书签"
 
-#: includes/Admin/NavManager.php:2676
+#: includes/Admin/NavManager.php:2812
 msgid "Posts the current member has bookmarked."
 msgstr "当前成员已添加书签的动态。"
 
-#: includes/Admin/NavManager.php:2685
+#: includes/Admin/NavManager.php:2821
 msgid "The current member's account and notification settings."
 msgstr "当前成员的账户和通知设置。"
 
@@ -7135,7 +7164,7 @@ msgstr "成员以动态更新的形式发布媒体。“打开其所属的动态
 msgid "Needs MediaVerse. Activate it to choose how media links open."
 msgstr "需要 MediaVerse。启用后可选择媒体链接的打开方式。"
 
-#: includes/Admin/Settings.php:1105 includes/Bridges/WPMediaVerseBridge.php:720
+#: includes/Admin/Settings.php:1105 includes/Bridges/WPMediaVerseBridge.php:724
 msgid "Stories"
 msgstr "快拍"
 
@@ -7547,7 +7576,7 @@ msgid "Notify members by default when they are mentioned."
 msgstr "默认在成员被提及时通知该成员。"
 
 #: includes/Admin/Settings.php:1785
-#: includes/Notifications/NotificationMessageService.php:707
+#: includes/Notifications/NotificationMessageService.php:724
 msgid "New space member"
 msgstr "新空间成员"
 
@@ -9362,7 +9391,7 @@ msgstr "尚未安装持久对象缓存。在 %1$s 位成员的规模下这没有
 
 #. translators: %s: human-readable time difference, e.g. "3 hours".
 #: includes/Admin/ToolsTab.php:288 includes/Core/Dates.php:157
-#: includes/Messages/MessagesData.php:761
+#: includes/Messages/MessagesData.php:773
 #, php-format
 msgid "%s ago"
 msgstr "%s前"
@@ -9674,12 +9703,12 @@ msgid "This server cannot check uploaded files because the PHP fileinfo extensio
 msgstr "此服务器无法检查上传的文件，因为缺少 PHP fileinfo 扩展。请联系您的主机商启用它，然后重新导入。"
 
 #. translators: %d: most strings one request may ask for.
-#: includes/App/AppConfigController.php:149
+#: includes/App/AppConfigController.php:150
 #, php-format
 msgid "Ask for at most %d strings in one request."
 msgstr "每次请求最多可请求 %d 个字符串。"
 
-#: includes/App/AppConfigController.php:157
+#: includes/App/AppConfigController.php:158
 #: includes/Auth/AuthController.php:810
 msgid "Too many attempts. Please wait a few minutes and try again."
 msgstr "尝试次数过多。请等待几分钟后再试。"
@@ -9764,75 +9793,75 @@ msgstr "该邮箱已注册账户。"
 msgid "Check your inbox to confirm."
 msgstr "请查收收件箱以完成确认。"
 
-#: includes/Auth/AuthController.php:960 includes/Auth/AuthController.php:1001
+#: includes/Auth/AuthController.php:960 includes/Auth/AuthController.php:1008
 msgid "This account cannot sign in right now."
 msgstr "此账号目前无法登录。"
 
-#: includes/Auth/AuthController.php:1045 includes/Auth/LoginGuard.php:108
+#: includes/Auth/AuthController.php:1052 includes/Auth/LoginGuard.php:108
 #: includes/Auth/LoginGuard.php:139
 msgid "Sign-in from your network is not allowed."
 msgstr "不允许从您的网络登录。"
 
-#: includes/Auth/AuthController.php:1055
+#: includes/Auth/AuthController.php:1062
 msgid "Please enter your email or username and your password."
 msgstr "请输入您的邮箱或用户名以及密码。"
 
-#: includes/Auth/AuthController.php:1093 includes/Core/AssetService.php:2574
+#: includes/Auth/AuthController.php:1100 includes/Core/AssetService.php:2574
 msgid "That email, username or password is not right."
 msgstr "邮箱、用户名或密码不正确。"
 
-#: includes/Auth/AuthController.php:1157 includes/Auth/AuthController.php:1279
+#: includes/Auth/AuthController.php:1164 includes/Auth/AuthController.php:1286
 msgid "Application passwords are not available on this site."
 msgstr "本站未启用应用密码。"
 
 #. translators: %s: community name.
-#: includes/Auth/AuthController.php:1163
+#: includes/Auth/AuthController.php:1170
 #, php-format
 msgid "%s app"
 msgstr "%s 应用"
 
-#: includes/Auth/AuthController.php:1322
+#: includes/Auth/AuthController.php:1329
 msgid "Your sign-in session expired. Please enter your password again."
 msgstr "您的登录会话已过期，请重新输入密码。"
 
-#: includes/Auth/AuthController.php:1338
+#: includes/Auth/AuthController.php:1345
 msgid "Incorrect or expired code."
 msgstr "验证码错误或已过期。"
 
-#: includes/Auth/AuthController.php:1384
+#: includes/Auth/AuthController.php:1391
 msgid "If your session is still valid, a code is on its way to your email."
 msgstr "如果您的会话仍然有效，验证码将发送到您的邮箱。"
 
-#: includes/Auth/AuthController.php:1448
+#: includes/Auth/AuthController.php:1455
 msgid "An account already exists with this email address."
 msgstr "该邮箱地址已注册账户。"
 
-#: includes/Auth/AuthController.php:1467
+#: includes/Auth/AuthController.php:1474
 msgid "Username must be at least 3 characters."
 msgstr "用户名至少需要 3 个字符。"
 
-#: includes/Auth/AuthController.php:1469
+#: includes/Auth/AuthController.php:1476
 msgid "Username contains invalid characters."
 msgstr "用户名包含无效字符。"
 
-#: includes/Auth/AuthController.php:1471
+#: includes/Auth/AuthController.php:1478
 msgid "This username is already taken."
 msgstr "该用户名已被占用。"
 
-#: includes/Auth/AuthController.php:1475 includes/Auth/CoreRegistration.php:571
+#: includes/Auth/AuthController.php:1482 includes/Auth/CoreRegistration.php:571
 msgid "This username is reserved. Please choose another."
 msgstr "此用户名已被保留。请选择其他用户名。"
 
-#: includes/Auth/AuthController.php:1480 includes/Auth/AuthController.php:2102
+#: includes/Auth/AuthController.php:1487 includes/Auth/AuthController.php:2109
 msgid "Password must be at least 8 characters."
 msgstr "密码至少需要 8 个字符。"
 
-#: includes/Auth/AuthController.php:1490 includes/Auth/AuthController.php:1721
+#: includes/Auth/AuthController.php:1497 includes/Auth/AuthController.php:1728
 msgid "You must accept the Terms of Service to continue."
 msgstr "您必须接受服务条款才能继续。"
 
 #. translators: %s: field label.
-#: includes/Auth/AuthController.php:1494 includes/Auth/AuthController.php:1725
+#: includes/Auth/AuthController.php:1501 includes/Auth/AuthController.php:1732
 #: includes/Core/AssetService.php:2009
 #: includes/Profile/ProfileController.php:1730
 #: includes/Profile/ProfileController.php:1752
@@ -9842,81 +9871,81 @@ msgstr "您必须接受服务条款才能继续。"
 msgid "%s is required."
 msgstr "%s 为必填项。"
 
-#: includes/Auth/AuthController.php:1506 includes/Auth/AuthController.php:1736
-#: includes/Auth/AuthController.php:2099
+#: includes/Auth/AuthController.php:1513 includes/Auth/AuthController.php:1743
+#: includes/Auth/AuthController.php:2106
 msgid "Please correct the errors below."
 msgstr "请更正以下错误。"
 
-#: includes/Auth/AuthController.php:1595 includes/Auth/AuthController.php:1765
+#: includes/Auth/AuthController.php:1602 includes/Auth/AuthController.php:1772
 msgid "Your account was created and is awaiting administrator approval."
 msgstr "您的账户已创建，正在等待管理员审核。"
 
-#: includes/Auth/AuthController.php:1687
+#: includes/Auth/AuthController.php:1694
 msgid "Your sign-up session expired. Please start again."
 msgstr "您的注册会话已过期，请重新开始。"
 
-#: includes/Auth/AuthController.php:1919
+#: includes/Auth/AuthController.php:1926
 msgid "If an account matches that email or username, we have sent a link to reset its password."
 msgstr "如果存在与该邮箱或用户名匹配的账户，我们已发送重置密码的链接。"
 
 #. translators: 1: site name, 2: username, 3: reset URL, 4: button colour.
-#: includes/Auth/AuthController.php:1984
+#: includes/Auth/AuthController.php:1991
 #, php-format
 msgid "<p>Someone requested a password reset for your %1$s account (<strong>%2$s</strong>).</p><p>If this was you, set a new password using the button below. If it wasn't, you can ignore this email and your password will stay the same.</p><p><a href=\"%3$s\" style=\"display:inline-block;background:%4$s;color:#ffffff;text-decoration:none;padding:10px 20px;border-radius:6px;font-weight:600;\">Reset my password</a></p><p style=\"font-size:13px;color:#6b7280;\">Or paste this link into your browser:<br>%3$s</p>"
 msgstr "<p>有人请求重置您的 %1$s 账号（<strong>%2$s</strong>）的密码。</p><p>如果是您本人操作，请使用下方按钮设置新密码。如果不是，您可以忽略这封邮件，您的密码将保持不变。</p><p><a href=\"%3$s\" style=\"display:inline-block;background:%4$s;color:#ffffff;text-decoration:none;padding:10px 20px;border-radius:6px;font-weight:600;\">重置我的密码</a></p><p style=\"font-size:13px;color:#6b7280;\">或将此链接粘贴到浏览器中：<br>%3$s</p>"
 
 #. translators: %s: site name.
-#: includes/Auth/AuthController.php:1993
+#: includes/Auth/AuthController.php:2000
 #, php-format
 msgid "Reset your %s password"
 msgstr "重置您的 %s 密码"
 
 #. translators: %s: site name.
-#: includes/Auth/AuthController.php:2062
+#: includes/Auth/AuthController.php:2069
 #, php-format
 msgid "Your %s account is ready"
 msgstr "您的 %s 账户已就绪"
 
 #. translators: 1: site name, 2: email address, 3: set-password URL.
-#: includes/Auth/AuthController.php:2067
+#: includes/Auth/AuthController.php:2074
 #, php-format
 msgid "<p>Welcome. An account has been created for you on %1$s with the email address <strong>%2$s</strong>.</p><p>Choose a password to sign in for the first time.</p><p><a href=\"%3$s\">Set your password</a></p><p>If the button does not work, copy this link into your browser:<br>%3$s</p>"
 msgstr "<p>欢迎您。已在 %1$s 为您创建账户，邮箱地址为 <strong>%2$s</strong>。</p><p>请设置密码以便首次登录。</p><p><a href=\"%3$s\">设置密码</a></p><p>如果按钮无法使用，请将此链接复制到浏览器中：<br>%3$s</p>"
 
-#: includes/Auth/AuthController.php:2112
+#: includes/Auth/AuthController.php:2119
 msgid "This password-reset link has expired or is invalid. Please request a new one."
 msgstr "此密码重置链接已过期或无效，请重新申请。"
 
-#: includes/Auth/AuthController.php:2123
+#: includes/Auth/AuthController.php:2130
 msgid "Your password has been reset. You can now sign in."
 msgstr "您的密码已重置，现在可以登录。"
 
-#: includes/Auth/AuthController.php:2140 includes/Auth/AuthController.php:2184
+#: includes/Auth/AuthController.php:2147 includes/Auth/AuthController.php:2191
 msgid "Email verification is not enabled on this community."
 msgstr "本社区未启用邮箱验证。"
 
-#: includes/Auth/AuthController.php:2155
+#: includes/Auth/AuthController.php:2162
 msgid "Verification email sent."
 msgstr "验证邮件已发送。"
 
-#: includes/Auth/AuthController.php:2193
+#: includes/Auth/AuthController.php:2200
 #: includes/Auth/VerificationService.php:322
 msgid "Your email address is already verified."
 msgstr "您的邮箱地址已通过验证。"
 
-#: includes/Auth/AuthController.php:2203 includes/Core/AssetService.php:2057
+#: includes/Auth/AuthController.php:2210 includes/Core/AssetService.php:2057
 msgid "Your email address is now marked as verified."
 msgstr "您的邮箱地址现已标记为已验证。"
 
-#: includes/Auth/AuthController.php:2248
+#: includes/Auth/AuthController.php:2255
 msgid "A verification token is required."
 msgstr "需要验证令牌。"
 
-#: includes/Auth/AuthController.php:2259
+#: includes/Auth/AuthController.php:2266
 msgid "This verification link is no longer valid. Request a new one."
 msgstr "此验证链接已失效，请重新申请。"
 
-#: includes/Auth/AuthController.php:2389
+#: includes/Auth/AuthController.php:2396
 #: includes/Bridges/JetonomyBridge.php:4807
 #: includes/Hashtags/HashtagController.php:281
 #: includes/Moderation/ModerationController.php:1598
@@ -9929,7 +9958,7 @@ msgstr "此验证链接已失效，请重新申请。"
 msgid "You must be logged in."
 msgstr "您必须登录。"
 
-#: includes/Auth/AuthController.php:2406 includes/Feed/FeedController.php:1268
+#: includes/Auth/AuthController.php:2413 includes/Feed/FeedController.php:1268
 msgid "You do not have permission to do this."
 msgstr "您没有执行此操作的权限。"
 
@@ -11200,56 +11229,56 @@ msgstr "关闭后，文章只会写给成员主页和动态，空间中的文章
 msgid "WB Member Blog is not active, so there are no articles to place in Spaces. Activate it to use this setting."
 msgstr "WB Member Blog 未启用，因此没有可放入空间的文章。启用后才能使用此设置。"
 
-#: includes/Bridges/WPMediaVerseBridge.php:451
-#: includes/Bridges/WPMediaVerseBridge.php:4259
+#: includes/Bridges/WPMediaVerseBridge.php:455
+#: includes/Bridges/WPMediaVerseBridge.php:4243
 msgid "Document"
 msgstr "文档"
 
-#: includes/Bridges/WPMediaVerseBridge.php:1223
+#: includes/Bridges/WPMediaVerseBridge.php:1209
 #: includes/Feed/IntegrationActivity.php:921
 #: includes/Media/MediaRenderer.php:507
 msgid "Video"
 msgstr "视频"
 
-#: includes/Bridges/WPMediaVerseBridge.php:1224
+#: includes/Bridges/WPMediaVerseBridge.php:1210
 #: includes/Feed/IntegrationActivity.php:922
 #: includes/Media/MediaRenderer.php:330 includes/Media/MediaRenderer.php:507
 msgid "Audio"
 msgstr "音频"
 
-#: includes/Bridges/WPMediaVerseBridge.php:2273
+#: includes/Bridges/WPMediaVerseBridge.php:2257
 msgid "Connections: people you are connected with"
 msgstr "好友：与你建立联系的人"
 
-#: includes/Bridges/WPMediaVerseBridge.php:2408
+#: includes/Bridges/WPMediaVerseBridge.php:2392
 msgid "shared a video"
 msgstr "分享了一个视频"
 
-#: includes/Bridges/WPMediaVerseBridge.php:2410
+#: includes/Bridges/WPMediaVerseBridge.php:2394
 msgid "shared an audio clip"
 msgstr "分享了一段音频"
 
-#: includes/Bridges/WPMediaVerseBridge.php:2412
+#: includes/Bridges/WPMediaVerseBridge.php:2396
 msgid "shared a file"
 msgstr "分享了一个文件"
 
-#: includes/Bridges/WPMediaVerseBridge.php:2571
+#: includes/Bridges/WPMediaVerseBridge.php:2555
 #: templates/partials/media-tab.php:132 templates/partials/media-tab.php:225
 msgid "Albums"
 msgstr "相册"
 
-#: includes/Bridges/WPMediaVerseBridge.php:2702
-#: includes/Bridges/WPMediaVerseBridge.php:2724
+#: includes/Bridges/WPMediaVerseBridge.php:2686
+#: includes/Bridges/WPMediaVerseBridge.php:2708
 msgid "Your account is suspended and cannot send messages."
 msgstr "你的账号已被暂停，无法发送消息。"
 
 #. translators: %s: the reason the member picked in the media report form.
-#: includes/Bridges/WPMediaVerseBridge.php:2958
+#: includes/Bridges/WPMediaVerseBridge.php:2942
 #, php-format
 msgid "Reported on a photo or video as: %s"
 msgstr "在照片或视频中被举报，原因：%s"
 
-#: includes/Bridges/WPMediaVerseBridge.php:4304
+#: includes/Bridges/WPMediaVerseBridge.php:4288
 #: includes/Integrations/CompanionGithubUi.php:110
 #: templates/partials/media-lightbox.php:76
 #: templates/partials/media-lightbox.php:133
@@ -11257,7 +11286,7 @@ msgstr "在照片或视频中被举报，原因：%s"
 msgid "Download"
 msgstr "下载"
 
-#: includes/Bridges/WPMediaVerseBridge.php:4374
+#: includes/Bridges/WPMediaVerseBridge.php:4358
 msgid "This document isn’t available to you."
 msgstr "您无法访问此文档。"
 
@@ -11341,7 +11370,7 @@ msgid "You cannot delete this comment."
 msgstr "你无法删除此评论。"
 
 #: includes/Comments/CommentThread.php:225
-#: includes/Messages/MessagesData.php:379
+#: includes/Messages/MessagesData.php:393
 msgid "Deleted member"
 msgstr "已删除的成员"
 
@@ -11387,14 +11416,14 @@ msgstr "Jordan Lee"
 #: includes/Core/AssetService.php:1069 includes/Core/AssetService.php:2074
 #: includes/Core/AssetService.php:2292 includes/Core/AssetService.php:2576
 #: includes/Core/AssetService.php:2608 includes/Core/AssetService.php:2630
-#: includes/Core/AssetService.php:2648 includes/Core/PageRouter.php:2339
-#: templates/messages/native.php:233
+#: includes/Core/AssetService.php:2648 includes/Core/PageRouter.php:2329
+#: templates/messages/native.php:234
 #: templates/partials/space-file-single.php:118
 msgid "Something went wrong. Try again."
 msgstr "出错了,请重试。"
 
 #: includes/Core/AssetService.php:1087 includes/Core/AssetService.php:1466
-#: includes/Core/AssetService.php:2272 includes/Core/PageRouter.php:2327
+#: includes/Core/AssetService.php:2272 includes/Core/PageRouter.php:2317
 #: templates/blocks/follow-button.php:52 templates/onboarding/index.php:677
 #: templates/partials/follow-button.php:143
 #: templates/parts/hashtag-sidebar-related.php:149
@@ -11405,7 +11434,7 @@ msgstr "关注"
 
 #: includes/Core/AssetService.php:1089 includes/Core/AssetService.php:1470
 #: includes/Core/AssetService.php:1573 includes/Core/AssetService.php:2274
-#: includes/Core/PageRouter.php:2329 includes/Privacy/PrivacyTools.php:839
+#: includes/Core/PageRouter.php:2319 includes/Privacy/PrivacyTools.php:839
 #: templates/blocks/follow-button.php:48
 #: templates/partials/connection-button.php:174
 #: templates/parts/member-card.php:495 templates/parts/member-card.php:526
@@ -11430,7 +11459,7 @@ msgstr "取消关注请求"
 
 #. translators: %s: the member's public handle.
 #: includes/Core/AssetService.php:1094 includes/Core/AssetService.php:1496
-#: includes/Core/AssetService.php:2440 includes/Core/PageRouter.php:2334
+#: includes/Core/AssetService.php:2440 includes/Core/PageRouter.php:2324
 #, php-format
 msgid "Unfollowed @%s"
 msgstr "已取消关注 @%s"
@@ -11442,21 +11471,21 @@ msgstr "撤销"
 
 #. translators: %s: the member's public handle.
 #: includes/Core/AssetService.php:1097 includes/Core/AssetService.php:1475
-#: includes/Core/AssetService.php:2444 includes/Core/PageRouter.php:2338
+#: includes/Core/AssetService.php:2444 includes/Core/PageRouter.php:2328
 #, php-format
 msgid "Follow request to @%s cancelled"
 msgstr "已取消对 @%s 的关注请求"
 
 #. translators: %s: the member's public handle.
 #: includes/Core/AssetService.php:1099 includes/Core/AssetService.php:1473
-#: includes/Core/AssetService.php:2442 includes/Core/PageRouter.php:2336
+#: includes/Core/AssetService.php:2442 includes/Core/PageRouter.php:2326
 #, php-format
 msgid "Follow request sent to @%s"
 msgstr "已向 @%s 发送关注请求"
 
 #. translators: %s: the member's public handle.
 #: includes/Core/AssetService.php:1101 includes/Core/AssetService.php:1499
-#: includes/Core/AssetService.php:2438 includes/Core/PageRouter.php:2332
+#: includes/Core/AssetService.php:2438 includes/Core/PageRouter.php:2322
 #, php-format
 msgid "Now following @%s"
 msgstr "已关注 @%s"
@@ -11591,20 +11620,20 @@ msgid "Loading…"
 msgstr "加载中…"
 
 #: includes/Core/AssetService.php:1221 includes/Onboarding/SetupWizard.php:1473
-#: templates/directory/members.php:334 templates/partials/composer.php:347
+#: templates/directory/members.php:330 templates/partials/composer.php:347
 #: templates/spaces/directory.php:521 assets/js/admin/setup-wizard.js:104
 msgid "Retry"
 msgstr "重试"
 
 #: includes/Core/AssetService.php:1226
-#: includes/Notifications/NotificationMessageService.php:692
+#: includes/Notifications/NotificationMessageService.php:709
 #: templates/parts/comment.php:169 templates/parts/dm-msg-actions.php:47
 #: templates/parts/post-comment-preview.php:54
 msgid "Reply"
 msgstr "回复"
 
 #: includes/Core/AssetService.php:1227 includes/Core/AssetService.php:1484
-#: includes/Core/PageRouter.php:2348 templates/community-admin.php:1022
+#: includes/Core/PageRouter.php:2338 templates/community-admin.php:1022
 #: templates/partials/media-lightbox.php:166 templates/parts/comment.php:185
 #: templates/parts/member-card.php:255
 #: templates/parts/post-options-menu.php:180
@@ -11839,12 +11868,12 @@ msgstr "返回动态"
 msgid "Could not submit report. Try again."
 msgstr "无法提交举报，请重试。"
 
-#: includes/Core/AssetService.php:1283 includes/Media/MediaAssets.php:137
+#: includes/Core/AssetService.php:1283 includes/Media/MediaAssets.php:140
 #: templates/parts/settings-account-fields.php:119
 msgid "Saved"
 msgstr "已保存"
 
-#: includes/Core/AssetService.php:1284 includes/Media/MediaAssets.php:138
+#: includes/Core/AssetService.php:1284 includes/Media/MediaAssets.php:141
 msgid "Removed from saved"
 msgstr "已从收藏中移除"
 
@@ -11864,7 +11893,7 @@ msgstr "确定删除此动态吗？"
 msgid "Could not delete this post. Try again."
 msgstr "无法删除此动态，请重试。"
 
-#: includes/Core/AssetService.php:1289 includes/Feed/PostService.php:2491
+#: includes/Core/AssetService.php:1289 includes/Feed/PostService.php:2507
 msgid "This post cannot be edited."
 msgstr "此动态无法编辑。"
 
@@ -12047,7 +12076,7 @@ msgid "Post"
 msgstr "发布"
 
 #: includes/Core/AssetService.php:1345 includes/Core/AssetService.php:1628
-#: includes/Media/MediaAssets.php:126
+#: includes/Media/MediaAssets.php:129
 msgid "Posting…"
 msgstr "正在发布…"
 
@@ -12188,11 +12217,11 @@ msgstr "选择投票截止时间。"
 msgid "Members can vote until %1$s, site time (%2$s)."
 msgstr "成员可在 %1$s 前投票（站点时间，%2$s）。"
 
-#: includes/Core/AssetService.php:1387 includes/Feed/PostService.php:5754
+#: includes/Core/AssetService.php:1387 includes/Feed/PostService.php:5770
 msgid "Pick a poll end time in the future."
 msgstr "请选择未来的投票结束时间。"
 
-#: includes/Core/AssetService.php:1388 includes/Feed/PostService.php:5809
+#: includes/Core/AssetService.php:1388 includes/Feed/PostService.php:5825
 msgid "The poll would end before the post is published. Pick a later end time or an earlier publish time."
 msgstr "投票将在动态发布之前结束。请选择更晚的结束时间或更早的发布时间。"
 
@@ -12238,7 +12267,7 @@ msgstr "图片上传不可用（媒体引擎未启用）。"
 
 #. translators: %d: maximum number of files
 #. translators: %d: maximum number of files on one post.
-#: includes/Core/AssetService.php:1406 includes/Feed/PostService.php:1150
+#: includes/Core/AssetService.php:1406 includes/Feed/PostService.php:1161
 #, php-format
 msgid "You can attach at most %d files per post."
 msgstr "每条动态最多只能附加 %d 个文件。"
@@ -12379,7 +12408,7 @@ msgid "Decline"
 msgstr "拒绝"
 
 #: includes/Core/AssetService.php:1480
-#: includes/Notifications/NotificationMessageService.php:757
+#: includes/Notifications/NotificationMessageService.php:774
 #: templates/parts/dm-composer.php:121 templates/parts/member-card.php:232
 #: templates/parts/profile-actions-overflow.php:93
 #: templates/parts/profile-actions.php:318
@@ -12401,7 +12430,7 @@ msgid "Unmute"
 msgstr "取消静音"
 
 #: includes/Core/AssetService.php:1483 includes/Core/AssetService.php:1817
-#: includes/Core/AssetService.php:1973 includes/Core/PageRouter.php:2343
+#: includes/Core/AssetService.php:1973 includes/Core/PageRouter.php:2333
 #: templates/partials/media-lightbox.php:169
 #: templates/parts/member-card.php:246
 #: templates/parts/profile-actions-overflow.php:141
@@ -12478,12 +12507,12 @@ msgstr "无法更新静音状态，请重试。"
 
 #. translators: %s: member display name.
 #: includes/Core/AssetService.php:1529 includes/Core/AssetService.php:1815
-#: includes/Core/PageRouter.php:2314
+#: includes/Core/PageRouter.php:2304
 #, php-format
 msgid "Block %s?"
 msgstr "屏蔽 %s？"
 
-#: includes/Core/AssetService.php:1530 includes/Core/PageRouter.php:2315
+#: includes/Core/AssetService.php:1530 includes/Core/PageRouter.php:2305
 msgid "Block this member?"
 msgstr "屏蔽此成员？"
 
@@ -12505,7 +12534,7 @@ msgstr "无法加载成员，请检查网络连接后重试。"
 #. translators: %s: formatted member count (exactly 1).
 #. translators: %s: formatted member count.
 #: includes/Core/AssetService.php:1540 includes/Core/AssetService.php:1542
-#: includes/Profile/MemberDirectoryService.php:1443
+#: includes/Profile/MemberDirectoryService.php:1589
 #, php-format
 msgid "%s member in the community"
 msgid_plural "%s members in the community"
@@ -12514,7 +12543,7 @@ msgstr[0] "社区中共 %s 位成员"
 #. translators: %s: formatted number of members online (exactly 1).
 #. translators: %s: formatted number of members online.
 #: includes/Core/AssetService.php:1544 includes/Core/AssetService.php:1546
-#: includes/Profile/MemberDirectoryService.php:1436
+#: includes/Profile/MemberDirectoryService.php:1582
 #, php-format
 msgid "%s member online"
 msgid_plural "%s members online"
@@ -12524,7 +12553,7 @@ msgstr[0] "%s 位成员在线"
 #. translators: %s: formatted number of members found.
 #. translators: %s: formatted number of members matching the filters.
 #: includes/Core/AssetService.php:1548 includes/Core/AssetService.php:1550
-#: includes/Profile/MemberDirectoryService.php:1440
+#: includes/Profile/MemberDirectoryService.php:1586
 #, php-format
 msgid "%s member found"
 msgid_plural "%s members found"
@@ -12905,7 +12934,7 @@ msgid "You will also lose your moderator role here, and it is not restored if yo
 msgstr "您在此处的版主角色也会失去，重新加入后不会恢复。"
 
 #: includes/Core/AssetService.php:1691 includes/Core/AssetService.php:1789
-#: templates/messages/native.php:236
+#: templates/messages/native.php:237
 msgid "Leave"
 msgstr "退出"
 
@@ -13038,7 +13067,7 @@ msgstr "申请已发送：获批后你将收到通知。"
 msgid "Could not send. Try again."
 msgstr "发送失败，请重试。"
 
-#: includes/Core/AssetService.php:1769 templates/messages/native.php:231
+#: includes/Core/AssetService.php:1769 templates/messages/native.php:232
 #: templates/parts/dm-compose-modal.php:48
 msgid "New group"
 msgstr "新建群组"
@@ -13055,13 +13084,13 @@ msgstr "未找到成员。"
 msgid "Could not search right now. Try again."
 msgstr "暂时无法搜索，请重试。"
 
-#: includes/Core/AssetService.php:1782 includes/Messages/MessagesData.php:175
-#: templates/messages/native.php:241 templates/parts/space-members-body.php:383
+#: includes/Core/AssetService.php:1782 includes/Messages/MessagesData.php:189
+#: templates/messages/native.php:242 templates/parts/space-members-body.php:383
 msgid "Make member"
 msgstr "设为普通成员"
 
-#: includes/Core/AssetService.php:1783 includes/Messages/MessagesData.php:175
-#: templates/messages/native.php:240
+#: includes/Core/AssetService.php:1783 includes/Messages/MessagesData.php:189
+#: templates/messages/native.php:241
 msgid "Make admin"
 msgstr "设为管理员"
 
@@ -13077,25 +13106,25 @@ msgstr "出错了。"
 msgid "Could not create the group."
 msgstr "无法创建群组。"
 
-#: includes/Core/AssetService.php:1787 templates/messages/native.php:234
+#: includes/Core/AssetService.php:1787 templates/messages/native.php:235
 msgid "Leave this group?"
 msgstr "要退出此群组吗？"
 
-#: includes/Core/AssetService.php:1788 templates/messages/native.php:235
+#: includes/Core/AssetService.php:1788 templates/messages/native.php:236
 msgid "You will stop receiving messages from this conversation."
 msgstr "退出后，你将不再收到此对话的消息。"
 
-#: includes/Core/AssetService.php:1790 templates/parts/dm-message.php:171
+#: includes/Core/AssetService.php:1790 templates/parts/dm-message.php:184
 msgid "Attachment"
 msgstr "附件"
 
-#: includes/Core/AssetService.php:1791 templates/parts/dm-message.php:176
+#: includes/Core/AssetService.php:1791 templates/parts/dm-message.php:189
 msgid "This attachment is no longer available."
 msgstr "该附件已不可用。"
 
 #: includes/Core/AssetService.php:1792 includes/Media/MediaRenderer.php:314
 #: includes/Media/MediaRenderer.php:414 templates/partials/explore-card.php:545
-#: templates/parts/dm-message.php:147
+#: templates/parts/dm-message.php:160
 msgid "Play video"
 msgstr "播放视频"
 
@@ -13405,7 +13434,7 @@ msgstr "要移除此媒体吗？"
 
 #. translators: %s: comma-separated list of space album names.
 #. translators: %s: comma-separated space album titles.
-#: includes/Core/AssetService.php:1918 includes/Media/MediaAssets.php:155
+#: includes/Core/AssetService.php:1918 includes/Media/MediaAssets.php:158
 #: templates/partials/media-upload-composer.php:67
 #, php-format
 msgid "It will also be removed from these space albums: %s"
@@ -13509,8 +13538,8 @@ msgstr "取消限制"
 msgid "Restrict"
 msgstr "限制"
 
-#: includes/Core/AssetService.php:1972 templates/messages/native.php:334
-#: templates/messages/native.php:449 templates/parts/settings-relations.php:57
+#: includes/Core/AssetService.php:1972 templates/messages/native.php:335
+#: templates/messages/native.php:450 templates/parts/settings-relations.php:57
 msgid "Unblock"
 msgstr "取消屏蔽"
 
@@ -13666,7 +13695,7 @@ msgstr "已取消关注"
 msgid "Could not unfollow. Try again."
 msgstr "无法取消关注，请重试。"
 
-#: includes/Core/AssetService.php:2022 includes/Core/PageRouter.php:2369
+#: includes/Core/AssetService.php:2022 includes/Core/PageRouter.php:2359
 msgid "Add a personal message to your connection request, or send it without one."
 msgstr "可以为好友请求附上一条留言，也可以不附留言直接发送。"
 
@@ -13935,7 +13964,7 @@ msgstr "无法删除内容,请重试。"
 
 #: includes/Core/AssetService.php:2147
 #: includes/Moderation/ModerationLogService.php:333
-#: includes/Notifications/NotificationMessageService.php:807
+#: includes/Notifications/NotificationMessageService.php:834
 msgid "Report resolved"
 msgstr "举报已处理"
 
@@ -13945,7 +13974,7 @@ msgstr "无法处理举报,请重试。"
 
 #: includes/Core/AssetService.php:2149
 #: includes/Moderation/ModerationLogService.php:332
-#: includes/Notifications/NotificationMessageService.php:837
+#: includes/Notifications/NotificationMessageService.php:864
 msgid "Report escalated"
 msgstr "举报已升级"
 
@@ -14803,6 +14832,7 @@ msgid "Let members install the community as an app on their phone or computer. W
 msgstr "允许成员将社区安装为手机或电脑上的应用。无网络连接时会显示离线提示。"
 
 #: includes/Core/FeatureRegistry.php:525
+#: includes/Notifications/NotificationPrefCatalogue.php:310
 msgid "Scheduled posts"
 msgstr "定时动态"
 
@@ -15339,133 +15369,133 @@ msgstr "%s · 个人资料"
 msgid "Page not found"
 msgstr "页面未找到"
 
-#: includes/Core/PageRouter.php:2306
+#: includes/Core/PageRouter.php:2296
 msgid "Show more"
 msgstr "显示更多"
 
-#: includes/Core/PageRouter.php:2307
+#: includes/Core/PageRouter.php:2297
 msgid "Show less"
 msgstr "收起"
 
-#: includes/Core/PageRouter.php:2316
+#: includes/Core/PageRouter.php:2306
 msgid "Blocking this person will:"
 msgstr "屏蔽此人将会:"
 
-#: includes/Core/PageRouter.php:2317
+#: includes/Core/PageRouter.php:2307
 msgid "Hide their posts, comments, reactions and profile from you, and yours from them."
 msgstr "对您隐藏对方的动态、评论、回应和个人资料，也对对方隐藏您的。"
 
-#: includes/Core/PageRouter.php:2318
+#: includes/Core/PageRouter.php:2308
 msgid "Stop them following, messaging, inviting or notifying you."
 msgstr "阻止对方关注、发消息、邀请或通知您。"
 
-#: includes/Core/PageRouter.php:2319
+#: includes/Core/PageRouter.php:2309
 msgid "Remove any connection or follow between you."
 msgstr "移除你们之间的任何好友或关注关系。"
 
-#: includes/Core/PageRouter.php:2320
+#: includes/Core/PageRouter.php:2310
 msgid "You can unblock from your settings at any time."
 msgstr "你可以随时在设置中取消屏蔽。"
 
 #. translators: %s: the member's display name
-#: includes/Core/PageRouter.php:2323
+#: includes/Core/PageRouter.php:2313
 #, php-format
 msgid "Remove your connection with %s?"
 msgstr "要移除与 %s 的好友关系吗？"
 
-#: includes/Core/PageRouter.php:2324
+#: includes/Core/PageRouter.php:2314
 msgid "Remove this connection?"
 msgstr "要移除此好友关系吗？"
 
-#: includes/Core/PageRouter.php:2325
+#: includes/Core/PageRouter.php:2315
 msgid "To connect again you will need to send a new request and wait for them to accept."
 msgstr "若要再次建立好友关系，需要重新发送请求并等待对方接受。"
 
-#: includes/Core/PageRouter.php:2326
+#: includes/Core/PageRouter.php:2316
 msgid "Remove connection"
 msgstr "移除好友"
 
-#: includes/Core/PageRouter.php:2340
+#: includes/Core/PageRouter.php:2330
 msgid "That is not possible any more. Reload the page to see the latest."
 msgstr "此操作已无法执行。请重新加载页面查看最新内容。"
 
 #. translators: %d: page number of a document preview.
-#: includes/Core/PageRouter.php:2342
+#: includes/Core/PageRouter.php:2332
 #, php-format
 msgid "Page %d"
 msgstr "第 %d 页"
 
-#: includes/Core/PageRouter.php:2349
+#: includes/Core/PageRouter.php:2339
 msgid "Reports are reviewed by moderators. The person you report is not notified."
 msgstr "举报将由版主审核。被举报人不会收到通知。"
 
-#: includes/Core/PageRouter.php:2350
+#: includes/Core/PageRouter.php:2340
 msgid "Submit report"
 msgstr "提交举报"
 
-#: includes/Core/PageRouter.php:2352
+#: includes/Core/PageRouter.php:2342
 msgid "Additional details (optional)"
 msgstr "补充详情（可选）"
 
-#: includes/Core/PageRouter.php:2353
+#: includes/Core/PageRouter.php:2343
 msgid "Tell us more about what you saw…"
 msgstr "请告诉我们更多你所看到的情况……"
 
-#: includes/Core/PageRouter.php:2361
+#: includes/Core/PageRouter.php:2351
 #: includes/Moderation/ModerationService.php:126
 #: includes/Moderation/ModerationService.php:209
 #: assets/js/media/lightbox.js:761
 msgid "Spam"
 msgstr "垃圾信息"
 
-#: includes/Core/PageRouter.php:2362
+#: includes/Core/PageRouter.php:2352
 #: includes/Moderation/ModerationService.php:127
 #: assets/js/media/lightbox.js:762
 msgid "Harassment or hate speech"
 msgstr "骚扰或仇恨言论"
 
-#: includes/Core/PageRouter.php:2363
+#: includes/Core/PageRouter.php:2353
 #: includes/Moderation/ModerationService.php:128
 #: includes/Moderation/ModerationService.php:211
 #: assets/js/media/lightbox.js:766
 msgid "Misinformation"
 msgstr "虚假信息"
 
-#: includes/Core/PageRouter.php:2364
+#: includes/Core/PageRouter.php:2354
 #: includes/Moderation/ModerationService.php:129
 msgid "Inappropriate content"
 msgstr "不当内容"
 
-#: includes/Core/PageRouter.php:2365
+#: includes/Core/PageRouter.php:2355
 #: includes/Moderation/ModerationService.php:131
 #: includes/Moderation/ModerationService.php:214
 #: includes/Moderation/ModerationService.php:2443
 msgid "Impersonation"
 msgstr "冒充他人"
 
-#: includes/Core/PageRouter.php:2366
+#: includes/Core/PageRouter.php:2356
 #: includes/Moderation/ModerationService.php:132
 #: assets/js/media/lightbox.js:767
 msgid "Something else"
 msgstr "其他"
 
-#: includes/Core/PageRouter.php:2368
+#: includes/Core/PageRouter.php:2358
 msgid "Add a note"
 msgstr "添加备注"
 
-#: includes/Core/PageRouter.php:2370
+#: includes/Core/PageRouter.php:2360
 msgid "Send request"
 msgstr "发送请求"
 
-#: includes/Core/PageRouter.php:2371
+#: includes/Core/PageRouter.php:2361
 msgid "For example: We met at the design meetup: I’d love to stay connected."
 msgstr "例如：我们在设计交流会上认识，希望保持联系。"
 
-#: includes/Core/PageRouter.php:2373
+#: includes/Core/PageRouter.php:2363
 msgid "Could not update. Try again."
 msgstr "无法更新，请重试。"
 
-#: includes/Core/PageRouter.php:4317 includes/Privacy/PrivacyTools.php:1277
+#: includes/Core/PageRouter.php:4307 includes/Privacy/PrivacyTools.php:1277
 #: templates/parts/settings-privacy-fields.php:179
 #: templates/parts/space-settings-panel-privacy.php:63
 #: templates/spaces/settings.php:618
@@ -15504,37 +15534,37 @@ msgstr "Logo 超过 2 MB 限制。"
 msgid "Logo file type not allowed."
 msgstr "不允许该 Logo 文件类型。"
 
-#: includes/Core/PresetActivation.php:299
+#: includes/Core/PresetActivation.php:304
 msgid "BuddyNext is now authorised to download plugin updates."
 msgstr "BuddyNext 现已获得下载插件更新的授权。"
 
 #. translators: %s: human-readable time difference, e.g. "2 hours".
-#: includes/Core/PresetActivation.php:323
+#: includes/Core/PresetActivation.php:327
 #, php-format
 msgid "last tried %s ago"
 msgstr "上次尝试于 %s 前"
 
-#: includes/Core/PresetActivation.php:326
+#: includes/Core/PresetActivation.php:330
 msgid "the retry just failed"
 msgstr "刚刚的重试失败了"
 
 #. translators: 1: the store's reason, e.g. "expired". 2: "last tried X ago".
-#: includes/Core/PresetActivation.php:336
+#: includes/Core/PresetActivation.php:340
 #, php-format
 msgid "wbcomdesigns.com did not authorise plugin updates for BuddyNext on this site (reason: %1$s, %2$s). Updates will not download until this is resolved. Updating BuddyNext to the latest version usually fixes it; if it does not, contact Wbcom Designs support."
 msgstr "wbcomdesigns.com 未授权本站点的 BuddyNext 插件更新（原因：%1$s，%2$s）。在解决此问题之前，更新将无法下载。通常将 BuddyNext 更新到最新版本即可解决；如果问题仍然存在，请联系 Wbcom Designs 支持。"
 
 #. translators: %s: "last tried X ago".
-#: includes/Core/PresetActivation.php:342
+#: includes/Core/PresetActivation.php:346
 #, php-format
 msgid "BuddyNext could not reach wbcomdesigns.com to authorise plugin updates (%s). Updates will not download until this succeeds. If this host blocks outgoing connections, allow requests to wbcomdesigns.com, then retry."
 msgstr "BuddyNext 无法好友 wbcomdesigns.com 以获取插件更新授权（%s）。在授权成功之前，更新将无法下载。如果该主机屏蔽了对外好友，请允许访问 wbcomdesigns.com，然后重试。"
 
-#: includes/Core/PresetActivation.php:350
+#: includes/Core/PresetActivation.php:358
 msgid "Retry activation now"
 msgstr "立即重试激活"
 
-#: includes/Core/PresetActivation.php:371
+#: includes/Core/PresetActivation.php:417
 msgid "You are not allowed to do this."
 msgstr "你没有执行此操作的权限。"
 
@@ -15562,7 +15592,7 @@ msgid "%s is a private space."
 msgstr "%s 是私密空间。"
 
 #. translators: 1: member display name, 2: community name.
-#: includes/Core/SurfaceMeta.php:256
+#: includes/Core/SurfaceMeta.php:258
 #, php-format
 msgid "%1$s on %2$s."
 msgstr "%1$s 在 %2$s 中。"
@@ -15904,164 +15934,164 @@ msgstr "链接预览已关闭。"
 msgid "A valid URL is required."
 msgstr "需要有效的 URL。"
 
-#: includes/Feed/PostController.php:494 includes/Feed/PostService.php:2082
-#: includes/Feed/PostService.php:2096 includes/Feed/PostService.php:2120
-#: includes/Feed/PostService.php:2170 includes/Feed/PostService.php:2211
-#: includes/Feed/PostService.php:2481 includes/Feed/PostService.php:2692
-#: includes/Feed/PostService.php:4478 includes/Feed/PostService.php:4617
-#: includes/Feed/PostService.php:5572 includes/Feed/ShareService.php:75
+#: includes/Feed/PostController.php:494 includes/Feed/PostService.php:2098
+#: includes/Feed/PostService.php:2112 includes/Feed/PostService.php:2136
+#: includes/Feed/PostService.php:2186 includes/Feed/PostService.php:2227
+#: includes/Feed/PostService.php:2497 includes/Feed/PostService.php:2708
+#: includes/Feed/PostService.php:4494 includes/Feed/PostService.php:4633
+#: includes/Feed/PostService.php:5588 includes/Feed/ShareService.php:75
 #: includes/Moderation/ModerationController.php:1461
 #: includes/Moderation/ModerationController.php:2095
 #: includes/REST/BaseRestController.php:453
 msgid "Post not found."
 msgstr "未找到文章。"
 
-#: includes/Feed/PostService.php:263
+#: includes/Feed/PostService.php:274
 msgid "This kind of post is published by its own plugin and cannot be created here."
 msgstr "此类动态由其专属插件发布，无法在此处创建。"
 
-#: includes/Feed/PostService.php:276
+#: includes/Feed/PostService.php:287
 msgid "That document could not be attached."
 msgstr "无法附加该文档。"
 
 #. translators: %s: comma-separated list of accepted privacy values
-#: includes/Feed/PostService.php:389
+#: includes/Feed/PostService.php:400
 #, php-format
 msgid "Unknown audience. Use one of: %s."
 msgstr "未知的受众。请使用以下之一：%s。"
 
 #. translators: %s: submitted post type
-#: includes/Feed/PostService.php:418
+#: includes/Feed/PostService.php:429
 #, php-format
 msgid "Invalid post type: %s."
 msgstr "无效的动态类型:%s。"
 
-#: includes/Feed/PostService.php:461 includes/Feed/PostService.php:2735
+#: includes/Feed/PostService.php:472 includes/Feed/PostService.php:2751
 msgid "Add something to your post before sharing it."
 msgstr "分享前请先为动态添加内容。"
 
-#: includes/Feed/PostService.php:504
+#: includes/Feed/PostService.php:515
 msgid "Please verify your email address before posting. Check your inbox for the verification link, or request a new one from your account."
 msgstr "发布动态前请先验证您的电子邮箱。请查看收件箱中的验证链接,或在您的账户中重新请求发送。"
 
-#: includes/Feed/PostService.php:510
+#: includes/Feed/PostService.php:521
 msgid "Polls are disabled on this community."
 msgstr "本社区已关闭投票功能。"
 
-#: includes/Feed/PostService.php:523
+#: includes/Feed/PostService.php:534
 msgid "A poll requires at least two options."
 msgstr "投票至少需要两个选项。"
 
-#: includes/Feed/PostService.php:530
+#: includes/Feed/PostService.php:541
 msgid "Polls may have at most 5 options."
 msgstr "投票最多只能有 5 个选项。"
 
-#: includes/Feed/PostService.php:560
+#: includes/Feed/PostService.php:571
 msgid "Announcements are turned off for this community."
 msgstr "本社区已关闭公告功能。"
 
-#: includes/Feed/PostService.php:583
+#: includes/Feed/PostService.php:594
 msgid "You do not have permission to create this announcement."
 msgstr "您没有权限创建此公告。"
 
-#: includes/Feed/PostService.php:594
+#: includes/Feed/PostService.php:605
 msgid "This space is archived and no longer accepts new posts."
 msgstr "该空间已归档,不再接受新动态。"
 
-#: includes/Feed/PostService.php:603
+#: includes/Feed/PostService.php:614
 msgid "Your account is suspended and cannot create posts."
 msgstr "您的账户已被暂停,无法发布动态。"
 
-#: includes/Feed/PostService.php:782
+#: includes/Feed/PostService.php:793
 msgid "Only a site admin or a space owner or moderator can make a post members-only."
 msgstr "只有网站管理员、空间所有者或版主可以将动态设为仅限成员查看。"
 
-#: includes/Feed/PostService.php:838
+#: includes/Feed/PostService.php:849
 msgid "Your post could not be saved. Try again."
 msgstr "无法保存您的动态,请重试。"
 
-#: includes/Feed/PostService.php:1177
+#: includes/Feed/PostService.php:1188
 msgid "One or more attachments could not be found."
 msgstr "找不到一个或多个附件。"
 
-#: includes/Feed/PostService.php:1185
+#: includes/Feed/PostService.php:1196
 msgid "You can only attach media you uploaded."
 msgstr "您只能附加自己上传的媒体文件。"
 
-#: includes/Feed/PostService.php:1931
+#: includes/Feed/PostService.php:1947
 msgid "Log in to view"
 msgstr "登录后查看"
 
-#: includes/Feed/PostService.php:2141 includes/Feed/PostService.php:2158
-#: includes/Feed/PostService.php:2179
+#: includes/Feed/PostService.php:2157 includes/Feed/PostService.php:2174
+#: includes/Feed/PostService.php:2195
 msgid "You do not have permission to view this post."
 msgstr "您没有权限查看该动态。"
 
-#: includes/Feed/PostService.php:2449
+#: includes/Feed/PostService.php:2465
 msgid "Your account is suspended and cannot edit posts."
 msgstr "您的账户已被暂停,无法编辑动态。"
 
-#: includes/Feed/PostService.php:2508
+#: includes/Feed/PostService.php:2524
 msgid "The time window for editing this post has passed."
 msgstr "此动态的编辑时限已过。"
 
-#: includes/Feed/PostService.php:2641
+#: includes/Feed/PostService.php:2657
 msgid "Only a scheduled post can be rescheduled."
 msgstr "只有定时发布的动态才能重新安排时间。"
 
-#: includes/Feed/PostService.php:2652 includes/Feed/PostService.php:5779
+#: includes/Feed/PostService.php:2668 includes/Feed/PostService.php:5795
 msgid "That is not a valid date and time."
 msgstr "日期和时间无效。"
 
-#: includes/Feed/PostService.php:2777
+#: includes/Feed/PostService.php:2793
 msgid "Only a site admin or a space owner or moderator can change members-only on a post."
 msgstr "只有网站管理员、空间所有者或版主可以更改动态的仅限成员查看设置。"
 
-#: includes/Feed/PostService.php:2944
+#: includes/Feed/PostService.php:2960
 msgid "The post could not be deleted. Try again."
 msgstr "无法删除该动态,请重试。"
 
-#: includes/Feed/PostService.php:4487
+#: includes/Feed/PostService.php:4503
 msgid "Posts in a space cannot be pinned. Use an announcement to feature a post."
 msgstr "空间中的动态无法置顶。如需突出显示动态,请使用公告。"
 
-#: includes/Feed/PostService.php:4497 includes/Feed/PostService.php:4624
-#: includes/Feed/PostService.php:5581
+#: includes/Feed/PostService.php:4513 includes/Feed/PostService.php:4640
+#: includes/Feed/PostService.php:5597
 msgid "You are not the owner of this post."
 msgstr "您不是此文章的所有者。"
 
-#: includes/Feed/PostService.php:4503
+#: includes/Feed/PostService.php:4519
 msgid "Only a published post can be pinned."
 msgstr "只能置顶已发布的动态。"
 
 #. translators: %d: the maximum number of pinned posts allowed in this scope.
-#: includes/Feed/PostService.php:4550
+#: includes/Feed/PostService.php:4566
 #, php-format
 msgid "You have reached the maximum of %d pinned post."
 msgid_plural "You have reached the maximum of %d pinned posts."
 msgstr[0] "您已达到 %d 条置顶动态的上限。"
 
-#: includes/Feed/PostService.php:5666
+#: includes/Feed/PostService.php:5682
 msgid "You do not have permission to moderate this post."
 msgstr "您没有权限管理此动态。"
 
-#: includes/Feed/PostService.php:5746
+#: includes/Feed/PostService.php:5762
 msgid "That poll end time is not a valid date and time."
 msgstr "该投票结束时间不是有效的日期和时间。"
 
-#: includes/Feed/PostService.php:5782
+#: includes/Feed/PostService.php:5798
 msgid "Choose a publish time in the future."
 msgstr "请选择未来的发布时间。"
 
-#: includes/Feed/PostService.php:5788
+#: includes/Feed/PostService.php:5804
 msgid "The announcement must end after it is published."
 msgstr "公告必须在发布之后结束。"
 
-#: includes/Feed/PostService.php:6568
+#: includes/Feed/PostService.php:6584
 msgid "The link redirected somewhere we will not follow."
 msgstr "该链接跳转至我们无法访问的地址。"
 
-#: includes/Feed/PostService.php:6575
+#: includes/Feed/PostService.php:6591
 msgid "The link redirected too many times."
 msgstr "该链接跳转次数过多。"
 
@@ -16078,19 +16108,19 @@ msgstr "您已分享过此动态。"
 msgid "Posting from your network is not allowed."
 msgstr "不允许从您的网络发布内容。"
 
-#: includes/Feed/SinglePostMeta.php:65 includes/Feed/SinglePostMeta.php:104
+#: includes/Feed/SinglePostMeta.php:65 includes/Feed/SinglePostMeta.php:105
 #: templates/feed/single-post.php:101 templates/partials/explore-card.php:220
 msgid "Community member"
 msgstr "社区成员"
 
 #. translators: %s: post author display name
-#: includes/Feed/SinglePostMeta.php:109
+#: includes/Feed/SinglePostMeta.php:110
 #, php-format
 msgid "Post by %s"
 msgstr "%s 发布的动态"
 
 #. translators: 1: author display name, 2: post excerpt
-#: includes/Feed/SinglePostMeta.php:114
+#: includes/Feed/SinglePostMeta.php:115
 #, php-format
 msgid "%1$s: \"%2$s\""
 msgstr "%1$s:“%2$s”"
@@ -16387,93 +16417,93 @@ msgstr "图片参数无效。"
 msgid "Could not create the image directory."
 msgstr "无法创建图片目录。"
 
-#: includes/Media/MediaAssets.php:115
+#: includes/Media/MediaAssets.php:118
 msgid "Connections Only"
 msgstr "仅好友"
 
-#: includes/Media/MediaAssets.php:118
+#: includes/Media/MediaAssets.php:121
 msgid "view"
 msgstr "查看"
 
-#: includes/Media/MediaAssets.php:119
+#: includes/Media/MediaAssets.php:122
 msgid "views"
 msgstr "次查看"
 
-#: includes/Media/MediaAssets.php:120 templates/partials/media-lightbox.php:117
+#: includes/Media/MediaAssets.php:123 templates/partials/media-lightbox.php:117
 msgid "Favorite"
 msgstr "收藏"
 
-#: includes/Media/MediaAssets.php:121
+#: includes/Media/MediaAssets.php:124
 msgid "Favorited"
 msgstr "已收藏"
 
-#: includes/Media/MediaAssets.php:123
+#: includes/Media/MediaAssets.php:126
 msgid "No comments yet."
 msgstr "还没有评论。"
 
-#: includes/Media/MediaAssets.php:124
+#: includes/Media/MediaAssets.php:127
 msgid "View all comments on the post"
 msgstr "查看动态的所有评论"
 
-#: includes/Media/MediaAssets.php:125
+#: includes/Media/MediaAssets.php:128
 msgid "Log in to react and comment."
 msgstr "登录后即可互动和评论。"
 
-#: includes/Media/MediaAssets.php:129
+#: includes/Media/MediaAssets.php:132
 msgid "Copy this link: "
 msgstr "复制此链接:"
 
-#: includes/Media/MediaAssets.php:140
+#: includes/Media/MediaAssets.php:143
 msgid "Changes saved"
 msgstr "更改已保存"
 
-#: includes/Media/MediaAssets.php:141
+#: includes/Media/MediaAssets.php:144
 msgid "Could not save your changes. Try again."
 msgstr "无法保存您的更改。请重试。"
 
-#: includes/Media/MediaAssets.php:142
+#: includes/Media/MediaAssets.php:145
 msgid "The site owner sets who can see media."
 msgstr "由站点所有者设置谁可以查看媒体。"
 
-#: includes/Media/MediaAssets.php:143
+#: includes/Media/MediaAssets.php:146
 msgid "Keep the current setting"
 msgstr "保持当前设置"
 
-#: includes/Media/MediaAssets.php:145
+#: includes/Media/MediaAssets.php:148
 msgid "Remove this from the space?"
 msgstr "从空间中移除此内容?"
 
-#: includes/Media/MediaAssets.php:146
+#: includes/Media/MediaAssets.php:149
 msgid "The member keeps their own copy."
 msgstr "成员仍会保留自己的副本。"
 
-#: includes/Media/MediaAssets.php:148
+#: includes/Media/MediaAssets.php:151
 msgid "Removed from the space"
 msgstr "已从空间中移除"
 
-#: includes/Media/MediaAssets.php:149
+#: includes/Media/MediaAssets.php:152
 msgid "Could not remove it from the space. Try again."
 msgstr "无法从空间中移除,请重试。"
 
-#: includes/Media/MediaAssets.php:151
+#: includes/Media/MediaAssets.php:154
 msgid "Delete this media?"
 msgstr "删除此媒体？"
 
-#: includes/Media/MediaAssets.php:152
+#: includes/Media/MediaAssets.php:155
 #: templates/partials/media-upload-composer.php:64
 msgid "It moves to the trash and no longer shows on this site. A site administrator can restore it."
 msgstr "它会移至回收站，不再显示在此站点上。站点管理员可以将其恢复。"
 
-#: includes/Media/MediaAssets.php:153
+#: includes/Media/MediaAssets.php:156
 #: templates/partials/media-upload-composer.php:65
 msgid "A post with no other media is hidden too, and comes back with its text and comments if this is restored."
 msgstr "没有其他媒体的动态也会被隐藏，恢复后会连同其文字和评论一并恢复。"
 
-#: includes/Media/MediaAssets.php:157
+#: includes/Media/MediaAssets.php:160
 msgid "Media deleted"
 msgstr "媒体已删除"
 
-#: includes/Media/MediaAssets.php:158
+#: includes/Media/MediaAssets.php:161
 msgid "Could not delete this media. Try again."
 msgstr "无法删除此媒体。请重试。"
 
@@ -16550,7 +16580,7 @@ msgstr "您的账户无法在此网站上传媒体。"
 msgid "You can only manage your own albums."
 msgstr "您只能管理自己的相册。"
 
-#: includes/Media/MediaRenderer.php:365 templates/parts/dm-message.php:157
+#: includes/Media/MediaRenderer.php:365 templates/parts/dm-message.php:170
 msgid "View image"
 msgstr "查看图片"
 
@@ -16635,12 +16665,12 @@ msgid "Member type name is required."
 msgstr "成员类型名称为必填项。"
 
 #. translators: 1: comma-separated member names, 2: count of remaining members.
-#: includes/Messages/MessagesData.php:147
+#: includes/Messages/MessagesData.php:161
 #, php-format
 msgid "%1$s +%2$d"
 msgstr "%1$s 等 +%2$d"
 
-#: includes/Messages/MessagesData.php:615
+#: includes/Messages/MessagesData.php:627
 msgid "Conversation"
 msgstr "会话"
 
@@ -17292,9 +17322,9 @@ msgid "© %1$s %2$s. All rights reserved."
 msgstr "© %1$s %2$s 版权所有。"
 
 #: includes/Notifications/EmailSender.php:981
-#: includes/Notifications/NotificationMessageService.php:1190
-#: includes/Notifications/NotificationMessageService.php:1208
-#: includes/Notifications/NotificationMessageService.php:1317
+#: includes/Notifications/NotificationMessageService.php:1222
+#: includes/Notifications/NotificationMessageService.php:1240
+#: includes/Notifications/NotificationMessageService.php:1349
 msgid "a space"
 msgstr "一个空间"
 
@@ -17359,13 +17389,13 @@ msgid "Could not save space notification preference."
 msgstr "无法保存空间通知偏好设置。"
 
 #. translators: 1: author name, 2: space name, 3: excerpt of the announcement.
-#: includes/Notifications/NotificationListener.php:1828
+#: includes/Notifications/NotificationListener.php:1850
 #, php-format
 msgid "%1$s posted an announcement in %2$s: \"%3$s\""
 msgstr "%1$s 在 %2$s 中发布了公告：“%3$s”"
 
 #. translators: 1: author name, 2: space name, 3: excerpt of the post.
-#: includes/Notifications/NotificationListener.php:1830
+#: includes/Notifications/NotificationListener.php:1852
 #, php-format
 msgid "%1$s posted in %2$s: \"%3$s\""
 msgstr "%1$s 在 %2$s 中发布了动态：“%3$s”"
@@ -17535,290 +17565,314 @@ msgstr[0] "您被邀请加入 %d 个新空间。"
 msgid "%s sent you a message."
 msgstr "%s 给您发送了一条消息。"
 
-#: includes/Notifications/NotificationMessageService.php:383
-#: includes/Notifications/NotificationPrefCatalogue.php:304
+#. translators: %s: actor display name.
+#: includes/Notifications/NotificationMessageService.php:385
+#, php-format
+msgid "%s added you to a group chat."
+msgstr "%s 已将你加入群聊。"
+
+#: includes/Notifications/NotificationMessageService.php:391
+msgid "Your scheduled post could not be published. It is back in your drafts."
+msgstr "你的定时动态未能发布，已退回草稿。"
+
+#. translators: %s: display name of the admin who cancelled the post.
+#: includes/Notifications/NotificationMessageService.php:395
+#, php-format
+msgid "%s cancelled your scheduled post. It is back in your drafts."
+msgstr "%s 取消了你的定时动态，已退回草稿。"
+
+#: includes/Notifications/NotificationMessageService.php:400
+#: includes/Notifications/NotificationPrefCatalogue.php:321
 msgid "A moderator issued a warning about your activity."
 msgstr "版主对您的动态发出了警告。"
 
-#: includes/Notifications/NotificationMessageService.php:386
+#: includes/Notifications/NotificationMessageService.php:403
 msgid "You are close to an account strike. Please review the community guidelines."
 msgstr "您的账号即将受到处罚。请查阅社区准则。"
 
 #. translators: 1: the member's current active strike count, 2: strikes at which the account is suspended.
-#: includes/Notifications/NotificationMessageService.php:394
+#: includes/Notifications/NotificationMessageService.php:411
 #, php-format
 msgid "Your account received a strike (%1$d of %2$d). At %2$d strikes your account is suspended: please review the community guidelines."
 msgstr "您的账号已受到一次处罚(第 %1$d 次,共 %2$d 次)。累计达到 %2$d 次处罚时,账号将被暂停。请查阅社区准则。"
 
-#: includes/Notifications/NotificationMessageService.php:399
+#: includes/Notifications/NotificationMessageService.php:416
 msgid "Your account received a strike for a community guideline breach."
 msgstr "您因违反社区准则而被记录一次违规警告。"
 
-#: includes/Notifications/NotificationMessageService.php:402
-#: includes/Notifications/NotificationPrefCatalogue.php:328
+#: includes/Notifications/NotificationMessageService.php:419
+#: includes/Notifications/NotificationPrefCatalogue.php:345
 msgid "Your account has been suspended."
 msgstr "您的账号已被暂停。"
 
-#: includes/Notifications/NotificationMessageService.php:405
+#: includes/Notifications/NotificationMessageService.php:422
 msgid "Your account has been reinstated."
 msgstr "您的账号已恢复正常。"
 
-#: includes/Notifications/NotificationMessageService.php:408
+#: includes/Notifications/NotificationMessageService.php:425
 msgid "Your account is under review. Some actions may be limited."
 msgstr "您的账号正在审核中，部分操作可能受到限制。"
 
-#: includes/Notifications/NotificationMessageService.php:411
+#: includes/Notifications/NotificationMessageService.php:428
 msgid "Your appeal was received and is under review."
 msgstr "我们已收到您的申诉，正在审核中。"
 
 #. translators: %s: appeal decision text.
-#: includes/Notifications/NotificationMessageService.php:418
+#: includes/Notifications/NotificationMessageService.php:435
 #, php-format
 msgid "Your appeal was reviewed: %s."
 msgstr "您的申诉已审核：%s。"
 
-#: includes/Notifications/NotificationMessageService.php:422
+#: includes/Notifications/NotificationMessageService.php:439
 msgid "Your appeal was reviewed."
 msgstr "您的申诉已审核。"
 
-#: includes/Notifications/NotificationMessageService.php:425
+#: includes/Notifications/NotificationMessageService.php:442
 msgid "Your report was reviewed. Thank you for keeping the community safe."
 msgstr "您的举报已处理。感谢您为维护社区安全所做的努力。"
 
-#: includes/Notifications/NotificationMessageService.php:428
+#: includes/Notifications/NotificationMessageService.php:445
 msgid "New content was reported and is awaiting review."
 msgstr "有新内容被举报，等待审核。"
 
-#: includes/Notifications/NotificationMessageService.php:431
+#: includes/Notifications/NotificationMessageService.php:448
 msgid "A report was escalated for senior review."
 msgstr "一条举报已提交高级审核。"
 
-#: includes/Notifications/NotificationMessageService.php:434
-#: includes/Notifications/NotificationPrefCatalogue.php:401
+#: includes/Notifications/NotificationMessageService.php:451
+#: includes/Notifications/NotificationPrefCatalogue.php:418
 msgid "Your post was approved and is now live."
 msgstr "您的动态已通过审核并已发布。"
 
 #. translators: %s: moderator's reason for rejecting the post.
-#: includes/Notifications/NotificationMessageService.php:441
+#: includes/Notifications/NotificationMessageService.php:458
 #, php-format
 msgid "Your post was not approved: %s"
 msgstr "您的动态未通过审核：%s"
 
-#: includes/Notifications/NotificationMessageService.php:445
+#: includes/Notifications/NotificationMessageService.php:462
 msgid "Your post was not approved by the moderators."
 msgstr "您的动态未通过版主审核。"
 
-#: includes/Notifications/NotificationMessageService.php:454
+#: includes/Notifications/NotificationMessageService.php:471
 msgid "Your comment was removed by a moderator."
 msgstr "您的评论已被版主删除。"
 
-#: includes/Notifications/NotificationMessageService.php:456
+#: includes/Notifications/NotificationMessageService.php:473
 msgid "Your message was removed by a moderator."
 msgstr "您的消息已被版主删除。"
 
-#: includes/Notifications/NotificationMessageService.php:458
+#: includes/Notifications/NotificationMessageService.php:475
 msgid "Your post was removed by a moderator."
 msgstr "您的动态已被版主删除。"
 
-#: includes/Notifications/NotificationMessageService.php:460
+#: includes/Notifications/NotificationMessageService.php:477
 msgid "Your discussion was removed by a moderator."
 msgstr "您的讨论已被版主移除。"
 
-#: includes/Notifications/NotificationMessageService.php:462
+#: includes/Notifications/NotificationMessageService.php:479
 msgid "Your reply in a discussion was removed by a moderator."
 msgstr "您在讨论中的回复已被版主移除。"
 
-#: includes/Notifications/NotificationMessageService.php:464
-#: includes/Notifications/NotificationPrefCatalogue.php:417
+#: includes/Notifications/NotificationMessageService.php:481
+#: includes/Notifications/NotificationPrefCatalogue.php:434
 msgid "Something you posted was removed by a moderator."
 msgstr "您发布的一条内容已被版主删除。"
 
-#: includes/Notifications/NotificationMessageService.php:468
+#: includes/Notifications/NotificationMessageService.php:485
 msgid "Finish setting up your profile to get the most out of the community."
 msgstr "完善您的个人资料，充分体验社区的各项功能。"
 
-#: includes/Notifications/NotificationMessageService.php:471
+#: includes/Notifications/NotificationMessageService.php:488
 msgid "Your daily digest is ready."
 msgstr "您的每日摘要已准备好。"
 
-#: includes/Notifications/NotificationMessageService.php:474
+#: includes/Notifications/NotificationMessageService.php:491
 msgid "Your weekly digest is ready."
 msgstr "您的每周摘要已准备好。"
 
 #. translators: %s: actor display name.
-#: includes/Notifications/NotificationMessageService.php:479
+#: includes/Notifications/NotificationMessageService.php:496
 #, php-format
 msgid "%s commented on your media."
 msgstr "%s 评论了您的媒体内容。"
 
 #. translators: %s: actor display name.
-#: includes/Notifications/NotificationMessageService.php:486
+#: includes/Notifications/NotificationMessageService.php:503
 #, php-format
 msgid "%s favourited your media."
 msgstr "%s 收藏了您的媒体内容。"
 
-#: includes/Notifications/NotificationMessageService.php:491
+#: includes/Notifications/NotificationMessageService.php:508
 msgid "Test notification."
 msgstr "测试通知。"
 
 #. translators: %s: notification type slug — shown only when WP_DEBUG is on.
-#: includes/Notifications/NotificationMessageService.php:525
+#: includes/Notifications/NotificationMessageService.php:542
 #, php-format
 msgid "Notification (%s)"
 msgstr "通知（%s）"
 
-#: includes/Notifications/NotificationMessageService.php:529
+#: includes/Notifications/NotificationMessageService.php:546
 msgid "You have a new notification."
 msgstr "您有一条新通知。"
 
 #. translators: 1: actor display name, 2: number of other actors.
-#: includes/Notifications/NotificationMessageService.php:549
+#: includes/Notifications/NotificationMessageService.php:566
 #, php-format
 msgid "%1$s and %2$d other started following you."
 msgid_plural "%1$s and %2$d others started following you."
 msgstr[0] "%1$s 和另外 %2$d 人开始关注您。"
 
 #. translators: 1: actor display name, 2: number of other actors.
-#: includes/Notifications/NotificationMessageService.php:557
+#: includes/Notifications/NotificationMessageService.php:574
 #, php-format
 msgid "%1$s and %2$d other reacted to your post."
 msgid_plural "%1$s and %2$d others reacted to your post."
 msgstr[0] "%1$s 和另外 %2$d 人对您的动态表达了表情回应。"
 
 #. translators: 1: actor display name, 2: number of other actors.
-#: includes/Notifications/NotificationMessageService.php:565
+#: includes/Notifications/NotificationMessageService.php:582
 #, php-format
 msgid "%1$s and %2$d other reacted to your comment."
 msgid_plural "%1$s and %2$d others reacted to your comment."
 msgstr[0] "%1$s 和另外 %2$d 人对您的评论表达了表情回应。"
 
 #. translators: 1: actor display name, 2: number of other actors.
-#: includes/Notifications/NotificationMessageService.php:573
+#: includes/Notifications/NotificationMessageService.php:590
 #, php-format
 msgid "%1$s and %2$d other commented on your post."
 msgid_plural "%1$s and %2$d others commented on your post."
 msgstr[0] "%1$s 和另外 %2$d 人评论了您的动态。"
 
 #. translators: 1: actor display name, 2: number of other actors.
-#: includes/Notifications/NotificationMessageService.php:581
+#: includes/Notifications/NotificationMessageService.php:598
 #, php-format
 msgid "%1$s and %2$d other shared your post."
 msgid_plural "%1$s and %2$d others shared your post."
 msgstr[0] "%1$s 和另外 %2$d 人分享了您的动态。"
 
 #. translators: 1: actor display name, 2: number of other actors, 3: space name.
-#: includes/Notifications/NotificationMessageService.php:589
+#: includes/Notifications/NotificationMessageService.php:606
 #, php-format
 msgid "%1$s and %2$d other joined %3$s."
 msgid_plural "%1$s and %2$d others joined %3$s."
 msgstr[0] "%1$s 和另外 %2$d 人加入了 %3$s。"
 
 #. translators: 1: actor display name, 2: number of other actors, 3: space name.
-#: includes/Notifications/NotificationMessageService.php:602
+#: includes/Notifications/NotificationMessageService.php:619
 #, php-format
 msgid "%1$s and %2$d other posted in %3$s."
 msgid_plural "%1$s and %2$d others posted in %3$s."
 msgstr[0] "%1$s 和另外 %2$d 人在 %3$s 中发布了动态。"
 
 #. translators: 1: actor display name, 2: number of other actors.
-#: includes/Notifications/NotificationMessageService.php:611
+#: includes/Notifications/NotificationMessageService.php:628
 #, php-format
 msgid "%1$s and %2$d other sent you a message."
 msgid_plural "%1$s and %2$d others sent you a message."
 msgstr[0] "%1$s 和另外 %2$d 人给您发送了消息。"
 
 #. translators: 1: actor display name, 2: number of other actors.
-#: includes/Notifications/NotificationMessageService.php:619
+#: includes/Notifications/NotificationMessageService.php:636
 #, php-format
 msgid "%1$s and %2$d other commented on your media."
 msgid_plural "%1$s and %2$d others commented on your media."
 msgstr[0] "%1$s 和另外 %2$d 人评论了您的媒体内容。"
 
 #. translators: 1: actor display name, 2: number of other actors.
-#: includes/Notifications/NotificationMessageService.php:627
+#: includes/Notifications/NotificationMessageService.php:644
 #, php-format
 msgid "%1$s and %2$d other favourited your media."
 msgid_plural "%1$s and %2$d others favourited your media."
 msgstr[0] "%1$s 和另外 %2$d 人收藏了您的媒体内容。"
 
-#: includes/Notifications/NotificationMessageService.php:662
+#: includes/Notifications/NotificationMessageService.php:679
 #: includes/Notifications/NotificationPrefCatalogue.php:118
 msgid "Follow request"
 msgstr "关注请求"
 
-#: includes/Notifications/NotificationMessageService.php:677
-#: includes/Notifications/NotificationMessageService.php:682
+#: includes/Notifications/NotificationMessageService.php:694
+#: includes/Notifications/NotificationMessageService.php:699
 #: includes/Reactions/ReactionService.php:397
 msgid "Reaction"
 msgstr "表情回应"
 
-#: includes/Notifications/NotificationMessageService.php:687
+#: includes/Notifications/NotificationMessageService.php:704
 #: includes/Privacy/PrivacyTools.php:1331 templates/parts/post-actions.php:271
 msgid "Comment"
 msgstr "评论"
 
-#: includes/Notifications/NotificationMessageService.php:727
+#: includes/Notifications/NotificationMessageService.php:744
 msgid "Space ownership"
 msgstr "空间所有权"
 
-#: includes/Notifications/NotificationMessageService.php:742
+#: includes/Notifications/NotificationMessageService.php:759
 msgid "New post in space"
 msgstr "空间中的新动态"
 
-#: includes/Notifications/NotificationMessageService.php:747
+#: includes/Notifications/NotificationMessageService.php:764
 msgid "Role updated"
 msgstr "角色已更新"
 
-#: includes/Notifications/NotificationMessageService.php:752
+#: includes/Notifications/NotificationMessageService.php:769
 #: includes/Notifications/NotificationPrefCatalogue.php:205
 msgid "Space invites"
 msgstr "空间邀请"
 
-#: includes/Notifications/NotificationMessageService.php:762
+#: includes/Notifications/NotificationMessageService.php:779
+msgid "Group chat"
+msgstr "群聊"
+
+#: includes/Notifications/NotificationMessageService.php:784
+msgid "Scheduled post"
+msgstr "定时动态"
+
+#: includes/Notifications/NotificationMessageService.php:789
 msgid "Warning"
 msgstr "警告"
 
-#: includes/Notifications/NotificationMessageService.php:777
+#: includes/Notifications/NotificationMessageService.php:804
 msgid "Strike"
 msgstr "违规记录"
 
-#: includes/Notifications/NotificationMessageService.php:782
+#: includes/Notifications/NotificationMessageService.php:809
 msgid "Suspension"
 msgstr "封禁"
 
-#: includes/Notifications/NotificationMessageService.php:787
+#: includes/Notifications/NotificationMessageService.php:814
 msgid "Reinstated"
 msgstr "已恢复"
 
-#: includes/Notifications/NotificationMessageService.php:797
-#: includes/Notifications/NotificationPrefCatalogue.php:351
+#: includes/Notifications/NotificationMessageService.php:824
+#: includes/Notifications/NotificationPrefCatalogue.php:368
 msgid "Appeal received"
 msgstr "已收到申诉"
 
-#: includes/Notifications/NotificationMessageService.php:832
+#: includes/Notifications/NotificationMessageService.php:859
 msgid "Media unlinked"
 msgstr "已取消关联媒体"
 
-#: includes/Notifications/NotificationMessageService.php:842
+#: includes/Notifications/NotificationMessageService.php:869
 msgid "Finish onboarding"
 msgstr "完成入门引导"
 
-#: includes/Notifications/NotificationMessageService.php:862
+#: includes/Notifications/NotificationMessageService.php:889
 msgid "Media favourite"
 msgstr "媒体收藏"
 
-#: includes/Notifications/NotificationMessageService.php:867
+#: includes/Notifications/NotificationMessageService.php:894
 msgid "Test"
 msgstr "测试"
 
-#: includes/Notifications/NotificationMessageService.php:890
+#: includes/Notifications/NotificationMessageService.php:917
 #: templates/parts/notification-row.php:67
 msgid "Notification"
 msgstr "通知"
 
-#: includes/Notifications/NotificationMessageService.php:1173
-#: includes/Notifications/NotificationMessageService.php:1177
-#: includes/Notifications/NotificationMessageService.php:1180
+#: includes/Notifications/NotificationMessageService.php:1205
+#: includes/Notifications/NotificationMessageService.php:1209
+#: includes/Notifications/NotificationMessageService.php:1212
 #: includes/Profile/GamificationKudos.php:318
 #: templates/blocks/community-activity.php:87
 #: templates/parts/dm-thread-messages.php:193
@@ -17963,127 +18017,139 @@ msgstr "你一次受邀加入了多个空间。"
 msgid "Someone sent you a direct message."
 msgstr "有人给你发送了一条消息。"
 
-#: includes/Notifications/NotificationPrefCatalogue.php:303
+#: includes/Notifications/NotificationPrefCatalogue.php:301
+msgid "Added to a group chat"
+msgstr "被加入群聊"
+
+#: includes/Notifications/NotificationPrefCatalogue.php:302
+msgid "Someone added you to a group chat."
+msgstr "有人将你加入了群聊。"
+
+#: includes/Notifications/NotificationPrefCatalogue.php:311
+msgid "Your scheduled post was cancelled by an admin or could not be published."
+msgstr "你的定时动态被管理员取消，或未能发布。"
+
+#: includes/Notifications/NotificationPrefCatalogue.php:320
 msgid "Moderator warnings"
 msgstr "版主警告"
 
-#: includes/Notifications/NotificationPrefCatalogue.php:311
+#: includes/Notifications/NotificationPrefCatalogue.php:328
 msgid "Strike warnings"
 msgstr "违规警告"
 
-#: includes/Notifications/NotificationPrefCatalogue.php:312
+#: includes/Notifications/NotificationPrefCatalogue.php:329
 msgid "You are close to receiving an account strike."
 msgstr "您的账号即将收到违规警告。"
 
-#: includes/Notifications/NotificationPrefCatalogue.php:320
+#: includes/Notifications/NotificationPrefCatalogue.php:337
 msgid "Your account received a community-guideline strike."
 msgstr "您的账号因违反社区准则而收到一次违规警告。"
 
-#: includes/Notifications/NotificationPrefCatalogue.php:327
+#: includes/Notifications/NotificationPrefCatalogue.php:344
 msgid "Account suspended"
 msgstr "账号已封禁"
 
-#: includes/Notifications/NotificationPrefCatalogue.php:335
+#: includes/Notifications/NotificationPrefCatalogue.php:352
 msgid "Account reinstated"
 msgstr "账号已恢复"
 
-#: includes/Notifications/NotificationPrefCatalogue.php:336
+#: includes/Notifications/NotificationPrefCatalogue.php:353
 msgid "Your suspended account has been reinstated."
 msgstr "您被暂停的账号已恢复。"
 
-#: includes/Notifications/NotificationPrefCatalogue.php:343
+#: includes/Notifications/NotificationPrefCatalogue.php:360
 msgid "Account under review"
 msgstr "账号审核中"
 
-#: includes/Notifications/NotificationPrefCatalogue.php:344
+#: includes/Notifications/NotificationPrefCatalogue.php:361
 msgid "Your account is under review; some actions may be limited."
 msgstr "您的账号正在审核中，部分功能可能受到限制。"
 
-#: includes/Notifications/NotificationPrefCatalogue.php:352
+#: includes/Notifications/NotificationPrefCatalogue.php:369
 msgid "A member appealed a moderation action and it is awaiting review."
 msgstr "有成员对管理操作提出申诉，正在等待审核。"
 
-#: includes/Notifications/NotificationPrefCatalogue.php:363
+#: includes/Notifications/NotificationPrefCatalogue.php:380
 msgid "Your appeal was reviewed and resolved."
 msgstr "您的申诉已审核并处理完毕。"
 
-#: includes/Notifications/NotificationPrefCatalogue.php:370
+#: includes/Notifications/NotificationPrefCatalogue.php:387
 msgid "Reports you submitted"
 msgstr "您提交的举报"
 
-#: includes/Notifications/NotificationPrefCatalogue.php:371
+#: includes/Notifications/NotificationPrefCatalogue.php:388
 msgid "A report you submitted has been reviewed."
 msgstr "您提交的举报已被审核。"
 
-#: includes/Notifications/NotificationPrefCatalogue.php:378
+#: includes/Notifications/NotificationPrefCatalogue.php:395
 msgid "New reports to review"
 msgstr "待审核的新举报"
 
-#: includes/Notifications/NotificationPrefCatalogue.php:379
+#: includes/Notifications/NotificationPrefCatalogue.php:396
 msgid "New content was reported and is awaiting moderator review."
 msgstr "有新内容被举报，正在等待版主审核。"
 
-#: includes/Notifications/NotificationPrefCatalogue.php:390
+#: includes/Notifications/NotificationPrefCatalogue.php:407
 msgid "Escalated reports"
 msgstr "已提交高级审核的举报"
 
-#: includes/Notifications/NotificationPrefCatalogue.php:391
+#: includes/Notifications/NotificationPrefCatalogue.php:408
 msgid "A moderator escalated a report for senior review."
 msgstr "版主已将一条举报提交高级审核。"
 
-#: includes/Notifications/NotificationPrefCatalogue.php:409
+#: includes/Notifications/NotificationPrefCatalogue.php:426
 msgid "A post you submitted was not approved by the moderators."
 msgstr "您提交的动态未获版主通过。"
 
-#: includes/Notifications/NotificationPrefCatalogue.php:426
+#: includes/Notifications/NotificationPrefCatalogue.php:443
 msgid "Onboarding nudges"
 msgstr "新手引导提醒"
 
-#: includes/Notifications/NotificationPrefCatalogue.php:427
+#: includes/Notifications/NotificationPrefCatalogue.php:444
 msgid "Helpful reminders to finish setting up your profile."
 msgstr "帮助您完善个人资料的温馨提醒。"
 
-#: includes/Notifications/NotificationPrefCatalogue.php:435
+#: includes/Notifications/NotificationPrefCatalogue.php:452
 msgid "A single daily roundup of activity for you."
 msgstr "每天汇总一次您的动态概览。"
 
-#: includes/Notifications/NotificationPrefCatalogue.php:448
+#: includes/Notifications/NotificationPrefCatalogue.php:465
 msgid "A single weekly roundup of activity for you."
 msgstr "每周汇总一次您的动态概览。"
 
-#: includes/Notifications/NotificationPrefCatalogue.php:480
+#: includes/Notifications/NotificationPrefCatalogue.php:497
 msgid "Email digests"
 msgstr "邮件摘要"
 
-#: includes/Notifications/NotificationPrefCatalogue.php:481
+#: includes/Notifications/NotificationPrefCatalogue.php:498
 msgid "Email roundups of your unread notifications. Turn Off to stop all digest emails."
 msgstr "汇总你未读通知的邮件摘要。选择“关闭”可停止所有摘要邮件。"
 
-#: includes/Notifications/NotificationPrefCatalogue.php:492
+#: includes/Notifications/NotificationPrefCatalogue.php:509
 msgid "Comments on your media"
 msgstr "对您媒体的评论"
 
-#: includes/Notifications/NotificationPrefCatalogue.php:493
+#: includes/Notifications/NotificationPrefCatalogue.php:510
 msgid "Someone commented on a photo or video you posted."
 msgstr "有人评论了您发布的照片或视频。"
 
-#: includes/Notifications/NotificationPrefCatalogue.php:500
+#: includes/Notifications/NotificationPrefCatalogue.php:517
 msgid "Media favourited"
 msgstr "媒体被收藏"
 
-#: includes/Notifications/NotificationPrefCatalogue.php:501
+#: includes/Notifications/NotificationPrefCatalogue.php:518
 msgid "Someone favourited media you posted."
 msgstr "有人收藏了您发布的媒体。"
 
-#: includes/Notifications/NotificationPrefCatalogue.php:632
+#: includes/Notifications/NotificationPrefCatalogue.php:649
 msgid "Follows and connections"
 msgstr "关注与好友"
 
-#: includes/Notifications/NotificationPrefCatalogue.php:634
+#: includes/Notifications/NotificationPrefCatalogue.php:651
 msgid "Feed activity"
 msgstr "动态活动"
 
-#: includes/Notifications/NotificationPrefCatalogue.php:642
+#: includes/Notifications/NotificationPrefCatalogue.php:659
 msgid "Growth and digests"
 msgstr "社区成长与摘要"
 
@@ -18830,8 +18896,8 @@ msgstr "%s 通知偏好设置"
 msgid "%s Notifications"
 msgstr "%s 通知"
 
-#: includes/Privacy/PrivacyTools.php:1219 templates/parts/dm-message.php:198
-#: templates/parts/dm-message.php:200
+#: includes/Privacy/PrivacyTools.php:1219 templates/parts/dm-message.php:211
+#: templates/parts/dm-message.php:213
 msgid "Read"
 msgstr "已读"
 
@@ -19175,6 +19241,10 @@ msgstr[0] "%d位成员的用户名无法被提及："
 msgid "The display name could not be replaced."
 msgstr "无法替换显示名称。"
 
+#: includes/Profile/MemberDirectoryService.php:1145
+msgid "Alphabetical"
+msgstr "按字母顺序"
+
 #: includes/Profile/ProfileController.php:847
 msgid "The account password, re-entered to confirm an irreversible deletion."
 msgstr "请重新输入账户密码，以确认此不可撤销的删除操作。"
@@ -19450,8 +19520,8 @@ msgid "When true, return only members active in the last 5 minutes."
 msgstr "为 true 时，仅返回最近 5 分钟内活跃的成员。"
 
 #: includes/Search/SearchController.php:211
-msgid "Sort order: newest, alphabetical, most_active, or online."
-msgstr "排序方式：newest（最新）、alphabetical（按字母）、most_active（最活跃）或 online（在线）。"
+msgid "Sort order: newest, alphabetical, or online (recently active). most_active is an alias of online."
+msgstr "排序方式：newest、alphabetical 或 online（最近活跃）。most_active 是 online 的别名。"
 
 #: includes/Search/SearchController.php:231
 msgid "Partial query for as-you-type suggestions."
@@ -21112,7 +21182,7 @@ msgid "Browse all members"
 msgstr "浏览所有成员"
 
 #: templates/blocks/members-showcase.php:114
-#: templates/directory/members.php:357
+#: templates/directory/members.php:353
 msgid "No members to show yet"
 msgstr "暂无可显示的成员"
 
@@ -21589,39 +21659,39 @@ msgstr "暂无管理操作。"
 msgid "by %1$s, %2$s ago"
 msgstr "由 %1$s 操作，%2$s前"
 
-#: templates/directory/members.php:325
+#: templates/directory/members.php:321
 msgid "Could not load members."
 msgstr "无法加载成员。"
 
-#: templates/directory/members.php:351
+#: templates/directory/members.php:347
 msgid "You're the only member so far"
 msgstr "目前只有您一位成员"
 
-#: templates/directory/members.php:352
+#: templates/directory/members.php:348
 msgid "Invite others to join and they will show up here."
 msgstr "邀请其他人加入后，他们会显示在这里。"
 
-#: templates/directory/members.php:358
+#: templates/directory/members.php:354
 msgid "Members will show up here as people join."
 msgstr "成员加入后将显示在这里。"
 
-#: templates/directory/members.php:363
+#: templates/directory/members.php:359
 msgid "No members match your filters"
 msgstr "没有符合筛选条件的成员"
 
-#: templates/directory/members.php:364
+#: templates/directory/members.php:360
 msgid "Try widening your filters or clearing the search term."
 msgstr "请放宽筛选条件或清除搜索词。"
 
-#: templates/directory/members.php:382 templates/spaces/directory.php:559
+#: templates/directory/members.php:378 templates/spaces/directory.php:559
 msgid "Reset filters"
 msgstr "重置筛选"
 
-#: templates/directory/members.php:393
+#: templates/directory/members.php:389
 msgid "Create an account to follow and message members, and join the conversation."
 msgstr "创建账户即可关注成员、发送消息并加入讨论。"
 
-#: templates/directory/members.php:418
+#: templates/directory/members.php:414
 msgid "Member directory pages"
 msgstr "成员目录页面"
 
@@ -22074,93 +22144,93 @@ msgstr "请安装并启用 MediaVerse 插件,以在 BuddyNext 中开启私信功
 msgid "Messages are turned off on this community."
 msgstr "本社区已关闭消息功能。"
 
-#: templates/messages/native.php:227 templates/parts/dm-compose-modal.php:80
+#: templates/messages/native.php:228 templates/parts/dm-compose-modal.php:80
 msgid "Type a name to find someone to message."
 msgstr "输入名称以查找要发送消息的成员。"
 
-#: templates/messages/native.php:228
+#: templates/messages/native.php:229
 msgid "No members found."
 msgstr "未找到成员。"
 
-#: templates/messages/native.php:229
+#: templates/messages/native.php:230
 msgid "No photos yet: upload one to share."
 msgstr "暂无照片：上传一张即可分享。"
 
-#: templates/messages/native.php:232
+#: templates/messages/native.php:233
 msgid "Could not create the group. Try again."
 msgstr "无法创建群组，请重试。"
 
-#: templates/messages/native.php:237
+#: templates/messages/native.php:238
 msgid "You left the group."
 msgstr "你已退出该群组。"
 
-#: templates/messages/native.php:308 templates/messages/native.php:388
+#: templates/messages/native.php:309 templates/messages/native.php:389
 msgid "Conversation messages"
 msgstr "对话消息"
 
 #. translators: %s: member display name.
-#: templates/messages/native.php:324
+#: templates/messages/native.php:325
 #, php-format
 msgid "You blocked %s. Unblock them to message each other again."
 msgstr "你已屏蔽 %s。解除屏蔽后即可再次互相发送消息。"
 
-#: templates/messages/native.php:327
+#: templates/messages/native.php:328
 msgid "You can’t reply to this conversation."
 msgstr "你无法回复此对话。"
 
-#: templates/messages/native.php:402
+#: templates/messages/native.php:403
 msgid "This member"
 msgstr "该成员"
 
 #. translators: %s: member display name.
-#: templates/messages/native.php:412
+#: templates/messages/native.php:413
 #, php-format
 msgid "You can no longer message %s."
 msgstr "你无法再向 %s 发送消息。"
 
 #. translators: %s: member display name.
-#: templates/messages/native.php:419
+#: templates/messages/native.php:420
 #, php-format
 msgid "%s only accepts messages from people they follow back."
 msgstr "%s 仅接收其关注者发来的消息。"
 
-#: templates/messages/native.php:424
+#: templates/messages/native.php:425
 msgid "Your account is too new to message this member yet. Please try again later."
 msgstr "你的账号注册时间较短，暂时无法向该成员发送消息。请稍后再试。"
 
-#: templates/messages/native.php:427
+#: templates/messages/native.php:428
 msgid "You are starting conversations too quickly. Please wait a moment and try again."
 msgstr "你发起对话的频率过快。请稍等片刻后重试。"
 
 #. translators: %s: member display name.
-#: templates/messages/native.php:432
+#: templates/messages/native.php:433
 #, php-format
 msgid "%s isn’t accepting messages from you right now."
 msgstr "%s 目前不接收你的消息。"
 
 #. translators: %s: member display name.
-#: templates/messages/native.php:444
+#: templates/messages/native.php:445
 #, php-format
 msgid "You blocked %s"
 msgstr "你已屏蔽 %s"
 
-#: templates/messages/native.php:447
+#: templates/messages/native.php:448
 msgid "Unblock them to message each other again."
 msgstr "解除屏蔽后即可再次互相发送消息。"
 
-#: templates/messages/native.php:452
+#: templates/messages/native.php:453
 msgid "You can’t message this member"
 msgstr "你无法向该成员发送消息"
 
-#: templates/messages/native.php:456
+#: templates/messages/native.php:457
 msgid "Back to messages"
 msgstr "返回消息"
 
-#: templates/messages/native.php:463
+#: templates/messages/native.php:464
 msgid "Your messages"
 msgstr "你的消息"
 
-#: templates/messages/native.php:464
+#: templates/messages/native.php:465
 msgid "Select a conversation or start a new one."
 msgstr "选择一个对话，或开始新的对话。"
 
@@ -23411,7 +23481,7 @@ msgid_plural "%1$s results for “%2$s”"
 msgstr[0] "“%2$s”的 %1$s 个结果"
 
 #: templates/partials/space-files-tab.php:405
-#: templates/parts/member-directory-filter-bar.php:169
+#: templates/parts/member-directory-filter-bar.php:179
 msgid "Clear search"
 msgstr "清除搜索"
 
@@ -23959,46 +24029,38 @@ msgid "Related hashtags"
 msgstr "相关话题标签"
 
 #. translators: %d: number of mutual connections
-#: templates/parts/member-card.php:410 templates/parts/profile-hero.php:392
+#: templates/parts/member-card.php:410 templates/parts/profile-hero.php:410
 #: templates/parts/profile/people-panel.php:142
 #, php-format
 msgid "%d mutual connection"
 msgid_plural "%d mutual connections"
 msgstr[0] "%d 位共同好友"
 
-#: templates/parts/member-directory-filter-bar.php:162
+#: templates/parts/member-directory-filter-bar.php:172
 msgid "Search by name or details…"
 msgstr "按名称或详情搜索…"
 
-#: templates/parts/member-directory-filter-bar.php:179
+#: templates/parts/member-directory-filter-bar.php:189
 msgid "Searching…"
 msgstr "搜索中…"
 
-#: templates/parts/member-directory-filter-bar.php:198
+#: templates/parts/member-directory-filter-bar.php:209
 msgid "Filter members by type"
 msgstr "按类型筛选成员"
 
-#: templates/parts/member-directory-filter-bar.php:226
+#: templates/parts/member-directory-filter-bar.php:237
 msgid "Online only"
 msgstr "仅显示在线"
 
-#: templates/parts/member-directory-filter-bar.php:237
-msgid "Alphabetical"
-msgstr "按字母顺序"
-
-#: templates/parts/member-directory-filter-bar.php:238 assets/js/blocks.js:385
-msgid "Most active"
-msgstr "最活跃"
-
-#: templates/parts/member-directory-filter-bar.php:243
+#: templates/parts/member-directory-filter-bar.php:255
 msgid "View mode"
 msgstr "查看方式"
 
-#: templates/parts/member-directory-filter-bar.php:252
+#: templates/parts/member-directory-filter-bar.php:264
 msgid "Grid view"
 msgstr "网格视图"
 
-#: templates/parts/member-directory-filter-bar.php:262
+#: templates/parts/member-directory-filter-bar.php:274
 msgid "List view"
 msgstr "列表视图"
 
@@ -24501,7 +24563,13 @@ msgstr "暂无直接或共同好友关系。"
 msgid "Verified account"
 msgstr "已认证账号"
 
-#: templates/parts/profile-hero.php:403
+#. translators: %s: profile field label, shown before its value in the profile header.
+#: templates/parts/profile-hero.php:372
+#, php-format
+msgid "%s:"
+msgstr "%s："
+
+#: templates/parts/profile-hero.php:421
 msgid "Social links"
 msgstr "社交链接"
 
@@ -24581,39 +24649,39 @@ msgstr "想与你成为好友的成员。接受即可建立好友关系。"
 msgid "Your account is private. Approve who can follow you."
 msgstr "你的账号为私密账号。请审核谁可以关注你。"
 
-#: templates/parts/profile/people-panel.php:204
+#: templates/parts/profile/people-panel.php:207
 msgid "No followers yet"
 msgstr "暂无粉丝"
 
 #. translators: %s: member display name.
-#: templates/parts/profile/people-panel.php:205
+#: templates/parts/profile/people-panel.php:208
 #, php-format
 msgid "%s has no followers yet."
 msgstr "%s 暂无粉丝。"
 
-#: templates/parts/profile/people-panel.php:210
+#: templates/parts/profile/people-panel.php:213
 msgid "You are not following anyone yet"
 msgstr "你还没有关注任何人"
 
 #. translators: %s: member display name.
-#: templates/parts/profile/people-panel.php:211
+#: templates/parts/profile/people-panel.php:214
 #, php-format
 msgid "%s is not following anyone yet."
 msgstr "%s 还没有关注任何人。"
 
-#: templates/parts/profile/people-panel.php:216
+#: templates/parts/profile/people-panel.php:219
 #: templates/profile/connections.php:116
 msgid "No connections yet"
 msgstr "暂无好友"
 
 #. translators: %s: member display name.
-#: templates/parts/profile/people-panel.php:217
+#: templates/parts/profile/people-panel.php:220
 #, php-format
 msgid "%s has no connections yet."
 msgstr "%s 暂无好友。"
 
 #. translators: %s: relation name (followers / following / connections).
-#: templates/parts/profile/people-panel.php:244
+#: templates/parts/profile/people-panel.php:247
 #, php-format
 msgid "%s pages"
 msgstr "%s 页面"
@@ -26438,7 +26506,7 @@ msgstr "只有好友可以查看此个人资料。"
 msgid "Log in to see if you can view it."
 msgstr "请登录以查看您是否有权限访问。"
 
-#: templates/profile/view.php:496
+#: templates/profile/view.php:487
 msgid "Profile sections"
 msgstr "个人资料板块"
 
@@ -27083,21 +27151,30 @@ msgstr[0] "将 %d 条动态从动态中隐藏？"
 msgid "Select Image"
 msgstr "选择图片"
 
-#: assets/js/admin/bn-admin-dialogs.js:530
+#: assets/js/admin/bn-admin-dialogs.js:532
 msgid "Dismiss this notice"
 msgstr "关闭此通知"
 
-#: assets/js/admin/bn-admin-dialogs.js:579
+#: assets/js/admin/bn-admin-dialogs.js:581
 msgid "This tab already uses the default settings."
 msgstr "此标签页已使用默认设置。"
 
-#: assets/js/admin/nav-manager.js:213
+#: assets/js/admin/nav-manager.js:214
 msgid "Enter a full web address (https://example.com) or a path on this site (/support)."
 msgstr "请输入完整的网址（https://example.com）或本站路径（/support）。"
 
-#: assets/js/admin/nav-manager.js:214
+#: assets/js/admin/nav-manager.js:215
 msgid "Enter a URL for this link."
 msgstr "请为此链接输入一个 URL。"
+
+#: assets/js/admin/nav-manager.js:270
+msgid "Use letters, numbers and hyphens."
+msgstr "请使用字母、数字和连字符。"
+
+#. translators: %s: the slug as it will be saved.
+#: assets/js/admin/nav-manager.js:273
+msgid "Available, saved as %s"
+msgstr "可用，将保存为 %s"
 
 #: assets/js/admin/profile-fields.js:180
 msgid "Add at least one option, one per line. Members cannot answer this field without options."
@@ -27355,6 +27432,10 @@ msgstr "显示描述"
 #: assets/js/blocks.js:383
 msgid "Choose members by"
 msgstr "选择成员的依据"
+
+#: assets/js/blocks.js:385
+msgid "Most active"
+msgstr "最活跃"
 
 #: assets/js/blocks.js:390
 msgid "Member type (slug)"
@@ -27970,6 +28051,12 @@ msgstr "热门"
 msgctxt "block keyword"
 msgid "topics"
 msgstr "话题"
+
+#~ msgid "An existing page uses this slug, it will become unreachable"
+#~ msgstr "已有页面使用该别名，将无法访问"
+
+#~ msgid "Sort order: newest, alphabetical, most_active, or online."
+#~ msgstr "排序方式：newest（最新）、alphabetical（按字母）、most_active（最活跃）或 online（在线）。"
 
 #, php-format
 #~ msgid "Poll · %s"
