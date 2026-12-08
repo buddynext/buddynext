@@ -1120,6 +1120,9 @@
 	align-items: center;
 	gap: var(--bn-s1);
 }
+.bn-pf-meta__label {
+	font-weight: var(--bn-fw-semibold);
+}
 .bn-pf-meta__item svg {
 	width: 13px;
 	height: 13px;

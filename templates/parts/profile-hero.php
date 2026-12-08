@@ -347,28 +347,46 @@ do_action( 'buddynext_part_profile_hero_before', $args );
 					// value is already display-text (a map field shows its address, not
 					// JSON). A URL field renders as a host-only link with its icon; a
 					// location field keeps the pin; everything else gets a neutral marker.
-					foreach ( $bn_pf_hero_meta as $bn_pf_hm ) :
+					// Items that share an icon print their field label (two location fields
+					// both get the pin); every item carries it as a tooltip and for screen readers.
+					$bn_pf_hm_items = array();
+					foreach ( $bn_pf_hero_meta as $bn_pf_hm ) {
 						if ( ! is_array( $bn_pf_hm ) || '' === (string) ( $bn_pf_hm['value'] ?? '' ) ) {
 							continue;
 						}
-						$bn_pf_hm_type = (string) ( $bn_pf_hm['type'] ?? 'text' );
-						$bn_pf_hm_key  = (string) ( $bn_pf_hm['key'] ?? '' );
-						$bn_pf_hm_val  = (string) $bn_pf_hm['value'];
-						$bn_pf_hm_icon = ( 'location' === $bn_pf_hm_type || 'location' === $bn_pf_hm_key )
-							? 'map-pin'
-							: ( 'url' === $bn_pf_hm_type ? 'link' : 'info' );
+						$bn_pf_hm_type    = (string) ( $bn_pf_hm['type'] ?? 'text' );
+						$bn_pf_hm_items[] = array(
+							'type'  => $bn_pf_hm_type,
+							'label' => trim( (string) ( $bn_pf_hm['label'] ?? '' ) ),
+							'value' => (string) $bn_pf_hm['value'],
+							'icon'  => ( 'location' === $bn_pf_hm_type || 'location' === (string) ( $bn_pf_hm['key'] ?? '' ) )
+								? 'map-pin'
+								: ( 'url' === $bn_pf_hm_type ? 'link' : 'info' ),
+						);
+					}
+					$bn_pf_hm_icon_count = array_count_values( array_column( $bn_pf_hm_items, 'icon' ) );
+					foreach ( $bn_pf_hm_items as $bn_pf_hm ) :
+						$bn_pf_hm_label = $bn_pf_hm['label'];
+						$bn_pf_hm_shown = '' !== $bn_pf_hm_label && $bn_pf_hm_icon_count[ $bn_pf_hm['icon'] ] > 1;
+						/* translators: %s: profile field label, shown before its value in the profile header. */
+						$bn_pf_hm_lead = sprintf( __( '%s:', 'buddynext' ), $bn_pf_hm_label );
 						?>
-						<span class="bn-pf-meta__item">
-							<?php buddynext_icon( $bn_pf_hm_icon ); ?>
-							<?php if ( 'url' === $bn_pf_hm_type ) : ?>
-								<a href="<?php echo esc_url( $bn_pf_hm_val ); ?>" target="_blank" rel="nofollow noopener noreferrer ugc">
+						<span class="bn-pf-meta__item"<?php echo '' !== $bn_pf_hm_label ? ' title="' . esc_attr( $bn_pf_hm_label ) . '"' : ''; ?>>
+							<?php buddynext_icon( $bn_pf_hm['icon'] ); ?>
+							<?php if ( $bn_pf_hm_shown ) : ?>
+								<span class="bn-pf-meta__label"><?php echo esc_html( $bn_pf_hm_lead ); ?></span>
+							<?php elseif ( '' !== $bn_pf_hm_label ) : ?>
+								<span class="screen-reader-text"><?php echo esc_html( $bn_pf_hm_lead ); ?></span>
+							<?php endif; ?>
+							<?php if ( 'url' === $bn_pf_hm['type'] ) : ?>
+								<a href="<?php echo esc_url( $bn_pf_hm['value'] ); ?>" target="_blank" rel="nofollow noopener noreferrer ugc">
 									<?php
-									$bn_pf_hm_host = wp_parse_url( $bn_pf_hm_val, PHP_URL_HOST );
-									echo esc_html( $bn_pf_hm_host ? $bn_pf_hm_host : $bn_pf_hm_val );
+									$bn_pf_hm_host = wp_parse_url( $bn_pf_hm['value'], PHP_URL_HOST );
+									echo esc_html( $bn_pf_hm_host ? $bn_pf_hm_host : $bn_pf_hm['value'] );
 									?>
 								</a>
 							<?php else : ?>
-								<span><?php echo esc_html( $bn_pf_hm_val ); ?></span>
+								<span><?php echo esc_html( $bn_pf_hm['value'] ); ?></span>
 							<?php endif; ?>
 						</span>
 					<?php endforeach; ?>
