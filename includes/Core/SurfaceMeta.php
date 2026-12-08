@@ -220,6 +220,7 @@ final class SurfaceMeta {
 		return array(
 			'url'         => PageRouter::space_url( $space_id ),
 			'title'       => $name,
+			'item'        => true,
 			'type'        => 'website',
 			'description' => $description,
 			'image'       => $image,
@@ -251,6 +252,7 @@ final class SurfaceMeta {
 		return array(
 			'url'         => PageRouter::profile_url( $user_id ),
 			'title'       => $name,
+			'item'        => true,
 			'type'        => 'profile',
 			/* translators: 1: member display name, 2: community name. */
 			'description' => sprintf( __( '%1$s on %2$s.', 'buddynext' ), $name, self::community_name() ),

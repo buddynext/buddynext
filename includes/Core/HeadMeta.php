@@ -87,6 +87,8 @@ final class HeadMeta {
 	 *   type        string  og:type. Default 'website'.
 	 *   noindex     bool    Emit robots noindex,nofollow.
 	 *   extra       array<string,string>  Additional og:* properties (article:*).
+	 *   item        bool    One item (a profile, a space, a post), not a hub root:
+	 *                       an SEO plugin gets this title, not the hub page's.
 	 *
 	 * @param array<string,mixed> $descriptor Surface descriptor.
 	 * @return void
@@ -203,6 +205,16 @@ final class HeadMeta {
 					return $parts;
 				}
 			);
+		}
+
+		// An item route (a profile, a space, a post) reports its hub page's id, so an SEO plugin titles every item
+		// with that page's name and prints the page's shortlink. No owner can set a title per item there, so this
+		// overrules no choice: the item's own title goes to Yoast and Rank Math. A hub root keeps theirs.
+		if ( ! empty( $descriptor['item'] ) && '' !== $title ) {
+			$seo_title = static fn(): string => $title . ' ' . apply_filters( 'document_title_separator', '-' ) . ' ' . buddynext_site_name();
+			add_filter( 'wpseo_title', $seo_title );
+			add_filter( 'rank_math/frontend/title', $seo_title );
+			remove_action( 'wp_head', 'wp_shortlink_wp_head', 10 );
 		}
 
 		// Surfaces that emit their head here (a single post permalink, for one)
