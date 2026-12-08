@@ -386,6 +386,16 @@ class NotificationMessageService {
 					$actor_name
 				);
 
+			case 'bn.scheduled_post_returned':
+				if ( 'failed' === (string) ( $data['reason'] ?? '' ) || '' === $actor_name ) {
+					return __( 'Your scheduled post could not be published. It is back in your drafts.', 'buddynext' );
+				}
+				return sprintf(
+					/* translators: %s: display name of the admin who cancelled the post. */
+					__( '%s cancelled your scheduled post. It is back in your drafts.', 'buddynext' ),
+					$actor_name
+				);
+
 			case 'bn.user_warned':
 				return __( 'A moderator issued a warning about your activity.', 'buddynext' );
 
@@ -768,6 +778,11 @@ class NotificationMessageService {
 					'tone'  => 'info',
 					'label' => __( 'Group chat', 'buddynext' ),
 				),
+				'bn.scheduled_post_returned'  => array(
+					'icon'  => 'clock',
+					'tone'  => 'warn',
+					'label' => __( 'Scheduled post', 'buddynext' ),
+				),
 				'bn.user_warned'              => array(
 					'icon'  => 'alert-triangle',
 					'tone'  => 'warn',
@@ -1057,6 +1072,10 @@ class NotificationMessageService {
 				 */
 				$media_url = (string) apply_filters( 'buddynext_media_notification_url', '', $object_id );
 				return '' !== $media_url ? $media_url : PageRouter::activity_url();
+
+			case 'bn.scheduled_post_returned':
+				// The post is a draft again; the author's Scheduled tab lists returned drafts.
+				return $viewer_id > 0 ? trailingslashit( PageRouter::profile_url( $viewer_id ) ) . 'scheduled/' : '';
 
 			case 'bn.user_warned':
 			case 'bn.strike_warning':

@@ -306,6 +306,15 @@ class NotificationPrefCatalogue {
 				'can_email'          => false,
 			),
 
+			'bn.scheduled_post_returned'  => array(
+				'label'              => __( 'Scheduled posts', 'buddynext' ),
+				'description'        => __( 'Your scheduled post was cancelled by an admin or could not be published.', 'buddynext' ),
+				'group'              => self::GROUP_FEED,
+				'default_on_site'    => true,
+				'default_email_freq' => 'off',
+				'can_email'          => false,
+			),
+
 			// Moderation.
 			'bn.user_warned'              => array(
 				'label'              => __( 'Moderator warnings', 'buddynext' ),

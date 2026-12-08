@@ -3913,6 +3913,32 @@ final class ResponseSchema {
 								),
 							),
 						),
+						'bn.scheduled_post_returned'       => array(
+							'type'       => 'object',
+							'properties' => array(
+								'on_site'     => array(
+									'type' => 'boolean',
+								),
+								'email_freq'  => array(
+									'type' => 'string',
+								),
+								'label'       => array(
+									'type' => 'string',
+								),
+								'group'       => array(
+									'type' => 'string',
+								),
+								'can_email'   => array(
+									'type' => 'boolean',
+								),
+								'email_only'  => array(
+									'type' => 'boolean',
+								),
+								'description' => array(
+									'type' => 'string',
+								),
+							),
+						),
 						'bn.user_warned'                   => array(
 							'type'       => 'object',
 							'properties' => array(
