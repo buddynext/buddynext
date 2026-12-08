@@ -2558,6 +2558,12 @@ a.bn-space-row:hover .bn-space-name {
 	border-block-end: 1px solid var(--bn-line-faint);
 }
 .bn-ep-account-row:last-child { border-block-end: none; }
+/* Each row, the slug row and the reveal forms carry their own inline inset, so
+   on a phone the body's inset doubled it (content 40px inside the card where
+   every other settings card sits at 20px). */
+@media (max-width: 640px) {
+	.bn-ep-account-rows { padding-inline: 0; }
+}
 
 /* The reveal-on-Change forms (new email, password change, two-factor code) had
 	NO rules at all, so they sat at the card body's own inset while every row
