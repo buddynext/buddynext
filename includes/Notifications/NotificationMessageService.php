@@ -379,6 +379,13 @@ class NotificationMessageService {
 					$actor_name
 				);
 
+			case 'bn.dm_added':
+				return sprintf(
+					/* translators: %s: actor display name. */
+					__( '%s added you to a group chat.', 'buddynext' ),
+					$actor_name
+				);
+
 			case 'bn.user_warned':
 				return __( 'A moderator issued a warning about your activity.', 'buddynext' );
 
@@ -756,6 +763,11 @@ class NotificationMessageService {
 					'tone'  => 'info',
 					'label' => __( 'Message', 'buddynext' ),
 				),
+				'bn.dm_added'                 => array(
+					'icon'  => 'users',
+					'tone'  => 'info',
+					'label' => __( 'Group chat', 'buddynext' ),
+				),
 				'bn.user_warned'              => array(
 					'icon'  => 'alert-triangle',
 					'tone'  => 'warn',
@@ -1022,6 +1034,7 @@ class NotificationMessageService {
 				return PageRouter::spaces_url();
 
 			case 'bn.new_message':
+			case 'bn.dm_added':
 				// The bridge stores the conversation id as the notification's
 				// object_id; older rows may carry it in data instead.
 				$conv_id = $object_id > 0 ? $object_id : (int) ( $data['conversation_id'] ?? 0 );

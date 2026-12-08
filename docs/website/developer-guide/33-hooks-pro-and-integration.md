@@ -150,7 +150,7 @@ apply_filters( 'mvs_messaging_transport', object $transport )
 MediaVerse fires these actions, which BuddyNext bridges into community surfaces:
 
 ```php
-do_action( 'mvs_message_sent',     int $message_id, int $conversation_id, int $sender_id, array $recipient_ids )
+do_action( 'mvs_message_sent',     int $message_id, int $conversation_id, int $sender_id, array $recipient_ids, string $message_type ) // 'system' since 2.8.0
 do_action( 'mvs_media_uploaded',   int $media_id, array $file_data, int $user_id, string $media_type )
 do_action( 'mvs_media_deleted',    int $media_id, int $author_id, string $permalink )
 do_action( 'mvs_reaction_added',   int $media_id, int $user_id, string $emoji )

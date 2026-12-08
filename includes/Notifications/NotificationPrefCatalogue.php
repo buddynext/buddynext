@@ -297,6 +297,14 @@ class NotificationPrefCatalogue {
 				'default_email_freq' => 'immediate',
 				'can_email'          => true,
 			),
+			'bn.dm_added'                 => array(
+				'label'              => __( 'Added to a group chat', 'buddynext' ),
+				'description'        => __( 'Someone added you to a group chat.', 'buddynext' ),
+				'group'              => self::GROUP_MESSAGES,
+				'default_on_site'    => true,
+				'default_email_freq' => 'off',
+				'can_email'          => false,
+			),
 
 			// Moderation.
 			'bn.user_warned'              => array(
@@ -528,7 +536,7 @@ class NotificationPrefCatalogue {
 		// is missing — otherwise it showed a dead toggle whenever the plugin was
 		// active even with DMs disabled.
 		if ( ! \BuddyNext\Messages\MessagesData::entry_enabled() ) {
-			unset( $catalogue['bn.new_message'] );
+			unset( $catalogue['bn.new_message'], $catalogue['bn.dm_added'] );
 		}
 
 		// Enforce the slug invariant on every entry, INCLUDING bridge/Pro additions

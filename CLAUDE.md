@@ -877,7 +877,8 @@ do_action( 'buddynext_notification_created',    $notification_id, $recipient_id,
 ### Addons fire → BuddyNext listens
 ```php
 // WPMediaVerse
-mvs_message_sent( $message_id, $conv_id, $sender_id, $recipient_ids )
+mvs_message_sent( $message_id, $conv_id, $sender_id, $recipient_ids, $message_type )  // 'system' = no bell, no DM events
+mvs_group_conversation_created / mvs_participant_added  // bn.dm_added for the member added
 mvs_buddynext_active → return true  // BuddyNext hooks this filter
 mvs_can_send_message → checks bn_blocks
 
