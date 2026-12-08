@@ -1621,8 +1621,10 @@
  * the footer spacer so the composer can be reached.
  */
 @media (max-width: 768px) and (min-height: 640px) {
-	html:has(.bn-split.bn-dm),
-	html:has(.bn-split.bn-dm) body {
+	/* The document only: a hidden body becomes its own scroll container, and a sticky theme header
+	   (Reign's top: 46px under the admin bar) then measures from the body, which already starts
+	   below the bar, leaving a bar-high blank band above the header. */
+	html:has(.bn-split.bn-dm) {
 		overflow: hidden;
 	}
 
