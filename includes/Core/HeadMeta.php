@@ -142,33 +142,14 @@ final class HeadMeta {
 			2
 		);
 		add_filter( 'wpseo_canonical', $canonical );
+		add_filter( 'wpseo_opengraph_url', $canonical );
 		add_filter( 'rank_math/frontend/canonical', $canonical );
-
-		// One set of Open Graph and Twitter tags per page. Yoast and Rank Math
-		// print theirs before ours and describe the page the route is mapped to
-		// (the members hub, the home page), and scrapers take the first og:url as
-		// the object, so a shared profile or post opened as the hub. Their
-		// description, robots and schema output are left alone. A site that wants
-		// the SEO plugin to own these tags returns [] from buddynext_head_meta,
-		// which skips this whole block.
-		add_action(
-			'rank_math/head',
-			static function (): void {
-				remove_all_actions( 'rank_math/opengraph/facebook' );
-				remove_all_actions( 'rank_math/opengraph/twitter' );
-			},
-			1
-		);
-		add_filter(
-			'wpseo_frontend_presenters',
-			static fn( $presenters ) => array_values(
-				array_filter(
-					(array) $presenters,
-					static fn( $presenter ): bool => ! is_object( $presenter )
-						|| ! preg_match( '/\\\\(Open_Graph|Twitter)\\\\/', get_class( $presenter ) )
-				)
-			)
-		);
+		// Rank Math builds its canonical, title and description once, at `wp`, before this route has been
+		// described; its public reset makes it build them again at wp_head with the filters above attached.
+		$rank_math_reset = array( 'RankMath\\Paper\\Paper', 'reset' );
+		if ( is_callable( $rank_math_reset ) ) {
+			$rank_math_reset();
+		}
 
 		/*
 		 * Two guards, for two different ways this emitter used to take a title
@@ -207,13 +188,12 @@ final class HeadMeta {
 			);
 		}
 
-		// An item route (a profile, a space, a post) reports its hub page's id, so an SEO plugin titles every item
-		// with that page's name and prints the page's shortlink. No owner can set a title per item there, so this
-		// overrules no choice: the item's own title goes to Yoast and Rank Math. A hub root keeps theirs.
-		if ( ! empty( $descriptor['item'] ) && '' !== $title ) {
-			$seo_title = static fn(): string => $title . ' ' . apply_filters( 'document_title_separator', '-' ) . ' ' . buddynext_site_name();
-			add_filter( 'wpseo_title', $seo_title );
-			add_filter( 'rank_math/frontend/title', $seo_title );
+		// An item route (a profile, a space, a post, a hashtag) reports its hub page's id, so an SEO plugin
+		// describes every item as that page and prints the page's shortlink. No owner can set values per item
+		// there, so this overrules no choice: the item's own values go to Yoast and Rank Math through their
+		// filters, and they print the only set of tags. A hub root keeps theirs.
+		if ( ! empty( $descriptor['item'] ) ) {
+			self::feed_seo_plugins( $descriptor, $title );
 			remove_action( 'wp_head', 'wp_shortlink_wp_head', 10 );
 		}
 
@@ -222,6 +202,66 @@ final class HeadMeta {
 		// claimed here as well or the Community Name reaches only some of the
 		// community's own pages.
 		PageRouter::apply_community_name_to_title();
+	}
+
+	/**
+	 * Hand an item's title, description, type and image to Yoast and Rank Math through their own filters.
+	 *
+	 * @param array<string,mixed> $d         Surface descriptor.
+	 * @param string              $doc_title The item's document title, after buddynext_document_title.
+	 * @return void
+	 */
+	private static function feed_seo_plugins( array $d, string $doc_title ): void {
+		$title = trim( (string) ( $d['title'] ?? '' ) );
+		$desc  = self::prepare_description( (string) ( $d['description'] ?? '' ), ! empty( $d['plain_text'] ) );
+		$type  = (string) ( $d['type'] ?? '' );
+		$doc   = '' === $doc_title ? '' : $doc_title . ' ' . apply_filters( 'document_title_separator', '-' ) . ' ' . buddynext_site_name();
+
+		$values = array(
+			'wpseo_title'                                 => $doc,
+			'rank_math/frontend/title'                    => $doc,
+			'wpseo_opengraph_title'                       => $title,
+			'wpseo_twitter_title'                         => $title,
+			'rank_math/opengraph/facebook/og_title'       => $title,
+			'rank_math/opengraph/twitter/twitter_title'   => $title,
+			'wpseo_metadesc'                              => $desc,
+			'wpseo_opengraph_desc'                        => $desc,
+			'wpseo_twitter_description'                   => $desc,
+			'rank_math/frontend/description'              => $desc,
+			'rank_math/opengraph/facebook/og_description' => $desc,
+			'rank_math/opengraph/twitter/twitter_description' => $desc,
+			'wpseo_opengraph_type'                        => $type,
+			'rank_math/opengraph/type'                    => $type,
+		);
+		foreach ( $values as $hook => $value ) {
+			if ( '' !== $value ) {
+				add_filter( $hook, static fn(): string => $value );
+			}
+		}
+
+		// Added first, so the item's image leads their list ahead of the hub page's.
+		$image = self::sanitize_image( (string) ( $d['image'] ?? '' ) );
+		if ( '' !== $image ) {
+			add_filter(
+				'wpseo_add_opengraph_images',
+				static function ( $images ) use ( $image ) {
+					if ( is_object( $images ) && method_exists( $images, 'add_image_by_url' ) ) {
+						$images->add_image_by_url( $image );
+					}
+					return $images;
+				}
+			);
+			foreach ( array( 'facebook', 'twitter' ) as $network ) {
+				add_action(
+					"rank_math/opengraph/{$network}/add_images",
+					static function ( $images ) use ( $image ): void {
+						if ( is_object( $images ) && method_exists( $images, 'add_image' ) ) {
+							$images->add_image( $image );
+						}
+					}
+				);
+			}
+		}
 	}
 
 	/**
@@ -423,6 +463,11 @@ final class HeadMeta {
 
 		if ( $noindex ) {
 			echo "<meta name=\"robots\" content=\"noindex, nofollow\" />\n";
+		}
+
+		// An SEO plugin prints the description and social tags, fed this surface's values in emit().
+		if ( PageRouter::seo_plugin_active() ) {
+			return;
 		}
 
 		if ( '' !== $description ) {

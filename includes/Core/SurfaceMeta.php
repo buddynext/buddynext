@@ -120,7 +120,8 @@ final class SurfaceMeta {
 		$hashtag = \BuddyNext\Hashtags\HashtagService::slug_from_request();
 
 		if ( 'hashtag' === $action && '' !== $hashtag ) {
-			return self::describe_directory(
+			// A hashtag page is its own item, not the activity hub page it is served from.
+			return array( 'item' => true ) + self::describe_directory(
 				/* translators: %s: hashtag without the leading hash. */
 				sprintf( __( '#%s', 'buddynext' ), $hashtag ),
 				PageRouter::hashtag_feed_url( $hashtag )
