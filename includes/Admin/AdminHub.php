@@ -583,6 +583,7 @@ class AdminHub {
 		// and collapses the moment you open, say, Monetization — the owner is inside
 		// the plugin and the sidebar says they are nowhere.
 		add_filter( 'parent_file', array( $this, 'filter_parent_file' ) );
+		add_filter( 'submenu_file', array( $this, 'filter_submenu_file' ) );
 		// Send every registered legacy page slug to its hub tab. Priority 11 so it
 		// runs after the admin_menu pass that registers the tabs (and therefore
 		// their legacy_page declarations), but still before anything renders.
@@ -1503,6 +1504,32 @@ class AdminHub {
 		}
 
 		return $parent_file;
+	}
+
+	/**
+	 * Highlight a deep-link submenu entry (License, Add-ons) on the tab it opens.
+	 *
+	 * Those entries link to one tab of a section, so core matched the section's page alone and lit the
+	 * section's own entry (License lit Home). An entry whose URL names this page AND this tab wins.
+	 *
+	 * @param string|null $submenu_file Submenu slug WordPress resolved.
+	 * @return string|null
+	 */
+	public function filter_submenu_file( $submenu_file ) {
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- reads which admin screen is rendered; changes nothing.
+		$page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
+		$tab  = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : '';
+		// phpcs:enable WordPress.Security.NonceVerification.Recommended
+		if ( '' === $page || '' === $tab ) {
+			return $submenu_file;
+		}
+		foreach ( (array) ( $GLOBALS['submenu'][ self::TOP_SLUG ] ?? array() ) as $item ) {
+			wp_parse_str( (string) wp_parse_url( html_entity_decode( (string) ( $item[2] ?? '' ) ), PHP_URL_QUERY ), $query );
+			if ( ( $query['page'] ?? '' ) === $page && ( $query['tab'] ?? '' ) === $tab ) {
+				return (string) $item[2];
+			}
+		}
+		return $submenu_file;
 	}
 
 	/**
