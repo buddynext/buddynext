@@ -5428,7 +5428,9 @@ html[data-bn-font-scale="120"] { font-size: 120%; }
  * is still a containing block for the ::after. A control that later needs its
  * own ::after must drop out of these lists rather than fight them.
  * Touch keeps the larger floors set above and in each component's own
- * (pointer: coarse) rule.
+ * (pointer: coarse) rule. Hashtags and mentions inside post text are left out
+ * on purpose: inline links in a sentence are exempt (WCAG 2.5.8), and a grown
+ * hit area there would take taps meant for the lines above and below.
  * ════════════════════════════════════════════════════════════════════════ */
 :where(
 	.bn-rail__toggle,
@@ -5439,7 +5441,8 @@ html[data-bn-font-scale="120"] { font-size: 120%; }
 	.bn-dm-msg__action,
 	.bn-notif-row__dismiss,
 	.bn-follow-btn,
-	.bn-auth-pw__toggle
+	.bn-auth-pw__toggle,
+	a.bn-post-card__avatar-link
 ) {
 	--bn-hit: var(--bn-tap);
 }
@@ -5455,25 +5458,30 @@ html[data-bn-font-scale="120"] { font-size: 120%; }
 	a.bn-pf-task__cta,
 	a.bn-sd-card__name-link,
 	a.bn-auth-link,
-	.bn-dm-compose__chip-x
+	.bn-dm-compose__chip-x,
+	a.bn-post-card__shared-name,
+	a.bn-sbar-row__name,
+	.bn-pf-meta__item a
 ) {
 	--bn-hit: var(--bn-tap-min);
 }
 :where(
 	.bn-rail__toggle, .bn-composer__tool, .bn-post-card__menu, .bn-post-card__action-btn, .bn-md-card__menu,
-	.bn-dm-msg__action, .bn-notif-row__dismiss, .bn-follow-btn, .bn-auth-pw__toggle,
+	.bn-dm-msg__action, .bn-notif-row__dismiss, .bn-follow-btn, .bn-auth-pw__toggle, a.bn-post-card__avatar-link,
 	.bn-post-card__author-name, .bn-post-card__handle, .bn-post-card__time-link, a.bn-post-card__space-link,
 	.bn-post-card__bridge-title, .bn-md-card__name a, .bn-sidebar-see-all, a.bn-nav-metric, a.bn-pf-task__cta,
-	a.bn-sd-card__name-link, a.bn-auth-link, .bn-dm-compose__chip-x
+	a.bn-sd-card__name-link, a.bn-auth-link, .bn-dm-compose__chip-x,
+	a.bn-post-card__shared-name, a.bn-sbar-row__name, .bn-pf-meta__item a
 ) {
 	position: relative;
 }
 :where(
 	.bn-rail__toggle, .bn-composer__tool, .bn-post-card__menu, .bn-post-card__action-btn, .bn-md-card__menu,
-	.bn-dm-msg__action, .bn-notif-row__dismiss, .bn-follow-btn, .bn-auth-pw__toggle,
+	.bn-dm-msg__action, .bn-notif-row__dismiss, .bn-follow-btn, .bn-auth-pw__toggle, a.bn-post-card__avatar-link,
 	.bn-post-card__author-name, .bn-post-card__handle, .bn-post-card__time-link, a.bn-post-card__space-link,
 	.bn-post-card__bridge-title, .bn-md-card__name a, .bn-sidebar-see-all, a.bn-nav-metric, a.bn-pf-task__cta,
-	a.bn-sd-card__name-link, a.bn-auth-link, .bn-dm-compose__chip-x
+	a.bn-sd-card__name-link, a.bn-auth-link, .bn-dm-compose__chip-x,
+	a.bn-post-card__shared-name, a.bn-sbar-row__name, .bn-pf-meta__item a
 )::after {
 	content: "";
 	position: absolute;
