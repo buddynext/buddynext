@@ -236,7 +236,7 @@ class Members extends AdminPageBase {
 				// join would silently drop most of the directory from this view.
 				//
 				// The expression is COPIED from the member directory
-				// (Profile/MemberDirectoryService.php, sort=most_active) and must
+				// (Profile/MemberDirectoryService::activity_sort_sql() as staff see it) and must
 				// stay identical to it. If the two diverge, the same member ranks
 				// differently in the admin list than on the directory the owner is
 				// looking at, which is worse than the sort being slightly slow.

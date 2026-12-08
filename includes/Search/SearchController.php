@@ -208,7 +208,7 @@ class SearchController extends \BuddyNext\REST\BaseRestController {
 						'default'     => false,
 					),
 					'sort'              => array(
-						'description'       => __( 'Sort order: newest, alphabetical, most_active, or online.', 'buddynext' ),
+						'description'       => __( 'Sort order: newest, alphabetical, or online (recently active). most_active is an alias of online.', 'buddynext' ),
 						'type'              => 'string',
 						'required'          => false,
 						'default'           => 'newest',

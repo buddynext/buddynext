@@ -1854,6 +1854,7 @@ function buddynext_members_directory_context( array $overrides = array() ): stri
 	$defaults = array(
 		'search'           => '',
 		'sort'             => 'newest',
+		'defaultSort'      => 'newest',
 		'relation'         => 'all',
 		'memberType'       => '',
 		'onlineOnly'       => false,
