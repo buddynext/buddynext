@@ -283,9 +283,9 @@ html:has( .bn-app__main, .bn-app--auth ) { scrollbar-gutter: stable; }
 	--bn-dur-slow: 400ms;
 
 	/* Layout */
-	/* --bn-topbar-h is 0 because the BN-owned topbar was removed; the active
-	 * theme's get_header() is now the only top navigation. The token remains
-	 * so existing calc() expressions in feature stylesheets keep working. */
+	/* --bn-topbar-h: the height of the host theme's STICKY header, so BN's sticky
+	 * rails and panels pin below it. 0 here; TokenService sets it for Reign and
+	 * BuddyX under their sticky-header body class (admin bar not included). */
 	--bn-topbar-h:     0px;
 	--bn-railw:        260px;
 	--bn-content-max:  720px;
@@ -650,6 +650,13 @@ html[data-bn-font-scale="120"] { --bn-text-scale: 1.2; }
 		   a blue button on a red-accent site. */
 		--bn-accent-fg: var(--bn-accent-fg-auto);
 		--bn-accent-solid: var(--bn-accent-solid-auto);
+		/* The label for --bn-accent-solid-auto in every mode: dark mode redefines
+		   --bn-accent-fg-auto for its light text accent, the filled primary button
+		   still needs the 0.45 switch its fill was built with. */
+		--bn-accent-solid-fg-auto: color(from var(--bn-accent) srgb-linear
+			clamp(0, sign(0.45 - (0.2126 * r + 0.7152 * g + 0.0722 * b)), 1)
+			clamp(0, sign(0.45 - (0.2126 * r + 0.7152 * g + 0.0722 * b)), 1)
+			clamp(0, sign(0.45 - (0.2126 * r + 0.7152 * g + 0.0722 * b)), 1));
 
 		/* Auth panel and default profile cover. The brand scaled in linear sRGB to
 		   a luminance of at most 0.15 (white text then reads at 5.25:1, even on
@@ -3187,17 +3194,28 @@ html[data-bn-font-scale="120"] { font-size: 120%; }
 .bn-btn[data-variant="primary"]:hover { background: color-mix(in oklab, var(--bn-accent-solid) 82%, black); }
 
 /* Dark mode: the light accent used for text and rings is too pale as a button fill (it reads as disabled). The primary
-   button gets a deeper fill with a white label (white on L55 is 4.5:1 or better), the same family as the light theme. */
+   button takes the light theme's fill, built from the accent in use (a host theme's red stays red): deepened to a
+   white-label luminance, or a light accent (yellow) kept with a dark label. The oklch values are the fallback for
+   browsers without relative colour. OS dark under data-bn-theme="auto" gets the same rule. */
 [data-bn-theme="dark"] .bn-btn[data-variant="primary"],
 [data-theme="dark"] .bn-btn[data-variant="primary"],
 [data-bx-mode="dark"] .bn-btn[data-variant="primary"] {
-	background: oklch(52% var(--bn-chroma, 0.15) var(--bn-hue));
-	color: oklch(99% 0 0);
+	background: var(--bn-accent-solid-auto, oklch(52% var(--bn-chroma, 0.15) var(--bn-hue)));
+	color: var(--bn-accent-solid-fg-auto, oklch(99% 0 0));
 }
 [data-bn-theme="dark"] .bn-btn[data-variant="primary"]:hover,
 [data-theme="dark"] .bn-btn[data-variant="primary"]:hover,
 [data-bx-mode="dark"] .bn-btn[data-variant="primary"]:hover {
-	background: oklch(58% var(--bn-chroma, 0.15) var(--bn-hue));
+	background: color-mix(in oklab, var(--bn-accent-solid-auto, oklch(52% var(--bn-chroma, 0.15) var(--bn-hue))) 85%, white);
+}
+@media (prefers-color-scheme: dark) {
+	[data-bn-theme="auto"] .bn-btn[data-variant="primary"] {
+		background: var(--bn-accent-solid-auto, oklch(52% var(--bn-chroma, 0.15) var(--bn-hue)));
+		color: var(--bn-accent-solid-fg-auto, oklch(99% 0 0));
+	}
+	[data-bn-theme="auto"] .bn-btn[data-variant="primary"]:hover {
+		background: color-mix(in oklab, var(--bn-accent-solid-auto, oklch(52% var(--bn-chroma, 0.15) var(--bn-hue))) 85%, white);
+	}
 }
 
 .bn-btn[data-variant="secondary"] {

@@ -167,7 +167,7 @@
 	flex-shrink: 0;
 	align-self: flex-start;
 	position: sticky;
-	top: var(--bn-s6);
+	top: calc(var(--bn-topbar-h) + var(--bn-s6));
 }
 
 .bn-ca-sidebar__card {

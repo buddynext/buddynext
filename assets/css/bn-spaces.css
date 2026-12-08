@@ -2763,7 +2763,7 @@ a.bn-sh-statpill:focus-visible {
 .bn-space-mod__scope {
 	padding: 0;
 	position: sticky;
-	inset-block-start: var(--bn-s5);
+	inset-block-start: calc(var(--bn-topbar-h) + var(--bn-s5));
 }
 
 .bn-space-mod__scope-head {

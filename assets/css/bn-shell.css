@@ -269,11 +269,11 @@ body.admin-bar .bn-app.bn-app--embedded {
 	   Requires the theme-overflow override below, or a clipping ancestor defeats
 	   position:sticky entirely. */
 	position: sticky;
-	top: 16px;
+	top: calc(var(--bn-topbar-h) + 16px);
 	align-self: start;
 }
 body.admin-bar .bn-app__right {
-	top: 48px;
+	top: calc(var(--bn-topbar-h) + 48px);
 }
 
 /* ── BN owns the hub surface: no theme wrapper may clip it ────────────────────
@@ -299,25 +299,26 @@ body.bn-page .site-inner {
 .bn-app__rail {
 	border-inline-end: 1px solid var(--bn-line);
 	padding: var(--bn-s5) var(--bn-s2);
+	/* --bn-topbar-h: a host theme's sticky header (TokenService), 0 otherwise. */
 	position: sticky;
-	top: 0;
+	top: var(--bn-topbar-h);
 	align-self: start;
 	height: 100vh;
-	height: 100dvh;
+	height: calc(100dvh - var(--bn-topbar-h));
 	overflow-y: auto;
 	scrollbar-width: thin;
 }
 
 body.admin-bar .bn-app__rail {
-	top: 32px;
+	top: calc(var(--bn-topbar-h) + 32px);
 	height: calc(100vh - 32px);
-	height: calc(100dvh - 32px);
+	height: calc(100dvh - var(--bn-topbar-h) - 32px);
 }
 @media screen and (max-width: 782px) {
 	body.admin-bar .bn-app__rail {
-		top: 46px;
+		top: calc(var(--bn-topbar-h) + 46px);
 		height: calc(100vh - 46px);
-		height: calc(100dvh - 46px);
+		height: calc(100dvh - var(--bn-topbar-h) - 46px);
 	}
 }
 

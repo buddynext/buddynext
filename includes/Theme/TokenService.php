@@ -283,6 +283,26 @@ class TokenService {
 	}
 
 	/**
+	 * The height of a host theme's sticky header, as --bn-topbar-h, under the body
+	 * class the theme sets when its header is sticky. BN's sticky rails and panels
+	 * offset by it, so they pin below the header instead of sliding under it. The
+	 * admin bar is not included; BN's own admin-bar rules add it.
+	 *
+	 * Reign publishes --reign-header-height and --reign-topbar-height; BuddyX
+	 * publishes --bx-header-height. Another theme sets --bn-topbar-h through
+	 * buddynext_theme_token_map.
+	 *
+	 * @return array<string, array{0:string, 1:string}> template => [ body selector, value ].
+	 */
+	private function sticky_header_offsets(): array {
+		return array(
+			'reign-theme' => array( 'body.reign-sticky-header', 'calc(var(--reign-header-height, 0px) + var(--reign-topbar-height, 0px))' ),
+			'buddyx'      => array( 'body.sticky-header', 'var(--bx-header-height, 0px)' ),
+			'buddyx-pro'  => array( 'body.sticky-header', 'var(--bx-header-height, 0px)' ),
+		);
+	}
+
+	/**
 	 * Reign token map — BuddyNext base token => Reign CSS var, with a literal
 	 * fallback so an unconfigured value never breaks the cascade.
 	 *
@@ -518,6 +538,11 @@ class TokenService {
 				$template,
 				$declarations
 			);
+		}
+
+		$sticky = $this->sticky_header_offsets()[ $template ] ?? null;
+		if ( null !== $sticky ) {
+			$css .= sprintf( "\n\n/* Host-theme sticky header — %s */\n%s {\n\t--bn-topbar-h: %s;\n}", $template, $sticky[0], $sticky[1] );
 		}
 
 		return $css;
