@@ -28,6 +28,7 @@
 
 	var wpI18n = ( window.wp && window.wp.i18n ) || {};
 	var __ = wpI18n.__ || function ( s ) { return s; };
+	var sprintf = wpI18n.sprintf || function ( s, v ) { return s.replace( '%s', v ); };
 
 	var cfg = window.bnNavManager || {};
 	var i18n = cfg.i18n || {};
@@ -263,9 +264,14 @@
 
 	// ── Slug conflict detection ──────────────────────────────────────────────
 
-	function bnSetSlugHint( hintEl, status ) {
-		hintEl.className = 'bn-cf-hint bn-cf-hint--' + status;
-		if ( 'free' === status ) {
+	function bnSetSlugHint( hintEl, status, typed, saved ) {
+		hintEl.className = 'bn-cf-hint bn-cf-hint--' + ( 'invalid' === status ? 'block' : status );
+		if ( 'invalid' === status ) {
+			hintEl.textContent = __( 'Use letters, numbers and hyphens.', 'buddynext' );
+		} else if ( 'free' === status && saved && saved !== typed ) {
+			/* translators: %s: the slug as it will be saved. */
+			hintEl.textContent = sprintf( __( 'Available, saved as %s', 'buddynext' ), saved );
+		} else if ( 'free' === status ) {
 			hintEl.textContent = i18n.slugFree || __( 'Slug is available', 'buddynext' );
 		} else if ( 'warn' === status ) {
 			hintEl.textContent = i18n.slugWarn || __( 'A page already uses this slug. Saving will be refused unless you choose that page as this hub\'s page.', 'buddynext' );
@@ -340,7 +346,7 @@
 					} )
 					.then( function ( json ) {
 						if ( json && json.status ) {
-							bnSetSlugHint( hintEl, json.status );
+							bnSetSlugHint( hintEl, json.status, slugVal, json.slug );
 						}
 					} )
 					.catch( function () {} );
