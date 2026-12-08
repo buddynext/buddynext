@@ -4612,6 +4612,11 @@ class PageRouter {
 	public const ONE_SHOT_ARGS = array(
 		\BuddyNext\Auth\SessionIssuer::FIRST_PAGE_ARG,
 		'bn_notice',
+		'bn_conflict_hub',
+		'bn_conflict_kind',
+		'bn_conflict_other',
+		'bn_conflict_page',
+		'bn_conflict_slug',
 		'bn_error',
 		'bn_verified',
 		'bn_email_changed',

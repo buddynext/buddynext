@@ -168,7 +168,7 @@ class NavManager extends AdminPageBase {
 		if ( 'pages_saved' === $notice ) {
 			AdminPageBase::render_notice( __( 'Pages & URLs saved.', 'buddynext' ), 'success' );
 		} elseif ( 'pages_conflict' === $notice ) {
-			AdminPageBase::render_notice( __( 'That URL slug is already used by another hub or an existing page. Nothing was saved: change the slug and try again.', 'buddynext' ), 'error' );
+			AdminPageBase::render_notice( $this->conflict_message(), 'error' );
 		} elseif ( 'pages_error' === $notice ) {
 			// handle_save_hub_pages() saves the URL slugs first, then attempts any
 			// requested page creation; a failed create is skipped (the hub keeps its
@@ -331,28 +331,29 @@ class NavManager extends AdminPageBase {
 			if ( '' === $slug ) {
 				$slug = $cfg['default'];
 			}
-			if ( in_array( $slug, self::RESERVED_SLUGS, true ) || isset( $seen[ $slug ] ) ) {
-				wp_safe_redirect( add_query_arg( 'bn_notice', 'pages_conflict', $pages_url ) );
-				exit;
-			}
-			// A page/post already owns this slug. That is only a real conflict when
-			// it is some OTHER page — if the admin is (re)assigning that very page
-			// as this hub's backing page, or it is already assigned, allow it.
-			// Without the page_id check, you could never assign an existing page
-			// whose slug matches the hub slug (e.g. a hand-made "members" page).
 			$selected_page_id = absint( ( (array) ( $raw[ $hub ] ?? array() ) )['page_id'] ?? 0 );
-			$existing         = get_page_by_path( $slug, OBJECT, array( 'page', 'post' ) );
-			if ( $existing instanceof \WP_Post
-				&& (int) get_option( $cfg['page_opt'], 0 ) !== (int) $existing->ID
-				&& $selected_page_id !== (int) $existing->ID
-			) {
-				wp_safe_redirect( add_query_arg( 'bn_notice', 'pages_conflict', $pages_url ) );
+			$conflict         = $this->slug_conflict( $slug, (string) $hub, absint( get_option( $cfg['page_opt'], 0 ) ), $selected_page_id, array_flip( $seen ) );
+			if ( null !== $conflict ) {
+				wp_safe_redirect(
+					add_query_arg(
+						array(
+							'bn_notice'         => 'pages_conflict',
+							'bn_conflict_hub'   => $hub,
+							'bn_conflict_kind'  => $conflict['kind'],
+							'bn_conflict_other' => $conflict['hub'] ?? '',
+							'bn_conflict_page'  => $conflict['post_id'] ?? 0,
+							'bn_conflict_slug'  => $slug,
+						),
+						$pages_url
+					)
+				);
 				exit;
 			}
 			$seen[ $slug ] = $hub;
 		}
 
 		$create_failed = false;
+		$assigned      = array();
 		foreach ( $catalogue as $hub => $cfg ) {
 			$hub_data       = (array) ( $raw[ $hub ] ?? array() );
 			$effective_slug = '';
@@ -378,6 +379,16 @@ class NavManager extends AdminPageBase {
 			update_option( $cfg['page_opt'], $page_id );
 
 			$this->reconcile_backing_page( $page_id, $previous_page_id, $effective_slug );
+			$assigned[ $page_id ] = $effective_slug;
+		}
+
+		// Two hubs trading slugs in one save: the first page reconciled could not take
+		// a slug the second hub's page still held, so WordPress suffixed it. The second
+		// page has moved by now; give the first its slug.
+		foreach ( $assigned as $page_id => $slug ) {
+			if ( $page_id > 0 && '' !== $slug && get_post_field( 'post_name', $page_id ) !== $slug ) {
+				$this->reconcile_backing_page( $page_id, $page_id, $slug );
+			}
 		}
 
 		wp_safe_redirect(
@@ -447,12 +458,156 @@ class NavManager extends AdminPageBase {
 		}
 
 		if ( '' !== $slug && $slug !== $page->post_name ) {
+			// A draft still holding the slug (the page retired above, or one 1.3.1 left
+			// behind) would make WordPress suffix this page "-2" (card 10580057308).
+			$this->release_slug( $slug, $page_id );
 			$update['post_name'] = $slug;
 		}
 
 		if ( count( $update ) > 1 ) {
 			wp_update_post( $update );
 		}
+	}
+
+	/**
+	 * The one slug rule for Pages & URLs, shared by the save and the live probe.
+	 *
+	 * A slug is taken by a reserved word, by another hub, or by a page or post that
+	 * can serve the address: published, private, scheduled or pending. Those belong
+	 * to the owner, so they are named and never renamed. A draft cannot serve an
+	 * address (WordPress treats a draft slug as provisional), so it is not a
+	 * conflict; release_slug() moves it off when the hub's page takes the slug.
+	 *
+	 * @param string               $slug         Sanitized slug.
+	 * @param string               $hub          Hub being saved.
+	 * @param int                  $assigned_id  Page the hub points at now.
+	 * @param int                  $selected_id  Page chosen for the hub in this save.
+	 * @param array<string,string> $other_hubs Hub key => slug for the other hubs.
+	 * @return array{kind:string, hub?:string, post_id?:int}|null Null when the slug is free.
+	 */
+	private function slug_conflict( string $slug, string $hub, int $assigned_id, int $selected_id, array $other_hubs ): ?array {
+		if ( in_array( $slug, self::RESERVED_SLUGS, true ) ) {
+			return array( 'kind' => 'reserved' );
+		}
+		foreach ( $other_hubs as $other => $other_slug ) {
+			if ( (string) $other !== $hub && $other_slug === $slug ) {
+				return array(
+					'kind' => 'hub',
+					'hub'  => (string) $other,
+				);
+			}
+		}
+		$holders = get_posts(
+			array(
+				'name'             => $slug,
+				'post_type'        => array( 'page', 'post' ),
+				'post_status'      => array( 'publish', 'private', 'future', 'pending' ),
+				'post_parent'      => 0,
+				'posts_per_page'   => 3,
+				'fields'           => 'ids',
+				'no_found_rows'    => true,
+				'suppress_filters' => true,
+			)
+		);
+		foreach ( $holders as $holder ) {
+			if ( (int) $holder !== $assigned_id && (int) $holder !== $selected_id ) {
+				return array(
+					'kind'    => 'page',
+					'post_id' => (int) $holder,
+				);
+			}
+		}
+		return null;
+	}
+
+	/**
+	 * The Pages & URLs conflict notice: which hub, which slug, and what holds it.
+	 *
+	 * Reads the redirect's query args; hub keys are checked against the catalogue
+	 * and the page id is resolved here, so nothing from the URL is printed raw.
+	 *
+	 * @return string Plain text; AdminPageBase::render_notice() escapes it.
+	 */
+	private function conflict_message(): string {
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- read-only notice routing.
+		$catalogue = $this->page_hub_catalogue();
+		$hub       = sanitize_key( wp_unslash( (string) ( $_GET['bn_conflict_hub'] ?? '' ) ) );
+		$other     = sanitize_key( wp_unslash( (string) ( $_GET['bn_conflict_other'] ?? '' ) ) );
+		$kind      = sanitize_key( wp_unslash( (string) ( $_GET['bn_conflict_kind'] ?? '' ) ) );
+		$slug      = sanitize_title( wp_unslash( (string) ( $_GET['bn_conflict_slug'] ?? '' ) ) );
+		$page_id   = absint( $_GET['bn_conflict_page'] ?? 0 );
+		// phpcs:enable WordPress.Security.NonceVerification.Recommended
+
+		$generic = __( 'That URL slug is already used by another hub or an existing page. Nothing was saved: change the slug and try again.', 'buddynext' );
+		if ( ! isset( $catalogue[ $hub ] ) || '' === $slug ) {
+			return $generic;
+		}
+		$hub_label = (string) $catalogue[ $hub ]['label'];
+
+		if ( 'reserved' === $kind ) {
+			/* translators: 1: URL slug, 2: hub name. */
+			return sprintf( __( '"%1$s" is a WordPress address and cannot be the %2$s URL. Nothing was saved: choose another slug.', 'buddynext' ), $slug, $hub_label );
+		}
+		if ( 'hub' === $kind && isset( $catalogue[ $other ] ) ) {
+			/* translators: 1: URL slug, 2: hub name, 3: the other hub's name. */
+			return sprintf( __( '"%1$s" cannot be the %2$s URL because %3$s already uses it. Nothing was saved: give each hub its own slug.', 'buddynext' ), $slug, $hub_label, (string) $catalogue[ $other ]['label'] );
+		}
+		$holder = $page_id > 0 ? get_post( $page_id ) : null;
+		if ( 'page' === $kind && $holder instanceof \WP_Post ) {
+			return sprintf(
+				/* translators: 1: URL slug, 2: hub name, 3: page or post title, 4: its status (Published, Private, Scheduled, Pending). */
+				__( '"%1$s" cannot be the %2$s URL because the page "%3$s" (%4$s) already uses it. Nothing was saved: choose that page as the %2$s page, change its slug, or choose another slug.', 'buddynext' ),
+				$slug,
+				$hub_label,
+				'' !== $holder->post_title ? $holder->post_title : __( '(no title)', 'buddynext' ),
+				(string) ( get_post_status_object( $holder->post_status )->label ?? $holder->post_status )
+			);
+		}
+		return $generic;
+	}
+
+	/**
+	 * Move draft pages off a slug the hub's page is about to take.
+	 *
+	 * Only drafts: a private, scheduled or pending page is the owner's and stops the
+	 * save in slug_conflict() instead.
+	 *
+	 * @param string $slug    Slug to free.
+	 * @param int    $keep_id The hub's page, left alone.
+	 * @return void
+	 */
+	private function release_slug( string $slug, int $keep_id ): void {
+		$drafts = get_posts(
+			array(
+				'name'             => $slug,
+				'post_type'        => 'page',
+				'post_status'      => 'draft',
+				'post_parent'      => 0,
+				'post__not_in'     => array( $keep_id ),
+				'posts_per_page'   => 10,
+				'fields'           => 'ids',
+				'no_found_rows'    => true,
+				'suppress_filters' => true,
+			)
+		);
+		foreach ( $drafts as $draft_id ) {
+			wp_update_post(
+				array(
+					'ID'        => (int) $draft_id,
+					'post_name' => self::retired_name( $slug ),
+				)
+			);
+		}
+	}
+
+	/**
+	 * The address a retired hub page moves to: its old slug with a "-retired" suffix.
+	 *
+	 * @param string $name Current post_name.
+	 * @return string
+	 */
+	private static function retired_name( string $name ): string {
+		return ( '' === $name || str_ends_with( $name, '-retired' ) ) ? $name : $name . '-retired';
 	}
 
 	/**
@@ -2266,8 +2421,9 @@ class NavManager extends AdminPageBase {
 	 *
 	 * Returns:
 	 *   'free'  — slug is unclaimed, safe to use
-	 *   'warn'  — slug matches an existing WP post/page (BN rewrite wins but
-	 *             the existing page becomes unreachable via its old URL)
+	 *   'warn'  — a published, private, scheduled or pending page or post holds
+	 *             the slug; the save refuses it unless that page is chosen as
+	 *             this hub's page (a draft holder is not a conflict)
 	 *   'block' — slug is a reserved WP keyword or claimed by another BN hub
 	 *
 	 * @param string $slug         Proposed slug (sanitized internally).
@@ -2282,50 +2438,26 @@ class NavManager extends AdminPageBase {
 			return 'block';
 		}
 
-		// 1. Reserved WordPress keywords.
-		if ( in_array( $slug, self::RESERVED_SLUGS, true ) ) {
-			return 'block';
-		}
-
-		// 2. Another BN hub already uses this slug.
-		$hub_options = array(
-			'feed'          => 'buddynext_slug_activity',
-			'people'        => 'buddynext_slug_people',
-			'spaces'        => 'buddynext_slug_spaces',
-			'messages'      => 'buddynext_slug_messages',
-			'notifications' => 'buddynext_slug_notifications',
-			'auth'          => 'buddynext_slug_auth',
-		);
-
-		foreach ( $hub_options as $hub => $option ) {
-			if ( $hub === $current_hub ) {
-				continue;
+		// The same rule the save applies (slug_conflict()), read against the slugs
+		// the hubs hold now: a reserved word or another hub blocks; a page that can
+		// serve the address warns, because it can still be chosen as this hub's page.
+		$other_hubs = array();
+		$assigned   = 0;
+		foreach ( $this->page_hub_catalogue() as $hub => $cfg ) {
+			if ( '' !== $cfg['slug_opt'] ) {
+				$other_hubs[ (string) $hub ] = (string) get_option( $cfg['slug_opt'], '' );
 			}
-			$existing = (string) get_option( $option, '' );
-			if ( '' !== $existing && $existing === $slug ) {
-				return 'block';
+			if ( (string) $hub === $current_hub ) {
+				$assigned = absint( get_option( $cfg['page_opt'], 0 ) );
 			}
 		}
 
-		// 3. Existing WP post or page has this slug.
-		global $wpdb;
-		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
-		$count = (int) $wpdb->get_var(
-			$wpdb->prepare(
-				"SELECT COUNT(*) FROM {$wpdb->posts}
-				  WHERE post_name   = %s
-				    AND post_status = 'publish'
-				    AND post_type   IN ('post', 'page')",
-				$slug
-			)
-		);
-		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
-
-		if ( $count > 0 ) {
-			return 'warn';
+		$conflict = $this->slug_conflict( $slug, $current_hub, $assigned, 0, $other_hubs );
+		if ( null === $conflict ) {
+			return 'free';
 		}
 
-		return 'free';
+		return 'page' === $conflict['kind'] ? 'warn' : 'block';
 	}
 
 	// ── Private helpers ───────────────────────────────────────────────────────
