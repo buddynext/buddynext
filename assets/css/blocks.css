@@ -295,7 +295,7 @@
 	align-items: center;
 	gap: var(--bn-s1);
 	padding: var(--bn-s2) var(--bn-s4);
-	border-radius: var(--bn-r-md);
+	border-radius: var(--bn-btn-r);
 	font-family: var(--font-body);
 	font-size: var(--text-sm);
 	font-weight: var(--fw-semibold);

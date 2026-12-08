@@ -160,4 +160,13 @@ class TokenServiceTest extends \WP_UnitTestCase {
 		$css = $this->service->build_css();
 		$this->assertStringContainsString( '--bg: #000000', $css );
 	}
+
+	/**
+	 * BuddyX maps the button radius onto --bn-btn-r, so every .bn-btn takes the
+	 * theme's Customizer button shape, with BuddyNext's own as the fallback.
+	 */
+	public function test_buddyx_map_follows_theme_button_radius(): void {
+		$map = ( new \ReflectionMethod( TokenService::class, 'buddyx_map' ) )->invoke( $this->service );
+		$this->assertSame( 'var(--button-border-radius, var(--bn-r-md))', $map['--bn-btn-r'] ?? null );
+	}
 }

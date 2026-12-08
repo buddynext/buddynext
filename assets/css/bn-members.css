@@ -16,7 +16,7 @@
  * properties throughout for RTL parity.
  *
  * Legacy class rules (.bn-member-card, .bn-member-name, .bn-member-handle,
- * .bn-card-actions, .bn-btn-message, .bn-pagination, .bn-page-btn) are
+ * .bn-card-actions, .bn-pagination, .bn-page-btn) are
  * preserved for templates/spaces/members.php and
  * templates/profile/connections.php which still consume them. Those
  * surfaces will migrate in their own sweeps.
@@ -686,7 +686,7 @@
  * ════════════════════════════════════════════════════════════════════════════ */
 
 /* .bn-member-card / .bn-member-name / .bn-member-handle / .bn-card-actions /
-	.bn-btn-message / .bn-pagination / .bn-page-btn are the SHARED member-card +
+	.bn-pagination / .bn-page-btn are the SHARED member-card +
 	pagination component — now defined once in bn-base.css (loaded on every BN
 	page) so they render styled wherever member cards appear (directory, profile
 	panels + shortcodes, search results), not only where bn-members.css loads. */

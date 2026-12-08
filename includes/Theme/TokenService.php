@@ -360,6 +360,10 @@ class TokenService {
 	 * BuddyX / BuddyX Pro token map — BuddyNext base token => BuddyX CSS var, with
 	 * a literal fallback so an unconfigured value never breaks the cascade.
 	 *
+	 * Covers colour, surfaces, borders, text, fonts and the button radius
+	 * (BuddyX's Customizer "Button Border Radius", published as
+	 * --button-border-radius), so every .bn-btn takes the theme's button shape.
+	 *
 	 * @return array<string,string>
 	 */
 	private function buddyx_map(): array {
@@ -396,6 +400,8 @@ class TokenService {
 			// subtitles are written in this, and at 70% they sat at about 3.6:1 on
 			// BuddyX's page and 3.9:1 on its cards. 82% clears 4.5:1 on both.
 			'--bn-ink-3'      => 'color-mix(in oklab, var(--bn-ink-2) 82%, var(--bn-surface))',
+			// Button shape - the theme's button radius; BuddyNext's own when unset.
+			'--bn-btn-r'      => 'var(--button-border-radius, var(--bn-r-md))',
 		);
 
 		// BuddyX stores typography per element in the customizer: `typography_option`
