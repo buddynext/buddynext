@@ -303,13 +303,23 @@ final class HeadMeta {
 					return $images;
 				}
 			);
+			// Rank Math drops a URL it adds itself unless it ends in an image extension (a Gravatar or a
+			// signed media link has none); a URL returned from its image filter skips that check. The filter
+			// is attached only around this one add, so the hub page's own image is left as Rank Math found it.
 			foreach ( array( 'facebook', 'twitter' ) as $network ) {
 				add_action(
 					"rank_math/opengraph/{$network}/add_images",
-					static function ( $images ) use ( $image ): void {
-						if ( is_object( $images ) && method_exists( $images, 'add_image' ) ) {
-							$images->add_image( $image );
+					static function ( $images ) use ( $image, $title, $network ): void {
+						if ( ! is_object( $images ) || ! method_exists( $images, 'add_image' ) ) {
+							return;
 						}
+						$url = static fn(): string => $image;
+						$alt = static fn( $attachment ) => is_array( $attachment ) && '' !== $title ? array( 'alt' => $title ) + $attachment : $attachment;
+						add_filter( "rank_math/opengraph/{$network}/image", $url );
+						add_filter( "rank_math/opengraph/{$network}/image_array", $alt );
+						$images->add_image();
+						remove_filter( "rank_math/opengraph/{$network}/image", $url );
+						remove_filter( "rank_math/opengraph/{$network}/image_array", $alt );
 					}
 				);
 			}

@@ -239,6 +239,19 @@ class HeadMetaTest extends WP_UnitTestCase {
 		$this->assertSame( $images, $returned, 'Yoast reuses the container the filter returns.' );
 		$this->assertSame( array( 'https://example.test/alice.jpg' ), $images->urls );
 		$this->assertSame( $resets + 1, \RankMath\Paper\Paper::$resets, 'Rank Math keeps the canonical it cached at `wp`.' );
+
+		// Rank Math: an extensionless image (a Gravatar) must arrive through its image filter, unvalidated.
+		$rank_math = new class() {
+			/** @var array<int,array<string,string>> */
+			public array $added = array();
+			public function add_image( string $attachment = '' ): void {
+				$url = (string) apply_filters( 'rank_math/opengraph/facebook/image', $attachment );
+				$this->added[] = (array) apply_filters( 'rank_math/opengraph/facebook/image_array', array( 'url' => $url, 'validated' => $url === $attachment ? 'yes' : 'no' ) );
+			}
+		};
+		do_action( 'rank_math/opengraph/facebook/add_images', $rank_math );
+		$this->assertSame( array( array( 'alt' => 'Alice', 'url' => 'https://example.test/alice.jpg', 'validated' => 'no' ) ), $rank_math->added );
+		$this->assertSame( 'hub.jpg', apply_filters( 'rank_math/opengraph/facebook/image', 'hub.jpg' ), 'The hub page image is left alone.' );
 	}
 
 	/**
