@@ -1285,12 +1285,16 @@
 			lockHint.textContent = I18N.privacyLocked || 'The site owner sets who can see media.';
 			host.appendChild( lockHint );
 		}
-		host.appendChild( field( __( 'Allow downloads' ), dl ) );
-		// Say what the switch can and cannot do, so an owner does not rely on it as protection.
-		var dlHint = document.createElement( 'p' );
-		dlHint.className = 'bn-lightbox__field-hint';
-		dlHint.textContent = __( 'Off removes the Download button and the player\'s download option. It cannot stop someone who can play or view it from saving or recording it.' );
-		host.appendChild( dlHint );
+		// With the site's downloads off no item can allow them, so the box would do nothing: leave it out.
+		var offerDownload = !! cfg.downloadsOn; // wp_localize_script sends '1' or ''.
+		if ( offerDownload ) {
+			host.appendChild( field( __( 'Allow downloads' ), dl ) );
+			// Say what the switch can and cannot do, so an owner does not rely on it as protection.
+			var dlHint = document.createElement( 'p' );
+			dlHint.className = 'bn-lightbox__field-hint';
+			dlHint.textContent = __( 'Off removes the Download button and the player\'s download option. It cannot stop someone who can play or view it from saving or recording it.' );
+			host.appendChild( dlHint );
+		}
 
 		var actions = document.createElement( 'div' );
 		actions.className = 'bn-lightbox__panel-actions';
@@ -1298,8 +1302,10 @@
 			var changes = {
 				title: title.value,
 				description: desc.value,
-				allow_download: dl.checked,
 			};
+			if ( offerDownload ) {
+				changes.allow_download = dl.checked;
+			}
 			// Only a level the member actually chose is sent, so an item whose current level is not in
 			// the list is never changed by pressing Save on something else.
 			if ( privacyTouched && privacy.options.length > 0 ) {

@@ -105,6 +105,9 @@ class MediaAssets {
 				// Media reporting is WPMediaVerse's own owner setting (on by default). Ask it, so an
 				// owner who turns it off gets no Report button rather than one that answers 403.
 				'canReport'        => class_exists( '\\WPMediaVerse\\Social\\ReportService' ) && \WPMediaVerse\Social\ReportService::reports_enabled(),
+				// MediaVerse's own download rule for a photo with no per-item opt-out, i.e. the site switch. Off means
+				// no item may allow downloads, so the Edit panel offers no box.
+				'downloadsOn'      => self::site_downloads_on(),
 				// The levels the Edit panel offers. MediaVerse Pro adds them to each media response; MediaVerse
 				// Free alone does not, so its own list (the one its pickers print) is handed over here and the
 				// panel is never left with an empty select. Empty when MediaVerse is not available.
@@ -173,6 +176,16 @@ class MediaAssets {
 		if ( function_exists( 'buddynext_get_template' ) ) {
 			buddynext_get_template( 'partials/media-lightbox.php' );
 		}
+	}
+
+	/**
+	 * Whether the site lets photos, video and audio be downloaded at all, answered by MediaVerse's own rule.
+	 *
+	 * @return bool True when MediaVerse is absent too, so nothing is hidden on its behalf.
+	 */
+	private static function site_downloads_on(): bool {
+		$rule = array( '\WPMediaVerse\Repository\MediaRepository', 'download_rule' );
+		return ! is_callable( $rule ) || (bool) call_user_func( $rule, 'image', '', 0 );
 	}
 
 	/**
