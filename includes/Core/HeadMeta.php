@@ -144,12 +144,7 @@ final class HeadMeta {
 		add_filter( 'wpseo_canonical', $canonical );
 		add_filter( 'wpseo_opengraph_url', $canonical );
 		add_filter( 'rank_math/frontend/canonical', $canonical );
-		// Rank Math builds its canonical, title and description once, at `wp`, before this route has been
-		// described; its public reset makes it build them again at wp_head with the filters above attached.
-		$rank_math_reset = array( 'RankMath\\Paper\\Paper', 'reset' );
-		if ( is_callable( $rank_math_reset ) ) {
-			$rank_math_reset();
-		}
+		self::rebuild_seo_plugin_head();
 
 		/*
 		 * Two guards, for two different ways this emitter used to take a title
@@ -202,6 +197,22 @@ final class HeadMeta {
 		// claimed here as well or the Community Name reaches only some of the
 		// community's own pages.
 		PageRouter::apply_community_name_to_title();
+	}
+
+	/**
+	 * Make an SEO plugin rebuild its head values for the route as BuddyNext now describes it.
+	 *
+	 * Rank Math builds its canonical, title and description once, at `wp`, before a BuddyNext route has been
+	 * described or found missing; its public reset makes it build them again at wp_head. Call this after the
+	 * filters are attached, and after a route is turned into a 404.
+	 *
+	 * @return void
+	 */
+	public static function rebuild_seo_plugin_head(): void {
+		$rank_math_reset = array( 'RankMath\\Paper\\Paper', 'reset' );
+		if ( is_callable( $rank_math_reset ) ) {
+			$rank_math_reset();
+		}
 	}
 
 	/**
