@@ -50,6 +50,13 @@ test.describe('profile / one-click photo', () => {
                 expect(page.url(), 'the click stayed on the profile').not.toContain('#' + kind);
                 const upload = page.waitForResponse((r) => r.url().includes(`/me/${kind}`) && r.request().method() === 'POST');
                 await chooser.setFiles({ name: `j984-${kind}.png`, mimeType: 'image/png', buffer: PNG });
+                // A new cover is framed before it uploads (1.3.2): the reposition window's Apply sends it.
+                // An avatar picked here uploads as picked.
+                if (kind === 'cover') {
+                    const apply = page.locator('.bn-avatar-crop-overlay .bn-avatar-crop-actions .bn-btn', { hasText: /apply/i });
+                    await expect(apply, 'the cover framing window opens').toBeVisible();
+                    await apply.click();
+                }
                 expect((await upload).status(), `POST /me/${kind}`).toBeLessThan(300);
 
                 // EFFECT: the profile route serves a new uploaded image.
