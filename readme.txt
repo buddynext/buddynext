@@ -5,7 +5,7 @@ Requires at least: 6.9
 Tested up to: 7.2
 Requires PHP: 8.1
 Requires MySQL: 5.7.8 (or MariaDB 10.2.7)
-Stable tag: 1.3.1
+Stable tag: 1.3.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -80,7 +80,7 @@ Direct messaging and media are powered by the MediaVerse companion plugin. Buddy
 
 = 1.3.2 - December 2026 =
 
-Fixes for SEO plugins, group chats, Pages & URLs and phone layouts, with every new string translated in 10 languages.
+MediaVerse's chat bubble alongside Messages, your own photos as profile picture or cover, and fixes for SEO plugins, group chats, Pages & URLs and phone layouts, with every new string translated in 10 languages.
 
 * New      - Use one of your own photos as your profile photo or cover from the media viewer, with the same crop and reposition windows and no new upload.
 * New      - MediaVerse's chat bubble shows on every page for signed-in members, with the same conversations and unread count as Messages. To show, hide or move the chat bubble, go to MediaVerse > Settings > Messages.
