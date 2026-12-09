@@ -24,7 +24,7 @@ Boot order is fixed and load-bearing: Free boots at `plugins_loaded:15` (firing 
 
 Pro reads existing Free services out of the container by key rather than instantiating Free classes itself. These are the keys Pro depends on; renaming or removing one in Free breaks Pro.
 
-**All 20 of them.** This list is derived from code (every `buddynext_service( '…' )` call and every `$c->get( '…' )` inside a Pro bind closure), not from a manifest field. If you rename a Free container key, every row here is a break.
+**All 21 of them.** This list is derived from code (every `buddynext_service( '…' )` call and every `$c->get( '…' )` inside a Pro bind closure), not from a manifest field. If you rename a Free container key, every row here is a break.
 
 | Key | Free class | Consumed by (Pro) | Purpose |
 |---|---|---|---|
@@ -35,6 +35,7 @@ Pro reads existing Free services out of the container by key rather than instant
 | `member_directory` | `Profile\MemberDirectoryService` | `Membership\MembershipSections` | Count members and list the newest ones for the pricing page's community proof, with the directory's own privacy and block rules. |
 | `moderation` | `Moderation\ModerationService` | `Admin\BulkModAdmin`, `Moderation\BulkModService` | Route Pro bulk actions through Free's moderation pipeline. |
 | `notification_message` | `Notifications\NotificationMessageService` | `Push\PushDispatcher` | Render the notification body for a push payload. |
+| `notification_pref_catalogue` | `Notifications\NotificationPrefCatalogue` | `Admin\PushPrefsAdmin` | List the notification types a member can switch, so the push defaults screen offers the same types as the member's own settings. |
 | `notification_prefs` | `Notifications\NotificationPrefService` | `Push\PushDispatcher` | Master per-channel gate before a push is sent. |
 | `notifications` | `Notifications\NotificationService` | `Push\PushDispatcher` | Read the notification being mirrored to push. |
 | `permissions` | `PermissionService` | `Integrations\Learnomy\LearnomyLinkController`, `Analytics\Controllers\AnalyticsController` | Capability checks on Pro REST routes. |
