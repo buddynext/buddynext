@@ -99,6 +99,11 @@ class JetonomyBridge {
 	private const CACHE_TTL = 300;
 
 	/**
+	 * Search rows removed per statement when a forum leaves a space.
+	 */
+	private const DEINDEX_BATCH = 1000;
+
+	/**
 	 * Re-entrancy guard for the two-way discussion sync.
 	 *
 	 * Set true while this bridge mirrors a comment into a forum reply (or a reply
@@ -2839,6 +2844,10 @@ class JetonomyBridge {
 	public function retire_space_forum( $space_id ): void {
 		$space_id = (int) $space_id;
 		$fate     = $this->forum_fate_on_delete( $space_id );
+		// The forum's topics were indexed under this space. Whatever happens to the forum, the
+		// rows go with the space: left behind, a forum that later turns private kept its topics
+		// in community search.
+		self::deindex_space_discussions( $space_id );
 		if ( in_array( $fate, array( 'none', 'unlink' ), true ) || ! class_exists( '\Jetonomy\Models\Space' ) ) {
 			return;
 		}
@@ -2856,18 +2865,6 @@ class JetonomyBridge {
 			)
 		);
 
-		// The forum's topics were indexed under this space; Jetonomy's bulk purge fires no
-		// per-topic hook, so the rows would outlive both the forum and the space.
-		global $wpdb;
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		$wpdb->delete(
-			$wpdb->prefix . 'bn_search_index',
-			array(
-				'object_type' => 'discussion',
-				'space_id'    => $space_id,
-			),
-			array( '%s', '%d' )
-		);
 		$this->invalidate_space_caches( $forum_id );
 		$this->purge_forum_pages( $forum_id );
 
@@ -2953,6 +2950,27 @@ class JetonomyBridge {
 	}
 
 	/**
+	 * Remove the discussion search rows written under a space, in batches.
+	 *
+	 * Called when a forum stops being the space's discussion (unlink, the unlink after Jetonomy
+	 * deletes a forum, the space's deletion). Jetonomy fires no hook when a forum's access changes
+	 * and search has no read-time check on these rows, so a row left behind outlived its access.
+	 *
+	 * @param int $space_id BuddyNext space ID.
+	 * @return void
+	 */
+	private static function deindex_space_discussions( int $space_id ): void {
+		if ( $space_id <= 0 ) {
+			return;
+		}
+		global $wpdb;
+		do {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			$deleted = (int) $wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->prefix}bn_search_index WHERE object_type = 'discussion' AND space_id = %d LIMIT %d", $space_id, self::DEINDEX_BATCH ) );
+		} while ( self::DEINDEX_BATCH === $deleted );
+	}
+
+	/**
 	 * Unlink a space's Discussion (owner opt-out). Clears the link only: the
 	 * Jetonomy discussion, its posts and its members stay as they are, and the
 	 * space keeps every member it has, including those copied in from the forum
@@ -2971,6 +2989,8 @@ class JetonomyBridge {
 			return;
 		}
 		update_space_meta( $space_id, 'jetonomy_forum_id', 0 );
+		// Its topics were indexed under this space and nothing re-decides them once unlinked.
+		self::deindex_space_discussions( $space_id );
 		// With no discussion behind it the switch reads off, and the forum is
 		// remembered so re-enabling offers it back and a later ban still revokes it.
 		$this->set_discussion_enabled( $space_id, false );

@@ -581,6 +581,46 @@ class JetonomyBridgeTest extends \WP_UnitTestCase {
 		$this->assertContains( array( $adopted, 0 ), $queue, 'Adopting an existing forum queues its topics for search.' );
 	}
 
+	/**
+	 * A forum's search rows leave with its link: unlinking it, or deleting the space even when the forum
+	 * outlives it (claimed by an add-on), removes the rows written under that space. Left behind, they kept
+	 * a topic's title and text in community search after the forum went private in Jetonomy.
+	 *
+	 * @return void
+	 */
+	public function test_a_forums_search_rows_leave_with_its_link(): void {
+		global $wpdb;
+		$admin = self::factory()->user->create( array( 'role' => 'administrator' ) );
+		$make  = static fn( string $name ): int => (int) ( new \BuddyNext\Spaces\SpaceService() )->create(
+			$admin,
+			array(
+				'name' => $name,
+				'slug' => sanitize_title( $name ) . '-' . wp_rand( 1000, 99999 ),
+				'type' => 'open',
+			)
+		);
+		$rows  = static fn( int $space_id ): int => (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}bn_search_index WHERE object_type = 'discussion' AND space_id = %d", $space_id ) );
+		$seed  = static function ( int $space_id, int $forum_id, int $topic_id ) use ( $wpdb ): void {
+			update_space_meta( $space_id, 'jetonomy_forum_id', $forum_id );
+			( new \BuddyNext\Search\SearchService() )->index( 'discussion', $topic_id, 'Topic ' . $topic_id, 'Opening text', 1, 'public', $space_id );
+		};
+
+		$unlinked = $make( 'Unlinked' );
+		$seed( $unlinked, 4201, 42010 );
+		$this->assertSame( 1, $rows( $unlinked ), 'Fixture: the topic is indexed under the space.' );
+		$this->bridge->unlink_space_discussion( $unlinked );
+		$this->assertSame( 0, $rows( $unlinked ), 'Unlinking left the forum in community search.' );
+
+		// Deleting a space whose forum an add-on claimed only unlinks the forum; its rows still go.
+		$claimed = $make( 'Claimed' );
+		$seed( $claimed, 4202, 42020 );
+		$claim = static fn(): bool => true;
+		add_filter( 'buddynext_space_forum_claimed', $claim );
+		$this->bridge->retire_space_forum( $claimed );
+		remove_filter( 'buddynext_space_forum_claimed', $claim );
+		$this->assertSame( 0, $rows( $claimed ), 'Deleting the space left the forum in community search.' );
+	}
+
 	public function test_reindexing_a_forum_continues_by_topic_id_across_batches(): void {
 		global $wpdb;
 		$this->seed_jt_space( 29, 'big-forum' );
