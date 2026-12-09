@@ -149,7 +149,7 @@ limit - **PRO** delivered by BuddyNext Pro, not free - **NO** absent.
 
 | Can it... | Status | How |
 |---|---|---|
-| Administer everything from one menu? | YES | `Admin\AdminHub`, top-level `buddynext` menu; sections register through `self::sections()` |
+| Administer everything from one menu? | YES | `Admin\AdminHub`, top-level `buddynext` menu; sections register through `self::sections()`; 1.3.2: every tab keeps its section's menu entry highlighted, and deep-link entries (License, Add-ons) carry their own browser title (`AdminHub::filter_submenu_file()` / `filter_admin_title()`) |
 | Give the owner a front-end community-admin surface, off wp-admin? | YES | `[buddynext_community_admin]` shortcode (`Shortcodes\ShortcodeService::render_community_admin`) |
 | Show a built-in cookie-consent notice? | YES | `Privacy\CookieConsentService`, gated by the `buddynext_cookie_consent` option (off by default); owner-editable text and button labels under Privacy & Data |
 | Work on a phone? | YES | admin listings stay tables and scroll sideways inside their wrapper on narrow screens (no card stack); pinned by `tests/e2e/admin/table-layout-contract.spec.ts` |
