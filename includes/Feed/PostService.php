@@ -240,6 +240,50 @@ class PostService {
 	private const MEMBER_LINK_META_KEYS = array( 'title', 'description', 'thumbnail', 'thumb_w', 'thumb_h' );
 
 	/**
+	 * The link_meta keys an add-on may never add through buddynext_member_link_meta_keys.
+	 *
+	 * Each one is read as a pairing with partner content, or as the link preview's own
+	 * signature, so a member must not be able to write it.
+	 *
+	 * @var string[]
+	 */
+	private const RESERVED_LINK_META_KEYS = array( 'url', 'sig', 'source_post_id', 'post_id', 'job_id', 'doc_id', 'media_id', 'album_id', 'event_id', 'course_id', 'media_withdrawn' );
+
+	/**
+	 * Extra link_meta keys add-ons keep on a member's post.
+	 *
+	 * @return string[]
+	 */
+	private static function member_extension_keys(): array {
+		/**
+		 * Extra link_meta keys a member's post keeps, beyond the link preview.
+		 *
+		 * A member's post (every PostService::create() that is not a bridge publish) keeps
+		 * only the link preview in link_meta. An add-on that stores its own data there names
+		 * its keys here; prefix them with the add-on's slug. Values must be scalars and are
+		 * stored as plain text (sanitize_textarea_field), so escape them on output. Keys that
+		 * pair a card with partner content (url, post_id, media_id and the like) are refused.
+		 *
+		 * @since 1.3.2
+		 *
+		 * @param string[] $keys Extra keys. Default empty.
+		 */
+		$keys = array_unique( array_filter( array_map( 'sanitize_key', (array) apply_filters( 'buddynext_member_link_meta_keys', array() ) ) ) );
+
+		$reserved = array_intersect( $keys, self::RESERVED_LINK_META_KEYS );
+		if ( array() !== $reserved ) {
+			_doing_it_wrong(
+				'buddynext_member_link_meta_keys',
+				/* translators: %s: comma-separated link_meta keys */
+				esc_html( sprintf( __( 'These link_meta keys are reserved and were not added: %s.', 'buddynext' ), implode( ', ', $reserved ) ) ),
+				'1.3.2'
+			);
+		}
+
+		return array_values( array_diff( $keys, self::RESERVED_LINK_META_KEYS, self::MEMBER_LINK_META_KEYS ) );
+	}
+
+	/**
 	 * Card types only an integration publishes: the fixed set plus every registered
 	 * integration card type, less `media` and `document`, which members make too.
 	 *
@@ -305,7 +349,30 @@ class PostService {
 				};
 			}
 		}
-		$data['link_meta'] = array() !== array_filter( $preview ) ? $preview : null;
+		$extension = self::member_extension_keys();
+		$kept      = array();
+		$dropped   = array();
+		foreach ( $meta as $key => $value ) {
+			$key = (string) $key;
+			if ( in_array( $key, self::MEMBER_LINK_META_KEYS, true ) || 'sig' === $key ) {
+				continue;
+			}
+			if ( in_array( $key, $extension, true ) && is_scalar( $value ) ) {
+				$kept[ $key ] = is_string( $value ) ? sanitize_textarea_field( $value ) : $value;
+			} else {
+				$dropped[] = $key;
+			}
+		}
+		if ( array() !== $dropped ) {
+			_doing_it_wrong(
+				__CLASS__ . '::create',
+				/* translators: %s: comma-separated link_meta keys */
+				esc_html( sprintf( __( 'These link_meta keys were not saved on a member post: %s. Name them on the buddynext_member_link_meta_keys filter, with scalar values.', 'buddynext' ), implode( ', ', $dropped ) ) ),
+				'1.3.2'
+			);
+		}
+		$preview           = array() !== array_filter( $preview ) ? $preview : array();
+		$data['link_meta'] = array() !== $preview || array() !== $kept ? $preview + $kept : null;
 
 		return $data;
 	}
@@ -669,9 +736,13 @@ class PostService {
 		// scrape fetches the page's own. Without a link the member typed it, so it meets every rule.
 		if ( $bn_member_write && 'document' !== $type && is_array( $data['link_meta'] ?? null ) ) {
 			if ( '' !== (string) ( $data['link_url'] ?? '' ) ) {
-				$data['link_meta'] = hash_equals( self::preview_signature( (string) $data['link_url'], $data['link_meta'] ), $bn_preview_sig )
-					? self::without_banned_preview_text( $data['link_meta'], $target_space_id )
-					: null;
+				if ( hash_equals( self::preview_signature( (string) $data['link_url'], $data['link_meta'] ), $bn_preview_sig ) ) {
+					$data['link_meta'] = self::without_banned_preview_text( $data['link_meta'], $target_space_id );
+				} else {
+					// An add-on's own keys stay; only the unsigned preview text goes.
+					$bn_extension      = array_diff_key( $data['link_meta'], array_flip( self::MEMBER_LINK_META_KEYS ) );
+					$data['link_meta'] = array() !== $bn_extension ? $bn_extension : null;
+				}
 			} else {
 				$bn_typed_text = trim( (string) ( $data['link_meta']['title'] ?? '' ) . "\n" . (string) ( $data['link_meta']['description'] ?? '' ) );
 				$bn_typed_scan = '' !== $bn_typed_text ? $this->get_safeguard()->check_content( $bn_typed_text, '', $user_id, $target_space_id, 'create', 'post' ) : true;
