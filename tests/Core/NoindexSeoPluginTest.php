@@ -145,4 +145,28 @@ class NoindexSeoPluginTest extends \WP_UnitTestCase {
 		$this->assertMatchesRegularExpression( '/<meta name=[\'"]robots[\'"] content=[\'"][^\'"]*noindex, nofollow/', $head );
 		$this->assert_seo_plugins_noindex();
 	}
+
+	/**
+	 * Under Rank Math, core prints no robots tag of its own: Rank Math clears every wp_robots filter when
+	 * it sets up its head and prints one tag from rank_math/frontend/robots, so a wp_robots filter added
+	 * after that clear made core print a second tag. A separate process, so the stand-in Head class does
+	 * not leak into the tests that run with no SEO plugin.
+	 *
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
+	 * @return void
+	 */
+	public function test_under_rank_math_core_prints_no_second_robots_tag(): void {
+		eval( 'namespace RankMath\\Frontend; class Head {}' ); // phpcs:ignore Squiz.PHP.Eval.Discouraged -- test double for an absent plugin.
+		remove_all_filters( 'wp_robots' ); // What Rank Math's head setup does.
+
+		HeadMeta::force_noindex();
+		ob_start();
+		wp_robots();
+		$core = (string) ob_get_clean();
+
+		$this->assertSame( '', $core, 'Core printed a robots tag beside Rank Math\'s.' );
+		$rank_math = (array) apply_filters( 'rank_math/frontend/robots', array( 'index' => 'index' ) );
+		$this->assertSame( 'noindex', $rank_math['index'] );
+	}
 }

@@ -247,15 +247,19 @@ final class HeadMeta {
 	 * @return void
 	 */
 	public static function force_noindex( bool $follow = false ): void {
-		add_filter(
-			'wp_robots',
-			static function ( array $robots ) use ( $follow ): array {
-				unset( $robots['index'], $robots['follow'], $robots['nofollow'] );
-				$robots['noindex']                         = true;
-				$robots[ $follow ? 'follow' : 'nofollow' ] = true;
-				return $robots;
-			}
-		);
+		// Rank Math clears wp_robots when it sets up its head and prints its own tag; a core filter
+		// added after that clear would make core print a second one.
+		if ( ! class_exists( 'RankMath\\Frontend\\Head' ) ) {
+			add_filter(
+				'wp_robots',
+				static function ( array $robots ) use ( $follow ): array {
+					unset( $robots['index'], $robots['follow'], $robots['nofollow'] );
+					$robots['noindex']                         = true;
+					$robots[ $follow ? 'follow' : 'nofollow' ] = true;
+					return $robots;
+				}
+			);
+		}
 		add_filter( 'wpseo_robots', static fn(): string => $follow ? 'noindex, follow' : 'noindex, nofollow' );
 		add_filter(
 			'rank_math/frontend/robots',
