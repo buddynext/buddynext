@@ -307,7 +307,9 @@ class HeadMetaTest extends WP_UnitTestCase {
 			)
 		);
 
-		$this->assertStringContainsString( '<meta name="robots" content="noindex, nofollow" />', $out );
+		// One robots tag: core's wp_robots, which HeadMeta::force_noindex() feeds.
+		$this->assertSame( 1, preg_match_all( '/<meta name=[\'"]robots[\'"]/', $out ) );
+		$this->assertMatchesRegularExpression( '/<meta name=[\'"]robots[\'"] content=[\'"][^\'"]*noindex, nofollow/', $out );
 	}
 
 	/**

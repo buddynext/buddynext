@@ -95,6 +95,7 @@ Fixes for SEO plugins, group chats, Pages & URLs and phone layouts, with every n
 * Improve  - The profile header settings name the fields the header shows.
 * Fix      - With Rank Math active, profiles and spaces no longer point their canonical link at the Members or Spaces page, and single posts get one.
 * Fix      - With Yoast or Rank Math active, a missing profile, space or post, or a page past the end of a list, has no canonical link, is noindex and is titled Page not found.
+* Fix      - With Yoast or Rank Math active, pages BuddyNext keeps out of search engines (the indexing setting, a member's opt-out, private spaces and restricted posts) also tell the SEO plugin noindex, so the page has one robots tag.
 * Fix      - With Rank Math active, a profile whose picture is a Gravatar keeps it as the shared image.
 * Fix      - The buttons on a cover stay readable in dark mode.
 * Fix      - A photo taken on a phone is stored upright as an avatar or cover, for members and spaces.

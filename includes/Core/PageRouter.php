@@ -1184,7 +1184,7 @@ class PageRouter {
 		) {
 			$bn_not_available = true;
 			nocache_headers();
-			add_filter( 'wp_robots', 'wp_robots_no_robots' );
+			HeadMeta::force_noindex( true );
 			$template = 'parts/not-available.php';
 		}
 
@@ -1527,31 +1527,15 @@ class PageRouter {
 			|| ( 'public_posts' === $indexing && ! $is_posts )
 			|| ( 'all' === $indexing && ! $is_public );
 		if ( $force_noindex ) {
-			add_filter(
-				'wp_robots',
-				static function ( array $robots ): array {
-					$robots['noindex']  = true;
-					$robots['nofollow'] = true;
-					unset( $robots['index'], $robots['follow'] );
-					return $robots;
-				}
-			);
+			HeadMeta::force_noindex();
 		}
 
 		// Per-profile search-engine opt-out. Members are indexable by default;
 		// only an explicit '0' on bn_privacy_search_indexable opts out. Runs
-		// here (before get_header()/wp_head) so the wp_robots filter applies.
+		// here (before get_header()/wp_head) so core's and the SEO plugin's robots tags both say noindex.
 		if ( 'people' === $hub && 'profile/view.php' === $template && ! empty( $context['user_id'] ) ) {
 			if ( '0' === (string) get_user_meta( (int) $context['user_id'], 'bn_privacy_search_indexable', true ) ) {
-				add_filter(
-					'wp_robots',
-					static function ( array $robots ): array {
-						$robots['noindex']  = true;
-						$robots['nofollow'] = true;
-						unset( $robots['index'], $robots['follow'] );
-						return $robots;
-					}
-				);
+				HeadMeta::force_noindex();
 			}
 		}
 

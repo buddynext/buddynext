@@ -121,6 +121,10 @@ final class HeadMeta {
 
 		self::$emitted = true;
 
+		if ( ! empty( $descriptor['noindex'] ) ) {
+			self::force_noindex();
+		}
+
 		add_action(
 			'wp_head',
 			static function () use ( $descriptor ): void {
@@ -211,7 +215,7 @@ final class HeadMeta {
 	public static function emit_not_found(): void {
 		$title = __( 'Page not found', 'buddynext' );
 		$none  = static fn(): string => '';
-		add_filter( 'wp_robots', 'wp_robots_no_robots' );
+		self::force_noindex( true );
 		remove_action( 'wp_head', 'rel_canonical' );
 		remove_action( 'wp_head', 'wp_shortlink_wp_head', 10 );
 		add_filter(
@@ -225,18 +229,43 @@ final class HeadMeta {
 		foreach ( array( 'wpseo_canonical', 'wpseo_opengraph_url', 'rank_math/frontend/canonical', 'rank_math/opengraph/url' ) as $hook ) {
 			add_filter( $hook, $none );
 		}
-		add_filter( 'wpseo_robots', static fn(): string => 'noindex, follow' );
-		add_filter(
-			'rank_math/frontend/robots',
-			static function ( $robots ): array {
-				$robots          = (array) $robots;
-				$robots['index'] = 'noindex';
-				return $robots;
-			}
-		);
 		$seo_title = static fn(): string => $title . ' ' . apply_filters( 'document_title_separator', '-' ) . ' ' . buddynext_site_name();
 		add_filter( 'wpseo_title', $seo_title );
 		add_filter( 'rank_math/frontend/title', $seo_title );
+		self::rebuild_seo_plugin_head();
+	}
+
+	/**
+	 * Keep this page out of search engines, in the one robots tag the page prints.
+	 *
+	 * Core's wp_robots filter covers a site with no SEO plugin; Yoast and Rank Math print their own
+	 * robots tag from their own filters, so they are handed the same decision, and Rank Math rebuilds
+	 * the values it built at `wp`. Every BuddyNext noindex (the site indexing setting, a member's
+	 * opt-out, a restricted surface, a not-found page) goes through here.
+	 *
+	 * @param bool $follow True for "noindex, follow" (a not-found page); false for "noindex, nofollow".
+	 * @return void
+	 */
+	public static function force_noindex( bool $follow = false ): void {
+		add_filter(
+			'wp_robots',
+			static function ( array $robots ) use ( $follow ): array {
+				unset( $robots['index'], $robots['follow'], $robots['nofollow'] );
+				$robots['noindex']                         = true;
+				$robots[ $follow ? 'follow' : 'nofollow' ] = true;
+				return $robots;
+			}
+		);
+		add_filter( 'wpseo_robots', static fn(): string => $follow ? 'noindex, follow' : 'noindex, nofollow' );
+		add_filter(
+			'rank_math/frontend/robots',
+			static function ( $robots ) use ( $follow ): array {
+				$robots           = (array) $robots;
+				$robots['index']  = 'noindex';
+				$robots['follow'] = $follow ? 'follow' : 'nofollow';
+				return $robots;
+			}
+		);
 		self::rebuild_seo_plugin_head();
 	}
 
@@ -470,9 +499,8 @@ final class HeadMeta {
 	 * @return void
 	 */
 	private static function print_tags( array $d ): void {
-		$url     = self::canonical_url( $d );
-		$type    = (string) ( $d['type'] ?? 'website' );
-		$noindex = ! empty( $d['noindex'] );
+		$url  = self::canonical_url( $d );
+		$type = (string) ( $d['type'] ?? 'website' );
 
 		/*
 		 * Nothing ships blank. Every element below has a known site-level
@@ -521,10 +549,6 @@ final class HeadMeta {
 
 		if ( ! self::canonical_printed_elsewhere() ) {
 			printf( "<link rel=\"canonical\" href=\"%s\" />\n", esc_url( $url ) );
-		}
-
-		if ( $noindex ) {
-			echo "<meta name=\"robots\" content=\"noindex, nofollow\" />\n";
 		}
 
 		// An SEO plugin prints the description and social tags, fed this surface's values in emit().
