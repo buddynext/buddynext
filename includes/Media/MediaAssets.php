@@ -80,6 +80,10 @@ class MediaAssets {
 			true
 		);
 		wp_set_script_translations( 'bn-media-lightbox', 'buddynext', BUDDYNEXT_DIR . 'languages' );
+		if ( is_user_logged_in() ) {
+			// "Use as profile / cover photo" in the viewer (registered in AssetService).
+			wp_enqueue_script_module( '@buddynext/use-photo' );
+		}
 
 		// Playable video and audio feed cards (MediaRenderer::feed_card). Delegated, so it needs no init.
 		$card_js = $dir . 'assets/js/media/card-player.js';
@@ -118,47 +122,67 @@ class MediaAssets {
 				'connectionsLabel' => __( 'Connections Only', 'buddynext' ),
 				'reactionTypes'    => array( 'like', 'love', 'haha', 'wow', 'sad', 'angry' ),
 				'i18n'             => array(
-					'view'             => __( 'view', 'buddynext' ),
-					'views'            => __( 'views', 'buddynext' ),
-					'favorite'         => __( 'Favorite', 'buddynext' ),
-					'favorited'        => __( 'Favorited', 'buddynext' ),
+					'view'                 => __( 'view', 'buddynext' ),
+					'views'                => __( 'views', 'buddynext' ),
+					'favorite'             => __( 'Favorite', 'buddynext' ),
+					'favorited'            => __( 'Favorited', 'buddynext' ),
 					// Neutral: the same panel shows photos, videos and audio.
-					'noComments'       => __( 'No comments yet.', 'buddynext' ),
-					'allComments'      => __( 'View all comments on the post', 'buddynext' ),
-					'loginPrompt'      => __( 'Log in to react and comment.', 'buddynext' ),
-					'posting'          => __( 'Posting…', 'buddynext' ),
+					'noComments'           => __( 'No comments yet.', 'buddynext' ),
+					'allComments'          => __( 'View all comments on the post', 'buddynext' ),
+					'loginPrompt'          => __( 'Log in to react and comment.', 'buddynext' ),
+					'posting'              => __( 'Posting…', 'buddynext' ),
 					// Read by lightbox.js when the clipboard API is unavailable; the key
 					// was missing so the manual-copy prompt always rendered its English fallback.
-					'copyManual'       => __( 'Copy this link: ', 'buddynext' ),
+					'copyManual'           => __( 'Copy this link: ', 'buddynext' ),
 					// The lightbox Save control. It bookmarks the POST the photo
 					// belongs to, so these are deliberately the same words the feed
 					// card's Save uses - one icon, one saved list, one vocabulary.
 					// It used to open a MediaVerse Pro collections panel and needed
 					// a string explaining why it could not; there is no such state
 					// now, because the control only renders where a post exists.
-					'save'             => __( 'Save', 'buddynext' ),
-					'saved'            => __( 'Saved', 'buddynext' ),
-					'removedFromSaved' => __( 'Removed from saved', 'buddynext' ),
+					'save'                 => __( 'Save', 'buddynext' ),
+					'saved'                => __( 'Saved', 'buddynext' ),
+					// "Use as profile / cover photo": media/use-photo.js and the crop and
+					// reposition windows it opens read their words from here.
+					'photoUnavailable'     => __( 'This photo could not be opened. Try again.', 'buddynext' ),
+					'profilePhotoUpdated'  => __( 'Profile photo updated.', 'buddynext' ),
+					'coverPhotoUpdated'    => __( 'Cover photo updated.', 'buddynext' ),
+					'avatarSaveFailed'     => __( 'Avatar could not be saved', 'buddynext' ),
+					'coverSaveFailed'      => __( 'Cover could not be saved', 'buddynext' ),
+					'cropAvatar'           => __( 'Crop avatar', 'buddynext' ),
+					'cropAvatarCanvas'     => __( 'Avatar preview. Use the arrow keys to move the picture.', 'buddynext' ),
+					'positionAvatar'       => __( 'Position your avatar', 'buddynext' ),
+					'avatarUnreadable'     => __( 'That picture could not be opened. Choose a different JPG, PNG, GIF or WebP file.', 'buddynext' ),
+					'couldNotProcessImage' => __( 'Could not process the image. Try a different file.', 'buddynext' ),
+					'repositionCover'      => __( 'Reposition cover photo', 'buddynext' ),
+					'coverDragHint'        => __( 'Drag to reposition · scroll or use the slider to zoom', 'buddynext' ),
+					'coverFraming'         => __( 'Cover framing. Use the arrow keys to move the picture, plus and minus to zoom.', 'buddynext' ),
+					'coverPositionFailed'  => __( 'Could not save the position. Try again.', 'buddynext' ),
+					'saving'               => __( 'Saving…', 'buddynext' ),
+					'zoom'                 => __( 'Zoom', 'buddynext' ),
+					'cancel'               => __( 'Cancel', 'buddynext' ),
+					'apply'                => __( 'Apply', 'buddynext' ),
+					'removedFromSaved'     => __( 'Removed from saved', 'buddynext' ),
 					// The Edit panel: what Save did, and the privacy line when the owner has locked it.
-					'changesSaved'     => __( 'Changes saved', 'buddynext' ),
-					'changesFailed'    => __( 'Could not save your changes. Try again.', 'buddynext' ),
-					'privacyLocked'    => __( 'The site owner sets who can see media.', 'buddynext' ),
-					'keepCurrent'      => __( 'Keep the current setting', 'buddynext' ),
+					'changesSaved'         => __( 'Changes saved', 'buddynext' ),
+					'changesFailed'        => __( 'Could not save your changes. Try again.', 'buddynext' ),
+					'privacyLocked'        => __( 'The site owner sets who can see media.', 'buddynext' ),
+					'keepCurrent'          => __( 'Keep the current setting', 'buddynext' ),
 					// Moderator "Remove from space" (unlink) confirm + result toasts.
-					'unlinkConfirm'    => __( 'Remove this from the space?', 'buddynext' ),
-					'unlinkBody'       => __( 'The member keeps their own copy.', 'buddynext' ),
-					'unlinkAction'     => __( 'Remove', 'buddynext' ),
-					'unlinkDone'       => __( 'Removed from the space', 'buddynext' ),
-					'unlinkFail'       => __( 'Could not remove it from the space. Try again.', 'buddynext' ),
+					'unlinkConfirm'        => __( 'Remove this from the space?', 'buddynext' ),
+					'unlinkBody'           => __( 'The member keeps their own copy.', 'buddynext' ),
+					'unlinkAction'         => __( 'Remove', 'buddynext' ),
+					'unlinkDone'           => __( 'Removed from the space', 'buddynext' ),
+					'unlinkFail'           => __( 'Could not remove it from the space. Try again.', 'buddynext' ),
 					// Owner Delete in the More menu.
-					'deleteConfirm'    => __( 'Delete this media?', 'buddynext' ),
-					'deleteBody'       => __( 'It moves to the trash and no longer shows on this site. A site administrator can restore it.', 'buddynext' ),
-					'deleteInPost'     => __( 'A post with no other media is hidden too, and comes back with its text and comments if this is restored.', 'buddynext' ),
+					'deleteConfirm'        => __( 'Delete this media?', 'buddynext' ),
+					'deleteBody'           => __( 'It moves to the trash and no longer shows on this site. A site administrator can restore it.', 'buddynext' ),
+					'deleteInPost'         => __( 'A post with no other media is hidden too, and comes back with its text and comments if this is restored.', 'buddynext' ),
 					/* translators: %s: comma-separated space album titles. */
-					'deleteInSpaces'   => __( 'It will also be removed from these space albums: %s', 'buddynext' ),
-					'deleteAction'     => __( 'Delete', 'buddynext' ),
-					'deleteDone'       => __( 'Media deleted', 'buddynext' ),
-					'deleteFail'       => __( 'Could not delete this media. Try again.', 'buddynext' ),
+					'deleteInSpaces'       => __( 'It will also be removed from these space albums: %s', 'buddynext' ),
+					'deleteAction'         => __( 'Delete', 'buddynext' ),
+					'deleteDone'           => __( 'Media deleted', 'buddynext' ),
+					'deleteFail'           => __( 'Could not delete this media. Try again.', 'buddynext' ),
 				),
 			)
 		);

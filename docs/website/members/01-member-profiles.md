@@ -52,6 +52,8 @@ From your profile or the edit screen you can upload two images. On your own prof
 
 On a phone the cover buttons show their icons only.
 
+**Use a photo you already uploaded.** Open one of your own photos (from your Media tab, an album or the feed), choose **More actions**, then **Use as profile photo** or **Use as cover photo**. The same crop or reposition window opens on that photo, and Apply saves it. Nothing is uploaded again. These two choices appear only on your own photos.
+
 Pick an image and it uploads and replaces the current one immediately. If you have not uploaded an avatar, the community shows a fallback based on the site owner's avatar style setting (see Setting it up). If you have not uploaded a cover photo, the site's default cover is shown.
 
 

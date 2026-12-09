@@ -156,6 +156,12 @@ $bn_lb_can_interact = is_user_logged_in();
 							<button type="button" class="bn-lightbox__menu-item" data-bn-lb-edit hidden role="menuitem">
 								<?php buddynext_icon( 'edit' ); ?><span><?php esc_html_e( 'Edit', 'buddynext' ); ?></span>
 							</button>
+							<button type="button" class="bn-lightbox__menu-item" data-bn-lb-use-photo="avatar" hidden role="menuitem">
+								<?php buddynext_icon( 'user' ); ?><span><?php esc_html_e( 'Use as profile photo', 'buddynext' ); ?></span>
+							</button>
+							<button type="button" class="bn-lightbox__menu-item" data-bn-lb-use-photo="cover" hidden role="menuitem">
+								<?php buddynext_icon( 'image' ); ?><span><?php esc_html_e( 'Use as cover photo', 'buddynext' ); ?></span>
+							</button>
 							<button type="button" class="bn-lightbox__menu-item bn-lightbox__menu-item--danger" data-bn-lb-delete hidden role="menuitem">
 								<?php buddynext_icon( 'trash' ); ?><span><?php esc_html_e( 'Delete', 'buddynext' ); ?></span>
 							</button>
