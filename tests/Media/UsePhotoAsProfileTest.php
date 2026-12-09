@@ -16,6 +16,12 @@ use BuddyNext\Media\MediaAssets;
  */
 class UsePhotoAsProfileTest extends \WP_UnitTestCase {
 
+	public function set_up(): void {
+		parent::set_up();
+		// The module queue is global: another test's member page load may have queued it already.
+		wp_dequeue_script_module( '@buddynext/use-photo' );
+	}
+
 	public function tear_down(): void {
 		wp_dequeue_script_module( '@buddynext/use-photo' );
 		wp_dequeue_script( 'bn-media-lightbox' );
