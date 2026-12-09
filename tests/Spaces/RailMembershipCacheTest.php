@@ -164,4 +164,44 @@ class RailMembershipCacheTest extends WP_UnitTestCase {
 			"Alice's membership count was served to Bob. The rail cache is not keyed per member."
 		);
 	}
+
+	/**
+	 * A space in a category hidden from the directory leaves the rail too: the flyout rows and the
+	 * badge count both drop it, as /spaces/mine/ does, and it comes back when the category is shown.
+	 *
+	 * @return void
+	 */
+	public function test_a_hidden_category_space_leaves_the_rail_rows_and_count(): void {
+		$owner   = self::factory()->user->create();
+		$member  = self::factory()->user->create();
+		$spaces  = new SpaceService();
+		$members = buddynext_service( 'space_members' );
+		$cats    = new \BuddyNext\Spaces\SpaceCategoryService();
+		$cat     = (int) $cats->create( array( 'name' => 'Rail hidden', 'slug' => 'rail-hidden-' . wp_rand( 1000, 9999 ) ) );
+		$make    = static fn( string $name, int $category ): int => (int) $spaces->create(
+			$owner,
+			array(
+				'name'        => $name,
+				'slug'        => sanitize_title( $name ) . '-' . wp_rand( 1000, 9999 ),
+				'type'        => 'open',
+				'category_id' => $category,
+			)
+		);
+		$shown  = $make( 'Rail shown', 0 );
+		$hidden = $make( 'Rail in hidden category', $cat );
+		$members->join( $shown, $member );
+		$members->join( $hidden, $member );
+		$ids = static fn(): array => array_map( static fn( $row ): int => (int) $row->id, $members->membership_rows( $member, 5 ) );
+
+		$this->assertSame( 2, $members->count_memberships( $member ), 'Fixture: both spaces count while the category shows.' );
+
+		$cats->update( $cat, array( 'show_in_dir' => 0 ) );
+		$this->assertNotContains( $hidden, $ids(), 'The flyout listed a space the directory hides.' );
+		$this->assertContains( $shown, $ids() );
+		$this->assertSame( 1, $members->count_memberships( $member ), 'The badge counted a space the list does not show.' );
+
+		$cats->update( $cat, array( 'show_in_dir' => 1 ) );
+		$this->assertContains( $hidden, $ids(), 'Showing the category again did not bring the space back.' );
+		$this->assertSame( 2, $members->count_memberships( $member ) );
+	}
 }

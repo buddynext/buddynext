@@ -2722,7 +2722,7 @@ class SpaceService {
 		// UI and reached only through the hub's own page. It applies to site admins
 		// too - curation, not per-space privacy. Scope: every general listing,
 		// INCLUDING the member-scoped "my spaces" list and its count, so the rail
-		// flyout (which drops the same spaces via buddynext_membership_rows), the
+		// flyout (SpaceMemberService::membership_rows() drops the same spaces), the
 		// "See all" page it links to, and the badge all agree (card 10276700689).
 		// The ONLY override is an explicit category chip - the hub's own page passes
 		// its category_id and still shows its spaces. Ids are integer-cast, safe.
