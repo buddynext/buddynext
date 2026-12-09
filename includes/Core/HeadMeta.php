@@ -232,6 +232,10 @@ final class HeadMeta {
 		$seo_title = static fn(): string => $title . ' ' . apply_filters( 'document_title_separator', '-' ) . ' ' . buddynext_site_name();
 		add_filter( 'wpseo_title', $seo_title );
 		add_filter( 'rank_math/frontend/title', $seo_title );
+		// The social title too, or the card names the hub page the not-found route is served from.
+		foreach ( array( 'wpseo_opengraph_title', 'wpseo_twitter_title', 'rank_math/opengraph/facebook/og_title', 'rank_math/opengraph/twitter/twitter_title' ) as $hook ) {
+			add_filter( $hook, static fn(): string => $title );
+		}
 		self::rebuild_seo_plugin_head();
 	}
 
@@ -321,6 +325,7 @@ final class HeadMeta {
 	private static function feed_seo_plugins( array $d, string $doc_title ): void {
 		$title = trim( (string) ( $d['title'] ?? '' ) );
 		$desc  = self::prepare_description( (string) ( $d['description'] ?? '' ), ! empty( $d['plain_text'] ) );
+		$desc  = '' === $desc ? self::site_description() : $desc;
 		$type  = (string) ( $d['type'] ?? '' );
 		$doc   = '' === $doc_title ? '' : $doc_title . ' ' . apply_filters( 'document_title_separator', '-' ) . ' ' . buddynext_site_name();
 
@@ -358,27 +363,80 @@ final class HeadMeta {
 					return $images;
 				}
 			);
-			// Rank Math drops a URL it adds itself unless it ends in an image extension (a Gravatar or a
-			// signed media link has none); a URL returned from its image filter skips that check. The filter
-			// is attached only around this one add, so the hub page's own image is left as Rank Math found it.
 			foreach ( array( 'facebook', 'twitter' ) as $network ) {
 				add_action(
 					"rank_math/opengraph/{$network}/add_images",
 					static function ( $images ) use ( $image, $title, $network ): void {
-						if ( ! is_object( $images ) || ! method_exists( $images, 'add_image' ) ) {
-							return;
-						}
-						$url = static fn(): string => $image;
-						$alt = static fn( $attachment ) => is_array( $attachment ) && '' !== $title ? array( 'alt' => $title ) + $attachment : $attachment;
-						add_filter( "rank_math/opengraph/{$network}/image", $url );
-						add_filter( "rank_math/opengraph/{$network}/image_array", $alt );
-						$images->add_image();
-						remove_filter( "rank_math/opengraph/{$network}/image", $url );
-						remove_filter( "rank_math/opengraph/{$network}/image_array", $alt );
+						self::rank_math_add_image( $images, $image, $title, $network );
 					}
 				);
 			}
+			return;
 		}
+
+		// No image of its own: the site image, as on a page with no SEO plugin, but only on a card still
+		// empty after the plugin's own sources and only when the owner set no default image there.
+		add_filter(
+			'wpseo_add_opengraph_additional_images',
+			static function ( $images ) {
+				$yoast         = (array) get_option( 'wpseo_social', array() );
+				$owner_default = ! empty( $yoast['og_default_image_id'] ) || ! empty( $yoast['og_default_image'] );
+				$site          = $owner_default ? '' : self::site_image();
+				if ( '' !== $site && is_object( $images ) && method_exists( $images, 'has_images' ) && ! $images->has_images() ) {
+					$images->add_image_by_url( $site );
+				}
+				return $images;
+			}
+		);
+		foreach ( array( 'facebook', 'twitter' ) as $network ) {
+			add_action(
+				"rank_math/opengraph/{$network}/add_additional_images",
+				static function ( $images ) use ( $network ): void {
+					$titles        = (array) get_option( 'rank-math-options-titles', array() );
+					$owner_default = ! empty( $titles['open_graph_image_id'] );
+					$site          = $owner_default ? '' : self::site_image();
+					if ( '' !== $site && is_object( $images ) && method_exists( $images, 'has_images' ) && ! $images->has_images() ) {
+						self::rank_math_add_image( $images, $site, '', $network );
+					}
+				}
+			);
+		}
+	}
+
+	/**
+	 * Add one image URL to Rank Math's list for a network.
+	 *
+	 * Rank Math drops a URL it adds itself unless it ends in an image extension (a Gravatar or a signed media
+	 * link has none); a URL returned from its image filter skips that check. The filter is attached only around
+	 * this one add, so the hub page's own image is left as Rank Math found it.
+	 *
+	 * @param object $images  Rank Math's image list for the network.
+	 * @param string $url     Image URL.
+	 * @param string $alt     Alt text, or '' to keep Rank Math's.
+	 * @param string $network facebook or twitter.
+	 * @return void
+	 */
+	private static function rank_math_add_image( $images, string $url, string $alt, string $network ): void {
+		if ( ! is_object( $images ) || ! method_exists( $images, 'add_image' ) ) {
+			return;
+		}
+		$url_filter = static fn(): string => $url;
+		$alt_filter = static fn( $attachment ) => is_array( $attachment ) && '' !== $alt ? array( 'alt' => $alt ) + $attachment : $attachment;
+		add_filter( "rank_math/opengraph/{$network}/image", $url_filter );
+		add_filter( "rank_math/opengraph/{$network}/image_array", $alt_filter );
+		$images->add_image();
+		remove_filter( "rank_math/opengraph/{$network}/image", $url_filter );
+		remove_filter( "rank_math/opengraph/{$network}/image_array", $alt_filter );
+	}
+
+	/**
+	 * The community's own description: the owner's community description, else the site tagline.
+	 *
+	 * @return string Prepared for a meta tag; '' when neither is set.
+	 */
+	public static function site_description(): string {
+		$about = (string) get_option( 'buddynext_description', '' );
+		return self::prepare_description( '' !== trim( $about ) ? $about : (string) get_bloginfo( 'description' ) );
 	}
 
 	/**
@@ -553,8 +611,7 @@ final class HeadMeta {
 			// The community description is the owner's public "about this
 			// community" copy — the right thing to show even on a private
 			// community, where it is exactly what a login-gated card should say.
-			$fallback    = (string) get_option( 'buddynext_description', '' );
-			$description = self::prepare_description( '' !== trim( $fallback ) ? $fallback : (string) get_bloginfo( 'description' ) );
+			$description = self::site_description();
 		}
 
 		/*

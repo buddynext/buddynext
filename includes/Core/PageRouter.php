@@ -1903,8 +1903,9 @@ class PageRouter {
 		$wp_query->set_404();
 		status_header( 404 );
 		nocache_headers();
-		// Rank Math chose the hub page's title and canonical at `wp`, before this route was found missing.
-		HeadMeta::rebuild_seo_plugin_head();
+		// One robots rule for every BuddyNext not-found page, with or without an SEO plugin; this also has Rank
+		// Math rebuild the hub page's title and canonical it chose at `wp`, before this route was found missing.
+		HeadMeta::force_noindex( true );
 
 		// Set the state and hand back to core; do not load the template here.
 		//

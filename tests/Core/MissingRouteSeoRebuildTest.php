@@ -15,6 +15,7 @@ use BuddyNext\Core\PageRouter;
 /**
  * @covers \BuddyNext\Core\PageRouter::dispatch_hub_template
  * @covers \BuddyNext\Core\HeadMeta::rebuild_seo_plugin_head
+ * @covers \BuddyNext\Core\HeadMeta::emit_not_found
  */
 class MissingRouteSeoRebuildTest extends \WP_UnitTestCase {
 
@@ -44,6 +45,8 @@ class MissingRouteSeoRebuildTest extends \WP_UnitTestCase {
 
 		$this->assertTrue( is_404() );
 		$this->assertGreaterThan( $resets, \RankMath\Paper\Paper::$resets, 'Rank Math keeps the hub head it built at `wp`.' );
+		$robots = (array) apply_filters( 'wp_robots', array() );
+		$this->assertTrue( ! empty( $robots['noindex'] ) && ! empty( $robots['follow'] ), 'With no SEO plugin, a missing profile is noindex, follow like every other not-found page.' );
 	}
 
 	/**
@@ -65,6 +68,9 @@ class MissingRouteSeoRebuildTest extends \WP_UnitTestCase {
 		$this->assertSame( '', apply_filters( 'wpseo_opengraph_url', home_url( '/members/' ) ) );
 		$this->assertSame( 'noindex', apply_filters( 'rank_math/frontend/robots', array( 'index' => 'index', 'follow' => 'follow' ) )['index'] );
 		$this->assertStringStartsWith( 'Page not found', (string) apply_filters( 'rank_math/frontend/title', 'Members' ) );
+		foreach ( array( 'wpseo_opengraph_title', 'wpseo_twitter_title', 'rank_math/opengraph/facebook/og_title', 'rank_math/opengraph/twitter/twitter_title' ) as $hook ) {
+			$this->assertSame( 'Page not found', apply_filters( $hook, 'Members' ), $hook );
+		}
 		$this->assertGreaterThan( $resets, \RankMath\Paper\Paper::$resets );
 	}
 

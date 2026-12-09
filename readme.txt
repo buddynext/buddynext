@@ -84,7 +84,7 @@ MediaVerse's chat bubble alongside Messages, your own photos as profile picture 
 
 * New      - Use one of your own photos as your profile photo or cover from the media viewer, with the same crop and reposition windows and no new upload.
 * New      - MediaVerse's chat bubble shows on every page for signed-in members, with the same conversations and unread count as Messages. To show, hide or move the chat bubble, go to MediaVerse > Settings > Messages.
-* Improve  - With Yoast or Rank Math active, profile, space, post and hashtag pages give the SEO plugin their own title, description, image and canonical link, and BuddyNext no longer removes any of its tags.
+* Improve  - With Yoast or Rank Math active, profile, space, post and hashtag pages give the SEO plugin their own title, description, image and canonical link, falling back to the community description and site image (after the SEO plugin's own default image), and BuddyNext no longer removes any of its tags.
 * Improve  - Reposition sits next to Edit cover on your profile and on a space's page, and Edit cover there frames a new picture before it uploads.
 * Improve  - A group chat's "X added Y" line is a centred note that notifies no one in the chat, and the member who was added is told once.
 * Improve  - New group in Messages appears only for members whose plan allows group chats.
@@ -101,7 +101,7 @@ MediaVerse's chat bubble alongside Messages, your own photos as profile picture 
 * Fix      - The header Messages count stays on its icon on Reign below 1024px instead of drifting to the edge of the icon row.
 * Fix      - Profile field values in the Profile fields block line up under their labels instead of sitting indented.
 * Fix      - With Rank Math active, profiles and spaces no longer point their canonical link at the Members or Spaces page, and single posts get one.
-* Fix      - With Yoast or Rank Math active, a missing profile, space or post, or a page past the end of a list, has no canonical link, is noindex and is titled Page not found.
+* Fix      - A missing profile, space or post, or a page past the end of a list, is noindex with or without an SEO plugin, and with Yoast or Rank Math active it has no canonical link and its title and social title read Page not found.
 * Fix      - With Yoast or Rank Math active, pages BuddyNext keeps out of search engines (the indexing setting, a member's opt-out, private spaces and restricted posts) also tell the SEO plugin noindex, so the page has one robots tag.
 * Fix      - With Rank Math active, a profile whose picture is a Gravatar keeps it as the shared image.
 * Fix      - The buttons on a cover stay readable in dark mode.
