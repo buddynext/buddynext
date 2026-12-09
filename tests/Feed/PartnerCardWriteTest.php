@@ -201,6 +201,19 @@ class PartnerCardWriteTest extends \WP_UnitTestCase {
 			)
 		);
 		$this->assertSame( array( 'acme_video_id' => 'xyz' ), $read( $link ) );
+
+		// The add-on's text meets the same content rules as the post itself.
+		update_option( 'buddynext_banned_words', "forbiddenword\n" );
+		$banned = ( new PostService() )->create(
+			$this->member,
+			array(
+				'type'      => 'text',
+				'content'   => 'Clean words',
+				'link_meta' => array( 'acme_transcript' => 'a forbiddenword here' ),
+			)
+		);
+		$this->assertWPError( $banned, 'A banned word in an add-on key was saved.' );
+		delete_option( 'buddynext_banned_words' );
 		remove_filter( 'buddynext_member_link_meta_keys', $keys );
 	}
 

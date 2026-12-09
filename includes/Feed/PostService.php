@@ -752,6 +752,15 @@ class PostService {
 			}
 		}
 
+		// An add-on's own link_meta text is the member's words too, so it meets the same rules.
+		if ( $bn_member_write && 'document' !== $type && is_array( $data['link_meta'] ?? null ) ) {
+			$bn_ext_text = trim( implode( "\n", array_filter( array_diff_key( $data['link_meta'], array_flip( self::MEMBER_LINK_META_KEYS ) ), 'is_string' ) ) );
+			$bn_ext_scan = '' !== $bn_ext_text ? $this->get_safeguard()->check_content( $bn_ext_text, '', $user_id, $target_space_id, 'create', 'post' ) : true;
+			if ( is_wp_error( $bn_ext_scan ) && ! SafeguardService::is_flag_verdict( $bn_ext_scan ) ) {
+				return $bn_ext_scan;
+			}
+		}
+
 		/**
 		 * Filter post data before it is written on create.
 		 *
