@@ -157,15 +157,22 @@ class NoindexSeoPluginTest extends \WP_UnitTestCase {
 	 * @return void
 	 */
 	public function test_under_rank_math_core_prints_no_second_robots_tag(): void {
-		eval( 'namespace RankMath\\Frontend; class Head {}' ); // phpcs:ignore Squiz.PHP.Eval.Discouraged -- test double for an absent plugin.
+		eval( 'namespace RankMath\\Frontend; class Head { public function head(): void {} }' ); // phpcs:ignore Squiz.PHP.Eval.Discouraged -- test double for an absent plugin.
 		remove_all_filters( 'wp_robots' ); // What Rank Math's head setup does.
+		$core = static function (): string {
+			ob_start();
+			wp_robots();
+			return (string) ob_get_clean();
+		};
 
 		HeadMeta::force_noindex();
-		ob_start();
-		wp_robots();
-		$core = (string) ob_get_clean();
 
-		$this->assertSame( '', $core, 'Core printed a robots tag beside Rank Math\'s.' );
+		// Rank Math installed but its head not hooked on this request: core keeps the noindex.
+		$this->assertStringContainsString( 'noindex', $core(), 'The noindex was lost when Rank Math was not printing.' );
+
+		// Its head hooked: core prints nothing beside it, and Rank Math says noindex.
+		add_action( 'wp_head', array( new \RankMath\Frontend\Head(), 'head' ), 1 );
+		$this->assertSame( '', $core(), 'Core printed a robots tag beside Rank Math\'s.' );
 		$rank_math = (array) apply_filters( 'rank_math/frontend/robots', array( 'index' => 'index' ) );
 		$this->assertSame( 'noindex', $rank_math['index'] );
 	}

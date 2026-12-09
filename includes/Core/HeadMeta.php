@@ -247,19 +247,21 @@ final class HeadMeta {
 	 * @return void
 	 */
 	public static function force_noindex( bool $follow = false ): void {
-		// Rank Math clears wp_robots when it sets up its head and prints its own tag; a core filter
-		// added after that clear would make core print a second one.
-		if ( ! class_exists( 'RankMath\\Frontend\\Head' ) ) {
-			add_filter(
-				'wp_robots',
-				static function ( array $robots ) use ( $follow ): array {
-					unset( $robots['index'], $robots['follow'], $robots['nofollow'] );
-					$robots['noindex']                         = true;
-					$robots[ $follow ? 'follow' : 'nofollow' ] = true;
+		add_filter(
+			'wp_robots',
+			static function ( array $robots ) use ( $follow ): array {
+				// Rank Math clears wp_robots when it sets up its head and prints its own tag from
+				// rank_math/frontend/robots; adding noindex here as well would make core print a second
+				// tag. Step aside only when its head is really hooked, so the noindex is never lost.
+				if ( self::rank_math_prints_robots() ) {
 					return $robots;
 				}
-			);
-		}
+				unset( $robots['index'], $robots['follow'], $robots['nofollow'] );
+				$robots['noindex']                         = true;
+				$robots[ $follow ? 'follow' : 'nofollow' ] = true;
+				return $robots;
+			}
+		);
 		add_filter( 'wpseo_robots', static fn(): string => $follow ? 'noindex, follow' : 'noindex, nofollow' );
 		add_filter(
 			'rank_math/frontend/robots',
@@ -271,6 +273,26 @@ final class HeadMeta {
 			}
 		);
 		self::rebuild_seo_plugin_head();
+	}
+
+	/**
+	 * Whether Rank Math's head is hooked on wp_head for this request, so it prints the robots tag.
+	 *
+	 * @return bool
+	 */
+	private static function rank_math_prints_robots(): bool {
+		global $wp_filter;
+		if ( ! class_exists( 'RankMath\\Frontend\\Head', false ) || ! isset( $wp_filter['wp_head'] ) ) {
+			return false;
+		}
+		foreach ( $wp_filter['wp_head']->callbacks as $callbacks ) {
+			foreach ( $callbacks as $callback ) {
+				if ( is_array( $callback['function'] ) && $callback['function'][0] instanceof \RankMath\Frontend\Head ) {
+					return true;
+				}
+			}
+		}
+		return false;
 	}
 
 	/**
