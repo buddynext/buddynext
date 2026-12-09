@@ -170,6 +170,10 @@ class SearchOrphanTest extends \WP_UnitTestCase {
 	 * The repair command removes every orphan in keyset batches; dry run only counts.
 	 */
 	public function test_repair_command_removes_orphans_only(): void {
+		global $wpdb;
+		// The command walks the whole index, so rows another test committed (a DDL statement ends its
+		// transaction) would be counted too. Start empty; the delete rolls back with this test.
+		$wpdb->query( "DELETE FROM {$wpdb->prefix}bn_search_index" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 		$this->topic( 8841, 'Repair live' );
 		$this->topic( 8842, 'Repair gone' );
 		$this->drop_topic_row( 8842 );
