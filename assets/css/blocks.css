@@ -540,6 +540,13 @@
 	gap: var(--bn-s3);
 }
 
+/* A <dl>: drop the browser's (and a theme's) list margins, or the value sits indented under its label. */
+.bn-profile-fields-list,
+.bn-profile-fields-list dt,
+.bn-profile-fields-list dd {
+	margin: 0;
+}
+
 .bn-profile-field {
 	display: flex;
 	gap: var(--bn-s4);
