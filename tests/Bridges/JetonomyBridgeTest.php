@@ -51,12 +51,16 @@ class JetonomyBridgeTest extends \WP_UnitTestCase {
 				PRIMARY KEY (id)
 			) DEFAULT CHARSET=utf8mb4"
 		);
+		// Real Jetonomy forums carry join_policy; another test's shadow table may lack it, so the
+		// temporary table is remade each time. DROP and CREATE TEMPORARY do not commit; an ALTER would.
+		$wpdb->query( "DROP TEMPORARY TABLE IF EXISTS {$wpdb->prefix}jt_spaces" );
 		$wpdb->query(
 			"CREATE TABLE IF NOT EXISTS {$wpdb->prefix}jt_spaces (
 				id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
 				slug VARCHAR(200) NOT NULL DEFAULT '',
 				title VARCHAR(200) NOT NULL DEFAULT '',
 				visibility VARCHAR(20) NOT NULL DEFAULT 'public',
+				join_policy VARCHAR(20) NOT NULL DEFAULT 'open',
 				author_id BIGINT UNSIGNED NOT NULL DEFAULT 0,
 				status VARCHAR(20) NOT NULL DEFAULT 'active',
 				PRIMARY KEY (id)
@@ -519,10 +523,7 @@ class JetonomyBridgeTest extends \WP_UnitTestCase {
 	 */
 	public function test_linking_or_adopting_an_existing_forum_indexes_its_older_topics(): void {
 		global $wpdb;
-		// Real Jetonomy forums carry join_policy; without it the visibility sync reads '' as a change.
-		if ( ! $wpdb->get_var( "SHOW COLUMNS FROM {$wpdb->prefix}jt_spaces LIKE 'join_policy'" ) ) {
-			$wpdb->query( "ALTER TABLE {$wpdb->prefix}jt_spaces ADD COLUMN join_policy VARCHAR(20) NOT NULL DEFAULT 'open'" );
-		}
+		// join_policy is on the shadow table from set_up(); without it the visibility sync reads '' as a change.
 		$admin = self::factory()->user->create( array( 'role' => 'administrator' ) );
 		$queue = array();
 		add_filter(
