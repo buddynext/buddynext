@@ -73,6 +73,11 @@ test.describe('auth / signup', () => {
         await password.fill('');
         await password.press('Enter');
         await expect.poll(alertText).toBe('Please enter a password.');
+        // The message sits under the password field and marks it invalid, not in a
+        // banner at the top of the form that a sticky header can cover on a phone.
+        await expect(password).toHaveAttribute('aria-invalid', 'true');
+        const fieldMsg = page.locator('.bn-auth-field', { has: password }).locator('.bn-auth-field__msg:visible');
+        await expect(fieldMsg).toHaveText('Please enter a password.');
     });
 
     test('shows registration form on /login/signup/', async ({ page }) => {

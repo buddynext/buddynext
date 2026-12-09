@@ -2633,7 +2633,6 @@ class AssetService {
 					'strengthFair'     => __( 'Fair', 'buddynext' ),
 					'strengthGood'     => __( 'Good', 'buddynext' ),
 					'strengthStrong'   => __( 'Strong', 'buddynext' ),
-					'fillRequired'     => __( 'Please fill in your email and password.', 'buddynext' ),
 					'fillPassword'     => __( 'Please enter a password.', 'buddynext' ),
 					'fillEmail'        => __( 'Please enter your email address.', 'buddynext' ),
 					'invalidEmail'     => __( 'Please enter a valid email address.', 'buddynext' ),

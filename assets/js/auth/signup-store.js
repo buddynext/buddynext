@@ -388,36 +388,35 @@ const signupStore = store( 'buddynext/auth-signup', {
 			// set: `userLogin` stayed empty, every submit was refused with "Please fill
 			// in your email, username, and password" — naming a field that was not
 			// there — and web signup was impossible on a DEFAULT install.
-			const noEmail    = ! ( c.email || '' ).trim();
-			const noPassword = ! ( c.password || '' );
-			if ( noEmail || noPassword ) {
-				// Name the field that is missing; the two-field sentence is only for when both are.
-				c.error = ! noEmail
-					? t( 'fillPassword', 'Please enter a password.' )
-					: ( ! noPassword ? t( 'fillEmail', 'Please enter your email address.' ) : t( 'fillRequired', 'Please fill in your email and password.' ) );
-				revealFirstError( regForm );
-				return;
-			}
-			// A malformed address is named as such here instead of travelling to the server (which says the same).
-			if ( ! /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test( ( c.email || '' ).trim() ) ) {
-				c.error = t( 'invalidEmail', 'Please enter a valid email address.' );
-				revealFirstError( regForm );
-				return;
+			// Each problem is shown under the field it is about, through the same
+			// fieldErrors slots the server's answer uses: the control is marked
+			// invalid, focus moves to it and the message sits beside it. A banner at
+			// the top of a long form slid under a sticky theme header on phones.
+			const errors = {};
+			const email  = ( c.email || '' ).trim();
+			if ( ! email ) {
+				errors.email = t( 'fillEmail', 'Please enter your email address.' );
+			} else if ( ! /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test( email ) ) {
+				// A malformed address is named here instead of travelling to the server (which says the same).
+				errors.email = t( 'invalidEmail', 'Please enter a valid email address.' );
 			}
 			if ( c.askUsername && ! ( c.userLogin || '' ).trim() ) {
-				c.error = t( 'fillUsername', 'Please choose a username.' );
-				revealFirstError( regForm );
-				return;
+				errors.user_login = t( 'fillUsername', 'Please choose a username.' );
+			}
+			if ( ! ( c.password || '' ) ) {
+				errors.password = t( 'fillPassword', 'Please enter a password.' );
 			}
 			// Only when the form asked: with no readable terms page there is no
 			// checkbox, and the server does not require consent either.
 			if ( c.termsRequired && ! c.termsAgreed ) {
-				c.error = t( 'agreeTerms', 'Please agree to the Terms of Service and Privacy Policy to continue.' );
-				revealFirstError( regForm );
-				return;
+				errors.terms_agreed = t( 'agreeTerms', 'Please agree to the Terms of Service and Privacy Policy to continue.' );
 			}
 			if ( c.challengeEnabled && ! ( c.challengeAnswer || '' ).trim() ) {
-				c.error = t( 'answerChallenge', 'Please answer the verification question.' );
+				errors.challenge = t( 'answerChallenge', 'Please answer the verification question.' );
+			}
+			if ( Object.keys( errors ).length ) {
+				c.error       = '';
+				c.fieldErrors = errors;
 				revealFirstError( regForm );
 				return;
 			}

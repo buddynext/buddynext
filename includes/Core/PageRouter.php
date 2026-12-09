@@ -985,8 +985,16 @@ class PageRouter {
 				}
 			}
 
+			// Everything under /settings/ is a member's own settings, whichever hub
+			// renders it: an add-on tab routes there through its own hub (Pro's
+			// Membership tab is the membership hub), so a hub-key list alone let a
+			// guest open it.
+			global $wp;
+			$bn_settings_path = 'settings' === strtok( trim( (string) ( $wp->request ?? '' ), '/' ), '/' );
+
 			$needs_login =
 				$override_login
+				|| $bn_settings_path
 				|| in_array( $hub, array( 'messages', 'notifications', 'onboarding', 'settings' ), true )
 				|| ( $is_home_feed && in_array( $feed_section, $guarded_feed_sections, true ) );
 
