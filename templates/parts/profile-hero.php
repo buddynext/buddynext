@@ -198,18 +198,34 @@ do_action( 'buddynext_part_profile_hero_before', $args );
 				<img class="bn-pf-cover__img"
 					src="<?php echo esc_url( $bn_pf_cover ); ?>"
 					alt=""
+					data-bn-hero-cover
+					data-focal-x="<?php echo esc_attr( (string) $bn_pf_fx ); ?>"
+					data-focal-y="<?php echo esc_attr( (string) $bn_pf_fy ); ?>"
+					data-focal-zoom="<?php echo esc_attr( (string) $bn_pf_zoom ); ?>"
 					style="<?php echo esc_attr( $bn_pf_img_style ); ?>" />
 			<?php endif; ?>
 			<?php if ( $bn_pf_is_owner && $bn_pf_can_edit_own ) : ?>
-				<?php // One click opens the file picker here (actions.pickPhoto); without the script, or with a modified click, the link still goes to the edit page, where a cover can also be repositioned. ?>
-				<a href="<?php echo esc_url( \BuddyNext\Core\PageRouter::edit_profile_url() . '#cover' ); ?>"
-					class="bn-pf-cover__edit"
-					data-bn-photo="cover"
-					data-wp-on--click="actions.pickPhoto"
-					aria-label="<?php esc_attr_e( 'Edit cover photo', 'buddynext' ); ?>">
-					<?php buddynext_icon( 'edit' ); ?>
-					<span><?php esc_html_e( 'Edit cover', 'buddynext' ); ?></span>
-				</a>
+				<div class="bn-pf-cover__actions">
+					<?php if ( '' !== $bn_pf_cover ) : ?>
+						<?php // Frames the cover that is already set and saves on Apply (actions.repositionHeroCover). ?>
+						<button type="button"
+							class="bn-pf-cover__edit"
+							data-wp-on--click="actions.repositionHeroCover"
+							aria-label="<?php esc_attr_e( 'Reposition cover photo', 'buddynext' ); ?>">
+							<?php buddynext_icon( 'move' ); ?>
+							<span><?php esc_html_e( 'Reposition', 'buddynext' ); ?></span>
+						</button>
+					<?php endif; ?>
+					<?php // One click opens the file picker here (actions.pickPhoto); without the script, or with a modified click, the link still goes to the edit page. ?>
+					<a href="<?php echo esc_url( \BuddyNext\Core\PageRouter::edit_profile_url() . '#cover' ); ?>"
+						class="bn-pf-cover__edit"
+						data-bn-photo="cover"
+						data-wp-on--click="actions.pickPhoto"
+						aria-label="<?php esc_attr_e( 'Edit cover photo', 'buddynext' ); ?>">
+						<?php buddynext_icon( 'edit' ); ?>
+						<span><?php esc_html_e( 'Edit cover', 'buddynext' ); ?></span>
+					</a>
+				</div>
 			<?php endif; ?>
 		</div>
 

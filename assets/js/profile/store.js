@@ -199,6 +199,46 @@ function paintCoverFraming( img, x, y, zoom ) {
 }
 
 /**
+ * Width / height of the profile cover that holds `el`, so the framing window has
+ * the cover's real shape on this screen; 0 lets the window pick its default.
+ *
+ * @param {Element} el An element inside the cover.
+ * @return {number}
+ */
+function heroCoverAspect( el ) {
+	var cover = el && el.closest( '.bn-pf-cover' );
+	var box   = cover ? cover.getBoundingClientRect() : null;
+	return box && box.height > 0 ? box.width / box.height : 0;
+}
+
+/**
+ * Upload an avatar or cover picked on the profile page, then reload to show it.
+ *
+ * @param {string}   kind  'avatar' | 'cover'.
+ * @param {FormData} fd    The file, plus the cover framing when there is one.
+ * @param {string}   nonce REST nonce.
+ * @param {Element}  link  The control that started it; busy while uploading.
+ * @return {void}
+ */
+function uploadHeroPhoto( kind, fd, nonce, link ) {
+	var fallback = 'cover' === kind ? t( 'coverSaveFailed', 'Cover could not be saved' ) : t( 'avatarSaveFailed', 'Avatar could not be saved' );
+	link.setAttribute( 'aria-busy', 'true' );
+	restFetch( '/me/' + kind, { method: 'POST', nonce: nonce, body: fd, toastOnError: false } )
+		.then( function ( res ) {
+			if ( res.ok ) {
+				bnReloadWithToast( t( 'photoUpdated', 'Photo updated.' ), { tone: 'success' } );
+				return;
+			}
+			link.removeAttribute( 'aria-busy' );
+			bnToast( ( res.data && res.data.message ) || fallback, { tone: 'danger' } );
+		} )
+		.catch( function () {
+			link.removeAttribute( 'aria-busy' );
+			bnToast( fallback, { tone: 'danger' } );
+		} );
+}
+
+/**
  * Build the bn-icon "x" SVG via the SVG namespace (never innerHTML). Matches the
  * markup IconService::render( 'x' ) emits, so a JS-added repeater remove button is
  * visually identical to a server-rendered one when no icon is on the page to clone.
@@ -1780,25 +1820,52 @@ const profileStore = store( 'buddynext/profile', {
 				var file = input.files && input.files[ 0 ];
 				input.remove();
 				if ( ! file ) { return; }
-				var fd = new FormData();
-				fd.append( 'avatar', file ); // Both endpoints read the file from this field.
-				link.setAttribute( 'aria-busy', 'true' );
-				restFetch( '/me/' + kind, { method: 'POST', nonce: nonce, body: fd, toastOnError: false } )
-					.then( function ( res ) {
-						if ( res.ok ) {
-							bnReloadWithToast( t( 'photoUpdated', 'Photo updated.' ), { tone: 'success' } );
-							return;
-						}
-						link.removeAttribute( 'aria-busy' );
-						var fallback = 'cover' === kind ? t( 'coverSaveFailed', 'Cover could not be saved' ) : t( 'avatarSaveFailed', 'Avatar could not be saved' );
-						bnToast( ( res.data && res.data.message ) || fallback, { tone: 'danger' } );
-					} )
-					.catch( function () {
-						link.removeAttribute( 'aria-busy' );
-						bnToast( 'cover' === kind ? t( 'coverSaveFailed', 'Cover could not be saved' ) : t( 'avatarSaveFailed', 'Avatar could not be saved' ), { tone: 'danger' } );
-					} );
+				// A new cover is framed in the same window as Reposition before it uploads;
+				// Cancel there uploads nothing. An avatar uploads as picked.
+				var framed = 'cover' === kind ? openCoverReposModal( file, t, { aspect: heroCoverAspect( link ) } ) : Promise.resolve( null );
+				framed.then( function ( focal ) {
+					if ( 'cover' === kind && ! focal ) { return; }
+					var fd = new FormData();
+					fd.append( 'avatar', file ); // Both endpoints read the file from this field.
+					if ( focal ) {
+						fd.append( 'focal_x', String( focal.x ) );
+						fd.append( 'focal_y', String( focal.y ) );
+						fd.append( 'focal_zoom', String( focal.zoom ) );
+					}
+					uploadHeroPhoto( kind, fd, nonce, link );
+				} );
 			} );
 			input.click();
+		},
+
+		/* Reposition on the profile itself: the same window as Edit Profile, opened on the
+		 * cover and its saved framing. There is no Save changes here, so Apply saves at
+		 * once; a failed save keeps the window open with the reason, Cancel changes nothing. */
+		repositionHeroCover( event ) {
+			var btn = event.target.closest( 'button' );
+			var img = document.querySelector( '[data-bn-hero-cover]' );
+			if ( ! btn || ! img ) { return; }
+			var nonce = getContext().restNonce;
+			var num   = function ( v, fallback ) { var n = parseFloat( v ); return isFinite( n ) ? n : fallback; };
+			openCoverReposModal( img.getAttribute( 'src' ), t, {
+				initial: { x: num( img.dataset.focalX, 50 ), y: num( img.dataset.focalY, 50 ), zoom: num( img.dataset.focalZoom, 1 ) },
+				aspect:  heroCoverAspect( btn ),
+				onApply: function ( focal ) {
+					var fd = new FormData();
+					fd.append( 'focal_x', String( focal.x ) );
+					fd.append( 'focal_y', String( focal.y ) );
+					fd.append( 'focal_zoom', String( focal.zoom ) );
+					return restFetch( '/me/cover/position', { method: 'POST', nonce: nonce, body: fd, toastOnError: false } ).then( function ( res ) {
+						if ( ! res.ok ) {
+							throw new Error( ( res.data && res.data.message ) || t( 'coverPositionFailed', 'Could not save the position. Try again.' ) );
+						}
+					} );
+				},
+			} ).then( function ( focal ) {
+				if ( ! focal ) { return; }
+				paintCoverFraming( img, focal.x, focal.y, focal.zoom );
+				bnToast( t( 'coverPositionSaved', 'Cover position saved.' ), { tone: 'success' } );
+			} );
 		},
 
 		/* Slug availability check - debounced 400 ms. */

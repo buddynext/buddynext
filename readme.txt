@@ -83,6 +83,7 @@ Direct messaging and media are powered by the MediaVerse companion plugin. Buddy
 Fixes for SEO plugins, group chats, Pages & URLs and phone layouts, with every new string translated in 10 languages.
 
 * Improve  - With Yoast or Rank Math active, profile, space, post and hashtag pages give the SEO plugin their own title, description, image and canonical link, and BuddyNext no longer removes any of its tags.
+* Improve  - Reposition sits next to Edit cover on your profile and on a space's page, and Edit cover there frames a new picture before it uploads.
 * Improve  - A group chat's "X added Y" line is a centred note that notifies no one in the chat, and the member who was added is told once.
 * Improve  - New group in Messages appears only for members whose plan allows group chats.
 * Improve  - An author is told when their scheduled post is returned to drafts.
@@ -95,6 +96,7 @@ Fixes for SEO plugins, group chats, Pages & URLs and phone layouts, with every n
 * Fix      - With Rank Math active, profiles and spaces no longer point their canonical link at the Members or Spaces page, and single posts get one.
 * Fix      - With Yoast or Rank Math active, a missing profile, space or post, or a page past the end of a list, has no canonical link, is noindex and is titled Page not found.
 * Fix      - With Rank Math active, a profile whose picture is a Gravatar keeps it as the shared image.
+* Fix      - The buttons on a cover stay readable in dark mode.
 * Fix      - A photo taken on a phone is stored upright as an avatar or cover, for members and spaces.
 * Fix      - A hub page swap keeps the hub's slug, and a slug conflict names the page or post that holds it.
 * Fix      - A hidden Connections or Followers tab still opens its owner's pending requests, and answering the last one no longer reloads into a 404.

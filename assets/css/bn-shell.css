@@ -1150,6 +1150,87 @@ body.admin-bar .bn-app__rail {
 	user-select: none;
 }
 
+/* ── Cover buttons: member profile, Edit Profile and the Space hero ──────
+   One look for the buttons on every cover, so they live in the shell layer
+   with the reposition window. They sit on a photo, not on the page, so their
+   colours do not follow the light/dark theme: a dark backing with a light icon
+   reads on any picture (the ink-based backing turned near-white in dark mode and
+   vanished on a light cover). */
+:root {
+	--bn-cover-btn-bg:       oklch(0% 0 0 / 0.6);
+	--bn-cover-btn-bg-hover: oklch(0% 0 0 / 0.78);
+	--bn-cover-btn-fg:       oklch(100% 0 0);
+}
+.bn-pf-cover__edit {
+	position: absolute;
+	inset-block-end: var(--bn-s3);
+	inset-inline-end: var(--bn-s3);
+	background: var(--bn-cover-btn-bg);
+	color: var(--bn-cover-btn-fg);
+	padding: var(--bn-s1) var(--bn-s3);
+	border-radius: var(--bn-r-sm);
+	font-size: var(--bn-text-xs);
+	font-weight: 600;
+	text-decoration: none;
+	display: inline-flex;
+	align-items: center;
+	gap: var(--bn-s1);
+	/* Keep a 44px tap target — the small icon + xs label would otherwise render
+	   ~26px tall, below the minimum touch size on the Edit Profile cover. */
+	min-height: 44px;
+	border: none;
+	z-index: 2;
+	transition: background var(--bn-dur-fast) var(--bn-ease);
+}
+.bn-pf-cover__edit:hover,
+.bn-pf-cover__edit:focus-visible {
+	background: var(--bn-cover-btn-bg-hover);
+	color: var(--bn-cover-btn-fg);
+}
+/* The #cover deep link lands here: a ring, not only a darker fill (as the avatar button). */
+.bn-pf-cover__edit:focus-visible {
+	box-shadow: var(--bn-ring);
+	outline: 2px solid transparent;
+	outline-offset: 2px;
+}
+.bn-pf-cover__edit svg {
+	width: 14px;
+	height: 14px;
+	stroke: currentColor;
+	fill: none;
+}
+
+/* Cover action cluster: Reposition, Edit cover (and Remove on Edit Profile) sit as a right-aligned flex row so the
+   variable-width "Change cover" label never has to be measured for positioning. */
+.bn-pf-cover__actions {
+	position: absolute;
+	inset-block-end: var(--bn-s3);
+	inset-inline-end: var(--bn-s3);
+	z-index: 2;
+	display: inline-flex;
+	align-items: center;
+	gap: var(--bn-s2);
+}
+/* The edit button now flows inside the flex row instead of positioning itself. */
+.bn-pf-cover__actions .bn-pf-cover__edit {
+	position: static;
+	inset: auto;
+}
+/* On a phone a labelled cover button shows its icon only (its aria-label names
+   it), so the buttons do not cover the picture. */
+@media (max-width: 640px) {
+	.bn-pf-cover__actions .bn-pf-cover__edit[aria-label] {
+		inline-size: 44px;
+		padding: 0;
+		justify-content: center;
+	}
+	.bn-pf-cover__actions .bn-pf-cover__edit[aria-label] > span { display: none; }
+	.bn-pf-cover__actions .bn-pf-cover__edit[aria-label] svg {
+		width: 18px;
+		height: 18px;
+	}
+}
+
 /* ── Write hub: Member Blog's post + dashboard pages in the shell ─────────
    BuddyNext styles only its frame (heading + tab strip). The form and the
    dashboard below are Member Blog's own markup and CSS. */
