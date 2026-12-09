@@ -2547,6 +2547,8 @@ class JetonomyBridge {
 				// bbPress forum can have thousands): bring them into an open space,
 				// once, in the background. Membership is not mirrored after this.
 				self::queue_member_copy( $space_id, $link_id, 0 );
+				// Its older topics join community search; only new ones would otherwise.
+				$this->queue_forum_reindex( $link_id );
 			} elseif ( $this->provision_space_forum( $space_id ) <= 0 ) {
 				// Leaving it on would give members a Discussion tab with nothing behind it.
 				return new \WP_Error( 'bn_discussion_not_created', __( 'The discussion could not be created, so it was not enabled.', 'buddynext' ), array( 'status' => 500 ) );
@@ -3417,6 +3419,20 @@ class JetonomyBridge {
 		// The search rows were written under the old type. Going private is clamped
 		// by the search service, but a reopened space needs each topic decided
 		// again, so re-index them in the background.
+		$this->queue_forum_reindex( $forum_id );
+	}
+
+	/**
+	 * Index a forum's published topics again, in the background when Action Scheduler is there.
+	 *
+	 * Called when a forum's access changes and when an existing forum is linked to or adopted by a
+	 * space: its older topics were never indexed for that space, and only topics published after the
+	 * link would otherwise reach community search.
+	 *
+	 * @param int $forum_id Jetonomy forum id.
+	 * @return void
+	 */
+	private function queue_forum_reindex( int $forum_id ): void {
 		if ( function_exists( 'as_enqueue_async_action' ) ) {
 			\BuddyNext\Core\CronScheduler::enqueue_once( 'buddynext_async_reindex_forum_discussions', array( $forum_id, 0 ), 'buddynext' );
 		} else {
@@ -3607,6 +3623,7 @@ class JetonomyBridge {
 		if ( $adopted > 0 && $this->forum_free_for( $adopted, $space_id ) ) {
 			update_space_meta( $space_id, 'jetonomy_forum_id', $adopted );
 			$this->carry_space_bans( $space_id );
+			$this->queue_forum_reindex( $adopted );
 			$this->set_discussion_enabled( $space_id, true );
 			$this->apply_discussion_posting( $space_id, false );
 

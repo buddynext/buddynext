@@ -517,6 +517,70 @@ class JetonomyBridgeTest extends \WP_UnitTestCase {
 	 *
 	 * @return void
 	 */
+	public function test_linking_or_adopting_an_existing_forum_indexes_its_older_topics(): void {
+		global $wpdb;
+		// Real Jetonomy forums carry join_policy; without it the visibility sync reads '' as a change.
+		if ( ! $wpdb->get_var( "SHOW COLUMNS FROM {$wpdb->prefix}jt_spaces LIKE 'join_policy'" ) ) {
+			$wpdb->query( "ALTER TABLE {$wpdb->prefix}jt_spaces ADD COLUMN join_policy VARCHAR(20) NOT NULL DEFAULT 'open'" );
+		}
+		$admin = self::factory()->user->create( array( 'role' => 'administrator' ) );
+		$queue = array();
+		add_filter(
+			'pre_as_enqueue_async_action',
+			static function ( $pre, $hook, $args ) use ( &$queue ) {
+				if ( 'buddynext_async_reindex_forum_discussions' === $hook ) {
+					$queue[] = $args;
+					return 1;
+				}
+				return $pre;
+			},
+			10,
+			3
+		);
+		// A public, open, active forum already matches an open space, so linking changes none of its
+		// access and the visibility sync (which used to be the only thing that queued a re-index) does nothing.
+		$forum_with_topic = static function ( string $slug, int $topic_id ) use ( $wpdb, $admin ): int {
+			$wpdb->insert(
+				$wpdb->prefix . 'jt_spaces',
+				array(
+					'slug'        => $slug,
+					'title'       => 'Forum ' . $slug,
+					'author_id'   => $admin,
+					'visibility'  => 'public',
+					'join_policy' => 'open',
+					'status'      => 'active',
+				)
+			);
+			$forum = (int) $wpdb->insert_id;
+			$wpdb->insert( $wpdb->prefix . 'jt_posts', array( 'id' => $topic_id, 'space_id' => $forum, 'author_id' => $admin, 'slug' => $slug . '-topic', 'title' => 'Older topic ' . $slug, 'content_plain' => 'first topic body', 'status' => 'publish' ) );
+			return $forum;
+		};
+		$open_space = static fn( string $name ): int => (int) ( new \BuddyNext\Spaces\SpaceService() )->create(
+			$admin,
+			array(
+				'name' => $name,
+				'slug' => sanitize_title( $name ) . '-' . wp_rand( 1000, 99999 ),
+				'type' => 'open',
+			)
+		);
+		$indexed = static fn( int $topic_id ): int => (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}bn_search_index WHERE object_type = 'discussion' AND object_id = %d", $topic_id ) );
+
+		// Linked by the owner in Space settings.
+		$linked = $forum_with_topic( 'linked-older', 4101 );
+		$this->assertTrue( $this->bridge->apply_discussion_choice( $open_space( 'Linker' ), true, $linked, $admin ) );
+		$this->assertContains( array( $linked, 0 ), $queue, 'Linking an existing forum queues its topics for search.' );
+		$this->bridge->reindex_forum_discussions( $linked, 0 );
+		$this->assertSame( 1, $indexed( 4101 ), 'The older topic is in community search.' );
+
+		// Adopted through buddynext_adopt_discussion_space.
+		$adopted = $forum_with_topic( 'adopted-older', 4102 );
+		$offer   = static fn(): int => $adopted;
+		add_filter( 'buddynext_adopt_discussion_space', $offer );
+		$this->assertSame( $adopted, $this->bridge->provision_space_forum( $open_space( 'Adopter' ) ) );
+		remove_filter( 'buddynext_adopt_discussion_space', $offer );
+		$this->assertContains( array( $adopted, 0 ), $queue, 'Adopting an existing forum queues its topics for search.' );
+	}
+
 	public function test_reindexing_a_forum_continues_by_topic_id_across_batches(): void {
 		global $wpdb;
 		$this->seed_jt_space( 29, 'big-forum' );

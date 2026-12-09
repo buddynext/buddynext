@@ -99,6 +99,7 @@ Fixes for SEO plugins, group chats, Pages & URLs and phone layouts, with every n
 * Fix      - With Rank Math active, a profile whose picture is a Gravatar keeps it as the shared image.
 * Fix      - The buttons on a cover stay readable in dark mode.
 * Fix      - A photo taken on a phone is stored upright as an avatar or cover, for members and spaces.
+* Fix      - Linking an existing forum to a space brings its older topics into community search, not only the ones posted after the link.
 * Fix      - A hub page swap keeps the hub's slug, and a slug conflict names the page or post that holds it.
 * Fix      - A hidden Connections or Followers tab still opens its owner's pending requests, and answering the last one no longer reloads into a 404.
 * Fix      - A licence activation failure shows in BuddyNext's own row on the Plugins screen.
