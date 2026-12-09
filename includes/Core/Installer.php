@@ -1151,7 +1151,15 @@ class Installer {
 		$bn_stored_schema = (int) get_option( 'buddynext_schema_version', 0 );
 		$bn_pending       = get_option( self::PENDING_MIGRATIONS_OPTION, false );
 
+		// A release that bumps no schema still owes the once-per-version steps run()
+		// carries (cron migration, requeue flag, mu-plugin refresh, version stamp). A
+		// Dashboard update never activates, so without the version compare those ran
+		// only on a ZIP upload; Pro's maybe_upgrade() keys on its version the same way.
+		$bn_stored_version = (string) get_option( 'buddynext_db_version', '' );
+		$bn_version_owed   = '' !== $bn_stored_version && (string) BUDDYNEXT_VERSION !== $bn_stored_version;
+
 		$bn_schema_current = self::SCHEMA_VERSION === $bn_stored_schema
+			&& ! $bn_version_owed
 			&& self::schema_intact()
 			&& self::profile_flags_converged();
 

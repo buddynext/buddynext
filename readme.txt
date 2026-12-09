@@ -94,7 +94,7 @@ MediaVerse's chat bubble alongside Messages, your own photos as profile picture 
 * Improve  - The dark primary button follows the site accent colour, and sticky sidebars pin below a sticky theme header.
 * Improve  - The Pages & URLs slug check names the slug the save will store and refuses a slug with no letters or numbers.
 * Improve  - Plugin isolation says when a skipped plugin still loads on BuddyNext pages because a kept plugin requires it.
-* Improve  - The profile header settings name the fields the header shows.
+* Improve  - The profile header names each detail it shows, for screen readers and when two details share an icon.
 * Fix      - Sign-up shows each missing or wrong entry under its own field and marks it, so on a phone the message is no longer hidden under a sticky theme header.
 * Fix      - Every page under Settings sends a guest to log in first, including a tab an add-on adds, such as BuddyNext Pro's Membership tab.
 * Fix      - With BuddyNext Pro's animated reactions, the reaction picker shows one emoji per reaction instead of the still image behind the animated one.
@@ -119,7 +119,7 @@ MediaVerse's chat bubble alongside Messages, your own photos as profile picture 
 * Fix      - Tapping the header avatar opens the profile, and the name chip opens the menu.
 * Fix      - On a phone, sign-in fits the screen, the tab bar and Share panel paint a solid surface, the Messages header sits under the admin bar, and small avatars and names get a full tap area.
 * Fix      - BuddyX's sticky header offset is read from the variable BuddyX actually sets.
-* Fix      - The upgrade also removes failed runs of retired cleanup tasks.
+* Fix      - Updating from the Dashboard runs the once-per-version upgrade steps even when no database change ships, including removing failed runs of retired cleanup tasks.
 * Dev      - Store actions that cancel an event are wrapped in withSyncEvent(), so forms, menus and links keep working when WordPress runs store actions asynchronously.
 * Dev      - New buddynext_member_link_meta_keys filter keeps an add-on's own link_meta keys on member posts; since 1.3.1 any other key is dropped, and now that is reported as a doing-it-wrong notice.
 * Compat   - Aligned with BuddyNext Pro 1.3.2. Install both updates together.

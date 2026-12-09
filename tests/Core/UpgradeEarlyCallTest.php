@@ -51,6 +51,32 @@ class UpgradeEarlyCallTest extends WP_UnitTestCase {
 		as_unschedule_all_actions( Installer::FINISH_UPGRADE_HOOK );
 	}
 
+	public function test_a_dashboard_update_with_no_schema_bump_still_runs_the_version_steps(): void {
+		$current = (int) ( new \ReflectionClassConstant( Installer::class, 'SCHEMA_VERSION' ) )->getValue();
+		update_option( 'buddynext_schema_version', $current ); // Schema already current, as 1.3.1 -> 1.3.2.
+		update_option( 'buddynext_db_version', '1.3.1' );
+		delete_transient( CronScheduler::REQUEUE_FLAG );
+		$failed = as_schedule_single_action( time() - 3600, CronScheduler::JOB_CLEANUP_TOKENS, array(), CronScheduler::GROUP );
+		\ActionScheduler::store()->mark_failure( $failed );
+
+		Installer::maybe_upgrade(); // admin_init after the files were replaced; no activation.
+
+		$this->assertSame( BUDDYNEXT_VERSION, get_option( 'buddynext_db_version' ), 'The new version is stamped.' );
+		$this->assertSame( array(), CronScheduler::find( array( 'hook' => CronScheduler::JOB_CLEANUP_TOKENS, 'status' => 'failed' ) ), 'Failed runs of the retired cleanup task are removed.' );
+		$this->assertNotFalse( get_transient( CronScheduler::REQUEUE_FLAG ), 'The after-update pass is owed.' );
+	}
+
+	public function test_a_site_already_on_this_version_is_a_no_op(): void {
+		$current = (int) ( new \ReflectionClassConstant( Installer::class, 'SCHEMA_VERSION' ) )->getValue();
+		update_option( 'buddynext_schema_version', $current );
+		update_option( 'buddynext_db_version', BUDDYNEXT_VERSION );
+		delete_transient( CronScheduler::REQUEUE_FLAG );
+
+		Installer::maybe_upgrade();
+
+		$this->assertFalse( get_transient( CronScheduler::REQUEUE_FLAG ), 'Nothing reruns when the version already matches.' );
+	}
+
 	public function test_a_second_first_request_does_not_upgrade_while_the_first_holds_the_lock(): void {
 		global $wpdb;
 		$current = (int) ( new \ReflectionClassConstant( Installer::class, 'SCHEMA_VERSION' ) )->getValue();
