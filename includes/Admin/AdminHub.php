@@ -1524,6 +1524,7 @@ class AdminHub {
 			return $submenu_file;
 		}
 		foreach ( (array) ( $GLOBALS['submenu'][ self::TOP_SLUG ] ?? array() ) as $item ) {
+			// decode-ok: our own registered submenu slug, decoded only to compare its query args; the undecoded slug is returned.
 			wp_parse_str( (string) wp_parse_url( html_entity_decode( (string) ( $item[2] ?? '' ) ), PHP_URL_QUERY ), $query );
 			if ( ( $query['page'] ?? '' ) === $page && ( $query['tab'] ?? '' ) === $tab ) {
 				return (string) $item[2];
