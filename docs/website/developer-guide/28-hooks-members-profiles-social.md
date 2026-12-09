@@ -64,7 +64,7 @@ These extend the profile field system. The default field types and labels are re
 |---|---|---|---|
 | `buddynext_profile_field_types` | filter | Resolving the allowed field type slugs | `string[] $types` |
 | `buddynext_profile_field_type_labels` | filter | Building the admin type dropdown | `array<string,string> $labels` |
-| `buddynext_profile_field_render` | filter | Rendering a single field value (front-end / block) | `string $html, string $type, array $field, mixed $value, int $user_id` |
+| `buddynext_profile_field_render` | filter | A field value is rendered in the Profile fields block. `$html` is `FieldType::render_display()`, the display the About tab shows; a field type's own display belongs on `buddynext_field_render_display` | `string $html, string $type, array $field, mixed $value, int $user_id` |
 | `buddynext_profile_field_validate` | filter | Validating a field value before persistence | `true\|WP_Error $result, string $type, mixed $value, array $field, int $user_id` |
 | `buddynext_profile_field_type_options` | action | Rendering per-type config in the admin field builder | `string $type, array $field` |
 | `buddynext_profile_field_updated` | action | A profile field definition is saved in the admin builder | `int $field_id` |

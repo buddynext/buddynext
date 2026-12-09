@@ -136,7 +136,6 @@ The hooks that carry a first-party listener today, with who actually listens:
 | `buddynext_ability_granted` | action | Free, Pro |
 | `buddynext_ability_revoked` | action | Free, Pro |
 | `buddynext_search_query_args` | filter | Free, Pro |
-| `buddynext_profile_field_render` | filter | Pro |
 
 Treat every row above as frozen. Your own `add_action()` / `add_filter()` callbacks are never counted in that column - it names first-party listeners only, so a hook listed as "Pro" may still have any number of addon listeners.
 

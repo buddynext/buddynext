@@ -79,12 +79,11 @@ echo get_block_wrapper_attributes(
 				$default_html = \BuddyNext\Profile\FieldType::render_display( $field, $field_value );
 
 				/**
-				 * Filter the rendered HTML for a single profile-field value.
+				 * Filter the rendered HTML for a single profile-field value in this block.
 				 *
-				 * Pro hooks here to render advanced field types (location maps,
-				 * file links, conditional widgets) without touching Free. The
-				 * default $default_html is already escaped — handlers MUST
-				 * return safe HTML.
+				 * $default_html is FieldType::render_display(), the same display the profile's About
+				 * tab shows, so a field type's own display (buddynext_field_render_display) is already
+				 * in it. Change it here only for this block. It is escaped; return safe HTML.
 				 *
 				 * @since 1.1.0
 				 *
