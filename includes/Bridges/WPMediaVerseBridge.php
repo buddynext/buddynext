@@ -2551,7 +2551,8 @@ class WPMediaVerseBridge {
 				'min_version'    => '2.6.2',
 				// Tested against the 2.6.2 branch on 2026-10-11.
 				// 2.7.1 (2026-12-04): every mvs_/wpmediaverse_ hook BN listens to fires the same at the tag, and every MediaVerse (and MediaVerse Pro 2.7.1) class method BN calls is still there. The unreleased 2.7.2 branch (2278bd6b) was checked the same way; raise this at its release.
-				'tested_version' => '2.7.1', // 2.7.0 verified 2026-11-23 by QA (J36) on 1.3.0 with Jetonomy 2.1.0 on the same site (three-plugin pass).
+				// 2.8.0 (2026-12-09): all 54 mvs_/wpmediaverse_ hooks BN listens to still fire, and all 14 MediaVerse / MediaVerse Pro classes and 8 static methods BN calls are present.
+				'tested_version' => '2.8.0', // 2.7.0 verified 2026-11-23 by QA (J36) on 1.3.0 with Jetonomy 2.1.0 on the same site (three-plugin pass).
 				'has_nav'        => true,
 				'nav_label'      => __( 'Media', 'buddynext' ),
 				'has_feed'       => true,
