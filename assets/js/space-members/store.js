@@ -1,5 +1,5 @@
 /* BuddyNext — Space Members Interactivity API store. */
-import { store, getContext } from '@wordpress/interactivity';
+import { store, getContext, withSyncEvent } from '@wordpress/interactivity';
 import { bnConfirm, bnPrompt, bnReloadWithToast, bnToast } from '@buddynext/shell-dialog';
 import { restError, restFetch, toastRestError } from '@buddynext/rest-client';
 
@@ -45,16 +45,16 @@ const spaceMembersStore = store( 'buddynext/space-members', {
 	actions: {
 		// Toggle the per-card overflow menu (View / Message stay primary;
 		// the management actions live behind this kebab).
-		toggleMenu( event ) {
+		toggleMenu: withSyncEvent( function ( event ) {
 			if ( event && typeof event.stopPropagation === 'function' ) {
 				event.stopPropagation();
 			}
 			const ctx = getContext();
 			ctx.menuOpen = ! ctx.menuOpen;
-		},
+		} ),
 
 		// Close this card's menu when a click lands outside its wrapper.
-		closeMenuOnOutside( event ) {
+		closeMenuOnOutside: withSyncEvent( function ( event ) {
 			const ctx = getContext();
 			if ( ! ctx.menuOpen ) { return; }
 			// The kebab wrapper is emitted as .bn-md-card__menu-wrap (the shared
@@ -67,21 +67,21 @@ const spaceMembersStore = store( 'buddynext/space-members', {
 			const current = event && event.currentTarget ? event.currentTarget : null;
 			if ( wrap && wrap === current ) { return; }
 			ctx.menuOpen = false;
-		},
+		} ),
 
 		// Roster "Previous": keyset pages are forward-only, but every page is a real
 		// navigation, so the browser's own Back lands on the exact previous page
 		// fully hydrated. Use it when we arrived from a same-origin page; otherwise
 		// let the link's href fall through to the first page (a deep link with no
 		// usable history).
-		goBack( event ) {
+		goBack: withSyncEvent( function ( event ) {
 			try {
 				if ( document.referrer && 0 === document.referrer.indexOf( window.location.origin ) ) {
 					if ( event && typeof event.preventDefault === 'function' ) { event.preventDefault(); }
 					window.history.back();
 				}
 			} catch ( _e ) { /* fall through to the href. */ }
-		},
+		} ),
 
 		* removeMember( event ) {
 			const ctx = getContext();
@@ -195,7 +195,7 @@ const spaceMembersStore = store( 'buddynext/space-members', {
 			}
 		},
 
-		* inviteMember( event ) {
+		inviteMember: withSyncEvent( function* ( event ) {
 			// Bound to the form's submit, so Enter and the button both reach here.
 			if ( event && typeof event.preventDefault === 'function' ) { event.preventDefault(); }
 			const ctx = getContext();
@@ -230,7 +230,7 @@ const spaceMembersStore = store( 'buddynext/space-members', {
 			} finally {
 				if ( btn ) { btn.disabled = false; }
 			}
-		},
+		} ),
 	},
 } );
 

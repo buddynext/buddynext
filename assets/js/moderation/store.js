@@ -3,7 +3,7 @@
  * Powers Community Admin > Moderation (community-admin.php), the space-level
  * moderation panel (spaces/moderation.php) and the account-status appeal form.
  */
-import { store, getContext, getElement } from '@wordpress/interactivity';
+import { store, getContext, getElement, withSyncEvent } from '@wordpress/interactivity';
 import { bnConfirm, bnPrompt, bnReloadWithToast, bnSuspendDialog, bnToast } from '@buddynext/shell-dialog';
 import { restError, restFetch, toastRestError } from '@buddynext/rest-client';
 
@@ -602,7 +602,7 @@ const moderationStore = store( 'buddynext/moderation', {
 
 		/* ── Account-status (member-facing) ────────────────────────── */
 
-		* submitAppeal( event ) {
+		submitAppeal: withSyncEvent( function* ( event ) {
 			if ( event && event.preventDefault ) { event.preventDefault(); }
 			const ctx     = getContext();
 			const field   = document.getElementById( 'bn-acct-appeal-msg' );
@@ -628,7 +628,7 @@ const moderationStore = store( 'buddynext/moderation', {
 				const emsg = restError( res, t( 'appealSubmitFailed', 'Could not submit your appeal. Try again.' ) );
 				bnToast( emsg, { tone: 'danger' } );
 			}
-		},
+		} ),
 
 		/* ── Appeal review (community-admin Appeals tab) ───────────── */
 

@@ -14,7 +14,7 @@
  * @package BuddyNext
  */
 
-import { store, getContext, getElement } from '@wordpress/interactivity';
+import { store, getContext, getElement, withSyncEvent } from '@wordpress/interactivity';
 import { bnConfirm, bnReloadWithToast, bnReportDialog, bnToast } from '@buddynext/shell-dialog';
 import { restError, restFetch, toastRestError } from '@buddynext/rest-client';
 import { uploadMedia, validateMedia } from '@buddynext/upload-core';
@@ -2068,7 +2068,7 @@ store( 'buddynext/post-card', {
 		 *
 		 * @param {MouseEvent} event Click event.
 		 */
-		expandBody( event ) {
+		expandBody: withSyncEvent( function ( event ) {
 			if ( event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey ) {
 				return;
 			}
@@ -2081,7 +2081,7 @@ store( 'buddynext/post-card', {
 			if ( body ) {
 				body.focus( { preventScroll: true } );
 			}
-		},
+		} ),
 
 		toggleReactionPicker() {
 			const ctx     = getContext();
@@ -2249,7 +2249,7 @@ store( 'buddynext/post-card', {
 		revealContent() {
 			getContext().showContent = true;
 		},
-		toggleOptionsMenu( event ) {
+		toggleOptionsMenu: withSyncEvent( function ( event ) {
 			const ctx      = getContext();
 			ctx.optionsOpen = ! ctx.optionsOpen;
 			// Opened from the keyboard (Enter or Space reports no pointer): land on the first item, as a menu does.
@@ -2261,13 +2261,13 @@ store( 'buddynext/post-card', {
 					if ( first ) { first.focus(); }
 				} );
 			}
-		},
+		} ),
 		/**
 		 * Arrow keys, Home and End move between the menu's items.
 		 *
 		 * @param {KeyboardEvent} event The keydown event on the menu.
 		 */
-		optionsMenuKeys( event ) {
+		optionsMenuKeys: withSyncEvent( function ( event ) {
 			const move = { ArrowDown: 1, ArrowUp: -1 };
 			if ( ! ( event.key in move ) && 'Home' !== event.key && 'End' !== event.key ) {
 				return;
@@ -2279,7 +2279,7 @@ store( 'buddynext/post-card', {
 			if ( 'Home' === event.key ) { next = 0; }
 			if ( 'End' === event.key ) { next = items.length - 1; }
 			items[ ( next + items.length ) % items.length ].focus();
-		},
+		} ),
 		/**
 		 * Toggle this card's "who reacted" popover. The panel is SSR-present
 		 * (post-reaction-summary.php) and its visibility binds reactively to
@@ -3088,7 +3088,7 @@ store( 'buddynext/post-card', {
 		 *
 		 * @param {MouseEvent} event Click event.
 		 */
-		* openThreadFromPreview( event ) {
+		openThreadFromPreview: withSyncEvent( function* ( event ) {
 			if ( event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey ) {
 				return;
 			}
@@ -3096,7 +3096,7 @@ store( 'buddynext/post-card', {
 			const ctx = getContext();
 			ctx.commentsOpen = true;
 			yield* bnOpenThread( ctx );
-		},
+		} ),
 		/**
 		 * Congratulate: open the comment box with the greeting in it, caret at the end, and send nothing.
 		 * The greeting is the server's text (data-prefill), so it is translated and names the member.

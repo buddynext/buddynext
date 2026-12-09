@@ -15,7 +15,7 @@
  * @package BuddyNext
  */
 
-import { store, getContext, getElement } from '@wordpress/interactivity';
+import { store, getContext, getElement, withSyncEvent } from '@wordpress/interactivity';
 import { bnConfirm, bnBlockConfirm, bnReportDialog, bnToast } from '@buddynext/shell-dialog';
 import { restError, restFetch, toastRestError } from '@buddynext/rest-client';
 // Shared client-side thumbnail only — DM upload stays on MediaVerse's own
@@ -1045,14 +1045,14 @@ const messagesStore = store( 'buddynext/messages', {
 				toastOnError: false,
 			} );
 		},
-		onInputKeydown( event ) {
+		onInputKeydown: withSyncEvent( function ( event ) {
 			// Enter sends; Shift+Enter inserts a newline.
 			if ( 'Enter' === event.key && ! event.shiftKey ) {
 				event.preventDefault();
 				actions.sendMessage( event );
 			}
-		},
-		*sendMessage( event ) {
+		} ),
+		sendMessage: withSyncEvent( function* ( event ) {
 			if ( event && event.preventDefault ) {
 				event.preventDefault();
 			}
@@ -1232,7 +1232,7 @@ const messagesStore = store( 'buddynext/messages', {
 					bnToast( denyMsg, { tone: 'danger' } );
 				}
 			}
-		},
+		} ),
 
 		// ── Message action bar (delegated) ──────────────────────────────────────
 		// One click handler on the server-rendered log covers both server- and
@@ -1575,9 +1575,9 @@ const messagesStore = store( 'buddynext/messages', {
 				ctx.infoBusy = false;
 			}
 		},
-		stopPropagation( event ) {
+		stopPropagation: withSyncEvent( function ( event ) {
 			event.stopPropagation();
-		},
+		} ),
 		*confirmDeleteConversation() {
 			const ctx    = getContext();
 			const convId = parseInt( ctx.activeConvId, 10 ) || 0;

@@ -114,6 +114,7 @@ Fixes for SEO plugins, group chats, Pages & URLs and phone layouts, with every n
 * Fix      - On a phone, sign-in fits the screen, the tab bar and Share panel paint a solid surface, the Messages header sits under the admin bar, and small avatars and names get a full tap area.
 * Fix      - BuddyX's sticky header offset is read from the variable BuddyX actually sets.
 * Fix      - The upgrade also removes failed runs of retired cleanup tasks.
+* Dev      - Store actions that cancel an event are wrapped in withSyncEvent(), so forms, menus and links keep working when WordPress runs store actions asynchronously.
 * Dev      - New buddynext_member_link_meta_keys filter keeps an add-on's own link_meta keys on member posts; since 1.3.1 any other key is dropped, and now that is reported as a doing-it-wrong notice.
 * Compat   - Aligned with BuddyNext Pro 1.3.2. Install both updates together.
 

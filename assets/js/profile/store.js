@@ -1,5 +1,5 @@
 /* BuddyNext - Profile Interactivity API store. */
-import { store, getContext, getElement } from '@wordpress/interactivity';
+import { store, getContext, getElement, withSyncEvent } from '@wordpress/interactivity';
 import { bnToast, bnConfirm, bnConfirmDisconnect, bnPrompt, bnBlockConfirm, bnMarkReported, bnReportDialog, bnResolveConnectNote, bnReloadWithToast, trapFocus, dialogOpener } from '@buddynext/shell-dialog';
 import { restFetch, toastRestError } from '@buddynext/rest-client';
 import { openCoverReposModal } from '@buddynext/cover-reposition';
@@ -1555,7 +1555,7 @@ const profileStore = store( 'buddynext/profile', {
 		/* Self-assign a member type (own profile, self-select types only). PUTs
 		 * the chosen slug to /users/{id}/member-type; the endpoint enforces the
 		 * self_select gate server-side. Saves immediately on change. */
-		async setMemberType( event ) {
+		setMemberType: withSyncEvent( async function ( event ) {
 			var sel    = event.target;
 			var userId = sel.getAttribute( 'data-user-id' );
 			if ( ! userId ) { return; }
@@ -1600,7 +1600,7 @@ const profileStore = store( 'buddynext/profile', {
 				sel.value = sel.dataset.bnPrev || '';
 				toastRestError( e, t( 'memberTypeFailed', 'Could not update member type' ) );
 			}
-		},
+		} ),
 
 		/* Toggle a single whitelisted boolean preference (privacy / notification
 		 * email opt-ins). Updates the aria-checked state optimistically, fires
@@ -1675,7 +1675,7 @@ const profileStore = store( 'buddynext/profile', {
 		},
 
 		/* Master save action. Triggered by the form submit / Save button. */
-		saveProfile( event ) {
+		saveProfile: withSyncEvent( function ( event ) {
 			if ( event && typeof event.preventDefault === 'function' ) {
 				event.preventDefault();
 			}
@@ -1780,7 +1780,7 @@ const profileStore = store( 'buddynext/profile', {
 				 * empty profileUrl for exactly this reason.
 				 */
 			} );
-		},
+		} ),
 
 		/* Cancel guard - the beforeunload listener handles the dirty-state prompt
 		 * for any navigation away from the edit page (link clicks, back button,
@@ -1798,7 +1798,7 @@ const profileStore = store( 'buddynext/profile', {
 		 * click on the same page, so the link to the edit page could never do it and
 		 * the member had to click twice. A modified click keeps the link, which is
 		 * also where a cover is repositioned and an avatar cropped. */
-		pickPhoto( event ) {
+		pickPhoto: withSyncEvent( function ( event ) {
 			if ( event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey ) { return; }
 			var link = event.target.closest( '[data-bn-photo]' );
 			if ( ! link || link.getAttribute( 'aria-busy' ) === 'true' ) { return; }
@@ -1836,7 +1836,7 @@ const profileStore = store( 'buddynext/profile', {
 				} );
 			} );
 			input.click();
-		},
+		} ),
 
 		/* Reposition on the profile itself: the same window as Edit Profile, opened on the
 		 * cover and its saved framing. There is no Save changes here, so Apply saves at
@@ -2009,7 +2009,7 @@ const profileStore = store( 'buddynext/profile', {
 			if ( el ) { el.click(); }
 		},
 
-		async handleAvatarFileChange( event ) {
+		handleAvatarFileChange: withSyncEvent( async function ( event ) {
 			// Picking a file is not an edit yet: only Apply stages one and marks the form dirty, so opening the cropper and
 			// cancelling leaves no "unsaved changes" behind.
 			if ( event && 'function' === typeof event.stopPropagation ) { event.stopPropagation(); }
@@ -2052,7 +2052,7 @@ const profileStore = store( 'buddynext/profile', {
 			} finally {
 				event.target.value = '';
 			}
-		},
+		} ),
 
 		async removeAvatar() {
 			var ctx = getContext();

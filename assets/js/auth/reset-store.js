@@ -12,7 +12,7 @@
  * modes hand over to WordPress's own screens (wp-login.php lostpassword / rp),
  * so a member can still reset their password.
  */
-import { store, getContext } from '@wordpress/interactivity';
+import { store, getContext, withSyncEvent } from '@wordpress/interactivity';
 import { refusedBeforeBuddyNext, restError, restFetch, submitFormNatively } from '@buddynext/rest-client';
 
 /* -- i18n -------------------------------------------------------------- */
@@ -80,7 +80,7 @@ const resetStore = store( 'buddynext/auth-reset', {
 		},
 
 		// Mode 1 — request a reset link.
-		* requestReset( event ) {
+		requestReset: withSyncEvent( function* ( event ) {
 			if ( event && typeof event.preventDefault === 'function' ) {
 				event.preventDefault();
 			}
@@ -120,10 +120,10 @@ const resetStore = store( 'buddynext/auth-reset', {
 				c.submitting = false;
 				c.error = t( 'somethingWentWrong', 'Something went wrong. Try again.' );
 			}
-		},
+		} ),
 
 		// Mode 2 — set the new password from the emailed key.
-		* setNewPassword( event ) {
+		setNewPassword: withSyncEvent( function* ( event ) {
 			if ( event && typeof event.preventDefault === 'function' ) {
 				event.preventDefault();
 			}
@@ -167,7 +167,7 @@ const resetStore = store( 'buddynext/auth-reset', {
 				c.submitting = false;
 				c.error = t( 'somethingWentWrong', 'Something went wrong. Try again.' );
 			}
-		},
+		} ),
 	},
 } );
 

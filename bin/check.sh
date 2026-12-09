@@ -482,6 +482,21 @@ else
 	fail "direct Action Scheduler lookup or cancel outside CronScheduler - see above"
 fi
 
+# Store actions that cancel the event or read currentTarget are wrapped in withSyncEvent() (1.3.2).
+# WordPress hands an unwrapped action an async event, so a form submits natively and a menu closes
+# as it opens once core stops allowing synchronous access. Exit 2 = TypeScript parser not installed.
+section "Interactivity sync events (withSyncEvent)"
+if command -v node >/dev/null 2>&1 && [ -f bin/check-sync-events.mjs ]; then
+	node bin/check-sync-events.mjs .
+	case $? in
+		0) : ;;
+		2) note "skipped - npm install in buddynext to get the TypeScript parser" ;;
+		*) fail "a store action uses the event synchronously without withSyncEvent() - see above" ;;
+	esac
+else
+	note "skipped - node or bin/check-sync-events.mjs not found"
+fi
+
 # The shipped .pot matches the code. A stale template hides every new string from all
 # locales (1.3.0's translatable email defaults reached no .po because the .pot predated them).
 section "Translation template fresh"

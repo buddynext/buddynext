@@ -14,7 +14,7 @@
  * Store namespace: buddynext/media
  */
 
-import { store, getContext } from '@wordpress/interactivity';
+import { store, getContext, withSyncEvent } from '@wordpress/interactivity';
 import { restFetch } from '@buddynext/rest-client';
 import { onNavReady } from '@buddynext/nav-init';
 import { bnToast, bnConfirm } from '@buddynext/shell-dialog';
@@ -134,21 +134,21 @@ const mediaStore = store( 'buddynext/media', {
 				input.click();
 			}
 		},
-		onDragOver( event ) {
+		onDragOver: withSyncEvent( function ( event ) {
 			event.preventDefault();
 			getContext().dragOver = true;
-		},
+		} ),
 		onDragLeave() {
 			getContext().dragOver = false;
 		},
-		onDrop( event ) {
+		onDrop: withSyncEvent( function ( event ) {
 			event.preventDefault();
 			const ctx = getContext();
 			ctx.dragOver = false;
 			if ( event.dataTransfer && event.dataTransfer.files ) {
 				addFiles( ctx, event.dataTransfer.files );
 			}
-		},
+		} ),
 		onFileSelect( event ) {
 			const ctx = getContext();
 			if ( event.target.files && event.target.files.length ) {

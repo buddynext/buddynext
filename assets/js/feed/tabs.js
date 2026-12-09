@@ -10,11 +10,11 @@
  * @package BuddyNext
  */
 
-import { store, getContext } from '@wordpress/interactivity';
+import { store, getContext, withSyncEvent } from '@wordpress/interactivity';
 
 store( 'buddynext/feed-tabs', {
 	actions: {
-		setFilter( event ) {
+		setFilter: withSyncEvent( function ( event ) {
 			if ( event && event.preventDefault ) {
 				event.preventDefault();
 			}
@@ -31,6 +31,6 @@ store( 'buddynext/feed-tabs', {
 			url.searchParams.set( 'filter', filter );
 			url.searchParams.delete( 'cursor' );
 			window.location.href = url.toString();
-		},
+		} ),
 	},
 } );

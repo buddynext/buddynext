@@ -1,5 +1,5 @@
 /* BuddyNext — Feed Interactivity API store. */
-import { store, getContext, getElement } from '@wordpress/interactivity';
+import { store, getContext, getElement, withSyncEvent } from '@wordpress/interactivity';
 import { restFetch } from '@buddynext/rest-client';
 import { onNavReady } from '@buddynext/nav-init';
 import { setI18N, setTz, t, fmt, bnApplyFilters, escapeHtml, siteTzOffset, clearField, autoResizeTextarea, toUtcSqlDatetime, toSiteInputValue, siteNowInputValue, bnEmojiAssetBase } from '@buddynext/feed-shared';
@@ -187,7 +187,7 @@ const feedStore = store( 'buddynext/feed', {
 		 *
 		 * @param {MouseEvent} event Click on the Load-more link.
 		 */
-		*loadMore( event ) {
+		loadMore: withSyncEvent( function* ( event ) {
 			const link = event && event.target ? event.target.closest( 'a[href]' ) : null;
 			if ( ! link || ! link.href ) {
 				return;
@@ -247,7 +247,7 @@ const feedStore = store( 'buddynext/feed', {
 				// Router unavailable or the swap failed — do what the link would have done.
 				window.location.href = href;
 			}
-		},
+		} ),
 
 		/**
 		 * Turn the Load-more control into continuous scroll.
@@ -271,7 +271,7 @@ const feedStore = store( 'buddynext/feed', {
 			bnArmLoadMore();
 		},
 
-		setFilter( event ) {
+		setFilter: withSyncEvent( function ( event ) {
 			if ( event && event.preventDefault ) { event.preventDefault(); }
 			const ctx    = getContext();
 			const target = event && event.target ? event.target.closest( '[data-filter]' ) : null;
@@ -314,7 +314,7 @@ const feedStore = store( 'buddynext/feed', {
 				url.searchParams.set( 'filter', filter );
 			}
 			window.location.href = url.toString();
-		},
+		} ),
 
 		/**
 		 * Submit the explore search input as a unified search query.
@@ -348,13 +348,13 @@ const feedStore = store( 'buddynext/feed', {
 		 * Persisted in sessionStorage so the banner stays hidden across page
 		 * loads until the browsing session ends (re-shows in a new session).
 		 */
-		dismissGuestBanner( event ) {
+		dismissGuestBanner: withSyncEvent( function ( event ) {
 			if ( event && event.preventDefault ) { event.preventDefault(); }
 			try {
 				getContext().guestBannerDismissed = true;
 				window.sessionStorage.setItem( 'bnGuestBannerDismissed', '1' );
 			} catch ( _e ) {}
-		},
+		} ),
 	},
 	callbacks: {
 		/**

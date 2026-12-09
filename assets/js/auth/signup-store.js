@@ -6,7 +6,7 @@
  * On 422, shows each field error under its field (custom profile fields
  * included) instead of a generic banner.
  */
-import { store, getContext } from '@wordpress/interactivity';
+import { store, getContext, withSyncEvent } from '@wordpress/interactivity';
 import { refusedBeforeBuddyNext, restFetch } from '@buddynext/rest-client';
 
 /* -- i18n -------------------------------------------------------------- */
@@ -371,7 +371,7 @@ const signupStore = store( 'buddynext/auth-signup', {
 			const c = ctx();
 			c.honeypot = event && event.target ? String( event.target.value || '' ) : '';
 		},
-		* submitSignup( event ) {
+		submitSignup: withSyncEvent( function* ( event ) {
 			if ( event && typeof event.preventDefault === 'function' ) {
 				event.preventDefault();
 			}
@@ -511,7 +511,7 @@ const signupStore = store( 'buddynext/auth-signup', {
 				c.submitting = false;
 				revealFirstError( regForm );
 			}
-		},
+		} ),
 
 		/**
 		 * Finish a parked social sign-up.
@@ -522,7 +522,7 @@ const signupStore = store( 'buddynext/auth-signup', {
 		 *
 		 * @param {Event} event Submit event.
 		 */
-		* submitComplete( event ) {
+		submitComplete: withSyncEvent( function* ( event ) {
 			if ( event && typeof event.preventDefault === 'function' ) {
 				event.preventDefault();
 			}
@@ -588,7 +588,7 @@ const signupStore = store( 'buddynext/auth-signup', {
 				c.submitting = false;
 				revealFirstError( regForm );
 			}
-		},
+		} ),
 	},
 } );
 

@@ -1,5 +1,5 @@
 /* BuddyNext — Spaces Interactivity API store. */
-import { store, getContext } from '@wordpress/interactivity';
+import { store, getContext, withSyncEvent } from '@wordpress/interactivity';
 import { restFetch, toastRestError } from '@buddynext/rest-client';
 import { onNavReady, bnPageUrl } from '@buddynext/nav-init';
 import { bnClampPopoverToViewport } from '@buddynext/popover';
@@ -2039,7 +2039,7 @@ var storeInstance = store( 'buddynext/spaces', {
 		 *
 		 * @param {Event} event input/change event from a settings form.
 		 */
-		savebarMarkDirty: function ( event ) {
+		savebarMarkDirty: withSyncEvent( function ( event ) {
 			var form = event && event.currentTarget
 				? event.currentTarget
 				: ( event && event.target ? event.target.closest( 'form' ) : null );
@@ -2052,7 +2052,7 @@ var storeInstance = store( 'buddynext/spaces', {
 			if ( src && src.matches && src.matches( 'input:not([name]):not([type="checkbox"]):not([type="radio"])' ) ) { return; }
 			bnSavebarDirtyForm = form;
 			storeInstance.state.savebarPhase = 'dirty';
-		},
+		} ),
 
 		/**
 		 * Submit the currently-dirty settings form (native POST preserves the
@@ -2263,12 +2263,12 @@ var storeInstance = store( 'buddynext/spaces', {
 		 *
 		 * @param {Event} event Keydown event from the identifier input.
 		 */
-		inviteMemberKeydown: function ( event ) {
+		inviteMemberKeydown: withSyncEvent( function ( event ) {
 			if ( ! event || 'Enter' !== event.key ) { return; }
 			event.preventDefault();
 			var submit = document.querySelector( '[data-bn-modal="invite-member"] [data-bn-invite-submit]' );
 			if ( submit ) { submit.click(); }
-		},
+		} ),
 
 		/* ── Directory: reactive filter / sort / search ────────────────── */
 

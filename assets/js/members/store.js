@@ -13,7 +13,7 @@
  * back the optimistic UI plus shows a danger toast on REST 4xx/5xx.
  */
 
-import { store, getContext, getElement } from '@wordpress/interactivity';
+import { store, getContext, getElement, withSyncEvent } from '@wordpress/interactivity';
 import { bnToast, bnBlockConfirm, bnConfirmDisconnect, bnMarkReported, bnReportDialog, bnResolveConnectNote } from '@buddynext/shell-dialog';
 import { restFetch, toastRestError } from '@buddynext/rest-client';
 import { onNavReady, bnPageUrl } from '@buddynext/nav-init';
@@ -1212,13 +1212,13 @@ const membersStore = store( 'buddynext/members', {
 			}
 		},
 
-		toggleCardMenu( event ) {
+		toggleCardMenu: withSyncEvent( function ( event ) {
 			if ( event && typeof event.stopPropagation === 'function' ) {
 				event.stopPropagation();
 			}
 			const ctx = getContext();
 			ctx.menuOpen = ! ctx.menuOpen;
-		},
+		} ),
 
 		/**
 		 * Close THIS (server-rendered, hydrated) card's kebab menu when a click
