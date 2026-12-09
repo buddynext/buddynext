@@ -57,7 +57,9 @@ test.describe('auth / signup', () => {
         const email = page.locator('input[type="email"]').first();
         const password = page.locator('input[type="password"]').first();
         test.skip((await email.count()) === 0, 'registration is closed on this site');
-        const alertText = async () => (await page.locator('.bn-auth-field__msg[role="alert"]:visible').first().textContent())?.trim();
+        // Client-side refusals show under the field they name (described by it, focus moved there),
+        // not in the form's top banner, which now carries only server answers.
+        const alertText = async () => (await page.locator('.bn-auth-field .bn-auth-field__msg:visible').first().textContent())?.trim();
 
         // A malformed address says so, not "fill in your email and password".
         await email.fill('notanemail');
