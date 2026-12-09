@@ -297,6 +297,7 @@ const signupStore = store( 'buddynext/auth-signup', {
 		get usernameInvalid() { return !! this.usernameError; },
 		get passwordInvalid() { return !! this.passwordError; },
 		get challengeInvalid() { return !! this.challengeError; },
+		get termsInvalid() { return !! this.termsError; },
 		get submitDisabled() {
 			// Only disabled while submitting — the button stays full strength at
 			// rest and required fields/terms are validated on click in

@@ -68,6 +68,7 @@ const resetStore = store( 'buddynext/auth-reset', {
 			const c = ctx();
 			return ( c.fieldErrors && c.fieldErrors.password ) || '';
 		},
+		get passwordInvalid() { return !! this.passwordError; },
 	},
 	actions: {
 		setLogin( event ) {
