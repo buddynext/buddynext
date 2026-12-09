@@ -74,16 +74,9 @@ echo get_block_wrapper_attributes(
 				$field_type  = (string) ( $field['type'] ?? '' );
 				$field_value = $field['value'] ?? '';
 
-				// Build Free's default HTML for the value cell.
-				if ( 'url' === $field_type && ! empty( $field_value ) ) {
-					$default_html = sprintf(
-						'<a href="%1$s" class="bn-field-link" rel="nofollow noopener noreferrer" target="_blank">%2$s</a>',
-						esc_url( (string) $field_value ),
-						esc_html( (string) $field_value )
-					);
-				} else {
-					$default_html = esc_html( (string) $field_value );
-				}
+				// The same escaped display the About tab shows: labels for choices, chips for a
+				// multi-choice, a link for a URL. Empty when nothing is displayable.
+				$default_html = \BuddyNext\Profile\FieldType::render_display( $field, $field_value );
 
 				/**
 				 * Filter the rendered HTML for a single profile-field value.
@@ -109,6 +102,9 @@ echo get_block_wrapper_attributes(
 					$field_value,
 					(int) $user_id
 				);
+				if ( '' === trim( (string) $rendered_html ) ) {
+					continue;
+				}
 				?>
 				<div class="bn-profile-field">
 					<dt class="bn-profile-field__label">
