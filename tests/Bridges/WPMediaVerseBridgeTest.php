@@ -748,6 +748,35 @@ class WPMediaVerseBridgeTest extends \WP_UnitTestCase {
 			$this->assertSame( $case[2], WPMediaVerseBridge::settle_level( $case[0], $case[1] ), "{$case[0]} -> {$case[1]}" );
 		}
 	}
+
+	/**
+	 * The floating chat's "full inbox" opens BuddyNext Messages.
+	 *
+	 * @return void
+	 */
+	public function test_the_chat_inbox_link_opens_buddynext_messages(): void {
+		$this->assertSame(
+			\BuddyNext\Core\PageRouter::messages_url(),
+			$this->bridge->chat_inbox_url( 'http://example.org/mvs-messages/' )
+		);
+	}
+
+	/**
+	 * No floating chat on BuddyNext Messages; every other page keeps MediaVerse's answer.
+	 *
+	 * @return void
+	 */
+	public function test_the_chat_stays_off_the_messages_page_only(): void {
+		set_query_var( 'bn_hub', 'messages' );
+		$this->assertFalse( $this->bridge->hide_chat_on_messages_page( true ), 'The chat showed on BuddyNext Messages.' );
+
+		set_query_var( 'bn_hub', 'feed' );
+		$this->assertTrue( $this->bridge->hide_chat_on_messages_page( true ) );
+		$this->assertFalse( $this->bridge->hide_chat_on_messages_page( false ), 'A page MediaVerse hides the chat on must stay hidden.' );
+
+		set_query_var( 'bn_hub', '' );
+		$this->assertTrue( $this->bridge->hide_chat_on_messages_page( true ), 'A page BuddyNext does not own lost the chat.' );
+	}
 }
 
 // The "WPMediaVerse absent" fallback of media_max_bytes() is deliberately not

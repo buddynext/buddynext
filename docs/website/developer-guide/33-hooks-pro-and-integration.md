@@ -136,8 +136,16 @@ apply_filters( 'buddynext_brand_logo_url', ?string $url )
 Direct messaging runs on MediaVerse; BuddyNext is the UI layer over it. These filters live in MediaVerse and BuddyNext hooks them:
 
 ```php
-// BuddyNext returns true so WPMediaVerse suppresses its own chat panel + nav link.
+// BuddyNext returns true so WPMediaVerse hands it the messages page, notifications and nav link.
 apply_filters( 'mvs_buddynext_active', bool $active )
+
+// BuddyNext returns its Messages URL: the floating chat's "Open inbox" and every
+// MediaVerse link to a member's messages open BuddyNext Messages.
+apply_filters( 'mvs_messages_url', string $url )
+
+// BuddyNext returns false on its own Messages page (the full inbox is open there),
+// which also keeps the chat's files from loading; every other page keeps MediaVerse's answer.
+apply_filters( 'mvs_should_render_chat_panel', bool $should_render, string $visibility )
 
 // BuddyNext injects a bn_blocks check before a message can be sent.
 apply_filters( 'mvs_can_send_message', bool $allowed, int $sender_id, int $recipient_id )
@@ -159,6 +167,22 @@ do_action( 'mvs_mentions_created', int $media_id, array $mentioned_user_ids, str
 ```
 
 Pro's `RealtimeDispatcher` consumes `mvs_message_sent` to push a `message.new` event to the `private-conv-{N}` channel.
+
+Two browser events connect BuddyNext's pages to the floating chat (`assets/js/shell/mediaverse-chat.js`, loaded for signed-in members):
+
+```js
+// MediaVerse -> BuddyNext: the chat's unread count changed. Every Messages badge
+// (header, rail, phone bar) shows detail.unread.
+document.addEventListener( 'mvs:unread-changed', ( e ) => e.detail ) // { unread, requests }
+
+// MediaVerse -> BuddyNext: the profile Message button. The chat panel opens the
+// conversation where it is on the page; elsewhere BuddyNext opens /messages/?to=<id>.
+document.addEventListener( 'mvs:open-conversation', ( e ) => e.detail ) // { userId }
+
+// BuddyNext -> MediaVerse: fired after a conversation is read on BuddyNext Messages,
+// so a chat panel on the page re-counts.
+document.dispatchEvent( new CustomEvent( 'mvs:unread-refresh' ) )
+```
 
 ### Jetonomy
 

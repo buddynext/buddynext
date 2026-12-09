@@ -358,10 +358,14 @@ class WPMediaVerseBridge {
 		add_action( self::DRIVE_MEDIA_HOOK, array( $this, 'trash_space_drive_media' ), 10, 3 );
 		add_action( 'mvs_report_resolved', array( $this, 'close_bn_media_report' ), 10, 5 );
 
-		// The MVS profile "Message" button dispatches a mvs-open-conversation JS
-		// event whose only native listener (the MVS chat panel) is suppressed
-		// while BN owns /messages/. Enqueue a tiny listener that routes the click
-		// to BN's native conversation instead.
+		// MediaVerse's floating chat shows on every page (owner 2026-12-09). Its
+		// "full inbox" opens BuddyNext Messages, and it stays off that page, where
+		// the full inbox already is.
+		add_filter( 'mvs_messages_url', array( $this, 'chat_inbox_url' ) );
+		add_filter( 'mvs_should_render_chat_panel', array( $this, 'hide_chat_on_messages_page' ) );
+
+		// The chat's companion script: the profile Message button where no chat
+		// panel answers it, and one live unread count on every Messages badge.
 		add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_message_bridge' ) );
 
 		// Unified nav: inject "Media" link into the BuddyNext left rail. This adds
@@ -3211,9 +3215,37 @@ class WPMediaVerseBridge {
 	}
 
 	/**
-	 * Enqueue the listener that routes the MVS profile "Message" button to
-	 * BuddyNext's native conversation. Loaded for logged-in visitors only (the
-	 * button never renders for guests or on your own profile).
+	 * The chat's "full inbox" link, and every MediaVerse link to a member's
+	 * messages, opens BuddyNext Messages.
+	 *
+	 * Hooked on: mvs_messages_url.
+	 *
+	 * @param string $url MediaVerse's own messages URL.
+	 * @return string
+	 */
+	public function chat_inbox_url( $url ): string {
+		$messages = \BuddyNext\Core\PageRouter::messages_url();
+		return '' !== $messages ? $messages : (string) $url;
+	}
+
+	/**
+	 * No floating chat on BuddyNext's own Messages page: the full inbox is open
+	 * there. Returning false also keeps the chat's files from loading.
+	 *
+	 * Hooked on: mvs_should_render_chat_panel.
+	 *
+	 * @param bool $should_render Whether MediaVerse would show the chat here.
+	 * @return bool
+	 */
+	public function hide_chat_on_messages_page( $should_render ): bool {
+		return 'messages' === (string) get_query_var( 'bn_hub', '' ) ? false : (bool) $should_render;
+	}
+
+	/**
+	 * Enqueue the chat's companion script (assets/js/shell/mediaverse-chat.js) for
+	 * logged-in visitors: it opens a conversation from the profile Message button
+	 * where no chat panel is on the page, and keeps every Messages badge on the
+	 * chat's live unread count.
 	 *
 	 * @return void
 	 */
@@ -3223,17 +3255,9 @@ class WPMediaVerseBridge {
 		}
 
 		$handle = 'bn-mvs-message-bridge';
-		wp_register_script( $handle, '', array(), '1.0.0', array( 'in_footer' => true ) );
-		wp_enqueue_script( $handle );
-
-		$messages_url = \BuddyNext\Core\PageRouter::messages_url();
-		$inline       = 'document.addEventListener("mvs-open-conversation",function(e){'
-			. 'var u=e&&e.detail&&parseInt(e.detail.userId,10);'
-			. 'if(!u){return;}'
-			. 'var b=' . wp_json_encode( $messages_url ) . ';'
-			. 'window.location.href=b+(b.indexOf("?")===-1?"?":"&")+"to="+u;'
-			. '});';
-		wp_add_inline_script( $handle, $inline );
+		wp_enqueue_script( $handle, BUDDYNEXT_URL . 'assets/js/shell/mediaverse-chat.js', array( 'wp-i18n' ), BUDDYNEXT_VERSION, array( 'in_footer' => true ) );
+		wp_set_script_translations( $handle, 'buddynext', BUDDYNEXT_DIR . 'languages' );
+		wp_add_inline_script( $handle, 'window.bnMediaVerseChat = ' . wp_json_encode( array( 'messagesUrl' => \BuddyNext\Core\PageRouter::messages_url() ) ) . ';', 'before' );
 	}
 
 	/**

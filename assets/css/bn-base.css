@@ -1515,6 +1515,11 @@ button.bn-toast__action:hover {
 	display: none;
 }
 @media (max-width: 768px) {
+	/* MediaVerse's floating chat sits on the phone bar: the variable is the bar's height
+	   (safe area included), and MediaVerse adds its own gap above it. */
+	body:has(.bn-mobile-nav) {
+		--mvs-chat-offset-bottom: var(--bn-mobile-nav-h, calc(60px + env(safe-area-inset-bottom, 0px)));
+	}
 	.bn-mobile-nav-spacer {
 		display: block;
 		block-size: calc(var(--bn-mobile-nav-h, 60px) + var(--bn-s4));

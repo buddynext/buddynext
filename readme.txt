@@ -82,6 +82,7 @@ Direct messaging and media are powered by the MediaVerse companion plugin. Buddy
 
 Fixes for SEO plugins, group chats, Pages & URLs and phone layouts, with every new string translated in 10 languages.
 
+* New      - MediaVerse's chat bubble shows on every page for signed-in members, with the same conversations and unread count as Messages. To show, hide or move the chat bubble, go to MediaVerse > Settings > Messages.
 * Improve  - With Yoast or Rank Math active, profile, space, post and hashtag pages give the SEO plugin their own title, description, image and canonical link, and BuddyNext no longer removes any of its tags.
 * Improve  - Reposition sits next to Edit cover on your profile and on a space's page, and Edit cover there frames a new picture before it uploads.
 * Improve  - A group chat's "X added Y" line is a centred note that notifies no one in the chat, and the member who was added is told once.

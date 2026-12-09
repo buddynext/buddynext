@@ -2295,12 +2295,24 @@ const messagesStore = store( 'buddynext/messages', {
 			if ( ! convId ) {
 				return;
 			}
-			yield restFetch( '/conversations/' + convId + '/read', {
+			const read = yield restFetch( '/conversations/' + convId + '/read', {
 				base: ctx.mvsRest,
 				nonce: ctx.nonce,
 				method: 'POST',
 				toastOnError: false,
 			} );
+			if ( ! read.ok ) {
+				return;
+			}
+			// The Messages badges (assets/js/shell/mediaverse-chat.js) show the new count, and a
+			// chat panel a site keeps on this page re-counts (mvs:unread-refresh).
+			const count = yield restFetch( '/me/messages/unread-count', { base: ctx.mvsRest, nonce: ctx.nonce, silent: true } );
+			if ( count.ok && count.data ) {
+				document.dispatchEvent( new CustomEvent( 'mvs:unread-changed', {
+					detail: { unread: parseInt( count.data.unread, 10 ) || 0, requests: parseInt( count.data.requests, 10 ) || 0 },
+				} ) );
+			}
+			document.dispatchEvent( new CustomEvent( 'mvs:unread-refresh' ) );
 		},
 
 		// Load an older page of messages and prepend them, keeping the reader's

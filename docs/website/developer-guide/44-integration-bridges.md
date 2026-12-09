@@ -268,7 +268,7 @@ Which plugin owns which shared screen - and which of them are still open - is tr
 add_filter( 'mvs_buddynext_active', '__return_true' );
 ```
 
-This tells MediaVerse to suppress its own floating chat panel, standalone messages page, and duplicate notifications - BuddyNext takes over those surfaces.
+This tells MediaVerse to hand BuddyNext its standalone messages page and duplicate notifications. MediaVerse's floating chat stays on: BuddyNext points its inbox link at BuddyNext Messages (`mvs_messages_url`) and hides it on that page (`mvs_should_render_chat_panel`).
 
 ### DM gating
 

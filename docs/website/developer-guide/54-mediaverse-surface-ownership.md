@@ -24,7 +24,8 @@ of the same screen still reachable next to it?"
 
 | Surface | UI owner | Data owner | State |
 |---|---|---|---|
-| Direct messages | **BuddyNext** (`templates/messages/native.php`) | MediaVerse (`mvs/v1`) | Settled. MV suppresses its chat panel + messages page via `mvs_buddynext_active` |
+| Direct messages | **BuddyNext** (`templates/messages/native.php`) | MediaVerse (`mvs/v1`) | Settled. MV hands BuddyNext its messages page via `mvs_buddynext_active` |
+| Floating chat | **MediaVerse** (its chat panel, on every page but BuddyNext Messages) | MediaVerse (`mvs/v1`) | Settled (1.3.2). BuddyNext routes its inbox link (`mvs_messages_url`), hides it on Messages (`mvs_should_render_chat_panel`), and shares one unread count (`mvs:unread-changed`) |
 | Document drive (space + profile) | **BuddyNext** (`RendersDriveFiles`) | MediaVerse (`mvs-pro/v1`) | Settled. MV answers drive filters, never queries `bn_*` |
 | Media viewer (lightbox) | **BuddyNext** (`templates/partials/media-lightbox.php`, `assets/js/media/lightbox.js`) | MediaVerse (`mvs/v1`) | Settled - see below |
 | Media grid / profile Media tab | **BuddyNext** | MediaVerse | Settled |
@@ -55,7 +56,7 @@ MediaVerse Collections are a MediaVerse feature and stay MediaVerse's. BuddyNext
 
 ### MediaVerse's own media pages
 
-`mvs_buddynext_active` tells MediaVerse to stand down its chat panel, its standalone messages page and its duplicate notifications. It does **not** hide its own media pages: `/explore-media/`, `/my-media/` and `/upload-media/` stay published (with `/explore-document/` on sites running MediaVerse Pro), and they load MediaVerse's own viewer. They are MediaVerse pages, so the "no MV assets on BN pages" rule does not apply to them, and BuddyNext does not wrap them in its hub shell.
+`mvs_buddynext_active` tells MediaVerse to stand down its standalone messages page and its duplicate notifications; its floating chat stays (see the map). It does **not** hide its own media pages: `/explore-media/`, `/my-media/` and `/upload-media/` stay published (with `/explore-document/` on sites running MediaVerse Pro), and they load MediaVerse's own viewer. They are MediaVerse pages, so the "no MV assets on BN pages" rule does not apply to them, and BuddyNext does not wrap them in its hub shell.
 
 For single media, `mvs_single_media_redirect` sends `/media/{slug}/` to the activity the media was posted in (falling back to the owner's Media tab, then Explore), unless the owner set `buddynext_media_single_pages` to `dedicated`.
 

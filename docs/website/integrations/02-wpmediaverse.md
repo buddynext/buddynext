@@ -77,7 +77,9 @@ If the plugin is already installed but switched off, the card shows an **Activat
 
 ### What becomes available once active
 
-The moment MediaVerse is active alongside BuddyNext, the bridge between them attaches automatically. There is nothing further to configure for basic messaging - the engine's own chat panel, standalone messages page, and notifications step aside so BuddyNext owns the experience. Members get direct messaging, media in posts, and the Media sidebar link with no extra setup.
+The moment MediaVerse is active alongside BuddyNext, the bridge between them attaches automatically. There is nothing further to configure for basic messaging - the engine's standalone messages page and notifications step aside so BuddyNext owns the experience. Members get direct messaging, media in posts, the Media sidebar link, and MediaVerse's chat bubble on every page, which opens the same conversations as BuddyNext Messages.
+
+To show, hide or move the chat bubble, go to **MediaVerse > Settings > Messages**.
 
 Messages are switched on or off in MediaVerse (**MediaVerse > Settings > Social > Messages**, "Turn on private messages"). When they are off, the **Direct messages** row under **Settings > Features** offers a one-click **Turn on** (or **Install MediaVerse** if it is missing), and the setup checklist has a **Turn on messages** step that completes once messaging is on. **Settings > Features** shows whether Direct messages are on and links to that setting, and **Settings > General > Direct Messaging** shows the current "Who can message members" level with a **Change in MediaVerse** button. With Messages off, the Messages page, the Message buttons and message notifications are hidden, and stored conversations are kept for when you turn it back on.
 
@@ -125,6 +127,10 @@ MediaVerse Pro extends the messaging engine with:
 - **Stories** - 24-hour stories in a bar at the top of the home feed.
 
 These are engine-level upgrades. Activating MediaVerse Pro lights them up inside the same BuddyNext messaging experience; you do not change anything in BuddyNext itself to use them.
+
+## What changed in 1.3.2
+
+- **Chat bubble on every page.** MediaVerse's chat bubble now shows for signed-in members, with the same conversations and unread count as BuddyNext Messages. To show, hide or move the chat bubble, go to **MediaVerse > Settings > Messages**.
 
 ## What changed in 1.3.1
 
