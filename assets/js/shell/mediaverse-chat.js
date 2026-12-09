@@ -62,7 +62,7 @@
 			if ( ! isMessagesLink( link ) ) {
 				return;
 			}
-			setBadge( link, '.bn-header-msg__badge', 'bn-badge bn-header-msg__badge', label, count );
+			setBadge( link.querySelector( '.bn-header-msg__icon' ) || link, '.bn-header-msg__badge', 'bn-badge bn-header-msg__badge', label, count );
 			var badge = link.querySelector( '.bn-header-msg__badge' );
 			if ( badge ) {
 				badge.setAttribute( 'data-tone', 'danger' );

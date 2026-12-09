@@ -138,6 +138,18 @@
 	pointer-events: none;
 }
 
+/* The messages badge lives inside its 20px icon, so the icon is its anchor and a host theme
+   that resizes or un-positions the link (Reign's mobile icon row: 50% wide, position:static)
+   cannot carry it to the row's edge. -9px puts it where 1px put it on the 40px button. */
+.bn-header-msg__icon {
+	position: relative;
+}
+
+.bn-header-msg .bn-header-msg__badge {
+	top: -9px;
+	inset-inline-end: -9px;
+}
+
 /* ── User: avatar + caret + dropdown ────────────────────────────────────── */
 .bn-header-user {
 	position: relative;

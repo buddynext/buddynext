@@ -148,8 +148,9 @@ final class HeaderUserSection {
 		}
 
 		return '<a class="bn-header-msg" href="' . esc_url( $url ) . '" aria-label="' . esc_attr( $label ) . '">'
-			. '<span class="bn-header-msg__icon" aria-hidden="true">' . self::icon( 'messages-square' ) . '</span>'
-			. $badge
+			// The badge sits in the icon, its positioned anchor: a theme that resizes or un-positions
+			// its header links (Reign's mobile icon row) cannot move it off the icon.
+			. '<span class="bn-header-msg__icon" aria-hidden="true">' . self::icon( 'messages-square' ) . $badge . '</span>'
 			. '</a>';
 	}
 
