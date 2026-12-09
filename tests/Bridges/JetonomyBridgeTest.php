@@ -619,11 +619,24 @@ class JetonomyBridgeTest extends \WP_UnitTestCase {
 		$this->bridge->retire_space_forum( $claimed );
 		remove_filter( 'buddynext_space_forum_claimed', $claim );
 		$this->assertSame( 0, $rows( $claimed ), 'Deleting the space left the forum in community search.' );
+
+		// A reindex queued while the forum was linked runs after the unlink: it writes nothing back.
+		$late = $make( 'Late reindex' );
+		$wpdb->insert( $wpdb->prefix . 'jt_spaces', array( 'slug' => 'late-reindex', 'title' => 'Late', 'author_id' => $admin, 'visibility' => 'public', 'status' => 'active' ) );
+		$forum = (int) $wpdb->insert_id;
+		$wpdb->insert( $wpdb->prefix . 'jt_posts', array( 'id' => 42030, 'space_id' => $forum, 'author_id' => $admin, 'slug' => 'late-topic', 'title' => 'Late topic', 'content_plain' => 'Body', 'status' => 'publish' ) );
+		update_space_meta( $late, 'jetonomy_forum_id', $forum );
+		$this->bridge->unlink_space_discussion( $late );
+		$this->bridge->reindex_forum_discussions( $forum, 0 );
+		$this->assertSame( 0, (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}bn_search_index WHERE object_type = 'discussion' AND object_id = 42030" ), 'A late reindex wrote an unlinked forum back into search.' );
 	}
 
 	public function test_reindexing_a_forum_continues_by_topic_id_across_batches(): void {
 		global $wpdb;
 		$this->seed_jt_space( 29, 'big-forum' );
+		// The worker reindexes only a forum some space links.
+		$big = (int) ( new \BuddyNext\Spaces\SpaceService() )->create( $this->author_id, array( 'name' => 'Big forum', 'slug' => 'big-forum-' . wp_rand( 1000, 99999 ), 'type' => 'open' ) );
+		update_space_meta( $big, 'jetonomy_forum_id', 29 );
 		for ( $topic_id = 2900; $topic_id < 2903 + 200; $topic_id++ ) {
 			$wpdb->insert( $wpdb->prefix . 'jt_posts', array( 'id' => $topic_id, 'space_id' => 29, 'author_id' => $this->author_id, 'slug' => 'big-' . $topic_id, 'title' => 'Big ' . $topic_id, 'content_plain' => 'Body', 'status' => 'publish' ) );
 		}

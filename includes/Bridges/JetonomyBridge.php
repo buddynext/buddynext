@@ -3471,6 +3471,11 @@ class JetonomyBridge {
 	 * @return void
 	 */
 	public function reindex_forum_discussions( int $forum_id, int $after_id = 0 ): void {
+		// Queued while the forum was linked and run after an unlink or a space delete, which already
+		// removed its rows: writing them again would leave dead rows under no space.
+		if ( $this->space_id_for_forum( $forum_id ) <= 0 ) {
+			return;
+		}
 		global $wpdb;
 		$batch = 200;
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
