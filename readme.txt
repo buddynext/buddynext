@@ -95,6 +95,7 @@ MediaVerse's chat bubble alongside Messages, your own photos as profile picture 
 * Improve  - The Pages & URLs slug check names the slug the save will store and refuses a slug with no letters or numbers.
 * Improve  - Plugin isolation says when a skipped plugin still loads on BuddyNext pages because a kept plugin requires it.
 * Improve  - The profile header settings name the fields the header shows.
+* Fix      - With BuddyNext Pro's animated reactions, the reaction picker shows one emoji per reaction instead of the still image behind the animated one.
 * Fix      - The header Messages count stays on its icon on Reign below 1024px instead of drifting to the edge of the icon row.
 * Fix      - Profile field values in the Profile fields block line up under their labels instead of sitting indented.
 * Fix      - With Rank Math active, profiles and spaces no longer point their canonical link at the Members or Spaces page, and single posts get one.

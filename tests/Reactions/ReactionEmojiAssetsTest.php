@@ -85,6 +85,8 @@ class ReactionEmojiAssetsTest extends \WP_UnitTestCase {
 		// A file that opens on a near-neutral frame is hidden behind the still until it has been running a moment.
 		$this->assertStringContainsString( "slot.style.backgroundImage    = 'url(\"' + still + '\")';", $js );
 		$this->assertStringContainsString( "img.style.opacity = '0';", $js );
+		// ...and only until then: a still left behind the animation showed two faces per reaction.
+		$this->assertStringContainsString( "slot.style.backgroundImage = '';", $js );
 	}
 
 	public function test_a_count_pill_and_a_comment_face_carry_the_animated_file_only_with_an_add_on(): void {

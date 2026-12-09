@@ -800,6 +800,13 @@ function bnAnimatePicker( picker ) {
 			setTimeout( () => {
 				img.style.transition = 'opacity 140ms linear';
 				img.style.opacity    = '1';
+				// Once the animation covers the slot, drop the still: left behind it, frames that move or shrink
+				// showed two faces per reaction.
+				setTimeout( () => {
+					if ( slot ) {
+						slot.style.backgroundImage = '';
+					}
+				}, 160 );
 			}, 280 );
 		};
 		probe.src = url;
