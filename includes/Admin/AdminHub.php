@@ -1508,7 +1508,7 @@ class AdminHub {
 	}
 
 	/**
-	 * Highlight a deep-link submenu entry (License, Add-ons) on the tab it opens.
+	 * Highlight a deep-link submenu entry (License, Add-ons) on the tab it opens, else the section's entry.
 	 *
 	 * Those entries link to one tab of a section, so core matched the section's page alone and lit the
 	 * section's own entry (License lit Home). An entry whose URL names this page AND this tab wins.
@@ -1517,29 +1517,64 @@ class AdminHub {
 	 * @return string|null
 	 */
 	public function filter_submenu_file( $submenu_file ) {
+		$item = self::deep_link_item() ?? self::section_item();
+		return null === $item ? $submenu_file : (string) $item[2];
+	}
+
+	/**
+	 * The submenu entry for this page's section, whichever of its tabs is open, or null.
+	 *
+	 * Section entries link to their first tab, so core lit nothing on any other tab (Settings > AI).
+	 *
+	 * @return array<int, mixed>|null The $submenu row.
+	 */
+	private static function section_item(): ?array {
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- reads which admin screen is rendered; changes nothing.
+		$page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
+		// phpcs:enable WordPress.Security.NonceVerification.Recommended
+		if ( '' === $page ) {
+			return null;
+		}
+		foreach ( (array) ( $GLOBALS['submenu'][ self::TOP_SLUG ] ?? array() ) as $item ) {
+			wp_parse_str( (string) wp_parse_url( html_entity_decode( (string) ( $item[2] ?? '' ) ), PHP_URL_QUERY ), $query ); // decode-ok: our own submenu slug, decoded only to compare its query args; the undecoded slug is returned.
+			// A bare slug (Home's own entry) is the page itself.
+			$item_page = false === strpos( (string) ( $item[2] ?? '' ), '?' ) ? (string) ( $item[2] ?? '' ) : (string) ( $query['page'] ?? '' );
+			if ( $item_page === $page ) {
+				return (array) $item;
+			}
+		}
+		return null;
+	}
+
+	/**
+	 * The submenu entry that links to this page AND this tab (License, Add-ons), or null.
+	 *
+	 * @return array<int, mixed>|null The $submenu row: [0] menu title, [2] slug.
+	 */
+	private static function deep_link_item(): ?array {
 		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- reads which admin screen is rendered; changes nothing.
 		$page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
 		$tab  = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : '';
 		// phpcs:enable WordPress.Security.NonceVerification.Recommended
 		if ( '' === $page || '' === $tab ) {
-			return $submenu_file;
+			return null;
 		}
 		foreach ( (array) ( $GLOBALS['submenu'][ self::TOP_SLUG ] ?? array() ) as $item ) {
 			wp_parse_str( (string) wp_parse_url( html_entity_decode( (string) ( $item[2] ?? '' ) ), PHP_URL_QUERY ), $query ); // decode-ok: our own submenu slug, decoded only to compare its query args; the undecoded slug is returned.
 			if ( ( $query['page'] ?? '' ) === $page && ( $query['tab'] ?? '' ) === $tab ) {
-				return (string) $item[2];
+				return (array) $item;
 			}
 		}
-		return $submenu_file;
+		return null;
 	}
 
 	/**
-	 * Give unlinked hub sections a browser title.
+	 * Give unlinked hub sections, and deep-link tabs, a browser title.
 	 *
 	 * WordPress builds the admin <title> from the menu title, so a section
 	 * registered without a menu entry produced " ‹ site — WordPress" with the page
-	 * name missing. Only fills a gap: a section that still has a menu link keeps
-	 * whatever WP already resolved.
+	 * name missing, and a tab with its own entry (License) carried its section's
+	 * name (Get Started). Any other linked section keeps what WP resolved.
 	 *
 	 * @since 1.1.5
 	 *
@@ -1548,6 +1583,12 @@ class AdminHub {
 	 * @return string
 	 */
 	public function filter_admin_title( string $admin_title, string $title ): string {
+		// A deep-link entry (License, Add-ons) names its tab; core titled it after the section's page.
+		$item = self::deep_link_item();
+		if ( null !== $item && '' !== trim( $title ) && str_starts_with( $admin_title, $title ) ) {
+			return wp_strip_all_tags( (string) $item[0] ) . substr( $admin_title, strlen( $title ) );
+		}
+
 		if ( '' !== trim( $title ) ) {
 			return $admin_title;
 		}

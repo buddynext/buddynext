@@ -112,7 +112,7 @@ MediaVerse's chat bubble alongside Messages, your own photos as profile picture 
 * Fix      - A hub page swap keeps the hub's slug, and a slug conflict names the page or post that holds it.
 * Fix      - A hidden Connections or Followers tab still opens its owner's pending requests, and answering the last one no longer reloads into a 404.
 * Fix      - A licence activation failure shows in BuddyNext's own row on the Plugins screen.
-* Fix      - License and Add-ons highlight their own entry in the admin menu.
+* Fix      - License and Add-ons highlight their own admin menu entry and carry their own browser title, and every other tab keeps its section's entry highlighted.
 * Fix      - Profile Fields > Add field opens even when the screen's script does not load.
 * Fix      - The media viewer hides the per-item Allow downloads box while site media downloads are off.
 * Fix      - A feature stored as "false", "0" or "off" reads as off.
