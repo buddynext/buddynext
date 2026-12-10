@@ -51,12 +51,16 @@ class JetonomyBridgeTest extends \WP_UnitTestCase {
 				PRIMARY KEY (id)
 			) DEFAULT CHARSET=utf8mb4"
 		);
+		// Real Jetonomy forums carry join_policy; another test's shadow table may lack it, so the
+		// temporary table is remade each time. DROP and CREATE TEMPORARY do not commit; an ALTER would.
+		$wpdb->query( "DROP TEMPORARY TABLE IF EXISTS {$wpdb->prefix}jt_spaces" );
 		$wpdb->query(
 			"CREATE TABLE IF NOT EXISTS {$wpdb->prefix}jt_spaces (
 				id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
 				slug VARCHAR(200) NOT NULL DEFAULT '',
 				title VARCHAR(200) NOT NULL DEFAULT '',
 				visibility VARCHAR(20) NOT NULL DEFAULT 'public',
+				join_policy VARCHAR(20) NOT NULL DEFAULT 'open',
 				author_id BIGINT UNSIGNED NOT NULL DEFAULT 0,
 				status VARCHAR(20) NOT NULL DEFAULT 'active',
 				PRIMARY KEY (id)
@@ -517,9 +521,123 @@ class JetonomyBridgeTest extends \WP_UnitTestCase {
 	 *
 	 * @return void
 	 */
+	public function test_linking_or_adopting_an_existing_forum_indexes_its_older_topics(): void {
+		global $wpdb;
+		// join_policy is on the shadow table from set_up(); without it the visibility sync reads '' as a change.
+		$admin = self::factory()->user->create( array( 'role' => 'administrator' ) );
+		$queue = array();
+		add_filter(
+			'pre_as_enqueue_async_action',
+			static function ( $pre, $hook, $args ) use ( &$queue ) {
+				if ( 'buddynext_async_reindex_forum_discussions' === $hook ) {
+					$queue[] = $args;
+					return 1;
+				}
+				return $pre;
+			},
+			10,
+			3
+		);
+		// A public, open, active forum already matches an open space, so linking changes none of its
+		// access and the visibility sync (which used to be the only thing that queued a re-index) does nothing.
+		$forum_with_topic = static function ( string $slug, int $topic_id ) use ( $wpdb, $admin ): int {
+			$wpdb->insert(
+				$wpdb->prefix . 'jt_spaces',
+				array(
+					'slug'        => $slug,
+					'title'       => 'Forum ' . $slug,
+					'author_id'   => $admin,
+					'visibility'  => 'public',
+					'join_policy' => 'open',
+					'status'      => 'active',
+				)
+			);
+			$forum = (int) $wpdb->insert_id;
+			$wpdb->insert( $wpdb->prefix . 'jt_posts', array( 'id' => $topic_id, 'space_id' => $forum, 'author_id' => $admin, 'slug' => $slug . '-topic', 'title' => 'Older topic ' . $slug, 'content_plain' => 'first topic body', 'status' => 'publish' ) );
+			return $forum;
+		};
+		$open_space = static fn( string $name ): int => (int) ( new \BuddyNext\Spaces\SpaceService() )->create(
+			$admin,
+			array(
+				'name' => $name,
+				'slug' => sanitize_title( $name ) . '-' . wp_rand( 1000, 99999 ),
+				'type' => 'open',
+			)
+		);
+		$indexed = static fn( int $topic_id ): int => (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}bn_search_index WHERE object_type = 'discussion' AND object_id = %d", $topic_id ) );
+
+		// Linked by the owner in Space settings.
+		$linked = $forum_with_topic( 'linked-older', 4101 );
+		$this->assertTrue( $this->bridge->apply_discussion_choice( $open_space( 'Linker' ), true, $linked, $admin ) );
+		$this->assertContains( array( $linked, 0 ), $queue, 'Linking an existing forum queues its topics for search.' );
+		$this->bridge->reindex_forum_discussions( $linked, 0 );
+		$this->assertSame( 1, $indexed( 4101 ), 'The older topic is in community search.' );
+
+		// Adopted through buddynext_adopt_discussion_space.
+		$adopted = $forum_with_topic( 'adopted-older', 4102 );
+		$offer   = static fn(): int => $adopted;
+		add_filter( 'buddynext_adopt_discussion_space', $offer );
+		$this->assertSame( $adopted, $this->bridge->provision_space_forum( $open_space( 'Adopter' ) ) );
+		remove_filter( 'buddynext_adopt_discussion_space', $offer );
+		$this->assertContains( array( $adopted, 0 ), $queue, 'Adopting an existing forum queues its topics for search.' );
+	}
+
+	/**
+	 * A forum's search rows leave with its link: unlinking it, or deleting the space even when the forum
+	 * outlives it (claimed by an add-on), removes the rows written under that space. Left behind, they kept
+	 * a topic's title and text in community search after the forum went private in Jetonomy.
+	 *
+	 * @return void
+	 */
+	public function test_a_forums_search_rows_leave_with_its_link(): void {
+		global $wpdb;
+		$admin = self::factory()->user->create( array( 'role' => 'administrator' ) );
+		$make  = static fn( string $name ): int => (int) ( new \BuddyNext\Spaces\SpaceService() )->create(
+			$admin,
+			array(
+				'name' => $name,
+				'slug' => sanitize_title( $name ) . '-' . wp_rand( 1000, 99999 ),
+				'type' => 'open',
+			)
+		);
+		$rows  = static fn( int $space_id ): int => (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}bn_search_index WHERE object_type = 'discussion' AND space_id = %d", $space_id ) );
+		$seed  = static function ( int $space_id, int $forum_id, int $topic_id ) use ( $wpdb ): void {
+			update_space_meta( $space_id, 'jetonomy_forum_id', $forum_id );
+			( new \BuddyNext\Search\SearchService() )->index( 'discussion', $topic_id, 'Topic ' . $topic_id, 'Opening text', 1, 'public', $space_id );
+		};
+
+		$unlinked = $make( 'Unlinked' );
+		$seed( $unlinked, 4201, 42010 );
+		$this->assertSame( 1, $rows( $unlinked ), 'Fixture: the topic is indexed under the space.' );
+		$this->bridge->unlink_space_discussion( $unlinked );
+		$this->assertSame( 0, $rows( $unlinked ), 'Unlinking left the forum in community search.' );
+
+		// Deleting a space whose forum an add-on claimed only unlinks the forum; its rows still go.
+		$claimed = $make( 'Claimed' );
+		$seed( $claimed, 4202, 42020 );
+		$claim = static fn(): bool => true;
+		add_filter( 'buddynext_space_forum_claimed', $claim );
+		$this->bridge->retire_space_forum( $claimed );
+		remove_filter( 'buddynext_space_forum_claimed', $claim );
+		$this->assertSame( 0, $rows( $claimed ), 'Deleting the space left the forum in community search.' );
+
+		// A reindex queued while the forum was linked runs after the unlink: it writes nothing back.
+		$late = $make( 'Late reindex' );
+		$wpdb->insert( $wpdb->prefix . 'jt_spaces', array( 'slug' => 'late-reindex', 'title' => 'Late', 'author_id' => $admin, 'visibility' => 'public', 'status' => 'active' ) );
+		$forum = (int) $wpdb->insert_id;
+		$wpdb->insert( $wpdb->prefix . 'jt_posts', array( 'id' => 42030, 'space_id' => $forum, 'author_id' => $admin, 'slug' => 'late-topic', 'title' => 'Late topic', 'content_plain' => 'Body', 'status' => 'publish' ) );
+		update_space_meta( $late, 'jetonomy_forum_id', $forum );
+		$this->bridge->unlink_space_discussion( $late );
+		$this->bridge->reindex_forum_discussions( $forum, 0 );
+		$this->assertSame( 0, (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}bn_search_index WHERE object_type = 'discussion' AND object_id = 42030" ), 'A late reindex wrote an unlinked forum back into search.' );
+	}
+
 	public function test_reindexing_a_forum_continues_by_topic_id_across_batches(): void {
 		global $wpdb;
 		$this->seed_jt_space( 29, 'big-forum' );
+		// The worker reindexes only a forum some space links.
+		$big = (int) ( new \BuddyNext\Spaces\SpaceService() )->create( $this->author_id, array( 'name' => 'Big forum', 'slug' => 'big-forum-' . wp_rand( 1000, 99999 ), 'type' => 'open' ) );
+		update_space_meta( $big, 'jetonomy_forum_id', 29 );
 		for ( $topic_id = 2900; $topic_id < 2903 + 200; $topic_id++ ) {
 			$wpdb->insert( $wpdb->prefix . 'jt_posts', array( 'id' => $topic_id, 'space_id' => 29, 'author_id' => $this->author_id, 'slug' => 'big-' . $topic_id, 'title' => 'Big ' . $topic_id, 'content_plain' => 'Body', 'status' => 'publish' ) );
 		}

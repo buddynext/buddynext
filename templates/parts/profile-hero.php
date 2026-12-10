@@ -198,18 +198,34 @@ do_action( 'buddynext_part_profile_hero_before', $args );
 				<img class="bn-pf-cover__img"
 					src="<?php echo esc_url( $bn_pf_cover ); ?>"
 					alt=""
+					data-bn-hero-cover
+					data-focal-x="<?php echo esc_attr( (string) $bn_pf_fx ); ?>"
+					data-focal-y="<?php echo esc_attr( (string) $bn_pf_fy ); ?>"
+					data-focal-zoom="<?php echo esc_attr( (string) $bn_pf_zoom ); ?>"
 					style="<?php echo esc_attr( $bn_pf_img_style ); ?>" />
 			<?php endif; ?>
 			<?php if ( $bn_pf_is_owner && $bn_pf_can_edit_own ) : ?>
-				<?php // One click opens the file picker here (actions.pickPhoto); without the script, or with a modified click, the link still goes to the edit page, where a cover can also be repositioned. ?>
-				<a href="<?php echo esc_url( \BuddyNext\Core\PageRouter::edit_profile_url() . '#cover' ); ?>"
-					class="bn-pf-cover__edit"
-					data-bn-photo="cover"
-					data-wp-on--click="actions.pickPhoto"
-					aria-label="<?php esc_attr_e( 'Edit cover photo', 'buddynext' ); ?>">
-					<?php buddynext_icon( 'edit' ); ?>
-					<span><?php esc_html_e( 'Edit cover', 'buddynext' ); ?></span>
-				</a>
+				<div class="bn-pf-cover__actions">
+					<?php if ( '' !== $bn_pf_cover ) : ?>
+						<?php // Frames the cover that is already set and saves on Apply (actions.repositionHeroCover). ?>
+						<button type="button"
+							class="bn-pf-cover__edit"
+							data-wp-on--click="actions.repositionHeroCover"
+							aria-label="<?php esc_attr_e( 'Reposition cover photo', 'buddynext' ); ?>">
+							<?php buddynext_icon( 'move' ); ?>
+							<span><?php esc_html_e( 'Reposition', 'buddynext' ); ?></span>
+						</button>
+					<?php endif; ?>
+					<?php // One click opens the file picker here (actions.pickPhoto); without the script, or with a modified click, the link still goes to the edit page. ?>
+					<a href="<?php echo esc_url( \BuddyNext\Core\PageRouter::edit_profile_url() . '#cover' ); ?>"
+						class="bn-pf-cover__edit"
+						data-bn-photo="cover"
+						data-wp-on--click="actions.pickPhoto"
+						aria-label="<?php esc_attr_e( 'Edit cover photo', 'buddynext' ); ?>">
+						<?php buddynext_icon( 'edit' ); ?>
+						<span><?php esc_html_e( 'Edit cover', 'buddynext' ); ?></span>
+					</a>
+				</div>
 			<?php endif; ?>
 		</div>
 
@@ -347,28 +363,46 @@ do_action( 'buddynext_part_profile_hero_before', $args );
 					// value is already display-text (a map field shows its address, not
 					// JSON). A URL field renders as a host-only link with its icon; a
 					// location field keeps the pin; everything else gets a neutral marker.
-					foreach ( $bn_pf_hero_meta as $bn_pf_hm ) :
+					// Items that share an icon print their field label (two location fields
+					// both get the pin); every item carries it as a tooltip and for screen readers.
+					$bn_pf_hm_items = array();
+					foreach ( $bn_pf_hero_meta as $bn_pf_hm ) {
 						if ( ! is_array( $bn_pf_hm ) || '' === (string) ( $bn_pf_hm['value'] ?? '' ) ) {
 							continue;
 						}
-						$bn_pf_hm_type = (string) ( $bn_pf_hm['type'] ?? 'text' );
-						$bn_pf_hm_key  = (string) ( $bn_pf_hm['key'] ?? '' );
-						$bn_pf_hm_val  = (string) $bn_pf_hm['value'];
-						$bn_pf_hm_icon = ( 'location' === $bn_pf_hm_type || 'location' === $bn_pf_hm_key )
-							? 'map-pin'
-							: ( 'url' === $bn_pf_hm_type ? 'link' : 'info' );
+						$bn_pf_hm_type    = (string) ( $bn_pf_hm['type'] ?? 'text' );
+						$bn_pf_hm_items[] = array(
+							'type'  => $bn_pf_hm_type,
+							'label' => trim( (string) ( $bn_pf_hm['label'] ?? '' ) ),
+							'value' => (string) $bn_pf_hm['value'],
+							'icon'  => ( 'location' === $bn_pf_hm_type || 'location' === (string) ( $bn_pf_hm['key'] ?? '' ) )
+								? 'map-pin'
+								: ( 'url' === $bn_pf_hm_type ? 'link' : 'info' ),
+						);
+					}
+					$bn_pf_hm_icon_count = array_count_values( array_column( $bn_pf_hm_items, 'icon' ) );
+					foreach ( $bn_pf_hm_items as $bn_pf_hm ) :
+						$bn_pf_hm_label = $bn_pf_hm['label'];
+						$bn_pf_hm_shown = '' !== $bn_pf_hm_label && $bn_pf_hm_icon_count[ $bn_pf_hm['icon'] ] > 1;
+						/* translators: %s: profile field label, shown before its value in the profile header. */
+						$bn_pf_hm_lead = sprintf( __( '%s:', 'buddynext' ), $bn_pf_hm_label );
 						?>
-						<span class="bn-pf-meta__item">
-							<?php buddynext_icon( $bn_pf_hm_icon ); ?>
-							<?php if ( 'url' === $bn_pf_hm_type ) : ?>
-								<a href="<?php echo esc_url( $bn_pf_hm_val ); ?>" target="_blank" rel="nofollow noopener noreferrer ugc">
+						<span class="bn-pf-meta__item"<?php echo '' !== $bn_pf_hm_label ? ' title="' . esc_attr( $bn_pf_hm_label ) . '"' : ''; ?>>
+							<?php buddynext_icon( $bn_pf_hm['icon'] ); ?>
+							<?php if ( $bn_pf_hm_shown ) : ?>
+								<span class="bn-pf-meta__label"><?php echo esc_html( $bn_pf_hm_lead ); ?></span>
+							<?php elseif ( '' !== $bn_pf_hm_label ) : ?>
+								<span class="screen-reader-text"><?php echo esc_html( $bn_pf_hm_lead ); ?></span>
+							<?php endif; ?>
+							<?php if ( 'url' === $bn_pf_hm['type'] ) : ?>
+								<a href="<?php echo esc_url( $bn_pf_hm['value'] ); ?>" target="_blank" rel="nofollow noopener noreferrer ugc">
 									<?php
-									$bn_pf_hm_host = wp_parse_url( $bn_pf_hm_val, PHP_URL_HOST );
-									echo esc_html( $bn_pf_hm_host ? $bn_pf_hm_host : $bn_pf_hm_val );
+									$bn_pf_hm_host = wp_parse_url( $bn_pf_hm['value'], PHP_URL_HOST );
+									echo esc_html( $bn_pf_hm_host ? $bn_pf_hm_host : $bn_pf_hm['value'] );
 									?>
 								</a>
 							<?php else : ?>
-								<span><?php echo esc_html( $bn_pf_hm_val ); ?></span>
+								<span><?php echo esc_html( $bn_pf_hm['value'] ); ?></span>
 							<?php endif; ?>
 						</span>
 					<?php endforeach; ?>

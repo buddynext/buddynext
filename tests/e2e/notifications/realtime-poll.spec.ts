@@ -30,7 +30,8 @@ test.describe('notifications / realtime poll cadence', () => {
             };
             const last = () => delays[delays.length - 1];
             const fire = (name: string, detail: object) => document.dispatchEvent(new CustomEvent(name, { detail }));
-            const polls = () => performance.getEntriesByType('resource').filter((e) => e.name.includes('/unread-count')).length;
+            // The notification count only: the messages bubble reads its own /messages/unread-count on load.
+            const polls = () => performance.getEntriesByType('resource').filter((e) => e.name.includes('/notifications/unread-count')).length;
             const settle = () => new Promise((r) => realTimeout(r, 1500));
 
             const out: Record<string, number> = {};

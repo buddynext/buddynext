@@ -176,6 +176,8 @@ $signup_url = \BuddyNext\Core\PageRouter::signup_url();
 								<label class="bn-auth-check">
 									<input type="checkbox"
 										name="terms_agreed"
+										aria-describedby="bn-complete-terms-error"
+										data-wp-bind--aria-invalid="state.termsInvalid"
 										data-wp-bind--checked="context.termsAgreed"
 										data-wp-bind--disabled="state.submitting"
 										data-wp-on--change="actions.toggleTerms" />
@@ -207,7 +209,7 @@ $signup_url = \BuddyNext\Core\PageRouter::signup_url();
 										?>
 									</span>
 								</label>
-								<span class="bn-auth-field__msg"
+								<span class="bn-auth-field__msg" id="bn-complete-terms-error"
 									data-wp-bind--hidden="!state.termsError"
 									data-wp-text="state.termsError"></span>
 							</div>

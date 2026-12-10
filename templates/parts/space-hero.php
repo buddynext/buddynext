@@ -126,12 +126,39 @@ do_action( 'buddynext_part_space_hero_before', $args );
 	// subject in view. The gradient on .bn-sh-hero__cover remains the fallback when no
 	// image is set.
 	$bn_sh_cover_style = empty( $bn_space->cover_image_url ) ? '' : \BuddyNext\Spaces\SpaceService::cover_frame_style( (int) $bn_space_id );
+	$bn_sh_cover_focal = empty( $bn_space->cover_image_url ) ? array() : \BuddyNext\Spaces\SpaceService::cover_focal( (int) $bn_space_id );
+	// The same gate as the cover routes (POST /spaces/{id}/cover and /cover/position), so a button shown here always saves.
+	$bn_sh_edit_cover = buddynext_can( get_current_user_id(), 'buddynext-manage-space', array( 'space_id' => $bn_space_id ) );
 	?>
 	<div class="bn-sh-hero__cover<?php echo empty( $bn_space->cover_image_url ) ? '' : ' bn-sh-hero__cover--has-image'; ?>">
 		<?php if ( ! empty( $bn_space->cover_image_url ) ) : ?>
-			<img class="bn-sh-hero__cover-img" src="<?php echo esc_url( (string) $bn_space->cover_image_url ); ?>" alt="" aria-hidden="true" style="<?php echo esc_attr( $bn_sh_cover_style ); ?>">
+			<img class="bn-sh-hero__cover-img" src="<?php echo esc_url( (string) $bn_space->cover_image_url ); ?>" alt="" aria-hidden="true" style="<?php echo esc_attr( $bn_sh_cover_style ); ?>"
+				data-bn-hero-cover
+				data-focal-x="<?php echo esc_attr( (string) ( $bn_sh_cover_focal['x'] ?? 50 ) ); ?>"
+				data-focal-y="<?php echo esc_attr( (string) ( $bn_sh_cover_focal['y'] ?? 50 ) ); ?>"
+				data-focal-zoom="<?php echo esc_attr( (string) ( $bn_sh_cover_focal['zoom'] ?? 1 ) ); ?>">
 		<?php endif; ?>
 		<span class="bn-sh-hero__cover-tone" aria-hidden="true"></span>
+		<?php if ( $bn_sh_edit_cover ) : ?>
+			<div class="bn-pf-cover__actions">
+				<?php if ( ! empty( $bn_space->cover_image_url ) ) : ?>
+					<button type="button"
+						class="bn-pf-cover__edit"
+						data-wp-on--click="actions.repositionHeroCover"
+						aria-label="<?php esc_attr_e( 'Reposition cover photo', 'buddynext' ); ?>">
+						<?php buddynext_icon( 'move' ); ?>
+						<span><?php esc_html_e( 'Reposition', 'buddynext' ); ?></span>
+					</button>
+				<?php endif; ?>
+				<button type="button"
+					class="bn-pf-cover__edit"
+					data-wp-on--click="actions.pickHeroCover"
+					aria-label="<?php esc_attr_e( 'Edit cover photo', 'buddynext' ); ?>">
+					<?php buddynext_icon( 'edit' ); ?>
+					<span><?php esc_html_e( 'Edit cover', 'buddynext' ); ?></span>
+				</button>
+			</div>
+		<?php endif; ?>
 	</div>
 
 	<div class="bn-sh-hero__head">

@@ -11,7 +11,9 @@
  * @package BuddyNext
  *
  * @var string $current_search Optional. Current search term. Default ''.
- * @var string $current_sort   Optional. Active sort (REST value: newest|alphabetical|most_active|online). Default 'newest'.
+ * @var string $current_sort   Optional. Active sort, a key of $sort_options. Default: the directory's default sort.
+ * @var array  $sort_options   Optional. Sort key => label. Default: MemberDirectoryService::sort_options() for the viewer.
+ * @var array  $controls       Optional. Which controls render (search, type, online, sort, view). Default: MemberDirectoryService::controls().
  * @var string $current_type   Optional. Currently-selected member-type slug. Default ''.
  * @var string $current_url    Optional. Base URL (reserved). Default ''.
  * @var bool   $current_online Optional. Whether the "Online only" toggle is on. Default false.
@@ -34,9 +36,14 @@ declare( strict_types=1 );
 
 defined( 'ABSPATH' ) || exit;
 
+$bn_dir_service = buddynext_service( 'member_directory' );
+$bn_viewer_id   = get_current_user_id();
+
 $args = array(
 	'current_search'  => isset( $current_search ) ? (string) $current_search : '',
-	'current_sort'    => isset( $current_sort ) ? (string) $current_sort : 'newest',
+	'current_sort'    => isset( $current_sort ) ? (string) $current_sort : $bn_dir_service->default_sort( $bn_viewer_id ),
+	'sort_options'    => isset( $sort_options ) ? (array) $sort_options : $bn_dir_service->sort_options( $bn_viewer_id ),
+	'controls'        => isset( $controls ) ? (array) $controls : $bn_dir_service->controls( $bn_viewer_id ),
 	'current_type'    => isset( $current_type ) ? (string) $current_type : '',
 	'current_url'     => isset( $current_url ) ? (string) $current_url : '',
 	'current_online'  => ! empty( $current_online ),
@@ -68,6 +75,8 @@ $bn_class   = trim(
 
 $bn_search          = (string) $args['current_search'];
 $bn_sort            = (string) $args['current_sort'];
+$bn_sort_options    = (array) $args['sort_options'];
+$bn_controls        = (array) $args['controls'];
 $bn_current_type    = (string) $args['current_type'];
 $bn_online_only     = (bool) $args['current_online'];
 $bn_relation_tabs   = (array) $args['relation_tabs'];
@@ -151,6 +160,7 @@ do_action( 'buddynext_part_member_directory_filter_bar_before', $args );
 	<?php endif; ?>
 
 	<div class="bn-md-strip__form" role="search">
+		<?php if ( ! empty( $bn_controls['search'] ) ) : ?>
 		<label class="bn-md-strip__search">
 			<span class="screen-reader-text"><?php esc_html_e( 'Search members', 'buddynext' ); ?></span>
 			<input
@@ -178,6 +188,7 @@ do_action( 'buddynext_part_member_directory_filter_bar_before', $args );
 				hidden
 			><?php esc_html_e( 'Searching…', 'buddynext' ); ?></span>
 		</label>
+		<?php endif; ?>
 
 		<?php
 		/*
@@ -192,7 +203,7 @@ do_action( 'buddynext_part_member_directory_filter_bar_before', $args );
 		 * store change is needed.
 		 */
 		?>
-		<?php if ( ! empty( $bn_type_options ) ) : ?>
+		<?php if ( ! empty( $bn_controls['type'] ) && ! empty( $bn_type_options ) ) : ?>
 			<select
 				class="bn-select bn-md-strip__type"
 				aria-label="<?php esc_attr_e( 'Filter members by type', 'buddynext' ); ?>"
@@ -208,10 +219,10 @@ do_action( 'buddynext_part_member_directory_filter_bar_before', $args );
 		<?php endif; ?>
 
 		<?php
-		// Only for viewers who can see presence (logged-out visitors cannot, by
-		// owner decision): for them the server ignores the filter, so a checkbox
+		// controls() hides it from viewers who cannot see presence (logged-out visitors,
+		// by owner decision): the server ignores the filter for them, so a checkbox
 		// would be a control that does nothing.
-		if ( \BuddyNext\Realtime\PresenceService::visible_to_viewer( get_current_user_id() ) ) :
+		if ( ! empty( $bn_controls['online'] ) ) :
 			?>
 			<label class="bn-md-strip__online">
 				<input
@@ -228,18 +239,19 @@ do_action( 'buddynext_part_member_directory_filter_bar_before', $args );
 			</label>
 		<?php endif; ?>
 
+		<?php if ( ! empty( $bn_controls['sort'] ) && count( $bn_sort_options ) > 1 ) : ?>
 		<select
 			class="bn-select bn-md-strip__sort"
 			aria-label="<?php esc_attr_e( 'Sort members', 'buddynext' ); ?>"
 			data-wp-on--change="actions.selectSort"
 		>
-			<option value="newest" <?php selected( $bn_sort, 'newest' ); ?>><?php esc_html_e( 'Newest first', 'buddynext' ); ?></option>
-			<option value="alphabetical" <?php selected( $bn_sort, 'alphabetical' ); ?>><?php esc_html_e( 'Alphabetical', 'buddynext' ); ?></option>
-			<option value="most_active" <?php selected( $bn_sort, 'most_active' ); ?>><?php esc_html_e( 'Most active', 'buddynext' ); ?></option>
-			<?php // Label reads as a SORT (presence-recency order), distinct from the separate "Online only" FILTER checkbox — two "online" labels confused which one filtered. ?>
-			<option value="online" <?php selected( $bn_sort, 'online' ); ?>><?php esc_html_e( 'Recently active', 'buddynext' ); ?></option>
+			<?php foreach ( $bn_sort_options as $bn_sort_key => $bn_sort_label ) : ?>
+				<option value="<?php echo esc_attr( (string) $bn_sort_key ); ?>" <?php selected( $bn_sort, (string) $bn_sort_key ); ?>><?php echo esc_html( (string) $bn_sort_label ); ?></option>
+			<?php endforeach; ?>
 		</select>
+		<?php endif; ?>
 
+		<?php if ( ! empty( $bn_controls['view'] ) ) : ?>
 		<div class="bn-md-filters__view" role="group" aria-label="<?php esc_attr_e( 'View mode', 'buddynext' ); ?>">
 			<button
 				type="button"
@@ -262,6 +274,7 @@ do_action( 'buddynext_part_member_directory_filter_bar_before', $args );
 				aria-label="<?php esc_attr_e( 'List view', 'buddynext' ); ?>"
 			><?php buddynext_icon( 'list' ); ?></button>
 		</div>
+		<?php endif; ?>
 	</div>
 </div>
 <?php

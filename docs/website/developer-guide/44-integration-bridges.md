@@ -268,7 +268,7 @@ Which plugin owns which shared screen - and which of them are still open - is tr
 add_filter( 'mvs_buddynext_active', '__return_true' );
 ```
 
-This tells MediaVerse to suppress its own floating chat panel, standalone messages page, and duplicate notifications - BuddyNext takes over those surfaces.
+This tells MediaVerse to hand BuddyNext its standalone messages page and duplicate notifications. MediaVerse's floating chat stays on: BuddyNext points its inbox link at BuddyNext Messages (`mvs_messages_url`) and hides it on that page (`mvs_should_render_chat_panel`).
 
 ### DM gating
 
@@ -280,7 +280,8 @@ This tells MediaVerse to suppress its own floating chat panel, standalone messag
 
 | Hook | Type | Result |
 |---|---|---|
-| `mvs_message_sent` | action (4 args) | Fires `buddynext_dm_sent` (sender perspective, once) and `buddynext_dm_received` (per recipient, sender stripped), then creates `bn.new_message` notifications. Restrict/mute on the recipient side suppresses the bell without blocking the message. |
+| `mvs_message_sent` | action (5 args) | Fires `buddynext_dm_sent` (sender perspective, once) and `buddynext_dm_received` (per recipient, sender stripped), then creates `bn.new_message` notifications. Restrict/mute on the recipient side suppresses the bell without blocking the message. A `system` message (the chat's own "X added Y" line, MediaVerse 2.8.0+) does none of this. |
+| `mvs_group_conversation_created`, `mvs_participant_added` | action | Each member put in a group chat by someone else gets one `bn.dm_added` notification ("X added you to a group chat"). A Space chat filled from its membership and an import notify no one. |
 | `mvs_favorite_toggled` | action (3 args) | On `'added'` only, notifies the media owner with `bn.media_favorited`. |
 | `mvs_comment_created` | action | Notifies the media owner with `bn.media_commented` (object `mvs_media`, grouped per media, block-aware, never the commenter), from the comment itself, so it works before the photo has a feed card and for media that never gets one. Then copies the comment onto the newest published post showing the media (found through `bn_post_media`), dated when it was written, and fires `buddynext_comment_created` (canonical 4-arg) with notifications muted, so the copy never notifies twice. Deduped against re-fires. |
 | `mvs_user_profile_url` | filter | Repoints MediaVerse author links at the BuddyNext member profile (`PageRouter::profile_url`). |

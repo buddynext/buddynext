@@ -71,6 +71,7 @@ class NotificationListener implements ListenerInterface {
 			add_action( $bn_hook, array( $this, 'on_visibility_changed' ), 10, 2 );
 		}
 		add_action( 'buddynext_user_followed', array( $this, 'on_user_followed' ), 10, 2 );
+		add_action( 'buddynext_scheduled_publish_failed', array( $this, 'on_scheduled_publish_failed' ), 10, 1 );
 		add_action( 'buddynext_follow_requested', array( $this, 'on_follow_requested' ), 10, 2 );
 		add_action( 'buddynext_space_member_joined', array( $this, 'on_space_member_joined' ), 10, 3 );
 
@@ -116,6 +117,27 @@ class NotificationListener implements ListenerInterface {
 		// real-time, so it runs here off the fan-out task. Type-generic: the
 		// announcement fan-out reuses this same stage (passing bn.announcement).
 		add_action( 'buddynext_async_space_post_emails', array( $this, 'async_space_post_emails' ), 10, 7 );
+	}
+
+	/**
+	 * Tell the author their scheduled post gave up after repeated publish failures (now a draft).
+	 *
+	 * @param int $post_id Post returned to draft.
+	 */
+	public function on_scheduled_publish_failed( int $post_id ): void {
+		$post = buddynext_service( 'post_service' )->get( $post_id );
+		if ( empty( $post['user_id'] ) ) {
+			return;
+		}
+		buddynext_service( 'notifications' )->create(
+			array(
+				'recipient_id' => (int) $post['user_id'],
+				'type'         => 'bn.scheduled_post_returned',
+				'object_type'  => 'post',
+				'object_id'    => $post_id,
+				'data'         => array( 'reason' => 'failed' ),
+			)
+		);
 	}
 
 	/**

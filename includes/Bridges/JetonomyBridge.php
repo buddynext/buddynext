@@ -99,6 +99,11 @@ class JetonomyBridge {
 	private const CACHE_TTL = 300;
 
 	/**
+	 * Search rows removed per statement when a forum leaves a space.
+	 */
+	private const DEINDEX_BATCH = 1000;
+
+	/**
 	 * Re-entrancy guard for the two-way discussion sync.
 	 *
 	 * Set true while this bridge mirrors a comment into a forum reply (or a reply
@@ -2547,6 +2552,8 @@ class JetonomyBridge {
 				// bbPress forum can have thousands): bring them into an open space,
 				// once, in the background. Membership is not mirrored after this.
 				self::queue_member_copy( $space_id, $link_id, 0 );
+				// Its older topics join community search; only new ones would otherwise.
+				$this->queue_forum_reindex( $link_id );
 			} elseif ( $this->provision_space_forum( $space_id ) <= 0 ) {
 				// Leaving it on would give members a Discussion tab with nothing behind it.
 				return new \WP_Error( 'bn_discussion_not_created', __( 'The discussion could not be created, so it was not enabled.', 'buddynext' ), array( 'status' => 500 ) );
@@ -2837,6 +2844,10 @@ class JetonomyBridge {
 	public function retire_space_forum( $space_id ): void {
 		$space_id = (int) $space_id;
 		$fate     = $this->forum_fate_on_delete( $space_id );
+		// The forum's topics were indexed under this space. Whatever happens to the forum, the
+		// rows go with the space: left behind, a forum that later turns private kept its topics
+		// in community search.
+		self::deindex_space_discussions( $space_id );
 		if ( in_array( $fate, array( 'none', 'unlink' ), true ) || ! class_exists( '\Jetonomy\Models\Space' ) ) {
 			return;
 		}
@@ -2854,18 +2865,6 @@ class JetonomyBridge {
 			)
 		);
 
-		// The forum's topics were indexed under this space; Jetonomy's bulk purge fires no
-		// per-topic hook, so the rows would outlive both the forum and the space.
-		global $wpdb;
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		$wpdb->delete(
-			$wpdb->prefix . 'bn_search_index',
-			array(
-				'object_type' => 'discussion',
-				'space_id'    => $space_id,
-			),
-			array( '%s', '%d' )
-		);
 		$this->invalidate_space_caches( $forum_id );
 		$this->purge_forum_pages( $forum_id );
 
@@ -2951,6 +2950,27 @@ class JetonomyBridge {
 	}
 
 	/**
+	 * Remove the discussion search rows written under a space, in batches.
+	 *
+	 * Called when a forum stops being the space's discussion (unlink, the unlink after Jetonomy
+	 * deletes a forum, the space's deletion). Jetonomy fires no hook when a forum's access changes
+	 * and search has no read-time check on these rows, so a row left behind outlived its access.
+	 *
+	 * @param int $space_id BuddyNext space ID.
+	 * @return void
+	 */
+	private static function deindex_space_discussions( int $space_id ): void {
+		if ( $space_id <= 0 ) {
+			return;
+		}
+		global $wpdb;
+		do {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			$deleted = (int) $wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->prefix}bn_search_index WHERE object_type = 'discussion' AND space_id = %d LIMIT %d", $space_id, self::DEINDEX_BATCH ) );
+		} while ( self::DEINDEX_BATCH === $deleted );
+	}
+
+	/**
 	 * Unlink a space's Discussion (owner opt-out). Clears the link only: the
 	 * Jetonomy discussion, its posts and its members stay as they are, and the
 	 * space keeps every member it has, including those copied in from the forum
@@ -2969,6 +2989,8 @@ class JetonomyBridge {
 			return;
 		}
 		update_space_meta( $space_id, 'jetonomy_forum_id', 0 );
+		// Its topics were indexed under this space and nothing re-decides them once unlinked.
+		self::deindex_space_discussions( $space_id );
 		// With no discussion behind it the switch reads off, and the forum is
 		// remembered so re-enabling offers it back and a later ban still revokes it.
 		$this->set_discussion_enabled( $space_id, false );
@@ -3417,6 +3439,20 @@ class JetonomyBridge {
 		// The search rows were written under the old type. Going private is clamped
 		// by the search service, but a reopened space needs each topic decided
 		// again, so re-index them in the background.
+		$this->queue_forum_reindex( $forum_id );
+	}
+
+	/**
+	 * Index a forum's published topics again, in the background when Action Scheduler is there.
+	 *
+	 * Called when a forum's access changes and when an existing forum is linked to or adopted by a
+	 * space: its older topics were never indexed for that space, and only topics published after the
+	 * link would otherwise reach community search.
+	 *
+	 * @param int $forum_id Jetonomy forum id.
+	 * @return void
+	 */
+	private function queue_forum_reindex( int $forum_id ): void {
 		if ( function_exists( 'as_enqueue_async_action' ) ) {
 			\BuddyNext\Core\CronScheduler::enqueue_once( 'buddynext_async_reindex_forum_discussions', array( $forum_id, 0 ), 'buddynext' );
 		} else {
@@ -3435,6 +3471,11 @@ class JetonomyBridge {
 	 * @return void
 	 */
 	public function reindex_forum_discussions( int $forum_id, int $after_id = 0 ): void {
+		// Queued while the forum was linked and run after an unlink or a space delete, which already
+		// removed its rows: writing them again would leave dead rows under no space.
+		if ( $this->space_id_for_forum( $forum_id ) <= 0 ) {
+			return;
+		}
 		global $wpdb;
 		$batch = 200;
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
@@ -3607,6 +3648,7 @@ class JetonomyBridge {
 		if ( $adopted > 0 && $this->forum_free_for( $adopted, $space_id ) ) {
 			update_space_meta( $space_id, 'jetonomy_forum_id', $adopted );
 			$this->carry_space_bans( $space_id );
+			$this->queue_forum_reindex( $adopted );
 			$this->set_discussion_enabled( $space_id, true );
 			$this->apply_discussion_posting( $space_id, false );
 

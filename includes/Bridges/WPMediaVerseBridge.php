@@ -197,7 +197,11 @@ class WPMediaVerseBridge {
 		add_filter( 'mvs_album_inherit_privacy', array( $this, 'skip_inherit_for_space_albums' ), 10, 2 );
 
 		// Route new-message events into bn_notifications.
-		add_action( 'mvs_message_sent', array( $this, 'on_message_sent' ), 10, 4 );
+		add_action( 'mvs_message_sent', array( $this, 'on_message_sent' ), 10, 5 );
+
+		// Tell a member they were added to a group chat (the chat's "X added Y" line notifies no one).
+		add_action( 'mvs_group_conversation_created', array( $this, 'on_group_created' ), 10, 4 );
+		add_action( 'mvs_participant_added', array( $this, 'on_participant_added' ), 10, 2 );
 
 		// Notify media owner when someone favourites their content.
 		add_action( 'mvs_favorite_toggled', array( $this, 'on_favorite_toggled' ), 10, 3 );
@@ -354,10 +358,14 @@ class WPMediaVerseBridge {
 		add_action( self::DRIVE_MEDIA_HOOK, array( $this, 'trash_space_drive_media' ), 10, 3 );
 		add_action( 'mvs_report_resolved', array( $this, 'close_bn_media_report' ), 10, 5 );
 
-		// The MVS profile "Message" button dispatches a mvs-open-conversation JS
-		// event whose only native listener (the MVS chat panel) is suppressed
-		// while BN owns /messages/. Enqueue a tiny listener that routes the click
-		// to BN's native conversation instead.
+		// MediaVerse's floating chat shows on every page (owner 2026-12-09). Its
+		// "full inbox" opens BuddyNext Messages, and it stays off that page, where
+		// the full inbox already is.
+		add_filter( 'mvs_messages_url', array( $this, 'chat_inbox_url' ) );
+		add_filter( 'mvs_should_render_chat_panel', array( $this, 'hide_chat_on_messages_page' ) );
+
+		// The chat's companion script: the profile Message button where no chat
+		// panel answers it, and one live unread count on every Messages badge.
 		add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_message_bridge' ) );
 
 		// Unified nav: inject "Media" link into the BuddyNext left rail. This adds
@@ -1024,33 +1032,15 @@ class WPMediaVerseBridge {
 	}
 
 	/**
-	 * Resolve a media card's title and cover AT RENDER, for the current viewer.
-	 *
-	 * The card stores only the media id (see publish_media_activity), so both are
-	 * read live. That is the whole point: a signed thumbnail URL expires in an
-	 * hour, and a frozen title outlives the privacy of the file it names.
-	 *
-	 * The cover comes from `get_thumbnail_url_for_viewer()`, which authorises
-	 * against the person reading the feed and returns '' when they may not see the
-	 * media - so a file whose privacy was tightened after posting stops showing
-	 * its poster to everyone, rather than continuing to serve a URL minted when it
-	 * was public. `get_broadcast_thumbnail_url()` would NOT do this: it resolves
-	 * anonymously, which is right for emission and wrong for rendering.
-	 *
-	 * Degrades quietly. No MediaVerse, no repository, or a media row that has
-	 * since been deleted leaves title and cover empty, and render_bridge_card()
-	 * falls back to the verb plus the link - the compact card, not a broken one.
-	 *
-	 * @param array<string,mixed> $args Render args from the post-body seam.
-	 * @return array<string,mixed>
-	 */
-	/**
 	 * Give a chat video the poster the browser captured.
 	 *
 	 * MediaVerse's chat upload route has no poster field, so a video attached in a message had only the stand-in
 	 * poster. The composer posts the captured frame as `thumbnail`; once MediaVerse has stored the file, it goes
 	 * through the same MediaClient::apply_client_poster() the media route uses. Best-effort: a missing frame, a
 	 * failed upload or a poster the engine made itself changes nothing.
+	 *
+	 * MediaVerse 2.8.0 applies the poster in its own upload route, so this is only for 2.6.2 - 2.7.x:
+	 * delete the method and its filter when the bridge's min_version reaches 2.8.0.
 	 *
 	 * @since 1.3.1
 	 *
@@ -2561,7 +2551,8 @@ class WPMediaVerseBridge {
 				'min_version'    => '2.6.2',
 				// Tested against the 2.6.2 branch on 2026-10-11.
 				// 2.7.1 (2026-12-04): every mvs_/wpmediaverse_ hook BN listens to fires the same at the tag, and every MediaVerse (and MediaVerse Pro 2.7.1) class method BN calls is still there. The unreleased 2.7.2 branch (2278bd6b) was checked the same way; raise this at its release.
-				'tested_version' => '2.7.1', // 2.7.0 verified 2026-11-23 by QA (J36) on 1.3.0 with Jetonomy 2.1.0 on the same site (three-plugin pass).
+				// 2.8.0 (2026-12-09): all 54 mvs_/wpmediaverse_ hooks BN listens to still fire, and all 14 MediaVerse / MediaVerse Pro classes and 8 static methods BN calls are present.
+				'tested_version' => '2.8.0', // 2.7.0 verified 2026-11-23 by QA (J36) on 1.3.0 with Jetonomy 2.1.0 on the same site (three-plugin pass).
 				'has_nav'        => true,
 				'nav_label'      => __( 'Media', 'buddynext' ),
 				'has_feed'       => true,
@@ -3225,9 +3216,37 @@ class WPMediaVerseBridge {
 	}
 
 	/**
-	 * Enqueue the listener that routes the MVS profile "Message" button to
-	 * BuddyNext's native conversation. Loaded for logged-in visitors only (the
-	 * button never renders for guests or on your own profile).
+	 * The chat's "full inbox" link, and every MediaVerse link to a member's
+	 * messages, opens BuddyNext Messages.
+	 *
+	 * Hooked on: mvs_messages_url.
+	 *
+	 * @param string $url MediaVerse's own messages URL.
+	 * @return string
+	 */
+	public function chat_inbox_url( $url ): string {
+		$messages = \BuddyNext\Core\PageRouter::messages_url();
+		return '' !== $messages ? $messages : (string) $url;
+	}
+
+	/**
+	 * No floating chat on BuddyNext's own Messages page: the full inbox is open
+	 * there. Returning false also keeps the chat's files from loading.
+	 *
+	 * Hooked on: mvs_should_render_chat_panel.
+	 *
+	 * @param bool $should_render Whether MediaVerse would show the chat here.
+	 * @return bool
+	 */
+	public function hide_chat_on_messages_page( $should_render ): bool {
+		return 'messages' === (string) get_query_var( 'bn_hub', '' ) ? false : (bool) $should_render;
+	}
+
+	/**
+	 * Enqueue the chat's companion script (assets/js/shell/mediaverse-chat.js) for
+	 * logged-in visitors: it opens a conversation from the profile Message button
+	 * where no chat panel is on the page, and keeps every Messages badge on the
+	 * chat's live unread count.
 	 *
 	 * @return void
 	 */
@@ -3237,17 +3256,9 @@ class WPMediaVerseBridge {
 		}
 
 		$handle = 'bn-mvs-message-bridge';
-		wp_register_script( $handle, '', array(), '1.0.0', array( 'in_footer' => true ) );
-		wp_enqueue_script( $handle );
-
-		$messages_url = \BuddyNext\Core\PageRouter::messages_url();
-		$inline       = 'document.addEventListener("mvs-open-conversation",function(e){'
-			. 'var u=e&&e.detail&&parseInt(e.detail.userId,10);'
-			. 'if(!u){return;}'
-			. 'var b=' . wp_json_encode( $messages_url ) . ';'
-			. 'window.location.href=b+(b.indexOf("?")===-1?"?":"&")+"to="+u;'
-			. '});';
-		wp_add_inline_script( $handle, $inline );
+		wp_enqueue_script( $handle, BUDDYNEXT_URL . 'assets/js/shell/mediaverse-chat.js', array( 'wp-i18n' ), BUDDYNEXT_VERSION, array( 'in_footer' => true ) );
+		wp_set_script_translations( $handle, 'buddynext', BUDDYNEXT_DIR . 'languages' );
+		wp_add_inline_script( $handle, 'window.bnMediaVerseChat = ' . wp_json_encode( array( 'messagesUrl' => \BuddyNext\Core\PageRouter::messages_url() ) ) . ';', 'before' );
 	}
 
 	/**
@@ -4414,14 +4425,15 @@ class WPMediaVerseBridge {
 	 *
 	 * Skips the sender themselves (no self-notification).
 	 *
-	 * Hooked on: mvs_message_sent ($message_id, $conversation_id, $sender_id, $recipient_ids)
+	 * Hooked on: mvs_message_sent ($message_id, $conversation_id, $sender_id, $recipient_ids, $message_type)
 	 *
-	 * @param int   $message_id      Message that was sent.
-	 * @param int   $conversation_id Conversation the message belongs to.
-	 * @param int   $sender_id       User who sent the message.
-	 * @param int[] $recipient_ids   Users who should receive the notification.
+	 * @param int    $message_id      Message that was sent.
+	 * @param int    $conversation_id Conversation the message belongs to.
+	 * @param int    $sender_id       User who sent the message.
+	 * @param int[]  $recipient_ids   Users who should receive the notification.
+	 * @param string $message_type    MediaVerse 2.8.0+: 'system' is the engine's own line ("X added Y").
 	 */
-	public function on_message_sent( int $message_id, int $conversation_id, int $sender_id, array $recipient_ids ): void {
+	public function on_message_sent( int $message_id, int $conversation_id, int $sender_id, array $recipient_ids, string $message_type = 'text' ): void {
 		// No message, no notification. WPMediaVerse fires this hook with
 		// message_id 0 when a conversation is CREATED without an initial send
 		// (opening a compose window and picking a recipient), so the recipient
@@ -4436,6 +4448,13 @@ class WPMediaVerseBridge {
 		// engine wired to this hook gets the same protection. It also keeps
 		// auto_flag() below from filing a moderation report against message 0.
 		if ( $message_id <= 0 ) {
+			return;
+		}
+
+		// A system line is no one's message: no bell, no DM points, no moderation
+		// report. The people it names are told by on_group_created() / on_participant_added().
+		if ( 'system' === $message_type ) {
+			$this->pending_dm_flag = '';
 			return;
 		}
 
@@ -4520,6 +4539,63 @@ class WPMediaVerseBridge {
 			 */
 			do_action( 'buddynext_dm_received', $recipient_id, $sender_id, $message_id, $conversation_id );
 		}
+	}
+
+	/**
+	 * Members put in a new group chat by its creator are told they were added.
+	 *
+	 * A Space's own chat (filled from its membership) and an import (replayed
+	 * history) add no one, so they notify no one: the same rule MediaVerse uses
+	 * for its "X added Y" line.
+	 *
+	 * @param int   $conversation_id Conversation id.
+	 * @param int   $creator_id      Creator.
+	 * @param int[] $member_ids      Every participant, creator included.
+	 * @param array $opts            Creation options (container_type, created_at).
+	 */
+	public function on_group_created( int $conversation_id, int $creator_id, array $member_ids, array $opts = array() ): void {
+		if ( ! empty( $opts['container_type'] ) || ! empty( $opts['created_at'] ) ) {
+			return;
+		}
+		foreach ( array_unique( array_map( 'intval', $member_ids ) ) as $member_id ) {
+			$this->notify_added( $conversation_id, $creator_id, $member_id );
+		}
+	}
+
+	/**
+	 * A member added to an existing group chat is told who added them.
+	 *
+	 * @param int $conversation_id Conversation id.
+	 * @param int $user_id         Member added.
+	 */
+	public function on_participant_added( int $conversation_id, int $user_id ): void {
+		$this->notify_added( $conversation_id, get_current_user_id(), $user_id );
+	}
+
+	/**
+	 * Write one bn.dm_added row, unless the member added themselves or muted or restricted the actor.
+	 *
+	 * @param int $conversation_id Conversation id.
+	 * @param int $actor_id        Who added them.
+	 * @param int $member_id       Who was added.
+	 */
+	private function notify_added( int $conversation_id, int $actor_id, int $member_id ): void {
+		if ( $actor_id <= 0 || $member_id <= 0 || $actor_id === $member_id ) {
+			return;
+		}
+		$blocks = buddynext_service( 'blocks' );
+		if ( $blocks && ( $blocks->is_restricted( $member_id, $actor_id ) || $blocks->is_muted( $member_id, $actor_id ) ) ) {
+			return;
+		}
+		( new NotificationService() )->create(
+			array(
+				'recipient_id' => $member_id,
+				'sender_id'    => $actor_id,
+				'type'         => 'bn.dm_added',
+				'object_type'  => 'conversation',
+				'object_id'    => $conversation_id,
+			)
+		);
 	}
 
 	/**

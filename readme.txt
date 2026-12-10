@@ -2,10 +2,10 @@
 Contributors: wbcomdesigns
 Tags: community, social network, activity feed, groups, members
 Requires at least: 6.9
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 8.1
 Requires MySQL: 5.7.8 (or MariaDB 10.2.7)
-Stable tag: 1.3.1
+Stable tag: 1.3.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -77,6 +77,53 @@ Direct messaging and media are powered by the MediaVerse companion plugin. Buddy
 * Other emoji: Microsoft Fluent Emoji (MIT code, CC BY 4.0 assets). Icons: Lucide (ISC).
 
 == Changelog ==
+
+= 1.3.2 - December 2026 =
+
+MediaVerse's chat bubble alongside Messages, your own photos as profile picture or cover, and fixes for SEO plugins, group chats, Pages & URLs and phone layouts, with every new string translated in 10 languages.
+
+* New      - Use one of your own photos as your profile photo or cover from the media viewer, with the same crop and reposition windows and no new upload.
+* New      - MediaVerse's chat bubble shows on every page for signed-in members, with the same conversations and unread count as Messages. To show, hide or move the chat bubble, go to MediaVerse > Settings > Messages.
+* Improve  - With Yoast or Rank Math active, profile, space, post and hashtag pages give the SEO plugin their own title, description, image and canonical link, falling back to the community description and site image (after the SEO plugin's own default image), and BuddyNext no longer removes any of its tags.
+* Improve  - Reposition sits next to Edit cover on your profile and on a space's page, and Edit cover there frames a new picture before it uploads.
+* Improve  - A group chat's "X added Y" line is a centred note that notifies no one in the chat, and the member who was added is told once.
+* Improve  - New group in Messages appears only for members whose plan allows group chats.
+* Improve  - An author is told when their scheduled post is returned to drafts.
+* Improve  - The member directory sorts the same way on the page, in the URL and through the REST API.
+* Improve  - Buttons share one corner radius, and on BuddyX they follow the theme's button radius.
+* Improve  - The dark primary button follows the site accent colour, and sticky sidebars pin below a sticky theme header.
+* Improve  - The Pages & URLs slug check names the slug the save will store and refuses a slug with no letters or numbers.
+* Improve  - Plugin isolation says when a skipped plugin still loads on BuddyNext pages because a kept plugin requires it.
+* Improve  - The profile header names each detail it shows, for screen readers and when two details share an icon.
+* Fix      - Sign-up shows each missing or wrong entry under its own field and marks it, so on a phone the message is no longer hidden under a sticky theme header.
+* Fix      - Every page under Settings sends a guest to log in first, including a tab an add-on adds, such as BuddyNext Pro's Membership tab.
+* Fix      - With BuddyNext Pro's animated reactions, the reaction picker shows one emoji per reaction instead of the still image behind the animated one.
+* Fix      - The header Messages count stays on its icon on Reign below 1024px instead of drifting to the edge of the icon row.
+* Fix      - Profile field values in the Profile fields block line up under their labels instead of sitting indented.
+* Fix      - With Rank Math active, profiles and spaces no longer point their canonical link at the Members or Spaces page, and single posts get one.
+* Fix      - A missing profile, space or post, or a page past the end of a list, is noindex with or without an SEO plugin, and with Yoast or Rank Math active it has no canonical link and its title and social title read Page not found.
+* Fix      - With Yoast or Rank Math active, pages BuddyNext keeps out of search engines (the indexing setting, a member's opt-out, private spaces and restricted posts) also tell the SEO plugin noindex, so the page has one robots tag.
+* Fix      - With Rank Math active, a profile whose picture is a Gravatar keeps it as the shared image.
+* Fix      - The buttons on a cover stay readable in dark mode.
+* Fix      - A photo taken on a phone is stored upright as an avatar or cover, for members and spaces.
+* Fix      - The space category setting "Show in the spaces directory" now says that turning it off also hides the category's spaces from the directory and spaces lists.
+* Fix      - The Profile fields block shows a multi-choice field's labels, as the profile does, instead of "Array" or the stored values.
+* Fix      - Linking an existing forum to a space brings its older topics into community search, not only the ones posted after the link.
+* Fix      - A hub page swap keeps the hub's slug, and a slug conflict names the page or post that holds it.
+* Fix      - A hidden Connections or Followers tab still opens its owner's pending requests, and answering the last one no longer reloads into a 404.
+* Fix      - A licence activation failure shows in BuddyNext's own row on the Plugins screen.
+* Fix      - License and Add-ons highlight their own admin menu entry and carry their own browser title, and every other tab keeps its section's entry highlighted.
+* Fix      - Profile Fields > Add field opens even when the screen's script does not load.
+* Fix      - The media viewer hides the per-item Allow downloads box while site media downloads are off.
+* Fix      - A feature stored as "false", "0" or "off" reads as off.
+* Fix      - Tapping the header avatar opens the profile, and the name chip opens the menu.
+* Fix      - On a phone, sign-in fits the screen, the tab bar and Share panel paint a solid surface, the Messages header sits under the admin bar, and small avatars and names get a full tap area.
+* Fix      - BuddyX's sticky header offset is read from the variable BuddyX actually sets.
+* Fix      - Updating from the Dashboard runs the once-per-version upgrade steps even when no database change ships, including removing failed runs of retired cleanup tasks.
+* Dev      - Store actions that cancel an event are wrapped in withSyncEvent(), so forms, menus and links keep working when WordPress runs store actions asynchronously.
+* Dev      - New buddynext_member_link_meta_keys filter keeps an add-on's own link_meta keys on member posts; since 1.3.1 any other key is dropped, and now that is reported as a doing-it-wrong notice.
+* Compat   - Aligned with BuddyNext Pro 1.3.2. Install both updates together.
+* Compat   - The chat bubble and its shared unread count need WPMediaVerse 2.8.0 or newer.
 
 = 1.3.1 - December 2026 =
 

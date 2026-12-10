@@ -123,6 +123,7 @@ do_action( 'buddynext_part_profile_edit_hero_before', $args );
 			<button class="bn-pf-cover__edit bn-ep-cover-btn"
 				type="button"
 				data-wp-bind--disabled="context.coverUploading"
+				aria-label="<?php esc_attr_e( 'Change cover photo', 'buddynext' ); ?>"
 				data-wp-on--click="actions.triggerCoverUpload">
 				<?php buddynext_icon( 'camera' ); ?>
 				<span><?php esc_html_e( 'Change cover', 'buddynext' ); ?></span>
@@ -133,6 +134,7 @@ do_action( 'buddynext_part_profile_edit_hero_before', $args );
 				data-bn-cover-reposition
 				data-wp-bind--disabled="context.coverUploading"
 				<?php echo '' !== $bn_ep_cover ? '' : 'hidden'; ?>
+				aria-label="<?php esc_attr_e( 'Reposition cover photo', 'buddynext' ); ?>"
 				data-wp-on--click="actions.repositionCover">
 				<?php buddynext_icon( 'move' ); ?>
 				<span><?php esc_html_e( 'Reposition', 'buddynext' ); ?></span>

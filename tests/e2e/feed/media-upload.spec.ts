@@ -3,6 +3,7 @@ import { softSkip } from '../_fixtures/precondition';
 import { loginAs } from '../_fixtures/actor';
 import { sel, urls } from '../_fixtures/selectors';
 import { readRestNonce, postIdOfCard, deletePostRest, restGet } from '../_fixtures/feed-wave1.helpers';
+import { solidPng } from '../_fixtures/solid-png';
 import type { Page } from '@playwright/test';
 
 type MediaPost = { media_ids?: number[] | null; media?: Array<{ id: number; type?: string; url?: string }> };
@@ -47,11 +48,9 @@ test.describe('feed / media upload', () => {
     const mediaThumbReady = '.bn-composer__media-thumb[data-media-id]';
     const cardMedia = '.bn-post-card__media, .bn-media-tile__img';
 
-    // A small but valid PNG (10x10, solid) — enough for the engine to store and thumbnail.
-    const pngBuffer = Buffer.from(
-        'iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAYAAACNMs+9AAAAHElEQVR4nGP8z8Dwn4EIwDiqkL4KRxWiKwQAtWMH8f0uKq4AAAAASUVORK5CYII=',
-        'base64'
-    );
+    // A small, genuinely valid PNG (10x10, solid). The hand-typed base64 this replaced had a bad IDAT
+    // checksum, which the media engine now rejects as an unreadable image.
+    const pngBuffer = solidPng(10, 10).buffer;
 
     test('J-503 an attached image renders as media on the resulting post', async ({ authenticatedPage: page }, testInfo) => {
         let createdId = 0;

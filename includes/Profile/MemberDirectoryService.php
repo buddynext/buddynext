@@ -282,8 +282,10 @@ class MemberDirectoryService {
 	 *   'connection_status' (string)  — 'connections' restricts to accepted connections
 	 *                                   of the viewer. 'everyone' (default) applies no filter.
 	 *   'online_only'       (bool)    — restrict to users active within PresenceService::online_window().
-	 *   'sort'              (string)  — 'newest' (default), 'alphabetical', 'most_active',
-	 *                                   or 'online' (alias: implies online_only + most_active order).
+	 *   'sort'              (string)  — a key of sort_options(): 'newest', 'alphabetical' or
+	 *                                   'online' (recently active). Aliases resolve through
+	 *                                   normalize_sort() ('most_active' is 'online'); an unknown
+	 *                                   or hidden sort falls back to default_sort().
 	 *   'with_total'        (bool)    — false skips the exact COUNT (total is null) for
 	 *                                   callers that never show it. Default true.
 	 *
@@ -319,7 +321,7 @@ class MemberDirectoryService {
 		if ( $online_only && ! PresenceService::visible_to_viewer( (int) $viewer_id ) ) {
 			$online_only = false;
 		}
-		$sort = isset( $filters['sort'] ) ? (string) $filters['sort'] : 'newest';
+		$sort = $this->normalize_sort( (string) ( $filters['sort'] ?? '' ), (int) $viewer_id );
 
 		/**
 		 * Filter the member-directory query args before the SQL is built.
@@ -549,13 +551,14 @@ class MemberDirectoryService {
 						$pivot_active = isset( $cursor_data['last_active'] )
 							? (int) $cursor_data['last_active']
 							// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-							: (int) $wpdb->get_var( $wpdb->prepare( "SELECT COALESCE(last_active, 0) FROM {$wpdb->prefix}bn_presence WHERE user_id = %d", $pivot_id ) );
+							: (int) $wpdb->get_var( $wpdb->prepare( 'SELECT ' . $this->activity_sort_sql( 'u.ID', 'pres.last_active', (int) $viewer_id ) . " FROM {$wpdb->users} u LEFT JOIN {$wpdb->prefix}bn_presence pres ON pres.user_id = u.ID WHERE u.ID = %d", $pivot_id ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- the sort key is built from fixed column names and constants.
 
-						// COALESCE must mirror the ORDER BY — a user with no bn_presence
+						// The sort key must mirror the ORDER BY — a user with no bn_presence
 						// row is NULL from the LEFT JOIN, and a NULL comparison yields NULL
 						// (never TRUE), so the row would slip past the cursor and repeat on
-						// every page (infinite loop). COALESCE to 0 keeps the keyset total.
-						$where_clauses[] = '(COALESCE(pres.last_active, 0) < %d OR (COALESCE(pres.last_active, 0) = %d AND u.ID < %d))';
+						// every page (infinite loop). The key COALESCEs to 0, keeping the keyset total.
+						$bn_key          = $this->activity_sort_sql( 'u.ID', 'pres.last_active', (int) $viewer_id );
+						$where_clauses[] = "({$bn_key} < %d OR ({$bn_key} = %d AND u.ID < %d))";
 						$params[]        = $pivot_active;
 						$params[]        = $pivot_active;
 						$params[]        = $pivot_id;
@@ -606,7 +609,7 @@ class MemberDirectoryService {
 				// query INNER from bn_presence(last_active) — would trade the correctness of
 				// the NULL-safe keyset for speed on a non-primary path. Denormalise a
 				// last_active column onto the directory row if this becomes primary.
-				$order_sql = 'ORDER BY COALESCE(pres.last_active, 0) DESC, u.ID DESC';
+				$order_sql = 'ORDER BY ' . $this->activity_sort_sql( 'u.ID', 'pres.last_active', (int) $viewer_id ) . ' DESC, u.ID DESC';
 				break;
 
 			case 'newest':
@@ -1118,6 +1121,134 @@ class MemberDirectoryService {
 	}
 
 	/**
+	 * Old sort words that still arrive (saved links, REST and block values) => the sort they mean.
+	 */
+	private const SORT_ALIASES = array(
+		'registered'   => 'newest',
+		'display_name' => 'alphabetical',
+		'post_count'   => 'online',
+		'most_active'  => 'online',
+	);
+
+	/**
+	 * The sorts the directory offers this viewer, key => label.
+	 *
+	 * 'online' orders by when members were last seen, so a viewer who cannot see
+	 * presence is not offered it, whatever the filter returns.
+	 *
+	 * @param int $viewer_id Viewing user (0 = logged out).
+	 * @return array<string,string>
+	 */
+	public function sort_options( int $viewer_id ): array {
+		$options = array(
+			'newest'       => __( 'Newest first', 'buddynext' ),
+			'alphabetical' => __( 'Alphabetical', 'buddynext' ),
+			'online'       => __( 'Recently active', 'buddynext' ),
+		);
+
+		/**
+		 * Filter the member directory sort options.
+		 *
+		 * Remove a key to hide that sort. A key list_members() does not know also
+		 * needs buddynext_member_directory_order_by to order by it.
+		 *
+		 * @param array<string,string> $options   Sort key => label.
+		 * @param int                  $viewer_id Viewing user (0 = logged out).
+		 */
+		$options = (array) apply_filters( 'buddynext_member_directory_sort_options', $options, $viewer_id );
+
+		if ( ! PresenceService::visible_to_viewer( $viewer_id ) ) {
+			unset( $options['online'] );
+		}
+
+		return empty( $options ) ? array( 'newest' => __( 'Newest first', 'buddynext' ) ) : $options;
+	}
+
+	/**
+	 * The sort the directory opens on for this viewer: one of sort_options().
+	 *
+	 * @param int $viewer_id Viewing user (0 = logged out).
+	 * @return string
+	 */
+	public function default_sort( int $viewer_id ): string {
+		$options = $this->sort_options( $viewer_id );
+
+		/**
+		 * Filter the member directory's default sort.
+		 *
+		 * @param string $sort      Default 'newest'. Must be a sort_options() key.
+		 * @param int    $viewer_id Viewing user (0 = logged out).
+		 */
+		$sort = (string) apply_filters( 'buddynext_member_directory_default_sort', 'newest', $viewer_id );
+
+		return isset( $options[ $sort ] ) ? $sort : (string) array_key_first( $options );
+	}
+
+	/**
+	 * Resolve a requested sort for this viewer: aliases mapped, anything not offered becomes the default.
+	 *
+	 * @param string $sort      Requested sort, any vocabulary.
+	 * @param int    $viewer_id Viewing user (0 = logged out).
+	 * @return string A sort_options() key.
+	 */
+	public function normalize_sort( string $sort, int $viewer_id ): string {
+		$sort = self::SORT_ALIASES[ $sort ] ?? $sort;
+		return isset( $this->sort_options( $viewer_id )[ $sort ] ) ? $sort : $this->default_sort( $viewer_id );
+	}
+
+	/**
+	 * Which filter-bar controls the directory shows this viewer.
+	 *
+	 * @param int $viewer_id Viewing user (0 = logged out).
+	 * @return array{search:bool, type:bool, online:bool, relation:bool, sort:bool, view:bool}
+	 */
+	public function controls( int $viewer_id ): array {
+		$defaults = array(
+			'search'   => true,
+			'type'     => true,
+			'online'   => true,
+			'relation' => true,
+			'sort'     => true,
+			'view'     => true,
+		);
+
+		/**
+		 * Filter which member directory controls render.
+		 *
+		 * Set a key to false to hide that control. Online only and the relation tabs
+		 * stay hidden where they cannot work (presence hidden, logged out).
+		 *
+		 * @param array<string,bool> $controls  search, type, online, relation, sort, view.
+		 * @param int                $viewer_id Viewing user (0 = logged out).
+		 */
+		$controls = array_merge( $defaults, array_map( 'boolval', (array) apply_filters( 'buddynext_member_directory_controls', $defaults, $viewer_id ) ) );
+
+		$controls['online']   = $controls['online'] && PresenceService::visible_to_viewer( $viewer_id );
+		$controls['relation'] = $controls['relation'] && $viewer_id > 0;
+
+		return array_intersect_key( $controls, $defaults );
+	}
+
+	/**
+	 * SQL for the recently-active sort key: last seen, 0 for never seen.
+	 *
+	 * A member who hides their status sorts as never seen for anyone but staff,
+	 * or the order would give away what their online dot hides.
+	 *
+	 * @param string $user_col   Column holding the member ID.
+	 * @param string $active_col Column holding bn_presence.last_active.
+	 * @param int    $viewer_id  Viewing user.
+	 * @return string
+	 */
+	private function activity_sort_sql( string $user_col, string $active_col, int $viewer_id ): string {
+		$key = "COALESCE({$active_col}, 0)";
+		if ( '' === PresenceService::hidden_sql( $user_col, $viewer_id ) ) {
+			return $key;
+		}
+		return "IF( {$user_col} IN ( " . PresenceService::hidden_subquery() . " ), 0, {$key} )";
+	}
+
+	/**
 	 * The member to pin first for a search typed as an exact handle, or 0.
 	 *
 	 * Only a member already in the filtered match set qualifies, so the pin changes
@@ -1142,14 +1273,15 @@ class MemberDirectoryService {
 	 * router would then 404 a page the template could render, or the reverse.
 	 *
 	 * @param int                  $viewer_id Viewing user (0 = logged out).
-	 * @param array<string, mixed> $request   Raw query args ($_GET): s, orderby, relation, online, type.
+	 * @param array<string, mixed> $request   Raw query args ($_GET): s, sort (legacy: orderby), relation, online, type.
 	 * @param int                  $page      1-based page number.
-	 * @return array{page:int, per_page:int, search:string, orderby:string, relation:string, online_only:bool, member_type:string, filters_active:bool, query_args:array<string,mixed>, filters:array<string,mixed>}
+	 * @return array{page:int, per_page:int, search:string, sort:string, relation:string, online_only:bool, member_type:string, filters_active:bool, query_args:array<string,mixed>, filters:array<string,mixed>}
 	 */
 	public function ssr_request( int $viewer_id, array $request, int $page ): array {
-		$page        = max( 1, $page );
-		$search      = sanitize_text_field( wp_unslash( (string) ( $request['s'] ?? '' ) ) );
-		$orderby     = sanitize_key( (string) ( $request['orderby'] ?? 'registered' ) );
+		$page   = max( 1, $page );
+		$search = sanitize_text_field( wp_unslash( (string) ( $request['s'] ?? '' ) ) );
+		// ?sort= is the REST vocabulary the store writes; ?orderby= is read for old links.
+		$sort        = $this->normalize_sort( sanitize_key( (string) ( $request['sort'] ?? $request['orderby'] ?? '' ) ), $viewer_id );
 		$relation    = sanitize_key( (string) ( $request['relation'] ?? 'all' ) );
 		$online_only = '1' === sanitize_key( wp_unslash( (string) ( $request['online'] ?? '' ) ) )
 			// A viewer who cannot see presence gets no Online only filter (the bar
@@ -1158,21 +1290,15 @@ class MemberDirectoryService {
 		// Member type comes from ?type=, the one filter contract on this screen.
 		$member_type = sanitize_key( wp_unslash( (string) ( $request['type'] ?? '' ) ) );
 
-		// 'online' keeps an "Online first" choice in the URL; it paints like newest and
-		// the store re-sorts over REST, as for most active.
-		$orderby  = in_array( $orderby, array( 'registered', 'display_name', 'post_count', 'online' ), true ) ? $orderby : 'registered';
 		$relation = in_array( $relation, array( 'all', 'following', 'connections' ), true ) ? $relation : 'all';
-
-		// "Newest" and "most active" paint as ID DESC: ID is registration order and
-		// the primary key, so it is filesort-free and matches list_members()'s
-		// newest sort exactly (the JS re-sorts most-active over REST).
-		$query_orderby = 'display_name' === $orderby ? 'display_name' : 'ID';
 
 		$query_args = array(
 			'number'      => self::page_size(),
 			'paged'       => $page,
-			'orderby'     => $query_orderby,
-			'order'       => 'display_name' === $query_orderby ? 'ASC' : 'DESC',
+			'orderby'     => 'ID',
+			'order'       => 'DESC',
+			// Read by ssr_page_user_ids(), which orders the page exactly as list_members() does.
+			'bn_sort'     => $sort,
 			'fields'      => 'all',
 			// No SQL_CALC_FOUND_ROWS: directory_total() sizes the pager, cached.
 			'count_total' => false,
@@ -1226,7 +1352,7 @@ class MemberDirectoryService {
 			'page'           => $page,
 			'per_page'       => self::page_size(),
 			'search'         => $search,
-			'orderby'        => $orderby,
+			'sort'           => $sort,
 			'relation'       => $relation,
 			'online_only'    => $online_only,
 			'member_type'    => $member_type,
@@ -1262,16 +1388,35 @@ class MemberDirectoryService {
 			return $cached;
 		}
 
+		global $wpdb;
+
 		$pin_id = (int) ( $query_args['bn_pin_id'] ?? 0 );
-		unset( $query_args['bn_pin_id'] );
+		$sort   = $this->normalize_sort( (string) ( $query_args['bn_sort'] ?? '' ), $viewer_id );
+		unset( $query_args['bn_pin_id'], $query_args['bn_sort'] );
 
 		$callback = $this->pre_user_query_callback( $viewer_id, $filter_args );
+		// The same ORDER BY as list_members(), so the painted page and the REST pages agree.
+		$users      = $wpdb->users;
+		$sort_from  = '';
+		$sort_order = "ORDER BY {$users}.ID DESC";
+		if ( 'alphabetical' === $sort ) {
+			$sort_order = "ORDER BY {$users}.display_name ASC, {$users}.ID ASC";
+		} elseif ( 'online' === $sort ) {
+			$sort_from  = " LEFT JOIN {$wpdb->prefix}bn_presence bn_pres ON bn_pres.user_id = {$users}.ID";
+			$sort_order = 'ORDER BY ' . $this->activity_sort_sql( "{$users}.ID", 'bn_pres.last_active', $viewer_id ) . " DESC, {$users}.ID DESC";
+		}
+		$sort_callback = static function ( $query ) use ( $sort_from, $sort_order ): void {
+			$query->query_from   .= $sort_from;
+			$query->query_orderby = $sort_order;
+		};
 		// Exact-handle member first, then the chosen sort (offset paging keeps pages consistent).
 		$pin_callback = static function ( $query ) use ( $pin_id ): void {
 			global $wpdb;
 			$query->query_orderby = 'ORDER BY ' . $wpdb->users . '.ID = ' . $pin_id . ' DESC, ' . (string) preg_replace( '/^\s*ORDER BY /', '', (string) $query->query_orderby );
 		};
 		add_action( 'pre_user_query', $callback );
+		// Before the pin, which prefixes whatever ORDER BY it finds.
+		add_action( 'pre_user_query', $sort_callback );
 		if ( $pin_id > 0 ) {
 			add_action( 'pre_user_query', $pin_callback );
 		}
@@ -1285,6 +1430,7 @@ class MemberDirectoryService {
 			)
 		);
 		remove_action( 'pre_user_query', $callback );
+		remove_action( 'pre_user_query', $sort_callback );
 		remove_action( 'pre_user_query', $pin_callback );
 
 		$ids = array_map( 'intval', (array) $query->get_results() );

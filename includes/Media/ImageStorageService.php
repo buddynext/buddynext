@@ -141,6 +141,9 @@ class ImageStorageService {
 			if ( is_wp_error( $editor ) ) {
 				return $editor;
 			}
+			// Phones save a portrait shot as landscape pixels plus an EXIF rotation; the
+			// WebP output drops that tag, so turn the pixels upright before resizing.
+			$editor->maybe_exif_rotate();
 			if ( $is_avatar ) {
 				$editor->resize( $size, $size, true ); // centre-crop square.
 			} else {

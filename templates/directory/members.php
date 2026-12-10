@@ -61,7 +61,8 @@ $bn_request           = $bn_directory_service->ssr_request( $current_user_id, wp
 $bn_current_page      = $bn_request['page'];
 $bn_per_page          = $bn_request['per_page'];
 $search_term          = $bn_request['search'];
-$bn_orderby           = $bn_request['orderby'];
+$bn_sort              = $bn_request['sort'];
+$bn_controls          = $bn_directory_service->controls( $current_user_id );
 $bn_relation          = $bn_request['relation'];
 $bn_online_only       = $bn_request['online_only'];
 $type_slug_filter     = $bn_request['member_type'];
@@ -196,14 +197,6 @@ $bn_avatar_tones = array( 'accent', 'success', 'jetonomy', 'media', 'events', 'w
 // ── Interactivity context ─────────────────────────────────────────────────
 $bn_rest_nonce = wp_create_nonce( 'wp_rest' );
 
-// Map sort keys (UI) to REST API sort values.
-$bn_rest_sort_map = array(
-	'registered'   => 'newest',
-	'display_name' => 'alphabetical',
-	'post_count'   => 'most_active',
-	'online'       => 'online',
-);
-$bn_initial_sort  = $bn_rest_sort_map[ $bn_orderby ] ?? 'newest';
 
 // Shared with the member-directory / member-card blocks via
 // buddynext_members_directory_context() so the page and the blocks seed the
@@ -221,7 +214,8 @@ $bn_header_total = $bn_request['filters_active'] ? $total_users : $bn_community_
 $bn_directory_context = buddynext_members_directory_context(
 	array(
 		'search'         => $search_term,
-		'sort'           => $bn_initial_sort,
+		'sort'           => $bn_sort,
+		'defaultSort'    => $bn_directory_service->default_sort( $current_user_id ),
 		'relation'       => $bn_relation,
 		'memberType'     => $type_slug_filter,
 		'onlineOnly'     => $bn_online_only,
@@ -242,7 +236,7 @@ do_action( 'buddynext_members_before', $current_user_id );
 
 // Relation tabs — reactive, no full-page reload.
 $bn_relation_tabs = array();
-if ( $current_user_id > 0 ) {
+if ( $bn_controls['relation'] ) {
 	$bn_relation_tabs = array(
 		array(
 			'key'   => 'all',
@@ -288,7 +282,9 @@ if ( $current_user_id > 0 ) {
 		'parts/member-directory-filter-bar.php',
 		array(
 			'current_search'  => $search_term,
-			'current_sort'    => $bn_initial_sort,
+			'current_sort'    => $bn_sort,
+			'sort_options'    => $bn_directory_service->sort_options( $current_user_id ),
+			'controls'        => $bn_controls,
 			'current_type'    => $type_slug_filter,
 			'current_online'  => $bn_online_only,
 			'current_url'     => $bn_directory_url,

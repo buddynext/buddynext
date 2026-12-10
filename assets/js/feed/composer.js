@@ -14,7 +14,7 @@
  * @package BuddyNext
  */
 
-import { store, getContext, getElement, withScope } from '@wordpress/interactivity';
+import { store, getContext, getElement, withScope, withSyncEvent } from '@wordpress/interactivity';
 import { bnToast } from '@buddynext/shell-dialog';
 import { restError, restFetch , toastRestError } from '@buddynext/rest-client';
 import { onNavReady } from '@buddynext/nav-init';
@@ -1135,9 +1135,9 @@ const { state, actions } = store( 'buddynext/post-composer', {
 		 *
 		 * @param {MouseEvent} event Click on a [data-mode] tab.
 		 */
-		selectMode( event ) {
+		selectMode: withSyncEvent( function ( event ) {
 			getContext().mode = 'article' === event.currentTarget.dataset.mode ? 'article' : 'post';
-		},
+		} ),
 		/**
 		 * Tab-list keyboard: Left / Right move to the other tab (two tabs, so the
 		 * direction is the same in RTL), Home selects Post, End selects Article.
@@ -1145,7 +1145,7 @@ const { state, actions } = store( 'buddynext/post-composer', {
 		 *
 		 * @param {KeyboardEvent} event Keydown on the tablist.
 		 */
-		switchKeydown( event ) {
+		switchKeydown: withSyncEvent( function ( event ) {
 			if ( ! [ 'ArrowLeft', 'ArrowRight', 'Home', 'End' ].includes( event.key ) ) {
 				return;
 			}
@@ -1162,7 +1162,7 @@ const { state, actions } = store( 'buddynext/post-composer', {
 			if ( tab ) {
 				tab.focus();
 			}
-		},
+		} ),
 		open() {
 			getContext().composerOpen = true;
 		},
@@ -1605,7 +1605,7 @@ const { state, actions } = store( 'buddynext/post-composer', {
 			const row = document.querySelector( '.bn-composer__poll-row[data-row="' + ctx.pollRows + '"] .bn-composer__poll-option' );
 			if ( row ) { row.focus(); }
 		},
-		removePollOption( event ) {
+		removePollOption: withSyncEvent( function ( event ) {
 			const ctx    = getContext();
 			const rows   = Array.prototype.slice.call( document.querySelectorAll( '.bn-composer__poll-row' ) );
 			const at     = rows.indexOf( event.currentTarget.closest( '.bn-composer__poll-row' ) );
@@ -1615,8 +1615,8 @@ const { state, actions } = store( 'buddynext/post-composer', {
 			rows.forEach( ( r, i ) => { r.querySelector( '.bn-composer__poll-option' ).value = values[ i ]; } );
 			ctx.pollRows = Math.max( 2, ctx.pollRows - 1 );
 			syncPollFilled( ctx );
-		},
-		setPollDuration( event ) {
+		} ),
+		setPollDuration: withSyncEvent( function ( event ) {
 			const ctx        = getContext();
 			ctx.pollDuration = event.currentTarget.dataset.duration;
 			ctx.pollError    = ctx.pollFilled >= 2 || 1 !== ctx.pollFilled ? '' : ctx.pollError;
@@ -1624,7 +1624,7 @@ const { state, actions } = store( 'buddynext/post-composer', {
 				const input = document.querySelector( '.bn-composer__poll-end-input' );
 				if ( input ) { input.min = siteNowInputValue(); input.focus(); }
 			}
-		},
+		} ),
 		onPollEnd( event ) {
 			const ctx = getContext();
 			const utc = toUtcSqlDatetime( event.target.value );
@@ -2069,7 +2069,7 @@ const { state, actions } = store( 'buddynext/post-composer', {
 		 *
 		 * @param {KeyboardEvent} event The keydown event on the list.
 		 */
-		privacyKeys( event ) {
+		privacyKeys: withSyncEvent( function ( event ) {
 			const keys = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 };
 			const list = event.currentTarget;
 			if ( ! list || ! ( event.key in keys || 'Home' === event.key || 'End' === event.key ) ) {
@@ -2085,7 +2085,7 @@ const { state, actions } = store( 'buddynext/post-composer', {
 			if ( 'Home' === event.key ) { next = 0; }
 			if ( 'End' === event.key ) { next = opts.length - 1; }
 			opts[ ( next + opts.length ) % opts.length ].focus();
-		},
+		} ),
 		togglePrivacy() {
 			const ctx        = getContext();
 			ctx.privacyOpen  = ! ctx.privacyOpen;
@@ -2109,7 +2109,7 @@ const { state, actions } = store( 'buddynext/post-composer', {
 				} catch ( _e ) {}
 			}
 		},
-		* resendVerification( event ) {
+		resendVerification: withSyncEvent( function* ( event ) {
 			if ( event && typeof event.preventDefault === 'function' ) { event.preventDefault(); }
 			const ctx = getContext();
 			const btn = event && event.target ? event.target.closest( 'button' ) : null;
@@ -2131,7 +2131,7 @@ const { state, actions } = store( 'buddynext/post-composer', {
 			} finally {
 				if ( btn ) { btn.disabled = false; }
 			}
-		},
+		} ),
 		* submitVoice() {
 			const ctx = getContext();
 			if ( ctx.submitting ) { return; }

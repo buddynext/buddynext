@@ -64,7 +64,7 @@ These extend the profile field system. The default field types and labels are re
 |---|---|---|---|
 | `buddynext_profile_field_types` | filter | Resolving the allowed field type slugs | `string[] $types` |
 | `buddynext_profile_field_type_labels` | filter | Building the admin type dropdown | `array<string,string> $labels` |
-| `buddynext_profile_field_render` | filter | Rendering a single field value (front-end / block) | `string $html, string $type, array $field, mixed $value, int $user_id` |
+| `buddynext_profile_field_render` | filter | A field value is rendered in the Profile fields block. `$html` is `FieldType::render_display()`, the display the About tab shows; a field type's own display belongs on `buddynext_field_render_display` | `string $html, string $type, array $field, mixed $value, int $user_id` |
 | `buddynext_profile_field_validate` | filter | Validating a field value before persistence | `true\|WP_Error $result, string $type, mixed $value, array $field, int $user_id` |
 | `buddynext_profile_field_type_options` | action | Rendering per-type config in the admin field builder | `string $type, array $field` |
 | `buddynext_profile_field_updated` | action | A profile field definition is saved in the admin builder | `int $field_id` |
@@ -267,11 +267,28 @@ Narrower hooks that did not fit the sections above. Same table shape.
 |---|---|---|---|
 | `buddynext_member_directory_per_page` | filter | How many members one directory page shows (default 24, clamped to 1-50). The server-rendered page, the pager and the REST default all read it; use a multiple of 12 to keep every grid width full. | `int $per_page` |
 | `buddynext_member_directory_query_args` | filter | The directory query args are resolved, before the SQL is built. Adjust `per_page`, `sort`, and `filters`. | `array $query_args, string $scope, int $viewer_id` (`$scope` is always `member_directory`) |
-| `buddynext_member_directory_order_by` | filter | The ORDER BY fragment is built (without the `ORDER BY` keyword). It is interpolated into SQL, so return only column references and `ASC`/`DESC`, and end with `u.ID` as a tie-breaker. | `string $order_by, int $viewer_id, array $query_args` |
+| `buddynext_member_directory_sort_options` | filter | The sort dropdown's options are built: `newest`, `alphabetical`, `online` (Recently active). Remove a key to hide that sort; the page, the REST route and the URL all reject a hidden key and fall back to the default. `online` is never offered to a viewer who cannot see presence. | `array $options` (key => label), `int $viewer_id` |
+| `buddynext_member_directory_default_sort` | filter | The directory picks the sort it opens on (default `newest`). Must be a key of the sort options, or the first option is used. | `string $sort, int $viewer_id` |
+| `buddynext_member_directory_controls` | filter | The directory decides which controls render. Set `search`, `type`, `online`, `relation`, `sort` or `view` to `false` to hide it. Online only stays hidden for viewers who cannot see presence, and the relation tabs for logged-out visitors. | `array $controls` (key => bool), `int $viewer_id` |
+| `buddynext_member_directory_order_by` | filter | The ORDER BY fragment is built (without the `ORDER BY` keyword). It is interpolated into SQL, so return only column references and `ASC`/`DESC`, and end with `u.ID` as a tie-breaker. | `string $order_by, int $viewer_id, array $query_args` | The filter applies to the REST pages; the first page the server renders uses the three built-in orders, so a custom order shows from the first live update.
 | `buddynext_member_directory_items` | filter | The hydrated member rows are about to be returned. Reorder or enrich them; removing rows does not adjust `total` or the cursor. | `array $items, string $scope, int $viewer_id, array $query_args` |
 | `buddynext_directory_members_primed` | action | Core has bulk-primed a page of members (directory and space roster), so an add-on can batch-load its own per-member data. | `int[] $page_ids, int $viewer_id` |
 | `buddynext_rest_member_item` | filter | A member item is shaped for REST (directory and space roster rows). Only add fields; roster rows carry fewer keys. | `array $item, int $user_id` |
 | `buddynext_member_card_cover_tone` | filter | A member card picks its cover tone (`sky`, `cyan`, `emerald`, `lime`, `amber`, `coral`). | `string $tone, int $member_id` |
+
+Old sort words still work: `?orderby=` links and `most_active`, `post_count`, `registered` and `display_name` resolve to the matching sort, so saved links, blocks and API clients keep their order.
+
+```php
+// Open the directory alphabetically for logged-out visitors, and hide the view toggle for everyone.
+add_filter( 'buddynext_member_directory_default_sort', function ( string $sort, int $viewer_id ): string {
+	return 0 === $viewer_id ? 'alphabetical' : $sort;
+}, 10, 2 );
+
+add_filter( 'buddynext_member_directory_controls', function ( array $controls ): array {
+	$controls['view'] = false;
+	return $controls;
+} );
+```
 
 ### Member edit screen (wp-admin)
 

@@ -9,7 +9,7 @@
  * Route (under buddynext/v1):
  *   GET /members
  *     - search        string  Search by display name / login
- *     - sort          string  newest | alphabetical | most_active | online
+ *     - sort          string  newest | alphabetical | online (alias: most_active); default per viewer
  *     - relation      string  all | following | connections
  *     - member_type   string  Type slug
  *     - location      string  LIKE match against the location field mirror
@@ -70,7 +70,8 @@ class MemberDirectoryController extends BaseRestController {
 					'sort'        => array(
 						'type'              => 'string',
 						'sanitize_callback' => 'sanitize_key',
-						'default'           => 'newest',
+						// Empty = the directory's default sort for this viewer.
+						'default'           => '',
 					),
 					'relation'    => array(
 						'type'              => 'string',
@@ -127,15 +128,13 @@ class MemberDirectoryController extends BaseRestController {
 		$cursor    = (string) $request->get_param( 'cursor' );
 		$per_page  = max( 1, min( 50, (int) $request->get_param( 'per_page' ) ) );
 
-		$sort_allowed = array( 'newest', 'alphabetical', 'most_active', 'online' );
-		$sort         = in_array( $sort_raw, $sort_allowed, true ) ? $sort_raw : 'newest';
-
 		$relation_allowed = array( 'all', 'following', 'connections' );
 		$relation         = in_array( $relation, $relation_allowed, true ) ? $relation : 'all';
 
 		$filters = array(
 			'search' => $search,
-			'sort'   => $sort,
+			// list_members() resolves aliases and falls back to the viewer's default sort.
+			'sort'   => $sort_raw,
 		);
 
 		if ( '' !== $location ) {

@@ -512,8 +512,17 @@ class PresenceService {
 		if ( self::is_staff( $viewer_id ) ) {
 			return '';
 		}
+		return " AND {$user_col} NOT IN ( " . self::hidden_subquery() . ' )';
+	}
+
+	/**
+	 * Subquery selecting the IDs of members who hide their status.
+	 *
+	 * @return string SQL, no placeholders.
+	 */
+	public static function hidden_subquery(): string {
 		global $wpdb;
-		return " AND {$user_col} NOT IN ( SELECT user_id FROM {$wpdb->usermeta} WHERE meta_key IN ( '" . self::HIDE_META . "', '" . self::JETONOMY_HIDE_META . "' ) AND meta_value = '1' )";
+		return "SELECT user_id FROM {$wpdb->usermeta} WHERE meta_key IN ( '" . self::HIDE_META . "', '" . self::JETONOMY_HIDE_META . "' ) AND meta_value = '1'";
 	}
 
 	/**

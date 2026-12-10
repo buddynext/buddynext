@@ -36,7 +36,7 @@ Categories are managed in the admin under BuddyNext > Spaces > Directory, in the
 | Icon | An optional inline icon shown with the category. | None |
 | Sort order | A number that sets where the category appears in the list; lower numbers come first. | 0 |
 | Use for | Where members can pick the category: main spaces and subspaces, main spaces only, or subspaces only. | Main spaces and subspaces |
-| Show in the spaces directory | Whether the category appears as a filter option for members in the directory, and as an interest members can pick. | On |
+| Show in the spaces directory | On: the category is a filter in the directory and an interest members can pick. Off: the category and every space in it are hidden from the directory and every spaces list. | On |
 
 
 ![Adding a space category with the Use for choice](../images/admin-space-categories-use-for.webp)
@@ -60,7 +60,8 @@ You can delete a category from the Categories section. Deleting a category remov
 ## Good to know
 
 - Slugs must be unique. The editor rejects a slug that another category already uses and asks you to change it.
-- A category with Show in directory turned off is hidden from the member-facing filter but can still be picked for a space in every create and edit form.
+- Turning off Show in the spaces directory hides the category's spaces too: they leave the spaces directory (and its search), My spaces and the sidebar list for everyone, admins included, and open only from a direct link. Use it for spaces you keep out of sight, such as a hub you link to from a menu. The category can still be picked for a space in every create and edit form.
+- There is no separate switch for interests alone. A category set to **Use for: Subspaces only** is not offered as an interest and its spaces stay listed.
 - If the default category does not fit a space's level, the space is created without it.
 - Sort order controls the listing position; categories with the same sort order fall back to alphabetical by name.
 - The color and text color are a pair - choose values with enough contrast that the badge text stays readable.

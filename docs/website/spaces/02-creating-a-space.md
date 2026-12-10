@@ -50,7 +50,9 @@ From the space settings, the owner uploads:
 - **Avatar** - the square image that represents the space across the directory and feed.
 - **Cover** - the wide banner image shown at the top of the space home. Choosing a cover opens a window to drag the picture to the part you want shown and zoom in.
 
-Both replace the previous image when re-uploaded. With a cover already set, **Reposition** (next to Upload image and Remove) opens the same window on the current picture; Apply saves the new framing at once, without uploading the picture again. The owner and the space's moderators can do this. A replacement cover that arrives without a framing starts centred, not with the old picture's framing.
+Both replace the previous image when re-uploaded. With a cover already set, **Reposition** opens the same window on the current picture; Apply saves the new framing at once, without uploading the picture again. The owner and the space's moderators can do this.
+
+The cover on the space home carries the same controls for the owner and moderators: **Edit cover** picks a new picture and frames it before it uploads, and **Reposition** (once a cover is set) reframes the current one. In the space settings, Reposition sits next to Upload image and Remove. A replacement cover that arrives without a framing starts centred, not with the old picture's framing.
 
 ### Editing a space
 

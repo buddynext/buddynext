@@ -88,6 +88,25 @@ Everything else is internal. If a namespace is not in that table, treat it as pr
 
 The practical rule: **add behavior freely, replace behavior deliberately, and read nothing you did not write.** An override that only adds an action survives upgrades comfortably. An override that reimplements one of ours has to be re-checked on each release, because we are free to change what it replaced.
 
+## Actions that cancel an event
+
+An action that calls `event.preventDefault()`, `event.stopPropagation()` or `event.stopImmediatePropagation()`, or reads `event.currentTarget`, must be wrapped in `withSyncEvent()`. WordPress runs unwrapped actions with an asynchronous copy of the event, so the cancel comes too late: a form submits and reloads the page, a link navigates, a menu closes as it opens.
+
+```js
+import { store, withSyncEvent } from '@wordpress/interactivity';
+
+store( 'my-addon/panel', {
+	actions: {
+		submit: withSyncEvent( function* ( event ) {
+			event.preventDefault();
+			// ...
+		} ),
+	},
+} );
+```
+
+Every BuddyNext action that needs it is wrapped (1.3.2), and `bin/check.sh` fails on one that is not.
+
 ## Telling post cards about new counts
 
 When something outside a post card learns a post's new totals (a realtime server, a custom widget, an app shell), send the numbers instead of editing the card's markup:

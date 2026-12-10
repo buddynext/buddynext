@@ -138,6 +138,18 @@
 	pointer-events: none;
 }
 
+/* The messages badge lives inside its 20px icon, so the icon is its anchor and a host theme
+   that resizes or un-positions the link (Reign's mobile icon row: 50% wide, position:static)
+   cannot carry it to the row's edge. -9px puts it where 1px put it on the 40px button. */
+.bn-header-msg__icon {
+	position: relative;
+}
+
+.bn-header-msg .bn-header-msg__badge {
+	top: -9px;
+	inset-inline-end: -9px;
+}
+
 /* ── User: avatar + caret + dropdown ────────────────────────────────────── */
 .bn-header-user {
 	position: relative;
@@ -576,16 +588,17 @@
 
    Same treatment as the mobile block: taking the caret out of flow makes our box
    the avatar, which fits any slot, and its 40px touch target costs no layout
-   width. */
+   width. Its box is the 24px floor set out on the corner so a tap on the face
+   still reaches the profile link (see the mobile block). */
 .reign-user-toggler .bn-header-user__caret {
 	position: absolute;
-	inset-block-end: -4px;
-	inset-inline-end: -4px;
-	width: 40px;
-	height: 40px;
+	inset-block-end: -8px;
+	inset-inline-end: -8px;
+	width: 24px;
+	height: 24px;
 	margin-inline-start: 0;
-	align-items: flex-end;
-	justify-content: flex-end;
+	align-items: center;
+	justify-content: center;
 }
 
 /* The chip that stops the glyph reading as a rendering accident - see the note
@@ -622,16 +635,21 @@
 	   Taking the caret out of flow makes our box the avatar, which fits any
 	   slot. Because it is absolute, its 40px touch target costs no layout width
 	   — the alternative, shrinking the caret to fit, would have traded a
-	   sideways scroll for an untappable control. */
+	   sideways scroll for an untappable control.
+
+	   The box is the 24px floor (WCAG 2.5.8) set out on the corner: a 40px box
+	   covered the 36px avatar, so a tap on the face opened the menu instead of
+	   the profile. From -8px it starts past the avatar's centre, and the chip,
+	   centred in it, sits where it sat before. */
 	.bn-header-user__caret {
 		position: absolute;
-		inset-block-end: -4px;
-		inset-inline-end: -4px;
-		width: 40px;
-		height: 40px;
+		inset-block-end: -8px;
+		inset-inline-end: -8px;
+		width: 24px;
+		height: 24px;
 		margin-inline-start: 0;
-		align-items: flex-end;
-		justify-content: flex-end;
+		align-items: center;
+		justify-content: center;
 	}
 
 	/* Sitting on the avatar, the bare glyph reads as a rendering accident. The

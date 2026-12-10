@@ -985,8 +985,16 @@ class PageRouter {
 				}
 			}
 
+			// Everything under /settings/ is a member's own settings, whichever hub
+			// renders it: an add-on tab routes there through its own hub (Pro's
+			// Membership tab is the membership hub), so a hub-key list alone let a
+			// guest open it.
+			global $wp;
+			$bn_settings_path = 'settings' === strtok( trim( (string) ( $wp->request ?? '' ), '/' ), '/' );
+
 			$needs_login =
 				$override_login
+				|| $bn_settings_path
 				|| in_array( $hub, array( 'messages', 'notifications', 'onboarding', 'settings' ), true )
 				|| ( $is_home_feed && in_array( $feed_section, $guarded_feed_sections, true ) );
 
@@ -1184,7 +1192,7 @@ class PageRouter {
 		) {
 			$bn_not_available = true;
 			nocache_headers();
-			add_filter( 'wp_robots', 'wp_robots_no_robots' );
+			HeadMeta::force_noindex( true );
 			$template = 'parts/not-available.php';
 		}
 
@@ -1201,8 +1209,7 @@ class PageRouter {
 		if ( $bn_past_last_page ) {
 			status_header( 404 );
 			nocache_headers();
-			add_filter( 'wp_robots', 'wp_robots_no_robots' );
-			remove_action( 'wp_head', 'rel_canonical' );
+			HeadMeta::emit_not_found();
 			$template = 'parts/past-last-page.php';
 		}
 
@@ -1528,31 +1535,15 @@ class PageRouter {
 			|| ( 'public_posts' === $indexing && ! $is_posts )
 			|| ( 'all' === $indexing && ! $is_public );
 		if ( $force_noindex ) {
-			add_filter(
-				'wp_robots',
-				static function ( array $robots ): array {
-					$robots['noindex']  = true;
-					$robots['nofollow'] = true;
-					unset( $robots['index'], $robots['follow'] );
-					return $robots;
-				}
-			);
+			HeadMeta::force_noindex();
 		}
 
 		// Per-profile search-engine opt-out. Members are indexable by default;
 		// only an explicit '0' on bn_privacy_search_indexable opts out. Runs
-		// here (before get_header()/wp_head) so the wp_robots filter applies.
+		// here (before get_header()/wp_head) so core's and the SEO plugin's robots tags both say noindex.
 		if ( 'people' === $hub && 'profile/view.php' === $template && ! empty( $context['user_id'] ) ) {
 			if ( '0' === (string) get_user_meta( (int) $context['user_id'], 'bn_privacy_search_indexable', true ) ) {
-				add_filter(
-					'wp_robots',
-					static function ( array $robots ): array {
-						$robots['noindex']  = true;
-						$robots['nofollow'] = true;
-						unset( $robots['index'], $robots['follow'] );
-						return $robots;
-					}
-				);
+				HeadMeta::force_noindex();
 			}
 		}
 
@@ -1852,17 +1843,7 @@ class PageRouter {
 			if ( '' === $tab || 'edit' === $tab ) {
 				return false;
 			}
-			$nav   = buddynext_nav( new \BuddyNext\Nav\NavContext( 'profile', (int) $context['user_id'], (int) $viewer ) );
-			$known = array();
-			foreach ( $nav->layer( 'primary' ) as $item ) {
-				$known[] = (string) $item->id;
-				foreach ( $item->children as $child ) {
-					$known[] = (string) $child->id;
-				}
-			}
-			foreach ( $nav->layer( 'metric' ) as $item ) {
-				$known[] = (string) $item->id;
-			}
+			$known   = buddynext_nav( new \BuddyNext\Nav\NavContext( 'profile', (int) $context['user_id'], (int) $viewer ) )->routable_ids();
 			$surface = 'profile';
 		} elseif ( 'spaces' === $hub && ! empty( $context['space_id'] ) ) {
 			$tab = sanitize_key( (string) get_query_var( 'bn_space_action', '' ) );
@@ -1922,6 +1903,9 @@ class PageRouter {
 		$wp_query->set_404();
 		status_header( 404 );
 		nocache_headers();
+		// One robots rule for every BuddyNext not-found page, with or without an SEO plugin; this also has Rank
+		// Math rebuild the hub page's title and canonical it chose at `wp`, before this route was found missing.
+		HeadMeta::force_noindex( true );
 
 		// Set the state and hand back to core; do not load the template here.
 		//
@@ -2052,6 +2036,7 @@ class PageRouter {
 			|| null !== $posts->visibility_error( $post_id, $viewer_id ) ) {
 			status_header( 404 );
 			nocache_headers();
+			HeadMeta::emit_not_found();
 			return;
 		}
 
@@ -4612,6 +4597,11 @@ class PageRouter {
 	public const ONE_SHOT_ARGS = array(
 		\BuddyNext\Auth\SessionIssuer::FIRST_PAGE_ARG,
 		'bn_notice',
+		'bn_conflict_hub',
+		'bn_conflict_kind',
+		'bn_conflict_other',
+		'bn_conflict_page',
+		'bn_conflict_slug',
 		'bn_error',
 		'bn_verified',
 		'bn_email_changed',

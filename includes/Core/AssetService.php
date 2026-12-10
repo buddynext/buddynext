@@ -761,6 +761,39 @@ class AssetService {
 			array(),
 			$this->module_version( 'js/media/cover-reposition.js' )
 		);
+		// The avatar crop dialog, shared by Edit Profile and the media viewer's
+		// "Use as profile photo".
+		wp_register_script_module(
+			'@buddynext/avatar-crop',
+			$this->assets_url . 'js/media/avatar-crop.js',
+			array( array( 'id' => '@buddynext/shell-dialog' ) ),
+			$this->module_version( 'js/media/avatar-crop.js' )
+		);
+		// "Use as profile / cover photo" in the media viewer. Everything it needs is
+		// imported on first use, so a page view loads only this small listener.
+		wp_register_script_module(
+			'@buddynext/use-photo',
+			$this->assets_url . 'js/media/use-photo.js',
+			array(
+				array(
+					'id'     => '@buddynext/rest-client',
+					'import' => 'dynamic',
+				),
+				array(
+					'id'     => '@buddynext/shell-dialog',
+					'import' => 'dynamic',
+				),
+				array(
+					'id'     => '@buddynext/avatar-crop',
+					'import' => 'dynamic',
+				),
+				array(
+					'id'     => '@buddynext/cover-reposition',
+					'import' => 'dynamic',
+				),
+			),
+			$this->module_version( 'js/media/use-photo.js' )
+		);
 		wp_register_script_module(
 			'@buddynext/feed-tabs',
 			$this->assets_url . 'js/feed/tabs.js',
@@ -884,6 +917,9 @@ class AssetService {
 			}
 			// Profile and space covers share one reposition modal (drag-to-pan /
 			// scroll-to-zoom), so both import @buddynext/cover-reposition.
+			if ( '@buddynext/profile' === $id ) {
+				$deps[] = array( 'id' => '@buddynext/avatar-crop' );
+			}
 			if ( '@buddynext/profile' === $id || '@buddynext/spaces' === $id ) {
 				$deps[] = array( 'id' => '@buddynext/cover-reposition' );
 				// The handle box and the new-space address preview their slug.
@@ -2597,7 +2633,6 @@ class AssetService {
 					'strengthFair'     => __( 'Fair', 'buddynext' ),
 					'strengthGood'     => __( 'Good', 'buddynext' ),
 					'strengthStrong'   => __( 'Strong', 'buddynext' ),
-					'fillRequired'     => __( 'Please fill in your email and password.', 'buddynext' ),
 					'fillPassword'     => __( 'Please enter a password.', 'buddynext' ),
 					'fillEmail'        => __( 'Please enter your email address.', 'buddynext' ),
 					'invalidEmail'     => __( 'Please enter a valid email address.', 'buddynext' ),

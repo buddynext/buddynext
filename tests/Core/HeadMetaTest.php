@@ -195,37 +195,75 @@ class HeadMetaTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * With Rank Math or Yoast active, the page carries one set of Open Graph and
-	 * Twitter tags: BuddyNext's. Theirs described the mapped hub or home page and
-	 * printed first, so scrapers opened a shared profile as the hub (Zoho #42239).
-	 * Their other output (description, robots, schema) is untouched.
+	 * With an SEO plugin active, it prints the only set of description, Open Graph
+	 * and Twitter tags. BuddyNext removes none of its output and prints none of its
+	 * own; an item's values reach it through its filters, and Rank Math is reset so
+	 * it rebuilds its canonical with them (it caches at `wp`, before routing).
 	 */
-	public function test_seo_plugin_social_tags_step_aside(): void {
-		// Rank Math: its networks print from these two actions inside rank_math/head.
+	public function test_seo_plugin_prints_the_social_tags_with_the_items_values(): void {
+		if ( ! class_exists( '\\RankMath\\Paper\\Paper' ) ) {
+			eval( 'namespace RankMath\\Paper; class Paper { public static int $resets = 0; public static function reset(): void { self::$resets++; } }' ); // phpcs:ignore Squiz.PHP.Eval.Discouraged -- test double for an absent plugin.
+		}
+		$resets = \RankMath\Paper\Paper::$resets;
 		add_action( 'rank_math/opengraph/facebook', '__return_true' );
-		add_action( 'rank_math/opengraph/twitter', '__return_true' );
-		add_action( 'rank_math/head', '__return_true', 20 );
+		add_filter( 'buddynext_seo_plugin_active', '__return_true' );
 
-		$this->render( array( 'url' => 'https://example.test/members/alice/', 'title' => 'Alice' ) );
-		do_action( 'rank_math/head' );
-
-		$this->assertFalse( has_action( 'rank_math/opengraph/facebook' ), 'Rank Math Facebook tags still print.' );
-		$this->assertFalse( has_action( 'rank_math/opengraph/twitter' ), 'Rank Math Twitter tags still print.' );
-		$this->assertNotFalse( has_action( 'rank_math/head', '__return_true' ), 'Rank Math head output other than social tags must stay.' );
-
-		// Yoast: presenters are classes; Open_Graph and Twitter ones are dropped, others kept.
-		eval( 'namespace Yoast\WP\SEO\Presenters\Open_Graph; class Url_Presenter {}' ); // phpcs:ignore Squiz.PHP.Eval.Discouraged -- test double for an absent plugin.
-		eval( 'namespace Yoast\WP\SEO\Presenters\Twitter; class Card_Presenter {}' ); // phpcs:ignore Squiz.PHP.Eval.Discouraged -- test double for an absent plugin.
-		eval( 'namespace Yoast\WP\SEO\Presenters; class Meta_Description_Presenter {}' ); // phpcs:ignore Squiz.PHP.Eval.Discouraged -- test double for an absent plugin.
-		$kept = apply_filters(
-			'wpseo_frontend_presenters',
+		$out = $this->render(
 			array(
-				new \Yoast\WP\SEO\Presenters\Open_Graph\Url_Presenter(),
-				new \Yoast\WP\SEO\Presenters\Twitter\Card_Presenter(),
-				new \Yoast\WP\SEO\Presenters\Meta_Description_Presenter(),
+				'url'         => 'https://example.test/members/alice/',
+				'title'       => 'Alice',
+				'description' => 'Trail runner.',
+				'image'       => 'https://example.test/alice.jpg',
+				'type'        => 'profile',
+				'item'        => true,
 			)
 		);
-		$this->assertSame( array( 'Yoast\WP\SEO\Presenters\Meta_Description_Presenter' ), array_map( 'get_class', $kept ) );
+		$images = new class() {
+			/** @var string[] */
+			public array $urls = array();
+			public function add_image_by_url( string $url ): void {
+				$this->urls[] = $url;
+			}
+		};
+		$returned = apply_filters( 'wpseo_add_opengraph_images', $images );
+		remove_filter( 'buddynext_seo_plugin_active', '__return_true' );
+
+		$this->assertNotFalse( has_action( 'rank_math/opengraph/facebook', '__return_true' ), 'Rank Math social output must stay.' );
+		$this->assertSame( 0, preg_match( '/og:|twitter:|name="description"|rel="canonical"/', $out ), $out );
+		$this->assertSame( 'https://example.test/members/alice/', apply_filters( 'rank_math/frontend/canonical', 'https://example.test/members/' ) );
+		$this->assertSame( 'https://example.test/members/alice/', apply_filters( 'wpseo_opengraph_url', 'https://example.test/members/' ) );
+		$this->assertSame( 'Alice', apply_filters( 'wpseo_opengraph_title', 'Members' ) );
+		$this->assertSame( 'Alice', apply_filters( 'rank_math/opengraph/twitter/twitter_title', 'Members' ) );
+		$this->assertSame( 'Trail runner.', apply_filters( 'rank_math/frontend/description', 'Hub page.' ) );
+		$this->assertSame( 'profile', apply_filters( 'wpseo_opengraph_type', 'article' ) );
+		$this->assertSame( $images, $returned, 'Yoast reuses the container the filter returns.' );
+		$this->assertSame( array( 'https://example.test/alice.jpg' ), $images->urls );
+		$this->assertSame( $resets + 1, \RankMath\Paper\Paper::$resets, 'Rank Math keeps the canonical it cached at `wp`.' );
+
+		// Rank Math: an extensionless image (a Gravatar) must arrive through its image filter, unvalidated.
+		$rank_math = new class() {
+			/** @var array<int,array<string,string>> */
+			public array $added = array();
+			public function add_image( string $attachment = '' ): void {
+				$url = (string) apply_filters( 'rank_math/opengraph/facebook/image', $attachment );
+				$this->added[] = (array) apply_filters( 'rank_math/opengraph/facebook/image_array', array( 'url' => $url, 'validated' => $url === $attachment ? 'yes' : 'no' ) );
+			}
+		};
+		do_action( 'rank_math/opengraph/facebook/add_images', $rank_math );
+		$this->assertSame( array( array( 'alt' => 'Alice', 'url' => 'https://example.test/alice.jpg', 'validated' => 'no' ) ), $rank_math->added );
+		$this->assertSame( 'hub.jpg', apply_filters( 'rank_math/opengraph/facebook/image', 'hub.jpg' ), 'The hub page image is left alone.' );
+	}
+
+	/**
+	 * A hub root keeps the SEO plugin's own description and social values; only the URL is BuddyNext's.
+	 */
+	public function test_seo_plugin_keeps_its_values_on_a_hub_root(): void {
+		add_filter( 'buddynext_seo_plugin_active', '__return_true' );
+		$this->render( array( 'url' => 'https://example.test/members/', 'title' => 'Members', 'description' => 'All members.' ) );
+		remove_filter( 'buddynext_seo_plugin_active', '__return_true' );
+
+		$this->assertSame( 'Owner title', apply_filters( 'wpseo_opengraph_title', 'Owner title' ) );
+		$this->assertSame( 'Owner text', apply_filters( 'wpseo_metadesc', 'Owner text' ) );
 	}
 
 	/**
@@ -269,7 +307,9 @@ class HeadMetaTest extends WP_UnitTestCase {
 			)
 		);
 
-		$this->assertStringContainsString( '<meta name="robots" content="noindex, nofollow" />', $out );
+		// One robots tag: core's wp_robots, which HeadMeta::force_noindex() feeds.
+		$this->assertSame( 1, preg_match_all( '/<meta name=[\'"]robots[\'"]/', $out ) );
+		$this->assertMatchesRegularExpression( '/<meta name=[\'"]robots[\'"] content=[\'"][^\'"]*noindex, nofollow/', $out );
 	}
 
 	/**

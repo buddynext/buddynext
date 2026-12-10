@@ -2225,7 +2225,7 @@ a.bn-post-card__bridge-title:hover { color: var(--bn-accent-text); }
 	background: var(--bn-surface);
 }
 
-/* Icon-only circular submit — overrides .bn-btn[data-variant="primary"] sizing. */
+/* Icon-only square submit — overrides .bn-btn[data-variant="primary"] sizing; the button radius like every .bn-btn. */
 .bn-comment-form__submit.bn-btn,
 .bn-comment-form__submit {
 	width: 40px;
@@ -2233,7 +2233,7 @@ a.bn-post-card__bridge-title:hover { color: var(--bn-accent-text); }
 	min-height: 40px;
 	--bn-btn-py: 0;
 	--bn-btn-px: 0;
-	border-radius: var(--bn-r-full);
+	border-radius: var(--bn-btn-r);
 	flex-shrink: 0;
 }
 
@@ -2515,7 +2515,7 @@ a.bn-post-card__bridge-title:hover { color: var(--bn-accent-text); }
 	width: auto;
 	height: auto;
 	min-height: var(--bn-tap, 40px);
-	border-radius: var(--bn-r-md);
+	border-radius: var(--bn-btn-r);
 	padding: var(--bn-s1) var(--bn-s3);
 }
 
@@ -2540,7 +2540,7 @@ a.bn-post-card__bridge-title:hover { color: var(--bn-accent-text); }
 	width: auto;
 	height: auto;
 	min-height: var(--bn-tap, 40px);
-	border-radius: var(--bn-r-md);
+	border-radius: var(--bn-btn-r);
 	padding: var(--bn-s1) var(--bn-s3);
 }
 
@@ -3169,12 +3169,12 @@ a.bn-post-card__bridge-title:hover { color: var(--bn-accent-text); }
 .bn-composer-article__footer .bn-composer-article__start {
 	margin-inline-start: auto;
 }
-/* The submit (Post / Write article) and the audience pill share one shape: 40px tall, 12px corners
-	(1.2x the theme radius, so a site that rounds less or more keeps the proportion). */
+/* The submit (Post / Write article) is 40px tall with the button radius every .bn-btn uses, so it
+	matches the theme's buttons (BuddyX maps --bn-btn-r to its own button radius). */
 .bn-btn.bn-composer__submit,
 .bn-btn.bn-composer-article__start {
 	min-block-size: 40px;
-	border-radius: calc(var(--bn-radius-base) * 1.5);
+	border-radius: var(--bn-btn-r);
 }
 /* A finger needs 44px: restate the touch floor bn-base.css gives every button, which the rule above would undercut. */
 @media (pointer: coarse), (max-width: 768px) {
@@ -4377,8 +4377,8 @@ a.bn-post-card__bridge-title:hover { color: var(--bn-accent-text); }
 	min-block-size: 40px;
 	background: var(--bn-sunken);
 	border: 1px solid var(--bn-line-control);
-	/* Same 40px / 12px shape as the Post button beside it. */
-	border-radius: calc(var(--bn-radius-base) * 1.5);
+	/* Same 40px shape and button radius as the Post button beside it. */
+	border-radius: var(--bn-btn-r);
 	color: var(--bn-ink-3);
 	font-family: var(--bn-font-ui);
 	font-size: var(--bn-text-xs);

@@ -957,7 +957,7 @@ class Spaces extends AdminPageBase {
 						array(
 							'name'    => 'show_in_dir',
 							'label'   => __( 'Show in the spaces directory', 'buddynext' ),
-							'hint'    => __( 'Also offered as an interest members can pick during onboarding and on their profile, unless it is for subspaces only.', 'buddynext' ),
+							'hint'    => __( 'On: a directory filter, and an interest members can pick unless it is for subspaces only. Off: the category and every space in it leave the spaces directory and every spaces list (My spaces included), for everyone; its spaces still open from a direct link.', 'buddynext' ),
 							'default' => true,
 						),
 					),

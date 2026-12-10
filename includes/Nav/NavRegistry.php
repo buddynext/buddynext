@@ -190,13 +190,18 @@ final class NavRegistry {
 		}
 
 		// Group by layer.
-		$by_layer = array(
+		$by_layer   = array(
 			'primary' => array(),
 			'metric'  => array(),
 			'rail'    => array(),
 			'context' => array(),
 		);
+		$route_only = array();
 		foreach ( $kept as $n ) {
+			if ( $n->route_only ) {
+				$route_only[] = $n;
+				continue;
+			}
 			$by_layer[ $n->layer ][] = $n;
 		}
 
@@ -206,7 +211,7 @@ final class NavRegistry {
 		}
 		$by_layer['primary'] = $this->nest( $by_layer['primary'] );
 
-		$resolved                           = new ResolvedNav( $by_layer );
+		$resolved                           = new ResolvedNav( $by_layer, $route_only );
 		$this->resolved_cache[ $cache_key ] = $resolved;
 		return $resolved;
 	}

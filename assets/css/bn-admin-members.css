@@ -1161,7 +1161,10 @@
 	display: none;
 }
 
-.bn-pf-af-panel.bn-open {
+/* :target opens it from the link's own #anchor when profile-fields.js never runs
+   (a script optimiser or another plugin's error); the script stops that jump and toggles instead. */
+.bn-pf-af-panel.bn-open,
+.bn-pf-af-panel:target {
 	display: block;
 }
 

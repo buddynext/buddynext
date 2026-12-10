@@ -81,10 +81,11 @@ if ( class_exists( '\BuddyNext\Auth\SocialLogin' ) ) {
 		buddynext_get_template(
 			'parts/profile-edit-section.php',
 			array(
-				'title'     => __( 'Connected accounts', 'buddynext' ),
-				'subtitle'  => __( 'Sign in with one tap. Connect an account, or unlink one you no longer use.', 'buddynext' ),
-				'title_id'  => 'bn-ep-social-title',
-				'body_html' => '<div class="bn-ep-account-rows">' . $bn_sc_html . '</div>',
+				'title'        => __( 'Connected accounts', 'buddynext' ),
+				'subtitle'     => __( 'Sign in with one tap. Connect an account, or unlink one you no longer use.', 'buddynext' ),
+				'title_id'     => 'bn-ep-social-title',
+				'body_classes' => array( 'bn-ep-account-rows' ),
+				'body_html'    => $bn_sc_html,
 			)
 		);
 	}

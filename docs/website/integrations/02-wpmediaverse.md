@@ -42,7 +42,7 @@ The media viewer (the full-screen lightbox a member gets when they click a photo
 Both are hidden on your own media. The same menu also offers **Edit** where the viewer may edit the item, **Delete** for the person allowed to delete it, and **Remove from space** for a space owner or moderator looking at media on a space drive.
 
 - **Delete moves to the trash.** The viewer's **Delete** and the **Remove** on a media tile do the same thing: the item goes to the trash and can be restored, under one rule and one message. A post whose only media was that item is hidden until you restore it. Nothing is deleted for good from here.
-- **Allow downloads applies on Save.** In the viewer's **Edit** panel, **Allow downloads** takes effect as soon as you save, with no page reload, in the viewer and on every tile of that item on the page. Turning it off removes the **Download** button and the player's download option. Audio and video players also lose the right-click menu. The hint under the switch says it cannot stop someone who can play or see the file from saving or recording it, so treat it as a deterrent.
+- **Downloads follow the site switch first.** Photos, video and audio can be downloaded only while **Allow Downloads** is on in MediaVerse's **Display** settings. With it off, nothing can be downloaded and the viewer's **Edit** panel has no download box at all. With it on, the **Edit** panel offers **Allow downloads** for that one item, which takes effect as soon as you save, with no page reload, in the viewer and on every tile of that item on the page. Turning it off removes the **Download** button and the player's download option. Audio and video players also lose the right-click menu. The hint under the box says it cannot stop someone who can play or see the file from saving or recording it, so treat it as a deterrent.
 
 This matters more than it looks. The bridge sends the standalone media page back to the post the media came from, which is what keeps a member inside the community rather than bouncing them into a separate media plugin's page. That page happened to be the one carrying MediaVerse's own Report button - so without these controls, a BuddyNext community would have had no way at all for a member to report a photo. The lightbox is the media viewer on a BuddyNext site, so the controls belong there.
 
@@ -57,6 +57,8 @@ With MediaVerse Pro and its **Stories** setting on, a stories bar sits at the to
 ### Files in spaces and on profiles
 
 BuddyNext shows the Files screens for spaces and profiles. MediaVerse Pro holds the files and applies the rules. Members can **Upload** a file or **Link** an existing one in a space's Files tab, and space owners and moderators manage the folders. A space owner turns the Files tab on under **Manage space > Integrations**. See Space Media and Albums for the full walkthrough. Files need MediaVerse Pro; without it the Files tab is not offered.
+
+Files are documents, a separate flow from photos, video and audio, with their own download setting: **Allow document downloads** under MediaVerse Pro's **Documents** settings (on by default). Media's **Allow Downloads** switch and the per-item box do not apply to them. Anyone who may open a file can download it while that setting is on; the file's owner and site moderators always can.
 
 ## Setting it up (for owners)
 
@@ -75,7 +77,9 @@ If the plugin is already installed but switched off, the card shows an **Activat
 
 ### What becomes available once active
 
-The moment MediaVerse is active alongside BuddyNext, the bridge between them attaches automatically. There is nothing further to configure for basic messaging - the engine's own chat panel, standalone messages page, and notifications step aside so BuddyNext owns the experience. Members get direct messaging, media in posts, and the Media sidebar link with no extra setup.
+The moment MediaVerse is active alongside BuddyNext, the bridge between them attaches automatically. There is nothing further to configure for basic messaging - the engine's standalone messages page and notifications step aside so BuddyNext owns the experience. Members get direct messaging, media in posts, the Media sidebar link, and MediaVerse's chat bubble on every page, which opens the same conversations as BuddyNext Messages.
+
+To show, hide or move the chat bubble, go to **MediaVerse > Settings > Messages**.
 
 Messages are switched on or off in MediaVerse (**MediaVerse > Settings > Social > Messages**, "Turn on private messages"). When they are off, the **Direct messages** row under **Settings > Features** offers a one-click **Turn on** (or **Install MediaVerse** if it is missing), and the setup checklist has a **Turn on messages** step that completes once messaging is on. **Settings > Features** shows whether Direct messages are on and links to that setting, and **Settings > General > Direct Messaging** shows the current "Who can message members" level with a **Change in MediaVerse** button. With Messages off, the Messages page, the Message buttons and message notifications are hidden, and stored conversations are kept for when you turn it back on.
 
@@ -123,6 +127,10 @@ MediaVerse Pro extends the messaging engine with:
 - **Stories** - 24-hour stories in a bar at the top of the home feed.
 
 These are engine-level upgrades. Activating MediaVerse Pro lights them up inside the same BuddyNext messaging experience; you do not change anything in BuddyNext itself to use them.
+
+## What changed in 1.3.2
+
+- **Chat bubble on every page.** MediaVerse's chat bubble now shows for signed-in members, with the same conversations and unread count as BuddyNext Messages. To show, hide or move the chat bubble, go to **MediaVerse > Settings > Messages**.
 
 ## What changed in 1.3.1
 

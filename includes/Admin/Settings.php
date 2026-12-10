@@ -1128,6 +1128,14 @@ class Settings extends AdminPageBase implements ProvidesSettings {
 							'render_callback' => array( $this, 'render_dm_access_row' ),
 						)
 					),
+					new Field(
+						array(
+							// MediaVerse owns the floating chat (owner 2026-12-09): one line, one link.
+							'key'             => 'buddynext_chat_bubble_managed',
+							'type'            => 'custom',
+							'render_callback' => array( $this, 'render_chat_bubble_row' ),
+						)
+					),
 				)
 			),
 			new Section(
@@ -1370,6 +1378,24 @@ class Settings extends AdminPageBase implements ProvidesSettings {
 				</span>
 				<a class="bn-btn" data-variant="secondary" data-size="sm" href="<?php echo esc_url( \BuddyNext\Messages\MessagesData::settings_url() ); ?>"><?php esc_html_e( 'Change in MediaVerse', 'buddynext' ); ?></a>
 			<?php endif; ?>
+		</div>
+		<?php
+	}
+
+	/**
+	 * Point the chat bubble at MediaVerse > Settings > Messages, which owns it.
+	 *
+	 * @return void
+	 */
+	public function render_chat_bubble_row(): void {
+		if ( ! \BuddyNext\Media\MediaClient::available() ) {
+			return;
+		}
+		?>
+		<div class="bn-field">
+			<span class="bn-tl-title"><?php esc_html_e( 'Chat bubble', 'buddynext' ); ?></span>
+			<span class="bn-tl-desc"><?php esc_html_e( 'To show, hide or move the chat bubble, go to MediaVerse > Settings > Messages.', 'buddynext' ); ?></span>
+			<a class="bn-btn" data-variant="secondary" data-size="sm" href="<?php echo esc_url( \BuddyNext\Messages\MessagesData::settings_url() ); ?>"><?php esc_html_e( 'Change in MediaVerse', 'buddynext' ); ?></a>
 		</div>
 		<?php
 	}
@@ -2878,7 +2904,7 @@ class Settings extends AdminPageBase implements ProvidesSettings {
 								<input
 									type="hidden"
 									name="buddynext_features[<?php echo esc_attr( $slug ); ?>]"
-									value="<?php echo $state[ $slug ] ? '1' : '0'; ?>">
+									value="<?php echo filter_var( $state[ $slug ], FILTER_VALIDATE_BOOLEAN ) ? '1' : '0'; ?>">
 							<?php endif; ?>
 							<label class="bn-toggle-label" title="<?php echo esc_attr( sprintf( /* translators: %s: required plugin name */ __( 'Requires the %s plugin', 'buddynext' ), $required_plugin ) ); ?>">
 								<input

@@ -60,7 +60,8 @@ class SlugCheckController {
 					'slug'    => array(
 						'required'          => true,
 						'type'              => 'string',
-						'sanitize_callback' => 'sanitize_title',
+						// Not the bare 'sanitize_title': REST passes the request as its second argument, the fallback title.
+						'sanitize_callback' => static fn( $value ): string => sanitize_title( (string) $value ),
 						'validate_callback' => array( $this, 'validate_slug' ),
 					),
 					'context' => array(
@@ -94,7 +95,8 @@ class SlugCheckController {
 	}
 
 	/**
-	 * Return the slug conflict status as { status: 'free' | 'warn' | 'block' }.
+	 * Return { status: 'free' | 'warn' | 'block' | 'invalid', slug }: slug is the form the save stores
+	 * (sanitize_title), so the hint can say "Bad Slug!" is saved as bad-slug; invalid when nothing is left.
 	 *
 	 * Delegates to NavManager::check_slug_status() so both the legacy form save
 	 * path and the live probe share the same conflict-detection logic.
@@ -106,11 +108,12 @@ class SlugCheckController {
 		$slug    = (string) $request->get_param( 'slug' );
 		$context = (string) $request->get_param( 'context' );
 
-		$status = ( new NavManager() )->check_slug_status( $slug, $context );
+		$status = '' === $slug ? 'invalid' : ( new NavManager() )->check_slug_status( $slug, $context );
 
 		return new WP_REST_Response(
 			array(
 				'status' => $status,
+				'slug'   => $slug,
 			),
 			200
 		);

@@ -1040,11 +1040,21 @@ class CronScheduler {
 		//
 		// 1.3.0: token and report cleanup run inside the daily retention job
 		// (LogRetentionService::HOOK), so their own recurring actions are retired here too.
+		// The runs that already failed ("no callbacks are registered") go too: nothing will ever run them, and a
+		// retired hook's failures are not something the owner can act on.
 		foreach ( array( self::JOB_CLEANUP_NOTIFICATIONS, self::JOB_CLEANUP_EMAIL_LOG, self::JOB_CLEANUP_ACTIVITY_LOG, self::JOB_CLEANUP_TOKENS, self::JOB_CLEANUP_REPORTS ) as $bn_retired ) {
-			if ( function_exists( 'as_unschedule_all_actions' ) ) {
-				as_unschedule_all_actions( $bn_retired, array(), self::GROUP );
-			}
+			self::cancel( $bn_retired, array(), self::GROUP );
 			wp_clear_scheduled_hook( $bn_retired );
+			$bn_failed = self::find(
+				array(
+					'hook'     => $bn_retired,
+					'status'   => 'failed',
+					'per_page' => 100,
+				)
+			);
+			foreach ( $bn_failed as $bn_failed_id ) {
+				\ActionScheduler::store()->delete_action( (int) $bn_failed_id );
+			}
 		}
 
 		// 6. The remaining recurring jobs migrate from native WP-Cron to Action

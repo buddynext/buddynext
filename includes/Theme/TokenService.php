@@ -283,6 +283,27 @@ class TokenService {
 	}
 
 	/**
+	 * The height of a host theme's sticky header, as --bn-topbar-h, under the body
+	 * class the theme sets when its header is sticky. BN's sticky rails and panels
+	 * offset by it, so they pin below the header instead of sliding under it. The
+	 * admin bar is not included; BN's own admin-bar rules add it.
+	 *
+	 * Reign publishes --reign-header-height and --reign-topbar-height; BuddyX
+	 * 5.2+ publishes --bx-sticky-header-height (0 when the header is not sticky;
+	 * older BuddyX leaves it unset, so the rails keep their old offset). Another
+	 * theme sets --bn-topbar-h through buddynext_theme_token_map.
+	 *
+	 * @return array<string, array{0:string, 1:string}> template => [ body selector, value ].
+	 */
+	private function sticky_header_offsets(): array {
+		return array(
+			'reign-theme' => array( 'body.reign-sticky-header', 'calc(var(--reign-header-height, 0px) + var(--reign-topbar-height, 0px))' ),
+			'buddyx'      => array( 'body.sticky-header', 'var(--bx-sticky-header-height, 0px)' ),
+			'buddyx-pro'  => array( 'body.sticky-header', 'var(--bx-sticky-header-height, 0px)' ),
+		);
+	}
+
+	/**
 	 * Reign token map — BuddyNext base token => Reign CSS var, with a literal
 	 * fallback so an unconfigured value never breaks the cascade.
 	 *
@@ -339,6 +360,10 @@ class TokenService {
 	 * BuddyX / BuddyX Pro token map — BuddyNext base token => BuddyX CSS var, with
 	 * a literal fallback so an unconfigured value never breaks the cascade.
 	 *
+	 * Covers colour, surfaces, borders, text, fonts and the button radius
+	 * (BuddyX's Customizer "Button Border Radius", published as
+	 * --button-border-radius), so every .bn-btn takes the theme's button shape.
+	 *
 	 * @return array<string,string>
 	 */
 	private function buddyx_map(): array {
@@ -375,6 +400,8 @@ class TokenService {
 			// subtitles are written in this, and at 70% they sat at about 3.6:1 on
 			// BuddyX's page and 3.9:1 on its cards. 82% clears 4.5:1 on both.
 			'--bn-ink-3'      => 'color-mix(in oklab, var(--bn-ink-2) 82%, var(--bn-surface))',
+			// Button shape - the theme's button radius; BuddyNext's own when unset.
+			'--bn-btn-r'      => 'var(--button-border-radius, var(--bn-r-md))',
 		);
 
 		// BuddyX stores typography per element in the customizer: `typography_option`
@@ -518,6 +545,11 @@ class TokenService {
 				$template,
 				$declarations
 			);
+		}
+
+		$sticky = $this->sticky_header_offsets()[ $template ] ?? null;
+		if ( null !== $sticky ) {
+			$css .= sprintf( "\n\n/* Host-theme sticky header — %s */\n%s {\n\t--bn-topbar-h: %s;\n}", $template, $sticky[0], $sticky[1] );
 		}
 
 		return $css;

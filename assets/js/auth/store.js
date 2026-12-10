@@ -1,5 +1,5 @@
 /* BuddyNext — Auth Interactivity API store (login/register tabs + password strength). */
-import { store, getContext, getElement } from '@wordpress/interactivity';
+import { store, getContext, getElement, withSyncEvent } from '@wordpress/interactivity';
 
 /* -- i18n -------------------------------------------------------------- */
 /* Translated strings are injected server-side into the Interactivity state
@@ -43,7 +43,7 @@ const authStore = store( 'buddynext/auth', {
 		},
 	},
 	actions: {
-		setTab( event ) {
+		setTab: withSyncEvent( function ( event ) {
 			const ctx = getContext();
 			const el  = getElement();
 			const tab = ( el && el.attributes && el.attributes['data-tab'] )
@@ -73,7 +73,7 @@ const authStore = store( 'buddynext/auth', {
 			if ( event && typeof event.preventDefault === 'function' ) {
 				event.preventDefault();
 			}
-		},
+		} ),
 		checkPasswordStrength( event ) {
 			const ctx  = getContext();
 			const pass = ( event && event.target && event.target.value ) || '';

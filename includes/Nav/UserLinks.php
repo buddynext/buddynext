@@ -320,7 +320,8 @@ final class UserLinks {
 			case '#bn-edit-profile':
 				return $user_id > 0 ? PageRouter::edit_profile_url( $user_id ) : '';
 			case '#bn-connections':
-				return $user_id > 0 ? PageRouter::connections_url( $user_id ) : '';
+				// '' drops the item: a profile tab the owner hid is not linked.
+				return $user_id > 0 && ! ( new \BuddyNext\Nav\NavOverrides() )->is_hidden( 'connections', 'profile' ) ? PageRouter::connections_url( $user_id ) : '';
 			case '#bn-messages':
 				return PageRouter::messages_url();
 			case '#bn-notifications':

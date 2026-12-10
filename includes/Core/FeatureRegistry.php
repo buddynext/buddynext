@@ -303,7 +303,7 @@ class FeatureRegistry {
 		// Stored option.
 		$state = get_option( self::OPTION_KEY, array() );
 		if ( is_array( $state ) && array_key_exists( $slug, $state ) ) {
-			$default = (bool) $state[ $slug ];
+			$default = filter_var( $state[ $slug ], FILTER_VALIDATE_BOOLEAN ); // A stored "false", "0" or "off" is off.
 		}
 
 		/**
@@ -378,7 +378,7 @@ class FeatureRegistry {
 				continue; // Skip mandatory — cannot be persisted off.
 			}
 			if ( array_key_exists( $slug, $state ) ) {
-				$cleaned[ $slug ] = (bool) $state[ $slug ];
+				$cleaned[ $slug ] = filter_var( $state[ $slug ], FILTER_VALIDATE_BOOLEAN );
 			}
 		}
 		return $cleaned;

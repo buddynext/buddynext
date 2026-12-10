@@ -16,6 +16,13 @@ use BuddyNext\Admin\EmailLog;
  */
 class EmailLogBannerTest extends \WP_UnitTestCase {
 
+	public function set_up(): void {
+		parent::set_up();
+		global $wpdb;
+		// Rows another test committed would decide MAX(sent_at); start from an empty log.
+		$wpdb->query( "DELETE FROM {$wpdb->prefix}bn_email_log" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+	}
+
 	/**
 	 * Insert a log row.
 	 *

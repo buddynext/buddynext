@@ -47,6 +47,7 @@
 			input:    overlay.querySelector( '[data-bn-lb-comment-input]' ),
 			save:     overlay.querySelector( '[data-bn-lb-save]' ),
 			edit:     overlay.querySelector( '[data-bn-lb-edit]' ),
+			usePhoto: overlay.querySelectorAll( '[data-bn-lb-use-photo]' ),
 			del:      overlay.querySelector( '[data-bn-lb-delete]' ),
 			unlink:   overlay.querySelector( '[data-bn-lb-unlink]' ),
 			more:     overlay.querySelector( '[data-bn-lb-more]' ),
@@ -82,6 +83,7 @@
 		}
 		if ( panel.block ) { panel.block.addEventListener( 'click', blockAuthor ); }
 		if ( panel.edit ) { panel.edit.addEventListener( 'click', openEditPanel ); }
+		Array.prototype.forEach.call( panel.usePhoto, function ( btn ) { btn.addEventListener( 'click', usePhoto ); } );
 		if ( panel.del ) { panel.del.addEventListener( 'click', deleteCurrent ); }
 		// Choosing any item closes the menu first (capture phase) and parks focus on
 		// the ⋯ trigger, so a dialog the item opens records a visible opener to
@@ -406,6 +408,19 @@
 		panel.menu.hidden = false;
 		panel.more.setAttribute( 'aria-expanded', 'true' );
 	}
+	// Hands the photo to media/use-photo.js, which crops or frames it and saves it through
+	// the profile upload. The viewer closes first so the crop window is the only dialog.
+	function usePhoto( event ) {
+		var item = gallery[ index ];
+		if ( ! item || ! item.src ) { return; }
+		var kind = event.currentTarget.getAttribute( 'data-bn-lb-use-photo' );
+		closeMenu();
+		close();
+		document.dispatchEvent( new CustomEvent( 'bn:use-photo', {
+			detail: { kind: kind, src: item.src, nonce: cfg.nonce || '', strings: cfg.i18n || {} },
+		} ) );
+	}
+
 	function closeMenu() {
 		if ( ! panel.menu || ! panel.more ) { return; }
 		panel.menu.hidden = true;
@@ -548,6 +563,10 @@
 		var canBlock  = LOGGED_IN && ! mine && currentAuthorId > 0;
 
 		if ( panel.report ) { panel.report.hidden = ! canReport; }
+		// Only the uploader's own photos: can_edit is not enough, a moderator may edit anyone's.
+		var item     = gallery[ index ] || {};
+		var ownPhoto = LOGGED_IN && currentAuthorId > 0 && currentAuthorId === ( parseInt( cfg.userId, 10 ) || 0 ) && 'image' === item.type && ! item.dm && !! item.src;
+		Array.prototype.forEach.call( panel.usePhoto, function ( btn ) { btn.hidden = ! ownPhoto; } );
 		if ( panel.block ) { panel.block.hidden = ! canBlock; }
 
 		// Moderator unlink: hidden until a BN check says this media is on a space
@@ -1285,12 +1304,16 @@
 			lockHint.textContent = I18N.privacyLocked || 'The site owner sets who can see media.';
 			host.appendChild( lockHint );
 		}
-		host.appendChild( field( __( 'Allow downloads' ), dl ) );
-		// Say what the switch can and cannot do, so an owner does not rely on it as protection.
-		var dlHint = document.createElement( 'p' );
-		dlHint.className = 'bn-lightbox__field-hint';
-		dlHint.textContent = __( 'Off removes the Download button and the player\'s download option. It cannot stop someone who can play or view it from saving or recording it.' );
-		host.appendChild( dlHint );
+		// With the site's downloads off no item can allow them, so the box would do nothing: leave it out.
+		var offerDownload = !! cfg.downloadsOn; // wp_localize_script sends '1' or ''.
+		if ( offerDownload ) {
+			host.appendChild( field( __( 'Allow downloads' ), dl ) );
+			// Say what the switch can and cannot do, so an owner does not rely on it as protection.
+			var dlHint = document.createElement( 'p' );
+			dlHint.className = 'bn-lightbox__field-hint';
+			dlHint.textContent = __( 'Off removes the Download button and the player\'s download option. It cannot stop someone who can play or view it from saving or recording it.' );
+			host.appendChild( dlHint );
+		}
 
 		var actions = document.createElement( 'div' );
 		actions.className = 'bn-lightbox__panel-actions';
@@ -1298,8 +1321,10 @@
 			var changes = {
 				title: title.value,
 				description: desc.value,
-				allow_download: dl.checked,
 			};
+			if ( offerDownload ) {
+				changes.allow_download = dl.checked;
+			}
 			// Only a level the member actually chose is sent, so an item whose current level is not in
 			// the list is never changed by pressing Save on something else.
 			if ( privacyTouched && privacy.options.length > 0 ) {

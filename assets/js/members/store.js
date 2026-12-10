@@ -13,7 +13,7 @@
  * back the optimistic UI plus shows a danger toast on REST 4xx/5xx.
  */
 
-import { store, getContext, getElement } from '@wordpress/interactivity';
+import { store, getContext, getElement, withSyncEvent } from '@wordpress/interactivity';
 import { bnToast, bnBlockConfirm, bnConfirmDisconnect, bnMarkReported, bnReportDialog, bnResolveConnectNote } from '@buddynext/shell-dialog';
 import { restFetch, toastRestError } from '@buddynext/rest-client';
 import { onNavReady, bnPageUrl } from '@buddynext/nav-init';
@@ -107,12 +107,12 @@ function syncUrl( ctx ) {
 		} else {
 			url.searchParams.delete( 'relation' );
 		}
-		const sortToOrderby = { newest: 'registered', alphabetical: 'display_name', most_active: 'post_count', online: 'online' };
-		const orderby = sortToOrderby[ ctx.sort ] || 'registered';
-		if ( orderby === 'registered' ) {
-			url.searchParams.delete( 'orderby' );
+		// One word for the sort, the REST one; the server still reads an old ?orderby= link.
+		url.searchParams.delete( 'orderby' );
+		if ( ! ctx.sort || ctx.sort === ctx.defaultSort ) {
+			url.searchParams.delete( 'sort' );
 		} else {
-			url.searchParams.set( 'orderby', orderby );
+			url.searchParams.set( 'sort', ctx.sort );
 		}
 		if ( ctx.memberType ) {
 			url.searchParams.set( 'type', ctx.memberType );
@@ -938,7 +938,7 @@ const membersStore = store( 'buddynext/members', {
 
 		selectSort( event ) {
 			const ctx = getContext();
-			ctx.sort = event && event.target ? event.target.value : 'newest';
+			ctx.sort = event && event.target ? event.target.value : ctx.defaultSort;
 			syncUrl( ctx );
 			refresh( ctx );
 		},
@@ -1004,12 +1004,12 @@ const membersStore = store( 'buddynext/members', {
 		resetFilters() {
 			const ctx = getContext();
 			ctx.search     = '';
-			ctx.sort       = 'newest';
+			ctx.sort       = ctx.defaultSort;
 			ctx.relation   = 'all';
 			ctx.memberType = '';
 			ctx.onlineOnly = false;
 			document.querySelectorAll( '.bn-md-strip__search-input' ).forEach( ( inp ) => { inp.value = ''; } );
-			document.querySelectorAll( '.bn-md-strip__sort' ).forEach( ( sel ) => { sel.value = 'newest'; } );
+			document.querySelectorAll( '.bn-md-strip__sort' ).forEach( ( sel ) => { sel.value = ctx.defaultSort; } );
 			document.querySelectorAll( '.bn-md-strip__type' ).forEach( ( sel ) => { sel.value = ''; } );
 			// Reset must un-light the type chips too, or the row keeps showing a
 			// filter that is no longer applied - the control and the results would
@@ -1212,13 +1212,13 @@ const membersStore = store( 'buddynext/members', {
 			}
 		},
 
-		toggleCardMenu( event ) {
+		toggleCardMenu: withSyncEvent( function ( event ) {
 			if ( event && typeof event.stopPropagation === 'function' ) {
 				event.stopPropagation();
 			}
 			const ctx = getContext();
 			ctx.menuOpen = ! ctx.menuOpen;
-		},
+		} ),
 
 		/**
 		 * Close THIS (server-rendered, hydrated) card's kebab menu when a click

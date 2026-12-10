@@ -2416,7 +2416,8 @@ class ProfileFieldsManager {
 						<?php endif; ?>
 						<div class="bn-pf-af-actions">
 							<button type="submit" class="bn-btn" data-variant="primary"><?php esc_html_e( 'Save changes', 'buddynext' ); ?></button>
-							<button type="button" class="bn-btn" data-variant="secondary" data-bn-pf-toggle="<?php echo esc_attr( $panel_id ); ?>"><?php esc_html_e( 'Cancel', 'buddynext' ); ?></button>
+							<?php // A link, like Add field: with no script it clears the #target that opened the panel. ?>
+							<a href="#" class="bn-btn" data-variant="secondary" data-bn-pf-toggle="<?php echo esc_attr( $panel_id ); ?>"><?php esc_html_e( 'Cancel', 'buddynext' ); ?></a>
 						</div>
 					</form>
 				</div><!-- .bn-pf-af-panel -->

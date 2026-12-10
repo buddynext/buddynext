@@ -381,16 +381,7 @@ $bn_pf_action = (string) get_query_var( 'bn_profile_action', '' );
 // Connections/…, Portfolio's Jobs/Listings/…), and the metric panels reached via
 // the hero pills. Sub-tab slugs MUST be here or a clean /members/x/jobs/ URL
 // would silently fall back to Posts.
-$bn_pf_tab_slugs = array();
-foreach ( $bn_pf_primary as $bn_pf_item ) {
-	$bn_pf_tab_slugs[] = $bn_pf_item->id;
-	foreach ( $bn_pf_item->children as $bn_pf_child ) {
-		$bn_pf_tab_slugs[] = $bn_pf_child->id;
-	}
-}
-foreach ( $bn_pf_metrics as $bn_pf_metric ) {
-	$bn_pf_tab_slugs[] = $bn_pf_metric->id;
-}
+$bn_pf_tab_slugs = $bn_nav->routable_ids();
 
 $bn_pf_active_tab = in_array( $bn_pf_action, $bn_pf_tab_slugs, true ) ? $bn_pf_action : 'posts';
 

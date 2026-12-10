@@ -74,6 +74,7 @@ class SinglePostMeta {
 		HeadMeta::emit(
 			array(
 				'url'         => PageRouter::post_url( $post_id ),
+				'item'        => true,
 				'title'       => self::build_document_title( $post ),
 				'description' => self::build_description( $post ),
 				// The member's own words are plain text, so HeadMeta keeps what sits between "<" and ">".

@@ -107,10 +107,12 @@ $bn_core_reset_url = $bn_key_valid
 								name="password"
 								autocomplete="new-password"
 								placeholder="<?php esc_attr_e( 'Choose a strong password', 'buddynext' ); ?>"
+								aria-describedby="bn-reset-password-error"
 								required
+								data-wp-bind--aria-invalid="state.passwordInvalid"
 								data-wp-bind--disabled="state.submitting"
 								data-wp-on--input="actions.setPassword" />
-							<span class="bn-auth-field__msg"
+							<span class="bn-auth-field__msg" id="bn-reset-password-error"
 								data-wp-bind--hidden="!state.passwordError"
 								data-wp-text="state.passwordError"></span>
 						</div>

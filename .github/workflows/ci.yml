@@ -232,12 +232,15 @@ jobs:
         run: |
           nohup wp server --host=127.0.0.1 --port=8889 --path="$WP_DIR" >/tmp/wp-server.log 2>&1 &
           npx --yes wait-on "$BN_BASE_URL" -t 60000 || { echo '--- wp-server.log ---'; cat /tmp/wp-server.log; exit 1; }
-      - name: Install Playwright (chromium)
-        run: npx playwright install --with-deps chromium
+      # The mobile project is devices['iPhone 14'], which runs on WebKit.
+      - name: Install Playwright (chromium, webkit)
+        run: npx playwright install --with-deps chromium webkit
       # BLOCKING: the block/shortcode journeys are verified green on a Free+seeded
       # harness, so a regression here fails the build. This is the mandatory gate.
+      # The two shell guards set their own accent / header height on the page, so
+      # they hold on the CI theme as on Reign or BuddyX.
       - name: Browser journeys — blocks & shortcodes (blocking)
-        run: npx playwright test tests/e2e/blocks --project=desktop --reporter=list
+        run: npx playwright test tests/e2e/blocks tests/e2e/shell/dark-primary-accent.spec.ts tests/e2e/shell/sticky-offset.spec.ts tests/e2e/shell/button-radius.spec.ts tests/e2e/directory/sort-parity.spec.ts --project=desktop --reporter=list && npx playwright test tests/e2e/shell/floating-surface-opaque.spec.ts tests/e2e/shell/button-radius.spec.ts --project=mobile --reporter=list
         env:
           BN_WP_PATH: ${{ runner.temp }}/wp
           BN_TEST_USER: admin

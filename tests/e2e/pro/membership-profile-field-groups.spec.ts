@@ -43,13 +43,14 @@ test.describe('pro / gate profile field groups behind a plan', () => {
 
     test.beforeAll(async () => {
         // A real, non-system, lockable group - whichever this site actually has,
-        // rather than a name that may not exist on every install.
+        // rather than a name that may not exist on every install. It must hold an
+        // active field: an empty group draws nothing on Edit Profile, locked or not.
         groupKey = (
             await wp([
                 'eval',
                 `if ( ! class_exists( '\\BuddyNext\\Profile\\ProfileService' ) ) { echo ''; }` +
-                    ` else { foreach ( ( new \\BuddyNext\\Profile\\ProfileService() )->get_groups() as $g ) {` +
-                    `   if ( empty( $g['is_system'] ) && '' !== (string) ( $g['group_key'] ?? '' ) ) { echo $g['group_key']; break; }` +
+                    ` else { foreach ( ( new \\BuddyNext\\Profile\\ProfileService() )->get_fields() as $g ) {` +
+                    `   if ( empty( $g['is_system'] ) && '' !== (string) ( $g['group_key'] ?? '' ) && ! empty( $g['fields'] ) ) { echo $g['group_key']; break; }` +
                     ` } }`,
             ])
         ).trim();

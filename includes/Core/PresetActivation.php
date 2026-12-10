@@ -112,6 +112,8 @@ class PresetActivation {
 			}
 		);
 		add_action( 'admin_notices', array( self::class, 'maybe_render_notice' ) );
+		// On the Plugins screen the notice sits in BuddyNext's own row, not above every plugin.
+		add_action( 'after_plugin_row_' . BUDDYNEXT_BASENAME, array( self::class, 'render_plugin_row_notice' ), 10, 0 );
 		add_action( 'admin_post_' . self::RETRY_ACTION, array( self::class, 'handle_retry' ) );
 	}
 
@@ -278,10 +280,15 @@ class PresetActivation {
 	 * cron) is visible and recoverable instead of leaving the licence screen
 	 * unexplained.
 	 *
+	 * @param bool $in_row Print as a row of the Plugins table (render_plugin_row_notice()).
 	 * @return void
 	 */
-	public static function maybe_render_notice(): void {
-		if ( ! current_user_can( 'manage_options' ) || ! \BuddyNext\Admin\AdminHub::is_notice_screen() ) {
+	public static function maybe_render_notice( bool $in_row = false ): void {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
+		$on_plugins = 'plugins.php' === (string) ( $GLOBALS['hook_suffix'] ?? '' );
+		if ( ! $in_row && ( $on_plugins || ! \BuddyNext\Admin\AdminHub::is_notice_screen() ) ) {
 			return;
 		}
 
@@ -294,10 +301,7 @@ class PresetActivation {
 		// Report a successful retry so the owner is not left guessing whether their
 		// click worked (card 10264291915 RFT round 4).
 		if ( 'ok' === $retry_result ) {
-			printf(
-				'<div class="notice notice-success is-dismissible"><p>%s</p></div>',
-				esc_html__( 'BuddyNext is now authorised to download plugin updates.', 'buddynext' )
-			);
+			self::print_notice( 'success', esc_html__( 'BuddyNext is now authorised to download plugin updates.', 'buddynext' ), $in_row );
 			return;
 		}
 
@@ -343,11 +347,53 @@ class PresetActivation {
 				$when
 			);
 
+		self::print_notice(
+			'warning',
+			sprintf(
+				// One paragraph in the row: WordPress puts its update icon before each paragraph there.
+				$in_row ? '%1$s <a href="%3$s">%4$s</a>' : '%1$s</p><p><a class="%2$s" href="%3$s">%4$s</a>',
+				esc_html( $message ),
+				'button button-primary',
+				esc_url( $retry_url ),
+				esc_html__( 'Retry activation now', 'buddynext' )
+			),
+			$in_row
+		);
+	}
+
+	/**
+	 * The notice inside BuddyNext's row on the Plugins screen (after_plugin_row_{basename}).
+	 *
+	 * @return void
+	 */
+	public static function render_plugin_row_notice(): void {
+		self::maybe_render_notice( true );
+	}
+
+	/**
+	 * Print one notice: a top banner, or a full-width row under BuddyNext in the Plugins table.
+	 *
+	 * @param string $type   notice-{$type}: success or warning.
+	 * @param string $html   Escaped paragraph content.
+	 * @param bool   $in_row Row form.
+	 * @return void
+	 */
+	private static function print_notice( string $type, string $html, bool $in_row ): void {
+		if ( $in_row ) {
+			$columns = isset( $GLOBALS['wp_list_table'] ) && $GLOBALS['wp_list_table'] instanceof \WP_List_Table ? $GLOBALS['wp_list_table']->get_column_count() : 4;
+			printf(
+				'<tr class="plugin-update-tr active"><td colspan="%1$d" class="plugin-update colspanchange"><div class="update-message notice inline notice-%2$s notice-alt"><p>%3$s</p></div></td></tr>',
+				(int) $columns,
+				esc_attr( $type ),
+				$html // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from escaped parts by the caller.
+			);
+			return;
+		}
 		printf(
-			'<div class="notice notice-warning"><p>%1$s</p><p><a class="button button-primary" href="%2$s">%3$s</a></p></div>',
-			esc_html( $message ),
-			esc_url( $retry_url ),
-			esc_html__( 'Retry activation now', 'buddynext' )
+			'<div class="notice notice-%1$s%2$s"><p>%3$s</p></div>',
+			esc_attr( $type ),
+			'success' === $type ? ' is-dismissible' : '',
+			$html // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from escaped parts by the caller.
 		);
 	}
 

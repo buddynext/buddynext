@@ -4,7 +4,7 @@
  * POST /buddynext/v1/spaces/{id}/fields. The panel renders developer-registered
  * (non-core) space fields via FieldType::render_input(); this store collects the
  * inputs, posts them, and surfaces the server's per-field 422 errors inline. */
-import { store, getContext } from '@wordpress/interactivity';
+import { store, getContext, withSyncEvent } from '@wordpress/interactivity';
 import { bnToast } from '@buddynext/shell-dialog';
 import { restFetch, toastRestError } from '@buddynext/rest-client';
 
@@ -56,7 +56,7 @@ function clearErrors( root ) {
 
 const spaceFieldsStore = store( 'buddynext/space-fields', {
 	actions: {
-		* saveFields( event ) {
+		saveFields: withSyncEvent( function* ( event ) {
 			// Bound to the form's submit so Enter and the button both reach here.
 			if ( event && typeof event.preventDefault === 'function' ) { event.preventDefault(); }
 			const ctx = getContext();
@@ -89,7 +89,7 @@ const spaceFieldsStore = store( 'buddynext/space-fields', {
 			} finally {
 				if ( btn ) { btn.disabled = false; }
 			}
-		},
+		} ),
 	},
 } );
 

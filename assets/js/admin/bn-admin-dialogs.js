@@ -360,7 +360,9 @@
 		// BN-namespaced outcomes.
 		'bn_done', 'bn_error', 'bn_msg', 'bn_notice', 'bn_appearance',
 		'bn_tools', 'bn_roles', 'bn_recommended', 'bn_pf_notice',
-		'bn_isolation', 'bn_intctl', 'bn_skipped', 'bn_sent'
+		'bn_isolation', 'bn_intctl', 'bn_skipped', 'bn_sent',
+		'bn_conflict_hub', 'bn_conflict_kind', 'bn_conflict_other',
+		'bn_conflict_page', 'bn_conflict_slug'
 	];
 
 	/**

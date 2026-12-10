@@ -283,9 +283,9 @@ html:has( .bn-app__main, .bn-app--auth ) { scrollbar-gutter: stable; }
 	--bn-dur-slow: 400ms;
 
 	/* Layout */
-	/* --bn-topbar-h is 0 because the BN-owned topbar was removed; the active
-	 * theme's get_header() is now the only top navigation. The token remains
-	 * so existing calc() expressions in feature stylesheets keep working. */
+	/* --bn-topbar-h: the height of the host theme's STICKY header, so BN's sticky
+	 * rails and panels pin below it. 0 here; TokenService sets it for Reign and
+	 * BuddyX under their sticky-header body class (admin bar not included). */
 	--bn-topbar-h:     0px;
 	--bn-railw:        260px;
 	--bn-content-max:  720px;
@@ -650,6 +650,13 @@ html[data-bn-font-scale="120"] { --bn-text-scale: 1.2; }
 		   a blue button on a red-accent site. */
 		--bn-accent-fg: var(--bn-accent-fg-auto);
 		--bn-accent-solid: var(--bn-accent-solid-auto);
+		/* The label for --bn-accent-solid-auto in every mode: dark mode redefines
+		   --bn-accent-fg-auto for its light text accent, the filled primary button
+		   still needs the 0.45 switch its fill was built with. */
+		--bn-accent-solid-fg-auto: color(from var(--bn-accent) srgb-linear
+			clamp(0, sign(0.45 - (0.2126 * r + 0.7152 * g + 0.0722 * b)), 1)
+			clamp(0, sign(0.45 - (0.2126 * r + 0.7152 * g + 0.0722 * b)), 1)
+			clamp(0, sign(0.45 - (0.2126 * r + 0.7152 * g + 0.0722 * b)), 1));
 
 		/* Auth panel and default profile cover. The brand scaled in linear sRGB to
 		   a luminance of at most 0.15 (white text then reads at 5.25:1, even on
@@ -1302,33 +1309,6 @@ button.bn-toast__action:hover {
 	flex-wrap: wrap;
 }
 
-.bn-btn-message {
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	min-inline-size: 36px;
-	min-block-size: 36px;
-	padding-inline: var(--bn-s3);
-	border: 1px solid var(--bn-line-control);
-	border-radius: var(--bn-r-md);
-	background: var(--bn-surface);
-	color: var(--bn-ink-2);
-	text-decoration: none;
-	transition: border-color var(--bn-dur) var(--bn-ease), color var(--bn-dur) var(--bn-ease);
-}
-
-.bn-btn-message:hover,
-.bn-btn-message:focus-visible {
-	border-color: var(--bn-accent);
-	color: var(--bn-accent-text);
-}
-
-.bn-btn-message:focus-visible {
-	outline: 2px solid transparent;
-	outline-offset: 2px;
-	box-shadow: var(--bn-ring);
-}
-
 .bn-pagination {
 	display: flex;
 	justify-content: center;
@@ -1534,6 +1514,13 @@ button.bn-toast__action:hover {
 .bn-mobile-nav-spacer {
 	display: none;
 }
+/* MediaVerse's floating chat sits on the phone bar: the variable is the bar's height
+   (safe area included), and MediaVerse adds its own gap above it. */
+@media (max-width: 768px) {
+	body:has(.bn-mobile-nav) {
+		--mvs-chat-offset-bottom: var(--bn-mobile-nav-h, calc(60px + env(safe-area-inset-bottom, 0px)));
+	}
+}
 @media (max-width: 768px) {
 	.bn-mobile-nav-spacer {
 		display: block;
@@ -1545,8 +1532,9 @@ button.bn-toast__action:hover {
 		bottom: 0;
 		inset-inline: 0;
 		z-index: 9500;
-		background: var(--bg);
-		border-top: 1px solid var(--border);
+		/* Surface, not the page wash: a host theme may paint the page translucent (Reign), and content scrolls under this bar. */
+		background: var(--bn-surface);
+		border-top: 1px solid var(--bn-line);
 		padding: var(--bn-s1) 0 calc(var(--bn-s1) + env(safe-area-inset-bottom, 0px));
 		box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.06);
 	}
@@ -3143,7 +3131,7 @@ html[data-bn-font-scale="120"] { font-size: 120%; }
 	   ladder never got a say. Touch raises it again to 44px at the bottom of
 	   this file. */
 	min-height: 40px;
-	border-radius: var(--bn-r-md);
+	border-radius: var(--bn-btn-r);
 	font-family: var(--bn-font-ui);
 	font-size: var(--bn-text-sm);
 	font-weight: var(--bn-fw-medium-semibold);
@@ -3171,7 +3159,6 @@ html[data-bn-font-scale="120"] { font-size: 120%; }
 	--bn-btn-py: var(--bn-s1);
 	--bn-btn-px: var(--bn-s3);
 	font-size: var(--bn-text-xs);
-	border-radius: var(--bn-r-sm);
 }
 .bn-btn[data-size="lg"] {
 	height: 44px;
@@ -3187,17 +3174,28 @@ html[data-bn-font-scale="120"] { font-size: 120%; }
 .bn-btn[data-variant="primary"]:hover { background: color-mix(in oklab, var(--bn-accent-solid) 82%, black); }
 
 /* Dark mode: the light accent used for text and rings is too pale as a button fill (it reads as disabled). The primary
-   button gets a deeper fill with a white label (white on L55 is 4.5:1 or better), the same family as the light theme. */
+   button takes the light theme's fill, built from the accent in use (a host theme's red stays red): deepened to a
+   white-label luminance, or a light accent (yellow) kept with a dark label. The oklch values are the fallback for
+   browsers without relative colour. OS dark under data-bn-theme="auto" gets the same rule. */
 [data-bn-theme="dark"] .bn-btn[data-variant="primary"],
 [data-theme="dark"] .bn-btn[data-variant="primary"],
 [data-bx-mode="dark"] .bn-btn[data-variant="primary"] {
-	background: oklch(52% var(--bn-chroma, 0.15) var(--bn-hue));
-	color: oklch(99% 0 0);
+	background: var(--bn-accent-solid-auto, oklch(52% var(--bn-chroma, 0.15) var(--bn-hue)));
+	color: var(--bn-accent-solid-fg-auto, oklch(99% 0 0));
 }
 [data-bn-theme="dark"] .bn-btn[data-variant="primary"]:hover,
 [data-theme="dark"] .bn-btn[data-variant="primary"]:hover,
 [data-bx-mode="dark"] .bn-btn[data-variant="primary"]:hover {
-	background: oklch(58% var(--bn-chroma, 0.15) var(--bn-hue));
+	background: color-mix(in oklab, var(--bn-accent-solid-auto, oklch(52% var(--bn-chroma, 0.15) var(--bn-hue))) 85%, white);
+}
+@media (prefers-color-scheme: dark) {
+	[data-bn-theme="auto"] .bn-btn[data-variant="primary"] {
+		background: var(--bn-accent-solid-auto, oklch(52% var(--bn-chroma, 0.15) var(--bn-hue)));
+		color: var(--bn-accent-solid-fg-auto, oklch(99% 0 0));
+	}
+	[data-bn-theme="auto"] .bn-btn[data-variant="primary"]:hover {
+		background: color-mix(in oklab, var(--bn-accent-solid-auto, oklch(52% var(--bn-chroma, 0.15) var(--bn-hue))) 85%, white);
+	}
 }
 
 .bn-btn[data-variant="secondary"] {
@@ -5410,7 +5408,9 @@ html[data-bn-font-scale="120"] { font-size: 120%; }
  * is still a containing block for the ::after. A control that later needs its
  * own ::after must drop out of these lists rather than fight them.
  * Touch keeps the larger floors set above and in each component's own
- * (pointer: coarse) rule.
+ * (pointer: coarse) rule. Hashtags and mentions inside post text are left out
+ * on purpose: inline links in a sentence are exempt (WCAG 2.5.8), and a grown
+ * hit area there would take taps meant for the lines above and below.
  * ════════════════════════════════════════════════════════════════════════ */
 :where(
 	.bn-rail__toggle,
@@ -5421,7 +5421,8 @@ html[data-bn-font-scale="120"] { font-size: 120%; }
 	.bn-dm-msg__action,
 	.bn-notif-row__dismiss,
 	.bn-follow-btn,
-	.bn-auth-pw__toggle
+	.bn-auth-pw__toggle,
+	a.bn-post-card__avatar-link
 ) {
 	--bn-hit: var(--bn-tap);
 }
@@ -5437,25 +5438,30 @@ html[data-bn-font-scale="120"] { font-size: 120%; }
 	a.bn-pf-task__cta,
 	a.bn-sd-card__name-link,
 	a.bn-auth-link,
-	.bn-dm-compose__chip-x
+	.bn-dm-compose__chip-x,
+	a.bn-post-card__shared-name,
+	a.bn-sbar-row__name,
+	.bn-pf-meta__item a
 ) {
 	--bn-hit: var(--bn-tap-min);
 }
 :where(
 	.bn-rail__toggle, .bn-composer__tool, .bn-post-card__menu, .bn-post-card__action-btn, .bn-md-card__menu,
-	.bn-dm-msg__action, .bn-notif-row__dismiss, .bn-follow-btn, .bn-auth-pw__toggle,
+	.bn-dm-msg__action, .bn-notif-row__dismiss, .bn-follow-btn, .bn-auth-pw__toggle, a.bn-post-card__avatar-link,
 	.bn-post-card__author-name, .bn-post-card__handle, .bn-post-card__time-link, a.bn-post-card__space-link,
 	.bn-post-card__bridge-title, .bn-md-card__name a, .bn-sidebar-see-all, a.bn-nav-metric, a.bn-pf-task__cta,
-	a.bn-sd-card__name-link, a.bn-auth-link, .bn-dm-compose__chip-x
+	a.bn-sd-card__name-link, a.bn-auth-link, .bn-dm-compose__chip-x,
+	a.bn-post-card__shared-name, a.bn-sbar-row__name, .bn-pf-meta__item a
 ) {
 	position: relative;
 }
 :where(
 	.bn-rail__toggle, .bn-composer__tool, .bn-post-card__menu, .bn-post-card__action-btn, .bn-md-card__menu,
-	.bn-dm-msg__action, .bn-notif-row__dismiss, .bn-follow-btn, .bn-auth-pw__toggle,
+	.bn-dm-msg__action, .bn-notif-row__dismiss, .bn-follow-btn, .bn-auth-pw__toggle, a.bn-post-card__avatar-link,
 	.bn-post-card__author-name, .bn-post-card__handle, .bn-post-card__time-link, a.bn-post-card__space-link,
 	.bn-post-card__bridge-title, .bn-md-card__name a, .bn-sidebar-see-all, a.bn-nav-metric, a.bn-pf-task__cta,
-	a.bn-sd-card__name-link, a.bn-auth-link, .bn-dm-compose__chip-x
+	a.bn-sd-card__name-link, a.bn-auth-link, .bn-dm-compose__chip-x,
+	a.bn-post-card__shared-name, a.bn-sbar-row__name, .bn-pf-meta__item a
 )::after {
 	content: "";
 	position: absolute;

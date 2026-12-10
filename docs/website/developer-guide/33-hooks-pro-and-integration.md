@@ -42,7 +42,6 @@ The table lists every hook Pro fires. Names are exact.
 | `buddynext_pro_bulk_action_executed` | action | A moderator runs a Pro bulk moderation operation. | `string $action, int[] $ids, int $actor_id, array $summary` | (none) |
 | `buddynext_pro_loaded` | action | End of Pro's `Plugin::init()` - the Pro equivalent of Free's `buddynext_loaded`, for binding vertical modules. | (none) | (none) |
 | `buddynext_pro_bind_services` | action | During Pro service-container binding, for registering custom service bindings. | `object $container` | (none) |
-| `buddynext_profile_field_render` | filter | A Pro advanced profile field type is rendered. | `string $html, string $type, array $field, mixed $value, int $user_id` | `buddynext-pro` |
 | `buddynext_search_query_args` | filter | Pro injects advanced search filter args before the SQL is built. | `array $args, string $query, int $viewer_id` | `buddynext`, `buddynext-pro` |
 | `buddynextpro_stripe_webhook_skipped` | action | A Stripe subscription event was accepted but not acted on. Fired from `WebhookController::skip()`, so attaching an existing book of subscriptions can be audited rather than guessed at. | `string $reason, string $reference, array $context` - `$reason` is one of `no_matching_user`, `no_tier_slug`, `unknown_tier_slug`, `create_failed`, `subscription_paused`, `unhandled_status`; `$reference` is the Stripe subscription id; `$context` is reason-specific detail. | (none) |
 | `buddynextpro_subscription_renewal_upcoming` | action | A membership is about to auto-renew, one firing per configured offset. | `int $subscription_id, int $user_id, int $tier_id, string $expires_at, int $days_left` | `buddynext-pro` |
@@ -137,8 +136,16 @@ apply_filters( 'buddynext_brand_logo_url', ?string $url )
 Direct messaging runs on MediaVerse; BuddyNext is the UI layer over it. These filters live in MediaVerse and BuddyNext hooks them:
 
 ```php
-// BuddyNext returns true so WPMediaVerse suppresses its own chat panel + nav link.
+// BuddyNext returns true so WPMediaVerse hands it the messages page, notifications and nav link.
 apply_filters( 'mvs_buddynext_active', bool $active )
+
+// BuddyNext returns its Messages URL: the floating chat's "Open inbox" and every
+// MediaVerse link to a member's messages open BuddyNext Messages.
+apply_filters( 'mvs_messages_url', string $url )
+
+// BuddyNext returns false on its own Messages page (the full inbox is open there),
+// which also keeps the chat's files from loading; every other page keeps MediaVerse's answer.
+apply_filters( 'mvs_should_render_chat_panel', bool $should_render, string $visibility )
 
 // BuddyNext injects a bn_blocks check before a message can be sent.
 apply_filters( 'mvs_can_send_message', bool $allowed, int $sender_id, int $recipient_id )
@@ -150,7 +157,7 @@ apply_filters( 'mvs_messaging_transport', object $transport )
 MediaVerse fires these actions, which BuddyNext bridges into community surfaces:
 
 ```php
-do_action( 'mvs_message_sent',     int $message_id, int $conversation_id, int $sender_id, array $recipient_ids )
+do_action( 'mvs_message_sent',     int $message_id, int $conversation_id, int $sender_id, array $recipient_ids, string $message_type ) // 'system' since 2.8.0
 do_action( 'mvs_media_uploaded',   int $media_id, array $file_data, int $user_id, string $media_type )
 do_action( 'mvs_media_deleted',    int $media_id, int $author_id, string $permalink )
 do_action( 'mvs_reaction_added',   int $media_id, int $user_id, string $emoji )
@@ -160,6 +167,22 @@ do_action( 'mvs_mentions_created', int $media_id, array $mentioned_user_ids, str
 ```
 
 Pro's `RealtimeDispatcher` consumes `mvs_message_sent` to push a `message.new` event to the `private-conv-{N}` channel.
+
+Two browser events connect BuddyNext's pages to the floating chat (`assets/js/shell/mediaverse-chat.js`, loaded for signed-in members):
+
+```js
+// MediaVerse -> BuddyNext: the chat's unread count changed. Every Messages badge
+// (header, rail, phone bar) shows detail.unread.
+document.addEventListener( 'mvs:unread-changed', ( e ) => e.detail ) // { unread, requests }
+
+// MediaVerse -> BuddyNext: the profile Message button. The chat panel opens the
+// conversation where it is on the page; elsewhere BuddyNext opens /messages/?to=<id>.
+document.addEventListener( 'mvs:open-conversation', ( e ) => e.detail ) // { userId }
+
+// BuddyNext -> MediaVerse: fired after a conversation is read on BuddyNext Messages,
+// so a chat panel on the page re-counts.
+document.dispatchEvent( new CustomEvent( 'mvs:unread-refresh' ) )
+```
 
 ### Jetonomy
 

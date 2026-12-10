@@ -7,7 +7,7 @@ import { test, expect } from '../_fixtures/auth.fixture';
  *
  * - no notifications request at page load;
  * - hovering the bell starts exactly one request, and the click reuses it;
- * - the panel never changes height between open and filled;
+ * - the panel never grows between open and filled;
  * - a reopen paints the cached rows at once.
  */
 test.describe('shell / panel open pattern', () => {
@@ -31,7 +31,9 @@ test.describe('shell / panel open pattern', () => {
         const first = (await panel.boundingBox())!.height;
         await expect(panel.locator('.bn-notif-panel__list')).toHaveAttribute('aria-busy', 'false');
         const filled = (await panel.boundingBox())!.height;
-        expect(Math.abs(filled - first)).toBeLessThanOrEqual(1);
+        // The loading list holds a full page of rows, so the panel never GROWS when rows arrive
+        // (bn-header.css); with fewer than a page of notifications it shrinks to fit them.
+        expect(filled - first).toBeLessThanOrEqual(1);
         expect(hits).toHaveLength(1);
 
         await page.keyboard.press('Escape');

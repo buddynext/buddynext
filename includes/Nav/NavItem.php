@@ -99,6 +99,8 @@ final class NavItem {
 	 *                                      column or a small, indexed people-count like members /
 	 *                                      followers) AND meaningful to show, so the resolver
 	 *                                      runs it even though per-tab badges are off by default.
+	 * @param bool              $route_only        The route answers but no layer draws the item (a hidden
+	 *                                      tab its owner still needs, set by NavOverrides).
 	 *                                      Use ONLY for counts that stay fast at large-community
 	 *                                      scale — never for per-user content COUNT(*) scans.
 	 */
@@ -124,7 +126,8 @@ final class NavItem {
 		public mixed $count_label = null,
 		public mixed $render = null,
 		public bool $full_load = false,
-		public bool $lightweight_count = false
+		public bool $lightweight_count = false,
+		public bool $route_only = false
 	) {}
 
 	/**
@@ -235,6 +238,7 @@ final class NavItem {
 			render: $render,
 			full_load: ! empty( $a['full_load'] ),
 			lightweight_count: ! empty( $a['lightweight_count'] ),
+			route_only: ! empty( $a['route_only'] ),
 		);
 	}
 

@@ -2103,6 +2103,13 @@ class SpaceMemberService {
 		 */
 		$rows = apply_filters( 'buddynext_membership_rows', $rows, $user_id, $limit );
 
+		// A category hidden from the directory hides its spaces from every spaces list, this one
+		// included, as /spaces/mine/ does. Read per call, so a toggle is never served stale.
+		$hidden = array_flip( ( new SpaceCategoryService() )->get_hidden_ids() );
+		if ( array() !== $hidden ) {
+			$rows = array_values( array_filter( $rows, static fn( $row ): bool => ! isset( $hidden[ (int) ( $row->category_id ?? 0 ) ] ) ) );
+		}
+
 		// Space privacy wins: another viewer never learns a secret space exists
 		// unless they are in it too (a logged-out visitor saw them all).
 		if ( null !== $viewer_id && $viewer_id !== $user_id && ! user_can( $viewer_id, 'manage_options' ) ) {
@@ -2161,7 +2168,10 @@ class SpaceMemberService {
 			return 0;
 		}
 
-		$cache_key = 'membership_count_v' . CacheService::last_changed( self::CACHE_GROUP, "membership:{$user_id}" ) . "_{$user_id}";
+		// Spaces in a category hidden from the directory are not counted, as membership_rows()
+		// drops them; the hidden set is in the key, so a toggle is never served stale.
+		$hidden    = ( new SpaceCategoryService() )->get_hidden_ids();
+		$cache_key = 'membership_count_v' . CacheService::last_changed( self::CACHE_GROUP, "membership:{$user_id}" ) . "_{$user_id}_" . md5( implode( ',', $hidden ) );
 		$cached    = wp_cache_get( $cache_key, self::CACHE_GROUP );
 
 		if ( false !== $cached ) {
@@ -2169,14 +2179,17 @@ class SpaceMemberService {
 		} else {
 			global $wpdb;
 
-			// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			$hidden_sql = array() === $hidden ? '' : ' AND ( s.category_id IS NULL OR s.category_id NOT IN (' . implode( ',', array_map( 'absint', $hidden ) ) . ') )';
+			// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- the hidden ids are absint-cast.
 			$count = (int) $wpdb->get_var(
 				$wpdb->prepare(
-					"SELECT COUNT(*) FROM {$wpdb->prefix}bn_space_members WHERE user_id = %d AND status = 'active'",
+					"SELECT COUNT(*) FROM {$wpdb->prefix}bn_space_members sm
+					 INNER JOIN {$wpdb->prefix}bn_spaces s ON s.id = sm.space_id
+					 WHERE sm.user_id = %d AND sm.status = 'active'{$hidden_sql}",
 					$user_id
 				)
 			);
-			// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 
 			wp_cache_set( $cache_key, $count, self::CACHE_GROUP, self::CACHE_TTL );
 		}

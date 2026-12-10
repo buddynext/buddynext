@@ -16,7 +16,7 @@
  * a deny-list, not an allow-list, so new routes are fast by default.
  */
 
-import { store } from '@wordpress/interactivity';
+import { store, withSyncEvent } from '@wordpress/interactivity';
 
 /**
  * Decide whether a same-origin in-app link must full-load. Driven entirely by
@@ -113,7 +113,7 @@ function syncActiveNav() {
 
 store( 'buddynext', {
 	actions: {
-		*navigate( event ) {
+		navigate: withSyncEvent( function* ( event ) {
 			// Rollout switch: client-nav stays off until each surface is made
 			// nav-aware (Phase 3) and verified (Phase 5). While off, every click
 			// falls through to a normal full-page navigation.
@@ -177,6 +177,6 @@ store( 'buddynext', {
 				// Never strand the user — fall back to a classic navigation.
 				window.location.href = href;
 			}
-		},
+		} ),
 	},
 } );

@@ -27,6 +27,7 @@ Members see your word everywhere they read it and in every address, and links th
 ## Good to know
 
 - Redirects only apply to addresses nothing else answers. If you later publish a page at an old address, that page wins.
+- Choosing one of your own pages for a hub moves the hub's address onto it, and the page it replaces becomes a draft. If another hub, or a published, private, scheduled or pending page, already uses the slug, nothing is saved and the notice names what holds it.
 - A page cache or CDN can keep serving the old "not found" answer for a while after you rename. Clear it once after saving.
 - Old addresses are remembered on the hub's WordPress page. If you set the hub to no page at all, renaming it cannot redirect the old address.
 

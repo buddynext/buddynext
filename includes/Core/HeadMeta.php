@@ -87,6 +87,8 @@ final class HeadMeta {
 	 *   type        string  og:type. Default 'website'.
 	 *   noindex     bool    Emit robots noindex,nofollow.
 	 *   extra       array<string,string>  Additional og:* properties (article:*).
+	 *   item        bool    One item (a profile, a space, a post), not a hub root:
+	 *                       an SEO plugin gets this title, not the hub page's.
 	 *
 	 * @param array<string,mixed> $descriptor Surface descriptor.
 	 * @return void
@@ -119,6 +121,10 @@ final class HeadMeta {
 
 		self::$emitted = true;
 
+		if ( ! empty( $descriptor['noindex'] ) ) {
+			self::force_noindex();
+		}
+
 		add_action(
 			'wp_head',
 			static function () use ( $descriptor ): void {
@@ -140,33 +146,9 @@ final class HeadMeta {
 			2
 		);
 		add_filter( 'wpseo_canonical', $canonical );
+		add_filter( 'wpseo_opengraph_url', $canonical );
 		add_filter( 'rank_math/frontend/canonical', $canonical );
-
-		// One set of Open Graph and Twitter tags per page. Yoast and Rank Math
-		// print theirs before ours and describe the page the route is mapped to
-		// (the members hub, the home page), and scrapers take the first og:url as
-		// the object, so a shared profile or post opened as the hub. Their
-		// description, robots and schema output are left alone. A site that wants
-		// the SEO plugin to own these tags returns [] from buddynext_head_meta,
-		// which skips this whole block.
-		add_action(
-			'rank_math/head',
-			static function (): void {
-				remove_all_actions( 'rank_math/opengraph/facebook' );
-				remove_all_actions( 'rank_math/opengraph/twitter' );
-			},
-			1
-		);
-		add_filter(
-			'wpseo_frontend_presenters',
-			static fn( $presenters ) => array_values(
-				array_filter(
-					(array) $presenters,
-					static fn( $presenter ): bool => ! is_object( $presenter )
-						|| ! preg_match( '/\\\\(Open_Graph|Twitter)\\\\/', get_class( $presenter ) )
-				)
-			)
-		);
+		self::rebuild_seo_plugin_head();
 
 		/*
 		 * Two guards, for two different ways this emitter used to take a title
@@ -205,11 +187,256 @@ final class HeadMeta {
 			);
 		}
 
+		// An item route (a profile, a space, a post, a hashtag) reports its hub page's id, so an SEO plugin
+		// describes every item as that page and prints the page's shortlink. No owner can set values per item
+		// there, so this overrules no choice: the item's own values go to Yoast and Rank Math through their
+		// filters, and they print the only set of tags. A hub root keeps theirs.
+		if ( ! empty( $descriptor['item'] ) ) {
+			self::feed_seo_plugins( $descriptor, $title );
+			remove_action( 'wp_head', 'wp_shortlink_wp_head', 10 );
+		}
+
 		// Surfaces that emit their head here (a single post permalink, for one)
 		// do not run the hub render, so the site half of the tab title has to be
 		// claimed here as well or the Community Name reaches only some of the
 		// community's own pages.
 		PageRouter::apply_community_name_to_title();
+	}
+
+	/**
+	 * Describe a not-found page that BuddyNext still renders in the community layout.
+	 *
+	 * The page past the end of a list and a missing post answer 404 without WordPress's 404 state, so the
+	 * route keeps its layout. An SEO plugin would describe it as the hub page it is served from; this tells it
+	 * there is no canonical or og:url, that the page is noindex, and that its title is "Page not found".
+	 *
+	 * @return void
+	 */
+	public static function emit_not_found(): void {
+		$title = __( 'Page not found', 'buddynext' );
+		$none  = static fn(): string => '';
+		self::force_noindex( true );
+		remove_action( 'wp_head', 'rel_canonical' );
+		remove_action( 'wp_head', 'wp_shortlink_wp_head', 10 );
+		add_filter(
+			'document_title_parts',
+			static function ( array $parts ) use ( $title ): array {
+				$parts['title'] = $title;
+				unset( $parts['page'] );
+				return $parts;
+			}
+		);
+		foreach ( array( 'wpseo_canonical', 'wpseo_opengraph_url', 'rank_math/frontend/canonical', 'rank_math/opengraph/url' ) as $hook ) {
+			add_filter( $hook, $none );
+		}
+		$seo_title = static fn(): string => $title . ' ' . apply_filters( 'document_title_separator', '-' ) . ' ' . buddynext_site_name();
+		add_filter( 'wpseo_title', $seo_title );
+		add_filter( 'rank_math/frontend/title', $seo_title );
+		// The social title too, or the card names the hub page the not-found route is served from.
+		foreach ( array( 'wpseo_opengraph_title', 'wpseo_twitter_title', 'rank_math/opengraph/facebook/og_title', 'rank_math/opengraph/twitter/twitter_title' ) as $hook ) {
+			add_filter( $hook, static fn(): string => $title );
+		}
+		self::rebuild_seo_plugin_head();
+	}
+
+	/**
+	 * Keep this page out of search engines, in the one robots tag the page prints.
+	 *
+	 * Core's wp_robots filter covers a site with no SEO plugin; Yoast and Rank Math print their own
+	 * robots tag from their own filters, so they are handed the same decision, and Rank Math rebuilds
+	 * the values it built at `wp`. Every BuddyNext noindex (the site indexing setting, a member's
+	 * opt-out, a restricted surface, a not-found page) goes through here.
+	 *
+	 * @param bool $follow True for "noindex, follow" (a not-found page); false for "noindex, nofollow".
+	 * @return void
+	 */
+	public static function force_noindex( bool $follow = false ): void {
+		add_filter(
+			'wp_robots',
+			static function ( array $robots ) use ( $follow ): array {
+				// Rank Math clears wp_robots when it sets up its head and prints its own tag from
+				// rank_math/frontend/robots; adding noindex here as well would make core print a second
+				// tag. Step aside only when its head is really hooked, so the noindex is never lost.
+				if ( self::rank_math_prints_robots() ) {
+					return $robots;
+				}
+				unset( $robots['index'], $robots['follow'], $robots['nofollow'] );
+				$robots['noindex']                         = true;
+				$robots[ $follow ? 'follow' : 'nofollow' ] = true;
+				return $robots;
+			}
+		);
+		add_filter( 'wpseo_robots', static fn(): string => $follow ? 'noindex, follow' : 'noindex, nofollow' );
+		add_filter(
+			'rank_math/frontend/robots',
+			static function ( $robots ) use ( $follow ): array {
+				$robots           = (array) $robots;
+				$robots['index']  = 'noindex';
+				$robots['follow'] = $follow ? 'follow' : 'nofollow';
+				return $robots;
+			}
+		);
+		self::rebuild_seo_plugin_head();
+	}
+
+	/**
+	 * Whether Rank Math's head is hooked on wp_head for this request, so it prints the robots tag.
+	 *
+	 * @return bool
+	 */
+	private static function rank_math_prints_robots(): bool {
+		global $wp_filter;
+		if ( ! class_exists( 'RankMath\\Frontend\\Head', false ) || ! isset( $wp_filter['wp_head'] ) ) {
+			return false;
+		}
+		foreach ( $wp_filter['wp_head']->callbacks as $callbacks ) {
+			foreach ( $callbacks as $callback ) {
+				if ( is_array( $callback['function'] ) && $callback['function'][0] instanceof \RankMath\Frontend\Head ) {
+					return true;
+				}
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * Make an SEO plugin rebuild its head values for the route as BuddyNext now describes it.
+	 *
+	 * Rank Math builds its canonical, title and description once, at `wp`, before a BuddyNext route has been
+	 * described or found missing; its public reset makes it build them again at wp_head. Call this after the
+	 * filters are attached, and after a route is turned into a 404.
+	 *
+	 * @return void
+	 */
+	public static function rebuild_seo_plugin_head(): void {
+		$rank_math_reset = array( 'RankMath\\Paper\\Paper', 'reset' );
+		if ( is_callable( $rank_math_reset ) ) {
+			$rank_math_reset();
+		}
+	}
+
+	/**
+	 * Hand an item's title, description, type and image to Yoast and Rank Math through their own filters.
+	 *
+	 * @param array<string,mixed> $d         Surface descriptor.
+	 * @param string              $doc_title The item's document title, after buddynext_document_title.
+	 * @return void
+	 */
+	private static function feed_seo_plugins( array $d, string $doc_title ): void {
+		$title = trim( (string) ( $d['title'] ?? '' ) );
+		$desc  = self::prepare_description( (string) ( $d['description'] ?? '' ), ! empty( $d['plain_text'] ) );
+		$desc  = '' === $desc ? self::site_description() : $desc;
+		$type  = (string) ( $d['type'] ?? '' );
+		$doc   = '' === $doc_title ? '' : $doc_title . ' ' . apply_filters( 'document_title_separator', '-' ) . ' ' . buddynext_site_name();
+
+		$values = array(
+			'wpseo_title'                                 => $doc,
+			'rank_math/frontend/title'                    => $doc,
+			'wpseo_opengraph_title'                       => $title,
+			'wpseo_twitter_title'                         => $title,
+			'rank_math/opengraph/facebook/og_title'       => $title,
+			'rank_math/opengraph/twitter/twitter_title'   => $title,
+			'wpseo_metadesc'                              => $desc,
+			'wpseo_opengraph_desc'                        => $desc,
+			'wpseo_twitter_description'                   => $desc,
+			'rank_math/frontend/description'              => $desc,
+			'rank_math/opengraph/facebook/og_description' => $desc,
+			'rank_math/opengraph/twitter/twitter_description' => $desc,
+			'wpseo_opengraph_type'                        => $type,
+			'rank_math/opengraph/type'                    => $type,
+		);
+		foreach ( $values as $hook => $value ) {
+			if ( '' !== $value ) {
+				add_filter( $hook, static fn(): string => $value );
+			}
+		}
+
+		// Added first, so the item's image leads their list ahead of the hub page's.
+		$image = self::sanitize_image( (string) ( $d['image'] ?? '' ) );
+		if ( '' !== $image ) {
+			add_filter(
+				'wpseo_add_opengraph_images',
+				static function ( $images ) use ( $image ) {
+					if ( is_object( $images ) && method_exists( $images, 'add_image_by_url' ) ) {
+						$images->add_image_by_url( $image );
+					}
+					return $images;
+				}
+			);
+			foreach ( array( 'facebook', 'twitter' ) as $network ) {
+				add_action(
+					"rank_math/opengraph/{$network}/add_images",
+					static function ( $images ) use ( $image, $title, $network ): void {
+						self::rank_math_add_image( $images, $image, $title, $network );
+					}
+				);
+			}
+			return;
+		}
+
+		// No image of its own: the site image, as on a page with no SEO plugin, but only on a card still
+		// empty after the plugin's own sources and only when the owner set no default image there.
+		add_filter(
+			'wpseo_add_opengraph_additional_images',
+			static function ( $images ) {
+				$yoast         = (array) get_option( 'wpseo_social', array() );
+				$owner_default = ! empty( $yoast['og_default_image_id'] ) || ! empty( $yoast['og_default_image'] );
+				$site          = $owner_default ? '' : self::site_image();
+				if ( '' !== $site && is_object( $images ) && method_exists( $images, 'has_images' ) && ! $images->has_images() ) {
+					$images->add_image_by_url( $site );
+				}
+				return $images;
+			}
+		);
+		foreach ( array( 'facebook', 'twitter' ) as $network ) {
+			add_action(
+				"rank_math/opengraph/{$network}/add_additional_images",
+				static function ( $images ) use ( $network ): void {
+					$titles        = (array) get_option( 'rank-math-options-titles', array() );
+					$owner_default = ! empty( $titles['open_graph_image_id'] );
+					$site          = $owner_default ? '' : self::site_image();
+					if ( '' !== $site && is_object( $images ) && method_exists( $images, 'has_images' ) && ! $images->has_images() ) {
+						self::rank_math_add_image( $images, $site, '', $network );
+					}
+				}
+			);
+		}
+	}
+
+	/**
+	 * Add one image URL to Rank Math's list for a network.
+	 *
+	 * Rank Math drops a URL it adds itself unless it ends in an image extension (a Gravatar or a signed media
+	 * link has none); a URL returned from its image filter skips that check. The filter is attached only around
+	 * this one add, so the hub page's own image is left as Rank Math found it.
+	 *
+	 * @param object $images  Rank Math's image list for the network.
+	 * @param string $url     Image URL.
+	 * @param string $alt     Alt text, or '' to keep Rank Math's.
+	 * @param string $network facebook or twitter.
+	 * @return void
+	 */
+	private static function rank_math_add_image( $images, string $url, string $alt, string $network ): void {
+		if ( ! is_object( $images ) || ! method_exists( $images, 'add_image' ) ) {
+			return;
+		}
+		$url_filter = static fn(): string => $url;
+		$alt_filter = static fn( $attachment ) => is_array( $attachment ) && '' !== $alt ? array( 'alt' => $alt ) + $attachment : $attachment;
+		add_filter( "rank_math/opengraph/{$network}/image", $url_filter );
+		add_filter( "rank_math/opengraph/{$network}/image_array", $alt_filter );
+		$images->add_image();
+		remove_filter( "rank_math/opengraph/{$network}/image", $url_filter );
+		remove_filter( "rank_math/opengraph/{$network}/image_array", $alt_filter );
+	}
+
+	/**
+	 * The community's own description: the owner's community description, else the site tagline.
+	 *
+	 * @return string Prepared for a meta tag; '' when neither is set.
+	 */
+	public static function site_description(): string {
+		$about = (string) get_option( 'buddynext_description', '' );
+		return self::prepare_description( '' !== trim( $about ) ? $about : (string) get_bloginfo( 'description' ) );
 	}
 
 	/**
@@ -356,9 +583,8 @@ final class HeadMeta {
 	 * @return void
 	 */
 	private static function print_tags( array $d ): void {
-		$url     = self::canonical_url( $d );
-		$type    = (string) ( $d['type'] ?? 'website' );
-		$noindex = ! empty( $d['noindex'] );
+		$url  = self::canonical_url( $d );
+		$type = (string) ( $d['type'] ?? 'website' );
 
 		/*
 		 * Nothing ships blank. Every element below has a known site-level
@@ -385,8 +611,7 @@ final class HeadMeta {
 			// The community description is the owner's public "about this
 			// community" copy — the right thing to show even on a private
 			// community, where it is exactly what a login-gated card should say.
-			$fallback    = (string) get_option( 'buddynext_description', '' );
-			$description = self::prepare_description( '' !== trim( $fallback ) ? $fallback : (string) get_bloginfo( 'description' ) );
+			$description = self::site_description();
 		}
 
 		/*
@@ -409,8 +634,9 @@ final class HeadMeta {
 			printf( "<link rel=\"canonical\" href=\"%s\" />\n", esc_url( $url ) );
 		}
 
-		if ( $noindex ) {
-			echo "<meta name=\"robots\" content=\"noindex, nofollow\" />\n";
+		// An SEO plugin prints the description and social tags, fed this surface's values in emit().
+		if ( PageRouter::seo_plugin_active() ) {
+			return;
 		}
 
 		if ( '' !== $description ) {

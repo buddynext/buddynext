@@ -258,4 +258,20 @@ class FeatureRegistryTest extends \WP_UnitTestCase {
 	public function test_unknown_slug_returns_false(): void {
 		$this->assertFalse( $this->registry->is_enabled( 'nonexistent_feature' ) );
 	}
+
+	/**
+	 * A stored "false", "0", "off" or 0 is off, and "1" or true is on: a hand-edited or imported option must not
+	 * turn a module on.
+	 */
+	public function test_stored_strings_read_as_the_boolean_they_spell(): void {
+		foreach ( array( 'false', '0', 'off', 0, false, '' ) as $off ) {
+			update_option( 'buddynext_features', array( 'hashtags' => $off ) );
+			$this->assertFalse( $this->registry->is_enabled( 'hashtags' ), var_export( $off, true ) . ' is off' );
+		}
+		foreach ( array( '1', 'true', 'on', 1, true ) as $on ) {
+			update_option( 'buddynext_features', array( 'hashtags' => $on ) );
+			$this->assertTrue( $this->registry->is_enabled( 'hashtags' ), var_export( $on, true ) . ' is on' );
+		}
+		delete_option( 'buddynext_features' );
+	}
 }

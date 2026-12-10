@@ -593,7 +593,7 @@ class ProfileController extends BaseRestController {
 						'slug' => array(
 							'required'          => true,
 							'type'              => 'string',
-							'sanitize_callback' => 'sanitize_title',
+							'sanitize_callback' => static fn( $value ): string => sanitize_title( (string) $value ), // REST's 2nd argument would be the fallback title.
 						),
 					),
 				),
@@ -611,7 +611,7 @@ class ProfileController extends BaseRestController {
 					'slug' => array(
 						'required'          => true,
 						'type'              => 'string',
-						'sanitize_callback' => 'sanitize_title',
+						'sanitize_callback' => static fn( $value ): string => sanitize_title( (string) $value ), // REST's 2nd argument would be the fallback title.
 					),
 				),
 			)

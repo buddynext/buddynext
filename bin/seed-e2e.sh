@@ -59,6 +59,18 @@ if ( $u && function_exists( "buddynext_service" ) ) {
 }
 ' >/dev/null 2>&1 || log "could not verify ${OTHER}"
 
+#    The specs open this member at /members/<login>/, so the fixture's profile address
+#    must stay its login. A demo-data reseed that renamed it (alice -> jordan_ellis)
+#    turned ~40 two-actor journeys into 404s; put it back (the address only, never the
+#    display name or anything else the reseed set).
+"${WP[@]}" eval '
+$u = get_user_by( "login", "'"$OTHER"'" );
+if ( $u && $u->user_nicename !== $u->user_login ) {
+	wp_update_user( array( "ID" => $u->ID, "user_nicename" => $u->user_login ) );
+	echo "reset profile address of " . $u->user_login;
+}
+' 2>/dev/null | while read -r line; do log "$line"; done
+
 # 3. Best-effort un-gating: register one member-type so the member-type journeys run
 #    instead of softSkipping. Never fatal — a failure here only leaves those few
 #    specs skipping (a known harness gap), it must not fail the whole seed. The

@@ -813,45 +813,6 @@
 	pointer-events: none;
 }
 .bn-pf-cover--has-image::after { display: none; }
-.bn-pf-cover__edit {
-	position: absolute;
-	inset-block-end: var(--bn-s3);
-	inset-inline-end: var(--bn-s3);
-	background: color-mix(in oklab, var(--bn-ink) 75%, transparent);
-	color: var(--bn-surface);
-	padding: var(--bn-s1) var(--bn-s3);
-	border-radius: var(--bn-r-sm);
-	font-size: var(--bn-text-xs);
-	font-weight: 600;
-	text-decoration: none;
-	display: inline-flex;
-	align-items: center;
-	gap: var(--bn-s1);
-	/* Keep a 44px tap target — the small icon + xs label would otherwise render
-	   ~26px tall, below the minimum touch size on the Edit Profile cover. */
-	min-height: 44px;
-	border: none;
-	z-index: 2;
-	transition: background var(--bn-dur-fast) var(--bn-ease);
-}
-.bn-pf-cover__edit:hover,
-.bn-pf-cover__edit:focus-visible {
-	background: color-mix(in oklab, var(--bn-ink) 88%, transparent);
-	color: var(--bn-surface);
-}
-/* The #cover deep link lands here: a ring, not only a darker fill (as the avatar button). */
-.bn-pf-cover__edit:focus-visible {
-	box-shadow: var(--bn-ring);
-	outline: 2px solid transparent;
-	outline-offset: 2px;
-}
-.bn-pf-cover__edit svg {
-	width: 14px;
-	height: 14px;
-	stroke: currentColor;
-	fill: none;
-}
-
 /* Identity head — avatar / id / actions grid */
 .bn-pf-head {
 	padding: 0 var(--bn-s6) var(--bn-s5);
@@ -1119,6 +1080,9 @@
 	display: inline-flex;
 	align-items: center;
 	gap: var(--bn-s1);
+}
+.bn-pf-meta__label {
+	font-weight: var(--bn-fw-semibold);
 }
 .bn-pf-meta__item svg {
 	width: 13px;
@@ -1967,8 +1931,6 @@ a.bn-space-row:hover .bn-space-name {
 .bn-connected-badge { display: inline-flex; align-items: center; gap: 4px; background: var(--bn-success-bg); color: var(--green); font-size: var(--text-xs); font-weight: var(--fw-bold); padding: 3px var(--bn-s2); border-radius: var(--bn-r-full); margin-bottom: var(--bn-s3); }
 .bn-btn-view { background: var(--bn-accent-solid); color: var(--bn-accent-fg); padding: 6px var(--bn-s3); border-radius: 14px; font-size: var(--text-xs); font-weight: var(--fw-bold); cursor: pointer; border: none; font-family: var(--font-body); text-decoration: none; transition: background 0.15s; }
 .bn-btn-view:hover { background: color-mix(in oklab, var(--bn-accent-solid) 82%, black); color: var(--bn-accent-fg); }
-.bn-btn-message { background: var(--bg); color: var(--text-2); padding: 6px 10px; border-radius: 14px; font-size: var(--text-base); cursor: pointer; border: 1.5px solid var(--border); font-family: var(--font-body); line-height: 1; transition: border-color 0.15s; text-decoration: none; }
-.bn-btn-message:hover { border-color: var(--brand); }
 .bn-empty-icon  { margin-bottom: var(--bn-s3); }
 .bn-empty-title { font-family: var(--font-display); font-size: var(--text-lg); font-weight: var(--fw-bold); color: var(--text-2); margin-bottom: var(--bn-s2); }
 .bn-empty-text  { font-size: var(--text-sm); line-height: 1.6; color: var(--text-2); }
@@ -1986,11 +1948,6 @@ a.bn-space-row:hover .bn-space-name {
 [data-bx-mode="dark"] .bn-member-card {
 	background: var(--surface);
 	border-color: var(--border);
-}
-[data-bn-theme="dark"] .bn-btn-message,
-[data-theme="dark"] .bn-btn-message,
-[data-bx-mode="dark"] .bn-btn-message {
-	background: var(--surface);
 }
 
 /* ── Connections mobile ≤640px ─────────────────────────────────────────────── */
@@ -2152,28 +2109,12 @@ a.bn-space-row:hover .bn-space-name {
 	cursor: pointer;
 }
 
-/* Cover action cluster — Remove + Change sit as a right-aligned flex row so the
-   variable-width "Change cover" label never has to be measured for positioning. */
-.bn-pf-cover__actions {
-	position: absolute;
-	inset-block-end: var(--bn-s3);
-	inset-inline-end: var(--bn-s3);
-	z-index: 2;
-	display: inline-flex;
-	align-items: center;
-	gap: var(--bn-s2);
-}
-/* The edit button now flows inside the flex row instead of positioning itself. */
-.bn-pf-cover__actions .bn-pf-cover__edit {
-	position: static;
-	inset: auto;
-}
 .bn-ep-cover-remove {
 	width: 44px;
 	height: 44px;
 	border-radius: var(--bn-r-full);
-	background: color-mix(in oklab, var(--bn-ink) 75%, transparent);
-	color: var(--bn-surface);
+	background: var(--bn-cover-btn-bg);
+	color: var(--bn-cover-btn-fg);
 	border: none;
 	box-shadow: var(--bn-shadow-sm);
 	display: inline-flex;
@@ -2558,6 +2499,12 @@ a.bn-space-row:hover .bn-space-name {
 	border-block-end: 1px solid var(--bn-line-faint);
 }
 .bn-ep-account-row:last-child { border-block-end: none; }
+/* Each row, the slug row and the reveal forms carry their own inline inset, so
+   on a phone the body's inset doubled it (content 40px inside the card where
+   every other settings card sits at 20px). */
+@media (max-width: 640px) {
+	.bn-ep-account-rows { padding-inline: 0; }
+}
 
 /* The reveal-on-Change forms (new email, password change, two-factor code) had
 	NO rules at all, so they sat at the card body's own inset while every row

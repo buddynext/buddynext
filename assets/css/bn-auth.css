@@ -825,7 +825,9 @@
 		max-width: 100%;
 		border-radius: 0;
 		border-inline: none;
-		min-height: 100vh;
+		/* The page chain (body.bn-hub-auth rules) sizes the card; 100vh here
+		   added a full screen under the theme header and footer. */
+		min-height: 0;
 	}
 
 	.bn-auth-field__row {
@@ -982,6 +984,9 @@ body.bn-hub-auth .bn-auth-page {
 	position: relative;
 }
 .bn-auth-pw__input {
+	/* The .bn-app input rule sets padding from --bn-input-pe and outranks a
+	   plain padding here, so the room for the Show button goes in the token. */
+	--bn-input-pe: 4.5rem;
 	padding-inline-end: 4.5rem;
 }
 .bn-auth-pw__toggle {

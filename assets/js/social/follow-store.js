@@ -231,7 +231,10 @@ function bumpMetric( id ) {
  * people-panel.php) after an accept/approve, so the new person appears with
  * hydrated buttons. The reading position is kept: a region swap is not a page change. */
 async function refreshPeopleList() {
-	if ( ! document.querySelector( '[data-wp-router-region="buddynext/profile-people"]' ) ) { return; }
+	const region = document.querySelector( '[data-wp-router-region="buddynext/profile-people"]' );
+	// A hidden tab's list (data-bn-route-only) stops answering once no request
+	// is left; the row result and the toast already show the outcome.
+	if ( ! region || region.hasAttribute( 'data-bn-route-only' ) ) { return; }
 	const scrollY = window.scrollY;
 	try {
 		const router = await import( '@wordpress/interactivity-router' );

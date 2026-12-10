@@ -15,7 +15,7 @@
  * @package BuddyNext
  */
 
-import { store, getContext, getElement } from '@wordpress/interactivity';
+import { store, getContext, getElement, withSyncEvent } from '@wordpress/interactivity';
 import { bnConfirm, bnBlockConfirm, bnReportDialog, bnToast } from '@buddynext/shell-dialog';
 import { restError, restFetch, toastRestError } from '@buddynext/rest-client';
 // Shared client-side thumbnail only — DM upload stays on MediaVerse's own
@@ -568,6 +568,17 @@ function buildMessageNode( msg, viewer ) {
 	const isMine = parseInt( msg.sender_id, 10 ) === parseInt( viewer, 10 );
 	const body   = msg.body != null ? msg.body : ( msg.content || '' );
 
+	// The engine's own line ("X added Y"): a centred note, no avatar, bubble,
+	// actions or receipt. Matches templates/parts/dm-message.php.
+	if ( 'system' === msg.message_type ) {
+		const note = document.createElement( 'div' );
+		note.className = 'bn-dm-msg bn-dm-msg--system';
+		note.dataset.msgId = String( msg.id || 0 );
+		note.setAttribute( 'role', 'note' );
+		note.textContent = body;
+		return note;
+	}
+
 	const wrap = document.createElement( 'div' );
 	wrap.className = 'bn-dm-msg' + ( isMine ? ' is-mine' : '' );
 	wrap.dataset.msgId = String( msg.id || 0 );
@@ -1034,14 +1045,14 @@ const messagesStore = store( 'buddynext/messages', {
 				toastOnError: false,
 			} );
 		},
-		onInputKeydown( event ) {
+		onInputKeydown: withSyncEvent( function ( event ) {
 			// Enter sends; Shift+Enter inserts a newline.
 			if ( 'Enter' === event.key && ! event.shiftKey ) {
 				event.preventDefault();
 				actions.sendMessage( event );
 			}
-		},
-		*sendMessage( event ) {
+		} ),
+		sendMessage: withSyncEvent( function* ( event ) {
 			if ( event && event.preventDefault ) {
 				event.preventDefault();
 			}
@@ -1221,7 +1232,7 @@ const messagesStore = store( 'buddynext/messages', {
 					bnToast( denyMsg, { tone: 'danger' } );
 				}
 			}
-		},
+		} ),
 
 		// ── Message action bar (delegated) ──────────────────────────────────────
 		// One click handler on the server-rendered log covers both server- and
@@ -1564,9 +1575,9 @@ const messagesStore = store( 'buddynext/messages', {
 				ctx.infoBusy = false;
 			}
 		},
-		stopPropagation( event ) {
+		stopPropagation: withSyncEvent( function ( event ) {
 			event.stopPropagation();
-		},
+		} ),
 		*confirmDeleteConversation() {
 			const ctx    = getContext();
 			const convId = parseInt( ctx.activeConvId, 10 ) || 0;
@@ -2284,12 +2295,24 @@ const messagesStore = store( 'buddynext/messages', {
 			if ( ! convId ) {
 				return;
 			}
-			yield restFetch( '/conversations/' + convId + '/read', {
+			const read = yield restFetch( '/conversations/' + convId + '/read', {
 				base: ctx.mvsRest,
 				nonce: ctx.nonce,
 				method: 'POST',
 				toastOnError: false,
 			} );
+			if ( ! read.ok ) {
+				return;
+			}
+			// The Messages badges (assets/js/shell/mediaverse-chat.js) show the new count, and a
+			// chat panel a site keeps on this page re-counts (mvs:unread-refresh).
+			const count = yield restFetch( '/me/messages/unread-count', { base: ctx.mvsRest, nonce: ctx.nonce, silent: true } );
+			if ( count.ok && count.data ) {
+				document.dispatchEvent( new CustomEvent( 'mvs:unread-changed', {
+					detail: { unread: parseInt( count.data.unread, 10 ) || 0, requests: parseInt( count.data.requests, 10 ) || 0 },
+				} ) );
+			}
+			document.dispatchEvent( new CustomEvent( 'mvs:unread-refresh' ) );
 		},
 
 		// Load an older page of messages and prepend them, keeping the reader's

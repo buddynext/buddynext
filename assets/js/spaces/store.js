@@ -1,5 +1,5 @@
 /* BuddyNext — Spaces Interactivity API store. */
-import { store, getContext } from '@wordpress/interactivity';
+import { store, getContext, withSyncEvent } from '@wordpress/interactivity';
 import { restFetch, toastRestError } from '@buddynext/rest-client';
 import { onNavReady, bnPageUrl } from '@buddynext/nav-init';
 import { bnClampPopoverToViewport } from '@buddynext/popover';
@@ -316,6 +316,19 @@ function resolveNonce() {
  * @param {Element|null} el Starting element.
  * @return {string} The space ID string, or '' if not found.
  */
+/**
+ * Width / height of the Space hero cover that holds `el`, so the framing window
+ * has the cover's real shape on this screen; 0 lets the window pick its default.
+ *
+ * @param {Element|null} el An element inside the hero cover.
+ * @return {number}
+ */
+function spaceHeroAspect( el ) {
+	var cover = el && el.closest( '.bn-sh-hero__cover' );
+	var box   = cover ? cover.getBoundingClientRect() : null;
+	return box && box.height > 0 ? box.width / box.height : 0;
+}
+
 function resolveSpaceId( el ) {
 	var node = el;
 	while ( node && node !== document.body ) {
@@ -1043,6 +1056,91 @@ var storeInstance = store( 'buddynext/spaces', {
 			} catch ( _e ) {
 				if ( window.bnToast ) { window.bnToast( t( 'inviteCopyFailed', 'Could not copy. Select the link and copy it manually.' ), 'danger' ); }
 			}
+		},
+
+		/**
+		 * Edit cover on the Space page: pick a picture, frame it in the reposition
+		 * window, then upload it with that framing and reload to show it. Cancel in
+		 * the window uploads nothing. Shown only to someone who may manage the Space.
+		 */
+		pickHeroCover: function ( event ) {
+			var btn     = event.target.closest( 'button' );
+			var spaceId = resolveSpaceId( btn );
+			if ( ! btn || ! spaceId || 'true' === btn.getAttribute( 'aria-busy' ) ) { return; }
+			var nonce  = resolveNonce();
+			var picker = document.createElement( 'input' );
+			picker.type   = 'file';
+			picker.accept = 'image/jpeg,image/png,image/webp'; // Covers refuse GIF on the server.
+			picker.hidden = true; // Attached to the page: Safari never fires change on a detached file input.
+			picker.addEventListener( 'cancel', function () { picker.remove(); } );
+			picker.addEventListener( 'change', function () {
+				var file = picker.files && picker.files[ 0 ];
+				picker.remove();
+				if ( ! file ) { return; }
+				openCoverReposModal( file, t, { aspect: spaceHeroAspect( btn ) } ).then( function ( focal ) {
+					if ( ! focal ) { return; }
+					var body = new FormData();
+					body.append( 'image', file );
+					body.append( 'focal_x', String( focal.x ) );
+					body.append( 'focal_y', String( focal.y ) );
+					body.append( 'focal_zoom', String( focal.zoom ) );
+					btn.setAttribute( 'aria-busy', 'true' );
+					restFetch( '/spaces/' + spaceId + '/cover', { method: 'POST', nonce: nonce, body: body, toastOnError: false } )
+						.then( function ( res ) {
+							if ( res.ok ) {
+								bnReloadWithToast( t( 'coverUpdated', 'Cover updated' ), { tone: 'success' } );
+								return;
+							}
+							btn.removeAttribute( 'aria-busy' );
+							bnToast( ( res.data && res.data.message ) || t( 'couldNotUploadCover', 'Could not upload cover.' ), { tone: 'danger' } );
+						} )
+						.catch( function () {
+							btn.removeAttribute( 'aria-busy' );
+							bnToast( t( 'couldNotUploadCover', 'Could not upload cover.' ), { tone: 'danger' } );
+						} );
+				} );
+			} );
+			document.body.appendChild( picker );
+			picker.click();
+		},
+
+		/**
+		 * Reposition on the Space page: the same window as Space settings, opened on
+		 * the cover and its saved framing. Apply saves at once through
+		 * POST /spaces/{id}/cover/position; a failed save keeps the window open with
+		 * the reason, Cancel changes nothing.
+		 */
+		repositionHeroCover: function ( event ) {
+			var btn     = event.target.closest( 'button' );
+			var spaceId = resolveSpaceId( btn );
+			var hero    = btn && btn.closest( '.bn-sh-hero__cover' );
+			var img     = hero && hero.querySelector( '[data-bn-hero-cover]' );
+			if ( ! spaceId || ! img ) { return; }
+			var nonce = resolveNonce();
+			var num   = function ( v, fallback ) { var n = parseFloat( v ); return isFinite( n ) ? n : fallback; };
+			openCoverReposModal( img.getAttribute( 'src' ), t, {
+				initial: { x: num( img.dataset.focalX, 50 ), y: num( img.dataset.focalY, 50 ), zoom: num( img.dataset.focalZoom, 1 ) },
+				aspect:  spaceHeroAspect( btn ),
+				onApply: function ( focal ) {
+					var body = new FormData();
+					body.append( 'focal_x', String( focal.x ) );
+					body.append( 'focal_y', String( focal.y ) );
+					body.append( 'focal_zoom', String( focal.zoom ) );
+					return restFetch( '/spaces/' + spaceId + '/cover/position', { method: 'POST', nonce: nonce, body: body, toastOnError: false } ).then( function ( res ) {
+						if ( ! res.ok ) {
+							throw new Error( ( res.data && res.data.message ) || t( 'coverPositionFailed', 'Could not save the position. Try again.' ) );
+						}
+					} );
+				},
+			} ).then( function ( focal ) {
+				if ( ! focal ) { return; }
+				img.style.objectPosition = focal.x + '% ' + focal.y + '%';
+				img.style.transform      = 'scale(' + focal.zoom + ')';
+				img.dataset.focalX       = String( focal.x );
+				img.dataset.focalY       = String( focal.y );
+				img.dataset.focalZoom    = String( focal.zoom );
+				bnToast( t( 'coverPositionSaved', 'Cover position saved.' ), { tone: 'success' } );
+			} );
 		},
 
 		/**
@@ -1941,7 +2039,7 @@ var storeInstance = store( 'buddynext/spaces', {
 		 *
 		 * @param {Event} event input/change event from a settings form.
 		 */
-		savebarMarkDirty: function ( event ) {
+		savebarMarkDirty: withSyncEvent( function ( event ) {
 			var form = event && event.currentTarget
 				? event.currentTarget
 				: ( event && event.target ? event.target.closest( 'form' ) : null );
@@ -1954,7 +2052,7 @@ var storeInstance = store( 'buddynext/spaces', {
 			if ( src && src.matches && src.matches( 'input:not([name]):not([type="checkbox"]):not([type="radio"])' ) ) { return; }
 			bnSavebarDirtyForm = form;
 			storeInstance.state.savebarPhase = 'dirty';
-		},
+		} ),
 
 		/**
 		 * Submit the currently-dirty settings form (native POST preserves the
@@ -2165,12 +2263,12 @@ var storeInstance = store( 'buddynext/spaces', {
 		 *
 		 * @param {Event} event Keydown event from the identifier input.
 		 */
-		inviteMemberKeydown: function ( event ) {
+		inviteMemberKeydown: withSyncEvent( function ( event ) {
 			if ( ! event || 'Enter' !== event.key ) { return; }
 			event.preventDefault();
 			var submit = document.querySelector( '[data-bn-modal="invite-member"] [data-bn-invite-submit]' );
 			if ( submit ) { submit.click(); }
-		},
+		} ),
 
 		/* ── Directory: reactive filter / sort / search ────────────────── */
 

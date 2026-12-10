@@ -417,6 +417,7 @@ if ( 'invite' === $bn_reg_mode ) {
 						<input class="bn-input"
 							type="email"
 							id="bn-signup-email"
+							aria-describedby="bn-signup-email-error"
 							name="email"
 							autocomplete="email"
 							placeholder="<?php esc_attr_e( 'you@example.com', 'buddynext' ); ?>"
@@ -426,7 +427,7 @@ if ( 'invite' === $bn_reg_mode ) {
 							data-wp-bind--disabled="state.submitting"
 							data-wp-bind--aria-invalid="state.emailInvalid"
 							data-wp-on--input="actions.setEmail" />
-						<span class="bn-auth-field__msg"
+						<span class="bn-auth-field__msg" id="bn-signup-email-error"
 							data-wp-bind--hidden="!state.emailError"
 							data-wp-text="state.emailError"></span>
 					</div>
@@ -479,7 +480,7 @@ if ( 'invite' === $bn_reg_mode ) {
 								name="user_login"
 								autocomplete="username"
 								placeholder="<?php esc_attr_e( 'username', 'buddynext' ); ?>"
-								aria-describedby="bn-signup-username-hint"
+								aria-describedby="bn-signup-username-hint bn-signup-username-error"
 								required
 								data-wp-bind--disabled="state.submitting"
 								data-wp-bind--aria-invalid="state.usernameInvalid"
@@ -487,7 +488,7 @@ if ( 'invite' === $bn_reg_mode ) {
 							<span class="bn-auth-hint" id="bn-signup-username-hint">
 								<?php echo esc_html( \BuddyNext\Profile\Handle::hint() ); ?>
 							</span>
-							<span class="bn-auth-field__msg"
+							<span class="bn-auth-field__msg" id="bn-signup-username-error"
 								data-wp-bind--hidden="!state.usernameError"
 								data-wp-text="state.usernameError"></span>
 						</div>
@@ -504,7 +505,7 @@ if ( 'invite' === $bn_reg_mode ) {
 							name="password"
 							autocomplete="new-password"
 							placeholder="<?php esc_attr_e( 'Choose a strong password', 'buddynext' ); ?>"
-							aria-describedby="bn-signup-password-meter"
+							aria-describedby="bn-signup-password-error bn-signup-password-meter"
 							required
 							data-wp-bind--disabled="state.submitting"
 							data-wp-bind--aria-invalid="state.passwordInvalid"
@@ -531,7 +532,7 @@ if ( 'invite' === $bn_reg_mode ) {
 							<span class="bn-auth-strength__label"
 								data-wp-text="state.strengthLabelText"></span>
 						</div>
-						<span class="bn-auth-field__msg"
+						<span class="bn-auth-field__msg" id="bn-signup-password-error"
 							data-wp-bind--hidden="!state.passwordError"
 							data-wp-text="state.passwordError"></span>
 					</div>
@@ -691,14 +692,14 @@ if ( 'invite' === $bn_reg_mode ) {
 								inputmode="numeric"
 								autocomplete="off"
 								required
-								aria-describedby="bn-signup-challenge-hint"
+								aria-describedby="bn-signup-challenge-hint bn-signup-challenge-error"
 								data-wp-bind--disabled="state.submitting"
 								data-wp-bind--aria-invalid="state.challengeInvalid"
 								data-wp-on--input="actions.setChallengeAnswer" />
 							<span class="bn-auth-hint" id="bn-signup-challenge-hint">
 								<?php esc_html_e( 'A quick check to keep out automated sign-ups.', 'buddynext' ); ?>
 							</span>
-							<span class="bn-auth-field__msg"
+							<span class="bn-auth-field__msg" id="bn-signup-challenge-error"
 								data-wp-bind--hidden="!state.challengeError"
 								data-wp-text="state.challengeError"></span>
 						</div>
@@ -719,6 +720,8 @@ if ( 'invite' === $bn_reg_mode ) {
 						<label class="bn-auth-check">
 							<input type="checkbox"
 								name="terms_agreed"
+								aria-describedby="bn-signup-terms-error"
+								data-wp-bind--aria-invalid="state.termsInvalid"
 								data-wp-bind--checked="context.termsAgreed"
 								data-wp-bind--disabled="state.submitting"
 								data-wp-on--change="actions.toggleTerms" />
@@ -753,7 +756,7 @@ if ( 'invite' === $bn_reg_mode ) {
 								?>
 							</span>
 						</label>
-						<span class="bn-auth-field__msg"
+						<span class="bn-auth-field__msg" id="bn-signup-terms-error"
 							data-wp-bind--hidden="!state.termsError"
 							data-wp-text="state.termsError"></span>
 					</div>

@@ -46,7 +46,7 @@ class NotificationService {
 			'bn.bulk_invite',
 			'bn.space_media_unlinked',
 		),
-		'message'  => array( 'bn.new_message' ),
+		'message'  => array( 'bn.new_message', 'bn.dm_added' ),
 	);
 
 	/**
@@ -1886,6 +1886,7 @@ class NotificationService {
 		$types = array();
 		if ( ! \BuddyNext\Messages\MessagesData::entry_enabled() ) {
 			$types[] = 'bn.new_message';
+			$types[] = 'bn.dm_added';
 		}
 		$sql = ' AND in_app = 1';
 		if ( ! empty( $types ) ) {

@@ -177,7 +177,8 @@ template_redirect -> PageRouter::dispatch_hub_template()
   3. resolve the inner template + build the template context
   4. prime a virtual WP_Post so theme template tags + body_class()
      resolve; status_header( 200 ); set the document <title>
-  5. apply wp_robots indexing policy + per-profile/space noindex
+  5. apply the indexing policy + per-profile noindex through
+     HeadMeta::force_noindex() (core wp_robots, Yoast, Rank Math)
   6. enqueue_hub_assets( $hub ) BEFORE wp_head fires
   7. inject body classes (bn-page, bn-hub-{slug}, no-sidebar) and the
      data-bn-density attribute via language_attributes

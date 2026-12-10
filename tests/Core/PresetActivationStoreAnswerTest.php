@@ -103,12 +103,15 @@ class PresetActivationStoreAnswerTest extends WP_UnitTestCase {
 		$this->assertFalse( wp_next_scheduled( PresetActivation::HOOK ) );
 
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
-		// The notice shows on the Plugins screen and BuddyNext screens only.
+		// The notice shows on the Plugins screen (in BuddyNext's row) and BuddyNext screens only.
 		$hook_suffix = $GLOBALS['hook_suffix'] ?? null;
 		$render      = static function ( string $screen ): string {
 			$GLOBALS['hook_suffix'] = $screen; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- the screen under test.
 			ob_start();
 			PresetActivation::maybe_render_notice();
+			if ( 'plugins.php' === $screen ) {
+				PresetActivation::render_plugin_row_notice();
+			}
 			return (string) ob_get_clean();
 		};
 		$this->assertSame( '', $render( 'index.php' ), 'Not on the Dashboard or other wp-admin screens.' );

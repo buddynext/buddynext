@@ -30,6 +30,9 @@
 set -uo pipefail
 
 CAP=5
+# Owner exception (2026-12-09): Settings holds 6 - General, Appearance, Navigation, Pages & URLs,
+# White-label and Pro's AI screen. Change it here and in the TAB_PLACEMENT docblock together.
+SETTINGS_CAP=6
 
 if ! command -v wp >/dev/null 2>&1; then
 	echo "tab cap: SKIPPED — wp-cli not on PATH"
@@ -45,15 +48,16 @@ fi
 # that ship over the cap in the product an owner actually installs.
 PRO_ACTIVE="$(wp --path="$BN_WP_PATH" plugin is-active buddynext-pro >/dev/null 2>&1 && echo yes || echo no)"
 
-REPORT="$(wp --path="$BN_WP_PATH" --exec="define('WP_ADMIN', true);" eval '
+REPORT="$(SETTINGS_CAP="$SETTINGS_CAP" CAP="$CAP" wp --path="$BN_WP_PATH" --exec="define('WP_ADMIN', true);" eval '
 $hub   = BuddyNext\Admin\AdminHub::class;
 $over  = array();
 $total = 0;
 foreach ( $hub::sections() as $key => $section ) {
 	$count  = count( $hub::get_tabs( (string) $key ) );
+	$cap    = "settings" === $key ? (int) getenv( "SETTINGS_CAP" ) : (int) getenv( "CAP" );
 	$total += $count;
-	printf( "  %-18s %d%s\n", $key, $count, $count > 5 ? "  <-- over the cap" : "" );
-	if ( $count > 5 ) {
+	printf( "  %-18s %d%s\n", $key, $count, $count > $cap ? "  <-- over the cap" : "" );
+	if ( $count > $cap ) {
 		$over[] = $key . " has " . $count;
 	}
 }
@@ -86,5 +90,5 @@ if echo "${REPORT}" | grep -q '^OVER:'; then
 fi
 
 echo ""
-echo "tab cap: OK — no section over ${CAP}"
+echo "tab cap: OK — no section over ${CAP} (Settings ${SETTINGS_CAP})"
 exit 0

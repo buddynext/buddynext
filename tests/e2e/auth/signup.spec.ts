@@ -57,7 +57,9 @@ test.describe('auth / signup', () => {
         const email = page.locator('input[type="email"]').first();
         const password = page.locator('input[type="password"]').first();
         test.skip((await email.count()) === 0, 'registration is closed on this site');
-        const alertText = async () => (await page.locator('.bn-auth-field__msg[role="alert"]:visible').first().textContent())?.trim();
+        // Client-side refusals show under the field they name (described by it, focus moved there),
+        // not in the form's top banner, which now carries only server answers.
+        const alertText = async () => (await page.locator('.bn-auth-field .bn-auth-field__msg:visible').first().textContent())?.trim();
 
         // A malformed address says so, not "fill in your email and password".
         await email.fill('notanemail');
@@ -73,6 +75,11 @@ test.describe('auth / signup', () => {
         await password.fill('');
         await password.press('Enter');
         await expect.poll(alertText).toBe('Please enter a password.');
+        // The message sits under the password field and marks it invalid, not in a
+        // banner at the top of the form that a sticky header can cover on a phone.
+        await expect(password).toHaveAttribute('aria-invalid', 'true');
+        const fieldMsg = page.locator('.bn-auth-field', { has: password }).locator('.bn-auth-field__msg:visible');
+        await expect(fieldMsg).toHaveText('Please enter a password.');
     });
 
     test('shows registration form on /login/signup/', async ({ page }) => {

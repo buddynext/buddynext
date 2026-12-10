@@ -105,6 +105,20 @@ class MessagesData {
 	}
 
 	/**
+	 * Whether this member may START a group (the "New group" switch). Being in a group needs only groups_enabled().
+	 *
+	 * MediaVerse 2.8.0 answers per member (a plan without group messages says no); older engines only know
+	 * whether groups exist.
+	 *
+	 * @param int $user_id Member.
+	 * @return bool
+	 */
+	public static function can_create_group( int $user_id ): bool {
+		$engine = array( '\WPMediaVerse\Messaging\MessagingController', 'can_create_group' );
+		return is_callable( $engine ) ? (bool) call_user_func( $engine, $user_id ) : self::groups_enabled();
+	}
+
+	/**
 	 * Is this conversation row a group (vs a 1-to-1 direct message)?
 	 *
 	 * @param mixed $conv Conversation row.
@@ -467,10 +481,6 @@ class MessagesData {
 		// inbox it only ever counted the first page.
 		if ( $svc && method_exists( $svc, 'count_conversations' ) ) {
 			$reqs = (int) $svc->count_conversations( $viewer, 'requests' );
-		} elseif ( 'requests' !== $tab && $svc ) {
-			// MVS < 2.3.0 has no count_conversations(). Fall back to a scoped
-			// fetch so the number is still correct on every tab.
-			$reqs = count( (array) $svc->get_conversations( $viewer, 'requests', $limit, 1 ) );
 		}
 
 		return array(
@@ -582,6 +592,8 @@ class MessagesData {
 			$messages[] = array(
 				'id'                => (int) self::val( $m, 'id', 0 ),
 				'body'              => (string) self::val( $m, 'content', '' ),
+				// 'system' = the engine's own line ("X added Y"), drawn as a note, not a bubble.
+				'message_type'      => (string) self::val( $m, 'message_type', 'text' ),
 				'created_at'        => (string) self::val( $m, 'created_at', '' ),
 				'sender_id'         => $sender_id,
 				'reactions'         => $reactions,

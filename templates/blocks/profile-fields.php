@@ -74,24 +74,16 @@ echo get_block_wrapper_attributes(
 				$field_type  = (string) ( $field['type'] ?? '' );
 				$field_value = $field['value'] ?? '';
 
-				// Build Free's default HTML for the value cell.
-				if ( 'url' === $field_type && ! empty( $field_value ) ) {
-					$default_html = sprintf(
-						'<a href="%1$s" class="bn-field-link" rel="nofollow noopener noreferrer" target="_blank">%2$s</a>',
-						esc_url( (string) $field_value ),
-						esc_html( (string) $field_value )
-					);
-				} else {
-					$default_html = esc_html( (string) $field_value );
-				}
+				// The same escaped display the About tab shows: labels for choices, chips for a
+				// multi-choice, a link for a URL. Empty when nothing is displayable.
+				$default_html = \BuddyNext\Profile\FieldType::render_display( $field, $field_value );
 
 				/**
-				 * Filter the rendered HTML for a single profile-field value.
+				 * Filter the rendered HTML for a single profile-field value in this block.
 				 *
-				 * Pro hooks here to render advanced field types (location maps,
-				 * file links, conditional widgets) without touching Free. The
-				 * default $default_html is already escaped — handlers MUST
-				 * return safe HTML.
+				 * $default_html is FieldType::render_display(), the same display the profile's About
+				 * tab shows, so a field type's own display (buddynext_field_render_display) is already
+				 * in it. Change it here only for this block. It is escaped; return safe HTML.
 				 *
 				 * @since 1.1.0
 				 *
@@ -109,6 +101,9 @@ echo get_block_wrapper_attributes(
 					$field_value,
 					(int) $user_id
 				);
+				if ( '' === trim( (string) $rendered_html ) ) {
+					continue;
+				}
 				?>
 				<div class="bn-profile-field">
 					<dt class="bn-profile-field__label">

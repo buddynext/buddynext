@@ -91,7 +91,7 @@ final class PanelRenderer {
 				}
 			}
 		}
-		foreach ( $nav->layer( 'metric' ) as $metric ) {
+		foreach ( array_merge( $nav->layer( 'metric' ), $nav->route_only() ) as $metric ) {
 			if ( $metric->id === $active && $metric->has_render() ) {
 				$metric->render_panel( $ctx );
 				return;

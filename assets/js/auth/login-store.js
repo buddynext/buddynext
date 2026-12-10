@@ -8,7 +8,7 @@
  * same form is posted natively to wp-login.php (its action), so members can
  * still sign in. See signInTheWordPressWay().
  */
-import { store, getContext } from '@wordpress/interactivity';
+import { store, getContext, withSyncEvent } from '@wordpress/interactivity';
 import { refusedBeforeBuddyNext, restError, restFetch, submitFormNatively } from '@buddynext/rest-client';
 
 /* -- i18n -------------------------------------------------------------- */
@@ -112,7 +112,7 @@ const loginStore = store( 'buddynext/auth-login', {
 			const c = ctx();
 			c.remember = !! ( event && event.target && event.target.checked );
 		},
-		* submitLogin( event ) {
+		submitLogin: withSyncEvent( function* ( event ) {
 			if ( event && typeof event.preventDefault === 'function' ) {
 				event.preventDefault();
 			}
@@ -163,13 +163,13 @@ const loginStore = store( 'buddynext/auth-login', {
 				c.error = t( 'genericError', 'Something went wrong. Try again.' );
 				c.submitting = false;
 			}
-		},
+		} ),
 		setTwofaCode( event ) {
 			const c = ctx();
 			c.twofaCode = event && event.target ? String( event.target.value || '' ) : '';
 			if ( c.twofaError ) { c.twofaError = ''; }
 		},
-		* submitTwoFactor( event ) {
+		submitTwoFactor: withSyncEvent( function* ( event ) {
 			if ( event && typeof event.preventDefault === 'function' ) {
 				event.preventDefault();
 			}
@@ -205,7 +205,7 @@ const loginStore = store( 'buddynext/auth-login', {
 				c.twofaError = t( 'genericError', 'Something went wrong. Try again.' );
 				c.submitting = false;
 			}
-		},
+		} ),
 		* sendEmailCode() {
 			const c = ctx();
 			if ( c.emailSent ) { return; }

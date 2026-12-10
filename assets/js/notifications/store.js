@@ -8,7 +8,7 @@
  *
  * Companion service: includes/Notifications/NotificationMessageService.php.
  */
-import { store, getContext } from '@wordpress/interactivity';
+import { store, getContext, withSyncEvent } from '@wordpress/interactivity';
 import { restFetch, toastRestError } from '@buddynext/rest-client';
 import { onNavReady } from '@buddynext/nav-init';
 
@@ -308,7 +308,7 @@ const notificationsStore = store( 'buddynext/notifications', {
 			}
 		},
 
-		markRead: async function ( event ) {
+		markRead: withSyncEvent( async function ( event ) {
 			var ctx     = getContext();
 			var row     = event.target.closest( '[data-notif-id]' );
 			var notifId = row ? row.dataset.notifId : null;
@@ -371,9 +371,9 @@ const notificationsStore = store( 'buddynext/notifications', {
 			if ( linkUrl ) {
 				window.location.href = linkUrl;
 			}
-		},
+		} ),
 
-		markReadOnly: async function ( event ) {
+		markReadOnly: withSyncEvent( async function ( event ) {
 			var ctx     = getContext();
 			var btn     = event.target.closest( '[data-notif-id]' );
 			var row     = event.target.closest( '.bn-notif-row' );
@@ -421,7 +421,7 @@ const notificationsStore = store( 'buddynext/notifications', {
 				}
 				toastRestError( e, t( 'markReadFailed', 'Could not mark this notification as read.' ) );
 			}
-		},
+		} ),
 
 		// Select mode on / off. Leaving it unticks everything.
 		toggleSelect: function () {
@@ -496,7 +496,7 @@ const notificationsStore = store( 'buddynext/notifications', {
 			toast( t( 'deleteSelectedDone', '%d notifications deleted.' ).replace( '%d', String( ids.length ) ), 'success' );
 		},
 
-		dismiss: async function ( event ) {
+		dismiss: withSyncEvent( async function ( event ) {
 			// Per-row delete — DELETE /me/notifications/{id}. Optimistically
 			// removes the row from the DOM and decrements the badge if the
 			// row was unread. Restores on error.
@@ -546,7 +546,7 @@ const notificationsStore = store( 'buddynext/notifications', {
 				return;
 			}
 			takeFromWeekTile( [ row ] );
-		},
+		} ),
 
 		// Accept a space invitation straight from its notification. POSTs to the
 		// space join endpoint (which promotes the 'invited' row to active), marks
@@ -563,7 +563,7 @@ const notificationsStore = store( 'buddynext/notifications', {
 		 * another moderator, and telling someone "8 accepted" when 6 were is worse
 		 * than telling them the truth.
 		 */
-		decideJoinRequests: async function ( event ) {
+		decideJoinRequests: withSyncEvent( async function ( event ) {
 			var ctx = getContext();
 			var btn = event.target.closest( '[data-space-id]' );
 			var row = event.target.closest( '.bn-notif-row' );
@@ -622,9 +622,9 @@ const notificationsStore = store( 'buddynext/notifications', {
 				for ( var k = 0; k < buttons.length; k++ ) { buttons[ k ].disabled = false; }
 				toast( t( 'bulkDecideFailed', 'Could not update those requests.' ), 'danger' );
 			}
-		},
+		} ),
 
-		acceptSpaceInvite: async function ( event ) {
+		acceptSpaceInvite: withSyncEvent( async function ( event ) {
 			var ctx     = getContext();
 			var btn     = event.target.closest( '[data-object-id]' );
 			var row     = event.target.closest( '.bn-notif-row' );
@@ -674,12 +674,12 @@ const notificationsStore = store( 'buddynext/notifications', {
 				for ( var k = 0; k < buttons.length; k++ ) { buttons[ k ].disabled = false; }
 				toast( t( 'networkError', 'Network error. Try again.' ), 'error' );
 			}
-		},
+		} ),
 
 		// Decline a space invitation from its notification. POSTs to the space
 		// leave endpoint (removes the 'invited' row), marks the notification read,
 		// and removes the row.
-		declineSpaceInvite: async function ( event ) {
+		declineSpaceInvite: withSyncEvent( async function ( event ) {
 			var ctx     = getContext();
 			var btn     = event.target.closest( '[data-object-id]' );
 			var row     = event.target.closest( '.bn-notif-row' );
@@ -721,7 +721,7 @@ const notificationsStore = store( 'buddynext/notifications', {
 				for ( var k = 0; k < buttons.length; k++ ) { buttons[ k ].disabled = false; }
 				toast( t( 'networkError', 'Network error. Try again.' ), 'error' );
 			}
-		},
+		} ),
 
 		openAndMark: async function ( event ) {
 			// Anchor's native navigation handles the URL; we only need to

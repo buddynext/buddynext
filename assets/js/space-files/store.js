@@ -24,7 +24,7 @@
  * lights up here with no BuddyNext change.
  */
 
-import { store, getContext, getElement } from '@wordpress/interactivity';
+import { store, getContext, getElement, withSyncEvent } from '@wordpress/interactivity';
 
 // Widest a rendered page is drawn, in CSS pixels — the canvas underneath is
 // sized in DEVICE pixels, so an unbounded page on a 3x phone is a 3000px bitmap
@@ -260,7 +260,7 @@ store( 'buddynext/space-files', {
 		closeShare() {
 			getContext().shareOpen = false;
 		},
-		async addMember( event ) {
+		addMember: withSyncEvent( async function ( event ) {
 			event.preventDefault();
 			const ctx = getContext();
 			const form = event.target;
@@ -289,7 +289,7 @@ store( 'buddynext/space-files', {
 			} finally {
 				ctx.shareBusy = false;
 			}
-		},
+		} ),
 		async createLink() {
 			const ctx = getContext();
 			const sel = document.querySelector( '.bn-share__link-perm' );

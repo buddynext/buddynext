@@ -118,6 +118,7 @@ class PartnerCardWriteTest extends \WP_UnitTestCase {
 	 * @return void
 	 */
 	public function test_member_link_meta_keeps_only_the_preview(): void {
+		$this->setExpectedIncorrectUsage( PostService::class . '::create' );
 		$id = ( new PostService() )->create(
 			$this->member,
 			array(
@@ -147,11 +148,82 @@ class PartnerCardWriteTest extends \WP_UnitTestCase {
 	}
 
 	/**
+	 * An add-on keeps its own link_meta keys through buddynext_member_link_meta_keys; a reserved key
+	 * stays refused even when an add-on names it, and an unnamed key is reported, not dropped silently.
+	 *
+	 * @return void
+	 */
+	public function test_member_link_meta_keeps_keys_an_addon_names(): void {
+		$this->setExpectedIncorrectUsage( 'buddynext_member_link_meta_keys' );
+		$this->setExpectedIncorrectUsage( PostService::class . '::create' );
+		$keys = static fn(): array => array( 'acme_video_id', 'acme_transcript', 'acme_minutes', 'post_id' );
+		add_filter( 'buddynext_member_link_meta_keys', $keys );
+		$read = static fn( int $id ): ?array => json_decode( (string) $GLOBALS['wpdb']->get_var( $GLOBALS['wpdb']->prepare( "SELECT link_meta FROM {$GLOBALS['wpdb']->prefix}bn_posts WHERE id = %d", $id ) ), true );
+
+		$text = ( new PostService() )->create(
+			$this->member,
+			array(
+				'type'      => 'text',
+				'content'   => 'Episode notes',
+				'link_meta' => array(
+					'acme_video_id'   => 'abc123',
+					'acme_transcript' => "Line one\nLine two<script>x</script>",
+					'acme_minutes'    => 42,
+					'post_id'         => 9,
+					'acme_other'      => 'not named',
+				),
+			)
+		);
+		$this->assertIsInt( $text );
+		$stored = (array) $read( $text );
+		ksort( $stored );
+		$this->assertSame(
+			array(
+				'acme_minutes'    => 42,
+				'acme_transcript' => "Line one\nLine two",
+				'acme_video_id'   => 'abc123',
+			),
+			$stored,
+			'Named keys are kept as plain text; the reserved post_id and the unnamed key are not.'
+		);
+
+		// On a link with no signed preview, the typed preview text goes and the add-on's keys stay.
+		$link = ( new PostService() )->create(
+			$this->member,
+			array(
+				'type'      => 'link',
+				'content'   => 'look',
+				'link_url'  => 'https://example.test/b',
+				'link_meta' => array(
+					'title'         => 'Typed headline',
+					'acme_video_id' => 'xyz',
+				),
+			)
+		);
+		$this->assertSame( array( 'acme_video_id' => 'xyz' ), $read( $link ) );
+
+		// The add-on's text meets the same content rules as the post itself.
+		update_option( 'buddynext_banned_words', "forbiddenword\n" );
+		$banned = ( new PostService() )->create(
+			$this->member,
+			array(
+				'type'      => 'text',
+				'content'   => 'Clean words',
+				'link_meta' => array( 'acme_transcript' => 'a forbiddenword here' ),
+			)
+		);
+		$this->assertWPError( $banned, 'A banned word in an add-on key was saved.' );
+		delete_option( 'buddynext_banned_words' );
+		remove_filter( 'buddynext_member_link_meta_keys', $keys );
+	}
+
+	/**
 	 * A forged article id never pairs a member card with a post; the real card still does.
 	 *
 	 * @return void
 	 */
 	public function test_article_pairing_comes_only_from_the_bridge(): void {
+		$this->setExpectedIncorrectUsage( PostService::class . '::create' );
 		$admin   = self::factory()->user->create( array( 'role' => 'administrator' ) );
 		$private = self::factory()->post->create(
 			array(
