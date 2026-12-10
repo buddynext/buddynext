@@ -190,7 +190,7 @@ BuddyNext therefore re-derives the state rather than trusting the events:
 wp buddynext-pro reconcile-memberships                      # dry run, changes nothing
 wp buddynext-pro reconcile-memberships --execute
 wp buddynext-pro reconcile-memberships --source=acme-crm --execute
-wp buddynext-pro reconcile-memberships --user=42 --execute
+wp buddynext-pro reconcile-memberships --member=42 --execute
 ```
 
 It also runs nightly, and once more whenever the set of installed bridges changes - so a bridge switched back on after a week catches up immediately instead of waiting for the next sweep.
