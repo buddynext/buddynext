@@ -356,10 +356,23 @@ do_action( 'buddynext_profile_edit_before', isset( $user_id ) ? (int) $user_id :
 				?>
 			</h1>
 			<p class="bn-ep-subtitle"><?php esc_html_e( 'How others see you across the community.', 'buddynext' ); ?></p>
-			<a class="bn-btn bn-ep-settings-link" data-variant="secondary" data-size="sm" href="<?php echo esc_url( \BuddyNext\Core\PageRouter::settings_url() ); ?>">
-				<?php esc_html_e( 'Account & settings', 'buddynext' ); ?>
-				<?php buddynext_icon( 'chevron-right' ); ?>
-			</a>
+			<?php
+			// Your own page opens your account settings. Editing someone else, the settings
+			// page would show YOUR account, so an admin goes to that member's People screen
+			// and anyone else (a moderator with no wp-admin) gets no button.
+			$bn_settings_href = '';
+			if ( $user_id === $current_user_id ) {
+				$bn_settings_href = \BuddyNext\Core\PageRouter::settings_url();
+			} elseif ( \BuddyNext\Admin\Members::can_edit_member( $user_id ) ) {
+				$bn_settings_href = \BuddyNext\Admin\Members::edit_member_url( $user_id );
+			}
+			?>
+			<?php if ( '' !== $bn_settings_href ) : ?>
+				<a class="bn-btn bn-ep-settings-link" data-variant="secondary" data-size="sm" href="<?php echo esc_url( $bn_settings_href ); ?>">
+					<?php esc_html_e( 'Account & settings', 'buddynext' ); ?>
+					<?php buddynext_icon( 'chevron-right' ); ?>
+				</a>
+			<?php endif; ?>
 		</header>
 
 		<!-- Main form column -->

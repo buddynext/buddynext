@@ -87,6 +87,16 @@ class MemberEditForm {
 		if ( $saved ) {
 			AdminPageBase::render_notice( __( 'Profile updated successfully.', 'buddynext' ), 'success', false, array( 'data-bn-clear-param' => 'saved bn_error' ) );
 		}
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display-only flag set by our own redirect.
+		if ( 'reset_sent' === sanitize_key( wp_unslash( $_GET['bn_notice'] ?? '' ) ) ) {
+			AdminPageBase::render_notice(
+				/* translators: %s: member email address. */
+				sprintf( __( 'Password reset link sent to %s.', 'buddynext' ), $wp_user->user_email ),
+				'success',
+				false,
+				array( 'data-bn-clear-param' => 'bn_notice' )
+			);
+		}
 
 		/*
 		 * An eight-branch if/elseif chain that only ever picked a string was a
@@ -107,6 +117,9 @@ class MemberEditForm {
 			'email_taken'        => __( 'Not saved: that email address is already in use by another account.', 'buddynext' ),
 			'email_invalid'      => __( 'Not saved: please enter a valid email address.', 'buddynext' ),
 			'role_invalid'       => __( 'Not saved: the selected role is not valid.', 'buddynext' ),
+			'password_short'     => __( 'Not saved: the new password needs at least 8 characters.', 'buddynext' ),
+			'reset_limited'      => __( 'Too many reset emails for this member. Try again in 15 minutes.', 'buddynext' ),
+			'reset_failed'       => __( 'Reset link not sent: WordPress could not send the email. Check the site can send mail.', 'buddynext' ),
 			// Multisite: WordPress lets only a network administrator change another
 			// member's account details or a super admin's account at all.
 			'account_forbidden'  => __( 'Not saved: you do not have permission to change this member\'s email, display name or profile URL.', 'buddynext' ),
@@ -275,6 +288,18 @@ class MemberEditForm {
 						<?php wp_nonce_field( 'bn_verify_member' ); ?>
 						<button type="submit" class="bn-btn" data-variant="secondary" data-size="sm">
 							<?php esc_html_e( 'Mark email verified', 'buddynext' ); ?>
+						</button>
+					</form>
+				<?php endif; ?>
+
+				<?php // Not on your own account: like core's Users screen, a reset is something you send someone else. ?>
+				<?php if ( get_current_user_id() !== (int) $user_id && \BuddyNext\Admin\Members::can_edit_member( $user_id ) ) : ?>
+					<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+						<input type="hidden" name="action" value="bn_send_member_reset">
+						<input type="hidden" name="user_id" value="<?php echo absint( $user_id ); ?>">
+						<?php wp_nonce_field( 'bn_send_member_reset' ); ?>
+						<button type="submit" class="bn-btn" data-variant="secondary" data-size="sm">
+							<?php esc_html_e( 'Send password reset link', 'buddynext' ); ?>
 						</button>
 					</form>
 				<?php endif; ?>
@@ -498,6 +523,25 @@ class MemberEditForm {
 						</p>
 					</div>
 				</div>
+				<?php // Your own password is changed in your account settings, like every member's. ?>
+				<?php if ( ! $bn_account_ro && ! $bn_own_account ) : ?>
+					<div class="bn-field-row">
+						<div class="bn-label"><label for="bn-new-password"><?php esc_html_e( 'New password', 'buddynext' ); ?></label></div>
+						<div class="bn-control">
+							<input type="password" id="bn-new-password" name="bn_new_password" value="" class="bn-input" autocomplete="new-password" minlength="<?php echo absint( \BuddyNext\Auth\AuthController::MIN_PASSWORD_LENGTH ); ?>">
+							<p class="bn-edit-hint"><?php esc_html_e( 'Leave blank to keep the current password. At least 8 characters. Saving a new one signs the member out everywhere and emails them that it changed.', 'buddynext' ); ?></p>
+						</div>
+					</div>
+				<?php elseif ( $bn_own_account ) : ?>
+					<div class="bn-field-row">
+						<div class="bn-label"><?php esc_html_e( 'Password', 'buddynext' ); ?></div>
+						<div class="bn-control">
+							<p class="bn-edit-hint">
+								<a href="<?php echo esc_url( \BuddyNext\Core\PageRouter::settings_url() ); ?>"><?php esc_html_e( 'Change your own password in your account settings.', 'buddynext' ); ?></a>
+							</p>
+						</div>
+					</div>
+				<?php endif; ?>
 				<?php $this->close_section(); ?>
 
 				<?php

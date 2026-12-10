@@ -145,17 +145,7 @@ class MemberTypesManager {
 		// keyed on `view=edit-member` and reads `saved=1` (MemberEditForm), so the
 		// previous `action=edit&msg=type_saved` fell through to the members list and
 		// showed nothing — use the keys the edit screen actually consumes.
-		wp_safe_redirect(
-			add_query_arg(
-				array(
-					'page'    => 'buddynext-members',
-					'view'    => 'edit-member',
-					'user_id' => $user_id,
-					'saved'   => '1',
-				),
-				admin_url( 'admin.php' )
-			)
-		);
+		wp_safe_redirect( add_query_arg( 'saved', '1', \BuddyNext\Admin\Members::edit_member_url( $user_id ) ) );
 		exit;
 	}
 

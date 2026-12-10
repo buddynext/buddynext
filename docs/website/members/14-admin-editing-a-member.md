@@ -20,13 +20,26 @@ The edit screen is organized into an **Account** tab plus one tab per profile fi
 |---|---|
 | Account - Profile Photo | Upload a new avatar, or remove the current one. Same 2 MB / JPEG, PNG, GIF, or WebP limit as a member's own upload. |
 | Account - Cover Photo | Upload a new cover photo, or remove the current one. Same 5 MB limit as a member's own upload. |
-| Account - Account | Display name, email address, WordPress role, and the member's profile URL slug (their handle - see [Setting a username](01-member-profiles.md#setting-a-username-your-profile-handle)). |
+| Account - Account | Display name, email address, WordPress role, the member's profile URL slug (their handle - see [Setting a username](01-member-profiles.md#setting-a-username-your-profile-handle)), and a **New password** for the member. |
 | Account - Member Type, Membership, Labels | Rendered here by the relevant feature when it is active - see [Member Types](05-member-types.md) for the type dropdown. |
 | Each profile field group's tab | Every field in that group, flat or repeater, with the same input control the member sees on their own Edit Profile form. |
 
-Hero actions above the tabs also let you **mark the member's email verified** (see [Email Verification](../accounts-access/04-email-verification.md)) and **suspend or unsuspend** the member, when those features are on.
+Hero actions above the tabs also let you **send a password reset link**, **mark the member's email verified** (see [Email Verification](../accounts-access/04-email-verification.md)) and **suspend or unsuspend** the member, when those features are on.
 
-Selecting **Save Profile** submits everything on the page at once.
+Selecting **Save changes** submits everything on the page at once.
+
+## Helping a member with their password
+
+Two tools help a member who cannot sign in. Both are for other members only: your own password is changed in your own account settings, and your own edit screen shows a link there instead.
+
+- **Send password reset link** (top of the screen) emails the member the same branded reset link they would get from **Forgot password** on the login page. They choose the new password themselves, so you never know it. A member can be sent 3 links in 15 minutes; after that the screen asks you to wait. If your site cannot send email, the screen says the link was not sent.
+- **New password** (Account tab) sets a password for the member when you select **Save changes**. Leave it blank to keep the current one. It needs at least 8 characters, the same rule members follow. Saving it signs the member out on every device and emails them that their password changed.
+
+Prefer the reset link: the member keeps a password only they know. Use **New password** when the member cannot receive email, then ask them to change it after they sign in.
+
+## Opening this screen from a member's profile
+
+When an administrator opens another member's **Edit Profile** page on the site, the **Account & settings** button there opens this screen for that member. On your own Edit Profile it opens your own account settings. Moderators who can edit profiles but have no wp-admin access do not see the button.
 
 ## Who can edit what
 
@@ -44,6 +57,7 @@ Editing follows WordPress's own rules for editing a user, so BuddyNext never let
 - **Avatars in lists.** The Members list and the edit screen show each member's own photo, not initials only. The Email Log and member search show them too.
 - **A photo that cannot be processed is reported.** If the image editor cannot process an avatar or cover, the rest of your edit is still saved and the notice tells you which photo was not. Uploads are checked by the file's real contents, not the type the browser reports.
 - **You cannot suspend your own account.** An administrator suspending themselves is refused, and on a network a site administrator cannot suspend a network super admin.
+- **Password tools follow WordPress's rules too.** They need permission to edit that member, so on a network only a super admin can reset a super admin's password.
 
 - **The same validation applies.** A save goes through the identical profile-save logic a member's own edit uses - a required field left empty, an out-of-range number, or a malformed value is rejected with the same message, attributed to the same field, rather than silently accepted from the admin screen.
 - **The whole save is atomic.** If any field fails validation, nothing on the page is saved - not even the fields that were fine. This avoids a half-written profile that no longer matches what you see on screen. Fix the flagged field and save again.
