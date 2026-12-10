@@ -112,6 +112,12 @@ class MemberPasswordToolsTest extends \WP_UnitTestCase {
 		$this->assertStringContainsString( 'bn_error=reset_limited', $this->post( 'bn_send_member_reset', array() ) );
 	}
 
+	public function test_an_admin_cannot_send_a_reset_to_their_own_account(): void {
+		$this->member = get_current_user_id();
+		$this->expectException( \WPDieException::class );
+		$this->post( 'bn_send_member_reset', array() );
+	}
+
 	public function test_a_member_without_admin_rights_cannot_send_a_reset(): void {
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'subscriber' ) ) );
 		$this->expectException( \WPDieException::class );

@@ -585,7 +585,7 @@ class Members extends AdminPageBase {
 
 		$user_id = absint( wp_unslash( $_POST['user_id'] ?? 0 ) );
 		$wp_user = $user_id > 0 ? get_userdata( $user_id ) : false;
-		if ( ! $wp_user || ! self::can_edit_member( $user_id ) ) {
+		if ( ! $wp_user || get_current_user_id() === $user_id || ! self::can_edit_member( $user_id ) ) {
 			wp_die( esc_html__( 'You do not have permission to perform this action.', 'buddynext' ), 403 );
 		}
 

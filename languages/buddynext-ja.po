@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BuddyNext 1.3.2\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/buddynext\n"
-"POT-Creation-Date: 2026-12-10T03:49:11+00:00\n"
+"POT-Creation-Date: 2026-12-10T04:14:08+00:00\n"
 "PO-Revision-Date: 2026-07-08T06:01:07+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -205,7 +205,7 @@ msgstr "ゴミ箱に移動"
 #: bootstrap.php:1539 includes/Admin/ActivityAdmin.php:354
 #: includes/Admin/ActivityAdmin.php:438 includes/Admin/AdminPageBase.php:924
 #: includes/Admin/EmailEditor.php:1270 includes/Admin/EmailEditor.php:1315
-#: includes/Admin/Members.php:2368 includes/Admin/Members/AvatarSettings.php:89
+#: includes/Admin/Members.php:2382 includes/Admin/Members/AvatarSettings.php:89
 #: includes/Admin/Members/ProfileFieldsManager.php:2241
 #: includes/Admin/Members/ProfileFieldsManager.php:2420
 #: includes/Admin/Members/ProfileFieldsManager.php:2484
@@ -568,7 +568,7 @@ msgstr "メンバーのユーザー ID。"
 msgid "The other member's user ID."
 msgstr "相手のメンバーのユーザー ID。"
 
-#: includes/Abilities/MemberAbilities.php:83 includes/Admin/Members.php:1930
+#: includes/Abilities/MemberAbilities.php:83 includes/Admin/Members.php:1944
 #: templates/community-admin.php:453
 #: templates/parts/member-directory-filter-bar.php:165
 #: templates/parts/member-directory-filter-bar.php:173
@@ -922,7 +922,7 @@ msgstr "コンテンツまたは投稿者を検索…"
 msgid "Filter by type"
 msgstr "種類で絞り込み"
 
-#: includes/Admin/ActivityAdmin.php:200 includes/Admin/Members.php:1951
+#: includes/Admin/ActivityAdmin.php:200 includes/Admin/Members.php:1965
 #: templates/community-admin.php:198
 #: templates/parts/member-directory-filter-bar.php:212
 msgid "All types"
@@ -945,7 +945,7 @@ msgid "To date"
 msgstr "終了日"
 
 #: includes/Admin/ActivityAdmin.php:219 includes/Admin/EmailLog.php:385
-#: includes/Admin/Members.php:1967 includes/Admin/ModerationQueue.php:1085
+#: includes/Admin/Members.php:1981 includes/Admin/ModerationQueue.php:1085
 #: templates/community-admin.php:1001
 #: templates/parts/space-members-body.php:292
 msgid "Filter"
@@ -973,12 +973,12 @@ msgstr "アクティビティが見つかりません"
 msgid "Try a different search, type, status or date range."
 msgstr "別の検索語、種類、ステータス、または日付範囲をお試しください。"
 
-#: includes/Admin/ActivityAdmin.php:248 includes/Admin/Members.php:1985
+#: includes/Admin/ActivityAdmin.php:248 includes/Admin/Members.php:1999
 #: includes/Admin/Spaces.php:542
 msgid "Bulk action"
 msgstr "一括操作"
 
-#: includes/Admin/ActivityAdmin.php:250 includes/Admin/Members.php:1987
+#: includes/Admin/ActivityAdmin.php:250 includes/Admin/Members.php:2001
 #: includes/Admin/Spaces.php:544
 msgid "Bulk actions"
 msgstr "一括操作"
@@ -1018,7 +1018,7 @@ msgstr "非表示"
 msgid "Restore"
 msgstr "復元"
 
-#: includes/Admin/ActivityAdmin.php:255 includes/Admin/Members.php:1991
+#: includes/Admin/ActivityAdmin.php:255 includes/Admin/Members.php:2005
 #: includes/Admin/ModerationQueue.php:357 includes/Admin/Spaces.php:549
 #: includes/Core/AssetService.php:1679 includes/Core/AssetService.php:1983
 #: includes/Media/MediaAssets.php:164 templates/parts/filter-strip.php:201
@@ -1060,7 +1060,7 @@ msgstr "エンゲージメント"
 #: includes/Admin/ActivityAdmin.php:267 includes/Admin/ActivityAdmin.php:333
 #: includes/Admin/AnnouncementsAdmin.php:132
 #: includes/Admin/AnnouncementsAdmin.php:169 includes/Admin/EmailLog.php:427
-#: includes/Admin/Members.php:2024 includes/Admin/Members.php:2151
+#: includes/Admin/Members.php:2038 includes/Admin/Members.php:2165
 #: includes/Admin/Members/InviteManager.php:456
 #: includes/Admin/Settings.php:3938 includes/Admin/Settings.php:3980
 #: includes/Privacy/PrivacyTools.php:720 includes/Privacy/PrivacyTools.php:773
@@ -1078,8 +1078,8 @@ msgstr "投稿日時"
 
 #: includes/Admin/ActivityAdmin.php:269 includes/Admin/ActivityAdmin.php:341
 #: includes/Admin/AnnouncementsAdmin.php:133
-#: includes/Admin/AnnouncementsAdmin.php:170 includes/Admin/Members.php:2056
-#: includes/Admin/Members.php:2175
+#: includes/Admin/AnnouncementsAdmin.php:170 includes/Admin/Members.php:2070
+#: includes/Admin/Members.php:2189
 #: includes/Admin/Members/ApprovalManager.php:363
 #: includes/Admin/Members/ApprovalManager.php:392
 #: includes/Admin/Members/InviteManager.php:459
@@ -1113,7 +1113,7 @@ msgid "%1$s reactions, %2$s comments, %3$s shares"
 msgstr "%1$s 件のリアクション、%2$s 件のコメント、%3$s 件のシェア"
 
 #: includes/Admin/ActivityAdmin.php:315
-#: includes/Admin/AnnouncementsAdmin.php:154 includes/Admin/Members.php:2120
+#: includes/Admin/AnnouncementsAdmin.php:154 includes/Admin/Members.php:2134
 #: includes/Admin/Members/ApprovalManager.php:387
 #: includes/Admin/Members/MemberTypesManager.php:233
 #: includes/Admin/Settings.php:3842 includes/Admin/Settings.php:3966
@@ -1125,7 +1125,7 @@ msgstr "詳細を表示"
 msgid "Reactions · Comments · Shares"
 msgstr "リアクション · コメント · シェア"
 
-#: includes/Admin/ActivityAdmin.php:343 includes/Admin/Members.php:2181
+#: includes/Admin/ActivityAdmin.php:343 includes/Admin/Members.php:2195
 #: includes/Admin/NavManager.php:283 includes/Admin/Spaces.php:689
 #: includes/Core/PageRouter.php:2331
 #: includes/Notifications/IntegrationNotificationListener.php:306
@@ -1135,7 +1135,7 @@ msgstr "リアクション · コメント · シェア"
 msgid "View"
 msgstr "表示"
 
-#: includes/Admin/ActivityAdmin.php:344 includes/Admin/Members.php:2189
+#: includes/Admin/ActivityAdmin.php:344 includes/Admin/Members.php:2203
 #: includes/Admin/Members/MemberTypesManager.php:270
 #: includes/Admin/NavManager.php:285 includes/Admin/Spaces.php:901
 #: includes/Core/AssetService.php:1260
@@ -1186,7 +1186,7 @@ msgstr "アクティビティのコンテンツ"
 #: includes/Admin/IntegrationControlsAdmin.php:352
 #: includes/Admin/IsolationAdmin.php:254
 #: includes/Admin/Members/AvatarSettings.php:186
-#: includes/Admin/Members/MemberEditForm.php:664
+#: includes/Admin/Members/MemberEditForm.php:665
 #: includes/Admin/Members/ProfileFieldsManager.php:1825
 #: includes/Admin/Members/ProfileFieldsManager.php:2240
 #: includes/Admin/Members/ProfileFieldsManager.php:2418
@@ -1266,9 +1266,9 @@ msgstr "リンクのプレビューを削除（テキストのリンクは残り
 #: includes/Admin/AppearanceTab.php:189
 #: includes/Admin/IntegrationControlsAdmin.php:483
 #: includes/Admin/IsolationAdmin.php:297 includes/Admin/Members.php:589
-#: includes/Admin/Members.php:646 includes/Admin/Members.php:677
-#: includes/Admin/Members.php:714 includes/Admin/Members.php:854
-#: includes/Admin/Members.php:882 includes/Admin/Members.php:1110
+#: includes/Admin/Members.php:660 includes/Admin/Members.php:691
+#: includes/Admin/Members.php:728 includes/Admin/Members.php:868
+#: includes/Admin/Members.php:896 includes/Admin/Members.php:1124
 #: includes/Admin/Members/AvatarSettings.php:103
 #: includes/Admin/Members/MemberExport.php:42
 #: includes/Admin/Members/ProfileFieldsManager.php:527
@@ -1417,7 +1417,7 @@ msgstr "公開済み"
 msgid "Scheduled"
 msgstr "予約済み"
 
-#: includes/Admin/ActivityAdmin.php:788 includes/Admin/Members.php:1564
+#: includes/Admin/ActivityAdmin.php:788 includes/Admin/Members.php:1578
 #: includes/Admin/Members/InviteManager.php:286
 #: includes/Admin/Members/InviteManager.php:479
 #: includes/Admin/ModerationQueue.php:73
@@ -1445,8 +1445,8 @@ msgid "Get Started"
 msgstr "はじめに"
 
 #: includes/Admin/AdminHub.php:78 includes/Admin/GetStartedScreen.php:204
-#: includes/Admin/Insights.php:82 includes/Admin/Members.php:1471
-#: includes/Admin/Members.php:1557
+#: includes/Admin/Insights.php:82 includes/Admin/Members.php:1485
+#: includes/Admin/Members.php:1571
 #: includes/Admin/Members/MemberTypesManager.php:213
 #: includes/Admin/Members/MemberTypesManager.php:237
 #: includes/Admin/ModerationQueue.php:319 includes/Admin/NavManager.php:1163
@@ -1867,8 +1867,8 @@ msgstr "終了済み"
 msgid "Not live"
 msgstr "非公開"
 
-#: includes/Admin/AnnouncementsAdmin.php:228 includes/Admin/Members.php:1873
-#: includes/Admin/Members.php:2157 includes/Admin/Settings.php:3323
+#: includes/Admin/AnnouncementsAdmin.php:228 includes/Admin/Members.php:1887
+#: includes/Admin/Members.php:2171 includes/Admin/Settings.php:3323
 #: includes/Admin/Settings.php:3658 includes/Admin/Settings.php:3983
 #: includes/Onboarding/SetupWizard.php:1471
 #: includes/Onboarding/SetupWizard.php:1516 templates/spaces/directory.php:235
@@ -2936,7 +2936,7 @@ msgstr "すべてのメール"
 
 #: includes/Admin/EmailLog.php:392
 #: includes/Admin/IntegrationControlsAdmin.php:169
-#: includes/Admin/Members.php:1869 includes/Admin/Members/InviteManager.php:290
+#: includes/Admin/Members.php:1883 includes/Admin/Members/InviteManager.php:290
 #: includes/Admin/Spaces.php:462 templates/feed/explore.php:128
 #: templates/notifications/index.php:330 templates/parts/dm-rail.php:65
 #: templates/parts/space-members-panel.php:89 templates/search/results.php:373
@@ -3016,8 +3016,8 @@ msgid "Email log pagination"
 msgstr "メールログのページ送り"
 
 #: includes/Admin/EmailLog.php:518
-#: includes/Admin/Members/MemberEditForm.php:357
-#: includes/Admin/Members/MemberEditForm.php:459
+#: includes/Admin/Members/MemberEditForm.php:358
+#: includes/Admin/Members/MemberEditForm.php:460
 #: includes/Core/PageRouter.php:4300
 #: templates/parts/settings-account-fields.php:56
 msgid "Account"
@@ -3501,7 +3501,7 @@ msgstr "BuddyNextのページで%sをスキップ"
 msgid "Members directory"
 msgstr "メンバーディレクトリ"
 
-#: includes/Admin/Members.php:76 includes/Admin/Members.php:1480
+#: includes/Admin/Members.php:76 includes/Admin/Members.php:1494
 msgid "Manage your community members"
 msgstr "コミュニティのメンバーを管理します"
 
@@ -3529,7 +3529,7 @@ msgstr "メンバータイプ"
 msgid "Group members by what they do in your community"
 msgstr "コミュニティでの役割ごとにメンバーをグループ分けします"
 
-#: includes/Admin/Members.php:96 includes/Admin/Members.php:1561
+#: includes/Admin/Members.php:96 includes/Admin/Members.php:1575
 msgid "Invites"
 msgstr "招待"
 
@@ -3537,7 +3537,7 @@ msgstr "招待"
 msgid "Invite people to join, one by one or in bulk"
 msgstr "1人ずつ、またはまとめて、人を招待します"
 
-#: includes/Admin/Members.php:100 includes/Admin/Members.php:2155
+#: includes/Admin/Members.php:100 includes/Admin/Members.php:2169
 msgid "Pending approval"
 msgstr "承認待ち"
 
@@ -3574,8 +3574,8 @@ msgid "The member was not suspended. Please try again."
 msgstr "メンバーは停止されませんでした。もう一度お試しください。"
 
 #. translators: singular/plural label for the space member-count stat.
-#: includes/Admin/Members.php:757 includes/Admin/Members.php:833
-#: includes/Admin/Members.php:2020 includes/Admin/Members.php:2070
+#: includes/Admin/Members.php:771 includes/Admin/Members.php:847
+#: includes/Admin/Members.php:2034 includes/Admin/Members.php:2084
 #: includes/Admin/Members/ApprovalManager.php:360
 #: includes/Admin/Members/ApprovalManager.php:383
 #: includes/Admin/Members/MemberDisplay.php:96
@@ -3607,7 +3607,7 @@ msgid "Member"
 msgid_plural "Members"
 msgstr[0] "メンバー"
 
-#: includes/Admin/Members.php:758 includes/Admin/Members.php:832
+#: includes/Admin/Members.php:772 includes/Admin/Members.php:846
 #: includes/Admin/ModerationQueue.php:867 includes/Core/AssetService.php:1686
 #: includes/Sidebar/Providers/SpaceSidebarProvider.php:349
 #: templates/community-admin.php:560 templates/community-admin.php:568
@@ -3620,7 +3620,7 @@ msgid "Moderator"
 msgid_plural "Moderators"
 msgstr[0] "モデレーター"
 
-#: includes/Admin/Members.php:759 includes/Admin/Members.php:831
+#: includes/Admin/Members.php:773 includes/Admin/Members.php:845
 #: includes/Admin/Members/MemberDisplay.php:80
 #: includes/Core/AssetService.php:1816 includes/Core/PageRouter.php:1401
 #: includes/Messages/MessagesData.php:188
@@ -3632,73 +3632,73 @@ msgstr[0] "モデレーター"
 msgid "Admin"
 msgstr "管理者"
 
-#: includes/Admin/Members.php:764 includes/Admin/Members.php:2023
-#: includes/Admin/Members.php:2125
+#: includes/Admin/Members.php:778 includes/Admin/Members.php:2037
+#: includes/Admin/Members.php:2139
 msgid "Community role"
 msgstr "コミュニティの役割"
 
-#: includes/Admin/Members.php:768 includes/Admin/Members.php:2021
-#: includes/Admin/Members.php:2124
-#: includes/Admin/Members/MemberEditForm.php:482
+#: includes/Admin/Members.php:782 includes/Admin/Members.php:2035
+#: includes/Admin/Members.php:2138
+#: includes/Admin/Members/MemberEditForm.php:483
 #: includes/Privacy/PrivacyTools.php:941
 msgid "Role"
 msgstr "役割"
 
-#: includes/Admin/Members.php:778
+#: includes/Admin/Members.php:792
 msgid "Controls moderation powers inside the community. Separate from the WordPress role above. Saved with the profile."
 msgstr "コミュニティ内のモデレーション権限を設定します。上記の WordPress のロールとは別に管理されます。プロフィールと一緒に保存されます。"
 
-#: includes/Admin/Members.php:780
+#: includes/Admin/Members.php:794
 msgid "Moderators can open any member's media, private included, so they can act on reports."
 msgstr "モデレーターは、通報に対応できるよう、非公開を含むすべてのメンバーのメディアを開けます。"
 
-#: includes/Admin/Members.php:1524 includes/Admin/ModerationQueue.php:1093
+#: includes/Admin/Members.php:1538 includes/Admin/ModerationQueue.php:1093
 msgid "Export CSV"
 msgstr "CSV をエクスポート"
 
-#: includes/Admin/Members.php:1558 includes/Onboarding/SetupWizard.php:170
+#: includes/Admin/Members.php:1572 includes/Onboarding/SetupWizard.php:170
 #: assets/js/blocks.js:543
 msgid "Profile Fields"
 msgstr "プロフィール項目"
 
-#: includes/Admin/Members.php:1559
+#: includes/Admin/Members.php:1573
 msgid "Avatar & cover"
 msgstr "アバターとカバー画像"
 
-#: includes/Admin/Members.php:1560 includes/Profile/FieldType.php:203
+#: includes/Admin/Members.php:1574 includes/Profile/FieldType.php:203
 msgid "Member Types"
 msgstr "メンバータイプ"
 
 #. translators: %d: number of members.
-#: includes/Admin/Members.php:1625
+#: includes/Admin/Members.php:1639
 #, php-format
 msgid "%d member cannot be mentioned"
 msgid_plural "%d members cannot be mentioned"
 msgstr[0] "メンションできないメンバーが%d人います"
 
-#: includes/Admin/Members.php:1644
+#: includes/Admin/Members.php:1658
 msgid "Their profile address contains characters that mentions do not support, usually from an import. Repairing normalises it to a mentionable form. The affected members' profile addresses will change."
 msgstr "これらのメンバーのプロフィールアドレスには、メンションで使用できない文字が含まれています(通常はインポート時に発生します)。修復すると、メンションできる形式に正規化されます。対象メンバーのプロフィールアドレスは変更されます。"
 
-#: includes/Admin/Members.php:1649
+#: includes/Admin/Members.php:1663
 msgid "Repair handles"
 msgstr "ハンドルを修復"
 
 #. translators: %d: number of members repaired.
-#: includes/Admin/Members.php:1681
+#: includes/Admin/Members.php:1695
 #, php-format
 msgid "Repaired %d member handle."
 msgid_plural "Repaired %d member handles."
 msgstr[0] "%d人のメンバーのハンドルを修復しました。"
 
 #. translators: %d: number of members skipped.
-#: includes/Admin/Members.php:1688
+#: includes/Admin/Members.php:1702
 #, php-format
 msgid "%d could not be repaired automatically and needs a handle set by hand."
 msgid_plural "%d could not be repaired automatically and need handles set by hand."
 msgstr[0] "%d件は自動で修復できなかったため、ハンドルを手動で設定してください。"
 
-#: includes/Admin/Members.php:1717 includes/Admin/ModerationQueue.php:1112
+#: includes/Admin/Members.php:1731 includes/Admin/ModerationQueue.php:1112
 #: includes/Admin/ModerationQueue.php:1171
 #: includes/Auth/CoreRegistration.php:451
 #: includes/CommunityAdmin/OverviewController.php:57
@@ -3708,143 +3708,143 @@ msgstr[0] "%d件は自動で修復できなかったため、ハンドルを手�
 msgid "You do not have permission to do that."
 msgstr "この操作を行う権限がありません。"
 
-#: includes/Admin/Members.php:1830 includes/Admin/ModerationQueue.php:1661
+#: includes/Admin/Members.php:1844 includes/Admin/ModerationQueue.php:1661
 #: includes/Core/AssetService.php:2213
 msgid "Member suspended."
 msgstr "メンバーを停止しました。"
 
-#: includes/Admin/Members.php:1832
+#: includes/Admin/Members.php:1846
 msgid "Member unsuspended."
 msgstr "メンバーの停止を解除しました。"
 
-#: includes/Admin/Members.php:1834
+#: includes/Admin/Members.php:1848
 msgid "The member was not unsuspended: they are not currently suspended, or you do not have permission."
 msgstr "メンバーの停止は解除されませんでした。現在停止中ではないか、権限がありません。"
 
 #. translators: %d: number of members.
-#: includes/Admin/Members.php:1851
+#: includes/Admin/Members.php:1865
 #, php-format
 msgid "%d member suspended."
 msgid_plural "%d members suspended."
 msgstr[0] "%d人のメンバーを停止しました。"
 
 #. translators: %d: number of members.
-#: includes/Admin/Members.php:1853
+#: includes/Admin/Members.php:1867
 #, php-format
 msgid "%d member unsuspended."
 msgid_plural "%d members unsuspended."
 msgstr[0] "%d人のメンバーの停止を解除しました。"
 
-#: includes/Admin/Members.php:1856
+#: includes/Admin/Members.php:1870
 msgid "No members were updated. Administrators, your own account and members already in that state are skipped from bulk actions."
 msgstr "更新されたメンバーはいません。管理者、自分のアカウント、すでにその状態のメンバーは、一括操作ではスキップされます。"
 
-#: includes/Admin/Members.php:1877 includes/Admin/Members.php:1895
-#: includes/Admin/Members.php:2153 includes/Admin/Members/MemberExport.php:102
+#: includes/Admin/Members.php:1891 includes/Admin/Members.php:1909
+#: includes/Admin/Members.php:2167 includes/Admin/Members/MemberExport.php:102
 #: includes/Moderation/ModerationLogService.php:321
 #: templates/community-admin.php:457 templates/community-admin.php:495
 msgid "Suspended"
 msgstr "停止中"
 
-#: includes/Admin/Members.php:1883
+#: includes/Admin/Members.php:1897
 msgid "Total members"
 msgstr "メンバー総数"
 
-#: includes/Admin/Members.php:1887
+#: includes/Admin/Members.php:1901
 msgid "Active (30 days)"
 msgstr "アクティブ(30 日間)"
 
-#: includes/Admin/Members.php:1891
+#: includes/Admin/Members.php:1905
 msgid "New this week"
 msgstr "今週の新規"
 
-#: includes/Admin/Members.php:1900
+#: includes/Admin/Members.php:1914
 msgid "Filter members by status"
 msgstr "ステータスでメンバーを絞り込む"
 
-#: includes/Admin/Members.php:1935 templates/parts/dm-compose-modal.php:74
+#: includes/Admin/Members.php:1949 templates/parts/dm-compose-modal.php:74
 #: templates/parts/dm-group-panel.php:72
 #: templates/parts/space-members-body.php:279
 msgid "Search members…"
 msgstr "メンバーを検索…"
 
-#: includes/Admin/Members.php:1936
+#: includes/Admin/Members.php:1950
 msgid "Search by name, email or username"
 msgstr "名前、メールアドレス、ユーザー名で検索"
 
-#: includes/Admin/Members.php:1938 templates/parts/space-members-body.php:283
+#: includes/Admin/Members.php:1952 templates/parts/space-members-body.php:283
 msgid "Filter by role"
 msgstr "役割で絞り込む"
 
-#: includes/Admin/Members.php:1940 templates/parts/space-members-body.php:285
+#: includes/Admin/Members.php:1954 templates/parts/space-members-body.php:285
 msgid "All roles"
 msgstr "すべての役割"
 
-#: includes/Admin/Members.php:1949
+#: includes/Admin/Members.php:1963
 msgid "Filter by member type"
 msgstr "メンバータイプで絞り込む"
 
-#: includes/Admin/Members.php:1959
+#: includes/Admin/Members.php:1973
 #: templates/parts/member-directory-filter-bar.php:245
 msgid "Sort members"
 msgstr "メンバーを並べ替え"
 
-#: includes/Admin/Members.php:1961 includes/Admin/ModerationQueue.php:353
+#: includes/Admin/Members.php:1975 includes/Admin/ModerationQueue.php:353
 #: includes/Profile/MemberDirectoryService.php:1144
 #: includes/Profile/MemberDirectoryService.php:1164
 #: templates/community-admin.php:998
 msgid "Newest first"
 msgstr "新しい順"
 
-#: includes/Admin/Members.php:1962
+#: includes/Admin/Members.php:1976
 msgid "Name A to Z"
 msgstr "名前 A から Z"
 
-#: includes/Admin/Members.php:1963 includes/Admin/Spaces.php:524
+#: includes/Admin/Members.php:1977 includes/Admin/Spaces.php:524
 #: includes/Profile/MemberDirectoryService.php:1146
 msgid "Recently active"
 msgstr "最近のアクティビティ順"
 
-#: includes/Admin/Members.php:1964
+#: includes/Admin/Members.php:1978
 msgid "Least recently active"
 msgstr "最終アクティブが古い順"
 
-#: includes/Admin/Members.php:1980
+#: includes/Admin/Members.php:1994
 msgid "Suspend the selected members?"
 msgstr "選択したメンバーを停止しますか?"
 
-#: includes/Admin/Members.php:1981
+#: includes/Admin/Members.php:1995
 msgid "Each selected member is suspended with the reason below, and sees it on their account page and in the suspension email. Administrators and your own account are skipped."
 msgstr "選択したメンバーは以下の理由で停止され、アカウントページと停止通知メールで理由を確認できます。管理者とご自身のアカウントは対象から除外されます。"
 
-#: includes/Admin/Members.php:1982 includes/Admin/RolesTab.php:76
+#: includes/Admin/Members.php:1996 includes/Admin/RolesTab.php:76
 msgid "Suspend members"
 msgstr "メンバーを停止"
 
-#: includes/Admin/Members.php:1988 includes/Admin/Members.php:2228
+#: includes/Admin/Members.php:2002 includes/Admin/Members.php:2242
 #: includes/Core/AssetService.php:2201
 msgid "Suspend"
 msgstr "停止"
 
-#: includes/Admin/Members.php:1989 includes/Admin/Members.php:2213
-#: includes/Admin/Members/MemberEditForm.php:313
+#: includes/Admin/Members.php:2003 includes/Admin/Members.php:2227
+#: includes/Admin/Members/MemberEditForm.php:314
 #: includes/Core/AssetService.php:2219 templates/community-admin.php:530
 msgid "Unsuspend"
 msgstr "停止を解除"
 
-#: includes/Admin/Members.php:1999 templates/parts/space-members-body.php:469
+#: includes/Admin/Members.php:2013 templates/parts/space-members-body.php:469
 msgid "No members found"
 msgstr "メンバーが見つかりません"
 
-#: includes/Admin/Members.php:2000
+#: includes/Admin/Members.php:2014
 msgid "Try a different search or filter."
 msgstr "別の検索語またはフィルターをお試しください。"
 
-#: includes/Admin/Members.php:2007
+#: includes/Admin/Members.php:2021
 msgid "Select all members"
 msgstr "すべてのメンバーを選択"
 
-#: includes/Admin/Members.php:2022 includes/Admin/Members.php:2148
+#: includes/Admin/Members.php:2036 includes/Admin/Members.php:2162
 #: includes/Admin/Members/MemberExport.php:103
 #: includes/Admin/Members/MemberTypesManager.php:359
 #: templates/profile/edit.php:816 templates/profile/edit.php:822
@@ -3852,7 +3852,7 @@ msgstr "すべてのメンバーを選択"
 msgid "Member type"
 msgstr "メンバータイプ"
 
-#: includes/Admin/Members.php:2025 includes/Admin/Members.php:2160
+#: includes/Admin/Members.php:2039 includes/Admin/Members.php:2174
 #: includes/Core/AssetService.php:1448 includes/Core/AssetService.php:1608
 #: includes/Core/AssetService.php:2307 includes/Privacy/PrivacyTools.php:949
 #: templates/onboarding/index.php:569
@@ -3862,25 +3862,25 @@ msgstr "メンバータイプ"
 msgid "Joined"
 msgstr "参加日"
 
-#: includes/Admin/Members.php:2053 includes/Admin/Members.php:2165
+#: includes/Admin/Members.php:2067 includes/Admin/Members.php:2179
 msgid "Last active"
 msgstr "最終アクティブ日時"
 
 #. translators: %s: name of the item being selected.
-#: includes/Admin/Members.php:2066 includes/Admin/Spaces.php:597
+#: includes/Admin/Members.php:2080 includes/Admin/Spaces.php:597
 #, php-format
 msgid "Select %s"
 msgstr "%s を選択"
 
 #. translators: %s: the member's type, for example "Professional".
-#: includes/Admin/Members.php:2098
+#: includes/Admin/Members.php:2112
 #, php-format
 msgid "Type: %s"
 msgstr "タイプ: %s"
 
 #. translators: %s: date the member joined.
 #. translators: %s: formatted join date.
-#: includes/Admin/Members.php:2105
+#: includes/Admin/Members.php:2119
 #: includes/Admin/Members/MemberEditForm.php:232
 #: templates/partials/explore-card.php:115 templates/parts/profile-hero.php:414
 #: templates/parts/space-members-body.php:342
@@ -3890,18 +3890,18 @@ msgstr "%s に参加"
 
 #. translators: %s: how long ago the member was last active, for example "3h ago".
 #. translators: %s: how long ago the space last had activity, for example "3h ago".
-#: includes/Admin/Members.php:2112 includes/Admin/Spaces.php:643
+#: includes/Admin/Members.php:2126 includes/Admin/Spaces.php:643
 #, php-format
 msgid "Active %s"
 msgstr "%s にアクティブ"
 
-#: includes/Admin/Members.php:2172
+#: includes/Admin/Members.php:2186
 #: includes/Admin/Members/MemberEditForm.php:252
 #: templates/parts/space-settings-panel-invite.php:54
 msgid "Never"
 msgstr "なし"
 
-#: includes/Admin/Members.php:2185
+#: includes/Admin/Members.php:2199
 #: includes/Admin/Members/ApprovalManager.php:394
 #: includes/Admin/ModerationQueue.php:472
 #: includes/Admin/ModerationQueue.php:806 includes/Core/AssetService.php:2246
@@ -3913,7 +3913,7 @@ msgstr "承認"
 
 #. translators: %s: name of the item the actions apply to.
 #. translators: %s: member type name.
-#: includes/Admin/Members.php:2201
+#: includes/Admin/Members.php:2215
 #: includes/Admin/Members/MemberTypesManager.php:272
 #: includes/Admin/Spaces.php:709 templates/parts/member-card.php:215
 #: templates/parts/space-members-body.php:370
@@ -3921,90 +3921,90 @@ msgstr "承認"
 msgid "More actions for %s"
 msgstr "%s のその他の操作"
 
-#: includes/Admin/Members.php:2221
-#: includes/Admin/Members/MemberEditForm.php:327
+#: includes/Admin/Members.php:2235
+#: includes/Admin/Members/MemberEditForm.php:328
 #: includes/Admin/ModerationQueue.php:1521 includes/Core/AssetService.php:2199
 msgid "Suspend this member?"
 msgstr "このメンバーを停止しますか？"
 
 #. translators: %s: member display name.
-#: includes/Admin/Members.php:2222
-#: includes/Admin/Members/MemberEditForm.php:328
+#: includes/Admin/Members.php:2236
+#: includes/Admin/Members/MemberEditForm.php:329
 #: includes/Admin/ModerationQueue.php:1524
 #, php-format
 msgid "Suspend %s? They lose posting access and see the reason you choose on their account page and in the suspension email."
 msgstr "%s を停止しますか？ 停止されたメンバーは投稿できなくなり、アカウントページと停止メールで、選択した理由を確認できます。"
 
 #. translators: %s: member display name.
-#: includes/Admin/Members.php:2223
-#: includes/Admin/Members/MemberEditForm.php:329
-#: includes/Admin/Members/MemberEditForm.php:335
+#: includes/Admin/Members.php:2237
+#: includes/Admin/Members/MemberEditForm.php:330
+#: includes/Admin/Members/MemberEditForm.php:336
 #: includes/Admin/ModerationQueue.php:1514
 #: includes/Admin/ModerationQueue.php:1527 templates/community-admin.php:1190
 msgid "Suspend member"
 msgstr "メンバーを停止"
 
-#: includes/Admin/Members.php:2269
+#: includes/Admin/Members.php:2283
 msgid "Members pagination"
 msgstr "メンバーのページ送り"
 
-#: includes/Admin/Members.php:2301 assets/js/admin/bn-admin-dialogs.js:291
+#: includes/Admin/Members.php:2315 assets/js/admin/bn-admin-dialogs.js:291
 msgid "Confirm action"
 msgstr "操作の確認"
 
-#: includes/Admin/Members.php:2303 templates/parts/dm-delete-modal.php:67
+#: includes/Admin/Members.php:2317 templates/parts/dm-delete-modal.php:67
 msgid "Close dialog"
 msgstr "ダイアログを閉じる"
 
-#: includes/Admin/Members.php:2308
+#: includes/Admin/Members.php:2322
 msgid "Are you sure?"
 msgstr "よろしいですか？"
 
-#: includes/Admin/Members.php:2320 includes/Core/AssetService.php:2202
+#: includes/Admin/Members.php:2334 includes/Core/AssetService.php:2202
 msgid "Reason (shown to the member)"
 msgstr "理由（メンバーに表示されます）"
 
-#: includes/Admin/Members.php:2322 includes/Core/AssetService.php:2203
+#: includes/Admin/Members.php:2336 includes/Core/AssetService.php:2203
 msgid "Choose a reason"
 msgstr "理由を選択"
 
-#: includes/Admin/Members.php:2329 includes/Core/AssetService.php:2204
+#: includes/Admin/Members.php:2343 includes/Core/AssetService.php:2204
 msgid "Note (optional, required for Other)"
 msgstr "メモ（任意。「その他」の場合は必須）"
 
-#: includes/Admin/Members.php:2333 includes/Core/AssetService.php:2205
+#: includes/Admin/Members.php:2347 includes/Core/AssetService.php:2205
 msgid "Suspension length"
 msgstr "停止期間"
 
-#: includes/Admin/Members.php:2335 includes/Core/AssetService.php:2209
+#: includes/Admin/Members.php:2349 includes/Core/AssetService.php:2209
 #: templates/partials/composer.php:510
 #: templates/parts/space-settings-panel-invite.php:51
 msgid "1 day"
 msgstr "1日"
 
-#: includes/Admin/Members.php:2336
+#: includes/Admin/Members.php:2350
 #: templates/parts/space-settings-panel-invite.php:52
 msgid "7 days"
 msgstr "7日"
 
-#: includes/Admin/Members.php:2337 includes/Admin/Settings.php:983
+#: includes/Admin/Members.php:2351 includes/Admin/Settings.php:983
 #: templates/parts/space-settings-panel-invite.php:53
 msgid "30 days"
 msgstr "30日間"
 
-#: includes/Admin/Members.php:2338 includes/Admin/Settings.php:985
+#: includes/Admin/Members.php:2352 includes/Admin/Settings.php:985
 msgid "90 days"
 msgstr "90日間"
 
-#: includes/Admin/Members.php:2340 includes/Core/AssetService.php:2206
+#: includes/Admin/Members.php:2354 includes/Core/AssetService.php:2206
 msgid "Indefinite (until lifted)"
 msgstr "無期限（解除するまで）"
 
-#: includes/Admin/Members.php:2347 includes/Core/AssetService.php:2210
+#: includes/Admin/Members.php:2361 includes/Core/AssetService.php:2210
 msgid "Hide their posts while suspended"
 msgstr "停止中はこのメンバーの投稿を非表示にする"
 
-#: includes/Admin/Members.php:2371 includes/Core/AssetService.php:1721
+#: includes/Admin/Members.php:2385 includes/Core/AssetService.php:1721
 #: includes/Core/PageRouter.php:2295 assets/js/admin/avatar-settings.js:83
 #: assets/js/admin/bn-admin-dialogs.js:73
 #: assets/js/admin/bn-admin-dialogs.js:122
@@ -4590,145 +4590,145 @@ msgstr "メール認証済み"
 msgid "Mark email verified"
 msgstr "メール認証済みにする"
 
-#: includes/Admin/Members/MemberEditForm.php:301
+#: includes/Admin/Members/MemberEditForm.php:302
 msgid "Send password reset link"
 msgstr "パスワード再設定リンクを送信"
 
-#: includes/Admin/Members/MemberEditForm.php:395
+#: includes/Admin/Members/MemberEditForm.php:396
 msgid "Profile photo"
 msgstr "プロフィール写真"
 
-#: includes/Admin/Members/MemberEditForm.php:398
+#: includes/Admin/Members/MemberEditForm.php:399
 msgid "Current photo"
 msgstr "現在の写真"
 
-#: includes/Admin/Members/MemberEditForm.php:404
+#: includes/Admin/Members/MemberEditForm.php:405
 msgid "Remove current photo"
 msgstr "現在の写真を削除"
 
-#: includes/Admin/Members/MemberEditForm.php:407
+#: includes/Admin/Members/MemberEditForm.php:408
 msgid "This profile photo will be removed when you save."
 msgstr "保存すると、このプロフィール写真は削除されます。"
 
-#: includes/Admin/Members/MemberEditForm.php:414
+#: includes/Admin/Members/MemberEditForm.php:415
 msgid "Upload new profile photo"
 msgstr "新しいプロフィール写真をアップロード"
 
-#: includes/Admin/Members/MemberEditForm.php:416
+#: includes/Admin/Members/MemberEditForm.php:417
 msgid "Max 2MB. JPEG, PNG, GIF, or WebP."
 msgstr "最大 2MB。JPEG、PNG、GIF、WebP に対応しています。"
 
-#: includes/Admin/Members/MemberEditForm.php:424
+#: includes/Admin/Members/MemberEditForm.php:425
 msgid "Cover photo"
 msgstr "カバー写真"
 
-#: includes/Admin/Members/MemberEditForm.php:427
+#: includes/Admin/Members/MemberEditForm.php:428
 msgid "Current cover"
 msgstr "現在のカバー"
 
-#: includes/Admin/Members/MemberEditForm.php:433
+#: includes/Admin/Members/MemberEditForm.php:434
 msgid "Remove current cover"
 msgstr "現在のカバーを削除"
 
-#: includes/Admin/Members/MemberEditForm.php:436
+#: includes/Admin/Members/MemberEditForm.php:437
 msgid "This cover photo will be removed when you save."
 msgstr "保存すると、このカバー写真は削除されます。"
 
-#: includes/Admin/Members/MemberEditForm.php:439
+#: includes/Admin/Members/MemberEditForm.php:440
 msgid "No cover photo set."
 msgstr "カバー写真が設定されていません。"
 
-#: includes/Admin/Members/MemberEditForm.php:441
+#: includes/Admin/Members/MemberEditForm.php:442
 msgid "Upload new cover photo"
 msgstr "新しいカバー写真をアップロード"
 
-#: includes/Admin/Members/MemberEditForm.php:443
+#: includes/Admin/Members/MemberEditForm.php:444
 msgid "Recommended: 1500x500px, max 5MB. JPEG, PNG, GIF, or WebP."
 msgstr "推奨: 1500x500px、最大 5MB。JPEG、PNG、GIF、WebP に対応しています。"
 
-#: includes/Admin/Members/MemberEditForm.php:463
+#: includes/Admin/Members/MemberEditForm.php:464
 msgid "Only a network administrator can change this member's email, display name, role or profile URL."
 msgstr "このメンバーのメールアドレス、表示名、ロール、プロフィール URL を変更できるのは、ネットワーク管理者のみです。"
 
-#: includes/Admin/Members/MemberEditForm.php:465
+#: includes/Admin/Members/MemberEditForm.php:466
 msgid "Only a network administrator can change this member's email, display name or profile URL."
 msgstr "このメンバーのメールアドレス、表示名、プロフィール URL を変更できるのは、ネットワーク管理者のみです。"
 
-#: includes/Admin/Members/MemberEditForm.php:469
+#: includes/Admin/Members/MemberEditForm.php:470
 #: includes/Admin/Members/MemberExport.php:100
 #: templates/onboarding/index.php:363 templates/parts/profile-edit-hero.php:191
 msgid "Display name"
 msgstr "表示名"
 
-#: includes/Admin/Members/MemberEditForm.php:471
+#: includes/Admin/Members/MemberEditForm.php:472
 msgid "Shown publicly across the community."
 msgstr "コミュニティ全体に公開されます。"
 
-#: includes/Admin/Members/MemberEditForm.php:476
+#: includes/Admin/Members/MemberEditForm.php:477
 #: templates/parts/settings-account-fields.php:167
 msgid "Email address"
 msgstr "メールアドレス"
 
-#: includes/Admin/Members/MemberEditForm.php:493
+#: includes/Admin/Members/MemberEditForm.php:494
 msgid "You cannot change your own role here."
 msgstr "ここでご自身の役割を変更することはできません。"
 
-#: includes/Admin/Members/MemberEditForm.php:495
+#: includes/Admin/Members/MemberEditForm.php:496
 msgid "Only a network administrator can change this member's role."
 msgstr "このメンバーのロールを変更できるのは、ネットワーク管理者のみです。"
 
 #. translators: %s: comma-separated list of role names.
-#: includes/Admin/Members/MemberEditForm.php:502
+#: includes/Admin/Members/MemberEditForm.php:503
 #, php-format
 msgid "Also holds: %s. These are kept when you save."
 msgstr "その他の役割：%s。保存時もこれらの役割は維持されます。"
 
-#: includes/Admin/Members/MemberEditForm.php:511
+#: includes/Admin/Members/MemberEditForm.php:512
 msgid "Profile URL slug"
 msgstr "プロフィール URL のスラッグ"
 
 #. translators: %s: the default profile URL slug.
-#: includes/Admin/Members/MemberEditForm.php:518
+#: includes/Admin/Members/MemberEditForm.php:519
 #, php-format
 msgid "Leave blank to use the default (%s). Must be unique."
 msgstr "空白のままにするとデフォルト(%s)を使用します。重複は不可です。"
 
-#: includes/Admin/Members/MemberEditForm.php:528 templates/auth/reset.php:102
+#: includes/Admin/Members/MemberEditForm.php:529 templates/auth/reset.php:102
 #: templates/parts/settings-account-fields.php:245
 msgid "New password"
 msgstr "新しいパスワード"
 
-#: includes/Admin/Members/MemberEditForm.php:531
+#: includes/Admin/Members/MemberEditForm.php:532
 msgid "Leave blank to keep the current password. At least 8 characters. Saving a new one signs the member out everywhere and emails them that it changed."
 msgstr "現在のパスワードを使い続ける場合は空欄のままにします。8 文字以上。新しいパスワードを保存すると、メンバーはすべての場所からログアウトされ、変更をメールで通知されます。"
 
-#: includes/Admin/Members/MemberEditForm.php:536 templates/auth/login.php:168
+#: includes/Admin/Members/MemberEditForm.php:537 templates/auth/login.php:168
 #: templates/auth/signup.php:499
 #: templates/parts/settings-account-fields.php:266
 msgid "Password"
 msgstr "パスワード"
 
-#: includes/Admin/Members/MemberEditForm.php:539
+#: includes/Admin/Members/MemberEditForm.php:540
 msgid "Change your own password in your account settings."
 msgstr "自分のパスワードはアカウント設定で変更してください。"
 
 #. translators: %d: entry number
-#: includes/Admin/Members/MemberEditForm.php:592
+#: includes/Admin/Members/MemberEditForm.php:593
 #, php-format
 msgid "Entry %d"
 msgstr "項目 %d"
 
-#: includes/Admin/Members/MemberEditForm.php:595
-#: includes/Admin/Members/MemberEditForm.php:632
+#: includes/Admin/Members/MemberEditForm.php:596
+#: includes/Admin/Members/MemberEditForm.php:633
 #: templates/parts/profile-field-group.php:69
 msgid "Remove entry"
 msgstr "項目を削除"
 
-#: includes/Admin/Members/MemberEditForm.php:642
+#: includes/Admin/Members/MemberEditForm.php:643
 msgid "+ Add Entry"
 msgstr "+ 項目を追加"
 
-#: includes/Admin/Members/MemberEditForm.php:652
+#: includes/Admin/Members/MemberEditForm.php:653
 msgid "No fields in this group."
 msgstr "このグループにはフィールドがありません。"
 

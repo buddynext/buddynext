@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BuddyNext 1.3.2\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/buddynext\n"
-"POT-Creation-Date: 2026-12-10T03:49:11+00:00\n"
+"POT-Creation-Date: 2026-12-10T04:14:08+00:00\n"
 "PO-Revision-Date: 2026-07-01T06:06:38+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -205,7 +205,7 @@ msgstr "Sposta nel cestino"
 #: bootstrap.php:1539 includes/Admin/ActivityAdmin.php:354
 #: includes/Admin/ActivityAdmin.php:438 includes/Admin/AdminPageBase.php:924
 #: includes/Admin/EmailEditor.php:1270 includes/Admin/EmailEditor.php:1315
-#: includes/Admin/Members.php:2368 includes/Admin/Members/AvatarSettings.php:89
+#: includes/Admin/Members.php:2382 includes/Admin/Members/AvatarSettings.php:89
 #: includes/Admin/Members/ProfileFieldsManager.php:2241
 #: includes/Admin/Members/ProfileFieldsManager.php:2420
 #: includes/Admin/Members/ProfileFieldsManager.php:2484
@@ -572,7 +572,7 @@ msgstr "L'ID utente del membro."
 msgid "The other member's user ID."
 msgstr "L'ID utente dell'altro membro."
 
-#: includes/Abilities/MemberAbilities.php:83 includes/Admin/Members.php:1930
+#: includes/Abilities/MemberAbilities.php:83 includes/Admin/Members.php:1944
 #: templates/community-admin.php:453
 #: templates/parts/member-directory-filter-bar.php:165
 #: templates/parts/member-directory-filter-bar.php:173
@@ -926,7 +926,7 @@ msgstr "Cerca contenuto o autore…"
 msgid "Filter by type"
 msgstr "Filtra per tipo"
 
-#: includes/Admin/ActivityAdmin.php:200 includes/Admin/Members.php:1951
+#: includes/Admin/ActivityAdmin.php:200 includes/Admin/Members.php:1965
 #: templates/community-admin.php:198
 #: templates/parts/member-directory-filter-bar.php:212
 msgid "All types"
@@ -949,7 +949,7 @@ msgid "To date"
 msgstr "Data finale"
 
 #: includes/Admin/ActivityAdmin.php:219 includes/Admin/EmailLog.php:385
-#: includes/Admin/Members.php:1967 includes/Admin/ModerationQueue.php:1085
+#: includes/Admin/Members.php:1981 includes/Admin/ModerationQueue.php:1085
 #: templates/community-admin.php:1001
 #: templates/parts/space-members-body.php:292
 msgid "Filter"
@@ -978,12 +978,12 @@ msgstr "Nessuna attività trovata"
 msgid "Try a different search, type, status or date range."
 msgstr "Prova a cambiare la ricerca, il tipo, lo stato o l'intervallo di date."
 
-#: includes/Admin/ActivityAdmin.php:248 includes/Admin/Members.php:1985
+#: includes/Admin/ActivityAdmin.php:248 includes/Admin/Members.php:1999
 #: includes/Admin/Spaces.php:542
 msgid "Bulk action"
 msgstr "Azione in massa"
 
-#: includes/Admin/ActivityAdmin.php:250 includes/Admin/Members.php:1987
+#: includes/Admin/ActivityAdmin.php:250 includes/Admin/Members.php:2001
 #: includes/Admin/Spaces.php:544
 msgid "Bulk actions"
 msgstr "Azioni in massa"
@@ -1023,7 +1023,7 @@ msgstr "Nascondi"
 msgid "Restore"
 msgstr "Ripristina"
 
-#: includes/Admin/ActivityAdmin.php:255 includes/Admin/Members.php:1991
+#: includes/Admin/ActivityAdmin.php:255 includes/Admin/Members.php:2005
 #: includes/Admin/ModerationQueue.php:357 includes/Admin/Spaces.php:549
 #: includes/Core/AssetService.php:1679 includes/Core/AssetService.php:1983
 #: includes/Media/MediaAssets.php:164 templates/parts/filter-strip.php:201
@@ -1065,7 +1065,7 @@ msgstr "Coinvolgimento"
 #: includes/Admin/ActivityAdmin.php:267 includes/Admin/ActivityAdmin.php:333
 #: includes/Admin/AnnouncementsAdmin.php:132
 #: includes/Admin/AnnouncementsAdmin.php:169 includes/Admin/EmailLog.php:427
-#: includes/Admin/Members.php:2024 includes/Admin/Members.php:2151
+#: includes/Admin/Members.php:2038 includes/Admin/Members.php:2165
 #: includes/Admin/Members/InviteManager.php:456
 #: includes/Admin/Settings.php:3938 includes/Admin/Settings.php:3980
 #: includes/Privacy/PrivacyTools.php:720 includes/Privacy/PrivacyTools.php:773
@@ -1083,8 +1083,8 @@ msgstr "Pubblicato"
 
 #: includes/Admin/ActivityAdmin.php:269 includes/Admin/ActivityAdmin.php:341
 #: includes/Admin/AnnouncementsAdmin.php:133
-#: includes/Admin/AnnouncementsAdmin.php:170 includes/Admin/Members.php:2056
-#: includes/Admin/Members.php:2175
+#: includes/Admin/AnnouncementsAdmin.php:170 includes/Admin/Members.php:2070
+#: includes/Admin/Members.php:2189
 #: includes/Admin/Members/ApprovalManager.php:363
 #: includes/Admin/Members/ApprovalManager.php:392
 #: includes/Admin/Members/InviteManager.php:459
@@ -1118,7 +1118,7 @@ msgid "%1$s reactions, %2$s comments, %3$s shares"
 msgstr "%1$s reazioni, %2$s commenti, %3$s condivisioni"
 
 #: includes/Admin/ActivityAdmin.php:315
-#: includes/Admin/AnnouncementsAdmin.php:154 includes/Admin/Members.php:2120
+#: includes/Admin/AnnouncementsAdmin.php:154 includes/Admin/Members.php:2134
 #: includes/Admin/Members/ApprovalManager.php:387
 #: includes/Admin/Members/MemberTypesManager.php:233
 #: includes/Admin/Settings.php:3842 includes/Admin/Settings.php:3966
@@ -1130,7 +1130,7 @@ msgstr "Mostra più dettagli"
 msgid "Reactions · Comments · Shares"
 msgstr "Reazioni · Commenti · Condivisioni"
 
-#: includes/Admin/ActivityAdmin.php:343 includes/Admin/Members.php:2181
+#: includes/Admin/ActivityAdmin.php:343 includes/Admin/Members.php:2195
 #: includes/Admin/NavManager.php:283 includes/Admin/Spaces.php:689
 #: includes/Core/PageRouter.php:2331
 #: includes/Notifications/IntegrationNotificationListener.php:306
@@ -1140,7 +1140,7 @@ msgstr "Reazioni · Commenti · Condivisioni"
 msgid "View"
 msgstr "Visualizza"
 
-#: includes/Admin/ActivityAdmin.php:344 includes/Admin/Members.php:2189
+#: includes/Admin/ActivityAdmin.php:344 includes/Admin/Members.php:2203
 #: includes/Admin/Members/MemberTypesManager.php:270
 #: includes/Admin/NavManager.php:285 includes/Admin/Spaces.php:901
 #: includes/Core/AssetService.php:1260
@@ -1191,7 +1191,7 @@ msgstr "Contenuto dell'attività"
 #: includes/Admin/IntegrationControlsAdmin.php:352
 #: includes/Admin/IsolationAdmin.php:254
 #: includes/Admin/Members/AvatarSettings.php:186
-#: includes/Admin/Members/MemberEditForm.php:664
+#: includes/Admin/Members/MemberEditForm.php:665
 #: includes/Admin/Members/ProfileFieldsManager.php:1825
 #: includes/Admin/Members/ProfileFieldsManager.php:2240
 #: includes/Admin/Members/ProfileFieldsManager.php:2418
@@ -1271,9 +1271,9 @@ msgstr "Rimuovi l'anteprima del link (il testo mantiene il link)"
 #: includes/Admin/AppearanceTab.php:189
 #: includes/Admin/IntegrationControlsAdmin.php:483
 #: includes/Admin/IsolationAdmin.php:297 includes/Admin/Members.php:589
-#: includes/Admin/Members.php:646 includes/Admin/Members.php:677
-#: includes/Admin/Members.php:714 includes/Admin/Members.php:854
-#: includes/Admin/Members.php:882 includes/Admin/Members.php:1110
+#: includes/Admin/Members.php:660 includes/Admin/Members.php:691
+#: includes/Admin/Members.php:728 includes/Admin/Members.php:868
+#: includes/Admin/Members.php:896 includes/Admin/Members.php:1124
 #: includes/Admin/Members/AvatarSettings.php:103
 #: includes/Admin/Members/MemberExport.php:42
 #: includes/Admin/Members/ProfileFieldsManager.php:527
@@ -1426,7 +1426,7 @@ msgstr "Pubblicato"
 msgid "Scheduled"
 msgstr "Programmato"
 
-#: includes/Admin/ActivityAdmin.php:788 includes/Admin/Members.php:1564
+#: includes/Admin/ActivityAdmin.php:788 includes/Admin/Members.php:1578
 #: includes/Admin/Members/InviteManager.php:286
 #: includes/Admin/Members/InviteManager.php:479
 #: includes/Admin/ModerationQueue.php:73
@@ -1454,8 +1454,8 @@ msgid "Get Started"
 msgstr "Inizia"
 
 #: includes/Admin/AdminHub.php:78 includes/Admin/GetStartedScreen.php:204
-#: includes/Admin/Insights.php:82 includes/Admin/Members.php:1471
-#: includes/Admin/Members.php:1557
+#: includes/Admin/Insights.php:82 includes/Admin/Members.php:1485
+#: includes/Admin/Members.php:1571
 #: includes/Admin/Members/MemberTypesManager.php:213
 #: includes/Admin/Members/MemberTypesManager.php:237
 #: includes/Admin/ModerationQueue.php:319 includes/Admin/NavManager.php:1163
@@ -1877,8 +1877,8 @@ msgstr "Terminato"
 msgid "Not live"
 msgstr "Non in diretta"
 
-#: includes/Admin/AnnouncementsAdmin.php:228 includes/Admin/Members.php:1873
-#: includes/Admin/Members.php:2157 includes/Admin/Settings.php:3323
+#: includes/Admin/AnnouncementsAdmin.php:228 includes/Admin/Members.php:1887
+#: includes/Admin/Members.php:2171 includes/Admin/Settings.php:3323
 #: includes/Admin/Settings.php:3658 includes/Admin/Settings.php:3983
 #: includes/Onboarding/SetupWizard.php:1471
 #: includes/Onboarding/SetupWizard.php:1516 templates/spaces/directory.php:235
@@ -2947,7 +2947,7 @@ msgstr "Tutte le email"
 
 #: includes/Admin/EmailLog.php:392
 #: includes/Admin/IntegrationControlsAdmin.php:169
-#: includes/Admin/Members.php:1869 includes/Admin/Members/InviteManager.php:290
+#: includes/Admin/Members.php:1883 includes/Admin/Members/InviteManager.php:290
 #: includes/Admin/Spaces.php:462 templates/feed/explore.php:128
 #: templates/notifications/index.php:330 templates/parts/dm-rail.php:65
 #: templates/parts/space-members-panel.php:89 templates/search/results.php:373
@@ -3027,8 +3027,8 @@ msgid "Email log pagination"
 msgstr "Paginazione del registro email"
 
 #: includes/Admin/EmailLog.php:518
-#: includes/Admin/Members/MemberEditForm.php:357
-#: includes/Admin/Members/MemberEditForm.php:459
+#: includes/Admin/Members/MemberEditForm.php:358
+#: includes/Admin/Members/MemberEditForm.php:460
 #: includes/Core/PageRouter.php:4300
 #: templates/parts/settings-account-fields.php:56
 msgid "Account"
@@ -3514,7 +3514,7 @@ msgstr "Salta %s nelle pagine di BuddyNext"
 msgid "Members directory"
 msgstr "Directory dei membri"
 
-#: includes/Admin/Members.php:76 includes/Admin/Members.php:1480
+#: includes/Admin/Members.php:76 includes/Admin/Members.php:1494
 msgid "Manage your community members"
 msgstr "Gestisci i membri della tua community"
 
@@ -3542,7 +3542,7 @@ msgstr "Tipi di membro"
 msgid "Group members by what they do in your community"
 msgstr "Raggruppa i membri in base a ciò che fanno nella tua community"
 
-#: includes/Admin/Members.php:96 includes/Admin/Members.php:1561
+#: includes/Admin/Members.php:96 includes/Admin/Members.php:1575
 msgid "Invites"
 msgstr "Inviti"
 
@@ -3550,7 +3550,7 @@ msgstr "Inviti"
 msgid "Invite people to join, one by one or in bulk"
 msgstr "Invita persone a unirsi, una alla volta o in blocco"
 
-#: includes/Admin/Members.php:100 includes/Admin/Members.php:2155
+#: includes/Admin/Members.php:100 includes/Admin/Members.php:2169
 msgid "Pending approval"
 msgstr "In attesa di approvazione"
 
@@ -3587,8 +3587,8 @@ msgid "The member was not suspended. Please try again."
 msgstr "Il membro non è stato sospeso. Riprova."
 
 #. translators: singular/plural label for the space member-count stat.
-#: includes/Admin/Members.php:757 includes/Admin/Members.php:833
-#: includes/Admin/Members.php:2020 includes/Admin/Members.php:2070
+#: includes/Admin/Members.php:771 includes/Admin/Members.php:847
+#: includes/Admin/Members.php:2034 includes/Admin/Members.php:2084
 #: includes/Admin/Members/ApprovalManager.php:360
 #: includes/Admin/Members/ApprovalManager.php:383
 #: includes/Admin/Members/MemberDisplay.php:96
@@ -3621,7 +3621,7 @@ msgid_plural "Members"
 msgstr[0] "Membro"
 msgstr[1] "Membri"
 
-#: includes/Admin/Members.php:758 includes/Admin/Members.php:832
+#: includes/Admin/Members.php:772 includes/Admin/Members.php:846
 #: includes/Admin/ModerationQueue.php:867 includes/Core/AssetService.php:1686
 #: includes/Sidebar/Providers/SpaceSidebarProvider.php:349
 #: templates/community-admin.php:560 templates/community-admin.php:568
@@ -3635,7 +3635,7 @@ msgid_plural "Moderators"
 msgstr[0] "Moderatore"
 msgstr[1] "Moderatori"
 
-#: includes/Admin/Members.php:759 includes/Admin/Members.php:831
+#: includes/Admin/Members.php:773 includes/Admin/Members.php:845
 #: includes/Admin/Members/MemberDisplay.php:80
 #: includes/Core/AssetService.php:1816 includes/Core/PageRouter.php:1401
 #: includes/Messages/MessagesData.php:188
@@ -3647,61 +3647,61 @@ msgstr[1] "Moderatori"
 msgid "Admin"
 msgstr "Admin"
 
-#: includes/Admin/Members.php:764 includes/Admin/Members.php:2023
-#: includes/Admin/Members.php:2125
+#: includes/Admin/Members.php:778 includes/Admin/Members.php:2037
+#: includes/Admin/Members.php:2139
 msgid "Community role"
 msgstr "Ruolo nella community"
 
-#: includes/Admin/Members.php:768 includes/Admin/Members.php:2021
-#: includes/Admin/Members.php:2124
-#: includes/Admin/Members/MemberEditForm.php:482
+#: includes/Admin/Members.php:782 includes/Admin/Members.php:2035
+#: includes/Admin/Members.php:2138
+#: includes/Admin/Members/MemberEditForm.php:483
 #: includes/Privacy/PrivacyTools.php:941
 msgid "Role"
 msgstr "Ruolo"
 
-#: includes/Admin/Members.php:778
+#: includes/Admin/Members.php:792
 msgid "Controls moderation powers inside the community. Separate from the WordPress role above. Saved with the profile."
 msgstr "Controlla i poteri di moderazione all'interno della community. È separato dal ruolo WordPress indicato sopra. Viene salvato con il profilo."
 
-#: includes/Admin/Members.php:780
+#: includes/Admin/Members.php:794
 msgid "Moderators can open any member's media, private included, so they can act on reports."
 msgstr "I moderatori possono aprire i contenuti multimediali di qualsiasi membro, anche privati, per poter intervenire sulle segnalazioni."
 
-#: includes/Admin/Members.php:1524 includes/Admin/ModerationQueue.php:1093
+#: includes/Admin/Members.php:1538 includes/Admin/ModerationQueue.php:1093
 msgid "Export CSV"
 msgstr "Esporta CSV"
 
-#: includes/Admin/Members.php:1558 includes/Onboarding/SetupWizard.php:170
+#: includes/Admin/Members.php:1572 includes/Onboarding/SetupWizard.php:170
 #: assets/js/blocks.js:543
 msgid "Profile Fields"
 msgstr "Campi Profilo"
 
-#: includes/Admin/Members.php:1559
+#: includes/Admin/Members.php:1573
 msgid "Avatar & cover"
 msgstr "Avatar e copertina"
 
-#: includes/Admin/Members.php:1560 includes/Profile/FieldType.php:203
+#: includes/Admin/Members.php:1574 includes/Profile/FieldType.php:203
 msgid "Member Types"
 msgstr "Tipi di Membro"
 
 #. translators: %d: number of members.
-#: includes/Admin/Members.php:1625
+#: includes/Admin/Members.php:1639
 #, php-format
 msgid "%d member cannot be mentioned"
 msgid_plural "%d members cannot be mentioned"
 msgstr[0] "%d membro non può essere menzionato"
 msgstr[1] "%d membri non possono essere menzionati"
 
-#: includes/Admin/Members.php:1644
+#: includes/Admin/Members.php:1658
 msgid "Their profile address contains characters that mentions do not support, usually from an import. Repairing normalises it to a mentionable form. The affected members' profile addresses will change."
 msgstr "L'indirizzo del profilo contiene caratteri che le menzioni non supportano, di solito a causa di un'importazione. La riparazione lo normalizza in una forma menzionabile. Gli indirizzi dei profili dei membri interessati cambieranno."
 
-#: includes/Admin/Members.php:1649
+#: includes/Admin/Members.php:1663
 msgid "Repair handles"
 msgstr "Ripara gli identificativi"
 
 #. translators: %d: number of members repaired.
-#: includes/Admin/Members.php:1681
+#: includes/Admin/Members.php:1695
 #, php-format
 msgid "Repaired %d member handle."
 msgid_plural "Repaired %d member handles."
@@ -3709,14 +3709,14 @@ msgstr[0] "Riparato %d nome utente membro."
 msgstr[1] "Riparati %d nomi utente membro."
 
 #. translators: %d: number of members skipped.
-#: includes/Admin/Members.php:1688
+#: includes/Admin/Members.php:1702
 #, php-format
 msgid "%d could not be repaired automatically and needs a handle set by hand."
 msgid_plural "%d could not be repaired automatically and need handles set by hand."
 msgstr[0] "%d non è stato riparato automaticamente e richiede un nome utente impostato manualmente."
 msgstr[1] "%d non sono stati riparati automaticamente e richiedono nomi utente impostati manualmente."
 
-#: includes/Admin/Members.php:1717 includes/Admin/ModerationQueue.php:1112
+#: includes/Admin/Members.php:1731 includes/Admin/ModerationQueue.php:1112
 #: includes/Admin/ModerationQueue.php:1171
 #: includes/Auth/CoreRegistration.php:451
 #: includes/CommunityAdmin/OverviewController.php:57
@@ -3726,21 +3726,21 @@ msgstr[1] "%d non sono stati riparati automaticamente e richiedono nomi utente i
 msgid "You do not have permission to do that."
 msgstr "Non hai i permessi per farlo."
 
-#: includes/Admin/Members.php:1830 includes/Admin/ModerationQueue.php:1661
+#: includes/Admin/Members.php:1844 includes/Admin/ModerationQueue.php:1661
 #: includes/Core/AssetService.php:2213
 msgid "Member suspended."
 msgstr "Membro sospeso."
 
-#: includes/Admin/Members.php:1832
+#: includes/Admin/Members.php:1846
 msgid "Member unsuspended."
 msgstr "Membro non più sospeso."
 
-#: includes/Admin/Members.php:1834
+#: includes/Admin/Members.php:1848
 msgid "The member was not unsuspended: they are not currently suspended, or you do not have permission."
 msgstr "La sospensione del membro non è stata revocata: non è sospeso al momento oppure non hai il permesso."
 
 #. translators: %d: number of members.
-#: includes/Admin/Members.php:1851
+#: includes/Admin/Members.php:1865
 #, php-format
 msgid "%d member suspended."
 msgid_plural "%d members suspended."
@@ -3748,123 +3748,123 @@ msgstr[0] "%d membro sospeso."
 msgstr[1] "%d membri sospesi."
 
 #. translators: %d: number of members.
-#: includes/Admin/Members.php:1853
+#: includes/Admin/Members.php:1867
 #, php-format
 msgid "%d member unsuspended."
 msgid_plural "%d members unsuspended."
 msgstr[0] "%d membro non più sospeso."
 msgstr[1] "%d membri non più sospesi."
 
-#: includes/Admin/Members.php:1856
+#: includes/Admin/Members.php:1870
 msgid "No members were updated. Administrators, your own account and members already in that state are skipped from bulk actions."
 msgstr "Nessun membro è stato aggiornato. Amministratori, il tuo account e i membri già in quello stato vengono saltati nelle azioni di gruppo."
 
-#: includes/Admin/Members.php:1877 includes/Admin/Members.php:1895
-#: includes/Admin/Members.php:2153 includes/Admin/Members/MemberExport.php:102
+#: includes/Admin/Members.php:1891 includes/Admin/Members.php:1909
+#: includes/Admin/Members.php:2167 includes/Admin/Members/MemberExport.php:102
 #: includes/Moderation/ModerationLogService.php:321
 #: templates/community-admin.php:457 templates/community-admin.php:495
 msgid "Suspended"
 msgstr "Sospeso"
 
-#: includes/Admin/Members.php:1883
+#: includes/Admin/Members.php:1897
 msgid "Total members"
 msgstr "Membri totali"
 
-#: includes/Admin/Members.php:1887
+#: includes/Admin/Members.php:1901
 msgid "Active (30 days)"
 msgstr "Attivo (30 giorni)"
 
-#: includes/Admin/Members.php:1891
+#: includes/Admin/Members.php:1905
 msgid "New this week"
 msgstr "Nuovi questa settimana"
 
-#: includes/Admin/Members.php:1900
+#: includes/Admin/Members.php:1914
 msgid "Filter members by status"
 msgstr "Filtra i membri per stato"
 
-#: includes/Admin/Members.php:1935 templates/parts/dm-compose-modal.php:74
+#: includes/Admin/Members.php:1949 templates/parts/dm-compose-modal.php:74
 #: templates/parts/dm-group-panel.php:72
 #: templates/parts/space-members-body.php:279
 msgid "Search members…"
 msgstr "Cerca membri…"
 
-#: includes/Admin/Members.php:1936
+#: includes/Admin/Members.php:1950
 msgid "Search by name, email or username"
 msgstr "Cerca per nome, email o nome utente"
 
-#: includes/Admin/Members.php:1938 templates/parts/space-members-body.php:283
+#: includes/Admin/Members.php:1952 templates/parts/space-members-body.php:283
 msgid "Filter by role"
 msgstr "Filtra per ruolo"
 
-#: includes/Admin/Members.php:1940 templates/parts/space-members-body.php:285
+#: includes/Admin/Members.php:1954 templates/parts/space-members-body.php:285
 msgid "All roles"
 msgstr "Tutti i ruoli"
 
-#: includes/Admin/Members.php:1949
+#: includes/Admin/Members.php:1963
 msgid "Filter by member type"
 msgstr "Filtra per tipo di membro"
 
-#: includes/Admin/Members.php:1959
+#: includes/Admin/Members.php:1973
 #: templates/parts/member-directory-filter-bar.php:245
 msgid "Sort members"
 msgstr "Ordina i membri"
 
-#: includes/Admin/Members.php:1961 includes/Admin/ModerationQueue.php:353
+#: includes/Admin/Members.php:1975 includes/Admin/ModerationQueue.php:353
 #: includes/Profile/MemberDirectoryService.php:1144
 #: includes/Profile/MemberDirectoryService.php:1164
 #: templates/community-admin.php:998
 msgid "Newest first"
 msgstr "Più recenti prima"
 
-#: includes/Admin/Members.php:1962
+#: includes/Admin/Members.php:1976
 msgid "Name A to Z"
 msgstr "Nome dalla A alla Z"
 
-#: includes/Admin/Members.php:1963 includes/Admin/Spaces.php:524
+#: includes/Admin/Members.php:1977 includes/Admin/Spaces.php:524
 #: includes/Profile/MemberDirectoryService.php:1146
 msgid "Recently active"
 msgstr "Attivo di recente"
 
-#: includes/Admin/Members.php:1964
+#: includes/Admin/Members.php:1978
 msgid "Least recently active"
 msgstr "Meno recentemente attivi"
 
-#: includes/Admin/Members.php:1980
+#: includes/Admin/Members.php:1994
 msgid "Suspend the selected members?"
 msgstr "Sospendere i membri selezionati?"
 
-#: includes/Admin/Members.php:1981
+#: includes/Admin/Members.php:1995
 msgid "Each selected member is suspended with the reason below, and sees it on their account page and in the suspension email. Administrators and your own account are skipped."
 msgstr "Ogni membro selezionato viene sospeso per il motivo indicato sotto e lo vedrà nella pagina del proprio account e nell'email di sospensione. Gli amministratori e il tuo account vengono esclusi."
 
-#: includes/Admin/Members.php:1982 includes/Admin/RolesTab.php:76
+#: includes/Admin/Members.php:1996 includes/Admin/RolesTab.php:76
 msgid "Suspend members"
 msgstr "Sospendi i membri"
 
-#: includes/Admin/Members.php:1988 includes/Admin/Members.php:2228
+#: includes/Admin/Members.php:2002 includes/Admin/Members.php:2242
 #: includes/Core/AssetService.php:2201
 msgid "Suspend"
 msgstr "Sospendi"
 
-#: includes/Admin/Members.php:1989 includes/Admin/Members.php:2213
-#: includes/Admin/Members/MemberEditForm.php:313
+#: includes/Admin/Members.php:2003 includes/Admin/Members.php:2227
+#: includes/Admin/Members/MemberEditForm.php:314
 #: includes/Core/AssetService.php:2219 templates/community-admin.php:530
 msgid "Unsuspend"
 msgstr "Ripristina"
 
-#: includes/Admin/Members.php:1999 templates/parts/space-members-body.php:469
+#: includes/Admin/Members.php:2013 templates/parts/space-members-body.php:469
 msgid "No members found"
 msgstr "Nessun membro trovato"
 
-#: includes/Admin/Members.php:2000
+#: includes/Admin/Members.php:2014
 msgid "Try a different search or filter."
 msgstr "Prova una ricerca o un filtro diversi."
 
-#: includes/Admin/Members.php:2007
+#: includes/Admin/Members.php:2021
 msgid "Select all members"
 msgstr "Seleziona tutti i membri"
 
-#: includes/Admin/Members.php:2022 includes/Admin/Members.php:2148
+#: includes/Admin/Members.php:2036 includes/Admin/Members.php:2162
 #: includes/Admin/Members/MemberExport.php:103
 #: includes/Admin/Members/MemberTypesManager.php:359
 #: templates/profile/edit.php:816 templates/profile/edit.php:822
@@ -3872,7 +3872,7 @@ msgstr "Seleziona tutti i membri"
 msgid "Member type"
 msgstr "Tipo di membro"
 
-#: includes/Admin/Members.php:2025 includes/Admin/Members.php:2160
+#: includes/Admin/Members.php:2039 includes/Admin/Members.php:2174
 #: includes/Core/AssetService.php:1448 includes/Core/AssetService.php:1608
 #: includes/Core/AssetService.php:2307 includes/Privacy/PrivacyTools.php:949
 #: templates/onboarding/index.php:569
@@ -3882,25 +3882,25 @@ msgstr "Tipo di membro"
 msgid "Joined"
 msgstr "Iscritto"
 
-#: includes/Admin/Members.php:2053 includes/Admin/Members.php:2165
+#: includes/Admin/Members.php:2067 includes/Admin/Members.php:2179
 msgid "Last active"
 msgstr "Ultima attività"
 
 #. translators: %s: name of the item being selected.
-#: includes/Admin/Members.php:2066 includes/Admin/Spaces.php:597
+#: includes/Admin/Members.php:2080 includes/Admin/Spaces.php:597
 #, php-format
 msgid "Select %s"
 msgstr "Seleziona %s"
 
 #. translators: %s: the member's type, for example "Professional".
-#: includes/Admin/Members.php:2098
+#: includes/Admin/Members.php:2112
 #, php-format
 msgid "Type: %s"
 msgstr "Tipo: %s"
 
 #. translators: %s: date the member joined.
 #. translators: %s: formatted join date.
-#: includes/Admin/Members.php:2105
+#: includes/Admin/Members.php:2119
 #: includes/Admin/Members/MemberEditForm.php:232
 #: templates/partials/explore-card.php:115 templates/parts/profile-hero.php:414
 #: templates/parts/space-members-body.php:342
@@ -3910,18 +3910,18 @@ msgstr "Iscritto %s"
 
 #. translators: %s: how long ago the member was last active, for example "3h ago".
 #. translators: %s: how long ago the space last had activity, for example "3h ago".
-#: includes/Admin/Members.php:2112 includes/Admin/Spaces.php:643
+#: includes/Admin/Members.php:2126 includes/Admin/Spaces.php:643
 #, php-format
 msgid "Active %s"
 msgstr "Attivo %s"
 
-#: includes/Admin/Members.php:2172
+#: includes/Admin/Members.php:2186
 #: includes/Admin/Members/MemberEditForm.php:252
 #: templates/parts/space-settings-panel-invite.php:54
 msgid "Never"
 msgstr "Mai"
 
-#: includes/Admin/Members.php:2185
+#: includes/Admin/Members.php:2199
 #: includes/Admin/Members/ApprovalManager.php:394
 #: includes/Admin/ModerationQueue.php:472
 #: includes/Admin/ModerationQueue.php:806 includes/Core/AssetService.php:2246
@@ -3933,7 +3933,7 @@ msgstr "Approva"
 
 #. translators: %s: name of the item the actions apply to.
 #. translators: %s: member type name.
-#: includes/Admin/Members.php:2201
+#: includes/Admin/Members.php:2215
 #: includes/Admin/Members/MemberTypesManager.php:272
 #: includes/Admin/Spaces.php:709 templates/parts/member-card.php:215
 #: templates/parts/space-members-body.php:370
@@ -3941,90 +3941,90 @@ msgstr "Approva"
 msgid "More actions for %s"
 msgstr "Altre azioni per %s"
 
-#: includes/Admin/Members.php:2221
-#: includes/Admin/Members/MemberEditForm.php:327
+#: includes/Admin/Members.php:2235
+#: includes/Admin/Members/MemberEditForm.php:328
 #: includes/Admin/ModerationQueue.php:1521 includes/Core/AssetService.php:2199
 msgid "Suspend this member?"
 msgstr "Sospendere questo membro?"
 
 #. translators: %s: member display name.
-#: includes/Admin/Members.php:2222
-#: includes/Admin/Members/MemberEditForm.php:328
+#: includes/Admin/Members.php:2236
+#: includes/Admin/Members/MemberEditForm.php:329
 #: includes/Admin/ModerationQueue.php:1524
 #, php-format
 msgid "Suspend %s? They lose posting access and see the reason you choose on their account page and in the suspension email."
 msgstr "Sospendere %s? Perderà la possibilità di pubblicare e vedrà il motivo che scegli nella pagina del proprio account e nell'email di sospensione."
 
 #. translators: %s: member display name.
-#: includes/Admin/Members.php:2223
-#: includes/Admin/Members/MemberEditForm.php:329
-#: includes/Admin/Members/MemberEditForm.php:335
+#: includes/Admin/Members.php:2237
+#: includes/Admin/Members/MemberEditForm.php:330
+#: includes/Admin/Members/MemberEditForm.php:336
 #: includes/Admin/ModerationQueue.php:1514
 #: includes/Admin/ModerationQueue.php:1527 templates/community-admin.php:1190
 msgid "Suspend member"
 msgstr "Sospendi membro"
 
-#: includes/Admin/Members.php:2269
+#: includes/Admin/Members.php:2283
 msgid "Members pagination"
 msgstr "Paginazione dei membri"
 
-#: includes/Admin/Members.php:2301 assets/js/admin/bn-admin-dialogs.js:291
+#: includes/Admin/Members.php:2315 assets/js/admin/bn-admin-dialogs.js:291
 msgid "Confirm action"
 msgstr "Conferma azione"
 
-#: includes/Admin/Members.php:2303 templates/parts/dm-delete-modal.php:67
+#: includes/Admin/Members.php:2317 templates/parts/dm-delete-modal.php:67
 msgid "Close dialog"
 msgstr "Chiudi finestra di dialogo"
 
-#: includes/Admin/Members.php:2308
+#: includes/Admin/Members.php:2322
 msgid "Are you sure?"
 msgstr "Sei sicuro?"
 
-#: includes/Admin/Members.php:2320 includes/Core/AssetService.php:2202
+#: includes/Admin/Members.php:2334 includes/Core/AssetService.php:2202
 msgid "Reason (shown to the member)"
 msgstr "Motivo (mostrato al membro)"
 
-#: includes/Admin/Members.php:2322 includes/Core/AssetService.php:2203
+#: includes/Admin/Members.php:2336 includes/Core/AssetService.php:2203
 msgid "Choose a reason"
 msgstr "Scegli un motivo"
 
-#: includes/Admin/Members.php:2329 includes/Core/AssetService.php:2204
+#: includes/Admin/Members.php:2343 includes/Core/AssetService.php:2204
 msgid "Note (optional, required for Other)"
 msgstr "Nota (facoltativa, obbligatoria per Altro)"
 
-#: includes/Admin/Members.php:2333 includes/Core/AssetService.php:2205
+#: includes/Admin/Members.php:2347 includes/Core/AssetService.php:2205
 msgid "Suspension length"
 msgstr "Durata della sospensione"
 
-#: includes/Admin/Members.php:2335 includes/Core/AssetService.php:2209
+#: includes/Admin/Members.php:2349 includes/Core/AssetService.php:2209
 #: templates/partials/composer.php:510
 #: templates/parts/space-settings-panel-invite.php:51
 msgid "1 day"
 msgstr "1 giorno"
 
-#: includes/Admin/Members.php:2336
+#: includes/Admin/Members.php:2350
 #: templates/parts/space-settings-panel-invite.php:52
 msgid "7 days"
 msgstr "7 giorni"
 
-#: includes/Admin/Members.php:2337 includes/Admin/Settings.php:983
+#: includes/Admin/Members.php:2351 includes/Admin/Settings.php:983
 #: templates/parts/space-settings-panel-invite.php:53
 msgid "30 days"
 msgstr "30 giorni"
 
-#: includes/Admin/Members.php:2338 includes/Admin/Settings.php:985
+#: includes/Admin/Members.php:2352 includes/Admin/Settings.php:985
 msgid "90 days"
 msgstr "90 giorni"
 
-#: includes/Admin/Members.php:2340 includes/Core/AssetService.php:2206
+#: includes/Admin/Members.php:2354 includes/Core/AssetService.php:2206
 msgid "Indefinite (until lifted)"
 msgstr "A tempo indeterminato (fino a revoca)"
 
-#: includes/Admin/Members.php:2347 includes/Core/AssetService.php:2210
+#: includes/Admin/Members.php:2361 includes/Core/AssetService.php:2210
 msgid "Hide their posts while suspended"
 msgstr "Nascondi i suoi post durante la sospensione"
 
-#: includes/Admin/Members.php:2371 includes/Core/AssetService.php:1721
+#: includes/Admin/Members.php:2385 includes/Core/AssetService.php:1721
 #: includes/Core/PageRouter.php:2295 assets/js/admin/avatar-settings.js:83
 #: assets/js/admin/bn-admin-dialogs.js:73
 #: assets/js/admin/bn-admin-dialogs.js:122
@@ -4619,145 +4619,145 @@ msgstr "Email verificata"
 msgid "Mark email verified"
 msgstr "Contrassegna email come verificata"
 
-#: includes/Admin/Members/MemberEditForm.php:301
+#: includes/Admin/Members/MemberEditForm.php:302
 msgid "Send password reset link"
 msgstr "Invia link per reimpostare la password"
 
-#: includes/Admin/Members/MemberEditForm.php:395
+#: includes/Admin/Members/MemberEditForm.php:396
 msgid "Profile photo"
 msgstr "Foto del profilo"
 
-#: includes/Admin/Members/MemberEditForm.php:398
+#: includes/Admin/Members/MemberEditForm.php:399
 msgid "Current photo"
 msgstr "Foto attuale"
 
-#: includes/Admin/Members/MemberEditForm.php:404
+#: includes/Admin/Members/MemberEditForm.php:405
 msgid "Remove current photo"
 msgstr "Rimuovi foto attuale"
 
-#: includes/Admin/Members/MemberEditForm.php:407
+#: includes/Admin/Members/MemberEditForm.php:408
 msgid "This profile photo will be removed when you save."
 msgstr "Questa foto del profilo sarà rimossa quando salvi."
 
-#: includes/Admin/Members/MemberEditForm.php:414
+#: includes/Admin/Members/MemberEditForm.php:415
 msgid "Upload new profile photo"
 msgstr "Carica una nuova foto del profilo"
 
-#: includes/Admin/Members/MemberEditForm.php:416
+#: includes/Admin/Members/MemberEditForm.php:417
 msgid "Max 2MB. JPEG, PNG, GIF, or WebP."
 msgstr "Max 2MB. JPEG, PNG, GIF, o WebP."
 
-#: includes/Admin/Members/MemberEditForm.php:424
+#: includes/Admin/Members/MemberEditForm.php:425
 msgid "Cover photo"
 msgstr "Foto di copertina"
 
-#: includes/Admin/Members/MemberEditForm.php:427
+#: includes/Admin/Members/MemberEditForm.php:428
 msgid "Current cover"
 msgstr "Copertina attuale"
 
-#: includes/Admin/Members/MemberEditForm.php:433
+#: includes/Admin/Members/MemberEditForm.php:434
 msgid "Remove current cover"
 msgstr "Rimuovi copertina attuale"
 
-#: includes/Admin/Members/MemberEditForm.php:436
+#: includes/Admin/Members/MemberEditForm.php:437
 msgid "This cover photo will be removed when you save."
 msgstr "Questa foto di copertina sarà rimossa quando salvi."
 
-#: includes/Admin/Members/MemberEditForm.php:439
+#: includes/Admin/Members/MemberEditForm.php:440
 msgid "No cover photo set."
 msgstr "Nessuna foto di copertina impostata."
 
-#: includes/Admin/Members/MemberEditForm.php:441
+#: includes/Admin/Members/MemberEditForm.php:442
 msgid "Upload new cover photo"
 msgstr "Carica una nuova foto di copertina"
 
-#: includes/Admin/Members/MemberEditForm.php:443
+#: includes/Admin/Members/MemberEditForm.php:444
 msgid "Recommended: 1500x500px, max 5MB. JPEG, PNG, GIF, or WebP."
 msgstr "Consigliato: 1500x500px, max 5MB. JPEG, PNG, GIF, o WebP."
 
-#: includes/Admin/Members/MemberEditForm.php:463
+#: includes/Admin/Members/MemberEditForm.php:464
 msgid "Only a network administrator can change this member's email, display name, role or profile URL."
 msgstr "Solo un amministratore di rete può cambiare l'email, il nome visualizzato, il ruolo o l'URL del profilo di questo membro."
 
-#: includes/Admin/Members/MemberEditForm.php:465
+#: includes/Admin/Members/MemberEditForm.php:466
 msgid "Only a network administrator can change this member's email, display name or profile URL."
 msgstr "Solo un amministratore di rete può cambiare l'email, il nome visualizzato o l'URL del profilo di questo membro."
 
-#: includes/Admin/Members/MemberEditForm.php:469
+#: includes/Admin/Members/MemberEditForm.php:470
 #: includes/Admin/Members/MemberExport.php:100
 #: templates/onboarding/index.php:363 templates/parts/profile-edit-hero.php:191
 msgid "Display name"
 msgstr "Nome visualizzato"
 
-#: includes/Admin/Members/MemberEditForm.php:471
+#: includes/Admin/Members/MemberEditForm.php:472
 msgid "Shown publicly across the community."
 msgstr "Mostrato pubblicamente in tutta la community."
 
-#: includes/Admin/Members/MemberEditForm.php:476
+#: includes/Admin/Members/MemberEditForm.php:477
 #: templates/parts/settings-account-fields.php:167
 msgid "Email address"
 msgstr "Indirizzo email"
 
-#: includes/Admin/Members/MemberEditForm.php:493
+#: includes/Admin/Members/MemberEditForm.php:494
 msgid "You cannot change your own role here."
 msgstr "Non puoi modificare qui il tuo ruolo."
 
-#: includes/Admin/Members/MemberEditForm.php:495
+#: includes/Admin/Members/MemberEditForm.php:496
 msgid "Only a network administrator can change this member's role."
 msgstr "Solo un amministratore di rete può cambiare il ruolo di questo membro."
 
 #. translators: %s: comma-separated list of role names.
-#: includes/Admin/Members/MemberEditForm.php:502
+#: includes/Admin/Members/MemberEditForm.php:503
 #, php-format
 msgid "Also holds: %s. These are kept when you save."
 msgstr "Ha anche: %s. Questi vengono mantenuti quando salvi."
 
-#: includes/Admin/Members/MemberEditForm.php:511
+#: includes/Admin/Members/MemberEditForm.php:512
 msgid "Profile URL slug"
 msgstr "Slug dell'URL del profilo"
 
 #. translators: %s: the default profile URL slug.
-#: includes/Admin/Members/MemberEditForm.php:518
+#: includes/Admin/Members/MemberEditForm.php:519
 #, php-format
 msgid "Leave blank to use the default (%s). Must be unique."
 msgstr "Lascia vuoto per usare quello predefinito (%s). Deve essere univoco."
 
-#: includes/Admin/Members/MemberEditForm.php:528 templates/auth/reset.php:102
+#: includes/Admin/Members/MemberEditForm.php:529 templates/auth/reset.php:102
 #: templates/parts/settings-account-fields.php:245
 msgid "New password"
 msgstr "Nuova password"
 
-#: includes/Admin/Members/MemberEditForm.php:531
+#: includes/Admin/Members/MemberEditForm.php:532
 msgid "Leave blank to keep the current password. At least 8 characters. Saving a new one signs the member out everywhere and emails them that it changed."
 msgstr "Lascia vuoto per mantenere la password attuale. Almeno 8 caratteri. Salvarne una nuova disconnette il membro ovunque e lo avvisa via email della modifica."
 
-#: includes/Admin/Members/MemberEditForm.php:536 templates/auth/login.php:168
+#: includes/Admin/Members/MemberEditForm.php:537 templates/auth/login.php:168
 #: templates/auth/signup.php:499
 #: templates/parts/settings-account-fields.php:266
 msgid "Password"
 msgstr "Password"
 
-#: includes/Admin/Members/MemberEditForm.php:539
+#: includes/Admin/Members/MemberEditForm.php:540
 msgid "Change your own password in your account settings."
 msgstr "Cambia la tua password nelle impostazioni del tuo account."
 
 #. translators: %d: entry number
-#: includes/Admin/Members/MemberEditForm.php:592
+#: includes/Admin/Members/MemberEditForm.php:593
 #, php-format
 msgid "Entry %d"
 msgstr "Voce %d"
 
-#: includes/Admin/Members/MemberEditForm.php:595
-#: includes/Admin/Members/MemberEditForm.php:632
+#: includes/Admin/Members/MemberEditForm.php:596
+#: includes/Admin/Members/MemberEditForm.php:633
 #: templates/parts/profile-field-group.php:69
 msgid "Remove entry"
 msgstr "Rimuovi voce"
 
-#: includes/Admin/Members/MemberEditForm.php:642
+#: includes/Admin/Members/MemberEditForm.php:643
 msgid "+ Add Entry"
 msgstr "+ Aggiungi Voce"
 
-#: includes/Admin/Members/MemberEditForm.php:652
+#: includes/Admin/Members/MemberEditForm.php:653
 msgid "No fields in this group."
 msgstr "Nessun campo in questo gruppo."
 

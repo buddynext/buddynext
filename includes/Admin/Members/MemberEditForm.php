@@ -292,7 +292,8 @@ class MemberEditForm {
 					</form>
 				<?php endif; ?>
 
-				<?php if ( \BuddyNext\Admin\Members::can_edit_member( $user_id ) ) : ?>
+				<?php // Not on your own account: like core's Users screen, a reset is something you send someone else. ?>
+				<?php if ( get_current_user_id() !== (int) $user_id && \BuddyNext\Admin\Members::can_edit_member( $user_id ) ) : ?>
 					<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 						<input type="hidden" name="action" value="bn_send_member_reset">
 						<input type="hidden" name="user_id" value="<?php echo absint( $user_id ); ?>">
