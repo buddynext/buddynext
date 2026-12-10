@@ -148,7 +148,9 @@ if [ "${SKIP_RELEASE_GATE:-0}" != 1 ]; then
 	# gates). Its own header says release runs it; until 1.2.7 nothing did, so a
 	# WPCS error committed past a missing pre-commit hook could ship.
 	echo "release gate: bin/check.sh…"
-	if ! bash bin/check.sh >/tmp/bn-release-check.log 2>&1; then
+	# BN_RELEASE_BUILD=1: check.sh leaves the four gates below (PHPUnit, flow-audit, cert,
+	# journeys) to this script, so each runs once.
+	if ! BN_RELEASE_BUILD=1 bash bin/check.sh >/tmp/bn-release-check.log 2>&1; then
 		tail -30 /tmp/bn-release-check.log >&2
 		echo "release gate FAILED: bin/check.sh is red — full log /tmp/bn-release-check.log" >&2
 		exit 1
