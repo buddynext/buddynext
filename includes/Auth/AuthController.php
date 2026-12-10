@@ -27,6 +27,11 @@ use WP_REST_Response;
 class AuthController {
 
 	/**
+	 * Shortest password BuddyNext accepts: sign-up, reset, change and the People screen.
+	 */
+	public const MIN_PASSWORD_LENGTH = 8;
+
+	/**
 	 * What core's sign-in chain says about credentials: never a gate.
 	 */
 	private const LOGIN_CREDENTIAL_CODES = array( 'invalid_username', 'invalid_email', 'incorrect_password', 'empty_username', 'empty_email', 'empty_password', 'application_passwords_disabled', 'application_passwords_disabled_for_user' );
@@ -621,7 +626,7 @@ class AuthController {
 
 		if ( '' === trim( $candidate ) ) {
 			$errors['new_password'] = __( 'Enter a new password.', 'buddynext' );
-		} elseif ( strlen( $candidate ) < 8 ) {
+		} elseif ( strlen( $candidate ) < self::MIN_PASSWORD_LENGTH ) {
 			$errors['new_password'] = __( 'Use at least 8 characters.', 'buddynext' );
 		} elseif ( $current === $candidate ) {
 			$errors['new_password'] = __( 'New password must be different from current password.', 'buddynext' );
@@ -777,7 +782,7 @@ class AuthController {
 		 * Filter the per-15-minutes attempt cap for a credential endpoint.
 		 *
 		 * @param int    $max    Default cap (10 attempts / 15 min). 0 disables it.
-		 * @param string $action login|lost|reset.
+		 * @param string $action login|lost|reset, or admin_reset (reset links one member is sent from the People screen, default 3).
 		 */
 		$max = (int) apply_filters( 'buddynext_auth_rate_limit', 10, $action );
 		if ( $max <= 0 ) {
@@ -1483,7 +1488,7 @@ class AuthController {
 			}
 		}
 
-		if ( strlen( $password ) < 8 ) {
+		if ( strlen( $password ) < self::MIN_PASSWORD_LENGTH ) {
 			$errors['password'] = __( 'Password must be at least 8 characters.', 'buddynext' );
 		}
 
@@ -2100,7 +2105,7 @@ class AuthController {
 			return $limited;
 		}
 
-		if ( strlen( $password ) < 8 ) {
+		if ( strlen( $password ) < self::MIN_PASSWORD_LENGTH ) {
 			return new WP_Error(
 				'rest_reset_failed',
 				__( 'Please correct the errors below.', 'buddynext' ),

@@ -55,6 +55,15 @@ After the change, run the Site Health test again. It should say visitors can rea
 
 See [Login](../accounts-access/02-login.md).
 
+## A member forgot their password and the reset email is not enough
+
+Open **BuddyNext > People > Members directory**, choose the member, and use either tool on their edit screen:
+
+- **Send password reset link** (top of the screen) emails them the same branded reset link they would get from the login page. A member can be sent 3 in 15 minutes; after that the screen says to wait.
+- **New password** (Account tab) sets a password for them when you click **Save changes**. It needs at least 8 characters. Saving it signs the member out everywhere and emails them that their password changed.
+
+Both need permission to edit that member. Your own password is changed in your account settings, not here.
+
 ## I cannot find the approval queue
 
 **Fix:** The **Pending** tab under **BuddyNext > People > Members directory** stays available while anyone is waiting, even after you switch the registration mode away from Admin Approval. Switching the mode does not approve anyone, so a notice links to the queue. Approve each member from the tab, or with **Approve** on their row.

@@ -82,6 +82,7 @@ Direct messaging and media are powered by the MediaVerse companion plugin. Buddy
 
 MediaVerse's chat bubble alongside Messages, your own photos as profile picture or cover, and fixes for SEO plugins, group chats, Pages & URLs and phone layouts, with every new string translated in 10 languages.
 
+* New      - People > Edit can email a member a password reset link or set a new password for them.
 * New      - Use one of your own photos as your profile photo or cover from the media viewer, with the same crop and reposition windows and no new upload.
 * New      - MediaVerse's chat bubble shows on every page for signed-in members, with the same conversations and unread count as Messages. To show, hide or move the chat bubble, go to MediaVerse > Settings > Messages.
 * Improve  - With Yoast or Rank Math active, profile, space, post and hashtag pages give the SEO plugin their own title, description, image and canonical link, falling back to the community description and site image (after the SEO plugin's own default image), and BuddyNext no longer removes any of its tags.
@@ -95,6 +96,7 @@ MediaVerse's chat bubble alongside Messages, your own photos as profile picture 
 * Improve  - The Pages & URLs slug check names the slug the save will store and refuses a slug with no letters or numbers.
 * Improve  - Plugin isolation says when a skipped plugin still loads on BuddyNext pages because a kept plugin requires it.
 * Improve  - The profile header names each detail it shows, for screen readers and when two details share an icon.
+* Fix      - On another member's Edit Profile, Account & settings opens that member's People screen for an admin, instead of the admin's own settings, and is hidden for moderators.
 * Fix      - Sign-up shows each missing or wrong entry under its own field and marks it, so on a phone the message is no longer hidden under a sticky theme header.
 * Fix      - Every page under Settings sends a guest to log in first, including a tab an add-on adds, such as BuddyNext Pro's Membership tab.
 * Fix      - With BuddyNext Pro's animated reactions, the reaction picker shows one emoji per reaction instead of the still image behind the animated one.

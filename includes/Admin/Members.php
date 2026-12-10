@@ -55,6 +55,7 @@ class Members extends AdminPageBase {
 		add_action( 'admin_post_bn_suspend_member', array( $this, 'handle_suspend' ) );
 		add_action( 'admin_post_bn_unsuspend_member', array( $this, 'handle_unsuspend' ) );
 		add_action( 'admin_post_bn_verify_member', array( $this, 'handle_verify_member' ) );
+		add_action( 'admin_post_bn_send_member_reset', array( $this, 'handle_send_password_reset' ) );
 		add_action( 'admin_post_bn_bulk_members', array( $this, 'handle_bulk' ) );
 		add_action( 'admin_post_bn_save_member_profile', array( $this, 'handle_save_member_profile' ) );
 		add_action( 'admin_post_bn_set_community_role', array( $this, 'handle_set_community_role' ) );
@@ -566,6 +567,73 @@ class Members extends AdminPageBase {
 	// ── Admin-post handlers ────────────────────────────────────────────────────
 
 	/**
+	 * Reset links one member can be sent from the People screen per 15 minutes.
+	 */
+	private const RESET_LINKS_PER_WINDOW = 3;
+
+	/**
+	 * Handle admin_post_bn_send_member_reset: email a member a password reset link.
+	 *
+	 * Runs core retrieve_password(), so the member gets the same branded email and
+	 * secure key as a reset they start themselves. Limited per member, so repeated
+	 * clicks cannot flood one inbox.
+	 *
+	 * @return void
+	 */
+	public function handle_send_password_reset(): void {
+		check_admin_referer( 'bn_send_member_reset' );
+
+		$user_id = absint( wp_unslash( $_POST['user_id'] ?? 0 ) );
+		$wp_user = $user_id > 0 ? get_userdata( $user_id ) : false;
+		if ( ! $wp_user || ! self::can_edit_member( $user_id ) ) {
+			wp_die( esc_html__( 'You do not have permission to perform this action.', 'buddynext' ), 403 );
+		}
+
+		/** This filter is documented in includes/Auth/AuthController.php */
+		$max  = (int) apply_filters( 'buddynext_auth_rate_limit', self::RESET_LINKS_PER_WINDOW, 'admin_reset' );
+		$args = array( 'bn_notice' => 'reset_sent' );
+		if ( $max > 0 && \BuddyNext\Core\RateLimiter::hit( 'bn_admin_reset_' . $user_id, 15 * MINUTE_IN_SECONDS ) > $max ) {
+			$args = array( 'bn_error' => 'reset_limited' );
+		} elseif ( true !== retrieve_password( $wp_user->user_login ) ) {
+			$args = array( 'bn_error' => 'reset_failed' );
+		}
+
+		wp_safe_redirect( add_query_arg( $args, self::edit_member_url( $user_id ) ) );
+		exit;
+	}
+
+	/**
+	 * Whether the current user may open and act on this member's People edit screen.
+	 *
+	 * The screen and its handlers are site-owner tools (manage_options), and WordPress
+	 * must allow editing that account (edit_user: on a network, only a super admin
+	 * edits a super admin).
+	 *
+	 * @param int $user_id Member to edit.
+	 * @return bool
+	 */
+	public static function can_edit_member( int $user_id ): bool {
+		return current_user_can( 'manage_options' ) && current_user_can( 'edit_user', $user_id ) && ! self::is_protected_super_admin( $user_id );
+	}
+
+	/**
+	 * The People screen's edit view for one member.
+	 *
+	 * @param int $user_id Member to edit.
+	 * @return string Unescaped admin URL.
+	 */
+	public static function edit_member_url( int $user_id ): string {
+		return add_query_arg(
+			array(
+				'page'    => 'buddynext-members',
+				'view'    => 'edit-member',
+				'user_id' => $user_id,
+			),
+			admin_url( 'admin.php' )
+		);
+	}
+
+	/**
 	 * Mark a member's email address as verified, from the member editor.
 	 *
 	 * The 1.1.5 release notes promised this control - "an admin can confirm a member
@@ -984,6 +1052,17 @@ class Members extends AdminPageBase {
 				return 'slug_default_taken';
 			}
 		}
+
+		// A password is taken exactly as typed (core does not sanitize it either).
+		$new_pass = isset( $_POST['bn_new_password'] ) ? (string) wp_unslash( $_POST['bn_new_password'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- a password is stored hashed, never echoed.
+		if ( '' !== $new_pass ) {
+			if ( ! $can_edit_account ) {
+				return 'account_forbidden';
+			}
+			if ( strlen( $new_pass ) < \BuddyNext\Auth\AuthController::MIN_PASSWORD_LENGTH ) {
+				return 'password_short';
+			}
+		}
 		// phpcs:enable WordPress.Security.NonceVerification.Missing
 
 		return '';
@@ -1062,14 +1141,7 @@ class Members extends AdminPageBase {
 			exit;
 		}
 
-		$redirect_url = add_query_arg(
-			array(
-				'page'    => 'buddynext-members',
-				'view'    => 'edit-member',
-				'user_id' => $user_id,
-			),
-			admin_url( 'admin.php' )
-		);
+		$redirect_url = self::edit_member_url( $user_id );
 
 		// Every check runs before anything is written, so a refused edit really
 		// does leave the member as they were. The checks used to sit in front of
@@ -1201,6 +1273,18 @@ class Members extends AdminPageBase {
 					)
 				);
 			}
+		}
+
+		// Handle a new password (checked in member_edit_error() above). wp_update_user()
+		// hashes it and sends the member core's "your password was changed" email.
+		$bn_new_pass = isset( $_POST['bn_new_password'] ) ? (string) wp_unslash( $_POST['bn_new_password'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- a password is stored hashed, never echoed.
+		if ( '' !== $bn_new_pass ) {
+			wp_update_user(
+				array(
+					'ID'        => $user_id,
+					'user_pass' => $bn_new_pass,
+				)
+			);
 		}
 
 		// Handle role update (checked in member_edit_error() above).
@@ -2105,14 +2189,7 @@ class Members extends AdminPageBase {
 								<td data-align="end" data-colname="<?php esc_attr_e( 'Actions', 'buddynext' ); ?>">
 									<div class="bn-row-actions">
 										<?php
-										$edit_url = add_query_arg(
-											array(
-												'page'    => 'buddynext-members',
-												'view'    => 'edit-member',
-												'user_id' => absint( $member['id'] ),
-											),
-											admin_url( 'admin.php' )
-										);
+										$edit_url = self::edit_member_url( absint( $member['id'] ) );
 										?>
 										<a href="<?php echo esc_url( \BuddyNext\Core\PageRouter::profile_url( absint( $member['id'] ) ) ); ?>" class="bn-btn" data-variant="secondary" data-size="sm" target="_blank" rel="noopener">
 											<?php esc_html_e( 'View', 'buddynext' ); ?>
