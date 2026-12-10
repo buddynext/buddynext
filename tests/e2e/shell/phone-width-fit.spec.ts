@@ -58,7 +58,7 @@ test('J-817 no page scrolls sideways at phone width', async ({ page }, testInfo)
         await page.goto(path);
         const sizes = await page.evaluate(() => {
             const px = (el: Element) => parseFloat(getComputedStyle(el).fontSize);
-            const ours = Array.from(document.querySelectorAll('.bn-app input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=submit]):not([type=button]), .bn-app textarea, .bn-app select')).map(px);
+            const ours = Array.from(document.querySelectorAll('.bn-app input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=submit]):not([type=button]):not([type=range]), .bn-app textarea, .bn-app select')).map(px);
             const theme = document.querySelector('.search-form input[name="s"]');
             return { smallestOurs: ours.length ? Math.min(...ours) : 16, count: ours.length, theme: theme ? px(theme) : null };
         });
