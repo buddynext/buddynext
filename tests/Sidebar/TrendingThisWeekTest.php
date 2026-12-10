@@ -79,7 +79,7 @@ class TrendingThisWeekTest extends \WP_UnitTestCase {
 		$old = array( $this->tagged_post( 'mixed' ), $this->tagged_post( 'mixed' ) );
 		$this->tagged_post( 'mixed' );
 		$wpdb->query(
-			"UPDATE {$wpdb->prefix}bn_post_hashtags SET created_at = DATE_SUB( UTC_TIMESTAMP(), INTERVAL 30 DAY )
+			"UPDATE {$wpdb->prefix}bn_post_hashtags SET created_at = DATE_SUB( UTC_TIMESTAMP(), INTERVAL 20 DAY )
 			 WHERE post_id IN ( " . implode( ',', array_map( 'intval', $old ) ) . ' )'
 		);
 
@@ -88,11 +88,13 @@ class TrendingThisWeekTest extends \WP_UnitTestCase {
 		$this->assertSame( 1, (int) $week[0]->post_count, 'One post this week, three all-time: the card says one.' );
 
 		// A wider window is a different list, served at once (not the cached week).
-		$wide = static fn(): int => 24 * 60;
+		// 30 days is the widest window get_trending() accepts; the old rows sit at 20 days,
+		// clear of that edge (at exactly 30 days the result depended on the clock ticking).
+		$wide = static fn(): int => 24 * 30;
 		add_filter( 'buddynext_trending_topics_hours', $wide );
-		$sixty_days = $widgets->trending_hashtags( 5 );
+		$thirty_days = $widgets->trending_hashtags( 5 );
 		remove_filter( 'buddynext_trending_topics_hours', $wide );
 
-		$this->assertSame( 3, (int) $sixty_days[0]->post_count );
+		$this->assertSame( 3, (int) $thirty_days[0]->post_count );
 	}
 }
