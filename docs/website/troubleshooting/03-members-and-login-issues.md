@@ -62,7 +62,7 @@ Open **BuddyNext > People > Members directory**, choose the member, and use eith
 - **Send password reset link** (top of the screen) emails them the same branded reset link they would get from the login page. A member can be sent 3 in 15 minutes; after that the screen says to wait.
 - **New password** (Account tab) sets a password for them when you click **Save changes**. It needs at least 8 characters. Saving it signs the member out everywhere and emails them that their password changed.
 
-Both need permission to edit that member. Your own password is changed in your account settings, not here.
+Both need permission to edit that member. Your own password is changed in your account settings, not here. See [Editing a Member from the Admin](../members/14-admin-editing-a-member.md#helping-a-member-with-their-password).
 
 ## I cannot find the approval queue
 

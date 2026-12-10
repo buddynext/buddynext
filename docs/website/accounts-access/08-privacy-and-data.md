@@ -28,7 +28,7 @@ These live in the admin area under **BuddyNext > People > Privacy & Data**.
 
 > **Note:** Export and deletion are member rights under privacy law. Leave them on unless you have a specific reason and an alternative process for handling member requests. If you turn them off, make sure members know how else to reach you with a data request.
 
-> **Note:** Members can also set their own profile to skip search engines from the Privacy section of their profile editor. The owner indexing setting is the community-wide policy; the per-member toggle is the individual override.
+> **Note:** Members can also set their own profile to skip search engines from the Privacy section of their profile editor. The owner indexing setting is the community-wide policy; the per-member toggle is the individual override. With Yoast SEO or Rank Math active, both are passed to the SEO plugin as noindex; see [SEO Plugins](../integrations/11-seo-plugins.md).
 
 ## Private Community
 
