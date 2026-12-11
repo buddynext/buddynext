@@ -25,6 +25,9 @@
  * @var bool   $articles_tab          Optional. Current value of the Articles-tab toggle (WB Member Blog). Renders only
  *                                    when MemberBlogBridge has registered the field.
  * @var bool   $events_tab            Optional. Current value of the Events-tab toggle.
+ * @var bool   $meetings_tab          Optional. Current value of the Meetings-tab toggle (ConnectPress).
+ * @var string $meeting_schedulers    Optional. 'admins' (default) or 'members' - who may schedule meetings.
+ * @var bool   $meetings_notify       Optional. Email members when a meeting is scheduled.
  * @var string $event_creators        Optional. 'members' (default) or 'admins' - who may
  *                                    add events to this space. Rows render only when the
  *                                    Eventonomy bridge (Pro) has registered the field.
@@ -71,6 +74,9 @@ $args = array(
 	'event_creators'        => isset( $event_creators ) ? (string) $event_creators : 'members',
 	'listora_listings_tab'  => isset( $listora_listings_tab ) ? (bool) $listora_listings_tab : false,
 	'listing_creators'      => isset( $listing_creators ) ? (string) $listing_creators : 'members',
+	'meetings_tab'          => isset( $meetings_tab ) ? (bool) $meetings_tab : false,
+	'meeting_schedulers'    => isset( $meeting_schedulers ) ? (string) $meeting_schedulers : 'admins',
+	'meetings_notify'       => isset( $meetings_notify ) ? (bool) $meetings_notify : true,
 	'is_space_owner'        => isset( $is_space_owner ) ? (bool) $is_space_owner : false,
 	'classes'               => isset( $classes ) ? (array) $classes : array(),
 );
@@ -405,6 +411,34 @@ do_action( 'buddynext_part_space_settings_panel_integrations_before', $args );
 				<span class="bn-toggle" aria-hidden="true"></span>
 			</label>
 		</div>
+	<?php endif; ?>
+
+	<?php
+	// Meetings (ConnectPress). Video meetings, separate from Events. Owners and
+	// moderators schedule by default; the owner can let any member schedule.
+	?>
+	<?php if ( null !== \BuddyNext\Spaces\SpaceFieldRegistry::instance()->get_field( 'meetings_tab' ) ) : ?>
+		<?php
+		foreach (
+			array(
+				array( 'meetings_tab', (bool) $args['meetings_tab'], __( 'Meetings tab', 'buddynext' ), __( 'Show a Meetings tab where members see, sign up for and join this space\'s video meetings.', 'buddynext' ) ),
+				array( 'meeting_schedulers_members', 'members' === (string) $args['meeting_schedulers'], __( 'Any member can schedule meetings', 'buddynext' ), __( 'When off, only the owner and moderators can schedule. Members can always cancel their own meetings.', 'buddynext' ) ),
+				array( 'meetings_notify', (bool) $args['meetings_notify'], __( 'Email members about new meetings', 'buddynext' ), __( 'Send members an email when a meeting is scheduled in this space.', 'buddynext' ) ),
+			) as list( $bn_meet_name, $bn_meet_on, $bn_meet_label, $bn_meet_desc )
+		) :
+			?>
+			<div class="bn-toggle-row">
+				<div class="bn-toggle-row__copy">
+					<div class="bn-toggle-row__label"><?php echo esc_html( $bn_meet_label ); ?></div>
+					<div class="bn-toggle-row__desc"><?php echo esc_html( $bn_meet_desc ); ?></div>
+					<?php $bn_off_note( 'wpconnectpress' ); ?>
+				</div>
+				<label class="bn-space-settings__toggle-shell" aria-label="<?php echo esc_attr( $bn_meet_label ); ?>">
+					<input type="checkbox" class="bn-space-settings__toggle-input" name="<?php echo esc_attr( $bn_meet_name ); ?>" value="1" <?php checked( $bn_meet_on ); ?> <?php disabled( ! $args['is_space_owner'] || ! $bn_site_on( 'wpconnectpress' ) ); ?>>
+					<span class="bn-toggle" aria-hidden="true"></span>
+				</label>
+			</div>
+		<?php endforeach; ?>
 	<?php endif; ?>
 
 	<?php
