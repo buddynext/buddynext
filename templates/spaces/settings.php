@@ -232,9 +232,16 @@ if ( 'POST' === $request_method && isset( $_POST['bn_space_settings_nonce'] ) ) 
 				// Meetings (ConnectPress). Only write when the field is registered — i.e.
 				// the ConnectPress bridge (Pro) is active — the same guard as Events.
 				if ( null !== $bn_field_registry->get_field( 'meetings_tab' ) && buddynext_integration_enabled( 'wpconnectpress', 'nav' ) ) {
-					$bn_integration_values['meetings_tab']       = isset( $_POST['meetings_tab'] ) ? '1' : '0';
-					$bn_integration_values['meeting_schedulers'] = isset( $_POST['meeting_schedulers_members'] ) ? 'members' : 'admins';
-					$bn_integration_values['meetings_notify']    = isset( $_POST['meetings_notify'] ) ? '1' : '0';
+					$bn_integration_values['meetings_tab'] = isset( $_POST['meetings_tab'] ) ? '1' : '0';
+					// The two choices are the bridge's own select fields: keep a posted value only when it is one of their options.
+					foreach ( array( 'meeting_style', 'meeting_schedulers' ) as $bn_meet_key ) {
+						$bn_meet_field = $bn_field_registry->get_field( $bn_meet_key );
+						$bn_meet_value = isset( $_POST[ $bn_meet_key ] ) ? sanitize_key( wp_unslash( $_POST[ $bn_meet_key ] ) ) : '';
+						if ( null !== $bn_meet_field && array_key_exists( $bn_meet_value, (array) $bn_meet_field['options'] ) ) {
+							$bn_integration_values[ $bn_meet_key ] = $bn_meet_value;
+						}
+					}
+					$bn_integration_values['meetings_notify'] = isset( $_POST['meetings_notify'] ) ? '1' : '0';
 				}
 
 				// Report what the registry actually did. Discarding this result is how a
@@ -517,6 +524,7 @@ $listora_listings_tab  = (bool) buddynext_get_space_field( $space_id, 'listora_l
 $listing_creators      = (string) buddynext_get_space_field( $space_id, 'listing_creators' );
 $meetings_tab          = (bool) buddynext_get_space_field( $space_id, 'meetings_tab' );
 $meeting_schedulers    = (string) buddynext_get_space_field( $space_id, 'meeting_schedulers' );
+$meeting_style         = (string) buddynext_get_space_field( $space_id, 'meeting_style' );
 $meetings_notify       = (bool) buddynext_get_space_field( $space_id, 'meetings_notify' );
 $jetonomy_forum_id     = (int) buddynext_get_space_field( $space_id, 'jetonomy_forum_id' );
 
@@ -933,6 +941,7 @@ foreach ( $builtin_tabs as $bn_t ) {
 					'listing_creators'      => $listing_creators,
 					'meetings_tab'          => $meetings_tab,
 					'meeting_schedulers'    => $meeting_schedulers,
+					'meeting_style'         => $meeting_style,
 					'meetings_notify'       => $meetings_notify,
 					// Owner-only panel. Passed so it can render read-only for a
 					// moderator rather than show controls that would not save — a
