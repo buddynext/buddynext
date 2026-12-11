@@ -5,7 +5,7 @@ Requires at least: 6.9
 Tested up to: 7.2
 Requires PHP: 8.1
 Requires MySQL: 5.7.8 (or MariaDB 10.2.7)
-Stable tag: 1.3.2
+Stable tag: 1.3.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -77,6 +77,14 @@ Direct messaging and media are powered by the MediaVerse companion plugin. Buddy
 * Other emoji: Microsoft Fluent Emoji (MIT code, CC BY 4.0 assets). Icons: Lucide (ISC).
 
 == Changelog ==
+
+= 1.3.3 - December 2026 =
+
+Meeting settings for each space, with the choice of meeting style and who schedules.
+
+* New      - A space's Integrations settings has a Meetings section: turn the Meetings tab on, choose the meeting style and who may schedule, and decide whether members are emailed about new meetings.
+* Dev      - The release build runs the unit tests, flow audit, cert and journeys once.
+* Compat   - Aligned with BuddyNext Pro 1.3.3. Install both updates together.
 
 = 1.3.2 - December 2026 =
 

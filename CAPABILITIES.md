@@ -3,6 +3,8 @@
 What BuddyNext free can and cannot do, in buyer language. One row per capability,
 each verified against the code at the reference given.
 
+**Partial update 2026-12-11 (1.3.3):** targeted; one surface added, no capability removed. A space owner can set its Meetings tab, meeting style, who schedules and meeting emails from the space Integrations panel when BuddyNext Pro's ConnectPress bridge is active (`templates/parts/space-settings-panel-integrations.php`, `templates/spaces/settings.php`); without Pro the section does not show.
+
 **Last full verification:** 2026-08-11, branch `1.1.3`, commit `6714a998`.
 **Partial update 2026-08-18:** 1.1.5 rows were added on top of that pass without the stamp being
 moved, so the header claimed a 1.1.3 review of content that already described 1.1.5. Recorded
