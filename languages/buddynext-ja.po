@@ -1,8 +1,8 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: BuddyNext 1.3.2\n"
+"Project-Id-Version: BuddyNext 1.3.3\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/buddynext\n"
-"POT-Creation-Date: 2026-12-10T04:14:08+00:00\n"
+"POT-Creation-Date: 2026-12-11T14:32:25+00:00\n"
 "PO-Revision-Date: 2026-07-08T06:01:07+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -229,7 +229,7 @@ msgstr "ゴミ箱に移動"
 #: templates/parts/space-settings-panel-danger.php:229
 #: templates/parts/space-settings-panel-danger.php:286
 #: templates/parts/taxonomy-editor.php:255
-#: templates/settings/notifications.php:590 templates/spaces/settings.php:1131
+#: templates/settings/notifications.php:590 templates/spaces/settings.php:1154
 #: assets/js/admin/activity-bulk.js:55 assets/js/admin/activity-bulk.js:62
 #: assets/js/admin/avatar-settings.js:95
 #: assets/js/admin/bn-admin-dialogs.js:121
@@ -1194,8 +1194,8 @@ msgstr "アクティビティのコンテンツ"
 #: includes/Admin/ToolsTab.php:596 templates/parts/profile-edit-save-bar.php:36
 #: templates/parts/profile-edit-save-bar.php:70
 #: templates/parts/taxonomy-editor.php:251
-#: templates/settings/notifications.php:560 templates/spaces/settings.php:1090
-#: templates/spaces/settings.php:1139
+#: templates/settings/notifications.php:560 templates/spaces/settings.php:1113
+#: templates/spaces/settings.php:1162
 msgid "Save changes"
 msgstr "変更を保存"
 
@@ -1475,7 +1475,7 @@ msgstr "はじめに"
 #: templates/parts/space-settings-panel-members.php:90
 #: templates/profile/edit.php:198 templates/search/results.php:377
 #: templates/spaces/admin.php:131 templates/spaces/admin.php:169
-#: templates/spaces/settings.php:628 assets/js/blocks.js:433
+#: templates/spaces/settings.php:647 assets/js/blocks.js:433
 msgid "Members"
 msgstr "メンバー"
 
@@ -1519,7 +1519,7 @@ msgstr "スペース"
 #: templates/partials/mobile-nav.php:118
 #: templates/parts/notifications-hero.php:70
 #: templates/parts/space-settings-panel-notifications.php:73
-#: templates/spaces/settings.php:643
+#: templates/spaces/settings.php:662
 msgid "Notifications"
 msgstr "通知"
 
@@ -1531,7 +1531,7 @@ msgstr "通知"
 #: includes/Notifications/NotificationPrefCatalogue.php:657
 #: templates/community-admin.php:348
 #: templates/parts/space-settings-panel-moderation.php:73
-#: templates/spaces/admin.php:187 templates/spaces/settings.php:633
+#: templates/spaces/admin.php:187 templates/spaces/settings.php:652
 msgid "Moderation"
 msgstr "モデレーション"
 
@@ -1578,7 +1578,7 @@ msgstr "アップグレード"
 
 #: includes/Admin/AdminHub.php:824 includes/Core/AssetService.php:2437
 #: templates/parts/profile-edit-save-bar.php:80
-#: templates/settings/notifications.php:544 templates/spaces/settings.php:1102
+#: templates/settings/notifications.php:544 templates/spaces/settings.php:1125
 msgid "Unsaved changes"
 msgstr "未保存の変更があります"
 
@@ -3237,8 +3237,8 @@ msgstr "この連携のすべての機能を有効にするには、%s 以降に
 
 #: includes/Admin/IntegrationControlsAdmin.php:56
 #: includes/Admin/IsolationAdmin.php:45
-#: templates/parts/space-settings-panel-integrations.php:160
-#: templates/spaces/settings.php:638
+#: templates/parts/space-settings-panel-integrations.php:168
+#: templates/spaces/settings.php:657
 msgid "Integrations"
 msgstr "連携"
 
@@ -6475,8 +6475,8 @@ msgstr "メンバー自身のメディアライブラリ。"
 #: includes/Notifications/IntegrationNotificationListener.php:608
 #: templates/feed/explore.php:132
 #: templates/parts/profile/discussions-panel.php:75
-#: templates/parts/space-settings-panel-integrations.php:183
-#: templates/parts/space-settings-panel-integrations.php:205
+#: templates/parts/space-settings-panel-integrations.php:191
+#: templates/parts/space-settings-panel-integrations.php:213
 #: templates/search/results.php:69 assets/js/blocks.js:409
 msgid "Discussions"
 msgstr "ディスカッション"
@@ -6762,7 +6762,7 @@ msgstr "Webhook の設定を確認"
 #: includes/Onboarding/SetupWizard.php:1251
 #: templates/parts/profile/discussions-panel.php:86
 #: templates/parts/space-settings-panel-general.php:115
-#: templates/spaces/settings.php:613
+#: templates/spaces/settings.php:632
 msgid "General"
 msgstr "一般"
 
@@ -6775,7 +6775,7 @@ msgstr "機能"
 msgid "Registration & Login"
 msgstr "登録とログイン"
 
-#: includes/Admin/Settings.php:143 templates/spaces/settings.php:810
+#: includes/Admin/Settings.php:143 templates/spaces/settings.php:829
 msgid "Space settings"
 msgstr "スペース設定"
 
@@ -12878,7 +12878,7 @@ msgid "Could not delete the space."
 msgstr "スペースを削除できませんでした。"
 
 #: includes/Core/AssetService.php:1699 includes/Media/MediaAssets.php:161
-#: templates/onboarding/index.php:802 templates/spaces/settings.php:1111
+#: templates/onboarding/index.php:802 templates/spaces/settings.php:1134
 #: assets/js/admin/spaces.js:308
 msgid "Saving…"
 msgstr "保存中…"
@@ -13098,7 +13098,7 @@ msgstr "ディスカッションとその投稿はそのまま残り、このス
 
 #: includes/Core/AssetService.php:1772
 #: templates/parts/settings-connected-accounts.php:75
-#: templates/parts/space-settings-panel-integrations.php:217
+#: templates/parts/space-settings-panel-integrations.php:225
 msgid "Unlink"
 msgstr "連携を解除"
 
@@ -15541,7 +15541,7 @@ msgstr "更新できませんでした。もう一度お試しください。"
 #: includes/Core/PageRouter.php:4302 includes/Privacy/PrivacyTools.php:1277
 #: templates/parts/settings-privacy-fields.php:179
 #: templates/parts/space-settings-panel-privacy.php:63
-#: templates/spaces/settings.php:618
+#: templates/spaces/settings.php:637
 msgid "Privacy"
 msgstr "プライバシー"
 
@@ -24543,7 +24543,7 @@ msgid "Remove profile photo"
 msgstr "プロフィール写真を削除"
 
 #: templates/parts/profile-edit-save-bar.php:75
-#: templates/spaces/settings.php:1120
+#: templates/spaces/settings.php:1143
 msgid "All changes saved"
 msgstr "すべての変更が保存されました"
 
@@ -25728,7 +25728,7 @@ msgstr "このスペースのメンバーだけが、参加中のメンバーを
 #: templates/parts/space-members-body.php:252
 #: templates/parts/space-no-access.php:41
 #: templates/parts/space-no-access.php:53 templates/spaces/admin.php:121
-#: templates/spaces/settings.php:823
+#: templates/spaces/settings.php:842
 msgid "Back to space"
 msgstr "スペースに戻る"
 
@@ -25845,7 +25845,7 @@ msgid "Only the space owner and its moderators can change its settings."
 msgstr "このスペースの設定を変更できるのは、スペースのオーナーとモデレーターのみです。"
 
 #: templates/parts/space-settings-panel-danger.php:79
-#: templates/spaces/settings.php:648
+#: templates/spaces/settings.php:667
 msgid "Danger zone"
 msgstr "危険な操作"
 
@@ -25920,7 +25920,7 @@ msgid "The space will become read-only. Members can still view past activity, bu
 msgstr "スペースは読み取り専用になります。メンバーは過去のアクティビティを閲覧できますが、新しい投稿と参加は無効になります。"
 
 #: templates/parts/space-settings-panel-fields.php:75
-#: templates/spaces/settings.php:664
+#: templates/spaces/settings.php:683
 msgid "Custom fields"
 msgstr "カスタムフィールド"
 
@@ -26064,176 +26064,192 @@ msgstr "ここに表示されているのは最初の %d 件の最上位スペ�
 msgid "Choose a space to nest this one under, or move it back to the top level. Only spaces you manage are listed. Start typing to search when there are many. Members and content are never moved: only where the space sits."
 msgstr "このスペースを配置する親スペースを選択するか、最上位に戻してください。管理しているスペースのみが表示されます。多数ある場合は入力して検索してください。メンバーやコンテンツは移動されず、スペースの配置場所のみが変わります。"
 
-#: templates/parts/space-settings-panel-integrations.php:113
-#: templates/parts/space-settings-panel-integrations.php:342
+#: templates/parts/space-settings-panel-integrations.php:121
+#: templates/parts/space-settings-panel-integrations.php:350
 msgid "Turned off for the whole site by the site admin."
 msgstr "サイト管理者がサイト全体でオフにしています。"
 
-#: templates/parts/space-settings-panel-integrations.php:161
+#: templates/parts/space-settings-panel-integrations.php:169
 msgid "Turn on optional features for this space."
 msgstr "このスペースのオプション機能を有効にします。"
 
-#: templates/parts/space-settings-panel-integrations.php:172
+#: templates/parts/space-settings-panel-integrations.php:180
 msgid "Only the space owner can change these. They decide whether this space has a discussion, a media tab, an articles tab, and whether its activity reaches the main feed."
 msgstr "変更できるのはスペースのオーナーのみです。このスペースにディスカッション、メディアタブ、記事タブを設けるか、アクティビティをメインフィードに表示するかを決めます。"
 
-#: templates/parts/space-settings-panel-integrations.php:187
+#: templates/parts/space-settings-panel-integrations.php:195
 msgid "This space has its own discussion area for topics and replies."
 msgstr "このスペースには、トピックと返信のための専用のディスカッションエリアがあります。"
 
-#: templates/parts/space-settings-panel-integrations.php:189
+#: templates/parts/space-settings-panel-integrations.php:197
 msgid "Give this space its own discussion area. Turn the switch on and a discussion is created for it automatically."
 msgstr "このスペースに専用のディスカッションエリアを設けます。スイッチをオンにすると、ディスカッションが自動的に作成されます。"
 
 #. translators: %s: the linked Discussions area's name.
-#: templates/parts/space-settings-panel-integrations.php:204
+#: templates/parts/space-settings-panel-integrations.php:212
 #, php-format
 msgid "Linked Discussions: %s"
 msgstr "リンクされたディスカッション: %s"
 
-#: templates/parts/space-settings-panel-integrations.php:209
+#: templates/parts/space-settings-panel-integrations.php:217
 msgid "View Discussions"
 msgstr "ディスカッションを表示"
 
-#: templates/parts/space-settings-panel-integrations.php:222
+#: templates/parts/space-settings-panel-integrations.php:230
 msgid "Enable Discussions"
 msgstr "ディスカッションを有効化"
 
-#: templates/parts/space-settings-panel-integrations.php:239
+#: templates/parts/space-settings-panel-integrations.php:247
 msgid "This space’s earlier discussion comes back when you turn Discussion on. Clear it to create a new one, or search for another:"
 msgstr "ディスカッションをオンにすると、このスペースの以前のディスカッションが再び表示されます。新しく作成するにはクリアするか、別のものを検索してください："
 
-#: templates/parts/space-settings-panel-integrations.php:239
+#: templates/parts/space-settings-panel-integrations.php:247
 msgid "Already have a discussion? Link it instead (optional):"
 msgstr "既存のディスカッションがありますか？代わりにリンクすることもできます（任意）："
 
-#: templates/parts/space-settings-panel-integrations.php:246
+#: templates/parts/space-settings-panel-integrations.php:254
 msgid "Search your discussions to link one…"
 msgstr "リンクするディスカッションを検索…"
 
-#: templates/parts/space-settings-panel-integrations.php:254
+#: templates/parts/space-settings-panel-integrations.php:262
 msgid "Clear: create a new discussion instead"
 msgstr "クリアして、新しいディスカッションを作成"
 
-#: templates/parts/space-settings-panel-integrations.php:262
-#: templates/parts/space-settings-panel-integrations.php:265
+#: templates/parts/space-settings-panel-integrations.php:270
+#: templates/parts/space-settings-panel-integrations.php:273
 msgid "Share activity to the main feed"
 msgstr "アクティビティをメインフィードにシェアする"
 
-#: templates/parts/space-settings-panel-integrations.php:263
+#: templates/parts/space-settings-panel-integrations.php:271
 msgid "When on, new posts and discussion topics from this space also appear in the main activity feed. When off, they stay inside this space."
 msgstr "オンにすると、このスペースの新しい投稿やディスカッションのトピックもメインのアクティビティフィードに表示されます。オフにすると、このスペース内にのみ表示されます。"
 
-#: templates/parts/space-settings-panel-integrations.php:273
+#: templates/parts/space-settings-panel-integrations.php:281
 msgid "Media tab"
 msgstr "メディアタブ"
 
-#: templates/parts/space-settings-panel-integrations.php:274
+#: templates/parts/space-settings-panel-integrations.php:282
 msgid "Show a Media tab so members can share photos and videos in this space."
 msgstr "メディアタブを表示して、メンバーがこのスペースで写真や動画をシェアできるようにします。"
 
-#: templates/parts/space-settings-panel-integrations.php:278
+#: templates/parts/space-settings-panel-integrations.php:286
 msgid "Media sharing is unavailable on this site right now."
 msgstr "現在、このサイトではメディアの共有を利用できません。"
 
-#: templates/parts/space-settings-panel-integrations.php:283
+#: templates/parts/space-settings-panel-integrations.php:291
 msgid "Enable Media tab"
 msgstr "メディアタブを有効にする"
 
-#: templates/parts/space-settings-panel-integrations.php:294
+#: templates/parts/space-settings-panel-integrations.php:302
 msgid "Files tab"
 msgstr "ファイルタブ"
 
-#: templates/parts/space-settings-panel-integrations.php:295
+#: templates/parts/space-settings-panel-integrations.php:303
 msgid "Show a Files tab so members can browse and download documents shared with this space."
 msgstr "ファイルタブを表示して、メンバーがこのスペースでシェアされたドキュメントを閲覧・ダウンロードできるようにします。"
 
-#: templates/parts/space-settings-panel-integrations.php:298
+#: templates/parts/space-settings-panel-integrations.php:306
 msgid "Enable Files tab"
 msgstr "ファイルタブを有効にする"
 
-#: templates/parts/space-settings-panel-integrations.php:309
+#: templates/parts/space-settings-panel-integrations.php:317
 msgid "Leaderboard tab"
 msgstr "リーダーボードタブ"
 
 #. translators: %s: the site's name for points, e.g. "Points" or "Coins".
-#: templates/parts/space-settings-panel-integrations.php:313
+#: templates/parts/space-settings-panel-integrations.php:321
 #, php-format
 msgid "Show a Leaderboard tab ranking this space's members by their %s across the community."
 msgstr "コミュニティ全体での %s によって、このスペースのメンバーをランク付けするランキングタブを表示します。"
 
-#: templates/parts/space-settings-panel-integrations.php:317
+#: templates/parts/space-settings-panel-integrations.php:325
 msgid "Enable Leaderboard tab"
 msgstr "リーダーボードタブを有効にする"
 
-#: templates/parts/space-settings-panel-integrations.php:339
+#: templates/parts/space-settings-panel-integrations.php:347
 msgid "Articles tab"
 msgstr "記事タブ"
 
-#: templates/parts/space-settings-panel-integrations.php:340
+#: templates/parts/space-settings-panel-integrations.php:348
 msgid "Show an Articles tab so members can write and read articles for this space."
 msgstr "メンバーがこのスペース向けの記事を書いたり読んだりできるよう、記事タブを表示します。"
 
-#: templates/parts/space-settings-panel-integrations.php:344
+#: templates/parts/space-settings-panel-integrations.php:352
 msgid "Private spaces do not have an Articles tab."
 msgstr "非公開スペースには記事タブがありません。"
 
-#: templates/parts/space-settings-panel-integrations.php:346
+#: templates/parts/space-settings-panel-integrations.php:354
 msgid "Nothing is deleted. Articles already written for this space show in the site feed instead, and turning this back on restores them."
 msgstr "何も削除されません。このスペース向けにすでに書かれた記事はサイトフィードに表示され、オンに戻すと復元されます。"
 
-#: templates/parts/space-settings-panel-integrations.php:349
+#: templates/parts/space-settings-panel-integrations.php:357
 msgid "Enable Articles tab"
 msgstr "記事タブを有効化"
 
-#: templates/parts/space-settings-panel-integrations.php:368
-#: templates/parts/space-settings-panel-integrations.php:372
+#: templates/parts/space-settings-panel-integrations.php:376
+#: templates/parts/space-settings-panel-integrations.php:380
 msgid "Only organisers can create albums"
 msgstr "アルバムを作成できるのは主催者のみ"
 
-#: templates/parts/space-settings-panel-integrations.php:369
+#: templates/parts/space-settings-panel-integrations.php:377
 msgid "When off, any member can create an album in this space. Members can always add photos to an album that already exists."
 msgstr "オフにすると、どのメンバーもこのスペースにアルバムを作成できます。既存のアルバムへの写真の追加は、常に全メンバーが行えます。"
 
-#: templates/parts/space-settings-panel-integrations.php:388
+#: templates/parts/space-settings-panel-integrations.php:396
 msgid "Events tab"
 msgstr "イベントタブ"
 
-#: templates/parts/space-settings-panel-integrations.php:389
+#: templates/parts/space-settings-panel-integrations.php:397
 msgid "Show an Events tab so members can see and add events for this space."
 msgstr "イベントタブを表示して、メンバーがこのスペースのイベントを確認・追加できるようにします。"
 
-#: templates/parts/space-settings-panel-integrations.php:392
+#: templates/parts/space-settings-panel-integrations.php:400
 msgid "Enable Events tab"
 msgstr "イベントタブを有効にする"
 
-#: templates/parts/space-settings-panel-integrations.php:399
-#: templates/parts/space-settings-panel-integrations.php:403
+#: templates/parts/space-settings-panel-integrations.php:407
+#: templates/parts/space-settings-panel-integrations.php:411
 msgid "Only organisers can add events"
 msgstr "イベントを追加できるのは主催者のみ"
 
-#: templates/parts/space-settings-panel-integrations.php:400
+#: templates/parts/space-settings-panel-integrations.php:408
 msgid "When off, any member can add an event to this space. When on, only organisers can."
 msgstr "オフにすると、どのメンバーもこのスペースにイベントを追加できます。オンにすると、主催者のみが追加できます。"
 
-#: templates/parts/space-settings-panel-integrations.php:418
+#: templates/parts/space-settings-panel-integrations.php:445
+msgid "Meetings tab"
+msgstr "ミーティングタブ"
+
+#: templates/parts/space-settings-panel-integrations.php:445
+msgid "Show a Meetings tab where members see, sign up for and join this space's video meetings."
+msgstr "メンバーがこのスペースのビデオミーティングを確認し、参加登録して参加できるミーティングタブを表示します。"
+
+#: templates/parts/space-settings-panel-integrations.php:446
+msgid "Email members about new meetings"
+msgstr "新しいミーティングをメンバーにメールで知らせる"
+
+#: templates/parts/space-settings-panel-integrations.php:446
+msgid "Send members an email when a meeting is scheduled in this space."
+msgstr "このスペースでミーティングが予定されたときに、メンバーにメールを送信します。"
+
+#: templates/parts/space-settings-panel-integrations.php:472
 msgid "Businesses tab"
 msgstr "ビジネスタブ"
 
-#: templates/parts/space-settings-panel-integrations.php:419
+#: templates/parts/space-settings-panel-integrations.php:473
 msgid "Show a Businesses tab so members can submit a listing they own for the team to approve and showcase."
 msgstr "ビジネスタブを表示して、メンバーが所有するビジネスの掲載情報をチームの承認・紹介のために提出できるようにします。"
 
-#: templates/parts/space-settings-panel-integrations.php:422
+#: templates/parts/space-settings-panel-integrations.php:476
 msgid "Enable Businesses tab"
 msgstr "ビジネスタブを有効にする"
 
-#: templates/parts/space-settings-panel-integrations.php:429
-#: templates/parts/space-settings-panel-integrations.php:433
+#: templates/parts/space-settings-panel-integrations.php:483
+#: templates/parts/space-settings-panel-integrations.php:487
 msgid "Only organisers can submit businesses"
 msgstr "ビジネスを登録できるのは主催者のみ"
 
-#: templates/parts/space-settings-panel-integrations.php:430
+#: templates/parts/space-settings-panel-integrations.php:484
 msgid "When off, any member can submit a business listing to this space. When on, only organisers can."
 msgstr "オフにすると、どのメンバーもこのスペースにビジネスの掲載情報を提出できます。オンにすると、主催者のみが提出できます。"
 
@@ -26272,7 +26288,7 @@ msgid "Limit reached"
 msgstr "上限に達しました"
 
 #: templates/parts/space-settings-panel-invite.php:100
-#: templates/spaces/settings.php:686
+#: templates/spaces/settings.php:705
 msgid "Invite link"
 msgstr "招待リンク"
 
@@ -26293,7 +26309,7 @@ msgid "Invite link URL"
 msgstr "招待リンクのURL"
 
 #: templates/parts/space-settings-panel-links.php:55
-#: templates/spaces/settings.php:704
+#: templates/spaces/settings.php:723
 msgid "Linked to"
 msgstr "リンク先"
 
@@ -26371,7 +26387,7 @@ msgid "Individual members can override this in their own notification settings."
 msgstr "各メンバーは自分の通知設定でこの設定を変更できます。"
 
 #: templates/parts/space-settings-panel-permissions.php:124
-#: templates/spaces/settings.php:623
+#: templates/spaces/settings.php:642
 msgid "Permissions"
 msgstr "権限"
 
@@ -27178,19 +27194,19 @@ msgstr "メンバー限定のスペース"
 msgid "Only the space owner can change these integrations."
 msgstr "これらの連携設定を変更できるのはスペースのオーナーのみです。"
 
-#: templates/spaces/settings.php:265
+#: templates/spaces/settings.php:280
 msgid "The discussion could not be created, so it was not enabled. Your other changes were saved."
 msgstr "ディスカッションを作成できなかったため、有効になりませんでした。その他の変更は保存されました。"
 
-#: templates/spaces/settings.php:846
+#: templates/spaces/settings.php:865
 msgid "Saved. Moving articles in the background."
 msgstr "保存しました。記事をバックグラウンドで移動しています。"
 
-#: templates/spaces/settings.php:846
+#: templates/spaces/settings.php:865
 msgid "Changes saved successfully."
 msgstr "変更を保存しました。"
 
-#: templates/spaces/settings.php:855
+#: templates/spaces/settings.php:874
 msgid "Could not save your changes. Please check the form and try again."
 msgstr "変更を保存できませんでした。フォームの内容を確認して、もう一度お試しください。"
 

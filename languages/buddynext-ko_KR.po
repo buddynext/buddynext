@@ -1,8 +1,8 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: BuddyNext 1.3.2\n"
+"Project-Id-Version: BuddyNext 1.3.3\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/buddynext\n"
-"POT-Creation-Date: 2026-12-10T04:14:08+00:00\n"
+"POT-Creation-Date: 2026-12-11T14:32:25+00:00\n"
 "PO-Revision-Date: 2026-07-08T06:01:07+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -229,7 +229,7 @@ msgstr "휴지통으로 이동"
 #: templates/parts/space-settings-panel-danger.php:229
 #: templates/parts/space-settings-panel-danger.php:286
 #: templates/parts/taxonomy-editor.php:255
-#: templates/settings/notifications.php:590 templates/spaces/settings.php:1131
+#: templates/settings/notifications.php:590 templates/spaces/settings.php:1154
 #: assets/js/admin/activity-bulk.js:55 assets/js/admin/activity-bulk.js:62
 #: assets/js/admin/avatar-settings.js:95
 #: assets/js/admin/bn-admin-dialogs.js:121
@@ -1194,8 +1194,8 @@ msgstr "활동 콘텐츠"
 #: includes/Admin/ToolsTab.php:596 templates/parts/profile-edit-save-bar.php:36
 #: templates/parts/profile-edit-save-bar.php:70
 #: templates/parts/taxonomy-editor.php:251
-#: templates/settings/notifications.php:560 templates/spaces/settings.php:1090
-#: templates/spaces/settings.php:1139
+#: templates/settings/notifications.php:560 templates/spaces/settings.php:1113
+#: templates/spaces/settings.php:1162
 msgid "Save changes"
 msgstr "변경사항 저장"
 
@@ -1475,7 +1475,7 @@ msgstr "시작하기"
 #: templates/parts/space-settings-panel-members.php:90
 #: templates/profile/edit.php:198 templates/search/results.php:377
 #: templates/spaces/admin.php:131 templates/spaces/admin.php:169
-#: templates/spaces/settings.php:628 assets/js/blocks.js:433
+#: templates/spaces/settings.php:647 assets/js/blocks.js:433
 msgid "Members"
 msgstr "멤버"
 
@@ -1519,7 +1519,7 @@ msgstr "스페이스"
 #: templates/partials/mobile-nav.php:118
 #: templates/parts/notifications-hero.php:70
 #: templates/parts/space-settings-panel-notifications.php:73
-#: templates/spaces/settings.php:643
+#: templates/spaces/settings.php:662
 msgid "Notifications"
 msgstr "알림"
 
@@ -1531,7 +1531,7 @@ msgstr "알림"
 #: includes/Notifications/NotificationPrefCatalogue.php:657
 #: templates/community-admin.php:348
 #: templates/parts/space-settings-panel-moderation.php:73
-#: templates/spaces/admin.php:187 templates/spaces/settings.php:633
+#: templates/spaces/admin.php:187 templates/spaces/settings.php:652
 msgid "Moderation"
 msgstr "모더레이션"
 
@@ -1578,7 +1578,7 @@ msgstr "업그레이드"
 
 #: includes/Admin/AdminHub.php:824 includes/Core/AssetService.php:2437
 #: templates/parts/profile-edit-save-bar.php:80
-#: templates/settings/notifications.php:544 templates/spaces/settings.php:1102
+#: templates/settings/notifications.php:544 templates/spaces/settings.php:1125
 msgid "Unsaved changes"
 msgstr "저장되지 않은 변경 사항"
 
@@ -3237,8 +3237,8 @@ msgstr "이 연동이 제공하는 모든 기능을 사용하려면 %s 이상으
 
 #: includes/Admin/IntegrationControlsAdmin.php:56
 #: includes/Admin/IsolationAdmin.php:45
-#: templates/parts/space-settings-panel-integrations.php:160
-#: templates/spaces/settings.php:638
+#: templates/parts/space-settings-panel-integrations.php:168
+#: templates/spaces/settings.php:657
 msgid "Integrations"
 msgstr "연동"
 
@@ -6475,8 +6475,8 @@ msgstr "멤버 본인의 미디어 라이브러리입니다."
 #: includes/Notifications/IntegrationNotificationListener.php:608
 #: templates/feed/explore.php:132
 #: templates/parts/profile/discussions-panel.php:75
-#: templates/parts/space-settings-panel-integrations.php:183
-#: templates/parts/space-settings-panel-integrations.php:205
+#: templates/parts/space-settings-panel-integrations.php:191
+#: templates/parts/space-settings-panel-integrations.php:213
 #: templates/search/results.php:69 assets/js/blocks.js:409
 msgid "Discussions"
 msgstr "토론"
@@ -6762,7 +6762,7 @@ msgstr "웹훅 설정 검토"
 #: includes/Onboarding/SetupWizard.php:1251
 #: templates/parts/profile/discussions-panel.php:86
 #: templates/parts/space-settings-panel-general.php:115
-#: templates/spaces/settings.php:613
+#: templates/spaces/settings.php:632
 msgid "General"
 msgstr "일반"
 
@@ -6775,7 +6775,7 @@ msgstr "기능"
 msgid "Registration & Login"
 msgstr "가입 및 로그인"
 
-#: includes/Admin/Settings.php:143 templates/spaces/settings.php:810
+#: includes/Admin/Settings.php:143 templates/spaces/settings.php:829
 msgid "Space settings"
 msgstr "스페이스 설정"
 
@@ -12878,7 +12878,7 @@ msgid "Could not delete the space."
 msgstr "스페이스를 삭제할 수 없어요."
 
 #: includes/Core/AssetService.php:1699 includes/Media/MediaAssets.php:161
-#: templates/onboarding/index.php:802 templates/spaces/settings.php:1111
+#: templates/onboarding/index.php:802 templates/spaces/settings.php:1134
 #: assets/js/admin/spaces.js:308
 msgid "Saving…"
 msgstr "저장하는 중…"
@@ -13098,7 +13098,7 @@ msgstr "토론과 게시물은 그대로 유지되고, 이 스페이스의 멤�
 
 #: includes/Core/AssetService.php:1772
 #: templates/parts/settings-connected-accounts.php:75
-#: templates/parts/space-settings-panel-integrations.php:217
+#: templates/parts/space-settings-panel-integrations.php:225
 msgid "Unlink"
 msgstr "연결 해제"
 
@@ -15541,7 +15541,7 @@ msgstr "업데이트할 수 없어요. 다시 시도해 주세요."
 #: includes/Core/PageRouter.php:4302 includes/Privacy/PrivacyTools.php:1277
 #: templates/parts/settings-privacy-fields.php:179
 #: templates/parts/space-settings-panel-privacy.php:63
-#: templates/spaces/settings.php:618
+#: templates/spaces/settings.php:637
 msgid "Privacy"
 msgstr "공개 범위"
 
@@ -24543,7 +24543,7 @@ msgid "Remove profile photo"
 msgstr "프로필 사진 삭제"
 
 #: templates/parts/profile-edit-save-bar.php:75
-#: templates/spaces/settings.php:1120
+#: templates/spaces/settings.php:1143
 msgid "All changes saved"
 msgstr "모든 변경 사항이 저장됐어요"
 
@@ -25728,7 +25728,7 @@ msgstr "이 스페이스의 멤버만 다른 멤버를 볼 수 있어요. 전체
 #: templates/parts/space-members-body.php:252
 #: templates/parts/space-no-access.php:41
 #: templates/parts/space-no-access.php:53 templates/spaces/admin.php:121
-#: templates/spaces/settings.php:823
+#: templates/spaces/settings.php:842
 msgid "Back to space"
 msgstr "스페이스로 돌아가기"
 
@@ -25845,7 +25845,7 @@ msgid "Only the space owner and its moderators can change its settings."
 msgstr "스페이스 소유자와 운영자만 이 스페이스의 설정을 변경할 수 있어요."
 
 #: templates/parts/space-settings-panel-danger.php:79
-#: templates/spaces/settings.php:648
+#: templates/spaces/settings.php:667
 msgid "Danger zone"
 msgstr "위험 영역"
 
@@ -25920,7 +25920,7 @@ msgid "The space will become read-only. Members can still view past activity, bu
 msgstr "스페이스가 읽기 전용으로 바뀌어요. 멤버는 지난 활동을 계속 볼 수 있지만 새 게시물 작성과 참여는 할 수 없어요."
 
 #: templates/parts/space-settings-panel-fields.php:75
-#: templates/spaces/settings.php:664
+#: templates/spaces/settings.php:683
 msgid "Custom fields"
 msgstr "사용자 지정 필드"
 
@@ -26064,176 +26064,192 @@ msgstr "최상위 스페이스 중 처음 %d개만 표시됩니다. 전체에서
 msgid "Choose a space to nest this one under, or move it back to the top level. Only spaces you manage are listed. Start typing to search when there are many. Members and content are never moved: only where the space sits."
 msgstr "이 스페이스를 넣을 상위 스페이스를 선택하거나 최상위 레벨로 되돌리세요. 관리 중인 스페이스만 표시됩니다. 스페이스가 많으면 입력해서 검색하세요. 멤버와 콘텐츠는 옮겨지지 않으며, 스페이스의 위치만 바뀝니다."
 
-#: templates/parts/space-settings-panel-integrations.php:113
-#: templates/parts/space-settings-panel-integrations.php:342
+#: templates/parts/space-settings-panel-integrations.php:121
+#: templates/parts/space-settings-panel-integrations.php:350
 msgid "Turned off for the whole site by the site admin."
 msgstr "사이트 관리자가 사이트 전체에서 껐어요."
 
-#: templates/parts/space-settings-panel-integrations.php:161
+#: templates/parts/space-settings-panel-integrations.php:169
 msgid "Turn on optional features for this space."
 msgstr "이 스페이스의 선택 기능을 켜세요."
 
-#: templates/parts/space-settings-panel-integrations.php:172
+#: templates/parts/space-settings-panel-integrations.php:180
 msgid "Only the space owner can change these. They decide whether this space has a discussion, a media tab, an articles tab, and whether its activity reaches the main feed."
 msgstr "스페이스 소유자만 변경할 수 있습니다. 이 스페이스에 토론, 미디어 탭, 아티클 탭이 있는지와 활동이 메인 피드에 전달되는지를 결정합니다."
 
-#: templates/parts/space-settings-panel-integrations.php:187
+#: templates/parts/space-settings-panel-integrations.php:195
 msgid "This space has its own discussion area for topics and replies."
 msgstr "이 스페이스에는 주제와 답글을 위한 자체 토론 영역이 있습니다."
 
-#: templates/parts/space-settings-panel-integrations.php:189
+#: templates/parts/space-settings-panel-integrations.php:197
 msgid "Give this space its own discussion area. Turn the switch on and a discussion is created for it automatically."
 msgstr "이 스페이스에 전용 토론 영역을 만드세요. 스위치를 켜면 토론이 자동으로 만들어집니다."
 
 #. translators: %s: the linked Discussions area's name.
-#: templates/parts/space-settings-panel-integrations.php:204
+#: templates/parts/space-settings-panel-integrations.php:212
 #, php-format
 msgid "Linked Discussions: %s"
 msgstr "연결된 토론: %s"
 
-#: templates/parts/space-settings-panel-integrations.php:209
+#: templates/parts/space-settings-panel-integrations.php:217
 msgid "View Discussions"
 msgstr "토론 보기"
 
-#: templates/parts/space-settings-panel-integrations.php:222
+#: templates/parts/space-settings-panel-integrations.php:230
 msgid "Enable Discussions"
 msgstr "토론 사용"
 
-#: templates/parts/space-settings-panel-integrations.php:239
+#: templates/parts/space-settings-panel-integrations.php:247
 msgid "This space’s earlier discussion comes back when you turn Discussion on. Clear it to create a new one, or search for another:"
 msgstr "토론 기능을 켜면 이 스페이스의 이전 토론이 다시 나타나요. 새로 만들려면 비우고, 다른 토론을 찾으려면 검색해 주세요:"
 
-#: templates/parts/space-settings-panel-integrations.php:239
+#: templates/parts/space-settings-panel-integrations.php:247
 msgid "Already have a discussion? Link it instead (optional):"
 msgstr "이미 토론이 있나요? 대신 연결하세요(선택 사항):"
 
-#: templates/parts/space-settings-panel-integrations.php:246
+#: templates/parts/space-settings-panel-integrations.php:254
 msgid "Search your discussions to link one…"
 msgstr "연결할 토론을 검색하세요…"
 
-#: templates/parts/space-settings-panel-integrations.php:254
+#: templates/parts/space-settings-panel-integrations.php:262
 msgid "Clear: create a new discussion instead"
 msgstr "연결 해제: 대신 새 토론 만들기"
 
-#: templates/parts/space-settings-panel-integrations.php:262
-#: templates/parts/space-settings-panel-integrations.php:265
+#: templates/parts/space-settings-panel-integrations.php:270
+#: templates/parts/space-settings-panel-integrations.php:273
 msgid "Share activity to the main feed"
 msgstr "메인 피드에 활동 공유"
 
-#: templates/parts/space-settings-panel-integrations.php:263
+#: templates/parts/space-settings-panel-integrations.php:271
 msgid "When on, new posts and discussion topics from this space also appear in the main activity feed. When off, they stay inside this space."
 msgstr "켜면 이 스페이스의 새 게시물과 토론 주제가 메인 활동 피드에도 표시됩니다. 끄면 이 스페이스 안에만 표시됩니다."
 
-#: templates/parts/space-settings-panel-integrations.php:273
+#: templates/parts/space-settings-panel-integrations.php:281
 msgid "Media tab"
 msgstr "미디어 탭"
 
-#: templates/parts/space-settings-panel-integrations.php:274
+#: templates/parts/space-settings-panel-integrations.php:282
 msgid "Show a Media tab so members can share photos and videos in this space."
 msgstr "멤버가 이 스페이스에서 사진과 동영상을 공유할 수 있도록 미디어 탭을 표시합니다."
 
-#: templates/parts/space-settings-panel-integrations.php:278
+#: templates/parts/space-settings-panel-integrations.php:286
 msgid "Media sharing is unavailable on this site right now."
 msgstr "현재 이 사이트에서는 미디어 공유를 사용할 수 없습니다."
 
-#: templates/parts/space-settings-panel-integrations.php:283
+#: templates/parts/space-settings-panel-integrations.php:291
 msgid "Enable Media tab"
 msgstr "미디어 탭 사용"
 
-#: templates/parts/space-settings-panel-integrations.php:294
+#: templates/parts/space-settings-panel-integrations.php:302
 msgid "Files tab"
 msgstr "파일 탭"
 
-#: templates/parts/space-settings-panel-integrations.php:295
+#: templates/parts/space-settings-panel-integrations.php:303
 msgid "Show a Files tab so members can browse and download documents shared with this space."
 msgstr "멤버가 이 스페이스에 공유된 문서를 보고 내려받을 수 있도록 파일 탭을 표시합니다."
 
-#: templates/parts/space-settings-panel-integrations.php:298
+#: templates/parts/space-settings-panel-integrations.php:306
 msgid "Enable Files tab"
 msgstr "파일 탭 사용"
 
-#: templates/parts/space-settings-panel-integrations.php:309
+#: templates/parts/space-settings-panel-integrations.php:317
 msgid "Leaderboard tab"
 msgstr "리더보드 탭"
 
 #. translators: %s: the site's name for points, e.g. "Points" or "Coins".
-#: templates/parts/space-settings-panel-integrations.php:313
+#: templates/parts/space-settings-panel-integrations.php:321
 #, php-format
 msgid "Show a Leaderboard tab ranking this space's members by their %s across the community."
 msgstr "커뮤니티 전체에서 %s 기준으로 이 스페이스의 멤버 순위를 매기는 리더보드 탭을 표시합니다."
 
-#: templates/parts/space-settings-panel-integrations.php:317
+#: templates/parts/space-settings-panel-integrations.php:325
 msgid "Enable Leaderboard tab"
 msgstr "리더보드 탭 사용"
 
-#: templates/parts/space-settings-panel-integrations.php:339
+#: templates/parts/space-settings-panel-integrations.php:347
 msgid "Articles tab"
 msgstr "아티클 탭"
 
-#: templates/parts/space-settings-panel-integrations.php:340
+#: templates/parts/space-settings-panel-integrations.php:348
 msgid "Show an Articles tab so members can write and read articles for this space."
 msgstr "멤버가 이 스페이스를 위한 아티클을 작성하고 읽을 수 있도록 아티클 탭을 표시합니다."
 
-#: templates/parts/space-settings-panel-integrations.php:344
+#: templates/parts/space-settings-panel-integrations.php:352
 msgid "Private spaces do not have an Articles tab."
 msgstr "비공개 스페이스에는 아티클 탭이 없습니다."
 
-#: templates/parts/space-settings-panel-integrations.php:346
+#: templates/parts/space-settings-panel-integrations.php:354
 msgid "Nothing is deleted. Articles already written for this space show in the site feed instead, and turning this back on restores them."
 msgstr "삭제되는 것은 없습니다. 이 스페이스를 위해 이미 작성된 아티클은 대신 사이트 피드에 표시되며, 다시 켜면 복원됩니다."
 
-#: templates/parts/space-settings-panel-integrations.php:349
+#: templates/parts/space-settings-panel-integrations.php:357
 msgid "Enable Articles tab"
 msgstr "아티클 탭 사용"
 
-#: templates/parts/space-settings-panel-integrations.php:368
-#: templates/parts/space-settings-panel-integrations.php:372
+#: templates/parts/space-settings-panel-integrations.php:376
+#: templates/parts/space-settings-panel-integrations.php:380
 msgid "Only organisers can create albums"
 msgstr "운영자만 앨범을 만들 수 있음"
 
-#: templates/parts/space-settings-panel-integrations.php:369
+#: templates/parts/space-settings-panel-integrations.php:377
 msgid "When off, any member can create an album in this space. Members can always add photos to an album that already exists."
 msgstr "끄면 모든 멤버가 이 스페이스에 앨범을 만들 수 있습니다. 멤버는 언제나 기존 앨범에 사진을 추가할 수 있습니다."
 
-#: templates/parts/space-settings-panel-integrations.php:388
+#: templates/parts/space-settings-panel-integrations.php:396
 msgid "Events tab"
 msgstr "이벤트 탭"
 
-#: templates/parts/space-settings-panel-integrations.php:389
+#: templates/parts/space-settings-panel-integrations.php:397
 msgid "Show an Events tab so members can see and add events for this space."
 msgstr "이 스페이스에서 멤버가 이벤트를 보고 추가할 수 있도록 이벤트 탭을 표시합니다."
 
-#: templates/parts/space-settings-panel-integrations.php:392
+#: templates/parts/space-settings-panel-integrations.php:400
 msgid "Enable Events tab"
 msgstr "이벤트 탭 사용"
 
-#: templates/parts/space-settings-panel-integrations.php:399
-#: templates/parts/space-settings-panel-integrations.php:403
+#: templates/parts/space-settings-panel-integrations.php:407
+#: templates/parts/space-settings-panel-integrations.php:411
 msgid "Only organisers can add events"
 msgstr "운영자만 이벤트를 추가할 수 있음"
 
-#: templates/parts/space-settings-panel-integrations.php:400
+#: templates/parts/space-settings-panel-integrations.php:408
 msgid "When off, any member can add an event to this space. When on, only organisers can."
 msgstr "끄면 모든 멤버가 이 스페이스에 이벤트를 추가할 수 있습니다. 켜면 운영자만 추가할 수 있습니다."
 
-#: templates/parts/space-settings-panel-integrations.php:418
+#: templates/parts/space-settings-panel-integrations.php:445
+msgid "Meetings tab"
+msgstr "미팅 탭"
+
+#: templates/parts/space-settings-panel-integrations.php:445
+msgid "Show a Meetings tab where members see, sign up for and join this space's video meetings."
+msgstr "멤버가 이 스페이스의 화상 미팅을 확인하고, 신청하고, 참여할 수 있는 미팅 탭을 표시합니다."
+
+#: templates/parts/space-settings-panel-integrations.php:446
+msgid "Email members about new meetings"
+msgstr "새 미팅을 멤버에게 이메일로 알리기"
+
+#: templates/parts/space-settings-panel-integrations.php:446
+msgid "Send members an email when a meeting is scheduled in this space."
+msgstr "이 스페이스에 미팅이 예약되면 멤버에게 이메일을 보냅니다."
+
+#: templates/parts/space-settings-panel-integrations.php:472
 msgid "Businesses tab"
 msgstr "비즈니스 탭"
 
-#: templates/parts/space-settings-panel-integrations.php:419
+#: templates/parts/space-settings-panel-integrations.php:473
 msgid "Show a Businesses tab so members can submit a listing they own for the team to approve and showcase."
 msgstr "멤버가 소유한 비즈니스 목록을 제출하여 팀의 승인과 소개를 받을 수 있도록 비즈니스 탭을 표시합니다."
 
-#: templates/parts/space-settings-panel-integrations.php:422
+#: templates/parts/space-settings-panel-integrations.php:476
 msgid "Enable Businesses tab"
 msgstr "비즈니스 탭 사용"
 
-#: templates/parts/space-settings-panel-integrations.php:429
-#: templates/parts/space-settings-panel-integrations.php:433
+#: templates/parts/space-settings-panel-integrations.php:483
+#: templates/parts/space-settings-panel-integrations.php:487
 msgid "Only organisers can submit businesses"
 msgstr "운영자만 비즈니스를 제출할 수 있음"
 
-#: templates/parts/space-settings-panel-integrations.php:430
+#: templates/parts/space-settings-panel-integrations.php:484
 msgid "When off, any member can submit a business listing to this space. When on, only organisers can."
 msgstr "끄면 모든 멤버가 이 스페이스에 비즈니스 목록을 제출할 수 있습니다. 켜면 운영자만 제출할 수 있습니다."
 
@@ -26272,7 +26288,7 @@ msgid "Limit reached"
 msgstr "한도에 도달함"
 
 #: templates/parts/space-settings-panel-invite.php:100
-#: templates/spaces/settings.php:686
+#: templates/spaces/settings.php:705
 msgid "Invite link"
 msgstr "초대 링크"
 
@@ -26293,7 +26309,7 @@ msgid "Invite link URL"
 msgstr "초대 링크 URL"
 
 #: templates/parts/space-settings-panel-links.php:55
-#: templates/spaces/settings.php:704
+#: templates/spaces/settings.php:723
 msgid "Linked to"
 msgstr "연결된 대상"
 
@@ -26371,7 +26387,7 @@ msgid "Individual members can override this in their own notification settings."
 msgstr "각 멤버는 개인 알림 설정에서 이 설정을 변경할 수 있습니다."
 
 #: templates/parts/space-settings-panel-permissions.php:124
-#: templates/spaces/settings.php:623
+#: templates/spaces/settings.php:642
 msgid "Permissions"
 msgstr "권한"
 
@@ -27178,19 +27194,19 @@ msgstr "멤버 전용 스페이스"
 msgid "Only the space owner can change these integrations."
 msgstr "스페이스 소유자만 이 연동 설정을 변경할 수 있어요."
 
-#: templates/spaces/settings.php:265
+#: templates/spaces/settings.php:280
 msgid "The discussion could not be created, so it was not enabled. Your other changes were saved."
 msgstr "토론을 만들지 못해 활성화되지 않았어요. 다른 변경 사항은 저장됐어요."
 
-#: templates/spaces/settings.php:846
+#: templates/spaces/settings.php:865
 msgid "Saved. Moving articles in the background."
 msgstr "저장했습니다. 백그라운드에서 아티클을 이동하는 중입니다."
 
-#: templates/spaces/settings.php:846
+#: templates/spaces/settings.php:865
 msgid "Changes saved successfully."
 msgstr "변경 사항을 저장했어요."
 
-#: templates/spaces/settings.php:855
+#: templates/spaces/settings.php:874
 msgid "Could not save your changes. Please check the form and try again."
 msgstr "변경 사항을 저장하지 못했어요. 양식을 확인하고 다시 시도해 주세요."
 

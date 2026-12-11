@@ -1,8 +1,8 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: BuddyNext 1.3.2\n"
+"Project-Id-Version: BuddyNext 1.3.3\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/buddynext\n"
-"POT-Creation-Date: 2026-12-10T04:14:08+00:00\n"
+"POT-Creation-Date: 2026-12-11T14:32:25+00:00\n"
 "PO-Revision-Date: 2026-07-01T06:06:38+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -229,7 +229,7 @@ msgstr "In den Papierkorb verschieben"
 #: templates/parts/space-settings-panel-danger.php:229
 #: templates/parts/space-settings-panel-danger.php:286
 #: templates/parts/taxonomy-editor.php:255
-#: templates/settings/notifications.php:590 templates/spaces/settings.php:1131
+#: templates/settings/notifications.php:590 templates/spaces/settings.php:1154
 #: assets/js/admin/activity-bulk.js:55 assets/js/admin/activity-bulk.js:62
 #: assets/js/admin/avatar-settings.js:95
 #: assets/js/admin/bn-admin-dialogs.js:121
@@ -1199,8 +1199,8 @@ msgstr "Inhalt der Aktivität"
 #: includes/Admin/ToolsTab.php:596 templates/parts/profile-edit-save-bar.php:36
 #: templates/parts/profile-edit-save-bar.php:70
 #: templates/parts/taxonomy-editor.php:251
-#: templates/settings/notifications.php:560 templates/spaces/settings.php:1090
-#: templates/spaces/settings.php:1139
+#: templates/settings/notifications.php:560 templates/spaces/settings.php:1113
+#: templates/spaces/settings.php:1162
 msgid "Save changes"
 msgstr "Änderungen speichern"
 
@@ -1484,7 +1484,7 @@ msgstr "Los geht's"
 #: templates/parts/space-settings-panel-members.php:90
 #: templates/profile/edit.php:198 templates/search/results.php:377
 #: templates/spaces/admin.php:131 templates/spaces/admin.php:169
-#: templates/spaces/settings.php:628 assets/js/blocks.js:433
+#: templates/spaces/settings.php:647 assets/js/blocks.js:433
 msgid "Members"
 msgstr "Mitglieder"
 
@@ -1528,7 +1528,7 @@ msgstr "Spaces"
 #: templates/partials/mobile-nav.php:118
 #: templates/parts/notifications-hero.php:70
 #: templates/parts/space-settings-panel-notifications.php:73
-#: templates/spaces/settings.php:643
+#: templates/spaces/settings.php:662
 msgid "Notifications"
 msgstr "Benachrichtigungen"
 
@@ -1540,7 +1540,7 @@ msgstr "Benachrichtigungen"
 #: includes/Notifications/NotificationPrefCatalogue.php:657
 #: templates/community-admin.php:348
 #: templates/parts/space-settings-panel-moderation.php:73
-#: templates/spaces/admin.php:187 templates/spaces/settings.php:633
+#: templates/spaces/admin.php:187 templates/spaces/settings.php:652
 msgid "Moderation"
 msgstr "Moderation"
 
@@ -1587,7 +1587,7 @@ msgstr "Upgrade"
 
 #: includes/Admin/AdminHub.php:824 includes/Core/AssetService.php:2437
 #: templates/parts/profile-edit-save-bar.php:80
-#: templates/settings/notifications.php:544 templates/spaces/settings.php:1102
+#: templates/settings/notifications.php:544 templates/spaces/settings.php:1125
 msgid "Unsaved changes"
 msgstr "Ungespeicherte Änderungen"
 
@@ -3249,8 +3249,8 @@ msgstr "Aktualisiere auf %s oder neuer, um alle Funktionen dieser Integration zu
 
 #: includes/Admin/IntegrationControlsAdmin.php:56
 #: includes/Admin/IsolationAdmin.php:45
-#: templates/parts/space-settings-panel-integrations.php:160
-#: templates/spaces/settings.php:638
+#: templates/parts/space-settings-panel-integrations.php:168
+#: templates/spaces/settings.php:657
 msgid "Integrations"
 msgstr "Integrationen"
 
@@ -6506,8 +6506,8 @@ msgstr "Die eigene Medienbibliothek des Mitglieds."
 #: includes/Notifications/IntegrationNotificationListener.php:608
 #: templates/feed/explore.php:132
 #: templates/parts/profile/discussions-panel.php:75
-#: templates/parts/space-settings-panel-integrations.php:183
-#: templates/parts/space-settings-panel-integrations.php:205
+#: templates/parts/space-settings-panel-integrations.php:191
+#: templates/parts/space-settings-panel-integrations.php:213
 #: templates/search/results.php:69 assets/js/blocks.js:409
 msgid "Discussions"
 msgstr "Diskussionen"
@@ -6793,7 +6793,7 @@ msgstr "Webhook-Einstellungen prüfen"
 #: includes/Onboarding/SetupWizard.php:1251
 #: templates/parts/profile/discussions-panel.php:86
 #: templates/parts/space-settings-panel-general.php:115
-#: templates/spaces/settings.php:613
+#: templates/spaces/settings.php:632
 msgid "General"
 msgstr "Allgemein"
 
@@ -6806,7 +6806,7 @@ msgstr "Funktionen"
 msgid "Registration & Login"
 msgstr "Registrierung und Anmeldung"
 
-#: includes/Admin/Settings.php:143 templates/spaces/settings.php:810
+#: includes/Admin/Settings.php:143 templates/spaces/settings.php:829
 msgid "Space settings"
 msgstr "Space-Einstellungen"
 
@@ -12933,7 +12933,7 @@ msgid "Could not delete the space."
 msgstr "Konnte den Space nicht löschen."
 
 #: includes/Core/AssetService.php:1699 includes/Media/MediaAssets.php:161
-#: templates/onboarding/index.php:802 templates/spaces/settings.php:1111
+#: templates/onboarding/index.php:802 templates/spaces/settings.php:1134
 #: assets/js/admin/spaces.js:308
 msgid "Saving…"
 msgstr "Wird gespeichert…"
@@ -13153,7 +13153,7 @@ msgstr "Die Diskussion und ihre Beiträge bleiben, wo sie sind, und alle Mitglie
 
 #: includes/Core/AssetService.php:1772
 #: templates/parts/settings-connected-accounts.php:75
-#: templates/parts/space-settings-panel-integrations.php:217
+#: templates/parts/space-settings-panel-integrations.php:225
 msgid "Unlink"
 msgstr "Trennen"
 
@@ -15597,7 +15597,7 @@ msgstr "Konnte nicht aktualisiert werden. Versuche es erneut."
 #: includes/Core/PageRouter.php:4302 includes/Privacy/PrivacyTools.php:1277
 #: templates/parts/settings-privacy-fields.php:179
 #: templates/parts/space-settings-panel-privacy.php:63
-#: templates/spaces/settings.php:618
+#: templates/spaces/settings.php:637
 msgid "Privacy"
 msgstr "Datenschutz"
 
@@ -24668,7 +24668,7 @@ msgid "Remove profile photo"
 msgstr "Profilfoto entfernen"
 
 #: templates/parts/profile-edit-save-bar.php:75
-#: templates/spaces/settings.php:1120
+#: templates/spaces/settings.php:1143
 msgid "All changes saved"
 msgstr "Alle Änderungen gespeichert"
 
@@ -25862,7 +25862,7 @@ msgstr "Nur Mitglieder dieses Spaces können sehen, wer sonst noch drin ist. Tri
 #: templates/parts/space-members-body.php:252
 #: templates/parts/space-no-access.php:41
 #: templates/parts/space-no-access.php:53 templates/spaces/admin.php:121
-#: templates/spaces/settings.php:823
+#: templates/spaces/settings.php:842
 msgid "Back to space"
 msgstr "Zurück zum Space"
 
@@ -25980,7 +25980,7 @@ msgid "Only the space owner and its moderators can change its settings."
 msgstr "Nur der Space-Inhaber und seine Moderatoren können die Einstellungen ändern."
 
 #: templates/parts/space-settings-panel-danger.php:79
-#: templates/spaces/settings.php:648
+#: templates/spaces/settings.php:667
 msgid "Danger zone"
 msgstr "Gefahrenzone"
 
@@ -26055,7 +26055,7 @@ msgid "The space will become read-only. Members can still view past activity, bu
 msgstr "Der Space wird schreibgeschützt. Mitglieder können frühere Aktivitäten noch sehen, aber neue Beiträge und Beitritte sind deaktiviert."
 
 #: templates/parts/space-settings-panel-fields.php:75
-#: templates/spaces/settings.php:664
+#: templates/spaces/settings.php:683
 msgid "Custom fields"
 msgstr "Benutzerdefinierte Felder"
 
@@ -26199,176 +26199,192 @@ msgstr "Hier werden nur die ersten %d obersten Spaces angezeigt. Aktiviere JavaS
 msgid "Choose a space to nest this one under, or move it back to the top level. Only spaces you manage are listed. Start typing to search when there are many. Members and content are never moved: only where the space sits."
 msgstr "Wähle einen Space, unter den dieser eingeordnet werden soll, oder verschiebe ihn zurück auf die oberste Ebene. Es werden nur Spaces angezeigt, die du verwaltest. Bei vielen Spaces kannst du einfach tippen, um zu suchen. Mitglieder und Inhalte werden nicht verschoben, sondern nur die Position des Spaces."
 
-#: templates/parts/space-settings-panel-integrations.php:113
-#: templates/parts/space-settings-panel-integrations.php:342
+#: templates/parts/space-settings-panel-integrations.php:121
+#: templates/parts/space-settings-panel-integrations.php:350
 msgid "Turned off for the whole site by the site admin."
 msgstr "Vom Website-Admin für die gesamte Seite deaktiviert."
 
-#: templates/parts/space-settings-panel-integrations.php:161
+#: templates/parts/space-settings-panel-integrations.php:169
 msgid "Turn on optional features for this space."
 msgstr "Aktiviere optionale Funktionen für diesen Space."
 
-#: templates/parts/space-settings-panel-integrations.php:172
+#: templates/parts/space-settings-panel-integrations.php:180
 msgid "Only the space owner can change these. They decide whether this space has a discussion, a media tab, an articles tab, and whether its activity reaches the main feed."
 msgstr "Nur der Space-Inhaber kann diese ändern. Sie bestimmen, ob dieser Space eine Diskussion, einen Medien-Tab, einen Artikel-Tab hat und ob seine Aktivität den Haupt-Feed erreicht."
 
-#: templates/parts/space-settings-panel-integrations.php:187
+#: templates/parts/space-settings-panel-integrations.php:195
 msgid "This space has its own discussion area for topics and replies."
 msgstr "Dieser Space hat einen eigenen Diskussionsbereich für Themen und Antworten."
 
-#: templates/parts/space-settings-panel-integrations.php:189
+#: templates/parts/space-settings-panel-integrations.php:197
 msgid "Give this space its own discussion area. Turn the switch on and a discussion is created for it automatically."
 msgstr "Gib diesem Space einen eigenen Diskussionsbereich. Aktiviere den Schalter, dann wird automatisch eine Diskussion dafür erstellt."
 
 #. translators: %s: the linked Discussions area's name.
-#: templates/parts/space-settings-panel-integrations.php:204
+#: templates/parts/space-settings-panel-integrations.php:212
 #, php-format
 msgid "Linked Discussions: %s"
 msgstr "Verknüpfte Diskussionen: %s"
 
-#: templates/parts/space-settings-panel-integrations.php:209
+#: templates/parts/space-settings-panel-integrations.php:217
 msgid "View Discussions"
 msgstr "Diskussionen ansehen"
 
-#: templates/parts/space-settings-panel-integrations.php:222
+#: templates/parts/space-settings-panel-integrations.php:230
 msgid "Enable Discussions"
 msgstr "Diskussionen aktivieren"
 
-#: templates/parts/space-settings-panel-integrations.php:239
+#: templates/parts/space-settings-panel-integrations.php:247
 msgid "This space’s earlier discussion comes back when you turn Discussion on. Clear it to create a new one, or search for another:"
 msgstr "Die frühere Diskussion dieses Spaces kehrt zurück, wenn du Diskussion einschaltest. Leere das Feld, um eine neue zu erstellen, oder suche nach einer anderen:"
 
-#: templates/parts/space-settings-panel-integrations.php:239
+#: templates/parts/space-settings-panel-integrations.php:247
 msgid "Already have a discussion? Link it instead (optional):"
 msgstr "Hast du bereits eine Diskussion? Verknüpfe sie stattdessen (optional):"
 
-#: templates/parts/space-settings-panel-integrations.php:246
+#: templates/parts/space-settings-panel-integrations.php:254
 msgid "Search your discussions to link one…"
 msgstr "Durchsuche deine Diskussionen, um eine zu verknüpfen…"
 
-#: templates/parts/space-settings-panel-integrations.php:254
+#: templates/parts/space-settings-panel-integrations.php:262
 msgid "Clear: create a new discussion instead"
 msgstr "Entfernen: stattdessen neue Diskussion erstellen"
 
-#: templates/parts/space-settings-panel-integrations.php:262
-#: templates/parts/space-settings-panel-integrations.php:265
+#: templates/parts/space-settings-panel-integrations.php:270
+#: templates/parts/space-settings-panel-integrations.php:273
 msgid "Share activity to the main feed"
 msgstr "Aktivität zum Hauptfeed teilen"
 
-#: templates/parts/space-settings-panel-integrations.php:263
+#: templates/parts/space-settings-panel-integrations.php:271
 msgid "When on, new posts and discussion topics from this space also appear in the main activity feed. When off, they stay inside this space."
 msgstr "Wenn aktiviert, erscheinen neue Beiträge und Diskussionsthemen aus diesem Space auch im Haupt-Aktivitäts-Feed. Wenn deaktiviert, bleiben sie innerhalb dieses Spaces."
 
-#: templates/parts/space-settings-panel-integrations.php:273
+#: templates/parts/space-settings-panel-integrations.php:281
 msgid "Media tab"
 msgstr "Medien-Registerkarte"
 
-#: templates/parts/space-settings-panel-integrations.php:274
+#: templates/parts/space-settings-panel-integrations.php:282
 msgid "Show a Media tab so members can share photos and videos in this space."
 msgstr "Zeige einen Medien-Tab, damit Mitglieder in diesem Space Fotos und Videos teilen können."
 
-#: templates/parts/space-settings-panel-integrations.php:278
+#: templates/parts/space-settings-panel-integrations.php:286
 msgid "Media sharing is unavailable on this site right now."
 msgstr "Medienfreigabe ist auf dieser Website derzeit nicht verfügbar."
 
-#: templates/parts/space-settings-panel-integrations.php:283
+#: templates/parts/space-settings-panel-integrations.php:291
 msgid "Enable Media tab"
 msgstr "Medien-Registerkarte aktivieren"
 
-#: templates/parts/space-settings-panel-integrations.php:294
+#: templates/parts/space-settings-panel-integrations.php:302
 msgid "Files tab"
 msgstr "Dateien-Tab"
 
-#: templates/parts/space-settings-panel-integrations.php:295
+#: templates/parts/space-settings-panel-integrations.php:303
 msgid "Show a Files tab so members can browse and download documents shared with this space."
 msgstr "Zeige einen Dateien-Tab, damit Mitglieder in diesem Space geteilte Dokumente ansehen und herunterladen können."
 
-#: templates/parts/space-settings-panel-integrations.php:298
+#: templates/parts/space-settings-panel-integrations.php:306
 msgid "Enable Files tab"
 msgstr "Dateien-Tab aktivieren"
 
-#: templates/parts/space-settings-panel-integrations.php:309
+#: templates/parts/space-settings-panel-integrations.php:317
 msgid "Leaderboard tab"
 msgstr "Rangliste-Tab"
 
 #. translators: %s: the site's name for points, e.g. "Points" or "Coins".
-#: templates/parts/space-settings-panel-integrations.php:313
+#: templates/parts/space-settings-panel-integrations.php:321
 #, php-format
 msgid "Show a Leaderboard tab ranking this space's members by their %s across the community."
 msgstr "Zeige einen Bestenlisten-Tab, der die Mitglieder dieses Spaces nach ihren %s in der gesamten Community rankt."
 
-#: templates/parts/space-settings-panel-integrations.php:317
+#: templates/parts/space-settings-panel-integrations.php:325
 msgid "Enable Leaderboard tab"
 msgstr "Rangliste-Tab aktivieren"
 
-#: templates/parts/space-settings-panel-integrations.php:339
+#: templates/parts/space-settings-panel-integrations.php:347
 msgid "Articles tab"
 msgstr "Artikel-Tab"
 
-#: templates/parts/space-settings-panel-integrations.php:340
+#: templates/parts/space-settings-panel-integrations.php:348
 msgid "Show an Articles tab so members can write and read articles for this space."
 msgstr "Zeige einen Artikel-Tab, damit Mitglieder Artikel für diesen Space schreiben und lesen können."
 
-#: templates/parts/space-settings-panel-integrations.php:344
+#: templates/parts/space-settings-panel-integrations.php:352
 msgid "Private spaces do not have an Articles tab."
 msgstr "Private Spaces haben keinen Artikel-Tab."
 
-#: templates/parts/space-settings-panel-integrations.php:346
+#: templates/parts/space-settings-panel-integrations.php:354
 msgid "Nothing is deleted. Articles already written for this space show in the site feed instead, and turning this back on restores them."
 msgstr "Nichts wird gelöscht. Bereits für diesen Space geschriebene Artikel erscheinen stattdessen im Website-Feed, und das erneute Einschalten stellt sie wieder her."
 
-#: templates/parts/space-settings-panel-integrations.php:349
+#: templates/parts/space-settings-panel-integrations.php:357
 msgid "Enable Articles tab"
 msgstr "Artikel-Tab aktivieren"
 
-#: templates/parts/space-settings-panel-integrations.php:368
-#: templates/parts/space-settings-panel-integrations.php:372
+#: templates/parts/space-settings-panel-integrations.php:376
+#: templates/parts/space-settings-panel-integrations.php:380
 msgid "Only organisers can create albums"
 msgstr "Nur Organisatoren können Alben erstellen"
 
-#: templates/parts/space-settings-panel-integrations.php:369
+#: templates/parts/space-settings-panel-integrations.php:377
 msgid "When off, any member can create an album in this space. Members can always add photos to an album that already exists."
 msgstr "Wenn deaktiviert, kann jedes Mitglied ein Album in diesem Space erstellen. Mitglieder können immer Fotos zu einem bereits existierenden Album hinzufügen."
 
-#: templates/parts/space-settings-panel-integrations.php:388
+#: templates/parts/space-settings-panel-integrations.php:396
 msgid "Events tab"
 msgstr "Veranstaltungen-Tab"
 
-#: templates/parts/space-settings-panel-integrations.php:389
+#: templates/parts/space-settings-panel-integrations.php:397
 msgid "Show an Events tab so members can see and add events for this space."
 msgstr "Zeige einen Veranstaltungen-Tab, damit Mitglieder Veranstaltungen für diesen Space sehen und hinzufügen können."
 
-#: templates/parts/space-settings-panel-integrations.php:392
+#: templates/parts/space-settings-panel-integrations.php:400
 msgid "Enable Events tab"
 msgstr "Veranstaltungen-Tab aktivieren"
 
-#: templates/parts/space-settings-panel-integrations.php:399
-#: templates/parts/space-settings-panel-integrations.php:403
+#: templates/parts/space-settings-panel-integrations.php:407
+#: templates/parts/space-settings-panel-integrations.php:411
 msgid "Only organisers can add events"
 msgstr "Nur Veranstalter können Veranstaltungen hinzufügen"
 
-#: templates/parts/space-settings-panel-integrations.php:400
+#: templates/parts/space-settings-panel-integrations.php:408
 msgid "When off, any member can add an event to this space. When on, only organisers can."
 msgstr "Wenn aus, kann jedes Mitglied ein Ereignis zu diesem Space hinzufügen. Wenn an, können das nur Organisatoren."
 
-#: templates/parts/space-settings-panel-integrations.php:418
+#: templates/parts/space-settings-panel-integrations.php:445
+msgid "Meetings tab"
+msgstr "Meetings-Tab"
+
+#: templates/parts/space-settings-panel-integrations.php:445
+msgid "Show a Meetings tab where members see, sign up for and join this space's video meetings."
+msgstr "Zeigt einen Meetings-Tab, in dem Mitglieder die Video-Meetings dieses Space sehen, sich dafür anmelden und daran teilnehmen können."
+
+#: templates/parts/space-settings-panel-integrations.php:446
+msgid "Email members about new meetings"
+msgstr "Mitglieder per E-Mail über neue Meetings informieren"
+
+#: templates/parts/space-settings-panel-integrations.php:446
+msgid "Send members an email when a meeting is scheduled in this space."
+msgstr "Sendet Mitgliedern eine E-Mail, wenn in diesem Space ein Meeting angesetzt wird."
+
+#: templates/parts/space-settings-panel-integrations.php:472
 msgid "Businesses tab"
 msgstr "Tab „Unternehmen“"
 
-#: templates/parts/space-settings-panel-integrations.php:419
+#: templates/parts/space-settings-panel-integrations.php:473
 msgid "Show a Businesses tab so members can submit a listing they own for the team to approve and showcase."
 msgstr "Zeige einen Tab „Unternehmen“, damit Mitglieder einen Eintrag für ihr eigenes Unternehmen einreichen können, den das Team prüft und präsentiert."
 
-#: templates/parts/space-settings-panel-integrations.php:422
+#: templates/parts/space-settings-panel-integrations.php:476
 msgid "Enable Businesses tab"
 msgstr "Tab „Unternehmen“ aktivieren"
 
-#: templates/parts/space-settings-panel-integrations.php:429
-#: templates/parts/space-settings-panel-integrations.php:433
+#: templates/parts/space-settings-panel-integrations.php:483
+#: templates/parts/space-settings-panel-integrations.php:487
 msgid "Only organisers can submit businesses"
 msgstr "Nur Organisatoren können Unternehmen einreichen"
 
-#: templates/parts/space-settings-panel-integrations.php:430
+#: templates/parts/space-settings-panel-integrations.php:484
 msgid "When off, any member can submit a business listing to this space. When on, only organisers can."
 msgstr "Wenn aus, kann jedes Mitglied einen Unternehmenseintrag in diesem Space einreichen. Wenn an, können das nur Organisatoren."
 
@@ -26407,7 +26423,7 @@ msgid "Limit reached"
 msgstr "Limit erreicht"
 
 #: templates/parts/space-settings-panel-invite.php:100
-#: templates/spaces/settings.php:686
+#: templates/spaces/settings.php:705
 msgid "Invite link"
 msgstr "Einladungslink"
 
@@ -26428,7 +26444,7 @@ msgid "Invite link URL"
 msgstr "URL des Einladungslinks"
 
 #: templates/parts/space-settings-panel-links.php:55
-#: templates/spaces/settings.php:704
+#: templates/spaces/settings.php:723
 msgid "Linked to"
 msgstr "Verknüpft mit"
 
@@ -26507,7 +26523,7 @@ msgid "Individual members can override this in their own notification settings."
 msgstr "Einzelne Mitglieder können dies in ihren eigenen Benachrichtigungseinstellungen außer Kraft setzen."
 
 #: templates/parts/space-settings-panel-permissions.php:124
-#: templates/spaces/settings.php:623
+#: templates/spaces/settings.php:642
 msgid "Permissions"
 msgstr "Berechtigungen"
 
@@ -27319,19 +27335,19 @@ msgstr "Space nur für Mitglieder"
 msgid "Only the space owner can change these integrations."
 msgstr "Nur der Eigentümer des Spaces kann diese Integrationen ändern."
 
-#: templates/spaces/settings.php:265
+#: templates/spaces/settings.php:280
 msgid "The discussion could not be created, so it was not enabled. Your other changes were saved."
 msgstr "Die Diskussion konnte nicht erstellt werden, daher wurde sie nicht aktiviert. Deine anderen Änderungen wurden gespeichert."
 
-#: templates/spaces/settings.php:846
+#: templates/spaces/settings.php:865
 msgid "Saved. Moving articles in the background."
 msgstr "Gespeichert. Artikel werden im Hintergrund verschoben."
 
-#: templates/spaces/settings.php:846
+#: templates/spaces/settings.php:865
 msgid "Changes saved successfully."
 msgstr "Änderungen erfolgreich gespeichert."
 
-#: templates/spaces/settings.php:855
+#: templates/spaces/settings.php:874
 msgid "Could not save your changes. Please check the form and try again."
 msgstr "Deine Änderungen konnten nicht gespeichert werden. Bitte überprüfe das Formular und versuche es erneut."
 
