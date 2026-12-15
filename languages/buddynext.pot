@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-15T06:15:52+00:00\n"
+"POT-Creation-Date: 2026-12-15T23:10:14+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: buddynext\n"
@@ -222,8 +222,8 @@ msgstr ""
 #: includes/Admin/ActivityAdmin.php:354
 #: includes/Admin/ActivityAdmin.php:438
 #: includes/Admin/AdminPageBase.php:924
-#: includes/Admin/EmailEditor.php:1270
-#: includes/Admin/EmailEditor.php:1315
+#: includes/Admin/EmailEditor.php:1278
+#: includes/Admin/EmailEditor.php:1323
 #: includes/Admin/Members.php:2382
 #: includes/Admin/Members/AvatarSettings.php:89
 #: includes/Admin/Members/ProfileFieldsManager.php:2241
@@ -1294,8 +1294,8 @@ msgstr ""
 #: includes/Admin/ActivityAdmin.php:437
 #: includes/Admin/AdminPageBase.php:895
 #: includes/Admin/AppearanceTab.php:177
-#: includes/Admin/EmailEditor.php:1042
-#: includes/Admin/EmailEditor.php:1170
+#: includes/Admin/EmailEditor.php:1050
+#: includes/Admin/EmailEditor.php:1178
 #: includes/Admin/IntegrationControlsAdmin.php:352
 #: includes/Admin/IsolationAdmin.php:254
 #: includes/Admin/Members/AvatarSettings.php:186
@@ -1535,7 +1535,7 @@ msgstr ""
 
 #: includes/Admin/ActivityAdmin.php:753
 #: includes/Core/AssetService.php:1344
-#: includes/Notifications/NotificationMessageService.php:714
+#: includes/Notifications/NotificationMessageService.php:717
 #: templates/partials/media-lightbox.php:120
 #: templates/partials/space-file-single.php:162
 #: templates/parts/post-actions.php:298
@@ -1547,7 +1547,7 @@ msgstr ""
 #: includes/Admin/EmailEditor.php:237
 #: includes/Admin/EmailLog.php:202
 #: includes/Feed/IntegrationActivity.php:918
-#: includes/Notifications/NotificationMessageService.php:844
+#: includes/Notifications/NotificationMessageService.php:852
 #: templates/partials/composer.php:584
 #: templates/partials/post-card.php:640
 msgid "Announcement"
@@ -1589,7 +1589,7 @@ msgstr ""
 
 #: includes/Admin/ActivityAdmin.php:789
 #: includes/Core/AssetService.php:1296
-#: includes/Notifications/NotificationMessageService.php:819
+#: includes/Notifications/NotificationMessageService.php:827
 #: templates/moderation/account-status.php:67
 #: templates/parts/comment.php:130
 msgid "Under review"
@@ -1681,7 +1681,7 @@ msgstr ""
 #: includes/Core/SurfaceMeta.php:86
 #: includes/Nav/ShellNavService.php:93
 #: includes/Nav/UserLinks.php:107
-#: includes/Notifications/NotificationPrefCatalogue.php:653
+#: includes/Notifications/NotificationPrefCatalogue.php:661
 #: includes/Onboarding/OnboardingService.php:201
 #: includes/Onboarding/SetupWizard.php:175
 #: includes/Onboarding/SetupWizard.php:1313
@@ -1727,14 +1727,14 @@ msgstr ""
 
 #: includes/Admin/AdminHub.php:109
 #: includes/Admin/AdminHub.php:2133
-#: includes/Admin/EmailEditor.php:250
+#: includes/Admin/EmailEditor.php:258
 #: includes/Admin/EmailLog.php:522
 #: includes/Admin/RolesTab.php:71
 #: includes/Admin/Settings.php:2617
 #: includes/Core/FeatureRegistry.php:473
 #: includes/Core/PageRouter.php:1397
 #: includes/Nav/Providers/SpaceNav.php:336
-#: includes/Notifications/NotificationPrefCatalogue.php:657
+#: includes/Notifications/NotificationPrefCatalogue.php:665
 #: templates/community-admin.php:348
 #: templates/parts/space-settings-panel-moderation.php:73
 #: templates/spaces/admin.php:187
@@ -1882,7 +1882,7 @@ msgstr ""
 #: includes/Admin/AdminHub.php:2132
 #: includes/Admin/SetupVideosScreen.php:38
 #: includes/Onboarding/SetupWizard.php:664
-#: includes/Spaces/SpaceLinkService.php:335
+#: includes/Spaces/SpaceLinkService.php:389
 #: templates/parts/hashtag-sidebar-about.php:86
 msgid "Community"
 msgstr ""
@@ -1971,8 +1971,8 @@ msgid "Restore defaults"
 msgstr ""
 
 #: includes/Admin/AdminPageBase.php:925
-#: includes/Admin/EmailEditor.php:1245
-#: includes/Admin/EmailEditor.php:1302
+#: includes/Admin/EmailEditor.php:1253
+#: includes/Admin/EmailEditor.php:1310
 #: includes/Admin/Members/ApprovalManager.php:417
 #: includes/Admin/Spaces.php:1075
 #: includes/Admin/Spaces.php:1122
@@ -2058,7 +2058,7 @@ msgid "Next"
 msgstr ""
 
 #: includes/Admin/AnnouncementsAdmin.php:37
-#: includes/Notifications/NotificationPrefCatalogue.php:267
+#: includes/Notifications/NotificationPrefCatalogue.php:275
 #: includes/Onboarding/SetupWizard.php:1252
 msgid "Announcements"
 msgstr ""
@@ -2293,7 +2293,7 @@ msgstr ""
 #: includes/Admin/EmailEditor.php:127
 #: includes/Admin/EmailLog.php:185
 #: includes/Admin/Settings.php:1746
-#: includes/Notifications/NotificationMessageService.php:674
+#: includes/Notifications/NotificationMessageService.php:677
 #: includes/Notifications/NotificationPrefCatalogue.php:110
 msgid "New follower"
 msgstr ""
@@ -2313,7 +2313,7 @@ msgstr ""
 #: includes/Admin/EmailEditor.php:137
 #: includes/Admin/EmailLog.php:187
 #: includes/Admin/Settings.php:4025
-#: includes/Notifications/NotificationMessageService.php:689
+#: includes/Notifications/NotificationMessageService.php:692
 #: includes/Notifications/NotificationPrefCatalogue.php:134
 msgid "Connection accepted"
 msgstr ""
@@ -2324,7 +2324,7 @@ msgstr ""
 
 #: includes/Admin/EmailEditor.php:142
 #: includes/Admin/EmailLog.php:188
-#: includes/Notifications/NotificationMessageService.php:719
+#: includes/Notifications/NotificationMessageService.php:722
 msgid "Mention"
 msgstr ""
 
@@ -2416,7 +2416,7 @@ msgid ""
 msgstr ""
 
 #: includes/Admin/EmailEditor.php:178
-#: includes/Notifications/NotificationMessageService.php:884
+#: includes/Notifications/NotificationMessageService.php:892
 msgid "Media comment"
 msgstr ""
 
@@ -2434,7 +2434,7 @@ msgstr ""
 
 #: includes/Admin/EmailEditor.php:190
 #: includes/Admin/EmailLog.php:193
-#: includes/Notifications/NotificationMessageService.php:729
+#: includes/Notifications/NotificationMessageService.php:732
 msgid "Space invite"
 msgstr ""
 
@@ -2451,8 +2451,8 @@ msgid "When a member requests to join your space"
 msgstr ""
 
 #: includes/Admin/EmailEditor.php:200
-#: includes/Notifications/NotificationMessageService.php:739
-#: includes/Notifications/NotificationMessageService.php:749
+#: includes/Notifications/NotificationMessageService.php:742
+#: includes/Notifications/NotificationMessageService.php:757
 #: includes/Notifications/NotificationPrefCatalogue.php:221
 msgid "Space request approved"
 msgstr ""
@@ -2488,8 +2488,8 @@ msgid ""
 msgstr ""
 
 #: includes/Admin/EmailEditor.php:213
-#: includes/Notifications/NotificationMessageService.php:754
-#: includes/Notifications/NotificationPrefCatalogue.php:237
+#: includes/Notifications/NotificationMessageService.php:762
+#: includes/Notifications/NotificationPrefCatalogue.php:245
 msgid "Space request declined"
 msgstr ""
 
@@ -2602,66 +2602,94 @@ msgid ""
 "<a href=\"{{unsubscribe_url}}\">Unsubscribe</a>"
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:252
-#: includes/Moderation/ModerationLogService.php:319
-#: includes/Notifications/NotificationPrefCatalogue.php:336
-msgid "Strike issued"
+#: includes/Admin/EmailEditor.php:250
+#: includes/Notifications/NotificationPrefCatalogue.php:237
+msgid "Sub-space moved to the top level"
+msgstr ""
+
+#: includes/Admin/EmailEditor.php:251
+msgid "When a space is deleted and a sub-space another member owns becomes a top-level space"
 msgstr ""
 
 #: includes/Admin/EmailEditor.php:253
+msgid "Your sub-space on {{site_name}} is now a top-level space"
+msgstr ""
+
+#: includes/Admin/EmailEditor.php:254
+msgid "The space it was in has been deleted"
+msgstr ""
+
+#: includes/Admin/EmailEditor.php:255
+msgid ""
+"Hi {{user_name}},\n"
+"\n"
+"{{notification_message}}\n"
+"\n"
+"<a href=\"{{action_url}}\">Open the space →</a>\n"
+"\n"
+"<a href=\"{{unsubscribe_url}}\">Unsubscribe</a>"
+msgstr ""
+
+#: includes/Admin/EmailEditor.php:260
+#: includes/Moderation/ModerationLogService.php:319
+#: includes/Notifications/NotificationPrefCatalogue.php:344
+msgid "Strike issued"
+msgstr ""
+
+#: includes/Admin/EmailEditor.php:261
 msgid "When a moderation strike is issued to a member"
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:257
+#: includes/Admin/EmailEditor.php:265
 #: includes/Admin/EmailLog.php:198
-#: includes/Notifications/NotificationMessageService.php:799
+#: includes/Notifications/NotificationMessageService.php:807
 msgid "Strike warning"
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:258
+#: includes/Admin/EmailEditor.php:266
 msgid "When a member is warned (approaching the strike threshold)"
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:262
+#: includes/Admin/EmailEditor.php:270
 #: includes/Admin/EmailLog.php:195
 #: includes/Admin/Settings.php:4016
 msgid "Member suspended"
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:263
+#: includes/Admin/EmailEditor.php:271
 msgid "When a member is suspended"
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:267
+#: includes/Admin/EmailEditor.php:275
 #: includes/Admin/EmailLog.php:200
 #: includes/Moderation/ModerationLogService.php:340
-#: includes/Notifications/NotificationMessageService.php:829
-#: includes/Notifications/NotificationPrefCatalogue.php:379
+#: includes/Notifications/NotificationMessageService.php:837
+#: includes/Notifications/NotificationPrefCatalogue.php:387
 msgid "Appeal resolved"
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:268
+#: includes/Admin/EmailEditor.php:276
 msgid "When a member's appeal is decided"
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:272
+#: includes/Admin/EmailEditor.php:280
 #: includes/Admin/EmailLog.php:197
 msgid "Member warned"
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:273
+#: includes/Admin/EmailEditor.php:281
 msgid "When a moderator warns a member"
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:275
+#: includes/Admin/EmailEditor.php:283
 msgid "A note about your activity on {{site_name}}"
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:276
+#: includes/Admin/EmailEditor.php:284
 msgid "Please read this before posting again"
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:277
+#: includes/Admin/EmailEditor.php:285
 msgid ""
 "Hi {{user_name}},\n"
 "\n"
@@ -2672,26 +2700,26 @@ msgid ""
 "<a href=\"{{action_url}}\">Review our guidelines →</a>"
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:280
+#: includes/Admin/EmailEditor.php:288
 #: includes/Moderation/ModerationLogService.php:335
-#: includes/Notifications/NotificationMessageService.php:849
-#: includes/Notifications/NotificationPrefCatalogue.php:417
+#: includes/Notifications/NotificationMessageService.php:857
+#: includes/Notifications/NotificationPrefCatalogue.php:425
 msgid "Post approved"
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:281
+#: includes/Admin/EmailEditor.php:289
 msgid "When a post held for review is approved"
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:283
+#: includes/Admin/EmailEditor.php:291
 msgid "Your post on {{site_name}} is now live"
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:284
+#: includes/Admin/EmailEditor.php:292
 msgid "It passed review"
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:285
+#: includes/Admin/EmailEditor.php:293
 msgid ""
 "Hi {{user_name}},\n"
 "\n"
@@ -2700,25 +2728,25 @@ msgid ""
 "<a href=\"{{action_url}}\">View your post →</a>"
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:288
-#: includes/Notifications/NotificationMessageService.php:854
-#: includes/Notifications/NotificationPrefCatalogue.php:425
+#: includes/Admin/EmailEditor.php:296
+#: includes/Notifications/NotificationMessageService.php:862
+#: includes/Notifications/NotificationPrefCatalogue.php:433
 msgid "Post not approved"
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:289
+#: includes/Admin/EmailEditor.php:297
 msgid "When a post held for review is rejected"
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:291
+#: includes/Admin/EmailEditor.php:299
 msgid "About your recent post on {{site_name}}"
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:292
+#: includes/Admin/EmailEditor.php:300
 msgid "Your post was not published"
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:293
+#: includes/Admin/EmailEditor.php:301
 msgid ""
 "Hi {{user_name}},\n"
 "\n"
@@ -2729,28 +2757,28 @@ msgid ""
 "<a href=\"{{action_url}}\">Review our guidelines →</a>"
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:296
+#: includes/Admin/EmailEditor.php:304
 #: includes/Admin/EmailLog.php:201
 #: includes/Core/AssetService.php:2181
 #: includes/Moderation/ModerationLogService.php:334
-#: includes/Notifications/NotificationMessageService.php:794
-#: includes/Notifications/NotificationPrefCatalogue.php:433
+#: includes/Notifications/NotificationMessageService.php:802
+#: includes/Notifications/NotificationPrefCatalogue.php:441
 msgid "Content removed"
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:297
+#: includes/Admin/EmailEditor.php:305
 msgid "When a moderator removes a member's content"
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:299
+#: includes/Admin/EmailEditor.php:307
 msgid "Content of yours was removed from {{site_name}}"
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:300
+#: includes/Admin/EmailEditor.php:308
 msgid "A moderator removed one of your posts"
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:301
+#: includes/Admin/EmailEditor.php:309
 msgid ""
 "Hi {{user_name}},\n"
 "\n"
@@ -2761,23 +2789,23 @@ msgid ""
 "<a href=\"{{action_url}}\">Review our guidelines →</a>"
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:304
+#: includes/Admin/EmailEditor.php:312
 msgid "Unsuspension confirmation"
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:305
+#: includes/Admin/EmailEditor.php:313
 msgid "When a member's suspension is lifted"
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:307
+#: includes/Admin/EmailEditor.php:315
 msgid "Your account on {{site_name}} has been restored"
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:308
+#: includes/Admin/EmailEditor.php:316
 msgid "Welcome back. Your account is active again."
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:309
+#: includes/Admin/EmailEditor.php:317
 msgid ""
 "Hi {{recipient_name}},\n"
 "\n"
@@ -2786,278 +2814,278 @@ msgid ""
 "<a href=\"{{site_url}}\">Return to the community →</a>"
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:312
+#: includes/Admin/EmailEditor.php:320
 msgid "New report (admin)"
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:313
+#: includes/Admin/EmailEditor.php:321
 msgid "When content is reported (sent to moderators)"
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:317
+#: includes/Admin/EmailEditor.php:325
 msgid "Auth"
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:319
+#: includes/Admin/EmailEditor.php:327
 msgid "Welcome email"
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:320
+#: includes/Admin/EmailEditor.php:328
 msgid "Sent on registration"
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:329
+#: includes/Admin/EmailEditor.php:337
 #: includes/Admin/EmailLog.php:182
 #: includes/Core/FeatureRegistry.php:497
 #: templates/parts/settings-account-fields.php:224
 msgid "Email verification"
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:330
+#: includes/Admin/EmailEditor.php:338
 msgid "Verify email address (link)"
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:334
+#: includes/Admin/EmailEditor.php:342
 msgid "Email change confirmation"
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:335
+#: includes/Admin/EmailEditor.php:343
 msgid "When a member requests an email-address change"
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:339
+#: includes/Admin/EmailEditor.php:347
 msgid "Digests"
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:341
+#: includes/Admin/EmailEditor.php:349
 #: includes/Admin/EmailLog.php:204
-#: includes/Notifications/NotificationMessageService.php:874
-#: includes/Notifications/NotificationPrefCatalogue.php:451
+#: includes/Notifications/NotificationMessageService.php:882
+#: includes/Notifications/NotificationPrefCatalogue.php:459
 msgid "Daily digest"
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:342
+#: includes/Admin/EmailEditor.php:350
 msgid "Daily summary of community activity"
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:346
+#: includes/Admin/EmailEditor.php:354
 #: includes/Admin/EmailLog.php:205
-#: includes/Notifications/NotificationMessageService.php:879
-#: includes/Notifications/NotificationPrefCatalogue.php:464
+#: includes/Notifications/NotificationMessageService.php:887
+#: includes/Notifications/NotificationPrefCatalogue.php:472
 msgid "Weekly digest"
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:347
+#: includes/Admin/EmailEditor.php:355
 msgid "Weekly summary of community activity"
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:351
+#: includes/Admin/EmailEditor.php:359
 #: includes/Core/CoreHubs.php:83
 msgid "Onboarding"
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:353
+#: includes/Admin/EmailEditor.php:361
 msgid "Bulk invite"
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:354
+#: includes/Admin/EmailEditor.php:362
 msgid "Sent when an admin invites a member via CSV upload"
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:358
+#: includes/Admin/EmailEditor.php:366
 msgid "Onboarding nudge"
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:359
+#: includes/Admin/EmailEditor.php:367
 msgid "Sent 24h and 72h after registration if onboarding is incomplete"
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:465
+#: includes/Admin/EmailEditor.php:473
 msgid "The BuddyNext email templates table is missing. Please deactivate and reactivate BuddyNext to recreate it, then try again."
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:466
+#: includes/Admin/EmailEditor.php:474
 msgid "Database table missing"
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:563
+#: includes/Admin/EmailEditor.php:571
 msgid "Test Member"
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:565
+#: includes/Admin/EmailEditor.php:573
 msgid "This is a sample notification message."
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:579
+#: includes/Admin/EmailEditor.php:587
 msgid "upheld"
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:580
+#: includes/Admin/EmailEditor.php:588
 msgid "Sample Space"
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:582
+#: includes/Admin/EmailEditor.php:590
 msgid "Repeated spam after a warning"
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:584
+#: includes/Admin/EmailEditor.php:592
 msgid "A sample notification from the past day."
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:651
-#: includes/Admin/EmailEditor.php:684
-#: includes/Admin/EmailEditor.php:731
-#: includes/Admin/EmailEditor.php:805
+#: includes/Admin/EmailEditor.php:659
+#: includes/Admin/EmailEditor.php:692
+#: includes/Admin/EmailEditor.php:739
+#: includes/Admin/EmailEditor.php:813
 msgid "Permission denied."
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:870
+#: includes/Admin/EmailEditor.php:878
 msgid "Template saved."
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:880
+#: includes/Admin/EmailEditor.php:888
 msgid "Save failed. Try again."
 msgstr ""
 
 #. translators: %s: email address the test was sent to.
-#: includes/Admin/EmailEditor.php:888
+#: includes/Admin/EmailEditor.php:896
 #, php-format
 msgid "Test email sent to %s."
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:901
+#: includes/Admin/EmailEditor.php:909
 msgid "Test email not sent: that is not a valid email address. Nothing was sent to any other address."
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:902
+#: includes/Admin/EmailEditor.php:910
 msgid "Test email failed. Check wp_mail() configuration."
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:913
+#: includes/Admin/EmailEditor.php:921
 msgid "Template reset to defaults."
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:933
+#: includes/Admin/EmailEditor.php:941
 msgid "Email templates"
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:936
+#: includes/Admin/EmailEditor.php:944
 msgid "Search templates"
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:942
+#: includes/Admin/EmailEditor.php:950
 msgid "Filter templates…"
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:974
+#: includes/Admin/EmailEditor.php:982
 #: includes/Admin/Settings.php:1838
 msgid "Enabled"
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:975
+#: includes/Admin/EmailEditor.php:983
 #: includes/Admin/Settings.php:3965
 msgid "Disabled"
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:987
+#: includes/Admin/EmailEditor.php:995
 msgid "Template editor"
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:1009
+#: includes/Admin/EmailEditor.php:1017
 msgid "Email enabled"
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:1024
+#: includes/Admin/EmailEditor.php:1032
 msgid "Reset to default"
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:1033
-#: includes/Admin/EmailEditor.php:1273
+#: includes/Admin/EmailEditor.php:1041
+#: includes/Admin/EmailEditor.php:1281
 #: includes/Admin/Settings.php:3986
 msgid "Send test"
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:1047
+#: includes/Admin/EmailEditor.php:1055
 msgid "Editor view"
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:1057
+#: includes/Admin/EmailEditor.php:1065
 msgid "HTML"
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:1069
+#: includes/Admin/EmailEditor.php:1077
 msgid "Plain"
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:1081
+#: includes/Admin/EmailEditor.php:1089
 #: templates/onboarding/index.php:854
 #: templates/parts/taxonomy-editor.php:103
 msgid "Preview"
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:1106
+#: includes/Admin/EmailEditor.php:1114
 msgid "Subject line"
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:1119
+#: includes/Admin/EmailEditor.php:1127
 msgid "Preview text"
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:1121
+#: includes/Admin/EmailEditor.php:1129
 msgid "(shown in inbox before opening)"
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:1135
+#: includes/Admin/EmailEditor.php:1143
 msgid "Body (HTML)"
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:1148
+#: includes/Admin/EmailEditor.php:1156
 msgid "Available tokens (click to insert at caret)"
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:1173
+#: includes/Admin/EmailEditor.php:1181
 msgid "Changes apply to outgoing email immediately."
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:1189
+#: includes/Admin/EmailEditor.php:1197
 msgid "Plain-text rendering of the email body."
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:1211
+#: includes/Admin/EmailEditor.php:1219
 msgid "Email preview"
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:1239
+#: includes/Admin/EmailEditor.php:1247
 msgid "Send a test email"
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:1250
+#: includes/Admin/EmailEditor.php:1258
 msgid "This template as it stands in the editor, including any unsaved changes, will be sent with sample data using your configured From name, address, and Reply-To."
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:1253
+#: includes/Admin/EmailEditor.php:1261
 msgid "Send to"
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:1260
+#: includes/Admin/EmailEditor.php:1268
 #: templates/auth/reset.php:156
 #: templates/auth/signup.php:423
 msgid "you@example.com"
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:1262
+#: includes/Admin/EmailEditor.php:1270
 msgid "Defaults to the site admin email. Change it to send the test elsewhere."
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:1296
+#: includes/Admin/EmailEditor.php:1304
 msgid "Reset to default?"
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:1307
+#: includes/Admin/EmailEditor.php:1315
 msgid "This will discard your subject, preview, and body changes for this template and restore the factory defaults. This cannot be undone."
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:1318
+#: includes/Admin/EmailEditor.php:1326
 msgid "Reset template"
 msgstr ""
 
@@ -3100,7 +3128,7 @@ msgstr ""
 
 #: includes/Admin/EmailLog.php:186
 #: includes/Admin/Settings.php:1755
-#: includes/Notifications/NotificationMessageService.php:684
+#: includes/Notifications/NotificationMessageService.php:687
 #: includes/Notifications/NotificationPrefCatalogue.php:126
 msgid "Connection request"
 msgstr ""
@@ -3114,7 +3142,7 @@ msgid "New comment"
 msgstr ""
 
 #: includes/Admin/EmailLog.php:194
-#: includes/Notifications/NotificationMessageService.php:734
+#: includes/Notifications/NotificationMessageService.php:737
 msgid "Space join request"
 msgstr ""
 
@@ -3124,7 +3152,7 @@ msgid "Member unsuspended"
 msgstr ""
 
 #: includes/Admin/EmailLog.php:199
-#: includes/Notifications/NotificationMessageService.php:839
+#: includes/Notifications/NotificationMessageService.php:847
 msgid "New report"
 msgstr ""
 
@@ -4834,7 +4862,7 @@ msgstr[1] ""
 #: includes/SocialGraph/FollowController.php:319
 #: includes/SocialGraph/FollowController.php:503
 #: includes/Spaces/SpaceController.php:1932
-#: includes/Spaces/SpaceMemberService.php:437
+#: includes/Spaces/SpaceMemberService.php:457
 #: templates/onboarding/index.php:37
 #: templates/profile/connections.php:29
 #: templates/profile/connections.php:34
@@ -7022,7 +7050,7 @@ msgstr ""
 #: includes/Header/HeaderUserSection.php:141
 #: includes/Nav/ShellNavService.php:108
 #: includes/Nav/UserLinks.php:89
-#: includes/Notifications/NotificationPrefCatalogue.php:655
+#: includes/Notifications/NotificationPrefCatalogue.php:663
 #: includes/Sidebar/Providers/NotificationsSidebarProvider.php:127
 #: templates/community-admin.php:201
 #: templates/notifications/index.php:369
@@ -7033,7 +7061,7 @@ msgstr ""
 
 #: includes/Admin/NavManager.php:2750
 #: includes/Core/FeatureRegistry.php:517
-#: includes/Notifications/NotificationPrefCatalogue.php:293
+#: includes/Notifications/NotificationPrefCatalogue.php:301
 msgid "Direct messages"
 msgstr ""
 
@@ -8095,7 +8123,7 @@ msgid "Notify members by default when they are mentioned."
 msgstr ""
 
 #: includes/Admin/Settings.php:1791
-#: includes/Notifications/NotificationMessageService.php:724
+#: includes/Notifications/NotificationMessageService.php:727
 msgid "New space member"
 msgstr ""
 
@@ -10860,66 +10888,66 @@ msgid "Your account cannot use the community right now."
 msgstr ""
 
 #. translators: %s: site name
-#: includes/Auth/RegistrationEmailListener.php:150
+#: includes/Auth/RegistrationEmailListener.php:225
 #, php-format
 msgid "Welcome to %s"
 msgstr ""
 
 #. translators: 1: display name, 2: site name, 3: community URL
-#: includes/Auth/RegistrationEmailListener.php:155
+#: includes/Auth/RegistrationEmailListener.php:230
 #, php-format
 msgid "Welcome aboard, %1$s! Your account at %2$s is ready. Jump in, complete your profile, and start connecting with the community: %3$s"
 msgstr ""
 
 #. translators: %s: site name
-#: includes/Auth/RegistrationEmailListener.php:195
+#: includes/Auth/RegistrationEmailListener.php:270
 #, php-format
 msgid "Your registration at %s is awaiting approval"
 msgstr ""
 
 #. translators: 1: display name, 2: site name
-#: includes/Auth/RegistrationEmailListener.php:200
+#: includes/Auth/RegistrationEmailListener.php:275
 #, php-format
 msgid "Hi %1$s, thanks for registering at %2$s. An administrator needs to review your account before you can sign in: we will email you as soon as it is approved."
 msgstr ""
 
 #. translators: %s: site name
-#: includes/Auth/RegistrationEmailListener.php:214
+#: includes/Auth/RegistrationEmailListener.php:289
 #, php-format
 msgid "New registration awaiting approval: %s"
 msgstr ""
 
 #. translators: 1: username, 2: email, 3: review URL
-#: includes/Auth/RegistrationEmailListener.php:219
+#: includes/Auth/RegistrationEmailListener.php:294
 #, php-format
 msgid "%1$s (%2$s) has registered and is awaiting your approval. Review pending members here: %3$s"
 msgstr ""
 
 #. translators: %s: site name
-#: includes/Auth/RegistrationEmailListener.php:255
+#: includes/Auth/RegistrationEmailListener.php:330
 #, php-format
 msgid "Your account at %s is approved"
 msgstr ""
 
 #. translators: 1: display name, 2: site name, 3: sign-in URL
-#: includes/Auth/RegistrationEmailListener.php:260
+#: includes/Auth/RegistrationEmailListener.php:335
 #, php-format
 msgid "Good news, %1$s: your account at %2$s has been approved. You can now sign in: %3$s"
 msgstr ""
 
 #. translators: %s: site name
-#: includes/Auth/RegistrationEmailListener.php:297
+#: includes/Auth/RegistrationEmailListener.php:372
 #, php-format
 msgid "Your registration at %s"
 msgstr ""
 
 #. translators: 1: display name, 2: site name
-#: includes/Auth/RegistrationEmailListener.php:302
+#: includes/Auth/RegistrationEmailListener.php:377
 #, php-format
 msgid "Hi %1$s, thank you for your interest in %2$s. Unfortunately your registration was not approved at this time."
 msgstr ""
 
-#: includes/Auth/RegistrationEmailListener.php:338
+#: includes/Auth/RegistrationEmailListener.php:413
 msgid "our community"
 msgstr ""
 
@@ -11566,7 +11594,7 @@ msgid "Closed"
 msgstr ""
 
 #: includes/Bridges/JetonomyBridge.php:2418
-#: includes/Spaces/SpaceMemberService.php:3249
+#: includes/Spaces/SpaceMemberService.php:3269
 msgid "This member cannot join this space, so the request stays pending."
 msgstr ""
 
@@ -11699,7 +11727,7 @@ msgstr ""
 #: includes/Spaces/SpaceController.php:3655
 #: includes/Spaces/SpaceController.php:3969
 #: includes/Spaces/SpaceLinksController.php:77
-#: includes/Spaces/SpaceMemberService.php:2539
+#: includes/Spaces/SpaceMemberService.php:2559
 #: includes/Spaces/SpaceService.php:715
 #: includes/Spaces/SpaceService.php:901
 #: includes/Spaces/SpaceService.php:1104
@@ -12345,7 +12373,7 @@ msgid "Retry"
 msgstr ""
 
 #: includes/Core/AssetService.php:1262
-#: includes/Notifications/NotificationMessageService.php:709
+#: includes/Notifications/NotificationMessageService.php:712
 #: templates/parts/comment.php:169
 #: templates/parts/dm-msg-actions.php:47
 #: templates/parts/post-comment-preview.php:54
@@ -13179,7 +13207,7 @@ msgid "Decline"
 msgstr ""
 
 #: includes/Core/AssetService.php:1516
-#: includes/Notifications/NotificationMessageService.php:774
+#: includes/Notifications/NotificationMessageService.php:782
 #: templates/parts/dm-composer.php:121
 #: templates/parts/member-card.php:232
 #: templates/parts/profile-actions-overflow.php:93
@@ -13251,7 +13279,7 @@ msgid "Next »"
 msgstr ""
 
 #: includes/Core/AssetService.php:1530
-#: includes/Notifications/NotificationMessageService.php:364
+#: includes/Notifications/NotificationMessageService.php:367
 msgid "member"
 msgstr ""
 
@@ -13726,7 +13754,7 @@ msgid "Could not create the space."
 msgstr ""
 
 #: includes/Core/AssetService.php:1717
-#: includes/Spaces/SpaceMemberService.php:3182
+#: includes/Spaces/SpaceMemberService.php:3202
 #: templates/parts/event-teaser-action.php:32
 #: templates/profile/edit.php:451
 #: templates/spaces/paywall.php:41
@@ -14856,7 +14884,7 @@ msgstr ""
 
 #: includes/Core/AssetService.php:2183
 #: includes/Moderation/ModerationLogService.php:333
-#: includes/Notifications/NotificationMessageService.php:834
+#: includes/Notifications/NotificationMessageService.php:842
 msgid "Report resolved"
 msgstr ""
 
@@ -14866,7 +14894,7 @@ msgstr ""
 
 #: includes/Core/AssetService.php:2185
 #: includes/Moderation/ModerationLogService.php:332
-#: includes/Notifications/NotificationMessageService.php:864
+#: includes/Notifications/NotificationMessageService.php:872
 msgid "Report escalated"
 msgstr ""
 
@@ -15733,7 +15761,7 @@ msgid "Let members install the community as an app on their phone or computer. W
 msgstr ""
 
 #: includes/Core/FeatureRegistry.php:525
-#: includes/Notifications/NotificationPrefCatalogue.php:310
+#: includes/Notifications/NotificationPrefCatalogue.php:318
 msgid "Scheduled posts"
 msgstr ""
 
@@ -15749,7 +15777,7 @@ msgstr ""
 msgid "Send signed HTTPS POSTs to external endpoints on community events. Power-user feature."
 msgstr ""
 
-#: includes/Core/HeadMeta.php:202
+#: includes/Core/HeadMeta.php:251
 msgid "Page not found"
 msgstr ""
 
@@ -16483,7 +16511,7 @@ msgstr ""
 #: includes/Core/RoleService.php:167
 #: includes/Moderation/ModerationService.php:2574
 #: includes/Moderation/ModerationService.php:2773
-#: includes/Spaces/SpaceMemberService.php:2717
+#: includes/Spaces/SpaceMemberService.php:2737
 msgid "You cannot take moderation action against someone with more authority than you."
 msgstr ""
 
@@ -18284,9 +18312,9 @@ msgid "© %1$s %2$s. All rights reserved."
 msgstr ""
 
 #: includes/Notifications/EmailSender.php:981
-#: includes/Notifications/NotificationMessageService.php:1222
-#: includes/Notifications/NotificationMessageService.php:1240
-#: includes/Notifications/NotificationMessageService.php:1349
+#: includes/Notifications/NotificationMessageService.php:1280
+#: includes/Notifications/NotificationMessageService.php:1298
+#: includes/Notifications/NotificationMessageService.php:1407
 msgid "a space"
 msgstr ""
 
@@ -18351,13 +18379,13 @@ msgid "Could not save space notification preference."
 msgstr ""
 
 #. translators: 1: author name, 2: space name, 3: excerpt of the announcement.
-#: includes/Notifications/NotificationListener.php:1850
+#: includes/Notifications/NotificationListener.php:1900
 #, php-format
 msgid "%1$s posted an announcement in %2$s: \"%3$s\""
 msgstr ""
 
 #. translators: 1: author name, 2: space name, 3: excerpt of the post.
-#: includes/Notifications/NotificationListener.php:1852
+#: includes/Notifications/NotificationListener.php:1902
 #, php-format
 msgid "%1$s posted in %2$s: \"%3$s\""
 msgstr ""
@@ -18479,13 +18507,13 @@ msgid "You are now the owner of %s."
 msgstr ""
 
 #. translators: %s: space name.
-#: includes/Notifications/NotificationMessageService.php:315
+#: includes/Notifications/NotificationMessageService.php:318
 #, php-format
 msgid "Your request to join %s was declined."
 msgstr ""
 
 #. translators: 1: actor display name, 2: number of posts, 3: space name.
-#: includes/Notifications/NotificationMessageService.php:329
+#: includes/Notifications/NotificationMessageService.php:332
 #, php-format
 msgid "%1$s posted %2$d new post in %3$s."
 msgid_plural "%1$s posted %2$d new posts in %3$s."
@@ -18493,31 +18521,31 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: actor display name, 2: space name.
-#: includes/Notifications/NotificationMessageService.php:338
+#: includes/Notifications/NotificationMessageService.php:341
 #, php-format
 msgid "%1$s scheduled an event in %2$s."
 msgstr ""
 
 #. translators: 1: actor display name, 2: space name.
-#: includes/Notifications/NotificationMessageService.php:345
+#: includes/Notifications/NotificationMessageService.php:348
 #, php-format
 msgid "%1$s posted in %2$s."
 msgstr ""
 
 #. translators: 1: actor display name, 2: space name.
-#: includes/Notifications/NotificationMessageService.php:353
+#: includes/Notifications/NotificationMessageService.php:356
 #, php-format
 msgid "%1$s removed media you shared from %2$s. You still have your copy."
 msgstr ""
 
 #. translators: 1: space name, 2: new role label.
-#: includes/Notifications/NotificationMessageService.php:362
+#: includes/Notifications/NotificationMessageService.php:365
 #, php-format
 msgid "Your role in %1$s changed to %2$s."
 msgstr ""
 
 #. translators: %d: number of spaces.
-#: includes/Notifications/NotificationMessageService.php:371
+#: includes/Notifications/NotificationMessageService.php:374
 #, php-format
 msgid "You were invited to %d new space."
 msgid_plural "You were invited to %d new spaces."
@@ -18525,165 +18553,165 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: actor display name.
-#: includes/Notifications/NotificationMessageService.php:378
+#: includes/Notifications/NotificationMessageService.php:381
 #, php-format
 msgid "%s sent you a message."
 msgstr ""
 
 #. translators: %s: actor display name.
-#: includes/Notifications/NotificationMessageService.php:385
+#: includes/Notifications/NotificationMessageService.php:388
 #, php-format
 msgid "%s added you to a group chat."
 msgstr ""
 
-#: includes/Notifications/NotificationMessageService.php:391
+#: includes/Notifications/NotificationMessageService.php:394
 msgid "Your scheduled post could not be published. It is back in your drafts."
 msgstr ""
 
 #. translators: %s: display name of the admin who cancelled the post.
-#: includes/Notifications/NotificationMessageService.php:395
+#: includes/Notifications/NotificationMessageService.php:398
 #, php-format
 msgid "%s cancelled your scheduled post. It is back in your drafts."
 msgstr ""
 
-#: includes/Notifications/NotificationMessageService.php:400
-#: includes/Notifications/NotificationPrefCatalogue.php:321
+#: includes/Notifications/NotificationMessageService.php:403
+#: includes/Notifications/NotificationPrefCatalogue.php:329
 msgid "A moderator issued a warning about your activity."
 msgstr ""
 
-#: includes/Notifications/NotificationMessageService.php:403
+#: includes/Notifications/NotificationMessageService.php:406
 msgid "You are close to an account strike. Please review the community guidelines."
 msgstr ""
 
 #. translators: 1: the member's current active strike count, 2: strikes at which the account is suspended.
-#: includes/Notifications/NotificationMessageService.php:411
+#: includes/Notifications/NotificationMessageService.php:414
 #, php-format
 msgid "Your account received a strike (%1$d of %2$d). At %2$d strikes your account is suspended: please review the community guidelines."
 msgstr ""
 
-#: includes/Notifications/NotificationMessageService.php:416
+#: includes/Notifications/NotificationMessageService.php:419
 msgid "Your account received a strike for a community guideline breach."
 msgstr ""
 
-#: includes/Notifications/NotificationMessageService.php:419
-#: includes/Notifications/NotificationPrefCatalogue.php:345
+#: includes/Notifications/NotificationMessageService.php:422
+#: includes/Notifications/NotificationPrefCatalogue.php:353
 msgid "Your account has been suspended."
 msgstr ""
 
-#: includes/Notifications/NotificationMessageService.php:422
+#: includes/Notifications/NotificationMessageService.php:425
 msgid "Your account has been reinstated."
 msgstr ""
 
-#: includes/Notifications/NotificationMessageService.php:425
+#: includes/Notifications/NotificationMessageService.php:428
 msgid "Your account is under review. Some actions may be limited."
 msgstr ""
 
-#: includes/Notifications/NotificationMessageService.php:428
+#: includes/Notifications/NotificationMessageService.php:431
 msgid "Your appeal was received and is under review."
 msgstr ""
 
 #. translators: %s: appeal decision text.
-#: includes/Notifications/NotificationMessageService.php:435
+#: includes/Notifications/NotificationMessageService.php:438
 #, php-format
 msgid "Your appeal was reviewed: %s."
 msgstr ""
 
-#: includes/Notifications/NotificationMessageService.php:439
+#: includes/Notifications/NotificationMessageService.php:442
 msgid "Your appeal was reviewed."
 msgstr ""
 
-#: includes/Notifications/NotificationMessageService.php:442
+#: includes/Notifications/NotificationMessageService.php:445
 msgid "Your report was reviewed. Thank you for keeping the community safe."
 msgstr ""
 
-#: includes/Notifications/NotificationMessageService.php:445
+#: includes/Notifications/NotificationMessageService.php:448
 msgid "New content was reported and is awaiting review."
 msgstr ""
 
-#: includes/Notifications/NotificationMessageService.php:448
+#: includes/Notifications/NotificationMessageService.php:451
 msgid "A report was escalated for senior review."
 msgstr ""
 
-#: includes/Notifications/NotificationMessageService.php:451
-#: includes/Notifications/NotificationPrefCatalogue.php:418
+#: includes/Notifications/NotificationMessageService.php:454
+#: includes/Notifications/NotificationPrefCatalogue.php:426
 msgid "Your post was approved and is now live."
 msgstr ""
 
 #. translators: %s: moderator's reason for rejecting the post.
-#: includes/Notifications/NotificationMessageService.php:458
+#: includes/Notifications/NotificationMessageService.php:461
 #, php-format
 msgid "Your post was not approved: %s"
 msgstr ""
 
-#: includes/Notifications/NotificationMessageService.php:462
+#: includes/Notifications/NotificationMessageService.php:465
 msgid "Your post was not approved by the moderators."
 msgstr ""
 
-#: includes/Notifications/NotificationMessageService.php:471
+#: includes/Notifications/NotificationMessageService.php:474
 msgid "Your comment was removed by a moderator."
 msgstr ""
 
-#: includes/Notifications/NotificationMessageService.php:473
+#: includes/Notifications/NotificationMessageService.php:476
 msgid "Your message was removed by a moderator."
 msgstr ""
 
-#: includes/Notifications/NotificationMessageService.php:475
+#: includes/Notifications/NotificationMessageService.php:478
 msgid "Your post was removed by a moderator."
 msgstr ""
 
-#: includes/Notifications/NotificationMessageService.php:477
+#: includes/Notifications/NotificationMessageService.php:480
 msgid "Your discussion was removed by a moderator."
 msgstr ""
 
-#: includes/Notifications/NotificationMessageService.php:479
+#: includes/Notifications/NotificationMessageService.php:482
 msgid "Your reply in a discussion was removed by a moderator."
 msgstr ""
 
-#: includes/Notifications/NotificationMessageService.php:481
-#: includes/Notifications/NotificationPrefCatalogue.php:434
+#: includes/Notifications/NotificationMessageService.php:484
+#: includes/Notifications/NotificationPrefCatalogue.php:442
 msgid "Something you posted was removed by a moderator."
 msgstr ""
 
-#: includes/Notifications/NotificationMessageService.php:485
+#: includes/Notifications/NotificationMessageService.php:488
 msgid "Finish setting up your profile to get the most out of the community."
 msgstr ""
 
-#: includes/Notifications/NotificationMessageService.php:488
+#: includes/Notifications/NotificationMessageService.php:491
 msgid "Your daily digest is ready."
 msgstr ""
 
-#: includes/Notifications/NotificationMessageService.php:491
+#: includes/Notifications/NotificationMessageService.php:494
 msgid "Your weekly digest is ready."
 msgstr ""
 
 #. translators: %s: actor display name.
-#: includes/Notifications/NotificationMessageService.php:496
+#: includes/Notifications/NotificationMessageService.php:499
 #, php-format
 msgid "%s commented on your media."
 msgstr ""
 
 #. translators: %s: actor display name.
-#: includes/Notifications/NotificationMessageService.php:503
+#: includes/Notifications/NotificationMessageService.php:506
 #, php-format
 msgid "%s favourited your media."
 msgstr ""
 
-#: includes/Notifications/NotificationMessageService.php:508
+#: includes/Notifications/NotificationMessageService.php:511
 msgid "Test notification."
 msgstr ""
 
 #. translators: %s: notification type slug — shown only when WP_DEBUG is on.
-#: includes/Notifications/NotificationMessageService.php:542
+#: includes/Notifications/NotificationMessageService.php:545
 #, php-format
 msgid "Notification (%s)"
 msgstr ""
 
-#: includes/Notifications/NotificationMessageService.php:546
+#: includes/Notifications/NotificationMessageService.php:549
 msgid "You have a new notification."
 msgstr ""
 
 #. translators: 1: actor display name, 2: number of other actors.
-#: includes/Notifications/NotificationMessageService.php:566
+#: includes/Notifications/NotificationMessageService.php:569
 #, php-format
 msgid "%1$s and %2$d other started following you."
 msgid_plural "%1$s and %2$d others started following you."
@@ -18691,7 +18719,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: actor display name, 2: number of other actors.
-#: includes/Notifications/NotificationMessageService.php:574
+#: includes/Notifications/NotificationMessageService.php:577
 #, php-format
 msgid "%1$s and %2$d other reacted to your post."
 msgid_plural "%1$s and %2$d others reacted to your post."
@@ -18699,7 +18727,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: actor display name, 2: number of other actors.
-#: includes/Notifications/NotificationMessageService.php:582
+#: includes/Notifications/NotificationMessageService.php:585
 #, php-format
 msgid "%1$s and %2$d other reacted to your comment."
 msgid_plural "%1$s and %2$d others reacted to your comment."
@@ -18707,7 +18735,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: actor display name, 2: number of other actors.
-#: includes/Notifications/NotificationMessageService.php:590
+#: includes/Notifications/NotificationMessageService.php:593
 #, php-format
 msgid "%1$s and %2$d other commented on your post."
 msgid_plural "%1$s and %2$d others commented on your post."
@@ -18715,7 +18743,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: actor display name, 2: number of other actors.
-#: includes/Notifications/NotificationMessageService.php:598
+#: includes/Notifications/NotificationMessageService.php:601
 #, php-format
 msgid "%1$s and %2$d other shared your post."
 msgid_plural "%1$s and %2$d others shared your post."
@@ -18723,7 +18751,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: actor display name, 2: number of other actors, 3: space name.
-#: includes/Notifications/NotificationMessageService.php:606
+#: includes/Notifications/NotificationMessageService.php:609
 #, php-format
 msgid "%1$s and %2$d other joined %3$s."
 msgid_plural "%1$s and %2$d others joined %3$s."
@@ -18731,7 +18759,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: actor display name, 2: number of other actors, 3: space name.
-#: includes/Notifications/NotificationMessageService.php:619
+#: includes/Notifications/NotificationMessageService.php:622
 #, php-format
 msgid "%1$s and %2$d other posted in %3$s."
 msgid_plural "%1$s and %2$d others posted in %3$s."
@@ -18739,7 +18767,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: actor display name, 2: number of other actors.
-#: includes/Notifications/NotificationMessageService.php:628
+#: includes/Notifications/NotificationMessageService.php:631
 #, php-format
 msgid "%1$s and %2$d other sent you a message."
 msgid_plural "%1$s and %2$d others sent you a message."
@@ -18747,7 +18775,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: actor display name, 2: number of other actors.
-#: includes/Notifications/NotificationMessageService.php:636
+#: includes/Notifications/NotificationMessageService.php:639
 #, php-format
 msgid "%1$s and %2$d other commented on your media."
 msgid_plural "%1$s and %2$d others commented on your media."
@@ -18755,105 +18783,135 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: actor display name, 2: number of other actors.
-#: includes/Notifications/NotificationMessageService.php:644
+#: includes/Notifications/NotificationMessageService.php:647
 #, php-format
 msgid "%1$s and %2$d other favourited your media."
 msgid_plural "%1$s and %2$d others favourited your media."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/Notifications/NotificationMessageService.php:679
+#: includes/Notifications/NotificationMessageService.php:682
 #: includes/Notifications/NotificationPrefCatalogue.php:118
 msgid "Follow request"
 msgstr ""
 
-#: includes/Notifications/NotificationMessageService.php:694
-#: includes/Notifications/NotificationMessageService.php:699
+#: includes/Notifications/NotificationMessageService.php:697
+#: includes/Notifications/NotificationMessageService.php:702
 #: includes/Reactions/ReactionService.php:397
 msgid "Reaction"
 msgstr ""
 
-#: includes/Notifications/NotificationMessageService.php:704
+#: includes/Notifications/NotificationMessageService.php:707
 #: includes/Privacy/PrivacyTools.php:1331
 #: templates/parts/post-actions.php:271
 msgid "Comment"
 msgstr ""
 
-#: includes/Notifications/NotificationMessageService.php:744
+#: includes/Notifications/NotificationMessageService.php:747
 msgid "Space ownership"
 msgstr ""
 
-#: includes/Notifications/NotificationMessageService.php:759
+#: includes/Notifications/NotificationMessageService.php:752
+msgid "Sub-space now top-level"
+msgstr ""
+
+#: includes/Notifications/NotificationMessageService.php:767
 msgid "New post in space"
 msgstr ""
 
-#: includes/Notifications/NotificationMessageService.php:764
+#: includes/Notifications/NotificationMessageService.php:772
 msgid "Role updated"
 msgstr ""
 
-#: includes/Notifications/NotificationMessageService.php:769
+#: includes/Notifications/NotificationMessageService.php:777
 #: includes/Notifications/NotificationPrefCatalogue.php:205
 msgid "Space invites"
 msgstr ""
 
-#: includes/Notifications/NotificationMessageService.php:779
+#: includes/Notifications/NotificationMessageService.php:787
 msgid "Group chat"
 msgstr ""
 
-#: includes/Notifications/NotificationMessageService.php:784
+#: includes/Notifications/NotificationMessageService.php:792
 msgid "Scheduled post"
 msgstr ""
 
-#: includes/Notifications/NotificationMessageService.php:789
+#: includes/Notifications/NotificationMessageService.php:797
 msgid "Warning"
 msgstr ""
 
-#: includes/Notifications/NotificationMessageService.php:804
+#: includes/Notifications/NotificationMessageService.php:812
 msgid "Strike"
 msgstr ""
 
-#: includes/Notifications/NotificationMessageService.php:809
+#: includes/Notifications/NotificationMessageService.php:817
 msgid "Suspension"
 msgstr ""
 
-#: includes/Notifications/NotificationMessageService.php:814
+#: includes/Notifications/NotificationMessageService.php:822
 msgid "Reinstated"
 msgstr ""
 
-#: includes/Notifications/NotificationMessageService.php:824
-#: includes/Notifications/NotificationPrefCatalogue.php:368
+#: includes/Notifications/NotificationMessageService.php:832
+#: includes/Notifications/NotificationPrefCatalogue.php:376
 msgid "Appeal received"
 msgstr ""
 
-#: includes/Notifications/NotificationMessageService.php:859
+#: includes/Notifications/NotificationMessageService.php:867
 msgid "Media unlinked"
 msgstr ""
 
-#: includes/Notifications/NotificationMessageService.php:869
+#: includes/Notifications/NotificationMessageService.php:877
 msgid "Finish onboarding"
 msgstr ""
 
-#: includes/Notifications/NotificationMessageService.php:889
+#: includes/Notifications/NotificationMessageService.php:897
 msgid "Media favourite"
 msgstr ""
 
-#: includes/Notifications/NotificationMessageService.php:894
+#: includes/Notifications/NotificationMessageService.php:902
 msgid "Test"
 msgstr ""
 
-#: includes/Notifications/NotificationMessageService.php:917
+#: includes/Notifications/NotificationMessageService.php:925
 #: templates/parts/notification-row.php:67
 msgid "Notification"
 msgstr ""
 
-#: includes/Notifications/NotificationMessageService.php:1205
-#: includes/Notifications/NotificationMessageService.php:1209
-#: includes/Notifications/NotificationMessageService.php:1212
+#: includes/Notifications/NotificationMessageService.php:1214
+#: includes/Notifications/NotificationMessageService.php:1218
+#: includes/Notifications/NotificationMessageService.php:1221
 #: includes/Profile/GamificationKudos.php:318
 #: templates/blocks/community-activity.php:87
 #: templates/parts/dm-thread-messages.php:193
 msgid "Someone"
 msgstr ""
+
+#. translators: %s: space name.
+#: includes/Notifications/NotificationMessageService.php:1239
+#, php-format
+msgid "The space your sub-space was in has been deleted, so %s is now a top-level space."
+msgstr ""
+
+#: includes/Notifications/NotificationMessageService.php:1243
+msgid "It was archived because you're at your limit; restore it once you're under it."
+msgstr ""
+
+#. translators: 1: space name, 2: number of other sub-spaces.
+#: includes/Notifications/NotificationMessageService.php:1249
+#, php-format
+msgid "The space your sub-spaces were in has been deleted, so %1$s and %2$s other sub-space are now top-level spaces."
+msgid_plural "The space your sub-spaces were in has been deleted, so %1$s and %2$s other sub-spaces are now top-level spaces."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: number of sub-spaces archived.
+#: includes/Notifications/NotificationMessageService.php:1261
+#, php-format
+msgid "%s of them was archived because you're at your limit; restore it once you're under it."
+msgid_plural "%s of them were archived because you're at your limit; restore them once you're under it."
+msgstr[0] ""
+msgstr[1] ""
 
 #: includes/Notifications/NotificationPrefCatalogue.php:111
 msgid "Someone started following you."
@@ -18950,194 +19008,198 @@ msgid "You became the owner of a space."
 msgstr ""
 
 #: includes/Notifications/NotificationPrefCatalogue.php:238
-msgid "Your request to join a space was declined."
-msgstr ""
-
-#: includes/Notifications/NotificationPrefCatalogue.php:245
-msgid "New posts in your spaces"
+msgid "The space your sub-space was in was deleted, so your sub-space is now a top-level space."
 msgstr ""
 
 #: includes/Notifications/NotificationPrefCatalogue.php:246
+msgid "Your request to join a space was declined."
+msgstr ""
+
+#: includes/Notifications/NotificationPrefCatalogue.php:253
+msgid "New posts in your spaces"
+msgstr ""
+
+#: includes/Notifications/NotificationPrefCatalogue.php:254
 msgid "Someone posted in a space you belong to."
 msgstr ""
 
-#: includes/Notifications/NotificationPrefCatalogue.php:257
+#: includes/Notifications/NotificationPrefCatalogue.php:265
 msgid "Your media removed from a space"
 msgstr ""
 
-#: includes/Notifications/NotificationPrefCatalogue.php:258
+#: includes/Notifications/NotificationPrefCatalogue.php:266
 msgid "A space owner or moderator removed media you shared from the space. You keep your own copy."
 msgstr ""
 
-#: includes/Notifications/NotificationPrefCatalogue.php:268
+#: includes/Notifications/NotificationPrefCatalogue.php:276
 msgid "An admin or space moderator posted an announcement."
 msgstr ""
 
-#: includes/Notifications/NotificationPrefCatalogue.php:275
+#: includes/Notifications/NotificationPrefCatalogue.php:283
 msgid "Space role changes"
 msgstr ""
 
-#: includes/Notifications/NotificationPrefCatalogue.php:276
+#: includes/Notifications/NotificationPrefCatalogue.php:284
 msgid "Your role in a space changed."
 msgstr ""
 
-#: includes/Notifications/NotificationPrefCatalogue.php:283
+#: includes/Notifications/NotificationPrefCatalogue.php:291
 msgid "Bulk space invites"
 msgstr ""
 
-#: includes/Notifications/NotificationPrefCatalogue.php:284
+#: includes/Notifications/NotificationPrefCatalogue.php:292
 msgid "You were invited to several spaces at once."
 msgstr ""
 
-#: includes/Notifications/NotificationPrefCatalogue.php:294
+#: includes/Notifications/NotificationPrefCatalogue.php:302
 msgid "Someone sent you a direct message."
 msgstr ""
 
-#: includes/Notifications/NotificationPrefCatalogue.php:301
+#: includes/Notifications/NotificationPrefCatalogue.php:309
 msgid "Added to a group chat"
 msgstr ""
 
-#: includes/Notifications/NotificationPrefCatalogue.php:302
+#: includes/Notifications/NotificationPrefCatalogue.php:310
 msgid "Someone added you to a group chat."
 msgstr ""
 
-#: includes/Notifications/NotificationPrefCatalogue.php:311
+#: includes/Notifications/NotificationPrefCatalogue.php:319
 msgid "Your scheduled post was cancelled by an admin or could not be published."
 msgstr ""
 
-#: includes/Notifications/NotificationPrefCatalogue.php:320
+#: includes/Notifications/NotificationPrefCatalogue.php:328
 msgid "Moderator warnings"
 msgstr ""
 
-#: includes/Notifications/NotificationPrefCatalogue.php:328
+#: includes/Notifications/NotificationPrefCatalogue.php:336
 msgid "Strike warnings"
 msgstr ""
 
-#: includes/Notifications/NotificationPrefCatalogue.php:329
+#: includes/Notifications/NotificationPrefCatalogue.php:337
 msgid "You are close to receiving an account strike."
 msgstr ""
 
-#: includes/Notifications/NotificationPrefCatalogue.php:337
+#: includes/Notifications/NotificationPrefCatalogue.php:345
 msgid "Your account received a community-guideline strike."
 msgstr ""
 
-#: includes/Notifications/NotificationPrefCatalogue.php:344
+#: includes/Notifications/NotificationPrefCatalogue.php:352
 msgid "Account suspended"
 msgstr ""
 
-#: includes/Notifications/NotificationPrefCatalogue.php:352
+#: includes/Notifications/NotificationPrefCatalogue.php:360
 msgid "Account reinstated"
 msgstr ""
 
-#: includes/Notifications/NotificationPrefCatalogue.php:353
+#: includes/Notifications/NotificationPrefCatalogue.php:361
 msgid "Your suspended account has been reinstated."
 msgstr ""
 
-#: includes/Notifications/NotificationPrefCatalogue.php:360
+#: includes/Notifications/NotificationPrefCatalogue.php:368
 msgid "Account under review"
 msgstr ""
 
-#: includes/Notifications/NotificationPrefCatalogue.php:361
+#: includes/Notifications/NotificationPrefCatalogue.php:369
 msgid "Your account is under review; some actions may be limited."
 msgstr ""
 
-#: includes/Notifications/NotificationPrefCatalogue.php:369
+#: includes/Notifications/NotificationPrefCatalogue.php:377
 msgid "A member appealed a moderation action and it is awaiting review."
 msgstr ""
 
-#: includes/Notifications/NotificationPrefCatalogue.php:380
+#: includes/Notifications/NotificationPrefCatalogue.php:388
 msgid "Your appeal was reviewed and resolved."
 msgstr ""
 
-#: includes/Notifications/NotificationPrefCatalogue.php:387
+#: includes/Notifications/NotificationPrefCatalogue.php:395
 msgid "Reports you submitted"
 msgstr ""
 
-#: includes/Notifications/NotificationPrefCatalogue.php:388
+#: includes/Notifications/NotificationPrefCatalogue.php:396
 msgid "A report you submitted has been reviewed."
 msgstr ""
 
-#: includes/Notifications/NotificationPrefCatalogue.php:395
+#: includes/Notifications/NotificationPrefCatalogue.php:403
 msgid "New reports to review"
 msgstr ""
 
-#: includes/Notifications/NotificationPrefCatalogue.php:396
+#: includes/Notifications/NotificationPrefCatalogue.php:404
 msgid "New content was reported and is awaiting moderator review."
 msgstr ""
 
-#: includes/Notifications/NotificationPrefCatalogue.php:407
+#: includes/Notifications/NotificationPrefCatalogue.php:415
 msgid "Escalated reports"
 msgstr ""
 
-#: includes/Notifications/NotificationPrefCatalogue.php:408
+#: includes/Notifications/NotificationPrefCatalogue.php:416
 msgid "A moderator escalated a report for senior review."
 msgstr ""
 
-#: includes/Notifications/NotificationPrefCatalogue.php:426
+#: includes/Notifications/NotificationPrefCatalogue.php:434
 msgid "A post you submitted was not approved by the moderators."
 msgstr ""
 
-#: includes/Notifications/NotificationPrefCatalogue.php:443
+#: includes/Notifications/NotificationPrefCatalogue.php:451
 msgid "Onboarding nudges"
 msgstr ""
 
-#: includes/Notifications/NotificationPrefCatalogue.php:444
+#: includes/Notifications/NotificationPrefCatalogue.php:452
 msgid "Helpful reminders to finish setting up your profile."
 msgstr ""
 
-#: includes/Notifications/NotificationPrefCatalogue.php:452
+#: includes/Notifications/NotificationPrefCatalogue.php:460
 msgid "A single daily roundup of activity for you."
 msgstr ""
 
-#: includes/Notifications/NotificationPrefCatalogue.php:465
+#: includes/Notifications/NotificationPrefCatalogue.php:473
 msgid "A single weekly roundup of activity for you."
 msgstr ""
 
-#: includes/Notifications/NotificationPrefCatalogue.php:497
+#: includes/Notifications/NotificationPrefCatalogue.php:505
 msgid "Email digests"
 msgstr ""
 
-#: includes/Notifications/NotificationPrefCatalogue.php:498
+#: includes/Notifications/NotificationPrefCatalogue.php:506
 msgid "Email roundups of your unread notifications. Turn Off to stop all digest emails."
 msgstr ""
 
-#: includes/Notifications/NotificationPrefCatalogue.php:509
+#: includes/Notifications/NotificationPrefCatalogue.php:517
 msgid "Comments on your media"
 msgstr ""
 
-#: includes/Notifications/NotificationPrefCatalogue.php:510
+#: includes/Notifications/NotificationPrefCatalogue.php:518
 msgid "Someone commented on a photo or video you posted."
 msgstr ""
 
-#: includes/Notifications/NotificationPrefCatalogue.php:517
+#: includes/Notifications/NotificationPrefCatalogue.php:525
 msgid "Media favourited"
 msgstr ""
 
-#: includes/Notifications/NotificationPrefCatalogue.php:518
+#: includes/Notifications/NotificationPrefCatalogue.php:526
 msgid "Someone favourited media you posted."
 msgstr ""
 
-#: includes/Notifications/NotificationPrefCatalogue.php:649
+#: includes/Notifications/NotificationPrefCatalogue.php:657
 msgid "Follows and connections"
 msgstr ""
 
-#: includes/Notifications/NotificationPrefCatalogue.php:651
+#: includes/Notifications/NotificationPrefCatalogue.php:659
 msgid "Feed activity"
 msgstr ""
 
-#: includes/Notifications/NotificationPrefCatalogue.php:659
+#: includes/Notifications/NotificationPrefCatalogue.php:667
 msgid "Growth and digests"
 msgstr ""
 
-#: includes/Notifications/NotificationService.php:883
+#: includes/Notifications/NotificationService.php:884
 msgid "You cannot mark this notification as read."
 msgstr ""
 
-#: includes/Notifications/NotificationService.php:1042
+#: includes/Notifications/NotificationService.php:1043
 msgid "You cannot mark this notification as unread."
 msgstr ""
 
-#: includes/Notifications/NotificationService.php:1085
+#: includes/Notifications/NotificationService.php:1086
 msgid "You cannot delete this notification."
 msgstr ""
 
@@ -21052,12 +21114,12 @@ msgid "Only space owners and moderators can view pending requests."
 msgstr ""
 
 #: includes/Spaces/SpaceController.php:521
-#: includes/Spaces/SpaceMemberService.php:583
+#: includes/Spaces/SpaceMemberService.php:603
 msgid "Only the space owner or a moderator can approve join requests."
 msgstr ""
 
 #: includes/Spaces/SpaceController.php:535
-#: includes/Spaces/SpaceMemberService.php:623
+#: includes/Spaces/SpaceMemberService.php:643
 msgid "Only the space owner or a moderator can decline join requests."
 msgstr ""
 
@@ -21143,7 +21205,7 @@ msgstr ""
 
 #: includes/Spaces/SpaceController.php:1632
 #: includes/Spaces/SpaceService.php:441
-#: includes/Spaces/SpaceService.php:3637
+#: includes/Spaces/SpaceService.php:3678
 msgid "The selected parent space does not exist."
 msgstr ""
 
@@ -21197,7 +21259,7 @@ msgid "Media is not enabled for this space."
 msgstr ""
 
 #: includes/Spaces/SpaceController.php:2596
-#: includes/Spaces/SpaceMemberService.php:1119
+#: includes/Spaces/SpaceMemberService.php:1139
 msgid "Only the space owner can change member roles."
 msgstr ""
 
@@ -21231,7 +21293,7 @@ msgstr ""
 
 #: includes/Spaces/SpaceController.php:3158
 #: includes/Spaces/SpaceController.php:3238
-#: includes/Spaces/SpaceMemberService.php:427
+#: includes/Spaces/SpaceMemberService.php:447
 msgid "Only the space owner or a moderator can invite members."
 msgstr ""
 
@@ -21245,8 +21307,8 @@ msgstr ""
 
 #: includes/Spaces/SpaceController.php:3247
 #: includes/Spaces/SpaceMemberService.php:131
-#: includes/Spaces/SpaceMemberService.php:265
-#: includes/Spaces/SpaceMemberService.php:419
+#: includes/Spaces/SpaceMemberService.php:285
+#: includes/Spaces/SpaceMemberService.php:439
 msgid "This space is archived and is not accepting new members."
 msgstr ""
 
@@ -21362,96 +21424,96 @@ msgid "This invite link is no longer valid. Ask the space for a new one."
 msgstr ""
 
 #: includes/Spaces/SpaceMemberService.php:122
-#: includes/Spaces/SpaceMemberService.php:256
-#: includes/Spaces/SpaceMemberService.php:409
-#: includes/Spaces/SpaceMemberService.php:575
+#: includes/Spaces/SpaceMemberService.php:276
+#: includes/Spaces/SpaceMemberService.php:429
+#: includes/Spaces/SpaceMemberService.php:595
 msgid "This space no longer exists."
 msgstr ""
 
 #: includes/Spaces/SpaceMemberService.php:165
-#: includes/Spaces/SpaceMemberService.php:174
-#: includes/Spaces/SpaceMemberService.php:297
-#: includes/Spaces/SpaceMemberService.php:306
+#: includes/Spaces/SpaceMemberService.php:172
+#: includes/Spaces/SpaceMemberService.php:317
+#: includes/Spaces/SpaceMemberService.php:326
 msgid "You are banned from this space."
 msgstr ""
 
-#: includes/Spaces/SpaceMemberService.php:391
-#: includes/Spaces/SpaceMemberService.php:3250
+#: includes/Spaces/SpaceMemberService.php:411
+#: includes/Spaces/SpaceMemberService.php:3270
 msgid "You cannot join this space."
 msgstr ""
 
-#: includes/Spaces/SpaceMemberService.php:447
+#: includes/Spaces/SpaceMemberService.php:467
 msgid "Already a member of this space, so no invitation was sent."
 msgstr ""
 
-#: includes/Spaces/SpaceMemberService.php:455
+#: includes/Spaces/SpaceMemberService.php:475
 msgid "Already invited to this space, so no new invitation was sent."
 msgstr ""
 
-#: includes/Spaces/SpaceMemberService.php:591
-#: includes/Spaces/SpaceMemberService.php:632
+#: includes/Spaces/SpaceMemberService.php:611
+#: includes/Spaces/SpaceMemberService.php:652
 msgid "No pending join request found for this member."
 msgstr ""
 
-#: includes/Spaces/SpaceMemberService.php:683
+#: includes/Spaces/SpaceMemberService.php:703
 msgid "The space owner cannot leave. Delete the space or transfer ownership first."
 msgstr ""
 
-#: includes/Spaces/SpaceMemberService.php:744
+#: includes/Spaces/SpaceMemberService.php:764
 msgid "Your membership just changed. Reload the page and try again."
 msgstr ""
 
-#: includes/Spaces/SpaceMemberService.php:803
+#: includes/Spaces/SpaceMemberService.php:823
 msgid "Invalid notification preference."
 msgstr ""
 
-#: includes/Spaces/SpaceMemberService.php:810
+#: includes/Spaces/SpaceMemberService.php:830
 msgid "You must be a member of the space to change notification preferences."
 msgstr ""
 
-#: includes/Spaces/SpaceMemberService.php:878
-#: includes/Spaces/SpaceMemberService.php:901
+#: includes/Spaces/SpaceMemberService.php:898
+#: includes/Spaces/SpaceMemberService.php:921
 msgid "There is no pending request to cancel."
 msgstr ""
 
-#: includes/Spaces/SpaceMemberService.php:1115
+#: includes/Spaces/SpaceMemberService.php:1135
 msgid "Invalid role."
 msgstr ""
 
-#: includes/Spaces/SpaceMemberService.php:1124
+#: includes/Spaces/SpaceMemberService.php:1144
 msgid "That person is not a member of this space."
 msgstr ""
 
-#: includes/Spaces/SpaceMemberService.php:1150
+#: includes/Spaces/SpaceMemberService.php:1170
 msgid "Ownership is transferred, not assigned as a role. Use the transfer-ownership action."
 msgstr ""
 
-#: includes/Spaces/SpaceMemberService.php:1157
+#: includes/Spaces/SpaceMemberService.php:1177
 msgid "The space owner's role cannot be changed here. Transfer ownership first."
 msgstr ""
 
-#: includes/Spaces/SpaceMemberService.php:2505
+#: includes/Spaces/SpaceMemberService.php:2525
 msgid "Invalid space or user ID."
 msgstr ""
 
-#: includes/Spaces/SpaceMemberService.php:2509
+#: includes/Spaces/SpaceMemberService.php:2529
 #: includes/Spaces/SpaceService.php:1108
 msgid "That member does not exist."
 msgstr ""
 
-#: includes/Spaces/SpaceMemberService.php:2514
+#: includes/Spaces/SpaceMemberService.php:2534
 msgid "You do not have permission to ban members from this space."
 msgstr ""
 
-#: includes/Spaces/SpaceMemberService.php:2543
+#: includes/Spaces/SpaceMemberService.php:2563
 msgid "The space owner cannot be banned from their own space."
 msgstr ""
 
-#: includes/Spaces/SpaceMemberService.php:2548
+#: includes/Spaces/SpaceMemberService.php:2568
 msgid "You cannot ban yourself from a space. Leave it instead."
 msgstr ""
 
-#: includes/Spaces/SpaceMemberService.php:2702
+#: includes/Spaces/SpaceMemberService.php:2722
 msgid "You do not have permission to unban members from this space."
 msgstr ""
 
@@ -21501,7 +21563,7 @@ msgid "This slug is already taken."
 msgstr ""
 
 #: includes/Spaces/SpaceService.php:413
-#: includes/Spaces/SpaceService.php:3622
+#: includes/Spaces/SpaceService.php:3663
 msgid "Sub-spaces are disabled on this community."
 msgstr ""
 
@@ -21510,7 +21572,7 @@ msgid "This space is archived. Restore it before adding a sub-space."
 msgstr ""
 
 #: includes/Spaces/SpaceService.php:458
-#: includes/Spaces/SpaceService.php:3642
+#: includes/Spaces/SpaceService.php:3683
 msgid "Spaces may only be nested two levels deep."
 msgstr ""
 
@@ -21551,27 +21613,27 @@ msgid "Deleting this space would turn your sub-spaces into top-level spaces, mor
 msgstr ""
 
 #. translators: %d: maximum number of spaces a member can create.
-#: includes/Spaces/SpaceService.php:3578
+#: includes/Spaces/SpaceService.php:3619
 #, php-format
 msgid "You can create %d space, and you have reached that limit."
 msgid_plural "You can create %d spaces, and you have reached that limit."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/Spaces/SpaceService.php:3626
+#: includes/Spaces/SpaceService.php:3667
 msgid "A space cannot be its own parent."
 msgstr ""
 
-#: includes/Spaces/SpaceService.php:3648
+#: includes/Spaces/SpaceService.php:3689
 msgid "Move or remove this space's sub-spaces before nesting it under another space."
 msgstr ""
 
-#: includes/Spaces/SpaceService.php:3652
+#: includes/Spaces/SpaceService.php:3693
 msgid "You can only move a space under one you manage."
 msgstr ""
 
 #. translators: %d: maximum number of sub-spaces allowed per parent.
-#: includes/Spaces/SpaceService.php:3661
+#: includes/Spaces/SpaceService.php:3702
 #, php-format
 msgid "This space already has the maximum of %d sub-spaces."
 msgstr ""
