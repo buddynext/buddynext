@@ -21,10 +21,11 @@ Each of these pages gets its own canonical link. With Rank Math active, profiles
 
 ## Pages kept out of search engines
 
-Search engine indexing belongs to WordPress and your SEO plugin. BuddyNext adds **noindex** only for a choice someone made, and tells your SEO plugin, so the page has one robots tag:
+Search engine indexing belongs to WordPress and your SEO plugin. BuddyNext adds **noindex** only for a choice someone made, and for community search results, and tells your SEO plugin, so the page has one robots tag:
 
 - pages your **Allow search engines to index** setting excludes (see [Privacy and Data](../accounts-access/08-privacy-and-data.md))
 - a member's profile when the member has opted out of search engines
+- community search results, on every setting, the same way WordPress keeps its own search results out of search engines
 
 Pages a logged-out visitor cannot open need no robots tag, because a search engine never sees them:
 

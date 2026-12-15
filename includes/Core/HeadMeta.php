@@ -238,8 +238,9 @@ final class HeadMeta {
 	 * Keep this page out of search engines, in the one robots tag the page prints.
 	 *
 	 * Indexing belongs to WordPress and the site's SEO plugin. BuddyNext calls this only for a choice a
-	 * person made: the owner's "Allow search engines to index" setting and a member's own opt-out. Pages
-	 * a crawler cannot reach (a login redirect, a 404) need no robots rule and never get one.
+	 * person made (the owner's "Allow search engines to index" setting and a member's own opt-out) and
+	 * for community search results, which WordPress core also keeps out of search engines for its own
+	 * search. Pages a crawler cannot reach (a login redirect, a 404) need no robots rule and never get one.
 	 *
 	 * Core's wp_robots filter covers a site with no SEO plugin; Yoast and Rank Math print their own
 	 * robots tag from their own filters, so they are handed the same decision, and Rank Math rebuilds

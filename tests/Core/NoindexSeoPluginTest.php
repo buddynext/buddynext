@@ -110,6 +110,38 @@ class NoindexSeoPluginTest extends \WP_UnitTestCase {
 	}
 
 	/**
+	 * Community search results stay out of search engines on every indexing setting,
+	 * as WordPress core keeps its own search results out (wp_robots_noindex_search).
+	 *
+	 * @dataProvider indexing_values
+	 *
+	 * @param string $indexing The "Allow search engines to index" value.
+	 * @return void
+	 */
+	public function test_community_search_is_noindex_on_every_setting( string $indexing ): void {
+		update_option( 'buddynext_google_indexing', $indexing );
+		$this->go_to( add_query_arg( 'q', 'hello', PageRouter::activity_url() . 'search/' ) );
+		ob_start();
+		( new PageRouter() )->dispatch_hub_template();
+		ob_end_clean();
+
+		$this->assert_seo_plugins_noindex();
+	}
+
+	/**
+	 * Every value of the indexing setting.
+	 *
+	 * @return array<string, array{0:string}>
+	 */
+	public static function indexing_values(): array {
+		return array(
+			'everything'        => array( 'all' ),
+			'public posts only' => array( 'public_posts' ),
+			'nothing'           => array( 'none' ),
+		);
+	}
+
+	/**
 	 * An indexable profile leaves the SEO plugins' robots alone.
 	 *
 	 * @return void

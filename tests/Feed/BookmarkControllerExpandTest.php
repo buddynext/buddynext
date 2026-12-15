@@ -185,4 +185,35 @@ class BookmarkControllerExpandTest extends \WP_UnitTestCase {
 		$this->assertTrue( (bool) $data['has_more'] );
 		$this->assertSame( 5, (int) $data['total'] );
 	}
+
+	public function test_total_counts_only_visible_saves_on_every_page(): void {
+		$posts = new PostService();
+		$bm    = new BookmarkService();
+
+		$ids = array();
+		for ( $i = 0; $i < 6; $i++ ) {
+			$ids[] = $posts->create(
+				$this->bob,
+				array(
+					'type'    => 'text',
+					'content' => "Saved {$i}",
+					'privacy' => 'public',
+				)
+			);
+			$bm->bookmark( $this->alice, end( $ids ) );
+		}
+		// Two saved posts on different pages become private to their author.
+		$posts->update( $ids[1], $this->bob, array( 'privacy' => 'private' ) );
+		$posts->update( $ids[4], $this->bob, array( 'privacy' => 'private' ) );
+
+		wp_set_current_user( $this->alice );
+		foreach ( array( 1, 2, 3 ) as $page ) {
+			$request = new WP_REST_Request( 'GET', '/buddynext/v1/me/bookmarks' );
+			$request->set_param( 'expand', 'posts' );
+			$request->set_param( 'per_page', 2 );
+			$request->set_param( 'page', $page );
+			$data = self::$server->dispatch( $request )->get_data();
+			$this->assertSame( 4, (int) $data['total'], "page {$page}: total is what the member can see" );
+		}
+	}
 }

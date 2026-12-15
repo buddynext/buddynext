@@ -129,7 +129,10 @@ final class SurfaceMeta {
 		}
 
 		if ( 'search' === $action ) {
-			// A search results page is not a shareable entity: one canonical for every query.
+			// A search results page is not a shareable entity: one canonical for every query,
+			// and kept out of search engines on every setting, as WordPress core does for its own
+			// search results (wp_robots_noindex_search): each query is a thin page and a crawl trap.
+			HeadMeta::force_noindex();
 			return array(
 				'url'   => PageRouter::activity_url() . 'search/',
 				'title' => __( 'Search', 'buddynext' ),
