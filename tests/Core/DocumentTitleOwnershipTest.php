@@ -163,7 +163,7 @@ class DocumentTitleOwnershipTest extends \WP_UnitTestCase {
 			$head,
 			'the shared card must still say the community name - an inbox must not leak its contents into a preview'
 		);
-		$this->assertStringContainsString( 'noindex', $head, 'an inbox surface stays noindex' );
+		$this->assertStringNotContainsString( 'noindex', $head, 'an inbox answers a guest with a login redirect, so it needs no robots rule' );
 	}
 
 	/**

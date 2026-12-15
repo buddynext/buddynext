@@ -296,9 +296,10 @@ class HeadMetaTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * noindex is emitted for restricted surfaces.
+	 * A descriptor adds no robots rule, even with the old `noindex` key: indexing belongs to WordPress
+	 * and the SEO plugin, and a page a guest cannot open is a login redirect or a 404.
 	 */
-	public function test_noindex_is_emitted_when_requested(): void {
+	public function test_a_descriptor_adds_no_robots_rule(): void {
 		$out = $this->render(
 			array(
 				'url'     => 'https://example.test/spaces/secret/',
@@ -307,9 +308,7 @@ class HeadMetaTest extends WP_UnitTestCase {
 			)
 		);
 
-		// One robots tag: core's wp_robots, which HeadMeta::force_noindex() feeds.
-		$this->assertSame( 1, preg_match_all( '/<meta name=[\'"]robots[\'"]/', $out ) );
-		$this->assertMatchesRegularExpression( '/<meta name=[\'"]robots[\'"] content=[\'"][^\'"]*noindex, nofollow/', $out );
+		$this->assertStringNotContainsString( 'noindex', $out );
 	}
 
 	/**

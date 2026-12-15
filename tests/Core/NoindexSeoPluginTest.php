@@ -125,15 +125,35 @@ class NoindexSeoPluginTest extends \WP_UnitTestCase {
 	}
 
 	/**
-	 * A restricted surface (descriptor noindex) prints one robots tag, and the SEO plugins say noindex too.
+	 * Assert BuddyNext handed WordPress and both SEO plugins no robots rule.
+	 *
+	 * @param string $context What was rendered, for the failure message.
+	 * @return void
+	 */
+	private function assert_no_buddynext_robots_rule( string $context ): void {
+		$rank_math = (array) apply_filters(
+			'rank_math/frontend/robots',
+			array(
+				'index'  => 'index',
+				'follow' => 'follow',
+			)
+		);
+		$this->assertSame( 'index', $rank_math['index'], "Rank Math was told noindex: $context" );
+		$this->assertSame( 'index, follow', apply_filters( 'wpseo_robots', 'index, follow' ), "Yoast was told noindex: $context" );
+		$this->assertArrayNotHasKey( 'noindex', (array) apply_filters( 'wp_robots', array() ), "Core was told noindex: $context" );
+	}
+
+	/**
+	 * A surface descriptor never adds a robots rule, even one that still carries the old `noindex` key: a
+	 * page a guest cannot open is already a login redirect or a 404.
 	 *
 	 * @return void
 	 */
-	public function test_a_restricted_surface_has_one_robots_tag_and_tells_the_seo_plugins(): void {
+	public function test_a_surface_descriptor_adds_no_robots_rule(): void {
 		HeadMeta::emit(
 			array(
-				'url'     => 'https://example.test/spaces/secret/',
-				'title'   => 'Secret',
+				'url'     => 'https://example.test/spaces/private/',
+				'title'   => 'Private',
 				'noindex' => true,
 			)
 		);
@@ -141,9 +161,74 @@ class NoindexSeoPluginTest extends \WP_UnitTestCase {
 		do_action( 'wp_head' );
 		$head = (string) ob_get_clean();
 
-		$this->assertSame( 1, preg_match_all( '/<meta name=[\'"]robots[\'"]/', $head ), $head );
-		$this->assertMatchesRegularExpression( '/<meta name=[\'"]robots[\'"] content=[\'"][^\'"]*noindex, nofollow/', $head );
-		$this->assert_seo_plugins_noindex();
+		$this->assertStringNotContainsString( 'noindex', $head, $head );
+		$this->assert_no_buddynext_robots_rule( 'a descriptor with noindex' );
+	}
+
+	/**
+	 * Regular WordPress pages never get a BuddyNext robots rule, under every value of the indexing setting
+	 * and with the private community on or off, including a regular page set as the front page.
+	 *
+	 * @dataProvider site_settings
+	 *
+	 * @param string $indexing The "Allow search engines to index" value.
+	 * @param bool   $private  Whether the community is private.
+	 * @return void
+	 */
+	public function test_regular_wordpress_pages_never_get_noindex( string $indexing, bool $private ): void {
+		update_option( 'buddynext_google_indexing', $indexing );
+		update_option( \BuddyNext\Core\PrivateCommunity::OPTION, $private );
+		$page = self::factory()->post->create(
+			array(
+				'post_type'  => 'page',
+				'post_title' => 'About us',
+			)
+		);
+		$post = self::factory()->post->create( array( 'post_title' => 'A blog post' ) );
+
+		foreach ( array( get_permalink( $page ), get_permalink( $post ) ) as $url ) {
+			$this->go_to( $url );
+			( new PageRouter() )->dispatch_hub_template();
+			$this->assert_no_buddynext_robots_rule( $url );
+		}
+
+		update_option( 'show_on_front', 'page' );
+		update_option( 'page_on_front', $page );
+		$this->go_to( home_url( '/' ) );
+		( new PageRouter() )->dispatch_hub_template();
+		$this->assert_no_buddynext_robots_rule( 'a regular front page' );
+	}
+
+	/**
+	 * @return array<string,array{0:string,1:bool}>
+	 */
+	public static function site_settings(): array {
+		$cases = array();
+		foreach ( array( 'all', 'public_posts', 'none', '' ) as $indexing ) {
+			foreach ( array( false, true ) as $private ) {
+				$cases[ "indexing '$indexing', private " . ( $private ? 'on' : 'off' ) ] = array( $indexing, $private );
+			}
+		}
+		return $cases;
+	}
+
+	/**
+	 * A signed-in member a section is closed to gets the "not available" page with no robots rule: a guest
+	 * is sent to log in first, so no crawler ever reaches it.
+	 *
+	 * @return void
+	 */
+	public function test_a_section_closed_to_the_member_adds_no_robots_rule(): void {
+		update_option( 'buddynext_google_indexing', 'all' );
+		update_option( 'buddynext_nav_overrides', array( 'spaces' => array( 'visibility' => 'admins' ) ) );
+		wp_set_current_user( $this->member );
+
+		$this->go_to( home_url( '/spaces/' ) );
+		ob_start();
+		( new PageRouter() )->dispatch_hub_template();
+		ob_end_clean();
+
+		$this->assert_no_buddynext_robots_rule( 'a closed section' );
 	}
 
 	/**

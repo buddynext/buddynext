@@ -86,6 +86,8 @@ Meeting settings for each space, with the choice of meeting style and who schedu
 * Fix      - A photo post whose photos are all narrowed to Only me after posting is withdrawn for other members and guests instead of showing an empty card, and comes back when a photo is visible again.
 * Fix      - The first member to register after onboarding is switched on is always asked to finish the welcome wizard.
 * Fix      - Topics of a forum made private in Jetonomy no longer show in community search to people outside its Space.
+* Fix      - The saved posts count matches the posts a member can still see.
+* Fix      - BuddyNext no longer adds noindex to pages a search engine cannot open (login-only pages, not-found pages, a private space's join page, restricted posts) or to community search, so WordPress and your SEO plugin decide indexing; the Allow search engines to index setting and a member's own opt-out still apply.
 * Dev      - The release build runs the unit tests, flow audit, cert and journeys once.
 * Compat   - Aligned with BuddyNext Pro 1.3.3. Install both updates together.
 

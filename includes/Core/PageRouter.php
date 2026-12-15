@@ -1192,7 +1192,6 @@ class PageRouter {
 		) {
 			$bn_not_available = true;
 			nocache_headers();
-			HeadMeta::force_noindex( true );
 			$template = 'parts/not-available.php';
 		}
 
@@ -1517,7 +1516,7 @@ class PageRouter {
 
 		// Site-wide search-engine indexing policy (Settings → Privacy → "Allow
 		// search engines to index"). Only ever ADDS noindex so it composes with
-		// the per-profile/space privacy opt-outs below; it never forces a page to
+		// the per-profile privacy opt-out below; it never forces a page to
 		// be indexable. 'all' = public hubs indexable, 'public_posts' = only the
 		// feed/posts, 'none' = noindex every BuddyNext page. Private hubs
 		// (messages/notifications/auth/onboarding) are never indexable.
@@ -1903,9 +1902,8 @@ class PageRouter {
 		$wp_query->set_404();
 		status_header( 404 );
 		nocache_headers();
-		// One robots rule for every BuddyNext not-found page, with or without an SEO plugin; this also has Rank
-		// Math rebuild the hub page's title and canonical it chose at `wp`, before this route was found missing.
-		HeadMeta::force_noindex( true );
+		// Rank Math chose the hub page's title and canonical at `wp`, before this route was found missing.
+		HeadMeta::rebuild_seo_plugin_head();
 
 		// Set the state and hand back to core; do not load the template here.
 		//

@@ -7,9 +7,11 @@
  * adding a case below — never a second head emitter.
  *
  * Privacy is an input, not an afterthought. A secret or private space, and any
- * surface while the community is private, is marked noindex and describes
- * itself generically: a scraper must never be handed a description or image
- * that the same visitor could not load the page to see.
+ * surface while the community is private, describes itself generically: a
+ * scraper must never be handed a description or image that the same visitor
+ * could not load the page to see. Indexing is left to WordPress and the SEO
+ * plugin: a page a guest cannot open answers with a login redirect or a 404,
+ * which already keeps it out of search engines.
  *
  * @package BuddyNext\Core
  * @since   1.1.3
@@ -49,10 +51,9 @@ final class SurfaceMeta {
 			return;
 		}
 
-		// A private community is login-only: never feed indexes or scrapers a
-		// description or image from behind that gate.
+		// A private community is login-only: never feed scrapers a description
+		// or image from behind that gate.
 		if ( PrivateCommunity::is_enabled() ) {
-			$descriptor['noindex']     = true;
 			$descriptor['description'] = '';
 			// Drop any content imagery; HeadMeta supplies the site fallback.
 			$descriptor['image'] = '';
@@ -91,14 +92,13 @@ final class SurfaceMeta {
 			case 'feed':
 				return self::describe_feed();
 
-			// Personal, login-only surfaces: describable only as noindex stubs so
-			// a stray share or crawl cannot surface someone's inbox.
+			// Personal, login-only surfaces: describable only as generic stubs so
+			// a stray share cannot surface someone's inbox.
 			case 'messages':
 			case 'notifications':
 				return array(
-					'url'     => home_url( add_query_arg( array() ) ),
-					'title'   => self::community_name(),
-					'noindex' => true,
+					'url'   => home_url( add_query_arg( array() ) ),
+					'title' => self::community_name(),
 				);
 		}
 
@@ -129,11 +129,10 @@ final class SurfaceMeta {
 		}
 
 		if ( 'search' === $action ) {
-			// A search results page is per-visitor and not a shareable entity.
+			// A search results page is not a shareable entity: one canonical for every query.
 			return array(
-				'url'     => PageRouter::activity_url() . 'search/',
-				'title'   => __( 'Search', 'buddynext' ),
-				'noindex' => true,
+				'url'   => PageRouter::activity_url() . 'search/',
+				'title' => __( 'Search', 'buddynext' ),
 			);
 		}
 
@@ -191,15 +190,14 @@ final class SurfaceMeta {
 		if ( \BuddyNext\Spaces\SpaceService::TYPE_SECRET === $type
 			&& ! \BuddyNext\Spaces\SpaceVisibility::can_view_space( $space, get_current_user_id() ) ) {
 			return array(
-				'url'     => PageRouter::space_url( $space_id ),
-				'title'   => self::community_name(),
-				'noindex' => true,
+				'url'   => PageRouter::space_url( $space_id ),
+				'title' => self::community_name(),
 			);
 		}
 
 		// Private and secret spaces exist, and their NAME is already on the
-		// membership screens, but their description, imagery and index presence
-		// are not public property.
+		// membership screens, but their description and imagery are not public
+		// property. A guest sees only the join page, so it needs no robots rule.
 		$is_restricted = in_array( $type, array( 'private', 'secret' ), true );
 
 		if ( $is_restricted ) {
@@ -225,7 +223,6 @@ final class SurfaceMeta {
 			'type'        => 'website',
 			'description' => $description,
 			'image'       => $image,
-			'noindex'     => $is_restricted,
 		);
 	}
 

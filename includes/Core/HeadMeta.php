@@ -4,8 +4,8 @@
  *
  * Every shareable BuddyNext surface — a single post, a space, a profile, a
  * directory — describes itself as a small descriptor array and hands it here.
- * This class is the only place that renders og:*, twitter:*, canonical and
- * robots tags, so the contract (especially the image contract below) is
+ * This class is the only place that renders og:*, twitter:* and canonical
+ * tags, so the contract (especially the image contract below) is
  * enforced once instead of being re-implemented per surface.
  *
  * Why this exists: until 1.1.3 the single-post permalink was the ONLY surface
@@ -85,7 +85,6 @@ final class HeadMeta {
 	 *                       real content from a logo.
 	 *   url         string  Canonical URL for this surface. REQUIRED.
 	 *   type        string  og:type. Default 'website'.
-	 *   noindex     bool    Emit robots noindex,nofollow.
 	 *   extra       array<string,string>  Additional og:* properties (article:*).
 	 *   item        bool    One item (a profile, a space, a post), not a hub root:
 	 *                       an SEO plugin gets this title, not the hub page's.
@@ -120,10 +119,6 @@ final class HeadMeta {
 		}
 
 		self::$emitted = true;
-
-		if ( ! empty( $descriptor['noindex'] ) ) {
-			self::force_noindex();
-		}
 
 		add_action(
 			'wp_head',
@@ -208,14 +203,14 @@ final class HeadMeta {
 	 *
 	 * The page past the end of a list and a missing post answer 404 without WordPress's 404 state, so the
 	 * route keeps its layout. An SEO plugin would describe it as the hub page it is served from; this tells it
-	 * there is no canonical or og:url, that the page is noindex, and that its title is "Page not found".
+	 * there is no canonical or og:url and that its title is "Page not found". The 404 status keeps it out of
+	 * search engines, so no robots rule is added.
 	 *
 	 * @return void
 	 */
 	public static function emit_not_found(): void {
 		$title = __( 'Page not found', 'buddynext' );
 		$none  = static fn(): string => '';
-		self::force_noindex( true );
 		remove_action( 'wp_head', 'rel_canonical' );
 		remove_action( 'wp_head', 'wp_shortlink_wp_head', 10 );
 		add_filter(
@@ -242,37 +237,39 @@ final class HeadMeta {
 	/**
 	 * Keep this page out of search engines, in the one robots tag the page prints.
 	 *
+	 * Indexing belongs to WordPress and the site's SEO plugin. BuddyNext calls this only for a choice a
+	 * person made: the owner's "Allow search engines to index" setting and a member's own opt-out. Pages
+	 * a crawler cannot reach (a login redirect, a 404) need no robots rule and never get one.
+	 *
 	 * Core's wp_robots filter covers a site with no SEO plugin; Yoast and Rank Math print their own
 	 * robots tag from their own filters, so they are handed the same decision, and Rank Math rebuilds
-	 * the values it built at `wp`. Every BuddyNext noindex (the site indexing setting, a member's
-	 * opt-out, a restricted surface, a not-found page) goes through here.
+	 * the values it built at `wp`.
 	 *
-	 * @param bool $follow True for "noindex, follow" (a not-found page); false for "noindex, nofollow".
 	 * @return void
 	 */
-	public static function force_noindex( bool $follow = false ): void {
+	public static function force_noindex(): void {
 		add_filter(
 			'wp_robots',
-			static function ( array $robots ) use ( $follow ): array {
+			static function ( array $robots ): array {
 				// Rank Math clears wp_robots when it sets up its head and prints its own tag from
 				// rank_math/frontend/robots; adding noindex here as well would make core print a second
 				// tag. Step aside only when its head is really hooked, so the noindex is never lost.
 				if ( self::rank_math_prints_robots() ) {
 					return $robots;
 				}
-				unset( $robots['index'], $robots['follow'], $robots['nofollow'] );
-				$robots['noindex']                         = true;
-				$robots[ $follow ? 'follow' : 'nofollow' ] = true;
+				unset( $robots['index'], $robots['follow'] );
+				$robots['noindex']  = true;
+				$robots['nofollow'] = true;
 				return $robots;
 			}
 		);
-		add_filter( 'wpseo_robots', static fn(): string => $follow ? 'noindex, follow' : 'noindex, nofollow' );
+		add_filter( 'wpseo_robots', static fn(): string => 'noindex, nofollow' );
 		add_filter(
 			'rank_math/frontend/robots',
-			static function ( $robots ) use ( $follow ): array {
+			static function ( $robots ): array {
 				$robots           = (array) $robots;
 				$robots['index']  = 'noindex';
-				$robots['follow'] = $follow ? 'follow' : 'nofollow';
+				$robots['follow'] = 'nofollow';
 				return $robots;
 			}
 		);

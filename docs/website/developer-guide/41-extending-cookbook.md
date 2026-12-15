@@ -454,11 +454,13 @@ Two things worth knowing before you rely on it:
   page keeps the values the owner set in the SEO plugin. Return an empty array from
   `buddynext_head_meta` to hand an SEO plugin every value; `buddynext_head_meta_image`
   changes only the fallback image.
-- **One robots tag.** A page BuddyNext keeps out of search engines (the site's indexing
-  setting, a member who hid their profile, a private or restricted surface, a not-found
-  page) says so through `HeadMeta::force_noindex()`: core's `wp_robots` filter, and
-  Yoast's `wpseo_robots` and Rank Math's `rank_math/frontend/robots` when they are
-  active. BuddyNext prints no robots tag of its own.
+- **One robots tag, and only for a choice someone made.** Indexing belongs to WordPress
+  and the SEO plugin. BuddyNext adds noindex only for the site's indexing setting and a
+  member who hid their profile, through `HeadMeta::force_noindex()`: core's `wp_robots`
+  filter, and Yoast's `wpseo_robots` and Rank Math's `rank_math/frontend/robots` when
+  they are active. A page a guest cannot open is a login redirect or a 404, so it gets no
+  robots rule. A surface descriptor has no `noindex` key. BuddyNext prints no robots tag
+  of its own.
 
 One registration gives your hub a live route: `PageRouter` dispatches your `register_rules` and `resolve_template` on every request, a slug change flushes rewrites automatically (BuddyNext hooks `update_option_{your_slug_option}` for every registered hub), and - if your add-on is active when BuddyNext is activated - the Installer creates a backing WP page for it. `includes/Core/CoreHubs.php` registers the built-in hubs through the same `HubRegistry`.
 

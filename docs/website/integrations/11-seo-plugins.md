@@ -21,12 +21,16 @@ Each of these pages gets its own canonical link. With Rank Math active, profiles
 
 ## Pages kept out of search engines
 
-BuddyNext tells your SEO plugin **noindex** on every page it keeps out of search engines, so the page has one robots tag:
+Search engine indexing belongs to WordPress and your SEO plugin. BuddyNext adds **noindex** only for a choice someone made, and tells your SEO plugin, so the page has one robots tag:
 
 - pages your **Allow search engines to index** setting excludes (see [Privacy and Data](../accounts-access/08-privacy-and-data.md))
 - a member's profile when the member has opted out of search engines
-- private spaces and restricted posts
-- a missing profile, space or post, and a page past the end of a list. These pages also have no canonical link, and their title and social title read **Page not found**.
+
+Pages a logged-out visitor cannot open need no robots tag, because a search engine never sees them:
+
+- messages, notifications, settings and every page of a private community send a logged-out visitor to log in
+- a secret space, a restricted post and a missing profile, space or post answer **404 Not Found**. A page past the end of a list does too. These pages also have no canonical link, and their title and social title read **Page not found**
+- a private space shows a logged-out visitor only its name, About text and a join button, never its posts or members
 
 ## Setting it up
 

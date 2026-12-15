@@ -45,17 +45,21 @@ class MissingRouteSeoRebuildTest extends \WP_UnitTestCase {
 
 		$this->assertTrue( is_404() );
 		$this->assertGreaterThan( $resets, \RankMath\Paper\Paper::$resets, 'Rank Math keeps the hub head it built at `wp`.' );
-		$robots = (array) apply_filters( 'wp_robots', array() );
-		$this->assertTrue( ! empty( $robots['noindex'] ) && ! empty( $robots['follow'] ), 'With no SEO plugin, a missing profile is noindex, follow like every other not-found page.' );
+		// The 404 status keeps it out of search engines; BuddyNext adds no robots rule of its own.
+		$this->assertArrayNotHasKey( 'noindex', (array) apply_filters( 'wp_robots', array() ) );
+		$this->assertSame( 'index, follow', apply_filters( 'wpseo_robots', 'index, follow' ) );
+		$this->assertSame( 'index', apply_filters( 'rank_math/frontend/robots', array( 'index' => 'index' ) )['index'] );
 	}
 
 	/**
 	 * Soft 404s (BuddyNext's own not-found page in the community layout) tell an SEO plugin there is no
-	 * canonical, that the page is noindex, and that it is "Page not found".
+	 * canonical and that it is "Page not found". The 404 status keeps them out of search engines, so
+	 * BuddyNext adds no robots rule; the indexing setting is set to "Everything" so it cannot add one.
 	 *
 	 * @dataProvider soft_404_urls
 	 */
-	public function test_a_soft_404_hands_seo_plugins_no_canonical_and_noindex( string $path ): void {
+	public function test_a_soft_404_hands_seo_plugins_no_canonical_and_no_robots_rule( string $path ): void {
+		update_option( 'buddynext_google_indexing', 'all' );
 		$this->go_to( home_url( $path ) );
 		$resets = \RankMath\Paper\Paper::$resets;
 
@@ -66,7 +70,9 @@ class MissingRouteSeoRebuildTest extends \WP_UnitTestCase {
 		$this->assertSame( '', apply_filters( 'wpseo_canonical', home_url( '/members/' ) ) );
 		$this->assertSame( '', apply_filters( 'rank_math/frontend/canonical', home_url( '/members/' ) ) );
 		$this->assertSame( '', apply_filters( 'wpseo_opengraph_url', home_url( '/members/' ) ) );
-		$this->assertSame( 'noindex', apply_filters( 'rank_math/frontend/robots', array( 'index' => 'index', 'follow' => 'follow' ) )['index'] );
+		$this->assertSame( 'index', apply_filters( 'rank_math/frontend/robots', array( 'index' => 'index', 'follow' => 'follow' ) )['index'] );
+		$this->assertSame( 'index, follow', apply_filters( 'wpseo_robots', 'index, follow' ) );
+		$this->assertArrayNotHasKey( 'noindex', (array) apply_filters( 'wp_robots', array() ) );
 		$this->assertStringStartsWith( 'Page not found', (string) apply_filters( 'rank_math/frontend/title', 'Members' ) );
 		foreach ( array( 'wpseo_opengraph_title', 'wpseo_twitter_title', 'rank_math/opengraph/facebook/og_title', 'rank_math/opengraph/twitter/twitter_title' ) as $hook ) {
 			$this->assertSame( 'Page not found', apply_filters( $hook, 'Members' ), $hook );
