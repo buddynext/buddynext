@@ -1003,21 +1003,6 @@ class SpaceService {
 	 * @return bool|WP_Error True on success, WP_Error otherwise.
 	 */
 	public function transfer_ownership( int $space_id, int $new_owner_id, int $actor_id ): bool|WP_Error {
-		// A live top-level space counts toward the receiver's Max spaces per member.
-		$moving = $this->get( $space_id );
-		// Asked only of someone who may transfer it, so the refusal never tells anyone else about the receiver.
-		if ( $moving && (int) ( $moving['parent_id'] ?? 0 ) <= 0 && empty( $moving['is_archived'] ) && (int) ( $moving['owner_id'] ?? 0 ) !== $new_owner_id
-			&& buddynext_service( 'permissions' )->can( $actor_id, 'buddynext-own-space', array( 'space_id' => $space_id ) ) ) {
-			$cap_error = $this->member_cap_error( $new_owner_id, $actor_id );
-			if ( null !== $cap_error ) {
-				return new WP_Error(
-					'max_spaces_per_member',
-					__( 'This member already runs as many spaces as they may. They need to archive or hand over one first.', 'buddynext' ),
-					$cap_error->get_error_data()
-				);
-			}
-		}
-
 		_deprecated_function( __METHOD__, '1.0.8', 'SpaceService::assign_owner()' );
 
 		return $this->assign_owner( $space_id, $new_owner_id, $actor_id );
@@ -1130,6 +1115,21 @@ class SpaceService {
 		// the space owner", and manage-space now includes moderators.
 		if ( null !== $actor_id && ! buddynext_service( 'permissions' )->can( $actor_id, 'buddynext-own-space', array( 'space_id' => $space_id ) ) ) {
 			return new WP_Error( 'forbidden', __( 'Only the space owner can transfer ownership.', 'buddynext' ), array( 'status' => 403 ) );
+		}
+
+		// A person handing over a live top-level space: it counts toward the receiver's Max spaces
+		// per member. Succession and the repair sweep (actor null) are exempt, so an orphaned space
+		// always finds an heir.
+		if ( null !== $actor_id && (int) ( $space['parent_id'] ?? 0 ) <= 0 && empty( $space['is_archived'] )
+			&& (int) ( $space['owner_id'] ?? 0 ) !== $new_owner_id ) {
+			$cap_error = $this->member_cap_error( $new_owner_id, $actor_id );
+			if ( null !== $cap_error ) {
+				return new WP_Error(
+					'max_spaces_per_member',
+					__( 'This member already runs as many spaces as they may. They need to archive or hand over one first.', 'buddynext' ),
+					$cap_error->get_error_data()
+				);
+			}
 		}
 
 		// A banned user is never eligible. Without this the W1 upsert's
@@ -1477,17 +1477,17 @@ class SpaceService {
 
 		global $wpdb;
 
-		// Deleting a parent makes its sub-spaces top-level spaces of their owners; refuse when that
-		// would put an owner past Max spaces per member, so the owner moves or deletes them first.
+		// Deleting a parent makes its sub-spaces top-level spaces. Refuse when the deleter's own
+		// sub-spaces would put them past Max spaces per member, so they move or delete those first.
+		// Sub-spaces other members own are left out: one member's limit never blocks another's delete.
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		$rehomed = (array) $wpdb->get_results( $wpdb->prepare( "SELECT owner_id, COUNT(*) AS n FROM {$wpdb->prefix}bn_spaces WHERE parent_id = %d AND is_archived = 0 GROUP BY owner_id", $space_id ) );
-		foreach ( $rehomed as $row ) {
-			$child_owner = (int) $row->owner_id;
-			$leaving     = ( (int) ( $space['owner_id'] ?? 0 ) === $child_owner && empty( $space['is_archived'] ) ) ? 1 : 0;
-			if ( null !== $this->member_cap_error( $child_owner, $user_id, (int) $row->n, $leaving ) ) {
+		$own_rehomed = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}bn_spaces WHERE parent_id = %d AND is_archived = 0 AND owner_id = %d", $space_id, $user_id ) );
+		if ( $own_rehomed > 0 ) {
+			$leaving = ( (int) ( $space['owner_id'] ?? 0 ) === $user_id && empty( $space['is_archived'] ) ) ? 1 : 0;
+			if ( null !== $this->member_cap_error( $user_id, $user_id, $own_rehomed, $leaving ) ) {
 				return new WP_Error(
 					'max_spaces_per_member',
-					__( 'Deleting this space would turn its sub-spaces into top-level spaces, which is more than their owner may run. Move or delete the sub-spaces first.', 'buddynext' ),
+					__( 'Deleting this space would turn your sub-spaces into top-level spaces, more than you may run. Move or delete them first.', 'buddynext' ),
 					array( 'status' => 422 )
 				);
 			}

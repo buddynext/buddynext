@@ -169,9 +169,47 @@ class CreateSpaceLimitUpgradeUrlTest extends \WP_UnitTestCase {
 		$given  = $spaces->create( $giver, array( 'name' => 'Gift', 'slug' => 'xfer-gift' ) );
 		$spaces->create( $receiver, array( 'name' => 'Own', 'slug' => 'xfer-own' ) );
 
-		$moved = $spaces->transfer_ownership( $given, $receiver, $giver );
+		// The REST route calls assign_owner(); the deprecated transfer_ownership() forwards to it.
+		$moved = $spaces->assign_owner( $given, $receiver, $giver );
 		$this->assertInstanceOf( \WP_Error::class, $moved, 'The receiver already runs their one space.' );
 		$this->assertSame( 'max_spaces_per_member', $moved->get_error_code() );
+		$this->assertSame( $giver, (int) $spaces->get( $given )['owner_id'] );
+		$this->assertTrue( $spaces->assign_owner( $given, $receiver ), 'Succession (no actor) is exempt.' );
+	}
+
+	public function test_another_members_cap_never_blocks_the_owners_delete(): void {
+		$owner = self::factory()->user->create( array( 'role' => 'subscriber' ) );
+		$mod   = self::factory()->user->create( array( 'role' => 'subscriber' ) );
+		update_option( 'buddynext_space_allow_sub', '1' );
+		$spaces = buddynext_service( 'spaces' );
+		$parent = $spaces->create( $owner, array( 'name' => 'Shared', 'slug' => 'del-shared' ) );
+		$spaces->create( $mod, array( 'name' => 'Mod own', 'slug' => 'del-mod-own' ) );
+		global $wpdb;
+		// A sub-space the moderator owns under the owner's space.
+		$sub = $spaces->create( $owner, array( 'name' => 'Mod room', 'slug' => 'del-mod-room', 'parent_id' => $parent ) );
+		$wpdb->update( $wpdb->prefix . 'bn_spaces', array( 'owner_id' => $mod ), array( 'id' => $sub ) );
+		update_option( 'buddynext_space_max_per_member', 1 );
+		wp_cache_flush();
+
+		$this->assertNotInstanceOf( \WP_Error::class, $spaces->delete( $parent, $owner ), "The moderator's limit does not stop the owner deleting their own space." );
+	}
+
+	public function test_the_transfer_route_refuses_a_receiver_at_the_cap(): void {
+		$giver    = self::factory()->user->create( array( 'role' => 'subscriber' ) );
+		$receiver = self::factory()->user->create( array( 'role' => 'subscriber' ) );
+		update_option( 'buddynext_space_max_per_member', 1 );
+		$spaces = buddynext_service( 'spaces' );
+		$given  = $spaces->create( $giver, array( 'name' => 'Route gift', 'slug' => 'route-gift' ) );
+		$spaces->create( $receiver, array( 'name' => 'Route own', 'slug' => 'route-own' ) );
+		// The route hands a space only to an active member of it.
+		$this->assertTrue( ( new \BuddyNext\Spaces\SpaceMemberService() )->join( $given, $receiver ) );
+
+		wp_set_current_user( $giver );
+		$request = new \WP_REST_Request( 'POST', "/buddynext/v1/spaces/{$given}/transfer-ownership" );
+		$request->set_param( 'new_owner_id', $receiver );
+		$response = rest_do_request( $request );
+		$this->assertSame( 422, $response->get_status(), 'The REST route refuses it too.' );
+		$this->assertSame( 'max_spaces_per_member', $response->as_error()->get_error_code() );
 		$this->assertSame( $giver, (int) $spaces->get( $given )['owner_id'] );
 	}
 }

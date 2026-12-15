@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BuddyNext 1.3.3\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/buddynext\n"
-"POT-Creation-Date: 2026-12-15T06:08:51+00:00\n"
+"POT-Creation-Date: 2026-12-15T06:15:52+00:00\n"
 "PO-Revision-Date: 2026-07-01T06:06:38+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -11119,7 +11119,7 @@ msgstr "Resposta da discussão #%d"
 #: includes/Spaces/SpaceLinksController.php:77
 #: includes/Spaces/SpaceMemberService.php:2539
 #: includes/Spaces/SpaceService.php:715 includes/Spaces/SpaceService.php:901
-#: includes/Spaces/SpaceService.php:1119 includes/Spaces/SpaceService.php:1467
+#: includes/Spaces/SpaceService.php:1104 includes/Spaces/SpaceService.php:1467
 #: templates/spaces/admin.php:38 templates/spaces/admin.php:44
 #: templates/spaces/home.php:38 templates/spaces/home.php:48
 #: templates/spaces/members.php:32 templates/spaces/members.php:40
@@ -20459,7 +20459,7 @@ msgid "A new_owner_id is required."
 msgstr "Um new_owner_id é obrigatório."
 
 #: includes/Spaces/SpaceController.php:3661
-#: includes/Spaces/SpaceService.php:1132
+#: includes/Spaces/SpaceService.php:1117
 msgid "Only the space owner can transfer ownership."
 msgstr "Apenas o proprietário do espaço pode transferir a propriedade."
 
@@ -20568,7 +20568,7 @@ msgid "Invalid space or user ID."
 msgstr "ID de espaço ou usuário inválido."
 
 #: includes/Spaces/SpaceMemberService.php:2509
-#: includes/Spaces/SpaceService.php:1123
+#: includes/Spaces/SpaceService.php:1108
 msgid "That member does not exist."
 msgstr "Este membro não existe."
 
@@ -20668,7 +20668,7 @@ msgstr "Este espaço está sendo excluído. Exclua-o de novo para concluir."
 msgid "Restoring this sub-space would nest spaces three levels deep. Move its parent to the top level first."
 msgstr "Restaurar este subespaço criaria espaços aninhados em três níveis. Mova o espaço pai para o nível superior primeiro."
 
-#: includes/Spaces/SpaceService.php:1015
+#: includes/Spaces/SpaceService.php:1129
 msgid "This member already runs as many spaces as they may. They need to archive or hand over one first."
 msgstr ""
 
@@ -20677,7 +20677,7 @@ msgid "You do not have permission to delete this space."
 msgstr "Você não tem permissão para excluir este espaço."
 
 #: includes/Spaces/SpaceService.php:1490
-msgid "Deleting this space would turn its sub-spaces into top-level spaces, which is more than their owner may run. Move or delete the sub-spaces first."
+msgid "Deleting this space would turn your sub-spaces into top-level spaces, more than you may run. Move or delete them first."
 msgstr ""
 
 #. translators: %d: maximum number of spaces a member can create.
