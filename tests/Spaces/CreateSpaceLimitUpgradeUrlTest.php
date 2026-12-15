@@ -134,4 +134,44 @@ class CreateSpaceLimitUpgradeUrlTest extends \WP_UnitTestCase {
 		$this->assertInstanceOf( \WP_Error::class, $restored, 'Restoring would make a second top-level space.' );
 		$this->assertSame( 'max_spaces_per_member', $restored->get_error_code() );
 	}
+
+	public function test_deleting_a_parent_cannot_push_its_sub_spaces_past_the_cap(): void {
+		$member = self::factory()->user->create( array( 'role' => 'subscriber' ) );
+		update_option( 'buddynext_space_max_per_member', 1 );
+		update_option( 'buddynext_space_allow_sub', '1' );
+		$spaces = buddynext_service( 'spaces' );
+		$parent = $spaces->create( $member, array( 'name' => 'Hub', 'slug' => 'del-hub' ) );
+		$spaces->create( $member, array( 'name' => 'Room A', 'slug' => 'del-room-a', 'parent_id' => $parent ) );
+		$spaces->create( $member, array( 'name' => 'Room B', 'slug' => 'del-room-b', 'parent_id' => $parent ) );
+
+		$deleted = $spaces->delete( $parent, $member );
+		$this->assertInstanceOf( \WP_Error::class, $deleted, 'Two sub-spaces would become two top-level spaces.' );
+		$this->assertSame( 'max_spaces_per_member', $deleted->get_error_code() );
+		$this->assertNotNull( $spaces->get( $parent ), 'Nothing is deleted.' );
+	}
+
+	public function test_deleting_a_parent_with_one_sub_space_stays_within_the_cap(): void {
+		$member = self::factory()->user->create( array( 'role' => 'subscriber' ) );
+		update_option( 'buddynext_space_max_per_member', 1 );
+		update_option( 'buddynext_space_allow_sub', '1' );
+		$spaces = buddynext_service( 'spaces' );
+		$parent = $spaces->create( $member, array( 'name' => 'Solo', 'slug' => 'del-solo' ) );
+		$spaces->create( $member, array( 'name' => 'Only room', 'slug' => 'del-only-room', 'parent_id' => $parent ) );
+
+		$this->assertNotInstanceOf( \WP_Error::class, $spaces->delete( $parent, $member ), 'The parent leaves as its one sub-space arrives.' );
+	}
+
+	public function test_a_space_cannot_be_handed_to_a_member_at_the_cap(): void {
+		$giver    = self::factory()->user->create( array( 'role' => 'subscriber' ) );
+		$receiver = self::factory()->user->create( array( 'role' => 'subscriber' ) );
+		update_option( 'buddynext_space_max_per_member', 1 );
+		$spaces = buddynext_service( 'spaces' );
+		$given  = $spaces->create( $giver, array( 'name' => 'Gift', 'slug' => 'xfer-gift' ) );
+		$spaces->create( $receiver, array( 'name' => 'Own', 'slug' => 'xfer-own' ) );
+
+		$moved = $spaces->transfer_ownership( $given, $receiver, $giver );
+		$this->assertInstanceOf( \WP_Error::class, $moved, 'The receiver already runs their one space.' );
+		$this->assertSame( 'max_spaces_per_member', $moved->get_error_code() );
+		$this->assertSame( $giver, (int) $spaces->get( $given )['owner_id'] );
+	}
 }

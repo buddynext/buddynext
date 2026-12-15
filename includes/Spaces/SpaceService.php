@@ -1003,6 +1003,21 @@ class SpaceService {
 	 * @return bool|WP_Error True on success, WP_Error otherwise.
 	 */
 	public function transfer_ownership( int $space_id, int $new_owner_id, int $actor_id ): bool|WP_Error {
+		// A live top-level space counts toward the receiver's Max spaces per member.
+		$moving = $this->get( $space_id );
+		// Asked only of someone who may transfer it, so the refusal never tells anyone else about the receiver.
+		if ( $moving && (int) ( $moving['parent_id'] ?? 0 ) <= 0 && empty( $moving['is_archived'] ) && (int) ( $moving['owner_id'] ?? 0 ) !== $new_owner_id
+			&& buddynext_service( 'permissions' )->can( $actor_id, 'buddynext-own-space', array( 'space_id' => $space_id ) ) ) {
+			$cap_error = $this->member_cap_error( $new_owner_id, $actor_id );
+			if ( null !== $cap_error ) {
+				return new WP_Error(
+					'max_spaces_per_member',
+					__( 'This member already runs as many spaces as they may. They need to archive or hand over one first.', 'buddynext' ),
+					$cap_error->get_error_data()
+				);
+			}
+		}
+
 		_deprecated_function( __METHOD__, '1.0.8', 'SpaceService::assign_owner()' );
 
 		return $this->assign_owner( $space_id, $new_owner_id, $actor_id );
@@ -1461,6 +1476,22 @@ class SpaceService {
 		}
 
 		global $wpdb;
+
+		// Deleting a parent makes its sub-spaces top-level spaces of their owners; refuse when that
+		// would put an owner past Max spaces per member, so the owner moves or deletes them first.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$rehomed = (array) $wpdb->get_results( $wpdb->prepare( "SELECT owner_id, COUNT(*) AS n FROM {$wpdb->prefix}bn_spaces WHERE parent_id = %d AND is_archived = 0 GROUP BY owner_id", $space_id ) );
+		foreach ( $rehomed as $row ) {
+			$child_owner = (int) $row->owner_id;
+			$leaving     = ( (int) ( $space['owner_id'] ?? 0 ) === $child_owner && empty( $space['is_archived'] ) ) ? 1 : 0;
+			if ( null !== $this->member_cap_error( $child_owner, $user_id, (int) $row->n, $leaving ) ) {
+				return new WP_Error(
+					'max_spaces_per_member',
+					__( 'Deleting this space would turn its sub-spaces into top-level spaces, which is more than their owner may run. Move or delete the sub-spaces first.', 'buddynext' ),
+					array( 'status' => 422 )
+				);
+			}
+		}
 
 		// Re-home any direct sub-spaces to the top level before this space is torn
 		// down. Spaces are shared community data (their own members, posts and
@@ -3496,15 +3527,18 @@ class SpaceService {
 	/**
 	 * The refusal when a member already has as many top-level spaces as they may run, or null.
 	 *
-	 * One check for every way a top-level space comes to be: create(), moving a sub-space
-	 * to the top level, and restoring an archived top-level space. Archived spaces and
+	 * One check for every way a member comes to run a top-level space: create(), moving a
+	 * sub-space to the top level, restoring an archived one, receiving one by transfer, and
+	 * a deleted parent's sub-spaces becoming top-level. Archived spaces and
 	 * sub-spaces do not count. Admins are exempt, as owner or as the one acting.
 	 *
-	 * @param int $owner_id Who owns (or will own) the top-level space.
+	 * @param int $owner_id Who owns (or will own) the top-level spaces.
 	 * @param int $actor_id Who is doing it.
+	 * @param int $adding   Top-level spaces this action gives the owner.
+	 * @param int $leaving  Top-level spaces of theirs this action removes.
 	 * @return WP_Error|null
 	 */
-	private function member_cap_error( int $owner_id, int $actor_id ): ?WP_Error {
+	private function member_cap_error( int $owner_id, int $actor_id, int $adding = 1, int $leaving = 0 ): ?WP_Error {
 		global $wpdb;
 
 		// Per-member space cap (Settings → Spaces → "Max spaces per member").
@@ -3536,7 +3570,7 @@ class SpaceService {
 					$owner_id
 				)
 			);
-			if ( $owned >= $max_per_member ) {
+			if ( $adding > 0 && $owned - $leaving + $adding > $max_per_member ) {
 				$error = new WP_Error(
 					'max_spaces_per_member',
 					sprintf(

@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BuddyNext 1.3.3\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/buddynext\n"
-"POT-Creation-Date: 2026-12-15T05:15:55+00:00\n"
+"POT-Creation-Date: 2026-12-15T06:08:51+00:00\n"
 "PO-Revision-Date: 2026-07-01T06:06:38+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -8996,7 +8996,7 @@ msgstr "Proprietário alterado."
 msgid "No user has that username or email."
 msgstr "Nenhum usuário tem esse nome de usuário ou e-mail."
 
-#: includes/Admin/Spaces.php:286 includes/Spaces/SpaceService.php:1160
+#: includes/Admin/Spaces.php:286 includes/Spaces/SpaceService.php:1143
 msgid "A banned member cannot be made the owner of this space."
 msgstr "Um membro banido não pode ser definido como dono deste espaço."
 
@@ -11118,8 +11118,8 @@ msgstr "Resposta da discussão #%d"
 #: includes/Spaces/SpaceController.php:3969
 #: includes/Spaces/SpaceLinksController.php:77
 #: includes/Spaces/SpaceMemberService.php:2539
-#: includes/Spaces/SpaceService.php:754 includes/Spaces/SpaceService.php:940
-#: includes/Spaces/SpaceService.php:1136 includes/Spaces/SpaceService.php:1484
+#: includes/Spaces/SpaceService.php:715 includes/Spaces/SpaceService.php:901
+#: includes/Spaces/SpaceService.php:1119 includes/Spaces/SpaceService.php:1467
 #: templates/spaces/admin.php:38 templates/spaces/admin.php:44
 #: templates/spaces/home.php:38 templates/spaces/home.php:48
 #: templates/spaces/members.php:32 templates/spaces/members.php:40
@@ -12896,7 +12896,7 @@ msgstr "Escolha um novo proprietário."
 msgid "Ownership transferred."
 msgstr "Propriedade transferida."
 
-#: includes/Core/AssetService.php:1695 includes/Spaces/SpaceService.php:1411
+#: includes/Core/AssetService.php:1695 includes/Spaces/SpaceService.php:1394
 msgid "Could not transfer ownership."
 msgstr "Não foi possível transferir a propriedade."
 
@@ -20276,7 +20276,7 @@ msgid "This request asks for two different space types at once: `type` and `visi
 msgstr "Esta solicitação pede dois tipos de espaço ao mesmo tempo: `type` e `visibility` não coincidem. Envie apenas um deles."
 
 #: includes/Spaces/SpaceController.php:1632
-#: includes/Spaces/SpaceService.php:480 includes/Spaces/SpaceService.php:3566
+#: includes/Spaces/SpaceService.php:441 includes/Spaces/SpaceService.php:3637
 msgid "The selected parent space does not exist."
 msgstr "O espaço pai selecionado não existe."
 
@@ -20459,7 +20459,7 @@ msgid "A new_owner_id is required."
 msgstr "Um new_owner_id é obrigatório."
 
 #: includes/Spaces/SpaceController.php:3661
-#: includes/Spaces/SpaceService.php:1149
+#: includes/Spaces/SpaceService.php:1132
 msgid "Only the space owner can transfer ownership."
 msgstr "Apenas o proprietário do espaço pode transferir a propriedade."
 
@@ -20568,7 +20568,7 @@ msgid "Invalid space or user ID."
 msgstr "ID de espaço ou usuário inválido."
 
 #: includes/Spaces/SpaceMemberService.php:2509
-#: includes/Spaces/SpaceService.php:1140
+#: includes/Spaces/SpaceService.php:1123
 msgid "That member does not exist."
 msgstr "Este membro não existe."
 
@@ -20624,7 +20624,7 @@ msgstr "Esta categoria é apenas para subespaços. Escolha outra para este espa�
 msgid "A space slug is required."
 msgstr "Um slug de espaço é obrigatório."
 
-#: includes/Spaces/SpaceService.php:377 includes/Spaces/SpaceService.php:808
+#: includes/Spaces/SpaceService.php:377 includes/Spaces/SpaceService.php:769
 msgid "That slug is reserved. Please choose another."
 msgstr "Esse slug é reservado. Escolha outro."
 
@@ -20632,68 +20632,76 @@ msgstr "Esse slug é reservado. Escolha outro."
 msgid "This slug is already taken."
 msgstr "Este slug já está sendo usado."
 
-#. translators: %d: maximum number of spaces a member can create.
-#: includes/Spaces/SpaceService.php:429
-#, php-format
-msgid "You can create %d space, and you have reached that limit."
-msgid_plural "You can create %d spaces, and you have reached that limit."
-msgstr[0] ""
-msgstr[1] ""
-
-#: includes/Spaces/SpaceService.php:452 includes/Spaces/SpaceService.php:3551
+#: includes/Spaces/SpaceService.php:413 includes/Spaces/SpaceService.php:3622
 msgid "Sub-spaces are disabled on this community."
 msgstr "Sub-espaços estão desabilitados nesta comunidade."
 
-#: includes/Spaces/SpaceService.php:488
+#: includes/Spaces/SpaceService.php:449
 msgid "This space is archived. Restore it before adding a sub-space."
 msgstr "Este espaço está arquivado. Restaure-o antes de adicionar um subespaço."
 
-#: includes/Spaces/SpaceService.php:497 includes/Spaces/SpaceService.php:3571
+#: includes/Spaces/SpaceService.php:458 includes/Spaces/SpaceService.php:3642
 msgid "Spaces may only be nested two levels deep."
 msgstr "Os espaços podem estar aninhados apenas dois níveis de profundidade."
 
 #. translators: %d: maximum number of sub-spaces allowed per parent.
-#: includes/Spaces/SpaceService.php:516
+#: includes/Spaces/SpaceService.php:477
 #, php-format
 msgid "This space already has the maximum of %d sub-space."
 msgid_plural "This space already has the maximum of %d sub-spaces."
 msgstr[0] "Este espaço já tem o máximo de %d subespaço."
 msgstr[1] "Este espaço já tem o máximo de %d subespaços."
 
-#: includes/Spaces/SpaceService.php:761
+#: includes/Spaces/SpaceService.php:722
 msgid "You do not have permission to update this space."
 msgstr "Você não tem permissão para atualizar este espaço."
 
-#: includes/Spaces/SpaceService.php:946
+#: includes/Spaces/SpaceService.php:907
 msgid "You do not have permission to archive this space."
 msgstr "Você não tem permissão para arquivar este espaço."
 
-#: includes/Spaces/SpaceService.php:951
+#: includes/Spaces/SpaceService.php:912
 msgid "This space is being deleted. Delete it again to finish."
 msgstr "Este espaço está sendo excluído. Exclua-o de novo para concluir."
 
-#: includes/Spaces/SpaceService.php:970
+#: includes/Spaces/SpaceService.php:938
 msgid "Restoring this sub-space would nest spaces three levels deep. Move its parent to the top level first."
 msgstr "Restaurar este subespaço criaria espaços aninhados em três níveis. Mova o espaço pai para o nível superior primeiro."
 
-#: includes/Spaces/SpaceService.php:1492
+#: includes/Spaces/SpaceService.php:1015
+msgid "This member already runs as many spaces as they may. They need to archive or hand over one first."
+msgstr ""
+
+#: includes/Spaces/SpaceService.php:1475
 msgid "You do not have permission to delete this space."
 msgstr "Você não tem permissão para excluir este espaço."
 
-#: includes/Spaces/SpaceService.php:3555
+#: includes/Spaces/SpaceService.php:1490
+msgid "Deleting this space would turn its sub-spaces into top-level spaces, which is more than their owner may run. Move or delete the sub-spaces first."
+msgstr ""
+
+#. translators: %d: maximum number of spaces a member can create.
+#: includes/Spaces/SpaceService.php:3578
+#, php-format
+msgid "You can create %d space, and you have reached that limit."
+msgid_plural "You can create %d spaces, and you have reached that limit."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/Spaces/SpaceService.php:3626
 msgid "A space cannot be its own parent."
 msgstr "Um espaço não pode ser seu próprio pai."
 
-#: includes/Spaces/SpaceService.php:3577
+#: includes/Spaces/SpaceService.php:3648
 msgid "Move or remove this space's sub-spaces before nesting it under another space."
 msgstr "Mova ou remova os sub-espaços deste espaço antes de aninhá-lo em outro espaço."
 
-#: includes/Spaces/SpaceService.php:3581
+#: includes/Spaces/SpaceService.php:3652
 msgid "You can only move a space under one you manage."
 msgstr "Você só pode mover um espaço para um que você gerencia."
 
 #. translators: %d: maximum number of sub-spaces allowed per parent.
-#: includes/Spaces/SpaceService.php:3590
+#: includes/Spaces/SpaceService.php:3661
 #, php-format
 msgid "This space already has the maximum of %d sub-spaces."
 msgstr "Este espaço já tem o máximo de %d sub-espaços."
