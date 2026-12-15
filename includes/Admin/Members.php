@@ -1916,7 +1916,7 @@ class Members extends AdminPageBase {
 				<?php $is_active = ( $status === $key ); ?>
 				<a href="<?php echo esc_url( $link['url'] ); ?>"
 					class="bn-segment__item<?php echo $is_active ? ' is-active' : ''; ?>"
-					aria-selected="<?php echo $is_active ? 'true' : 'false'; ?>">
+					<?php echo $is_active ? 'aria-current="true"' : ''; ?>>
 					<?php echo esc_html( $link['label'] ); ?>
 				</a>
 			<?php endforeach; ?>

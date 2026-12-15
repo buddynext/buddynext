@@ -69,7 +69,7 @@ class MemberDisplay {
 	}
 
 	/**
-	 * Render a role badge with appropriate color.
+	 * Render a role badge in the shared badge tone for that role.
 	 *
 	 * @param string $role WP role slug.
 	 * @return void
@@ -78,30 +78,30 @@ class MemberDisplay {
 		$labels = array(
 			'administrator' => array(
 				'label' => __( 'Admin', 'buddynext' ),
-				'class' => 'bn-badge-role-admin',
+				'tone'  => 'danger',
 			),
 			'editor'        => array(
 				'label' => __( 'Editor', 'buddynext' ),
-				'class' => 'bn-badge-role-editor',
+				'tone'  => 'warn',
 			),
 			'author'        => array(
 				'label' => __( 'Author', 'buddynext' ),
-				'class' => 'bn-badge-role-author',
+				'tone'  => 'info',
 			),
 			'contributor'   => array(
 				'label' => __( 'Contributor', 'buddynext' ),
-				'class' => 'bn-badge-role-contrib',
+				'tone'  => 'jetonomy',
 			),
 			'subscriber'    => array(
 				'label' => __( 'Member', 'buddynext' ),
-				'class' => 'bn-badge-role-member',
+				'tone'  => 'success',
 			),
 		);
 		$map    = $labels[ $role ] ?? array(
 			'label' => self::role_label( $role ),
-			'class' => 'bn-badge-role-member',
+			'tone'  => 'success',
 		);
-		echo '<span class="bn-badge ' . esc_attr( $map['class'] ) . '">' . esc_html( $map['label'] ) . '</span>';
+		echo '<span class="bn-badge" data-tone="' . esc_attr( $map['tone'] ) . '">' . esc_html( $map['label'] ) . '</span>';
 	}
 
 	/**

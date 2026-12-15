@@ -200,10 +200,10 @@ class Spaces extends AdminPageBase {
 		$is_cats  = ( 'categories' === $subtab );
 		?>
 		<nav class="bn-tabs bn-a-block-gap" role="tablist" aria-label="<?php esc_attr_e( 'Spaces admin sections', 'buddynext' ); ?>">
-			<a href="<?php echo esc_url( $base_url ); ?>" class="bn-tab" role="tab" aria-selected="<?php echo $is_cats ? 'false' : 'true'; ?>">
+			<a href="<?php echo esc_url( $base_url ); ?>" class="bn-tab" role="tab" <?php echo $is_cats ? '' : 'aria-current="true"'; ?>>
 				<?php esc_html_e( 'Spaces', 'buddynext' ); ?>
 			</a>
-			<a href="<?php echo esc_url( $cats_url ); ?>" class="bn-tab" role="tab" aria-selected="<?php echo $is_cats ? 'true' : 'false'; ?>">
+			<a href="<?php echo esc_url( $cats_url ); ?>" class="bn-tab" role="tab" <?php echo $is_cats ? 'aria-current="true"' : ''; ?>>
 				<?php esc_html_e( 'Categories', 'buddynext' ); ?>
 			</a>
 		</nav>
@@ -458,7 +458,7 @@ class Spaces extends AdminPageBase {
 					?>
 					<a href="<?php echo esc_url( $bn_all_url ); ?>"
 						class="bn-segment__item<?php echo '' === $type ? ' is-active' : ''; ?>"
-						aria-selected="<?php echo '' === $type ? 'true' : 'false'; ?>">
+						<?php echo '' === $type ? 'aria-current="true"' : ''; ?>>
 						<?php esc_html_e( 'All', 'buddynext' ); ?>
 						<span class="bn-segment__count">(<?php echo esc_html( (string) $counts['total'] ); ?>)</span>
 					</a>
@@ -480,7 +480,7 @@ class Spaces extends AdminPageBase {
 						?>
 						<a href="<?php echo esc_url( $tab_url ); ?>"
 							class="bn-segment__item<?php echo $type === $t_slug ? ' is-active' : ''; ?>"
-							aria-selected="<?php echo $type === $t_slug ? 'true' : 'false'; ?>">
+							<?php echo $type === $t_slug ? 'aria-current="true"' : ''; ?>>
 							<?php echo esc_html( $t_label ); ?>
 							<span class="bn-segment__count">(<?php echo esc_html( (string) ( $counts[ $t_slug ] ?? 0 ) ); ?>)</span>
 						</a>
@@ -497,7 +497,7 @@ class Spaces extends AdminPageBase {
 						?>
 						<a href="<?php echo esc_url( $bn_featured_url ); ?>"
 							class="bn-segment__item<?php echo 'featured' === $type ? ' is-active' : ''; ?>"
-							aria-selected="<?php echo 'featured' === $type ? 'true' : 'false'; ?>">
+							<?php echo 'featured' === $type ? 'aria-current="true"' : ''; ?>>
 							<?php esc_html_e( 'Featured', 'buddynext' ); ?>
 							<span class="bn-segment__count">(<?php echo esc_html( (string) $bn_featured_count ); ?>)</span>
 						</a>
@@ -515,12 +515,12 @@ class Spaces extends AdminPageBase {
 				<div class="bn-segment bn-spaces-sort" role="group" aria-label="<?php esc_attr_e( 'Sort spaces', 'buddynext' ); ?>">
 					<a href="<?php echo esc_url( add_query_arg( array_merge( $bn_sort_args, array( 'orderby' => 'created_at' ) ), $base_url ) ); ?>"
 						class="bn-segment__item<?php echo 'last_active_at' === $bn_orderby ? '' : ' is-active'; ?>"
-						aria-selected="<?php echo 'last_active_at' === $bn_orderby ? 'false' : 'true'; ?>">
+						<?php echo 'last_active_at' === $bn_orderby ? '' : 'aria-current="true"'; ?>>
 						<?php esc_html_e( 'Newest', 'buddynext' ); ?>
 					</a>
 					<a href="<?php echo esc_url( add_query_arg( array_merge( $bn_sort_args, array( 'orderby' => 'last_active_at' ) ), $base_url ) ); ?>"
 						class="bn-segment__item<?php echo 'last_active_at' === $bn_orderby ? ' is-active' : ''; ?>"
-						aria-selected="<?php echo 'last_active_at' === $bn_orderby ? 'true' : 'false'; ?>">
+						<?php echo 'last_active_at' === $bn_orderby ? 'aria-current="true"' : ''; ?>>
 						<?php esc_html_e( 'Recently active', 'buddynext' ); ?>
 					</a>
 				</div>

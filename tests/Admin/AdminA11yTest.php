@@ -145,4 +145,47 @@ class AdminA11yTest extends WP_UnitTestCase {
 		$this->assertSame( 1, preg_match( '/<label[^>]*data-bn-toggle-wrap[^>]*>/', $html, $label ) );
 		$this->assertStringNotContainsString( 'aria-label', $label[0], 'A label carries no aria-label; the input does.' );
 	}
+
+	/**
+	 * aria-selected is only valid on a tab or an option, so a filter link that
+	 * marks the current choice says aria-current instead.
+	 *
+	 * @return void
+	 */
+	public function test_filter_links_expose_the_current_choice_validly(): void {
+		$bad = array();
+		$it  = new \AppendIterator();
+		foreach ( array( 'includes', 'templates' ) as $dir ) {
+			$it->append( new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( BUDDYNEXT_DIR . $dir, \FilesystemIterator::SKIP_DOTS ) ) );
+		}
+		foreach ( $it as $file ) {
+			$source = (string) file_get_contents( $file->getPathname() ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- local source file.
+			preg_match_all( '/<(?:a|button|li|div|span)\b(?:(?!<(?:a|button|li|div|span)\b).)*?aria-selected="(?:(?!\?>).)*\?>"?[^<]{0,200}/s', $source, $tags );
+			foreach ( $tags[0] as $tag ) {
+				if ( ! preg_match( '/role="(?:tab|option)"/', $tag ) ) {
+					$bad[] = $file->getFilename();
+				}
+			}
+			preg_match_all( '/<a\b(?:(?!<a\b).)*?bn-segment__item(?:(?!<\/a>).)*/s', $source, $links );
+			foreach ( $links[0] as $link ) {
+				if ( ! str_contains( $link, 'aria-current="true"' ) ) {
+					$bad[] = $file->getFilename();
+				}
+			}
+		}
+		$this->assertSame( array(), $bad, 'A filter link marks the current choice with aria-current, never a bare aria-selected.' );
+	}
+
+	/**
+	 * Role badges use the shared badge tones, whose text meets 4.5:1.
+	 *
+	 * @return void
+	 */
+	public function test_role_badges_use_the_shared_tones(): void {
+		foreach ( array( 'administrator', 'editor', 'author', 'contributor', 'subscriber', 'shop_manager' ) as $role ) {
+			ob_start();
+			\BuddyNext\Admin\Members\MemberDisplay::render_role_badge( $role );
+			$this->assertMatchesRegularExpression( '/^<span class="bn-badge" data-tone="(danger|warn|info|jetonomy|success)">/', (string) ob_get_clean(), $role );
+		}
+	}
 }

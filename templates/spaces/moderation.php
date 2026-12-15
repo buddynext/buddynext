@@ -211,22 +211,22 @@ $mod_privacy = array(
 	?>
 
 	<!-- Moderation sub-filter (Reports / Pending / Activity log) as a sub-nav. -->
-	<nav class="bn-subnav bn-space-mod__filter" aria-label="<?php esc_attr_e( 'Moderation filter', 'buddynext' ); ?>">
-		<a class="bn-subnav__item" href="<?php echo esc_url( add_query_arg( 'bn_mtab', 'reports', $mod_base_url ) ); ?>" aria-selected="<?php echo ( 'reports' === $mod_tab ) ? 'true' : 'false'; ?>">
+	<nav class="bn-subnav bn-space-mod__filter" role="tablist" aria-label="<?php esc_attr_e( 'Moderation filter', 'buddynext' ); ?>">
+		<a class="bn-subnav__item" role="tab" href="<?php echo esc_url( add_query_arg( 'bn_mtab', 'reports', $mod_base_url ) ); ?>" aria-selected="<?php echo ( 'reports' === $mod_tab ) ? 'true' : 'false'; ?>">
 			<span class="bn-subnav__label"><?php esc_html_e( 'Reports', 'buddynext' ); ?></span>
 			<?php
 			if ( $open_reports_count > 0 ) :
 				?>
 				<span class="bn-subnav__count" data-bn-open-reports><?php echo esc_html( (string) $open_reports_count ); ?></span><?php endif; ?>
 		</a>
-		<a class="bn-subnav__item" href="<?php echo esc_url( add_query_arg( 'bn_mtab', 'pending', $mod_base_url ) ); ?>" aria-selected="<?php echo ( 'pending' === $mod_tab ) ? 'true' : 'false'; ?>">
+		<a class="bn-subnav__item" role="tab" href="<?php echo esc_url( add_query_arg( 'bn_mtab', 'pending', $mod_base_url ) ); ?>" aria-selected="<?php echo ( 'pending' === $mod_tab ) ? 'true' : 'false'; ?>">
 			<span class="bn-subnav__label"><?php esc_html_e( 'Pending members', 'buddynext' ); ?></span>
 			<?php
 			if ( $pending_count > 0 ) :
 				?>
 				<span class="bn-subnav__count" data-bn-pending-count="<?php echo esc_attr( (string) $pending_count ); ?>"><?php echo esc_html( (string) $pending_count ); ?></span><?php endif; ?>
 		</a>
-		<a class="bn-subnav__item" href="<?php echo esc_url( add_query_arg( 'bn_mtab', 'log', $mod_base_url ) ); ?>" aria-selected="<?php echo ( 'log' === $mod_tab ) ? 'true' : 'false'; ?>">
+		<a class="bn-subnav__item" role="tab" href="<?php echo esc_url( add_query_arg( 'bn_mtab', 'log', $mod_base_url ) ); ?>" aria-selected="<?php echo ( 'log' === $mod_tab ) ? 'true' : 'false'; ?>">
 			<span class="bn-subnav__label"><?php esc_html_e( 'Activity log', 'buddynext' ); ?></span>
 		</a>
 	</nav>

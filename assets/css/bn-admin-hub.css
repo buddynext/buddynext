@@ -194,10 +194,11 @@
  *
  * Markup:
  *   <div class="bn-segment" role="group" aria-label="Range">
- *     <a class="bn-segment__item is-active" aria-selected="true" ...>30 days</a>
+ *     <a class="bn-segment__item is-active" aria-current="true" ...>30 days</a>
  *     <a class="bn-segment__item" ...>90 days</a>
  *   </div>
- * Items may be <a> or <button>. Active state: .is-active OR [aria-selected="true"].
+ * Items may be <a> or <button>. Active state: .is-active plus aria-current="true"
+ * (aria-selected is only valid on role="tab" / role="option").
  * ───────────────────────────────────────────────────────────────────────── */
 
 .bn-segment {
@@ -266,25 +267,15 @@
 	box-shadow: var(--bn-ring);
 }
 .bn-segment__item.is-active,
-.bn-segment__item[aria-selected="true"] {
+.bn-segment__item[aria-current="true"] {
 	color: var(--bn-accent-text);
 	background: var(--bn-accent-100);
 	font-weight: var(--bn-fw-semibold, 600);
 }
 .bn-segment__item.is-active:hover,
-.bn-segment__item[aria-selected="true"]:hover {
+.bn-segment__item[aria-current="true"]:hover {
 	color: var(--bn-accent-text);
 	background: var(--bn-accent-100);
-}
-
-[data-bn-theme="dark"] .bn-segment__item.is-active,
-[data-theme="dark"] .bn-segment__item.is-active,
-[data-bx-mode="dark"] .bn-segment__item.is-active,
-[data-bn-theme="dark"] .bn-segment__item[aria-selected="true"],
-[data-theme="dark"] .bn-segment__item[aria-selected="true"],
-[data-bx-mode="dark"] .bn-segment__item[aria-selected="true"] {
-	color: var(--bn-accent-200);
-	background: color-mix(in oklab, var(--bn-accent) 22%, transparent);
 }
 
 .bn-admin-hub__sub-row {
