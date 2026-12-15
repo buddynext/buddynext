@@ -392,7 +392,9 @@ class SeoPluginMatrixTest extends \WP_UnitTestCase {
 	public static function detection_markers(): array {
 		return array(
 			'Yoast SEO'          => array( "define( 'WPSEO_VERSION', '99.0' );", true ),
-			'Rank Math'          => array( 'class RankMath {}', true ),
+			'Rank Math'          => array( "class RankMath {} do_action( 'rank_math/frontend/loaded' );", true ),
+			// Activated with the setup wizard skipped: Rank Math prints no head, so BuddyNext prints its own.
+			'Rank Math, setup skipped' => array( 'class RankMath {}', false ),
 			'All in One SEO'     => array( 'function aioseo() { return null; }', true ),
 			'SEOPress'           => array( "define( 'SEOPRESS_VERSION', '99.0' );", true ),
 			'The SEO Framework'  => array( "define( 'THE_SEO_FRAMEWORK_VERSION', '99.0' );", false ),

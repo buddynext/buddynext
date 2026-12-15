@@ -244,7 +244,8 @@ final class HeadMeta {
 	 */
 	public static function seo_plugin_active(): bool {
 		$active = defined( 'WPSEO_VERSION' )   // Yoast SEO.
-			|| class_exists( 'RankMath' )      // Rank Math.
+			// Rank Math only runs its head once its setup is valid; activated with the wizard skipped it prints nothing.
+			|| ( class_exists( 'RankMath' ) && did_action( 'rank_math/frontend/loaded' ) )
 			|| function_exists( 'aioseo' )     // All in One SEO.
 			|| defined( 'SEOPRESS_VERSION' );  // SEOPress.
 
