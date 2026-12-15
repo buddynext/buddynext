@@ -45,6 +45,13 @@ final class SpaceLinkService {
 	private static int $system_depth = 0;
 
 	/**
+	 * Spaces each member was added to by a link source in this request: user id => source => space ids.
+	 *
+	 * @var array<int,array<string,int[]>>
+	 */
+	private static array $source_joins = array();
+
+	/**
 	 * Wire the backfill continuation. Called once at boot.
 	 *
 	 * @return void
@@ -60,6 +67,19 @@ final class SpaceLinkService {
 	 */
 	public static function is_system_join(): bool {
 		return self::$system_depth > 0;
+	}
+
+	/**
+	 * Spaces a link source added this member to during this request, by source slug.
+	 *
+	 * Lets a listener that runs at the end of the request (the welcome email) tell a
+	 * member a partner's order joined from one who signed up on their own.
+	 *
+	 * @param int $user_id Member.
+	 * @return array<string,int[]> Source slug => space ids.
+	 */
+	public static function source_joins( int $user_id ): array {
+		return self::$source_joins[ $user_id ] ?? array();
 	}
 
 	/**
@@ -359,11 +379,12 @@ final class SpaceLinkService {
 	 * Passes the space's join gate for this one join, still honours bans, archives and
 	 * a missing space, and stays quiet: no owner notification and no webhook. Idempotent.
 	 *
-	 * @param int $space_id Space.
-	 * @param int $user_id  Member.
+	 * @param int    $space_id Space.
+	 * @param int    $user_id  Member.
+	 * @param string $source   Slug of the link source that grants the access ('' when unknown).
 	 * @return bool Whether the member is in the space afterwards.
 	 */
-	public function join_from_source( int $space_id, int $user_id ): bool {
+	public function join_from_source( int $space_id, int $user_id, string $source = '' ): bool {
 		$members = new SpaceMemberService();
 		if ( $space_id <= 0 || $user_id <= 0 ) {
 			return false;
@@ -381,7 +402,13 @@ final class SpaceLinkService {
 			--self::$system_depth;
 			remove_filter( 'buddynext_can_join_space', $grant, 99 );
 		}
-		return ! is_wp_error( $result );
+		if ( is_wp_error( $result ) ) {
+			return false;
+		}
+		if ( '' !== $source ) {
+			self::$source_joins[ $user_id ][ $source ][] = $space_id;
+		}
+		return true;
 	}
 
 	/**
@@ -457,7 +484,7 @@ final class SpaceLinkService {
 
 		$user_ids = array_map( 'intval', $src->link_roster( $type, $object_id, $after, $chunk ) );
 		foreach ( $user_ids as $user_id ) {
-			$this->join_from_source( $space_id, $user_id );
+			$this->join_from_source( $space_id, $user_id, $source );
 		}
 
 		if ( count( $user_ids ) >= $chunk && function_exists( 'as_enqueue_async_action' ) ) {

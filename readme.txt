@@ -96,6 +96,7 @@ Meeting settings for each space, with the choice of meeting style and who schedu
 * Fix      - A single community post's browser title names the author and the post instead of reading Post.
 * Dev      - The Search engine indexing setting is removed and an existing choice there no longer applies: indexing is left to WordPress (Settings > Reading) and your SEO plugin. BuddyNext adds noindex only to community search results and to a member's profile when the member opted out.
 * Dev      - The release build runs the unit tests, flow audit, cert and journeys once.
+* Dev      - New filters buddynext_welcome_covered_by_sources and buddynext_linked_join_welcome_email let a partner whose order joins a member to a linked community send its one email in place of BuddyNext's welcome.
 * Compat   - Aligned with BuddyNext Pro 1.3.3. Install both updates together.
 
 = 1.3.2 - December 2026 =

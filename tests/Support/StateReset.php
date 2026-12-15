@@ -68,7 +68,10 @@ final class StateReset implements BeforeTestHook {
 		// A system join in progress cannot outlive the request that started it.
 		\BuddyNext\Spaces\SpaceLinkService::class          => array(
 			'system_depth' => 0,
+			'source_joins' => array(),
 		),
+		// Welcomes held for the end of one request are that request's.
+		\BuddyNext\Auth\RegistrationEmailListener::class => array( 'held' => array() ),
 		// Event access answers (per viewer and event) are remembered for one request.
 		\BuddyNext\Bridges\EventonomyAccess::class          => array(
 			'ids_memo' => array(),

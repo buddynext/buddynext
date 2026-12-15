@@ -25,11 +25,19 @@ namespace BuddyNext\Auth;
 
 use BuddyNext\Notifications\EmailSender;
 use BuddyNext\Core\PageRouter;
+use BuddyNext\Spaces\SpaceLinkService;
 
 /**
  * Sends the admin-approval registration lifecycle emails.
  */
 class RegistrationEmailListener {
+
+	/**
+	 * Welcomes held to the end of the request: user id => link sources whose own email welcomes a member they join.
+	 *
+	 * @var array<int,string[]>
+	 */
+	private static array $held = array();
 
 	/**
 	 * Hook the registration lifecycle actions.
@@ -77,7 +85,62 @@ class RegistrationEmailListener {
 		if ( VerificationService::is_required() ) {
 			return;
 		}
+
+		/**
+		 * Link sources whose own email welcomes a member they join to a community.
+		 *
+		 * An account a partner's order creates is joined to the partner's linked
+		 * community later in the same request, and the partner's purchase email names
+		 * that community. While any source is listed, the welcome waits for the end of
+		 * the request and is not sent when one of these sources joined the member.
+		 *
+		 * @since 1.3.3
+		 *
+		 * @param string[] $sources Source slugs (empty: send the welcome now).
+		 * @param int      $user_id The new member.
+		 */
+		$sources = array_values( array_filter( array_map( 'strval', (array) apply_filters( 'buddynext_welcome_covered_by_sources', array(), $user_id ) ) ) );
+		if ( $sources ) {
+			self::$held[ $user_id ] = $sources;
+			if ( ! has_action( 'shutdown', array( $this, 'flush_held_welcomes' ) ) ) {
+				add_action( 'shutdown', array( $this, 'flush_held_welcomes' ) );
+			}
+			return;
+		}
 		$this->send_welcome( $user_id );
+	}
+
+	/**
+	 * Send the welcomes held for this request, except to members a covering link
+	 * source joined to a community: that source's email is their one email.
+	 * Runs at shutdown; a caller that needs it sooner (a CLI batch, a test) may call it.
+	 *
+	 * @return void
+	 */
+	public function flush_held_welcomes(): void {
+		$held       = self::$held;
+		self::$held = array();
+		foreach ( $held as $user_id => $sources ) {
+			$joined = array_values( array_intersect( $sources, array_keys( SpaceLinkService::source_joins( $user_id ) ) ) );
+
+			/**
+			 * Send BuddyNext's welcome to a member a partner's order joined to a linked community.
+			 *
+			 * Off by default: the partner's email names the community and is the member's
+			 * one email. Return true to send the welcome as well.
+			 *
+			 * @since 1.3.3
+			 *
+			 * @param bool     $send    Default false.
+			 * @param int      $user_id The new member.
+			 * @param string[] $joined  Link sources that joined the member in this request.
+			 */
+			if ( $joined && ! apply_filters( 'buddynext_linked_join_welcome_email', false, $user_id, $joined ) ) {
+				update_user_meta( $user_id, 'bn_welcome_sent', '1' );
+				continue;
+			}
+			$this->send_welcome( $user_id );
+		}
 	}
 
 	/**
