@@ -100,10 +100,21 @@ class RegistrationEmailListener {
 		 * @param int      $user_id The new member.
 		 */
 		$sources = array_values( array_filter( array_map( 'strval', (array) apply_filters( 'buddynext_welcome_covered_by_sources', array(), $user_id ) ) ) );
+		// Held for this request only. Every path that makes an account for an order
+		// grants in the same call, so the join lands before the request ends: Learnomy's
+		// Purchase_Provisioner::provision() (free checkout, the Test gateway, Stripe and
+		// PayPal returns and webhooks, incoming purchases, WooCommerce order completion),
+		// Access_Grant_Service::grant() (store bridges, webhooks, WP Fusion), the admin
+		// CSV enrol and Learnomy Pro's add-by-email to a Space and LTI launch (checked
+		// for 1.3.3). An account WooCommerce makes at its own checkout is the customer
+		// signing up, so it is welcomed like any sign-up even when an offline payment is
+		// granted in a later request. A path that made the account in one request and
+		// granted in a later one would need the hold kept on the account instead.
 		if ( $sources ) {
 			self::$held[ $user_id ] = $sources;
 			if ( ! has_action( 'shutdown', array( $this, 'flush_held_welcomes' ) ) ) {
-				add_action( 'shutdown', array( $this, 'flush_held_welcomes' ) );
+				// After the partners' own end-of-request emails (priority 10).
+				add_action( 'shutdown', array( $this, 'flush_held_welcomes' ), 100 );
 			}
 			return;
 		}
@@ -127,7 +138,8 @@ class RegistrationEmailListener {
 			 * Send BuddyNext's welcome to a member a partner's order joined to a linked community.
 			 *
 			 * Off by default: the partner's email names the community and is the member's
-			 * one email. Return true to send the welcome as well.
+			 * one email. Return true to send the welcome as well. A partner returns true
+			 * when its own email did not go out (BuddyNext Pro for Learnomy).
 			 *
 			 * @since 1.3.3
 			 *

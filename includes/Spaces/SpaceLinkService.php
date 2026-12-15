@@ -175,6 +175,40 @@ final class SpaceLinkService {
 	}
 
 	/**
+	 * Spaces linked to any of a set of objects, in one indexed query.
+	 *
+	 * @param string                               $source  Source slug.
+	 * @param array<int,array{type:string,id:int}> $objects Objects of that source.
+	 * @return array<int,array{type:string,id:int}> Space id => the object it is linked to.
+	 */
+	public function spaces_for_objects( string $source, array $objects ): array {
+		global $wpdb;
+		$keys = array();
+		foreach ( $objects as $object ) {
+			if ( (int) ( $object['id'] ?? 0 ) > 0 ) {
+				$keys[ self::key( $source, (string) $object['type'], (int) $object['id'] ) ] = true;
+			}
+		}
+		if ( ! $keys ) {
+			return array();
+		}
+		$keys = array_keys( $keys );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- one indexed meta_key IN lookup; the placeholders are built to match.
+		$rows = $wpdb->get_results( $wpdb->prepare( "SELECT bn_space_id, meta_key FROM {$wpdb->prefix}bn_space_meta WHERE meta_key IN (" . implode( ',', array_fill( 0, count( $keys ), '%s' ) ) . ')', $keys ) );
+		$out  = array();
+		foreach ( (array) $rows as $row ) {
+			$parts = explode( ':', substr( (string) $row->meta_key, strlen( self::META_PREFIX ) ) );
+			if ( 3 === count( $parts ) ) {
+				$out[ (int) $row->bn_space_id ] = array(
+					'type' => $parts[1],
+					'id'   => (int) $parts[2],
+				);
+			}
+		}
+		return $out;
+	}
+
+	/**
 	 * Spaces a member belongs to that carry a link from one source.
 	 *
 	 * One query for the member, not one per enrolment: it also stays correct for a
@@ -393,14 +427,11 @@ final class SpaceLinkService {
 			return true;
 		}
 
-		$grant = static fn(): bool => true;
-		add_filter( 'buddynext_can_join_space', $grant, 99 );
 		++self::$system_depth;
 		try {
-			$result = $members->join( $space_id, $user_id );
+			$result = self::past_join_gate( static fn() => $members->join( $space_id, $user_id ) );
 		} finally {
 			--self::$system_depth;
-			remove_filter( 'buddynext_can_join_space', $grant, 99 );
 		}
 		if ( is_wp_error( $result ) ) {
 			return false;
@@ -409,6 +440,42 @@ final class SpaceLinkService {
 			self::$source_joins[ $user_id ][ $source ][] = $space_id;
 		}
 		return true;
+	}
+
+	/**
+	 * Whether the member is in the space, or join_from_source() would put them in now.
+	 *
+	 * The same rule the join applies (the space's join gate passed, bans, archives and
+	 * a missing space still refuse), asked without joining: an email built before the
+	 * join names only a community the member will really be in.
+	 *
+	 * @param int $space_id Space.
+	 * @param int $user_id  Member.
+	 * @return bool
+	 */
+	public function can_join_from_source( int $space_id, int $user_id ): bool {
+		if ( $space_id <= 0 || $user_id <= 0 ) {
+			return false;
+		}
+		$members = new SpaceMemberService();
+		return $members->is_member( $space_id, $user_id )
+			|| null === self::past_join_gate( static fn() => $members->join_refusal( $space_id, $user_id ) );
+	}
+
+	/**
+	 * Run a join, or its check, with the space's join gate passed: the link is the grant.
+	 *
+	 * @param callable $run What to run.
+	 * @return mixed What it returned.
+	 */
+	private static function past_join_gate( callable $run ) {
+		$grant = static fn(): bool => true;
+		add_filter( 'buddynext_can_join_space', $grant, 99 );
+		try {
+			return $run();
+		} finally {
+			remove_filter( 'buddynext_can_join_space', $grant, 99 );
+		}
 	}
 
 	/**
