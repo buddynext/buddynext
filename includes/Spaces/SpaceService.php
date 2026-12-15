@@ -1501,7 +1501,7 @@ class SpaceService {
 		// each child and its own sub-tree intact as an independent top-level space,
 		// mirroring how update() detaches a space.
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		$child_spaces = (array) $wpdb->get_results( $wpdb->prepare( "SELECT id, slug FROM {$wpdb->prefix}bn_spaces WHERE parent_id = %d", $space_id ) );
+		$child_spaces = (array) $wpdb->get_results( $wpdb->prepare( "SELECT id, slug, owner_id, is_archived FROM {$wpdb->prefix}bn_spaces WHERE parent_id = %d ORDER BY id", $space_id ) );
 		if ( $child_spaces ) {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 			$wpdb->update(
@@ -1513,13 +1513,34 @@ class SpaceService {
 			);
 			foreach ( $child_spaces as $child ) {
 				$child_id = (int) $child->id;
+				$changes  = array( 'parent_id' => null );
+				// Another member's sub-space that now puts them past Max spaces per member arrives
+				// archived: kept whole, not counted, and restorable once they are under the limit
+				// (restoring checks it). The deleter's own were refused above.
+				if ( empty( $child->is_archived ) && (int) $child->owner_id !== $user_id
+					&& null !== $this->member_cap_error( (int) $child->owner_id, $user_id, 1, 1 ) ) {
+					// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+					$wpdb->update(
+						$wpdb->prefix . 'bn_spaces',
+						array(
+							'is_archived' => 1,
+							'archived_at' => current_time( 'mysql', true ),
+						),
+						array( 'id' => $child_id ),
+						array( '%d', '%s' ),
+						array( '%d' )
+					);
+					$changes['is_archived'] = 1;
+					/** This action is documented in includes/Spaces/SpaceService.php */
+					do_action( 'buddynext_space_archived', $child_id, $user_id );
+				}
 				wp_cache_delete( "space_{$child_id}", self::CACHE_GROUP );
 				if ( ! empty( $child->slug ) ) {
 					wp_cache_delete( 'space_slug_' . $child->slug, self::CACHE_GROUP );
 				}
 
 				/** This action is documented in includes/Spaces/SpaceService.php */
-				do_action( 'buddynext_space_updated', $child_id, $user_id, array( 'parent_id' => null ) );
+				do_action( 'buddynext_space_updated', $child_id, $user_id, $changes );
 			}
 		}
 

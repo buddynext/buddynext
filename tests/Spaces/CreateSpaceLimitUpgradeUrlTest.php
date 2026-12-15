@@ -192,6 +192,29 @@ class CreateSpaceLimitUpgradeUrlTest extends \WP_UnitTestCase {
 		wp_cache_flush();
 
 		$this->assertNotInstanceOf( \WP_Error::class, $spaces->delete( $parent, $owner ), "The moderator's limit does not stop the owner deleting their own space." );
+		wp_cache_flush();
+		$room = $spaces->get( $sub );
+		$this->assertNotNull( $room, 'The sub-space is kept.' );
+		$this->assertSame( 0, (int) ( $room['parent_id'] ?? 0 ), 'It is top-level now.' );
+		$this->assertNotEmpty( $room['is_archived'], 'It arrives archived, so the moderator stays within their limit.' );
+		$this->assertInstanceOf( \WP_Error::class, $spaces->unarchive( $sub, $mod ), 'Restoring it checks the limit.' );
+	}
+
+	public function test_another_members_sub_space_within_their_limit_stays_live(): void {
+		$owner = self::factory()->user->create( array( 'role' => 'subscriber' ) );
+		$mod   = self::factory()->user->create( array( 'role' => 'subscriber' ) );
+		update_option( 'buddynext_space_allow_sub', '1' );
+		update_option( 'buddynext_space_max_per_member', 1 );
+		$spaces = buddynext_service( 'spaces' );
+		$parent = $spaces->create( $owner, array( 'name' => 'Open hub', 'slug' => 'del-open-hub' ) );
+		$sub    = $spaces->create( $owner, array( 'name' => 'Free room', 'slug' => 'del-free-room', 'parent_id' => $parent ) );
+		global $wpdb;
+		$wpdb->update( $wpdb->prefix . 'bn_spaces', array( 'owner_id' => $mod ), array( 'id' => $sub ) );
+		wp_cache_flush();
+
+		$this->assertNotInstanceOf( \WP_Error::class, $spaces->delete( $parent, $owner ) );
+		wp_cache_flush();
+		$this->assertEmpty( $spaces->get( $sub )['is_archived'], 'A member with room under their limit keeps it live.' );
 	}
 
 	public function test_the_transfer_route_refuses_a_receiver_at_the_cap(): void {
