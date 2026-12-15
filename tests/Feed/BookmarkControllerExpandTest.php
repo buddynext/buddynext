@@ -138,8 +138,10 @@ class BookmarkControllerExpandTest extends \WP_UnitTestCase {
 		$this->assertSame( 200, $response->get_status() );
 		$data = $response->get_data();
 
-		// Total reflects bookmark row count; items is filtered.
-		$this->assertSame( 1, (int) $data['total'] );
+		// The list and its total agree: on the last page the total is what the
+		// member can see, so a hidden saved post is not counted as "1 saved"
+		// above an empty list.
+		$this->assertSame( 0, (int) $data['total'] );
 		$this->assertCount( 0, $data['items'] );
 	}
 

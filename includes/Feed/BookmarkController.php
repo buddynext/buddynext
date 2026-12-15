@@ -190,10 +190,15 @@ class BookmarkController extends BaseRestController {
 		// card (author + content_html + viewer_state + media), not a raw row (#10104866988).
 		$items = ( new FeedController() )->enrich_for_rest( $items, $user_id );
 
+		// The total counts saved rows, but a saved post the member can no longer
+		// see (deleted, now private, its photos narrowed to Only me) is left out of
+		// the items. On the last page the visible count is known, so report that.
+		$total = $has_more ? $this->bookmarks()->count_bookmarks( $user_id ) : $offset + count( $items );
+
 		return new WP_REST_Response(
 			array(
 				'items'    => $items,
-				'total'    => $this->bookmarks()->count_bookmarks( $user_id ),
+				'total'    => $total,
 				'page'     => $page,
 				'per_page' => $per_page,
 				'has_more' => $has_more,
