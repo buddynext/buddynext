@@ -309,6 +309,9 @@ class NotificationMessageService {
 					$this->resolve_space_name( $object_id )
 				);
 
+			case 'bn.space_parent_deleted':
+				return $this->parent_deleted_message( $object_id, $data );
+
 			case 'bn.space_join_declined':
 				return sprintf(
 					/* translators: %s: space name. */
@@ -743,6 +746,11 @@ class NotificationMessageService {
 					'tone'  => 'accent',
 					'label' => __( 'Space ownership', 'buddynext' ),
 				),
+				'bn.space_parent_deleted'     => array(
+					'icon'  => 'layers',
+					'tone'  => 'info',
+					'label' => __( 'Sub-space now top-level', 'buddynext' ),
+				),
 				'bn.space_join_approved'      => array(
 					'icon'  => 'check-circle',
 					'tone'  => 'success',
@@ -1042,6 +1050,7 @@ class NotificationMessageService {
 			case 'bn.space_join_declined':
 			case 'bn.space_role_changed':
 			case 'bn.space_ownership_received':
+			case 'bn.space_parent_deleted':
 			case 'bn.space_media_unlinked':
 				return $object_id > 0 ? PageRouter::space_url( $object_id ) : PageRouter::spaces_url();
 
@@ -1210,6 +1219,55 @@ class NotificationMessageService {
 		}
 		$name = trim( (string) $user->display_name );
 		return '' !== $name ? $name : __( 'Someone', 'buddynext' );
+	}
+
+	/**
+	 * The sentence for a sub-space owner whose parent space was deleted.
+	 *
+	 * @param int                  $object_id First sub-space that moved.
+	 * @param array<string, mixed> $data      Stored payload: spaces moved, spaces archived.
+	 * @return string
+	 */
+	private function parent_deleted_message( int $object_id, array $data ): string {
+		$moved    = max( 1, count( (array) ( $data['spaces'] ?? array() ) ) );
+		$archived = count( (array) ( $data['archived'] ?? array() ) );
+		$name     = $this->resolve_space_name( $object_id );
+
+		if ( 1 === $moved ) {
+			$message = sprintf(
+				/* translators: %s: space name. */
+				__( 'The space your sub-space was in has been deleted, so %s is now a top-level space.', 'buddynext' ),
+				$name
+			);
+			return $archived > 0
+				? $message . ' ' . __( 'It was archived because you\'re at your limit; restore it once you\'re under it.', 'buddynext' )
+				: $message;
+		}
+
+		$message = sprintf(
+			/* translators: 1: space name, 2: number of other sub-spaces. */
+			_n(
+				'The space your sub-spaces were in has been deleted, so %1$s and %2$s other sub-space are now top-level spaces.',
+				'The space your sub-spaces were in has been deleted, so %1$s and %2$s other sub-spaces are now top-level spaces.',
+				$moved - 1,
+				'buddynext'
+			),
+			$name,
+			number_format_i18n( $moved - 1 )
+		);
+		if ( $archived > 0 ) {
+			$message .= ' ' . sprintf(
+				/* translators: %s: number of sub-spaces archived. */
+				_n(
+					'%s of them was archived because you\'re at your limit; restore it once you\'re under it.',
+					'%s of them were archived because you\'re at your limit; restore them once you\'re under it.',
+					$archived,
+					'buddynext'
+				),
+				number_format_i18n( $archived )
+			);
+		}
+		return $message;
 	}
 
 	/**

@@ -1511,6 +1511,7 @@ class SpaceService {
 				array( '%d' ),
 				array( '%d' )
 			);
+			$rehomed = array();
 			foreach ( $child_spaces as $child ) {
 				$child_id = (int) $child->id;
 				$changes  = array( 'parent_id' => null );
@@ -1541,7 +1542,26 @@ class SpaceService {
 
 				/** This action is documented in includes/Spaces/SpaceService.php */
 				do_action( 'buddynext_space_updated', $child_id, $user_id, $changes );
+
+				$rehomed[] = array(
+					'id'       => $child_id,
+					'owner_id' => (int) $child->owner_id,
+					'archived' => isset( $changes['is_archived'] ),
+				);
 			}
+
+			/**
+			 * Fires once when a deleted space's sub-spaces have become top-level spaces.
+			 *
+			 * @since 1.3.3
+			 *
+			 * @param int                                               $space_id The space being deleted.
+			 * @param int                                               $user_id  Member deleting it.
+			 * @param array<int,array{id:int,owner_id:int,archived:bool}> $rehomed  Each sub-space, its owner, and
+			 *                                                                     whether it arrived archived because
+			 *                                                                     its owner is at Max spaces per member.
+			 */
+			do_action( 'buddynext_space_subspaces_rehomed', $space_id, $user_id, $rehomed );
 		}
 
 		// A big Space cannot be torn down in one request: its posts alone would loop

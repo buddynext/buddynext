@@ -246,6 +246,14 @@ class EmailEditor {
 					'preview' => __( 'You now own {{space_name}}.', 'buddynext' ),
 					'body'    => __( "Hi {{recipient_name}},\n\nYou are now the owner of <strong>{{space_name}}</strong> on {{site_name}}. As the owner you manage its settings, members and moderation.\n\n<a href=\"{{space_url}}\">Open the space →</a>\n\n<a href=\"{{unsubscribe_url}}\">Unsubscribe</a>", 'buddynext' ),
 				),
+				'bn.space_parent_deleted'     => array(
+					'name'    => __( 'Sub-space moved to the top level', 'buddynext' ),
+					'trigger' => __( 'When a space is deleted and a sub-space another member owns becomes a top-level space', 'buddynext' ),
+					'tokens'  => array( '{{user_name}}', '{{action_url}}', '{{notification_message}}', '{{site_name}}', '{{site_url}}', '{{login_url}}', '{{unsubscribe_url}}' ),
+					'subject' => __( 'Your sub-space on {{site_name}} is now a top-level space', 'buddynext' ),
+					'preview' => __( 'The space it was in has been deleted', 'buddynext' ),
+					'body'    => __( "Hi {{user_name}},\n\n{{notification_message}}\n\n<a href=\"{{action_url}}\">Open the space →</a>\n\n<a href=\"{{unsubscribe_url}}\">Unsubscribe</a>", 'buddynext' ),
+				),
 			),
 			__( 'Moderation', 'buddynext' ) => array(
 				'bn.strike_issued'    => array(

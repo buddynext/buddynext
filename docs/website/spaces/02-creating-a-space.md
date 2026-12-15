@@ -86,7 +86,7 @@ Content that belongs to a companion plugin is not BuddyNext's to delete, so dele
 - **Eventonomy:** BuddyNext tells Eventonomy, which closes the events homed in the space.
 - **Member Blog and Listing plugins:** articles and listings stay where they are, and their feed cards move to the site feed or another open space.
 
-Sub-spaces are **not** deleted. If the space you delete is a parent, each of its sub-spaces is kept and moved up to the top level, becoming an independent space with all of its own members and posts intact - rather than being removed or left pointing at a parent that no longer exists.
+Sub-spaces are **not** deleted. If the space you delete is a parent, each of its sub-spaces is kept and moved up to the top level, becoming an independent space with all of its own members and posts intact - rather than being removed or left pointing at a parent that no longer exists. Each sub-space owner other than you gets one notification (bell and email, following their notification settings) saying their sub-space is now a top-level space, and whether it arrived archived because they are at their limit.
 
 Only the owner or a site admin can delete a space.
 

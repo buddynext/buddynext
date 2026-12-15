@@ -233,6 +233,14 @@ class NotificationPrefCatalogue {
 				'default_email_freq' => 'immediate',
 				'can_email'          => true,
 			),
+			'bn.space_parent_deleted'     => array(
+				'label'              => __( 'Sub-space moved to the top level', 'buddynext' ),
+				'description'        => __( 'The space your sub-space was in was deleted, so your sub-space is now a top-level space.', 'buddynext' ),
+				'group'              => self::GROUP_SPACES,
+				'default_on_site'    => true,
+				'default_email_freq' => 'immediate',
+				'can_email'          => true,
+			),
 			'bn.space_join_declined'      => array(
 				'label'              => __( 'Space request declined', 'buddynext' ),
 				'description'        => __( 'Your request to join a space was declined.', 'buddynext' ),

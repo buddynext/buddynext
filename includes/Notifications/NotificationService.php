@@ -42,6 +42,7 @@ class NotificationService {
 			'bn.space_request_approved',
 			'bn.space_join_declined',
 			'bn.space_ownership_received',
+			'bn.space_parent_deleted',
 			'bn.space_role_changed',
 			'bn.bulk_invite',
 			'bn.space_media_unlinked',

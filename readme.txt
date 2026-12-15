@@ -83,6 +83,7 @@ Direct messaging and media are powered by the MediaVerse companion plugin. Buddy
 Meeting settings for each space, with the choice of meeting style and who schedules.
 
 * New      - A space's Integrations settings has a Meetings section: turn the Meetings tab on, choose the meeting style and who may schedule, and decide whether members are emailed about new meetings.
+* New      - When a space is deleted, each member whose sub-space becomes a top-level space gets one notification saying so, and whether it arrived archived because they are at Max spaces per member; it can be turned off and follows their email settings.
 * Improve  - Works with All in One SEO and SEOPress: profile, space, post and hashtag pages give the SEO plugin their own title, description, image and canonical link, as they already do with Yoast SEO and Rank Math.
 * Improve  - Without an SEO plugin, each community page has one title, description, canonical link and set of Open Graph tags, and X reads the shared title, description and image from the Open Graph tags.
 * Fix      - With The SEO Framework or Slim SEO active, community pages have one canonical link and one set of social tags again, and profile, space, post and hashtag pages give the SEO plugin their own title, description, image and canonical link.
@@ -98,6 +99,7 @@ Meeting settings for each space, with the choice of meeting style and who schedu
 * Dev      - The Search engine indexing setting is removed and an existing choice there no longer applies: indexing is left to WordPress (Settings > Reading) and your SEO plugin. BuddyNext adds noindex only to community search results and to a member's profile when the member opted out.
 * Dev      - The release build runs the unit tests, flow audit, cert and journeys once.
 * Dev      - New filters buddynext_welcome_covered_by_sources and buddynext_linked_join_welcome_email let a partner whose order joins a member to a linked community send its one email in place of BuddyNext's welcome.
+* Dev      - New action buddynext_space_subspaces_rehomed fires once per deleted space with the sub-spaces that became top-level spaces.
 * Compat   - Aligned with BuddyNext Pro 1.3.3. Install both updates together.
 
 = 1.3.2 - December 2026 =
