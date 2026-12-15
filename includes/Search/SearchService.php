@@ -216,7 +216,7 @@ class SearchService {
 	 * @param int $viewer_id Logged-in viewer.
 	 * @return int[] Space ids, membership plus verified entitlements.
 	 */
-	private static function viewer_space_ids( int $viewer_id ): array {
+	public static function viewer_space_ids( int $viewer_id ): array {
 		if ( isset( self::$viewer_space_memo[ $viewer_id ] ) ) {
 			return self::$viewer_space_memo[ $viewer_id ];
 		}

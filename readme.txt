@@ -83,6 +83,9 @@ Direct messaging and media are powered by the MediaVerse companion plugin. Buddy
 Meeting settings for each space, with the choice of meeting style and who schedules.
 
 * New      - A space's Integrations settings has a Meetings section: turn the Meetings tab on, choose the meeting style and who may schedule, and decide whether members are emailed about new meetings.
+* Fix      - A photo post whose photos are all narrowed to Only me after posting is withdrawn for other members and guests instead of showing an empty card, and comes back when a photo is visible again.
+* Fix      - The first member to register after onboarding is switched on is always asked to finish the welcome wizard.
+* Fix      - Topics of a forum made private in Jetonomy no longer show in community search to people outside its Space.
 * Dev      - The release build runs the unit tests, flow audit, cert and journeys once.
 * Compat   - Aligned with BuddyNext Pro 1.3.3. Install both updates together.
 

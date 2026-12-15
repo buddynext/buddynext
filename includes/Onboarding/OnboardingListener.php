@@ -32,6 +32,11 @@ class OnboardingListener implements ListenerInterface {
 	public function register(): void {
 		// The no-script way out of the wizard: a plain form post that skips it (the steps themselves need JavaScript).
 		add_action( 'admin_post_bn_onboarding_skip', array( $this, 'handle_skip' ) );
+		// Onboarding goes live on the Features save that turns it on, and at the latest when a
+		// member registers: stamp the cut-off before any gate can read a missing one.
+		add_action( 'add_option_buddynext_features', array( $this, 'stamp_gate_on_features_save' ), 10, 0 );
+		add_action( 'update_option_buddynext_features', array( $this, 'stamp_gate_on_features_save' ), 10, 0 );
+		add_action( 'user_register', array( $this, 'stamp_gate_on_register' ), 1, 1 );
 		add_action( 'user_register', array( $this, 'reconcile_invites_on_register' ), 16, 1 );
 		// Schedule the two onboarding nudges the moment the member registers, each as
 		// an Action Scheduler single action due at its offset (card 10264295353).
@@ -47,6 +52,32 @@ class OnboardingListener implements ListenerInterface {
 		add_action( 'bn_onboarding_nudge_72h', array( $this, 'handle_onboarding_nudge' ), 10, 1 );
 		add_action( 'template_redirect', array( $this, 'maybe_redirect_to_onboarding' ), 5 );
 		add_action( 'buddynext_async_send_invite_email', array( $this, 'handle_async_invite_email' ), 10, 1 );
+	}
+
+	/**
+	 * Stamp the onboarding cut-off when a Features save leaves onboarding on.
+	 *
+	 * @return void
+	 */
+	public function stamp_gate_on_features_save(): void {
+		OnboardingService::stamp_gate_since( time() );
+	}
+
+	/**
+	 * Stamp a missing onboarding cut-off no later than this member's registration.
+	 *
+	 * So the member who registers first after onboarding went live must onboard. A
+	 * member created with an older date (an import) counts as existing and is not
+	 * allowed to move the cut-off back over members who registered since.
+	 *
+	 * @param int $user_id New member.
+	 * @return void
+	 */
+	public function stamp_gate_on_register( int $user_id ): void {
+		$user = get_userdata( $user_id );
+		if ( $user ) {
+			OnboardingService::stamp_gate_since( max( (int) strtotime( (string) $user->user_registered . ' UTC' ), time() - MINUTE_IN_SECONDS ) );
+		}
 	}
 
 	/**

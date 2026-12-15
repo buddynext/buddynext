@@ -3017,6 +3017,10 @@ class Installer {
 		// asked separately, and re-asked from scratch after this.
 		self::flush_schema_check();
 
+		// Onboarding is on by default, so activation is when it goes live: every member
+		// already here is the existing community. A no-op once stamped.
+		\BuddyNext\Onboarding\OnboardingService::stamp_gate_since( time() );
+
 		// Fresh install: give the new community the full experience on day one
 		// (discovery, DM, engagement surfaces, default notifications, baseline
 		// spam protection). add_option never clobbers an existing value. Starter

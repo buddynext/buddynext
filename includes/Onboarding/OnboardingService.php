@@ -51,6 +51,11 @@ class OnboardingService {
 	private const INTERESTS_KEY_PREFIX = 'interests_';
 
 	/**
+	 * Option holding the Unix time onboarding went live (stamp_gate_since()).
+	 */
+	public const GATE_SINCE_OPTION = 'buddynext_onboarding_gate_since';
+
+	/**
 	 * User meta key for the current step.
 	 */
 	private const META_STEP = 'bn_onboarding_step';
@@ -103,23 +108,45 @@ class OnboardingService {
 			return false;
 		}
 
-		// Grandfather the existing community: the wizard is for *new* members and
-		// must never retroactively trap members who registered before onboarding
-		// was switched on. Record the moment the gate first goes live and only
-		// require members who registered at or after it.
-		$gate_since = (int) get_option( 'buddynext_onboarding_gate_since', 0 );
-		if ( 0 === $gate_since ) {
-			$gate_since = time();
-			update_option( 'buddynext_onboarding_gate_since', $gate_since );
+		$user_obj = get_userdata( $user_id );
+		if ( ! $user_obj ) {
+			return false;
 		}
 
-		$user_obj   = get_userdata( $user_id );
-		$registered = $user_obj ? (int) strtotime( (string) $user_obj->user_registered . ' UTC' ) : 0;
+		// Grandfather the existing community: the wizard is for *new* members and
+		// must never retroactively trap members who registered before onboarding
+		// was switched on. The cut-off is stamped when onboarding goes live
+		// (activation, the Features save, at the latest a member's registration:
+		// stamp_gate_since()), so the first new member can never land before it.
+		// Stamping here is the last resort for a site whose stamp went missing;
+		// no member has registered since then, or registration would have stamped it.
+		self::stamp_gate_since( time() );
+		$gate_since = (int) get_option( self::GATE_SINCE_OPTION, 0 );
+
+		$registered = (int) strtotime( (string) $user_obj->user_registered . ' UTC' );
 		if ( $registered > 0 && $registered < $gate_since ) {
 			return false;
 		}
 
 		return true;
+	}
+
+	/**
+	 * Record the moment onboarding went live, once, when onboarding is on.
+	 *
+	 * Members registered before the stamp are the existing community and never
+	 * meet the wizard; members registered at or after it must finish it. The
+	 * first stamp wins and is never moved.
+	 *
+	 * @since 1.3.3
+	 *
+	 * @param int $since Unix time onboarding went live.
+	 * @return void
+	 */
+	public static function stamp_gate_since( int $since ): void {
+		if ( $since > 0 && ( new \BuddyNext\Core\FeatureRegistry() )->is_enabled( 'onboarding' ) ) {
+			add_option( self::GATE_SINCE_OPTION, $since );
+		}
 	}
 
 	/**

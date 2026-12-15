@@ -2309,7 +2309,56 @@ class PostService {
 			);
 		}
 
+		// Gate 6 - a photo post whose every file the viewer may no longer open. 404, as for a
+		// post the viewer cannot see: an empty card would still say the post exists.
+		if ( $this->media_withdrawn_from( $post, $viewer_id ) ) {
+			return new WP_Error(
+				'post_not_found',
+				__( 'Post not found.', 'buddynext' ),
+				array( 'status' => 404 )
+			);
+		}
+
 		return null;
+	}
+
+	/**
+	 * Whether a post has nothing left to show this viewer because its media is hidden from them.
+	 *
+	 * True when the post carries media, the viewer may open none of it (its owner narrowed the
+	 * files in WPMediaVerse after posting, to Only me for example), and the author wrote nothing
+	 * beside it: no text, link or poll. The card would be an empty body, so every read gate
+	 * withdraws it for this viewer. A gallery with one file still visible keeps its card, and the
+	 * card comes back by itself once the files are visible again. The author always keeps it.
+	 * Answers false without WPMediaVerse, as every media surface degrades open.
+	 *
+	 * @since 1.3.3
+	 *
+	 * @param array<string,mixed> $post   Post row or hydrated post.
+	 * @param int                 $viewer Viewer (0 = guest).
+	 * @return bool
+	 */
+	public function media_withdrawn_from( array $post, int $viewer ): bool {
+		$media = $post['media_ids'] ?? array();
+		$media = array_filter( array_map( 'intval', is_array( $media ) ? $media : (array) json_decode( (string) $media, true ) ) );
+		if ( array() === $media || ( $viewer > 0 && (int) ( $post['user_id'] ?? 0 ) === $viewer )
+			|| '' !== trim( wp_strip_all_tags( (string) ( $post['content'] ?? '' ) ) )
+			|| '' !== (string) ( $post['link_url'] ?? '' )
+			|| 'poll' === (string) ( $post['type'] ?? '' ) ) {
+			return false;
+		}
+
+		$privacy = \BuddyNext\Media\MediaClient::privacy();
+		if ( ! is_object( $privacy ) || ! method_exists( $privacy, 'can_view' ) ) {
+			return false;
+		}
+		foreach ( $media as $media_id ) {
+			if ( $privacy->can_view( $media_id, $viewer ) ) {
+				return false;
+			}
+		}
+
+		return true;
 	}
 
 	/**
@@ -2450,6 +2499,8 @@ class PostService {
 				array_map( static fn( $p ): int => (int) ( $p['user_id'] ?? 0 ), array_filter( $rows ) )
 			)
 		);
+		// Gate 6 reads each post's media privacy: load the batch's media in one go.
+		buddynext_service( 'feed' )->prime_media( array_filter( $rows ) );
 
 		$visible       = array();
 		$space_visible = array();
@@ -2509,6 +2560,11 @@ class PostService {
 
 			// Gate 4 — private posts (author-only).
 			if ( 'private' === ( $post['privacy'] ?? '' ) && ! $is_author ) {
+				continue;
+			}
+
+			// Gate 6 — every file of the post hidden from the viewer (mirrors visibility_error()).
+			if ( $this->media_withdrawn_from( $post, $viewer ) ) {
 				continue;
 			}
 

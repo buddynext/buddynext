@@ -465,6 +465,8 @@ class WPMediaVerseBridge {
 
 		add_action( 'buddynext_post_created', array( $this, 'on_post_privacy_changed' ), 10, 1 );
 		add_action( 'buddynext_post_updated', array( $this, 'on_post_privacy_changed' ), 10, 1 );
+		// A file narrowed or widened after posting changes who may see its photo post.
+		add_action( 'mvs_media_privacy_changed', array( $this, 'on_media_privacy_changed' ), 10, 1 );
 		add_action( 'buddynext_mvs_media_activity', array( $this, 'publish_media_activity' ), 10, 3 );
 		add_action( 'buddynext_mvs_group_activity', array( $this, 'publish_group_activity' ), 10, 2 );
 		add_filter( 'mvs_story_keep_item', array( $this, 'keep_story_item_in_post' ), 10, 2 );
@@ -1480,6 +1482,39 @@ class WPMediaVerseBridge {
 			: '';
 
 		$this->publish_media_activity( $media_id, $author_id, $type );
+	}
+
+	/**
+	 * Rebuild the cached feeds that show a file whose privacy just changed.
+	 *
+	 * The read gates decide per viewer whether a photo post still has a file to show
+	 * (PostService::media_withdrawn_from()), so narrowing a file to Only me withdraws
+	 * its card and widening it again brings the card back. Only the caches can lag: the
+	 * author's feeds and profile, the Space feed and the Explore decks are rebuilt now,
+	 * the same as for a post edit; another member's cached home page follows within its
+	 * 30-second lifetime.
+	 *
+	 * @since 1.3.3
+	 *
+	 * @param int $media_id Media id whose privacy changed.
+	 * @return void
+	 */
+	public function on_media_privacy_changed( $media_id ): void {
+		$posts = new PostService();
+		$ids   = $posts->ids_with_media( (int) $media_id, 'published' );
+		if ( array() === $ids ) {
+			return;
+		}
+		$cache = buddynext_service( 'feed_cache' );
+		foreach ( $ids as $post_id ) {
+			$post = $posts->get( $post_id );
+			if ( null === $post ) {
+				continue;
+			}
+			$cache->invalidate_writer( (int) $post['user_id'] );
+			$cache->invalidate_space( (int) ( $post['space_id'] ?? 0 ) );
+		}
+		\BuddyNext\Feed\ExploreService::flush_decks();
 	}
 
 	/**
