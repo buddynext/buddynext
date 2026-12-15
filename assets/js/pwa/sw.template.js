@@ -76,6 +76,20 @@ async function bnTrim(cacheName, limit) {
   }
 }
 
+// Is this path wp-admin (admin-ajax.php included) or the login screen?
+function bnIsAdminPath(pathname) {
+  return pathname.indexOf(ADMIN_PATH) === 0 || pathname.indexOf(LOGIN_PATH) === 0;
+}
+
+// Was this request made by an admin or login page? For a page that sent no referrer.
+async function bnFromAdminClient(event) {
+  if (!event.clientId) {
+    return false;
+  }
+  const client = await self.clients.get(event.clientId);
+  return !!client && bnIsAdminPath(new URL(client.url).pathname);
+}
+
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(SHELL_CACHE).then(async (cache) => {
@@ -126,7 +140,16 @@ self.addEventListener('fetch', (event) => {
 
   // wp-admin and the login screen must never be intercepted: they are
   // authenticated, nonce-bearing, and a stale copy locks an owner out.
-  if (url.pathname.indexOf(ADMIN_PATH) === 0 || url.pathname.indexOf(LOGIN_PATH) === 0) {
+  if (bnIsAdminPath(url.pathname)) {
+    return;
+  }
+
+  // Nor anything an admin or login PAGE loads. BuddyNext's own scripts live under
+  // /wp-content/plugins/, not /wp-admin/, so the path test above let the worker
+  // answer an admin screen's plugin script from its cache: a same-version build
+  // gave the owner the old Add order script until the cache refreshed. The
+  // referrer names the page; the client check below covers a page that sends none.
+  if (request.referrer && bnIsAdminPath(new URL(request.referrer).pathname)) {
     return;
   }
 
@@ -183,6 +206,11 @@ self.addEventListener('fetch', (event) => {
   // precached without ?ver=) is only the offline fallback.
   event.respondWith(
     (async () => {
+      // An admin page that sent no referrer: plain network, no cache read or write.
+      if (await bnFromAdminClient(event)) {
+        return fetch(request);
+      }
+
       const exact = await caches.match(request);
 
       const network = fetch(request).then(async (response) => {

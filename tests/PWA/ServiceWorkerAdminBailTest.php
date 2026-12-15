@@ -162,4 +162,35 @@ class ServiceWorkerAdminBailTest extends \WP_UnitTestCase {
 			'the login path must still be injected and still point at wp-login.php'
 		);
 	}
+
+	/**
+	 * An admin page's own subresources are never served from the worker's cache.
+	 *
+	 * BuddyNext's scripts live under /wp-content/plugins/, so a path test on the
+	 * request alone let the worker answer an admin screen's plugin script from cache
+	 * (QA saw the old Add order script after a same-version build). The worker must
+	 * also look at the page that made the request: its referrer, and the client when
+	 * no referrer was sent.
+	 *
+	 * @return void
+	 */
+	public function test_requests_made_by_an_admin_page_are_not_intercepted(): void {
+		$js = $this->worker_js();
+
+		$this->assertMatchesRegularExpression(
+			'~if \(request\.referrer && bnIsAdminPath\(new URL\(request\.referrer\)\.pathname\)\) \{\s*return;~',
+			$js,
+			'a request whose referrer is a wp-admin or login page must bail before respondWith()'
+		);
+		$this->assertMatchesRegularExpression(
+			'~if \(await bnFromAdminClient\(event\)\) \{\s*return fetch\(request\);~',
+			$js,
+			'an admin page that sends no referrer must get the network, never a cached copy'
+		);
+		$this->assertLessThan(
+			strpos( $js, 'event.respondWith(' ),
+			strpos( $js, 'request.referrer && bnIsAdminPath' ),
+			'the referrer bail must run before the worker answers anything'
+		);
+	}
 }
