@@ -13,6 +13,13 @@
 
 declare( strict_types=1 );
 
+// A Local or MAMP shell exports PHPRC, a php.ini that loads extensions built for another
+// PHP. The separate-process tests start a fresh PHP from this environment, and its startup
+// warnings ("Failed loading opcache.so") arrive as output the child test fails on. Children
+// inherit this process's environment, so the suite drops PHPRC here and runs the same from
+// any shell, not only under `env -u PHPRC`.
+putenv( 'PHPRC' );
+
 // Point to Composer autoloader so BuddyNext\* classes resolve.
 $autoloader = dirname( __DIR__ ) . '/vendor/autoload.php';
 
