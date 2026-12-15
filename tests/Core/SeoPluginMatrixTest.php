@@ -3,7 +3,7 @@
  * BuddyNext lets the SEO plugin work instead of fighting it.
  *
  * The rule, surface by surface, for no SEO plugin and for each supported one
- * (Yoast SEO, Rank Math, All in One SEO, SEOPress):
+ * (Yoast SEO, Rank Math, All in One SEO, SEOPress, The SEO Framework, Slim SEO):
  *
  * - With an SEO plugin, BuddyNext prints no title, description, canonical, og:
  *   or robots tag and never touches the document title. An item the plugin
@@ -12,6 +12,8 @@
  *   regular WordPress page is not BuddyNext's at all.
  * - Without one, BuddyNext gives the page exactly one title, description,
  *   canonical and og: set, and twitter:card only.
+ * - With any other SEO plugin, BuddyNext prints only the tags that plugin did
+ *   not print itself: never a second canonical, description or og: tag.
  * - A robots rule exists for two pages only: community search results and a
  *   member's own opt-out.
  *
@@ -119,7 +121,7 @@ class SeoPluginMatrixTest extends \WP_UnitTestCase {
 	 */
 	public static function matrix(): array {
 		$cases = array();
-		foreach ( array( 'none', 'yoast', 'rank_math', 'aioseo', 'seopress' ) as $plugin ) {
+		foreach ( array( 'none', 'yoast', 'rank_math', 'aioseo', 'seopress', 'tsf', 'slim_seo' ) as $plugin ) {
 			foreach ( array( 'profile', 'profile_opted_out', 'space', 'post', 'search', 'hub_root', 'wp_page' ) as $surface ) {
 				$cases[ "$plugin / $surface" ] = array( $plugin, $surface );
 			}
@@ -354,6 +356,46 @@ class SeoPluginMatrixTest extends \WP_UnitTestCase {
 					'og_title'    => (string) ( $og['og:title'] ?? '' ),
 					'noindex'     => 'noindex' === ( $robots['noindex'] ?? '' ),
 				);
+			case 'tsf':
+				$tags = (array) apply_filters(
+					'the_seo_framework_meta_render_data',
+					array(
+						'canonical'   => array(
+							'tag'        => 'link',
+							'attributes' => array(
+								'rel'  => 'canonical',
+								'href' => $own,
+							),
+						),
+						'og:title'    => array(
+							'attributes' => array(
+								'property' => 'og:title',
+								'content'  => $own,
+							),
+						),
+						'description' => array(
+							'attributes' => array(
+								'name'    => 'description',
+								'content' => $own,
+							),
+						),
+					)
+				);
+				return array(
+					'title'       => (string) apply_filters( 'the_seo_framework_pre_get_document_title', $own, 0 ),
+					'description' => (string) ( $tags['description']['attributes']['content'] ?? $own ),
+					'canonical'   => (string) ( $tags['canonical']['attributes']['href'] ?? '' ),
+					'og_title'    => (string) ( $tags['og:title']['attributes']['content'] ?? '' ),
+					'noindex'     => str_contains( (string) ( $tags['robots']['attributes']['content'] ?? '' ), 'noindex' ),
+				);
+			case 'slim_seo':
+				return array(
+					'title'       => (string) apply_filters( 'slim_seo_meta_title', $own, 0 ),
+					'description' => (string) apply_filters( 'slim_seo_meta_description', $own, 0 ),
+					'canonical'   => (string) apply_filters( 'slim_seo_canonical_url', $own, 0 ),
+					'og_title'    => (string) apply_filters( 'slim_seo_open_graph_title', $own, 'og:title' ),
+					'noindex'     => ! apply_filters( 'slim_seo_robots_index', true, 0 ),
+				);
 			default:
 				// SEOPress filters the whole tag; read the attribute back out of it.
 				$attr = static function ( string $html, string $name ) use ( $own ): string {
@@ -367,6 +409,58 @@ class SeoPluginMatrixTest extends \WP_UnitTestCase {
 					'noindex'     => str_contains( (string) apply_filters( 'seopress_titles_robots', '<meta name="robots" content="index, follow" />' ), 'noindex' ),
 				);
 		}
+	}
+
+	/**
+	 * An SEO plugin BuddyNext has no filters for prints its own canonical and og: set: BuddyNext adds no second
+	 * copy of any of them, keeps the tags that plugin left out, and changes nothing it printed.
+	 *
+	 * @dataProvider other_plugin_surfaces
+	 *
+	 * @param string $surface The page rendered.
+	 * @return void
+	 */
+	public function test_another_seo_plugin_never_gets_a_second_tag( string $surface ): void {
+		$expect = $this->render( $surface );
+		$theirs = '<link rel="canonical" href="https://other.test/theirs/" />' . "\n"
+			. "<meta property='og:title' content='Their title' />\n"
+			. '<meta content="https://other.test/theirs/" property="og:url">' . "\n"
+			. '<meta name="description" content="Their description">' . "\n"
+			. '<meta name="twitter:card" content="summary">' . "\n";
+		// Printed after BuddyNext's tags, as most SEO plugins do: the check must see tags printed later too.
+		add_action(
+			'wp_head',
+			static function () use ( $theirs ): void {
+				echo $theirs; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixture markup.
+			},
+			20
+		);
+		$head  = $this->head( true );
+		$count = static fn( string $pattern ): int => (int) preg_match_all( $pattern, $head );
+
+		$this->assertStringContainsString( $theirs, $head, "$surface: the other plugin's tags are untouched" );
+		$this->assertSame( 1, $count( '/rel=["\']canonical/' ), "$surface: one canonical\n$head" );
+		$this->assertSame( 1, $count( '/property=["\']og:title/' ), "$surface: one og:title\n$head" );
+		$this->assertSame( 1, $count( '/property=["\']og:url/' ), "$surface: one og:url\n$head" );
+		$this->assertSame( 1, $count( '/name=["\']description/' ), "$surface: one description\n$head" );
+		$this->assertSame( 1, $count( '/name=["\']twitter:card/' ), "$surface: one twitter:card\n$head" );
+		// What the other plugin left out still comes from BuddyNext.
+		$this->assertSame( 1, $count( '/property="og:site_name"/' ), "$surface: og:site_name kept\n$head" );
+		$this->assertSame( 1, $count( '/property="og:description"/' ), "$surface: og:description kept\n$head" );
+		$this->assertSame( $expect['noindex'], 1 === $count( '/name="robots" content="noindex/' ), "$surface: noindex survives a plugin that replaced core's robots tag\n$head" );
+	}
+
+	/**
+	 * @return array<string,array{0:string}>
+	 */
+	public static function other_plugin_surfaces(): array {
+		return array(
+			'profile'           => array( 'profile' ),
+			'profile_opted_out' => array( 'profile_opted_out' ),
+			'space'             => array( 'space' ),
+			'post'              => array( 'post' ),
+			'hub_root'          => array( 'hub_root' ),
+		);
 	}
 
 	/**
@@ -397,7 +491,10 @@ class SeoPluginMatrixTest extends \WP_UnitTestCase {
 			'Rank Math, setup skipped' => array( 'class RankMath {}', false ),
 			'All in One SEO'     => array( 'function aioseo() { return null; }', true ),
 			'SEOPress'           => array( "define( 'SEOPRESS_VERSION', '99.0' );", true ),
-			'The SEO Framework'  => array( "define( 'THE_SEO_FRAMEWORK_VERSION', '99.0' );", false ),
+			'The SEO Framework'  => array( "define( 'THE_SEO_FRAMEWORK_VERSION', '99.0' );", true ),
+			'Slim SEO'           => array( "define( 'SLIM_SEO_VER', '99.0' );", true ),
+			// Any other SEO plugin: BuddyNext prints, but never a tag it already printed (test_another_seo_plugin_*).
+			'SmartCrawl'         => array( "define( 'SMARTCRAWL_VERSION', '99.0' );", false ),
 		);
 	}
 }

@@ -160,7 +160,12 @@ final class StateReset implements BeforeTestHook {
 			'exists' => array(),
 			'names'  => array(),
 		),
-		\BuddyNext\Core\HeadMeta::class                    => array( 'emitted' => false ),
+		\BuddyNext\Core\HeadMeta::class                    => array(
+			'emitted'     => false,
+			'head_prints' => array(),
+			'head_hooked' => false,
+			'noindex'     => false,
+		),
 		// The last email-send error, set per send(). A test that asserts on a
 		// failed send must not read the previous test's error message.
 		\BuddyNext\Notifications\EmailSender::class        => array( 'last_error' => null ),

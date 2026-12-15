@@ -1,6 +1,6 @@
-# SEO Plugins (Yoast SEO, Rank Math, All in One SEO, SEOPress)
+# SEO Plugins (Yoast SEO, Rank Math, All in One SEO, SEOPress, The SEO Framework, Slim SEO)
 
-BuddyNext does not replace your SEO plugin. With Yoast SEO, Rank Math, All in One SEO or SEOPress active, the plugin prints every SEO tag on your community pages and you keep managing SEO there. Without one, BuddyNext prints a small set of tags so every page still has a title, description and share card.
+BuddyNext does not replace your SEO plugin. With Yoast SEO, Rank Math, All in One SEO, SEOPress, The SEO Framework or Slim SEO active, the plugin prints every SEO tag on your community pages and you keep managing SEO there. With any other SEO plugin, or none, BuddyNext prints a small set of tags so every page still has a title, description and share card, and never prints a tag the other plugin already printed.
 
 ## Why it matters
 
@@ -26,7 +26,11 @@ Each of these pages also gets its own canonical address. A page without a pictur
 
 BuddyNext sets the browser title through WordPress, the canonical address through WordPress where the page has one, and prints a meta description, the Open Graph tags (type, address, site name, title, description, image) and the X card type. X reads the title, description and image from the Open Graph tags.
 
-Any other SEO plugin counts as no SEO plugin. If it prints its own tags, use the developer filter below.
+## With another SEO plugin
+
+An SEO plugin not listed above (SmartCrawl, for example) prints its own tags, and BuddyNext has no way to pass it a profile's or a space's values. BuddyNext checks the whole page head before it prints and leaves out every tag that plugin already printed: a page never has two canonical links, two descriptions or two Open Graph sets. Tags the plugin did not print (often the X card type or the Open Graph site name) still come from BuddyNext. BuddyNext never changes or removes the other plugin's tags, so on a profile or space page that plugin's canonical and title are its own, usually the Members or Spaces page. To have a profile point at itself, use one of the plugins listed above.
+
+When a page must stay out of search engines (see below) and the other plugin printed no robots tag saying so, BuddyNext adds one.
 
 ## Pages kept out of search engines
 
@@ -39,7 +43,9 @@ Pages a logged-out visitor cannot open need no robots tag. Messages, notificatio
 
 ## For developers
 
-The `buddynext_seo_plugin_active` filter decides whether an SEO plugin prints the head. Return `true` to have BuddyNext print nothing (item values are still passed to the filters of the four supported plugins), or `false` to have BuddyNext print its own tags.
+The `buddynext_seo_plugin_active` filter decides whether an SEO plugin prints the head. Return `true` to have BuddyNext print nothing (item values are still passed to the filters of the six supported plugins), or `false` to have BuddyNext print its own tags (still leaving out any tag already in the head).
+
+The SEO Framework receives the values through `the_seo_framework_meta_render_data` and `the_seo_framework_pre_get_document_title`; Slim SEO through `slim_seo_meta_title`, `slim_seo_meta_description`, `slim_seo_canonical_url`, its `slim_seo_open_graph_*` filters and `slim_seo_robots_index`.
 
 ## Related
 

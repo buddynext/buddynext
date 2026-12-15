@@ -7,12 +7,15 @@
  * writer of the document title, the canonical, the description and the social
  * tags, so each rule is enforced once.
  *
- * SEO plugins are not replaced. With Yoast SEO, Rank Math, All in One SEO or
- * SEOPress active, BuddyNext prints nothing: the plugin keeps its own values on
- * a hub page, and an item it cannot know about (a profile, a space, a post, a
- * hashtag) reaches it through the plugin's own filters. Without one, BuddyNext
- * sets the title through core's document_title_parts, the canonical through
- * core's get_canonical_url, and prints a minimal set of meta tags.
+ * SEO plugins are not replaced. With Yoast SEO, Rank Math, All in One SEO,
+ * SEOPress, The SEO Framework or Slim SEO active, BuddyNext prints nothing: the
+ * plugin keeps its own values on a hub page, and an item it cannot know about (a
+ * profile, a space, a post, a hashtag) reaches it through the plugin's own
+ * filters. Otherwise BuddyNext sets the title through core's
+ * document_title_parts, the canonical through core's get_canonical_url, and
+ * prints a minimal set of meta tags, leaving out every tag the head already
+ * carries from another plugin (an SEO plugin BuddyNext has no filters for), so
+ * no page has two canonicals or two social sets.
  *
  * THE IMAGE CONTRACT. `og:image` must be an absolute http(s) URL a third-party
  * scraper can fetch anonymously. Facebook, LinkedIn, X, Slack, Discord and
@@ -56,11 +59,33 @@ final class HeadMeta {
 	 * One row per value BuddyNext knows about an item; each SEO plugin reads it through its own documented filter.
 	 */
 	private const SEO_FILTERS = array(
-		'doc_title'   => array( 'wpseo_title', 'rank_math/frontend/title', 'aioseo_title', 'seopress_titles_title' ),
-		'title'       => array( 'wpseo_opengraph_title', 'wpseo_twitter_title', 'rank_math/opengraph/facebook/og_title', 'rank_math/opengraph/twitter/twitter_title' ),
-		'description' => array( 'wpseo_metadesc', 'wpseo_opengraph_desc', 'wpseo_twitter_description', 'rank_math/frontend/description', 'rank_math/opengraph/facebook/og_description', 'rank_math/opengraph/twitter/twitter_description', 'aioseo_description', 'seopress_titles_desc' ),
-		'type'        => array( 'wpseo_opengraph_type', 'rank_math/opengraph/type' ),
-		'url'         => array( 'wpseo_canonical', 'wpseo_opengraph_url', 'rank_math/frontend/canonical', 'aioseo_canonical_url' ),
+		'doc_title'   => array( 'wpseo_title', 'rank_math/frontend/title', 'aioseo_title', 'seopress_titles_title', 'the_seo_framework_pre_get_document_title', 'slim_seo_meta_title' ),
+		'title'       => array( 'wpseo_opengraph_title', 'wpseo_twitter_title', 'rank_math/opengraph/facebook/og_title', 'rank_math/opengraph/twitter/twitter_title', 'slim_seo_open_graph_title' ),
+		'description' => array( 'wpseo_metadesc', 'wpseo_opengraph_desc', 'wpseo_twitter_description', 'rank_math/frontend/description', 'rank_math/opengraph/facebook/og_description', 'rank_math/opengraph/twitter/twitter_description', 'aioseo_description', 'seopress_titles_desc', 'slim_seo_meta_description' ),
+		'type'        => array( 'wpseo_opengraph_type', 'rank_math/opengraph/type', 'slim_seo_open_graph_type' ),
+		// Slim SEO's og:url reads its canonical.
+		'url'         => array( 'wpseo_canonical', 'wpseo_opengraph_url', 'rank_math/frontend/canonical', 'aioseo_canonical_url', 'slim_seo_canonical_url' ),
+		'image'       => array( 'slim_seo_open_graph_image', 'slim_seo_twitter_card_image' ),
+	);
+
+	/**
+	 * The SEO Framework's tags in its render data, by descriptor row: tag id => the attribute carrying the value.
+	 */
+	private const TSF_TAGS = array(
+		'title'       => array(
+			'og:title'      => 'content',
+			'twitter:title' => 'content',
+		),
+		'description' => array(
+			'description'         => 'content',
+			'og:description'      => 'content',
+			'twitter:description' => 'content',
+		),
+		'type'        => array( 'og:type' => 'content' ),
+		'url'         => array(
+			'canonical' => 'href',
+			'og:url'    => 'content',
+		),
 	);
 
 	/**
@@ -105,6 +130,27 @@ final class HeadMeta {
 	 * @var bool
 	 */
 	private static bool $emitted = false;
+
+	/**
+	 * Printers of BuddyNext's head tags for this response, run inside the held head.
+	 *
+	 * @var array<int,callable>
+	 */
+	private static array $head_prints = array();
+
+	/**
+	 * Whether the head is already held for this response.
+	 *
+	 * @var bool
+	 */
+	private static bool $head_hooked = false;
+
+	/**
+	 * Whether this response must carry a noindex robots tag.
+	 *
+	 * @var bool
+	 */
+	private static bool $noindex = false;
 
 	/**
 	 * Register a surface descriptor for this response.
@@ -171,13 +217,7 @@ final class HeadMeta {
 			return;
 		}
 
-		add_action(
-			'wp_head',
-			static function () use ( $descriptor ): void {
-				self::print_tags( $descriptor );
-			},
-			1
-		);
+		self::print_in_head( static fn() => self::print_tags( $descriptor ) );
 		// Core prints the canonical on a page-backed hub: hand it this surface's URL, for the page being viewed
 		// only (an embed or a related-post block keeps its own).
 		add_filter(
@@ -232,13 +272,17 @@ final class HeadMeta {
 			return;
 		}
 		add_filter( 'wp_robots', 'wp_robots_no_robots' );
+		// Another plugin may print the robots tag in place of core's: the head is then given one that says noindex.
+		self::$noindex = true;
+		self::print_in_head( null );
 	}
 
 	/**
 	 * Is a supported SEO plugin printing this site's head?
 	 *
-	 * Supported means BuddyNext can hand it an item's values: Yoast SEO, Rank Math, All in One SEO and SEOPress.
-	 * Any other SEO plugin is treated as none, so pages are never left without a title and canonical.
+	 * Supported means BuddyNext can hand it an item's values through its own filters: Yoast SEO, Rank Math,
+	 * All in One SEO, SEOPress, The SEO Framework and Slim SEO. With any other SEO plugin BuddyNext prints its
+	 * minimal set but leaves out each tag that plugin already printed (print_in_head()).
 	 *
 	 * @return bool
 	 */
@@ -247,7 +291,9 @@ final class HeadMeta {
 			// Rank Math only runs its head once its setup is valid; activated with the wizard skipped it prints nothing.
 			|| ( class_exists( 'RankMath' ) && did_action( 'rank_math/frontend/loaded' ) )
 			|| function_exists( 'aioseo' )     // All in One SEO.
-			|| defined( 'SEOPRESS_VERSION' );  // SEOPress.
+			|| defined( 'SEOPRESS_VERSION' )   // SEOPress.
+			|| defined( 'THE_SEO_FRAMEWORK_VERSION' )
+			|| defined( 'SLIM_SEO_VER' );
 
 		/**
 		 * Filter whether an SEO plugin prints the head of BuddyNext pages.
@@ -304,7 +350,7 @@ final class HeadMeta {
 	}
 
 	/**
-	 * Hand values to Yoast SEO, Rank Math, All in One SEO and SEOPress through their documented filters.
+	 * Hand values to the supported SEO plugins through their documented filters.
 	 *
 	 * Rows: doc_title, title, description, type, url, image, noindex. A present row with an empty value tells the
 	 * plugin to print nothing for it (a not-found page's canonical). Each plugin reads its values when it prints
@@ -354,7 +400,10 @@ final class HeadMeta {
 			}
 		}
 
+		add_filter( 'the_seo_framework_meta_render_data', static fn( $tags ) => self::tsf_render_data( (array) $tags, $values ) );
+
 		if ( ! empty( $values['noindex'] ) ) {
+			add_filter( 'slim_seo_robots_index', '__return_false' );
 			add_filter( 'wpseo_robots', static fn(): string => 'noindex, follow' );
 			add_filter( 'seopress_titles_robots', static fn(): string => '<meta name="robots" content="noindex, follow" />' );
 			add_filter(
@@ -386,6 +435,10 @@ final class HeadMeta {
 		if ( '' === $image ) {
 			return;
 		}
+		// The hub page's image sizes do not describe the item's image.
+		foreach ( array( 'slim_seo_open_graph_image_width', 'slim_seo_open_graph_image_height', 'slim_seo_open_graph_image_alt' ) as $hook ) {
+			add_filter( $hook, '__return_empty_string' );
+		}
 		$alt = (string) ( $values['title'] ?? '' );
 		// Added first, so the item's image leads Yoast's list ahead of the hub page's.
 		add_filter(
@@ -405,6 +458,209 @@ final class HeadMeta {
 				}
 			);
 		}
+	}
+
+	/**
+	 * Put descriptor rows into The SEO Framework's render data (the_seo_framework_meta_render_data).
+	 *
+	 * Only tags it already prints are changed, so a tag the owner switched off in its settings stays off. A row
+	 * with an empty value removes its tags (a not-found page's canonical). Added: the item's description where
+	 * the hub page has none, and a noindex.
+	 *
+	 * @param array<string,mixed> $tags   Render data: tag id => { attributes, tag, content }.
+	 * @param array<string,mixed> $values Descriptor rows.
+	 * @return array<string,mixed>
+	 */
+	public static function tsf_render_data( array $tags, array $values ): array {
+		foreach ( self::TSF_TAGS as $row => $ids ) {
+			if ( ! array_key_exists( $row, $values ) ) {
+				continue;
+			}
+			$value = (string) $values[ $row ];
+			foreach ( $ids as $id => $attribute ) {
+				if ( '' === $value ) {
+					unset( $tags[ $id ] );
+				} elseif ( isset( $tags[ $id ]['attributes'] ) ) {
+					$tags[ $id ]['attributes'][ $attribute ] = $value;
+				} elseif ( 'description' === $row && self::tsf_prints_set( $tags, $id ) ) {
+					// It prints no description where the hub page has none; the item has its own.
+					$tags[ $id ] = array(
+						'attributes' => array(
+							( str_starts_with( $id, 'og:' ) ? 'property' : 'name' ) => $id,
+							'content' => $value,
+						),
+					);
+				}
+			}
+		}
+
+		$image = (string) ( $values['image'] ?? '' );
+		if ( '' !== $image ) {
+			// The hub page's images (and their sizes) give way to the item's own.
+			$networks = array();
+			foreach ( array_keys( $tags ) as $id ) {
+				foreach ( array( 'og:image', 'twitter:image' ) as $prefix ) {
+					if ( str_starts_with( (string) $id, $prefix ) ) {
+						$networks[ $prefix ] = true;
+						unset( $tags[ $id ] );
+					}
+				}
+			}
+			if ( isset( $networks['og:image'] ) ) {
+				$tags['og:image:0'] = array(
+					'attributes' => array(
+						'property' => 'og:image',
+						'content'  => $image,
+					),
+				);
+			}
+			if ( isset( $networks['twitter:image'] ) ) {
+				$tags['twitter:image'] = array(
+					'attributes' => array(
+						'name'    => 'twitter:image',
+						'content' => $image,
+					),
+				);
+			}
+		}
+
+		if ( ! empty( $values['noindex'] ) ) {
+			$tags['robots'] = array(
+				'attributes' => array(
+					'name'    => 'robots',
+					'content' => 'noindex, follow',
+				),
+			);
+		}
+		return $tags;
+	}
+
+	/**
+	 * Does The SEO Framework print the tag set this tag id belongs to (description always; og: and twitter: only
+	 * when the owner left those sets on)?
+	 *
+	 * @param array<string,mixed> $tags Render data.
+	 * @param string              $id   Tag id.
+	 * @return bool
+	 */
+	private static function tsf_prints_set( array $tags, string $id ): bool {
+		$set = strstr( $id, ':', true );
+		if ( false === $set ) {
+			return true;
+		}
+		foreach ( array_keys( $tags ) as $key ) {
+			if ( str_starts_with( (string) $key, $set . ':' ) ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * Print BuddyNext's head tags without repeating one another plugin printed.
+	 *
+	 * An SEO plugin BuddyNext has no filters for prints its own canonical, description and social tags; a second
+	 * copy of any of them leaves search engines and link previews to guess. The head is held from its first
+	 * callback to its last, so every tag is seen whichever priority printed it, and each of BuddyNext's tags
+	 * whose name is already there is left out. What other plugins printed is never changed. Without another
+	 * plugin the head is exactly what BuddyNext printed.
+	 *
+	 * @param callable|null $printer Prints tags, one per line; null only asks for the hold (a noindex check).
+	 * @return void
+	 */
+	private static function print_in_head( ?callable $printer ): void {
+		if ( null !== $printer ) {
+			self::$head_prints[] = $printer;
+		}
+		if ( self::$head_hooked ) {
+			return;
+		}
+		self::$head_hooked = true;
+
+		$level = 0;
+		$own   = '';
+		add_action(
+			'wp_head',
+			static function () use ( &$level ): void {
+				$level = ob_start() ? ob_get_level() : 0;
+			},
+			PHP_INT_MIN
+		);
+		add_action(
+			'wp_head',
+			static function () use ( &$own ): void {
+				ob_start();
+				foreach ( self::$head_prints as $printer ) {
+					$printer();
+				}
+				$own = (string) ob_get_clean();
+				echo $own; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- tags escaped in print_tags().
+			},
+			1
+		);
+		add_action(
+			'wp_head',
+			static function () use ( &$level, &$own ): void {
+				// A buffer opened inside the head and left open is not ours to close: the head stays as printed.
+				if ( 0 === $level || ob_get_level() !== $level ) {
+					return;
+				}
+				echo self::without_repeated_tags( (string) ob_get_clean(), $own, self::$noindex ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the head as printed, less BuddyNext's repeated tags.
+			},
+			PHP_INT_MAX
+		);
+	}
+
+	/**
+	 * The head with each of BuddyNext's tags whose name another plugin already printed left out.
+	 *
+	 * @param string $head    The whole head as printed.
+	 * @param string $own     BuddyNext's tags, as they appear in $head.
+	 * @param bool   $noindex The page must not be indexed: a robots tag saying so is added when none does.
+	 * @return string
+	 */
+	public static function without_repeated_tags( string $head, string $own, bool $noindex = false ): string {
+		$at     = '' === $own ? false : strpos( $head, $own );
+		$others = false === $at ? $head : substr_replace( $head, '', $at, strlen( $own ) );
+		$taken  = array();
+		preg_match_all( '/<(?:meta|link)\b[^>]*>/i', $others, $found );
+		foreach ( $found[0] as $tag ) {
+			$name = self::tag_name( $tag );
+			if ( '' !== $name ) {
+				$taken[ $name ][] = $tag;
+			}
+		}
+
+		$kept = '';
+		foreach ( preg_split( '/(?<=\n)/', $own, -1, PREG_SPLIT_NO_EMPTY ) as $line ) {
+			if ( ! isset( $taken[ self::tag_name( $line ) ] ) ) {
+				$kept .= $line;
+			}
+		}
+		if ( $noindex && ! preg_grep( '/noindex/i', $taken['robots'] ?? array() ) ) {
+			$kept .= "<meta name=\"robots\" content=\"noindex, follow\" />\n";
+		}
+
+		if ( false === $at ) {
+			return $head . $kept;
+		}
+		return substr_replace( $head, $kept, $at, strlen( $own ) );
+	}
+
+	/**
+	 * The name a head tag is known by: 'canonical', or a meta tag's property or name ('og:title', 'description').
+	 *
+	 * @param string $tag One tag.
+	 * @return string '' for any other tag.
+	 */
+	private static function tag_name( string $tag ): string {
+		if ( preg_match( '/^\s*<link\b[^>]*\brel\s*=\s*["\']?canonical\b/i', $tag ) ) {
+			return 'canonical';
+		}
+		if ( preg_match( '/^\s*<meta\b[^>]*\b(?:property|name)\s*=\s*["\']([^"\']+)["\']/i', $tag, $match ) ) {
+			return strtolower( $match[1] );
+		}
+		return '';
 	}
 
 	/**
@@ -758,6 +1014,9 @@ final class HeadMeta {
 	 * @return void
 	 */
 	public static function reset(): void {
-		self::$emitted = false;
+		self::$emitted     = false;
+		self::$head_prints = array();
+		self::$head_hooked = false;
+		self::$noindex     = false;
 	}
 }
