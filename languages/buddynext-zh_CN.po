@@ -28132,6 +28132,58 @@ msgctxt "block keyword"
 msgid "topics"
 msgstr "话题"
 
+msgid "Sub-space moved to the top level"
+msgstr "子空间已移至顶层"
+
+msgid "The space your sub-space was in was deleted, so your sub-space is now a top-level space."
+msgstr "您的子空间所在的空间已被删除，因此您的子空间现在是顶层空间。"
+
+msgid "When a space is deleted and a sub-space another member owns becomes a top-level space"
+msgstr "当空间被删除且其他成员拥有的子空间成为顶层空间时"
+
+msgid "Your sub-space on {{site_name}} is now a top-level space"
+msgstr "您在 {{site_name}} 的子空间现在是顶层空间"
+
+msgid "The space it was in has been deleted"
+msgstr "它所在的空间已被删除"
+
+msgid "Sub-space now top-level"
+msgstr "子空间已成为顶层"
+
+#, php-format
+msgid "The space your sub-space was in has been deleted, so %s is now a top-level space."
+msgstr "您的子空间所在的空间已被删除，因此 %s 现在是顶层空间。"
+
+msgid "It was archived because you're at your limit; restore it once you're under it."
+msgstr "由于您已达到上限，它已被归档；低于上限后即可恢复。"
+
+msgid ""
+"Hi {{user_name}},\n"
+"\n"
+"{{notification_message}}\n"
+"\n"
+"<a href=\"{{action_url}}\">Open the space →</a>\n"
+"\n"
+"<a href=\"{{unsubscribe_url}}\">Unsubscribe</a>"
+msgstr ""
+"{{user_name}}，您好：\n"
+"\n"
+"{{notification_message}}\n"
+"\n"
+"<a href=\"{{action_url}}\">打开空间 →</a>\n"
+"\n"
+"<a href=\"{{unsubscribe_url}}\">退订</a>"
+
+#, php-format
+msgid "The space your sub-spaces were in has been deleted, so %1$s and %2$s other sub-space are now top-level spaces."
+msgid_plural "The space your sub-spaces were in has been deleted, so %1$s and %2$s other sub-spaces are now top-level spaces."
+msgstr[0] "您的子空间所在的空间已被删除，因此 %1$s 和另外 %2$s 个子空间现在是顶层空间。"
+
+#, php-format
+msgid "%s of them was archived because you're at your limit; restore it once you're under it."
+msgid_plural "%s of them were archived because you're at your limit; restore them once you're under it."
+msgstr[0] "由于您已达到上限，其中 %s 个已被归档；低于上限后即可恢复。"
+
 #~ msgid "Maximum number of spaces a single member can create. Admins are exempt."
 #~ msgstr "单个成员可创建的最多空间数量。管理员不受此限制。"
 

@@ -28270,6 +28270,60 @@ msgctxt "block keyword"
 msgid "topics"
 msgstr "argomenti"
 
+msgid "Sub-space moved to the top level"
+msgstr "Sottospazio spostato al livello principale"
+
+msgid "The space your sub-space was in was deleted, so your sub-space is now a top-level space."
+msgstr "Lo spazio che conteneva il tuo sottospazio è stato eliminato, quindi il tuo sottospazio ora è uno spazio di livello principale."
+
+msgid "When a space is deleted and a sub-space another member owns becomes a top-level space"
+msgstr "Quando uno spazio viene eliminato e un sottospazio di un altro membro diventa uno spazio di livello principale"
+
+msgid "Your sub-space on {{site_name}} is now a top-level space"
+msgstr "Il tuo sottospazio su {{site_name}} ora è uno spazio di livello principale"
+
+msgid "The space it was in has been deleted"
+msgstr "Lo spazio che lo conteneva è stato eliminato"
+
+msgid "Sub-space now top-level"
+msgstr "Sottospazio ora al livello principale"
+
+#, php-format
+msgid "The space your sub-space was in has been deleted, so %s is now a top-level space."
+msgstr "Lo spazio che conteneva il tuo sottospazio è stato eliminato, quindi %s ora è uno spazio di livello principale."
+
+msgid "It was archived because you're at your limit; restore it once you're under it."
+msgstr "È stato archiviato perché hai raggiunto il tuo limite; ripristinalo quando sarai sotto il limite."
+
+msgid ""
+"Hi {{user_name}},\n"
+"\n"
+"{{notification_message}}\n"
+"\n"
+"<a href=\"{{action_url}}\">Open the space →</a>\n"
+"\n"
+"<a href=\"{{unsubscribe_url}}\">Unsubscribe</a>"
+msgstr ""
+"Ciao {{user_name}},\n"
+"\n"
+"{{notification_message}}\n"
+"\n"
+"<a href=\"{{action_url}}\">Apri lo spazio →</a>\n"
+"\n"
+"<a href=\"{{unsubscribe_url}}\">Annulla iscrizione</a>"
+
+#, php-format
+msgid "The space your sub-spaces were in has been deleted, so %1$s and %2$s other sub-space are now top-level spaces."
+msgid_plural "The space your sub-spaces were in has been deleted, so %1$s and %2$s other sub-spaces are now top-level spaces."
+msgstr[0] "Lo spazio che conteneva i tuoi sottospazi è stato eliminato, quindi %1$s e %2$s altro sottospazio ora sono spazi di livello principale."
+msgstr[1] "Lo spazio che conteneva i tuoi sottospazi è stato eliminato, quindi %1$s e altri %2$s sottospazi ora sono spazi di livello principale."
+
+#, php-format
+msgid "%s of them was archived because you're at your limit; restore it once you're under it."
+msgid_plural "%s of them were archived because you're at your limit; restore them once you're under it."
+msgstr[0] "%s di essi è stato archiviato perché hai raggiunto il tuo limite; ripristinalo quando sarai sotto il limite."
+msgstr[1] "%s di essi sono stati archiviati perché hai raggiunto il tuo limite; ripristinali quando sarai sotto il limite."
+
 #~ msgid "Maximum number of spaces a single member can create. Admins are exempt."
 #~ msgstr "Numero massimo di spazi che un singolo membro può creare. Gli amministratori ne sono esentati."
 

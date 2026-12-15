@@ -28121,6 +28121,58 @@ msgctxt "block keyword"
 msgid "topics"
 msgstr "주제"
 
+msgid "Sub-space moved to the top level"
+msgstr "하위 스페이스가 최상위로 이동됨"
+
+msgid "The space your sub-space was in was deleted, so your sub-space is now a top-level space."
+msgstr "하위 스페이스가 속해 있던 스페이스가 삭제되어 하위 스페이스가 이제 최상위 스페이스가 되었습니다."
+
+msgid "When a space is deleted and a sub-space another member owns becomes a top-level space"
+msgstr "스페이스가 삭제되어 다른 멤버가 소유한 하위 스페이스가 최상위 스페이스가 될 때"
+
+msgid "Your sub-space on {{site_name}} is now a top-level space"
+msgstr "{{site_name}}의 하위 스페이스가 이제 최상위 스페이스입니다"
+
+msgid "The space it was in has been deleted"
+msgstr "속해 있던 스페이스가 삭제되었습니다"
+
+msgid "Sub-space now top-level"
+msgstr "하위 스페이스가 최상위로"
+
+#, php-format
+msgid "The space your sub-space was in has been deleted, so %s is now a top-level space."
+msgstr "하위 스페이스가 속해 있던 스페이스가 삭제되어 %s 이(가) 이제 최상위 스페이스가 되었습니다."
+
+msgid "It was archived because you're at your limit; restore it once you're under it."
+msgstr "한도에 도달하여 보관되었습니다. 한도 아래로 내려가면 복원하세요."
+
+msgid ""
+"Hi {{user_name}},\n"
+"\n"
+"{{notification_message}}\n"
+"\n"
+"<a href=\"{{action_url}}\">Open the space →</a>\n"
+"\n"
+"<a href=\"{{unsubscribe_url}}\">Unsubscribe</a>"
+msgstr ""
+"안녕하세요, {{user_name}}님.\n"
+"\n"
+"{{notification_message}}\n"
+"\n"
+"<a href=\"{{action_url}}\">스페이스 열기 →</a>\n"
+"\n"
+"<a href=\"{{unsubscribe_url}}\">수신 거부</a>"
+
+#, php-format
+msgid "The space your sub-spaces were in has been deleted, so %1$s and %2$s other sub-space are now top-level spaces."
+msgid_plural "The space your sub-spaces were in has been deleted, so %1$s and %2$s other sub-spaces are now top-level spaces."
+msgstr[0] "하위 스페이스들이 속해 있던 스페이스가 삭제되어 %1$s 및 다른 하위 스페이스 %2$s개가 이제 최상위 스페이스가 되었습니다."
+
+#, php-format
+msgid "%s of them was archived because you're at your limit; restore it once you're under it."
+msgid_plural "%s of them were archived because you're at your limit; restore them once you're under it."
+msgstr[0] "한도에 도달하여 그중 %s개가 보관되었습니다. 한도 아래로 내려가면 복원하세요."
+
 #~ msgid "Maximum number of spaces a single member can create. Admins are exempt."
 #~ msgstr "멤버 한 명이 만들 수 있는 스페이스의 최대 개수입니다. 관리자는 제한에서 제외됩니다."
 

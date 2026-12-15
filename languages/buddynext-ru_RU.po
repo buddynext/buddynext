@@ -28417,6 +28417,62 @@ msgctxt "block keyword"
 msgid "topics"
 msgstr "темы"
 
+msgid "Sub-space moved to the top level"
+msgstr "Подпространство перенесено на верхний уровень"
+
+msgid "The space your sub-space was in was deleted, so your sub-space is now a top-level space."
+msgstr "Пространство, в котором было ваше подпространство, удалено, поэтому ваше подпространство теперь стало пространством верхнего уровня."
+
+msgid "When a space is deleted and a sub-space another member owns becomes a top-level space"
+msgstr "Когда пространство удаляется и подпространство другого участника становится пространством верхнего уровня"
+
+msgid "Your sub-space on {{site_name}} is now a top-level space"
+msgstr "Ваше подпространство на {{site_name}} теперь пространство верхнего уровня"
+
+msgid "The space it was in has been deleted"
+msgstr "Пространство, в котором оно было, удалено"
+
+msgid "Sub-space now top-level"
+msgstr "Подпространство на верхнем уровне"
+
+#, php-format
+msgid "The space your sub-space was in has been deleted, so %s is now a top-level space."
+msgstr "Пространство, в котором было ваше подпространство, удалено, поэтому %s теперь пространство верхнего уровня."
+
+msgid "It was archived because you're at your limit; restore it once you're under it."
+msgstr "Оно архивировано, потому что вы достигли своего лимита; восстановите его, когда будете ниже лимита."
+
+msgid ""
+"Hi {{user_name}},\n"
+"\n"
+"{{notification_message}}\n"
+"\n"
+"<a href=\"{{action_url}}\">Open the space →</a>\n"
+"\n"
+"<a href=\"{{unsubscribe_url}}\">Unsubscribe</a>"
+msgstr ""
+"Здравствуйте, {{user_name}}!\n"
+"\n"
+"{{notification_message}}\n"
+"\n"
+"<a href=\"{{action_url}}\">Открыть пространство →</a>\n"
+"\n"
+"<a href=\"{{unsubscribe_url}}\">Отписаться</a>"
+
+#, php-format
+msgid "The space your sub-spaces were in has been deleted, so %1$s and %2$s other sub-space are now top-level spaces."
+msgid_plural "The space your sub-spaces were in has been deleted, so %1$s and %2$s other sub-spaces are now top-level spaces."
+msgstr[0] "Пространство, в котором были ваши подпространства, удалено, поэтому %1$s и ещё %2$s подпространство теперь пространства верхнего уровня."
+msgstr[1] "Пространство, в котором были ваши подпространства, удалено, поэтому %1$s и ещё %2$s подпространства теперь пространства верхнего уровня."
+msgstr[2] "Пространство, в котором были ваши подпространства, удалено, поэтому %1$s и ещё %2$s подпространств теперь пространства верхнего уровня."
+
+#, php-format
+msgid "%s of them was archived because you're at your limit; restore it once you're under it."
+msgid_plural "%s of them were archived because you're at your limit; restore them once you're under it."
+msgstr[0] "%s из них архивировано, потому что вы достигли своего лимита; восстановите его, когда будете ниже лимита."
+msgstr[1] "%s из них архивированы, потому что вы достигли своего лимита; восстановите их, когда будете ниже лимита."
+msgstr[2] "%s из них архивированы, потому что вы достигли своего лимита; восстановите их, когда будете ниже лимита."
+
 #~ msgid "Maximum number of spaces a single member can create. Admins are exempt."
 #~ msgstr "Максимальное количество пространств, которое может создать один участник. Администраторы не ограничены."
 
