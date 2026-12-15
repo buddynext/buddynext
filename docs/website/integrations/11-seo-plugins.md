@@ -39,6 +39,10 @@ Search engine indexing belongs to WordPress (**Settings > Reading**) and your SE
 - community search results, the same way WordPress keeps its own search results out of search engines
 - a member's profile when the member turned off **Show my profile to search engines** in their privacy settings
 
+Either page keeps exactly one canonical link, its own, whichever SEO plugin is active: if the plugin prints none on a noindex page (Slim SEO), BuddyNext adds it.
+
+BuddyNext adds no sitemap of its own. The Activity, Members and Spaces pages are WordPress pages, so they are in your SEO plugin's sitemap or WordPress's.
+
 Pages a logged-out visitor cannot open need no robots tag. Messages, notifications, settings and every page of a private community send a logged-out visitor to log in. A missing profile, space or post, a secret space, a restricted post and a page past the end of a list answer **404 Not Found**, with no canonical address and the title **Page not found**.
 
 ## For developers

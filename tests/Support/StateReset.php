@@ -168,6 +168,7 @@ final class StateReset implements BeforeTestHook {
 			'head_prints' => array(),
 			'head_hooked' => false,
 			'noindex'     => false,
+			'canonical'   => '',
 		),
 		// The last email-send error, set per send(). A test that asserts on a
 		// failed send must not read the previous test's error message.

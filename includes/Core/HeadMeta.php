@@ -153,6 +153,14 @@ final class HeadMeta {
 	private static bool $noindex = false;
 
 	/**
+	 * This page's canonical when a supported SEO plugin prints the head, for a noindex page it leaves without one.
+	 * Set only on that path, so it is empty whenever BuddyNext prints the head itself.
+	 *
+	 * @var string
+	 */
+	private static string $canonical = '';
+
+	/**
 	 * Register a surface descriptor for this response.
 	 *
 	 * Accepted keys, all optional except `url`:
@@ -214,6 +222,7 @@ final class HeadMeta {
 
 		if ( self::seo_plugin_active() ) {
 			self::feed_seo_plugins( self::seo_values( $descriptor, $document_title ) );
+			self::$canonical = self::canonical_url( $descriptor );
 			return;
 		}
 
@@ -267,14 +276,16 @@ final class HeadMeta {
 	 * @return void
 	 */
 	public static function force_noindex(): void {
+		// The head is held for one check: a supported SEO plugin may drop its canonical on a noindex page (Slim
+		// SEO does), and gets the page's own; another plugin may print the robots tag in place of core's, and the
+		// head then gets one that says noindex.
+		self::print_in_head( null );
 		if ( self::seo_plugin_active() ) {
 			self::feed_seo_plugins( array( 'noindex' => true ) );
 			return;
 		}
-		add_filter( 'wp_robots', 'wp_robots_no_robots' );
-		// Another plugin may print the robots tag in place of core's: the head is then given one that says noindex.
 		self::$noindex = true;
-		self::print_in_head( null );
+		add_filter( 'wp_robots', 'wp_robots_no_robots' );
 	}
 
 	/**
@@ -605,7 +616,7 @@ final class HeadMeta {
 				if ( 0 === $level || ob_get_level() !== $level ) {
 					return;
 				}
-				echo self::without_repeated_tags( (string) ob_get_clean(), $own, self::$noindex ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the head as printed, less BuddyNext's repeated tags.
+				echo self::without_repeated_tags( (string) ob_get_clean(), $own, self::$noindex, self::$canonical ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the head as printed, less BuddyNext's repeated tags.
 			},
 			PHP_INT_MAX
 		);
@@ -614,12 +625,13 @@ final class HeadMeta {
 	/**
 	 * The head with each of BuddyNext's tags whose name another plugin already printed left out.
 	 *
-	 * @param string $head    The whole head as printed.
-	 * @param string $own     BuddyNext's tags, as they appear in $head.
-	 * @param bool   $noindex The page must not be indexed: a robots tag saying so is added when none does.
+	 * @param string $head      The whole head as printed.
+	 * @param string $own       BuddyNext's tags, as they appear in $head.
+	 * @param bool   $noindex   The page must not be indexed: a robots tag saying so is added when none does.
+	 * @param string $canonical The page's canonical, added when the head has none.
 	 * @return string
 	 */
-	public static function without_repeated_tags( string $head, string $own, bool $noindex = false ): string {
+	public static function without_repeated_tags( string $head, string $own, bool $noindex = false, string $canonical = '' ): string {
 		$at     = '' === $own ? false : strpos( $head, $own );
 		$others = false === $at ? $head : substr_replace( $head, '', $at, strlen( $own ) );
 		$taken  = array();
@@ -639,6 +651,9 @@ final class HeadMeta {
 		}
 		if ( $noindex && ! preg_grep( '/noindex/i', $taken['robots'] ?? array() ) ) {
 			$kept .= "<meta name=\"robots\" content=\"noindex, follow\" />\n";
+		}
+		if ( '' !== $canonical && ! isset( $taken['canonical'] ) && ! preg_match( '/rel=["\']?canonical/i', $own ) ) {
+			$kept .= sprintf( "<link rel=\"canonical\" href=\"%s\" />\n", esc_url( $canonical ) );
 		}
 
 		if ( false === $at ) {
@@ -1018,5 +1033,6 @@ final class HeadMeta {
 		self::$head_prints = array();
 		self::$head_hooked = false;
 		self::$noindex     = false;
+		self::$canonical   = '';
 	}
 }

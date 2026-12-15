@@ -87,6 +87,7 @@ Meeting settings for each space, with the choice of meeting style and who schedu
 * Improve  - Without an SEO plugin, each community page has one title, description, canonical link and set of Open Graph tags, and X reads the shared title, description and image from the Open Graph tags.
 * Fix      - With The SEO Framework or Slim SEO active, community pages have one canonical link and one set of social tags again, and profile, space, post and hashtag pages give the SEO plugin their own title, description, image and canonical link.
 * Fix      - With any other SEO plugin, BuddyNext no longer prints a canonical link, description or social tag the plugin already printed.
+* Fix      - A profile hidden from search engines, and community search results, keep one canonical link with Slim SEO active, as with every other SEO plugin.
 * Fix      - Max spaces per member counts only the spaces a member starts, so a member at the limit can still add sub-spaces to their own space; moving a sub-space to the top level, restoring an archived space, receiving one by transfer or deleting a parent whose sub-spaces become top-level all count toward it.
 * Fix      - A photo post whose photos are all narrowed to Only me after posting is withdrawn for other members and guests instead of showing an empty card, and comes back when a photo is visible again.
 * Fix      - The first member to register after onboarding is switched on is always asked to finish the welcome wizard.

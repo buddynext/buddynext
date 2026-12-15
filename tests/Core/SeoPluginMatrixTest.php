@@ -295,7 +295,16 @@ class SeoPluginMatrixTest extends \WP_UnitTestCase {
 	 * @return void
 	 */
 	private function assert_seo_plugin_head( string $plugin, string $surface, array $expect ): void {
-		$head = $this->head( true );
+		// The plugin prints its own canonical, as a real one does; BuddyNext must add nothing beside it.
+		$plugins_canonical = '<link rel="canonical" href="https://plugin.test/own/" />';
+		add_action(
+			'wp_head',
+			static function () use ( $plugins_canonical ): void {
+				echo $plugins_canonical . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixture markup.
+			},
+			1
+		);
+		$head = str_replace( $plugins_canonical, '', $this->head( true ) );
 		$this->assertSame( 0, (int) preg_match_all( '/<title|rel=["\']canonical|name=["\']robots|name="description"|property="og:|name="twitter:/', $head ), "$plugin / $surface: BuddyNext printed a head tag\n$head" );
 
 		$parts = array(
@@ -448,6 +457,46 @@ class SeoPluginMatrixTest extends \WP_UnitTestCase {
 		$this->assertSame( 1, $count( '/property="og:site_name"/' ), "$surface: og:site_name kept\n$head" );
 		$this->assertSame( 1, $count( '/property="og:description"/' ), "$surface: og:description kept\n$head" );
 		$this->assertSame( $expect['noindex'], 1 === $count( '/name="robots" content="noindex/' ), "$surface: noindex survives a plugin that replaced core's robots tag\n$head" );
+	}
+
+	/**
+	 * A supported SEO plugin that drops its canonical on a noindex page (Slim SEO does) still leaves the page
+	 * exactly one canonical, the page's own; one that keeps its canonical gets no second one.
+	 *
+	 * @dataProvider noindex_surfaces
+	 *
+	 * @param string $surface The noindex page rendered.
+	 * @return void
+	 */
+	public function test_a_noindex_page_keeps_one_canonical_with_a_supported_seo_plugin( string $surface ): void {
+		add_filter( 'buddynext_seo_plugin_active', '__return_true' );
+		$expect = $this->render( $surface );
+		$this->assertTrue( $expect['noindex'], "precondition: $surface is noindex" );
+
+		$head = $this->head( true );
+		$this->assertSame( 1, (int) preg_match_all( '/rel=["\']canonical/', $head ), "$surface: one canonical when the plugin prints none\n$head" );
+		$this->assertStringContainsString( 'rel="canonical" href="' . esc_url( $expect['url'] ) . '"', $head, "$surface: the canonical is the page's own" );
+
+		$theirs = '<link rel="canonical" href="' . esc_url( $expect['url'] ) . '">';
+		add_action(
+			'wp_head',
+			static function () use ( $theirs ): void {
+				echo $theirs . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixture markup.
+			},
+			20
+		);
+		$head = $this->head( true );
+		$this->assertSame( 1, (int) preg_match_all( '/rel=["\']canonical/', $head ), "$surface: no second canonical beside the plugin's\n$head" );
+	}
+
+	/**
+	 * @return array<string,array{0:string}>
+	 */
+	public static function noindex_surfaces(): array {
+		return array(
+			'profile_opted_out' => array( 'profile_opted_out' ),
+			'search'            => array( 'search' ),
+		);
 	}
 
 	/**
