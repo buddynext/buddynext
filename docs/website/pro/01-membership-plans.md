@@ -205,6 +205,15 @@ The full list of perks:
 
 The plan form has a **Spaces this plan unlocks** section. Search for a space by name to add it as a chip; remove a chip with the x. Members on the plan can enter those spaces, and other plans can unlock the same space. If the plan has the **All gated spaces** perk the section tells you the plan already opens every gated space. You can also gate a space from Monetization > Paywall.
 
+### Find a plan (1.3.3)
+
+The Plans tab opens on **Current**: every plan that is not archived. The views above the list each show how many plans they hold: **Current**, **Active**, **Unlisted**, **Inactive**, **Archived** and **All**. Archived plans are never hidden for good; they are one click away under Archived.
+
+- **Search** finds plans by name. A search looks across every status; click a view afterwards to narrow it.
+- **Paging.** Each view shows 20 plans a page, in your plan order, with Previous and Next below the list.
+- **Members on a plan** counts people, not subscription records, so a member with two live records on one plan counts once. A member on two plans counts on each.
+- **Plan pickers** (the Subscriptions plan filter, a coupon's plan scope and the Paywall's plans) list plans in use first and archived plans after, under their own heading.
+
 ### Activate, edit, and remove a plan
 
 Each plan card on the Plans tab carries the controls you need:
