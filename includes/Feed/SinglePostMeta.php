@@ -28,11 +28,6 @@ use BuddyNext\Core\PageRouter;
 class SinglePostMeta {
 
 	/**
-	 * Maximum characters in the meta description / OG description.
-	 */
-	private const DESCRIPTION_MAX = 160;
-
-	/**
 	 * Maximum characters in the document <title> excerpt portion.
 	 */
 	private const TITLE_EXCERPT_MAX = 60;
@@ -74,6 +69,7 @@ class SinglePostMeta {
 		HeadMeta::emit(
 			array(
 				'url'         => PageRouter::post_url( $post_id ),
+				'hub'         => 'post',
 				'item'        => true,
 				'title'       => self::build_document_title( $post ),
 				'description' => self::build_description( $post ),
@@ -125,7 +121,7 @@ class SinglePostMeta {
 		if ( '' === $excerpt ) {
 			return (string) get_bloginfo( 'description' );
 		}
-		return self::truncate( $excerpt, self::DESCRIPTION_MAX );
+		return self::truncate( $excerpt, HeadMeta::DESCRIPTION_MAX );
 	}
 
 	/**

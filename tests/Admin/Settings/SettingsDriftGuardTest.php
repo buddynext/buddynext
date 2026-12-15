@@ -66,6 +66,7 @@ class SettingsDriftGuardTest extends \WP_UnitTestCase {
 		'buddynext_allow_shares'    => '6c7351f9', // -> features catalog 'shares'.
 		'buddynext_allow_bookmarks' => '0bcdf67f', // -> features catalog 'bookmarks'.
 		'buddynext_default_dm_access' => 'card 10344455521', // -> WPMediaVerse mvs_dm_access.
+		'buddynext_google_indexing'   => '1.3.3', // -> WordPress Settings > Reading and the SEO plugin.
 	);
 
 	private const SAVED_ELSEWHERE = array(
@@ -146,7 +147,6 @@ class SettingsDriftGuardTest extends \WP_UnitTestCase {
 		'buddynext_email_reply_to',
 		'buddynext_email_footer_text',
 		// Privacy.
-		'buddynext_google_indexing',
 		'buddynext_cookie_consent',
 		'buddynext_data_retention_days',
 		'buddynext_allow_data_export',

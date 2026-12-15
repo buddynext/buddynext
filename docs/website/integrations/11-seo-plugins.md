@@ -1,47 +1,47 @@
-# SEO Plugins (Yoast SEO and Rank Math)
+# SEO Plugins (Yoast SEO, Rank Math, All in One SEO, SEOPress)
 
-BuddyNext gives every community page a title, description, share image, canonical link and search-engine hint. With no SEO plugin it prints these tags itself. With Yoast SEO or Rank Math active, it hands the same values to that plugin, so each page has one set of tags and you keep managing SEO in the plugin you already use.
+BuddyNext does not replace your SEO plugin. With Yoast SEO, Rank Math, All in One SEO or SEOPress active, the plugin prints every SEO tag on your community pages and you keep managing SEO there. Without one, BuddyNext prints a small set of tags so every page still has a title, description and share card.
 
 ## Why it matters
 
-Profiles, spaces and posts are the links your members share most. Each one should show its own name, description and picture when it is shared or found in search, and point search engines at one address. Two plugins printing their own tags on the same page give search engines and social sites conflicting answers.
+Profiles, spaces and posts are the links your members share most. Each one should show its own name, description and picture when it is shared or found in search, and point search engines at one address. Two plugins printing tags on the same page give search engines and social sites conflicting answers, so only one of them prints.
 
-## What happens on each kind of page
+## With an SEO plugin
+
+BuddyNext prints no title, description, canonical, social or robots tag of its own, and never overrides the plugin's settings.
+
+- **Pages you can edit** (the Activity, Members and Spaces pages, and every other WordPress page) keep the values you set in your SEO plugin.
+- **Pages your SEO plugin cannot know about** (a member profile, a space, a single community post, a hashtag page) are not WordPress posts, so BuddyNext passes their own values to the plugin and the plugin prints them:
 
 | Page | Title | Description | Image |
 |---|---|---|---|
 | Profile | The member's name | "Name on Community" | The member's cover when logged-out visitors may see it, then their profile photo or Gravatar |
 | Space | The space name | The space description (a private space says only that it is private) | The space cover, then its avatar |
-| Post | The post | The post's own text | The post's attached media, then its link preview picture |
-| Hashtag | The hashtag, such as #design | The community description | The site image |
+| Post | The author and the start of the post | The post's own text | The post's attached media, then its link preview picture |
+| Hashtag | The hashtag, such as #design | The community description | Your SEO plugin's default image |
 
-When a page has no description or picture of its own, it falls back to the community description, and the picture to your SEO plugin's own default image, then the site image. With Rank Math, a profile whose picture is a Gravatar keeps it as the share image.
+Each of these pages also gets its own canonical address. A page without a picture of its own keeps your SEO plugin's default image. Sections of a community page, such as Explore or page 2 of the member directory, get their own canonical address and otherwise keep your SEO plugin's values.
 
-Each of these pages gets its own canonical link. With Rank Math active, profiles and spaces no longer point their canonical link at the Members or Spaces page, and single posts get one.
+## Without an SEO plugin
+
+BuddyNext sets the browser title through WordPress, the canonical address through WordPress where the page has one, and prints a meta description, the Open Graph tags (type, address, site name, title, description, image) and the X card type. X reads the title, description and image from the Open Graph tags.
+
+Any other SEO plugin counts as no SEO plugin. If it prints its own tags, use the developer filter below.
 
 ## Pages kept out of search engines
 
-Search engine indexing belongs to WordPress and your SEO plugin. BuddyNext adds **noindex** only for a choice someone made, and for community search results, and tells your SEO plugin, so the page has one robots tag:
+Search engine indexing belongs to WordPress (**Settings > Reading**) and your SEO plugin. BuddyNext adds **noindex** to two kinds of page only, through WordPress or your SEO plugin, so the page has one robots tag:
 
-- pages your **Allow search engines to index** setting excludes (see [Privacy and Data](../accounts-access/08-privacy-and-data.md))
-- a member's profile when the member has opted out of search engines
-- community search results, on every setting, the same way WordPress keeps its own search results out of search engines
+- community search results, the same way WordPress keeps its own search results out of search engines
+- a member's profile when the member turned off **Show my profile to search engines** in their privacy settings
 
-Pages a logged-out visitor cannot open need no robots tag, because a search engine never sees them:
-
-- messages, notifications, settings and every page of a private community send a logged-out visitor to log in
-- a secret space, a restricted post and a missing profile, space or post answer **404 Not Found**. A page past the end of a list does too. These pages also have no canonical link, and their title and social title read **Page not found**
-- a private space shows a logged-out visitor only its name, About text and a join button, never its posts or members
-
-## Setting it up
-
-There is nothing to set up. BuddyNext detects Yoast SEO, Rank Math, All in One SEO, SEOPress and The SEO Framework and steps back from printing its own description and social tags. The title, description, image and canonical hand-off described above is built for Yoast SEO and Rank Math.
+Pages a logged-out visitor cannot open need no robots tag. Messages, notifications, settings and every page of a private community send a logged-out visitor to log in. A missing profile, space or post, a secret space, a restricted post and a page past the end of a list answer **404 Not Found**, with no canonical address and the title **Page not found**.
 
 ## For developers
 
-The `buddynext_seo_plugin_active` filter decides whether BuddyNext treats the page head as owned by an SEO plugin. Return `true` for an SEO plugin BuddyNext does not detect, or `false` to have BuddyNext print its own tags.
+The `buddynext_seo_plugin_active` filter decides whether an SEO plugin prints the head. Return `true` to have BuddyNext print nothing (item values are still passed to the filters of the four supported plugins), or `false` to have BuddyNext print its own tags.
 
 ## Related
 
-- [Privacy and Data](../accounts-access/08-privacy-and-data.md) - the community-wide indexing setting
+- [Privacy and Data](../accounts-access/08-privacy-and-data.md) - members' own privacy settings
 - [Member Profiles](../members/01-member-profiles.md) - what a profile shows

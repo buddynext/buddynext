@@ -1,17 +1,18 @@
 <?php
 /**
- * The single owner of BuddyNext's social + canonical head.
+ * The single owner of BuddyNext's document head.
  *
- * Every shareable BuddyNext surface — a single post, a space, a profile, a
- * directory — describes itself as a small descriptor array and hands it here.
- * This class is the only place that renders og:*, twitter:* and canonical
- * tags, so the contract (especially the image contract below) is
- * enforced once instead of being re-implemented per surface.
+ * Every BuddyNext page (a single post, a space, a profile, a hub) describes
+ * itself as one descriptor array and hands it here. This class is the only
+ * writer of the document title, the canonical, the description and the social
+ * tags, so each rule is enforced once.
  *
- * Why this exists: until 1.1.3 the single-post permalink was the ONLY surface
- * in the plugin that emitted anything. A member sharing a space or a profile —
- * the links they actually share — got a bare, imageless card on every platform
- * (Basecamp 10181599620).
+ * SEO plugins are not replaced. With Yoast SEO, Rank Math, All in One SEO or
+ * SEOPress active, BuddyNext prints nothing: the plugin keeps its own values on
+ * a hub page, and an item it cannot know about (a profile, a space, a post, a
+ * hashtag) reaches it through the plugin's own filters. Without one, BuddyNext
+ * sets the title through core's document_title_parts, the canonical through
+ * core's get_canonical_url, and prints a minimal set of meta tags.
  *
  * THE IMAGE CONTRACT. `og:image` must be an absolute http(s) URL a third-party
  * scraper can fetch anonymously. Facebook, LinkedIn, X, Slack, Discord and
@@ -39,15 +40,66 @@ defined( 'ABSPATH' ) || exit;
 final class HeadMeta {
 
 	/**
-	 * Maximum characters in a description before truncation.
+	 * Maximum characters in a meta description, for every surface.
 	 */
-	private const DESCRIPTION_MAX = 160;
+	public const DESCRIPTION_MAX = 160;
 
 	/**
-	 * Whether a descriptor has already been emitted this request.
+	 * Priority of the one document-title filter: after a plugin that relabels the page it lends to a hub (Member
+	 * Blog relabels at 99). The owner's seam is the buddynext_document_title filter.
+	 */
+	private const TITLE_PRIORITY = 100;
+
+	/**
+	 * Plain-value filters of the supported SEO plugins, by descriptor row.
 	 *
-	 * Two surfaces must never both describe one response — a single post inside
-	 * a space is still one page with one canonical. First writer wins, which
+	 * One row per value BuddyNext knows about an item; each SEO plugin reads it through its own documented filter.
+	 */
+	private const SEO_FILTERS = array(
+		'doc_title'   => array( 'wpseo_title', 'rank_math/frontend/title', 'aioseo_title', 'seopress_titles_title' ),
+		'title'       => array( 'wpseo_opengraph_title', 'wpseo_twitter_title', 'rank_math/opengraph/facebook/og_title', 'rank_math/opengraph/twitter/twitter_title' ),
+		'description' => array( 'wpseo_metadesc', 'wpseo_opengraph_desc', 'wpseo_twitter_description', 'rank_math/frontend/description', 'rank_math/opengraph/facebook/og_description', 'rank_math/opengraph/twitter/twitter_description', 'aioseo_description', 'seopress_titles_desc' ),
+		'type'        => array( 'wpseo_opengraph_type', 'rank_math/opengraph/type' ),
+		'url'         => array( 'wpseo_canonical', 'wpseo_opengraph_url', 'rank_math/frontend/canonical', 'aioseo_canonical_url' ),
+	);
+
+	/**
+	 * All in One SEO hands its social tags over as one array per network: tag => descriptor row.
+	 */
+	private const SEO_TAG_ARRAYS = array(
+		'aioseo_facebook_tags' => array(
+			'og:title'       => 'title',
+			'og:description' => 'description',
+			'og:type'        => 'type',
+			'og:url'         => 'url',
+			'og:image'       => 'image',
+		),
+		'aioseo_twitter_tags'  => array(
+			'twitter:title'       => 'title',
+			'twitter:description' => 'description',
+			'twitter:image'       => 'image',
+		),
+	);
+
+	/**
+	 * SEOPress filters the whole tag it prints: hook => [ descriptor row, tag format ].
+	 */
+	private const SEO_TAG_HTML = array(
+		'seopress_titles_canonical'          => array( 'url', '<link rel="canonical" href="%s" />' ),
+		'seopress_social_og_url'             => array( 'url', '<meta property="og:url" content="%s" />' ),
+		'seopress_social_og_title'           => array( 'title', '<meta property="og:title" content="%s" />' ),
+		'seopress_social_og_desc'            => array( 'description', '<meta property="og:description" content="%s" />' ),
+		'seopress_social_og_type'            => array( 'type', '<meta property="og:type" content="%s" />' ),
+		'seopress_social_og_thumb'           => array( 'image', '<meta property="og:image" content="%s" />' ),
+		'seopress_social_twitter_card_title' => array( 'title', '<meta name="twitter:title" content="%s" />' ),
+		'seopress_social_twitter_card_desc'  => array( 'description', '<meta name="twitter:description" content="%s" />' ),
+		'seopress_social_twitter_card_thumb' => array( 'image', '<meta name="twitter:image:src" content="%s" />' ),
+	);
+
+	/**
+	 * Whether this response has been described (or declared not found) already.
+	 *
+	 * One response has one head: a single post inside a space is still one page. First writer wins, which
 	 * matches dispatch order (the most specific surface registers first).
 	 *
 	 * @var bool
@@ -55,59 +107,38 @@ final class HeadMeta {
 	private static bool $emitted = false;
 
 	/**
-	 * Has a surface already described this response?
+	 * Register a surface descriptor for this response.
 	 *
-	 * The seam any OTHER head emitter must consult before printing, so two
-	 * emitters can never both claim one response. PageRouter's community
-	 * meta-description fallback checks this: without it both ran at wp_head
-	 * priority 1 and every BuddyNext URL shipped TWO <meta name="description">
-	 * tags making two different claims.
+	 * Accepted keys, all optional except `url`:
+	 *   url            string  Canonical URL for this surface. REQUIRED.
+	 *   title          string  The BARE name of this thing ("Members", "Alice Chen"), for the social card.
+	 *   document_title string  The browser tab title when it differs from `title` ("Notifications (3)"); the
+	 *                          community name is added by WordPress.
+	 *   hub            string  Hub key, passed to the buddynext_document_title filter as its context.
+	 *   description    string  Meta description + og:description (truncated to DESCRIPTION_MAX).
+	 *   image          string  CONTENT image only (a post's media, a space cover, a member's avatar). The site
+	 *                          fallback is applied here, after the content test, so the card type is honest.
+	 *   type           string  og:type. Default 'website'.
+	 *   extra          array<string,string>  Additional og:* properties (article:*).
+	 *   item           bool    One item (a profile, a space, a post, a hashtag), not a hub page.
+	 *   plain_text     bool    The description is member-typed plain text.
 	 *
-	 * @return bool
-	 */
-	public static function has_emitted(): bool {
-		return self::$emitted;
-	}
-
-	/**
-	 * Register a surface descriptor for rendering into <head>.
-	 *
-	 * Accepted keys — all optional except `url`:
-	 *   title       string  The BARE name of this thing ("Members", "Alice
-	 *                       Chen"). Never append the community name: og:site_name
-	 *                       already carries it, and WordPress appends it to the
-	 *                       document title itself.
-	 *   description string  Meta description + og:description (truncated).
-	 *   image       string  CONTENT image only — a post's media, a space cover, a
-	 *                       member's avatar. Leave empty when the surface has no
-	 *                       imagery of its own; the site fallback is applied here,
-	 *                       after the content test, so the Twitter card can tell
-	 *                       real content from a logo.
-	 *   url         string  Canonical URL for this surface. REQUIRED.
-	 *   type        string  og:type. Default 'website'.
-	 *   extra       array<string,string>  Additional og:* properties (article:*).
-	 *   item        bool    One item (a profile, a space, a post), not a hub root:
-	 *                       an SEO plugin gets this title, not the hub page's.
+	 * With a supported SEO plugin active BuddyNext prints nothing: an item's values go to the plugin through its
+	 * own filters, a sub-route of a hub page gets its own address there, and a hub page keeps the plugin's values.
+	 * Without one, BuddyNext sets the document title, the canonical and a minimal set of meta tags.
 	 *
 	 * @param array<string,mixed> $descriptor Surface descriptor.
 	 * @return void
 	 */
 	public static function emit( array $descriptor ): void {
-		if ( self::$emitted ) {
-			return;
-		}
-
-		$url = trim( (string) ( $descriptor['url'] ?? '' ) );
-		if ( '' === $url ) {
+		if ( self::$emitted || '' === trim( (string) ( $descriptor['url'] ?? '' ) ) ) {
 			return;
 		}
 
 		/**
-		 * Filter a surface descriptor before BuddyNext renders its head meta.
+		 * Filter a surface descriptor before BuddyNext hands it to WordPress or the SEO plugin.
 		 *
-		 * Return an empty array to suppress BuddyNext's head entirely for this
-		 * request — the escape hatch for a site that wants its SEO plugin to own
-		 * every tag.
+		 * Return an empty array to leave this response's head entirely alone.
 		 *
 		 * @since 1.1.3
 		 *
@@ -117,8 +148,28 @@ final class HeadMeta {
 		if ( empty( $descriptor ) ) {
 			return;
 		}
-
 		self::$emitted = true;
+
+		$document_title = trim( (string) ( $descriptor['document_title'] ?? $descriptor['title'] ?? '' ) );
+		/**
+		 * Filter the document title of a BuddyNext page.
+		 *
+		 * @since 1.1.3
+		 *
+		 * @param string $title   The page's own title, without the community name.
+		 * @param string $context The hub key, or 'head-meta' for a surface that names none.
+		 */
+		$document_title = trim( (string) apply_filters( 'buddynext_document_title', $document_title, (string) ( $descriptor['hub'] ?? 'head-meta' ) ) );
+
+		// An item is served from its hub's page; that page's shortlink names the hub, not the item.
+		if ( ! empty( $descriptor['item'] ) ) {
+			remove_action( 'wp_head', 'wp_shortlink_wp_head', 10 );
+		}
+
+		if ( self::seo_plugin_active() ) {
+			self::feed_seo_plugins( self::seo_values( $descriptor, $document_title ) );
+			return;
+		}
 
 		add_action(
 			'wp_head',
@@ -127,275 +178,229 @@ final class HeadMeta {
 			},
 			1
 		);
-
-		// One canonical tag per page. WordPress core (rel_canonical() on a
-		// page-backed hub), Yoast and Rank Math each print their own; hand them
-		// this surface's URL instead of printing a second tag beside theirs.
-		$canonical = static fn(): string => self::canonical_url( $descriptor );
+		// Core prints the canonical on a page-backed hub: hand it this surface's URL, for the page being viewed
+		// only (an embed or a related-post block keeps its own).
 		add_filter(
 			'get_canonical_url',
-			// Only for the page being viewed; any other post's canonical (an embed,
-			// a related-post block) is left as core computed it.
-			static fn( $url, $post = null ) => ( ! $post instanceof \WP_Post || get_queried_object_id() === (int) $post->ID ) ? $canonical() : $url,
+			static fn( $url, $post = null ) => ( ! $post instanceof \WP_Post || get_queried_object_id() === (int) $post->ID ) ? self::canonical_url( $descriptor ) : $url,
 			10,
 			2
 		);
-		add_filter( 'wpseo_canonical', $canonical );
-		add_filter( 'wpseo_opengraph_url', $canonical );
-		add_filter( 'rank_math/frontend/canonical', $canonical );
-		self::rebuild_seo_plugin_head();
-
-		/*
-		 * Two guards, for two different ways this emitter used to take a title
-		 * that was not its to take.
-		 *
-		 * 1. seo_plugin_active() — same rule as PageRouter's hub title: only claim
-		 *    the document title when no SEO plugin owns the head. This emitter was
-		 *    added by the social-card work and repeated the unconditional override,
-		 *    which made the reported inconsistency wider rather than narrower — two
-		 *    filters discarding the owner's configured title instead of one (Zoho
-		 *    #41057, Basecamp 10173643793).
-		 *
-		 * 2. title_claimed() — the descriptor's `title` is the SOCIAL CARD title,
-		 *    and it is not always the right document title; the two answer to
-		 *    different readers. messages/notifications describe themselves with a
-		 *    bare community name on purpose (SurfaceMeta), because a personal inbox
-		 *    must not leak "Notifications (99+)" into a shared preview. Reusing that
-		 *    string for the browser tab printed "buddynext - buddynext" on both hubs,
-		 *    and cost every other hub its real title too (the activity feed read
-		 *    "Activity", the mapped page's name, rather than "Activity Feed"). A hub
-		 *    render owns the document title; this emitter fills the gap only on
-		 *    surfaces that run none (a single-post permalink, for one).
-		 *
-		 * og:title is unaffected by either: that is BuddyNext describing its own
-		 * surface, not overriding a setting the owner typed.
-		 */
-		$title = trim( (string) ( $descriptor['title'] ?? '' ) );
-		$title = (string) apply_filters( 'buddynext_document_title', $title, 'head-meta' );
-		if ( '' !== $title && ! PageRouter::seo_plugin_active() && ! PageRouter::title_claimed() ) {
-			add_filter(
-				'document_title_parts',
-				static function ( array $parts ) use ( $title ): array {
-					$parts['title'] = $title;
-					return $parts;
-				}
-			);
-		}
-
-		// An item route (a profile, a space, a post, a hashtag) reports its hub page's id, so an SEO plugin
-		// describes every item as that page and prints the page's shortlink. No owner can set values per item
-		// there, so this overrules no choice: the item's own values go to Yoast and Rank Math through their
-		// filters, and they print the only set of tags. A hub root keeps theirs.
-		if ( ! empty( $descriptor['item'] ) ) {
-			self::feed_seo_plugins( $descriptor, $title );
-			remove_action( 'wp_head', 'wp_shortlink_wp_head', 10 );
-		}
-
-		// Surfaces that emit their head here (a single post permalink, for one)
-		// do not run the hub render, so the site half of the tab title has to be
-		// claimed here as well or the Community Name reaches only some of the
-		// community's own pages.
-		PageRouter::apply_community_name_to_title();
+		self::claim_document_title( $document_title, false );
 	}
 
 	/**
-	 * Describe a not-found page that BuddyNext still renders in the community layout.
+	 * Describe a not-found page that BuddyNext still renders in the community layout, or a route turned into a 404.
 	 *
-	 * The page past the end of a list and a missing post answer 404 without WordPress's 404 state, so the
-	 * route keeps its layout. An SEO plugin would describe it as the hub page it is served from; this tells it
-	 * there is no canonical or og:url and that its title is "Page not found". The 404 status keeps it out of
+	 * The page has no canonical and no og:url, and its title is "Page not found". The 404 status keeps it out of
 	 * search engines, so no robots rule is added.
 	 *
 	 * @return void
 	 */
 	public static function emit_not_found(): void {
-		$title = __( 'Page not found', 'buddynext' );
-		$none  = static fn(): string => '';
-		remove_action( 'wp_head', 'rel_canonical' );
+		self::$emitted = true;
+		$title         = __( 'Page not found', 'buddynext' );
 		remove_action( 'wp_head', 'wp_shortlink_wp_head', 10 );
-		add_filter(
-			'document_title_parts',
-			static function ( array $parts ) use ( $title ): array {
-				$parts['title'] = $title;
-				unset( $parts['page'] );
-				return $parts;
-			}
-		);
-		foreach ( array( 'wpseo_canonical', 'wpseo_opengraph_url', 'rank_math/frontend/canonical', 'rank_math/opengraph/url' ) as $hook ) {
-			add_filter( $hook, $none );
+
+		if ( self::seo_plugin_active() ) {
+			self::feed_seo_plugins(
+				array(
+					'doc_title' => $title . ' ' . apply_filters( 'document_title_separator', '-' ) . ' ' . buddynext_site_name(),
+					'title'     => $title,
+					'url'       => '',
+				)
+			);
+			return;
 		}
-		$seo_title = static fn(): string => $title . ' ' . apply_filters( 'document_title_separator', '-' ) . ' ' . buddynext_site_name();
-		add_filter( 'wpseo_title', $seo_title );
-		add_filter( 'rank_math/frontend/title', $seo_title );
-		// The social title too, or the card names the hub page the not-found route is served from.
-		foreach ( array( 'wpseo_opengraph_title', 'wpseo_twitter_title', 'rank_math/opengraph/facebook/og_title', 'rank_math/opengraph/twitter/twitter_title' ) as $hook ) {
-			add_filter( $hook, static fn(): string => $title );
-		}
-		self::rebuild_seo_plugin_head();
+
+		remove_action( 'wp_head', 'rel_canonical' );
+		self::claim_document_title( $title, true );
 	}
 
 	/**
 	 * Keep this page out of search engines, in the one robots tag the page prints.
 	 *
-	 * Indexing belongs to WordPress and the site's SEO plugin. BuddyNext calls this only for a choice a
-	 * person made (the owner's "Allow search engines to index" setting and a member's own opt-out) and
-	 * for community search results, which WordPress core also keeps out of search engines for its own
-	 * search. Pages a crawler cannot reach (a login redirect, a 404) need no robots rule and never get one.
-	 *
-	 * Core's wp_robots filter covers a site with no SEO plugin; Yoast and Rank Math print their own
-	 * robots tag from their own filters, so they are handed the same decision, and Rank Math rebuilds
-	 * the values it built at `wp`.
+	 * Called for two pages only: community search results (as core's wp_robots_noindex_search does for its own
+	 * search) and a member's profile when the member opted out of search engines. Everything else is left to
+	 * WordPress and the SEO plugin.
 	 *
 	 * @return void
 	 */
 	public static function force_noindex(): void {
-		add_filter(
-			'wp_robots',
-			static function ( array $robots ): array {
-				// Rank Math clears wp_robots when it sets up its head and prints its own tag from
-				// rank_math/frontend/robots; adding noindex here as well would make core print a second
-				// tag. Step aside only when its head is really hooked, so the noindex is never lost.
-				if ( self::rank_math_prints_robots() ) {
-					return $robots;
-				}
-				unset( $robots['index'], $robots['follow'] );
-				$robots['noindex']  = true;
-				$robots['nofollow'] = true;
-				return $robots;
-			}
-		);
-		add_filter( 'wpseo_robots', static fn(): string => 'noindex, nofollow' );
-		add_filter(
-			'rank_math/frontend/robots',
-			static function ( $robots ): array {
-				$robots           = (array) $robots;
-				$robots['index']  = 'noindex';
-				$robots['follow'] = 'nofollow';
-				return $robots;
-			}
-		);
-		self::rebuild_seo_plugin_head();
+		if ( self::seo_plugin_active() ) {
+			self::feed_seo_plugins( array( 'noindex' => true ) );
+			return;
+		}
+		add_filter( 'wp_robots', 'wp_robots_no_robots' );
 	}
 
 	/**
-	 * Whether Rank Math's head is hooked on wp_head for this request, so it prints the robots tag.
+	 * Is a supported SEO plugin printing this site's head?
+	 *
+	 * Supported means BuddyNext can hand it an item's values: Yoast SEO, Rank Math, All in One SEO and SEOPress.
+	 * Any other SEO plugin is treated as none, so pages are never left without a title and canonical.
 	 *
 	 * @return bool
 	 */
-	private static function rank_math_prints_robots(): bool {
-		global $wp_filter;
-		if ( ! class_exists( 'RankMath\\Frontend\\Head', false ) || ! isset( $wp_filter['wp_head'] ) ) {
-			return false;
+	public static function seo_plugin_active(): bool {
+		$active = defined( 'WPSEO_VERSION' )   // Yoast SEO.
+			|| class_exists( 'RankMath' )      // Rank Math.
+			|| function_exists( 'aioseo' )     // All in One SEO.
+			|| defined( 'SEOPRESS_VERSION' );  // SEOPress.
+
+		/**
+		 * Filter whether an SEO plugin prints the head of BuddyNext pages.
+		 *
+		 * True: BuddyNext prints no head tags of its own and hands item values to the supported plugins' filters.
+		 * False: BuddyNext prints its own title, canonical and meta tags.
+		 *
+		 * @since 1.1.3
+		 *
+		 * @param bool $active Whether a supported SEO plugin is active.
+		 */
+		return (bool) apply_filters( 'buddynext_seo_plugin_active', $active );
+	}
+
+	/**
+	 * The values an SEO plugin cannot know for this surface, by descriptor row.
+	 *
+	 * An item has its own title, description, type, image and address. A hub page is a real WordPress page the
+	 * plugin already describes; a sub-route of it (explore, search, page 2) differs only by its address.
+	 *
+	 * @param array<string,mixed> $d              Surface descriptor.
+	 * @param string              $document_title The page's own title, after buddynext_document_title.
+	 * @return array<string,string> Rows to hand over; a row left out keeps the plugin's own value.
+	 */
+	private static function seo_values( array $d, string $document_title ): array {
+		$url = self::canonical_url( $d );
+		if ( empty( $d['item'] ) ) {
+			return self::is_queried_page( $url ) ? array() : array( 'url' => $url );
 		}
-		foreach ( $wp_filter['wp_head']->callbacks as $callbacks ) {
-			foreach ( $callbacks as $callback ) {
-				if ( is_array( $callback['function'] ) && $callback['function'][0] instanceof \RankMath\Frontend\Head ) {
-					return true;
+
+		$description = self::prepare_description( (string) ( $d['description'] ?? '' ), ! empty( $d['plain_text'] ) );
+		$values      = array(
+			'doc_title'   => '' === $document_title ? '' : $document_title . ' ' . apply_filters( 'document_title_separator', '-' ) . ' ' . buddynext_site_name(),
+			'title'       => trim( (string) ( $d['title'] ?? '' ) ),
+			'description' => '' === $description ? self::site_description() : $description,
+			'type'        => (string) ( $d['type'] ?? '' ),
+			'url'         => $url,
+			// Only the item's own image: without one the plugin keeps its own default.
+			'image'       => self::sanitize_image( (string) ( $d['image'] ?? '' ) ),
+		);
+		return array_filter( $values, static fn( string $value ): bool => '' !== $value );
+	}
+
+	/**
+	 * Is this address the WordPress page being viewed (a hub page, not a route under it)?
+	 *
+	 * @param string $url Canonical URL of the surface.
+	 * @return bool
+	 */
+	private static function is_queried_page( string $url ): bool {
+		$page_id = (int) get_queried_object_id();
+		$page    = is_front_page() ? home_url( '/' ) : ( $page_id > 0 ? (string) get_permalink( $page_id ) : '' );
+		return '' !== $page && untrailingslashit( $page ) === untrailingslashit( $url );
+	}
+
+	/**
+	 * Hand values to Yoast SEO, Rank Math, All in One SEO and SEOPress through their documented filters.
+	 *
+	 * Rows: doc_title, title, description, type, url, image, noindex. A present row with an empty value tells the
+	 * plugin to print nothing for it (a not-found page's canonical). Each plugin reads its values when it prints
+	 * the head, so filters attached before wp_head are the ones it uses.
+	 *
+	 * @param array<string,mixed> $values Descriptor rows.
+	 * @return void
+	 */
+	private static function feed_seo_plugins( array $values ): void {
+		foreach ( self::SEO_FILTERS as $row => $hooks ) {
+			if ( array_key_exists( $row, $values ) ) {
+				$value = (string) $values[ $row ];
+				foreach ( $hooks as $hook ) {
+					add_filter( $hook, static fn(): string => $value );
 				}
 			}
 		}
-		return false;
-	}
 
-	/**
-	 * Make an SEO plugin rebuild its head values for the route as BuddyNext now describes it.
-	 *
-	 * Rank Math builds its canonical, title and description once, at `wp`, before a BuddyNext route has been
-	 * described or found missing; its public reset makes it build them again at wp_head. Call this after the
-	 * filters are attached, and after a route is turned into a 404.
-	 *
-	 * @return void
-	 */
-	public static function rebuild_seo_plugin_head(): void {
-		$rank_math_reset = array( 'RankMath\\Paper\\Paper', 'reset' );
-		if ( is_callable( $rank_math_reset ) ) {
-			$rank_math_reset();
-		}
-	}
-
-	/**
-	 * Hand an item's title, description, type and image to Yoast and Rank Math through their own filters.
-	 *
-	 * @param array<string,mixed> $d         Surface descriptor.
-	 * @param string              $doc_title The item's document title, after buddynext_document_title.
-	 * @return void
-	 */
-	private static function feed_seo_plugins( array $d, string $doc_title ): void {
-		$title = trim( (string) ( $d['title'] ?? '' ) );
-		$desc  = self::prepare_description( (string) ( $d['description'] ?? '' ), ! empty( $d['plain_text'] ) );
-		$desc  = '' === $desc ? self::site_description() : $desc;
-		$type  = (string) ( $d['type'] ?? '' );
-		$doc   = '' === $doc_title ? '' : $doc_title . ' ' . apply_filters( 'document_title_separator', '-' ) . ' ' . buddynext_site_name();
-
-		$values = array(
-			'wpseo_title'                                 => $doc,
-			'rank_math/frontend/title'                    => $doc,
-			'wpseo_opengraph_title'                       => $title,
-			'wpseo_twitter_title'                         => $title,
-			'rank_math/opengraph/facebook/og_title'       => $title,
-			'rank_math/opengraph/twitter/twitter_title'   => $title,
-			'wpseo_metadesc'                              => $desc,
-			'wpseo_opengraph_desc'                        => $desc,
-			'wpseo_twitter_description'                   => $desc,
-			'rank_math/frontend/description'              => $desc,
-			'rank_math/opengraph/facebook/og_description' => $desc,
-			'rank_math/opengraph/twitter/twitter_description' => $desc,
-			'wpseo_opengraph_type'                        => $type,
-			'rank_math/opengraph/type'                    => $type,
-		);
-		foreach ( $values as $hook => $value ) {
-			if ( '' !== $value ) {
-				add_filter( $hook, static fn(): string => $value );
+		foreach ( self::SEO_TAG_ARRAYS as $hook => $tags ) {
+			$rows = array_intersect_key( $values, array_flip( $tags ) );
+			if ( empty( $rows ) ) {
+				continue;
 			}
-		}
-
-		// Added first, so the item's image leads their list ahead of the hub page's.
-		$image = self::sanitize_image( (string) ( $d['image'] ?? '' ) );
-		if ( '' !== $image ) {
 			add_filter(
-				'wpseo_add_opengraph_images',
-				static function ( $images ) use ( $image ) {
-					if ( is_object( $images ) && method_exists( $images, 'add_image_by_url' ) ) {
-						$images->add_image_by_url( $image );
+				$hook,
+				static function ( $meta ) use ( $tags, $rows ) {
+					$meta = (array) $meta;
+					foreach ( $tags as $tag => $row ) {
+						if ( array_key_exists( $row, $rows ) ) {
+							$meta[ $tag ] = (string) $rows[ $row ];
+						}
 					}
-					return $images;
+					if ( array_key_exists( 'image', $rows ) ) {
+						// Sizes of the hub page's image do not describe the item's.
+						unset( $meta['og:image:secure_url'], $meta['og:image:width'], $meta['og:image:height'] );
+					}
+					return $meta;
 				}
 			);
-			foreach ( array( 'facebook', 'twitter' ) as $network ) {
-				add_action(
-					"rank_math/opengraph/{$network}/add_images",
-					static function ( $images ) use ( $image, $title, $network ): void {
-						self::rank_math_add_image( $images, $image, $title, $network );
-					}
-				);
-			}
-			return;
 		}
 
-		// No image of its own: the site image, as on a page with no SEO plugin, but only on a card still
-		// empty after the plugin's own sources and only when the owner set no default image there.
+		foreach ( self::SEO_TAG_HTML as $hook => list( $row, $format ) ) {
+			if ( array_key_exists( $row, $values ) ) {
+				$value = (string) $values[ $row ];
+				$tag   = '' === $value ? '' : sprintf( $format, in_array( $row, array( 'url', 'image' ), true ) ? esc_url( $value ) : esc_attr( $value ) );
+				add_filter( $hook, static fn(): string => $tag );
+			}
+		}
+
+		if ( ! empty( $values['noindex'] ) ) {
+			add_filter( 'wpseo_robots', static fn(): string => 'noindex, follow' );
+			add_filter( 'seopress_titles_robots', static fn(): string => '<meta name="robots" content="noindex, follow" />' );
+			add_filter(
+				'rank_math/frontend/robots',
+				static function ( $robots ): array {
+					$robots          = (array) $robots;
+					$robots['index'] = 'noindex';
+					return $robots;
+				}
+			);
+			add_filter(
+				'aioseo_robots_meta',
+				static function ( $robots ): array {
+					$robots            = (array) $robots;
+					$robots['noindex'] = 'noindex';
+					return $robots;
+				}
+			);
+		}
+
+		// Rank Math builds its canonical at `wp`, before a BuddyNext route is resolved (its replacement variables
+		// read it), and offers no later canonical filter; its public reset makes it read the filters above again.
+		$rank_math_reset = array( 'RankMath\\Paper\\Paper', 'reset' );
+		if ( array_key_exists( 'url', $values ) && is_callable( $rank_math_reset ) ) {
+			call_user_func( $rank_math_reset );
+		}
+
+		$image = (string) ( $values['image'] ?? '' );
+		if ( '' === $image ) {
+			return;
+		}
+		$alt = (string) ( $values['title'] ?? '' );
+		// Added first, so the item's image leads Yoast's list ahead of the hub page's.
 		add_filter(
-			'wpseo_add_opengraph_additional_images',
-			static function ( $images ) {
-				$yoast         = (array) get_option( 'wpseo_social', array() );
-				$owner_default = ! empty( $yoast['og_default_image_id'] ) || ! empty( $yoast['og_default_image'] );
-				$site          = $owner_default ? '' : self::site_image();
-				if ( '' !== $site && is_object( $images ) && method_exists( $images, 'has_images' ) && ! $images->has_images() ) {
-					$images->add_image_by_url( $site );
+			'wpseo_add_opengraph_images',
+			static function ( $images ) use ( $image ) {
+				if ( is_object( $images ) && method_exists( $images, 'add_image_by_url' ) ) {
+					$images->add_image_by_url( $image );
 				}
 				return $images;
 			}
 		);
 		foreach ( array( 'facebook', 'twitter' ) as $network ) {
 			add_action(
-				"rank_math/opengraph/{$network}/add_additional_images",
-				static function ( $images ) use ( $network ): void {
-					$titles        = (array) get_option( 'rank-math-options-titles', array() );
-					$owner_default = ! empty( $titles['open_graph_image_id'] );
-					$site          = $owner_default ? '' : self::site_image();
-					if ( '' !== $site && is_object( $images ) && method_exists( $images, 'has_images' ) && ! $images->has_images() ) {
-						self::rank_math_add_image( $images, $site, '', $network );
-					}
+				"rank_math/opengraph/{$network}/add_images",
+				static function ( $images ) use ( $image, $alt, $network ): void {
+					self::rank_math_add_image( $images, $image, $alt, $network );
 				}
 			);
 		}
@@ -425,6 +430,41 @@ final class HeadMeta {
 		$images->add_image();
 		remove_filter( "rank_math/opengraph/{$network}/image", $url_filter );
 		remove_filter( "rank_math/opengraph/{$network}/image_array", $alt_filter );
+	}
+
+	/**
+	 * Set the document title through core's document_title_parts: the page's own title, and the Community Name
+	 * as the site half when the owner set one that differs from the WordPress Site Title.
+	 *
+	 * @param string $title     The page's own title, or '' to keep WordPress's.
+	 * @param bool   $not_found Drop the "Page N" part: not "Page not found - Page 50".
+	 * @return void
+	 */
+	private static function claim_document_title( string $title, bool $not_found ): void {
+		$community = buddynext_site_name();
+		$site      = (string) get_bloginfo( 'name' );
+		add_filter(
+			'document_title_parts',
+			static function ( array $parts ) use ( $title, $not_found, $community, $site ): array {
+				if ( '' !== $title ) {
+					$parts['title'] = $title;
+					if ( $not_found ) {
+						unset( $parts['page'] );
+					}
+					// As the static front page WordPress titles the root "Site - Tagline"; a hub there reads
+					// "Hub - Site" like every other community page (card 10343760220).
+					if ( is_front_page() ) {
+						$parts['site'] = $site;
+						unset( $parts['tagline'] );
+					}
+				}
+				if ( '' !== $community && $site !== $community ) {
+					$parts['site'] = $community;
+				}
+				return $parts;
+			},
+			self::TITLE_PRIORITY
+		);
 	}
 
 	/**
@@ -628,13 +668,8 @@ final class HeadMeta {
 			$image = self::site_image();
 		}
 
-		if ( ! self::canonical_printed_elsewhere() ) {
+		if ( ! self::core_prints_canonical() ) {
 			printf( "<link rel=\"canonical\" href=\"%s\" />\n", esc_url( $url ) );
-		}
-
-		// An SEO plugin prints the description and social tags, fed this surface's values in emit().
-		if ( PageRouter::seo_plugin_active() ) {
-			return;
 		}
 
 		if ( '' !== $description ) {
@@ -668,19 +703,11 @@ final class HeadMeta {
 
 		// Card type follows the image that SURVIVED and where it came from, so we
 		// never promise a large image we cannot deliver — nor stretch a logo.
+		// X reads the title, description and image from the og: tags above.
 		printf(
 			"<meta name=\"twitter:card\" content=\"%s\" />\n",
-			esc_attr( $is_content && '' !== $image ? 'summary_large_image' : 'summary' )
+			esc_attr( $is_content ? 'summary_large_image' : 'summary' )
 		);
-		if ( '' !== $title ) {
-			printf( "<meta name=\"twitter:title\" content=\"%s\" />\n", esc_attr( $title ) );
-		}
-		if ( '' !== $description ) {
-			printf( "<meta name=\"twitter:description\" content=\"%s\" />\n", esc_attr( $description ) );
-		}
-		if ( '' !== $image ) {
-			printf( "<meta name=\"twitter:image\" content=\"%s\" />\n", esc_url( $image ) );
-		}
 	}
 
 	/**
@@ -713,18 +740,14 @@ final class HeadMeta {
 	}
 
 	/**
-	 * Will WordPress core or an SEO plugin print the canonical tag for this page?
+	 * Will WordPress core print the canonical tag for this page?
 	 *
-	 * Core's rel_canonical() prints only on a singular view with a real queried
-	 * object; an SEO plugin owns the tag whenever it is active. In both cases the
-	 * URL reaches them through the filters registered in emit().
+	 * Core's rel_canonical() prints only on a singular view with a real queried object, and reads this surface's
+	 * URL through the get_canonical_url filter registered in emit().
 	 *
 	 * @return bool
 	 */
-	private static function canonical_printed_elsewhere(): bool {
-		if ( PageRouter::seo_plugin_active() ) {
-			return true;
-		}
+	private static function core_prints_canonical(): bool {
 		return is_singular() && get_queried_object_id() > 0 && false !== has_action( 'wp_head', 'rel_canonical' );
 	}
 

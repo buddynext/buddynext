@@ -22,13 +22,13 @@ declare( strict_types=1 );
 
 namespace BuddyNext\Tests\Core;
 
-use BuddyNext\Core\PageRouter;
+use BuddyNext\Core\HeadMeta;
 use BuddyNext\Notifications\EmailSender;
 
 /**
  * Community Name coverage across the surfaces its hint promises.
  *
- * @covers \BuddyNext\Core\PageRouter::apply_community_name_to_title
+ * @covers \BuddyNext\Core\HeadMeta::emit
  * @covers \BuddyNext\Notifications\EmailSender::from_name
  */
 class CommunityNameReachTest extends \WP_UnitTestCase {
@@ -53,8 +53,19 @@ class CommunityNameReachTest extends \WP_UnitTestCase {
 	 */
 	public function tear_down(): void {
 		remove_all_filters( 'document_title_parts' );
+		HeadMeta::reset();
 
 		parent::tear_down();
+	}
+
+	/**
+	 * Describe a BuddyNext page with no title of its own, so only the site half is at stake.
+	 *
+	 * @return void
+	 */
+	private function describe_page(): void {
+		HeadMeta::reset();
+		HeadMeta::emit( array( 'url' => home_url( '/activity/' ) ) );
 	}
 
 	/**
@@ -63,7 +74,7 @@ class CommunityNameReachTest extends \WP_UnitTestCase {
 	 * @return string
 	 */
 	private function title_site_part(): string {
-		PageRouter::apply_community_name_to_title();
+		$this->describe_page();
 
 		$parts = (array) apply_filters(
 			'document_title_parts',
@@ -149,7 +160,7 @@ class CommunityNameReachTest extends \WP_UnitTestCase {
 	public function test_the_page_title_half_is_untouched(): void {
 		update_option( 'buddynext_site_name', 'Acme Makers Club' );
 
-		PageRouter::apply_community_name_to_title();
+		$this->describe_page();
 
 		$parts = (array) apply_filters(
 			'document_title_parts',

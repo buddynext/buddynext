@@ -217,11 +217,6 @@
       "severity": "warning"
     },
     {
-      "id": "option-read-never-written:buddynext_google_indexing",
-      "reason": "Persisted via the WordPress Settings API — registered in Settings::register_settings() (SETTINGS_MAP) and written by core options.php on the 'buddynext' option group. No literal update_option() exists for the scanner to match the read against. False positive.",
-      "severity": "warning"
-    },
-    {
       "id": "option-read-never-written:buddynext_cookie_consent",
       "reason": "Persisted via the WordPress Settings API — registered in Settings::register_settings() (SETTINGS_MAP) and written by core options.php on the 'buddynext' option group. No literal update_option() exists for the scanner to match the read against. False positive.",
       "severity": "warning"

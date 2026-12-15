@@ -83,11 +83,15 @@ Direct messaging and media are powered by the MediaVerse companion plugin. Buddy
 Meeting settings for each space, with the choice of meeting style and who schedules.
 
 * New      - A space's Integrations settings has a Meetings section: turn the Meetings tab on, choose the meeting style and who may schedule, and decide whether members are emailed about new meetings.
+* Improve  - Works with All in One SEO and SEOPress: profile, space, post and hashtag pages give the SEO plugin their own title, description, image and canonical link, as they already do with Yoast SEO and Rank Math.
+* Improve  - Without an SEO plugin, each community page has one title, description, canonical link and set of Open Graph tags, and X reads the shared title, description and image from the Open Graph tags.
 * Fix      - A photo post whose photos are all narrowed to Only me after posting is withdrawn for other members and guests instead of showing an empty card, and comes back when a photo is visible again.
 * Fix      - The first member to register after onboarding is switched on is always asked to finish the welcome wizard.
 * Fix      - Topics of a forum made private in Jetonomy no longer show in community search to people outside its Space.
 * Fix      - The saved posts count matches the posts a member can still see.
-* Fix      - BuddyNext no longer adds noindex to pages a search engine cannot open (login-only pages, not-found pages, a private space's join page, restricted posts) or to community search, so WordPress and your SEO plugin decide indexing; the Allow search engines to index setting and a member's own opt-out still apply.
+* Fix      - BuddyNext no longer adds noindex to pages a search engine cannot open (login-only pages, not-found pages, a private space's join page, restricted posts), so WordPress and your SEO plugin decide indexing.
+* Fix      - A single community post's browser title names the author and the post instead of reading Post.
+* Dev      - The Search engine indexing setting is removed and an existing choice there no longer applies: indexing is left to WordPress (Settings > Reading) and your SEO plugin. BuddyNext adds noindex only to community search results and to a member's profile when the member opted out.
 * Dev      - The release build runs the unit tests, flow audit, cert and journeys once.
 * Compat   - Aligned with BuddyNext Pro 1.3.3. Install both updates together.
 

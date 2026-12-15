@@ -1360,6 +1360,10 @@ class Installer {
 		// v72: discussion links saved before the bridge stopped encoding slugs twice.
 		self::maybe_migrate_jetonomy_link_encoding();
 
+		// 1.3.3: the site-wide "Search engine indexing" setting is retired. Indexing is left to
+		// WordPress (Settings > Reading) and the SEO plugin; nothing reads the option any more.
+		delete_option( 'buddynext_google_indexing' );
+
 		// v11: migrate the per-space settings from autoloaded bn_space_{id}_* options
 		// into bn_space_meta (the canonical field store). Runs after the field
 		// registry boots on init, so register_meta sanitisation applies. Removes the

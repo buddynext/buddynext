@@ -1,22 +1,15 @@
 <?php
 /**
- * Who owns the document <title> when both claimants want it.
+ * The document <title> has one writer: the page's descriptor, through HeadMeta.
  *
- * Two of our own filters claim `document_title_parts` at priority 10:
- * PageRouter's hub title and HeadMeta's social descriptor. At equal priority
- * registration order decides, and HeadMeta registers second (SurfaceMeta::register
- * runs after the hub title is set), so it silently won.
+ * It used to have five (the hub render, HeadMeta, the community-name pass, the Member Blog bridge and the
+ * members directory template), coordinated by a "title claimed" flag. Now the hub render puts its title in the
+ * descriptor and HeadMeta writes it once.
  *
- * That is wrong because the two strings answer to different readers. The
- * descriptor's `title` is the SOCIAL CARD title; messages and notifications
- * deliberately describe themselves with a bare community name so a personal inbox
- * cannot leak "Notifications (99+)" into a shared preview. Reusing it for the
- * browser tab printed "buddynext - buddynext" on both hubs, and cost every other
- * hub its real title too (the activity feed read "Activity", the mapped page's
- * name, instead of "Activity Feed").
- *
- * The rule pinned here: a hub render owns the document title; HeadMeta fills the
- * gap only on surfaces that run no hub render. The social card is unaffected.
+ * Two titles still answer to two readers. The descriptor's `title` is the SOCIAL CARD title; messages and
+ * notifications describe themselves with the bare community name so a personal inbox cannot leak
+ * "Notifications (99+)" into a shared preview, while the browser tab says "Notifications (99+)". That one is
+ * `document_title`.
  *
  * @package BuddyNext\Tests\Core
  */
@@ -26,38 +19,20 @@ declare( strict_types=1 );
 namespace BuddyNext\Tests\Core;
 
 use BuddyNext\Core\HeadMeta;
-use BuddyNext\Core\PageRouter;
 
 /**
- * Document-title precedence between PageRouter and HeadMeta.
- *
  * @covers \BuddyNext\Core\HeadMeta::emit
- * @covers \BuddyNext\Core\PageRouter::title_claimed
  */
 class DocumentTitleOwnershipTest extends \WP_UnitTestCase {
 
-	/**
-	 * Reset both claimants between cases.
-	 *
-	 * @return void
-	 */
 	public function set_up(): void {
 		parent::set_up();
 		HeadMeta::reset();
-		PageRouter::reset_title_claim();
 		remove_all_filters( 'document_title_parts' );
 	}
 
-	/**
-	 * Leave no filters or flags behind.
-	 *
-	 * @return void
-	 */
 	public function tear_down(): void {
 		HeadMeta::reset();
-		PageRouter::reset_title_claim();
-		remove_all_filters( 'document_title_parts' );
-		remove_all_filters( 'buddynext_head_meta' );
 		parent::tear_down();
 	}
 
@@ -72,50 +47,34 @@ class DocumentTitleOwnershipTest extends \WP_UnitTestCase {
 	}
 
 	/**
-	 * A hub that claimed the title keeps it, descriptor notwithstanding.
-	 *
-	 * The exact shape of the bug: notifications describes itself as the community
-	 * name for the card, and that must not become the browser tab.
+	 * The tab carries the hub title; the shared card keeps the generic one.
 	 *
 	 * @return void
 	 */
-	public function test_a_claimed_hub_title_survives_the_descriptor(): void {
-		// Stand in for render_hub() having claimed "Notifications (99+)".
-		PageRouter::reset_title_claim();
-		add_filter(
-			'document_title_parts',
-			static function ( array $parts ): array {
-				$parts['title'] = 'Notifications (99+)';
-				return $parts;
-			}
-		);
-		$claim = new \ReflectionProperty( PageRouter::class, 'title_claimed' );
-		$claim->setValue( null, true );
-
+	public function test_the_tab_and_the_card_each_get_their_own_title(): void {
+		ob_start();
 		HeadMeta::emit(
 			array(
-				'url'     => home_url( '/notifications/' ),
-				'title'   => 'buddynext',
-				'noindex' => true,
+				'url'            => home_url( '/notifications/' ),
+				'title'          => 'buddynext',
+				'document_title' => 'Notifications (99+)',
+				'hub'            => 'notifications',
 			)
 		);
+		do_action( 'wp_head' );
+		$head = (string) ob_get_clean();
 
-		$this->assertSame(
-			'Notifications (99+)',
-			$this->resolve()['title'],
-			'the hub title is the member-facing one and must not be replaced by the social descriptor'
-		);
+		$this->assertSame( 'Notifications (99+)', $this->resolve()['title'] );
+		$this->assertMatchesRegularExpression( '/og:title"\s+content="buddynext"/', $head, 'an inbox must not leak its contents into a preview' );
+		$this->assertStringNotContainsString( 'noindex', $head, 'an inbox answers a guest with a login redirect, so it needs no robots rule' );
 	}
 
 	/**
-	 * With no hub claim, the descriptor still supplies the title.
-	 *
-	 * A single-post permalink runs no hub render; this emitter is the only
-	 * claimant there, and narrowing the rule must not switch that off.
+	 * With no separate tab title, the descriptor's title is the tab title (a single-post permalink).
 	 *
 	 * @return void
 	 */
-	public function test_the_descriptor_still_titles_a_surface_with_no_hub_claim(): void {
+	public function test_the_title_is_the_tab_title_when_no_other_is_given(): void {
 		HeadMeta::emit(
 			array(
 				'url'   => home_url( '/p/123/' ),
@@ -123,64 +82,77 @@ class DocumentTitleOwnershipTest extends \WP_UnitTestCase {
 			)
 		);
 
-		$this->assertSame(
-			'A shared post',
-			$this->resolve()['title'],
-			'without a hub claim the descriptor must still own the document title'
-		);
+		$this->assertSame( 'A shared post', $this->resolve()['title'] );
 	}
 
 	/**
-	 * The social card keeps the descriptor's title either way.
-	 *
-	 * This is the half that must NOT change: the generic community name on an
-	 * inbox surface is a privacy decision, not a bug.
+	 * One filter, one call: buddynext_document_title runs once with the hub key as its context.
 	 *
 	 * @return void
 	 */
-	public function test_the_social_card_still_uses_the_descriptor_title(): void {
-		$claim = new \ReflectionProperty( PageRouter::class, 'title_claimed' );
-		$claim->setValue( null, true );
+	public function test_the_title_filter_runs_once_with_the_hub_key(): void {
+		$calls = array();
+		add_filter(
+			'buddynext_document_title',
+			static function ( string $title, string $context ) use ( &$calls ): string {
+				$calls[] = $context;
+				return 'events' === $context ? 'Events' : $title;
+			},
+			10,
+			2
+		);
 
-		ob_start();
 		HeadMeta::emit(
 			array(
-				'url'     => home_url( '/notifications/' ),
-				'title'   => 'buddynext',
-				'noindex' => true,
+				'url'   => home_url( '/events/' ),
+				'title' => 'Events-hub',
+				'hub'   => 'events',
 			)
 		);
-		do_action( 'wp_head' );
-		$head = (string) ob_get_clean();
 
-		$this->assertStringContainsString(
-			'og:title',
-			$head,
-			'precondition: the card is emitted'
-		);
-		$this->assertMatchesRegularExpression(
-			'/og:title"\s+content="buddynext"/',
-			$head,
-			'the shared card must still say the community name - an inbox must not leak its contents into a preview'
-		);
-		$this->assertStringNotContainsString( 'noindex', $head, 'an inbox answers a guest with a login redirect, so it needs no robots rule' );
+		$this->assertSame( array( 'events' ), $calls );
+		$this->assertSame( 'Events', $this->resolve()['title'] );
 	}
 
 	/**
-	 * A fresh request starts unclaimed.
-	 *
-	 * The flag is request state; leaking it across requests would suppress the
-	 * descriptor title on permalinks that follow a hub render in the same process.
+	 * BuddyNext sets the title after a plugin that relabels the page it lends to a hub.
 	 *
 	 * @return void
 	 */
-	public function test_the_claim_does_not_leak_between_requests(): void {
-		$claim = new \ReflectionProperty( PageRouter::class, 'title_claimed' );
-		$claim->setValue( null, true );
-		$this->assertTrue( PageRouter::title_claimed() );
+	public function test_the_title_survives_a_later_relabel_of_the_page(): void {
+		add_filter(
+			'document_title_parts',
+			static function ( array $parts ): array {
+				$parts['title'] = 'Edit post';
+				return $parts;
+			},
+			99
+		);
+		HeadMeta::emit(
+			array(
+				'url'   => home_url( '/write/' ),
+				'title' => 'Write an article',
+			)
+		);
 
-		PageRouter::reset_title_claim();
+		$this->assertSame( 'Write an article', $this->resolve()['title'] );
+	}
 
-		$this->assertFalse( PageRouter::title_claimed(), 'reset must clear the claim' );
+	/**
+	 * An SEO plugin owns the document title: BuddyNext adds no document_title_parts filter at all.
+	 *
+	 * @return void
+	 */
+	public function test_an_seo_plugin_keeps_the_document_title(): void {
+		add_filter( 'buddynext_seo_plugin_active', '__return_true' );
+		HeadMeta::emit(
+			array(
+				'url'   => home_url( '/members/amina/' ),
+				'title' => 'Amina',
+				'item'  => true,
+			)
+		);
+
+		$this->assertFalse( has_filter( 'document_title_parts' ) );
 	}
 }

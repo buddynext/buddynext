@@ -166,7 +166,6 @@ final class StateReset implements BeforeTestHook {
 		\BuddyNext\Notifications\EmailSender::class        => array( 'last_error' => null ),
 		\BuddyNext\Core\PageRouter::class                  => array(
 			'rendering'           => null,
-			'title_claimed'       => false,
 			'search_note_printed' => false,
 			// Space id => slug, remembered for a request. A space made in one test
 			// must not lend its address to the same id in the next.

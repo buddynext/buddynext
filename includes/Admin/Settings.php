@@ -876,26 +876,6 @@ class Settings extends AdminPageBase implements ProvidesSettings {
 			),
 			new Section(
 				'privacy',
-				__( 'Search engine indexing', 'buddynext' ),
-				array(
-					new Field(
-						array(
-							'key'     => 'buddynext_google_indexing',
-							'type'    => 'select',
-							'label'   => __( 'Allow search engines to index', 'buddynext' ),
-							'default' => 'public_posts',
-							'choices' => array(
-								'all'          => __( 'Everything: public posts, profiles, and spaces', 'buddynext' ),
-								'public_posts' => __( 'Public posts only', 'buddynext' ),
-								'none'         => __( 'Nothing: noindex all community pages', 'buddynext' ),
-							),
-							'hint'    => __( 'Controls the robots meta tag on BuddyNext front-end pages. Profiles and spaces always respect their own privacy settings regardless of this setting.', 'buddynext' ),
-						)
-					),
-				)
-			),
-			new Section(
-				'privacy',
 				__( 'Cookie consent', 'buddynext' ),
 				array(
 					new Field(

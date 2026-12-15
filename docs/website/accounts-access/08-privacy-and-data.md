@@ -1,6 +1,6 @@
 # Privacy and Data
 
-BuddyNext gives members real control over their personal information and gives site owners the tools to run a community that respects that control. Members can download a copy of their data or delete their account at any time. Owners decide whether a cookie consent banner appears, how long inactive data is kept, whether search engines may index the community, and whether the self-service export and deletion tools are available.
+BuddyNext gives members real control over their personal information and gives site owners the tools to run a community that respects that control. Members can download a copy of their data or delete their account at any time. Owners decide whether a cookie consent banner appears, how long inactive data is kept, and whether the self-service export and deletion tools are available.
 
 ![Privacy settings: who can see your profile, follow you, send requests, message you and mention you](../images/settings-privacy.webp)
 
@@ -24,11 +24,10 @@ These live in the admin area under **BuddyNext > People > Privacy & Data**.
 | Notification and email log retention | How long read notifications and email-log entries are kept: 30, 60 or 90 days. Unread notifications are always kept for 90 days, whatever you choose. This permanently deletes the older entries. | 60 days |
 | Allow members to export their data | Lets members download a copy of their own data from their settings. Turning this off removes the Export control for members. | On |
 | Allow members to delete their account | Lets members permanently delete their own account from their settings. Turning this off removes the Delete account control for members. Admins can always delete accounts. | On |
-| Allow search engines to index | Controls the search-engine hint on community pages: **Everything** (public posts, profiles and spaces), **Public posts only**, or **Nothing** (noindex all community pages). Profiles and spaces always respect their own privacy settings. | Public posts only |
 
 > **Note:** Export and deletion are member rights under privacy law. Leave them on unless you have a specific reason and an alternative process for handling member requests. If you turn them off, make sure members know how else to reach you with a data request.
 
-> **Note:** Members can also set their own profile to skip search engines from the Privacy section of their profile editor. The owner indexing setting is the community-wide policy; the per-member toggle is the individual override. With Yoast SEO or Rank Math active, both are passed to the SEO plugin as noindex; see [SEO Plugins](../integrations/11-seo-plugins.md).
+> **Note:** Search engine indexing is left to WordPress (**Settings > Reading**) and your SEO plugin; BuddyNext has no indexing setting of its own. Members can keep their own profile out of search engines with **Show my profile to search engines** in their privacy settings. See [SEO Plugins](../integrations/11-seo-plugins.md).
 
 ## Private Community
 
@@ -104,7 +103,7 @@ This matches the standard expectation that deleting an account removes the perso
 - **GDPR alignment.** The export tool supports the right of access (members get a copy of their data), and the deletion tool supports the right to erasure (members can be forgotten). Retention and consent give owners the policy controls that privacy regimes expect.
 - **What gets removed.** Deletion erases everything tied to the member: profile, preferences, follows, connections, blocks, and their own posts and comments. It is a complete erasure, not a hide, with no option to retain the content.
 - **Administrators are protected.** A site administrator cannot delete their own account through the member-facing tool, so you cannot accidentally lock yourself out of your own community. Instead of a button, an administrator sees a note under **Delete my account** saying another administrator can remove the account from **Users** in the WordPress dashboard.
-- **Consent and indexing are community-wide.** The cookie banner and the search-engine indexing policy apply to the whole community. Individual members can still choose to hide their own profile from search engines in their Privacy settings.
+- **Consent is community-wide.** The cookie banner applies to the whole community. Individual members can still choose to hide their own profile from search engines in their Privacy settings.
 
 ## Memberships and invoices (BuddyNext Pro)
 

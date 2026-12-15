@@ -33,13 +33,15 @@ final class SurfaceMeta {
 	 *
 	 * Called from PageRouter::dispatch_hub_template() once the hub and its
 	 * context are resolved and every access gate has passed, but before
-	 * wp_head() runs.
+	 * wp_head() runs. Every hub is described: one it has no richer card for
+	 * gets the community description under its own title and address.
 	 *
-	 * @param string              $hub     Active hub key.
-	 * @param array<string,mixed> $context Hub context from build_hub_context().
+	 * @param string              $hub            Active hub key.
+	 * @param array<string,mixed> $context        Hub context from build_hub_context().
+	 * @param string              $document_title The hub's browser tab title ("Notifications (3)").
 	 * @return void
 	 */
-	public static function register( string $hub, array $context ): void {
+	public static function register( string $hub, array $context, string $document_title = '' ): void {
 		// The single-post permalink has its own richer descriptor (article type,
 		// author, timestamps) emitted by Feed\SinglePostMeta.
 		if ( 'post' === $hub ) {
@@ -48,7 +50,7 @@ final class SurfaceMeta {
 
 		$descriptor = self::describe( $hub, $context );
 		if ( empty( $descriptor ) ) {
-			return;
+			$descriptor = self::describe_directory( '' !== $document_title ? $document_title : self::community_name(), PageRouter::current_url() );
 		}
 
 		// A private community is login-only: never feed scrapers a description
@@ -57,6 +59,11 @@ final class SurfaceMeta {
 			$descriptor['description'] = '';
 			// Drop any content imagery; HeadMeta supplies the site fallback.
 			$descriptor['image'] = '';
+		}
+
+		$descriptor += array( 'hub' => $hub );
+		if ( '' !== $document_title ) {
+			$descriptor += array( 'document_title' => $document_title );
 		}
 
 		HeadMeta::emit( $descriptor );
@@ -121,17 +128,18 @@ final class SurfaceMeta {
 
 		if ( 'hashtag' === $action && '' !== $hashtag ) {
 			// A hashtag page is its own item, not the activity hub page it is served from.
-			return array( 'item' => true ) + self::describe_directory(
-				/* translators: %s: hashtag without the leading hash. */
-				sprintf( __( '#%s', 'buddynext' ), $hashtag ),
-				PageRouter::hashtag_feed_url( $hashtag )
-			);
+			/* translators: %s: hashtag without the leading hash. */
+			$label = sprintf( __( '#%s', 'buddynext' ), $hashtag );
+			return array(
+				'item'           => true,
+				'document_title' => $label,
+			) + self::describe_directory( $label, PageRouter::hashtag_feed_url( $hashtag ) );
 		}
 
 		if ( 'search' === $action ) {
 			// A search results page is not a shareable entity: one canonical for every query,
-			// and kept out of search engines on every setting, as WordPress core does for its own
-			// search results (wp_robots_noindex_search): each query is a thin page and a crawl trap.
+			// and kept out of search engines, as WordPress core does for its own search results
+			// (wp_robots_noindex_search): each query is a thin page and a crawl trap.
 			HeadMeta::force_noindex();
 			return array(
 				'url'   => PageRouter::activity_url() . 'search/',
@@ -290,7 +298,12 @@ final class SurfaceMeta {
 			// in search results. og:site_name already carries the community name
 			// for the social card, so the bare label is correct on both surfaces.
 			'title'       => $label,
-			'description' => (string) get_option( 'buddynext_description', '' ),
+			/**
+			 * Filter the description of BuddyNext hub pages (the community description by default).
+			 *
+			 * @param string $description Community description (Settings > General).
+			 */
+			'description' => (string) apply_filters( 'buddynext_meta_description', (string) get_option( 'buddynext_description', '' ) ),
 			'type'        => 'website',
 		);
 	}

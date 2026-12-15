@@ -112,7 +112,6 @@ class Plugin {
 		'buddynext_enable_community_mobile_nav',
 		'buddynext_enable_community_rail',
 		'buddynext_enabled_reactions',
-		'buddynext_google_indexing',
 		'buddynext_isolation_enabled',
 		'buddynext_logo_url',
 		'buddynext_post_edit_window',

@@ -69,20 +69,6 @@ $type_slug_filter     = $bn_request['member_type'];
 $user_query_args      = $bn_request['query_args'];
 $bn_directory_filters = $bn_request['filters'];
 
-// Community name for the document title override.
-$bn_site_name = buddynext_site_name();
-add_filter(
-	'document_title_parts',
-	static function ( array $parts ) use ( $bn_site_name ): array {
-		$parts['title'] = __( 'Members', 'buddynext' );
-		if ( '' !== $bn_site_name ) {
-			$parts['site'] = $bn_site_name;
-		}
-		return $parts;
-	},
-	20
-);
-
 // ── Member types for the directory type filter and card badges ────────────
 // Use get_all_with_counts() so the type filter (the "All member types" select
 // in the filter bar) and the right-sidebar "By type" list can show per-type

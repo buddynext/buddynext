@@ -333,12 +333,30 @@ class MemberBlogWriteHubTest extends \WP_UnitTestCase {
 		$this->visit( $this->post_page );
 		$this->bridge->route_write_pages();
 
-		$parts = $this->bridge->write_document_title_parts( array( 'title' => 'Edit post' ) );
+		// Member Blog relabels the page "Edit post" at priority 99; the hub's one title writer runs after it.
+		add_filter(
+			'document_title_parts',
+			static function ( array $parts ): array {
+				$parts['title'] = 'Edit post';
+				return $parts;
+			},
+			99
+		);
+		\BuddyNext\Core\HeadMeta::reset();
+		\BuddyNext\Core\HeadMeta::emit(
+			array(
+				'url'   => (string) get_permalink( $this->post_page ),
+				'title' => 'Blogwrite',
+				'hub'   => MemberBlogBridge::WRITE_HUB,
+			)
+		);
+		$parts = (array) apply_filters( 'document_title_parts', array( 'title' => 'Add new post' ) );
+		\BuddyNext\Core\HeadMeta::reset();
 		$this->assertSame( 'Write an article', $parts['title'] );
 
-		// Outside the hub nothing changes.
+		// Outside the hub the bridge leaves the title alone.
 		( new \ReflectionProperty( MemberBlogBridge::class, 'write_page' ) )->setValue( null, 0 );
-		$this->assertSame( array( 'title' => 'Edit post' ), $this->bridge->write_document_title_parts( array( 'title' => 'Edit post' ) ) );
+		$this->assertSame( 'Edit post', $this->bridge->write_document_title( 'Edit post', MemberBlogBridge::WRITE_HUB ) );
 	}
 
 	public function test_member_blog_assets_pass_asset_isolation_on_the_write_hub_only(): void {
