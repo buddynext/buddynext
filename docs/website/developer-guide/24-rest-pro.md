@@ -200,7 +200,7 @@ Course-space linking for the Learnomy integration (`Integrations/Learnomy/Learno
 
 | Method | Path | Auth | Purpose |
 |---|---|---|---|
-| GET | `/learnomy-link/spaces` | Logged in | List communities the caller can link a course to: private or secret communities they own (every private or secret community for an administrator) that are not already linked. Query: `q`. |
+| GET | `/learnomy-link/spaces` | Logged in | List communities the caller can link a course to: private or secret communities they own (every private or secret community for an administrator) that are not already linked, plus any open community the `buddynext_pro_learnomy_link_allow_open` filter allows for this object. Query: `q`, `type` and `id` (the course, Learnomy Space or cohort being linked). |
 | GET | `/learnomy-link` | Logged in | List the communities linked to a course, cohort or Learnomy Space (query `type` and `id`, both required). Only communities the caller can manage are returned. |
 | POST | `/learnomy-link` | Logged in | Link a community to a course, cohort or Learnomy Space and back-fill its members (body `bn_space_id`, `type`, `id`, all required). |
 | POST | `/learnomy-link/create` | Administrator | Create a new private community space named after the course or Learnomy Space, link it and backfill the current members (body `type`, `id`; `409` when already linked; requires the create capability). |
