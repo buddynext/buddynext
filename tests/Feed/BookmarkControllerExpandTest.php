@@ -216,4 +216,37 @@ class BookmarkControllerExpandTest extends \WP_UnitTestCase {
 			$this->assertSame( 4, (int) $data['total'], "page {$page}: total is what the member can see" );
 		}
 	}
+
+	public function test_total_does_not_cost_a_query_per_saved_post(): void {
+		add_filter( 'buddynext_rate_limit_exempt', '__return_true' );
+		$posts = new PostService();
+		$bm    = new BookmarkService();
+		for ( $i = 0; $i < 40; $i++ ) {
+			$bm->bookmark(
+				$this->alice,
+				$posts->create(
+					$this->bob,
+					array(
+						'type'    => 'text',
+						'content' => "Many {$i}",
+						'privacy' => 'public',
+					)
+				)
+			);
+		}
+		wp_cache_flush();
+		wp_set_current_user( $this->alice );
+
+		global $wpdb;
+		$before  = $wpdb->num_queries;
+		$request = new WP_REST_Request( 'GET', '/buddynext/v1/me/bookmarks' );
+		$request->set_param( 'expand', 'posts' );
+		$request->set_param( 'per_page', 2 );
+		$data = self::$server->dispatch( $request )->get_data();
+		$used = $wpdb->num_queries - $before;
+
+		$this->assertSame( 40, (int) $data['total'] );
+		// The visible total is batched: well under one query per saved post.
+		$this->assertLessThan( 40, $used, "queries for a 2-item page over 40 saved posts: {$used}" );
+	}
 }

@@ -2489,9 +2489,13 @@ class PostService {
 
 		// Gate 1 — authors hidden from this viewer, resolved for the whole batch in
 		// one lookup (blocks either way, hide-posts suspensions, shadow bans).
-		$rows = array();
-		foreach ( $post_ids as $post_id ) {
-			$rows[ $post_id ] = $this->get( $post_id );
+		// The rows in one IN() per 500 ids, not one query per id: callers pass whole
+		// lists (a member's saved posts, search hits), so per-row reads scaled with them.
+		$rows = array_fill_keys( $post_ids, null );
+		foreach ( array_chunk( $post_ids, 500 ) as $chunk ) {
+			foreach ( $this->get_many( $chunk ) as $row ) {
+				$rows[ (int) $row['id'] ] = $row;
+			}
 		}
 		$hidden = array_flip(
 			buddynext_service( 'privacy' )->hidden_member_ids(
