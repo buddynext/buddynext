@@ -85,7 +85,7 @@ Meeting settings for each space, with the choice of meeting style and who schedu
 * New      - A space's Integrations settings has a Meetings section: turn the Meetings tab on, choose the meeting style and who may schedule, and decide whether members are emailed about new meetings.
 * Improve  - Works with All in One SEO and SEOPress: profile, space, post and hashtag pages give the SEO plugin their own title, description, image and canonical link, as they already do with Yoast SEO and Rank Math.
 * Improve  - Without an SEO plugin, each community page has one title, description, canonical link and set of Open Graph tags, and X reads the shared title, description and image from the Open Graph tags.
-* Fix      - Max spaces per member counts only the spaces a member starts, so a member at the limit can still add sub-spaces to their own space (Maximum sub-spaces per parent governs those).
+* Fix      - Max spaces per member counts only the spaces a member starts, so a member at the limit can still add sub-spaces to their own space; moving a sub-space to the top level or restoring an archived space counts toward it.
 * Fix      - A photo post whose photos are all narrowed to Only me after posting is withdrawn for other members and guests instead of showing an empty card, and comes back when a photo is visible again.
 * Fix      - The first member to register after onboarding is switched on is always asked to finish the welcome wizard.
 * Fix      - Topics of a forum made private in Jetonomy no longer show in community search to people outside its Space.

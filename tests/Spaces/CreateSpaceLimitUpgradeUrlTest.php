@@ -103,4 +103,35 @@ class CreateSpaceLimitUpgradeUrlTest extends \WP_UnitTestCase {
 		$this->assertInstanceOf( \WP_Error::class, $refused, 'A second top-level space is still over the cap.' );
 		$this->assertSame( 'max_spaces_per_member', $refused->get_error_code() );
 	}
+
+	public function test_a_sub_space_cannot_be_moved_to_the_top_level_past_the_cap(): void {
+		$member = self::factory()->user->create( array( 'role' => 'subscriber' ) );
+		update_option( 'buddynext_space_max_per_member', 1 );
+		update_option( 'buddynext_space_allow_sub', '1' );
+		$spaces = buddynext_service( 'spaces' );
+		$parent = $spaces->create( $member, array( 'name' => 'Hub', 'slug' => 'cap-hub' ) );
+		$child  = $spaces->create( $member, array( 'name' => 'Room', 'slug' => 'cap-room', 'parent_id' => $parent ) );
+		$this->assertIsInt( $child );
+
+		$moved = $spaces->update( $child, $member, array( 'parent_id' => 0 ) );
+		$this->assertInstanceOf( \WP_Error::class, $moved, 'Detaching would make a second top-level space.' );
+		$this->assertSame( 'max_spaces_per_member', $moved->get_error_code() );
+		$this->assertSame( $parent, (int) ( $spaces->get( $child )['parent_id'] ?? 0 ), 'The sub-space stays where it was.' );
+
+		$admin = self::factory()->user->create( array( 'role' => 'administrator' ) );
+		$this->assertNotInstanceOf( \WP_Error::class, $spaces->update( $child, $admin, array( 'parent_id' => 0 ) ), 'An admin may still do it.' );
+	}
+
+	public function test_restoring_an_archived_space_respects_the_cap(): void {
+		$member = self::factory()->user->create( array( 'role' => 'subscriber' ) );
+		update_option( 'buddynext_space_max_per_member', 1 );
+		$spaces = buddynext_service( 'spaces' );
+		$old = $spaces->create( $member, array( 'name' => 'Old', 'slug' => 'cap-old' ) );
+		$this->assertTrue( $spaces->archive( $old, $member ) );
+		$this->assertIsInt( $spaces->create( $member, array( 'name' => 'New', 'slug' => 'cap-new' ) ) );
+
+		$restored = $spaces->unarchive( $old, $member );
+		$this->assertInstanceOf( \WP_Error::class, $restored, 'Restoring would make a second top-level space.' );
+		$this->assertSame( 'max_spaces_per_member', $restored->get_error_code() );
+	}
 }
