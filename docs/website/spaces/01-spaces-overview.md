@@ -77,7 +77,7 @@ Space behavior is configured under **BuddyNext > Community > Space settings**. T
 | Setting | What it does | Default |
 |---------|--------------|---------|
 | Who can create spaces | Set under **People > Roles & Capabilities** (the **Create spaces** row). Admins-only prevents members from creating unmoderated spaces. | Any member |
-| Max spaces per member | Maximum number of spaces one member can create. Untick the box for no limit. Admins are exempt. | 0 (no limit) |
+| Max spaces per member | Maximum number of top-level spaces one member can create. Sub-spaces inside a member's own space do not count. Untick the box for no limit. Admins are exempt. | 0 (no limit) |
 | Allow sub-spaces | Lets space owners create spaces nested inside their own. Turn off to keep every space top-level. | On |
 | Max sub-spaces per space | Maximum number of sub-spaces an owner can create inside their space. Untick the box for no limit. | 0 (no limit) |
 | Default visibility for new spaces | The type a space starts with when created (Open, Private, or Secret). Owners can still change it per space. | Open |

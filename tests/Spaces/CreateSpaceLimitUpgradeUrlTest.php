@@ -85,4 +85,22 @@ class CreateSpaceLimitUpgradeUrlTest extends \WP_UnitTestCase {
 		$this->assertIsInt( $second, 'With the first archived, the member is under the cap.' );
 		$this->assertInstanceOf( \WP_Error::class, $spaces->create( $member, array( 'name' => 'Third space', 'slug' => 'third-space' ) ), 'The live one counts.' );
 	}
+
+	public function test_sub_spaces_do_not_count_toward_the_member_cap(): void {
+		// A member capped at one space runs one parent with sub-spaces; "Maximum sub-spaces per parent" governs those.
+		$member = self::factory()->user->create( array( 'role' => 'subscriber' ) );
+		update_option( 'buddynext_space_max_per_member', 1 );
+		update_option( 'buddynext_space_allow_sub', '1' );
+		$spaces = buddynext_service( 'spaces' );
+
+		$parent = $spaces->create( $member, array( 'name' => 'Artists United', 'slug' => 'artists-united' ) );
+		$this->assertIsInt( $parent );
+
+		$this->assertIsInt( $spaces->create( $member, array( 'name' => 'Painters', 'slug' => 'painters', 'parent_id' => $parent ) ), 'A sub-space of their own space is allowed at the cap.' );
+		$this->assertIsInt( $spaces->create( $member, array( 'name' => 'Sculptors', 'slug' => 'sculptors', 'parent_id' => $parent ) ), 'Sub-spaces do not use up the cap.' );
+
+		$refused = $spaces->create( $member, array( 'name' => 'Second community', 'slug' => 'second-community' ) );
+		$this->assertInstanceOf( \WP_Error::class, $refused, 'A second top-level space is still over the cap.' );
+		$this->assertSame( 'max_spaces_per_member', $refused->get_error_code() );
+	}
 }

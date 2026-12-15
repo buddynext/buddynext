@@ -410,11 +410,14 @@ class SpaceService {
 			(int) get_option( 'buddynext_space_max_per_member', 0 ),
 			$owner_id
 		);
-		if ( $max_per_member > 0 && ! user_can( $owner_id, 'manage_options' ) ) {
+		// The cap counts the spaces a member starts (top-level). A sub-space is a room inside a space
+		// they already run, and "Maximum sub-spaces per parent" is the setting that governs those.
+		$is_subspace = ! empty( $data['parent_id'] ) && (int) $data['parent_id'] > 0;
+		if ( $max_per_member > 0 && ! $is_subspace && ! user_can( $owner_id, 'manage_options' ) ) {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 			$owned = (int) $wpdb->get_var(
 				$wpdb->prepare(
-					"SELECT COUNT(*) FROM {$wpdb->prefix}bn_spaces WHERE owner_id = %d AND is_archived = 0",
+					"SELECT COUNT(*) FROM {$wpdb->prefix}bn_spaces WHERE owner_id = %d AND is_archived = 0 AND ( parent_id IS NULL OR parent_id = 0 )",
 					$owner_id
 				)
 			);
@@ -423,7 +426,7 @@ class SpaceService {
 					'max_spaces_per_member',
 					sprintf(
 						/* translators: %d: maximum number of spaces a member can create. */
-						__( 'You have reached the maximum of %d spaces.', 'buddynext' ),
+						_n( 'You can create %d space, and you have reached that limit.', 'You can create %d spaces, and you have reached that limit.', $max_per_member, 'buddynext' ),
 						$max_per_member
 					),
 					array( 'status' => 422 )

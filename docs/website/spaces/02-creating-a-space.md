@@ -113,7 +113,7 @@ These settings live under the plugin's Spaces settings. They set the platform-wi
 | Setting | What it does | Default |
 |---------|--------------|---------|
 | Who can create spaces | Set under **People > Roles & Capabilities** (the **Create spaces** row); this tab links there. Set it to admins to run a curated, official-spaces-only community. | Any member |
-| Maximum spaces per member | The cap on how many active spaces one member may own. Archived spaces do not count toward the cap. Untick the box for no limit. | 0 (unlimited) |
+| Maximum spaces per member | The cap on how many active top-level spaces one member may start. Archived spaces and sub-spaces do not count toward it: sub-spaces follow Maximum sub-spaces per parent. Untick the box for no limit. | 0 (unlimited) |
 | Allow sub-spaces | Whether members may nest a space under a parent space. Turn off to keep every space top-level. | On |
 | Maximum sub-spaces per parent | The cap on how many sub-spaces a single parent space may contain. Untick the box for no limit. | 0 (unlimited) |
 | Default visibility for new spaces | The type a new space starts with (Open, Private, or Secret). Owners can still change it per space. | Open |

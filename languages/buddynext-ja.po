@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BuddyNext 1.3.3\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/buddynext\n"
-"POT-Creation-Date: 2026-12-15T04:44:14+00:00\n"
+"POT-Creation-Date: 2026-12-15T05:15:55+00:00\n"
 "PO-Revision-Date: 2026-07-08T06:01:07+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -7370,8 +7370,8 @@ msgid "Max spaces per member"
 msgstr "メンバーごとのスペース数の上限"
 
 #: includes/Admin/Settings.php:1469
-msgid "Maximum number of spaces a single member can create. Admins are exempt."
-msgstr "1人のメンバーが作成できるスペースの最大数です。管理者は対象外です。"
+msgid "Maximum number of top-level spaces a single member can create. Sub-spaces inside their own space do not count. Admins are exempt."
+msgstr ""
 
 #: includes/Admin/Settings.php:1476
 msgid "Allow sub-spaces"
@@ -8962,7 +8962,7 @@ msgstr "オーナーを変更しました。"
 msgid "No user has that username or email."
 msgstr "そのユーザー名またはメールアドレスのユーザーは存在しません。"
 
-#: includes/Admin/Spaces.php:286 includes/Spaces/SpaceService.php:1157
+#: includes/Admin/Spaces.php:286 includes/Spaces/SpaceService.php:1160
 msgid "A banned member cannot be made the owner of this space."
 msgstr "追放されたメンバーをこのスペースのオーナーにすることはできません。"
 
@@ -11066,8 +11066,8 @@ msgstr "ディスカッションへの返信 #%d"
 #: includes/Spaces/SpaceController.php:3969
 #: includes/Spaces/SpaceLinksController.php:77
 #: includes/Spaces/SpaceMemberService.php:2539
-#: includes/Spaces/SpaceService.php:751 includes/Spaces/SpaceService.php:937
-#: includes/Spaces/SpaceService.php:1133 includes/Spaces/SpaceService.php:1481
+#: includes/Spaces/SpaceService.php:754 includes/Spaces/SpaceService.php:940
+#: includes/Spaces/SpaceService.php:1136 includes/Spaces/SpaceService.php:1484
 #: templates/spaces/admin.php:38 templates/spaces/admin.php:44
 #: templates/spaces/home.php:38 templates/spaces/home.php:48
 #: templates/spaces/members.php:32 templates/spaces/members.php:40
@@ -12841,7 +12841,7 @@ msgstr "新しいオーナーを選択してください。"
 msgid "Ownership transferred."
 msgstr "オーナー権限を移譲しました。"
 
-#: includes/Core/AssetService.php:1695 includes/Spaces/SpaceService.php:1408
+#: includes/Core/AssetService.php:1695 includes/Spaces/SpaceService.php:1411
 msgid "Could not transfer ownership."
 msgstr "オーナー権限を移譲できませんでした。"
 
@@ -20183,7 +20183,7 @@ msgid "This request asks for two different space types at once: `type` and `visi
 msgstr "このリクエストでは2種類のスペースタイプが同時に指定されています。`type` と `visibility` の値が一致しません。どちらか一方だけを送信してください。"
 
 #: includes/Spaces/SpaceController.php:1632
-#: includes/Spaces/SpaceService.php:477 includes/Spaces/SpaceService.php:3563
+#: includes/Spaces/SpaceService.php:480 includes/Spaces/SpaceService.php:3566
 msgid "The selected parent space does not exist."
 msgstr "選択した親スペースは存在しません。"
 
@@ -20366,7 +20366,7 @@ msgid "A new_owner_id is required."
 msgstr "new_owner_id が必要です。"
 
 #: includes/Spaces/SpaceController.php:3661
-#: includes/Spaces/SpaceService.php:1146
+#: includes/Spaces/SpaceService.php:1149
 msgid "Only the space owner can transfer ownership."
 msgstr "管理者権限を譲渡できるのは、スペースの管理者のみです。"
 
@@ -20475,7 +20475,7 @@ msgid "Invalid space or user ID."
 msgstr "無効なスペースまたはユーザー IDです。"
 
 #: includes/Spaces/SpaceMemberService.php:2509
-#: includes/Spaces/SpaceService.php:1137
+#: includes/Spaces/SpaceService.php:1140
 msgid "That member does not exist."
 msgstr "そのメンバーは存在しません。"
 
@@ -20531,7 +20531,7 @@ msgstr "そのカテゴリーはサブスペース専用です。このスペー
 msgid "A space slug is required."
 msgstr "スペースのスラッグを入力してください。"
 
-#: includes/Spaces/SpaceService.php:377 includes/Spaces/SpaceService.php:805
+#: includes/Spaces/SpaceService.php:377 includes/Spaces/SpaceService.php:808
 msgid "That slug is reserved. Please choose another."
 msgstr "そのスラッグは予約されています。別のスラッグを選択してください。"
 
@@ -20540,64 +20540,65 @@ msgid "This slug is already taken."
 msgstr "このスラッグはすでに使用されています。"
 
 #. translators: %d: maximum number of spaces a member can create.
-#: includes/Spaces/SpaceService.php:426
+#: includes/Spaces/SpaceService.php:429
 #, php-format
-msgid "You have reached the maximum of %d spaces."
-msgstr "スペースの上限数（%d 件）に達しました。"
+msgid "You can create %d space, and you have reached that limit."
+msgid_plural "You can create %d spaces, and you have reached that limit."
+msgstr[0] ""
 
-#: includes/Spaces/SpaceService.php:449 includes/Spaces/SpaceService.php:3548
+#: includes/Spaces/SpaceService.php:452 includes/Spaces/SpaceService.php:3551
 msgid "Sub-spaces are disabled on this community."
 msgstr "このコミュニティではサブスペースは無効になっています。"
 
-#: includes/Spaces/SpaceService.php:485
+#: includes/Spaces/SpaceService.php:488
 msgid "This space is archived. Restore it before adding a sub-space."
 msgstr "このスペースはアーカイブされています。サブスペースを追加する前に復元してください。"
 
-#: includes/Spaces/SpaceService.php:494 includes/Spaces/SpaceService.php:3568
+#: includes/Spaces/SpaceService.php:497 includes/Spaces/SpaceService.php:3571
 msgid "Spaces may only be nested two levels deep."
 msgstr "スペースは2階層までしか入れ子にできません。"
 
 #. translators: %d: maximum number of sub-spaces allowed per parent.
-#: includes/Spaces/SpaceService.php:513
+#: includes/Spaces/SpaceService.php:516
 #, php-format
 msgid "This space already has the maximum of %d sub-space."
 msgid_plural "This space already has the maximum of %d sub-spaces."
 msgstr[0] "このスペースにはサブスペースを最大 %d 件まで作成できます。上限に達しています。"
 
-#: includes/Spaces/SpaceService.php:758
+#: includes/Spaces/SpaceService.php:761
 msgid "You do not have permission to update this space."
 msgstr "このスペースを更新する権限がありません。"
 
-#: includes/Spaces/SpaceService.php:943
+#: includes/Spaces/SpaceService.php:946
 msgid "You do not have permission to archive this space."
 msgstr "このスペースをアーカイブする権限がありません。"
 
-#: includes/Spaces/SpaceService.php:948
+#: includes/Spaces/SpaceService.php:951
 msgid "This space is being deleted. Delete it again to finish."
 msgstr "このスペースは削除中です。完了するには、もう一度削除してください。"
 
-#: includes/Spaces/SpaceService.php:967
+#: includes/Spaces/SpaceService.php:970
 msgid "Restoring this sub-space would nest spaces three levels deep. Move its parent to the top level first."
 msgstr "このサブスペースを復元すると、スペースが3階層に入れ子になります。先に親スペースを最上位に移動してください。"
 
-#: includes/Spaces/SpaceService.php:1489
+#: includes/Spaces/SpaceService.php:1492
 msgid "You do not have permission to delete this space."
 msgstr "このスペースを削除する権限がありません。"
 
-#: includes/Spaces/SpaceService.php:3552
+#: includes/Spaces/SpaceService.php:3555
 msgid "A space cannot be its own parent."
 msgstr "スペースを自身の親にすることはできません。"
 
-#: includes/Spaces/SpaceService.php:3574
+#: includes/Spaces/SpaceService.php:3577
 msgid "Move or remove this space's sub-spaces before nesting it under another space."
 msgstr "このスペースを別のスペースの下に入れ子にする前に、このスペースのサブスペースを移動または削除してください。"
 
-#: includes/Spaces/SpaceService.php:3578
+#: includes/Spaces/SpaceService.php:3581
 msgid "You can only move a space under one you manage."
 msgstr "管理しているスペースの下にのみスペースを移動できます。"
 
 #. translators: %d: maximum number of sub-spaces allowed per parent.
-#: includes/Spaces/SpaceService.php:3587
+#: includes/Spaces/SpaceService.php:3590
 #, php-format
 msgid "This space already has the maximum of %d sub-spaces."
 msgstr "このスペースのサブスペースは上限の %d 件に達しています。"
@@ -28111,6 +28112,13 @@ msgstr "トレンド"
 msgctxt "block keyword"
 msgid "topics"
 msgstr "トピック"
+
+#~ msgid "Maximum number of spaces a single member can create. Admins are exempt."
+#~ msgstr "1人のメンバーが作成できるスペースの最大数です。管理者は対象外です。"
+
+#, php-format
+#~ msgid "You have reached the maximum of %d spaces."
+#~ msgstr "スペースの上限数（%d 件）に達しました。"
 
 #~ msgid "Search engine indexing"
 #~ msgstr "検索エンジンへのインデックス登録"

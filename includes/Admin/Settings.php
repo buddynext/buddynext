@@ -1466,7 +1466,7 @@ class Settings extends AdminPageBase implements ProvidesSettings {
 							'toggle_label' => __( 'Cap how many spaces a member can create', 'buddynext' ),
 							'label'        => __( 'Max spaces per member', 'buddynext' ),
 							'min'          => 0,
-							'hint'         => __( 'Maximum number of spaces a single member can create. Admins are exempt.', 'buddynext' ),
+							'hint'         => __( 'Maximum number of top-level spaces a single member can create. Sub-spaces inside their own space do not count. Admins are exempt.', 'buddynext' ),
 						)
 					),
 					new Field(
