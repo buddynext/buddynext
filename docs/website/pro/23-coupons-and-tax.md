@@ -55,11 +55,22 @@ The Tax section on the **Payment Gateways** tab has these settings:
 | Prices include tax | "Plan prices already contain tax (inclusive)". Ticked, the tax is the part of the price already shown; unticked, tax is added on top. | Off (exclusive) |
 | Add country override | Optional per-country rates. Enter a two-letter Country code (for example DE), a Rate %, and an optional Label to charge a different rate to members in that country. A blank label uses the default label. Saved with the rest of the tax form; the Per-country overrides table below it lists them, each with Delete. | (none) |
 
-When you have added at least one country override, the order summary shows members a country field so the right rate is used; otherwise the default rate applies.
+When you have added at least one country override, the order summary shows members a Billing country field listing those countries plus "Another country", which uses the default rate. Checkout only accepts a country from that list.
 
-Tax is applied to the price after any coupon discount, so a member who uses a code is taxed on the discounted amount, not the original. The tax line shows on both the checkout summary and the printable invoice.
+Tax is applied to the price after any coupon discount, so a member who uses a code is taxed on the discounted amount, not the original. The tax line shows on the checkout summary, the receipt email and the printable invoice, under the label you set. With **Prices include tax** on, the line reads "Includes VAT" (or your label), so Subtotal, the tax and Total still add up for the reader.
 
-> **Note:** This is a deliberately simple flat tax. It does not validate VAT IDs, handle compound or multi-jurisdiction rates, or call a provider's tax API. If you need those, the tax step exposes developer filters your site's developer can hook - see the developer guide.
+### How tax is charged
+
+BuddyNext works out the tax and the total itself, and every gateway is charged that one number. Stripe, PayPal, the Test sandbox and an offline order all charge the total the order summary showed; no gateway adds its own tax. That is why the total a member sees is exactly what they pay, whichever gateway they choose.
+
+- **Renewals keep the tax they signed up with.** Each order stores its rate, label, whether prices included tax, and the billing country. Every renewal is split into price and tax with those stored values, on every gateway, so a later change to your rates or to "Prices include tax" applies to new purchases only. Existing subscribers renew at the tax they agreed to.
+- **Stripe subscriptions started before 1.3.3** keep the Stripe tax rate they were created with. They renew as before, and their renewal orders show the tax at that rate.
+- **Offline orders** you record on the Add order screen split the amount received into price and tax at the rate checkout would charge (pick the member's billing country when you have country rates).
+- **Refunds** give back tax in proportion. The CSV export of orders has a "Tax refunded" column, plus "Tax included in price" and "Billing country", so you can file tax per country.
+
+> **Note:** This is a deliberately simple flat tax. It does not validate VAT IDs, handle compound rates, or call a provider's tax service. If you need a different rate for some buyers, your site's developer can change it with the `buddynextpro_tax_rate` filter - see the developer guide.
+
+> **Note:** Order amounts are stored with two decimal places. For a three-decimal currency such as KWD the third decimal is rounded off (BuddyNext and Stripe both charge these currencies in steps of 0.010).
 
 ## How a member experiences it
 
@@ -71,7 +82,7 @@ Tax is applied to the price after any coupon discount, so a member who uses a co
 ## Good to know
 
 - **One consistent result across gateways.** Because BuddyNext computes the discount and tax before the gateway is called, the same code and the same tax rate produce the same final charge on Stripe, PayPal, or any other gateway.
-- **PayPal and renewing plans are the exception.** PayPal bills a renewing plan from one fixed price shared by every subscriber, so it cannot take a coupon, or tax added on top, on a plan that renews. Since 1.2.5 the order summary says so as soon as the coupon is applied: the PayPal button is switched off with the reason under it, and removing the coupon gives it back. Card payment is not affected, and neither are one-time plans. While PayPal is switched on, the Coupons screen carries a one-line reminder of this.
+- **PayPal and coupons on renewing plans.** PayPal cannot discount only the first payment of a renewing plan, so it cannot take a coupon on a plan that renews. The order summary says so as soon as the coupon is applied: the PayPal button is switched off with the reason under it, and removing the coupon gives it back. Card payment is not affected, and neither are one-time plans. Tax added on top works on PayPal renewing plans since 1.3.3: the subscription is created at the price with tax.
 - **Coupons switch off without deleting.** Uncheck Active to pause a code and keep its redemption history; delete only when you want it gone for good.
 - **Redemption limits are total, not per member.** Max redemptions counts every use of the code across your whole community.
 - **Tax follows the discount.** Tax is always calculated on the post-discount price, never the list price.
