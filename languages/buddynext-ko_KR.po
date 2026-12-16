@@ -28136,8 +28136,8 @@ msgstr "{{site_name}}의 하위 스페이스가 이제 최상위 스페이스입
 msgid "The space it was in has been deleted"
 msgstr "속해 있던 스페이스가 삭제되었습니다"
 
-msgid "Sub-space now top-level"
-msgstr "하위 스페이스가 최상위로"
+msgid "Sub-space moved"
+msgstr "하위 스페이스 이동"
 
 #, php-format
 msgid "The space your sub-space was in has been deleted, so %s is now a top-level space."

@@ -28136,8 +28136,8 @@ msgstr "{{site_name}} のサブスペースが最上位のスペースになり�
 msgid "The space it was in has been deleted"
 msgstr "含まれていたスペースが削除されました"
 
-msgid "Sub-space now top-level"
-msgstr "サブスペースが最上位に"
+msgid "Sub-space moved"
+msgstr "サブスペースを移動"
 
 #, php-format
 msgid "The space your sub-space was in has been deleted, so %s is now a top-level space."

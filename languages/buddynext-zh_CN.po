@@ -28147,8 +28147,8 @@ msgstr "您在 {{site_name}} 的子空间现在是顶层空间"
 msgid "The space it was in has been deleted"
 msgstr "它所在的空间已被删除"
 
-msgid "Sub-space now top-level"
-msgstr "子空间已成为顶层"
+msgid "Sub-space moved"
+msgstr "子空间已移动"
 
 #, php-format
 msgid "The space your sub-space was in has been deleted, so %s is now a top-level space."

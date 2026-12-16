@@ -28295,8 +28295,8 @@ msgstr "Je subruimte op {{site_name}} is nu een ruimte op het hoogste niveau"
 msgid "The space it was in has been deleted"
 msgstr "De ruimte waarin hij stond is verwijderd"
 
-msgid "Sub-space now top-level"
-msgstr "Subruimte nu op hoogste niveau"
+msgid "Sub-space moved"
+msgstr "Subruimte verplaatst"
 
 #, php-format
 msgid "The space your sub-space was in has been deleted, so %s is now a top-level space."

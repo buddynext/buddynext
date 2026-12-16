@@ -28283,8 +28283,8 @@ msgstr "Tu subespacio en {{site_name}} ahora es un espacio de nivel superior"
 msgid "The space it was in has been deleted"
 msgstr "El espacio en el que estaba se ha eliminado"
 
-msgid "Sub-space now top-level"
-msgstr "Subespacio ahora de nivel superior"
+msgid "Sub-space moved"
+msgstr "Subespacio movido"
 
 #, php-format
 msgid "The space your sub-space was in has been deleted, so %s is now a top-level space."

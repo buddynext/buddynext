@@ -146,4 +146,84 @@ class SubspaceRehomedNotificationTest extends WP_UnitTestCase {
 		$this->assertTrue( $spaces->delete( $parent, $deleter ) );
 		$this->assertSame( array(), $this->rows_for( $owner ) );
 	}
+
+	public function test_one_of_several_archived_uses_the_singular_archive_line(): void {
+		update_option( 'buddynext_space_max_per_member', 2 );
+		$deleter = self::factory()->user->create( array( 'role' => 'subscriber' ) );
+		$owner   = self::factory()->user->create( array( 'role' => 'subscriber' ) );
+		$spaces  = buddynext_service( 'spaces' );
+		$parent  = $spaces->create( $deleter, array( 'name' => 'Pair hub', 'slug' => 'rh-pair' ) );
+		$this->sub( $parent, $deleter, $owner, 'Pair room one' );
+		$this->sub( $parent, $deleter, $owner, 'Pair room two' );
+		$spaces->create( $owner, array( 'name' => 'Pair own', 'slug' => 'rh-pair-own' ) );
+		wp_cache_flush();
+
+		$this->assertTrue( $spaces->delete( $parent, $deleter ) );
+
+		$rows = $this->rows_for( $owner );
+		$this->assertCount( 1, $rows );
+		$this->assertSame(
+			'The space your sub-spaces were in has been deleted, so Pair room one and 1 other sub-space are now top-level spaces. 1 of them was archived because you\'re at your limit; restore it once you\'re under it.',
+			buddynext_service( 'notification_message' )->compose( $rows[0] )['message']
+		);
+	}
+
+	/**
+	 * Digest frequencies for this notice.
+	 *
+	 * @return array<string,array{0:string}>
+	 */
+	public function digest_provider(): array {
+		return array(
+			'daily'  => array( 'daily' ),
+			'weekly' => array( 'weekly' ),
+		);
+	}
+
+	/**
+	 * A member on a daily or weekly digest gets the notice in that digest, not at once.
+	 *
+	 * @dataProvider digest_provider
+	 *
+	 * @param string $freq Email frequency.
+	 */
+	public function test_a_digest_member_gets_it_in_their_digest_not_at_once( string $freq ): void {
+		update_option( 'buddynext_digest_frequency', 'weekly' );
+		$deleter = self::factory()->user->create( array( 'role' => 'subscriber' ) );
+		$owner   = self::factory()->user->create(
+			array(
+				'role'       => 'subscriber',
+				'user_email' => 'rehome-digest@example.test',
+			)
+		);
+		buddynext_service( 'notification_prefs' )->set_pref( $owner, self::TYPE, array( 'email_freq' => $freq ) );
+		$spaces = buddynext_service( 'spaces' );
+		$parent = $spaces->create( $deleter, array( 'name' => 'Digest hub', 'slug' => 'rh-digest' ) );
+		$this->sub( $parent, $deleter, $owner, 'Digest room' );
+		wp_cache_flush();
+
+		$queued = array();
+		$watch  = static function ( $user_id, $type, $data ) use ( &$queued ) {
+			$queued[] = array( (int) $user_id, $type, $data['email_freq'] ?? '' );
+		};
+		add_action( 'buddynext_queue_email_digest', $watch, 10, 3 );
+		$mails   = array();
+		$capture = static function ( $short, $atts ) use ( &$mails ) {
+			$mails[] = (string) $atts['message'];
+			return true;
+		};
+		add_filter( 'pre_wp_mail', $capture, 10, 2 );
+
+		$this->assertTrue( $spaces->delete( $parent, $deleter ) );
+		$this->assertSame( array( array( $owner, self::TYPE, $freq ) ), $queued, 'Routed to the digest, not sent at once.' );
+		$this->assertSame( array(), $mails );
+
+		$cron = new \BuddyNext\Core\CronService();
+		'daily' === $freq ? $cron->handle_daily_digest() : $cron->handle_weekly_digest();
+
+		remove_action( 'buddynext_queue_email_digest', $watch, 10 );
+		remove_filter( 'pre_wp_mail', $capture, 10 );
+		$this->assertCount( 1, $mails, 'One digest email.' );
+		$this->assertStringContainsString( 'so Digest room is now a top-level space.', $mails[0] );
+	}
 }

@@ -28432,8 +28432,8 @@ msgstr "Ваше подпространство на {{site_name}} теперь 
 msgid "The space it was in has been deleted"
 msgstr "Пространство, в котором оно было, удалено"
 
-msgid "Sub-space now top-level"
-msgstr "Подпространство на верхнем уровне"
+msgid "Sub-space moved"
+msgstr "Подпространство перенесено"
 
 #, php-format
 msgid "The space your sub-space was in has been deleted, so %s is now a top-level space."

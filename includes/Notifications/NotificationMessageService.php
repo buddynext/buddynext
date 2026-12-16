@@ -749,7 +749,7 @@ class NotificationMessageService {
 				'bn.space_parent_deleted'     => array(
 					'icon'  => 'layers',
 					'tone'  => 'info',
-					'label' => __( 'Sub-space now top-level', 'buddynext' ),
+					'label' => __( 'Sub-space moved', 'buddynext' ),
 				),
 				'bn.space_join_approved'      => array(
 					'icon'  => 'check-circle',

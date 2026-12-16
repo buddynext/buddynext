@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-15T23:10:14+00:00\n"
+"POT-Creation-Date: 2026-12-16T00:10:05+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: buddynext\n"
@@ -222,8 +222,8 @@ msgstr ""
 #: includes/Admin/ActivityAdmin.php:354
 #: includes/Admin/ActivityAdmin.php:438
 #: includes/Admin/AdminPageBase.php:924
-#: includes/Admin/EmailEditor.php:1278
-#: includes/Admin/EmailEditor.php:1323
+#: includes/Admin/EmailEditor.php:1284
+#: includes/Admin/EmailEditor.php:1329
 #: includes/Admin/Members.php:2382
 #: includes/Admin/Members/AvatarSettings.php:89
 #: includes/Admin/Members/ProfileFieldsManager.php:2241
@@ -1294,8 +1294,8 @@ msgstr ""
 #: includes/Admin/ActivityAdmin.php:437
 #: includes/Admin/AdminPageBase.php:895
 #: includes/Admin/AppearanceTab.php:177
-#: includes/Admin/EmailEditor.php:1050
-#: includes/Admin/EmailEditor.php:1178
+#: includes/Admin/EmailEditor.php:1056
+#: includes/Admin/EmailEditor.php:1184
 #: includes/Admin/IntegrationControlsAdmin.php:352
 #: includes/Admin/IsolationAdmin.php:254
 #: includes/Admin/Members/AvatarSettings.php:186
@@ -1971,8 +1971,8 @@ msgid "Restore defaults"
 msgstr ""
 
 #: includes/Admin/AdminPageBase.php:925
-#: includes/Admin/EmailEditor.php:1253
-#: includes/Admin/EmailEditor.php:1310
+#: includes/Admin/EmailEditor.php:1259
+#: includes/Admin/EmailEditor.php:1316
 #: includes/Admin/Members/ApprovalManager.php:417
 #: includes/Admin/Spaces.php:1075
 #: includes/Admin/Spaces.php:1122
@@ -2939,153 +2939,153 @@ msgstr ""
 msgid "Permission denied."
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:878
+#: includes/Admin/EmailEditor.php:884
 msgid "Template saved."
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:888
+#: includes/Admin/EmailEditor.php:894
 msgid "Save failed. Try again."
 msgstr ""
 
 #. translators: %s: email address the test was sent to.
-#: includes/Admin/EmailEditor.php:896
+#: includes/Admin/EmailEditor.php:902
 #, php-format
 msgid "Test email sent to %s."
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:909
+#: includes/Admin/EmailEditor.php:915
 msgid "Test email not sent: that is not a valid email address. Nothing was sent to any other address."
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:910
+#: includes/Admin/EmailEditor.php:916
 msgid "Test email failed. Check wp_mail() configuration."
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:921
+#: includes/Admin/EmailEditor.php:927
 msgid "Template reset to defaults."
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:941
+#: includes/Admin/EmailEditor.php:947
 msgid "Email templates"
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:944
+#: includes/Admin/EmailEditor.php:950
 msgid "Search templates"
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:950
+#: includes/Admin/EmailEditor.php:956
 msgid "Filter templates…"
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:982
+#: includes/Admin/EmailEditor.php:988
 #: includes/Admin/Settings.php:1838
 msgid "Enabled"
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:983
+#: includes/Admin/EmailEditor.php:989
 #: includes/Admin/Settings.php:3965
 msgid "Disabled"
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:995
+#: includes/Admin/EmailEditor.php:1001
 msgid "Template editor"
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:1017
+#: includes/Admin/EmailEditor.php:1023
 msgid "Email enabled"
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:1032
+#: includes/Admin/EmailEditor.php:1038
 msgid "Reset to default"
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:1041
-#: includes/Admin/EmailEditor.php:1281
+#: includes/Admin/EmailEditor.php:1047
+#: includes/Admin/EmailEditor.php:1287
 #: includes/Admin/Settings.php:3986
 msgid "Send test"
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:1055
+#: includes/Admin/EmailEditor.php:1061
 msgid "Editor view"
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:1065
+#: includes/Admin/EmailEditor.php:1071
 msgid "HTML"
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:1077
+#: includes/Admin/EmailEditor.php:1083
 msgid "Plain"
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:1089
+#: includes/Admin/EmailEditor.php:1095
 #: templates/onboarding/index.php:854
 #: templates/parts/taxonomy-editor.php:103
 msgid "Preview"
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:1114
+#: includes/Admin/EmailEditor.php:1120
 msgid "Subject line"
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:1127
+#: includes/Admin/EmailEditor.php:1133
 msgid "Preview text"
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:1129
+#: includes/Admin/EmailEditor.php:1135
 msgid "(shown in inbox before opening)"
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:1143
+#: includes/Admin/EmailEditor.php:1149
 msgid "Body (HTML)"
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:1156
+#: includes/Admin/EmailEditor.php:1162
 msgid "Available tokens (click to insert at caret)"
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:1181
+#: includes/Admin/EmailEditor.php:1187
 msgid "Changes apply to outgoing email immediately."
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:1197
+#: includes/Admin/EmailEditor.php:1203
 msgid "Plain-text rendering of the email body."
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:1219
+#: includes/Admin/EmailEditor.php:1225
 msgid "Email preview"
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:1247
+#: includes/Admin/EmailEditor.php:1253
 msgid "Send a test email"
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:1258
+#: includes/Admin/EmailEditor.php:1264
 msgid "This template as it stands in the editor, including any unsaved changes, will be sent with sample data using your configured From name, address, and Reply-To."
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:1261
+#: includes/Admin/EmailEditor.php:1267
 msgid "Send to"
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:1268
+#: includes/Admin/EmailEditor.php:1274
 #: templates/auth/reset.php:156
 #: templates/auth/signup.php:423
 msgid "you@example.com"
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:1270
+#: includes/Admin/EmailEditor.php:1276
 msgid "Defaults to the site admin email. Change it to send the test elsewhere."
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:1304
+#: includes/Admin/EmailEditor.php:1310
 msgid "Reset to default?"
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:1315
+#: includes/Admin/EmailEditor.php:1321
 msgid "This will discard your subject, preview, and body changes for this template and restore the factory defaults. This cannot be undone."
 msgstr ""
 
-#: includes/Admin/EmailEditor.php:1326
+#: includes/Admin/EmailEditor.php:1332
 msgid "Reset template"
 msgstr ""
 
@@ -18812,7 +18812,7 @@ msgid "Space ownership"
 msgstr ""
 
 #: includes/Notifications/NotificationMessageService.php:752
-msgid "Sub-space now top-level"
+msgid "Sub-space moved"
 msgstr ""
 
 #: includes/Notifications/NotificationMessageService.php:767
