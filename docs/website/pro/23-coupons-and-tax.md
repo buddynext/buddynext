@@ -83,7 +83,7 @@ Learnomy and ConnectPress read the same business details and tax rates. When eit
 | Tax name | The name of the default tax, for example VAT. | Tax |
 | Prices include tax | Ticked, the tax is the part of the plan price already shown; unticked, tax is added on top. | Off |
 
-**Country and state rates.** Add a rate for a country, or for a state or province in it, picked from lists by name. A region can charge several taxes: add a row per tax with its name and rate, for example GST 5% and PST 7% for British Columbia. Tick **Compound** only where the law charges a tax on the price plus the taxes before it. Edit changes a region's taxes in place; Delete removes the region.
+**Country and state rates.** Add a rate for a country, or for a state or province in it, picked from lists by name. A region can charge several taxes: add a row per tax with its name and rate, for example GST 5% and PST 7% for British Columbia. Tick **Compound** only where the law charges a tax on the price plus the taxes before it. For a region you do not tax, add one tax at 0%: buyers there pay no tax, whatever your default rate. Edit changes a region's taxes in place; Delete removes the region.
 
 A buyer's rate is chosen in this order: the state rate, then the country rate, then the default rate.
 
