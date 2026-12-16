@@ -81,7 +81,7 @@ Direct messaging and media are powered by the MediaVerse companion plugin. Buddy
 
 = 1.3.3 - December 2026 =
 
-Meeting settings for each space, with the choice of meeting style and who schedules.
+Meeting settings for each space, each page's own values for every major SEO plugin, clearer blocking and muting, and untouched emails that follow the site language.
 
 * New      - A space's Integrations settings has a Meetings section: turn the Meetings tab on, choose the meeting style and who may schedule, and decide whether members are emailed about new meetings.
 * New      - When a space is deleted, each member whose sub-space becomes a top-level space gets one notification saying so, and whether it arrived archived because they are at Max spaces per member; it can be turned off and follows their email settings.
