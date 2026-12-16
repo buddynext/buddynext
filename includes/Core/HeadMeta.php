@@ -230,11 +230,7 @@ final class HeadMeta {
 
 		self::print_in_head( static fn() => self::print_tags( $descriptor ) );
 		if ( ! empty( $descriptor['public'] ) ) {
-			// SmartCrawl has no canonical value filter and names the hub page (/members/, /spaces/) for a profile
-			// or space. On a public, indexable one it skips its canonical for this request, through its own switch,
-			// and BuddyNext's is printed in its place. Titles, social tags, robots and sitemap stay SmartCrawl's
-			// (owner, 2026-12-16).
-			add_filter( 'wds_process_canonical', static fn( $process ) => self::$noindex ? $process : false );
+			self::feed_smartcrawl( self::seo_values( $descriptor, $document_title ) );
 		}
 		// Core prints the canonical on a page-backed hub: hand it this surface's URL, for the page being viewed
 		// only (an embed or a related-post block keeps its own).
@@ -356,6 +352,36 @@ final class HeadMeta {
 			'image'       => self::sanitize_image( (string) ( $d['image'] ?? '' ) ),
 		);
 		return array_filter( $values, static fn( string $value ): bool => '' !== $value );
+	}
+
+	/**
+	 * Hand SmartCrawl a public profile's or space's own title and address.
+	 *
+	 * SmartCrawl describes the hub page an item is served from (/members/, "Members"). On a public, indexable
+	 * profile or space it gets, through its own filters, the values the supported plugins get: the document
+	 * title, the og:title and twitter:title, and the address, read from the page's canonical meta, which is
+	 * what its og:url prints. Its canonical is switched off and BuddyNext prints the page's own. Descriptions,
+	 * images, robots and sitemap stay SmartCrawl's, and a noindex profile keeps all of SmartCrawl's values,
+	 * judged when SmartCrawl asks (owner, 2026-12-16).
+	 *
+	 * @param array<string,string> $values Rows from seo_values(): doc_title, title, url.
+	 * @return void
+	 */
+	private static function feed_smartcrawl( array $values ): void {
+		$own = static fn( $value, string $row ) => self::$noindex || '' === ( $values[ $row ] ?? '' ) ? $value : $values[ $row ];
+
+		add_filter( 'wds_process_canonical', static fn( $process ) => self::$noindex ? $process : false );
+		add_filter( 'smartcrawl_get_meta_title', static fn( $title ) => $own( $title, 'doc_title' ) );
+		add_filter( 'smartcrawl_get_opengraph_title', static fn( $title ) => $own( $title, 'title' ) );
+		add_filter( 'smartcrawl_get_twitter_title', static fn( $title ) => $own( $title, 'title' ) );
+		add_filter(
+			'get_post_metadata',
+			static fn( $value, $post_id, $key ) => '_wds_canonical' === $key && (int) get_queried_object_id() === (int) $post_id && ! self::$noindex && '' !== ( $values['url'] ?? '' )
+				? array( $values['url'] )
+				: $value,
+			10,
+			3
+		);
 	}
 
 	/**

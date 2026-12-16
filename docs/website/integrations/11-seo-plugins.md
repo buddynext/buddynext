@@ -28,9 +28,9 @@ BuddyNext sets the browser title through WordPress, the canonical address throug
 
 ## With SmartCrawl
 
-SmartCrawl prints every SEO tag on your community pages, and BuddyNext leaves its titles, descriptions, social tags, robots tag and sitemap alone. SmartCrawl has no way to be told a profile's or a space's address, so on its own it names the Members or Spaces page as the canonical link of every profile and space, which tells search engines to drop them. On a **public member profile** and a **public space** BuddyNext therefore takes over that one tag: it switches SmartCrawl's canonical off for that page, through SmartCrawl's own `wds_process_canonical` setting, and prints the page's own canonical link instead. Every other page keeps SmartCrawl's.
+SmartCrawl prints every SEO tag on your community pages. On its own it describes the Members or Spaces page that a profile or space is served from: the title reads "Members", og:url is /members/, and the canonical link names the Members or Spaces page, which tells search engines to drop the profile or space. On a **public member profile** and a **public space** BuddyNext hands SmartCrawl the page's own values through SmartCrawl's own filters, the same values Yoast SEO and The SEO Framework get: the title (for example "Ada · Profile - Your Site"), og:title and twitter:title (the member or space name), and og:url (the page's own address). It switches SmartCrawl's canonical off for that page, through SmartCrawl's `wds_process_canonical` setting, and prints the page's own canonical link instead. Descriptions, images, the robots tag and the sitemap stay SmartCrawl's, and every other page keeps all of SmartCrawl's values.
 
-A profile hidden from search engines, a private space and community search results keep SmartCrawl's canonical and their noindex, so each page still has exactly one canonical link.
+A profile hidden from search engines, a private space and community search results keep SmartCrawl's values and their noindex, so each page still has exactly one canonical link.
 
 ## With another SEO plugin
 

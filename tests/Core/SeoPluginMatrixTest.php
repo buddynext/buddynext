@@ -557,6 +557,55 @@ class SeoPluginMatrixTest extends \WP_UnitTestCase {
 	}
 
 	/**
+	 * SmartCrawl describes the hub page a profile or space is served from ("Members", /members/). On a public,
+	 * indexable one it is handed, through its own filters, the title and address the supported plugins get:
+	 * document title, og:title, twitter:title, and the canonical meta its og:url prints. Everywhere else its own
+	 * values are untouched.
+	 *
+	 * @dataProvider smartcrawl_surfaces
+	 *
+	 * @param string $surface The page rendered.
+	 * @param bool   $own     Whether the values must be the page's own (else SmartCrawl's).
+	 * @return void
+	 */
+	public function test_smartcrawl_public_items_get_their_own_title_and_address( string $surface, bool $own ): void {
+		if ( 'private_space' === $surface ) {
+			$private = (int) ( new SpaceService() )->create(
+				$this->ids['member'],
+				array(
+					'name' => 'Matrix Private',
+					'slug' => 'matrix-private',
+					'type' => 'private',
+				)
+			);
+			$this->go_to( PageRouter::space_url( $private ) );
+			ob_start();
+			( new PageRouter() )->dispatch_hub_template();
+			ob_end_clean();
+			$expect = array();
+		} else {
+			$expect = $this->render( $surface );
+		}
+		$this->head( true );
+
+		// What SmartCrawl reads when it prints: its title filters, and its canonical meta (og:url) on the page.
+		$doc_title = apply_filters( 'smartcrawl_get_meta_title', 'Members | Matrix Site' );
+		$og_title  = apply_filters( 'smartcrawl_get_opengraph_title', 'Members | Matrix Site' );
+		$x_title   = apply_filters( 'smartcrawl_get_twitter_title', 'Members | Matrix Site' );
+		$og_url    = get_post_meta( (int) get_queried_object_id(), '_wds_canonical', true );
+
+		if ( $own ) {
+			$this->assertSame( $expect['doc_title'] . ' - Matrix Site', $doc_title, "$surface: title" );
+			$this->assertSame( $expect['title'], $og_title, "$surface: og:title" );
+			$this->assertSame( $expect['title'], $x_title, "$surface: twitter:title" );
+			$this->assertSame( $expect['url'], $og_url, "$surface: og:url is the canonical" );
+		} else {
+			$this->assertSame( array( 'Members | Matrix Site', 'Members | Matrix Site', 'Members | Matrix Site' ), array( $doc_title, $og_title, $x_title ), "$surface: SmartCrawl's titles" );
+			$this->assertSame( '', $og_url, "$surface: SmartCrawl's og:url" );
+		}
+	}
+
+	/**
 	 * @return array<string,array{0:string,1:bool}>
 	 */
 	public static function smartcrawl_surfaces(): array {
