@@ -54,4 +54,19 @@ test.describe('admin / confirm dialog focus trap', () => {
         await expect(opener).toBeFocused();
         expect(await getOption(KEY), 'Escape cancels: the setting is not reset').toBe('1');
     });
+
+    // Card 10611345681: add-ons (Learnomy's lrnConfirm) call bnConfirm with the front-end
+    // shell's keys; the admin dialog read only message / okLabel and showed an empty body.
+    test('the admin dialog takes the shell signature: body, confirmLabel, tone default', async ({ authenticatedPage: page }) => {
+        await page.goto(TAB_URL, { waitUntil: 'domcontentloaded' });
+        await page.evaluate(() => {
+            (window as any).bnConfirm({ title: 'Publish this course?', body: 'It goes live for students now.', confirmLabel: 'Publish', tone: 'default' });
+        });
+        const dialog = page.locator('.bn-dialog-backdrop');
+        await expect(dialog.locator('.bn-dialog__body')).toHaveText('It goes live for students now.');
+        await expect(dialog.locator('.bn-dialog__ok')).toHaveText('Publish');
+        await expect(dialog.locator('.bn-dialog')).toHaveClass(/bn-dialog--neutral/);
+        await page.keyboard.press('Escape');
+        await expect(dialog).toHaveCount(0);
+    });
 });
