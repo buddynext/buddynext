@@ -98,6 +98,7 @@ Meeting settings for each space, with the choice of meeting style and who schedu
 * Fix      - The saved posts count matches the posts a member can still see.
 * Fix      - BuddyNext no longer adds noindex to pages a search engine cannot open (login-only pages, not-found pages, a private space's join page, restricted posts), so WordPress and your SEO plugin decide indexing.
 * Fix      - A single community post's browser title names the author and the post instead of reading Post.
+* Fix      - A profile a logged-out visitor cannot see (Only me, Followers or My connections) is kept out of search engines, like a profile hidden from search engines.
 * Dev      - The Search engine indexing setting is removed and an existing choice there no longer applies: indexing is left to WordPress (Settings > Reading) and your SEO plugin. BuddyNext adds noindex only to community search results and to a member's profile when the member opted out.
 * Dev      - The release build runs the unit tests, flow audit, cert and journeys once.
 * Dev      - New filters buddynext_welcome_covered_by_sources and buddynext_linked_join_welcome_email let a partner whose order joins a member to a linked community send its one email in place of BuddyNext's welcome.
@@ -139,7 +140,6 @@ MediaVerse's chat bubble alongside Messages, your own photos as profile picture 
 * Fix      - Linking an existing forum to a space brings its older topics into community search, not only the ones posted after the link.
 * Fix      - A hub page swap keeps the hub's slug, and a slug conflict names the page or post that holds it.
 * Fix      - A hidden Connections or Followers tab still opens its owner's pending requests, and answering the last one no longer reloads into a 404.
-* Fix      - A profile a logged-out visitor cannot see (Only me, Followers or My connections) is kept out of search engines, like a profile hidden from search engines.
 * Fix      - A licence activation failure shows in BuddyNext's own row on the Plugins screen.
 * Fix      - License and Add-ons highlight their own admin menu entry and carry their own browser title, and every other tab keeps its section's entry highlighted.
 * Fix      - Profile Fields > Add field opens even when the screen's script does not load.
