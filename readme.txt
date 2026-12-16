@@ -104,6 +104,7 @@ Meeting settings for each space, with the choice of meeting style and who schedu
 * Fix      - The notifications page's This week figures count only the notifications your list shows, so a notification hidden from you no longer counts there.
 * Fix      - A member you muted shows "You muted ..." with an Unmute button on their Posts tab, instead of saying they have not posted anything.
 * Fix      - A member who turns off Show me in the member directory is also left out of community search, its suggestions and the online members widget, by the same rule as the directory.
+* Fix      - A member who turns off Show me in the member directory, or sets their profile to Only me, is also left off the leaderboard, by the same rule as the directory, and the board updates when they change it.
 * Fix      - In a space where only the owner may post, the posting notice says only the owner can post, instead of naming moderators too.
 * Fix      - Admin confirm dialogs opened by add-ons (such as Learnomy's Publish) show their message and button label instead of an empty box.
 * Fix      - With MediaVerse messaging on, its chat button no longer covers the Save button on profile edit and notification preferences, on phones and desktop.

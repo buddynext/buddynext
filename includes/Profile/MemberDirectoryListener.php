@@ -83,12 +83,14 @@ class MemberDirectoryListener implements ListenerInterface {
 	}
 
 	/**
-	 * Bust the cached facet counts.
+	 * Bust the cached facet counts and the leaderboard.
 	 *
 	 * @return void
 	 */
 	public function flush(): void {
 		MemberDirectoryService::flush_type_counts();
+		// The leaderboard lists members by the same rule and caches its board.
+		\BuddyNext\Bridges\GamificationBridge::refresh_leaderboard();
 	}
 
 	/**
