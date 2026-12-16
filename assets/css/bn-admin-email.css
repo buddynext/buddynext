@@ -156,6 +156,13 @@
 }
 .bn-email-editor__panel[hidden] { display: none; }
 
+/* The save form is carded by the admin hub and holds only the HTML panel. On
+   the Plain and Preview tabs that panel is hidden, which left an empty card
+   above the content; hide the form then (its fields still submit). */
+#bn-email-save-form:not(:has(> .bn-email-editor__panel:not([hidden]))) {
+	display: none;
+}
+
 /* Form row layout — label above input. */
 .bn-email-editor__field {
 	display: flex;
