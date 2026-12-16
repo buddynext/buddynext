@@ -271,6 +271,7 @@ Pro hooks that fire but were missing from the table above. Same columns. `consum
 | `buddynextpro_expiry_sweep_batch` | filter | Subscriptions processed per expiry sweep (default `500`). | `int $batch` | (none) |
 | `buddynextpro_non_billing_subscription_sources` | filter | Subscription sources that carry no provider reference (default `manual`, `points`). Add a source that grants without charging. | `string[] $sources` | (none) |
 | `buddynextpro_paypal_manage_url` | filter | The PayPal automatic-payments management link. | `string $url, int $user_id` | (none) |
+| `buddynextpro_receipt_access_lines` | filter | The purchase receipt email is built. Add what the plan opened (a course, a Space) as `array( 'label' => ..., 'url' => ... )`; the receipt lists them under "Your plan includes". The receipt is the purchase's one email, so an integration that lists its access keeps its own email quiet. | `array $lines, int $user_id, array $tier` | (none) |
 | `bn_membership_onetime_is_lifetime` | filter | A one-time purchase is fulfilled. Return `true` to grant perpetual access instead of a term. | `bool $lifetime, array $tier, array $extra` | (none) |
 | `buddynextpro_default_plan` | filter | The default plan for members with no paid subscription is resolved. Return a tier row, or `null` for no default plan. The result is re-validated. | `array\|null $plan` | (none) |
 | `buddynextpro_paid_access_exempt` | filter | A member opens a paying-members-only community without a plan. Return `true` to exempt them. | `bool $exempt, int $user_id` | (none) |
