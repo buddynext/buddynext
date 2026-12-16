@@ -1150,10 +1150,21 @@ class PageRouter {
 		// A member hidden from this viewer (a block either way, a hide-posts
 		// suspension or a shadow ban) is not found, the same answer as no member at
 		// all. The member themself and site staff still open it.
+		// The viewer's own block is the exception: they already know this member,
+		// so they get a page saying they blocked them and where to undo it
+		// (still a 404 for crawlers), not an unexplained not-found.
+		$bn_blocked_member = false;
 		if ( 'people' === $hub && ! empty( $context['user_id'] )
 			&& buddynext_service( 'privacy' )->is_hidden_from( (int) $context['user_id'], get_current_user_id() ) ) {
-			$this->send_404();
-			return;
+			if ( ! buddynext_service( 'blocks' )->has_blocked( get_current_user_id(), (int) $context['user_id'] ) ) {
+				$this->send_404();
+				return;
+			}
+			$bn_blocked_member = true;
+			status_header( 404 );
+			nocache_headers();
+			HeadMeta::emit_not_found();
+			$template = 'parts/blocked-member.php';
 		}
 
 		// ── Unknown tab gate ──────────────────────────────────────────────
@@ -1313,8 +1324,8 @@ class PageRouter {
 		$wp_query->post_count        = 1;
 		$wp_query->found_posts       = 1;
 
-		// A page past the end of its list keeps the 404 set above.
-		status_header( $bn_past_last_page ? 404 : ( $bn_not_available ? 403 : 200 ) );
+		// A page past the end of its list, and a member the viewer blocked, keep the 404 set above.
+		status_header( $bn_past_last_page || $bn_blocked_member ? 404 : ( $bn_not_available ? 403 : 200 ) );
 
 		// The document title of this hub, handed to HeadMeta with the descriptor below.
 		$hub_titles = array(

@@ -398,7 +398,6 @@ $bn_pf_ctx = array(
 	'userId'             => $user_id,
 	'profileUserId'      => $user_id,
 	'displayName'        => $display_name,
-	'peopleUrl'          => \BuddyNext\Core\PageRouter::people_url(),
 	'profileBaseUrl'     => \BuddyNext\Core\PageRouter::profile_url( (int) $user_id ),
 	'isFollowing'        => $is_following,
 	'followPending'      => $follow_pending,
