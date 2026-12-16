@@ -33,11 +33,6 @@ use WP_UnitTestCase;
  */
 class HubQueryContextTest extends WP_UnitTestCase {
 
-	public function tear_down(): void {
-		delete_option( 'buddynext_google_indexing' );
-		parent::tear_down();
-	}
-
 	/**
 	 * Mirror of PageRouter's indexing condition.
 	 *

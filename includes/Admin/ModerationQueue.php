@@ -1312,17 +1312,6 @@ class ModerationQueue {
 			? ( new ModerationService() )->resolve_appeal( $appeal_id, $actor, $decision, $note )
 			: new \WP_Error( 'bn_invalid_decision', __( 'Choose approve or deny.', 'buddynext' ) );
 
-		if ( ! is_wp_error( $result ) ) {
-			( new \BuddyNext\Moderation\ModerationLogService() )->log(
-				$actor,
-				'resolve_appeal',
-				array(
-					'appeal_id' => $appeal_id,
-					'decision'  => $decision,
-				)
-			);
-		}
-
 		$this->redirect_back( 'appeals', $result, 'appeal' );
 	}
 

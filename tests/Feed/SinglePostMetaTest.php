@@ -135,4 +135,29 @@ class SinglePostMetaTest extends \WP_UnitTestCase {
 		$this->assertStringNotContainsString( 'search engine snippet', $seen[0]['description'] . $seen[0]['title'] );
 		$this->assertStringContainsString( 'Public post everyone may share', $seen[1]['description'] );
 	}
+
+	/**
+	 * A followers-only or private post adds no robots rule: only a viewer who may read it reaches the
+	 * permalink, and a guest (every crawler) is answered 404 before this runs.
+	 *
+	 * @return void
+	 */
+	public function test_a_restricted_post_adds_no_robots_rule(): void {
+		$reset = new \ReflectionProperty( \BuddyNext\Core\HeadMeta::class, 'emitted' );
+		foreach ( array( 'followers', 'connections', 'private' ) as $i => $privacy ) {
+			$reset->setValue( null, false );
+			SinglePostMeta::emit_for_post(
+				array(
+					'id'         => 20 + $i,
+					'user_id'    => 1,
+					'content'    => 'Only for some readers',
+					'privacy'    => $privacy,
+					'created_at' => '2026-05-22 10:00:00',
+				)
+			);
+			$this->assertArrayNotHasKey( 'noindex', (array) apply_filters( 'wp_robots', array() ), $privacy );
+			$this->assertSame( 'index, follow', apply_filters( 'wpseo_robots', 'index, follow' ), $privacy );
+		}
+		$reset->setValue( null, false );
+	}
 }

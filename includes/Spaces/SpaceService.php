@@ -389,51 +389,15 @@ class SpaceService {
 			return new WP_Error( 'slug_taken', __( 'This slug is already taken.', 'buddynext' ) );
 		}
 
-		// Per-member space cap (Settings → Spaces → "Max spaces per member").
-		// 0 = unlimited. Admins are exempt so site operators are never blocked.
-		/**
-		 * Filter the maximum number of spaces a single member may own.
-		 *
-		 * Default is the site-wide "Max spaces per member" setting; 0 = unlimited.
-		 * Pro hooks this to return the member's `limits.spaces_created` plan
-		 * entitlement, so the cap becomes per-plan rather than per-site. The count
-		 * below is a COUNT(*) over the indexed `owner_id` column, so a returned cap
-		 * is always enforced server-side before any INSERT.
-		 *
-		 * @since 1.0.8
-		 *
-		 * @param int $max_per_member Maximum owned, non-archived spaces. 0 = unlimited.
-		 * @param int $owner_id       The user attempting to create a space.
-		 */
-		$max_per_member = (int) apply_filters(
-			'buddynext_space_max_per_member',
-			(int) get_option( 'buddynext_space_max_per_member', 0 ),
-			$owner_id
-		);
-		if ( $max_per_member > 0 && ! user_can( $owner_id, 'manage_options' ) ) {
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-			$owned = (int) $wpdb->get_var(
-				$wpdb->prepare(
-					"SELECT COUNT(*) FROM {$wpdb->prefix}bn_spaces WHERE owner_id = %d AND is_archived = 0",
-					$owner_id
-				)
-			);
-			if ( $owned >= $max_per_member ) {
-				$error = new WP_Error(
-					'max_spaces_per_member',
-					sprintf(
-						/* translators: %d: maximum number of spaces a member can create. */
-						__( 'You have reached the maximum of %d spaces.', 'buddynext' ),
-						$max_per_member
-					),
-					array( 'status' => 422 )
-				);
-
-				/** This filter is documented in includes/Feed/PostService.php. */
-				return apply_filters( 'buddynext_plan_limit_error', $error, 'spaces_created', $max_per_member, $owner_id );
+		// Per-member cap (Settings → Spaces → "Max spaces per member"): counts the spaces a member
+		// starts. A sub-space is a room inside a space they already run; "Maximum sub-spaces per
+		// parent" governs those, so the cap is not asked for one.
+		if ( empty( $data['parent_id'] ) || (int) $data['parent_id'] <= 0 ) {
+			$cap_error = $this->member_cap_error( $owner_id, $owner_id );
+			if ( null !== $cap_error ) {
+				return $cap_error;
 			}
 		}
-
 		// Default visibility for new spaces (Settings → Spaces → New-space defaults).
 		$req_type = (string) ( $data['type'] ?? SpaceTypeRegistry::instance()->default_type() );
 		$type     = SpaceTypeRegistry::instance()->is_valid( $req_type ) ? $req_type : 'open';
@@ -961,6 +925,13 @@ class SpaceService {
 		// a sub-space, restoring it would make a three-level active chain (card 10264295263).
 		if ( ! $archived ) {
 			$parent_id = (int) ( $space['parent_id'] ?? 0 );
+			// Restoring a top-level space brings it back into the per-member cap.
+			if ( $parent_id <= 0 ) {
+				$cap_error = $this->member_cap_error( (int) ( $space['owner_id'] ?? 0 ), $actor_id );
+				if ( null !== $cap_error ) {
+					return $cap_error;
+				}
+			}
 			if ( $parent_id > 0 && $this->parent_id_of( $parent_id ) > 0 ) {
 				return new WP_Error(
 					'max_depth_exceeded',
@@ -1144,6 +1115,21 @@ class SpaceService {
 		// the space owner", and manage-space now includes moderators.
 		if ( null !== $actor_id && ! buddynext_service( 'permissions' )->can( $actor_id, 'buddynext-own-space', array( 'space_id' => $space_id ) ) ) {
 			return new WP_Error( 'forbidden', __( 'Only the space owner can transfer ownership.', 'buddynext' ), array( 'status' => 403 ) );
+		}
+
+		// A person handing over a live top-level space: it counts toward the receiver's Max spaces
+		// per member. Succession and the repair sweep (actor null) are exempt, so an orphaned space
+		// always finds an heir.
+		if ( null !== $actor_id && (int) ( $space['parent_id'] ?? 0 ) <= 0 && empty( $space['is_archived'] )
+			&& (int) ( $space['owner_id'] ?? 0 ) !== $new_owner_id ) {
+			$cap_error = $this->member_cap_error( $new_owner_id, $actor_id );
+			if ( null !== $cap_error ) {
+				return new WP_Error(
+					'max_spaces_per_member',
+					__( 'This member already runs as many spaces as they may. They need to archive or hand over one first.', 'buddynext' ),
+					$cap_error->get_error_data()
+				);
+			}
 		}
 
 		// A banned user is never eligible. Without this the W1 upsert's
@@ -1491,6 +1477,22 @@ class SpaceService {
 
 		global $wpdb;
 
+		// Deleting a parent makes its sub-spaces top-level spaces. Refuse when the deleter's own
+		// sub-spaces would put them past Max spaces per member, so they move or delete those first.
+		// Sub-spaces other members own are left out: one member's limit never blocks another's delete.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$own_rehomed = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}bn_spaces WHERE parent_id = %d AND is_archived = 0 AND owner_id = %d", $space_id, $user_id ) );
+		if ( $own_rehomed > 0 ) {
+			$leaving = ( (int) ( $space['owner_id'] ?? 0 ) === $user_id && empty( $space['is_archived'] ) ) ? 1 : 0;
+			if ( null !== $this->member_cap_error( $user_id, $user_id, $own_rehomed, $leaving ) ) {
+				return new WP_Error(
+					'max_spaces_per_member',
+					__( 'Deleting this space would turn your sub-spaces into top-level spaces, more than you may run. Move or delete them first.', 'buddynext' ),
+					array( 'status' => 422 )
+				);
+			}
+		}
+
 		// Re-home any direct sub-spaces to the top level before this space is torn
 		// down. Spaces are shared community data (their own members, posts and
 		// sub-tree) that must survive a parent's deletion — leaving them pointing
@@ -1499,7 +1501,7 @@ class SpaceService {
 		// each child and its own sub-tree intact as an independent top-level space,
 		// mirroring how update() detaches a space.
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		$child_spaces = (array) $wpdb->get_results( $wpdb->prepare( "SELECT id, slug FROM {$wpdb->prefix}bn_spaces WHERE parent_id = %d", $space_id ) );
+		$child_spaces = (array) $wpdb->get_results( $wpdb->prepare( "SELECT id, slug, owner_id, is_archived FROM {$wpdb->prefix}bn_spaces WHERE parent_id = %d ORDER BY id", $space_id ) );
 		if ( $child_spaces ) {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 			$wpdb->update(
@@ -1509,16 +1511,57 @@ class SpaceService {
 				array( '%d' ),
 				array( '%d' )
 			);
+			$rehomed = array();
 			foreach ( $child_spaces as $child ) {
 				$child_id = (int) $child->id;
+				$changes  = array( 'parent_id' => null );
+				// Another member's sub-space that now puts them past Max spaces per member arrives
+				// archived: kept whole, not counted, and restorable once they are under the limit
+				// (restoring checks it). The deleter's own were refused above.
+				if ( empty( $child->is_archived ) && (int) $child->owner_id !== $user_id
+					&& null !== $this->member_cap_error( (int) $child->owner_id, $user_id, 1, 1 ) ) {
+					// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+					$wpdb->update(
+						$wpdb->prefix . 'bn_spaces',
+						array(
+							'is_archived' => 1,
+							'archived_at' => current_time( 'mysql', true ),
+						),
+						array( 'id' => $child_id ),
+						array( '%d', '%s' ),
+						array( '%d' )
+					);
+					$changes['is_archived'] = 1;
+					/** This action is documented in includes/Spaces/SpaceService.php */
+					do_action( 'buddynext_space_archived', $child_id, $user_id );
+				}
 				wp_cache_delete( "space_{$child_id}", self::CACHE_GROUP );
 				if ( ! empty( $child->slug ) ) {
 					wp_cache_delete( 'space_slug_' . $child->slug, self::CACHE_GROUP );
 				}
 
 				/** This action is documented in includes/Spaces/SpaceService.php */
-				do_action( 'buddynext_space_updated', $child_id, $user_id, array( 'parent_id' => null ) );
+				do_action( 'buddynext_space_updated', $child_id, $user_id, $changes );
+
+				$rehomed[] = array(
+					'id'       => $child_id,
+					'owner_id' => (int) $child->owner_id,
+					'archived' => isset( $changes['is_archived'] ),
+				);
 			}
+
+			/**
+			 * Fires once when a deleted space's sub-spaces have become top-level spaces.
+			 *
+			 * @since 1.3.3
+			 *
+			 * @param int                                               $space_id The space being deleted.
+			 * @param int                                               $user_id  Member deleting it.
+			 * @param array<int,array{id:int,owner_id:int,archived:bool}> $rehomed  Each sub-space, its owner, and
+			 *                                                                     whether it arrived archived because
+			 *                                                                     its owner is at Max spaces per member.
+			 */
+			do_action( 'buddynext_space_subspaces_rehomed', $space_id, $user_id, $rehomed );
 		}
 
 		// A big Space cannot be torn down in one request: its posts alone would loop
@@ -3523,6 +3566,72 @@ class SpaceService {
 	}
 
 	/**
+	 * The refusal when a member already has as many top-level spaces as they may run, or null.
+	 *
+	 * One check for every way a member comes to run a top-level space: create(), moving a
+	 * sub-space to the top level, restoring an archived one, receiving one by transfer, and
+	 * a deleted parent's sub-spaces becoming top-level. Archived spaces and
+	 * sub-spaces do not count. Admins are exempt, as owner or as the one acting.
+	 *
+	 * @param int $owner_id Who owns (or will own) the top-level spaces.
+	 * @param int $actor_id Who is doing it.
+	 * @param int $adding   Top-level spaces this action gives the owner.
+	 * @param int $leaving  Top-level spaces of theirs this action removes.
+	 * @return WP_Error|null
+	 */
+	private function member_cap_error( int $owner_id, int $actor_id, int $adding = 1, int $leaving = 0 ): ?WP_Error {
+		global $wpdb;
+
+		// Per-member space cap (Settings → Spaces → "Max spaces per member").
+		// 0 = unlimited. Admins are exempt so site operators are never blocked.
+		/**
+		 * Filter the maximum number of spaces a single member may own.
+		 *
+		 * Default is the site-wide "Max spaces per member" setting; 0 = unlimited.
+		 * Pro hooks this to return the member's `limits.spaces_created` plan
+		 * entitlement, so the cap becomes per-plan rather than per-site. The count
+		 * below is a COUNT(*) over the indexed `owner_id` column, so a returned cap
+		 * is always enforced server-side before any INSERT.
+		 *
+		 * @since 1.0.8
+		 *
+		 * @param int $max_per_member Maximum owned, non-archived spaces. 0 = unlimited.
+		 * @param int $owner_id       The user attempting to create a space.
+		 */
+		$max_per_member = (int) apply_filters(
+			'buddynext_space_max_per_member',
+			(int) get_option( 'buddynext_space_max_per_member', 0 ),
+			$owner_id
+		);
+		if ( $max_per_member > 0 && ! user_can( $owner_id, 'manage_options' ) && ! user_can( $actor_id, 'manage_options' ) ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			$owned = (int) $wpdb->get_var(
+				$wpdb->prepare(
+					"SELECT COUNT(*) FROM {$wpdb->prefix}bn_spaces WHERE owner_id = %d AND is_archived = 0 AND ( parent_id IS NULL OR parent_id = 0 )",
+					$owner_id
+				)
+			);
+			if ( $adding > 0 && $owned - $leaving + $adding > $max_per_member ) {
+				$error = new WP_Error(
+					'max_spaces_per_member',
+					sprintf(
+						/* translators: %d: maximum number of spaces a member can create. */
+						_n( 'You can create %d space, and you have reached that limit.', 'You can create %d spaces, and you have reached that limit.', $max_per_member, 'buddynext' ),
+						$max_per_member
+					),
+					array( 'status' => 422 )
+				);
+
+				/** This filter is documented in includes/Feed/PostService.php. */
+				$filtered = apply_filters( 'buddynext_plan_limit_error', $error, 'spaces_created', $max_per_member, $owner_id );
+				return $filtered instanceof WP_Error ? $filtered : $error;
+			}
+		}
+
+		return null;
+	}
+
+	/**
 	 * Validate a parent change for {@see update()} — move under a new parent, or
 	 * detach to the top level.
 	 *
@@ -3537,12 +3646,18 @@ class SpaceService {
 	 * @return int|null|WP_Error
 	 */
 	private function validate_parent_move( int $space_id, array $space, int $user_id, int $new_parent ): int|null|WP_Error {
-		unset( $space );
-
-		// Detach to the top level — always safe (a child simply becomes a root).
+		// Detach to the top level. The depth is always safe, but a sub-space becoming a root is a
+		// new top-level space for its owner, so the per-member cap applies as it does on create().
 		if ( $new_parent <= 0 ) {
+			if ( (int) ( $space['parent_id'] ?? 0 ) > 0 ) {
+				$cap_error = $this->member_cap_error( (int) ( $space['owner_id'] ?? 0 ), $user_id );
+				if ( null !== $cap_error ) {
+					return $cap_error;
+				}
+			}
 			return null;
 		}
+		unset( $space );
 
 		if ( '0' === (string) get_option( 'buddynext_space_allow_sub', '1' ) ) {
 			return new WP_Error( 'sub_spaces_disabled', __( 'Sub-spaces are disabled on this community.', 'buddynext' ), array( 'status' => 403 ) );

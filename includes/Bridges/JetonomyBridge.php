@@ -355,6 +355,9 @@ class JetonomyBridge {
 		add_filter( 'buddynext_integrations', array( $this, 'register_integration' ) );
 		add_action( 'buddynext_integration_search_disabled', array( $this, 'on_search_disabled' ) );
 		add_filter( 'buddynext_search_item_url', array( $this, 'search_item_url' ), 10, 3 );
+		// A forum's access can change in Jetonomy without telling anyone, so each page of discussion
+		// results is checked against the forum as it is now.
+		add_filter( 'buddynext_search_viewable_ids', array( $this, 'search_viewable_ids' ), 10, 4 );
 		add_action( 'buddynext_search_prime_item_urls', array( $this, 'prime_search_item_urls' ), 10, 1 );
 		add_filter( 'buddynext_integration_reindex_ids', array( $this, 'reindex_ids' ), 10, 4 );
 		add_action( 'buddynext_integration_reindex_item', array( $this, 'reindex_item' ), 10, 2 );
@@ -1439,10 +1442,7 @@ class JetonomyBridge {
 	 * @return bool
 	 */
 	private function is_public_discussion( int $space_id, int $is_private_topic, string $status, bool $is_anonymous = false ): bool {
-		if ( 0 !== $is_private_topic || $is_anonymous ) {
-			return false;
-		}
-		if ( '' !== $status && 'publish' !== $status ) {
+		if ( 0 !== $is_private_topic || $is_anonymous || ( '' !== $status && 'publish' !== $status ) ) {
 			return false;
 		}
 
@@ -1453,7 +1453,20 @@ class JetonomyBridge {
 		);
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 
-		return 'public' === $visibility;
+		return self::topic_is_public( $is_private_topic, $status, $is_anonymous, $visibility );
+	}
+
+	/**
+	 * The rule of is_public_discussion() for a topic whose forum visibility is already known.
+	 *
+	 * @param int    $is_private_topic jt_posts.is_private (1 = private).
+	 * @param string $status           jt_posts.status ('' = not known, treated as published).
+	 * @param bool   $is_anonymous     jt_posts.is_anonymous.
+	 * @param string $forum_visibility jt_spaces.visibility.
+	 * @return bool
+	 */
+	private static function topic_is_public( int $is_private_topic, string $status, bool $is_anonymous, string $forum_visibility ): bool {
+		return 0 === $is_private_topic && ! $is_anonymous && ( '' === $status || 'publish' === $status ) && 'public' === $forum_visibility;
 	}
 
 	/**
@@ -5300,6 +5313,65 @@ class JetonomyBridge {
 		if ( 'jetonomy' === $key ) {
 			$this->sync_discussion( $id );
 		}
+	}
+
+	/**
+	 * Narrow a page of discussion search results to the topics this viewer may open now.
+	 *
+	 * A topic's search row records its forum's access when it was written, and a forum
+	 * made private in Jetonomy fires nothing BuddyNext can listen to, so a public row
+	 * outlives the forum it describes. Each page is decided again from the forum as it is
+	 * now, with the rule sync_discussion() writes rows by: a public topic in a public forum
+	 * is found by anyone; any other published, signed topic only by members of the Space
+	 * the forum is linked to. One query for the page's topics and their forums.
+	 *
+	 * @since 1.3.3
+	 *
+	 * @param int[]|null $viewable Ids an earlier answer allowed, or null.
+	 * @param string     $type     Search object type.
+	 * @param int[]      $ids      jt_posts ids on this page.
+	 * @param int        $viewer   Viewer (0 = guest).
+	 * @return int[]|null
+	 */
+	public function search_viewable_ids( $viewable, $type = '', $ids = array(), $viewer = 0 ) {
+		$ids = array_values( array_filter( array_map( 'intval', (array) $ids ) ) );
+		if ( 'discussion' !== $type || array() === $ids || ! class_exists( 'Jetonomy\Models\Post' ) ) {
+			return $viewable;
+		}
+
+		global $wpdb;
+		$quiet = $wpdb->suppress_errors();
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- a fixed column name or '', and a %d list.
+		$topics = (array) $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT p.id, p.space_id, p.is_private, p.status, s.visibility{$this->anonymous_column( 'p' )}
+				   FROM {$wpdb->prefix}jt_posts p LEFT JOIN {$wpdb->prefix}jt_spaces s ON s.id = p.space_id
+				  WHERE p.id IN (" . implode( ',', array_fill( 0, count( $ids ), '%d' ) ) . ')',
+				...$ids
+			)
+		);
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
+		$failed = '' !== $wpdb->last_error;
+		$wpdb->suppress_errors( $quiet );
+		if ( $failed ) {
+			return $viewable; // Jetonomy's tables cannot be read: no opinion, as for a partner that is off.
+		}
+
+		$member_of = (int) $viewer > 0 ? array_flip( SearchService::viewer_space_ids( (int) $viewer ) ) : array();
+		$allowed   = array();
+		foreach ( $topics as $topic ) {
+			$anonymous = ! empty( $topic->is_anonymous );
+			$bn_space  = $this->space_id_for_forum( (int) $topic->space_id );
+			if ( $anonymous || 'publish' !== (string) $topic->status || $this->discussions_off( $bn_space ) ) {
+				continue;
+			}
+			if ( self::topic_is_public( (int) $topic->is_private, (string) $topic->status, $anonymous, (string) $topic->visibility )
+				|| ( $bn_space > 0 && isset( $member_of[ $bn_space ] ) ) ) {
+				$allowed[] = (int) $topic->id;
+			}
+		}
+
+		return is_array( $viewable ) ? array_values( array_intersect( $viewable, $allowed ) ) : $allowed;
 	}
 
 	/**

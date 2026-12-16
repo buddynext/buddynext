@@ -134,7 +134,7 @@ class SuspensionReasonTest extends \WP_UnitTestCase {
 	}
 
 	/**
-	 * The upgrade moves an unedited suspension email to the wording with {{reason}}.
+	 * The upgrade removes an unedited suspension email, so it renders the wording with {{reason}}.
 	 *
 	 * @return void
 	 */
@@ -142,11 +142,14 @@ class SuspensionReasonTest extends \WP_UnitTestCase {
 		global $wpdb;
 		$history = Installer::email_default_history();
 		$old     = (string) $history['bn.member_suspended']['previous'][0]['body_html'];
-		$wpdb->update( $wpdb->prefix . 'bn_email_templates', array( 'body_html' => $old ), array( 'type' => 'bn.member_suspended' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		// A copy stored by an earlier release, untouched: the old default body, the rest live.
+		$wpdb->replace( $wpdb->prefix . 'bn_email_templates', array( 'type' => 'bn.member_suspended', 'subject' => '', 'body_html' => $old, 'enabled' => 1 ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 
 		\BuddyNext\Notifications\EmailDefaults::refresh_unedited();
 
-		$body = (string) $wpdb->get_var( "SELECT body_html FROM {$wpdb->prefix}bn_email_templates WHERE type = 'bn.member_suspended'" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		// The untouched copy is gone, so the email renders the current default.
+		$this->assertNull( $wpdb->get_var( "SELECT id FROM {$wpdb->prefix}bn_email_templates WHERE type = 'bn.member_suspended'" ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		$body = (string) \BuddyNext\Notifications\EmailDefaults::template( 'bn.member_suspended' )->body_html;
 		$this->assertStringContainsString( '{{reason}}', $body );
 		$this->assertStringContainsString( '{{expires_at}}', $body );
 	}

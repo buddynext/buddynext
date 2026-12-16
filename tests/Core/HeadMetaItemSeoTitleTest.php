@@ -1,7 +1,7 @@
 <?php
 /**
  * An item route (profile, space, post) shares its hub page's id, so an SEO plugin would title every item
- * with that page's name. The item's own title goes to Yoast and Rank Math; a hub root keeps theirs.
+ * with that page's name. The item's own title goes to the SEO plugin; a hub root keeps theirs.
  *
  * @package BuddyNext\Tests\Core
  */
@@ -23,6 +23,7 @@ class HeadMetaItemSeoTitleTest extends \WP_UnitTestCase {
 		remove_all_filters( 'wpseo_title' );
 		remove_all_filters( 'rank_math/frontend/title' );
 		add_action( 'wp_head', 'wp_shortlink_wp_head', 10, 0 );
+		add_filter( 'buddynext_seo_plugin_active', '__return_true' );
 	}
 
 	public function tear_down(): void {

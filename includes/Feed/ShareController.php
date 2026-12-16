@@ -83,6 +83,12 @@ class ShareController extends BaseRestController {
 		$user_id = get_current_user_id();
 		$content = (string) ( $request->get_param( 'content' ) ?? '' );
 
+		// Sharing switched off answers first, as every switchable feature does, before any post lookup.
+		$off = buddynext_feature_refusal( 'shares', 'shares_disabled', __( 'Sharing is disabled on this community.', 'buddynext' ) );
+		if ( $off ) {
+			return $off;
+		}
+
 		// Sharing an unpublished post republished it: the wrapper copied the
 		// original's `privacy` but not its `status`, so a draft, a post held for
 		// moderation, or one its author had deleted came back as a PUBLIC post

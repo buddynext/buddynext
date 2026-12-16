@@ -22,6 +22,7 @@
  *   2. Imperative:
  *      bnConfirm({ title, message, tone, okLabel, cancelLabel })
  *        .then(ok => ok && doThing());
+ *      The front-end shell's keys work too: body, confirmLabel, tone 'default'.
  *      bnToast('Saved', 'success' | 'error' | 'info');
  *
  * Loaded by AssetService on every BuddyNext admin page so handlers fire
@@ -147,8 +148,32 @@
 		};
 	}
 
+	/**
+	 * Accept the front-end shell's bnConfirm keys too ({ title, body, tone,
+	 * confirmLabel, cancelLabel }, assets/js/shell/dialog.js), so an add-on that
+	 * follows the documented signature gets its text and labels in wp-admin as
+	 * well: body for message, confirmLabel for okLabel, and the shell's
+	 * 'default' tone as this dialog's 'neutral'.
+	 *
+	 * @param {Object} opts Caller options.
+	 * @return {Object} Options in this dialog's keys.
+	 */
+	function normaliseOpts( opts ) {
+		var out = Object.assign( {}, opts || {} );
+		if ( undefined === out.message && undefined !== out.body ) {
+			out.message = out.body;
+		}
+		if ( undefined === out.okLabel && undefined !== out.confirmLabel ) {
+			out.okLabel = out.confirmLabel;
+		}
+		if ( 'default' === out.tone ) {
+			out.tone = 'neutral';
+		}
+		return out;
+	}
+
 	function bnConfirm( opts ) {
-		opts = opts || {};
+		opts = normaliseOpts( opts );
 		return new Promise( function ( resolve ) {
 			var m = createModal( opts );
 			// WebKit does not focus a button on click, so activeElement is <body>: the click being dispatched names the opener.

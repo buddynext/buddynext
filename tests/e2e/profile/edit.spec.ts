@@ -252,21 +252,16 @@ test.describe('profile / edit', () => {
         await expect(page.locator('#bn-ep-privacy-dm')).toBeVisible();
         await expect(page.locator('#bn-ep-privacy-mention')).toBeVisible();
         await expect(page.locator('[data-pref="bn_privacy_show_in_directory"]')).toBeVisible();
-        // The search-indexable toggle ROW always renders, but its `data-pref`
-        // (and the togglePref binding) is emitted only when the switch is
-        // interactive. On a site whose buddynext_google_indexing policy is not
-        // 'all' (the shipped default 'public_posts'), the row renders DISABLED on
-        // purpose - offering an opt-in that upstream noindex would ignore is worse
-        // than showing it inert with an explanation (profile-edit-privacy-row.php).
-        // Assert the row is present via its always-rendered label id, not the
-        // interactive-only data-pref, which would demand the toggle never disable.
+        // The search-indexable toggle is always interactive: no site-wide
+        // indexing setting overrides a member's own choice any more.
         await expect(page.locator('#bn-ep-privacy-search-lbl')).toBeVisible();
+        await expect(page.locator('[data-pref="bn_privacy_search_indexable"]')).toBeVisible();
         await expect(page.locator('[data-pref="bn_pro_hide_profile_views"]')).toBeVisible();
 
         // EFFECT: each control shows the stored setting GET /me/profile returns (the
         // same PrivacyService read enforcement uses), not a template default.
         const privacy = (await meProfile(page)).privacy ?? {};
-        for (const key of ['bn_privacy_show_in_directory', 'bn_pro_hide_profile_views']) {
+        for (const key of ['bn_privacy_show_in_directory', 'bn_privacy_search_indexable', 'bn_pro_hide_profile_views']) {
             await expect(page.locator(`[data-pref="${key}"]`).first(), `${key} switch matches the stored value`).toHaveAttribute(
                 'aria-checked',
                 privacy[key] ? 'true' : 'false'

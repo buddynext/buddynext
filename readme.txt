@@ -5,7 +5,7 @@ Requires at least: 6.9
 Tested up to: 7.2
 Requires PHP: 8.1
 Requires MySQL: 5.7.8 (or MariaDB 10.2.7)
-Stable tag: 1.3.2
+Stable tag: 1.3.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -42,6 +42,7 @@ Each integration needs its plugin at or above the version below. On an older ver
 * WP Career Board 1.4.3 or later - jobs on profiles and in the feed (BuddyNext Pro).
 * Learnomy 1.9.4 or later - courses and certificates (BuddyNext Pro).
 * Eventonomy 1.6.0 or later - events and attendees (BuddyNext Pro).
+* ConnectPress 1.3.2 or later - meetings in Spaces and the member's calendar (BuddyNext Pro).
 
 == Installation ==
 
@@ -77,6 +78,58 @@ Direct messaging and media are powered by the MediaVerse companion plugin. Buddy
 * Other emoji: Microsoft Fluent Emoji (MIT code, CC BY 4.0 assets). Icons: Lucide (ISC).
 
 == Changelog ==
+
+= 1.3.3 - December 2026 =
+
+Meeting settings for each space, each page's own values for every major SEO plugin, clearer blocking and muting, and untouched emails that follow the site language.
+
+* New      - A space's Integrations settings has a Meetings section: turn the Meetings tab on, choose the meeting style and who may schedule, and decide whether members are emailed about new meetings.
+* New      - When a space is deleted, each member whose sub-space becomes a top-level space gets one notification saying so, and whether it arrived archived because they are at Max spaces per member; it can be turned off and follows their email settings.
+* Improve  - Works with All in One SEO and SEOPress: profile, space, post and hashtag pages give the SEO plugin their own title, description, image and canonical link, as they already do with Yoast SEO and Rank Math.
+* Improve  - Without an SEO plugin, each community page has one title, description, canonical link and set of Open Graph tags, and X reads the shared title, description and image from the Open Graph tags.
+* Improve  - The notifications step of onboarding has Skip for now, which keeps your channels, and a page that opts out of the wizard shows a small Finish setting up your profile card with Continue and Not now instead.
+* Fix      - With The SEO Framework or Slim SEO active, community pages have one canonical link and one set of social tags again, and profile, space, post and hashtag pages give the SEO plugin their own title, description, image and canonical link.
+* Fix      - With any other SEO plugin, BuddyNext no longer prints a canonical link, description or social tag the plugin already printed.
+* Fix      - A profile hidden from search engines, and community search results, keep one canonical link with Slim SEO active, as with every other SEO plugin.
+* Fix      - With SmartCrawl active, a public member profile or space has its own canonical link instead of the Members or Spaces page, so it can be indexed.
+* Fix      - With SmartCrawl active, a public member profile or space also has its own title, og:title, twitter:title and og:url, matching Yoast SEO and The SEO Framework, instead of the Members or Spaces page's.
+* Fix      - An email type with no stored template (for example one added in an update) sends from its default text instead of being dropped while Email Templates showed it as enabled.
+* Fix      - Max spaces per member counts only the spaces a member starts, so a member at the limit can still add sub-spaces to their own space; moving a sub-space to the top level, restoring an archived space, receiving one by transfer or deleting a parent whose sub-spaces become top-level all count toward it.
+* Fix      - A photo post whose photos are all narrowed to Only me after posting is withdrawn for other members and guests instead of showing an empty card, and comes back when a photo is visible again.
+* Fix      - The first member to register after onboarding is switched on is always asked to finish the welcome wizard.
+* Fix      - Topics of a forum made private in Jetonomy no longer show in community search to people outside its Space.
+* Fix      - The saved posts count matches the posts a member can still see.
+* Fix      - With Sharing turned off, a share request says sharing is off instead of Post not found, like every other switchable feature.
+* Fix      - BuddyNext no longer adds noindex to pages a search engine cannot open (login-only pages, not-found pages, a private space's join page, restricted posts), so WordPress and your SEO plugin decide indexing.
+* Fix      - A single community post's browser title names the author and the post instead of reading Post.
+* Fix      - A profile a logged-out visitor cannot see (Only me, Followers or My connections) is kept out of search engines, like a profile hidden from search engines.
+* Fix      - The notifications page's This week figures count only the notifications your list shows, so a notification hidden from you no longer counts there.
+* Fix      - A member you muted shows "You muted ..." with an Unmute button on their Posts tab, instead of saying they have not posted anything.
+* Fix      - A member who turns off Show me in the member directory is also left out of community search, its suggestions and the online members widget, by the same rule as the directory.
+* Fix      - A member who turns off Show me in the member directory, or sets their profile to Only me, is also left off the leaderboard, by the same rule as the directory, and the board updates when they change it.
+* Fix      - In a space where only the owner may post, the posting notice says only the owner can post, instead of naming moderators too.
+* Fix      - Admin confirm dialogs opened by add-ons (such as Learnomy's Publish) show their message and button label instead of an empty box.
+* Fix      - A suspended member can no longer join a Learnomy space by link or invitation, whether or not the community is private.
+* Fix      - The offline app cache no longer answers requests made by admin screens or the login page.
+* Fix      - On phones, a post card's author name and time stay on compact lines and keep their 40px tap areas.
+* Fix      - Filter links on People, Spaces and Invites tell screen readers which choice is current, and role badges meet contrast.
+* Fix      - With MediaVerse messaging on, its chat button no longer covers the Save button on profile edit and notification preferences, on phones and desktop.
+* Fix      - Each tab's visibility switch in Settings > Navigation is named Show <tab> tab, so a screen reader announces a shown tab as on instead of reading Hide tab.
+* Fix      - Approving or denying an appeal logs Appeal approved or Appeal denied in the Moderation Log with the member, the appeal and the note, from wp-admin and the REST API alike, and an approval also logs the lifted suspension.
+* Fix      - In a group message thread each incoming message shows its sender's name and avatar, on page load and as new messages arrive, instead of the group's initials.
+* Fix      - Blocking a member from their profile replaces the profile with a You blocked page and a link to manage blocked members, so no Follow or Connect button is left to press, and opening that profile later shows the same page instead of Page not found.
+* Fix      - The Plain and Preview tabs of an email template no longer show an empty bordered bar above the text and the email preview.
+* Fix      - On the Features tab a feature whose required feature is off is locked with the reason and keeps your choice for when it is turned back on, and a feature others need names them, so switching Reactions off visibly turns off Custom reactions.
+* Fix      - With WPMediaVerse, a media item whose comments are turned off shows no comment box in the lightbox, a post carrying it offers no Comment and refuses one, and a refused comment shows the reason instead of failing silently. The lightbox's Edit panel has the item's Allow comments switch too.
+* Fix      - An email template you have not edited follows the site language: defaults are no longer stored, so switching the site to another language switches untouched emails with it, and the update and Tools > Repair remove stored copies that are still only a default.
+* Fix      - On update, an untouched email copy stored by any earlier release is recognised and follows the site language, including copies of emails that were renamed or are no longer sent.
+* Dev      - The Search engine indexing setting is removed and an existing choice there no longer applies: indexing is left to WordPress (Settings > Reading) and your SEO plugin. BuddyNext adds noindex only to community search results and to a member's profile when the member opted out.
+* Dev      - The release build runs the unit tests, flow audit, cert and journeys once.
+* Dev      - New filters buddynext_welcome_covered_by_sources and buddynext_linked_join_welcome_email let a partner whose order joins a member to a linked community send its one email in place of BuddyNext's welcome.
+* Dev      - New action buddynext_space_subspaces_rehomed fires once per deleted space with the sub-spaces that became top-level spaces.
+* Dev      - New BlockService::blocked_since() returns when each of a member's blocks was made.
+* Dev      - New filter buddynext_email_default_templates lets an add-on register its default email templates, so its untouched copies follow the site language and are recognised in every feature state.
+* Compat   - Aligned with BuddyNext Pro 1.3.3. Install both updates together.
 
 = 1.3.2 - December 2026 =
 

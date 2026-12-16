@@ -1,12 +1,11 @@
 <?php
 /**
- * A page BuddyNext keeps out of search engines says so through the SEO plugin too.
+ * BuddyNext keeps exactly two kinds of page out of search engines, in the page's one robots tag.
  *
- * The site indexing setting, a member's "hide my profile from search engines"
- * choice and a restricted surface (private space, restricted post, private
- * community) added noindex only through core's wp_robots filter or a tag of
- * BuddyNext's own. Rank Math prints its own robots tag and never sees either,
- * so those pages carried "noindex, nofollow" and Rank Math's "index, follow".
+ * Community search results (as core's wp_robots_noindex_search does for its own search) and a member's
+ * profile when the member opted out. Without an SEO plugin the rule goes through core's wp_robots; with one,
+ * through that plugin's robots filter only, so core is never handed a second tag. Every other page's indexing
+ * belongs to WordPress (Settings > Reading) and the SEO plugin.
  *
  * @package BuddyNext\Tests\Core
  */
@@ -33,107 +32,137 @@ class NoindexSeoPluginTest extends \WP_UnitTestCase {
 
 	public function set_up(): void {
 		parent::set_up();
+		HeadMeta::reset();
 		global $wp_rewrite;
 		$wp_rewrite->set_permalink_structure( '/%postname%/' );
 		( new PageRouter() )->register_rewrites();
 		flush_rewrite_rules();
-		if ( ! class_exists( '\RankMath\Paper\Paper' ) ) {
-			eval( 'namespace RankMath\Paper; class Paper { public static int $resets = 0; public static function reset(): void { self::$resets++; } }' ); // phpcs:ignore Squiz.PHP.Eval.Discouraged -- test double for an absent plugin.
-		}
 		$this->member = self::factory()->user->create( array( 'user_login' => 'noindex_member' ) );
 	}
 
 	public function tear_down(): void {
 		global $wp_rewrite;
 		$wp_rewrite->set_permalink_structure( '' );
+		HeadMeta::reset();
 		parent::tear_down();
 	}
 
 	/**
-	 * Render the member's profile route.
+	 * Render a route through the hub dispatcher.
 	 *
+	 * @param string $url Address.
 	 * @return void
 	 */
-	private function render_profile(): void {
-		$this->go_to( PageRouter::profile_url( $this->member ) );
+	private function render( string $url ): void {
+		$this->go_to( $url );
 		ob_start();
 		( new PageRouter() )->dispatch_hub_template();
 		ob_end_clean();
 	}
 
 	/**
-	 * Assert both SEO plugins were handed noindex, nofollow.
+	 * Whether each SEO plugin was told noindex, keyed by plugin.
 	 *
-	 * @return void
+	 * @return array<string,bool>
 	 */
-	private function assert_seo_plugins_noindex(): void {
-		$rank_math = (array) apply_filters(
-			'rank_math/frontend/robots',
-			array(
-				'index'  => 'index',
-				'follow' => 'follow',
-			)
+	private function seo_plugins_noindex(): array {
+		$rank_math = (array) apply_filters( 'rank_math/frontend/robots', array( 'index' => 'index', 'follow' => 'follow' ) );
+		$aioseo    = (array) apply_filters( 'aioseo_robots_meta', array( 'noindex' => '' ) );
+		return array(
+			'yoast'     => str_contains( (string) apply_filters( 'wpseo_robots', 'index, follow' ), 'noindex' ),
+			'rank_math' => 'noindex' === $rank_math['index'],
+			'aioseo'    => 'noindex' === $aioseo['noindex'],
+			'seopress'  => str_contains( (string) apply_filters( 'seopress_titles_robots', '<meta name="robots" content="index, follow" />' ), 'noindex' ),
 		);
-		$this->assertSame( 'noindex', $rank_math['index'] );
-		$this->assertSame( 'nofollow', $rank_math['follow'] );
-		$this->assertSame( 'noindex, nofollow', apply_filters( 'wpseo_robots', 'index, follow' ) );
-		$this->assertArrayHasKey( 'noindex', (array) apply_filters( 'wp_robots', array() ) );
 	}
 
 	/**
-	 * Default setting ("only posts"): a profile is noindex, and Rank Math and Yoast say so.
+	 * Whether core's wp_robots says noindex.
 	 *
-	 * @return void
+	 * @return bool
 	 */
-	public function test_the_site_indexing_setting_reaches_the_seo_plugins(): void {
-		update_option( 'buddynext_google_indexing', 'public_posts' );
-		$resets = \RankMath\Paper\Paper::$resets;
-
-		$this->render_profile();
-
-		$this->assert_seo_plugins_noindex();
-		$this->assertGreaterThan( $resets, \RankMath\Paper\Paper::$resets, 'Rank Math built its robots at `wp`; it must rebuild.' );
+	private function core_noindex(): bool {
+		return ! empty( ( (array) apply_filters( 'wp_robots', array() ) )['noindex'] );
 	}
 
 	/**
-	 * A member who hid their profile from search engines is noindex under the SEO plugins too.
+	 * The two noindex pages, with and without an SEO plugin.
 	 *
-	 * @return void
+	 * @return array<string,array{0:string,1:bool}>
 	 */
-	public function test_a_members_opt_out_reaches_the_seo_plugins(): void {
-		update_option( 'buddynext_google_indexing', 'all' );
-		update_user_meta( $this->member, 'bn_privacy_search_indexable', '0' );
-
-		$this->render_profile();
-
-		$this->assert_seo_plugins_noindex();
+	public static function noindex_pages(): array {
+		return array(
+			'search, no SEO plugin'         => array( 'search', false ),
+			'search, SEO plugin'            => array( 'search', true ),
+			'opted-out profile, no plugin'  => array( 'opted_out', false ),
+			'opted-out profile, SEO plugin' => array( 'opted_out', true ),
+		);
 	}
 
 	/**
-	 * An indexable profile leaves the SEO plugins' robots alone.
+	 * @dataProvider noindex_pages
 	 *
+	 * @param string $page       Which page.
+	 * @param bool   $seo_plugin Whether an SEO plugin prints the head.
 	 * @return void
 	 */
-	public function test_an_indexable_profile_keeps_the_seo_plugins_values(): void {
-		update_option( 'buddynext_google_indexing', 'all' );
+	public function test_search_and_an_opted_out_profile_are_noindex_in_one_tag( string $page, bool $seo_plugin ): void {
+		if ( $seo_plugin ) {
+			add_filter( 'buddynext_seo_plugin_active', '__return_true' );
+		}
+		if ( 'search' === $page ) {
+			$this->render( add_query_arg( 'q', 'hello', PageRouter::activity_url() . 'search/' ) );
+		} else {
+			update_user_meta( $this->member, 'bn_privacy_search_indexable', '0' );
+			$this->render( PageRouter::profile_url( $this->member ) );
+		}
 
-		$this->render_profile();
-
-		$rank_math = (array) apply_filters( 'rank_math/frontend/robots', array( 'index' => 'index' ) );
-		$this->assertSame( 'index', $rank_math['index'] );
-		$this->assertSame( 'index, follow', apply_filters( 'wpseo_robots', 'index, follow' ) );
+		$expected = array_fill_keys( array( 'yoast', 'rank_math', 'aioseo', 'seopress' ), $seo_plugin );
+		$this->assertSame( $expected, $this->seo_plugins_noindex() );
+		$this->assertSame( ! $seo_plugin, $this->core_noindex(), 'Core carries the rule only when no SEO plugin prints the head.' );
 	}
 
 	/**
-	 * A restricted surface (descriptor noindex) prints one robots tag, and the SEO plugins say noindex too.
+	 * Core's own rule, not a copy: noindex, and follow on a public site.
 	 *
 	 * @return void
 	 */
-	public function test_a_restricted_surface_has_one_robots_tag_and_tells_the_seo_plugins(): void {
+	public function test_the_rule_is_cores_own(): void {
+		HeadMeta::force_noindex();
+		$robots = (array) apply_filters( 'wp_robots', array() );
+		$this->assertSame( wp_robots_no_robots( array() ), array_intersect_key( $robots, array_flip( array( 'noindex', 'nofollow', 'follow' ) ) ) );
+	}
+
+	/**
+	 * Profiles, spaces, directories and the feed are indexable unless WordPress or the SEO plugin says
+	 * otherwise: no site-wide setting adds noindex any more.
+	 *
+	 * @return void
+	 */
+	public function test_community_pages_get_no_robots_rule(): void {
+		update_option( 'buddynext_google_indexing', 'none' ); // A value left behind by an earlier version.
+		$space = (int) ( new \BuddyNext\Spaces\SpaceService() )->create( $this->member, array( 'name' => 'Indexable', 'slug' => 'indexable-space', 'type' => 'open' ) );
+
+		foreach ( array( PageRouter::profile_url( $this->member ), PageRouter::space_url( $space ), home_url( '/members/' ), home_url( '/spaces/' ), PageRouter::activity_url() . 'explore/' ) as $url ) {
+			HeadMeta::reset();
+			$this->render( $url );
+			$this->assertFalse( $this->core_noindex(), "Core was told noindex: $url" );
+			$this->assertSame( array_fill_keys( array( 'yoast', 'rank_math', 'aioseo', 'seopress' ), false ), $this->seo_plugins_noindex(), $url );
+		}
+		delete_option( 'buddynext_google_indexing' );
+	}
+
+	/**
+	 * A surface descriptor never adds a robots rule, even one that still carries the old `noindex` key: a
+	 * page a guest cannot open is already a login redirect or a 404.
+	 *
+	 * @return void
+	 */
+	public function test_a_surface_descriptor_adds_no_robots_rule(): void {
 		HeadMeta::emit(
 			array(
-				'url'     => 'https://example.test/spaces/secret/',
-				'title'   => 'Secret',
+				'url'     => 'https://example.test/spaces/private/',
+				'title'   => 'Private',
 				'noindex' => true,
 			)
 		);
@@ -141,39 +170,64 @@ class NoindexSeoPluginTest extends \WP_UnitTestCase {
 		do_action( 'wp_head' );
 		$head = (string) ob_get_clean();
 
-		$this->assertSame( 1, preg_match_all( '/<meta name=[\'"]robots[\'"]/', $head ), $head );
-		$this->assertMatchesRegularExpression( '/<meta name=[\'"]robots[\'"] content=[\'"][^\'"]*noindex, nofollow/', $head );
-		$this->assert_seo_plugins_noindex();
+		$this->assertStringNotContainsString( 'noindex', $head, $head );
+		$this->assertFalse( $this->core_noindex() );
 	}
 
 	/**
-	 * Under Rank Math, core prints no robots tag of its own: Rank Math clears every wp_robots filter when
-	 * it sets up its head and prints one tag from rank_math/frontend/robots, so a wp_robots filter added
-	 * after that clear made core print a second tag. A separate process, so the stand-in Head class does
-	 * not leak into the tests that run with no SEO plugin.
+	 * Regular WordPress pages never get a BuddyNext robots rule, with the private community on or off,
+	 * including a regular page set as the front page.
 	 *
-	 * @runInSeparateProcess
-	 * @preserveGlobalState disabled
+	 * @dataProvider private_community
+	 *
+	 * @param bool $private Whether the community is private.
 	 * @return void
 	 */
-	public function test_under_rank_math_core_prints_no_second_robots_tag(): void {
-		eval( 'namespace RankMath\\Frontend; class Head { public function head(): void {} }' ); // phpcs:ignore Squiz.PHP.Eval.Discouraged -- test double for an absent plugin.
-		remove_all_filters( 'wp_robots' ); // What Rank Math's head setup does.
-		$core = static function (): string {
-			ob_start();
-			wp_robots();
-			return (string) ob_get_clean();
-		};
+	public function test_regular_wordpress_pages_never_get_noindex( bool $private ): void {
+		update_option( \BuddyNext\Core\PrivateCommunity::OPTION, $private );
+		$page = self::factory()->post->create(
+			array(
+				'post_type'  => 'page',
+				'post_title' => 'About us',
+			)
+		);
+		$post = self::factory()->post->create( array( 'post_title' => 'A blog post' ) );
 
-		HeadMeta::force_noindex();
+		foreach ( array( get_permalink( $page ), get_permalink( $post ) ) as $url ) {
+			$this->go_to( $url );
+			( new PageRouter() )->dispatch_hub_template();
+			$this->assertFalse( $this->core_noindex(), $url );
+		}
 
-		// Rank Math installed but its head not hooked on this request: core keeps the noindex.
-		$this->assertStringContainsString( 'noindex', $core(), 'The noindex was lost when Rank Math was not printing.' );
+		update_option( 'show_on_front', 'page' );
+		update_option( 'page_on_front', $page );
+		$this->go_to( home_url( '/' ) );
+		( new PageRouter() )->dispatch_hub_template();
+		$this->assertFalse( $this->core_noindex(), 'a regular front page' );
+	}
 
-		// Its head hooked: core prints nothing beside it, and Rank Math says noindex.
-		add_action( 'wp_head', array( new \RankMath\Frontend\Head(), 'head' ), 1 );
-		$this->assertSame( '', $core(), 'Core printed a robots tag beside Rank Math\'s.' );
-		$rank_math = (array) apply_filters( 'rank_math/frontend/robots', array( 'index' => 'index' ) );
-		$this->assertSame( 'noindex', $rank_math['index'] );
+	/**
+	 * @return array<string,array{0:bool}>
+	 */
+	public static function private_community(): array {
+		return array(
+			'private off' => array( false ),
+			'private on'  => array( true ),
+		);
+	}
+
+	/**
+	 * A signed-in member a section is closed to gets the "not available" page with no robots rule: a guest
+	 * is sent to log in first, so no crawler ever reaches it.
+	 *
+	 * @return void
+	 */
+	public function test_a_section_closed_to_the_member_adds_no_robots_rule(): void {
+		update_option( 'buddynext_nav_overrides', array( 'spaces' => array( 'visibility' => 'admins' ) ) );
+		wp_set_current_user( $this->member );
+
+		$this->render( home_url( '/spaces/' ) );
+
+		$this->assertFalse( $this->core_noindex() );
 	}
 }

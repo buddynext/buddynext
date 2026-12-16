@@ -176,9 +176,10 @@ template_redirect -> PageRouter::dispatch_hub_template()
      public-explore gate, DM availability, login-required redirects)
   3. resolve the inner template + build the template context
   4. prime a virtual WP_Post so theme template tags + body_class()
-     resolve; status_header( 200 ); set the document <title>
-  5. apply the indexing policy + per-profile noindex through
-     HeadMeta::force_noindex() (core wp_robots, Yoast, Rank Math)
+     resolve; status_header( 200 ); work out the hub's document title
+  5. a member's search-engine opt-out through HeadMeta::force_noindex(),
+     then SurfaceMeta::register() hands the page's one descriptor (title
+     included) to HeadMeta, which writes the head or feeds the SEO plugin
   6. enqueue_hub_assets( $hub ) BEFORE wp_head fires
   7. inject body classes (bn-page, bn-hub-{slug}, no-sidebar) and the
      data-bn-density attribute via language_attributes

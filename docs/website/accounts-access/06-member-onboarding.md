@@ -67,7 +67,9 @@ The final step is an optional upgrade offer: the Pro plan, its benefits, and its
 
 ### Skipping
 
-You are never forced through the wizard. A **Skip for now** option is available on every step. Skipping closes the wizard and marks onboarding as done, so it will not reappear on your next visit.
+You are never forced through the wizard. Every step has a way past it: **Skip for now** on the profile, interests, spaces, people and notifications steps, and **Maybe later - continue free** on the membership step. Skipping a step moves to the next one without saving it; skipping the notifications step keeps the channels you already had. Skipping the last step finishes onboarding with what you already chose, so the wizard does not reappear.
+
+Some pages let you in before you finish (a plugin can opt a page out of the wizard). There a small **Finish setting up your profile** card shows at the bottom of the screen instead: **Continue** opens the wizard and brings you back to that page at the end, **Not now** hides the card for a day.
 
 ### Finishing
 

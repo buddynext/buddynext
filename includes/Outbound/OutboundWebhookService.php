@@ -882,7 +882,7 @@ class OutboundWebhookService {
 		\BuddyNext\Notifications\EmailSender::in_recipient_locale(
 			$to,
 			static function () use ( $to, $url ): void {
-				$site    = wp_specialchars_decode( (string) get_bloginfo( 'name' ), ENT_QUOTES );
+				$site    = wp_specialchars_decode( (string) get_bloginfo( 'name' ), ENT_QUOTES ); // decode-ok: the Site Title as text; escaped at its sink (esc_html/esc_attr in HTML, plain in subjects and headers).
 				$subject = sprintf(
 					/* translators: %s: site name. */
 					__( '[%s] A webhook was disabled after repeated failures', 'buddynext' ),

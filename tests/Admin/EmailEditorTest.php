@@ -123,7 +123,8 @@ class EmailEditorTest extends \WP_UnitTestCase {
 			$total += count( $templates );
 		}
 		// 37: the two reaction templates went when reactions became bell-only.
-		$this->assertSame( 37, $total );
+		// 38: the sub-space moved to the top level notice (1.3.3).
+		$this->assertSame( 38, $total );
 	}
 
 	/**

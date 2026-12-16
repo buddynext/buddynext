@@ -279,7 +279,19 @@ if ( $bn_viewer_id > 0 && ! $bn_is_archived && buddynext_service( 'space_members
 		<div class="bn-sh-guest-cta__icon" aria-hidden="true"><?php buddynext_icon( 'lock' ); ?></div>
 		<div class="bn-sh-guest-cta__copy">
 			<p class="bn-sh-guest-cta__title"><?php esc_html_e( 'Posting is restricted', 'buddynext' ); ?></p>
-			<p class="bn-sh-guest-cta__lede"><?php esc_html_e( 'Only the space owner and moderators can post here. You can still react and reply.', 'buddynext' ); ?></p>
+			<?php
+			// Name who may post from the space's own Who can post setting; any other
+			// reason (an add-on's buddynext_space_can_post rule) gets no false names.
+			$bn_who_can_post = (string) buddynext_get_space_field( $bn_space_id, 'who_can_post' );
+			if ( 'owner' === $bn_who_can_post ) {
+				$bn_post_rule = __( 'Only the space owner can post here. You can still react and reply.', 'buddynext' );
+			} elseif ( 'mods' === $bn_who_can_post ) {
+				$bn_post_rule = __( 'Only the space owner and moderators can post here. You can still react and reply.', 'buddynext' );
+			} else {
+				$bn_post_rule = __( 'You cannot post here right now. You can still react and reply.', 'buddynext' );
+			}
+			?>
+			<p class="bn-sh-guest-cta__lede"><?php echo esc_html( $bn_post_rule ); ?></p>
 		</div>
 	</div>
 <?php elseif ( $bn_is_guest && ! $bn_is_archived && (bool) apply_filters( 'buddynext_space_feed_show_guest_cta', true, $bn_space_id ) ) : // Archived: the notice explains; nothing to join. ?>

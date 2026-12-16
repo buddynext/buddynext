@@ -192,8 +192,8 @@ Narrower hooks around the admin screens, URL routing, the page head, and renderi
 | `buddynext_create_hub_page` | filter | A hub's backing page is missing and BuddyNext is about to create it. Return `false` to stop. | `bool $create, object $hub` |
 | `buddynext_client_nav_deny_patterns` | filter | The client router builds the URL patterns it must never swap in place (full page loads only). | `string[] $patterns` (regex fragments) |
 | `buddynext_keyboard_shortcuts_enabled` | filter | The single-key shortcuts (`n`, `/`, `g` then `f`) are switched on or off. On by default; `__return_false` turns them off. Since 1.3.0 they do nothing while focus is in a form (a field or any button inside a form), a select, a dialog, or an element marked `data-bn-no-shortcuts`. Ctrl/Cmd+K still opens search there. | `bool $enabled` |
-| `buddynext_meta_description` | filter | The community meta description tag is built. Return `''` to drop the tag. | `string $description` |
-| `buddynext_seo_plugin_active` | filter | BuddyNext decides whether an SEO plugin owns the page head. | `bool $active` |
+| `buddynext_meta_description` | filter | The description of a BuddyNext hub page is built (the community description by default). | `string $description` |
+| `buddynext_seo_plugin_active` | filter | BuddyNext decides whether an SEO plugin prints the page head (true for Yoast SEO, Rank Math, All in One SEO and SEOPress). | `bool $active` |
 | `buddynext_head_meta_image` | filter | The fallback social image is chosen for a surface with no image of its own. | `string $url` |
 | `buddynext_template_html` | filter | A BuddyNext template's rendered HTML. Only runs when a callback is attached. The template has already escaped its output; you own the safety of what you return. | `string $html, string $relative, string $path` |
 | `buddynext_theme_token_map` | filter | The host-theme token map is built. Return `--bn-token => value` pairs to point BuddyNext's tokens at a theme's variables; an empty array means no adoption. | `array $map, string $template` |

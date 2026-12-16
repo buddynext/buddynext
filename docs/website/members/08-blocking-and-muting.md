@@ -43,6 +43,8 @@ Because blocking is a strong, hard-to-miss change, BuddyNext asks you to confirm
 
 Muting is the quiet option. When you mute someone, their content stops appearing for you, but nothing is cut off on their end and they are not told. There is no confirmation step - mute and unmute are a single tap, and the message that confirms it carries an **Undo** button in case you tapped by mistake. Use it when you simply want a quieter feed without making a statement.
 
+When you open the Posts tab of a member you muted, it says "You muted ..." with an **Unmute** button instead of saying they have not posted anything. When you block a member from their profile, the profile is replaced by a **You blocked** page with a link to manage blocked members, so no Follow or Connect button is left to press; opening that profile later shows the same page.
+
 ### Restrict
 
 Restrict is the in-between option, modeled on the "limit this person" pattern from mainstream social apps. It limits how much the other person can interact with you while stopping short of a full block. Like mute, it applies quietly and toggles on and off in one tap.

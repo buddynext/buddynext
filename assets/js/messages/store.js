@@ -55,6 +55,17 @@ function appendText( el, value ) {
 }
 
 /**
+ * An avatar image URL safe to put in an <img src>: http(s) or a data:image (the
+ * default avatar), never any other scheme. '' when it is neither.
+ *
+ * @param {string} url Avatar URL from the server.
+ * @return {string} The URL, or ''.
+ */
+function avatarSrc( url ) {
+	return /^(https?:\/\/|data:image\/)/i.test( String( url || '' ) ) ? String( url ) : '';
+}
+
+/**
  * The thread message-log element (append target), or null.
  *
  * @return {HTMLElement|null} Log element.
@@ -231,9 +242,9 @@ function buildComposeResult( member ) {
 	const avatar = document.createElement( 'span' );
 	avatar.className = 'bn-avatar';
 	avatar.dataset.size = 'sm';
-	if ( member.avatar_url ) {
+	if ( avatarSrc( member.avatar_url ) ) {
 		const img = document.createElement( 'img' );
-		img.src = member.avatar_url;
+		img.src = avatarSrc( member.avatar_url );
 		img.alt = '';
 		img.width = 28;
 		img.height = 28;
@@ -585,6 +596,42 @@ function buildMessageNode( msg, viewer ) {
 
 	const content = document.createElement( 'div' );
 	content.className = 'bn-dm-msg__content';
+
+	// An incoming bubble shows its own author, as templates/parts/dm-message.php
+	// does: the sender's avatar (the engine sends its URL, a data:image for the default one), else their initials,
+	// and in a group thread their name above the bubble.
+	const senderName = String( msg.sender_name || '' );
+	if ( ! isMine ) {
+		const avatar = document.createElement( 'span' );
+		avatar.className = 'bn-avatar bn-dm-avatar bn-dm-tone-' + ( ( ( parseInt( msg.sender_id, 10 ) || 0 ) % 8 ) + 1 );
+		avatar.dataset.size = 'sm';
+		avatar.setAttribute( 'aria-hidden', 'true' );
+		if ( avatarSrc( msg.sender_avatar ) ) {
+			const img = document.createElement( 'img' );
+			img.className = 'avatar';
+			img.src = avatarSrc( msg.sender_avatar );
+			img.alt = '';
+			img.width = 40;
+			img.height = 40;
+			img.loading = 'lazy';
+			avatar.appendChild( img );
+		} else {
+			const parts = senderName.trim().split( /\s+/ );
+			const initials = document.createElement( 'span' );
+			initials.className = 'bn-avatar__initials';
+			initials.textContent = ( ( parts[ 0 ] || '' ).charAt( 0 ) + ( parts[ 1 ] || '' ).charAt( 0 ) ).toUpperCase() || 'U';
+			avatar.appendChild( initials );
+		}
+		wrap.appendChild( avatar );
+
+		const log = logEl();
+		if ( senderName && log && log.hasAttribute( 'data-bn-group' ) ) {
+			const who = document.createElement( 'span' );
+			who.className = 'bn-dm-msg__sender';
+			who.textContent = senderName;
+			content.appendChild( who );
+		}
+	}
 
 	// Media renders BARE (outside the text bubble) — image/video/audio/file get
 	// their own presentation, never the blue chat-bubble wrap. Matches

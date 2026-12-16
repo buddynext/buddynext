@@ -197,14 +197,9 @@ class HeadMetaTest extends WP_UnitTestCase {
 	/**
 	 * With an SEO plugin active, it prints the only set of description, Open Graph
 	 * and Twitter tags. BuddyNext removes none of its output and prints none of its
-	 * own; an item's values reach it through its filters, and Rank Math is reset so
-	 * it rebuilds its canonical with them (it caches at `wp`, before routing).
+	 * own; an item's values reach it through its filters, read when it prints.
 	 */
 	public function test_seo_plugin_prints_the_social_tags_with_the_items_values(): void {
-		if ( ! class_exists( '\\RankMath\\Paper\\Paper' ) ) {
-			eval( 'namespace RankMath\\Paper; class Paper { public static int $resets = 0; public static function reset(): void { self::$resets++; } }' ); // phpcs:ignore Squiz.PHP.Eval.Discouraged -- test double for an absent plugin.
-		}
-		$resets = \RankMath\Paper\Paper::$resets;
 		add_action( 'rank_math/opengraph/facebook', '__return_true' );
 		add_filter( 'buddynext_seo_plugin_active', '__return_true' );
 
@@ -238,7 +233,10 @@ class HeadMetaTest extends WP_UnitTestCase {
 		$this->assertSame( 'profile', apply_filters( 'wpseo_opengraph_type', 'article' ) );
 		$this->assertSame( $images, $returned, 'Yoast reuses the container the filter returns.' );
 		$this->assertSame( array( 'https://example.test/alice.jpg' ), $images->urls );
-		$this->assertSame( $resets + 1, \RankMath\Paper\Paper::$resets, 'Rank Math keeps the canonical it cached at `wp`.' );
+		$og = (array) apply_filters( 'aioseo_facebook_tags', array( 'og:image' => 'hub.jpg', 'og:image:width' => '1200' ) );
+		$this->assertSame( 'https://example.test/alice.jpg', $og['og:image'] );
+		$this->assertArrayNotHasKey( 'og:image:width', $og, "The hub image's size does not describe the item's." );
+		$this->assertSame( '<meta property="og:image" content="https://example.test/alice.jpg" />', apply_filters( 'seopress_social_og_thumb', 'hub' ) );
 
 		// Rank Math: an extensionless image (a Gravatar) must arrive through its image filter, unvalidated.
 		$rank_math = new class() {
@@ -296,9 +294,10 @@ class HeadMetaTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * noindex is emitted for restricted surfaces.
+	 * A descriptor adds no robots rule, even with the old `noindex` key: indexing belongs to WordPress
+	 * and the SEO plugin, and a page a guest cannot open is a login redirect or a 404.
 	 */
-	public function test_noindex_is_emitted_when_requested(): void {
+	public function test_a_descriptor_adds_no_robots_rule(): void {
 		$out = $this->render(
 			array(
 				'url'     => 'https://example.test/spaces/secret/',
@@ -307,9 +306,7 @@ class HeadMetaTest extends WP_UnitTestCase {
 			)
 		);
 
-		// One robots tag: core's wp_robots, which HeadMeta::force_noindex() feeds.
-		$this->assertSame( 1, preg_match_all( '/<meta name=[\'"]robots[\'"]/', $out ) );
-		$this->assertMatchesRegularExpression( '/<meta name=[\'"]robots[\'"] content=[\'"][^\'"]*noindex, nofollow/', $out );
+		$this->assertStringNotContainsString( 'noindex', $out );
 	}
 
 	/**

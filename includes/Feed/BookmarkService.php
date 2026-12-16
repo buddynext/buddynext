@@ -328,8 +328,9 @@ class BookmarkService {
 		}
 
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		// Capped. This is the native app's "all my saved ids" shape, so it is self-scoped and
-		// not on any render path (render uses bookmarked_among() / paged_bookmarks()) — but an
+		// Capped. This is the native app's "all my saved ids" shape, and the saved-posts list
+		// counts its visible total from it through filter_visible(), which loads the rows in
+		// batches (render itself pages with paged_bookmarks()) — but an
 		// unbounded SELECT is still an unbounded SELECT, and a member who has been saving posts
 		// for five years is the one who gets to find out.
 		//

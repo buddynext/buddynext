@@ -2309,7 +2309,56 @@ class PostService {
 			);
 		}
 
+		// Gate 6 - a photo post whose every file the viewer may no longer open. 404, as for a
+		// post the viewer cannot see: an empty card would still say the post exists.
+		if ( $this->media_withdrawn_from( $post, $viewer_id ) ) {
+			return new WP_Error(
+				'post_not_found',
+				__( 'Post not found.', 'buddynext' ),
+				array( 'status' => 404 )
+			);
+		}
+
 		return null;
+	}
+
+	/**
+	 * Whether a post has nothing left to show this viewer because its media is hidden from them.
+	 *
+	 * True when the post carries media, the viewer may open none of it (its owner narrowed the
+	 * files in WPMediaVerse after posting, to Only me for example), and the author wrote nothing
+	 * beside it: no text, link or poll. The card would be an empty body, so every read gate
+	 * withdraws it for this viewer. A gallery with one file still visible keeps its card, and the
+	 * card comes back by itself once the files are visible again. The author always keeps it.
+	 * Answers false without WPMediaVerse, as every media surface degrades open.
+	 *
+	 * @since 1.3.3
+	 *
+	 * @param array<string,mixed> $post   Post row or hydrated post.
+	 * @param int                 $viewer Viewer (0 = guest).
+	 * @return bool
+	 */
+	public function media_withdrawn_from( array $post, int $viewer ): bool {
+		$media = $post['media_ids'] ?? array();
+		$media = array_filter( array_map( 'intval', is_array( $media ) ? $media : (array) json_decode( (string) $media, true ) ) );
+		if ( array() === $media || ( $viewer > 0 && (int) ( $post['user_id'] ?? 0 ) === $viewer )
+			|| '' !== trim( wp_strip_all_tags( (string) ( $post['content'] ?? '' ) ) )
+			|| '' !== (string) ( $post['link_url'] ?? '' )
+			|| 'poll' === (string) ( $post['type'] ?? '' ) ) {
+			return false;
+		}
+
+		$privacy = \BuddyNext\Media\MediaClient::privacy();
+		if ( ! is_object( $privacy ) || ! method_exists( $privacy, 'can_view' ) ) {
+			return false;
+		}
+		foreach ( $media as $media_id ) {
+			if ( $privacy->can_view( $media_id, $viewer ) ) {
+				return false;
+			}
+		}
+
+		return true;
 	}
 
 	/**
@@ -2440,9 +2489,13 @@ class PostService {
 
 		// Gate 1 — authors hidden from this viewer, resolved for the whole batch in
 		// one lookup (blocks either way, hide-posts suspensions, shadow bans).
-		$rows = array();
-		foreach ( $post_ids as $post_id ) {
-			$rows[ $post_id ] = $this->get( $post_id );
+		// The rows in one IN() per 500 ids, not one query per id: callers pass whole
+		// lists (a member's saved posts, search hits), so per-row reads scaled with them.
+		$rows = array_fill_keys( $post_ids, null );
+		foreach ( array_chunk( $post_ids, 500 ) as $chunk ) {
+			foreach ( $this->get_many( $chunk ) as $row ) {
+				$rows[ (int) $row['id'] ] = $row;
+			}
 		}
 		$hidden = array_flip(
 			buddynext_service( 'privacy' )->hidden_member_ids(
@@ -2450,6 +2503,8 @@ class PostService {
 				array_map( static fn( $p ): int => (int) ( $p['user_id'] ?? 0 ), array_filter( $rows ) )
 			)
 		);
+		// Gate 6 reads each post's media privacy: load the batch's media in one go.
+		buddynext_service( 'feed' )->prime_media( array_filter( $rows ) );
 
 		$visible       = array();
 		$space_visible = array();
@@ -2509,6 +2564,11 @@ class PostService {
 
 			// Gate 4 — private posts (author-only).
 			if ( 'private' === ( $post['privacy'] ?? '' ) && ! $is_author ) {
+				continue;
+			}
+
+			// Gate 6 — every file of the post hidden from the viewer (mirrors visibility_error()).
+			if ( $this->media_withdrawn_from( $post, $viewer ) ) {
 				continue;
 			}
 
@@ -6455,14 +6515,14 @@ class PostService {
 				// textContent is a native PHP DOMNode property, not a plugin-owned variable.
 				$title = $node ? $node->textContent : ''; // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase
 			}
-			$meta['title'] = html_entity_decode( trim( $title ), ENT_QUOTES, 'UTF-8' );
+			$meta['title'] = html_entity_decode( trim( $title ), ENT_QUOTES, 'UTF-8' ); // decode-ok: link preview text from the page; stored as text, printed with esc_html()/esc_attr().
 		}
 
 		$description = self::xpath_first( $xpath, '//meta[@property="og:description"]/@content' );
 		if ( '' === $description ) {
 			$description = self::xpath_first( $xpath, '//meta[@name="description"]/@content' );
 		}
-		$meta['description'] = html_entity_decode( trim( $description ), ENT_QUOTES, 'UTF-8' );
+		$meta['description'] = html_entity_decode( trim( $description ), ENT_QUOTES, 'UTF-8' ); // decode-ok: link preview text from the page; stored as text, printed with esc_html()/esc_attr().
 
 		if ( '' === $meta['thumbnail'] ) {
 			$image             = self::xpath_first( $xpath, '//meta[@property="og:image"]/@content' );
@@ -6515,7 +6575,7 @@ class PostService {
 		}
 
 		if ( ! empty( $data->title ) ) {
-			$out['title'] = html_entity_decode( trim( (string) $data->title ), ENT_QUOTES, 'UTF-8' );
+			$out['title'] = html_entity_decode( trim( (string) $data->title ), ENT_QUOTES, 'UTF-8' ); // decode-ok: link preview text from the page; stored as text, printed with esc_html()/esc_attr().
 		}
 		if ( ! empty( $data->thumbnail_url ) ) {
 			$out['thumbnail'] = esc_url_raw( (string) $data->thumbnail_url );

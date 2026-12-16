@@ -770,7 +770,7 @@ class FeedService {
 			// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared
 		}
 
-		$result = $this->paginate( (array) $rows, $per_page );
+		$result = $this->paginate( (array) $rows, $per_page, $user_id );
 
 		// Prepend the active site-wide announcement on the first page only.
 		if ( null === $cursor ) {
@@ -1989,7 +1989,7 @@ class FeedService {
 		$rows = $wpdb->get_results( $sql, ARRAY_A );
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared
 
-		$result = $this->paginate( (array) $rows, $per_page );
+		$result = $this->paginate( (array) $rows, $per_page, $viewer_id );
 
 		/**
 		 * Fire an impression event for each post shown in the profile feed.
@@ -2121,6 +2121,7 @@ class FeedService {
 				|| empty( $row['is_pinned'] )
 				|| ! empty( $row['space_id'] )
 				|| ! empty( $row['is_deleted'] )
+				|| $this->post_service->media_withdrawn_from( $row, $viewer_id )
 			) {
 				continue;
 			}
@@ -2290,7 +2291,7 @@ class FeedService {
 		$rows = (array) $wpdb->get_results( $sql, ARRAY_A );
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared
 
-		$result = $this->paginate( $rows, $per_page );
+		$result = $this->paginate( $rows, $per_page, $viewer_id );
 
 		/**
 		 * Fire an impression event for each post shown in the space feed.
@@ -2530,7 +2531,7 @@ class FeedService {
 		$rows = $wpdb->get_results( $sql, ARRAY_A );
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared
 
-		$result = $this->paginate( (array) $rows, $per_page );
+		$result = $this->paginate( (array) $rows, $per_page, $viewer_id );
 
 		/**
 		 * Fire an impression event for each post shown in the explore feed.
@@ -2767,13 +2768,16 @@ class FeedService {
 	 * Slice the result set and build a paginated response.
 	 *
 	 * Fetches $per_page + 1 rows to detect whether a next page exists, then
-	 * trims to $per_page and encodes the cursor from the last item.
+	 * trims to $per_page and encodes the cursor from the last item. A photo post whose every
+	 * file the viewer may no longer open is left out (PostService::media_withdrawn_from()); the
+	 * cursor still comes from the last row read, so the next page starts in the right place.
 	 *
 	 * @param array $rows     Raw rows from wpdb (ARRAY_A).
 	 * @param int   $per_page Page size.
+	 * @param int   $viewer   Viewer the page is built for (0 = guest).
 	 * @return array{items: array[], next_cursor: string|null}
 	 */
-	private function paginate( array $rows, int $per_page ): array {
+	private function paginate( array $rows, int $per_page, int $viewer ): array {
 		$has_more = count( $rows ) > $per_page;
 
 		if ( $has_more ) {
@@ -2787,6 +2791,8 @@ class FeedService {
 			fn( $row ) => $this->post_service->hydrate( $row ),
 			$rows
 		);
+		$this->prime_media( $items );
+		$items = array_values( array_filter( $items, fn( array $item ): bool => ! $this->post_service->media_withdrawn_from( $item, $viewer ) ) );
 
 		$next_cursor = null;
 		if ( $has_more && ! empty( $rows ) ) {
@@ -2844,7 +2850,8 @@ class FeedService {
 		);
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber
 
-		return is_array( $row ) ? $this->post_service->hydrate( $row ) : null;
+		$post = is_array( $row ) ? $this->post_service->hydrate( $row ) : null;
+		return null !== $post && ! $this->post_service->media_withdrawn_from( $post, $viewer_id ) ? $post : null;
 	}
 
 	/**

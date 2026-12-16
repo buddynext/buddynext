@@ -650,29 +650,17 @@ class CronService {
 	}
 
 	/**
-	 * Fetch an email template row from bn_email_templates by type.
+	 * The template a digest sends from: the stored copy or the default.
 	 *
-	 * Returns null when no row exists.
+	 * Returns null for a type with neither.
 	 *
 	 * @param string $type Email template type key.
 	 * @return object|null DB row with subject, body_html, enabled fields.
 	 */
 	private function get_email_template( string $type ): ?object {
-		global $wpdb;
-
-		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		$row = $wpdb->get_row(
-			$wpdb->prepare(
-				"SELECT subject, body_html, enabled
-				   FROM {$wpdb->prefix}bn_email_templates
-				  WHERE type = %s",
-				$type
-			)
-		);
-		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-
-		return ( null !== $row ) ? $row : null;
+		return \BuddyNext\Notifications\EmailDefaults::template( $type );
 	}
+
 
 	/**
 	 * Build an HTML list of notification summaries for digest email bodies.
@@ -775,7 +763,7 @@ class CronService {
 		);
 
 		$tokens = array(
-			'{{site_name}}'         => wp_specialchars_decode( buddynext_site_name(), ENT_QUOTES ),
+			'{{site_name}}'         => wp_specialchars_decode( buddynext_site_name(), ENT_QUOTES ), // decode-ok: the site name as text; escaped at its sink (esc_html/esc_attr in HTML, plain in subjects and headers).
 			'{{site_url}}'          => esc_url( home_url( '/' ) ),
 			'{{user_name}}'         => $user->display_name,
 			'{{notification_list}}' => $notif_list,

@@ -7,9 +7,11 @@
  * adding a case below — never a second head emitter.
  *
  * Privacy is an input, not an afterthought. A secret or private space, and any
- * surface while the community is private, is marked noindex and describes
- * itself generically: a scraper must never be handed a description or image
- * that the same visitor could not load the page to see.
+ * surface while the community is private, describes itself generically: a
+ * scraper must never be handed a description or image that the same visitor
+ * could not load the page to see. Indexing is left to WordPress and the SEO
+ * plugin: a page a guest cannot open answers with a login redirect or a 404,
+ * which already keeps it out of search engines.
  *
  * @package BuddyNext\Core
  * @since   1.1.3
@@ -31,13 +33,15 @@ final class SurfaceMeta {
 	 *
 	 * Called from PageRouter::dispatch_hub_template() once the hub and its
 	 * context are resolved and every access gate has passed, but before
-	 * wp_head() runs.
+	 * wp_head() runs. Every hub is described: one it has no richer card for
+	 * gets the community description under its own title and address.
 	 *
-	 * @param string              $hub     Active hub key.
-	 * @param array<string,mixed> $context Hub context from build_hub_context().
+	 * @param string              $hub            Active hub key.
+	 * @param array<string,mixed> $context        Hub context from build_hub_context().
+	 * @param string              $document_title The hub's browser tab title ("Notifications (3)").
 	 * @return void
 	 */
-	public static function register( string $hub, array $context ): void {
+	public static function register( string $hub, array $context, string $document_title = '' ): void {
 		// The single-post permalink has its own richer descriptor (article type,
 		// author, timestamps) emitted by Feed\SinglePostMeta.
 		if ( 'post' === $hub ) {
@@ -46,16 +50,20 @@ final class SurfaceMeta {
 
 		$descriptor = self::describe( $hub, $context );
 		if ( empty( $descriptor ) ) {
-			return;
+			$descriptor = self::describe_directory( '' !== $document_title ? $document_title : self::community_name(), PageRouter::current_url() );
 		}
 
-		// A private community is login-only: never feed indexes or scrapers a
-		// description or image from behind that gate.
+		// A private community is login-only: never feed scrapers a description
+		// or image from behind that gate.
 		if ( PrivateCommunity::is_enabled() ) {
-			$descriptor['noindex']     = true;
 			$descriptor['description'] = '';
 			// Drop any content imagery; HeadMeta supplies the site fallback.
 			$descriptor['image'] = '';
+		}
+
+		$descriptor += array( 'hub' => $hub );
+		if ( '' !== $document_title ) {
+			$descriptor += array( 'document_title' => $document_title );
 		}
 
 		HeadMeta::emit( $descriptor );
@@ -91,14 +99,13 @@ final class SurfaceMeta {
 			case 'feed':
 				return self::describe_feed();
 
-			// Personal, login-only surfaces: describable only as noindex stubs so
-			// a stray share or crawl cannot surface someone's inbox.
+			// Personal, login-only surfaces: describable only as generic stubs so
+			// a stray share cannot surface someone's inbox.
 			case 'messages':
 			case 'notifications':
 				return array(
-					'url'     => home_url( add_query_arg( array() ) ),
-					'title'   => self::community_name(),
-					'noindex' => true,
+					'url'   => home_url( add_query_arg( array() ) ),
+					'title' => self::community_name(),
 				);
 		}
 
@@ -121,19 +128,22 @@ final class SurfaceMeta {
 
 		if ( 'hashtag' === $action && '' !== $hashtag ) {
 			// A hashtag page is its own item, not the activity hub page it is served from.
-			return array( 'item' => true ) + self::describe_directory(
-				/* translators: %s: hashtag without the leading hash. */
-				sprintf( __( '#%s', 'buddynext' ), $hashtag ),
-				PageRouter::hashtag_feed_url( $hashtag )
-			);
+			/* translators: %s: hashtag without the leading hash. */
+			$label = sprintf( __( '#%s', 'buddynext' ), $hashtag );
+			return array(
+				'item'           => true,
+				'document_title' => $label,
+			) + self::describe_directory( $label, PageRouter::hashtag_feed_url( $hashtag ) );
 		}
 
 		if ( 'search' === $action ) {
-			// A search results page is per-visitor and not a shareable entity.
+			// A search results page is not a shareable entity: one canonical for every query,
+			// and kept out of search engines, as WordPress core does for its own search results
+			// (wp_robots_noindex_search): each query is a thin page and a crawl trap.
+			HeadMeta::force_noindex();
 			return array(
-				'url'     => PageRouter::activity_url() . 'search/',
-				'title'   => __( 'Search', 'buddynext' ),
-				'noindex' => true,
+				'url'   => PageRouter::activity_url() . 'search/',
+				'title' => __( 'Search', 'buddynext' ),
 			);
 		}
 
@@ -191,15 +201,14 @@ final class SurfaceMeta {
 		if ( \BuddyNext\Spaces\SpaceService::TYPE_SECRET === $type
 			&& ! \BuddyNext\Spaces\SpaceVisibility::can_view_space( $space, get_current_user_id() ) ) {
 			return array(
-				'url'     => PageRouter::space_url( $space_id ),
-				'title'   => self::community_name(),
-				'noindex' => true,
+				'url'   => PageRouter::space_url( $space_id ),
+				'title' => self::community_name(),
 			);
 		}
 
 		// Private and secret spaces exist, and their NAME is already on the
-		// membership screens, but their description, imagery and index presence
-		// are not public property.
+		// membership screens, but their description and imagery are not public
+		// property. A guest sees only the join page, so it needs no robots rule.
 		$is_restricted = in_array( $type, array( 'private', 'secret' ), true );
 
 		if ( $is_restricted ) {
@@ -222,10 +231,10 @@ final class SurfaceMeta {
 			'url'         => PageRouter::space_url( $space_id ),
 			'title'       => $name,
 			'item'        => true,
+			'public'      => ! $is_restricted,
 			'type'        => 'website',
 			'description' => $description,
 			'image'       => $image,
-			'noindex'     => $is_restricted,
 		);
 	}
 
@@ -250,10 +259,17 @@ final class SurfaceMeta {
 
 		$name = (string) $user->display_name;
 
+		// A profile a logged-out visitor cannot see, or whose owner opted out of
+		// search engines, is kept out of the index (PrivacyService::profile_is_indexable()).
+		if ( ! buddynext_service( 'privacy' )->profile_is_indexable( $user_id ) ) {
+			HeadMeta::force_noindex();
+		}
+
 		return array(
 			'url'         => PageRouter::profile_url( $user_id ),
 			'title'       => $name,
 			'item'        => true,
+			'public'      => true,
 			'type'        => 'profile',
 			/* translators: 1: member display name, 2: community name. */
 			'description' => sprintf( __( '%1$s on %2$s.', 'buddynext' ), $name, self::community_name() ),
@@ -290,7 +306,12 @@ final class SurfaceMeta {
 			// in search results. og:site_name already carries the community name
 			// for the social card, so the bare label is correct on both surfaces.
 			'title'       => $label,
-			'description' => (string) get_option( 'buddynext_description', '' ),
+			/**
+			 * Filter the description of BuddyNext hub pages (the community description by default).
+			 *
+			 * @param string $description Community description (Settings > General).
+			 */
+			'description' => (string) apply_filters( 'buddynext_meta_description', (string) get_option( 'buddynext_description', '' ) ),
 			'type'        => 'website',
 		);
 	}

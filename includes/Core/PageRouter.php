@@ -1150,10 +1150,21 @@ class PageRouter {
 		// A member hidden from this viewer (a block either way, a hide-posts
 		// suspension or a shadow ban) is not found, the same answer as no member at
 		// all. The member themself and site staff still open it.
+		// The viewer's own block is the exception: they already know this member,
+		// so they get a page saying they blocked them and where to undo it
+		// (still a 404 for crawlers), not an unexplained not-found.
+		$bn_blocked_member = false;
 		if ( 'people' === $hub && ! empty( $context['user_id'] )
 			&& buddynext_service( 'privacy' )->is_hidden_from( (int) $context['user_id'], get_current_user_id() ) ) {
-			$this->send_404();
-			return;
+			if ( ! buddynext_service( 'blocks' )->has_blocked( get_current_user_id(), (int) $context['user_id'] ) ) {
+				$this->send_404();
+				return;
+			}
+			$bn_blocked_member = true;
+			status_header( 404 );
+			nocache_headers();
+			HeadMeta::emit_not_found();
+			$template = 'parts/blocked-member.php';
 		}
 
 		// ── Unknown tab gate ──────────────────────────────────────────────
@@ -1192,7 +1203,6 @@ class PageRouter {
 		) {
 			$bn_not_available = true;
 			nocache_headers();
-			HeadMeta::force_noindex( true );
 			$template = 'parts/not-available.php';
 		}
 
@@ -1314,10 +1324,10 @@ class PageRouter {
 		$wp_query->post_count        = 1;
 		$wp_query->found_posts       = 1;
 
-		// A page past the end of its list keeps the 404 set above.
-		status_header( $bn_past_last_page ? 404 : ( $bn_not_available ? 403 : 200 ) );
+		// A page past the end of its list, and a member the viewer blocked, keep the 404 set above.
+		status_header( $bn_past_last_page || $bn_blocked_member ? 404 : ( $bn_not_available ? 403 : 200 ) );
 
-		// Set the document <title> via the standard wp_title parts filter.
+		// The document title of this hub, handed to HeadMeta with the descriptor below.
 		$hub_titles = array(
 			'feed'            => __( 'Activity Feed', 'buddynext' ),
 			'post'            => __( 'Post', 'buddynext' ),
@@ -1515,77 +1525,6 @@ class PageRouter {
 			}
 		}
 
-		// Site-wide search-engine indexing policy (Settings → Privacy → "Allow
-		// search engines to index"). Only ever ADDS noindex so it composes with
-		// the per-profile/space privacy opt-outs below; it never forces a page to
-		// be indexable. 'all' = public hubs indexable, 'public_posts' = only the
-		// feed/posts, 'none' = noindex every BuddyNext page. Private hubs
-		// (messages/notifications/auth/onboarding) are never indexable.
-		$indexing = (string) get_option( 'buddynext_google_indexing', 'public_posts' );
-		// 'post' is the hub key for the /p/{id}/ PERMALINK — the canonical,
-		// shareable URL for a single post, and the page BuddyNext emits a full
-		// Open Graph card for. It was in neither list below, so under every
-		// value of this setting (including 'all', whose own label is "public
-		// hubs indexable") a public post permalink shipped noindex,nofollow:
-		// there was no configuration in which it could be indexed. The setting
-		// that reads "only the feed/posts" meant the feed HUB, never the posts.
-		$is_posts      = ( 'feed' === $hub || 'activity' === $hub || 'post' === $hub );
-		$is_public     = ( $is_posts || 'people' === $hub || 'spaces' === $hub );
-		$force_noindex = ( 'none' === $indexing )
-			|| ( 'public_posts' === $indexing && ! $is_posts )
-			|| ( 'all' === $indexing && ! $is_public );
-		if ( $force_noindex ) {
-			HeadMeta::force_noindex();
-		}
-
-		// Per-profile search-engine opt-out. Members are indexable by default;
-		// only an explicit '0' on bn_privacy_search_indexable opts out. Runs
-		// here (before get_header()/wp_head) so core's and the SEO plugin's robots tags both say noindex.
-		if ( 'people' === $hub && 'profile/view.php' === $template && ! empty( $context['user_id'] ) ) {
-			if ( '0' === (string) get_user_meta( (int) $context['user_id'], 'bn_privacy_search_indexable', true ) ) {
-				HeadMeta::force_noindex();
-			}
-		}
-
-		/*
-		 * Set the hub title ONLY when no SEO plugin owns the head.
-		 *
-		 * An owner who installs Yoast and types a title into it has made an
-		 * explicit choice about their own site; overwriting it unconditionally
-		 * silently discarded that choice (Zoho #41057, Basecamp 10173643793).
-		 * The meta-description path in this same file has always deferred
-		 * correctly — this is the same rule applied to the title, so BuddyNext
-		 * keeps its title on the default install (no SEO plugin, and the right
-		 * default) and stops fighting the owner on sites that have one.
-		 */
-		if ( $bn_past_last_page ) {
-			$hub_title = __( 'Page not found', 'buddynext' );
-		}
-		$title_frozen = (string) apply_filters( 'buddynext_document_title', $hub_title, $hub );
-		if ( '' !== $title_frozen && ! self::seo_plugin_active() ) {
-			self::$title_claimed = true;
-			add_filter(
-				'document_title_parts',
-				static function ( array $parts ) use ( $title_frozen, $bn_past_last_page ): array {
-					$parts['title'] = $title_frozen;
-					if ( $bn_past_last_page ) {
-						unset( $parts['page'] ); // Not "Page not found - Page 50".
-					}
-					// As the static front page, WordPress titles the root "Site - Tagline";
-					// a hub there reads "Hub - Site" like every other community page
-					// (card 10343760220). The community name, if set, replaces the site
-					// part in apply_community_name_to_title().
-					if ( is_front_page() ) {
-						$parts['site'] = (string) get_bloginfo( 'name' );
-						unset( $parts['tagline'] );
-					}
-					return $parts;
-				}
-			);
-		}
-
-		self::apply_community_name_to_title();
-
 		// Enqueue hub-specific asset bundles before wp_head() fires (which
 		// happens inside get_header() → theme's header.php).
 		$this->enqueue_hub_assets( $hub );
@@ -1644,15 +1583,10 @@ class PageRouter {
 		// rendered as a bare imageless link everywhere (Basecamp 10181599620).
 		// Runs before wp_head for the same reason the post meta above does.
 		if ( ! $bn_past_last_page ) {
-			// No canonical or social card for a page that does not exist.
-			SurfaceMeta::register( $hub, $context );
+			// No canonical or social card for a page that does not exist. The hub
+			// title travels in the descriptor: HeadMeta is the one title writer.
+			SurfaceMeta::register( $hub, $context, $hub_title );
 		}
-
-		// Community description (Settings → General) as the page meta description
-		// on every BN hub — the help text promises it appears "in meta tags".
-		// SurfaceMeta already emits a description for the hubs it describes; this
-		// stays for any surface it does not, and both defer to an SEO plugin.
-		$this->maybe_register_community_meta_description();
 
 		do_action( 'buddynext_before_hub', $hub, $template );
 
@@ -1903,9 +1837,8 @@ class PageRouter {
 		$wp_query->set_404();
 		status_header( 404 );
 		nocache_headers();
-		// One robots rule for every BuddyNext not-found page, with or without an SEO plugin; this also has Rank
-		// Math rebuild the hub page's title and canonical it chose at `wp`, before this route was found missing.
-		HeadMeta::force_noindex( true );
+		// An SEO plugin set up this request as the hub page; tell it the page is missing.
+		HeadMeta::emit_not_found();
 
 		// Set the state and hand back to core; do not load the template here.
 		//
@@ -2052,166 +1985,6 @@ class PageRouter {
 		// still printed the author's name and the full text in the description,
 		// og: and twitter: tags, for crawlers and anyone who views source.
 		\BuddyNext\Feed\SinglePostMeta::emit_for_post( $post );
-	}
-
-	/**
-	 * Emit the community description as the page <meta name="description"> on
-	 * BN hubs, fulfilling the Settings → General help text ("shown on the
-	 * community landing page and in meta tags").
-	 *
-	 * Skips when the owner left the description blank, and when a major SEO
-	 * plugin is active (Yoast, Rank Math, AIOSEO, SEOPress, The SEO Framework)
-	 * so we never emit a duplicate meta description alongside the plugin's own.
-	 * Filterable via `buddynext_meta_description` for full per-site control.
-	 *
-	 * @return void
-	 */
-	/**
-	 * Put the Community Name in the tab title's site half, on BuddyNext pages.
-	 *
-	 * The Community Name field's own hint promises the browser title, and it
-	 * never reached it: both head emitters set `$parts['title']` and nothing
-	 * ever touched `$parts['site']`, which WordPress fills from the WP Site
-	 * Title. So an owner renaming their community saw every BuddyNext page keep
-	 * announcing the WordPress site name in the tab and in bookmarks, with no
-	 * indication the setting had only done half its job.
-	 *
-	 * Only the site half, and only on BuddyNext's own surfaces: the WP Site
-	 * Title is what a blog post or a shop page should carry, and renaming the
-	 * community is not a request to rename WordPress.
-	 *
-	 * Deferred when an SEO plugin owns the head, for the same reason the title
-	 * half is (Zoho #41057, Basecamp 10173643793) - an owner who typed a title
-	 * into Yoast made an explicit choice, and this is not the place to overrule
-	 * it.
-	 *
-	 * @return void
-	 */
-	public static function apply_community_name_to_title(): void {
-		if ( self::seo_plugin_active() ) {
-			return;
-		}
-
-		$community = buddynext_site_name();
-
-		// Identical to the WP Site Title is the common case, and re-stating it
-		// through a filter buys nothing.
-		if ( '' === $community || (string) get_bloginfo( 'name' ) === $community ) {
-			return;
-		}
-
-		add_filter(
-			'document_title_parts',
-			static function ( array $parts ) use ( $community ): array {
-				$parts['site'] = $community;
-				return $parts;
-			}
-		);
-	}
-
-	/**
-	 * Whether a hub render has claimed the document title this request.
-	 *
-	 * @var bool
-	 */
-	private static bool $title_claimed = false;
-
-	/**
-	 * Has a hub render already claimed the document title?
-	 *
-	 * The hub title is the MEMBER-facing one ("Notifications (99+)"), and it is
-	 * more specific than the social descriptor HeadMeta emits afterwards. Both
-	 * used to claim `document_title_parts` at priority 10, so registration order
-	 * decided and HeadMeta - registered second - silently won, costing every hub
-	 * its real title and printing a bare site name on messages and notifications.
-	 *
-	 * @return bool True when render_hub() has already filtered the title.
-	 */
-	public static function title_claimed(): bool {
-		return self::$title_claimed;
-	}
-
-	/**
-	 * Clear the document-title claim. Test seam only.
-	 *
-	 * @return void
-	 */
-	public static function reset_title_claim(): void {
-		self::$title_claimed = false;
-	}
-
-	/**
-	 * Is a major SEO plugin managing this site's head?
-	 *
-	 * The single answer both BuddyNext head emitters ask before overriding
-	 * anything the owner may have configured. It used to be inlined in the
-	 * meta-description path only, which is why the description deferred
-	 * correctly while the document TITLE was overwritten unconditionally — the
-	 * inconsistency a paying customer reported (Zoho #41057, Basecamp
-	 * 10173643793): they typed a title into Yoast and BuddyNext discarded it.
-	 *
-	 * @return bool
-	 */
-	public static function seo_plugin_active(): bool {
-		$active = defined( 'WPSEO_VERSION' )              // Yoast SEO.
-			|| class_exists( 'RankMath' )                 // Rank Math.
-			|| defined( 'AIOSEO_VERSION' )                // All in One SEO.
-			|| defined( 'SEOPRESS_VERSION' )              // SEOPress.
-			|| defined( 'THE_SEO_FRAMEWORK_VERSION' );    // The SEO Framework.
-
-		/**
-		 * Filter whether BuddyNext should treat the head as owned by an SEO plugin.
-		 *
-		 * @since 1.1.3
-		 *
-		 * @param bool $active Whether a known SEO plugin is active.
-		 */
-		return (bool) apply_filters( 'buddynext_seo_plugin_active', $active );
-	}
-
-	/**
-	 * Emit the community meta description on hubs that have no richer one.
-	 *
-	 * @return void
-	 */
-	private function maybe_register_community_meta_description(): void {
-		$description = trim( (string) get_option( 'buddynext_description', '' ) );
-
-		/**
-		 * Filter the BuddyNext community meta description.
-		 *
-		 * Return an empty string to suppress the tag entirely.
-		 *
-		 * @param string $description Community description (Settings → General).
-		 */
-		$description = (string) apply_filters( 'buddynext_meta_description', $description );
-		if ( '' === $description ) {
-			return;
-		}
-
-		// Defer to SurfaceMeta when it has already described this response.
-		// Both emitters hook wp_head at priority 1, so without this guard every
-		// BuddyNext URL shipped TWO <meta name="description"> tags — and on a
-		// profile or a single post they made two DIFFERENT claims (the member's
-		// own description, plus the site-wide community blurb). This fallback
-		// now only covers surfaces SurfaceMeta does not describe.
-		if ( HeadMeta::has_emitted() ) {
-			return;
-		}
-
-		// Defer to an active SEO plugin — emitting our own tag would duplicate
-		// the head meta description.
-		if ( self::seo_plugin_active() ) {
-			return;
-		}
-
-		add_action(
-			'wp_head',
-			static function () use ( $description ): void {
-				echo '<meta name="description" content="' . esc_attr( $description ) . '">' . "\n";
-			},
-			1
-		);
 	}
 
 	/**

@@ -59,6 +59,28 @@ class NavManagerTest extends \WP_UnitTestCase {
 	}
 
 	/**
+	 * The visibility switch has one fixed name, "Show <tab> tab", whatever its
+	 * state: checked means shown. A name chosen from the state ("Hide tab" on a
+	 * checked switch) told screen readers the opposite and went stale on toggle.
+	 *
+	 * @return void
+	 */
+	public function test_visibility_switch_name_does_not_depend_on_its_state(): void {
+		$render = new \ReflectionMethod( NavManager::class, 'render_nav_row' );
+
+		foreach ( array( false, true ) as $hidden ) {
+			ob_start();
+			$render->invoke( $this->nav, 'profile', array( 'slug' => 'posts', 'label' => 'Posts', 'hidden' => $hidden ) );
+			$html = (string) ob_get_clean();
+
+			$this->assertStringContainsString( 'Show Posts tab', $html, 'The switch is named for what checked means.' );
+			$this->assertStringNotContainsString( 'Hide tab', $html, 'No action label that reverses the checked state.' );
+			$this->assertMatchesRegularExpression( '/<input type="checkbox"\s+class="bn-toggle-input[^"]*"\s+role="switch"/', $html, 'The focusable input is the switch, so it is announced on or off.' );
+			$this->assertSame( $hidden ? 0 : 1, preg_match( '/name="bn_nav_visible\[profile\]\[posts\]"\s+value="1"\s+checked/', $html ), 'Checked means the tab is shown.' );
+		}
+	}
+
+	/**
 	 * Register() adds the admin_menu hook.
 	 */
 	public function test_register_adds_admin_menu_hook(): void {

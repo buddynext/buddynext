@@ -138,8 +138,10 @@ class BookmarkControllerExpandTest extends \WP_UnitTestCase {
 		$this->assertSame( 200, $response->get_status() );
 		$data = $response->get_data();
 
-		// Total reflects bookmark row count; items is filtered.
-		$this->assertSame( 1, (int) $data['total'] );
+		// The list and its total agree: on the last page the total is what the
+		// member can see, so a hidden saved post is not counted as "1 saved"
+		// above an empty list.
+		$this->assertSame( 0, (int) $data['total'] );
 		$this->assertCount( 0, $data['items'] );
 	}
 
@@ -182,5 +184,69 @@ class BookmarkControllerExpandTest extends \WP_UnitTestCase {
 		$this->assertCount( 2, $data['items'] );
 		$this->assertTrue( (bool) $data['has_more'] );
 		$this->assertSame( 5, (int) $data['total'] );
+	}
+
+	public function test_total_counts_only_visible_saves_on_every_page(): void {
+		$posts = new PostService();
+		$bm    = new BookmarkService();
+
+		$ids = array();
+		for ( $i = 0; $i < 6; $i++ ) {
+			$ids[] = $posts->create(
+				$this->bob,
+				array(
+					'type'    => 'text',
+					'content' => "Saved {$i}",
+					'privacy' => 'public',
+				)
+			);
+			$bm->bookmark( $this->alice, end( $ids ) );
+		}
+		// Two saved posts on different pages become private to their author.
+		$posts->update( $ids[1], $this->bob, array( 'privacy' => 'private' ) );
+		$posts->update( $ids[4], $this->bob, array( 'privacy' => 'private' ) );
+
+		wp_set_current_user( $this->alice );
+		foreach ( array( 1, 2, 3 ) as $page ) {
+			$request = new WP_REST_Request( 'GET', '/buddynext/v1/me/bookmarks' );
+			$request->set_param( 'expand', 'posts' );
+			$request->set_param( 'per_page', 2 );
+			$request->set_param( 'page', $page );
+			$data = self::$server->dispatch( $request )->get_data();
+			$this->assertSame( 4, (int) $data['total'], "page {$page}: total is what the member can see" );
+		}
+	}
+
+	public function test_total_does_not_cost_a_query_per_saved_post(): void {
+		add_filter( 'buddynext_rate_limit_exempt', '__return_true' );
+		$posts = new PostService();
+		$bm    = new BookmarkService();
+		for ( $i = 0; $i < 40; $i++ ) {
+			$bm->bookmark(
+				$this->alice,
+				$posts->create(
+					$this->bob,
+					array(
+						'type'    => 'text',
+						'content' => "Many {$i}",
+						'privacy' => 'public',
+					)
+				)
+			);
+		}
+		wp_cache_flush();
+		wp_set_current_user( $this->alice );
+
+		global $wpdb;
+		$before  = $wpdb->num_queries;
+		$request = new WP_REST_Request( 'GET', '/buddynext/v1/me/bookmarks' );
+		$request->set_param( 'expand', 'posts' );
+		$request->set_param( 'per_page', 2 );
+		$data = self::$server->dispatch( $request )->get_data();
+		$used = $wpdb->num_queries - $before;
+
+		$this->assertSame( 40, (int) $data['total'] );
+		// The visible total is batched: well under one query per saved post.
+		$this->assertLessThan( 40, $used, "queries for a 2-item page over 40 saved posts: {$used}" );
 	}
 }

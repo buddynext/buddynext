@@ -415,7 +415,7 @@ class InviteManager {
 					<?php foreach ( $statuses as $st_key => $st_label ) : ?>
 						<a href="<?php echo esc_url( add_query_arg( array( 'inv_status' => $st_key ), $tab_url ) ); ?>"
 							class="bn-segment__item<?php echo $status === $st_key ? ' is-active' : ''; ?>"
-							aria-selected="<?php echo $status === $st_key ? 'true' : 'false'; ?>">
+							<?php echo $status === $st_key ? 'aria-current="true"' : ''; ?>>
 							<?php echo esc_html( $st_label ); ?>
 						</a>
 					<?php endforeach; ?>

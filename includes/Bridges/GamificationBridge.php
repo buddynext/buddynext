@@ -269,12 +269,13 @@ class GamificationBridge {
 	}
 
 	/**
-	 * Keep suspended and hidden members off wb-gamification's leaderboard.
+	 * Keep suspended and unlisted members off wb-gamification's leaderboard.
 	 *
-	 * Appends two conditions to its exclusion SQL: no active suspension of any kind (owner decision 2026-11-26,
-	 * the one place a plain suspension hides a member; index-backed by bn_user_suspensions KEY user_active and
-	 * matching ModerationService::is_suspended()), and the guest form of the read rule (hide-posts suspension or
-	 * shadow ban), because the board is cached and shared by every viewer. Binds no values.
+	 * Appends to its exclusion SQL: no active suspension of any kind (owner decision 2026-11-26, the one place a
+	 * plain suspension hides a member; index-backed by bn_user_suspensions KEY user_active and matching
+	 * ModerationService::is_suspended()), and the member lists' one listing rule
+	 * (MemberDirectoryService::exclusion_clauses(): the directory opt-out, "Only me", the read rule, the approval
+	 * hold) in its guest form, because the board is cached and shared by every viewer. Binds no values.
 	 *
 	 * @since 1.3.1
 	 *
@@ -293,7 +294,7 @@ class GamificationBridge {
 
 		$sql = ' AND NOT EXISTS ( SELECT 1 FROM ' . $wpdb->prefix . 'bn_user_suspensions bs WHERE bs.user_id = ' . $alias . '.user_id'
 			. ' AND bs.lifted_at IS NULL AND ( bs.expires_at IS NULL OR bs.expires_at > UTC_TIMESTAMP() ) )'
-			. buddynext_service( 'privacy' )->hidden_members_where( $alias . '.user_id', 0 );
+			. ' AND ' . implode( ' AND ', \BuddyNext\Profile\MemberDirectoryService::exclusion_clauses( $alias . '.user_id', 0 ) );
 
 		return array( (string) $fragment[0] . $sql, (array) $fragment[1] );
 	}

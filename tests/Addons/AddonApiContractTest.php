@@ -91,7 +91,7 @@ class AddonApiContractTest extends WP_UnitTestCase {
 			'SpaceLinkService::unlink(int $space_id, string $source, string $type, int $object_id): void',
 			'SpaceLinkService::release_object(string $source, string $type, int $object_id): array',
 			'SpaceLinkService::create_and_link(string $source, string $type, int $object_id, int $owner_id): int',
-			'SpaceLinkService::join_from_source(int $space_id, int $user_id): bool',
+			'SpaceLinkService::join_from_source(int $space_id, int $user_id, string $source=): bool',
 			'SpaceLinkService::leave_from_source(int $space_id, int $user_id, string $source, string $type, int $object_id): bool',
 			'SpaceLinkService::backfill(int $space_id, string $source, string $type, int $object_id, int $after=): int',
 			'SpaceLinkService::run_backfill_chunk(mixed $space_id=, mixed $source=, mixed $type=, mixed $object_id=, mixed $after=): void',

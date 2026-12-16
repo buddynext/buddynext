@@ -32,7 +32,7 @@ final class CommunityCounts {
 	public static function members(): int {
 		global $wpdb;
 		$where = implode( ' AND ', MemberDirectoryService::exclusion_clauses( 'u.ID', 0 ) );
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- literal SQL from the shared seam; callers cache.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- gate-ok: $where is literal SQL from MemberDirectoryService::exclusion_clauses() (ints only, no request value), and SQL fragments cannot be prepared; callers cache.
 		return (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->users} u WHERE {$where}" );
 	}
 
@@ -56,8 +56,11 @@ final class CommunityCounts {
 	 */
 	public static function posts( string $since_utc = '' ): int {
 		global $wpdb;
-		$since = '' === $since_utc ? '' : $wpdb->prepare( ' AND created_at >= %s', $since_utc );
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $since is prepare() output; callers cache.
-		return (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}bn_posts WHERE status = 'published'{$since}" );
+		if ( '' === $since_utc ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- callers cache.
+			return (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}bn_posts WHERE status = 'published'" );
+		}
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- callers cache.
+		return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}bn_posts WHERE status = 'published' AND created_at >= %s", $since_utc ) );
 	}
 }

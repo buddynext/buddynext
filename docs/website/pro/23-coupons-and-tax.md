@@ -2,11 +2,11 @@
 
 BuddyNext Pro lets you run discount codes and apply a flat tax to membership purchases. Both are worked out by BuddyNext itself before any payment gateway is called, so a coupon or tax line produces the same final charge whichever gateway a member uses, and both appear as clear lines on the member's checkout and invoice.
 
-![The Monetization section, where coupons have their own tab and tax settings sit with the payment gateways](../images/admin-coupons.webp)
+![The Monetization section, where coupons have their own tab and tax settings have the Tax and invoices tab](../images/admin-coupons.webp)
 
 ![The member-facing pricing page; a coupon's discount and any tax show on the order summary at checkout](../images/membership-pricing.webp)
 
-> **Before you start:** Coupons and tax come with BuddyNext Pro. You need Pro active and the Monetization layer turned on (Settings > Features, "Memberships & monetization"). Both are configured in the Monetization section, but on two different tabs: coupons have their own **Coupons** tab, and tax settings live on the **Payment Gateways** tab. Neither is on Paywall, which is about the upgrade prompt.
+> **Before you start:** Coupons and tax come with BuddyNext Pro. You need Pro active and the Monetization layer turned on (Settings > Features, "Memberships & monetization"). Both are configured in the Monetization section: coupons on the **Coupons** tab, and your business details, tax settings and rates on the **Tax and invoices** tab. Neither is on Paywall, which is about the upgrade prompt.
 
 ## Why use it
 
@@ -20,6 +20,11 @@ A coupon is a code a member enters at checkout to reduce the price. You create a
 
 ### Create a coupon
 
+![The Add a coupon form with Plan scope set to the Pro plan as a removable chip, and a search field to add another plan by name](../images/pro-coupon-plan-search.webp)
+
+*Plan scope is a plan search: pick a plan and it becomes a chip. Leave it empty for every paid plan.*
+
+
 Each coupon has these settings:
 
 | Setting | What it does | Default |
@@ -28,7 +33,7 @@ Each coupon has these settings:
 | Discount | Type (Percent (%) or Fixed amount) and the Amount. | Percent, 10 |
 | Redemptions | Tick "Limit how many times this coupon can be used" and enter a number to cap total uses across all members. Leave it unticked for unlimited. | Unlimited |
 | Expires | An optional date after which the code stops working. Leave blank for no expiry. | (none) |
-| Plan scope | Which plans the code applies to. Leave every plan unchecked to apply it to all paid plans, or tick specific plans to limit it to those. | All plans |
+| Plan scope | Which plans the code applies to. Leave it empty to apply to every paid plan, or search for a plan by name and pick it to limit the code to those plans; each pick becomes a chip you can remove. Archived plans are marked. The search stays quick however many plans you have. | All paid plans |
 | Active | "Coupon can be used": whether the code can be used right now. Uncheck to switch a code off without deleting it. | On |
 
 The Coupons table lists each code with its discount, scope (All plans or Specific plans), how many times it has been redeemed against its limit, its expiry, and whether it is active. Edit changes a code in place, so its redemption history is kept. Delete removes a code permanently.
@@ -41,25 +46,106 @@ At checkout, a member enters the code. If it is valid - active, not expired, wit
 
 ## Tax
 
-Tax adds a flat charge on top of the plan price at checkout, shown as its own labelled line. It is designed to be simple to run, not to be a full tax engine.
+Tax adds the tax that applies to the buyer's region at checkout, one line per tax, and prints the same lines on the receipt email and the invoice. It is built to be simple to run, not to be a full tax engine.
+
+### Business details
+
+![The Business details card on the Tax and invoices tab, with business name, address, country, tax registration number, email, phone and logo](../images/pro-tax-invoices.webp)
+
+*Monetization > Tax and invoices: the business details printed on every invoice, shared with Learnomy and ConnectPress.*
+
+
+The **Business details** card on the **Tax and invoices** tab is the seller block printed at the top of every invoice:
+
+| Setting | What it does |
+|---|---|
+| Business name | Printed as the seller. Blank uses the site title. |
+| Address | Your registered address, one line per row. |
+| Country | Where your business is registered. Decides the EU reverse charge (below). Blank uses WooCommerce's store country when WooCommerce is active. |
+| Tax registration number | Your VAT, GST or sales tax number. Printed on invoices and receipt emails whenever tax is charged or a reverse charge applies. |
+| Email, Phone | Contact lines on the invoice. Email blank uses the site admin email. |
+| Logo | Printed on the invoice. Blank uses the logo from Appearance. |
+
+Learnomy and ConnectPress read the same business details and tax rates. When either is active the tab says so: a change here changes their invoices too.
 
 ### Configure tax
 
-The Tax section on the **Payment Gateways** tab has these settings:
+![The Tax card with the shared-rates switch, Enable tax, default rate and tax name, and the Country and state rates table where British Columbia is GST 5% plus PST 7%](../images/pro-tax-rates.webp)
+
+*The Tax card and the Country and state rates table, where a region can hold several taxes.*
+
 
 | Setting | What it does | Default |
 |---|---|---|
-| Enable tax | "Apply a flat tax at checkout". While off, no tax is applied or shown. | Off |
-| Default rate (%) | The site-wide tax percentage applied when no country override matches. | 0 |
-| Label | The name the tax line shows, for example VAT or GST. | Tax |
-| Prices include tax | "Plan prices already contain tax (inclusive)". Ticked, the tax is the part of the price already shown; unticked, tax is added on top. | Off (exclusive) |
-| Add country override | Optional per-country rates. Enter a two-letter Country code (for example DE), a Rate %, and an optional Label to charge a different rate to members in that country. A blank label uses the default label. Saved with the rest of the tax form; the Per-country overrides table below it lists them, each with Delete. | (none) |
+| Use different rates for memberships | Shown when another plugin shares the site's tax rates. Ticked, the settings and rates on this tab apply to memberships only. | Off |
+| Enable tax | "Charge tax at checkout". While off, no tax is applied or shown. | Off |
+| Default rate (%) | Charged where no country or state rate applies. 0 to 100. | 0 |
+| Tax name | The name of the default tax, for example VAT. | Tax |
+| Prices include tax | Ticked, the tax is the part of the plan price already shown; unticked, tax is added on top. | Off |
 
-When you have added at least one country override, the order summary shows members a country field so the right rate is used; otherwise the default rate applies.
+**Country and state rates.** Add a rate for a country, or for a state or province in it, picked from lists by name. A region can charge several taxes: add a row per tax with its name and rate, for example GST 5% and PST 7% for British Columbia. Tick **Compound** only where the law charges a tax on the price plus the taxes before it. Edit changes a region's taxes in place; Delete removes the region.
 
-Tax is applied to the price after any coupon discount, so a member who uses a code is taxed on the discounted amount, not the original. The tax line shows on both the checkout summary and the printable invoice.
+A buyer's rate is chosen in this order: the state rate, then the country rate, then the default rate.
 
-> **Note:** This is a deliberately simple flat tax. It does not validate VAT IDs, handle compound or multi-jurisdiction rates, or call a provider's tax API. If you need those, the tax step exposes developer filters your site's developer can hook - see the developer guide.
+### What the buyer sees
+
+- **Country and state.** When you have country or state rates, or your business is in the EU, the order summary asks for the billing country from the full list. A country with state rates asks for the state from that country's full list, labelled the way the country says it ("Province" in Canada). A state without its own rate pays the country rate.
+- **Buying for a business?** A tick box opens Company and Tax number fields. The tax number is saved and printed on the invoice. An EU VAT number is also checked (see Reverse charge below); a number from outside the EU is saved as entered and never checked.
+- **Each tax on its own line.** 100.00 in British Columbia shows GST (5%) 5.00 and PST (7%) 7.00, 112.00 in all. Stripe and PayPal show the same taxes by name on their payment page; the amount charged is the one total BuddyNext worked out.
+
+### Billing details
+
+![The Billing details section under Settings > Membership with name, company, country, address, province and postal code](../images/pro-billing-details.webp)
+
+*Settings > Membership > Billing details, as a member sees it.*
+
+
+A member's billing details (name, company, address, email, phone, tax number) are saved once on their account and prefilled at the next checkout. Members edit them in **Settings > Membership > Billing details**; you edit them on the WordPress user screen. The keys are WooCommerce's own, so a site running WooCommerce shares one copy. Changes apply to new invoices only.
+
+The personal data export lists the saved billing details, and each invoice lists the details printed on it. The eraser removes the saved details; invoices keep the copy they were issued with as financial records, and the eraser says so.
+
+### Reverse charge and tax-exempt buyers
+
+- **Reverse charge (EU).** When your business country is in the EU and a buyer in a different EU country gives a VAT number that checks out, no VAT is charged. The invoice and receipt say "Reverse charge: VAT to be accounted for by the customer" with their number. A buyer with no number, in your own country, or outside the EU pays tax as usual.
+- **How the VAT number is checked.** First on the page, with no call: spaces, dots and dashes are ignored, the number must start with the buyer's billing country (Greece is EL) and match that country's VAT format. A number that fails shows "The VAT number is not valid, so tax is charged." while the buyer types. A well-formed number is shown as the reverse charge with "Your VAT number is checked when you pay." When the buyer pays, BuddyNext asks the EU's free VIES service whether the number is registered (a wait of up to 10 seconds). The answer is kept for 24 hours per number; a failed call is kept for 1 minute, so a retry does not wait again. This is the only call your site makes to an outside service for tax. A number VIES says is not registered is charged VAT. If VIES is down or too slow the sale is never blocked: the reverse charge is allowed and the number is recorded as **Not verified**. The order page has a **VAT number** row with the number, the result (Valid, Not valid, tax charged, or Not verified) and the time of the check, so you can check it yourself before you file. The result is kept on the invoice and renewals keep it.
+- **Tax-exempt buyers.** Tick **Tax exempt** on a member's edit screen (or the WordPress user screen) for a charity, school or other buyer you hold an exemption for. They pay no tax and the invoice says "Tax exempt".
+
+Renewals keep the treatment and the taxes the member signed up with.
+
+### The invoice
+
+The member's **View invoice** link opens the invoice page in the same tab. It is the document: seller, Billed to, one line per tax, totals, and the reverse-charge or exempt note. **Print or save as PDF** uses the browser's print dialog with a print layout; the Back and Print buttons are left out of the printout. A site that wants its own PDF can supply one with the `buddynextpro_invoice_pdf` filter.
+
+Every invoice freezes the buyer and seller details at the moment of payment, so editing a profile or the business details never rewrites an issued invoice.
+
+### Orders, corrections and the tax report
+
+![An order page showing the sale with GST and PST on their own lines, the billed-to block, and the View invoice, Refund and Edit billing details buttons](../images/pro-order-page.webp)
+
+*An order page: the sale, the billing details it was paid with, and the buttons to view the invoice, refund or edit billing details.*
+
+![The Tax report view under Subscriptions, one row per region and tax with orders, net sales, tax charged, tax refunded and tax due](../images/pro-tax-report.webp)
+
+*Subscriptions > Tax report: tax by region and tax for the period, with a CSV export.*
+
+
+- **Orders.** Each row shows one line per tax and its region. Click the invoice number to open the order: the sale, each tax, Billed to, View invoice and Refund.
+- **Edit billing details.** On an order, correct the name, address or tax number printed on the invoice. The amount and tax never change. The invoice then shows "Revised" with the date, and the order lists who made each correction and when.
+- **Tax report.** Monetization > Subscriptions > **Tax report** sums the tax for a period by region and tax: orders, net sales, tax charged, tax refunded and tax due. Test orders are left out; reverse-charge and exempt sales are listed with no tax. **Export CSV** gives one row per sale with these columns: Invoice, Date, Customer, Company, Tax number, Country, State, Net, one column per tax, Tax, Total, Refunded, Tax refunded, Currency, Status, Revised.
+
+### How tax is charged
+
+BuddyNext works out the tax and the total itself, and every gateway is charged that one number. Stripe, PayPal, the Test sandbox and an offline order all charge the total the order summary showed; no gateway adds its own tax.
+
+- **Renewals keep the tax they signed up with.** Each order stores its taxes, whether prices included tax, the billing country and state, and any reverse charge or exemption. A later change to your rates applies to new purchases only.
+- **Stripe subscriptions started before 1.3.3** keep the Stripe tax rate they were created with.
+- **Offline orders** you record on the Add order screen split the amount received into price and tax at the rate checkout would charge.
+- **Refunds** give back each tax in proportion.
+- **Upgrading from an earlier version.** Your tax settings and country rates carry over the first time the Tax and invoices tab or a checkout reads them. If another plugin had already set different shared rates, memberships keep yours ("Use different rates for memberships" is ticked) and a notice asks you to review them.
+
+> **Note:** This is a deliberately simple tax. EU VAT numbers are checked with VIES as described above; other tax numbers are not checked, and no provider's tax service is called. A developer can change the rate for some buyers with the `buddynextpro_tax_rate` filter, or supply a list of taxes with the `buddynextpro_tax_components` filter - see the developer guide.
+
+> **Note:** For a three-decimal currency such as KWD, amounts are charged in steps of 0.010, as Stripe does.
 
 ## How a member experiences it
 
@@ -71,11 +157,11 @@ Tax is applied to the price after any coupon discount, so a member who uses a co
 ## Good to know
 
 - **One consistent result across gateways.** Because BuddyNext computes the discount and tax before the gateway is called, the same code and the same tax rate produce the same final charge on Stripe, PayPal, or any other gateway.
-- **PayPal and renewing plans are the exception.** PayPal bills a renewing plan from one fixed price shared by every subscriber, so it cannot take a coupon, or tax added on top, on a plan that renews. Since 1.2.5 the order summary says so as soon as the coupon is applied: the PayPal button is switched off with the reason under it, and removing the coupon gives it back. Card payment is not affected, and neither are one-time plans. While PayPal is switched on, the Coupons screen carries a one-line reminder of this.
+- **PayPal and coupons on renewing plans.** PayPal cannot discount only the first payment of a renewing plan, so it cannot take a coupon on a plan that renews. The order summary says so as soon as the coupon is applied: the PayPal button is switched off with the reason under it, and removing the coupon gives it back. Card payment is not affected, and neither are one-time plans. Tax added on top works on PayPal renewing plans since 1.3.3: the subscription is created at the price with tax.
 - **Coupons switch off without deleting.** Uncheck Active to pause a code and keep its redemption history; delete only when you want it gone for good.
 - **Redemption limits are total, not per member.** Max redemptions counts every use of the code across your whole community.
 - **Tax follows the discount.** Tax is always calculated on the post-discount price, never the list price.
-- **Both show on the invoice.** The discount and the tax line appear on the printable invoice the member can save or print (see Membership Plans).
+- **Both show on the invoice.** The discount and each tax appear on the invoice the member can print or save as PDF (see Membership Plans).
 
 ## Free vs Pro
 

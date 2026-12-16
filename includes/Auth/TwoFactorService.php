@@ -418,7 +418,7 @@ class TwoFactorService {
 		$code = (string) wp_rand( 100000, 999999 );
 		set_transient( 'bn_2fa_email_' . $user_id, self::hash_code( $code ), self::EMAIL_TTL );
 
-		$site    = wp_specialchars_decode( buddynext_site_name(), ENT_QUOTES );
+		$site    = wp_specialchars_decode( buddynext_site_name(), ENT_QUOTES ); // decode-ok: the site name as text; escaped at its sink (esc_html/esc_attr in HTML, plain in subjects and headers).
 		$minutes = (int) ( self::EMAIL_TTL / 60 );
 		$subject = sprintf(
 			/* translators: %s: site name. */
@@ -671,7 +671,7 @@ class TwoFactorService {
 	public static function provisioning_uri( string $secret, string $account ): string {
 		$issuer = (string) apply_filters(
 			'buddynext_2fa_issuer',
-			wp_specialchars_decode( buddynext_site_name(), ENT_QUOTES )
+			wp_specialchars_decode( buddynext_site_name(), ENT_QUOTES ) // decode-ok: the site name as text; escaped at its sink (esc_html/esc_attr in HTML, plain in subjects and headers).
 		);
 		$label  = rawurlencode( $issuer . ':' . $account );
 		return sprintf(

@@ -216,7 +216,7 @@ class SearchService {
 	 * @param int $viewer_id Logged-in viewer.
 	 * @return int[] Space ids, membership plus verified entitlements.
 	 */
-	private static function viewer_space_ids( int $viewer_id ): array {
+	public static function viewer_space_ids( int $viewer_id ): array {
 		if ( isset( self::$viewer_space_memo[ $viewer_id ] ) ) {
 			return self::$viewer_space_memo[ $viewer_id ];
 		}
@@ -599,7 +599,7 @@ class SearchService {
 		} elseif ( '' === (string) ( $item['title'] ?? '' ) ) {
 			// A feed post has no title of its own; its opening words identify it, as on
 			// any social platform. Untitled is only for a row with no text at all.
-			$excerpt       = trim( wp_specialchars_decode( wp_strip_all_tags( (string) ( $item['content'] ?? '' ) ), ENT_QUOTES ) );
+			$excerpt       = trim( wp_specialchars_decode( wp_strip_all_tags( (string) ( $item['content'] ?? '' ) ), ENT_QUOTES ) ); // decode-ok: plain-text title; escaped where it is printed.
 			$item['title'] = '' !== $excerpt ? buddynext_trim_words( $excerpt, 10, "\xE2\x80\xA6" ) : ( '' !== (string) ( $item['cover_label'] ?? '' ) ? (string) $item['cover_label'] : __( 'Untitled', 'buddynext' ) );
 		}
 
@@ -1012,11 +1012,11 @@ class SearchService {
 		// An author held back (awaiting approval, or a partner's hold) is not found.
 		$excluded_where = ' AND ' . \BuddyNext\Auth\ApprovalGuard::held_where( 'si.author_id' );
 
-		// A member whose profile is "Only me" is not found (the directory's rule); their posts still are.
-		$unlisted = $privacy->unlisted_where( 'si.author_id', $viewer_id );
-		if ( '' !== $unlisted ) {
-			$excluded_where .= " AND ( si.object_type NOT IN ('user','member') OR {$unlisted} )";
-		}
+		// A member row is found only where the member directory lists them: the one listing rule
+		// (MemberDirectoryService::exclusion_clauses(): "Only me", the "Show me in the member
+		// directory" opt-out, the read rule, the approval hold). Their posts are still found.
+		$listable        = implode( ' AND ', \BuddyNext\Profile\MemberDirectoryService::exclusion_clauses( 'si.author_id', $viewer_id ) );
+		$excluded_where .= " AND ( si.object_type NOT IN ('user','member') OR ( {$listable} ) )";
 
 		/**
 		 * Filter the query args before SQL is built for the search.

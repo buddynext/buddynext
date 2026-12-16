@@ -68,7 +68,10 @@ final class StateReset implements BeforeTestHook {
 		// A system join in progress cannot outlive the request that started it.
 		\BuddyNext\Spaces\SpaceLinkService::class          => array(
 			'system_depth' => 0,
+			'source_joins' => array(),
 		),
+		// Welcomes held for the end of one request are that request's.
+		\BuddyNext\Auth\RegistrationEmailListener::class => array( 'held' => array() ),
 		// Event access answers (per viewer and event) are remembered for one request.
 		\BuddyNext\Bridges\EventonomyAccess::class          => array(
 			'ids_memo' => array(),
@@ -160,13 +163,18 @@ final class StateReset implements BeforeTestHook {
 			'exists' => array(),
 			'names'  => array(),
 		),
-		\BuddyNext\Core\HeadMeta::class                    => array( 'emitted' => false ),
+		\BuddyNext\Core\HeadMeta::class                    => array(
+			'emitted'     => false,
+			'head_prints' => array(),
+			'head_hooked' => false,
+			'noindex'     => false,
+			'canonical'   => '',
+		),
 		// The last email-send error, set per send(). A test that asserts on a
 		// failed send must not read the previous test's error message.
 		\BuddyNext\Notifications\EmailSender::class        => array( 'last_error' => null ),
 		\BuddyNext\Core\PageRouter::class                  => array(
 			'rendering'           => null,
-			'title_claimed'       => false,
 			'search_note_printed' => false,
 			// Space id => slug, remembered for a request. A space made in one test
 			// must not lend its address to the same id in the next.

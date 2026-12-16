@@ -47,6 +47,31 @@ class TransactionalEmailTest extends \WP_UnitTestCase {
 	/**
 	 * Create schema, sender, recipient, and a wp_mail capture.
 	 */
+	/**
+	 * Store an owner's copy of a template (defaults are rendered, not stored, since 1.3.3).
+	 * A field left out stays live: '' for subject and body, NULL for the preheader.
+	 *
+	 * @param string               $type   Template type.
+	 * @param array<string, mixed> $fields Stored fields.
+	 * @return void
+	 */
+	private function store_copy( string $type, array $fields ): void {
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
+		$wpdb->replace(
+			$wpdb->prefix . 'bn_email_templates',
+			array_merge(
+				array(
+					'type'      => $type,
+					'subject'   => '',
+					'body_html' => '',
+					'enabled'   => 1,
+				),
+				$fields
+			)
+		);
+	}
+
 	public function set_up(): void {
 		parent::set_up();
 		Installer::run();
@@ -94,9 +119,7 @@ class TransactionalEmailTest extends \WP_UnitTestCase {
 	 * subject in bn_email_templates changes what the member receives.
 	 */
 	public function test_welcome_renders_owner_edited_template(): void {
-		global $wpdb;
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		$wpdb->query( "UPDATE {$wpdb->prefix}bn_email_templates SET subject = 'Owner edited welcome for {{site_name}}' WHERE type = 'welcome'" );
+		$this->store_copy( 'welcome', array( 'subject' => 'Owner edited welcome for {{site_name}}' ) );
 
 		$this->sender->send( $this->user_id, 'welcome', array() );
 
@@ -123,9 +146,7 @@ class TransactionalEmailTest extends \WP_UnitTestCase {
 	 * A disabled welcome template suppresses the send (owner turned it off).
 	 */
 	public function test_disabled_welcome_template_suppresses_send(): void {
-		global $wpdb;
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		$wpdb->query( "UPDATE {$wpdb->prefix}bn_email_templates SET enabled = 0 WHERE type = 'welcome'" );
+		$this->store_copy( 'welcome', array( 'enabled' => 0 ) );
 
 		$this->sender->send( $this->user_id, 'welcome', array() );
 
@@ -141,18 +162,19 @@ class TransactionalEmailTest extends \WP_UnitTestCase {
 		$em = "\xE2\x80\x94";
 		// Simulate one pre-v19 seeded row and one owner-customized row.
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		$wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->prefix}bn_email_templates SET subject = %s WHERE type = 'bn.post_commented'", "New comment on your post {$em} {{site_name}}" ) );
-		$wpdb->query( "UPDATE {$wpdb->prefix}bn_email_templates SET subject = 'My custom share subject' WHERE type = 'bn.post_shared'" );
+		$this->store_copy( 'bn.post_commented', array( 'subject' => "New comment on your post {$em} {{site_name}}" ) );
+		$this->store_copy( 'bn.post_shared', array( 'subject' => 'My custom share subject' ) );
 
 		Installer::maybe_upgrade();
 		update_option( 'buddynext_schema_version', 0 ); // Force the runner.
 		Installer::maybe_upgrade();
 
-		$commented = (string) $wpdb->get_var( "SELECT subject FROM {$wpdb->prefix}bn_email_templates WHERE type = 'bn.post_commented'" );
+		// A former default is no longer kept as text: the field renders the current default (EmailDefaults::template()).
+		$commented = (string) \BuddyNext\Notifications\EmailDefaults::template( 'bn.post_commented' )->subject;
 		$shared    = (string) $wpdb->get_var( "SELECT subject FROM {$wpdb->prefix}bn_email_templates WHERE type = 'bn.post_shared'" );
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 
-		$this->assertSame( 'New comment on your {{site_name}} post', $commented, 'Former seeded subject converges.' );
+		$this->assertSame( (string) \BuddyNext\Notifications\EmailDefaults::default_template( 'bn.post_commented' )['subject'], $commented, 'A former seeded subject converges on the current default.' );
 		$this->assertSame( 'My custom share subject', $shared, 'Owner-customized subject is never overwritten.' );
 	}
 }

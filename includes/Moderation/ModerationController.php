@@ -1418,16 +1418,6 @@ class ModerationController extends BaseRestController {
 			return $this->preserve_status( $result, 400 );
 		}
 
-		( new ModerationLogService() )->log(
-			$actor_id,
-			'resolve_appeal',
-			array(
-				'object_id'   => $appeal_id,
-				'object_type' => 'appeal',
-				'note'        => $decision,
-			)
-		);
-
 		return new WP_REST_Response( array( 'resolved' => true ), 200 );
 	}
 
@@ -1981,15 +1971,6 @@ class ModerationController extends BaseRestController {
 			return $this->preserve_status( $result, 400 );
 		}
 
-		( new ModerationLogService() )->log(
-			$actor_id,
-			'approve_appeal',
-			array(
-				'object_id'   => $appeal_id,
-				'object_type' => 'appeal',
-			)
-		);
-
 		return new WP_REST_Response(
 			array(
 				'appeal_id' => $appeal_id,
@@ -2015,15 +1996,6 @@ class ModerationController extends BaseRestController {
 		if ( is_wp_error( $result ) ) {
 			return $this->preserve_status( $result, 400 );
 		}
-
-		( new ModerationLogService() )->log(
-			$actor_id,
-			'deny_appeal',
-			array(
-				'object_id'   => $appeal_id,
-				'object_type' => 'appeal',
-			)
-		);
 
 		return new WP_REST_Response(
 			array(

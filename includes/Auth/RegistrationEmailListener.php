@@ -25,11 +25,19 @@ namespace BuddyNext\Auth;
 
 use BuddyNext\Notifications\EmailSender;
 use BuddyNext\Core\PageRouter;
+use BuddyNext\Spaces\SpaceLinkService;
 
 /**
  * Sends the admin-approval registration lifecycle emails.
  */
 class RegistrationEmailListener {
+
+	/**
+	 * Welcomes held to the end of the request: user id => link sources whose own email welcomes a member they join.
+	 *
+	 * @var array<int,string[]>
+	 */
+	private static array $held = array();
 
 	/**
 	 * Hook the registration lifecycle actions.
@@ -77,7 +85,74 @@ class RegistrationEmailListener {
 		if ( VerificationService::is_required() ) {
 			return;
 		}
+
+		/**
+		 * Link sources whose own email welcomes a member they join to a community.
+		 *
+		 * An account a partner's order creates is joined to the partner's linked
+		 * community later in the same request, and the partner's purchase email names
+		 * that community. While any source is listed, the welcome waits for the end of
+		 * the request and is not sent when one of these sources joined the member.
+		 *
+		 * @since 1.3.3
+		 *
+		 * @param string[] $sources Source slugs (empty: send the welcome now).
+		 * @param int      $user_id The new member.
+		 */
+		$sources = array_values( array_filter( array_map( 'strval', (array) apply_filters( 'buddynext_welcome_covered_by_sources', array(), $user_id ) ) ) );
+		// Held for this request only. Every path that makes an account for an order
+		// grants in the same call, so the join lands before the request ends: Learnomy's
+		// Purchase_Provisioner::provision() (free checkout, the Test gateway, Stripe and
+		// PayPal returns and webhooks, incoming purchases, WooCommerce order completion),
+		// Access_Grant_Service::grant() (store bridges, webhooks, WP Fusion), the admin
+		// CSV enrol and Learnomy Pro's add-by-email to a Space and LTI launch (checked
+		// for 1.3.3). An account WooCommerce makes at its own checkout is the customer
+		// signing up, so it is welcomed like any sign-up even when an offline payment is
+		// granted in a later request. A path that made the account in one request and
+		// granted in a later one would need the hold kept on the account instead.
+		if ( $sources ) {
+			self::$held[ $user_id ] = $sources;
+			if ( ! has_action( 'shutdown', array( $this, 'flush_held_welcomes' ) ) ) {
+				// After the partners' own end-of-request emails (priority 10).
+				add_action( 'shutdown', array( $this, 'flush_held_welcomes' ), 100 );
+			}
+			return;
+		}
 		$this->send_welcome( $user_id );
+	}
+
+	/**
+	 * Send the welcomes held for this request, except to members a covering link
+	 * source joined to a community: that source's email is their one email.
+	 * Runs at shutdown; a caller that needs it sooner (a CLI batch, a test) may call it.
+	 *
+	 * @return void
+	 */
+	public function flush_held_welcomes(): void {
+		$held       = self::$held;
+		self::$held = array();
+		foreach ( $held as $user_id => $sources ) {
+			$joined = array_values( array_intersect( $sources, array_keys( SpaceLinkService::source_joins( $user_id ) ) ) );
+
+			/**
+			 * Send BuddyNext's welcome to a member a partner's order joined to a linked community.
+			 *
+			 * Off by default: the partner's email names the community and is the member's
+			 * one email. Return true to send the welcome as well. A partner returns true
+			 * when its own email did not go out (BuddyNext Pro for Learnomy).
+			 *
+			 * @since 1.3.3
+			 *
+			 * @param bool     $send    Default false.
+			 * @param int      $user_id The new member.
+			 * @param string[] $joined  Link sources that joined the member in this request.
+			 */
+			if ( $joined && ! apply_filters( 'buddynext_linked_join_welcome_email', false, $user_id, $joined ) ) {
+				update_user_meta( $user_id, 'bn_welcome_sent', '1' );
+				continue;
+			}
+			$this->send_welcome( $user_id );
+		}
 	}
 
 	/**
@@ -118,14 +193,7 @@ class RegistrationEmailListener {
 		// template's enabled=0 suppresses the send (owner turned welcome off);
 		// the hardcoded copy below survives only as the no-row fallback so a
 		// deleted template can never silently kill the welcome email.
-		global $wpdb;
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		$has_template = (bool) $wpdb->get_var(
-			$wpdb->prepare(
-				"SELECT COUNT(*) FROM {$wpdb->prefix}bn_email_templates WHERE type = %s",
-				'welcome'
-			)
-		);
+		$has_template = null !== \BuddyNext\Notifications\EmailDefaults::template( 'welcome' );
 
 		if ( $has_template && function_exists( 'buddynext_service' ) ) {
 			try {

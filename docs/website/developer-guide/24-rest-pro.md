@@ -34,14 +34,14 @@ Plans are the membership plans. Plan CRUD lives under `/tiers`; the buyer-facing
 
 | Method | Path | Auth | Purpose |
 |---|---|---|---|
-| GET, POST | `/tiers` | Public (GET) / Admin (POST) | List plans; create a plan. Body: `slug` and `name` (required), `description`, `sort_order`, `annual_price`, `annual_enabled`. |
+| GET, POST | `/tiers` | Public (GET) / Admin (POST) | List plans in your plan order; create a plan. GET query: `status` (`current` for every plan not archived, `active`, `unlisted`, `inactive`, `archived` or `all`, the default) `search` (name contains), `page` and `per_page` (1-100, default 100); the response is the array of plans, with `X-WP-Total` and `X-WP-TotalPages` headers (a page past the last returns `400 rest_post_invalid_page_number`, as core routes do); the public sees only active plans whatever the filter. POST body: `slug` and `name` (required), `description`, `sort_order`, `annual_price`, `annual_enabled`. |
 | GET, DELETE | `/tiers/{id}` | Public (GET) / Admin (DELETE) | Get a plan; delete a plan. |
 | GET | `/membership/plans` | Public | List purchasable plans. Since 1.2.4 each plan also carries the viewer's state: `owned` (they have access now, including a cancelled plan until it ends), `access_until` (UTC ISO 8601, `null` for lifetime or not owned) and `can_purchase` (`buyable` and not owned). Logged out, `owned` is always `false`. |
 | GET | `/membership/gateways` | Public | List enabled payment gateways. |
-| POST | `/membership/checkout` | Logged in | Start a checkout for a plan (`plan_id`, optional `gateway`, `mode`, `coupon`, `country`). Buying a plan the member still has (active, trialing, past due, or cancelled before its end date) returns `409 already_has_access` with `data.access_until`; the one exception is switching between a plan's monthly and annual prices while still billing. |
+| POST | `/membership/checkout` | Logged in | Start a checkout for a plan (`plan_id`, optional `gateway`, `mode`, `coupon`, `country`, `state`). `country` must be one the order summary offers (`422 invalid_country`); in a country with state tax rates `state` is required: a ruled state code or `-` for elsewhere in that country (`422 state_required` / `invalid_state`). Buying a plan the member still has (active, trialing, past due, or cancelled before its end date) returns `409 already_has_access` with `data.access_until`; the one exception is switching between a plan's monthly and annual prices while still billing. |
 | GET | `/membership/checkout-nonce` | Public | Mint a checkout CSRF nonce for an anonymous visitor. Public by design: a nonce is session-bound CSRF protection, not a secret, and anonymous checkout (which registers the account on submit) needs to work while logged out. |
 | POST | `/membership/register` | Public | Register + buy in one call, for the native app's paid-signup funnel where `/membership/checkout` (which requires a session) has no account to attach to. Re-dispatches into Free's `POST /auth/register` first - so the spam guard, registration policy, approval hold, 2FA, and session issuer all still run with no second copy - then hands the new member to the same `run_checkout()` the web form uses. Body: `plan_id` (required), optional `gateway`, `mode`. |
-| POST | `/membership/quote` | Logged in | Return a price quote (subtotal, tax, discount, total) for a plan without charging. |
+| POST | `/membership/quote` | Logged in | Return a price quote (subtotal, tax, discount, total) for a plan without charging. Optional `coupon`, `country`, `state`, `plan_interval`. Adds `tax_inclusive`, `tax_line_label` ("VAT" or "Includes VAT"), `recurring_total` and, in `order`, `countries` and `states` (country code => its ruled state codes). Without a state it prices the country rate. |
 | POST | `/me/billing-portal` | Logged in | Create a billing-portal session for the current user. Optional body: `return_url`. |
 | GET | `/me/subscriptions` | Logged in | Current user's subscriptions. Each row carries a `capabilities` block - see below. |
 | POST | `/me/subscriptions/{id}/cancel` | Logged in | Cancel one of the current user's subscriptions. |
@@ -53,6 +53,8 @@ Plans are the membership plans. Plan CRUD lives under `/tiers`; the buyer-facing
 | POST | `/users/{id}/subscriptions/{sub_id}/cancel` | Admin | Cancel one of a member's subscriptions. |
 | GET | `/me/invoices` | Logged in | The caller's billing history, newest first. Query: `cursor`, `per_page` (default 20, max 50). Returns `{ items, next_cursor, total }`. |
 | GET | `/me/invoices/{id}` | Logged in | One of the caller's invoices with the amount, tax and discount lines; `404 bnpro_invoice_not_found` for anyone else's. |
+
+Every invoice carries `is_test` (true for an order placed through the Test gateway, which took no money) and `test_note` (the translated label to show beside its amount, `''` for a real payment). Show the note wherever the order's amount appears; never present a test order as a payment.
 
 #### The `capabilities` block on `/me/subscriptions`
 
@@ -200,7 +202,7 @@ Course-space linking for the Learnomy integration (`Integrations/Learnomy/Learno
 
 | Method | Path | Auth | Purpose |
 |---|---|---|---|
-| GET | `/learnomy-link/spaces` | Logged in | List communities the caller can link a course to: private or secret communities they own (every private or secret community for an administrator) that are not already linked. Query: `q`. |
+| GET | `/learnomy-link/spaces` | Logged in | List communities the caller can link a course to: private or secret communities they own (every private or secret community for an administrator) that are not already linked, plus any open community the `buddynext_pro_learnomy_link_allow_open` filter allows for this object. Query: `q`, `type` and `id` (the course, Learnomy Space or cohort being linked). |
 | GET | `/learnomy-link` | Logged in | List the communities linked to a course, cohort or Learnomy Space (query `type` and `id`, both required). Only communities the caller can manage are returned. |
 | POST | `/learnomy-link` | Logged in | Link a community to a course, cohort or Learnomy Space and back-fill its members (body `bn_space_id`, `type`, `id`, all required). |
 | POST | `/learnomy-link/create` | Administrator | Create a new private community space named after the course or Learnomy Space, link it and backfill the current members (body `type`, `id`; `409` when already linked; requires the create capability). |
@@ -248,7 +250,7 @@ curl -X POST https://example.com/wp-json/buddynext-pro/v1/membership/checkout \
   -d '{ "plan_id": 12, "gateway": "stripe" }'
 ```
 
-The handler (`Membership/CheckoutController::handle_checkout`) takes a required `plan_id` (plus optional `gateway`, `mode`, `coupon`, `country`) and returns a gateway checkout URL for the current user to redirect to. After payment, the gateway calls back into its membership webhook (`POST /stripe/membership-webhook` or `POST /paypal/membership-webhook`), which verifies the signature and updates the user's subscription. The user can later open the billing portal with `POST /me/billing-portal`.
+The handler (`Membership/CheckoutController::handle_checkout`) takes a required `plan_id` (plus optional `gateway`, `mode`, `coupon`, `country`, `state`) and returns a gateway checkout URL for the current user to redirect to. After payment, the gateway calls back into its membership webhook (`POST /stripe/membership-webhook` or `POST /paypal/membership-webhook`), which verifies the signature and updates the user's subscription. The user can later open the billing portal with `POST /me/billing-portal`.
 
 ## Notes
 

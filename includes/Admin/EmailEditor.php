@@ -246,6 +246,14 @@ class EmailEditor {
 					'preview' => __( 'You now own {{space_name}}.', 'buddynext' ),
 					'body'    => __( "Hi {{recipient_name}},\n\nYou are now the owner of <strong>{{space_name}}</strong> on {{site_name}}. As the owner you manage its settings, members and moderation.\n\n<a href=\"{{space_url}}\">Open the space →</a>\n\n<a href=\"{{unsubscribe_url}}\">Unsubscribe</a>", 'buddynext' ),
 				),
+				'bn.space_parent_deleted'     => array(
+					'name'    => __( 'Sub-space moved to the top level', 'buddynext' ),
+					'trigger' => __( 'When a space is deleted and a sub-space another member owns becomes a top-level space', 'buddynext' ),
+					'tokens'  => array( '{{user_name}}', '{{action_url}}', '{{notification_message}}', '{{site_name}}', '{{site_url}}', '{{login_url}}', '{{unsubscribe_url}}' ),
+					'subject' => __( 'Your sub-space on {{site_name}} is now a top-level space', 'buddynext' ),
+					'preview' => __( 'The space it was in has been deleted', 'buddynext' ),
+					'body'    => __( "Hi {{user_name}},\n\n{{notification_message}}\n\n<a href=\"{{action_url}}\">Open the space →</a>\n\n<a href=\"{{unsubscribe_url}}\">Unsubscribe</a>", 'buddynext' ),
+				),
 			),
 			__( 'Moderation', 'buddynext' ) => array(
 				'bn.strike_issued'    => array(
@@ -472,12 +480,12 @@ class EmailEditor {
 	}
 
 	/**
-	 * Save template fields to bn_email_templates (upsert).
+	 * Save template fields to bn_email_templates (upsert); the unchanged default is not stored.
 	 *
 	 * @param string $type         Template type identifier.
 	 * @param string $subject      Email subject line.
 	 * @param string $preview_text Inbox preview text.
-	 * @param string $body_html    HTML body.
+	 * @param string $body_html    HTML body. A field equal to the current default is stored as the default (empty).
 	 * @param bool   $enabled      Whether the template is active.
 	 * @return bool True on success.
 	 */
@@ -486,7 +494,22 @@ class EmailEditor {
 		$table = $wpdb->prefix . 'bn_email_templates';
 
 		$existing = $this->get_saved( $type );
-		$data     = array(
+
+		// Only the fields the owner changed are stored: a field equal to the default the editor showed
+		// (the current language) is stored empty (a NULL preheader) and renders from the translation, so
+		// it keeps following the site language. A switched-on template with no changed field has no row.
+		$default      = \BuddyNext\Notifications\EmailDefaults::default_template( $type );
+		$same         = static fn( string $field, string $value ): bool => null !== $default
+			&& trim( (string) preg_replace( '/>\s+</', '><', $value ) ) === trim( (string) preg_replace( '/>\s+</', '><', (string) $default[ $field ] ) );
+		$subject      = $same( 'subject', $subject ) ? '' : $subject;
+		$preview_text = $same( 'preview_text', $preview_text ) ? null : $preview_text;
+		$body_html    = $same( 'body_html', $body_html ) ? '' : $body_html;
+		if ( $enabled && '' === $subject && null === $preview_text && '' === $body_html ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			return ! $existing || false !== $wpdb->delete( $table, array( 'type' => $type ), array( '%s' ) );
+		}
+
+		$data    = array(
 			'type'         => $type,
 			'subject'      => $subject,
 			'preview_text' => $preview_text,
@@ -494,7 +517,7 @@ class EmailEditor {
 			'enabled'      => $enabled ? 1 : 0,
 			'updated_at'   => current_time( 'mysql', true ),
 		);
-		$formats  = array( '%s', '%s', '%s', '%s', '%d', '%s' );
+		$formats = array( '%s', '%s', '%s', '%s', '%d', '%s' );
 
 		if ( $existing ) {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
@@ -548,7 +571,7 @@ class EmailEditor {
 			return false;
 		}
 
-		$saved    = $this->get_saved( $slug );
+		$saved    = \BuddyNext\Notifications\EmailDefaults::template( $slug );
 		$defaults = self::with_seed_wording( $slug, $defaults );
 		$subject  = $draft['subject'] ?? ( $saved ? $saved->subject : $defaults['subject'] );
 		$body     = $draft['body'] ?? ( $saved ? $saved->body_html : $defaults['body'] );
@@ -566,7 +589,7 @@ class EmailEditor {
 			'{{login_url}}'            => \BuddyNext\Core\PageRouter::login_url( '' ),
 			'{{unsubscribe_url}}'      => \BuddyNext\Core\PageRouter::notification_prefs_url(),
 			'{{current_year}}'         => gmdate( 'Y' ),
-			'{{site_name}}'            => wp_specialchars_decode( buddynext_site_name(), ENT_QUOTES ),
+			'{{site_name}}'            => wp_specialchars_decode( buddynext_site_name(), ENT_QUOTES ), // decode-ok: sample value for the admin-only email preview, whose body the same admin authors as HTML; real sends escape tokens in EmailSender.
 			'{{site_url}}'             => home_url(),
 
 			// (2) Per-template tokens the shipped templates carry and their
@@ -739,13 +762,8 @@ class EmailEditor {
 		$slug  = $this->sanitize_template_type( sanitize_text_field( wp_unslash( $_POST['template_slug'] ?? '' ) ) );
 		$table = $wpdb->prefix . 'bn_email_templates';
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		// With no row the email sends its default, translated, again (EmailDefaults::template()).
 		$wpdb->delete( $table, array( 'type' => $slug ), array( '%s' ) );
-
-		// Re-seed the catalogue default row immediately: EmailSender::send_now()
-		// returns early when a template row is missing, so a bare delete would
-		// silently kill this event's real emails until the owner re-saved the
-		// editor (the editor itself shows catalogue defaults, masking the gap).
-		\BuddyNext\Core\Installer::reseed_email_templates();
 
 		$redirect = $this->hub_url(
 			array(
@@ -823,7 +841,8 @@ class EmailEditor {
 			$active_def     = $first_category[ $active_slug ];
 		}
 
-		$saved        = $this->get_saved( $active_slug );
+		// What sends: the owner's changed fields over the live default.
+		$saved        = \BuddyNext\Notifications\EmailDefaults::template( $active_slug );
 		$active_def   = self::with_seed_wording( $active_slug, $active_def );
 		$subject      = $saved ? $saved->subject : $active_def['subject'];
 		$preview_text = $saved ? $saved->preview_text : $active_def['preview'];

@@ -1,0 +1,73 @@
+/*
+ * "Finish setting up your profile" prompt: a small card pinned to the bottom of a
+ * page that opted out of the onboarding redirect. It never covers the page's own
+ * controls for long: Continue opens the wizard, Not now hides it for a day.
+ */
+
+.bn-ob-prompt {
+	position: fixed;
+	inset-block-end: var(--bn-s4);
+	inset-inline-end: var(--bn-s4);
+	z-index: var(--bn-z-menu);
+	box-sizing: border-box;
+	inline-size: min(360px, calc(100vw - 2 * var(--bn-s4)));
+	padding: var(--bn-s4);
+	border: 1px solid var(--bn-line);
+	border-radius: var(--bn-r-lg);
+	background: var(--bn-surface);
+	box-shadow: var(--bn-shadow-lg);
+	color: var(--bn-ink);
+	font-family: var(--bn-font-body);
+}
+
+.bn-ob-prompt__title {
+	margin: 0 0 var(--bn-s1);
+	font-size: var(--bn-text-base);
+	font-weight: var(--bn-fw-semibold);
+	line-height: var(--bn-leading-snug);
+}
+
+.bn-ob-prompt__text {
+	margin: 0 0 var(--bn-s3);
+	color: var(--bn-ink-2);
+	font-size: var(--bn-text-sm);
+	line-height: var(--bn-leading-body);
+}
+
+.bn-ob-prompt__actions {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: flex-end;
+	gap: var(--bn-s2);
+}
+
+.bn-ob-prompt__actions form {
+	margin: 0;
+}
+
+.bn-ob-prompt__actions .bn-btn {
+	min-block-size: var(--bn-tap, 40px);
+}
+
+@media (max-width: 640px) {
+	.bn-ob-prompt {
+		inset-inline: var(--bn-s3);
+		inset-block-end: var(--bn-s3);
+		inline-size: auto;
+	}
+
+	/* Clear the BuddyNext bottom tab bar where the page has one. */
+	body:has(.bn-mobile-nav) .bn-ob-prompt {
+		inset-block-end: calc(var(--bn-mobile-nav-h, 60px) + var(--bn-s3));
+	}
+
+	.bn-ob-prompt__actions .bn-btn {
+		flex: 1 1 0;
+		justify-content: center;
+	}
+
+	.bn-ob-prompt__actions form {
+		display: flex;
+		flex: 1 1 0;
+	}
+}

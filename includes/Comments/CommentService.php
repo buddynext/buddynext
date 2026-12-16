@@ -1365,8 +1365,8 @@ class CommentService {
 	/**
 	 * Whether a member may add a comment to a post: the rule the post card's Comment control follows.
 	 *
-	 * Comments switched on, the "Comment on posts" ability, not banned from the post's Space, and the
-	 * post published. The template and the congratulate state both ask here, so they cannot drift.
+	 * Comments switched on, the "Comment on posts" ability, not banned from the post's Space, the
+	 * post published, and no MediaVerse item on it with comments turned off. The template and the congratulate state both ask here, so they cannot drift.
 	 * Blocks and the like are the write's own gate (InteractionGuard); this is the offer, not the write.
 	 *
 	 * @since 1.3.1
@@ -1384,6 +1384,10 @@ class CommentService {
 		}
 		$space_id = (int) ( $post['space_id'] ?? 0 );
 		if ( $space_id > 0 && buddynext_service( 'permissions' )->is_space_banned( $viewer, $space_id ) ) {
+			return false;
+		}
+		// MediaVerse owns whether one of its items takes comments; a post carrying one that does not, does not either.
+		if ( \BuddyNext\Bridges\WPMediaVerseBridge::comments_closed( $post['media_ids'] ?? array(), $viewer ) ) {
 			return false;
 		}
 		return buddynext_can( $viewer, 'buddynext-comments/create' );

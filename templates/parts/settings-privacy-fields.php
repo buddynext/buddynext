@@ -115,19 +115,6 @@ $bn_capture = static function ( string $part, array $vars ): string {
 	return (string) ob_get_clean();
 };
 
-// Site-wide search-engine indexing policy. A member profile (the "people" hub)
-// is eligible for indexing ONLY under the 'all' policy; 'public_posts' (the
-// shipped default) and 'none' force noindex on every profile upstream
-// (\BuddyNext\Core\PageRouter adds it via wp_robots), so the per-member opt-in
-// below cannot take effect. When the policy excludes profiles we disable the
-// toggle and explain why, rather than offering an opt-in that silently does
-// nothing. We never flip the site setting from here - that is the owner's call.
-$bn_indexing_policy    = (string) get_option( 'buddynext_google_indexing', 'public_posts' );
-$bn_profiles_indexable = ( 'all' === $bn_indexing_policy );
-$bn_search_hint        = $bn_profiles_indexable
-	? __( 'When off, search engines are asked not to list your profile.', 'buddynext' )
-	: __( "Your community's settings currently keep all member profiles out of search engines.", 'buddynext' );
-
 // Privacy section — audience + gate selects, then toggles. Each
 // select row carries its own option set (index 6); toggle rows pass an empty
 // set (the partial reads that as the toggle variant) and an optional disabled
@@ -140,9 +127,7 @@ $privacy_rows = array(
 	array( 'toggle', 'bn_account_private', __( 'Private account', 'buddynext' ), $privacy_account_private, 'bn-ep-privacy-private-lbl', __( 'Only approved followers see your posts. New follows arrive as requests you can accept or decline.', 'buddynext' ), array() ),
 	array( 'toggle', 'bn_privacy_show_online', __( "Show when I'm online", 'buddynext' ), (bool) $bn_privacy['bn_privacy_show_online'], 'bn-ep-privacy-online-lbl', __( 'Off hides your green dot and online status everywhere in the community. While it is off you do not see who else is online either.', 'buddynext' ), array() ),
 	array( 'toggle', 'bn_privacy_show_in_directory', __( 'Show me in the member directory', 'buddynext' ), $privacy_show_in_directory, 'bn-ep-privacy-dir-lbl', __( 'Turn off to keep your profile out of the Members directory.', 'buddynext' ), array() ),
-	// Shown off while the community keeps profiles out of search; the member's own
-	// choice stays stored (a disabled toggle never saves) for when the owner allows it.
-	array( 'toggle', 'bn_privacy_search_indexable', __( 'Show my profile to search engines', 'buddynext' ), $bn_profiles_indexable && $privacy_search_indexable, 'bn-ep-privacy-search-lbl', $bn_search_hint, array(), ! $bn_profiles_indexable ),
+	array( 'toggle', 'bn_privacy_search_indexable', __( 'Show my profile to search engines', 'buddynext' ), $privacy_search_indexable, 'bn-ep-privacy-search-lbl', __( 'When off, search engines are asked not to list your profile.', 'buddynext' ), array() ),
 );
 
 if ( $bn_dm_options ) {

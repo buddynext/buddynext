@@ -111,6 +111,33 @@ class HiddenRowsCountTest extends \WP_UnitTestCase {
 		$this->assertCount( $counts['unread'], $items['items'] );
 	}
 
+	/**
+	 * The notifications page's "This week" figures count only what the list shows: a lapsed
+	 * learner's hidden "You are enrolled" row read "This week 1 notification" beside an empty list.
+	 *
+	 * @return void
+	 */
+	public function test_this_week_counts_leave_out_the_rows_the_list_hides(): void {
+		$hidden = $this->row( self::PARTNER_TYPE );
+		$read   = $this->row( 'bn.mention' );
+		$this->service->mark_read( $read, $this->member );
+		global $wpdb;
+		$wpdb->update( $wpdb->prefix . 'bn_notifications', array( 'is_read' => 1 ), array( 'id' => $hidden ) );
+
+		$hide = $this->hide( array( $hidden ) );
+		wp_cache_flush();
+		$stats = ( new \BuddyNext\Sidebar\WidgetService( new \BuddyNext\Sidebar\WidgetCache() ) )->weekly_stats( $this->member );
+		$week  = $this->service->count_between( $this->member, time() - WEEK_IN_SECONDS );
+		$items = $this->service->list_for_user( $this->member, null, 50, 'all' );
+		remove_filter( 'buddynext_notification_visible_rows', $hide );
+
+		$this->assertCount( 1, $items['items'], 'precondition: the list shows one row' );
+		$this->assertSame( 1, $week );
+		$this->assertSame( 1, $stats['notifications'], 'This week counted a row the list hides.' );
+		$this->assertSame( 1, $stats['read'], 'Read this week counted a row the list hides.' );
+		$this->assertSame( 0, $this->service->count_between( $this->member, time() - 2 * WEEK_IN_SECONDS, time() - WEEK_IN_SECONDS ), 'Last week is empty.' );
+	}
+
 	public function test_a_blocked_authors_row_leaves_the_badge_on_block_and_returns_on_unblock(): void {
 		$author = self::factory()->user->create();
 		$this->row( self::PARTNER_TYPE, $author );

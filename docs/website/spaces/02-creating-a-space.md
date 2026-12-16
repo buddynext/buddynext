@@ -86,7 +86,7 @@ Content that belongs to a companion plugin is not BuddyNext's to delete, so dele
 - **Eventonomy:** BuddyNext tells Eventonomy, which closes the events homed in the space.
 - **Member Blog and Listing plugins:** articles and listings stay where they are, and their feed cards move to the site feed or another open space.
 
-Sub-spaces are **not** deleted. If the space you delete is a parent, each of its sub-spaces is kept and moved up to the top level, becoming an independent space with all of its own members and posts intact - rather than being removed or left pointing at a parent that no longer exists.
+Sub-spaces are **not** deleted. If the space you delete is a parent, each of its sub-spaces is kept and moved up to the top level, becoming an independent space with all of its own members and posts intact - rather than being removed or left pointing at a parent that no longer exists. Each sub-space owner other than you gets one notification (bell and email, following their notification settings) saying their sub-space is now a top-level space, and whether it arrived archived because they are at their limit.
 
 Only the owner or a site admin can delete a space.
 
@@ -113,7 +113,7 @@ These settings live under the plugin's Spaces settings. They set the platform-wi
 | Setting | What it does | Default |
 |---------|--------------|---------|
 | Who can create spaces | Set under **People > Roles & Capabilities** (the **Create spaces** row); this tab links there. Set it to admins to run a curated, official-spaces-only community. | Any member |
-| Maximum spaces per member | The cap on how many active spaces one member may own. Archived spaces do not count toward the cap. Untick the box for no limit. | 0 (unlimited) |
+| Maximum spaces per member | The cap on how many active top-level spaces one member may start. Archived spaces and sub-spaces do not count toward it: sub-spaces follow Maximum sub-spaces per parent. Moving a sub-space to the top level, restoring an archived space, or receiving one by transfer counts as starting one, and deleting a parent is refused while your own sub-spaces would put you past the limit. Another member's sub-space that would put them past it becomes a top-level space archived, so nothing is lost and they can restore it once under the limit. Untick the box for no limit. | 0 (unlimited) |
 | Allow sub-spaces | Whether members may nest a space under a parent space. Turn off to keep every space top-level. | On |
 | Maximum sub-spaces per parent | The cap on how many sub-spaces a single parent space may contain. Untick the box for no limit. | 0 (unlimited) |
 | Default visibility for new spaces | The type a new space starts with (Open, Private, or Secret). Owners can still change it per space. | Open |

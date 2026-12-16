@@ -14,6 +14,7 @@
  * @var int    $current_user_id Required. Viewing user ID.
  * @var int    $thread_tone        Optional. Avatar tone slot 1..8 for the other user. Default 1.
  * @var string $thread_initials    Optional. Two-character initials for the other user. Default ''.
+ * @var bool   $is_group           Optional. Group thread: incoming bubbles name their sender. Default false.
  * @var string $thread_avatar_html Optional. The other user's get_avatar() markup; rendered in the
  *                                 bubble avatar when it carries a real image (matching the thread
  *                                 header), else falls back to initials. Default ''.
@@ -38,6 +39,7 @@ $args = array(
 	'thread_tone'        => isset( $thread_tone ) ? (int) $thread_tone : 1,
 	'thread_initials'    => isset( $thread_initials ) ? (string) $thread_initials : '',
 	'thread_avatar_html' => isset( $thread_avatar_html ) ? (string) $thread_avatar_html : '',
+	'is_group'           => isset( $is_group ) ? (bool) $is_group : false,
 	'classes'            => isset( $classes ) ? (array) $classes : array(),
 );
 
@@ -54,8 +56,8 @@ $th_tone     = (int) $args['thread_tone'];
 $th_initials = (string) $args['thread_initials'];
 $th_avatar   = (string) $args['thread_avatar_html'];
 
-$msg_id      = absint( $msg['id'] ?? 0 );
-$msg_body    = wp_kses(
+$msg_id   = absint( $msg['id'] ?? 0 );
+$msg_body = wp_kses(
 	$msg['body'] ?? '',
 	array(
 		'br'     => array(),
@@ -63,9 +65,20 @@ $msg_body    = wp_kses(
 		'strong' => array(),
 	)
 );
-$msg_at      = $msg['created_at'] ?? '';
-$msg_uid     = absint( $msg['sender_id'] ?? 0 );
-$is_mine     = $msg_uid === $viewer;
+$msg_at   = $msg['created_at'] ?? '';
+$msg_uid  = absint( $msg['sender_id'] ?? 0 );
+$is_mine  = $msg_uid === $viewer;
+
+// The bubble shows its own author: the message's sender name and avatar when the
+// row carries them, the thread's other member otherwise (1:1 rows from older callers).
+$sender_name = (string) ( $msg['sender_name'] ?? '' );
+if ( '' !== $sender_name || '' !== (string) ( $msg['sender_avatar'] ?? '' ) ) {
+	$bn_helpers  = \BuddyNext\Messages\MessagesData::helpers();
+	$th_tone     = $bn_helpers['tone_fn']( $msg_uid );
+	$th_avatar   = (string) ( $msg['sender_avatar'] ?? '' );
+	$th_initials = $bn_helpers['initials_fn']( $sender_name );
+}
+$show_sender = ! $is_mine && (bool) $args['is_group'] && '' !== $sender_name;
 $reactions   = (array) ( $msg['reactions'] ?? array() );
 $reply_to    = $msg['reply_to'] ?? null;
 $media       = is_array( $msg['media'] ?? null ) ? $msg['media'] : null;
@@ -139,6 +152,9 @@ endif;
 	<?php endif; ?>
 
 	<div class="bn-dm-msg__content">
+		<?php if ( $show_sender ) : ?>
+			<span class="bn-dm-msg__sender"><?php echo esc_html( $sender_name ); ?></span>
+		<?php endif; ?>
 		<?php
 		// Media renders BARE (outside the text bubble): an image/video/audio/file
 		// gets its own presentation — never the blue chat-bubble wrap — matching

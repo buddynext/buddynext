@@ -8,8 +8,8 @@
  * Twitter / X, Mastodon), and search engines.
  *
  * Hooked once per request from the single-post template via
- * {@see self::emit_for_post()}. Private / followers-only posts are tagged
- * noindex so they never leak into search-engine indices.
+ * {@see self::emit_for_post()}. A post a guest cannot read never reaches here:
+ * the router answers 404 first, which keeps it out of search engines.
  *
  * @package BuddyNext\Feed
  * @since   1.5.0
@@ -26,11 +26,6 @@ use BuddyNext\Core\PageRouter;
  * Builds and emits head-meta tags for the single-post permalink page.
  */
 class SinglePostMeta {
-
-	/**
-	 * Maximum characters in the meta description / OG description.
-	 */
-	private const DESCRIPTION_MAX = 160;
 
 	/**
 	 * Maximum characters in the document <title> excerpt portion.
@@ -74,6 +69,7 @@ class SinglePostMeta {
 		HeadMeta::emit(
 			array(
 				'url'         => PageRouter::post_url( $post_id ),
+				'hub'         => 'post',
 				'item'        => true,
 				'title'       => self::build_document_title( $post ),
 				'description' => self::build_description( $post ),
@@ -85,7 +81,6 @@ class SinglePostMeta {
 				// content imagery, which is what keeps twitter:card honest.
 				'image'       => self::resolve_image_url( $post, $author_id ),
 				'type'        => 'article',
-				'noindex'     => self::is_search_excluded( $post ),
 				'extra'       => $extra,
 			)
 		);
@@ -126,7 +121,7 @@ class SinglePostMeta {
 		if ( '' === $excerpt ) {
 			return (string) get_bloginfo( 'description' );
 		}
-		return self::truncate( $excerpt, self::DESCRIPTION_MAX );
+		return self::truncate( $excerpt, HeadMeta::DESCRIPTION_MAX );
 	}
 
 	/**
@@ -195,37 +190,6 @@ class SinglePostMeta {
 		// own is the signal HeadMeta needs to emit an honest `summary` card; it
 		// applies the site fallback itself, after that decision.
 		return HeadMeta::first_usable_image( $candidates );
-	}
-
-	/**
-	 * Return true when the post should be tagged noindex (private or restricted).
-	 *
-	 * @param array<string,mixed> $post Hydrated post record.
-	 * @return bool
-	 */
-	private static function is_search_excluded( array $post ): bool {
-		$privacy = (string) ( $post['privacy'] ?? 'public' );
-		if ( in_array( $privacy, array( 'private', 'followers', 'connections', 'space_members', 'members' ), true ) ) {
-			return true;
-		}
-
-		$space_id = (int) ( $post['space_id'] ?? 0 );
-		if ( $space_id > 0 ) {
-			global $wpdb;
-			// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-			$type = (string) $wpdb->get_var(
-				$wpdb->prepare(
-					"SELECT type FROM {$wpdb->prefix}bn_spaces WHERE id = %d LIMIT 1",
-					$space_id
-				)
-			);
-			// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-			if ( in_array( $type, array( 'secret', 'private' ), true ) ) {
-				return true;
-			}
-		}
-
-		return false;
 	}
 
 	/**

@@ -3330,6 +3330,24 @@
                         "schema": {
                             "type": "string"
                         }
+                    },
+                    {
+                        "name": "type",
+                        "in": "query",
+                        "required": false,
+                        "description": "",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "id",
+                        "in": "query",
+                        "required": false,
+                        "description": "",
+                        "schema": {
+                            "type": "integer"
+                        }
                     }
                 ],
                 "responses": {
@@ -6303,6 +6321,54 @@
                 ],
                 "operationId": "get_buddynext_pro_v1_tiers",
                 "summary": "GET /buddynext-pro/v1/tiers",
+                "parameters": [
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "required": false,
+                        "description": "Which plans to list: current (every plan not archived), active, unlisted, inactive, archived or all. Default all.",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "current",
+                                "active",
+                                "unlisted",
+                                "inactive",
+                                "archived",
+                                "all"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "required": false,
+                        "description": "Only plans whose name contains this text.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "required": false,
+                        "description": "Page of results, from 1.",
+                        "schema": {
+                            "type": "integer",
+                            "default": 1
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "required": false,
+                        "description": "Plans per page, up to 100.",
+                        "schema": {
+                            "type": "integer",
+                            "default": 100
+                        }
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "Success.",

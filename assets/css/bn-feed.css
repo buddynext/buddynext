@@ -5114,13 +5114,25 @@ a.bn-composer__error-retry[hidden] { display: none; }
 
 /* Phone: the author name, the time link and the "See all" links are real targets (40px), not text-height lines. */
 @media (max-width: 640px) {
-	.bn-post-card__author-name,
-	.bn-post-card__time-link,
 	.bn-sidebar-see-all,
 	.bn-rail__spaces-all {
 		display: inline-flex;
 		align-items: center;
 		min-block-size: 40px;
+	}
+
+	/* The byline links get their 40px from the shared hit area (bn-base.css), not a min-height: inside the wrapping
+	   byline row a min-height made every line 40px tall, so name, action, pill and time stacked into four tall rows.
+	   The time sits just under the name, so the name's area grows upward and the time's downward: they never overlap. */
+	.bn-post-card__author-name,
+	.bn-post-card__time-link {
+		--bn-hit: var(--bn-tap);
+	}
+	.bn-post-card__author-name::after {
+		inset-block: min(0px, calc(100% - var(--bn-hit))) 0;
+	}
+	.bn-post-card__time-link::after {
+		inset-block: 0 min(0px, calc(100% - var(--bn-hit)));
 	}
 }
 

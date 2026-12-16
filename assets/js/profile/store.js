@@ -2642,10 +2642,9 @@ async function doBlock( ctx ) {
 		if ( ! res.ok ) { throw res; }
 		ctx.isBlocked = true;
 		bnToast( ( ctx.displayName ? fmt( t( 'memberBlockedNamed', '%s blocked' ), ctx.displayName ) : t( 'memberBlocked', 'Member blocked' ) ), { tone: 'success' } );
-		// After block we redirect to the members directory since the profile is no longer accessible.
-		setTimeout( function () {
-			window.location.href = ( ctx.peopleUrl || '/members/' );
-		}, 800 );
+		// The profile is gone for a blocker: reload at once so the server's
+		// "You blocked X" page replaces it, leaving no stale buttons to press.
+		window.location.reload();
 	} catch ( e ) {
 		toastRestError( e, t( 'blockFailed', 'Could not block. Try again.' ) );
 	} finally {

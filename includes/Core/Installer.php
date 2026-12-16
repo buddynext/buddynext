@@ -539,8 +539,12 @@ class Installer {
 	/**
 	 * Bump when a default in email_default_history() changes, so the upgrade moves
 	 * unedited copies to the new wording.
+	 * 7 (1.3.3): defaults are no longer stored; the step deletes every row that is only a default.
+	 * 8 (1.3.3): and clears each default field of an edited row, so only the owner's own words are stored.
+	 * 9 (1.3.3): and recognises the earlier wordings that had no history entry (the 24-hour verification email).
+	 * 10 (1.3.3): and every wording any release seeded (bin/check-email-default-history.php): renamed and retired types too.
 	 */
-	private const EMAIL_DEFAULTS_VERSION = 6;
+	private const EMAIL_DEFAULTS_VERSION = 10;
 
 	/**
 	 * Ids of the posts, comments and share notes the old save path wrote (see run()).
@@ -1360,6 +1364,10 @@ class Installer {
 		// v72: discussion links saved before the bridge stopped encoding slugs twice.
 		self::maybe_migrate_jetonomy_link_encoding();
 
+		// 1.3.3: the site-wide "Search engine indexing" setting is retired. Indexing is left to
+		// WordPress (Settings > Reading) and the SEO plugin; nothing reads the option any more.
+		delete_option( 'buddynext_google_indexing' );
+
 		// v11: migrate the per-space settings from autoloaded bn_space_{id}_* options
 		// into bn_space_meta (the canonical field store). Runs after the field
 		// registry boots on init, so register_meta sanitisation applies. Removes the
@@ -1636,13 +1644,12 @@ class Installer {
 	 */
 	private static function member_text_limits(): array {
 		global $wpdb;
-		$p = $wpdb->prefix;
 
-		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- one-off, table names are the site prefix.
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- one-off read of the plugin's own tables.
 		return array(
-			'posts'    => (int) $wpdb->get_var( "SELECT MAX(id) FROM {$p}bn_posts" ),
-			'comments' => (int) $wpdb->get_var( "SELECT MAX(id) FROM {$p}bn_comments" ),
-			'shares'   => (int) $wpdb->get_var( "SELECT MAX(id) FROM {$p}bn_shares" ),
+			'posts'    => (int) $wpdb->get_var( "SELECT MAX(id) FROM {$wpdb->prefix}bn_posts" ),
+			'comments' => (int) $wpdb->get_var( "SELECT MAX(id) FROM {$wpdb->prefix}bn_comments" ),
+			'shares'   => (int) $wpdb->get_var( "SELECT MAX(id) FROM {$wpdb->prefix}bn_shares" ),
 		);
 		// phpcs:enable
 	}
@@ -1882,9 +1889,9 @@ class Installer {
 					break;
 				}
 				$after = (int) end( $ids );
-				$in    = implode( ',', array_map( 'intval', $ids ) );
-				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- ids are cast to int, $to is a fixed literal.
-				$moved[ $to ] += (int) $wpdb->query( "UPDATE {$table} SET privacy = '{$to}', updated_at = UTC_TIMESTAMP() WHERE id IN ({$in}) AND privacy + 0 = 0" );
+				$in    = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- table is the site prefix; $in is one %d per id.
+				$moved[ $to ] += (int) $wpdb->query( $wpdb->prepare( "UPDATE {$table} SET privacy = %s, updated_at = UTC_TIMESTAMP() WHERE id IN ({$in}) AND privacy + 0 = 0", array_merge( array( $to ), array_map( 'intval', $ids ) ) ) );
 				foreach ( $ids as $id ) {
 					wp_cache_delete( 'post_' . (int) $id, \BuddyNext\Feed\PostService::CACHE_GROUP );
 				}
@@ -2938,7 +2945,7 @@ class Installer {
 
 		self::install_schema();
 
-		self::seed_email_templates( $wpdb->prefix );
+		self::migrate_email_template_types( $wpdb->prefix );
 
 		// v17: MUST run before the profile seeder — it renames the legacy
 		// skills-group field key interests->skills so the seeder's INSERT IGNORE
@@ -3016,6 +3023,10 @@ class Installer {
 		// version is a migration marker, not a health report — but the health is now
 		// asked separately, and re-asked from scratch after this.
 		self::flush_schema_check();
+
+		// Onboarding is on by default, so activation is when it goes live: every member
+		// already here is the existing community. A no-op once stamped.
+		\BuddyNext\Onboarding\OnboardingService::stamp_gate_since( time() );
 
 		// Fresh install: give the new community the full experience on day one
 		// (discovery, DM, engagement surfaces, default notifications, baseline
@@ -3994,32 +4005,12 @@ class Installer {
 	}
 
 	/**
-	 * Insert default email templates using INSERT IGNORE so existing
-	 * customised templates are never overwritten on upgrade.
+	 * The default email templates: the list below plus one for every type the Email
+	 * Templates screen defines but the list does not.
 	 *
-	 * @param string $p Table prefix.
-	 */
-	/**
-	 * Public wrapper: restore any missing seeded email-template rows.
-	 *
-	 * INSERT IGNORE recreates only absent types, so owner-customized rows are
-	 * never touched. Used by the template editor's "Reset to default" so a
-	 * reset restores the seeded copy instead of leaving a dead type whose
-	 * event emails silently stop sending.
-	 *
-	 * @return void
-	 */
-	public static function reseed_email_templates(): void {
-		global $wpdb;
-		self::seed_email_templates( $wpdb->prefix );
-	}
-
-	/**
-	 * The default email-template rows: the seed list plus a row for every type the
-	 * Email Templates screen defines but the list does not.
-	 *
-	 * One list for the seeder and for email_default_history(), so the wording a fresh
-	 * site gets and the wording an upgrade moves unedited copies to cannot drift.
+	 * Not stored: EmailDefaults::template() renders a type from here, in the current
+	 * language, until the owner edits it. One list for sending and for
+	 * email_default_history(), so they cannot drift.
 	 *
 	 * @return array<int, array{type: string, subject: string, preview_text: string, body_html: string}>
 	 */
@@ -4183,22 +4174,9 @@ class Installer {
 			),
 		);
 
-		// Anything the Email Templates screen offers, but this list forgot.
-		//
-		// A type with no row in bn_email_templates CANNOT SEND: EmailSender::send_now()
-		// looks the row up and returns false when it is absent - silently, with no log
-		// line and no notice, and the in-app notification has already been written so
-		// the bell looks right. Fourteen emailable types were in that state, including
-		// every moderation message: warned, content removed, post rejected, reinstated.
-		//
-		// The cause is two hand-maintained lists. This one seeds rows; EmailEditor's
-		// catalogue defines what an owner can edit. Nothing kept them in step, and
-		// bn.space_ownership_received had drifted out of this one while sitting in the
-		// other - editable on screen, unable to send.
-		//
-		// So the catalogue is now the backstop: every entry it defines gets a row, with
-		// its own default copy. Adding a template there is enough; forgetting to add it
-		// here can no longer cost a member their mail.
+		// Anything the Email Templates screen offers, but this list forgot: the catalogue
+		// is the backstop, so every type an owner can edit has a default to send from
+		// (EmailDefaults::template()). Adding a template there is enough.
 		if ( class_exists( '\\BuddyNext\\Admin\\EmailEditor' ) ) {
 			$known = array_column( $templates, 'type' );
 
@@ -4353,6 +4331,70 @@ class Installer {
 			),
 		);
 
+		// Wordings that shipped without an entry above, found by reading the seeded defaults of every
+		// release tag. All English: defaults were seeded in English before 1.3.0, and none of these
+		// was ever translated. A stored copy still holding one is recognised and goes live again.
+		$earlier = array(
+			// Until 1.0.7 the verification email said the link lasts 24 hours; it lasts 48
+			// (VerificationService). Until 1.0.3 its subject, like the others below, used an em-dash.
+			'email_verify'              => array(
+				array(
+					'subject'   => 'Verify your email address — {{site_name}}',
+					'body_html' => '<p>Hi {{user_name}},</p><p>Please verify your email address by clicking the link below:</p><p><a href="{{verify_url}}">Verify my email</a></p><p>This link expires in 24 hours.</p>',
+				),
+				array( 'body_html' => '<p>Hi {{user_name}},</p><p>Please verify your email address by clicking the link below:</p><p><a href="{{verify_url}}">Verify my email</a></p><p>This link expires in 24 hours.</p>' ),
+			),
+			'email_change_confirm'      => array( array( 'subject' => 'Confirm your new email address — {{site_name}}' ) ),
+			'bn.appeal_resolved'        => array( array( 'subject' => 'Your appeal has been reviewed — {{site_name}}' ) ),
+			'bn.member_suspended'       => array( array( 'subject' => 'Your account has been suspended — {{site_name}}' ) ),
+			'bn.new_report'             => array( array( 'subject' => 'New content report awaiting review — {{site_name}}' ) ),
+			'bn.post_commented'         => array( array( 'subject' => 'New comment on your post — {{site_name}}' ) ),
+			'bn.space_join_requested'   => array( array( 'subject' => 'New join request for your space — {{site_name}}' ) ),
+			'bn.space_request_approved' => array( array( 'subject' => 'Your space join request was approved — {{site_name}}' ) ),
+			'bn.strike_issued'          => array( array( 'subject' => 'A moderation action has been taken on your account — {{site_name}}' ) ),
+			'bn.strike_warning'         => array( array( 'subject' => 'Warning: your account has received multiple strikes — {{site_name}}' ) ),
+			'welcome'                   => array(
+				array(
+					'subject'   => 'Welcome to {{site_name}}!',
+					'body_html' => '<p>Hi {{user_name}},</p><p>Welcome to {{site_name}}! Your account is all set — <a href="{{site_url}}">start exploring</a>.</p>',
+				),
+			),
+			// Until 1.2.3 (catalogue default, stored through wpautop()), and as bn.unsuspension_confirmation
+			// (renamed, EMAIL_TYPE_RENAMES) until 1.1.5.
+			'bn.user_unsuspended'       => array(
+				array(
+					'subject'      => 'Your account suspension has been lifted — {{site_name}}',
+					'preview_text' => 'Welcome back — your suspension has been lifted',
+					'body_html'    => '<p>Hi {{user_name}},</p><p>Good news — your account suspension on {{site_name}} has been lifted. You can post and interact with the community again.</p><p>Please review our community guidelines to keep your account in good standing.</p><p><a href="{{unsubscribe_url}}">Unsubscribe</a></p>',
+				),
+				array( 'subject' => 'Your {{site_name}} account suspension has been lifted' ),
+				array(
+					'preview_text' => 'Welcome back — your account is active again.',
+					'body_html'    => "<p>Hi {{recipient_name}},</p>\n<p>Good news — your account at <strong>{{site_name}}</strong> has been restored and you can participate again.</p>\n<p><a href=\"{{site_url}}\">Return to the community →</a></p>\n",
+				),
+			),
+		);
+		// 0.2.0: each email's link opened the site home page ({{site_url}}), not the item.
+		$first_release = array(
+			'bn.new_follower'           => array( array( 'body_html' => '<p>Hi {{user_name}},</p><p>You have a new follower on {{site_name}}. <a href="{{site_url}}">See who it is.</a></p><p><a href="{{unsubscribe_url}}">Unsubscribe</a></p>' ) ),
+			'bn.connection_requested'   => array( array( 'body_html' => '<p>Hi {{user_name}},</p><p>You have a new connection request on {{site_name}}. <a href="{{site_url}}">View the request.</a></p><p><a href="{{unsubscribe_url}}">Unsubscribe</a></p>' ) ),
+			'bn.connection_accepted'    => array( array( 'body_html' => '<p>Hi {{user_name}},</p><p>Your connection request was accepted on {{site_name}}. <a href="{{site_url}}">View your connections.</a></p><p><a href="{{unsubscribe_url}}">Unsubscribe</a></p>' ) ),
+			'bn.mention'                => array( array( 'body_html' => '<p>Hi {{user_name}},</p><p>You were mentioned in a post on {{site_name}}. <a href="{{site_url}}">See the post.</a></p><p><a href="{{unsubscribe_url}}">Unsubscribe</a></p>' ) ),
+			'bn.post_reacted'           => array( array( 'body_html' => '<p>Hi {{user_name}},</p><p>Your post received a reaction on {{site_name}}. <a href="{{site_url}}">See the reactions.</a></p><p><a href="{{unsubscribe_url}}">Unsubscribe</a></p>' ) ),
+			'bn.post_commented'         => array( array( 'body_html' => '<p>Hi {{user_name}},</p><p>Your post received a new comment on {{site_name}}. <a href="{{site_url}}">View the comment.</a></p><p><a href="{{unsubscribe_url}}">Unsubscribe</a></p>' ) ),
+			'bn.post_shared'            => array( array( 'body_html' => '<p>Hi {{user_name}},</p><p>Your post was shared on {{site_name}}. <a href="{{site_url}}">View the share.</a></p><p><a href="{{unsubscribe_url}}">Unsubscribe</a></p>' ) ),
+			'bn.space_invite'           => array( array( 'body_html' => '<p>Hi {{user_name}},</p><p>You have been invited to join a space on {{site_name}}. <a href="{{site_url}}">View the invitation.</a></p><p><a href="{{unsubscribe_url}}">Unsubscribe</a></p>' ) ),
+			'bn.space_join_requested'   => array( array( 'body_html' => '<p>Hi {{user_name}},</p><p>A new member has requested to join your space on {{site_name}}. <a href="{{site_url}}">Review the request.</a></p><p><a href="{{unsubscribe_url}}">Unsubscribe</a></p>' ) ),
+			'bn.space_request_approved' => array( array( 'body_html' => '<p>Hi {{user_name}},</p><p>Your request to join a space on {{site_name}} has been approved. <a href="{{site_url}}">Visit the space.</a></p><p><a href="{{unsubscribe_url}}">Unsubscribe</a></p>' ) ),
+			'bn.daily_digest'           => array( array( 'body_html' => '<p>Hi {{user_name}},</p><p>Here\'s a summary of your notifications from today on <a href="{{site_url}}">{{site_name}}</a>:</p>{{notification_list}}<p><a href="{{unsubscribe_url}}">Unsubscribe from digest emails</a></p>' ) ),
+			'bn.weekly_digest'          => array( array( 'body_html' => '<p>Hi {{user_name}},</p><p>Here\'s a summary of your notifications from this week on <a href="{{site_url}}">{{site_name}}</a>:</p>{{notification_list}}<p><a href="{{unsubscribe_url}}">Unsubscribe from digest emails</a></p>' ) ),
+		);
+		foreach ( array( $earlier, $first_release ) as $wordings ) {
+			foreach ( $wordings as $type => $versions ) {
+				$previous[ $type ] = array_merge( $previous[ $type ] ?? array(), $versions );
+			}
+		}
+
 		$history = array();
 		foreach ( $previous as $type => $versions ) {
 			if ( ! isset( $current[ $type ] ) ) {
@@ -4371,50 +4413,85 @@ class Installer {
 	}
 
 	/**
-	 * Seed the default email-template rows (INSERT IGNORE - existing rows kept).
+	 * Email template types that were renamed: old type => current type.
 	 *
-	 * @param string $p Table prefix.
+	 * The old bn.unsuspension_confirmation was seeded and editable, and NOTHING ever sent it - the type
+	 * that fires when a suspension is lifted is bn.user_unsuspended. One message under two names.
 	 */
-	private static function seed_email_templates( string $p ): void {
+	public const EMAIL_TYPE_RENAMES = array(
+		'bn.unsuspension_confirmation' => 'bn.user_unsuspended',
+	);
+
+	/**
+	 * Move stored email-template rows to their current type, keeping an owner's copy.
+	 *
+	 * Defaults are not stored (EmailDefaults::template() renders them from the translation), so
+	 * nothing is seeded here. UPDATE IGNORE: when the current type already has a row, the old one
+	 * stays and the cleanup (EmailDefaults::refresh_unedited()) deletes it if it is only a default.
+	 *
+	 * @param string $p Table prefix; defaults to the site's.
+	 * @return void
+	 */
+	public static function migrate_email_template_types( string $p = '' ): void {
 		global $wpdb;
+		$p = '' === $p ? $wpdb->prefix : $p;
 
-		$templates = self::email_template_seeds();
-
-		// Table name is a hardcoded constant — safe to interpolate. Values use prepare().
-		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-
-		// The old slug is deliberately absent from $templates above - leaving it there
-		// re-inserted it on the very next run, immediately undoing the rename below and
-		// leaving BOTH rows in the table. Caught on the dev site by reading the rows
-		// after running the seeder rather than trusting that the UPDATE had settled it.
-		//
-		// A rename, not a new template: bn.unsuspension_confirmation was seeded and
-		// editable, and NOTHING ever sent it - the type that actually fires when a
-		// suspension is lifted is bn.user_unsuspended, which had no template at all.
-		// One message under two names, each missing the other half. Migrated rather
-		// than re-seeded so an owner's edits to the copy survive.
-		$wpdb->query(
-			$wpdb->prepare(
-				"UPDATE IGNORE `{$p}bn_email_templates` SET type = %s, updated_at = updated_at WHERE type = %s",
-				'bn.user_unsuspended',
-				'bn.unsuspension_confirmation'
-			)
-		);
-
-		foreach ( $templates as $tpl ) {
-			$wpdb->query(
-				$wpdb->prepare(
-					"INSERT IGNORE INTO `{$p}bn_email_templates` (type, subject, preview_text, body_html, created_at, updated_at)
-					 VALUES (%s, %s, %s, %s, UTC_TIMESTAMP(), UTC_TIMESTAMP())",
-					$tpl['type'],
-					$tpl['subject'],
-					$tpl['preview_text'],
-					$tpl['body_html']
-				)
-			);
+		foreach ( self::EMAIL_TYPE_RENAMES as $old => $new ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- prefix from $wpdb.
+			$wpdb->query( $wpdb->prepare( "UPDATE IGNORE `{$p}bn_email_templates` SET type = %s, updated_at = updated_at WHERE type = %s", $new, $old ) );
 		}
-		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 	}
+
+	/**
+	 * Default wordings of email types nothing sends any more, as they were seeded, by type.
+	 *
+	 * A stored row still holding one is deleted by the cleanup; an owner-edited one is kept (it is
+	 * never sent, and nothing shows it). bn.badge_awarded and bn.level_up: gamification emails are
+	 * WB Gamification's own since its notification contract (wb_gamification.*); bn.jetonomy_reply:
+	 * a forum reply is Jetonomy's notification, not a BuddyNext email.
+	 *
+	 * @return array<string, array<int, array<string,string>>>
+	 */
+	public static function retired_email_defaults(): array {
+		return array(
+			// No email at all now (a declined request is not announced); maybe_upgrade() also deletes it outright (v29).
+			'bn.connection_declined' => array(
+				array(
+					'subject'      => 'An update on your connection request on {{site_name}}',
+					'preview_text' => 'An update on your connection request',
+					'body_html'    => '<p>Hi {{user_name}},</p><p>Your recent connection request on {{site_name}} was not accepted. There are plenty of other members to connect with. <a href="{{site_url}}">Explore the community.</a></p><p><a href="{{unsubscribe_url}}">Unsubscribe</a></p>',
+				),
+			),
+			'bn.badge_awarded'       => array(
+				array( 'subject' => 'You earned a badge on {{site_name}}' ),
+				array( 'body_html' => '<p>Hi {{user_name}},</p><p>Congratulations! You earned a new badge on {{site_name}}. <a href="{{site_url}}">View your profile.</a></p><p><a href="{{unsubscribe_url}}">Unsubscribe</a></p>' ),
+				array(
+					'subject'      => 'You earned a badge on {{site_name}}!',
+					'preview_text' => 'Congratulations on your new badge',
+					'body_html'    => '<p>Hi {{user_name}},</p><p>Congratulations! You earned a new badge on {{site_name}}. <a href="{{action_url}}">View your profile.</a></p><p><a href="{{unsubscribe_url}}">Unsubscribe</a></p>',
+				),
+			),
+			'bn.level_up'            => array(
+				array( 'subject' => 'You levelled up on {{site_name}}' ),
+				array( 'body_html' => '<p>Hi {{user_name}},</p><p>You have reached a new level on {{site_name}}. <a href="{{site_url}}">See your new level.</a></p><p><a href="{{unsubscribe_url}}">Unsubscribe</a></p>' ),
+				array(
+					'subject'      => 'You levelled up on {{site_name}}!',
+					'preview_text' => 'Your community level increased',
+					'body_html'    => '<p>Hi {{user_name}},</p><p>You have reached a new level on {{site_name}}. <a href="{{action_url}}">See your new level.</a></p><p><a href="{{unsubscribe_url}}">Unsubscribe</a></p>',
+				),
+			),
+			'bn.jetonomy_reply'      => array(
+				array( 'subject' => 'New reply to your {{site_name}} discussion' ),
+				array( 'body_html' => '<p>Hi {{user_name}},</p><p>Your discussion received a new reply on {{site_name}}. <a href="{{site_url}}">View the reply.</a></p><p><a href="{{unsubscribe_url}}">Unsubscribe</a></p>' ),
+				array(
+					'subject'      => 'New reply to your discussion — {{site_name}}',
+					'preview_text' => 'Someone replied to your discussion',
+					'body_html'    => '<p>Hi {{user_name}},</p><p>Your discussion received a new reply on {{site_name}}. <a href="{{action_url}}">View the reply.</a></p><p><a href="{{unsubscribe_url}}">Unsubscribe</a></p>',
+				),
+			),
+		);
+	}
+
 
 	/**
 	 * Seed a couple of generic, deletable space categories so the Spaces

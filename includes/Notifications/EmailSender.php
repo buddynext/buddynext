@@ -465,7 +465,7 @@ class EmailSender {
 	public static function from_name(): string {
 		$name = sanitize_text_field( (string) get_option( 'buddynext_email_from_name', '' ) );
 		if ( '' === $name ) {
-			$name = wp_specialchars_decode( buddynext_site_name(), ENT_QUOTES );
+			$name = wp_specialchars_decode( buddynext_site_name(), ENT_QUOTES ); // decode-ok: the site name as text; escaped at its sink (esc_html/esc_attr in HTML, plain in subjects and headers).
 		}
 		// Let the admin type {{site_name}} etc. so the From name can track the site.
 		return self::apply_global_tokens( $name );
@@ -503,7 +503,7 @@ class EmailSender {
 		return strtr(
 			$text,
 			array(
-				'{{site_name}}'    => wp_specialchars_decode( buddynext_site_name(), ENT_QUOTES ),
+				'{{site_name}}'    => wp_specialchars_decode( buddynext_site_name(), ENT_QUOTES ), // decode-ok: the site name as text; escaped at its sink (esc_html/esc_attr in HTML, plain in subjects and headers).
 				'{{site_url}}'     => home_url( '/' ),
 				'{{current_year}}' => gmdate( 'Y' ),
 			)
@@ -773,7 +773,7 @@ class EmailSender {
 	 * @return string Full branded HTML document.
 	 */
 	public static function brand_wrap( string $body, string $subject = '', string $preheader = '' ): string {
-		$site_name = wp_specialchars_decode( buddynext_site_name(), ENT_QUOTES );
+		$site_name = wp_specialchars_decode( buddynext_site_name(), ENT_QUOTES ); // decode-ok: the site name as text; escaped at its sink (esc_html/esc_attr in HTML, plain in subjects and headers).
 		$site_url  = esc_url( home_url( '/' ) );
 		$brand     = \BuddyNext\Theme\Appearance::display_brand();
 
@@ -958,7 +958,7 @@ class EmailSender {
 		}
 
 		$tokens = array(
-			'{{site_name}}'            => wp_specialchars_decode( buddynext_site_name(), ENT_QUOTES ),
+			'{{site_name}}'            => wp_specialchars_decode( buddynext_site_name(), ENT_QUOTES ), // decode-ok: the site name as text; escaped at its sink (esc_html/esc_attr in HTML, plain in subjects and headers).
 			'{{site_url}}'             => esc_url( home_url( '/' ) ),
 			'{{login_url}}'            => esc_url( \BuddyNext\Core\PageRouter::login_url( '' ) ),
 			'{{action_url}}'           => esc_url( $action_url ),
@@ -1068,7 +1068,7 @@ class EmailSender {
 	/**
 	 * Fetch a template row from bn_email_templates by type.
 	 *
-	 * Returns null when no row exists or the template is inactive.
+	 * The stored copy or the default (EmailDefaults::template()); null for a type with neither.
 	 *
 	 * @param string $type Notification type key.
 	 * @return object|null DB row object or null.
@@ -1086,15 +1086,8 @@ class EmailSender {
 			return $this->template_memo[ $type ];
 		}
 
-		global $wpdb;
-
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		$row = $wpdb->get_row(
-			$wpdb->prepare(
-				"SELECT subject, body_html, preview_text, enabled FROM {$wpdb->prefix}bn_email_templates WHERE type = %s",
-				$type
-			)
-		);
+		// The owner's stored copy, else the default rendered from the translation (not stored).
+		$row = EmailDefaults::template( $type );
 
 		$this->template_memo[ $type ] = ( null !== $row ) ? $row : null;
 

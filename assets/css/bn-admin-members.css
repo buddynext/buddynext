@@ -18,7 +18,7 @@
 }
 
 .bn-segment__item.is-active .bn-segment__count,
-.bn-segment__item[aria-selected="true"] .bn-segment__count {
+.bn-segment__item[aria-current="true"] .bn-segment__count {
 	color: inherit;
 }
 

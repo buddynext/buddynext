@@ -93,6 +93,9 @@ final class ObjectLabels {
 			$label = buddynext_member_label( $object_id );
 		} elseif ( isset( self::OWNED[ $object_type ] ) ) {
 			$label = self::owned_label( $object_type, $object_id );
+		} elseif ( 'appeal' === $object_type ) {
+			/* translators: %d: appeal id */
+			$label = sprintf( __( 'Appeal #%d', 'buddynext' ), $object_id );
 		} else {
 			// Not ours to judge. Name it, claim nothing about whether it lives.
 			$label = sprintf( '%s #%d', ucfirst( $object_type ), $object_id );

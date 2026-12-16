@@ -97,18 +97,18 @@ class SpaceMemberService {
 	}
 
 	/**
-	 * Join a space directly (open spaces or accepting an invitation).
+	 * Why join() would refuse this member now, or null when it would let them in.
 	 *
-	 * For open spaces the status is set to 'active' immediately. If the user
-	 * was previously invited (status='invited') their row is promoted to
-	 * 'active'. A banned user cannot rejoin.
+	 * The one rule for a direct join: the space exists and is not archived, its
+	 * owner has not blocked the member, `buddynext_can_join_space` allows it, and
+	 * the member is not banned. Callers that only need the answer (an email that
+	 * names the community a member is about to join) ask this instead of joining.
 	 *
-	 * @param int         $space_id  Space to join.
-	 * @param int         $user_id   User joining.
-	 * @param string|null $joined_at UTC join time (see Core\Backdate). Null means now.
-	 * @return true|WP_Error
+	 * @param int $space_id Space.
+	 * @param int $user_id  Member.
+	 * @return WP_Error|null
 	 */
-	public function join( int $space_id, int $user_id, ?string $joined_at = null ): bool|WP_Error {
+	public function join_refusal( int $space_id, int $user_id ): ?WP_Error {
 		// Pre-load space row so listeners on buddynext_can_join_space (including
 		// Pro's gated-space gate) receive the actual required_ability + type.
 		$space = $this->load_space_row( $space_id );
@@ -166,15 +166,35 @@ class SpaceMemberService {
 			);
 		}
 
-		$status = $this->get_status( $space_id, $user_id );
-
-		if ( 'banned' === $status ) {
+		if ( 'banned' === $this->get_status( $space_id, $user_id ) ) {
 			return new WP_Error(
 				'user_banned',
 				__( 'You are banned from this space.', 'buddynext' )
 			);
 		}
 
+		return null;
+	}
+
+	/**
+	 * Join a space directly (open spaces or accepting an invitation).
+	 *
+	 * For open spaces the status is set to 'active' immediately. If the user
+	 * was previously invited (status='invited') their row is promoted to
+	 * 'active'. A banned user cannot rejoin.
+	 *
+	 * @param int         $space_id  Space to join.
+	 * @param int         $user_id   User joining.
+	 * @param string|null $joined_at UTC join time (see Core\Backdate). Null means now.
+	 * @return true|WP_Error
+	 */
+	public function join( int $space_id, int $user_id, ?string $joined_at = null ): bool|WP_Error {
+		$refusal = $this->join_refusal( $space_id, $user_id );
+		if ( null !== $refusal ) {
+			return $refusal;
+		}
+
+		$status = $this->get_status( $space_id, $user_id );
 		if ( 'active' === $status ) {
 			return true; // Already a member — idempotent.
 		}

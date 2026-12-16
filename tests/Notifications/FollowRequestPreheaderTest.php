@@ -24,26 +24,27 @@ use WP_UnitTestCase;
 class FollowRequestPreheaderTest extends WP_UnitTestCase {
 
 	/**
-	 * Read the stored preheader.
+	 * The preheader the email sends with (stored copy or default).
 	 *
 	 * @return string
 	 */
 	private function stored(): string {
-		global $wpdb;
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		return (string) $wpdb->get_var( $wpdb->prepare( "SELECT preview_text FROM {$wpdb->prefix}bn_email_templates WHERE type = %s", 'bn.follow_requested' ) );
+		return (string) EmailDefaults::template( 'bn.follow_requested' )->preview_text;
 	}
 
 	/**
-	 * Set the stored preheader.
+	 * Store a copy of the default with this preheader.
 	 *
 	 * @param string $text Preheader.
 	 * @return void
 	 */
 	private function store( string $text ): void {
 		global $wpdb;
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		$wpdb->update( $wpdb->prefix . 'bn_email_templates', array( 'preview_text' => $text ), array( 'type' => 'bn.follow_requested' ) );
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$wpdb->delete( $wpdb->prefix . 'bn_email_templates', array( 'type' => 'bn.follow_requested' ) );
+		$default = EmailDefaults::template( 'bn.follow_requested' );
+		$wpdb->insert( $wpdb->prefix . 'bn_email_templates', array( 'type' => 'bn.follow_requested', 'subject' => $default->subject, 'preview_text' => $text, 'body_html' => $default->body_html ) );
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 	}
 
 	/**

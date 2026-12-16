@@ -38,6 +38,12 @@ use BuddyNext\Feed\IntegrationActivity;
 class WPMediaVerseBridge {
 
 	/**
+	 * MediaVerse's one answer to "may this member comment on this item" (2.8.1,
+	 * includes/Social/CommentService.php): the item's switch plus mvs_can_comment.
+	 */
+	public const MVS_CAN_COMMENT = '\\WPMediaVerse\\Social\\CommentService::can_comment';
+
+	/**
 	 * Per-request documents app config, keyed by viewer id (see documents_config()).
 	 *
 	 * @var array<int, array<string, mixed>>
@@ -168,6 +174,9 @@ class WPMediaVerseBridge {
 		if ( ! class_exists( 'WPMediaVerse\Core\Plugin' ) ) {
 			return;
 		}
+
+		// A post carrying a MediaVerse item whose comments are off takes no comment (MediaVerse's rule).
+		add_filter( 'buddynext_comment_before_save', array( $this, 'refuse_comment_on_closed_media' ), 10, 3 );
 
 		// Tell WPMediaVerse that BuddyNext is active so it skips its own
 		// floating chat panel, standalone messages page, and notifications.
@@ -465,6 +474,8 @@ class WPMediaVerseBridge {
 
 		add_action( 'buddynext_post_created', array( $this, 'on_post_privacy_changed' ), 10, 1 );
 		add_action( 'buddynext_post_updated', array( $this, 'on_post_privacy_changed' ), 10, 1 );
+		// A file narrowed or widened after posting changes who may see its photo post.
+		add_action( 'mvs_media_privacy_changed', array( $this, 'on_media_privacy_changed' ), 10, 1 );
 		add_action( 'buddynext_mvs_media_activity', array( $this, 'publish_media_activity' ), 10, 3 );
 		add_action( 'buddynext_mvs_group_activity', array( $this, 'publish_group_activity' ), 10, 2 );
 		add_filter( 'mvs_story_keep_item', array( $this, 'keep_story_item_in_post' ), 10, 2 );
@@ -1483,6 +1494,39 @@ class WPMediaVerseBridge {
 	}
 
 	/**
+	 * Rebuild the cached feeds that show a file whose privacy just changed.
+	 *
+	 * The read gates decide per viewer whether a photo post still has a file to show
+	 * (PostService::media_withdrawn_from()), so narrowing a file to Only me withdraws
+	 * its card and widening it again brings the card back. Only the caches can lag: the
+	 * author's feeds and profile, the Space feed and the Explore decks are rebuilt now,
+	 * the same as for a post edit; another member's cached home page follows within its
+	 * 30-second lifetime.
+	 *
+	 * @since 1.3.3
+	 *
+	 * @param int $media_id Media id whose privacy changed.
+	 * @return void
+	 */
+	public function on_media_privacy_changed( $media_id ): void {
+		$posts = new PostService();
+		$ids   = $posts->ids_with_media( (int) $media_id, 'published' );
+		if ( array() === $ids ) {
+			return;
+		}
+		$cache = buddynext_service( 'feed_cache' );
+		foreach ( $ids as $post_id ) {
+			$post = $posts->get( $post_id );
+			if ( null === $post ) {
+				continue;
+			}
+			$cache->invalidate_writer( (int) $post['user_id'] );
+			$cache->invalidate_space( (int) ( $post['space_id'] ?? 0 ) );
+		}
+		\BuddyNext\Feed\ExploreService::flush_decks();
+	}
+
+	/**
 	 * Derive each attached media file's privacy from the post it now belongs to.
 	 *
 	 * The composer's post-privacy word becomes the engine's file privacy through
@@ -2456,6 +2500,52 @@ class WPMediaVerseBridge {
 		// Fallback: the Explore feed (never a standalone media page, never a 404).
 		$explore_id = (int) get_option( 'mvs_page_explore', 0 );
 		return $explore_id > 0 ? (string) get_permalink( $explore_id ) : '';
+	}
+
+	/**
+	 * Whether any of these MediaVerse items refuses comments from this member.
+	 *
+	 * MediaVerse owns the rule: its per-item "Allow comments on this media" switch and the
+	 * mvs_can_comment filter, answered by MVS_CAN_COMMENT (MediaVerse 2.8.1).
+	 * An older MediaVerse has no such switch, so nothing is closed.
+	 *
+	 * @param array<int,int>|string|null $media_ids Media ids (a post's media_ids, decoded or JSON).
+	 * @param int                        $user_id   Member.
+	 * @return bool
+	 */
+	public static function comments_closed( $media_ids, int $user_id ): bool {
+		if ( ! is_callable( self::MVS_CAN_COMMENT ) ) { // An older MediaVerse has no such method.
+			return false;
+		}
+		$ids = is_string( $media_ids ) ? json_decode( $media_ids, true ) : $media_ids;
+		foreach ( array_filter( array_map( 'intval', (array) $ids ) ) as $media_id ) {
+			if ( ! call_user_func( self::MVS_CAN_COMMENT, $media_id, $user_id ) ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * Refuse a new comment on a post that carries a MediaVerse item with comments off.
+	 *
+	 * Hooked on buddynext_comment_before_save. The same answer the Comment control reads
+	 * (comments_closed()), so the offer and the write cannot disagree.
+	 *
+	 * @param array<string,mixed>|\WP_Error $data       Comment data.
+	 * @param int                           $user_id    Author.
+	 * @param int|null                      $comment_id Null on create.
+	 * @return array<string,mixed>|\WP_Error
+	 */
+	public function refuse_comment_on_closed_media( $data, $user_id, $comment_id = null ) {
+		if ( null !== $comment_id || ! is_array( $data ) || 'post' !== (string) ( $data['object_type'] ?? '' ) ) {
+			return $data;
+		}
+		$post = ( new PostService() )->get( (int) ( $data['object_id'] ?? 0 ) );
+		if ( is_array( $post ) && self::comments_closed( $post['media_ids'] ?? array(), (int) $user_id ) ) {
+			return new \WP_Error( 'mvs_comments_off', __( 'Comments are turned off for this item.', 'buddynext' ), array( 'status' => 403 ) );
+		}
+		return $data;
 	}
 
 	/**

@@ -2045,32 +2045,6 @@ table.bn-table tr:hover td {
    render those directly, so the old standalone status modifiers
    (.bn-badge-active/-suspended/-open/-private/-secret) are gone. */
 
-/* Role badges — role-specific colour set, layered on the .bn-badge base. */
-.bn-badge-role-admin {
-	background: var(--bn-a-red-bg);
-	color: var(--bn-a-red);
-}
-
-.bn-badge-role-editor {
-	background: var(--bn-a-amber-bg);
-	color: var(--bn-a-amber);
-}
-
-.bn-badge-role-author {
-	background: var(--bn-a-career-bg);
-	color: var(--bn-a-career);
-}
-
-.bn-badge-role-contrib {
-	background: var(--bn-a-jetonomy-bg);
-	color: var(--bn-a-jetonomy);
-}
-
-.bn-badge-role-member {
-	background: var(--bn-a-green-bg);
-	color: var(--bn-a-green);
-}
-
 .bn-feature-check {
 	color: var(--bn-a-green);
 	flex-shrink: 0;

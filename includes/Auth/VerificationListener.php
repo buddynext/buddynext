@@ -331,14 +331,7 @@ class VerificationListener implements ListenerInterface {
 			return;
 		}
 
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		$template = $wpdb->get_row(
-			$wpdb->prepare(
-				"SELECT subject, body_html, enabled FROM {$wpdb->prefix}bn_email_templates
-				 WHERE type = %s LIMIT 1",
-				'email_verify'
-			)
-		);
+		$template = \BuddyNext\Notifications\EmailDefaults::template( 'email_verify' );
 		if ( null !== $template ) {
 			$template = \BuddyNext\Notifications\EmailDefaults::localise( 'email_verify', $template );
 		}
@@ -347,7 +340,7 @@ class VerificationListener implements ListenerInterface {
 			$data = array(
 				'verify_url' => $verify_url,
 				'user_name'  => '' !== $user->display_name ? $user->display_name : $user->user_login,
-				'site_name'  => wp_specialchars_decode( buddynext_site_name(), ENT_QUOTES ),
+				'site_name'  => wp_specialchars_decode( buddynext_site_name(), ENT_QUOTES ), // decode-ok: the site name as text; escaped at its sink (esc_html/esc_attr in HTML, plain in subjects and headers).
 				'site_url'   => esc_url( home_url( '/' ) ),
 			);
 
@@ -384,7 +377,7 @@ class VerificationListener implements ListenerInterface {
 
 		// No template — send a minimal plain-text fallback email.
 		$display_name = '' !== $user->display_name ? $user->display_name : $user->user_login;
-		$site_name    = wp_specialchars_decode( buddynext_site_name(), ENT_QUOTES );
+		$site_name    = wp_specialchars_decode( buddynext_site_name(), ENT_QUOTES ); // decode-ok: the site name as text; escaped at its sink (esc_html/esc_attr in HTML, plain in subjects and headers).
 
 		$subject = sprintf(
 			/* translators: %s: site name */
@@ -456,21 +449,14 @@ class VerificationListener implements ListenerInterface {
 		$verify_url = add_query_arg( 'bn_verify_email', $token, home_url( '/' ) );
 
 		$display_name = '' !== $user->display_name ? $user->display_name : $user->user_login;
-		$site_name    = wp_specialchars_decode( buddynext_site_name(), ENT_QUOTES );
+		$site_name    = wp_specialchars_decode( buddynext_site_name(), ENT_QUOTES ); // decode-ok: the site name as text; escaped at its sink (esc_html/esc_attr in HTML, plain in subjects and headers).
 
 		// Prefer the admin-editable, branded template (sibling of email_verify),
 		// falling back to plain text when no template row exists. The message goes
 		// to the CANDIDATE inbox, so it is sent via EmailSender::send_with_identity()
 		// (correct From/Reply-To) rather than EmailSender::send(), which targets the
 		// account's CURRENT address.
-		global $wpdb;
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		$template = $wpdb->get_row(
-			$wpdb->prepare(
-				"SELECT subject, body_html, enabled FROM {$wpdb->prefix}bn_email_templates WHERE type = %s LIMIT 1",
-				'email_change_confirm'
-			)
-		);
+		$template = \BuddyNext\Notifications\EmailDefaults::template( 'email_change_confirm' );
 		if ( null !== $template ) {
 			$template = \BuddyNext\Notifications\EmailDefaults::localise( 'email_change_confirm', $template );
 		}

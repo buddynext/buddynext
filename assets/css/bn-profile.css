@@ -1940,6 +1940,8 @@ a.bn-space-row:hover .bn-space-name {
    written; the Articles panel then copied the pattern. Defined once here rather
    than swapping one template to a different class and leaving the other broken. */
 .bn-empty-sub   { font-size: var(--bn-text-sm); line-height: var(--bn-leading-body); color: var(--bn-ink-3); margin-top: var(--bn-s2); }
+/* An empty state's one action (Unmute on a muted member's Posts tab) sits clear of its line. */
+.bn-empty-state[data-relation] > .bn-btn { margin-top: var(--bn-s4); }
 /* .bn-pagination is the shared component — defined once in bn-base.css. */
 
 /* Dark mode — canonical trio ([data-bn-theme], [data-theme], [data-bx-mode]). */

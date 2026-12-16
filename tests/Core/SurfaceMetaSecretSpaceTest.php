@@ -7,7 +7,7 @@
  * valid" page whose <head> still carried the space's name + description (scraped
  * by every link-preview crawler), turning a non-discoverable space into a named,
  * confirmable one. SurfaceMeta::describe_space now gates the descriptor on
- * visibility: a viewer who cannot see the secret space gets a generic noindex
+ * visibility: a viewer who cannot see the secret space gets a generic
  * stub, while a member (or a holder of a valid, unlocked invite) still gets the
  * normal card. See free-internal security shelf; Basecamp 10321576261.
  *
@@ -72,7 +72,8 @@ class SurfaceMetaSecretSpaceTest extends WP_UnitTestCase {
 
 		$this->assertStringNotContainsString( self::NAME, $out, 'A secret space named itself in the head to an anonymous viewer.' );
 		$this->assertStringNotContainsString( 'secret space that must never', $out, 'A secret space leaked its description.' );
-		$this->assertStringContainsString( 'noindex', $out, 'The stub must be noindex.' );
+		// The route answers 404 to this viewer; the stub adds no robots rule of its own.
+		$this->assertStringNotContainsString( 'noindex', $out, 'The stub added a robots rule.' );
 	}
 
 	public function test_secret_space_name_is_not_leaked_to_a_non_member(): void {
@@ -88,5 +89,6 @@ class SurfaceMetaSecretSpaceTest extends WP_UnitTestCase {
 		$out = $this->head_for( $this->owner_id );
 
 		$this->assertStringContainsString( self::NAME, $out, 'A member must still get the real space card.' );
+		$this->assertStringNotContainsString( 'noindex', $out, 'A restricted space added a robots rule; a guest sees only its join page.' );
 	}
 }

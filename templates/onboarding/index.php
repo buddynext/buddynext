@@ -203,6 +203,7 @@ $activity_url = \BuddyNext\Core\PageRouter::activity_url();
 			'step'                => $saved_step,
 			'totalSteps'          => $total_steps,
 			'interestsStep'       => $step_pos['interests'] ?? 0,
+			'notificationsStep'   => $step_pos['notifications'] ?? 0,
 			'interestIds'         => $bn_ob_interest_ids,
 			'joinedSpaces'        => $joined_space_ids,
 			'followingUsers'      => $already_following,
@@ -219,6 +220,13 @@ $activity_url = \BuddyNext\Core\PageRouter::activity_url();
 			'channelInApp'        => $initial_in_app,
 			'channelPush'         => $initial_push,
 			'channelSound'        => $initial_sound,
+			// What Skip on the notifications step puts back: the channels as they were.
+			'channelDefaults'     => array(
+				'email'  => $initial_email,
+				'in_app' => $initial_in_app,
+				'push'   => $initial_push,
+				'sound'  => $initial_sound,
+			),
 			'pushAvailable'       => $push_available,
 			'saving'              => false,
 			'error'               => '',
@@ -790,6 +798,14 @@ $activity_url = \BuddyNext\Core\PageRouter::activity_url();
 					data-size="lg"
 					data-wp-on--click="actions.prevStep">
 					<?php esc_html_e( 'Back', 'buddynext' ); ?>
+				</button>
+				<?php // Skipping keeps the channels the member already had (the defaults). ?>
+				<button class="bn-btn"
+					type="button"
+					data-variant="ghost"
+					data-size="lg"
+					data-wp-on--click="actions.skipStep">
+					<?php esc_html_e( 'Skip for now', 'buddynext' ); ?>
 				</button>
 				<?php if ( ( $step_pos['notifications'] ?? 0 ) === $total_steps ) : ?>
 					<button class="bn-btn"

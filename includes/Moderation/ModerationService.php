@@ -3965,6 +3965,19 @@ class ModerationService {
 			}
 		}
 
+		// The one log row for every entry point (wp-admin, REST resolve, REST
+		// approve/deny): the decision, the member and the appeal it was about.
+		( new ModerationLogService() )->log(
+			$actor_id,
+			'approved' === $decision ? 'approve_appeal' : 'deny_appeal',
+			array(
+				'object_type'    => 'appeal',
+				'object_id'      => $appeal_id,
+				'target_user_id' => $user_id,
+				'note'           => $reviewer_note,
+			)
+		);
+
 		/**
 		 * Fires after an appeal is resolved.
 		 *
@@ -5003,6 +5016,12 @@ class ModerationService {
 			 */
 			do_action( 'buddynext_member_unsuspended', $user_id, $actor_id );
 			do_action( 'buddynext_user_unsuspended', $user_id );
+
+			( new ModerationLogService() )->log(
+				$actor_id,
+				'unsuspend_user',
+				array( 'target_user_id' => $user_id )
+			);
 		}
 	}
 

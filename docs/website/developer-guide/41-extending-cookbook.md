@@ -437,28 +437,28 @@ add_filter( 'buddynext_document_title', function ( string $title, string $contex
 
 Two things worth knowing before you rely on it:
 
-- **The context is not always a hub key.** BuddyNext also fires this filter from
-  `HeadMeta` with the context `head-meta`, for surfaces that run no hub render at all
-  (a single-post permalink, for one). Always match on the value you expect rather
-  than assuming a hub.
-- **It does not fight an SEO plugin.** When Yoast, Rank Math or similar is active,
-  BuddyNext leaves the document title of a hub page (`/members/`, `/spaces/`) to that
-  plugin, and your filter is not applied there: the owner installed it to own those
-  titles. On an item (a profile, a space, a post, a hashtag), which no owner can title
-  in the SEO plugin, the filtered title goes to Yoast and Rank Math through their own
-  title filters.
-- **The SEO plugin prints the head tags.** With Yoast or Rank Math active, BuddyNext
-  prints no canonical, description, Open Graph or Twitter tags of its own and removes
-  none of theirs. It hands them its values through their filters instead: the page's
-  own URL everywhere, and on an item its title, description, type and image too. A hub
-  page keeps the values the owner set in the SEO plugin. Return an empty array from
-  `buddynext_head_meta` to hand an SEO plugin every value; `buddynext_head_meta_image`
-  changes only the fallback image.
-- **One robots tag.** A page BuddyNext keeps out of search engines (the site's indexing
-  setting, a member who hid their profile, a private or restricted surface, a not-found
-  page) says so through `HeadMeta::force_noindex()`: core's `wp_robots` filter, and
-  Yoast's `wpseo_robots` and Rank Math's `rank_math/frontend/robots` when they are
-  active. BuddyNext prints no robots tag of its own.
+- **The context is the hub key.** BuddyNext fires this filter once per page, from
+  `HeadMeta`, with the hub key as the context (`post` on a single-post permalink, and
+  `head-meta` for a descriptor that names no hub). Always match on the value you expect.
+- **It does not fight an SEO plugin.** With Yoast SEO, Rank Math, All in One SEO or
+  SEOPress active, BuddyNext leaves the document title of a hub page (`/members/`,
+  `/spaces/`) to that plugin, and your filter is not applied there: the owner installed
+  it to own those titles. On an item (a profile, a space, a post, a hashtag), which no
+  owner can title in the SEO plugin, the filtered title goes to the plugin through its
+  own title filter.
+- **The SEO plugin prints the head tags.** With a supported SEO plugin active, BuddyNext
+  prints no title, canonical, description, Open Graph, Twitter or robots tag of its own
+  and removes none of theirs. On an item it hands over the title, description, type,
+  image and URL through the plugin's filters; on a section of a hub page (Explore, a
+  search, page 2) only the URL; a hub page keeps the values the owner set. Return an
+  empty array from `buddynext_head_meta` to leave a page's head entirely to WordPress
+  and the SEO plugin; `buddynext_head_meta_image` changes only the fallback image.
+- **One robots tag, for two pages only.** Indexing belongs to WordPress and the SEO
+  plugin. BuddyNext adds noindex only to community search results and to a profile a
+  logged-out visitor cannot see or whose member hid it from search engines
+  (`PrivacyService::profile_is_indexable()`), through `HeadMeta::force_noindex()`: core's `wp_robots` without an
+  SEO plugin, the plugin's own robots filter with one. A page a guest cannot open is a
+  login redirect or a 404, so it gets no robots rule.
 
 One registration gives your hub a live route: `PageRouter` dispatches your `register_rules` and `resolve_template` on every request, a slug change flushes rewrites automatically (BuddyNext hooks `update_option_{your_slug_option}` for every registered hub), and - if your add-on is active when BuddyNext is activated - the Installer creates a backing WP page for it. `includes/Core/CoreHubs.php` registers the built-in hubs through the same `HubRegistry`.
 

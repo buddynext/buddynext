@@ -101,6 +101,7 @@ class NotificationListener implements ListenerInterface {
 		add_action( 'buddynext_space_join_declined', array( $this, 'on_space_join_declined' ), 10, 3 );
 		add_action( 'buddynext_space_member_invited', array( $this, 'on_space_member_invited' ), 10, 3 );
 		add_action( 'buddynext_space_ownership_transferred', array( $this, 'on_space_ownership_transferred' ), 10, 4 );
+		add_action( 'buddynext_space_subspaces_rehomed', array( $this, 'on_subspaces_rehomed' ), 10, 3 );
 
 		// Space posts.
 		add_action( 'buddynext_post_created', array( $this, 'on_post_created_in_space' ), 10, 3 );
@@ -668,6 +669,55 @@ class NotificationListener implements ListenerInterface {
 				'group_key'    => 'space_owner_' . $space_id . '_' . $new_owner_id,
 			)
 		);
+	}
+
+	/**
+	 * Tell each sub-space owner that the space theirs sat in was deleted.
+	 *
+	 * One notice per owner per deleted parent, however many of their sub-spaces moved,
+	 * naming the first and whether any arrived archived (the owner is at Max spaces per
+	 * member). The member deleting the parent already knows and is not told. Sent with no
+	 * sender, so a block or mute between the two never hides where a member's space went.
+	 *
+	 * @param int                                                 $parent_id The deleted space.
+	 * @param int                                                 $actor_id  Member who deleted it.
+	 * @param array<int,array{id:int,owner_id:int,archived:bool}> $rehomed   Sub-spaces now top-level.
+	 * @return void
+	 */
+	public function on_subspaces_rehomed( int $parent_id, int $actor_id, array $rehomed ): void {
+		if ( ! function_exists( 'buddynext_service' ) ) {
+			return;
+		}
+
+		$by_owner = array();
+		foreach ( $rehomed as $child ) {
+			$owner_id = (int) ( $child['owner_id'] ?? 0 );
+			if ( $owner_id <= 0 || $owner_id === $actor_id ) {
+				continue;
+			}
+			$by_owner[ $owner_id ]['spaces'][] = (int) $child['id'];
+			if ( ! empty( $child['archived'] ) ) {
+				$by_owner[ $owner_id ]['archived'][] = (int) $child['id'];
+			}
+		}
+
+		foreach ( $by_owner as $owner_id => $moved ) {
+			$row = array(
+				'recipient_id' => $owner_id,
+				'type'         => 'bn.space_parent_deleted',
+				'object_type'  => 'space',
+				'object_id'    => $moved['spaces'][0],
+				'data'         => array(
+					'parent_id' => $parent_id,
+					'spaces'    => $moved['spaces'],
+					'archived'  => $moved['archived'] ?? array(),
+				),
+			);
+			// The email's {{notification_message}} is the bell's sentence.
+			$row['message'] = (string) buddynext_service( 'notification_message' )->compose( $row )['message'];
+
+			buddynext_service( 'notifications' )->create( $row );
+		}
 	}
 
 	/**

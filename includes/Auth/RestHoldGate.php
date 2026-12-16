@@ -107,6 +107,26 @@ final class RestHoldGate implements ListenerInterface {
 
 		// Learnomy's own enrolment seam: every enrolment runs through it, including the GET enrol link.
 		add_filter( 'learnomy_pre_enroll', array( $this, 'refuse_suspended_enrolment' ), 10, 4 );
+		// Learnomy Pro's join seam: join links and invitations, page and REST alike.
+		add_filter( 'learnomy_pro_pre_space_join', array( $this, 'refuse_suspended_space_join' ), 10, 2 );
+	}
+
+	/**
+	 * Refuse a suspended member's own join through a Learnomy space link or
+	 * invitation, whether or not the community is private.
+	 *
+	 * @param true|\WP_Error $allowed True, or an earlier refusal.
+	 * @param int            $user_id Member joining.
+	 * @return true|\WP_Error
+	 */
+	public function refuse_suspended_space_join( $allowed, $user_id = 0 ) {
+		$user_id = (int) $user_id;
+		if ( is_wp_error( $allowed ) || true !== $allowed || $user_id <= 0 || get_current_user_id() !== $user_id
+			|| $this->is_site_admin( $user_id ) || ! $this->is_suspended( $user_id ) ) {
+			return $allowed;
+		}
+
+		return \BuddyNext\Moderation\ModerationService::suspension_error( __( 'Your account is suspended, so you cannot join right now.', 'buddynext' ) );
 	}
 
 	/**

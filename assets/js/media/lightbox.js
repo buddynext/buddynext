@@ -45,6 +45,7 @@
 			download: overlay.querySelector( '[data-bn-lb-download]' ),
 			form:     overlay.querySelector( '[data-bn-lb-comment-form]' ),
 			input:    overlay.querySelector( '[data-bn-lb-comment-input]' ),
+			commentsOff: overlay.querySelector( '[data-bn-lb-comments-off]' ),
 			save:     overlay.querySelector( '[data-bn-lb-save]' ),
 			edit:     overlay.querySelector( '[data-bn-lb-edit]' ),
 			usePhoto: overlay.querySelectorAll( '[data-bn-lb-use-photo]' ),
@@ -321,6 +322,7 @@
 		clear( panel.author );
 		clear( panel.dmAuthor );
 		clear( panel.comments );
+		applyCommentsAllowed( null );
 		if ( panel.views ) { panel.views.textContent = ''; }
 		setFavorite( false );
 		// Download shows only once the engine says this item allows it.
@@ -339,6 +341,7 @@
 			if ( current !== id ) { return; }
 			renderAuthor( m, isDM ? panel.dmAuthor : panel.author );
 			applyAbuseControls( m );
+			applyCommentsAllowed( m );
 			if ( ! isDM ) {
 				var views = ( m.stats && m.stats.views ) || 0;
 				if ( panel.views ) {
@@ -1293,6 +1296,14 @@
 		dl.className = 'bn-lightbox__field-check';
 		dl.checked = !! m.allow_download;
 
+		// MediaVerse 2.8.1+ sends the item's comments switch and saves it on this same route;
+		// an older MediaVerse sends no such field, so there is no switch to offer.
+		var offerComments = 'allow_comments' in m;
+		var comments = document.createElement( 'input' );
+		comments.type = 'checkbox';
+		comments.className = 'bn-lightbox__field-check';
+		comments.checked = false !== m.allow_comments;
+
 		host.appendChild( field( __( 'Title' ), title ) );
 		host.appendChild( field( __( 'Description' ), desc ) );
 		// No levels to offer: no select at all, rather than a blank one that would send nothing.
@@ -1315,6 +1326,10 @@
 			host.appendChild( dlHint );
 		}
 
+		if ( offerComments ) {
+			host.appendChild( field( __( 'Allow comments on this media', 'buddynext' ), comments ) );
+		}
+
 		var actions = document.createElement( 'div' );
 		actions.className = 'bn-lightbox__panel-actions';
 		actions.appendChild( panelBtn( __( 'Save changes' ), 'primary', function () {
@@ -1324,6 +1339,9 @@
 			};
 			if ( offerDownload ) {
 				changes.allow_download = dl.checked;
+			}
+			if ( offerComments ) {
+				changes.allow_comments = comments.checked;
 			}
 			// Only a level the member actually chose is sent, so an item whose current level is not in
 			// the list is never changed by pressing Save on something else.
@@ -1337,6 +1355,7 @@
 				if ( updated && updated.id ) {
 					currentMedia = updated;
 					applyDownload( updated, false );
+					applyCommentsAllowed( updated );
 					syncTileDownload( parseInt( updated.id, 10 ), false === updated.allow_download );
 				}
 				closeExtraPanel();
@@ -1395,6 +1414,19 @@
 			} );
 	}
 
+	/**
+	 * MediaVerse owns whether an item takes comments (its per-item switch and the
+	 * mvs_can_comment filter) and says so as `allow_comments` on the media. When it
+	 * is false the composer goes and MediaVerse's note shows. null = not known yet.
+	 *
+	 * @param {Object|null} m Media REST response.
+	 */
+	function applyCommentsAllowed( m ) {
+		var off = !! m && false === m.allow_comments;
+		if ( panel.form ) { panel.form.hidden = off; }
+		if ( panel.commentsOff ) { panel.commentsOff.hidden = ! off; }
+	}
+
 	function reloadComments() {
 		if ( current ) { loadComments( current ); }
 	}
@@ -1411,9 +1443,11 @@
 			: api( '/media/' + id + '/comments', { method: 'POST', json: { content: val } } );
 		write.then( function () {
 			if ( current === id ) { loadComments( id ); }
-		} ).catch( function () {
-			// Give the text back rather than losing what the member typed.
+		} ).catch( function ( res ) {
+			// Give the text back rather than losing what the member typed, and say
+			// why (the server's own message, e.g. comments turned off for the item).
 			if ( current === id && ! panel.input.value ) { panel.input.value = val; }
+			notify( window.buddynextRest.restError( res, __( 'Could not post your comment. Try again.', 'buddynext' ) ), 'error' );
 		} );
 	}
 

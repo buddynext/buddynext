@@ -42,6 +42,7 @@ class NotificationService {
 			'bn.space_request_approved',
 			'bn.space_join_declined',
 			'bn.space_ownership_received',
+			'bn.space_parent_deleted',
 			'bn.space_role_changed',
 			'bn.bulk_invite',
 			'bn.space_media_unlinked',
@@ -1722,6 +1723,48 @@ class NotificationService {
 		if ( 'all' !== $filter ) {
 			$hidden = array_filter( $hidden, static fn( array $row ): bool => self::tab_of_type( $row['type'] ) === $filter );
 		}
+		return max( 0, $total - count( $hidden ) );
+	}
+
+	/**
+	 * Count the notifications a member's list shows from a time window, the "This
+	 * week" figures: the bell's own SQL rule (bell_rows_sql()) minus the rows its list
+	 * drops in PHP (hidden_rows()), so a count never includes a row the list hides.
+	 *
+	 * @param int       $user_id Recipient user ID.
+	 * @param int       $from    Window start, Unix time (inclusive).
+	 * @param int       $to      Window end, Unix time (exclusive); 0 for now.
+	 * @param bool|null $read    True for read rows only, false for unread only, null for both.
+	 * @return int
+	 */
+	public function count_between( int $user_id, int $from, int $to = 0, ?bool $read = null ): int {
+		global $wpdb;
+
+		$from_sql = gmdate( 'Y-m-d H:i:s', $from );
+		$to_sql   = gmdate( 'Y-m-d H:i:s', $to > 0 ? $to : time() + 1 );
+		$state    = null === $read ? '' : ( $read ? ' AND is_read = 1' : ' AND is_read = 0' );
+
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$total = (int) $wpdb->get_var(
+			$wpdb->prepare(
+				"SELECT COUNT(*) FROM {$wpdb->prefix}bn_notifications
+				 WHERE recipient_id = %d AND created_at >= %s AND created_at < %s" . $state . $this->bell_rows_sql( $user_id ), // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- fixed literals ($state, bell_rows_sql()).
+				$user_id,
+				$from_sql,
+				$to_sql
+			)
+		);
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+
+		$hidden = array();
+		if ( false !== $read ) {
+			$hidden += $this->hidden_rows( $user_id, true );
+		}
+		if ( true !== $read ) {
+			$hidden += $this->hidden_rows( $user_id );
+		}
+		$hidden = array_filter( $hidden, static fn( array $row ): bool => $row['created_at'] >= $from_sql && $row['created_at'] < $to_sql );
+
 		return max( 0, $total - count( $hidden ) );
 	}
 

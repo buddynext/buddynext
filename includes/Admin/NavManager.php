@@ -1808,12 +1808,13 @@ class NavManager extends AdminPageBase {
 							__( 'Requires the %s plugin', 'buddynext' ),
 							$requires
 						)
-						: ( $hidden ? __( 'Hidden, click to show', 'buddynext' ) : __( 'Visible, click to hide', 'buddynext' ) );
+						: __( 'Show this tab on the site', 'buddynext' );
 					?>
 					<label class="bn-toggle-wrap"
 							title="<?php echo esc_attr( $toggle_title ); ?>">
 						<input type="checkbox"
 								class="bn-toggle-input screen-reader-text"
+								role="switch"
 								name="bn_nav_visible[<?php echo esc_attr( $scope ); ?>][<?php echo esc_attr( $slug ); ?>]"
 								value="1"
 								<?php checked( ! $hidden && ! $dep_missing ); ?>
@@ -1822,8 +1823,12 @@ class NavManager extends AdminPageBase {
 								role="switch"
 								aria-checked="<?php echo ( $hidden || $dep_missing ) ? 'false' : 'true'; ?>"
 								aria-hidden="true"></span>
+						<?php // One fixed name: the checked state says on or off, and it stays true after a toggle. ?>
 						<span class="screen-reader-text">
-							<?php echo $hidden ? esc_html__( 'Show tab', 'buddynext' ) : esc_html__( 'Hide tab', 'buddynext' ); ?>
+							<?php
+							/* translators: %s: tab label */
+							echo esc_html( sprintf( __( 'Show %s tab', 'buddynext' ), $label ) );
+							?>
 						</span>
 					</label>
 				<?php endif; ?>

@@ -272,6 +272,14 @@ const onboardingStore = store( 'buddynext/onboarding', {
 		skipStep() {
 			const c = ctx();
 			const total = c.totalSteps || 5;
+			// Skipping the notifications step keeps the channels the member had:
+			// anything toggled on it before Skip is put back, so Finish saves no change.
+			if ( c.notificationsStep && c.step === c.notificationsStep && c.channelDefaults ) {
+				c.channelEmail = !! c.channelDefaults.email;
+				c.channelInApp = !! c.channelDefaults.in_app;
+				c.channelPush  = !! c.channelDefaults.push;
+				c.channelSound = !! c.channelDefaults.sound;
+			}
 			if ( ( c.step || 1 ) < total ) {
 				c.step = ( c.step || 1 ) + 1;
 				scrollToStepTop();
@@ -294,23 +302,9 @@ const onboardingStore = store( 'buddynext/onboarding', {
 				} ).catch( () => {} );
 				return;
 			}
-			// Last-step skip — finalize skip.
-			rest( c, 'me/onboarding/skip', { method: 'POST' } )
-				.then( ( skipRes ) => {
-					// Says what is true. This used to promise "you can complete
-					// onboarding any time from settings" — there is no settings entry
-					// point back into the wizard. skip() marks it complete and
-					// PageRouter bounces anyone who tries; the only way back in is an
-					// undocumented ?redo=1 that appears in no UI. Members can still
-					// fill their profile in normally, which is what they actually care
-					// about, so say that instead of pointing them at a door that is
-					// not there.
-					toast( t( 'toastSkipped', 'Skipped. You can fill in your profile any time.' ), 'info' );
-					window.location.href = ( skipRes && skipRes.data && skipRes.data.redirect_to ) || c.redirectUrl || '/activity/';
-				} )
-				.catch( () => {
-					window.location.href = c.redirectUrl || '/activity/';
-				} );
+			// Skip on the last step finishes the wizard with everything already chosen,
+			// as Finish does: the earlier steps are kept and onboarding is completed.
+			return onboardingStore.actions.finish();
 		},
 		toggleInterest( event ) {
 			const c = ctx();

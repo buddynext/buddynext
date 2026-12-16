@@ -33,6 +33,9 @@ CAP=5
 # Owner exception (2026-12-09): Settings holds 6 - General, Appearance, Navigation, Pages & URLs,
 # White-label and Pro's AI screen. Change it here and in the TAB_PLACEMENT docblock together.
 SETTINGS_CAP=6
+# Owner exception (2026-12-16, tax and billing placement plan): Monetization holds 6 - Plans,
+# Subscriptions, Payment Gateways, Pro's Tax and invoices, Coupons and Paywall. Same rule: change both together.
+MONETIZATION_CAP=6
 
 if ! command -v wp >/dev/null 2>&1; then
 	echo "tab cap: SKIPPED — wp-cli not on PATH"
@@ -48,13 +51,13 @@ fi
 # that ship over the cap in the product an owner actually installs.
 PRO_ACTIVE="$(wp --path="$BN_WP_PATH" plugin is-active buddynext-pro >/dev/null 2>&1 && echo yes || echo no)"
 
-REPORT="$(SETTINGS_CAP="$SETTINGS_CAP" CAP="$CAP" wp --path="$BN_WP_PATH" --exec="define('WP_ADMIN', true);" eval '
+REPORT="$(SETTINGS_CAP="$SETTINGS_CAP" MONETIZATION_CAP="$MONETIZATION_CAP" CAP="$CAP" wp --path="$BN_WP_PATH" --exec="define('WP_ADMIN', true);" eval '
 $hub   = BuddyNext\Admin\AdminHub::class;
 $over  = array();
 $total = 0;
 foreach ( $hub::sections() as $key => $section ) {
 	$count  = count( $hub::get_tabs( (string) $key ) );
-	$cap    = "settings" === $key ? (int) getenv( "SETTINGS_CAP" ) : (int) getenv( "CAP" );
+	$cap    = "settings" === $key ? (int) getenv( "SETTINGS_CAP" ) : ( "monetization" === $key ? (int) getenv( "MONETIZATION_CAP" ) : (int) getenv( "CAP" ) );
 	$total += $count;
 	printf( "  %-18s %d%s\n", $key, $count, $count > $cap ? "  <-- over the cap" : "" );
 	if ( $count > $cap ) {
@@ -90,5 +93,5 @@ if echo "${REPORT}" | grep -q '^OVER:'; then
 fi
 
 echo ""
-echo "tab cap: OK — no section over ${CAP} (Settings ${SETTINGS_CAP})"
+echo "tab cap: OK — no section over ${CAP} (Settings ${SETTINGS_CAP}, Monetization ${MONETIZATION_CAP})"
 exit 0

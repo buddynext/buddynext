@@ -494,6 +494,12 @@
 		flex-wrap: wrap;
 		row-gap: var(--bn-s1);
 	}
+	/* The type pill stays one line; a long label (or translation) moves the time down instead of breaking the pill. */
+	.bn-notif-row__meta .bn-badge {
+		white-space: nowrap;
+		max-width: 100%;
+		overflow: hidden;
+	}
 	.bn-notif-row__pulse {
 		inset-block-start: var(--bn-s3);
 		inset-inline-end: var(--bn-s3);

@@ -116,10 +116,8 @@ class MemberBlogBridge {
 		add_action( 'wp_enqueue_scripts', array( $this, 'restore_after_enqueue' ), 9999 );
 		add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_title_prefill' ), 20 );
 		add_filter( 'buddynext_rail_items', array( $this, 'add_write_rail_item' ), 10, 2 );
+		// The page's tab title; BuddyNext sets it after Member Blog's own "Edit post" relabel.
 		add_filter( 'buddynext_document_title', array( $this, 'write_document_title' ), 10, 2 );
-		// Member Blog relabels the page "Edit post" at priority 99 while a post is being edited; inside the
-		// shell the page says what the heading says, so this runs after it.
-		add_filter( 'document_title_parts', array( $this, 'write_document_title_parts' ), 100 );
 		// BuddyNext's asset isolation (owner switch) strips every non-allowlisted style and script on a BuddyNext
 		// route: the write hub is one, so the form's own scripts and styles must be let through there.
 		add_filter( 'buddynext_allowed_assets', array( $this, 'allow_member_blog_assets' ) );
@@ -795,23 +793,6 @@ class MemberBlogBridge {
 			$prefixes[] = plugin_dir_url( BuddyPress_Member_Blog_Pro_PLUGIN_FILE );
 		}
 		return $prefixes;
-	}
-
-	/**
-	 * Keep the browser tab matching the page inside the write hub, whatever Member
-	 * Blog relabelled it to ("Edit post" on an edit link or the success page).
-	 *
-	 * @since 1.3.0
-	 *
-	 * @param array<string,string> $parts Document title parts.
-	 * @return array<string,string>
-	 */
-	public function write_document_title_parts( $parts ) {
-		if ( ! is_array( $parts ) || null === self::write_hub_page() ) {
-			return $parts;
-		}
-		$parts['title'] = $this->write_document_title( (string) ( $parts['title'] ?? '' ), self::WRITE_HUB );
-		return $parts;
 	}
 
 	/**

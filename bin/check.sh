@@ -48,6 +48,17 @@ bn_heavy_gate_skipped() {
 	fi
 	return 1
 }
+# Gates bin/build-release.sh runs itself, right after this script, with a skip made fatal:
+# the journey suite, the full PHPUnit suite, flow-audit and the behavioural cert. Run here
+# too, a release paid for each twice (the journeys alone are about 40 minutes).
+# build-release.sh sets BN_RELEASE_BUILD=1; nothing else should.
+bn_release_owned() {
+	if [ "${BN_RELEASE_BUILD:-0}" = 1 ]; then
+		note "$1 - runs once in bin/build-release.sh, after this script"
+		return 0
+	fi
+	return 1
+}
 SKIP_AUDIT=0
 for arg in "$@"; do
 	case "$arg" in
@@ -596,7 +607,7 @@ py_gate bin/check-ui-dashes.py "a translatable string contains an em-dash - use 
 # here; bin/build-release.sh refuses that skip, which is where the requirement to
 # have actually run it belongs.
 section "Journey run (Playwright)"
-if bn_heavy_gate_skipped "journey suite"; then
+if bn_heavy_gate_skipped "journey suite" || bn_release_owned "journey suite"; then
 	:
 elif [ "${SKIP_JOURNEY_RUN:-0}" = 1 ]; then
 	# The same switch bin/build-release.sh documents ("bypass only the journey suite"); without this the build
@@ -623,7 +634,7 @@ fi
 # `bin/install-wp-tests.sh` and it becomes part of every check.
 section "PHPUnit (WP integration)"
 BN_WTL="${WP_TESTS_DIR:-/tmp/wordpress-tests-lib}"
-if bn_heavy_gate_skipped "full PHPUnit suite"; then
+if bn_heavy_gate_skipped "full PHPUnit suite" || bn_release_owned "full PHPUnit suite"; then
 	:
 elif [ -f "$BN_WTL/includes/functions.php" ] && [ -f vendor/bin/phpunit ]; then
 	PURC=0
@@ -738,7 +749,7 @@ FLOW_AUDIT_CLI="${FLOW_AUDIT_CLI:-$HOME/.mcp-servers/wp-plugin-qa-mcp-server/bui
 # conventional checkout under ~/dev/repos.
 BN_PRO_PATH="${BN_PRO_PATH:-$(cd "$PLUGIN_DIR/.." && pwd)/buddynext-pro}"
 [ -d "$BN_PRO_PATH" ] || BN_PRO_PATH="$HOME/dev/repos/buddynext-pro"
-if bn_heavy_gate_skipped "flow audit"; then
+if bn_heavy_gate_skipped "flow audit" || bn_release_owned "flow audit"; then
 	:
 elif command -v node >/dev/null 2>&1 && [ -f "$FLOW_AUDIT_CLI" ]; then
 	if node "$FLOW_AUDIT_CLI" "$PLUGIN_DIR" "$BN_PRO_PATH" >/dev/null 2>&1; then
@@ -755,7 +766,7 @@ fi
 # behavioural gate is skipped (the static checks above still ran). This is the
 # only gate that proves toggles actually enforce and routes don't fatal.
 section "Functional certification (wp buddynext cert)"
-if bn_heavy_gate_skipped "behavioural cert"; then
+if bn_heavy_gate_skipped "behavioural cert" || bn_release_owned "behavioural cert"; then
 	:
 elif [ -n "${BN_WP_PATH:-}" ] && command -v wp >/dev/null 2>&1; then
 	if wp --path="$BN_WP_PATH" buddynext cert 2>/dev/null; then

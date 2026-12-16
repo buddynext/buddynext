@@ -51,5 +51,5 @@ if ( '' === trim( $bn_form_logo ) ) {
 }
 ?>
 <div class="bn-auth-formlogo">
-	<img src="<?php echo esc_url( $bn_form_logo ); ?>" alt="<?php echo esc_attr( wp_specialchars_decode( buddynext_site_name(), ENT_QUOTES ) ); ?>" />
+	<img src="<?php echo esc_url( $bn_form_logo ); ?>" alt="<?php echo esc_attr( wp_specialchars_decode( buddynext_site_name(), ENT_QUOTES ) ); /* decode-ok: the site name as text; escaped at its sink (esc_html/esc_attr in HTML, plain in subjects and headers). */ ?>" />
 </div>

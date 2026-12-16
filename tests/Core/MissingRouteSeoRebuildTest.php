@@ -1,7 +1,11 @@
 <?php
 /**
- * A missing profile is turned into a 404 after Rank Math built its head at `wp`; it must rebuild, or the
- * 404 page keeps the hub's title, canonical and og:url.
+ * A route found missing after the SEO plugin set up the request as its hub page tells that plugin so.
+ *
+ * An SEO plugin decides at `wp` which page it is describing, before BuddyNext has routed. A missing profile
+ * (a real 404) and BuddyNext's own not-found page in the community layout (a soft 404) hand it, through its
+ * documented filters, the title "Page not found" and no canonical. The 404 status keeps them out of search
+ * engines, so no robots rule is added.
  *
  * @package BuddyNext\Tests\Core
  */
@@ -10,68 +14,79 @@ declare( strict_types=1 );
 
 namespace BuddyNext\Tests\Core;
 
+use BuddyNext\Core\HeadMeta;
 use BuddyNext\Core\PageRouter;
 
 /**
- * @covers \BuddyNext\Core\PageRouter::dispatch_hub_template
- * @covers \BuddyNext\Core\HeadMeta::rebuild_seo_plugin_head
  * @covers \BuddyNext\Core\HeadMeta::emit_not_found
+ * @covers \BuddyNext\Core\PageRouter::dispatch_hub_template
  */
 class MissingRouteSeoRebuildTest extends \WP_UnitTestCase {
 
 	public function set_up(): void {
 		parent::set_up();
+		HeadMeta::reset();
 		global $wp_rewrite;
 		$wp_rewrite->set_permalink_structure( '/%postname%/' );
 		( new PageRouter() )->register_rewrites();
 		flush_rewrite_rules();
-		if ( ! class_exists( '\RankMath\Paper\Paper' ) ) {
-			eval( 'namespace RankMath\Paper; class Paper { public static int $resets = 0; public static function reset(): void { self::$resets++; } }' ); // phpcs:ignore Squiz.PHP.Eval.Discouraged -- test double for an absent plugin.
-		}
+		add_filter( 'buddynext_seo_plugin_active', '__return_true' );
 	}
 
 	public function tear_down(): void {
 		global $wp_rewrite;
 		$wp_rewrite->set_permalink_structure( '' );
+		HeadMeta::reset();
 		parent::tear_down();
 	}
 
-	public function test_a_missing_profile_makes_rank_math_rebuild_after_the_404(): void {
+	/**
+	 * Assert every supported SEO plugin was told "Page not found", no canonical and no robots rule.
+	 *
+	 * @return void
+	 */
+	private function assert_seo_plugins_told_not_found(): void {
+		foreach ( array( 'wpseo_canonical', 'wpseo_opengraph_url', 'rank_math/frontend/canonical', 'aioseo_canonical_url', 'seopress_titles_canonical', 'seopress_social_og_url' ) as $hook ) {
+			$this->assertSame( '', apply_filters( $hook, home_url( '/members/' ) ), $hook );
+		}
+		foreach ( array( 'wpseo_title', 'rank_math/frontend/title', 'aioseo_title', 'seopress_titles_title' ) as $hook ) {
+			$this->assertStringStartsWith( 'Page not found', (string) apply_filters( $hook, 'Members' ), $hook );
+		}
+		foreach ( array( 'wpseo_opengraph_title', 'wpseo_twitter_title', 'rank_math/opengraph/facebook/og_title', 'rank_math/opengraph/twitter/twitter_title' ) as $hook ) {
+			$this->assertSame( 'Page not found', apply_filters( $hook, 'Members' ), $hook );
+		}
+		$og = (array) apply_filters( 'aioseo_facebook_tags', array( 'og:url' => home_url( '/members/' ) ) );
+		$this->assertSame( '', $og['og:url'] );
+
+		$this->assertSame( 'index, follow', apply_filters( 'wpseo_robots', 'index, follow' ) );
+		$this->assertSame( 'index', apply_filters( 'rank_math/frontend/robots', array( 'index' => 'index' ) )['index'] );
+		$this->assertArrayNotHasKey( 'noindex', (array) apply_filters( 'wp_robots', array() ) );
+	}
+
+	public function test_a_missing_profile_tells_the_seo_plugin_it_is_not_found(): void {
 		$this->go_to( home_url( '/members/no-such-user-qa/' ) );
 		$this->assertSame( 'people', (string) get_query_var( 'bn_hub' ) );
-		$resets = \RankMath\Paper\Paper::$resets;
 
 		( new PageRouter() )->dispatch_hub_template();
 
 		$this->assertTrue( is_404() );
-		$this->assertGreaterThan( $resets, \RankMath\Paper\Paper::$resets, 'Rank Math keeps the hub head it built at `wp`.' );
-		$robots = (array) apply_filters( 'wp_robots', array() );
-		$this->assertTrue( ! empty( $robots['noindex'] ) && ! empty( $robots['follow'] ), 'With no SEO plugin, a missing profile is noindex, follow like every other not-found page.' );
+		$this->assert_seo_plugins_told_not_found();
 	}
 
 	/**
-	 * Soft 404s (BuddyNext's own not-found page in the community layout) tell an SEO plugin there is no
-	 * canonical, that the page is noindex, and that it is "Page not found".
-	 *
 	 * @dataProvider soft_404_urls
+	 *
+	 * @param string $path Address.
+	 * @return void
 	 */
-	public function test_a_soft_404_hands_seo_plugins_no_canonical_and_noindex( string $path ): void {
+	public function test_a_soft_404_tells_the_seo_plugin_it_is_not_found( string $path ): void {
 		$this->go_to( home_url( $path ) );
-		$resets = \RankMath\Paper\Paper::$resets;
 
 		ob_start();
 		( new PageRouter() )->dispatch_hub_template();
 		ob_end_clean();
 
-		$this->assertSame( '', apply_filters( 'wpseo_canonical', home_url( '/members/' ) ) );
-		$this->assertSame( '', apply_filters( 'rank_math/frontend/canonical', home_url( '/members/' ) ) );
-		$this->assertSame( '', apply_filters( 'wpseo_opengraph_url', home_url( '/members/' ) ) );
-		$this->assertSame( 'noindex', apply_filters( 'rank_math/frontend/robots', array( 'index' => 'index', 'follow' => 'follow' ) )['index'] );
-		$this->assertStringStartsWith( 'Page not found', (string) apply_filters( 'rank_math/frontend/title', 'Members' ) );
-		foreach ( array( 'wpseo_opengraph_title', 'wpseo_twitter_title', 'rank_math/opengraph/facebook/og_title', 'rank_math/opengraph/twitter/twitter_title' ) as $hook ) {
-			$this->assertSame( 'Page not found', apply_filters( $hook, 'Members' ), $hook );
-		}
-		$this->assertGreaterThan( $resets, \RankMath\Paper\Paper::$resets );
+		$this->assert_seo_plugins_told_not_found();
 	}
 
 	/**
@@ -82,5 +97,24 @@ class MissingRouteSeoRebuildTest extends \WP_UnitTestCase {
 			'past the last page' => array( '/members/page/999/' ),
 			'missing post'       => array( '/p/999999999/' ),
 		);
+	}
+
+	/**
+	 * Without an SEO plugin the tab reads "Page not found", without a page number, and core prints no canonical.
+	 *
+	 * @return void
+	 */
+	public function test_without_an_seo_plugin_the_title_says_not_found(): void {
+		remove_filter( 'buddynext_seo_plugin_active', '__return_true' );
+		$this->go_to( home_url( '/members/page/999/' ) );
+
+		ob_start();
+		( new PageRouter() )->dispatch_hub_template();
+		ob_end_clean();
+
+		$parts = (array) apply_filters( 'document_title_parts', array( 'title' => 'Members', 'page' => 'Page 999' ) );
+		$this->assertSame( 'Page not found', $parts['title'] );
+		$this->assertArrayNotHasKey( 'page', $parts );
+		$this->assertFalse( has_action( 'wp_head', 'rel_canonical' ) );
 	}
 }
