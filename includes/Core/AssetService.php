@@ -2309,7 +2309,6 @@ class AssetService {
 					'btnFollowing'             => __( 'Following', 'buddynext' ),
 					'btnRequested'             => __( 'Requested', 'buddynext' ),
 					'toastRequested'           => __( 'Follow request sent.', 'buddynext' ),
-					'toastSkipped'             => __( 'Skipped. You can fill in your profile any time.', 'buddynext' ),
 					'toastJoinedSpace'         => __( 'Joined the space.', 'buddynext' ),
 					'toastLeftSpace'           => __( 'Left the space.', 'buddynext' ),
 					'toastSpaceUpdateFailed'   => __( 'Could not update space. Try again.', 'buddynext' ),

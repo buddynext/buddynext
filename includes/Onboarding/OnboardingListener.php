@@ -24,6 +24,16 @@ use BuddyNext\Contracts\ListenerInterface;
 class OnboardingListener implements ListenerInterface {
 
 	/**
+	 * User meta: until when (Unix time) "Not now" hides the finish-setup prompt.
+	 */
+	public const PROMPT_SNOOZE_META = 'bn_onboarding_prompt_until';
+
+	/**
+	 * How long "Not now" hides the prompt: the day, like the 24-hour nudge email.
+	 */
+	public const PROMPT_SNOOZE = DAY_IN_SECONDS;
+
+	/**
 	 * Register all onboarding event hook listeners.
 	 *
 	 * Called once during Plugin::init(), after the service container is
@@ -32,6 +42,8 @@ class OnboardingListener implements ListenerInterface {
 	public function register(): void {
 		// The no-script way out of the wizard: a plain form post that skips it (the steps themselves need JavaScript).
 		add_action( 'admin_post_bn_onboarding_skip', array( $this, 'handle_skip' ) );
+		// "Not now" on the finish-setup prompt (a plain form post, so it works without JavaScript).
+		add_action( 'admin_post_bn_onboarding_snooze', array( $this, 'handle_snooze' ) );
 		// Onboarding goes live on the Features save that turns it on, and at the latest when a
 		// member registers: stamp the cut-off before any gate can read a missing one.
 		add_action( 'add_option_buddynext_features', array( $this, 'stamp_gate_on_features_save' ), 10, 0 );
@@ -362,20 +374,75 @@ class OnboardingListener implements ListenerInterface {
 		 * @param string $hub           The active bn_hub for this request.
 		 */
 		if ( ! (bool) apply_filters( 'buddynext_onboarding_should_redirect', true, $user_id, $hub ) ) {
+			// The page stays open; the member is invited to finish, not sent away.
+			$this->offer_prompt( $user_id, $onboarding_url );
 			return;
 		}
 
-		// Keep the page they asked for (a Space link they logged in to reach); the
-		// end of the wizard sends them there (OnboardingController::completion_destination).
-		// The front page is no destination, favicon/robots/404 hits are not pages, and a
-		// link prefetch (instant.page, WP Rocket) is not the member asking for the page.
+		$this->remember_requested_page( $user_id );
+		wp_safe_redirect( $onboarding_url );
+		exit;
+	}
+
+	/**
+	 * Keep the page the member asked for (a Space link they logged in to reach); the
+	 * end of the wizard sends them there (OnboardingController::completion_destination).
+	 * The front page is no destination, favicon/robots/404 hits are not pages, and a
+	 * link prefetch (instant.page, WP Rocket) is not the member asking for the page.
+	 *
+	 * @param int $user_id Member.
+	 * @return void
+	 */
+	private function remember_requested_page( int $user_id ): void {
 		$requested = \BuddyNext\Core\PageRouter::first_page(); // With its query: /members/?type=coach is not the bare hub.
 		if ( ! is_404() && ! is_robots() && ! is_favicon() && trailingslashit( $requested ) !== trailingslashit( home_url() )
 			&& \BuddyNext\Profile\ProfileService::request_is_a_page_visit() ) {
 			\BuddyNext\Auth\AuthController::remember_signup_return( $user_id, $requested );
 		}
+	}
 
-		wp_safe_redirect( $onboarding_url );
+	/**
+	 * On a page that opted out of the redirect, show a small "Finish setting up your
+	 * profile" prompt (Continue / Not now) instead, unless the member chose Not now
+	 * within the last day. Continue opens the wizard, which returns here at the end.
+	 *
+	 * @param int    $user_id        Member.
+	 * @param string $onboarding_url The wizard.
+	 * @return void
+	 */
+	private function offer_prompt( int $user_id, string $onboarding_url ): void {
+		if ( (int) get_user_meta( $user_id, self::PROMPT_SNOOZE_META, true ) > time() || ! \BuddyNext\Profile\ProfileService::request_is_a_page_visit() ) {
+			return;
+		}
+
+		$this->remember_requested_page( $user_id );
+		add_action(
+			'wp_enqueue_scripts',
+			static function (): void {
+				wp_enqueue_style( 'bn-onboarding-prompt', BUDDYNEXT_URL . 'assets/css/bn-onboarding-prompt.css', array( 'bn-base' ), BUDDYNEXT_VERSION );
+			}
+		);
+		add_action(
+			'wp_footer',
+			static function () use ( $onboarding_url ): void {
+				$bn_prompt_continue = $onboarding_url;
+				include BUDDYNEXT_DIR . 'templates/onboarding/prompt.php';
+			}
+		);
+	}
+
+	/**
+	 * "Not now": hide the finish-setup prompt for PROMPT_SNOOZE, then go back to the page.
+	 *
+	 * @return void
+	 */
+	public function handle_snooze(): void {
+		check_admin_referer( 'bn_onboarding_snooze' );
+		$user_id = get_current_user_id();
+		if ( $user_id > 0 ) {
+			update_user_meta( $user_id, self::PROMPT_SNOOZE_META, time() + self::PROMPT_SNOOZE );
+		}
+		wp_safe_redirect( wp_get_referer() ? wp_get_referer() : home_url( '/' ) );
 		exit;
 	}
 

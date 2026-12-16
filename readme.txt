@@ -86,6 +86,7 @@ Meeting settings for each space, with the choice of meeting style and who schedu
 * New      - When a space is deleted, each member whose sub-space becomes a top-level space gets one notification saying so, and whether it arrived archived because they are at Max spaces per member; it can be turned off and follows their email settings.
 * Improve  - Works with All in One SEO and SEOPress: profile, space, post and hashtag pages give the SEO plugin their own title, description, image and canonical link, as they already do with Yoast SEO and Rank Math.
 * Improve  - Without an SEO plugin, each community page has one title, description, canonical link and set of Open Graph tags, and X reads the shared title, description and image from the Open Graph tags.
+* Improve  - The notifications step of onboarding has Skip for now, which keeps your channels, and a page that opts out of the wizard shows a small Finish setting up your profile card with Continue and Not now instead.
 * Fix      - With The SEO Framework or Slim SEO active, community pages have one canonical link and one set of social tags again, and profile, space, post and hashtag pages give the SEO plugin their own title, description, image and canonical link.
 * Fix      - With any other SEO plugin, BuddyNext no longer prints a canonical link, description or social tag the plugin already printed.
 * Fix      - A profile hidden from search engines, and community search results, keep one canonical link with Slim SEO active, as with every other SEO plugin.
