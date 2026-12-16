@@ -490,6 +490,78 @@ class SeoPluginMatrixTest extends \WP_UnitTestCase {
 	}
 
 	/**
+	 * SmartCrawl (no canonical value filter) names the hub page as the canonical of a profile or space. On a
+	 * public, indexable one it skips its canonical through wds_process_canonical and the page's own is printed;
+	 * a noindex one, a private space and pages that are not BuddyNext items keep SmartCrawl's (owner, 2026-12-16).
+	 *
+	 * @dataProvider smartcrawl_surfaces
+	 *
+	 * @param string $surface The page rendered.
+	 * @param bool   $own     Whether the canonical must be the page's own (else SmartCrawl's).
+	 * @return void
+	 */
+	public function test_smartcrawl_public_items_get_their_own_canonical( string $surface, bool $own ): void {
+		if ( 'private_space' === $surface ) {
+			$private = (int) ( new SpaceService() )->create(
+				$this->ids['member'],
+				array(
+					'name'        => 'Matrix Private',
+					'slug'        => 'matrix-private',
+					'type'        => 'private',
+					'description' => 'Members only.',
+				)
+			);
+			$url = PageRouter::space_url( $private );
+			$this->go_to( $url );
+			ob_start();
+			( new PageRouter() )->dispatch_hub_template();
+			ob_end_clean();
+			$expect = array(
+				'url'     => $url,
+				'noindex' => false,
+			);
+		} else {
+			$expect = $this->render( $surface );
+		}
+
+		$smartcrawl = '<link rel="canonical" href="https://smartcrawl.test/hub/" />';
+		// SmartCrawl's canonical, printed at its usual wp_head priority unless its switch is off.
+		add_action(
+			'wp_head',
+			static function () use ( $smartcrawl ): void {
+				if ( apply_filters( 'wds_process_canonical', true ) ) {
+					echo $smartcrawl . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixture markup.
+				}
+			},
+			10
+		);
+		$head = $this->head( true );
+
+		$this->assertSame( 1, (int) preg_match_all( '/rel=["\']canonical/', $head ), "$surface: one canonical\n$head" );
+		if ( $own ) {
+			$this->assertStringContainsString( 'rel="canonical" href="' . esc_url( $expect['url'] ) . '"', $head, "$surface: its own canonical" );
+		} else {
+			$this->assertStringContainsString( $smartcrawl, $head, "$surface: SmartCrawl's canonical is left alone" );
+		}
+		$robots = (array) apply_filters( 'wp_robots', array() );
+		$this->assertSame( $expect['noindex'], ! empty( $robots['noindex'] ), "$surface: robots unchanged" );
+	}
+
+	/**
+	 * @return array<string,array{0:string,1:bool}>
+	 */
+	public static function smartcrawl_surfaces(): array {
+		return array(
+			'public profile'          => array( 'profile', true ),
+			'open space'              => array( 'space', true ),
+			'profile hidden (noindex)' => array( 'profile_opted_out', false ),
+			'private space'           => array( 'private_space', false ),
+			'members page'            => array( 'hub_root', false ),
+			'WordPress page'          => array( 'wp_page', false ),
+		);
+	}
+
+	/**
 	 * @return array<string,array{0:string}>
 	 */
 	public static function noindex_surfaces(): array {

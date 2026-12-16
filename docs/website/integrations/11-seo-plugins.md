@@ -26,9 +26,15 @@ Each of these pages also gets its own canonical address. A page without a pictur
 
 BuddyNext sets the browser title through WordPress, the canonical address through WordPress where the page has one, and prints a meta description, the Open Graph tags (type, address, site name, title, description, image) and the X card type. X reads the title, description and image from the Open Graph tags.
 
+## With SmartCrawl
+
+SmartCrawl prints every SEO tag on your community pages, and BuddyNext leaves its titles, descriptions, social tags, robots tag and sitemap alone. SmartCrawl has no way to be told a profile's or a space's address, so on its own it names the Members or Spaces page as the canonical link of every profile and space, which tells search engines to drop them. On a **public member profile** and a **public space** BuddyNext therefore takes over that one tag: it switches SmartCrawl's canonical off for that page, through SmartCrawl's own `wds_process_canonical` setting, and prints the page's own canonical link instead. Every other page keeps SmartCrawl's.
+
+A profile hidden from search engines, a private space and community search results keep SmartCrawl's canonical and their noindex, so each page still has exactly one canonical link.
+
 ## With another SEO plugin
 
-An SEO plugin not listed above (SmartCrawl, for example) prints its own tags, and BuddyNext has no way to pass it a profile's or a space's values. BuddyNext checks the whole page head before it prints and leaves out every tag that plugin already printed: a page never has two canonical links, two descriptions or two Open Graph sets. Tags the plugin did not print (often the X card type or the Open Graph site name) still come from BuddyNext. BuddyNext never changes or removes the other plugin's tags, so on a profile or space page that plugin's canonical and title are its own, usually the Members or Spaces page. To have a profile point at itself, use one of the plugins listed above.
+An SEO plugin not listed above prints its own tags, and BuddyNext has no way to pass it a profile's or a space's values. BuddyNext checks the whole page head before it prints and leaves out every tag that plugin already printed: a page never has two canonical links, two descriptions or two Open Graph sets. Tags the plugin did not print (often the X card type or the Open Graph site name) still come from BuddyNext. BuddyNext never changes or removes the other plugin's tags, so on a profile or space page that plugin's canonical and title are its own, usually the Members or Spaces page. To have a profile point at itself, use one of the plugins listed above.
 
 When a page must stay out of search engines (see below) and the other plugin printed no robots tag saying so, BuddyNext adds one.
 

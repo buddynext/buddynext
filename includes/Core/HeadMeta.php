@@ -176,6 +176,8 @@ final class HeadMeta {
 	 *   extra          array<string,string>  Additional og:* properties (article:*).
 	 *   item           bool    One item (a profile, a space, a post, a hashtag), not a hub page.
 	 *   plain_text     bool    The description is member-typed plain text.
+	 *   public         bool    A public profile or space, indexable unless noindexed; its canonical is its own
+	 *                          even where an SEO plugin we cannot hand values to prints the hub page's.
 	 *
 	 * With a supported SEO plugin active BuddyNext prints nothing: an item's values go to the plugin through its
 	 * own filters, a sub-route of a hub page gets its own address there, and a hub page keeps the plugin's values.
@@ -227,6 +229,13 @@ final class HeadMeta {
 		}
 
 		self::print_in_head( static fn() => self::print_tags( $descriptor ) );
+		if ( ! empty( $descriptor['public'] ) ) {
+			// SmartCrawl has no canonical value filter and names the hub page (/members/, /spaces/) for a profile
+			// or space. On a public, indexable one it skips its canonical for this request, through its own switch,
+			// and BuddyNext's is printed in its place. Titles, social tags, robots and sitemap stay SmartCrawl's
+			// (owner, 2026-12-16).
+			add_filter( 'wds_process_canonical', static fn( $process ) => self::$noindex ? $process : false );
+		}
 		// Core prints the canonical on a page-backed hub: hand it this surface's URL, for the page being viewed
 		// only (an embed or a related-post block keeps its own).
 		add_filter(
