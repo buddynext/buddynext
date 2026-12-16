@@ -75,7 +75,7 @@ A buyer's rate is chosen in this order: the state rate, then the country rate, t
 ### What the buyer sees
 
 - **Country and state.** When you have country or state rates, or your business is in the EU, the order summary asks for the billing country from the full list. A country with state rates asks for the state from that country's full list, labelled the way the country says it ("Province" in Canada). A state without its own rate pays the country rate.
-- **Buying for a business?** A tick box opens Company and Tax number fields. The tax number is saved as entered and printed on the invoice. BuddyNext does not check it online.
+- **Buying for a business?** A tick box opens Company and Tax number fields. The tax number is saved and printed on the invoice. An EU VAT number is also checked (see Reverse charge below); a number from outside the EU is saved as entered and never checked.
 - **Each tax on its own line.** 100.00 in British Columbia shows GST (5%) 5.00 and PST (7%) 7.00, 112.00 in all. Stripe and PayPal show the same taxes by name on their payment page; the amount charged is the one total BuddyNext worked out.
 
 ### Billing details
@@ -86,7 +86,8 @@ The personal data export lists the saved billing details, and each invoice lists
 
 ### Reverse charge and tax-exempt buyers
 
-- **Reverse charge (EU).** When your business country is in the EU and a buyer in a different EU country gives a tax number, no VAT is charged. The invoice and receipt say "Reverse charge: VAT to be accounted for by the customer" with their number. A buyer with no number, in your own country, or outside the EU pays tax as usual.
+- **Reverse charge (EU).** When your business country is in the EU and a buyer in a different EU country gives a VAT number that checks out, no VAT is charged. The invoice and receipt say "Reverse charge: VAT to be accounted for by the customer" with their number. A buyer with no number, in your own country, or outside the EU pays tax as usual.
+- **How the VAT number is checked.** First on the page, with no call: spaces, dots and dashes are ignored, the number must start with the buyer's billing country (Greece is EL) and match that country's VAT format. Then BuddyNext asks the EU's free VIES service whether the number is registered (a 5 second wait; the answer is kept for 24 hours per number, so this is the only call your site makes to an outside service for tax). A number that fails either step is charged VAT and the buyer is told why at checkout. If VIES is down or too slow the sale is never blocked: the reverse charge is allowed and the number is recorded as **Not verified**. The order page shows the number, the result and the time of the check, so you can check it yourself before you file. The result is kept on the invoice and renewals keep it.
 - **Tax-exempt buyers.** Tick **Tax exempt** on a member's edit screen (or the WordPress user screen) for a charity, school or other buyer you hold an exemption for. They pay no tax and the invoice says "Tax exempt".
 
 Renewals keep the treatment and the taxes the member signed up with.
@@ -113,7 +114,7 @@ BuddyNext works out the tax and the total itself, and every gateway is charged t
 - **Refunds** give back each tax in proportion.
 - **Upgrading from an earlier version.** Your tax settings and country rates carry over the first time the Tax and invoices tab or a checkout reads them. If another plugin had already set different shared rates, memberships keep yours ("Use different rates for memberships" is ticked) and a notice asks you to review them.
 
-> **Note:** This is a deliberately simple tax. It does not validate tax numbers or call a provider's tax service. A developer can change the rate for some buyers with the `buddynextpro_tax_rate` filter, or supply a list of taxes with the `buddynextpro_tax_components` filter - see the developer guide.
+> **Note:** This is a deliberately simple tax. EU VAT numbers are checked with VIES as described above; other tax numbers are not checked, and no provider's tax service is called. A developer can change the rate for some buyers with the `buddynextpro_tax_rate` filter, or supply a list of taxes with the `buddynextpro_tax_components` filter - see the developer guide.
 
 > **Note:** For a three-decimal currency such as KWD, amounts are charged in steps of 0.010, as Stripe does.
 
