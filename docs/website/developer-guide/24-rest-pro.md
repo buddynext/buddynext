@@ -34,7 +34,7 @@ Plans are the membership plans. Plan CRUD lives under `/tiers`; the buyer-facing
 
 | Method | Path | Auth | Purpose |
 |---|---|---|---|
-| GET, POST | `/tiers` | Public (GET) / Admin (POST) | List plans in your plan order; create a plan. GET query: `status` (`current` for every plan not archived, `active`, `unlisted`, `inactive`, `archived` or `all`, the default) and `search` (name contains); the public sees only active plans whatever the filter. POST body: `slug` and `name` (required), `description`, `sort_order`, `annual_price`, `annual_enabled`. |
+| GET, POST | `/tiers` | Public (GET) / Admin (POST) | List plans in your plan order; create a plan. GET query: `status` (`current` for every plan not archived, `active`, `unlisted`, `inactive`, `archived` or `all`, the default) `search` (name contains), `page` and `per_page` (1-100, default 100); the response is the array of plans, with `X-WP-Total` and `X-WP-TotalPages` headers; the public sees only active plans whatever the filter. POST body: `slug` and `name` (required), `description`, `sort_order`, `annual_price`, `annual_enabled`. |
 | GET, DELETE | `/tiers/{id}` | Public (GET) / Admin (DELETE) | Get a plan; delete a plan. |
 | GET | `/membership/plans` | Public | List purchasable plans. Since 1.2.4 each plan also carries the viewer's state: `owned` (they have access now, including a cancelled plan until it ends), `access_until` (UTC ISO 8601, `null` for lifetime or not owned) and `can_purchase` (`buyable` and not owned). Logged out, `owned` is always `false`. |
 | GET | `/membership/gateways` | Public | List enabled payment gateways. |
