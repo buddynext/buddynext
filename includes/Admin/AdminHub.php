@@ -172,8 +172,9 @@ class AdminHub {
 	 *
 	 * This lets every admin class — free and Pro — keep registering against
 	 * its own domain section while the hub arranges the final layout in one
-	 * place. No section exceeds five tabs, so no screen overwhelms the owner; Settings alone holds six
-	 * (owner's call, 2026-12-09: Pro's AI screen sits there). bin/check-tab-cap.sh enforces both.
+	 * place. No section exceeds five tabs, so no screen overwhelms the owner. Two sections hold six, each
+	 * the owner's call: Settings (2026-12-09: Pro's AI screen sits there) and Monetization (2026-12-16,
+	 * tax and billing placement: Pro's Tax and invoices tab). bin/check-tab-cap.sh enforces all three.
 	 *
 	 * A site can relocate, reorder, or hide any tab from a mu-plugin via the
 	 * `bn_admin_hub_tab_placement` filter — `array( 'hidden' => true )` drops
