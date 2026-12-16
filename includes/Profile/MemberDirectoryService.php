@@ -855,6 +855,37 @@ class MemberDirectoryService {
 
 
 	/**
+	 * The members among $ids this viewer may see in a member list: the same rule as the
+	 * directory (exclusion_clauses()), for a list that starts from ids (an online widget,
+	 * a cached pool). One query; order kept.
+	 *
+	 * @param int[] $ids       Member ids.
+	 * @param int   $viewer_id Viewer; 0 for a guest.
+	 * @return int[]
+	 */
+	public static function listable_ids( array $ids, int $viewer_id ): array {
+		global $wpdb;
+
+		$ids = array_values( array_unique( array_filter( array_map( 'intval', $ids ) ) ) );
+		if ( array() === $ids ) {
+			return array();
+		}
+
+		$where = implode( ' AND ', self::exclusion_clauses( 'u.ID', $viewer_id ) );
+		$in    = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- $where is literal SQL from exclusion_clauses(); $in is placeholders.
+		$keep = array_flip(
+			array_map(
+				'intval',
+				(array) $wpdb->get_col( $wpdb->prepare( "SELECT u.ID FROM {$wpdb->users} u WHERE u.ID IN ({$in}) AND {$where}", $ids ) )
+			)
+		);
+		// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+
+		return array_values( array_filter( $ids, static fn( int $id ): bool => isset( $keep[ $id ] ) ) );
+	}
+
+	/**
 	 * Who may be FOUND: the one rule every member-discovery surface applies.
 	 *
 	 * The directory, its search, "People to follow" (friends-of-friends, shared

@@ -61,7 +61,7 @@ Under **BuddyNext > Settings > General**, **Member directory columns (desktop)**
 
 You do not manage the directory roster from a settings screen. Who shows up is driven by:
 
-- **Member privacy** - a member who switches off **Show me in the member directory** in their Privacy settings is excluded from it. See [Privacy and Data](../accounts-access/08-privacy-and-data.md).
+- **Member privacy** - a member who switches off **Show me in the member directory** in their Privacy settings is left out of every member list and search: the directory, community search and its suggestions, the member blocks and widgets, "People to follow", @mention and the message picker. Their profile still opens from a direct link, their connections still see them in connection lists, and administrators still find them in wp-admin. See [Privacy and Data](../accounts-access/08-privacy-and-data.md).
 - **Member types** - define types like Student or Mentor to give the directory its member-type filter. See Member Types.
 
 ## Good to know
