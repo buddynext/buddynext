@@ -28,8 +28,8 @@ class MediaVerseCommentsOffTest extends \WP_UnitTestCase {
 	public static function setUpBeforeClass(): void {
 		parent::setUpBeforeClass();
 		// MediaVerse 2.8.1's answer, stubbed: item 677 takes no comments.
-		if ( ! class_exists( '\\WPMediaVerse\\Services\\CommentService' ) ) {
-			eval( 'namespace WPMediaVerse\\Services; class CommentService { public static function can_comment( int $media_id, int $user_id ): bool { return 677 !== $media_id; } }' ); // phpcs:ignore Squiz.PHP.Eval.Discouraged -- stands in for MediaVerse, which the suite does not install.
+		if ( ! class_exists( '\\WPMediaVerse\\Social\\CommentService' ) ) {
+			eval( 'namespace WPMediaVerse\\Social; class CommentService { public static function can_comment( int $media_id, int $user_id ): bool { return 677 !== $media_id; } }' ); // phpcs:ignore Squiz.PHP.Eval.Discouraged -- stands in for MediaVerse, which the suite does not install.
 		}
 	}
 
@@ -53,6 +53,11 @@ class MediaVerseCommentsOffTest extends \WP_UnitTestCase {
 		$wpdb->update( $wpdb->prefix . 'bn_posts', array( 'media_ids' => wp_json_encode( $media_ids ) ), array( 'id' => $post ) );
 		wp_cache_flush();
 		return (int) $post;
+	}
+
+	public function test_the_bridge_asks_mediaverse_by_its_real_name(): void {
+		// MediaVerse 2.8.1: includes/Social/CommentService.php, public static can_comment( int, int ): bool.
+		$this->assertSame( '\\WPMediaVerse\\Social\\CommentService::can_comment', WPMediaVerseBridge::MVS_CAN_COMMENT );
 	}
 
 	public function test_a_closed_item_takes_no_comment_offer_or_write(): void {

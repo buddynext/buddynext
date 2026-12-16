@@ -38,6 +38,12 @@ use BuddyNext\Feed\IntegrationActivity;
 class WPMediaVerseBridge {
 
 	/**
+	 * MediaVerse's one answer to "may this member comment on this item" (2.8.1,
+	 * includes/Social/CommentService.php): the item's switch plus mvs_can_comment.
+	 */
+	public const MVS_CAN_COMMENT = '\\WPMediaVerse\\Social\\CommentService::can_comment';
+
+	/**
 	 * Per-request documents app config, keyed by viewer id (see documents_config()).
 	 *
 	 * @var array<int, array<string, mixed>>
@@ -2500,7 +2506,7 @@ class WPMediaVerseBridge {
 	 * Whether any of these MediaVerse items refuses comments from this member.
 	 *
 	 * MediaVerse owns the rule: its per-item "Allow comments on this media" switch and the
-	 * mvs_can_comment filter, answered by CommentService::can_comment() (MediaVerse 2.8.1).
+	 * mvs_can_comment filter, answered by MVS_CAN_COMMENT (MediaVerse 2.8.1).
 	 * An older MediaVerse has no such switch, so nothing is closed.
 	 *
 	 * @param array<int,int>|string|null $media_ids Media ids (a post's media_ids, decoded or JSON).
@@ -2508,13 +2514,12 @@ class WPMediaVerseBridge {
 	 * @return bool
 	 */
 	public static function comments_closed( $media_ids, int $user_id ): bool {
-		$ask = array( '\\WPMediaVerse\\Services\\CommentService', 'can_comment' );
-		if ( ! is_callable( $ask ) ) { // The class and its method, as an older MediaVerse has neither.
+		if ( ! is_callable( self::MVS_CAN_COMMENT ) ) { // An older MediaVerse has no such method.
 			return false;
 		}
 		$ids = is_string( $media_ids ) ? json_decode( $media_ids, true ) : $media_ids;
 		foreach ( array_filter( array_map( 'intval', (array) $ids ) ) as $media_id ) {
-			if ( ! call_user_func( $ask, $media_id, $user_id ) ) {
+			if ( ! call_user_func( self::MVS_CAN_COMMENT, $media_id, $user_id ) ) {
 				return true;
 			}
 		}

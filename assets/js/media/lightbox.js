@@ -1296,6 +1296,14 @@
 		dl.className = 'bn-lightbox__field-check';
 		dl.checked = !! m.allow_download;
 
+		// MediaVerse 2.8.1+ sends the item's comments switch and saves it on this same route;
+		// an older MediaVerse sends no such field, so there is no switch to offer.
+		var offerComments = 'allow_comments' in m;
+		var comments = document.createElement( 'input' );
+		comments.type = 'checkbox';
+		comments.className = 'bn-lightbox__field-check';
+		comments.checked = false !== m.allow_comments;
+
 		host.appendChild( field( __( 'Title' ), title ) );
 		host.appendChild( field( __( 'Description' ), desc ) );
 		// No levels to offer: no select at all, rather than a blank one that would send nothing.
@@ -1318,6 +1326,10 @@
 			host.appendChild( dlHint );
 		}
 
+		if ( offerComments ) {
+			host.appendChild( field( __( 'Allow comments on this media', 'buddynext' ), comments ) );
+		}
+
 		var actions = document.createElement( 'div' );
 		actions.className = 'bn-lightbox__panel-actions';
 		actions.appendChild( panelBtn( __( 'Save changes' ), 'primary', function () {
@@ -1327,6 +1339,9 @@
 			};
 			if ( offerDownload ) {
 				changes.allow_download = dl.checked;
+			}
+			if ( offerComments ) {
+				changes.allow_comments = comments.checked;
 			}
 			// Only a level the member actually chose is sent, so an item whose current level is not in
 			// the list is never changed by pressing Save on something else.
@@ -1340,6 +1355,7 @@
 				if ( updated && updated.id ) {
 					currentMedia = updated;
 					applyDownload( updated, false );
+					applyCommentsAllowed( updated );
 					syncTileDownload( parseInt( updated.id, 10 ), false === updated.allow_download );
 				}
 				closeExtraPanel();
