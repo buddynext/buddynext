@@ -1002,6 +1002,12 @@ body:has(.bn-ep-save-bar) .bn-toast-container {
 	bottom: calc(var(--bn-save-bar-h) + var(--bn-s4) + var(--bn-cookie-h, 0px));
 }
 
+/* MediaVerse's floating chat button (bottom: 20px + --mvs-chat-offset-bottom) sat on
+   the Save button and took part of its taps; it clears the bar the same way. */
+body:has(.bn-ep-save-bar) {
+	--mvs-chat-offset-bottom: var(--bn-save-bar-h);
+}
+
 @media (max-width: 768px) {
 	body:has(.bn-mobile-nav) .bn-toast-container,
 	body:has(.bn-mobile-nav) .bn-unsub-notice {
@@ -1010,6 +1016,10 @@ body:has(.bn-ep-save-bar) .bn-toast-container {
 
 	body:has(.bn-mobile-nav):has(.bn-ep-save-bar) .bn-toast-container {
 		bottom: calc(var(--bn-mobile-nav-h, 60px) + var(--bn-save-bar-h) + var(--bn-s4) + var(--bn-cookie-h, 0px));
+	}
+
+	body:has(.bn-mobile-nav):has(.bn-ep-save-bar) {
+		--mvs-chat-offset-bottom: calc(var(--bn-mobile-nav-h, calc(60px + env(safe-area-inset-bottom, 0px))) + var(--bn-save-bar-h));
 	}
 
 	body:has(.bn-mobile-nav) .bn-cookie-consent {
