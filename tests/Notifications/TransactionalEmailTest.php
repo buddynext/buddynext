@@ -148,11 +148,12 @@ class TransactionalEmailTest extends \WP_UnitTestCase {
 		update_option( 'buddynext_schema_version', 0 ); // Force the runner.
 		Installer::maybe_upgrade();
 
-		$commented = (string) $wpdb->get_var( "SELECT subject FROM {$wpdb->prefix}bn_email_templates WHERE type = 'bn.post_commented'" );
+		// A former default is no longer kept as text: the field renders the current default (EmailDefaults::template()).
+		$commented = (string) \BuddyNext\Notifications\EmailDefaults::template( 'bn.post_commented' )->subject;
 		$shared    = (string) $wpdb->get_var( "SELECT subject FROM {$wpdb->prefix}bn_email_templates WHERE type = 'bn.post_shared'" );
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 
-		$this->assertSame( 'New comment on your {{site_name}} post', $commented, 'Former seeded subject converges.' );
+		$this->assertSame( (string) \BuddyNext\Notifications\EmailDefaults::default_template( 'bn.post_commented' )['subject'], $commented, 'A former seeded subject converges on the current default.' );
 		$this->assertSame( 'My custom share subject', $shared, 'Owner-customized subject is never overwritten.' );
 	}
 }

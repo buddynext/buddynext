@@ -126,6 +126,7 @@ Meeting settings for each space, with the choice of meeting style and who schedu
 * Dev      - New filters buddynext_welcome_covered_by_sources and buddynext_linked_join_welcome_email let a partner whose order joins a member to a linked community send its one email in place of BuddyNext's welcome.
 * Dev      - New action buddynext_space_subspaces_rehomed fires once per deleted space with the sub-spaces that became top-level spaces.
 * Dev      - New BlockService::blocked_since() returns when each of a member's blocks was made.
+* Dev      - New filter buddynext_email_default_templates lets an add-on register its default email templates, so its untouched copies follow the site language and are recognised in every feature state.
 * Compat   - Aligned with BuddyNext Pro 1.3.3. Install both updates together.
 
 = 1.3.2 - December 2026 =
