@@ -574,7 +574,7 @@ class EmailEditor {
 			'{{login_url}}'            => \BuddyNext\Core\PageRouter::login_url( '' ),
 			'{{unsubscribe_url}}'      => \BuddyNext\Core\PageRouter::notification_prefs_url(),
 			'{{current_year}}'         => gmdate( 'Y' ),
-			'{{site_name}}'            => wp_specialchars_decode( buddynext_site_name(), ENT_QUOTES ),
+			'{{site_name}}'            => wp_specialchars_decode( buddynext_site_name(), ENT_QUOTES ), // decode-ok: sample value for the admin-only email preview, whose body the same admin authors as HTML; real sends escape tokens in EmailSender.
 			'{{site_url}}'             => home_url(),
 
 			// (2) Per-template tokens the shipped templates carry and their

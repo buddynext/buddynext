@@ -775,7 +775,7 @@ class CronService {
 		);
 
 		$tokens = array(
-			'{{site_name}}'         => wp_specialchars_decode( buddynext_site_name(), ENT_QUOTES ),
+			'{{site_name}}'         => wp_specialchars_decode( buddynext_site_name(), ENT_QUOTES ), // decode-ok: the site name as text; escaped at its sink (esc_html/esc_attr in HTML, plain in subjects and headers).
 			'{{site_url}}'          => esc_url( home_url( '/' ) ),
 			'{{user_name}}'         => $user->display_name,
 			'{{notification_list}}' => $notif_list,

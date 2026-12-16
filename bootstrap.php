@@ -1247,11 +1247,11 @@ function buddynext_auth_panel_defaults(): array {
 	// still wins (see buddynext_auth_panel_value()); these only seed the unset case.
 	$tagline = trim( (string) get_option( 'buddynext_description', '' ) );
 	if ( '' === $tagline ) {
-		$tagline = wp_specialchars_decode( (string) get_bloginfo( 'description' ), ENT_QUOTES );
+		$tagline = wp_specialchars_decode( (string) get_bloginfo( 'description' ), ENT_QUOTES ); // decode-ok: the tagline as text; the auth panel escapes it when printed.
 	}
 
 	return array(
-		'buddynext_auth_panel_heading' => wp_specialchars_decode( buddynext_site_name(), ENT_QUOTES ),
+		'buddynext_auth_panel_heading' => wp_specialchars_decode( buddynext_site_name(), ENT_QUOTES ), // decode-ok: the site name as text; escaped at its sink (esc_html/esc_attr in HTML, plain in subjects and headers).
 		'buddynext_auth_panel_tagline' => '' !== trim( $tagline ) ? $tagline : __( 'Next-generation community for WordPress.', 'buddynext' ),
 		'buddynext_auth_panel_quote'   => __( 'Join the conversation, build real connections, and grow in a community that is truly yours.', 'buddynext' ),
 		'buddynext_auth_panel_image'   => BUDDYNEXT_URL . 'assets/images/auth-cover.svg',
@@ -2114,8 +2114,8 @@ function buddynext_markup_to_text( string $markup ): string {
 	$text = (string) preg_replace_callback(
 		'#<a\s[^>]*?href\s*=\s*(["\'])(.*?)\1[^>]*>(.*?)</a>#is',
 		static function ( array $m ): string {
-			$label = trim( html_entity_decode( wp_strip_all_tags( $m[3] ), ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML5, 'UTF-8' ) );
-			$url   = trim( html_entity_decode( $m[2], ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML5, 'UTF-8' ) );
+			$label = trim( html_entity_decode( wp_strip_all_tags( $m[3] ), ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML5, 'UTF-8' ) ); // decode-ok: HTML to plain text for the text/plain email part.
+			$url   = trim( html_entity_decode( $m[2], ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML5, 'UTF-8' ) ); // decode-ok: HTML to plain text for the text/plain email part.
 			if ( '' === $url || 0 === stripos( $url, 'javascript:' ) || '#' === $url[0] ) {
 				return $m[3];
 			}
@@ -2125,7 +2125,7 @@ function buddynext_markup_to_text( string $markup ): string {
 	);
 	$text = (string) preg_replace( '#<li\b[^>]*>#i', '- ', $text );
 	$text = (string) preg_replace( '#<(ul|ol)\b[^>]*>|</(p|div|h[1-6]|li|ul|ol|tr|blockquote)>|<br\s*/?>#i', "\n", $text );
-	$text = html_entity_decode( wp_strip_all_tags( $text ), ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML5, 'UTF-8' );
+	$text = html_entity_decode( wp_strip_all_tags( $text ), ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML5, 'UTF-8' ); // decode-ok: HTML to plain text for the text/plain email part.
 	$text = (string) preg_replace( array( '/[ \t]+\n/', '/\n{3,}/' ), array( "\n", "\n\n" ), $text );
 
 	return trim( $text );
@@ -2343,7 +2343,7 @@ function buddynext_format_content( string $content ): string {
 					$last  = '' !== $url ? substr( $url, -1 ) : '';
 				}
 			}
-			$href = '' !== $url ? esc_url( html_entity_decode( $url, ENT_NOQUOTES, 'UTF-8' ) ) : '';
+			$href = '' !== $url ? esc_url( html_entity_decode( $url, ENT_NOQUOTES, 'UTF-8' ) ) : ''; // decode-ok: the URL is decoded once, then passed through esc_url().
 			if ( '' === $href ) {
 				return $m[0];
 			}

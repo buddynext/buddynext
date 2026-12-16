@@ -172,7 +172,7 @@ class Galleries {
 	 * @return string
 	 */
 	private static function album_title( int $album_id ): string {
-		return html_entity_decode( wp_strip_all_tags( (string) get_post_field( 'post_title', $album_id ) ), ENT_QUOTES, 'UTF-8' );
+		return html_entity_decode( wp_strip_all_tags( (string) get_post_field( 'post_title', $album_id ) ), ENT_QUOTES, 'UTF-8' ); // decode-ok: the album title as text; escaped where it is printed.
 	}
 
 	/**

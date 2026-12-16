@@ -58,13 +58,13 @@ class MemberDirectoryService {
 	 * @return string Bio text worth showing, or '' when there is none.
 	 */
 	public static function bio_beyond_headline( string $bio, string $headline ): string {
-		$bio_text = trim( html_entity_decode( $bio, ENT_QUOTES ) );
+		$bio_text = trim( html_entity_decode( $bio, ENT_QUOTES ) ); // decode-ok: plain text; the member card prints it with esc_html().
 
 		if ( '' === $bio_text ) {
 			return '';
 		}
 
-		$headline_text = trim( html_entity_decode( $headline, ENT_QUOTES ) );
+		$headline_text = trim( html_entity_decode( $headline, ENT_QUOTES ) ); // decode-ok: plain text; the member card prints it with esc_html().
 
 		if ( '' === $headline_text ) {
 			return $bio;

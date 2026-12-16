@@ -387,7 +387,7 @@ class AssetService {
 				array(
 					'shell'  => \BuddyNext\Notifications\EmailSender::brand_wrap( '{{BNBODY}}', '{{BNSUBJECT}}' ),
 					'sample' => array(
-						'site_name'       => wp_specialchars_decode( buddynext_site_name(), ENT_QUOTES ),
+						'site_name'       => wp_specialchars_decode( buddynext_site_name(), ENT_QUOTES ), // decode-ok: sample value for the admin-only email preview, whose body the same admin authors as HTML; real sends escape tokens in EmailSender.
 						'site_url'        => home_url( '/' ),
 						'user_name'       => __( 'Alex Rivera', 'buddynext' ),
 						'first_name'      => __( 'Alex', 'buddynext' ),
@@ -1007,7 +1007,7 @@ class AssetService {
 		foreach ( array( array( 0xC0, 0x24F ), array( 0x1E00, 0x1EFF ) ) as $range ) {
 			for ( $cp = $range[0]; $cp <= $range[1]; $cp++ ) {
 				// The entity form needs no mbstring extension (Plugin Check flagged it).
-				$char = html_entity_decode( '&#' . $cp . ';', ENT_QUOTES, 'UTF-8' );
+				$char = html_entity_decode( '&#' . $cp . ';', ENT_QUOTES, 'UTF-8' ); // decode-ok: one character from a code point for the transliteration map; no input.
 				$out  = remove_accents( $char );
 				if ( $out !== $char ) {
 					$map[ $char ] = $out;

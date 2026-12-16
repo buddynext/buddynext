@@ -74,7 +74,7 @@ class SearchSnippet {
 	private static function to_plain_text( string $text ): string {
 		$text = (string) preg_replace( '@<(script|style)[^>]*?>.*?</\1>@si', ' ', $text );
 		$text = (string) preg_replace( '/<[^>]*>/', ' ', $text );
-		$text = html_entity_decode( $text, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+		$text = html_entity_decode( $text, ENT_QUOTES | ENT_HTML5, 'UTF-8' ); // decode-ok: plain text; highlight() runs esc_html() before adding <mark>.
 
 		return trim( (string) preg_replace( '/\s+/u', ' ', $text ) );
 	}

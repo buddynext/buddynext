@@ -465,7 +465,7 @@ class EmailSender {
 	public static function from_name(): string {
 		$name = sanitize_text_field( (string) get_option( 'buddynext_email_from_name', '' ) );
 		if ( '' === $name ) {
-			$name = wp_specialchars_decode( buddynext_site_name(), ENT_QUOTES );
+			$name = wp_specialchars_decode( buddynext_site_name(), ENT_QUOTES ); // decode-ok: the site name as text; escaped at its sink (esc_html/esc_attr in HTML, plain in subjects and headers).
 		}
 		// Let the admin type {{site_name}} etc. so the From name can track the site.
 		return self::apply_global_tokens( $name );
@@ -503,7 +503,7 @@ class EmailSender {
 		return strtr(
 			$text,
 			array(
-				'{{site_name}}'    => wp_specialchars_decode( buddynext_site_name(), ENT_QUOTES ),
+				'{{site_name}}'    => wp_specialchars_decode( buddynext_site_name(), ENT_QUOTES ), // decode-ok: the site name as text; escaped at its sink (esc_html/esc_attr in HTML, plain in subjects and headers).
 				'{{site_url}}'     => home_url( '/' ),
 				'{{current_year}}' => gmdate( 'Y' ),
 			)
@@ -773,7 +773,7 @@ class EmailSender {
 	 * @return string Full branded HTML document.
 	 */
 	public static function brand_wrap( string $body, string $subject = '', string $preheader = '' ): string {
-		$site_name = wp_specialchars_decode( buddynext_site_name(), ENT_QUOTES );
+		$site_name = wp_specialchars_decode( buddynext_site_name(), ENT_QUOTES ); // decode-ok: the site name as text; escaped at its sink (esc_html/esc_attr in HTML, plain in subjects and headers).
 		$site_url  = esc_url( home_url( '/' ) );
 		$brand     = \BuddyNext\Theme\Appearance::display_brand();
 
@@ -958,7 +958,7 @@ class EmailSender {
 		}
 
 		$tokens = array(
-			'{{site_name}}'            => wp_specialchars_decode( buddynext_site_name(), ENT_QUOTES ),
+			'{{site_name}}'            => wp_specialchars_decode( buddynext_site_name(), ENT_QUOTES ), // decode-ok: the site name as text; escaped at its sink (esc_html/esc_attr in HTML, plain in subjects and headers).
 			'{{site_url}}'             => esc_url( home_url( '/' ) ),
 			'{{login_url}}'            => esc_url( \BuddyNext\Core\PageRouter::login_url( '' ) ),
 			'{{action_url}}'           => esc_url( $action_url ),

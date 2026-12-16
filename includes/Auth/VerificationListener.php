@@ -347,7 +347,7 @@ class VerificationListener implements ListenerInterface {
 			$data = array(
 				'verify_url' => $verify_url,
 				'user_name'  => '' !== $user->display_name ? $user->display_name : $user->user_login,
-				'site_name'  => wp_specialchars_decode( buddynext_site_name(), ENT_QUOTES ),
+				'site_name'  => wp_specialchars_decode( buddynext_site_name(), ENT_QUOTES ), // decode-ok: the site name as text; escaped at its sink (esc_html/esc_attr in HTML, plain in subjects and headers).
 				'site_url'   => esc_url( home_url( '/' ) ),
 			);
 
@@ -384,7 +384,7 @@ class VerificationListener implements ListenerInterface {
 
 		// No template — send a minimal plain-text fallback email.
 		$display_name = '' !== $user->display_name ? $user->display_name : $user->user_login;
-		$site_name    = wp_specialchars_decode( buddynext_site_name(), ENT_QUOTES );
+		$site_name    = wp_specialchars_decode( buddynext_site_name(), ENT_QUOTES ); // decode-ok: the site name as text; escaped at its sink (esc_html/esc_attr in HTML, plain in subjects and headers).
 
 		$subject = sprintf(
 			/* translators: %s: site name */
@@ -456,7 +456,7 @@ class VerificationListener implements ListenerInterface {
 		$verify_url = add_query_arg( 'bn_verify_email', $token, home_url( '/' ) );
 
 		$display_name = '' !== $user->display_name ? $user->display_name : $user->user_login;
-		$site_name    = wp_specialchars_decode( buddynext_site_name(), ENT_QUOTES );
+		$site_name    = wp_specialchars_decode( buddynext_site_name(), ENT_QUOTES ); // decode-ok: the site name as text; escaped at its sink (esc_html/esc_attr in HTML, plain in subjects and headers).
 
 		// Prefer the admin-editable, branded template (sibling of email_verify),
 		// falling back to plain text when no template row exists. The message goes

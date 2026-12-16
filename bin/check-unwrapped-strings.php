@@ -58,7 +58,7 @@ function bn_files( string $root, string $ext ): array {
  * @return bool
  */
 function bn_english( string $s ): bool {
-	$s = trim( preg_replace( '/\{\{[^}]*\}\}|%(?:\d+\$)?[-+0#]*\d*(?:\.\d+)?[sdfu]|&#?\w+;|\$\{[^}]*\}/', ' ', html_entity_decode( $s ) ) );
+	$s = trim( preg_replace( '/\{\{[^}]*\}\}|%(?:\d+\$)?[-+0#]*\d*(?:\.\d+)?[sdfu]|&#?\w+;|\$\{[^}]*\}/', ' ', html_entity_decode( $s ) ) ); // decode-ok: dev tool reading the POT; not shipped.
 	$s = trim( preg_replace( '/\s+/', ' ', $s ) );
 	if ( preg_match( '/\w+="[^"]*"|[a-z-]+:\s*[^;]+;|^(AND|ADD|SELECT|FROM|WHERE|UPDATE|ALTER) /', $s ) && ! preg_match( '/</', $s ) ) {
 		return false; // Attribute fragments, CSS declarations and SQL are code.

@@ -1981,7 +1981,7 @@ class AuthController {
 	public static function brand_reset_notification_email( array $defaults, string $key, string $user_login, $user_data = null ): array {
 		unset( $user_data );
 
-		$site_name = wp_specialchars_decode( buddynext_site_name(), ENT_QUOTES );
+		$site_name = wp_specialchars_decode( buddynext_site_name(), ENT_QUOTES ); // decode-ok: the site name as text; escaped at its sink (esc_html/esc_attr in HTML, plain in subjects and headers).
 
 		$url = add_query_arg(
 			array(
@@ -2061,7 +2061,7 @@ class AuthController {
 			return false;
 		}
 
-		$site_name = wp_specialchars_decode( buddynext_site_name(), ENT_QUOTES );
+		$site_name = wp_specialchars_decode( buddynext_site_name(), ENT_QUOTES ); // decode-ok: the site name as text; escaped at its sink (esc_html/esc_attr in HTML, plain in subjects and headers).
 		$url       = add_query_arg(
 			array(
 				'key'   => rawurlencode( $key ),

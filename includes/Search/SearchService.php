@@ -599,7 +599,7 @@ class SearchService {
 		} elseif ( '' === (string) ( $item['title'] ?? '' ) ) {
 			// A feed post has no title of its own; its opening words identify it, as on
 			// any social platform. Untitled is only for a row with no text at all.
-			$excerpt       = trim( wp_specialchars_decode( wp_strip_all_tags( (string) ( $item['content'] ?? '' ) ), ENT_QUOTES ) );
+			$excerpt       = trim( wp_specialchars_decode( wp_strip_all_tags( (string) ( $item['content'] ?? '' ) ), ENT_QUOTES ) ); // decode-ok: plain-text title; escaped where it is printed.
 			$item['title'] = '' !== $excerpt ? buddynext_trim_words( $excerpt, 10, "\xE2\x80\xA6" ) : ( '' !== (string) ( $item['cover_label'] ?? '' ) ? (string) $item['cover_label'] : __( 'Untitled', 'buddynext' ) );
 		}
 

@@ -6515,14 +6515,14 @@ class PostService {
 				// textContent is a native PHP DOMNode property, not a plugin-owned variable.
 				$title = $node ? $node->textContent : ''; // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase
 			}
-			$meta['title'] = html_entity_decode( trim( $title ), ENT_QUOTES, 'UTF-8' );
+			$meta['title'] = html_entity_decode( trim( $title ), ENT_QUOTES, 'UTF-8' ); // decode-ok: link preview text from the page; stored as text, printed with esc_html()/esc_attr().
 		}
 
 		$description = self::xpath_first( $xpath, '//meta[@property="og:description"]/@content' );
 		if ( '' === $description ) {
 			$description = self::xpath_first( $xpath, '//meta[@name="description"]/@content' );
 		}
-		$meta['description'] = html_entity_decode( trim( $description ), ENT_QUOTES, 'UTF-8' );
+		$meta['description'] = html_entity_decode( trim( $description ), ENT_QUOTES, 'UTF-8' ); // decode-ok: link preview text from the page; stored as text, printed with esc_html()/esc_attr().
 
 		if ( '' === $meta['thumbnail'] ) {
 			$image             = self::xpath_first( $xpath, '//meta[@property="og:image"]/@content' );
@@ -6575,7 +6575,7 @@ class PostService {
 		}
 
 		if ( ! empty( $data->title ) ) {
-			$out['title'] = html_entity_decode( trim( (string) $data->title ), ENT_QUOTES, 'UTF-8' );
+			$out['title'] = html_entity_decode( trim( (string) $data->title ), ENT_QUOTES, 'UTF-8' ); // decode-ok: link preview text from the page; stored as text, printed with esc_html()/esc_attr().
 		}
 		if ( ! empty( $data->thumbnail_url ) ) {
 			$out['thumbnail'] = esc_url_raw( (string) $data->thumbnail_url );
