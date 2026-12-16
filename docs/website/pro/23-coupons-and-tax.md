@@ -20,6 +20,11 @@ A coupon is a code a member enters at checkout to reduce the price. You create a
 
 ### Create a coupon
 
+![The Add a coupon form with Plan scope set to the Pro plan as a removable chip, and a search field to add another plan by name](../images/pro-coupon-plan-search.webp)
+
+*Plan scope is a plan search: pick a plan and it becomes a chip. Leave it empty for every paid plan.*
+
+
 Each coupon has these settings:
 
 | Setting | What it does | Default |
@@ -45,6 +50,11 @@ Tax adds the tax that applies to the buyer's region at checkout, one line per ta
 
 ### Business details
 
+![The Business details card on the Tax and invoices tab, with business name, address, country, tax registration number, email, phone and logo](../images/pro-tax-invoices.webp)
+
+*Monetization > Tax and invoices: the business details printed on every invoice, shared with Learnomy and ConnectPress.*
+
+
 The **Business details** card on the **Tax and invoices** tab is the seller block printed at the top of every invoice:
 
 | Setting | What it does |
@@ -59,6 +69,11 @@ The **Business details** card on the **Tax and invoices** tab is the seller bloc
 Learnomy and ConnectPress read the same business details and tax rates. When either is active the tab says so: a change here changes their invoices too.
 
 ### Configure tax
+
+![The Tax card with the shared-rates switch, Enable tax, default rate and tax name, and the Country and state rates table where British Columbia is GST 5% plus PST 7%](../images/pro-tax-rates.webp)
+
+*The Tax card and the Country and state rates table, where a region can hold several taxes.*
+
 
 | Setting | What it does | Default |
 |---|---|---|
@@ -80,6 +95,11 @@ A buyer's rate is chosen in this order: the state rate, then the country rate, t
 
 ### Billing details
 
+![The Billing details section under Settings > Membership with name, company, country, address, province and postal code](../images/pro-billing-details.webp)
+
+*Settings > Membership > Billing details, as a member sees it.*
+
+
 A member's billing details (name, company, address, email, phone, tax number) are saved once on their account and prefilled at the next checkout. Members edit them in **Settings > Membership > Billing details**; you edit them on the WordPress user screen. The keys are WooCommerce's own, so a site running WooCommerce shares one copy. Changes apply to new invoices only.
 
 The personal data export lists the saved billing details, and each invoice lists the details printed on it. The eraser removes the saved details; invoices keep the copy they were issued with as financial records, and the eraser says so.
@@ -99,6 +119,15 @@ The member's **View invoice** link opens the invoice page in the same tab. It is
 Every invoice freezes the buyer and seller details at the moment of payment, so editing a profile or the business details never rewrites an issued invoice.
 
 ### Orders, corrections and the tax report
+
+![An order page showing the sale with GST and PST on their own lines, the billed-to block, and the View invoice, Refund and Edit billing details buttons](../images/pro-order-page.webp)
+
+*An order page: the sale, the billing details it was paid with, and the buttons to view the invoice, refund or edit billing details.*
+
+![The Tax report view under Subscriptions, one row per region and tax with orders, net sales, tax charged, tax refunded and tax due](../images/pro-tax-report.webp)
+
+*Subscriptions > Tax report: tax by region and tax for the period, with a CSV export.*
+
 
 - **Orders.** Each row shows one line per tax and its region. Click the invoice number to open the order: the sale, each tax, Billed to, View invoice and Refund.
 - **Edit billing details.** On an order, correct the name, address or tax number printed on the invoice. The amount and tax never change. The invoice then shows "Revised" with the date, and the order lists who made each correction and when.
