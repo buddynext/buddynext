@@ -541,8 +541,9 @@ class Installer {
 	 * unedited copies to the new wording.
 	 * 7 (1.3.3): defaults are no longer stored; the step deletes every row that is only a default.
 	 * 8 (1.3.3): and clears each default field of an edited row, so only the owner's own words are stored.
+	 * 9 (1.3.3): and recognises the earlier wordings that had no history entry (the 24-hour verification email).
 	 */
-	private const EMAIL_DEFAULTS_VERSION = 8;
+	private const EMAIL_DEFAULTS_VERSION = 9;
 
 	/**
 	 * Ids of the posts, comments and share notes the old save path wrote (see run()).
@@ -4328,6 +4329,46 @@ class Installer {
 				array( 'body_html' => '<p>Hi {{user_name}},</p><p>Your account on {{site_name}} has been suspended. You will not be able to post or interact with the community during this period.</p><p>If you believe this was done in error, you may submit an appeal from your account page.</p><p><a href="{{unsubscribe_url}}">Unsubscribe</a></p>' ),
 			),
 		);
+
+		// Wordings that shipped without an entry above, found by reading the seeded defaults of every
+		// release tag. All English: defaults were seeded in English before 1.3.0, and none of these
+		// was ever translated. A stored copy still holding one is recognised and goes live again.
+		$earlier = array(
+			// Until 1.0.7 the verification email said the link lasts 24 hours; it lasts 48
+			// (VerificationService). Until 1.0.3 its subject, like the others below, used an em-dash.
+			'email_verify'              => array(
+				array(
+					'subject'   => 'Verify your email address — {{site_name}}',
+					'body_html' => '<p>Hi {{user_name}},</p><p>Please verify your email address by clicking the link below:</p><p><a href="{{verify_url}}">Verify my email</a></p><p>This link expires in 24 hours.</p>',
+				),
+				array( 'body_html' => '<p>Hi {{user_name}},</p><p>Please verify your email address by clicking the link below:</p><p><a href="{{verify_url}}">Verify my email</a></p><p>This link expires in 24 hours.</p>' ),
+			),
+			'email_change_confirm'      => array( array( 'subject' => 'Confirm your new email address — {{site_name}}' ) ),
+			'bn.appeal_resolved'        => array( array( 'subject' => 'Your appeal has been reviewed — {{site_name}}' ) ),
+			'bn.member_suspended'       => array( array( 'subject' => 'Your account has been suspended — {{site_name}}' ) ),
+			'bn.new_report'             => array( array( 'subject' => 'New content report awaiting review — {{site_name}}' ) ),
+			'bn.post_commented'         => array( array( 'subject' => 'New comment on your post — {{site_name}}' ) ),
+			'bn.space_join_requested'   => array( array( 'subject' => 'New join request for your space — {{site_name}}' ) ),
+			'bn.space_request_approved' => array( array( 'subject' => 'Your space join request was approved — {{site_name}}' ) ),
+			'bn.strike_issued'          => array( array( 'subject' => 'A moderation action has been taken on your account — {{site_name}}' ) ),
+			'bn.strike_warning'         => array( array( 'subject' => 'Warning: your account has received multiple strikes — {{site_name}}' ) ),
+			'welcome'                   => array(
+				array(
+					'subject'   => 'Welcome to {{site_name}}!',
+					'body_html' => '<p>Hi {{user_name}},</p><p>Welcome to {{site_name}}! Your account is all set — <a href="{{site_url}}">start exploring</a>.</p>',
+				),
+			),
+			// Until 1.2.3 (catalogue default, stored through wpautop()).
+			'bn.user_unsuspended'       => array(
+				array(
+					'preview_text' => 'Welcome back — your account is active again.',
+					'body_html'    => "<p>Hi {{recipient_name}},</p>\n<p>Good news — your account at <strong>{{site_name}}</strong> has been restored and you can participate again.</p>\n<p><a href=\"{{site_url}}\">Return to the community →</a></p>\n",
+				),
+			),
+		);
+		foreach ( $earlier as $type => $versions ) {
+			$previous[ $type ] = array_merge( $previous[ $type ] ?? array(), $versions );
+		}
 
 		$history = array();
 		foreach ( $previous as $type => $versions ) {

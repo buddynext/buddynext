@@ -24,6 +24,7 @@ use WP_UnitTestCase;
  * @covers \BuddyNext\Notifications\EmailDefaults::refresh_unedited
  * @covers \BuddyNext\Admin\EmailEditor::save
  * @covers \BuddyNext\Notifications\EmailDefaults::default_template
+ * @covers \BuddyNext\Core\Installer::email_default_history
  */
 class EmailDefaultFollowsLanguageTest extends WP_UnitTestCase {
 
@@ -108,6 +109,32 @@ class EmailDefaultFollowsLanguageTest extends WP_UnitTestCase {
 		$this->assertSame( $english['subject'], $sent->subject, 'The untouched subject follows the language.' );
 		$this->assertSame( $english['preview_text'], $sent->preview_text, 'The untouched preheader follows the language.' );
 		$this->assertSame( '<p>Unser eigener Text.</p>', $sent->body_html, 'The edited body is as written.' );
+	}
+
+	public function test_the_24_hour_verification_copy_goes_and_an_edit_stays(): void {
+		global $wpdb;
+		$table = $wpdb->prefix . 'bn_email_templates';
+		$now   = EmailDefaults::in_english( static fn() => EmailDefaults::default_template( 'email_verify' ) );
+		// As sites installed before 1.0.8 stored it: untouched, saying the link lasts 24 hours.
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$wpdb->insert(
+			$table,
+			array(
+				'type'         => 'email_verify',
+				'subject'      => $now['subject'],
+				'preview_text' => $now['preview_text'],
+				'body_html'    => '<p>Hi {{user_name}},</p><p>Please verify your email address by clicking the link below:</p><p><a href="{{verify_url}}">Verify my email</a></p><p>This link expires in 24 hours.</p>',
+			)
+		);
+		update_option( 'buddynext_email_defaults', 8 );
+		Installer::maybe_upgrade();
+		$this->assertSame( '0', (string) $wpdb->get_var( "SELECT COUNT(*) FROM {$table} WHERE type = 'email_verify'" ), 'The untouched 24-hour copy is gone.' );
+		$this->assertStringContainsString( '48', (string) EmailDefaults::template( 'email_verify' )->body_html, 'The live default says 48 hours.' );
+
+		$wpdb->insert( $table, array( 'type' => 'email_verify', 'subject' => $now['subject'], 'preview_text' => $now['preview_text'], 'body_html' => '<p>Our own: the link lasts 24 hours.</p>' ) );
+		EmailDefaults::refresh_unedited();
+		$this->assertSame( '<p>Our own: the link lasts 24 hours.</p>', (string) EmailDefaults::template( 'email_verify' )->body_html, "The owner's verification text is untouched." );
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 	}
 
 	public function test_an_old_stored_default_is_deleted_and_an_edit_is_kept(): void {
