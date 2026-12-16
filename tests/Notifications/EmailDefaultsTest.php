@@ -93,6 +93,21 @@ class EmailDefaultsTest extends \WP_UnitTestCase {
 	 * @return void
 	 */
 	public function test_an_owners_edit_is_never_overwritten(): void {
+		// A field goes live only where a live default exists, so the test type registers one (as an add-on does).
+		add_filter(
+			'buddynext_email_default_templates',
+			static fn( array $rows ): array => array_merge(
+				$rows,
+				array(
+					array(
+						'type'         => 'qa.test_type',
+						'subject'      => 'New subject',
+						'preview_text' => '',
+						'body_html'    => '<p>New body</p>',
+					),
+				)
+			)
+		);
 		$this->seed( 'My own subject', '<p>Old body</p>' );
 
 		EmailDefaults::refresh_unedited( $this->history() );
