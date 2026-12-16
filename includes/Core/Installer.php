@@ -1640,13 +1640,12 @@ class Installer {
 	 */
 	private static function member_text_limits(): array {
 		global $wpdb;
-		$p = $wpdb->prefix;
 
-		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- one-off, table names are the site prefix.
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- one-off read of the plugin's own tables.
 		return array(
-			'posts'    => (int) $wpdb->get_var( "SELECT MAX(id) FROM {$p}bn_posts" ),
-			'comments' => (int) $wpdb->get_var( "SELECT MAX(id) FROM {$p}bn_comments" ),
-			'shares'   => (int) $wpdb->get_var( "SELECT MAX(id) FROM {$p}bn_shares" ),
+			'posts'    => (int) $wpdb->get_var( "SELECT MAX(id) FROM {$wpdb->prefix}bn_posts" ),
+			'comments' => (int) $wpdb->get_var( "SELECT MAX(id) FROM {$wpdb->prefix}bn_comments" ),
+			'shares'   => (int) $wpdb->get_var( "SELECT MAX(id) FROM {$wpdb->prefix}bn_shares" ),
 		);
 		// phpcs:enable
 	}
@@ -1886,9 +1885,9 @@ class Installer {
 					break;
 				}
 				$after = (int) end( $ids );
-				$in    = implode( ',', array_map( 'intval', $ids ) );
-				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- ids are cast to int, $to is a fixed literal.
-				$moved[ $to ] += (int) $wpdb->query( "UPDATE {$table} SET privacy = '{$to}', updated_at = UTC_TIMESTAMP() WHERE id IN ({$in}) AND privacy + 0 = 0" );
+				$in    = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- table is the site prefix; $in is one %d per id.
+				$moved[ $to ] += (int) $wpdb->query( $wpdb->prepare( "UPDATE {$table} SET privacy = %s, updated_at = UTC_TIMESTAMP() WHERE id IN ({$in}) AND privacy + 0 = 0", array_merge( array( $to ), array_map( 'intval', $ids ) ) ) );
 				foreach ( $ids as $id ) {
 					wp_cache_delete( 'post_' . (int) $id, \BuddyNext\Feed\PostService::CACHE_GROUP );
 				}

@@ -1,8 +1,9 @@
+#
 msgid ""
 msgstr ""
 "Project-Id-Version: BuddyNext 1.3.3\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/buddynext\n"
-"POT-Creation-Date: 2026-12-16T04:47:28+00:00\n"
+"POT-Creation-Date: 2026-12-16T06:55:30+00:00\n"
 "PO-Revision-Date: 2026-07-08T06:01:07+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -10,9 +11,9 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Generator: WP-CLI 2.12.0\n"
-"X-Domain: buddynext\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
+"X-Domain: buddynext\n"
+"X-Generator: WP-CLI 2.12.0\n"
 
 #. Plugin Name of the plugin
 #: buddynext.php includes/Admin/AdminHub.php:1619
@@ -209,10 +210,10 @@ msgstr "휴지통으로 이동"
 #: includes/Admin/Members/ProfileFieldsManager.php:2241
 #: includes/Admin/Members/ProfileFieldsManager.php:2420
 #: includes/Admin/Members/ProfileFieldsManager.php:2484
-#: includes/Admin/NavManager.php:2265 includes/Admin/Spaces.php:914
+#: includes/Admin/NavManager.php:2270 includes/Admin/Spaces.php:914
 #: includes/Admin/Spaces.php:1093 includes/Admin/Spaces.php:1137
 #: includes/Core/AssetService.php:1259 includes/Core/AssetService.php:1663
-#: includes/Core/AssetService.php:1982 includes/Core/PageRouter.php:2058
+#: includes/Core/AssetService.php:1982 includes/Core/PageRouter.php:2069
 #: includes/Media/MediaAssets.php:163 templates/notifications/index.php:430
 #: templates/partials/create-space-modal.php:242
 #: templates/partials/media-tab.php:302 templates/partials/media-tab.php:353
@@ -232,9 +233,9 @@ msgstr "휴지통으로 이동"
 #: templates/settings/notifications.php:590 templates/spaces/settings.php:1154
 #: assets/js/admin/activity-bulk.js:55 assets/js/admin/activity-bulk.js:62
 #: assets/js/admin/avatar-settings.js:95
-#: assets/js/admin/bn-admin-dialogs.js:121
-#: assets/js/admin/bn-admin-dialogs.js:295
-#: assets/js/admin/bn-admin-dialogs.js:607 assets/js/admin/spaces.js:48
+#: assets/js/admin/bn-admin-dialogs.js:122
+#: assets/js/admin/bn-admin-dialogs.js:320
+#: assets/js/admin/bn-admin-dialogs.js:632 assets/js/admin/spaces.js:48
 #: assets/js/admin/spaces.js:110 assets/js/admin/spaces.js:134
 msgid "Cancel"
 msgstr "취소"
@@ -324,17 +325,17 @@ msgstr "방해 금지"
 msgid "Offline"
 msgstr "오프라인"
 
-#: bootstrap.php:2242 includes/Admin/ModerationQueue.php:1429
+#: bootstrap.php:2242 includes/Admin/ModerationQueue.php:1418
 #: templates/parts/moderation-cw-control.php:33
 msgid "NSFW"
 msgstr "NSFW"
 
-#: bootstrap.php:2243 includes/Admin/ModerationQueue.php:1430
+#: bootstrap.php:2243 includes/Admin/ModerationQueue.php:1419
 #: templates/parts/moderation-cw-control.php:34
 msgid "Spoilers"
 msgstr "스포일러"
 
-#: bootstrap.php:2244 includes/Admin/ModerationQueue.php:1431
+#: bootstrap.php:2244 includes/Admin/ModerationQueue.php:1420
 #: templates/parts/moderation-cw-control.php:35
 msgid "Violence"
 msgstr "폭력"
@@ -887,7 +888,7 @@ msgid "%1$s needs its partner plugin updated to version %2$s or newer."
 msgstr "%1$s 기능을 사용하려면 연동 플러그인을 버전 %2$s 이상으로 업데이트해야 합니다."
 
 #: includes/Admin/ActivityAdmin.php:72 includes/Admin/NavManager.php:1291
-#: includes/Admin/NavManager.php:2708 includes/Core/CoreHubs.php:77
+#: includes/Admin/NavManager.php:2713 includes/Core/CoreHubs.php:77
 #: includes/Core/Plugin.php:965 includes/Core/SurfaceMeta.php:152
 #: includes/Nav/ShellNavService.php:72 templates/feed/home.php:159
 #: templates/feed/single-post.php:116 templates/partials/mobile-nav.php:91
@@ -1127,7 +1128,7 @@ msgstr "반응 · 댓글 · 공유"
 
 #: includes/Admin/ActivityAdmin.php:343 includes/Admin/Members.php:2195
 #: includes/Admin/NavManager.php:283 includes/Admin/Spaces.php:689
-#: includes/Core/PageRouter.php:2093
+#: includes/Core/PageRouter.php:2104
 #: includes/Notifications/IntegrationNotificationListener.php:306
 #: templates/partials/explore-card.php:129
 #: templates/partials/explore-card.php:664
@@ -1280,8 +1281,8 @@ msgstr "링크 미리보기 삭제 (텍스트의 링크는 유지됩니다)"
 #: includes/Admin/Members/ProfileFieldsManager.php:1251
 #: includes/Admin/Members/ProfileFieldsManager.php:1456
 #: includes/Admin/Members/ProfileFieldsManager.php:1491
-#: includes/Admin/ModerationQueue.php:1621 includes/Admin/NavManager.php:316
-#: includes/Admin/NavManager.php:2286 includes/Admin/RolesTab.php:267
+#: includes/Admin/ModerationQueue.php:1610 includes/Admin/NavManager.php:316
+#: includes/Admin/NavManager.php:2291 includes/Admin/RolesTab.php:267
 #: includes/Admin/Settings.php:457 includes/Admin/Settings.php:483
 #: includes/Admin/Settings.php:502 includes/Admin/Settings.php:520
 #: includes/Admin/SetupChecklist.php:123 includes/Admin/SetupChecklist.php:181
@@ -1328,7 +1329,7 @@ msgid "(no text)"
 msgstr "(텍스트 없음)"
 
 #: includes/Admin/ActivityAdmin.php:747 includes/Admin/ModerationQueue.php:400
-#: includes/Admin/ModerationQueue.php:440 includes/Core/PageRouter.php:1322
+#: includes/Admin/ModerationQueue.php:440 includes/Core/PageRouter.php:1333
 #: includes/Feed/IntegrationActivity.php:928 templates/feed/single-post.php:129
 #: templates/partials/explore-card.php:284
 #: templates/parts/search-result-section-posts.php:148
@@ -1345,12 +1346,12 @@ msgid "Photo"
 msgstr "사진"
 
 #: includes/Admin/ActivityAdmin.php:749 includes/Admin/NavManager.php:1105
-#: includes/Admin/NavManager.php:1184 includes/Admin/NavManager.php:2666
+#: includes/Admin/NavManager.php:1184 includes/Admin/NavManager.php:2671
 #: includes/Bridges/WPMediaVerseBridge.php:455
 #: includes/Bridges/WPMediaVerseBridge.php:2553
 #: includes/Bridges/WPMediaVerseBridge.php:2580
 #: includes/Bridges/WPMediaVerseBridge.php:2592
-#: includes/Core/PageRouter.php:1409 includes/Core/Plugin.php:1030
+#: includes/Core/PageRouter.php:1420 includes/Core/Plugin.php:1030
 #: includes/Nav/Providers/ProfileNav.php:210
 #: includes/Nav/Providers/SpaceNav.php:265
 #: includes/Notifications/IntegrationNotificationListener.php:618
@@ -1440,7 +1441,7 @@ msgstr "초안"
 msgid "Deleted"
 msgstr "삭제됨"
 
-#: includes/Admin/AdminHub.php:71 includes/Core/PageRouter.php:1328
+#: includes/Admin/AdminHub.php:71 includes/Core/PageRouter.php:1339
 msgid "Get Started"
 msgstr "시작하기"
 
@@ -1450,10 +1451,10 @@ msgstr "시작하기"
 #: includes/Admin/Members/MemberTypesManager.php:213
 #: includes/Admin/Members/MemberTypesManager.php:237
 #: includes/Admin/ModerationQueue.php:319 includes/Admin/NavManager.php:1163
-#: includes/Admin/NavManager.php:2764 includes/Admin/SetupVideosScreen.php:37
+#: includes/Admin/NavManager.php:2769 includes/Admin/SetupVideosScreen.php:37
 #: includes/Admin/Spaces.php:560 includes/Admin/Spaces.php:665
 #: includes/Core/AssetService.php:2124 includes/Core/CoreHubs.php:78
-#: includes/Core/PageRouter.php:1323 includes/Core/PageRouter.php:1403
+#: includes/Core/PageRouter.php:1334 includes/Core/PageRouter.php:1414
 #: includes/Core/Plugin.php:973 includes/Core/SurfaceMeta.php:95
 #: includes/Nav/Providers/SpaceNav.php:230 includes/Nav/ShellNavService.php:86
 #: includes/Onboarding/SetupWizard.php:1306
@@ -1482,12 +1483,12 @@ msgstr "멤버"
 #: includes/Admin/AdminHub.php:84 includes/Admin/EmailEditor.php:188
 #: includes/Admin/EmailLog.php:521 includes/Admin/GetStartedScreen.php:210
 #: includes/Admin/Insights.php:109 includes/Admin/ModerationQueue.php:320
-#: includes/Admin/NavManager.php:1299 includes/Admin/NavManager.php:2729
+#: includes/Admin/NavManager.php:1299 includes/Admin/NavManager.php:2734
 #: includes/Admin/RolesTab.php:58 includes/Admin/Settings.php:2614
 #: includes/Admin/SetupVideosScreen.php:36 includes/Admin/Spaces.php:204
 #: includes/Admin/Spaces.php:426 includes/Admin/Spaces.php:855
 #: includes/Admin/Spaces.php:888 includes/Core/CoreHubs.php:79
-#: includes/Core/FeatureRegistry.php:453 includes/Core/PageRouter.php:1324
+#: includes/Core/FeatureRegistry.php:453 includes/Core/PageRouter.php:1335
 #: includes/Core/Plugin.php:977 includes/Core/SurfaceMeta.php:86
 #: includes/Nav/ShellNavService.php:93 includes/Nav/UserLinks.php:107
 #: includes/Notifications/NotificationPrefCatalogue.php:661
@@ -1508,10 +1509,10 @@ msgid "Spaces"
 msgstr "스페이스"
 
 #: includes/Admin/AdminHub.php:96 includes/Admin/NavManager.php:1316
-#: includes/Admin/NavManager.php:2756 includes/Admin/Settings.php:144
+#: includes/Admin/NavManager.php:2761 includes/Admin/Settings.php:144
 #: includes/Admin/Settings.php:2615 includes/Core/CoreHubs.php:81
-#: includes/Core/FeatureRegistry.php:461 includes/Core/PageRouter.php:1326
-#: includes/Core/PageRouter.php:4063 includes/Core/Plugin.php:981
+#: includes/Core/FeatureRegistry.php:461 includes/Core/PageRouter.php:1337
+#: includes/Core/PageRouter.php:4074 includes/Core/Plugin.php:981
 #: includes/Nav/ShellNavService.php:100 includes/Nav/UserLinks.php:95
 #: includes/Onboarding/OnboardingService.php:211
 #: templates/blocks/notification-bell.php:99
@@ -1526,7 +1527,7 @@ msgstr "알림"
 #: includes/Admin/AdminHub.php:109 includes/Admin/AdminHub.php:2133
 #: includes/Admin/EmailEditor.php:258 includes/Admin/EmailLog.php:522
 #: includes/Admin/RolesTab.php:71 includes/Admin/Settings.php:2617
-#: includes/Core/FeatureRegistry.php:473 includes/Core/PageRouter.php:1397
+#: includes/Core/FeatureRegistry.php:473 includes/Core/PageRouter.php:1408
 #: includes/Nav/Providers/SpaceNav.php:336
 #: includes/Notifications/NotificationPrefCatalogue.php:665
 #: templates/community-admin.php:348
@@ -1555,8 +1556,8 @@ msgid "Integration Settings"
 msgstr "연동 설정"
 
 #: includes/Admin/AdminHub.php:144 includes/Admin/AdminHub.php:2137
-#: includes/Admin/GetStartedScreen.php:228 includes/Admin/NavManager.php:2818
-#: includes/Core/PageRouter.php:1394 includes/Nav/ShellNavService.php:146
+#: includes/Admin/GetStartedScreen.php:228 includes/Admin/NavManager.php:2823
+#: includes/Core/PageRouter.php:1405 includes/Nav/ShellNavService.php:146
 #: includes/Nav/UserLinks.php:113 templates/community-admin.php:361
 #: templates/parts/settings-nav.php:24 templates/parts/space-hero.php:295
 #: templates/spaces/admin.php:178 assets/js/blocks.js:457
@@ -1571,7 +1572,7 @@ msgstr "플랫폼"
 msgid "Realtime & Push"
 msgstr "실시간 및 푸시"
 
-#: includes/Admin/AdminHub.php:161 includes/Core/PageRouter.php:2077
+#: includes/Admin/AdminHub.php:161 includes/Core/PageRouter.php:2088
 #: templates/profile/edit.php:437
 msgid "Upgrade"
 msgstr "업그레이드"
@@ -1624,7 +1625,7 @@ msgstr "요청하신 화면은 여기서 사용할 수 없습니다. 꺼져 있�
 
 #: includes/Admin/AdminHub.php:2017
 #: includes/Admin/IntegrationControlsAdmin.php:198
-#: includes/Bridges/JetonomyBridge.php:6282 includes/Core/PageRouter.php:1496
+#: includes/Bridges/JetonomyBridge.php:6282 includes/Core/PageRouter.php:1507
 #: includes/Core/Plugin.php:985 includes/Core/SurfaceMeta.php:146
 #: includes/Header/HeaderUserSection.php:110 templates/blocks/search-bar.php:45
 #: templates/community-admin.php:459 templates/partials/space-files-tab.php:252
@@ -1718,13 +1719,13 @@ msgstr "%s 선택기"
 msgid "Select image"
 msgstr "이미지 선택"
 
-#: includes/Admin/AdminPageBase.php:922 assets/js/admin/bn-admin-dialogs.js:580
-#: assets/js/admin/bn-admin-dialogs.js:602
+#: includes/Admin/AdminPageBase.php:922 assets/js/admin/bn-admin-dialogs.js:605
+#: assets/js/admin/bn-admin-dialogs.js:627
 msgid "Restore default settings?"
 msgstr "기본 설정으로 복원할까요?"
 
 #: includes/Admin/AdminPageBase.php:923 includes/Admin/AdminPageBase.php:942
-#: assets/js/admin/bn-admin-dialogs.js:606
+#: assets/js/admin/bn-admin-dialogs.js:631
 msgid "Restore defaults"
 msgstr "기본값 복원"
 
@@ -1733,7 +1734,7 @@ msgstr "기본값 복원"
 #: includes/Admin/Members/ApprovalManager.php:417
 #: includes/Admin/Spaces.php:1075 includes/Admin/Spaces.php:1122
 #: includes/Core/AssetService.php:1273 includes/Core/AssetService.php:1719
-#: includes/Core/PageRouter.php:2056
+#: includes/Core/PageRouter.php:2067
 #: templates/partials/create-space-modal.php:76
 #: templates/partials/media-lightbox.php:56
 #: templates/partials/media-lightbox.php:77
@@ -1749,7 +1750,7 @@ msgstr "기본값 복원"
 #: templates/parts/space-settings-panel-danger.php:204
 #: templates/parts/space-settings-panel-danger.php:271
 #: templates/settings/notifications.php:579
-#: assets/js/admin/bn-admin-dialogs.js:585 assets/js/admin/spaces.js:96
+#: assets/js/admin/bn-admin-dialogs.js:610 assets/js/admin/spaces.js:96
 msgid "Close"
 msgstr "닫기"
 
@@ -1881,7 +1882,7 @@ msgid "Delete this announcement permanently?"
 msgstr "이 공지를 영구적으로 삭제할까요?"
 
 #: includes/Admin/AppearanceTab.php:37 includes/Admin/GetStartedScreen.php:222
-#: includes/Core/PageRouter.php:4065 templates/settings/appearance.php:66
+#: includes/Core/PageRouter.php:4076 templates/settings/appearance.php:66
 msgid "Appearance"
 msgstr "모양"
 
@@ -1999,7 +2000,7 @@ msgid "Email Templates"
 msgstr "이메일 템플릿"
 
 #: includes/Admin/EmailEditor.php:55 includes/Admin/NavManager.php:99
-#: includes/Admin/NavManager.php:2032 includes/Admin/RolesTab.php:110
+#: includes/Admin/NavManager.php:2037 includes/Admin/RolesTab.php:110
 #: includes/Admin/ToolsTab.php:56 templates/parts/taxonomy-editor.php:121
 msgid "Advanced"
 msgstr "고급"
@@ -3053,7 +3054,7 @@ msgstr "이메일 로그 페이지 이동"
 #: includes/Admin/EmailLog.php:518
 #: includes/Admin/Members/MemberEditForm.php:358
 #: includes/Admin/Members/MemberEditForm.php:460
-#: includes/Core/PageRouter.php:4062
+#: includes/Core/PageRouter.php:4073
 #: templates/parts/settings-account-fields.php:56
 msgid "Account"
 msgstr "계정"
@@ -3657,7 +3658,7 @@ msgstr[0] "운영자"
 
 #: includes/Admin/Members.php:773 includes/Admin/Members.php:845
 #: includes/Admin/Members/MemberDisplay.php:80
-#: includes/Core/AssetService.php:1816 includes/Core/PageRouter.php:1400
+#: includes/Core/AssetService.php:1816 includes/Core/PageRouter.php:1411
 #: includes/Messages/MessagesData.php:188
 #: includes/Sidebar/Providers/SpaceSidebarProvider.php:555
 #: templates/community-admin.php:330 templates/community-admin.php:562
@@ -3737,13 +3738,13 @@ msgstr[0] "자동으로 복구할 수 없어 직접 핸들을 설정해야 하�
 #: includes/Admin/ModerationQueue.php:1171
 #: includes/Auth/CoreRegistration.php:451
 #: includes/CommunityAdmin/OverviewController.php:57
-#: includes/Moderation/ModerationController.php:1846
+#: includes/Moderation/ModerationController.php:1836
 #: includes/REST/BaseRestController.php:253
 #: includes/REST/BaseRestController.php:329
 msgid "You do not have permission to do that."
 msgstr "이 작업을 수행할 권한이 없어요."
 
-#: includes/Admin/Members.php:1844 includes/Admin/ModerationQueue.php:1661
+#: includes/Admin/Members.php:1844 includes/Admin/ModerationQueue.php:1650
 #: includes/Core/AssetService.php:2213
 msgid "Member suspended."
 msgstr "멤버를 정지했어요."
@@ -3958,14 +3959,14 @@ msgstr "%s의 추가 작업"
 
 #: includes/Admin/Members.php:2235
 #: includes/Admin/Members/MemberEditForm.php:328
-#: includes/Admin/ModerationQueue.php:1521 includes/Core/AssetService.php:2199
+#: includes/Admin/ModerationQueue.php:1510 includes/Core/AssetService.php:2199
 msgid "Suspend this member?"
 msgstr "이 멤버를 정지할까요?"
 
 #. translators: %s: member display name.
 #: includes/Admin/Members.php:2236
 #: includes/Admin/Members/MemberEditForm.php:329
-#: includes/Admin/ModerationQueue.php:1524
+#: includes/Admin/ModerationQueue.php:1513
 #, php-format
 msgid "Suspend %s? They lose posting access and see the reason you choose on their account page and in the suspension email."
 msgstr "%s 멤버를 정지할까요? 정지되면 게시물 작성 권한을 잃고, 선택한 사유를 계정 페이지와 정지 알림 이메일에서 확인하게 돼요."
@@ -3974,8 +3975,8 @@ msgstr "%s 멤버를 정지할까요? 정지되면 게시물 작성 권한을 �
 #: includes/Admin/Members.php:2237
 #: includes/Admin/Members/MemberEditForm.php:330
 #: includes/Admin/Members/MemberEditForm.php:336
-#: includes/Admin/ModerationQueue.php:1514
-#: includes/Admin/ModerationQueue.php:1527 templates/community-admin.php:1190
+#: includes/Admin/ModerationQueue.php:1503
+#: includes/Admin/ModerationQueue.php:1516 templates/community-admin.php:1190
 msgid "Suspend member"
 msgstr "멤버 정지"
 
@@ -3983,7 +3984,7 @@ msgstr "멤버 정지"
 msgid "Members pagination"
 msgstr "멤버 목록 페이지 이동"
 
-#: includes/Admin/Members.php:2315 assets/js/admin/bn-admin-dialogs.js:291
+#: includes/Admin/Members.php:2315 assets/js/admin/bn-admin-dialogs.js:316
 msgid "Confirm action"
 msgstr "작업 확인"
 
@@ -4040,10 +4041,10 @@ msgid "Hide their posts while suspended"
 msgstr "정지 기간 동안 해당 멤버의 게시물 숨기기"
 
 #: includes/Admin/Members.php:2385 includes/Core/AssetService.php:1721
-#: includes/Core/PageRouter.php:2057 assets/js/admin/avatar-settings.js:83
-#: assets/js/admin/bn-admin-dialogs.js:73
-#: assets/js/admin/bn-admin-dialogs.js:122
-#: assets/js/admin/bn-admin-dialogs.js:294 assets/js/admin/spaces.js:129
+#: includes/Core/PageRouter.php:2068 assets/js/admin/avatar-settings.js:83
+#: assets/js/admin/bn-admin-dialogs.js:74
+#: assets/js/admin/bn-admin-dialogs.js:123
+#: assets/js/admin/bn-admin-dialogs.js:319 assets/js/admin/spaces.js:129
 msgid "Confirm"
 msgstr "확인"
 
@@ -4772,7 +4773,7 @@ msgid "ID"
 msgstr "ID"
 
 #: includes/Admin/Members/MemberExport.php:98 includes/Core/CoreHubs.php:82
-#: includes/Core/PageRouter.php:1327
+#: includes/Core/PageRouter.php:1338
 msgid "Login"
 msgstr "로그인"
 
@@ -4919,7 +4920,7 @@ msgid "Long text"
 msgstr "긴 텍스트"
 
 #: includes/Admin/Members/ProfileFieldsManager.php:78
-#: includes/Admin/NavManager.php:2221 includes/Profile/FieldType.php:111
+#: includes/Admin/NavManager.php:2226 includes/Profile/FieldType.php:111
 msgid "URL"
 msgstr "URL"
 
@@ -5485,7 +5486,7 @@ msgid "Reported content"
 msgstr "신고된 콘텐츠"
 
 #: includes/Admin/ModerationQueue.php:250
-#: includes/Admin/ModerationQueue.php:709 includes/Core/PageRouter.php:2098
+#: includes/Admin/ModerationQueue.php:709 includes/Core/PageRouter.php:2109
 #: templates/moderation/account-status.php:122
 msgid "Reason"
 msgstr "이유"
@@ -5602,7 +5603,7 @@ msgid "(deleted member)"
 msgstr "(삭제된 멤버)"
 
 #: includes/Admin/ModerationQueue.php:612 includes/Admin/Settings.php:561
-#: includes/Core/PageRouter.php:2092
+#: includes/Core/PageRouter.php:2103
 #: includes/Notifications/EmailDispatchListener.php:204
 #: templates/community-admin.php:1116 templates/parts/notification-row.php:158
 #: templates/spaces/moderation.php:409
@@ -5763,96 +5764,96 @@ msgstr "운영 대기열에서 발급되었습니다."
 msgid "Choose approve or deny."
 msgstr "승인 또는 거부를 선택해 주세요."
 
-#: includes/Admin/ModerationQueue.php:1367
+#: includes/Admin/ModerationQueue.php:1356
 msgid "Could not update that post. It may already have been handled."
 msgstr "해당 게시물을 업데이트할 수 없습니다. 이미 처리되었을 수 있습니다."
 
-#: includes/Admin/ModerationQueue.php:1432
+#: includes/Admin/ModerationQueue.php:1421
 #: templates/parts/moderation-cw-control.php:36
 msgid "Strong language"
 msgstr "거친 언어"
 
-#: includes/Admin/ModerationQueue.php:1445
+#: includes/Admin/ModerationQueue.php:1434
 #: templates/parts/moderation-cw-control.php:39
 msgid "Content warning type"
 msgstr "콘텐츠 경고 유형"
 
-#: includes/Admin/ModerationQueue.php:1453
+#: includes/Admin/ModerationQueue.php:1442
 #: templates/parts/moderation-cw-control.php:51
 msgid "Update warning"
 msgstr "경고 업데이트"
 
-#: includes/Admin/ModerationQueue.php:1453
+#: includes/Admin/ModerationQueue.php:1442
 #: templates/parts/moderation-cw-control.php:50
 msgid "Add warning"
 msgstr "경고 추가"
 
-#: includes/Admin/ModerationQueue.php:1466
+#: includes/Admin/ModerationQueue.php:1455
 #: templates/parts/moderation-cw-control.php:54
 msgid "Clear warning"
 msgstr "경고 해제"
 
-#: includes/Admin/ModerationQueue.php:1490 templates/community-admin.php:1174
+#: includes/Admin/ModerationQueue.php:1479 templates/community-admin.php:1174
 msgid "Strike member"
 msgstr "멤버에게 경고 누적"
 
-#: includes/Admin/ModerationQueue.php:1490 templates/community-admin.php:1174
+#: includes/Admin/ModerationQueue.php:1479 templates/community-admin.php:1174
 msgid "Strike author"
 msgstr "작성자에게 경고 누적"
 
-#: includes/Admin/ModerationQueue.php:1499 templates/community-admin.php:1187
+#: includes/Admin/ModerationQueue.php:1488 templates/community-admin.php:1187
 msgid "Already suspended"
 msgstr "이미 정지됨"
 
-#: includes/Admin/ModerationQueue.php:1514 templates/community-admin.php:1190
+#: includes/Admin/ModerationQueue.php:1503 templates/community-admin.php:1190
 msgid "Suspend author"
 msgstr "작성자 정지"
 
-#: includes/Admin/ModerationQueue.php:1654
+#: includes/Admin/ModerationQueue.php:1643
 msgid "Report dismissed."
 msgstr "신고를 기각했습니다."
 
-#: includes/Admin/ModerationQueue.php:1655
+#: includes/Admin/ModerationQueue.php:1644
 msgid "Report resolved."
 msgstr "신고를 처리했습니다."
 
-#: includes/Admin/ModerationQueue.php:1656
+#: includes/Admin/ModerationQueue.php:1645
 msgid "Content removed."
 msgstr "콘텐츠를 삭제했습니다."
 
-#: includes/Admin/ModerationQueue.php:1657
+#: includes/Admin/ModerationQueue.php:1646
 msgid "Report escalated."
 msgstr "신고를 상위 운영자에게 넘겼습니다."
 
-#: includes/Admin/ModerationQueue.php:1658
+#: includes/Admin/ModerationQueue.php:1647
 msgid "Content warning added."
 msgstr "콘텐츠 경고를 추가했습니다."
 
-#: includes/Admin/ModerationQueue.php:1659
+#: includes/Admin/ModerationQueue.php:1648
 msgid "Content warning removed."
 msgstr "콘텐츠 경고를 해제했습니다."
 
-#: includes/Admin/ModerationQueue.php:1660 includes/Core/AssetService.php:2189
+#: includes/Admin/ModerationQueue.php:1649 includes/Core/AssetService.php:2189
 msgid "Strike issued."
 msgstr "경고를 누적했습니다."
 
-#: includes/Admin/ModerationQueue.php:1662 includes/Core/AssetService.php:2220
+#: includes/Admin/ModerationQueue.php:1651 includes/Core/AssetService.php:2220
 msgid "Suspension lifted."
 msgstr "정지를 해제했습니다."
 
-#: includes/Admin/ModerationQueue.php:1663
+#: includes/Admin/ModerationQueue.php:1652
 msgid "Appeal decided."
 msgstr "이의 제기를 처리했습니다."
 
-#: includes/Admin/ModerationQueue.php:1664
+#: includes/Admin/ModerationQueue.php:1653
 msgid "Post approved."
 msgstr "게시물을 승인했습니다."
 
-#: includes/Admin/ModerationQueue.php:1665
+#: includes/Admin/ModerationQueue.php:1654
 msgid "Post rejected."
 msgstr "게시물을 거부했습니다."
 
-#: includes/Admin/ModerationQueue.php:1667
+#: includes/Admin/ModerationQueue.php:1656
 msgid "Done."
 msgstr "완료되었습니다."
 
@@ -6024,8 +6025,8 @@ msgstr "이 스페이스의 포럼 링크(Jetonomy)"
 msgid "Sub-tab inside %1$s. Hidden whenever %1$s is hidden."
 msgstr "%1$s 안의 하위 탭입니다. %1$s이(가) 숨겨지면 함께 숨겨집니다."
 
-#: includes/Admin/NavManager.php:1002 includes/Admin/NavManager.php:2097
-#: includes/Admin/NavManager.php:2624
+#: includes/Admin/NavManager.php:1002 includes/Admin/NavManager.php:2102
+#: includes/Admin/NavManager.php:2629
 msgid "Added by another plugin"
 msgstr "다른 플러그인이 추가함"
 
@@ -6068,7 +6069,7 @@ msgstr "이 멤버를 팔로우하는 멤버"
 
 #: includes/Admin/NavManager.php:1129 includes/Core/AssetService.php:1124
 #: includes/Core/AssetService.php:1503 includes/Core/AssetService.php:2309
-#: includes/Core/PageRouter.php:2075 includes/Nav/Providers/ProfileNav.php:104
+#: includes/Core/PageRouter.php:2086 includes/Nav/Providers/ProfileNav.php:104
 #: includes/Nav/Providers/ProfileNav.php:305
 #: templates/blocks/follow-button.php:50 templates/blocks/profile-header.php:85
 #: templates/directory/members.php:233 templates/feed/home.php:213
@@ -6110,7 +6111,7 @@ msgstr "이 스페이스 안에 속한 스페이스"
 msgid "Media shared inside this space"
 msgstr "이 스페이스에서 공유된 미디어"
 
-#: includes/Admin/NavManager.php:1192 includes/Core/PageRouter.php:1406
+#: includes/Admin/NavManager.php:1192 includes/Core/PageRouter.php:1417
 #: includes/Nav/Providers/ProfileNav.php:188
 #: includes/Nav/Providers/SpaceNav.php:321
 #: templates/parts/space-about-panel.php:96
@@ -6144,8 +6145,8 @@ msgid "Notification badge"
 msgstr "알림 배지"
 
 #. translators: %s: member display name.
-#: includes/Admin/NavManager.php:1324 includes/Admin/NavManager.php:2791
-#: includes/Core/AssetService.php:2027 includes/Core/PageRouter.php:1513
+#: includes/Admin/NavManager.php:1324 includes/Admin/NavManager.php:2796
+#: includes/Core/AssetService.php:2027 includes/Core/PageRouter.php:1524
 #: includes/Nav/ShellNavService.php:119
 #: includes/Onboarding/OnboardingService.php:185
 #: templates/partials/mobile-nav.php:136
@@ -6312,52 +6313,46 @@ msgid "Requires the %s plugin"
 msgstr "%s 플러그인 필요"
 
 #: includes/Admin/NavManager.php:1811
-msgid "Hidden, click to show"
-msgstr "숨김, 클릭하여 표시"
+msgid "Show this tab on the site"
+msgstr "사이트에 이 탭 표시"
 
-#: includes/Admin/NavManager.php:1811
-msgid "Visible, click to hide"
-msgstr "표시됨, 클릭하여 숨기기"
+#. translators: %s: tab label
+#: includes/Admin/NavManager.php:1830
+#, php-format
+msgid "Show %s tab"
+msgstr "%s 탭 표시"
 
-#: includes/Admin/NavManager.php:1826
-msgid "Show tab"
-msgstr "탭 표시"
-
-#: includes/Admin/NavManager.php:1826
-msgid "Hide tab"
-msgstr "탭 숨기기"
-
-#: includes/Admin/NavManager.php:1915
+#: includes/Admin/NavManager.php:1920
 msgid "Label"
 msgstr "레이블"
 
-#: includes/Admin/NavManager.php:1937 templates/parts/taxonomy-editor.php:187
+#: includes/Admin/NavManager.php:1942 templates/parts/taxonomy-editor.php:187
 msgid "Icon"
 msgstr "아이콘"
 
-#: includes/Admin/NavManager.php:1969
+#: includes/Admin/NavManager.php:1974
 msgid "Position"
 msgstr "위치"
 
-#: includes/Admin/NavManager.php:1978
+#: includes/Admin/NavManager.php:1983
 msgid "The Create button always sits in the centre of the bar; the other slots arrange around it."
 msgstr "만들기 버튼은 항상 바의 가운데에 위치해요. 다른 항목은 이 버튼을 기준으로 배치돼요."
 
 #. translators: %s: link to the Pages & URLs tab.
-#: includes/Admin/NavManager.php:1994
+#: includes/Admin/NavManager.php:1999
 #, php-format
 msgid "This hub's URL slug and backing WordPress page are managed in the %s tab."
 msgstr "이 허브의 URL 슬러그와 연결된 WordPress 페이지는 %s 탭에서 관리해요."
 
-#: includes/Admin/NavManager.php:1995
+#: includes/Admin/NavManager.php:2000
 msgid "Pages &amp; URLs"
 msgstr "페이지 &amp; URL"
 
-#: includes/Admin/NavManager.php:2004 templates/parts/space-about-panel.php:159
+#: includes/Admin/NavManager.php:2009 templates/parts/space-about-panel.php:159
 msgid "Visibility"
 msgstr "공개 범위"
 
-#: includes/Admin/NavManager.php:2009 includes/Admin/RolesTab.php:90
+#: includes/Admin/NavManager.php:2014 includes/Admin/RolesTab.php:90
 #: includes/Spaces/CoreSpaceFields.php:160
 #: includes/Spaces/CoreSpaceFields.php:182 templates/community-admin.php:456
 #: templates/directory/members.php:229
@@ -6366,144 +6361,143 @@ msgstr "공개 범위"
 msgid "All members"
 msgstr "모든 멤버"
 
-#: includes/Admin/NavManager.php:2012
+#: includes/Admin/NavManager.php:2017
 msgid "Logged-in only"
 msgstr "로그인한 사용자만"
 
-#: includes/Admin/NavManager.php:2015 includes/Admin/RolesTab.php:92
+#: includes/Admin/NavManager.php:2020 includes/Admin/RolesTab.php:92
 msgid "Admins only"
 msgstr "관리자만"
 
-#: includes/Admin/NavManager.php:2018
+#: includes/Admin/NavManager.php:2023
 msgid "Custom capability"
 msgstr "사용자 지정 권한"
 
-#: includes/Admin/NavManager.php:2024
+#: includes/Admin/NavManager.php:2029
 msgid "Who can see this item. Anyone it is hidden from also cannot open its page and sees a \"not available\" notice instead."
 msgstr "이 항목을 볼 수 있는 사용자를 설정해요. 숨김 대상은 페이지도 열 수 없고 “사용할 수 없음” 안내가 표시돼요."
 
-#: includes/Admin/NavManager.php:2025
+#: includes/Admin/NavManager.php:2030
 msgid "Who can see this item. It is hidden from everyone else."
 msgstr "이 항목을 볼 수 있는 사용자를 설정해요. 그 외 모든 사용자에게는 숨겨져요."
 
-#: includes/Admin/NavManager.php:2035
+#: includes/Admin/NavManager.php:2040
 msgid "Required capability"
 msgstr "필요한 권한"
 
-#: includes/Admin/NavManager.php:2043
+#: includes/Admin/NavManager.php:2048
 msgid "A WordPress capability, for example read or edit_posts. Used when Visibility is set to \"Custom capability\": members whose role lacks it will not see this item. Leave as read to allow everyone."
 msgstr "WordPress 권한을 입력해요(예: read 또는 edit_posts). 공개 범위를 \"사용자 지정 권한\"으로 설정했을 때 사용되며, 이 권한이 없는 역할의 멤버에게는 이 항목이 보이지 않아요. 모든 사용자에게 허용하려면 read로 두세요."
 
-#: includes/Admin/NavManager.php:2054
+#: includes/Admin/NavManager.php:2059
 msgid "Login required"
 msgstr "로그인 필요"
 
-#: includes/Admin/NavManager.php:2057
+#: includes/Admin/NavManager.php:2062
 msgid "Redirect guests to login page"
 msgstr "게스트를 로그인 페이지로 이동"
 
-#: includes/Admin/NavManager.php:2080
+#: includes/Admin/NavManager.php:2085
 msgid "Guest label"
 msgstr "게스트 라벨"
 
-#: includes/Admin/NavManager.php:2086
+#: includes/Admin/NavManager.php:2091
 msgid "Shown to guests instead"
 msgstr "대신 게스트에게 표시"
 
-#: includes/Admin/NavManager.php:2089
+#: includes/Admin/NavManager.php:2094
 msgid "Shown in the menu to visitors who are not logged in."
 msgstr "로그인하지 않은 방문자에게 메뉴에 표시돼요."
 
-#: includes/Admin/NavManager.php:2098
+#: includes/Admin/NavManager.php:2103
 msgid "- Hide it here, or remove it in the plugin that adds it."
 msgstr "- 여기서 숨기거나, 추가한 플러그인에서 제거하세요."
 
-#: includes/Admin/NavManager.php:2105
+#: includes/Admin/NavManager.php:2110
 msgid "Core tab"
 msgstr "기본 탭"
 
-#: includes/Admin/NavManager.php:2106
+#: includes/Admin/NavManager.php:2111
 msgid "- Cannot be removed, only hidden."
 msgstr "- 삭제할 수 없고, 숨기기만 할 수 있어요."
 
-#: includes/Admin/NavManager.php:2114
+#: includes/Admin/NavManager.php:2119
 msgid "Delete this custom tab"
 msgstr "이 사용자 지정 탭 삭제"
 
-#: includes/Admin/NavManager.php:2117
+#: includes/Admin/NavManager.php:2122
 msgid "Removes the tab on Save. Custom tabs (unlike core tabs) can be deleted."
 msgstr "저장할 때 탭이 제거돼요. 사용자 지정 탭은(기본 탭과 달리) 삭제할 수 있어요."
 
-#: includes/Admin/NavManager.php:2137
+#: includes/Admin/NavManager.php:2142
 msgid "Mobile nav note"
 msgstr "모바일 메뉴 안내"
 
-#: includes/Admin/NavManager.php:2140
+#: includes/Admin/NavManager.php:2145
 msgid "Only the top 5 visible items are displayed in the mobile bottom bar. Drag to reorder; toggle to include or exclude."
 msgstr "모바일 하단 바에는 공개된 항목 중 상위 5개만 표시돼요. 드래그하여 순서를 바꾸고, 토글로 포함 여부를 설정하세요."
 
-#: includes/Admin/NavManager.php:2211
+#: includes/Admin/NavManager.php:2216
 msgid "Tab label"
 msgstr "탭 라벨"
 
-#: includes/Admin/NavManager.php:2216
+#: includes/Admin/NavManager.php:2221
 msgid "For example: Resources"
 msgstr "예: 자료"
 
-#
-#: includes/Admin/NavManager.php:2231
+#: includes/Admin/NavManager.php:2236
 msgid "{space_url}handbook/"
 msgstr "{space_url}handbook/"
 
-#: includes/Admin/NavManager.php:2231
+#: includes/Admin/NavManager.php:2236
 msgid "https://example.com"
 msgstr "https://example.com"
 
-#: includes/Admin/NavManager.php:2235
+#: includes/Admin/NavManager.php:2240
 msgid "This tab is added to EVERY space, so the link must point at whichever space the member is viewing. Use a placeholder and it is filled in per space:"
 msgstr "이 탭은 모든 스페이스에 추가되므로, 링크는 멤버가 보고 있는 스페이스를 가리켜야 해요. 자리표시자를 사용하면 스페이스마다 자동으로 채워져요:"
 
-#: includes/Admin/NavManager.php:2238
+#: includes/Admin/NavManager.php:2243
 msgid "that space's address, for example /spaces/design-critique/"
 msgstr "해당 스페이스의 주소(예: /spaces/design-critique/)"
 
-#: includes/Admin/NavManager.php:2239
+#: includes/Admin/NavManager.php:2244
 msgid "that space's slug, for example design-critique"
 msgstr "해당 스페이스의 슬러그(예: design-critique)"
 
-#: includes/Admin/NavManager.php:2240
+#: includes/Admin/NavManager.php:2245
 msgid "that space's numeric ID"
 msgstr "해당 스페이스의 숫자 ID"
 
-#: includes/Admin/NavManager.php:2243
+#: includes/Admin/NavManager.php:2248
 msgid "This tab is added to EVERY profile, so the link points at whichever member is being viewed. Use a placeholder and it is filled in per member:"
 msgstr "이 탭은 모든 프로필에 추가되므로, 링크는 보고 있는 멤버를 가리켜요. 자리표시자를 사용하면 멤버마다 자동으로 채워져요:"
 
-#: includes/Admin/NavManager.php:2246
+#: includes/Admin/NavManager.php:2251
 msgid "that member's profile address"
 msgstr "해당 멤버의 프로필 주소"
 
-#: includes/Admin/NavManager.php:2247
+#: includes/Admin/NavManager.php:2252
 msgid "that member's username"
 msgstr "해당 멤버의 사용자 이름"
 
-#: includes/Admin/NavManager.php:2248
+#: includes/Admin/NavManager.php:2253
 msgid "that member's numeric ID"
 msgstr "해당 멤버의 숫자 ID"
 
-#: includes/Admin/NavManager.php:2254
+#: includes/Admin/NavManager.php:2259
 msgid "Enter a full web address (https://example.com) or a path on this site (/support). This link goes to the same place for everyone."
 msgstr "전체 웹 주소(https://example.com) 또는 이 사이트의 경로(/support)를 입력하세요. 이 링크는 모든 사용자에게 같은 곳으로 연결돼요."
 
-#: includes/Admin/NavManager.php:2261
+#: includes/Admin/NavManager.php:2266
 msgid "Add tab"
 msgstr "탭 추가"
 
-#: includes/Admin/NavManager.php:2666
+#: includes/Admin/NavManager.php:2671
 msgid "The member's own media library."
 msgstr "멤버 본인의 미디어 라이브러리입니다."
 
-#: includes/Admin/NavManager.php:2667 includes/Bridges/JetonomyBridge.php:1581
+#: includes/Admin/NavManager.php:2672 includes/Bridges/JetonomyBridge.php:1581
 #: includes/Bridges/JetonomyBridge.php:5183
 #: includes/Bridges/JetonomyBridge.php:5208
 #: includes/Bridges/JetonomyBridge.php:5256 includes/Core/Plugin.php:1017
@@ -6516,30 +6510,30 @@ msgstr "멤버 본인의 미디어 라이브러리입니다."
 msgid "Discussions"
 msgstr "토론"
 
-#: includes/Admin/NavManager.php:2667
+#: includes/Admin/NavManager.php:2672
 msgid "The community forum home."
 msgstr "커뮤니티 포럼 홈입니다."
 
-#: includes/Admin/NavManager.php:2668 includes/Bridges/JetonomyBridge.php:1601
+#: includes/Admin/NavManager.php:2673 includes/Bridges/JetonomyBridge.php:1601
 msgid "My discussions"
 msgstr "내 토론"
 
-#: includes/Admin/NavManager.php:2668
+#: includes/Admin/NavManager.php:2673
 msgid "Discussions the member has started."
 msgstr "멤버가 시작한 토론입니다."
 
-#: includes/Admin/NavManager.php:2669 includes/Admin/Settings.php:3917
+#: includes/Admin/NavManager.php:2674 includes/Admin/Settings.php:3917
 #: includes/Admin/Settings.php:3949
 #: includes/Notifications/IntegrationNotificationListener.php:614
 msgid "Events"
 msgstr "이벤트"
 
-#: includes/Admin/NavManager.php:2669
+#: includes/Admin/NavManager.php:2674
 msgid "Events the member is hosting or attending."
 msgstr "멤버가 주최하거나 참석하는 이벤트입니다."
 
-#: includes/Admin/NavManager.php:2670 includes/Bridges/JetonomyBridge.php:6287
-#: includes/Core/PageRouter.php:1364 includes/Core/Plugin.php:994
+#: includes/Admin/NavManager.php:2675 includes/Bridges/JetonomyBridge.php:6287
+#: includes/Core/PageRouter.php:1375 includes/Core/Plugin.php:994
 #: includes/Nav/Providers/SpaceNav.php:279
 #: includes/Profile/GamificationAchievements.php:200
 #: templates/gamification/leaderboard.php:56
@@ -6548,38 +6542,38 @@ msgstr "멤버가 주최하거나 참석하는 이벤트입니다."
 msgid "Leaderboard"
 msgstr "리더보드"
 
-#: includes/Admin/NavManager.php:2670
+#: includes/Admin/NavManager.php:2675
 msgid "Community points leaderboard."
 msgstr "커뮤니티 포인트 리더보드입니다."
 
-#: includes/Admin/NavManager.php:2711
+#: includes/Admin/NavManager.php:2716
 msgid "Main community feed"
 msgstr "메인 커뮤니티 피드"
 
-#: includes/Admin/NavManager.php:2716 includes/Core/PageRouter.php:1362
+#: includes/Admin/NavManager.php:2721 includes/Core/PageRouter.php:1373
 #: includes/Core/Plugin.php:969 includes/Core/SurfaceMeta.php:151
 #: includes/Nav/ShellNavService.php:79 templates/feed/explore.php:232
 msgid "Explore"
 msgstr "탐색"
 
-#: includes/Admin/NavManager.php:2719
+#: includes/Admin/NavManager.php:2724
 msgid "Discover posts from across the community"
 msgstr "커뮤니티 전체의 게시물을 둘러봐요"
 
-#: includes/Admin/NavManager.php:2732
+#: includes/Admin/NavManager.php:2737
 msgid "Browse and manage spaces"
 msgstr "스페이스 둘러보기 및 관리"
 
-#: includes/Admin/NavManager.php:2737 templates/shell/rail.php:211
+#: includes/Admin/NavManager.php:2742 templates/shell/rail.php:211
 msgid "My spaces"
 msgstr "내 스페이스"
 
-#: includes/Admin/NavManager.php:2740
+#: includes/Admin/NavManager.php:2745
 msgid "Expandable list of the member's own spaces. It always sits under Spaces, so its position here does not move it. Hide it to keep the rail short."
 msgstr "멤버 본인의 스페이스를 펼칠 수 있는 목록입니다. 항상 스페이스 아래에 있으므로 여기서의 위치로는 옮겨지지 않습니다. 사이드 레일을 짧게 유지하려면 숨기세요."
 
-#: includes/Admin/NavManager.php:2747 includes/Core/CoreHubs.php:80
-#: includes/Core/PageRouter.php:1325 includes/Core/Plugin.php:1006
+#: includes/Admin/NavManager.php:2752 includes/Core/CoreHubs.php:80
+#: includes/Core/PageRouter.php:1336 includes/Core/Plugin.php:1006
 #: includes/Header/HeaderUserSection.php:141
 #: includes/Nav/ShellNavService.php:108 includes/Nav/UserLinks.php:89
 #: includes/Notifications/NotificationPrefCatalogue.php:663
@@ -6589,53 +6583,53 @@ msgstr "멤버 본인의 스페이스를 펼칠 수 있는 목록입니다. 항�
 msgid "Messages"
 msgstr "메시지"
 
-#: includes/Admin/NavManager.php:2750 includes/Core/FeatureRegistry.php:517
+#: includes/Admin/NavManager.php:2755 includes/Core/FeatureRegistry.php:517
 #: includes/Notifications/NotificationPrefCatalogue.php:301
 msgid "Direct messages"
 msgstr "다이렉트 메시지"
 
-#: includes/Admin/NavManager.php:2759
+#: includes/Admin/NavManager.php:2764
 msgid "Activity notifications"
 msgstr "활동 알림"
 
-#: includes/Admin/NavManager.php:2767
+#: includes/Admin/NavManager.php:2772
 msgid "Page that renders the member directory and individual profile URLs."
 msgstr "멤버 디렉터리와 개별 프로필 URL을 표시하는 페이지예요."
 
-#: includes/Admin/NavManager.php:2776 includes/Core/CoreHubs.php:82
+#: includes/Admin/NavManager.php:2781 includes/Core/CoreHubs.php:82
 msgid "Login / Register"
 msgstr "로그인 / 회원가입"
 
-#: includes/Admin/NavManager.php:2779
+#: includes/Admin/NavManager.php:2784
 msgid "Page that renders the login, registration, and password reset forms."
 msgstr "로그인, 회원가입, 비밀번호 재설정 양식을 표시하는 페이지예요."
 
-#: includes/Admin/NavManager.php:2794
+#: includes/Admin/NavManager.php:2799
 msgid "The current member's own profile."
 msgstr "현재 멤버 본인의 프로필이에요."
 
-#: includes/Admin/NavManager.php:2800 includes/Core/AssetService.php:1514
+#: includes/Admin/NavManager.php:2805 includes/Core/AssetService.php:1514
 #: templates/blocks/profile-header.php:111 templates/parts/member-card.php:446
 #: templates/parts/profile-actions-overflow.php:120
 #: templates/parts/profile-actions.php:107
 msgid "Edit profile"
 msgstr "프로필 편집"
 
-#: includes/Admin/NavManager.php:2803
+#: includes/Admin/NavManager.php:2808
 msgid "Edit the current member's own profile."
 msgstr "현재 멤버 본인의 프로필을 편집해요."
 
-#: includes/Admin/NavManager.php:2809 includes/Core/FeatureRegistry.php:505
-#: includes/Core/PageRouter.php:1358 includes/Nav/ShellNavService.php:137
+#: includes/Admin/NavManager.php:2814 includes/Core/FeatureRegistry.php:505
+#: includes/Core/PageRouter.php:1369 includes/Nav/ShellNavService.php:137
 #: includes/Nav/UserLinks.php:101 templates/feed/bookmarks.php:82
 msgid "Bookmarks"
 msgstr "북마크"
 
-#: includes/Admin/NavManager.php:2812
+#: includes/Admin/NavManager.php:2817
 msgid "Posts the current member has bookmarked."
 msgstr "현재 멤버가 북마크한 게시물이에요."
 
-#: includes/Admin/NavManager.php:2821
+#: includes/Admin/NavManager.php:2826
 msgid "The current member's account and notification settings."
 msgstr "현재 멤버의 계정 및 알림 설정이에요."
 
@@ -7262,7 +7256,7 @@ msgstr "모바일 하단 탭 바 표시"
 msgid "The bottom navigation bar on mobile hub pages. Turn off to hide the mobile bar while keeping the desktop rail. Only applies when community navigation (above) is on."
 msgstr "모바일 허브 페이지의 하단 탐색 바입니다. 끄면 데스크톱 레일은 유지되고 모바일 바만 숨겨집니다. 커뮤니티 메뉴(위)가 켜져 있을 때만 적용됩니다."
 
-#: includes/Admin/Settings.php:1194 includes/Core/PageRouter.php:1321
+#: includes/Admin/Settings.php:1194 includes/Core/PageRouter.php:1332
 #: assets/js/blocks.js:529
 msgid "Activity Feed"
 msgstr "활동 피드"
@@ -7406,7 +7400,7 @@ msgstr "멤버당 최대 스페이스 수"
 
 #: includes/Admin/Settings.php:1469
 msgid "Maximum number of top-level spaces a single member can create. Sub-spaces inside their own space do not count. Admins are exempt."
-msgstr ""
+msgstr "멤버 한 명이 만들 수 있는 최상위 스페이스의 최대 개수예요. 자신의 스페이스 안에 있는 하위 스페이스는 포함되지 않아요. 관리자는 제한을 받지 않아요."
 
 #: includes/Admin/Settings.php:1476
 msgid "Allow sub-spaces"
@@ -9441,7 +9435,7 @@ msgstr "영구 오브젝트 캐시가 설치되어 있지 않아요. 멤버가 %
 
 #. translators: %s: human-readable time difference, e.g. "3 hours".
 #: includes/Admin/ToolsTab.php:288 includes/Core/Dates.php:157
-#: includes/Messages/MessagesData.php:773
+#: includes/Messages/MessagesData.php:788
 #, php-format
 msgid "%s ago"
 msgstr "%s 전"
@@ -9998,9 +9992,9 @@ msgstr "이 인증 링크는 더 이상 유효하지 않아요. 새로 요청해
 #: includes/Auth/AuthController.php:2401
 #: includes/Bridges/JetonomyBridge.php:4862
 #: includes/Hashtags/HashtagController.php:281
-#: includes/Moderation/ModerationController.php:1598
-#: includes/Moderation/ModerationController.php:1624
-#: includes/Moderation/ModerationController.php:1653
+#: includes/Moderation/ModerationController.php:1588
+#: includes/Moderation/ModerationController.php:1614
+#: includes/Moderation/ModerationController.php:1643
 #: includes/Onboarding/InviteController.php:102
 #: includes/Onboarding/OnboardingController.php:523
 #: includes/Realtime/RealtimeController.php:108
@@ -10432,7 +10426,7 @@ msgstr "이 이메일 주소를 사용하는 멤버가 이미 있습니다."
 
 #: includes/Auth/RestHoldGate.php:129
 msgid "Your account is suspended, so you cannot join right now."
-msgstr ""
+msgstr "계정이 정지되어 지금은 참여할 수 없어요."
 
 #: includes/Auth/RestHoldGate.php:160
 msgid "Your account is suspended, so you cannot enrol in courses right now."
@@ -10915,16 +10909,16 @@ msgstr "포인트"
 msgid "Badge"
 msgstr "배지"
 
-#: includes/Bridges/GamificationBridge.php:585
+#: includes/Bridges/GamificationBridge.php:586
 msgid "You cannot see this leaderboard."
 msgstr "이 리더보드는 볼 수 없습니다."
 
-#: includes/Bridges/GamificationBridge.php:671
+#: includes/Bridges/GamificationBridge.php:672
 msgid "Getting started"
 msgstr "시작하기"
 
 #. translators: %s: badge name.
-#: includes/Bridges/GamificationBridge.php:876
+#: includes/Bridges/GamificationBridge.php:877
 #, php-format
 msgid "earned the %s badge"
 msgstr "%s 배지를 획득했습니다"
@@ -11470,14 +11464,14 @@ msgstr "Jordan Lee"
 #: includes/Core/AssetService.php:1105 includes/Core/AssetService.php:2110
 #: includes/Core/AssetService.php:2327 includes/Core/AssetService.php:2611
 #: includes/Core/AssetService.php:2642 includes/Core/AssetService.php:2664
-#: includes/Core/AssetService.php:2682 includes/Core/PageRouter.php:2086
+#: includes/Core/AssetService.php:2682 includes/Core/PageRouter.php:2097
 #: templates/messages/native.php:234
 #: templates/partials/space-file-single.php:118
 msgid "Something went wrong. Try again."
 msgstr "문제가 발생했어요. 다시 시도해 주세요."
 
 #: includes/Core/AssetService.php:1123 includes/Core/AssetService.php:1502
-#: includes/Core/AssetService.php:2308 includes/Core/PageRouter.php:2074
+#: includes/Core/AssetService.php:2308 includes/Core/PageRouter.php:2085
 #: templates/blocks/follow-button.php:52 templates/onboarding/index.php:685
 #: templates/partials/follow-button.php:143
 #: templates/parts/hashtag-sidebar-related.php:149
@@ -11488,7 +11482,7 @@ msgstr "팔로우"
 
 #: includes/Core/AssetService.php:1125 includes/Core/AssetService.php:1506
 #: includes/Core/AssetService.php:1609 includes/Core/AssetService.php:2310
-#: includes/Core/PageRouter.php:2076 includes/Privacy/PrivacyTools.php:839
+#: includes/Core/PageRouter.php:2087 includes/Privacy/PrivacyTools.php:839
 #: templates/blocks/follow-button.php:48
 #: templates/partials/connection-button.php:174
 #: templates/parts/member-card.php:495 templates/parts/member-card.php:526
@@ -11513,7 +11507,7 @@ msgstr "팔로우 요청 취소"
 
 #. translators: %s: the member's public handle.
 #: includes/Core/AssetService.php:1130 includes/Core/AssetService.php:1532
-#: includes/Core/AssetService.php:2475 includes/Core/PageRouter.php:2081
+#: includes/Core/AssetService.php:2475 includes/Core/PageRouter.php:2092
 #, php-format
 msgid "Unfollowed @%s"
 msgstr "@%s 님의 팔로우를 취소했어요"
@@ -11525,21 +11519,21 @@ msgstr "실행 취소"
 
 #. translators: %s: the member's public handle.
 #: includes/Core/AssetService.php:1133 includes/Core/AssetService.php:1511
-#: includes/Core/AssetService.php:2479 includes/Core/PageRouter.php:2085
+#: includes/Core/AssetService.php:2479 includes/Core/PageRouter.php:2096
 #, php-format
 msgid "Follow request to @%s cancelled"
 msgstr "@%s 님에 대한 팔로우 요청을 취소했어요"
 
 #. translators: %s: the member's public handle.
 #: includes/Core/AssetService.php:1135 includes/Core/AssetService.php:1509
-#: includes/Core/AssetService.php:2477 includes/Core/PageRouter.php:2083
+#: includes/Core/AssetService.php:2477 includes/Core/PageRouter.php:2094
 #, php-format
 msgid "Follow request sent to @%s"
 msgstr "@%s 님에게 팔로우 요청을 보냈어요"
 
 #. translators: %s: the member's public handle.
 #: includes/Core/AssetService.php:1137 includes/Core/AssetService.php:1535
-#: includes/Core/AssetService.php:2473 includes/Core/PageRouter.php:2079
+#: includes/Core/AssetService.php:2473 includes/Core/PageRouter.php:2090
 #, php-format
 msgid "Now following @%s"
 msgstr "이제 @%s 님을 팔로우해요"
@@ -11687,7 +11681,7 @@ msgid "Reply"
 msgstr "답글"
 
 #: includes/Core/AssetService.php:1263 includes/Core/AssetService.php:1520
-#: includes/Core/PageRouter.php:2095 templates/community-admin.php:1022
+#: includes/Core/PageRouter.php:2106 templates/community-admin.php:1022
 #: templates/partials/media-lightbox.php:172 templates/parts/comment.php:185
 #: templates/parts/member-card.php:255
 #: templates/parts/post-options-menu.php:180
@@ -12485,7 +12479,7 @@ msgid "Unmute"
 msgstr "음소거 해제"
 
 #: includes/Core/AssetService.php:1519 includes/Core/AssetService.php:1853
-#: includes/Core/AssetService.php:2009 includes/Core/PageRouter.php:2090
+#: includes/Core/AssetService.php:2009 includes/Core/PageRouter.php:2101
 #: templates/partials/media-lightbox.php:175
 #: templates/parts/member-card.php:246
 #: templates/parts/profile-actions-overflow.php:141
@@ -12562,12 +12556,12 @@ msgstr "음소거 상태를 업데이트하지 못했어요. 다시 시도해 �
 
 #. translators: %s: member display name.
 #: includes/Core/AssetService.php:1565 includes/Core/AssetService.php:1851
-#: includes/Core/PageRouter.php:2061
+#: includes/Core/PageRouter.php:2072
 #, php-format
 msgid "Block %s?"
 msgstr "%s님을 차단하시겠어요?"
 
-#: includes/Core/AssetService.php:1566 includes/Core/PageRouter.php:2062
+#: includes/Core/AssetService.php:1566 includes/Core/PageRouter.php:2073
 msgid "Block this member?"
 msgstr "이 멤버를 차단하시겠어요?"
 
@@ -13177,17 +13171,17 @@ msgstr "이 그룹에서 나갈까요?"
 msgid "You will stop receiving messages from this conversation."
 msgstr "이 대화의 메시지를 더 이상 받지 않게 돼요."
 
-#: includes/Core/AssetService.php:1826 templates/parts/dm-message.php:184
+#: includes/Core/AssetService.php:1826 templates/parts/dm-message.php:200
 msgid "Attachment"
 msgstr "첨부 파일"
 
-#: includes/Core/AssetService.php:1827 templates/parts/dm-message.php:189
+#: includes/Core/AssetService.php:1827 templates/parts/dm-message.php:205
 msgid "This attachment is no longer available."
 msgstr "이 첨부 파일은 더 이상 사용할 수 없어요."
 
 #: includes/Core/AssetService.php:1828 includes/Media/MediaRenderer.php:314
 #: includes/Media/MediaRenderer.php:414 templates/partials/explore-card.php:545
-#: templates/parts/dm-message.php:160
+#: templates/parts/dm-message.php:176
 msgid "Play video"
 msgstr "동영상 재생"
 
@@ -13601,8 +13595,8 @@ msgstr "제한 해제"
 msgid "Restrict"
 msgstr "제한"
 
-#: includes/Core/AssetService.php:2008 templates/messages/native.php:335
-#: templates/messages/native.php:450 templates/parts/settings-relations.php:57
+#: includes/Core/AssetService.php:2008 templates/messages/native.php:336
+#: templates/messages/native.php:451 templates/parts/settings-relations.php:57
 msgid "Unblock"
 msgstr "차단 해제"
 
@@ -13758,7 +13752,7 @@ msgstr "팔로우를 취소했어요"
 msgid "Could not unfollow. Try again."
 msgstr "팔로우를 취소하지 못했어요. 다시 시도해 주세요."
 
-#: includes/Core/AssetService.php:2058 includes/Core/PageRouter.php:2116
+#: includes/Core/AssetService.php:2058 includes/Core/PageRouter.php:2127
 msgid "Add a personal message to your connection request, or send it without one."
 msgstr "연결 요청에 개인 메시지를 추가하거나 메시지 없이 보내세요."
 
@@ -14718,7 +14712,7 @@ msgstr "로그인, 회원가입, 비밀번호 재설정 양식이에요."
 msgid "First-run member setup flow."
 msgstr "첫 실행 시 멤버 설정 과정이에요."
 
-#: includes/Core/CoreHubs.php:95 includes/Core/PageRouter.php:1329
+#: includes/Core/CoreHubs.php:95 includes/Core/PageRouter.php:1340
 #: templates/parts/settings-nav.php:56
 msgid "Community Admin"
 msgstr "커뮤니티 관리"
@@ -14903,7 +14897,7 @@ msgstr "발신 웹훅"
 msgid "Send signed HTTPS POSTs to external endpoints on community events. Power-user feature."
 msgstr "커뮤니티 이벤트가 발생하면 서명된 HTTPS POST 요청을 외부 엔드포인트로 보내요. 고급 사용자를 위한 기능이에요."
 
-#: includes/Core/HeadMeta.php:260
+#: includes/Core/HeadMeta.php:256
 msgid "Page not found"
 msgstr "페이지를 찾을 수 없어요"
 
@@ -14975,371 +14969,377 @@ msgstr "데이터베이스 확인 및 복구"
 msgid "BuddyNext needs %1$s %2$s or newer and this server runs %3$s. Its database tables use the JSON column type, which older servers reject, so installing here would create only part of the schema and lose data without reporting an error."
 msgstr "BuddyNext에는 %1$s %2$s 이상이 필요하지만 이 서버는 %3$s을(를) 사용하고 있어요. BuddyNext 테이블은 구버전 서버가 거부하는 JSON 컬럼 형식을 사용하므로, 지금 설치하면 스키마 일부만 생성되고 오류 없이 데이터가 손실될 수 있어요."
 
-#: includes/Core/Installer.php:4038
+#: includes/Core/Installer.php:4037
 msgid "Verify your email address on {{site_name}}"
 msgstr "{{site_name}}에서 이메일 주소를 인증해 주세요"
 
-#: includes/Core/Installer.php:4039
+#: includes/Core/Installer.php:4038
 msgid "Click the link to confirm your address"
 msgstr "링크를 클릭해 주소를 확인해 주세요"
 
-#: includes/Core/Installer.php:4040
+#: includes/Core/Installer.php:4039
 msgid "<p>Hi {{user_name}},</p><p>Please verify your email address by clicking the link below:</p><p><a href=\"{{verify_url}}\">Verify my email</a></p><p>This link expires in 48 hours.</p>"
 msgstr "<p>안녕하세요, {{user_name}}님.</p><p>아래 링크를 클릭해 이메일 주소를 인증해 주세요.</p><p><a href=\"{{verify_url}}\">이메일 인증하기</a></p><p>이 링크는 48시간 후에 만료됩니다.</p>"
 
-#: includes/Core/Installer.php:4044
+#: includes/Core/Installer.php:4043
 msgid "Confirm your new email address on {{site_name}}"
 msgstr "{{site_name}}에서 새 이메일 주소를 확인해 주세요"
 
-#: includes/Core/Installer.php:4045
+#: includes/Core/Installer.php:4044
 msgid "Confirm the email change on your account"
 msgstr "계정의 이메일 변경을 확인해 주세요"
 
-#: includes/Core/Installer.php:4046
+#: includes/Core/Installer.php:4045
 msgid "<p>Hi {{user_name}},</p><p>You asked to change the email address on your {{site_name}} account to this inbox. Confirm the change by clicking the link below:</p><p><a href=\"{{verify_url}}\">Confirm my new email</a></p><p>This link expires in 24 hours. If you did not request this, ignore this email and your address stays the same.</p>"
 msgstr "<p>안녕하세요, {{user_name}}님.</p><p>{{site_name}} 계정의 이메일 주소를 이 받은편지함으로 변경하도록 요청하셨습니다. 아래 링크를 클릭해 변경을 확인해 주세요.</p><p><a href=\"{{verify_url}}\">새 이메일 확인하기</a></p><p>이 링크는 24시간 후에 만료됩니다. 직접 요청하지 않으셨다면 이 이메일을 무시해 주세요. 이메일 주소는 그대로 유지됩니다.</p>"
 
-#: includes/Core/Installer.php:4050
+#: includes/Core/Installer.php:4049
 msgid "Welcome to {{site_name}}"
 msgstr "{{site_name}}에 오신 것을 환영합니다"
 
-#: includes/Core/Installer.php:4051
+#: includes/Core/Installer.php:4050
 msgid "Your community account is ready"
 msgstr "커뮤니티 계정이 준비되었습니다"
 
-#: includes/Core/Installer.php:4052
+#: includes/Core/Installer.php:4051
 msgid "<p>Hi {{user_name}},</p><p>Welcome to {{site_name}}. Your account is all set: <a href=\"{{action_url}}\">start exploring</a>.</p>"
 msgstr "<p>안녕하세요, {{user_name}}님.</p><p>{{site_name}}에 오신 것을 환영합니다. 계정 준비가 모두 끝났어요. <a href=\"{{action_url}}\">지금 둘러보기</a>.</p>"
 
-#: includes/Core/Installer.php:4056
+#: includes/Core/Installer.php:4055
 msgid "New announcement in {{space_name}}"
 msgstr "{{space_name}}에 새 공지가 있습니다"
 
-#: includes/Core/Installer.php:4057
+#: includes/Core/Installer.php:4056
 msgid "An announcement was posted in {{space_name}}"
 msgstr "{{space_name}}에 공지가 올라왔습니다"
 
-#: includes/Core/Installer.php:4058
+#: includes/Core/Installer.php:4057
 msgid "<p>Hi {{user_name}},</p><p>{{notification_message}}</p><p><a href=\"{{action_url}}\">Read it</a></p>"
 msgstr "<p>안녕하세요, {{user_name}}님.</p><p>{{notification_message}}</p><p><a href=\"{{action_url}}\">공지 읽기</a></p>"
 
-#: includes/Core/Installer.php:4062
+#: includes/Core/Installer.php:4061
 msgid "{{actor_name}} started following you on {{site_name}}"
 msgstr "{{actor_name}}님이 {{site_name}}에서 회원님을 팔로우하기 시작했습니다"
 
-#: includes/Core/Installer.php:4063
+#: includes/Core/Installer.php:4062
 msgid "You have a new follower"
 msgstr "새 팔로워가 있습니다"
 
-#: includes/Core/Installer.php:4064
+#: includes/Core/Installer.php:4063
 msgid "<p>Hi {{user_name}},</p><p><strong>{{actor_name}}</strong> started following you on {{site_name}}. <a href=\"{{action_url}}\">View their profile.</a></p><p><a href=\"{{unsubscribe_url}}\">Unsubscribe</a></p>"
 msgstr "<p>안녕하세요, {{user_name}}님.</p><p><strong>{{actor_name}}</strong>님이 {{site_name}}에서 회원님을 팔로우하기 시작했습니다. <a href=\"{{action_url}}\">프로필 보기.</a></p><p><a href=\"{{unsubscribe_url}}\">수신 거부</a></p>"
 
-#: includes/Core/Installer.php:4068
+#: includes/Core/Installer.php:4067
 msgid "{{actor_name}} wants to connect on {{site_name}}"
 msgstr "{{actor_name}}님이 {{site_name}}에서 회원님과 연결하고 싶어 합니다"
 
-#: includes/Core/Installer.php:4069
+#: includes/Core/Installer.php:4068
 msgid "You have a new connection request"
 msgstr "새 연결 요청이 있습니다"
 
-#: includes/Core/Installer.php:4070
+#: includes/Core/Installer.php:4069
 msgid "<p>Hi {{user_name}},</p><p><strong>{{actor_name}}</strong> sent you a connection request on {{site_name}}. <a href=\"{{action_url}}\">View the request.</a></p><p><a href=\"{{unsubscribe_url}}\">Unsubscribe</a></p>"
 msgstr "<p>안녕하세요, {{user_name}}님.</p><p><strong>{{actor_name}}</strong>님이 {{site_name}}에서 연결 요청을 보냈습니다. <a href=\"{{action_url}}\">요청 보기.</a></p><p><a href=\"{{unsubscribe_url}}\">수신 거부</a></p>"
 
-#: includes/Core/Installer.php:4074
+#: includes/Core/Installer.php:4073
 msgid "{{actor_name}} accepted your connection request on {{site_name}}"
 msgstr "{{actor_name}}님이 {{site_name}}에서 회원님의 연결 요청을 수락했습니다"
 
-#: includes/Core/Installer.php:4075
+#: includes/Core/Installer.php:4074
 msgid "You are now connected"
 msgstr "연결되었습니다"
 
-#: includes/Core/Installer.php:4076
+#: includes/Core/Installer.php:4075
 msgid "<p>Hi {{user_name}},</p><p><strong>{{actor_name}}</strong> accepted your connection request on {{site_name}}. <a href=\"{{action_url}}\">View their profile.</a></p><p><a href=\"{{unsubscribe_url}}\">Unsubscribe</a></p>"
 msgstr "<p>안녕하세요, {{user_name}}님.</p><p><strong>{{actor_name}}</strong>님이 {{site_name}}에서 회원님의 연결 요청을 수락했습니다. <a href=\"{{action_url}}\">프로필 보기.</a></p><p><a href=\"{{unsubscribe_url}}\">수신 거부</a></p>"
 
-#: includes/Core/Installer.php:4080
+#: includes/Core/Installer.php:4079
 msgid "{{actor_name}} mentioned you on {{site_name}}"
 msgstr "{{actor_name}}님이 {{site_name}}에서 회원님을 언급했습니다"
 
-#: includes/Core/Installer.php:4081
+#: includes/Core/Installer.php:4080
 msgid "Someone mentioned you in a post"
 msgstr "누군가 게시물에서 회원님을 언급했습니다"
 
-#: includes/Core/Installer.php:4082
+#: includes/Core/Installer.php:4081
 msgid "<p>Hi {{user_name}},</p><p><strong>{{actor_name}}</strong> mentioned you on {{site_name}}. <a href=\"{{action_url}}\">See the post.</a></p><p><a href=\"{{unsubscribe_url}}\">Unsubscribe</a></p>"
 msgstr "<p>안녕하세요, {{user_name}}님.</p><p><strong>{{actor_name}}</strong>님이 {{site_name}}에서 회원님을 언급했습니다. <a href=\"{{action_url}}\">게시물 보기.</a></p><p><a href=\"{{unsubscribe_url}}\">수신 거부</a></p>"
 
-#: includes/Core/Installer.php:4086
+#: includes/Core/Installer.php:4085
 msgid "Someone reacted to your post on {{site_name}}"
 msgstr "{{site_name}}에서 누군가 회원님의 게시물에 반응했습니다"
 
-#: includes/Core/Installer.php:4087
+#: includes/Core/Installer.php:4086
 msgid "New reaction on your post"
 msgstr "게시물에 새 반응이 있습니다"
 
-#: includes/Core/Installer.php:4088
+#: includes/Core/Installer.php:4087
 msgid "<p>Hi {{user_name}},</p><p>Your post received a reaction on {{site_name}}. <a href=\"{{action_url}}\">See the reactions.</a></p><p><a href=\"{{unsubscribe_url}}\">Unsubscribe</a></p>"
 msgstr "<p>안녕하세요, {{user_name}}님.</p><p>{{site_name}}에서 회원님의 게시물에 반응이 달렸습니다. <a href=\"{{action_url}}\">반응 보기.</a></p><p><a href=\"{{unsubscribe_url}}\">수신 거부</a></p>"
 
-#: includes/Core/Installer.php:4092
+#: includes/Core/Installer.php:4091
 msgid "{{actor_name}} commented on your post on {{site_name}}"
 msgstr "{{actor_name}}님이 {{site_name}}에서 회원님의 게시물에 댓글을 남겼습니다"
 
-#: includes/Core/Installer.php:4093
+#: includes/Core/Installer.php:4092
 msgid "Someone commented on your post"
 msgstr "누군가 게시물에 댓글을 남겼습니다"
 
-#: includes/Core/Installer.php:4094
+#: includes/Core/Installer.php:4093
 msgid "<p>Hi {{user_name}},</p><p><strong>{{actor_name}}</strong> commented on your post on {{site_name}}. <a href=\"{{action_url}}\">View the comment.</a></p><p><a href=\"{{unsubscribe_url}}\">Unsubscribe</a></p>"
 msgstr "<p>안녕하세요, {{user_name}}님.</p><p><strong>{{actor_name}}</strong>님이 {{site_name}}에서 회원님의 게시물에 댓글을 남겼습니다. <a href=\"{{action_url}}\">댓글 보기.</a></p><p><a href=\"{{unsubscribe_url}}\">수신 거부</a></p>"
 
-#: includes/Core/Installer.php:4098
+#: includes/Core/Installer.php:4097
 msgid "{{actor_name}} shared your post on {{site_name}}"
 msgstr "{{actor_name}}님이 {{site_name}}에서 회원님의 게시물을 공유했습니다"
 
-#: includes/Core/Installer.php:4099
+#: includes/Core/Installer.php:4098
 msgid "Someone shared your post"
 msgstr "누군가 게시물을 공유했습니다"
 
-#: includes/Core/Installer.php:4100
+#: includes/Core/Installer.php:4099
 msgid "<p>Hi {{user_name}},</p><p><strong>{{actor_name}}</strong> shared your post on {{site_name}}. <a href=\"{{action_url}}\">View the share.</a></p><p><a href=\"{{unsubscribe_url}}\">Unsubscribe</a></p>"
 msgstr "<p>안녕하세요, {{user_name}}님.</p><p><strong>{{actor_name}}</strong>님이 {{site_name}}에서 회원님의 게시물을 공유했습니다. <a href=\"{{action_url}}\">공유 보기.</a></p><p><a href=\"{{unsubscribe_url}}\">수신 거부</a></p>"
 
-#: includes/Core/Installer.php:4104
+#: includes/Core/Installer.php:4103
 msgid "{{actor_name}} invited you to join {{space_name}}"
 msgstr "{{actor_name}}님이 {{space_name}}에 회원님을 초대했습니다"
 
-#: includes/Core/Installer.php:4105
+#: includes/Core/Installer.php:4104
 msgid "Join this community space"
 msgstr "이 커뮤니티 스페이스에 참여해 보세요"
 
-#: includes/Core/Installer.php:4106
+#: includes/Core/Installer.php:4105
 msgid "<p>Hi {{user_name}},</p><p><strong>{{actor_name}}</strong> invited you to join <strong>{{space_name}}</strong> on {{site_name}}. <a href=\"{{action_url}}\">View the invitation.</a></p><p><a href=\"{{unsubscribe_url}}\">Unsubscribe</a></p>"
 msgstr "<p>안녕하세요, {{user_name}}님.</p><p><strong>{{actor_name}}</strong>님이 {{site_name}}의 <strong>{{space_name}}</strong>에 회원님을 초대했습니다. <a href=\"{{action_url}}\">초대 보기.</a></p><p><a href=\"{{unsubscribe_url}}\">수신 거부</a></p>"
 
-#: includes/Core/Installer.php:4110
+#: includes/Core/Installer.php:4109
 msgid "{{actor_name}} asked to join {{space_name}}"
 msgstr "{{actor_name}}님이 {{space_name}} 참여를 요청했습니다"
 
-#: includes/Core/Installer.php:4111
+#: includes/Core/Installer.php:4110
 msgid "A member wants to join your space"
 msgstr "멤버가 멤버님의 스페이스에 참여하고 싶어 합니다"
 
-#: includes/Core/Installer.php:4112
+#: includes/Core/Installer.php:4111
 msgid "<p>Hi {{user_name}},</p><p><strong>{{actor_name}}</strong> asked to join <strong>{{space_name}}</strong> on {{site_name}}. <a href=\"{{action_url}}\">Review the request.</a></p><p><a href=\"{{unsubscribe_url}}\">Unsubscribe</a></p>"
 msgstr "<p>안녕하세요, {{user_name}}님.</p><p><strong>{{actor_name}}</strong>님이 {{site_name}}의 <strong>{{space_name}}</strong> 참여를 요청했습니다. <a href=\"{{action_url}}\">요청 검토하기.</a></p><p><a href=\"{{unsubscribe_url}}\">수신 거부</a></p>"
 
-#: includes/Core/Installer.php:4116
+#: includes/Core/Installer.php:4115
 msgid "Your request to join {{space_name}} was approved"
 msgstr "{{space_name}} 참여 요청이 승인되었습니다"
 
-#: includes/Core/Installer.php:4117
+#: includes/Core/Installer.php:4116
 msgid "Welcome to {{space_name}}"
 msgstr "{{space_name}}에 오신 것을 환영합니다"
 
-#: includes/Core/Installer.php:4118
+#: includes/Core/Installer.php:4117
 msgid "<p>Hi {{user_name}},</p><p>Your request to join <strong>{{space_name}}</strong> on {{site_name}} has been approved. <a href=\"{{action_url}}\">Visit the space.</a></p><p><a href=\"{{unsubscribe_url}}\">Unsubscribe</a></p>"
 msgstr "<p>안녕하세요, {{user_name}}님.</p><p>{{site_name}}의 <strong>{{space_name}}</strong> 참여 요청이 승인되었습니다. <a href=\"{{action_url}}\">스페이스 방문하기.</a></p><p><a href=\"{{unsubscribe_url}}\">수신 거부</a></p>"
 
-#: includes/Core/Installer.php:4122
+#: includes/Core/Installer.php:4121
 msgid "A moderation action was taken on your {{site_name}} account"
 msgstr "{{site_name}} 계정에 모더레이션 조치가 취해졌습니다"
 
-#: includes/Core/Installer.php:4123
+#: includes/Core/Installer.php:4122
 msgid "Important account notice"
 msgstr "계정 관련 중요 안내"
 
-#: includes/Core/Installer.php:4124
+#: includes/Core/Installer.php:4123
 msgid "<p>Hi {{user_name}},</p><p>A moderation strike has been issued on your account at {{site_name}}. Please review the community guidelines to avoid further action.</p>"
 msgstr "<p>안녕하세요, {{user_name}}님.</p><p>{{site_name}} 계정에 모더레이션 제재가 부과되었습니다. 추가 조치를 피하려면 커뮤니티 가이드라인을 확인해 주세요.</p>"
 
-#: includes/Core/Installer.php:4128
+#: includes/Core/Installer.php:4127
 msgid "Your {{site_name}} account has received multiple strikes"
 msgstr "{{site_name}} 계정이 여러 번 제재를 받았습니다"
 
-#: includes/Core/Installer.php:4129
+#: includes/Core/Installer.php:4128
 msgid "You have received multiple moderation strikes"
 msgstr "모더레이션 제재를 여러 번 받았습니다"
 
-#: includes/Core/Installer.php:4130
+#: includes/Core/Installer.php:4129
 msgid "<p>Hi {{user_name}},</p><p>Your account on {{site_name}} has received multiple moderation strikes. Please review our community guidelines to avoid further action.</p><p>If you believe this is in error, you can contact our moderation team.</p><p><a href=\"{{unsubscribe_url}}\">Unsubscribe</a></p>"
 msgstr "<p>안녕하세요, {{user_name}}님.</p><p>{{site_name}} 계정이 여러 번 모더레이션 제재를 받았습니다. 추가 조치를 피하려면 커뮤니티 가이드라인을 확인해 주세요.</p><p>잘못된 조치라고 생각하시면 모더레이션 팀에 문의하실 수 있습니다.</p><p><a href=\"{{unsubscribe_url}}\">수신 거부</a></p>"
 
-#: includes/Core/Installer.php:4134
+#: includes/Core/Installer.php:4133
 msgid "Your {{site_name}} account has been suspended"
 msgstr "{{site_name}} 계정이 정지되었습니다"
 
-#: includes/Core/Installer.php:4135
+#: includes/Core/Installer.php:4134
 msgid "Your account has been suspended"
 msgstr "계정이 정지되었습니다"
 
-#: includes/Core/Installer.php:4136
+#: includes/Core/Installer.php:4135
 msgid "<p>Hi {{user_name}},</p><p>Your account on {{site_name}} has been suspended. While it is suspended you cannot post or interact with the community.</p><p><strong>Reason:</strong> {{reason}}<br><strong>Suspended until:</strong> {{expires_at}}</p><p>If you think this was a mistake, you can appeal from your account page.</p><p><a href=\"{{action_url}}\">See your account status</a></p><p><a href=\"{{unsubscribe_url}}\">Unsubscribe</a></p>"
 msgstr "<p>안녕하세요, {{user_name}}님.</p><p>{{site_name}} 계정이 정지되었습니다. 정지 기간에는 글을 올리거나 커뮤니티에서 활동할 수 없습니다.</p><p><strong>사유:</strong> {{reason}}<br><strong>정지 기한:</strong> {{expires_at}}</p><p>착오라고 생각하시면 계정 페이지에서 이의를 제기하실 수 있습니다.</p><p><a href=\"{{action_url}}\">계정 상태 보기</a></p><p><a href=\"{{unsubscribe_url}}\">수신 거부</a></p>"
 
-#: includes/Core/Installer.php:4140
+#: includes/Core/Installer.php:4139
 msgid "Your {{site_name}} appeal has been reviewed"
 msgstr "{{site_name}}에서 제기한 이의가 검토되었습니다"
 
-#: includes/Core/Installer.php:4141
+#: includes/Core/Installer.php:4140
 msgid "Your moderation appeal has been resolved"
 msgstr "모더레이션 이의 제기가 처리되었습니다"
 
-#: includes/Core/Installer.php:4142
+#: includes/Core/Installer.php:4141
 msgid "<p>Hi {{user_name}},</p><p>Your appeal on {{site_name}} has been reviewed and <strong>{{decision}}</strong>.</p><p>If you have questions about this decision, please contact our moderation team.</p><p><a href=\"{{unsubscribe_url}}\">Unsubscribe</a></p>"
 msgstr "<p>안녕하세요, {{user_name}}님.</p><p>{{site_name}}에서 제기하신 이의가 검토되었습니다. 결과: <strong>{{decision}}</strong></p><p>이 결정에 대해 궁금한 점이 있으시면 모더레이션 팀에 문의해 주세요.</p><p><a href=\"{{unsubscribe_url}}\">수신 거부</a></p>"
 
-#: includes/Core/Installer.php:4146
+#: includes/Core/Installer.php:4145
 msgid "New content report awaiting review on {{site_name}}"
 msgstr "{{site_name}}에 검토 대기 중인 새 콘텐츠 신고가 있습니다"
 
-#: includes/Core/Installer.php:4147
+#: includes/Core/Installer.php:4146
 msgid "A member reported content for moderation"
 msgstr "멤버가 모더레이션을 위해 콘텐츠를 신고했습니다"
 
-#: includes/Core/Installer.php:4148
+#: includes/Core/Installer.php:4147
 msgid "<p>Hi {{user_name}},</p><p>A new report was filed on {{site_name}} and is waiting in the moderation queue.</p><p><a href=\"{{action_url}}\">Review the moderation queue &rarr;</a></p><p><a href=\"{{unsubscribe_url}}\">Unsubscribe</a></p>"
 msgstr "<p>안녕하세요, {{user_name}}님.</p><p>{{site_name}}에 새 신고가 접수되어 모더레이션 대기열에서 검토를 기다리고 있습니다.</p><p><a href=\"{{action_url}}\">모더레이션 대기열 검토하기 &rarr;</a></p><p><a href=\"{{unsubscribe_url}}\">수신 거부</a></p>"
 
-#: includes/Core/Installer.php:4152
+#: includes/Core/Installer.php:4151
 msgid "Your daily digest from {{site_name}}"
 msgstr "{{site_name}}의 일간 요약"
 
-#: includes/Core/Installer.php:4153
+#: includes/Core/Installer.php:4152
 msgid "Here's what happened on {{site_name}} today"
 msgstr "오늘 {{site_name}}에서 있었던 일"
 
-#: includes/Core/Installer.php:4154
+#: includes/Core/Installer.php:4153
 msgid "<p>Hi {{user_name}},</p><p>Here's a summary of your notifications from today on <a href=\"{{action_url}}\">{{site_name}}</a>:</p>{{notification_list}}<p><a href=\"{{unsubscribe_url}}\">Unsubscribe from digest emails</a></p>"
 msgstr "<p>안녕하세요, {{user_name}}님.</p><p>오늘 받은 알림 요약입니다(<a href=\"{{action_url}}\">{{site_name}}</a>):</p>{{notification_list}}<p><a href=\"{{unsubscribe_url}}\">요약 이메일 수신 거부</a></p>"
 
-#: includes/Core/Installer.php:4158
+#: includes/Core/Installer.php:4157
 msgid "Your weekly digest from {{site_name}}"
 msgstr "{{site_name}}의 주간 요약"
 
-#: includes/Core/Installer.php:4159
+#: includes/Core/Installer.php:4158
 msgid "Here's your weekly round-up from {{site_name}}"
 msgstr "{{site_name}}의 이번 주 소식"
 
-#: includes/Core/Installer.php:4160
+#: includes/Core/Installer.php:4159
 msgid "<p>Hi {{user_name}},</p><p>Here's a summary of your notifications from this week on <a href=\"{{action_url}}\">{{site_name}}</a>:</p>{{notification_list}}<p><a href=\"{{unsubscribe_url}}\">Unsubscribe from digest emails</a></p>"
 msgstr "<p>안녕하세요, {{user_name}}님.</p><p>이번 주에 받은 알림 요약입니다(<a href=\"{{action_url}}\">{{site_name}}</a>):</p>{{notification_list}}<p><a href=\"{{unsubscribe_url}}\">요약 이메일 수신 거부</a></p>"
 
-#: includes/Core/Installer.php:4164
+#: includes/Core/Installer.php:4163
 msgid "You've been invited to join {{site_name}}"
 msgstr "{{site_name}}에 초대되었습니다"
 
-#: includes/Core/Installer.php:4165
+#: includes/Core/Installer.php:4164
 msgid "Accept your invitation and create your account"
 msgstr "초대를 수락하고 계정을 만들어 보세요"
 
-#: includes/Core/Installer.php:4166
+#: includes/Core/Installer.php:4165
 msgid "<p>Hi {{first_name}},</p><p>You've been invited to join <strong>{{site_name}}</strong>!</p><p><a href=\"{{invite_url}}\">Accept invitation &rarr;</a></p><p>This invitation expires in 7 days.</p>"
 msgstr "<p>안녕하세요, {{first_name}}님.</p><p><strong>{{site_name}}</strong>에 초대되었습니다!</p><p><a href=\"{{invite_url}}\">초대 수락하기 &rarr;</a></p><p>이 초대는 7일 후에 만료됩니다.</p>"
 
-#: includes/Core/Installer.php:4170
+#: includes/Core/Installer.php:4169
 msgid "Finish setting up your {{site_name}} profile"
 msgstr "{{site_name}} 프로필 설정을 마쳐 주세요"
 
-#: includes/Core/Installer.php:4171
+#: includes/Core/Installer.php:4170
 msgid "Complete your onboarding to get the most out of the community"
 msgstr "온보딩을 마치고 커뮤니티를 더 알차게 이용해 보세요"
 
-#: includes/Core/Installer.php:4172
+#: includes/Core/Installer.php:4171
 msgid "<p>Hi {{recipient_name}},</p><p>You're almost there! Complete your profile setup on <strong>{{site_name}}</strong> to connect with the community.</p><p><a href=\"{{onboarding_url}}\">Complete your profile &rarr;</a></p>"
 msgstr "<p>안녕하세요, {{recipient_name}}님.</p><p>거의 다 왔어요! <strong>{{site_name}}</strong>의 프로필 설정을 마치고 커뮤니티와 연결해 보세요.</p><p><a href=\"{{onboarding_url}}\">프로필 완성하기 &rarr;</a></p>"
 
-#: includes/Core/Installer.php:4176
+#: includes/Core/Installer.php:4175
 msgid "{{actor_name}} sent you a message on {{site_name}}"
 msgstr "{{actor_name}}님이 {{site_name}}에서 메시지를 보냈습니다"
 
-#: includes/Core/Installer.php:4177
+#: includes/Core/Installer.php:4176
 msgid "You have a new direct message"
 msgstr "새 개인 메시지가 있습니다"
 
-#: includes/Core/Installer.php:4178
+#: includes/Core/Installer.php:4177
 msgid "<p>Hi {{user_name}},</p><p><strong>{{actor_name}}</strong> sent you a direct message on {{site_name}}. <a href=\"{{action_url}}\">Read it.</a></p><p><a href=\"{{unsubscribe_url}}\">Unsubscribe</a></p>"
 msgstr "<p>안녕하세요, {{user_name}}님.</p><p><strong>{{actor_name}}</strong>님이 {{site_name}}에서 개인 메시지를 보냈습니다. <a href=\"{{action_url}}\">메시지 읽기.</a></p><p><a href=\"{{unsubscribe_url}}\">수신 거부</a></p>"
 
-#: includes/Core/Installer.php:4182
+#: includes/Core/Installer.php:4181
 msgid "{{actor_name}} commented on your media on {{site_name}}"
 msgstr "{{actor_name}}님이 {{site_name}}에서 회원님의 미디어에 댓글을 남겼습니다"
 
-#: includes/Core/Installer.php:4183
+#: includes/Core/Installer.php:4182
 msgid "Someone commented on your media"
 msgstr "누군가 미디어에 댓글을 남겼습니다"
 
-#: includes/Core/Installer.php:4184
+#: includes/Core/Installer.php:4183
 msgid "<p>Hi {{user_name}},</p><p><strong>{{actor_name}}</strong> commented on your media on {{site_name}}. <a href=\"{{action_url}}\">View the comment.</a></p><p><a href=\"{{unsubscribe_url}}\">Unsubscribe</a></p>"
 msgstr "<p>안녕하세요, {{user_name}}님.</p><p><strong>{{actor_name}}</strong>님이 {{site_name}}에서 회원님의 미디어에 댓글을 남겼습니다. <a href=\"{{action_url}}\">댓글 보기.</a></p><p><a href=\"{{unsubscribe_url}}\">수신 거부</a></p>"
 
-#: includes/Core/Installer.php:4188
+#: includes/Core/Installer.php:4187
 msgid "{{actor_name}} favorited your media on {{site_name}}"
 msgstr "{{actor_name}}님이 {{site_name}}에서 회원님의 미디어를 즐겨찾기에 추가했습니다"
 
-#: includes/Core/Installer.php:4189
+#: includes/Core/Installer.php:4188
 msgid "Your media received a new favorite"
 msgstr "미디어에 새 즐겨찾기가 생겼습니다"
 
-#: includes/Core/Installer.php:4190
+#: includes/Core/Installer.php:4189
 msgid "<p>Hi {{user_name}},</p><p><strong>{{actor_name}}</strong> favorited your media on {{site_name}}. <a href=\"{{action_url}}\">View it.</a></p><p><a href=\"{{unsubscribe_url}}\">Unsubscribe</a></p>"
 msgstr "<p>안녕하세요, {{user_name}}님.</p><p><strong>{{actor_name}}</strong>님이 {{site_name}}에서 회원님의 미디어를 즐겨찾기에 추가했습니다. <a href=\"{{action_url}}\">미디어 보기.</a></p><p><a href=\"{{unsubscribe_url}}\">수신 거부</a></p>"
 
-#: includes/Core/Installer.php:4555
+#: includes/Core/Installer.php:4554
 msgid "Open Discussion"
 msgstr "자유 토론"
 
-#: includes/Core/Installer.php:4557
+#: includes/Core/Installer.php:4556
 msgid "A community space for open conversation."
 msgstr "자유로운 대화를 위한 커뮤니티 스페이스입니다."
 
+#. translators: %d: appeal id
+#: includes/Core/ObjectLabels.php:98
+#, php-format
+msgid "Appeal #%d"
+msgstr "이의 신청 #%d"
+
 #. translators: %d: id of a post that no longer exists.
-#: includes/Core/ObjectLabels.php:222
+#: includes/Core/ObjectLabels.php:225
 #, php-format
 msgid "Deleted post (#%d)"
 msgstr "삭제된 게시물 (#%d)"
 
 #. translators: %d: id of a comment that no longer exists.
-#: includes/Core/ObjectLabels.php:225
+#: includes/Core/ObjectLabels.php:228
 #, php-format
 msgid "Deleted comment (#%d)"
 msgstr "삭제된 댓글 (#%d)"
 
 #. translators: %d: id of a space that no longer exists.
-#: includes/Core/ObjectLabels.php:228
+#: includes/Core/ObjectLabels.php:231
 #, php-format
 msgid "Deleted space (#%d)"
 msgstr "삭제된 스페이스 (#%d)"
 
 #. translators: 1: object type, 2: id of an object that no longer exists.
-#: includes/Core/ObjectLabels.php:232
+#: includes/Core/ObjectLabels.php:235
 #, php-format
 msgid "Deleted %1$s (#%2$d)"
 msgstr "삭제된 %1$s (#%2$d)"
 
-#: includes/Core/ObjectLabels.php:352
+#: includes/Core/ObjectLabels.php:355
 msgid "Private message (content hidden)"
 msgstr "비공개 메시지 (내용 숨김)"
 
-#: includes/Core/ObjectLabels.php:431
+#: includes/Core/ObjectLabels.php:434
 msgid "View reported member"
 msgstr "신고된 멤버 보기"
 
-#: includes/Core/ObjectLabels.php:433
+#: includes/Core/ObjectLabels.php:436
 msgid "View reported post"
 msgstr "신고된 게시물 보기"
 
-#: includes/Core/ObjectLabels.php:435
+#: includes/Core/ObjectLabels.php:438
 msgid "View reported comment"
 msgstr "신고된 댓글 보기"
 
-#: includes/Core/ObjectLabels.php:437
+#: includes/Core/ObjectLabels.php:440
 msgid "View reported space"
 msgstr "신고된 스페이스 보기"
 
-#: includes/Core/ObjectLabels.php:439
+#: includes/Core/ObjectLabels.php:442
 msgid "View reported item"
 msgstr "신고된 항목 보기"
 
@@ -15353,41 +15353,41 @@ msgstr "회원, 스페이스 또는 커뮤니티 게시물을 찾고 계신가�
 msgid "See community results for &#8220;%s&#8221;"
 msgstr "&#8220;%s&#8221;에 대한 커뮤니티 검색 결과 보기"
 
-#: includes/Core/PageRouter.php:1340 templates/auth/login.php:261
+#: includes/Core/PageRouter.php:1351 templates/auth/login.php:261
 msgid "Create an account"
 msgstr "계정 만들기"
 
-#: includes/Core/PageRouter.php:1342
+#: includes/Core/PageRouter.php:1353
 msgid "Verify your email"
 msgstr "이메일 인증하기"
 
-#: includes/Core/PageRouter.php:1344
+#: includes/Core/PageRouter.php:1355
 msgid "Connect the app"
 msgstr "앱 연결하기"
 
-#: includes/Core/PageRouter.php:1360 templates/moderation/account-status.php:84
+#: includes/Core/PageRouter.php:1371 templates/moderation/account-status.php:84
 #: templates/parts/settings-account-fields.php:379
 msgid "Account status"
 msgstr "계정 상태"
 
-#: includes/Core/PageRouter.php:1366
+#: includes/Core/PageRouter.php:1377
 #: templates/parts/search-result-section-hashtags.php:126
 msgid "Hashtag"
 msgstr "해시태그"
 
 #. translators: 1: section name (Settings/Members/About/Moderation), 2: space name.
-#: includes/Core/PageRouter.php:1416
+#: includes/Core/PageRouter.php:1427
 #, php-format
 msgid "%1$s · %2$s"
 msgstr "%1$s · %2$s"
 
 #. translators: %s: space name.
-#: includes/Core/PageRouter.php:1423
+#: includes/Core/PageRouter.php:1434
 #, php-format
 msgid "%s · Spaces"
 msgstr "%s · 스페이스"
 
-#: includes/Core/PageRouter.php:1455 templates/parts/notifications-hero.php:118
+#: includes/Core/PageRouter.php:1466 templates/parts/notifications-hero.php:118
 #: templates/parts/notifications-hero.php:120
 #: templates/parts/notifications-sidecard-prefs.php:66
 #: templates/parts/space-hero.php:248
@@ -15395,162 +15395,162 @@ msgid "Notification preferences"
 msgstr "알림 설정"
 
 #. translators: %s: unread notification count (formatted, e.g. "3" or "99+").
-#: includes/Core/PageRouter.php:1475
+#: includes/Core/PageRouter.php:1486
 #, php-format
 msgid "Notifications (%s)"
 msgstr "알림 (%s)"
 
 #. translators: %s: search query string.
-#: includes/Core/PageRouter.php:1493
+#: includes/Core/PageRouter.php:1504
 #, php-format
 msgid "Search: %s"
 msgstr "검색: %s"
 
 #. translators: %s: member display name.
-#: includes/Core/PageRouter.php:1508 templates/profile/edit.php:352
+#: includes/Core/PageRouter.php:1519 templates/profile/edit.php:352
 #, php-format
 msgid "Edit Profile · %s"
 msgstr "프로필 수정 · %s"
 
 #. translators: %s: member display name.
-#: includes/Core/PageRouter.php:1509 includes/Nav/ShellNavService.php:128
+#: includes/Core/PageRouter.php:1520 includes/Nav/ShellNavService.php:128
 #: includes/Nav/UserLinks.php:77
 msgid "Edit Profile"
 msgstr "프로필 수정"
 
 #. translators: %s: member display name.
-#: includes/Core/PageRouter.php:1512
+#: includes/Core/PageRouter.php:1523
 #, php-format
 msgid "%s · Profile"
 msgstr "%s · 프로필"
 
-#: includes/Core/PageRouter.php:2053
+#: includes/Core/PageRouter.php:2064
 msgid "Show more"
 msgstr "더 보기"
 
-#: includes/Core/PageRouter.php:2054
+#: includes/Core/PageRouter.php:2065
 msgid "Show less"
 msgstr "간략히 보기"
 
-#: includes/Core/PageRouter.php:2063
+#: includes/Core/PageRouter.php:2074
 msgid "Blocking this person will:"
 msgstr "이 회원을 차단하면 다음과 같이 돼요:"
 
-#: includes/Core/PageRouter.php:2064
+#: includes/Core/PageRouter.php:2075
 msgid "Hide their posts, comments, reactions and profile from you, and yours from them."
 msgstr "상대의 게시물, 댓글, 반응, 프로필이 나에게 보이지 않고, 내 것도 상대에게 보이지 않게 합니다."
 
-#: includes/Core/PageRouter.php:2065
+#: includes/Core/PageRouter.php:2076
 msgid "Stop them following, messaging, inviting or notifying you."
 msgstr "상대가 나를 팔로우하거나 메시지, 초대, 알림을 보내지 못하게 합니다."
 
-#: includes/Core/PageRouter.php:2066
+#: includes/Core/PageRouter.php:2077
 msgid "Remove any connection or follow between you."
 msgstr "서로 간의 연결이나 팔로우를 제거합니다."
 
-#: includes/Core/PageRouter.php:2067
+#: includes/Core/PageRouter.php:2078
 msgid "You can unblock from your settings at any time."
 msgstr "설정에서 언제든지 차단을 해제할 수 있어요."
 
 #. translators: %s: the member's display name
-#: includes/Core/PageRouter.php:2070
+#: includes/Core/PageRouter.php:2081
 #, php-format
 msgid "Remove your connection with %s?"
 msgstr "%s 님과의 연결을 삭제할까요?"
 
-#: includes/Core/PageRouter.php:2071
+#: includes/Core/PageRouter.php:2082
 msgid "Remove this connection?"
 msgstr "이 연결을 삭제할까요?"
 
-#: includes/Core/PageRouter.php:2072
+#: includes/Core/PageRouter.php:2083
 msgid "To connect again you will need to send a new request and wait for them to accept."
 msgstr "다시 연결하려면 새 요청을 보내고 상대방의 수락을 기다려야 해요."
 
-#: includes/Core/PageRouter.php:2073
+#: includes/Core/PageRouter.php:2084
 msgid "Remove connection"
 msgstr "연결 해제"
 
-#: includes/Core/PageRouter.php:2087
+#: includes/Core/PageRouter.php:2098
 msgid "That is not possible any more. Reload the page to see the latest."
 msgstr "더 이상 할 수 없는 작업입니다. 페이지를 새로고침하여 최신 상태를 확인하세요."
 
 #. translators: %d: page number of a document preview.
-#: includes/Core/PageRouter.php:2089
+#: includes/Core/PageRouter.php:2100
 #, php-format
 msgid "Page %d"
 msgstr "%d 페이지"
 
-#: includes/Core/PageRouter.php:2096
+#: includes/Core/PageRouter.php:2107
 msgid "Reports are reviewed by moderators. The person you report is not notified."
 msgstr "신고는 운영자가 검토해요. 신고한 회원에게는 알림이 가지 않아요."
 
-#: includes/Core/PageRouter.php:2097
+#: includes/Core/PageRouter.php:2108
 msgid "Submit report"
 msgstr "신고 제출"
 
-#: includes/Core/PageRouter.php:2099
+#: includes/Core/PageRouter.php:2110
 msgid "Additional details (optional)"
 msgstr "추가 정보 (선택 사항)"
 
-#: includes/Core/PageRouter.php:2100
+#: includes/Core/PageRouter.php:2111
 msgid "Tell us more about what you saw…"
 msgstr "본 내용을 자세히 알려 주세요…"
 
-#: includes/Core/PageRouter.php:2108
+#: includes/Core/PageRouter.php:2119
 #: includes/Moderation/ModerationService.php:126
 #: includes/Moderation/ModerationService.php:209
 #: assets/js/media/lightbox.js:780
 msgid "Spam"
 msgstr "스팸"
 
-#: includes/Core/PageRouter.php:2109
+#: includes/Core/PageRouter.php:2120
 #: includes/Moderation/ModerationService.php:127
 #: assets/js/media/lightbox.js:781
 msgid "Harassment or hate speech"
 msgstr "괴롭힘 또는 혐오 발언"
 
-#: includes/Core/PageRouter.php:2110
+#: includes/Core/PageRouter.php:2121
 #: includes/Moderation/ModerationService.php:128
 #: includes/Moderation/ModerationService.php:211
 #: assets/js/media/lightbox.js:785
 msgid "Misinformation"
 msgstr "잘못된 정보"
 
-#: includes/Core/PageRouter.php:2111
+#: includes/Core/PageRouter.php:2122
 #: includes/Moderation/ModerationService.php:129
 msgid "Inappropriate content"
 msgstr "부적절한 콘텐츠"
 
-#: includes/Core/PageRouter.php:2112
+#: includes/Core/PageRouter.php:2123
 #: includes/Moderation/ModerationService.php:131
 #: includes/Moderation/ModerationService.php:214
 #: includes/Moderation/ModerationService.php:2443
 msgid "Impersonation"
 msgstr "사칭"
 
-#: includes/Core/PageRouter.php:2113
+#: includes/Core/PageRouter.php:2124
 #: includes/Moderation/ModerationService.php:132
 #: assets/js/media/lightbox.js:786
 msgid "Something else"
 msgstr "기타"
 
-#: includes/Core/PageRouter.php:2115
+#: includes/Core/PageRouter.php:2126
 msgid "Add a note"
 msgstr "메모 추가"
 
-#: includes/Core/PageRouter.php:2117
+#: includes/Core/PageRouter.php:2128
 msgid "Send request"
 msgstr "요청 보내기"
 
-#: includes/Core/PageRouter.php:2118
+#: includes/Core/PageRouter.php:2129
 msgid "For example: We met at the design meetup: I’d love to stay connected."
 msgstr "예: 디자인 모임에서 만났어요. 계속 연락하고 지냈으면 좋겠어요."
 
-#: includes/Core/PageRouter.php:2120
+#: includes/Core/PageRouter.php:2131
 msgid "Could not update. Try again."
 msgstr "업데이트할 수 없어요. 다시 시도해 주세요."
 
-#: includes/Core/PageRouter.php:4064 includes/Privacy/PrivacyTools.php:1277
+#: includes/Core/PageRouter.php:4075 includes/Privacy/PrivacyTools.php:1277
 #: templates/parts/settings-privacy-fields.php:164
 #: templates/parts/space-settings-panel-privacy.php:63
 #: templates/spaces/settings.php:637
@@ -15996,8 +15996,8 @@ msgstr "올바른 URL을 입력해 주세요."
 #: includes/Feed/PostService.php:2848 includes/Feed/PostService.php:4634
 #: includes/Feed/PostService.php:4773 includes/Feed/PostService.php:5728
 #: includes/Feed/ShareService.php:75
-#: includes/Moderation/ModerationController.php:1461
-#: includes/Moderation/ModerationController.php:2095
+#: includes/Moderation/ModerationController.php:1451
+#: includes/Moderation/ModerationController.php:2067
 #: includes/REST/BaseRestController.php:453
 msgid "Post not found."
 msgstr "게시물을 찾을 수 없어요."
@@ -16657,7 +16657,7 @@ msgstr "회원님의 계정은 이 사이트에서 미디어를 업로드할 수
 msgid "You can only manage your own albums."
 msgstr "본인이 만든 앨범만 관리할 수 있어요."
 
-#: includes/Media/MediaRenderer.php:365 templates/parts/dm-message.php:170
+#: includes/Media/MediaRenderer.php:365 templates/parts/dm-message.php:186
 msgid "View image"
 msgstr "이미지 보기"
 
@@ -16747,7 +16747,7 @@ msgstr "멤버 유형 이름을 입력해 주세요."
 msgid "%1$s +%2$d"
 msgstr "%1$s 외 %2$d명"
 
-#: includes/Messages/MessagesData.php:627
+#: includes/Messages/MessagesData.php:642
 msgid "Conversation"
 msgstr "대화"
 
@@ -16764,7 +16764,7 @@ msgid "Your account is suspended and cannot interact with content."
 msgstr "회원님의 계정이 정지되어 콘텐츠와 상호작용할 수 없어요."
 
 #: includes/Moderation/ModerationController.php:288
-#: includes/Moderation/ModerationService.php:4046
+#: includes/Moderation/ModerationService.php:4059
 msgid "You do not have permission to action reports."
 msgstr "신고를 처리할 권한이 없어요."
 
@@ -16804,34 +16804,34 @@ msgstr "이 게시물은 관리할 수 없어요."
 msgid "You cannot moderate this report."
 msgstr "이 신고는 처리할 수 없어요."
 
-#: includes/Moderation/ModerationController.php:1453
+#: includes/Moderation/ModerationController.php:1443
 msgid "content_warning_type must be one of: nsfw, spoilers, violence, language."
 msgstr "content_warning_type은 nsfw, spoilers, violence, language 중 하나여야 해요."
 
-#: includes/Moderation/ModerationController.php:1467
+#: includes/Moderation/ModerationController.php:1457
 msgid "Failed to update content warning."
 msgstr "콘텐츠 경고를 업데이트하지 못했어요."
 
-#: includes/Moderation/ModerationController.php:1609
+#: includes/Moderation/ModerationController.php:1599
 msgid "You do not have permission to view the moderation queue."
 msgstr "운영 대기열을 볼 권한이 없어요."
 
-#: includes/Moderation/ModerationController.php:1637
+#: includes/Moderation/ModerationController.php:1627
 msgid "You must be a space owner or moderator."
 msgstr "스페이스 소유자 또는 운영자여야 해요."
 
-#: includes/Moderation/ModerationController.php:1682
+#: includes/Moderation/ModerationController.php:1672
 msgid "You cannot warn this member."
 msgstr "이 멤버에게 경고할 수 없어요."
 
-#: includes/Moderation/ModerationController.php:1714
-#: includes/Moderation/ModerationController.php:1748
-#: includes/Moderation/ModerationService.php:4509
-#: includes/Moderation/ModerationService.php:4861
+#: includes/Moderation/ModerationController.php:1704
+#: includes/Moderation/ModerationController.php:1738
+#: includes/Moderation/ModerationService.php:4522
+#: includes/Moderation/ModerationService.php:4874
 msgid "Invalid user ID."
 msgstr "유효하지 않은 사용자 ID예요."
 
-#: includes/Moderation/ModerationController.php:2121
+#: includes/Moderation/ModerationController.php:2093
 msgid "No active ban was found to lift for this member."
 msgstr "이 멤버에 대해 해제할 활성 차단이 없어요."
 
@@ -16982,7 +16982,7 @@ msgid "Unhandled automated moderation action \"%s\": it was configured, and noth
 msgstr "처리되지 않은 자동 운영 동작 \"%s\"이(가) 설정되었지만 실행되지 않았어요."
 
 #: includes/Moderation/ModerationService.php:1221
-#: includes/Moderation/ModerationService.php:4076
+#: includes/Moderation/ModerationService.php:4089
 msgid "Report not found."
 msgstr "신고를 찾을 수 없어요."
 
@@ -17066,7 +17066,7 @@ msgid "%1$s: %2$s"
 msgstr "%1$s: %2$s"
 
 #: includes/Moderation/ModerationService.php:2536
-#: includes/Moderation/ModerationService.php:4514
+#: includes/Moderation/ModerationService.php:4527
 msgid "The site owner's account cannot be suspended."
 msgstr "사이트 소유자 계정은 정지할 수 없습니다."
 
@@ -17075,7 +17075,7 @@ msgid "You cannot suspend your own account."
 msgstr "본인 계정은 정지할 수 없습니다."
 
 #: includes/Moderation/ModerationService.php:2644
-#: includes/Moderation/ModerationService.php:4523
+#: includes/Moderation/ModerationService.php:4536
 msgid "Choose a reason for the suspension. The member will see it."
 msgstr "정지 사유를 선택해 주세요. 멤버에게 표시돼요."
 
@@ -17102,7 +17102,7 @@ msgid "No matching suspension found."
 msgstr "일치하는 정지 내역을 찾을 수 없어요."
 
 #: includes/Moderation/ModerationService.php:3815
-#: includes/Moderation/ModerationService.php:4898
+#: includes/Moderation/ModerationService.php:4911
 msgid "You have already appealed this. A moderator will review it."
 msgstr "이미 이의를 제기하셨어요. 운영자가 검토할 예정이에요."
 
@@ -17122,27 +17122,27 @@ msgstr "해당 이의 신청이 더 이상 존재하지 않아요."
 msgid "That appeal has already been resolved."
 msgstr "해당 이의 신청은 이미 처리되었어요."
 
-#: includes/Moderation/ModerationService.php:4130
+#: includes/Moderation/ModerationService.php:4143
 msgid "Database error updating report status."
 msgstr "신고 상태를 업데이트하지 못했어요. 잠시 후 다시 시도해 주세요."
 
-#: includes/Moderation/ModerationService.php:4142
+#: includes/Moderation/ModerationService.php:4155
 msgid "This report was already escalated or actioned by another moderator."
 msgstr "이 신고는 다른 운영자가 이미 상향 처리하거나 조치했어요."
 
-#: includes/Moderation/ModerationService.php:4143
+#: includes/Moderation/ModerationService.php:4156
 msgid "This report was already actioned by another moderator."
 msgstr "이 신고는 다른 운영자가 이미 처리했어요."
 
-#: includes/Moderation/ModerationService.php:4599
+#: includes/Moderation/ModerationService.php:4612
 msgid "Could not save the suspension. Please try again."
 msgstr "정지 설정을 저장하지 못했어요. 다시 시도해 주세요."
 
-#: includes/Moderation/ModerationService.php:4871
+#: includes/Moderation/ModerationService.php:4884
 msgid "You do not have an active suspension to appeal."
 msgstr "이의를 제기할 수 있는 활성 정지 내역이 없어요."
 
-#: includes/Moderation/ModerationService.php:4918
+#: includes/Moderation/ModerationService.php:4931
 msgid "Could not send your appeal. Please try again."
 msgstr "이의 신청을 보내지 못했어요. 다시 시도해 주세요."
 
@@ -17956,7 +17956,7 @@ msgstr "알림"
 #: includes/Notifications/NotificationMessageService.php:1221
 #: includes/Profile/GamificationKudos.php:318
 #: templates/blocks/community-activity.php:87
-#: templates/parts/dm-thread-messages.php:193
+#: templates/parts/dm-thread-messages.php:199
 msgid "Someone"
 msgstr "누군가"
 
@@ -19005,8 +19005,8 @@ msgstr "%s 알림 설정"
 msgid "%s Notifications"
 msgstr "%s 알림"
 
-#: includes/Privacy/PrivacyTools.php:1219 templates/parts/dm-message.php:211
-#: templates/parts/dm-message.php:213
+#: includes/Privacy/PrivacyTools.php:1219 templates/parts/dm-message.php:227
+#: templates/parts/dm-message.php:229
 msgid "Read"
 msgstr "읽음"
 
@@ -20640,7 +20640,7 @@ msgstr "이 하위 스페이스를 복원하면 스페이스가 세 단계로 �
 
 #: includes/Spaces/SpaceService.php:1129
 msgid "This member already runs as many spaces as they may. They need to archive or hand over one first."
-msgstr ""
+msgstr "이 멤버는 이미 운영할 수 있는 스페이스 수를 모두 채웠어요. 먼저 스페이스 하나를 보관하거나 다른 멤버에게 넘겨야 해요."
 
 #: includes/Spaces/SpaceService.php:1475
 msgid "You do not have permission to delete this space."
@@ -20648,14 +20648,14 @@ msgstr "이 스페이스를 삭제할 권한이 없어요."
 
 #: includes/Spaces/SpaceService.php:1490
 msgid "Deleting this space would turn your sub-spaces into top-level spaces, more than you may run. Move or delete them first."
-msgstr ""
+msgstr "이 스페이스를 삭제하면 하위 스페이스가 최상위 스페이스가 되어 운영 가능한 수를 넘게 돼요. 먼저 하위 스페이스를 이동하거나 삭제하세요."
 
 #. translators: %d: maximum number of spaces a member can create.
 #: includes/Spaces/SpaceService.php:3619
 #, php-format
 msgid "You can create %d space, and you have reached that limit."
 msgid_plural "You can create %d spaces, and you have reached that limit."
-msgstr[0] ""
+msgstr[0] "스페이스는 %d개까지 만들 수 있고, 이미 한도에 도달했어요."
 
 #: includes/Spaces/SpaceService.php:3667
 msgid "A space cannot be its own parent."
@@ -22273,73 +22273,73 @@ msgstr "그룹을 만들지 못했어요. 다시 시도해 주세요."
 msgid "You left the group."
 msgstr "그룹을 나갔어요."
 
-#: templates/messages/native.php:309 templates/messages/native.php:389
+#: templates/messages/native.php:310 templates/messages/native.php:390
 msgid "Conversation messages"
 msgstr "대화 메시지"
 
 #. translators: %s: member display name.
-#: templates/messages/native.php:325
+#: templates/messages/native.php:326
 #, php-format
 msgid "You blocked %s. Unblock them to message each other again."
 msgstr "%s 님을 차단했어요. 다시 메시지를 주고받으려면 차단을 해제하세요."
 
-#: templates/messages/native.php:328
+#: templates/messages/native.php:329
 msgid "You can’t reply to this conversation."
 msgstr "이 대화에는 답장할 수 없어요."
 
-#: templates/messages/native.php:403
+#: templates/messages/native.php:404
 msgid "This member"
 msgstr "이 멤버"
 
 #. translators: %s: member display name.
-#: templates/messages/native.php:413
+#: templates/messages/native.php:414
 #, php-format
 msgid "You can no longer message %s."
 msgstr "더 이상 %s님에게 메시지를 보낼 수 없어요."
 
 #. translators: %s: member display name.
-#: templates/messages/native.php:420
+#: templates/messages/native.php:421
 #, php-format
 msgid "%s only accepts messages from people they follow back."
 msgstr "%s님은 자신을 팔로우한 멤버의 메시지만 받아요."
 
-#: templates/messages/native.php:425
+#: templates/messages/native.php:426
 msgid "Your account is too new to message this member yet. Please try again later."
 msgstr "계정이 아직 새로 만들어져서 이 멤버에게 메시지를 보낼 수 없어요. 나중에 다시 시도해 주세요."
 
-#: templates/messages/native.php:428
+#: templates/messages/native.php:429
 msgid "You are starting conversations too quickly. Please wait a moment and try again."
 msgstr "대화를 너무 빠르게 시작하고 있어요. 잠시 기다린 후 다시 시도해 주세요."
 
 #. translators: %s: member display name.
-#: templates/messages/native.php:433
+#: templates/messages/native.php:434
 #, php-format
 msgid "%s isn’t accepting messages from you right now."
 msgstr "%s님이 지금은 메시지를 받지 않고 있어요."
 
 #. translators: %s: member display name.
-#: templates/messages/native.php:445
+#: templates/messages/native.php:446 templates/parts/blocked-member.php:28
 #, php-format
 msgid "You blocked %s"
 msgstr "%s 님을 차단했어요"
 
-#: templates/messages/native.php:448
+#: templates/messages/native.php:449
 msgid "Unblock them to message each other again."
 msgstr "다시 메시지를 주고받으려면 차단을 해제하세요."
 
-#: templates/messages/native.php:453
+#: templates/messages/native.php:454
 msgid "You can’t message this member"
 msgstr "이 멤버에게 메시지를 보낼 수 없어요"
 
-#: templates/messages/native.php:457
+#: templates/messages/native.php:458
 msgid "Back to messages"
 msgstr "메시지로 돌아가기"
 
-#: templates/messages/native.php:464
+#: templates/messages/native.php:465
 msgid "Your messages"
 msgstr "내 메시지"
 
-#: templates/messages/native.php:465
+#: templates/messages/native.php:466
 msgid "Select a conversation or start a new one."
 msgstr "대화를 선택하거나 새 대화를 시작하세요."
 
@@ -22457,12 +22457,12 @@ msgid "Unread"
 msgstr "읽지 않음"
 
 #: templates/notifications/index.php:400
-#: templates/parts/dm-thread-messages.php:129
+#: templates/parts/dm-thread-messages.php:131
 msgid "Today"
 msgstr "오늘"
 
 #: templates/notifications/index.php:401
-#: templates/parts/dm-thread-messages.php:131
+#: templates/parts/dm-thread-messages.php:133
 msgid "Yesterday"
 msgstr "어제"
 
@@ -23774,6 +23774,18 @@ msgstr "(제목 없음)"
 msgid "Co-written with %s"
 msgstr "%s님과 공동 작성"
 
+#: templates/parts/blocked-member.php:29
+msgid "You blocked this member"
+msgstr "이 멤버를 차단했어요"
+
+#: templates/parts/blocked-member.php:30
+msgid "You don't see each other's profile, posts or messages. Unblock them to see their profile again."
+msgstr "서로의 프로필, 게시물, 메시지가 보이지 않아요. 차단을 해제하면 프로필을 다시 볼 수 있어요."
+
+#: templates/parts/blocked-member.php:32
+msgid "Manage blocked members"
+msgstr "차단한 멤버 관리"
+
 #: templates/parts/comment.php:61
 msgid "User"
 msgstr "사용자"
@@ -24032,20 +24044,20 @@ msgstr "이 대화에서 메시지 검색"
 msgid "No matching messages."
 msgstr "일치하는 메시지가 없어요."
 
-#: templates/parts/dm-thread-messages.php:89
+#: templates/parts/dm-thread-messages.php:91
 msgid "Load older messages"
 msgstr "이전 메시지 불러오기"
 
-#: templates/parts/dm-thread-messages.php:112
+#: templates/parts/dm-thread-messages.php:114
 msgid "No messages yet"
 msgstr "아직 메시지가 없어요"
 
-#: templates/parts/dm-thread-messages.php:113
+#: templates/parts/dm-thread-messages.php:115
 msgid "Say hello to start the conversation."
 msgstr "인사를 건내 대화를 시작해 보세요."
 
 #. translators: %s: other user's first name
-#: templates/parts/dm-thread-messages.php:192
+#: templates/parts/dm-thread-messages.php:198
 #, php-format
 msgid "%s is typing…"
 msgstr "%s님이 입력 중…"
@@ -26670,7 +26682,7 @@ msgstr "연결된 멤버만 이 프로필을 볼 수 있습니다."
 msgid "Log in to see if you can view it."
 msgstr "로그인해서 볼 수 있는지 확인해 보세요."
 
-#: templates/profile/view.php:487
+#: templates/profile/view.php:486
 msgid "Profile sections"
 msgstr "프로필 섹션"
 
@@ -27315,11 +27327,11 @@ msgstr[0] "피드에서 게시물 %d개를 숨길까요?"
 msgid "Select Image"
 msgstr "이미지 선택"
 
-#: assets/js/admin/bn-admin-dialogs.js:532
+#: assets/js/admin/bn-admin-dialogs.js:557
 msgid "Dismiss this notice"
 msgstr "이 알림 닫기"
 
-#: assets/js/admin/bn-admin-dialogs.js:581
+#: assets/js/admin/bn-admin-dialogs.js:606
 msgid "This tab already uses the default settings."
 msgstr "이 탭은 이미 기본 설정을 사용하고 있어요."
 
@@ -28215,6 +28227,18 @@ msgstr "트렌딩"
 msgctxt "block keyword"
 msgid "topics"
 msgstr "주제"
+
+#~ msgid "Hidden, click to show"
+#~ msgstr "숨김, 클릭하여 표시"
+
+#~ msgid "Visible, click to hide"
+#~ msgstr "표시됨, 클릭하여 숨기기"
+
+#~ msgid "Show tab"
+#~ msgstr "탭 표시"
+
+#~ msgid "Hide tab"
+#~ msgstr "탭 숨기기"
 
 #~ msgid "Skipped. You can fill in your profile any time."
 #~ msgstr "건너뛰었어요. 프로필은 언제든지 채울 수 있어요."

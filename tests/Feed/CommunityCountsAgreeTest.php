@@ -66,5 +66,7 @@ class CommunityCountsAgreeTest extends \WP_UnitTestCase {
 		$published = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}bn_posts WHERE status = 'published'" );
 		$this->assertSame( $published, $pulse['posts'], 'A draft is not counted.' );
 		$this->assertSame( $pulse['posts'], $metrics['posts_total'] );
+		$this->assertSame( $published, \BuddyNext\Core\CommunityCounts::posts( '2000-01-01 00:00:00' ), 'Since a past time: every published post.' );
+		$this->assertSame( 0, \BuddyNext\Core\CommunityCounts::posts( gmdate( 'Y-m-d H:i:s', time() + DAY_IN_SECONDS ) ), 'Since a future time: none.' );
 	}
 }

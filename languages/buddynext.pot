@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-16T04:47:37+00:00\n"
+"POT-Creation-Date: 2026-12-16T06:56:05+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: buddynext\n"
@@ -229,14 +229,14 @@ msgstr ""
 #: includes/Admin/Members/ProfileFieldsManager.php:2241
 #: includes/Admin/Members/ProfileFieldsManager.php:2420
 #: includes/Admin/Members/ProfileFieldsManager.php:2484
-#: includes/Admin/NavManager.php:2265
+#: includes/Admin/NavManager.php:2270
 #: includes/Admin/Spaces.php:914
 #: includes/Admin/Spaces.php:1093
 #: includes/Admin/Spaces.php:1137
 #: includes/Core/AssetService.php:1259
 #: includes/Core/AssetService.php:1663
 #: includes/Core/AssetService.php:1982
-#: includes/Core/PageRouter.php:2058
+#: includes/Core/PageRouter.php:2069
 #: includes/Media/MediaAssets.php:163
 #: templates/notifications/index.php:430
 #: templates/partials/create-space-modal.php:242
@@ -260,9 +260,9 @@ msgstr ""
 #: assets/js/admin/activity-bulk.js:55
 #: assets/js/admin/activity-bulk.js:62
 #: assets/js/admin/avatar-settings.js:95
-#: assets/js/admin/bn-admin-dialogs.js:121
-#: assets/js/admin/bn-admin-dialogs.js:295
-#: assets/js/admin/bn-admin-dialogs.js:607
+#: assets/js/admin/bn-admin-dialogs.js:122
+#: assets/js/admin/bn-admin-dialogs.js:320
+#: assets/js/admin/bn-admin-dialogs.js:632
 #: assets/js/admin/spaces.js:48
 #: assets/js/admin/spaces.js:110
 #: assets/js/admin/spaces.js:134
@@ -360,19 +360,19 @@ msgid "Offline"
 msgstr ""
 
 #: bootstrap.php:2242
-#: includes/Admin/ModerationQueue.php:1429
+#: includes/Admin/ModerationQueue.php:1418
 #: templates/parts/moderation-cw-control.php:33
 msgid "NSFW"
 msgstr ""
 
 #: bootstrap.php:2243
-#: includes/Admin/ModerationQueue.php:1430
+#: includes/Admin/ModerationQueue.php:1419
 #: templates/parts/moderation-cw-control.php:34
 msgid "Spoilers"
 msgstr ""
 
 #: bootstrap.php:2244
-#: includes/Admin/ModerationQueue.php:1431
+#: includes/Admin/ModerationQueue.php:1420
 #: templates/parts/moderation-cw-control.php:35
 msgid "Violence"
 msgstr ""
@@ -936,7 +936,7 @@ msgstr ""
 
 #: includes/Admin/ActivityAdmin.php:72
 #: includes/Admin/NavManager.php:1291
-#: includes/Admin/NavManager.php:2708
+#: includes/Admin/NavManager.php:2713
 #: includes/Core/CoreHubs.php:77
 #: includes/Core/Plugin.php:965
 #: includes/Core/SurfaceMeta.php:152
@@ -1234,7 +1234,7 @@ msgstr ""
 #: includes/Admin/Members.php:2195
 #: includes/Admin/NavManager.php:283
 #: includes/Admin/Spaces.php:689
-#: includes/Core/PageRouter.php:2093
+#: includes/Core/PageRouter.php:2104
 #: includes/Notifications/IntegrationNotificationListener.php:306
 #: templates/partials/explore-card.php:129
 #: templates/partials/explore-card.php:664
@@ -1409,9 +1409,9 @@ msgstr ""
 #: includes/Admin/Members/ProfileFieldsManager.php:1251
 #: includes/Admin/Members/ProfileFieldsManager.php:1456
 #: includes/Admin/Members/ProfileFieldsManager.php:1491
-#: includes/Admin/ModerationQueue.php:1621
+#: includes/Admin/ModerationQueue.php:1610
 #: includes/Admin/NavManager.php:316
-#: includes/Admin/NavManager.php:2286
+#: includes/Admin/NavManager.php:2291
 #: includes/Admin/RolesTab.php:267
 #: includes/Admin/Settings.php:457
 #: includes/Admin/Settings.php:483
@@ -1473,7 +1473,7 @@ msgstr ""
 #: includes/Admin/ActivityAdmin.php:747
 #: includes/Admin/ModerationQueue.php:400
 #: includes/Admin/ModerationQueue.php:440
-#: includes/Core/PageRouter.php:1322
+#: includes/Core/PageRouter.php:1333
 #: includes/Feed/IntegrationActivity.php:928
 #: templates/feed/single-post.php:129
 #: templates/partials/explore-card.php:284
@@ -1493,12 +1493,12 @@ msgstr ""
 #: includes/Admin/ActivityAdmin.php:749
 #: includes/Admin/NavManager.php:1105
 #: includes/Admin/NavManager.php:1184
-#: includes/Admin/NavManager.php:2666
+#: includes/Admin/NavManager.php:2671
 #: includes/Bridges/WPMediaVerseBridge.php:455
 #: includes/Bridges/WPMediaVerseBridge.php:2553
 #: includes/Bridges/WPMediaVerseBridge.php:2580
 #: includes/Bridges/WPMediaVerseBridge.php:2592
-#: includes/Core/PageRouter.php:1409
+#: includes/Core/PageRouter.php:1420
 #: includes/Core/Plugin.php:1030
 #: includes/Nav/Providers/ProfileNav.php:210
 #: includes/Nav/Providers/SpaceNav.php:265
@@ -1605,7 +1605,7 @@ msgid "Deleted"
 msgstr ""
 
 #: includes/Admin/AdminHub.php:71
-#: includes/Core/PageRouter.php:1328
+#: includes/Core/PageRouter.php:1339
 msgid "Get Started"
 msgstr ""
 
@@ -1618,14 +1618,14 @@ msgstr ""
 #: includes/Admin/Members/MemberTypesManager.php:237
 #: includes/Admin/ModerationQueue.php:319
 #: includes/Admin/NavManager.php:1163
-#: includes/Admin/NavManager.php:2764
+#: includes/Admin/NavManager.php:2769
 #: includes/Admin/SetupVideosScreen.php:37
 #: includes/Admin/Spaces.php:560
 #: includes/Admin/Spaces.php:665
 #: includes/Core/AssetService.php:2124
 #: includes/Core/CoreHubs.php:78
-#: includes/Core/PageRouter.php:1323
-#: includes/Core/PageRouter.php:1403
+#: includes/Core/PageRouter.php:1334
+#: includes/Core/PageRouter.php:1414
 #: includes/Core/Plugin.php:973
 #: includes/Core/SurfaceMeta.php:95
 #: includes/Nav/Providers/SpaceNav.php:230
@@ -1666,7 +1666,7 @@ msgstr ""
 #: includes/Admin/Insights.php:109
 #: includes/Admin/ModerationQueue.php:320
 #: includes/Admin/NavManager.php:1299
-#: includes/Admin/NavManager.php:2729
+#: includes/Admin/NavManager.php:2734
 #: includes/Admin/RolesTab.php:58
 #: includes/Admin/Settings.php:2614
 #: includes/Admin/SetupVideosScreen.php:36
@@ -1676,7 +1676,7 @@ msgstr ""
 #: includes/Admin/Spaces.php:888
 #: includes/Core/CoreHubs.php:79
 #: includes/Core/FeatureRegistry.php:453
-#: includes/Core/PageRouter.php:1324
+#: includes/Core/PageRouter.php:1335
 #: includes/Core/Plugin.php:977
 #: includes/Core/SurfaceMeta.php:86
 #: includes/Nav/ShellNavService.php:93
@@ -1705,13 +1705,13 @@ msgstr ""
 
 #: includes/Admin/AdminHub.php:96
 #: includes/Admin/NavManager.php:1316
-#: includes/Admin/NavManager.php:2756
+#: includes/Admin/NavManager.php:2761
 #: includes/Admin/Settings.php:144
 #: includes/Admin/Settings.php:2615
 #: includes/Core/CoreHubs.php:81
 #: includes/Core/FeatureRegistry.php:461
-#: includes/Core/PageRouter.php:1326
-#: includes/Core/PageRouter.php:4063
+#: includes/Core/PageRouter.php:1337
+#: includes/Core/PageRouter.php:4074
 #: includes/Core/Plugin.php:981
 #: includes/Nav/ShellNavService.php:100
 #: includes/Nav/UserLinks.php:95
@@ -1732,7 +1732,7 @@ msgstr ""
 #: includes/Admin/RolesTab.php:71
 #: includes/Admin/Settings.php:2617
 #: includes/Core/FeatureRegistry.php:473
-#: includes/Core/PageRouter.php:1397
+#: includes/Core/PageRouter.php:1408
 #: includes/Nav/Providers/SpaceNav.php:336
 #: includes/Notifications/NotificationPrefCatalogue.php:665
 #: templates/community-admin.php:348
@@ -1767,8 +1767,8 @@ msgstr ""
 #: includes/Admin/AdminHub.php:144
 #: includes/Admin/AdminHub.php:2137
 #: includes/Admin/GetStartedScreen.php:228
-#: includes/Admin/NavManager.php:2818
-#: includes/Core/PageRouter.php:1394
+#: includes/Admin/NavManager.php:2823
+#: includes/Core/PageRouter.php:1405
 #: includes/Nav/ShellNavService.php:146
 #: includes/Nav/UserLinks.php:113
 #: templates/community-admin.php:361
@@ -1788,7 +1788,7 @@ msgid "Realtime & Push"
 msgstr ""
 
 #: includes/Admin/AdminHub.php:161
-#: includes/Core/PageRouter.php:2077
+#: includes/Core/PageRouter.php:2088
 #: templates/profile/edit.php:437
 msgid "Upgrade"
 msgstr ""
@@ -1849,7 +1849,7 @@ msgstr ""
 #: includes/Admin/AdminHub.php:2017
 #: includes/Admin/IntegrationControlsAdmin.php:198
 #: includes/Bridges/JetonomyBridge.php:6282
-#: includes/Core/PageRouter.php:1496
+#: includes/Core/PageRouter.php:1507
 #: includes/Core/Plugin.php:985
 #: includes/Core/SurfaceMeta.php:146
 #: includes/Header/HeaderUserSection.php:110
@@ -1959,14 +1959,14 @@ msgid "Select image"
 msgstr ""
 
 #: includes/Admin/AdminPageBase.php:922
-#: assets/js/admin/bn-admin-dialogs.js:580
-#: assets/js/admin/bn-admin-dialogs.js:602
+#: assets/js/admin/bn-admin-dialogs.js:605
+#: assets/js/admin/bn-admin-dialogs.js:627
 msgid "Restore default settings?"
 msgstr ""
 
 #: includes/Admin/AdminPageBase.php:923
 #: includes/Admin/AdminPageBase.php:942
-#: assets/js/admin/bn-admin-dialogs.js:606
+#: assets/js/admin/bn-admin-dialogs.js:631
 msgid "Restore defaults"
 msgstr ""
 
@@ -1978,7 +1978,7 @@ msgstr ""
 #: includes/Admin/Spaces.php:1122
 #: includes/Core/AssetService.php:1273
 #: includes/Core/AssetService.php:1719
-#: includes/Core/PageRouter.php:2056
+#: includes/Core/PageRouter.php:2067
 #: templates/partials/create-space-modal.php:76
 #: templates/partials/media-lightbox.php:56
 #: templates/partials/media-lightbox.php:77
@@ -1998,7 +1998,7 @@ msgstr ""
 #: templates/parts/space-settings-panel-danger.php:204
 #: templates/parts/space-settings-panel-danger.php:271
 #: templates/settings/notifications.php:579
-#: assets/js/admin/bn-admin-dialogs.js:585
+#: assets/js/admin/bn-admin-dialogs.js:610
 #: assets/js/admin/spaces.js:96
 msgid "Close"
 msgstr ""
@@ -2147,7 +2147,7 @@ msgstr ""
 
 #: includes/Admin/AppearanceTab.php:37
 #: includes/Admin/GetStartedScreen.php:222
-#: includes/Core/PageRouter.php:4065
+#: includes/Core/PageRouter.php:4076
 #: templates/settings/appearance.php:66
 msgid "Appearance"
 msgstr ""
@@ -2273,7 +2273,7 @@ msgstr ""
 
 #: includes/Admin/EmailEditor.php:55
 #: includes/Admin/NavManager.php:99
-#: includes/Admin/NavManager.php:2032
+#: includes/Admin/NavManager.php:2037
 #: includes/Admin/RolesTab.php:110
 #: includes/Admin/ToolsTab.php:56
 #: templates/parts/taxonomy-editor.php:121
@@ -3287,7 +3287,7 @@ msgstr ""
 #: includes/Admin/EmailLog.php:518
 #: includes/Admin/Members/MemberEditForm.php:358
 #: includes/Admin/Members/MemberEditForm.php:460
-#: includes/Core/PageRouter.php:4062
+#: includes/Core/PageRouter.php:4073
 #: templates/parts/settings-account-fields.php:56
 msgid "Account"
 msgstr ""
@@ -3937,7 +3937,7 @@ msgstr[1] ""
 #: includes/Admin/Members.php:845
 #: includes/Admin/Members/MemberDisplay.php:80
 #: includes/Core/AssetService.php:1816
-#: includes/Core/PageRouter.php:1400
+#: includes/Core/PageRouter.php:1411
 #: includes/Messages/MessagesData.php:188
 #: includes/Sidebar/Providers/SpaceSidebarProvider.php:555
 #: templates/community-admin.php:330
@@ -4028,14 +4028,14 @@ msgstr[1] ""
 #: includes/Admin/ModerationQueue.php:1171
 #: includes/Auth/CoreRegistration.php:451
 #: includes/CommunityAdmin/OverviewController.php:57
-#: includes/Moderation/ModerationController.php:1846
+#: includes/Moderation/ModerationController.php:1836
 #: includes/REST/BaseRestController.php:253
 #: includes/REST/BaseRestController.php:329
 msgid "You do not have permission to do that."
 msgstr ""
 
 #: includes/Admin/Members.php:1844
-#: includes/Admin/ModerationQueue.php:1661
+#: includes/Admin/ModerationQueue.php:1650
 #: includes/Core/AssetService.php:2213
 msgid "Member suspended."
 msgstr ""
@@ -4278,7 +4278,7 @@ msgstr ""
 
 #: includes/Admin/Members.php:2235
 #: includes/Admin/Members/MemberEditForm.php:328
-#: includes/Admin/ModerationQueue.php:1521
+#: includes/Admin/ModerationQueue.php:1510
 #: includes/Core/AssetService.php:2199
 msgid "Suspend this member?"
 msgstr ""
@@ -4286,7 +4286,7 @@ msgstr ""
 #. translators: %s: member display name.
 #: includes/Admin/Members.php:2236
 #: includes/Admin/Members/MemberEditForm.php:329
-#: includes/Admin/ModerationQueue.php:1524
+#: includes/Admin/ModerationQueue.php:1513
 #, php-format
 msgid "Suspend %s? They lose posting access and see the reason you choose on their account page and in the suspension email."
 msgstr ""
@@ -4295,8 +4295,8 @@ msgstr ""
 #: includes/Admin/Members.php:2237
 #: includes/Admin/Members/MemberEditForm.php:330
 #: includes/Admin/Members/MemberEditForm.php:336
-#: includes/Admin/ModerationQueue.php:1514
-#: includes/Admin/ModerationQueue.php:1527
+#: includes/Admin/ModerationQueue.php:1503
+#: includes/Admin/ModerationQueue.php:1516
 #: templates/community-admin.php:1190
 msgid "Suspend member"
 msgstr ""
@@ -4306,7 +4306,7 @@ msgid "Members pagination"
 msgstr ""
 
 #: includes/Admin/Members.php:2315
-#: assets/js/admin/bn-admin-dialogs.js:291
+#: assets/js/admin/bn-admin-dialogs.js:316
 msgid "Confirm action"
 msgstr ""
 
@@ -4374,11 +4374,11 @@ msgstr ""
 
 #: includes/Admin/Members.php:2385
 #: includes/Core/AssetService.php:1721
-#: includes/Core/PageRouter.php:2057
+#: includes/Core/PageRouter.php:2068
 #: assets/js/admin/avatar-settings.js:83
-#: assets/js/admin/bn-admin-dialogs.js:73
-#: assets/js/admin/bn-admin-dialogs.js:122
-#: assets/js/admin/bn-admin-dialogs.js:294
+#: assets/js/admin/bn-admin-dialogs.js:74
+#: assets/js/admin/bn-admin-dialogs.js:123
+#: assets/js/admin/bn-admin-dialogs.js:319
 #: assets/js/admin/spaces.js:129
 msgid "Confirm"
 msgstr ""
@@ -5136,7 +5136,7 @@ msgstr ""
 
 #: includes/Admin/Members/MemberExport.php:98
 #: includes/Core/CoreHubs.php:82
-#: includes/Core/PageRouter.php:1327
+#: includes/Core/PageRouter.php:1338
 msgid "Login"
 msgstr ""
 
@@ -5291,7 +5291,7 @@ msgid "Long text"
 msgstr ""
 
 #: includes/Admin/Members/ProfileFieldsManager.php:78
-#: includes/Admin/NavManager.php:2221
+#: includes/Admin/NavManager.php:2226
 #: includes/Profile/FieldType.php:111
 msgid "URL"
 msgstr ""
@@ -5879,7 +5879,7 @@ msgstr ""
 
 #: includes/Admin/ModerationQueue.php:250
 #: includes/Admin/ModerationQueue.php:709
-#: includes/Core/PageRouter.php:2098
+#: includes/Core/PageRouter.php:2109
 #: templates/moderation/account-status.php:122
 msgid "Reason"
 msgstr ""
@@ -6003,7 +6003,7 @@ msgstr ""
 
 #: includes/Admin/ModerationQueue.php:612
 #: includes/Admin/Settings.php:561
-#: includes/Core/PageRouter.php:2092
+#: includes/Core/PageRouter.php:2103
 #: includes/Notifications/EmailDispatchListener.php:204
 #: templates/community-admin.php:1116
 #: templates/parts/notification-row.php:158
@@ -6175,102 +6175,102 @@ msgstr ""
 msgid "Choose approve or deny."
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:1367
+#: includes/Admin/ModerationQueue.php:1356
 msgid "Could not update that post. It may already have been handled."
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:1432
+#: includes/Admin/ModerationQueue.php:1421
 #: templates/parts/moderation-cw-control.php:36
 msgid "Strong language"
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:1445
+#: includes/Admin/ModerationQueue.php:1434
 #: templates/parts/moderation-cw-control.php:39
 msgid "Content warning type"
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:1453
+#: includes/Admin/ModerationQueue.php:1442
 #: templates/parts/moderation-cw-control.php:51
 msgid "Update warning"
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:1453
+#: includes/Admin/ModerationQueue.php:1442
 #: templates/parts/moderation-cw-control.php:50
 msgid "Add warning"
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:1466
+#: includes/Admin/ModerationQueue.php:1455
 #: templates/parts/moderation-cw-control.php:54
 msgid "Clear warning"
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:1490
+#: includes/Admin/ModerationQueue.php:1479
 #: templates/community-admin.php:1174
 msgid "Strike member"
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:1490
+#: includes/Admin/ModerationQueue.php:1479
 #: templates/community-admin.php:1174
 msgid "Strike author"
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:1499
+#: includes/Admin/ModerationQueue.php:1488
 #: templates/community-admin.php:1187
 msgid "Already suspended"
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:1514
+#: includes/Admin/ModerationQueue.php:1503
 #: templates/community-admin.php:1190
 msgid "Suspend author"
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:1654
+#: includes/Admin/ModerationQueue.php:1643
 msgid "Report dismissed."
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:1655
+#: includes/Admin/ModerationQueue.php:1644
 msgid "Report resolved."
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:1656
+#: includes/Admin/ModerationQueue.php:1645
 msgid "Content removed."
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:1657
+#: includes/Admin/ModerationQueue.php:1646
 msgid "Report escalated."
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:1658
+#: includes/Admin/ModerationQueue.php:1647
 msgid "Content warning added."
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:1659
+#: includes/Admin/ModerationQueue.php:1648
 msgid "Content warning removed."
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:1660
+#: includes/Admin/ModerationQueue.php:1649
 #: includes/Core/AssetService.php:2189
 msgid "Strike issued."
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:1662
+#: includes/Admin/ModerationQueue.php:1651
 #: includes/Core/AssetService.php:2220
 msgid "Suspension lifted."
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:1663
+#: includes/Admin/ModerationQueue.php:1652
 msgid "Appeal decided."
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:1664
+#: includes/Admin/ModerationQueue.php:1653
 msgid "Post approved."
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:1665
+#: includes/Admin/ModerationQueue.php:1654
 msgid "Post rejected."
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:1667
+#: includes/Admin/ModerationQueue.php:1656
 msgid "Done."
 msgstr ""
 
@@ -6449,8 +6449,8 @@ msgid "Sub-tab inside %1$s. Hidden whenever %1$s is hidden."
 msgstr ""
 
 #: includes/Admin/NavManager.php:1002
-#: includes/Admin/NavManager.php:2097
-#: includes/Admin/NavManager.php:2624
+#: includes/Admin/NavManager.php:2102
+#: includes/Admin/NavManager.php:2629
 msgid "Added by another plugin"
 msgstr ""
 
@@ -6501,7 +6501,7 @@ msgstr ""
 #: includes/Core/AssetService.php:1124
 #: includes/Core/AssetService.php:1503
 #: includes/Core/AssetService.php:2309
-#: includes/Core/PageRouter.php:2075
+#: includes/Core/PageRouter.php:2086
 #: includes/Nav/Providers/ProfileNav.php:104
 #: includes/Nav/Providers/ProfileNav.php:305
 #: templates/blocks/follow-button.php:50
@@ -6549,7 +6549,7 @@ msgid "Media shared inside this space"
 msgstr ""
 
 #: includes/Admin/NavManager.php:1192
-#: includes/Core/PageRouter.php:1406
+#: includes/Core/PageRouter.php:1417
 #: includes/Nav/Providers/ProfileNav.php:188
 #: includes/Nav/Providers/SpaceNav.php:321
 #: templates/parts/space-about-panel.php:96
@@ -6586,9 +6586,9 @@ msgstr ""
 
 #. translators: %s: member display name.
 #: includes/Admin/NavManager.php:1324
-#: includes/Admin/NavManager.php:2791
+#: includes/Admin/NavManager.php:2796
 #: includes/Core/AssetService.php:2027
-#: includes/Core/PageRouter.php:1513
+#: includes/Core/PageRouter.php:1524
 #: includes/Nav/ShellNavService.php:119
 #: includes/Onboarding/OnboardingService.php:185
 #: templates/partials/mobile-nav.php:136
@@ -6762,54 +6762,48 @@ msgid "Requires the %s plugin"
 msgstr ""
 
 #: includes/Admin/NavManager.php:1811
-msgid "Hidden, click to show"
+msgid "Show this tab on the site"
 msgstr ""
 
-#: includes/Admin/NavManager.php:1811
-msgid "Visible, click to hide"
+#. translators: %s: tab label
+#: includes/Admin/NavManager.php:1830
+#, php-format
+msgid "Show %s tab"
 msgstr ""
 
-#: includes/Admin/NavManager.php:1826
-msgid "Show tab"
-msgstr ""
-
-#: includes/Admin/NavManager.php:1826
-msgid "Hide tab"
-msgstr ""
-
-#: includes/Admin/NavManager.php:1915
+#: includes/Admin/NavManager.php:1920
 msgid "Label"
 msgstr ""
 
-#: includes/Admin/NavManager.php:1937
+#: includes/Admin/NavManager.php:1942
 #: templates/parts/taxonomy-editor.php:187
 msgid "Icon"
 msgstr ""
 
-#: includes/Admin/NavManager.php:1969
+#: includes/Admin/NavManager.php:1974
 msgid "Position"
 msgstr ""
 
-#: includes/Admin/NavManager.php:1978
+#: includes/Admin/NavManager.php:1983
 msgid "The Create button always sits in the centre of the bar; the other slots arrange around it."
 msgstr ""
 
 #. translators: %s: link to the Pages & URLs tab.
-#: includes/Admin/NavManager.php:1994
+#: includes/Admin/NavManager.php:1999
 #, php-format
 msgid "This hub's URL slug and backing WordPress page are managed in the %s tab."
 msgstr ""
 
-#: includes/Admin/NavManager.php:1995
+#: includes/Admin/NavManager.php:2000
 msgid "Pages &amp; URLs"
 msgstr ""
 
-#: includes/Admin/NavManager.php:2004
+#: includes/Admin/NavManager.php:2009
 #: templates/parts/space-about-panel.php:159
 msgid "Visibility"
 msgstr ""
 
-#: includes/Admin/NavManager.php:2009
+#: includes/Admin/NavManager.php:2014
 #: includes/Admin/RolesTab.php:90
 #: includes/Spaces/CoreSpaceFields.php:160
 #: includes/Spaces/CoreSpaceFields.php:182
@@ -6820,144 +6814,144 @@ msgstr ""
 msgid "All members"
 msgstr ""
 
-#: includes/Admin/NavManager.php:2012
+#: includes/Admin/NavManager.php:2017
 msgid "Logged-in only"
 msgstr ""
 
-#: includes/Admin/NavManager.php:2015
+#: includes/Admin/NavManager.php:2020
 #: includes/Admin/RolesTab.php:92
 msgid "Admins only"
 msgstr ""
 
-#: includes/Admin/NavManager.php:2018
+#: includes/Admin/NavManager.php:2023
 msgid "Custom capability"
 msgstr ""
 
-#: includes/Admin/NavManager.php:2024
+#: includes/Admin/NavManager.php:2029
 msgid "Who can see this item. Anyone it is hidden from also cannot open its page and sees a \"not available\" notice instead."
 msgstr ""
 
-#: includes/Admin/NavManager.php:2025
+#: includes/Admin/NavManager.php:2030
 msgid "Who can see this item. It is hidden from everyone else."
 msgstr ""
 
-#: includes/Admin/NavManager.php:2035
+#: includes/Admin/NavManager.php:2040
 msgid "Required capability"
 msgstr ""
 
-#: includes/Admin/NavManager.php:2043
+#: includes/Admin/NavManager.php:2048
 msgid "A WordPress capability, for example read or edit_posts. Used when Visibility is set to \"Custom capability\": members whose role lacks it will not see this item. Leave as read to allow everyone."
 msgstr ""
 
-#: includes/Admin/NavManager.php:2054
+#: includes/Admin/NavManager.php:2059
 msgid "Login required"
 msgstr ""
 
-#: includes/Admin/NavManager.php:2057
+#: includes/Admin/NavManager.php:2062
 msgid "Redirect guests to login page"
 msgstr ""
 
-#: includes/Admin/NavManager.php:2080
+#: includes/Admin/NavManager.php:2085
 msgid "Guest label"
 msgstr ""
 
-#: includes/Admin/NavManager.php:2086
+#: includes/Admin/NavManager.php:2091
 msgid "Shown to guests instead"
 msgstr ""
 
-#: includes/Admin/NavManager.php:2089
+#: includes/Admin/NavManager.php:2094
 msgid "Shown in the menu to visitors who are not logged in."
 msgstr ""
 
-#: includes/Admin/NavManager.php:2098
+#: includes/Admin/NavManager.php:2103
 msgid "- Hide it here, or remove it in the plugin that adds it."
 msgstr ""
 
-#: includes/Admin/NavManager.php:2105
+#: includes/Admin/NavManager.php:2110
 msgid "Core tab"
 msgstr ""
 
-#: includes/Admin/NavManager.php:2106
+#: includes/Admin/NavManager.php:2111
 msgid "- Cannot be removed, only hidden."
 msgstr ""
 
-#: includes/Admin/NavManager.php:2114
+#: includes/Admin/NavManager.php:2119
 msgid "Delete this custom tab"
 msgstr ""
 
-#: includes/Admin/NavManager.php:2117
+#: includes/Admin/NavManager.php:2122
 msgid "Removes the tab on Save. Custom tabs (unlike core tabs) can be deleted."
 msgstr ""
 
-#: includes/Admin/NavManager.php:2137
+#: includes/Admin/NavManager.php:2142
 msgid "Mobile nav note"
 msgstr ""
 
-#: includes/Admin/NavManager.php:2140
+#: includes/Admin/NavManager.php:2145
 msgid "Only the top 5 visible items are displayed in the mobile bottom bar. Drag to reorder; toggle to include or exclude."
 msgstr ""
 
-#: includes/Admin/NavManager.php:2211
+#: includes/Admin/NavManager.php:2216
 msgid "Tab label"
 msgstr ""
 
-#: includes/Admin/NavManager.php:2216
+#: includes/Admin/NavManager.php:2221
 msgid "For example: Resources"
 msgstr ""
 
-#: includes/Admin/NavManager.php:2231
+#: includes/Admin/NavManager.php:2236
 msgid "{space_url}handbook/"
 msgstr ""
 
-#: includes/Admin/NavManager.php:2231
+#: includes/Admin/NavManager.php:2236
 msgid "https://example.com"
 msgstr ""
 
-#: includes/Admin/NavManager.php:2235
+#: includes/Admin/NavManager.php:2240
 msgid "This tab is added to EVERY space, so the link must point at whichever space the member is viewing. Use a placeholder and it is filled in per space:"
 msgstr ""
 
-#: includes/Admin/NavManager.php:2238
+#: includes/Admin/NavManager.php:2243
 msgid "that space's address, for example /spaces/design-critique/"
 msgstr ""
 
-#: includes/Admin/NavManager.php:2239
+#: includes/Admin/NavManager.php:2244
 msgid "that space's slug, for example design-critique"
 msgstr ""
 
-#: includes/Admin/NavManager.php:2240
+#: includes/Admin/NavManager.php:2245
 msgid "that space's numeric ID"
 msgstr ""
 
-#: includes/Admin/NavManager.php:2243
+#: includes/Admin/NavManager.php:2248
 msgid "This tab is added to EVERY profile, so the link points at whichever member is being viewed. Use a placeholder and it is filled in per member:"
 msgstr ""
 
-#: includes/Admin/NavManager.php:2246
+#: includes/Admin/NavManager.php:2251
 msgid "that member's profile address"
 msgstr ""
 
-#: includes/Admin/NavManager.php:2247
+#: includes/Admin/NavManager.php:2252
 msgid "that member's username"
 msgstr ""
 
-#: includes/Admin/NavManager.php:2248
+#: includes/Admin/NavManager.php:2253
 msgid "that member's numeric ID"
 msgstr ""
 
-#: includes/Admin/NavManager.php:2254
+#: includes/Admin/NavManager.php:2259
 msgid "Enter a full web address (https://example.com) or a path on this site (/support). This link goes to the same place for everyone."
 msgstr ""
 
-#: includes/Admin/NavManager.php:2261
+#: includes/Admin/NavManager.php:2266
 msgid "Add tab"
 msgstr ""
 
-#: includes/Admin/NavManager.php:2666
+#: includes/Admin/NavManager.php:2671
 msgid "The member's own media library."
 msgstr ""
 
-#: includes/Admin/NavManager.php:2667
+#: includes/Admin/NavManager.php:2672
 #: includes/Bridges/JetonomyBridge.php:1581
 #: includes/Bridges/JetonomyBridge.php:5183
 #: includes/Bridges/JetonomyBridge.php:5208
@@ -6973,33 +6967,33 @@ msgstr ""
 msgid "Discussions"
 msgstr ""
 
-#: includes/Admin/NavManager.php:2667
+#: includes/Admin/NavManager.php:2672
 msgid "The community forum home."
 msgstr ""
 
-#: includes/Admin/NavManager.php:2668
+#: includes/Admin/NavManager.php:2673
 #: includes/Bridges/JetonomyBridge.php:1601
 msgid "My discussions"
 msgstr ""
 
-#: includes/Admin/NavManager.php:2668
+#: includes/Admin/NavManager.php:2673
 msgid "Discussions the member has started."
 msgstr ""
 
-#: includes/Admin/NavManager.php:2669
+#: includes/Admin/NavManager.php:2674
 #: includes/Admin/Settings.php:3917
 #: includes/Admin/Settings.php:3949
 #: includes/Notifications/IntegrationNotificationListener.php:614
 msgid "Events"
 msgstr ""
 
-#: includes/Admin/NavManager.php:2669
+#: includes/Admin/NavManager.php:2674
 msgid "Events the member is hosting or attending."
 msgstr ""
 
-#: includes/Admin/NavManager.php:2670
+#: includes/Admin/NavManager.php:2675
 #: includes/Bridges/JetonomyBridge.php:6287
-#: includes/Core/PageRouter.php:1364
+#: includes/Core/PageRouter.php:1375
 #: includes/Core/Plugin.php:994
 #: includes/Nav/Providers/SpaceNav.php:279
 #: includes/Profile/GamificationAchievements.php:200
@@ -7009,16 +7003,16 @@ msgstr ""
 msgid "Leaderboard"
 msgstr ""
 
-#: includes/Admin/NavManager.php:2670
+#: includes/Admin/NavManager.php:2675
 msgid "Community points leaderboard."
 msgstr ""
 
-#: includes/Admin/NavManager.php:2711
+#: includes/Admin/NavManager.php:2716
 msgid "Main community feed"
 msgstr ""
 
-#: includes/Admin/NavManager.php:2716
-#: includes/Core/PageRouter.php:1362
+#: includes/Admin/NavManager.php:2721
+#: includes/Core/PageRouter.php:1373
 #: includes/Core/Plugin.php:969
 #: includes/Core/SurfaceMeta.php:151
 #: includes/Nav/ShellNavService.php:79
@@ -7026,26 +7020,26 @@ msgstr ""
 msgid "Explore"
 msgstr ""
 
-#: includes/Admin/NavManager.php:2719
+#: includes/Admin/NavManager.php:2724
 msgid "Discover posts from across the community"
 msgstr ""
 
-#: includes/Admin/NavManager.php:2732
+#: includes/Admin/NavManager.php:2737
 msgid "Browse and manage spaces"
 msgstr ""
 
-#: includes/Admin/NavManager.php:2737
+#: includes/Admin/NavManager.php:2742
 #: templates/shell/rail.php:211
 msgid "My spaces"
 msgstr ""
 
-#: includes/Admin/NavManager.php:2740
+#: includes/Admin/NavManager.php:2745
 msgid "Expandable list of the member's own spaces. It always sits under Spaces, so its position here does not move it. Hide it to keep the rail short."
 msgstr ""
 
-#: includes/Admin/NavManager.php:2747
+#: includes/Admin/NavManager.php:2752
 #: includes/Core/CoreHubs.php:80
-#: includes/Core/PageRouter.php:1325
+#: includes/Core/PageRouter.php:1336
 #: includes/Core/Plugin.php:1006
 #: includes/Header/HeaderUserSection.php:141
 #: includes/Nav/ShellNavService.php:108
@@ -7059,34 +7053,34 @@ msgstr ""
 msgid "Messages"
 msgstr ""
 
-#: includes/Admin/NavManager.php:2750
+#: includes/Admin/NavManager.php:2755
 #: includes/Core/FeatureRegistry.php:517
 #: includes/Notifications/NotificationPrefCatalogue.php:301
 msgid "Direct messages"
 msgstr ""
 
-#: includes/Admin/NavManager.php:2759
+#: includes/Admin/NavManager.php:2764
 msgid "Activity notifications"
 msgstr ""
 
-#: includes/Admin/NavManager.php:2767
+#: includes/Admin/NavManager.php:2772
 msgid "Page that renders the member directory and individual profile URLs."
 msgstr ""
 
-#: includes/Admin/NavManager.php:2776
+#: includes/Admin/NavManager.php:2781
 #: includes/Core/CoreHubs.php:82
 msgid "Login / Register"
 msgstr ""
 
-#: includes/Admin/NavManager.php:2779
+#: includes/Admin/NavManager.php:2784
 msgid "Page that renders the login, registration, and password reset forms."
 msgstr ""
 
-#: includes/Admin/NavManager.php:2794
+#: includes/Admin/NavManager.php:2799
 msgid "The current member's own profile."
 msgstr ""
 
-#: includes/Admin/NavManager.php:2800
+#: includes/Admin/NavManager.php:2805
 #: includes/Core/AssetService.php:1514
 #: templates/blocks/profile-header.php:111
 #: templates/parts/member-card.php:446
@@ -7095,24 +7089,24 @@ msgstr ""
 msgid "Edit profile"
 msgstr ""
 
-#: includes/Admin/NavManager.php:2803
+#: includes/Admin/NavManager.php:2808
 msgid "Edit the current member's own profile."
 msgstr ""
 
-#: includes/Admin/NavManager.php:2809
+#: includes/Admin/NavManager.php:2814
 #: includes/Core/FeatureRegistry.php:505
-#: includes/Core/PageRouter.php:1358
+#: includes/Core/PageRouter.php:1369
 #: includes/Nav/ShellNavService.php:137
 #: includes/Nav/UserLinks.php:101
 #: templates/feed/bookmarks.php:82
 msgid "Bookmarks"
 msgstr ""
 
-#: includes/Admin/NavManager.php:2812
+#: includes/Admin/NavManager.php:2817
 msgid "Posts the current member has bookmarked."
 msgstr ""
 
-#: includes/Admin/NavManager.php:2821
+#: includes/Admin/NavManager.php:2826
 msgid "The current member's account and notification settings."
 msgstr ""
 
@@ -7756,7 +7750,7 @@ msgid "The bottom navigation bar on mobile hub pages. Turn off to hide the mobil
 msgstr ""
 
 #: includes/Admin/Settings.php:1194
-#: includes/Core/PageRouter.php:1321
+#: includes/Core/PageRouter.php:1332
 #: assets/js/blocks.js:529
 msgid "Activity Feed"
 msgstr ""
@@ -10040,7 +10034,7 @@ msgstr ""
 #. translators: %s: human-readable time difference, e.g. "3 hours".
 #: includes/Admin/ToolsTab.php:288
 #: includes/Core/Dates.php:157
-#: includes/Messages/MessagesData.php:773
+#: includes/Messages/MessagesData.php:788
 #, php-format
 msgid "%s ago"
 msgstr ""
@@ -10623,9 +10617,9 @@ msgstr ""
 #: includes/Auth/AuthController.php:2401
 #: includes/Bridges/JetonomyBridge.php:4862
 #: includes/Hashtags/HashtagController.php:281
-#: includes/Moderation/ModerationController.php:1598
-#: includes/Moderation/ModerationController.php:1624
-#: includes/Moderation/ModerationController.php:1653
+#: includes/Moderation/ModerationController.php:1588
+#: includes/Moderation/ModerationController.php:1614
+#: includes/Moderation/ModerationController.php:1643
 #: includes/Onboarding/InviteController.php:102
 #: includes/Onboarding/OnboardingController.php:523
 #: includes/Realtime/RealtimeController.php:108
@@ -11536,16 +11530,16 @@ msgstr ""
 msgid "Badge"
 msgstr ""
 
-#: includes/Bridges/GamificationBridge.php:585
+#: includes/Bridges/GamificationBridge.php:586
 msgid "You cannot see this leaderboard."
 msgstr ""
 
-#: includes/Bridges/GamificationBridge.php:671
+#: includes/Bridges/GamificationBridge.php:672
 msgid "Getting started"
 msgstr ""
 
 #. translators: %s: badge name.
-#: includes/Bridges/GamificationBridge.php:876
+#: includes/Bridges/GamificationBridge.php:877
 #, php-format
 msgid "earned the %s badge"
 msgstr ""
@@ -12123,7 +12117,7 @@ msgstr ""
 #: includes/Core/AssetService.php:2642
 #: includes/Core/AssetService.php:2664
 #: includes/Core/AssetService.php:2682
-#: includes/Core/PageRouter.php:2086
+#: includes/Core/PageRouter.php:2097
 #: templates/messages/native.php:234
 #: templates/partials/space-file-single.php:118
 msgid "Something went wrong. Try again."
@@ -12132,7 +12126,7 @@ msgstr ""
 #: includes/Core/AssetService.php:1123
 #: includes/Core/AssetService.php:1502
 #: includes/Core/AssetService.php:2308
-#: includes/Core/PageRouter.php:2074
+#: includes/Core/PageRouter.php:2085
 #: templates/blocks/follow-button.php:52
 #: templates/onboarding/index.php:685
 #: templates/partials/follow-button.php:143
@@ -12147,7 +12141,7 @@ msgstr ""
 #: includes/Core/AssetService.php:1506
 #: includes/Core/AssetService.php:1609
 #: includes/Core/AssetService.php:2310
-#: includes/Core/PageRouter.php:2076
+#: includes/Core/PageRouter.php:2087
 #: includes/Privacy/PrivacyTools.php:839
 #: templates/blocks/follow-button.php:48
 #: templates/partials/connection-button.php:174
@@ -12178,7 +12172,7 @@ msgstr ""
 #: includes/Core/AssetService.php:1130
 #: includes/Core/AssetService.php:1532
 #: includes/Core/AssetService.php:2475
-#: includes/Core/PageRouter.php:2081
+#: includes/Core/PageRouter.php:2092
 #, php-format
 msgid "Unfollowed @%s"
 msgstr ""
@@ -12193,7 +12187,7 @@ msgstr ""
 #: includes/Core/AssetService.php:1133
 #: includes/Core/AssetService.php:1511
 #: includes/Core/AssetService.php:2479
-#: includes/Core/PageRouter.php:2085
+#: includes/Core/PageRouter.php:2096
 #, php-format
 msgid "Follow request to @%s cancelled"
 msgstr ""
@@ -12202,7 +12196,7 @@ msgstr ""
 #: includes/Core/AssetService.php:1135
 #: includes/Core/AssetService.php:1509
 #: includes/Core/AssetService.php:2477
-#: includes/Core/PageRouter.php:2083
+#: includes/Core/PageRouter.php:2094
 #, php-format
 msgid "Follow request sent to @%s"
 msgstr ""
@@ -12211,7 +12205,7 @@ msgstr ""
 #: includes/Core/AssetService.php:1137
 #: includes/Core/AssetService.php:1535
 #: includes/Core/AssetService.php:2473
-#: includes/Core/PageRouter.php:2079
+#: includes/Core/PageRouter.php:2090
 #, php-format
 msgid "Now following @%s"
 msgstr ""
@@ -12382,7 +12376,7 @@ msgstr ""
 
 #: includes/Core/AssetService.php:1263
 #: includes/Core/AssetService.php:1520
-#: includes/Core/PageRouter.php:2095
+#: includes/Core/PageRouter.php:2106
 #: templates/community-admin.php:1022
 #: templates/partials/media-lightbox.php:172
 #: templates/parts/comment.php:185
@@ -13235,7 +13229,7 @@ msgstr ""
 #: includes/Core/AssetService.php:1519
 #: includes/Core/AssetService.php:1853
 #: includes/Core/AssetService.php:2009
-#: includes/Core/PageRouter.php:2090
+#: includes/Core/PageRouter.php:2101
 #: templates/partials/media-lightbox.php:175
 #: templates/parts/member-card.php:246
 #: templates/parts/profile-actions-overflow.php:141
@@ -13316,13 +13310,13 @@ msgstr ""
 #. translators: %s: member display name.
 #: includes/Core/AssetService.php:1565
 #: includes/Core/AssetService.php:1851
-#: includes/Core/PageRouter.php:2061
+#: includes/Core/PageRouter.php:2072
 #, php-format
 msgid "Block %s?"
 msgstr ""
 
 #: includes/Core/AssetService.php:1566
-#: includes/Core/PageRouter.php:2062
+#: includes/Core/PageRouter.php:2073
 msgid "Block this member?"
 msgstr ""
 
@@ -13984,12 +13978,12 @@ msgid "You will stop receiving messages from this conversation."
 msgstr ""
 
 #: includes/Core/AssetService.php:1826
-#: templates/parts/dm-message.php:184
+#: templates/parts/dm-message.php:200
 msgid "Attachment"
 msgstr ""
 
 #: includes/Core/AssetService.php:1827
-#: templates/parts/dm-message.php:189
+#: templates/parts/dm-message.php:205
 msgid "This attachment is no longer available."
 msgstr ""
 
@@ -13997,7 +13991,7 @@ msgstr ""
 #: includes/Media/MediaRenderer.php:314
 #: includes/Media/MediaRenderer.php:414
 #: templates/partials/explore-card.php:545
-#: templates/parts/dm-message.php:160
+#: templates/parts/dm-message.php:176
 msgid "Play video"
 msgstr ""
 
@@ -14451,8 +14445,8 @@ msgid "Restrict"
 msgstr ""
 
 #: includes/Core/AssetService.php:2008
-#: templates/messages/native.php:335
-#: templates/messages/native.php:450
+#: templates/messages/native.php:336
+#: templates/messages/native.php:451
 #: templates/parts/settings-relations.php:57
 msgid "Unblock"
 msgstr ""
@@ -14610,7 +14604,7 @@ msgid "Could not unfollow. Try again."
 msgstr ""
 
 #: includes/Core/AssetService.php:2058
-#: includes/Core/PageRouter.php:2116
+#: includes/Core/PageRouter.php:2127
 msgid "Add a personal message to your connection request, or send it without one."
 msgstr ""
 
@@ -15588,7 +15582,7 @@ msgid "First-run member setup flow."
 msgstr ""
 
 #: includes/Core/CoreHubs.php:95
-#: includes/Core/PageRouter.php:1329
+#: includes/Core/PageRouter.php:1340
 #: templates/parts/settings-nav.php:56
 msgid "Community Admin"
 msgstr ""
@@ -15774,7 +15768,7 @@ msgstr ""
 msgid "Send signed HTTPS POSTs to external endpoints on community events. Power-user feature."
 msgstr ""
 
-#: includes/Core/HeadMeta.php:260
+#: includes/Core/HeadMeta.php:256
 msgid "Page not found"
 msgstr ""
 
@@ -15846,371 +15840,377 @@ msgstr ""
 msgid "BuddyNext needs %1$s %2$s or newer and this server runs %3$s. Its database tables use the JSON column type, which older servers reject, so installing here would create only part of the schema and lose data without reporting an error."
 msgstr ""
 
-#: includes/Core/Installer.php:4038
+#: includes/Core/Installer.php:4037
 msgid "Verify your email address on {{site_name}}"
 msgstr ""
 
-#: includes/Core/Installer.php:4039
+#: includes/Core/Installer.php:4038
 msgid "Click the link to confirm your address"
 msgstr ""
 
-#: includes/Core/Installer.php:4040
+#: includes/Core/Installer.php:4039
 msgid "<p>Hi {{user_name}},</p><p>Please verify your email address by clicking the link below:</p><p><a href=\"{{verify_url}}\">Verify my email</a></p><p>This link expires in 48 hours.</p>"
 msgstr ""
 
-#: includes/Core/Installer.php:4044
+#: includes/Core/Installer.php:4043
 msgid "Confirm your new email address on {{site_name}}"
 msgstr ""
 
-#: includes/Core/Installer.php:4045
+#: includes/Core/Installer.php:4044
 msgid "Confirm the email change on your account"
 msgstr ""
 
-#: includes/Core/Installer.php:4046
+#: includes/Core/Installer.php:4045
 msgid "<p>Hi {{user_name}},</p><p>You asked to change the email address on your {{site_name}} account to this inbox. Confirm the change by clicking the link below:</p><p><a href=\"{{verify_url}}\">Confirm my new email</a></p><p>This link expires in 24 hours. If you did not request this, ignore this email and your address stays the same.</p>"
 msgstr ""
 
-#: includes/Core/Installer.php:4050
+#: includes/Core/Installer.php:4049
 msgid "Welcome to {{site_name}}"
 msgstr ""
 
-#: includes/Core/Installer.php:4051
+#: includes/Core/Installer.php:4050
 msgid "Your community account is ready"
 msgstr ""
 
-#: includes/Core/Installer.php:4052
+#: includes/Core/Installer.php:4051
 msgid "<p>Hi {{user_name}},</p><p>Welcome to {{site_name}}. Your account is all set: <a href=\"{{action_url}}\">start exploring</a>.</p>"
 msgstr ""
 
-#: includes/Core/Installer.php:4056
+#: includes/Core/Installer.php:4055
 msgid "New announcement in {{space_name}}"
 msgstr ""
 
-#: includes/Core/Installer.php:4057
+#: includes/Core/Installer.php:4056
 msgid "An announcement was posted in {{space_name}}"
 msgstr ""
 
-#: includes/Core/Installer.php:4058
+#: includes/Core/Installer.php:4057
 msgid "<p>Hi {{user_name}},</p><p>{{notification_message}}</p><p><a href=\"{{action_url}}\">Read it</a></p>"
 msgstr ""
 
-#: includes/Core/Installer.php:4062
+#: includes/Core/Installer.php:4061
 msgid "{{actor_name}} started following you on {{site_name}}"
 msgstr ""
 
-#: includes/Core/Installer.php:4063
+#: includes/Core/Installer.php:4062
 msgid "You have a new follower"
 msgstr ""
 
-#: includes/Core/Installer.php:4064
+#: includes/Core/Installer.php:4063
 msgid "<p>Hi {{user_name}},</p><p><strong>{{actor_name}}</strong> started following you on {{site_name}}. <a href=\"{{action_url}}\">View their profile.</a></p><p><a href=\"{{unsubscribe_url}}\">Unsubscribe</a></p>"
 msgstr ""
 
-#: includes/Core/Installer.php:4068
+#: includes/Core/Installer.php:4067
 msgid "{{actor_name}} wants to connect on {{site_name}}"
 msgstr ""
 
-#: includes/Core/Installer.php:4069
+#: includes/Core/Installer.php:4068
 msgid "You have a new connection request"
 msgstr ""
 
-#: includes/Core/Installer.php:4070
+#: includes/Core/Installer.php:4069
 msgid "<p>Hi {{user_name}},</p><p><strong>{{actor_name}}</strong> sent you a connection request on {{site_name}}. <a href=\"{{action_url}}\">View the request.</a></p><p><a href=\"{{unsubscribe_url}}\">Unsubscribe</a></p>"
 msgstr ""
 
-#: includes/Core/Installer.php:4074
+#: includes/Core/Installer.php:4073
 msgid "{{actor_name}} accepted your connection request on {{site_name}}"
 msgstr ""
 
-#: includes/Core/Installer.php:4075
+#: includes/Core/Installer.php:4074
 msgid "You are now connected"
 msgstr ""
 
-#: includes/Core/Installer.php:4076
+#: includes/Core/Installer.php:4075
 msgid "<p>Hi {{user_name}},</p><p><strong>{{actor_name}}</strong> accepted your connection request on {{site_name}}. <a href=\"{{action_url}}\">View their profile.</a></p><p><a href=\"{{unsubscribe_url}}\">Unsubscribe</a></p>"
 msgstr ""
 
-#: includes/Core/Installer.php:4080
+#: includes/Core/Installer.php:4079
 msgid "{{actor_name}} mentioned you on {{site_name}}"
 msgstr ""
 
-#: includes/Core/Installer.php:4081
+#: includes/Core/Installer.php:4080
 msgid "Someone mentioned you in a post"
 msgstr ""
 
-#: includes/Core/Installer.php:4082
+#: includes/Core/Installer.php:4081
 msgid "<p>Hi {{user_name}},</p><p><strong>{{actor_name}}</strong> mentioned you on {{site_name}}. <a href=\"{{action_url}}\">See the post.</a></p><p><a href=\"{{unsubscribe_url}}\">Unsubscribe</a></p>"
 msgstr ""
 
-#: includes/Core/Installer.php:4086
+#: includes/Core/Installer.php:4085
 msgid "Someone reacted to your post on {{site_name}}"
 msgstr ""
 
-#: includes/Core/Installer.php:4087
+#: includes/Core/Installer.php:4086
 msgid "New reaction on your post"
 msgstr ""
 
-#: includes/Core/Installer.php:4088
+#: includes/Core/Installer.php:4087
 msgid "<p>Hi {{user_name}},</p><p>Your post received a reaction on {{site_name}}. <a href=\"{{action_url}}\">See the reactions.</a></p><p><a href=\"{{unsubscribe_url}}\">Unsubscribe</a></p>"
 msgstr ""
 
-#: includes/Core/Installer.php:4092
+#: includes/Core/Installer.php:4091
 msgid "{{actor_name}} commented on your post on {{site_name}}"
 msgstr ""
 
-#: includes/Core/Installer.php:4093
+#: includes/Core/Installer.php:4092
 msgid "Someone commented on your post"
 msgstr ""
 
-#: includes/Core/Installer.php:4094
+#: includes/Core/Installer.php:4093
 msgid "<p>Hi {{user_name}},</p><p><strong>{{actor_name}}</strong> commented on your post on {{site_name}}. <a href=\"{{action_url}}\">View the comment.</a></p><p><a href=\"{{unsubscribe_url}}\">Unsubscribe</a></p>"
 msgstr ""
 
-#: includes/Core/Installer.php:4098
+#: includes/Core/Installer.php:4097
 msgid "{{actor_name}} shared your post on {{site_name}}"
 msgstr ""
 
-#: includes/Core/Installer.php:4099
+#: includes/Core/Installer.php:4098
 msgid "Someone shared your post"
 msgstr ""
 
-#: includes/Core/Installer.php:4100
+#: includes/Core/Installer.php:4099
 msgid "<p>Hi {{user_name}},</p><p><strong>{{actor_name}}</strong> shared your post on {{site_name}}. <a href=\"{{action_url}}\">View the share.</a></p><p><a href=\"{{unsubscribe_url}}\">Unsubscribe</a></p>"
 msgstr ""
 
-#: includes/Core/Installer.php:4104
+#: includes/Core/Installer.php:4103
 msgid "{{actor_name}} invited you to join {{space_name}}"
 msgstr ""
 
-#: includes/Core/Installer.php:4105
+#: includes/Core/Installer.php:4104
 msgid "Join this community space"
 msgstr ""
 
-#: includes/Core/Installer.php:4106
+#: includes/Core/Installer.php:4105
 msgid "<p>Hi {{user_name}},</p><p><strong>{{actor_name}}</strong> invited you to join <strong>{{space_name}}</strong> on {{site_name}}. <a href=\"{{action_url}}\">View the invitation.</a></p><p><a href=\"{{unsubscribe_url}}\">Unsubscribe</a></p>"
 msgstr ""
 
-#: includes/Core/Installer.php:4110
+#: includes/Core/Installer.php:4109
 msgid "{{actor_name}} asked to join {{space_name}}"
 msgstr ""
 
-#: includes/Core/Installer.php:4111
+#: includes/Core/Installer.php:4110
 msgid "A member wants to join your space"
 msgstr ""
 
-#: includes/Core/Installer.php:4112
+#: includes/Core/Installer.php:4111
 msgid "<p>Hi {{user_name}},</p><p><strong>{{actor_name}}</strong> asked to join <strong>{{space_name}}</strong> on {{site_name}}. <a href=\"{{action_url}}\">Review the request.</a></p><p><a href=\"{{unsubscribe_url}}\">Unsubscribe</a></p>"
 msgstr ""
 
-#: includes/Core/Installer.php:4116
+#: includes/Core/Installer.php:4115
 msgid "Your request to join {{space_name}} was approved"
 msgstr ""
 
-#: includes/Core/Installer.php:4117
+#: includes/Core/Installer.php:4116
 msgid "Welcome to {{space_name}}"
 msgstr ""
 
-#: includes/Core/Installer.php:4118
+#: includes/Core/Installer.php:4117
 msgid "<p>Hi {{user_name}},</p><p>Your request to join <strong>{{space_name}}</strong> on {{site_name}} has been approved. <a href=\"{{action_url}}\">Visit the space.</a></p><p><a href=\"{{unsubscribe_url}}\">Unsubscribe</a></p>"
 msgstr ""
 
-#: includes/Core/Installer.php:4122
+#: includes/Core/Installer.php:4121
 msgid "A moderation action was taken on your {{site_name}} account"
 msgstr ""
 
-#: includes/Core/Installer.php:4123
+#: includes/Core/Installer.php:4122
 msgid "Important account notice"
 msgstr ""
 
-#: includes/Core/Installer.php:4124
+#: includes/Core/Installer.php:4123
 msgid "<p>Hi {{user_name}},</p><p>A moderation strike has been issued on your account at {{site_name}}. Please review the community guidelines to avoid further action.</p>"
 msgstr ""
 
-#: includes/Core/Installer.php:4128
+#: includes/Core/Installer.php:4127
 msgid "Your {{site_name}} account has received multiple strikes"
 msgstr ""
 
-#: includes/Core/Installer.php:4129
+#: includes/Core/Installer.php:4128
 msgid "You have received multiple moderation strikes"
 msgstr ""
 
-#: includes/Core/Installer.php:4130
+#: includes/Core/Installer.php:4129
 msgid "<p>Hi {{user_name}},</p><p>Your account on {{site_name}} has received multiple moderation strikes. Please review our community guidelines to avoid further action.</p><p>If you believe this is in error, you can contact our moderation team.</p><p><a href=\"{{unsubscribe_url}}\">Unsubscribe</a></p>"
 msgstr ""
 
-#: includes/Core/Installer.php:4134
+#: includes/Core/Installer.php:4133
 msgid "Your {{site_name}} account has been suspended"
 msgstr ""
 
-#: includes/Core/Installer.php:4135
+#: includes/Core/Installer.php:4134
 msgid "Your account has been suspended"
 msgstr ""
 
-#: includes/Core/Installer.php:4136
+#: includes/Core/Installer.php:4135
 msgid "<p>Hi {{user_name}},</p><p>Your account on {{site_name}} has been suspended. While it is suspended you cannot post or interact with the community.</p><p><strong>Reason:</strong> {{reason}}<br><strong>Suspended until:</strong> {{expires_at}}</p><p>If you think this was a mistake, you can appeal from your account page.</p><p><a href=\"{{action_url}}\">See your account status</a></p><p><a href=\"{{unsubscribe_url}}\">Unsubscribe</a></p>"
 msgstr ""
 
-#: includes/Core/Installer.php:4140
+#: includes/Core/Installer.php:4139
 msgid "Your {{site_name}} appeal has been reviewed"
 msgstr ""
 
-#: includes/Core/Installer.php:4141
+#: includes/Core/Installer.php:4140
 msgid "Your moderation appeal has been resolved"
 msgstr ""
 
-#: includes/Core/Installer.php:4142
+#: includes/Core/Installer.php:4141
 msgid "<p>Hi {{user_name}},</p><p>Your appeal on {{site_name}} has been reviewed and <strong>{{decision}}</strong>.</p><p>If you have questions about this decision, please contact our moderation team.</p><p><a href=\"{{unsubscribe_url}}\">Unsubscribe</a></p>"
 msgstr ""
 
-#: includes/Core/Installer.php:4146
+#: includes/Core/Installer.php:4145
 msgid "New content report awaiting review on {{site_name}}"
 msgstr ""
 
-#: includes/Core/Installer.php:4147
+#: includes/Core/Installer.php:4146
 msgid "A member reported content for moderation"
 msgstr ""
 
-#: includes/Core/Installer.php:4148
+#: includes/Core/Installer.php:4147
 msgid "<p>Hi {{user_name}},</p><p>A new report was filed on {{site_name}} and is waiting in the moderation queue.</p><p><a href=\"{{action_url}}\">Review the moderation queue &rarr;</a></p><p><a href=\"{{unsubscribe_url}}\">Unsubscribe</a></p>"
 msgstr ""
 
-#: includes/Core/Installer.php:4152
+#: includes/Core/Installer.php:4151
 msgid "Your daily digest from {{site_name}}"
 msgstr ""
 
-#: includes/Core/Installer.php:4153
+#: includes/Core/Installer.php:4152
 msgid "Here's what happened on {{site_name}} today"
 msgstr ""
 
-#: includes/Core/Installer.php:4154
+#: includes/Core/Installer.php:4153
 msgid "<p>Hi {{user_name}},</p><p>Here's a summary of your notifications from today on <a href=\"{{action_url}}\">{{site_name}}</a>:</p>{{notification_list}}<p><a href=\"{{unsubscribe_url}}\">Unsubscribe from digest emails</a></p>"
 msgstr ""
 
-#: includes/Core/Installer.php:4158
+#: includes/Core/Installer.php:4157
 msgid "Your weekly digest from {{site_name}}"
 msgstr ""
 
-#: includes/Core/Installer.php:4159
+#: includes/Core/Installer.php:4158
 msgid "Here's your weekly round-up from {{site_name}}"
 msgstr ""
 
-#: includes/Core/Installer.php:4160
+#: includes/Core/Installer.php:4159
 msgid "<p>Hi {{user_name}},</p><p>Here's a summary of your notifications from this week on <a href=\"{{action_url}}\">{{site_name}}</a>:</p>{{notification_list}}<p><a href=\"{{unsubscribe_url}}\">Unsubscribe from digest emails</a></p>"
 msgstr ""
 
-#: includes/Core/Installer.php:4164
+#: includes/Core/Installer.php:4163
 msgid "You've been invited to join {{site_name}}"
 msgstr ""
 
-#: includes/Core/Installer.php:4165
+#: includes/Core/Installer.php:4164
 msgid "Accept your invitation and create your account"
 msgstr ""
 
-#: includes/Core/Installer.php:4166
+#: includes/Core/Installer.php:4165
 msgid "<p>Hi {{first_name}},</p><p>You've been invited to join <strong>{{site_name}}</strong>!</p><p><a href=\"{{invite_url}}\">Accept invitation &rarr;</a></p><p>This invitation expires in 7 days.</p>"
 msgstr ""
 
-#: includes/Core/Installer.php:4170
+#: includes/Core/Installer.php:4169
 msgid "Finish setting up your {{site_name}} profile"
 msgstr ""
 
-#: includes/Core/Installer.php:4171
+#: includes/Core/Installer.php:4170
 msgid "Complete your onboarding to get the most out of the community"
 msgstr ""
 
-#: includes/Core/Installer.php:4172
+#: includes/Core/Installer.php:4171
 msgid "<p>Hi {{recipient_name}},</p><p>You're almost there! Complete your profile setup on <strong>{{site_name}}</strong> to connect with the community.</p><p><a href=\"{{onboarding_url}}\">Complete your profile &rarr;</a></p>"
 msgstr ""
 
-#: includes/Core/Installer.php:4176
+#: includes/Core/Installer.php:4175
 msgid "{{actor_name}} sent you a message on {{site_name}}"
 msgstr ""
 
-#: includes/Core/Installer.php:4177
+#: includes/Core/Installer.php:4176
 msgid "You have a new direct message"
 msgstr ""
 
-#: includes/Core/Installer.php:4178
+#: includes/Core/Installer.php:4177
 msgid "<p>Hi {{user_name}},</p><p><strong>{{actor_name}}</strong> sent you a direct message on {{site_name}}. <a href=\"{{action_url}}\">Read it.</a></p><p><a href=\"{{unsubscribe_url}}\">Unsubscribe</a></p>"
 msgstr ""
 
-#: includes/Core/Installer.php:4182
+#: includes/Core/Installer.php:4181
 msgid "{{actor_name}} commented on your media on {{site_name}}"
 msgstr ""
 
-#: includes/Core/Installer.php:4183
+#: includes/Core/Installer.php:4182
 msgid "Someone commented on your media"
 msgstr ""
 
-#: includes/Core/Installer.php:4184
+#: includes/Core/Installer.php:4183
 msgid "<p>Hi {{user_name}},</p><p><strong>{{actor_name}}</strong> commented on your media on {{site_name}}. <a href=\"{{action_url}}\">View the comment.</a></p><p><a href=\"{{unsubscribe_url}}\">Unsubscribe</a></p>"
 msgstr ""
 
-#: includes/Core/Installer.php:4188
+#: includes/Core/Installer.php:4187
 msgid "{{actor_name}} favorited your media on {{site_name}}"
 msgstr ""
 
-#: includes/Core/Installer.php:4189
+#: includes/Core/Installer.php:4188
 msgid "Your media received a new favorite"
 msgstr ""
 
-#: includes/Core/Installer.php:4190
+#: includes/Core/Installer.php:4189
 msgid "<p>Hi {{user_name}},</p><p><strong>{{actor_name}}</strong> favorited your media on {{site_name}}. <a href=\"{{action_url}}\">View it.</a></p><p><a href=\"{{unsubscribe_url}}\">Unsubscribe</a></p>"
 msgstr ""
 
-#: includes/Core/Installer.php:4555
+#: includes/Core/Installer.php:4554
 msgid "Open Discussion"
 msgstr ""
 
-#: includes/Core/Installer.php:4557
+#: includes/Core/Installer.php:4556
 msgid "A community space for open conversation."
 msgstr ""
 
+#. translators: %d: appeal id
+#: includes/Core/ObjectLabels.php:98
+#, php-format
+msgid "Appeal #%d"
+msgstr ""
+
 #. translators: %d: id of a post that no longer exists.
-#: includes/Core/ObjectLabels.php:222
+#: includes/Core/ObjectLabels.php:225
 #, php-format
 msgid "Deleted post (#%d)"
 msgstr ""
 
 #. translators: %d: id of a comment that no longer exists.
-#: includes/Core/ObjectLabels.php:225
+#: includes/Core/ObjectLabels.php:228
 #, php-format
 msgid "Deleted comment (#%d)"
 msgstr ""
 
 #. translators: %d: id of a space that no longer exists.
-#: includes/Core/ObjectLabels.php:228
+#: includes/Core/ObjectLabels.php:231
 #, php-format
 msgid "Deleted space (#%d)"
 msgstr ""
 
 #. translators: 1: object type, 2: id of an object that no longer exists.
-#: includes/Core/ObjectLabels.php:232
+#: includes/Core/ObjectLabels.php:235
 #, php-format
 msgid "Deleted %1$s (#%2$d)"
 msgstr ""
 
-#: includes/Core/ObjectLabels.php:352
+#: includes/Core/ObjectLabels.php:355
 msgid "Private message (content hidden)"
 msgstr ""
 
-#: includes/Core/ObjectLabels.php:431
+#: includes/Core/ObjectLabels.php:434
 msgid "View reported member"
 msgstr ""
 
-#: includes/Core/ObjectLabels.php:433
+#: includes/Core/ObjectLabels.php:436
 msgid "View reported post"
 msgstr ""
 
-#: includes/Core/ObjectLabels.php:435
+#: includes/Core/ObjectLabels.php:438
 msgid "View reported comment"
 msgstr ""
 
-#: includes/Core/ObjectLabels.php:437
+#: includes/Core/ObjectLabels.php:440
 msgid "View reported space"
 msgstr ""
 
-#: includes/Core/ObjectLabels.php:439
+#: includes/Core/ObjectLabels.php:442
 msgid "View reported item"
 msgstr ""
 
@@ -16224,43 +16224,43 @@ msgstr ""
 msgid "See community results for &#8220;%s&#8221;"
 msgstr ""
 
-#: includes/Core/PageRouter.php:1340
+#: includes/Core/PageRouter.php:1351
 #: templates/auth/login.php:261
 msgid "Create an account"
 msgstr ""
 
-#: includes/Core/PageRouter.php:1342
+#: includes/Core/PageRouter.php:1353
 msgid "Verify your email"
 msgstr ""
 
-#: includes/Core/PageRouter.php:1344
+#: includes/Core/PageRouter.php:1355
 msgid "Connect the app"
 msgstr ""
 
-#: includes/Core/PageRouter.php:1360
+#: includes/Core/PageRouter.php:1371
 #: templates/moderation/account-status.php:84
 #: templates/parts/settings-account-fields.php:379
 msgid "Account status"
 msgstr ""
 
-#: includes/Core/PageRouter.php:1366
+#: includes/Core/PageRouter.php:1377
 #: templates/parts/search-result-section-hashtags.php:126
 msgid "Hashtag"
 msgstr ""
 
 #. translators: 1: section name (Settings/Members/About/Moderation), 2: space name.
-#: includes/Core/PageRouter.php:1416
+#: includes/Core/PageRouter.php:1427
 #, php-format
 msgid "%1$s · %2$s"
 msgstr ""
 
 #. translators: %s: space name.
-#: includes/Core/PageRouter.php:1423
+#: includes/Core/PageRouter.php:1434
 #, php-format
 msgid "%s · Spaces"
 msgstr ""
 
-#: includes/Core/PageRouter.php:1455
+#: includes/Core/PageRouter.php:1466
 #: templates/parts/notifications-hero.php:118
 #: templates/parts/notifications-hero.php:120
 #: templates/parts/notifications-sidecard-prefs.php:66
@@ -16269,164 +16269,164 @@ msgid "Notification preferences"
 msgstr ""
 
 #. translators: %s: unread notification count (formatted, e.g. "3" or "99+").
-#: includes/Core/PageRouter.php:1475
+#: includes/Core/PageRouter.php:1486
 #, php-format
 msgid "Notifications (%s)"
 msgstr ""
 
 #. translators: %s: search query string.
-#: includes/Core/PageRouter.php:1493
+#: includes/Core/PageRouter.php:1504
 #, php-format
 msgid "Search: %s"
 msgstr ""
 
 #. translators: %s: member display name.
-#: includes/Core/PageRouter.php:1508
+#: includes/Core/PageRouter.php:1519
 #: templates/profile/edit.php:352
 #, php-format
 msgid "Edit Profile · %s"
 msgstr ""
 
 #. translators: %s: member display name.
-#: includes/Core/PageRouter.php:1509
+#: includes/Core/PageRouter.php:1520
 #: includes/Nav/ShellNavService.php:128
 #: includes/Nav/UserLinks.php:77
 msgid "Edit Profile"
 msgstr ""
 
 #. translators: %s: member display name.
-#: includes/Core/PageRouter.php:1512
+#: includes/Core/PageRouter.php:1523
 #, php-format
 msgid "%s · Profile"
 msgstr ""
 
-#: includes/Core/PageRouter.php:2053
+#: includes/Core/PageRouter.php:2064
 msgid "Show more"
 msgstr ""
 
-#: includes/Core/PageRouter.php:2054
+#: includes/Core/PageRouter.php:2065
 msgid "Show less"
 msgstr ""
 
-#: includes/Core/PageRouter.php:2063
+#: includes/Core/PageRouter.php:2074
 msgid "Blocking this person will:"
 msgstr ""
 
-#: includes/Core/PageRouter.php:2064
+#: includes/Core/PageRouter.php:2075
 msgid "Hide their posts, comments, reactions and profile from you, and yours from them."
 msgstr ""
 
-#: includes/Core/PageRouter.php:2065
+#: includes/Core/PageRouter.php:2076
 msgid "Stop them following, messaging, inviting or notifying you."
 msgstr ""
 
-#: includes/Core/PageRouter.php:2066
+#: includes/Core/PageRouter.php:2077
 msgid "Remove any connection or follow between you."
 msgstr ""
 
-#: includes/Core/PageRouter.php:2067
+#: includes/Core/PageRouter.php:2078
 msgid "You can unblock from your settings at any time."
 msgstr ""
 
 #. translators: %s: the member's display name
-#: includes/Core/PageRouter.php:2070
+#: includes/Core/PageRouter.php:2081
 #, php-format
 msgid "Remove your connection with %s?"
 msgstr ""
 
-#: includes/Core/PageRouter.php:2071
+#: includes/Core/PageRouter.php:2082
 msgid "Remove this connection?"
 msgstr ""
 
-#: includes/Core/PageRouter.php:2072
+#: includes/Core/PageRouter.php:2083
 msgid "To connect again you will need to send a new request and wait for them to accept."
 msgstr ""
 
-#: includes/Core/PageRouter.php:2073
+#: includes/Core/PageRouter.php:2084
 msgid "Remove connection"
 msgstr ""
 
-#: includes/Core/PageRouter.php:2087
+#: includes/Core/PageRouter.php:2098
 msgid "That is not possible any more. Reload the page to see the latest."
 msgstr ""
 
 #. translators: %d: page number of a document preview.
-#: includes/Core/PageRouter.php:2089
+#: includes/Core/PageRouter.php:2100
 #, php-format
 msgid "Page %d"
 msgstr ""
 
-#: includes/Core/PageRouter.php:2096
+#: includes/Core/PageRouter.php:2107
 msgid "Reports are reviewed by moderators. The person you report is not notified."
 msgstr ""
 
-#: includes/Core/PageRouter.php:2097
+#: includes/Core/PageRouter.php:2108
 msgid "Submit report"
 msgstr ""
 
-#: includes/Core/PageRouter.php:2099
+#: includes/Core/PageRouter.php:2110
 msgid "Additional details (optional)"
 msgstr ""
 
-#: includes/Core/PageRouter.php:2100
+#: includes/Core/PageRouter.php:2111
 msgid "Tell us more about what you saw…"
 msgstr ""
 
-#: includes/Core/PageRouter.php:2108
+#: includes/Core/PageRouter.php:2119
 #: includes/Moderation/ModerationService.php:126
 #: includes/Moderation/ModerationService.php:209
 #: assets/js/media/lightbox.js:780
 msgid "Spam"
 msgstr ""
 
-#: includes/Core/PageRouter.php:2109
+#: includes/Core/PageRouter.php:2120
 #: includes/Moderation/ModerationService.php:127
 #: assets/js/media/lightbox.js:781
 msgid "Harassment or hate speech"
 msgstr ""
 
-#: includes/Core/PageRouter.php:2110
+#: includes/Core/PageRouter.php:2121
 #: includes/Moderation/ModerationService.php:128
 #: includes/Moderation/ModerationService.php:211
 #: assets/js/media/lightbox.js:785
 msgid "Misinformation"
 msgstr ""
 
-#: includes/Core/PageRouter.php:2111
+#: includes/Core/PageRouter.php:2122
 #: includes/Moderation/ModerationService.php:129
 msgid "Inappropriate content"
 msgstr ""
 
-#: includes/Core/PageRouter.php:2112
+#: includes/Core/PageRouter.php:2123
 #: includes/Moderation/ModerationService.php:131
 #: includes/Moderation/ModerationService.php:214
 #: includes/Moderation/ModerationService.php:2443
 msgid "Impersonation"
 msgstr ""
 
-#: includes/Core/PageRouter.php:2113
+#: includes/Core/PageRouter.php:2124
 #: includes/Moderation/ModerationService.php:132
 #: assets/js/media/lightbox.js:786
 msgid "Something else"
 msgstr ""
 
-#: includes/Core/PageRouter.php:2115
+#: includes/Core/PageRouter.php:2126
 msgid "Add a note"
 msgstr ""
 
-#: includes/Core/PageRouter.php:2117
+#: includes/Core/PageRouter.php:2128
 msgid "Send request"
 msgstr ""
 
-#: includes/Core/PageRouter.php:2118
+#: includes/Core/PageRouter.php:2129
 msgid "For example: We met at the design meetup: I’d love to stay connected."
 msgstr ""
 
-#: includes/Core/PageRouter.php:2120
+#: includes/Core/PageRouter.php:2131
 msgid "Could not update. Try again."
 msgstr ""
 
-#: includes/Core/PageRouter.php:4064
+#: includes/Core/PageRouter.php:4075
 #: includes/Privacy/PrivacyTools.php:1277
 #: templates/parts/settings-privacy-fields.php:164
 #: templates/parts/space-settings-panel-privacy.php:63
@@ -16886,8 +16886,8 @@ msgstr ""
 #: includes/Feed/PostService.php:4773
 #: includes/Feed/PostService.php:5728
 #: includes/Feed/ShareService.php:75
-#: includes/Moderation/ModerationController.php:1461
-#: includes/Moderation/ModerationController.php:2095
+#: includes/Moderation/ModerationController.php:1451
+#: includes/Moderation/ModerationController.php:2067
 #: includes/REST/BaseRestController.php:453
 msgid "Post not found."
 msgstr ""
@@ -17563,7 +17563,7 @@ msgid "You can only manage your own albums."
 msgstr ""
 
 #: includes/Media/MediaRenderer.php:365
-#: templates/parts/dm-message.php:170
+#: templates/parts/dm-message.php:186
 msgid "View image"
 msgstr ""
 
@@ -17656,7 +17656,7 @@ msgstr ""
 msgid "%1$s +%2$d"
 msgstr ""
 
-#: includes/Messages/MessagesData.php:627
+#: includes/Messages/MessagesData.php:642
 msgid "Conversation"
 msgstr ""
 
@@ -17673,7 +17673,7 @@ msgid "Your account is suspended and cannot interact with content."
 msgstr ""
 
 #: includes/Moderation/ModerationController.php:288
-#: includes/Moderation/ModerationService.php:4046
+#: includes/Moderation/ModerationService.php:4059
 msgid "You do not have permission to action reports."
 msgstr ""
 
@@ -17713,34 +17713,34 @@ msgstr ""
 msgid "You cannot moderate this report."
 msgstr ""
 
-#: includes/Moderation/ModerationController.php:1453
+#: includes/Moderation/ModerationController.php:1443
 msgid "content_warning_type must be one of: nsfw, spoilers, violence, language."
 msgstr ""
 
-#: includes/Moderation/ModerationController.php:1467
+#: includes/Moderation/ModerationController.php:1457
 msgid "Failed to update content warning."
 msgstr ""
 
-#: includes/Moderation/ModerationController.php:1609
+#: includes/Moderation/ModerationController.php:1599
 msgid "You do not have permission to view the moderation queue."
 msgstr ""
 
-#: includes/Moderation/ModerationController.php:1637
+#: includes/Moderation/ModerationController.php:1627
 msgid "You must be a space owner or moderator."
 msgstr ""
 
-#: includes/Moderation/ModerationController.php:1682
+#: includes/Moderation/ModerationController.php:1672
 msgid "You cannot warn this member."
 msgstr ""
 
-#: includes/Moderation/ModerationController.php:1714
-#: includes/Moderation/ModerationController.php:1748
-#: includes/Moderation/ModerationService.php:4509
-#: includes/Moderation/ModerationService.php:4861
+#: includes/Moderation/ModerationController.php:1704
+#: includes/Moderation/ModerationController.php:1738
+#: includes/Moderation/ModerationService.php:4522
+#: includes/Moderation/ModerationService.php:4874
 msgid "Invalid user ID."
 msgstr ""
 
-#: includes/Moderation/ModerationController.php:2121
+#: includes/Moderation/ModerationController.php:2093
 msgid "No active ban was found to lift for this member."
 msgstr ""
 
@@ -17889,7 +17889,7 @@ msgid "Unhandled automated moderation action \"%s\": it was configured, and noth
 msgstr ""
 
 #: includes/Moderation/ModerationService.php:1221
-#: includes/Moderation/ModerationService.php:4076
+#: includes/Moderation/ModerationService.php:4089
 msgid "Report not found."
 msgstr ""
 
@@ -17973,7 +17973,7 @@ msgid "%1$s: %2$s"
 msgstr ""
 
 #: includes/Moderation/ModerationService.php:2536
-#: includes/Moderation/ModerationService.php:4514
+#: includes/Moderation/ModerationService.php:4527
 msgid "The site owner's account cannot be suspended."
 msgstr ""
 
@@ -17982,7 +17982,7 @@ msgid "You cannot suspend your own account."
 msgstr ""
 
 #: includes/Moderation/ModerationService.php:2644
-#: includes/Moderation/ModerationService.php:4523
+#: includes/Moderation/ModerationService.php:4536
 msgid "Choose a reason for the suspension. The member will see it."
 msgstr ""
 
@@ -18009,7 +18009,7 @@ msgid "No matching suspension found."
 msgstr ""
 
 #: includes/Moderation/ModerationService.php:3815
-#: includes/Moderation/ModerationService.php:4898
+#: includes/Moderation/ModerationService.php:4911
 msgid "You have already appealed this. A moderator will review it."
 msgstr ""
 
@@ -18029,27 +18029,27 @@ msgstr ""
 msgid "That appeal has already been resolved."
 msgstr ""
 
-#: includes/Moderation/ModerationService.php:4130
+#: includes/Moderation/ModerationService.php:4143
 msgid "Database error updating report status."
 msgstr ""
 
-#: includes/Moderation/ModerationService.php:4142
+#: includes/Moderation/ModerationService.php:4155
 msgid "This report was already escalated or actioned by another moderator."
 msgstr ""
 
-#: includes/Moderation/ModerationService.php:4143
+#: includes/Moderation/ModerationService.php:4156
 msgid "This report was already actioned by another moderator."
 msgstr ""
 
-#: includes/Moderation/ModerationService.php:4599
+#: includes/Moderation/ModerationService.php:4612
 msgid "Could not save the suspension. Please try again."
 msgstr ""
 
-#: includes/Moderation/ModerationService.php:4871
+#: includes/Moderation/ModerationService.php:4884
 msgid "You do not have an active suspension to appeal."
 msgstr ""
 
-#: includes/Moderation/ModerationService.php:4918
+#: includes/Moderation/ModerationService.php:4931
 msgid "Could not send your appeal. Please try again."
 msgstr ""
 
@@ -18880,7 +18880,7 @@ msgstr ""
 #: includes/Notifications/NotificationMessageService.php:1221
 #: includes/Profile/GamificationKudos.php:318
 #: templates/blocks/community-activity.php:87
-#: templates/parts/dm-thread-messages.php:193
+#: templates/parts/dm-thread-messages.php:199
 msgid "Someone"
 msgstr ""
 
@@ -19939,8 +19939,8 @@ msgid "%s Notifications"
 msgstr ""
 
 #: includes/Privacy/PrivacyTools.php:1219
-#: templates/parts/dm-message.php:211
-#: templates/parts/dm-message.php:213
+#: templates/parts/dm-message.php:227
+#: templates/parts/dm-message.php:229
 msgid "Read"
 msgstr ""
 
@@ -23281,74 +23281,75 @@ msgstr ""
 msgid "You left the group."
 msgstr ""
 
-#: templates/messages/native.php:309
-#: templates/messages/native.php:389
+#: templates/messages/native.php:310
+#: templates/messages/native.php:390
 msgid "Conversation messages"
 msgstr ""
 
 #. translators: %s: member display name.
-#: templates/messages/native.php:325
+#: templates/messages/native.php:326
 #, php-format
 msgid "You blocked %s. Unblock them to message each other again."
 msgstr ""
 
-#: templates/messages/native.php:328
+#: templates/messages/native.php:329
 msgid "You can’t reply to this conversation."
 msgstr ""
 
-#: templates/messages/native.php:403
+#: templates/messages/native.php:404
 msgid "This member"
 msgstr ""
 
 #. translators: %s: member display name.
-#: templates/messages/native.php:413
+#: templates/messages/native.php:414
 #, php-format
 msgid "You can no longer message %s."
 msgstr ""
 
 #. translators: %s: member display name.
-#: templates/messages/native.php:420
+#: templates/messages/native.php:421
 #, php-format
 msgid "%s only accepts messages from people they follow back."
 msgstr ""
 
-#: templates/messages/native.php:425
+#: templates/messages/native.php:426
 msgid "Your account is too new to message this member yet. Please try again later."
 msgstr ""
 
-#: templates/messages/native.php:428
+#: templates/messages/native.php:429
 msgid "You are starting conversations too quickly. Please wait a moment and try again."
 msgstr ""
 
 #. translators: %s: member display name.
-#: templates/messages/native.php:433
+#: templates/messages/native.php:434
 #, php-format
 msgid "%s isn’t accepting messages from you right now."
 msgstr ""
 
 #. translators: %s: member display name.
-#: templates/messages/native.php:445
+#: templates/messages/native.php:446
+#: templates/parts/blocked-member.php:28
 #, php-format
 msgid "You blocked %s"
 msgstr ""
 
-#: templates/messages/native.php:448
+#: templates/messages/native.php:449
 msgid "Unblock them to message each other again."
 msgstr ""
 
-#: templates/messages/native.php:453
+#: templates/messages/native.php:454
 msgid "You can’t message this member"
 msgstr ""
 
-#: templates/messages/native.php:457
+#: templates/messages/native.php:458
 msgid "Back to messages"
 msgstr ""
 
-#: templates/messages/native.php:464
+#: templates/messages/native.php:465
 msgid "Your messages"
 msgstr ""
 
-#: templates/messages/native.php:465
+#: templates/messages/native.php:466
 msgid "Select a conversation or start a new one."
 msgstr ""
 
@@ -23469,12 +23470,12 @@ msgid "Unread"
 msgstr ""
 
 #: templates/notifications/index.php:400
-#: templates/parts/dm-thread-messages.php:129
+#: templates/parts/dm-thread-messages.php:131
 msgid "Today"
 msgstr ""
 
 #: templates/notifications/index.php:401
-#: templates/parts/dm-thread-messages.php:131
+#: templates/parts/dm-thread-messages.php:133
 msgid "Yesterday"
 msgstr ""
 
@@ -24818,6 +24819,18 @@ msgstr ""
 msgid "Co-written with %s"
 msgstr ""
 
+#: templates/parts/blocked-member.php:29
+msgid "You blocked this member"
+msgstr ""
+
+#: templates/parts/blocked-member.php:30
+msgid "You don't see each other's profile, posts or messages. Unblock them to see their profile again."
+msgstr ""
+
+#: templates/parts/blocked-member.php:32
+msgid "Manage blocked members"
+msgstr ""
+
 #: templates/parts/comment.php:61
 msgid "User"
 msgstr ""
@@ -25084,20 +25097,20 @@ msgstr ""
 msgid "No matching messages."
 msgstr ""
 
-#: templates/parts/dm-thread-messages.php:89
+#: templates/parts/dm-thread-messages.php:91
 msgid "Load older messages"
 msgstr ""
 
-#: templates/parts/dm-thread-messages.php:112
+#: templates/parts/dm-thread-messages.php:114
 msgid "No messages yet"
 msgstr ""
 
-#: templates/parts/dm-thread-messages.php:113
+#: templates/parts/dm-thread-messages.php:115
 msgid "Say hello to start the conversation."
 msgstr ""
 
 #. translators: %s: other user's first name
-#: templates/parts/dm-thread-messages.php:192
+#: templates/parts/dm-thread-messages.php:198
 #, php-format
 msgid "%s is typing…"
 msgstr ""
@@ -27751,7 +27764,7 @@ msgstr ""
 msgid "Log in to see if you can view it."
 msgstr ""
 
-#: templates/profile/view.php:487
+#: templates/profile/view.php:486
 msgid "Profile sections"
 msgstr ""
 
@@ -28409,11 +28422,11 @@ msgstr[1] ""
 msgid "Select Image"
 msgstr ""
 
-#: assets/js/admin/bn-admin-dialogs.js:532
+#: assets/js/admin/bn-admin-dialogs.js:557
 msgid "Dismiss this notice"
 msgstr ""
 
-#: assets/js/admin/bn-admin-dialogs.js:581
+#: assets/js/admin/bn-admin-dialogs.js:606
 msgid "This tab already uses the default settings."
 msgstr ""
 
