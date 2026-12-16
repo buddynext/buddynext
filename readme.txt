@@ -103,6 +103,7 @@ Meeting settings for each space, with the choice of meeting style and who schedu
 * Fix      - The notifications page's This week figures count only the notifications your list shows, so a notification hidden from you no longer counts there.
 * Fix      - A member you muted shows "You muted ..." with an Unmute button on their Posts tab, instead of saying they have not posted anything.
 * Fix      - A member who turns off Show me in the member directory is also left out of community search, its suggestions and the online members widget, by the same rule as the directory.
+* Fix      - In a space where only the owner may post, the posting notice says only the owner can post, instead of naming moderators too.
 * Dev      - The Search engine indexing setting is removed and an existing choice there no longer applies: indexing is left to WordPress (Settings > Reading) and your SEO plugin. BuddyNext adds noindex only to community search results and to a member's profile when the member opted out.
 * Dev      - The release build runs the unit tests, flow audit, cert and journeys once.
 * Dev      - New filters buddynext_welcome_covered_by_sources and buddynext_linked_join_welcome_email let a partner whose order joins a member to a linked community send its one email in place of BuddyNext's welcome.

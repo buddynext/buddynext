@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-16T04:30:30+00:00\n"
+"POT-Creation-Date: 2026-12-16T04:47:37+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: buddynext\n"
@@ -2051,7 +2051,7 @@ msgstr ""
 #: templates/partials/space-files-trash.php:157
 #: templates/parts/profile/articles-panel.php:147
 #: templates/parts/profile/people-panel.php:261
-#: templates/parts/space-feed-panel.php:436
+#: templates/parts/space-feed-panel.php:448
 #: templates/parts/space-members-body.php:516
 #: templates/search/results.php:640
 msgid "Next"
@@ -4126,8 +4126,8 @@ msgstr ""
 
 #: includes/Admin/Members.php:1975
 #: includes/Admin/ModerationQueue.php:353
-#: includes/Profile/MemberDirectoryService.php:1144
-#: includes/Profile/MemberDirectoryService.php:1164
+#: includes/Profile/MemberDirectoryService.php:1175
+#: includes/Profile/MemberDirectoryService.php:1195
 #: templates/community-admin.php:998
 msgid "Newest first"
 msgstr ""
@@ -4138,7 +4138,7 @@ msgstr ""
 
 #: includes/Admin/Members.php:1977
 #: includes/Admin/Spaces.php:524
-#: includes/Profile/MemberDirectoryService.php:1146
+#: includes/Profile/MemberDirectoryService.php:1177
 msgid "Recently active"
 msgstr ""
 
@@ -4481,7 +4481,7 @@ msgstr ""
 #: templates/partials/space-files-trash.php:154
 #: templates/parts/profile/articles-panel.php:130
 #: templates/parts/profile/people-panel.php:254
-#: templates/parts/space-feed-panel.php:420
+#: templates/parts/space-feed-panel.php:432
 #: templates/parts/space-members-body.php:507
 #: templates/search/results.php:627
 msgid "Previous"
@@ -11505,7 +11505,7 @@ msgstr ""
 #: templates/partials/media-lightbox.php:207
 #: templates/partials/mobile-nav.php:143
 #: templates/parts/guest-cta.php:40
-#: templates/parts/space-feed-panel.php:310
+#: templates/parts/space-feed-panel.php:322
 #: templates/profile/view.php:69
 msgid "Log in"
 msgstr ""
@@ -13347,7 +13347,7 @@ msgstr ""
 #. translators: %s: formatted member count.
 #: includes/Core/AssetService.php:1576
 #: includes/Core/AssetService.php:1578
-#: includes/Profile/MemberDirectoryService.php:1589
+#: includes/Profile/MemberDirectoryService.php:1620
 #, php-format
 msgid "%s member in the community"
 msgid_plural "%s members in the community"
@@ -13358,7 +13358,7 @@ msgstr[1] ""
 #. translators: %s: formatted number of members online.
 #: includes/Core/AssetService.php:1580
 #: includes/Core/AssetService.php:1582
-#: includes/Profile/MemberDirectoryService.php:1582
+#: includes/Profile/MemberDirectoryService.php:1613
 #, php-format
 msgid "%s member online"
 msgid_plural "%s members online"
@@ -13370,7 +13370,7 @@ msgstr[1] ""
 #. translators: %s: formatted number of members matching the filters.
 #: includes/Core/AssetService.php:1584
 #: includes/Core/AssetService.php:1586
-#: includes/Profile/MemberDirectoryService.php:1586
+#: includes/Profile/MemberDirectoryService.php:1617
 #, php-format
 msgid "%s member found"
 msgid_plural "%s members found"
@@ -20293,7 +20293,7 @@ msgstr[1] ""
 msgid "The display name could not be replaced."
 msgstr ""
 
-#: includes/Profile/MemberDirectoryService.php:1145
+#: includes/Profile/MemberDirectoryService.php:1176
 msgid "Alphabetical"
 msgstr ""
 
@@ -22201,7 +22201,7 @@ msgid "This member's posts are private."
 msgstr ""
 
 #: templates/blocks/activity-feed.php:57
-#: templates/parts/space-feed-panel.php:369
+#: templates/parts/space-feed-panel.php:381
 msgid "No posts yet"
 msgstr ""
 
@@ -26762,57 +26762,65 @@ msgstr[1] ""
 msgid "Posting is restricted"
 msgstr ""
 
-#: templates/parts/space-feed-panel.php:282
+#: templates/parts/space-feed-panel.php:287
+msgid "Only the space owner can post here. You can still react and reply."
+msgstr ""
+
+#: templates/parts/space-feed-panel.php:289
 msgid "Only the space owner and moderators can post here. You can still react and reply."
 msgstr ""
 
-#: templates/parts/space-feed-panel.php:302
+#: templates/parts/space-feed-panel.php:291
+msgid "You cannot post here right now. You can still react and reply."
+msgstr ""
+
+#: templates/parts/space-feed-panel.php:314
 msgid "Join to participate"
 msgstr ""
 
-#: templates/parts/space-feed-panel.php:303
+#: templates/parts/space-feed-panel.php:315
 msgid "Sign in to post, react, and reply in this space."
 msgstr ""
 
-#: templates/parts/space-feed-panel.php:328
+#: templates/parts/space-feed-panel.php:340
 msgid "Join the conversation"
 msgstr ""
 
-#: templates/parts/space-feed-panel.php:329
+#: templates/parts/space-feed-panel.php:341
 msgid "Join the space to post and reply."
 msgstr ""
 
-#: templates/parts/space-feed-panel.php:337
+#: templates/parts/space-feed-panel.php:349
 msgid "Join space"
 msgstr ""
 
-#: templates/parts/space-feed-panel.php:358
+#: templates/parts/space-feed-panel.php:370
 msgid "No matching posts"
 msgstr ""
 
-#: templates/parts/space-feed-panel.php:359
+#: templates/parts/space-feed-panel.php:371
 msgid "Nothing in this space matches that search. Try a different or shorter term."
 msgstr ""
 
-#: templates/parts/space-feed-panel.php:371
+#: templates/parts/space-feed-panel.php:383
 msgid "Nothing was posted before this space was archived."
 msgstr ""
 
-#: templates/parts/space-feed-panel.php:372
+#: templates/parts/space-feed-panel.php:384
 msgid "Be the first to post in this space."
 msgstr ""
 
-#: templates/parts/space-feed-panel.php:377
+#: templates/parts/space-feed-panel.php:389
 msgid "Space feed"
 msgstr ""
 
-#: templates/parts/space-feed-panel.php:417
+#: templates/parts/space-feed-panel.php:429
 #: templates/search/results.php:625
 msgid "Search results pages"
 msgstr ""
 
 #. translators: %s: current page number.
-#: templates/parts/space-feed-panel.php:428
+#: templates/parts/space-feed-panel.php:440
 #, php-format
 msgid "Page %s"
 msgstr ""
