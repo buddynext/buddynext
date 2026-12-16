@@ -29,6 +29,7 @@ BuddyNext keeps a catalog of companion plugins it knows how to work with. Each o
 | Eventonomy | Events, RSVPs, and calendars - members create and attend events. | Events as activity cards in the feed, plus attending events on member profiles. |
 | WB Listora | Directory listings - members publish and manage their own listings. | Member listings surfaced in the feed and on profiles. |
 | WB Member Blog | Front-end publishing - members write and manage WordPress posts without wp-admin. | An Articles tab on member profiles, plus article cards in the feed. |
+| ConnectPress | Video meetings and appointments. | A Meetings tab in every space and a Calendar tab on member profiles (Pro). |
 
 Each integration has its own setup page in this section - open the page for the one you want for the full walkthrough of its settings and member experience.
 

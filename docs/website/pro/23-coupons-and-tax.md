@@ -28,7 +28,7 @@ Each coupon has these settings:
 | Discount | Type (Percent (%) or Fixed amount) and the Amount. | Percent, 10 |
 | Redemptions | Tick "Limit how many times this coupon can be used" and enter a number to cap total uses across all members. Leave it unticked for unlimited. | Unlimited |
 | Expires | An optional date after which the code stops working. Leave blank for no expiry. | (none) |
-| Plan scope | Which plans the code applies to. Leave every plan unchecked to apply it to all paid plans, or tick specific plans to limit it to those. | All plans |
+| Plan scope | Which plans the code applies to. Leave it empty to apply to every paid plan, or search for a plan by name and pick it to limit the code to those plans; each pick becomes a chip you can remove. Archived plans are marked. The search stays quick however many plans you have. | All paid plans |
 | Active | "Coupon can be used": whether the code can be used right now. Uncheck to switch a code off without deleting it. | On |
 
 The Coupons table lists each code with its discount, scope (All plans or Specific plans), how many times it has been redeemed against its limit, its expiry, and whether it is active. Edit changes a code in place, so its redemption history is kept. Delete removes a code permanently.
