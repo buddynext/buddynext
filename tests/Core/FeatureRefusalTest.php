@@ -71,6 +71,7 @@ class FeatureRefusalTest extends WP_UnitTestCase {
 			'reactions' => array( 'POST', '/buddynext/v1/reactions/toggle', array( 'object_type' => 'post', 'object_id' => 1 ), 'reactions_disabled' ),
 			'comments'  => array( 'POST', '/buddynext/v1/comments', array( 'object_type' => 'post', 'object_id' => 1, 'content' => 'Hi' ), 'comments_disabled' ),
 			'hashtags'  => array( 'GET', '/buddynext/v1/hashtags/trending', array(), 'hashtags_disabled' ),
+			'shares'    => array( 'POST', '/buddynext/v1/posts/1/share', array(), 'shares_disabled' ),
 		);
 		foreach ( $cases as $slug => list( $method, $route, $params, $code ) ) {
 			add_filter( "buddynext_feature_{$slug}", '__return_false' );

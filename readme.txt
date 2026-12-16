@@ -99,6 +99,7 @@ Meeting settings for each space, each page's own values for every major SEO plug
 * Fix      - The first member to register after onboarding is switched on is always asked to finish the welcome wizard.
 * Fix      - Topics of a forum made private in Jetonomy no longer show in community search to people outside its Space.
 * Fix      - The saved posts count matches the posts a member can still see.
+* Fix      - With Sharing turned off, a share request says sharing is off instead of Post not found, like every other switchable feature.
 * Fix      - BuddyNext no longer adds noindex to pages a search engine cannot open (login-only pages, not-found pages, a private space's join page, restricted posts), so WordPress and your SEO plugin decide indexing.
 * Fix      - A single community post's browser title names the author and the post instead of reading Post.
 * Fix      - A profile a logged-out visitor cannot see (Only me, Followers or My connections) is kept out of search engines, like a profile hidden from search engines.
