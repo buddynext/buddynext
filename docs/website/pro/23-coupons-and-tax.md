@@ -53,7 +53,7 @@ The Tax section on the **Payment Gateways** tab has these settings:
 | Default rate (%) | The site-wide tax percentage applied when no country or state rate matches. 0 to 100. | 0 |
 | Label | The name the tax line shows, for example VAT or GST. | Tax |
 | Prices include tax | "Plan prices already contain tax (inclusive)". Ticked, the tax is the part of the price already shown; unticked, tax is added on top. | Off (exclusive) |
-| Add country or state rate | Optional rates for a country or for a state in it. Enter a two-letter Country code (for example US), an optional State code (for example CA), a Rate % from 0 to 100, and an optional Label. A blank label uses the default label. Saved with the rest of the tax form; the Country and state rates table below it lists them, each with Delete. One rate per region: to change one, delete it and add it again. | (none) |
+| Add country or state rate | Optional rates for a country or for a state in it. Enter a two-letter Country code (for example US), an optional State code (for example CA), a Rate % from 0 to 100, and an optional Label. A blank label uses the default label. Saved with the rest of the tax form; the Country and state rates table below it lists them, each with Delete. To charge two taxes in one region (Canada's GST 5% and PST 7% in British Columbia), add the region twice with a different label for each; each label is used once per region. To change a rate, delete it and add it again. | (none) |
 
 When you have added at least one country or state rate, the order summary shows members a Billing country field listing those countries plus "Another country", which uses the default rate. Checkout only accepts a country from that list.
 
@@ -80,7 +80,9 @@ BuddyNext works out the tax and the total itself, and every gateway is charged t
 - **Offline orders** you record on the Add order screen split the amount received into price and tax at the rate checkout would charge (pick the member's billing region when you have country or state rates).
 - **Refunds** give back tax in proportion. The CSV export of orders has a "Tax refunded" column, plus "Tax included in price", "Billing country" and "Billing state", so you can file tax per country and state.
 
-> **Note:** This is a deliberately simple flat tax. It does not validate VAT IDs, add a state rate on top of a country rate (compound tax), or call a provider's tax service. If you need a different rate for some buyers, your site's developer can change it with the `buddynextpro_tax_rate` filter - see the developer guide.
+- **Several taxes on one sale.** When a region has two or more rates (GST and PST), each is worked out on the price after any coupon and rounded once, and the tax line is their sum, labelled with both names ("GST + PST"). On a 100.00 plan in British Columbia that is 5.00 GST and 7.00 PST, 112.00 in all. Each order stores the amount of every tax beside the total, refunds give back each one in proportion, and renewals keep the taxes the member signed up with.
+
+> **Note:** This is a deliberately simple tax. It does not validate VAT IDs or call a provider's tax service. If you need a different rate for some buyers, your site's developer can change it with the `buddynextpro_tax_rate` filter, or supply a list of taxes (a county and city rate, or a tax charged on top of another) with the `buddynextpro_tax_components` filter - see the developer guide.
 
 > **Note:** Order amounts are stored with two decimal places. For a three-decimal currency such as KWD the third decimal is rounded off (BuddyNext and Stripe both charge these currencies in steps of 0.010).
 
