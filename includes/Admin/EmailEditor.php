@@ -831,6 +831,12 @@ class EmailEditor {
 			$active_def     = $first_category[ $active_slug ];
 		}
 
+		// The screen shows a default as an enabled template even with no row behind it;
+		// write the missing rows now so what the owner sees is what is stored.
+		if ( null === $this->get_saved( $active_slug ) && $this->table_exists() ) {
+			\BuddyNext\Core\Installer::reseed_email_templates();
+		}
+
 		$saved        = $this->get_saved( $active_slug );
 		$active_def   = self::with_seed_wording( $active_slug, $active_def );
 		$subject      = $saved ? $saved->subject : $active_def['subject'];
