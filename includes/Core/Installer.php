@@ -5807,6 +5807,14 @@ class Installer {
 	 * @return void
 	 */
 	public static function install_mu_plugin(): void {
+		// Route isolation is opt-in and off by default. Do not lay down the
+		// mu-plugin while disabled: it would load on every request and strip
+		// nothing, and a fresh install should not carry a drop-in the owner
+		// never enabled.
+		if ( ! PluginIsolation::is_enabled() ) {
+			return;
+		}
+
 		$dest    = WP_CONTENT_DIR . '/mu-plugins/' . self::MU_PLUGIN_SLUG;
 		$content = self::mu_plugin_content();
 
@@ -5840,6 +5848,14 @@ class Installer {
 	 * @return void
 	 */
 	public static function maybe_refresh_mu_plugin(): void {
+		// While isolation is disabled, retire any on-disk copy instead of
+		// reinstalling it, so turning the feature off actually removes the
+		// mu-plugin on the next admin load.
+		if ( ! PluginIsolation::is_enabled() ) {
+			self::remove_mu_plugin();
+			return;
+		}
+
 		$dest = WP_CONTENT_DIR . '/mu-plugins/' . self::MU_PLUGIN_SLUG;
 
 		// Primary check: version match. The generated mu-plugin is stamped with

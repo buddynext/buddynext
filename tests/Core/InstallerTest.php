@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace BuddyNext\Tests\Core;
 
 use BuddyNext\Core\Installer;
+use BuddyNext\Core\PluginIsolation;
 
 /**
  * Installer test suite.
@@ -24,6 +25,14 @@ class InstallerTest extends \WP_UnitTestCase {
 	public function set_up(): void {
 		parent::set_up();
 		Installer::run();
+	}
+
+	/**
+	 * Remove any mu-plugin left on disk by a test.
+	 */
+	public function tear_down(): void {
+		Installer::remove_mu_plugin();
+		parent::tear_down();
 	}
 
 	/**
@@ -73,6 +82,8 @@ class InstallerTest extends \WP_UnitTestCase {
 	 * Test that install_mu_plugin() writes the isolation file.
 	 */
 	public function test_install_mu_plugin_creates_file(): void {
+		update_option( PluginIsolation::OPTION_ENABLED, '1', false );
+
 		// Use a temp dir to avoid writing to real mu-plugins during tests.
 		$tmp_dir = sys_get_temp_dir() . '/bn_test_mu_' . uniqid();
 		mkdir( $tmp_dir ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_mkdir
@@ -101,6 +112,8 @@ class InstallerTest extends \WP_UnitTestCase {
 	 * Test that remove_mu_plugin() deletes the isolation file.
 	 */
 	public function test_remove_mu_plugin_deletes_file(): void {
+		update_option( PluginIsolation::OPTION_ENABLED, '1', false );
+
 		$path = WP_CONTENT_DIR . '/mu-plugins/buddynext-isolation.php';
 		if ( ! is_dir( WP_CONTENT_DIR . '/mu-plugins' ) ) {
 			$this->markTestSkipped( 'mu-plugins directory not writable in test environment' );
@@ -113,6 +126,46 @@ class InstallerTest extends \WP_UnitTestCase {
 
 		\BuddyNext\Core\Installer::remove_mu_plugin();
 		$this->assertFileDoesNotExist( $path );
+	}
+
+	/**
+	 * Disabled (the default) must not write the isolation file.
+	 */
+	public function test_install_mu_plugin_skips_when_disabled(): void {
+		update_option( PluginIsolation::OPTION_ENABLED, '0', false );
+		Installer::remove_mu_plugin();
+
+		Installer::install_mu_plugin();
+
+		$this->assertFileDoesNotExist( WP_CONTENT_DIR . '/mu-plugins/buddynext-isolation.php' );
+	}
+
+	/**
+	 * Refresh removes a stale copy while isolation is disabled.
+	 */
+	public function test_maybe_refresh_mu_plugin_removes_stale_copy_when_disabled(): void {
+		$path = WP_CONTENT_DIR . '/mu-plugins/buddynext-isolation.php';
+		update_option( PluginIsolation::OPTION_ENABLED, '1', false );
+		Installer::install_mu_plugin();
+		$this->assertFileExists( $path );
+
+		update_option( PluginIsolation::OPTION_ENABLED, '0', false );
+		Installer::maybe_refresh_mu_plugin();
+
+		$this->assertFileDoesNotExist( $path );
+	}
+
+	/**
+	 * Refresh installs the file when isolation is enabled and the copy is missing.
+	 */
+	public function test_maybe_refresh_mu_plugin_installs_when_enabled(): void {
+		$path = WP_CONTENT_DIR . '/mu-plugins/buddynext-isolation.php';
+		update_option( PluginIsolation::OPTION_ENABLED, '1', false );
+		Installer::remove_mu_plugin();
+
+		Installer::maybe_refresh_mu_plugin();
+
+		$this->assertFileExists( $path );
 	}
 
 	/**
