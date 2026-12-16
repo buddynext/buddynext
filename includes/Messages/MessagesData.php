@@ -527,6 +527,10 @@ class MessagesData {
 		}
 		$is_request = ( 'request_pending' === $viewer_status );
 
+		// Each message carries its own author (name + avatar), so a group thread
+		// shows who said what. One get_avatar() per distinct sender.
+		$senders = array();
+
 		foreach ( $rows as $m ) {
 			// An "unsend" (delete for everyone) leaves no trace: MediaVerse blanks
 			// the row's content, so rendering it here would show an empty bubble on
@@ -589,8 +593,19 @@ class MessagesData {
 				);
 			}
 
+			if ( $sender_id > 0 && ! isset( $senders[ $sender_id ] ) ) {
+				$sender_user           = get_userdata( $sender_id );
+				$sender_name           = (string) self::val( $m, 'sender_name', $sender_user ? $sender_user->display_name : '' );
+				$senders[ $sender_id ] = array(
+					'name'   => $sender_name,
+					'avatar' => (string) get_avatar( $sender_id, 40, '', $sender_name, array( 'force_display' => true ) ),
+				);
+			}
+
 			$messages[] = array(
 				'id'                => (int) self::val( $m, 'id', 0 ),
+				'sender_name'       => (string) ( $senders[ $sender_id ]['name'] ?? '' ),
+				'sender_avatar'     => (string) ( $senders[ $sender_id ]['avatar'] ?? '' ),
 				'body'              => (string) self::val( $m, 'content', '' ),
 				// 'system' = the engine's own line ("X added Y"), drawn as a note, not a bubble.
 				'message_type'      => (string) self::val( $m, 'message_type', 'text' ),

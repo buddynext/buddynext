@@ -613,6 +613,15 @@
 	align-items: flex-end;
 }
 
+/* Who wrote an incoming message in a group thread. */
+.bn-dm-msg__sender {
+	padding-inline: var(--bn-s3);
+	font-size: var(--bn-text-xs);
+	font-weight: var(--bn-fw-semibold);
+	color: var(--bn-ink-2);
+	overflow-wrap: anywhere;
+}
+
 .bn-dm-bubble {
 	padding: var(--bn-s2) var(--bn-s3);
 	border-radius: 16px 16px 16px 4px;

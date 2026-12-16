@@ -17,6 +17,7 @@
  * @var int    $thread_tone        Optional. Avatar tone slot 1..8. Default 1.
  * @var string $thread_initials    Optional. Two-character initials. Default ''.
  * @var string $thread_avatar_html Optional. Other user's get_avatar() markup for bubble avatars. Default ''.
+ * @var bool   $is_group           Optional. Group thread: incoming bubbles name their sender. Default false.
  * @var string $aria_label         Optional. ARIA label for the log region. Default ''.
  * @var array  $classes          Optional. Extra CSS classes on the wrapper.
  *
@@ -41,6 +42,7 @@ $args = array(
 	'thread_tone'        => isset( $thread_tone ) ? (int) $thread_tone : 1,
 	'thread_initials'    => isset( $thread_initials ) ? (string) $thread_initials : '',
 	'thread_avatar_html' => isset( $thread_avatar_html ) ? (string) $thread_avatar_html : '',
+	'is_group'           => isset( $is_group ) ? (bool) $is_group : false,
 	'aria_label'         => isset( $aria_label ) ? (string) $aria_label : '',
 	'classes'            => isset( $classes ) ? (array) $classes : array(),
 );
@@ -76,7 +78,7 @@ $aria_label    = (string) $args['aria_label'];
 
 do_action( 'buddynext_part_dm_thread_messages_before', $args );
 ?>
-<div class="<?php echo esc_attr( $bn_class ); ?>" role="log" aria-live="polite" aria-label="<?php echo esc_attr( $aria_label ); ?>" data-wp-on--click="actions.onThreadClick">
+<div class="<?php echo esc_attr( $bn_class ); ?>" role="log" aria-live="polite" aria-label="<?php echo esc_attr( $aria_label ); ?>"<?php echo $args['is_group'] ? ' data-bn-group' : ''; ?> data-wp-on--click="actions.onThreadClick">
 
 	<?php
 	// When the first paint fills a whole page (>= 50), older history may exist —
@@ -150,6 +152,7 @@ do_action( 'buddynext_part_dm_thread_messages_before', $args );
 				'thread_tone'        => $th_tone,
 				'thread_initials'    => $th_initials,
 				'thread_avatar_html' => $th_avatar,
+				'is_group'           => (bool) $args['is_group'],
 			)
 		);
 	endforeach;
@@ -157,6 +160,8 @@ do_action( 'buddynext_part_dm_thread_messages_before', $args );
 
 	<?php // Always in the DOM so the thread poll can toggle it live; hidden until the engine reports the other participant typing. ?>
 	<div class="bn-dm-typing" aria-live="polite" data-bn-typing<?php echo $is_typing ? '' : ' hidden'; ?>>
+		<?php // A group has no one "other" member, so the pip shows no avatar rather than the group's. ?>
+		<?php if ( ! $args['is_group'] ) : ?>
 		<span class="bn-avatar bn-dm-avatar bn-dm-tone-<?php echo (int) $th_tone; ?>" data-size="sm" aria-hidden="true">
 				<?php if ( false !== strpos( $th_avatar, 'src=' ) ) : ?>
 					<?php
@@ -179,6 +184,7 @@ do_action( 'buddynext_part_dm_thread_messages_before', $args );
 					<span class="bn-avatar__initials"><?php echo esc_html( $th_initials ); ?></span>
 				<?php endif; ?>
 			</span>
+		<?php endif; ?>
 			<span class="bn-dm-typing__dots" aria-hidden="true">
 				<span class="bn-dm-typing__dot"></span>
 				<span class="bn-dm-typing__dot"></span>
