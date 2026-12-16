@@ -296,6 +296,20 @@ final class EmailDefaults {
 				}
 			}
 		}
+		// Types nothing sends any more: their seeded wordings, so an untouched copy is recognised.
+		foreach ( \BuddyNext\Core\Installer::retired_email_defaults() as $type => $versions ) {
+			foreach ( $versions as $version ) {
+				foreach ( array_intersect_key( $version, array_flip( self::FIELDS ) ) as $field => $value ) {
+					$known[ $type ][ $field ][] = self::normalise( (string) $value );
+				}
+			}
+		}
+		// A row left under a renamed type is judged by its current type's defaults.
+		foreach ( \BuddyNext\Core\Installer::EMAIL_TYPE_RENAMES as $old => $new ) {
+			if ( isset( $known[ $new ] ) ) {
+				$known[ $old ] = $known[ $new ];
+			}
+		}
 		return $known;
 	}
 
@@ -330,6 +344,9 @@ final class EmailDefaults {
 	 */
 	public static function refresh_unedited( ?array $history = null ): int {
 		global $wpdb;
+
+		// Renamed types first, so a copy is judged under its current type.
+		\BuddyNext\Core\Installer::migrate_email_template_types();
 
 		$changed = 0;
 		foreach ( self::stored_defaults( $history ) as $id => $fields ) {
@@ -373,21 +390,24 @@ final class EmailDefaults {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$rows  = (array) $wpdb->get_results( "SELECT id, type, subject, preview_text, body_html, enabled FROM {$wpdb->prefix}bn_email_templates", ARRAY_A );
 		$known = array() === $rows ? array() : self::known_defaults( $history );
+		$sent  = array_flip( array_column( self::default_rows(), 'type' ) );
 		$out   = array();
 		foreach ( $rows as $row ) {
-			$type     = (string) $row['type'];
-			$defaults = array();
-			$live     = 0;
+			$type        = (string) $row['type'];
+			$defaults    = array();
+			$live_fields = 0;
 			foreach ( self::FIELDS as $field ) {
 				if ( self::is_live( $field, $row[ $field ] ) ) {
-					++$live;
+					++$live_fields;
 				} elseif ( isset( $known[ $type ][ $field ] ) && in_array( self::normalise( (string) $row[ $field ] ), $known[ $type ][ $field ], true ) ) {
 					$defaults[] = $field;
 				}
 			}
-			if ( count( self::FIELDS ) === $live + count( $defaults ) && 1 === (int) $row['enabled'] && isset( $known[ $type ] ) ) {
+			if ( count( self::FIELDS ) === $live_fields + count( $defaults ) && 1 === (int) $row['enabled'] && isset( $known[ $type ] ) ) {
 				$out[ (int) $row['id'] ] = null;
-			} elseif ( array() !== $defaults ) {
+			} elseif ( array() !== $defaults && isset( $sent[ $type ] ) ) {
+				// A field goes live only where a live default exists; an edited copy of a retired or
+				// renamed type is kept as it is (it is never sent).
 				$out[ (int) $row['id'] ] = $defaults;
 			}
 		}

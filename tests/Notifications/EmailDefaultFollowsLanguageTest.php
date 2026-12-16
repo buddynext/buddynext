@@ -137,6 +137,76 @@ class EmailDefaultFollowsLanguageTest extends WP_UnitTestCase {
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 	}
 
+	/**
+	 * Rows of a type stored under its 1.0.3 name, and of types nothing sends any more.
+	 *
+	 * @param string               $type   Stored type.
+	 * @param array<string,string> $fields subject, preview_text, body_html.
+	 * @return void
+	 */
+	private function store_row( string $type, array $fields ): void {
+		global $wpdb;
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$wpdb->delete( $wpdb->prefix . 'bn_email_templates', array( 'type' => $type ) );
+		$wpdb->insert( $wpdb->prefix . 'bn_email_templates', array( 'type' => $type ) + $fields );
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+	}
+
+	private function count_of( string $type ): int {
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}bn_email_templates WHERE type = %s", $type ) );
+	}
+
+	public function test_the_renamed_unsuspension_email_from_1_0_3_goes_live_and_an_edit_moves(): void {
+		$v103 = array(
+			'subject'      => 'Your account suspension has been lifted — {{site_name}}',
+			'preview_text' => 'Welcome back — your suspension has been lifted',
+			'body_html'    => '<p>Hi {{user_name}},</p><p>Good news — your account suspension on {{site_name}} has been lifted. You can post and interact with the community again.</p><p>Please review our community guidelines to keep your account in good standing.</p><p><a href="{{unsubscribe_url}}">Unsubscribe</a></p>',
+		);
+		$this->store_row( 'bn.unsuspension_confirmation', $v103 );
+		EmailDefaults::refresh_unedited();
+		$this->assertSame( 0, $this->count_of( 'bn.unsuspension_confirmation' ) + $this->count_of( 'bn.user_unsuspended' ), 'The untouched 1.0.3 copy is gone under either name.' );
+		$this->assertSame( EmailDefaults::default_template( 'bn.user_unsuspended' )['subject'], EmailDefaults::template( 'bn.user_unsuspended' )->subject );
+
+		$this->store_row( 'bn.unsuspension_confirmation', array( 'body_html' => '<p>Our own welcome back.</p>' ) + $v103 );
+		EmailDefaults::refresh_unedited();
+		$this->assertSame( 0, $this->count_of( 'bn.unsuspension_confirmation' ) );
+		$this->assertSame( '<p>Our own welcome back.</p>', EmailDefaults::template( 'bn.user_unsuspended' )->body_html, 'The edited copy moves to the current type.' );
+	}
+
+	public function test_retired_types_go_when_untouched_and_stay_when_edited(): void {
+		$badge = array(
+			'subject'      => 'You earned a badge on {{site_name}}!',
+			'preview_text' => 'Congratulations on your new badge',
+			'body_html'    => '<p>Hi {{user_name}},</p><p>Congratulations! You earned a new badge on {{site_name}}. <a href="{{action_url}}">View your profile.</a></p><p><a href="{{unsubscribe_url}}">Unsubscribe</a></p>',
+		);
+		$this->store_row( 'bn.badge_awarded', $badge );
+		$this->store_row(
+			'bn.level_up',
+			array(
+				'subject'      => 'You levelled up on {{site_name}}!',
+				'preview_text' => 'Your community level increased',
+				'body_html'    => '<p>Hi {{user_name}},</p><p>You have reached a new level on {{site_name}}. <a href="{{action_url}}">See your new level.</a></p><p><a href="{{unsubscribe_url}}">Unsubscribe</a></p>',
+			)
+		);
+		$this->store_row(
+			'bn.jetonomy_reply',
+			array(
+				'subject'      => 'Our own forum note',
+				'preview_text' => 'Someone replied to your discussion',
+				'body_html'    => '<p>Hi {{user_name}},</p><p>Your discussion received a new reply on {{site_name}}. <a href="{{action_url}}">View the reply.</a></p><p><a href="{{unsubscribe_url}}">Unsubscribe</a></p>',
+			)
+		);
+
+		EmailDefaults::refresh_unedited();
+
+		$this->assertSame( 0, $this->count_of( 'bn.badge_awarded' ), 'Nothing sends it: the untouched copy is deleted.' );
+		$this->assertSame( 0, $this->count_of( 'bn.level_up' ) );
+		$this->assertSame( 1, $this->count_of( 'bn.jetonomy_reply' ), 'An edited copy is kept, harmless.' );
+		$this->assertNull( EmailDefaults::template( 'bn.badge_awarded' ), 'No default: nothing would send it.' );
+	}
+
 	public function test_an_old_stored_default_is_deleted_and_an_edit_is_kept(): void {
 		global $wpdb;
 		$english = EmailDefaults::in_english( static fn() => EmailDefaults::template( self::TYPE ) );

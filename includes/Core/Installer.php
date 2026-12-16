@@ -542,8 +542,9 @@ class Installer {
 	 * 7 (1.3.3): defaults are no longer stored; the step deletes every row that is only a default.
 	 * 8 (1.3.3): and clears each default field of an edited row, so only the owner's own words are stored.
 	 * 9 (1.3.3): and recognises the earlier wordings that had no history entry (the 24-hour verification email).
+	 * 10 (1.3.3): and every wording any release seeded (bin/check-email-default-history.php): renamed and retired types too.
 	 */
-	private const EMAIL_DEFAULTS_VERSION = 9;
+	private const EMAIL_DEFAULTS_VERSION = 10;
 
 	/**
 	 * Ids of the posts, comments and share notes the old save path wrote (see run()).
@@ -4358,16 +4359,40 @@ class Installer {
 					'body_html' => '<p>Hi {{user_name}},</p><p>Welcome to {{site_name}}! Your account is all set — <a href="{{site_url}}">start exploring</a>.</p>',
 				),
 			),
-			// Until 1.2.3 (catalogue default, stored through wpautop()).
+			// Until 1.2.3 (catalogue default, stored through wpautop()), and as bn.unsuspension_confirmation
+			// (renamed, EMAIL_TYPE_RENAMES) until 1.1.5.
 			'bn.user_unsuspended'       => array(
+				array(
+					'subject'      => 'Your account suspension has been lifted — {{site_name}}',
+					'preview_text' => 'Welcome back — your suspension has been lifted',
+					'body_html'    => '<p>Hi {{user_name}},</p><p>Good news — your account suspension on {{site_name}} has been lifted. You can post and interact with the community again.</p><p>Please review our community guidelines to keep your account in good standing.</p><p><a href="{{unsubscribe_url}}">Unsubscribe</a></p>',
+				),
+				array( 'subject' => 'Your {{site_name}} account suspension has been lifted' ),
 				array(
 					'preview_text' => 'Welcome back — your account is active again.',
 					'body_html'    => "<p>Hi {{recipient_name}},</p>\n<p>Good news — your account at <strong>{{site_name}}</strong> has been restored and you can participate again.</p>\n<p><a href=\"{{site_url}}\">Return to the community →</a></p>\n",
 				),
 			),
 		);
-		foreach ( $earlier as $type => $versions ) {
-			$previous[ $type ] = array_merge( $previous[ $type ] ?? array(), $versions );
+		// 0.2.0: each email's link opened the site home page ({{site_url}}), not the item.
+		$first_release = array(
+			'bn.new_follower'           => array( array( 'body_html' => '<p>Hi {{user_name}},</p><p>You have a new follower on {{site_name}}. <a href="{{site_url}}">See who it is.</a></p><p><a href="{{unsubscribe_url}}">Unsubscribe</a></p>' ) ),
+			'bn.connection_requested'   => array( array( 'body_html' => '<p>Hi {{user_name}},</p><p>You have a new connection request on {{site_name}}. <a href="{{site_url}}">View the request.</a></p><p><a href="{{unsubscribe_url}}">Unsubscribe</a></p>' ) ),
+			'bn.connection_accepted'    => array( array( 'body_html' => '<p>Hi {{user_name}},</p><p>Your connection request was accepted on {{site_name}}. <a href="{{site_url}}">View your connections.</a></p><p><a href="{{unsubscribe_url}}">Unsubscribe</a></p>' ) ),
+			'bn.mention'                => array( array( 'body_html' => '<p>Hi {{user_name}},</p><p>You were mentioned in a post on {{site_name}}. <a href="{{site_url}}">See the post.</a></p><p><a href="{{unsubscribe_url}}">Unsubscribe</a></p>' ) ),
+			'bn.post_reacted'           => array( array( 'body_html' => '<p>Hi {{user_name}},</p><p>Your post received a reaction on {{site_name}}. <a href="{{site_url}}">See the reactions.</a></p><p><a href="{{unsubscribe_url}}">Unsubscribe</a></p>' ) ),
+			'bn.post_commented'         => array( array( 'body_html' => '<p>Hi {{user_name}},</p><p>Your post received a new comment on {{site_name}}. <a href="{{site_url}}">View the comment.</a></p><p><a href="{{unsubscribe_url}}">Unsubscribe</a></p>' ) ),
+			'bn.post_shared'            => array( array( 'body_html' => '<p>Hi {{user_name}},</p><p>Your post was shared on {{site_name}}. <a href="{{site_url}}">View the share.</a></p><p><a href="{{unsubscribe_url}}">Unsubscribe</a></p>' ) ),
+			'bn.space_invite'           => array( array( 'body_html' => '<p>Hi {{user_name}},</p><p>You have been invited to join a space on {{site_name}}. <a href="{{site_url}}">View the invitation.</a></p><p><a href="{{unsubscribe_url}}">Unsubscribe</a></p>' ) ),
+			'bn.space_join_requested'   => array( array( 'body_html' => '<p>Hi {{user_name}},</p><p>A new member has requested to join your space on {{site_name}}. <a href="{{site_url}}">Review the request.</a></p><p><a href="{{unsubscribe_url}}">Unsubscribe</a></p>' ) ),
+			'bn.space_request_approved' => array( array( 'body_html' => '<p>Hi {{user_name}},</p><p>Your request to join a space on {{site_name}} has been approved. <a href="{{site_url}}">Visit the space.</a></p><p><a href="{{unsubscribe_url}}">Unsubscribe</a></p>' ) ),
+			'bn.daily_digest'           => array( array( 'body_html' => '<p>Hi {{user_name}},</p><p>Here\'s a summary of your notifications from today on <a href="{{site_url}}">{{site_name}}</a>:</p>{{notification_list}}<p><a href="{{unsubscribe_url}}">Unsubscribe from digest emails</a></p>' ) ),
+			'bn.weekly_digest'          => array( array( 'body_html' => '<p>Hi {{user_name}},</p><p>Here\'s a summary of your notifications from this week on <a href="{{site_url}}">{{site_name}}</a>:</p>{{notification_list}}<p><a href="{{unsubscribe_url}}">Unsubscribe from digest emails</a></p>' ) ),
+		);
+		foreach ( array( $earlier, $first_release ) as $wordings ) {
+			foreach ( $wordings as $type => $versions ) {
+				$previous[ $type ] = array_merge( $previous[ $type ] ?? array(), $versions );
+			}
 		}
 
 		$history = array();
@@ -4388,34 +4413,85 @@ class Installer {
 	}
 
 	/**
-	 * Rename stored email-template rows whose type changed.
+	 * Email template types that were renamed: old type => current type.
 	 *
-	 * Defaults are not stored (EmailDefaults::template() renders them from the
-	 * translation), so nothing is seeded here; only an owner's copy is moved.
-	 *
-	 * @param string $p Table prefix.
+	 * The old bn.unsuspension_confirmation was seeded and editable, and NOTHING ever sent it - the type
+	 * that fires when a suspension is lifted is bn.user_unsuspended. One message under two names.
 	 */
-	private static function migrate_email_template_types( string $p ): void {
+	public const EMAIL_TYPE_RENAMES = array(
+		'bn.unsuspension_confirmation' => 'bn.user_unsuspended',
+	);
+
+	/**
+	 * Move stored email-template rows to their current type, keeping an owner's copy.
+	 *
+	 * Defaults are not stored (EmailDefaults::template() renders them from the translation), so
+	 * nothing is seeded here. UPDATE IGNORE: when the current type already has a row, the old one
+	 * stays and the cleanup (EmailDefaults::refresh_unedited()) deletes it if it is only a default.
+	 *
+	 * @param string $p Table prefix; defaults to the site's.
+	 * @return void
+	 */
+	public static function migrate_email_template_types( string $p = '' ): void {
 		global $wpdb;
+		$p = '' === $p ? $wpdb->prefix : $p;
 
-		// Table name is a hardcoded constant — safe to interpolate. Values use prepare().
-		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-
-		// A rename, not a new template: bn.unsuspension_confirmation was seeded and
-		// editable, and NOTHING ever sent it - the type that actually fires when a
-		// suspension is lifted is bn.user_unsuspended, which had no template at all.
-		// One message under two names, each missing the other half. Migrated rather
-		// than re-seeded so an owner's edits to the copy survive.
-		$wpdb->query(
-			$wpdb->prepare(
-				"UPDATE IGNORE `{$p}bn_email_templates` SET type = %s, updated_at = updated_at WHERE type = %s",
-				'bn.user_unsuspended',
-				'bn.unsuspension_confirmation'
-			)
-		);
-
-		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		foreach ( self::EMAIL_TYPE_RENAMES as $old => $new ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- prefix from $wpdb.
+			$wpdb->query( $wpdb->prepare( "UPDATE IGNORE `{$p}bn_email_templates` SET type = %s, updated_at = updated_at WHERE type = %s", $new, $old ) );
+		}
 	}
+
+	/**
+	 * Default wordings of email types nothing sends any more, as they were seeded, by type.
+	 *
+	 * A stored row still holding one is deleted by the cleanup; an owner-edited one is kept (it is
+	 * never sent, and nothing shows it). bn.badge_awarded and bn.level_up: gamification emails are
+	 * WB Gamification's own since its notification contract (wb_gamification.*); bn.jetonomy_reply:
+	 * a forum reply is Jetonomy's notification, not a BuddyNext email.
+	 *
+	 * @return array<string, array<int, array<string,string>>>
+	 */
+	public static function retired_email_defaults(): array {
+		return array(
+			// No email at all now (a declined request is not announced); maybe_upgrade() also deletes it outright (v29).
+			'bn.connection_declined' => array(
+				array(
+					'subject'      => 'An update on your connection request on {{site_name}}',
+					'preview_text' => 'An update on your connection request',
+					'body_html'    => '<p>Hi {{user_name}},</p><p>Your recent connection request on {{site_name}} was not accepted. There are plenty of other members to connect with. <a href="{{site_url}}">Explore the community.</a></p><p><a href="{{unsubscribe_url}}">Unsubscribe</a></p>',
+				),
+			),
+			'bn.badge_awarded'       => array(
+				array( 'subject' => 'You earned a badge on {{site_name}}' ),
+				array( 'body_html' => '<p>Hi {{user_name}},</p><p>Congratulations! You earned a new badge on {{site_name}}. <a href="{{site_url}}">View your profile.</a></p><p><a href="{{unsubscribe_url}}">Unsubscribe</a></p>' ),
+				array(
+					'subject'      => 'You earned a badge on {{site_name}}!',
+					'preview_text' => 'Congratulations on your new badge',
+					'body_html'    => '<p>Hi {{user_name}},</p><p>Congratulations! You earned a new badge on {{site_name}}. <a href="{{action_url}}">View your profile.</a></p><p><a href="{{unsubscribe_url}}">Unsubscribe</a></p>',
+				),
+			),
+			'bn.level_up'            => array(
+				array( 'subject' => 'You levelled up on {{site_name}}' ),
+				array( 'body_html' => '<p>Hi {{user_name}},</p><p>You have reached a new level on {{site_name}}. <a href="{{site_url}}">See your new level.</a></p><p><a href="{{unsubscribe_url}}">Unsubscribe</a></p>' ),
+				array(
+					'subject'      => 'You levelled up on {{site_name}}!',
+					'preview_text' => 'Your community level increased',
+					'body_html'    => '<p>Hi {{user_name}},</p><p>You have reached a new level on {{site_name}}. <a href="{{action_url}}">See your new level.</a></p><p><a href="{{unsubscribe_url}}">Unsubscribe</a></p>',
+				),
+			),
+			'bn.jetonomy_reply'      => array(
+				array( 'subject' => 'New reply to your {{site_name}} discussion' ),
+				array( 'body_html' => '<p>Hi {{user_name}},</p><p>Your discussion received a new reply on {{site_name}}. <a href="{{site_url}}">View the reply.</a></p><p><a href="{{unsubscribe_url}}">Unsubscribe</a></p>' ),
+				array(
+					'subject'      => 'New reply to your discussion — {{site_name}}',
+					'preview_text' => 'Someone replied to your discussion',
+					'body_html'    => '<p>Hi {{user_name}},</p><p>Your discussion received a new reply on {{site_name}}. <a href="{{action_url}}">View the reply.</a></p><p><a href="{{unsubscribe_url}}">Unsubscribe</a></p>',
+				),
+			),
+		);
+	}
+
 
 	/**
 	 * Seed a couple of generic, deletable space categories so the Spaces
