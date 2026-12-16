@@ -43,7 +43,7 @@ When a page must stay out of search engines (see below) and the other plugin pri
 Search engine indexing belongs to WordPress (**Settings > Reading**) and your SEO plugin. BuddyNext adds **noindex** to two kinds of page only, through WordPress or your SEO plugin, so the page has one robots tag:
 
 - community search results, the same way WordPress keeps its own search results out of search engines
-- a member's profile when the member turned off **Show my profile to search engines** in their privacy settings
+- a member's profile when the member turned off **Show my profile to search engines** in their privacy settings, or when a logged-out visitor cannot see it (**Who can see my profile** set to Followers, My connections or Only me), since the page then shows only "This profile is private"
 
 Either page keeps exactly one canonical link, its own, whichever SEO plugin is active: if the plugin prints none on a noindex page (Slim SEO), BuddyNext adds it.
 

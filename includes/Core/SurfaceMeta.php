@@ -259,6 +259,12 @@ final class SurfaceMeta {
 
 		$name = (string) $user->display_name;
 
+		// A profile a logged-out visitor cannot see, or whose owner opted out of
+		// search engines, is kept out of the index (PrivacyService::profile_is_indexable()).
+		if ( ! buddynext_service( 'privacy' )->profile_is_indexable( $user_id ) ) {
+			HeadMeta::force_noindex();
+		}
+
 		return array(
 			'url'         => PageRouter::profile_url( $user_id ),
 			'title'       => $name,

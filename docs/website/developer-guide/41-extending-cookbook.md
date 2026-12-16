@@ -454,8 +454,9 @@ Two things worth knowing before you rely on it:
   empty array from `buddynext_head_meta` to leave a page's head entirely to WordPress
   and the SEO plugin; `buddynext_head_meta_image` changes only the fallback image.
 - **One robots tag, for two pages only.** Indexing belongs to WordPress and the SEO
-  plugin. BuddyNext adds noindex only to community search results and to the profile of
-  a member who hid it, through `HeadMeta::force_noindex()`: core's `wp_robots` without an
+  plugin. BuddyNext adds noindex only to community search results and to a profile a
+  logged-out visitor cannot see or whose member hid it from search engines
+  (`PrivacyService::profile_is_indexable()`), through `HeadMeta::force_noindex()`: core's `wp_robots` without an
   SEO plugin, the plugin's own robots filter with one. A page a guest cannot open is a
   login redirect or a 404, so it gets no robots rule.
 

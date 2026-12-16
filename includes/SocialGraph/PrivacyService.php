@@ -430,6 +430,22 @@ class PrivacyService {
 	}
 
 	/**
+	 * Whether search engines may index a member's profile.
+	 *
+	 * Only a profile a logged-out visitor can see, whose owner left "Show my profile
+	 * to search engines" on. A profile for followers, connections or only its owner,
+	 * or one hidden from guests by moderation, shows a crawler only a lock line
+	 * under the member's name, so it is kept out of the index.
+	 *
+	 * @param int $user_id Profile owner.
+	 * @return bool
+	 */
+	public function profile_is_indexable( int $user_id ): bool {
+		return '0' !== (string) get_user_meta( $user_id, 'bn_privacy_search_indexable', true )
+			&& $this->can_view_profile( 0, $user_id );
+	}
+
+	/**
 	 * Whether a viewer's relationship to a member satisfies that member's
 	 * profile_visibility. Separate from can_view_profile() so a list can answer it
 	 * from batched maps instead of one query per row.

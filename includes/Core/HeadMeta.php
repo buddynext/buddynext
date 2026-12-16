@@ -279,8 +279,9 @@ final class HeadMeta {
 	 * Keep this page out of search engines, in the one robots tag the page prints.
 	 *
 	 * Called for two pages only: community search results (as core's wp_robots_noindex_search does for its own
-	 * search) and a member's profile when the member opted out of search engines. Everything else is left to
-	 * WordPress and the SEO plugin.
+	 * search) and a member's profile that search engines may not index (PrivacyService::profile_is_indexable():
+	 * not visible to a logged-out visitor, or the member opted out). Everything else is left to WordPress and the
+	 * SEO plugin.
 	 *
 	 * @return void
 	 */

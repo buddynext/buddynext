@@ -122,7 +122,7 @@ class SeoPluginMatrixTest extends \WP_UnitTestCase {
 	public static function matrix(): array {
 		$cases = array();
 		foreach ( array( 'none', 'yoast', 'rank_math', 'aioseo', 'seopress', 'tsf', 'slim_seo' ) as $plugin ) {
-			foreach ( array( 'profile', 'profile_opted_out', 'space', 'post', 'search', 'hub_root', 'wp_page' ) as $surface ) {
+			foreach ( array( 'profile', 'profile_opted_out', 'profile_private', 'profile_followers', 'profile_connections', 'space', 'post', 'search', 'hub_root', 'wp_page' ) as $surface ) {
 				$cases[ "$plugin / $surface" ] = array( $plugin, $surface );
 			}
 		}
@@ -163,16 +163,25 @@ class SeoPluginMatrixTest extends \WP_UnitTestCase {
 			'buddynext' => true,
 		);
 		switch ( $surface ) {
+			case 'profile_private':
+			case 'profile_followers':
+			case 'profile_connections':
+				// A profile a logged-out visitor cannot see shows a crawler a lock line under the
+				// member's name, even with "Show my profile to search engines" left on.
+				update_user_meta( $member, 'bn_privacy_profile_visibility', substr( $surface, 8 ) );
+				// Falls through: the same profile, locked to guests.
 			case 'profile_opted_out':
-				update_user_meta( $member, 'bn_privacy_search_indexable', '0' );
-				// Falls through: the same profile, now opted out.
+				if ( 'profile_opted_out' === $surface ) {
+					update_user_meta( $member, 'bn_privacy_search_indexable', '0' );
+				}
+				// Falls through: the same profile, now kept out of search engines.
 			case 'profile':
 				$expect = array(
 					'url'         => PageRouter::profile_url( $member ),
 					'doc_title'   => 'Ada Matrix · Profile',
 					'title'       => 'Ada Matrix',
 					'description' => 'Ada Matrix on Matrix Site.',
-					'noindex'     => 'profile_opted_out' === $surface,
+					'noindex'     => 'profile' !== $surface,
 				) + $item;
 				break;
 			case 'space':
@@ -555,6 +564,7 @@ class SeoPluginMatrixTest extends \WP_UnitTestCase {
 			'public profile'          => array( 'profile', true ),
 			'open space'              => array( 'space', true ),
 			'profile hidden (noindex)' => array( 'profile_opted_out', false ),
+			'profile only me (noindex)' => array( 'profile_private', false ),
 			'private space'           => array( 'private_space', false ),
 			'members page'            => array( 'hub_root', false ),
 			'WordPress page'          => array( 'wp_page', false ),
@@ -566,8 +576,11 @@ class SeoPluginMatrixTest extends \WP_UnitTestCase {
 	 */
 	public static function noindex_surfaces(): array {
 		return array(
-			'profile_opted_out' => array( 'profile_opted_out' ),
-			'search'            => array( 'search' ),
+			'profile_opted_out'   => array( 'profile_opted_out' ),
+			'profile_private'     => array( 'profile_private' ),
+			'profile_followers'   => array( 'profile_followers' ),
+			'profile_connections' => array( 'profile_connections' ),
+			'search'              => array( 'search' ),
 		);
 	}
 

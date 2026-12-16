@@ -1514,15 +1514,6 @@ class PageRouter {
 			}
 		}
 
-		// Per-profile search-engine opt-out. Members are indexable by default;
-		// only an explicit '0' on bn_privacy_search_indexable opts out. Runs
-		// here, before wp_head, so the page's one robots tag says noindex.
-		if ( 'people' === $hub && 'profile/view.php' === $template && ! empty( $context['user_id'] ) ) {
-			if ( '0' === (string) get_user_meta( (int) $context['user_id'], 'bn_privacy_search_indexable', true ) ) {
-				HeadMeta::force_noindex();
-			}
-		}
-
 		// Enqueue hub-specific asset bundles before wp_head() fires (which
 		// happens inside get_header() → theme's header.php).
 		$this->enqueue_hub_assets( $hub );

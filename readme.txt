@@ -139,6 +139,7 @@ MediaVerse's chat bubble alongside Messages, your own photos as profile picture 
 * Fix      - Linking an existing forum to a space brings its older topics into community search, not only the ones posted after the link.
 * Fix      - A hub page swap keeps the hub's slug, and a slug conflict names the page or post that holds it.
 * Fix      - A hidden Connections or Followers tab still opens its owner's pending requests, and answering the last one no longer reloads into a 404.
+* Fix      - A profile a logged-out visitor cannot see (Only me, Followers or My connections) is kept out of search engines, like a profile hidden from search engines.
 * Fix      - A licence activation failure shows in BuddyNext's own row on the Plugins screen.
 * Fix      - License and Add-ons highlight their own admin menu entry and carry their own browser title, and every other tab keeps its section's entry highlighted.
 * Fix      - Profile Fields > Add field opens even when the screen's script does not load.
