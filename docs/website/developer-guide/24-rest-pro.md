@@ -54,6 +54,8 @@ Plans are the membership plans. Plan CRUD lives under `/tiers`; the buyer-facing
 | GET | `/me/invoices` | Logged in | The caller's billing history, newest first. Query: `cursor`, `per_page` (default 20, max 50). Returns `{ items, next_cursor, total }`. |
 | GET | `/me/invoices/{id}` | Logged in | One of the caller's invoices with the amount, tax and discount lines; `404 bnpro_invoice_not_found` for anyone else's. |
 
+Every invoice carries `is_test` (true for an order placed through the Test gateway, which took no money) and `test_note` (the translated label to show beside its amount, `''` for a real payment). Show the note wherever the order's amount appears; never present a test order as a payment.
+
 #### The `capabilities` block on `/me/subscriptions`
 
 Every row carries `capabilities`, and **any client rendering a membership control should read it
