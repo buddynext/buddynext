@@ -24,11 +24,12 @@ Boot order is fixed and load-bearing: Free boots at `plugins_loaded:15` (firing 
 
 Pro reads existing Free services out of the container by key rather than instantiating Free classes itself. These are the keys Pro depends on; renaming or removing one in Free breaks Pro.
 
-**All 21 of them.** This list is derived from code (every `buddynext_service( '…' )` call and every `$c->get( '…' )` inside a Pro bind closure), not from a manifest field. If you rename a Free container key, every row here is a break.
+**All 22 of them.** This list is derived from code (every `buddynext_service( '…' )` call and every `$c->get( '…' )` inside a Pro bind closure), not from a manifest field. If you rename a Free container key, every row here is a break.
 
 | Key | Free class | Consumed by (Pro) | Purpose |
 |---|---|---|---|
 | `assets` | `AssetService` | `Membership\MembershipHub` | Enqueue shared styles/scripts on the membership hub. |
+| `blocks` | `SocialGraph\BlockService` | `Bridges\LearnomyBridge` | Read, add and remove a member's blocks so a member blocked in BuddyNext is blocked on Learnomy comments and reviews, and Learnomy's block list shows when each block was made (`blocked_users()`, `block()`, `unblock()`, `blocked_since()`). |
 | `email_sender` | `EmailSender` | `Email\DripService`, `Email\BroadcastService`, `Membership\SubscriptionEmailListener`, `Auth\LoginLinkEmail` | Send Pro campaign, drip, and subscription mail through Free's sender (so Free's per-type prefs and suppression still apply). |
 | `feed_cache` | `Feed\FeedCache` | `Core\Plugin` (feed rebind) | Passed to the AI feed subclass so the page-1 feed cache still engages. |
 | `follows` | `SocialGraph\FollowService` | `Core\Plugin` (feed rebind) | Follow graph for affinity-weighted ranking. |
