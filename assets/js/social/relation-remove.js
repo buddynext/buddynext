@@ -8,6 +8,9 @@
  *     <button data-bn-relation-remove>Unblock</button>
  *   </element>
  *
+ * A row carrying data-bn-reload reloads the page on success instead (it stood
+ * for content the relation hid, which only a fresh render can show).
+ *
  * On click the handler DELETEs /buddynext/v1/users/{id}/{relation}.
  * On success it removes the row from the DOM, toasts the row's
  * data-bn-done text and, when the list is now empty, swaps it for the list's
@@ -76,6 +79,12 @@ function installRelationRemove() {
 			row.remove();
 			if ( row.dataset.bnDone ) {
 				bnToast( row.dataset.bnDone, { tone: 'success' } );
+			}
+			// A row that stands for content the relation hid (a muted member's Posts
+			// tab) reloads, so what the member can see again is drawn.
+			if ( row.hasAttribute( 'data-bn-reload' ) ) {
+				window.location.reload();
+				return;
 			}
 			// The empty line is otherwise only drawn on a fresh page load.
 			if ( empty && ! list.querySelector( '[data-relation]' ) ) {

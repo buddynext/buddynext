@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BuddyNext 1.3.3\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/buddynext\n"
-"POT-Creation-Date: 2026-12-16T04:11:12+00:00\n"
+"POT-Creation-Date: 2026-12-16T04:30:20+00:00\n"
 "PO-Revision-Date: 2026-07-08T06:01:07+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -12490,6 +12490,7 @@ msgstr "静音"
 #: includes/Core/AssetService.php:1518 includes/Core/AssetService.php:2004
 #: templates/parts/member-card.php:240
 #: templates/parts/notifications-sidecard-muted.php:135
+#: templates/parts/profile/posts-panel.php:147
 #: templates/parts/settings-relations.php:65
 msgid "Unmute"
 msgstr "取消静音"
@@ -24852,9 +24853,19 @@ msgstr "%s 还没有发布过任何动态。"
 msgid "This account is private."
 msgstr "此账号为私密账号。"
 
-#: templates/parts/profile/posts-panel.php:125
+#. translators: %s: member display name.
+#: templates/parts/profile/posts-panel.php:129
+#, php-format
+msgid "You muted %s."
+msgstr "您已将 %s 设为静音。"
+
+#: templates/parts/profile/posts-panel.php:143
 msgid "Follow this member to see their posts."
 msgstr "关注该成员即可查看其动态。"
+
+#: templates/parts/profile/posts-panel.php:145
+msgid "Their posts are hidden from you. Unmute to see them again."
+msgstr "此成员的帖子已对您隐藏。取消静音即可再次查看。"
 
 #: templates/parts/profile/replies-panel.php:26
 msgid "No replies yet."

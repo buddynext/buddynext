@@ -117,12 +117,35 @@ else :
 		$bn_pl_icon  = 'lock';
 		$bn_pl_empty = __( 'This account is private.', 'buddynext' );
 	}
+
+	// Muted, as the feed does it: the viewer's mute hides this member's posts from
+	// them everywhere, so the empty list says so and offers Unmute, instead of
+	// claiming the member has never posted.
+	$bn_pl_muted = ! $bn_pl_private && 'posts' === $bn_pl_kind && ! $bn_pl_is_owner && $bn_pl_viewer > 0 && $bn_pl_subject > 0
+		&& buddynext_service( 'blocks' )->is_muted( $bn_pl_viewer, $bn_pl_subject );
+	if ( $bn_pl_muted ) {
+		$bn_pl_icon = 'bell-off';
+		/* translators: %s: member display name. */
+		$bn_pl_empty = sprintf( __( 'You muted %s.', 'buddynext' ), $bn_pl_name );
+	}
 	?>
-	<div class="bn-empty-state">
+	<div class="bn-empty-state"
+		<?php if ( $bn_pl_muted ) : ?>
+			data-relation="mute"
+			data-user-id="<?php echo absint( $bn_pl_subject ); ?>"
+			data-bn-nonce="<?php echo esc_attr( wp_create_nonce( 'wp_rest' ) ); ?>"
+			data-bn-reload
+		<?php endif; ?>
+	>
 		<div class="bn-empty-icon" aria-hidden="true"><?php buddynext_icon( $bn_pl_icon ); ?></div>
 		<div class="bn-empty-title"><?php echo esc_html( $bn_pl_empty ); ?></div>
 		<?php if ( $bn_pl_private ) : ?>
 			<div class="bn-empty-sub"><?php esc_html_e( 'Follow this member to see their posts.', 'buddynext' ); ?></div>
+		<?php elseif ( $bn_pl_muted ) : ?>
+			<div class="bn-empty-sub"><?php esc_html_e( 'Their posts are hidden from you. Unmute to see them again.', 'buddynext' ); ?></div>
+			<button type="button" class="bn-btn" data-variant="secondary" data-bn-relation-remove>
+				<?php esc_html_e( 'Unmute', 'buddynext' ); ?>
+			</button>
 		<?php endif; ?>
 	</div>
 	<?php
