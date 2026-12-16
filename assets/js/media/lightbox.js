@@ -45,6 +45,7 @@
 			download: overlay.querySelector( '[data-bn-lb-download]' ),
 			form:     overlay.querySelector( '[data-bn-lb-comment-form]' ),
 			input:    overlay.querySelector( '[data-bn-lb-comment-input]' ),
+			commentsOff: overlay.querySelector( '[data-bn-lb-comments-off]' ),
 			save:     overlay.querySelector( '[data-bn-lb-save]' ),
 			edit:     overlay.querySelector( '[data-bn-lb-edit]' ),
 			usePhoto: overlay.querySelectorAll( '[data-bn-lb-use-photo]' ),
@@ -321,6 +322,7 @@
 		clear( panel.author );
 		clear( panel.dmAuthor );
 		clear( panel.comments );
+		applyCommentsAllowed( null );
 		if ( panel.views ) { panel.views.textContent = ''; }
 		setFavorite( false );
 		// Download shows only once the engine says this item allows it.
@@ -339,6 +341,7 @@
 			if ( current !== id ) { return; }
 			renderAuthor( m, isDM ? panel.dmAuthor : panel.author );
 			applyAbuseControls( m );
+			applyCommentsAllowed( m );
 			if ( ! isDM ) {
 				var views = ( m.stats && m.stats.views ) || 0;
 				if ( panel.views ) {
@@ -1395,6 +1398,19 @@
 			} );
 	}
 
+	/**
+	 * MediaVerse owns whether an item takes comments (its per-item switch and the
+	 * mvs_can_comment filter) and says so as `allow_comments` on the media. When it
+	 * is false the composer goes and MediaVerse's note shows. null = not known yet.
+	 *
+	 * @param {Object|null} m Media REST response.
+	 */
+	function applyCommentsAllowed( m ) {
+		var off = !! m && false === m.allow_comments;
+		if ( panel.form ) { panel.form.hidden = off; }
+		if ( panel.commentsOff ) { panel.commentsOff.hidden = ! off; }
+	}
+
 	function reloadComments() {
 		if ( current ) { loadComments( current ); }
 	}
@@ -1411,9 +1427,11 @@
 			: api( '/media/' + id + '/comments', { method: 'POST', json: { content: val } } );
 		write.then( function () {
 			if ( current === id ) { loadComments( id ); }
-		} ).catch( function () {
-			// Give the text back rather than losing what the member typed.
+		} ).catch( function ( res ) {
+			// Give the text back rather than losing what the member typed, and say
+			// why (the server's own message, e.g. comments turned off for the item).
 			if ( current === id && ! panel.input.value ) { panel.input.value = val; }
+			notify( window.buddynextRest.restError( res, __( 'Could not post your comment. Try again.', 'buddynext' ) ), 'error' );
 		} );
 	}
 

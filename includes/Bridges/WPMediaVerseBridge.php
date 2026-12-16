@@ -169,6 +169,9 @@ class WPMediaVerseBridge {
 			return;
 		}
 
+		// A post carrying a MediaVerse item whose comments are off takes no comment (MediaVerse's rule).
+		add_filter( 'buddynext_comment_before_save', array( $this, 'refuse_comment_on_closed_media' ), 10, 3 );
+
 		// Tell WPMediaVerse that BuddyNext is active so it skips its own
 		// floating chat panel, standalone messages page, and notifications.
 		add_filter( 'mvs_buddynext_active', '__return_true' );
@@ -2491,6 +2494,53 @@ class WPMediaVerseBridge {
 		// Fallback: the Explore feed (never a standalone media page, never a 404).
 		$explore_id = (int) get_option( 'mvs_page_explore', 0 );
 		return $explore_id > 0 ? (string) get_permalink( $explore_id ) : '';
+	}
+
+	/**
+	 * Whether any of these MediaVerse items refuses comments from this member.
+	 *
+	 * MediaVerse owns the rule: its per-item "Allow comments on this media" switch and the
+	 * mvs_can_comment filter, answered by CommentService::can_comment() (MediaVerse 2.8.1).
+	 * An older MediaVerse has no such switch, so nothing is closed.
+	 *
+	 * @param array<int,int>|string|null $media_ids Media ids (a post's media_ids, decoded or JSON).
+	 * @param int                        $user_id   Member.
+	 * @return bool
+	 */
+	public static function comments_closed( $media_ids, int $user_id ): bool {
+		$ask = array( '\\WPMediaVerse\\Services\\CommentService', 'can_comment' );
+		if ( ! is_callable( $ask ) ) { // The class and its method, as an older MediaVerse has neither.
+			return false;
+		}
+		$ids = is_string( $media_ids ) ? json_decode( $media_ids, true ) : $media_ids;
+		foreach ( array_filter( array_map( 'intval', (array) $ids ) ) as $media_id ) {
+			if ( ! call_user_func( $ask, $media_id, $user_id ) ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * Refuse a new comment on a post that carries a MediaVerse item with comments off.
+	 *
+	 * Hooked on buddynext_comment_before_save. The same answer the Comment control reads
+	 * (comments_closed()), so the offer and the write cannot disagree.
+	 *
+	 * @param array<string,mixed>|\WP_Error $data       Comment data.
+	 * @param int                           $user_id    Author.
+	 * @param int|null                      $comment_id Null on create.
+	 * @return array<string,mixed>|\WP_Error
+	 */
+	public function refuse_comment_on_closed_media( $data, $user_id, $comment_id = null ) {
+		if ( null !== $comment_id || ! is_array( $data ) || 'post' !== (string) ( $data['object_type'] ?? '' ) ) {
+			return $data;
+		}
+		$post = ( new PostService() )->get( (int) ( $data['object_id'] ?? 0 ) );
+		if ( is_array( $post ) && self::comments_closed( $post['media_ids'] ?? array(), (int) $user_id ) ) {
+			return new \WP_Error( 'mvs_comments_off', __( 'Comments are turned off for this item.', 'buddynext' ), array( 'status' => 403 ) );
+		}
+		return $data;
 	}
 
 	/**

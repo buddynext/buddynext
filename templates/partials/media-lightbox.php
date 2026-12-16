@@ -191,6 +191,8 @@ $bn_lb_can_interact = is_user_logged_in();
 					<input type="text" class="bn-lightbox__comment-input" data-bn-lb-comment-input aria-label="<?php esc_attr_e( 'Add a comment', 'buddynext' ); ?>" placeholder="<?php esc_attr_e( 'Add a comment…', 'buddynext' ); ?>" autocomplete="off">
 					<button type="submit" class="bn-btn" data-variant="primary" data-size="sm"><?php echo esc_html_x( 'Post', 'verb: publish button', 'buddynext' ); ?></button>
 				</form>
+					<?php // Shown in place of the form when MediaVerse says the item takes no comments (lightbox.js reads allow_comments). ?>
+				<p class="bn-lightbox__comment-login" data-bn-lb-comments-off hidden><?php esc_html_e( 'Comments are turned off for this item.', 'buddynext' ); ?></p>
 				<?php else : ?>
 					<?php
 					// Same idiom as ShortcodeService: BuddyNext's own auth page when the
