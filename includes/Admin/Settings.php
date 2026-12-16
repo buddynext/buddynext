@@ -2709,9 +2709,13 @@ class Settings extends AdminPageBase implements ProvidesSettings {
 		// FeatureRegistry::labels() inside by_group()) so the "Requires: …" line
 		// reads "Activity feed", not the raw "feed" slug.
 		$slug_labels = array();
+		$dependants  = array(); // Feature slug => labels of the features that need it.
 		foreach ( $groups as $group_features ) {
 			foreach ( $group_features as $group_feature ) {
 				$slug_labels[ (string) $group_feature['slug'] ] = (string) $group_feature['label'];
+				foreach ( (array) ( $group_feature['depends_on'] ?? array() ) as $dep_slug ) {
+					$dependants[ (string) $dep_slug ][] = (string) $group_feature['label'];
+				}
 			}
 		}
 
@@ -2787,6 +2791,15 @@ class Settings extends AdminPageBase implements ProvidesSettings {
 					&& array_key_exists( 'presence_met', $feature )
 					&& ! $feature['presence_met'];
 
+				// A feature whose required feature is off is forced off by the registry: its
+				// toggle is locked, with the reason, until that feature is on again.
+				$unmet = array();
+				foreach ( (array) $feature['depends_on'] as $dep_slug ) {
+					if ( ! $registry->is_enabled( (string) $dep_slug ) ) {
+						$unmet[] = $slug_labels[ (string) $dep_slug ] ?? (string) $dep_slug;
+					}
+				}
+
 				// The badge describes the SHIP DEFAULT (from $tier), not the live
 				// toggle state ($current) beside it. Word it as "… by default" so it
 				// can never be misread as "this feature is currently on/off" when the
@@ -2843,6 +2856,25 @@ class Settings extends AdminPageBase implements ProvidesSettings {
 									esc_html__( 'Requires: %s', 'buddynext' ),
 									esc_html( implode( ', ', $dep_labels ) )
 								);
+								if ( array() !== $unmet ) {
+									echo ' ';
+									printf(
+										/* translators: %s: list of feature names that are switched off */
+										esc_html__( 'Off until %s is turned on again.', 'buddynext' ),
+										esc_html( implode( ', ', $unmet ) )
+									);
+								}
+								?>
+							</p>
+						<?php endif; ?>
+						<?php if ( ! $is_mandatory && '' === $managed_url && ! empty( $dependants[ $slug ] ) ) : ?>
+							<p class="bn-feature-row__deps">
+								<?php
+								printf(
+									/* translators: %s: list of feature names that need this one */
+									esc_html__( 'Needed by: %s. Turning this off turns those off too.', 'buddynext' ),
+									esc_html( implode( ', ', $dependants[ $slug ] ) )
+								);
 								?>
 							</p>
 						<?php endif; ?>
@@ -2873,12 +2905,12 @@ class Settings extends AdminPageBase implements ProvidesSettings {
 							<span class="bn-feature-row__locked" aria-label="<?php esc_attr_e( 'This feature is always on and cannot be disabled.', 'buddynext' ); ?>">
 								<?php buddynext_icon( 'lock' ); ?>
 							</span>
-						<?php elseif ( $dep_missing ) : ?>
+						<?php elseif ( $dep_missing || array() !== $unmet ) : ?>
 							<?php
 							// Re-post the stored value untouched so saving while the
-							// plugin is absent never strands the feature off — when the
-							// plugin returns, the owner's prior intent (or the tier
-							// default) resolves normally.
+							// plugin (or the required feature) is absent never strands
+							// the feature off: when it returns, the owner's prior intent
+							// (or the tier default) resolves normally.
 							if ( array_key_exists( $slug, $state ) ) :
 								?>
 								<input
@@ -2886,13 +2918,25 @@ class Settings extends AdminPageBase implements ProvidesSettings {
 									name="buddynext_features[<?php echo esc_attr( $slug ); ?>]"
 									value="<?php echo filter_var( $state[ $slug ], FILTER_VALIDATE_BOOLEAN ) ? '1' : '0'; ?>">
 							<?php endif; ?>
-							<label class="bn-toggle-label" title="<?php echo esc_attr( sprintf( /* translators: %s: required plugin name */ __( 'Requires the %s plugin', 'buddynext' ), $required_plugin ) ); ?>">
+							<?php
+							$bn_lock_reason = $dep_missing
+								/* translators: %s: required plugin name */
+								? sprintf( __( 'Requires the %s plugin', 'buddynext' ), $required_plugin )
+								/* translators: %s: list of feature names that are switched off */
+								: sprintf( __( 'Turn on %s first', 'buddynext' ), implode( ', ', $unmet ) );
+							$bn_lock_label = $dep_missing
+								/* translators: %s: feature label */
+								? sprintf( __( '%s (unavailable, required plugin not active)', 'buddynext' ), $feature['label'] )
+								/* translators: 1: feature label, 2: list of feature names that are switched off */
+								: sprintf( __( '%1$s (off until %2$s is turned on)', 'buddynext' ), $feature['label'], implode( ', ', $unmet ) );
+							?>
+							<label class="bn-toggle-label" title="<?php echo esc_attr( $bn_lock_reason ); ?>">
 								<input
 									type="checkbox"
 									value="1"
 									disabled
 									role="switch"
-									aria-label="<?php echo esc_attr( sprintf( /* translators: %s: feature label */ __( '%s (unavailable, required plugin not active)', 'buddynext' ), $feature['label'] ) ); ?>">
+									aria-label="<?php echo esc_attr( $bn_lock_label ); ?>">
 								<span class="bn-toggle--inline"></span>
 							</label>
 						<?php else : ?>

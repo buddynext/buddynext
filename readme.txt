@@ -118,6 +118,7 @@ Meeting settings for each space, with the choice of meeting style and who schedu
 * Fix      - In a group message thread each incoming message shows its sender's name and avatar, on page load and as new messages arrive, instead of the group's initials.
 * Fix      - Blocking a member from their profile replaces the profile with a You blocked page and a link to manage blocked members, so no Follow or Connect button is left to press, and opening that profile later shows the same page instead of Page not found.
 * Fix      - The Plain and Preview tabs of an email template no longer show an empty bordered bar above the text and the email preview.
+* Fix      - On the Features tab a feature whose required feature is off is locked with the reason and keeps your choice for when it is turned back on, and a feature others need names them, so switching Reactions off visibly turns off Custom reactions.
 * Dev      - The Search engine indexing setting is removed and an existing choice there no longer applies: indexing is left to WordPress (Settings > Reading) and your SEO plugin. BuddyNext adds noindex only to community search results and to a member's profile when the member opted out.
 * Dev      - The release build runs the unit tests, flow audit, cert and journeys once.
 * Dev      - New filters buddynext_welcome_covered_by_sources and buddynext_linked_join_welcome_email let a partner whose order joins a member to a linked community send its one email in place of BuddyNext's welcome.
