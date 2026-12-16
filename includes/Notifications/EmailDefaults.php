@@ -126,17 +126,66 @@ final class EmailDefaults {
 	public static function template( string $type ): ?object {
 		global $wpdb;
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		$row = $wpdb->get_row( $wpdb->prepare( "SELECT subject, preview_text, body_html, enabled FROM {$wpdb->prefix}bn_email_templates WHERE type = %s", $type ) );
-		if ( is_object( $row ) ) {
-			return $row;
+		$row     = $wpdb->get_row( $wpdb->prepare( "SELECT subject, preview_text, body_html, enabled FROM {$wpdb->prefix}bn_email_templates WHERE type = %s", $type ) );
+		$default = self::default_template( $type );
+		if ( ! is_object( $row ) ) {
+			return null === $default ? null : (object) ( $default + array( 'enabled' => 1 ) );
 		}
-		foreach ( \BuddyNext\Core\Installer::email_template_seeds() as $seed ) {
+		// The owner's fields over the live default: a field they left alone is stored empty and renders translated.
+		foreach ( null === $default ? array() : self::FIELDS as $field ) {
+			if ( self::is_live( $field, $row->$field ) ) {
+				$row->$field = $default[ $field ];
+			}
+		}
+		return $row;
+	}
+
+	/**
+	 * A type's default fields in the current language, or null for a type with no default.
+	 *
+	 * @since 1.3.3
+	 *
+	 * @param string $type Template type.
+	 * @return array<string,string>|null subject, preview_text, body_html.
+	 */
+	public static function default_template( string $type ): ?array {
+		foreach ( self::default_rows() as $seed ) {
 			if ( $type === (string) $seed['type'] ) {
-				return (object) ( array_intersect_key( $seed, array_flip( self::FIELDS ) ) + array( 'enabled' => 1 ) );
+				return array_map( 'strval', array_intersect_key( $seed, array_flip( self::FIELDS ) ) );
 			}
 		}
 		return null;
 	}
+
+	/**
+	 * Every default template: BuddyNext's, plus each one an add-on registers whether or not the feature
+	 * that sends it is on, so a stored copy of it is recognised as a default either way.
+	 *
+	 * @return array<int, array<string,string>> Rows: type, subject, preview_text, body_html.
+	 */
+	private static function default_rows(): array {
+		$rows = \BuddyNext\Core\Installer::email_template_seeds();
+		$seen = array_flip( array_column( $rows, 'type' ) );
+		/**
+		 * Register an add-on's default email templates for every feature state.
+		 *
+		 * The Email Templates catalogue lists a template only while its feature is on; this list is what
+		 * a stored copy is compared with, so it must not depend on that. Built through __() so it is read
+		 * in each shipped language.
+		 *
+		 * @since 1.3.3
+		 *
+		 * @param array<int, array<string,string>> $rows Rows: type, subject, preview_text, body_html.
+		 */
+		foreach ( (array) apply_filters( 'buddynext_email_default_templates', array() ) as $row ) {
+			if ( is_array( $row ) && ! isset( $seen[ (string) ( $row['type'] ?? '' ) ] ) ) {
+				$rows[]                        = $row;
+				$seen[ (string) $row['type'] ] = true;
+			}
+		}
+		return $rows;
+	}
+
 
 	/**
 	 * Run $build untranslated, then once per language BuddyNext or BuddyNext Pro ships a catalogue for.
@@ -233,7 +282,7 @@ final class EmailDefaults {
 	 */
 	private static function known_defaults( ?array $history ): array {
 		$known = array();
-		foreach ( self::every_language( array( \BuddyNext\Core\Installer::class, 'email_template_seeds' ) ) as $seeds ) {
+		foreach ( self::every_language( array( self::class, 'default_rows' ) ) as $seeds ) {
 			foreach ( (array) $seeds as $seed ) {
 				foreach ( self::FIELDS as $field ) {
 					$known[ (string) $seed['type'] ][ $field ][] = self::normalise( (string) ( $seed[ $field ] ?? '' ) );
@@ -250,48 +299,7 @@ final class EmailDefaults {
 		return $known;
 	}
 
-	/**
-	 * Whether these template fields are all a default the template has had, in any shipped language.
-	 *
-	 * @since 1.3.3
-	 *
-	 * @param string                                                $type   Template type.
-	 * @param array<string,string>                                  $fields subject, preview_text, body_html.
-	 * @param array<string, array<string, array<int, string>>>|null $known  known_defaults(), when already built.
-	 * @return bool
-	 */
-	public static function is_untouched( string $type, array $fields, ?array $known = null ): bool {
-		$known = $known ?? self::known_defaults( null );
-		if ( ! isset( $known[ $type ] ) ) {
-			return false;
-		}
-		foreach ( self::FIELDS as $field ) {
-			if ( ! in_array( self::normalise( (string) ( $fields[ $field ] ?? '' ) ), $known[ $type ][ $field ] ?? array(), true ) ) {
-				return false;
-			}
-		}
-		return true;
-	}
 
-	/**
-	 * Stored rows that are only a default (switched on, every field a known default): their ids.
-	 *
-	 * @param array<string, array<string, mixed>>|null $history Defaults to history().
-	 * @return array<int, int>
-	 */
-	private static function untouched_ids( ?array $history ): array {
-		global $wpdb;
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		$rows  = (array) $wpdb->get_results( "SELECT id, type, subject, preview_text, body_html FROM {$wpdb->prefix}bn_email_templates WHERE enabled = 1", ARRAY_A );
-		$known = array() === $rows ? array() : self::known_defaults( $history );
-		$ids   = array();
-		foreach ( $rows as $row ) {
-			if ( self::is_untouched( (string) $row['type'], $row, $known ) ) {
-				$ids[] = (int) $row['id'];
-			}
-		}
-		return $ids;
-	}
 
 	/**
 	 * Every registered default change.
@@ -313,83 +321,99 @@ final class EmailDefaults {
 	}
 
 	/**
-	 * Delete every stored row that is only a default, and update every unedited field of an edited row
-	 * to its current default.
+	 * Let every stored default go live again: delete each switched-on row that holds only defaults, and
+	 * clear each field of the other rows that still holds a default (current or earlier, in any shipped
+	 * language), so that field renders from the translation. The owner's own words are kept.
 	 *
 	 * @param array<string, array<string, mixed>>|null $history Defaults to history().
-	 * @return int Rows deleted plus template fields updated.
+	 * @return int Rows deleted plus fields cleared.
 	 */
 	public static function refresh_unedited( ?array $history = null ): int {
 		global $wpdb;
 
-		// A row that is only a default is deleted, so the template renders from the translation and
-		// follows the site language. Then the untouched fields of an edited row move to the current wording.
-		$updated = 0;
-		foreach ( self::untouched_ids( $history ) as $id ) {
+		$changed = 0;
+		foreach ( self::stored_defaults( $history ) as $id => $fields ) {
+			if ( null === $fields ) {
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+				$changed += (int) $wpdb->delete( $wpdb->prefix . 'bn_email_templates', array( 'id' => $id ), array( '%d' ) );
+				continue;
+			}
+			// updated_at is kept as it was: this is a wording refresh, not an owner edit.
+			$clear = array();
+			foreach ( $fields as $field ) {
+				$clear[ $field ] = self::live_value( $field );
+			}
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-			$updated += (int) $wpdb->delete( $wpdb->prefix . 'bn_email_templates', array( 'id' => $id ), array( '%d' ) );
-		}
-		foreach ( self::stale_rows( $history ) as $hit ) {
-			// Column from the FIELDS whitelist; every value is prepared. updated_at is
-			// kept as it was: this is a wording refresh, not an owner edit.
-			// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-			$updated += (int) $wpdb->query(
-				$wpdb->prepare(
-					"UPDATE {$wpdb->prefix}bn_email_templates SET `{$hit['field']}` = %s, updated_at = updated_at WHERE id = %d",
-					$hit['current'],
-					$hit['id']
-				)
-			);
-			// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			$wpdb->update( $wpdb->prefix . 'bn_email_templates', $clear, array( 'id' => $id ), null, array( '%d' ) );
+			$changed += count( $fields );
 		}
 
-		return $updated;
+		return $changed;
 	}
 
 	/**
-	 * How many templates still carry an old default somewhere (for Tools > Repair).
+	 * How many stored templates still hold a default somewhere (for Tools > Repair).
 	 *
 	 * @param array<string, array<string, mixed>>|null $history Defaults to history().
 	 * @return int Number of templates refresh_unedited() would change.
 	 */
 	public static function outdated_count( ?array $history = null ): int {
-		return count( array_unique( array_merge( self::untouched_ids( $history ), array_column( self::stale_rows( $history ), 'id' ) ) ) );
+		return count( self::stored_defaults( $history ) );
 	}
 
 	/**
-	 * Stored template fields that still equal a previous default.
-	 *
-	 * Compared after normalise(), so a copy that only differs in the whitespace
-	 * between tags (an editor save puts each paragraph on its own line) still
-	 * counts as unedited. Any change to the words is an edit and is kept.
+	 * Stored rows that hold a default: id => null when the whole row is only defaults and switched on
+	 * (delete it), else the fields that hold one (clear them).
 	 *
 	 * @param array<string, array<string, mixed>>|null $history Defaults to history().
-	 * @return array<int, array{id: int, field: string, current: string}>
+	 * @return array<int, array<int, string>|null>
 	 */
-	private static function stale_rows( ?array $history ): array {
+	private static function stored_defaults( ?array $history ): array {
 		global $wpdb;
-
-		$hits = array();
-		foreach ( self::stale_fields( $history ) as $change ) {
-			$old = array_map( array( self::class, 'normalise' ), $change['old'] );
-			// Column from the FIELDS whitelist; the type is prepared.
-			// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-			$rows = (array) $wpdb->get_results(
-				$wpdb->prepare( "SELECT id, `{$change['field']}` AS value FROM {$wpdb->prefix}bn_email_templates WHERE type = %s", $change['type'] ),
-				ARRAY_A
-			);
-			// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-			foreach ( $rows as $row ) {
-				if ( in_array( self::normalise( (string) $row['value'] ), $old, true ) ) {
-					$hits[] = array(
-						'id'      => (int) $row['id'],
-						'field'   => $change['field'],
-						'current' => $change['current'],
-					);
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$rows  = (array) $wpdb->get_results( "SELECT id, type, subject, preview_text, body_html, enabled FROM {$wpdb->prefix}bn_email_templates", ARRAY_A );
+		$known = array() === $rows ? array() : self::known_defaults( $history );
+		$out   = array();
+		foreach ( $rows as $row ) {
+			$type     = (string) $row['type'];
+			$defaults = array();
+			$live     = 0;
+			foreach ( self::FIELDS as $field ) {
+				if ( self::is_live( $field, $row[ $field ] ) ) {
+					++$live;
+				} elseif ( isset( $known[ $type ][ $field ] ) && in_array( self::normalise( (string) $row[ $field ] ), $known[ $type ][ $field ], true ) ) {
+					$defaults[] = $field;
 				}
 			}
+			if ( count( self::FIELDS ) === $live + count( $defaults ) && 1 === (int) $row['enabled'] && isset( $known[ $type ] ) ) {
+				$out[ (int) $row['id'] ] = null;
+			} elseif ( array() !== $defaults ) {
+				$out[ (int) $row['id'] ] = $defaults;
+			}
 		}
-		return $hits;
+		return $out;
+	}
+
+	/**
+	 * The stored value that means "this field is the default": an empty subject or body (neither can be
+	 * sent empty), a NULL preheader (an empty one is the owner's choice).
+	 *
+	 * @param string $field Column.
+	 * @return string|null
+	 */
+	private static function live_value( string $field ): ?string {
+		return 'preview_text' === $field ? null : '';
+	}
+
+	/**
+	 * Whether a stored field value means "use the default".
+	 *
+	 * @param string $field Column.
+	 * @param mixed  $value Stored value.
+	 * @return bool
+	 */
+	private static function is_live( string $field, $value ): bool {
+		return 'preview_text' === $field ? null === $value : '' === (string) $value;
 	}
 
 	/**
@@ -400,41 +424,5 @@ final class EmailDefaults {
 	 */
 	private static function normalise( string $value ): string {
 		return trim( (string) preg_replace( '/>\s+</', '><', str_replace( "\r\n", "\n", $value ) ) );
-	}
-
-	/**
-	 * The (type, field) pairs that have previous defaults to replace.
-	 *
-	 * @param array<string, array<string, mixed>>|null $history Defaults to history().
-	 * @return array<int, array{type: string, field: string, current: string, old: array<int,string>}>
-	 */
-	private static function stale_fields( ?array $history ): array {
-		$changes = array();
-		foreach ( ( null === $history ? self::history() : $history ) as $type => $entry ) {
-			$current  = (array) ( $entry['current'] ?? array() );
-			$previous = (array) ( $entry['previous'] ?? array() );
-			foreach ( self::FIELDS as $field ) {
-				if ( ! isset( $current[ $field ] ) ) {
-					continue;
-				}
-				$now = (string) $current[ $field ];
-				$old = array();
-				foreach ( $previous as $version ) {
-					$value = (string) ( ( (array) $version )[ $field ] ?? '' );
-					if ( '' !== $value && $value !== $now ) {
-						$old[] = $value;
-					}
-				}
-				if ( array() !== $old ) {
-					$changes[] = array(
-						'type'    => (string) $type,
-						'field'   => $field,
-						'current' => $now,
-						'old'     => array_values( array_unique( $old ) ),
-					);
-				}
-			}
-		}
-		return $changes;
 	}
 }

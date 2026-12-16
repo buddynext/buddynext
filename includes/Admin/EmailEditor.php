@@ -485,7 +485,7 @@ class EmailEditor {
 	 * @param string $type         Template type identifier.
 	 * @param string $subject      Email subject line.
 	 * @param string $preview_text Inbox preview text.
-	 * @param string $body_html    HTML body.
+	 * @param string $body_html    HTML body. A field equal to the current default is stored as the default (empty).
 	 * @param bool   $enabled      Whether the template is active.
 	 * @return bool True on success.
 	 */
@@ -495,16 +495,16 @@ class EmailEditor {
 
 		$existing = $this->get_saved( $type );
 
-		// The default, switched on, is not stored: it renders from the translation and follows the
-		// site language. Saving it unchanged removes any stored copy instead of writing one.
-		if ( $enabled && \BuddyNext\Notifications\EmailDefaults::is_untouched(
-			$type,
-			array(
-				'subject'      => $subject,
-				'preview_text' => $preview_text,
-				'body_html'    => $body_html,
-			)
-		) ) {
+		// Only the fields the owner changed are stored: a field equal to the default the editor showed
+		// (the current language) is stored empty (a NULL preheader) and renders from the translation, so
+		// it keeps following the site language. A switched-on template with no changed field has no row.
+		$default      = \BuddyNext\Notifications\EmailDefaults::default_template( $type );
+		$same         = static fn( string $field, string $value ): bool => null !== $default
+			&& trim( (string) preg_replace( '/>\s+</', '><', $value ) ) === trim( (string) preg_replace( '/>\s+</', '><', (string) $default[ $field ] ) );
+		$subject      = $same( 'subject', $subject ) ? '' : $subject;
+		$preview_text = $same( 'preview_text', $preview_text ) ? null : $preview_text;
+		$body_html    = $same( 'body_html', $body_html ) ? '' : $body_html;
+		if ( $enabled && '' === $subject && null === $preview_text && '' === $body_html ) {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 			return ! $existing || false !== $wpdb->delete( $table, array( 'type' => $type ), array( '%s' ) );
 		}
@@ -571,7 +571,7 @@ class EmailEditor {
 			return false;
 		}
 
-		$saved    = $this->get_saved( $slug );
+		$saved    = \BuddyNext\Notifications\EmailDefaults::template( $slug );
 		$defaults = self::with_seed_wording( $slug, $defaults );
 		$subject  = $draft['subject'] ?? ( $saved ? $saved->subject : $defaults['subject'] );
 		$body     = $draft['body'] ?? ( $saved ? $saved->body_html : $defaults['body'] );
@@ -841,7 +841,8 @@ class EmailEditor {
 			$active_def     = $first_category[ $active_slug ];
 		}
 
-		$saved        = $this->get_saved( $active_slug );
+		// What sends: the owner's changed fields over the live default.
+		$saved        = \BuddyNext\Notifications\EmailDefaults::template( $active_slug );
 		$active_def   = self::with_seed_wording( $active_slug, $active_def );
 		$subject      = $saved ? $saved->subject : $active_def['subject'];
 		$preview_text = $saved ? $saved->preview_text : $active_def['preview'];

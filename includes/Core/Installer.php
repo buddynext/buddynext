@@ -540,8 +540,9 @@ class Installer {
 	 * Bump when a default in email_default_history() changes, so the upgrade moves
 	 * unedited copies to the new wording.
 	 * 7 (1.3.3): defaults are no longer stored; the step deletes every row that is only a default.
+	 * 8 (1.3.3): and clears each default field of an edited row, so only the owner's own words are stored.
 	 */
-	private const EMAIL_DEFAULTS_VERSION = 7;
+	private const EMAIL_DEFAULTS_VERSION = 8;
 
 	/**
 	 * Ids of the posts, comments and share notes the old save path wrote (see run()).

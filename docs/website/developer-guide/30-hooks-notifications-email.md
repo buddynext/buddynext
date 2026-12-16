@@ -190,6 +190,7 @@ Narrower hooks around message copy, delivery tuning, and the notification templa
 | `buddynext_email_header_html` | filter | The email header block (inside the coloured header cell) is built. | `string $header_html, string $subject` |
 | `buddynext_email_footer_html` | filter | The email footer block is built. | `string $footer_html, string $subject` |
 | `buddynext_email_default_history` | filter | The email template registry loads, so a plugin can register templates whose default wording changed. | `array $history` (template type => `current`, `previous` list) |
+| `buddynext_email_default_templates` | filter | BuddyNext compares stored email templates with every default (update and Tools > Repair), so an add-on registers its default templates whether or not the feature that sends them is on. Build the strings through `__()`: they are read in every shipped language. | `array $rows` (each: `type`, `subject`, `preview_text`, `body_html`) |
 | `buddynext_notification_prefs_channels_after` | action | Inside the Channels card of the notification preferences page, after the core channel toggles and inside the `buddynext/notification-prefs` Interactivity scope. | `int $current_user_id` |
 | `buddynext_notifications_before` / `buddynext_notifications_after` | action | Before and after the notifications page content. | `int $current_user_id` |
 

@@ -23,6 +23,7 @@ use WP_UnitTestCase;
  * @covers \BuddyNext\Notifications\EmailDefaults::template
  * @covers \BuddyNext\Notifications\EmailDefaults::refresh_unedited
  * @covers \BuddyNext\Admin\EmailEditor::save
+ * @covers \BuddyNext\Notifications\EmailDefaults::default_template
  */
 class EmailDefaultFollowsLanguageTest extends WP_UnitTestCase {
 
@@ -94,6 +95,19 @@ class EmailDefaultFollowsLanguageTest extends WP_UnitTestCase {
 		$this->assertNotSame( $english, $german, 'The German catalogue translates the subject.' );
 
 		$this->assertSame( str_replace( array( '{{actor_name}}', '{{site_name}}' ), array( 'Jonas', wp_specialchars_decode( buddynext_site_name(), ENT_QUOTES ) ), $german ), $this->send_follow() );
+	}
+
+	public function test_an_edit_stores_only_the_changed_field(): void {
+		$this->site_in_german();
+		$german = EmailDefaults::template( self::TYPE );
+		$this->assertTrue( ( new EmailEditor() )->save( self::TYPE, (string) $german->subject, (string) $german->preview_text, '<p>Unser eigener Text.</p>', true ) );
+
+		unload_textdomain( 'buddynext' ); // The site switches to English.
+		$english = EmailDefaults::in_english( static fn() => EmailDefaults::default_template( self::TYPE ) );
+		$sent    = EmailDefaults::template( self::TYPE );
+		$this->assertSame( $english['subject'], $sent->subject, 'The untouched subject follows the language.' );
+		$this->assertSame( $english['preview_text'], $sent->preview_text, 'The untouched preheader follows the language.' );
+		$this->assertSame( '<p>Unser eigener Text.</p>', $sent->body_html, 'The edited body is as written.' );
 	}
 
 	public function test_an_old_stored_default_is_deleted_and_an_edit_is_kept(): void {
