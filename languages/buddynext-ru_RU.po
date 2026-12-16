@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BuddyNext 1.3.3\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/buddynext\n"
-"POT-Creation-Date: 2026-12-16T06:55:30+00:00\n"
+"POT-Creation-Date: 2026-12-16T07:47:18+00:00\n"
 "PO-Revision-Date: 2026-07-01T06:06:38+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -20,8 +20,8 @@ msgstr ""
 #: includes/Admin/AdminHub.php:1864 includes/Admin/NavMenuMetabox.php:69
 #: includes/Admin/NavMenuMetabox.php:145 includes/Auth/AuthRestHealth.php:98
 #: includes/Blocks/BlockRegistrar.php:235 includes/Core/CronScheduler.php:313
-#: includes/Core/Installer.php:640 includes/Core/Installer.php:693
-#: includes/Core/Installer.php:727 includes/Moderation/SafeguardService.php:685
+#: includes/Core/Installer.php:641 includes/Core/Installer.php:694
+#: includes/Core/Installer.php:728 includes/Moderation/SafeguardService.php:685
 #: includes/Privacy/PrivacyTools.php:102 includes/Privacy/PrivacyTools.php:113
 #: includes/Privacy/PrivacyTools.php:128
 #: includes/Realtime/PresenceService.php:139
@@ -205,7 +205,7 @@ msgstr "В корзину"
 
 #: bootstrap.php:1539 includes/Admin/ActivityAdmin.php:354
 #: includes/Admin/ActivityAdmin.php:438 includes/Admin/AdminPageBase.php:924
-#: includes/Admin/EmailEditor.php:1284 includes/Admin/EmailEditor.php:1329
+#: includes/Admin/EmailEditor.php:1288 includes/Admin/EmailEditor.php:1333
 #: includes/Admin/Members.php:2382 includes/Admin/Members/AvatarSettings.php:89
 #: includes/Admin/Members/ProfileFieldsManager.php:2241
 #: includes/Admin/Members/ProfileFieldsManager.php:2420
@@ -1015,7 +1015,7 @@ msgstr "Массовые действия"
 msgid "Delete"
 msgstr "Удалить"
 
-#: includes/Admin/ActivityAdmin.php:252 includes/Admin/Settings.php:3708
+#: includes/Admin/ActivityAdmin.php:252 includes/Admin/Settings.php:3752
 #: includes/Core/AssetService.php:2587 templates/auth/login.php:185
 #: templates/auth/signup.php:519 assets/js/admin/activity-bulk.js:61
 #: assets/js/admin/settings.js:444 assets/js/admin/settings.js:457
@@ -1073,7 +1073,7 @@ msgstr "Взаимодействие"
 #: includes/Admin/AnnouncementsAdmin.php:169 includes/Admin/EmailLog.php:427
 #: includes/Admin/Members.php:2038 includes/Admin/Members.php:2165
 #: includes/Admin/Members/InviteManager.php:456
-#: includes/Admin/Settings.php:3918 includes/Admin/Settings.php:3960
+#: includes/Admin/Settings.php:3962 includes/Admin/Settings.php:4004
 #: includes/Privacy/PrivacyTools.php:720 includes/Privacy/PrivacyTools.php:773
 #: includes/Privacy/PrivacyTools.php:831 includes/Privacy/PrivacyTools.php:945
 #: includes/Privacy/PrivacyTools.php:1062
@@ -1098,8 +1098,8 @@ msgstr "Опубликовано"
 #: includes/Admin/Members/MemberTypesManager.php:254
 #: includes/Admin/ModerationQueue.php:253
 #: includes/Admin/ModerationQueue.php:404
-#: includes/Admin/ModerationQueue.php:712 includes/Admin/Settings.php:3920
-#: includes/Admin/Settings.php:3970 includes/Admin/Spaces.php:564
+#: includes/Admin/ModerationQueue.php:712 includes/Admin/Settings.php:3964
+#: includes/Admin/Settings.php:4014 includes/Admin/Spaces.php:564
 #: includes/Admin/Spaces.php:684 includes/Admin/Spaces.php:858
 #: includes/Admin/Spaces.php:897
 msgid "Actions"
@@ -1127,7 +1127,7 @@ msgstr "Реакций: %1$s, комментариев: %2$s, репостов: 
 #: includes/Admin/AnnouncementsAdmin.php:154 includes/Admin/Members.php:2134
 #: includes/Admin/Members/ApprovalManager.php:387
 #: includes/Admin/Members/MemberTypesManager.php:233
-#: includes/Admin/Settings.php:3822 includes/Admin/Settings.php:3946
+#: includes/Admin/Settings.php:3866 includes/Admin/Settings.php:3990
 #: includes/Admin/Spaces.php:657 includes/Admin/Spaces.php:884
 msgid "Show more details"
 msgstr "Показать подробнее"
@@ -1192,8 +1192,8 @@ msgstr "Содержимое активности"
 
 #. translators: %s: the word to type, e.g. DELETE
 #: includes/Admin/ActivityAdmin.php:437 includes/Admin/AdminPageBase.php:895
-#: includes/Admin/AppearanceTab.php:177 includes/Admin/EmailEditor.php:1056
-#: includes/Admin/EmailEditor.php:1184
+#: includes/Admin/AppearanceTab.php:177 includes/Admin/EmailEditor.php:1060
+#: includes/Admin/EmailEditor.php:1188
 #: includes/Admin/IntegrationControlsAdmin.php:352
 #: includes/Admin/IsolationAdmin.php:254
 #: includes/Admin/Members/AvatarSettings.php:186
@@ -1244,7 +1244,7 @@ msgstr "Удалить: %s"
 #: includes/Admin/Members/AvatarSettings.php:88
 #: includes/Admin/Members/AvatarSettings.php:292
 #: includes/Admin/Members/AvatarSettings.php:353
-#: includes/Admin/Settings.php:3999 includes/Core/AssetService.php:1948
+#: includes/Admin/Settings.php:4043 includes/Core/AssetService.php:1948
 #: includes/Core/AssetService.php:2050 includes/Core/AssetService.php:2180
 #: includes/Core/AssetService.php:2536 includes/Media/MediaAssets.php:174
 #: templates/community-admin.php:1124 templates/partials/composer.php:410
@@ -1356,8 +1356,8 @@ msgid "Post"
 msgstr "Пост"
 
 #: includes/Admin/ActivityAdmin.php:748
-#: includes/Bridges/WPMediaVerseBridge.php:1217
-#: includes/Bridges/WPMediaVerseBridge.php:1218
+#: includes/Bridges/WPMediaVerseBridge.php:1226
+#: includes/Bridges/WPMediaVerseBridge.php:1227
 #: includes/Feed/IntegrationActivity.php:919
 #: includes/Feed/IntegrationActivity.php:920
 msgid "Photo"
@@ -1365,10 +1365,10 @@ msgstr "Фото"
 
 #: includes/Admin/ActivityAdmin.php:749 includes/Admin/NavManager.php:1105
 #: includes/Admin/NavManager.php:1184 includes/Admin/NavManager.php:2671
-#: includes/Bridges/WPMediaVerseBridge.php:455
-#: includes/Bridges/WPMediaVerseBridge.php:2553
-#: includes/Bridges/WPMediaVerseBridge.php:2580
-#: includes/Bridges/WPMediaVerseBridge.php:2592
+#: includes/Bridges/WPMediaVerseBridge.php:464
+#: includes/Bridges/WPMediaVerseBridge.php:2608
+#: includes/Bridges/WPMediaVerseBridge.php:2635
+#: includes/Bridges/WPMediaVerseBridge.php:2647
 #: includes/Core/PageRouter.php:1420 includes/Core/Plugin.php:1030
 #: includes/Nav/Providers/ProfileNav.php:210
 #: includes/Nav/Providers/SpaceNav.php:265
@@ -1569,7 +1569,7 @@ msgstr "Кампании"
 #: includes/Admin/AdminHub.php:138
 #: includes/Admin/IntegrationControlsAdmin.php:54
 #: includes/Admin/NavManager.php:1766 includes/Admin/NavManager.php:1773
-#: includes/Admin/Settings.php:2766 includes/Admin/Settings.php:3446
+#: includes/Admin/Settings.php:2770 includes/Admin/Settings.php:3490
 msgid "Integration Settings"
 msgstr "Настройки интеграций"
 
@@ -1735,7 +1735,7 @@ msgstr "Средство выбора %s"
 
 #: includes/Admin/AdminPageBase.php:503
 #: includes/Admin/Members/AvatarSettings.php:85
-#: includes/Admin/Settings.php:3083 assets/js/admin/media-picker.js:58
+#: includes/Admin/Settings.php:3127 assets/js/admin/media-picker.js:58
 msgid "Select image"
 msgstr "Выбрать изображение"
 
@@ -1749,8 +1749,8 @@ msgstr "Восстановить настройки по умолчанию?"
 msgid "Restore defaults"
 msgstr "Восстановить по умолчанию"
 
-#: includes/Admin/AdminPageBase.php:925 includes/Admin/EmailEditor.php:1259
-#: includes/Admin/EmailEditor.php:1316
+#: includes/Admin/AdminPageBase.php:925 includes/Admin/EmailEditor.php:1263
+#: includes/Admin/EmailEditor.php:1320
 #: includes/Admin/Members/ApprovalManager.php:417
 #: includes/Admin/Spaces.php:1075 includes/Admin/Spaces.php:1122
 #: includes/Core/AssetService.php:1273 includes/Core/AssetService.php:1719
@@ -1889,8 +1889,8 @@ msgid "Not live"
 msgstr "Не активно"
 
 #: includes/Admin/AnnouncementsAdmin.php:228 includes/Admin/Members.php:1887
-#: includes/Admin/Members.php:2171 includes/Admin/Settings.php:3303
-#: includes/Admin/Settings.php:3638 includes/Admin/Settings.php:3963
+#: includes/Admin/Members.php:2171 includes/Admin/Settings.php:3347
+#: includes/Admin/Settings.php:3682 includes/Admin/Settings.php:4007
 #: includes/Onboarding/SetupWizard.php:1471
 #: includes/Onboarding/SetupWizard.php:1516 templates/spaces/directory.php:235
 #: assets/js/admin/setup-wizard.js:102
@@ -2054,7 +2054,7 @@ msgid "When someone sends you a connection request"
 msgstr "Когда кто-то отправляет вам запрос подключения"
 
 #: includes/Admin/EmailEditor.php:137 includes/Admin/EmailLog.php:187
-#: includes/Admin/Settings.php:4025
+#: includes/Admin/Settings.php:4069
 #: includes/Notifications/NotificationMessageService.php:692
 #: includes/Notifications/NotificationPrefCatalogue.php:134
 msgid "Connection accepted"
@@ -2209,7 +2209,7 @@ msgstr "Запрос на пространство одобрен"
 msgid "When a space join request is approved"
 msgstr "Когда запрос на присоединение к пространству одобрен"
 
-#: includes/Admin/EmailEditor.php:205 includes/Admin/Settings.php:4026
+#: includes/Admin/EmailEditor.php:205 includes/Admin/Settings.php:4070
 msgid "Space joined"
 msgstr "Присоединился к пространству"
 
@@ -2437,7 +2437,7 @@ msgid "When a member is warned (approaching the strike threshold)"
 msgstr "Когда участнику выдано предупреждение (приближение к пороговому количеству штрафов)"
 
 #: includes/Admin/EmailEditor.php:270 includes/Admin/EmailLog.php:195
-#: includes/Admin/Settings.php:4016
+#: includes/Admin/Settings.php:4060
 msgid "Member suspended"
 msgstr "Участник приостановлен"
 
@@ -2717,177 +2717,177 @@ msgstr "Таблица шаблонов писем BuddyNext отсутству�
 msgid "Database table missing"
 msgstr "Таблица базы данных отсутствует"
 
-#: includes/Admin/EmailEditor.php:571
+#: includes/Admin/EmailEditor.php:586
 msgid "Test Member"
 msgstr "Тестовый участник"
 
-#: includes/Admin/EmailEditor.php:573
+#: includes/Admin/EmailEditor.php:588
 msgid "This is a sample notification message."
 msgstr "Это пример сообщения уведомления."
 
-#: includes/Admin/EmailEditor.php:587
+#: includes/Admin/EmailEditor.php:602
 msgid "upheld"
 msgstr "подтверждено"
 
-#: includes/Admin/EmailEditor.php:588
+#: includes/Admin/EmailEditor.php:603
 msgid "Sample Space"
 msgstr "Пример пространства"
 
-#: includes/Admin/EmailEditor.php:590
+#: includes/Admin/EmailEditor.php:605
 msgid "Repeated spam after a warning"
 msgstr "Повторный спам после предупреждения"
 
-#: includes/Admin/EmailEditor.php:592
+#: includes/Admin/EmailEditor.php:607
 msgid "A sample notification from the past day."
 msgstr "Пример уведомления за последний день."
 
-#: includes/Admin/EmailEditor.php:659 includes/Admin/EmailEditor.php:692
-#: includes/Admin/EmailEditor.php:739 includes/Admin/EmailEditor.php:813
+#: includes/Admin/EmailEditor.php:674 includes/Admin/EmailEditor.php:707
+#: includes/Admin/EmailEditor.php:754 includes/Admin/EmailEditor.php:823
 msgid "Permission denied."
 msgstr "Доступ запрещен."
 
-#: includes/Admin/EmailEditor.php:884
+#: includes/Admin/EmailEditor.php:888
 msgid "Template saved."
 msgstr "Шаблон сохранен."
 
-#: includes/Admin/EmailEditor.php:894
+#: includes/Admin/EmailEditor.php:898
 msgid "Save failed. Try again."
 msgstr "Не удалось сохранить. Попробуйте ещё раз."
 
 #. translators: %s: email address the test was sent to.
-#: includes/Admin/EmailEditor.php:902
+#: includes/Admin/EmailEditor.php:906
 #, php-format
 msgid "Test email sent to %s."
 msgstr "Тестовое письмо отправлено на %s."
 
-#: includes/Admin/EmailEditor.php:915
+#: includes/Admin/EmailEditor.php:919
 msgid "Test email not sent: that is not a valid email address. Nothing was sent to any other address."
 msgstr "Тестовое письмо не отправлено: адрес электронной почты недействителен. Ничего не было отправлено на другие адреса."
 
-#: includes/Admin/EmailEditor.php:916
+#: includes/Admin/EmailEditor.php:920
 msgid "Test email failed. Check wp_mail() configuration."
 msgstr "Ошибка при отправке тестового письма. Проверьте конфигурацию wp_mail()."
 
-#: includes/Admin/EmailEditor.php:927
+#: includes/Admin/EmailEditor.php:931
 msgid "Template reset to defaults."
 msgstr "Шаблон восстановлен по умолчанию."
 
-#: includes/Admin/EmailEditor.php:947
+#: includes/Admin/EmailEditor.php:951
 msgid "Email templates"
 msgstr "Шаблоны писем"
 
-#: includes/Admin/EmailEditor.php:950
+#: includes/Admin/EmailEditor.php:954
 msgid "Search templates"
 msgstr "Шаблоны поиска"
 
-#: includes/Admin/EmailEditor.php:956
+#: includes/Admin/EmailEditor.php:960
 msgid "Filter templates…"
 msgstr "Фильтровать шаблоны…"
 
-#: includes/Admin/EmailEditor.php:988 includes/Admin/Settings.php:1838
+#: includes/Admin/EmailEditor.php:992 includes/Admin/Settings.php:1838
 msgid "Enabled"
 msgstr "Включено"
 
-#: includes/Admin/EmailEditor.php:989 includes/Admin/Settings.php:3965
+#: includes/Admin/EmailEditor.php:993 includes/Admin/Settings.php:4009
 msgid "Disabled"
 msgstr "Отключено"
 
-#: includes/Admin/EmailEditor.php:1001
+#: includes/Admin/EmailEditor.php:1005
 msgid "Template editor"
 msgstr "Редактор шаблонов"
 
-#: includes/Admin/EmailEditor.php:1023
+#: includes/Admin/EmailEditor.php:1027
 msgid "Email enabled"
 msgstr "Письмо включено"
 
-#: includes/Admin/EmailEditor.php:1038
+#: includes/Admin/EmailEditor.php:1042
 msgid "Reset to default"
 msgstr "Восстановить по умолчанию"
 
-#: includes/Admin/EmailEditor.php:1047 includes/Admin/EmailEditor.php:1287
-#: includes/Admin/Settings.php:3986
+#: includes/Admin/EmailEditor.php:1051 includes/Admin/EmailEditor.php:1291
+#: includes/Admin/Settings.php:4030
 msgid "Send test"
 msgstr "Отправить тест"
 
-#: includes/Admin/EmailEditor.php:1061
+#: includes/Admin/EmailEditor.php:1065
 msgid "Editor view"
 msgstr "Представление редактора"
 
-#: includes/Admin/EmailEditor.php:1071
+#: includes/Admin/EmailEditor.php:1075
 msgid "HTML"
 msgstr "HTML"
 
-#: includes/Admin/EmailEditor.php:1083
+#: includes/Admin/EmailEditor.php:1087
 msgid "Plain"
 msgstr "Обычный текст"
 
-#: includes/Admin/EmailEditor.php:1095 templates/onboarding/index.php:870
+#: includes/Admin/EmailEditor.php:1099 templates/onboarding/index.php:870
 #: templates/parts/taxonomy-editor.php:103
 msgid "Preview"
 msgstr "Просмотр"
 
-#: includes/Admin/EmailEditor.php:1120
+#: includes/Admin/EmailEditor.php:1124
 msgid "Subject line"
 msgstr "Строка темы"
 
-#: includes/Admin/EmailEditor.php:1133
+#: includes/Admin/EmailEditor.php:1137
 msgid "Preview text"
 msgstr "Текст предпросмотра"
 
-#: includes/Admin/EmailEditor.php:1135
+#: includes/Admin/EmailEditor.php:1139
 msgid "(shown in inbox before opening)"
 msgstr "(показывается в почтовом ящике перед открытием)"
 
-#: includes/Admin/EmailEditor.php:1149
+#: includes/Admin/EmailEditor.php:1153
 msgid "Body (HTML)"
 msgstr "Тело (HTML)"
 
-#: includes/Admin/EmailEditor.php:1162
+#: includes/Admin/EmailEditor.php:1166
 msgid "Available tokens (click to insert at caret)"
 msgstr "Доступные токены (щелкните, чтобы вставить в позицию курсора)"
 
-#: includes/Admin/EmailEditor.php:1187
+#: includes/Admin/EmailEditor.php:1191
 msgid "Changes apply to outgoing email immediately."
 msgstr "Изменения применяются к исходящему письму немедленно."
 
-#: includes/Admin/EmailEditor.php:1203
+#: includes/Admin/EmailEditor.php:1207
 msgid "Plain-text rendering of the email body."
 msgstr "Простотекстовое отображение тела письма."
 
-#: includes/Admin/EmailEditor.php:1225
+#: includes/Admin/EmailEditor.php:1229
 msgid "Email preview"
 msgstr "Предпросмотр письма"
 
-#: includes/Admin/EmailEditor.php:1253
+#: includes/Admin/EmailEditor.php:1257
 msgid "Send a test email"
 msgstr "Отправить тестовое письмо"
 
-#: includes/Admin/EmailEditor.php:1264
+#: includes/Admin/EmailEditor.php:1268
 msgid "This template as it stands in the editor, including any unsaved changes, will be sent with sample data using your configured From name, address, and Reply-To."
 msgstr "Этот шаблон в том виде, в каком он сейчас в редакторе, включая несохранённые изменения, будет отправлен с примерами данных с использованием настроенных имени отправителя, адреса и Reply-To."
 
-#: includes/Admin/EmailEditor.php:1267
+#: includes/Admin/EmailEditor.php:1271
 msgid "Send to"
 msgstr "Отправить на"
 
-#: includes/Admin/EmailEditor.php:1274 templates/auth/reset.php:156
+#: includes/Admin/EmailEditor.php:1278 templates/auth/reset.php:156
 #: templates/auth/signup.php:423
 msgid "you@example.com"
 msgstr "you@example.com"
 
-#: includes/Admin/EmailEditor.php:1276
+#: includes/Admin/EmailEditor.php:1280
 msgid "Defaults to the site admin email. Change it to send the test elsewhere."
 msgstr "По умолчанию адрес электронной почты администратора сайта. Измените его, чтобы отправить тест в другом месте."
 
-#: includes/Admin/EmailEditor.php:1310
+#: includes/Admin/EmailEditor.php:1314
 msgid "Reset to default?"
 msgstr "Восстановить по умолчанию?"
 
-#: includes/Admin/EmailEditor.php:1321
+#: includes/Admin/EmailEditor.php:1325
 msgid "This will discard your subject, preview, and body changes for this template and restore the factory defaults. This cannot be undone."
 msgstr "Это отменит ваши изменения темы, предпросмотра и тела для этого шаблона и восстановит заводские значения по умолчанию. Это не может быть отменено."
 
-#: includes/Admin/EmailEditor.php:1332
+#: includes/Admin/EmailEditor.php:1336
 msgid "Reset template"
 msgstr "Восстановить шаблон"
 
@@ -2947,7 +2947,7 @@ msgstr "Новый комментарий"
 msgid "Space join request"
 msgstr "Запрос на присоединение к пространству"
 
-#: includes/Admin/EmailLog.php:196 includes/Admin/Settings.php:4017
+#: includes/Admin/EmailLog.php:196 includes/Admin/Settings.php:4061
 msgid "Member unsuspended"
 msgstr "Участник восстановлен"
 
@@ -3350,7 +3350,7 @@ msgstr "Скрыто от участников"
 
 #: includes/Admin/IntegrationControlsAdmin.php:175
 #: includes/Admin/IntegrationControlsAdmin.php:235
-#: includes/Admin/Settings.php:3510 includes/Core/AssetService.php:1151
+#: includes/Admin/Settings.php:3554 includes/Core/AssetService.php:1151
 #: includes/Core/AssetService.php:1505 includes/Core/AssetService.php:2066
 #: templates/blocks/connection-button.php:132
 #: templates/partials/connection-button.php:158
@@ -3642,8 +3642,8 @@ msgstr "Участник не заблокирован. Попробуйте е�
 #: includes/Admin/Members/ApprovalManager.php:383
 #: includes/Admin/Members/MemberDisplay.php:96
 #: includes/Admin/ModerationQueue.php:708
-#: includes/Admin/ModerationQueue.php:786 includes/Admin/Settings.php:3809
-#: includes/Admin/Settings.php:3826 includes/Core/AssetService.php:1252
+#: includes/Admin/ModerationQueue.php:786 includes/Admin/Settings.php:3853
+#: includes/Admin/Settings.php:3870 includes/Core/AssetService.php:1252
 #: includes/Core/AssetService.php:1687 includes/Core/AssetService.php:1817
 #: includes/Messages/MessagesData.php:188 includes/Privacy/PrivacyTools.php:823
 #: includes/Privacy/PrivacyTools.php:881
@@ -4916,7 +4916,7 @@ msgstr "Однократно"
 #: includes/Admin/Members/MemberTypesManager.php:249
 #: includes/Admin/Members/ProfileFieldsManager.php:1851
 #: includes/Admin/Members/ProfileFieldsManager.php:1972
-#: includes/Admin/Settings.php:2808
+#: includes/Admin/Settings.php:2821
 #: includes/Admin/Settings/SettingsDriver.php:260
 #: includes/Core/AssetService.php:1975 includes/Privacy/PrivacyTools.php:1327
 #: templates/parts/settings-account-fields.php:283
@@ -4926,7 +4926,7 @@ msgstr "Вкл"
 
 #: includes/Admin/Members/MemberTypesManager.php:251
 #: includes/Admin/Members/ProfileFieldsManager.php:1896
-#: includes/Admin/Settings.php:2808
+#: includes/Admin/Settings.php:2821
 #: includes/Admin/Settings/SettingsDriver.php:260
 #: includes/Core/AssetService.php:1976 templates/messages/native.php:47
 #: templates/parts/settings-account-fields.php:283
@@ -5559,7 +5559,7 @@ msgstr "Докладчик"
 
 #: includes/Admin/ModerationQueue.php:252
 #: includes/Admin/ModerationQueue.php:788
-#: includes/Admin/ModerationQueue.php:866 includes/Admin/Settings.php:3807
+#: includes/Admin/ModerationQueue.php:866 includes/Admin/Settings.php:3851
 msgid "When"
 msgstr "Когда"
 
@@ -5775,7 +5775,7 @@ msgstr "Действия модераторов пока не зафиксиро
 
 #: includes/Admin/ModerationQueue.php:868
 #: includes/Admin/ModerationQueue.php:1058 includes/Admin/RolesTab.php:168
-#: includes/Admin/Settings.php:3808 includes/Admin/Settings.php:3825
+#: includes/Admin/Settings.php:3852 includes/Admin/Settings.php:3869
 msgid "Action"
 msgstr "Действие"
 
@@ -5982,7 +5982,7 @@ msgid "WordPress page for %s"
 msgstr "Страница WordPress для раздела «%s»"
 
 #: includes/Admin/NavManager.php:276 includes/Admin/Settings.php:1523
-#: includes/Admin/Settings.php:3101 includes/Spaces/CoreSpaceFields.php:274
+#: includes/Admin/Settings.php:3145 includes/Spaces/CoreSpaceFields.php:274
 #: templates/parts/space-hero.php:257
 #: templates/parts/space-settings-panel-notifications.php:91
 #: templates/profile/edit.php:824 templates/settings/notifications.php:126
@@ -6371,7 +6371,7 @@ msgid "Always shown"
 msgstr "Всегда показано"
 
 #. translators: %s: required plugin name
-#: includes/Admin/NavManager.php:1808 includes/Admin/Settings.php:2889
+#: includes/Admin/NavManager.php:1808 includes/Admin/Settings.php:2924
 #, php-format
 msgid "Requires the %s plugin"
 msgstr "Требует плагин %s"
@@ -6586,8 +6586,8 @@ msgstr "Мои обсуждения"
 msgid "Discussions the member has started."
 msgstr "Обсуждения, начатые участником."
 
-#: includes/Admin/NavManager.php:2674 includes/Admin/Settings.php:3917
-#: includes/Admin/Settings.php:3949
+#: includes/Admin/NavManager.php:2674 includes/Admin/Settings.php:3961
+#: includes/Admin/Settings.php:3993
 #: includes/Notifications/IntegrationNotificationListener.php:614
 msgid "Events"
 msgstr "События"
@@ -6860,7 +6860,7 @@ msgid "General"
 msgstr "Основное"
 
 #: includes/Admin/Settings.php:140 includes/Admin/Settings.php:2354
-#: includes/Admin/Settings.php:2611 includes/Admin/Settings.php:3036
+#: includes/Admin/Settings.php:2611 includes/Admin/Settings.php:3080
 msgid "Features"
 msgstr "Функции"
 
@@ -7044,7 +7044,7 @@ msgstr "ИИ рейтинг ленты + ИИ модерирование кон�
 msgid "Saved searches + advanced filters"
 msgstr "Сохраненные поиски + продвинутые фильтры"
 
-#: includes/Admin/Settings.php:608 includes/Admin/Settings.php:3605
+#: includes/Admin/Settings.php:608 includes/Admin/Settings.php:3649
 msgid "Free"
 msgstr "Бесплатная версия"
 
@@ -7268,7 +7268,7 @@ msgstr "Участники публикуют медиа как обновлен
 msgid "Needs MediaVerse. Activate it to choose how media links open."
 msgstr "Требуется MediaVerse. Активируйте его, чтобы выбрать, как открываются ссылки на медиафайлы."
 
-#: includes/Admin/Settings.php:1085 includes/Bridges/WPMediaVerseBridge.php:730
+#: includes/Admin/Settings.php:1085 includes/Bridges/WPMediaVerseBridge.php:739
 msgid "Stories"
 msgstr "Истории"
 
@@ -7408,7 +7408,7 @@ msgid "Off. Turn Stories on in MediaVerse to show them in the home feed."
 msgstr "Отключено. Включите истории в MediaVerse, чтобы показывать их в домашней ленте."
 
 #: includes/Admin/Settings.php:1329 includes/Admin/Settings.php:1359
-#: includes/Admin/Settings.php:1378 includes/Admin/Settings.php:2870
+#: includes/Admin/Settings.php:1378 includes/Admin/Settings.php:2902
 msgid "Change in MediaVerse"
 msgstr "Изменить в MediaVerse"
 
@@ -7806,20 +7806,20 @@ msgstr "Администраторы и редакторы"
 msgid "Everyone"
 msgstr "Все"
 
-#: includes/Admin/Settings.php:1987 includes/Admin/Settings.php:2931
+#: includes/Admin/Settings.php:1987 includes/Admin/Settings.php:2975
 msgid "Registration settings"
 msgstr "Настройки регистрации"
 
-#: includes/Admin/Settings.php:1995 includes/Admin/Settings.php:2963
+#: includes/Admin/Settings.php:1995 includes/Admin/Settings.php:3007
 #: includes/Onboarding/SetupWizard.php:1008
 msgid "Registration mode"
 msgstr "Режим регистрации"
 
-#: includes/Admin/Settings.php:1996 includes/Admin/Settings.php:2946
+#: includes/Admin/Settings.php:1996 includes/Admin/Settings.php:2990
 msgid "Controls who can create a new account on your community."
 msgstr "Контролирует, кто может создать новую учетную запись в вашем сообществе."
 
-#: includes/Admin/Settings.php:2004 includes/Admin/Settings.php:3011
+#: includes/Admin/Settings.php:2004 includes/Admin/Settings.php:3055
 #: includes/Onboarding/SetupWizard.php:1037
 msgid "Require email verification"
 msgstr "Требовать проверку электронной почты"
@@ -7828,7 +7828,7 @@ msgstr "Требовать проверку электронной почты"
 msgid "Ask new members to confirm their email address. Choose how strictly it is enforced below."
 msgstr "Просить новых участников подтвердить адрес электронной почты. Ниже выберите, насколько строго это требовать."
 
-#: includes/Admin/Settings.php:2014 includes/Admin/Settings.php:3022
+#: includes/Admin/Settings.php:2014 includes/Admin/Settings.php:3066
 msgid "How strictly to enforce verification"
 msgstr "Строгость проверки"
 
@@ -7836,43 +7836,43 @@ msgstr "Строгость проверки"
 msgid "Restricted (recommended): members can look around but cannot post or comment until they confirm. Full: they cannot use the community at all until they confirm."
 msgstr "Ограниченная (рекомендуется): участники могут просматривать сайт, но не могут публиковать и комментировать, пока не подтвердят адрес. Полная: участники не смогут пользоваться сообществом, пока не подтвердят адрес."
 
-#: includes/Admin/Settings.php:2023 includes/Admin/Settings.php:2977
+#: includes/Admin/Settings.php:2023 includes/Admin/Settings.php:3021
 msgid "Require members to accept your terms"
 msgstr "Требовать от участников принять условия"
 
-#: includes/Admin/Settings.php:2024 includes/Admin/Settings.php:2978
+#: includes/Admin/Settings.php:2024 includes/Admin/Settings.php:3022
 msgid "Shows a consent checkbox on every sign-up route. On once a Terms page is chosen under Legal pages below; it has no effect until then."
 msgstr "Показывает флажок согласия на всех способах регистрации. Включается, как только выбрана страница с условиями в разделе «Юридические страницы» ниже; до этого не действует."
 
-#: includes/Admin/Settings.php:2032 includes/Admin/Settings.php:2988
+#: includes/Admin/Settings.php:2032 includes/Admin/Settings.php:3032
 msgid "Ask new members for their name"
 msgstr "Запрашивать у новых участников имя"
 
-#: includes/Admin/Settings.php:2033 includes/Admin/Settings.php:2989
+#: includes/Admin/Settings.php:2033 includes/Admin/Settings.php:3033
 msgid "On by default. This is the name other members see. Turn it off only if your community wants handles rather than names."
 msgstr "Включено по умолчанию. Это имя видят другие участники. Отключайте, только если в сообществе используются логины вместо имён."
 
-#: includes/Admin/Settings.php:2041 includes/Admin/Settings.php:2995
+#: includes/Admin/Settings.php:2041 includes/Admin/Settings.php:3039
 msgid "Let members choose their own username"
 msgstr "Разрешить участникам выбирать свой логин"
 
-#: includes/Admin/Settings.php:2042 includes/Admin/Settings.php:2996
+#: includes/Admin/Settings.php:2042 includes/Admin/Settings.php:3040
 msgid "Off by default: a username is generated from their email so nobody has to invent one to join, and they can change it later in Settings. Turn this on to ask for one at sign-up."
 msgstr "По умолчанию выключено: логин создаётся из адреса электронной почты, чтобы никому не нужно было придумывать его для вступления, и участник может изменить его позже в настройках. Включите, чтобы запрашивать логин при регистрации."
 
-#: includes/Admin/Settings.php:2050 includes/Admin/Settings.php:3002
+#: includes/Admin/Settings.php:2050 includes/Admin/Settings.php:3046
 msgid "Also allow the WordPress sign-up form"
 msgstr "Также разрешить форму регистрации WordPress"
 
-#: includes/Admin/Settings.php:2051 includes/Admin/Settings.php:3003
+#: includes/Admin/Settings.php:2051 includes/Admin/Settings.php:3047
 msgid "Off by default: wp-login.php sign-ups are sent to your BuddyNext sign-up page instead. Turn this on if another plugin relies on the WordPress form. It is protected by your settings either way."
 msgstr "По умолчанию выключено: регистрация через wp-login.php перенаправляется на страницу регистрации BuddyNext. Включите, если другой плагин использует форму WordPress. В любом случае она защищена вашими настройками."
 
-#: includes/Admin/Settings.php:2058 includes/Admin/Settings.php:3043
+#: includes/Admin/Settings.php:2058 includes/Admin/Settings.php:3087
 msgid "Login &amp; Sign-up Panel"
 msgstr "Панель входа и регистрации"
 
-#: includes/Admin/Settings.php:2065 includes/Admin/Settings.php:3047
+#: includes/Admin/Settings.php:2065 includes/Admin/Settings.php:3091
 msgid "Show the branding panel"
 msgstr "Показать панель брендирования"
 
@@ -7880,23 +7880,23 @@ msgstr "Показать панель брендирования"
 msgid "Displays a branded side panel next to the login and sign-up forms."
 msgstr "Отображает фирменную боковую панель рядом с формами входа и регистрации."
 
-#: includes/Admin/Settings.php:2074 includes/Admin/Settings.php:3057
+#: includes/Admin/Settings.php:2074 includes/Admin/Settings.php:3101
 msgid "Panel heading"
 msgstr "Заголовок панели"
 
-#: includes/Admin/Settings.php:2082 includes/Admin/Settings.php:3064
+#: includes/Admin/Settings.php:2082 includes/Admin/Settings.php:3108
 msgid "Panel tagline"
 msgstr "Слоган панели"
 
-#: includes/Admin/Settings.php:2090 includes/Admin/Settings.php:3072
+#: includes/Admin/Settings.php:2090 includes/Admin/Settings.php:3116
 msgid "Featured quote"
 msgstr "Избранная цитата"
 
-#: includes/Admin/Settings.php:2098 includes/Admin/Settings.php:3080
+#: includes/Admin/Settings.php:2098 includes/Admin/Settings.php:3124
 msgid "Panel banner image"
 msgstr "Баннер панели"
 
-#: includes/Admin/Settings.php:2106 includes/Admin/Settings.php:3089
+#: includes/Admin/Settings.php:2106 includes/Admin/Settings.php:3133
 msgid "Sign-up form subtitle"
 msgstr "Подзаголовок формы регистрации"
 
@@ -7904,11 +7904,11 @@ msgstr "Подзаголовок формы регистрации"
 msgid "Shown under \"Join the community\" on the sign-up form."
 msgstr "Отображается под заголовком «Присоединиться к сообществу» в форме регистрации."
 
-#: includes/Admin/Settings.php:2114 includes/Admin/Settings.php:3096
+#: includes/Admin/Settings.php:2114 includes/Admin/Settings.php:3140
 msgid "Legal pages"
 msgstr "Юридические страницы"
 
-#: includes/Admin/Settings.php:2121 includes/Admin/Settings.php:3108
+#: includes/Admin/Settings.php:2121 includes/Admin/Settings.php:3152
 msgid "Terms of Service page"
 msgstr "Страница Условий обслуживания"
 
@@ -7916,11 +7916,11 @@ msgstr "Страница Условий обслуживания"
 msgid "Linked from the sign-up consent line."
 msgstr "Ссылка из строки согласия при регистрации."
 
-#: includes/Admin/Settings.php:2130 includes/Admin/Settings.php:3143
+#: includes/Admin/Settings.php:2130 includes/Admin/Settings.php:3187
 msgid "Spam &amp; Abuse Protection"
 msgstr "Защита от спама и злоупотреблений"
 
-#: includes/Admin/Settings.php:2138 includes/Admin/Settings.php:3152
+#: includes/Admin/Settings.php:2138 includes/Admin/Settings.php:3196
 msgid "Require two-factor authentication"
 msgstr "Требовать двухфакторную аутентификацию"
 
@@ -7928,7 +7928,7 @@ msgstr "Требовать двухфакторную аутентификаци
 msgid "Members are always free to switch two-factor on themselves. This makes it mandatory for the roles you choose."
 msgstr "Участники всегда могут включить двухфакторную аутентификацию сами. Эта настройка делает её обязательной для выбранных ролей."
 
-#: includes/Admin/Settings.php:2147 includes/Admin/Settings.php:3160
+#: includes/Admin/Settings.php:2147 includes/Admin/Settings.php:3204
 msgid "Protect the sign-up form"
 msgstr "Защитить форму регистрации"
 
@@ -7936,7 +7936,7 @@ msgstr "Защитить форму регистрации"
 msgid "In-house rate limit, honeypot, and time-trap. On by default."
 msgstr "Встроенное ограничение частоты запросов, honeypot и time-trap. Включено по умолчанию."
 
-#: includes/Admin/Settings.php:2156 includes/Admin/Settings.php:3167
+#: includes/Admin/Settings.php:2156 includes/Admin/Settings.php:3211
 msgid "Show a human-verification question"
 msgstr "Показать вопрос проверки человека"
 
@@ -7944,11 +7944,11 @@ msgstr "Показать вопрос проверки человека"
 msgid "Adds an accessible verification question to the sign-up form."
 msgstr "Добавляет доступный вопрос верификации к форме регистрации."
 
-#: includes/Admin/Settings.php:2165 includes/Admin/Settings.php:3179
+#: includes/Admin/Settings.php:2165 includes/Admin/Settings.php:3223
 msgid "Rate-limit sign-ups per IP"
 msgstr "Ограничить регистрации с одного IP-адреса"
 
-#: includes/Admin/Settings.php:2166 includes/Admin/Settings.php:3177
+#: includes/Admin/Settings.php:2166 includes/Admin/Settings.php:3221
 msgid "Sign-ups per hour per IP"
 msgstr "Регистрации в час на IP"
 
@@ -7956,11 +7956,11 @@ msgstr "Регистрации в час на IP"
 msgid "Maximum sign-up attempts from one IP per hour."
 msgstr "Максимум попыток регистрации с одного IP-адреса в час."
 
-#: includes/Admin/Settings.php:2176 includes/Admin/Settings.php:3185
+#: includes/Admin/Settings.php:2176 includes/Admin/Settings.php:3229
 msgid "Access restrictions"
 msgstr "Ограничения доступа"
 
-#: includes/Admin/Settings.php:2183 includes/Admin/Settings.php:3189
+#: includes/Admin/Settings.php:2183 includes/Admin/Settings.php:3233
 msgid "Allowed email domains"
 msgstr "Разрешенные домены электронной почты"
 
@@ -7968,7 +7968,7 @@ msgstr "Разрешенные домены электронной почты"
 msgid "One domain per line. When set, only these domains can register."
 msgstr "По одному домену в строку. Если установлено, только эти домены могут регистрироваться."
 
-#: includes/Admin/Settings.php:2192 includes/Admin/Settings.php:3204
+#: includes/Admin/Settings.php:2192 includes/Admin/Settings.php:3248
 msgid "Blocked email domains"
 msgstr "Заблокированные домены электронной почты"
 
@@ -7976,7 +7976,7 @@ msgstr "Заблокированные домены электронной по�
 msgid "One domain per line. Addresses from these domains cannot register."
 msgstr "Один домен в строке. Адреса с этих доменов не смогут зарегистрироваться."
 
-#: includes/Admin/Settings.php:2200 includes/Admin/Settings.php:3236
+#: includes/Admin/Settings.php:2200 includes/Admin/Settings.php:3280
 msgid "Redirects"
 msgstr "Перенаправления"
 
@@ -8005,7 +8005,7 @@ msgid "Where new members go after onboarding: a page on your site, for example /
 msgstr "Куда попадают новые участники после ознакомления: страница Вашего сайта, например /spaces/, или полный адрес. Оставьте пустым для ленты активности. Участник, который зарегистрировался с конкретной страницы, например пространства, поста или профиля, вернётся на эту страницу; с главной страницы или основного каталога он попадёт сюда. Ожидающее приглашение в пространство имеет приоритет."
 
 #: includes/Admin/Settings.php:2236 includes/Admin/Settings.php:2245
-#: includes/Admin/Settings.php:3257
+#: includes/Admin/Settings.php:3301
 msgid "Social login"
 msgstr "Вход через соцсети"
 
@@ -8017,7 +8017,7 @@ msgstr "Вход с помощью Google, Facebook и других."
 msgid "Webhook secret"
 msgstr "Секрет вебхука"
 
-#: includes/Admin/Settings.php:2273 includes/Admin/Settings.php:3694
+#: includes/Admin/Settings.php:2273 includes/Admin/Settings.php:3738
 msgid "Shared secret"
 msgstr "Общий секрет"
 
@@ -8029,27 +8029,27 @@ msgstr "Проверяет только входящие запросы. Исх�
 msgid "Signature verification"
 msgstr "Проверка подписи"
 
-#: includes/Admin/Settings.php:2294 includes/Admin/Settings.php:3743
+#: includes/Admin/Settings.php:2294 includes/Admin/Settings.php:3787
 msgid "Require replay-proof webhook signatures"
 msgstr "Требовать подписи вебхуков, защищённые от повторной отправки"
 
-#: includes/Admin/Settings.php:2295 includes/Admin/Settings.php:3744
+#: includes/Admin/Settings.php:2295 includes/Admin/Settings.php:3788
 msgid "On by default: only the timestamped signature scheme (with an X-BuddyNext-Timestamp header) is accepted and the older body-only scheme is rejected. The body-only scheme cannot be replay-checked, so a captured request stays valid indefinitely. Turn this OFF only while migrating a service that still sends body-only signatures, and re-enable it once every caller sends a timestamp."
 msgstr "Включено по умолчанию: принимается только схема подписи с меткой времени (с заголовком X-BuddyNext-Timestamp), а старая схема, основанная только на теле запроса, отклоняется. Схему только по телу нельзя проверить на повтор, поэтому перехваченный запрос остаётся действительным бесконечно. Отключайте, только пока переносите сервис, который ещё отправляет подписи только по телу, и включите снова, как только каждый отправитель будет передавать метку времени."
 
-#: includes/Admin/Settings.php:2303 includes/Admin/Settings.php:3750
+#: includes/Admin/Settings.php:2303 includes/Admin/Settings.php:3794
 msgid "Allow role changes from outside"
 msgstr "Разрешить изменение ролей извне"
 
-#: includes/Admin/Settings.php:2304 includes/Admin/Settings.php:3751
+#: includes/Admin/Settings.php:2304 includes/Admin/Settings.php:3795
 msgid "Off by default. When on, a signed request can set a member to community admin, moderator or member. Leave it off unless a service you run needs it: your shared secret authorises every action, and this is the most powerful one. Plans, abilities and credits work either way."
 msgstr "По умолчанию выключено. Когда включено, подписанный запрос может назначить участнику роль администратора сообщества, модератора или участника. Оставляйте выключенным, если только ваш сервис этого не требует: общий секрет авторизует любое действие, и это самое мощное из них. Тарифы, возможности и кредиты работают в любом случае."
 
-#: includes/Admin/Settings.php:2312 includes/Admin/Settings.php:3757
+#: includes/Admin/Settings.php:2312 includes/Admin/Settings.php:3801
 msgid "Create an account for a new buyer"
 msgstr "Создавать аккаунт для нового покупателя"
 
-#: includes/Admin/Settings.php:2313 includes/Admin/Settings.php:3758
+#: includes/Admin/Settings.php:2313 includes/Admin/Settings.php:3802
 msgid "Off by default. When on, a signed request that gives a plan, an ability or credits to an email address with no account creates the member (as a new member, never an administrator) and emails them a link to set their password. Use it when you take payment in another tool and connect it with Make or Zapier. Accounts are only created from requests signed with your secret."
 msgstr "По умолчанию выключено. Когда включено, подписанный запрос, который передаёт тариф, возможность или кредиты на адрес электронной почты без аккаунта, создаёт участника (всегда как нового участника, но не администратора) и отправляет ему письмо со ссылкой для установки пароля. Используйте, если оплату принимаете в другом инструменте и подключаете его через Make или Zapier. Аккаунты создаются только по запросам, подписанным вашим секретом."
 
@@ -8077,88 +8077,112 @@ msgstr "Поиск параметров BuddyNext"
 msgid "Search settings (Cmd/Ctrl + K)…"
 msgstr "Поиск параметров (Cmd/Ctrl + K)…"
 
-#: includes/Admin/Settings.php:2732
+#: includes/Admin/Settings.php:2736
 msgid "Core (always on)"
 msgstr "Основные (всегда включено)"
 
-#: includes/Admin/Settings.php:2733
+#: includes/Admin/Settings.php:2737
 msgid "Community features"
 msgstr "Функции сообщества"
 
-#: includes/Admin/Settings.php:2734
+#: includes/Admin/Settings.php:2738
 msgid "Power-user integrations"
 msgstr "Интеграции для опытных пользователей"
 
-#: includes/Admin/Settings.php:2744
+#: includes/Admin/Settings.php:2748
 msgid "You can enable or disable everything except core features from this tab - changes apply immediately on save."
 msgstr "На этой вкладке можно включить или отключить всё, кроме основных функций. Изменения применяются сразу после сохранения."
 
-#: includes/Admin/Settings.php:2754
+#: includes/Admin/Settings.php:2758
 msgid "Search features..."
 msgstr "Поиск по функциям…"
 
-#: includes/Admin/Settings.php:2755
+#: includes/Admin/Settings.php:2759
 msgid "Search features"
 msgstr "Поиск по функциям"
 
-#: includes/Admin/Settings.php:2757
+#: includes/Admin/Settings.php:2761
 msgid "No features match your search."
 msgstr "Ни одна функция не соответствует вашему запросу."
 
 #. translators: %s: link to the Integration Settings tab.
-#: includes/Admin/Settings.php:2765
+#: includes/Admin/Settings.php:2769
 #, php-format
 msgid "The Power-user integrations group below turns connected apps on or off; control where they appear under %s."
 msgstr "Группа расширенных интеграций ниже включает или выключает подключённые приложения; место их отображения задаётся в разделе %s."
 
-#: includes/Admin/Settings.php:2797
+#: includes/Admin/Settings.php:2810
 msgid "Always on"
 msgstr "Всегда включено"
 
-#: includes/Admin/Settings.php:2799
+#: includes/Admin/Settings.php:2812
 msgid "On by default"
 msgstr "Включено по умолчанию"
 
-#: includes/Admin/Settings.php:2800
+#: includes/Admin/Settings.php:2813
 msgid "Off by default"
 msgstr "Выключено по умолчанию"
 
 #. translators: %s: required plugin name
-#: includes/Admin/Settings.php:2828
+#: includes/Admin/Settings.php:2841
 #, php-format
 msgid "Requires the %s plugin: install and activate it to enable this integration."
 msgstr "Требуется плагин %s: установите и активируйте его, чтобы включить эту интеграцию."
 
 #. translators: %s: list of required feature names
-#: includes/Admin/Settings.php:2843
+#: includes/Admin/Settings.php:2856
 #, php-format
 msgid "Requires: %s"
 msgstr "Требует: %s"
 
-#: includes/Admin/Settings.php:2859
+#. translators: %s: list of feature names that are switched off
+#: includes/Admin/Settings.php:2863
+#, php-format
+msgid "Off until %s is turned on again."
+msgstr "Выключено, пока снова не включено: %s."
+
+#. translators: %s: list of feature names that need this one
+#: includes/Admin/Settings.php:2875
+#, php-format
+msgid "Needed by: %s. Turning this off turns those off too."
+msgstr "Нужно для: %s. Если выключить это, они тоже выключатся."
+
+#: includes/Admin/Settings.php:2891
 msgid "Open its settings"
 msgstr "Открыть его настройки"
 
-#: includes/Admin/Settings.php:2866
+#: includes/Admin/Settings.php:2898
 msgid "Install MediaVerse"
 msgstr "Установить MediaVerse"
 
-#: includes/Admin/Settings.php:2868
+#: includes/Admin/Settings.php:2900
 msgid "Turn on"
 msgstr "Включить"
 
-#: includes/Admin/Settings.php:2873
+#: includes/Admin/Settings.php:2905
 msgid "This feature is always on and cannot be disabled."
 msgstr "Эта функция всегда включена и не может быть отключена."
 
+#. translators: %s: list of feature names that are switched off
+#: includes/Admin/Settings.php:2926
+#, php-format
+msgid "Turn on %s first"
+msgstr "Сначала включите: %s"
+
 #. translators: %s: feature label
-#: includes/Admin/Settings.php:2895
+#: includes/Admin/Settings.php:2929
 #, php-format
 msgid "%s (unavailable, required plugin not active)"
 msgstr "%s (недоступно, необходимый плагин не активен)"
 
+#. translators: 1: feature label, 2: list of feature names that are switched off
+#: includes/Admin/Settings.php:2931
+#, php-format
+msgid "%1$s (off until %2$s is turned on)"
+msgstr "%1$s (выключено, пока не включено: %2$s)"
+
 #. translators: %s: number of members.
-#: includes/Admin/Settings.php:2951
+#: includes/Admin/Settings.php:2995
 #, php-format
 msgid "%s member is waiting for approval. Changing the mode does not approve them: they stay in Members > Pending and cannot sign in until you decide."
 msgid_plural "%s members are waiting for approval. Changing the mode does not approve them: they stay in Members > Pending and cannot sign in until you decide."
@@ -8166,299 +8190,299 @@ msgstr[0] "%s участник ожидает одобрения. Смена р�
 msgstr[1] "%s участника ожидают одобрения. Смена режима не одобряет их: они остаются в разделе «Участники > Ожидающие» и не могут войти, пока Вы не примете решение."
 msgstr[2] "%s участников ожидают одобрения. Смена режима не одобряет их: они остаются в разделе «Участники > Ожидающие» и не могут войти, пока Вы не примете решение."
 
-#: includes/Admin/Settings.php:3012
+#: includes/Admin/Settings.php:3056
 msgid "Ask new members to confirm their email address."
 msgstr "Предлагать новым участникам подтвердить адрес электронной почты."
 
-#: includes/Admin/Settings.php:3028
+#: includes/Admin/Settings.php:3072
 msgid "Restricted is recommended: a hard gate costs you sign-ups, because confirmation emails land in spam folders more often than you would like."
 msgstr "Рекомендуется режим «Ограниченный»: жёсткое ограничение снижает число регистраций, так как письма с подтверждением нередко попадают в папку «Спам»."
 
 #. translators: %s: link to the Features settings tab
-#: includes/Admin/Settings.php:3035
+#: includes/Admin/Settings.php:3079
 #, php-format
 msgid "Email verification is turned off under %s. Enable the Email Verification feature there to require it for new registrations."
 msgstr "Проверка электронной почты отключена в разделе %s. Включите функцию проверки электронной почты там, чтобы требовать ее для новых регистраций."
 
-#: includes/Admin/Settings.php:3048
+#: includes/Admin/Settings.php:3092
 msgid "Displays a branded side panel next to the login and sign-up forms. Turn off for a centered form only."
 msgstr "Отображает панель брендирования рядом с формами входа и регистрации. Отключите, чтобы использовать только центрированную форму."
 
-#: includes/Admin/Settings.php:3059
+#: includes/Admin/Settings.php:3103
 msgid "Shown large on the branding panel. Defaults to your site title."
 msgstr "Показано крупно на панели брендирования. По умолчанию используется заголовок вашего сайта."
 
-#: includes/Admin/Settings.php:3066
+#: includes/Admin/Settings.php:3110
 msgid "A short line beneath the heading. Defaults to your site tagline."
 msgstr "Короткая строка под заголовком. По умолчанию используется слоган вашего сайта."
 
-#: includes/Admin/Settings.php:3074
+#: includes/Admin/Settings.php:3118
 msgid "A short quote shown prominently on the panel (for example a welcome line or member testimonial)."
 msgstr "Короткая цитата, которая выводится на панели заметным образом (например, приветствие или отзыв участника)."
 
-#: includes/Admin/Settings.php:3082
+#: includes/Admin/Settings.php:3126
 msgid "A full-bleed banner image behind the panel. Pick one from the media library or paste an image URL. Defaults to the built-in network-textured gradient."
 msgstr "Фоновое изображение-баннер на всю ширину за панелью. Выберите его в медиатеке или вставьте URL изображения. По умолчанию используется встроенный градиент с сетчатой текстурой."
 
-#: includes/Admin/Settings.php:3091
+#: includes/Admin/Settings.php:3135
 msgid "Shown under \"Join the community\" on the sign-up form. Reword it if joining your community is not free - for example when you only sell paid plans."
 msgstr "Отображается под надписью «Присоединиться к сообществу» в форме регистрации. Измените текст, если вступление в сообщество платное, например когда вы продаёте только платные тарифы."
 
-#: includes/Admin/Settings.php:3111
+#: includes/Admin/Settings.php:3155
 msgid "Linked from the \"I agree to the Terms of Service\" line on the sign-up form. First create a page (Pages → Add New) with your terms, then choose it here: no code, no URL to paste. Leave as None to show the wording without a link."
 msgstr "Ссылка из строки «Я согласен с условиями использования» в форме регистрации. Сначала создайте страницу (Страницы → Добавить новую) с условиями, затем выберите её здесь: без кода и без вставки URL. Оставьте «Нет», чтобы показывать текст без ссылки."
 
-#: includes/Admin/Settings.php:3118
+#: includes/Admin/Settings.php:3162
 msgid "No Privacy Policy page is set yet."
 msgstr "Страница политики конфиденциальности еще не установлена."
 
 #. translators: %s: the current Privacy Policy page title
-#: includes/Admin/Settings.php:3122
+#: includes/Admin/Settings.php:3166
 #, php-format
 msgid "Currently using \"%s\"."
 msgstr "Сейчас используется \"%s\"."
 
-#: includes/Admin/Settings.php:3128
+#: includes/Admin/Settings.php:3172
 msgid "That page is not published yet: publish it so members can open the link."
 msgstr "Эта страница ещё не опубликована: опубликуйте её, чтобы участники могли открыть ссылку."
 
-#: includes/Admin/Settings.php:3131
+#: includes/Admin/Settings.php:3175
 msgid "Privacy Policy page"
 msgstr "Страница политики конфиденциальности"
 
 #. translators: 1: current privacy page status sentence, 2: link to the WordPress Privacy settings screen
-#: includes/Admin/Settings.php:3135
+#: includes/Admin/Settings.php:3179
 #, php-format
 msgid "The \"Privacy Policy\" link uses your site's Privacy Policy page. %1$s Set or change it under %2$s."
 msgstr "Ссылка \"Политика конфиденциальности\" использует страницу политики конфиденциальности вашего сайта. %1$s Установите или измените его в разделе %2$s."
 
-#: includes/Admin/Settings.php:3137
+#: includes/Admin/Settings.php:3181
 msgid "Settings → Privacy"
 msgstr "Параметры → Конфиденциальность"
 
-#: includes/Admin/Settings.php:3155
+#: includes/Admin/Settings.php:3199
 msgid "Anyone in a required role is asked to set two-factor up the next time they sign in, and cannot use the community until they do."
 msgstr "Участникам с обязательной ролью при следующем входе будет предложено настроить двухфакторную аутентификацию; до её настройки они не смогут пользоваться сообществом."
 
-#: includes/Admin/Settings.php:3161
+#: includes/Admin/Settings.php:3205
 msgid "In-house, no third-party service: a per-IP rate limit, a honeypot field, and a time-trap that rejects implausibly fast or forged submissions. On by default."
 msgstr "Собственная разработка, без сторонних сервисов: ограничение частоты на IP, поле-ловушка и временная ловушка, которая отклоняет подозрительно быстрые или поддельные отправки. По умолчанию включено."
 
-#: includes/Admin/Settings.php:3168
+#: includes/Admin/Settings.php:3212
 msgid "Adds an accessible \"what is three plus five?\" question to the sign-up form, verified with a signed token. No images, no cookies, no external captcha. Requires spam protection to be on."
 msgstr "Добавляет доступный вопрос \"что такое три плюс пять?\" на форму регистрации, проверенный с подписанным токеном. Без изображений, без cookies, без внешних captcha. Требуется включение защиты от спама."
 
-#: includes/Admin/Settings.php:3180
+#: includes/Admin/Settings.php:3224
 msgid "Maximum sign-up attempts allowed from one IP address per hour."
 msgstr "Максимальное количество попыток регистрации с одного IP-адреса в час."
 
-#: includes/Admin/Settings.php:3191
+#: includes/Admin/Settings.php:3235
 msgid "One domain per line (for example mycompany.com). When set, only addresses from these domains can register. Leave blank to allow all domains."
 msgstr "По одному домену в строке (например, mycompany.com). Если указано, регистрироваться могут только адреса с этих доменов. Оставьте поле пустым, чтобы разрешить все домены."
 
-#: includes/Admin/Settings.php:3206
+#: includes/Admin/Settings.php:3250
 msgid "One domain per line. Addresses from these domains cannot register. Use this to shut out a single abusive domain without having to allow-list every other domain on earth."
 msgstr "По одному домену в строке. Адреса с этих доменов не смогут зарегистрироваться. Используйте это, чтобы заблокировать один злоупотребляющий домен, не добавляя в список разрешённых все остальные домены."
 
-#: includes/Admin/Settings.php:3215
+#: includes/Admin/Settings.php:3259
 msgid "Invite management"
 msgstr "Управление приглашениями"
 
-#: includes/Admin/Settings.php:3224
+#: includes/Admin/Settings.php:3268
 msgid "Manage invitations"
 msgstr "Управлять приглашениями"
 
-#: includes/Admin/Settings.php:3229
+#: includes/Admin/Settings.php:3273
 msgid "Create, resend, and revoke invitations. Active in Invite Only mode."
 msgstr "Создавайте, повторно отправляйте и отзывайте приглашения. Активно в режиме \"Только по приглашениям\"."
 
-#: includes/Admin/Settings.php:3261
+#: includes/Admin/Settings.php:3305
 msgid "Let people sign in with an account they already have. For each network you want, create a free \"developer app\" on their site, paste the two keys it gives you (a Client ID and a Client Secret), and copy the redirect link below back into their app. Once enabled, a button appears on your Login and Sign-up screens. No coding required."
 msgstr "Позволяет людям входить с учетной записью, которая у них уже есть. Для каждой сети, которую вы хотите, создайте бесплатное \"приложение для разработчика\" на их сайте, вставьте два ключа, которые оно дает вам (Client ID и Client Secret), и скопируйте ссылку перенаправления ниже обратно в их приложение. После включения на экранах входа и регистрации появляется кнопка. Кодирование не требуется."
 
-#: includes/Admin/Settings.php:3274
+#: includes/Admin/Settings.php:3318
 msgid "Client ID"
 msgstr "Client ID"
 
-#: includes/Admin/Settings.php:3278
+#: includes/Admin/Settings.php:3322
 msgid "Client secret"
 msgstr "Клиентский секрет"
 
-#: includes/Admin/Settings.php:3306
+#: includes/Admin/Settings.php:3350
 msgid "Configured (off)"
 msgstr "Настроено (выключено)"
 
-#: includes/Admin/Settings.php:3309
+#: includes/Admin/Settings.php:3353
 msgid "Not set up"
 msgstr "Не установлено"
 
-#: includes/Admin/Settings.php:3321
+#: includes/Admin/Settings.php:3365
 msgid "Show this button"
 msgstr "Показать эту кнопку"
 
 #. translators: %s: provider name (e.g. Apple).
-#: includes/Admin/Settings.php:3329
+#: includes/Admin/Settings.php:3373
 #, php-format
 msgid "%s sign-in returns to your site over a secure cross-site request, so it only works on HTTPS. This site is not using HTTPS, so the button will stay hidden even when configured."
 msgstr "Вход через %s возвращает пользователя на ваш сайт по защищённому кросс-доменному запросу, поэтому он работает только по HTTPS. Сайт не использует HTTPS, поэтому кнопка останется скрытой, даже если всё настроено."
 
-#: includes/Admin/Settings.php:3336
+#: includes/Admin/Settings.php:3380
 msgid "Keys and setup"
 msgstr "Ключи и настройка"
 
-#: includes/Admin/Settings.php:3354
+#: includes/Admin/Settings.php:3398
 msgid "Saved. Leave blank to keep it, or paste a new one to replace it."
 msgstr "Сохранено. Оставьте поле пустым, чтобы сохранить текущее значение, или вставьте новое, чтобы заменить его."
 
 #. translators: %s: credential field label (e.g. Client ID).
-#: includes/Admin/Settings.php:3356
+#: includes/Admin/Settings.php:3400
 #, php-format
 msgid "Paste the %s here"
 msgstr "Вставьте сюда %s"
 
 #. translators: %s: provider name (e.g. Google).
-#: includes/Admin/Settings.php:3379
+#: includes/Admin/Settings.php:3423
 #, php-format
 msgid "Redirect link (paste this into %s)"
 msgstr "Ссылка перенаправления (вставьте это в %s)"
 
 #. translators: %s: provider name (e.g. Google).
-#: includes/Admin/Settings.php:3384
+#: includes/Admin/Settings.php:3428
 #, php-format
 msgid "Copy the redirect link for %s"
 msgstr "Скопировать ссылку перенаправления для %s"
 
 #. translators: %s: provider name (e.g. Google).
-#: includes/Admin/Settings.php:3384 includes/Admin/Settings.php:3713
-#: includes/Admin/Settings.php:3781 includes/Admin/Settings.php:4103
+#: includes/Admin/Settings.php:3428 includes/Admin/Settings.php:3757
+#: includes/Admin/Settings.php:3825 includes/Admin/Settings.php:4147
 #: templates/parts/space-settings-panel-invite.php:153
 msgid "Copy"
 msgstr "Копировать"
 
 #. translators: %s: provider name.
-#: includes/Admin/Settings.php:3393
+#: includes/Admin/Settings.php:3437
 #, php-format
 msgid "How to get your %s keys"
 msgstr "Как получить ваши ключи %s"
 
 #. translators: %s: provider name.
-#: includes/Admin/Settings.php:3405
+#: includes/Admin/Settings.php:3449
 #, php-format
 msgid "Open the %s developer site"
 msgstr "Откройте сайт разработчика %s"
 
 #. translators: %s: link to the Integration Settings screen.
-#: includes/Admin/Settings.php:3445
+#: includes/Admin/Settings.php:3489
 #, php-format
 msgid "Install companions here; choose where each one appears under %s."
 msgstr "Установите здесь дополнения и выберите, где каждое из них будет отображаться в разделе %s."
 
-#: includes/Admin/Settings.php:3455
+#: includes/Admin/Settings.php:3499
 msgid "Wbcom"
 msgstr "Wbcom"
 
-#: includes/Admin/Settings.php:3460
+#: includes/Admin/Settings.php:3504
 msgid "Part of the Wbcom family"
 msgstr "Часть семейства Wbcom"
 
-#: includes/Admin/Settings.php:3462
+#: includes/Admin/Settings.php:3506
 msgid "BuddyNext is the community engine of the Wbcom stack: gamification, discussions, courses, messaging, listings, jobs, and more. Every plugin works on its own, and you can add any of them below in one click. The family keeps growing, so check back for new releases."
 msgstr "BuddyNext — это ядро сообщества семейства Wbcom: геймификация, обсуждения, курсы, обмен сообщениями, справочники, вакансии и многое другое. Каждый плагин работает независимо, и вы можете добавить любой из них ниже одним щелчком. Семейство продолжает расти, поэтому возвращайтесь для новых выпусков."
 
-#: includes/Admin/Settings.php:3465
+#: includes/Admin/Settings.php:3509
 msgid "Explore the full Wbcom family"
 msgstr "Изучите полное семейство Wbcom"
 
-#: includes/Admin/Settings.php:3475
+#: includes/Admin/Settings.php:3519
 msgid "Installing..."
 msgstr "Установка..."
 
-#: includes/Admin/Settings.php:3476
+#: includes/Admin/Settings.php:3520
 msgid "Installed - reloading..."
 msgstr "Установлено — перезагрузка..."
 
-#: includes/Admin/Settings.php:3477 assets/js/admin/settings.js:351
+#: includes/Admin/Settings.php:3521 assets/js/admin/settings.js:351
 msgid "Install failed."
 msgstr "Установка не удалась."
 
-#: includes/Admin/Settings.php:3478
+#: includes/Admin/Settings.php:3522
 msgid "Install failed - network error."
 msgstr "Установка не удалась — ошибка сети."
 
-#: includes/Admin/Settings.php:3496 includes/Admin/Settings.php:3507
-#: includes/Admin/Settings.php:3510
+#: includes/Admin/Settings.php:3540 includes/Admin/Settings.php:3551
+#: includes/Admin/Settings.php:3554
 msgid "Installed"
 msgstr "Установлен"
 
-#: includes/Admin/Settings.php:3513
+#: includes/Admin/Settings.php:3557
 msgid "Installed, activate"
 msgstr "Установлено, активировать"
 
-#: includes/Admin/Settings.php:3516
+#: includes/Admin/Settings.php:3560
 msgid "Not installed"
 msgstr "Не установлено"
 
-#: includes/Admin/Settings.php:3525
+#: includes/Admin/Settings.php:3569
 msgid "Connects with BuddyNext Pro"
 msgstr "Подключение к BuddyNext Pro"
 
 #. translators: %s: what the integration adds, e.g. "Job posts as activity cards in the feed."
-#: includes/Admin/Settings.php:3538
+#: includes/Admin/Settings.php:3582
 #, php-format
 msgid "Needs BuddyNext Pro to connect. With Pro: %s"
 msgstr "Для подключения нужен BuddyNext Pro. С Pro: %s"
 
-#: includes/Admin/Settings.php:3554 includes/Admin/Settings.php:3559
+#: includes/Admin/Settings.php:3598 includes/Admin/Settings.php:3603
 #: includes/Integrations/CompanionRegistry.php:372
 msgid "Activate"
 msgstr "Активировать"
 
-#: includes/Admin/Settings.php:3554 includes/Admin/Settings.php:3562
-#: includes/Admin/Settings.php:3648
+#: includes/Admin/Settings.php:3598 includes/Admin/Settings.php:3606
+#: includes/Admin/Settings.php:3692
 msgid "Install free"
 msgstr "Установить бесплатно"
 
-#: includes/Admin/Settings.php:3572 includes/Admin/Settings.php:3650
+#: includes/Admin/Settings.php:3616 includes/Admin/Settings.php:3694
 msgid "Learn more"
 msgstr "Узнать больше"
 
-#: includes/Admin/Settings.php:3588
+#: includes/Admin/Settings.php:3632
 msgid "Every product above is a standalone Wbcom plugin. BuddyNext detects each one and lights up the matching features automatically when it is active."
 msgstr "Каждый продукт выше — это отдельный плагин Wbcom. BuddyNext обнаруживает каждый из них и автоматически активирует соответствующие функции при его активации."
 
-#: includes/Admin/Settings.php:3601
+#: includes/Admin/Settings.php:3645
 msgid "Free community theme built for BuddyNext - dark mode and chrome tuned to match."
 msgstr "Бесплатная тема для сообщества, созданная для BuddyNext: тёмный режим и элементы интерфейса подобраны в тон."
 
-#: includes/Admin/Settings.php:3609
+#: includes/Admin/Settings.php:3653
 msgid "Premium BuddyX with deeper layout, header, and community controls."
 msgstr "Премиум-версия BuddyX с расширенными возможностями макета, шапки и управления сообществом."
 
-#: includes/Admin/Settings.php:3612 includes/Admin/Settings.php:3619
+#: includes/Admin/Settings.php:3656 includes/Admin/Settings.php:3663
 msgid "Premium"
 msgstr "Премиум"
 
-#: includes/Admin/Settings.php:3616
+#: includes/Admin/Settings.php:3660
 msgid "Premium multi-purpose community theme with rich BuddyNext layouts."
 msgstr "Премиум-тема универсального сообщества с богатыми макетами BuddyNext."
 
-#: includes/Admin/Settings.php:3625
+#: includes/Admin/Settings.php:3669
 msgid "Recommended themes"
 msgstr "Рекомендуемые темы"
 
-#: includes/Admin/Settings.php:3627
+#: includes/Admin/Settings.php:3671
 msgid "The full BuddyNext experience - dark mode, community chrome, and layouts tested on every surface - needs a purpose-built theme, and not every theme offers dark mode. Other themes can work but often need custom styling."
 msgstr "Полноценная работа BuddyNext (тёмный режим, элементы интерфейса сообщества и макеты, проверенные на всех экранах) требует специально созданной темы, и не каждая тема поддерживает тёмный режим. Другие темы могут работать, но часто требуют ручной настройки стилей."
 
-#: includes/Admin/Settings.php:3684
+#: includes/Admin/Settings.php:3728
 msgid "Inbound access webhook (always active)"
 msgstr "Входящий веб-хук доступа (всегда активен)"
 
-#: includes/Admin/Settings.php:3687
+#: includes/Admin/Settings.php:3731
 msgid "These settings secure the inbound POST buddynext/v1/webhook/access endpoint. They stay active whether or not the Webhooks feature is enabled: that toggle governs only the outbound endpoints below."
 msgstr "Эти настройки защищают входящую конечную точку POST buddynext/v1/webhook/access. Они остаются активными независимо от того, включена ли функция веб-хуков: этот переключатель управляет только исходящими конечными точками ниже."
 
-#: includes/Admin/Settings.php:3707 includes/Admin/Settings.php:3709
+#: includes/Admin/Settings.php:3751 includes/Admin/Settings.php:3753
 #: includes/Core/AssetService.php:2588 templates/auth/login.php:184
 #: templates/auth/login.php:187 templates/auth/signup.php:518
 #: templates/auth/signup.php:521 templates/gamification/leaderboard.php:521
@@ -8466,102 +8490,102 @@ msgstr "Эти настройки защищают входящую конечн
 msgid "Show"
 msgstr "Показать"
 
-#: includes/Admin/Settings.php:3718 assets/js/admin/settings.js:445
+#: includes/Admin/Settings.php:3762 assets/js/admin/settings.js:445
 msgid "New secret generated. Click Save Settings to apply, then copy it into your receiving service."
 msgstr "Создан новый секрет. Нажмите «Сохранить параметры», чтобы применить, а затем скопируйте его в вашу службу получения."
 
-#: includes/Admin/Settings.php:3719
+#: includes/Admin/Settings.php:3763
 msgid "Rotate"
 msgstr "Повернуть"
 
-#: includes/Admin/Settings.php:3719
+#: includes/Admin/Settings.php:3763
 msgid "Generate"
 msgstr "Создать"
 
-#: includes/Admin/Settings.php:3726
+#: includes/Admin/Settings.php:3770
 msgid "Verifies INBOUND requests to POST buddynext/v1/webhook/access, which is the only thing this secret does. Outgoing webhooks are signed with the secret you set on each endpoint under Outbound endpoints, not with this one - do not copy this value into Slack or Zapier. Click Rotate for a new strong secret, then Save; the old value stops working immediately, so update whatever calls that endpoint. Left blank, the inbound endpoint refuses every request."
 msgstr "Проверяет ВХОДЯЩИЕ запросы к POST buddynext/v1/webhook/access — это единственная задача этого секрета. Исходящие веб-хуки подписываются секретом, который вы задаёте для каждой конечной точки в разделе «Исходящие конечные точки», а не этим. Не копируйте это значение в Slack или Zapier. Нажмите «Обновить», чтобы создать новый надёжный секрет, затем «Сохранить»; старое значение перестанет работать сразу, поэтому обновите всё, что обращается к этой конечной точке. Если поле пустое, входящая конечная точка отклоняет все запросы."
 
-#: includes/Admin/Settings.php:3728
+#: includes/Admin/Settings.php:3772
 msgid "Verifies INBOUND requests to POST buddynext/v1/webhook/access, which is the only thing this secret does. Outgoing webhooks are signed with the secret you set on each endpoint under Outbound endpoints, not with this one - do not copy this value into Slack or Zapier. Click Generate, then Save, and give the value to whatever service calls that endpoint. Left blank, the inbound endpoint refuses every request."
 msgstr "Проверяет ВХОДЯЩИЕ запросы к POST buddynext/v1/webhook/access — это единственная задача этого секрета. Исходящие веб-хуки подписываются секретом, который вы задаёте для каждой конечной точки в разделе «Исходящие конечные точки», а не этим. Не копируйте это значение в Slack или Zapier. Нажмите «Создать», затем «Сохранить» и передайте значение сервису, который обращается к этой конечной точке. Если поле пустое, входящая конечная точка отклоняет все запросы."
 
-#: includes/Admin/Settings.php:3778 includes/Admin/Settings.php:3916
-#: includes/Admin/Settings.php:3941
+#: includes/Admin/Settings.php:3822 includes/Admin/Settings.php:3960
+#: includes/Admin/Settings.php:3985
 msgid "Endpoint"
 msgstr "Конечная точка"
 
-#: includes/Admin/Settings.php:3783
+#: includes/Admin/Settings.php:3827
 msgid "POST JSON here. Sign \"{timestamp}.{body}\" with HMAC-SHA256 and the shared secret, then send the timestamp in X-BuddyNext-Timestamp and the hex signature in X-BuddyNext-Signature. Make and Zapier can do this with their built-in functions."
 msgstr "Отправляйте JSON сюда методом POST. Подпишите строку \"{timestamp}.{body}\" алгоритмом HMAC-SHA256 с общим секретом, затем передайте метку времени в заголовке X-BuddyNext-Timestamp, а шестнадцатеричную подпись — в заголовке X-BuddyNext-Signature. Make и Zapier могут сделать это с помощью встроенных функций."
 
-#: includes/Admin/Settings.php:3786
+#: includes/Admin/Settings.php:3830
 msgid "Example: give a plan after a payment"
 msgstr "Пример: выдача тарифа после оплаты"
 
-#: includes/Admin/Settings.php:3789
+#: includes/Admin/Settings.php:3833
 msgid "Copy example"
 msgstr "Копировать пример"
 
-#: includes/Admin/Settings.php:3791
+#: includes/Admin/Settings.php:3835
 msgid "Use extend_plan with a new expires_at when a renewal is paid, and cancel_plan when the buyer cancels (access lasts to the end of the period; send \"at_period_end\": false to end it now). reference, amount and currency are kept on the member's plan so you can match the payment; they are not counted as revenue. Plans need BuddyNext Pro."
 msgstr "Используйте extend_plan с новым expires_at, когда продление оплачено, и cancel_plan, когда покупатель отменяет подписку (доступ сохраняется до конца периода; чтобы завершить доступ сразу, передайте \"at_period_end\": false). reference, amount и currency сохраняются в тарифе участника, чтобы вы могли сопоставить платёж; в доход они не учитываются. Для тарифов нужен BuddyNext Pro."
 
-#: includes/Admin/Settings.php:3798
+#: includes/Admin/Settings.php:3842
 msgid "Recent requests"
 msgstr "Последние запросы"
 
-#: includes/Admin/Settings.php:3800
+#: includes/Admin/Settings.php:3844
 msgid "No requests yet. Requests show here as they arrive, newest first."
 msgstr "Запросов пока нет. Новые запросы появляются здесь по мере поступления, сначала самые свежие."
 
-#: includes/Admin/Settings.php:3810 includes/Admin/Settings.php:3827
+#: includes/Admin/Settings.php:3854 includes/Admin/Settings.php:3871
 #: assets/js/blocks.js:330
 msgid "From"
 msgstr "От"
 
-#: includes/Admin/Settings.php:3811 includes/Admin/Settings.php:3828
+#: includes/Admin/Settings.php:3855 includes/Admin/Settings.php:3872
 msgid "Result"
 msgstr "Результат"
 
-#: includes/Admin/Settings.php:3826
+#: includes/Admin/Settings.php:3870
 msgid "Removed member"
 msgstr "Участник удалён"
 
-#: includes/Admin/Settings.php:3828 includes/Admin/SetupChecklist.php:529
+#: includes/Admin/Settings.php:3872 includes/Admin/SetupChecklist.php:529
 #: includes/Onboarding/SetupWizard.php:190
 msgid "Done"
 msgstr "Готово"
 
-#: includes/Admin/Settings.php:3828
+#: includes/Admin/Settings.php:3872
 msgid "Refused"
 msgstr "Отклонено"
 
-#: includes/Admin/Settings.php:3860 includes/Admin/Settings.php:3881
+#: includes/Admin/Settings.php:3904 includes/Admin/Settings.php:3925
 msgid "Outbound endpoints (requires Webhooks feature)"
 msgstr "Исходящие конечные точки (требуется функция веб-хуков)"
 
 #. translators: %s: link to the Features settings tab.
-#: includes/Admin/Settings.php:3865
+#: includes/Admin/Settings.php:3909
 #, php-format
 msgid "Webhooks are turned off. Enable the Webhooks feature in %s to register and manage endpoints."
 msgstr "Вебхуки отключены. Включите функцию «Вебхуки» в %s для регистрации и управления конечными точками."
 
-#: includes/Admin/Settings.php:3866
+#: includes/Admin/Settings.php:3910
 msgid "Platform → Features"
 msgstr "Платформа → Функции"
 
 #. translators: %d: limit count.
-#: includes/Admin/Settings.php:3893
+#: includes/Admin/Settings.php:3937
 #, php-format
 msgid "You have %d endpoint registered (Free limit). Pro lifts this cap via the buddynext_outbound_webhook_limit filter."
 msgstr "У вас есть %d зарегистрированная конечная точка (лимит Free). Pro снимает это ограничение через фильтр buddynext_outbound_webhook_limit."
 
-#: includes/Admin/Settings.php:3897
+#: includes/Admin/Settings.php:3941
 msgid "Each endpoint has its own signing secret. The host receives JSON with `event`, `timestamp` and `data`, and an `X-BuddyNext-Signature` header to verify it."
 msgstr "У каждой конечной точки свой секрет подписи. Получатель получает JSON с полями `event`, `timestamp` и `data`, а также заголовок `X-BuddyNext-Signature` для проверки."
 
-#: includes/Admin/Settings.php:3919 includes/Admin/Settings.php:3969
+#: includes/Admin/Settings.php:3963 includes/Admin/Settings.php:4013
 #: includes/Admin/Spaces.php:563 includes/Admin/Spaces.php:683
 #: includes/Onboarding/SetupWizard.php:1377
 #: templates/parts/space-about-panel.php:164
@@ -8569,87 +8593,87 @@ msgstr "У каждой конечной точки свой секрет под
 msgid "Created"
 msgstr "Создано"
 
-#: includes/Admin/Settings.php:3928
+#: includes/Admin/Settings.php:3972
 msgid "No webhooks registered yet"
 msgstr "Веб-хуки ещё не зарегистрированы"
 
-#: includes/Admin/Settings.php:3929
+#: includes/Admin/Settings.php:3973
 msgid "Add an endpoint below to start receiving events."
 msgstr "Добавьте конечную точку ниже, чтобы начать получать события."
 
-#: includes/Admin/Settings.php:3979
+#: includes/Admin/Settings.php:4023
 msgid "Re-enable"
 msgstr "Включить снова"
 
-#: includes/Admin/Settings.php:3993
+#: includes/Admin/Settings.php:4037
 msgid "View log"
 msgstr "Просмотреть журнал"
 
-#: includes/Admin/Settings.php:4014
+#: includes/Admin/Settings.php:4058
 msgid "New member registered"
 msgstr "Зарегистрирован новый участник"
 
-#: includes/Admin/Settings.php:4015
+#: includes/Admin/Settings.php:4059
 msgid "Member email verified"
 msgstr "Почта участника проверена"
 
-#: includes/Admin/Settings.php:4018
+#: includes/Admin/Settings.php:4062
 msgid "Member ability granted"
 msgstr "Способность участника предоставлена"
 
-#: includes/Admin/Settings.php:4019
+#: includes/Admin/Settings.php:4063
 msgid "Member ability revoked"
 msgstr "Способность участника отозвана"
 
-#: includes/Admin/Settings.php:4020
+#: includes/Admin/Settings.php:4064
 msgid "New post created"
 msgstr "Создан новый пост"
 
-#: includes/Admin/Settings.php:4021
+#: includes/Admin/Settings.php:4065
 msgid "Post deleted"
 msgstr "Пост удален"
 
-#: includes/Admin/Settings.php:4022
+#: includes/Admin/Settings.php:4066
 msgid "New comment created"
 msgstr "Создан новый комментарий"
 
-#: includes/Admin/Settings.php:4023
+#: includes/Admin/Settings.php:4067
 msgid "Reaction added"
 msgstr "Реакция добавлена"
 
-#: includes/Admin/Settings.php:4024
+#: includes/Admin/Settings.php:4068
 msgid "New follow"
 msgstr "Новая подписка"
 
-#: includes/Admin/Settings.php:4027
+#: includes/Admin/Settings.php:4071
 msgid "Space left"
 msgstr "Покинул пространство"
 
-#: includes/Admin/Settings.php:4042
+#: includes/Admin/Settings.php:4086
 msgid "New endpoint URL"
 msgstr "Новый URL конечной точки"
 
-#: includes/Admin/Settings.php:4049
+#: includes/Admin/Settings.php:4093
 msgid "HTTPS endpoint that receives the JSON payload."
 msgstr "HTTPS конечная точка, которая получает полезную нагрузку JSON."
 
-#: includes/Admin/Settings.php:4053
+#: includes/Admin/Settings.php:4097
 msgid "Events to forward"
 msgstr "События для переадресации"
 
-#: includes/Admin/Settings.php:4080
+#: includes/Admin/Settings.php:4124
 msgid "Register endpoint"
 msgstr "Зарегистрировать конечную точку"
 
-#: includes/Admin/Settings.php:4092
+#: includes/Admin/Settings.php:4136
 msgid "Signing secret for the new endpoint"
 msgstr "Секретный ключ подписи для новой конечной точки"
 
-#: includes/Admin/Settings.php:4105
+#: includes/Admin/Settings.php:4149
 msgid "Copy it now and save it in the receiving service. It verifies the X-BuddyNext-Signature header on every request and is not shown again."
 msgstr "Скопируйте его сейчас и сохраните в принимающем сервисе. По нему проверяется заголовок X-BuddyNext-Signature в каждом запросе. Он больше не будет показан."
 
-#: includes/Admin/Settings.php:4107
+#: includes/Admin/Settings.php:4151
 msgid "Done, I have copied it"
 msgstr "Готово, я скопировал(а)"
 
@@ -10357,66 +10381,66 @@ msgid "Your account cannot use the community right now."
 msgstr "Ваш аккаунт сейчас не может пользоваться сообществом."
 
 #. translators: %s: site name
-#: includes/Auth/RegistrationEmailListener.php:225
+#: includes/Auth/RegistrationEmailListener.php:218
 #, php-format
 msgid "Welcome to %s"
 msgstr "Добро пожаловать в %s"
 
 #. translators: 1: display name, 2: site name, 3: community URL
-#: includes/Auth/RegistrationEmailListener.php:230
+#: includes/Auth/RegistrationEmailListener.php:223
 #, php-format
 msgid "Welcome aboard, %1$s! Your account at %2$s is ready. Jump in, complete your profile, and start connecting with the community: %3$s"
 msgstr "Добро пожаловать, %1$s! Ваш аккаунт на %2$s готов. Присоединяйтесь, завершите свой профиль и начните общаться с сообществом: %3$s"
 
 #. translators: %s: site name
-#: includes/Auth/RegistrationEmailListener.php:270
+#: includes/Auth/RegistrationEmailListener.php:263
 #, php-format
 msgid "Your registration at %s is awaiting approval"
 msgstr "Ваша регистрация на %s ожидает одобрения"
 
 #. translators: 1: display name, 2: site name
-#: includes/Auth/RegistrationEmailListener.php:275
+#: includes/Auth/RegistrationEmailListener.php:268
 #, php-format
 msgid "Hi %1$s, thanks for registering at %2$s. An administrator needs to review your account before you can sign in: we will email you as soon as it is approved."
 msgstr "Здравствуйте, %1$s! Спасибо за регистрацию на сайте %2$s. Прежде чем вы сможете войти, администратор должен проверить ваш аккаунт: мы пришлём вам письмо, как только он будет одобрен."
 
 #. translators: %s: site name
-#: includes/Auth/RegistrationEmailListener.php:289
+#: includes/Auth/RegistrationEmailListener.php:282
 #, php-format
 msgid "New registration awaiting approval: %s"
 msgstr "Новая регистрация ожидает одобрения: %s"
 
 #. translators: 1: username, 2: email, 3: review URL
-#: includes/Auth/RegistrationEmailListener.php:294
+#: includes/Auth/RegistrationEmailListener.php:287
 #, php-format
 msgid "%1$s (%2$s) has registered and is awaiting your approval. Review pending members here: %3$s"
 msgstr "%1$s (%2$s) зарегистрирован и ожидает вашего одобрения. Просмотрите ожидающих участников здесь: %3$s"
 
 #. translators: %s: site name
-#: includes/Auth/RegistrationEmailListener.php:330
+#: includes/Auth/RegistrationEmailListener.php:323
 #, php-format
 msgid "Your account at %s is approved"
 msgstr "Ваш аккаунт на %s одобрен"
 
 #. translators: 1: display name, 2: site name, 3: sign-in URL
-#: includes/Auth/RegistrationEmailListener.php:335
+#: includes/Auth/RegistrationEmailListener.php:328
 #, php-format
 msgid "Good news, %1$s: your account at %2$s has been approved. You can now sign in: %3$s"
 msgstr "Хорошие новости, %1$s: ваш аккаунт на сайте %2$s одобрен. Теперь вы можете войти: %3$s"
 
 #. translators: %s: site name
-#: includes/Auth/RegistrationEmailListener.php:372
+#: includes/Auth/RegistrationEmailListener.php:365
 #, php-format
 msgid "Your registration at %s"
 msgstr "Ваша регистрация на %s"
 
 #. translators: 1: display name, 2: site name
-#: includes/Auth/RegistrationEmailListener.php:377
+#: includes/Auth/RegistrationEmailListener.php:370
 #, php-format
 msgid "Hi %1$s, thank you for your interest in %2$s. Unfortunately your registration was not approved at this time."
 msgstr "Привет %1$s, спасибо за ваш интерес к %2$s. К сожалению, ваша регистрация не была одобрена в этот момент."
 
-#: includes/Auth/RegistrationEmailListener.php:413
+#: includes/Auth/RegistrationEmailListener.php:406
 msgid "our community"
 msgstr "наше сообщество"
 
@@ -10797,13 +10821,13 @@ msgid "Too many incorrect codes. Please enter your password again to restart sig
 msgstr "Слишком много неправильных кодов. Пожалуйста, введите пароль еще раз, чтобы перезапустить вход."
 
 #. translators: %s: site name
-#: includes/Auth/VerificationListener.php:391
+#: includes/Auth/VerificationListener.php:384
 #, php-format
 msgid "Verify your email address on %s"
 msgstr "Проверьте свой адрес электронной почты на %s"
 
 #. translators: 1: display name, 2: site name, 3: verification URL
-#: includes/Auth/VerificationListener.php:397
+#: includes/Auth/VerificationListener.php:390
 #, php-format
 msgid ""
 "Hi %1$s,\n"
@@ -10827,13 +10851,13 @@ msgstr ""
 "Если вы не регистрировались, пожалуйста, игнорируйте это письмо."
 
 #. translators: %s: site name
-#: includes/Auth/VerificationListener.php:495
+#: includes/Auth/VerificationListener.php:481
 #, php-format
 msgid "Confirm your new email address on %s"
 msgstr "Подтвердите новый адрес электронной почты на %s"
 
 #. translators: 1: display name, 2: site name, 3: confirmation URL
-#: includes/Auth/VerificationListener.php:501
+#: includes/Auth/VerificationListener.php:487
 #, php-format
 msgid ""
 "Hi %1$s,\n"
@@ -10979,7 +11003,7 @@ msgstr "Запросить вступление в %s"
 #: includes/Bridges/EventonomyTeaser.php:104
 #: includes/Bridges/JetonomyBridge.php:5546
 #: includes/Shortcodes/ShortcodeService.php:389
-#: templates/partials/media-lightbox.php:207
+#: templates/partials/media-lightbox.php:209
 #: templates/partials/mobile-nav.php:143 templates/parts/guest-cta.php:40
 #: templates/parts/space-feed-panel.php:322 templates/profile/view.php:69
 msgid "Log in"
@@ -11383,56 +11407,61 @@ msgstr "Если выключено, статьи пишутся только д
 msgid "WB Member Blog is not active, so there are no articles to place in Spaces. Activate it to use this setting."
 msgstr "WB Member Blog не активен, поэтому нет статей, которые можно разместить в пространствах. Активируйте его, чтобы использовать эту настройку."
 
-#: includes/Bridges/WPMediaVerseBridge.php:459
-#: includes/Bridges/WPMediaVerseBridge.php:4303
+#: includes/Bridges/WPMediaVerseBridge.php:468
+#: includes/Bridges/WPMediaVerseBridge.php:4358
 msgid "Document"
 msgstr "Документ"
 
-#: includes/Bridges/WPMediaVerseBridge.php:1215
+#: includes/Bridges/WPMediaVerseBridge.php:1224
 #: includes/Feed/IntegrationActivity.php:921
 #: includes/Media/MediaRenderer.php:507
 msgid "Video"
 msgstr "Видео"
 
-#: includes/Bridges/WPMediaVerseBridge.php:1216
+#: includes/Bridges/WPMediaVerseBridge.php:1225
 #: includes/Feed/IntegrationActivity.php:922
 #: includes/Media/MediaRenderer.php:330 includes/Media/MediaRenderer.php:507
 msgid "Audio"
 msgstr "Аудио"
 
-#: includes/Bridges/WPMediaVerseBridge.php:2296
+#: includes/Bridges/WPMediaVerseBridge.php:2305
 msgid "Connections: people you are connected with"
 msgstr "Контакты: люди, с которыми вы связаны"
 
-#: includes/Bridges/WPMediaVerseBridge.php:2431
+#: includes/Bridges/WPMediaVerseBridge.php:2440
 msgid "shared a video"
 msgstr "поделился видео"
 
-#: includes/Bridges/WPMediaVerseBridge.php:2433
+#: includes/Bridges/WPMediaVerseBridge.php:2442
 msgid "shared an audio clip"
 msgstr "поделился аудиоклипом"
 
-#: includes/Bridges/WPMediaVerseBridge.php:2435
+#: includes/Bridges/WPMediaVerseBridge.php:2444
 msgid "shared a file"
 msgstr "поделился(-ась) файлом"
 
-#: includes/Bridges/WPMediaVerseBridge.php:2595
+#: includes/Bridges/WPMediaVerseBridge.php:2546
+#: templates/partials/media-lightbox.php:195
+msgid "Comments are turned off for this item."
+msgstr "Комментарии к этому элементу отключены."
+
+#: includes/Bridges/WPMediaVerseBridge.php:2650
 #: templates/partials/media-tab.php:132 templates/partials/media-tab.php:225
 msgid "Albums"
 msgstr "Альбомы"
 
-#: includes/Bridges/WPMediaVerseBridge.php:2726
-#: includes/Bridges/WPMediaVerseBridge.php:2748
+#: includes/Bridges/WPMediaVerseBridge.php:2781
+#: includes/Bridges/WPMediaVerseBridge.php:2803
 msgid "Your account is suspended and cannot send messages."
 msgstr "Ваш аккаунт заблокирован и не может отправлять сообщения."
 
 #. translators: %s: the reason the member picked in the media report form.
-#: includes/Bridges/WPMediaVerseBridge.php:2982
+#: includes/Bridges/WPMediaVerseBridge.php:3037
 #, php-format
 msgid "Reported on a photo or video as: %s"
 msgstr "Жалоба на фото или видео: %s"
 
-#: includes/Bridges/WPMediaVerseBridge.php:4348
+#: includes/Bridges/WPMediaVerseBridge.php:4403
 #: includes/Integrations/CompanionGithubUi.php:110
 #: templates/partials/media-lightbox.php:76
 #: templates/partials/media-lightbox.php:133
@@ -11440,7 +11469,7 @@ msgstr "Жалоба на фото или видео: %s"
 msgid "Download"
 msgstr "Загрузить"
 
-#: includes/Bridges/WPMediaVerseBridge.php:4418
+#: includes/Bridges/WPMediaVerseBridge.php:4473
 msgid "This document isn’t available to you."
 msgstr "Этот документ вам недоступен."
 
@@ -11947,7 +11976,7 @@ msgstr "Не удалось обновить комментарий. Попро�
 msgid "Comment added"
 msgstr "Комментарий добавлен"
 
-#: includes/Core/AssetService.php:1301
+#: includes/Core/AssetService.php:1301 assets/js/media/lightbox.js:1450
 msgid "Could not post your comment. Try again."
 msgstr "Не удалось опубликовать ваш комментарий. Попробуйте снова."
 
@@ -12214,7 +12243,7 @@ msgstr "Переповторно опубликовано"
 msgid "Could not repost. Try again."
 msgstr "Не удалось переповторно опубликовать. Попробуйте еще раз."
 
-#: includes/Core/AssetService.php:1378 assets/js/media/lightbox.js:917
+#: includes/Core/AssetService.php:1378 assets/js/media/lightbox.js:920
 msgid "Link copied"
 msgstr "Ссылка скопирована"
 
@@ -14858,7 +14887,7 @@ msgid "See the waiting tasks"
 msgstr "Показать ожидающие задачи"
 
 #. translators: %d: number of further notifications not listed in the email.
-#: includes/Core/CronService.php:716
+#: includes/Core/CronService.php:704
 #, php-format
 msgid "And %d more notification"
 msgid_plural "And %d more notifications"
@@ -15021,385 +15050,385 @@ msgstr "Страница не найдена"
 msgid "No icon file for \"%s\": it will render as nothing at all."
 msgstr "Для значка «%s» нет файла: он не будет отображаться."
 
-#: includes/Core/Installer.php:613
+#: includes/Core/Installer.php:614
 msgid "BuddyNext database tables"
 msgstr "Таблицы базы данных BuddyNext"
 
-#: includes/Core/Installer.php:617
+#: includes/Core/Installer.php:618
 msgid "BuddyNext memory limit"
 msgstr "Лимит памяти BuddyNext"
 
-#: includes/Core/Installer.php:646
+#: includes/Core/Installer.php:647
 msgid "BuddyNext has enough PHP memory"
 msgstr "Для BuddyNext достаточно памяти PHP"
 
 #. translators: %d: recommended memory floor in MB.
-#: includes/Core/Installer.php:651
+#: includes/Core/Installer.php:652
 #, php-format
 msgid "PHP memory_limit is at or above the %d MB BuddyNext recommends with the full plugin family active."
 msgstr "Значение memory_limit PHP не меньше %d МБ, которое рекомендует BuddyNext при полностью активном наборе плагинов."
 
 #. translators: %d: recommended memory floor in MB.
-#: includes/Core/Installer.php:661
+#: includes/Core/Installer.php:662
 #, php-format
 msgid "BuddyNext recommends at least %d MB of PHP memory"
 msgstr "BuddyNext рекомендует не менее %d МБ памяти PHP"
 
 #. translators: 1: current memory_limit (e.g. 128M), 2: recommended floor in MB.
-#: includes/Core/Installer.php:668
+#: includes/Core/Installer.php:669
 #, php-format
 msgid "PHP memory_limit is %1$s. With BuddyNext, its Pro layer and the media/integration plugins all active, a request can exhaust that and fail with a fatal error. Raise memory_limit to at least %2$d MB in php.ini or wp-config.php."
 msgstr "Значение memory_limit PHP равно %1$s. При активных BuddyNext, его Pro-слое и плагинах медиа и интеграций запрос может исчерпать эту память и завершиться фатальной ошибкой. Увеличьте memory_limit не менее чем до %2$d МБ в php.ini или wp-config.php."
 
-#: includes/Core/Installer.php:690
+#: includes/Core/Installer.php:691
 msgid "BuddyNext database tables are all present"
 msgstr "Все таблицы базы данных BuddyNext на месте"
 
-#: includes/Core/Installer.php:696
+#: includes/Core/Installer.php:697
 msgid "Every table BuddyNext needs exists."
 msgstr "Существуют все таблицы, необходимые BuddyNext."
 
 #. translators: 1: number of missing tables, 2: total expected.
-#: includes/Core/Installer.php:706
+#: includes/Core/Installer.php:707
 #, php-format
 msgid "%1$d of %2$d BuddyNext tables are missing, so features that use them will appear to work and save nothing."
 msgstr "Отсутствуют таблицы BuddyNext: %1$d из %2$d. Функции, которые их используют, будут казаться работающими, но ничего не сохранят."
 
-#: includes/Core/Installer.php:714
+#: includes/Core/Installer.php:715
 msgid "The database reported:"
 msgstr "База данных сообщила:"
 
-#: includes/Core/Installer.php:724
+#: includes/Core/Installer.php:725
 msgid "BuddyNext database tables are missing"
 msgstr "Таблицы базы данных BuddyNext отсутствуют"
 
-#: includes/Core/Installer.php:734
+#: includes/Core/Installer.php:735
 msgid "Check and repair the database"
 msgstr "Проверить и восстановить базу данных"
 
 #. translators: 1: server name, e.g. MariaDB. 2: required version. 3: detected version.
-#: includes/Core/Installer.php:892
+#: includes/Core/Installer.php:893
 #, php-format
 msgid "BuddyNext needs %1$s %2$s or newer and this server runs %3$s. Its database tables use the JSON column type, which older servers reject, so installing here would create only part of the schema and lose data without reporting an error."
 msgstr "BuddyNext требует %1$s %2$s или новее, а на этом сервере установлен %3$s. Его таблицы используют тип столбца JSON, который старые серверы не поддерживают. Установка здесь создаст только часть схемы и приведёт к потере данных без сообщения об ошибке."
 
-#: includes/Core/Installer.php:4037
+#: includes/Core/Installer.php:4018
 msgid "Verify your email address on {{site_name}}"
 msgstr "Подтвердите адрес электронной почты на {{site_name}}"
 
-#: includes/Core/Installer.php:4038
+#: includes/Core/Installer.php:4019
 msgid "Click the link to confirm your address"
 msgstr "Перейдите по ссылке, чтобы подтвердить адрес"
 
-#: includes/Core/Installer.php:4039
+#: includes/Core/Installer.php:4020
 msgid "<p>Hi {{user_name}},</p><p>Please verify your email address by clicking the link below:</p><p><a href=\"{{verify_url}}\">Verify my email</a></p><p>This link expires in 48 hours.</p>"
 msgstr "<p>Здравствуйте, {{user_name}}!</p><p>Подтвердите адрес электронной почты, перейдя по ссылке ниже:</p><p><a href=\"{{verify_url}}\">Подтвердить почту</a></p><p>Ссылка действует 48 часов.</p>"
 
-#: includes/Core/Installer.php:4043
+#: includes/Core/Installer.php:4024
 msgid "Confirm your new email address on {{site_name}}"
 msgstr "Подтвердите новый адрес электронной почты на {{site_name}}"
 
-#: includes/Core/Installer.php:4044
+#: includes/Core/Installer.php:4025
 msgid "Confirm the email change on your account"
 msgstr "Подтвердите смену почты в вашем аккаунте"
 
-#: includes/Core/Installer.php:4045
+#: includes/Core/Installer.php:4026
 msgid "<p>Hi {{user_name}},</p><p>You asked to change the email address on your {{site_name}} account to this inbox. Confirm the change by clicking the link below:</p><p><a href=\"{{verify_url}}\">Confirm my new email</a></p><p>This link expires in 24 hours. If you did not request this, ignore this email and your address stays the same.</p>"
 msgstr "<p>Здравствуйте, {{user_name}}!</p><p>Вы запросили смену адреса электронной почты в аккаунте {{site_name}} на этот адрес. Подтвердите изменение, перейдя по ссылке ниже:</p><p><a href=\"{{verify_url}}\">Подтвердить новую почту</a></p><p>Ссылка действует 24 часа. Если вы не делали этот запрос, просто проигнорируйте письмо, и ваш адрес останется прежним.</p>"
 
-#: includes/Core/Installer.php:4049
+#: includes/Core/Installer.php:4030
 msgid "Welcome to {{site_name}}"
 msgstr "Добро пожаловать на {{site_name}}"
 
-#: includes/Core/Installer.php:4050
+#: includes/Core/Installer.php:4031
 msgid "Your community account is ready"
 msgstr "Ваш аккаунт в сообществе готов"
 
-#: includes/Core/Installer.php:4051
+#: includes/Core/Installer.php:4032
 msgid "<p>Hi {{user_name}},</p><p>Welcome to {{site_name}}. Your account is all set: <a href=\"{{action_url}}\">start exploring</a>.</p>"
 msgstr "<p>Здравствуйте, {{user_name}}!</p><p>Добро пожаловать на {{site_name}}. Ваш аккаунт полностью готов: <a href=\"{{action_url}}\">начните знакомство</a>.</p>"
 
-#: includes/Core/Installer.php:4055
+#: includes/Core/Installer.php:4036
 msgid "New announcement in {{space_name}}"
 msgstr "Новое объявление в {{space_name}}"
 
-#: includes/Core/Installer.php:4056
+#: includes/Core/Installer.php:4037
 msgid "An announcement was posted in {{space_name}}"
 msgstr "В {{space_name}} опубликовано объявление"
 
-#: includes/Core/Installer.php:4057
+#: includes/Core/Installer.php:4038
 msgid "<p>Hi {{user_name}},</p><p>{{notification_message}}</p><p><a href=\"{{action_url}}\">Read it</a></p>"
 msgstr "<p>Здравствуйте, {{user_name}}!</p><p>{{notification_message}}</p><p><a href=\"{{action_url}}\">Читать</a></p>"
 
-#: includes/Core/Installer.php:4061
+#: includes/Core/Installer.php:4042
 msgid "{{actor_name}} started following you on {{site_name}}"
 msgstr "{{actor_name}} подписался на вас на {{site_name}}"
 
-#: includes/Core/Installer.php:4062
+#: includes/Core/Installer.php:4043
 msgid "You have a new follower"
 msgstr "У вас новый подписчик"
 
-#: includes/Core/Installer.php:4063
+#: includes/Core/Installer.php:4044
 msgid "<p>Hi {{user_name}},</p><p><strong>{{actor_name}}</strong> started following you on {{site_name}}. <a href=\"{{action_url}}\">View their profile.</a></p><p><a href=\"{{unsubscribe_url}}\">Unsubscribe</a></p>"
 msgstr "<p>Здравствуйте, {{user_name}}!</p><p><strong>{{actor_name}}</strong> подписался на вас на {{site_name}}. <a href=\"{{action_url}}\">Посмотреть профиль.</a></p><p><a href=\"{{unsubscribe_url}}\">Отписаться</a></p>"
 
-#: includes/Core/Installer.php:4067
+#: includes/Core/Installer.php:4048
 msgid "{{actor_name}} wants to connect on {{site_name}}"
 msgstr "{{actor_name}} хочет установить соединение с вами на {{site_name}}"
 
-#: includes/Core/Installer.php:4068
+#: includes/Core/Installer.php:4049
 msgid "You have a new connection request"
 msgstr "У вас новый запрос на подключение"
 
-#: includes/Core/Installer.php:4069
+#: includes/Core/Installer.php:4050
 msgid "<p>Hi {{user_name}},</p><p><strong>{{actor_name}}</strong> sent you a connection request on {{site_name}}. <a href=\"{{action_url}}\">View the request.</a></p><p><a href=\"{{unsubscribe_url}}\">Unsubscribe</a></p>"
 msgstr "<p>Здравствуйте, {{user_name}}!</p><p><strong>{{actor_name}}</strong> отправил вам запрос на подключение на {{site_name}}. <a href=\"{{action_url}}\">Посмотреть запрос.</a></p><p><a href=\"{{unsubscribe_url}}\">Отписаться</a></p>"
 
-#: includes/Core/Installer.php:4073
+#: includes/Core/Installer.php:4054
 msgid "{{actor_name}} accepted your connection request on {{site_name}}"
 msgstr "{{actor_name}} принял ваш запрос на соединение на {{site_name}}"
 
-#: includes/Core/Installer.php:4074
+#: includes/Core/Installer.php:4055
 msgid "You are now connected"
 msgstr "Соединение установлено"
 
-#: includes/Core/Installer.php:4075
+#: includes/Core/Installer.php:4056
 msgid "<p>Hi {{user_name}},</p><p><strong>{{actor_name}}</strong> accepted your connection request on {{site_name}}. <a href=\"{{action_url}}\">View their profile.</a></p><p><a href=\"{{unsubscribe_url}}\">Unsubscribe</a></p>"
 msgstr "<p>Здравствуйте, {{user_name}}!</p><p><strong>{{actor_name}}</strong> принял ваш запрос на соединение на {{site_name}}. <a href=\"{{action_url}}\">Посмотреть профиль.</a></p><p><a href=\"{{unsubscribe_url}}\">Отписаться</a></p>"
 
-#: includes/Core/Installer.php:4079
+#: includes/Core/Installer.php:4060
 msgid "{{actor_name}} mentioned you on {{site_name}}"
 msgstr "{{actor_name}} упомянул вас на {{site_name}}"
 
-#: includes/Core/Installer.php:4080
+#: includes/Core/Installer.php:4061
 msgid "Someone mentioned you in a post"
 msgstr "Вас упомянули в посте"
 
-#: includes/Core/Installer.php:4081
+#: includes/Core/Installer.php:4062
 msgid "<p>Hi {{user_name}},</p><p><strong>{{actor_name}}</strong> mentioned you on {{site_name}}. <a href=\"{{action_url}}\">See the post.</a></p><p><a href=\"{{unsubscribe_url}}\">Unsubscribe</a></p>"
 msgstr "<p>Здравствуйте, {{user_name}}!</p><p><strong>{{actor_name}}</strong> упомянул вас на {{site_name}}. <a href=\"{{action_url}}\">Посмотреть пост.</a></p><p><a href=\"{{unsubscribe_url}}\">Отписаться</a></p>"
 
-#: includes/Core/Installer.php:4085
+#: includes/Core/Installer.php:4066
 msgid "Someone reacted to your post on {{site_name}}"
 msgstr "Кто-то отреагировал на ваш пост на {{site_name}}"
 
-#: includes/Core/Installer.php:4086
+#: includes/Core/Installer.php:4067
 msgid "New reaction on your post"
 msgstr "Новая реакция на ваш пост"
 
-#: includes/Core/Installer.php:4087
+#: includes/Core/Installer.php:4068
 msgid "<p>Hi {{user_name}},</p><p>Your post received a reaction on {{site_name}}. <a href=\"{{action_url}}\">See the reactions.</a></p><p><a href=\"{{unsubscribe_url}}\">Unsubscribe</a></p>"
 msgstr "<p>Здравствуйте, {{user_name}}!</p><p>Ваш пост получил реакцию на {{site_name}}. <a href=\"{{action_url}}\">Посмотреть реакции.</a></p><p><a href=\"{{unsubscribe_url}}\">Отписаться</a></p>"
 
-#: includes/Core/Installer.php:4091
+#: includes/Core/Installer.php:4072
 msgid "{{actor_name}} commented on your post on {{site_name}}"
 msgstr "{{actor_name}} прокомментировал ваш пост на {{site_name}}"
 
-#: includes/Core/Installer.php:4092
+#: includes/Core/Installer.php:4073
 msgid "Someone commented on your post"
 msgstr "Кто-то прокомментировал ваш пост"
 
-#: includes/Core/Installer.php:4093
+#: includes/Core/Installer.php:4074
 msgid "<p>Hi {{user_name}},</p><p><strong>{{actor_name}}</strong> commented on your post on {{site_name}}. <a href=\"{{action_url}}\">View the comment.</a></p><p><a href=\"{{unsubscribe_url}}\">Unsubscribe</a></p>"
 msgstr "<p>Здравствуйте, {{user_name}}!</p><p><strong>{{actor_name}}</strong> прокомментировал ваш пост на {{site_name}}. <a href=\"{{action_url}}\">Посмотреть комментарий.</a></p><p><a href=\"{{unsubscribe_url}}\">Отписаться</a></p>"
 
-#: includes/Core/Installer.php:4097
+#: includes/Core/Installer.php:4078
 msgid "{{actor_name}} shared your post on {{site_name}}"
 msgstr "{{actor_name}} поделился вашим постом на {{site_name}}"
 
-#: includes/Core/Installer.php:4098
+#: includes/Core/Installer.php:4079
 msgid "Someone shared your post"
 msgstr "Кто-то поделился вашим постом"
 
-#: includes/Core/Installer.php:4099
+#: includes/Core/Installer.php:4080
 msgid "<p>Hi {{user_name}},</p><p><strong>{{actor_name}}</strong> shared your post on {{site_name}}. <a href=\"{{action_url}}\">View the share.</a></p><p><a href=\"{{unsubscribe_url}}\">Unsubscribe</a></p>"
 msgstr "<p>Здравствуйте, {{user_name}}!</p><p><strong>{{actor_name}}</strong> поделился вашим постом на {{site_name}}. <a href=\"{{action_url}}\">Посмотреть пост.</a></p><p><a href=\"{{unsubscribe_url}}\">Отписаться</a></p>"
 
-#: includes/Core/Installer.php:4103
+#: includes/Core/Installer.php:4084
 msgid "{{actor_name}} invited you to join {{space_name}}"
 msgstr "{{actor_name}} пригласил вас в Space «{{space_name}}»"
 
-#: includes/Core/Installer.php:4104
+#: includes/Core/Installer.php:4085
 msgid "Join this community space"
 msgstr "Присоединяйтесь к этому пространству сообщества"
 
-#: includes/Core/Installer.php:4105
+#: includes/Core/Installer.php:4086
 msgid "<p>Hi {{user_name}},</p><p><strong>{{actor_name}}</strong> invited you to join <strong>{{space_name}}</strong> on {{site_name}}. <a href=\"{{action_url}}\">View the invitation.</a></p><p><a href=\"{{unsubscribe_url}}\">Unsubscribe</a></p>"
 msgstr "<p>Здравствуйте, {{user_name}}!</p><p><strong>{{actor_name}}</strong> пригласил вас присоединиться к Space <strong>{{space_name}}</strong> на {{site_name}}. <a href=\"{{action_url}}\">Посмотреть приглашение.</a></p><p><a href=\"{{unsubscribe_url}}\">Отписаться</a></p>"
 
-#: includes/Core/Installer.php:4109
+#: includes/Core/Installer.php:4090
 msgid "{{actor_name}} asked to join {{space_name}}"
 msgstr "{{actor_name}} просит принять в Space «{{space_name}}»"
 
-#: includes/Core/Installer.php:4110
+#: includes/Core/Installer.php:4091
 msgid "A member wants to join your space"
 msgstr "Участник хочет присоединиться к вашему пространству"
 
-#: includes/Core/Installer.php:4111
+#: includes/Core/Installer.php:4092
 msgid "<p>Hi {{user_name}},</p><p><strong>{{actor_name}}</strong> asked to join <strong>{{space_name}}</strong> on {{site_name}}. <a href=\"{{action_url}}\">Review the request.</a></p><p><a href=\"{{unsubscribe_url}}\">Unsubscribe</a></p>"
 msgstr "<p>Здравствуйте, {{user_name}}!</p><p><strong>{{actor_name}}</strong> просит принять в Space <strong>{{space_name}}</strong> на {{site_name}}. <a href=\"{{action_url}}\">Рассмотреть запрос.</a></p><p><a href=\"{{unsubscribe_url}}\">Отписаться</a></p>"
 
-#: includes/Core/Installer.php:4115
+#: includes/Core/Installer.php:4096
 msgid "Your request to join {{space_name}} was approved"
 msgstr "Ваш запрос на вступление в Space «{{space_name}}» одобрен"
 
-#: includes/Core/Installer.php:4116
+#: includes/Core/Installer.php:4097
 msgid "Welcome to {{space_name}}"
 msgstr "Добро пожаловать в Space «{{space_name}}»"
 
-#: includes/Core/Installer.php:4117
+#: includes/Core/Installer.php:4098
 msgid "<p>Hi {{user_name}},</p><p>Your request to join <strong>{{space_name}}</strong> on {{site_name}} has been approved. <a href=\"{{action_url}}\">Visit the space.</a></p><p><a href=\"{{unsubscribe_url}}\">Unsubscribe</a></p>"
 msgstr "<p>Здравствуйте, {{user_name}}!</p><p>Ваш запрос на вступление в пространство <strong>{{space_name}}</strong> на {{site_name}} одобрен. <a href=\"{{action_url}}\">Перейти в пространство.</a></p><p><a href=\"{{unsubscribe_url}}\">Отписаться</a></p>"
 
-#: includes/Core/Installer.php:4121
+#: includes/Core/Installer.php:4102
 msgid "A moderation action was taken on your {{site_name}} account"
 msgstr "К вашему аккаунту на {{site_name}} применена мера модерации"
 
-#: includes/Core/Installer.php:4122
+#: includes/Core/Installer.php:4103
 msgid "Important account notice"
 msgstr "Важное уведомление об аккаунте"
 
-#: includes/Core/Installer.php:4123
+#: includes/Core/Installer.php:4104
 msgid "<p>Hi {{user_name}},</p><p>A moderation strike has been issued on your account at {{site_name}}. Please review the community guidelines to avoid further action.</p>"
 msgstr "<p>Здравствуйте, {{user_name}}!</p><p>К вашему аккаунту на {{site_name}} применено модераторское предупреждение. Ознакомьтесь с правилами сообщества, чтобы избежать дальнейших мер.</p>"
 
-#: includes/Core/Installer.php:4127
+#: includes/Core/Installer.php:4108
 msgid "Your {{site_name}} account has received multiple strikes"
 msgstr "Ваш аккаунт на {{site_name}} получил несколько предупреждений"
 
-#: includes/Core/Installer.php:4128
+#: includes/Core/Installer.php:4109
 msgid "You have received multiple moderation strikes"
 msgstr "Вы получили несколько предупреждений от модерации"
 
-#: includes/Core/Installer.php:4129
+#: includes/Core/Installer.php:4110
 msgid "<p>Hi {{user_name}},</p><p>Your account on {{site_name}} has received multiple moderation strikes. Please review our community guidelines to avoid further action.</p><p>If you believe this is in error, you can contact our moderation team.</p><p><a href=\"{{unsubscribe_url}}\">Unsubscribe</a></p>"
 msgstr "<p>Здравствуйте, {{user_name}}!</p><p>Ваш аккаунт на {{site_name}} получил несколько предупреждений от модерации. Ознакомьтесь с правилами нашего сообщества, чтобы избежать дальнейших мер.</p><p>Если вы считаете, что это ошибка, свяжитесь с нашей командой модерации.</p><p><a href=\"{{unsubscribe_url}}\">Отписаться</a></p>"
 
-#: includes/Core/Installer.php:4133
+#: includes/Core/Installer.php:4114
 msgid "Your {{site_name}} account has been suspended"
 msgstr "Ваш аккаунт на {{site_name}} приостановлен"
 
-#: includes/Core/Installer.php:4134
+#: includes/Core/Installer.php:4115
 msgid "Your account has been suspended"
 msgstr "Ваш аккаунт приостановлен"
 
-#: includes/Core/Installer.php:4135
+#: includes/Core/Installer.php:4116
 msgid "<p>Hi {{user_name}},</p><p>Your account on {{site_name}} has been suspended. While it is suspended you cannot post or interact with the community.</p><p><strong>Reason:</strong> {{reason}}<br><strong>Suspended until:</strong> {{expires_at}}</p><p>If you think this was a mistake, you can appeal from your account page.</p><p><a href=\"{{action_url}}\">See your account status</a></p><p><a href=\"{{unsubscribe_url}}\">Unsubscribe</a></p>"
 msgstr "<p>Здравствуйте, {{user_name}}!</p><p>Ваш аккаунт на {{site_name}} приостановлен. Пока он приостановлен, вы не можете публиковать записи и взаимодействовать с сообществом.</p><p><strong>Причина:</strong> {{reason}}<br><strong>Приостановлен до:</strong> {{expires_at}}</p><p>Если вы считаете, что это ошибка, вы можете подать апелляцию на странице своего аккаунта.</p><p><a href=\"{{action_url}}\">Посмотреть статус аккаунта</a></p><p><a href=\"{{unsubscribe_url}}\">Отписаться</a></p>"
 
-#: includes/Core/Installer.php:4139
+#: includes/Core/Installer.php:4120
 msgid "Your {{site_name}} appeal has been reviewed"
 msgstr "Ваша апелляция на {{site_name}} рассмотрена"
 
-#: includes/Core/Installer.php:4140
+#: includes/Core/Installer.php:4121
 msgid "Your moderation appeal has been resolved"
 msgstr "Решение по вашей апелляции принято"
 
-#: includes/Core/Installer.php:4141
+#: includes/Core/Installer.php:4122
 msgid "<p>Hi {{user_name}},</p><p>Your appeal on {{site_name}} has been reviewed and <strong>{{decision}}</strong>.</p><p>If you have questions about this decision, please contact our moderation team.</p><p><a href=\"{{unsubscribe_url}}\">Unsubscribe</a></p>"
 msgstr "<p>Здравствуйте, {{user_name}}!</p><p>Ваша апелляция на {{site_name}} рассмотрена. Решение: <strong>{{decision}}</strong></p><p>Если у вас есть вопросы по этому решению, свяжитесь с нашей командой модерации.</p><p><a href=\"{{unsubscribe_url}}\">Отписаться</a></p>"
 
-#: includes/Core/Installer.php:4145
+#: includes/Core/Installer.php:4126
 msgid "New content report awaiting review on {{site_name}}"
 msgstr "На {{site_name}} есть новая жалоба на контент, ожидающая проверки"
 
-#: includes/Core/Installer.php:4146
+#: includes/Core/Installer.php:4127
 msgid "A member reported content for moderation"
 msgstr "Участник пожаловался на контент"
 
-#: includes/Core/Installer.php:4147
+#: includes/Core/Installer.php:4128
 msgid "<p>Hi {{user_name}},</p><p>A new report was filed on {{site_name}} and is waiting in the moderation queue.</p><p><a href=\"{{action_url}}\">Review the moderation queue &rarr;</a></p><p><a href=\"{{unsubscribe_url}}\">Unsubscribe</a></p>"
 msgstr "<p>Здравствуйте, {{user_name}}!</p><p>На {{site_name}} поступила новая жалоба, она ожидает в очереди модерации.</p><p><a href=\"{{action_url}}\">Открыть очередь модерации &rarr;</a></p><p><a href=\"{{unsubscribe_url}}\">Отписаться</a></p>"
 
-#: includes/Core/Installer.php:4151
+#: includes/Core/Installer.php:4132
 msgid "Your daily digest from {{site_name}}"
 msgstr "Ваша ежедневная сводка с {{site_name}}"
 
-#: includes/Core/Installer.php:4152
+#: includes/Core/Installer.php:4133
 msgid "Here's what happened on {{site_name}} today"
 msgstr "Что произошло сегодня на {{site_name}}"
 
-#: includes/Core/Installer.php:4153
+#: includes/Core/Installer.php:4134
 msgid "<p>Hi {{user_name}},</p><p>Here's a summary of your notifications from today on <a href=\"{{action_url}}\">{{site_name}}</a>:</p>{{notification_list}}<p><a href=\"{{unsubscribe_url}}\">Unsubscribe from digest emails</a></p>"
 msgstr "<p>Здравствуйте, {{user_name}}!</p><p>Вот сводка ваших уведомлений за сегодня на <a href=\"{{action_url}}\">{{site_name}}</a>:</p>{{notification_list}}<p><a href=\"{{unsubscribe_url}}\">Отписаться от писем со сводкой</a></p>"
 
-#: includes/Core/Installer.php:4157
+#: includes/Core/Installer.php:4138
 msgid "Your weekly digest from {{site_name}}"
 msgstr "Ваша еженедельная сводка с {{site_name}}"
 
-#: includes/Core/Installer.php:4158
+#: includes/Core/Installer.php:4139
 msgid "Here's your weekly round-up from {{site_name}}"
 msgstr "Итоги недели на {{site_name}}"
 
-#: includes/Core/Installer.php:4159
+#: includes/Core/Installer.php:4140
 msgid "<p>Hi {{user_name}},</p><p>Here's a summary of your notifications from this week on <a href=\"{{action_url}}\">{{site_name}}</a>:</p>{{notification_list}}<p><a href=\"{{unsubscribe_url}}\">Unsubscribe from digest emails</a></p>"
 msgstr "<p>Здравствуйте, {{user_name}}!</p><p>Вот сводка ваших уведомлений за эту неделю на <a href=\"{{action_url}}\">{{site_name}}</a>:</p>{{notification_list}}<p><a href=\"{{unsubscribe_url}}\">Отписаться от писем со сводкой</a></p>"
 
-#: includes/Core/Installer.php:4163
+#: includes/Core/Installer.php:4144
 msgid "You've been invited to join {{site_name}}"
 msgstr "Вас пригласили на {{site_name}}"
 
-#: includes/Core/Installer.php:4164
+#: includes/Core/Installer.php:4145
 msgid "Accept your invitation and create your account"
 msgstr "Примите приглашение и создайте аккаунт"
 
-#: includes/Core/Installer.php:4165
+#: includes/Core/Installer.php:4146
 msgid "<p>Hi {{first_name}},</p><p>You've been invited to join <strong>{{site_name}}</strong>!</p><p><a href=\"{{invite_url}}\">Accept invitation &rarr;</a></p><p>This invitation expires in 7 days.</p>"
 msgstr "<p>Здравствуйте, {{first_name}}!</p><p>Вас пригласили присоединиться к <strong>{{site_name}}</strong>!</p><p><a href=\"{{invite_url}}\">Принять приглашение &rarr;</a></p><p>Приглашение действует 7 дней.</p>"
 
-#: includes/Core/Installer.php:4169
+#: includes/Core/Installer.php:4150
 msgid "Finish setting up your {{site_name}} profile"
 msgstr "Завершите настройку профиля на {{site_name}}"
 
-#: includes/Core/Installer.php:4170
+#: includes/Core/Installer.php:4151
 msgid "Complete your onboarding to get the most out of the community"
 msgstr "Завершите знакомство, чтобы получить от сообщества максимум"
 
-#: includes/Core/Installer.php:4171
+#: includes/Core/Installer.php:4152
 msgid "<p>Hi {{recipient_name}},</p><p>You're almost there! Complete your profile setup on <strong>{{site_name}}</strong> to connect with the community.</p><p><a href=\"{{onboarding_url}}\">Complete your profile &rarr;</a></p>"
 msgstr "<p>Здравствуйте, {{recipient_name}}!</p><p>Вы почти у цели! Завершите настройку профиля на <strong>{{site_name}}</strong>, чтобы общаться с сообществом.</p><p><a href=\"{{onboarding_url}}\">Заполнить профиль &rarr;</a></p>"
 
-#: includes/Core/Installer.php:4175
+#: includes/Core/Installer.php:4156
 msgid "{{actor_name}} sent you a message on {{site_name}}"
 msgstr "{{actor_name}} отправил вам сообщение на {{site_name}}"
 
-#: includes/Core/Installer.php:4176
+#: includes/Core/Installer.php:4157
 msgid "You have a new direct message"
 msgstr "У вас новое личное сообщение"
 
-#: includes/Core/Installer.php:4177
+#: includes/Core/Installer.php:4158
 msgid "<p>Hi {{user_name}},</p><p><strong>{{actor_name}}</strong> sent you a direct message on {{site_name}}. <a href=\"{{action_url}}\">Read it.</a></p><p><a href=\"{{unsubscribe_url}}\">Unsubscribe</a></p>"
 msgstr "<p>Здравствуйте, {{user_name}}!</p><p><strong>{{actor_name}}</strong> отправил вам личное сообщение на {{site_name}}. <a href=\"{{action_url}}\">Прочитать.</a></p><p><a href=\"{{unsubscribe_url}}\">Отписаться</a></p>"
 
-#: includes/Core/Installer.php:4181
+#: includes/Core/Installer.php:4162
 msgid "{{actor_name}} commented on your media on {{site_name}}"
 msgstr "{{actor_name}} прокомментировал ваше медиа на {{site_name}}"
 
-#: includes/Core/Installer.php:4182
+#: includes/Core/Installer.php:4163
 msgid "Someone commented on your media"
 msgstr "Кто-то прокомментировал ваше медиа"
 
-#: includes/Core/Installer.php:4183
+#: includes/Core/Installer.php:4164
 msgid "<p>Hi {{user_name}},</p><p><strong>{{actor_name}}</strong> commented on your media on {{site_name}}. <a href=\"{{action_url}}\">View the comment.</a></p><p><a href=\"{{unsubscribe_url}}\">Unsubscribe</a></p>"
 msgstr "<p>Здравствуйте, {{user_name}}!</p><p><strong>{{actor_name}}</strong> прокомментировал ваше медиа на {{site_name}}. <a href=\"{{action_url}}\">Посмотреть комментарий.</a></p><p><a href=\"{{unsubscribe_url}}\">Отписаться</a></p>"
 
-#: includes/Core/Installer.php:4187
+#: includes/Core/Installer.php:4168
 msgid "{{actor_name}} favorited your media on {{site_name}}"
 msgstr "{{actor_name}} добавил ваше медиа в избранное на {{site_name}}"
 
-#: includes/Core/Installer.php:4188
+#: includes/Core/Installer.php:4169
 msgid "Your media received a new favorite"
 msgstr "Ваше медиа добавили в избранное"
 
-#: includes/Core/Installer.php:4189
+#: includes/Core/Installer.php:4170
 msgid "<p>Hi {{user_name}},</p><p><strong>{{actor_name}}</strong> favorited your media on {{site_name}}. <a href=\"{{action_url}}\">View it.</a></p><p><a href=\"{{unsubscribe_url}}\">Unsubscribe</a></p>"
 msgstr "<p>Здравствуйте, {{user_name}}!</p><p><strong>{{actor_name}}</strong> добавил ваше медиа в избранное на {{site_name}}. <a href=\"{{action_url}}\">Посмотреть.</a></p><p><a href=\"{{unsubscribe_url}}\">Отписаться</a></p>"
 
-#: includes/Core/Installer.php:4554
+#: includes/Core/Installer.php:4506
 msgid "Open Discussion"
 msgstr "Открытое обсуждение"
 
-#: includes/Core/Installer.php:4556
+#: includes/Core/Installer.php:4508
 msgid "A community space for open conversation."
 msgstr "Пространство сообщества для свободного общения."
 
@@ -15613,20 +15642,20 @@ msgstr "Расскажите подробнее о том, что вы виде�
 #: includes/Core/PageRouter.php:2119
 #: includes/Moderation/ModerationService.php:126
 #: includes/Moderation/ModerationService.php:209
-#: assets/js/media/lightbox.js:780
+#: assets/js/media/lightbox.js:783
 msgid "Spam"
 msgstr "Спам"
 
 #: includes/Core/PageRouter.php:2120
 #: includes/Moderation/ModerationService.php:127
-#: assets/js/media/lightbox.js:781
+#: assets/js/media/lightbox.js:784
 msgid "Harassment or hate speech"
 msgstr "Харассмент или речь ненависти"
 
 #: includes/Core/PageRouter.php:2121
 #: includes/Moderation/ModerationService.php:128
 #: includes/Moderation/ModerationService.php:211
-#: assets/js/media/lightbox.js:785
+#: assets/js/media/lightbox.js:788
 msgid "Misinformation"
 msgstr "Дезинформация"
 
@@ -15644,7 +15673,7 @@ msgstr "Выдача себя за другого"
 
 #: includes/Core/PageRouter.php:2124
 #: includes/Moderation/ModerationService.php:132
-#: assets/js/media/lightbox.js:786
+#: assets/js/media/lightbox.js:789
 msgid "Something else"
 msgstr "Что-то еще"
 
@@ -18474,7 +18503,7 @@ msgstr "Не удалось открыть CSV файл."
 msgid "Failed to create invite for %s."
 msgstr "Не удалось создать приглашение для %s."
 
-#: includes/Onboarding/InviteService.php:641
+#: includes/Onboarding/InviteService.php:631
 msgid "there"
 msgstr "там"
 
@@ -23311,7 +23340,7 @@ msgid "Add a comment…"
 msgstr "Добавить комментарий…"
 
 #. translators: %s: log-in link.
-#: templates/partials/media-lightbox.php:206
+#: templates/partials/media-lightbox.php:208
 #, php-format
 msgid "%s to comment."
 msgstr "%s, чтобы оставить комментарий."
@@ -28007,37 +28036,41 @@ msgstr "Поисковая панель"
 msgid "Header User Menu"
 msgstr "Меню пользователя в заголовке"
 
-#: assets/js/media/lightbox.js:782
+#: assets/js/media/lightbox.js:785
 msgid "Nudity or sexual content"
 msgstr "Обнажённость или сексуальный контент"
 
-#: assets/js/media/lightbox.js:783
+#: assets/js/media/lightbox.js:786
 msgid "Violence or graphic content"
 msgstr "Насилие или жестокий контент"
 
-#: assets/js/media/lightbox.js:784
+#: assets/js/media/lightbox.js:787
 msgid "Copyright infringement"
 msgstr "Нарушение авторских прав"
 
-#: assets/js/media/lightbox.js:790
+#: assets/js/media/lightbox.js:793
 msgid "Report this media"
 msgstr "Пожаловаться на этот медиафайл"
 
-#: assets/js/media/lightbox.js:801
+#: assets/js/media/lightbox.js:804
 msgid "Thanks, this has been sent to the moderators."
 msgstr "Спасибо, жалоба отправлена модераторам."
 
-#: assets/js/media/lightbox.js:803
+#: assets/js/media/lightbox.js:806
 msgid "Could not send that report. Try again."
 msgstr "Не удалось отправить жалобу. Попробуйте ещё раз."
 
-#: assets/js/media/lightbox.js:844
+#: assets/js/media/lightbox.js:847
 msgid "Blocked. You will not see their content."
 msgstr "Участник заблокирован. Вы не будете видеть его публикации."
 
-#: assets/js/media/lightbox.js:847
+#: assets/js/media/lightbox.js:850
 msgid "Could not block that member. Try again."
 msgstr "Не удалось заблокировать участника. Попробуйте ещё раз."
+
+#: assets/js/media/lightbox.js:1330
+msgid "Allow comments on this media"
+msgstr "Разрешить комментарии к этому медиафайлу"
 
 #: assets/js/shell/extras.js:65
 msgid "No notifications yet"
