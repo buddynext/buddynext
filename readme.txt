@@ -42,6 +42,7 @@ Each integration needs its plugin at or above the version below. On an older ver
 * WP Career Board 1.4.3 or later - jobs on profiles and in the feed (BuddyNext Pro).
 * Learnomy 1.9.4 or later - courses and certificates (BuddyNext Pro).
 * Eventonomy 1.6.0 or later - events and attendees (BuddyNext Pro).
+* ConnectPress 1.3.2 or later - meetings in Spaces and the member's calendar (BuddyNext Pro).
 
 == Installation ==
 
