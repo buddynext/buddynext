@@ -1088,6 +1088,41 @@ class BlockService {
 	}
 
 	/**
+	 * When the given user blocked each member they block, for a manage screen
+	 * that shows the date (Learnomy's GET /users/me/blocks, through the
+	 * BuddyNext Pro bridge).
+	 *
+	 * Not cached: it is read only when a member opens their block list, and
+	 * the query is on the table's primary key prefix (blocker_id).
+	 *
+	 * @param int $user_id The blocking user.
+	 * @return array<int,string> Blocked user ID => block time (UTC, Y-m-d H:i:s), newest first.
+	 */
+	public function blocked_since( int $user_id ): array {
+		global $wpdb;
+
+		if ( $user_id <= 0 ) {
+			return array();
+		}
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$rows = $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT blocked_id, created_at FROM {$wpdb->prefix}bn_blocks
+				 WHERE blocker_id = %d AND type = 'block'
+				 ORDER BY created_at DESC, blocked_id DESC",
+				$user_id
+			)
+		);
+
+		$since = array();
+		foreach ( (array) $rows as $row ) {
+			$since[ (int) $row->blocked_id ] = (string) $row->created_at;
+		}
+		return $since;
+	}
+
+	/**
 	 * Return every user ID in a block relationship with the given user, in
 	 * either direction (users they blocked + users who blocked them).
 	 *
