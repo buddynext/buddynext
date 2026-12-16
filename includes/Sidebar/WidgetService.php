@@ -311,27 +311,25 @@ class WidgetService {
 				// filter so a gamification plugin can replace BN's inline COUNT
 				// with its canonical value. The default branch runs only when the
 				// filter returns null (meaning: nobody overrode it).
-				$notifs_7d = apply_filters( 'buddynext_user_weekly_notifications_count', null, $user_id );
+				// The notification counts are the list's own rule (NotificationService::count_between()),
+				// so a row the list hides (a lapsed learner's course notice) is not counted here either.
+				$notifications = buddynext_service( 'notifications' );
+				$week_ago      = time() - WEEK_IN_SECONDS;
+				$notifs_7d     = apply_filters( 'buddynext_user_weekly_notifications_count', null, $user_id );
 				if ( null === $notifs_7d ) {
-					// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-					$notifs_7d = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}bn_notifications WHERE recipient_id = %d AND in_app = 1 AND created_at >= DATE_SUB( UTC_TIMESTAMP(), INTERVAL 7 DAY )", $user_id ) );
-					// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+					$notifs_7d = $notifications->count_between( $user_id, $week_ago );
 				}
 				$notifs_7d = (int) $notifs_7d;
 
 				$notifs_prev_7d = apply_filters( 'buddynext_user_weekly_notifications_prev_count', null, $user_id );
 				if ( null === $notifs_prev_7d ) {
-					// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-					$notifs_prev_7d = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}bn_notifications WHERE recipient_id = %d AND in_app = 1 AND created_at >= DATE_SUB( UTC_TIMESTAMP(), INTERVAL 14 DAY ) AND created_at <  DATE_SUB( UTC_TIMESTAMP(), INTERVAL 7 DAY )", $user_id ) );
-					// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+					$notifs_prev_7d = $notifications->count_between( $user_id, $week_ago - WEEK_IN_SECONDS, $week_ago );
 				}
 				$notifs_prev_7d = (int) $notifs_prev_7d;
 
 				$read_7d = apply_filters( 'buddynext_user_weekly_notifications_read_count', null, $user_id );
 				if ( null === $read_7d ) {
-					// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-					$read_7d = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}bn_notifications WHERE recipient_id = %d AND in_app = 1 AND is_read = 1 AND created_at >= DATE_SUB( UTC_TIMESTAMP(), INTERVAL 7 DAY )", $user_id ) );
-					// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+					$read_7d = $notifications->count_between( $user_id, $week_ago, 0, true );
 				}
 				$read_7d = (int) $read_7d;
 
