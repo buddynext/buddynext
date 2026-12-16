@@ -93,7 +93,7 @@ Meeting settings for each space, with the choice of meeting style and who schedu
 * Fix      - A profile hidden from search engines, and community search results, keep one canonical link with Slim SEO active, as with every other SEO plugin.
 * Fix      - With SmartCrawl active, a public member profile or space has its own canonical link instead of the Members or Spaces page, so it can be indexed.
 * Fix      - With SmartCrawl active, a public member profile or space also has its own title, og:title, twitter:title and og:url, matching Yoast SEO and The SEO Framework, instead of the Members or Spaces page's.
-* Fix      - An email type whose template row is missing (for example one added in an update before the installer ran) sends from its default text and its row is written, instead of being dropped while Email Templates showed it as enabled.
+* Fix      - An email type with no stored template (for example one added in an update) sends from its default text instead of being dropped while Email Templates showed it as enabled.
 * Fix      - Max spaces per member counts only the spaces a member starts, so a member at the limit can still add sub-spaces to their own space; moving a sub-space to the top level, restoring an archived space, receiving one by transfer or deleting a parent whose sub-spaces become top-level all count toward it.
 * Fix      - A photo post whose photos are all narrowed to Only me after posting is withdrawn for other members and guests instead of showing an empty card, and comes back when a photo is visible again.
 * Fix      - The first member to register after onboarding is switched on is always asked to finish the welcome wizard.
