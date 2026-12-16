@@ -66,7 +66,8 @@ To show the pricing table somewhere else as well - a marketing landing page, for
 
 The member's billing area shows their current plan, the amount the subscription actually bills and its interval, status, and renewal date. A member who kept an earlier price or renews with a coupon sees that amount, not today's list price. Since 1.0.4 it also has:
 
-- **Billing history** with a **Download** link to the invoice for every charge, showing the 24 most recent.
+- **Billing history** with a **View invoice** link for every charge, showing the 24 most recent.
+- **Billing details**: the name, company, address and tax number printed on new invoices and prefilled at checkout.
 - **Update payment method** - opens the payment provider's own page to change the card. It shows only for a membership this site bills by card, and as the main button when the last payment failed.
 - **Cancel** - protected by a proper confirmation dialog. Cancelling keeps access until the paid period ends; the plan shows as cancelling until then, and afterwards the member lands in a lapsed state (free plan) rather than being cut off mid-period. While a cancelled plan is still running, the member cannot buy that same plan again (it would charge them twice for days they already have); the pricing page and their billing area show the end date, and the plan can be bought again after it. Other plans can be bought at any time. Plans you grant to a member by hand are not affected.
 - **Move to another plan (1.1.6)** - switch to a different paid plan without cancelling first. The page shows every other plan the member could move to, so they pick and confirm from their own billing area. A plan change that starts on a later date shows as "Your plan changes to ... on ..." with a **Cancel this change** button.
@@ -366,9 +367,9 @@ Separately, the Plans tab shows a **Plans granted by other systems** panel whene
 
 These links only work while **Memberships** is on. If WooCommerce or Paid Memberships Pro is active and Memberships is off, a purchase there unlocks no community plan, so BuddyNext says so: a notice on BuddyNext admin screens, and one line on the PMPro level and WooCommerce product editors, each with a **Turn on Memberships** button that switches the feature on for you. Each admin can dismiss the notice for themselves. The wording follows the active plugin: levels for Paid Memberships Pro, products for WooCommerce, both when both are active.
 
-### The printable invoice
+### The invoice
 
-Every charge in a member's payment history has a printable invoice behind it. The member opens it from Settings > Membership and prints it or saves it as a PDF.
+Every charge in a member's payment history has an invoice behind it. The member opens it with **View invoice** in Settings > Membership; it opens in the same tab, with Back and **Print or save as PDF**. The invoice page is the document: the browser's print dialog saves it as a PDF, and the buttons are left out of the printout.
 
 Each invoice names the subscription it belongs to and whether it was a new purchase, a renewal or a plan change, so one membership's charges read as one trail. Invoices recorded before 1.2.9 are linked to their subscription once, when you update.
 
@@ -380,7 +381,7 @@ The invoice brands itself from settings you have probably already filled in:
 Two things about the invoice are worth knowing up front:
 
 - **It does not follow dark mode, on purpose.** An invoice is a document headed for a printer or a PDF, not a screen you scroll. A dark invoice prints as a black page and wastes a cartridge. It is a deliberately light document on every theme, which is also why it looks identical no matter which theme your site runs.
-- **Company details are added by a developer, not in a settings field.** Businesses need very different things on an invoice - a registered company address, a VAT or GST number, payment terms, a legal footer - and no two countries agree on the set. Rather than grow a settings screen full of fields most owners would leave blank, BuddyNext exposes the invoice's logo, seller details, footer, colours, and title as filters your developer can set in a few lines. Copy-and-paste snippets for all five are in the developer guide, under [Pro and Integration Hooks](../developer-guide/33-hooks-pro-and-integration.md). Hand that page to whoever maintains your site and the job takes a couple of minutes.
+- **Your business details are a settings card.** Your business name, address, country, tax registration number, email, phone and logo are set on **Monetization > Tax and invoices** and printed on every invoice; the buyer's company and tax number print under Billed to. Each invoice keeps the details it was issued with. The filters for the logo, seller details, footer, colours and title remain for anything more, with snippets in [Pro and Integration Hooks](../developer-guide/33-hooks-pro-and-integration.md). See [Coupons and Tax](23-coupons-and-tax.md) for the tax lines, reverse charge and corrections.
 
 ### How plans decide who gets which Pro features
 
