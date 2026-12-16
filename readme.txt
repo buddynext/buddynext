@@ -108,6 +108,10 @@ Meeting settings for each space, with the choice of meeting style and who schedu
 * Fix      - A member who turns off Show me in the member directory, or sets their profile to Only me, is also left off the leaderboard, by the same rule as the directory, and the board updates when they change it.
 * Fix      - In a space where only the owner may post, the posting notice says only the owner can post, instead of naming moderators too.
 * Fix      - Admin confirm dialogs opened by add-ons (such as Learnomy's Publish) show their message and button label instead of an empty box.
+* Fix      - A suspended member can no longer join a Learnomy space by link or invitation, whether or not the community is private.
+* Fix      - The offline app cache no longer answers requests made by admin screens or the login page.
+* Fix      - On phones, a post card's author name and time stay on compact lines and keep their 40px tap areas.
+* Fix      - Filter links on People, Spaces and Invites tell screen readers which choice is current, and role badges meet contrast.
 * Fix      - With MediaVerse messaging on, its chat button no longer covers the Save button on profile edit and notification preferences, on phones and desktop.
 * Fix      - Each tab's visibility switch in Settings > Navigation is named Show <tab> tab, so a screen reader announces a shown tab as on instead of reading Hide tab.
 * Fix      - Approving or denying an appeal logs Appeal approved or Appeal denied in the Moderation Log with the member, the appeal and the note, from wp-admin and the REST API alike, and an approval also logs the lifted suspension.
@@ -118,6 +122,7 @@ Meeting settings for each space, with the choice of meeting style and who schedu
 * Dev      - The release build runs the unit tests, flow audit, cert and journeys once.
 * Dev      - New filters buddynext_welcome_covered_by_sources and buddynext_linked_join_welcome_email let a partner whose order joins a member to a linked community send its one email in place of BuddyNext's welcome.
 * Dev      - New action buddynext_space_subspaces_rehomed fires once per deleted space with the sub-spaces that became top-level spaces.
+* Dev      - New BlockService::blocked_since() returns when each of a member's blocks was made.
 * Compat   - Aligned with BuddyNext Pro 1.3.3. Install both updates together.
 
 = 1.3.2 - December 2026 =

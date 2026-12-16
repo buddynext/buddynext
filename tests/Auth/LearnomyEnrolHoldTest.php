@@ -226,4 +226,22 @@ class LearnomyEnrolHoldTest extends \WP_UnitTestCase {
 		$earlier = new \WP_Error( 'full', 'Course full' );
 		$this->assertSame( $earlier, apply_filters( 'learnomy_pre_enroll', $earlier, $member, 7, 'free' ) );
 	}
+
+	/**
+	 * A suspended member joining a Learnomy space by link or invitation is refused; others join.
+	 *
+	 * @covers \BuddyNext\Auth\RestHoldGate::refuse_suspended_space_join
+	 * @return void
+	 */
+	public function test_a_suspended_member_cannot_join_a_learnomy_space(): void {
+		$member = $this->suspended();
+		wp_set_current_user( $member );
+		$answer = apply_filters( 'learnomy_pro_pre_space_join', true, $member );
+		$this->assertWPError( $answer );
+		$this->assertArrayHasKey( 'appeal_url', (array) $answer->get_error_data() );
+
+		$good = self::factory()->user->create();
+		wp_set_current_user( $good );
+		$this->assertTrue( apply_filters( 'learnomy_pro_pre_space_join', true, $good ) );
+	}
 }
