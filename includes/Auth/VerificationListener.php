@@ -331,14 +331,7 @@ class VerificationListener implements ListenerInterface {
 			return;
 		}
 
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		$template = $wpdb->get_row(
-			$wpdb->prepare(
-				"SELECT subject, body_html, enabled FROM {$wpdb->prefix}bn_email_templates
-				 WHERE type = %s LIMIT 1",
-				'email_verify'
-			)
-		);
+		$template = \BuddyNext\Notifications\EmailDefaults::template( 'email_verify' );
 		if ( null !== $template ) {
 			$template = \BuddyNext\Notifications\EmailDefaults::localise( 'email_verify', $template );
 		}
@@ -463,14 +456,7 @@ class VerificationListener implements ListenerInterface {
 		// to the CANDIDATE inbox, so it is sent via EmailSender::send_with_identity()
 		// (correct From/Reply-To) rather than EmailSender::send(), which targets the
 		// account's CURRENT address.
-		global $wpdb;
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		$template = $wpdb->get_row(
-			$wpdb->prepare(
-				"SELECT subject, body_html, enabled FROM {$wpdb->prefix}bn_email_templates WHERE type = %s LIMIT 1",
-				'email_change_confirm'
-			)
-		);
+		$template = \BuddyNext\Notifications\EmailDefaults::template( 'email_change_confirm' );
 		if ( null !== $template ) {
 			$template = \BuddyNext\Notifications\EmailDefaults::localise( 'email_change_confirm', $template );
 		}

@@ -1068,7 +1068,7 @@ class EmailSender {
 	/**
 	 * Fetch a template row from bn_email_templates by type.
 	 *
-	 * Returns null when no row exists or the template is inactive.
+	 * The stored copy or the default (EmailDefaults::template()); null for a type with neither.
 	 *
 	 * @param string $type Notification type key.
 	 * @return object|null DB row object or null.
@@ -1086,53 +1086,12 @@ class EmailSender {
 			return $this->template_memo[ $type ];
 		}
 
-		global $wpdb;
-
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		$row = $wpdb->get_row(
-			$wpdb->prepare(
-				"SELECT subject, body_html, preview_text, enabled FROM {$wpdb->prefix}bn_email_templates WHERE type = %s",
-				$type
-			)
-		);
-
-		// No row, but the type has a default (an email added in a build that has not run the
-		// installer yet): seed the missing rows once, then send from the stored row, or from the
-		// default itself if the write failed. The Email Templates screen already shows that
-		// default as enabled, so dropping the mail would contradict it.
-		if ( null === $row ) {
-			$default = self::default_template( $type );
-			if ( null !== $default ) {
-				\BuddyNext\Core\Installer::reseed_email_templates();
-				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-				$row = $wpdb->get_row( $wpdb->prepare( "SELECT subject, body_html, preview_text, enabled FROM {$wpdb->prefix}bn_email_templates WHERE type = %s", $type ) );
-				$row = null !== $row ? $row : $default;
-			}
-		}
+		// The owner's stored copy, else the default rendered from the translation (not stored).
+		$row = EmailDefaults::template( $type );
 
 		$this->template_memo[ $type ] = ( null !== $row ) ? $row : null;
 
 		return $this->template_memo[ $type ];
-	}
-
-	/**
-	 * The default template for a type, shaped like a bn_email_templates row, or null.
-	 *
-	 * @param string $type Template type.
-	 * @return object|null
-	 */
-	private static function default_template( string $type ): ?object {
-		foreach ( \BuddyNext\Core\Installer::email_template_seeds() as $seed ) {
-			if ( $type === (string) $seed['type'] ) {
-				return (object) array(
-					'subject'      => (string) $seed['subject'],
-					'body_html'    => (string) $seed['body_html'],
-					'preview_text' => (string) $seed['preview_text'],
-					'enabled'      => 1,
-				);
-			}
-		}
-		return null;
 	}
 
 	/**

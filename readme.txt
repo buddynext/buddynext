@@ -120,6 +120,7 @@ Meeting settings for each space, with the choice of meeting style and who schedu
 * Fix      - The Plain and Preview tabs of an email template no longer show an empty bordered bar above the text and the email preview.
 * Fix      - On the Features tab a feature whose required feature is off is locked with the reason and keeps your choice for when it is turned back on, and a feature others need names them, so switching Reactions off visibly turns off Custom reactions.
 * Fix      - With WPMediaVerse, a media item whose comments are turned off shows no comment box in the lightbox, a post carrying it offers no Comment and refuses one, and a refused comment shows the reason instead of failing silently.
+* Fix      - An email template you have not edited follows the site language: defaults are no longer stored, so switching the site to another language switches untouched emails with it, and the update and Tools > Repair remove stored copies that are still only a default.
 * Dev      - The Search engine indexing setting is removed and an existing choice there no longer applies: indexing is left to WordPress (Settings > Reading) and your SEO plugin. BuddyNext adds noindex only to community search results and to a member's profile when the member opted out.
 * Dev      - The release build runs the unit tests, flow audit, cert and journeys once.
 * Dev      - New filters buddynext_welcome_covered_by_sources and buddynext_linked_join_welcome_email let a partner whose order joins a member to a linked community send its one email in place of BuddyNext's welcome.

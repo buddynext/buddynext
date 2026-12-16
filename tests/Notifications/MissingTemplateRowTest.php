@@ -9,7 +9,6 @@ declare( strict_types=1 );
 
 namespace BuddyNext\Tests\Notifications;
 
-use BuddyNext\Core\Installer;
 use BuddyNext\Notifications\EmailSender;
 use BuddyNext\Notifications\NotificationPrefCatalogue;
 use BuddyNext\Notifications\NotificationPrefService;
@@ -34,7 +33,6 @@ class MissingTemplateRowTest extends WP_UnitTestCase {
 	public function set_up(): void {
 		global $wpdb;
 		parent::set_up();
-		Installer::reseed_email_templates();
 		$wpdb->delete( $wpdb->prefix . 'bn_email_templates', array( 'type' => self::TYPE ) );
 		add_filter( 'pre_wp_mail', array( $this, 'catch_mail' ), 10, 2 );
 	}
@@ -56,7 +54,7 @@ class MissingTemplateRowTest extends WP_UnitTestCase {
 		return true;
 	}
 
-	public function test_the_email_sends_from_its_default_and_the_row_is_seeded(): void {
+	public function test_the_email_sends_from_its_default_and_stores_no_row(): void {
 		global $wpdb;
 		$user        = self::factory()->user->create();
 		$sender      = new EmailSender( new NotificationPrefService(), new NotificationPrefCatalogue() );
@@ -75,7 +73,7 @@ class MissingTemplateRowTest extends WP_UnitTestCase {
 		$this->assertCount( 1, $this->mails );
 		$this->assertStringContainsString( 'is now a top-level space', (string) $this->mails[0]['subject'] );
 		$this->assertStringContainsString( 'so Room is now a top-level space', (string) $this->mails[0]['message'] );
-		$this->assertSame( 1, (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}bn_email_templates WHERE type = %s", self::TYPE ) ), 'The missing row is seeded.' );
+		$this->assertSame( 0, (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}bn_email_templates WHERE type = %s", self::TYPE ) ), 'A default is rendered, not stored.' );
 	}
 
 	public function test_a_type_with_no_default_still_sends_nothing(): void {

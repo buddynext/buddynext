@@ -193,14 +193,7 @@ class RegistrationEmailListener {
 		// template's enabled=0 suppresses the send (owner turned welcome off);
 		// the hardcoded copy below survives only as the no-row fallback so a
 		// deleted template can never silently kill the welcome email.
-		global $wpdb;
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		$has_template = (bool) $wpdb->get_var(
-			$wpdb->prepare(
-				"SELECT COUNT(*) FROM {$wpdb->prefix}bn_email_templates WHERE type = %s",
-				'welcome'
-			)
-		);
+		$has_template = null !== \BuddyNext\Notifications\EmailDefaults::template( 'welcome' );
 
 		if ( $has_template && function_exists( 'buddynext_service' ) ) {
 			try {

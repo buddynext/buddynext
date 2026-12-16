@@ -622,18 +622,8 @@ class InviteService {
 			return false;
 		}
 
-		global $wpdb;
-
-		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		$tpl = $wpdb->get_row(
-			$wpdb->prepare(
-				"SELECT subject, body_html FROM {$wpdb->prefix}bn_email_templates WHERE type = %s AND enabled = 1",
-				'bn.bulk_invite'
-			)
-		);
-		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-
-		if ( ! $tpl ) {
+		$tpl = \BuddyNext\Notifications\EmailDefaults::template( 'bn.bulk_invite' );
+		if ( null === $tpl || ! (bool) $tpl->enabled ) {
 			return false;
 		}
 		$tpl = \BuddyNext\Notifications\EmailDefaults::localise( 'bn.bulk_invite', $tpl );

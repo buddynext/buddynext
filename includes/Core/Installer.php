@@ -539,8 +539,9 @@ class Installer {
 	/**
 	 * Bump when a default in email_default_history() changes, so the upgrade moves
 	 * unedited copies to the new wording.
+	 * 7 (1.3.3): defaults are no longer stored; the step deletes every row that is only a default.
 	 */
-	private const EMAIL_DEFAULTS_VERSION = 6;
+	private const EMAIL_DEFAULTS_VERSION = 7;
 
 	/**
 	 * Ids of the posts, comments and share notes the old save path wrote (see run()).
@@ -2941,7 +2942,7 @@ class Installer {
 
 		self::install_schema();
 
-		self::seed_email_templates( $wpdb->prefix );
+		self::migrate_email_template_types( $wpdb->prefix );
 
 		// v17: MUST run before the profile seeder — it renames the legacy
 		// skills-group field key interests->skills so the seeder's INSERT IGNORE
@@ -4001,32 +4002,12 @@ class Installer {
 	}
 
 	/**
-	 * Insert default email templates using INSERT IGNORE so existing
-	 * customised templates are never overwritten on upgrade.
+	 * The default email templates: the list below plus one for every type the Email
+	 * Templates screen defines but the list does not.
 	 *
-	 * @param string $p Table prefix.
-	 */
-	/**
-	 * Public wrapper: restore any missing seeded email-template rows.
-	 *
-	 * INSERT IGNORE recreates only absent types, so owner-customized rows are
-	 * never touched. Used by the template editor's "Reset to default" so a
-	 * reset restores the seeded copy instead of leaving a dead type whose
-	 * event emails silently stop sending.
-	 *
-	 * @return void
-	 */
-	public static function reseed_email_templates(): void {
-		global $wpdb;
-		self::seed_email_templates( $wpdb->prefix );
-	}
-
-	/**
-	 * The default email-template rows: the seed list plus a row for every type the
-	 * Email Templates screen defines but the list does not.
-	 *
-	 * One list for the seeder and for email_default_history(), so the wording a fresh
-	 * site gets and the wording an upgrade moves unedited copies to cannot drift.
+	 * Not stored: EmailDefaults::template() renders a type from here, in the current
+	 * language, until the owner edits it. One list for sending and for
+	 * email_default_history(), so they cannot drift.
 	 *
 	 * @return array<int, array{type: string, subject: string, preview_text: string, body_html: string}>
 	 */
@@ -4190,22 +4171,9 @@ class Installer {
 			),
 		);
 
-		// Anything the Email Templates screen offers, but this list forgot.
-		//
-		// A type with no row in bn_email_templates CANNOT SEND: EmailSender::send_now()
-		// looks the row up and returns false when it is absent - silently, with no log
-		// line and no notice, and the in-app notification has already been written so
-		// the bell looks right. Fourteen emailable types were in that state, including
-		// every moderation message: warned, content removed, post rejected, reinstated.
-		//
-		// The cause is two hand-maintained lists. This one seeds rows; EmailEditor's
-		// catalogue defines what an owner can edit. Nothing kept them in step, and
-		// bn.space_ownership_received had drifted out of this one while sitting in the
-		// other - editable on screen, unable to send.
-		//
-		// So the catalogue is now the backstop: every entry it defines gets a row, with
-		// its own default copy. Adding a template there is enough; forgetting to add it
-		// here can no longer cost a member their mail.
+		// Anything the Email Templates screen offers, but this list forgot: the catalogue
+		// is the backstop, so every type an owner can edit has a default to send from
+		// (EmailDefaults::template()). Adding a template there is enough.
 		if ( class_exists( '\\BuddyNext\\Admin\\EmailEditor' ) ) {
 			$known = array_column( $templates, 'type' );
 
@@ -4378,23 +4346,19 @@ class Installer {
 	}
 
 	/**
-	 * Seed the default email-template rows (INSERT IGNORE - existing rows kept).
+	 * Rename stored email-template rows whose type changed.
+	 *
+	 * Defaults are not stored (EmailDefaults::template() renders them from the
+	 * translation), so nothing is seeded here; only an owner's copy is moved.
 	 *
 	 * @param string $p Table prefix.
 	 */
-	private static function seed_email_templates( string $p ): void {
+	private static function migrate_email_template_types( string $p ): void {
 		global $wpdb;
-
-		$templates = self::email_template_seeds();
 
 		// Table name is a hardcoded constant — safe to interpolate. Values use prepare().
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 
-		// The old slug is deliberately absent from $templates above - leaving it there
-		// re-inserted it on the very next run, immediately undoing the rename below and
-		// leaving BOTH rows in the table. Caught on the dev site by reading the rows
-		// after running the seeder rather than trusting that the UPDATE had settled it.
-		//
 		// A rename, not a new template: bn.unsuspension_confirmation was seeded and
 		// editable, and NOTHING ever sent it - the type that actually fires when a
 		// suspension is lifted is bn.user_unsuspended, which had no template at all.
@@ -4408,18 +4372,6 @@ class Installer {
 			)
 		);
 
-		foreach ( $templates as $tpl ) {
-			$wpdb->query(
-				$wpdb->prepare(
-					"INSERT IGNORE INTO `{$p}bn_email_templates` (type, subject, preview_text, body_html, created_at, updated_at)
-					 VALUES (%s, %s, %s, %s, UTC_TIMESTAMP(), UTC_TIMESTAMP())",
-					$tpl['type'],
-					$tpl['subject'],
-					$tpl['preview_text'],
-					$tpl['body_html']
-				)
-			);
-		}
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 	}
 

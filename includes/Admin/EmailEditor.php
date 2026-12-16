@@ -480,7 +480,7 @@ class EmailEditor {
 	}
 
 	/**
-	 * Save template fields to bn_email_templates (upsert).
+	 * Save template fields to bn_email_templates (upsert); the unchanged default is not stored.
 	 *
 	 * @param string $type         Template type identifier.
 	 * @param string $subject      Email subject line.
@@ -494,7 +494,22 @@ class EmailEditor {
 		$table = $wpdb->prefix . 'bn_email_templates';
 
 		$existing = $this->get_saved( $type );
-		$data     = array(
+
+		// The default, switched on, is not stored: it renders from the translation and follows the
+		// site language. Saving it unchanged removes any stored copy instead of writing one.
+		if ( $enabled && \BuddyNext\Notifications\EmailDefaults::is_untouched(
+			$type,
+			array(
+				'subject'      => $subject,
+				'preview_text' => $preview_text,
+				'body_html'    => $body_html,
+			)
+		) ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			return ! $existing || false !== $wpdb->delete( $table, array( 'type' => $type ), array( '%s' ) );
+		}
+
+		$data    = array(
 			'type'         => $type,
 			'subject'      => $subject,
 			'preview_text' => $preview_text,
@@ -502,7 +517,7 @@ class EmailEditor {
 			'enabled'      => $enabled ? 1 : 0,
 			'updated_at'   => current_time( 'mysql', true ),
 		);
-		$formats  = array( '%s', '%s', '%s', '%s', '%d', '%s' );
+		$formats = array( '%s', '%s', '%s', '%s', '%d', '%s' );
 
 		if ( $existing ) {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
@@ -747,13 +762,8 @@ class EmailEditor {
 		$slug  = $this->sanitize_template_type( sanitize_text_field( wp_unslash( $_POST['template_slug'] ?? '' ) ) );
 		$table = $wpdb->prefix . 'bn_email_templates';
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		// With no row the email sends its default, translated, again (EmailDefaults::template()).
 		$wpdb->delete( $table, array( 'type' => $slug ), array( '%s' ) );
-
-		// Re-seed the catalogue default row immediately: EmailSender::send_now()
-		// returns early when a template row is missing, so a bare delete would
-		// silently kill this event's real emails until the owner re-saved the
-		// editor (the editor itself shows catalogue defaults, masking the gap).
-		\BuddyNext\Core\Installer::reseed_email_templates();
 
 		$redirect = $this->hub_url(
 			array(
@@ -829,12 +839,6 @@ class EmailEditor {
 			$first_category = reset( $catalogue );
 			$active_slug    = (string) array_key_first( $first_category );
 			$active_def     = $first_category[ $active_slug ];
-		}
-
-		// The screen shows a default as an enabled template even with no row behind it;
-		// write the missing rows now so what the owner sees is what is stored.
-		if ( null === $this->get_saved( $active_slug ) && $this->table_exists() ) {
-			\BuddyNext\Core\Installer::reseed_email_templates();
 		}
 
 		$saved        = $this->get_saved( $active_slug );

@@ -31,7 +31,6 @@ class EmailNamesWhoAndWhereTest extends \WP_UnitTestCase {
 		global $wpdb;
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$wpdb->query( "DELETE FROM {$wpdb->prefix}bn_email_templates" );
-		Installer::reseed_email_templates();
 
 		add_filter( 'buddynext_notification_force_on_site', '__return_true' );
 		add_filter(
@@ -161,14 +160,21 @@ class EmailNamesWhoAndWhereTest extends \WP_UnitTestCase {
 	public function test_an_unedited_old_default_is_repaired_and_an_edit_is_kept(): void {
 		global $wpdb;
 		$table = $wpdb->prefix . 'bn_email_templates';
-		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		$wpdb->update( $table, array( 'subject' => 'New message on {{site_name}}' ), array( 'type' => 'bn.new_message' ) );
-		$wpdb->update( $table, array( 'subject' => 'Our own words' ), array( 'type' => 'bn.connection_accepted' ) );
+		// A stored copy: the current default with one field changed.
+		$store = static function ( string $type, string $subject ) use ( $wpdb, $table ): void {
+			$default = EmailDefaults::template( $type );
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			$wpdb->insert( $table, array( 'type' => $type, 'subject' => $subject, 'preview_text' => $default->preview_text, 'body_html' => $default->body_html ) );
+		};
+		$store( 'bn.new_message', 'New message on {{site_name}}' );
+		$store( 'bn.connection_accepted', 'Our own words' );
 
 		EmailDefaults::refresh_unedited();
 
-		$this->assertSame( '{{actor_name}} sent you a message on {{site_name}}', $wpdb->get_var( "SELECT subject FROM {$table} WHERE type = 'bn.new_message'" ) );
+		// The old default is no longer stored: the current one renders.
+		$this->assertSame( '{{actor_name}} sent you a message on {{site_name}}', EmailDefaults::template( 'bn.new_message' )->subject );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$this->assertSame( 'Our own words', $wpdb->get_var( "SELECT subject FROM {$table} WHERE type = 'bn.connection_accepted'" ) );
-		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 	}
+
 }

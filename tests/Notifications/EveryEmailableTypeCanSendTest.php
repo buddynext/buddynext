@@ -14,7 +14,7 @@
  *
  * ## Why it happened, which is what this test really guards
  *
- * Two hand-maintained lists that nothing kept in step: `Installer::seed_email_templates()`
+ * Two hand-maintained lists that nothing kept in step: `Installer::email_template_seeds()`
  * writes the rows, and `EmailEditor::get_catalogue()` decides what an owner can edit.
  * A type could sit in either one alone and look fine from that side.
  * `bn.space_ownership_received` had drifted exactly that way - present on the Email
@@ -40,7 +40,8 @@ use WP_UnitTestCase;
 /**
  * Emailable types versus the templates that let them send.
  *
- * @covers \BuddyNext\Core\Installer::seed_email_templates
+ * @covers \BuddyNext\Core\Installer::email_template_seeds
+ * @covers \BuddyNext\Notifications\EmailDefaults::template
  */
 class EveryEmailableTypeCanSendTest extends WP_UnitTestCase {
 
@@ -118,7 +119,7 @@ class EveryEmailableTypeCanSendTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Template types present in the database.
+	 * Template types that have something to send from (a default, or a stored copy).
 	 *
 	 * @return array<int,string>
 	 */
@@ -126,7 +127,9 @@ class EveryEmailableTypeCanSendTest extends WP_UnitTestCase {
 		global $wpdb;
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		return array_map( 'strval', (array) $wpdb->get_col( "SELECT type FROM {$wpdb->prefix}bn_email_templates" ) );
+		$stored = array_map( 'strval', (array) $wpdb->get_col( "SELECT type FROM {$wpdb->prefix}bn_email_templates" ) );
+		$types  = array_unique( array_merge( $stored, array_map( 'strval', array_column( Installer::email_template_seeds(), 'type' ) ) ) );
+		return array_values( array_filter( $types, static fn( string $type ): bool => null !== \BuddyNext\Notifications\EmailDefaults::template( $type ) ) );
 	}
 
 	/**
