@@ -107,6 +107,7 @@ Meeting settings for each space, with the choice of meeting style and who schedu
 * Fix      - In a space where only the owner may post, the posting notice says only the owner can post, instead of naming moderators too.
 * Fix      - Admin confirm dialogs opened by add-ons (such as Learnomy's Publish) show their message and button label instead of an empty box.
 * Fix      - With MediaVerse messaging on, its chat button no longer covers the Save button on profile edit and notification preferences, on phones and desktop.
+* Fix      - Each tab's visibility switch in Settings > Navigation is named Show <tab> tab, so a screen reader announces a shown tab as on instead of reading Hide tab.
 * Dev      - The Search engine indexing setting is removed and an existing choice there no longer applies: indexing is left to WordPress (Settings > Reading) and your SEO plugin. BuddyNext adds noindex only to community search results and to a member's profile when the member opted out.
 * Dev      - The release build runs the unit tests, flow audit, cert and journeys once.
 * Dev      - New filters buddynext_welcome_covered_by_sources and buddynext_linked_join_welcome_email let a partner whose order joins a member to a linked community send its one email in place of BuddyNext's welcome.
