@@ -280,6 +280,7 @@ Narrower hooks around report handling, the sign-up and login screens, and onboar
 | Hook | Type | Fired when | Parameters |
 |---|---|---|---|
 | `buddynext_onboarding_should_redirect` | filter | A request is about to be redirected to the onboarding wizard. Return `false` to let a route opt out without disabling onboarding; the member then gets a non-blocking "Finish setting up your profile" card (Continue / Not now, hidden for a day) instead of the redirect. | `bool $should_redirect, int $user_id, string $hub` |
+| `buddynext_onboarding_show_prompt` | filter | The "Finish setting up your profile" card is about to show on an opted-out page. Return `false` to hold it on this page (a lesson player, a checkout step); it shows on the member's next page. Learnomy holds it on its lesson and quiz pages. Since 1.3.4. | `bool $show, int $user_id` |
 | `buddynext_onboarding_render_extra_steps` | action | The onboarding page renders sections for steps added through `buddynext_onboarding_steps`. Each add-on prints its own `bn-ob-step` section at its position. | `array $steps, array $step_pos, int $user_id` |
 
 ## Examples

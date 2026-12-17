@@ -96,6 +96,22 @@ class OnboardingPromptTest extends \WP_UnitTestCase {
 	}
 
 	/**
+	 * A page can hold the prompt (buddynext_onboarding_show_prompt); the next
+	 * page shows it again.
+	 *
+	 * @return void
+	 */
+	public function test_a_page_can_hold_the_prompt(): void {
+		$hold = static fn() => false;
+		add_filter( 'buddynext_onboarding_show_prompt', $hold );
+		$held = $this->footer();
+		remove_filter( 'buddynext_onboarding_show_prompt', $hold );
+
+		$this->assertStringNotContainsString( 'Finish setting up your profile', $held );
+		$this->assertStringContainsString( 'Finish setting up your profile', $this->footer(), 'The next page shows it.' );
+	}
+
+	/**
 	 * Not now hides the prompt for a day, then it comes back.
 	 *
 	 * @return void
