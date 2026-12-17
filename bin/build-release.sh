@@ -17,6 +17,7 @@
 #   SKIP_CERT=1          bypass only `wp buddynext cert`
 #   SKIP_FLOW_AUDIT=1    bypass only the flow-audit
 #   SKIP_PHPUNIT=1       bypass only the unit suite
+#   SKIP_QA_CATALOG=1    bypass only the QA screen catalog check
 #
 #   Every bypass has to be typed. cert and flow-audit used to skip themselves
 #   whenever BN_WP_PATH was unset or the CLI was missing, which meant a machine
@@ -224,6 +225,26 @@ if [ "${SKIP_RELEASE_GATE:-0}" != 1 ]; then
 		# choice somebody typed, not the default on any machine that has not set an
 		# environment variable.
 		echo "release gate FAILED: cert did not run — set BN_WP_PATH to a live WP root with the plugin active, or SKIP_CERT=1 to bypass deliberately." >&2
+		exit 1
+	fi
+
+	# QA screen catalog, strict: every route and admin page on a screen, no dead entry, and
+	# every screen re-verified since its files last changed. Run on a site with every module
+	# on, or screens that need a module fail as unregistered. The catalog is on the private shelf.
+	QA_CATALOG="$BN_PRO_PATH/free-internal/audit/qa/screens.json"
+	if [ "${SKIP_QA_CATALOG:-0}" = 1 ]; then
+		echo "release gate: QA screen catalog BYPASSED (SKIP_QA_CATALOG=1)" >&2
+	elif [ -n "${BN_WP_PATH:-}" ] && [ -f "$QA_CATALOG" ] && command -v wp >/dev/null 2>&1; then
+		echo "release gate: QA screen catalog (strict)…"
+		QA_OUT="$(php -d memory_limit=2G "$(command -v wp)" --path="$BN_WP_PATH" --require="$PWD/bin/qa-catalog-admin.php" eval-file "$PWD/bin/qa-catalog-check.php" "$PWD" strict "catalog=$QA_CATALOG" 2>/dev/null)"
+		QA_RC=$?
+		printf '%s\n' "$QA_OUT" | grep -E '^FAIL|^qa-catalog-check:' >&2
+		if [ "$QA_RC" != 0 ]; then
+			echo "release gate FAILED: the QA screen catalog is out of date (lines above). Update $QA_CATALOG, or SKIP_QA_CATALOG=1 to bypass deliberately." >&2
+			exit 1
+		fi
+	else
+		echo "release gate FAILED: QA screen catalog did not run - set BN_WP_PATH (and BN_PRO_PATH) with $QA_CATALOG present, or SKIP_QA_CATALOG=1 to bypass deliberately." >&2
 		exit 1
 	fi
 
