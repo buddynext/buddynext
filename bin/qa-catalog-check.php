@@ -264,7 +264,12 @@ foreach ( $qa_cat['screens'] as $qa_i => $qa_s ) {
 	$qa_files  = array_values( array_filter( (array) ( $qa_s['files'] ?? array() ), static fn( $f ) => file_exists( "$qa_dir/$f" ) ) );
 	if ( '' === $qa_commit && '' === $qa_date ) {
 		$qa_line = "C5 $qa_id has never been verified (no verified.commit)";
-		if ( '' !== $qa_since && $qa_files ) {
+		if ( '' !== $qa_since && ! $qa_files ) {
+			// Nothing in this repository builds the screen (a page owned by a companion plugin), so
+			// no change here can make it stale: it is walked when its owner's release is.
+			$qa_soft[] = $qa_line . ' (no files in this repository)';
+			$qa_line   = '';
+		} elseif ( '' !== $qa_since && $qa_files ) {
 			$qa_touched = trim( (string) shell_exec( 'git -C ' . escapeshellarg( $qa_dir ) . ' log --oneline ' . escapeshellarg( $qa_since . '..HEAD' ) . ' -- ' . implode( ' ', array_map( 'escapeshellarg', $qa_files ) ) . ' 2>&1' ) );
 			if ( 0 === strpos( $qa_touched, 'fatal:' ) ) {
 				$qa_fail[] = "C5 since=$qa_since is not a valid ref here";
