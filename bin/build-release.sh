@@ -236,7 +236,11 @@ if [ "${SKIP_RELEASE_GATE:-0}" != 1 ]; then
 		echo "release gate: QA screen catalog BYPASSED (SKIP_QA_CATALOG=1)" >&2
 	elif [ -n "${BN_WP_PATH:-}" ] && [ -f "$QA_CATALOG" ] && command -v wp >/dev/null 2>&1; then
 		echo "release gate: QA screen catalog (strict)…"
-		QA_OUT="$(php -d memory_limit=2G "$(command -v wp)" --path="$BN_WP_PATH" --require="$PWD/bin/qa-catalog-admin.php" eval-file "$PWD/bin/qa-catalog-check.php" "$PWD" strict "catalog=$QA_CATALOG" 2>/dev/null)"
+		# A screen QA has never walked fails only if its files changed since the last release; the
+		# newest version tag, not git describe, because a re-tagged release sits off this branch.
+		git fetch -q --tags 2>/dev/null || true
+		QA_SINCE="$(git tag -l 'v*' --sort=-v:refname | head -1)"
+		QA_OUT="$(php -d memory_limit=2G "$(command -v wp)" --path="$BN_WP_PATH" --require="$PWD/bin/qa-catalog-admin.php" eval-file "$PWD/bin/qa-catalog-check.php" "$PWD" strict "since=$QA_SINCE" "catalog=$QA_CATALOG" 2>/dev/null)"
 		QA_RC=$?
 		printf '%s\n' "$QA_OUT" | grep -E '^FAIL|^qa-catalog-check:' >&2
 		if [ "$QA_RC" != 0 ]; then

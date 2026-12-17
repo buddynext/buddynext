@@ -10,6 +10,12 @@
  *
  * Run inside WordPress, so routes and menus are read as registered, not guessed by grep:
  *   wp --require=bin/qa-catalog-admin.php eval-file bin/qa-catalog-check.php <plugin-dir> [strict] [catalog=<file>]
+ * since=<ref> (the last release tag, in build-release): a screen QA has never verified fails
+ * strict only when its own files changed since <ref>; untouched never-verified screens stay a
+ * WARN, so a first adoption walks what the release changed and stamps the rest over time.
+ * "route_owner": "callback" in screens.json: count a route only when one of its handlers is
+ * defined under <plugin-dir> (a Free/Pro pair sharing one REST namespace). The namespace index
+ * route counts for whichever catalog lists it. Default: every route in the namespaces counts.
  * catalog= points at a screens.json kept outside the plugin (a public plugin whose QA material
  * lives in a private repo; FLOWS.md is read from beside it). Files, symbols and git history are
  * still read from <plugin-dir>.
@@ -71,13 +77,20 @@ $qa_args   = isset( $args ) && is_array( $args ) ? $args : array_slice( $argv ??
 $qa_dir    = rtrim( (string) ( $qa_args[0] ?? '' ), '/' );
 $qa_strict = in_array( 'strict', $qa_args, true ) || in_array( '--strict', $qa_args, true ); // WP-CLI eats --flags, so pass the bare word: strict.
 
-$qa_file   = "$qa_dir/audit/qa/screens.json";
+$qa_file = "$qa_dir/audit/qa/screens.json";
 foreach ( $qa_args as $qa_arg ) {
 	if ( 0 === strpos( (string) $qa_arg, 'catalog=' ) ) {
 		$qa_file = substr( (string) $qa_arg, 8 );
 	}
 }
 $qa_flows_file = dirname( $qa_file ) . '/FLOWS.md';
+$qa_since      = '';
+foreach ( $qa_args as $qa_arg ) {
+	if ( 0 === strpos( (string) $qa_arg, 'since=' ) ) {
+		$qa_since = substr( (string) $qa_arg, 6 );
+	}
+}
+$qa_soft = array(); // Never-verified screens untouched since $qa_since: never escalated by strict.
 
 if ( '' === $qa_dir || ! is_dir( $qa_dir ) || ! is_file( $qa_file ) ) {
 	fwrite( STDERR, "qa-catalog-check: no catalog at '$qa_file' (plugin dir '$qa_dir')\n" );
@@ -97,14 +110,52 @@ if ( ! is_array( $qa_cat ) || ! isset( $qa_cat['screens'] ) || ! is_array( $qa_c
 $qa_fail = array();
 $qa_warn = array();
 
-// Registered REST routes in this plugin's namespaces.
-$qa_routes = array();
-foreach ( array_keys( rest_get_server()->get_routes() ) as $qa_route ) {
+// Registered REST routes in this plugin's namespaces. With "route_owner": "callback", a route
+// counts only when one of its handlers is defined in a file under <plugin-dir>, so a Free/Pro
+// pair sharing one namespace each guards its own routes.
+$qa_by_callback = 'callback' === ( $qa_cat['route_owner'] ?? '' );
+$qa_real_dir    = (string) realpath( $qa_dir );
+$qa_routes      = array();
+foreach ( rest_get_server()->get_routes() as $qa_route => $qa_handlers ) {
+	$qa_in_ns = false;
 	foreach ( (array) ( $qa_cat['rest_namespaces'] ?? array() ) as $qa_ns ) {
 		if ( 0 === strpos( $qa_route, '/' . trim( $qa_ns, '/' ) . '/' ) || $qa_route === '/' . trim( $qa_ns, '/' ) ) {
-			$qa_routes[ $qa_route ] = true;
+			$qa_in_ns = true;
 		}
 	}
+	if ( ! $qa_in_ns ) {
+		continue;
+	}
+	if ( $qa_by_callback && $qa_route !== '/' . trim( (string) ( $qa_cat['rest_namespaces'][0] ?? '' ), '/' ) ) {
+		$qa_owned = false;
+		foreach ( (array) $qa_handlers as $qa_h ) {
+			$qa_cb = $qa_h['callback'] ?? null;
+			try {
+				if ( is_array( $qa_cb ) && 2 === count( $qa_cb ) ) {
+					$qa_ref = new ReflectionMethod( $qa_cb[0], $qa_cb[1] );
+				} elseif ( is_string( $qa_cb ) && false !== strpos( $qa_cb, '::' ) ) {
+					$qa_ref = new ReflectionMethod( $qa_cb );
+				} elseif ( $qa_cb instanceof Closure || ( is_string( $qa_cb ) && function_exists( $qa_cb ) ) ) {
+					$qa_ref = new ReflectionFunction( $qa_cb );
+				} elseif ( is_object( $qa_cb ) && method_exists( $qa_cb, '__invoke' ) ) {
+					$qa_ref = new ReflectionMethod( $qa_cb, '__invoke' );
+				} else {
+					continue;
+				}
+			} catch ( ReflectionException $qa_e ) {
+				continue;
+			}
+			$qa_cb_file = (string) $qa_ref->getFileName();
+			if ( '' !== $qa_real_dir && 0 === strpos( (string) realpath( $qa_cb_file ), $qa_real_dir . '/' ) ) {
+				$qa_owned = true;
+				break;
+			}
+		}
+		if ( ! $qa_owned ) {
+			continue;
+		}
+	}
+	$qa_routes[ $qa_route ] = true;
 }
 
 // Registered admin pages: build the menu as an administrator would see it.
@@ -212,7 +263,21 @@ foreach ( $qa_cat['screens'] as $qa_i => $qa_s ) {
 	$qa_date   = (string) ( $qa_s['verified']['date'] ?? '' );
 	$qa_files  = array_values( array_filter( (array) ( $qa_s['files'] ?? array() ), static fn( $f ) => file_exists( "$qa_dir/$f" ) ) );
 	if ( '' === $qa_commit && '' === $qa_date ) {
-		$qa_warn[] = "C5 $qa_id has never been verified (no verified.commit)";
+		$qa_line = "C5 $qa_id has never been verified (no verified.commit)";
+		if ( '' !== $qa_since && $qa_files ) {
+			$qa_touched = trim( (string) shell_exec( 'git -C ' . escapeshellarg( $qa_dir ) . ' log --oneline ' . escapeshellarg( $qa_since . '..HEAD' ) . ' -- ' . implode( ' ', array_map( 'escapeshellarg', $qa_files ) ) . ' 2>&1' ) );
+			if ( 0 === strpos( $qa_touched, 'fatal:' ) ) {
+				$qa_fail[] = "C5 since=$qa_since is not a valid ref here";
+			} elseif ( '' === $qa_touched ) {
+				$qa_soft[] = $qa_line . " (unchanged since $qa_since)";
+				$qa_line   = '';
+			} else {
+				$qa_line .= " and its files changed since $qa_since";
+			}
+		}
+		if ( '' !== $qa_line ) {
+			$qa_warn[] = $qa_line;
+		}
 	} elseif ( $qa_files ) {
 		$qa_own_root = trim( (string) shell_exec( 'git -C ' . escapeshellarg( $qa_dir ) . ' rev-parse --show-toplevel 2>/dev/null' ) );
 		$qa_by_root  = array();
@@ -276,6 +341,7 @@ if ( $qa_strict ) {
 	$qa_fail = array_merge( $qa_fail, $qa_warn );
 	$qa_warn = array();
 }
+$qa_warn = array_merge( $qa_warn, $qa_soft );
 foreach ( $qa_fail as $qa_line ) {
 	echo "FAIL $qa_line\n";
 }
