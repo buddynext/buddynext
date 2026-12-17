@@ -737,6 +737,7 @@ gates entirely.
 | Frontend REST / a store | `bin/check-rest-boundary.sh` |
 | Any member-facing UI | Browser verification: desktop + 390px + dark. **Not optional, not deferrable** — this is the gate that actually catches defects on a bug fix |
 | A REST route, admin page or screen (new, or one a fix changes) | **A new REST route, admin page or screen ships with its `audit/qa/screens.json` entry in the same commit (`bin/qa-catalog-check.php` fails CI otherwise).** Free's catalog lives on the private shelf, `buddynext-pro/free-internal/audit/qa/screens.json`, never in this repo. Hand QA the screen ids a fix touches; QA stamps each one it verifies |
+| Any change | **WordPress best practice only: use the standard WordPress core API, or follow a popular-plugin precedent we can name (WooCommerce, BuddyPress, bbPress, EDD, Yoast).** When it is unclear, check how core and those plugins do it before coding; name the API or precedent in the commit and the QA hand-off |
 
 The browser check is the one that matters per card. The static gates mostly re-prove
 things the pre-commit hook already proved.
