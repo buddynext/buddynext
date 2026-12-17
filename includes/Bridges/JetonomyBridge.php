@@ -2826,19 +2826,35 @@ class JetonomyBridge {
 	 * @return string
 	 */
 	public static function space_delete_note( int $space_id ): string {
-		if ( ! self::usable() ) {
-			return '';
-		}
-		switch ( ( new self() )->forum_fate_on_delete( $space_id ) ) {
+		$fate = self::usable() ? ( new self() )->forum_fate_on_delete( $space_id ) : 'none';
+		switch ( $fate ) {
 			case 'purge':
-				return __( 'Its Discussions are deleted too, with every topic and reply in them.', 'buddynext' );
+				$note = __( 'Its Discussions are deleted too, with every topic and reply in them.', 'buddynext' );
+				break;
 			case 'hide':
-				return __( 'Its Discussions are closed and hidden from members. Their topics are kept for site admins.', 'buddynext' );
+				$note = __( 'Its Discussions are closed and hidden from members. Their topics are kept for site admins.', 'buddynext' );
+				break;
 			case 'unlink':
-				return __( 'Its Discussions stay as they are, because they belong to something else on the site, such as a course.', 'buddynext' );
+				$note = __( 'Its Discussions stay as they are, because they belong to something else on the site, such as a course.', 'buddynext' );
+				break;
 			default:
-				return '';
+				$note = '';
 		}
+
+		/**
+		 * Filter the sentence a delete-space confirmation shows about what goes with the space.
+		 *
+		 * Runs on the member confirmation, the Danger zone row and the admin delete dialog, with
+		 * Jetonomy on or off, so any integration can name what it keeps or removes. Plain text;
+		 * return '' to show nothing.
+		 *
+		 * @since 1.3.4
+		 *
+		 * @param string $note     The sentence, or ''.
+		 * @param int    $space_id BuddyNext space ID.
+		 * @param string $fate     What happens to the space's forum: purge, hide, unlink or none.
+		 */
+		return (string) apply_filters( 'buddynext_space_delete_note', $note, $space_id, $fate );
 	}
 
 	/**

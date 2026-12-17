@@ -73,4 +73,15 @@ class SpaceDeleteForumNoteTest extends \WP_UnitTestCase {
 
 		$this->assertCount( 3, array_unique( array( $purge, $hide, $keep ) ) );
 	}
+
+	public function test_an_integration_can_word_the_note(): void {
+		add_filter(
+			'buddynext_space_delete_note',
+			static fn( string $note, int $space_id, string $fate ): string => 'none' === $fate ? "Its shared files are deleted too ($space_id)." : $note,
+			10,
+			3
+		);
+		$this->assertSame( "Its shared files are deleted too ({$this->space_id}).", JetonomyBridge::space_delete_note( $this->space_id ) );
+		$this->assertStringContainsString( 'Its shared files are deleted too', $this->modal() );
+	}
 }
