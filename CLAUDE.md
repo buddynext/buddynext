@@ -736,6 +736,7 @@ gates entirely.
 | An icon | `bin/check-icons.sh` |
 | Frontend REST / a store | `bin/check-rest-boundary.sh` |
 | Any member-facing UI | Browser verification: desktop + 390px + dark. **Not optional, not deferrable** — this is the gate that actually catches defects on a bug fix |
+| A REST route, admin page or screen (new, or one a fix changes) | **A new REST route, admin page or screen ships with its `audit/qa/screens.json` entry in the same commit (`bin/qa-catalog-check.php` fails CI otherwise).** Free's catalog lives on the private shelf, `buddynext-pro/free-internal/audit/qa/screens.json`, never in this repo. Hand QA the screen ids a fix touches; QA stamps each one it verifies |
 
 The browser check is the one that matters per card. The static gates mostly re-prove
 things the pre-commit hook already proved.
@@ -750,6 +751,7 @@ things the pre-commit hook already proved.
 | Full unit suite | `vendor/bin/phpunit` |
 | REST boundary — 100% REST frontend, no admin-ajax | `bin/check-rest-boundary.sh` |
 | Icon set — Lucide-style, no baked-in sizes, well-formed | `bin/check-icons.sh` |
+| QA screen catalog: every route and admin page on a screen, every screen changed since the last release verified | `bin/build-release.sh` (strict, `since=<last release tag>`; `bin/check.sh` runs it as a warning) |
 | Behavioural cert + journey suite + flow-audit + docs-truth | `bin/build-release.sh` (see the release gates below) |
 
 `bin/check.sh` silently skips the journey suite and `cert` unless `BN_BASE_URL` and
