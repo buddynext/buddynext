@@ -2136,6 +2136,9 @@ class Members extends AdminPageBase {
 									</div>
 								</td>
 								<td data-colname="<?php esc_attr_e( 'Role', 'buddynext' ); ?>"><?php MemberDisplay::render_role_badge( $member['role'] ); ?></td>
+								<td class="bn-col-secondary" data-colname="<?php esc_attr_e( 'Member type', 'buddynext' ); ?>">
+									<?php echo array() === $member['member_types'] ? '&mdash;' : esc_html( implode( ', ', $member['member_types'] ) ); ?>
+								</td>
 								<td class="bn-col-secondary" data-colname="<?php esc_attr_e( 'Community role', 'buddynext' ); ?>">
 									<?php
 									// bn_community_role (member < moderator < admin). get_user_meta is
@@ -2158,9 +2161,6 @@ class Members extends AdminPageBase {
 									 */
 									self::render_community_role_badge( $bn_comm_role );
 									?>
-								</td>
-								<td class="bn-col-secondary" data-colname="<?php esc_attr_e( 'Member type', 'buddynext' ); ?>">
-									<?php echo array() === $member['member_types'] ? '&mdash;' : esc_html( implode( ', ', $member['member_types'] ) ); ?>
 								</td>
 								<td data-colname="<?php esc_attr_e( 'Status', 'buddynext' ); ?>">
 									<?php if ( $member['suspended'] ) : ?>
