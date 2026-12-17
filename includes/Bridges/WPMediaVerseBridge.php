@@ -24,6 +24,7 @@ defined( 'ABSPATH' ) || exit;
 
 use BuddyNext\Moderation\ModerationService;
 use BuddyNext\Moderation\SafeguardService;
+use BuddyNext\Notifications\GroupedItems;
 use BuddyNext\Notifications\NotificationService;
 use BuddyNext\Media\MediaClient;
 use BuddyNext\Media\Galleries;
@@ -2668,13 +2669,20 @@ class WPMediaVerseBridge {
 	private const BELL_MEDIA_TYPE = 'mvs_media';
 
 	/**
+	 * The item type a media-comment bell row records for each comment it stands for.
+	 */
+	private const BELL_COMMENT_ITEM = 'mvs_comment';
+
+	/**
 	 * Drop media bell rows the recipient may no longer see (private, trashed,
-	 * moved into a space they are not in), by WPMediaVerse's PrivacyService.
+	 * moved into a space they are not in), by WPMediaVerse's PrivacyService,
+	 * and count a comment row only by its comments that are still there.
 	 *
 	 * @param array<int,array<string,mixed>> $rows Raw bell rows.
 	 * @return array<int,array<string,mixed>>
 	 */
 	public function filter_visible_media_rows( array $rows ): array {
+		$rows    = $this->resolve_media_comment_rows( $rows );
 		$privacy = MediaClient::privacy();
 		if ( ! is_object( $privacy ) || ! method_exists( $privacy, 'can_view' ) ) {
 			return $rows;
@@ -2686,6 +2694,96 @@ class WPMediaVerseBridge {
 			}
 		}
 		return $rows;
+	}
+
+	/**
+	 * Keep a media-comment row's comments that are still approved, and drop the row
+	 * when none is left.
+	 *
+	 * A deleted, trashed or spammed comment leaves the owner's bell, and the row reads
+	 * by the people whose comments remain. Read-time only: nothing is written, so a
+	 * comment restored from the trash or from spam counts again. A row from before
+	 * comments were recorded per item is checked by the one comment it stored.
+	 *
+	 * @param array<int,array<string,mixed>> $rows Raw bell rows.
+	 * @return array<int,array<string,mixed>>
+	 */
+	private function resolve_media_comment_rows( array $rows ): array {
+		$ids = array();
+		foreach ( $rows as $i => $row ) {
+			if ( 'bn.media_commented' !== (string) ( $row['type'] ?? '' ) ) {
+				continue;
+			}
+			$data               = is_array( $row['data'] ?? null ) ? $row['data'] : (array) json_decode( (string) ( $row['data'] ?? '' ), true );
+			$rows[ $i ]['data'] = $data;
+			foreach ( $this->bell_comment_ids( $data ) as $id ) {
+				$ids[ $id ] = $id;
+			}
+		}
+		if ( array() === $ids ) {
+			return $rows;
+		}
+
+		$live = array_flip(
+			array_map(
+				'intval',
+				get_comments(
+					array(
+						'comment__in'               => array_values( $ids ),
+						// MediaVerse hides its comment type from every query that does not name it.
+						'type'                      => 'mvs_comment',
+						'status'                    => 'approve',
+						'fields'                    => 'ids',
+						'number'                    => count( $ids ),
+						'update_comment_meta_cache' => false,
+					)
+				)
+			)
+		);
+
+		foreach ( $rows as $i => $row ) {
+			if ( 'bn.media_commented' !== (string) ( $row['type'] ?? '' ) ) {
+				continue;
+			}
+			$data    = $row['data'];
+			$checked = $this->bell_comment_ids( $data );
+			if ( array() === $checked ) {
+				continue; // Nothing recorded to check: keep it as it is.
+			}
+			if ( array() === array_intersect_key( $live, array_flip( $checked ) ) ) {
+				unset( $rows[ $i ] );
+				continue;
+			}
+			$items = (array) ( $data['items'] ?? array() );
+			if ( array() === array_filter( $items, static fn( $item ): bool => self::BELL_COMMENT_ITEM === (string) ( $item['t'] ?? '' ) ) ) {
+				continue; // An older row whose one stored comment is live.
+			}
+			$items                       = array_values( array_filter( $items, static fn( $item ): bool => self::BELL_COMMENT_ITEM !== (string) ( $item['t'] ?? '' ) || isset( $live[ (int) ( $item['i'] ?? 0 ) ] ) ) );
+			$rows[ $i ]['data']['items'] = $items;
+			$rows[ $i ]['sender_id']     = (int) $items[0]['a'];
+			$rows[ $i ]['group_count']   = GroupedItems::people( $rows[ $i ]['data'] );
+		}
+		return array_values( $rows );
+	}
+
+	/**
+	 * The comment ids a media-comment row stands for: its recorded items, or for an
+	 * older single-comment row the one comment id it stored.
+	 *
+	 * @param array<string,mixed> $data Decoded row data.
+	 * @return int[]
+	 */
+	private function bell_comment_ids( array $data ): array {
+		$ids = array();
+		foreach ( (array) ( $data['items'] ?? array() ) as $item ) {
+			if ( is_array( $item ) && self::BELL_COMMENT_ITEM === (string) ( $item['t'] ?? '' ) && (int) ( $item['i'] ?? 0 ) > 0 ) {
+				$ids[] = (int) $item['i'];
+			}
+		}
+		if ( array() === $ids && count( (array) ( $data['items'] ?? array() ) ) <= 1 && (int) ( $data['comment_id'] ?? 0 ) > 0 ) {
+			$ids[] = (int) $data['comment_id'];
+		}
+		return $ids;
 	}
 
 	/**
@@ -4745,6 +4843,21 @@ class WPMediaVerseBridge {
 		if ( $mirror > 0 ) {
 			buddynext_service( 'comments' )->delete( $mirror, (int) $comment->user_id );
 		}
+		$this->forget_media_owner_counts( $media_id );
+	}
+
+	/**
+	 * Refresh the media owner's bell counts, which read comment rows by their live comments.
+	 *
+	 * @param int $media_id Media id.
+	 * @return void
+	 */
+	private function forget_media_owner_counts( int $media_id ): void {
+		$repo  = MediaClient::repo();
+		$owner = $repo ? (int) $repo->get( $media_id, 'post_author' ) : 0;
+		if ( $owner > 0 ) {
+			buddynext_service( 'notifications' )->forget_counts_for( array( $owner ) );
+		}
 	}
 
 	/**
@@ -4781,6 +4894,7 @@ class WPMediaVerseBridge {
 		if ( $copy > 0 ) {
 			buddynext_service( 'comments' )->restore( $copy, (string) $comment->comment_content, 'html' );
 		}
+		$this->forget_media_owner_counts( $media_id );
 	}
 
 	/**
@@ -4951,6 +5065,10 @@ class WPMediaVerseBridge {
 				'object_type'  => self::BELL_MEDIA_TYPE,
 				'object_id'    => $media_id,
 				'group_key'    => "mvs_comment_{$media_id}",
+				'item'         => array(
+					'type' => self::BELL_COMMENT_ITEM,
+					'id'   => $comment_id,
+				),
 				'data'         => array(
 					'media_id'   => $media_id,
 					'comment_id' => $comment_id,
