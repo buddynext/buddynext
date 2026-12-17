@@ -74,6 +74,13 @@
 // phpcs:ignoreFile -- CLI gate, not shipped plugin code.
 
 $qa_args   = isset( $args ) && is_array( $args ) ? $args : array_slice( $argv ?? array(), 1 );
+// A shell can hand "strict since=v1.2.3" over as one word; split it so strict is never silently lost.
+$qa_split  = array();
+foreach ( $qa_args as $qa_a ) {
+	// Only option words are split: the plugin dir may itself contain spaces ("Local Sites").
+	$qa_split = array_merge( $qa_split, preg_match( '/^(strict|since=|catalog=)/', (string) $qa_a ) ? preg_split( '/\s+/', trim( (string) $qa_a ) ) : array( (string) $qa_a ) );
+}
+$qa_args = $qa_split;
 $qa_dir    = rtrim( (string) ( $qa_args[0] ?? '' ), '/' );
 $qa_strict = in_array( 'strict', $qa_args, true ) || in_array( '--strict', $qa_args, true ); // WP-CLI eats --flags, so pass the bare word: strict.
 
