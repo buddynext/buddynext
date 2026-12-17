@@ -229,6 +229,13 @@
 
 	function openModal( form ) {
 		activeForm = form;
+		// What happens to the space's Discussions, set per row by the server.
+		var note    = modal.querySelector( '[data-bn-delete-forum-note]' );
+		var trigger = form.querySelector( '[data-bn-delete-space-trigger]' );
+		if ( note ) {
+			note.textContent = trigger ? trigger.getAttribute( 'data-forum-note' ) || '' : '';
+			note.hidden      = '' === note.textContent;
+		}
 		modal.hidden = false;
 		var closeBtn = modal.querySelector( '.bn-modal__close' );
 		if ( closeBtn ) {

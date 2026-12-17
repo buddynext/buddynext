@@ -754,7 +754,8 @@ class Spaces extends AdminPageBase {
 														<button type="submit"
 																class="bn-dropdown-item bn-dropdown-danger"
 																data-bn-delete-space-trigger
-																data-space-name="<?php echo esc_attr( (string) $space['name'] ); ?>">
+																data-space-name="<?php echo esc_attr( (string) $space['name'] ); ?>"
+																data-forum-note="<?php echo esc_attr( \BuddyNext\Bridges\JetonomyBridge::space_delete_note( (int) $space['id'] ) ); ?>">
 															<?php $bn_is_deleting ? esc_html_e( 'Finish deleting', 'buddynext' ) : esc_html_e( 'Delete', 'buddynext' ); ?>
 														</button>
 													</form>
@@ -1081,6 +1082,7 @@ class Spaces extends AdminPageBase {
 				</header>
 				<div class="bn-modal__body">
 					<p><?php esc_html_e( 'This permanently deletes the space, all of its posts, and all member relationships. This cannot be undone.', 'buddynext' ); ?></p>
+					<p data-bn-delete-forum-note hidden></p>
 					<p><?php esc_html_e( 'A big space disappears at once and is cleared away in the background, which can take a few minutes. Not sure? Close this and use Archive instead: it keeps everything and makes the space read-only.', 'buddynext' ); ?></p>
 				</div>
 				<div class="bn-modal__foot">

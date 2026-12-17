@@ -2817,6 +2817,31 @@ class JetonomyBridge {
 	}
 
 	/**
+	 * The sentence a delete confirmation shows about the space's Discussions, or '' when it has
+	 * none or Jetonomy is off. It follows forum_fate_on_delete(), which retire_space_forum() acts on.
+	 *
+	 * @since 1.3.4
+	 *
+	 * @param int $space_id BuddyNext space ID.
+	 * @return string
+	 */
+	public static function space_delete_note( int $space_id ): string {
+		if ( ! self::usable() ) {
+			return '';
+		}
+		switch ( ( new self() )->forum_fate_on_delete( $space_id ) ) {
+			case 'purge':
+				return __( 'Its Discussions are deleted too, with every topic and reply in them.', 'buddynext' );
+			case 'hide':
+				return __( 'Its Discussions are closed and hidden from members. Their topics are kept for site admins.', 'buddynext' );
+			case 'unlink':
+				return __( 'Its Discussions stay as they are, because they belong to something else on the site, such as a course.', 'buddynext' );
+			default:
+				return '';
+		}
+	}
+
+	/**
 	 * Whether the bridge made the forum for this space. A forum from before the marker counts only
 	 * when its slug is the one provisioning generates and it was created no earlier than the space.
 	 *
