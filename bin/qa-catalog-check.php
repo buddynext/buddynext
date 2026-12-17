@@ -34,6 +34,9 @@
  * render through this plugin's shell (they match the prefix here, and are catalogued there).
  * Routes listed on a screen need only be registered by someone (C3); "route_owner" narrows
  * only which routes this catalog must cover (C1).
+ * "shared_files": { "<family>": [files] } plus a screen's "shared": ["<family>"] adds a family's
+ * shell files (one settings CSS, one nav script) to every screen in it, for C5: a shell change
+ * then asks for each screen in the family to be re-walked.
  * "admin_slugs": [...] guards exact slugs that a prefix cannot single out (a top-level page
  * whose slug is the bare plugin name, shared as a prefix with a sibling plugin).
  *
@@ -232,6 +235,13 @@ $qa_repo_of = static function ( string $qa_path ): array {
 	$qa_gd  = trim( (string) shell_exec( 'git -C ' . escapeshellarg( $qa_d ) . ' rev-parse --absolute-git-dir 2>/dev/null' ) );
 	return array( '' === $qa_gd ? '' : (string) realpath( $qa_gd ), $qa_top );
 };
+foreach ( (array) ( $qa_cat['shared_files'] ?? array() ) as $qa_fam => $qa_fam_files ) {
+	foreach ( (array) $qa_fam_files as $qa_f ) {
+		if ( ! file_exists( "$qa_dir/$qa_f" ) ) {
+			$qa_fail[] = "C4 shared family $qa_fam lists file $qa_f, which does not exist";
+		}
+	}
+}
 $qa_ids        = array();
 $qa_flows_text = null;
 $qa_agree_refs = array();
@@ -294,7 +304,17 @@ foreach ( $qa_cat['screens'] as $qa_i => $qa_s ) {
 	// verified.date (a commit id from one repo means nothing in another).
 	$qa_commit = (string) ( $qa_s['verified']['commit'] ?? '' );
 	$qa_date   = (string) ( $qa_s['verified']['date'] ?? '' );
-	$qa_files  = array_values( array_filter( (array) ( $qa_s['files'] ?? array() ), static fn( $f ) => file_exists( "$qa_dir/$f" ) ) );
+	// A screen in a family (all settings tabs, all report tabs) also depends on the family's
+	// shared shell files, so a change to the shell asks for every screen in it to be re-walked.
+	$qa_own_files = (array) ( $qa_s['files'] ?? array() );
+	foreach ( (array) ( $qa_s['shared'] ?? array() ) as $qa_fam ) {
+		if ( ! isset( $qa_cat['shared_files'][ $qa_fam ] ) ) {
+			$qa_fail[] = "C4 $qa_id names shared family $qa_fam, which shared_files does not define";
+			continue;
+		}
+		$qa_own_files = array_merge( $qa_own_files, (array) $qa_cat['shared_files'][ $qa_fam ] );
+	}
+	$qa_files  = array_values( array_unique( array_filter( $qa_own_files, static fn( $f ) => file_exists( "$qa_dir/$f" ) ) ) );
 	if ( ! $qa_has_git ) {
 		$qa_files = array(); // C5 needs git; reported once above.
 	}
