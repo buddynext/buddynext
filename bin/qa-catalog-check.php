@@ -78,7 +78,7 @@ $qa_args   = isset( $args ) && is_array( $args ) ? $args : array_slice( $argv ??
 $qa_split  = array();
 foreach ( $qa_args as $qa_a ) {
 	// Only option words are split: the plugin dir may itself contain spaces ("Local Sites").
-	$qa_split = array_merge( $qa_split, preg_match( '/^(strict|since=|catalog=)/', (string) $qa_a ) ? preg_split( '/\s+/', trim( (string) $qa_a ) ) : array( (string) $qa_a ) );
+	$qa_split = array_merge( $qa_split, preg_match( '/^(strict|since=|catalog=)/', (string) $qa_a ) ? preg_split( '/\s+(?=strict\b|since=|catalog=)/', trim( (string) $qa_a ) ) : array( (string) $qa_a ) );
 }
 $qa_args = $qa_split;
 $qa_dir    = rtrim( (string) ( $qa_args[0] ?? '' ), '/' );
@@ -277,7 +277,18 @@ foreach ( $qa_cat['screens'] as $qa_i => $qa_s ) {
 			$qa_soft[] = $qa_line . ' (no files in this repository)';
 			$qa_line   = '';
 		} elseif ( '' !== $qa_since && $qa_files ) {
-			$qa_touched = trim( (string) shell_exec( 'git -C ' . escapeshellarg( $qa_dir ) . ' log --oneline ' . escapeshellarg( $qa_since . '..HEAD' ) . ' -- ' . implode( ' ', array_map( 'escapeshellarg', $qa_files ) ) . ' 2>&1' ) );
+			// since= is a tag of THIS repository: test only the screen's files that live here.
+			// Files in a sibling repository follow that plugin's own release.
+			$qa_here_root = trim( (string) shell_exec( 'git -C ' . escapeshellarg( $qa_dir ) . ' rev-parse --show-toplevel 2>/dev/null' ) );
+			$qa_here      = array();
+			foreach ( $qa_files as $qa_f ) {
+				$qa_abs  = (string) realpath( "$qa_dir/$qa_f" );
+				$qa_root = trim( (string) shell_exec( 'git -C ' . escapeshellarg( is_dir( $qa_abs ) ? $qa_abs : dirname( $qa_abs ) ) . ' rev-parse --show-toplevel 2>/dev/null' ) );
+				if ( $qa_root === $qa_here_root ) {
+					$qa_here[] = $qa_abs;
+				}
+			}
+			$qa_touched = $qa_here ? trim( (string) shell_exec( 'git -C ' . escapeshellarg( $qa_here_root ) . ' log --oneline ' . escapeshellarg( $qa_since . '..HEAD' ) . ' -- ' . implode( ' ', array_map( 'escapeshellarg', $qa_here ) ) . ' 2>&1' ) ) : '';
 			if ( 0 === strpos( $qa_touched, 'fatal:' ) ) {
 				$qa_fail[] = "C5 since=$qa_since is not a valid ref here";
 			} elseif ( '' === $qa_touched ) {
