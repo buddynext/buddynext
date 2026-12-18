@@ -97,7 +97,7 @@ $cover_url = (string) buddynext_user_cover_url( $user_id );
 // Whether the user has a *custom* uploaded avatar (vs the generated initials /
 // Gravatar fallback). Drives the "Remove photo" control — there is nothing to
 // remove when the avatar is the auto fallback.
-$has_custom_avatar = '' !== (string) get_user_meta( $user_id, 'bn_avatar', true );
+$has_custom_avatar = '' !== buddynext_service( 'avatars' )->stored_avatar( $user_id );
 
 // Load profile through service — reads from bn_profile_values.
 // As owner ($user_id === $user_id) ProfileService returns EVERY group/field

@@ -449,7 +449,7 @@ class AvatarService {
 	 * @param int $user_id Member id.
 	 * @return string
 	 */
-	private function stored_avatar( int $user_id ): string {
+	public function stored_avatar( int $user_id ): string {
 		static $checked = array();
 
 		$url = (string) get_user_meta( $user_id, 'bn_avatar', true );

@@ -283,7 +283,7 @@ final class SurfaceMeta {
 					buddynext_service( 'privacy' )->can_view_profile( 0, $user_id )
 						? ( new \BuddyNext\Profile\AvatarService() )->get_cover_url( $user_id )
 						: '',
-					(string) get_user_meta( $user_id, 'bn_avatar', true ),
+					buddynext_service( 'avatars' )->stored_avatar( $user_id ),
 					(string) get_avatar_url( $user_id, array( 'size' => 512 ) ),
 				)
 			),

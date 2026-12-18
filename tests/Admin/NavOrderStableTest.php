@@ -247,4 +247,25 @@ class NavOrderStableTest extends \WP_UnitTestCase {
 		$this->post_as_browser( $nav );
 		$this->assertSame( $before, $this->rendered_orders( $nav ), 'A save leaves every tab where it was.' );
 	}
+	/**
+	 * A space list saved in a custom order, then a tab first seen since (an add-on's
+	 * tab): saving the editor with nothing changed in that scope leaves its stored rows
+	 * exactly as they were, so the new tab is not pinned at today's rank.
+	 *
+	 * @return void
+	 */
+	public function test_an_untouched_reordered_scope_is_not_rewritten(): void {
+		$nav   = new NavManager();
+		$slugs = array_values( array_column( $nav->get_tabs_for_scope( 'space' ), 'slug' ) );
+		$this->assertGreaterThan( 3, count( $slugs ), 'Fixture: the space scope has tabs.' );
+		$stored = array();
+		foreach ( array_slice( $slugs, 0, -1 ) as $i => $slug ) {
+			$stored[ $slug ] = array( 'label' => '', 'icon' => '', 'order' => ( count( $slugs ) - $i ) * 10, 'hidden' => false, 'visibility' => 'all', 'capability' => 'read', 'login_required' => false, 'guest_label' => '' );
+		}
+		update_option( 'buddynext_nav_overrides_space', $stored );
+
+		$this->post_as_browser( $nav );
+
+		$this->assertSame( $stored, get_option( 'buddynext_nav_overrides_space' ), 'An untouched space list keeps its stored rows, and the newer tab is not added.' );
+	}
 }

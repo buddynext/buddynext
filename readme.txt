@@ -81,10 +81,16 @@ Direct messaging and media are powered by the MediaVerse companion plugin. Buddy
 
 = 1.3.4 - December 2026 =
 
-* Fix      - Saving Navigation stores only what the owner changed, so tabs added later and later changes to defaults still apply.
+* Fix      - Saving Navigation stores only what the owner changed, so tabs added later and later changes to defaults still apply, and a reordered list left untouched keeps its order.
 * Fix      - The setup wizard opens on Setup complete on a site that has finished setup, and shows the email verification switch only while Email Verification is on.
-* Fix      - A member whose uploaded photo file is gone shows the initials avatar instead of a broken image, and profile completion asks for a photo again. Filter buddynext_avatar_file_exists for sites that serve uploads from elsewhere.
+* Fix      - An event created from a private or secret space starts visible to Space members instead of Public.
+* Fix      - Deleting a space says what happens to its Discussions in the confirmation, in wp-admin and on the space.
+* Fix      - A media comment that is deleted, trashed or marked spam leaves the owner's notifications, and comes back if restored.
+* Fix      - In the admin Members list, each member's Member type and Community role sit under their own column headers.
+* Fix      - A member whose uploaded photo file is gone shows the initials avatar instead of a broken image everywhere: profile, share previews, profile edit, onboarding and the admin member form; profile completion asks for a photo again. Filter buddynext_avatar_file_exists for sites that serve uploads from elsewhere.
 * Fix      - Error toasts from partner plugins in wp-admin show as errors and are announced to screen readers; window.bnToast takes the same options in wp-admin as on the front end.
+* Dev      - New filters buddynext_space_delete_note (word the delete-space note for an integration) and buddynext_onboarding_show_prompt (keep the profile prompt off a page).
+* Compat   - Aligned with BuddyNext Pro 1.3.4. Install both updates together.
 
 = 1.3.3 - December 2026 =
 

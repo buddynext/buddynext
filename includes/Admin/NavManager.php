@@ -2438,6 +2438,13 @@ class NavManager extends AdminPageBase {
 				);
 			}
 
+			// A ranked list in a custom order stores every position, so rewriting it would pin
+			// tabs first seen since (an add-on's tab) at today's rank. When the owner changed
+			// nothing in this scope, keep its stored rows as they are.
+			if ( $ranked && ! $order_is_default && '' === $new_label && self::rows_as_shown( $overrides, $this->get_tabs_for_scope( $scope ), $existing ) ) {
+				continue;
+			}
+
 			update_option( $option_key, $overrides );
 		}
 
@@ -2608,6 +2615,39 @@ class NavManager extends AdminPageBase {
 		}
 		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
 		return (string) file_get_contents( $path );
+	}
+
+	/**
+	 * Whether every submitted row is the tab exactly as the editor showed it: same
+	 * position, label, icon, visibility and access settings.
+	 *
+	 * @param array<string, array<string, mixed>> $rows   Rows the save built, keyed by slug.
+	 * @param array<int, array<string, mixed>>    $shown  Tabs as the editor rendered them.
+	 * @param array<string, array<string, mixed>> $stored The scope's stored overrides (renames live there).
+	 * @return bool
+	 */
+	private static function rows_as_shown( array $rows, array $shown, array $stored ): bool {
+		$shown = array_column( $shown, null, 'slug' );
+		foreach ( $rows as $slug => $row ) {
+			$tab = $shown[ $slug ] ?? null;
+			if ( null === $tab || ! empty( $row['custom'] ) ) {
+				return false;
+			}
+			$as_shown = array(
+				'label'          => (string) ( $stored[ $slug ]['label'] ?? '' ),
+				'icon'           => '' === (string) $row['icon'] ? '' : (string) ( $tab['icon'] ?? '' ),
+				'order'          => (int) ( $tab['order'] ?? 10 ),
+				'hidden'         => (bool) ( $tab['hidden'] ?? false ),
+				'visibility'     => (string) ( $tab['visibility'] ?? 'all' ),
+				'capability'     => (string) ( $tab['capability'] ?? 'read' ),
+				'login_required' => (bool) ( $tab['login_required'] ?? false ),
+				'guest_label'    => (string) ( $tab['guest_label'] ?? '' ),
+			);
+			if ( array_intersect_key( $row, $as_shown ) !== $as_shown ) {
+				return false;
+			}
+		}
+		return array() !== $rows;
 	}
 
 	/**

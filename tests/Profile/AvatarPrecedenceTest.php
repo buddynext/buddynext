@@ -143,6 +143,35 @@ class AvatarPrecedenceTest extends \WP_UnitTestCase {
 		$this->assertStringContainsString( 'data:image/svg', (string) get_avatar_url( $this->member ), 'A deleted file must not render as a broken image.' );
 		$this->assertStringContainsString( 'data:image/svg', $service->get_avatar_url( get_userdata( $this->member ) ) );
 		$this->assertFalse( $service->has_custom_avatar( $this->member ), 'Profile completion asks for a photo again.' );
+		$this->assertSame( '', $service->stored_avatar( $this->member ), 'Previews and share images read the same checked URL.' );
+	}
+
+	/**
+	 * Every surface that shows the uploaded photo (share images, the admin member form,
+	 * profile edit, onboarding) reads it through AvatarService::stored_avatar(), so a
+	 * deleted file is never shown. Social sign-in only checks whether to adopt the
+	 * provider picture, which must not replace a stored URL whose file can be restored.
+	 *
+	 * @return void
+	 */
+	public function test_no_surface_reads_the_raw_avatar_meta(): void {
+		$raw = array();
+		foreach ( array( 'includes', 'templates' ) as $dir ) {
+			$files = new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( BUDDYNEXT_DIR . $dir ) );
+			foreach ( $files as $file ) {
+				if ( 'php' !== $file->getExtension() ) {
+					continue;
+				}
+				$rel = str_replace( BUDDYNEXT_DIR, '', $file->getPathname() );
+				if ( in_array( $rel, array( 'includes/Profile/AvatarService.php', 'includes/Auth/SocialLogin.php' ), true ) ) {
+					continue;
+				}
+				if ( preg_match( "/get_user_meta\\(\\s*\\\$[a-z_]+\\s*,\\s*'bn_avatar'/", (string) file_get_contents( $file->getPathname() ) ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- scans the plugin's own source.
+					$raw[] = $rel;
+				}
+			}
+		}
+		$this->assertSame( array(), $raw, 'These read bn_avatar directly and would show a deleted file.' );
 	}
 
 	public function test_an_upload_whose_file_is_there_still_shows(): void {
