@@ -91,6 +91,7 @@ Direct messaging and media are powered by the MediaVerse companion plugin. Buddy
 * Fix      - A member whose uploaded photo file is gone shows the initials avatar instead of a broken image everywhere: profile, share previews, profile edit, onboarding and the admin member form; profile completion asks for a photo again. Filter buddynext_avatar_file_exists for sites that serve uploads from elsewhere.
 * Fix      - Error toasts from partner plugins in wp-admin show as errors and are announced to screen readers; window.bnToast takes the same options in wp-admin as on the front end.
 * Fix      - With registration closed or invite-only, guests are no longer offered Sign up, Register or Create an account anywhere (header, guest cards, hashtag pages, Listora's log-in dialog); they get Log in, and the app is told the real sign-up mode.
+* Fix      - Social sign-up, the app's legal links and the cookie banner name only Terms and Privacy pages a visitor can open, matching the email sign-up form, which now shares one consent line with social sign-up.
 * Dev      - New filters buddynext_space_delete_note (word the delete-space note for an integration), buddynext_onboarding_show_prompt (keep the profile prompt off a page) and buddynext_public_signup_open (whether guests are offered sign-up). The app config gains auth.register_mode.
 * Compat   - Aligned with BuddyNext Pro 1.3.4. Install both updates together.
 
