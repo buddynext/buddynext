@@ -61,4 +61,30 @@ class MembersColumnOrderTest extends \WP_UnitTestCase {
 		$shared = array_values( array_intersect( $headers, $cells ) );
 		$this->assertSame( $shared, array_values( array_intersect( $cells, $headers ) ) );
 	}
+	/**
+	 * Where Member type and Community role step aside to fit a laptop-width card, the
+	 * name's muted sub-line still names a non-default community role.
+	 *
+	 * @return void
+	 */
+	public function test_sub_line_names_a_non_default_community_role(): void {
+		$mod = self::factory()->user->create( array( 'display_name' => 'Sub Moderator' ) );
+		buddynext_service( 'roles' )->set_role( $mod, 'moderator' );
+
+		$_GET['page'] = 'buddynext-members';
+		ob_start();
+		( new \ReflectionMethod( Members::class, 'render_content' ) )->invoke( new Members() );
+		$html = (string) ob_get_clean();
+		unset( $_GET['page'] );
+
+		$doc = new \DOMDocument();
+		libxml_use_internal_errors( true );
+		$doc->loadHTML( '<?xml encoding="utf-8"?>' . $html );
+		libxml_clear_errors();
+		$xpath = new \DOMXPath( $doc );
+		$sub   = static fn( string $name ): string => trim( (string) $xpath->query( '//tr[.//div[@class="bn-member-name" and normalize-space()="' . $name . '"]]//*[contains(@class,"bn-member-sub")]' )->item( 0 )?->textContent );
+
+		$this->assertStringContainsString( 'Community role: Moderator', $sub( 'Sub Moderator' ) );
+		$this->assertStringNotContainsString( 'Community role', $sub( 'Column Person' ), 'The default role adds no line.' );
+	}
 }

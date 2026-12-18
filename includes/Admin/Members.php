@@ -841,15 +841,23 @@ class Members extends AdminPageBase {
 	 * @return void
 	 */
 	private static function render_community_role_badge( string $role ): void {
+		echo '<span class="bn-badge bn-badge-crole-' . esc_attr( $role ) . '">' . esc_html( self::community_role_label( $role ) ) . '</span>';
+	}
+
+	/**
+	 * Display name of a community role; an unknown role reads as Member.
+	 *
+	 * @param string $role Community role slug: member, moderator or admin.
+	 * @return string
+	 */
+	private static function community_role_label( string $role ): string {
 		$labels = array(
 			'admin'     => __( 'Admin', 'buddynext' ),
 			'moderator' => __( 'Moderator', 'buddynext' ),
 			'member'    => __( 'Member', 'buddynext' ),
 		);
 
-		$label = $labels[ $role ] ?? $labels['member'];
-
-		echo '<span class="bn-badge bn-badge-crole-' . esc_attr( $role ) . '">' . esc_html( $label ) . '</span>';
+		return $labels[ $role ] ?? $labels['member'];
 	}
 
 	/**
@@ -2072,6 +2080,16 @@ class Members extends AdminPageBase {
 						</thead>
 						<tbody>
 						<?php foreach ( $members as $member ) : ?>
+							<?php
+							// bn_community_role (member < moderator < admin). get_user_meta is
+							// served from the batch cache list_members() already primed, so this
+							// is not a per-row query. Same write path as the front-end panel:
+							// admin_post_bn_set_community_role -> RoleService::set_role.
+							$bn_roles_svc = buddynext_service( 'roles' );
+							$bn_comm_role = ( is_object( $bn_roles_svc ) && method_exists( $bn_roles_svc, 'get_role' ) )
+								? $bn_roles_svc->get_role( absint( $member['id'] ) )
+								: 'member';
+							?>
 							<tr>
 								<td class="bn-table__cb" data-align="center">
 									<input type="checkbox" name="ids[]" form="bn-members-bulk" value="<?php echo absint( $member['id'] ); ?>" class="bn-bulk-cb" aria-label="
@@ -2101,8 +2119,8 @@ class Members extends AdminPageBase {
 												<a class="bn-member-email" href="<?php echo esc_url( 'mailto:' . $member['email'] ); ?>"><?php echo esc_html( $member['email'] ); ?></a>
 											</div>
 											<?php
-											// Shown only where the Joined and Last active columns are hidden to fit the card
-											// (see .bn-col-secondary in bn-admin.css); hidden everywhere else.
+											// Shown only where the Member type, Community role, Joined and Last active columns
+											// are hidden to fit the card (see .bn-col-secondary in bn-admin.css).
 											?>
 											<div class="bn-member-sub">
 												<?php if ( array() !== $member['member_types'] ) : ?>
@@ -2110,6 +2128,14 @@ class Members extends AdminPageBase {
 														<?php
 														/* translators: %s: the member's type, for example "Professional". */
 														echo esc_html( sprintf( __( 'Type: %s', 'buddynext' ), implode( ', ', $member['member_types'] ) ) );
+														?>
+													</span>
+												<?php endif; ?>
+												<?php if ( 'member' !== $bn_comm_role ) : ?>
+													<span>
+														<?php
+														/* translators: %s: the member's community role, for example "Moderator". */
+														echo esc_html( sprintf( __( 'Community role: %s', 'buddynext' ), self::community_role_label( $bn_comm_role ) ) );
 														?>
 													</span>
 												<?php endif; ?>
@@ -2140,16 +2166,6 @@ class Members extends AdminPageBase {
 									<?php echo array() === $member['member_types'] ? '&mdash;' : esc_html( implode( ', ', $member['member_types'] ) ); ?>
 								</td>
 								<td class="bn-col-secondary" data-colname="<?php esc_attr_e( 'Community role', 'buddynext' ); ?>">
-									<?php
-									// bn_community_role (member < moderator < admin). get_user_meta is
-									// served from the batch cache list_members() already primed, so this
-									// is not a per-row query. Same write path as the front-end panel:
-									// admin_post_bn_set_community_role -> RoleService::set_role.
-									$bn_roles_svc = buddynext_service( 'roles' );
-									$bn_comm_role = ( is_object( $bn_roles_svc ) && method_exists( $bn_roles_svc, 'get_role' ) )
-										? $bn_roles_svc->get_role( absint( $member['id'] ) )
-										: 'member';
-									?>
 									<?php
 									/*
 									 * Display only. This cell used to carry a select plus an Update button —

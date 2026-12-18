@@ -87,6 +87,7 @@ Direct messaging and media are powered by the MediaVerse companion plugin. Buddy
 * Fix      - Deleting a space says what happens to its Discussions in the confirmation, in wp-admin and on the space.
 * Fix      - A media comment that is deleted, trashed or marked spam leaves the owner's notifications, and comes back if restored.
 * Fix      - In the admin Members list, each member's Member type and Community role sit under their own column headers.
+* Fix      - On a laptop-width admin Members list, a moderator or admin community role shows under the member's name where the Community role column steps aside.
 * Fix      - A member whose uploaded photo file is gone shows the initials avatar instead of a broken image everywhere: profile, share previews, profile edit, onboarding and the admin member form; profile completion asks for a photo again. Filter buddynext_avatar_file_exists for sites that serve uploads from elsewhere.
 * Fix      - Error toasts from partner plugins in wp-admin show as errors and are announced to screen readers; window.bnToast takes the same options in wp-admin as on the front end.
 * Dev      - New filters buddynext_space_delete_note (word the delete-space note for an integration) and buddynext_onboarding_show_prompt (keep the profile prompt off a page).
