@@ -706,7 +706,11 @@ class AppConfigController {
 			// (twofa_required + twofa_token in the response).
 			'twofactor'               => true,
 
-			'register'                => (bool) get_option( 'users_can_register' ),
+			// Whether any sign-up is accepted (invite links included), and how:
+			// open, approval, invite or closed. The app shows Sign up only for
+			// open and approval; invitees arrive through their link.
+			'register'                => 'closed' !== \BuddyNext\Auth\RegistrationPolicy::signup_mode(),
+			'register_mode'           => \BuddyNext\Auth\RegistrationPolicy::signup_mode(),
 
 			'app_passwords_available' => wp_is_application_passwords_available(),
 

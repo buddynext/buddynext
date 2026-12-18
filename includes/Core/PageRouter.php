@@ -892,13 +892,12 @@ class PageRouter {
 			exit;
 		}
 
-		// Auth hub /signup/: bounce to /login/?registration=disabled when WP
-		// registration is closed. The login template already handles the
-		// query param with a friendly notice. Doing this here keeps the
-		// redirect before wp_head so no PHP warnings surface.
+		// Auth hub /signup/: bounce to /login/?registration=disabled when sign-up
+		// is closed. Invite-only still reaches /signup/ so invitation links work.
+		// Doing this here keeps the redirect before wp_head.
 		if ( 'auth' === $hub
 			&& 'signup' === (string) get_query_var( 'bn_auth_action', '' )
-			&& ! (bool) get_option( 'users_can_register' )
+			&& 'closed' === \BuddyNext\Auth\RegistrationPolicy::signup_mode()
 		) {
 			wp_safe_redirect( add_query_arg( 'registration', 'disabled', self::auth_url() ) );
 			exit;

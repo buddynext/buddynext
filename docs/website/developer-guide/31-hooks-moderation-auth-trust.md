@@ -158,6 +158,7 @@ The Community Admin moderation queue and the member-facing report modal expose t
 | `buddynext_registration_spam_score` | filter | Scoring a registration attempt; higher is spammier | `int $score, array $ctx` |
 | `buddynext_registration_blocked` | action | A registration is rejected as spam | `array $ctx, int $score` |
 | `buddynext_registration_honeypot_field` | filter | The honeypot field name on the sign-up form (default `bn_website`) | `string $field` |
+| `buddynext_public_signup_open` | filter | Deciding whether guests are offered a way to sign up (header Register link, guest cards, hashtag buttons, the login page link, partner plugins' sign-up links). Default true for the open and approval modes, false for invite-only and closed. Since 1.3.4. | `bool $open, string $mode` |
 | `buddynext_registration_allowed_domains` | filter | The email-domain allowlist for sign-up | `array $allowed, string $email` |
 | `buddynext_disposable_domains` | filter | The disposable-email-domain blocklist | `array $domains` |
 | `buddynext_registration_challenge_enabled` | filter | Whether a registration challenge (captcha-style) is shown | `bool $on` |

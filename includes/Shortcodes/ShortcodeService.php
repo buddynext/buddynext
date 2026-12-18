@@ -287,7 +287,7 @@ class ShortcodeService {
 		}
 
 		// Mirrors PageRouter::dispatch_hub_template()'s /signup/ gate.
-		if ( 'signup' === $view && ! (bool) get_option( 'users_can_register' ) ) {
+		if ( 'signup' === $view && 'closed' === \BuddyNext\Auth\RegistrationPolicy::signup_mode() ) {
 			$view = 'login';
 		}
 

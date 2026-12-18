@@ -1662,7 +1662,7 @@ class AuthController {
 
 		return new WP_REST_Response(
 			array(
-				'mode'           => $requirements['mode'],
+				'mode'           => RegistrationPolicy::signup_mode(),
 				'terms'          => $requirements['terms'],
 				'terms_url'      => $requirements['terms_url'],
 				// The same two owner levers the web signup form follows.

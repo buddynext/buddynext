@@ -77,6 +77,23 @@ class CoreRegistration {
 		// The other way registration config lies to the owner: terms consent switched on
 		// with no terms page behind it.
 		add_action( 'admin_notices', array( $this, 'render_terms_notice' ) );
+
+		// Listora offers "Create account" whatever WordPress's switch says and leaves the
+		// call to its documented filters; on a BuddyNext community, sign-up is ours to answer.
+		add_filter( 'wb_listora_login_modal_register_url', array( self::class, 'signup_offer_url' ) );
+		add_filter( 'wb_listora_submission_register_url', array( self::class, 'signup_offer_url' ) );
+	}
+
+	/**
+	 * A partner plugin's sign-up link, or '' (drop it) when strangers cannot sign up.
+	 *
+	 * @since 1.3.4
+	 *
+	 * @param string $url Sign-up URL the partner resolved.
+	 * @return string
+	 */
+	public static function signup_offer_url( $url ): string {
+		return RegistrationPolicy::public_signup_open() ? (string) $url : '';
 	}
 
 	/**

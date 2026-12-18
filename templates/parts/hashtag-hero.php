@@ -135,17 +135,21 @@ do_action( 'buddynext_part_hashtag_hero_before', $args );
 					<span><?php esc_html_e( 'Create post', 'buddynext' ); ?></span>
 				</button>
 			<?php else : ?>
+				<?php $bn_hh_signup = \BuddyNext\Auth\RegistrationPolicy::public_signup_open(); ?>
 				<a
 					class="bn-btn"
 					data-variant="primary"
 					data-size="md"
-					href="<?php echo esc_url( \BuddyNext\Core\PageRouter::signup_url( null ) ); ?>"
+					href="<?php echo esc_url( $bn_hh_signup ? \BuddyNext\Core\PageRouter::signup_url( null ) : \BuddyNext\Core\PageRouter::login_url( \BuddyNext\Core\PageRouter::current_url() ) ); ?>"
 				>
 					<span>
 						<?php
 						printf(
-							/* translators: %s: hashtag slug */
-							esc_html__( 'Follow #%s', 'buddynext' ),
+							$bn_hh_signup
+								/* translators: %s: hashtag slug */
+								? esc_html__( 'Follow #%s', 'buddynext' )
+								/* translators: %s: hashtag slug */
+								: esc_html__( 'Log in to follow #%s', 'buddynext' ),
 							esc_html( $bn_slug )
 						);
 						?>

@@ -27,14 +27,9 @@ declare(strict_types=1);
 
 defined( 'ABSPATH' ) || exit;
 
-// Only advertise "Create an account" when registration is actually reachable.
-// Two independent gates, both enforced by PageRouter/AuthController on /signup/.
-// users_can_register (WP core) is the master on/off; when off, /signup/
-// redirects to login?registration=disabled. buddynext_reg_mode invite-only has
-// no public signup (invitees arrive via their invite link, /signup/?invite=).
-// Linking when either gate is closed would send visitors to a dead end.
-$registration_open = (bool) get_option( 'users_can_register' )
-	&& 'invite' !== (string) get_option( 'buddynext_reg_mode', buddynext_default_reg_mode() );
+// Only advertise "Create an account" when a stranger can actually sign up
+// (closed and invite-only have no public sign-up; invitees use their link).
+$registration_open = \BuddyNext\Auth\RegistrationPolicy::public_signup_open();
 
 // Pre-fill from query params (e.g. ?login=failed redirect).
 $login_error = '';
