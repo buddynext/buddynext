@@ -81,6 +81,7 @@ Direct messaging and media are powered by the MediaVerse companion plugin. Buddy
 
 = 1.3.4 - December 2026 =
 
+* Fix      - A member whose uploaded photo file is gone shows the initials avatar instead of a broken image, and profile completion asks for a photo again. Filter buddynext_avatar_file_exists for sites that serve uploads from elsewhere.
 * Fix      - Error toasts from partner plugins in wp-admin show as errors and are announced to screen readers; window.bnToast takes the same options in wp-admin as on the front end.
 
 = 1.3.3 - December 2026 =

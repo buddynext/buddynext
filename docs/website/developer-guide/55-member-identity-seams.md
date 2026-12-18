@@ -116,6 +116,23 @@ That filter is the single override point: it feeds both
 admin user list, REST embeds), so you set an avatar once and it appears
 everywhere.
 
+## When the uploaded file is gone
+
+A member's upload is stored as a URL. If the file behind it is removed (a cleanup,
+a restore, a migration that missed the folder), BuddyNext shows the initials avatar
+instead of a broken image, and profile completion asks for a photo again. The stored
+URL is kept, so putting the file back brings the photo back.
+
+Only URLs under the uploads folder are checked. A site that serves uploads from
+somewhere else and removes the local copies (an offload plugin) tells BuddyNext the
+file is there:
+
+```php
+add_filter( 'buddynext_avatar_file_exists', function ( bool $exists, string $url, int $user_id ): bool {
+	return true; // uploads live in the bucket, never on this server
+}, 10, 3 );
+```
+
 ## The contract these seams honour: own, share, provide
 
 BuddyNext is the community layer on top of the whole plugin family, so on a

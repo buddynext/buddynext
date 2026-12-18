@@ -133,4 +133,43 @@ class AvatarPrecedenceTest extends \WP_UnitTestCase {
 			'Our placeholders must run after our real avatar, and after everyone else.'
 		);
 	}
+
+	public function test_an_upload_whose_file_is_gone_falls_back_to_initials(): void {
+		update_option( 'bn_avatar_style', 'initials' );
+		$uploads = wp_get_upload_dir();
+		update_user_meta( $this->member, 'bn_avatar', $uploads['baseurl'] . '/bn-avatars/' . $this->member . '/full-gone.webp?v=1' );
+		$service = new AvatarService();
+
+		$this->assertStringContainsString( 'data:image/svg', (string) get_avatar_url( $this->member ), 'A deleted file must not render as a broken image.' );
+		$this->assertStringContainsString( 'data:image/svg', $service->get_avatar_url( get_userdata( $this->member ) ) );
+		$this->assertFalse( $service->has_custom_avatar( $this->member ), 'Profile completion asks for a photo again.' );
+	}
+
+	public function test_an_upload_whose_file_is_there_still_shows(): void {
+		$uploads = wp_get_upload_dir();
+		$dir     = $uploads['basedir'] . '/bn-avatars/' . $this->member;
+		wp_mkdir_p( $dir );
+		file_put_contents( $dir . '/full-here.webp', 'x' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+		$url = $uploads['baseurl'] . '/bn-avatars/' . $this->member . '/full-here.webp';
+		update_user_meta( $this->member, 'bn_avatar', $url );
+
+		$this->assertSame( $url, ( new AvatarService() )->get_avatar_url( get_userdata( $this->member ) ) );
+		$this->assertTrue( ( new AvatarService() )->has_custom_avatar( $this->member ) );
+		wp_delete_file( $dir . '/full-here.webp' );
+	}
+
+	public function test_an_external_avatar_url_is_not_checked(): void {
+		update_user_meta( $this->member, 'bn_avatar', 'https://cdn.example.test/' . $this->member . '/social.jpg' );
+
+		$this->assertStringContainsString( 'social.jpg', (string) get_avatar_url( $this->member ) );
+	}
+
+	public function test_a_site_serving_uploads_elsewhere_can_say_the_file_is_there(): void {
+		add_filter( 'buddynext_avatar_file_exists', '__return_true' );
+		$uploads = wp_get_upload_dir();
+		update_user_meta( $this->member, 'bn_avatar', $uploads['baseurl'] . '/bn-avatars/' . $this->member . '/offloaded.webp' );
+
+		$this->assertStringContainsString( 'offloaded.webp', (string) get_avatar_url( $this->member ) );
+		remove_filter( 'buddynext_avatar_file_exists', '__return_true' );
+	}
 }

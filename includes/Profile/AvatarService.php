@@ -188,7 +188,7 @@ class AvatarService {
 		// BuddyNext's own templates. The filter remains the external override seam.
 		$custom = (string) apply_filters( 'buddynext_avatar_url', '', $user->ID );
 		if ( '' === $custom ) {
-			$custom = (string) get_user_meta( $user->ID, 'bn_avatar', true );
+			$custom = $this->stored_avatar( $user->ID );
 		}
 		if ( '' !== $custom ) {
 			$args['url']          = $this->pick_variation( $custom, $user->ID, $args );
@@ -365,7 +365,7 @@ class AvatarService {
 		}
 
 		// Locally uploaded avatar stored as usermeta (canonical key: bn_avatar).
-		$meta = (string) get_user_meta( $user->ID, 'bn_avatar', true );
+		$meta = $this->stored_avatar( $user->ID );
 		if ( '' !== $meta ) {
 			return $meta;
 		}
@@ -434,7 +434,52 @@ class AvatarService {
 			return true;
 		}
 
-		return '' !== (string) get_user_meta( $user_id, 'bn_avatar', true );
+		return '' !== $this->stored_avatar( $user_id );
+	}
+
+	/**
+	 * The member's uploaded avatar URL, or '' when its file is gone.
+	 *
+	 * A file deleted from uploads (a cleanup, a restore, a migration that missed the
+	 * folder) left the stored URL in place, so every surface showed a broken image and
+	 * profile completion still counted the photo. Only URLs under the uploads folder are
+	 * checked; anything else (a social sign-in picture, a CDN) cannot be checked here.
+	 * The meta is not deleted, so restoring the file brings the photo back.
+	 *
+	 * @param int $user_id Member id.
+	 * @return string
+	 */
+	private function stored_avatar( int $user_id ): string {
+		static $checked = array();
+
+		$url = (string) get_user_meta( $user_id, 'bn_avatar', true );
+		if ( '' === $url ) {
+			return '';
+		}
+		if ( ! isset( $checked[ $url ] ) ) {
+			$uploads = wp_get_upload_dir();
+			$path    = (string) strtok( $url, '?' );
+			$exists  = true;
+			if ( str_starts_with( $path, (string) $uploads['baseurl'] . '/' ) ) {
+				$exists = is_file( $uploads['basedir'] . substr( $path, strlen( (string) $uploads['baseurl'] ) ) );
+			}
+
+			/**
+			 * Filters whether a member's uploaded avatar file is there.
+			 *
+			 * Return true on a site whose uploads are served from elsewhere (an offload
+			 * plugin that removes the local copies), where the local file is never present.
+			 *
+			 * @since 1.3.4
+			 *
+			 * @param bool   $exists  Whether the file was found on disk (true when not checked).
+			 * @param string $url     The stored avatar URL.
+			 * @param int    $user_id Member id.
+			 */
+			$checked[ $url ] = (bool) apply_filters( 'buddynext_avatar_file_exists', $exists, $url, $user_id );
+		}
+
+		return $checked[ $url ] ? $url : '';
 	}
 
 	/**
