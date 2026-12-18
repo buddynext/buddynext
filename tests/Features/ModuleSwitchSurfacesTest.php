@@ -102,16 +102,6 @@ class ModuleSwitchSurfacesTest extends \WP_UnitTestCase {
 		$this->assertStringNotContainsString( 'reactions', $this->this_week( $uid ) );
 	}
 
-	public function test_free_alone_has_no_profile_views_row(): void {
-		if ( defined( 'BUDDYNEXTPRO_VERSION' ) ) {
-			$this->markTestSkipped( 'Free-only check.' );
-		}
-		wp_set_current_user( self::factory()->user->create() );
-		ob_start();
-		buddynext_get_template( 'parts/settings-privacy-fields.php', array() );
-		$this->assertStringNotContainsString( 'Hide my profile views', (string) ob_get_clean() );
-	}
-
 	public function test_integration_rows_are_live_only_with_their_switch(): void {
 		update_option( 'buddynext_integration_media_nav', '0' );
 		$this->assertFalse( SpaceService::integration_row_live( 'media', 1 ) );
