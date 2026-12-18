@@ -839,13 +839,14 @@ class NavManager extends AdminPageBase {
 	 *
 	 * Applies the relevant filter and merges admin overrides.
 	 *
-	 * @param string $scope One of: main, profile, space, mobile.
+	 * @param string                                   $scope     One of: main, profile, space, mobile.
+	 * @param array<string, array<string, mixed>>|null $overrides Overrides to apply; null reads the stored ones, array() gives the defaults.
 	 * @return array<int, array<string, mixed>>
 	 */
-	public function get_tabs_for_scope( string $scope ): array {
+	public function get_tabs_for_scope( string $scope, ?array $overrides = null ): array {
 		$defaults = $this->catalogue( $scope );
 
-		$overrides = $this->get_overrides_for_scope( $scope );
+		$overrides = $overrides ?? $this->get_overrides_for_scope( $scope );
 
 		foreach ( $defaults as &$tab ) {
 			if ( ! isset( $tab['order'] ) ) {
@@ -906,7 +907,7 @@ class NavManager extends AdminPageBase {
 		}
 
 		if ( in_array( $scope, array( 'profile', 'space' ), true ) ) {
-			$defaults = $this->number_in_site_order( $scope, $defaults );
+			$defaults = $this->number_in_site_order( $scope, $defaults, $overrides );
 		}
 
 		// Sub-tabs list right under their parent, in their own order.
@@ -1030,14 +1031,15 @@ class NavManager extends AdminPageBase {
 	 * stores that same order. Rows the site does not show (a core tab whose
 	 * feature is off) go last.
 	 *
-	 * @param string                           $scope profile | space.
-	 * @param array<int, array<string, mixed>> $tabs  Rows with overrides applied.
+	 * @param string                                   $scope     profile | space.
+	 * @param array<int, array<string, mixed>>         $tabs      Rows with overrides applied.
+	 * @param array<string, array<string, mixed>>|null $overrides The overrides the rows carry; null reads the stored ones.
 	 * @return array<int, array<string, mixed>>
 	 */
-	private function number_in_site_order( string $scope, array $tabs ): array {
+	private function number_in_site_order( string $scope, array $tabs, ?array $overrides = null ): array {
 		$positions = array();
 		$custom    = array();
-		foreach ( $this->get_overrides_for_scope( $scope ) as $slug => $ov ) {
+		foreach ( $overrides ?? $this->get_overrides_for_scope( $scope ) as $slug => $ov ) {
 			$slug = sanitize_key( (string) $slug );
 			if ( isset( $ov['order'] ) ) {
 				$positions[ $slug ] = (int) $ov['order'];
@@ -2330,6 +2332,25 @@ class NavManager extends AdminPageBase {
 			// is reactivated. Carry the prior override forward untouched instead.
 			$messaging_available = \BuddyNext\Messages\MessagesData::available();
 
+			// Each tab as it stands with no override: a row equal to it is not stored, so the
+			// option holds only the owner's changes and a later change to a default still applies.
+			$untouched = array();
+			foreach ( $this->get_tabs_for_scope( $scope, array() ) as $tab ) {
+				$untouched[ sanitize_key( (string) ( $tab['slug'] ?? '' ) ) ] = $tab;
+			}
+			// Profile and space positions are ranks across the whole list, so one row's
+			// position depends on the others: rows are dropped there only while the whole
+			// order is the default one, otherwise each keeps its position.
+			$order_is_default = true;
+			foreach ( $scope_config as $cfg_slug => $cfg_row ) {
+				$cfg_slug = sanitize_key( (string) $cfg_slug );
+				if ( isset( $untouched[ $cfg_slug ] ) && absint( ( (array) $cfg_row )['order'] ?? 10 ) !== (int) ( $untouched[ $cfg_slug ]['order'] ?? 10 ) ) {
+					$order_is_default = false;
+					break;
+				}
+			}
+			$ranked = in_array( $scope, array( 'profile', 'space' ), true );
+
 			foreach ( $scope_config as $slug => $cfg ) {
 				$slug = sanitize_key( (string) $slug );
 				if ( '' === $slug ) {
@@ -2380,6 +2401,8 @@ class NavManager extends AdminPageBase {
 				if ( ! empty( $existing[ $slug ]['custom'] ) ) {
 					$overrides[ $slug ]['custom'] = true;
 					$overrides[ $slug ]['url']    = self::sanitize_tab_url( (string) ( $cfg['url'] ?? $existing[ $slug ]['url'] ?? '' ) );
+				} elseif ( isset( $untouched[ $slug ] ) && ( ! $ranked || $order_is_default ) && self::row_is_default( $overrides[ $slug ], $untouched[ $slug ] ) ) {
+					unset( $overrides[ $slug ] );
 				}
 			}
 
@@ -2585,6 +2608,24 @@ class NavManager extends AdminPageBase {
 		}
 		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
 		return (string) file_get_contents( $path );
+	}
+
+	/**
+	 * Whether a submitted row changes nothing about the tab.
+	 *
+	 * @param array<string, mixed> $row  The row as the save built it.
+	 * @param array<string, mixed> $base The tab with no override applied.
+	 * @return bool
+	 */
+	private static function row_is_default( array $row, array $base ): bool {
+		return '' === (string) $row['label']
+			&& in_array( (string) $row['icon'], array( '', (string) ( $base['icon'] ?? '' ) ), true )
+			&& (int) ( $base['order'] ?? 10 ) === (int) $row['order']
+			&& (bool) ( $base['hidden'] ?? false ) === (bool) $row['hidden']
+			&& (string) ( $base['visibility'] ?? 'all' ) === (string) $row['visibility']
+			&& (string) ( $base['capability'] ?? 'read' ) === (string) $row['capability']
+			&& (bool) ( $base['login_required'] ?? false ) === (bool) $row['login_required']
+			&& (string) ( $base['guest_label'] ?? '' ) === (string) $row['guest_label'];
 	}
 
 	/**

@@ -159,4 +159,92 @@ class NavOrderStableTest extends \WP_UnitTestCase {
 		$this->assertSame( 999, get_option( 'buddynext_nav_overrides_space' )['files']['order'] );
 		$this->assertSame( 1, get_option( 'buddynext_nav_overrides' )['feed']['order'] );
 	}
+
+	/**
+	 * The form a browser posts: every rendered panel's fields, read from the markup.
+	 */
+	private function post_as_browser( NavManager $nav ): void {
+		$panel   = new \ReflectionMethod( NavManager::class, 'render_config_panel_for_tab' );
+		$config  = array();
+		$visible = array();
+		foreach ( array_keys( self::OPTIONS ) as $scope ) {
+			foreach ( $nav->get_tabs_for_scope( $scope ) as $tab ) {
+				ob_start();
+				$panel->invoke( $nav, $scope, $tab );
+				$doc = new \DOMDocument();
+				@$doc->loadHTML( '<?xml encoding="utf-8"?>' . (string) ob_get_clean() ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+				foreach ( ( new \DOMXPath( $doc ) )->query( '//input[@name]|//select[@name]' ) as $field ) {
+					if ( ! preg_match( '/^bn_nav_config\[([^\]]+)\]\[([^\]]+)\]\[([^\]]+)\]$/', $field->getAttribute( 'name' ), $m ) ) {
+						continue;
+					}
+					if ( 'select' === $field->nodeName ) {
+						$picked = ( new \DOMXPath( $doc ) )->query( './/option[@selected]', $field )->item( 0 ) ?? ( new \DOMXPath( $doc ) )->query( './/option', $field )->item( 0 );
+						$value  = $picked ? $picked->getAttribute( 'value' ) : '';
+					} elseif ( in_array( $field->getAttribute( 'type' ), array( 'checkbox', 'radio' ), true ) ) {
+						if ( ! $field->hasAttribute( 'checked' ) ) {
+							continue;
+						}
+						$value = $field->getAttribute( 'value' );
+					} else {
+						$value = $field->getAttribute( 'value' );
+					}
+					$config[ $m[1] ][ $m[2] ][ $m[3] ] = $value;
+				}
+				if ( empty( $tab['hidden'] ) ) {
+					$visible[ $scope ][ (string) $tab['slug'] ] = '1';
+				}
+			}
+		}
+		$this->post( $nav, $config, $visible );
+	}
+
+	public function test_saving_the_untouched_editor_stores_nothing(): void {
+		$nav = new NavManager();
+		$this->post_as_browser( $nav );
+		foreach ( self::OPTIONS as $scope => $option ) {
+			$this->assertSame( array(), (array) get_option( $option, array() ), "Saving {$scope} without a change stores no row." );
+		}
+
+		$this->post_as_browser( $nav );
+		foreach ( self::OPTIONS as $option ) {
+			$this->assertSame( array(), (array) get_option( $option, array() ), 'A second save is the same.' );
+		}
+	}
+
+	public function test_one_change_stores_one_row_and_a_reverted_change_clears_it(): void {
+		$nav  = new NavManager();
+		$tabs = array_column( $nav->get_tabs_for_scope( 'main' ), null, 'slug' );
+		$this->assertArrayHasKey( 'people', $tabs );
+
+		$this->post( $nav, array( 'main' => array( 'people' => array( 'label' => 'Neighbours', 'order' => (string) $tabs['people']['order'] ) ) ), array( 'main' => array( 'people' => '1' ) ) );
+		$this->assertSame( array( 'people' ), array_keys( (array) get_option( 'buddynext_nav_overrides' ) ) );
+		$this->assertSame( 'Neighbours', get_option( 'buddynext_nav_overrides' )['people']['label'] );
+
+		$this->post_as_browser( $nav );
+		$this->assertSame( array( 'people' ), array_keys( (array) get_option( 'buddynext_nav_overrides' ) ), 'The rename is kept on a later save.' );
+
+		$this->post( $nav, array( 'main' => array( 'people' => array( 'label' => (string) $tabs['people']['label'], 'order' => (string) $tabs['people']['order'] ) ) ), array( 'main' => array( 'people' => '1' ) ) );
+		$this->assertSame( array(), (array) get_option( 'buddynext_nav_overrides' ), 'Back to the default, the row is gone.' );
+	}
+
+	public function test_a_custom_tab_is_always_kept(): void {
+		update_option( 'buddynext_nav_overrides', array( 'shop' => array( 'label' => 'Shop', 'order' => 99, 'custom' => true, 'url' => 'https://example.test/shop', 'hidden' => false ) ) );
+		$this->post_as_browser( new NavManager() );
+
+		$this->assertTrue( ! empty( get_option( 'buddynext_nav_overrides' )['shop']['custom'] ) );
+	}
+
+	public function test_a_reordered_profile_keeps_its_order_through_a_save(): void {
+		$nav   = new NavManager();
+		$shown = array_filter( $nav->get_tabs_for_scope( 'profile' ), static fn( array $t ): bool => empty( $t['parent'] ) && (int) $t['order'] < 900 );
+		$slugs = array_values( array_column( $shown, 'slug' ) );
+		$first = $slugs[0];
+		$last  = $slugs[ count( $slugs ) - 1 ];
+		update_option( 'buddynext_nav_overrides_profile', array( $last => array( 'order' => 1 ) ) );
+		$before = $this->rendered_orders( $nav );
+		$this->assertLessThan( $before['profile'][ $first ], $before['profile'][ $last ], 'Fixture: the last tab is moved to the front.' );
+
+		$this->post_as_browser( $nav );
+		$this->assertSame( $before, $this->rendered_orders( $nav ), 'A save leaves every tab where it was.' );
+	}
 }
