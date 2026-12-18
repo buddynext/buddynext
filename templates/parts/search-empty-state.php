@@ -95,7 +95,7 @@ do_action( 'buddynext_part_search_empty_state_before', $args );
 			<?php esc_html_e( 'Search the community', 'buddynext' ); ?>
 		</h2>
 		<p class="bn-search-empty__body">
-			<?php esc_html_e( 'Find members, posts, spaces and hashtags. Press', 'buddynext' ); ?>
+			<?php echo buddynext_feature_enabled( 'hashtags' ) ? esc_html__( 'Find members, posts, spaces and hashtags. Press', 'buddynext' ) : esc_html__( 'Find members, posts and spaces. Press', 'buddynext' ); ?>
 			<kbd class="bn-kbd">/</kbd>
 			<?php esc_html_e( 'anywhere to focus, or', 'buddynext' ); ?>
 			<kbd class="bn-kbd">Esc</kbd>

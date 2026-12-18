@@ -49,6 +49,21 @@ function bnSavebarRollback( form ) {
 	}
 }
 
+/**
+ * Show a child settings row only while its parent switch is on
+ * (data-bn-follows="<parent input name>"). A hidden row still posts its value,
+ * so the stored choice is kept.
+ *
+ * @param {HTMLFormElement} form Settings form.
+ */
+function bnSyncFollowers( form ) {
+	if ( ! form ) { return; }
+	form.querySelectorAll( '[data-bn-follows]' ).forEach( function ( row ) {
+		var parent = form.querySelector( 'input[name="' + row.dataset.bnFollows + '"]' );
+		row.hidden = !! parent && ! parent.checked;
+	} );
+}
+
 /* ── Discussion-link typeahead (Integrations panel) ────────────────────── */
 
 /** Debounce handle for the Discussion search box. @type {number} */
@@ -2052,6 +2067,7 @@ var storeInstance = store( 'buddynext/spaces', {
 			if ( src && src.matches && src.matches( 'input:not([name]):not([type="checkbox"]):not([type="radio"])' ) ) { return; }
 			bnSavebarDirtyForm = form;
 			storeInstance.state.savebarPhase = 'dirty';
+			bnSyncFollowers( form );
 		} ),
 
 		/**
@@ -2074,7 +2090,7 @@ var storeInstance = store( 'buddynext/spaces', {
 		 * Roll back unsaved edits and settle the savebar back to idle.
 		 */
 		savebarCancel: function () {
-			if ( bnSavebarDirtyForm ) { bnSavebarRollback( bnSavebarDirtyForm ); }
+			if ( bnSavebarDirtyForm ) { bnSavebarRollback( bnSavebarDirtyForm ); bnSyncFollowers( bnSavebarDirtyForm ); }
 			bnSavebarDirtyForm = null;
 			storeInstance.state.savebarPhase = 'idle';
 		},

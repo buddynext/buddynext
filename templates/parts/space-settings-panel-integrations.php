@@ -95,32 +95,22 @@ $bn_jetonomy_forum_id = isset( $args['integrations_settings']['jetonomy_forum_id
 $bn_push_to_feed      = ! empty( $args['integrations_settings']['push_to_feed'] );
 $bn_mvs_media_tab     = (bool) $args['mvs_media_tab'];
 $bn_mvs_documents_tab = (bool) $args['mvs_documents_tab'];
-$bn_documents_ready   = \BuddyNext\Bridges\WPMediaVerseBridge::documents_available();
 
 // Events (Eventonomy) toggles render only when the field is registered — i.e.
 // the Eventonomy bridge (BuddyNext Pro) is active. No hard dependency on Pro:
 // absent the field, the rows simply do not appear, and the composer skips them.
-$bn_events_available = null !== \BuddyNext\Spaces\SpaceFieldRegistry::instance()->get_field( 'events_tab' );
-$bn_events_tab       = (bool) $args['events_tab'];
-$bn_event_creators   = (string) $args['event_creators'];
+$bn_events_tab     = (bool) $args['events_tab'];
+$bn_event_creators = (string) $args['event_creators'];
 
 // Businesses (WB Listora). Same shape as Events/Media: the toggle renders only
 // when the field is registered — i.e. the Listora space-showcase bridge (Pro)
 // is active. Absent the field the row does not appear and the composer skips it.
-$bn_biz_available    = null !== \BuddyNext\Spaces\SpaceFieldRegistry::instance()->get_field( 'listora_listings_tab' );
 $bn_biz_tab          = (bool) $args['listora_listings_tab'];
 $bn_listing_creators = (string) $args['listing_creators'];
 
-// An integration the site admin switched off (Integration Settings > Show in
-// navigation) shows no tab in any space, so its switches render disabled with the
-// reason instead of doing nothing. The save skips them (templates/spaces/settings.php),
-// so the space keeps its choice for when the integration is switched back on.
-$bn_site_on  = static fn( string $key ): bool => buddynext_integration_enabled( $key, 'nav' );
-$bn_off_note = static function ( string $key ) use ( $bn_site_on ): void {
-	if ( ! $bn_site_on( $key ) ) {
-		echo '<p class="bn-space-settings__hint">' . esc_html__( 'Turned off for the whole site by the site admin.', 'buddynext' ) . '</p>';
-	}
-};
+// A row shows only while it is live (partner present, site admin has it on); the
+// save uses the same test, so a hidden row keeps the space's choice for later.
+$bn_live = static fn( string $row ): bool => \BuddyNext\Spaces\SpaceService::integration_row_live( $row, (int) $bn_space->id );
 
 // Discussion (Jetonomy) — opt-in per Space, never mandatory. A Space owns ONE
 // dedicated discussion for its lifetime: before it exists the owner sees a picker
@@ -184,7 +174,7 @@ do_action( 'buddynext_part_space_settings_panel_integrations_before', $args );
 	<?php
 	// No row at all without Jetonomy: a switch-less "turn the switch on" line
 	// told the owner to do something they could not.
-	if ( \BuddyNext\Bridges\JetonomyBridge::usable() ) :
+	if ( $bn_live( 'discussion' ) ) :
 		?>
 	<div class="bn-toggle-row">
 		<div class="bn-toggle-row__copy">
@@ -198,7 +188,6 @@ do_action( 'buddynext_part_space_settings_panel_integrations_before', $args );
 				}
 				?>
 			</div>
-			<?php $bn_off_note( 'jetonomy' ); ?>
 				<?php if ( $bn_disc_has ) : ?>
 					<?php
 					// This Space already owns its one dedicated discussion. Show WHICH
@@ -228,13 +217,13 @@ do_action( 'buddynext_part_space_settings_panel_integrations_before', $args );
 				<?php endif; ?>
 		</div>
 		<label class="bn-space-settings__toggle-shell" aria-label="<?php esc_attr_e( 'Enable Discussions', 'buddynext' ); ?>">
-			<input type="checkbox" class="bn-space-settings__toggle-input" name="bn_discussion_enabled" value="1" <?php checked( $bn_disc_enabled ); ?> <?php disabled( ! $args['is_space_owner'] || ! $bn_site_on( 'jetonomy' ) ); ?>>
+			<input type="checkbox" class="bn-space-settings__toggle-input" name="bn_discussion_enabled" value="1" <?php checked( $bn_disc_enabled ); ?> <?php disabled( ! $args['is_space_owner'] ); ?>>
 			<span class="bn-toggle" aria-hidden="true"></span>
 		</label>
 	</div>
 	<?php endif; ?>
 
-	<?php if ( \BuddyNext\Bridges\JetonomyBridge::usable() && ! $bn_disc_has && $bn_site_on( 'jetonomy' ) && $args['is_space_owner'] ) : ?>
+	<?php if ( $bn_live( 'discussion' ) && ! $bn_disc_has && $args['is_space_owner'] ) : ?>
 		<?php
 		// First-time setup only: create a new dedicated discussion (default)
 		// or link an existing one. The typeahead search scopes results by
@@ -276,42 +265,35 @@ do_action( 'buddynext_part_space_settings_panel_integrations_before', $args );
 		</label>
 	</div>
 
+	<?php if ( $bn_live( 'media' ) ) : ?>
 	<div class="bn-toggle-row">
 		<div class="bn-toggle-row__copy">
 			<div class="bn-toggle-row__label"><?php esc_html_e( 'Media tab', 'buddynext' ); ?></div>
 			<div class="bn-toggle-row__desc"><?php esc_html_e( 'Show a Media tab so members can share photos and videos in this space.', 'buddynext' ); ?></div>
-			<?php $bn_off_note( 'media' ); ?>
-			<?php if ( ! class_exists( 'WPMediaVerse\\Core\\Plugin' ) ) : ?>
-				<p class="bn-space-settings__hint">
-					<?php esc_html_e( 'Media sharing is unavailable on this site right now.', 'buddynext' ); ?>
-				</p>
-			<?php endif; ?>
 		</div>
-		<?php if ( class_exists( 'WPMediaVerse\\Core\\Plugin' ) ) : ?>
-			<label class="bn-space-settings__toggle-shell" aria-label="<?php esc_attr_e( 'Enable Media tab', 'buddynext' ); ?>">
-				<input type="checkbox" class="bn-space-settings__toggle-input" name="mvs_media_tab" value="1" <?php checked( $bn_mvs_media_tab ); ?> <?php disabled( ! $args['is_space_owner'] || ! $bn_site_on( 'media' ) ); ?>>
-				<span class="bn-toggle" aria-hidden="true"></span>
-			</label>
-		<?php endif; ?>
+		<label class="bn-space-settings__toggle-shell" aria-label="<?php esc_attr_e( 'Enable Media tab', 'buddynext' ); ?>">
+			<input type="checkbox" class="bn-space-settings__toggle-input" name="mvs_media_tab" value="1" <?php checked( $bn_mvs_media_tab ); ?> <?php disabled( ! $args['is_space_owner'] ); ?>>
+			<span class="bn-toggle" aria-hidden="true"></span>
+		</label>
 	</div>
+	<?php endif; ?>
 
 	<?php // The Files (documents) drive needs WPMediaVerse Pro 2.4.0 - render the toggle only when it is present. ?>
-	<?php if ( $bn_documents_ready ) : ?>
+	<?php if ( $bn_live( 'documents' ) ) : ?>
 		<div class="bn-toggle-row">
 			<div class="bn-toggle-row__copy">
 				<div class="bn-toggle-row__label"><?php esc_html_e( 'Files tab', 'buddynext' ); ?></div>
 				<div class="bn-toggle-row__desc"><?php esc_html_e( 'Show a Files tab so members can browse and download documents shared with this space.', 'buddynext' ); ?></div>
-				<?php $bn_off_note( 'media' ); ?>
 			</div>
 			<label class="bn-space-settings__toggle-shell" aria-label="<?php esc_attr_e( 'Enable Files tab', 'buddynext' ); ?>">
-				<input type="checkbox" class="bn-space-settings__toggle-input" name="mvs_documents_tab" value="1" <?php checked( $bn_mvs_documents_tab ); ?> <?php disabled( ! $args['is_space_owner'] || ! $bn_site_on( 'media' ) ); ?>>
+				<input type="checkbox" class="bn-space-settings__toggle-input" name="mvs_documents_tab" value="1" <?php checked( $bn_mvs_documents_tab ); ?> <?php disabled( ! $args['is_space_owner'] ); ?>>
 				<span class="bn-toggle" aria-hidden="true"></span>
 			</label>
 		</div>
 	<?php endif; ?>
 
 	<?php // Leaderboard: only while WB Gamification can rank a space and the site-wide switch is on. ?>
-	<?php if ( \BuddyNext\Bridges\GamificationBridge::space_leaderboards_available() ) : ?>
+	<?php if ( $bn_live( 'leaderboard' ) ) : ?>
 		<div class="bn-toggle-row">
 			<div class="bn-toggle-row__copy">
 				<div class="bn-toggle-row__label"><?php esc_html_e( 'Leaderboard tab', 'buddynext' ); ?></div>
@@ -330,32 +312,19 @@ do_action( 'buddynext_part_space_settings_panel_integrations_before', $args );
 	<?php endif; ?>
 
 	<?php
-	/*
-	 * Articles tab (WB Member Blog). The row exists only while the bridge has registered
-	 * the field. It is disabled, with the reason, when the site admin switched articles in
-	 * Spaces off or the Space is private or secret (articles are only written for an open
-	 * Space). The save skips a disabled row, so the Space keeps its own choice.
-	 */
+	// Articles tab (WB Member Blog): live only for an open space with the site switch on.
 	?>
-	<?php if ( null !== \BuddyNext\Spaces\SpaceFieldRegistry::instance()->get_field( \BuddyNext\Bridges\MemberBlogBridge::SPACE_FIELD ) ) : ?>
-		<?php
-		$bn_articles_site_off = ! buddynext_integration_enabled( \BuddyNext\Bridges\MemberBlogBridge::INTEGRATION, 'nav', 'spaces' );
-		$bn_articles_closed   = ! \BuddyNext\Bridges\MemberBlogBridge::space_is_open( (int) $bn_space->id );
-		?>
+	<?php if ( $bn_live( 'articles' ) ) : ?>
 		<div class="bn-toggle-row">
 			<div class="bn-toggle-row__copy">
 				<div class="bn-toggle-row__label"><?php esc_html_e( 'Articles tab', 'buddynext' ); ?></div>
 				<div class="bn-toggle-row__desc"><?php esc_html_e( 'Show an Articles tab so members can write and read articles for this space.', 'buddynext' ); ?></div>
-				<?php if ( $bn_articles_site_off ) : ?>
-					<p class="bn-space-settings__hint"><?php esc_html_e( 'Turned off for the whole site by the site admin.', 'buddynext' ); ?></p>
-				<?php elseif ( $bn_articles_closed ) : ?>
-					<p class="bn-space-settings__hint"><?php esc_html_e( 'Private spaces do not have an Articles tab.', 'buddynext' ); ?></p>
-				<?php elseif ( ! (bool) $args['articles_tab'] ) : ?>
+				<?php if ( ! (bool) $args['articles_tab'] ) : ?>
 					<p class="bn-space-settings__hint"><?php esc_html_e( 'Nothing is deleted. Articles already written for this space show in the site feed instead, and turning this back on restores them.', 'buddynext' ); ?></p>
 				<?php endif; ?>
 			</div>
 			<label class="bn-space-settings__toggle-shell" aria-label="<?php esc_attr_e( 'Enable Articles tab', 'buddynext' ); ?>">
-				<input type="checkbox" class="bn-space-settings__toggle-input" name="articles_tab" value="1" <?php checked( (bool) $args['articles_tab'] && ! $bn_articles_site_off && ! $bn_articles_closed ); ?> <?php disabled( ! $args['is_space_owner'] || $bn_articles_site_off || $bn_articles_closed ); ?> role="switch">
+				<input type="checkbox" class="bn-space-settings__toggle-input" name="articles_tab" value="1" <?php checked( (bool) $args['articles_tab'] ); ?> <?php disabled( ! $args['is_space_owner'] ); ?> role="switch">
 				<span class="bn-toggle" aria-hidden="true"></span>
 			</label>
 		</div>
@@ -370,15 +339,14 @@ do_action( 'buddynext_part_space_settings_panel_integrations_before', $args );
 	 * its creator can fill is not a shared album.
 	 */
 	?>
-	<?php if ( class_exists( 'WPMediaVerse\\Core\\Plugin' ) ) : ?>
-		<div class="bn-toggle-row">
+	<?php if ( $bn_live( 'media' ) ) : ?>
+		<div class="bn-toggle-row" data-bn-follows="mvs_media_tab"<?php echo $bn_mvs_media_tab ? '' : ' hidden'; ?>>
 			<div class="bn-toggle-row__copy">
 				<div class="bn-toggle-row__label"><?php esc_html_e( 'Only organisers can create albums', 'buddynext' ); ?></div>
 				<div class="bn-toggle-row__desc"><?php esc_html_e( 'When off, any member can create an album in this space. Members can always add photos to an album that already exists.', 'buddynext' ); ?></div>
-				<?php $bn_off_note( 'media' ); ?>
 			</div>
 			<label class="bn-space-settings__toggle-shell" aria-label="<?php esc_attr_e( 'Only organisers can create albums', 'buddynext' ); ?>">
-				<input type="checkbox" class="bn-space-settings__toggle-input" name="album_creators_admins" value="1" <?php checked( 'admins' === $args['album_creators'] ); ?> <?php disabled( ! $args['is_space_owner'] || ! $bn_site_on( 'media' ) ); ?>>
+				<input type="checkbox" class="bn-space-settings__toggle-input" name="album_creators_admins" value="1" <?php checked( 'admins' === $args['album_creators'] ); ?> <?php disabled( ! $args['is_space_owner'] ); ?>>
 				<span class="bn-toggle" aria-hidden="true"></span>
 			</label>
 		</div>
@@ -390,26 +358,24 @@ do_action( 'buddynext_part_space_settings_panel_integrations_before', $args );
 	// moderation lever: because editing an event stays with its author, an owner
 	// who wants a curated calendar controls it at the door instead.
 	?>
-	<?php if ( $bn_events_available ) : ?>
+	<?php if ( $bn_live( 'events' ) ) : ?>
 		<div class="bn-toggle-row">
 			<div class="bn-toggle-row__copy">
 				<div class="bn-toggle-row__label"><?php esc_html_e( 'Events tab', 'buddynext' ); ?></div>
 				<div class="bn-toggle-row__desc"><?php esc_html_e( 'Show an Events tab so members can see and add events for this space.', 'buddynext' ); ?></div>
-				<?php $bn_off_note( 'eventonomy' ); ?>
 			</div>
 			<label class="bn-space-settings__toggle-shell" aria-label="<?php esc_attr_e( 'Enable Events tab', 'buddynext' ); ?>">
-				<input type="checkbox" class="bn-space-settings__toggle-input" name="events_tab" value="1" <?php checked( $bn_events_tab ); ?> <?php disabled( ! $args['is_space_owner'] || ! $bn_site_on( 'eventonomy' ) ); ?>>
+				<input type="checkbox" class="bn-space-settings__toggle-input" name="events_tab" value="1" <?php checked( $bn_events_tab ); ?> <?php disabled( ! $args['is_space_owner'] ); ?>>
 				<span class="bn-toggle" aria-hidden="true"></span>
 			</label>
 		</div>
-		<div class="bn-toggle-row">
+		<div class="bn-toggle-row" data-bn-follows="events_tab"<?php echo $bn_events_tab ? '' : ' hidden'; ?>>
 			<div class="bn-toggle-row__copy">
 				<div class="bn-toggle-row__label"><?php esc_html_e( 'Only organisers can add events', 'buddynext' ); ?></div>
 				<div class="bn-toggle-row__desc"><?php esc_html_e( 'When off, any member can add an event to this space. When on, only organisers can.', 'buddynext' ); ?></div>
-				<?php $bn_off_note( 'eventonomy' ); ?>
 			</div>
 			<label class="bn-space-settings__toggle-shell" aria-label="<?php esc_attr_e( 'Only organisers can add events', 'buddynext' ); ?>">
-				<input type="checkbox" class="bn-space-settings__toggle-input" name="event_creators_admins" value="1" <?php checked( 'admins' === $bn_event_creators ); ?> <?php disabled( ! $args['is_space_owner'] || ! $bn_site_on( 'eventonomy' ) ); ?>>
+				<input type="checkbox" class="bn-space-settings__toggle-input" name="event_creators_admins" value="1" <?php checked( 'admins' === $bn_event_creators ); ?> <?php disabled( ! $args['is_space_owner'] ); ?>>
 				<span class="bn-toggle" aria-hidden="true"></span>
 			</label>
 		</div>
@@ -419,7 +385,7 @@ do_action( 'buddynext_part_space_settings_panel_integrations_before', $args );
 	// Meetings (ConnectPress). Video meetings, separate from Events. The style and
 	// who-schedules choices are the fields the bridge registers, options and all.
 	?>
-	<?php if ( null !== \BuddyNext\Spaces\SpaceFieldRegistry::instance()->get_field( 'meetings_tab' ) ) : ?>
+	<?php if ( $bn_live( 'meetings' ) ) : ?>
 		<?php
 		foreach ( array( 'meeting_style', 'meeting_schedulers' ) as $bn_meet_key ) :
 			$bn_meet_field = \BuddyNext\Spaces\SpaceFieldRegistry::instance()->get_field( $bn_meet_key );
@@ -429,7 +395,7 @@ do_action( 'buddynext_part_space_settings_panel_integrations_before', $args );
 			?>
 			<div class="bn-space-settings__field">
 				<label for="bn_<?php echo esc_attr( $bn_meet_key ); ?>"><?php echo esc_html( $bn_meet_field['label'] ); ?></label>
-				<select name="<?php echo esc_attr( $bn_meet_key ); ?>" id="bn_<?php echo esc_attr( $bn_meet_key ); ?>" class="bn-select" <?php disabled( ! $args['is_space_owner'] || ! $bn_site_on( 'wpconnectpress' ) ); ?>>
+				<select name="<?php echo esc_attr( $bn_meet_key ); ?>" id="bn_<?php echo esc_attr( $bn_meet_key ); ?>" class="bn-select" <?php disabled( ! $args['is_space_owner'] ); ?>>
 					<?php foreach ( (array) $bn_meet_field['options'] as $bn_meet_value => $bn_meet_option ) : ?>
 						<option value="<?php echo esc_attr( (string) $bn_meet_value ); ?>" <?php selected( (string) $bn_meet_value, (string) $args[ $bn_meet_key ] ); ?>><?php echo esc_html( (string) $bn_meet_option ); ?></option>
 					<?php endforeach; ?>
@@ -451,10 +417,9 @@ do_action( 'buddynext_part_space_settings_panel_integrations_before', $args );
 				<div class="bn-toggle-row__copy">
 					<div class="bn-toggle-row__label"><?php echo esc_html( $bn_meet_label ); ?></div>
 					<div class="bn-toggle-row__desc"><?php echo esc_html( $bn_meet_desc ); ?></div>
-					<?php $bn_off_note( 'wpconnectpress' ); ?>
 				</div>
 				<label class="bn-space-settings__toggle-shell" aria-label="<?php echo esc_attr( $bn_meet_label ); ?>">
-					<input type="checkbox" class="bn-space-settings__toggle-input" name="<?php echo esc_attr( $bn_meet_name ); ?>" value="1" <?php checked( $bn_meet_on ); ?> <?php disabled( ! $args['is_space_owner'] || ! $bn_site_on( 'wpconnectpress' ) ); ?>>
+					<input type="checkbox" class="bn-space-settings__toggle-input" name="<?php echo esc_attr( $bn_meet_name ); ?>" value="1" <?php checked( $bn_meet_on ); ?> <?php disabled( ! $args['is_space_owner'] ); ?>>
 					<span class="bn-toggle" aria-hidden="true"></span>
 				</label>
 			</div>
@@ -466,26 +431,24 @@ do_action( 'buddynext_part_space_settings_panel_integrations_before', $args );
 	// Media/Files/Events. Members submit a listing they own and the space team
 	// approves it before it shows in the Businesses tab.
 	?>
-	<?php if ( $bn_biz_available ) : ?>
+	<?php if ( $bn_live( 'listora' ) ) : ?>
 		<div class="bn-toggle-row">
 			<div class="bn-toggle-row__copy">
 				<div class="bn-toggle-row__label"><?php esc_html_e( 'Businesses tab', 'buddynext' ); ?></div>
 				<div class="bn-toggle-row__desc"><?php esc_html_e( 'Show a Businesses tab so members can submit a listing they own for the team to approve and showcase.', 'buddynext' ); ?></div>
-				<?php $bn_off_note( 'listora' ); ?>
 			</div>
 			<label class="bn-space-settings__toggle-shell" aria-label="<?php esc_attr_e( 'Enable Businesses tab', 'buddynext' ); ?>">
-				<input type="checkbox" class="bn-space-settings__toggle-input" name="listora_listings_tab" value="1" <?php checked( $bn_biz_tab ); ?> <?php disabled( ! $args['is_space_owner'] || ! $bn_site_on( 'listora' ) ); ?>>
+				<input type="checkbox" class="bn-space-settings__toggle-input" name="listora_listings_tab" value="1" <?php checked( $bn_biz_tab ); ?> <?php disabled( ! $args['is_space_owner'] ); ?>>
 				<span class="bn-toggle" aria-hidden="true"></span>
 			</label>
 		</div>
-		<div class="bn-toggle-row">
+		<div class="bn-toggle-row" data-bn-follows="listora_listings_tab"<?php echo $bn_biz_tab ? '' : ' hidden'; ?>>
 			<div class="bn-toggle-row__copy">
 				<div class="bn-toggle-row__label"><?php esc_html_e( 'Only organisers can submit businesses', 'buddynext' ); ?></div>
 				<div class="bn-toggle-row__desc"><?php esc_html_e( 'When off, any member can submit a business listing to this space. When on, only organisers can.', 'buddynext' ); ?></div>
-				<?php $bn_off_note( 'listora' ); ?>
 			</div>
 			<label class="bn-space-settings__toggle-shell" aria-label="<?php esc_attr_e( 'Only organisers can submit businesses', 'buddynext' ); ?>">
-				<input type="checkbox" class="bn-space-settings__toggle-input" name="listing_creators_admins" value="1" <?php checked( 'admins' === $bn_listing_creators ); ?> <?php disabled( ! $args['is_space_owner'] || ! $bn_site_on( 'listora' ) ); ?>>
+				<input type="checkbox" class="bn-space-settings__toggle-input" name="listing_creators_admins" value="1" <?php checked( 'admins' === $bn_listing_creators ); ?> <?php disabled( ! $args['is_space_owner'] ); ?>>
 				<span class="bn-toggle" aria-hidden="true"></span>
 			</label>
 		</div>

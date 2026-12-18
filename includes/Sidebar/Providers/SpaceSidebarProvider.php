@@ -137,7 +137,7 @@ class SpaceSidebarProvider {
 		// the viewer cannot see are dropped by get_subspaces, so the rail never
 		// leaks them). Only a root space can hold children (depth is capped at 2).
 		$is_root     = empty( $space->parent_id );
-		$sub_allowed = '0' !== (string) get_option( 'buddynext_space_allow_sub', '1' );
+		$sub_allowed = \BuddyNext\Spaces\SpaceService::sub_spaces_enabled();
 
 		/*
 		 * Two rights, and BOTH are required.

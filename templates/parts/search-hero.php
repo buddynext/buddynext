@@ -75,7 +75,7 @@ do_action( 'buddynext_part_search_hero_before', $args );
 			type="search"
 			name="q"
 			value="<?php echo esc_attr( $bn_query ); ?>"
-			placeholder="<?php esc_attr_e( 'Search members, posts, spaces, hashtags', 'buddynext' ); ?>"
+			placeholder="<?php echo buddynext_feature_enabled( 'hashtags' ) ? esc_attr__( 'Search members, posts, spaces, hashtags', 'buddynext' ) : esc_attr__( 'Search members, posts, spaces', 'buddynext' ); ?>"
 			autocomplete="off"
 		>
 		<?php if ( 'all' !== $bn_active_type ) : ?>

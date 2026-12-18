@@ -2539,7 +2539,7 @@ const messagesStore = store( 'buddynext/messages', {
 							const msgEl = threadEl
 								? threadEl.querySelector( '.bn-dm-msg[data-msg-id="' + parseInt( u.id, 10 ) + '"]' )
 								: null;
-							if ( msgEl ) {
+							if ( msgEl && false !== ctx.reactionsEnabled ) {
 								renderReactions( msgEl, u.reactions, ctx.userId );
 							}
 						} );

@@ -167,16 +167,9 @@ if ( 'POST' === $request_method && isset( $_POST['bn_space_settings_nonce'] ) ) 
 					'push_to_feed' => isset( $_POST['push_to_feed'] ) ? '1' : '0',
 				);
 
-				// Only write the media toggle when its checkbox was actually rendered.
-				// The control only renders while WPMediaVerse is active, so an
-				// unconditional write silently zeroed the owner's setting whenever they
-				// saved this tab with the plugin deactivated (e.g. mid-update) — and the
-				// Media tab then stayed gone after reactivation, with nothing to explain
-				// why. Same guard the Discussion block below already uses.
-				// An integration switched off site-wide renders its switches disabled or
-				// not at all, so its fields are not saved either: the owner's choice is
-				// kept for when the site admin turns it back on.
-				if ( \BuddyNext\Media\MediaClient::available() && buddynext_integration_enabled( 'media', 'nav' ) ) {
+				// Each row is written only while it is live (the panel renders it), so a
+				// row that is off never zeroes the space's choice; it returns with its partner.
+				if ( \BuddyNext\Spaces\SpaceService::integration_row_live( 'media', $space_id ) ) {
 					$bn_integration_values['mvs_media_tab'] = isset( $_POST['mvs_media_tab'] ) ? '1' : '0';
 					// Album creation is open to members unless the owner restricts
 					// it. Stored as the value the permission code reads, not as a
@@ -184,26 +177,15 @@ if ( 'POST' === $request_method && isset( $_POST['bn_space_settings_nonce'] ) ) 
 					$bn_integration_values['album_creators'] = isset( $_POST['album_creators_admins'] ) ? 'admins' : 'members';
 				}
 
-				// The Files (documents) toggle only exists when WPMediaVerse Pro's
-				// document drive is present. Guard the write the same way as the
-				// Media toggle above, so saving with Pro deactivated does not zero
-				// the owner's choice.
-				if ( \BuddyNext\Bridges\WPMediaVerseBridge::documents_available() && buddynext_integration_enabled( 'media', 'nav' ) ) {
+				if ( \BuddyNext\Spaces\SpaceService::integration_row_live( 'documents', $space_id ) ) {
 					$bn_integration_values['mvs_documents_tab'] = isset( $_POST['mvs_documents_tab'] ) ? '1' : '0';
 				}
 
-				// Leaderboard (WB Gamification). Same guard: only written while the
-				// row renders, so saving with the plugin off keeps the owner's choice.
-				if ( \BuddyNext\Bridges\GamificationBridge::space_leaderboards_available() ) {
+				if ( \BuddyNext\Spaces\SpaceService::integration_row_live( 'leaderboard', $space_id ) ) {
 					$bn_integration_values['gamification_leaderboard_tab'] = isset( $_POST['gamification_leaderboard_tab'] ) ? '1' : '0';
 				}
 
-				// Articles tab (WB Member Blog). Only while the row is live: the field is
-				// registered, the site-wide switch is on and the Space is open, so a disabled
-				// row never zeroes the owner's choice.
-				if ( null !== $bn_field_registry->get_field( \BuddyNext\Bridges\MemberBlogBridge::SPACE_FIELD )
-					&& buddynext_integration_enabled( \BuddyNext\Bridges\MemberBlogBridge::INTEGRATION, 'nav', 'spaces' )
-					&& \BuddyNext\Bridges\MemberBlogBridge::space_is_open( $space_id ) ) {
+				if ( \BuddyNext\Spaces\SpaceService::integration_row_live( 'articles', $space_id ) ) {
 					$bn_articles_new = isset( $_POST['articles_tab'] ) ? '1' : '0';
 					if ( ( false !== buddynext_get_space_field( $space_id, \BuddyNext\Bridges\MemberBlogBridge::SPACE_FIELD ) ) !== ( '1' === $bn_articles_new ) ) {
 						$bn_articles_moving = true;
@@ -211,27 +193,17 @@ if ( 'POST' === $request_method && isset( $_POST['bn_space_settings_nonce'] ) ) 
 					$bn_integration_values[ \BuddyNext\Bridges\MemberBlogBridge::SPACE_FIELD ] = $bn_articles_new;
 				}
 
-				// Events (Eventonomy). Only write when the field is registered — i.e.
-				// the Eventonomy bridge (Pro) is active — so saving this tab with it
-				// absent does not zero the owner's choice, the same guard the toggles
-				// above use for their plugins.
-				if ( null !== $bn_field_registry->get_field( 'events_tab' ) && buddynext_integration_enabled( 'eventonomy', 'nav' ) ) {
+				if ( \BuddyNext\Spaces\SpaceService::integration_row_live( 'events', $space_id ) ) {
 					$bn_integration_values['events_tab']     = isset( $_POST['events_tab'] ) ? '1' : '0';
 					$bn_integration_values['event_creators'] = isset( $_POST['event_creators_admins'] ) ? 'admins' : 'members';
 				}
 
-				// Businesses (WB Listora). Only write when the field is registered — i.e.
-				// the Listora space-showcase bridge (Pro) is active — so saving this tab
-				// with it absent does not zero the owner's choice, the same guard the
-				// toggles above use for their plugins.
-				if ( null !== $bn_field_registry->get_field( 'listora_listings_tab' ) && buddynext_integration_enabled( 'listora', 'nav' ) ) {
+				if ( \BuddyNext\Spaces\SpaceService::integration_row_live( 'listora', $space_id ) ) {
 					$bn_integration_values['listora_listings_tab'] = isset( $_POST['listora_listings_tab'] ) ? '1' : '0';
 					$bn_integration_values['listing_creators']     = isset( $_POST['listing_creators_admins'] ) ? 'admins' : 'members';
 				}
 
-				// Meetings (ConnectPress). Only write when the field is registered — i.e.
-				// the ConnectPress bridge (Pro) is active — the same guard as Events.
-				if ( null !== $bn_field_registry->get_field( 'meetings_tab' ) && buddynext_integration_enabled( 'wpconnectpress', 'nav' ) ) {
+				if ( \BuddyNext\Spaces\SpaceService::integration_row_live( 'meetings', $space_id ) ) {
 					$bn_integration_values['meetings_tab'] = isset( $_POST['meetings_tab'] ) ? '1' : '0';
 					// The two choices are the bridge's own select fields: keep a posted value only when it is one of their options.
 					foreach ( array( 'meeting_style', 'meeting_schedulers' ) as $bn_meet_key ) {
@@ -267,7 +239,8 @@ if ( 'POST' === $request_method && isset( $_POST['bn_space_settings_nonce'] ) ) 
 				// - later on/off : just flip the enabled flag; same discussion.
 				// Same rule as the REST /discussion routes: JetonomyBridge::can_manage_discussion().
 				$bn_jt_bridge = new \BuddyNext\Bridges\JetonomyBridge();
-				if ( 'error' !== $save_notice && $bn_jt_bridge->can_manage_discussion( $space_id, $bn_actor_id ) ) {
+				// Only while the Discussions row is live: an absent switch posts nothing, which would read as "turn it off".
+				if ( 'error' !== $save_notice && \BuddyNext\Spaces\SpaceService::integration_row_live( 'discussion', $space_id ) && $bn_jt_bridge->can_manage_discussion( $space_id, $bn_actor_id ) ) {
 					$bn_disc_result = $bn_jt_bridge->apply_discussion_choice(
 						$space_id,
 						isset( $_POST['bn_discussion_enabled'] ),
@@ -902,7 +875,7 @@ foreach ( $builtin_tabs as $bn_t ) {
 						// (children of its own, or no other root the actor manages).
 						'eligible_parents' => $bn_space_service->eligible_parents( $space_id, $bn_actor_id ),
 						'has_subspaces'    => $bn_space_service->count_subspaces( $space_id ) > 0,
-						'sub_spaces_on'    => '0' !== (string) get_option( 'buddynext_space_allow_sub', '1' ),
+						'sub_spaces_on'    => \BuddyNext\Spaces\SpaceService::sub_spaces_enabled(),
 						// The CURRENT parent, passed separately and always — it is not
 						// necessarily an "eligible parent". A space can sit under a parent
 						// the actor does not manage (someone else's root), and that parent

@@ -130,8 +130,9 @@ class ReactionController extends BaseRestController {
 	 * @return WP_REST_Response
 	 */
 	public function get_types( WP_REST_Request $request ): WP_REST_Response { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.Found
+		// Empty while the owner has Reactions off, so the app draws no picker.
 		return new WP_REST_Response(
-			array( 'reactions' => ReactionService::enabled_reactions() ),
+			array( 'reactions' => buddynext_feature_enabled( 'reactions' ) ? ReactionService::enabled_reactions() : array() ),
 			200
 		);
 	}

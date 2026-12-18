@@ -51,10 +51,7 @@ class WidgetService {
 	 * @return array<int,object> Rows with slug and post_count.
 	 */
 	public function trending_hashtags( int $limit = 5 ): array {
-		// Respect the Hashtags feature: when the owner turns it off the trending
-		// widget has no data and its renderers (which hide on an empty list) drop
-		// out, so the sidebar carries no hashtag surface in a community that
-		// disabled hashtags.
+		// get_trending() is empty when Hashtags is off; checking here too keeps that empty list out of the widget cache.
 		if ( ! buddynext_feature_enabled( 'hashtags' ) ) {
 			return array();
 		}
@@ -279,7 +276,7 @@ class WidgetService {
 	 *     notifications:int,
 	 *     read:int,
 	 *     new_followers:int,
-	 *     engagement:int,
+	 *     engagement:int|null,
 	 *     wow_delta_label:string,
 	 *     wow_trend:string,
 	 *     read_rate_label:string
@@ -299,11 +296,15 @@ class WidgetService {
 			);
 		}
 
+		$reactions_on = buddynext_feature_enabled( 'reactions' );
+		$comments_on  = buddynext_feature_enabled( 'comments' );
+
+		// The switches are in the key, so turning one on or off never serves a stale tally.
 		return (array) $this->cache->get(
-			'weekly-stats:' . $user_id,
+			'weekly-stats:' . $user_id . ':' . (int) $reactions_on . (int) $comments_on,
 			WidgetCache::GROUP_USER,
 			WidgetCache::TTL_USER,
-			static function () use ( $user_id ): array {
+			static function () use ( $user_id, $reactions_on, $comments_on ): array {
 				global $wpdb;
 
 				// Notifications received this week + the prior week (for the WoW
@@ -342,16 +343,16 @@ class WidgetService {
 				$new_followers_7d = (int) $new_followers_7d;
 
 				$engagement_in_7d = apply_filters( 'buddynext_user_weekly_engagement_received', null, $user_id );
-				if ( null === $engagement_in_7d ) {
+				if ( null === $engagement_in_7d && ( $reactions_on || $comments_on ) ) {
 					// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-					// With reactions switched off the tile counts comments only (and
-					// says so), so the reactions query is skipped altogether.
-					$reactions_in_7d  = ! buddynext_feature_enabled( 'reactions' ) ? 0 : (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}bn_reactions r INNER JOIN {$wpdb->prefix}bn_posts p ON p.id = r.object_id WHERE r.object_type = 'post' AND p.user_id = %d AND r.user_id != %d AND r.created_at >= DATE_SUB( UTC_TIMESTAMP(), INTERVAL 7 DAY )", $user_id, $user_id ) );
-					$comments_in_7d   = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}bn_comments c INNER JOIN {$wpdb->prefix}bn_posts p ON p.id = c.object_id WHERE c.object_type = 'post' AND p.user_id = %d AND c.user_id != %d AND c.is_deleted = 0 AND c.is_hidden = 0 AND c.created_at >= DATE_SUB( UTC_TIMESTAMP(), INTERVAL 7 DAY )", $user_id, $user_id ) );
+					// Each count runs only while its feature is on; the tile names what it counted.
+					$reactions_in_7d  = ! $reactions_on ? 0 : (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}bn_reactions r INNER JOIN {$wpdb->prefix}bn_posts p ON p.id = r.object_id WHERE r.object_type = 'post' AND p.user_id = %d AND r.user_id != %d AND r.created_at >= DATE_SUB( UTC_TIMESTAMP(), INTERVAL 7 DAY )", $user_id, $user_id ) );
+					$comments_in_7d   = ! $comments_on ? 0 : (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}bn_comments c INNER JOIN {$wpdb->prefix}bn_posts p ON p.id = c.object_id WHERE c.object_type = 'post' AND p.user_id = %d AND c.user_id != %d AND c.is_deleted = 0 AND c.is_hidden = 0 AND c.created_at >= DATE_SUB( UTC_TIMESTAMP(), INTERVAL 7 DAY )", $user_id, $user_id ) );
 					$engagement_in_7d = $reactions_in_7d + $comments_in_7d;
 					// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 				}
-				$engagement_in_7d = (int) $engagement_in_7d;
+				// null = nothing to count (Reactions and Comments both off): the tile is omitted.
+				$engagement_in_7d = null === $engagement_in_7d ? null : (int) $engagement_in_7d;
 
 				// Week-over-week delta percent. Suppressed when prior-week is 0
 				// (can't divide by zero, and "first week" deltas are misleading), and

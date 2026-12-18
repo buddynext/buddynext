@@ -639,7 +639,7 @@ final class SpaceNav {
 			return false;
 		}
 
-		if ( '0' === (string) get_option( 'buddynext_space_allow_sub', '1' ) ) {
+		if ( ! \BuddyNext\Spaces\SpaceService::sub_spaces_enabled() ) {
 			return false;
 		}
 

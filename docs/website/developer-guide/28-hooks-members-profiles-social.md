@@ -125,6 +125,7 @@ These fire after the row is written and the relationship has changed.
 | `buddynext_mute` | action | One member mutes another | `int $muter_id, int $muted_id` |
 | `buddynext_unmute` | action | A mute is removed | `int $muter_id, int $muted_id` |
 | `buddynext_privacy_preference_changed` | action | A member changes a privacy preference | `int $user_id, string $key, string $value` |
+| `buddynext_privacy_rows` | filter | The Privacy settings rows are built. Add a row only while the thing it controls runs (Pro adds "Hide my profile views" while Analytics is on). Each row is `array( type, key, label, value, id, description, options, disabled, hints )`; the key must be one the privacy endpoint saves. A theme override of the privacy part that hard-codes a row keeps showing it. Since 1.3.4. | `array $rows, int $user_id, array $privacy` |
 
 ### Member visibility: one read rule (1.3.1)
 

@@ -39,6 +39,11 @@ class TrendingHashtagsWidget extends \WP_Widget {
 		$title = apply_filters( 'widget_title', $instance['title'] ?? __( 'Trending Hashtags', 'buddynext' ) );
 		$limit = absint( $instance['limit'] ?? 10 );
 
+		// No heading and no "No trending hashtags yet" while the owner has Hashtags off.
+		if ( ! buddynext_feature_enabled( 'hashtags' ) ) {
+			return;
+		}
+
 		echo $args['before_widget']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 
 		if ( $title ) {

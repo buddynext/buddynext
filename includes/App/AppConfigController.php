@@ -371,6 +371,7 @@ class AppConfigController {
 			'types'            => $types,
 			'default_type'     => \BuddyNext\Spaces\SpaceTypeRegistry::instance()->default_type(),
 			'default_category' => (int) get_option( 'buddynext_space_default_category', 0 ),
+			'sub_spaces'       => \BuddyNext\Spaces\SpaceService::sub_spaces_enabled(),
 		);
 	}
 

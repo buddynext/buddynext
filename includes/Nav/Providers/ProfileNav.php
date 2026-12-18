@@ -145,7 +145,7 @@ final class ProfileNav {
 				'label'     => __( 'Scheduled', 'buddynext' ),
 				'priority'  => 15,
 				'after'     => 'posts',
-				'condition' => static fn( NavContext $c ): bool => $c->is_self(),
+				'condition' => static fn( NavContext $c ): bool => self::scheduled_tab_shown( $c ),
 				'url'       => fn( NavContext $c ): string => $this->tab_url( $c->subject_id, 'scheduled' ),
 				'count'     => static fn( NavContext $c ): int => (int) buddynext_service( 'post_service' )->user_scheduled_count( $c->subject_id ),
 				'render'    => fn( NavContext $c ) => $this->render_scheduled( $c ),
@@ -400,13 +400,26 @@ final class ProfileNav {
 	}
 
 	/**
+	 * Own profile only, and only while Scheduled posts is on or the member still
+	 * has a queued post to manage (the publisher keeps publishing when it is off).
+	 *
+	 * @param NavContext $c Nav context.
+	 * @return bool
+	 */
+	private static function scheduled_tab_shown( NavContext $c ): bool {
+		return $c->is_self()
+			&& ( buddynext_feature_enabled( 'scheduled-posts' )
+				|| (int) buddynext_service( 'post_service' )->user_scheduled_count( $c->subject_id ) > 0 );
+	}
+
+	/**
 	 * Scheduled panel — owner-only queued future posts.
 	 *
 	 * @param NavContext $c Context.
 	 * @return void
 	 */
 	private function render_scheduled( NavContext $c ): void {
-		if ( ! $c->is_self() ) {
+		if ( ! self::scheduled_tab_shown( $c ) ) {
 			return;
 		}
 		$window = FeedWindow::read( self::POSTS_PAGE );

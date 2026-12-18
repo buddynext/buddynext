@@ -1152,7 +1152,7 @@ class SpaceController extends BaseRestController {
 		// is sent, as the directory does); the include_subspaces opt-in flattens the
 		// All view to the full list.
 		$bn_include_subspaces = in_array( (string) $request->get_param( 'include_subspaces' ), array( '1', 'true', 'yes' ), true );
-		if ( ! isset( $args['member'] ) && ! $bn_include_subspaces ) {
+		if ( ! isset( $args['member'] ) && ! $bn_include_subspaces && SpaceService::sub_spaces_enabled() ) {
 			$args['roots_only'] = true;
 		}
 

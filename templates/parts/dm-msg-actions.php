@@ -24,6 +24,7 @@ $bn_react_types = class_exists( '\BuddyNext\Reactions\ReactionService' )
 	: array( 'like', 'love', 'haha', 'wow', 'sad', 'angry' );
 ?>
 <div class="bn-dm-msg__actions" role="group" aria-label="<?php esc_attr_e( 'Message actions', 'buddynext' ); ?>">
+	<?php if ( buddynext_feature_enabled( 'reactions' ) ) : ?>
 	<div class="bn-dm-msg__react-wrap">
 		<button type="button" class="bn-dm-msg__action" data-bn-action="react" aria-label="<?php esc_attr_e( 'React', 'buddynext' ); ?>" aria-haspopup="true">
 			<?php buddynext_icon( 'smile' ); ?>
@@ -44,6 +45,7 @@ $bn_react_types = class_exists( '\BuddyNext\Reactions\ReactionService' )
 			<?php endforeach; ?>
 		</div>
 	</div>
+	<?php endif; ?>
 	<button type="button" class="bn-dm-msg__action" data-bn-action="reply" aria-label="<?php esc_attr_e( 'Reply', 'buddynext' ); ?>">
 		<?php buddynext_icon( 'reply' ); ?>
 	</button>

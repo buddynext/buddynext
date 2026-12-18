@@ -437,7 +437,7 @@ $bn_subtitle = sprintf(
 		</div>
 
 		<?php // Opt-in toggle: include sub-spaces in the flat list and in a search (All view only — My Spaces already shows them). SSR link so it works without JS. ?>
-		<?php if ( ! $bn_is_mine ) : ?>
+		<?php if ( ! $bn_is_mine && \BuddyNext\Spaces\SpaceService::sub_spaces_enabled() && buddynext_service( 'spaces' )->has_subspaces() ) : ?>
 			<a
 				class="bn-btn bn-sd-subspaces-toggle"
 				data-variant="<?php echo $bn_include_subspaces ? 'primary' : 'secondary'; ?>"

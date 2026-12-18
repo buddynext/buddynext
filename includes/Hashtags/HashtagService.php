@@ -817,6 +817,10 @@ class HashtagService {
 	 * @return array[]
 	 */
 	public function get_trending( int $limit = 10, int $hours = 24 ): array {
+		// The data source answers for the switch, so no caller (block, widget, sidebar, REST) can show hashtags the owner turned off.
+		if ( ! buddynext_feature_enabled( 'hashtags' ) ) {
+			return array();
+		}
 		$limit = max( 1, min( 50, $limit ) );
 		$hours = max( 1, min( 720, $hours ) );
 

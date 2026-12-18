@@ -92,7 +92,9 @@ Direct messaging and media are powered by the MediaVerse companion plugin. Buddy
 * Fix      - Error toasts from partner plugins in wp-admin show as errors and are announced to screen readers; window.bnToast takes the same options in wp-admin as on the front end.
 * Fix      - With registration closed or invite-only, guests are no longer offered Sign up, Register or Create an account anywhere (header, guest cards, hashtag pages, Listora's log-in dialog); they get Log in, and the app is told the real sign-up mode.
 * Fix      - Social sign-up, the app's legal links and the cookie banner name only Terms and Privacy pages a visitor can open, matching the email sign-up form, which now shares one consent line with social sign-up.
-* Dev      - New filters buddynext_space_delete_note (word the delete-space note for an integration), buddynext_onboarding_show_prompt (keep the profile prompt off a page) and buddynext_public_signup_open (whether guests are offered sign-up). The app config gains auth.register_mode.
+* Fix      - A feature switched off leaves nothing behind: no trending hashtags block, widget or hashtag search wording with Hashtags off, no Scheduled tab with Scheduled posts off (unless a post is still queued), no Include sub-spaces with sub-spaces off (sub-spaces then list in the directory), no React button in messages with Reactions off, and This week counts only what is on.
+* Fix      - Space settings show only integrations that are installed and on, child rows like Only organisers can add events follow their tab switch, and saving no longer turns off a space's Discussions while Discussions is off for the site.
+* Dev      - New filters buddynext_space_delete_note (word the delete-space note for an integration), buddynext_onboarding_show_prompt (keep the profile prompt off a page) buddynext_public_signup_open (whether guests are offered sign-up), buddynext_sub_spaces_enabled and buddynext_privacy_rows (add a privacy row only while its feature runs). The app config gains auth.register_mode.
 * Compat   - Aligned with BuddyNext Pro 1.3.4. Install both updates together.
 
 = 1.3.3 - December 2026 =

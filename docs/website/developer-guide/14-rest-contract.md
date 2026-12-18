@@ -251,7 +251,7 @@ Top-level response keys:
 | `locale` | object | `default`, `languages`, and `strings_version` (cache-bust integer for the translated-strings fetch; filter `buddynext_app_strings_version`). |
 | `auth` | object | How the app signs a member in here: `social_providers`, `twofactor`, `register` (any sign-up accepted, invite links included), `register_mode` (open, approval, invite or closed; show Sign up only for open and approval), `app_passwords_available`, `connect_url`, `connect_schemes`. An absent key means "use the legacy authorize flow". |
 | `posting` | object | What the web composer reads: `default_privacy`, `edit_window_minutes`, `link_preview`, `emoji_picker`, `media_max_mb`, `report_reasons`. |
-| `spaces` | object | What the create-space form needs: `can_create`, `types` (each `key`, `label`, `join`), `default_type`, `default_category`. |
+| `spaces` | object | What the create-space form needs: `can_create`, `types` (each `key`, `label`, `join`), `default_type`, `default_category`, `sub_spaces`. |
 | `settings_tabs` | array | The Settings hub sections as `{ slug, label, url }`, add-on sections included. |
 
 ```bash

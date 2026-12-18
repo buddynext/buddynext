@@ -3101,7 +3101,10 @@ final class ResponseSchema {
 				'notifications'   => array( 'type' => 'integer' ),
 				'read'            => array( 'type' => 'integer' ),
 				'new_followers'   => array( 'type' => 'integer' ),
-				'engagement'      => array( 'type' => 'integer' ),
+				'engagement'      => array(
+					'type'        => array( 'integer', 'null' ),
+					'description' => 'Reactions and comments received; counts only the enabled ones. null when both are off.',
+				),
 				'wow_delta_label' => array( 'type' => 'string' ),
 				'wow_trend'       => array( 'type' => 'string' ),
 				'read_rate_label' => array( 'type' => 'string' ),

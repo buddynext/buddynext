@@ -407,7 +407,7 @@ class SpaceService {
 		if ( null !== $parent_id && $parent_id > 0 ) {
 			// Sub-spaces can be switched off entirely (Settings → Spaces). Stored
 			// as the string flag '1'/'0' so the off-state persists reliably.
-			if ( '0' === (string) get_option( 'buddynext_space_allow_sub', '1' ) ) {
+			if ( ! self::sub_spaces_enabled() ) {
 				return new WP_Error(
 					'sub_spaces_disabled',
 					__( 'Sub-spaces are disabled on this community.', 'buddynext' ),
@@ -2041,7 +2041,8 @@ class SpaceService {
 
 		// The public grid lists top-level spaces unless sub-spaces were asked for;
 		// My spaces lists every membership, sub-spaces included.
-		if ( ! isset( $args['member'] ) && ! $subspaces ) {
+		// With sub-spaces off there is no parent page to reach a child from, so the list is flat.
+		if ( ! isset( $args['member'] ) && ! $subspaces && self::sub_spaces_enabled() ) {
 			$args['roots_only']        = true;
 			$args['search_roots_only'] = true;
 		}
@@ -3329,6 +3330,76 @@ class SpaceService {
 	}
 
 	/**
+	 * Whether sub-spaces are on (Settings > Spaces). The one reader of the switch.
+	 *
+	 * @since 1.3.4
+	 *
+	 * @return bool
+	 */
+	public static function sub_spaces_enabled(): bool {
+		/**
+		 * Filters whether sub-spaces are on.
+		 *
+		 * @since 1.3.4
+		 *
+		 * @param bool $enabled The owner's Allow sub-spaces setting.
+		 */
+		return (bool) apply_filters( 'buddynext_sub_spaces_enabled', '0' !== (string) get_option( 'buddynext_space_allow_sub', '1' ) );
+	}
+
+	/**
+	 * Whether a row of the space Integrations settings is live: its partner plugin
+	 * is there, the site admin has it on, and (Articles) the space can have it.
+	 *
+	 * The panel renders a row only when it is live and the save writes a row only
+	 * when it is live, so a row that is off never shows and never zeroes the
+	 * space's stored choice.
+	 *
+	 * @since 1.3.4
+	 *
+	 * @param string $row      discussion, media, documents, leaderboard, articles, events, listora or meetings.
+	 * @param int    $space_id Space ID.
+	 * @return bool
+	 */
+	public static function integration_row_live( string $row, int $space_id ): bool {
+		$fields = SpaceFieldRegistry::instance();
+		switch ( $row ) {
+			case 'discussion':
+				return \BuddyNext\Bridges\JetonomyBridge::usable() && buddynext_integration_enabled( 'jetonomy', 'nav' );
+			case 'media':
+				return \BuddyNext\Media\MediaClient::available() && buddynext_integration_enabled( 'media', 'nav' );
+			case 'documents':
+				return \BuddyNext\Bridges\WPMediaVerseBridge::documents_available() && buddynext_integration_enabled( 'media', 'nav' );
+			case 'leaderboard':
+				return \BuddyNext\Bridges\GamificationBridge::space_leaderboards_available();
+			case 'articles':
+				return null !== $fields->get_field( \BuddyNext\Bridges\MemberBlogBridge::SPACE_FIELD )
+					&& buddynext_integration_enabled( \BuddyNext\Bridges\MemberBlogBridge::INTEGRATION, 'nav', 'spaces' )
+					&& \BuddyNext\Bridges\MemberBlogBridge::space_is_open( $space_id );
+			case 'events':
+				return null !== $fields->get_field( 'events_tab' ) && buddynext_integration_enabled( 'eventonomy', 'nav' );
+			case 'listora':
+				return null !== $fields->get_field( 'listora_listings_tab' ) && buddynext_integration_enabled( 'listora', 'nav' );
+			case 'meetings':
+				return null !== $fields->get_field( 'meetings_tab' ) && buddynext_integration_enabled( 'wpconnectpress', 'nav' );
+		}
+		return false;
+	}
+
+	/**
+	 * Whether any active space has a parent. One indexed lookup (KEY parent).
+	 *
+	 * @since 1.3.4
+	 *
+	 * @return bool
+	 */
+	public function has_subspaces(): bool {
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		return null !== $wpdb->get_var( "SELECT 1 FROM {$wpdb->prefix}bn_spaces WHERE parent_id > 0 AND is_archived = 0 LIMIT 1" );
+	}
+
+	/**
 	 * Count a parent's active (non-archived) sub-spaces. Index-backed by parent.
 	 *
 	 * @param int $parent_id Parent space ID.
@@ -3460,7 +3531,7 @@ class SpaceService {
 			return array();
 		}
 
-		if ( '0' === (string) get_option( 'buddynext_space_allow_sub', '1' ) ) {
+		if ( ! self::sub_spaces_enabled() ) {
 			return array();
 		}
 
@@ -3659,7 +3730,7 @@ class SpaceService {
 		}
 		unset( $space );
 
-		if ( '0' === (string) get_option( 'buddynext_space_allow_sub', '1' ) ) {
+		if ( ! self::sub_spaces_enabled() ) {
 			return new WP_Error( 'sub_spaces_disabled', __( 'Sub-spaces are disabled on this community.', 'buddynext' ), array( 'status' => 403 ) );
 		}
 
