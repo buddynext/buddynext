@@ -458,4 +458,65 @@ class SetupWizardTest extends \WP_UnitTestCase {
 		update_option( 'buddynext_brand_color', '#ff6b6b' );
 		$this->assertSame( '#ff6b6b', \BuddyNext\Theme\Appearance::picked_brand() );
 	}
+
+	/**
+	 * A finished site opens on Setup complete, whatever step marker it was left with.
+	 */
+	public function test_a_finished_site_opens_on_setup_complete(): void {
+		update_option( 'buddynext_setup_step', 'registration' );
+		update_option( 'buddynext_setup_complete', '1' );
+
+		$this->assertSame( 'done', $this->wizard->current_step_key() );
+		$this->assertSame( $this->wizard->step_count(), $this->wizard->get_current_step() );
+
+		$_GET['step'] = 'registration';
+		$this->assertSame( 'registration', $this->wizard->current_step_key(), 'A finished step can still be re-opened for review.' );
+		unset( $_GET['step'] );
+	}
+
+	/**
+	 * Finishing stores the last step, and Back on a finished site names the step it goes to.
+	 */
+	public function test_finish_and_back_keep_the_marker_in_step(): void {
+		update_option( 'buddynext_setup_step', 'registration' );
+		$this->wizard->finish();
+		$this->assertSame( 'done', get_option( 'buddynext_setup_step' ) );
+
+		$location = $this->submit_step(
+			array(
+				'wizard_action' => 'back',
+				'step'          => 'done',
+			)
+		);
+		$this->assertStringContainsString( 'step=', $location, 'Back on a finished site opens the previous step, not Setup complete again.' );
+	}
+
+	/**
+	 * The verification row follows the Verification feature, and the stored choice survives it being off.
+	 */
+	public function test_email_verification_row_follows_the_feature(): void {
+		update_option( 'buddynext_email_verify', true );
+		add_filter( 'buddynext_feature_verification', '__return_false' );
+
+		$this->submit_step(
+			array(
+				'wizard_action' => 'continue',
+				'step'          => 'registration',
+				'reg_mode'      => 'open',
+			)
+		);
+		$this->assertTrue( (bool) get_option( 'buddynext_email_verify' ), 'A hidden row does not switch the setting off.' );
+
+		update_option( 'buddynext_setup_step', 'registration' );
+		$render = new \ReflectionMethod( SetupWizard::class, 'render_step_registration' );
+		ob_start();
+		$render->invoke( $this->wizard );
+		$html = (string) ob_get_clean();
+		$this->assertStringNotContainsString( 'name="email_verify"', $html );
+
+		remove_filter( 'buddynext_feature_verification', '__return_false' );
+		ob_start();
+		$render->invoke( $this->wizard );
+		$this->assertStringContainsString( 'name="email_verify"', (string) ob_get_clean() );
+	}
 }
