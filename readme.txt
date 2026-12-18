@@ -79,6 +79,10 @@ Direct messaging and media are powered by the MediaVerse companion plugin. Buddy
 
 == Changelog ==
 
+= 1.3.4 - December 2026 =
+
+* Fix      - Error toasts from partner plugins in wp-admin show as errors and are announced to screen readers; window.bnToast takes the same options in wp-admin as on the front end.
+
 = 1.3.3 - December 2026 =
 
 Meeting settings for each space, each page's own values for every major SEO plugin, clearer blocking and muting, and untouched emails that follow the site language.

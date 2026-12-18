@@ -24,6 +24,7 @@
  *        .then(ok => ok && doThing());
  *      The front-end shell's keys work too: body, confirmLabel, tone 'default'.
  *      bnToast('Saved', 'success' | 'error' | 'info');
+ *      bnToast('Saved', { tone: 'success', timeout: 3000, persist: false }); // the front-end shape
  *
  * Loaded by AssetService on every BuddyNext admin page so handlers fire
  * regardless of which tab is rendering.
@@ -253,9 +254,19 @@
 
 	// ── Toast ─────────────────────────────────────────────────────────────
 
+	/*
+	 * One signature on both surfaces: the front-end shell's bnToast( message, opts ), where
+	 * opts is a tone string or { tone|type, timeout, persist }, and the older positional
+	 * bnToast( message, tone, timeoutMs ) that admin screens still use.
+	 */
 	function bnToast( message, tone, timeoutMs ) {
+		var cfg = ( tone && 'object' === typeof tone ) ? tone : { tone: tone, timeout: timeoutMs };
+		var name = cfg.tone || cfg.type || 'info';
+		var kind = ( 'error' === name || 'danger' === name ) ? 'error'
+			: ( 'warn' === name || 'warning' === name ) ? 'warning'
+			: ( 'success' === name ? 'success' : 'info' );
 		var root = ensureRoot( 'bn-admin-toast-root', 'bn-toast-root' );
-		var toast = el( 'div', { 'class': 'bn-toast bn-toast--' + ( tone || 'info' ), role: tone === 'error' ? 'alert' : 'status' }, message );
+		var toast = el( 'div', { 'class': 'bn-toast bn-toast--' + kind, role: 'error' === kind ? 'alert' : 'status' }, message );
 		root.appendChild( toast );
 
 		// Force reflow so the transition fires.
@@ -263,13 +274,17 @@
 		toast.offsetWidth;
 		toast.classList.add( 'is-visible' );
 
-		var ms = typeof timeoutMs === 'number' ? timeoutMs : ( tone === 'error' ? 6000 : 4000 );
-		setTimeout( function () {
+		var close = function () {
 			toast.classList.remove( 'is-visible' );
 			setTimeout( function () {
 				if ( toast.parentNode ) { toast.parentNode.removeChild( toast ); }
 			}, 250 );
-		}, ms );
+		};
+		if ( true === cfg.persist ) {
+			toast.addEventListener( 'click', close );
+			return;
+		}
+		setTimeout( close, typeof cfg.timeout === 'number' ? cfg.timeout : ( 'error' === kind ? 6000 : 4000 ) );
 	}
 
 	// ── Declarative click interception ────────────────────────────────────
