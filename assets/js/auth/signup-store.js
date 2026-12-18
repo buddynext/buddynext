@@ -410,7 +410,7 @@ const signupStore = store( 'buddynext/auth-signup', {
 			// Only when the form asked: with no readable terms page there is no
 			// checkbox, and the server does not require consent either.
 			if ( c.termsRequired && ! c.termsAgreed ) {
-				errors.terms_agreed = t( 'agreeTerms', 'Please agree to the Terms of Service and Privacy Policy to continue.' );
+				errors.terms_agreed = t( 'agreeTerms', 'You must accept the Terms of Service to continue.' );
 			}
 			if ( c.challengeEnabled && ! ( c.challengeAnswer || '' ).trim() ) {
 				errors.challenge = t( 'answerChallenge', 'Please answer the verification question.' );

@@ -586,12 +586,10 @@ class AppConfigController {
 	 * @return array<string,string>
 	 */
 	private function legal(): array {
-		$terms_id  = (int) get_option( 'buddynext_terms_page_id', 0 );
-		$terms_url = $terms_id > 0 ? (string) get_permalink( $terms_id ) : '';
-
+		// Only pages a logged-out visitor can open; a draft would 404 in the app.
 		return array(
-			'privacy_url'    => (string) get_privacy_policy_url(),
-			'terms_url'      => $terms_url,
+			'privacy_url'    => \BuddyNext\Auth\RegistrationPolicy::legal_page_url( (int) get_option( 'wp_page_for_privacy_policy', 0 ) ),
+			'terms_url'      => \BuddyNext\Auth\RegistrationPolicy::legal_page_url( (int) get_option( 'buddynext_terms_page_id', 0 ) ),
 			'eula_url'       => '',
 			'guidelines_url' => '',
 			'abuse_contact'  => '',
