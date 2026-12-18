@@ -114,7 +114,8 @@ Details:
 | Hook | Type | Fired when | Parameters |
 |---|---|---|---|
 | `buddynext_notification_prefs` | filter | Resolving a user's full preference map | `array[] $prefs, int $user_id` |
-| `buddynext_notification_prefs_catalogue` | filter | Building the list of notification types shown on the preferences screen | `array $catalogue` |
+| `buddynext_notification_prefs_catalogue` | filter | Building the list of notification types shown on the preferences screen. An entry may carry `feature` (a community feature slug) or `available` (a callable); while the feature is off or the callable returns false the row is not offered, and delivery still knows the type | `array $catalogue` |
+| `buddynext_notification_pref_visible` | filter | Deciding whether one preference row is offered on the settings screen and in `GET /me/notification-prefs`. Hiding a row keeps the member's stored choice. Since 1.3.4. | `bool $shown, string $slug, array $entry, int $viewer_id` |
 | `buddynext_notification_prefs_before` | action | Rendering the top of the notification preferences template | `int $user_id` |
 | `buddynext_notification_prefs_after` | action | Rendering the bottom of the notification preferences template | `int $user_id` |
 

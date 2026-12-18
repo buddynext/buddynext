@@ -41,11 +41,9 @@ function fmt( tpl, ...vals ) { let i = 0; return String( null == tpl ? '' : tpl 
 
 const VALID_FREQ = [ 'immediate', 'daily', 'weekly', 'off' ];
 
-/* Frequencies that only deliver when the daily/weekly digest crons run. When the
- * owner sets Settings -> Notifications -> Digest frequency to "Disabled" these
- * send nothing at all, so the template disables the chips and the store refuses
- * them too (belt + braces, and it stops "Reset to defaults" from re-seeding a
- * catalogue default of daily/weekly into a dead state). */
+/* Frequencies that only deliver when the daily/weekly digest crons run. With
+ * digests disabled they are not offered, and Reset to defaults lands a daily or
+ * weekly default on Off instead. */
 const DIGEST_FREQ = [ 'daily', 'weekly' ];
 
 /**
@@ -203,16 +201,10 @@ const prefsStore = store( 'buddynext/notification-prefs', {
 			var ctx = getContext();
 			return !! ( ctx && ctx.channels && ctx.channels.in_app === false );
 		},
-		// Email-frequency chip: disabled when the Email master channel is off OR
-		// (the existing gate) when this chip is a digest frequency and digests are
-		// off site-wide. Combined here so binding disabled does not clobber the
-		// server-rendered digest-dead state.
+		// Email-frequency chip: disabled while the Email master channel is off.
 		get emailFreqDisabled() {
 			var ctx = getContext();
-			if ( ctx && ctx.channels && ctx.channels.email === false ) {
-				return true;
-			}
-			return !! ( ctx && ctx.digestsEnabled === false && DIGEST_FREQ.indexOf( ctx.chipFreq ) !== -1 );
+			return !! ( ctx && ctx.channels && ctx.channels.email === false );
 		},
 	},
 	callbacks: {
@@ -265,8 +257,6 @@ const prefsStore = store( 'buddynext/notification-prefs', {
 			var type = btn.dataset.type;
 			var freq = btn.dataset.freq;
 			if ( VALID_FREQ.indexOf( freq ) === -1 ) { return; }
-			// Digests off site-wide: never stage a choice that delivers nothing.
-			if ( ctx.digestsEnabled === false && DIGEST_FREQ.indexOf( freq ) !== -1 ) { return; }
 			var prefs = Object.assign( {}, ctx.prefs || {} );
 			var entry = Object.assign( {}, prefs[ type ] || {} );
 			entry.email_freq = freq;

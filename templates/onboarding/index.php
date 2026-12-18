@@ -741,7 +741,7 @@ $activity_url = \BuddyNext\Core\PageRouter::activity_url();
 					<span class="bn-ob-channel__icon" aria-hidden="true"><?php buddynext_icon( 'mail' ); ?></span>
 					<span class="bn-ob-channel__body">
 						<span class="bn-ob-channel__name"><?php esc_html_e( 'Email', 'buddynext' ); ?></span>
-						<span class="bn-ob-channel__hint"><?php esc_html_e( 'Daily summary of mentions, comments, and important activity.', 'buddynext' ); ?></span>
+						<span class="bn-ob-channel__hint"><?php \BuddyNext\Notifications\EmailSender::digests_enabled() ? esc_html_e( 'Emails when someone mentions you, comments or replies, plus a digest of what you missed.', 'buddynext' ) : esc_html_e( 'Emails when someone mentions you, comments or replies.', 'buddynext' ); ?></span>
 					</span>
 					<input type="checkbox"
 						class="bn-ob-channel__toggle"
