@@ -1464,6 +1464,9 @@ a.bn-post-card__bridge-title:hover { color: var(--bn-accent-text); }
 	flex-wrap: wrap;
 }
 
+/* Hidden until the first reaction; the display above must not win over a theme's [hidden] reset. */
+.bn-post-card__reaction-summary[hidden] { display: none; }
+
 .bn-post-card__summary-chip {
 	display: inline-flex;
 	align-items: center;

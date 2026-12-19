@@ -34,7 +34,7 @@ To take your reaction back, choose the same emoji you picked before. That remove
 
 ### See who reacted
 
-Each post and comment shows a running count of reactions. Open the "who reacted" list to see the members who reacted and which emoji each of them chose, newest first.
+Once a post or comment has a reaction, it shows a running count of reactions; with none, there is no count and no list to open. Open the "who reacted" list to see the members who reacted and which emoji each of them chose, newest first.
 
 
 ## Setting it up (for owners)

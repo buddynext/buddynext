@@ -104,4 +104,11 @@ class ReactionButtonLabelTest extends \WP_UnitTestCase {
 		$this->assertStringNotContainsString( "reactDefaultLabel || 'React'", $js );
 		$this->assertStringNotContainsString( "t( 'react', 'Like' )", $js, "The 'react' string is \"React\", so it is the wrong fallback for this button." );
 	}
+
+	public function test_a_card_with_no_reactions_offers_no_reactions_link(): void {
+		$this->assertStringNotContainsString( 'See all 0 reactions', $this->card_html(), 'A post nobody reacted to must not offer a link to its 0 reactions.' );
+
+		( new ReactionService() )->toggle( $this->viewer, 'post', $this->post_id, 'love' );
+		$this->assertStringContainsString( 'aria-label="See 1 reaction"', $this->card_html() );
+	}
 }
