@@ -83,6 +83,8 @@ Direct messaging and media are powered by the MediaVerse companion plugin. Buddy
 
 * New      - Pin a conversation to keep it at the top of your messages; each member's pins are their own.
 * New      - Abilities for search, hashtags, Space invites, scheduled posts and drafts, announcements and onboarding status, so AI agents and automations can use them.
+* Fix      - Notification settings no longer show Unsaved changes after you undo a change; every control compares against what is saved.
+* Fix      - Reset to defaults on notification settings now also saves each space back to All activity.
 * Fix      - Route isolation no longer leaves its drop-in file in mu-plugins while it is switched off; switching it on or off adds or removes the file on save.
 * Fix      - The invite-only sign-up screen now matches the sign-in card: a one-line title, one full-width Request an invitation button, and the admin email and Back to sign in as aligned links.
 * Fix      - On the sign-up form a profile field group's help text now sits under the group's title instead of reading as help for the password, and the strength meter is announced as Password strength.

@@ -127,6 +127,49 @@ test.describe('notifications / preferences', () => {
         }
     });
 
+    test('undoing every change leaves nothing unsaved, on every control', async ({ authenticatedPage: page }) => {
+        const SAVE = 'button[data-wp-on--click="actions.saveAll"]';
+        const dirty = () => page.locator('[data-wp-interactive="buddynext/notification-prefs"]').first().getAttribute('data-bn-dirty');
+
+        await page.goto('/settings/notifications/');
+        const toggle = page.locator('.bn-prefs-row input[type="checkbox"][data-type]').first();
+        await expect(toggle, 'no per-type In-app toggle rendered').toBeEnabled({ timeout: 10_000 });
+        const save = page.locator(SAVE);
+        await expect(save).toBeDisabled();
+
+        // A per-type toggle, flipped and flipped back.
+        const was = await toggle.isChecked();
+        await toggle.setChecked(!was);
+        await expect(save, 'a real change enables Save').toBeEnabled();
+        await toggle.setChecked(was);
+        await expect(save, 'back to the saved value: nothing to save').toBeDisabled();
+        expect(await dirty()).toBe('0');
+
+        // An email frequency chip, changed and changed back.
+        const row = page.locator('.bn-prefs-row').filter({ has: page.locator('[data-freq][aria-pressed="true"]') }).first();
+        if (await row.count()) {
+            // Locators re-resolve on use, so pin the saved chip by its frequency first.
+            const freq = await row.locator('[data-freq][aria-pressed="true"]').first().getAttribute('data-freq');
+            const other = row.locator('[data-freq][aria-pressed="false"]').first();
+            if (freq && await other.count()) {
+                await other.click();
+                await expect(save).toBeEnabled();
+                await row.locator(`[data-freq="${freq}"]`).click();
+                await expect(save, 'chip back to the saved frequency: nothing to save').toBeDisabled();
+            }
+        }
+
+        // A channel switch, flipped and flipped back.
+        const channel = page.locator('input[type="checkbox"][data-channel]').first();
+        if (await channel.count()) {
+            const on = await channel.isChecked();
+            await channel.setChecked(!on);
+            await expect(save).toBeEnabled();
+            await channel.setChecked(on);
+            await expect(save, 'channel back to the saved value: nothing to save').toBeDisabled();
+        }
+    });
+
     test('settings link from /notifications/ navigates to prefs', async ({ authenticatedPage: page }, testInfo) => {
         await page.goto(urls.notifications);
         const settingsLink = page.locator('.bn-section-head__actions a.bn-btn--prefs-link');

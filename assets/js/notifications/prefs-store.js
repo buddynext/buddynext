@@ -10,6 +10,7 @@
  *   nonce           string  wp_rest nonce
  *   prefs           map     { [type]: { on_site, email_freq } }
  *   spacePrefs      map     { [space_id]: 'all'|'mentions_only'|'none' }
+ *   initialSpacePrefs map   spacePrefs as last saved (unsaved-state baseline)
  *   channels        map     { in_app, email, push }
  *   pushAvailable   bool
  *   catalogue       array   per-type defaults for resetToDefaults
@@ -119,6 +120,46 @@ function buildPrefsDiff( current, initial ) {
 		}
 	} );
 	return diff;
+}
+
+/**
+ * Whether any notification channel differs from the snapshot at last save.
+ *
+ * @param {Object} ctx
+ * @return {boolean}
+ */
+function channelsChanged( ctx ) {
+	var c = ctx.channels || {};
+	var i = ctx.initialChannels;
+	return ! i || c.in_app !== i.in_app || c.email !== i.email || c.push !== i.push || c.sound !== i.sound;
+}
+
+/**
+ * Space ids whose choice differs from the last saved one (Reset to defaults
+ * changes them here; a chip click saves its own space at once).
+ *
+ * @param {Object} ctx
+ * @return {string[]}
+ */
+function changedSpaceIds( ctx ) {
+	var current = ctx.spacePrefs || {};
+	var saved   = ctx.initialSpacePrefs || {};
+	return Object.keys( current ).filter( function ( id ) {
+		return current[ id ] !== saved[ id ];
+	} );
+}
+
+/**
+ * Unsaved means the page differs from what was saved, so undoing a change
+ * clears it. One rule for every control, the same comparison saveAll() sends.
+ *
+ * @param {Object} ctx
+ */
+function refreshDirty( ctx ) {
+	ctx.isDirty = Object.keys( buildPrefsDiff( ctx.prefs, ctx.initialPrefs ) ).length > 0 ||
+		channelsChanged( ctx ) ||
+		changedSpaceIds( ctx ).length > 0;
+	syncDirtyAttr( ctx.isDirty );
 }
 
 const prefsStore = store( 'buddynext/notification-prefs', {
@@ -232,8 +273,7 @@ const prefsStore = store( 'buddynext/notification-prefs', {
 			var channels = Object.assign( {}, ctx.channels || {} );
 			channels[ key ] = !! el.checked;
 			ctx.channels = channels;
-			ctx.isDirty  = true;
-			syncDirtyAttr( true );
+			refreshDirty( ctx );
 		},
 
 		setOnSite( event ) {
@@ -246,8 +286,7 @@ const prefsStore = store( 'buddynext/notification-prefs', {
 			entry.on_site = !! el.checked;
 			prefs[ type ] = entry;
 			ctx.prefs = prefs;
-			ctx.isDirty = true;
-			syncDirtyAttr( true );
+			refreshDirty( ctx );
 		},
 
 		setEmailFreq( event ) {
@@ -262,8 +301,7 @@ const prefsStore = store( 'buddynext/notification-prefs', {
 			entry.email_freq = freq;
 			prefs[ type ] = entry;
 			ctx.prefs = prefs;
-			ctx.isDirty = true;
-			syncDirtyAttr( true );
+			refreshDirty( ctx );
 
 			// Visual chip swap - update aria-pressed siblings without waiting
 			// for save. Interactivity bindings re-evaluate on context change
@@ -404,6 +442,8 @@ const prefsStore = store( 'buddynext/notification-prefs', {
 				if ( ! res.ok ) {
 					throw res;
 				}
+				ctx.initialSpacePrefs = Object.assign( {}, ctx.initialSpacePrefs || {} );
+				ctx.initialSpacePrefs[ spaceId ] = pref;
 				toast( t( 'spacePrefSaved', 'Space preference saved.' ), 'success' );
 			} catch ( e ) {
 				ctx.spacePrefs = previous;
@@ -419,13 +459,6 @@ const prefsStore = store( 'buddynext/notification-prefs', {
 			ctx.errors   = {};
 
 			var prefsDiff = buildPrefsDiff( ctx.prefs, ctx.initialPrefs );
-			var channelsChanged = (
-				! ctx.initialChannels ||
-				ctx.channels.in_app !== ctx.initialChannels.in_app ||
-				ctx.channels.email  !== ctx.initialChannels.email ||
-				ctx.channels.push   !== ctx.initialChannels.push   ||
-				ctx.channels.sound  !== ctx.initialChannels.sound
-			);
 
 			var ok = true;
 
@@ -450,7 +483,7 @@ const prefsStore = store( 'buddynext/notification-prefs', {
 				}
 			}
 
-			if ( ok && channelsChanged ) {
+			if ( ok && channelsChanged( ctx ) ) {
 				try {
 					var resCh = await restFetch( '', {
 						base: ctx.restChannelsUrl,
@@ -467,12 +500,36 @@ const prefsStore = store( 'buddynext/notification-prefs', {
 				}
 			}
 
+			if ( ok ) {
+				var spaceIds = changedSpaceIds( ctx );
+				for ( var k = 0; k < spaceIds.length && ok; k++ ) {
+					try {
+						var resSp = await restFetch( '', {
+							base: ctx.restSpacesUrl,
+							nonce: ctx.nonce,
+							method: 'POST',
+							body: { space_id: parseInt( spaceIds[ k ], 10 ), pref: ctx.spacePrefs[ spaceIds[ k ] ] },
+							toastOnError: false,
+						} );
+						if ( ! resSp.ok ) {
+							throw new Error( 'http_' + resSp.status );
+						}
+						ctx.initialSpacePrefs = Object.assign( {}, ctx.initialSpacePrefs || {} );
+						ctx.initialSpacePrefs[ spaceIds[ k ] ] = ctx.spacePrefs[ spaceIds[ k ] ];
+					} catch ( _e ) {
+						ok = false;
+					}
+				}
+			}
+
 			ctx.isSaving = false;
 
 			if ( ! ok ) {
 				// Rollback to the last known good snapshot.
-				ctx.prefs    = Object.assign( {}, ctx.initialPrefs || {} );
-				ctx.channels = Object.assign( {}, ctx.initialChannels || {} );
+				ctx.prefs      = Object.assign( {}, ctx.initialPrefs || {} );
+				ctx.channels   = Object.assign( {}, ctx.initialChannels || {} );
+				ctx.spacePrefs = Object.assign( {}, ctx.initialSpacePrefs || {} );
+				refreshDirty( ctx );
 				toastRestError( resCh, t( 'prefsSaveFailed', 'Could not save preferences.' ) );
 				return;
 			}
@@ -521,9 +578,8 @@ const prefsStore = store( 'buddynext/notification-prefs', {
 			} );
 			ctx.spacePrefs = spaces;
 
-			ctx.isDirty = true;
 			ctx.resetConfirmOpen = false;
-			syncDirtyAttr( true );
+			refreshDirty( ctx );
 		},
 	},
 } );
