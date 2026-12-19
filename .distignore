@@ -4,6 +4,8 @@
 .git
 .github
 .githooks
+SECURITY.md
+CONTRIBUTING.md
 .gitignore
 .a2-emitted-class-baseline.json
 .contract-audit-baseline.json

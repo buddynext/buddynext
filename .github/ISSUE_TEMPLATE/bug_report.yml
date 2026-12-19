@@ -1,0 +1,39 @@
+name: Bug report
+description: Something in BuddyNext does not work as documented.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected and what you saw instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Go to ...
+        2. Click ...
+    validations:
+      required: true
+  - type: input
+    id: bn
+    attributes:
+      label: BuddyNext version
+      description: Add the BuddyNext Pro version too, if installed.
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: WordPress, PHP and theme
+      placeholder: WordPress 6.9, PHP 8.3, Reign
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Other plugins, errors and screenshots
+      description: Companion plugins active, PHP or browser console errors, screenshots.
