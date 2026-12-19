@@ -99,6 +99,10 @@ class EventonomyTeaser {
 		);
 
 		if ( $user_id <= 0 ) {
+			// No sign-up offer where strangers cannot sign up: the button signs in instead.
+			if ( ! \BuddyNext\Auth\RegistrationPolicy::public_signup_open() ) {
+				return ( $private ? $ask : $join ) + array( 'cta_url' => PageRouter::login_url( $link ) );
+			}
 			return ( $private ? $ask : $join ) + array(
 				'cta_url'         => PageRouter::signup_url( $link ),
 				'secondary_label' => __( 'Log in', 'buddynext' ),

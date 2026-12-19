@@ -297,6 +297,25 @@ class Galleries {
 	}
 
 	/**
+	 * Whether one media item belongs on a member's Media tab for a viewer: it is the
+	 * member's, the profile shows their media to this viewer, and the engine lets
+	 * the viewer see it. Used for the item a link asks the tab to open (?bn_media=).
+	 *
+	 * @param int $owner_id  Member whose Media tab it is.
+	 * @param int $viewer_id Viewer (0 = logged out).
+	 * @param int $media_id  Media id.
+	 * @return bool
+	 */
+	public static function user_media_visible( int $owner_id, int $viewer_id, int $media_id ): bool {
+		$repo = MediaClient::repo();
+
+		return $media_id > 0 && $repo
+			&& (int) $repo->get( $media_id, 'post_author' ) === $owner_id
+			&& ! self::owner_hidden( $owner_id, $viewer_id )
+			&& self::media_visible( $media_id, $viewer_id );
+	}
+
+	/**
 	 * Whether a member's media is withheld from a viewer: the read rule the profile itself follows
 	 * (PrivacyService::is_hidden_from(), a block either way, a hide-posts suspension or a shadow ban), so the Media
 	 * tab and its count never show what the profile does not.

@@ -323,7 +323,7 @@
 
 .bn-follow-btn--following:hover {
 	background: var(--bn-danger-bg);
-	color: var(--red);
+	color: var(--bn-danger-text);
 	border-color: var(--red);
 }
 
@@ -362,7 +362,7 @@
 }
 
 .bn-connect-btn--pending {
-	color: var(--amber);
+	color: var(--bn-warn-text);
 	border-color: var(--amber);
 }
 
@@ -618,11 +618,11 @@
 }
 
 .bn-completion-step--done {
-	color: var(--green);
+	color: var(--bn-success-text);
 }
 
 .bn-completion-step--done .bn-completion-step__icon {
-	color: var(--green);
+	color: var(--bn-success-text);
 }
 
 /* ── Login form block ───────────────────────────────────────────────── */

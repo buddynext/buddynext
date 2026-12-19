@@ -626,9 +626,9 @@ do_action( 'buddynext_part_post_body_before', $args );
 		 * @param string $html The card HTML to output (default '').
 		 * @param array  $args The full post-body args (post, id, link_meta, content).
 		 */
-		$bn_typed_html = (string) apply_filters( 'buddynext_render_post_body_' . $bn_body_post_type, '', $args );
+		$bn_typed_html = buddynext_kses_filtered_html( (string) apply_filters( 'buddynext_render_post_body_' . $bn_body_post_type, '', $args ) );
 		if ( '' !== $bn_typed_html ) {
-			echo $bn_typed_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- renderer returns pre-escaped HTML.
+			echo $bn_typed_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- sanitized by buddynext_kses_filtered_html().
 		} elseif ( \BuddyNext\Feed\PostService::is_orphaned_card( $bn_body_post_type ) ) {
 			echo \BuddyNext\Feed\IntegrationActivity::render_orphaned_card( $args ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from esc_html() parts.
 		} else {

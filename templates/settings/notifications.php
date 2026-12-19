@@ -85,37 +85,21 @@ foreach ( $joined_spaces as $sp ) {
 	$space_prefs[ (int) $sp['space_id'] ] = (string) $sp['pref'];
 }
 
-// Frequency option metadata.
-$freq_options = array(
-	'immediate' => __( 'Immediate', 'buddynext' ),
-	'daily'     => __( 'Daily', 'buddynext' ),
-	'weekly'    => __( 'Weekly', 'buddynext' ),
-	'off'       => __( 'Off', 'buddynext' ),
-);
-
-// The two frequencies that depend on the digest crons running.
-$digest_freqs = array( 'daily', 'weekly' );
-
-// Digest master switch (Settings → Notifications → "Digest frequency"). When the
-// owner sets it to "Disabled", CronService::handle_daily_digest/handle_weekly_digest
-// early-return, so a per-type "Daily"/"Weekly" choice delivers nothing — forever,
-// with no way for the member to know why. Rather than accept a dead choice we stop
-// offering those chips and say so out loud.
+// Digest master switch (Settings → Notifications → "Digest frequency"). With
+// digests off, Daily and Weekly deliver nothing, so they are not offered and a
+// stored Daily or Weekly shows as Off. The stored value is kept, so turning
+// digests back on resumes it.
 $digests_enabled = EmailSender::digests_enabled();
-
-// Types the member (or a catalogue default) has parked on a digest frequency.
-// With digests off these send NO email at all, so they are named explicitly
-// instead of failing silently.
-$dormant_digest_types = array();
+$freq_options    = array( 'immediate' => __( 'Immediate', 'buddynext' ) );
+if ( $digests_enabled ) {
+	$freq_options['daily']  = __( 'Daily', 'buddynext' );
+	$freq_options['weekly'] = __( 'Weekly', 'buddynext' );
+}
+$freq_options['off'] = __( 'Off', 'buddynext' );
 if ( ! $digests_enabled ) {
-	$catalogue_entries = $catalogue_service->all();
 	foreach ( $resolved as $resolved_slug => $resolved_entry ) {
-		$entry_meta = $catalogue_entries[ $resolved_slug ] ?? array();
-		if ( ! (bool) ( $entry_meta['can_email'] ?? true ) ) {
-			continue;
-		}
-		if ( in_array( (string) ( $resolved_entry['email_freq'] ?? '' ), $digest_freqs, true ) ) {
-			$dormant_digest_types[] = (string) ( $entry_meta['label'] ?? $resolved_slug );
+		if ( in_array( (string) $resolved_entry['email_freq'], array( 'daily', 'weekly' ), true ) ) {
+			$resolved[ $resolved_slug ]['email_freq'] = 'off';
 		}
 	}
 }
@@ -143,8 +127,9 @@ foreach ( $resolved as $slug => $entry ) {
 	);
 }
 
+// Only the rows on screen, so Reset to defaults never writes a hidden row.
 $context_catalogue = array();
-foreach ( $catalogue_service->all() as $slug => $entry ) {
+foreach ( array_intersect_key( $catalogue_service->all(), $resolved ) as $slug => $entry ) {
 	$context_catalogue[] = array(
 		'slug'               => (string) $slug,
 		'default_on_site'    => (bool) ( $entry['default_on_site'] ?? true ),
@@ -159,24 +144,25 @@ foreach ( array_keys( $groups ) as $group_slug ) {
 
 $initial_context = wp_json_encode(
 	array(
-		'restPrefsUrl'     => $rest_prefs_url,
-		'restChannelsUrl'  => $rest_channels_url,
-		'restSpacesUrl'    => $rest_spaces_url,
-		'nonce'            => $nonce,
-		'prefs'            => $context_prefs,
-		'initialPrefs'     => $context_prefs,
-		'spacePrefs'       => $space_prefs,
-		'channels'         => $channels,
-		'initialChannels'  => $channels,
-		'pushAvailable'    => $push_available,
-		'catalogue'        => $context_catalogue,
-		'digestsEnabled'   => $digests_enabled,
-		'isDirty'          => false,
-		'isSaving'         => false,
-		'savedAt'          => 0,
-		'errors'           => (object) array(),
-		'openGroups'       => $open_groups,
-		'resetConfirmOpen' => false,
+		'restPrefsUrl'      => $rest_prefs_url,
+		'restChannelsUrl'   => $rest_channels_url,
+		'restSpacesUrl'     => $rest_spaces_url,
+		'nonce'             => $nonce,
+		'prefs'             => $context_prefs,
+		'initialPrefs'      => $context_prefs,
+		'spacePrefs'        => $space_prefs,
+		'initialSpacePrefs' => $space_prefs,
+		'channels'          => $channels,
+		'initialChannels'   => $channels,
+		'pushAvailable'     => $push_available,
+		'catalogue'         => $context_catalogue,
+		'digestsEnabled'    => $digests_enabled,
+		'isDirty'           => false,
+		'isSaving'          => false,
+		'savedAt'           => 0,
+		'errors'            => (object) array(),
+		'openGroups'        => $open_groups,
+		'resetConfirmOpen'  => false,
 	)
 );
 
@@ -232,7 +218,7 @@ do_action( 'buddynext_notification_prefs_before', $current_user_id );
 				<span class="bn-prefs-channel__icon" aria-hidden="true"><?php buddynext_icon( 'mail' ); ?></span>
 				<span class="bn-prefs-channel__body">
 					<span class="bn-prefs-channel__label"><?php esc_html_e( 'Email', 'buddynext' ); ?></span>
-					<span class="bn-prefs-channel__sub"><?php esc_html_e( 'Send transactional and digest emails.', 'buddynext' ); ?></span>
+					<span class="bn-prefs-channel__sub"><?php echo esc_html( $digests_enabled ? __( 'Send transactional and digest emails.', 'buddynext' ) : __( 'Send transactional emails.', 'buddynext' ) ); ?></span>
 				</span>
 			</label>
 
@@ -292,34 +278,6 @@ do_action( 'buddynext_notification_prefs_before', $current_user_id );
 				<p class="bn-prefs-card__sub"><?php esc_html_e( 'Tune in-app and email delivery per type.', 'buddynext' ); ?></p>
 			<?php endif; ?>
 		</header>
-
-		<?php if ( ! $digests_enabled ) : ?>
-			<?php
-			// Honest state, not a silent no-op: with digests switched off site-wide
-			// the Daily/Weekly chips are disabled below, and any type already parked
-			// on one is named here so the member knows it is sending nothing.
-			?>
-			<div class="bn-prefs-notice" data-tone="info" role="status">
-				<span class="bn-prefs-notice__icon" aria-hidden="true"><?php buddynext_icon( 'info' ); ?></span>
-				<div class="bn-prefs-notice__body">
-					<p class="bn-prefs-notice__title"><?php esc_html_e( 'Daily and weekly digests are turned off for this community.', 'buddynext' ); ?></p>
-					<p class="bn-prefs-notice__text"><?php esc_html_e( 'Only Immediate and Off are available. Choose Immediate to get an email each time something happens, or Off for none.', 'buddynext' ); ?></p>
-					<?php if ( ! empty( $dormant_digest_types ) ) : ?>
-						<p class="bn-prefs-notice__text">
-							<?php
-							echo esc_html(
-								sprintf(
-									/* translators: %s: comma-separated list of notification type names currently set to Daily or Weekly. */
-									__( 'These types are still set to Daily or Weekly, so they are sending you no email at all right now: %s. Switch each one to Immediate or Off.', 'buddynext' ),
-									implode( ', ', $dormant_digest_types )
-								)
-							);
-							?>
-						</p>
-					<?php endif; ?>
-				</div>
-			</div>
-		<?php endif; ?>
 
 		<div class="bn-prefs-groups">
 			<?php
@@ -397,23 +355,16 @@ do_action( 'buddynext_notification_prefs_before', $current_user_id );
 												$is_active = $email_only
 													? ( ( 'off' === $freq_value ) === ( 'off' === $resolved_row['email_freq'] ) )
 													: ( $resolved_row['email_freq'] === $freq_value );
-												// Digests off site-wide → the chip cannot deliver anything, so it
-												// is disabled rather than left as a choice that sends nothing.
-												$freq_dead = ! $digests_enabled && in_array( $freq_value, $digest_freqs, true );
 												// Master Email channel off → the whole email column cannot deliver,
-												// so every frequency chip is disabled too (card 10268273537). Kept
-												// separate from $freq_dead so the title explains the right reason.
+												// so every frequency chip is disabled too.
 												$email_off    = isset( $channels['email'] ) && false === $channels['email'];
-												$chip_dead    = $freq_dead || $email_off;
 												$chip_context = wp_json_encode(
 													array(
 														'chipFreq'   => $freq_value,
 														'chipSwitch' => $email_only,
 													)
 												);
-												$chip_title   = $email_off
-													? __( 'Email notifications are off. Turn on the Email channel above to choose a frequency.', 'buddynext' )
-													: __( 'Digest emails are turned off for this community.', 'buddynext' );
+												$chip_title   = __( 'Email notifications are off. Turn on the Email channel above to choose a frequency.', 'buddynext' );
 												?>
 												<button type="button"
 													class="bn-prefs-chip"
@@ -424,7 +375,7 @@ do_action( 'buddynext_notification_prefs_before', $current_user_id );
 													data-wp-bind--aria-pressed="state.rowFreqActive"
 													data-wp-bind--disabled="state.emailFreqDisabled"
 													<?php
-													if ( $chip_dead ) :
+													if ( $email_off ) :
 														?>
 														disabled
 														aria-disabled="true"
@@ -437,11 +388,6 @@ do_action( 'buddynext_notification_prefs_before', $current_user_id );
 												</button>
 											<?php endforeach; ?>
 										</div>
-										<?php if ( ! $digests_enabled && in_array( (string) $resolved_row['email_freq'], $digest_freqs, true ) ) : ?>
-											<p class="bn-prefs-row__warn">
-												<?php esc_html_e( 'Digests are off: this type is sending no email. Pick Immediate or Off.', 'buddynext' ); ?>
-											</p>
-										<?php endif; ?>
 									<?php elseif ( str_starts_with( $type_slug, 'jetonomy.' ) ) : ?>
 										<?php // The forums send their own email; its switches are in the Forum email card below. ?>
 										<a class="bn-prefs-row__no-email" href="#forum-email"><?php esc_html_e( 'Email: see Discussions email', 'buddynext' ); ?></a>

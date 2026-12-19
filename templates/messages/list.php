@@ -7,8 +7,6 @@
  * API level only (no MVS screens embedded). When the engine is inactive,
  * native.php shows the dependency notice.
  *
- * Visual canon: docs/v2 Plans/v2/dm-list.html
- *
  * @package BuddyNext
  * @since   0.1.0
  */

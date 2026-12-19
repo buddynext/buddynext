@@ -16,6 +16,8 @@
  *
  * @var string $state   Optional. 'no_query' | 'no_results'. Default 'no_query'.
  * @var string $query   Optional. Current search query string (used by 'no_results' copy). Default ''.
+ * @var string $widen_url Optional. Same search without the filters that narrowed it; '' when none did. Default ''.
+ * @var string $elsewhere_url Optional. All results for the query, when this tab is empty but other tabs have matches. Default ''.
  * @var array  $classes Optional. Extra CSS classes appended to `.bn-search-empty`.
  *
  * Fires:
@@ -34,9 +36,11 @@ defined( 'ABSPATH' ) || exit;
 $bn_allowed_states = array( 'no_query', 'no_results' );
 
 $args = array(
-	'state'   => ( isset( $state ) && in_array( (string) $state, $bn_allowed_states, true ) ) ? (string) $state : 'no_query',
-	'query'   => isset( $query ) ? (string) $query : '',
-	'classes' => isset( $classes ) ? (array) $classes : array(),
+	'state'         => ( isset( $state ) && in_array( (string) $state, $bn_allowed_states, true ) ) ? (string) $state : 'no_query',
+	'query'         => isset( $query ) ? (string) $query : '',
+	'widen_url'     => isset( $widen_url ) ? (string) $widen_url : '',
+	'elsewhere_url' => isset( $elsewhere_url ) ? (string) $elsewhere_url : '',
+	'classes'       => isset( $classes ) ? (array) $classes : array(),
 );
 
 /** Sanitized partial arguments. @var array<string,mixed> $args */
@@ -61,6 +65,8 @@ $bn_class   = trim(
 
 $bn_state = (string) $args['state'];
 $bn_query = (string) $args['query'];
+$bn_widen = (string) $args['widen_url'];
+$bn_else  = (string) $args['elsewhere_url'];
 
 do_action( 'buddynext_part_search_empty_state_before', $args );
 ?>
@@ -79,12 +85,25 @@ do_action( 'buddynext_part_search_empty_state_before', $args );
 			?>
 		</h2>
 		<p class="bn-search-empty__body">
-			<?php esc_html_e( 'Try different keywords, or remove a filter from the sidebar.', 'buddynext' ); ?>
+			<?php
+			if ( '' !== $bn_widen ) {
+				esc_html_e( 'Nothing matches with the filters you picked. Clear them to search everything.', 'buddynext' );
+			} elseif ( '' !== $bn_else ) {
+				esc_html_e( 'Nothing in this tab, but other tabs have matches.', 'buddynext' );
+			} else {
+				esc_html_e( 'Check the spelling, or try a different or shorter word.', 'buddynext' );
+			}
+			?>
 		</p>
-		<a class="bn-btn" data-variant="primary" data-size="md"
-			href="<?php echo esc_url( remove_query_arg( array( 'q', 'type', 'date', 'sort' ) ) ); ?>">
-			<?php esc_html_e( 'Search the entire community', 'buddynext' ); ?>
-		</a>
+		<?php if ( '' !== $bn_widen ) : ?>
+			<a class="bn-btn" data-variant="primary" data-size="md" href="<?php echo esc_url( $bn_widen ); ?>">
+				<?php esc_html_e( 'Clear filters', 'buddynext' ); ?>
+			</a>
+		<?php elseif ( '' !== $bn_else ) : ?>
+			<a class="bn-btn" data-variant="primary" data-size="md" href="<?php echo esc_url( $bn_else ); ?>">
+				<?php esc_html_e( 'See all results', 'buddynext' ); ?>
+			</a>
+		<?php endif; ?>
 	</div>
 <?php else : ?>
 	<div class="<?php echo esc_attr( $bn_class ); ?>">
@@ -95,7 +114,7 @@ do_action( 'buddynext_part_search_empty_state_before', $args );
 			<?php esc_html_e( 'Search the community', 'buddynext' ); ?>
 		</h2>
 		<p class="bn-search-empty__body">
-			<?php esc_html_e( 'Find members, posts, spaces and hashtags. Press', 'buddynext' ); ?>
+			<?php echo buddynext_feature_enabled( 'hashtags' ) ? esc_html__( 'Find members, posts, spaces and hashtags. Press', 'buddynext' ) : esc_html__( 'Find members, posts and spaces. Press', 'buddynext' ); ?>
 			<kbd class="bn-kbd">/</kbd>
 			<?php esc_html_e( 'anywhere to focus, or', 'buddynext' ); ?>
 			<kbd class="bn-kbd">Esc</kbd>

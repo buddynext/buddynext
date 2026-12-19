@@ -510,6 +510,69 @@
 		input.addEventListener( 'input', apply );
 	}
 
+	// ─── Sub-options follow their switch ──────────────────────────────────
+	// A row with data-bn-show-if='[{"key":name,"in":[values]|null}]' shows only while every
+	// parent control passes (in null = any value but '' or '0'). Hiding also disables the
+	// row's fieldset, so nothing is submitted and the server keeps the stored value;
+	// the inputs keep their own values for when the parent comes back.
+	function controlValue( form, name ) {
+		var value = null;
+		var found = false;
+		form.querySelectorAll( '[name="' + name.replace( /["\\]/g, '\\$&' ) + '"]' ).forEach( function ( el ) {
+			found = true;
+			if ( el.disabled ) {
+				return;
+			}
+			if ( 'checkbox' === el.type || 'radio' === el.type ) {
+				if ( el.checked ) {
+					value = el.value;
+				} else if ( 'checkbox' === el.type && null === value ) {
+					value = '0';
+				}
+				return;
+			}
+			value = el.value;
+		} );
+		// A parent that is on the screen but disabled (hidden by its own parent) counts as off.
+		return found && null === value ? '0' : value;
+	}
+
+	function applyShowIf() {
+		document.querySelectorAll( '[data-bn-show-if]' ).forEach( function ( row ) {
+			var rules;
+			try {
+				rules = JSON.parse( row.getAttribute( 'data-bn-show-if' ) );
+			} catch ( e ) {
+				return;
+			}
+			var form = row.closest( 'form' ) || document;
+			var on = rules.every( function ( rule ) {
+				var value = controlValue( form, rule.key );
+				if ( null === value ) {
+					return true; // The parent is not on this screen: the server already decided.
+				}
+				return rule.in ? rule.in.indexOf( value ) !== -1 : '' !== value && '0' !== value;
+			} );
+			row.hidden = ! on;
+			var deps = row.querySelector( ':scope > .bn-opt__deps' );
+			if ( deps ) {
+				deps.disabled = ! on;
+			}
+		} );
+	}
+
+	function initShowIf() {
+		if ( ! document.querySelector( '[data-bn-show-if]' ) ) {
+			return;
+		}
+		document.addEventListener( 'change', applyShowIf );
+		document.addEventListener( 'input', function ( event ) {
+			if ( event.target && 'SELECT' === event.target.tagName ) {
+				applyShowIf();
+			}
+		} );
+	}
+
 	if ( document.readyState === 'loading' ) {
 		document.addEventListener( 'DOMContentLoaded', function () {
 			initSettingsSearch();
@@ -519,6 +582,7 @@
 			initColorFields();
 			initSecretFields();
 			initFeatureSearch();
+			initShowIf();
 		} );
 	} else {
 		initSettingsSearch();
@@ -528,5 +592,6 @@
 		initColorFields();
 		initSecretFields();
 		initFeatureSearch();
+		initShowIf();
 	}
 } )();

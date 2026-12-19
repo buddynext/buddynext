@@ -3081,6 +3081,12 @@ class Installer {
 		// current at runtime.
 		update_option( PluginIsolation::OPTION, (string) wp_json_encode( PluginIsolation::owner_strip_list() ), true );
 
+		// Settle the isolation switch before the drop-in is written or removed: a
+		// ZIP-upload update runs run() but not maybe_upgrade(), and a site that had
+		// configured route isolation under the old default-ON build keeps it on.
+		// Sentinel-guarded to run once.
+		self::maybe_preserve_isolation_state();
+
 		self::install_mu_plugin();
 
 		// Run the cron migration on the ACTIVATION path too, not only through
@@ -3095,12 +3101,6 @@ class Installer {
 		// is reached at init:0, before Action Scheduler's data store (init:1), so the
 		// as_* calls wait for it; on activation it is ready and this runs inline.
 		CronScheduler::when_ready( array( CronScheduler::class, 'run_cron_migration' ) );
-
-		// Same activation gap for the isolation-state preserve (card 10264291719 RFT
-		// round 4): a ZIP-upload update runs run() but not maybe_upgrade(), so a site
-		// that had configured route isolation under the old default-ON build would
-		// silently lose it. Run it here too; it is sentinel-guarded to run once.
-		self::maybe_preserve_isolation_state();
 
 		// Same activation gap for the tracking-consent clear (card 10264291915): a
 		// ZIP-upload update or a deactivate/reactivate runs run() but not
@@ -4684,8 +4684,7 @@ class Installer {
 		// on re-runs). The spec defines these as the canonical group set:
 		// Basic Info (flat), Social Links (flat), Work Experience (repeater),
 		// Education (repeater), Skills (flat), Interests (flat — the
-		// category_multiselect field that powers people/space/feed suggestions;
-		// see docs/plans/interests-personalization.md).
+		// category_multiselect field that powers people/space/feed suggestions).
 		// Format: group_key, label, type, visibility, is_system, sort_order.
 		// Freedom pass (v19): only basic_info (spine fields) and interests (the
 		// suggestion signal the people/space/feed engines read) are system groups.
@@ -4831,7 +4830,7 @@ class Installer {
 			array( 'skills', 'skills', 'Skills', 'text', 0, 1, 1 ),
 
 			// interests (flat) — the suggestion signal: one bn_profile_values row
-			// per picked space category (see docs/plans/interests-personalization.md).
+			// per picked space category.
 			array( 'interests', 'interests', 'Interests', 'category_multiselect', 0, 1, 1 ),
 		);
 	}
@@ -5799,14 +5798,22 @@ class Installer {
 	}
 
 	/**
-	 * Write the BuddyNext isolation mu-plugin to wp-content/mu-plugins/.
+	 * Write the BuddyNext isolation mu-plugin to wp-content/mu-plugins/, or remove
+	 * it while route isolation is off.
 	 *
-	 * Skips the write when the file already exists with identical content so
-	 * that repeated activations (e.g. during automated upgrades) are cheap.
+	 * Isolation is opt-in, so the drop-in exists only while it is on: a copy left
+	 * in place would load on every request and strip nothing. Skips the write when
+	 * the file already exists with identical content so that repeated activations
+	 * (e.g. during automated upgrades) are cheap.
 	 *
 	 * @return void
 	 */
 	public static function install_mu_plugin(): void {
+		if ( ! PluginIsolation::is_enabled() ) {
+			self::remove_mu_plugin();
+			return;
+		}
+
 		$dest    = WP_CONTENT_DIR . '/mu-plugins/' . self::MU_PLUGIN_SLUG;
 		$content = self::mu_plugin_content();
 
@@ -5842,6 +5849,13 @@ class Installer {
 	public static function maybe_refresh_mu_plugin(): void {
 		$dest = WP_CONTENT_DIR . '/mu-plugins/' . self::MU_PLUGIN_SLUG;
 
+		if ( ! PluginIsolation::is_enabled() ) {
+			if ( file_exists( $dest ) ) {
+				self::remove_mu_plugin();
+			}
+			return;
+		}
+
 		// Primary check: version match. The generated mu-plugin is stamped with
 		// BUDDYNEXT_VERSION, so a missing file or a Version header that differs from
 		// the running plugin means the on-disk copy is stale (older release, deleted,
@@ -5875,6 +5889,7 @@ class Installer {
 		if ( file_exists( $dest ) ) {
 			wp_delete_file( $dest );
 		}
+		delete_option( self::MU_PLUGIN_SIG_OPTION );
 	}
 
 	/**

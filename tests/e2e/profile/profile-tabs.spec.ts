@@ -10,6 +10,7 @@ import {
     displayName,
     wp,
     satisfyRequiredFields,
+    dbExec,
 } from '../_fixtures/wp';
 import { bnApi } from '../_fixtures/spaces-rest';
 
@@ -135,7 +136,7 @@ async function saveProfile(page: Page): Promise<void> {
 /** Wipe every profile field value for a user (fresh 0%-strength baseline). */
 async function clearProfileValues(uid: number): Promise<void> {
     const p = await tablePrefix();
-    await wp(['db', 'query', `DELETE FROM ${p}bn_profile_values WHERE user_id=${uid}`]);
+    await dbExec(`DELETE FROM ${p}bn_profile_values WHERE user_id=${uid}`);
     // A member with empty required fields cannot complete a full save (1.2.5 rule), so an
     // "empty" baseline still carries the required answers.
     await satisfyRequiredFields(uid);
@@ -144,7 +145,7 @@ async function clearProfileValues(uid: number): Promise<void> {
 /** Truly empty profile (no required answers either): only for a member who VIEWS, never saves. */
 async function clearProfileValuesHard(uid: number): Promise<void> {
     const p = await tablePrefix();
-    await wp(['db', 'query', `DELETE FROM ${p}bn_profile_values WHERE user_id=${uid}`]);
+    await dbExec(`DELETE FROM ${p}bn_profile_values WHERE user_id=${uid}`);
     // Raw SQL skips the profile cache; on a site with an object cache the old values would still render.
     await wp(['cache', 'flush']);
 }

@@ -29,6 +29,14 @@ namespace BuddyNext\Onboarding;
 class OnboardingService {
 
 	/**
+	 * Suggestions computed this request, by member: one computation shared by the
+	 * step list, the template and REST.
+	 *
+	 * @var array<int, array{spaces: array<int, array<string, mixed>>, people: int[]}>
+	 */
+	private static array $suggestions = array();
+
+	/**
 	 * Total number of onboarding steps (with the Interests step present —
 	 * step_list() is the per-site truth and drops Interests when the owner
 	 * has no categories).
@@ -163,7 +171,7 @@ class OnboardingService {
 	public function get_step( int $user_id ): int {
 		$raw  = get_user_meta( $user_id, self::META_STEP, true );
 		$step = '' === $raw ? 1 : (int) $raw;
-		return max( 1, min( count( $this->step_list() ), $step ) );
+		return max( 1, min( count( $this->step_list( $user_id ) ), $step ) );
 	}
 
 	/**
@@ -176,9 +184,14 @@ class OnboardingService {
 	 * numbering. Each step carries key / label / icon; the template derives
 	 * positions and the total from this list.
 	 *
+	 * Spaces and Follows are included only when there is something to pick: a
+	 * step that can only say "nothing here yet" is not a step.
+	 *
+	 * @param int $user_id Member the wizard is for; 0 for the current user.
 	 * @return array<int, array{key:string, label:string, icon:string}> Steps keyed 1..N.
 	 */
-	public function step_list(): array {
+	public function step_list( int $user_id = 0 ): array {
+		$user_id = $user_id > 0 ? $user_id : get_current_user_id();
 		$steps   = array();
 		$steps[] = array(
 			'key'   => 'profile',
@@ -196,16 +209,20 @@ class OnboardingService {
 			);
 		}
 
-		$steps[] = array(
-			'key'   => 'spaces',
-			'label' => __( 'Spaces', 'buddynext' ),
-			'icon'  => 'building',
-		);
-		$steps[] = array(
-			'key'   => 'people',
-			'label' => __( 'Follows', 'buddynext' ),
-			'icon'  => 'users',
-		);
+		if ( array() !== $this->recommended_spaces( $user_id ) ) {
+			$steps[] = array(
+				'key'   => 'spaces',
+				'label' => __( 'Spaces', 'buddynext' ),
+				'icon'  => 'building',
+			);
+		}
+		if ( array() !== $this->suggested_member_ids( $user_id ) ) {
+			$steps[] = array(
+				'key'   => 'people',
+				'label' => __( 'Follows', 'buddynext' ),
+				'icon'  => 'users',
+			);
+		}
 		$steps[] = array(
 			'key'   => 'notifications',
 			'label' => __( 'Notifications', 'buddynext' ),
@@ -262,6 +279,136 @@ class OnboardingService {
 	}
 
 	/**
+	 * Open spaces to offer on the Spaces step: the owner's featured spaces first,
+	 * then ranked suggestions, without any the member is already in, at most six.
+	 * When the member is already in every one, their spaces are listed (as
+	 * joined) so the step does not disappear between page loads.
+	 *
+	 * Only direct-join (open) spaces: the step promises one-click join, and a
+	 * private space's request flow needs its own page.
+	 *
+	 * @param int $user_id Member.
+	 * @return array<int, array<string, mixed>> Space rows.
+	 */
+	public function recommended_spaces( int $user_id ): array {
+		return $this->suggestions( $user_id )['spaces'];
+	}
+
+	/**
+	 * Members to offer on the Follows step: the ranked engine (interest overlap,
+	 * friends of friends), newest members when it has no signal, at most five,
+	 * never the member themselves.
+	 *
+	 * @param int $user_id Member.
+	 * @return int[] User IDs.
+	 */
+	public function suggested_member_ids( int $user_id ): array {
+		return $this->suggestions( $user_id )['people'];
+	}
+
+	/**
+	 * Which step-1 fields the wizard asks for: only what sign-up did not collect.
+	 *
+	 * The name is asked when the account has no real one yet (empty, or the login,
+	 * which is what WordPress stores when none was given) or sign-up did not ask
+	 * for it. The username is asked when sign-up generated it rather than letting
+	 * the member choose it.
+	 *
+	 * @param int $user_id Member.
+	 * @return array{display_name: bool, username: bool}
+	 */
+	public function profile_fields( int $user_id ): array {
+		$user         = get_userdata( $user_id );
+		$requirements = buddynext_service( 'registration_policy' )->requirements();
+		$name         = $user ? trim( (string) $user->display_name ) : '';
+		$fields       = array(
+			'display_name' => empty( $requirements['ask_name'] ) || '' === $name || ( $user && $name === $user->user_login ),
+			'username'     => empty( $requirements['ask_username'] ),
+		);
+
+		/**
+		 * Filters which step-1 fields the onboarding wizard shows.
+		 *
+		 * @since 1.3.4
+		 *
+		 * @param array{display_name: bool, username: bool} $fields  Field => shown.
+		 * @param int                                       $user_id Member.
+		 */
+		$fields = (array) apply_filters( 'buddynext_onboarding_profile_fields', $fields, $user_id );
+
+		return array(
+			'display_name' => ! empty( $fields['display_name'] ),
+			'username'     => ! empty( $fields['username'] ),
+		);
+	}
+
+	/**
+	 * Compute (once per request and member) the spaces and people to suggest.
+	 *
+	 * @param int $user_id Member.
+	 * @return array{spaces: array<int, array<string, mixed>>, people: int[]}
+	 */
+	private function suggestions( int $user_id ): array {
+		if ( isset( self::$suggestions[ $user_id ] ) ) {
+			return self::$suggestions[ $user_id ];
+		}
+
+		$space_service = new \BuddyNext\Spaces\SpaceService();
+		$types         = \BuddyNext\Spaces\SpaceTypeRegistry::instance();
+		$joined        = array_map( 'intval', (array) buddynext_service( 'space_members' )->spaces_for_user( $user_id ) );
+		$featured      = $space_service->featured_spaces( $user_id, 6, 'onboarding' );
+		// Twice the display count: private and joined spaces drop out below.
+		$ranked = ( new \BuddyNext\Spaces\SpaceSuggestionService() )->suggest( $user_id, 12 );
+
+		$spaces = array();
+		$seen   = array();
+		foreach ( array_merge( $featured, $ranked ) as $space ) {
+			$id = (int) ( $space['id'] ?? 0 );
+			if ( $id <= 0 || isset( $seen[ $id ] ) || in_array( $id, $joined, true ) ) {
+				continue;
+			}
+			if ( 'direct' !== $types->join_method( (string) ( $space['type'] ?? 'open' ) ) ) {
+				continue;
+			}
+			$seen[ $id ] = true;
+			$spaces[]    = $space;
+			if ( count( $spaces ) >= 6 ) {
+				break;
+			}
+		}
+		// Joined every open space already (on this visit or at sign-up): list the
+		// member's spaces as joined, whatever their type now. Without this the step
+		// would vanish on the next load and shift every later step under the
+		// member's saved position.
+		foreach ( array() === $spaces ? $joined : array() as $id ) {
+			$space = $space_service->get( $id );
+			if ( $space ) {
+				$spaces[] = $space;
+			}
+			if ( count( $spaces ) >= 6 ) {
+				break;
+			}
+		}
+
+		$people = array_slice( buddynext_service( 'follows' )->suggestions( $user_id ), 0, 5 );
+		if ( array() === $people ) {
+			$people = ( new \BuddyNext\Feed\ExploreService() )->suggested_member_ids( 5 );
+		}
+		$people = array_values(
+			array_filter(
+				array_map( 'intval', $people ),
+				static fn( int $id ): bool => $id > 0 && $id !== $user_id && false !== get_userdata( $id )
+			)
+		);
+
+		self::$suggestions[ $user_id ] = array(
+			'spaces' => $spaces,
+			'people' => $people,
+		);
+		return self::$suggestions[ $user_id ];
+	}
+
+	/**
 	 * Save data for a wizard step and advance to the next step.
 	 *
 	 * @param int                  $user_id WordPress user ID.
@@ -281,7 +428,7 @@ class OnboardingService {
 		}
 		// Clamp to this site's real step count (see get_step()), so the saved
 		// pointer can never exceed the number of steps the wizard renders.
-		$next = min( count( $this->step_list() ), $step + 1 );
+		$next = min( count( $this->step_list( $user_id ) ), $step + 1 );
 		update_user_meta( $user_id, self::META_STEP, $next );
 	}
 

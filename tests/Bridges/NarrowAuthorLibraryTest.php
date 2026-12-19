@@ -46,7 +46,7 @@ class NarrowAuthorLibraryTest extends \WP_UnitTestCase {
 		$author = self::factory()->user->create();
 		update_user_meta( $author, \BuddyNext\SocialGraph\FollowService::PRIVATE_META, 1 );
 
-		$repo       = new class( $author ) {
+		$repo = new class( $author ) {
 			/**
 			 * Rows stored the way MediaVerse stores them.
 			 *
@@ -119,7 +119,11 @@ class NarrowAuthorLibraryTest extends \WP_UnitTestCase {
 				}
 			}
 		};
+		// The fake repository is the one store: no privacy writer, so a loaded MediaVerse cannot write elsewhere.
 		$this->swap = static function ( $resolved, $key ) use ( $repo ) {
+			if ( 'privacy' === $key ) {
+				return null;
+			}
 			return 'media_repository' === $key ? $repo : $resolved;
 		};
 		add_filter( 'buddynext_media_service', $this->swap, 10, 2 );

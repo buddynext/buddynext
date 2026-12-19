@@ -99,6 +99,10 @@ class NotificationPrefCatalogue {
 	 *   email_only        bool    - optional; when true the row has no in-app
 	 *                               channel, so the prefs UI hides its In-app toggle
 	 *                               and shows only the email frequency (e.g. 'digest').
+	 *   feature           string  - optional; community feature slug. While that
+	 *                               feature is off the row is not offered (visible()).
+	 *   available         callable - optional; returns false while the row cannot
+	 *                               happen on this site (no media engine, digests off).
 	 * }
 	 *
 	 * @return array<string, array<string, mixed>>
@@ -150,6 +154,7 @@ class NotificationPrefCatalogue {
 				'default_on_site'    => true,
 				'default_email_freq' => 'off',
 				'can_email'          => false,
+				'feature'            => 'reactions',
 			),
 			'bn.comment_reacted'          => array(
 				'label'              => __( 'Reactions on your comments', 'buddynext' ),
@@ -158,6 +163,7 @@ class NotificationPrefCatalogue {
 				'default_on_site'    => true,
 				'default_email_freq' => 'off',
 				'can_email'          => false,
+				'feature'            => 'reactions',
 			),
 			'bn.post_commented'           => array(
 				'label'              => __( 'Comments on your posts', 'buddynext' ),
@@ -166,6 +172,7 @@ class NotificationPrefCatalogue {
 				'default_on_site'    => true,
 				'default_email_freq' => 'immediate',
 				'can_email'          => true,
+				'feature'            => 'comments',
 			),
 			'bn.comment_reply'            => array(
 				'label'              => __( 'Replies to your comments', 'buddynext' ),
@@ -174,6 +181,7 @@ class NotificationPrefCatalogue {
 				'default_on_site'    => true,
 				'default_email_freq' => 'immediate',
 				'can_email'          => true,
+				'feature'            => 'comments',
 			),
 			'bn.post_shared'              => array(
 				'label'              => __( 'Shares of your posts', 'buddynext' ),
@@ -182,6 +190,7 @@ class NotificationPrefCatalogue {
 				'default_on_site'    => true,
 				'default_email_freq' => 'daily',
 				'can_email'          => true,
+				'feature'            => 'shares',
 			),
 			'bn.mention'                  => array(
 				'label'              => __( 'Mentions of you', 'buddynext' ),
@@ -270,6 +279,7 @@ class NotificationPrefCatalogue {
 				// in-app bell is enough, no email. can_email=false, no template needed.
 				'default_email_freq' => 'off',
 				'can_email'          => false,
+				'available'          => array( \BuddyNext\Media\MediaClient::class, 'available' ),
 			),
 			'bn.announcement'             => array(
 				'label'              => __( 'Announcements', 'buddynext' ),
@@ -278,6 +288,7 @@ class NotificationPrefCatalogue {
 				'default_on_site'    => true,
 				'default_email_freq' => 'immediate',
 				'can_email'          => true,
+				'feature'            => 'announcements',
 			),
 			'bn.space_role_changed'       => array(
 				'label'              => __( 'Space role changes', 'buddynext' ),
@@ -304,6 +315,7 @@ class NotificationPrefCatalogue {
 				'default_on_site'    => true,
 				'default_email_freq' => 'immediate',
 				'can_email'          => true,
+				'available'          => array( \BuddyNext\Messages\MessagesData::class, 'entry_enabled' ),
 			),
 			'bn.dm_added'                 => array(
 				'label'              => __( 'Added to a group chat', 'buddynext' ),
@@ -312,6 +324,7 @@ class NotificationPrefCatalogue {
 				'default_on_site'    => true,
 				'default_email_freq' => 'off',
 				'can_email'          => false,
+				'available'          => array( \BuddyNext\Messages\MessagesData::class, 'entry_enabled' ),
 			),
 
 			'bn.scheduled_post_returned'  => array(
@@ -321,6 +334,7 @@ class NotificationPrefCatalogue {
 				'default_on_site'    => true,
 				'default_email_freq' => 'off',
 				'can_email'          => false,
+				'feature'            => 'scheduled-posts',
 			),
 
 			// Moderation.
@@ -454,6 +468,7 @@ class NotificationPrefCatalogue {
 				'default_on_site'    => true,
 				'default_email_freq' => 'weekly',
 				'can_email'          => true,
+				'feature'            => 'onboarding',
 			),
 			'bn.daily_digest'             => array(
 				'label'              => __( 'Daily digest', 'buddynext' ),
@@ -462,6 +477,7 @@ class NotificationPrefCatalogue {
 				'default_on_site'    => false,
 				'default_email_freq' => 'daily',
 				'can_email'          => true,
+				'available'          => array( EmailSender::class, 'digests_enabled' ),
 				// A switch, not a schedule: which digest a notification joins is set on
 				// that notification's own row, so this row only turns this digest on or
 				// off. email_only makes the settings screen and the app show On / Off
@@ -475,6 +491,7 @@ class NotificationPrefCatalogue {
 				'default_on_site'    => false,
 				'default_email_freq' => 'weekly',
 				'can_email'          => true,
+				'available'          => array( EmailSender::class, 'digests_enabled' ),
 				// A switch, not a schedule: which digest a notification joins is set on
 				// that notification's own row, so this row only turns this digest on or
 				// off. email_only makes the settings screen and the app show On / Off
@@ -508,6 +525,7 @@ class NotificationPrefCatalogue {
 				'default_on_site'    => false,
 				'default_email_freq' => 'daily',
 				'can_email'          => false,
+				'available'          => array( EmailSender::class, 'digests_enabled' ),
 				'email_only'         => true,
 			),
 			// BuddyNext owns media comments on a BuddyNext site (WPMediaVerse skips
@@ -520,6 +538,7 @@ class NotificationPrefCatalogue {
 				'default_on_site'    => true,
 				'default_email_freq' => 'immediate',
 				'can_email'          => true,
+				'available'          => array( \BuddyNext\Media\MediaClient::class, 'available' ),
 			),
 			'bn.media_favorited'          => array(
 				'label'              => __( 'Media favourited', 'buddynext' ),
@@ -528,6 +547,7 @@ class NotificationPrefCatalogue {
 				'default_on_site'    => true,
 				'default_email_freq' => 'weekly',
 				'can_email'          => true,
+				'available'          => array( \BuddyNext\Media\MediaClient::class, 'available' ),
 			),
 		);
 
@@ -545,16 +565,6 @@ class NotificationPrefCatalogue {
 		 * @param array<string, array<string, mixed>> $catalogue Catalogue keyed by type slug.
 		 */
 		$catalogue = (array) apply_filters( 'buddynext_notification_prefs_catalogue', $catalogue );
-
-		// Direct-message notifications require DMs to be usable — the WPMediaVerse
-		// engine present AND the site owner's DM switch on. Use the canonical
-		// entry_enabled() gate (not just available()) so the bn.new_message toggle
-		// is dropped when the owner has turned DMs off, not only when the engine
-		// is missing — otherwise it showed a dead toggle whenever the plugin was
-		// active even with DMs disabled.
-		if ( ! \BuddyNext\Messages\MessagesData::entry_enabled() ) {
-			unset( $catalogue['bn.new_message'], $catalogue['bn.dm_added'] );
-		}
 
 		// Enforce the slug invariant on every entry, INCLUDING bridge/Pro additions
 		// registered through the filter above (which would otherwise miss it).
@@ -629,6 +639,8 @@ class NotificationPrefCatalogue {
 	 * `owner_only` rows go to whoever can manage the site. Both the settings
 	 * screen (grouped()) and `GET /me/notification-prefs` (resolve_for_user())
 	 * read this, so a plain member is not offered a preference on either surface.
+	 * Rows for a feature that is off, or that cannot happen on this site, are
+	 * dropped the same way.
 	 *
 	 * @return array<string, array<string, mixed>>
 	 */
@@ -638,11 +650,31 @@ class NotificationPrefCatalogue {
 			|| buddynext_service( 'space_members' )->moderates_any_space( $bn_viewer );
 		$can_manage   = buddynext_can( $bn_viewer, 'buddynext-community/assign-roles' );
 
-		return array_filter(
-			$this->all(),
-			static fn( array $entry ): bool => ( empty( $entry['moderator_only'] ) || $can_moderate )
+		$visible = array();
+		foreach ( $this->all() as $slug => $entry ) {
+			$shown = ( empty( $entry['moderator_only'] ) || $can_moderate )
 				&& ( empty( $entry['owner_only'] ) || $can_manage )
-		);
+				&& ( empty( $entry['feature'] ) || buddynext_feature_enabled( (string) $entry['feature'] ) )
+				&& ( empty( $entry['available'] ) || ! is_callable( $entry['available'] ) || (bool) call_user_func( $entry['available'] ) );
+
+			/**
+			 * Filters whether a notification preference row is offered to the viewer.
+			 *
+			 * Hiding a row never deletes the member's stored choice, and delivery
+			 * still reads all(), so turning the feature back on restores it.
+			 *
+			 * @since 1.3.4
+			 *
+			 * @param bool                 $shown     Whether the row is offered.
+			 * @param string               $slug      Notification type slug.
+			 * @param array<string, mixed> $entry     Catalogue entry.
+			 * @param int                  $viewer_id Viewer user ID.
+			 */
+			if ( apply_filters( 'buddynext_notification_pref_visible', $shown, $slug, $entry, $bn_viewer ) ) {
+				$visible[ $slug ] = $entry;
+			}
+		}
+		return $visible;
 	}
 
 	/**
@@ -664,7 +696,8 @@ class NotificationPrefCatalogue {
 			case self::GROUP_MODERATION:
 				return __( 'Moderation', 'buddynext' );
 			case self::GROUP_GROWTH:
-				return __( 'Growth and digests', 'buddynext' );
+				// With digests off the section holds no digest rows, so it does not promise any.
+				return EmailSender::digests_enabled() ? __( 'Growth and digests', 'buddynext' ) : __( 'Growth', 'buddynext' );
 			default:
 				/**
 				 * Filter the settings-section label of a group BuddyNext does not own

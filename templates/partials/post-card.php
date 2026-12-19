@@ -13,8 +13,7 @@
  * (`buddynext_part_post_{name}_{args|classes|before|after}`) — see
  * `docs/specs/TEMPLATE-PARTS.md`.
  *
- * Markup follows the v2 prototype in `docs/v2 Plans/v2/home-feed.html`
- * (in-feed post variant) and `docs/v2 Plans/v2/post-detail.html` (full post).
+ * Markup covers the in-feed post variant and the full post.
  *
  * Supported post types: text, photo, file, link, poll, announcement,
  *   activity, media, discussion, job, share.

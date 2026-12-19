@@ -2,10 +2,11 @@
 /**
  * Forum reports land in the BuddyNext moderation queue and close on both sides.
  *
- * Jetonomy is not loaded in BuddyNext's suite, so its flag model and moderation
- * service are stubbed below with the behaviour the bridge relies on (Jetonomy
- * 2.0.7): a trash resolves the item's pending flags and fires
- * jetonomy_content_moderated synchronously, and refuses a restricted actor.
+ * Without the real Jetonomy (BUDDYNEXT_TEST_PARTNERS=jetonomy) its flag model and
+ * moderation service are stubbed below with the behaviour the bridge relies on
+ * (Jetonomy 2.0.7): a trash resolves the item's pending flags and fires
+ * jetonomy_content_moderated synchronously, and refuses a restricted actor. With
+ * it, the same tests run on its real models and tables.
  *
  * @package BuddyNext\Tests\Bridges
  */
@@ -96,15 +97,26 @@ namespace BuddyNext\Tests\Bridges {
 		private int $author;
 		private int $reporter;
 
+		/**
+		 * Whether the stand-ins above are in use rather than the real Jetonomy.
+		 *
+		 * @var bool
+		 */
+		private bool $stand_in = false;
+
 		public function set_up(): void {
 			parent::set_up();
 			Installer::run();
 			global $wpdb;
+			$this->stand_in = property_exists( \Jetonomy\Moderation\Moderation_Service::class, 'restricted' );
 			// phpcs:disable WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-			$wpdb->query( "CREATE TABLE IF NOT EXISTS {$wpdb->prefix}jt_posts ( id BIGINT UNSIGNED NOT NULL, space_id BIGINT UNSIGNED NOT NULL DEFAULT 0, author_id BIGINT UNSIGNED NOT NULL DEFAULT 0, slug VARCHAR(200) NOT NULL DEFAULT '', title TEXT NULL, content_plain LONGTEXT NULL, is_private TINYINT(1) NOT NULL DEFAULT 0, is_anonymous TINYINT(1) NOT NULL DEFAULT 0, reply_count INT NOT NULL DEFAULT 0, vote_score INT NOT NULL DEFAULT 0, created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, status VARCHAR(20) NOT NULL DEFAULT 'publish', PRIMARY KEY (id) ) DEFAULT CHARSET=utf8mb4" );
-			$wpdb->query( "CREATE TABLE IF NOT EXISTS {$wpdb->prefix}jt_spaces ( id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT, slug VARCHAR(200) NOT NULL DEFAULT '', title VARCHAR(200) NOT NULL DEFAULT '', visibility VARCHAR(20) NOT NULL DEFAULT 'public', author_id BIGINT UNSIGNED NOT NULL DEFAULT 0, status VARCHAR(20) NOT NULL DEFAULT 'active', PRIMARY KEY (id) ) DEFAULT CHARSET=utf8mb4" );
-			$wpdb->query( "CREATE TABLE IF NOT EXISTS {$wpdb->prefix}jt_replies ( id BIGINT UNSIGNED NOT NULL, post_id BIGINT UNSIGNED NOT NULL DEFAULT 0, author_id BIGINT UNSIGNED NOT NULL DEFAULT 0, content LONGTEXT NULL, content_plain LONGTEXT NULL, is_private TINYINT(1) NOT NULL DEFAULT 0, is_anonymous TINYINT(1) NOT NULL DEFAULT 0, parent_id BIGINT UNSIGNED NULL, status VARCHAR(20) NOT NULL DEFAULT 'publish', PRIMARY KEY (id) ) DEFAULT CHARSET=utf8mb4" );
-			$wpdb->query( "CREATE TABLE IF NOT EXISTS {$wpdb->prefix}jt_flags ( id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT, reporter_id BIGINT UNSIGNED NOT NULL DEFAULT 0, object_type VARCHAR(10) NOT NULL DEFAULT 'post', object_id BIGINT UNSIGNED NOT NULL DEFAULT 0, reason VARCHAR(20) NOT NULL DEFAULT 'other', description TEXT NULL, status VARCHAR(10) NOT NULL DEFAULT 'pending', resolved_by BIGINT UNSIGNED NULL, PRIMARY KEY (id) ) DEFAULT CHARSET=utf8mb4" );
+			// The stand-ins' shadow tables; the real Jetonomy installed its own.
+			if ( $this->stand_in ) {
+				$wpdb->query( "CREATE TABLE IF NOT EXISTS {$wpdb->prefix}jt_posts ( id BIGINT UNSIGNED NOT NULL, space_id BIGINT UNSIGNED NOT NULL DEFAULT 0, author_id BIGINT UNSIGNED NOT NULL DEFAULT 0, slug VARCHAR(200) NOT NULL DEFAULT '', title TEXT NULL, content_plain LONGTEXT NULL, is_private TINYINT(1) NOT NULL DEFAULT 0, is_anonymous TINYINT(1) NOT NULL DEFAULT 0, reply_count INT NOT NULL DEFAULT 0, vote_score INT NOT NULL DEFAULT 0, created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, status VARCHAR(20) NOT NULL DEFAULT 'publish', PRIMARY KEY (id) ) DEFAULT CHARSET=utf8mb4" );
+				$wpdb->query( "CREATE TABLE IF NOT EXISTS {$wpdb->prefix}jt_spaces ( id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT, slug VARCHAR(200) NOT NULL DEFAULT '', title VARCHAR(200) NOT NULL DEFAULT '', visibility VARCHAR(20) NOT NULL DEFAULT 'public', author_id BIGINT UNSIGNED NOT NULL DEFAULT 0, status VARCHAR(20) NOT NULL DEFAULT 'active', PRIMARY KEY (id) ) DEFAULT CHARSET=utf8mb4" );
+				$wpdb->query( "CREATE TABLE IF NOT EXISTS {$wpdb->prefix}jt_replies ( id BIGINT UNSIGNED NOT NULL, post_id BIGINT UNSIGNED NOT NULL DEFAULT 0, author_id BIGINT UNSIGNED NOT NULL DEFAULT 0, content LONGTEXT NULL, content_plain LONGTEXT NULL, is_private TINYINT(1) NOT NULL DEFAULT 0, is_anonymous TINYINT(1) NOT NULL DEFAULT 0, parent_id BIGINT UNSIGNED NULL, status VARCHAR(20) NOT NULL DEFAULT 'publish', PRIMARY KEY (id) ) DEFAULT CHARSET=utf8mb4" );
+				$wpdb->query( "CREATE TABLE IF NOT EXISTS {$wpdb->prefix}jt_flags ( id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT, reporter_id BIGINT UNSIGNED NOT NULL DEFAULT 0, object_type VARCHAR(10) NOT NULL DEFAULT 'post', object_id BIGINT UNSIGNED NOT NULL DEFAULT 0, reason VARCHAR(20) NOT NULL DEFAULT 'other', description TEXT NULL, status VARCHAR(10) NOT NULL DEFAULT 'pending', resolved_by BIGINT UNSIGNED NULL, PRIMARY KEY (id) ) DEFAULT CHARSET=utf8mb4" );
+			}
 			// phpcs:enable WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 
 			if ( ! has_action( 'jetonomy_after_create_flag' ) ) {
@@ -119,8 +131,10 @@ namespace BuddyNext\Tests\Bridges {
 					}
 				}
 			}
-			\Jetonomy\Moderation\Moderation_Service::$restricted = array();
-			\Jetonomy\Models\Flag::$sibling_calls                = 0;
+			if ( $this->stand_in ) {
+				\Jetonomy\Moderation\Moderation_Service::$restricted = array();
+				\Jetonomy\Models\Flag::$sibling_calls                = 0;
+			}
 			update_option( 'buddynext_report_rate_limit', 0 );
 
 			$this->mod       = new ModerationService();
@@ -182,8 +196,12 @@ namespace BuddyNext\Tests\Bridges {
 
 		public function tear_down(): void {
 			global $wpdb;
-			foreach ( array( 'jt_posts', 'jt_spaces', 'jt_replies', 'jt_flags' ) as $table ) {
-				$wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}{$table}" ); // phpcs:ignore WordPress.DB
+			if ( $this->stand_in ) {
+				foreach ( array( 'jt_posts', 'jt_spaces', 'jt_replies', 'jt_flags' ) as $table ) {
+					$wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}{$table}" ); // phpcs:ignore WordPress.DB
+				}
+			} else {
+				wp_cache_flush(); // The real models cached rows this test wrote and the rollback removed.
 			}
 			parent::tear_down();
 		}
@@ -255,7 +273,11 @@ namespace BuddyNext\Tests\Bridges {
 
 		public function test_a_restricted_moderator_is_refused_and_nothing_changes(): void {
 			$this->flag( 'reply', 3100, $this->reporter );
-			\Jetonomy\Moderation\Moderation_Service::$restricted = array( $this->moderator );
+			if ( $this->stand_in ) {
+				\Jetonomy\Moderation\Moderation_Service::$restricted = array( $this->moderator );
+			} else {
+				$this->assertGreaterThan( 0, \Jetonomy\Models\Restriction::ban( $this->moderator, 'global_ban', 0 ), 'the forum bans the moderator' );
+			}
 
 			$this->assertWPError( $this->mod->remove_content( $this->mod->open_report_id_for( 'jetonomy_reply', 3100 ), $this->moderator ) );
 			$this->assertSame( 'publish', $this->jt_status( 'jt_replies', 3100 ) );
@@ -282,13 +304,17 @@ namespace BuddyNext\Tests\Bridges {
 		public function test_closing_in_jetonomy_closes_the_buddynext_report_without_echo(): void {
 			global $wpdb;
 			$flag_id   = $this->flag( 'post', 310, $this->reporter );
+			$other     = $this->flag( 'post', 310, 0 ); // A sibling an echo back to Jetonomy would resolve.
 			$forum_mod = self::factory()->user->create(); // Not a BuddyNext moderator.
 
 			$wpdb->update( $wpdb->prefix . 'jt_flags', array( 'status' => 'dismissed' ), array( 'id' => $flag_id ) ); // phpcs:ignore WordPress.DB
 			do_action( 'jetonomy_flag_resolved', $flag_id, 'dismissed', $forum_mod );
 
 			$this->assertSame( 'dismissed', $this->bn_status( 'jetonomy_topic', 310 ) );
-			$this->assertSame( 0, \Jetonomy\Models\Flag::$sibling_calls, 'the BuddyNext close does not bounce back to Jetonomy' );
+			if ( $this->stand_in ) {
+				$this->assertSame( 0, \Jetonomy\Models\Flag::$sibling_calls, 'the BuddyNext close does not bounce back to Jetonomy' );
+			}
+			$this->assertSame( 'pending', $this->jt_select( "SELECT status FROM {p}jt_flags WHERE id = {$other}" ), 'the BuddyNext close does not bounce back to Jetonomy' );
 
 			// A forum trash closes a fresh report as resolved.
 			$this->flag( 'reply', 3100, $this->reporter );
@@ -320,6 +346,7 @@ namespace BuddyNext\Tests\Bridges {
 			// And the other way round: removing a reported card trashes the topic and
 			// closes its forum report.
 			$wpdb->update( $wpdb->prefix . 'jt_posts', array( 'status' => 'publish' ), array( 'id' => 310 ) ); // phpcs:ignore WordPress.DB
+			wp_cache_flush(); // The real Post model cached the trashed row.
 			do_action( 'jetonomy_post_publish_transition', 310, 1, '' );
 			$this->assertIsInt( $this->mod->report( self::factory()->user->create(), 'post', $card, 'spam' ) );
 			$this->flag( 'post', 310, self::factory()->user->create() );

@@ -147,14 +147,16 @@ do_action( 'buddynext_part_post_byline_before', $args );
 			<?php endif; ?>
 
 			<?php
-			$bn_byline_meta = (string) apply_filters(
-				'buddynext_post_byline_meta_html',
-				'',
-				(int) $args['author_id'],
-				(int) $args['bn_post_id']
+			$bn_byline_meta = buddynext_kses_filtered_html(
+				(string) apply_filters(
+					'buddynext_post_byline_meta_html',
+					'',
+					(int) $args['author_id'],
+					(int) $args['bn_post_id']
+				)
 			);
 			if ( '' !== $bn_byline_meta ) {
-				echo $bn_byline_meta; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- pre-escaped by hooked plugin per filter contract
+				echo $bn_byline_meta; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- sanitized by buddynext_kses_filtered_html().
 			}
 			?>
 		</div>

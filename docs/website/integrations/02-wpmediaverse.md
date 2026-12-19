@@ -30,6 +30,8 @@ With the companion active, members can attach photos and other media to their ac
 
 A public upload made directly in MediaVerse also posts a shared-media card to the activity feed. It is deferred by a couple of minutes and de-duplicated, so a photo added through the BuddyNext composer never posts twice. Private uploads never post. The owner can stop these cards with the **Feed** switch on the Media row in Integration Settings.
 
+The **Media** tab of community search lists posts with media and MediaVerse items whose title or description match, including photos that were never posted. Each member sees only the items MediaVerse lets them see: public and members items, their own, and followers-only or friends-only items of people they follow or are friends with.
+
 Feed posts follow their photos. Trash a photo in MediaVerse and a post with nothing left to show leaves the feed; restore it and the same post comes back with its reactions and comments; delete it permanently and the post is removed rather than left empty. A post with several photos keeps the ones that remain.
 
 ### Reporting media, and blocking an uploader
@@ -95,10 +97,10 @@ One BuddyNext setting does apply to media, on **Settings > General**:
 
 | Choice | What happens |
 |---|---|
-| Open the activity it was posted in (default) | A media item's own `/media/` page redirects to the post it was shared in. Media is never exposed as a separate public URL, and viewers stay in the feed where the comments and reactions are. |
+| Open the activity it was posted in (default) | A media item's own `/media/` page redirects to the post it was shared in. Media is never exposed as a separate public URL, and viewers stay in the feed where the comments and reactions are. An item that was never posted opens on its owner's Media tab; with the Media tab switched off it goes to the Explore page instead. |
 | Open a dedicated media page | Each item keeps its own standalone page, which suits gallery-style sites where the image is the destination rather than the conversation around it. |
 
-Notifications follow the same choice: a notification about a comment on a photo, video or audio file opens the post it was shared in, or the media page when you pick the dedicated page.
+Notifications follow the same choice: a notification about a comment or favourite on a photo, video or audio file opens the post it was shared in (or the item on its owner's Media tab when it was never posted), or the media page when you pick the dedicated page.
 
 The setting is only available while MediaVerse is active - without the companion there is no media page for it to control, so it appears switched off.
 

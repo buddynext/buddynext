@@ -431,6 +431,9 @@ class BlockRegistrar {
 	 * @return string
 	 */
 	public function render_trending_hashtags( array $attributes ): string {
+		if ( ! buddynext_feature_enabled( 'hashtags' ) ) {
+			return '';
+		}
 		$count   = (int) ( $attributes['count'] ?? 8 );
 		$display = sanitize_key( $attributes['display'] ?? 'list' );
 

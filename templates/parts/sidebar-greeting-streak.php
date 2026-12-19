@@ -4,8 +4,7 @@
  *
  * Personalized "Good morning, {name}" greeting card with the viewer's
  * current activity streak and a 7-day strip showing which days they were
- * active. Mirrors the v2 prototype right-sidebar opener in
- * `docs/v2 Plans/v2/home-feed.html`.
+ * active.
  *
  * Render shape:
  *

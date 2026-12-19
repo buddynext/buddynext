@@ -44,6 +44,16 @@ class TokenServiceTest extends \WP_UnitTestCase {
 	/**
 	 * The default token map contains the font-body token.
 	 */
+	/**
+	 * A card surface is BuddyNext's surface, not the theme's page base: Reign's dark base
+	 * is near-black, which painted every card darker than the page around it.
+	 */
+	public function test_card_surface_does_not_follow_the_page_base(): void {
+		$defaults = $this->service->get_defaults();
+		$this->assertStringNotContainsString( '--wp--preset--color--base', $defaults['--surface'] );
+		$this->assertSame( 'var(--bn-surface)', $defaults['--surface'] );
+	}
+
 	public function test_get_defaults_includes_font_body(): void {
 		$defaults = $this->service->get_defaults();
 		$this->assertArrayHasKey( '--font-body', $defaults );

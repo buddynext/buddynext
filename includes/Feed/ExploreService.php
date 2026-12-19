@@ -587,8 +587,7 @@ class ExploreService {
 	 * Bounded by the pick cap (10) and the card limit; both subqueries ride
 	 * existing indexes (bn_spaces.category, bn_space_members.user_feed).
 	 * Returns an empty array for guests, blank interests, or no matches — the
-	 * caller falls back to the newest-spaces garnish (additive signal, plan
-	 * §4.3 in docs/plans/interests-personalization.md).
+	 * caller falls back to the newest-spaces garnish (additive signal).
 	 *
 	 * @param int $user_id Viewing user ID (0 = guest).
 	 * @param int $limit   Max cards.

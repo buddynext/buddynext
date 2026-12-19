@@ -130,6 +130,7 @@ do_action( 'buddynext_part_search_result_section_posts_before', $args );
 			$shares_c     = (int) ( $post_item['shares'] ?? 0 );
 			$snippet_src  = (string) ( $post_item['snippet_source'] ?? '' );
 			$cover_label  = (string) ( $post_item['cover_label'] ?? '' );
+			$post_url     = \BuddyNext\Core\PageRouter::post_url( (int) ( $post_item['id'] ?? 0 ) );
 			$snippet_html = '' !== $cover_label
 				? '<em class="bn-search-row__cover">' . esc_html( $cover_label ) . '</em>'
 				: ( null !== $bn_highlight_fn
@@ -147,9 +148,9 @@ do_action( 'buddynext_part_search_result_section_posts_before', $args );
 					<?php endif; ?>
 					<span class="bn-badge" data-tone="info"><?php esc_html_e( 'Post', 'buddynext' ); ?></span>
 				</header>
-				<div class="bn-search-row__text">
+				<a class="bn-search-row__text bn-search-row__open" href="<?php echo esc_url( $post_url ); ?>">
 					<?php echo $snippet_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- highlight_fn returns safe HTML. ?>
-				</div>
+				</a>
 				<?php if ( $reactions || $comments_c || $shares_c ) : ?>
 					<footer class="bn-search-row__stats">
 						<span class="bn-search-row__stat">

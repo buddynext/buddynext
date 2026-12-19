@@ -306,6 +306,11 @@ class SetupWizard {
 			}
 		}
 
+		// A finished site opens on Setup complete, whatever step marker it was left with.
+		if ( $this->is_complete() ) {
+			return $keys[ count( $keys ) - 1 ];
+		}
+
 		if ( \BuddyNext\Support\Text::is_digits( $stored ) ) {
 			$idx = max( 1, (int) $stored ) - 1;
 			return $keys[ $idx ] ?? $keys[ count( $keys ) - 1 ];
@@ -385,6 +390,10 @@ class SetupWizard {
 	 */
 	public function finish(): void {
 		update_option( self::OPTION_COMPLETE, '1' );
+		$keys = $this->step_keys();
+		if ( array() !== $keys ) {
+			update_option( self::OPTION_STEP, $keys[ count( $keys ) - 1 ] );
+		}
 		/**
 		 * Fires when the BuddyNext admin setup wizard is completed.
 		 */
@@ -468,12 +477,13 @@ class SetupWizard {
 		if ( 'back' === $wizard_action ) {
 			$keys = $this->step_keys();
 			$pos  = array_search( $this->current_step_key(), $keys, true );
+			$args = array( 'page' => 'buddynext-setup' );
 			if ( is_int( $pos ) && $pos > 0 ) {
 				update_option( self::OPTION_STEP, $keys[ $pos - 1 ] );
+				// Named, so Back also works on a finished site, which otherwise opens on Setup complete.
+				$args['step'] = $keys[ $pos - 1 ];
 			}
-			wp_safe_redirect(
-				add_query_arg( 'page', 'buddynext-setup', admin_url( 'admin.php' ) )
-			);
+			wp_safe_redirect( add_query_arg( $args, admin_url( 'admin.php' ) ) );
 			exit;
 		}
 
@@ -587,13 +597,15 @@ class SetupWizard {
 	 */
 	private function save_step_registration(): void {
 		// phpcs:disable WordPress.Security.NonceVerification.Missing -- nonce verified in handle_step_submit().
-		$this->save_settings(
-			array(
-				'reg_mode'          => self::reg_mode_from_post(),
-				'email_verify'      => isset( $_POST['email_verify'] ),
-				'private_community' => isset( $_POST['private_community'] ),
-			)
+		$settings = array(
+			'reg_mode'          => self::reg_mode_from_post(),
+			'private_community' => isset( $_POST['private_community'] ),
 		);
+		// The row is shown only while the Verification feature is on; off, the stored choice stays.
+		if ( buddynext_feature_enabled( 'verification' ) ) {
+			$settings['email_verify'] = isset( $_POST['email_verify'] );
+		}
+		$this->save_settings( $settings );
 		// phpcs:enable WordPress.Security.NonceVerification.Missing
 	}
 
@@ -1032,6 +1044,7 @@ class SetupWizard {
 			<?php endforeach; ?>
 		</fieldset>
 
+		<?php if ( buddynext_feature_enabled( 'verification' ) ) : ?>
 		<label class="bn-wizard__switch" for="bn-wiz-email-verify">
 			<span class="bn-wizard__switch-text">
 				<span class="bn-wizard__switch-title"><?php esc_html_e( 'Require email verification', 'buddynext' ); ?></span>
@@ -1047,28 +1060,29 @@ class SetupWizard {
 			<span class="bn-wizard__switch-track" aria-hidden="true"></span>
 		</label>
 
-		<?php
-		/*
-		 * The lockout this toggle can cause, said out loud next to it.
-		 *
-		 * Requiring verification on a site that cannot send mail locks every new
-		 * member out at signup, with no way in and nothing on screen to explain it.
-		 * Fresh self-hosted WordPress frequently cannot send mail, and there was no
-		 * guard rail here at all - the owner had no way to know the risk existed.
-		 *
-		 * A link to the email tester rather than a second tester built into the
-		 * wizard: Settings > Email Templates already sends a real message through the
-		 * same sender configuration this feature will use, so it proves the actual
-		 * thing. A wizard-local check would either duplicate that or prove something
-		 * weaker.
-		 */
-		?>
+			<?php
+			/*
+			* The lockout this toggle can cause, said out loud next to it.
+			*
+			* Requiring verification on a site that cannot send mail locks every new
+			* member out at signup, with no way in and nothing on screen to explain it.
+			* Fresh self-hosted WordPress frequently cannot send mail, and there was no
+			* guard rail here at all - the owner had no way to know the risk existed.
+			*
+			* A link to the email tester rather than a second tester built into the
+			* wizard: Settings > Email Templates already sends a real message through the
+			* same sender configuration this feature will use, so it proves the actual
+			* thing. A wizard-local check would either duplicate that or prove something
+			* weaker.
+			*/
+			?>
 		<p class="bn-wizard__switch-caution">
 			<?php esc_html_e( 'Only switch this on if this site can send email. If it cannot, every new member is stuck at signup with no way in.', 'buddynext' ); ?>
 			<a href="<?php echo esc_url( admin_url( 'admin.php?page=buddynext&tab=templates' ) ); ?>" target="_blank" rel="noopener">
 				<?php esc_html_e( 'Send yourself a test email first', 'buddynext' ); ?>
 			</a>
 		</p>
+		<?php endif; ?>
 
 		<?php
 		// Community visibility (view access), distinct from the registration mode
@@ -1237,7 +1251,7 @@ class SetupWizard {
 		// NOTE: the former 'interests' preset is gone — the Interests group is
 		// core-seeded by the Installer as a system field (category_multiselect
 		// backed by the owner's space categories), so it is never optional and
-		// cannot drift. See docs/plans/interests-personalization.md.
+		// cannot drift.
 	}
 
 

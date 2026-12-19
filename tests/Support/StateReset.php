@@ -65,6 +65,8 @@ final class StateReset implements BeforeTestHook {
 	public const MEMOS = array(
 		// Sprite mode is per page render; a test that opens it must not leave the next
 		// test's icons as <use> references to a sprite that was never printed.
+		// An auto-join run in progress cannot outlive the request that started it.
+		\BuddyNext\Spaces\AutoJoinBackfill::class          => array( 'depth' => 0 ),
 		// A system join in progress cannot outlive the request that started it.
 		\BuddyNext\Spaces\SpaceLinkService::class          => array(
 			'system_depth' => 0,
@@ -97,6 +99,14 @@ final class StateReset implements BeforeTestHook {
 		),
 		\BuddyNext\Notifications\EmailDefaults::class     => array(
 			'seeds' => array(),
+		),
+		// Onboarding suggestions are computed once per request.
+		\BuddyNext\Onboarding\OnboardingService::class => array(
+			'suggestions' => array(),
+		),
+		// Avatar file checks are remembered for one request.
+		\BuddyNext\Profile\AvatarService::class         => array(
+			'file_checked' => array(),
 		),
 		// Modules switched off by a failure last only for the request that failed.
 		\BuddyNext\Addons\ModuleWiring::class              => array(
@@ -300,6 +310,11 @@ final class StateReset implements BeforeTestHook {
 	 * @return void
 	 */
 	public function executeBeforeTest( string $test ): void {
+		// WordPress builds the route table once per server, so under random order the first
+		// test to make a REST request decided which feature-gated routes every later test
+		// saw. Each test gets a server built from the switches its own set_up() sets.
+		$GLOBALS['wp_rest_server'] = null;
+
 		// The nav registry is filled from the buddynext_register_nav action the first time it is resolved. A test that
 		// resets it, or removes that action, would otherwise leave every later test with a stripped registry: start
 		// each test with a fresh resolve, so the providers fire again from the hooks the test sees.

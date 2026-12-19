@@ -21,13 +21,34 @@ class JetonomyBridgeTest extends \WP_UnitTestCase {
 	private int $user_id;
 	private int $author_id;
 
+	/**
+	 * Whether the Jetonomy stand-ins are in use rather than the real plugin.
+	 *
+	 * @var bool
+	 */
+	private bool $stand_in = false;
+
 	public function set_up(): void {
 		parent::set_up();
 		Installer::run();
 
-		// Bridge reads discussion title/content/author from jt_posts —
-		// Jetonomy's table that this plugin doesn't ship. Create a minimal
-		// shadow table for the duration of these tests.
+		$this->stand_in = property_exists( \Jetonomy\Models\Space::class, 'rows' );
+		if ( $this->stand_in ) {
+			$this->create_shadow_tables();
+		}
+
+		// Plugin class stub is registered in tests/bootstrap.php.
+		$this->bridge = new JetonomyBridge();
+		$this->bridge->init();
+		$this->user_id   = self::factory()->user->create();
+		$this->author_id = self::factory()->user->create();
+	}
+
+	/**
+	 * Without the real Jetonomy, the bridge reads discussion title/content/author from
+	 * jt_posts, a table this plugin doesn't ship: minimal shadow tables stand in.
+	 */
+	private function create_shadow_tables(): void {
 		global $wpdb;
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$wpdb->query(
@@ -89,17 +110,16 @@ class JetonomyBridgeTest extends \WP_UnitTestCase {
 			) DEFAULT CHARSET=utf8mb4"
 		);
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-
-		// Plugin class stub is registered in tests/bootstrap.php.
-		$this->bridge = new JetonomyBridge();
-		$this->bridge->init();
-		$this->user_id   = self::factory()->user->create();
-		$this->author_id = self::factory()->user->create();
 	}
 
 	public function tear_down(): void {
 		// A test above resets the shared nav registry and leaves only this bridge's items in it: start the next test clean.
 		\BuddyNext\Nav\NavRegistry::instance()->reset();
+		if ( ! $this->stand_in ) {
+			wp_cache_flush(); // The real models cached rows this test wrote and the rollback removed.
+			parent::tear_down();
+			return;
+		}
 		global $wpdb;
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}jt_posts" );
@@ -108,6 +128,40 @@ class JetonomyBridgeTest extends \WP_UnitTestCase {
 		$wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}jt_space_members" );
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		parent::tear_down();
+	}
+
+	/**
+	 * A forum with these columns: a real Jetonomy forum, or the stand-in's row under $stub_id.
+	 *
+	 * @param int                  $stub_id Id the stand-in files the row under.
+	 * @param array<string,string> $columns visibility, join_policy, status.
+	 * @return int Forum id.
+	 */
+	private function forum( int $stub_id, array $columns ): int {
+		if ( $this->stand_in ) {
+			\Jetonomy\Models\Space::$rows[ $stub_id ] = $columns;
+			return $stub_id;
+		}
+		$named = array(
+			'title' => 'Forum ' . $stub_id,
+			'slug'  => 'forum-' . $stub_id . '-' . wp_generate_password( 6, false ),
+		);
+		$id    = \Jetonomy\Models\Space::create( $named + $columns, 0 );
+		$this->assertIsInt( $id );
+		$this->assertGreaterThan( 0, $id );
+		return $id;
+	}
+
+	/**
+	 * A forum column as stored now.
+	 *
+	 * @param int    $id     Forum id.
+	 * @param string $column Column.
+	 * @return string
+	 */
+	private function forum_column( int $id, string $column ): string {
+		$row = $this->stand_in ? (object) ( \Jetonomy\Models\Space::$rows[ $id ] ?? array() ) : \Jetonomy\Models\Space::find( $id );
+		return (string) ( $row->$column ?? '' );
 	}
 
 	/**
@@ -1025,7 +1079,19 @@ class JetonomyBridgeTest extends \WP_UnitTestCase {
 	 * runs as a mirror write, so it pays no forum join award (only the space creation pays).
 	 */
 	public function test_provisioning_the_forum_is_a_mirror_write_so_the_owner_row_pays_nothing(): void {
-		\Jetonomy\Models\Space::$created_as_mirror = array();
+		$seeded = array();
+		if ( $this->stand_in ) {
+			\Jetonomy\Models\Space::$created_as_mirror = array();
+		} else {
+			// The real model seeds the creator's admin row through SpaceMember::add(), which asks this filter.
+			add_filter(
+				'jetonomy_before_join_space',
+				static function ( $proceed ) use ( &$seeded ) {
+					$seeded[] = \BuddyNext\Feed\IntegrationActivity::is_mirror();
+					return $proceed;
+				}
+			);
+		}
 		$space_id = ( new \BuddyNext\Spaces\SpaceService() )->create(
 			self::factory()->user->create(),
 			array(
@@ -1035,7 +1101,7 @@ class JetonomyBridgeTest extends \WP_UnitTestCase {
 		);
 
 		$this->assertGreaterThan( 0, $this->bridge->provision_space_forum( (int) $space_id ) );
-		$this->assertSame( array( true ), \Jetonomy\Models\Space::$created_as_mirror );
+		$this->assertSame( array( true ), $this->stand_in ? \Jetonomy\Models\Space::$created_as_mirror : $seeded );
 	}
 
 	/**
@@ -1346,7 +1412,7 @@ class JetonomyBridgeTest extends \WP_UnitTestCase {
 				'type' => 'open',
 			)
 		);
-		$forum_id = 987654;
+		$forum_id = $this->stand_in ? 987654 : $this->forum( 987654, array() );
 		update_space_meta( $space_id, 'jetonomy_forum_id', $forum_id );
 		$read = static fn(): string => (string) ( \Jetonomy\Models\Space::get_settings( $forum_id )['who_can_post'] ?? '' );
 
@@ -1375,7 +1441,11 @@ class JetonomyBridgeTest extends \WP_UnitTestCase {
 		$this->assertSame( 'moderators', $read() );
 
 		// ...and only once.
-		\Jetonomy\Models\Space::$settings[ $forum_id ] = array();
+		if ( $this->stand_in ) {
+			\Jetonomy\Models\Space::$settings[ $forum_id ] = array();
+		} else {
+			\Jetonomy\Models\Space::update( $forum_id, array( 'settings' => '{}' ) );
+		}
 		$bridge->backfill_discussion_posting();
 		$this->assertSame( '', $read() );
 	}
@@ -2179,27 +2249,29 @@ class JetonomyBridgeTest extends \WP_UnitTestCase {
 	 */
 	public function test_a_linked_forum_cannot_be_edited_away_from_its_space(): void {
 		$space_id = (int) ( new \BuddyNext\Spaces\SpaceService() )->create( self::factory()->user->create(), array( 'name' => 'Follows', 'slug' => 'follows-' . wp_rand( 1000, 9999 ) ) );
-		update_space_meta( $space_id, 'jetonomy_forum_id', '9101' );
-		\Jetonomy\Models\Space::$rows[9101] = array( 'visibility' => 'public', 'join_policy' => 'open', 'status' => 'active' );
+		$forum    = $this->forum( 9101, array( 'visibility' => 'public', 'join_policy' => 'open', 'status' => 'active' ) );
+		update_space_meta( $space_id, 'jetonomy_forum_id', (string) $forum );
 
 		foreach ( array( 'visibility' => 'private', 'join_policy' => 'approval', 'status' => 'archived' ) as $field => $value ) {
-			$refused = $this->bridge->refuse_forum_drift( true, 9101, array( $field => $value ) );
+			$refused = $this->bridge->refuse_forum_drift( true, $forum, array( $field => $value ) );
 			$this->assertWPError( $refused, $field );
 			$this->assertSame( 'bn_forum_follows_space', $refused->get_error_code() );
 			$this->assertSame( 409, $refused->get_error_data()['status'] );
 		}
 
 		// Everything else about a forum is the forum admin's own to edit, and a form that re-sends today's values is fine.
-		$this->assertTrue( $this->bridge->refuse_forum_drift( true, 9101, array( 'title' => 'New name', 'description' => 'x' ) ) );
-		$this->assertTrue( $this->bridge->refuse_forum_drift( true, 9101, array( 'title' => 'T', 'visibility' => 'public', 'join_policy' => 'open', 'status' => 'active' ) ) );
+		$this->assertTrue( $this->bridge->refuse_forum_drift( true, $forum, array( 'title' => 'New name', 'description' => 'x' ) ) );
+		$this->assertTrue( $this->bridge->refuse_forum_drift( true, $forum, array( 'title' => 'T', 'visibility' => 'public', 'join_policy' => 'open', 'status' => 'active' ) ) );
 
 		// Another plugin's refusal stands, and a forum that belongs to no Space is its admin's to change.
 		$other = new \WP_Error( 'other', 'Refused elsewhere.' );
-		$this->assertSame( $other, $this->bridge->refuse_forum_drift( $other, 9101, array( 'visibility' => 'private' ) ) );
-		\Jetonomy\Models\Space::$rows[9102] = array( 'visibility' => 'public', 'join_policy' => 'open', 'status' => 'active' );
-		$this->assertTrue( $this->bridge->refuse_forum_drift( true, 9102, array( 'visibility' => 'private' ) ), 'A forum that belongs to no Space is its admin\'s to change.' );
+		$this->assertSame( $other, $this->bridge->refuse_forum_drift( $other, $forum, array( 'visibility' => 'private' ) ) );
+		$unlinked = $this->forum( 9102, array( 'visibility' => 'public', 'join_policy' => 'open', 'status' => 'active' ) );
+		$this->assertTrue( $this->bridge->refuse_forum_drift( true, $unlinked, array( 'visibility' => 'private' ) ), 'A forum that belongs to no Space is its admin\'s to change.' );
 
-		\Jetonomy\Models\Space::$rows = array();
+		if ( $this->stand_in ) {
+			\Jetonomy\Models\Space::$rows = array();
+		}
 	}
 
 	/**
@@ -2208,19 +2280,21 @@ class JetonomyBridgeTest extends \WP_UnitTestCase {
 	 */
 	public function test_the_bridges_own_forum_writes_pass_the_guard_and_every_other_writer_is_refused(): void {
 		$space_id = (int) ( new \BuddyNext\Spaces\SpaceService() )->create( self::factory()->user->create(), array( 'name' => 'Own write', 'slug' => 'own-write-' . wp_rand( 1000, 9999 ) ) );
-		update_space_meta( $space_id, 'jetonomy_forum_id', '9103' );
-		\Jetonomy\Models\Space::$rows[9103] = array( 'visibility' => 'public', 'join_policy' => 'open', 'status' => 'active' );
+		$forum    = $this->forum( 9103, array( 'visibility' => 'public', 'join_policy' => 'open', 'status' => 'active' ) );
+		update_space_meta( $space_id, 'jetonomy_forum_id', (string) $forum );
 		add_filter( 'jetonomy_before_update_space', array( $this->bridge, 'refuse_forum_drift' ), 10, 3 );
 
-		$other = \Jetonomy\Models\Space::update( 9103, array( 'visibility' => 'private' ) );
+		$other = \Jetonomy\Models\Space::update( $forum, array( 'visibility' => 'private' ) );
 		$this->assertWPError( $other, 'Any other writer is refused.' );
-		$this->assertSame( 'public', \Jetonomy\Models\Space::$rows[9103]['visibility'], 'And the forum is unchanged.' );
+		$this->assertSame( 'public', $this->forum_column( $forum, 'visibility' ), 'And the forum is unchanged.' );
 
-		$this->assertTrue( JetonomyBridge::write_forum( 9103, array( 'visibility' => 'private' ) ), 'The Space\'s own write goes through.' );
-		$this->assertSame( 'private', \Jetonomy\Models\Space::$rows[9103]['visibility'] );
-		$this->assertWPError( \Jetonomy\Models\Space::update( 9103, array( 'visibility' => 'public' ) ), 'The marker does not outlive the write.' );
+		$this->assertTrue( JetonomyBridge::write_forum( $forum, array( 'visibility' => 'private' ) ), 'The Space\'s own write goes through.' );
+		$this->assertSame( 'private', $this->forum_column( $forum, 'visibility' ) );
+		$this->assertWPError( \Jetonomy\Models\Space::update( $forum, array( 'visibility' => 'public' ) ), 'The marker does not outlive the write.' );
 
-		\Jetonomy\Models\Space::$rows = array();
+		if ( $this->stand_in ) {
+			\Jetonomy\Models\Space::$rows = array();
+		}
 	}
 	/**
 	 * Below Jetonomy 2.1.0 (no jetonomy_before_update_space) the bridge is off, and Integrations says which version turns it on.
@@ -2242,6 +2316,9 @@ class JetonomyBridgeTest extends \WP_UnitTestCase {
 	 * @preserveGlobalState disabled
 	 */
 	public function test_nothing_is_provisioned_on_jetonomy_2_0_7(): void {
+		if ( defined( 'JETONOMY_VERSION' ) ) {
+			$this->markTestSkipped( 'Defines JETONOMY_VERSION 2.0.7 to stand in for an old Jetonomy; the real Jetonomy is loaded in this run.' );
+		}
 		define( 'JETONOMY_VERSION', '2.0.7' );
 		$space_id = (int) ( new \BuddyNext\Spaces\SpaceService() )->create( self::factory()->user->create(), array( 'name' => 'Old Jetonomy', 'slug' => 'old-jt-' . wp_rand( 1000, 9999 ) ) );
 		$this->assertSame( 0, ( new JetonomyBridge() )->provision_space_forum( $space_id ) );
@@ -2271,6 +2348,9 @@ class JetonomyBridgeTest extends \WP_UnitTestCase {
 	 * @preserveGlobalState disabled
 	 */
 	public function test_a_linked_forum_cannot_be_opened_up_over_rest_below_the_floor(): void {
+		if ( defined( 'JETONOMY_VERSION' ) ) {
+			$this->markTestSkipped( 'Defines JETONOMY_VERSION 2.0.7 to stand in for an old Jetonomy; the real Jetonomy is loaded in this run.' );
+		}
 		define( 'JETONOMY_VERSION', '2.0.7' );
 		$bridge = new JetonomyBridge();
 		$bridge->init();

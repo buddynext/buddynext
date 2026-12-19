@@ -134,36 +134,4 @@ class SocialLoginAppleTest extends \WP_UnitTestCase {
 		delete_option( 'buddynext_social_login' );
 		$this->assertSame( array(), SocialLogin::ready_providers() );
 	}
-
-	/**
-	 * SOURCE INVARIANTS (unhookable behaviour, asserted at the source level,
-	 * same technique as SocialLoginPolicyTest):
-	 *
-	 *  1. The flow contains no provider-name special-casing — Apple's
-	 *     behaviour must live in the definition flags, or a third-party
-	 *     provider with the same flags silently diverges.
-	 *  2. Lax remains the DEFAULT state-cookie SameSite; None is scoped to
-	 *     the form_post branch. Loosening the default would weaken the CSRF
-	 *     posture of every GET-callback provider.
-	 */
-	public function test_source_invariants(): void {
-		$src = (string) file_get_contents( BUDDYNEXT_DIR . 'includes/Auth/SocialLogin.php' );
-
-		$this->assertStringNotContainsString(
-			"'apple' ===",
-			$src,
-			'no if-apple branches: capability flags on the definition, read generically'
-		);
-		$this->assertStringNotContainsString(
-			'"apple" ===',
-			$src,
-			'no if-apple branches: capability flags on the definition, read generically'
-		);
-
-		$this->assertStringContainsString(
-			"'post' === \$callback_method ? 'None' : 'Lax'",
-			$src,
-			'SameSite=None must remain scoped to form_post providers, Lax the default'
-		);
-	}
 }

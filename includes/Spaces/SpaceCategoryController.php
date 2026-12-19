@@ -200,10 +200,13 @@ class SpaceCategoryController extends BaseRestController {
 			if ( ! buddynext_service( 'permissions' )->can( get_current_user_id(), 'buddynext-spaces/create' ) ) {
 				return new WP_Error( 'rest_forbidden', __( 'You cannot create spaces on this site.', 'buddynext' ), array( 'status' => 403 ) );
 			}
-			$rows = array_values(
+			// The same list every create/edit form offers, so a category a plugin reserves
+			// stays out of app and REST pickers too.
+			$allowed = array_map( 'intval', array_column( buddynext_service( 'spaces' )->category_choices( 'sub' === $level ), 'id' ) );
+			$rows    = array_values(
 				array_filter(
 					$this->service()->get_all(),
-					static fn( array $c ): bool => SpaceCategoryService::allows( $c, 'sub' === $level )
+					static fn( array $c ): bool => in_array( (int) $c['id'], $allowed, true )
 				)
 			);
 			return new WP_REST_Response( $rows, 200 );

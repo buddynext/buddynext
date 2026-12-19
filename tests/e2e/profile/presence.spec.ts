@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { loginAs } from '../_fixtures/actor';
-import { ensureUser, userId, setUserMeta, wp, dbScalar, tablePrefix } from '../_fixtures/wp';
+import { ensureUser, userId, setUserMeta, wp, dbScalar, tablePrefix, dbExec } from '../_fixtures/wp';
 
 /**
  * PROFILE presence (online / last-active) — EFFECT-BASED (J-822).
@@ -55,7 +55,7 @@ test.beforeAll(async () => {
 /** Clear B's presence row and heartbeat throttle so each run starts offline. */
 async function clearPresence(): Promise<void> {
     const p = await tablePrefix();
-    await wp(['db', 'query', `DELETE FROM ${p}bn_presence WHERE user_id=${B_ID};`]);
+    await dbExec(`DELETE FROM ${p}bn_presence WHERE user_id=${B_ID};`);
     await wp(['transient', 'delete', `bn_presence_${B_ID}`]).catch(() => undefined);
 }
 

@@ -90,6 +90,7 @@ class AssetService {
 		// always reach the browser (the plugin version string stays fixed
 		// pre-release). One filter covers all BN handles — front-end + admin.
 		add_filter( 'script_module_data_@buddynext/slug', array( $this, 'slug_module_data' ) );
+		add_filter( 'script_module_data_@buddynext/password-strength', array( $this, 'password_module_data' ) );
 		add_filter( 'style_loader_src', array( $this, 'version_by_mtime' ), 20 );
 		add_filter( 'script_loader_src', array( $this, 'version_by_mtime' ), 20 );
 	}
@@ -662,6 +663,15 @@ class AssetService {
 			$this->module_version( 'js/shell/slug.js' )
 		);
 
+		// `@buddynext/password-strength` scores passwords with core's zxcvbn against the
+		// server's minimum (PasswordPolicy), for sign-up, reset and the account change.
+		wp_register_script_module(
+			'@buddynext/password-strength',
+			$this->assets_url . 'js/shell/password-strength.js',
+			array(),
+			$this->module_version( 'js/shell/password-strength.js' )
+		);
+
 		// `@buddynext/nav-init` exposes onNavReady() — the uniform init binder
 		// every store uses so imperative setup re-runs after a client-side
 		// navigation (buddynext:navigated), not only on DOMContentLoaded. It also
@@ -912,6 +922,10 @@ class AssetService {
 			if ( '@buddynext/spaces' === $id ) {
 				$deps[] = array( 'id' => '@buddynext/popover' );
 			}
+			// Every form where a member chooses a password scores it the same way.
+			if ( in_array( $id, array( '@buddynext/auth-signup', '@buddynext/auth-reset', '@buddynext/profile' ), true ) ) {
+				$deps[] = array( 'id' => '@buddynext/password-strength' );
+			}
 			if ( '@buddynext/onboarding' === $id ) {
 				$deps[] = array( 'id' => '@buddynext/initials' );
 			}
@@ -979,6 +993,21 @@ class AssetService {
 				$this->module_version( 'js/' . $path . '.js' )
 			);
 		}
+	}
+
+	/**
+	 * Hand the password module its minimum strength and messages, and load core's zxcvbn.
+	 *
+	 * @param array<string, mixed> $data Module data.
+	 * @return array<string, mixed>
+	 */
+	public function password_module_data( array $data ): array {
+		// Core's zxcvbn, loaded after the page so it never delays first paint.
+		wp_enqueue_script( 'zxcvbn-async' );
+		$data['min']   = \BuddyNext\Auth\PasswordPolicy::min_strength();
+		$data['short'] = __( 'Use at least 8 characters.', 'buddynext' );
+		$data['weak']  = \BuddyNext\Auth\PasswordPolicy::weak_message();
+		return $data;
 	}
 
 	/**
@@ -1629,6 +1658,13 @@ class AssetService {
 					'inviteResetBody'                 => __( 'The current link stops working immediately and a new one is created.', 'buddynext' ),
 					'inviteResetConfirm'              => __( 'Reset link', 'buddynext' ),
 					'inviteRevokeTitle'               => __( 'Turn off the invite link?', 'buddynext' ),
+					'autoJoinApplyTitle'              => __( 'Add existing members to this space?', 'buddynext' ),
+					'autoJoinApplyBody'               => __( 'Every current member who matches auto-join is added now. Large communities are added in the background. You get one notice when it is done, and members can leave at any time.', 'buddynext' ),
+					'autoJoinApplyConfirm'            => __( 'Add members', 'buddynext' ),
+					'autoJoinApplyStarted'            => __( 'Adding existing members. You will get a notice when it is done.', 'buddynext' ),
+					'autoJoinApplyDone'               => __( 'Existing members added.', 'buddynext' ),
+					'autoJoinApplyFailed'             => __( 'Could not add existing members.', 'buddynext' ),
+					'autoJoinApplyNone'               => __( 'Every existing member who matches auto-join is already in this space.', 'buddynext' ),
 					'inviteRevokeBody'                => __( 'The current link stops working immediately and can’t be restored. People who already joined stay members.', 'buddynext' ),
 					'inviteRevokeConfirm'             => __( 'Turn off link', 'buddynext' ),
 					'inviteRevoked'                   => __( 'Invite link turned off.', 'buddynext' ),
@@ -1864,6 +1900,10 @@ class AssetService {
 					'conversationMuted'         => __( 'Conversation muted', 'buddynext' ),
 					'conversationUnmuted'       => __( 'Conversation unmuted', 'buddynext' ),
 					'conversationMuteFailed'    => __( 'Could not update this conversation. Try again.', 'buddynext' ),
+					'conversationPinned'        => __( 'Conversation pinned', 'buddynext' ),
+					'conversationUnpinned'      => __( 'Conversation unpinned', 'buddynext' ),
+					'conversationPinLimit'      => __( 'You have pinned as many conversations as you can. Unpin one first.', 'buddynext' ),
+					'conversationPinFailed'     => __( 'Could not update this conversation. Try again.', 'buddynext' ),
 					'reactionFailed'            => __( 'Could not save your reaction. Try again.', 'buddynext' ),
 					'reportConversationSuccess' => __( 'Reported. Our moderators will review it.', 'buddynext' ),
 					'reportConversationFailed'  => __( 'Could not submit the report. Try again.', 'buddynext' ),
@@ -2091,15 +2131,13 @@ class AssetService {
 					// action reads correctly on every locale (card 10294029304 Gap C).
 					'verifyConfirmFailed'              => __( 'Could not verify. Try again.', 'buddynext' ),
 					'emailVerified'                    => __( 'Your email address is now marked as verified.', 'buddynext' ),
-					'pwTooShort'                       => __( 'Too short', 'buddynext' ),
+					'pwVeryWeak'                       => __( 'Very weak', 'buddynext' ),
 					'pwWeak'                           => __( 'Weak', 'buddynext' ),
 					'pwFair'                           => __( 'Fair', 'buddynext' ),
 					'pwGood'                           => __( 'Good', 'buddynext' ),
 					'pwStrong'                         => __( 'Strong', 'buddynext' ),
-					'pwExcellent'                      => __( 'Excellent', 'buddynext' ),
 					'enterCurrentPassword'             => __( 'Enter your current password.', 'buddynext' ),
 					'enterNewPassword'                 => __( 'Enter a new password.', 'buddynext' ),
-					'passwordMinChars'                 => __( 'Use at least 8 characters.', 'buddynext' ),
 					'passwordsNoMatch'                 => __( 'Passwords do not match.', 'buddynext' ),
 					'passwordUpdated'                  => __( 'Password updated', 'buddynext' ),
 					'passwordChangeFailed'             => __( 'Could not change password. Try again.', 'buddynext' ),
@@ -2580,12 +2618,8 @@ class AssetService {
 			'buddynext/auth',
 			array(
 				'i18n' => array(
-					'strengthWeak'   => __( 'Weak', 'buddynext' ),
-					'strengthFair'   => __( 'Fair', 'buddynext' ),
-					'strengthGood'   => __( 'Good', 'buddynext' ),
-					'strengthStrong' => __( 'Strong', 'buddynext' ),
-					'hide'           => __( 'Hide', 'buddynext' ),
-					'show'           => __( 'Show', 'buddynext' ),
+					'hide' => __( 'Hide', 'buddynext' ),
+					'show' => __( 'Show', 'buddynext' ),
 				),
 			)
 		);
@@ -2628,6 +2662,7 @@ class AssetService {
 			'buddynext/auth-signup',
 			array(
 				'i18n' => array(
+					'strengthVeryWeak' => __( 'Very weak', 'buddynext' ),
 					'strengthWeak'     => __( 'Weak', 'buddynext' ),
 					'strengthFair'     => __( 'Fair', 'buddynext' ),
 					'strengthGood'     => __( 'Good', 'buddynext' ),
@@ -2635,7 +2670,7 @@ class AssetService {
 					'fillPassword'     => __( 'Please enter a password.', 'buddynext' ),
 					'fillEmail'        => __( 'Please enter your email address.', 'buddynext' ),
 					'invalidEmail'     => __( 'Please enter a valid email address.', 'buddynext' ),
-					'agreeTerms'       => __( 'Please agree to the Terms of Service and Privacy Policy to continue.', 'buddynext' ),
+					'agreeTerms'       => __( 'You must accept the Terms of Service to continue.', 'buddynext' ),
 					'answerChallenge'  => __( 'Please answer the verification question.', 'buddynext' ),
 					'createFailed'     => __( 'Could not create your account.', 'buddynext' ),
 					'accountCreated'   => __( 'Account created. Welcome aboard!', 'buddynext' ),

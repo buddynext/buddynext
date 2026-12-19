@@ -119,4 +119,22 @@ class EventonomySpaceLifecycleTest extends \WP_UnitTestCase {
 		$this->assertSame( 'public', apply_filters( 'evnm_new_event_default_visibility', 'public', array( 'space_id' => 999999 ), array() ) );
 		$this->assertSame( 'public', apply_filters( 'evnm_new_event_default_visibility', 'public', array(), array() ) );
 	}
+
+	public function test_the_create_form_opened_from_a_space_starts_at_that_space_default(): void {
+		$this->stub_eventonomy( 4 );
+		$owner   = self::factory()->user->create();
+		$private = (int) ( new SpaceService() )->create( $owner, array( 'name' => 'Form private', 'slug' => 'form-private-' . strtolower( wp_generate_password( 6, false, false ) ), 'type' => 'private' ) );
+		list( $open ) = $this->space_with_member();
+		$seed         = array( 'visibility' => 'public' );
+
+		$this->assertSame( 'space', apply_filters( 'evnm_event_editor_fields', $seed + array( 'space_id' => $private ), 0 )['visibility'] );
+		$this->assertSame( 'public', apply_filters( 'evnm_event_editor_fields', $seed + array( 'space_id' => $open ), 0 )['visibility'] );
+		$this->assertSame( 'public', apply_filters( 'evnm_event_editor_fields', $seed, 0 )['visibility'] );
+		// Editing keeps the saved level; a level another add-on already chose is kept.
+		$this->assertSame( 'public', apply_filters( 'evnm_event_editor_fields', $seed + array( 'space_id' => $private ), 42 )['visibility'] );
+		$this->assertSame( 'members', apply_filters( 'evnm_event_editor_fields', array( 'visibility' => 'members', 'space_id' => $private ), 0 )['visibility'] );
+		// A host that refuses the create (WP_Error) leaves the form's level alone.
+		add_filter( 'evnm_new_event_default_visibility', static fn() => new \WP_Error( 'no', 'no' ), 99 );
+		$this->assertSame( 'public', apply_filters( 'evnm_event_editor_fields', $seed + array( 'space_id' => $private ), 0 )['visibility'] );
+	}
 }

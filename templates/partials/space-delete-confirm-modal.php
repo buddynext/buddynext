@@ -71,6 +71,10 @@ $bn_dcm_people     = isset( $space_people ) ? absint( $space_people ) : 0;
 				}
 				?>
 			</p>
+			<?php $bn_dcm_forum_note = \BuddyNext\Bridges\JetonomyBridge::space_delete_note( $bn_dcm_space_id ); ?>
+			<?php if ( '' !== $bn_dcm_forum_note ) : ?>
+				<p data-bn-delete-forum-note><?php echo esc_html( $bn_dcm_forum_note ); ?></p>
+			<?php endif; ?>
 			<p>
 				<?php esc_html_e( 'Not sure? Archive keeps everything and makes the space read-only.', 'buddynext' ); ?>
 			</p>

@@ -576,7 +576,7 @@
 /* Danger / link-delete variant stays red so destruction reads. */
 .bn-admin-hub__main .button-link-delete,
 .bn-admin-hub__main--wide .button-link-delete {
-	color: var(--bn-danger, oklch(58% 0.20 25));
+	color: var(--bn-danger-text, oklch(58% 0.20 25));
 }
 
 /* ── Wide layout (list-detail editors: Navigation, Email Templates) ─── */

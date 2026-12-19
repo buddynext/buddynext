@@ -28,7 +28,7 @@ Blocking is the strongest action. When you block someone:
 
 The block applies in both directions, and the confirmation dialog lists the same things:
 
-- You do not see each other's posts, comments, reactions or profile. Their profile answers as if the member did not exist, and they drop out of the member directory, search, follower and connection lists and suggestions for you, and you for them.
+- You do not see each other's posts, comments, reactions or profile. Their profile answers as if the member did not exist: the member you blocked sees **This profile isn't available**, the same page as a mistyped or deleted profile, with a link back to the member directory, and they drop out of the member directory, search, follower and connection lists and suggestions for you, and you for them.
 - They cannot follow you, message you, invite you or notify you, and you cannot do those things to them either.
 - Any connection or follow between you is removed.
 - Notifications either of you had from the other before the block disappear.

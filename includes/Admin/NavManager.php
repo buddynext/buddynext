@@ -839,13 +839,14 @@ class NavManager extends AdminPageBase {
 	 *
 	 * Applies the relevant filter and merges admin overrides.
 	 *
-	 * @param string $scope One of: main, profile, space, mobile.
+	 * @param string                                   $scope     One of: main, profile, space, mobile.
+	 * @param array<string, array<string, mixed>>|null $overrides Overrides to apply; null reads the stored ones, array() gives the defaults.
 	 * @return array<int, array<string, mixed>>
 	 */
-	public function get_tabs_for_scope( string $scope ): array {
+	public function get_tabs_for_scope( string $scope, ?array $overrides = null ): array {
 		$defaults = $this->catalogue( $scope );
 
-		$overrides = $this->get_overrides_for_scope( $scope );
+		$overrides = $overrides ?? $this->get_overrides_for_scope( $scope );
 
 		foreach ( $defaults as &$tab ) {
 			if ( ! isset( $tab['order'] ) ) {
@@ -906,7 +907,7 @@ class NavManager extends AdminPageBase {
 		}
 
 		if ( in_array( $scope, array( 'profile', 'space' ), true ) ) {
-			$defaults = $this->number_in_site_order( $scope, $defaults );
+			$defaults = $this->number_in_site_order( $scope, $defaults, $overrides );
 		}
 
 		// Sub-tabs list right under their parent, in their own order.
@@ -1030,14 +1031,15 @@ class NavManager extends AdminPageBase {
 	 * stores that same order. Rows the site does not show (a core tab whose
 	 * feature is off) go last.
 	 *
-	 * @param string                           $scope profile | space.
-	 * @param array<int, array<string, mixed>> $tabs  Rows with overrides applied.
+	 * @param string                                   $scope     profile | space.
+	 * @param array<int, array<string, mixed>>         $tabs      Rows with overrides applied.
+	 * @param array<string, array<string, mixed>>|null $overrides The overrides the rows carry; null reads the stored ones.
 	 * @return array<int, array<string, mixed>>
 	 */
-	private function number_in_site_order( string $scope, array $tabs ): array {
+	private function number_in_site_order( string $scope, array $tabs, ?array $overrides = null ): array {
 		$positions = array();
 		$custom    = array();
-		foreach ( $this->get_overrides_for_scope( $scope ) as $slug => $ov ) {
+		foreach ( $overrides ?? $this->get_overrides_for_scope( $scope ) as $slug => $ov ) {
 			$slug = sanitize_key( (string) $slug );
 			if ( isset( $ov['order'] ) ) {
 				$positions[ $slug ] = (int) $ov['order'];
@@ -2304,6 +2306,10 @@ class NavManager extends AdminPageBase {
 		// longer handled here — they live in the Pages & URLs tab
 		// (handle_save_hub_pages), so nav-save only touches display overrides. ──
 		foreach ( self::SCOPE_OPTION_MAP as $scope => $option_key ) {
+			// A scope the form did not send (another screen, a partial post) is left as stored.
+			if ( ! isset( $raw_config_all[ $scope ] ) && ! isset( $raw_visible[ $scope ] ) ) {
+				continue;
+			}
 			$scope_config  = (array) ( $raw_config_all[ $scope ] ?? array() );
 			$scope_visible = (array) ( $raw_visible[ $scope ] ?? array() );
 			$visible_slugs = array_map( 'sanitize_key', array_keys( $scope_visible ) );
@@ -2329,6 +2335,27 @@ class NavManager extends AdminPageBase {
 			// persist hidden=true and keep Messages hidden even after the plugin
 			// is reactivated. Carry the prior override forward untouched instead.
 			$messaging_available = \BuddyNext\Messages\MessagesData::available();
+
+			// Each tab as it stands with no override: a row the option does not hold yet and
+			// that equals it is not stored, so an untouched save adds nothing. A row the owner
+			// already saved is always kept as posted: the front end lays out the rail and header
+			// from its own defaults, so dropping a stored row could move that tab.
+			$untouched = array();
+			foreach ( $this->get_tabs_for_scope( $scope, array() ) as $tab ) {
+				$untouched[ sanitize_key( (string) ( $tab['slug'] ?? '' ) ) ] = $tab;
+			}
+			// Profile and space positions are ranks across the whole list, so one row's
+			// position depends on the others: rows are dropped there only while the whole
+			// order is the default one, otherwise each keeps its position.
+			$order_is_default = true;
+			foreach ( $scope_config as $cfg_slug => $cfg_row ) {
+				$cfg_slug = sanitize_key( (string) $cfg_slug );
+				if ( isset( $untouched[ $cfg_slug ] ) && absint( ( (array) $cfg_row )['order'] ?? 10 ) !== (int) ( $untouched[ $cfg_slug ]['order'] ?? 10 ) ) {
+					$order_is_default = false;
+					break;
+				}
+			}
+			$ranked = in_array( $scope, array( 'profile', 'space' ), true );
 
 			foreach ( $scope_config as $slug => $cfg ) {
 				$slug = sanitize_key( (string) $slug );
@@ -2380,6 +2407,8 @@ class NavManager extends AdminPageBase {
 				if ( ! empty( $existing[ $slug ]['custom'] ) ) {
 					$overrides[ $slug ]['custom'] = true;
 					$overrides[ $slug ]['url']    = self::sanitize_tab_url( (string) ( $cfg['url'] ?? $existing[ $slug ]['url'] ?? '' ) );
+				} elseif ( ! isset( $existing[ $slug ] ) && isset( $untouched[ $slug ] ) && ( ! $ranked || $order_is_default ) && self::row_is_default( $overrides[ $slug ], $untouched[ $slug ] ) ) {
+					unset( $overrides[ $slug ] );
 				}
 			}
 
@@ -2413,6 +2442,13 @@ class NavManager extends AdminPageBase {
 					'url'            => $new_url,
 					'custom'         => true,
 				);
+			}
+
+			// A ranked list in a custom order stores every position, so rewriting it would pin
+			// tabs first seen since (an add-on's tab) at today's rank. When the owner changed
+			// nothing in this scope, keep its stored rows as they are.
+			if ( $ranked && ! $order_is_default && '' === $new_label && self::rows_as_shown( $overrides, $this->get_tabs_for_scope( $scope ), $existing ) ) {
+				continue;
 			}
 
 			update_option( $option_key, $overrides );
@@ -2585,6 +2621,57 @@ class NavManager extends AdminPageBase {
 		}
 		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
 		return (string) file_get_contents( $path );
+	}
+
+	/**
+	 * Whether every submitted row is the tab exactly as the editor showed it: same
+	 * position, label, icon, visibility and access settings.
+	 *
+	 * @param array<string, array<string, mixed>> $rows   Rows the save built, keyed by slug.
+	 * @param array<int, array<string, mixed>>    $shown  Tabs as the editor rendered them.
+	 * @param array<string, array<string, mixed>> $stored The scope's stored overrides (renames live there).
+	 * @return bool
+	 */
+	private static function rows_as_shown( array $rows, array $shown, array $stored ): bool {
+		$shown = array_column( $shown, null, 'slug' );
+		foreach ( $rows as $slug => $row ) {
+			$tab = $shown[ $slug ] ?? null;
+			if ( null === $tab || ! empty( $row['custom'] ) ) {
+				return false;
+			}
+			$as_shown = array(
+				'label'          => (string) ( $stored[ $slug ]['label'] ?? '' ),
+				'icon'           => '' === (string) $row['icon'] ? '' : (string) ( $tab['icon'] ?? '' ),
+				'order'          => (int) ( $tab['order'] ?? 10 ),
+				'hidden'         => (bool) ( $tab['hidden'] ?? false ),
+				'visibility'     => (string) ( $tab['visibility'] ?? 'all' ),
+				'capability'     => (string) ( $tab['capability'] ?? 'read' ),
+				'login_required' => (bool) ( $tab['login_required'] ?? false ),
+				'guest_label'    => (string) ( $tab['guest_label'] ?? '' ),
+			);
+			if ( array_intersect_key( $row, $as_shown ) !== $as_shown ) {
+				return false;
+			}
+		}
+		return array() !== $rows;
+	}
+
+	/**
+	 * Whether a submitted row changes nothing about the tab.
+	 *
+	 * @param array<string, mixed> $row  The row as the save built it.
+	 * @param array<string, mixed> $base The tab with no override applied.
+	 * @return bool
+	 */
+	private static function row_is_default( array $row, array $base ): bool {
+		return '' === (string) $row['label']
+			&& in_array( (string) $row['icon'], array( '', (string) ( $base['icon'] ?? '' ) ), true )
+			&& (int) ( $base['order'] ?? 10 ) === (int) $row['order']
+			&& (bool) ( $base['hidden'] ?? false ) === (bool) $row['hidden']
+			&& (string) ( $base['visibility'] ?? 'all' ) === (string) $row['visibility']
+			&& (string) ( $base['capability'] ?? 'read' ) === (string) $row['capability']
+			&& (bool) ( $base['login_required'] ?? false ) === (bool) $row['login_required']
+			&& (string) ( $base['guest_label'] ?? '' ) === (string) $row['guest_label'];
 	}
 
 	/**

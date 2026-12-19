@@ -58,4 +58,23 @@ class LocalisedLabelsTest extends WP_UnitTestCase {
 
 		$this->assertStringContainsString( '<h3 class="bn-feature-group">Kern</h3>', $html );
 	}
+
+	/**
+	 * The Features screen shows no "On/Off by default" badge, which read as the current
+	 * state; a muted "Default: on" appears only where the owner changed it (card 10619738954).
+	 *
+	 * @return void
+	 */
+	public function test_feature_rows_show_the_default_only_when_changed(): void {
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		add_filter( 'buddynext_feature_reactions', '__return_false' );
+
+		ob_start();
+		( new \ReflectionMethod( \BuddyNext\Admin\Settings::class, 'render_tab_features' ) )->invoke( new \BuddyNext\Admin\Settings() );
+		$html = (string) ob_get_clean();
+		remove_filter( 'buddynext_feature_reactions', '__return_false' );
+
+		$this->assertStringNotContainsString( 'by default</span>', $html );
+		$this->assertSame( 1, substr_count( $html, 'Default: on' ), 'Only the changed default-on feature names its default.' );
+	}
 }

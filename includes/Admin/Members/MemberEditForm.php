@@ -392,7 +392,7 @@ class MemberEditForm {
 			<?php /* ── Account tab panel ──────────────────────────────── */ ?>
 			<div id="bn-panel-account" class="bn-tab-panel is-active" role="tabpanel" aria-labelledby="bn-edit-tab-account">
 				<?php
-				$existing_avatar = (string) get_user_meta( $user_id, 'bn_avatar', true );
+				$existing_avatar = buddynext_service( 'avatars' )->stored_avatar( $user_id );
 				$this->open_section( __( 'Profile photo', 'buddynext' ) );
 				?>
 				<div class="bn-field-row">

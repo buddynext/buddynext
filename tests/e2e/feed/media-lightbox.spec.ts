@@ -2,10 +2,11 @@ import { test, expect } from '../_fixtures/auth.fixture';
 import { softSkip } from '../_fixtures/precondition';
 import { sel, urls } from '../_fixtures/selectors';
 import { readRestNonce, postIdOfCard, deletePostRest, restGet } from '../_fixtures/feed-wave1.helpers';
+import { dbScalar, tablePrefix } from '../_fixtures/wp';
 import type { Page } from '@playwright/test';
 
 /**
- * J-560..J-563 media lightbox (B5).
+ * J-560..J-563 media lightbox (B5), J-888-lightbox-delete-goes-to-trash.
  *
  * Written from the member's promise: "I tap a photo in the feed and it opens
  * full-size; I can page between the photos on a post; and my reaction / favorite
@@ -333,6 +334,50 @@ test.describe('feed / media lightbox', () => {
             }
         } finally {
             await deletePostRest(page.request, nonce, postId).catch(() => {});
+        }
+    });
+
+    /**
+     * J-888-lightbox-delete-goes-to-trash: deleting your own photo from the viewer is undoable.
+     * The engine's own route deletes the file for good, so the viewer must not call it.
+     */
+    test('J-888 deleting my own photo moves it to the trash, never deletes it for good', async ({ authenticatedPage: page }, testInfo) => {
+        let postId = 0;
+        let nonce = '';
+        let mediaId = 0;
+        const stamp = Date.now().toString().slice(-6);
+        const caption = `Blurry one from the pier, might take it down ${stamp}`;
+        const table = `${await tablePrefix()}mvs_media_index`;
+        try {
+            await page.goto(urls.feed);
+            nonce = await readRestNonce(page);
+            postId = await createMediaPost(page, caption, [{ name: `j888-${stamp}.png`, buffer: redPng }]);
+            if (postId === -1) {
+                softSkip(testInfo, 'Image tool absent: WPMediaVerse media engine is not active.');
+                return;
+            }
+            [mediaId] = await storedMediaIds(page, nonce, postId);
+            expect(mediaId).toBeGreaterThan(0);
+
+            const deletes: string[] = [];
+            page.on('request', (r) => {
+                const method = r.headers()['x-http-method-override'] ?? r.method();
+                if (method === 'DELETE') deletes.push(new URL(r.url()).pathname);
+            });
+            await openFirstTile(page, caption);
+            await page.locator('.bn-lightbox [data-bn-lb-more]').click();
+            await page.locator('.bn-lightbox [data-bn-lb-delete]').click();
+            const confirm = page.locator('.bn-modal__panel').filter({ has: page.getByRole('button', { name: 'Delete', exact: true }) });
+            await confirm.getByRole('button', { name: 'Delete', exact: true }).click();
+
+            await expect.poll(() => dbScalar(`SELECT status FROM ${table} WHERE media_id = ${mediaId}`), { message: 'the media row is kept, in the trash' }).toBe('trash');
+            expect(deletes, 'the only delete call is BuddyNext\'s trash route').toEqual([`/wp-json/buddynext/v1/me/media/${mediaId}`]);
+            await expect(page.locator(`${mediaTile}[data-bn-media-id="${mediaId}"]`), 'and it leaves the page').toHaveCount(0);
+        } finally {
+            await deletePostRest(page.request, nonce, postId).catch(() => {});
+            if (mediaId) {
+                await page.request.delete(`/wp-json/mvs/v1/media/${mediaId}?force=true`, { headers: { 'X-WP-Nonce': nonce } }).catch(() => undefined);
+            }
         }
     });
 });

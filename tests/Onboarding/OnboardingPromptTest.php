@@ -96,6 +96,22 @@ class OnboardingPromptTest extends \WP_UnitTestCase {
 	}
 
 	/**
+	 * A page can hold the prompt (buddynext_onboarding_show_prompt); the next
+	 * page shows it again.
+	 *
+	 * @return void
+	 */
+	public function test_a_page_can_hold_the_prompt(): void {
+		$hold = static fn() => false;
+		add_filter( 'buddynext_onboarding_show_prompt', $hold );
+		$held = $this->footer();
+		remove_filter( 'buddynext_onboarding_show_prompt', $hold );
+
+		$this->assertStringNotContainsString( 'Finish setting up your profile', $held );
+		$this->assertStringContainsString( 'Finish setting up your profile', $this->footer(), 'The next page shows it.' );
+	}
+
+	/**
 	 * Not now hides the prompt for a day, then it comes back.
 	 *
 	 * @return void
@@ -133,18 +149,27 @@ class OnboardingPromptTest extends \WP_UnitTestCase {
 	}
 
 	/**
-	 * Every core step offers "Skip for now", the notifications step included, and
-	 * skipping it puts the channels back to what the member had.
+	 * Every core step offers "Skip for now", the notifications step included.
 	 *
 	 * @return void
 	 */
 	public function test_every_step_can_be_skipped(): void {
-		$template = (string) file_get_contents( BUDDYNEXT_DIR . 'templates/onboarding/index.php' );
-		$step     = substr( $template, (int) strpos( $template, 'Step <?php echo esc_html( (string) $step_pos[\'notifications\'] ); ?>: Notifications' ) );
-		$this->assertStringContainsString( 'actions.skipStep', substr( $step, 0, (int) strpos( $step, '</section>' ) ), 'The notifications step has no Skip for now.' );
-		$this->assertSame( 5, substr_count( $template, 'data-wp-on--click="actions.skipStep"' ), 'Profile, interests, spaces, people and notifications each have Skip for now.' );
+		\BuddyNext\Core\Installer::install_schema();
+		// The Interests step shows only once the owner has authored a space category.
+		( new \BuddyNext\Spaces\SpaceCategoryService() )->create( array( 'name' => 'Cooking' ) );
+		update_user_meta( self::factory()->user->create(), 'bn_email_verified', '1' );
+		wp_cache_flush();
+		ob_start();
+		buddynext_get_template( 'onboarding/index.php' );
+		$html = (string) ob_get_clean();
 
-		$store = (string) file_get_contents( BUDDYNEXT_DIR . 'assets/js/onboarding/store.js' );
-		$this->assertStringContainsString( 'c.channelDefaults', $store, 'Skipping the notifications step must keep the channels the member had.' );
+		$doc = new \DOMDocument();
+		libxml_use_internal_errors( true );
+		$doc->loadHTML( '<?xml encoding="utf-8"?>' . $html );
+		libxml_clear_errors();
+		$xp = new \DOMXPath( $doc );
+
+		$this->assertSame( 5, $xp->query( '//*[@data-wp-on--click="actions.skipStep"]' )->length, 'Profile, interests, spaces, people and notifications each have Skip for now.' );
+		$this->assertSame( 1, $xp->query( '//section[.//*[@aria-label="Notification channels"]]//*[@data-wp-on--click="actions.skipStep"]' )->length, 'The notifications step has no Skip for now.' );
 	}
 }

@@ -16,7 +16,7 @@ defined( 'ABSPATH' ) || exit;
  * removing a public symbol bumps it, and the registry supports this and the previous value.
  */
 define( 'BUDDYNEXT_ADDON_API', 1 );
-define( 'BUDDYNEXT_VERSION', '1.3.3' );
+define( 'BUDDYNEXT_VERSION', '1.3.4' );
 define( 'BUDDYNEXT_FILE', __DIR__ . '/buddynext.php' );
 define( 'BUDDYNEXT_DIR', plugin_dir_path( BUDDYNEXT_FILE ) );
 define( 'BUDDYNEXT_URL', plugin_dir_url( BUDDYNEXT_FILE ) );
@@ -822,8 +822,7 @@ function buddynext_push_available(): bool {
  */
 /**
  * Register a navigation item (tab / stat / rail link / sub-nav) with the unified
- * Nav registry. The single public API any developer or bridge uses; see
- * docs/plans/nav-subnav-api.md for the item contract.
+ * Nav registry. The single public API any developer or bridge uses.
  *
  * @param array<string,mixed> $item Nav item registration array.
  * @return void
@@ -1695,6 +1694,260 @@ function buddynext_icon( string $name, string $css_class = '' ): void {
  */
 function buddynext_get_icon( string $name, string $css_class = '' ): string {
 	return \BuddyNext\Core\IconService::render( $name, $css_class );
+}
+
+/**
+ * Sanitize markup a third-party callback returned through a BuddyNext *_html filter.
+ *
+ * BuddyNext echoes what extension filters return (avatar overlays, member meta,
+ * profile badges, typed feed cards, whole-template output), so a careless or
+ * compromised subscriber must not be able to inject script. The allow-list is
+ * wp_kses_post()'s set widened to what BuddyNext markup uses: form controls,
+ * media sources, inline SVG icons, every Interactivity API directive and data
+ * hook (core's `data-*` wildcard), and the ARIA state attributes.
+ *
+ * @param string $html Markup returned by a filter callback.
+ * @return string Sanitized markup, safe to echo.
+ */
+function buddynext_kses_filtered_html( string $html ): string {
+	static $base = null;
+
+	if ( '' === $html ) {
+		return '';
+	}
+
+	if ( null === $base ) {
+		$common = array(
+			'class'                 => true,
+			'id'                    => true,
+			'style'                 => true,
+			'title'                 => true,
+			'role'                  => true,
+			'hidden'                => true,
+			'inert'                 => true,
+			'tabindex'              => true,
+			'dir'                   => true,
+			'lang'                  => true,
+			'popover'               => true,
+			'spellcheck'            => true,
+			'autocapitalize'        => true,
+			// Covers data-wp-interactive, data-wp-on--*, data-wp-bind--*, data-wp-each--* and every data-bn-* hook.
+			'data-*'                => true,
+			'aria-activedescendant' => true,
+			'aria-atomic'           => true,
+			'aria-busy'             => true,
+			'aria-checked'          => true,
+			'aria-controls'         => true,
+			'aria-current'          => true,
+			'aria-describedby'      => true,
+			'aria-details'          => true,
+			'aria-disabled'         => true,
+			'aria-errormessage'     => true,
+			'aria-expanded'         => true,
+			'aria-haspopup'         => true,
+			'aria-hidden'           => true,
+			'aria-invalid'          => true,
+			'aria-label'            => true,
+			'aria-labelledby'       => true,
+			'aria-live'             => true,
+			'aria-modal'            => true,
+			'aria-orientation'      => true,
+			'aria-posinset'         => true,
+			'aria-pressed'          => true,
+			'aria-readonly'         => true,
+			'aria-required'         => true,
+			'aria-roledescription'  => true,
+			'aria-selected'         => true,
+			'aria-setsize'          => true,
+			'aria-sort'             => true,
+			'aria-valuemax'         => true,
+			'aria-valuemin'         => true,
+			'aria-valuenow'         => true,
+			'aria-valuetext'        => true,
+		);
+		$field  = array(
+			'name'         => true,
+			'value'        => true,
+			'disabled'     => true,
+			'required'     => true,
+			'readonly'     => true,
+			'autocomplete' => true,
+			'form'         => true,
+		);
+		$extra  = array(
+			'img'      => array(
+				'decoding'      => true,
+				'srcset'        => true,
+				'sizes'         => true,
+				'fetchpriority' => true,
+			),
+			'video'    => array(
+				'controlslist'            => true,
+				'disablepictureinpicture' => true,
+				'crossorigin'             => true,
+			),
+			'audio'    => array(
+				'controlslist' => true,
+				'crossorigin'  => true,
+			),
+			'source'   => array(
+				'src'    => true,
+				'srcset' => true,
+				'sizes'  => true,
+				'type'   => true,
+				'media'  => true,
+			),
+			'picture'  => array(),
+			'noscript' => array(),
+			'template' => array(),
+			'dialog'   => array( 'open' => true ),
+			'progress' => array(
+				'value' => true,
+				'max'   => true,
+			),
+			'meter'    => array(
+				'value'   => true,
+				'min'     => true,
+				'max'     => true,
+				'low'     => true,
+				'high'    => true,
+				'optimum' => true,
+			),
+			'form'     => array(
+				'action'       => true,
+				'method'       => true,
+				'enctype'      => true,
+				'novalidate'   => true,
+				'autocomplete' => true,
+				'name'         => true,
+				'target'       => true,
+			),
+			'input'    => $field + array(
+				'type'        => true,
+				'placeholder' => true,
+				'checked'     => true,
+				'min'         => true,
+				'max'         => true,
+				'step'        => true,
+				'minlength'   => true,
+				'maxlength'   => true,
+				'pattern'     => true,
+				'accept'      => true,
+				'multiple'    => true,
+				'size'        => true,
+				'inputmode'   => true,
+				'list'        => true,
+			),
+			'select'   => $field + array(
+				'multiple' => true,
+				'size'     => true,
+			),
+			'option'   => array(
+				'value'    => true,
+				'selected' => true,
+				'disabled' => true,
+				'label'    => true,
+			),
+			'optgroup' => array(
+				'label'    => true,
+				'disabled' => true,
+			),
+			'textarea' => $field + array(
+				'placeholder' => true,
+				'rows'        => true,
+				'cols'        => true,
+				'minlength'   => true,
+				'maxlength'   => true,
+			),
+			'output'   => array(
+				'for'  => true,
+				'name' => true,
+			),
+		);
+		$svg    = \BuddyNext\Core\IconService::allowed_tags();
+		// Progress rings draw their arc with dash attributes the icon set never needs.
+		$svg['svg']['focusable']            = true;
+		$svg['circle']['stroke-dasharray']  = true;
+		$svg['circle']['stroke-dashoffset'] = true;
+		$svg['circle']['stroke-width']      = true;
+
+		$base = wp_kses_allowed_html( 'post' );
+		foreach ( $extra + $svg as $tag => $attrs ) {
+			$base[ $tag ] = array_merge( $base[ $tag ] ?? array(), $attrs );
+		}
+		foreach ( $base as $tag => $attrs ) {
+			$base[ $tag ] = array_merge( $common, is_array( $attrs ) ? $attrs : array() );
+		}
+	}
+
+	/**
+	 * Filter the tags and attributes kept in markup returned by BuddyNext *_html extension filters.
+	 *
+	 * Widen it when an integration's markup needs a tag or attribute the default set drops.
+	 *
+	 * @param array<string, array<string, bool>> $allowed wp_kses() allowed-HTML array.
+	 */
+	$allowed = (array) apply_filters( 'buddynext_allowed_filtered_html', $base );
+	$html    = wp_kses( $html, $allowed );
+
+	// Forms are allowed for integration cards (an RSVP, a filter), not for collecting
+	// credentials: a form may only post to this site, and no field may ask for a password.
+	// Every form, input and button tag is matched the way kses splits tags, with no
+	// parsing context, so a tag a browser would build from odd nesting (inside an
+	// svg textarea, say) is checked too.
+	$site = strtolower( (string) wp_parse_url( home_url(), PHP_URL_HOST ) );
+	return (string) preg_replace_callback(
+		'/<(?:form|input|button)\b[^>]*>/i',
+		static function ( array $m ) use ( $site ): string {
+			$tag = new \WP_HTML_Tag_Processor( $m[0] );
+			if ( ! $tag->next_tag() ) {
+				return '';
+			}
+			// No directive or attribute may re-point where the form posts, or what a field is.
+			$tag->remove_attribute( 'formaction' );
+			foreach ( (array) $tag->get_attribute_names_with_prefix( 'data-wp-bind--' ) as $bind ) {
+				if ( preg_match( '/^data-wp-bind--(?:form)?action|^data-wp-bind--type/i', $bind ) ) {
+					$tag->remove_attribute( $bind );
+				}
+			}
+			$action = $tag->get_attribute( 'action' );
+			if ( is_string( $action ) && '' !== $action && ! buddynext_is_same_site_action( $action, $site ) ) {
+				$tag->remove_attribute( 'action' );
+			}
+			if ( 'INPUT' === $tag->get_tag() && 'password' === strtolower( trim( (string) $tag->get_attribute( 'type' ) ) ) ) {
+				$tag->set_attribute( 'type', 'hidden' );
+				$tag->remove_attribute( 'value' );
+			}
+			return $tag->get_updated_html();
+		},
+		$html
+	);
+}
+
+/**
+ * Whether a form action plainly posts to this site.
+ *
+ * Fails closed: anything a browser might read differently from PHP (backslashes,
+ * whitespace or control characters, a protocol-relative //host) is not this site.
+ *
+ * @param string $action Form action value.
+ * @param string $site   This site's host, lowercase.
+ * @return bool
+ */
+function buddynext_is_same_site_action( string $action, string $site ): bool {
+	if ( preg_match( '/[\x00-\x20\x5C]/', $action ) ) {
+		return false;
+	}
+	$parts = wp_parse_url( $action );
+	if ( ! is_array( $parts ) ) {
+		return false;
+	}
+	if ( '/' === $action[0] ) {
+		return '/' !== ( $action[1] ?? '' ) && empty( $parts['scheme'] ) && empty( $parts['host'] );
+	}
+	return isset( $parts['scheme'], $parts['host'] )
+		&& in_array( strtolower( $parts['scheme'] ), array( 'http', 'https' ), true )
+		&& strtolower( rtrim( $parts['host'], '.' ) ) === $site;
 }
 
 /**

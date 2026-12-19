@@ -20,8 +20,6 @@
  * The CALLER owns the region wrapper, because the region has to enclose the list as well as
  * this control — see templates/feed/home.php for the reference use.
  *
- * Plan: buddynext-pro/free-internal/docs/plans/feed-hydrated-pagination-2026-07-24.md
- *
  * @package BuddyNext
  *
  * PAST THE CEILING. Growing re-renders the whole list, so it stops at six pages

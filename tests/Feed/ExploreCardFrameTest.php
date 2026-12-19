@@ -207,6 +207,12 @@ class ExploreCardFrameTest extends \WP_UnitTestCase {
 		}
 	}
 
+	public function test_a_photo_post_whose_media_cannot_be_shown_says_so(): void {
+		$id   = $this->make_post( 'x', array( 'type' => 'photo', 'content' => '', 'media_ids' => wp_json_encode( array( 999999 ) ) ) );
+		$html = $this->card( $id, 'post-media' );
+		$this->assertStringContainsString( 'This media isn’t available right now.', $html, 'Media that resolves to nothing (provider off, file gone) is named, not an empty card.' );
+	}
+
 	// ── Body text ───────────────────────────────────────────────────────────
 
 	public function test_a_three_line_update_keeps_its_lines_and_its_tags_are_links(): void {
@@ -228,6 +234,15 @@ class ExploreCardFrameTest extends \WP_UnitTestCase {
 	public function test_a_long_update_gets_read_more(): void {
 		$html = $this->card( $this->make_post( str_repeat( 'Long words go here. ', 40 ) ), 'post-text' );
 		$this->assertStringContainsString( 'Read more', $html );
+	}
+
+	public function test_the_comment_count_follows_the_comments_switch(): void {
+		$id = $this->make_post( 'Counted post', array( 'comment_count' => 3 ) );
+		$this->assertStringContainsString( 'title="Comments"', $this->card( $id, 'post-text' ) );
+
+		update_option( 'buddynext_features', array( 'comments' => 0 ) );
+		$this->assertStringNotContainsString( 'title="Comments"', $this->card( $id, 'post-text' ), 'Comments off: no comment count on the card.' );
+		delete_option( 'buddynext_features' );
 	}
 
 	public function test_a_poll_shows_its_options_and_its_author(): void {

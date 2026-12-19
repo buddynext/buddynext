@@ -629,38 +629,9 @@ class PostService {
 		}
 
 		if ( 'announcement' === $type ) {
-			$ann_space_id = (int) ( $data['space_id'] ?? 0 );
-
-			// The announcements feature must be enabled. The feed only DISPLAYS
-			// announcements when the toggle is on (FeedService gates every read on
-			// it), so accepting one while it is off writes a post nothing will ever
-			// surface. Gate the write on the same toggle as the read.
-			$off = buddynext_feature_refusal( 'announcements', 'feature_disabled', __( 'Announcements are turned off for this community.', 'buddynext' ) );
-			if ( $off ) {
-				return $off;
-			}
-
-			// Site-wide needs the announce ability (community admins by default); a
-			// space announcement needs the space owner/moderator role. Filterable below.
-			$can_announce = $ann_space_id > 0
-				? buddynext_can( $user_id, 'buddynext-moderate-space', array( 'space_id' => $ann_space_id ) )
-				: buddynext_can( $user_id, 'buddynext-feed/announce' );
-
-			/**
-			 * Filter whether a user may create an announcement.
-			 *
-			 * @param bool $can_announce Default: the buddynext-feed/announce ability site-wide, or a moderator of the target space.
-			 * @param int  $user_id      Author.
-			 * @param int  $ann_space_id Target space (0 = site-wide).
-			 */
-			$can_announce = (bool) apply_filters( 'buddynext_can_create_announcement', $can_announce, $user_id, $ann_space_id );
-
-			if ( ! $can_announce ) {
-				return new WP_Error(
-					'forbidden',
-					__( 'You do not have permission to create this announcement.', 'buddynext' ),
-					array( 'status' => 403 )
-				);
+			$refusal = $this->announcement_refusal( $user_id, (int) ( $data['space_id'] ?? 0 ) );
+			if ( $refusal ) {
+				return $refusal;
 			}
 		}
 
@@ -5624,6 +5595,46 @@ class PostService {
 		}
 		$expires = (string) ( $row['site_pin_expires_at'] ?? '' );
 		return '' === $expires || strtotime( $expires . ' UTC' ) > time();
+	}
+
+	/**
+	 * Why a member may not create an announcement, or null when they may.
+	 *
+	 * Announcements must be switched on. Site-wide needs the announce permission
+	 * (community admins by default); a Space announcement needs the Space owner
+	 * or moderator role. create() and the posts route both ask this.
+	 *
+	 * @param int $user_id  Author.
+	 * @param int $space_id Target Space (0 = site-wide).
+	 * @return WP_Error|null
+	 */
+	public function announcement_refusal( int $user_id, int $space_id = 0 ): ?WP_Error {
+		// The feed only shows announcements while the toggle is on, so one accepted while it is off would never surface.
+		$off = buddynext_feature_refusal( 'announcements', 'feature_disabled', __( 'Announcements are turned off for this community.', 'buddynext' ) );
+		if ( $off ) {
+			return $off;
+		}
+
+		$can_announce = $space_id > 0
+			? buddynext_can( $user_id, 'buddynext-moderate-space', array( 'space_id' => $space_id ) )
+			: buddynext_can( $user_id, 'buddynext-feed/announce' );
+
+		/**
+		 * Filter whether a user may create an announcement.
+		 *
+		 * @param bool $can_announce Default: the buddynext-feed/announce ability site-wide, or a moderator of the target space.
+		 * @param int  $user_id      Author.
+		 * @param int  $space_id     Target space (0 = site-wide).
+		 */
+		if ( ! (bool) apply_filters( 'buddynext_can_create_announcement', $can_announce, $user_id, $space_id ) ) {
+			return new WP_Error(
+				'forbidden',
+				__( 'You do not have permission to create this announcement.', 'buddynext' ),
+				array( 'status' => 403 )
+			);
+		}
+
+		return null;
 	}
 
 	/**

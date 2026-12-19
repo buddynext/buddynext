@@ -299,6 +299,7 @@ class OnboardingControllerTest extends \WP_Test_REST_TestCase {
 		$this->assertSame( wp_list_pluck( array_values( buddynext_service( 'onboarding' )->step_list() ), 'key' ), wp_list_pluck( $data['steps'], 'key' ) );
 		$this->assertSame( 'plan', end( $data['steps'] )['key'], 'An add-on step (Pro plan) is listed.' );
 		$this->assertSame( count( $data['steps'] ), $data['total'] );
+		$this->assertSame( array( 'display_name', 'username' ), array_keys( $data['profile_fields'] ), 'The app asks the same step-1 fields as the web.' );
 
 		remove_filter( 'buddynext_onboarding_steps', $plan );
 	}

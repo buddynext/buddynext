@@ -84,10 +84,19 @@ if ( is_object( $bn_widgets ) && method_exists( $bn_widgets, 'weekly_stats' ) ) 
 $bn_notifs_7d        = (int) $bn_stats['notifications'];
 $bn_notifs_read_7d   = (int) $bn_stats['read'];
 $bn_new_followers_7d = (int) $bn_stats['new_followers'];
-$bn_engagement_in_7d = (int) $bn_stats['engagement'];
-$bn_wow_delta_label  = (string) $bn_stats['wow_delta_label'];
-$bn_wow_trend        = (string) $bn_stats['wow_trend'];
-$bn_read_rate_label  = (string) $bn_stats['read_rate_label'];
+$bn_engagement_in_7d = null === $bn_stats['engagement'] ? null : (int) $bn_stats['engagement'];
+$bn_reactions_on     = buddynext_feature_enabled( 'reactions' );
+$bn_comments_on      = buddynext_feature_enabled( 'comments' );
+if ( $bn_reactions_on && $bn_comments_on ) {
+	$bn_engagement_label = __( 'reactions + comments', 'buddynext' );
+} elseif ( $bn_reactions_on ) {
+	$bn_engagement_label = __( 'reactions', 'buddynext' );
+} else {
+	$bn_engagement_label = __( 'comments', 'buddynext' );
+}
+$bn_wow_delta_label = (string) $bn_stats['wow_delta_label'];
+$bn_wow_trend       = (string) $bn_stats['wow_trend'];
+$bn_read_rate_label = (string) $bn_stats['read_rate_label'];
 
 $bn_classes = array_merge( array( 'bn-card', 'bn-sidebar-card', 'bn-this-week-stats' ), array_filter( (array) $args['classes'], 'is_string' ) );
 /** Computed root-class list. @var array<int,string> $bn_classes */
@@ -147,10 +156,12 @@ do_action( 'buddynext_part_sidebar_this_week_stats_before', $args );
 			<div class="bn-stat__label"><?php echo esc_html( _n( 'new follower', 'new followers', $bn_new_followers_7d, 'buddynext' ) ); ?></div>
 		</div>
 
+		<?php if ( null !== $bn_engagement_in_7d && ( $bn_reactions_on || $bn_comments_on ) ) : ?>
 		<div class="bn-stat">
 			<div class="bn-stat__value"><?php echo esc_html( $bn_format( $bn_engagement_in_7d ) ); ?></div>
-			<div class="bn-stat__label"><?php echo esc_html( buddynext_feature_enabled( 'reactions' ) ? __( 'reactions + comments', 'buddynext' ) : __( 'comments', 'buddynext' ) ); ?></div>
+			<div class="bn-stat__label"><?php echo esc_html( $bn_engagement_label ); ?></div>
 		</div>
+		<?php endif; ?>
 
 	</div>
 </section>

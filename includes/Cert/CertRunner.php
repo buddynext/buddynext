@@ -2,8 +2,7 @@
 /**
  * Functional-certification engine.
  *
- * The deterministic core of the "Certify" system (docs/plans/
- * functional-certification-system.md). It asserts that the plugin actually
+ * The deterministic core of the "Certify" system. It asserts that the plugin actually
  * BEHAVES — not that its code is well-formed — by exercising the live runtime:
  *
  *   contract : for every gated setting, flip it OFF then ON and prove the

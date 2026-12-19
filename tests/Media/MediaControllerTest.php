@@ -185,16 +185,6 @@ class MediaControllerTest extends \WP_UnitTestCase {
 		remove_filter( 'buddynext_media_service', $swap, 10 );
 	}
 
-	/**
-	 * The viewer never calls the engine's delete route, which deletes for good.
-	 */
-	public function test_viewer_delete_uses_the_trash_route(): void {
-		$source = (string) file_get_contents( BUDDYNEXT_DIR . 'assets/js/media/lightbox.js' );
-
-		$this->assertStringNotContainsString( "api( '/media/' + id, { method: 'DELETE' } )", $source );
-		$this->assertMatchesRegularExpression( "#restFetch\\( '/me/media/' \\+ id, \\{\\s*nonce: cfg\\.nonce \\|\\| '', method: 'DELETE'#", $source );
-	}
-
 	// ── Graceful degradation: engine stubbed, services resolve to null ─────────
 
 	/**

@@ -86,6 +86,11 @@ if ( ! empty( $bn_missing ) ) {
 // WordPress test config (DB credentials etc.) is written by the install script.
 require_once $wp_tests_dir . '/includes/functions.php';
 
+// BUDDYNEXT_TEST_PARTNERS=wpmediaverse,jetonomy loads those sibling plugins for real, so the
+// bridges are tested against them instead of the stand-ins below. Unset, the suite runs alone.
+// Give it its own table prefix: the partner tables it installs stay, and a later stand-in run would read them.
+$bn_test_partners = array_values( array_intersect( array( 'wpmediaverse', 'jetonomy' ), array_map( 'trim', explode( ',', (string) getenv( 'BUDDYNEXT_TEST_PARTNERS' ) ) ) ) );
+
 // ── Global stubs for optional addon plugins ──────────────────────────────────
 // These allow bridge tests to exercise hook registration without the real
 // external plugins being installed. Each stub is guarded so real plugin
@@ -251,17 +256,17 @@ if ( ! function_exists( 'wb_gam_get_user_rank' ) ) {
 // phpcs:enable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound
 
 // Career Board stubs removed — CareerBoardBridge moved to BuddyNext Pro.
-if ( ! class_exists( 'Jetonomy\Core\Plugin' ) ) {
+if ( ! in_array( 'jetonomy', $bn_test_partners, true ) && ! class_exists( 'Jetonomy\Core\Plugin' ) ) {
 	class_alias( BuddyNext_Test_Addon_Stub::class, 'Jetonomy\Core\Plugin' );
 }
-if ( ! class_exists( 'Jetonomy\Jetonomy' ) ) {
+if ( ! in_array( 'jetonomy', $bn_test_partners, true ) && ! class_exists( 'Jetonomy\Jetonomy' ) ) {
 	// JetonomyBridge::init() guards on the unprefixed class name.
 	class_alias( BuddyNext_Test_Addon_Stub::class, 'Jetonomy\Jetonomy' );
 }
 if ( ! class_exists( 'WBGamification\Plugin' ) ) {
 	class_alias( BuddyNext_Test_Addon_Stub::class, 'WBGamification\Plugin' );
 }
-if ( ! class_exists( 'WPMediaVerse\Core\Plugin' ) ) {
+if ( ! in_array( 'wpmediaverse', $bn_test_partners, true ) && ! class_exists( 'WPMediaVerse\Core\Plugin' ) ) {
 	class_alias( BuddyNext_Test_Addon_Stub::class, 'WPMediaVerse\Core\Plugin' );
 }
 
@@ -285,7 +290,10 @@ tests_add_filter(
  */
 tests_add_filter(
 	'muplugins_loaded',
-	function (): void {
+	function () use ( $bn_test_partners ): void {
+		foreach ( $bn_test_partners as $bn_partner ) {
+			require_once dirname( __DIR__, 2 ) . '/' . $bn_partner . '/' . $bn_partner . '.php';
+		}
 		require_once dirname( __DIR__ ) . '/buddynext.php';
 
 		// Create the bn_* custom tables in the test DB. The WP test bootstrap does not
@@ -300,6 +308,15 @@ tests_add_filter(
 		// what lets install_schema() no-op inside tests, where CREATE TABLE would be
 		// rewritten to CREATE TEMPORARY TABLE and shadow the real tables mid-transaction.
 		\BuddyNext\Core\Installer::install_schema( true );
+
+		// Partner schema only, the same as BuddyNext's: no pages, options or caps from their activators.
+		if ( in_array( 'wpmediaverse', $bn_test_partners, true ) ) {
+			( new \WPMediaVerse\Core\Migrator() )->run();
+		}
+		if ( in_array( 'jetonomy', $bn_test_partners, true ) ) {
+			require_once JETONOMY_DIR . 'includes/db/class-schema.php';
+			\Jetonomy\DB\Schema::create_tables();
+		}
 	}
 );
 

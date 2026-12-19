@@ -306,4 +306,93 @@ class SearchServiceTest extends \WP_UnitTestCase {
 		delete_user_meta( $held, '_plugin_unverified' );
 		$this->assertContains( $held, $ids( $this->service->search( 'Quillon', 'user' ) ), 'A released member is not found again.' );
 	}
+
+	/**
+	 * The Media tab finds MediaVerse items by their own title, through MediaVerse's
+	 * own query and its per-item can_view(), and drops authors search hides. MediaVerse
+	 * is not loaded in the suite, so a stand-in repository applies a public /
+	 * followers-only split and a stand-in privacy service refuses one item; the real
+	 * privacy rules are MediaVerse's and are covered there.
+	 */
+	public function test_media_tab_finds_library_media_by_title_under_mediaverse_privacy(): void {
+		$owner    = $this->author_id;
+		$stranger = self::factory()->user->create();
+		$banned   = self::factory()->user->create();
+		$muted    = self::factory()->user->create();
+		$held     = self::factory()->user->create();
+		update_user_meta( $banned, 'bn_shadow_banned', '1' );
+		update_user_meta( $held, 'bn_pending_approval', '1' );
+		buddynext_service( 'blocks' )->mute( $stranger, $muted );
+
+		$row     = static fn( int $id, int $author, string $title, string $privacy = 'public' ): array => array( 'media_id' => $id, 'post_author' => $author, 'title' => $title, 'description' => '', 'privacy' => $privacy, 'created_at' => '2026-12-01 10:00:00' );
+		$library = array(
+			$row( 701, $owner, 'Meadow' ),
+			$row( 702, $owner, 'Meadow at dusk', 'followers' ),
+			$row( 703, $banned, 'Meadow too' ),
+			$row( 704, $muted, 'Meadow muted' ),
+			$row( 705, $held, 'Meadow held' ),
+			$row( 706, $owner, 'Meadow refused' ),
+		);
+		$asked   = array();
+		$repo    = new class( $library, $asked ) {
+			public function __construct( private array $rows, private array &$asked ) {}
+			public function query( array $args ): array {
+				$this->asked[] = $args;
+				$found         = array_values(
+					array_filter(
+						$this->rows,
+						static fn( array $r ): bool => false !== stripos( $r['title'], (string) $args['search'] )
+							&& ( 'public' === $r['privacy'] || (int) $args['viewer_id'] === $r['post_author'] )
+					)
+				);
+				return array_slice( $found, (int) ( $args['offset'] ?? 0 ), (int) ( $args['limit'] ?? 1000 ) );
+			}
+			public function query_count( array $args ): int {
+				return count( $this->query( $args ) );
+			}
+			public function get_permalink( int $media_id ): string {
+				return home_url( '/media/' . $media_id . '/' );
+			}
+		};
+		$privacy = new class() {
+			public function can_view( int $media_id, int $viewer_id ): bool {
+				return 706 !== $media_id;
+			}
+		};
+		add_filter(
+			'buddynext_media_service',
+			static function ( $service, string $key ) use ( $repo, $privacy ) {
+				if ( 'media_repository' === $key ) {
+					return $repo;
+				}
+				return 'privacy' === $key ? $privacy : $service;
+			},
+			10,
+			2
+		);
+
+		$found = static fn( array $res ): array => array_map( 'intval', array_column( wp_list_filter( $res['items'], array( 'object_type' => 'media' ) ), 'object_id' ) );
+
+		$member = $this->service->search( 'Meadow', 'media', 12, 1, $stranger );
+		$this->assertSame( array( 701 ), $found( $member ), 'Only the public item: not followers-only, shadow-banned, muted, held or refused by can_view().' );
+		$this->assertSame( 1, $member['total'], 'Hidden items are not counted either.' );
+		$this->assertSame( home_url( '/media/701/' ), $member['items'][0]['url'] );
+		$_GET = array( 'q' => 'Meadow', 'type' => 'media' );
+		wp_set_current_user( $stranger );
+		ob_start();
+		buddynext_get_template( 'search/results.php' );
+		$page = (string) ob_get_clean();
+		$_GET = array();
+		$this->assertStringContainsString( 'class="bn-search-row__text bn-search-row__open" href="' . home_url( '/media/701/' ) . '"', $page, 'A search result opens the item.' );
+		$this->assertSame( 'visible', $asked[0]['privacy'], 'MediaVerse\'s member privacy rule decides.' );
+		$this->assertSame( $stranger, $asked[0]['viewer_id'] );
+
+		$this->assertSame( array( 701, 704 ), $found( $this->service->search( 'Meadow', 'media', 12, 1, 0 ) ), 'A guest finds the public items (a mute is the stranger\'s own).' );
+		$this->assertSame( array( 701, 702, 704 ), $found( $this->service->search( 'Meadow', 'media', 12, 1, $owner ) ), 'The owner finds their own followers-only item.' );
+
+		add_filter( 'buddynext_media_service', static fn( $service, string $key ) => 'privacy' === $key ? null : $service, 20, 2 );
+		$closed = $this->service->search( 'Meadow', 'media', 12, 1, $stranger );
+		$this->assertSame( array(), $found( $closed ), 'No privacy service: nothing listed.' );
+		$this->assertSame( 0, $closed['total'] );
+	}
 }

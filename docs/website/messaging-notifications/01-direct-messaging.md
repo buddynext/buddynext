@@ -60,6 +60,7 @@ The messaging controls live in **MediaVerse > Settings > Messages** (the Social 
 - **Load older history and in-thread search.** Since 1.0.5 a conversation can pull in older messages on demand as you scroll back, and search within the thread to find a past message.
 
 - **Per-conversation mute.** Since 1.0.5 a member can mute a single conversation from its info panel, silencing its unread pings without leaving the thread; unmuting restores them.
+- **Pin a conversation.** Since 1.3.4 a member can pin a conversation from its info panel (or the group panel) to keep it at the top of the list under Pinned. A pin is personal: the other people in the conversation do not see it. There is a small limit on pins; when it is reached, unpin one first. A message request cannot be pinned until it is accepted.
 
 - **Unread message badge.** Since 1.0.7 the header Messages icon carries its own unread count, right beside the notification bell, so a member sees at a glance whether they have new direct messages without opening the inbox.
 

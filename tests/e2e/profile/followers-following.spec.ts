@@ -1,6 +1,6 @@
 import { test, expect } from '../_fixtures/auth.fixture';
 import { sel, urls } from '../_fixtures/selectors';
-import { userId, ensureUser, setUserMeta, getUserMeta, tablePrefix, wp } from '../_fixtures/wp';
+import { userId, ensureUser, setUserMeta, getUserMeta, tablePrefix, wp, dbExec } from '../_fixtures/wp';
 import { openMemberSession, restPost } from '../_fixtures/feed-wave1.helpers';
 import { bnApi } from '../_fixtures/spaces-rest';
 import type { Page } from '@playwright/test';
@@ -103,7 +103,7 @@ test.describe('profile / followers + following', () => {
 
         const p = await tablePrefix();
         const clearSql = `DELETE FROM ${p}bn_follows WHERE follower_id=${B_ID} AND following_id=${A_ID}`;
-        await wp(['db', 'query', clearSql]);
+        await dbExec(clearSql);
 
         // Seed: B follows A through the real endpoint (not raw SQL — the row then
         // carries every canonical side effect the grid reads).
@@ -127,7 +127,7 @@ test.describe('profile / followers + following', () => {
             expect(list.status, 'GET /users/{A}/followers').toBe(200);
             expect(list.ids, 'B is in A\'s followers per the route').toContain(B_ID);
         } finally {
-            await wp(['db', 'query', clearSql]);
+            await dbExec(clearSql);
             await bSess.ctx.close();
         }
     });
@@ -148,7 +148,7 @@ test.describe('profile / followers + following', () => {
 
         const p = await tablePrefix();
         const clearSql = `DELETE FROM ${p}bn_follows WHERE follower_id=${A_ID} AND following_id=${B_ID}`;
-        await wp(['db', 'query', clearSql]);
+        await dbExec(clearSql);
 
         // Seed: A follows B through the real endpoint (not raw SQL — the row then
         // carries every canonical side effect the grid reads).
@@ -172,7 +172,7 @@ test.describe('profile / followers + following', () => {
             expect(list.status, 'GET /users/{A}/following').toBe(200);
             expect(list.ids, 'B is in A\'s following per the route').toContain(B_ID);
         } finally {
-            await wp(['db', 'query', clearSql]);
+            await dbExec(clearSql);
             await aSess.ctx.close();
         }
     });

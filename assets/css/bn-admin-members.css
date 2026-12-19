@@ -210,13 +210,13 @@
 }
 
 .bn-table .bn-dropdown-danger {
-	color: var(--bn-danger);
+	color: var(--bn-danger-text);
 }
 
 .bn-table .bn-dropdown-danger:hover,
 .bn-table .bn-dropdown-danger:focus-visible {
 	background: var(--bn-danger-bg);
-	color: var(--bn-danger);
+	color: var(--bn-danger-text);
 }
 
 /* Pagination — re-skinned around v2 primitives. */
@@ -395,7 +395,7 @@
 	align-items: center;
 	gap: 6px;
 	font-size: var(--bn-text-sm);
-	color: var(--bn-danger);
+	color: var(--bn-danger-text);
 	margin-bottom: var(--bn-s2);
 }
 
@@ -408,7 +408,7 @@
 
 .bn-edit-remove-note {
 	font-size: var(--bn-text-xs);
-	color: var(--bn-danger);
+	color: var(--bn-danger-text);
 	margin: 0 0 var(--bn-s2);
 }
 
@@ -482,7 +482,7 @@
 }
 
 .bn-repeater-remove:hover {
-	color: var(--bn-danger);
+	color: var(--bn-danger-text);
 	background: var(--bn-danger-bg);
 }
 
@@ -1964,7 +1964,7 @@ dialog.bn-approval-details .bn-approval-details__title {
 
 .bn-modal__suspend-error {
 	margin: 0;
-	color: var(--bn-danger);
+	color: var(--bn-danger-text);
 	font-size: var(--bn-text-sm);
 }
 

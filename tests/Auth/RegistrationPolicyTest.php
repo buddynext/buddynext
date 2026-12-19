@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace BuddyNext\Tests\Auth;
 
+use BuddyNext\Auth\RegistrationGuard;
 use BuddyNext\Auth\RegistrationPolicy;
 use BuddyNext\Core\Installer;
 
@@ -144,5 +145,39 @@ class RegistrationPolicyTest extends \WP_UnitTestCase {
 		$policy = new RegistrationPolicy();
 
 		$this->assertNotContains( 'terms', $policy->missing( array( 'email' => 'a@b.com' ) ) );
+	}
+
+	/**
+	 * A blocked domain is named in the refusal, and the allowed list never is.
+	 */
+	public function test_the_blocked_domain_is_named_and_the_allowed_list_is_not(): void {
+		update_option( 'buddynext_blocked_email_domains', "spam.example\n" );
+		$blocked = ( new RegistrationGuard() )->check_domain( 'someone@Spam.Example' );
+		$this->assertWPError( $blocked );
+		$this->assertSame( 'Sign-ups from @spam.example are not accepted. Please use a different email address.', $blocked->get_error_message() );
+
+		delete_option( 'buddynext_blocked_email_domains' );
+		update_option( 'buddynext_allowed_domains', "acme.com\n" );
+		$refused = ( new RegistrationGuard() )->check_domain( 'someone@gmail.com' );
+		$this->assertWPError( $refused );
+		$this->assertStringNotContainsString( 'acme.com', $refused->get_error_message() );
+	}
+
+	/**
+	 * A blocked domain covers its subdomains, as core's banned domains do, and a
+	 * social sign-up from it gets the blocked message, not the approved-domain one.
+	 */
+	public function test_a_blocked_domain_covers_subdomains_and_social_login_says_blocked(): void {
+		update_option( 'buddynext_blocked_email_domains', "spam.example\n" );
+		$guard = new RegistrationGuard();
+
+		$sub = $guard->check_domain( 'someone@mail.spam.example' );
+		$this->assertWPError( $sub, 'A subdomain of a blocked domain is refused.' );
+		$this->assertTrue( $guard->check_domain( 'someone@notspam.example' ), 'A look-alike domain is not.' );
+
+		$code_for = new \ReflectionMethod( \BuddyNext\Auth\SocialLogin::class, 'code_for' );
+		$code_for->setAccessible( true );
+		$code = $code_for->invoke( ( new \ReflectionClass( \BuddyNext\Auth\SocialLogin::class ) )->newInstanceWithoutConstructor(), $sub );
+		$this->assertSame( 'Sign-ups from that email domain are not accepted. Please use a different email address.', \BuddyNext\Auth\SocialLogin::error_message( $code ) );
 	}
 }

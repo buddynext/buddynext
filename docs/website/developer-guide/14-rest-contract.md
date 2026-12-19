@@ -247,11 +247,11 @@ Top-level response keys:
 | `integrations` | object | Installed integrations keyed by integration key, each `{ enabled: bool, version: string\|null }`. See below. |
 | `limits` | object | Server-side limits the app enforces locally: `connect_note_max_length`, `max_connections`, `max_following`, `viewer_state_max_ids`, `face_stack_size` (how many faces each feed item's `top_reactors` carries). |
 | `time` | object | The site's time contract: `site_timezone` (WP `timezone_string`), `gmt_offset` (hours, float), `server_utc` (UTC ISO-8601 with `Z`). The app renders in the site owner's WordPress timezone. |
-| `legal` | object | Links required for App Store review: `privacy_url`, `terms_url`, `eula_url`, `guidelines_url`, `abuse_contact`. Emitted empty rather than invented when the site has not set one. |
+| `legal` | object | Links required for App Store review: `privacy_url`, `terms_url`, `eula_url`, `guidelines_url`, `abuse_contact`. Emitted empty rather than invented when the site has not set one, or when the page is a draft, private or password-protected. |
 | `locale` | object | `default`, `languages`, and `strings_version` (cache-bust integer for the translated-strings fetch; filter `buddynext_app_strings_version`). |
-| `auth` | object | How the app signs a member in here: `social_providers`, `twofactor`, `register`, `app_passwords_available`, `connect_url`, `connect_schemes`. An absent key means "use the legacy authorize flow". |
+| `auth` | object | How the app signs a member in here: `social_providers`, `twofactor`, `register` (any sign-up accepted, invite links included), `register_mode` (open, approval, invite or closed; show Sign up only for open and approval), `app_passwords_available`, `connect_url`, `connect_schemes`. An absent key means "use the legacy authorize flow". |
 | `posting` | object | What the web composer reads: `default_privacy`, `edit_window_minutes`, `link_preview`, `emoji_picker`, `media_max_mb`, `report_reasons`. |
-| `spaces` | object | What the create-space form needs: `can_create`, `types` (each `key`, `label`, `join`), `default_type`, `default_category`. |
+| `spaces` | object | What the create-space form needs: `can_create`, `types` (each `key`, `label`, `join`), `default_type`, `default_category`, `sub_spaces`. |
 | `settings_tabs` | array | The Settings hub sections as `{ slug, label, url }`, add-on sections included. |
 
 ```bash

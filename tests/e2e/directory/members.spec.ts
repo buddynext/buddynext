@@ -2,7 +2,7 @@ import { test, expect } from '../_fixtures/auth.fixture';
 import { loginAs } from '../_fixtures/actor';
 import { softSkip } from "../_fixtures/precondition";
 import { sel, urls } from '../_fixtures/selectors';
-import { userId, ensureUser, setUserMeta, getUserMeta, deleteUserMeta, tablePrefix, dbCount, wp } from '../_fixtures/wp';
+import { userId, ensureUser, setUserMeta, getUserMeta, deleteUserMeta, tablePrefix, dbCount, wp, dbExec } from '../_fixtures/wp';
 import { bnApi } from '../_fixtures/spaces-rest';
 import { listOf, restList } from '../_fixtures/effects';
 import type { Page } from '@playwright/test';
@@ -146,7 +146,7 @@ test.describe('directory / members', () => {
         const clearSql = `DELETE FROM ${p}bn_follows WHERE follower_id=${followerId} AND following_id=${targetId}`;
 
         // Deterministic precondition: no pre-existing edge for this pair.
-        await wp(['db', 'query', clearSql]);
+        await dbExec(clearSql);
 
         try {
             const [followResponse] = await Promise.all([
@@ -178,7 +178,7 @@ test.describe('directory / members', () => {
                 await expect(reloaded).toHaveAttribute('data-state', 'following');
             }
         } finally {
-            await wp(['db', 'query', clearSql]);
+            await dbExec(clearSql);
         }
     });
 

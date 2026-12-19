@@ -319,5 +319,35 @@ final class SpaceAbilities {
 				'output_schema' => Registry::output( array( 'role' => array( 'type' => 'string' ) ), array( 'role' ) ),
 			)
 		);
+
+		$registry->add(
+			'buddynext-spaces/invite-to-space',
+			array(
+				'label'         => __( 'Invite someone to a Space', 'buddynext' ),
+				'description'   => __( 'Invites a member, by user ID or by @handle, username or email, to a Space the current user may invite to. An email address without an account gets an invitation to join the community and the Space.', 'buddynext' ),
+				'category'      => 'buddynext-spaces',
+				'readonly'      => false,
+				'rest'          => array( 'POST', '/buddynext/v1/spaces/{id}/invite' ),
+				'input_schema'  => Registry::input(
+					array(
+						'id'         => $space_id,
+						'user_id'    => $user_id,
+						'identifier' => array(
+							'type'        => 'string',
+							'minLength'   => 1,
+							'description' => __( 'A @handle, username or email address, used when user_id is not given.', 'buddynext' ),
+						),
+					),
+					array( 'id' )
+				),
+				'output_schema' => Registry::output(
+					array(
+						'invited'       => array( 'type' => 'boolean' ),
+						'email_invited' => array( 'type' => 'boolean' ),
+						'message'       => array( 'type' => 'string' ),
+					)
+				),
+			)
+		);
 	}
 }

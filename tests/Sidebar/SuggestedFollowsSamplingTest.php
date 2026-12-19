@@ -167,18 +167,27 @@ class SuggestedFollowsSamplingTest extends WP_UnitTestCase {
 	 * @return void
 	 */
 	public function test_the_query_no_longer_sorts_the_community_by_rand(): void {
-		$source = (string) file_get_contents(
-			dirname( __DIR__, 2 ) . '/includes/Sidebar/WidgetService.php'
-		);
+		$viewer = self::factory()->user->create();
+		self::factory()->user->create_many( 4 );
+		$widgets = $this->widgets();
 
-		// Strip comments so the explanation of the old bug does not count as the bug.
-		$code = (string) preg_replace( '#/\*.*?\*/#s', '', $source );
-		$code = (string) preg_replace( '#^\s*//.*$#m', '', $code );
-
-		$this->assertStringNotContainsStringIgnoringCase(
-			'RAND()',
-			$code,
-			'ORDER BY RAND() is back in WidgetService. It cannot use an index: on a large community it full-scans wp_users and filesorts the result, on the sidebar, on every logged-in page. A cache is not a fix for that - it is a place for it to hide.'
+		$sql = array();
+		add_filter(
+			'query',
+			static function ( string $query ) use ( &$sql ): string {
+				$sql[] = $query;
+				return $query;
+			}
 		);
+		$this->assertNotEmpty( $widgets->suggested_follows( $viewer, 3 ) );
+
+		$this->assertNotEmpty( $sql, 'The widget queried the database.' );
+		foreach ( $sql as $query ) {
+			$this->assertStringNotContainsStringIgnoringCase(
+				'RAND()',
+				$query,
+				'ORDER BY RAND() is back in WidgetService. It cannot use an index: on a large community it full-scans wp_users and filesorts the result, on the sidebar, on every logged-in page. A cache is not a fix for that - it is a place for it to hide.'
+			);
+		}
 	}
 }

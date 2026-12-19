@@ -33,8 +33,8 @@
 /* Page shell + header */
 .bn-mod-shell {
 	max-width: var(--bn-mod-shell-max);
-	margin: 0 auto;
-	padding: var(--bn-s6) var(--bn-s5);
+	margin: 0 auto 0 0;
+	padding-block: var(--bn-s6); /* the app column already sets the side gutter */
 	font-family: var(--bn-font-ui);
 	font-size: var(--bn-text-base);
 	color: var(--bn-ink);
@@ -62,12 +62,6 @@
 	display: inline-flex;
 	align-items: center;
 	gap: var(--bn-s2);
-	font-family: var(--bn-font-display);
-	font-size: var(--bn-text-2xl);
-	font-weight: var(--bn-fw-bold);
-	color: var(--bn-ink);
-	letter-spacing: var(--bn-ls-tight);
-	margin: 0;
 }
 
 .bn-mod-sub {
@@ -771,7 +765,7 @@ a.bn-ca-more-menu-item:focus {
 	justify-content: center;
 	border-radius: var(--bn-r-full);
 	background: var(--bn-success-bg);
-	color: var(--bn-success);
+	color: var(--bn-success-text);
 }
 
 .bn-acct-clean__icon svg {
@@ -812,7 +806,7 @@ a.bn-ca-more-menu-item:focus {
 	justify-content: center;
 	border-radius: var(--bn-r-full);
 	background: var(--bn-surface);
-	color: var(--bn-danger);
+	color: var(--bn-danger-text);
 }
 
 .bn-acct-banner__icon svg {
@@ -1027,7 +1021,7 @@ a.bn-ca-more-menu-item:focus {
 
 @media (max-width: 640px) {
 	.bn-mod-shell {
-		padding: var(--bn-s4) var(--bn-s3);
+		padding-block: var(--bn-s4);
 		gap: var(--bn-s4);
 	}
 

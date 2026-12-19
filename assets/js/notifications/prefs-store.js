@@ -10,6 +10,7 @@
  *   nonce           string  wp_rest nonce
  *   prefs           map     { [type]: { on_site, email_freq } }
  *   spacePrefs      map     { [space_id]: 'all'|'mentions_only'|'none' }
+ *   initialSpacePrefs map   spacePrefs as last saved (unsaved-state baseline)
  *   channels        map     { in_app, email, push }
  *   pushAvailable   bool
  *   catalogue       array   per-type defaults for resetToDefaults
@@ -41,11 +42,9 @@ function fmt( tpl, ...vals ) { let i = 0; return String( null == tpl ? '' : tpl 
 
 const VALID_FREQ = [ 'immediate', 'daily', 'weekly', 'off' ];
 
-/* Frequencies that only deliver when the daily/weekly digest crons run. When the
- * owner sets Settings -> Notifications -> Digest frequency to "Disabled" these
- * send nothing at all, so the template disables the chips and the store refuses
- * them too (belt + braces, and it stops "Reset to defaults" from re-seeding a
- * catalogue default of daily/weekly into a dead state). */
+/* Frequencies that only deliver when the daily/weekly digest crons run. With
+ * digests disabled they are not offered, and Reset to defaults lands a daily or
+ * weekly default on Off instead. */
 const DIGEST_FREQ = [ 'daily', 'weekly' ];
 
 /**
@@ -121,6 +120,46 @@ function buildPrefsDiff( current, initial ) {
 		}
 	} );
 	return diff;
+}
+
+/**
+ * Whether any notification channel differs from the snapshot at last save.
+ *
+ * @param {Object} ctx
+ * @return {boolean}
+ */
+function channelsChanged( ctx ) {
+	var c = ctx.channels || {};
+	var i = ctx.initialChannels;
+	return ! i || c.in_app !== i.in_app || c.email !== i.email || c.push !== i.push || c.sound !== i.sound;
+}
+
+/**
+ * Space ids whose choice differs from the last saved one (Reset to defaults
+ * changes them here; a chip click saves its own space at once).
+ *
+ * @param {Object} ctx
+ * @return {string[]}
+ */
+function changedSpaceIds( ctx ) {
+	var current = ctx.spacePrefs || {};
+	var saved   = ctx.initialSpacePrefs || {};
+	return Object.keys( current ).filter( function ( id ) {
+		return current[ id ] !== saved[ id ];
+	} );
+}
+
+/**
+ * Unsaved means the page differs from what was saved, so undoing a change
+ * clears it. One rule for every control, the same comparison saveAll() sends.
+ *
+ * @param {Object} ctx
+ */
+function refreshDirty( ctx ) {
+	ctx.isDirty = Object.keys( buildPrefsDiff( ctx.prefs, ctx.initialPrefs ) ).length > 0 ||
+		channelsChanged( ctx ) ||
+		changedSpaceIds( ctx ).length > 0;
+	syncDirtyAttr( ctx.isDirty );
 }
 
 const prefsStore = store( 'buddynext/notification-prefs', {
@@ -203,16 +242,10 @@ const prefsStore = store( 'buddynext/notification-prefs', {
 			var ctx = getContext();
 			return !! ( ctx && ctx.channels && ctx.channels.in_app === false );
 		},
-		// Email-frequency chip: disabled when the Email master channel is off OR
-		// (the existing gate) when this chip is a digest frequency and digests are
-		// off site-wide. Combined here so binding disabled does not clobber the
-		// server-rendered digest-dead state.
+		// Email-frequency chip: disabled while the Email master channel is off.
 		get emailFreqDisabled() {
 			var ctx = getContext();
-			if ( ctx && ctx.channels && ctx.channels.email === false ) {
-				return true;
-			}
-			return !! ( ctx && ctx.digestsEnabled === false && DIGEST_FREQ.indexOf( ctx.chipFreq ) !== -1 );
+			return !! ( ctx && ctx.channels && ctx.channels.email === false );
 		},
 	},
 	callbacks: {
@@ -240,8 +273,7 @@ const prefsStore = store( 'buddynext/notification-prefs', {
 			var channels = Object.assign( {}, ctx.channels || {} );
 			channels[ key ] = !! el.checked;
 			ctx.channels = channels;
-			ctx.isDirty  = true;
-			syncDirtyAttr( true );
+			refreshDirty( ctx );
 		},
 
 		setOnSite( event ) {
@@ -254,8 +286,7 @@ const prefsStore = store( 'buddynext/notification-prefs', {
 			entry.on_site = !! el.checked;
 			prefs[ type ] = entry;
 			ctx.prefs = prefs;
-			ctx.isDirty = true;
-			syncDirtyAttr( true );
+			refreshDirty( ctx );
 		},
 
 		setEmailFreq( event ) {
@@ -265,15 +296,12 @@ const prefsStore = store( 'buddynext/notification-prefs', {
 			var type = btn.dataset.type;
 			var freq = btn.dataset.freq;
 			if ( VALID_FREQ.indexOf( freq ) === -1 ) { return; }
-			// Digests off site-wide: never stage a choice that delivers nothing.
-			if ( ctx.digestsEnabled === false && DIGEST_FREQ.indexOf( freq ) !== -1 ) { return; }
 			var prefs = Object.assign( {}, ctx.prefs || {} );
 			var entry = Object.assign( {}, prefs[ type ] || {} );
 			entry.email_freq = freq;
 			prefs[ type ] = entry;
 			ctx.prefs = prefs;
-			ctx.isDirty = true;
-			syncDirtyAttr( true );
+			refreshDirty( ctx );
 
 			// Visual chip swap - update aria-pressed siblings without waiting
 			// for save. Interactivity bindings re-evaluate on context change
@@ -414,9 +442,13 @@ const prefsStore = store( 'buddynext/notification-prefs', {
 				if ( ! res.ok ) {
 					throw res;
 				}
+				ctx.initialSpacePrefs = Object.assign( {}, ctx.initialSpacePrefs || {} );
+				ctx.initialSpacePrefs[ spaceId ] = pref;
+				refreshDirty( ctx );
 				toast( t( 'spacePrefSaved', 'Space preference saved.' ), 'success' );
 			} catch ( e ) {
 				ctx.spacePrefs = previous;
+				refreshDirty( ctx );
 				toastRestError( e, t( 'spacePrefSaveFailed', 'Could not save space preference.' ) );
 			}
 		},
@@ -429,13 +461,6 @@ const prefsStore = store( 'buddynext/notification-prefs', {
 			ctx.errors   = {};
 
 			var prefsDiff = buildPrefsDiff( ctx.prefs, ctx.initialPrefs );
-			var channelsChanged = (
-				! ctx.initialChannels ||
-				ctx.channels.in_app !== ctx.initialChannels.in_app ||
-				ctx.channels.email  !== ctx.initialChannels.email ||
-				ctx.channels.push   !== ctx.initialChannels.push   ||
-				ctx.channels.sound  !== ctx.initialChannels.sound
-			);
 
 			var ok = true;
 
@@ -460,7 +485,7 @@ const prefsStore = store( 'buddynext/notification-prefs', {
 				}
 			}
 
-			if ( ok && channelsChanged ) {
+			if ( ok && channelsChanged( ctx ) ) {
 				try {
 					var resCh = await restFetch( '', {
 						base: ctx.restChannelsUrl,
@@ -477,12 +502,36 @@ const prefsStore = store( 'buddynext/notification-prefs', {
 				}
 			}
 
+			if ( ok ) {
+				var spaceIds = changedSpaceIds( ctx );
+				for ( var k = 0; k < spaceIds.length && ok; k++ ) {
+					try {
+						var resSp = await restFetch( '', {
+							base: ctx.restSpacesUrl,
+							nonce: ctx.nonce,
+							method: 'POST',
+							body: { space_id: parseInt( spaceIds[ k ], 10 ), pref: ctx.spacePrefs[ spaceIds[ k ] ] },
+							toastOnError: false,
+						} );
+						if ( ! resSp.ok ) {
+							throw new Error( 'http_' + resSp.status );
+						}
+						ctx.initialSpacePrefs = Object.assign( {}, ctx.initialSpacePrefs || {} );
+						ctx.initialSpacePrefs[ spaceIds[ k ] ] = ctx.spacePrefs[ spaceIds[ k ] ];
+					} catch ( _e ) {
+						ok = false;
+					}
+				}
+			}
+
 			ctx.isSaving = false;
 
 			if ( ! ok ) {
 				// Rollback to the last known good snapshot.
-				ctx.prefs    = Object.assign( {}, ctx.initialPrefs || {} );
-				ctx.channels = Object.assign( {}, ctx.initialChannels || {} );
+				ctx.prefs      = Object.assign( {}, ctx.initialPrefs || {} );
+				ctx.channels   = Object.assign( {}, ctx.initialChannels || {} );
+				ctx.spacePrefs = Object.assign( {}, ctx.initialSpacePrefs || {} );
+				refreshDirty( ctx );
 				toastRestError( resCh, t( 'prefsSaveFailed', 'Could not save preferences.' ) );
 				return;
 			}
@@ -531,9 +580,8 @@ const prefsStore = store( 'buddynext/notification-prefs', {
 			} );
 			ctx.spacePrefs = spaces;
 
-			ctx.isDirty = true;
 			ctx.resetConfirmOpen = false;
-			syncDirtyAttr( true );
+			refreshDirty( ctx );
 		},
 	},
 } );

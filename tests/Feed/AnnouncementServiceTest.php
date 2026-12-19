@@ -96,4 +96,33 @@ class AnnouncementServiceTest extends \WP_UnitTestCase {
 		$row = (array) $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$wpdb->prefix}bn_posts WHERE id = %d", $this->post_id ), ARRAY_A ); // phpcs:ignore
 		$this->assertSame( 0, $this->service->hydrate( $row )['is_announcement'], 'Its card no longer reads as a live announcement.' );
 	}
+
+	/**
+	 * With Announcements off the feed shows none, so the admin has no tab to manage them.
+	 */
+	public function test_the_admin_tab_follows_the_announcements_switch(): void {
+		$tabs  = new \ReflectionProperty( \BuddyNext\Admin\AdminHub::class, 'tabs' );
+		$saved = $tabs->getValue();
+		$has   = static function () use ( $tabs ): bool {
+			foreach ( (array) $tabs->getValue() as $section ) {
+				if ( isset( $section['announcements'] ) ) {
+					return true;
+				}
+			}
+			return false;
+		};
+		try {
+			$tabs->setValue( null, array() );
+			update_option( 'buddynext_features', array( 'announcements' => 0 ) );
+			( new \BuddyNext\Admin\AnnouncementsAdmin() )->register();
+			$this->assertFalse( $has(), 'Announcements off: no admin tab.' );
+
+			delete_option( 'buddynext_features' );
+			( new \BuddyNext\Admin\AnnouncementsAdmin() )->register();
+			$this->assertTrue( $has(), 'Announcements on: the tab is there.' );
+		} finally {
+			$tabs->setValue( null, $saved );
+			delete_option( 'buddynext_features' );
+		}
+	}
 }

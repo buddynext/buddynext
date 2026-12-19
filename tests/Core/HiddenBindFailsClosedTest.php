@@ -303,29 +303,32 @@ class HiddenBindFailsClosedTest extends \WP_UnitTestCase {
 	}
 
 	/**
-	 * Pro's Help me write tool sits in the post composer, where a customer incident would cost the
-	 * most. Its button and panel must be printed hidden, the button revealed only by a store getter
-	 * that exists, and the composer must hold the seam that carries the panel.
+	 * The post composer prints an add-on's tool button and its boxed panel, the seams
+	 * Pro's Help me write tool uses.
 	 */
-	public function test_the_composer_ai_tool_is_rendered_hidden_and_revealed_only_by_its_store(): void {
-		$seam = (string) file_get_contents( BUDDYNEXT_DIR . 'templates/partials/composer.php' );
-		$this->assertStringContainsString( "do_action( 'buddynext_composer_panels'", $seam );
-		$this->assertStringContainsString( "'buddynext_composer_tools'", $seam );
-
-		$pro = '';
-		foreach ( self::roots() as $root ) {
-			if ( is_file( $root . 'includes/AI/WriteToolRenderer.php' ) ) {
-				$pro = $root;
+	public function test_the_composer_prints_an_add_ons_tool_and_panel(): void {
+		\BuddyNext\Core\Installer::install_schema();
+		$author = self::factory()->user->create( array( 'role' => 'administrator' ) );
+		wp_set_current_user( $author );
+		add_filter( 'buddynext_composer_tools', static fn( string $html ): string => $html . '<button class="addon-tool" hidden></button>' );
+		add_action(
+			'buddynext_composer_panels',
+			static function (): void {
+				echo '<div class="addon-panel" hidden></div>';
 			}
-		}
-		if ( '' === $pro ) {
-			$this->markTestSkipped( 'Pro is not configured (BUDDYNEXT_PRO_DIR).' );
-		}
-		$src = (string) file_get_contents( $pro . 'includes/AI/WriteToolRenderer.php' );
-		$this->assertMatchesRegularExpression( '/bn-ai-write__tool"\s+hidden\b.{0,200}?data-wp-bind--hidden="!state\.ready"/s', $src );
-		$this->assertMatchesRegularExpression( '/class="bn-ai-write"\s+hidden/', $src );
-		$store = (string) file_get_contents( $pro . 'assets/js/ai-write/store.js' );
-		$this->assertStringContainsString( 'get ready()', $store );
-		$this->assertStringNotContainsString( 'localStorage', $store, 'No mode is restored from a draft.' );
+		);
+
+		ob_start();
+		buddynext_get_template(
+			'partials/composer.php',
+			array(
+				'space_id'        => null,
+				'current_user_id' => $author,
+			)
+		);
+		$html = (string) ob_get_clean();
+
+		$this->assertStringContainsString( '<button class="addon-tool" hidden></button>', $html );
+		$this->assertStringContainsString( '<div class="addon-panel" hidden></div>', $html );
 	}
 }

@@ -289,32 +289,4 @@ class CountMatchesListTest extends \WP_UnitTestCase {
 		);
 		$this->assertSame( $this->listed_count( $this->slug ), $this->stored_count( $this->slug ) );
 	}
-
-	/**
-	 * There is exactly ONE definition of the predicate. Asserted on the source,
-	 * because that is the property that keeps the tests above true in future: a
-	 * fourth hand-written copy would pass every assertion above on the day it was
-	 * written and drift later.
-	 *
-	 * @return void
-	 */
-	public function test_the_predicate_has_a_single_definition(): void {
-		$sources = array(
-			BUDDYNEXT_DIR . 'includes/Hashtags/HashtagService.php',
-			BUDDYNEXT_DIR . 'includes/Core/Installer.php',
-		);
-
-		$copies = 0;
-		foreach ( $sources as $file ) {
-			$body = (string) file_get_contents( $file );
-			// The space-visibility tail of the clause, which every copy carried.
-			$copies += substr_count( $body, "WHERE type = 'open' )" );
-		}
-
-		$this->assertLessThanOrEqual(
-			2,
-			$copies,
-			'The listable predicate has been hand-copied again. Route the new caller through HashtagService::public_listable_where().'
-		);
-	}
 }

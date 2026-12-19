@@ -376,7 +376,7 @@ $bn_frame = static function ( array $f ) use ( $bn_av, $bn_atone, $bn_aname, $bn
 				<?php if ( $bn_reactions > 0 ) : ?>
 					<span title="<?php esc_attr_e( 'Reactions', 'buddynext' ); ?>"><?php buddynext_icon( 'heart' ); ?><?php echo esc_html( number_format_i18n( $bn_reactions ) ); ?></span>
 				<?php endif; ?>
-				<?php if ( $bn_comments > 0 ) : ?>
+				<?php if ( $bn_comments > 0 && buddynext_feature_enabled( 'comments' ) ) : ?>
 					<span title="<?php esc_attr_e( 'Comments', 'buddynext' ); ?>"><?php buddynext_icon( 'message-circle' ); ?><?php echo esc_html( number_format_i18n( $bn_comments ) ); ?></span>
 				<?php endif; ?>
 			</span>
@@ -702,6 +702,7 @@ if ( 'post-media' === $bn_kind ) {
 	$bn_alt   = '';
 	$bn_mtype = 'image';
 	$bn_mheld = false;
+	$bn_desc  = null;
 	$bn_mids  = $bn_post['media_ids'] ?? array();
 	if ( is_string( $bn_mids ) ) {
 		$bn_mids = json_decode( $bn_mids, true );
@@ -721,7 +722,9 @@ if ( 'post-media' === $bn_kind ) {
 			}
 		}
 	}
-	$bn_mdef = \BuddyNext\Feed\IntegrationActivity::type_label_icon( 'image' === $bn_mtype ? 'photo' : $bn_mtype );
+	// Media ids that resolve to nothing (provider inactive, files gone): say so, never an empty card.
+	$bn_munavailable = is_array( $bn_mids ) && ! empty( $bn_mids ) && ! $bn_desc;
+	$bn_mdef         = \BuddyNext\Feed\IntegrationActivity::type_label_icon( 'image' === $bn_mtype ? 'photo' : $bn_mtype );
 	$bn_frame(
 		array(
 			'kind'  => $bn_kind,
@@ -737,9 +740,11 @@ if ( 'post-media' === $bn_kind ) {
 			) : null,
 			'words' => '' !== $bn_plain ? array( ...$bn_words( $bn_plain ) ) : null,
 			// No poster: a play row that links to the post, never a plain-text card or an empty box.
-			'pre'   => '' === $bn_cover && in_array( $bn_mtype, array( 'video', 'audio' ), true )
-				? $bn_playrow( $bn_mtype ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside the helper; the icon is kses-sanitized SVG.
-				: '',
+			'pre'   => $bn_munavailable
+				? \BuddyNext\Media\MediaRenderer::unavailable()
+				: ( '' === $bn_cover && in_array( $bn_mtype, array( 'video', 'audio' ), true )
+					? $bn_playrow( $bn_mtype ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside the helper; the icon is kses-sanitized SVG.
+					: '' ),
 		)
 	);
 	return;

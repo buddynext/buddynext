@@ -1,8 +1,7 @@
 /* ───────────────────────────────────────────────────────────────────────
  * BuddyNext — Onboarding wizard
  *
- * Implementation of the V2 onboarding prototype
- * (docs/v2 Plans/v2/onboarding.html), namespaced with the `bn-ob-*` class
+ * Onboarding wizard styles, namespaced with the `bn-ob-*` class
  * names the template + Interactivity store reference. Reads design
  * tokens (--bn-* spacing, color, type) from bn-base.css.
  *
@@ -474,6 +473,9 @@
 	display: flex;
 	flex-direction: column;
 	gap: var(--bn-s2);
+	margin: 0;
+	padding: 0;
+	list-style: none;
 }
 .bn-ob-space {
 	display: flex;
@@ -611,6 +613,9 @@
 	display: flex;
 	flex-direction: column;
 	gap: var(--bn-s2);
+	margin: 0;
+	padding: 0;
+	list-style: none;
 }
 .bn-ob-person {
 	display: flex;
@@ -671,17 +676,6 @@
 	margin: var(--bn-s3) auto 0;
 	color: var(--bn-ink-2);
 	font-size: var(--bn-text-sm);
-}
-
-/* ── Empty state (fallback when a step has no data) ──────────────────── */
-
-.bn-ob-empty {
-	padding: var(--bn-s5);
-	text-align: center;
-	color: var(--bn-ink-3);
-	font-size: var(--bn-text-sm);
-	border: 1px dashed var(--bn-line);
-	border-radius: var(--bn-r-md);
 }
 
 /* ── Right canvas content (live profile preview) ─────────────────────── */

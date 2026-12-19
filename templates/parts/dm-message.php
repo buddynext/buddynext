@@ -79,7 +79,8 @@ if ( '' !== $sender_name || '' !== (string) ( $msg['sender_avatar'] ?? '' ) ) {
 	$th_initials = $bn_helpers['initials_fn']( $sender_name );
 }
 $show_sender = ! $is_mine && (bool) $args['is_group'] && '' !== $sender_name;
-$reactions   = (array) ( $msg['reactions'] ?? array() );
+// Stored reactions stay; they are not shown while the owner has Reactions off.
+$reactions   = buddynext_feature_enabled( 'reactions' ) ? (array) ( $msg['reactions'] ?? array() ) : array();
 $reply_to    = $msg['reply_to'] ?? null;
 $media       = is_array( $msg['media'] ?? null ) ? $msg['media'] : null;
 $read_by_all = ! empty( $msg['read_by_recipient'] );

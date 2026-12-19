@@ -24,7 +24,7 @@ Registration is how people create an account and join your community. BuddyNext 
 | Field | Requirement | Shown by default? |
 |---|---|---|
 | Email | A valid address that is not already in use. | Always |
-| Password | At least 8 characters. | Always |
+| Password | At least 8 characters and at least medium strength: the meter under the field shows it, and a common password or one made of the member's name or email is refused. | Always |
 | Name | The name other members see. | Yes - you can turn it off |
 | Username | At least 3 characters, valid characters only, not already taken. | **No** - off by default |
 | Terms of Service | Must be checked to continue. | Yes, when you have set a Terms page |
@@ -82,7 +82,7 @@ These live under **BuddyNext > People > Registration & Login**.
 | Show a human-verification question | Adds a simple "what is three plus five?" question to the form. No images, no cookies, no external captcha. Requires spam protection to be on. | On |
 | Sign-ups per hour per IP | The most sign-up attempts allowed from a single IP address per hour. Untick the box to remove this limit. Behind a proxy or CDN that hides visitor addresses, the whole site shares one limit; see the note below. | 5 |
 | Allowed email domains | One domain per line. When set, only addresses from these domains can register. Leave blank to allow all. | Blank (all domains) |
-| Blocked email domains | One domain per line. Addresses from these domains cannot register. | Blank |
+| Blocked email domains | One domain per line. Addresses from these domains cannot register, and blocking a domain also blocks its subdomains (blocking `example.com` blocks `mail.example.com`). A refused sign-up names the domain, for example "Sign-ups from @example.com are not accepted. Please use a different email address.", so the person knows to try another address. | Blank |
 | Terms of Service page | The page the sign-up consent line links to. | None |
 | Sign-up form subtitle | The line shown under the sign-up form heading. | A built-in line |
 | After login / After logout / After onboarding | Where members go after each step. Leave blank for the activity feed, the login page, and the activity feed. | Blank |

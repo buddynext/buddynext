@@ -26,11 +26,15 @@ class AnnouncementsAdmin {
 	private const FEATURED_OPTION = 'buddynext_featured_announcement';
 
 	/**
-	 * Register the tab + the admin-post action handlers.
+	 * Register the tab + the admin-post action handlers, while Announcements is on.
 	 *
 	 * @return void
 	 */
 	public function register(): void {
+		// With Announcements off the feed shows none, so there is nothing here to manage.
+		if ( ! buddynext_feature_enabled( 'announcements' ) ) {
+			return;
+		}
 		AdminHub::register_tab(
 			'growth',
 			'announcements',

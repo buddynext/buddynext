@@ -105,7 +105,7 @@ do_action( 'buddynext_part_hashtag_empty_state_before', $args );
 			<?php buddynext_icon( 'edit' ); ?>
 			<span><?php esc_html_e( 'Be the first to post', 'buddynext' ); ?></span>
 		</button>
-	<?php else : ?>
+	<?php elseif ( \BuddyNext\Auth\RegistrationPolicy::public_signup_open() ) : ?>
 		<a
 			class="bn-btn"
 			data-variant="primary"
@@ -113,6 +113,15 @@ do_action( 'buddynext_part_hashtag_empty_state_before', $args );
 			href="<?php echo esc_url( \BuddyNext\Core\PageRouter::signup_url( null ) ); ?>"
 		>
 			<span><?php esc_html_e( 'Join to post', 'buddynext' ); ?></span>
+		</a>
+	<?php else : ?>
+		<a
+			class="bn-btn"
+			data-variant="primary"
+			data-size="md"
+			href="<?php echo esc_url( \BuddyNext\Core\PageRouter::login_url( \BuddyNext\Core\PageRouter::current_url() ) ); ?>"
+		>
+			<span><?php esc_html_e( 'Log in to post', 'buddynext' ); ?></span>
 		</a>
 	<?php endif; ?>
 </div>

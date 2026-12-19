@@ -937,6 +937,8 @@ final class ResponseSchema {
 				'can_interact'   => array( 'type' => 'boolean' ),
 				'can_follow'     => array( 'type' => 'boolean' ),
 				'can_connect'    => array( 'type' => 'boolean' ),
+				'can_report'     => array( 'type' => 'boolean' ),
+				'can_unfollow'   => array( 'type' => 'boolean' ),
 				'is_following'   => array( 'type' => 'boolean' ),
 				'is_pending'     => array( 'type' => 'boolean' ),
 				'upgrade_url'    => array( 'type' => 'string' ),
@@ -3101,7 +3103,10 @@ final class ResponseSchema {
 				'notifications'   => array( 'type' => 'integer' ),
 				'read'            => array( 'type' => 'integer' ),
 				'new_followers'   => array( 'type' => 'integer' ),
-				'engagement'      => array( 'type' => 'integer' ),
+				'engagement'      => array(
+					'type'        => array( 'integer', 'null' ),
+					'description' => 'Reactions and comments received; counts only the enabled ones. null when both are off.',
+				),
 				'wow_delta_label' => array( 'type' => 'string' ),
 				'wow_trend'       => array( 'type' => 'string' ),
 				'read_rate_label' => array( 'type' => 'string' ),
@@ -6555,6 +6560,9 @@ final class ResponseSchema {
 					'type' => 'boolean',
 				),
 				'can_follow'        => array(
+					'type' => 'boolean',
+				),
+				'can_connect'       => array(
 					'type' => 'boolean',
 				),
 				'bio'               => array(

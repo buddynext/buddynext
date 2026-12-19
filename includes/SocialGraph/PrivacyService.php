@@ -60,6 +60,8 @@ class PrivacyService {
 		'connection'    => null,
 		'can_follow'    => false,
 		'can_connect'   => false,
+		'can_report'    => false,
+		'can_unfollow'  => false,
 		'upgrade_url'   => '',
 		'upgrade_label' => '',
 	);
@@ -209,7 +211,8 @@ class PrivacyService {
 	 * @return bool
 	 */
 	public function can_follow( int $actor_id, int $target_id ): bool {
-		if ( $this->blocks->is_blocked( $target_id, $actor_id ) ) {
+		// The owner's role permission first: one check for every surface and write path.
+		if ( ! buddynext_can( $actor_id, 'buddynext-connections/follow' ) || $this->blocks->is_blocked( $target_id, $actor_id ) ) {
 			return false;
 		}
 
@@ -239,7 +242,8 @@ class PrivacyService {
 	 * @return bool
 	 */
 	public function can_connect( int $actor_id, int $target_id ): bool {
-		if ( $this->blocks->is_blocked( $target_id, $actor_id ) ) {
+		// The owner's role permission first: one check for every surface and write path.
+		if ( ! buddynext_can( $actor_id, 'buddynext-connections/connect' ) || $this->blocks->is_blocked( $target_id, $actor_id ) ) {
 			return false;
 		}
 
@@ -293,8 +297,15 @@ class PrivacyService {
 		$ids    = array_values( array_unique( array_filter( array_map( 'intval', $user_ids ) ) ) );
 		$states = array_fill_keys( $ids, self::NO_SOCIAL_STATE );
 
-		// The same seam the write paths enforce on, so a suspended member is offered nothing.
-		if ( $viewer_id <= 0 || ! $ids || ! buddynext_can( $viewer_id, 'buddynext-connections/follow' ) ) {
+		if ( $viewer_id <= 0 || ! $ids ) {
+			return $states;
+		}
+		// Each action reads its own role permission (Roles screen); a suspended
+		// member holds none of them and is offered nothing.
+		$may_follow  = buddynext_can( $viewer_id, 'buddynext-connections/follow' );
+		$may_connect = buddynext_can( $viewer_id, 'buddynext-connections/connect' );
+		$may_report  = buddynext_can( $viewer_id, 'buddynext-moderation/report' );
+		if ( ! $may_follow && ! $may_connect && ! $may_report ) {
 			return $states;
 		}
 
@@ -324,6 +335,9 @@ class PrivacyService {
 			}
 
 			$states[ $uid ]['may_interact'] = true;
+			$states[ $uid ]['can_report']   = $may_report;
+			// Unfollow and withdraw need the same permission as follow (FollowController).
+			$states[ $uid ]['can_unfollow'] = $may_follow;
 			if ( isset( $blocked[ $uid ] ) ) {
 				$states[ $uid ]['is_blocked'] = true;
 				continue;
@@ -341,10 +355,11 @@ class PrivacyService {
 			// open a who_can_follow of 'nobody'.
 			if ( '' !== $upgrade_url ) {
 				$label = '';
-				if ( ! $state['can_follow'] && ! $state['is_following'] && ! $state['is_pending']
+				// Never for a role the owner denied: paying cannot lift that either.
+				if ( $may_follow && ! $state['can_follow'] && ! $state['is_following'] && ! $state['is_pending']
 					&& 'everyone' === $this->get_preference( $uid, 'who_can_follow' ) ) {
 					$label = __( 'Upgrade to follow', 'buddynext' );
-				} elseif ( ! $state['can_connect'] && ! in_array( $state['connection'], array( 'accepted', 'pending-sent', 'pending-received' ), true )
+				} elseif ( $may_connect && ! $state['can_connect'] && ! in_array( $state['connection'], array( 'accepted', 'pending-sent', 'pending-received' ), true )
 					&& $this->connect_preference_allows( $viewer_id, $uid ) ) {
 					$label = __( 'Upgrade to connect', 'buddynext' );
 				}

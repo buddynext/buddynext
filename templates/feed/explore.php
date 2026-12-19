@@ -96,8 +96,7 @@ if ( ! $bn_can_view_explore ) {
  * the same fix, so the product has ONE pagination behaviour rather than two.
  *
  * `shown` is the number of cards this page renders, clamped to whole pages and to
- * six pages so a crafted URL can never ask for an unbounded render. See
- * free-internal/docs/plans/feed-hydrated-pagination-2026-07-24.md
+ * six pages so a crafted URL can never ask for an unbounded render.
  */
 $bn_explore_page_size = 12;
 // Six pages, clamped to what one feed read returns - see FeedWindow.
@@ -188,7 +187,7 @@ $bn_explore_filters = array_intersect_key( $bn_explore_filters, array_flip( Expl
 					id="bn-explore-search-input"
 					class="bn-explore-hero__search-input"
 					type="search"
-					placeholder="<?php esc_attr_e( 'Search posts, people, spaces, hashtags…', 'buddynext' ); ?>"
+					placeholder="<?php echo buddynext_feature_enabled( 'hashtags' ) ? esc_attr__( 'Search posts, people, spaces, hashtags…', 'buddynext' ) : esc_attr__( 'Search posts, people, spaces…', 'buddynext' ); ?>"
 					autocomplete="off"
 				>
 			</div>

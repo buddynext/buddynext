@@ -243,6 +243,7 @@ class ModerationQueue {
 					);
 					?>
 				<?php else : ?>
+				<div class="bn-table-wrap__scroll">
 				<table class="widefat">
 					<thead>
 						<tr>
@@ -275,6 +276,7 @@ class ModerationQueue {
 						<?php endforeach; ?>
 					</tbody>
 				</table>
+				</div>
 					<?php
 					// Shared paginator, preserving the active filter/sort across pages.
 					AdminPageBase::render_pagination(
@@ -394,6 +396,7 @@ class ModerationQueue {
 					);
 					?>
 				<?php else : ?>
+				<div class="bn-table-wrap__scroll">
 				<table class="widefat">
 					<thead>
 						<tr>
@@ -410,6 +413,7 @@ class ModerationQueue {
 						<?php endforeach; ?>
 					</tbody>
 				</table>
+				</div>
 				<?php endif; ?>
 			</div>
 		</div>
@@ -702,6 +706,7 @@ class ModerationQueue {
 					);
 					?>
 				<?php else : ?>
+				<div class="bn-table-wrap__scroll">
 				<table class="widefat">
 					<thead>
 						<tr>
@@ -740,6 +745,7 @@ class ModerationQueue {
 						<?php endforeach; ?>
 					</tbody>
 				</table>
+				</div>
 					<?php
 					AdminPageBase::render_pagination(
 						$page,
@@ -780,6 +786,7 @@ class ModerationQueue {
 					);
 					?>
 				<?php else : ?>
+				<div class="bn-table-wrap__scroll">
 				<table class="widefat">
 					<thead>
 						<tr>
@@ -811,6 +818,7 @@ class ModerationQueue {
 						<?php endforeach; ?>
 					</tbody>
 				</table>
+				</div>
 				<?php endif; ?>
 			</div>
 		</div>
@@ -860,6 +868,7 @@ class ModerationQueue {
 						<p class="bn-empty__title"><?php esc_html_e( 'No moderator actions have been recorded yet', 'buddynext' ); ?></p>
 					</div>
 				<?php else : ?>
+				<div class="bn-table-wrap__scroll">
 				<table class="widefat">
 					<thead>
 						<tr>
@@ -917,6 +926,7 @@ class ModerationQueue {
 						<?php endforeach; ?>
 					</tbody>
 				</table>
+				</div>
 					<?php
 					// Shared paginator — numbered links PLUS Prev/Next and the nav/aria
 					// a11y wrapper, matching the rest of the admin. Self-guards at one page.

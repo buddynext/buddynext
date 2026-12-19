@@ -454,6 +454,8 @@ class MemberDirectoryController extends BaseRestController {
 			'can_interact'   => $can_interact,
 			'can_follow'     => (bool) $state['can_follow'],
 			'can_connect'    => (bool) $state['can_connect'],
+			'can_report'     => (bool) $state['can_report'],
+			'can_unfollow'   => (bool) $state['can_unfollow'],
 			'is_following'   => (bool) $state['is_following'],
 			'is_pending'     => (bool) $state['is_pending'],
 			// Set when the viewer's own plan is what withholds the action.

@@ -280,9 +280,18 @@ class RegistrationGuard {
 		}
 
 		if ( $this->domain_blocked( $email ) ) {
+			// Name the refused domain so the person knows which address to change.
+			// Only a plain hostname is echoed back; the message reaches wp-login.php unescaped.
+			$domain = strtolower( substr( $email, (int) strrpos( $email, '@' ) + 1 ) );
 			return new WP_Error(
 				'bn_reg_domain',
-				__( 'Sign-ups from that email domain are not accepted.', 'buddynext' )
+				preg_match( '/^[a-z0-9.-]+$/', $domain )
+					/* translators: %s: the email domain, e.g. example.com */
+					? sprintf( __( 'Sign-ups from @%s are not accepted. Please use a different email address.', 'buddynext' ), $domain )
+					: __( 'Sign-ups from that email domain are not accepted. Please use a different email address.', 'buddynext' ),
+				// Same code as the allowed-list refusal; the reason lets a caller that
+				// cannot show this message (social login) pick the right one.
+				array( 'reason' => 'blocked' )
 			);
 		}
 
@@ -353,7 +362,8 @@ class RegistrationGuard {
 
 		foreach ( $list as $blocked ) {
 			$blocked = strtolower( ltrim( (string) $blocked, '@' ) );
-			if ( '' !== $blocked && $domain === $blocked ) {
+			// A blocked domain covers its subdomains too, as core's banned email domains do.
+			if ( '' !== $blocked && ( $domain === $blocked || str_ends_with( $domain, '.' . $blocked ) ) ) {
 				return true;
 			}
 		}

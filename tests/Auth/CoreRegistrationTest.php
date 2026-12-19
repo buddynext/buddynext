@@ -218,25 +218,23 @@ class CoreRegistrationTest extends \WP_UnitTestCase {
 	}
 
 	/**
-	 * The registration panel actually CALLS the inline renderers.
-	 *
-	 * The renderers passing their own tests proves nothing if nobody invokes them —
-	 * which is exactly the shape of the original bug: working code that no screen
-	 * reached. Asserted against the source because the panel is a private method
-	 * on an admin class that needs a full screen context to render.
+	 * The Registration tab itself prints both inline warnings beside its controls.
 	 *
 	 * @return void
 	 */
-	public function test_registration_panel_wires_both_inline_warnings(): void {
-		$settings = file_get_contents( BUDDYNEXT_DIR . 'includes/Admin/Settings.php' );
+	public function test_registration_panel_renders_both_inline_warnings(): void {
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		update_option( 'buddynext_reg_mode', 'invite' );
+		update_option( 'users_can_register', '0' );
+		update_option( 'buddynext_require_terms', true );
+		update_option( 'buddynext_terms_page_id', 0 );
 
-		$this->assertIsString( $settings );
+		ob_start();
+		( new \ReflectionMethod( \BuddyNext\Admin\Settings::class, 'render_tab_registration' ) )->invoke( new \BuddyNext\Admin\Settings() );
+		$html = (string) ob_get_clean();
 
-		$panel = substr( $settings, (int) strpos( $settings, 'private function render_tab_registration' ) );
-		$panel = substr( $panel, 0, (int) strpos( $panel, 'private function render_tab_' , 10 ) );
-
-		$this->assertStringContainsString( 'render_desync_inline', $panel, 'The registration panel must render the desync warning.' );
-		$this->assertStringContainsString( 'render_terms_inline', $panel, 'The registration panel must render the consent warning.' );
+		$this->assertStringContainsString( 'invitations are not working', $html, 'The registration panel must render the desync warning.' );
+		$this->assertStringContainsString( 'no Terms page is set', $html, 'The registration panel must render the consent warning.' );
 	}
 
 	/**

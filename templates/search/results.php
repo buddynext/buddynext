@@ -13,8 +13,6 @@
  * section parts run no queries. Results render with v2 primitives (.bn-input,
  * .bn-tabs, .bn-tab, .bn-card, .bn-badge, .bn-avatar, .bn-kbd) and tokens.
  *
- * Mirrors `docs/v2 Plans/v2/search-results.html`.
- *
  * Composer responsibilities:
  *   - Sanitize query / tab / date / sort + advanced filter input.
  *   - Resolve members / posts / spaces / media via SearchService::search() and
@@ -235,6 +233,7 @@ if ( '' !== $raw_query ) {
 		$content      = (string) ( $item['content'] ?? '' );
 		$row->content = '' !== $content ? $content : (string) ( $item['title'] ?? '' );
 		$row->title   = (string) ( $item['title'] ?? '' );
+		$row->url     = (string) ( $item['url'] ?? '' );
 		return $row;
 	};
 
@@ -647,12 +646,24 @@ $bn_search_ctx = array(
 
 				<!-- No results state -->
 				<?php
-				if ( 0 === $total_counts['all'] ) {
+				// Filters that narrow the result set (sort only reorders it). With none of
+				// them on, an empty search has nothing to clear and no list to refine.
+				$bn_narrowed = 'any' !== $date_filter;
+				if ( $adv_available && in_array( $active_tab, array( 'all', 'members' ), true ) ) {
+					$bn_narrowed = $bn_narrowed || '' !== $adv_tier_slug || $adv_space_id > 0 || '' !== $adv_member_label
+						|| '' !== $adv_joined_after || $adv_active_days > 0;
+				}
+				// Judged on the tab on screen: an empty Posts tab is empty even when Listings has matches.
+				$bn_nothing_found = 0 === (int) ( $total_counts[ $active_tab ] ?? 0 );
+				if ( $bn_nothing_found ) {
+					$bn_all_url = \BuddyNext\Core\PageRouter::search_url( $raw_query );
 					buddynext_get_template(
 						'parts/search-empty-state.php',
 						array(
-							'state' => 'no_results',
-							'query' => $raw_query,
+							'state'         => 'no_results',
+							'query'         => $raw_query,
+							'widen_url'     => $bn_narrowed ? ( 'all' === $active_tab ? $bn_all_url : add_query_arg( 'type', $active_tab, $bn_all_url ) ) : '',
+							'elsewhere_url' => ! $bn_narrowed && 'all' !== $active_tab && $total_counts['all'] > 0 ? $bn_all_url : '',
 						)
 					);
 				}
@@ -671,6 +682,7 @@ $bn_search_ctx = array(
 					+ (int) ( '' !== $adv_joined_after ) + (int) ( $adv_active_days > 0 );
 			}
 			?>
+			<?php if ( ! $bn_nothing_found || $bn_narrowed ) : ?>
 			<!-- Filter aside. Under 640px the panel collapses behind the shared .bn-refine toggle. -->
 			<aside class="bn-search-aside" aria-label="<?php esc_attr_e( 'Refine search', 'buddynext' ); ?>">
 			<details class="bn-refine">
@@ -972,6 +984,7 @@ $bn_search_ctx = array(
 				</div><!-- /.bn-refine__panel -->
 			</details>
 			</aside>
+			<?php endif; ?>
 		</div><!-- /.bn-search-layout -->
 
 	<?php endif; // End: raw_query check. ?>

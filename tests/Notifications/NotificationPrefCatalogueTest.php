@@ -62,10 +62,7 @@ class NotificationPrefCatalogueTest extends \WP_UnitTestCase {
 		$compose_types = $this->collect_compose_single_types();
 
 		// `bn.test` is dev-only and exempt from coverage (see spec).
-		// `bn.new_message` and `bn.dm_added` have catalogue rows but are intentionally
-		// removed from all() when the DM engine is unavailable (WPMediaVerse inactive
-		// in tests), so exempt them the same way.
-		$compose_types = array_diff( $compose_types, array( 'bn.test', 'bn.new_message', 'bn.dm_added' ) );
+		$compose_types = array_diff( $compose_types, array( 'bn.test' ) );
 
 		// Aliases that share semantics — only one needs catalogue presence:
 		// bn.space_request_approved <=> bn.space_join_approved (alias case).
@@ -93,6 +90,17 @@ class NotificationPrefCatalogueTest extends \WP_UnitTestCase {
 	 *
 	 * @return void
 	 */
+	/**
+	 * With digests switched off the Growth section does not mention digests.
+	 */
+	public function test_growth_label_drops_digests_when_digests_are_off(): void {
+		$catalogue = new NotificationPrefCatalogue();
+		update_option( 'buddynext_digest_frequency', 'weekly' );
+		$this->assertSame( 'Growth and digests', $catalogue->group_label( NotificationPrefCatalogue::GROUP_GROWTH ) );
+		update_option( 'buddynext_digest_frequency', 'never' );
+		$this->assertSame( 'Growth', $catalogue->group_label( NotificationPrefCatalogue::GROUP_GROWTH ) );
+	}
+
 	public function test_grouped_returns_six_known_groups(): void {
 		$grouped = ( new NotificationPrefCatalogue() )->grouped();
 
@@ -318,5 +326,60 @@ class NotificationPrefCatalogueTest extends \WP_UnitTestCase {
 			$this->assertSame( 'off', $catalogue->all()[ $type ]['default_email_freq'] );
 			$this->assertTrue( $catalogue->all()[ $type ]['default_on_site'], $type . ' still shows in the bell.' );
 		}
+	}
+
+	/**
+	 * A row for a feature that is off, or that cannot happen here, is not offered,
+	 * while delivery still knows the type.
+	 */
+	public function test_off_feature_rows_are_not_offered(): void {
+		$off = array( 'reactions', 'comments', 'shares', 'announcements', 'scheduled-posts', 'onboarding' );
+		add_filter(
+			'buddynext_notification_prefs_catalogue',
+			static fn( $c ) => $c + array( 'x.cannot_happen' => array( 'label' => 'X', 'group' => 'growth', 'can_email' => true, 'available' => '__return_false' ) )
+		);
+		update_option( 'buddynext_features', array_fill_keys( $off, false ) );
+		update_option( 'buddynext_digest_frequency', 'never' );
+
+		$cat     = new NotificationPrefCatalogue();
+		$offered = array_keys( $cat->resolve_for_user( array() ) );
+		$grouped = array_merge( ...array_values( array_map( static fn( $g ) => array_column( $g, 'slug' ), $cat->grouped() ) ) );
+		$hidden  = array( 'bn.post_reacted', 'bn.comment_reacted', 'bn.post_commented', 'bn.comment_reply', 'bn.post_shared', 'bn.announcement', 'bn.scheduled_post_returned', 'bn.onboarding_nudge', 'digest', 'bn.daily_digest', 'bn.weekly_digest', 'x.cannot_happen' );
+		foreach ( $hidden as $slug ) {
+			$this->assertNotContains( $slug, $offered, $slug );
+			$this->assertNotContains( $slug, $grouped, $slug );
+			$this->assertArrayHasKey( $slug, $cat->all(), $slug . ' stays known to delivery' );
+		}
+		$this->assertContains( 'bn.new_follower', $offered );
+		$this->assertTrue( $cat->can_email( 'bn.post_commented' ) );
+		foreach ( array( 'bn.media_commented', 'bn.media_favorited', 'bn.space_media_unlinked' ) as $slug ) {
+			$this->assertSame( array( \BuddyNext\Media\MediaClient::class, 'available' ), $cat->all()[ $slug ]['available'], $slug );
+		}
+		remove_all_filters( 'buddynext_notification_prefs_catalogue' );
+
+		delete_option( 'buddynext_digest_frequency' );
+		delete_option( 'buddynext_features' );
+	}
+
+	/**
+	 * With digests off the screen offers Immediate and Off only, and a stored
+	 * Daily shows as Off without the old warning copy.
+	 */
+	public function test_prefs_screen_offers_no_digest_chips_with_digests_off(): void {
+		$uid = self::factory()->user->create();
+		wp_set_current_user( $uid );
+		( new \BuddyNext\Notifications\NotificationPrefService() )->set_pref( $uid, 'bn.new_follower', array( 'on_site' => true, 'email_freq' => 'daily' ) );
+		update_option( 'buddynext_digest_frequency', 'never' );
+
+		ob_start();
+		buddynext_get_template( 'settings/notifications.php', array() );
+		$html = (string) ob_get_clean();
+		delete_option( 'buddynext_digest_frequency' );
+
+		$this->assertStringNotContainsString( 'data-freq="daily"', $html );
+		$this->assertStringNotContainsString( 'data-freq="weekly"', $html );
+		$this->assertStringNotContainsString( 'digests are turned off', $html );
+		$this->assertStringNotContainsString( 'Digests are off', $html );
+		$this->assertMatchesRegularExpression( '/data-type="bn\.new_follower"\s+data-freq="off"[^>]*aria-pressed="true"/', $html );
 	}
 }

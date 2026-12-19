@@ -235,8 +235,9 @@ class PostController extends BaseRestController {
 	 * Permission callback for creating a post.
 	 *
 	 * Posting inside a Space is governed by the Space post capability (with the
-	 * Space as context), a feed post by create-post, and a scheduled post also by
-	 * schedule-post. Asked here, the route tells a client the answer the post
+	 * Space as context), a feed post by create-post, a scheduled post also by
+	 * schedule-post, and an announcement also by PostService::announcement_refusal().
+	 * Asked here, the route tells a client the answer the post
 	 * gives; PostService::create() keeps the checks that read the content.
 	 *
 	 * @param WP_REST_Request $request Incoming request.
@@ -256,7 +257,18 @@ class PostController extends BaseRestController {
 			return $gate;
 		}
 
-		return $request->get_param( 'scheduled_at' ) ? $this->require_cap( 'buddynext-feed/schedule-post' ) : true;
+		if ( $request->get_param( 'scheduled_at' ) ) {
+			$gate = $this->require_cap( 'buddynext-feed/schedule-post' );
+			if ( is_wp_error( $gate ) ) {
+				return $gate;
+			}
+		}
+
+		if ( 'announcement' === sanitize_key( (string) ( $request->get_param( 'type' ) ?? '' ) ) ) {
+			return $this->permission_refusal( ( new PostService() )->announcement_refusal( get_current_user_id(), $space_id ) );
+		}
+
+		return true;
 	}
 
 	/**

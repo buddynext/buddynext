@@ -6,7 +6,7 @@ type ReactionCount = { count: number; has_reacted?: boolean; emoji?: string };
 type PostRow = { reaction_count?: number; viewer_state?: { my_reaction?: string | null } };
 
 /**
- * J-16 react to a post (B2).
+ * J-16 react to a post (B2), J-889-reaction-picker-comfort (below).
  *
  * WEAK ASSERTION REPLACED (Wave-3, 2026-08-10). The prior version asserted only
  * that the React button gained an `is-reacted`/`is-active` class, flipped
@@ -104,5 +104,204 @@ test.describe('feed / reactions', () => {
         } finally {
             await deletePostRest(page.request, nonce, createdId).catch(() => {});
         }
+    });
+
+    /**
+     * J-879-reaction-count-follows-reactions: a post nobody reacted to offers no
+     * "See all 0 reactions"; the first reaction brings the count in, and removing the
+     * last one takes it away again, both without a reload.
+     */
+    test('J-879 no reaction count at zero; it appears with the first reaction and goes with the last, without reload', async ({ authenticatedPage: page }) => {
+        let createdId = 0;
+        let nonce = '';
+        const stamp = Date.now().toString().slice(-6);
+        const body = `The community garden plots open for sign-ups on Monday ${stamp}`;
+        try {
+            await page.goto(urls.feed);
+            nonce = await readRestNonce(page);
+            const created = await page.request.post('/wp-json/buddynext/v1/posts', { headers: { 'X-WP-Nonce': nonce }, data: { type: 'text', content: body } });
+            expect(created.status(), 'seed post').toBe(201);
+            createdId = Number(((await created.json()) as { id?: number }).id);
+
+            await page.goto(urls.feed);
+            const card = page.locator(sel.postCard).filter({ hasText: body }).first();
+            await expect(card).toBeVisible({ timeout: 10_000 });
+            const summary = card.locator('.bn-post-card__reaction-summary');
+            const trigger = card.locator('.bn-post-card__reactors-trigger');
+            // Marks this document, so a reload anywhere below is caught.
+            await page.evaluate(() => ((window as unknown as { __bnNoReload: boolean }).__bnNoReload = true));
+
+            // Zero: no count, no "See all 0 reactions" for anyone, sighted or not.
+            await expect(summary).toBeHidden();
+            await expect(trigger).not.toHaveAttribute('aria-label', /.+/);
+            await expect(card.getByRole('button', { name: /0 reactions?/ })).toHaveCount(0);
+            await expect(card).not.toContainText(/See (all )?0 reactions?/);
+
+            // First reaction: the count arrives in place.
+            await card.locator(sel.postReact).first().click();
+            await expect(card.locator(sel.postReactEmoji).first()).toBeVisible();
+            await card.locator(sel.postReactEmoji).first().click();
+            await expect(summary).toBeVisible();
+            await expect(trigger).toHaveAttribute('aria-label', 'See 1 reaction');
+            await expect.poll(async () => (await readReaction(page, nonce, createdId)).count).toBe(1);
+
+            // Last reaction removed: the count goes again.
+            await card.locator(sel.postReact).first().click();
+            await expect(card.locator(sel.postReactEmoji).first()).toBeVisible();
+            await card.locator(sel.postReactEmoji).first().click();
+            await expect(summary).toBeHidden();
+            await expect(trigger).not.toHaveAttribute('aria-label', /.+/);
+            await expect.poll(async () => (await readReaction(page, nonce, createdId)).count).toBe(0);
+            expect(await page.evaluate(() => (window as unknown as { __bnNoReload?: boolean }).__bnNoReload), 'no reload happened').toBe(true);
+
+            // And a fresh render at zero agrees.
+            await page.goto(urls.feed);
+            await expect(page.locator(sel.postCard).filter({ hasText: body }).first().locator('.bn-post-card__reaction-summary')).toBeHidden({ timeout: 10_000 });
+        } finally {
+            await deletePostRest(page.request, nonce, createdId).catch(() => {});
+        }
+    });
+
+    /**
+     * J-889-reaction-picker-comfort: the button says Like until I react, the picker opens from its
+     * button in either reading direction with 40px targets, nothing animated is downloaded until
+     * it is asked for, and reduced motion means no motion.
+     */
+    test.describe('J-889 picker', () => {
+        type Seeded = { page: import('@playwright/test').Page; card: import('@playwright/test').Locator; animated: string[] };
+        const withPost = async (page: import('@playwright/test').Page, run: (s: Seeded) => Promise<void>, before?: () => Promise<void>): Promise<void> => {
+            const animated: string[] = [];
+            page.on('request', (r) => {
+                if (/emoji-animated/.test(r.url())) animated.push(r.url());
+            });
+            await page.goto(urls.feed);
+            const nonce = await readRestNonce(page);
+            const res = await page.request.post('/wp-json/buddynext/v1/posts', {
+                headers: { 'X-WP-Nonce': nonce },
+                data: { type: 'text', content: `Morning swim was colder than it looked ${Date.now().toString().slice(-6)}` },
+            });
+            const id = Number(((await res.json()) as { id?: number }).id);
+            try {
+                expect(id).toBeGreaterThan(0);
+                await before?.();
+                await page.goto(`/p/${id}/`, { waitUntil: 'load' });
+                const card = page.locator('.bn-single-post .bn-post-card').first();
+                await expect(card).toBeVisible();
+                await run({ page, card, animated });
+            } finally {
+                await deletePostRest(page.request, nonce, id);
+            }
+        };
+        const picker = '.bn-post-card__emoji-picker';
+        const option = '.bn-post-card__emoji-btn';
+
+        test('reads Like, opens from its button both ways round, 40px targets', async ({ authenticatedPage: page }) => {
+            await withPost(page, async ({ card }) => {
+                const button = card.locator(sel.postReact).first();
+                await expect(button.locator('.bn-post-card__action-label')).toHaveText('Like');
+                for (const dir of ['ltr', 'rtl'] as const) {
+                    await page.evaluate((d) => document.documentElement.setAttribute('dir', d), dir);
+                    await button.scrollIntoViewIfNeeded();
+                    await button.click();
+                    await expect(card.locator(picker)).toBeVisible();
+                    const b = (await button.boundingBox())!;
+                    const p = (await card.locator(picker).boundingBox())!;
+                    const start = dir === 'ltr' ? Math.abs(p.x - b.x) : Math.abs(p.x + p.width - (b.x + b.width));
+                    expect(start, `${dir}: picker starts where its button starts`).toBeLessThanOrEqual(12);
+                    expect(Math.min(Math.abs(p.y + p.height - b.y), Math.abs(p.y - (b.y + b.height))), `${dir}: and touches it`).toBeLessThanOrEqual(16);
+                    const sizes = await card.locator(option).evaluateAll((els) => els.map((e) => [(e as HTMLElement).offsetWidth, (e as HTMLElement).offsetHeight]));
+                    expect(sizes.length).toBeGreaterThanOrEqual(6);
+                    for (const [w, h] of sizes) {
+                        expect(w, 'reaction width').toBeGreaterThanOrEqual(40);
+                        expect(h, 'reaction height').toBeGreaterThanOrEqual(40);
+                    }
+                    await page.keyboard.press('Escape');
+                    await expect(card.locator(picker)).toBeHidden();
+                }
+                await page.evaluate(() => document.documentElement.setAttribute('dir', 'ltr'));
+                // Reacting names the reaction; taking it back says Like again.
+                await button.click();
+                await card.locator(option).nth(1).click();
+                await expect(button.locator('.bn-post-card__action-label')).toHaveText('Love');
+                await button.click();
+                await card.locator(option).nth(1).click();
+                await expect(button.locator('.bn-post-card__action-label')).toHaveText('Like');
+            });
+        });
+
+        test('downloads nothing animated until the picker opens', async ({ authenticatedPage: page }) => {
+            await withPost(page, async ({ card, animated }) => {
+                await page.waitForLoadState('networkidle').catch(() => undefined);
+                expect(animated, 'animated files requested by loading the page').toEqual([]);
+                if (!(await card.locator(`${picker} img[data-animated-src]`).count())) return; // Free alone ships stills only.
+                await card.locator(sel.postReact).first().click();
+                await expect.poll(() => animated.length, { message: 'opening the picker fetches them' }).toBeGreaterThan(0);
+                await expect(card.locator(`${picker} img[data-animated="1"]`).first()).toBeVisible();
+            });
+        });
+
+        test('reduced motion: no animated file, no lift, no burst', async ({ authenticatedPage: page }) => {
+            const motion = async (reduce: boolean) => {
+                let seen = { fetched: 0, lift: '', burst: false };
+                await withPost(
+                    page,
+                    async ({ card, animated }) => {
+                        // The burst lasts 600 ms: note any that starts rather than racing it.
+                        await page.evaluate(() => {
+                            const w = window as unknown as { bnBursts: number };
+                            w.bnBursts = 0;
+                            document.addEventListener('animationstart', (e) => { if (e.animationName === 'bn-react-burst') w.bnBursts++; }, true);
+                        });
+                        const button = card.locator(sel.postReact).first();
+                        await button.click();
+                        const love = card.locator(option).nth(1);
+                        await expect(love).toBeVisible();
+                        await page.keyboard.press('Tab');
+                        await love.focus();
+                        await page.waitForTimeout(350);
+                        const lift = await love.evaluate((e) => getComputedStyle(e).transform);
+                        const fetched = animated.length;
+                        await love.click();
+                        await expect(button.locator('.bn-post-card__action-label')).toHaveText('Love');
+                        await page.waitForTimeout(700);
+                        seen = { fetched, lift, burst: (await page.evaluate(() => (window as unknown as { bnBursts: number }).bnBursts)) > 0 };
+                    },
+                    () => page.emulateMedia({ reducedMotion: reduce ? 'reduce' : 'no-preference' })
+                );
+                return seen;
+            };
+            const still = await motion(true);
+            expect(still).toEqual({ fetched: 0, lift: 'none', burst: false });
+            // The same steps without the setting do move, so the line above means something.
+            const moving = await motion(false);
+            expect(moving.burst, 'a burst plays by default').toBe(true);
+            expect(moving.lift, 'the focused reaction lifts by default').not.toBe('none');
+        });
+
+        test('a mark plays on hover with a mouse only', async ({ authenticatedPage: page }, testInfo) => {
+            await withPost(page, async ({ card }) => {
+                test.skip(!(await card.locator(`${picker} img[data-animated-src]`).count()), 'No animated set without BuddyNext Pro.');
+                const button = card.locator(sel.postReact).first();
+                await button.click();
+                await card.locator(option).nth(1).click();
+                await expect(button.locator('.bn-post-card__action-label')).toHaveText('Love');
+                await expect(card.locator(picker)).toBeHidden();
+                const point = (type: string) => button.evaluate((el, t) => el.dispatchEvent(new PointerEvent('pointerover', { bubbles: true, pointerType: t })), type);
+                await page.mouse.move(0, 0);
+                await point('touch');
+                await page.waitForTimeout(600);
+                await expect(card.locator('.bn-emoji-live'), 'a finger never starts it').toHaveCount(0);
+                if (testInfo.project.name === 'mobile') {
+                    await point('mouse');
+                    await page.waitForTimeout(600);
+                    await expect(card.locator('.bn-emoji-live'), 'nor does a device that cannot hover').toHaveCount(0);
+                    return;
+                }
+                await button.hover();
+                await expect(card.locator('.bn-emoji-live').first()).toBeVisible();
+                await page.mouse.move(0, 0);
+                await expect(card.locator('.bn-emoji-live')).toHaveCount(0);
+            });
+        });
     });
 });

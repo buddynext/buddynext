@@ -209,12 +209,14 @@ class WPMediaVerseBridgeTest extends \WP_UnitTestCase {
 			'drive_type'  => 'space',
 			'drive_id'    => 777001,
 		);
-		$wpdb->insert( $table, $row ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		// MediaVerse keys the index on a unique slug, so each row needs its own.
+		$wpdb->insert( $table, array_merge( $row, array( 'slug' => 'drive-mine' ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 		$mine = (int) $wpdb->insert_id;
-		$wpdb->insert( $table, array_merge( $row, array( 'drive_id' => 777002 ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		$wpdb->insert( $table, array_merge( $row, array( 'drive_id' => 777002, 'slug' => 'drive-other' ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 		$other = (int) $wpdb->insert_id;
-		$wpdb->insert( $table, array_merge( $row, array( 'media_type' => 'document' ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		$wpdb->insert( $table, array_merge( $row, array( 'media_type' => 'document', 'slug' => 'drive-doc' ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 		$doc = (int) $wpdb->insert_id;
+		$this->assertNotContains( 0, array( $mine, $other, $doc ), 'Every fixture row was written.' );
 
 		$this->bridge->trash_space_drive_media( 777001 );
 
@@ -292,7 +294,7 @@ class WPMediaVerseBridgeTest extends \WP_UnitTestCase {
 		$table = $wpdb->prefix . 'mvs_media_index';
 		$ids   = array();
 		for ( $i = 0; $i < 450; $i++ ) {
-			$wpdb->insert( $table, array( 'post_author' => 1, 'media_type' => 'image', 'status' => 'publish', 'drive_type' => 'space', 'drive_id' => 777004 ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			$wpdb->insert( $table, array( 'post_author' => 1, 'media_type' => 'image', 'status' => 'publish', 'drive_type' => 'space', 'drive_id' => 777004, 'slug' => 'drive-walk-' . $i ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 			$ids[] = (int) $wpdb->insert_id;
 		}
 		$blocked = array_flip( array_slice( $ids, 0, 250 ) );
@@ -626,13 +628,27 @@ class WPMediaVerseBridgeTest extends \WP_UnitTestCase {
 	 *
 	 * @return void
 	 */
+	/**
+	 * Set MediaVerse's configured upload limit: its real option when the plugin is loaded, else the stand-in.
+	 *
+	 * @param int $bytes Limit in bytes.
+	 * @return void
+	 */
+	private function set_mediaverse_max( int $bytes ): void {
+		if ( class_exists( StubSettingsHelper::class, false ) ) {
+			StubSettingsHelper::$max_upload_size = $bytes;
+			return;
+		}
+		update_option( 'mvs_max_upload_size', $bytes );
+	}
+
 	public function test_media_max_bytes_uses_mediaverses_setting_when_it_is_the_lower_number(): void {
 		remove_all_filters( 'buddynext_media_max_bytes' );
 		// Below the REAL server ceiling, whatever this runner's php.ini sets it to
 		// (a bare PHP CLI often defaults upload_max_filesize to 2M) — the point is
 		// the lower of the two numbers, not a specific absolute size.
 		$configured                          = (int) max( 1, intdiv( wp_max_upload_size(), 2 ) );
-		StubSettingsHelper::$max_upload_size = $configured;
+		$this->set_mediaverse_max( $configured );
 
 		$this->assertSame( $configured, WPMediaVerseBridge::media_max_bytes() );
 	}
@@ -646,7 +662,7 @@ class WPMediaVerseBridgeTest extends \WP_UnitTestCase {
 	 */
 	public function test_media_max_bytes_clamps_to_server_ceiling_when_mediaverse_is_set_higher(): void {
 		remove_all_filters( 'buddynext_media_max_bytes' );
-		StubSettingsHelper::$max_upload_size = wp_max_upload_size() + ( 50 * MB_IN_BYTES );
+		$this->set_mediaverse_max( wp_max_upload_size() + ( 50 * MB_IN_BYTES ) );
 
 		$this->assertSame( wp_max_upload_size(), WPMediaVerseBridge::media_max_bytes() );
 	}
@@ -658,7 +674,7 @@ class WPMediaVerseBridgeTest extends \WP_UnitTestCase {
 	 * @return void
 	 */
 	public function test_media_max_bytes_honors_the_developer_filter(): void {
-		StubSettingsHelper::$max_upload_size = wp_max_upload_size();
+		$this->set_mediaverse_max( wp_max_upload_size() );
 		add_filter(
 			'buddynext_media_max_bytes',
 			static function () {

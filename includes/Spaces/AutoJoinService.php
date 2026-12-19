@@ -12,10 +12,8 @@
  *   - On member-type assignment → spaces with the toggle on AND the type in the filter.
  *
  * These are infrequent, single-user events, so the small indexed meta lookups run
- * inline (no cache layer / no batching). A bulk "apply to existing members" backfill
- * is intentionally NOT here — it would fan `buddynext_space_member_joined` out across
- * thousands of rows (notification + webhook consumers) and needs a separate
- * Action-Scheduler-batched, notification-suppressed path; tracked as a follow-up.
+ * inline (no cache layer / no batching). Adding the members who signed up before
+ * auto-join was switched on is {@see AutoJoinBackfill}: batched, one owner summary.
  *
  * @package BuddyNext\Spaces
  */

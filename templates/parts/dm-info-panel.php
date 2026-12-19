@@ -24,6 +24,7 @@
  * @var string $avatar_html   Pre-rendered avatar <img>, or '' for a monogram.
  * @var string $initials      Monogram initials fallback.
  * @var string $tone          Monogram tone token.
+ * @var bool   $is_request    True while the thread is a message request.
  */
 
 declare( strict_types=1 );
@@ -86,15 +87,24 @@ $bn_tone     = isset( $tone ) ? (string) $tone : '';
 
 			<?php /* Conversation controls + safety actions. */ ?>
 			<div class="bn-dm-info__actions">
+				<?php if ( empty( $is_request ) ) : // A message request is not in the inbox yet. ?>
+				<button type="button" class="bn-btn" data-variant="ghost" data-size="sm" data-wp-bind--disabled="context.infoBusy" data-wp-bind--aria-pressed="context.isPinned" data-wp-on--click="actions.togglePin">
+					<?php buddynext_icon( 'pin' ); ?>
+					<span data-wp-bind--hidden="context.isPinned"><?php esc_html_e( 'Pin conversation', 'buddynext' ); ?></span>
+					<span data-wp-bind--hidden="!context.isPinned" hidden><?php esc_html_e( 'Unpin conversation', 'buddynext' ); ?></span>
+				</button>
+				<?php endif; ?>
 				<button type="button" class="bn-btn" data-variant="ghost" data-size="sm" data-wp-bind--disabled="context.infoBusy" data-wp-on--click="actions.toggleMute">
 					<?php buddynext_icon( 'bell-off' ); ?>
 					<span data-wp-bind--hidden="context.isMuted"><?php esc_html_e( 'Mute conversation', 'buddynext' ); ?></span>
 					<span data-wp-bind--hidden="!context.isMuted" hidden><?php esc_html_e( 'Unmute conversation', 'buddynext' ); ?></span>
 				</button>
+				<?php if ( buddynext_can( get_current_user_id(), 'buddynext-moderation/report' ) ) : ?>
 				<button type="button" class="bn-btn" data-variant="ghost" data-size="sm" data-wp-bind--disabled="context.infoBusy" data-wp-on--click="actions.reportRecipient">
 					<?php buddynext_icon( 'flag' ); ?>
 					<span><?php esc_html_e( 'Report member', 'buddynext' ); ?></span>
 				</button>
+				<?php endif; ?>
 				<button type="button" class="bn-btn bn-dm-info__danger" data-variant="ghost" data-size="sm" data-wp-bind--hidden="context.viewerBlocked" data-wp-bind--disabled="context.infoBusy" data-wp-on--click="actions.blockRecipient">
 					<?php buddynext_icon( 'ban' ); ?>
 					<span><?php esc_html_e( 'Block this member', 'buddynext' ); ?></span>

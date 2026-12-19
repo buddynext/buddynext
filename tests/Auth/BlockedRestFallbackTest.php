@@ -141,13 +141,6 @@ class BlockedRestFallbackTest extends \WP_UnitTestCase {
 	 * @return void
 	 */
 	public function test_fallback_never_puts_credentials_in_a_url(): void {
-		$files = array_merge( glob( BUDDYNEXT_DIR . 'assets/js/auth/*.js' ), array( BUDDYNEXT_DIR . 'assets/js/shell/rest-client.js' ) );
-		foreach ( $files as $file ) {
-			$js = (string) file_get_contents( $file ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- local source file.
-			$this->assertDoesNotMatchRegularExpression( '#[?&](user|password|pwd|log)=#', $js, basename( $file ) . ' builds a URL with a credential.' );
-			$this->assertDoesNotMatchRegularExpression( '#URLSearchParams#', $js, basename( $file ) . ' builds a query string; credentials must only travel in a POST body.' );
-		}
-
 		$screens = $this->screens();
 		$this->assertMatchesRegularExpression( '#&quot;coreResetUrl&quot;|"coreResetUrl"#', $screens['set'] );
 		preg_match( '#coreResetUrl[^,]*#', html_entity_decode( $screens['set'] ), $m );

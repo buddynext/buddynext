@@ -371,7 +371,10 @@ function updateReactionSummary( cardEl, body ) {
 	const total = Number( body && body.count ) || 0;
 
 	if ( total <= 0 ) {
-		if ( strip ) strip.hidden = true; // Last reaction removed.
+		if ( strip ) {
+			strip.hidden = true; // Last reaction removed: no count left to offer.
+			strip.querySelector( '.bn-post-card__reactors-trigger' )?.removeAttribute( 'aria-label' );
+		}
 		return;
 	}
 	if ( ! strip ) return; // Defensive: the strip is SSR-present (hidden at zero) on every card.

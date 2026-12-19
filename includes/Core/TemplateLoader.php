@@ -137,14 +137,15 @@ class TemplateLoader {
 			 * Filter a BuddyNext template's fully-rendered HTML.
 			 *
 			 * Fires only when a callback is attached (the render path is unbuffered
-			 * otherwise). The template has already escaped its own output; a filter
-			 * owns the safety of whatever markup it returns.
+			 * otherwise). Changed markup passes through buddynext_kses_filtered_html().
 			 *
 			 * @param string $bn_html  The rendered template output.
 			 * @param string $relative Relative template identifier (e.g. 'feed/home.php').
 			 * @param string $path     Absolute template path.
 			 */
-			echo apply_filters( 'buddynext_template_html', $bn_html, $relative, $path ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- template self-escapes; the filter owns its returned markup.
+			$bn_out = (string) apply_filters( 'buddynext_template_html', $bn_html, $relative, $path );
+			// The template already escaped its own output, so untouched markup skips the kses pass.
+			echo $bn_out === $bn_html ? $bn_html : buddynext_kses_filtered_html( $bn_out ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- template self-escapes; changed markup is sanitized.
 		}
 
 		/**

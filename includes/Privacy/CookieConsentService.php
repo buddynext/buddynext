@@ -95,9 +95,7 @@ class CookieConsentService {
 	 * @return void
 	 */
 	public function render(): void {
-		$privacy_url = (int) get_option( 'wp_page_for_privacy_policy' ) > 0
-			? get_privacy_policy_url()
-			: '';
+		$privacy_url = \BuddyNext\Auth\RegistrationPolicy::legal_page_url( (int) get_option( 'wp_page_for_privacy_policy', 0 ) );
 		$custom      = trim( (string) get_option( 'buddynext_cookie_consent_text', '' ) );
 		$message     = '' !== $custom ? $custom : self::default_message();
 

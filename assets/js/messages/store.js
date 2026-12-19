@@ -95,6 +95,33 @@ let lastTypingPing = 0;
  *
  * @return {void}
  */
+/**
+ * Re-read the conversation list from the server-rendered page, so the Pinned and
+ * Recent sections, their order and their headers match what the server now has.
+ * The rail rows carry no directives, so swapping their markup is safe.
+ *
+ * @return {Promise<void>}
+ */
+async function refreshRailList() {
+	const list = document.querySelector( '.bn-dm-rail__list' );
+	if ( ! list ) {
+		return;
+	}
+	try {
+		const res = await fetch( window.location.href, { credentials: 'same-origin' } );
+		if ( ! res.ok ) {
+			return;
+		}
+		const doc   = new DOMParser().parseFromString( await res.text(), 'text/html' );
+		const fresh = doc.querySelector( '.bn-dm-rail__list' );
+		if ( fresh ) {
+			list.innerHTML = fresh.innerHTML;
+		}
+	} catch ( e ) {
+		// The pin is saved; the list catches up on the next page load.
+	}
+}
+
 function stopThreadPoll() {
 	if ( threadPollTimer ) {
 		window.clearInterval( threadPollTimer );
@@ -1518,7 +1545,11 @@ const messagesStore = store( 'buddynext/messages', {
 
 		// ── Delete conversation ──────────────────────────────────────────────────
 		openDeleteConfirm() {
-			getContext().confirmOpen = true;
+			const ctx = getContext();
+			// The info panel hands off to the confirm: both are top-layer modals, so
+			// leaving the panel open would cover the confirm and swallow its clicks.
+			ctx.infoPanelOpen = false;
+			ctx.confirmOpen   = true;
 		},
 		closeDeleteConfirm() {
 			getContext().confirmOpen = false;
@@ -1675,6 +1706,36 @@ const messagesStore = store( 'buddynext/messages', {
 				bnToast( next ? t( 'conversationMuted', 'Conversation muted' ) : t( 'conversationUnmuted', 'Conversation unmuted' ), { tone: 'success' } );
 			} else {
 				toastRestError( res, t( 'conversationMuteFailed', 'Could not update this conversation. Try again.' ) );
+			}
+		},
+
+		// Pin or unpin for this member only. The server keeps the order (pinned first) and the
+		// cap, so the rail is re-read from the page rather than rebuilt here.
+		*togglePin() {
+			const ctx    = getContext();
+			const convId = parseInt( ctx.activeConvId, 10 ) || 0;
+			if ( ! convId ) {
+				return;
+			}
+			const next   = ! ctx.isPinned;
+			ctx.infoBusy = true;
+			const res    = yield restFetch( '/conversations/' + convId, {
+				base: ctx.mvsRest,
+				nonce: ctx.nonce,
+				method: 'PATCH',
+				body: { is_pinned: next ? 1 : 0 },
+				toastOnError: false,
+			} );
+			ctx.infoBusy = false;
+			if ( res && res.ok ) {
+				ctx.isPinned = next;
+				bnToast( next ? t( 'conversationPinned', 'Conversation pinned' ) : t( 'conversationUnpinned', 'Conversation unpinned' ), { tone: 'success' } );
+				yield refreshRailList();
+			} else if ( next && res && 400 === res.status ) {
+				// The only way a valid pin is refused is the per-member cap.
+				bnToast( t( 'conversationPinLimit', 'You have pinned as many conversations as you can. Unpin one first.' ), { tone: 'info' } );
+			} else {
+				toastRestError( res, t( 'conversationPinFailed', 'Could not update this conversation. Try again.' ) );
 			}
 		},
 
@@ -2539,7 +2600,7 @@ const messagesStore = store( 'buddynext/messages', {
 							const msgEl = threadEl
 								? threadEl.querySelector( '.bn-dm-msg[data-msg-id="' + parseInt( u.id, 10 ) + '"]' )
 								: null;
-							if ( msgEl ) {
+							if ( msgEl && false !== ctx.reactionsEnabled ) {
 								renderReactions( msgEl, u.reactions, ctx.userId );
 							}
 						} );

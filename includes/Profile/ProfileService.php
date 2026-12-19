@@ -475,7 +475,8 @@ class ProfileService {
 					continue;
 				}
 				$field['group_key'] = $group['group_key'] ?? '';
-				// The group's intro, shown above its first field on the sign-up form.
+				// The group's title and intro, shown above its first field on the sign-up form.
+				$field['group_label'] = (string) ( $group['label'] ?? '' );
 				$field['group_intro'] = (string) ( $group['intro'] ?? '' );
 				// Needed by field_applies_to_user(): a system group is never
 				// lockable, so its fields must stay writable whatever a plan says.

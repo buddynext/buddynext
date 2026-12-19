@@ -393,9 +393,9 @@ function buildCard( item ) {
 	} else {
 		// Follow — item.can_follow is PrivacyService::can_follow(), filters and
 		// all; an existing Following or Requested state still shows so the member
-		// can undo it. The button carries a plain data-bn-action verb; the
+		// can undo it, when their role may follow (undoing needs it too). The button carries a plain data-bn-action verb; the
 		// delegated onGridClick handler drives it.
-		if ( item.can_follow || item.is_following || item.is_pending ) {
+		if ( item.can_follow || ( ( item.is_following || item.is_pending ) && item.can_unfollow ) ) {
 			const follow = document.createElement( 'button' );
 			follow.type = 'button';
 			follow.className = 'bn-btn bn-md-card__follow';
@@ -725,9 +725,11 @@ function buildKebab( item ) {
 	}
 	itemsCfg.push(
 		{ label: item.is_muted ? t( 'unmute', 'Unmute' ) : t( 'mute', 'Mute' ), verb: 'mute', danger: false, mute: true },
-		{ label: t( 'block', 'Block' ),  verb: 'block',  danger: true },
-		{ label: t( 'report', 'Report' ), verb: 'report', danger: true }
+		{ label: t( 'block', 'Block' ),  verb: 'block',  danger: true }
 	);
+	if ( item.can_report ) {
+		itemsCfg.push( { label: t( 'report', 'Report' ), verb: 'report', danger: true } );
+	}
 	itemsCfg.forEach( ( cfg ) => {
 		const b = document.createElement( cfg.href ? 'a' : 'button' );
 		if ( cfg.href ) {

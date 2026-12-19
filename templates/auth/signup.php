@@ -34,25 +34,6 @@ $bn_blocked_message = '' !== $bn_core_signup_url
 	? __( 'Your site\'s security settings blocked the community sign-up. You can use the standard sign-up form instead.', 'buddynext' )
 	: __( 'Your site\'s security settings blocked the community sign-up. Please contact the site owner.', 'buddynext' );
 
-/*
- * Terms links to an admin-chosen page (Settings → Registration → Legal Pages) —
- * never a guessed slug. Privacy reuses WordPress core's Privacy Policy page
- * (Settings → Privacy).
- *
- * Both resolve through RegistrationPolicy::legal_page_url(), which returns a URL
- * only for a page a LOGGED-OUT visitor can actually open.
- *
- * The previous fallback here was well-intentioned and wrong in practice: when
- * get_privacy_policy_url() returned nothing (it only answers for a PUBLISHED
- * page) it fell back to the mapped page's permalink, on the reasoning that a
- * page the owner has mapped will be published eventually. But WordPress creates
- * that page as a DRAFT, so on a fresh install the consent line linked "Privacy
- * Policy" to ?page_id=3 — HTTP 404 for the very visitor being asked to agree to
- * it. The member was asked to accept two documents: one unreadable, one broken.
- */
-$terms_url   = \BuddyNext\Auth\RegistrationPolicy::legal_page_url( (int) get_option( 'buddynext_terms_page_id', 0 ) );
-$privacy_url = \BuddyNext\Auth\RegistrationPolicy::legal_page_url( (int) get_option( 'wp_page_for_privacy_policy', 0 ) );
-
 // In-house spam guard fields (no third-party captcha): a signed time-trap
 // token, a rotating honeypot field name, and an optional human-check question.
 // Social sign-in providers (same seam the login screen uses); shown when the
@@ -138,7 +119,7 @@ if ( 'invite' === $bn_reg_mode ) {
 		// hunt for their email or ask for a first invite.
 		$bn_invite_title = '' !== $bn_invite_token
 			? __( 'This invitation link is no longer valid', 'buddynext' )
-			: __( 'Registration is invite-only', 'buddynext' );
+			: __( 'Join by invitation', 'buddynext' );
 		$bn_invite_sub   = '' !== $bn_invite_token
 			? __( 'Invitation links expire and can only be used once. Ask for a fresh invitation and you can join right away.', 'buddynext' )
 			: __( 'This community is invite-only. You need a valid invitation link to create an account.', 'buddynext' );
@@ -152,30 +133,33 @@ if ( 'invite' === $bn_reg_mode ) {
 						<h1 class="bn-auth-title"><?php echo esc_html( $bn_invite_title ); ?></h1>
 						<p class="bn-auth-sub"><?php echo esc_html( $bn_invite_sub ); ?></p>
 
+						<?php // Same card rhythm as login and reset: one full-width action, then centred secondary lines. ?>
 						<?php if ( '' !== $bn_request_url ) : ?>
-							<a class="bn-btn" data-variant="primary" data-size="lg" href="<?php echo esc_url( $bn_request_url, array( 'http', 'https', 'mailto' ) ); ?>">
+							<a class="bn-btn" data-variant="primary" data-size="lg" data-full href="<?php echo esc_url( $bn_request_url, array( 'http', 'https', 'mailto' ) ); ?>">
 								<?php buddynext_icon( 'mail' ); ?>
 								<?php esc_html_e( 'Request an invitation', 'buddynext' ); ?>
 							</a>
 						<?php endif; ?>
 
 						<?php if ( '' !== $bn_admin_email ) : ?>
-							<p class="bn-auth-sub">
+							<p class="bn-auth-alt">
 								<?php
 								printf(
 									/* translators: %s: linked admin email address of the community. */
 									esc_html__( 'Already know someone here? Ask them to invite you, or contact the community admin at %s.', 'buddynext' ),
-									'<a href="' . esc_url( 'mailto:' . $bn_admin_email, array( 'mailto' ) ) . '">' . esc_html( $bn_admin_email ) . '</a>'
+									'<a class="bn-auth-link" href="' . esc_url( 'mailto:' . $bn_admin_email, array( 'mailto' ) ) . '">' . esc_html( $bn_admin_email ) . '</a>'
 								);
 								?>
 							</p>
 						<?php else : ?>
-							<p class="bn-auth-sub"><?php esc_html_e( 'Ask a member of this community to send you an invitation.', 'buddynext' ); ?></p>
+							<p class="bn-auth-alt"><?php esc_html_e( 'Ask a member of this community to send you an invitation.', 'buddynext' ); ?></p>
 						<?php endif; ?>
 
-						<a class="bn-btn" data-variant="ghost" data-size="lg" href="<?php echo esc_url( $login_url ); ?>">
-							<?php esc_html_e( 'Back to sign in', 'buddynext' ); ?>
-						</a>
+						<p class="bn-auth-alt">
+							<a class="bn-auth-link" href="<?php echo esc_url( $login_url ); ?>">
+								<?php esc_html_e( 'Back to sign in', 'buddynext' ); ?>
+							</a>
+						</p>
 					</section>
 				</div>
 			</div>
@@ -523,9 +507,11 @@ if ( 'invite' === $bn_reg_mode ) {
 						<div class="bn-auth-strength" id="bn-signup-password-meter" aria-live="polite">
 							<div class="bn-progress"
 								role="progressbar"
+								aria-label="<?php esc_attr_e( 'Password strength', 'buddynext' ); ?>"
 								aria-valuemin="0"
 								aria-valuemax="4"
-								data-wp-bind--aria-valuenow="context.passwordStrength">
+								data-wp-bind--aria-valuenow="context.passwordStrength"
+								data-wp-bind--aria-valuetext="state.strengthLabelText">
 								<div class="bn-progress__fill"
 									data-wp-style--width="state.strengthWidth"></div>
 							</div>
@@ -580,7 +566,12 @@ if ( 'invite' === $bn_reg_mode ) {
 						if ( $bn_rf_gkey !== $bn_rf_last_group ) {
 							$bn_rf_last_group = $bn_rf_gkey;
 							$bn_rf_intro      = trim( (string) ( $bn_reg_field['group_intro'] ?? '' ) );
-							if ( '' !== $bn_rf_intro ) {
+							$bn_rf_glabel     = trim( (string) ( $bn_reg_field['group_label'] ?? '' ) );
+							// An intro says why a group is asked for, so it sits under the
+							// group's title; without a title it would read as help for the
+							// field above it (the password), so it is not shown.
+							if ( '' !== $bn_rf_intro && '' !== $bn_rf_glabel ) {
+								echo '<h2 class="bn-auth-group-title">' . esc_html( $bn_rf_glabel ) . '</h2>';
 								echo '<p class="bn-auth-group-intro">' . esc_html( $bn_rf_intro ) . '</p>';
 							}
 						}
@@ -633,53 +624,6 @@ if ( 'invite' === $bn_reg_mode ) {
 					}
 					?>
 
-					<?php
-					/*
-					 * The consent row is composed from the documents a visitor can
-					 * actually READ, and is omitted entirely when there are none.
-					 *
-					 * Naming an unreadable document was the defect: "Terms of Service"
-					 * rendered as dead plain text when no page was set, and "Privacy
-					 * Policy" linked to a draft that 404s. Asking someone to agree to
-					 * a document you will not show them is not consent.
-					 *
-					 * Nothing is lost by omitting it: RegistrationPolicy binds the
-					 * terms requirement to the SAME readability test, so when no
-					 * document is readable the server is not demanding consent either.
-					 * The owner is told separately — TermsNotice puts an admin notice
-					 * on screen when consent is switched on with no page behind it.
-					 */
-					$bn_legal_links = array();
-					if ( '' !== $terms_url ) {
-						$bn_legal_links[] = '<a href="' . esc_url( $terms_url ) . '" target="_blank" rel="noopener">'
-							. esc_html__( 'Terms of Service', 'buddynext' ) . '</a>';
-					}
-					if ( '' !== $privacy_url ) {
-						$bn_legal_links[] = '<a href="' . esc_url( $privacy_url ) . '" target="_blank" rel="noopener">'
-							. esc_html__( 'Privacy Policy', 'buddynext' ) . '</a>';
-					}
-					?>
-					<?php
-					/*
-					 * Two conditions, and they answer different questions.
-					 *
-					 * requirements['terms'] is whether consent is being COLLECTED at
-					 * all — the owner's "Require members to accept your terms" switch,
-					 * bound to a readable Terms page. The documentation states the
-					 * checkbox appears only when both hold, and the form ignored it:
-					 * the block was emitted unconditionally, so members were asked to
-					 * agree to terms on a site whose owner had switched the requirement
-					 * off, and nothing was recorded when they did.
-					 *
-					 * $bn_legal_links is which DOCUMENTS can be named, and it stays
-					 * because the two can disagree: terms may be published and required
-					 * while the privacy page is still a draft.
-					 *
-					 * The row is a TERMS consent gate, so it follows the terms
-					 * requirement. Without it there is nothing here to consent to, and a
-					 * privacy link alone does not make a consent checkbox meaningful.
-					 */
-					?>
 					<?php if ( $bn_challenge_on ) : ?>
 						<div class="bn-auth-field">
 							<label class="bn-auth-label" for="bn-signup-challenge">
@@ -705,61 +649,8 @@ if ( 'invite' === $bn_reg_mode ) {
 						</div>
 					<?php endif; ?>
 
-					<?php if ( ! empty( $bn_requirements['terms'] ) && ! empty( $bn_legal_links ) ) : ?>
-						<?php
-						/*
-						* A single consent checkbox is a plain full-width field, so it
-						* left-aligns with every other field. The --check modifier is the
-						* login row's TWO-item layout (Remember me <-> Forgot password) whose
-						* space-between centres a lone item here instead of anchoring it left
-						* (card 10285797078). The checkbox/label pairing lives on
-						* .bn-auth-check, so dropping --check changes only the row alignment.
-						*/
-						?>
-					<div class="bn-auth-field">
-						<label class="bn-auth-check">
-							<input type="checkbox"
-								name="terms_agreed"
-								aria-describedby="bn-signup-terms-error"
-								data-wp-bind--aria-invalid="state.termsInvalid"
-								data-wp-bind--checked="context.termsAgreed"
-								data-wp-bind--disabled="state.submitting"
-								data-wp-on--change="actions.toggleTerms" />
-							<span>
-								<?php
-								// Link each legal page only when configured; otherwise show its
-								// label as plain text so the consent reads correctly with no
-								// broken links.
-								// One readable document or two — the sentence is built to match,
-								// rather than always naming both and hoping each resolves.
-								echo wp_kses(
-									2 === count( $bn_legal_links )
-										? sprintf(
-											/* translators: 1: Terms of Service (link or text), 2: Privacy Policy (link or text) */
-											__( 'I agree to the %1$s and %2$s.', 'buddynext' ),
-											$bn_legal_links[0],
-											$bn_legal_links[1]
-										)
-										: sprintf(
-											/* translators: %s: link to the one legal document that is published. */
-											__( 'I agree to the %s.', 'buddynext' ),
-											$bn_legal_links[0]
-										),
-									array(
-										'a' => array(
-											'href'   => array(),
-											'target' => array(),
-											'rel'    => array(),
-										),
-									)
-								);
-								?>
-							</span>
-						</label>
-						<span class="bn-auth-field__msg" id="bn-signup-terms-error"
-							data-wp-bind--hidden="!state.termsError"
-							data-wp-text="state.termsError"></span>
-					</div>
+					<?php if ( ! empty( $bn_requirements['terms'] ) ) : ?>
+						<?php buddynext_get_template( 'auth/parts/legal-consent.php', array( 'error_id' => 'bn-signup-terms-error' ) ); ?>
 					<?php endif; ?>
 
 					<?php /* Honeypot: hidden from people, irresistible to bots. */ ?>

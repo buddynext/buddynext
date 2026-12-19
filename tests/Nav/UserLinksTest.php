@@ -92,7 +92,8 @@ class UserLinksTest extends \WP_UnitTestCase {
 		$this->assertSame( '', UserLinks::resolve( '#bn-profile', 0 ) );
 		// Auth + global tokens always resolve.
 		$this->assertNotSame( '', UserLinks::resolve( '#bn-login', 0 ) );
-		$this->assertNotSame( '', UserLinks::resolve( '#bn-register', 0 ) );
+		update_option( 'users_can_register', 1 );
+		$this->assertNotSame( '', UserLinks::resolve( '#bn-register', 0 ), 'Register resolves while strangers can sign up.' );
 		$this->assertNotSame( '', UserLinks::resolve( '#bn-settings', 0 ) );
 		// Log Out is always a real URL.
 		$this->assertStringContainsString( 'action=logout', UserLinks::resolve( '#bn-logout', 1 ) );

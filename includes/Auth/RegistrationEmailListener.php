@@ -57,7 +57,7 @@ class RegistrationEmailListener {
 		// A one-time usermeta guard (bn_welcome_sent) makes it idempotent.
 		add_action( 'user_register', array( $this, 'maybe_welcome_on_register' ), 20 );
 		add_action( 'buddynext_network_user_joined', array( $this, 'maybe_welcome_on_register' ), 20, 1 );
-		add_action( 'buddynext_user_verified', array( $this, 'send_welcome' ) );
+		add_action( 'buddynext_user_verified', array( $this, 'welcome_or_hold' ) );
 
 		// Brand WordPress core's password-reset email on EVERY reset path
 		// (wp-login.php, the BN REST endpoint, programmatic). Scoped to the reset
@@ -86,6 +86,20 @@ class RegistrationEmailListener {
 			return;
 		}
 
+		$this->welcome_or_hold( $user_id );
+	}
+
+	/**
+	 * Send the welcome now, or hold it to the end of the request while a link source covers it.
+	 *
+	 * Sign-up and verification both welcome through here, so an account an
+	 * administrator's grant makes (verified on creation) waits for the partner's
+	 * join exactly like a self sign-up does.
+	 *
+	 * @param int $user_id The new member.
+	 * @return void
+	 */
+	public function welcome_or_hold( int $user_id ): void {
 		/**
 		 * Link sources whose own email welcomes a member they join to a community.
 		 *

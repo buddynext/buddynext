@@ -50,7 +50,6 @@
 }
 
 /* ── Post card (v2 pattern) ─────────────────────────────────────────────────────
-   Source: docs/v2 Plans/v2/home-feed.html post sections + post-detail.html.
    Single border, no shadow at rest, padding `--bn-s5`, gap `--bn-s4` between
    regions. Theme-agnostic — no BuddyX/Reign/Astra-specific selectors.
    The card owns its own typography to insulate against community-theme bleed. */
@@ -130,7 +129,7 @@
 }
 
 .bn-post-card__ann-dismiss:hover {
-	color: var(--bn-danger);
+	color: var(--bn-danger-text);
 	background: var(--bn-danger-bg);
 }
 
@@ -140,7 +139,7 @@
 	gap: var(--bn-s1);
 	font-size: var(--bn-text-xs);
 	font-weight: 600;
-	color: var(--bn-warn);
+	color: var(--bn-warn-text);
 	background: var(--bn-warn-bg);
 	padding: var(--bn-s1) var(--bn-s3);
 	border-radius: var(--bn-r-md);
@@ -443,7 +442,7 @@
 
 .bn-post-card__cw-icon {
 	display: inline-flex;
-	color: var(--bn-warn);
+	color: var(--bn-warn-text);
 }
 
 .bn-post-card__cw-icon svg {
@@ -514,7 +513,7 @@
 	height: 16px;
 	flex-shrink: 0;
 }
-.bn-post-card__pending svg { color: var(--bn-warn); }
+.bn-post-card__pending svg { color: var(--bn-warn-text); }
 
 .bn-post-card__body--blurred {
 	filter: blur(8px);
@@ -558,6 +557,16 @@
 	   A site that prefers full-width text sets --bn-post-measure: none (or any
 	   length) on :root or .bn-app; the default stays 58ch. */
 	max-width: var(--bn-post-measure, 58ch);
+}
+
+/* A post whose media cannot be shown (provider inactive, files gone). */
+.bn-post-card__media-unavailable {
+	margin: 0;
+	padding: var(--bn-s3) var(--bn-s4);
+	border: 1px dashed var(--bn-line);
+	border-radius: var(--bn-r-md);
+	color: var(--bn-ink-2);
+	font-size: var(--bn-text-sm);
 }
 
 /* ── Long-post preview ──────────────────────────────────────────────────────
@@ -1454,6 +1463,9 @@ a.bn-post-card__bridge-title:hover { color: var(--bn-accent-text); }
 	flex-wrap: wrap;
 }
 
+/* Hidden until the first reaction; the display above must not win over a theme's [hidden] reset. */
+.bn-post-card__reaction-summary[hidden] { display: none; }
+
 .bn-post-card__summary-chip {
 	display: inline-flex;
 	align-items: center;
@@ -2160,7 +2172,7 @@ a.bn-post-card__bridge-title:hover { color: var(--bn-accent-text); }
 .bn-comment__delete-btn:focus,
 .bn-comment__reply-cancel:focus { background: transparent; }
 .bn-comment__reply-btn:hover { color: var(--bn-accent-text); }
-.bn-comment__delete-btn:hover { color: var(--bn-danger); }
+.bn-comment__delete-btn:hover { color: var(--bn-danger-text); }
 .bn-comment__reply-cancel:hover { color: var(--bn-ink); }
 .bn-comment__reply-btn:focus:not(:hover),
 .bn-comment__delete-btn:focus:not(:hover),
@@ -2346,7 +2358,7 @@ a.bn-post-card__bridge-title:hover { color: var(--bn-accent-text); }
 .bn-comment__review-badge {
 	font-size: var(--bn-text-xs);
 	font-weight: 600;
-	color: var(--bn-warn);
+	color: var(--bn-warn-text);
 	background: var(--bn-warn-bg);
 	padding: 0 var(--bn-s2);
 	border-radius: var(--bn-r-sm);
@@ -2387,10 +2399,10 @@ a.bn-post-card__bridge-title:hover { color: var(--bn-accent-text); }
 .bn-comment__edit-btn:focus:not(:hover),
 .bn-comment__pin-btn:focus:not(:hover),
 .bn-comment__report-btn:focus:not(:hover) { color: var(--bn-ink-2); }
-.bn-comment__like-btn:hover { color: var(--bn-danger); }
+.bn-comment__like-btn:hover { color: var(--bn-danger-text); }
 .bn-comment__edit-btn:hover { color: var(--bn-accent-text); }
 .bn-comment__pin-btn:hover { color: var(--bn-accent-text); }
-.bn-comment__report-btn:hover { color: var(--bn-danger); }
+.bn-comment__report-btn:hover { color: var(--bn-danger-text); }
 
 /* Icon-on-mobile treatment for the comment action row. Each action button carries
    an icon (.bn-comment__act-ico) and a text label (.bn-comment__act-txt): desktop
@@ -2742,7 +2754,7 @@ a.bn-post-card__bridge-title:hover { color: var(--bn-accent-text); }
 	align-items: center;
 	padding: var(--bn-s2) var(--bn-s3);
 	background: var(--bn-danger-bg);
-	color: var(--bn-danger);
+	color: var(--bn-danger-text);
 	border-radius: var(--bn-r-md);
 	font-size: var(--bn-text-sm);
 	margin-block-end: var(--bn-s2);
@@ -2752,7 +2764,7 @@ a.bn-post-card__bridge-title:hover { color: var(--bn-accent-text); }
 	background: transparent;
 	border: 0;
 	padding: 0;
-	color: var(--bn-danger);
+	color: var(--bn-danger-text);
 	cursor: pointer;
 	font-weight: 600;
 	text-decoration: underline;
@@ -2989,8 +3001,7 @@ a.bn-post-card__bridge-title:hover { color: var(--bn-accent-text); }
 
 /* ═══════════════════════════════════════════════════════════════════════════════
    COMPOSER (partials/composer.php) — single-state v2 markup
-   Matches docs/v2 Plans/v2/home-feed.html `.composer`. Avatar +
-   textarea + tools row (icons + spacer + privacy + Share). No collapsed
+   Avatar + textarea + tools row (icons + spacer + privacy + Share). No collapsed
    pill — always visible.
    ═══════════════════════════════════════════════════════════════════════════ */
 
@@ -3325,8 +3336,8 @@ a.bn-post-card__bridge-title:hover { color: var(--bn-accent-text); }
 	flex: 0 0 auto;
 }
 .bn-comment-form__char-counter-slot:empty { display: none; }
-.bn-comment-form__char-counter-slot[data-state="near"] { color: var(--bn-warn, #b45309); }
-.bn-comment-form__char-counter-slot[data-state="over"] { color: var(--bn-danger, #dc2626); font-weight: 600; }
+.bn-comment-form__char-counter-slot[data-state="near"] { color: var(--bn-warn-text, #b45309); }
+.bn-comment-form__char-counter-slot[data-state="over"] { color: var(--bn-danger-text, #dc2626); font-weight: 600; }
 .bn-composer__char-counter {
 	display: block;
 	margin-block-start: 4px;
@@ -3334,9 +3345,9 @@ a.bn-post-card__bridge-title:hover { color: var(--bn-accent-text); }
 .bn-composer__char-counter-slot { display: inline-flex; align-items: center; }
 .bn-composer__char-counter-slot:empty { display: none; }
 .bn-composer__char-counter[data-state="near"],
-.bn-composer__char-counter-slot[data-state="near"] { color: var(--bn-warn, #b45309); }
+.bn-composer__char-counter-slot[data-state="near"] { color: var(--bn-warn-text, #b45309); }
 .bn-composer__char-counter[data-state="over"],
-.bn-composer__char-counter-slot[data-state="over"] { color: var(--bn-danger, #dc2626); font-weight: 600; }
+.bn-composer__char-counter-slot[data-state="over"] { color: var(--bn-danger-text, #dc2626); font-weight: 600; }
 
 /* Active tool (e.g. Poll button when poll panel is open). */
 .bn-composer__tool[aria-pressed="true"] {
@@ -3787,7 +3798,7 @@ a.bn-post-card__bridge-title:hover { color: var(--bn-accent-text); }
 }
 .bn-composer__draft-discard .bn-icon,
 .bn-composer__draft-discard svg { width: 18px; height: 18px; }
-.bn-composer__draft-discard:hover { background: var(--bg-hover); color: var(--bn-danger); }
+.bn-composer__draft-discard:hover { background: var(--bg-hover); color: var(--bn-danger-text); }
 .bn-composer__draft-discard[hidden] { display: none; }
 
 /* Phone width: the submit row holds the character count, privacy chip and Post,
@@ -3939,7 +3950,7 @@ a.bn-post-card__bridge-title:hover { color: var(--bn-accent-text); }
 .bn-composer__doc-chip-remove:focus,
 .bn-composer__doc-chip-remove:focus-visible {
 	background: transparent;
-	color: var(--bn-danger);
+	color: var(--bn-danger-text);
 }
 .bn-composer__media-thumb {
 	position: relative;
@@ -4466,7 +4477,7 @@ li[aria-selected="true"] > .bn-composer__privacy-opt { background: var(--bg-hove
 	background: color-mix(in oklab, var(--bn-danger) 12%, var(--bn-surface));
 	border: 1px solid color-mix(in oklab, var(--bn-danger) 30%, var(--bn-line));
 	border-radius: var(--bn-r-sm);
-	color: var(--bn-danger);
+	color: var(--bn-danger-text);
 	font-size: var(--bn-text-sm);
 }
 .bn-composer__error[hidden] { display: none; }
@@ -4487,7 +4498,7 @@ li[aria-selected="true"] > .bn-composer__privacy-opt { background: var(--bg-hove
 .bn-composer__error-retry {
 	border: 0;
 	background: transparent;
-	color: var(--bn-danger);
+	color: var(--bn-danger-text);
 	font-weight: 600;
 	cursor: pointer;
 	text-decoration: underline;
@@ -4576,7 +4587,7 @@ a.bn-composer__error-retry[hidden] { display: none; }
 }
 .bn-composer-modal__error {
 	margin: 0;
-	color: var(--bn-danger);
+	color: var(--bn-danger-text);
 	font-size: var(--bn-text-sm);
 }
 .bn-composer-modal__error[hidden] { display: none; }
@@ -4620,7 +4631,7 @@ a.bn-composer__error-retry[hidden] { display: none; }
 	background: color-mix(in oklab, var(--bn-danger) 8%, var(--bn-surface));
 	border: 1px solid color-mix(in oklab, var(--bn-danger) 25%, var(--bn-line));
 	border-radius: var(--bn-r-md);
-	color: var(--bn-danger);
+	color: var(--bn-danger-text);
 	font-size: var(--bn-text-sm);
 }
 .bn-feed-error[hidden] { display: none; }
@@ -4679,15 +4690,10 @@ a.bn-composer__error-retry[hidden] { display: none; }
 .bn-share-modal__net:focus-visible { outline: 2px solid var(--bn-accent); outline-offset: 2px; }
 .bn-share-modal__net svg { width: 16px; height: 16px; flex: none; }
 .bn-share-modal__net svg path { fill: currentColor; }
-.bn-share-modal__error { margin: var(--bn-s2) 0 0; color: var(--bn-danger); font-size: var(--bn-text-sm); }
+.bn-share-modal__error { margin: var(--bn-s2) 0 0; color: var(--bn-danger-text); font-size: var(--bn-text-sm); }
 .bn-share-modal__error[hidden] { display: none; }
 
 /* ── Sidebar polish ──────────────────────────────────────────────────────── */
-.bn-sidebar-card__header {
-	display: flex;
-	align-items: baseline;
-	gap: 6px;
-}
 .bn-sidebar-card__caption {
 	margin-inline-start: auto;
 	font-size: 10px;
@@ -4944,10 +4950,7 @@ a.bn-composer__error-retry[hidden] { display: none; }
 	margin-bottom: var(--bn-s4);
 }
 .bn-bookmarks__title {
-	font-size: var(--text-2xl);
-	font-weight: 700;
-	margin: 0 0 var(--bn-s2);
-	color: var(--bn-text-1, var(--text-1));
+	margin-block-end: var(--bn-s2);
 }
 .bn-bookmarks__lead {
 	color: var(--bn-ink-3);
@@ -4963,7 +4966,6 @@ a.bn-composer__error-retry[hidden] { display: none; }
 /* ── Mobile (≤640px) ── */
 @media (max-width: 640px) {
 	.bn-single-post__crumbs { font-size: var(--text-xs); }
-	.bn-bookmarks__title    { font-size: var(--text-xl); }
 }
 
 /* ── 390px mobile pass (Wave 2 E) ──────────────────────────────────────────
@@ -4985,14 +4987,9 @@ a.bn-composer__error-retry[hidden] { display: none; }
 		font-size: var(--bn-text-base);
 	}
 
-	/* Bookmarks: cards already stack via the existing list layout but the
-	   wrapper padding needs a 16px gutter and the header label can wrap. */
+	/* Bookmarks: the app column sets the side gutter; the header label can wrap. */
 	.bn-bookmarks {
-		padding: var(--bn-s3) var(--bn-s2);
-	}
-	.bn-bookmarks__title {
-		font-size: var(--bn-text-lg);
-		line-height: 1.3;
+		padding-block: var(--bn-s3);
 	}
 	.bn-bookmarks__lead {
 		font-size: var(--bn-text-sm);
@@ -5154,6 +5151,8 @@ a.bn-composer__error-retry[hidden] { display: none; }
 /* The whole box is one link: the title link stretches over it. Buttons sit above it and keep their own target. */
 .bn-post-card__bridge-card,
 .bn-article-card[data-variant="cover"] { position: relative; }
+/* The base hit-area rule positions the title, which would keep its ::after on the title alone. */
+.bn-post-card__bridge-card a.bn-post-card__bridge-title { position: static; }
 .bn-post-card__bridge-card a.bn-post-card__bridge-title::after,
 .bn-article-card[data-variant="cover"] .bn-article-card__title a::after {
 	content: "";

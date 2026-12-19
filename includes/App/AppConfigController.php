@@ -370,7 +370,8 @@ class AppConfigController {
 			'can_create'       => buddynext_can( get_current_user_id(), 'buddynext-spaces/create' ),
 			'types'            => $types,
 			'default_type'     => \BuddyNext\Spaces\SpaceTypeRegistry::instance()->default_type(),
-			'default_category' => (int) get_option( 'buddynext_space_default_category', 0 ),
+			'default_category' => buddynext_service( 'spaces' )->default_category_for( get_current_user_id() ),
+			'sub_spaces'       => \BuddyNext\Spaces\SpaceService::sub_spaces_enabled(),
 		);
 	}
 
@@ -586,12 +587,10 @@ class AppConfigController {
 	 * @return array<string,string>
 	 */
 	private function legal(): array {
-		$terms_id  = (int) get_option( 'buddynext_terms_page_id', 0 );
-		$terms_url = $terms_id > 0 ? (string) get_permalink( $terms_id ) : '';
-
+		// Only pages a logged-out visitor can open; a draft would 404 in the app.
 		return array(
-			'privacy_url'    => (string) get_privacy_policy_url(),
-			'terms_url'      => $terms_url,
+			'privacy_url'    => \BuddyNext\Auth\RegistrationPolicy::legal_page_url( (int) get_option( 'wp_page_for_privacy_policy', 0 ) ),
+			'terms_url'      => \BuddyNext\Auth\RegistrationPolicy::legal_page_url( (int) get_option( 'buddynext_terms_page_id', 0 ) ),
 			'eula_url'       => '',
 			'guidelines_url' => '',
 			'abuse_contact'  => '',
@@ -706,7 +705,11 @@ class AppConfigController {
 			// (twofa_required + twofa_token in the response).
 			'twofactor'               => true,
 
-			'register'                => (bool) get_option( 'users_can_register' ),
+			// Whether any sign-up is accepted (invite links included), and how:
+			// open, approval, invite or closed. The app shows Sign up only for
+			// open and approval; invitees arrive through their link.
+			'register'                => 'closed' !== \BuddyNext\Auth\RegistrationPolicy::signup_mode(),
+			'register_mode'           => \BuddyNext\Auth\RegistrationPolicy::signup_mode(),
 
 			'app_passwords_available' => wp_is_application_passwords_available(),
 

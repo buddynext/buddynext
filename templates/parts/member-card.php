@@ -244,6 +244,7 @@ do_action( 'buddynext_part_member_card_before', $args );
 					role="menuitem"
 					data-wp-on--click="actions.openBlock"
 				><?php esc_html_e( 'Block', 'buddynext' ); ?></button>
+				<?php if ( ! empty( $bn_social['can_report'] ) ) : ?>
 				<span class="bn-report-slot" data-bn-report-slot role="none">
 					<button
 						type="button"
@@ -262,6 +263,7 @@ do_action( 'buddynext_part_member_card_before', $args );
 						<?php echo $bn_md_reported ? '' : 'hidden'; ?>
 					><?php buddynext_icon( 'check' ); ?> <?php esc_html_e( 'Reported', 'buddynext' ); ?></span>
 				</span>
+				<?php endif; ?>
 			</div>
 		</div>
 	<?php endif; ?>
@@ -290,9 +292,9 @@ do_action( 'buddynext_part_member_card_before', $args );
 				<?php echo esc_html( $bn_initials_text ); ?>
 			<?php endif; ?>
 			<?php
-			$bn_md_avatar_overlay = (string) apply_filters( 'buddynext_avatar_overlay_html', '', $bn_member_id, 'xl' );
+			$bn_md_avatar_overlay = buddynext_kses_filtered_html( (string) apply_filters( 'buddynext_avatar_overlay_html', '', $bn_member_id, 'xl' ) );
 			if ( '' !== $bn_md_avatar_overlay ) {
-				echo $bn_md_avatar_overlay; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- pre-escaped by hooked plugin per filter contract
+				echo $bn_md_avatar_overlay; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- sanitized by buddynext_kses_filtered_html().
 			}
 			?>
 		</span>
@@ -334,10 +336,10 @@ do_action( 'buddynext_part_member_card_before', $args );
 	// roster passes — not this template's raw $args. The two surfaces used to pass
 	// different shapes ($args here, the member row there), so a listener written to
 	// the documented signature broke on one of them (card 10264294920).
-	$bn_md_meta = (string) apply_filters( 'buddynext_member_card_meta_html', '', $bn_member_id, array( 'context' => 'member_directory' ) );
+	$bn_md_meta = buddynext_kses_filtered_html( (string) apply_filters( 'buddynext_member_card_meta_html', '', $bn_member_id, array( 'context' => 'member_directory' ) ) );
 	if ( '' !== $bn_md_meta ) :
 		?>
-		<div class="bn-md-card__meta-overlay"><?php echo $bn_md_meta; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- pre-escaped by hooked plugin per filter contract ?></div>
+		<div class="bn-md-card__meta-overlay"><?php echo $bn_md_meta; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- sanitized by buddynext_kses_filtered_html(). ?></div>
 		<?php
 	endif;
 	?>
@@ -461,7 +463,7 @@ do_action( 'buddynext_part_member_card_before', $args );
 				<?php esc_html_e( 'View profile', 'buddynext' ); ?>
 			</a>
 		<?php else : ?>
-			<?php if ( $bn_can_follow || $bn_is_following || $bn_is_pending ) : ?>
+			<?php if ( $bn_can_follow || ( ( $bn_is_following || $bn_is_pending ) && ! empty( $bn_social['can_unfollow'] ) ) ) : ?>
 				<?php
 				// data-variant and data-state are ALSO printed server-side, matching
 				// what state.cardFollowVariant / cardFollowState compute. The bindings

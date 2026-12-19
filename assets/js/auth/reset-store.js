@@ -14,6 +14,7 @@
  */
 import { store, getContext, withSyncEvent } from '@wordpress/interactivity';
 import { refusedBeforeBuddyNext, restError, restFetch, submitFormNatively } from '@buddynext/rest-client';
+import { passwordProblem } from '@buddynext/password-strength';
 
 /* -- i18n -------------------------------------------------------------- */
 /* Translated strings are injected server-side into the Interactivity state
@@ -132,6 +133,12 @@ const resetStore = store( 'buddynext/auth-reset', {
 			if ( c.submitting ) { return; }
 			if ( ! ( c.password || '' ) ) {
 				c.error = t( 'chooseNewPassword', 'Please choose a new password.' );
+				return;
+			}
+			const problem = passwordProblem( c.password, [ c.resetLogin ] );
+			if ( problem ) {
+				c.error       = '';
+				c.fieldErrors = { password: problem };
 				return;
 			}
 			c.submitting = true;

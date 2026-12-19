@@ -85,17 +85,22 @@ do_action( 'buddynext_part_post_reaction_summary_before', $args );
 		// per card) and toggled reactively via the post-card store
 		// (context.reactorsOpen → !state.reactorsExpanded); the trigger sets
 		// the open flag and lazy-loads the list. No createElement panel build.
-		$bn_reactors_label = sprintf(
-			/* translators: %d: total number of reactions */
-			_n( 'See %d reaction', 'See all %d reactions', $bn_reaction_n, 'buddynext' ),
-			$bn_reaction_n
-		);
+		// No count to offer at zero: updateReactionSummary() names the button when the first reaction lands.
+		$bn_reactors_label = $bn_reaction_n > 0
+			? sprintf(
+				/* translators: %d: total number of reactions */
+				_n( 'See %d reaction', 'See all %d reactions', $bn_reaction_n, 'buddynext' ),
+				$bn_reaction_n
+			)
+			: '';
 		?>
 		<span class="bn-post-card__reactors-wrap">
 		<button
 			type="button"
 			class="bn-post-card__reactors-trigger"
+			<?php if ( '' !== $bn_reactors_label ) : ?>
 			aria-label="<?php echo esc_attr( $bn_reactors_label ); ?>"
+			<?php endif; ?>
 			aria-haspopup="dialog"
 			data-wp-on--click="actions.toggleReactors"
 			data-wp-bind--aria-expanded="state.reactorsExpanded"

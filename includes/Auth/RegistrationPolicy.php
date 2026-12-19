@@ -74,9 +74,9 @@ class RegistrationPolicy {
 	public function check_access( string $email, ?string $invite_token, string $source ): bool|WP_Error {
 		unset( $source ); // Reserved: every source is currently gated identically.
 
-		$mode = (string) get_option( 'buddynext_reg_mode', buddynext_default_reg_mode() );
+		$mode = self::signup_mode();
 
-		if ( 'closed' === $mode || ! (bool) get_option( 'users_can_register', false ) ) {
+		if ( 'closed' === $mode ) {
 			return new WP_Error(
 				'bn_reg_closed',
 				__( 'Registration is closed on this community.', 'buddynext' )
@@ -143,6 +143,46 @@ class RegistrationPolicy {
 	 */
 	public static function terms_default(): bool {
 		return (int) get_option( 'buddynext_terms_page_id', 0 ) > 0;
+	}
+
+	/**
+	 * How a visitor can join: open, approval, invite or closed.
+	 *
+	 * The one reading of the owner's two switches. Turning WordPress registration
+	 * off closes sign-up whatever the BuddyNext mode says, so enforcement
+	 * (check_access) and every display of a sign-up offer agree.
+	 *
+	 * @since 1.3.4
+	 *
+	 * @return string
+	 */
+	public static function signup_mode(): string {
+		$mode = (string) get_option( 'buddynext_reg_mode', buddynext_default_reg_mode() );
+		return ( 'closed' === $mode || ! get_option( 'users_can_register' ) ) ? 'closed' : $mode;
+	}
+
+	/**
+	 * Whether a visitor with no invitation can create an account here.
+	 *
+	 * Every guest "Sign up" offer (header Register link, guest cards, hashtag
+	 * buttons, the login page link, app Sign up button) asks this, so nothing
+	 * advertises a door that would answer "Registration is closed". Invite-only
+	 * is false: invitees arrive through their invitation link, which still works.
+	 *
+	 * @since 1.3.4
+	 *
+	 * @return bool
+	 */
+	public static function public_signup_open(): bool {
+		/**
+		 * Filters whether guests are offered a way to sign up.
+		 *
+		 * @since 1.3.4
+		 *
+		 * @param bool   $open Whether strangers can sign up (mode open or approval).
+		 * @param string $mode Signup mode from RegistrationPolicy::signup_mode().
+		 */
+		return (bool) apply_filters( 'buddynext_public_signup_open', in_array( self::signup_mode(), array( 'open', 'approval' ), true ), self::signup_mode() );
 	}
 
 	/**

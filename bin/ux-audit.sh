@@ -39,10 +39,8 @@ detect_css_prefix() {
 
 PREFIX="${PREFIX:-$(detect_css_prefix "$PLUGIN_DIR")}"
 
-# Skip vendored / built / tests / docs. docs/ holds the v2 design-prototype
-# HTML mockups (docs/v2 Plans/) — dev-only reference that never ships in the
-# release zip (see bin/build-release.sh allowlist), so its standalone inline
-# handlers are not production code and must not register as block violations.
+# Skip vendored / built / tests / docs. docs/ never ships in the release zip
+# (see bin/build-release.sh allowlist), so it is not production code.
 FIND_EXCLUDES=(
     -not -path "*/vendor/*"
     -not -path "*/node_modules/*"

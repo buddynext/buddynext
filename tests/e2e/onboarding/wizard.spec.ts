@@ -16,7 +16,7 @@ import { dbSeedingAvailable } from '../_fixtures/db.fixture';
  * auth/signup.spec.ts for the anon -> member signup step).
  *
  * 4-step wizard: profile basics -> interests -> follow suggestions ->
- * join spaces -> redirected to feed. Wireframe: docs/v2 Plans/v2/onboarding.html.
+ * join spaces -> redirected to feed.
  *
  * Best-guess assertions: the wireframe shows 4 panels but the
  * production markup uses generic `.bn-onboarding__step` classes.

@@ -51,10 +51,12 @@ class NotificationPrefControllerTest extends \WP_Test_REST_TestCase {
 		$this->assertSame( 200, $response->get_status() );
 		$this->assertArrayHasKey( 'prefs', $data );
 
-		// A member is offered every type except the moderator-only and owner-only ones.
+		// A member is offered every type except the moderator-only and owner-only
+		// ones and rows that cannot happen on this site (no DM engine here).
 		$catalogue = array_filter(
 			( new NotificationPrefCatalogue() )->all(),
 			static fn( array $entry ): bool => empty( $entry['moderator_only'] ) && empty( $entry['owner_only'] )
+				&& ( empty( $entry['available'] ) || call_user_func( $entry['available'] ) )
 		);
 		foreach ( array_keys( $catalogue ) as $type ) {
 			$this->assertArrayHasKey( $type, $data['prefs'], "missing pref row for {$type}" );
@@ -121,6 +123,25 @@ class NotificationPrefControllerTest extends \WP_Test_REST_TestCase {
 		$stored = ( new NotificationPrefService() )->get_pref( $this->user_id, 'bn.new_follower' );
 		$this->assertFalse( $stored['on_site'] );
 		$this->assertSame( 'daily', $stored['email_freq'] );
+	}
+
+	/**
+	 * An older app that still sends a row the screen no longer offers gets 200,
+	 * and the choice is kept for when the feature comes back.
+	 */
+	public function test_put_accepts_a_row_hidden_because_its_feature_is_off(): void {
+		wp_set_current_user( $this->user_id );
+		update_option( 'buddynext_features', array( 'reactions' => false ) );
+
+		$get = rest_do_request( new WP_REST_Request( 'GET', '/buddynext/v1/me/notification-prefs' ) );
+		$this->assertArrayNotHasKey( 'bn.post_reacted', $get->get_data()['prefs'] );
+
+		$request = new WP_REST_Request( 'PUT', '/buddynext/v1/me/notification-prefs' );
+		$request->set_header( 'content-type', 'application/json' );
+		$request->set_body( wp_json_encode( array( 'bn.post_reacted' => array( 'on_site' => false, 'email_freq' => 'off' ) ) ) );
+		$this->assertSame( 200, rest_do_request( $request )->get_status() );
+		$this->assertFalse( ( new NotificationPrefService() )->get_pref( $this->user_id, 'bn.post_reacted' )['on_site'] );
+		delete_option( 'buddynext_features' );
 	}
 
 	public function test_put_prefs_returns_422_on_invalid_email_freq(): void {

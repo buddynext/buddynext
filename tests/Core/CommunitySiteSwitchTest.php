@@ -64,21 +64,19 @@ class CommunitySiteSwitchTest extends \WP_UnitTestCase {
 		$this->assertFalse( $r['switch'] );
 	}
 
-	public function test_the_main_file_holds_only_the_header_the_switch_and_the_bootstrap_require(): void {
-		$src = (string) file_get_contents( dirname( __DIR__, 2 ) . '/buddynext.php' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+	/**
+	 * The plugin header version is the version the code runs as, and the plugin activates network-wide.
+	 */
+	public function test_the_header_matches_the_running_constant_and_activates_network_wide(): void {
+		$header = get_file_data(
+			dirname( __DIR__, 2 ) . '/buddynext.php',
+			array(
+				'Version' => 'Version',
+				'Network' => 'Network',
+			)
+		);
 
-		preg_match_all( '/^function\s+(\w+)/m', $src, $fns );
-		$this->assertSame( array( 'buddynext_is_community_site' ), $fns[1], 'Any other top-level function would exist on a subsite.' );
-		$this->assertStringNotContainsString( 'define(', $src );
-		$this->assertMatchesRegularExpression( '/if \( buddynext_is_community_site\(\) \) \{\s*require __DIR__ \. \'\/bootstrap\.php\';\s*\}/', $src );
-		$this->assertStringContainsString( 'Network: true', $src );
-	}
-
-	public function test_the_header_version_matches_the_constant_in_the_bootstrap(): void {
-		$root   = dirname( __DIR__, 2 );
-		$header = get_file_data( $root . '/buddynext.php', array( 'Version' => 'Version' ) )['Version'];
-		$boot   = (string) file_get_contents( $root . '/bootstrap.php' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
-
-		$this->assertStringContainsString( "define( 'BUDDYNEXT_VERSION', '{$header}' );", $boot, 'Bump both when releasing: the header and the constant.' );
+		$this->assertSame( $header['Version'], BUDDYNEXT_VERSION, 'Bump both when releasing: the header and the constant.' );
+		$this->assertSame( 'true', $header['Network'] );
 	}
 }

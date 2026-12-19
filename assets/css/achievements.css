@@ -336,7 +336,7 @@ a.bn-achievements__badge-link:focus-visible {
 	flex: none;
 	width: 1.1em;
 	height: 1.1em;
-	color: var(--bn-danger);
+	color: var(--bn-danger-text);
 }
 
 .bn-gam-kudos__given .bn-gam-kudos__time {

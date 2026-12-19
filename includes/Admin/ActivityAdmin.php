@@ -272,10 +272,12 @@ class ActivityAdmin implements ListenerInterface {
 					<tbody>
 						<?php
 						foreach ( $items as $row ) :
-							$pid       = (int) $row['id'];
-							$author    = get_userdata( (int) $row['user_id'] );
-							$sid       = (int) $row['space_id'];
-							$permalink = PageRouter::post_url( $pid );
+							$pid    = (int) $row['id'];
+							$author = get_userdata( (int) $row['user_id'] );
+							$sid    = (int) $row['space_id'];
+							// Only a published post has a page anyone can open; a scheduled, pending
+							// or draft one would land on "private or unavailable".
+							$permalink = 'published' === (string) $row['status'] ? PageRouter::post_url( $pid ) : '';
 							?>
 							<tr>
 								<td class="bn-table__cb" data-align="center">
@@ -340,7 +342,9 @@ class ActivityAdmin implements ListenerInterface {
 								</td>
 								<td data-align="end" data-colname="<?php esc_attr_e( 'Actions', 'buddynext' ); ?>">
 									<div class="bn-row-actions">
+										<?php if ( '' !== $permalink ) : ?>
 										<a class="bn-btn" data-variant="ghost" data-size="sm" href="<?php echo esc_url( $permalink ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'View', 'buddynext' ); ?></a>
+										<?php endif; ?>
 										<a class="bn-btn" data-variant="ghost" data-size="sm" href="<?php echo esc_url( add_query_arg( 'edit_post', $pid, $base_url ) ); ?>"><?php esc_html_e( 'Edit', 'buddynext' ); ?></a>
 										<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="bn-row-actions__form">
 											<input type="hidden" name="action" value="bn_activity_delete">
@@ -436,7 +440,9 @@ class ActivityAdmin implements ListenerInterface {
 					<p class="bn-activity-edit__actions">
 						<button type="submit" class="bn-btn" data-variant="primary"><?php esc_html_e( 'Save changes', 'buddynext' ); ?></button>
 						<a class="bn-btn" data-variant="ghost" href="<?php echo esc_url( $base ); ?>"><?php esc_html_e( 'Cancel', 'buddynext' ); ?></a>
+						<?php if ( 'published' === (string) ( $post['status'] ?? '' ) ) : ?>
 						<a class="bn-btn" data-variant="ghost" href="<?php echo esc_url( PageRouter::post_url( $post_id ) ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'View on site', 'buddynext' ); ?></a>
+						<?php endif; ?>
 					</p>
 				</form>
 			</div>

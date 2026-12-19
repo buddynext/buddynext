@@ -125,4 +125,21 @@ class FeedImageFallbackTest extends \WP_UnitTestCase {
 		}
 		$this->assertStringNotContainsString( '<picture', $this->render( false ), 'No modern copy, no picture wrapper.' );
 	}
+
+	/**
+	 * With the media provider inactive a photo post shows one neutral line, not an
+	 * empty card; a post with no media shows nothing (card 10619885617).
+	 *
+	 * @return void
+	 */
+	public function test_unresolvable_media_shows_a_neutral_line(): void {
+		$none = static fn( $resolved, $key ) => 'media_repository' === $key ? null : $resolved;
+		add_filter( 'buddynext_media_service', $none, 10, 2 );
+		$html  = MediaRenderer::grid( array( 7 ) );
+		$empty = MediaRenderer::grid( array() );
+		remove_filter( 'buddynext_media_service', $none, 10 );
+
+		$this->assertStringContainsString( 'bn-post-card__media-unavailable', $html );
+		$this->assertSame( '', $empty );
+	}
 }

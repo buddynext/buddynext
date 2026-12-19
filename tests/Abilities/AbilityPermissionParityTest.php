@@ -54,7 +54,9 @@ class AbilityPermissionParityTest extends AbilityParityTestCase {
 		$post    = (int) $this->rest( $author, 'POST', '/buddynext/v1/posts', array( 'content' => 'Fixture post', 'space_id' => $open ) )->get_data()['id'];
 		$comment = (int) $this->rest( $author, 'POST', '/buddynext/v1/comments', array( 'object_type' => 'post', 'object_id' => $post, 'content' => 'Fixture comment' ) )->get_data()['id'];
 		$report  = (int) $this->rest( $this->member(), 'POST', '/buddynext/v1/reports', array( 'object_type' => 'post', 'object_id' => $post, 'reason' => 'spam' ) )->get_data()['id'];
-		$this->assertGreaterThan( 0, $post * $comment * $report * $open * $private, 'The fixtures exist.' );
+		$announcement = (int) $this->rest( $admin, 'POST', '/buddynext/v1/posts', array( 'content' => 'Fixture announcement', 'type' => 'announcement' ) )->get_data()['id'];
+		( new \BuddyNext\Hashtags\HashtagService() )->register( 'fixture' );
+		$this->assertGreaterThan( 0, $post * $comment * $report * $open * $private * $announcement, 'The fixtures exist.' );
 
 		// Viewers. The Space moderator moderates BOTH Spaces.
 		$space_mod = $this->member( 'Space Mod' );
@@ -90,16 +92,17 @@ class AbilityPermissionParityTest extends AbilityParityTestCase {
 		}
 
 		return array(
-			'notes'   => $notes,
-			'post'    => $post,
-			'comment' => $comment,
-			'open'    => $open,
-			'private' => $private,
-			'asker'   => $asker,
-			'joined'  => $joined,
-			'target'  => $target,
-			'report'  => $report,
-			'viewers' => $viewers,
+			'notes'        => $notes,
+			'announcement' => $announcement,
+			'post'         => $post,
+			'comment'      => $comment,
+			'open'         => $open,
+			'private'      => $private,
+			'asker'        => $asker,
+			'joined'       => $joined,
+			'target'       => $target,
+			'report'       => $report,
+			'viewers'      => $viewers,
 		);
 	}
 
@@ -164,6 +167,17 @@ class AbilityPermissionParityTest extends AbilityParityTestCase {
 			'buddynext-members/list-my-connections'               => array(),
 			'buddynext-members/block-member'                      => $member,
 			'buddynext-members/mute-member'                       => $member,
+			'buddynext-feed/schedule-post'                        => array( 'content' => 'A scheduled post', 'scheduled_at' => gmdate( 'Y-m-d H:i:s', time() + DAY_IN_SECONDS ) ),
+			'buddynext-feed/list-scheduled-posts'                 => array(),
+			'buddynext-feed/get-my-draft'                         => array(),
+			'buddynext-feed/announce'                             => array( 'content' => 'A new announcement' ),
+			'buddynext-feed/end-announcement'                     => array( 'id' => $f['announcement'] ),
+			'buddynext-spaces/invite-to-space'                    => array( 'id' => $f['open'], 'user_id' => $f['target'] ),
+			'buddynext-search/search-community'                   => array( 'q' => 'Fixture' ),
+			'buddynext-hashtags/list-trending-hashtags'           => array(),
+			'buddynext-hashtags/follow-hashtag'                   => array( 'slug' => 'fixture' ),
+			'buddynext-hashtags/unfollow-hashtag'                 => array( 'slug' => 'fixture' ),
+			'buddynext-onboarding/get-onboarding-status'          => array(),
 		);
 	}
 
@@ -189,17 +203,26 @@ class AbilityPermissionParityTest extends AbilityParityTestCase {
 		$abilities = buddynext_service( 'abilities' )->registry()->abilities();
 		$this->assertNotEmpty( $abilities );
 		$failures = array();
+		global $wpdb;
+
+		// Fixtures once, on the default configuration. Each pair rolls back to this savepoint
+		// (the test already runs in a transaction), so every action meets the same fresh data
+		// without rebuilding it through REST hundreds of times.
+		remove_all_filters( 'buddynext_role_map' );
+		delete_option( 'buddynext_features' );
+		$this->forget_role_map();
+		$f = $this->fixtures();
+		$wpdb->query( 'SAVEPOINT bn_ability_parity' );
 
 		foreach ( array_keys( $abilities ) as $name ) {
 			if ( $only && ! in_array( $name, $only, true ) ) {
 				continue;
 			}
 			foreach ( array( 'guest', 'member', 'suspended', 'Space moderator', 'site moderator', 'admin' ) as $who ) {
-				// Fresh fixtures per pair (the action mutates them), built on the default configuration.
+				$wpdb->query( 'ROLLBACK TO SAVEPOINT bn_ability_parity' );
+				wp_cache_flush();
 				remove_all_filters( 'buddynext_role_map' );
-				delete_option( 'buddynext_features' );
 				$this->forget_role_map();
-				$f = $this->fixtures();
 				if ( $configure ) {
 					$configure();
 				}

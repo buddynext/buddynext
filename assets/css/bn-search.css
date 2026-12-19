@@ -5,8 +5,6 @@
  * .bn-tab, .bn-card, .bn-badge, .bn-avatar, .bn-kbd, .bn-btn) and layers
  * surface-specific structure on top. All values read from --bn-* tokens
  * defined in bn-base.css - no hardcoded px / hex / font-family in this file.
- *
- * Mirrors `docs/v2 Plans/v2/search-results.html`.
  */
 
 /* ── Visually hidden helper (accessibility) ─────────────────────────────── */
@@ -356,6 +354,31 @@
 	-webkit-line-clamp: 3;
 	-webkit-box-orient: vertical;
 	overflow: hidden;
+}
+
+.bn-search-row:has(.bn-search-row__open) {
+	position: relative;
+}
+
+/* The snippet is the row's one link; its ::after makes the whole card the tap target. */
+.bn-search-row__open {
+	color: var(--bn-ink-2);
+	text-decoration: none;
+}
+
+.bn-search-row__open::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+}
+
+.bn-search-row__open:focus-visible {
+	outline: none;
+}
+
+.bn-search-row:has(.bn-search-row__open:focus-visible) {
+	box-shadow: var(--bn-ring);
 }
 
 .bn-search-row__text mark {

@@ -11,8 +11,6 @@
  * (Surface::set() below); the shell auto-renders the right column when
  * descriptors are present.
  *
- * v2 prototype: docs/v2 Plans/v2/spaces-directory.html.
- *
  * Composition:
  *   - parts/section-head.php   Heading + Create-space CTA.
  *   - parts/filter-strip.php   Search + category/type/sort selects.
@@ -289,7 +287,6 @@ $bn_subtitle = sprintf(
 		array(
 			'title'         => __( 'Spaces', 'buddynext' ),
 			'subtitle'      => $bn_subtitle,
-			'title_icon'    => 'home',
 			'heading_level' => 'h1',
 			'actions_html'  => $bn_actions_html,
 		)
@@ -437,7 +434,7 @@ $bn_subtitle = sprintf(
 		</div>
 
 		<?php // Opt-in toggle: include sub-spaces in the flat list and in a search (All view only — My Spaces already shows them). SSR link so it works without JS. ?>
-		<?php if ( ! $bn_is_mine ) : ?>
+		<?php if ( ! $bn_is_mine && \BuddyNext\Spaces\SpaceService::sub_spaces_enabled() && buddynext_service( 'spaces' )->has_subspaces() ) : ?>
 			<a
 				class="bn-btn bn-sd-subspaces-toggle"
 				data-variant="<?php echo $bn_include_subspaces ? 'primary' : 'secondary'; ?>"

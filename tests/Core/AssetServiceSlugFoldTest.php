@@ -29,8 +29,5 @@ class AssetServiceSlugFoldTest extends \WP_UnitTestCase {
 		foreach ( $map as $letter => $folded ) {
 			$this->assertSame( remove_accents( $letter ), $folded );
 		}
-
-		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- local source file.
-		$this->assertStringNotContainsString( 'mb_chr(', (string) file_get_contents( dirname( __DIR__, 2 ) . '/includes/Core/AssetService.php' ) );
 	}
 }

@@ -117,18 +117,68 @@ class MemberTextOutputTest extends \WP_UnitTestCase {
 		$this->assertStringContainsString( 'href="https://example.com/?a=1&#038;b=2"', $body, 'a url token is a url' );
 	}
 
-	public function test_a_blog_comment_mirrored_from_a_card_comment_carries_no_script(): void {
+	/**
+	 * Plain member text becomes HTML escaped exactly once.
+	 */
+	public function test_plain_text_becomes_html_escaped_once(): void {
 		$this->assertSame( '&lt;script&gt;alert(1)&lt;/script&gt; &amp;amp;', buddynext_text_to_html( '<script>alert(1)</script> &amp;' ), 'Plain text is escaped once, an existing entity too.' );
-		$src = (string) file_get_contents( dirname( __DIR__, 2 ) . '/includes/Feed/BlogCommentSync.php' );
-		$this->assertSame( 2, substr_count( $src, "'comment_content'" ) , 'Two sync writes.' );
-		$this->assertSame( 2, substr_count( $src, '=> buddynext_text_to_html( $content )' ), 'Both escape the plain text.' );
-		$this->assertStringNotContainsString( 'wp_kses_post', $src );
 	}
 
 	public function test_a_forum_reply_mirrored_from_a_card_comment_is_escaped_text_with_a_plain_copy(): void {
-		$src = (string) file_get_contents( dirname( __DIR__, 2 ) . '/includes/Bridges/JetonomyBridge.php' );
-		$this->assertSame( 2, substr_count( $src, "'content'       => buddynext_text_to_html( \$content )," ), 'Create and edit escape the plain text for the forum\'s HTML.' );
-		$this->assertSame( 2, substr_count( $src, "'content_plain' => \$content," ), 'The plain copy is the text as typed, never tag-stripped.' );
-		$this->assertStringNotContainsString( 'wp_kses_post( $content )', $src );
+		require_once dirname( __DIR__ ) . '/Bridges/stubs/jetonomy-reply.php';
+		global $wpdb;
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$wpdb->query( "CREATE TABLE {$wpdb->prefix}jt_spaces ( id BIGINT UNSIGNED NOT NULL, slug VARCHAR(200) NOT NULL DEFAULT '', PRIMARY KEY (id) )" );
+		$wpdb->query( "CREATE TABLE {$wpdb->prefix}jt_posts ( id BIGINT UNSIGNED NOT NULL, space_id BIGINT UNSIGNED NOT NULL DEFAULT 0, slug VARCHAR(200) NOT NULL DEFAULT '', PRIMARY KEY (id) )" );
+		try {
+			$wpdb->insert(
+				$wpdb->prefix . 'jt_spaces',
+				array(
+					'id'   => 71,
+					'slug' => 'club',
+				)
+			);
+			$wpdb->insert(
+				$wpdb->prefix . 'jt_posts',
+				array(
+					'id'       => 501,
+					'space_id' => 71,
+					'slug'     => 'hello',
+				)
+			);
+			$wpdb->insert(
+				$wpdb->prefix . 'bn_posts',
+				array(
+					'user_id'    => $this->author,
+					'type'       => 'discussion',
+					'content'    => 'Hello',
+					'link_url'   => home_url( '/community/s/club/t/hello/' ),
+					'privacy'    => 'public',
+					'status'     => 'published',
+					'created_at' => current_time( 'mysql', true ),
+				)
+			);
+			$card     = (int) $wpdb->insert_id;
+			$comments = buddynext_service( 'comments' );
+			$bridge   = new \BuddyNext\Bridges\JetonomyBridge();
+			$typed    = '<script>alert(1)</script> x < 5';
+
+			$cid = (int) $comments->create( $this->author, 'post', $card, $typed );
+			$bridge->sync_comment_to_forum( $cid, 'post', $card, $this->author );
+			$reply = (int) $comments->get_sync_reply_id( $cid, 'discussion' );
+			$this->assertArrayHasKey( $reply, \Jetonomy\Models\Reply::$rows, 'The comment became a forum reply.' );
+			$this->assertSame( buddynext_text_to_html( $typed ), \Jetonomy\Models\Reply::$rows[ $reply ]['content'], 'Create escapes the plain text for the forum.' );
+			$this->assertSame( $typed, \Jetonomy\Models\Reply::$rows[ $reply ]['content_plain'], 'The plain copy is the text as typed.' );
+
+			$edited = '<img src=x onerror=alert(2)> y';
+			$comments->update( $cid, $this->author, $edited );
+			$bridge->sync_comment_edit_to_forum( $cid );
+			$this->assertSame( buddynext_text_to_html( $edited ), \Jetonomy\Models\Reply::$rows[ $reply ]['content'], 'Edit escapes the plain text for the forum.' );
+			$this->assertSame( $edited, \Jetonomy\Models\Reply::$rows[ $reply ]['content_plain'] );
+		} finally {
+			\Jetonomy\Models\Reply::$rows = array();
+			$wpdb->query( "DROP TEMPORARY TABLE IF EXISTS {$wpdb->prefix}jt_spaces, {$wpdb->prefix}jt_posts" );
+		}
+		// phpcs:enable
 	}
 }

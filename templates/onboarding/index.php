@@ -25,7 +25,6 @@ declare(strict_types=1);
 
 defined( 'ABSPATH' ) || exit;
 
-use BuddyNext\Feed\ExploreService;
 use BuddyNext\Profile\AvatarService;
 
 // Guest gate and "already completed" redirect are enforced upstream in
@@ -73,7 +72,7 @@ $initials = '' !== trim( $display_name )
 $avatar_url = get_avatar_url( $ob_user_id, array( 'size' => 100 ) );
 // Custom uploaded avatar only (empty for the generated initials fallback) — the
 // live preview shows the photo when set, the initial otherwise.
-$custom_avatar = (string) get_user_meta( $ob_user_id, 'bn_avatar', true );
+$custom_avatar = buddynext_service( 'avatars' )->stored_avatar( $ob_user_id );
 $bio           = (string) get_user_meta( $ob_user_id, 'bn_bio', true );
 
 $bn_ob_service = new \BuddyNext\Onboarding\OnboardingService();
@@ -81,9 +80,11 @@ $bn_ob_service = new \BuddyNext\Onboarding\OnboardingService();
 // Server-decided step list — the Interests step is present only when the
 // owner has authored space categories, so an empty taxonomy renders a
 // four-step wizard with contiguous numbering (no gap, no empty step).
-$steps       = $bn_ob_service->step_list();
-$total_steps = count( $steps );
-$step_pos    = array();
+$steps = $bn_ob_service->step_list( $ob_user_id );
+// Only what sign-up did not already collect (OnboardingService::profile_fields()).
+$bn_ob_fields = $bn_ob_service->profile_fields( $ob_user_id );
+$total_steps  = count( $steps );
+$step_pos     = array();
 foreach ( $steps as $bn_ob_step_num => $bn_ob_step_info ) {
 	$step_pos[ $bn_ob_step_info['key'] ] = (int) $bn_ob_step_num;
 }
@@ -105,68 +106,21 @@ if ( isset( $step_pos['interests'] ) ) {
 	$bn_ob_interest_ids = $bn_ob_service->get_interest_ids( $ob_user_id );
 }
 
-$bn_ob_members = buddynext_service( 'space_members' );
 $bn_ob_follows = buddynext_service( 'follows' );
-$bn_ob_explore = new ExploreService();
 
-// Spaces the user already belongs to (incl. auto-joined) — needed to exclude
-// them from the recommendations AND to prefill Join states.
-$joined_space_ids = array_map( 'intval', (array) $bn_ob_members->spaces_for_user( $ob_user_id ) );
+// Spaces the user already belongs to: prefills Join states.
+$joined_space_ids = array_map( 'intval', (array) buddynext_service( 'space_members' )->spaces_for_user( $ob_user_id ) );
 
-// Recommended spaces (step 3) — the owner's FEATURED spaces first, then the
-// ranked personal suggestions (social proof + category + popularity) fill the
-// rest. Wizard step 3 promises ONE-CLICK join, so only direct-join (open) spaces
-// belong here — a private space's request-to-join flow needs its own page (found
-// on the 1.0.4 dist-zip journey QA: a new member "joined" a private space from
-// this list with no approval). Exclude anything the member is already in
-// (auto-joined spaces are NOT shown as "Joined" here), dedupe, cap at 6.
-$bn_ob_featured = ( new \BuddyNext\Spaces\SpaceService() )->featured_spaces( $ob_user_id, 6, 'onboarding' );
-// Ask for twice the display count: the loop below drops private and joined
-// spaces, and a 6-space sample shrank to 4 or 5 after that filter.
-$bn_ob_suggested = ( new \BuddyNext\Spaces\SpaceSuggestionService() )->suggest( $ob_user_id, 12 );
-
-$recommended_spaces = array();
-$bn_ob_seen         = array();
-foreach ( array_merge( $bn_ob_featured, $bn_ob_suggested ) as $ob_s ) {
-	$ob_id = (int) ( $ob_s['id'] ?? 0 );
-	if ( $ob_id <= 0 || isset( $bn_ob_seen[ $ob_id ] ) || in_array( $ob_id, $joined_space_ids, true ) ) {
-		continue;
-	}
-	if ( 'direct' !== \BuddyNext\Spaces\SpaceTypeRegistry::instance()->join_method( (string) ( $ob_s['type'] ?? 'open' ) ) ) {
-		continue;
-	}
-	$bn_ob_seen[ $ob_id ] = true;
-	$recommended_spaces[] = $ob_s;
-	if ( count( $recommended_spaces ) >= 6 ) {
-		break;
-	}
-}
-
-// People the user already follows (prefill the Follow button states).
-$already_following = $bn_ob_follows->following( $ob_user_id );
-
-// Suggested people to follow — the ranked engine (interest overlap +
-// friends-of-friends, same list as GET /follow-suggestions) so the picks made
-// on the Interests step personalize this one; newest members remain the
-// fallback when the engine has no signal (member skipped interests and
-// follows nobody yet). The interests Continue reloads the page after saving,
-// so a first-run wizard reaches this code AFTER the picks are stored.
-$bn_ob_suggested_ids = array_slice( $bn_ob_follows->suggestions( $ob_user_id ), 0, 5 );
-if ( array() === $bn_ob_suggested_ids ) {
-	$bn_ob_suggested_ids = $bn_ob_explore->suggested_member_ids( 5 );
-}
+// Open spaces and people to suggest, computed once by the service (which also
+// decides whether the Spaces and Follows steps exist at all).
+$recommended_spaces  = $bn_ob_service->recommended_spaces( $ob_user_id );
+$already_following   = $bn_ob_follows->following( $ob_user_id );
+$bn_ob_suggested_ids = $bn_ob_service->suggested_member_ids( $ob_user_id );
 
 $bn_ob_identity  = buddynext_service( 'profiles' )->card_identity_for( $ob_user_id, $bn_ob_suggested_ids );
 $suggested_users = array();
 foreach ( $bn_ob_suggested_ids as $sug_uid ) {
-	$sug_uid = (int) $sug_uid;
-	if ( $sug_uid <= 0 || $sug_uid === $ob_user_id ) {
-		continue;
-	}
-	$sug_wp_user = get_userdata( $sug_uid );
-	if ( ! $sug_wp_user ) {
-		continue;
-	}
+	$sug_wp_user       = get_userdata( $sug_uid );
 	$suggested_users[] = array(
 		'id'             => $sug_uid,
 		'display_name'   => $sug_wp_user->display_name,
@@ -210,6 +164,8 @@ $activity_url = \BuddyNext\Core\PageRouter::activity_url();
 			'displayName'         => $display_name,
 			'displayNameDirty'    => false,
 			'userLogin'           => $current_slug,
+			'askDisplayName'      => $bn_ob_fields['display_name'],
+			'askUsername'         => $bn_ob_fields['username'],
 			'bio'                 => $bio,
 			'avatarUrl'           => $custom_avatar,
 			'avatarUploading'     => false,
@@ -366,6 +322,7 @@ $activity_url = \BuddyNext\Core\PageRouter::activity_url();
 					</div>
 				</div>
 
+				<?php if ( $bn_ob_fields['display_name'] ) : ?>
 				<div class="bn-ob-field">
 					<label class="bn-ob-label" for="bn-ob-displayname">
 						<?php esc_html_e( 'Display name', 'buddynext' ); ?>
@@ -381,7 +338,9 @@ $activity_url = \BuddyNext\Core\PageRouter::activity_url();
 						data-wp-bind--hidden="!state.displayNameError"
 						data-wp-text="state.displayNameError"></span>
 				</div>
+				<?php endif; ?>
 
+				<?php if ( $bn_ob_fields['username'] ) : ?>
 				<div class="bn-ob-field">
 					<label class="bn-ob-label" for="bn-ob-username">
 						<?php esc_html_e( 'Username', 'buddynext' ); ?>
@@ -410,6 +369,7 @@ $activity_url = \BuddyNext\Core\PageRouter::activity_url();
 					</div>
 					<span class="bn-ob-field__hint" id="bn-ob-username-hint"><?php echo esc_html( \BuddyNext\Profile\Handle::hint() ); ?></span>
 				</div>
+				<?php endif; ?>
 
 				<?php if ( ! buddynext_service( 'profiles' )->field_is_off( 'bio' ) ) : ?>
 				<div class="bn-ob-field">
@@ -532,7 +492,6 @@ $activity_url = \BuddyNext\Core\PageRouter::activity_url();
 			</header>
 
 			<div class="bn-ob-card">
-				<?php if ( $recommended_spaces ) : ?>
 					<ul class="bn-ob-spaces" role="list">
 						<?php foreach ( $recommended_spaces as $space ) : ?>
 							<?php
@@ -579,11 +538,6 @@ $activity_url = \BuddyNext\Core\PageRouter::activity_url();
 							</li>
 						<?php endforeach; ?>
 					</ul>
-				<?php else : ?>
-					<p class="bn-ob-empty">
-						<?php esc_html_e( 'No spaces available yet. You can explore spaces after setup.', 'buddynext' ); ?>
-					</p>
-				<?php endif; ?>
 			</div>
 
 			<div class="bn-ob-actions">
@@ -630,7 +584,6 @@ $activity_url = \BuddyNext\Core\PageRouter::activity_url();
 			</header>
 
 			<div class="bn-ob-card">
-				<?php if ( $suggested_users ) : ?>
 					<ul class="bn-ob-people" role="list">
 						<?php foreach ( $suggested_users as $sug_user ) : ?>
 							<?php
@@ -687,11 +640,6 @@ $activity_url = \BuddyNext\Core\PageRouter::activity_url();
 							</li>
 						<?php endforeach; ?>
 					</ul>
-				<?php else : ?>
-					<p class="bn-ob-empty">
-						<?php esc_html_e( 'No suggestions yet. Discover members in the member directory after setup.', 'buddynext' ); ?>
-					</p>
-				<?php endif; ?>
 			</div>
 
 			<div class="bn-ob-actions">
@@ -741,7 +689,7 @@ $activity_url = \BuddyNext\Core\PageRouter::activity_url();
 					<span class="bn-ob-channel__icon" aria-hidden="true"><?php buddynext_icon( 'mail' ); ?></span>
 					<span class="bn-ob-channel__body">
 						<span class="bn-ob-channel__name"><?php esc_html_e( 'Email', 'buddynext' ); ?></span>
-						<span class="bn-ob-channel__hint"><?php esc_html_e( 'Daily summary of mentions, comments, and important activity.', 'buddynext' ); ?></span>
+						<span class="bn-ob-channel__hint"><?php \BuddyNext\Notifications\EmailSender::digests_enabled() ? esc_html_e( 'Emails when someone mentions you, comments or replies, plus a digest of what you missed.', 'buddynext' ) : esc_html_e( 'Emails when someone mentions you, comments or replies.', 'buddynext' ); ?></span>
 					</span>
 					<input type="checkbox"
 						class="bn-ob-channel__toggle"

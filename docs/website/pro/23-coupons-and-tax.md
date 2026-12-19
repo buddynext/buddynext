@@ -83,7 +83,7 @@ Learnomy and ConnectPress read the same business details and tax rates. When eit
 | Tax name | The name of the default tax, for example VAT. | Tax |
 | Prices include tax | Ticked, the tax is the part of the plan price already shown; unticked, tax is added on top. | Off |
 
-**Country and state rates.** Add a rate for a country, or for a state or province in it, picked from lists by name. A region can charge several taxes: add a row per tax with its name and rate, for example GST 5% and PST 7% for British Columbia. Tick **Compound** only where the law charges a tax on the price plus the taxes before it. Edit changes a region's taxes in place; Delete removes the region.
+**Country and state rates.** Add a rate for a country, or for a state or province in it, picked from lists by name. A region can charge several taxes: add a row per tax with its name and rate, for example GST 5% and PST 7% for British Columbia. Tick **Compound** only where the law charges a tax on the price plus the taxes before it. For a region you do not tax, add one tax at 0%: buyers there pay no tax, whatever your default rate. Edit changes a region's taxes in place; Delete removes the region.
 
 A buyer's rate is chosen in this order: the state rate, then the country rate, then the default rate.
 
@@ -101,6 +101,8 @@ A buyer's rate is chosen in this order: the state rate, then the country rate, t
 
 
 A member's billing details (name, company, address, email, phone, tax number) are saved once on their account and prefilled at the next checkout. Members edit them in **Settings > Membership > Billing details**; you edit them on the WordPress user screen. The keys are WooCommerce's own, so a site running WooCommerce shares one copy. Changes apply to new invoices only.
+
+The card shows only to members who can be billed: someone who already holds an invoice, or any member while you sell a paid plan and a payment gateway is on. On a site with free plans only, members never see it. Company and tax number are asked for only while tax is on, the same as **Buying for a business?** at checkout; a number saved earlier is kept. Developers can change who sees the card with the `buddynext_pro_billing_details_applies` filter, and `GET /buddynext-pro/v1/me/billing-details` returns `applies` and `business_fields` so an app shows the same card.
 
 The personal data export lists the saved billing details, and each invoice lists the details printed on it. The eraser removes the saved details; invoices keep the copy they were issued with as financial records, and the eraser says so.
 

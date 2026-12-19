@@ -188,4 +188,55 @@ class SpaceCategoryValidationTest extends WP_UnitTestCase {
 		$this->assertNotContains( $hidden_sub, $public );
 		$this->assertContains( $main_only, $public );
 	}
+
+	/**
+	 * A plugin reserves a category: it leaves every picker and every member save,
+	 * while admins and a space already filed under it keep working.
+	 */
+	public function test_a_plugin_can_reserve_a_category(): void {
+		$reserved = $this->category( 'Paid community' );
+		$open     = $this->category( 'Open topic' );
+		$member   = self::factory()->user->create();
+		add_filter(
+			'buddynext_space_category_choices',
+			static fn( array $rows ): array => array_filter( $rows, static fn( array $c ): bool => (int) $c['id'] !== $reserved )
+		);
+		$ids = static fn( array $rows ): array => array_map( static fn( $c ): int => (int) ( is_object( $c ) ? $c->id : $c['id'] ), $rows );
+
+		$picker = $ids( $this->spaces->category_choices( null, $member ) );
+		$this->assertNotContains( $reserved, $picker );
+		$this->assertContains( $open, $picker );
+
+		wp_set_current_user( $member );
+		$request = new \WP_REST_Request( 'GET', '/buddynext/v1/space-categories' );
+		$request->set_param( 'level', 'main' );
+		$this->assertNotContains( $reserved, $ids( rest_do_request( $request )->get_data() ) );
+
+		$refused = $this->spaces->create(
+			$member,
+			array(
+				'name'        => 'Member in reserved',
+				'slug'        => 'member-reserved-' . wp_rand(),
+				'type'        => 'open',
+				'category_id' => $reserved,
+			)
+		);
+		$this->assertWPError( $refused );
+		$this->assertSame( 'buddynext_category_reserved', $refused->get_error_code() );
+
+		update_option( 'buddynext_space_default_category', $reserved );
+		$this->assertSame( 0, $this->spaces->default_category_for( $member ) );
+
+		$admin_space = (int) $this->create_space( array( 'category_id' => $reserved ) );
+		$this->assertSame( $reserved, $this->stored_category( $admin_space ), 'a site admin is not filtered' );
+
+		// A member's space filed under the category before the plugin reserved it.
+		global $wpdb;
+		$own = (int) $this->spaces->create( $member, array( 'name' => 'Member own', 'slug' => 'member-own-' . wp_rand(), 'type' => 'open', 'category_id' => $open ) );
+		$wpdb->update( $wpdb->prefix . 'bn_spaces', array( 'category_id' => $reserved ), array( 'id' => $own ) );
+		wp_cache_delete( "space_{$own}", "buddynext_spaces" );
+		$this->assertTrue( true === $this->spaces->update( $own, $member, array( 'name' => 'Kept', 'category_id' => $reserved ) ) );
+		$this->assertSame( $reserved, $this->stored_category( $own ) );
+		$this->assertContains( $reserved, $ids( $this->spaces->category_choices( null, $member, $reserved ) ) );
+	}
 }

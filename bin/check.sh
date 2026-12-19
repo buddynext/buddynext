@@ -14,10 +14,10 @@
 #   5. bin/ux-audit.sh — block-severity violations fail
 #   6. flow-audit CLI (free+pro) — fails on new/unbaselined flow-audit errors
 #   7. wp buddynext cert — behavioural gate (only when BN_WP_PATH is set)
+#   8. QA screen catalog - warning (only when BN_WP_PATH is set; strict in bin/build-release.sh)
 #
 # This script is the single entry point a contributor runs before pushing.
-# CI runs the same script. Anchor docs: docs/v2 Plans/PLAN.md Part 4 gates,
-# Claude skills /wp-plugin-development + /ux-audit.
+# CI runs the same script.
 
 set -uo pipefail
 
@@ -776,6 +776,29 @@ elif [ -n "${BN_WP_PATH:-}" ] && command -v wp >/dev/null 2>&1; then
 	fi
 else
 	note "skipped — set BN_WP_PATH to the WordPress root to run the behavioural gate"
+fi
+
+# 8. QA screen catalog (warning here; strict and blocking in bin/build-release.sh).
+# Every REST route and admin page must sit on a screen in the catalog, and every
+# entry must still exist. The catalog is internal QA material, so it lives on the
+# private shelf: $BN_PRO_PATH/free-internal/audit/qa/screens.json. Needs a live
+# site (BN_WP_PATH). On a Local site whose wp-config says DB_HOST localhost, point
+# PHPRC at that site's conf/php folder, or wp reads another site's database.
+section "QA screen catalog"
+QA_CATALOG="$BN_PRO_PATH/free-internal/audit/qa/screens.json"
+if bn_heavy_gate_skipped "QA screen catalog" || bn_release_owned "QA screen catalog"; then
+	:
+elif [ -n "${BN_WP_PATH:-}" ] && [ -f "$QA_CATALOG" ] && command -v "${WP_CLI:-wp}" >/dev/null 2>&1; then
+	QA_OUT="$(php -d memory_limit=2G "$(command -v "${WP_CLI:-wp}")" --path="$BN_WP_PATH" --require="$PLUGIN_DIR/bin/qa-catalog-admin.php" eval-file "$PLUGIN_DIR/bin/qa-catalog-check.php" "$PLUGIN_DIR" "catalog=$QA_CATALOG" 2>/dev/null)"
+	QA_RC=$?
+	printf '%s\n' "$QA_OUT" | grep '^FAIL' || true
+	if [ "$QA_RC" = 0 ]; then
+		ok "$(printf '%s\n' "$QA_OUT" | tail -1)"
+	else
+		note "QA catalog out of date (blocks the release build): $(printf '%s\n' "$QA_OUT" | tail -1)"
+	fi
+else
+	note "skipped - set BN_WP_PATH (and BN_PRO_PATH if the Pro checkout is elsewhere) to check the QA screen catalog"
 fi
 
 # Summary

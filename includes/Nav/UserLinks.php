@@ -345,17 +345,18 @@ final class UserLinks {
 	}
 
 	/**
-	 * The registration URL, or '' when registration is closed.
+	 * The registration URL, or '' when a stranger cannot sign up.
 	 *
-	 * The BuddyNext auth hub owns its own registration policy, so when it is
-	 * configured the Register link points at the hub's signup sub-route (not the
-	 * login base). Otherwise we only offer Register when WordPress registration is
-	 * open — so the item is hidden everywhere (header guest area + menus) rather
-	 * than leading to a dead end.
+	 * '' drops the Register item from the header and from menus, so it never
+	 * leads to "Registration is closed". With the auth hub configured the link
+	 * points at its signup sub-route; otherwise at WordPress's own form.
 	 *
 	 * @return string
 	 */
 	private static function register_url(): string {
+		if ( ! \BuddyNext\Auth\RegistrationPolicy::public_signup_open() ) {
+			return '';
+		}
 		$auth = PageRouter::auth_url();
 		if ( '' !== $auth ) {
 			return PageRouter::signup_url( null );

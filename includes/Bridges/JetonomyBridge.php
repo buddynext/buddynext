@@ -2817,6 +2817,47 @@ class JetonomyBridge {
 	}
 
 	/**
+	 * The sentence a delete confirmation shows about the space's Discussions, or '' when it has
+	 * none or Jetonomy is off. It follows forum_fate_on_delete(), which retire_space_forum() acts on.
+	 *
+	 * @since 1.3.4
+	 *
+	 * @param int $space_id BuddyNext space ID.
+	 * @return string
+	 */
+	public static function space_delete_note( int $space_id ): string {
+		$fate = self::usable() ? ( new self() )->forum_fate_on_delete( $space_id ) : 'none';
+		switch ( $fate ) {
+			case 'purge':
+				$note = __( 'Its Discussions are deleted too, with every topic and reply in them.', 'buddynext' );
+				break;
+			case 'hide':
+				$note = __( 'Its Discussions are closed and hidden from members. Their topics are kept for site admins.', 'buddynext' );
+				break;
+			case 'unlink':
+				$note = __( 'Its Discussions stay as they are, because they belong to something else on the site, such as a course.', 'buddynext' );
+				break;
+			default:
+				$note = '';
+		}
+
+		/**
+		 * Filter the sentence a delete-space confirmation shows about what goes with the space.
+		 *
+		 * Runs on the member confirmation, the Danger zone row and the admin delete dialog, with
+		 * Jetonomy on or off, so any integration can name what it keeps or removes. Plain text;
+		 * return '' to show nothing.
+		 *
+		 * @since 1.3.4
+		 *
+		 * @param string $note     The sentence, or ''.
+		 * @param int    $space_id BuddyNext space ID.
+		 * @param string $fate     What happens to the space's forum: purge, hide, unlink or none.
+		 */
+		return (string) apply_filters( 'buddynext_space_delete_note', $note, $space_id, $fate );
+	}
+
+	/**
 	 * Whether the bridge made the forum for this space. A forum from before the marker counts only
 	 * when its slug is the one provisioning generates and it was created no earlier than the space.
 	 *
@@ -5241,7 +5282,7 @@ class JetonomyBridge {
 				// WP_Error, handled where the result is read).
 				'min_version'      => self::MIN_VERSION,
 				'floor_disables'   => true,
-				'tested_version'   => '2.1.0', // Verified 2026-11-23 by QA (J36) on 1.3.0 with MediaVerse 2.7.0 on the same site: discussions tab, My discussions, feed and Explore items, partner deactivation.
+				'tested_version'   => '2.2.0', // Verified 2026-12-20 on BuddyNext 1.3.4: the functional suite's bridge checks pass against this release.
 				// Forum notifications reach the BuddyNext bell through a contract
 				// Jetonomy offers from 2.0.1 (jetonomy_community_notification_types).
 				// On 2.0.0 the forum still notifies in its own list and the bell

@@ -38,7 +38,7 @@ $bn_pv_avatar = (string) ( $bn_pv['author']['avatar_url'] ?? '' );
 	data-wp-bind--hidden="state.previewHidden"
 	data-comment-preview="<?php echo absint( $bn_pv_pid ); ?>"
 >
-	<a class="bn-comment-preview__avatar" href="<?php echo esc_url( $bn_pv_url ); ?>" data-wp-on--click="actions.openThreadFromPreview" tabindex="-1" aria-hidden="true">
+	<a class="bn-comment-preview__avatar" href="<?php echo esc_url( $bn_pv_url ); ?>" data-wp-on--click="actions.openThreadFromPreview" tabindex="-1" aria-hidden="true" aria-label="<?php echo esc_attr( $bn_pv_name ); ?>">
 		<?php if ( '' !== $bn_pv_avatar ) : ?>
 			<img src="<?php echo esc_url( $bn_pv_avatar ); ?>" alt="" width="28" height="28" loading="lazy" decoding="async">
 		<?php else : ?>

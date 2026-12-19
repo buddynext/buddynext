@@ -231,7 +231,8 @@ const onboardingStore = store( 'buddynext/onboarding', {
 					body:   { step: 1, data: {
 						display_name: c.displayName || '',
 						description:  c.bio || '',
-						slug:         String( c.userLogin || '' ).trim(),
+						// No username field (sign-up let the member choose it): nothing to change.
+						slug:         c.askUsername ? String( c.userLogin || '' ).trim() : '',
 					} },
 				} ).then( ( r ) => {
 					c.saving = false;
@@ -705,7 +706,7 @@ const onboardingStore = store( 'buddynext/onboarding', {
 				// 2. The chosen handle. The live availability badge is a hint, not a
 				//    reservation — someone can claim the same handle between the check
 				//    and this write, and the server 409s. That must not be swallowed.
-				const slug = String( c.userLogin || '' ).trim();
+				const slug = c.askUsername ? String( c.userLogin || '' ).trim() : '';
 				if ( slug.length >= 3 ) {
 					const slugRes = await rest( c, 'me/profile-slug', {
 						method: 'PUT',

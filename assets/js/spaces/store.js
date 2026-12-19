@@ -49,6 +49,21 @@ function bnSavebarRollback( form ) {
 	}
 }
 
+/**
+ * Show a child settings row only while its parent switch is on
+ * (data-bn-follows="<parent input name>"). A hidden row still posts its value,
+ * so the stored choice is kept.
+ *
+ * @param {HTMLFormElement} form Settings form.
+ */
+function bnSyncFollowers( form ) {
+	if ( ! form ) { return; }
+	form.querySelectorAll( '[data-bn-follows]' ).forEach( function ( row ) {
+		var parent = form.querySelector( 'input[name="' + row.dataset.bnFollows + '"]' );
+		row.hidden = !! parent && ! parent.checked;
+	} );
+}
+
 /* ── Discussion-link typeahead (Integrations panel) ────────────────────── */
 
 /** Debounce handle for the Discussion search box. @type {number} */
@@ -990,6 +1005,39 @@ var storeInstance = store( 'buddynext/spaces', {
 				if ( ! ok ) { return; }
 			}
 			await saveInviteLink( root.getAttribute( 'data-space-id' ), null, event.target );
+		},
+
+		/**
+		 * Add the members who signed up before auto-join was switched on (site admins).
+		 * The first page is added now; the server queues the rest.
+		 */
+		applyAutoJoin: async function ( event ) {
+			var btn = event && event.target && event.target.closest( '[data-bn-auto-join-apply]' );
+			if ( ! btn ) { return; }
+			if ( window.bnConfirm ) {
+				var ok = await window.bnConfirm( {
+					tone:         'default',
+					title:        t( 'autoJoinApplyTitle', 'Add existing members to this space?' ),
+					body:         t( 'autoJoinApplyBody', '' ),
+					confirmLabel: t( 'autoJoinApplyConfirm', 'Add members' ),
+				} );
+				if ( ! ok ) { return; }
+			}
+			btn.disabled = true;
+			try {
+				var res = await restFetch( '/spaces/' + btn.getAttribute( 'data-space-id' ) + '/auto-join/apply', { method: 'POST', nonce: resolveNonce(), toastOnError: false } );
+				if ( res.ok ) {
+					var msg = res.data && res.data.running ? t( 'autoJoinApplyStarted', '' )
+						: ( res.data && res.data.added > 0 ? t( 'autoJoinApplyDone', '' ) : t( 'autoJoinApplyNone', '' ) );
+					bnReloadWithToast( msg, res.data && ( res.data.running || res.data.added > 0 ) ? 'success' : 'info' );
+					return;
+				}
+				btn.disabled = false;
+				if ( window.bnToast ) { window.bnToast( ( res.data && res.data.message ) || t( 'autoJoinApplyFailed', '' ), 'danger' ); }
+			} catch ( _e ) {
+				btn.disabled = false;
+				if ( window.bnToast ) { window.bnToast( t( 'networkError', 'Network error. Try again.' ), 'danger' ); }
+			}
 		},
 
 		/**
@@ -2052,6 +2100,7 @@ var storeInstance = store( 'buddynext/spaces', {
 			if ( src && src.matches && src.matches( 'input:not([name]):not([type="checkbox"]):not([type="radio"])' ) ) { return; }
 			bnSavebarDirtyForm = form;
 			storeInstance.state.savebarPhase = 'dirty';
+			bnSyncFollowers( form );
 		} ),
 
 		/**
@@ -2074,7 +2123,7 @@ var storeInstance = store( 'buddynext/spaces', {
 		 * Roll back unsaved edits and settle the savebar back to idle.
 		 */
 		savebarCancel: function () {
-			if ( bnSavebarDirtyForm ) { bnSavebarRollback( bnSavebarDirtyForm ); }
+			if ( bnSavebarDirtyForm ) { bnSavebarRollback( bnSavebarDirtyForm ); bnSyncFollowers( bnSavebarDirtyForm ); }
 			bnSavebarDirtyForm = null;
 			storeInstance.state.savebarPhase = 'idle';
 		},

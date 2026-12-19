@@ -1462,12 +1462,27 @@ select.bn-text-input {
 .bn-opt {
 	padding: var(--bn-a-s3) 0;
 }
-.bn-opt > .bn-toggle-row {
+.bn-opt > .bn-toggle-row,
+.bn-opt > .bn-opt__deps > .bn-toggle-row {
 	padding-top: 0;
 	padding-bottom: 0;
 }
-.bn-opt > .bn-field {
+.bn-opt > .bn-field,
+.bn-opt > .bn-opt__deps > .bn-field {
 	margin-bottom: 0;
+}
+
+/* A sub-option row's wrapper (show_if): a fieldset only so hiding it disables its
+   inputs; it draws nothing itself. */
+.bn-opt__deps {
+	min-inline-size: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+.bn-opt[hidden],
+.bn-field__limit[hidden] {
+	display: none;
 }
 
 /* A toggle disabled because a required plugin is inactive — reads as unavailable. */
@@ -2509,7 +2524,7 @@ button.bn-btn-danger:hover {
    hover and focus. Standalone and modal danger buttons keep their solid style. */
 td .bn-btn[data-variant="danger"] {
 	background: transparent;
-	color: var(--bn-danger);
+	color: var(--bn-danger-text);
 	border-color: var(--bn-danger);
 }
 td .bn-btn[data-variant="danger"]:hover,
@@ -3436,7 +3451,7 @@ td .bn-btn[data-variant="danger"]:focus-visible {
 .bn-insights-widget { margin: 0 0 8px; }
 .bn-insights-widget li { margin: 0 0 6px; }
 .bn-insights-widget strong { font-size: 16px; }
-.bn-insights-delta { color: var(--bn-success, #16a34a); font-size: 12px; margin-inline-start: 4px; }
+.bn-insights-delta { color: var(--bn-success-text, #16a34a); font-size: 12px; margin-inline-start: 4px; }
 
 /* Container for buddynext_profile_field_type_options hook rows (Pro emits
    <tr><td>). Seamless so it blends into the field panel, not a boxed table. */
@@ -3502,18 +3517,6 @@ td .bn-btn[data-variant="danger"]:focus-visible {
 	height: 20px;
 	display: inline-block;
 	vertical-align: middle;
-}
-/* When the master Reactions feature is off (Settings → Features), the "which
-   emoji" palette has no effect, so it is rendered disabled with an explanatory
-   note. Dim it and block pointer interaction so it reads as inert. */
-.bn-reaction-field.is-disabled .bn-reaction-palette {
-	opacity: 0.55;
-	pointer-events: none;
-}
-.bn-reaction-field__off-note {
-	font-size: var(--bn-a-text-sm);
-	color: var(--bn-a-text-2);
-	margin: 0 0 var(--bn-a-s3);
 }
 
 /* Custom-reaction emoji picker (Pro Reactions tab). A grid of Fluent emoji

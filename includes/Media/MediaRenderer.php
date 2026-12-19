@@ -44,9 +44,34 @@ class MediaRenderer {
 	 *                              Threaded onto each tile as `data-post-id` so
 	 *                              the lightbox Share opens the post's rich Share
 	 *                              modal instead of copying the page URL.
-	 * @return string HTML (empty string if nothing resolvable).
+	 * @return string HTML; one neutral line when the post has media and none of it can be shown.
 	 */
 	public static function grid( array $media_ids, int $source_post_id = 0 ): string {
+		$html = self::grid_markup( $media_ids, $source_post_id );
+		if ( '' === $html && array() !== $media_ids ) {
+			// The media provider is inactive or the files are gone: a media-only post would otherwise be an empty card.
+			$html = self::unavailable();
+		}
+		return $html;
+	}
+
+	/**
+	 * The one line shown where a post's media cannot be shown (feed card, Explore card).
+	 *
+	 * @return string HTML.
+	 */
+	public static function unavailable(): string {
+		return '<p class="bn-post-card__media-unavailable">' . esc_html__( 'This media isn’t available right now.', 'buddynext' ) . '</p>';
+	}
+
+	/**
+	 * The grid itself: video and audio cards, then the photo collage.
+	 *
+	 * @param int[] $media_ids      Ordered media ids.
+	 * @param int   $source_post_id Post the media belongs to (0 when unknown).
+	 * @return string HTML (empty string if nothing resolvable).
+	 */
+	private static function grid_markup( array $media_ids, int $source_post_id ): string {
 		$items = MediaUrlResolver::descriptors( $media_ids );
 		if ( empty( $items ) ) {
 			return '';

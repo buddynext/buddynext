@@ -1679,16 +1679,18 @@ class AdminHub {
 			$bn_linked = in_array( (string) $key, $bn_menu_sections, true );
 
 			$bn_hook = add_submenu_page(
-				// A registered-but-unlinked page uses the null parent. This is the
+				// A registered-but-unlinked page uses the empty parent. This is the
 				// idiom that keeps the screen reachable while taking it out of the
 				// menu: it still populates $_registered_pages, which is what
-				// wp-admin/admin.php checks before serving `?page=`.
+				// wp-admin/admin.php checks before serving `?page=`. Empty string,
+				// not null: core passes the parent to string functions, and null
+				// there is a deprecation on every admin load from PHP 8.1.
 				//
 				// remove_submenu_page() after a normal registration does NOT work here
 				// and was the first thing tried — it 403s the screen. Isolated by
 				// restoring every link through the filter, at which point the same URL
 				// loaded fine.
-				$bn_linked ? self::TOP_SLUG : null,
+				$bn_linked ? self::TOP_SLUG : '',
 				$section['label'],
 				// The landing row reads as its group in the hub's bar ("Home"), so both menus say the same.
 				self::TOP_SLUG === $section['slug'] ? (string) ( self::groups()[ self::section_group( (string) $key ) ] ?? $section['label'] ) : $section['label'],

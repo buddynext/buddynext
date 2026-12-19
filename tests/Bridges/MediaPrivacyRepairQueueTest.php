@@ -20,6 +20,17 @@ class MediaPrivacyRepairQueueTest extends \WP_UnitTestCase {
 
 	private const OPTION = 'buddynext_media_privacy_repair_queued';
 
+	/**
+	 * Start each test from an empty queue.
+	 *
+	 * @return void
+	 */
+	public function set_up(): void {
+		parent::set_up();
+		// With MediaVerse loaded, the boot-time init already queued the repair.
+		wp_clear_scheduled_hook( MediaPrivacyRepairCommand::HOOK );
+	}
+
 	public function tear_down(): void {
 		delete_option( self::OPTION );
 		wp_clear_scheduled_hook( MediaPrivacyRepairCommand::HOOK );

@@ -73,15 +73,6 @@ $signup_url = \BuddyNext\Core\PageRouter::signup_url();
 			$bn_needs_fields[] = $bn_field;
 		}
 	}
-
-	$bn_terms_page = (int) get_option( 'buddynext_terms_page_id', 0 );
-	$bn_terms_url  = $bn_terms_page > 0 ? (string) get_permalink( $bn_terms_page ) : '';
-
-	$bn_privacy_url = (string) get_privacy_policy_url();
-	if ( '' === $bn_privacy_url ) {
-		$bn_privacy_page = (int) get_option( 'wp_page_for_privacy_policy', 0 );
-		$bn_privacy_url  = $bn_privacy_page > 0 ? (string) get_permalink( $bn_privacy_page ) : '';
-	}
 	?>
 
 		<div class="bn-auth-card"
@@ -172,47 +163,7 @@ $signup_url = \BuddyNext\Core\PageRouter::signup_url();
 						<?php endforeach; ?>
 
 						<?php if ( $bn_needs_terms ) : ?>
-							<div class="bn-auth-field bn-auth-field--check">
-								<label class="bn-auth-check">
-									<input type="checkbox"
-										name="terms_agreed"
-										aria-describedby="bn-complete-terms-error"
-										data-wp-bind--aria-invalid="state.termsInvalid"
-										data-wp-bind--checked="context.termsAgreed"
-										data-wp-bind--disabled="state.submitting"
-										data-wp-on--change="actions.toggleTerms" />
-									<span>
-										<?php
-										$bn_terms_label   = esc_html__( 'Terms of Service', 'buddynext' );
-										$bn_privacy_label = esc_html__( 'Privacy Policy', 'buddynext' );
-										$bn_terms_html    = '' !== $bn_terms_url
-											? '<a href="' . esc_url( $bn_terms_url ) . '" target="_blank" rel="noopener">' . $bn_terms_label . '</a>'
-											: $bn_terms_label;
-										$bn_privacy_html  = '' !== $bn_privacy_url
-											? '<a href="' . esc_url( $bn_privacy_url ) . '" target="_blank" rel="noopener">' . $bn_privacy_label . '</a>'
-											: $bn_privacy_label;
-										echo wp_kses(
-											sprintf(
-												/* translators: 1: Terms of Service (link or text), 2: Privacy Policy (link or text) */
-												__( 'I agree to the %1$s and %2$s.', 'buddynext' ),
-												$bn_terms_html,
-												$bn_privacy_html
-											),
-											array(
-												'a' => array(
-													'href' => array(),
-													'target' => array(),
-													'rel'  => array(),
-												),
-											)
-										);
-										?>
-									</span>
-								</label>
-								<span class="bn-auth-field__msg" id="bn-complete-terms-error"
-									data-wp-bind--hidden="!state.termsError"
-									data-wp-text="state.termsError"></span>
-							</div>
+							<?php buddynext_get_template( 'auth/parts/legal-consent.php', array( 'error_id' => 'bn-complete-terms-error' ) ); ?>
 						<?php endif; ?>
 
 						<button class="bn-btn" data-variant="primary" data-size="lg" data-full

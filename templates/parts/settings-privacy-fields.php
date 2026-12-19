@@ -96,7 +96,6 @@ $bn_privacy                 = buddynext_service( 'privacy' )->member_settings( (
 $privacy_mention            = 'members' === (string) $bn_privacy['bn_privacy_mention'] ? 'everyone' : (string) $bn_privacy['bn_privacy_mention'];
 $privacy_show_in_directory  = (bool) $bn_privacy['bn_privacy_show_in_directory'];
 $privacy_search_indexable   = (bool) $bn_privacy['bn_privacy_search_indexable'];
-$privacy_hide_views         = (bool) $bn_privacy['bn_pro_hide_profile_views'];
 $privacy_account_private    = (bool) $bn_privacy['bn_account_private'];
 $privacy_profile_visibility = (string) $bn_privacy['bn_privacy_profile_visibility'];
 $privacy_who_can_follow     = (string) $bn_privacy['bn_privacy_who_can_follow'];
@@ -134,12 +133,21 @@ if ( $bn_dm_options ) {
 	array_splice( $privacy_rows, 3, 0, array( array( 'select', 'dm_access', __( 'Who can message me', 'buddynext' ), $bn_dm_value, 'bn-ep-privacy-dm', (string) ( $bn_dm_hints[ $bn_dm_value ] ?? '' ), $bn_dm_options, false, $bn_dm_hints ) ) );
 }
 
-// "Hide my profile views" only does something when Pro's profile-view tracking
-// is active (Pro P5.3 reads bn_pro_hide_profile_views). Surfacing it in a
-// Free-only install is a dead toggle, so gate it on Pro being present.
-if ( defined( 'BUDDYNEXTPRO_VERSION' ) ) {
-	$privacy_rows[] = array( 'toggle', 'bn_pro_hide_profile_views', __( 'Hide my profile views', 'buddynext' ), $privacy_hide_views, 'bn-ep-privacy-views-lbl', __( 'When on, your visits to other profiles are not recorded.', 'buddynext' ), array() );
-}
+/**
+ * Filters the Privacy rows, so an add-on adds a row only while the thing it
+ * controls is running.
+ *
+ * Each row: array( type 'select'|'toggle', key, label, value, input or label id,
+ * description, options (empty for a toggle), disabled, option hints ). The key
+ * must be one the privacy REST endpoint saves.
+ *
+ * @since 1.3.4
+ *
+ * @param array<int, array<int, mixed>> $privacy_rows Rows in display order.
+ * @param int                           $user_id      Member editing their settings.
+ * @param array<string, mixed>          $bn_privacy   The member's current privacy values.
+ */
+$privacy_rows = (array) apply_filters( 'buddynext_privacy_rows', $privacy_rows, $user_id, $bn_privacy );
 $privacy_html = '';
 foreach ( $privacy_rows as $r ) {
 	$is_select     = 'select' === $r[0];

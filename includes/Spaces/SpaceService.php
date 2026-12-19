@@ -263,13 +263,24 @@ class SpaceService {
 	 * Each choice carries its `level` so a form whose parent can change filters in
 	 * the browser; pass $is_sub when the form's level is fixed.
 	 *
-	 * @param bool|null $is_sub True: subspace choices only; false: main space; null: all.
+	 * A plugin can reserve categories through `buddynext_space_category_choices`; a
+	 * reserved category the space already has ($keep_id) stays offered so saving
+	 * settings keeps it.
+	 *
+	 * @param bool|null $is_sub  True: subspace choices only; false: main space; null: all.
+	 * @param int       $user_id Member the list is for; 0 means the current user.
+	 * @param int       $keep_id The space's current category, offered even when reserved.
 	 * @return array<int, object{id:int, name:string, slug:string, level:string}>
 	 */
-	public function category_choices( ?bool $is_sub = null ): array {
-		$rows = ( new SpaceCategoryService() )->get_all();
+	public function category_choices( ?bool $is_sub = null, int $user_id = 0, int $keep_id = 0 ): array {
+		$all  = ( new SpaceCategoryService() )->get_all();
+		$rows = $all;
 		if ( null !== $is_sub ) {
 			$rows = array_filter( $rows, static fn( array $c ): bool => SpaceCategoryService::allows( $c, $is_sub ) );
+		}
+		$rows = $this->allowed_categories( array_values( $rows ), $is_sub, $user_id ?: get_current_user_id(), 'picker' );
+		if ( $keep_id > 0 && ! in_array( $keep_id, array_map( 'intval', array_column( $rows, 'id' ) ), true ) ) {
+			$rows = array_merge( $rows, array_values( array_filter( $all, static fn( array $c ): bool => (int) $c['id'] === $keep_id ) ) );
 		}
 		return array_values(
 			array_map(
@@ -294,11 +305,13 @@ class SpaceService {
 	 * @param bool $is_sub      True when the space is (or is becoming) a subspace.
 	 * @param bool $check_level False when nothing about the pairing changes (same
 	 *                          category, same level): a space keeps a category the
-	 *                          owner later limited to the other level.
-	 * @return int|null|WP_Error The id, null for none, or 400 for a missing category
-	 *                           or one the owner limited to the other level.
+	 *                          owner later limited to the other level, or a plugin
+	 *                          later reserved.
+	 * @param int  $user_id     Member creating or saving the space.
+	 * @return int|null|WP_Error The id, null for none, or 400 for a missing category,
+	 *                           one limited to the other level, or one reserved.
 	 */
-	private function resolve_category( int $category_id, bool $is_sub, bool $check_level = true ): int|null|WP_Error {
+	private function resolve_category( int $category_id, bool $is_sub, bool $check_level = true, int $user_id = 0 ): int|null|WP_Error {
 		if ( $category_id <= 0 ) {
 			return null;
 		}
@@ -319,7 +332,64 @@ class SpaceService {
 				array( 'status' => 400 )
 			);
 		}
+		if ( $check_level && array() === $this->allowed_categories( array( $category ), $is_sub, $user_id, 'save' ) ) {
+			return new WP_Error(
+				'buddynext_category_reserved',
+				__( 'That category is not available for your spaces. Pick another one.', 'buddynext' ),
+				array( 'status' => 400 )
+			);
+		}
 		return $category_id;
+	}
+
+	/**
+	 * The category rows a member may file a space under: what a plugin's filter leaves.
+	 *
+	 * Community admins are not filtered. Directory filter chips are not affected: a reserved
+	 * category's spaces stay browsable.
+	 *
+	 * @param array<int, array<string, mixed>> $rows    Category rows.
+	 * @param bool|null                        $is_sub  Level the space has; null when the form can change it.
+	 * @param int                              $user_id Member picking or saving.
+	 * @param string                           $context 'picker' or 'save'.
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function allowed_categories( array $rows, ?bool $is_sub, int $user_id, string $context ): array {
+		if ( $user_id > 0 && buddynext_can( $user_id, 'buddynext-spaces/use-any-category' ) ) {
+			return $rows;
+		}
+		/**
+		 * Filters the space categories a member may pick or save, so a plugin can reserve
+		 * a category for spaces it creates itself. Remove a row to reserve it. With no
+		 * callback every category stays pickable. Site admins are not filtered; a space
+		 * that already has a reserved category keeps it.
+		 *
+		 * A plugin creating spaces in its reserved category through SpaceService::create()
+		 * can let its own call through on 'save' (for example with a flag it sets around
+		 * the call).
+		 *
+		 * @since 1.3.4
+		 *
+		 * @param array<int, array<string, mixed>> $rows    Category rows (id, name, slug, level, ...).
+		 * @param bool|null                        $is_sub  True subspace, false main space, null either.
+		 * @param int                              $user_id Member picking or saving.
+		 * @param string                           $context 'picker' (a create/edit form or the REST
+		 *                                                  picker list) or 'save' (a create or update).
+		 */
+		return array_values( (array) apply_filters( 'buddynext_space_category_choices', $rows, $is_sub, $user_id, $context ) );
+	}
+
+	/**
+	 * The default category a new space gets for this member: the owner's setting,
+	 * or 0 when it is missing, limited to the other level, or reserved for them.
+	 *
+	 * @param int  $user_id Member creating the space.
+	 * @param bool $is_sub  True for a subspace.
+	 * @return int
+	 */
+	public function default_category_for( int $user_id, bool $is_sub = false ): int {
+		$id = $this->resolve_category( (int) get_option( 'buddynext_space_default_category', 0 ), $is_sub, true, $user_id );
+		return is_int( $id ) ? $id : 0;
 	}
 
 	/**
@@ -407,7 +477,7 @@ class SpaceService {
 		if ( null !== $parent_id && $parent_id > 0 ) {
 			// Sub-spaces can be switched off entirely (Settings → Spaces). Stored
 			// as the string flag '1'/'0' so the off-state persists reliably.
-			if ( '0' === (string) get_option( 'buddynext_space_allow_sub', '1' ) ) {
+			if ( ! self::sub_spaces_enabled() ) {
 				return new WP_Error(
 					'sub_spaces_disabled',
 					__( 'Sub-spaces are disabled on this community.', 'buddynext' ),
@@ -486,13 +556,12 @@ class SpaceService {
 		// A chosen category must exist; with none chosen, the configured default
 		// applies when it still exists (a deleted default just means no category).
 		if ( isset( $data['category_id'] ) && (int) $data['category_id'] > 0 ) {
-			$category_id = $this->resolve_category( (int) $data['category_id'], null !== $parent_id && $parent_id > 0 );
+			$category_id = $this->resolve_category( (int) $data['category_id'], null !== $parent_id && $parent_id > 0, true, $owner_id );
 			if ( is_wp_error( $category_id ) ) {
 				return $category_id;
 			}
 		} else {
-			$category_id = $this->resolve_category( (int) get_option( 'buddynext_space_default_category', 0 ), null !== $parent_id && $parent_id > 0 );
-			$category_id = is_wp_error( $category_id ) ? null : $category_id;
+			$category_id = $this->default_category_for( $owner_id, null !== $parent_id && $parent_id > 0 ) ?: null;
 		}
 
 		// Banned-words / blocklist scan on the space's public text, so a rule
@@ -755,7 +824,7 @@ class SpaceService {
 			$is_sub      = (int) ( $space['parent_id'] ?? 0 ) > 0;
 			$will_be_sub = array_key_exists( 'parent_id', $data ) ? (int) $data['parent_id'] > 0 : $is_sub;
 			$unchanged   = (int) ( $space['category_id'] ?? 0 ) === (int) $data['category_id'] && $is_sub === $will_be_sub;
-			$category_id = $this->resolve_category( (int) $data['category_id'], $will_be_sub, ! $unchanged );
+			$category_id = $this->resolve_category( (int) $data['category_id'], $will_be_sub, ! $unchanged, $user_id );
 			if ( is_wp_error( $category_id ) ) {
 				return $category_id;
 			}
@@ -2041,7 +2110,8 @@ class SpaceService {
 
 		// The public grid lists top-level spaces unless sub-spaces were asked for;
 		// My spaces lists every membership, sub-spaces included.
-		if ( ! isset( $args['member'] ) && ! $subspaces ) {
+		// With sub-spaces off there is no parent page to reach a child from, so the list is flat.
+		if ( ! isset( $args['member'] ) && ! $subspaces && self::sub_spaces_enabled() ) {
 			$args['roots_only']        = true;
 			$args['search_roots_only'] = true;
 		}
@@ -3329,6 +3399,76 @@ class SpaceService {
 	}
 
 	/**
+	 * Whether sub-spaces are on (Settings > Spaces). The one reader of the switch.
+	 *
+	 * @since 1.3.4
+	 *
+	 * @return bool
+	 */
+	public static function sub_spaces_enabled(): bool {
+		/**
+		 * Filters whether sub-spaces are on.
+		 *
+		 * @since 1.3.4
+		 *
+		 * @param bool $enabled The owner's Allow sub-spaces setting.
+		 */
+		return (bool) apply_filters( 'buddynext_sub_spaces_enabled', '0' !== (string) get_option( 'buddynext_space_allow_sub', '1' ) );
+	}
+
+	/**
+	 * Whether a row of the space Integrations settings is live: its partner plugin
+	 * is there, the site admin has it on, and (Articles) the space can have it.
+	 *
+	 * The panel renders a row only when it is live and the save writes a row only
+	 * when it is live, so a row that is off never shows and never zeroes the
+	 * space's stored choice.
+	 *
+	 * @since 1.3.4
+	 *
+	 * @param string $row      discussion, media, documents, leaderboard, articles, events, listora or meetings.
+	 * @param int    $space_id Space ID.
+	 * @return bool
+	 */
+	public static function integration_row_live( string $row, int $space_id ): bool {
+		$fields = SpaceFieldRegistry::instance();
+		switch ( $row ) {
+			case 'discussion':
+				return \BuddyNext\Bridges\JetonomyBridge::usable() && buddynext_integration_enabled( 'jetonomy', 'nav' );
+			case 'media':
+				return \BuddyNext\Media\MediaClient::available() && buddynext_integration_enabled( 'media', 'nav' );
+			case 'documents':
+				return \BuddyNext\Bridges\WPMediaVerseBridge::documents_available() && buddynext_integration_enabled( 'media', 'nav' );
+			case 'leaderboard':
+				return \BuddyNext\Bridges\GamificationBridge::space_leaderboards_available();
+			case 'articles':
+				return null !== $fields->get_field( \BuddyNext\Bridges\MemberBlogBridge::SPACE_FIELD )
+					&& buddynext_integration_enabled( \BuddyNext\Bridges\MemberBlogBridge::INTEGRATION, 'nav', 'spaces' )
+					&& \BuddyNext\Bridges\MemberBlogBridge::space_is_open( $space_id );
+			case 'events':
+				return null !== $fields->get_field( 'events_tab' ) && buddynext_integration_enabled( 'eventonomy', 'nav' );
+			case 'listora':
+				return null !== $fields->get_field( 'listora_listings_tab' ) && buddynext_integration_enabled( 'listora', 'nav' );
+			case 'meetings':
+				return null !== $fields->get_field( 'meetings_tab' ) && buddynext_integration_enabled( 'wpconnectpress', 'nav' );
+		}
+		return false;
+	}
+
+	/**
+	 * Whether any active space has a parent. One indexed lookup (KEY parent).
+	 *
+	 * @since 1.3.4
+	 *
+	 * @return bool
+	 */
+	public function has_subspaces(): bool {
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		return null !== $wpdb->get_var( "SELECT 1 FROM {$wpdb->prefix}bn_spaces WHERE parent_id > 0 AND is_archived = 0 LIMIT 1" );
+	}
+
+	/**
 	 * Count a parent's active (non-archived) sub-spaces. Index-backed by parent.
 	 *
 	 * @param int $parent_id Parent space ID.
@@ -3460,7 +3600,7 @@ class SpaceService {
 			return array();
 		}
 
-		if ( '0' === (string) get_option( 'buddynext_space_allow_sub', '1' ) ) {
+		if ( ! self::sub_spaces_enabled() ) {
 			return array();
 		}
 
@@ -3659,7 +3799,7 @@ class SpaceService {
 		}
 		unset( $space );
 
-		if ( '0' === (string) get_option( 'buddynext_space_allow_sub', '1' ) ) {
+		if ( ! self::sub_spaces_enabled() ) {
 			return new WP_Error( 'sub_spaces_disabled', __( 'Sub-spaces are disabled on this community.', 'buddynext' ), array( 'status' => 403 ) );
 		}
 

@@ -3,7 +3,7 @@
  * Hub-registry convergence gate.
  *
  * The hub list used to live in seven parallel places that drifted out of sync
- * (see free-internal/docs/plans/hub-routing-consolidation.md). Phases 1-3
+ * and Phases 1-3
  * collapsed routing onto HubRegistry: CoreHubs.php is the ONLY hub list, and
  * every hub — core or addon — registers its rewrite rules and resolves its
  * template through its descriptor's register_rules / resolve_template callback.
@@ -87,7 +87,7 @@ foreach ( $bn_includes as $bn_file ) {
 	$distinct = array_unique( $m[1] );
 	if ( count( $distinct ) >= 3 && false === strpos( $bn_src, 'bn-hub-registry-ok:' ) ) {
 		$bn_violations[] = sprintf(
-			"A. Parallel hub list re-forming in %s — maps %d hub options (%s). The hub list lives ONLY in CoreHubs.php; derive from HubRegistry instead.",
+			'A. Parallel hub list re-forming in %s — maps %d hub options (%s). The hub list lives ONLY in CoreHubs.php; derive from HubRegistry instead.',
 			str_replace( $bn_dir . '/', '', $bn_file ),
 			count( $distinct ),
 			implode( ', ', array_slice( $distinct, 0, 4 ) )
@@ -108,9 +108,9 @@ foreach ( $bn_includes as $bn_file ) {
 		if ( in_array( $val, $bn_allowed_hub_values, true ) ) {
 			continue;
 		}
-		$line = 1 + substr_count( substr( $bn_src, 0, (int) $hit[1] ), "\n" );
+		$line            = 1 + substr_count( substr( $bn_src, 0, (int) $hit[1] ), "\n" );
 		$bn_violations[] = sprintf(
-			"B. %s:%d routes bn_hub=%s, which is neither a registered hub descriptor nor a known non-hub route. Register it in CoreHubs.php (or via buddynext_register_hubs).",
+			'B. %s:%d routes bn_hub=%s, which is neither a registered hub descriptor nor a known non-hub route. Register it in CoreHubs.php (or via buddynext_register_hubs).',
 			str_replace( $bn_dir . '/', '', $bn_file ),
 			$line,
 			$val
@@ -145,7 +145,7 @@ if ( empty( $bn_violations ) ) {
 	exit( 0 );
 }
 
-echo "hub-registry gate: " . count( $bn_violations ) . " issue(s):\n";
+echo 'hub-registry gate: ' . count( $bn_violations ) . " issue(s):\n";
 foreach ( $bn_violations as $v ) {
 	echo "  - {$v}\n";
 }

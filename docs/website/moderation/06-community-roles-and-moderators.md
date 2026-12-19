@@ -53,7 +53,7 @@ A few rules keep this safe:
 
 ## Tune what each role can do
 
-The table above is the starting point, not a fixed rule. Open **People > Roles & Capabilities** to change the minimum role each ability needs - for example, letting members create spaces, or requiring admin to pin a post. Every ability in the community reads from this one place, so a change here applies everywhere at once.
+The table above is the starting point, not a fixed rule. Open **People > Roles & Capabilities** to change the minimum role each ability needs - for example, letting members create spaces, or requiring admin to pin a post. Every ability in the community reads from this one place, so a change here applies everywhere at once. Each ability controls only its own button: turning off **Send connection requests** for a role hides Connect on member cards and profiles but leaves Follow; turning off **Follow members** hides Follow (and Unfollow, which needs the same permission) but leaves Connect; turning off **Report content** removes Report from member cards, profiles, messages and the media lightbox.
 
 For the full list of abilities and how to override them in code, see [Roles and Capabilities](../developer-guide/39-roles-and-capabilities.md) in the developer guide.
 

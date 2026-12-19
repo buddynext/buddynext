@@ -76,11 +76,14 @@ test.describe('feed / report post', () => {
             await modal.getByRole('button', { name: /submit report|report/i }).first().click();
             await expect(modal).toBeHidden({ timeout: 5_000 });
 
-            // Success state: the menu now offers "Reported" instead of "Report".
-            await expect(card.locator('.bn-post-card__menu-item--reported')).toBeVisible({ timeout: 5_000 }).catch(() => {
-                // The post may drop from the reporter's feed on report — that's also
-                // a valid success signal; the REST assertion below is the hard proof.
-            });
+            // On the post's own page the post gives way to a short reported state, with the way back:
+            // without the link the member is left on a page with nothing on it.
+            const state = page.locator('.bn-single-post [data-state="reported"]');
+            await expect(state).toBeVisible({ timeout: 5_000 });
+            await expect(card, 'the reported post itself is gone from the page').toHaveCount(0);
+            const back = state.getByRole('link', { name: 'Back to feed' });
+            await expect(back).toBeVisible();
+            expect(new URL((await back.getAttribute('href')) ?? '', page.url()).pathname).toBe(new URL(urls.feed, page.url()).pathname);
 
             // EFFECT: the moderation route holds one pending report on this post, filed by me
             // with the reason I picked, and the post route tells me I have reported it. (The

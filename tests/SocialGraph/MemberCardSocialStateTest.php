@@ -149,6 +149,35 @@ class MemberCardSocialStateTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Each Roles-screen permission governs its own action on the card, in REST,
+	 * on the profile and in MediaVerse; denying one never takes another with it.
+	 *
+	 * @return void
+	 */
+	public function test_each_role_permission_governs_only_its_own_action(): void {
+		$viewer = $this->member();
+		$target = $this->member();
+		foreach ( array( 'connect', 'follow', 'report' ) as $denied ) {
+			$cap  = 'report' === $denied ? 'buddynext-moderation/report' : 'buddynext-connections/' . $denied;
+			$deny = static fn( $can, $user, $capability ) => $capability === $cap ? false : $can;
+			add_filter( 'buddynext_user_can', $deny, 10, 3 );
+			$item    = $this->rest_items( array( $target ), $viewer )[ $target ];
+			$card    = $this->card( $target, $viewer );
+			$reports = ( new \BuddyNext\Bridges\WPMediaVerseBridge() )->reports_enabled_for_member( true );
+			remove_filter( 'buddynext_user_can', $deny, 10 );
+
+			$this->assertSame( 'follow' !== $denied, $item['can_follow'], "$denied denied: can_follow." );
+			$this->assertSame( 'connect' !== $denied, $item['can_connect'], "$denied denied: can_connect." );
+			$this->assertSame( 'report' !== $denied, $item['can_report'], "$denied denied: can_report." );
+			$this->assertSame( 'follow' !== $denied, $item['can_unfollow'], "$denied denied: can_unfollow (unfollow needs the follow permission)." );
+			$this->assertSame( 'follow' !== $denied, str_contains( $card, 'bn-md-card__follow' ), "$denied denied: card Follow." );
+			$this->assertSame( 'connect' !== $denied, str_contains( $card, 'bn-md-card__connect-primary' ), "$denied denied: card Connect." );
+			$this->assertSame( 'report' !== $denied, str_contains( $card, 'data-bn-report' ), "$denied denied: card Report." );
+			$this->assertSame( 'report' !== $denied, $reports, "$denied denied: MediaVerse Report (lightbox, media page, write path)." );
+		}
+	}
+
+	/**
 	 * A plan refusal offers the upgrade only where paying would help.
 	 *
 	 * @return void

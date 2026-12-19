@@ -54,6 +54,34 @@ class EventonomySpaceLifecycle {
 		add_action( 'buddynext_space_member_left', array( $this, 'member_gone' ), 10, 2 );
 		add_action( 'buddynext_space_member_removed', array( $this, 'member_gone' ), 10, 2 );
 		add_filter( 'evnm_new_event_default_visibility', array( $this, 'default_visibility' ), 10, 2 );
+		// After the Space is pre-picked (Eventonomy's ?space_id, Pro's ?bn_space at 10).
+		add_filter( 'evnm_event_editor_fields', array( $this, 'seed_editor_visibility' ), 20, 2 );
+	}
+
+	/**
+	 * Start the create form at the level a new event in its pre-picked Space gets.
+	 *
+	 * The editor seeds "public" and always sends a level, so evnm_new_event_default_visibility never
+	 * ran for the form and an event started from a private Space opened at Public. This asks the
+	 * same filter for the form, so the form and a REST create agree, and the member can still pick
+	 * another level. Only a new event whose level is still the editor's own default is touched.
+	 *
+	 * @param mixed $fields   The editor's initial fields.
+	 * @param mixed $event_id Event being edited (0 when creating).
+	 * @return mixed
+	 */
+	public function seed_editor_visibility( $fields, $event_id ) {
+		if ( ! is_array( $fields ) || (int) $event_id > 0 || (int) ( $fields['space_id'] ?? 0 ) <= 0 || 'public' !== ( $fields['visibility'] ?? 'public' ) ) {
+			return $fields;
+		}
+		/** This filter is documented in Eventonomy, where a create without a level asks it. */
+		$level = apply_filters( 'evnm_new_event_default_visibility', 'public', array( 'space_id' => (int) $fields['space_id'] ), array() );
+		// A WP_Error is a host refusing the create; that is said when the form is sent, not here.
+		if ( is_string( $level ) && '' !== $level ) {
+			$fields['visibility'] = $level;
+		}
+
+		return $fields;
 	}
 
 	/**

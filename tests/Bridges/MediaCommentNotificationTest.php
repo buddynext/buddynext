@@ -59,6 +59,9 @@ class MediaCommentNotificationTest extends \WP_UnitTestCase {
 						}
 					};
 				}
+				if ( 'privacy' === $key ) {
+					return null; // The fake media is no real MediaVerse item, so a loaded MediaVerse would hide it from its owner.
+				}
 				if ( 'comments' === $key ) {
 					return new class() {
 						public function get_for_media( int $media_id, int $per_page = 20, int $page = 1 ): array {
@@ -90,6 +93,7 @@ class MediaCommentNotificationTest extends \WP_UnitTestCase {
 				'comment_post_ID'  => 0,
 				'user_id'          => $this->commenter,
 				'comment_content'  => $text,
+				'comment_type'     => 'mvs_comment',
 				'comment_date_gmt' => gmdate( 'Y-m-d H:i:s', time() - 60 ),
 				'comment_approved' => 1,
 			)
@@ -165,6 +169,63 @@ class MediaCommentNotificationTest extends \WP_UnitTestCase {
 		$this->assertSame( 1, $live( 'Not from MediaVerse' ) );
 	}
 
+	/**
+	 * The owner's bell rows for media comments, as the bell lists them.
+	 *
+	 * @return array<int,array<string,mixed>>
+	 */
+	private function media_bell(): array {
+		$items = ( new \BuddyNext\Notifications\NotificationService() )->list_for_user( $this->owner, null, 50 )['items'];
+		return array_values( array_filter( $items, static fn( $i ) => 'bn.media_commented' === $i['type'] ) );
+	}
+
+	/**
+	 * A removed media comment leaves the owner's bell, and a restored one comes back
+	 * (card 10613170098). Two people: removing one keeps the row for the other.
+	 *
+	 * @return void
+	 */
+	public function test_removed_comment_leaves_the_bell_and_a_restored_one_returns(): void {
+		// MediaVerse's rule, as WPMediaVerse\Social\CommentService applies it: a comment
+		// query that does not name mvs_comment never returns one.
+		add_action(
+			'pre_get_comments',
+			static function ( \WP_Comment_Query $query ): void {
+				if ( 'mvs_comment' !== ( $query->query_vars['type'] ?? '' ) ) {
+					$query->query_vars['type__not_in'] = array_merge( (array) ( $query->query_vars['type__not_in'] ?? array() ), array( 'mvs_comment' ) );
+				}
+			}
+		);
+		$first  = $this->comment( 'First word' );
+		$second = self::factory()->user->create();
+		$this->commenter = $second;
+		$other  = $this->comment( 'Second word' );
+		$service = new \BuddyNext\Notifications\NotificationService();
+
+		$bell = $this->media_bell();
+		$this->assertCount( 1, $bell, 'one merged row' );
+		$this->assertSame( 2, (int) $bell[0]['group_count'] );
+
+		add_comment_meta( $first, 'mvs_media_id', self::MEDIA );
+		add_comment_meta( $other, 'mvs_media_id', self::MEDIA );
+		$this->assertSame( 1, $service->unread_count( $this->owner ), 'one unread row, counted (and cached)' );
+
+		wp_trash_comment( $other );
+		$bell = $this->media_bell();
+		$this->assertCount( 1, $bell, 'the row stays for the comment still there' );
+		$this->assertSame( 1, (int) $bell[0]['group_count'], 'it counts only the live comment' );
+
+		wp_delete_comment( $first, true );
+		$this->assertSame( array(), $this->media_bell(), 'no live comment: no row' );
+		$this->assertSame( 0, $service->unread_count( $this->owner ), 'the badge agrees with the list' );
+
+		wp_untrash_comment( $other );
+		$this->assertSame( 1, $service->unread_count( $this->owner ), 'the badge counts the restored row at once' );
+		$bell = $this->media_bell();
+		$this->assertCount( 1, $bell, 'a restored comment brings the row back' );
+		$this->assertSame( $second, (int) $bell[0]['sender_id'] );
+	}
+
 	public function test_own_comment_and_blocked_commenter_notify_nobody(): void {
 		buddynext_service( 'blocks' )->block( $this->owner, $this->commenter );
 		$this->comment( 'Blocked' );
@@ -172,9 +233,28 @@ class MediaCommentNotificationTest extends \WP_UnitTestCase {
 	}
 
 	public function test_media_notification_opens_the_post_or_the_media_page(): void {
-		$this->assertSame( home_url( '/media/' . self::MEDIA . '/' ), apply_filters( 'buddynext_media_notification_url', '', self::MEDIA ), 'no card yet: the media page' );
+		$this->assertStringContainsString( 'bn_media=' . self::MEDIA, (string) apply_filters( 'buddynext_media_notification_url', '', self::MEDIA ), 'no card yet: the item on the Media tab' );
 		$this->bridge->publish_media_activity( self::MEDIA, $this->owner, 'photo' );
 		$this->assertStringContainsString( '/p/', (string) apply_filters( 'buddynext_media_notification_url', '', self::MEDIA ), 'with a card: the post' );
+	}
+
+	/**
+	 * A media item with no post opens on its owner's Media tab with the item open,
+	 * from the notification and from its /media/ link alike. With the Media tab
+	 * switched off (a 404) both go to the Explore feed instead.
+	 *
+	 * @return void
+	 */
+	public function test_media_without_a_post_opens_on_the_media_tab_and_never_a_switched_off_one(): void {
+		$item = add_query_arg( 'bn_media', self::MEDIA, trailingslashit( \BuddyNext\Core\PageRouter::profile_url( $this->owner ) ) . 'media/' );
+		$this->assertSame( $item, apply_filters( 'buddynext_media_notification_url', '', self::MEDIA ), 'notification: the item on the tab' );
+		$this->assertSame( $item, $this->bridge->redirect_single_media( '', self::MEDIA, 'slug' ), '/media/ link: the item on the tab' );
+
+		$explore = self::factory()->post->create( array( 'post_type' => 'page' ) );
+		update_option( 'mvs_page_explore', $explore );
+		update_option( 'buddynext_integration_media_nav', '0' );
+		$this->assertSame( get_permalink( $explore ), apply_filters( 'buddynext_media_notification_url', '', self::MEDIA ), 'tab off: notification goes to Explore' );
+		$this->assertSame( get_permalink( $explore ), $this->bridge->redirect_single_media( '', self::MEDIA, 'slug' ), 'tab off: /media/ link goes to Explore' );
 	}
 
 	/**

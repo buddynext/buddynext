@@ -29,7 +29,7 @@ class AuthController {
 	/**
 	 * Shortest password BuddyNext accepts: sign-up, reset, change and the People screen.
 	 */
-	public const MIN_PASSWORD_LENGTH = 8;
+	public const MIN_PASSWORD_LENGTH = PasswordPolicy::MIN_LENGTH;
 
 	/**
 	 * What core's sign-in chain says about credentials: never a gate.
@@ -592,10 +592,11 @@ class AuthController {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public function change_password( WP_REST_Request $request ): WP_REST_Response|WP_Error {
-		$user_id   = get_current_user_id();
-		$user      = get_userdata( $user_id );
-		$current   = (string) $request->get_param( 'current_password' );
-		$candidate = (string) $request->get_param( 'new_password' );
+		$user_id = get_current_user_id();
+		$user    = get_userdata( $user_id );
+		$current = (string) $request->get_param( 'current_password' );
+		// Trimmed like core's own profile screen: wp_authenticate() trims at sign-in, so a stored edge space could never be typed back.
+		$candidate = trim( (string) $request->get_param( 'new_password' ) );
 
 		$errors = array();
 
@@ -624,10 +625,11 @@ class AuthController {
 			}
 		}
 
+		$password_error = PasswordPolicy::error( $candidate, array( $user->user_login, $user->user_email, $user->display_name ) );
 		if ( '' === trim( $candidate ) ) {
 			$errors['new_password'] = __( 'Enter a new password.', 'buddynext' );
-		} elseif ( strlen( $candidate ) < self::MIN_PASSWORD_LENGTH ) {
-			$errors['new_password'] = __( 'Use at least 8 characters.', 'buddynext' );
+		} elseif ( '' !== $password_error ) {
+			$errors['new_password'] = $password_error;
 		} elseif ( $current === $candidate ) {
 			$errors['new_password'] = __( 'New password must be different from current password.', 'buddynext' );
 		}
@@ -1431,7 +1433,7 @@ class AuthController {
 		$token      = sanitize_text_field( (string) $request->get_param( 'invite' ) );
 		$email      = sanitize_email( (string) $request->get_param( 'email' ) );
 		$user_login = sanitize_user( (string) $request->get_param( 'user_login' ), true );
-		$password   = (string) $request->get_param( 'password' );
+		$password   = trim( (string) $request->get_param( 'password' ) ); // Sign-in trims; store what can be typed back.
 
 		// 1) Access policy — registration mode (incl. closed), the invite
 		// requirement, and the allowed-domain allowlist. Shared with every other
@@ -1488,8 +1490,9 @@ class AuthController {
 			}
 		}
 
-		if ( strlen( $password ) < self::MIN_PASSWORD_LENGTH ) {
-			$errors['password'] = __( 'Password must be at least 8 characters.', 'buddynext' );
+		$password_error = PasswordPolicy::error( $password, array( $email, $user_login, (string) $request->get_param( 'name' ) ) );
+		if ( '' !== $password_error ) {
+			$errors['password'] = $password_error;
 		}
 
 		// 3) Everything the owner requires — terms consent and any profile field
@@ -1662,7 +1665,7 @@ class AuthController {
 
 		return new WP_REST_Response(
 			array(
-				'mode'           => $requirements['mode'],
+				'mode'           => RegistrationPolicy::signup_mode(),
 				'terms'          => $requirements['terms'],
 				'terms_url'      => $requirements['terms_url'],
 				// The same two owner levers the web signup form follows.
@@ -2098,24 +2101,14 @@ class AuthController {
 	public function reset_password( WP_REST_Request $request ): WP_REST_Response|WP_Error {
 		$key      = sanitize_text_field( (string) $request->get_param( 'key' ) );
 		$login    = sanitize_text_field( (string) $request->get_param( 'login' ) );
-		$password = (string) $request->get_param( 'password' );
+		$password = trim( (string) $request->get_param( 'password' ) );
 
 		$limited = $this->rate_limit_guard( 'reset', $login, true );
 		if ( $limited instanceof WP_Error ) {
 			return $limited;
 		}
 
-		if ( strlen( $password ) < self::MIN_PASSWORD_LENGTH ) {
-			return new WP_Error(
-				'rest_reset_failed',
-				__( 'Please correct the errors below.', 'buddynext' ),
-				array(
-					'status' => 422,
-					'fields' => array( 'password' => __( 'Password must be at least 8 characters.', 'buddynext' ) ),
-				)
-			);
-		}
-
+		// The key first: only the holder of a valid link learns anything about the password rule for that account.
 		$user = check_password_reset_key( $key, $login );
 
 		if ( is_wp_error( $user ) ) {
@@ -2123,6 +2116,18 @@ class AuthController {
 				'rest_reset_invalid',
 				__( 'This password-reset link has expired or is invalid. Please request a new one.', 'buddynext' ),
 				array( 'status' => 400 )
+			);
+		}
+
+		$password_error = PasswordPolicy::error( $password, array( $user->user_login, $user->user_email, $user->display_name ) );
+		if ( '' !== $password_error ) {
+			return new WP_Error(
+				'rest_reset_failed',
+				__( 'Please correct the errors below.', 'buddynext' ),
+				array(
+					'status' => 422,
+					'fields' => array( 'password' => $password_error ),
+				)
 			);
 		}
 

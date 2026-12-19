@@ -33,9 +33,36 @@ class MediaVerseCommentsOffTest extends \WP_UnitTestCase {
 		}
 	}
 
+	/**
+	 * An item that takes comments.
+	 *
+	 * @var int
+	 */
+	private int $open_item = 5;
+
+	/**
+	 * An item whose owner turned comments off.
+	 *
+	 * @var int
+	 */
+	private int $closed_item = self::CLOSED;
+
 	public function set_up(): void {
 		parent::set_up();
 		Installer::run();
+		$repo = \BuddyNext\Media\MediaClient::repo();
+		if ( is_object( $repo ) && method_exists( $repo, 'comments_allowed' ) ) {
+			// The real MediaVerse is loaded: ask it about real items, one with comments switched off.
+			$owner             = (int) self::factory()->user->create();
+			$item              = array(
+				'post_author' => $owner,
+				'media_type'  => 'image',
+			);
+			$this->open_item   = (int) $repo->insert( $item + array( 'title' => 'Open photo' ) );
+			$this->closed_item = (int) $repo->insert( $item + array( 'title' => 'Closed photo' ) );
+			$repo->set( $this->closed_item, 'allow_comments', '0' );
+			$this->assertFalse( $repo->comments_allowed( $this->closed_item ) );
+		}
 	}
 
 	/**
@@ -62,8 +89,8 @@ class MediaVerseCommentsOffTest extends \WP_UnitTestCase {
 
 	public function test_a_closed_item_takes_no_comment_offer_or_write(): void {
 		$member = (int) self::factory()->user->create();
-		$closed = $this->post_with_media( array( 5, self::CLOSED ) );
-		$open   = $this->post_with_media( array( 5 ) );
+		$closed = $this->post_with_media( array( $this->open_item, $this->closed_item ) );
+		$open   = $this->post_with_media( array( $this->open_item ) );
 		$posts  = new PostService();
 
 		$this->assertFalse( CommentService::viewer_can_comment( (array) $posts->get( $closed ), $member ), 'No Comment control on the closed item.' );

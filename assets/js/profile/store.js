@@ -5,6 +5,7 @@ import { restFetch, toastRestError } from '@buddynext/rest-client';
 import { openCoverReposModal } from '@buddynext/cover-reposition';
 import { openAvatarCropModal } from '@buddynext/avatar-crop';
 import { foldAccents } from '@buddynext/slug';
+import { passwordScore, passwordProblem } from '@buddynext/password-strength';
 
 /* -- i18n -------------------------------------------------------------- */
 /* Translated strings are injected server-side into the Interactivity state
@@ -2372,21 +2373,15 @@ const profileStore = store( 'buddynext/profile', {
 		measurePasswordStrength( event ) {
 			var ctx = getContext();
 			var val = event && event.target ? ( event.target.value || '' ) : '';
-			var score = 0;
-			if ( val.length >= 8 )  { score += 1; }
-			if ( val.length >= 12 ) { score += 1; }
-			if ( /[A-Z]/.test( val ) && /[a-z]/.test( val ) ) { score += 1; }
-			if ( /\d/.test( val ) )            { score += 1; }
-			if ( /[^A-Za-z0-9]/.test( val ) )  { score += 1; }
+			var score = passwordScore( val );
 			ctx.passwordStrength = score;
-			ctx.passwordStrengthLabel = [
-				t( 'pwTooShort', 'Too short' ),
+			ctx.passwordStrengthLabel = '' === val ? '' : [
+				t( 'pwVeryWeak', 'Very weak' ),
 				t( 'pwWeak', 'Weak' ),
 				t( 'pwFair', 'Fair' ),
 				t( 'pwGood', 'Good' ),
 				t( 'pwStrong', 'Strong' ),
-				t( 'pwExcellent', 'Excellent' ),
-			][ Math.min( score, 5 ) ] || '';
+			][ score ];
 		},
 		async changePassword() {
 			var ctx = getContext();
@@ -2402,8 +2397,8 @@ const profileStore = store( 'buddynext/profile', {
 			if ( ! curr ) { localErrors.current_password = t( 'enterCurrentPassword', 'Enter your current password.' ); }
 			if ( ! next ) {
 				localErrors.new_password = t( 'enterNewPassword', 'Enter a new password.' );
-			} else if ( next.length < 8 ) {
-				localErrors.new_password = t( 'passwordMinChars', 'Use at least 8 characters.' );
+			} else if ( passwordProblem( next ) ) {
+				localErrors.new_password = passwordProblem( next );
 			}
 			if ( next && next !== conf ) {
 				localErrors.confirm_password = t( 'passwordsNoMatch', 'Passwords do not match.' );

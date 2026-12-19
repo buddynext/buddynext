@@ -5,7 +5,7 @@ Requires at least: 6.9
 Tested up to: 7.2
 Requires PHP: 8.1
 Requires MySQL: 5.7.8 (or MariaDB 10.2.7)
-Stable tag: 1.3.3
+Stable tag: 1.3.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -78,6 +78,63 @@ Direct messaging and media are powered by the MediaVerse companion plugin. Buddy
 * Other emoji: Microsoft Fluent Emoji (MIT code, CC BY 4.0 assets). Icons: Lucide (ISC).
 
 == Changelog ==
+
+= 1.3.4 - December 2026 =
+
+* New      - Site admins can add existing members to a space when auto-join is switched on, from Space settings, REST or WP-CLI.
+* New      - Pin a conversation to keep it at the top of your messages; each member's pins are their own.
+* New      - Abilities for search, hashtags, Space invites, scheduled posts and drafts, announcements and onboarding status, so AI agents and automations can use them.
+* Improve  - A sign-up refused for a blocked email domain now names the domain and asks for a different address, and blocking a domain also blocks its subdomains.
+* Fix      - The Announcements admin tab is hidden while Announcements is switched off.
+* Fix      - Explore cards no longer show a comment count while Comments is switched off.
+* Fix      - Notification settings no longer show Unsaved changes after you undo a change; every control compares against what is saved.
+* Fix      - Reset to defaults on notification settings now also saves each space back to All activity.
+* Fix      - Route isolation no longer leaves its drop-in file in mu-plugins while it is switched off; switching it on or off adds or removes the file on save.
+* Fix      - The invite-only sign-up screen now matches the sign-in card: a one-line title, one full-width Request an invitation button, and the admin email and Back to sign in as aligned links.
+* Fix      - On the sign-up form a profile field group's help text now sits under the group's title instead of reading as help for the password, and the strength meter is announced as Password strength.
+* Fix      - With MediaVerse inactive, a photo post in the feed and on Explore shows This media isn’t available right now instead of an empty card, and members see Messages aren’t available right now instead of being told the community turned messages off.
+* Fix      - Settings > Features no longer shows an On by default or Off by default badge that read as the current state; the toggle shows the state, and a muted Default line appears only where you changed it.
+* Fix      - In BuddyNext settings, options that only apply while another switch is on (cookie notice wording, sign-in panel text, sub-space limit, spam challenge, a custom page width, limit numbers) are hidden until that switch is on, and keep their saved values meanwhile; settings for a feature that is off are not shown.
+* Fix      - Saving Navigation keeps every row the owner saved and adds none for untouched tabs, so renaming one tab no longer moves the others and a save with no change leaves the navigation as it was.
+* Fix      - The setup wizard opens on Setup complete on a site that has finished setup, and shows the email verification switch only while Email Verification is on.
+* Fix      - An event created from a private or secret space starts visible to Space members instead of Public.
+* Fix      - Deleting a space says what happens to its Discussions in the confirmation, in wp-admin and on the space.
+* Fix      - A media comment that is deleted, trashed or marked spam leaves the owner's notifications, and comes back if restored.
+* Fix      - The Media tab of community search finds MediaVerse photos, videos and audio by their title or description, including items never shared in a post, showing each member only what MediaVerse lets them see.
+* Fix      - Post and media results on the search page open the post or the item; the whole card is the link, where before it could not be clicked.
+* Fix      - Open on a notification about a photo, video or audio file that was never posted shows that item on its owner's Media tab, and goes to the Explore page instead of a missing page when the Media tab is switched off.
+* Fix      - In the admin Members list, each member's Member type and Community role sit under their own column headers.
+* Fix      - On a laptop-width admin Members list, a moderator or admin community role shows under the member's name where the Community role column steps aside.
+* Fix      - Demo members no longer get invented website and social links, which led to dead addresses or to strangers' real accounts.
+* Fix      - A search tab with no results says so once instead of showing a blank area, links to all results when other tabs have matches, and hides filters with nothing to refine; Clear filters appears only when a filter emptied the tab, and keeps the search words and the tab.
+* Fix      - The admin Activity list and Edit activity screen offer View only for published posts, so a scheduled or draft post no longer opens a This post is private or unavailable page.
+* Fix      - A profile that is missing or hidden from you (a block, a suspension) shows This profile isn't available in the community layout with a link to the member directory, instead of the theme's 404 page; both cases look the same, so a hidden profile is never confirmed.
+* Fix      - The Roles screen's Follow members, Send connection requests and Report content permissions each control only their own button on member cards, profiles, messages and the media lightbox, and the app gets the same answers (can_follow, can_connect, can_report, can_unfollow).
+* Fix      - Onboarding no longer asks again for a name or username the member already gave at sign-up, and leaves out the Spaces and Follows steps when there is nothing to suggest; the suggestion lists line up with the step heading. Filter buddynext_onboarding_profile_fields.
+* Fix      - A member whose uploaded photo file is gone shows the initials avatar instead of a broken image everywhere: profile, share previews, profile edit, onboarding and the admin member form; profile completion asks for a photo again. Filter buddynext_avatar_file_exists for sites that serve uploads from elsewhere.
+* Fix      - Error toasts from partner plugins in wp-admin show as errors and are announced to screen readers; window.bnToast takes the same options in wp-admin as on the front end.
+* Fix      - With registration closed or invite-only, guests are no longer offered Sign up, Register or Create an account anywhere (header, guest cards, hashtag pages, Listora's log-in dialog); they get Log in, and the app is told the real sign-up mode.
+* Fix      - Social sign-up, the app's legal links and the cookie banner name only Terms and Privacy pages a visitor can open, matching the email sign-up form, which now shares one consent line with social sign-up.
+* Fix      - A feature switched off leaves nothing behind: no trending hashtags block, widget or hashtag search wording with Hashtags off, no Scheduled tab with Scheduled posts off (unless a post is still queued), no Include sub-spaces with sub-spaces off (sub-spaces then list in the directory), no React button in messages with Reactions off, and This week counts only what is on.
+* Fix      - Space settings show only integrations that are installed and on, child rows like Only organisers can add events follow their tab switch, and saving no longer turns off a space's Discussions while Discussions is off for the site.
+* Fix      - Notification settings offer only what can happen: no rows for Reactions, Comments, Shares, Announcements, Scheduled posts, Onboarding, media or digests while they are off, no Daily or Weekly with digests off, and the onboarding email hint matches the digest setting. Members keep their earlier choices for when a feature comes back.
+* Fix      - No PHP deprecation notices on admin screens under PHP 8.5 from the BuddyNext pages kept out of the menu.
+* Fix      - The text size control in Settings > Appearance fits its three options instead of stretching across the page, and fills the width on phones.
+* Fix      - On a phone, a guest's Follow or Log in to follow button on a hashtag page shows its words again instead of an empty button, and the icon-only Create post button is announced by name.
+* Fix      - Delete conversation in a conversation's info panel opens its confirm on top, so the member can confirm the delete.
+* Fix      - A badge card in the feed opens the badge from anywhere on the card, not only from its title, the same as article cards.
+* Fix      - The Pinned label, the top three leaderboard ranks and every status message in amber, blue, green or red now meet 4.5:1 contrast in light and dark mode.
+* Fix      - Moderation queue tables scroll sideways on a phone, so the Dismiss, Remove content and More buttons are no longer cut off.
+* Fix      - With digests switched off, Notification settings no longer mentions digests in the Email channel or the Growth section.
+* Fix      - Page titles on Members, Spaces, Notifications, Bookmarks, Leaderboard, Settings and Account status share one size and start at the same left edge.
+* Fix      - Sidebar widget headings share one style on every page, instead of four styles including a hard to read 10px monospace label.
+* Fix      - Cards keep the community card colour in a theme's dark mode instead of the theme's near-black page colour, and Media tab cards match post cards in padding and corner radius.
+* Fix      - A post with no reactions no longer offers a See all 0 reactions link; the reactions count appears with the first reaction and goes again when the last one is removed, without a reload.
+* Fix      - An account made while an administrator is signed in, such as a partner plugin's order or grant with email verification on, gets only the partner's email naming its community, not BuddyNext's welcome as well.
+* Security - Markup that add-ons return through BuddyNext's display filters (member card and search meta, feed byline, profile badges, avatar overlays, typed feed cards, template output) is passed through one allow-list, so script and inline event handlers are removed while classes, icons and interactive attributes are kept; a form there may only post to this site and cannot ask for a password.
+* Security - Sign-up, password reset and password change now require a password of at least medium strength, scored by WordPress's own meter, and refuse common passwords such as password and 12345678 on the server too.
+* Dev      - New filters buddynext_space_delete_note (word the delete-space note for an integration), buddynext_onboarding_show_prompt (keep the profile prompt off a page) buddynext_public_signup_open (whether guests are offered sign-up), buddynext_sub_spaces_enabled and buddynext_privacy_rows (add a privacy row only while its feature runs) and buddynext_notification_pref_visible and buddynext_admin_field_visible (hide a settings row), buddynext_allowed_filtered_html (widen the allow-list for add-on display markup), buddynext_search_media_library (media library items for the search Media tab), buddynext_space_category_choices (reserve a space category for a plugin's own spaces); notification catalogue entries accept feature and available keys; settings fields accept show_if, feature and requires_plugin keys; buddynext_password_min_strength and buddynext_password_error set the password rule. The app config gains auth.register_mode.
+* Compat   - Aligned with BuddyNext Pro 1.3.4. Install both updates together.
 
 = 1.3.3 - December 2026 =
 

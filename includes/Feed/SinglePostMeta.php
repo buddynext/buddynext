@@ -181,7 +181,7 @@ class SinglePostMeta {
 		}
 
 		if ( $author_id > 0 ) {
-			$candidates[] = (string) get_user_meta( $author_id, 'bn_avatar', true );
+			$candidates[] = buddynext_service( 'avatars' )->stored_avatar( $author_id );
 			$avatar       = get_avatar_url( $author_id, array( 'size' => 512 ) );
 			$candidates[] = false !== $avatar ? (string) $avatar : '';
 		}

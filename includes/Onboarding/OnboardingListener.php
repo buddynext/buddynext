@@ -415,6 +415,20 @@ class OnboardingListener implements ListenerInterface {
 			return;
 		}
 
+		/**
+		 * Filter whether this page shows the "Finish setting up your profile"
+		 * prompt. Return false to hold it on a page where it would get in the way
+		 * (a lesson player, a checkout step); it shows on the member's next page.
+		 *
+		 * @since 1.3.4
+		 *
+		 * @param bool $show    Whether to show the prompt here.
+		 * @param int  $user_id The logged-in member's user ID.
+		 */
+		if ( ! (bool) apply_filters( 'buddynext_onboarding_show_prompt', true, $user_id ) ) {
+			return;
+		}
+
 		$this->remember_requested_page( $user_id );
 		add_action(
 			'wp_enqueue_scripts',

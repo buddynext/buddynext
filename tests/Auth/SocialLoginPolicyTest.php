@@ -11,6 +11,7 @@ namespace BuddyNext\Tests\Auth;
 
 use BuddyNext\Auth\PendingSignup;
 use BuddyNext\Auth\SessionIssuer;
+use BuddyNext\Auth\SocialLogin;
 use BuddyNext\Auth\TwoFactorService;
 use BuddyNext\Core\Installer;
 
@@ -35,29 +36,34 @@ class SocialLoginPolicyTest extends \WP_UnitTestCase {
 	}
 
 	/**
-	 * THE INVARIANT THE WHOLE WAVE RESTS ON.
-	 *
-	 * Nothing in SocialLogin may create a member or issue a session by hand. Both
-	 * critical bypasses were direct consequences of it doing so:
-	 *
-	 *   - wp_set_auth_cookie() skips the core authenticate chain, where the
-	 *     admin-approval hold and two-factor both live.
-	 *   - wp_create_user() skips RegistrationService, so the DM-privacy seed, the
-	 *     required profile fields and the canonical hooks were silently missed.
+	 * A social sign-up is created through RegistrationService, so the owner's
+	 * approval hold and the registration hooks apply to it like any other door.
 	 */
-	public function test_social_login_never_creates_members_or_sessions_by_hand(): void {
-		$source = (string) file_get_contents( BUDDYNEXT_DIR . 'includes/Auth/SocialLogin.php' );
+	public function test_a_social_signup_is_held_for_approval_like_any_other(): void {
+		update_option( 'buddynext_reg_mode', 'approval' );
+		$pending = 0;
+		add_action(
+			'buddynext_registration_pending',
+			static function ( int $user_id ) use ( &$pending ): void {
+				$pending = $user_id;
+			}
+		);
 
-		$this->assertStringNotContainsString(
-			'wp_set_auth_cookie',
-			$source,
-			'SocialLogin must issue sessions through SessionIssuer, never a raw cookie'
+		$user_id = ( new SocialLogin() )->create_member(
+			array(
+				'provider'       => 'google',
+				'uid'            => 'g-55',
+				'email'          => 'held@example.com',
+				'email_verified' => true,
+				'name'           => 'Held Person',
+				'picture'        => '',
+			)
 		);
-		$this->assertStringNotContainsString(
-			'wp_create_user',
-			$source,
-			'SocialLogin must create members through RegistrationService, never directly'
-		);
+
+		$this->assertIsInt( $user_id );
+		$this->assertSame( '1', get_user_meta( $user_id, 'bn_pending_approval', true ) );
+		$this->assertSame( $user_id, $pending, 'The registration hook fired for the social sign-up.' );
+		$this->assertSame( 0, get_current_user_id(), 'Creating the account signs no one in.' );
 	}
 
 	/**

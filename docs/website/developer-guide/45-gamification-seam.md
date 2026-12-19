@@ -125,7 +125,7 @@ add_filter( 'buddynext_part_stat_strip_args', function ( array $args ): array {
 } );
 ```
 
-There are also six per-surface user-overlay filters (`buddynext_member_card_meta_html`, `buddynext_post_byline_meta_html`, `buddynext_profile_hero_badges_html`, `buddynext_avatar_overlay_html`, `buddynext_search_member_meta_html`, `buddynext_comment_author_meta_html`) that let an engine inject **escaped** HTML (level frames, badge rows) beside member names and avatars. BuddyNext echoes the returned HTML raw at the call site, so the handler must escape.
+There are also six per-surface user-overlay filters (`buddynext_member_card_meta_html`, `buddynext_post_byline_meta_html`, `buddynext_profile_hero_badges_html`, `buddynext_avatar_overlay_html`, `buddynext_search_member_meta_html`, `buddynext_comment_author_meta_html`) that let an engine inject **escaped** HTML (level frames, badge rows) beside member names and avatars. BuddyNext runs the returned HTML through one kses allow-list before echoing it (`wp_kses_post()` for the comment meta), so script and event handlers are dropped, but the handler must still escape what it builds.
 
 **Wrap multi-chip returns in `.bn-badge-row`.** When one of these filters returns more than one `.bn-badge` chip (Moderator + Verified + Expert, a level frame plus a badge), wrap the chips in a single `.bn-badge-row` element - a shared, token-driven, RTL-safe flex-row primitive defined in `bn-base.css` (`gap: var(--bn-s1)`) - so adjacent chips are evenly spaced and wrap cleanly on narrow viewports:
 

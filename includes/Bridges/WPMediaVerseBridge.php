@@ -24,6 +24,7 @@ defined( 'ABSPATH' ) || exit;
 
 use BuddyNext\Moderation\ModerationService;
 use BuddyNext\Moderation\SafeguardService;
+use BuddyNext\Notifications\GroupedItems;
 use BuddyNext\Notifications\NotificationService;
 use BuddyNext\Media\MediaClient;
 use BuddyNext\Media\Galleries;
@@ -310,6 +311,9 @@ class WPMediaVerseBridge {
 		// MediaVerse 2.6.5+ asks before it records a follow, so BuddyNext decides
 		// first and a private account never sees an active follow it must withdraw.
 		add_filter( 'mvs_can_follow', array( $this, 'can_follow' ), 10, 3 );
+		// The Roles screen's Report content permission covers MediaVerse's Report
+		// buttons (lightbox, media page) and its report write path too.
+		add_filter( 'mvs_reports_enabled', array( $this, 'reports_enabled_for_member' ) );
 		add_filter( 'mvs_follow_is_requested', array( $this, 'follow_is_requested' ), 10, 3 );
 		add_action( 'mvs_user_followed', array( $this, 'mirror_mvs_follow' ), 10, 2 );
 		add_action( 'mvs_user_unfollowed', array( $this, 'mirror_mvs_unfollow' ), 10, 2 );
@@ -512,6 +516,9 @@ class WPMediaVerseBridge {
 		// dedicated pages (Settings -> General -> Discovery). Standalone MVS (no BN)
 		// keeps its native single pages: this filter simply isn't attached there.
 		add_filter( 'mvs_single_media_redirect', array( $this, 'redirect_single_media' ), 10, 3 );
+
+		// The search Media tab finds library items by their own title and description.
+		add_filter( 'buddynext_search_media_library', array( $this, 'search_media_library' ), 10, 5 );
 	}
 
 	/**
@@ -2452,7 +2459,8 @@ class WPMediaVerseBridge {
 	 * ('activity'), /media/{slug}/ resolves to the source activity (photo post or
 	 * media card), so media lives in the community feed and is not exposed as a
 	 * separate public page. When there is no source activity, it falls back to the
-	 * owner's Media tab, then the Explore feed — never a dead page. When the owner
+	 * owner's Media tab with the item open (when that tab is on), then the Explore
+	 * feed — never a dead page. When the owner
 	 * chose 'dedicated', or when
 	 * an earlier filter already set a target, this leaves the decision untouched.
 	 *
@@ -2474,6 +2482,18 @@ class WPMediaVerseBridge {
 			return '';
 		}
 
+		return $this->media_home_url( $media_id );
+	}
+
+	/**
+	 * Where a media item opens inside the community: the activity it was posted in,
+	 * else the owner's Media tab with the item open, else the Explore feed, else ''.
+	 * One rule for the /media/ redirect and the notification link.
+	 *
+	 * @param int $media_id Media id.
+	 * @return string URL, or '' when nothing fits (render the native page).
+	 */
+	private function media_home_url( int $media_id ): string {
 		// Prefer the activity the media was posted in.
 		$post_id = $this->source_post_for_media( $media_id );
 		if ( $post_id > 0 ) {
@@ -2484,22 +2504,110 @@ class WPMediaVerseBridge {
 		}
 
 		// No source activity (a direct upload not attached to a post). Land on the
-		// owner's Media tab — a BuddyNext surface that shows this member's media in
-		// context — rather than the generic Explore overview (the "bounced to
-		// overview" symptom). Fall through to the Explore feed only when the owner
-		// can't be resolved, then to '' (render the native page) — never a 404.
+		// owner's Media tab with this item open (?bn_media=, which the tab lists and
+		// lightbox.js opens; the viewer re-checks access). The tab can be switched
+		// off, and a switched-off tab is a 404, so then fall through to the Explore
+		// feed, then to '' (render the native page) — never a 404.
 		$repo  = MediaClient::repo();
 		$owner = $repo ? (int) $repo->get( $media_id, 'post_author' ) : 0;
-		if ( $owner > 0 ) {
+		if ( $owner > 0 && buddynext_integration_enabled( 'media', 'nav' ) ) {
 			$profile = \BuddyNext\Core\PageRouter::profile_url( $owner );
 			if ( '' !== $profile ) {
-				return trailingslashit( $profile ) . 'media/';
+				return add_query_arg( 'bn_media', $media_id, trailingslashit( $profile ) . 'media/' );
 			}
 		}
 
 		// Fallback: the Explore feed (never a standalone media page, never a 404).
 		$explore_id = (int) get_option( 'mvs_page_explore', 0 );
 		return $explore_id > 0 ? (string) get_permalink( $explore_id ) : '';
+	}
+
+	/**
+	 * How many matching library items the search Media tab walks.
+	 *
+	 * Shortcut: MediaVerse's query cannot exclude authors, so the hidden-author and
+	 * per-item checks run in PHP over this window and the tab counts only what
+	 * passed; a library with more matches than this lists the first ones. Upgrade
+	 * when MediaVerse's query takes an author exclusion.
+	 */
+	private const SEARCH_LIBRARY_WINDOW = 200;
+
+	/**
+	 * Media library items for the search Media tab: MediaVerse's own items whose
+	 * title or description match. MediaVerse owns the rules (its member privacy
+	 * rule, published and approved only, never a chat file or a document, blocks
+	 * either way, and its can_view() on every item); search's own author rules
+	 * then drop items by authors it hides (the read rule, mute and restrict either
+	 * way, an approval hold). The total counts only what passed.
+	 *
+	 * Hooked on: buddynext_search_media_library.
+	 *
+	 * @param array|null $result    Earlier answer, or null.
+	 * @param string     $query     Sanitised search text.
+	 * @param int        $viewer_id Viewer (0 = logged out).
+	 * @param int        $limit     Items wanted on this page (0 = the count only).
+	 * @param int        $offset    Items of the library already shown.
+	 * @return array|null array{items: array[], total: int}, or null when MediaVerse cannot answer.
+	 */
+	public function search_media_library( $result, string $query, int $viewer_id, int $limit, int $offset ) {
+		$repo = MediaClient::repo();
+		if ( null !== $result || '' === $query || ! is_object( $repo ) || ! method_exists( $repo, 'query' ) ) {
+			return $result;
+		}
+
+		// Fail closed: without MediaVerse's per-item answer nothing is listed.
+		$privacy = MediaClient::privacy();
+		if ( ! is_object( $privacy ) || ! method_exists( $privacy, 'can_view' ) ) {
+			return array(
+				'items' => array(),
+				'total' => 0,
+			);
+		}
+
+		$rows = (array) $repo->query(
+			array(
+				'search'            => $query,
+				'privacy'           => 'visible',
+				'viewer_id'         => $viewer_id,
+				'moderation_status' => 'approved',
+				'limit'             => self::SEARCH_LIBRARY_WINDOW,
+				'offset'            => 0,
+			)
+		);
+		if ( $rows && method_exists( $repo, 'prefetch' ) ) {
+			$repo->prefetch( array_map( 'intval', array_column( $rows, 'media_id' ) ) );
+		}
+
+		$listable = buddynext_service( 'search' )->listable_author_ids( array_column( $rows, 'post_author' ), $viewer_id );
+		$visible  = array();
+		foreach ( $rows as $row ) {
+			$id     = (int) ( $row['media_id'] ?? 0 );
+			$author = (int) ( $row['post_author'] ?? 0 );
+			if ( $id > 0 && in_array( $author, $listable, true ) && $privacy->can_view( $id, $viewer_id ) ) {
+				$visible[] = $row;
+			}
+		}
+
+		$items = array();
+		foreach ( array_slice( $visible, max( 0, $offset ), max( 0, $limit ) ) as $row ) {
+			$id      = (int) $row['media_id'];
+			$title   = (string) ( $row['title'] ?? '' );
+			$items[] = array(
+				'object_type' => 'media',
+				'object_id'   => $id,
+				'title'       => $title,
+				'content'     => trim( $title . ' ' . (string) ( $row['description'] ?? '' ) ),
+				'author_id'   => (int) $row['post_author'],
+				'created_at'  => (string) ( $row['created_at'] ?? '' ),
+				// The /media/ link, so the item opens wherever the owner's Media links setting sends it.
+				'url'         => method_exists( $repo, 'get_permalink' ) ? (string) $repo->get_permalink( $id ) : '',
+			);
+		}
+
+		return array(
+			'items' => $items,
+			'total' => count( $visible ),
+		);
 	}
 
 	/**
@@ -2642,7 +2750,7 @@ class WPMediaVerseBridge {
 				// Tested against the 2.6.2 branch on 2026-10-11.
 				// 2.7.1 (2026-12-04): every mvs_/wpmediaverse_ hook BN listens to fires the same at the tag, and every MediaVerse (and MediaVerse Pro 2.7.1) class method BN calls is still there. The unreleased 2.7.2 branch (2278bd6b) was checked the same way; raise this at its release.
 				// 2.8.0 (2026-12-09): all 54 mvs_/wpmediaverse_ hooks BN listens to still fire, and all 14 MediaVerse / MediaVerse Pro classes and 8 static methods BN calls are present.
-				'tested_version' => '2.8.0', // 2.7.0 verified 2026-11-23 by QA (J36) on 1.3.0 with Jetonomy 2.1.0 on the same site (three-plugin pass).
+				'tested_version' => '2.8.1', // Verified 2026-12-20 on BuddyNext 1.3.4: the functional suite's bridge checks pass against this release.
 				'has_nav'        => true,
 				'nav_label'      => __( 'Media', 'buddynext' ),
 				'has_feed'       => true,
@@ -2668,13 +2776,20 @@ class WPMediaVerseBridge {
 	private const BELL_MEDIA_TYPE = 'mvs_media';
 
 	/**
+	 * The item type a media-comment bell row records for each comment it stands for.
+	 */
+	private const BELL_COMMENT_ITEM = 'mvs_comment';
+
+	/**
 	 * Drop media bell rows the recipient may no longer see (private, trashed,
-	 * moved into a space they are not in), by WPMediaVerse's PrivacyService.
+	 * moved into a space they are not in), by WPMediaVerse's PrivacyService,
+	 * and count a comment row only by its comments that are still there.
 	 *
 	 * @param array<int,array<string,mixed>> $rows Raw bell rows.
 	 * @return array<int,array<string,mixed>>
 	 */
 	public function filter_visible_media_rows( array $rows ): array {
+		$rows    = $this->resolve_media_comment_rows( $rows );
 		$privacy = MediaClient::privacy();
 		if ( ! is_object( $privacy ) || ! method_exists( $privacy, 'can_view' ) ) {
 			return $rows;
@@ -2686,6 +2801,96 @@ class WPMediaVerseBridge {
 			}
 		}
 		return $rows;
+	}
+
+	/**
+	 * Keep a media-comment row's comments that are still approved, and drop the row
+	 * when none is left.
+	 *
+	 * A deleted, trashed or spammed comment leaves the owner's bell, and the row reads
+	 * by the people whose comments remain. Read-time only: nothing is written, so a
+	 * comment restored from the trash or from spam counts again. A row from before
+	 * comments were recorded per item is checked by the one comment it stored.
+	 *
+	 * @param array<int,array<string,mixed>> $rows Raw bell rows.
+	 * @return array<int,array<string,mixed>>
+	 */
+	private function resolve_media_comment_rows( array $rows ): array {
+		$ids = array();
+		foreach ( $rows as $i => $row ) {
+			if ( 'bn.media_commented' !== (string) ( $row['type'] ?? '' ) ) {
+				continue;
+			}
+			$data               = is_array( $row['data'] ?? null ) ? $row['data'] : (array) json_decode( (string) ( $row['data'] ?? '' ), true );
+			$rows[ $i ]['data'] = $data;
+			foreach ( $this->bell_comment_ids( $data ) as $id ) {
+				$ids[ $id ] = $id;
+			}
+		}
+		if ( array() === $ids ) {
+			return $rows;
+		}
+
+		$live = array_flip(
+			array_map(
+				'intval',
+				get_comments(
+					array(
+						'comment__in'               => array_values( $ids ),
+						// MediaVerse hides its comment type from every query that does not name it.
+						'type'                      => 'mvs_comment',
+						'status'                    => 'approve',
+						'fields'                    => 'ids',
+						'number'                    => count( $ids ),
+						'update_comment_meta_cache' => false,
+					)
+				)
+			)
+		);
+
+		foreach ( $rows as $i => $row ) {
+			if ( 'bn.media_commented' !== (string) ( $row['type'] ?? '' ) ) {
+				continue;
+			}
+			$data    = $row['data'];
+			$checked = $this->bell_comment_ids( $data );
+			if ( array() === $checked ) {
+				continue; // Nothing recorded to check: keep it as it is.
+			}
+			if ( array() === array_intersect_key( $live, array_flip( $checked ) ) ) {
+				unset( $rows[ $i ] );
+				continue;
+			}
+			$items = (array) ( $data['items'] ?? array() );
+			if ( array() === array_filter( $items, static fn( $item ): bool => self::BELL_COMMENT_ITEM === (string) ( $item['t'] ?? '' ) ) ) {
+				continue; // An older row whose one stored comment is live.
+			}
+			$items                       = array_values( array_filter( $items, static fn( $item ): bool => self::BELL_COMMENT_ITEM !== (string) ( $item['t'] ?? '' ) || isset( $live[ (int) ( $item['i'] ?? 0 ) ] ) ) );
+			$rows[ $i ]['data']['items'] = $items;
+			$rows[ $i ]['sender_id']     = (int) $items[0]['a'];
+			$rows[ $i ]['group_count']   = GroupedItems::people( $rows[ $i ]['data'] );
+		}
+		return array_values( $rows );
+	}
+
+	/**
+	 * The comment ids a media-comment row stands for: its recorded items, or for an
+	 * older single-comment row the one comment id it stored.
+	 *
+	 * @param array<string,mixed> $data Decoded row data.
+	 * @return int[]
+	 */
+	private function bell_comment_ids( array $data ): array {
+		$ids = array();
+		foreach ( (array) ( $data['items'] ?? array() ) as $item ) {
+			if ( is_array( $item ) && self::BELL_COMMENT_ITEM === (string) ( $item['t'] ?? '' ) && (int) ( $item['i'] ?? 0 ) > 0 ) {
+				$ids[] = (int) $item['i'];
+			}
+		}
+		if ( array() === $ids && count( (array) ( $data['items'] ?? array() ) ) <= 1 && (int) ( $data['comment_id'] ?? 0 ) > 0 ) {
+			$ids[] = (int) $data['comment_id'];
+		}
+		return $ids;
 	}
 
 	/**
@@ -3132,6 +3337,19 @@ class WPMediaVerseBridge {
 	public function bn_blocked_ids( $ids, $user_id ): array {
 		// shortcut: the whole hidden set goes into MediaVerse's NOT IN list; revisit if a site carries thousands of shadow bans.
 		return array_values( array_unique( array_merge( array_map( 'intval', (array) $ids ), buddynext_service( 'privacy' )->hidden_member_ids( (int) $user_id ) ) ) );
+	}
+
+	/**
+	 * Whether this member may file reports in MediaVerse: the site's Reports
+	 * setting and the member's Report content permission (Roles screen).
+	 *
+	 * @param bool $enabled Whether reporting is on for the site.
+	 * @return bool
+	 */
+	public function reports_enabled_for_member( $enabled ): bool {
+		$user_id = get_current_user_id();
+		// No member in context (a guest cannot report anyway): the site setting decides.
+		return (bool) $enabled && ( 0 === $user_id || buddynext_can( $user_id, 'buddynext-moderation/report' ) );
 	}
 
 	/**
@@ -4745,6 +4963,21 @@ class WPMediaVerseBridge {
 		if ( $mirror > 0 ) {
 			buddynext_service( 'comments' )->delete( $mirror, (int) $comment->user_id );
 		}
+		$this->forget_media_owner_counts( $media_id );
+	}
+
+	/**
+	 * Refresh the media owner's bell counts, which read comment rows by their live comments.
+	 *
+	 * @param int $media_id Media id.
+	 * @return void
+	 */
+	private function forget_media_owner_counts( int $media_id ): void {
+		$repo  = MediaClient::repo();
+		$owner = $repo ? (int) $repo->get( $media_id, 'post_author' ) : 0;
+		if ( $owner > 0 ) {
+			buddynext_service( 'notifications' )->forget_counts_for( array( $owner ) );
+		}
 	}
 
 	/**
@@ -4781,6 +5014,7 @@ class WPMediaVerseBridge {
 		if ( $copy > 0 ) {
 			buddynext_service( 'comments' )->restore( $copy, (string) $comment->comment_content, 'html' );
 		}
+		$this->forget_media_owner_counts( $media_id );
 	}
 
 	/**
@@ -4951,6 +5185,10 @@ class WPMediaVerseBridge {
 				'object_type'  => self::BELL_MEDIA_TYPE,
 				'object_id'    => $media_id,
 				'group_key'    => "mvs_comment_{$media_id}",
+				'item'         => array(
+					'type' => self::BELL_COMMENT_ITEM,
+					'id'   => $comment_id,
+				),
 				'data'         => array(
 					'media_id'   => $media_id,
 					'comment_id' => $comment_id,
@@ -5025,7 +5263,8 @@ class WPMediaVerseBridge {
 	}
 
 	/**
-	 * Where a media notification opens: the post the media is in, else its page.
+	 * Where a media notification opens: the same place as the /media/ redirect (the
+	 * post the media is in, else the owner's Media tab with it open), else its page.
 	 *
 	 * Follows the owner's "Media links" setting, like the /media/ redirect: when
 	 * the owner chose a dedicated media page, the notification opens that page.
@@ -5041,9 +5280,9 @@ class WPMediaVerseBridge {
 		if ( $media_id <= 0 ) {
 			return (string) $url;
 		}
-		$post_id = 'dedicated' === (string) get_option( 'buddynext_media_single_pages', 'activity' ) ? 0 : $this->source_post_for_media( $media_id );
-		if ( $post_id > 0 ) {
-			return \BuddyNext\Core\PageRouter::post_url( $post_id );
+		$home = 'dedicated' === (string) get_option( 'buddynext_media_single_pages', 'activity' ) ? '' : $this->media_home_url( $media_id );
+		if ( '' !== $home ) {
+			return $home;
 		}
 		$repo = MediaClient::repo();
 		$link = ( is_object( $repo ) && method_exists( $repo, 'get_permalink' ) ) ? (string) $repo->get_permalink( $media_id ) : '';

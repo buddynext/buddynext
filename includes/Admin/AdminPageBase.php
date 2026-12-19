@@ -241,13 +241,15 @@ abstract class AdminPageBase {
 		foreach ( $sections as $section ) {
 			$this->open_section( $section->title );
 			foreach ( $section->fields as $field ) {
-				if ( 'custom' === $field->type && null !== $field->render_callback ) {
-					printf( '<div id="%s" class="bn-opt">', esc_attr( $field->anchor() ) );
-					call_user_func( $field->render_callback );
-					echo '</div>';
+				if ( ! $field->visible() ) {
 					continue;
 				}
-				printf( '<div id="%s" class="bn-opt">', esc_attr( $field->anchor() ) );
+				$this->open_field( $field );
+				if ( 'custom' === $field->type && null !== $field->render_callback ) {
+					call_user_func( $field->render_callback );
+					$this->close_field( $field );
+					continue;
+				}
 				$value = $field->display_value();
 				$hint  = $field->hint();
 				switch ( $field->type ) {
@@ -286,10 +288,58 @@ abstract class AdminPageBase {
 					default: // text, email, url, readonly.
 						$this->render_text_row( $field->key, $field->label, (string) $value, $hint );
 				}
-				echo '</div>';
+				$this->close_field( $field );
 			}
 			$this->close_section();
 		}
+	}
+
+	/**
+	 * Open a field's anchor wrapper. A row with show_if parents ships hidden with its
+	 * inputs disabled (a disabled fieldset) while a parent is off; settings.js keeps
+	 * it in step as the parent changes.
+	 *
+	 * @param \BuddyNext\Admin\Settings\Field $field Field.
+	 * @return void
+	 */
+	protected function open_field( \BuddyNext\Admin\Settings\Field $field ): void {
+		printf( '<div id="%s" class="bn-opt"', esc_attr( $field->anchor() ) );
+		if ( array() !== $field->show_if ) {
+			$on = $field->parents_on();
+			printf( ' data-bn-show-if="%s"%s>', esc_attr( $field->show_if_json() ), $on ? '' : ' hidden' );
+			printf( '<fieldset class="bn-opt__deps"%s>', $on ? '' : ' disabled' );
+			return;
+		}
+		echo '>';
+	}
+
+	/**
+	 * Close a field's anchor wrapper.
+	 *
+	 * @param \BuddyNext\Admin\Settings\Field $field Field.
+	 * @return void
+	 */
+	protected function close_field( \BuddyNext\Admin\Settings\Field $field ): void {
+		echo array() !== $field->show_if ? '</fieldset></div>' : '</div>';
+	}
+
+	/**
+	 * The show_if attributes for a bespoke row: the same rule descriptor fields use,
+	 * for screens that print their own markup. Wrap the row's inputs in a
+	 * `<fieldset class="bn-opt__deps">` so hiding also disables them.
+	 *
+	 * @param array<string, true|array<int, string>> $show_if Parent control name => true or accepted values.
+	 * @return string Attribute string with a leading space, escaped.
+	 */
+	public static function show_if_attr( array $show_if ): string {
+		$field = new \BuddyNext\Admin\Settings\Field(
+			array(
+				'key'     => '',
+				'type'    => 'custom',
+				'show_if' => $show_if,
+			)
+		);
+		return ' data-bn-show-if="' . esc_attr( $field->show_if_json() ) . '"' . ( $field->parents_on() ? '' : ' hidden' );
 	}
 
 	/**
@@ -798,12 +848,28 @@ abstract class AdminPageBase {
 						<?php checked( $limited ); ?>>
 				<span><?php echo esc_html( $toggle_label ); ?></span>
 			</label>
-			<input type="number"
-					id="<?php echo esc_attr( $input_id ); ?>"
-					name="<?php echo esc_attr( $option_name ); ?>"
-					value="<?php echo esc_attr( (string) ( $limited ? $value : $min ) ); ?>"
-					min="<?php echo absint( $min ); ?>"
-					class="bn-text-input small-text bn-a-input-tiny">
+			<?php // The number shows only while the limit is on; the checkbox decides what is saved (read_optional_limit()). ?>
+			<span class="bn-field__limit" data-bn-show-if="
+			<?php
+			echo esc_attr(
+				(string) wp_json_encode(
+					array(
+						array(
+							'key' => $option_name . '_limited',
+							'in'  => array( '1' ),
+						),
+					)
+				)
+			);
+			?>
+															"<?php echo $limited ? '' : ' hidden'; ?>>
+				<input type="number"
+						id="<?php echo esc_attr( $input_id ); ?>"
+						name="<?php echo esc_attr( $option_name ); ?>"
+						value="<?php echo esc_attr( (string) ( $limited ? $value : $min ) ); ?>"
+						min="<?php echo absint( $min ); ?>"
+						class="bn-text-input small-text bn-a-input-tiny">
+			</span>
 			<?php if ( '' !== $hint ) : ?>
 				<span class="bn-field-hint"><?php echo esc_html( $hint ); ?></span>
 			<?php endif; ?>

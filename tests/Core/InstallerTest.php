@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace BuddyNext\Tests\Core;
 
 use BuddyNext\Core\Installer;
+use BuddyNext\Core\PluginIsolation;
 
 /**
  * Installer test suite.
@@ -67,12 +68,21 @@ class InstallerTest extends \WP_UnitTestCase {
 		$this->assertEmpty( $last_error, "bn_posts must have content_warning and content_warning_type columns. DB error: {$last_error}" );
 	}
 
+	/**
+	 * Leave no drop-in behind: the default is isolation off.
+	 */
+	public function tear_down(): void {
+		Installer::remove_mu_plugin();
+		parent::tear_down();
+	}
+
 	// ── mu-plugin lifecycle ───────────────────────────────────────────────────
 
 	/**
 	 * Test that install_mu_plugin() writes the isolation file.
 	 */
 	public function test_install_mu_plugin_creates_file(): void {
+		update_option( PluginIsolation::OPTION_ENABLED, '1', true );
 		// Use a temp dir to avoid writing to real mu-plugins during tests.
 		$tmp_dir = sys_get_temp_dir() . '/bn_test_mu_' . uniqid();
 		mkdir( $tmp_dir ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_mkdir
@@ -108,11 +118,54 @@ class InstallerTest extends \WP_UnitTestCase {
 		}
 
 		// Ensure the file exists first.
+		update_option( PluginIsolation::OPTION_ENABLED, '1', true );
 		\BuddyNext\Core\Installer::install_mu_plugin();
 		$this->assertFileExists( $path );
 
 		\BuddyNext\Core\Installer::remove_mu_plugin();
 		$this->assertFileDoesNotExist( $path );
+	}
+
+	/**
+	 * Route isolation is off by default: no drop-in is written, and a copy left
+	 * from earlier is removed, so nothing loads on every request for no work.
+	 */
+	public function test_isolation_off_keeps_no_drop_in(): void {
+		$path = WP_CONTENT_DIR . '/mu-plugins/buddynext-isolation.php';
+		if ( ! is_dir( WP_CONTENT_DIR . '/mu-plugins' ) ) {
+			$this->markTestSkipped( 'mu-plugins directory not writable in test environment' );
+		}
+
+		update_option( PluginIsolation::OPTION_ENABLED, '1', true );
+		Installer::install_mu_plugin();
+		$this->assertFileExists( $path );
+
+		update_option( PluginIsolation::OPTION_ENABLED, '0', true );
+		Installer::maybe_refresh_mu_plugin();
+		$this->assertFileDoesNotExist( $path, 'An admin load removes the copy while isolation is off.' );
+
+		Installer::install_mu_plugin();
+		$this->assertFileDoesNotExist( $path, 'Activation writes nothing while isolation is off.' );
+	}
+
+	/**
+	 * A ZIP update of a site that configured isolation under the old default-ON
+	 * build keeps isolation on, and run() leaves its drop-in in place.
+	 */
+	public function test_upgrade_with_a_strip_list_keeps_the_drop_in(): void {
+		$path = WP_CONTENT_DIR . '/mu-plugins/buddynext-isolation.php';
+		if ( ! is_dir( WP_CONTENT_DIR . '/mu-plugins' ) ) {
+			$this->markTestSkipped( 'mu-plugins directory not writable in test environment' );
+		}
+
+		Installer::remove_mu_plugin();
+		delete_option( PluginIsolation::OPTION_ENABLED );
+		update_option( PluginIsolation::OPTION_STRIP, array( 'hello-dolly/hello.php' ), false );
+
+		Installer::run();
+
+		$this->assertSame( '1', get_option( PluginIsolation::OPTION_ENABLED ) );
+		$this->assertFileExists( $path );
 	}
 
 	/**

@@ -156,7 +156,7 @@
 }
 
 .bn-mu-file__status--done {
-	color: var(--bn-success);
+	color: var(--bn-success-text);
 }
 
 .bn-mu-file__status--uploading {
@@ -217,7 +217,7 @@
 	padding: var(--bn-s1);
 	font-size: var(--bn-text-2xs);
 	background: var(--bn-danger-bg);
-	color: var(--bn-danger);
+	color: var(--bn-danger-text);
 	text-align: center;
 }
 

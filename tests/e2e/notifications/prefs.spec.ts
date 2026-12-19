@@ -1,7 +1,9 @@
 import { test, expect } from '../_fixtures/auth.fixture';
 import { softSkip } from "../_fixtures/precondition";
 import { urls } from '../_fixtures/selectors';
-import { bnApi } from '../_fixtures/spaces-rest';
+import { bnApi, createSpaceApi, deleteSpaceApi, ensureOnboarded } from '../_fixtures/spaces-rest';
+import { loginAs } from '../_fixtures/actor';
+import { dbScalar, ensureUser, tablePrefix, wp } from '../_fixtures/wp';
 
 /**
  * J-51 notification preferences.
@@ -127,6 +129,79 @@ test.describe('notifications / preferences', () => {
         }
     });
 
+    test('undoing every change leaves nothing unsaved, on every control', async ({ authenticatedPage: page }) => {
+        const SAVE = 'button[data-wp-on--click="actions.saveAll"]';
+        const dirty = () => page.locator('[data-wp-interactive="buddynext/notification-prefs"]').first().getAttribute('data-bn-dirty');
+
+        await page.goto('/settings/notifications/');
+        const toggle = page.locator('.bn-prefs-row input[type="checkbox"][data-type]').first();
+        await expect(toggle, 'no per-type In-app toggle rendered').toBeEnabled({ timeout: 10_000 });
+        const save = page.locator(SAVE);
+        await expect(save).toBeDisabled();
+
+        // A per-type toggle, flipped and flipped back.
+        const was = await toggle.isChecked();
+        await toggle.setChecked(!was);
+        await expect(save, 'a real change enables Save').toBeEnabled();
+        await toggle.setChecked(was);
+        await expect(save, 'back to the saved value: nothing to save').toBeDisabled();
+        expect(await dirty()).toBe('0');
+
+        // An email frequency chip, changed and changed back.
+        const row = page.locator('.bn-prefs-row').filter({ has: page.locator('[data-freq][aria-pressed="true"]') }).first();
+        if (await row.count()) {
+            // Locators re-resolve on use, so pin the saved chip by its frequency first.
+            const freq = await row.locator('[data-freq][aria-pressed="true"]').first().getAttribute('data-freq');
+            const other = row.locator('[data-freq][aria-pressed="false"]').first();
+            if (freq && await other.count()) {
+                await other.click();
+                await expect(save).toBeEnabled();
+                await row.locator(`[data-freq="${freq}"]`).click();
+                await expect(save, 'chip back to the saved frequency: nothing to save').toBeDisabled();
+            }
+        }
+
+        // A channel switch, flipped and flipped back.
+        const channel = page.locator('input[type="checkbox"][data-channel]').first();
+        if (await channel.count()) {
+            const on = await channel.isChecked();
+            await channel.setChecked(!on);
+            await expect(save).toBeEnabled();
+            await channel.setChecked(on);
+            await expect(save, 'channel back to the saved value: nothing to save').toBeDisabled();
+        }
+    });
+
+    test('a space choice saving while another change is undone leaves nothing unsaved', async ({ authenticatedPage: page }) => {
+        const SAVE = 'button[data-wp-on--click="actions.saveAll"]';
+        await page.goto('/settings/notifications/');
+        const toggle = page.locator('.bn-prefs-row input[type="checkbox"][data-type]').first();
+        await expect(toggle).toBeEnabled({ timeout: 10_000 });
+        const saved = page.locator('[data-space-id][aria-pressed="true"]').first();
+        if (!(await saved.count())) {
+            test.skip(true, 'the test member belongs to no Space');
+        }
+        const spaceId = (await saved.getAttribute('data-space-id')) ?? '';
+        const savedPref = (await saved.getAttribute('data-pref')) ?? 'all';
+        const other = page.locator(`[data-space-id="${spaceId}"][aria-pressed="false"]`).first();
+        const otherPref = (await other.getAttribute('data-pref')) ?? '';
+        const spacePost = () => page.waitForResponse((r) => r.url().includes('/me/space-notification-prefs') && r.request().method() === 'POST');
+        const was = await toggle.isChecked();
+        try {
+            await toggle.setChecked(!was);
+            // The space saves on its own; undo the other change before that save answers.
+            const posted = spacePost();
+            await page.locator(`[data-space-id="${spaceId}"][data-pref="${otherPref}"]`).click();
+            await toggle.setChecked(was);
+            await posted;
+            await expect(page.locator(SAVE), 'everything matches what is saved').toBeDisabled();
+        } finally {
+            const back = spacePost();
+            await page.locator(`[data-space-id="${spaceId}"][data-pref="${savedPref}"]`).click();
+            await back;
+        }
+    });
+
     test('settings link from /notifications/ navigates to prefs', async ({ authenticatedPage: page }, testInfo) => {
         await page.goto(urls.notifications);
         const settingsLink = page.locator('.bn-section-head__actions a.bn-btn--prefs-link');
@@ -143,5 +218,86 @@ test.describe('notifications / preferences', () => {
         const types = Object.keys(((rest.data ?? {}) as { prefs?: Record<string, unknown> }).prefs ?? {});
         expect(types.length, 'prefs route answered no types').toBeGreaterThan(0);
         await expect(page.locator(`.bn-prefs-row [data-type="${types[0]}"]`).first()).toBeAttached();
+    });
+
+    /**
+     * J-875-notification-prefs-undo-and-reset: a member who changes a control and undoes
+     * it is not told anything is unsaved; Reset to defaults stages every space back to
+     * All activity, and Save writes that to each membership row.
+     */
+    test('J-875 undo shows no Unsaved changes; Reset to defaults saves every space back to All activity', async ({ authenticatedPage: admin }) => {
+        test.setTimeout(150_000);
+        const p = await tablePrefix();
+        const stamp = Date.now().toString().slice(-7);
+        const login = `e2e_np_${stamp}`;
+        const memberId = await ensureUser(login, `${login}@bn-e2e.test`, 'Elena Petrova');
+        const spaces = [
+            await createSpaceApi(admin, { name: `Saturday Hikers ${stamp}` }),
+            await createSpaceApi(admin, { name: `Book Swap Corner ${stamp}` }),
+        ];
+        const page = await admin.context().newPage();
+        const stored = (sid: number) => dbScalar(`SELECT notification_pref FROM ${p}bn_space_members WHERE space_id=${sid} AND user_id=${memberId}`);
+        try {
+            await loginAs(page, login);
+            await ensureOnboarded(page);
+            for (const s of spaces) {
+                expect((await bnApi(page, 'POST', `/spaces/${s.id}/join`)).status).toBe(200);
+            }
+            // The member chose quieter settings for both spaces earlier.
+            await dbScalar(`UPDATE ${p}bn_space_members SET notification_pref='mentions_only' WHERE space_id=${spaces[0].id} AND user_id=${memberId}`);
+            await dbScalar(`UPDATE ${p}bn_space_members SET notification_pref='none' WHERE space_id=${spaces[1].id} AND user_id=${memberId}`);
+
+            await page.goto('/settings/notifications/');
+            const chip = (sid: number, pref: string) => page.locator(`[data-space-id="${sid}"][data-pref="${pref}"]`);
+            const unsaved = page.locator('.bn-ep-save-status--dirty');
+            const save = page.locator('button[data-wp-on--click="actions.saveAll"]');
+            await expect(chip(spaces[0].id, 'mentions_only')).toHaveAttribute('aria-pressed', 'true', { timeout: 10_000 });
+            await expect(chip(spaces[1].id, 'none')).toHaveAttribute('aria-pressed', 'true');
+
+            // Change a control, then undo it: no Unsaved changes, nothing to save.
+            const toggle = page.locator('.bn-prefs-row input[type="checkbox"][data-type]').first();
+            await expect(toggle).toBeEnabled();
+            const was = await toggle.isChecked();
+            await toggle.setChecked(!was);
+            await expect(unsaved).toBeVisible();
+            await toggle.setChecked(was);
+            await expect(unsaved).toBeHidden();
+            await expect(save).toBeDisabled();
+
+            // Reset to defaults: confirm, both spaces show All activity, staged as unsaved.
+            await page.getByRole('button', { name: 'Reset every type to defaults' }).click();
+            const dialog = page.getByRole('dialog', { name: 'Reset every type to defaults?' });
+            await expect(dialog).toBeVisible();
+            await dialog.getByRole('button', { name: 'Reset to defaults' }).click();
+            await expect(dialog).toBeHidden();
+            for (const s of spaces) {
+                await expect(chip(s.id, 'all')).toHaveAttribute('aria-pressed', 'true');
+            }
+            await expect(unsaved).toBeVisible();
+            expect(await stored(spaces[0].id), 'Reset only stages; nothing is written before Save').toBe('mentions_only');
+
+            await save.click();
+            await expect(save).toBeDisabled({ timeout: 10_000 });
+            await expect(unsaved).toBeHidden();
+            for (const s of spaces) {
+                await expect.poll(() => stored(s.id)).toBe('all');
+            }
+            // The route the app reads agrees.
+            const items = (((await bnApi(page, 'GET', '/me/space-notification-prefs')).data ?? {}) as { items?: Array<{ space_id: number; pref: string }> }).items ?? [];
+            for (const s of spaces) {
+                expect(items.find((i) => i.space_id === s.id)?.pref).toBe('all');
+            }
+            await page.reload();
+            for (const s of spaces) {
+                await expect(chip(s.id, 'all')).toHaveAttribute('aria-pressed', 'true', { timeout: 10_000 });
+            }
+        } finally {
+            await page.close();
+            for (const s of spaces) {
+                await deleteSpaceApi(admin, s.id);
+            }
+            await dbScalar(`DELETE FROM ${p}bn_notifications WHERE recipient_id=${memberId} OR sender_id=${memberId}`).catch(() => '');
+            await wp(['user', 'delete', String(memberId), '--yes']).catch(() => '');
+        }
     });
 });

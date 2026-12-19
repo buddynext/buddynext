@@ -140,6 +140,7 @@ $bn_ov_fit      = ! empty( $fit );
 				data-wp-text="state.blockLabel">
 				<?php esc_html_e( 'Block', 'buddynext' ); ?>
 			</button>
+			<?php if ( buddynext_can( get_current_user_id(), 'buddynext-moderation/report' ) ) : ?>
 			<span class="bn-report-slot" data-bn-report-slot role="none">
 				<button class="bn-more-menu-item"
 					role="menuitem"
@@ -157,6 +158,7 @@ $bn_ov_fit      = ! empty( $fit );
 					<?php buddynext_icon( 'check' ); ?> <?php esc_html_e( 'Reported', 'buddynext' ); ?>
 				</span>
 			</span>
+			<?php endif; ?>
 		<?php endif; ?>
 	</div>
 </div>
