@@ -1,8 +1,6 @@
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset=".github/brand/buddynext-logo-dark.png">
-    <img src=".github/brand/buddynext-logo.png" width="440" alt="BuddyNext - Community engine for WordPress">
-  </picture>
+  <img src=".github/brand/buddynext-logo.png#gh-light-mode-only" width="440" alt="BuddyNext - Community engine for WordPress">
+  <img src=".github/brand/buddynext-logo-dark.png#gh-dark-mode-only" width="440" alt="BuddyNext - Community engine for WordPress">
 </p>
 
 <p align="center"><strong>The community engine for WordPress, and the hub of the <a href="https://wbcomdesigns.com/downloads/wbcom-collection/">Wbcom Collection</a>.</strong><br>
