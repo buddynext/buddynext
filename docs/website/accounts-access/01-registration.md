@@ -82,7 +82,7 @@ These live under **BuddyNext > People > Registration & Login**.
 | Show a human-verification question | Adds a simple "what is three plus five?" question to the form. No images, no cookies, no external captcha. Requires spam protection to be on. | On |
 | Sign-ups per hour per IP | The most sign-up attempts allowed from a single IP address per hour. Untick the box to remove this limit. Behind a proxy or CDN that hides visitor addresses, the whole site shares one limit; see the note below. | 5 |
 | Allowed email domains | One domain per line. When set, only addresses from these domains can register. Leave blank to allow all. | Blank (all domains) |
-| Blocked email domains | One domain per line. Addresses from these domains cannot register. | Blank |
+| Blocked email domains | One domain per line. Addresses from these domains cannot register, and blocking a domain also blocks its subdomains (blocking `example.com` blocks `mail.example.com`). A refused sign-up names the domain, for example "Sign-ups from @example.com are not accepted. Please use a different email address.", so the person knows to try another address. | Blank |
 | Terms of Service page | The page the sign-up consent line links to. | None |
 | Sign-up form subtitle | The line shown under the sign-up form heading. | A built-in line |
 | After login / After logout / After onboarding | Where members go after each step. Leave blank for the activity feed, the login page, and the activity feed. | Blank |

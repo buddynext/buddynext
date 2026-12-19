@@ -1,8 +1,8 @@
 # Abilities API
 
-**Free + Pro** - the Free plugin registers the community abilities; BuddyNext Pro adds the Membership ones. Both need WordPress 6.9 or newer, where the Abilities API is part of core. On older WordPress nothing is registered and nothing breaks.
+**Free + Pro** - the Free plugin registers the community abilities; BuddyNext Pro adds the Membership, Community email and Analytics ones, plus moderation rules and member labels. Both need WordPress 6.9 or newer, where the Abilities API is part of core. On older WordPress nothing is registered and nothing breaks.
 
-An ability is a named action that an assistant, an automation or another plugin can discover and run: "read my home feed", "approve this join request", "suspend this member". Each one has a label, a plain description, an input schema, an output schema and a permission check, all readable from a REST endpoint. BuddyNext registers 54 abilities (47 in Free, 7 in Pro), grouped into seven categories.
+An ability is a named action that an assistant, an automation or another plugin can discover and run: "read my home feed", "approve this join request", "suspend this member". Each one has a label, a plain description, an input schema, an output schema and a permission check, all readable from a REST endpoint. The abilities are grouped into categories, listed below.
 
 This is different from the permission keys on the Roles screen (`buddynext-feed/create-post` and the like). Those say who is allowed to do something and are edited by the site owner; they are not abilities. An ability is something you can run.
 
@@ -11,7 +11,7 @@ This is different from the permission keys on the Roles screen (`buddynext-feed/
 | Fact | Detail |
 |---|---|
 | Names | `buddynext-<domain>/<outcome>`, for example `buddynext-spaces/join-space`. |
-| Categories | `buddynext-feed`, `buddynext-notifications`, `buddynext-members`, `buddynext-spaces`, `buddynext-moderation`, `buddynext-community` (Free) and `buddynext-membership` (Pro). |
+| Categories | `buddynext-feed`, `buddynext-notifications`, `buddynext-members`, `buddynext-spaces`, `buddynext-moderation`, `buddynext-search`, `buddynext-hashtags`, `buddynext-onboarding` and `buddynext-community` (Free); `buddynext-membership`, `buddynext-email` and `buddynext-analytics` (Pro). Pro also adds abilities to `buddynext-moderation` and `buddynext-members`. |
 | Discovery | `GET /wp-json/wp-abilities/v1/abilities` lists them, `GET /wp-json/wp-abilities/v1/abilities/{name}` describes one, `GET /wp-json/wp-abilities/v1/categories` lists the categories. Every BuddyNext ability is exposed to REST (`show_in_rest`). |
 | Running | `/wp-json/wp-abilities/v1/abilities/{name}/run`. The HTTP verb follows the ability's annotations: `GET` for read-only abilities, `DELETE` for destructive and idempotent ones, `POST` for the rest. |
 | Authentication | The same as the rest of WordPress REST: the browser cookie with an `X-WP-Nonce` header, or an Application Password over HTTP Basic auth. An assistant acts as the member whose credentials it holds. |
@@ -203,6 +203,39 @@ Category `buddynext-membership`.
 | `buddynext-membership/grant-plan` | POST | `id`*, `tier_id`*, `expires_at` | `id` | A site administrator. | POST `/buddynext-pro/v1/users/{id}/subscriptions` |
 | `buddynext-membership/cancel-member-subscription` | POST | `id`*, `sub_id`* | `cancelled` | A site administrator. | POST `/buddynext-pro/v1/users/{id}/subscriptions/{sub_id}/cancel` |
 | `buddynext-membership/get-overview` | GET | none | `plans`, `paying_members`, `mrr`, `received_last_30_days` | A site administrator. | GET `/buddynext-pro/v1/membership/overview` |
+
+### Community email (Pro)
+
+Category `buddynext-email`. The broadcast abilities are registered only while Email broadcasts is on, the drip ones only while Drip sequences is on. All are for the site owner. Backing routes are under `/buddynext-pro/v1`.
+
+| Ability | Verb | Input (`*` required) | Returns | Backing route |
+|---|---|---|---|---|
+| `buddynext-email/create-broadcast-draft` | POST | `name`*, `subject`*, `body_html`*, `segment_filter` | `id`, `name`, `subject`, `status`, `scheduled_at` | POST `/broadcasts` (saves a draft, sends nothing) |
+| `buddynext-email/schedule-broadcast` | POST | `id`*, `scheduled_at`* (ISO 8601, a time with no offset is UTC, must be in the future) | the same fields | PUT `/broadcasts/{id}` |
+| `buddynext-email/get-broadcast-stats` | GET | `id`* | `total`, `queued`, `processed`, `by_status` | GET `/broadcasts/{id}/stats` |
+| `buddynext-email/list-drip-sequences` | GET | none | `items`, `total` (`id`, `name`, `trigger`, `enabled`, `steps`) | GET `/drip-sequences` |
+| `buddynext-email/enroll-in-drip` | POST | `id`*, `user_id`* | `enrolled` | POST `/drip-sequences/{id}/enroll` (a member already enrolled starts again) |
+
+### Analytics (Pro)
+
+Category `buddynext-analytics`. Registered only while Analytics is on.
+
+| Ability | Verb | Input (`*` required) | Returns | Who may run it | Backing route |
+|---|---|---|---|---|---|
+| `buddynext-analytics/get-overview` | GET | none | `dau`, `wau`, `mau`, `growth` | Site owner. | GET `/buddynext-pro/v1/analytics/overview` |
+| `buddynext-analytics/list-top-content` | GET | `object_type`, `limit` (1-50), `from` (Y-m-d) | `items` (`target_id`, `engagement`) | Site owner. | GET `/buddynext-pro/v1/analytics/content/top` |
+| `buddynext-analytics/get-space-health` | GET | `space_id`*, `window_days` (1-365) | `joins`, `leaves`, `posts`, `net_members` | The Space's owner and moderators, and the site owner. | GET `/buddynext-pro/v1/analytics/spaces/{space_id}/health` |
+
+### Moderation rules and member labels (Pro)
+
+These join the `buddynext-moderation` and `buddynext-members` categories. Site owner only.
+
+| Ability | Verb | Input (`*` required) | Returns | Backing route |
+|---|---|---|---|---|
+| `buddynext-moderation/list-rules` | GET | `type` | `items` (`id`, `name`, `rule_type`, `enabled`) | GET `/buddynext-pro/v1/mod-rules`. Registered only while the moderation rules feature is on. |
+| `buddynext-moderation/toggle-rule` | POST | `id`*, `enabled`* | `enabled` | POST `/buddynext-pro/v1/mod-rules/{id}/toggle`. Custom rules only. |
+| `buddynext-members/list-labels` | GET | none | `items` (`id`, `slug`, `name`, `member_count`) | GET `/buddynext-pro/v1/labels`. Registered only while the member labels feature is on. |
+| `buddynext-members/assign-label` | POST | `user_id`*, `slug`* | `assigned`, `label` | POST `/buddynext-pro/v1/users/{user_id}/labels/{slug}`. A label the member has stays as it is. |
 
 ## Annotations
 

@@ -28,6 +28,8 @@ Your own profile shows you an Edit Profile entry point so you can update any par
 
 **Locked profiles.** When a member limits who can see their profile, other people see a line saying who can see it: "Only followers can see this profile." or "Only connections can see this profile." Below it sits the action that would open it - **Follow**, **Connect** or an upgrade link, only when the site would accept that action. A member who only takes connection requests from followers has to be followed first, so Follow shows. Guests see a **Log in** button. If the viewer is blocked or suspended, the line reads "This profile is private." with no button.
 
+**A profile that is not available.** A link to a member who does not exist, or whose profile is hidden from you (they blocked you, or they are suspended), opens the same neutral page in the community layout: "This profile isn't available", with a **Browse members** button to the member directory. The page says nothing about the member, so a hidden profile is never confirmed. Site staff and the member can still open it. If you blocked the member yourself, you see the **You blocked** page instead.
+
 When a connection request is waiting, the header keeps Follow, Message and More in place beside the request instead of pushing them onto a new line, and the spacing under Accept and Decline matches the rest of the header.
 
 ### Editing your display name and bio
