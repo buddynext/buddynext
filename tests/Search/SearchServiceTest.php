@@ -377,6 +377,13 @@ class SearchServiceTest extends \WP_UnitTestCase {
 		$this->assertSame( array( 701 ), $found( $member ), 'Only the public item: not followers-only, shadow-banned, muted, held or refused by can_view().' );
 		$this->assertSame( 1, $member['total'], 'Hidden items are not counted either.' );
 		$this->assertSame( home_url( '/media/701/' ), $member['items'][0]['url'] );
+		$_GET = array( 'q' => 'Meadow', 'type' => 'media' );
+		wp_set_current_user( $stranger );
+		ob_start();
+		buddynext_get_template( 'search/results.php' );
+		$page = (string) ob_get_clean();
+		$_GET = array();
+		$this->assertStringContainsString( 'class="bn-search-row__text bn-search-row__open" href="' . home_url( '/media/701/' ) . '"', $page, 'A search result opens the item.' );
 		$this->assertSame( 'visible', $asked[0]['privacy'], 'MediaVerse\'s member privacy rule decides.' );
 		$this->assertSame( $stranger, $asked[0]['viewer_id'] );
 

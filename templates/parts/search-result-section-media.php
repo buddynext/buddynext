@@ -134,6 +134,7 @@ do_action( 'buddynext_part_search_result_section_media_before', $args );
 			$media_user   = $media_author ? get_userdata( $media_author ) : null;
 			$media_name   = $media_user ? $media_user->display_name : __( 'Unknown', 'buddynext' );
 			$media_init   = $bn_initials_fn( $media_name );
+			$media_url    = '' !== (string) ( $media_row->url ?? '' ) ? (string) $media_row->url : \BuddyNext\Core\PageRouter::post_url( (int) $media_row->object_id );
 			$snippet_html = null !== $bn_highlight_fn
 				? (string) call_user_func( $bn_highlight_fn, (string) $media_row->content, $bn_query )
 				: esc_html( (string) $media_row->content );
@@ -146,9 +147,9 @@ do_action( 'buddynext_part_search_result_section_media_before', $args );
 					<span class="bn-search-row__author"><?php echo esc_html( $media_name ); ?></span>
 					<span class="bn-badge" data-tone="info"><?php esc_html_e( 'Media', 'buddynext' ); ?></span>
 				</header>
-				<div class="bn-search-row__text">
+				<a class="bn-search-row__text bn-search-row__open" href="<?php echo esc_url( $media_url ); ?>">
 					<?php echo $snippet_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- highlight_fn returns safe HTML. ?>
-				</div>
+				</a>
 			</article>
 		<?php endforeach; ?>
 	</div>

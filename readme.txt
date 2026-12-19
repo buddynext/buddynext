@@ -92,6 +92,7 @@ Direct messaging and media are powered by the MediaVerse companion plugin. Buddy
 * Fix      - Deleting a space says what happens to its Discussions in the confirmation, in wp-admin and on the space.
 * Fix      - A media comment that is deleted, trashed or marked spam leaves the owner's notifications, and comes back if restored.
 * Fix      - The Media tab of community search finds MediaVerse photos, videos and audio by their title or description, including items never shared in a post, showing each member only what MediaVerse lets them see.
+* Fix      - Post and media results on the search page open the post or the item; the whole card is the link, where before it could not be clicked.
 * Fix      - Open on a notification about a photo, video or audio file that was never posted shows that item on its owner's Media tab, and goes to the Explore page instead of a missing page when the Media tab is switched off.
 * Fix      - In the admin Members list, each member's Member type and Community role sit under their own column headers.
 * Fix      - On a laptop-width admin Members list, a moderator or admin community role shows under the member's name where the Community role column steps aside.

@@ -1554,10 +1554,14 @@
 		open( tiles, tiles.indexOf( tile ) );
 	} );
 
-	// A link to one item on a Media tab (?bn_media=ID, a media notification's Open) opens it.
-	var linked = parseInt( new URLSearchParams( window.location.search ).get( 'bn_media' ), 10 );
-	var linkedTile = linked > 0 ? document.querySelector( '.bn-media-tile[data-bn-media-id="' + linked + '"]' ) : null;
-	if ( linkedTile ) { linkedTile.click(); }
+	// A link to one item on a Media tab (?bn_media=ID, a media notification's Open) opens it,
+	// once the page has loaded: the REST client is a deferred module that runs after this script.
+	function openLinked() {
+		var linked = parseInt( new URLSearchParams( window.location.search ).get( 'bn_media' ), 10 );
+		var linkedTile = linked > 0 ? document.querySelector( '.bn-media-tile[data-bn-media-id="' + linked + '"]' ) : null;
+		if ( linkedTile ) { linkedTile.click(); }
+	}
+	if ( 'complete' === document.readyState ) { openLinked(); } else { window.addEventListener( 'load', openLinked ); }
 
 	document.addEventListener( 'keydown', function ( e ) {
 		if ( ! overlay || overlay.hidden ) { return; }

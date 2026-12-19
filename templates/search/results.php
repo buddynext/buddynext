@@ -235,6 +235,7 @@ if ( '' !== $raw_query ) {
 		$content      = (string) ( $item['content'] ?? '' );
 		$row->content = '' !== $content ? $content : (string) ( $item['title'] ?? '' );
 		$row->title   = (string) ( $item['title'] ?? '' );
+		$row->url     = (string) ( $item['url'] ?? '' );
 		return $row;
 	};
 
