@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Get support
+    url: https://wbcomdesigns.com/support/
+    about: Questions, setup help and licence issues go to the support desk.
+  - name: Documentation
+    url: https://docs.wbcomdesigns.com/products/buddynext/
+    about: Guides for setup, settings and developers.
+  - name: Report a security vulnerability
+    url: https://github.com/buddynext/buddynext/security/advisories/new
+    about: Report security problems privately, not as a public issue.
