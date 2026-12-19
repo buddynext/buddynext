@@ -1545,7 +1545,11 @@ const messagesStore = store( 'buddynext/messages', {
 
 		// ── Delete conversation ──────────────────────────────────────────────────
 		openDeleteConfirm() {
-			getContext().confirmOpen = true;
+			const ctx = getContext();
+			// The info panel hands off to the confirm: both are top-layer modals, so
+			// leaving the panel open would cover the confirm and swallow its clicks.
+			ctx.infoPanelOpen = false;
+			ctx.confirmOpen   = true;
 		},
 		closeDeleteConfirm() {
 			getContext().confirmOpen = false;
