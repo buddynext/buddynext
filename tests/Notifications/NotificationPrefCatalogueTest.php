@@ -90,6 +90,17 @@ class NotificationPrefCatalogueTest extends \WP_UnitTestCase {
 	 *
 	 * @return void
 	 */
+	/**
+	 * With digests switched off the Growth section does not mention digests.
+	 */
+	public function test_growth_label_drops_digests_when_digests_are_off(): void {
+		$catalogue = new NotificationPrefCatalogue();
+		update_option( 'buddynext_digest_frequency', 'weekly' );
+		$this->assertSame( 'Growth and digests', $catalogue->group_label( NotificationPrefCatalogue::GROUP_GROWTH ) );
+		update_option( 'buddynext_digest_frequency', 'never' );
+		$this->assertSame( 'Growth', $catalogue->group_label( NotificationPrefCatalogue::GROUP_GROWTH ) );
+	}
+
 	public function test_grouped_returns_six_known_groups(): void {
 		$grouped = ( new NotificationPrefCatalogue() )->grouped();
 

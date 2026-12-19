@@ -696,7 +696,8 @@ class NotificationPrefCatalogue {
 			case self::GROUP_MODERATION:
 				return __( 'Moderation', 'buddynext' );
 			case self::GROUP_GROWTH:
-				return __( 'Growth and digests', 'buddynext' );
+				// With digests off the section holds no digest rows, so it does not promise any.
+				return EmailSender::digests_enabled() ? __( 'Growth and digests', 'buddynext' ) : __( 'Growth', 'buddynext' );
 			default:
 				/**
 				 * Filter the settings-section label of a group BuddyNext does not own

@@ -217,7 +217,7 @@ do_action( 'buddynext_notification_prefs_before', $current_user_id );
 				<span class="bn-prefs-channel__icon" aria-hidden="true"><?php buddynext_icon( 'mail' ); ?></span>
 				<span class="bn-prefs-channel__body">
 					<span class="bn-prefs-channel__label"><?php esc_html_e( 'Email', 'buddynext' ); ?></span>
-					<span class="bn-prefs-channel__sub"><?php esc_html_e( 'Send transactional and digest emails.', 'buddynext' ); ?></span>
+					<span class="bn-prefs-channel__sub"><?php echo esc_html( $digests_enabled ? __( 'Send transactional and digest emails.', 'buddynext' ) : __( 'Send transactional emails.', 'buddynext' ) ); ?></span>
 				</span>
 			</label>
 
