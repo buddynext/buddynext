@@ -1664,6 +1664,7 @@ class AssetService {
 					'autoJoinApplyStarted'            => __( 'Adding existing members. You will get a notice when it is done.', 'buddynext' ),
 					'autoJoinApplyDone'               => __( 'Existing members added.', 'buddynext' ),
 					'autoJoinApplyFailed'             => __( 'Could not add existing members.', 'buddynext' ),
+					'autoJoinApplyNone'               => __( 'Every existing member who matches auto-join is already in this space.', 'buddynext' ),
 					'inviteRevokeBody'                => __( 'The current link stops working immediately and can’t be restored. People who already joined stay members.', 'buddynext' ),
 					'inviteRevokeConfirm'             => __( 'Turn off link', 'buddynext' ),
 					'inviteRevoked'                   => __( 'Invite link turned off.', 'buddynext' ),

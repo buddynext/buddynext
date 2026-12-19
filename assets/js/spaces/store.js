@@ -1027,7 +1027,9 @@ var storeInstance = store( 'buddynext/spaces', {
 			try {
 				var res = await restFetch( '/spaces/' + btn.getAttribute( 'data-space-id' ) + '/auto-join/apply', { method: 'POST', nonce: resolveNonce(), toastOnError: false } );
 				if ( res.ok ) {
-					bnReloadWithToast( res.data && res.data.running ? t( 'autoJoinApplyStarted', '' ) : t( 'autoJoinApplyDone', '' ), 'success' );
+					var msg = res.data && res.data.running ? t( 'autoJoinApplyStarted', '' )
+						: ( res.data && res.data.added > 0 ? t( 'autoJoinApplyDone', '' ) : t( 'autoJoinApplyNone', '' ) );
+					bnReloadWithToast( msg, res.data && ( res.data.running || res.data.added > 0 ) ? 'success' : 'info' );
 					return;
 				}
 				btn.disabled = false;

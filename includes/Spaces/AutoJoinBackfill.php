@@ -274,6 +274,16 @@ final class AutoJoinBackfill {
 			 WHERE ( m.user_id IS NULL OR m.status IN ( 'invited', 'pending' ) )",
 			$space_id
 		) . ' AND ' . \BuddyNext\Auth\ApprovalGuard::held_where( 'u.ID' );
+		// Suspended and Space-banned members are refused by join_ids(); leave them out of
+		// the count too, so the button never offers people it cannot add.
+		$sql      .= $wpdb->prepare(
+			" AND NOT EXISTS ( SELECT 1 FROM {$wpdb->prefix}bn_space_bans b WHERE b.space_id = %d AND b.user_id = u.ID )",
+			$space_id
+		);
+		$suspended = buddynext_service( 'moderation' )->active_suspended_user_ids();
+		if ( $suspended ) {
+			$sql .= ' AND u.ID NOT IN ( ' . implode( ',', array_map( 'absint', $suspended ) ) . ' )';
+		}
 		if ( is_multisite() ) {
 			$sql .= $wpdb->prepare(
 				" AND EXISTS ( SELECT 1 FROM {$wpdb->usermeta} c WHERE c.user_id = u.ID AND c.meta_key = %s )",

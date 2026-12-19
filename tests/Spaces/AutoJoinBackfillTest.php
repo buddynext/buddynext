@@ -144,16 +144,26 @@ class AutoJoinBackfillTest extends \WP_UnitTestCase {
 	}
 
 	/**
-	 * A member awaiting approval or suspended is not added, and is not counted.
+	 * A member awaiting approval, suspended or banned from the space is not added, and is not counted.
 	 */
 	public function test_held_and_suspended_members_are_skipped(): void {
 		$held      = (int) self::factory()->user->create();
 		$suspended = (int) self::factory()->user->create();
 		$free      = (int) self::factory()->user->create();
 		update_user_meta( $held, 'bn_pending_approval', '1' );
+		$banned = (int) self::factory()->user->create();
 		( new \BuddyNext\Moderation\ModerationService() )->suspend( $suspended, 'test', 7 );
 		$space    = $this->space();
 		$backfill = new AutoJoinBackfill();
+		global $wpdb;
+		$wpdb->insert(
+			$wpdb->prefix . 'bn_space_bans',
+			array(
+				'space_id'  => $space,
+				'user_id'   => $banned,
+				'banned_by' => $this->owner,
+			)
+		);
 
 		$before = $backfill->count( $space );
 		$backfill->start( $space, true );
@@ -162,7 +172,8 @@ class AutoJoinBackfillTest extends \WP_UnitTestCase {
 		$this->assertTrue( $members->is_member( $space, $free ) );
 		$this->assertFalse( $members->is_member( $space, $held ), 'An account awaiting approval is not added.' );
 		$this->assertFalse( $members->is_member( $space, $suspended ), 'A suspended account is not added.' );
-		$this->assertSame( 1, $backfill->count( $space ), 'Only the suspended member is left: the count leaves held accounts out.' );
+		$this->assertFalse( $members->is_member( $space, $banned ), 'A member banned from this space is not added.' );
+		$this->assertSame( 0, $backfill->count( $space ), 'Held and suspended members are not counted, so nothing is left to offer.' );
 		$this->assertGreaterThan( 0, $before );
 	}
 
