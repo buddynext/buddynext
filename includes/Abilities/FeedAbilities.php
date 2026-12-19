@@ -354,59 +354,63 @@ final class FeedAbilities {
 			'description' => $what,
 		);
 
-		$registry->add(
-			'buddynext-feed/schedule-post',
-			array(
-				'label'         => __( 'Schedule a post', 'buddynext' ),
-				'description'   => __( 'Saves a text post as the current member to publish at a future time, on their profile or in a Space they may post in. Needs the schedule-post permission; the community\'s posting rules apply.', 'buddynext' ),
-				'category'      => 'buddynext-feed',
-				'readonly'      => false,
-				'rest'          => array( 'POST', '/buddynext/v1/posts' ),
-				'input_schema'  => Registry::input(
-					array(
-						'content'      => array(
-							'type'      => 'string',
-							'minLength' => 1,
+		// Off means gone: with Scheduled posts off, POST /posts publishes now, so a
+		// schedule-post call would put the post live early.
+		if ( buddynext_feature_enabled( 'scheduled-posts' ) ) {
+			$registry->add(
+				'buddynext-feed/schedule-post',
+				array(
+					'label'         => __( 'Schedule a post', 'buddynext' ),
+					'description'   => __( 'Saves a text post as the current member to publish at a future time, on their profile or in a Space they may post in. Needs the schedule-post permission; the community\'s posting rules apply.', 'buddynext' ),
+					'category'      => 'buddynext-feed',
+					'readonly'      => false,
+					'rest'          => array( 'POST', '/buddynext/v1/posts' ),
+					'input_schema'  => Registry::input(
+						array(
+							'content'      => array(
+								'type'      => 'string',
+								'minLength' => 1,
+							),
+							'scheduled_at' => $utc( __( 'When to publish, in UTC as Y-m-d H:i:s. Must be in the future.', 'buddynext' ) ),
+							'space_id'     => $id( __( 'Post in this Space instead of the profile.', 'buddynext' ) ),
+							'privacy'      => array(
+								'type' => 'string',
+								'enum' => PostService::valid_privacy_values(),
+							),
 						),
-						'scheduled_at' => $utc( __( 'When to publish, in UTC as Y-m-d H:i:s. Must be in the future.', 'buddynext' ) ),
-						'space_id'     => $id( __( 'Post in this Space instead of the profile.', 'buddynext' ) ),
-						'privacy'      => array(
-							'type' => 'string',
-							'enum' => PostService::valid_privacy_values(),
-						),
+						array( 'content', 'scheduled_at' )
 					),
-					array( 'content', 'scheduled_at' )
-				),
-				'output_schema' => $post,
-			)
-		);
+					'output_schema' => $post,
+				)
+			);
 
-		$registry->add(
-			'buddynext-feed/list-scheduled-posts',
-			array(
-				'label'         => __( 'List my scheduled posts', 'buddynext' ),
-				'description'   => __( 'Returns one page of the current member\'s scheduled posts, soonest first. Pass next_cursor back as cursor for the next page.', 'buddynext' ),
-				'category'      => 'buddynext-feed',
-				'readonly'      => true,
-				'rest'          => array( 'GET', '/buddynext/v1/me/scheduled-posts' ),
-				'input_schema'  => Registry::input(
-					array(
-						'per_page' => $page + array( 'maximum' => 100 ),
-						'cursor'   => array( 'type' => 'string' ),
-					)
-				),
-				'output_schema' => Registry::output(
-					array(
-						'items'       => array(
-							'type'  => 'array',
-							'items' => $post,
-						),
-						'next_cursor' => array( 'type' => array( 'string', 'null' ) ),
+			$registry->add(
+				'buddynext-feed/list-scheduled-posts',
+				array(
+					'label'         => __( 'List my scheduled posts', 'buddynext' ),
+					'description'   => __( 'Returns one page of the current member\'s scheduled posts, soonest first. Pass next_cursor back as cursor for the next page.', 'buddynext' ),
+					'category'      => 'buddynext-feed',
+					'readonly'      => true,
+					'rest'          => array( 'GET', '/buddynext/v1/me/scheduled-posts' ),
+					'input_schema'  => Registry::input(
+						array(
+							'per_page' => $page + array( 'maximum' => 100 ),
+							'cursor'   => array( 'type' => 'string' ),
+						)
 					),
-					array( 'items' )
-				),
-			)
-		);
+					'output_schema' => Registry::output(
+						array(
+							'items'       => array(
+								'type'  => 'array',
+								'items' => $post,
+							),
+							'next_cursor' => array( 'type' => array( 'string', 'null' ) ),
+						),
+						array( 'items' )
+					),
+				)
+			);
+		}
 
 		$registry->add(
 			'buddynext-feed/get-my-draft',

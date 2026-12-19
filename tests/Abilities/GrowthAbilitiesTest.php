@@ -155,18 +155,19 @@ class GrowthAbilitiesTest extends AbilityParityTestCase {
 		update_option(
 			'buddynext_features',
 			array(
-				'hashtags'      => false,
-				'announcements' => false,
-				'onboarding'    => false,
+				'hashtags'        => false,
+				'announcements'   => false,
+				'onboarding'      => false,
+				'scheduled-posts' => false,
 			)
 		);
 		$names = array_keys( ( new Abilities() )->registry()->abilities() );
 
-		foreach ( array( 'buddynext-hashtags/list-trending-hashtags', 'buddynext-hashtags/follow-hashtag', 'buddynext-hashtags/unfollow-hashtag', 'buddynext-feed/announce', 'buddynext-feed/end-announcement', 'buddynext-onboarding/get-onboarding-status' ) as $name ) {
+		foreach ( array( 'buddynext-hashtags/list-trending-hashtags', 'buddynext-hashtags/follow-hashtag', 'buddynext-hashtags/unfollow-hashtag', 'buddynext-feed/announce', 'buddynext-feed/end-announcement', 'buddynext-onboarding/get-onboarding-status', 'buddynext-feed/schedule-post', 'buddynext-feed/list-scheduled-posts' ) as $name ) {
 			$this->assertNotContains( $name, $names, "$name is gone while its feature is off." );
 		}
 		$this->assertContains( 'buddynext-search/search-community', $names, 'Abilities of features that stay on remain.' );
-		$this->assertContains( 'buddynext-feed/schedule-post', $names );
+		$this->assertContains( 'buddynext-feed/get-my-draft', $names );
 	}
 
 	public function test_an_ability_runs_over_the_abilities_rest_api(): void {

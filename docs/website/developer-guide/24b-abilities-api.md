@@ -86,8 +86,8 @@ Category `buddynext-feed`.
 | `buddynext-feed/bookmark-post` | POST | `id`* | `bookmarked` | A signed-in member, with Bookmarks on. | POST `/posts/{id}/bookmark` |
 | `buddynext-feed/remove-bookmark` | POST | `id`* | `bookmarked` | A signed-in member. | DELETE `/posts/{id}/bookmark` |
 | `buddynext-feed/list-bookmarks` | GET | `expand`, `per_page`, `page` | `ids`, `items` | A signed-in member. | GET `/me/bookmarks` |
-| `buddynext-feed/schedule-post` | POST | `content`*, `scheduled_at`* (UTC `Y-m-d H:i:s`), `space_id`, `privacy` | `id`, `user_id`, `type`, `content`, `privacy`, `status`, `comment_count`, `created_at` | A signed-in member who may post and holds the schedule-post permission (members by default). | POST `/posts` |
-| `buddynext-feed/list-scheduled-posts` | GET | `per_page`, `cursor` | `items`, `next_cursor` | A signed-in member (their own). | GET `/me/scheduled-posts` |
+| `buddynext-feed/schedule-post` | POST | `content`*, `scheduled_at`* (UTC `Y-m-d H:i:s`), `space_id`, `privacy` | `id`, `user_id`, `type`, `content`, `privacy`, `status`, `comment_count`, `created_at` | A signed-in member who may post and holds the schedule-post permission (members by default). Registered only while Scheduled posts is on. | POST `/posts` |
+| `buddynext-feed/list-scheduled-posts` | GET | `per_page`, `cursor` | `items`, `next_cursor` | A signed-in member (their own). Registered only while Scheduled posts is on. | GET `/me/scheduled-posts` |
 | `buddynext-feed/get-my-draft` | GET | none | `payload` | A signed-in member (their own). | GET `/me/drafts` |
 | `buddynext-feed/announce` | POST | `content`*, `announcement_expires_at` (UTC `Y-m-d H:i:s`) | `id`, `user_id`, `type`, `content`, `privacy`, `status`, `comment_count`, `created_at` | A role holding the announce permission (community admins by default). Registered only while Announcements is on. | POST `/posts` with `type=announcement` |
 | `buddynext-feed/end-announcement` | POST | `id`* | `ended` | A role holding the announce permission. Registered only while Announcements is on. | POST `/feed/announcements/{id}/end` |
