@@ -4,7 +4,7 @@
 
 <h1 align="center"><a href="https://wbcomdesigns.com/downloads/wbcom-collection/">Wbcom Collection</a></h1>
 
-<p align="center"><strong>Every Wbcom plugin for building a community, a course site, a directory or a booking business, plus the themes that carry them. BuddyNext is the hub.</strong></p>
+<p align="center"><strong>A self-hosted online community platform for WordPress: communities, forums, courses, directories, job boards, events and bookings. BuddyNext is the hub.</strong></p>
 
 <p align="center">
   <a href="https://github.com/buddynext/buddynext/releases/latest"><img src="https://img.shields.io/github/v/release/buddynext/buddynext?label=release&color=2563eb" alt="Latest release"></a>
@@ -17,7 +17,7 @@
 
 The [Wbcom Collection](https://wbcomdesigns.com/downloads/wbcom-collection/) is one family of self-hosted WordPress plugins and themes from one team: one design language with light and dark mode, one account, one set of docs. Licences, bundles and pricing are on the [Collection page](https://wbcomdesigns.com/downloads/wbcom-collection/).
 
-This repository is **BuddyNext**, the community engine and the hub the family plugs into. Each partner plugin works on its own. Install it next to BuddyNext and BuddyNext surfaces its content on the member profile, in the feed and in search; without the partner plugin, that part of BuddyNext stays hidden.
+This repository is **BuddyNext**, the WordPress community plugin and social network engine at the centre, and the hub the family plugs into. Each partner plugin works on its own. Install it next to BuddyNext and BuddyNext surfaces its content on the member profile, in the feed and in search; without the partner plugin, that part of BuddyNext stays hidden.
 
 ## Start free
 
@@ -31,7 +31,7 @@ You can build a working community without buying anything:
 | Wbcom Essential | Blocks and widgets that match the theme | [Download](https://wbcomdesigns.com/downloads/wbcom-essential/) |
 | WB Gamification | Points, badges and levels inside BuddyNext | [Download](https://wbcomdesigns.com/downloads/wb-gamification/) |
 
-What a free stack is good for: a member community or club, an alumni or customer network, a creator's fan community, a company intranet with Spaces per team, or a support community. Add a product from the family when you need forums, courses, jobs, listings, events or bookings, and add BuddyNext Pro when you want to charge for access.
+What a free stack is good for: a member community or club, an alumni or customer network, a creator's fan community, a WordPress intranet with Spaces per team, or a support community. It is a self-hosted alternative to Skool, Circle and Mighty Networks, where you own the members, the data and the domain. Add a product from the family when you need forums, courses, jobs, listings, events or bookings, and add BuddyNext Pro when you want to charge for access.
 
 ## The family
 
@@ -55,7 +55,7 @@ What a free stack is good for: a member community or club, an alumni or customer
 | Support and feedback | Product Roadmap | A public roadmap with voting and feedback | |
 | Themes | Reign and BuddyX Pro | Themes with light and dark mode | BuddyNext pages sit inside the theme, and BuddyX pages run full width. [Choosing a theme](https://docs.wbcomdesigns.com/products/buddynext/getting-started/02a-choosing-a-theme/) |
 
-Also supported: [Member Blog](https://wbcomdesigns.com/downloads/buddypress-member-blog/) adds an Articles tab to every profile ([guide](https://docs.wbcomdesigns.com/products/buddynext/integrations/09-member-blog/)). BuddyNext also works with Yoast SEO, Rank Math, All in One SEO, SEOPress, The SEO Framework and Slim SEO ([guide](https://docs.wbcomdesigns.com/products/buddynext/integrations/11-seo-plugins/)), and sends outbound webhooks ([guide](https://docs.wbcomdesigns.com/products/buddynext/integrations/06-outbound-webhooks/)). To move a BuddyPress or BuddyBoss community across, use [BuddyNext Importer](https://github.com/buddynext/buddynext-importer).
+Also supported: [Member Blog](https://wbcomdesigns.com/downloads/buddypress-member-blog/) adds an Articles tab to every profile ([guide](https://docs.wbcomdesigns.com/products/buddynext/integrations/09-member-blog/)). BuddyNext also works with Yoast SEO, Rank Math, All in One SEO, SEOPress, The SEO Framework and Slim SEO ([guide](https://docs.wbcomdesigns.com/products/buddynext/integrations/11-seo-plugins/)), and sends outbound webhooks ([guide](https://docs.wbcomdesigns.com/products/buddynext/integrations/06-outbound-webhooks/)). Switching from BuddyPress, BuddyBoss, PeepSo, FluentCommunity or Ultimate Member? [BuddyNext Importer](https://github.com/buddynext/buddynext-importer) moves members, groups and activity across.
 
 ## How the family works together
 
