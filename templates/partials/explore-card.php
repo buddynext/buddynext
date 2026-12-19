@@ -376,7 +376,7 @@ $bn_frame = static function ( array $f ) use ( $bn_av, $bn_atone, $bn_aname, $bn
 				<?php if ( $bn_reactions > 0 ) : ?>
 					<span title="<?php esc_attr_e( 'Reactions', 'buddynext' ); ?>"><?php buddynext_icon( 'heart' ); ?><?php echo esc_html( number_format_i18n( $bn_reactions ) ); ?></span>
 				<?php endif; ?>
-				<?php if ( $bn_comments > 0 ) : ?>
+				<?php if ( $bn_comments > 0 && buddynext_feature_enabled( 'comments' ) ) : ?>
 					<span title="<?php esc_attr_e( 'Comments', 'buddynext' ); ?>"><?php buddynext_icon( 'message-circle' ); ?><?php echo esc_html( number_format_i18n( $bn_comments ) ); ?></span>
 				<?php endif; ?>
 			</span>

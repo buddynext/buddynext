@@ -236,6 +236,15 @@ class ExploreCardFrameTest extends \WP_UnitTestCase {
 		$this->assertStringContainsString( 'Read more', $html );
 	}
 
+	public function test_the_comment_count_follows_the_comments_switch(): void {
+		$id = $this->make_post( 'Counted post', array( 'comment_count' => 3 ) );
+		$this->assertStringContainsString( 'title="Comments"', $this->card( $id, 'post-text' ) );
+
+		update_option( 'buddynext_features', array( 'comments' => 0 ) );
+		$this->assertStringNotContainsString( 'title="Comments"', $this->card( $id, 'post-text' ), 'Comments off: no comment count on the card.' );
+		delete_option( 'buddynext_features' );
+	}
+
 	public function test_a_poll_shows_its_options_and_its_author(): void {
 		$id   = (int) ( new PostService() )->create( $this->author, array( 'content' => 'Which day?', 'type' => 'poll', 'options' => array( 'Saturday', 'Sunday', 'Friday', 'Monday' ) ) );
 		$html = $this->card( $id, 'post-poll' );
