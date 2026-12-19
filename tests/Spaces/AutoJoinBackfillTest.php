@@ -144,6 +144,43 @@ class AutoJoinBackfillTest extends \WP_UnitTestCase {
 	}
 
 	/**
+	 * A member awaiting approval or suspended is not added, and is not counted.
+	 */
+	public function test_held_and_suspended_members_are_skipped(): void {
+		$held      = (int) self::factory()->user->create();
+		$suspended = (int) self::factory()->user->create();
+		$free      = (int) self::factory()->user->create();
+		update_user_meta( $held, 'bn_pending_approval', '1' );
+		( new \BuddyNext\Moderation\ModerationService() )->suspend( $suspended, 'test', 7 );
+		$space    = $this->space();
+		$backfill = new AutoJoinBackfill();
+
+		$before = $backfill->count( $space );
+		$backfill->start( $space, true );
+
+		$members = new SpaceMemberService();
+		$this->assertTrue( $members->is_member( $space, $free ) );
+		$this->assertFalse( $members->is_member( $space, $held ), 'An account awaiting approval is not added.' );
+		$this->assertFalse( $members->is_member( $space, $suspended ), 'A suspended account is not added.' );
+		$this->assertSame( 1, $backfill->count( $space ), 'Only the suspended member is left: the count leaves held accounts out.' );
+		$this->assertGreaterThan( 0, $before );
+	}
+
+	/**
+	 * A queued page stops when the member-type filter changed after the admin started the run.
+	 */
+	public function test_a_queued_page_stops_when_the_filter_changed(): void {
+		$user  = (int) self::factory()->user->create();
+		// The admin started the run limited to mentors; the owner has since cleared the filter (everyone).
+		$space = $this->space();
+
+		( new AutoJoinBackfill() )->run_page( $space, 0, 0, 'mentor' );
+
+		$this->assertFalse( ( new SpaceMemberService() )->is_member( $space, $user ), 'The run stops instead of adding everyone.' );
+		$this->assertSame( array( 0, 0 ), $this->owner_notices( $space ), 'Nobody was added, so no notice.' );
+	}
+
+	/**
 	 * Nothing runs while auto-join is off, and the route is site-admin only.
 	 */
 	public function test_refused_when_off_and_for_non_admins(): void {

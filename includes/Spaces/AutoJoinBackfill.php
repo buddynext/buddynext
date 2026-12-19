@@ -47,7 +47,7 @@ final class AutoJoinBackfill {
 	 * @return void
 	 */
 	public function register(): void {
-		add_action( self::HOOK, array( $this, 'run_page' ), 10, 3 );
+		add_action( self::HOOK, array( $this, 'run_page' ), 10, 4 );
 	}
 
 	/**
@@ -121,7 +121,7 @@ final class AutoJoinBackfill {
 			return new \WP_Error( 'bn_auto_join_running', __( 'Existing members are already being added to this space.', 'buddynext' ), array( 'status' => 409 ) );
 		}
 		if ( ! $inline ) {
-			return $this->page( $space_id, 0, 0 );
+			return $this->page( $space_id, 0, 0, $this->filter( $space_id ) );
 		}
 		$added = 0;
 		$after = 0;
@@ -142,30 +142,45 @@ final class AutoJoinBackfill {
 	 * @param mixed $space_id Space.
 	 * @param mixed $after    Resume after this user ID.
 	 * @param mixed $added    Members added by earlier pages.
+	 * @param mixed $filter   Member-type filter the admin started the run with.
 	 * @return void
 	 */
-	public function run_page( $space_id = 0, $after = 0, $added = 0 ): void {
+	public function run_page( $space_id = 0, $after = 0, $added = 0, $filter = '' ): void {
 		$space_id = (int) $space_id;
-		// Auto-join switched off mid-run: stop, and tell the owner what was added.
-		if ( $space_id <= 0 || ! $this->enabled( $space_id ) ) {
+		// Auto-join switched off or its filter changed mid-run: the admin approved
+		// the run as it stood, so stop and tell the owner what was added.
+		if ( $space_id <= 0 || ! $this->enabled( $space_id ) || (string) $filter !== $this->filter( $space_id ) ) {
 			$this->summarise( $space_id, (int) $added );
 			return;
 		}
-		$this->page( $space_id, (int) $after, (int) $added );
+		$this->page( $space_id, (int) $after, (int) $added, (string) $filter );
+	}
+
+	/**
+	 * The Space's member-type filter, normalised (sorted slugs, comma-joined).
+	 *
+	 * @param int $space_id Space.
+	 * @return string
+	 */
+	private function filter( int $space_id ): string {
+		$types = array_values( array_unique( array_filter( array_map( 'sanitize_key', explode( ',', (string) get_space_meta( $space_id, 'auto_join_member_types', true ) ) ) ) ) );
+		sort( $types );
+		return implode( ',', $types );
 	}
 
 	/**
 	 * Join one page, then queue the next or send the summary.
 	 *
-	 * @param int $space_id Space.
-	 * @param int $after    Cursor: last user ID handled.
-	 * @param int $added    Running total from earlier pages.
+	 * @param int    $space_id Space.
+	 * @param int    $after    Cursor: last user ID handled.
+	 * @param int    $added    Running total from earlier pages.
+	 * @param string $filter   Member-type filter the run started with.
 	 * @return int Members added on this page.
 	 */
-	private function page( int $space_id, int $after, int $added ): int {
+	private function page( int $space_id, int $after, int $added, string $filter ): int {
 		$ids   = $this->candidates( $space_id, $after );
 		$count = $this->join_ids( $space_id, $ids );
-		if ( count( $ids ) >= $this->page_size() && CronScheduler::enqueue_once( self::HOOK, array( $space_id, (int) max( $ids ), $added + $count ) ) ) {
+		if ( count( $ids ) >= $this->page_size() && CronScheduler::enqueue_once( self::HOOK, array( $space_id, (int) max( $ids ), $added + $count, $filter ) ) ) {
 			return $count;
 		}
 		$this->summarise( $space_id, $added + $count );
@@ -185,6 +200,11 @@ final class AutoJoinBackfill {
 		++self::$depth;
 		try {
 			foreach ( $ids as $user_id ) {
+				// join() leaves account holds to the REST gate; a suspended member is
+				// refused here the way POST /spaces/{id}/join refuses them.
+				if ( ! buddynext_can( (int) $user_id, 'buddynext-spaces/join', array( 'space_id' => $space_id ) ) ) {
+					continue;
+				}
 				if ( true === $members->join( $space_id, (int) $user_id ) ) {
 					++$added;
 				}
@@ -253,14 +273,14 @@ final class AutoJoinBackfill {
 			"LEFT JOIN {$wpdb->prefix}bn_space_members m ON m.space_id = %d AND m.user_id = u.ID
 			 WHERE ( m.user_id IS NULL OR m.status IN ( 'invited', 'pending' ) )",
 			$space_id
-		);
+		) . ' AND ' . \BuddyNext\Auth\ApprovalGuard::held_where( 'u.ID' );
 		if ( is_multisite() ) {
 			$sql .= $wpdb->prepare(
 				" AND EXISTS ( SELECT 1 FROM {$wpdb->usermeta} c WHERE c.user_id = u.ID AND c.meta_key = %s )",
 				$wpdb->get_blog_prefix() . 'capabilities'
 			);
 		}
-		$types = array_values( array_filter( array_map( 'sanitize_key', explode( ',', (string) get_space_meta( $space_id, 'auto_join_member_types', true ) ) ) ) );
+		$types = array_filter( explode( ',', $this->filter( $space_id ) ) );
 		if ( $types ) {
 			$in   = implode( ',', array_fill( 0, count( $types ), '%s' ) );
 			$sql .= $wpdb->prepare(
