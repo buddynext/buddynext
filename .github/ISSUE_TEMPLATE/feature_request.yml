@@ -1,0 +1,19 @@
+name: Feature request
+description: Suggest an improvement to BuddyNext.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What are you trying to do that BuddyNext does not let you do?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Suggested solution
+  - type: textarea
+    id: alt
+    attributes:
+      label: Alternatives you tried

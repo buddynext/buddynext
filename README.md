@@ -2,9 +2,9 @@
   <img src="assets/images/pwa/icon-192.png" width="96" alt="BuddyNext">
 </p>
 
-<h1 align="center">BuddyNext</h1>
+<h1 align="center"><a href="https://wbcomdesigns.com/downloads/wbcom-collection/">Wbcom Collection</a></h1>
 
-<p align="center"><strong>A community platform for WordPress: activity feed, spaces, member profiles, messaging and moderation in one plugin.</strong></p>
+<p align="center"><strong>A self-hosted online community platform for WordPress: communities, forums, courses, directories, job boards, events and bookings. BuddyNext is the hub.</strong></p>
 
 <p align="center">
   <a href="https://github.com/buddynext/buddynext/releases/latest"><img src="https://img.shields.io/github/v/release/buddynext/buddynext?label=release&color=2563eb" alt="Latest release"></a>
@@ -15,56 +15,64 @@
 
 ---
 
-BuddyNext turns a WordPress site into a social community. It is REST-first (the web UI and the installable app read the same endpoints) and built on the WordPress Interactivity API, with no build step needed to run it.
+The [Wbcom Collection](https://wbcomdesigns.com/downloads/wbcom-collection/) is one family of self-hosted WordPress plugins and themes from one team: one design language with light and dark mode, one account, one set of docs. Licences, bundles and pricing are on the [Collection page](https://wbcomdesigns.com/downloads/wbcom-collection/).
 
-## What it does
+This repository is **BuddyNext**, the WordPress community plugin and social network engine at the centre, and the hub the family plugs into. Each partner plugin works on its own. Install it next to BuddyNext and BuddyNext surfaces its content on the member profile, in the feed and in search; without the partner plugin, that part of BuddyNext stays hidden.
 
-### Activity and content
-- Activity feed with For You, Following, Spaces and Network views.
-- Text, link and poll posts with per-post privacy.
-- Reactions (six built-in), threaded comments, bookmarks and scheduled posts.
-- Hashtags with trending topics and per-tag pages.
-- Site-wide announcements that members can dismiss.
+## Start free
 
-### Spaces
-- Public, private and hidden spaces with roles, join requests, categories and sub-spaces.
-- Per-space feeds, search and moderation.
-- Featured spaces and shareable invite links.
+You can build a working community without buying anything:
 
-### Members and profiles
-- Profile field groups with field-level visibility, avatar and cover, and a vanity profile slug.
-- Follows, connections, block and mute.
-- Member directory, member types and email invitations.
-- Setup wizard and a member onboarding flow.
+| Free piece | What it gives you | Get it |
+|---|---|---|
+| BuddyNext | Feed, Spaces, profiles, messaging, notifications and moderation | [Releases](https://github.com/buddynext/buddynext/releases/latest) |
+| BuddyX theme | A free community theme with light and dark mode, also on WordPress.org | [WordPress.org](https://wordpress.org/themes/buddyx/) |
+| Wbcom Demo Installer | Builds a working demo in minutes, and removes it cleanly | [Download](https://wbcomdesigns.com/downloads/wbcom-demo-installer/) |
+| Wbcom Essential | Blocks and widgets that match the theme | [Download](https://wbcomdesigns.com/downloads/wbcom-essential/) |
+| WB Gamification | Points, badges and levels inside BuddyNext | [Download](https://wbcomdesigns.com/downloads/wordpress-gamification-plugin/) |
 
-### Messaging and companions
-- Direct messaging and media galleries through the [MediaVerse](https://wbcomdesigns.com/downloads/mediaverse/) bridge.
-- Bridges for Jetonomy, WB Gamification, WP Career Board, Learnomy, WB Listora, Eventonomy and Member Blog, managed from the companion screen in wp-admin.
-- To move an existing BuddyPress or BuddyBoss community across, use [BuddyNext Importer](https://github.com/buddynext/buddynext-importer).
+What a free stack is good for: a member community or club, an alumni or customer network, a creator's fan community, a WordPress intranet with Spaces per team, or a support community. It is a self-hosted alternative to Skool, Circle and Mighty Networks, where you own the members, the data and the domain. Add a product from the family when you need forums, courses, jobs, listings, events or bookings, and add BuddyNext Pro when you want to charge for access.
 
-### Moderation and safety
-- Reports, a review queue, strikes, suspensions, appeals and shadow-ban.
-- Content warnings, banned words and an auto-hide threshold.
-- A front-end Community Admin hub for moderators.
+## The family
 
-### Accounts
-- Login and signup with honeypot, time-trap and rate limiting.
-- Email verification, optional TOTP two-factor authentication, social login and account data export and deletion.
+"Works inside BuddyNext" is filled in only where this repository has a bridge or an integration guide. Rows marked Pro also need [BuddyNext Pro](https://wbcomdesigns.com/downloads/buddynext-pro/) active.
 
-### Platform
-- Progressive Web App support (manifest and service worker served over REST).
-- Outbound webhooks.
-- White-label admin menu and plugin isolation on community pages.
-- Translation-ready (text domain `buddynext`).
+| Use | Product | What it is | Works inside BuddyNext |
+|---|---|---|---|
+| Run a community | [BuddyNext](https://wbcomdesigns.com/downloads/buddynext/) | The community engine: feed, spaces, profiles, messaging | This plugin |
+| Run a community | [Jetonomy](https://wbcomdesigns.com/downloads/jetonomy/) | Forums and Q&A with accepted answers | Discussions link and profile tab, a forum per Space, discussion cards in the feed. [Guide](https://docs.wbcomdesigns.com/products/buddynext/integrations/03-jetonomy/) |
+| Run a community | [MediaVerse](https://wbcomdesigns.com/downloads/mediaverse/) | Photo, video and audio sharing | Media in posts, messaging in the BuddyNext inbox. [Guide](https://docs.wbcomdesigns.com/products/buddynext/integrations/02-wpmediaverse/) |
+| Run a community | [WB Gamification](https://wbcomdesigns.com/downloads/wordpress-gamification-plugin/) (free) | Points, badges and levels | Achievements tab, shared badges in the feed, Leaderboard link, alerts in the bell. [Guide](https://docs.wbcomdesigns.com/products/buddynext/integrations/04-gamification-addon/) |
+| Sell courses | [Learnomy](https://wbcomdesigns.com/downloads/learnomy/) | Courses, quizzes and signed certificates | Pro. Completions and certificates in the feed, a Portfolio tab, course alerts in the bell. [Guide](https://docs.wbcomdesigns.com/products/buddynext/integrations/08-learnomy/) |
+| Sell courses | [MediaShield](https://wbcomdesigns.com/downloads/mediashield/) | Protected video for members and students | |
+| Directory or job board | [Listora](https://wbcomdesigns.com/downloads/listora/) | Business directories with claims and reviews | Pro. New listings and reviews in the feed and search, a Listings panel on the profile. [Guide](https://docs.wbcomdesigns.com/products/buddynext/integrations/07-listora/) |
+| Directory or job board | [WP Career Board](https://wbcomdesigns.com/downloads/wp-career-board/) | Job boards with employer and candidate dashboards | Pro. Jobs and public resumes in the feed and search, jobs and applications on the profile. [Guide](https://docs.wbcomdesigns.com/products/buddynext/integrations/05-career-board/) |
+| Bookings and client work | [ConnectPress](https://wbcomdesigns.com/downloads/connectpress/) | Appointments and meetings with Zoom, Meet and Teams | Pro. A Meetings tab in each Space and a Calendar tab on the profile. [Guide](https://docs.wbcomdesigns.com/products/buddynext/integrations/12-connectpress-meetings/) |
+| Bookings and client work | [Kanbanomy](https://wbcomdesigns.com/downloads/kanbanomy/) | Client boards, portals and approvals | |
+| Host events | [Eventonomy](https://wbcomdesigns.com/downloads/eventonomy/) | Events, RSVPs and tickets | Pro. Event cards in the feed and in a Space, an Events tab, events in search and the bell. [Guide](https://docs.wbcomdesigns.com/products/buddynext/integrations/10-eventonomy/) |
+| Marketplace or ads | [WP Sell Services](https://wbcomdesigns.com/downloads/wp-sell-services/) | A marketplace where people sell services | |
+| Marketplace or ads | [WB Ad Manager](https://wbcomdesigns.com/downloads/wb-ad-manager/) | Sell ad space and manage campaigns | |
+| Support and feedback | [Product Roadmap](https://wbcomdesigns.com/downloads/product-roadmap/) | A public roadmap with voting and feedback | |
+| Themes | [Reign](https://wbcomdesigns.com/downloads/reign-buddypress-theme/) and [BuddyX Pro](https://wbcomdesigns.com/downloads/buddyx-pro-theme/) | Themes with light and dark mode | BuddyNext pages sit inside the theme, and BuddyX pages run full width. [Choosing a theme](https://docs.wbcomdesigns.com/products/buddynext/getting-started/02a-choosing-a-theme/) |
 
-### Blocks and shortcodes
-19 Gutenberg blocks: Activity Feed, Community Activity, Connection Button, Follow Button, Header User Menu, Member Card, Member Directory, Members Showcase, My Spaces, Notification Bell, Post Composer, Profile Completion Bar, Profile Fields, Profile Header, Search Bar, Space Card, Space Directory, Spaces Showcase and Trending Hashtags.
+Also supported: [Member Blog](https://wbcomdesigns.com/downloads/buddypress-member-blog/) adds an Articles tab to every profile ([guide](https://docs.wbcomdesigns.com/products/buddynext/integrations/09-member-blog/)). BuddyNext also works with Yoast SEO, Rank Math, All in One SEO, SEOPress, The SEO Framework and Slim SEO ([guide](https://docs.wbcomdesigns.com/products/buddynext/integrations/11-seo-plugins/)), and sends outbound webhooks ([guide](https://docs.wbcomdesigns.com/products/buddynext/integrations/06-outbound-webhooks/)). Switching from BuddyPress, BuddyBoss, PeepSo, FluentCommunity or Ultimate Member? [BuddyNext Importer](https://github.com/buddynext/buddynext-importer) moves members, groups and activity across.
 
-8 shortcodes: `buddynext_activity`, `buddynext_people`, `buddynext_spaces`, `buddynext_messages`, `buddynext_notifications`, `buddynext_auth`, `buddynext_community_admin`, `buddynext_search`.
+## How the family works together
 
-## Who it is for
+- **One member profile.** Each partner plugin adds its own tab or panel to the same profile: Discussions, Portfolio (jobs, listings, courses), Events, Articles, Achievements, Calendar.
+- **One feed and one search.** Jobs, listings, events, courses, badges and discussions appear as cards in the activity feed and in community search, under the same privacy rules as every other post.
+- **Spaces carry partner content.** A Space can have its own forum, events, media and meetings, which follow the Space's privacy and member list.
+- **One notification bell.** Partner notifications arrive in the BuddyNext bell, and members switch each type in their notification settings.
+- **One admin hub.** Enable and configure each integration from the companion screen in wp-admin.
+- **Pro gates and monetises the family.** Membership plans and gated Spaces can grant access to partner content, such as Learnomy courses.
 
-Site owners and developers who want to run a members-only or public community on their own WordPress install, and agencies building community sites for clients. Free covers the community itself. [BuddyNext Pro](https://wbcomdesigns.com/downloads/buddynext-pro/) adds membership plans, payments, email automation and more.
+## BuddyNext, the hub
+
+BuddyNext is the community engine at the centre of the family, built on the WordPress Interactivity API and a REST API that the web UI and the app share: activity feed with reactions, comments, polls, hashtags and scheduled posts; public, private and hidden Spaces; member profiles, directory, follows and connections; messaging; moderation with reports, strikes, appeals and a review queue; sign-up with email verification, optional two-factor authentication and social login; announcements, a setup wizard and onboarding; a PWA, outbound webhooks, a white-label admin menu and opt-in plugin isolation on community pages. It exposes its actions through the WordPress Abilities API, requires medium-strength passwords, and ships 19 blocks and 8 shortcodes. The full list is in [readme.txt](readme.txt) and the [documentation](https://docs.wbcomdesigns.com/products/buddynext/).
+
+## BuddyNext Pro
+
+[BuddyNext Pro](https://wbcomdesigns.com/downloads/buddynext-pro/) is the paid extension that gates and monetises content across the family: memberships, payments with tax and invoices, email automation, AI-assisted moderation, analytics, and the Pro-only partner integrations above. See the [product page](https://wbcomdesigns.com/downloads/buddynext-pro/).
 
 ## Where to get it
 
@@ -72,7 +80,7 @@ Site owners and developers who want to run a members-only or public community on
 - Download: [wbcomdesigns.com/downloads/buddynext](https://wbcomdesigns.com/downloads/buddynext/)
 - Releases: the latest `buddynext-<version>.zip` is on the [GitHub releases page](https://github.com/buddynext/buddynext/releases/latest)
 
-BuddyNext is not listed on wordpress.org.
+Wbcom publishes independently: BuddyNext and the rest of the family are downloaded and updated from Wbcom Designs, not wordpress.org.
 
 ## Documentation
 
@@ -84,8 +92,10 @@ BuddyNext is not listed on wordpress.org.
 
 ## Requirements
 
-- WordPress 6.9 or newer
-- PHP 8.1 or newer
+- WordPress 6.9 or newer (tested up to 7.2)
+- PHP 8.1 or newer (CI runs 8.1 to 8.5)
+- MySQL 5.7.8 or newer, or MariaDB 10.2.7 or newer
+- A PHP `memory_limit` of at least 512 MB is recommended with Pro and the companion plugins active
 
 ## Installation
 
@@ -109,12 +119,13 @@ BuddyNext is not listed on wordpress.org.
 - **Hooks.** Actions and filters are documented in the [hooks overview](https://docs.wbcomdesigns.com/products/buddynext/developer-guide/25-hooks-overview/).
 - **Template overrides.** Copy a file from `templates/` to `your-theme/buddynext/` (child theme first, then parent theme).
 - **WP-CLI.** `wp buddynext demo`, `cert`, `handles`, `bridge-status`, `repair-space-owners`, `repair-discussion-visibility` and `reconcile-media-privacy`. See the [WP-CLI reference](https://docs.wbcomdesigns.com/products/buddynext/developer-guide/38-wp-cli/).
-- **Development setup.** The plugin runs without a build step. `composer install` then `composer lint` (PHPCS) and `composer lint-fix` (PHPCBF). End-to-end tests use Playwright: `npm install`, `npm run test:e2e:install`, `npm run test:e2e`.
+- **Abilities.** Registered through the WordPress Abilities API and listed at `/wp-json/wp-abilities/v1/abilities`. See the [Abilities API guide](https://docs.wbcomdesigns.com/products/buddynext/developer-guide/24b-abilities-api/).
+- **Development setup.** The plugin runs without a build step. See [CONTRIBUTING.md](CONTRIBUTING.md) for `composer install`, linting, tests and the branch workflow.
 - **Developer guide.** [Getting started for developers](https://docs.wbcomdesigns.com/products/buddynext/developer-guide/02-getting-started-dev/).
 
 ## Support
 
-Open a ticket at [wbcomdesigns.com/support](https://wbcomdesigns.com/support/) or use the [contact page](https://buddynext.com/contact/) on the product site.
+Open a ticket at [wbcomdesigns.com/support](https://wbcomdesigns.com/support/) or use the [contact page](https://buddynext.com/contact/) on the product site. Report bugs and feature requests on [GitHub issues](https://github.com/buddynext/buddynext/issues). To report a vulnerability, see [SECURITY.md](SECURITY.md).
 
 ## License
 
