@@ -1037,3 +1037,16 @@ textarea.bn-lightbox__field-input { min-block-size: 72px; }
 .bn-dm-audio .bn-media-card__seek { z-index: auto; }
 .bn-media-card.is-failed .bn-media-card__time,
 [data-bn-media-card].is-failed .bn-media-card__time { color: var( --bn-danger-text, var( --bn-ink-2 ) ); font-weight: 600; }
+
+/* The Media tab card sits beside the profile's post cards: same padding and radius at every width. */
+.bn-profile-media-card {
+	padding: var(--bn-s5);
+	border-radius: var(--bn-r-lg);
+}
+
+@media (max-width: 640px) {
+	.bn-profile-media-card {
+		padding: var(--bn-s4);
+		border-radius: var(--bn-r-lg);
+	}
+}

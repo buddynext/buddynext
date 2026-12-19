@@ -82,7 +82,8 @@ class TokenService {
 			'--bg'              => 'var(--wp--preset--color--base, var(--bn-canvas))',
 			'--bg-subtle'       => 'var(--wp--preset--color--base-subtle, var(--bn-sunken))',
 			'--bg-hover'        => 'var(--wp--preset--color--base-hover, var(--bn-sunken))',
-			'--surface'         => 'var(--wp--preset--color--base, var(--bn-surface))',
+			// A card surface, not the page: a theme's base preset is its page colour (Reign dark's is near-black).
+			'--surface'         => 'var(--bn-surface)',
 
 			// ── Borders ────────────────────────────────────────────────────────
 			'--border'          => 'var(--wp--preset--color--border, var(--bn-line))',
