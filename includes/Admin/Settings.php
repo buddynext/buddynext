@@ -2026,7 +2026,7 @@ class Settings extends AdminPageBase implements ProvidesSettings {
 							'default_callback' => array( '\BuddyNext\Auth\RegistrationPolicy', 'terms_default' ),
 							'type'             => 'toggle',
 							'label'            => __( 'Require members to accept your terms', 'buddynext' ),
-							'hint'             => __( 'Shows a consent checkbox on every sign-up route. On once a Terms page is chosen under Legal pages below; it has no effect until then.', 'buddynext' ),
+							'hint'             => __( 'Shows a consent checkbox on every sign-up route, linked to the Terms page chosen under Legal pages below.', 'buddynext' ),
 						)
 					),
 					new Field(
@@ -2110,7 +2110,6 @@ class Settings extends AdminPageBase implements ProvidesSettings {
 					new Field(
 						array(
 							'key'              => 'buddynext_signup_subtitle',
-							'show_if'          => array( 'buddynext_auth_panel_show' => true ),
 							'default_callback' => static fn() => buddynext_auth_panel_defaults()['buddynext_signup_subtitle'],
 							'type'             => 'text',
 							'label'            => __( 'Sign-up form subtitle', 'buddynext' ),
@@ -2978,12 +2977,50 @@ class Settings extends AdminPageBase implements ProvidesSettings {
 	}
 
 	/**
+	 * Draw a hand-built row under its descriptor's show_if / feature rule.
+	 *
+	 * The Registration tab prints its own markup, so the rule declared on the
+	 * descriptor (which already decides what a save keeps) is applied here too:
+	 * a row whose feature is off is not drawn, and a row with a parent switch is
+	 * wrapped so it hides and disables with that switch.
+	 *
+	 * @param array<string, Field> $declared Descriptors by option key.
+	 * @param string               $key      Option key.
+	 * @param callable             $render   Prints the row.
+	 * @return void
+	 */
+	private function render_declared( array $declared, string $key, callable $render ): void {
+		$field = $declared[ $key ] ?? null;
+		if ( null === $field ) {
+			$render();
+			return;
+		}
+		if ( ! $field->visible() ) {
+			return;
+		}
+		if ( array() === $field->show_if ) {
+			$render();
+			return;
+		}
+		$this->open_field( $field );
+		$render();
+		$this->close_field( $field );
+	}
+
+	/**
 	 * Render the Registration settings tab.
 	 *
 	 * @return void
 	 */
 	private function render_tab_registration(): void {
 		$this->open_section( __( 'Registration settings', 'buddynext' ) );
+
+		$declared = array();
+		foreach ( $this->fields_registration() as $bn_section ) {
+			foreach ( $bn_section->fields as $bn_field ) {
+				$declared[ $bn_field->key ] = $bn_field;
+			}
+		}
 
 		// AdminHub clears admin_notices on every BuddyNext screen so third-party
 		// setup nags do not crowd the settings UI. That is deliberate and stays —
@@ -3027,11 +3064,17 @@ class Settings extends AdminPageBase implements ProvidesSettings {
 		// and point the admin to where the master switch lives.
 		\BuddyNext\Auth\CoreRegistration::render_terms_inline();
 
-		$this->render_toggle_row(
+		$this->render_declared(
+			$declared,
 			'buddynext_require_terms',
-			__( 'Require members to accept your terms', 'buddynext' ),
-			__( 'Shows a consent checkbox on every sign-up route. On once a Terms page is chosen under Legal pages below; it has no effect until then.', 'buddynext' ),
-			(bool) get_option( 'buddynext_require_terms', \BuddyNext\Auth\RegistrationPolicy::terms_default() )
+			function () {
+				$this->render_toggle_row(
+					'buddynext_require_terms',
+					__( 'Require members to accept your terms', 'buddynext' ),
+					__( 'Shows a consent checkbox on every sign-up route, linked to the Terms page chosen under Legal pages below.', 'buddynext' ),
+					(bool) get_option( 'buddynext_require_terms', \BuddyNext\Auth\RegistrationPolicy::terms_default() )
+				);
+			}
 		);
 
 		// What the front door asks for. Two levers, deliberately: the owner decides what
@@ -3072,15 +3115,21 @@ class Settings extends AdminPageBase implements ProvidesSettings {
 			// accessing the community" while the code only ever blocked posting and
 			// commenting. Rather than pick one behaviour and break half the fleet,
 			// the strictness is the owner's — with the safe middle as the default.
-			$this->render_select_row(
+			$this->render_declared(
+				$declared,
 				'buddynext_verify_enforcement',
-				__( 'How strictly to enforce verification', 'buddynext' ),
-				// The stored choice, not enforcement(): that answers 'off' while
-				// verification is switched off, which matched no option, so the
-				// select showed Restricted and saving the page overwrote Full.
-				(string) get_option( 'buddynext_verify_enforcement', 'restricted' ),
-				self::verify_enforcement_choices(),
-				__( 'Restricted is recommended: a hard gate costs you sign-ups, because confirmation emails land in spam folders more often than you would like.', 'buddynext' )
+				function () {
+					$this->render_select_row(
+						'buddynext_verify_enforcement',
+						__( 'How strictly to enforce verification', 'buddynext' ),
+						// The stored choice, not enforcement(): that answers 'off' while
+						// verification is switched off, which matched no option, so the
+						// select showed Restricted and saving the page overwrote Full.
+						(string) get_option( 'buddynext_verify_enforcement', 'restricted' ),
+						self::verify_enforcement_choices(),
+						__( 'Restricted is recommended: a hard gate costs you sign-ups, because confirmation emails land in spam folders more often than you would like.', 'buddynext' )
+					);
+				}
 			);
 		} else {
 			$bn_features_url = AdminHub::tab_url( 'settings', 'features' );
@@ -3107,36 +3156,60 @@ class Settings extends AdminPageBase implements ProvidesSettings {
 		// Fields are pre-filled with the product-level defaults (the same values
 		// the live panel uses, via buddynext_auth_panel_value) so nothing is ever
 		// blank — a plug-and-play setup the owner can simply edit.
-		$this->render_text_row(
+		$this->render_declared(
+			$declared,
 			'buddynext_auth_panel_heading',
-			__( 'Panel heading', 'buddynext' ),
-			buddynext_auth_panel_value( 'buddynext_auth_panel_heading' ),
-			__( 'Shown large on the branding panel. Defaults to your site title.', 'buddynext' )
+			function () {
+				$this->render_text_row(
+					'buddynext_auth_panel_heading',
+					__( 'Panel heading', 'buddynext' ),
+					buddynext_auth_panel_value( 'buddynext_auth_panel_heading' ),
+					__( 'Shown large on the branding panel. Defaults to your site title.', 'buddynext' )
+				);
+			}
 		);
 
-		$this->render_textarea_row(
+		$this->render_declared(
+			$declared,
 			'buddynext_auth_panel_tagline',
-			__( 'Panel tagline', 'buddynext' ),
-			buddynext_auth_panel_value( 'buddynext_auth_panel_tagline' ),
-			__( 'A short line beneath the heading. Defaults to your site tagline.', 'buddynext' ),
-			2
+			function () {
+				$this->render_textarea_row(
+					'buddynext_auth_panel_tagline',
+					__( 'Panel tagline', 'buddynext' ),
+					buddynext_auth_panel_value( 'buddynext_auth_panel_tagline' ),
+					__( 'A short line beneath the heading. Defaults to your site tagline.', 'buddynext' ),
+					2
+				);
+			}
 		);
 
-		$this->render_textarea_row(
+		$this->render_declared(
+			$declared,
 			'buddynext_auth_panel_quote',
-			__( 'Featured quote', 'buddynext' ),
-			buddynext_auth_panel_value( 'buddynext_auth_panel_quote' ),
-			__( 'A short quote shown prominently on the panel (for example a welcome line or member testimonial).', 'buddynext' ),
-			3
+			function () {
+				$this->render_textarea_row(
+					'buddynext_auth_panel_quote',
+					__( 'Featured quote', 'buddynext' ),
+					buddynext_auth_panel_value( 'buddynext_auth_panel_quote' ),
+					__( 'A short quote shown prominently on the panel (for example a welcome line or member testimonial).', 'buddynext' ),
+					3
+				);
+			}
 		);
 
-		self::render_media_row(
+		$this->render_declared(
+			$declared,
 			'buddynext_auth_panel_image',
-			__( 'Panel banner image', 'buddynext' ),
-			buddynext_auth_panel_value( 'buddynext_auth_panel_image' ),
-			__( 'A full-bleed banner image behind the panel. Pick one from the media library or paste an image URL. Defaults to the built-in network-textured gradient.', 'buddynext' ),
-			__( 'Select image', 'buddynext' ),
-			'bn-a-banner-preview'
+			function () {
+				self::render_media_row(
+					'buddynext_auth_panel_image',
+					__( 'Panel banner image', 'buddynext' ),
+					buddynext_auth_panel_value( 'buddynext_auth_panel_image' ),
+					__( 'A full-bleed banner image behind the panel. Pick one from the media library or paste an image URL. Defaults to the built-in network-textured gradient.', 'buddynext' ),
+					__( 'Select image', 'buddynext' ),
+					'bn-a-banner-preview'
+				);
+			}
 		);
 
 		$this->render_text_row(
@@ -3217,11 +3290,17 @@ class Settings extends AdminPageBase implements ProvidesSettings {
 			(bool) get_option( 'buddynext_reg_spam_protection', true )
 		);
 
-		$this->render_toggle_row(
+		$this->render_declared(
+			$declared,
 			'buddynext_reg_challenge',
-			__( 'Show a human-verification question', 'buddynext' ),
-			__( 'Adds an accessible "what is three plus five?" question to the sign-up form, verified with a signed token. No images, no cookies, no external captcha. Requires spam protection to be on.', 'buddynext' ),
-			(bool) get_option( 'buddynext_reg_challenge', true )
+			function () {
+				$this->render_toggle_row(
+					'buddynext_reg_challenge',
+					__( 'Show a human-verification question', 'buddynext' ),
+					__( 'Adds an accessible "what is three plus five?" question to the sign-up form, verified with a signed token. No images, no cookies, no external captcha. Requires spam protection to be on.', 'buddynext' ),
+					(bool) get_option( 'buddynext_reg_challenge', true )
+				);
+			}
 		);
 
 		// The Registration tab renders this option itself rather than through
@@ -3300,7 +3379,7 @@ class Settings extends AdminPageBase implements ProvidesSettings {
 		);
 		foreach ( $this->fields_registration() as $bn_section ) {
 			foreach ( $bn_section->fields as $bn_field ) {
-				if ( in_array( $bn_field->key, $bn_redirect_keys, true ) ) {
+				if ( in_array( $bn_field->key, $bn_redirect_keys, true ) && $bn_field->visible() ) {
 					$this->render_text_row( $bn_field->key, $bn_field->label, (string) get_option( $bn_field->key, '' ), $bn_field->hint );
 				}
 			}

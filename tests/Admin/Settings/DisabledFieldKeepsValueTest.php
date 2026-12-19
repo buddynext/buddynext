@@ -151,4 +151,29 @@ class DisabledFieldKeepsValueTest extends \WP_UnitTestCase {
 		$this->assertFalse( $palette->visible() );
 		remove_filter( 'buddynext_admin_field_visible', '__return_false' );
 	}
+
+	/**
+	 * The hand-drawn Registration tab applies the same rules: a feature row is
+	 * not drawn while its feature is off, a child row is hidden and disabled
+	 * while its parent is off, and the sign-up subtitle (on the form, not the
+	 * side panel) never depends on the panel switch.
+	 */
+	public function test_registration_tab_draws_rows_under_their_rules(): void {
+		$features               = (array) get_option( 'buddynext_features', array() );
+		$features['onboarding'] = false;
+		update_option( 'buddynext_features', $features );
+		update_option( 'buddynext_reg_spam_protection', '0' );
+		update_option( 'buddynext_auth_panel_show', '0' );
+
+		ob_start();
+		( new \ReflectionMethod( \BuddyNext\Admin\Settings::class, 'render_tab_registration' ) )->invoke( new \BuddyNext\Admin\Settings() );
+		$html = (string) ob_get_clean();
+		delete_option( 'buddynext_reg_spam_protection' );
+		delete_option( 'buddynext_auth_panel_show' );
+
+		$this->assertStringNotContainsString( 'name="buddynext_onboarding_redirect"', $html, 'Onboarding off: its redirect is not drawn.' );
+		$this->assertMatchesRegularExpression( '/data-bn-show-if="[^"]*buddynext_reg_spam_protection[^"]*" hidden><fieldset class="bn-opt__deps" disabled>/', $html );
+		$this->assertMatchesRegularExpression( '/data-bn-show-if="[^"]*buddynext_auth_panel_show[^"]*" hidden><fieldset class="bn-opt__deps" disabled>/', $html );
+		$this->assertDoesNotMatchRegularExpression( '/disabled>(?:(?!<\/fieldset>).)*name="buddynext_signup_subtitle"/s', $html );
+	}
 }

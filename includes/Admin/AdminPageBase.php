@@ -302,7 +302,7 @@ abstract class AdminPageBase {
 	 * @param \BuddyNext\Admin\Settings\Field $field Field.
 	 * @return void
 	 */
-	private function open_field( \BuddyNext\Admin\Settings\Field $field ): void {
+	protected function open_field( \BuddyNext\Admin\Settings\Field $field ): void {
 		printf( '<div id="%s" class="bn-opt"', esc_attr( $field->anchor() ) );
 		if ( array() !== $field->show_if ) {
 			$on = $field->parents_on();
@@ -319,7 +319,7 @@ abstract class AdminPageBase {
 	 * @param \BuddyNext\Admin\Settings\Field $field Field.
 	 * @return void
 	 */
-	private function close_field( \BuddyNext\Admin\Settings\Field $field ): void {
+	protected function close_field( \BuddyNext\Admin\Settings\Field $field ): void {
 		echo array() !== $field->show_if ? '</fieldset></div>' : '</div>';
 	}
 
