@@ -288,7 +288,10 @@ class RegistrationGuard {
 				preg_match( '/^[a-z0-9.-]+$/', $domain )
 					/* translators: %s: the email domain, e.g. example.com */
 					? sprintf( __( 'Sign-ups from @%s are not accepted. Please use a different email address.', 'buddynext' ), $domain )
-					: __( 'Sign-ups from that email domain are not accepted. Please use a different email address.', 'buddynext' )
+					: __( 'Sign-ups from that email domain are not accepted. Please use a different email address.', 'buddynext' ),
+				// Same code as the allowed-list refusal; the reason lets a caller that
+				// cannot show this message (social login) pick the right one.
+				array( 'reason' => 'blocked' )
 			);
 		}
 
@@ -359,7 +362,8 @@ class RegistrationGuard {
 
 		foreach ( $list as $blocked ) {
 			$blocked = strtolower( ltrim( (string) $blocked, '@' ) );
-			if ( '' !== $blocked && $domain === $blocked ) {
+			// A blocked domain covers its subdomains too, as core's banned email domains do.
+			if ( '' !== $blocked && ( $domain === $blocked || str_ends_with( $domain, '.' . $blocked ) ) ) {
 				return true;
 			}
 		}

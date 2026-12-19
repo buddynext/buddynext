@@ -1439,6 +1439,7 @@ class SocialLogin {
 			'reg_closed'       => __( 'Registration is closed on this community.', 'buddynext' ),
 			'reg_invite'       => __( 'This community is invite-only. You need an invitation to join.', 'buddynext' ),
 			'reg_domain'       => __( 'Sign-ups here need an email address from an approved domain.', 'buddynext' ),
+			'reg_blocked'      => __( 'Sign-ups from that email domain are not accepted. Please use a different email address.', 'buddynext' ),
 		);
 
 		$code = sanitize_key( $code );
@@ -1464,6 +1465,11 @@ class SocialLogin {
 			'bn_reg_domain'            => 'reg_domain',
 			'bn_reg_rate'              => 'rate_limited',
 		);
+
+		$data = $error->get_error_data();
+		if ( 'bn_reg_domain' === $error->get_error_code() && is_array( $data ) && 'blocked' === ( $data['reason'] ?? '' ) ) {
+			return 'reg_blocked';
+		}
 
 		return $map[ $error->get_error_code() ] ?? 'cancelled';
 	}
