@@ -122,6 +122,38 @@ class AuthControllerPasswordTest extends \WP_Test_REST_TestCase {
 		$this->assertArrayHasKey( 'new_password', $body['errors'] );
 	}
 
+	/**
+	 * Weak 8+ character passwords are refused on change and on sign-up; the filter
+	 * turns the strength rule off and a mixed password still passes.
+	 */
+	public function test_weak_passwords_are_refused(): void {
+		$login = get_userdata( $this->user_id )->user_login;
+		foreach ( array( 'password', '12345678', 'qwertyuiop', 'abcdefgh', 'aaaaaaaa1', $login . '2026' ) as $weak ) {
+			$response = $this->post(
+				array(
+					'current_password' => $this->current_password,
+					'new_password'     => $weak,
+				)
+			);
+			$this->assertSame( 422, $response->get_status(), $weak );
+		}
+
+		$request = new WP_REST_Request( 'POST', '/buddynext/v1/auth/register' );
+		$request->set_body_params(
+			array(
+				'email'    => 'weak' . uniqid() . '@example.com',
+				'password' => '12345678',
+			)
+		);
+		$data = rest_do_request( $request )->get_data();
+		$this->assertArrayHasKey( 'password', $data['data']['fields'] ?? $data['errors'] ?? array() );
+
+		add_filter( 'buddynext_password_min_strength', '__return_zero' );
+		$this->assertSame( '', \BuddyNext\Auth\PasswordPolicy::error( 'password' ) );
+		remove_filter( 'buddynext_password_min_strength', '__return_zero' );
+		$this->assertSame( '', \BuddyNext\Auth\PasswordPolicy::error( 'Tide-Lantern-42' ) );
+	}
+
 	public function test_unauthenticated_returns_401(): void {
 		wp_set_current_user( 0 );
 		$response = $this->post(

@@ -8,6 +8,7 @@
  */
 import { store, getContext, withSyncEvent } from '@wordpress/interactivity';
 import { refusedBeforeBuddyNext, restFetch } from '@buddynext/rest-client';
+import { passwordScore, passwordProblem } from '@buddynext/password-strength';
 
 /* -- i18n -------------------------------------------------------------- */
 /* Translated strings are injected server-side into the Interactivity state
@@ -22,6 +23,7 @@ function fmt( tpl, ...vals ) { let i = 0; return String( null == tpl ? '' : tpl 
 
 function strengthLabel( s ) {
 	switch ( Number( s ) || 0 ) {
+		case 0: return t( 'strengthVeryWeak', 'Very weak' );
 		case 1: return t( 'strengthWeak', 'Weak' );
 		case 2: return t( 'strengthFair', 'Fair' );
 		case 3: return t( 'strengthGood', 'Good' );
@@ -337,11 +339,7 @@ const signupStore = store( 'buddynext/auth-signup', {
 			const c = ctx();
 			const v = event && event.target ? String( event.target.value || '' ) : '';
 			c.password = v;
-			let s = 0;
-			if ( v.length >= 8 ) { s++; }
-			if ( /[A-Z]/.test( v ) && /[a-z]/.test( v ) ) { s++; }
-			if ( /\d/.test( v ) ) { s++; }
-			if ( /[^A-Za-z0-9]/.test( v ) ) { s++; }
+			const s = passwordScore( v, [ c.email, c.userLogin, c.name ] );
 			c.passwordStrength = s;
 			c.strengthLabel = v.length === 0 ? '' : strengthLabel( s );
 			if ( c.fieldErrors && c.fieldErrors.password ) {
@@ -406,6 +404,8 @@ const signupStore = store( 'buddynext/auth-signup', {
 			}
 			if ( ! ( c.password || '' ) ) {
 				errors.password = t( 'fillPassword', 'Please enter a password.' );
+			} else if ( passwordProblem( c.password, [ email, c.userLogin, c.name ] ) ) {
+				errors.password = passwordProblem( c.password, [ email, c.userLogin, c.name ] );
 			}
 			// Only when the form asked: with no readable terms page there is no
 			// checkbox, and the server does not require consent either.

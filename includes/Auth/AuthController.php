@@ -29,7 +29,7 @@ class AuthController {
 	/**
 	 * Shortest password BuddyNext accepts: sign-up, reset, change and the People screen.
 	 */
-	public const MIN_PASSWORD_LENGTH = 8;
+	public const MIN_PASSWORD_LENGTH = PasswordPolicy::MIN_LENGTH;
 
 	/**
 	 * What core's sign-in chain says about credentials: never a gate.
@@ -624,10 +624,11 @@ class AuthController {
 			}
 		}
 
+		$password_error = PasswordPolicy::error( $candidate, array( $user->user_login, $user->user_email, $user->display_name ) );
 		if ( '' === trim( $candidate ) ) {
 			$errors['new_password'] = __( 'Enter a new password.', 'buddynext' );
-		} elseif ( strlen( $candidate ) < self::MIN_PASSWORD_LENGTH ) {
-			$errors['new_password'] = __( 'Use at least 8 characters.', 'buddynext' );
+		} elseif ( '' !== $password_error ) {
+			$errors['new_password'] = $password_error;
 		} elseif ( $current === $candidate ) {
 			$errors['new_password'] = __( 'New password must be different from current password.', 'buddynext' );
 		}
@@ -1488,8 +1489,9 @@ class AuthController {
 			}
 		}
 
-		if ( strlen( $password ) < self::MIN_PASSWORD_LENGTH ) {
-			$errors['password'] = __( 'Password must be at least 8 characters.', 'buddynext' );
+		$password_error = PasswordPolicy::error( $password, array( $email, $user_login, (string) $request->get_param( 'name' ) ) );
+		if ( '' !== $password_error ) {
+			$errors['password'] = $password_error;
 		}
 
 		// 3) Everything the owner requires — terms consent and any profile field
@@ -2105,13 +2107,14 @@ class AuthController {
 			return $limited;
 		}
 
-		if ( strlen( $password ) < self::MIN_PASSWORD_LENGTH ) {
+		$password_error = PasswordPolicy::error( $password, array( $login ) );
+		if ( '' !== $password_error ) {
 			return new WP_Error(
 				'rest_reset_failed',
 				__( 'Please correct the errors below.', 'buddynext' ),
 				array(
 					'status' => 422,
-					'fields' => array( 'password' => __( 'Password must be at least 8 characters.', 'buddynext' ) ),
+					'fields' => array( 'password' => $password_error ),
 				)
 			);
 		}

@@ -159,6 +159,8 @@ The Community Admin moderation queue and the member-facing report modal expose t
 | `buddynext_registration_blocked` | action | A registration is rejected as spam | `array $ctx, int $score` |
 | `buddynext_registration_honeypot_field` | filter | The honeypot field name on the sign-up form (default `bn_website`) | `string $field` |
 | `buddynext_public_signup_open` | filter | Deciding whether guests are offered a way to sign up (header Register link, guest cards, hashtag buttons, the login page link, partner plugins' sign-up links). Default true for the open and approval modes, false for invite-only and closed. Since 1.3.4. | `bool $open, string $mode` |
+| `buddynext_password_min_strength` | filter | The password strength a member must reach on sign-up, reset and password change, as a zxcvbn score (0 very weak to 4 strong; WooCommerce's `woocommerce_min_password_strength` works the same way). Default 3 (medium). 0 keeps only the 8-character minimum. Since 1.3.4. | `int $strength` |
+| `buddynext_password_error` | filter | The reason a password is refused on the server, or `''` to accept it. Return a message to add your own rule. Since 1.3.4. | `string $error, string $password, array $user_inputs` |
 | `buddynext_registration_allowed_domains` | filter | The email-domain allowlist for sign-up | `array $allowed, string $email` |
 | `buddynext_disposable_domains` | filter | The disposable-email-domain blocklist | `array $domains` |
 | `buddynext_registration_challenge_enabled` | filter | Whether a registration challenge (captcha-style) is shown | `bool $on` |

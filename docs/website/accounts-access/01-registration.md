@@ -24,7 +24,7 @@ Registration is how people create an account and join your community. BuddyNext 
 | Field | Requirement | Shown by default? |
 |---|---|---|
 | Email | A valid address that is not already in use. | Always |
-| Password | At least 8 characters. | Always |
+| Password | At least 8 characters and at least medium strength: the meter under the field shows it, and a common password or one made of the member's name or email is refused. | Always |
 | Name | The name other members see. | Yes - you can turn it off |
 | Username | At least 3 characters, valid characters only, not already taken. | **No** - off by default |
 | Terms of Service | Must be checked to continue. | Yes, when you have set a Terms page |
