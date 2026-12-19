@@ -26,10 +26,10 @@ You can build a working community without buying anything:
 | Free piece | What it gives you | Get it |
 |---|---|---|
 | BuddyNext | Feed, Spaces, profiles, messaging, notifications and moderation | [Releases](https://github.com/buddynext/buddynext/releases/latest) |
-| BuddyX theme | A free community theme with light and dark mode | [WordPress.org](https://wordpress.org/themes/buddyx/) |
-| Wbcom Demo Installer | Builds a working demo in minutes, and removes it cleanly | [GitHub](https://github.com/buddynext/wbcom-demo-installer) |
-| Wbcom Essential | Blocks and widgets that match the theme | [GitHub](https://github.com/vapvarun/wbcom-essential) |
-| WB Gamification | Points, badges and levels inside BuddyNext | [Guide](https://docs.wbcomdesigns.com/products/buddynext/integrations/04-gamification-addon/) |
+| BuddyX theme | A free community theme with light and dark mode, also on WordPress.org | [WordPress.org](https://wordpress.org/themes/buddyx/) |
+| Wbcom Demo Installer | Builds a working demo in minutes, and removes it cleanly | [Download](https://wbcomdesigns.com/downloads/wbcom-demo-installer/) |
+| Wbcom Essential | Blocks and widgets that match the theme | [Download](https://wbcomdesigns.com/downloads/wbcom-essential/) |
+| WB Gamification | Points, badges and levels inside BuddyNext | [Download](https://wbcomdesigns.com/downloads/wb-gamification/) |
 
 What a free stack is good for: a member community or club, an alumni or customer network, a creator's fan community, a company intranet with Spaces per team, or a support community. Add a product from the family when you need forums, courses, jobs, listings, events or bookings, and add BuddyNext Pro when you want to charge for access.
 
@@ -80,7 +80,7 @@ BuddyNext is the community engine at the centre of the family, built on the Word
 - Download: [wbcomdesigns.com/downloads/buddynext](https://wbcomdesigns.com/downloads/buddynext/)
 - Releases: the latest `buddynext-<version>.zip` is on the [GitHub releases page](https://github.com/buddynext/buddynext/releases/latest)
 
-BuddyNext is not listed on wordpress.org.
+Wbcom publishes independently: BuddyNext and the rest of the family are downloaded and updated from Wbcom Designs, not wordpress.org.
 
 ## Documentation
 
