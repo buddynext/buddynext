@@ -5151,6 +5151,8 @@ a.bn-composer__error-retry[hidden] { display: none; }
 /* The whole box is one link: the title link stretches over it. Buttons sit above it and keep their own target. */
 .bn-post-card__bridge-card,
 .bn-article-card[data-variant="cover"] { position: relative; }
+/* The base hit-area rule positions the title, which would keep its ::after on the title alone. */
+.bn-post-card__bridge-card a.bn-post-card__bridge-title { position: static; }
 .bn-post-card__bridge-card a.bn-post-card__bridge-title::after,
 .bn-article-card[data-variant="cover"] .bn-article-card__title a::after {
 	content: "";

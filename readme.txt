@@ -122,6 +122,7 @@ Direct messaging and media are powered by the MediaVerse companion plugin. Buddy
 * Fix      - The text size control in Settings > Appearance fits its three options instead of stretching across the page, and fills the width on phones.
 * Fix      - On a phone, a guest's Follow or Log in to follow button on a hashtag page shows its words again instead of an empty button, and the icon-only Create post button is announced by name.
 * Fix      - Delete conversation in a conversation's info panel opens its confirm on top, so the member can confirm the delete.
+* Fix      - A badge card in the feed opens the badge from anywhere on the card, not only from its title, the same as article cards.
 * Fix      - The Pinned label, the top three leaderboard ranks and every status message in amber, blue, green or red now meet 4.5:1 contrast in light and dark mode.
 * Fix      - Moderation queue tables scroll sideways on a phone, so the Dismiss, Remove content and More buttons are no longer cut off.
 * Fix      - With digests switched off, Notification settings no longer mentions digests in the Email channel or the Growth section.
