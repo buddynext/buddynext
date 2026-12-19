@@ -83,6 +83,7 @@ Direct messaging and media are powered by the MediaVerse companion plugin. Buddy
 
 * New      - Pin a conversation to keep it at the top of your messages; each member's pins are their own.
 * New      - Abilities for search, hashtags, Space invites, scheduled posts and drafts, announcements and onboarding status, so AI agents and automations can use them.
+* Improve  - A sign-up refused for a blocked email domain now names the domain and asks for a different address.
 * Fix      - The Announcements admin tab is hidden while Announcements is switched off.
 * Fix      - Explore cards no longer show a comment count while Comments is switched off.
 * Fix      - Notification settings no longer show Unsaved changes after you undo a change; every control compares against what is saved.
