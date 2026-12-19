@@ -1,5 +1,8 @@
 <p align="center">
-  <img src="assets/images/pwa/icon-192.png" width="96" alt="BuddyNext">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/brand/buddynext-logo-dark.png">
+    <img src=".github/brand/buddynext-logo.png" width="440" alt="BuddyNext - Community engine for WordPress">
+  </picture>
 </p>
 
 <h1 align="center"><a href="https://wbcomdesigns.com/downloads/wbcom-collection/">Wbcom Collection</a></h1>
