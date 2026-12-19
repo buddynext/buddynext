@@ -49,7 +49,7 @@ Either page keeps exactly one canonical link, its own, whichever SEO plugin is a
 
 BuddyNext adds no sitemap of its own. The Activity, Members and Spaces pages are WordPress pages, so they are in your SEO plugin's sitemap or WordPress's.
 
-Pages a logged-out visitor cannot open need no robots tag. Messages, notifications, settings and every page of a private community send a logged-out visitor to log in. A missing profile, space or post, a secret space, a restricted post and a page past the end of a list answer **404 Not Found**, with no canonical address and the title **Page not found**.
+Pages a logged-out visitor cannot open need no robots tag. Messages, notifications, settings and every page of a private community send a logged-out visitor to log in. A missing profile, space or post, a secret space, a restricted post and a page past the end of a list answer **404 Not Found**, with no canonical address and the title **Page not found**. A missing or hidden profile and a page past the end show BuddyNext's own page in the community layout, so a person has a way back.
 
 ## For developers
 

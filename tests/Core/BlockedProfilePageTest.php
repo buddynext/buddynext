@@ -52,14 +52,25 @@ class BlockedProfilePageTest extends \WP_UnitTestCase {
 	 * @return string
 	 */
 	private function open_profile( int $viewer, string $slug ): string {
+		$pending = $this->pending_render( $viewer, $slug );
+		return is_array( $pending ) ? (string) $pending[1] : '';
+	}
+
+	/**
+	 * Open a profile as a member; answer everything queued for render.
+	 *
+	 * @param int    $viewer Viewing member.
+	 * @param string $slug   Profile slug.
+	 * @return mixed
+	 */
+	private function pending_render( int $viewer, string $slug ) {
 		wp_set_current_user( $viewer );
 		$this->go_to( home_url( "/members/{$slug}/" ) );
 		$router = new PageRouter();
 		ob_start();
 		$router->dispatch_hub_template();
 		ob_end_clean();
-		$pending = ( new \ReflectionProperty( PageRouter::class, 'pending_render' ) )->getValue( $router );
-		return is_array( $pending ) ? (string) $pending[1] : '';
+		return ( new \ReflectionProperty( PageRouter::class, 'pending_render' ) )->getValue( $router );
 	}
 
 	public function test_the_blocker_is_told_they_blocked_the_member(): void {
@@ -72,8 +83,17 @@ class BlockedProfilePageTest extends \WP_UnitTestCase {
 		$this->assertStringContainsString( '#bn-settings-relations', $html, 'Links to where the block is undone.' );
 	}
 
-	public function test_the_blocked_member_gets_a_plain_not_found(): void {
-		$this->assertSame( '', $this->open_profile( $this->blocked, 'qa_blocker_rb' ) );
-		$this->assertTrue( is_404() );
+	public function test_the_blocked_member_gets_the_same_page_as_a_missing_member(): void {
+		$hidden  = $this->pending_render( $this->blocked, 'qa_blocker_rb' );
+		$missing = $this->pending_render( $this->blocked, 'no-such-member-qa' );
+
+		$this->assertSame( 'parts/profile-unavailable.php', is_array( $hidden ) ? $hidden[1] : '', 'A neutral page, not the theme 404.' );
+		$this->assertEquals( $missing, $hidden, 'Nothing in the render tells a hidden profile from a missing one.' );
+
+		ob_start();
+		buddynext_get_template( 'parts/profile-unavailable.php' );
+		$html = html_entity_decode( (string) ob_get_clean(), ENT_QUOTES );
+		$this->assertStringContainsString( "This profile isn't available", $html );
+		$this->assertStringNotContainsString( 'Rita', $html );
 	}
 }

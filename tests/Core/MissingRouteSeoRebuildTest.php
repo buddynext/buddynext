@@ -63,16 +63,6 @@ class MissingRouteSeoRebuildTest extends \WP_UnitTestCase {
 		$this->assertArrayNotHasKey( 'noindex', (array) apply_filters( 'wp_robots', array() ) );
 	}
 
-	public function test_a_missing_profile_tells_the_seo_plugin_it_is_not_found(): void {
-		$this->go_to( home_url( '/members/no-such-user-qa/' ) );
-		$this->assertSame( 'people', (string) get_query_var( 'bn_hub' ) );
-
-		( new PageRouter() )->dispatch_hub_template();
-
-		$this->assertTrue( is_404() );
-		$this->assert_seo_plugins_told_not_found();
-	}
-
 	/**
 	 * @dataProvider soft_404_urls
 	 *
@@ -96,6 +86,7 @@ class MissingRouteSeoRebuildTest extends \WP_UnitTestCase {
 		return array(
 			'past the last page' => array( '/members/page/999/' ),
 			'missing post'       => array( '/p/999999999/' ),
+			'missing profile'    => array( '/members/no-such-user-qa/' ),
 		);
 	}
 
