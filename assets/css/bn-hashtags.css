@@ -739,7 +739,8 @@ a.bn-hashtag:hover {
 		font-size: var(--bn-text-2xl);
 	}
 
-	.bn-hashtag-header__actions .bn-btn span {
+	/* Buttons with an icon go icon-only; a text-only button (the guest's Log in to follow) keeps its words. */
+	.bn-hashtag-header__actions .bn-btn:has(svg) span {
 		display: none;
 	}
 

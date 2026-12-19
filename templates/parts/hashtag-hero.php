@@ -130,6 +130,7 @@ do_action( 'buddynext_part_hashtag_hero_before', $args );
 					type="button"
 					data-wp-on--click="actions.openComposerWithTag"
 					data-hashtag="<?php echo esc_attr( $bn_slug ); ?>"
+					aria-label="<?php esc_attr_e( 'Create post', 'buddynext' ); ?>"
 				>
 					<?php buddynext_icon( 'edit' ); ?>
 					<span><?php esc_html_e( 'Create post', 'buddynext' ); ?></span>
