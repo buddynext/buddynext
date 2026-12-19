@@ -407,6 +407,13 @@ class AvatarService {
 	private const COVER_META = 'buddynext_cover_url';
 
 	/**
+	 * Whether each uploaded avatar URL's file is on disk, remembered for the request.
+	 *
+	 * @var array<string, bool>
+	 */
+	private static array $file_checked = array();
+
+	/**
 	 * Whether the member has a real avatar, as opposed to a generated one.
 	 *
 	 * "Has an avatar_url" is always true — AvatarService always answers with
@@ -450,13 +457,11 @@ class AvatarService {
 	 * @return string
 	 */
 	public function stored_avatar( int $user_id ): string {
-		static $checked = array();
-
 		$url = (string) get_user_meta( $user_id, 'bn_avatar', true );
 		if ( '' === $url ) {
 			return '';
 		}
-		if ( ! isset( $checked[ $url ] ) ) {
+		if ( ! isset( self::$file_checked[ $url ] ) ) {
 			$uploads = wp_get_upload_dir();
 			$path    = (string) strtok( $url, '?' );
 			$exists  = true;
@@ -476,10 +481,10 @@ class AvatarService {
 			 * @param string $url     The stored avatar URL.
 			 * @param int    $user_id Member id.
 			 */
-			$checked[ $url ] = (bool) apply_filters( 'buddynext_avatar_file_exists', $exists, $url, $user_id );
+			self::$file_checked[ $url ] = (bool) apply_filters( 'buddynext_avatar_file_exists', $exists, $url, $user_id );
 		}
 
-		return $checked[ $url ] ? $url : '';
+		return self::$file_checked[ $url ] ? $url : '';
 	}
 
 	/**

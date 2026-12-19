@@ -98,6 +98,10 @@ final class StateReset implements BeforeTestHook {
 		\BuddyNext\Notifications\EmailDefaults::class     => array(
 			'seeds' => array(),
 		),
+		// Avatar file checks are remembered for one request.
+		\BuddyNext\Profile\AvatarService::class         => array(
+			'file_checked' => array(),
+		),
 		// Modules switched off by a failure last only for the request that failed.
 		\BuddyNext\Addons\ModuleWiring::class              => array(
 			'disabled' => array(),
