@@ -1889,8 +1889,31 @@ function buddynext_kses_filtered_html( string $html ): string {
 	 * @param array<string, array<string, bool>> $allowed wp_kses() allowed-HTML array.
 	 */
 	$allowed = (array) apply_filters( 'buddynext_allowed_filtered_html', $base );
+	$html    = wp_kses( $html, $allowed );
 
-	return wp_kses( $html, $allowed );
+	// Forms are allowed for integration cards (an RSVP, a filter), not for collecting
+	// credentials: a form may only post to this site, and no field may ask for a password.
+	if ( false === stripos( $html, '<form' ) && false === stripos( $html, '<input' ) ) {
+		return $html;
+	}
+	$site = wp_parse_url( home_url(), PHP_URL_HOST );
+	$tags = new \WP_HTML_Tag_Processor( $html );
+	while ( $tags->next_tag() ) {
+		if ( 'FORM' === $tags->get_tag() ) {
+			$tags->remove_attribute( 'data-wp-bind--action' );
+			$host = wp_parse_url( (string) $tags->get_attribute( 'action' ), PHP_URL_HOST );
+			if ( null !== $host && false !== $host && strtolower( (string) $host ) !== strtolower( (string) $site ) ) {
+				$tags->remove_attribute( 'action' );
+			}
+		} elseif ( 'INPUT' === $tags->get_tag() ) {
+			$tags->remove_attribute( 'data-wp-bind--type' );
+			if ( 'password' === strtolower( trim( (string) $tags->get_attribute( 'type' ) ) ) ) {
+				$tags->set_attribute( 'type', 'hidden' );
+				$tags->remove_attribute( 'value' );
+			}
+		}
+	}
+	return $tags->get_updated_html();
 }
 
 /**
