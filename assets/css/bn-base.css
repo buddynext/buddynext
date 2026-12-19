@@ -2494,14 +2494,26 @@ button.bn-toast__action:hover {
 	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
 }
 
-.bn-sidebar-card__header {
-	padding: var(--bn-s3) var(--bn-s4);
-	border-bottom: 1px solid var(--bn-line-faint);
+/* One widget-heading voice for every sidebar provider; each class keeps only its own spacing. */
+.bn-sidebar-card__header,
+.bn-widget-title,
+.bn-notif-sidecard__head,
+.bn-this-week-stats__title {
+	font-family: var(--bn-font-ui);
 	font-size: var(--text-xs);
 	font-weight: 700;
+	line-height: var(--bn-leading-tight, 1.25);
 	text-transform: uppercase;
 	letter-spacing: var(--ls-wider);
 	color: var(--text-3);
+}
+
+.bn-sidebar-card__header {
+	display: flex;
+	align-items: baseline;
+	gap: 6px;
+	padding: var(--bn-s3) var(--bn-s4);
+	border-bottom: 1px solid var(--bn-line-faint);
 }
 
 .bn-sidebar-card__body {
@@ -2906,10 +2918,6 @@ button.bn-toast__action:hover {
 /* This-week engagement stats (Pattern D-6) */
 .bn-this-week-stats__title {
 	margin: 0 0 var(--bn-s3);
-	font-family: var(--bn-font-display);
-	font-size: var(--bn-text-sm);
-	font-weight: 600;
-	color: var(--bn-ink);
 }
 .bn-this-week-stats__grid {
 	display: grid;

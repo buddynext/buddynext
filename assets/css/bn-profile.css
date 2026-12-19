@@ -1512,13 +1512,8 @@
 	margin-block-end: var(--bn-s4);
 }
 .bn-widget-title {
-	font-family: var(--bn-font-mono);
-	font-weight: 600;
-	font-size: 10px;
-	letter-spacing: var(--bn-ls-wider);
-	text-transform: uppercase;
+	margin-block-start: 0;
 	margin-block-end: var(--bn-s3);
-	color: var(--bn-ink-4);
 }
 .bn-field-row {
 	display: flex;

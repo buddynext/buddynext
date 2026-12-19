@@ -4696,11 +4696,6 @@ a.bn-composer__error-retry[hidden] { display: none; }
 .bn-share-modal__error[hidden] { display: none; }
 
 /* ── Sidebar polish ──────────────────────────────────────────────────────── */
-.bn-sidebar-card__header {
-	display: flex;
-	align-items: baseline;
-	gap: 6px;
-}
 .bn-sidebar-card__caption {
 	margin-inline-start: auto;
 	font-size: 10px;

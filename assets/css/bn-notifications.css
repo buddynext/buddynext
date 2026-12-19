@@ -329,12 +329,6 @@
 
 .bn-notif-sidecard__head {
 	padding: var(--bn-s3) var(--bn-s4);
-	font-family: var(--bn-font-mono);
-	font-size: var(--bn-text-2xs);
-	font-weight: var(--bn-fw-semibold);
-	letter-spacing: var(--bn-ls-wider);
-	text-transform: uppercase;
-	color: var(--bn-ink-4);
 	border-bottom: 1px solid var(--bn-line-faint);
 }
 
