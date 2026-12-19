@@ -103,7 +103,7 @@ final class AutoJoinBackfill {
 		global $wpdb;
 		$where = $this->candidate_where( $space_id );
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $where is built from prepared fragments.
-		return (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->users} u {$where}" );
+		return (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->users} u {$where}" ); // gate-ok: $where is built only from prepare() fragments, a validated column and absint IDs.
 	}
 
 	/**
@@ -255,7 +255,7 @@ final class AutoJoinBackfill {
 		global $wpdb;
 		$where = $this->candidate_where( $space_id ) . $wpdb->prepare( ' AND u.ID > %d ORDER BY u.ID ASC LIMIT %d', $after, $this->page_size() );
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $where is built from prepared fragments.
-		return array_map( 'intval', (array) $wpdb->get_col( "SELECT u.ID FROM {$wpdb->users} u {$where}" ) );
+		return array_map( 'intval', (array) $wpdb->get_col( "SELECT u.ID FROM {$wpdb->users} u {$where}" ) ); // gate-ok: $where is built only from prepare() fragments, a validated column and absint IDs.
 	}
 
 	/**
