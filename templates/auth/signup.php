@@ -504,9 +504,11 @@ if ( 'invite' === $bn_reg_mode ) {
 						<div class="bn-auth-strength" id="bn-signup-password-meter" aria-live="polite">
 							<div class="bn-progress"
 								role="progressbar"
+								aria-label="<?php esc_attr_e( 'Password strength', 'buddynext' ); ?>"
 								aria-valuemin="0"
 								aria-valuemax="4"
-								data-wp-bind--aria-valuenow="context.passwordStrength">
+								data-wp-bind--aria-valuenow="context.passwordStrength"
+								data-wp-bind--aria-valuetext="state.strengthLabelText">
 								<div class="bn-progress__fill"
 									data-wp-style--width="state.strengthWidth"></div>
 							</div>
@@ -561,7 +563,12 @@ if ( 'invite' === $bn_reg_mode ) {
 						if ( $bn_rf_gkey !== $bn_rf_last_group ) {
 							$bn_rf_last_group = $bn_rf_gkey;
 							$bn_rf_intro      = trim( (string) ( $bn_reg_field['group_intro'] ?? '' ) );
-							if ( '' !== $bn_rf_intro ) {
+							$bn_rf_glabel     = trim( (string) ( $bn_reg_field['group_label'] ?? '' ) );
+							// An intro says why a group is asked for, so it sits under the
+							// group's title; without a title it would read as help for the
+							// field above it (the password), so it is not shown.
+							if ( '' !== $bn_rf_intro && '' !== $bn_rf_glabel ) {
+								echo '<h2 class="bn-auth-group-title">' . esc_html( $bn_rf_glabel ) . '</h2>';
 								echo '<p class="bn-auth-group-intro">' . esc_html( $bn_rf_intro ) . '</p>';
 							}
 						}

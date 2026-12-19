@@ -325,7 +325,19 @@
 		grid-column: 1 / -1;
 	}
 }
-/* A group's intro (owner help text), above that group's first field. */
+/* A group's title and intro (owner help text), above that group's first field. */
+.bn-auth-group-title {
+	margin: var(--bn-s3) 0 0;
+	font-size: var(--bn-text-base);
+	font-weight: 600;
+	color: var(--bn-ink);
+	line-height: 1.3;
+}
+
+.bn-auth-group-title + .bn-auth-group-intro {
+	margin-top: calc(-1 * var(--bn-s2));
+}
+
 .bn-auth-group-intro {
 	margin: 0;
 	font-size: var(--bn-text-sm);

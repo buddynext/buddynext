@@ -91,6 +91,7 @@ class FieldLayoutTest extends \WP_UnitTestCase {
 		$reg = array_values( array_filter( $this->service->get_registration_fields(), static fn( $f ) => 'qa_layout_zip' === $f['field_key'] ) );
 		$this->assertSame( 'half', $reg[0]['width'], 'Sign-up fields carry the width.' );
 		$this->assertSame( "Only staff see these.\nUsed for administration.", $reg[0]['group_intro'], 'Sign-up fields carry their group intro.' );
+		$this->assertSame( 'Address', $reg[0]['group_label'], 'Sign-up prints the intro under its group title, so the fields carry it.' );
 
 		$this->assertTrue( $this->service->update_field( $zip, array( 'width' => 'full' ) ) );
 		$this->assertSame( 'full', $this->service->get_field( $zip )['width'] );
