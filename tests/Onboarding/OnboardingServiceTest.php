@@ -153,6 +153,12 @@ class OnboardingServiceTest extends \WP_UnitTestCase {
 		$this->next_request();
 		$this->assertContains( 'spaces', array_column( $this->service->step_list( $this->user_id ), 'key' ), 'Joined every open space: the step stays.' );
 		$this->assertSame( array( (int) $space_id ), array_map( 'intval', array_column( $this->service->recommended_spaces( $this->user_id ), 'id' ) ) );
+
+		// The owner makes it private mid-wizard: still the member's space, still listed.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$wpdb->update( $wpdb->prefix . 'bn_spaces', array( 'type' => 'private' ), array( 'id' => (int) $space_id ) );
+		$this->next_request();
+		$this->assertContains( 'spaces', array_column( $this->service->step_list( $this->user_id ), 'key' ), 'A joined space made private keeps the step.' );
 	}
 
 	/**

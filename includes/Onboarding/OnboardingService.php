@@ -281,7 +281,7 @@ class OnboardingService {
 	/**
 	 * Open spaces to offer on the Spaces step: the owner's featured spaces first,
 	 * then ranked suggestions, without any the member is already in, at most six.
-	 * When the member is already in every one, their open spaces are listed (as
+	 * When the member is already in every one, their spaces are listed (as
 	 * joined) so the step does not disappear between page loads.
 	 *
 	 * Only direct-join (open) spaces: the step promises one-click join, and a
@@ -376,12 +376,13 @@ class OnboardingService {
 				break;
 			}
 		}
-		// Joined every open space already (on this visit or at sign-up): list those
-		// as joined. Without this the step would vanish on the next load and shift
-		// every later step under the member's saved position.
+		// Joined every open space already (on this visit or at sign-up): list the
+		// member's spaces as joined, whatever their type now. Without this the step
+		// would vanish on the next load and shift every later step under the
+		// member's saved position.
 		foreach ( array() === $spaces ? $joined : array() as $id ) {
 			$space = $space_service->get( $id );
-			if ( $space && 'direct' === $types->join_method( (string) ( $space['type'] ?? 'open' ) ) ) {
+			if ( $space ) {
 				$spaces[] = $space;
 			}
 			if ( count( $spaces ) >= 6 ) {
