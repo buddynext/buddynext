@@ -79,7 +79,7 @@ if ( ! $space ) {
 }
 
 // Category options for the General panel's <select>: the same list every picker uses.
-$categories = $bn_space_service->category_choices();
+$categories = $bn_space_service->category_choices( null, 0, (int) ( $space->category_id ?? 0 ) );
 
 // ── Active settings tab ───────────────────────────────────────────────────────
 // Read the raw value from the URL — validation against the (possibly

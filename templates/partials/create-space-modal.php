@@ -165,7 +165,7 @@ $bn_csm_title        = null !== $bn_csm_fixed_parent
 						// Pre-select the owner's default category, as the visibility select
 						// above does. Without it the member saw "Select a category" while the
 						// server quietly filed the space under the default anyway.
-						$bn_default_cat = (int) get_option( 'buddynext_space_default_category', 0 );
+						$bn_default_cat = buddynext_service( 'spaces' )->default_category_for( get_current_user_id(), null !== $bn_csm_fixed_parent );
 						foreach ( $bn_csm_categories as $bn_csm_cat ) :
 							?>
 							<option value="<?php echo esc_attr( (string) $bn_csm_cat->id ); ?>" data-level="<?php echo esc_attr( (string) ( $bn_csm_cat->level ?? 'both' ) ); ?>" <?php selected( $bn_default_cat, (int) $bn_csm_cat->id ); ?>>

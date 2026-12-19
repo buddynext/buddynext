@@ -118,6 +118,8 @@ class PermissionService {
 		'buddynext-spaces/moderate'                 => 'moderator',
 		'buddynext-spaces/manage-settings'          => 'moderator',
 		'buddynext-spaces/delete'                   => 'moderator',
+		// File a space under a category a plugin reserved (buddynext_space_category_choices).
+		'buddynext-spaces/use-any-category'         => 'admin',
 		'buddynext-connections/follow'              => 'member',
 		'buddynext-connections/connect'             => 'member',
 		'buddynext-moderation/report'               => 'member',
@@ -160,16 +162,17 @@ class PermissionService {
 	 * @var array<string, string>
 	 */
 	private const FIXED_ABILITIES = array(
-		'buddynext-profile/edit-own'       => 'A member always edits their own profile.',
-		'buddynext-profile/view'           => 'Decided by profile privacy, not by role.',
-		'buddynext-feed/delete-own-post'   => 'A member always deletes their own post.',
-		'buddynext-spaces/join-gated'      => 'Decided by the space and the membership plan.',
-		'buddynext-spaces/manage-settings' => 'Owner-scoped: decided per space.',
-		'buddynext-spaces/delete'          => 'Owner-scoped: decided per space.',
-		'buddynext-moderate-space'         => 'Space-scoped: decided by the space role.',
-		'buddynext-manage-space'           => 'Space-scoped: decided by the space role.',
-		'buddynext-own-space'              => 'Space-scoped: decided by the space role.',
-		'buddynext-community/assign-roles' => 'Role changes stay with community admins, so a moderator can never promote themselves.',
+		'buddynext-profile/edit-own'        => 'A member always edits their own profile.',
+		'buddynext-profile/view'            => 'Decided by profile privacy, not by role.',
+		'buddynext-feed/delete-own-post'    => 'A member always deletes their own post.',
+		'buddynext-spaces/join-gated'       => 'Decided by the space and the membership plan.',
+		'buddynext-spaces/manage-settings'  => 'Owner-scoped: decided per space.',
+		'buddynext-spaces/delete'           => 'Owner-scoped: decided per space.',
+		'buddynext-moderate-space'          => 'Space-scoped: decided by the space role.',
+		'buddynext-manage-space'            => 'Space-scoped: decided by the space role.',
+		'buddynext-own-space'               => 'Space-scoped: decided by the space role.',
+		'buddynext-community/assign-roles'  => 'Role changes stay with community admins, so a moderator can never promote themselves.',
+		'buddynext-spaces/use-any-category' => 'Matters only when a plugin reserves a space category.',
 	);
 
 	/**

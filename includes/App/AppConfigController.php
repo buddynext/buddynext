@@ -370,7 +370,7 @@ class AppConfigController {
 			'can_create'       => buddynext_can( get_current_user_id(), 'buddynext-spaces/create' ),
 			'types'            => $types,
 			'default_type'     => \BuddyNext\Spaces\SpaceTypeRegistry::instance()->default_type(),
-			'default_category' => (int) get_option( 'buddynext_space_default_category', 0 ),
+			'default_category' => buddynext_service( 'spaces' )->default_category_for( get_current_user_id() ),
 			'sub_spaces'       => \BuddyNext\Spaces\SpaceService::sub_spaces_enabled(),
 		);
 	}
