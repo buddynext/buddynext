@@ -203,17 +203,26 @@ class AbilityPermissionParityTest extends AbilityParityTestCase {
 		$abilities = buddynext_service( 'abilities' )->registry()->abilities();
 		$this->assertNotEmpty( $abilities );
 		$failures = array();
+		global $wpdb;
+
+		// Fixtures once, on the default configuration. Each pair rolls back to this savepoint
+		// (the test already runs in a transaction), so every action meets the same fresh data
+		// without rebuilding it through REST hundreds of times.
+		remove_all_filters( 'buddynext_role_map' );
+		delete_option( 'buddynext_features' );
+		$this->forget_role_map();
+		$f = $this->fixtures();
+		$wpdb->query( 'SAVEPOINT bn_ability_parity' );
 
 		foreach ( array_keys( $abilities ) as $name ) {
 			if ( $only && ! in_array( $name, $only, true ) ) {
 				continue;
 			}
 			foreach ( array( 'guest', 'member', 'suspended', 'Space moderator', 'site moderator', 'admin' ) as $who ) {
-				// Fresh fixtures per pair (the action mutates them), built on the default configuration.
+				$wpdb->query( 'ROLLBACK TO SAVEPOINT bn_ability_parity' );
+				wp_cache_flush();
 				remove_all_filters( 'buddynext_role_map' );
-				delete_option( 'buddynext_features' );
 				$this->forget_role_map();
-				$f = $this->fixtures();
 				if ( $configure ) {
 					$configure();
 				}
