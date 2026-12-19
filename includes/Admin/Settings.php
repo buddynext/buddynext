@@ -2812,19 +2812,13 @@ class Settings extends AdminPageBase implements ProvidesSettings {
 					}
 				}
 
-				// The badge describes the SHIP DEFAULT (from $tier), not the live
-				// toggle state ($current) beside it. Word it as "… by default" so it
-				// can never be misread as "this feature is currently on/off" when the
-				// owner has toggled against the default. Mandatory is the one case the
-				// badge and reality always agree, so it keeps the present-tense
-				// "Always on".
-				$badge_label = $is_mandatory
-					? __( 'Always on', 'buddynext' )
-					: ( \BuddyNext\Core\FeatureRegistry::TIER_DEFAULT_ON === $tier
-						? __( 'On by default', 'buddynext' )
-						: __( 'Off by default', 'buddynext' )
-					);
-				$badge_tone  = $is_mandatory ? 'accent' : ( \BuddyNext\Core\FeatureRegistry::TIER_DEFAULT_ON === $tier ? 'success' : 'info' );
+				// The toggle alone shows the state. A badge beside it reads as the state too, so
+				// only a badge that IS the state is drawn: "Always on", or a managed feature's
+				// live state below. The ship default is a muted line, and only when the owner's
+				// choice differs from it.
+				$badge_label = $is_mandatory ? __( 'Always on', 'buddynext' ) : '';
+				$badge_tone  = 'accent';
+				$default_on  = \BuddyNext\Core\FeatureRegistry::TIER_DEFAULT_ON === $tier;
 
 				// A feature switched in the plugin that runs it: the badge is its
 				// live state and the control is a link there, not a toggle.
@@ -2839,12 +2833,17 @@ class Settings extends AdminPageBase implements ProvidesSettings {
 					<div class="bn-feature-row__copy">
 						<div class="bn-feature-row__head">
 							<span class="bn-feature-row__label"><?php echo esc_html( $feature['label'] ); ?></span>
-							<span class="bn-badge" data-tone="<?php echo esc_attr( $badge_tone ); ?>"><?php echo esc_html( $badge_label ); ?></span>
+							<?php if ( '' !== $badge_label ) : ?>
+								<span class="bn-badge" data-tone="<?php echo esc_attr( $badge_tone ); ?>"><?php echo esc_html( $badge_label ); ?></span>
+							<?php endif; ?>
 							<?php if ( ! empty( $feature['tag']['text'] ) ) : ?>
 								<span class="bn-badge bn-feature-row__tag" data-tone="<?php echo esc_attr( (string) ( $feature['tag']['tone'] ?? 'neutral' ) ); ?>"><?php echo esc_html( (string) $feature['tag']['text'] ); ?></span>
 							<?php endif; ?>
 						</div>
 						<p class="bn-feature-row__desc"><?php echo esc_html( $feature['description'] ); ?></p>
+						<?php if ( ! $is_mandatory && '' === $managed_url && $default_on !== $current ) : ?>
+							<p class="bn-feature-row__deps"><?php echo esc_html( $default_on ? __( 'Default: on', 'buddynext' ) : __( 'Default: off', 'buddynext' ) ); ?></p>
+						<?php endif; ?>
 						<?php if ( $dep_missing ) : ?>
 							<p class="bn-feature-row__deps">
 								<?php
