@@ -654,14 +654,17 @@ $bn_search_ctx = array(
 					$bn_narrowed = $bn_narrowed || '' !== $adv_tier_slug || $adv_space_id > 0 || '' !== $adv_member_label
 						|| '' !== $adv_joined_after || $adv_active_days > 0;
 				}
-				$bn_nothing_found = 0 === $total_counts['all'];
+				// Judged on the tab on screen: an empty Posts tab is empty even when Listings has matches.
+				$bn_nothing_found = 0 === (int) ( $total_counts[ $active_tab ] ?? 0 );
 				if ( $bn_nothing_found ) {
+					$bn_all_url = \BuddyNext\Core\PageRouter::search_url( $raw_query );
 					buddynext_get_template(
 						'parts/search-empty-state.php',
 						array(
-							'state'     => 'no_results',
-							'query'     => $raw_query,
-							'widen_url' => $bn_narrowed ? \BuddyNext\Core\PageRouter::search_url( $raw_query ) : '',
+							'state'         => 'no_results',
+							'query'         => $raw_query,
+							'widen_url'     => $bn_narrowed ? ( 'all' === $active_tab ? $bn_all_url : add_query_arg( 'type', $active_tab, $bn_all_url ) ) : '',
+							'elsewhere_url' => ! $bn_narrowed && 'all' !== $active_tab && $total_counts['all'] > 0 ? $bn_all_url : '',
 						)
 					);
 				}

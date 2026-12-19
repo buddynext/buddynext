@@ -78,4 +78,17 @@ class SearchRefineDisclosureTest extends \WP_UnitTestCase {
 		$this->assertStringContainsString( 'bn-search-aside', $filtered, 'The filter that emptied the list stays to undo.' );
 		$this->assertMatchesRegularExpression( '#href="[^"]*search/\?q=zzqqnomatch"#', $filtered, 'Clearing keeps the query.' );
 	}
+
+	public function test_an_empty_tab_says_so_while_other_tabs_have_matches(): void {
+		$html = $this->render( array( 'type' => 'posts' ), 'alice' );
+		$this->assertSame( 1, substr_count( $html, 'Nothing found for' ), 'The empty tab is not a blank area.' );
+		$this->assertStringContainsString( 'other tabs have matches', $html );
+		$this->assertMatchesRegularExpression( '#href="[^"]*search/\?q=alice"[^>]*>\s*See all results#', $html );
+		$this->assertStringNotContainsString( 'bn-search-aside', $html, 'No filters for an empty tab.' );
+
+		$filtered = $this->render( array( 'type' => 'posts', 'date' => 'week' ), 'alice' );
+		$this->assertStringContainsString( 'Clear filters', $filtered );
+		$this->assertStringNotContainsString( 'See all results', $filtered );
+		$this->assertMatchesRegularExpression( '#href="[^"]*search/\?q=alice&(amp;|\#038;)type=posts"#', $filtered, 'Clearing stays on the tab.' );
+	}
 }

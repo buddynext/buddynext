@@ -94,7 +94,7 @@ Direct messaging and media are powered by the MediaVerse companion plugin. Buddy
 * Fix      - In the admin Members list, each member's Member type and Community role sit under their own column headers.
 * Fix      - On a laptop-width admin Members list, a moderator or admin community role shows under the member's name where the Community role column steps aside.
 * Fix      - Demo members no longer get invented website and social links, which led to dead addresses or to strangers' real accounts.
-* Fix      - A search that finds nothing says so once, suggests checking the spelling, and hides filters with nothing to refine; Clear filters appears only when a filter emptied the results, and keeps the search words.
+* Fix      - A search tab with no results says so once instead of showing a blank area, links to all results when other tabs have matches, and hides filters with nothing to refine; Clear filters appears only when a filter emptied the tab, and keeps the search words and the tab.
 * Fix      - The admin Activity list and Edit activity screen offer View only for published posts, so a scheduled or draft post no longer opens a This post is private or unavailable page.
 * Fix      - A profile that is missing or hidden from you (a block, a suspension) shows This profile isn't available in the community layout with a link to the member directory, instead of the theme's 404 page; both cases look the same, so a hidden profile is never confirmed.
 * Fix      - The Roles screen's Follow members, Send connection requests and Report content permissions each control only their own button on member cards, profiles, messages and the media lightbox, and the app gets the same answers (can_follow, can_connect, can_report, can_unfollow).
