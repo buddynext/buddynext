@@ -2,7 +2,7 @@ import { test, expect } from '../_fixtures/auth.fixture';
 import { loginAs } from '../_fixtures/actor';
 import { sel, urls } from '../_fixtures/selectors';
 import { readRestNonce, openMemberSession, restGet, revealComposerTool, type MemberSession } from '../_fixtures/feed-wave1.helpers';
-import { wp, dbScalar, tablePrefix, userId } from '../_fixtures/wp';
+import { wp, dbScalar, tablePrefix, userId, dbExec } from '../_fixtures/wp';
 import { restList, idsOf } from '../_fixtures/effects';
 import type { Page } from '@playwright/test';
 
@@ -101,7 +101,7 @@ test.describe('feed / composer schedule', () => {
         } finally {
             if (postId > 0) {
                 const p = await tablePrefix();
-                await wp(['db', 'query', `DELETE FROM ${p}bn_posts WHERE id=${postId};`]).catch(() => '');
+                await dbExec(`DELETE FROM ${p}bn_posts WHERE id=${postId};`).catch(() => '');
             }
             if (other) {
                 await other.ctx.close().catch(() => {});
@@ -201,7 +201,7 @@ test.describe('feed / composer schedule', () => {
         } finally {
             if (postId > 0) {
                 const p = await tablePrefix();
-                await wp(['db', 'query', `DELETE FROM ${p}bn_posts WHERE id=${postId};`]).catch(() => '');
+                await dbExec(`DELETE FROM ${p}bn_posts WHERE id=${postId};`).catch(() => '');
             }
             if (tierId > 0) {
                 await wp([

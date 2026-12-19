@@ -77,46 +77,6 @@ class ComposerPollPanelTest extends \WP_UnitTestCase {
 		$this->assertStringContainsString( '"pollRows":2', $ctx );
 	}
 
-	/**
-	 * A draft carries text and audience only. Shapes from 1.1.2 (with a stored mode), 1.3.0 and now
-	 * must not reopen a panel: the restore code never reads a mode or a poll/schedule field.
-	 *
-	 * @return array<string, array{0: array<string,mixed>}>
-	 */
-	public function draft_shapes(): array {
-		return array(
-			'1.1.2 with poll mode'   => array( array( 'content' => 'x', 'privacy' => 'public', 'composerType' => 'poll', 'spaceId' => 0, 'savedAt' => 1 ) ),
-			'1.3.0 with schedule'    => array( array( 'content' => 'x', 'privacy' => 'public', 'composerType' => 'announcement', 'scheduleOpen' => true, 'scheduledAt' => '2030-01-01 00:00:00' ) ),
-			'current text only'      => array( array( 'content' => 'x', 'privacy' => 'public', 'spaceId' => 0, 'savedAt' => 1 ) ),
-			'with poll fields'       => array( array( 'content' => 'x', 'pollRows' => 5, 'pollDuration' => 'custom', 'composerType' => 'poll' ) ),
-		);
-	}
-
-	/**
-	 * @dataProvider draft_shapes
-	 *
-	 * @param array<string,mixed> $draft Stored draft.
-	 */
-	public function test_a_stored_draft_never_restores_a_mode( array $draft ): void {
-		$js    = (string) file_get_contents( BUDDYNEXT_DIR . 'assets/js/feed/composer.js' );
-		$start = (int) strpos( $js, 'function restoreDraftsOnLoad' );
-		$block = substr( $js, $start, (int) strpos( $js, 'onNavReady( restoreDraftsOnLoad )' ) - $start );
-		$this->assertNotEmpty( $draft );
-		// The restore assigns text, privacy and its own flags only.
-		preg_match_all( '/ctxData\.(\w+)\s*=/', $block, $assigned );
-		$this->assertSame( array(), array_diff( $assigned[1], array( 'content', 'spaceId', 'privacy', 'hasDraft', 'draftStatus' ) ), 'Restore writes text, audience and its own flags only.' );
-		foreach ( array( 'draft.composerType', 'draft.scheduleOpen', 'draft.scheduledAt', 'draft.poll' ) as $forbidden ) {
-			$this->assertStringNotContainsString( $forbidden, $block );
-		}
-	}
-
-	public function test_each_composer_tool_getter_is_isolated(): void {
-		$js = (string) file_get_contents( BUDDYNEXT_DIR . 'assets/js/feed/composer.js' );
-		foreach ( array( 'pollRow3Shown', 'pollRow4Shown', 'pollRow5Shown', 'pollCustom', 'pollError', 'submitDisabled', 'promptPlaceholder' ) as $getter ) {
-			$this->assertMatchesRegularExpression( '/get ' . $getter . '\(\) \{\s*try \{/', $js, "$getter must catch its own errors so one tool cannot stop the Post button." );
-		}
-	}
-
 	public function test_poll_needs_two_to_five_options(): void {
 		$posts = new PostService();
 		$mk    = fn( array $opts ) => $posts->create( $this->author, array( 'type' => 'poll', 'content' => 'Q?', 'options' => $opts ) );

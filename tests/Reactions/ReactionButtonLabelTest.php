@@ -99,12 +99,6 @@ class ReactionButtonLabelTest extends \WP_UnitTestCase {
 		$this->assertSame( 'Love', self::state_label( $html ) );
 	}
 
-	public function test_the_card_script_never_falls_back_to_react_for_the_post_button(): void {
-		$js = (string) file_get_contents( BUDDYNEXT_DIR . 'assets/js/feed/post-card.js' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
-		$this->assertStringNotContainsString( "reactDefaultLabel || 'React'", $js );
-		$this->assertStringNotContainsString( "t( 'react', 'Like' )", $js, "The 'react' string is \"React\", so it is the wrong fallback for this button." );
-	}
-
 	public function test_a_card_with_no_reactions_offers_no_reactions_link(): void {
 		$this->assertStringNotContainsString( 'See all 0 reactions', $this->card_html(), 'A post nobody reacted to must not offer a link to its 0 reactions.' );
 

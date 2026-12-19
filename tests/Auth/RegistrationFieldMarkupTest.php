@@ -140,7 +140,27 @@ class RegistrationFieldMarkupTest extends \WP_UnitTestCase {
 	 */
 	public function test_finish_signup_tags_every_control_and_requires_only_radios(): void {
 		$this->seed_fields();
-		$xp = $this->xpath( $this->render_complete() );
+		$this->assert_controls_tagged( $this->render_complete() );
+	}
+
+	/**
+	 * The sign-up form tags its controls the same way as Finish sign-up.
+	 */
+	public function test_signup_tags_every_control_and_requires_only_radios(): void {
+		$this->seed_fields();
+		ob_start();
+		include BUDDYNEXT_DIR . 'templates/auth/signup.php';
+		$this->assert_controls_tagged( (string) ob_get_clean() );
+	}
+
+	/**
+	 * Assert the seeded fields render tagged, with `required` on radios and text only.
+	 *
+	 * @param string $html Rendered form.
+	 * @return void
+	 */
+	private function assert_controls_tagged( string $html ): void {
+		$xp = $this->xpath( $html );
 
 		foreach ( array( 'bn_field_reg_role', 'bn_field_member_type' ) as $name ) {
 			$radios = $xp->query( '//input[@type="radio"][@name="' . $name . '"]' );
@@ -239,16 +259,5 @@ class RegistrationFieldMarkupTest extends \WP_UnitTestCase {
 		);
 		$this->assertSame( 3, substr_count( $multi['html'], '<input data-bn-reg-field type="checkbox"' ) );
 		$this->assertStringNotContainsString( ' required', $multi['html'] );
-	}
-
-	/**
-	 * Both registration templates use the one helper; no third copy of the tagging.
-	 */
-	public function test_both_templates_share_the_helper(): void {
-		foreach ( array( 'signup.php', 'complete.php' ) as $file ) {
-			$source = (string) file_get_contents( BUDDYNEXT_DIR . 'templates/auth/' . $file ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
-			$this->assertStringContainsString( 'render_registration_input(', $source, "$file renders through the shared helper" );
-			$this->assertStringNotContainsString( 'data-bn-reg-field ', $source, "$file must not hand-tag controls" );
-		}
 	}
 }

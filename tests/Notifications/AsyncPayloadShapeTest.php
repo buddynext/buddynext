@@ -50,15 +50,11 @@ class AsyncPayloadShapeTest extends \WP_UnitTestCase {
 	);
 
 	/**
-	 * Source file scanned for the enqueue call sites.
+	 * Emails handed to wp_mail().
 	 *
-	 * @return string
+	 * @var int
 	 */
-	private function listener_source(): string {
-		$path = BUDDYNEXT_DIR . 'includes/Notifications/NotificationListener.php';
-		$this->assertFileExists( $path );
-		return (string) file_get_contents( $path );
-	}
+	private int $mails = 0;
 
 	/**
 	 * Simulate what a callback actually receives for a given enqueued arg list.
@@ -128,84 +124,127 @@ class AsyncPayloadShapeTest extends \WP_UnitTestCase {
 	}
 
 	/**
-	 * Every callback in SINGLE_ARRAY_ARG_HOOKS really does take one array.
-	 *
-	 * The wrap requirement follows from the signature, so if a signature changes
-	 * to positional parameters the wrap must go too. Pin the premise.
+	 * Run every queued fan-out page and email job the way Action Scheduler does.
 	 *
 	 * @return void
 	 */
-	public function test_the_callbacks_take_a_single_array_parameter(): void {
-		$source = $this->listener_source();
-
-		$methods = array(
-			'async_space_post_fanout',
-			'async_announcement_fanout',
-		);
-
-		foreach ( $methods as $method ) {
-			$this->assertMatchesRegularExpression(
-				'/public function ' . preg_quote( $method, '/' ) . '\(\s*array \$args\s*\)/',
-				$source,
-				$method . ' must take a single array parameter, or its enqueue must stop wrapping'
-			);
-		}
-
-		// And each is registered for exactly ONE accepted arg, which is what trims
-		// the flattened list down to a single element.
-		foreach ( self::SINGLE_ARRAY_ARG_HOOKS as $hook ) {
-			$this->assertMatchesRegularExpression(
-				"/add_action\(\s*'" . preg_quote( $hook, '/' ) . "',[^;]*,\s*10,\s*1\s*\)/s",
-				$source,
-				$hook . ' must be registered with accepted_args = 1'
-			);
-		}
-	}
-
-	/**
-	 * No enqueue of these hooks passes a bare associative array.
-	 *
-	 * This is the regression guard proper: it reads the real call sites and fails
-	 * if any of them hands over a map without the wrap.
-	 *
-	 * @return void
-	 */
-	public function test_no_enqueue_passes_a_bare_associative_payload(): void {
-		$source = $this->listener_source();
-
-		foreach ( self::SINGLE_ARRAY_ARG_HOOKS as $hook ) {
-			// Grab the argument-list expression between the hook name and the group.
-			$pattern = "/(?:as_enqueue_async_action|CronScheduler::enqueue_once)\(\s*'" . preg_quote( $hook, '/' ) . "',\s*(.+?),\s*'buddynext'\s*\)/s";
-			preg_match_all( $pattern, $source, $matches );
-
-			$this->assertNotEmpty( $matches[1], 'expected at least one enqueue of ' . $hook );
-
-			foreach ( $matches[1] as $arg_expression ) {
-				$normalised = preg_replace( '/\s+/', ' ', trim( $arg_expression ) );
-
-				$this->assertDoesNotMatchRegularExpression(
-					"/^array\(\s*'[a-z_]+'\s*=>/",
-					(string) $normalised,
-					$hook . ' is enqueued with a bare associative array. Action Scheduler flattens it '
-					. '(array_values in ActionScheduler_Action::execute), so the callback receives an '
-					. 'int where it declares array $args and the action fails silently. Wrap it: array( $args ).'
+	private function drain(): void {
+		$store = \ActionScheduler::store();
+		$hooks = array_merge( self::SINGLE_ARRAY_ARG_HOOKS, array( 'buddynext_async_space_post_emails' ) );
+		for ( $guard = 0; $guard < 50; $guard++ ) {
+			$actions = array();
+			foreach ( $hooks as $hook ) {
+				$actions += as_get_scheduled_actions(
+					array(
+						'hook'     => $hook,
+						'status'   => 'pending',
+						'per_page' => 50,
+					)
 				);
+			}
+			if ( array() === $actions ) {
+				return;
+			}
+			foreach ( $actions as $id => $action ) {
+				$store->mark_complete( $id );
+				// ActionScheduler_Action::execute(): the stored args, flattened by array_values().
+				do_action_ref_array( $action->get_hook(), array_values( $action->get_args() ) );
 			}
 		}
 	}
 
 	/**
-	 * The email stage takes positional scalars (a member-id range), so it is NOT wrapped.
+	 * A space with members who all want the bell and the email, paged one member at a time.
 	 *
-	 * It used to carry the recipient list in one wrapped map; the range keeps the
-	 * args under Action Scheduler's 191-character column. SpacePostEmailCursorTest
-	 * proves the recipients are unchanged.
+	 * @return array{0:int,1:int[]} Owner and space ids.
+	 */
+	private function space_with_members(): array {
+		add_filter( 'buddynext_notification_fanout_batch', static fn() => 1 );
+		add_filter(
+			'pre_wp_mail',
+			function () {
+				++$this->mails;
+				return true;
+			}
+		);
+		$owner   = self::factory()->user->create();
+		$space   = (int) buddynext_service( 'spaces' )->create(
+			$owner,
+			array(
+				'name' => 'Async ' . wp_rand(),
+				'slug' => 'async-' . wp_rand( 10000, 99999 ),
+				'type' => 'open',
+			)
+		);
+		$members = self::factory()->user->create_many( 3 );
+		foreach ( $members as $member ) {
+			( new \BuddyNext\Spaces\SpaceMemberService() )->join( $space, $member );
+			buddynext_service( 'notification_prefs' )->set_pref( $member, 'bn.space_new_post', array( 'email_freq' => 'immediate' ) );
+		}
+		$this->drain();
+		$this->mails = 0;
+		return array( $owner, $space );
+	}
+
+	/**
+	 * In-app notifications written for a post.
+	 *
+	 * @param int $post_id Post id.
+	 * @return int
+	 */
+	private function bells( int $post_id ): int {
+		global $wpdb;
+		return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}bn_notifications WHERE object_type = 'post' AND object_id = %d AND in_app = 1", $post_id ) );
+	}
+
+	/**
+	 * Every queued page of a space post, and its email jobs, runs through Action Scheduler's dispatch.
+	 *
+	 * A page enqueued as a bare map arrives as an int and the callback throws a TypeError here.
 	 *
 	 * @return void
 	 */
-	public function test_the_email_stage_takes_positional_scalars(): void {
-		$source = $this->listener_source();
-		$this->assertStringContainsString( "add_action( 'buddynext_async_space_post_emails', array( \$this, 'async_space_post_emails' ), 10, 7 );", $source );
-		$this->assertStringContainsString( '$args = array( $post_id, $space_id, $author_id, $after_id, $to_id, $type, $after_id );', $source );
+	public function test_space_post_pages_and_emails_survive_the_queue(): void {
+		list( $owner, $space ) = $this->space_with_members();
+
+		$post_id = (int) buddynext_service( 'post_service' )->create(
+			$owner,
+			array(
+				'type'     => 'text',
+				'content'  => 'hello space',
+				'space_id' => $space,
+				'privacy'  => 'public',
+			)
+		);
+		$this->drain();
+
+		$this->assertSame( 3, $this->bells( $post_id ), 'Every member on every page gets the bell.' );
+		$this->assertSame( 3, $this->mails, 'Every member gets the email from the queued email jobs.' );
+	}
+
+	/**
+	 * Every queued page of an announcement runs through Action Scheduler's dispatch.
+	 *
+	 * @return void
+	 */
+	public function test_announcement_pages_survive_the_queue(): void {
+		list( $owner, $space ) = $this->space_with_members();
+		global $wpdb;
+		$wpdb->insert(
+			$wpdb->prefix . 'bn_posts',
+			array(
+				'user_id'         => $owner,
+				'space_id'        => $space,
+				'content'         => 'Heads up, members',
+				'status'          => 'published',
+				'type'            => 'announcement',
+				'is_announcement' => 1,
+			)
+		);
+		$post_id = (int) $wpdb->insert_id;
+		do_action( 'buddynext_announcement_published', $post_id, $owner, $space );
+		$this->drain();
+
+		$this->assertSame( 3, $this->bells( $post_id ), 'Every member on every page gets the bell.' );
 	}
 }

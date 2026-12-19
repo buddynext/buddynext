@@ -29,7 +29,36 @@ namespace BuddyNext\Tests\Bridges {
 	 */
 	class JetonomyJoinRequestSyncTest extends \WP_UnitTestCase {
 
-		private const FORUM = 4343;
+		/** The stand-in's forum id; with the real Jetonomy each test makes a real forum. */
+		private const STUB_FORUM = 4343;
+
+		/**
+		 * The forum linked to the test space.
+		 *
+		 * @var int
+		 */
+		private int $forum = self::STUB_FORUM;
+
+		/**
+		 * Whether the real Jetonomy models are loaded (partner mode) rather than the stand-ins.
+		 *
+		 * @var bool
+		 */
+		private bool $real = false;
+
+		/**
+		 * The real forum request claim_approved() set up.
+		 *
+		 * @var int
+		 */
+		private int $request_id = 0;
+
+		/**
+		 * Who approves that request.
+		 *
+		 * @var int
+		 */
+		private int $reviewer = 0;
 
 		private int $owner;
 
@@ -49,6 +78,37 @@ namespace BuddyNext\Tests\Bridges {
 		public function set_up(): void {
 			parent::set_up();
 			Installer::run();
+			$this->real = ! method_exists( SpaceMember::class, 'reset' );
+			if ( $this->real ) {
+				$this->forum = (int) \Jetonomy\Models\Space::create(
+					array(
+						'title'       => 'Request sync forum',
+						'slug'        => 'request-sync-forum-' . wp_generate_password( 6, false ),
+						'visibility'  => 'private',
+						'join_policy' => 'approval',
+					),
+					0
+				);
+				$this->assertGreaterThan( 0, $this->forum );
+				// What WB Gamification pays on the real Jetonomy hooks.
+				add_action( 'jetonomy_space_member_joined', fn( $f, $u ) => $this->award( 'jetonomy_space_joined', 5, (int) $u ), 5, 2 );
+				add_action( 'jetonomy_join_request_approved', fn( $f, $u ) => $this->award( 'jetonomy_join_request_approved', 10, (int) $u ), 10, 2 );
+			}
+			$this->set_up_stand_in();
+			( new GamificationBridge() )->init();
+			$this->owner   = self::factory()->user->create();
+			$this->member  = self::factory()->user->create();
+			$this->bridge  = new JetonomyBridge();
+			$this->members = new SpaceMemberService();
+			$this->paid    = array();
+			add_action( 'buddynext_space_member_joined', fn( $s, $u ) => $this->award( 'bn_space_joined', 5, (int) $u ), 10, 2 );
+		}
+
+		/** The stand-in's shadow request table and empty roster; the real Jetonomy has its own. */
+		private function set_up_stand_in(): void {
+			if ( $this->real ) {
+				return;
+			}
 			global $wpdb;
 			$wpdb->query(
 				"CREATE TABLE IF NOT EXISTS {$wpdb->prefix}jt_join_requests (
@@ -63,13 +123,6 @@ namespace BuddyNext\Tests\Bridges {
 				)"
 			);
 			SpaceMember::reset();
-			( new GamificationBridge() )->init();
-			$this->owner   = self::factory()->user->create();
-			$this->member  = self::factory()->user->create();
-			$this->bridge  = new JetonomyBridge();
-			$this->members = new SpaceMemberService();
-			$this->paid    = array();
-			add_action( 'buddynext_space_member_joined', fn( $s, $u ) => $this->award( 'bn_space_joined', 5, (int) $u ), 10, 2 );
 		}
 
 		/**
@@ -83,7 +136,7 @@ namespace BuddyNext\Tests\Bridges {
 			$event = (object) array(
 				'action_id'  => $action_id,
 				'user_id'    => $user_id,
-				'metadata'   => array( 'space_id' => self::FORUM ),
+				'metadata'   => array( 'space_id' => $this->forum ),
 				'created_at' => gmdate( 'Y-m-d\TH:i:s\Z' ),
 			);
 			if ( (bool) apply_filters( 'wb_gam_before_evaluate', true, $event ) ) {
@@ -100,21 +153,27 @@ namespace BuddyNext\Tests\Bridges {
 					'type' => $type,
 				)
 			);
-			update_space_meta( $id, 'jetonomy_forum_id', (string) self::FORUM );
+			update_space_meta( $id, 'jetonomy_forum_id', (string) $this->forum );
 			return $id;
 		}
 
 		/**
-		 * Jetonomy's approve(): claim the request as approved by the reviewer.
+		 * Jetonomy's approve(): claim the request as approved by the reviewer. With the real
+		 * Jetonomy the request is only made pending here; forum_admits() runs its approve().
 		 *
 		 * @param int $reviewer Reviewer.
 		 */
 		private function claim_approved( int $reviewer ): void {
+			if ( $this->real ) {
+				$this->reviewer   = $reviewer;
+				$this->request_id = $this->pending_forum_request();
+				return;
+			}
 			global $wpdb;
 			$wpdb->insert(
 				$wpdb->prefix . 'jt_join_requests',
 				array(
-					'space_id'    => self::FORUM,
+					'space_id'    => $this->forum,
 					'user_id'     => $this->member,
 					'status'      => 'approved',
 					'reviewed_by' => $reviewer,
@@ -130,15 +189,30 @@ namespace BuddyNext\Tests\Bridges {
 		 * @return true|\WP_Error What the join filter answered.
 		 */
 		private function forum_admits() {
-			$proceed = $this->bridge->veto_forum_join( true, $this->member, self::FORUM );
+			if ( $this->real ) {
+				return \Jetonomy\Models\JoinRequest::approve( $this->request_id, $this->reviewer );
+			}
+			$proceed = $this->bridge->veto_forum_join( true, $this->member, $this->forum );
 			if ( is_wp_error( $proceed ) ) {
 				return $proceed;
 			}
-			SpaceMember::add( self::FORUM, $this->member );
+			SpaceMember::add( $this->forum, $this->member );
 			$this->award( 'jetonomy_space_joined', 5, $this->member );
-			$this->bridge->on_forum_member_joined( self::FORUM, $this->member );
+			$this->bridge->on_forum_member_joined( $this->forum, $this->member );
 			$this->award( 'jetonomy_join_request_approved', 10, $this->member );
 			return true;
+		}
+
+		/**
+		 * The member's pending request in the real forum's queue, made if the space has not already forwarded one.
+		 *
+		 * @return int Request id.
+		 */
+		private function pending_forum_request(): int {
+			$pending = \Jetonomy\Models\JoinRequest::find_pending( $this->forum, $this->member );
+			$id      = $pending ? (int) $pending->id : \Jetonomy\Models\JoinRequest::create_request( $this->forum, $this->member );
+			$this->assertGreaterThan( 0, $id, 'the forum holds a pending request' );
+			return $id;
 		}
 
 		private function notices( int $recipient, string $type ): int {
@@ -148,13 +222,13 @@ namespace BuddyNext\Tests\Bridges {
 
 		private function pending_forum_requests(): int {
 			global $wpdb;
-			return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}jt_join_requests WHERE space_id = %d AND user_id = %d AND status = 'pending'", self::FORUM, $this->member ) );
+			return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}jt_join_requests WHERE space_id = %d AND user_id = %d AND status = 'pending'", $this->forum, $this->member ) );
 		}
 
 		private function assert_admitted_once( int $space ): void {
 			$this->assertSame( 'active', $this->members->get_status( $space, $this->member ), 'the approval admits to the space' );
-			$this->assertTrue( SpaceMember::is_member( self::FORUM, $this->member ), 'the forum row stays' );
-			$this->assertContains( (string) self::FORUM, (array) get_user_meta( $this->member, 'buddynext_jt_granted_forum', false ), 'leaving the space takes the row away again' );
+			$this->assertTrue( SpaceMember::is_member( $this->forum, $this->member ), 'the forum row stays' );
+			$this->assertContains( (string) $this->forum, (array) get_user_meta( $this->member, 'buddynext_jt_granted_forum', false ), 'leaving the space takes the row away again' );
 			$this->assertSame( 1, $this->notices( $this->member, 'bn.space_request_approved' ), 'one approval notice' );
 			$this->assertSame( array( array( 'jetonomy_join_request_approved', 10 ) ), $this->paid, 'one award of 10' );
 		}
@@ -189,7 +263,7 @@ namespace BuddyNext\Tests\Bridges {
 					'type'         => 'join_request_result',
 					'recipient_id' => $this->member,
 					'object_type'  => 'space',
-					'object_id'    => self::FORUM,
+					'object_id'    => $this->forum,
 				),
 				'jetonomy'
 			);
@@ -227,18 +301,33 @@ namespace BuddyNext\Tests\Bridges {
 			$space = $this->space();
 
 			$this->members->request_join( $space, $this->member );
-			$this->bridge->on_forum_request_denied( self::FORUM, $this->member, $this->owner );
+			if ( $this->real ) {
+				$this->assertTrue( \Jetonomy\Models\JoinRequest::deny( $this->pending_forum_request(), $this->owner ) );
+			} else {
+				$this->bridge->on_forum_request_denied( $this->forum, $this->member, $this->owner );
+			}
 			$this->assertNull( $this->members->get_status( $space, $this->member ), 'denied in the forum' );
 
 			$this->members->request_join( $space, $this->member );
-			$this->bridge->on_forum_request_withdrawn( self::FORUM, $this->member );
+			if ( $this->real ) {
+				$this->pending_forum_request();
+				$this->assertTrue( \Jetonomy\Models\JoinRequest::withdraw( $this->forum, $this->member ) );
+			} else {
+				$this->bridge->on_forum_request_withdrawn( $this->forum, $this->member );
+			}
 			$this->assertNull( $this->members->get_status( $space, $this->member ), 'withdrawn in the forum' );
 		}
 
 		public function test_a_forum_request_is_held_by_the_space(): void {
 			$space = $this->space();
 
-			$this->bridge->on_forum_request_created( self::FORUM, $this->member );
+			if ( $this->real ) {
+				$asked = SpaceMember::join( $this->forum, $this->member );
+				$this->assertIsArray( $asked );
+				$this->assertSame( 'pending', $asked['status'], 'the forum takes a request, not a join' );
+			} else {
+				$this->bridge->on_forum_request_created( $this->forum, $this->member );
+			}
 
 			$this->assertSame( 'pending', $this->members->get_status( $space, $this->member ) );
 		}
@@ -250,13 +339,17 @@ namespace BuddyNext\Tests\Bridges {
 			add_action( 'buddynext_space_join_declined', array( $this->bridge, 'settle_forum_request' ), 10, 2 );
 
 			foreach ( array( 'approve_request', 'decline_request' ) as $decide ) {
-				$wpdb->insert(
-					$wpdb->prefix . 'jt_join_requests',
-					array(
-						'space_id' => self::FORUM,
-						'user_id'  => $this->member,
-					)
-				);
+				if ( $this->real ) {
+					\Jetonomy\Models\JoinRequest::create_request( $this->forum, $this->member );
+				} else {
+					$wpdb->insert(
+						$wpdb->prefix . 'jt_join_requests',
+						array(
+							'space_id' => $this->forum,
+							'user_id'  => $this->member,
+						)
+					);
+				}
 				$this->members->request_join( $space, $this->member );
 				$this->members->{$decide}( $space, $this->owner, $this->member );
 
@@ -289,11 +382,12 @@ namespace BuddyNext\Tests\Bridges {
 
 		public function test_a_forum_join_with_no_approval_still_goes_to_the_space_queue(): void {
 			$space = $this->space();
-			SpaceMember::add( self::FORUM, $this->member );
+			SpaceMember::add( $this->forum, $this->member );
+			if ( ! $this->real ) {
+				$this->bridge->on_forum_member_joined( $this->forum, $this->member ); // The real add() fires this itself.
+			}
 
-			$this->bridge->on_forum_member_joined( self::FORUM, $this->member );
-
-			$this->assertFalse( SpaceMember::is_member( self::FORUM, $this->member ), 'the forum is not a way round the space' );
+			$this->assertFalse( SpaceMember::is_member( $this->forum, $this->member ), 'the forum is not a way round the space' );
 			$this->assertSame( 'pending', $this->members->get_status( $space, $this->member ) );
 			$this->assertFalse( IntegrationActivity::is_mirror() );
 		}

@@ -87,13 +87,30 @@ class ScaleResidualsTest extends WP_UnitTestCase {
 	 * @return void
 	 */
 	public function test_soundex_is_never_applied_to_the_content_column(): void {
-		$src = (string) file_get_contents( dirname( __DIR__, 2 ) . '/includes/Search/SearchService.php' );
-
-		$this->assertStringNotContainsString(
-			'SOUNDEX(si.content)',
-			$src,
-			'SOUNDEX on the content column is back. It full-scans bn_search_index to compute a phonetic code for an entire document body, which is not a meaningful thing to compare against a search term.'
+		$sql = array();
+		add_filter(
+			'query',
+			static function ( string $query ) use ( &$sql ): string {
+				$sql[] = $query;
+				return $query;
+			}
 		);
+
+		// The fuzzy retry follows a FULLTEXT miss; the test tables are temporary, so the index probe says no.
+		( new \ReflectionProperty( SearchService::class, 'has_fulltext' ) )->setValue( null, true );
+		$wpdb_errors = $GLOBALS['wpdb']->suppress_errors( true );
+		( new SearchService() )->search( 'jhonathan' );
+		$GLOBALS['wpdb']->suppress_errors( $wpdb_errors );
+
+		$fuzzy = array_filter( $sql, static fn( string $q ): bool => false !== stripos( $q, 'SOUNDEX(' ) );
+		$this->assertNotEmpty( $fuzzy, 'The fuzzy fallback ran.' );
+		foreach ( $fuzzy as $query ) {
+			$this->assertStringNotContainsString(
+				'SOUNDEX(si.content)',
+				$query,
+				'SOUNDEX on the content column is back. It full-scans bn_search_index to compute a phonetic code for an entire document body, which is not a meaningful thing to compare against a search term.'
+			);
+		}
 	}
 
 	/**

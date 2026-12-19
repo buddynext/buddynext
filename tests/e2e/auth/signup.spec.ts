@@ -1,7 +1,7 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Locator, type Page } from '@playwright/test';
 import { sel, urls } from '../_fixtures/selectors';
 import { setRegistrationMode, dbSeedingAvailable } from '../_fixtures/db.fixture';
-import { userId, wp, dbCount, tablePrefix } from '../_fixtures/wp';
+import { userId, wp, dbCount, tablePrefix, snapshotOption } from '../_fixtures/wp';
 import { sessionStatus } from '../_fixtures/effects';
 
 const NUMBER_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten',
@@ -16,6 +16,48 @@ function solveChallenge(question: string): number | null {
     const b = toNum(m[3]);
     if (a < 0 || b < 0) return null;
     return m[2] === 'plus' ? a + b : m[2] === 'minus' ? a - b : a * b;
+}
+
+/**
+ * Fill the register form (templates/auth/signup.php) the way a person does: email,
+ * name, password, an optional username (only when the owner sets ask_username), any
+ * custom registration radio, the human check and the terms box. The honeypot
+ * (#bn-signup-bn_website) is never touched. Scoped to the signup form: the theme
+ * also renders a login modal with its own checkbox. Returns the form.
+ */
+async function fillSignupForm(page: Page, opts: { login: string; email: string; name: string }): Promise<Locator> {
+    const form = page.locator('form:has(#bn-signup-email)').first();
+    const userField = page.locator(sel.signupUser).first();
+    if (await userField.isVisible().catch(() => false)) {
+        await userField.fill(opts.login);
+    }
+    await page.locator(sel.signupEmail).first().fill(opts.email);
+    const nameField = form.locator('#bn-signup-name');
+    if (await nameField.isVisible().catch(() => false)) {
+        await nameField.fill(opts.name);
+    }
+    await page.locator(sel.signupPass).first().fill('Playwright!Pass1');
+    // A member-type (or any radio) registration field: pick its first option.
+    const radio = form.locator('input[type="radio"][data-bn-reg-field]').first();
+    if (await radio.count()) {
+        // click, not check: WebKit reports a styled-hidden radio as unchanged after check().
+        await radio.click({ force: true });
+    }
+    const challenge = form.locator('#bn-signup-challenge');
+    if (await challenge.isVisible().catch(() => false)) {
+        const question = (await form.locator('label[for="bn-signup-challenge"]').innerText()).trim();
+        const answer = solveChallenge(question);
+        expect(answer, `could not read the human check "${question}"`).not.toBeNull();
+        await challenge.fill(String(answer));
+    }
+    const terms = form.locator('input[type="checkbox"][name="terms_agreed"]');
+    if (await terms.isVisible().catch(() => false)) {
+        await terms.check();
+    }
+    // A person takes more than RegistrationGuard::MIN_SECONDS (2 s) to fill the
+    // form; a script does not, and the time-trap rightly scores that as a bot.
+    await page.waitForTimeout(2_500);
+    return form;
 }
 
 /**
@@ -128,43 +170,7 @@ test.describe('auth / signup', () => {
         const login = `e2e_${stamp}`;
         const email = `${login}@e2e.test`;
 
-        // The register form (templates/auth/signup.php): email + name + password,
-        // an optional username (only when the owner sets ask_username), any custom
-        // registration fields (data-bn-reg-field), the human check and the terms
-        // box. The honeypot (#bn-signup-bn_website) is never touched. Scoped to the
-        // signup form: the theme also renders a login modal with its own checkbox.
-        const form = page.locator('form:has(#bn-signup-email)').first();
-        const userField = page.locator(sel.signupUser).first();
-        if (await userField.isVisible().catch(() => false)) {
-            await userField.fill(login);
-        }
-        await page.locator(sel.signupEmail).first().fill(email);
-        const nameField = form.locator('#bn-signup-name');
-        if (await nameField.isVisible().catch(() => false)) {
-            await nameField.fill(`Jordan Ellis ${stamp}`);
-        }
-        await page.locator(sel.signupPass).first().fill('Playwright!Pass1');
-        // A member-type (or any radio) registration field: pick its first option.
-        const radio = form.locator('input[type="radio"][data-bn-reg-field]').first();
-        if (await radio.count()) {
-            // click, not check: WebKit reports a styled-hidden radio as unchanged after check().
-            await radio.click({ force: true });
-        }
-        const challenge = form.locator('#bn-signup-challenge');
-        if (await challenge.isVisible().catch(() => false)) {
-            const question = (await form.locator('label[for="bn-signup-challenge"]').innerText()).trim();
-            const answer = solveChallenge(question);
-            expect(answer, `could not read the human check "${question}"`).not.toBeNull();
-            await challenge.fill(String(answer));
-        }
-        const terms = form.locator('input[type="checkbox"][name="terms_agreed"]');
-        if (await terms.isVisible().catch(() => false)) {
-            await terms.check();
-        }
-
-        // A person takes more than RegistrationGuard::MIN_SECONDS (2 s) to fill the
-        // form; a script does not, and the time-trap rightly scores that as a bot.
-        await page.waitForTimeout(2_500);
+        const form = await fillSignupForm(page, { login, email, name: `Jordan Ellis ${stamp}` });
         const registered = page.waitForResponse(
             (r) => r.url().includes('/auth/register') && r.request().method() === 'POST',
             { timeout: 15_000 }
@@ -212,6 +218,55 @@ test.describe('auth / signup', () => {
                     ]).catch(() => undefined);
                 }
             }
+        }
+    });
+
+    /**
+     * J-872-signup-blocked-email-domain: a person signing up with an address on a
+     * blocked domain is told which domain is refused, a subdomain of it is refused
+     * too, and no account or parked signup is created. The option is read first and
+     * put back exactly (absent stays absent) even when the test fails.
+     */
+    test('J-872 a blocked email domain is named in the refusal and covers subdomains', async ({ page }) => {
+        test.skip(!dbSeedingAvailable(), 'J-872 sets buddynext_blocked_email_domains through WP-CLI.');
+        const p = await tablePrefix();
+        const opt = 'buddynext_blocked_email_domains';
+        const saved = await snapshotOption(opt);
+        const stamp = Date.now().toString().slice(-8);
+        const domain = `quickmail${stamp}.test`;
+        const tried = [`dana.whitfield.${stamp}@${domain}`, `dana.whitfield.${stamp}@eu.${domain}`];
+        const created = async (email: string): Promise<number> =>
+            (await userId(email)) +
+            (await dbCount(`SELECT COUNT(*) FROM ${p}options WHERE option_name LIKE '_transient_bn_pending_signup_%' AND option_value LIKE '%${email}%'`));
+
+        try {
+            // Owners type one domain per line; the list also carries another domain and an @-prefixed entry.
+            await wp(['option', 'update', opt, `spamhaven.test\n@${domain}`]);
+            for (const email of tried) {
+                await page.goto(urls.signup, { waitUntil: 'domcontentloaded' });
+                test.skip((await page.locator(sel.signupEmail).count()) === 0, 'registration is closed on this site');
+                const form = await fillSignupForm(page, { login: `dana_${stamp}`, email, name: 'Dana Whitfield' });
+                const answered = page.waitForResponse((r) => r.url().includes('/auth/register') && r.request().method() === 'POST');
+                await form.locator('button[type="submit"]').click();
+                const res = await answered;
+                const shown = `Sign-ups from @${email.split('@')[1]} are not accepted. Please use a different email address.`;
+                expect(res.status(), 'a blocked domain must be refused').toBeGreaterThanOrEqual(400);
+                expect(JSON.stringify(await res.json().catch(() => null))).toContain(shown);
+                // On screen, naming the domain, and the person stays on the form with what they typed.
+                await expect(page.getByText(shown).first()).toBeVisible();
+                await expect(page).toHaveURL(/\/login\/signup\//);
+                await expect(page.locator(sel.signupEmail).first()).toHaveValue(email);
+                expect(await created(email), `a refused sign-up for ${email} still created an account`).toBe(0);
+            }
+        } finally {
+            const restored = await saved.restore();
+            for (const email of tried) {
+                const id = await userId(email);
+                if (id > 0) {
+                    await wp(['user', 'delete', String(id), '--yes']).catch(() => undefined);
+                }
+            }
+            expect(restored, `${opt} must be left as found`).toBe(true);
         }
     });
 });

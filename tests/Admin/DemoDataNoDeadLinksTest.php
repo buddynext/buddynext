@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace BuddyNext\Tests\Admin;
 
+use BuddyNext\Core\Installer;
 use BuddyNext\Demo\DemoDataService;
 
 /**
@@ -19,15 +20,20 @@ use BuddyNext\Demo\DemoDataService;
 class DemoDataNoDeadLinksTest extends \WP_UnitTestCase {
 
 	public function test_demo_members_seed_no_links(): void {
-		$members = ( new \ReflectionClassConstant( DemoDataService::class, 'MEMBERS' ) )->getValue();
-		array_walk_recursive(
-			$members,
-			function ( $value, $key ): void {
-				$this->assertDoesNotMatchRegularExpression( '#^https?://#i', (string) $value, "Demo member field {$key} is a link." );
-			}
-		);
+		Installer::run();
+		$result = ( new DemoDataService() )->seed();
+		$this->assertNotEmpty( $result );
 
-		$source = (string) file_get_contents( BUDDYNEXT_DIR . 'includes/Demo/DemoDataService.php' );
-		$this->assertDoesNotMatchRegularExpression( "#'(website|social_[a-z]+)'\\s*=>#", $source, 'The seeder writes no website or social field.' );
+		global $wpdb;
+		$seeded = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}bn_profile_values" );
+		$this->assertGreaterThan( 0, $seeded, 'The demo fills profile fields.' );
+
+		$links = $wpdb->get_results(
+			"SELECT f.field_key, v.value FROM {$wpdb->prefix}bn_profile_values v
+			INNER JOIN {$wpdb->prefix}bn_profile_fields f ON f.id = v.field_id
+			WHERE ( f.field_key = 'website' OR f.field_key LIKE 'social\\_%' OR v.value LIKE 'http%' ) AND v.value <> ''",
+			ARRAY_A
+		);
+		$this->assertSame( array(), $links, 'A demo member was given a website or social link.' );
 	}
 }

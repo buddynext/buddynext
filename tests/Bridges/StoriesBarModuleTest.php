@@ -49,6 +49,9 @@ class StoriesBarModuleTest extends \WP_UnitTestCase {
 		if ( ! \BuddyNext\Media\MediaClient::available() ) {
 			$this->markTestSkipped( 'Needs the WPMediaVerse stub.' );
 		}
+		if ( ! \BuddyNext\Media\MediaClient::stories_available() ) {
+			$this->markTestSkipped( 'Stories are a WPMediaVerse Pro feature; the real free MediaVerse is loaded without Pro in this run.' );
+		}
 		set_query_var( 'bn_hub', 'feed' );
 		( new WPMediaVerseBridge() )->enqueue_stories_bar_module();
 

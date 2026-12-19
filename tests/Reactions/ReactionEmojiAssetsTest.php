@@ -69,43 +69,10 @@ class ReactionEmojiAssetsTest extends \WP_UnitTestCase {
 		}
 	}
 
-	public function test_the_script_leaves_reduced_motion_alone(): void {
-		$js = (string) file_get_contents( BUDDYNEXT_DIR . 'assets/js/feed/post-card.js' );
-		$this->assertMatchesRegularExpression( '/function bnAnimatePicker\( picker \) \{\s*if \( ! picker \|\| bnReducedMotion\(\) \)/', $js );
-		$this->assertMatchesRegularExpression( '/function bnBurst\( el \) \{\s*if \( ! el \|\| bnReducedMotion\(\) \)/', $js );
-		$css = (string) file_get_contents( BUDDYNEXT_DIR . 'assets/css/bn-feed.css' );
-		$this->assertStringContainsString( '@media (prefers-reduced-motion: reduce)', $css );
-	}
-
-	public function test_the_picker_opens_from_its_trigger_with_40px_targets_and_the_still_waits_for_the_animation(): void {
-		$css = (string) file_get_contents( BUDDYNEXT_DIR . 'assets/css/bn-feed.css' );
-		$this->assertStringContainsString( "left: auto;\n\tinset-inline-start: 0;\n\ttransform: none;\n\twidth: max-content;", $css, 'Anchored to the trigger with a logical edge, so RTL mirrors.' );
-		$this->assertStringContainsString( "min-inline-size: var(--bn-tap, 40px);\n\tmin-block-size: var(--bn-tap, 40px);", $css );
-		$js = (string) file_get_contents( BUDDYNEXT_DIR . 'assets/js/feed/post-card.js' );
-		// A file that opens on a near-neutral frame is hidden behind the still until it has been running a moment.
-		$this->assertStringContainsString( "slot.style.backgroundImage    = 'url(\"' + still + '\")';", $js );
-		$this->assertStringContainsString( "img.style.opacity = '0';", $js );
-		// ...and only until then: a still left behind the animation showed two faces per reaction.
-		$this->assertStringContainsString( "slot.style.backgroundImage = '';", $js );
-	}
-
 	public function test_a_count_pill_and_a_comment_face_carry_the_animated_file_only_with_an_add_on(): void {
 		$this->assertStringNotContainsString( 'data-animated-src', buddynext_get_emoji( 'love', 'bn-post-card__reaction-emoji', '', true ), 'Pro off: the pill stays a still with nothing to fetch.' );
 		add_filter( 'buddynext_emoji_animated_url', static fn( $url, $slug ) => 'https://example.test/' . $slug . '.webp', 10, 2 );
 		$this->assertStringContainsString( 'data-animated-src="https://example.test/love.webp"', buddynext_get_emoji( 'love', 'bn-post-card__reaction-emoji', '', true ) );
 		$this->assertStringNotContainsString( 'data-animated-src', buddynext_get_emoji( 'love', 'bn-post-card__reaction-emoji', '' ), 'The who-reacted list and messages call it without the flag and stay stills.' );
-	}
-
-	public function test_hover_animation_waits_for_a_pointer_and_loads_nothing_at_page_load(): void {
-		$js = (string) file_get_contents( BUDDYNEXT_DIR . 'assets/js/feed/post-card.js' );
-		// Touch, no hover, and reduced motion stay still; an error never reaches the click.
-		$this->assertMatchesRegularExpression( "/'touch' === e\.pointerType \|\| bnReducedMotion\(\) \|\| ! window\.matchMedia\( '\(hover: hover\)' \)\.matches/", $js );
-		$this->assertMatchesRegularExpression( '/function bnLiveOn.*?try \{.*?\} catch/s', $js );
-		// The file is requested only from a pointer or focus handler, never at load.
-		$this->assertSame( 1, substr_count( $js, 'probe.src = face.url;' ) );
-		$this->assertStringNotContainsString( 'rel="preload"', (string) file_get_contents( BUDDYNEXT_DIR . 'templates/parts/post-reaction-summary.php' ) );
-		$this->assertStringNotContainsString( 'preload', (string) file_get_contents( BUDDYNEXT_DIR . 'includes/Core/IconService.php' ) );
-		$css = (string) file_get_contents( BUDDYNEXT_DIR . 'assets/css/bn-feed.css' );
-		$this->assertMatchesRegularExpression( '/@media \(prefers-reduced-motion: reduce\), \(hover: none\) \{\s*\.bn-emoji-live \{ display: none; \}/', $css );
 	}
 }

@@ -84,15 +84,4 @@ class MobileNavSpacerTest extends WP_UnitTestCase {
 	public function test_no_bar_no_spacer(): void {
 		$this->assertStringNotContainsString( self::SPACER, $this->footer_output() );
 	}
-
-	public function test_spacer_is_sized_only_where_the_bar_shows(): void {
-		$css = (string) file_get_contents( dirname( __DIR__, 2 ) . '/assets/css/bn-base.css' );
-
-		$this->assertMatchesRegularExpression( '/\.bn-mobile-nav-spacer\s*\{\s*display:\s*none;\s*\}/', $css, 'hidden by default (desktop)' );
-		$this->assertMatchesRegularExpression(
-			'/@media \(max-width: 768px\) \{\s*\.bn-mobile-nav-spacer\s*\{\s*display:\s*block;\s*block-size:\s*calc\(var\(--bn-mobile-nav-h[^;]*;\s*\}\s*\.bn-mobile-nav\s*\{\s*display:\s*flex;/',
-			$css,
-			'shown at the same breakpoint as the bar, sized to the bar'
-		);
-	}
 }

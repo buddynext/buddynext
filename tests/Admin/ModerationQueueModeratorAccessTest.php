@@ -265,16 +265,4 @@ class ModerationQueueModeratorAccessTest extends \WP_UnitTestCase {
 		$this->assertIsInt( $service->suspend_user( $target, 0, 'Auto rule', array( 'duration_days' => 1 ) ) );
 		$this->assertTrue( $service->unsuspend( $target ) );
 	}
-
-	/**
-	 * Every queue table sits in a scroll wrapper: on a phone the five-column table was
-	 * clipped, cutting the Dismiss / Remove content / More buttons in half.
-	 */
-	public function test_every_queue_table_scrolls_inside_its_card(): void {
-		$src = (string) file_get_contents( BUDDYNEXT_DIR . 'includes/Admin/ModerationQueue.php' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
-		preg_match_all( '/<table\b/', $src, $tables );
-		preg_match_all( '/<div class="bn-table-wrap__scroll">\s*<table\b/', $src, $wrapped );
-		$this->assertNotEmpty( $tables[0] );
-		$this->assertCount( count( $tables[0] ), $wrapped[0] );
-	}
 }

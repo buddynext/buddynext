@@ -113,6 +113,8 @@ class JetonomyForumInboxTest extends \WP_UnitTestCase {
 	}
 
 	public function test_no_hand_over_until_the_inbox_shows_the_forum(): void {
+		// A Jetonomy that has not adopted the contract: the real one registers its types on load.
+		remove_all_filters( 'jetonomy_community_notification_types' );
 		wp_set_current_user( self::factory()->user->create() );
 		$this->assertSame( '', $this->redirect() );
 	}

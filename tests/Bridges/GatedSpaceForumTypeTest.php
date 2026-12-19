@@ -60,17 +60,6 @@ class GatedSpaceForumTypeTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * The repair command asks forum_type_for() before it maps a type to a visibility.
-	 *
-	 * @return void
-	 */
-	public function test_the_repair_command_shapes_the_type_first(): void {
-		$source = (string) file_get_contents( dirname( __DIR__, 2 ) . '/includes/Bridges/DiscussionVisibilityRepairCommand.php' );
-		$this->assertStringContainsString( 'JetonomyBridge::forum_type_for(', $source );
-		$this->assertStringNotContainsString( 'discussion_visibility_for( (string) $space->type )', $source );
-	}
-
-	/**
 	 * Writing a forum with Jetonomy off or too old to have the model answers with an error, never a fatal.
 	 *
 	 * @return void

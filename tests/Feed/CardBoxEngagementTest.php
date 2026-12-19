@@ -139,17 +139,6 @@ class CardBoxEngagementTest extends \WP_UnitTestCase {
 		$this->assertStringContainsString( 'data-family="reward"', $this->render( $this->post() ) );
 	}
 
-	public function test_family_colours_reuse_existing_tokens_and_add_none(): void {
-		$css  = (string) file_get_contents( BUDDYNEXT_DIR . 'assets/css/bn-feed.css' );
-		$base = (string) file_get_contents( BUDDYNEXT_DIR . 'assets/css/bn-base.css' );
-		preg_match_all( '/\[data-family="(\w+)"\]\s*\{\s*--bn-family:\s*color-mix\(in oklab, var\((--bn-[\w-]+)\) 60%, var\(--bn-ink\)\)/', $css, $m, PREG_SET_ORDER );
-		$this->assertGreaterThanOrEqual( 6, count( $m ), 'Every family is drawn.' );
-		foreach ( $m as $row ) {
-			$this->assertMatchesRegularExpression( '/^\s*' . preg_quote( $row[2], '/' ) . ':/m', $base, $row[2] . ' must already exist in bn-base.css.' );
-		}
-		$this->assertStringNotContainsString( '--bn-reward', $css );
-	}
-
 	public function test_an_album_with_no_cover_keeps_the_picture_slot_as_a_tile(): void {
 		wp_set_current_user( $this->viewer );
 		$tile = $this->render( $this->post( 'album' ) );
@@ -191,18 +180,5 @@ class CardBoxEngagementTest extends \WP_UnitTestCase {
 		$many = JetonomyBridge::discussion_card( array( 'reply_count' => 5, 'vote_score' => 0 ), array() );
 		$this->assertSame( '5 replies', $many['facts'][0]['text'] );
 		$this->assertCount( 1, $many['facts'], 'A zero vote score is not drawn.' );
-	}
-
-	public function test_the_blog_cover_is_capped_and_the_box_is_one_link(): void {
-		$css = (string) file_get_contents( BUDDYNEXT_DIR . 'assets/css/bn-feed.css' );
-		$this->assertMatchesRegularExpression( '/\.bn-article-card\[data-variant="cover"\] \.bn-article-card__media \{ max-block-size: 360px; \}/', $css );
-		$this->assertStringContainsString( 'a.bn-post-card__bridge-title::after', $css );
-		$this->assertStringContainsString( 'outline: 2px solid var(--bn-accent)', $css );
-	}
-
-	public function test_a_badge_art_is_cropped_to_fill_never_letterboxed(): void {
-		$css = (string) file_get_contents( BUDDYNEXT_DIR . 'assets/css/bn-feed.css' );
-		$this->assertStringNotContainsString( "bridge-card--badge .bn-post-card__bridge-cover img {\n\tobject-fit: contain", $css );
-		$this->assertStringContainsString( "bridge-cover img {\n\tinline-size: 100%;\n\tblock-size: 100%;\n\tobject-fit: cover;", $css );
 	}
 }

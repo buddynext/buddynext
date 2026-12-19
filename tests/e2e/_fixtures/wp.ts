@@ -91,9 +91,36 @@ export async function tablePrefix(): Promise<string> {
     return _prefix;
 }
 
-/** SQL scalar (single value) via --skip-column-names. */
+/**
+ * Run SQL through WordPress's own $wpdb, the connection every other fixture call uses.
+ * `wp db query` hands SQL to the mysql client instead, which on a machine with several
+ * Local sites can reach another site's database.
+ * shortcut: statements are split on ';', so a ';' inside a quoted value breaks; fixtures only send plain DML.
+ */
+async function wpdbRun(sql: string, scalar: boolean): Promise<string> {
+    const php = scalar
+        ? 'global $wpdb; echo (string) $wpdb->get_var( getenv( "BN_E2E_SQL" ) );'
+        : 'global $wpdb; foreach ( array_filter( array_map( "trim", explode( ";", getenv( "BN_E2E_SQL" ) ) ) ) as $q ) { $wpdb->query( $q ); }';
+    const { stdout } = await execFileAsync('wp', [`--path=${WP_PATH}`, 'eval', php], {
+        maxBuffer: 1024 * 1024 * 8,
+        env: {
+            ...process.env,
+            BN_E2E_SQL: sql,
+            WP_CLI_PHP_ARGS:
+                '-d error_reporting=0 -d display_errors=0 -d display_startup_errors=0',
+        },
+    });
+    return cleanStdout(stdout);
+}
+
+/** Run one or more ;-separated SQL statements. */
+export async function dbExec(sql: string): Promise<void> {
+    await wpdbRun(sql, false);
+}
+
+/** SQL scalar (single value). */
 export async function dbScalar(sql: string): Promise<string> {
-    return (await wp(['db', 'query', sql, '--skip-column-names'])).trim();
+    return (await wpdbRun(sql, true)).trim();
 }
 
 export async function dbCount(sql: string): Promise<number> {
@@ -187,7 +214,7 @@ export async function resetPair(aId: number, bId: number): Promise<void> {
         `DELETE FROM ${p}bn_blocks WHERE (blocker_id=${aId} AND blocked_id=${bId}) OR (blocker_id=${bId} AND blocked_id=${aId});`,
         `DELETE FROM ${p}bn_reports WHERE object_type='user' AND ((reporter_id=${aId} AND object_id=${bId}) OR (reporter_id=${bId} AND object_id=${aId}));`,
     ];
-    await wp(['db', 'query', stmts.join(' ')]);
+    await wpdbRun(stmts.join(' '), false);
 }
 
 /**
@@ -361,4 +388,44 @@ export async function expandRow(row: Locator): Promise<void> {
     if ((await toggle.isVisible().catch(() => false)) && !(await row.evaluate((r) => r.classList.contains('is-expanded')))) {
         await toggle.click();
     }
+}
+
+/** The stored bytes of a wp_options row (base64), or null when the row does not exist. */
+async function optionRaw(name: string): Promise<string | null> {
+    const out = await wp([
+        'eval',
+        `global $wpdb; $v = $wpdb->get_var( $wpdb->prepare( "SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", ${JSON.stringify(name)} ) ); echo null === $v ? 'ABSENT' : 'B64:' . base64_encode( $v );`,
+    ]);
+    const m = out.match(/(ABSENT|B64:[A-Za-z0-9+/=]*)\s*$/);
+    if (!m) {
+        throw new Error(`optionRaw(${name}): unreadable wp-cli output: ${out.slice(0, 200)}`);
+    }
+    return m[1] === 'ABSENT' ? null : m[1].slice(4);
+}
+
+/**
+ * Snapshot a site option before a journey changes it, and put it back byte for byte.
+ *
+ * `restore()` writes the saved value back through update_option() (so the option's own
+ * hooks run, as when an owner saves it), then compares the stored bytes; if serialisation
+ * drifted it writes the original bytes directly. An option that did not exist is deleted.
+ * Returns whether the stored bytes now equal the snapshot.
+ */
+export async function snapshotOption(name: string): Promise<{ raw: string | null; restore: () => Promise<boolean> }> {
+    const raw = await optionRaw(name);
+    const restore = async (): Promise<boolean> => {
+        const key = JSON.stringify(name);
+        if (raw === null) {
+            await wp(['eval', `delete_option( ${key} );`]);
+        } else {
+            await wp([
+                'eval',
+                `$raw = base64_decode( '${raw}' ); update_option( ${key}, maybe_unserialize( $raw ) ); global $wpdb;` +
+                    ` if ( $wpdb->get_var( $wpdb->prepare( "SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", ${key} ) ) !== $raw ) {` +
+                    ` $wpdb->update( $wpdb->options, array( 'option_value' => $raw ), array( 'option_name' => ${key} ) ); wp_cache_delete( ${key}, 'options' ); wp_cache_delete( 'alloptions', 'options' ); }`,
+            ]);
+        }
+        return (await optionRaw(name)) === raw;
+    };
+    return { raw, restore };
 }

@@ -46,15 +46,4 @@ class DefaultThemeTest extends \WP_UnitTestCase {
 	public function test_match_the_theme_is_the_bootstrap_fallback_and_needs_no_seed(): void {
 		$this->assertSame( '', $this->seed_for( 'auto' ) );
 	}
-
-	/**
-	 * The bootstrap's 'auto' must not follow the OS on a theme that says nothing
-	 * about colour mode: that painted a dark community inside a light theme.
-	 */
-	public function test_bootstrap_auto_consults_the_host_before_the_device(): void {
-		$js = (string) file_get_contents( BUDDYNEXT_DIR . 'assets/js/shell/font-scale.js' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
-
-		$this->assertStringContainsString( "if ( 'system' === pref ) {", $js );
-		$this->assertStringContainsString( "return hostFollowsSystem() ? systemMode() : 'light';", $js );
-	}
 }

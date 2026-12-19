@@ -59,6 +59,9 @@ class MediaCommentNotificationTest extends \WP_UnitTestCase {
 						}
 					};
 				}
+				if ( 'privacy' === $key ) {
+					return null; // The fake media is no real MediaVerse item, so a loaded MediaVerse would hide it from its owner.
+				}
 				if ( 'comments' === $key ) {
 					return new class() {
 						public function get_for_media( int $media_id, int $per_page = 20, int $page = 1 ): array {

@@ -10,6 +10,7 @@ import {
     displayName,
     setUserMeta,
     wp,
+    dbExec,
 } from '../_fixtures/wp';
 import { restList } from '../_fixtures/effects';
 import { openMemberSession, restGet } from '../_fixtures/feed-wave1.helpers';
@@ -89,7 +90,7 @@ async function purgeDirectConversation(): Promise<void> {
         `WHERE user_id IN (${A_ID}, ${B_ID}) GROUP BY conversation_id ` +
         `HAVING COUNT(DISTINCT user_id) = 2 AND COUNT(*) = 2` +
         `) t)`;
-    await wp(['db', 'query', sql]).catch(() => undefined);
+    await dbExec(sql).catch(() => undefined);
 }
 
 test.describe('profile / connections + messages (effect-based)', () => {

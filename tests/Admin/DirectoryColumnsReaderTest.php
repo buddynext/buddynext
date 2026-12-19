@@ -13,6 +13,7 @@ declare( strict_types=1 );
 namespace BuddyNext\Tests\Admin;
 
 use BuddyNext\Admin\Settings;
+use BuddyNext\Core\Installer;
 use WP_UnitTestCase;
 
 /**
@@ -38,16 +39,24 @@ class DirectoryColumnsReaderTest extends WP_UnitTestCase {
 		}
 	}
 
-	public function test_member_directory_grid_renders_three_for_junk(): void {
+	/**
+	 * A junk stored value renders the three-column grid on both directories.
+	 */
+	public function test_both_directories_render_three_columns_for_junk(): void {
 		global $wpdb;
-		$wpdb->replace( $wpdb->options, array( 'option_name' => 'buddynext_member_dir_columns', 'option_value' => 'bogus', 'autoload' => 'on' ) );
-		wp_cache_delete( 'buddynext_member_dir_columns', 'options' );
+		Installer::install_schema();
+		foreach ( self::OPTIONS as $option ) {
+			$wpdb->replace( $wpdb->options, array( 'option_name' => $option, 'option_value' => 'bogus', 'autoload' => 'on' ) );
+			wp_cache_delete( $option, 'options' );
+		}
 		wp_cache_delete( 'alloptions', 'options' );
 
-		$source = (string) file_get_contents( dirname( __DIR__, 2 ) . '/templates/parts/member-directory-grid.php' );
-		$this->assertStringContainsString( "Settings::dir_columns( 'buddynext_member_dir_columns' )", $source );
-		$spaces = (string) file_get_contents( dirname( __DIR__, 2 ) . '/templates/spaces/directory.php' );
-		$this->assertSame( 2, substr_count( $spaces, "Settings::dir_columns( 'buddynext_spaces_dir_columns' )" ) );
-		$this->assertStringNotContainsString( "get_option( 'buddynext_spaces_dir_columns'", $spaces, 'no second reader' );
+		ob_start();
+		buddynext_get_template( 'parts/member-directory-grid.php', array( 'members' => array( get_userdata( self::factory()->user->create() ) ) ) );
+		$this->assertStringContainsString( 'data-cols="3"', (string) ob_get_clean(), 'member directory' );
+
+		ob_start();
+		buddynext_get_template( 'spaces/directory.php' );
+		$this->assertMatchesRegularExpression( '/class="bn-sd-grid"[^>]*data-cols="3"/', (string) ob_get_clean(), 'spaces directory' );
 	}
 }

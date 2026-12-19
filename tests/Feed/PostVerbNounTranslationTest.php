@@ -69,7 +69,9 @@ class PostVerbNounTranslationTest extends \WP_UnitTestCase {
 	}
 
 	public function test_the_lightbox_comment_submit_is_the_verb(): void {
-		$source = (string) file_get_contents( BUDDYNEXT_DIR . 'templates/partials/media-lightbox.php' );
-		$this->assertStringContainsString( "esc_html_x( 'Post', 'verb: publish button', 'buddynext' )", $source );
+		wp_set_current_user( self::factory()->user->create() );
+		ob_start();
+		buddynext_get_template( 'partials/media-lightbox.php' );
+		$this->assertMatchesRegularExpression( '/<form class="bn-lightbox__comment-form".*?<button type="submit"[^>]*>Plaatsen<\/button>/s', (string) ob_get_clean() );
 	}
 }

@@ -105,4 +105,60 @@ test.describe('feed / reactions', () => {
             await deletePostRest(page.request, nonce, createdId).catch(() => {});
         }
     });
+
+    /**
+     * J-879-reaction-count-follows-reactions: a post nobody reacted to offers no
+     * "See all 0 reactions"; the first reaction brings the count in, and removing the
+     * last one takes it away again, both without a reload.
+     */
+    test('J-879 no reaction count at zero; it appears with the first reaction and goes with the last, without reload', async ({ authenticatedPage: page }) => {
+        let createdId = 0;
+        let nonce = '';
+        const stamp = Date.now().toString().slice(-6);
+        const body = `The community garden plots open for sign-ups on Monday ${stamp}`;
+        try {
+            await page.goto(urls.feed);
+            nonce = await readRestNonce(page);
+            const created = await page.request.post('/wp-json/buddynext/v1/posts', { headers: { 'X-WP-Nonce': nonce }, data: { type: 'text', content: body } });
+            expect(created.status(), 'seed post').toBe(201);
+            createdId = Number(((await created.json()) as { id?: number }).id);
+
+            await page.goto(urls.feed);
+            const card = page.locator(sel.postCard).filter({ hasText: body }).first();
+            await expect(card).toBeVisible({ timeout: 10_000 });
+            const summary = card.locator('.bn-post-card__reaction-summary');
+            const trigger = card.locator('.bn-post-card__reactors-trigger');
+            // Marks this document, so a reload anywhere below is caught.
+            await page.evaluate(() => ((window as unknown as { __bnNoReload: boolean }).__bnNoReload = true));
+
+            // Zero: no count, no "See all 0 reactions" for anyone, sighted or not.
+            await expect(summary).toBeHidden();
+            await expect(trigger).not.toHaveAttribute('aria-label', /.+/);
+            await expect(card.getByRole('button', { name: /0 reactions?/ })).toHaveCount(0);
+            await expect(card).not.toContainText(/See (all )?0 reactions?/);
+
+            // First reaction: the count arrives in place.
+            await card.locator(sel.postReact).first().click();
+            await expect(card.locator(sel.postReactEmoji).first()).toBeVisible();
+            await card.locator(sel.postReactEmoji).first().click();
+            await expect(summary).toBeVisible();
+            await expect(trigger).toHaveAttribute('aria-label', 'See 1 reaction');
+            await expect.poll(async () => (await readReaction(page, nonce, createdId)).count).toBe(1);
+
+            // Last reaction removed: the count goes again.
+            await card.locator(sel.postReact).first().click();
+            await expect(card.locator(sel.postReactEmoji).first()).toBeVisible();
+            await card.locator(sel.postReactEmoji).first().click();
+            await expect(summary).toBeHidden();
+            await expect(trigger).not.toHaveAttribute('aria-label', /.+/);
+            await expect.poll(async () => (await readReaction(page, nonce, createdId)).count).toBe(0);
+            expect(await page.evaluate(() => (window as unknown as { __bnNoReload?: boolean }).__bnNoReload), 'no reload happened').toBe(true);
+
+            // And a fresh render at zero agrees.
+            await page.goto(urls.feed);
+            await expect(page.locator(sel.postCard).filter({ hasText: body }).first().locator('.bn-post-card__reaction-summary')).toBeHidden({ timeout: 10_000 });
+        } finally {
+            await deletePostRest(page.request, nonce, createdId).catch(() => {});
+        }
+    });
 });
