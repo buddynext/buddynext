@@ -19,6 +19,7 @@ use BuddyNext\Spaces\SpaceService;
  *
  * @covers \BuddyNext\Auth\RegistrationEmailListener::maybe_welcome_on_register
  * @covers \BuddyNext\Auth\RegistrationEmailListener::flush_held_welcomes
+ * @covers \BuddyNext\Auth\RegistrationEmailListener::welcome_or_hold
  * @covers \BuddyNext\Spaces\SpaceLinkService::join_from_source
  * @covers \BuddyNext\Spaces\SpaceLinkService::source_joins
  */
@@ -128,5 +129,29 @@ class LinkedJoinWelcomeTest extends \WP_UnitTestCase {
 		$member = self::factory()->user->create();
 
 		$this->assertSame( 1, $this->mails_to( $member ) );
+	}
+
+	public function test_an_account_verified_on_creation_waits_for_the_linked_join(): void {
+		update_option( 'buddynext_email_verify', true );
+		$space  = $this->space();
+		$member = self::factory()->user->create();
+		$before = $this->mails_to( $member ); // The verify-address email.
+		( new \BuddyNext\Auth\VerificationService() )->mark_verified( $member );
+		$this->assertSame( $before, $this->mails_to( $member ), 'Verification sent the welcome past the hold.' );
+
+		( new SpaceLinkService() )->join_from_source( $space, $member, 'learnomy' );
+		( new RegistrationEmailListener() )->flush_held_welcomes();
+
+		$this->assertSame( $before, $this->mails_to( $member ), 'BuddyNext sent its welcome beside the partner email.' );
+	}
+
+	public function test_a_member_who_verifies_on_their_own_is_welcomed(): void {
+		update_option( 'buddynext_email_verify', true );
+		$member = self::factory()->user->create();
+		$before = $this->mails_to( $member );
+		( new \BuddyNext\Auth\VerificationService() )->mark_verified( $member );
+		( new RegistrationEmailListener() )->flush_held_welcomes();
+
+		$this->assertSame( $before + 1, $this->mails_to( $member ) );
 	}
 }
