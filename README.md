@@ -29,7 +29,7 @@ You can build a working community without buying anything:
 | BuddyX theme | A free community theme with light and dark mode, also on WordPress.org | [WordPress.org](https://wordpress.org/themes/buddyx/) |
 | Wbcom Demo Installer | Builds a working demo in minutes, and removes it cleanly | [Download](https://wbcomdesigns.com/downloads/wbcom-demo-installer/) |
 | Wbcom Essential | Blocks and widgets that match the theme | [Download](https://wbcomdesigns.com/downloads/wbcom-essential/) |
-| WB Gamification | Points, badges and levels inside BuddyNext | [Download](https://wbcomdesigns.com/downloads/wb-gamification/) |
+| WB Gamification | Points, badges and levels inside BuddyNext | [Download](https://wbcomdesigns.com/downloads/wordpress-gamification-plugin/) |
 
 What a free stack is good for: a member community or club, an alumni or customer network, a creator's fan community, a WordPress intranet with Spaces per team, or a support community. It is a self-hosted alternative to Skool, Circle and Mighty Networks, where you own the members, the data and the domain. Add a product from the family when you need forums, courses, jobs, listings, events or bookings, and add BuddyNext Pro when you want to charge for access.
 
@@ -39,21 +39,21 @@ What a free stack is good for: a member community or club, an alumni or customer
 
 | Use | Product | What it is | Works inside BuddyNext |
 |---|---|---|---|
-| Run a community | BuddyNext | The community engine: feed, spaces, profiles, messaging | This plugin |
-| Run a community | Jetonomy | Forums and Q&A with accepted answers | Discussions link and profile tab, a forum per Space, discussion cards in the feed. [Guide](https://docs.wbcomdesigns.com/products/buddynext/integrations/03-jetonomy/) |
+| Run a community | [BuddyNext](https://wbcomdesigns.com/downloads/buddynext/) | The community engine: feed, spaces, profiles, messaging | This plugin |
+| Run a community | [Jetonomy](https://wbcomdesigns.com/downloads/jetonomy/) | Forums and Q&A with accepted answers | Discussions link and profile tab, a forum per Space, discussion cards in the feed. [Guide](https://docs.wbcomdesigns.com/products/buddynext/integrations/03-jetonomy/) |
 | Run a community | [MediaVerse](https://wbcomdesigns.com/downloads/mediaverse/) | Photo, video and audio sharing | Media in posts, messaging in the BuddyNext inbox. [Guide](https://docs.wbcomdesigns.com/products/buddynext/integrations/02-wpmediaverse/) |
-| Run a community | WB Gamification (free) | Points, badges and levels | Achievements tab, shared badges in the feed, Leaderboard link, alerts in the bell. [Guide](https://docs.wbcomdesigns.com/products/buddynext/integrations/04-gamification-addon/) |
-| Sell courses | Learnomy | Courses, quizzes and signed certificates | Pro. Completions and certificates in the feed, a Portfolio tab, course alerts in the bell. [Guide](https://docs.wbcomdesigns.com/products/buddynext/integrations/08-learnomy/) |
-| Sell courses | MediaShield | Protected video for members and students | |
-| Directory or job board | Listora | Business directories with claims and reviews | Pro. New listings and reviews in the feed and search, a Listings panel on the profile. [Guide](https://docs.wbcomdesigns.com/products/buddynext/integrations/07-listora/) |
-| Directory or job board | WP Career Board | Job boards with employer and candidate dashboards | Pro. Jobs and public resumes in the feed and search, jobs and applications on the profile. [Guide](https://docs.wbcomdesigns.com/products/buddynext/integrations/05-career-board/) |
-| Bookings and client work | ConnectPress | Appointments and meetings with Zoom, Meet and Teams | Pro. A Meetings tab in each Space and a Calendar tab on the profile. [Guide](https://docs.wbcomdesigns.com/products/buddynext/integrations/12-connectpress-meetings/) |
-| Bookings and client work | Kanbanomy | Client boards, portals and approvals | |
-| Host events | Eventonomy | Events, RSVPs and tickets | Pro. Event cards in the feed and in a Space, an Events tab, events in search and the bell. [Guide](https://docs.wbcomdesigns.com/products/buddynext/integrations/10-eventonomy/) |
-| Marketplace or ads | WP Sell Services | A marketplace where people sell services | |
-| Marketplace or ads | WB Ad Manager | Sell ad space and manage campaigns | |
-| Support and feedback | Product Roadmap | A public roadmap with voting and feedback | |
-| Themes | Reign and BuddyX Pro | Themes with light and dark mode | BuddyNext pages sit inside the theme, and BuddyX pages run full width. [Choosing a theme](https://docs.wbcomdesigns.com/products/buddynext/getting-started/02a-choosing-a-theme/) |
+| Run a community | [WB Gamification](https://wbcomdesigns.com/downloads/wordpress-gamification-plugin/) (free) | Points, badges and levels | Achievements tab, shared badges in the feed, Leaderboard link, alerts in the bell. [Guide](https://docs.wbcomdesigns.com/products/buddynext/integrations/04-gamification-addon/) |
+| Sell courses | [Learnomy](https://wbcomdesigns.com/downloads/learnomy/) | Courses, quizzes and signed certificates | Pro. Completions and certificates in the feed, a Portfolio tab, course alerts in the bell. [Guide](https://docs.wbcomdesigns.com/products/buddynext/integrations/08-learnomy/) |
+| Sell courses | [MediaShield](https://wbcomdesigns.com/downloads/mediashield/) | Protected video for members and students | |
+| Directory or job board | [Listora](https://wbcomdesigns.com/downloads/listora/) | Business directories with claims and reviews | Pro. New listings and reviews in the feed and search, a Listings panel on the profile. [Guide](https://docs.wbcomdesigns.com/products/buddynext/integrations/07-listora/) |
+| Directory or job board | [WP Career Board](https://wbcomdesigns.com/downloads/wp-career-board/) | Job boards with employer and candidate dashboards | Pro. Jobs and public resumes in the feed and search, jobs and applications on the profile. [Guide](https://docs.wbcomdesigns.com/products/buddynext/integrations/05-career-board/) |
+| Bookings and client work | [ConnectPress](https://wbcomdesigns.com/downloads/connectpress/) | Appointments and meetings with Zoom, Meet and Teams | Pro. A Meetings tab in each Space and a Calendar tab on the profile. [Guide](https://docs.wbcomdesigns.com/products/buddynext/integrations/12-connectpress-meetings/) |
+| Bookings and client work | [Kanbanomy](https://wbcomdesigns.com/downloads/kanbanomy/) | Client boards, portals and approvals | |
+| Host events | [Eventonomy](https://wbcomdesigns.com/downloads/eventonomy/) | Events, RSVPs and tickets | Pro. Event cards in the feed and in a Space, an Events tab, events in search and the bell. [Guide](https://docs.wbcomdesigns.com/products/buddynext/integrations/10-eventonomy/) |
+| Marketplace or ads | [WP Sell Services](https://wbcomdesigns.com/downloads/wp-sell-services/) | A marketplace where people sell services | |
+| Marketplace or ads | [WB Ad Manager](https://wbcomdesigns.com/downloads/wb-ad-manager/) | Sell ad space and manage campaigns | |
+| Support and feedback | [Product Roadmap](https://wbcomdesigns.com/downloads/product-roadmap/) | A public roadmap with voting and feedback | |
+| Themes | [Reign](https://wbcomdesigns.com/downloads/reign-buddypress-theme/) and [BuddyX Pro](https://wbcomdesigns.com/downloads/buddyx-pro-theme/) | Themes with light and dark mode | BuddyNext pages sit inside the theme, and BuddyX pages run full width. [Choosing a theme](https://docs.wbcomdesigns.com/products/buddynext/getting-started/02a-choosing-a-theme/) |
 
 Also supported: [Member Blog](https://wbcomdesigns.com/downloads/buddypress-member-blog/) adds an Articles tab to every profile ([guide](https://docs.wbcomdesigns.com/products/buddynext/integrations/09-member-blog/)). BuddyNext also works with Yoast SEO, Rank Math, All in One SEO, SEOPress, The SEO Framework and Slim SEO ([guide](https://docs.wbcomdesigns.com/products/buddynext/integrations/11-seo-plugins/)), and sends outbound webhooks ([guide](https://docs.wbcomdesigns.com/products/buddynext/integrations/06-outbound-webhooks/)). Switching from BuddyPress, BuddyBoss, PeepSo, FluentCommunity or Ultimate Member? [BuddyNext Importer](https://github.com/buddynext/buddynext-importer) moves members, groups and activity across.
 
