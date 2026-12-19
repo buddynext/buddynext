@@ -50,9 +50,18 @@ class MediaRenderer {
 		$html = self::grid_markup( $media_ids, $source_post_id );
 		if ( '' === $html && array() !== $media_ids ) {
 			// The media provider is inactive or the files are gone: a media-only post would otherwise be an empty card.
-			$html = '<p class="bn-post-card__media-unavailable">' . esc_html__( 'This media isn’t available right now.', 'buddynext' ) . '</p>';
+			$html = self::unavailable();
 		}
 		return $html;
+	}
+
+	/**
+	 * The one line shown where a post's media cannot be shown (feed card, Explore card).
+	 *
+	 * @return string HTML.
+	 */
+	public static function unavailable(): string {
+		return '<p class="bn-post-card__media-unavailable">' . esc_html__( 'This media isn’t available right now.', 'buddynext' ) . '</p>';
 	}
 
 	/**

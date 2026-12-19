@@ -207,6 +207,12 @@ class ExploreCardFrameTest extends \WP_UnitTestCase {
 		}
 	}
 
+	public function test_a_photo_post_whose_media_cannot_be_shown_says_so(): void {
+		$id   = $this->make_post( 'x', array( 'type' => 'photo', 'content' => '', 'media_ids' => wp_json_encode( array( 999999 ) ) ) );
+		$html = $this->card( $id, 'post-media' );
+		$this->assertStringContainsString( 'This media isn’t available right now.', $html, 'Media that resolves to nothing (provider off, file gone) is named, not an empty card.' );
+	}
+
 	// ── Body text ───────────────────────────────────────────────────────────
 
 	public function test_a_three_line_update_keeps_its_lines_and_its_tags_are_links(): void {
