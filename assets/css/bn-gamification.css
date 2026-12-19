@@ -81,14 +81,6 @@
 	margin-bottom: var(--bn-s1);
 }
 
-.bn-lb-title {
-	font-family: var(--bn-font-display);
-	font-size: var(--bn-text-2xl);
-	font-weight: var(--bn-fw-bold);
-	color: var(--bn-ink);
-	letter-spacing: -0.02em;
-	margin: 0;
-}
 
 .bn-lb-subtitle {
 	font-size: var(--bn-text-sm);

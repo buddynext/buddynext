@@ -289,7 +289,6 @@ $bn_subtitle = sprintf(
 		array(
 			'title'         => __( 'Spaces', 'buddynext' ),
 			'subtitle'      => $bn_subtitle,
-			'title_icon'    => 'home',
 			'heading_level' => 'h1',
 			'actions_html'  => $bn_actions_html,
 		)

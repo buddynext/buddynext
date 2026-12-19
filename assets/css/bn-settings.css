@@ -14,20 +14,13 @@
 .bn-settings,
 .bn-notif-prefs {
 	max-width: var(--bn-content-wide, 1080px);
-	margin-inline: auto;
+	margin-inline: 0 auto; /* start at the main column's edge, like every other screen's title */
 }
 
 .bn-settings__head {
 	margin-bottom: var(--bn-s4, 1rem);
 }
 
-.bn-settings__title {
-	font-family: var(--bn-font-display, inherit);
-	font-size: var(--bn-text-2xl, 1.5rem);
-	font-weight: var(--bn-fw-bold, 700);
-	color: var(--bn-ink, #0f172a);
-	margin: 0;
-}
 
 .bn-settings__sub {
 	margin: var(--bn-s1, 0.25rem) 0 0;
@@ -46,11 +39,6 @@
 	gap: var(--bn-s4, 1rem);
 }
 
-@media ( max-width: 640px ) {
-	.bn-settings__title {
-		font-size: var(--bn-text-xl, 1.25rem);
-	}
-}
 
 /* ── Tap targets ──────────────────────────────────────────────────────────
  *

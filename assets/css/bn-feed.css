@@ -4952,10 +4952,7 @@ a.bn-composer__error-retry[hidden] { display: none; }
 	margin-bottom: var(--bn-s4);
 }
 .bn-bookmarks__title {
-	font-size: var(--text-2xl);
-	font-weight: 700;
-	margin: 0 0 var(--bn-s2);
-	color: var(--bn-text-1, var(--text-1));
+	margin-block-end: var(--bn-s2);
 }
 .bn-bookmarks__lead {
 	color: var(--bn-ink-3);
@@ -4971,7 +4968,6 @@ a.bn-composer__error-retry[hidden] { display: none; }
 /* ── Mobile (≤640px) ── */
 @media (max-width: 640px) {
 	.bn-single-post__crumbs { font-size: var(--text-xs); }
-	.bn-bookmarks__title    { font-size: var(--text-xl); }
 }
 
 /* ── 390px mobile pass (Wave 2 E) ──────────────────────────────────────────
@@ -4993,14 +4989,9 @@ a.bn-composer__error-retry[hidden] { display: none; }
 		font-size: var(--bn-text-base);
 	}
 
-	/* Bookmarks: cards already stack via the existing list layout but the
-	   wrapper padding needs a 16px gutter and the header label can wrap. */
+	/* Bookmarks: the app column sets the side gutter; the header label can wrap. */
 	.bn-bookmarks {
-		padding: var(--bn-s3) var(--bn-s2);
-	}
-	.bn-bookmarks__title {
-		font-size: var(--bn-text-lg);
-		line-height: 1.3;
+		padding-block: var(--bn-s3);
 	}
 	.bn-bookmarks__lead {
 		font-size: var(--bn-text-sm);

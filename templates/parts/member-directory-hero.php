@@ -67,7 +67,6 @@ buddynext_get_template(
 	array(
 		'title'         => __( 'Members', 'buddynext' ),
 		'subtitle'      => $bn_subtitle,
-		'title_icon'    => 'users',
 		'heading_level' => 'h1',
 		'classes'       => $bn_classes,
 		// The members store rewords the line when a filter changes without a reload.

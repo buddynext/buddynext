@@ -4949,14 +4949,32 @@ html[data-bn-font-scale="120"] { font-size: 120%; }
 .bn-section-head__text {
 	min-width: 0;
 }
-.bn-section-head__title {
-	font-family: var(--bn-font-display);
-	font-size: var(--bn-text-xl);
-	font-weight: 600;
-	letter-spacing: -0.02em;
-	color: var(--bn-ink);
+/* One page-title style for every non-hero screen (Pro's membership header included);
+   each screen's class keeps only its own layout. Profile and space hero names stay distinct. */
+.bn-section-head__title,
+.bn-bookmarks__title,
+.bn-lb-title,
+.bn-settings__title,
+.bn-mod-title,
+.bn-membership-header__title {
 	margin: 0;
+	font-family: var(--bn-font-display);
+	font-size: var(--bn-text-2xl);
+	font-weight: var(--bn-fw-bold, 700);
+	letter-spacing: -0.02em;
 	line-height: 1.2;
+	color: var(--bn-ink);
+}
+
+@media (max-width: 640px) {
+	.bn-section-head__title,
+	.bn-bookmarks__title,
+	.bn-lb-title,
+	.bn-settings__title,
+	.bn-mod-title,
+	.bn-membership-header__title {
+		font-size: var(--bn-text-xl);
+	}
 }
 .bn-section-head__subtitle {
 	font-size: var(--bn-text-sm);
