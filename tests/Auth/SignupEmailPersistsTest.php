@@ -169,4 +169,21 @@ class SignupEmailPersistsTest extends \WP_UnitTestCase {
 			);
 		}
 	}
+
+	/**
+	 * The invite-only screen uses the login card's rhythm: one full-width action,
+	 * then centred links, and the admin email is a link.
+	 *
+	 * @return void
+	 */
+	public function test_invite_only_screen_has_one_action_and_linked_secondaries(): void {
+		add_filter( 'pre_option_buddynext_reg_mode', static fn() => 'invite' );
+		update_option( 'admin_email', 'owner@example.com' );
+		$html = $this->render();
+
+		$this->assertSame( 1, preg_match_all( '/class="bn-btn"/', $html ), 'Exactly one button: Request an invitation.' );
+		$this->assertStringContainsString( 'data-full', $html );
+		$this->assertStringNotContainsString( 'data-variant="ghost"', $html, 'Back to sign in is a link, not a padded ghost button out of line with the action.' );
+		$this->assertMatchesRegularExpression( '#<a class="bn-auth-link" href="mailto:owner@example.com">#', $html );
+	}
 }

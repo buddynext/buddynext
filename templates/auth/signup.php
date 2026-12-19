@@ -119,7 +119,7 @@ if ( 'invite' === $bn_reg_mode ) {
 		// hunt for their email or ask for a first invite.
 		$bn_invite_title = '' !== $bn_invite_token
 			? __( 'This invitation link is no longer valid', 'buddynext' )
-			: __( 'Registration is invite-only', 'buddynext' );
+			: __( 'Join by invitation', 'buddynext' );
 		$bn_invite_sub   = '' !== $bn_invite_token
 			? __( 'Invitation links expire and can only be used once. Ask for a fresh invitation and you can join right away.', 'buddynext' )
 			: __( 'This community is invite-only. You need a valid invitation link to create an account.', 'buddynext' );
@@ -133,30 +133,33 @@ if ( 'invite' === $bn_reg_mode ) {
 						<h1 class="bn-auth-title"><?php echo esc_html( $bn_invite_title ); ?></h1>
 						<p class="bn-auth-sub"><?php echo esc_html( $bn_invite_sub ); ?></p>
 
+						<?php // Same card rhythm as login and reset: one full-width action, then centred secondary lines. ?>
 						<?php if ( '' !== $bn_request_url ) : ?>
-							<a class="bn-btn" data-variant="primary" data-size="lg" href="<?php echo esc_url( $bn_request_url, array( 'http', 'https', 'mailto' ) ); ?>">
+							<a class="bn-btn" data-variant="primary" data-size="lg" data-full href="<?php echo esc_url( $bn_request_url, array( 'http', 'https', 'mailto' ) ); ?>">
 								<?php buddynext_icon( 'mail' ); ?>
 								<?php esc_html_e( 'Request an invitation', 'buddynext' ); ?>
 							</a>
 						<?php endif; ?>
 
 						<?php if ( '' !== $bn_admin_email ) : ?>
-							<p class="bn-auth-sub">
+							<p class="bn-auth-alt">
 								<?php
 								printf(
 									/* translators: %s: linked admin email address of the community. */
 									esc_html__( 'Already know someone here? Ask them to invite you, or contact the community admin at %s.', 'buddynext' ),
-									'<a href="' . esc_url( 'mailto:' . $bn_admin_email, array( 'mailto' ) ) . '">' . esc_html( $bn_admin_email ) . '</a>'
+									'<a class="bn-auth-link" href="' . esc_url( 'mailto:' . $bn_admin_email, array( 'mailto' ) ) . '">' . esc_html( $bn_admin_email ) . '</a>'
 								);
 								?>
 							</p>
 						<?php else : ?>
-							<p class="bn-auth-sub"><?php esc_html_e( 'Ask a member of this community to send you an invitation.', 'buddynext' ); ?></p>
+							<p class="bn-auth-alt"><?php esc_html_e( 'Ask a member of this community to send you an invitation.', 'buddynext' ); ?></p>
 						<?php endif; ?>
 
-						<a class="bn-btn" data-variant="ghost" data-size="lg" href="<?php echo esc_url( $login_url ); ?>">
-							<?php esc_html_e( 'Back to sign in', 'buddynext' ); ?>
-						</a>
+						<p class="bn-auth-alt">
+							<a class="bn-auth-link" href="<?php echo esc_url( $login_url ); ?>">
+								<?php esc_html_e( 'Back to sign in', 'buddynext' ); ?>
+							</a>
+						</p>
 					</section>
 				</div>
 			</div>
