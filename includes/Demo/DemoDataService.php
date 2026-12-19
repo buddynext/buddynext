@@ -82,7 +82,6 @@ class DemoDataService {
 			'headline' => 'Product designer · prototyping in the open',
 			'location' => 'Lisbon, PT',
 			'job'      => 'Product Designer',
-			'site'     => 'https://alexrivera.example',
 			'note'     => 'Design systems, empty states, good coffee',
 			'topics'   => array( 'design', 'startups' ),
 			'profile'  => array(
@@ -100,8 +99,6 @@ class DemoDataService {
 				'edu_current'      => '0',
 				'skills'           => 'Design systems, prototyping, user research',
 				'birth_date'       => '1994-06-12',
-				'social_linkedin'  => 'https://linkedin.com/in/alexrivera',
-				'social_instagram' => 'https://instagram.com/alexrivera',
 			),
 		),
 		array(
@@ -110,7 +107,6 @@ class DemoDataService {
 			'headline' => 'Frontend engineer · accessibility nerd',
 			'location' => 'Bengaluru, IN',
 			'job'      => 'Frontend Engineer',
-			'site'     => 'https://priyanair.example',
 			'note'     => 'CSS, accessibility, the web platform',
 			'topics'   => array( 'web-development', 'design' ),
 			'profile'  => array(
@@ -128,8 +124,6 @@ class DemoDataService {
 				'edu_current'      => '0',
 				'skills'           => 'CSS architecture, ARIA, performance budgets',
 				'birth_date'       => '1996-02-03',
-				'social_linkedin'  => 'https://linkedin.com/in/priyanair',
-				'social_github'    => 'https://github.com/priyanair',
 			),
 		),
 		array(
@@ -138,7 +132,6 @@ class DemoDataService {
 			'headline' => 'Community lead · runs three book clubs',
 			'location' => 'Dublin, IE',
 			'job'      => 'Community Lead',
-			'site'     => '',
 			'note'     => 'Books, community building, board games',
 			'topics'   => array( 'books', 'startups' ),
 			'profile'  => array(
@@ -156,7 +149,6 @@ class DemoDataService {
 				'edu_current'      => '0',
 				'skills'           => 'Community strategy, moderation, events',
 				'birth_date'       => '1990-11-22',
-				'social_linkedin'  => 'https://linkedin.com/in/marcusobrien',
 			),
 		),
 		array(
@@ -165,7 +157,6 @@ class DemoDataService {
 			'headline' => 'Illustrator & type designer',
 			'location' => 'Kyoto, JP',
 			'job'      => 'Illustrator',
-			'site'     => 'https://yuki.example',
 			'note'     => 'Type design, printmaking, slow mornings',
 			'topics'   => array( 'design', 'photography' ),
 			'profile'  => array(
@@ -183,7 +174,6 @@ class DemoDataService {
 				'edu_current'      => '0',
 				'skills'           => 'Editorial illustration, printmaking, lettering',
 				'birth_date'       => '1993-08-30',
-				'social_instagram' => 'https://instagram.com/yukitanaka',
 			),
 		),
 		array(
@@ -192,7 +182,6 @@ class DemoDataService {
 			'headline' => 'Trail runner, data scientist, plant collector',
 			'location' => 'Gothenburg, SE',
 			'job'      => 'Data Scientist',
-			'site'     => '',
 			'note'     => 'Trail running, data viz, houseplants',
 			'topics'   => array( 'running', 'web-development' ),
 			'profile'  => array(
@@ -210,8 +199,6 @@ class DemoDataService {
 				'edu_current'      => '0',
 				'skills'           => 'Python, forecasting, data visualisation',
 				'birth_date'       => '1992-04-17',
-				'social_linkedin'  => 'https://linkedin.com/in/saralindqvist',
-				'social_github'    => 'https://github.com/saralindqvist',
 			),
 		),
 		array(
@@ -220,7 +207,6 @@ class DemoDataService {
 			'headline' => 'Indie game dev · pixel art on weekends',
 			'location' => 'Mexico City, MX',
 			'job'      => 'Game Developer',
-			'site'     => 'https://diego.example',
 			'note'     => 'Pixel art, game jams, synthwave',
 			'topics'   => array( 'design', 'photography' ),
 			'profile'  => array(
@@ -238,8 +224,6 @@ class DemoDataService {
 				'edu_current'      => '0',
 				'skills'           => 'Godot, C#, shaders',
 				'birth_date'       => '1997-01-09',
-				'social_github'    => 'https://github.com/diegomorales',
-				'social_youtube'   => 'https://youtube.com/@/diegomorales',
 			),
 		),
 		array(
@@ -248,7 +232,6 @@ class DemoDataService {
 			'headline' => 'Climate researcher · ocean systems',
 			'location' => 'Dakar, SN',
 			'job'      => 'Researcher',
-			'site'     => '',
 			'note'     => 'Ocean systems, climate models, sailing',
 			'topics'   => array( 'running', 'books' ),
 			'profile'  => array(
@@ -266,7 +249,6 @@ class DemoDataService {
 				'edu_current'      => '0',
 				'skills'           => 'Climate modelling, R, remote sensing',
 				'birth_date'       => '1988-05-28',
-				'social_linkedin'  => 'https://linkedin.com/in/aminadiallo',
 			),
 		),
 		array(
@@ -275,7 +257,6 @@ class DemoDataService {
 			'headline' => 'Coffee roaster turned backend engineer',
 			'location' => 'Berlin, DE',
 			'job'      => 'Backend Engineer',
-			'site'     => 'https://becker.example',
 			'note'     => 'Coffee roasting, Go, mechanical keyboards',
 			'topics'   => array( 'web-development', 'books' ),
 			'profile'  => array(
@@ -293,8 +274,6 @@ class DemoDataService {
 				'edu_current'      => '0',
 				'skills'           => 'Go, PostgreSQL, distributed systems',
 				'birth_date'       => '1991-09-05',
-				'social_linkedin'  => 'https://linkedin.com/in/tombecker',
-				'social_github'    => 'https://github.com/tombecker',
 			),
 		),
 		array(
@@ -303,7 +282,6 @@ class DemoDataService {
 			'headline' => 'UX writer · turning jargon into plain words',
 			'location' => 'Milan, IT',
 			'job'      => 'UX Writer',
-			'site'     => '',
 			'note'     => 'Plain language, UX writing, espresso',
 			'topics'   => array( 'design', 'books' ),
 			'profile'  => array(
@@ -321,7 +299,6 @@ class DemoDataService {
 				'edu_current'      => '0',
 				'skills'           => 'UX writing, plain language, content design',
 				'birth_date'       => '1995-12-01',
-				'social_linkedin'  => 'https://linkedin.com/in/luciaferrari',
 			),
 		),
 		array(
@@ -330,7 +307,6 @@ class DemoDataService {
 			'headline' => 'Photographer & DevRel',
 			'location' => 'Seoul, KR',
 			'job'      => 'Developer Advocate',
-			'site'     => 'https://noahkim.example',
 			'note'     => 'Photography, DevRel, street food',
 			'topics'   => array( 'photography', 'web-development' ),
 			'profile'  => array(
@@ -348,9 +324,6 @@ class DemoDataService {
 				'edu_current'      => '0',
 				'skills'           => 'Developer relations, docs, public speaking',
 				'birth_date'       => '1994-03-14',
-				'social_linkedin'  => 'https://linkedin.com/in/noahkim',
-				'social_github'    => 'https://github.com/noahkim',
-				'social_youtube'   => 'https://youtube.com/@/noahkim',
 			),
 		),
 		array(
@@ -359,7 +332,6 @@ class DemoDataService {
 			'headline' => 'Open-source maintainer · docs first',
 			'location' => 'Casablanca, MA',
 			'job'      => 'OSS Maintainer',
-			'site'     => '',
 			'note'     => 'Open source, docs, mentoring',
 			'topics'   => array( 'web-development', 'startups' ),
 			'profile'  => array(
@@ -378,8 +350,6 @@ class DemoDataService {
 				'edu_current'      => '0',
 				'skills'           => 'Open source, documentation, mentoring',
 				'birth_date'       => '1989-07-19',
-				'social_linkedin'  => 'https://linkedin.com/in/fatimazahra',
-				'social_github'    => 'https://github.com/fatimazahra',
 			),
 		),
 		array(
@@ -388,7 +358,6 @@ class DemoDataService {
 			'headline' => 'Synth builder, weekend cyclist',
 			'location' => 'Melbourne, AU',
 			'job'      => 'Hardware Engineer',
-			'site'     => '',
 			'note'     => 'Synth DIY, cycling, vinyl',
 			'topics'   => array( 'running', 'photography' ),
 			'profile'  => array(
@@ -406,8 +375,6 @@ class DemoDataService {
 				'edu_current'      => '0',
 				'skills'           => 'PCB design, analogue circuits, firmware',
 				'birth_date'       => '1990-02-26',
-				'social_instagram' => 'https://instagram.com/liamwalsh',
-				'social_youtube'   => 'https://youtube.com/@/liamwalsh',
 			),
 		),
 	);
@@ -862,7 +829,6 @@ class DemoDataService {
 			// shown above it rather than repeating it (prepending the headline
 			// made every card render the tagline twice). Empty when we have
 			// nothing to add - the card then simply shows the headline alone.
-			$bn_handle = str_replace( '_', '', $member['login'] );
 
 			// Two sentences: what they do, then who they are. "Product Designer
 			// based in Lisbon, PT." on its own is a database row; adding "Into
@@ -880,20 +846,17 @@ class DemoDataService {
 			// rendered at all. An owner cannot judge a profile layout that has
 			// nothing in it.
 			//
-			// The `profile` block per member is deliberately uneven on socials:
-			// the UX writer has no GitHub, the illustrator has Instagram and no
-			// LinkedIn. Real rosters look like that, and it shows the renderer
-			// handling a missing field rather than a uniformly full one.
+			// Demo people get no website or social link. An invented address
+			// leads nowhere, and an invented handle on a real network can open
+			// the account of a stranger who happens to own it.
 			$profiles->save_profile(
 				$user_id,
 				array_merge(
 					array(
-						'headline'       => $member['headline'],
-						'bio'            => $bn_bio,
-						'location'       => $member['location'],
-						'website'        => $member['site'],
-						'pronouns'       => self::PRONOUNS[ $i ] ?? '',
-						'social_twitter' => 'https://twitter.com/' . $bn_handle,
+						'headline' => $member['headline'],
+						'bio'      => $bn_bio,
+						'location' => $member['location'],
+						'pronouns' => self::PRONOUNS[ $i ] ?? '',
 					),
 					$member['profile']
 				)
