@@ -93,6 +93,7 @@ Direct messaging and media are powered by the MediaVerse companion plugin. Buddy
 * Fix      - A media comment that is deleted, trashed or marked spam leaves the owner's notifications, and comes back if restored.
 * Fix      - In the admin Members list, each member's Member type and Community role sit under their own column headers.
 * Fix      - On a laptop-width admin Members list, a moderator or admin community role shows under the member's name where the Community role column steps aside.
+* Fix      - The Roles screen's Follow members, Send connection requests and Report content permissions each control only their own button on member cards, profiles, messages and the media lightbox, and the app gets the same answers (can_follow, can_connect, can_report, can_unfollow).
 * Fix      - Onboarding no longer asks again for a name or username the member already gave at sign-up, and leaves out the Spaces and Follows steps when there is nothing to suggest; the suggestion lists line up with the step heading. Filter buddynext_onboarding_profile_fields.
 * Fix      - A member whose uploaded photo file is gone shows the initials avatar instead of a broken image everywhere: profile, share previews, profile edit, onboarding and the admin member form; profile completion asks for a photo again. Filter buddynext_avatar_file_exists for sites that serve uploads from elsewhere.
 * Fix      - Error toasts from partner plugins in wp-admin show as errors and are announced to screen readers; window.bnToast takes the same options in wp-admin as on the front end.

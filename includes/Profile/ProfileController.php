@@ -1140,23 +1140,21 @@ class ProfileController extends BaseRestController {
 		 * it uses, so the app can drop that request. Both are false for a guest
 		 * and on one's own profile, where neither question means anything.
 		 */
-		// A suspended viewer keeps read access but loses write affordances, so the
-		// follow control must not offer itself. Gated through buddynext_can() - the
-		// same seam the follow service enforces on - so the profile cannot show a
-		// Follow button that then 403s, and stays in step with the member directory.
-		if ( $viewer_id && empty( $profile['is_self'] ) && buddynext_can( $viewer_id, 'buddynext-connections/follow' ) ) {
+		// can_follow / can_connect are the answers the write paths enforce (role
+		// permission, block, the member's setting), so no button here 403s on click.
+		if ( $viewer_id && empty( $profile['is_self'] ) ) {
 			$privacy = buddynext_service( 'privacy' );
 
 			$profile['is_pending'] = $follows instanceof \BuddyNext\SocialGraph\FollowService
 				? $follows->has_pending_request( $viewer_id, $profile_user_id )
 				: false;
 
-			$profile['can_follow'] = $privacy instanceof \BuddyNext\SocialGraph\PrivacyService
-				? $privacy->can_follow( $viewer_id, $profile_user_id )
-				: false;
+			$profile['can_follow']  = $privacy instanceof \BuddyNext\SocialGraph\PrivacyService && $privacy->can_follow( $viewer_id, $profile_user_id );
+			$profile['can_connect'] = $privacy instanceof \BuddyNext\SocialGraph\PrivacyService && $privacy->can_connect( $viewer_id, $profile_user_id );
 		} else {
-			$profile['is_pending'] = false;
-			$profile['can_follow'] = false;
+			$profile['is_pending']  = false;
+			$profile['can_follow']  = false;
+			$profile['can_connect'] = false;
 		}
 		if ( ! isset( $profile['bio'] ) ) {
 			// BuddyNext is REST-first, so the app renders from exactly this: it has to be the

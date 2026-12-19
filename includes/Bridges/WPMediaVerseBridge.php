@@ -311,6 +311,9 @@ class WPMediaVerseBridge {
 		// MediaVerse 2.6.5+ asks before it records a follow, so BuddyNext decides
 		// first and a private account never sees an active follow it must withdraw.
 		add_filter( 'mvs_can_follow', array( $this, 'can_follow' ), 10, 3 );
+		// The Roles screen's Report content permission covers MediaVerse's Report
+		// buttons (lightbox, media page) and its report write path too.
+		add_filter( 'mvs_reports_enabled', array( $this, 'reports_enabled_for_member' ) );
 		add_filter( 'mvs_follow_is_requested', array( $this, 'follow_is_requested' ), 10, 3 );
 		add_action( 'mvs_user_followed', array( $this, 'mirror_mvs_follow' ), 10, 2 );
 		add_action( 'mvs_user_unfollowed', array( $this, 'mirror_mvs_unfollow' ), 10, 2 );
@@ -3230,6 +3233,19 @@ class WPMediaVerseBridge {
 	public function bn_blocked_ids( $ids, $user_id ): array {
 		// shortcut: the whole hidden set goes into MediaVerse's NOT IN list; revisit if a site carries thousands of shadow bans.
 		return array_values( array_unique( array_merge( array_map( 'intval', (array) $ids ), buddynext_service( 'privacy' )->hidden_member_ids( (int) $user_id ) ) ) );
+	}
+
+	/**
+	 * Whether this member may file reports in MediaVerse: the site's Reports
+	 * setting and the member's Report content permission (Roles screen).
+	 *
+	 * @param bool $enabled Whether reporting is on for the site.
+	 * @return bool
+	 */
+	public function reports_enabled_for_member( $enabled ): bool {
+		$user_id = get_current_user_id();
+		// No member in context (a guest cannot report anyway): the site setting decides.
+		return (bool) $enabled && ( 0 === $user_id || buddynext_can( $user_id, 'buddynext-moderation/report' ) );
 	}
 
 	/**

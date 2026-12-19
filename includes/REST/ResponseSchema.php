@@ -937,6 +937,8 @@ final class ResponseSchema {
 				'can_interact'   => array( 'type' => 'boolean' ),
 				'can_follow'     => array( 'type' => 'boolean' ),
 				'can_connect'    => array( 'type' => 'boolean' ),
+				'can_report'     => array( 'type' => 'boolean' ),
+				'can_unfollow'   => array( 'type' => 'boolean' ),
 				'is_following'   => array( 'type' => 'boolean' ),
 				'is_pending'     => array( 'type' => 'boolean' ),
 				'upgrade_url'    => array( 'type' => 'string' ),
@@ -6558,6 +6560,9 @@ final class ResponseSchema {
 					'type' => 'boolean',
 				),
 				'can_follow'        => array(
+					'type' => 'boolean',
+				),
+				'can_connect'       => array(
 					'type' => 'boolean',
 				),
 				'bio'               => array(

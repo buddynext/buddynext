@@ -91,10 +91,12 @@ $bn_tone     = isset( $tone ) ? (string) $tone : '';
 					<span data-wp-bind--hidden="context.isMuted"><?php esc_html_e( 'Mute conversation', 'buddynext' ); ?></span>
 					<span data-wp-bind--hidden="!context.isMuted" hidden><?php esc_html_e( 'Unmute conversation', 'buddynext' ); ?></span>
 				</button>
+				<?php if ( buddynext_can( get_current_user_id(), 'buddynext-moderation/report' ) ) : ?>
 				<button type="button" class="bn-btn" data-variant="ghost" data-size="sm" data-wp-bind--disabled="context.infoBusy" data-wp-on--click="actions.reportRecipient">
 					<?php buddynext_icon( 'flag' ); ?>
 					<span><?php esc_html_e( 'Report member', 'buddynext' ); ?></span>
 				</button>
+				<?php endif; ?>
 				<button type="button" class="bn-btn bn-dm-info__danger" data-variant="ghost" data-size="sm" data-wp-bind--hidden="context.viewerBlocked" data-wp-bind--disabled="context.infoBusy" data-wp-on--click="actions.blockRecipient">
 					<?php buddynext_icon( 'ban' ); ?>
 					<span><?php esc_html_e( 'Block this member', 'buddynext' ); ?></span>

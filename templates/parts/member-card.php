@@ -244,6 +244,7 @@ do_action( 'buddynext_part_member_card_before', $args );
 					role="menuitem"
 					data-wp-on--click="actions.openBlock"
 				><?php esc_html_e( 'Block', 'buddynext' ); ?></button>
+				<?php if ( ! empty( $bn_social['can_report'] ) ) : ?>
 				<span class="bn-report-slot" data-bn-report-slot role="none">
 					<button
 						type="button"
@@ -262,6 +263,7 @@ do_action( 'buddynext_part_member_card_before', $args );
 						<?php echo $bn_md_reported ? '' : 'hidden'; ?>
 					><?php buddynext_icon( 'check' ); ?> <?php esc_html_e( 'Reported', 'buddynext' ); ?></span>
 				</span>
+				<?php endif; ?>
 			</div>
 		</div>
 	<?php endif; ?>
@@ -461,7 +463,7 @@ do_action( 'buddynext_part_member_card_before', $args );
 				<?php esc_html_e( 'View profile', 'buddynext' ); ?>
 			</a>
 		<?php else : ?>
-			<?php if ( $bn_can_follow || $bn_is_following || $bn_is_pending ) : ?>
+			<?php if ( $bn_can_follow || ( ( $bn_is_following || $bn_is_pending ) && ! empty( $bn_social['can_unfollow'] ) ) ) : ?>
 				<?php
 				// data-variant and data-state are ALSO printed server-side, matching
 				// what state.cardFollowVariant / cardFollowState compute. The bindings
