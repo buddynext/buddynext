@@ -22,6 +22,7 @@ declare( strict_types=1 );
 
 namespace BuddyNext\Admin;
 
+use BuddyNext\Core\Installer;
 use BuddyNext\Core\PluginIsolation;
 
 /**
@@ -337,6 +338,9 @@ class IsolationAdmin {
 		// change takes effect on the very next front-end request rather than
 		// whenever the next `init` sync happens to run.
 		( new PluginIsolation() )->sync_option();
+
+		// The drop-in exists only while isolation is on: write or remove it with the save.
+		Installer::install_mu_plugin();
 
 		wp_safe_redirect(
 			add_query_arg(
