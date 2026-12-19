@@ -441,7 +441,7 @@ class SpaceController extends BaseRestController {
 			array(
 				'methods'             => 'POST',
 				'callback'            => array( $this, 'invite_member' ),
-				'permission_callback' => array( $this, 'require_auth' ),
+				'permission_callback' => array( $this, 'require_invite' ),
 			)
 		);
 
@@ -2597,6 +2597,28 @@ class SpaceController extends BaseRestController {
 	}
 
 	/**
+	 * Permission callback for inviting to a Space: whoever the Space's
+	 * who_can_invite setting allows (SpaceMemberService::can_invite()). A missing
+	 * Space passes so the handler answers its own 404.
+	 *
+	 * @param WP_REST_Request $request Incoming request (reads the Space `id`).
+	 * @return true|WP_Error
+	 */
+	public function require_invite( WP_REST_Request $request ): bool|WP_Error {
+		$auth = $this->require_auth();
+		if ( true !== $auth ) {
+			return $auth;
+		}
+
+		$space_id = (int) $request->get_param( 'id' );
+		if ( null === ( new SpaceService() )->get( $space_id ) || ( new SpaceMemberService() )->can_invite( $space_id, get_current_user_id() ) ) {
+			return true;
+		}
+
+		return new WP_Error( 'forbidden', __( 'Only the space owner or a moderator can invite members.', 'buddynext' ), array( 'status' => 403 ) );
+	}
+
+	/**
 	 * Permission callback for joining a Space.
 	 *
 	 * A member banned from the Space is refused. Otherwise joining needs the Join
@@ -3146,18 +3168,11 @@ class SpaceController extends BaseRestController {
 		$inviter_id      = get_current_user_id();
 		$invited_user_id = absint( $request->get_param( 'user_id' ) );
 
-		// Who may invite is settled before anything about the invitee is looked at, so
-		// a member who cannot invite learns nothing about which names exist.
+		// Who may invite is settled by require_invite() before anything about the invitee
+		// is looked at, so a member who cannot invite learns nothing about which names exist.
 		$space = ( new SpaceService() )->get( $space_id );
 		if ( null === $space ) {
 			return new WP_Error( 'space_not_found', __( 'Space not found.', 'buddynext' ), array( 'status' => 404 ) );
-		}
-		if ( ! ( new SpaceMemberService() )->can_invite( $space_id, $inviter_id ) ) {
-			return new WP_Error(
-				'forbidden',
-				__( 'Only the space owner or a moderator can invite members.', 'buddynext' ),
-				array( 'status' => 403 )
-			);
 		}
 
 		// Allow invite by @handle, username or email when no numeric user_id is supplied,
@@ -3232,13 +3247,6 @@ class SpaceController extends BaseRestController {
 		}
 
 		$members = new SpaceMemberService();
-		if ( ! $members->can_invite( $space_id, $inviter_id ) ) {
-			return new WP_Error(
-				'forbidden',
-				__( 'Only the space owner or a moderator can invite members.', 'buddynext' ),
-				array( 'status' => 403 )
-			);
-		}
 
 		// Checked here for every address: only the account path below would otherwise refuse it.
 		if ( ! empty( $space['is_archived'] ) ) {

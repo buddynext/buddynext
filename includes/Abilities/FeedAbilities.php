@@ -348,6 +348,132 @@ final class FeedAbilities {
 			)
 		);
 
+		$utc = static fn( string $what ): array => array(
+			'type'        => 'string',
+			'pattern'     => '^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$',
+			'description' => $what,
+		);
+
+		$registry->add(
+			'buddynext-feed/schedule-post',
+			array(
+				'label'         => __( 'Schedule a post', 'buddynext' ),
+				'description'   => __( 'Saves a text post as the current member to publish at a future time, on their profile or in a Space they may post in. Needs the schedule-post permission; the community\'s posting rules apply.', 'buddynext' ),
+				'category'      => 'buddynext-feed',
+				'readonly'      => false,
+				'rest'          => array( 'POST', '/buddynext/v1/posts' ),
+				'input_schema'  => Registry::input(
+					array(
+						'content'      => array(
+							'type'      => 'string',
+							'minLength' => 1,
+						),
+						'scheduled_at' => $utc( __( 'When to publish, in UTC as Y-m-d H:i:s. Must be in the future.', 'buddynext' ) ),
+						'space_id'     => $id( __( 'Post in this Space instead of the profile.', 'buddynext' ) ),
+						'privacy'      => array(
+							'type' => 'string',
+							'enum' => PostService::valid_privacy_values(),
+						),
+					),
+					array( 'content', 'scheduled_at' )
+				),
+				'output_schema' => $post,
+			)
+		);
+
+		$registry->add(
+			'buddynext-feed/list-scheduled-posts',
+			array(
+				'label'         => __( 'List my scheduled posts', 'buddynext' ),
+				'description'   => __( 'Returns one page of the current member\'s scheduled posts, soonest first. Pass next_cursor back as cursor for the next page.', 'buddynext' ),
+				'category'      => 'buddynext-feed',
+				'readonly'      => true,
+				'rest'          => array( 'GET', '/buddynext/v1/me/scheduled-posts' ),
+				'input_schema'  => Registry::input(
+					array(
+						'per_page' => $page + array( 'maximum' => 100 ),
+						'cursor'   => array( 'type' => 'string' ),
+					)
+				),
+				'output_schema' => Registry::output(
+					array(
+						'items'       => array(
+							'type'  => 'array',
+							'items' => $post,
+						),
+						'next_cursor' => array( 'type' => array( 'string', 'null' ) ),
+					),
+					array( 'items' )
+				),
+			)
+		);
+
+		$registry->add(
+			'buddynext-feed/get-my-draft',
+			array(
+				'label'         => __( 'Read my saved draft', 'buddynext' ),
+				'description'   => __( 'Returns the post the current member left unfinished in the composer, or an empty payload when there is none.', 'buddynext' ),
+				'category'      => 'buddynext-feed',
+				'readonly'      => true,
+				'rest'          => array( 'GET', '/buddynext/v1/me/drafts' ),
+				'input_schema'  => Registry::input( array() ),
+				'output_schema' => Registry::output(
+					array(
+						'payload' => Registry::output(
+							array(
+								'content'      => array( 'type' => 'string' ),
+								'composerType' => array( 'type' => 'string' ),
+								'privacy'      => array( 'type' => 'string' ),
+								'spaceId'      => array( 'type' => 'integer' ),
+								'savedAt'      => array( 'type' => 'integer' ),
+							)
+						),
+					),
+					array( 'payload' )
+				),
+			)
+		);
+
+		// Off means gone: no announcement abilities while Announcements is switched off.
+		if ( buddynext_feature_enabled( 'announcements' ) ) {
+			$registry->add(
+				'buddynext-feed/announce',
+				array(
+					'label'         => __( 'Post a site-wide announcement', 'buddynext' ),
+					'description'   => __( 'Publishes an announcement pinned to the top of every member\'s home feed until it expires or is ended. Needs the announce permission.', 'buddynext' ),
+					'category'      => 'buddynext-feed',
+					'readonly'      => false,
+					'rest'          => array( 'POST', '/buddynext/v1/posts' ),
+					'fixed'         => array( 'type' => 'announcement' ),
+					'input_schema'  => Registry::input(
+						array(
+							'content'                 => array(
+								'type'      => 'string',
+								'minLength' => 1,
+							),
+							'announcement_expires_at' => $utc( __( 'When the announcement ends by itself, in UTC as Y-m-d H:i:s.', 'buddynext' ) ),
+						),
+						array( 'content' )
+					),
+					'output_schema' => $post,
+				)
+			);
+
+			$registry->add(
+				'buddynext-feed/end-announcement',
+				array(
+					'label'         => __( 'End an announcement', 'buddynext' ),
+					'description'   => __( 'Ends a site-wide announcement now, so it leaves every home feed. Needs the announce permission.', 'buddynext' ),
+					'category'      => 'buddynext-feed',
+					'readonly'      => false,
+					'idempotent'    => true,
+					'rest'          => array( 'POST', '/buddynext/v1/feed/announcements/{id}/end' ),
+					'input_schema'  => Registry::input( array( 'id' => $id( __( 'The announcement post ID.', 'buddynext' ) ) ), array( 'id' ) ),
+					'output_schema' => Registry::output( array( 'ended' => array( 'type' => 'boolean' ) ), array( 'ended' ) ),
+				)
+			);
+		}
+
 		$registry->add(
 			'buddynext-notifications/list-notifications',
 			array(

@@ -86,6 +86,11 @@ Category `buddynext-feed`.
 | `buddynext-feed/bookmark-post` | POST | `id`* | `bookmarked` | A signed-in member, with Bookmarks on. | POST `/posts/{id}/bookmark` |
 | `buddynext-feed/remove-bookmark` | POST | `id`* | `bookmarked` | A signed-in member. | DELETE `/posts/{id}/bookmark` |
 | `buddynext-feed/list-bookmarks` | GET | `expand`, `per_page`, `page` | `ids`, `items` | A signed-in member. | GET `/me/bookmarks` |
+| `buddynext-feed/schedule-post` | POST | `content`*, `scheduled_at`* (UTC `Y-m-d H:i:s`), `space_id`, `privacy` | `id`, `user_id`, `type`, `content`, `privacy`, `status`, `comment_count`, `created_at` | A signed-in member who may post and holds the schedule-post permission (members by default). | POST `/posts` |
+| `buddynext-feed/list-scheduled-posts` | GET | `per_page`, `cursor` | `items`, `next_cursor` | A signed-in member (their own). | GET `/me/scheduled-posts` |
+| `buddynext-feed/get-my-draft` | GET | none | `payload` | A signed-in member (their own). | GET `/me/drafts` |
+| `buddynext-feed/announce` | POST | `content`*, `announcement_expires_at` (UTC `Y-m-d H:i:s`) | `id`, `user_id`, `type`, `content`, `privacy`, `status`, `comment_count`, `created_at` | A role holding the announce permission (community admins by default). Registered only while Announcements is on. | POST `/posts` with `type=announcement` |
+| `buddynext-feed/end-announcement` | POST | `id`* | `ended` | A role holding the announce permission. Registered only while Announcements is on. | POST `/feed/announcements/{id}/end` |
 
 ### Notifications (Free)
 
@@ -134,6 +139,7 @@ Category `buddynext-spaces`.
 | `buddynext-spaces/ban-member` | POST | `id`*, `user_id`*, `reason` | `banned`, `space_id`, `user_id` | The Space owner, a Space moderator, or a site moderator. | POST `/spaces/{id}/bans` |
 | `buddynext-spaces/unban-member` | POST | `id`*, `user_id`* | `banned`, `space_id`, `user_id` | The Space owner, a Space moderator, or a site moderator. | DELETE `/spaces/{id}/bans/{user_id}` |
 | `buddynext-spaces/change-member-role` | POST | `id`*, `user_id`*, `role`* | `role` | The Space owner or a site administrator. A Space moderator is refused. | PUT `/spaces/{id}/members/{user_id}/role` |
+| `buddynext-spaces/invite-to-space` | POST | `id`*, `user_id` or `identifier` (@handle, username or email) | `invited` or `email_invited`, `message` | The Space owner, or a Space moderator where the Space lets moderators invite. | POST `/spaces/{id}/invite` |
 
 ### Moderation (Free)
 
@@ -149,6 +155,32 @@ Category `buddynext-moderation`.
 | `buddynext-moderation/list-appeals` | GET | `per_page`, `page` | `items`, `total` | A site administrator. | GET `/appeals` |
 | `buddynext-moderation/approve-appeal` | POST | `id`*, `note` | `appeal_id`, `decision` | A site administrator. | POST `/appeals/{id}/approve` |
 | `buddynext-moderation/deny-appeal` | POST | `id`*, `note` | `appeal_id`, `decision` | A site administrator. | POST `/appeals/{id}/deny` |
+
+### Search (Free)
+
+Category `buddynext-search`.
+
+| Ability | Verb | Input (`*` required) | Returns | Who may run it | Backing route |
+|---|---|---|---|---|---|
+| `buddynext-search/search-community` | GET | `q`*, `type`, `space_id`, `per_page`, `page` | Without `type`: `grouped`, `results`. With `type`: `items`, `total` | Anyone the community is open to; results are only what the viewer may see. | GET `/search` |
+
+### Hashtags (Free)
+
+Category `buddynext-hashtags`. Registered only while Hashtags is on.
+
+| Ability | Verb | Input (`*` required) | Returns | Who may run it | Backing route |
+|---|---|---|---|---|---|
+| `buddynext-hashtags/list-trending-hashtags` | GET | `limit`, `hours` | `items` | Anyone the community is open to. | GET `/hashtags/trending` |
+| `buddynext-hashtags/follow-hashtag` | POST | `slug`* | `following`, `follower_count` | A signed-in member. | POST `/hashtags/{slug}/follow` |
+| `buddynext-hashtags/unfollow-hashtag` | POST | `slug`* | `following`, `follower_count` | A signed-in member. | DELETE `/hashtags/{slug}/follow` |
+
+### Onboarding (Free)
+
+Category `buddynext-onboarding`. Registered only while Onboarding is on.
+
+| Ability | Verb | Input (`*` required) | Returns | Who may run it | Backing route |
+|---|---|---|---|---|---|
+| `buddynext-onboarding/get-onboarding-status` | GET | none | `complete`, `step`, `total`, `steps`, `profile_fields` | A signed-in member (their own). | GET `/me/onboarding` |
 
 ### Community overview (Free)
 

@@ -323,9 +323,19 @@ class FeedController extends BaseRestController {
 			array(
 				'methods'             => 'POST',
 				'callback'            => array( $this, 'end_announcement' ),
-				'permission_callback' => array( $this, 'require_auth' ),
+				'permission_callback' => array( $this, 'require_announce' ),
 			)
 		);
+	}
+
+	/**
+	 * Permission gate for ending an announcement: a signed-in member holding the
+	 * announce permission (community admins by default).
+	 *
+	 * @return true|WP_Error
+	 */
+	public function require_announce(): bool|WP_Error {
+		return $this->require_auth_cap( 'buddynext-feed/announce' );
 	}
 
 	/**
@@ -1262,14 +1272,6 @@ class FeedController extends BaseRestController {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public function end_announcement( WP_REST_Request $request ): WP_REST_Response|WP_Error {
-		if ( ! buddynext_can( get_current_user_id(), 'buddynext-feed/announce' ) ) {
-			return new WP_Error(
-				'rest_forbidden',
-				__( 'You do not have permission to do this.', 'buddynext' ),
-				array( 'status' => 403 )
-			);
-		}
-
 		$post_id = (int) $request->get_param( 'id' );
 
 		// Same path as Engagement > Announcements > End now, so ending from the
