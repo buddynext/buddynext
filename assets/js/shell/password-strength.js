@@ -34,6 +34,8 @@ const MIN_LENGTH = 8;
  * @return {number} Score.
  */
 export function passwordScore( password, inputs = [] ) {
+	// The server trims, as WordPress does at sign-in; score what will be stored.
+	password = ( password || '' ).trim();
 	if ( ! password ) {
 		return 0;
 	}
@@ -57,7 +59,8 @@ export function passwordScore( password, inputs = [] ) {
  */
 export function passwordProblem( password, inputs = [] ) {
 	const d = data();
-	if ( ( password || '' ).length < MIN_LENGTH ) {
+	password = ( password || '' ).trim();
+	if ( password.length < MIN_LENGTH ) {
 		return d.short || 'Use at least 8 characters.';
 	}
 	const min = Number( d.min ) || 0;

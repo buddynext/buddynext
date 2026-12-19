@@ -123,7 +123,9 @@ final class PasswordPolicy {
 	 * @return string
 	 */
 	public static function error( string $password, array $user_inputs = array() ): string {
-		$error = '';
+		// Scored as stored: every caller trims, as wp_authenticate() does at sign-in.
+		$password = trim( $password );
+		$error    = '';
 		if ( strlen( $password ) < self::MIN_LENGTH ) {
 			$error = __( 'Use at least 8 characters.', 'buddynext' );
 		} elseif ( self::min_strength() > 0 && self::is_weak( $password, $user_inputs ) ) {

@@ -592,10 +592,11 @@ class AuthController {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public function change_password( WP_REST_Request $request ): WP_REST_Response|WP_Error {
-		$user_id   = get_current_user_id();
-		$user      = get_userdata( $user_id );
-		$current   = (string) $request->get_param( 'current_password' );
-		$candidate = (string) $request->get_param( 'new_password' );
+		$user_id = get_current_user_id();
+		$user    = get_userdata( $user_id );
+		$current = (string) $request->get_param( 'current_password' );
+		// Trimmed like core's own profile screen: wp_authenticate() trims at sign-in, so a stored edge space could never be typed back.
+		$candidate = trim( (string) $request->get_param( 'new_password' ) );
 
 		$errors = array();
 
@@ -1432,7 +1433,7 @@ class AuthController {
 		$token      = sanitize_text_field( (string) $request->get_param( 'invite' ) );
 		$email      = sanitize_email( (string) $request->get_param( 'email' ) );
 		$user_login = sanitize_user( (string) $request->get_param( 'user_login' ), true );
-		$password   = (string) $request->get_param( 'password' );
+		$password   = trim( (string) $request->get_param( 'password' ) ); // Sign-in trims; store what can be typed back.
 
 		// 1) Access policy — registration mode (incl. closed), the invite
 		// requirement, and the allowed-domain allowlist. Shared with every other
@@ -2100,14 +2101,25 @@ class AuthController {
 	public function reset_password( WP_REST_Request $request ): WP_REST_Response|WP_Error {
 		$key      = sanitize_text_field( (string) $request->get_param( 'key' ) );
 		$login    = sanitize_text_field( (string) $request->get_param( 'login' ) );
-		$password = (string) $request->get_param( 'password' );
+		$password = trim( (string) $request->get_param( 'password' ) );
 
 		$limited = $this->rate_limit_guard( 'reset', $login, true );
 		if ( $limited instanceof WP_Error ) {
 			return $limited;
 		}
 
-		$password_error = PasswordPolicy::error( $password, array( $login ) );
+		// The key first: only the holder of a valid link learns anything about the password rule for that account.
+		$user = check_password_reset_key( $key, $login );
+
+		if ( is_wp_error( $user ) ) {
+			return new WP_Error(
+				'rest_reset_invalid',
+				__( 'This password-reset link has expired or is invalid. Please request a new one.', 'buddynext' ),
+				array( 'status' => 400 )
+			);
+		}
+
+		$password_error = PasswordPolicy::error( $password, array( $user->user_login, $user->user_email, $user->display_name ) );
 		if ( '' !== $password_error ) {
 			return new WP_Error(
 				'rest_reset_failed',
@@ -2116,16 +2128,6 @@ class AuthController {
 					'status' => 422,
 					'fields' => array( 'password' => $password_error ),
 				)
-			);
-		}
-
-		$user = check_password_reset_key( $key, $login );
-
-		if ( is_wp_error( $user ) ) {
-			return new WP_Error(
-				'rest_reset_invalid',
-				__( 'This password-reset link has expired or is invalid. Please request a new one.', 'buddynext' ),
-				array( 'status' => 400 )
 			);
 		}
 

@@ -128,7 +128,7 @@ class AuthControllerPasswordTest extends \WP_Test_REST_TestCase {
 	 */
 	public function test_weak_passwords_are_refused(): void {
 		$login = get_userdata( $this->user_id )->user_login;
-		foreach ( array( 'password', '12345678', 'qwertyuiop', 'abcdefgh', 'aaaaaaaa1', $login . '2026' ) as $weak ) {
+		foreach ( array( 'password', '12345678', 'qwertyuiop', 'abcdefgh', 'aaaaaaaa1', $login . '2026', 'password   ', 'abcd    ' ) as $weak ) {
 			$response = $this->post(
 				array(
 					'current_password' => $this->current_password,
@@ -147,6 +147,17 @@ class AuthControllerPasswordTest extends \WP_Test_REST_TestCase {
 		);
 		$data = rest_do_request( $request )->get_data();
 		$this->assertArrayHasKey( 'password', $data['data']['fields'] ?? $data['errors'] ?? array() );
+
+		// A reset link is checked before the password: no rule is revealed without a valid key.
+		$reset = new WP_REST_Request( 'POST', '/buddynext/v1/auth/reset-password' );
+		$reset->set_body_params(
+			array(
+				'key'      => 'not-a-key',
+				'login'    => $login,
+				'password' => '12345678',
+			)
+		);
+		$this->assertSame( 400, rest_do_request( $reset )->get_status() );
 
 		add_filter( 'buddynext_password_min_strength', '__return_zero' );
 		$this->assertSame( '', \BuddyNext\Auth\PasswordPolicy::error( 'password' ) );
