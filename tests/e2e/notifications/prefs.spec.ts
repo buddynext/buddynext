@@ -170,6 +170,36 @@ test.describe('notifications / preferences', () => {
         }
     });
 
+    test('a space choice saving while another change is undone leaves nothing unsaved', async ({ authenticatedPage: page }) => {
+        const SAVE = 'button[data-wp-on--click="actions.saveAll"]';
+        await page.goto('/settings/notifications/');
+        const toggle = page.locator('.bn-prefs-row input[type="checkbox"][data-type]').first();
+        await expect(toggle).toBeEnabled({ timeout: 10_000 });
+        const saved = page.locator('[data-space-id][aria-pressed="true"]').first();
+        if (!(await saved.count())) {
+            test.skip(true, 'the test member belongs to no Space');
+        }
+        const spaceId = (await saved.getAttribute('data-space-id')) ?? '';
+        const savedPref = (await saved.getAttribute('data-pref')) ?? 'all';
+        const other = page.locator(`[data-space-id="${spaceId}"][aria-pressed="false"]`).first();
+        const otherPref = (await other.getAttribute('data-pref')) ?? '';
+        const spacePost = () => page.waitForResponse((r) => r.url().includes('/me/space-notification-prefs') && r.request().method() === 'POST');
+        const was = await toggle.isChecked();
+        try {
+            await toggle.setChecked(!was);
+            // The space saves on its own; undo the other change before that save answers.
+            const posted = spacePost();
+            await page.locator(`[data-space-id="${spaceId}"][data-pref="${otherPref}"]`).click();
+            await toggle.setChecked(was);
+            await posted;
+            await expect(page.locator(SAVE), 'everything matches what is saved').toBeDisabled();
+        } finally {
+            const back = spacePost();
+            await page.locator(`[data-space-id="${spaceId}"][data-pref="${savedPref}"]`).click();
+            await back;
+        }
+    });
+
     test('settings link from /notifications/ navigates to prefs', async ({ authenticatedPage: page }, testInfo) => {
         await page.goto(urls.notifications);
         const settingsLink = page.locator('.bn-section-head__actions a.bn-btn--prefs-link');

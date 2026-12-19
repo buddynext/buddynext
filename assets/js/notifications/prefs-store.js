@@ -444,9 +444,11 @@ const prefsStore = store( 'buddynext/notification-prefs', {
 				}
 				ctx.initialSpacePrefs = Object.assign( {}, ctx.initialSpacePrefs || {} );
 				ctx.initialSpacePrefs[ spaceId ] = pref;
+				refreshDirty( ctx );
 				toast( t( 'spacePrefSaved', 'Space preference saved.' ), 'success' );
 			} catch ( e ) {
 				ctx.spacePrefs = previous;
+				refreshDirty( ctx );
 				toastRestError( e, t( 'spacePrefSaveFailed', 'Could not save space preference.' ) );
 			}
 		},
