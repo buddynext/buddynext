@@ -1698,6 +1698,202 @@ function buddynext_get_icon( string $name, string $css_class = '' ): string {
 }
 
 /**
+ * Sanitize markup a third-party callback returned through a BuddyNext *_html filter.
+ *
+ * BuddyNext echoes what extension filters return (avatar overlays, member meta,
+ * profile badges, typed feed cards, whole-template output), so a careless or
+ * compromised subscriber must not be able to inject script. The allow-list is
+ * wp_kses_post()'s set widened to what BuddyNext markup uses: form controls,
+ * media sources, inline SVG icons, every Interactivity API directive and data
+ * hook (core's `data-*` wildcard), and the ARIA state attributes.
+ *
+ * @param string $html Markup returned by a filter callback.
+ * @return string Sanitized markup, safe to echo.
+ */
+function buddynext_kses_filtered_html( string $html ): string {
+	static $base = null;
+
+	if ( '' === $html ) {
+		return '';
+	}
+
+	if ( null === $base ) {
+		$common = array(
+			'class'                 => true,
+			'id'                    => true,
+			'style'                 => true,
+			'title'                 => true,
+			'role'                  => true,
+			'hidden'                => true,
+			'inert'                 => true,
+			'tabindex'              => true,
+			'dir'                   => true,
+			'lang'                  => true,
+			'popover'               => true,
+			'spellcheck'            => true,
+			'autocapitalize'        => true,
+			// Covers data-wp-interactive, data-wp-on--*, data-wp-bind--*, data-wp-each--* and every data-bn-* hook.
+			'data-*'                => true,
+			'aria-activedescendant' => true,
+			'aria-atomic'           => true,
+			'aria-busy'             => true,
+			'aria-checked'          => true,
+			'aria-controls'         => true,
+			'aria-current'          => true,
+			'aria-describedby'      => true,
+			'aria-details'          => true,
+			'aria-disabled'         => true,
+			'aria-errormessage'     => true,
+			'aria-expanded'         => true,
+			'aria-haspopup'         => true,
+			'aria-hidden'           => true,
+			'aria-invalid'          => true,
+			'aria-label'            => true,
+			'aria-labelledby'       => true,
+			'aria-live'             => true,
+			'aria-modal'            => true,
+			'aria-orientation'      => true,
+			'aria-posinset'         => true,
+			'aria-pressed'          => true,
+			'aria-readonly'         => true,
+			'aria-required'         => true,
+			'aria-roledescription'  => true,
+			'aria-selected'         => true,
+			'aria-setsize'          => true,
+			'aria-sort'             => true,
+			'aria-valuemax'         => true,
+			'aria-valuemin'         => true,
+			'aria-valuenow'         => true,
+			'aria-valuetext'        => true,
+		);
+		$field  = array(
+			'name'         => true,
+			'value'        => true,
+			'disabled'     => true,
+			'required'     => true,
+			'readonly'     => true,
+			'autocomplete' => true,
+			'form'         => true,
+		);
+		$extra  = array(
+			'img'      => array(
+				'decoding'      => true,
+				'srcset'        => true,
+				'sizes'         => true,
+				'fetchpriority' => true,
+			),
+			'video'    => array(
+				'controlslist'            => true,
+				'disablepictureinpicture' => true,
+				'crossorigin'             => true,
+			),
+			'audio'    => array(
+				'controlslist' => true,
+				'crossorigin'  => true,
+			),
+			'source'   => array(
+				'src'    => true,
+				'srcset' => true,
+				'sizes'  => true,
+				'type'   => true,
+				'media'  => true,
+			),
+			'picture'  => array(),
+			'noscript' => array(),
+			'template' => array(),
+			'dialog'   => array( 'open' => true ),
+			'progress' => array(
+				'value' => true,
+				'max'   => true,
+			),
+			'meter'    => array(
+				'value'   => true,
+				'min'     => true,
+				'max'     => true,
+				'low'     => true,
+				'high'    => true,
+				'optimum' => true,
+			),
+			'form'     => array(
+				'action'       => true,
+				'method'       => true,
+				'enctype'      => true,
+				'novalidate'   => true,
+				'autocomplete' => true,
+				'name'         => true,
+				'target'       => true,
+			),
+			'input'    => $field + array(
+				'type'        => true,
+				'placeholder' => true,
+				'checked'     => true,
+				'min'         => true,
+				'max'         => true,
+				'step'        => true,
+				'minlength'   => true,
+				'maxlength'   => true,
+				'pattern'     => true,
+				'accept'      => true,
+				'multiple'    => true,
+				'size'        => true,
+				'inputmode'   => true,
+				'list'        => true,
+			),
+			'select'   => $field + array(
+				'multiple' => true,
+				'size'     => true,
+			),
+			'option'   => array(
+				'value'    => true,
+				'selected' => true,
+				'disabled' => true,
+				'label'    => true,
+			),
+			'optgroup' => array(
+				'label'    => true,
+				'disabled' => true,
+			),
+			'textarea' => $field + array(
+				'placeholder' => true,
+				'rows'        => true,
+				'cols'        => true,
+				'minlength'   => true,
+				'maxlength'   => true,
+			),
+			'output'   => array(
+				'for'  => true,
+				'name' => true,
+			),
+		);
+		$svg    = \BuddyNext\Core\IconService::allowed_tags();
+		// Progress rings draw their arc with dash attributes the icon set never needs.
+		$svg['svg']['focusable']            = true;
+		$svg['circle']['stroke-dasharray']  = true;
+		$svg['circle']['stroke-dashoffset'] = true;
+		$svg['circle']['stroke-width']      = true;
+
+		$base = wp_kses_allowed_html( 'post' );
+		foreach ( $extra + $svg as $tag => $attrs ) {
+			$base[ $tag ] = array_merge( $base[ $tag ] ?? array(), $attrs );
+		}
+		foreach ( $base as $tag => $attrs ) {
+			$base[ $tag ] = array_merge( $common, is_array( $attrs ) ? $attrs : array() );
+		}
+	}
+
+	/**
+	 * Filter the tags and attributes kept in markup returned by BuddyNext *_html extension filters.
+	 *
+	 * Widen it when an integration's markup needs a tag or attribute the default set drops.
+	 *
+	 * @param array<string, array<string, bool>> $allowed wp_kses() allowed-HTML array.
+	 */
+	$allowed = (array) apply_filters( 'buddynext_allowed_filtered_html', $base );
+
+	return wp_kses( $html, $allowed );
+}
+
+/**
  * Return the BuddyNext community search bar as HTML.
  *
  * The classic-theme counterpart to the buddynext/search-bar block: drop

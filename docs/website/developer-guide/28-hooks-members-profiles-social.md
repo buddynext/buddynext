@@ -11,7 +11,7 @@ The action and filter seams for user lifecycle, member profiles, profile fields,
 - **Actions are notifications, not callbacks.** BuddyNext never calls addon code directly. It fires actions after a state change has committed, and you hook them. Listeners that need more than the passed IDs should re-fetch by ID (for example `buddynext_service( 'post_service' )->get( $post_id )`).
 - **Filters either transform data or decide a yes/no.** A validation filter returns the data to keep, or a `WP_Error` to reject. A gate filter returns a boolean. A render filter returns a string of HTML.
 - **Actor vs recipient.** BuddyNext fires an actor-perspective event for every social action (who did the thing) and, where it makes sense, a recipient-mirrored event alongside it (who the thing was done to). Gamification systems usually award the recipient. See Engagement events below.
-- **User-overlay render filters echo their return value raw at the call site.** The hooked plugin is responsible for returning escaped HTML. The default value is an empty string, so BuddyNext renders nothing when no plugin hooks.
+- **User-overlay render filters pass their return value through `buddynext_kses_filtered_html()` before echoing it.** Script and inline event handlers are stripped; classes, inline SVG and Interactivity API directives are kept. Still escape what you return. The default value is an empty string, so BuddyNext renders nothing when no plugin hooks.
 
 ## User and member lifecycle actions
 
@@ -150,7 +150,7 @@ Whether one member is hidden from another is answered in one place, `PrivacyServ
 
 ## User-overlay filters - the six read surfaces
 
-Six member-facing surfaces apply a render filter so an external plugin (typically gamification: levels, badges, ranks) can inject a small piece of markup next to a member's name or avatar. Each surface applies its own filter, defaults to an empty string, and echoes the returned value raw. **The hooked plugin must return escaped HTML.**
+Six member-facing surfaces apply a render filter so an external plugin (typically gamification: levels, badges, ranks) can inject a small piece of markup next to a member's name or avatar. Each surface applies its own filter, defaults to an empty string, and echoes the returned value after one kses pass (`buddynext_kses_filtered_html()`, widened with the `buddynext_allowed_filtered_html` filter). **The hooked plugin should still return escaped HTML.**
 
 | Hook | Type | Fired when | Parameters |
 |---|---|---|---|
@@ -167,7 +167,7 @@ Example - a gamification plugin appends a badge row to the profile hero:
 ```php
 add_filter( 'buddynext_profile_hero_badges_html', function ( string $html, int $user_id ): string {
     $badges = wb_gamification_get_user_badges( $user_id );
-    // Return escaped markup - BuddyNext echoes this value raw.
+    // Return escaped markup - BuddyNext also runs it through buddynext_kses_filtered_html().
     return $html . wb_gamification_render_badge_row( $badges );
 }, 10, 2 );
 ```
@@ -358,7 +358,7 @@ add_action( 'buddynext_after_edit_member_form', function ( int $user_id, WP_User
 
 - **Re-fetch for full objects.** Social and engagement actions pass IDs, not full rows. Resolve the rest through the relevant service. Note the social graph is three separate container keys, not one: `follows`, `connections` and `blocks`. Posts are `post_service`. There is no `social_graph` binding - `social_graph` is a feature-registry slug, and asking the container for it throws.
 - **Recipient mirrors are conditional.** `buddynext_post_reaction_received` and `buddynext_post_comment_received` do not fire on self-engagement (author reacting to or commenting on their own post). `buddynext_follower_gained` always fires because following yourself is not possible.
-- **Overlay filters are not sanitized for you.** The six read surfaces echo raw. A plugin that returns unescaped user input introduces an XSS hole. Escape before returning.
+- **Overlay filters are kses-filtered, not escaped for you.** The read surfaces strip script and event handlers, but text you build from user input must still go through `esc_html()` / `esc_attr()` before you return it. If your markup needs a tag or attribute the allow-list drops, add it with `buddynext_allowed_filtered_html`.
 - **Free vs Pro.** Every hook on this page is fired by Free. Pro and gamification plugins are consumers - they attach to these seams rather than re-implementing the social graph. For notification and email seams, see Hooks: Notifications and Email.
 
 ## Profile field presentation (About tab)

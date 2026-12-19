@@ -219,6 +219,52 @@ class TemplateLoaderTest extends \WP_UnitTestCase {
 	}
 
 	/**
+	 * Markup a subscriber returns through a *_html extension filter is passed
+	 * through one kses allow-list: script and inline handlers are stripped while
+	 * Interactivity directives, classes and inline SVG survive. Covers the
+	 * buddynext_template_html seam end to end and asserts every template-part
+	 * seam wraps its filter result in the same sanitizer.
+	 */
+	public function test_filtered_html_seams_strip_script_and_keep_directives(): void {
+		$payload = '<span class="bn-x" data-wp-on--click="actions.go" data-wp-bind--hidden="!state.on" onclick="alert(1)">ok'
+			. '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M0 0h24"></path></svg></span><script>alert(2)</script>';
+
+		file_put_contents( $this->tmp_dir . '/seam.php', '<?php echo "<p>body</p>"; ?>' );
+		$loader = $this->make_loader_with_dir( $this->tmp_dir . '/' );
+		add_filter( 'buddynext_template_html', static fn( string $html ): string => $html . $payload );
+
+		ob_start();
+		$loader->render( 'seam.php' );
+		$output = (string) ob_get_clean();
+
+		$this->assertStringNotContainsString( '<script', $output );
+		$this->assertStringNotContainsString( 'onclick', $output );
+		$this->assertStringContainsString( '<p>body</p>', $output );
+		$this->assertStringContainsString( 'class="bn-x"', $output );
+		$this->assertStringContainsString( 'data-wp-on--click="actions.go"', $output );
+		$this->assertStringContainsString( 'data-wp-bind--hidden="!state.on"', $output );
+		$this->assertStringContainsString( '<path d="M0 0h24"></path></svg>', $output );
+
+		$seams = array(
+			'parts/member-card.php'                    => array( 'buddynext_avatar_overlay_html', 'buddynext_member_card_meta_html' ),
+			'parts/space-members-body.php'             => array( 'buddynext_member_card_meta_html' ),
+			'parts/profile-hero.php'                   => array( 'buddynext_avatar_overlay_html', 'buddynext_profile_hero_badges_html' ),
+			'parts/search-result-section-members.php'  => array( 'buddynext_search_member_meta_html' ),
+			'parts/post-body.php'                      => array( 'buddynext_render_post_body_' ),
+			'parts/post-byline.php'                    => array( 'buddynext_post_byline_meta_html' ),
+		);
+		foreach ( $seams as $file => $hooks ) {
+			$source = (string) file_get_contents( BUDDYNEXT_DIR . 'templates/' . $file );
+			foreach ( $hooks as $hook ) {
+				$applied   = preg_match_all( "/apply_filters\\(\\s*'{$hook}/", $source );
+				$sanitized = preg_match_all( "/buddynext_kses_filtered_html\\(\\s*\\(string\\) apply_filters\\(\\s*'{$hook}/", $source );
+				$this->assertGreaterThan( 0, $applied, "{$file} no longer applies {$hook}" );
+				$this->assertSame( $applied, $sanitized, "{$file}: every {$hook} result must pass through buddynext_kses_filtered_html()" );
+			}
+		}
+	}
+
+	/**
 	 * With no buddynext_template_html callback attached, the render path is
 	 * unbuffered and the output is exactly the template's own markup — no double
 	 * output, no buffer leak. Guards the has_filter() fast-path.

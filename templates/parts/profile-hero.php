@@ -238,9 +238,9 @@ do_action( 'buddynext_part_profile_hero_before', $args );
 						decoding="async"
 					/>
 					<?php
-					$bn_pf_avatar_overlay = (string) apply_filters( 'buddynext_avatar_overlay_html', '', $bn_pf_uid, '2xl' );
+					$bn_pf_avatar_overlay = buddynext_kses_filtered_html( (string) apply_filters( 'buddynext_avatar_overlay_html', '', $bn_pf_uid, '2xl' ) );
 					if ( '' !== $bn_pf_avatar_overlay ) {
-						echo $bn_pf_avatar_overlay; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- pre-escaped by hooked plugin per filter contract
+						echo $bn_pf_avatar_overlay; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- sanitized by buddynext_kses_filtered_html().
 					}
 					?>
 				</span>
@@ -317,9 +317,9 @@ do_action( 'buddynext_part_profile_hero_before', $args );
 						<?php
 					endif;
 
-					$bn_pf_badges = (string) apply_filters( 'buddynext_profile_hero_badges_html', '', $bn_pf_uid );
+					$bn_pf_badges = buddynext_kses_filtered_html( (string) apply_filters( 'buddynext_profile_hero_badges_html', '', $bn_pf_uid ) );
 					if ( '' !== $bn_pf_badges ) {
-						echo $bn_pf_badges; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- pre-escaped by hooked plugin per filter contract
+						echo $bn_pf_badges; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- sanitized by buddynext_kses_filtered_html().
 					}
 					?>
 				</div>

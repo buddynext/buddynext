@@ -419,10 +419,9 @@ $bn_filter_base = remove_query_arg( array( 'bn_sm_role', 'bn_sm_q', 'paged', 'bn
 							// Same CONSISTENT context-array shape as the member-directory card,
 							// so a listener on this filter sees one contract on both surfaces
 							// (was passing the member row here, $args there — card 10264294920).
-							$bn_sm_labels = (string) apply_filters( 'buddynext_member_card_meta_html', '', $member_id, array( 'context' => 'space_roster' ) );
+							$bn_sm_labels = buddynext_kses_filtered_html( (string) apply_filters( 'buddynext_member_card_meta_html', '', $member_id, array( 'context' => 'space_roster' ) ) );
 							if ( '' !== $bn_sm_labels ) {
-								// Chip markup is wp_kses'd inside IconService::render_emoji().
-								echo '<div class="bn-md-card__labels">' . $bn_sm_labels . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+								echo '<div class="bn-md-card__labels">' . $bn_sm_labels . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- sanitized by buddynext_kses_filtered_html().
 							}
 							?>
 						</div>
