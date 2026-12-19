@@ -936,7 +936,8 @@ class SearchService {
 		$is_short     = mb_strlen( $safe_query ) < $min_token || '' === $boolean_query;
 		$use_fulltext = $this->has_fulltext_index() && ! $is_short;
 
-		// The `media` pseudo-type is posts that carry attachments. It reuses the
+		// The `media` pseudo-type is posts that carry attachments (plus the media
+		// library itself, merged after the post rows below). It reuses the
 		// whole post-search pipeline (FULLTEXT/LIKE seam, block + suspension
 		// exclusions, date window, sort) and only adds a join to bn_posts on a
 		// non-empty media_ids column. Map it to the real `post` object_type and
@@ -1504,7 +1505,38 @@ class SearchService {
 		$items = $this->drop_gone_objects( $items );
 		$items = $this->drop_unviewable_by_owner( $items, $viewer_id );
 		// A dropped row is not this viewer's result, so it leaves the total too (a count must not reveal it).
-		$total = max( 0, $total - ( $listed - count( $items ) ) );
+		$posts_found = $total;
+		$total       = max( 0, $total - ( $listed - count( $items ) ) );
+
+		// The Media tab also lists the media library itself, found by each item's own title and description: a
+		// photo uploaded on its own has no post, and a photo post's text is rarely the photo's title. They follow
+		// the posts with media, so the pages run on from one into the other. Not inside one space: the library
+		// is not filed by space.
+		if ( $media_only && 0 === $scope_space ) {
+			/**
+			 * Media library items matching a Media-tab search, answered by the media plugin under its own rules.
+			 *
+			 * @since 1.3.4
+			 *
+			 * @param array|null $library   Null (no answer), or array{items: array[], total: int}.
+			 * @param string     $query     Sanitised search text.
+			 * @param int        $viewer_id Viewer (0 = logged out).
+			 * @param int        $limit     Items wanted on this page (0 = the count only).
+			 * @param int        $offset    Library items already shown on earlier pages.
+			 */
+			$library = apply_filters(
+				'buddynext_search_media_library',
+				null,
+				$safe_query,
+				$viewer_id,
+				max( 0, min( $row_limit, $offset + $row_limit - $posts_found ) ),
+				max( 0, $offset - $posts_found )
+			);
+			if ( is_array( $library ) ) {
+				$items  = array_merge( $items, array_values( (array) ( $library['items'] ?? array() ) ) );
+				$total += max( 0, (int) ( $library['total'] ?? 0 ) );
+			}
+		}
 
 		/**
 		 * Filter each search result item before the set is returned.

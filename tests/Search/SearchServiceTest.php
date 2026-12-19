@@ -306,4 +306,59 @@ class SearchServiceTest extends \WP_UnitTestCase {
 		delete_user_meta( $held, '_plugin_unverified' );
 		$this->assertContains( $held, $ids( $this->service->search( 'Quillon', 'user' ) ), 'A released member is not found again.' );
 	}
+
+	/**
+	 * The Media tab finds MediaVerse items by their own title, through MediaVerse's
+	 * own query under its member privacy rule. MediaVerse is not loaded in the
+	 * suite, so a stand-in repository applies a public / followers-only split; the
+	 * real privacy clause is MediaVerse's and is covered there.
+	 */
+	public function test_media_tab_finds_library_media_by_title_under_mediaverse_privacy(): void {
+		$owner    = $this->author_id;
+		$stranger = self::factory()->user->create();
+		$hidden   = self::factory()->user->create();
+		update_user_meta( $hidden, 'bn_shadow_banned', '1' );
+
+		$library = array(
+			array( 'media_id' => 701, 'post_author' => $owner, 'title' => 'Meadow', 'description' => 'Morning light', 'privacy' => 'public', 'created_at' => '2026-12-01 10:00:00' ),
+			array( 'media_id' => 702, 'post_author' => $owner, 'title' => 'Meadow at dusk', 'description' => '', 'privacy' => 'followers', 'created_at' => '2026-12-02 10:00:00' ),
+			array( 'media_id' => 703, 'post_author' => $hidden, 'title' => 'Meadow too', 'description' => '', 'privacy' => 'public', 'created_at' => '2026-12-03 10:00:00' ),
+		);
+		$asked   = array();
+		$repo    = new class( $library, $asked ) {
+			public function __construct( private array $rows, private array &$asked ) {}
+			private function matching( array $args ): array {
+				$this->asked[] = $args;
+				return array_values(
+					array_filter(
+						$this->rows,
+						static fn( array $r ): bool => false !== stripos( $r['title'] . ' ' . $r['description'], (string) $args['search'] )
+							&& ( 'public' === $r['privacy'] || (int) $args['viewer_id'] === $r['post_author'] )
+					)
+				);
+			}
+			public function query( array $args ): array {
+				return array_slice( $this->matching( $args ), (int) $args['offset'], (int) $args['limit'] );
+			}
+			public function query_count( array $args ): int {
+				return count( $this->matching( $args ) );
+			}
+			public function get_permalink( int $media_id ): string {
+				return home_url( '/media/' . $media_id . '/' );
+			}
+		};
+		add_filter( 'buddynext_media_service', static fn( $service, string $key ) => 'media_repository' === $key ? $repo : $service, 10, 2 );
+
+		$found = static fn( array $res ): array => array_map( 'intval', array_column( wp_list_filter( $res['items'], array( 'object_type' => 'media' ) ), 'object_id' ) );
+
+		$member = $this->service->search( 'Meadow', 'media', 12, 1, $stranger );
+		$this->assertSame( array( 701 ), $found( $member ), 'A member finds the public item by title, not the followers-only one or a hidden author\'s.' );
+		$this->assertSame( 1, $member['total'], 'The tab count matches what is listed.' );
+		$this->assertSame( home_url( '/media/701/' ), $member['items'][0]['url'] );
+		$this->assertSame( 'visible', $asked[0]['privacy'], 'MediaVerse\'s member privacy rule decides.' );
+		$this->assertSame( $stranger, $asked[0]['viewer_id'] );
+
+		$this->assertSame( array( 701 ), $found( $this->service->search( 'Meadow', 'media', 12, 1, 0 ) ), 'A guest finds the public item.' );
+		$this->assertSame( array( 701, 702 ), $found( $this->service->search( 'Meadow', 'media', 12, 1, $owner ) ), 'The owner finds their own followers-only item.' );
+	}
 }

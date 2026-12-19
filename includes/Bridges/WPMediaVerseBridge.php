@@ -516,6 +516,9 @@ class WPMediaVerseBridge {
 		// dedicated pages (Settings -> General -> Discovery). Standalone MVS (no BN)
 		// keeps its native single pages: this filter simply isn't attached there.
 		add_filter( 'mvs_single_media_redirect', array( $this, 'redirect_single_media' ), 10, 3 );
+
+		// The search Media tab finds library items by their own title and description.
+		add_filter( 'buddynext_search_media_library', array( $this, 'search_media_library' ), 10, 5 );
 	}
 
 	/**
@@ -2517,6 +2520,70 @@ class WPMediaVerseBridge {
 		// Fallback: the Explore feed (never a standalone media page, never a 404).
 		$explore_id = (int) get_option( 'mvs_page_explore', 0 );
 		return $explore_id > 0 ? (string) get_permalink( $explore_id ) : '';
+	}
+
+	/**
+	 * Media library items for the search Media tab: MediaVerse's own items whose
+	 * title or description match. MediaVerse owns the rules (its member privacy
+	 * rule, published and approved only, never a chat file or a document, blocks
+	 * either way); the community read rule then drops items by authors hidden from
+	 * the viewer (a hide-posts suspension, a shadow ban), and the total with them.
+	 *
+	 * Hooked on: buddynext_search_media_library.
+	 *
+	 * @param array|null $result    Earlier answer, or null.
+	 * @param string     $query     Sanitised search text.
+	 * @param int        $viewer_id Viewer (0 = logged out).
+	 * @param int        $limit     Items wanted on this page (0 = the count only).
+	 * @param int        $offset    Items of the library already shown.
+	 * @return array|null array{items: array[], total: int}, or null when MediaVerse cannot answer.
+	 */
+	public function search_media_library( $result, string $query, int $viewer_id, int $limit, int $offset ) {
+		$repo = MediaClient::repo();
+		if ( null !== $result || '' === $query || ! is_object( $repo ) || ! method_exists( $repo, 'query' ) || ! method_exists( $repo, 'query_count' ) ) {
+			return $result;
+		}
+
+		$args = array(
+			'search'            => $query,
+			'privacy'           => 'visible',
+			'viewer_id'         => $viewer_id,
+			'moderation_status' => 'approved',
+		);
+		// Counted up to MediaVerse's listing cap, as search counts every type up to its own ceiling.
+		$total = (int) ( method_exists( $repo, 'count_up_to' ) ? $repo->count_up_to( $args ) : $repo->query_count( $args ) );
+		$rows  = ( $limit > 0 && $offset < $total ) ? (array) $repo->query(
+			$args + array(
+				'limit'  => $limit,
+				'offset' => $offset,
+			)
+		) : array();
+
+		$hidden = $rows ? buddynext_service( 'privacy' )->hidden_member_ids( $viewer_id, array_map( 'intval', array_column( $rows, 'post_author' ) ) ) : array();
+		$items  = array();
+		foreach ( $rows as $row ) {
+			$id     = (int) ( $row['media_id'] ?? 0 );
+			$author = (int) ( $row['post_author'] ?? 0 );
+			if ( $id <= 0 || in_array( $author, $hidden, true ) ) {
+				continue;
+			}
+			$title   = (string) ( $row['title'] ?? '' );
+			$items[] = array(
+				'object_type' => 'media',
+				'object_id'   => $id,
+				'title'       => $title,
+				'content'     => trim( $title . ' ' . (string) ( $row['description'] ?? '' ) ),
+				'author_id'   => $author,
+				'created_at'  => (string) ( $row['created_at'] ?? '' ),
+				// The /media/ link, so the item opens wherever the owner's Media links setting sends it.
+				'url'         => method_exists( $repo, 'get_permalink' ) ? (string) $repo->get_permalink( $id ) : '',
+			);
+		}
+
+		return array(
+			'items' => $items,
+			'total' => max( 0, $total - ( count( $rows ) - count( $items ) ) ),
+		);
 	}
 
 	/**

@@ -30,6 +30,8 @@ With the companion active, members can attach photos and other media to their ac
 
 A public upload made directly in MediaVerse also posts a shared-media card to the activity feed. It is deferred by a couple of minutes and de-duplicated, so a photo added through the BuddyNext composer never posts twice. Private uploads never post. The owner can stop these cards with the **Feed** switch on the Media row in Integration Settings.
 
+The **Media** tab of community search lists posts with media and MediaVerse items whose title or description match, including photos that were never posted. Each member sees only the items MediaVerse lets them see: public and members items, their own, and followers-only or friends-only items of people they follow or are friends with.
+
 Feed posts follow their photos. Trash a photo in MediaVerse and a post with nothing left to show leaves the feed; restore it and the same post comes back with its reactions and comments; delete it permanently and the post is removed rather than left empty. A post with several photos keeps the ones that remain.
 
 ### Reporting media, and blocking an uploader
