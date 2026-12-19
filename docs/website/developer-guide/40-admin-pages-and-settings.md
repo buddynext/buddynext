@@ -196,6 +196,29 @@ new Field( array(
 
 A `resettable => false` field satisfies the gate without a default, never appears in the Restore dialog, and is left exactly as the owner set it.
 
+### Show a field only when it applies
+
+A field that only matters while another setting is on declares that parent, so the owner never sees a control that does nothing:
+
+```php
+new Field( array(
+    'key'     => 'myaddon_banner_text',
+    'type'    => 'text',
+    'show_if' => array( 'myaddon_banner' => true ),           // any value but '' or '0'
+) );
+new Field( array(
+    'key'     => 'myaddon_width_px',
+    'type'    => 'number',
+    'show_if' => array( 'myaddon_width' => array( 'custom' ) ), // one of these values
+) );
+```
+
+- `show_if`: the row is hidden while a parent fails and appears as soon as the owner flips the parent, without a reload. Saving while it is hidden keeps the stored value.
+- `feature`: a feature slug; the row is not drawn while that feature is off under Platform > Features.
+- `requires_plugin`: `array( 'label' => 'MediaVerse', 'active' => callable )`; the row is disabled with a "Needs MediaVerse" hint while the callable returns false.
+- Bespoke markup: `AdminPageBase::show_if_attr( array( 'parent' => true ) )` prints the same attributes on your own wrapper.
+- Filter `buddynext_admin_field_visible( bool $visible, Field $field )` hides any row on a site.
+
 ### What an add-on gets for free
 
 Implement `BuddyNext\Contracts\ProvidesSettings` and call `SettingsRegistry::register( $this )` in your page's `register()`. Your fields then flow through `SettingsDriver` exactly like the first-party ones: `register_setting()` with your declared defaults, ⌘K search, and - for any tab that has resettable fields - the shared **Restore defaults** button, its confirm dialog listing exactly what would change, and the reset itself. React to a reset with:

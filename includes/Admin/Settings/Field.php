@@ -171,6 +171,24 @@ final class Field {
 	public $render_callback;
 
 	/**
+	 * Parent controls this row depends on: control name => true (any truthy value) or a
+	 * list of accepted values. While a parent fails, the row is hidden with its inputs
+	 * disabled, and saving keeps the stored value (WooCommerce's `show_if_checked`).
+	 * The admin script re-evaluates it live (`data-bn-show-if`).
+	 *
+	 * @var array<string, true|array<int, string>>
+	 */
+	public array $show_if;
+
+	/**
+	 * Feature slug the row belongs to: not drawn while buddynext_feature_enabled()
+	 * says the feature is off, and its stored value is kept on save.
+	 *
+	 * @var string
+	 */
+	public string $feature;
+
+	/**
 	 * Build a field from an associative descriptor.
 	 *
 	 * @param array{key:string,type:string,label?:string,hint?:string,default?:mixed,resettable?:bool,choices?:array<int|string,string>,min?:int,max?:int,sanitize?:callable|string} $args Descriptor.
@@ -194,6 +212,85 @@ final class Field {
 		$this->hint_callback     = $args['hint_callback'] ?? null;
 		$this->disabled_callback = $args['disabled_callback'] ?? null;
 		$this->render_callback   = $args['render_callback'] ?? null;
+		$this->show_if           = (array) ( $args['show_if'] ?? array() );
+		$this->feature           = (string) ( $args['feature'] ?? '' );
+
+		// A row that needs another plugin: disabled, with one standard hint naming it.
+		if ( isset( $args['requires_plugin'] ) && null === $this->disabled_callback ) {
+			$plugin                  = (array) $args['requires_plugin'];
+			$active                  = $plugin['active'];
+			$label                   = (string) $plugin['label'];
+			$this->disabled_callback = static fn(): bool => ! call_user_func( $active );
+			$static_hint             = $this->hint;
+			$this->hint_callback     = static fn(): string => call_user_func( $active ) ? $static_hint : sprintf(
+				/* translators: %s: plugin name, e.g. WPMediaVerse. */
+				__( 'Needs %s. Install or activate it to use this.', 'buddynext' ),
+				$label
+			);
+		}
+	}
+
+	/**
+	 * Whether the row is drawn at all: its feature is on, then the
+	 * `buddynext_admin_field_visible` filter for integrators.
+	 *
+	 * @return bool
+	 */
+	public function visible(): bool {
+		$visible = '' === $this->feature || buddynext_feature_enabled( $this->feature );
+		/**
+		 * Filters whether a settings row is drawn.
+		 *
+		 * @since 1.3.4
+		 *
+		 * @param bool  $visible Whether the row shows.
+		 * @param Field $field   The field.
+		 */
+		return (bool) apply_filters( 'buddynext_admin_field_visible', $visible, $this );
+	}
+
+	/**
+	 * Whether every parent in show_if passes.
+	 *
+	 * @param array<string,mixed>|null $source Submitted values (the save), or null to read stored options.
+	 * @return bool
+	 */
+	public function parents_on( ?array $source = null ): bool {
+		foreach ( $this->show_if as $parent => $accepted ) {
+			$value = null !== $source && array_key_exists( $parent, $source ) ? $source[ $parent ] : get_option( $parent );
+			$value = is_bool( $value ) ? ( $value ? '1' : '0' ) : (string) $value;
+			$ok    = true === $accepted ? ! in_array( $value, array( '', '0' ), true ) : in_array( $value, array_map( 'strval', (array) $accepted ), true );
+			if ( ! $ok ) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	/**
+	 * The `data-bn-show-if` attribute value for the admin script, or '' without parents.
+	 *
+	 * @return string JSON, unescaped.
+	 */
+	public function show_if_json(): string {
+		return array() === $this->show_if ? '' : (string) wp_json_encode( self::show_if_rules( $this->show_if ) );
+	}
+
+	/**
+	 * Normalise show_if into the script's rule list.
+	 *
+	 * @param array<string, true|array<int, string>> $show_if Parent name => true or accepted values.
+	 * @return array<int, array{key:string,in:array<int,string>|null}>
+	 */
+	public static function show_if_rules( array $show_if ): array {
+		$rules = array();
+		foreach ( $show_if as $parent => $accepted ) {
+			$rules[] = array(
+				'key' => (string) $parent,
+				'in'  => true === $accepted ? null : array_values( array_map( 'strval', (array) $accepted ) ),
+			);
+		}
+		return $rules;
 	}
 
 	/**
@@ -293,18 +390,41 @@ final class Field {
 	 * @return callable|string
 	 */
 	public function sanitizer() {
-		// A disabled control is not submitted, so its missing value is not the
-		// owner's answer: keep what is stored. Without this a select gated on a
-		// missing plugin reported "That choice is not available" on every save.
-		if ( null !== $this->disabled_callback ) {
+		// A row hidden by its feature or a parent that is off is not submitted (WordPress
+		// saves it as null): keep the stored value so turning the parent back on restores it.
+		if ( '' !== $this->feature || array() !== $this->show_if ) {
 			$field = $this;
-			$inner = $this->type_sanitizer();
+			$inner = $this->disabled_callback ? $this->disabled_sanitizer() : $this->type_sanitizer();
 			return static function ( $value ) use ( $field, $inner ) {
-				return $field->disabled() ? get_option( $field->key, $field->resolve_default() ) : call_user_func( $inner, $value );
+				// Only a settings-form save (options.php) submits a hidden row as null; a
+				// programmatic update_option() (wizard, recommended defaults) is written as asked.
+				// phpcs:ignore WordPress.Security.NonceVerification.Missing -- options.php verified the nonce; this only reads which parents were submitted.
+				$posted = isset( $_POST['option_page'] ) ? wp_unslash( $_POST ) : null;
+				$hidden = is_array( $posted ) && ( ( '' !== $field->feature && ! buddynext_feature_enabled( $field->feature ) ) || ! $field->parents_on( $posted ) );
+				return $hidden ? get_option( $field->key, $field->resolve_default() ) : call_user_func( $inner, $value );
 			};
+		}
+		if ( null !== $this->disabled_callback ) {
+			return $this->disabled_sanitizer();
 		}
 
 		return $this->type_sanitizer();
+	}
+
+	/**
+	 * The disabled rule around the type sanitizer.
+	 *
+	 * @return callable
+	 */
+	private function disabled_sanitizer(): callable {
+		// A disabled control is not submitted, so its missing value is not the
+		// owner's answer: keep what is stored. Without this a select gated on a
+		// missing plugin reported "That choice is not available" on every save.
+		$field = $this;
+		$inner = $this->type_sanitizer();
+		return static function ( $value ) use ( $field, $inner ) {
+			return $field->disabled() ? get_option( $field->key, $field->resolve_default() ) : call_user_func( $inner, $value );
+		};
 	}
 
 	/**

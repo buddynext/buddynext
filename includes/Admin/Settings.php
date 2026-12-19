@@ -890,15 +890,17 @@ class Settings extends AdminPageBase implements ProvidesSettings {
 					new Field(
 						array(
 							'key'     => 'buddynext_cookie_consent_text',
+							'show_if' => array( 'buddynext_cookie_consent' => true ),
 							'type'    => 'textarea',
 							'label'   => __( 'Notice text', 'buddynext' ),
-							'hint'    => __( 'Wording shown in the banner. Leave blank to use the default. No effect unless the notice is turned on above.', 'buddynext' ),
+							'hint'    => __( 'Wording shown in the banner. Leave blank to use the default.', 'buddynext' ),
 							'default' => CookieConsentService::default_message(),
 						)
 					),
 					new Field(
 						array(
 							'key'     => 'buddynext_cookie_consent_accept_label',
+							'show_if' => array( 'buddynext_cookie_consent' => true ),
 							'type'    => 'text',
 							'label'   => __( 'Accept button label', 'buddynext' ),
 							'hint'    => __( 'Text on the dismiss button. Leave blank for the default ("Got it").', 'buddynext' ),
@@ -908,6 +910,7 @@ class Settings extends AdminPageBase implements ProvidesSettings {
 					new Field(
 						array(
 							'key'           => 'buddynext_cookie_consent_policy_label',
+							'show_if'       => array( 'buddynext_cookie_consent' => true ),
 							'type'          => 'text',
 							'label'         => __( 'Privacy-policy link label', 'buddynext' ),
 							'hint_callback' => array( self::class, 'cookie_policy_link_hint' ),
@@ -1049,6 +1052,7 @@ class Settings extends AdminPageBase implements ProvidesSettings {
 					new Field(
 						array(
 							'key'     => 'buddynext_public_explore',
+							'show_if' => array( 'buddynext_private_community' => array( '0', '' ) ),
 							'type'    => 'toggle',
 							'label'   => __( 'Public explore feed', 'buddynext' ),
 							'hint'    => __( 'Allow guests to browse the explore feed without logging in.', 'buddynext' ),
@@ -1162,6 +1166,7 @@ class Settings extends AdminPageBase implements ProvidesSettings {
 					new Field(
 						array(
 							'key'     => 'buddynext_enable_community_rail',
+							'show_if' => array( 'buddynext_enable_community_nav' => true ),
 							'type'    => 'toggle',
 							'label'   => __( 'Show the desktop sidebar rail', 'buddynext' ),
 							'default' => true,
@@ -1171,6 +1176,7 @@ class Settings extends AdminPageBase implements ProvidesSettings {
 					new Field(
 						array(
 							'key'     => 'buddynext_enable_community_mobile_nav',
+							'show_if' => array( 'buddynext_enable_community_nav' => true ),
 							'type'    => 'toggle',
 							'label'   => __( 'Show the mobile bottom tab bar', 'buddynext' ),
 							'default' => true,
@@ -1265,6 +1271,7 @@ class Settings extends AdminPageBase implements ProvidesSettings {
 						array(
 							'key'             => 'buddynext_reactions_palette',
 							'type'            => 'custom',
+							'feature'         => 'reactions',
 							'render_callback' => array( $this, 'render_reaction_palette' ),
 						)
 					),
@@ -1403,19 +1410,12 @@ class Settings extends AdminPageBase implements ProvidesSettings {
 	 * @return void
 	 */
 	public function render_reaction_palette(): void {
-		$bn_all_reactions        = \BuddyNext\Reactions\ReactionService::available_reaction_types();
-		$bn_enabled_reactions    = (array) get_option( 'buddynext_enabled_reactions', $bn_all_reactions );
-		$bn_reactions_on         = buddynext_feature_enabled( 'reactions' );
-		$bn_reaction_field_class = $bn_reactions_on ? 'bn-field bn-reaction-field' : 'bn-field bn-reaction-field is-disabled';
+		$bn_all_reactions     = \BuddyNext\Reactions\ReactionService::available_reaction_types();
+		$bn_enabled_reactions = (array) get_option( 'buddynext_enabled_reactions', $bn_all_reactions );
 		?>
-		<div class="<?php echo esc_attr( $bn_reaction_field_class ); ?>">
+		<div class="bn-field bn-reaction-field">
 			<span class="bn-tl-title"><?php esc_html_e( 'Reactions', 'buddynext' ); ?></span>
 			<span class="bn-tl-desc"><?php esc_html_e( 'Choose which reactions members can use on posts and comments, including your custom reactions. If you untick them all, every reaction stays on: to switch reactions off, use Platform → Features.', 'buddynext' ); ?></span>
-			<?php if ( ! $bn_reactions_on ) : ?>
-				<p class="bn-field-note bn-reaction-field__off-note">
-					<?php esc_html_e( 'Reactions are turned off under Platform → Features. Enable the Reactions feature there to choose which emoji members can use.', 'buddynext' ); ?>
-				</p>
-			<?php endif; ?>
 			<div class="bn-reaction-palette">
 				<?php foreach ( $bn_all_reactions as $bn_reaction ) : ?>
 					<label class="bn-reaction-palette__item">
@@ -1424,7 +1424,6 @@ class Settings extends AdminPageBase implements ProvidesSettings {
 							name="buddynext_enabled_reactions[]"
 							value="<?php echo esc_attr( $bn_reaction ); ?>"
 							<?php checked( in_array( $bn_reaction, $bn_enabled_reactions, true ) ); ?>
-							<?php disabled( ! $bn_reactions_on ); ?>
 						>
 						<?php
 						// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- IconService emoji markup is wp_kses'd.
@@ -1482,6 +1481,7 @@ class Settings extends AdminPageBase implements ProvidesSettings {
 					new Field(
 						array(
 							'key'          => 'buddynext_space_max_sub_spaces',
+							'show_if'      => array( 'buddynext_space_allow_sub' => true ),
 							'default'      => 0,
 							'type'         => 'optional_limit',
 							'toggle_label' => __( 'Cap sub-spaces per space', 'buddynext' ),
@@ -1654,6 +1654,7 @@ class Settings extends AdminPageBase implements ProvidesSettings {
 					new Field(
 						array(
 							'key'        => 'buddynext_banned_hashtags',
+							'feature'    => 'hashtags',
 							'resettable' => false,
 							'type'       => 'textarea',
 							'label'      => __( 'Banned hashtags', 'buddynext' ),
@@ -1760,6 +1761,7 @@ class Settings extends AdminPageBase implements ProvidesSettings {
 					new Field(
 						array(
 							'key'     => 'buddynext_notif_default_reaction',
+							'feature' => 'reactions',
 							'type'    => 'toggle',
 							'label'   => __( 'Reaction on post', 'buddynext' ),
 							'default' => true,
@@ -1769,6 +1771,7 @@ class Settings extends AdminPageBase implements ProvidesSettings {
 					new Field(
 						array(
 							'key'     => 'buddynext_notif_default_comment',
+							'feature' => 'comments',
 							'type'    => 'toggle',
 							'label'   => __( 'Comment on post', 'buddynext' ),
 							'default' => true,
@@ -2008,6 +2011,7 @@ class Settings extends AdminPageBase implements ProvidesSettings {
 					new Field(
 						array(
 							'key'     => 'buddynext_verify_enforcement',
+							'show_if' => array( 'buddynext_email_verify' => true ),
 							'default' => 'restricted',
 							'type'    => 'select',
 							'choices' => self::verify_enforcement_choices(),
@@ -2018,6 +2022,7 @@ class Settings extends AdminPageBase implements ProvidesSettings {
 					new Field(
 						array(
 							'key'              => 'buddynext_require_terms',
+							'show_if'          => array( 'buddynext_terms_page_id' => true ),
 							'default_callback' => array( '\BuddyNext\Auth\RegistrationPolicy', 'terms_default' ),
 							'type'             => 'toggle',
 							'label'            => __( 'Require members to accept your terms', 'buddynext' ),
@@ -2069,6 +2074,7 @@ class Settings extends AdminPageBase implements ProvidesSettings {
 					new Field(
 						array(
 							'key'              => 'buddynext_auth_panel_heading',
+							'show_if'          => array( 'buddynext_auth_panel_show' => true ),
 							'default_callback' => static fn() => buddynext_auth_panel_defaults()['buddynext_auth_panel_heading'],
 							'type'             => 'text',
 							'label'            => __( 'Panel heading', 'buddynext' ),
@@ -2077,6 +2083,7 @@ class Settings extends AdminPageBase implements ProvidesSettings {
 					new Field(
 						array(
 							'key'              => 'buddynext_auth_panel_tagline',
+							'show_if'          => array( 'buddynext_auth_panel_show' => true ),
 							'default_callback' => static fn() => buddynext_auth_panel_defaults()['buddynext_auth_panel_tagline'],
 							'type'             => 'textarea',
 							'label'            => __( 'Panel tagline', 'buddynext' ),
@@ -2085,6 +2092,7 @@ class Settings extends AdminPageBase implements ProvidesSettings {
 					new Field(
 						array(
 							'key'              => 'buddynext_auth_panel_quote',
+							'show_if'          => array( 'buddynext_auth_panel_show' => true ),
 							'default_callback' => static fn() => buddynext_auth_panel_defaults()['buddynext_auth_panel_quote'],
 							'type'             => 'textarea',
 							'label'            => __( 'Featured quote', 'buddynext' ),
@@ -2093,6 +2101,7 @@ class Settings extends AdminPageBase implements ProvidesSettings {
 					new Field(
 						array(
 							'key'        => 'buddynext_auth_panel_image',
+							'show_if'    => array( 'buddynext_auth_panel_show' => true ),
 							'resettable' => false,
 							'type'       => 'media',
 							'label'      => __( 'Panel banner image', 'buddynext' ),
@@ -2101,6 +2110,7 @@ class Settings extends AdminPageBase implements ProvidesSettings {
 					new Field(
 						array(
 							'key'              => 'buddynext_signup_subtitle',
+							'show_if'          => array( 'buddynext_auth_panel_show' => true ),
 							'default_callback' => static fn() => buddynext_auth_panel_defaults()['buddynext_signup_subtitle'],
 							'type'             => 'text',
 							'label'            => __( 'Sign-up form subtitle', 'buddynext' ),
@@ -2151,6 +2161,7 @@ class Settings extends AdminPageBase implements ProvidesSettings {
 					new Field(
 						array(
 							'key'     => 'buddynext_reg_challenge',
+							'show_if' => array( 'buddynext_reg_spam_protection' => true ),
 							'default' => true,
 							'type'    => 'toggle',
 							'label'   => __( 'Show a human-verification question', 'buddynext' ),
@@ -2222,6 +2233,7 @@ class Settings extends AdminPageBase implements ProvidesSettings {
 					new Field(
 						array(
 							'key'      => 'buddynext_onboarding_redirect',
+							'feature'  => 'onboarding',
 							'default'  => '',
 							'type'     => 'url',
 							'sanitize' => array( \BuddyNext\Core\RedirectSettings::class, 'sanitize' ),
@@ -2436,8 +2448,8 @@ class Settings extends AdminPageBase implements ProvidesSettings {
 	 */
 	public function sanitize_enabled_reactions( $value ): array {
 		$all = \BuddyNext\Reactions\ReactionService::available_reaction_types();
-		// With Reactions off the palette renders disabled and posts nothing; reading
-		// that as "none ticked" reset the owner's choice to all of them.
+		// With Reactions off the palette is not drawn and posts nothing; reading that as
+		// "none ticked" reset the owner's choice to all of them.
 		if ( ! buddynext_feature_enabled( 'reactions' ) ) {
 			return (array) get_option( 'buddynext_enabled_reactions', $all );
 		}

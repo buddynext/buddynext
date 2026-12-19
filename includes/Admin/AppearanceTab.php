@@ -158,7 +158,7 @@ class AppearanceTab {
 							?>
 						</label>
 						<label class="bn-check-inline"><input type="radio" name="bn_container_width" value="custom" <?php checked( 'custom', $bn_cw_mode ); ?>> <?php esc_html_e( 'Custom', 'buddynext' ); ?></label>
-						<label class="bn-check-inline">
+						<label class="bn-check-inline"<?php echo \BuddyNext\Admin\AdminPageBase::show_if_attr( array( 'bn_container_width' => array( 'custom' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in show_if_attr(). ?>>
 							<input type="number" name="bn_container_width_custom" class="bn-input bn-cw-options__px" min="<?php echo (int) \BuddyNext\Theme\Appearance::CONTAINER_MIN; ?>" max="<?php echo (int) \BuddyNext\Theme\Appearance::CONTAINER_MAX; ?>" step="1" value="<?php echo (int) $bn_cw_custom; ?>" aria-label="<?php esc_attr_e( 'Custom width in pixels', 'buddynext' ); ?>"> px
 						</label>
 					</fieldset>

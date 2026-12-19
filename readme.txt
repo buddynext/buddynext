@@ -81,6 +81,7 @@ Direct messaging and media are powered by the MediaVerse companion plugin. Buddy
 
 = 1.3.4 - December 2026 =
 
+* Fix      - In BuddyNext settings, options that only apply while another switch is on (cookie notice wording, sign-in panel text, sub-space limit, spam challenge, a custom page width, limit numbers) are hidden until that switch is on, and keep their saved values meanwhile; settings for a feature that is off are not shown.
 * Fix      - Saving Navigation stores only what the owner changed, so tabs added later and later changes to defaults still apply, and a reordered list left untouched keeps its order.
 * Fix      - The setup wizard opens on Setup complete on a site that has finished setup, and shows the email verification switch only while Email Verification is on.
 * Fix      - An event created from a private or secret space starts visible to Space members instead of Public.
@@ -95,7 +96,7 @@ Direct messaging and media are powered by the MediaVerse companion plugin. Buddy
 * Fix      - A feature switched off leaves nothing behind: no trending hashtags block, widget or hashtag search wording with Hashtags off, no Scheduled tab with Scheduled posts off (unless a post is still queued), no Include sub-spaces with sub-spaces off (sub-spaces then list in the directory), no React button in messages with Reactions off, and This week counts only what is on.
 * Fix      - Space settings show only integrations that are installed and on, child rows like Only organisers can add events follow their tab switch, and saving no longer turns off a space's Discussions while Discussions is off for the site.
 * Fix      - Notification settings offer only what can happen: no rows for Reactions, Comments, Shares, Announcements, Scheduled posts, Onboarding, media or digests while they are off, no Daily or Weekly with digests off, and the onboarding email hint matches the digest setting. Members keep their earlier choices for when a feature comes back.
-* Dev      - New filters buddynext_space_delete_note (word the delete-space note for an integration), buddynext_onboarding_show_prompt (keep the profile prompt off a page) buddynext_public_signup_open (whether guests are offered sign-up), buddynext_sub_spaces_enabled and buddynext_privacy_rows (add a privacy row only while its feature runs) and buddynext_notification_pref_visible; notification catalogue entries accept feature and available keys. The app config gains auth.register_mode.
+* Dev      - New filters buddynext_space_delete_note (word the delete-space note for an integration), buddynext_onboarding_show_prompt (keep the profile prompt off a page) buddynext_public_signup_open (whether guests are offered sign-up), buddynext_sub_spaces_enabled and buddynext_privacy_rows (add a privacy row only while its feature runs) and buddynext_notification_pref_visible and buddynext_admin_field_visible (hide a settings row); notification catalogue entries accept feature and available keys; settings fields accept show_if, feature and requires_plugin keys. The app config gains auth.register_mode.
 * Compat   - Aligned with BuddyNext Pro 1.3.4. Install both updates together.
 
 = 1.3.3 - December 2026 =
