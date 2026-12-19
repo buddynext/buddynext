@@ -1008,6 +1008,37 @@ var storeInstance = store( 'buddynext/spaces', {
 		},
 
 		/**
+		 * Add the members who signed up before auto-join was switched on (site admins).
+		 * The first page is added now; the server queues the rest.
+		 */
+		applyAutoJoin: async function ( event ) {
+			var btn = event && event.target && event.target.closest( '[data-bn-auto-join-apply]' );
+			if ( ! btn ) { return; }
+			if ( window.bnConfirm ) {
+				var ok = await window.bnConfirm( {
+					tone:         'default',
+					title:        t( 'autoJoinApplyTitle', 'Add existing members to this space?' ),
+					body:         t( 'autoJoinApplyBody', '' ),
+					confirmLabel: t( 'autoJoinApplyConfirm', 'Add members' ),
+				} );
+				if ( ! ok ) { return; }
+			}
+			btn.disabled = true;
+			try {
+				var res = await restFetch( '/spaces/' + btn.getAttribute( 'data-space-id' ) + '/auto-join/apply', { method: 'POST', nonce: resolveNonce(), toastOnError: false } );
+				if ( res.ok ) {
+					bnReloadWithToast( res.data && res.data.running ? t( 'autoJoinApplyStarted', '' ) : t( 'autoJoinApplyDone', '' ), 'success' );
+					return;
+				}
+				btn.disabled = false;
+				if ( window.bnToast ) { window.bnToast( ( res.data && res.data.message ) || t( 'autoJoinApplyFailed', '' ), 'danger' ); }
+			} catch ( _e ) {
+				btn.disabled = false;
+				if ( window.bnToast ) { window.bnToast( t( 'networkError', 'Network error. Try again.' ), 'danger' ); }
+			}
+		},
+
+		/**
 		 * Remove one link from the "Linked to" panel after a confirm. The space and
 		 * its members stay; the tab reloads to show what is left.
 		 */

@@ -35,6 +35,7 @@ use BuddyNext\REST\BaseRestController;
 use BuddyNext\Profile\CoverFocal;
 use BuddyNext\Media\MediaRenderer;
 use BuddyNext\Spaces\SpaceMemberService;
+use BuddyNext\Spaces\AutoJoinBackfill;
 use BuddyNext\Spaces\SpaceService;
 use BuddyNext\Media\MediaClient;
 use BuddyNext\Notifications\NotificationService;
@@ -442,6 +443,24 @@ class SpaceController extends BaseRestController {
 				'methods'             => 'POST',
 				'callback'            => array( $this, 'invite_member' ),
 				'permission_callback' => array( $this, 'require_invite' ),
+			)
+		);
+
+		// Add the members who signed up before auto-join was switched on (site admins).
+		register_rest_route(
+			'buddynext/v1',
+			'/spaces/(?P<id>[\d]+)/auto-join/apply',
+			array(
+				array(
+					'methods'             => 'GET',
+					'callback'            => array( $this, 'get_auto_join_apply' ),
+					'permission_callback' => array( $this, 'require_admin' ),
+				),
+				array(
+					'methods'             => 'POST',
+					'callback'            => array( $this, 'auto_join_apply' ),
+					'permission_callback' => array( $this, 'require_admin' ),
+				),
 			)
 		);
 
@@ -2960,6 +2979,52 @@ class SpaceController extends BaseRestController {
 		return new WP_REST_Response(
 			array( 'invite_link' => ( new SpaceInviteLinkService() )->get( $space_id ) ),
 			200
+		);
+	}
+
+	/**
+	 * How many existing members auto-join would add, and whether a run is queued.
+	 *
+	 * @param WP_REST_Request $request Incoming request.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function get_auto_join_apply( WP_REST_Request $request ): WP_REST_Response|WP_Error {
+		$space_id = (int) $request['id'];
+		if ( null === ( new SpaceService() )->get( $space_id ) ) {
+			return new WP_Error( 'bn_space_not_found', __( 'Space not found.', 'buddynext' ), array( 'status' => 404 ) );
+		}
+		$backfill = new AutoJoinBackfill();
+		return new WP_REST_Response(
+			array(
+				'enabled' => $backfill->enabled( $space_id ),
+				'running' => $backfill->is_queued( $space_id ),
+				'pending' => $backfill->count( $space_id ),
+			)
+		);
+	}
+
+	/**
+	 * Add the existing members to an auto-join space: the first page now, the rest queued.
+	 *
+	 * @param WP_REST_Request $request Incoming request.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function auto_join_apply( WP_REST_Request $request ): WP_REST_Response|WP_Error {
+		$space_id = (int) $request['id'];
+		if ( null === ( new SpaceService() )->get( $space_id ) ) {
+			return new WP_Error( 'bn_space_not_found', __( 'Space not found.', 'buddynext' ), array( 'status' => 404 ) );
+		}
+		$backfill = new AutoJoinBackfill();
+		$added    = $backfill->start( $space_id );
+		if ( is_wp_error( $added ) ) {
+			return $added;
+		}
+		return new WP_REST_Response(
+			array(
+				'added'   => $added,
+				'running' => $backfill->is_queued( $space_id ),
+				'pending' => $backfill->count( $space_id ),
+			)
 		);
 	}
 

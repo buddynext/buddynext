@@ -237,6 +237,7 @@ class Plugin {
 			// Sweep spaces orphaned BEFORE succession shipped (owner_id pointing at
 			// a deleted user); succession only guards deletions from now on.
 			\WP_CLI::add_command( 'buddynext repair-space-owners', \BuddyNext\Spaces\SpaceOwnerRepairCommand::class );
+			\WP_CLI::add_command( 'buddynext auto-join-apply', \BuddyNext\Spaces\AutoJoinApplyCommand::class );
 
 			// Search drops a row whose content is gone as it meets it; this cleans the
 			// whole index at once after a bulk delete that skipped the owner's hooks.
@@ -825,6 +826,7 @@ class Plugin {
 		// The Portfolio profile tab every integration's panels register into.
 		( new \BuddyNext\Profile\SuitePanelHost() )->register();
 		( new \BuddyNext\Spaces\SpaceLinkService() )->register();
+		( new \BuddyNext\Spaces\AutoJoinBackfill() )->register();
 		add_action( \BuddyNext\Spaces\SpaceService::DELETE_HOOK, array( new \BuddyNext\Spaces\SpaceService(), 'run_delete_chunk' ), 10, 2 );
 
 		add_action(

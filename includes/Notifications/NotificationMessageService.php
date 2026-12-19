@@ -271,6 +271,15 @@ class NotificationMessageService {
 				);
 
 			case 'bn.space_join':
+				$auto_added = (int) ( $data['auto_join_added'] ?? 0 );
+				if ( $auto_added > 0 ) {
+					return sprintf(
+						/* translators: 1: number of members, 2: space name. */
+						_n( '%1$s existing member was added to %2$s by auto-join.', '%1$s existing members were added to %2$s by auto-join.', $auto_added, 'buddynext' ),
+						number_format_i18n( $auto_added ),
+						$this->resolve_space_name( $object_id )
+					);
+				}
 				return sprintf(
 					/* translators: 1: actor display name, 2: space name. */
 					__( '%1$s joined %2$s.', 'buddynext' ),

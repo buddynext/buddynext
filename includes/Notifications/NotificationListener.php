@@ -206,6 +206,10 @@ class NotificationListener implements ListenerInterface {
 		if ( \BuddyNext\Spaces\SpaceLinkService::is_system_join() ) {
 			return;
 		}
+		// Adding existing members in bulk sends the owner one summary instead.
+		if ( \BuddyNext\Spaces\AutoJoinBackfill::is_running() ) {
+			return;
+		}
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$owner_id = (int) $wpdb->get_var(

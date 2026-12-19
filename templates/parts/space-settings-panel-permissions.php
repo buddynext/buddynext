@@ -241,6 +241,32 @@ do_action( 'buddynext_part_space_settings_panel_permissions_before', $args );
 
 		<?php endif; ?>
 
+		<?php
+		// Auto-join only reaches new members. A site admin can add the members who
+		// signed up before it was switched on; shown only once auto-join is saved on.
+		if ( $bn_auto_join_on_signup && \BuddyNext\Spaces\SpaceVisibility::is_site_admin( get_current_user_id() ) ) :
+			$bn_backfill         = new \BuddyNext\Spaces\AutoJoinBackfill();
+			$bn_backfill_running = $bn_backfill->is_queued( $bn_space_id );
+			$bn_backfill_count   = $bn_backfill_running ? 0 : $bn_backfill->count( $bn_space_id );
+			?>
+			<div class="bn-space-settings__field bn-space-settings__field--sub">
+				<label><?php esc_html_e( 'Existing members', 'buddynext' ); ?></label>
+				<?php if ( $bn_backfill_running ) : ?>
+					<p class="bn-space-settings__hint"><?php esc_html_e( 'Adding existing members now. The space owner gets a notice when it is done.', 'buddynext' ); ?></p>
+				<?php elseif ( $bn_backfill_count > 0 ) : ?>
+					<p class="bn-space-settings__hint"><?php esc_html_e( 'Auto-join only adds members who sign up from now on. Add the members who joined the site before it was switched on.', 'buddynext' ); ?></p>
+					<button type="button" class="bn-btn" data-variant="secondary" data-size="sm" data-bn-auto-join-apply data-space-id="<?php echo esc_attr( (string) $bn_space_id ); ?>" data-wp-on--click="actions.applyAutoJoin">
+						<?php
+						/* translators: %s: number of members */
+						echo esc_html( sprintf( _n( 'Add %s existing member now', 'Add %s existing members now', $bn_backfill_count, 'buddynext' ), number_format_i18n( $bn_backfill_count ) ) );
+						?>
+					</button>
+				<?php else : ?>
+					<p class="bn-space-settings__hint"><?php esc_html_e( 'Every existing member who matches auto-join is already in this space.', 'buddynext' ); ?></p>
+				<?php endif; ?>
+			</div>
+		<?php endif; ?>
+
 	</div>
 
 	<?php // Save is handled by the shared sticky save bar in templates/spaces/settings.php. ?>

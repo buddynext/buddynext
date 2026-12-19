@@ -1,6 +1,6 @@
 # WP-CLI Commands
 
-BuddyNext registers these WP-CLI command namespaces in Free, all in `Plugin::init()` and loaded only when WP-CLI is running: `wp buddynext demo` (the demo-data seeder), `wp buddynext cert` (the functional-certification harness), `wp buddynext repair-space-owners` (a one-off orphan sweep), `wp buddynext repair-discussion-visibility` (a one-off visibility sweep for discussions provisioned before visibility was derived from the space type), `wp buddynext reconcile-media-privacy` (bring stored media privacy back in line with its post), `wp buddynext handles` (check / repair / reconcile member handles that mentions cannot parse), `wp buddynext repair-search-index` (remove search rows whose content is gone), `wp buddynext bridge-status` (report integration-bridge version freshness), and `wp buddynext qa-fixtures` plus `wp buddynext qa-reset` (deterministic QA data and harness cleanup - **development trees only**). This page documents their subcommands, what they seed or verify, and example invocations.
+BuddyNext registers these WP-CLI command namespaces in Free, all in `Plugin::init()` and loaded only when WP-CLI is running: `wp buddynext demo` (the demo-data seeder), `wp buddynext cert` (the functional-certification harness), `wp buddynext repair-space-owners` (a one-off orphan sweep), `wp buddynext auto-join-apply` (add existing members to an auto-join space), `wp buddynext repair-discussion-visibility` (a one-off visibility sweep for discussions provisioned before visibility was derived from the space type), `wp buddynext reconcile-media-privacy` (bring stored media privacy back in line with its post), `wp buddynext handles` (check / repair / reconcile member handles that mentions cannot parse), `wp buddynext repair-search-index` (remove search rows whose content is gone), `wp buddynext bridge-status` (report integration-bridge version freshness), and `wp buddynext qa-fixtures` plus `wp buddynext qa-reset` (deterministic QA data and harness cleanup - **development trees only**). This page documents their subcommands, what they seed or verify, and example invocations.
 
 ![The Settings > Tools admin tab for maintenance and CLI-adjacent operations](../images/admin-tools.webp)
 
@@ -14,6 +14,7 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
     \WP_CLI::add_command( 'buddynext demo', new \BuddyNext\Demo\DemoCommand() );
     \WP_CLI::add_command( 'buddynext cert', new \BuddyNext\Cert\CertCommand() );
     \WP_CLI::add_command( 'buddynext repair-space-owners', \BuddyNext\Spaces\SpaceOwnerRepairCommand::class );
+    \WP_CLI::add_command( 'buddynext auto-join-apply', \BuddyNext\Spaces\AutoJoinApplyCommand::class );
     \WP_CLI::add_command( 'buddynext repair-discussion-visibility', \BuddyNext\Bridges\DiscussionVisibilityRepairCommand::class );
     \WP_CLI::add_command( 'buddynext reconcile-media-privacy', \BuddyNext\Bridges\MediaPrivacyRepairCommand::class );
     \WP_CLI::add_command( 'buddynext handles', new \BuddyNext\Profile\HandleCommand() );
@@ -188,6 +189,20 @@ wp buddynext repair-space-owners --dry-run
 # Then let it write.
 wp buddynext repair-space-owners
 ```
+
+## wp buddynext auto-join-apply
+
+Adds the members who joined the site before auto-join was switched on for a space, filtered by the space's member types. It runs every page in the WP-CLI process; the same work from Space settings or REST runs in the background. Banned members are skipped, each add fires `buddynext_space_member_joined`, and the space owner gets one summary notice.
+
+```bash
+wp buddynext auto-join-apply 12 --dry-run
+# Success: 1840 existing members would be added.
+
+wp buddynext auto-join-apply 12
+# Success: 1840 existing members added.
+```
+
+It refuses a space with auto-join off, or one that already has an add queued.
 
 ## wp buddynext repair-search-index
 
