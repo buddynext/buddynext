@@ -2366,6 +2366,7 @@ a.bn-space-row:hover .bn-space-name {
 }
 .bn-ep-segmented {
 	display: inline-flex;
+	align-self: flex-start; /* hug its options inside the column, not stretch across it */
 	gap: 2px;
 	padding: 2px;
 	border: 1px solid var(--bn-line);
@@ -2376,6 +2377,10 @@ a.bn-space-row:hover .bn-space-name {
 	background: var(--bn-surface);
 	color: var(--bn-ink);
 	box-shadow: var(--bn-shadow-sm);
+}
+@media (max-width: 480px) {
+	.bn-ep-segmented { align-self: stretch; }
+	.bn-ep-segmented__btn { flex: 1; }
 }
 
 /* ── Repeater rows ────────────────────────────────────────────────────── */
