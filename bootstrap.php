@@ -1893,27 +1893,62 @@ function buddynext_kses_filtered_html( string $html ): string {
 
 	// Forms are allowed for integration cards (an RSVP, a filter), not for collecting
 	// credentials: a form may only post to this site, and no field may ask for a password.
-	if ( false === stripos( $html, '<form' ) && false === stripos( $html, '<input' ) ) {
-		return $html;
-	}
-	$site = wp_parse_url( home_url(), PHP_URL_HOST );
-	$tags = new \WP_HTML_Tag_Processor( $html );
-	while ( $tags->next_tag() ) {
-		if ( 'FORM' === $tags->get_tag() ) {
-			$tags->remove_attribute( 'data-wp-bind--action' );
-			$host = wp_parse_url( (string) $tags->get_attribute( 'action' ), PHP_URL_HOST );
-			if ( null !== $host && false !== $host && strtolower( (string) $host ) !== strtolower( (string) $site ) ) {
-				$tags->remove_attribute( 'action' );
+	// Every form, input and button tag is matched the way kses splits tags, with no
+	// parsing context, so a tag a browser would build from odd nesting (inside an
+	// svg textarea, say) is checked too.
+	$site = strtolower( (string) wp_parse_url( home_url(), PHP_URL_HOST ) );
+	return (string) preg_replace_callback(
+		'/<(?:form|input|button)\b[^>]*>/i',
+		static function ( array $m ) use ( $site ): string {
+			$tag = new \WP_HTML_Tag_Processor( $m[0] );
+			if ( ! $tag->next_tag() ) {
+				return '';
 			}
-		} elseif ( 'INPUT' === $tags->get_tag() ) {
-			$tags->remove_attribute( 'data-wp-bind--type' );
-			if ( 'password' === strtolower( trim( (string) $tags->get_attribute( 'type' ) ) ) ) {
-				$tags->set_attribute( 'type', 'hidden' );
-				$tags->remove_attribute( 'value' );
+			// No directive or attribute may re-point where the form posts, or what a field is.
+			$tag->remove_attribute( 'formaction' );
+			foreach ( (array) $tag->get_attribute_names_with_prefix( 'data-wp-bind--' ) as $bind ) {
+				if ( preg_match( '/^data-wp-bind--(?:form)?action|^data-wp-bind--type/i', $bind ) ) {
+					$tag->remove_attribute( $bind );
+				}
 			}
-		}
+			$action = $tag->get_attribute( 'action' );
+			if ( is_string( $action ) && '' !== $action && ! buddynext_is_same_site_action( $action, $site ) ) {
+				$tag->remove_attribute( 'action' );
+			}
+			if ( 'INPUT' === $tag->get_tag() && 'password' === strtolower( trim( (string) $tag->get_attribute( 'type' ) ) ) ) {
+				$tag->set_attribute( 'type', 'hidden' );
+				$tag->remove_attribute( 'value' );
+			}
+			return $tag->get_updated_html();
+		},
+		$html
+	);
+}
+
+/**
+ * Whether a form action plainly posts to this site.
+ *
+ * Fails closed: anything a browser might read differently from PHP (backslashes,
+ * whitespace or control characters, a protocol-relative //host) is not this site.
+ *
+ * @param string $action Form action value.
+ * @param string $site   This site's host, lowercase.
+ * @return bool
+ */
+function buddynext_is_same_site_action( string $action, string $site ): bool {
+	if ( preg_match( '/[\x00-\x20\x5C]/', $action ) ) {
+		return false;
 	}
-	return $tags->get_updated_html();
+	$parts = wp_parse_url( $action );
+	if ( ! is_array( $parts ) ) {
+		return false;
+	}
+	if ( '/' === $action[0] ) {
+		return '/' !== ( $action[1] ?? '' ) && empty( $parts['scheme'] ) && empty( $parts['host'] );
+	}
+	return isset( $parts['scheme'], $parts['host'] )
+		&& in_array( strtolower( $parts['scheme'] ), array( 'http', 'https' ), true )
+		&& strtolower( rtrim( $parts['host'], '.' ) ) === $site;
 }
 
 /**

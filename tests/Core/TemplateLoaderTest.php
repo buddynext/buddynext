@@ -254,6 +254,20 @@ class TemplateLoaderTest extends \WP_UnitTestCase {
 		$this->assertStringContainsString( 'name="q"', $form );
 		$this->assertStringContainsString( 'action="' . esc_url( home_url( '/rsvp/' ) ) . '"', $form );
 		$this->assertStringContainsString( 'action="/local/"', $form );
+		foreach ( array( '/\\\\evil.example/x', 'https:/\\\\evil.example/x', '//evil.example/x', ' //evil.example/x', 'https://evil.example/x' ) as $sneaky ) {
+			$out = buddynext_kses_filtered_html( '<form action="' . esc_attr( $sneaky ) . '"></form>' );
+			$this->assertStringNotContainsString( 'evil.example', $out, "Off-site action kept: $sneaky" );
+		}
+		$this->assertStringNotContainsString(
+			'evil.example',
+			buddynext_kses_filtered_html( '<svg><textarea><p><form action="https://evil.example/x"></form></textarea></svg>' ),
+			'A form hidden in svg textarea is still checked.'
+		);
+		$this->assertStringNotContainsString( 'formaction', buddynext_kses_filtered_html( '<button formaction="https://evil.example/">Go</button>' ) );
+		$this->assertStringNotContainsString(
+			'data-wp-bind--action',
+			buddynext_kses_filtered_html( '<form data-wp-bind--action="state.u"></form><button data-wp-bind--formaction="state.u">Go</button>' )
+		);
 
 		$seams = array(
 			'parts/member-card.php'                    => array( 'buddynext_avatar_overlay_html', 'buddynext_member_card_meta_html' ),
