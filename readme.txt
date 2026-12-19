@@ -81,6 +81,7 @@ Direct messaging and media are powered by the MediaVerse companion plugin. Buddy
 
 = 1.3.4 - December 2026 =
 
+* Fix      - With MediaVerse inactive, a photo post shows This media isn’t available right now instead of an empty card, and members see Messages aren’t available right now instead of being told the community turned messages off.
 * Fix      - Settings > Features no longer shows an On by default or Off by default badge that read as the current state; the toggle shows the state, and a muted Default line appears only where you changed it.
 * Fix      - In BuddyNext settings, options that only apply while another switch is on (cookie notice wording, sign-in panel text, sub-space limit, spam challenge, a custom page width, limit numbers) are hidden until that switch is on, and keep their saved values meanwhile; settings for a feature that is off are not shown.
 * Fix      - Saving Navigation stores only what the owner changed, so tabs added later and later changes to defaults still apply, and a reordered list left untouched keeps its order.

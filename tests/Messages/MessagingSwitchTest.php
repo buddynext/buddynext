@@ -70,4 +70,24 @@ class MessagingSwitchTest extends \WP_UnitTestCase {
 		$this->assertTrue( $features->is_enabled( 'messages' ) );
 		$this->assertSame( 2, $notifications->unread_count( $member ), 'it comes back when on' );
 	}
+
+	/**
+	 * With the provider missing (not switched off by the owner) a member is told
+	 * messages aren't available, never that the community turned them off (card 10619885617).
+	 *
+	 * @return void
+	 */
+	public function test_member_is_not_told_messages_were_turned_off_when_the_provider_is_missing(): void {
+		$this->messaging_on = false;
+		add_filter( 'buddynext_media_service', static fn( $svc, $key ) => 'messaging' === $key ? null : $svc, 20, 2 );
+		$this->assertFalse( \BuddyNext\Messages\MessagesData::switched_off(), 'Precondition: the owner did not switch Messages off.' );
+		wp_set_current_user( self::factory()->user->create() );
+
+		ob_start();
+		include BUDDYNEXT_DIR . 'templates/messages/native.php';
+		$html = (string) ob_get_clean();
+
+		$this->assertStringContainsString( 'Messages aren’t available right now', $html );
+		$this->assertStringNotContainsString( 'turned off', $html );
+	}
 }

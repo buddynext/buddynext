@@ -560,6 +560,16 @@
 	max-width: var(--bn-post-measure, 58ch);
 }
 
+/* A post whose media cannot be shown (provider inactive, files gone). */
+.bn-post-card__media-unavailable {
+	margin: 0;
+	padding: var(--bn-s3) var(--bn-s4);
+	border: 1px dashed var(--bn-line);
+	border-radius: var(--bn-r-md);
+	color: var(--bn-ink-2);
+	font-size: var(--bn-text-sm);
+}
+
 /* ── Long-post preview ──────────────────────────────────────────────────────
    A feed card previews; the permalink reads. Only the FEED clamps -- the body
    part decides via its render context, so /p/{id}/ is never affected.
