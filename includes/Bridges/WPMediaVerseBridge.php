@@ -2523,11 +2523,22 @@ class WPMediaVerseBridge {
 	}
 
 	/**
+	 * How many matching library items the search Media tab walks.
+	 *
+	 * Shortcut: MediaVerse's query cannot exclude authors, so the hidden-author and
+	 * per-item checks run in PHP over this window and the tab counts only what
+	 * passed; a library with more matches than this lists the first ones. Upgrade
+	 * when MediaVerse's query takes an author exclusion.
+	 */
+	private const SEARCH_LIBRARY_WINDOW = 200;
+
+	/**
 	 * Media library items for the search Media tab: MediaVerse's own items whose
 	 * title or description match. MediaVerse owns the rules (its member privacy
 	 * rule, published and approved only, never a chat file or a document, blocks
-	 * either way); the community read rule then drops items by authors hidden from
-	 * the viewer (a hide-posts suspension, a shadow ban), and the total with them.
+	 * either way, and its can_view() on every item); search's own author rules
+	 * then drop items by authors it hides (the read rule, mute and restrict either
+	 * way, an approval hold). The total counts only what passed.
 	 *
 	 * Hooked on: buddynext_search_media_library.
 	 *
@@ -2540,40 +2551,53 @@ class WPMediaVerseBridge {
 	 */
 	public function search_media_library( $result, string $query, int $viewer_id, int $limit, int $offset ) {
 		$repo = MediaClient::repo();
-		if ( null !== $result || '' === $query || ! is_object( $repo ) || ! method_exists( $repo, 'query' ) || ! method_exists( $repo, 'query_count' ) ) {
+		if ( null !== $result || '' === $query || ! is_object( $repo ) || ! method_exists( $repo, 'query' ) ) {
 			return $result;
 		}
 
-		$args = array(
-			'search'            => $query,
-			'privacy'           => 'visible',
-			'viewer_id'         => $viewer_id,
-			'moderation_status' => 'approved',
-		);
-		// Counted up to MediaVerse's listing cap, as search counts every type up to its own ceiling.
-		$total = (int) ( method_exists( $repo, 'count_up_to' ) ? $repo->count_up_to( $args ) : $repo->query_count( $args ) );
-		$rows  = ( $limit > 0 && $offset < $total ) ? (array) $repo->query(
-			$args + array(
-				'limit'  => $limit,
-				'offset' => $offset,
-			)
-		) : array();
+		// Fail closed: without MediaVerse's per-item answer nothing is listed.
+		$privacy = MediaClient::privacy();
+		if ( ! is_object( $privacy ) || ! method_exists( $privacy, 'can_view' ) ) {
+			return array(
+				'items' => array(),
+				'total' => 0,
+			);
+		}
 
-		$hidden = $rows ? buddynext_service( 'privacy' )->hidden_member_ids( $viewer_id, array_map( 'intval', array_column( $rows, 'post_author' ) ) ) : array();
-		$items  = array();
+		$rows = (array) $repo->query(
+			array(
+				'search'            => $query,
+				'privacy'           => 'visible',
+				'viewer_id'         => $viewer_id,
+				'moderation_status' => 'approved',
+				'limit'             => self::SEARCH_LIBRARY_WINDOW,
+				'offset'            => 0,
+			)
+		);
+		if ( $rows && method_exists( $repo, 'prefetch' ) ) {
+			$repo->prefetch( array_map( 'intval', array_column( $rows, 'media_id' ) ) );
+		}
+
+		$listable = buddynext_service( 'search' )->listable_author_ids( array_column( $rows, 'post_author' ), $viewer_id );
+		$visible  = array();
 		foreach ( $rows as $row ) {
 			$id     = (int) ( $row['media_id'] ?? 0 );
 			$author = (int) ( $row['post_author'] ?? 0 );
-			if ( $id <= 0 || in_array( $author, $hidden, true ) ) {
-				continue;
+			if ( $id > 0 && in_array( $author, $listable, true ) && $privacy->can_view( $id, $viewer_id ) ) {
+				$visible[] = $row;
 			}
+		}
+
+		$items = array();
+		foreach ( array_slice( $visible, max( 0, $offset ), max( 0, $limit ) ) as $row ) {
+			$id      = (int) $row['media_id'];
 			$title   = (string) ( $row['title'] ?? '' );
 			$items[] = array(
 				'object_type' => 'media',
 				'object_id'   => $id,
 				'title'       => $title,
 				'content'     => trim( $title . ' ' . (string) ( $row['description'] ?? '' ) ),
-				'author_id'   => $author,
+				'author_id'   => (int) $row['post_author'],
 				'created_at'  => (string) ( $row['created_at'] ?? '' ),
 				// The /media/ link, so the item opens wherever the owner's Media links setting sends it.
 				'url'         => method_exists( $repo, 'get_permalink' ) ? (string) $repo->get_permalink( $id ) : '',
@@ -2582,7 +2606,7 @@ class WPMediaVerseBridge {
 
 		return array(
 			'items' => $items,
-			'total' => max( 0, $total - ( count( $rows ) - count( $items ) ) ),
+			'total' => count( $visible ),
 		);
 	}
 

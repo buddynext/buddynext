@@ -898,6 +898,42 @@ class SearchService {
 	}
 
 	/**
+	 * Which of these authors a search lists for a viewer: the author rules search()
+	 * applies to every indexed row (the read rule, mute and restrict either way,
+	 * an approval hold), for results that come from outside the index. One query.
+	 *
+	 * @since 1.3.4
+	 *
+	 * @param int[] $author_ids Candidate author IDs.
+	 * @param int   $viewer_id  Viewer (0 = logged out).
+	 * @return int[] The authors whose items may be listed.
+	 */
+	public function listable_author_ids( array $author_ids, int $viewer_id ): array {
+		global $wpdb;
+
+		$author_ids = array_values( array_unique( array_filter( array_map( 'intval', $author_ids ), static fn( int $id ): bool => $id > 0 ) ) );
+		if ( array() === $author_ids ) {
+			return array();
+		}
+
+		$privacy = buddynext_service( 'privacy' );
+		$hidden  = $privacy->hidden_members_where( 'u.ID', $viewer_id );
+		if ( '0 = 1' === $hidden ) {
+			return array();
+		}
+		[ $subject_sql, $subject_params ] = $privacy->block_exclude_sql( $viewer_id, 'u.ID', array( 'mute', 'restrict' ), array( 'mute', 'restrict' ) );
+
+		$sql = "SELECT u.ID FROM {$wpdb->users} u WHERE u.ID IN (" . implode( ',', $author_ids ) . ')' . $hidden
+			. ( '' !== $subject_sql ? ' AND ' . $subject_sql : '' )
+			. ' AND ' . \BuddyNext\Auth\ApprovalGuard::held_where( 'u.ID' );
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- integer IN list and the readers' own fragments; params bound when present.
+		$ids = $wpdb->get_col( $subject_params ? $wpdb->prepare( $sql, ...$subject_params ) : $sql );
+
+		return array_map( 'intval', (array) $ids );
+	}
+
+	/**
 	 * Search the index for the given query string.
 	 *
 	 * Uses FULLTEXT MATCH … AGAINST when the ft_search index exists on the
