@@ -58,7 +58,7 @@ MediaVerse Collections are a MediaVerse feature and stay MediaVerse's. BuddyNext
 
 `mvs_buddynext_active` tells MediaVerse to stand down its standalone messages page and its duplicate notifications; its floating chat stays (see the map). It does **not** hide its own media pages: `/explore-media/`, `/my-media/` and `/upload-media/` stay published (with `/explore-document/` on sites running MediaVerse Pro), and they load MediaVerse's own viewer. They are MediaVerse pages, so the "no MV assets on BN pages" rule does not apply to them, and BuddyNext does not wrap them in its hub shell.
 
-For single media, `mvs_single_media_redirect` sends `/media/{slug}/` to the activity the media was posted in (falling back to the owner's Media tab, then Explore), unless the owner set `buddynext_media_single_pages` to `dedicated`.
+For single media, `mvs_single_media_redirect` sends `/media/{slug}/` to the activity the media was posted in (falling back to the owner's Media tab with the item open via `?bn_media={id}` while that tab is on, then Explore); `buddynext_media_notification_url` resolves media notifications the same way, unless the owner set `buddynext_media_single_pages` to `dedicated`.
 
 ## Avatars, shared by precedence
 

@@ -528,6 +528,12 @@ final class ProfileNav {
 			: array();
 		$more   = count( $ids ) > (int) $window['shown'];
 		$ids    = array_slice( $ids, 0, (int) $window['shown'] );
+		// A link that opens one item here (?bn_media=, a media notification) lists it first when it is not on this
+		// page, so lightbox.js can open it.
+		$open = isset( $_GET['bn_media'] ) ? absint( wp_unslash( $_GET['bn_media'] ) ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only GET.
+		if ( $open > 0 && ! in_array( $open, $ids, true ) && Galleries::user_media_visible( $c->subject_id, $c->viewer_id, $open ) ) {
+			array_unshift( $ids, $open );
+		}
 		buddynext_get_template(
 			'partials/media-tab.php',
 			array(

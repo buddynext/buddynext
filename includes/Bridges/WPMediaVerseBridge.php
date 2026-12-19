@@ -2456,7 +2456,8 @@ class WPMediaVerseBridge {
 	 * ('activity'), /media/{slug}/ resolves to the source activity (photo post or
 	 * media card), so media lives in the community feed and is not exposed as a
 	 * separate public page. When there is no source activity, it falls back to the
-	 * owner's Media tab, then the Explore feed — never a dead page. When the owner
+	 * owner's Media tab with the item open (when that tab is on), then the Explore
+	 * feed — never a dead page. When the owner
 	 * chose 'dedicated', or when
 	 * an earlier filter already set a target, this leaves the decision untouched.
 	 *
@@ -2478,6 +2479,18 @@ class WPMediaVerseBridge {
 			return '';
 		}
 
+		return $this->media_home_url( $media_id );
+	}
+
+	/**
+	 * Where a media item opens inside the community: the activity it was posted in,
+	 * else the owner's Media tab with the item open, else the Explore feed, else ''.
+	 * One rule for the /media/ redirect and the notification link.
+	 *
+	 * @param int $media_id Media id.
+	 * @return string URL, or '' when nothing fits (render the native page).
+	 */
+	private function media_home_url( int $media_id ): string {
 		// Prefer the activity the media was posted in.
 		$post_id = $this->source_post_for_media( $media_id );
 		if ( $post_id > 0 ) {
@@ -2488,16 +2501,16 @@ class WPMediaVerseBridge {
 		}
 
 		// No source activity (a direct upload not attached to a post). Land on the
-		// owner's Media tab — a BuddyNext surface that shows this member's media in
-		// context — rather than the generic Explore overview (the "bounced to
-		// overview" symptom). Fall through to the Explore feed only when the owner
-		// can't be resolved, then to '' (render the native page) — never a 404.
+		// owner's Media tab with this item open (?bn_media=, which the tab lists and
+		// lightbox.js opens; the viewer re-checks access). The tab can be switched
+		// off, and a switched-off tab is a 404, so then fall through to the Explore
+		// feed, then to '' (render the native page) — never a 404.
 		$repo  = MediaClient::repo();
 		$owner = $repo ? (int) $repo->get( $media_id, 'post_author' ) : 0;
-		if ( $owner > 0 ) {
+		if ( $owner > 0 && buddynext_integration_enabled( 'media', 'nav' ) ) {
 			$profile = \BuddyNext\Core\PageRouter::profile_url( $owner );
 			if ( '' !== $profile ) {
-				return trailingslashit( $profile ) . 'media/';
+				return add_query_arg( 'bn_media', $media_id, trailingslashit( $profile ) . 'media/' );
 			}
 		}
 
@@ -5159,7 +5172,8 @@ class WPMediaVerseBridge {
 	}
 
 	/**
-	 * Where a media notification opens: the post the media is in, else its page.
+	 * Where a media notification opens: the same place as the /media/ redirect (the
+	 * post the media is in, else the owner's Media tab with it open), else its page.
 	 *
 	 * Follows the owner's "Media links" setting, like the /media/ redirect: when
 	 * the owner chose a dedicated media page, the notification opens that page.
@@ -5175,9 +5189,9 @@ class WPMediaVerseBridge {
 		if ( $media_id <= 0 ) {
 			return (string) $url;
 		}
-		$post_id = 'dedicated' === (string) get_option( 'buddynext_media_single_pages', 'activity' ) ? 0 : $this->source_post_for_media( $media_id );
-		if ( $post_id > 0 ) {
-			return \BuddyNext\Core\PageRouter::post_url( $post_id );
+		$home = 'dedicated' === (string) get_option( 'buddynext_media_single_pages', 'activity' ) ? '' : $this->media_home_url( $media_id );
+		if ( '' !== $home ) {
+			return $home;
 		}
 		$repo = MediaClient::repo();
 		$link = ( is_object( $repo ) && method_exists( $repo, 'get_permalink' ) ) ? (string) $repo->get_permalink( $media_id ) : '';

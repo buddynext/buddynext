@@ -230,9 +230,28 @@ class MediaCommentNotificationTest extends \WP_UnitTestCase {
 	}
 
 	public function test_media_notification_opens_the_post_or_the_media_page(): void {
-		$this->assertSame( home_url( '/media/' . self::MEDIA . '/' ), apply_filters( 'buddynext_media_notification_url', '', self::MEDIA ), 'no card yet: the media page' );
+		$this->assertStringContainsString( 'bn_media=' . self::MEDIA, (string) apply_filters( 'buddynext_media_notification_url', '', self::MEDIA ), 'no card yet: the item on the Media tab' );
 		$this->bridge->publish_media_activity( self::MEDIA, $this->owner, 'photo' );
 		$this->assertStringContainsString( '/p/', (string) apply_filters( 'buddynext_media_notification_url', '', self::MEDIA ), 'with a card: the post' );
+	}
+
+	/**
+	 * A media item with no post opens on its owner's Media tab with the item open,
+	 * from the notification and from its /media/ link alike. With the Media tab
+	 * switched off (a 404) both go to the Explore feed instead.
+	 *
+	 * @return void
+	 */
+	public function test_media_without_a_post_opens_on_the_media_tab_and_never_a_switched_off_one(): void {
+		$item = add_query_arg( 'bn_media', self::MEDIA, trailingslashit( \BuddyNext\Core\PageRouter::profile_url( $this->owner ) ) . 'media/' );
+		$this->assertSame( $item, apply_filters( 'buddynext_media_notification_url', '', self::MEDIA ), 'notification: the item on the tab' );
+		$this->assertSame( $item, $this->bridge->redirect_single_media( '', self::MEDIA, 'slug' ), '/media/ link: the item on the tab' );
+
+		$explore = self::factory()->post->create( array( 'post_type' => 'page' ) );
+		update_option( 'mvs_page_explore', $explore );
+		update_option( 'buddynext_integration_media_nav', '0' );
+		$this->assertSame( get_permalink( $explore ), apply_filters( 'buddynext_media_notification_url', '', self::MEDIA ), 'tab off: notification goes to Explore' );
+		$this->assertSame( get_permalink( $explore ), $this->bridge->redirect_single_media( '', self::MEDIA, 'slug' ), 'tab off: /media/ link goes to Explore' );
 	}
 
 	/**

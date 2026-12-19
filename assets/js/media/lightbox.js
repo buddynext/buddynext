@@ -1554,6 +1554,11 @@
 		open( tiles, tiles.indexOf( tile ) );
 	} );
 
+	// A link to one item on a Media tab (?bn_media=ID, a media notification's Open) opens it.
+	var linked = parseInt( new URLSearchParams( window.location.search ).get( 'bn_media' ), 10 );
+	var linkedTile = linked > 0 ? document.querySelector( '.bn-media-tile[data-bn-media-id="' + linked + '"]' ) : null;
+	if ( linkedTile ) { linkedTile.click(); }
+
 	document.addEventListener( 'keydown', function ( e ) {
 		if ( ! overlay || overlay.hidden ) { return; }
 		// A dialog opened over the lightbox (Block, Report, Share) handles its own
