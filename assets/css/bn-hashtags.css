@@ -260,7 +260,7 @@ a.bn-hashtag:hover {
 	height: 28px;
 	border-radius: var(--bn-r-full);
 	background: var(--bn-success-bg);
-	color: var(--bn-success);
+	color: var(--bn-success-text);
 }
 
 .bn-hashtag-header__trend svg {

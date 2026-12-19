@@ -492,7 +492,7 @@
 .bn-prefs-notice__icon {
 	display: inline-flex;
 	flex: 0 0 auto;
-	color: var(--bn-info);
+	color: var(--bn-info-text);
 }
 
 .bn-prefs-notice__icon svg {
@@ -545,7 +545,7 @@
 	text-align: end;
 	font-size: var(--bn-text-xs);
 	line-height: var(--bn-leading-normal);
-	color: var(--bn-warn);
+	color: var(--bn-warn-text);
 }
 
 @media (max-width: 640px) {

@@ -556,17 +556,17 @@
 	margin-top: var(--bn-s1, 0.25rem);
 	border-top: 1px solid var(--bn-line-faint, #eef2f6);
 	border-radius: 0 0 var(--bn-r-md, 0.5rem) var(--bn-r-md, 0.5rem);
-	color: var(--bn-danger, #dc2626);
+	color: var(--bn-danger-text, #dc2626);
 }
 
 .bn-header-user__item.is-logout .bn-header-user__item-icon {
-	color: var(--bn-danger, #dc2626);
+	color: var(--bn-danger-text, #dc2626);
 }
 
 .bn-header-user__item.is-logout:hover,
 .bn-header-user__item.is-logout:focus-visible {
 	background: var(--bn-danger-bg, #fef2f2);
-	color: var(--bn-danger, #dc2626);
+	color: var(--bn-danger-text, #dc2626);
 }
 
 /* ── Reign's compact user slot, at any width ─────────────────────────────── */

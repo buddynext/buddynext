@@ -422,7 +422,7 @@
 }
 
 .bn-dm-pane__identity-status.is-online {
-	color: var(--bn-success);
+	color: var(--bn-success-text);
 	font-weight: var(--bn-fw-medium);
 }
 
@@ -1877,7 +1877,7 @@
 
 .bn-req-mutual {
 	font-size: var(--bn-text-xs);
-	color: var(--bn-success);
+	color: var(--bn-success-text);
 	margin-top: 3px;
 	font-weight: var(--bn-fw-semibold);
 }
@@ -2172,7 +2172,7 @@
 	gap: var(--bn-s1, 4px);
 	flex-shrink: 0;
 }
-.bn-dm-group__remove:hover { color: var(--bn-danger, #dc2626); }
+.bn-dm-group__remove:hover { color: var(--bn-danger-text, #dc2626); }
 
 .bn-dm-group__add { margin-bottom: var(--bn-s4, 16px); }
 .bn-dm-group__add-results {
@@ -2231,7 +2231,7 @@
 }
 .bn-dm-msg__action--danger:hover,
 .bn-dm-msg__action--danger:focus-visible {
-	color: var(--bn-danger);
+	color: var(--bn-danger-text);
 	border-color: var(--bn-danger);
 }
 
@@ -2354,7 +2354,7 @@ body.admin-bar .bn-dm-info .bn-modal__panel {
 	gap: var(--bn-s2);
 }
 .bn-dm-info__actions .bn-dm-info__danger {
-	color: var(--bn-danger);
+	color: var(--bn-danger-text);
 }
 @media (max-width: 480px) {
 	.bn-dm-info__media {

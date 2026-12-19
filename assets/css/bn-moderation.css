@@ -765,7 +765,7 @@ a.bn-ca-more-menu-item:focus {
 	justify-content: center;
 	border-radius: var(--bn-r-full);
 	background: var(--bn-success-bg);
-	color: var(--bn-success);
+	color: var(--bn-success-text);
 }
 
 .bn-acct-clean__icon svg {
@@ -806,7 +806,7 @@ a.bn-ca-more-menu-item:focus {
 	justify-content: center;
 	border-radius: var(--bn-r-full);
 	background: var(--bn-surface);
-	color: var(--bn-danger);
+	color: var(--bn-danger-text);
 }
 
 .bn-acct-banner__icon svg {

@@ -189,10 +189,10 @@
 
 /* Tone-mapped colour for the type pill - mirrors .bn-badge[data-tone]. */
 .bn-notif-row__type[data-tone="accent"]   { background: var(--bn-accent-100); color: var(--bn-accent-text); }
-.bn-notif-row__type[data-tone="info"]     { background: var(--bn-info-bg);    color: var(--bn-info); }
-.bn-notif-row__type[data-tone="success"]  { background: var(--bn-success-bg); color: var(--bn-success); }
-.bn-notif-row__type[data-tone="warn"]     { background: var(--bn-warn-bg);    color: var(--bn-warn); }
-.bn-notif-row__type[data-tone="danger"]   { background: var(--bn-danger-bg); color: var(--bn-danger); }
+.bn-notif-row__type[data-tone="info"]     { background: var(--bn-info-bg);    color: var(--bn-info-text); }
+.bn-notif-row__type[data-tone="success"]  { background: var(--bn-success-bg); color: var(--bn-success-text); }
+.bn-notif-row__type[data-tone="warn"]     { background: var(--bn-warn-bg);    color: var(--bn-warn-text); }
+.bn-notif-row__type[data-tone="danger"]   { background: var(--bn-danger-bg); color: var(--bn-danger-text); }
 
 /* ── Row body ─────────────────────────────────────────────────────────── */
 

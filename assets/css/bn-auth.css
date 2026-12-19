@@ -366,7 +366,7 @@
 
 .bn-auth-field__msg {
 	font-size: var(--bn-text-xs);
-	color: var(--bn-danger);
+	color: var(--bn-danger-text);
 	min-height: 0;
 }
 
@@ -437,13 +437,13 @@
 }
 
 .bn-auth-field__msg[data-tone="success"] {
-	color: var(--bn-success);
+	color: var(--bn-success-text);
 }
 
 /* Success notice block (e.g. "reset link sent" on the password-reset screen). */
 .bn-auth-notice {
 	font-size: var(--bn-text-sm);
-	color: var(--bn-success);
+	color: var(--bn-success-text);
 	background: var(--bn-success-bg, rgba(22, 163, 74, 0.08));
 	border: 1px solid var(--bn-success);
 	border-radius: var(--bn-r-md);
@@ -453,7 +453,7 @@
 
 /* Required-field asterisk on registration profile fields. */
 .bn-auth-required {
-	color: var(--bn-danger);
+	color: var(--bn-danger-text);
 	margin-inline-start: 2px;
 }
 
@@ -614,12 +614,12 @@
 
 .bn-verify-icon[data-tone="success"] {
 	background: var(--bn-success-bg);
-	color: var(--bn-success);
+	color: var(--bn-success-text);
 }
 
 .bn-verify-icon[data-tone="danger"] {
 	background: var(--bn-danger-bg);
-	color: var(--bn-danger);
+	color: var(--bn-danger-text);
 }
 
 .bn-verify-icon[data-tone="info"] {

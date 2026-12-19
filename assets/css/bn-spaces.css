@@ -1103,10 +1103,10 @@ a.bn-sh-statpill:focus-visible {
 .bn-sh-statpill__delta {
 	font-size: var(--bn-text-xs, 11px);
 	font-weight: 600;
-	color: var(--bn-success, #16a34a);
+	color: var(--bn-success-text, #16a34a);
 }
 .bn-sh-statpill__delta[data-trend="down"] {
-	color: var(--bn-danger, #dc2626);
+	color: var(--bn-danger-text, #dc2626);
 }
 .bn-sh-statpill__delta[data-trend="flat"] {
 	color: var(--bn-ink-4);
@@ -1931,13 +1931,13 @@ a.bn-sh-statpill:focus-visible {
 
 .bn-space-settings__notice[data-tone="success"] {
 	background: var(--bn-success-bg);
-	color: var(--bn-success);
+	color: var(--bn-success-text);
 	border-color: transparent;
 }
 
 .bn-space-settings__notice[data-tone="danger"] {
 	background: var(--bn-danger-bg);
-	color: var(--bn-danger);
+	color: var(--bn-danger-text);
 	border-color: transparent;
 }
 
@@ -1975,7 +1975,7 @@ a.bn-sh-statpill:focus-visible {
 }
 
 .bn-space-settings__panel-title--danger {
-	color: var(--bn-danger);
+	color: var(--bn-danger-text);
 }
 
 .bn-space-settings__panel-desc {
@@ -2070,12 +2070,12 @@ a.bn-sh-statpill:focus-visible {
 /* Custom-fields panel — per-field validation error + required marker. */
 .bn-space-settings__field-error {
 	font-size: var(--bn-text-xs);
-	color: var(--bn-danger);
+	color: var(--bn-danger-text);
 	margin: 0;
 }
 
 .bn-space-settings__required {
-	color: var(--bn-danger);
+	color: var(--bn-danger-text);
 	margin-inline-start: 2px;
 }
 
@@ -2805,8 +2805,8 @@ a.bn-sh-statpill:focus-visible {
 	block-size: 14px;
 }
 
-.bn-space-mod__scope-icon--ok { color: var(--bn-success); }
-.bn-space-mod__scope-icon--no { color: var(--bn-danger); }
+.bn-space-mod__scope-icon--ok { color: var(--bn-success-text); }
+.bn-space-mod__scope-icon--no { color: var(--bn-danger-text); }
 
 .bn-space-mod__scope-note {
 	color: var(--bn-ink-3);
@@ -3219,7 +3219,7 @@ a.bn-sh-statpill:focus-visible {
 
 .bn-create-space-form__error {
 	font-size: 12px;
-	color: var(--bn-danger, #b91c1c);
+	color: var(--bn-danger-text, #b91c1c);
 	margin: 0;
 }
 
@@ -3504,7 +3504,7 @@ a.bn-sh-statpill:focus-visible {
 }
 
 .bn-space-settings__savebar-status--saved {
-	color: var(--bn-success, #047857);
+	color: var(--bn-success-text, #047857);
 }
 
 .bn-space-settings__savebar-dot {

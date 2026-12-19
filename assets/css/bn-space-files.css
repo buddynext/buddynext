@@ -300,7 +300,7 @@
 
 .bn-files__chip--pdf {
 	background: var(--bn-danger-bg);
-	color: var(--bn-danger);
+	color: var(--bn-danger-text);
 }
 
 /* ── Name ───────────────────────────────────────────────────────────────── */
@@ -384,7 +384,7 @@ a.bn-files__name:focus-visible {
 .bn-files__remove:hover,
 .bn-files__remove:focus-visible {
 	background: var(--bn-danger-bg, color-mix(in srgb, var(--bn-danger) 12%, transparent));
-	color: var(--bn-danger);
+	color: var(--bn-danger-text);
 }
 
 .bn-files__remove[disabled],
@@ -827,7 +827,7 @@ a.bn-files__name:focus-visible {
 	padding: var(--bn-s2) var(--bn-s3);
 	border-radius: var(--bn-r-sm);
 	background: var(--bn-danger-bg);
-	color: var(--bn-danger);
+	color: var(--bn-danger-text);
 	font-size: var(--bn-text-sm);
 }
 
@@ -921,7 +921,7 @@ a.bn-files__name:focus-visible {
 .bn-share__grant-remove {
 	border: 0;
 	background: transparent;
-	color: var(--bn-danger);
+	color: var(--bn-danger-text);
 	font-size: var(--bn-text-xs);
 	font-weight: var(--bn-fw-medium);
 	cursor: pointer;
@@ -1164,7 +1164,7 @@ a.bn-files__name:focus-visible {
 }
 
 .bn-files-link__status.is-error {
-	color: var(--bn-danger, #b3261e);
+	color: var(--bn-danger-text, #b3261e);
 }
 
 .bn-files__badge {

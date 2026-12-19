@@ -524,7 +524,7 @@ a.ec-title:hover { color: var(--bn-accent-text, var(--brand)); }
 	font-size: var(--bn-text-2xs);
 	font-weight: var(--bn-fw-semibold);
 	text-transform: uppercase;
-	color: var(--bn-danger);
+	color: var(--bn-danger-text);
 }
 .ec-date__d {
 	font-size: var(--bn-text-lg);

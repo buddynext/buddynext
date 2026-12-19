@@ -87,6 +87,10 @@ html:has( .bn-app__main, .bn-app--auth ) { scrollbar-gutter: stable; }
 	--bn-accent:     var(--bn-accent-500);
 	--bn-accent-text: color-mix(in oklab, var(--bn-accent) 60%, var(--bn-ink)); /* The brand colour as TEXT: mixed toward the ink so links and counts reach 4.5:1 on a light brand (orange, yellow). Fills keep --bn-accent. */
 	--bn-danger-text: color-mix(in oklab, var(--bn-danger) 60%, var(--bn-ink)); /* Danger as TEXT (Delete, Block in menus): 4.5:1 on the surface and on --bn-danger-bg. */
+	--bn-warn-text: color-mix(in oklab, var(--bn-warn) 60%, var(--bn-ink)); /* The other tones as TEXT, same mix: 4.5:1 on the surface and on their own -bg tint. */
+	--bn-info-text: color-mix(in oklab, var(--bn-info) 60%, var(--bn-ink));
+	--bn-success-text: color-mix(in oklab, var(--bn-success) 60%, var(--bn-ink));
+	--bn-paid-text: color-mix(in oklab, var(--bn-paid) 60%, var(--bn-ink));
 	--bn-accent-fg:  var(--bn-accent-fg-auto, oklch(99% 0 0));
 	/* The fill behind --bn-accent-fg: the accent, deepened only as far as a
 	   white label needs (see the @supports block below). */
@@ -521,6 +525,10 @@ html[data-bn-font-scale="120"] { --bn-text-scale: 1.2; }
 	--bn-accent:     var(--bn-accent-500);
 	--bn-accent-text: color-mix(in oklab, var(--bn-accent) 60%, var(--bn-ink));
 	--bn-danger-text: color-mix(in oklab, var(--bn-danger) 60%, var(--bn-ink));
+	--bn-warn-text: color-mix(in oklab, var(--bn-warn) 60%, var(--bn-ink));
+	--bn-info-text: color-mix(in oklab, var(--bn-info) 60%, var(--bn-ink));
+	--bn-success-text: color-mix(in oklab, var(--bn-success) 60%, var(--bn-ink));
+	--bn-paid-text: color-mix(in oklab, var(--bn-paid) 60%, var(--bn-ink));
 	--bn-accent-fg:  var(--bn-accent-fg-auto, oklch(15% 0.008 var(--bn-hue)));
 	--bn-accent-solid: var(--bn-accent);
 
@@ -583,6 +591,10 @@ html[data-bn-font-scale="120"] { --bn-text-scale: 1.2; }
 		--bn-accent:     var(--bn-accent-500);
 		--bn-accent-text: color-mix(in oklab, var(--bn-accent) 60%, var(--bn-ink));
 		--bn-danger-text: color-mix(in oklab, var(--bn-danger) 60%, var(--bn-ink));
+		--bn-warn-text: color-mix(in oklab, var(--bn-warn) 60%, var(--bn-ink));
+		--bn-info-text: color-mix(in oklab, var(--bn-info) 60%, var(--bn-ink));
+		--bn-success-text: color-mix(in oklab, var(--bn-success) 60%, var(--bn-ink));
+		--bn-paid-text: color-mix(in oklab, var(--bn-paid) 60%, var(--bn-ink));
 		--bn-accent-fg:  var(--bn-accent-fg-auto, oklch(15% 0.008 var(--bn-hue)));
 		--bn-accent-solid: var(--bn-accent);
 		--bn-focus:      var(--bn-accent-text);
@@ -708,6 +720,10 @@ html[data-bn-font-scale="120"] { --bn-text-scale: 1.2; }
 		--bn-accent:     #5b67d0;
 		--bn-accent-text: color-mix(in oklab, var(--bn-accent) 60%, var(--bn-ink));
 		--bn-danger-text: color-mix(in oklab, var(--bn-danger) 60%, var(--bn-ink));
+		--bn-warn-text: color-mix(in oklab, var(--bn-warn) 60%, var(--bn-ink));
+		--bn-info-text: color-mix(in oklab, var(--bn-info) 60%, var(--bn-ink));
+		--bn-success-text: color-mix(in oklab, var(--bn-success) 60%, var(--bn-ink));
+		--bn-paid-text: color-mix(in oklab, var(--bn-paid) 60%, var(--bn-ink));
 		--bn-accent-fg:  #ffffff;
 		--bn-accent-solid: #4754ad;
 
@@ -779,6 +795,10 @@ html[data-bn-font-scale="120"] { --bn-text-scale: 1.2; }
 		--bn-accent:     #8d96e0;
 		--bn-accent-text: color-mix(in oklab, var(--bn-accent) 60%, var(--bn-ink));
 		--bn-danger-text: color-mix(in oklab, var(--bn-danger) 60%, var(--bn-ink));
+		--bn-warn-text: color-mix(in oklab, var(--bn-warn) 60%, var(--bn-ink));
+		--bn-info-text: color-mix(in oklab, var(--bn-info) 60%, var(--bn-ink));
+		--bn-success-text: color-mix(in oklab, var(--bn-success) 60%, var(--bn-ink));
+		--bn-paid-text: color-mix(in oklab, var(--bn-paid) 60%, var(--bn-ink));
 		--bn-accent-fg:  #15161f;
 		--bn-accent-solid: #8d96e0;
 
@@ -2031,7 +2051,7 @@ button.bn-toast__action:hover {
 .bn-ep-save-status {
 	font-size: var(--bn-text-sm);
 	font-weight: 600;
-	color: var(--bn-success);
+	color: var(--bn-success-text);
 	display: inline-flex;
 	align-items: center;
 	gap: var(--bn-s1);
@@ -2042,7 +2062,7 @@ button.bn-toast__action:hover {
 .bn-ep-save-status[hidden] { display: none !important; }
 
 .bn-ep-save-status--dirty {
-	color: var(--bn-warn);
+	color: var(--bn-warn-text);
 	font-weight: 600;
 	font-size: var(--bn-text-sm);
 	display: inline-flex;
@@ -2207,7 +2227,7 @@ button.bn-toast__action:hover {
 
 .bn-btn-danger {
 	background: transparent;
-	color: var(--red);
+	color: var(--bn-danger-text);
 	border-color: var(--red);
 }
 
@@ -3409,10 +3429,10 @@ html[data-bn-font-scale="120"] { font-size: 120%; }
    At 60% the lowest is 6.3:1 on BuddyX light, which leaves room for any theme. */
 .bn-badge[data-tone="neutral"]  { background: var(--bn-sunken); color: var(--bn-ink-2); border-color: var(--bn-line); }
 .bn-badge[data-tone="accent"]   { background: var(--bn-accent-100); color: var(--bn-accent-text); border-color: transparent; }
-.bn-badge[data-tone="success"]  { background: var(--bn-success-bg); color: color-mix(in oklab, var(--bn-success) 60%, var(--bn-ink)); border-color: transparent; }
-.bn-badge[data-tone="warn"]     { background: var(--bn-warn-bg); color: color-mix(in oklab, var(--bn-warn) 60%, var(--bn-ink)); border-color: transparent; }
-.bn-badge[data-tone="danger"]   { background: var(--bn-danger-bg); color: color-mix(in oklab, var(--bn-danger) 60%, var(--bn-ink)); border-color: transparent; }
-.bn-badge[data-tone="info"]     { background: var(--bn-info-bg); color: color-mix(in oklab, var(--bn-info) 60%, var(--bn-ink)); border-color: transparent; }
+.bn-badge[data-tone="success"]  { background: var(--bn-success-bg); color: var(--bn-success-text); border-color: transparent; }
+.bn-badge[data-tone="warn"]     { background: var(--bn-warn-bg); color: var(--bn-warn-text); border-color: transparent; }
+.bn-badge[data-tone="danger"]   { background: var(--bn-danger-bg); color: var(--bn-danger-text); border-color: transparent; }
+.bn-badge[data-tone="info"]     { background: var(--bn-info-bg); color: var(--bn-info-text); border-color: transparent; }
 .bn-badge[data-tone="jetonomy"] { background: var(--bn-jetonomy-bg); color: color-mix(in oklab, var(--bn-jetonomy) 60%, var(--bn-ink)); border-color: transparent; }
 .bn-badge[data-tone="media"]    { background: var(--bn-media-bg); color: color-mix(in oklab, var(--bn-media) 60%, var(--bn-ink)); border-color: transparent; }
 .bn-badge[data-tone="events"]   { background: var(--bn-events-bg); color: color-mix(in oklab, var(--bn-events) 60%, var(--bn-ink)); border-color: transparent; }
@@ -3587,7 +3607,7 @@ html[data-bn-font-scale="120"] { font-size: 120%; }
 	font-size: var(--bn-text-sm);
 	line-height: var(--bn-leading-normal);
 }
-.bn-badge[data-tone="paid"]     { background: var(--bn-paid-bg); color: color-mix(in oklab, var(--bn-paid) 60%, var(--bn-ink)); border-color: transparent; }
+.bn-badge[data-tone="paid"]     { background: var(--bn-paid-bg); color: var(--bn-paid-text); border-color: transparent; }
 
 /* Member-type badge icon (admin-supplied SVG) — inherits the badge's currentColor
 	and sits inline before the label via the badge's own flex gap. */
@@ -4114,7 +4134,7 @@ html[data-bn-font-scale="120"] { font-size: 120%; }
 }
 .bn-suspend-dialog__error {
 	margin: 0;
-	color: var(--bn-danger);
+	color: var(--bn-danger-text);
 	font-size: var(--bn-text-sm);
 }
 
@@ -4171,7 +4191,7 @@ html[data-bn-font-scale="120"] { font-size: 120%; }
 /* Inline validation message under a modal field (bnPrompt, space modals). */
 .bn-modal__error {
 	margin: var(--bn-s2) 0 0;
-	color: var(--bn-danger);
+	color: var(--bn-danger-text);
 	font-size: var(--bn-text-sm);
 }
 
@@ -4213,7 +4233,7 @@ html[data-bn-font-scale="120"] { font-size: 120%; }
 
 /* Danger-tone modal (destructive confirm). */
 .bn-modal__panel[data-tone="danger"] .bn-modal__title {
-	color: var(--bn-danger);
+	color: var(--bn-danger-text);
 }
 
 /* ── Tab strip — promoted from home-feed.html .feed-tabs ────────────── */
@@ -4611,10 +4631,10 @@ html[data-bn-font-scale="120"] { font-size: 120%; }
 	font-weight: var(--bn-fw-semibold);
 }
 .bn-nav-metric__delta[data-trend="up"] {
-	color: var(--bn-success);
+	color: var(--bn-success-text);
 }
 .bn-nav-metric__delta[data-trend="down"] {
-	color: var(--bn-danger);
+	color: var(--bn-danger-text);
 }
 .bn-nav-metric__delta[data-trend="flat"] {
 	color: var(--bn-ink-3);
@@ -4909,8 +4929,8 @@ html[data-bn-font-scale="120"] { font-size: 120%; }
 	font-weight: var(--bn-fw-medium-semibold);
 	margin-top: 2px;
 }
-.bn-stat__delta[data-trend="up"]   { color: var(--bn-success); }
-.bn-stat__delta[data-trend="down"] { color: var(--bn-danger); }
+.bn-stat__delta[data-trend="up"]   { color: var(--bn-success-text); }
+.bn-stat__delta[data-trend="down"] { color: var(--bn-danger-text); }
 .bn-stat__delta[data-trend="flat"] { color: var(--bn-ink-3); }
 
 .bn-stat-grid {
@@ -5679,7 +5699,7 @@ html[data-bn-font-scale="120"] { font-size: 120%; }
 .bn-settings-hold__icon {
 	flex: none;
 	display: inline-flex;
-	color: var(--bn-warn);
+	color: var(--bn-warn-text);
 }
 .bn-settings-hold__icon svg { width: 20px; height: 20px; }
 /* min-width:0 so a long translation wraps instead of forcing the banner wider

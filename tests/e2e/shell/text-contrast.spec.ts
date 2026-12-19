@@ -8,9 +8,10 @@ import { loginAs } from '../_fixtures/actor';
  * Roles: owner (admin), signed in
  *
  * On the feed, a profile, notifications, the spaces directory and messages, every
- * text element drawn in a faint text colour (--bn-ink-3, --bn-ink-4) or in the accent used as
- * text (--bn-accent-text) reads at 4.5 to 1 or better against the background it
- * sits on, in light and in dark. Dark is switched through the theme's own colour
+ * text element drawn in a faint text colour (--bn-ink-3, --bn-ink-4), in the accent used as
+ * text (--bn-accent-text) or in a status tone (warn, info, success, paid, danger: the raw
+ * tone or its -text version) reads at 4.5 to 1 or better against the background it sits
+ * on, in light and in dark. The leaderboard's ranks are tone text on the tone's own tint. Dark is switched through the theme's own colour
  * mode (BuddyX keeps it in localStorage and stamps <html data-bx-mode>), never by
  * forcing a BuddyNext attribute, so the tokens are judged as the theme paints them.
  *
@@ -19,19 +20,21 @@ import { loginAs } from '../_fixtures/actor';
  * listed in the report (annotation `low-contrast-other`) and does not fail the
  * journey: it is the list to look at, not a verdict.
  *
- * Read-only: the journey loads four pages and measures them.
+ * Read-only: the journey loads six pages and measures them.
  *
  * Desktop project only.
  */
 
 const MEMBER = process.env.BN_TEST_USER ?? 'varundubey';
-const PAGES = ['/activity/', `/members/${MEMBER}/`, '/notifications/', '/spaces/', '/messages/'];
+const PAGES = ['/activity/', `/members/${MEMBER}/`, '/notifications/', '/spaces/', '/messages/', '/activity/leaderboard/'];
+const TONES = ['warn', 'info', 'success', 'paid', 'danger'];
+const JUDGED = ['--bn-ink-3', '--bn-ink-4', '--bn-accent-text', ...TONES.flatMap((t) => [`--bn-${t}`, `--bn-${t}-text`])];
 const FLOOR = 4.5;
 
 type Finding = { token: string; ratio: number; where: string; text: string };
 
 async function measure(page: Page): Promise<{ tokens: Record<string, string>; judged: number; failures: Finding[]; others: Finding[] }> {
-    return page.evaluate((floor) => {
+    return page.evaluate(({ floor, judgedTokens }) => {
         const canvas = document.createElement('canvas');
         canvas.width = 1;
         canvas.height = 1;
@@ -94,7 +97,7 @@ async function measure(page: Page): Promise<{ tokens: Record<string, string>; ju
         const probe = document.createElement('span');
         scope.appendChild(probe);
         const tokens: Record<string, number[]> = {};
-        for (const name of ['--bn-ink-3', '--bn-ink-4', '--bn-accent-text']) {
+        for (const name of judgedTokens) {
             probe.style.color = `var(${name})`;
             tokens[name] = rgba(getComputedStyle(probe).color);
         }
@@ -137,13 +140,14 @@ async function measure(page: Page): Promise<{ tokens: Record<string, string>; ju
         });
 
         const css = (c: number[]) => `rgb(${c.slice(0, 3).map(Math.round).join(' ')} / ${c[3]})`;
-        return { tokens: { '--bn-ink-3': css(tokens['--bn-ink-3']), '--bn-ink-4': css(tokens['--bn-ink-4']), '--bn-accent-text': css(tokens['--bn-accent-text']) }, judged, failures, others };
-    }, FLOOR);
+        return { tokens: Object.fromEntries(Object.entries(tokens).map(([k, v]) => [k, css(v)])), judged, failures, others };
+    }, { floor: FLOOR, judgedTokens: JUDGED });
 }
 
 for (const mode of ['light', 'dark'] as const) {
     test(`J-825 small text is readable (${mode})`, async ({ page }, testInfo) => {
         test.skip(testInfo.project.name !== 'desktop', 'Desktop journey.');
+        test.setTimeout(90_000); // six pages, each loaded and measured
         // The theme's own switch: BuddyX reads this key before first paint.
         await page.addInitScript((m) => {
             try {
@@ -178,7 +182,7 @@ for (const mode of ['light', 'dark'] as const) {
             testInfo.annotations.push({ type: 'low-contrast-other', description: Array.from(others).slice(0, 40).join('\n') });
         }
         // Positive control: a run that judged nothing proves nothing.
-        expect(judged, 'text drawn in the faint or accent-text colour was found and measured').toBeGreaterThan(0);
-        expect(failures, `faint or accent text under ${FLOOR}:1 (${mode})`).toEqual([]);
+        expect(judged, 'text drawn in a faint, accent or tone colour was found and measured').toBeGreaterThan(0);
+        expect(failures, `faint, accent or tone text under ${FLOOR}:1 (${mode})`).toEqual([]);
     });
 }

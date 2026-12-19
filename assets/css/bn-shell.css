@@ -1129,7 +1129,7 @@ body.admin-bar .bn-app__rail {
 .bn-cover-repos-error {
 	margin: 0;
 	width: 100%;
-	color: var(--bn-danger);
+	color: var(--bn-danger-text);
 	font-size: var(--bn-text-sm);
 }
 .bn-cover-repos-error[hidden] { display: none; }

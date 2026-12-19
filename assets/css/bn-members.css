@@ -929,7 +929,7 @@
 
 /* Active (checked) state — light success wash so it reads as engaged. */
 .bn-md-strip__online:has(.bn-md-strip__online-input:checked) {
-	color: var(--bn-success);
+	color: var(--bn-success-text);
 	border-color: color-mix(in oklab, var(--bn-success) 36%, transparent);
 	background: color-mix(in oklab, var(--bn-success) 12%, var(--bn-surface));
 }
@@ -1169,7 +1169,7 @@
 	-webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3'><polyline points='20 6 9 17 4 12'/></svg>") center / contain no-repeat;
 }
 .bn-md-card__actions .bn-md-card__connect-primary[data-state="accepted"]:hover {
-	color: var(--bn-danger);
+	color: var(--bn-danger-text);
 	border-color: color-mix(in oklab, var(--bn-danger) 35%, var(--bn-line));
 	background: var(--bn-danger-bg);
 }
