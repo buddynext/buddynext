@@ -7,8 +7,7 @@ import { createPage, deletePage, userId, wp } from '../_fixtures/wp';
 /**
  * J-980 post-card parity across every surface that renders the card.
  *
- * The safety net for the feed rendering work (card 10369460065, plan
- * free-internal/docs/plans/2026-10-05-feed-rendering-plan.md): the same card
+ * The safety net for the feed rendering work (card 10369460065): the same card
  * behaviour must hold wherever a card is drawn, before and after the card's
  * markup is restructured. Each surface runs the same four checks against a
  * fresh post, asserting server truth where there is a write:

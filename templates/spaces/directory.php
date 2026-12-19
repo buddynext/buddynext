@@ -11,8 +11,6 @@
  * (Surface::set() below); the shell auto-renders the right column when
  * descriptors are present.
  *
- * v2 prototype: docs/v2 Plans/v2/spaces-directory.html.
- *
  * Composition:
  *   - parts/section-head.php   Heading + Create-space CTA.
  *   - parts/filter-strip.php   Search + category/type/sort selects.

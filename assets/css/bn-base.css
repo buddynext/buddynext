@@ -39,7 +39,7 @@ html:has( .bn-app__main, .bn-app--auth ) { scrollbar-gutter: stable; }
 /* ── Design tokens ──────────────────────────────────────────────────────── */
 
 /* ────────────────────────────────────────────────────────────────────────
- * v2 token system (canonical) — mirrors docs/v2 Plans/tokens.css.
+ * v2 token system (canonical).
  * Single `--bn-*` namespace, OKLCH-derived from one rotatable hue so
  * whitelabel rebrand only flips --bn-hue. Theme-agnostic: nothing leaks
  * into the host theme's global `--text-*` / `--bg` / `--brand` names —
@@ -2738,7 +2738,7 @@ button.bn-toast__action:hover {
 	.bn-card / .bn-sidebar-card chrome (which supplies the box + padding);
 	only the inner elements need styling. Lives in bn-base.css (loaded on
 	every BN surface) rather than a per-surface sheet so all four are styled
-	wherever they appear. Mirrors docs/v2 Plans/v2/home-feed.html. */
+	wherever they appear. */
 
 /* Greeting + activity streak (Pattern D-1) */
 .bn-greeting-streak__heading {
@@ -3060,7 +3060,7 @@ html[data-bn-font-scale="120"] { font-size: 120%; }
 /* ════════════════════════════════════════════════════════════════════════
  * v2 COMPONENT PRIMITIVES
  *
- * Attribute-driven API mirrored from docs/v2 Plans/tokens.css. Existing
+ * Attribute-driven API. Existing
  * class-based variants (.bn-btn-primary, .bn-btn-ghost, .bn-btn-danger,
  * .bn-avatar-sm/md/lg/xl, .bn-card, .bn-pill) keep working unchanged so
  * any template already using them renders the same. New templates and
@@ -3721,7 +3721,7 @@ html[data-bn-font-scale="120"] { font-size: 120%; }
  *
  * Toggle, modal, tab strip, tooltip, stat tile, data table, drag-handle
  * list row, split-pane editor, stepper. These primitives don't have a
- * dedicated v2 prototype but are composed from v2 tokens + the existing
+ * dedicated reference design but are composed from v2 tokens + the existing
  * primitives. Templates that need a toggle or modal pull from here so the
  * sweep doesn't invent ad-hoc patterns.
  * ════════════════════════════════════════════════════════════════════════ */

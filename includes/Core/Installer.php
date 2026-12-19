@@ -4684,8 +4684,7 @@ class Installer {
 		// on re-runs). The spec defines these as the canonical group set:
 		// Basic Info (flat), Social Links (flat), Work Experience (repeater),
 		// Education (repeater), Skills (flat), Interests (flat — the
-		// category_multiselect field that powers people/space/feed suggestions;
-		// see docs/plans/interests-personalization.md).
+		// category_multiselect field that powers people/space/feed suggestions).
 		// Format: group_key, label, type, visibility, is_system, sort_order.
 		// Freedom pass (v19): only basic_info (spine fields) and interests (the
 		// suggestion signal the people/space/feed engines read) are system groups.
@@ -4831,7 +4830,7 @@ class Installer {
 			array( 'skills', 'skills', 'Skills', 'text', 0, 1, 1 ),
 
 			// interests (flat) — the suggestion signal: one bn_profile_values row
-			// per picked space category (see docs/plans/interests-personalization.md).
+			// per picked space category.
 			array( 'interests', 'interests', 'Interests', 'category_multiselect', 0, 1, 1 ),
 		);
 	}

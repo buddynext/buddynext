@@ -1251,7 +1251,7 @@ class SetupWizard {
 		// NOTE: the former 'interests' preset is gone — the Interests group is
 		// core-seeded by the Installer as a system field (category_multiselect
 		// backed by the owner's space categories), so it is never optional and
-		// cannot drift. See docs/plans/interests-personalization.md.
+		// cannot drift.
 	}
 
 

@@ -26,7 +26,6 @@
 }
 
 /* ── Spaces directory ──────────────────────────────────────────────────
- * v2 prototype: docs/v2 Plans/v2/spaces-directory.html.
  * Composes from v2 primitives in bn-base.css — buttons, badges, tabs,
  * inputs, cards, avatars, section-head, filter-strip, pagination, and
  * sidebar-card all come from base.
@@ -785,7 +784,6 @@
 }
 
 /* ── Space home ──────────────────────────────────────────────────────
- * v2 prototype: docs/v2 Plans/v2/space-home.html.
  * ──────────────────────────────────────────────────────────────────── */
 
 .bn-sh-stack {

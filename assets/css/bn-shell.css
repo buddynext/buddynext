@@ -3,9 +3,7 @@
  *
  * The shell renders between the host theme's get_header() / get_footer().
  * The active theme owns DOCTYPE / <html> / <head> / <body> AND the top
- * navigation (the v2 wireframes always intended this — see chrome.js in
- * docs/v2 Plans/v2/*.html, which maps to the host theme header in
- * production). BuddyNext only owns the .bn-app subtree.
+ * navigation (the host theme header is the topbar in production). BuddyNext only owns the .bn-app subtree.
  *
  * To stay edge-to-edge regardless of whatever container the theme wraps
  * content in (.site-main, .container, max-width: 1200px, etc.), .bn-app

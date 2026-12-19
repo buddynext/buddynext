@@ -10,9 +10,6 @@
  * filter, scoped to the `members` surface (Surface::set() below); the
  * shell auto-renders the right column when descriptors are present.
  *
- * Canonical layout: `docs/v2 Plans/v2/member-directory.html` plus the
- * 9-rule contract in `docs/v2 Plans/TEMPLATE-REFACTOR-PLAN.md`.
- *
  * Production wiring (Social Graph row 4):
  *   - Reactive filter bar (no Apply submit). 250 ms debounced search,
  *     instant sort + relation tab changes, member-type pill row.

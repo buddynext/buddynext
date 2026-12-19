@@ -2,8 +2,7 @@
 /**
  * BuddyNext — Post composer partial (v2 single-state).
  *
- * Always-visible composer matching the docs/v2 Plans/v2/home-feed.html
- * `.composer` block. Avatar + textarea + tools row + chip-style privacy
+ * Always-visible composer. Avatar + textarea + tools row + chip-style privacy
  * selector + Share button rendered as one block — no collapsed-pill
  * trigger. Tool affordances: Image, Poll, Voice, AI helper.
  * State (composer mode, media previews, privacy, submission, errors) is

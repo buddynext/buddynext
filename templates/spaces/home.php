@@ -10,8 +10,6 @@
  * are registered on the `buddynext_right_sidebar` action; the shell
  * auto-renders the right column when callbacks are present.
  *
- * v2 prototype: docs/v2 Plans/v2/space-home.html.
- *
  * Expected context var (set by template loader):
  *   $space_id (int) — the current space's primary key.
  *

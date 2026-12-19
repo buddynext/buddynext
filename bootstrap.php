@@ -822,8 +822,7 @@ function buddynext_push_available(): bool {
  */
 /**
  * Register a navigation item (tab / stat / rail link / sub-nav) with the unified
- * Nav registry. The single public API any developer or bridge uses; see
- * docs/plans/nav-subnav-api.md for the item contract.
+ * Nav registry. The single public API any developer or bridge uses.
  *
  * @param array<string,mixed> $item Nav item registration array.
  * @return void

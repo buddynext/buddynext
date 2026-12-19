@@ -804,7 +804,7 @@ class EmailEditor {
 	/**
 	 * Render the full Email Template Editor admin page.
 	 *
-	 * Composition follows docs/v2 Plans/PLAN.md Part 3 + v2/dm-thread.html:
+	 * Composition:
 	 *   .adm-topbar  → title + global actions (Send test, Save)
 	 *   .bn-split    → two-pane primitive
 	 *     .bn-split__rail      — categorised template list (left)

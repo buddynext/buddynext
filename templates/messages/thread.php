@@ -6,8 +6,6 @@
  * with the requested conversation opened. Consumes the WPMediaVerse engine at
  * the API level only — no MVS screens embedded.
  *
- * Visual canon: docs/v2 Plans/v2/dm-thread.html
- *
  * @package BuddyNext
  * @since   0.1.0
  */

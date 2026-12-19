@@ -17,8 +17,7 @@
 #   8. QA screen catalog - warning (only when BN_WP_PATH is set; strict in bin/build-release.sh)
 #
 # This script is the single entry point a contributor runs before pushing.
-# CI runs the same script. Anchor docs: docs/v2 Plans/PLAN.md Part 4 gates,
-# Claude skills /wp-plugin-development + /ux-audit.
+# CI runs the same script.
 
 set -uo pipefail
 

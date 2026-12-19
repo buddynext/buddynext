@@ -1,8 +1,7 @@
 /* ───────────────────────────────────────────────────────────────────────
  * BuddyNext — Onboarding wizard
  *
- * Implementation of the V2 onboarding prototype
- * (docs/v2 Plans/v2/onboarding.html), namespaced with the `bn-ob-*` class
+ * Onboarding wizard styles, namespaced with the `bn-ob-*` class
  * names the template + Interactivity store reference. Reads design
  * tokens (--bn-* spacing, color, type) from bn-base.css.
  *

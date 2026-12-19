@@ -635,7 +635,7 @@ class FeedService {
 		// above the rest, then posts in open spaces matching the viewer's picked
 		// interests (the tier-then-recency house pattern; the for-you catch-all
 		// already INCLUDES all public open-space posts, so interests act on rank,
-		// not inclusion — see docs/plans/interests-personalization.md §4.3), then
+		// not inclusion), then
 		// chronological. IDs are capped + absint'd, so the CASE stays index-safe
 		// and carries no user data; the interest subquery is uncorrelated and
 		// rides the bn_spaces category index. Blank interests / no connections

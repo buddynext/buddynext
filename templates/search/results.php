@@ -13,8 +13,6 @@
  * section parts run no queries. Results render with v2 primitives (.bn-input,
  * .bn-tabs, .bn-tab, .bn-card, .bn-badge, .bn-avatar, .bn-kbd) and tokens.
  *
- * Mirrors `docs/v2 Plans/v2/search-results.html`.
- *
  * Composer responsibilities:
  *   - Sanitize query / tab / date / sort + advanced filter input.
  *   - Resolve members / posts / spaces / media via SearchService::search() and

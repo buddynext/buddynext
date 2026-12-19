@@ -50,7 +50,6 @@
 }
 
 /* ── Post card (v2 pattern) ─────────────────────────────────────────────────────
-   Source: docs/v2 Plans/v2/home-feed.html post sections + post-detail.html.
    Single border, no shadow at rest, padding `--bn-s5`, gap `--bn-s4` between
    regions. Theme-agnostic — no BuddyX/Reign/Astra-specific selectors.
    The card owns its own typography to insulate against community-theme bleed. */
@@ -3002,8 +3001,7 @@ a.bn-post-card__bridge-title:hover { color: var(--bn-accent-text); }
 
 /* ═══════════════════════════════════════════════════════════════════════════════
    COMPOSER (partials/composer.php) — single-state v2 markup
-   Matches docs/v2 Plans/v2/home-feed.html `.composer`. Avatar +
-   textarea + tools row (icons + spacer + privacy + Share). No collapsed
+   Avatar + textarea + tools row (icons + spacer + privacy + Share). No collapsed
    pill — always visible.
    ═══════════════════════════════════════════════════════════════════════════ */
 

@@ -183,8 +183,6 @@ const feedStore = store( 'buddynext/feed', {
 		 * the browser's own navigation, because the control is a real <a href> — the same
 		 * progressive-enhancement contract the rest of the shell uses.
 		 *
-		 * Plan: free-internal/docs/plans/feed-hydrated-pagination-2026-07-24.md
-		 *
 		 * @param {MouseEvent} event Click on the Load-more link.
 		 */
 		loadMore: withSyncEvent( function* ( event ) {

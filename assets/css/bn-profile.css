@@ -731,7 +731,6 @@
  * Profile view (v2)
  * Surface uses primitives from bn-base.css: .bn-card, .bn-btn, .bn-badge,
  * .bn-avatar, .bn-tabs/.bn-tab. Only profile-specific composition lives here.
- * Prototype: docs/v2 Plans/v2/user-profile.html
  * ───────────────────────────────────────────────────────────────────────── */
 
 /* ── Main stack (replaces the legacy .bn-profile-wrap / .bn-profile-layout)

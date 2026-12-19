@@ -2,7 +2,7 @@
 /**
  * A destructive path may be slow. It may never be PARTIAL.
  *
- * WHY THIS EXISTS (card 10086831294 · plan: free-internal/docs/plans/member-purge-process.md)
+ * WHY THIS EXISTS (card 10086831294)
  *
  * `MemberCleanupService::purge_user_relations()` is the one place a member's footprint is erased —
  * shared by admin hard-delete (`deleted_user`) and the GDPR eraser. It is a compliance path: when

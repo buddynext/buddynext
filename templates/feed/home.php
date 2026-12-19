@@ -264,8 +264,7 @@ do_action( 'buddynext_feed_home_before', $current_user_id );
 	 *
 	 * Progressive enhancement: the region is inert markup on its own. With JS off, or the
 	 * router unavailable, or buddynext_feed_client_pagination filtered false, the Load-more
-	 * link below is a plain <a href> and the page simply loads. Plan:
-	 * free-internal/docs/plans/feed-hydrated-pagination-2026-07-24.md
+	 * link below is a plain <a href> and the page simply loads.
 	 */
 	$bn_feed_region_attrs = (bool) apply_filters( 'buddynext_feed_client_pagination', true )
 		? ' data-wp-interactive="buddynext/feed" data-wp-router-region="buddynext/feed"'

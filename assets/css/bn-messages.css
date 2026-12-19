@@ -1,7 +1,6 @@
 /* BuddyNext — Messages CSS (v2-aligned).
  *
  * Covers the DM hub (list.php) + the full split-pane thread view (thread.php).
- * Visual canon: docs/v2 Plans/v2/dm-list.html + docs/v2 Plans/v2/dm-thread.html
  *
  * Primitives consumed:
  *   .bn-split + .bn-split__rail + .bn-split__pane  (two-pane shell)
