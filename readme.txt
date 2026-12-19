@@ -111,6 +111,7 @@ Direct messaging and media are powered by the MediaVerse companion plugin. Buddy
 * Fix      - Notification settings offer only what can happen: no rows for Reactions, Comments, Shares, Announcements, Scheduled posts, Onboarding, media or digests while they are off, no Daily or Weekly with digests off, and the onboarding email hint matches the digest setting. Members keep their earlier choices for when a feature comes back.
 * Fix      - No PHP deprecation notices on admin screens under PHP 8.5 from the BuddyNext pages kept out of the menu.
 * Fix      - The text size control in Settings > Appearance fits its three options instead of stretching across the page, and fills the width on phones.
+* Fix      - Moderation queue tables scroll sideways on a phone, so the Dismiss, Remove content and More buttons are no longer cut off.
 * Fix      - With digests switched off, Notification settings no longer mentions digests in the Email channel or the Growth section.
 * Fix      - Page titles on Members, Spaces, Notifications, Bookmarks, Leaderboard, Settings and Account status share one size and start at the same left edge.
 * Fix      - Sidebar widget headings share one style on every page, instead of four styles including a hard to read 10px monospace label.
