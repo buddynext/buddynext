@@ -94,13 +94,7 @@ do_action( 'buddynext_part_search_hero_before', $args );
 				'<strong>' . esc_html( (string) $bn_total ) . '</strong>',
 				'<strong>"' . esc_html( $bn_query ) . '"</strong>'
 			); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- already escaped.
-		} elseif ( '' !== $bn_query ) {
-			printf(
-				/* translators: %s = search query (escaped). */
-				esc_html__( 'No results for %s', 'buddynext' ),
-				'<strong>"' . esc_html( $bn_query ) . '"</strong>'
-			); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- already escaped.
-		} else {
+		} elseif ( '' === $bn_query ) {
 			esc_html_e( 'Tip: press', 'buddynext' );
 			echo ' <kbd class="bn-kbd">/</kbd> ';
 			esc_html_e( 'on this page to focus search.', 'buddynext' );

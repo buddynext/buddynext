@@ -647,12 +647,21 @@ $bn_search_ctx = array(
 
 				<!-- No results state -->
 				<?php
-				if ( 0 === $total_counts['all'] ) {
+				// Filters that narrow the result set (sort only reorders it). With none of
+				// them on, an empty search has nothing to clear and no list to refine.
+				$bn_narrowed = 'any' !== $date_filter;
+				if ( $adv_available && in_array( $active_tab, array( 'all', 'members' ), true ) ) {
+					$bn_narrowed = $bn_narrowed || '' !== $adv_tier_slug || $adv_space_id > 0 || '' !== $adv_member_label
+						|| '' !== $adv_joined_after || $adv_active_days > 0;
+				}
+				$bn_nothing_found = 0 === $total_counts['all'];
+				if ( $bn_nothing_found ) {
 					buddynext_get_template(
 						'parts/search-empty-state.php',
 						array(
-							'state' => 'no_results',
-							'query' => $raw_query,
+							'state'     => 'no_results',
+							'query'     => $raw_query,
+							'widen_url' => $bn_narrowed ? \BuddyNext\Core\PageRouter::search_url( $raw_query ) : '',
 						)
 					);
 				}
@@ -671,6 +680,7 @@ $bn_search_ctx = array(
 					+ (int) ( '' !== $adv_joined_after ) + (int) ( $adv_active_days > 0 );
 			}
 			?>
+			<?php if ( ! $bn_nothing_found || $bn_narrowed ) : ?>
 			<!-- Filter aside. Under 640px the panel collapses behind the shared .bn-refine toggle. -->
 			<aside class="bn-search-aside" aria-label="<?php esc_attr_e( 'Refine search', 'buddynext' ); ?>">
 			<details class="bn-refine">
@@ -972,6 +982,7 @@ $bn_search_ctx = array(
 				</div><!-- /.bn-refine__panel -->
 			</details>
 			</aside>
+			<?php endif; ?>
 		</div><!-- /.bn-search-layout -->
 
 	<?php endif; // End: raw_query check. ?>

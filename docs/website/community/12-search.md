@@ -47,6 +47,8 @@ Selecting a tab shows only that section, which is faster when you already know w
 
 Results carry two controls. **Date** limits results to Any time, Past week, Past month or Past year. **Sort by** orders them by Most relevant or Most recent. Changing a control reloads the results with the new ordering. If an add-on plugin (for example jobs or listings) feeds the search index, its results get their own tab and section as well.
 
+When nothing matches, the page says so once and suggests checking the spelling. The Date, Sort and member filters are hidden then, because there is nothing to refine. If a filter is what emptied the results, the filters stay and a **Clear filters** button runs the same search without them.
+
 ### What you will and will not see
 
 - Results are limited to what you are allowed to see. A logged-out visitor matches public content only. A signed-in member additionally matches profile details the owner marked searchable and set to "Members only".

@@ -16,6 +16,7 @@
  *
  * @var string $state   Optional. 'no_query' | 'no_results'. Default 'no_query'.
  * @var string $query   Optional. Current search query string (used by 'no_results' copy). Default ''.
+ * @var string $widen_url Optional. Same search without the filters that narrowed it; '' when none did. Default ''.
  * @var array  $classes Optional. Extra CSS classes appended to `.bn-search-empty`.
  *
  * Fires:
@@ -34,9 +35,10 @@ defined( 'ABSPATH' ) || exit;
 $bn_allowed_states = array( 'no_query', 'no_results' );
 
 $args = array(
-	'state'   => ( isset( $state ) && in_array( (string) $state, $bn_allowed_states, true ) ) ? (string) $state : 'no_query',
-	'query'   => isset( $query ) ? (string) $query : '',
-	'classes' => isset( $classes ) ? (array) $classes : array(),
+	'state'     => ( isset( $state ) && in_array( (string) $state, $bn_allowed_states, true ) ) ? (string) $state : 'no_query',
+	'query'     => isset( $query ) ? (string) $query : '',
+	'widen_url' => isset( $widen_url ) ? (string) $widen_url : '',
+	'classes'   => isset( $classes ) ? (array) $classes : array(),
 );
 
 /** Sanitized partial arguments. @var array<string,mixed> $args */
@@ -61,6 +63,7 @@ $bn_class   = trim(
 
 $bn_state = (string) $args['state'];
 $bn_query = (string) $args['query'];
+$bn_widen = (string) $args['widen_url'];
 
 do_action( 'buddynext_part_search_empty_state_before', $args );
 ?>
@@ -79,12 +82,17 @@ do_action( 'buddynext_part_search_empty_state_before', $args );
 			?>
 		</h2>
 		<p class="bn-search-empty__body">
-			<?php esc_html_e( 'Try different keywords, or remove a filter from the sidebar.', 'buddynext' ); ?>
+			<?php
+			echo '' !== $bn_widen
+				? esc_html__( 'Nothing matches with the filters you picked. Clear them to search everything.', 'buddynext' )
+				: esc_html__( 'Check the spelling, or try a different or shorter word.', 'buddynext' );
+			?>
 		</p>
-		<a class="bn-btn" data-variant="primary" data-size="md"
-			href="<?php echo esc_url( remove_query_arg( array( 'q', 'type', 'date', 'sort' ) ) ); ?>">
-			<?php esc_html_e( 'Search the entire community', 'buddynext' ); ?>
-		</a>
+		<?php if ( '' !== $bn_widen ) : ?>
+			<a class="bn-btn" data-variant="primary" data-size="md" href="<?php echo esc_url( $bn_widen ); ?>">
+				<?php esc_html_e( 'Clear filters', 'buddynext' ); ?>
+			</a>
+		<?php endif; ?>
 	</div>
 <?php else : ?>
 	<div class="<?php echo esc_attr( $bn_class ); ?>">
