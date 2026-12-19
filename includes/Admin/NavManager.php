@@ -2306,6 +2306,10 @@ class NavManager extends AdminPageBase {
 		// longer handled here — they live in the Pages & URLs tab
 		// (handle_save_hub_pages), so nav-save only touches display overrides. ──
 		foreach ( self::SCOPE_OPTION_MAP as $scope => $option_key ) {
+			// A scope the form did not send (another screen, a partial post) is left as stored.
+			if ( ! isset( $raw_config_all[ $scope ] ) && ! isset( $raw_visible[ $scope ] ) ) {
+				continue;
+			}
 			$scope_config  = (array) ( $raw_config_all[ $scope ] ?? array() );
 			$scope_visible = (array) ( $raw_visible[ $scope ] ?? array() );
 			$visible_slugs = array_map( 'sanitize_key', array_keys( $scope_visible ) );
@@ -2332,8 +2336,10 @@ class NavManager extends AdminPageBase {
 			// is reactivated. Carry the prior override forward untouched instead.
 			$messaging_available = \BuddyNext\Messages\MessagesData::available();
 
-			// Each tab as it stands with no override: a row equal to it is not stored, so the
-			// option holds only the owner's changes and a later change to a default still applies.
+			// Each tab as it stands with no override: a row the option does not hold yet and
+			// that equals it is not stored, so an untouched save adds nothing. A row the owner
+			// already saved is always kept as posted: the front end lays out the rail and header
+			// from its own defaults, so dropping a stored row could move that tab.
 			$untouched = array();
 			foreach ( $this->get_tabs_for_scope( $scope, array() ) as $tab ) {
 				$untouched[ sanitize_key( (string) ( $tab['slug'] ?? '' ) ) ] = $tab;
@@ -2401,7 +2407,7 @@ class NavManager extends AdminPageBase {
 				if ( ! empty( $existing[ $slug ]['custom'] ) ) {
 					$overrides[ $slug ]['custom'] = true;
 					$overrides[ $slug ]['url']    = self::sanitize_tab_url( (string) ( $cfg['url'] ?? $existing[ $slug ]['url'] ?? '' ) );
-				} elseif ( isset( $untouched[ $slug ] ) && ( ! $ranked || $order_is_default ) && self::row_is_default( $overrides[ $slug ], $untouched[ $slug ] ) ) {
+				} elseif ( ! isset( $existing[ $slug ] ) && isset( $untouched[ $slug ] ) && ( ! $ranked || $order_is_default ) && self::row_is_default( $overrides[ $slug ], $untouched[ $slug ] ) ) {
 					unset( $overrides[ $slug ] );
 				}
 			}

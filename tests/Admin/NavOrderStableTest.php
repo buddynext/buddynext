@@ -162,8 +162,11 @@ class NavOrderStableTest extends \WP_UnitTestCase {
 
 	/**
 	 * The form a browser posts: every rendered panel's fields, read from the markup.
+	 *
+	 * @param NavManager                                        $nav    Manager.
+	 * @param array<string, array<string, array<string, mixed>>> $change Fields the owner edits before saving.
 	 */
-	private function post_as_browser( NavManager $nav ): void {
+	private function post_as_browser( NavManager $nav, array $change = array() ): void {
 		$panel   = new \ReflectionMethod( NavManager::class, 'render_config_panel_for_tab' );
 		$config  = array();
 		$visible = array();
@@ -195,7 +198,7 @@ class NavOrderStableTest extends \WP_UnitTestCase {
 				}
 			}
 		}
-		$this->post( $nav, $config, $visible );
+		$this->post( $nav, array_replace_recursive( $config, $change ), $visible );
 	}
 
 	public function test_saving_the_untouched_editor_stores_nothing(): void {
@@ -223,8 +226,34 @@ class NavOrderStableTest extends \WP_UnitTestCase {
 		$this->post_as_browser( $nav );
 		$this->assertSame( array( 'people' ), array_keys( (array) get_option( 'buddynext_nav_overrides' ) ), 'The rename is kept on a later save.' );
 
-		$this->post( $nav, array( 'main' => array( 'people' => array( 'label' => (string) $tabs['people']['label'], 'order' => (string) $tabs['people']['order'] ) ) ), array( 'main' => array( 'people' => '1' ) ) );
-		$this->assertSame( array(), (array) get_option( 'buddynext_nav_overrides' ), 'Back to the default, the row is gone.' );
+	}
+
+	/**
+	 * A site whose every main tab is stored (older saves wrote all rows): renaming one
+	 * tab keeps every other stored row, so the order members see does not move.
+	 *
+	 * @return void
+	 */
+	public function test_renaming_one_tab_keeps_every_stored_row(): void {
+		$nav    = new NavManager();
+		$stored = array();
+		foreach ( $nav->get_tabs_for_scope( 'main' ) as $tab ) {
+			if ( ! empty( $tab['parent'] ) ) {
+				continue;
+			}
+			$stored[ (string) $tab['slug'] ] = array( 'label' => '', 'icon' => '', 'order' => (int) $tab['order'], 'hidden' => false, 'visibility' => 'all', 'capability' => 'read', 'login_required' => false, 'guest_label' => '' );
+		}
+		$this->assertArrayHasKey( 'explore', $stored );
+		update_option( 'buddynext_nav_overrides', $stored );
+		update_option( 'buddynext_nav_overrides_mobile', array( 'feed' => array( 'label' => '', 'icon' => '', 'order' => 10, 'hidden' => false, 'visibility' => 'all', 'capability' => 'read', 'login_required' => false, 'guest_label' => '' ) ) );
+
+		$this->post_as_browser( $nav, array( 'main' => array( 'explore' => array( 'label' => 'Discover' ) ) ) );
+
+		$after = (array) get_option( 'buddynext_nav_overrides' );
+		$this->assertSame( array_keys( $stored ), array_keys( $after ), 'No stored row is dropped.' );
+		$this->assertSame( 'Discover', $after['explore']['label'] );
+		$this->assertSame( array_column( $stored, 'order' ), array_column( $after, 'order' ), 'Every tab keeps its position.' );
+		$this->assertArrayHasKey( 'feed', (array) get_option( 'buddynext_nav_overrides_mobile' ), 'Another scope keeps its rows.' );
 	}
 
 	public function test_a_custom_tab_is_always_kept(): void {
