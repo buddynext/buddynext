@@ -42,7 +42,7 @@ test.describe('profile / unavailable profile (J-876)', () => {
             expect(new URL((await browse.getAttribute('href')) ?? '', page.url()).pathname).toBe(urls.members);
             // Names nobody: no display name, no hero, no theme 404.
             await expect(page.locator('main, #main, .bn-app').first()).not.toContainText(owner.name);
-            await expect(page.locator('.bn-profile-hero, .bn-profile-header')).toHaveCount(0);
+            await expect(page.locator('.bn-pf-cover, .bn-profile-header__name')).toHaveCount(0);
             await expect(page.locator('body.error404 .error-404, .not-found .page-title')).toHaveCount(0);
             return (await unavailable.innerText()).trim();
         };
