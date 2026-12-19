@@ -5,8 +5,6 @@
   </picture>
 </p>
 
-<h1 align="center">BuddyNext</h1>
-
 <p align="center"><strong>The community engine for WordPress, and the hub of the <a href="https://wbcomdesigns.com/downloads/wbcom-collection/">Wbcom Collection</a>.</strong><br>
 Activity feed, Spaces, profiles, messaging and moderation, on your own site, with your own members and data.</p>
 
