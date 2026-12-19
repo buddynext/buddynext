@@ -90,4 +90,29 @@ class MessagingSwitchTest extends \WP_UnitTestCase {
 		$this->assertStringContainsString( 'Messages aren’t available right now', $html );
 		$this->assertStringNotContainsString( 'turned off', $html );
 	}
+
+	/**
+	 * A 1:1 thread offers Pin conversation; a message request (not in the inbox yet) does not.
+	 */
+	public function test_info_panel_offers_pin_except_on_a_request(): void {
+		$render = static function ( bool $is_request ): string {
+			ob_start();
+			buddynext_get_template(
+				'parts/dm-info-panel.php',
+				array(
+					'display_name'  => 'Sam',
+					'other_user_id' => 0,
+					'profile_url'   => '',
+					'avatar_html'   => '',
+					'initials'      => 'S',
+					'tone'          => '1',
+					'is_request'    => $is_request,
+				)
+			);
+			return (string) ob_get_clean();
+		};
+
+		$this->assertStringContainsString( 'actions.togglePin', $render( false ) );
+		$this->assertStringNotContainsString( 'actions.togglePin', $render( true ) );
+	}
 }

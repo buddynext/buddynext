@@ -195,7 +195,7 @@ do_action( 'buddynext_part_dm_rail_before', $args );
 
 		<?php if ( ! empty( $pinned ) ) : ?>
 			<div class="bn-dm-rail__section">
-				<span class="bn-dm-rail__section-icon" aria-hidden="true"><?php buddynext_icon( 'bookmark' ); ?></span>
+				<span class="bn-dm-rail__section-icon" aria-hidden="true"><?php buddynext_icon( 'pin' ); ?></span>
 				<?php esc_html_e( 'Pinned', 'buddynext' ); ?>
 			</div>
 			<?php foreach ( $pinned as $bn_conv ) : ?>

@@ -2185,7 +2185,9 @@
 
 .bn-dm-group__foot {
 	display: flex;
-	justify-content: flex-end;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	gap: var(--bn-s2, 8px);
 	border-top: 1px solid var(--bn-line, #e5e7eb);
 	padding-top: var(--bn-s3, 12px);
 }

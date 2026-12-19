@@ -168,7 +168,7 @@ do_action( 'buddynext_part_dm_rail_item_before', $args );
 			</span>
 		<?php endif; ?>
 		<?php if ( $c_pinned ) : ?>
-			<span class="bn-dm-rail__item-pin" aria-label="<?php esc_attr_e( 'Pinned', 'buddynext' ); ?>"><?php buddynext_icon( 'bookmark' ); ?></span>
+			<span class="bn-dm-rail__item-pin" aria-label="<?php esc_attr_e( 'Pinned', 'buddynext' ); ?>"><?php buddynext_icon( 'pin' ); ?></span>
 		<?php endif; ?>
 	</span>
 </a>

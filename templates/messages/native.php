@@ -202,6 +202,7 @@ $bn_ctx = wp_json_encode(
 		// Compose-pending: no thread yet; the first send creates it for this user.
 		'pendingRecipientId'  => $bn_pending ? (int) $bn_pending['id'] : 0,
 		'isMuted'             => $thread ? ! empty( $thread['is_muted'] ) : false,
+		'isPinned'            => $thread ? ! empty( $thread['is_pinned'] ) : false,
 		'viewerBlocked'       => $thread ? ! empty( $thread['viewer_blocked'] ) : false,
 		'threadBlocked'       => $thread ? ! empty( $thread['is_blocked'] ) : false,
 		'searchOpen'          => false,
@@ -498,6 +499,7 @@ $bn_ctx = wp_json_encode(
 				'avatar_html'   => (string) $thread['avatar_html'],
 				'initials'      => $helpers['initials_fn']( $thread['display_name'] ),
 				'tone'          => $helpers['tone_fn']( $thread['other_user_id'] ),
+				'is_request'    => ! empty( $thread['is_request'] ),
 			)
 		);
 	}

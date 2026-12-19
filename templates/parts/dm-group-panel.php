@@ -73,8 +73,13 @@ defined( 'ABSPATH' ) || exit;
 				<ul class="bn-dm-group__add-results" role="listbox" data-wp-on--click="actions.onGroupAddResultClick"></ul>
 			</div>
 
-			<?php /* Leave — everyone. */ ?>
+			<?php /* Pin and leave — everyone. */ ?>
 			<div class="bn-dm-group__foot">
+				<button type="button" class="bn-btn" data-variant="ghost" data-size="sm" data-wp-bind--disabled="context.infoBusy" data-wp-bind--aria-pressed="context.isPinned" data-wp-on--click="actions.togglePin">
+					<?php buddynext_icon( 'pin' ); ?>
+					<span data-wp-bind--hidden="context.isPinned"><?php esc_html_e( 'Pin conversation', 'buddynext' ); ?></span>
+					<span data-wp-bind--hidden="!context.isPinned" hidden><?php esc_html_e( 'Unpin conversation', 'buddynext' ); ?></span>
+				</button>
 				<button type="button" class="bn-btn" data-variant="danger" data-size="sm" data-wp-bind--disabled="context.groupBusy" data-wp-on--click="actions.leaveGroup">
 					<?php buddynext_icon( 'log-out' ); ?>
 					<span><?php esc_html_e( 'Leave group', 'buddynext' ); ?></span>
