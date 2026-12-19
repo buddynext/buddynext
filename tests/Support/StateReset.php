@@ -98,6 +98,10 @@ final class StateReset implements BeforeTestHook {
 		\BuddyNext\Notifications\EmailDefaults::class     => array(
 			'seeds' => array(),
 		),
+		// Onboarding suggestions are computed once per request.
+		\BuddyNext\Onboarding\OnboardingService::class => array(
+			'suggestions' => array(),
+		),
 		// Avatar file checks are remembered for one request.
 		\BuddyNext\Profile\AvatarService::class         => array(
 			'file_checked' => array(),

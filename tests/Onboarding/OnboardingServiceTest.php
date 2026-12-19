@@ -122,8 +122,67 @@ class OnboardingServiceTest extends \WP_UnitTestCase {
 
 		$without = $this->service->step_list();
 		$this->assertNotContains( 'interests', array_column( $without, 'key' ) );
-		$this->assertCount( 4, $without );
-		$this->assertSame( range( 1, 4 ), array_keys( $without ) );
+		$this->assertCount( count( $with ) - 1, $without );
+		$this->assertSame( range( 1, count( $without ) ), array_keys( $without ) );
+	}
+
+	/**
+	 * The Spaces step exists only when there is an open space to offer, and it
+	 * stays once the member has joined every one (positions must not shift
+	 * between page loads of the wizard).
+	 */
+	public function test_spaces_step_only_with_an_open_space_and_stays_after_joining(): void {
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$wpdb->query( "DELETE FROM {$wpdb->prefix}bn_spaces" );
+		wp_cache_flush();
+		$this->assertNotContains( 'spaces', array_column( $this->service->step_list( $this->user_id ), 'key' ), 'No open space: no Spaces step.' );
+
+		$space_id = ( new \BuddyNext\Spaces\SpaceService() )->create(
+			self::factory()->user->create(),
+			array(
+				'name' => 'Garden club',
+				'slug' => 'garden-club',
+				'type' => 'open',
+			)
+		);
+		$this->next_request();
+		$this->assertContains( 'spaces', array_column( $this->service->step_list( $this->user_id ), 'key' ) );
+
+		buddynext_service( 'space_members' )->join( (int) $space_id, $this->user_id );
+		$this->next_request();
+		$this->assertContains( 'spaces', array_column( $this->service->step_list( $this->user_id ), 'key' ), 'Joined every open space: the step stays.' );
+		$this->assertSame( array( (int) $space_id ), array_map( 'intval', array_column( $this->service->recommended_spaces( $this->user_id ), 'id' ) ) );
+	}
+
+	/**
+	 * Forget what this request computed, as the next page load would.
+	 */
+	private function next_request(): void {
+		( new \ReflectionProperty( OnboardingService::class, 'suggestions' ) )->setValue( null, array() );
+		wp_cache_flush();
+	}
+
+	/**
+	 * Step 1 asks only for what sign-up did not collect.
+	 */
+	public function test_profile_fields_skip_what_sign_up_collected(): void {
+		$generated = self::factory()->user->create( array( 'user_login' => 'maya_r', 'display_name' => 'maya_r' ) );
+		$named     = self::factory()->user->create( array( 'display_name' => 'Maya Rivera' ) );
+
+		$this->assertTrue( $this->service->profile_fields( $generated )['display_name'], 'A name equal to the login is not a real name.' );
+		$this->assertFalse( $this->service->profile_fields( $named )['display_name'] );
+		$this->assertTrue( $this->service->profile_fields( $named )['username'], 'Sign-up generated the username.' );
+
+		$asks = static fn() => '1';
+		add_filter( 'pre_option_buddynext_reg_ask_username', $asks );
+		$this->assertFalse( $this->service->profile_fields( $named )['username'], 'Sign-up asked for the username.' );
+		remove_filter( 'pre_option_buddynext_reg_ask_username', $asks );
+
+		$no_name = static fn() => '0';
+		add_filter( 'pre_option_buddynext_reg_ask_name', $no_name );
+		$this->assertTrue( $this->service->profile_fields( $named )['display_name'], 'Sign-up did not ask for a name.' );
+		remove_filter( 'pre_option_buddynext_reg_ask_name', $no_name );
 	}
 
 	/**

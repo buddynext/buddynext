@@ -6,7 +6,7 @@ BuddyNext greets every new member with a short welcome wizard the moment they fi
 
 ## What it is
 
-The onboarding wizard is a guided first-session flow that opens right after a new member registers (or right after they verify their email, if email verification is turned on). It has up to six steps - profile, interests, spaces, follows, notifications, and an optional membership offer - and the Interests step appears only when your community has space categories set up, so a community with none shows one fewer. For the member-facing walkthrough of every screen, see [The Member Journey, Screen by Screen](../members/00-member-journey.md):
+The onboarding wizard is a guided first-session flow that opens right after a new member registers (or right after they verify their email, if email verification is turned on). It has up to six steps - profile, interests, spaces, follows, notifications, and an optional membership offer - the Interests step appears only when your community has space categories set up, and the Spaces and Follows steps appear only when there are open spaces or members to suggest, so a new community never shows an empty step. For the member-facing walkthrough of every screen, see [The Member Journey, Screen by Screen](../members/00-member-journey.md):
 
 1. **Profile** - set a display name, write a short bio, claim a username/handle, and upload an avatar.
 2. **Interests** - pick topics from your community's space categories (only categories shown in the directory and not limited to subspaces are offered); these personalize the member's suggestions and feed (see [Member Interests](../members/11-interests.md)).
@@ -31,9 +31,9 @@ You will see the wizard automatically after you join. Here is what each step doe
 
 | Field | What it does |
 |-------|--------------|
-| Display name | The name shown across the community. |
+| Display name | The name shown across the community. Asked only when sign-up did not already collect a real name. |
 | Bio | A short line about you, shown on your profile. |
-| Username / handle | Your unique profile address. A live check tells you instantly whether the handle is available, reserved or taken before you continue. Continue saves the handle you typed; a reserved or taken one keeps you on this step with the reason, so you never finish onboarding under a different handle. |
+| Username / handle | Your unique profile address. Asked only when sign-up chose it for you; if you picked it on the sign-up form, it is not asked again. A live check tells you instantly whether the handle is available, reserved or taken before you continue. Continue saves the handle you typed; a reserved or taken one keeps you on this step with the reason, so you never finish onboarding under a different handle. |
 | Avatar | Upload a profile photo. |
 
 A live preview updates as you type so you can see how your profile will look.
