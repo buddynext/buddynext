@@ -610,11 +610,11 @@ msgstr "コミュニティを検索"
 
 #: includes/Abilities/GrowthAbilities.php:42
 msgid "Searches posts, members and Spaces the current user may see. Without type, returns the top matches grouped by type; with type (post, user or space), returns one page of that type."
-msgstr "現在のユーザーが閲覧できる投稿、メンバー、スペースを検索します。type を指定しない場合は種類ごとにまとめた上位の結果を返し、type（post、user、space）を指定するとその種類の結果を1ページ分返します。"
+msgstr "現在のユーザーが閲覧できる投稿、メンバー、スペースを検索します。type を指定しない場合は種類ごとにまとめた上位の結果を返し、type（\"post\"、\"user\"、\"space\"）を指定するとその種類の結果を1ページ分返します。"
 
 #: includes/Abilities/GrowthAbilities.php:54
 msgid "One result type, for example post, user or space. Empty for grouped results."
-msgstr "結果の種類。たとえば post、user、space。空の場合はまとめた結果を返します。"
+msgstr "結果の種類。たとえば \"post\"、\"user\"、\"space\"。空の場合はまとめた結果を返します。"
 
 #: includes/Abilities/GrowthAbilities.php:56
 msgid "Only content from this Space."

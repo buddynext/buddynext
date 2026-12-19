@@ -509,11 +509,11 @@ msgstr "返回当前成员收藏的动态 ID 的一页内容（按时间从新�
 
 #: includes/Abilities/FeedAbilities.php:363
 msgid "Schedule a post"
-msgstr "计划发布帖子"
+msgstr "计划发布动态"
 
 #: includes/Abilities/FeedAbilities.php:364
 msgid "Saves a text post as the current member to publish at a future time, on their profile or in a Space they may post in. Needs the schedule-post permission; the community's posting rules apply."
-msgstr "以当前成员身份保存一篇文字帖子，在将来的指定时间发布到其个人资料或其有权发帖的空间。需要计划发帖权限；社区的发帖规则同样适用。"
+msgstr "以当前成员身份保存一条文字动态，在将来的指定时间发布到其个人资料或其有权发布的空间。需要计划发布权限；社区的发布规则同样适用。"
 
 #: includes/Abilities/FeedAbilities.php:374
 msgid "When to publish, in UTC as Y-m-d H:i:s. Must be in the future."
@@ -521,11 +521,11 @@ msgstr "发布时间，UTC，格式为 Y-m-d H:i:s。必须是将来的时间。
 
 #: includes/Abilities/FeedAbilities.php:390
 msgid "List my scheduled posts"
-msgstr "列出我的计划帖子"
+msgstr "列出我的计划动态"
 
 #: includes/Abilities/FeedAbilities.php:391
 msgid "Returns one page of the current member's scheduled posts, soonest first. Pass next_cursor back as cursor for the next page."
-msgstr "返回当前成员计划帖子的一页，最早的在前。将 next_cursor 作为 cursor 传回即可获取下一页。"
+msgstr "返回当前成员计划动态的一页，最早的在前。将 next_cursor 作为 cursor 传回即可获取下一页。"
 
 #: includes/Abilities/FeedAbilities.php:418
 msgid "Read my saved draft"
@@ -533,7 +533,7 @@ msgstr "读取我保存的草稿"
 
 #: includes/Abilities/FeedAbilities.php:419
 msgid "Returns the post the current member left unfinished in the composer, or an empty payload when there is none."
-msgstr "返回当前成员在编辑器中未完成的帖子；如果没有，则返回空结果。"
+msgstr "返回当前成员在编辑器中未完成的动态；如果没有，则返回空结果。"
 
 #: includes/Abilities/FeedAbilities.php:446
 msgid "Post a site-wide announcement"
@@ -557,7 +557,7 @@ msgstr "立即结束一条全站公告，使其从所有首页动态中消失。
 
 #: includes/Abilities/FeedAbilities.php:475
 msgid "The announcement post ID."
-msgstr "公告帖子的 ID。"
+msgstr "公告动态的 ID。"
 
 #: includes/Abilities/FeedAbilities.php:484
 msgid "List my notifications"
@@ -601,7 +601,7 @@ msgstr "社区搜索"
 
 #: includes/Abilities/GrowthAbilities.php:36
 msgid "Search posts, members and Spaces."
-msgstr "搜索帖子、成员和空间。"
+msgstr "搜索动态、成员和空间。"
 
 #: includes/Abilities/GrowthAbilities.php:41 templates/feed/explore.php:184
 #: templates/parts/search-empty-state.php:114
@@ -610,11 +610,11 @@ msgstr "搜索社区"
 
 #: includes/Abilities/GrowthAbilities.php:42
 msgid "Searches posts, members and Spaces the current user may see. Without type, returns the top matches grouped by type; with type (post, user or space), returns one page of that type."
-msgstr "搜索当前用户可查看的帖子、成员和空间。不带 type 时，按类型分组返回最佳匹配；带 type（post、user 或 space）时，返回该类型的一页结果。"
+msgstr "搜索当前用户可查看的动态、成员和空间。不带 type 时，按类型分组返回最佳匹配；带 type（\"post\"、\"user\" 或 \"space\"）时，返回该类型的一页结果。"
 
 #: includes/Abilities/GrowthAbilities.php:54
 msgid "One result type, for example post, user or space. Empty for grouped results."
-msgstr "一种结果类型，例如 post、user 或 space。留空则返回分组结果。"
+msgstr "一种结果类型，例如 \"post\"、\"user\" 或 \"space\"。留空则返回分组结果。"
 
 #: includes/Abilities/GrowthAbilities.php:56
 msgid "Only content from this Space."
@@ -638,7 +638,7 @@ msgstr "列出热门话题标签"
 
 #: includes/Abilities/GrowthAbilities.php:103
 msgid "Returns the hashtags used most in recent posts, busiest first."
-msgstr "返回近期帖子中使用最多的话题标签，最热门的在前。"
+msgstr "返回近期动态中使用最多的话题标签，最热门的在前。"
 
 #: includes/Abilities/GrowthAbilities.php:113
 msgid "How many recent hours count. Default 24."
@@ -22134,7 +22134,7 @@ msgstr "搜索动态、成员、空间、话题标签…"
 
 #: templates/feed/explore.php:190
 msgid "Search posts, people, spaces…"
-msgstr "搜索帖子、用户、空间…"
+msgstr "搜索动态、用户、空间…"
 
 #: templates/feed/explore.php:202
 msgid "Filter what to explore"
@@ -25208,7 +25208,7 @@ msgstr "查找成员、动态、空间和话题标签。按下"
 
 #: templates/parts/search-empty-state.php:117
 msgid "Find members, posts and spaces. Press"
-msgstr "查找成员、帖子和空间。按"
+msgstr "查找成员、动态和空间。按"
 
 #: templates/parts/search-empty-state.php:119
 msgid "anywhere to focus, or"
@@ -25228,7 +25228,7 @@ msgstr "搜索成员、动态、空间、话题标签"
 
 #: templates/parts/search-hero.php:78
 msgid "Search members, posts, spaces"
-msgstr "搜索成员、帖子、空间"
+msgstr "搜索成员、动态、空间"
 
 #. translators: %1$s = count, %2$s = search query (escaped).
 #: templates/parts/search-hero.php:93

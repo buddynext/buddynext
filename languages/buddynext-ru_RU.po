@@ -517,11 +517,11 @@ msgstr "Возвращает одну страницу ID постов в зак
 
 #: includes/Abilities/FeedAbilities.php:363
 msgid "Schedule a post"
-msgstr "Запланировать публикацию"
+msgstr "Запланировать пост"
 
 #: includes/Abilities/FeedAbilities.php:364
 msgid "Saves a text post as the current member to publish at a future time, on their profile or in a Space they may post in. Needs the schedule-post permission; the community's posting rules apply."
-msgstr "Сохраняет текстовую публикацию от имени текущего участника для выхода в будущем, в его профиле или в Пространстве, где он может публиковать. Требуется разрешение на планирование публикаций; действуют правила публикации сообщества."
+msgstr "Сохраняет текстовый пост от имени текущего участника для выхода в будущем, в его профиле или в Пространстве, где он может размещать посты. Требуется разрешение на планирование постов; действуют правила сообщества."
 
 #: includes/Abilities/FeedAbilities.php:374
 msgid "When to publish, in UTC as Y-m-d H:i:s. Must be in the future."
@@ -529,11 +529,11 @@ msgstr "Когда опубликовать, в UTC в формате Y-m-d H:i:
 
 #: includes/Abilities/FeedAbilities.php:390
 msgid "List my scheduled posts"
-msgstr "Список моих запланированных публикаций"
+msgstr "Список моих запланированных постов"
 
 #: includes/Abilities/FeedAbilities.php:391
 msgid "Returns one page of the current member's scheduled posts, soonest first. Pass next_cursor back as cursor for the next page."
-msgstr "Возвращает одну страницу запланированных публикаций текущего участника, ближайшие первыми. Передайте next_cursor как cursor для следующей страницы."
+msgstr "Возвращает одну страницу запланированных постов текущего участника, ближайшие первыми. Передайте next_cursor как cursor для следующей страницы."
 
 #: includes/Abilities/FeedAbilities.php:418
 msgid "Read my saved draft"
@@ -541,7 +541,7 @@ msgstr "Прочитать мой сохранённый черновик"
 
 #: includes/Abilities/FeedAbilities.php:419
 msgid "Returns the post the current member left unfinished in the composer, or an empty payload when there is none."
-msgstr "Возвращает публикацию, которую текущий участник оставил незавершённой в редакторе, или пустой ответ, если её нет."
+msgstr "Возвращает пост, который текущий участник оставил незавершённым в редакторе, или пустой ответ, если его нет."
 
 #: includes/Abilities/FeedAbilities.php:446
 msgid "Post a site-wide announcement"
@@ -609,7 +609,7 @@ msgstr "Поиск по сообществу"
 
 #: includes/Abilities/GrowthAbilities.php:36
 msgid "Search posts, members and Spaces."
-msgstr "Поиск публикаций, участников и Пространств."
+msgstr "Поиск постов, участников и Пространств."
 
 #: includes/Abilities/GrowthAbilities.php:41 templates/feed/explore.php:184
 #: templates/parts/search-empty-state.php:114
@@ -618,11 +618,11 @@ msgstr "Поиск в сообществе"
 
 #: includes/Abilities/GrowthAbilities.php:42
 msgid "Searches posts, members and Spaces the current user may see. Without type, returns the top matches grouped by type; with type (post, user or space), returns one page of that type."
-msgstr "Ищет публикации, участников и Пространства, которые может видеть текущий пользователь. Без type возвращает лучшие совпадения, сгруппированные по типам; с type (post, user или space) возвращает одну страницу этого типа."
+msgstr "Ищет публикации, участников и Пространства, которые может видеть текущий пользователь. Без type возвращает лучшие совпадения, сгруппированные по типам; с type (\"post\", \"user\" или \"space\") возвращает одну страницу этого типа."
 
 #: includes/Abilities/GrowthAbilities.php:54
 msgid "One result type, for example post, user or space. Empty for grouped results."
-msgstr "Один тип результатов, например post, user или space. Пусто для сгруппированных результатов."
+msgstr "Один тип результатов, например \"post\", \"user\" или \"space\". Пусто для сгруппированных результатов."
 
 #: includes/Abilities/GrowthAbilities.php:56
 msgid "Only content from this Space."
@@ -646,7 +646,7 @@ msgstr "Список популярных хештегов"
 
 #: includes/Abilities/GrowthAbilities.php:103
 msgid "Returns the hashtags used most in recent posts, busiest first."
-msgstr "Возвращает хештеги, чаще всего использованные в последних публикациях, самые активные первыми."
+msgstr "Возвращает хештеги, чаще всего использованные в последних постах, самые активные первыми."
 
 #: includes/Abilities/GrowthAbilities.php:113
 msgid "How many recent hours count. Default 24."
@@ -22346,7 +22346,7 @@ msgstr "Поиск постов, людей, пространств, хеште�
 
 #: templates/feed/explore.php:190
 msgid "Search posts, people, spaces…"
-msgstr "Поиск публикаций, людей, пространств…"
+msgstr "Поиск постов, людей, пространств…"
 
 #: templates/feed/explore.php:202
 msgid "Filter what to explore"
@@ -25490,7 +25490,7 @@ msgstr "Поиск участников, постов, пространств, �
 
 #: templates/parts/search-hero.php:78
 msgid "Search members, posts, spaces"
-msgstr "Поиск участников, публикаций, пространств"
+msgstr "Поиск участников, постов, пространств"
 
 #. translators: %1$s = count, %2$s = search query (escaped).
 #: templates/parts/search-hero.php:93

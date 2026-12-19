@@ -614,11 +614,11 @@ msgstr "Rechercher dans la communauté"
 
 #: includes/Abilities/GrowthAbilities.php:42
 msgid "Searches posts, members and Spaces the current user may see. Without type, returns the top matches grouped by type; with type (post, user or space), returns one page of that type."
-msgstr "Recherche les publications, membres et Espaces que l'utilisateur actuel peut voir. Sans type, renvoie les meilleurs résultats regroupés par type ; avec type (post, user ou space), renvoie une page de ce type."
+msgstr "Recherche les publications, membres et Espaces que l'utilisateur actuel peut voir. Sans type, renvoie les meilleurs résultats regroupés par type ; avec type (\"post\", \"user\" ou \"space\"), renvoie une page de ce type."
 
 #: includes/Abilities/GrowthAbilities.php:54
 msgid "One result type, for example post, user or space. Empty for grouped results."
-msgstr "Un type de résultat, par exemple post, user ou space. Vide pour des résultats regroupés."
+msgstr "Un type de résultat, par exemple \"post\", \"user\" ou \"space\". Vide pour des résultats regroupés."
 
 #: includes/Abilities/GrowthAbilities.php:56
 msgid "Only content from this Space."

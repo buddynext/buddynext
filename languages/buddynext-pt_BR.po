@@ -513,11 +513,11 @@ msgstr "Retorna uma página dos IDs de posts salvos pelo membro atual, dos mais 
 
 #: includes/Abilities/FeedAbilities.php:363
 msgid "Schedule a post"
-msgstr "Agendar uma publicação"
+msgstr "Agendar um post"
 
 #: includes/Abilities/FeedAbilities.php:364
 msgid "Saves a text post as the current member to publish at a future time, on their profile or in a Space they may post in. Needs the schedule-post permission; the community's posting rules apply."
-msgstr "Salva uma publicação de texto como o membro atual para publicar em um momento futuro, no perfil dele ou em um Espaço onde ele possa postar. Exige a permissão de agendar publicações; as regras de postagem da comunidade se aplicam."
+msgstr "Salva um post de texto como o membro atual para publicar em um momento futuro, no perfil dele ou em um Espaço onde ele possa postar. Exige a permissão de agendar posts; as regras da comunidade para posts se aplicam."
 
 #: includes/Abilities/FeedAbilities.php:374
 msgid "When to publish, in UTC as Y-m-d H:i:s. Must be in the future."
@@ -525,11 +525,11 @@ msgstr "Quando publicar, em UTC como Y-m-d H:i:s. Deve ser no futuro."
 
 #: includes/Abilities/FeedAbilities.php:390
 msgid "List my scheduled posts"
-msgstr "Listar minhas publicações agendadas"
+msgstr "Listar meus posts agendados"
 
 #: includes/Abilities/FeedAbilities.php:391
 msgid "Returns one page of the current member's scheduled posts, soonest first. Pass next_cursor back as cursor for the next page."
-msgstr "Retorna uma página das publicações agendadas do membro atual, a mais próxima primeiro. Passe next_cursor como cursor para a próxima página."
+msgstr "Retorna uma página dos posts agendados do membro atual, o mais próximo primeiro. Passe next_cursor como cursor para a próxima página."
 
 #: includes/Abilities/FeedAbilities.php:418
 msgid "Read my saved draft"
@@ -537,7 +537,7 @@ msgstr "Ler meu rascunho salvo"
 
 #: includes/Abilities/FeedAbilities.php:419
 msgid "Returns the post the current member left unfinished in the composer, or an empty payload when there is none."
-msgstr "Retorna a publicação que o membro atual deixou inacabada no editor, ou uma resposta vazia quando não há nenhuma."
+msgstr "Retorna o post que o membro atual deixou inacabado no editor, ou uma resposta vazia quando não há nenhuma."
 
 #: includes/Abilities/FeedAbilities.php:446
 msgid "Post a site-wide announcement"
@@ -561,7 +561,7 @@ msgstr "Encerra agora um anúncio de todo o site, de modo que ele saia de todos 
 
 #: includes/Abilities/FeedAbilities.php:475
 msgid "The announcement post ID."
-msgstr "O ID da publicação do anúncio."
+msgstr "O ID do post do anúncio."
 
 #: includes/Abilities/FeedAbilities.php:484
 msgid "List my notifications"
@@ -605,7 +605,7 @@ msgstr "Busca na comunidade"
 
 #: includes/Abilities/GrowthAbilities.php:36
 msgid "Search posts, members and Spaces."
-msgstr "Busque publicações, membros e Espaços."
+msgstr "Busque posts, membros e Espaços."
 
 #: includes/Abilities/GrowthAbilities.php:41 templates/feed/explore.php:184
 #: templates/parts/search-empty-state.php:114
@@ -614,11 +614,11 @@ msgstr "Pesquisar a comunidade"
 
 #: includes/Abilities/GrowthAbilities.php:42
 msgid "Searches posts, members and Spaces the current user may see. Without type, returns the top matches grouped by type; with type (post, user or space), returns one page of that type."
-msgstr "Busca publicações, membros e Espaços que o usuário atual pode ver. Sem type, retorna os melhores resultados agrupados por tipo; com type (post, user ou space), retorna uma página desse tipo."
+msgstr "Busca posts, membros e Espaços que o usuário atual pode ver. Sem type, retorna os melhores resultados agrupados por tipo; com type (\"post\", \"user\" ou \"space\"), retorna uma página desse tipo."
 
 #: includes/Abilities/GrowthAbilities.php:54
 msgid "One result type, for example post, user or space. Empty for grouped results."
-msgstr "Um tipo de resultado, por exemplo post, user ou space. Vazio para resultados agrupados."
+msgstr "Um tipo de resultado, por exemplo \"post\", \"user\" ou \"space\". Vazio para resultados agrupados."
 
 #: includes/Abilities/GrowthAbilities.php:56
 msgid "Only content from this Space."
@@ -642,7 +642,7 @@ msgstr "Listar hashtags em alta"
 
 #: includes/Abilities/GrowthAbilities.php:103
 msgid "Returns the hashtags used most in recent posts, busiest first."
-msgstr "Retorna as hashtags mais usadas nas publicações recentes, as mais ativas primeiro."
+msgstr "Retorna as hashtags mais usadas nos posts recentes, as mais ativas primeiro."
 
 #: includes/Abilities/GrowthAbilities.php:113
 msgid "How many recent hours count. Default 24."
@@ -22240,7 +22240,7 @@ msgstr "Pesquisar posts, pessoas, espaços, hashtags…"
 
 #: templates/feed/explore.php:190
 msgid "Search posts, people, spaces…"
-msgstr "Pesquisar publicações, pessoas, espaços…"
+msgstr "Pesquisar posts, pessoas, espaços…"
 
 #: templates/feed/explore.php:202
 msgid "Filter what to explore"
@@ -25339,7 +25339,7 @@ msgstr "Encontre membros, posts, espaços e hashtags. Pressione"
 
 #: templates/parts/search-empty-state.php:117
 msgid "Find members, posts and spaces. Press"
-msgstr "Encontre membros, publicações e espaços. Pressione"
+msgstr "Encontre membros, posts e espaços. Pressione"
 
 #: templates/parts/search-empty-state.php:119
 msgid "anywhere to focus, or"
@@ -25359,7 +25359,7 @@ msgstr "Pesquisar membros, posts, espaços, hashtags"
 
 #: templates/parts/search-hero.php:78
 msgid "Search members, posts, spaces"
-msgstr "Pesquisar membros, publicações, espaços"
+msgstr "Pesquisar membros, posts, espaços"
 
 #. translators: %1$s = count, %2$s = search query (escaped).
 #: templates/parts/search-hero.php:93
