@@ -5534,9 +5534,9 @@ class JetonomyBridge {
 			return;
 		}
 
-		// Same gate as the feed composer: an active member whose role meets the space's
-		// "who can post", or a site admin, on a non-archived space.
-		$can_post = \BuddyNext\Spaces\SpacePostGuard::can_contribute( $space_id, $viewer_id );
+		// Same gate as the feed composer and REST can_post: a suspended member is read-only
+		// in the forum too, so they get no "Start a discussion".
+		$can_post = \BuddyNext\Spaces\SpacePostGuard::can_create_post( $space_id, $viewer_id );
 
 		$forum_ctx = $this->space_forum_context( $space_id );
 

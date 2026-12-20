@@ -275,7 +275,7 @@ if ( $bn_viewer_id > 0 && ! $bn_is_archived && 'banned' === buddynext_service( '
 		)
 	);
 	?>
-<?php elseif ( $bn_is_member && ! $bn_can_post && ! $bn_is_archived ) : // The archive notice above already explains posting is off. ?>
+<?php elseif ( $bn_is_member && ! $bn_can_post && ! $bn_is_archived && ! buddynext_service( 'moderation' )->is_suspended( $bn_viewer_id ) ) : // The archive notice and the suspended banner already explain posting is off. ?>
 	<div class="bn-card bn-sh-guest-cta">
 		<div class="bn-sh-guest-cta__icon" aria-hidden="true"><?php buddynext_icon( 'lock' ); ?></div>
 		<div class="bn-sh-guest-cta__copy">

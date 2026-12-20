@@ -439,9 +439,9 @@ final class SpaceNav {
 		$is_pending = 'pending' === $status;
 		$is_guest   = 0 === $viewer_id;
 		$archived   = ! empty( $space->is_archived );
-		// An archived space is read-only for everyone (mirrors the post/comment/join
-		// guards); otherwise the composer follows the space's "who can post" rule.
-		$can_post = $is_member && SpacePostGuard::can_contribute( $space_id, $viewer_id );
+		// The rule POST /posts applies (ban, suspension, archived, who can post), the
+		// same answer REST gives as can_post.
+		$can_post = $is_member && SpacePostGuard::can_create_post( $space_id, $viewer_id );
 
 		$feed = buddynext_service( 'feed' );
 

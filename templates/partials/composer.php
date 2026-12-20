@@ -54,7 +54,7 @@ if ( ! $composer_user ) {
 // covers the home feed include, which previously rendered the composer to all.
 if ( function_exists( 'buddynext_can' ) ) {
 	$composer_can_post = $composer_space
-		? buddynext_can( $composer_user_id, 'buddynext-spaces/post', array( 'space_id' => $composer_space ) )
+		? \BuddyNext\Spaces\SpacePostGuard::can_create_post( $composer_space, $composer_user_id )
 		: buddynext_can( $composer_user_id, 'buddynext-feed/create-post' );
 	if ( ! $composer_can_post ) {
 		return;
