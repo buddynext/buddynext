@@ -5174,10 +5174,12 @@ class JetonomyBridge {
 	/**
 	 * Add the space's forum facts to the single-space REST item.
 	 *
-	 * Read-only: a view never creates a forum. `forum_id` is 0 when the space has none;
-	 * `can_provision` is the same value POST /spaces/{id}/forum answers with (owner's
-	 * Discussions switch, the space's own switch, space moderator). Without Jetonomy, or below its
-	 * floor, this filter is not hooked and both keys are absent: read absent as 0 / false.
+	 * Read-only: a view never creates a forum. `forum_id` is 0 when the space has none, and
+	 * null while the owner has the Jetonomy integration switched off, so a client reading only
+	 * the space item never offers a Discussions tab the owner turned off. `can_provision` is the
+	 * same value POST /spaces/{id}/forum answers with (owner's Discussions switch, the space's own
+	 * switch, space moderator). Without Jetonomy, or below its floor, this filter is not hooked and
+	 * both keys are absent: read absent as 0 / false.
 	 *
 	 * @param array<string,mixed> $space     Single-space REST item.
 	 * @param int                 $viewer_id Current viewer (0 = guest).
@@ -5187,7 +5189,7 @@ class JetonomyBridge {
 		$space    = (array) $space;
 		$space_id = (int) ( $space['id'] ?? 0 );
 
-		$space['forum_id']      = $this->forum_id_for_space( $space_id );
+		$space['forum_id']      = self::discussion_switched_on() ? $this->forum_id_for_space( $space_id ) : null;
 		$space['can_provision'] = $this->can_provision_forum( $space_id, (int) $viewer_id );
 
 		return $space;
@@ -5208,7 +5210,8 @@ class JetonomyBridge {
 		// the moderate-space capability to create — a plain member gets the
 		// zero-state instead of a 403, mirroring the web tab where "Start the
 		// first discussion" is an owner/moderator-only trigger.
-		$forum_id = $existing;
+		// The owner's Jetonomy switch off: the zero-state, never the forum a space still has linked.
+		$forum_id = self::discussion_switched_on() ? $existing : 0;
 		if ( 0 >= $forum_id && $this->can_provision_forum( $space_id, get_current_user_id() ) ) {
 			$forum_id = $this->provision_space_forum( $space_id );
 		}

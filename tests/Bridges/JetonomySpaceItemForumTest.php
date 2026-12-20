@@ -70,4 +70,27 @@ class JetonomySpaceItemForumTest extends \WP_UnitTestCase {
 		update_space_meta( $this->space_id, 'discussion_enabled', '0' );
 		$this->assertFalse( $facts( $this->owner ), 'The space has Discussion off.' );
 	}
+
+	/**
+	 * The owner's Jetonomy switch off: no forum id leaks, even for a space with a linked forum.
+	 * Old code sent forum_id 77 here.
+	 */
+	public function test_forum_id_is_null_while_the_owner_switched_jetonomy_off(): void {
+		$bridge = new JetonomyBridge();
+		update_space_meta( $this->space_id, 'discussion_enabled', '1' );
+		update_space_meta( $this->space_id, 'jetonomy_forum_id', 77 );
+
+		update_option( 'buddynext_integration_jetonomy_nav', '0' );
+		$item = $bridge->add_forum_to_space_item( array( 'id' => $this->space_id ), $this->owner );
+		wp_set_current_user( $this->owner );
+		$request = new \WP_REST_Request( 'POST', '/buddynext/v1/spaces/' . $this->space_id . '/forum' );
+		$request->set_param( 'id', $this->space_id );
+		$posted = $bridge->rest_provision_forum( $request )->get_data();
+		delete_option( 'buddynext_integration_jetonomy_nav' );
+
+		$this->assertNull( $item['forum_id'] );
+		$this->assertFalse( $item['can_provision'] );
+		$this->assertSame( 0, $posted['forum_id'], 'POST /spaces/{id}/forum gives the zero-state too.' );
+		$this->assertFalse( $posted['can_provision'] );
+	}
 }
