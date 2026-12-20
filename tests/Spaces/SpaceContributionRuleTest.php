@@ -65,4 +65,49 @@ class SpaceContributionRuleTest extends \WP_UnitTestCase {
 		$this->assertFalse( SpacePostGuard::can_contribute( $this->space_id, $this->owner ) );
 		$this->assertFalse( Galleries::can_create_space_album( $this->space_id, $this->owner ) );
 	}
+
+	public function test_a_suspended_member_contributes_nothing(): void {
+		buddynext_service( 'moderation' )->suspend( $this->member, 'test', 7 );
+		wp_cache_flush();
+
+		$this->assertFalse( SpacePostGuard::can_contribute( $this->space_id, $this->member ), 'suspension closes every contribution' );
+		$this->assertFalse( Galleries::can_create_space_album( $this->space_id, $this->member ) );
+		$this->assertSame(
+			'read',
+			( new \BuddyNext\Bridges\WPMediaVerseBridge() )->space_drive_access( 'write', 'space', $this->space_id, $this->member ),
+			'the space drive is read-only for a suspended member, so Upload / Link / New folder hide'
+		);
+	}
+
+	public function test_a_suspended_members_upload_is_refused_over_rest(): void {
+		if ( ! post_type_exists( 'mvs_album' ) ) {
+			register_post_type( 'mvs_album', array( 'public' => true ) );
+		}
+		$album = (int) wp_insert_post(
+			array(
+				'post_type'   => 'mvs_album',
+				'post_status' => 'publish',
+				'post_title'  => 'Space album',
+				'post_author' => $this->owner,
+			)
+		);
+		update_post_meta( $album, Galleries::SPACE_META, $this->space_id );
+		buddynext_service( 'moderation' )->suspend( $this->member, 'test', 7 );
+		wp_set_current_user( $this->member );
+		wp_cache_flush();
+
+		$request = new \WP_REST_Request( 'POST', "/buddynext/v1/me/albums/{$album}/items" );
+		$request->set_body_params( array( 'media_ids' => array( 1 ) ) );
+		$this->assertSame( 403, rest_do_request( $request )->get_status() );
+	}
+
+	public function test_a_suspension_does_not_move_an_article_already_in_the_space(): void {
+		$post = self::factory()->post->create_and_get( array( 'post_author' => $this->member ) );
+		update_post_meta( $post->ID, \BuddyNext\Feed\BlogPostListener::SPACE_META, $this->space_id );
+		buddynext_service( 'moderation' )->suspend( $this->member, 'test', 7 );
+		wp_cache_flush();
+
+		$space_for = new \ReflectionMethod( \BuddyNext\Feed\BlogPostListener::class, 'space_for' );
+		$this->assertSame( $this->space_id, $space_for->invoke( null, $post ) );
+	}
 }

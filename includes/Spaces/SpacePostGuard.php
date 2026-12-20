@@ -146,7 +146,9 @@ class SpacePostGuard {
 	 * Whether a member may put something INTO a space: a post, a photo, an album,
 	 * a file. One rule for all of them, so a Space set to "only owners post" is not
 	 * quietly open to members through the media drive, and an archived Space is
-	 * read-only for everyone, owner included.
+	 * read-only for everyone, owner included. A suspended member contributes
+	 * nothing (site admins exempt, as in PermissionService::can()), so the drive,
+	 * galleries and article association close with the post route.
 	 *
 	 * @param int $space_id Space ID.
 	 * @param int $user_id  User ID.
@@ -159,13 +161,16 @@ class SpacePostGuard {
 		if ( buddynext_service( 'spaces' )->is_archived( $space_id ) ) {
 			return false;
 		}
+		if ( ! SpaceVisibility::is_site_admin( $user_id ) && buddynext_service( 'moderation' )->is_suspended( $user_id ) ) {
+			return false;
+		}
 		return self::can_post( $space_id, $user_id );
 	}
 
 	/**
 	 * Whether POST /posts with this space_id would let the member post: the
-	 * route's role-map gate (buddynext-spaces/post, which also refuses a space
-	 * ban and a suspension) plus can_contribute() (archived, who_can_post). Space
+	 * route's role-map gate (buddynext-spaces/post: role map and space ban) plus
+	 * can_contribute() (archived, suspension, who_can_post). Space
 	 * REST responses expose it as `can_post`, so the app shows its composer only
 	 * where the server accepts the post.
 	 *

@@ -576,6 +576,11 @@ class BlogPostListener implements ListenerInterface {
 		if ( \BuddyNext\Spaces\SpaceService::TYPE_OPEN !== (string) ( $space['type'] ?? '' ) ) {
 			return $space_id;
 		}
+		// A suspension blocks new contributions only; it must not move an article
+		// already in the space out of it on a re-save (it would stay moved after the lift).
+		if ( buddynext_service( 'moderation' )->is_suspended( (int) $post->post_author ) ) {
+			return $space_id;
+		}
 		return self::space_accepts_article( $space_id, (int) $post->post_author ) ? $space_id : 0;
 	}
 
