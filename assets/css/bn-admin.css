@@ -304,15 +304,24 @@
 	margin-block-end: 0;
 }
 
+/* Notice text uses the --bn-*-text inks (bn-base.css), not the raw tone: the raw
+   amber read 2.9:1 on its own tint, and the -text mix holds 4.5:1 on the tint in
+   light and dark. */
 .bn-notice-success {
 	background: var(--bn-a-green-bg);
-	color: var(--bn-a-green);
+	color: var(--bn-success-text);
 	border: 1px solid var(--bn-a-green-bg);
+}
+
+/* A link in a notice takes the notice ink (underlined, so still a link): WordPress's
+   admin blue measured 4.4:1 on the amber tint. */
+.bn-notice a {
+	color: inherit;
 }
 
 .bn-notice-error {
 	background: var(--bn-a-red-bg);
-	color: var(--bn-a-red);
+	color: var(--bn-danger-text);
 	border: 1px solid var(--bn-a-red-bg);
 }
 
@@ -322,13 +331,13 @@
    primitive only covers half of what the screens actually say. */
 .bn-notice-warning {
 	background: var(--bn-a-amber-bg);
-	color: var(--bn-a-amber);
+	color: var(--bn-warn-text);
 	border: 1px solid var(--bn-a-amber-bg);
 }
 
 .bn-notice-info {
 	background: var(--bn-a-info-bg);
-	color: var(--bn-a-info);
+	color: var(--bn-info-text);
 	border: 1px solid var(--bn-a-info-bg);
 }
 
