@@ -3286,6 +3286,9 @@ class SpaceController extends BaseRestController {
 			if ( in_array( $result->get_error_code(), array( 'already_member', 'already_invited', 'member_not_found' ), true ) ) {
 				return buddynext_can( $inviter_id, 'buddynext-moderation/review-queue' ) ? $result : $this->invite_not_sent();
 			}
+			if ( 'space_banned' === $result->get_error_code() ) {
+				return $this->banned_invite_refusal( $result, $space_id, $inviter_id );
+			}
 			// 403 unless the service named its own status (staff see member_not_found as 404).
 			$data = $result->get_error_data();
 			$this->merge_error_data( $result, array( 'status' => is_array( $data ) && isset( $data['status'] ) ? (int) $data['status'] : 403 ) );
@@ -3351,6 +3354,9 @@ class SpaceController extends BaseRestController {
 				if ( in_array( $invited->get_error_code(), array( 'already_member', 'already_invited' ), true ) ) {
 					return $invited;
 				}
+				if ( 'space_banned' === $invited->get_error_code() ) {
+					return $this->banned_invite_refusal( $invited, $space_id, $inviter_id );
+				}
 				$this->merge_error_data( $invited, array( 'status' => 403 ) );
 				return $invited;
 			}
@@ -3383,6 +3389,20 @@ class SpaceController extends BaseRestController {
 			__( "This person can't be invited right now. If they already have an invitation, they can use that one.", 'buddynext' ),
 			array( 'status' => 409 )
 		);
+	}
+
+	/**
+	 * A ban is named only to an inviter who can already read the space's ban list
+	 * (GET /spaces/{id}/bans: space owner, moderator or site admin); anyone else
+	 * gets the neutral refusal, so an invite cannot be used to probe bans.
+	 *
+	 * @param WP_Error $banned     The service's space_banned refusal.
+	 * @param int      $space_id   Space ID.
+	 * @param int      $inviter_id Inviting user.
+	 * @return WP_Error
+	 */
+	private function banned_invite_refusal( WP_Error $banned, int $space_id, int $inviter_id ): WP_Error {
+		return buddynext_can( $inviter_id, 'buddynext-moderate-space', array( 'space_id' => $space_id ) ) ? $banned : $this->invite_not_sent();
 	}
 
 	/**

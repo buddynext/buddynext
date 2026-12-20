@@ -281,6 +281,8 @@ class MemberDirectoryService {
 	 *   'space_id'          (int)     — restrict to active members of this space.
 	 *   'exclude_space_id'  (int)     — leave out active members of this space (the invite
 	 *                                   picker). The caller gates it on the roster.
+	 *   'exclude_space_bans' (bool)    — with exclude_space_id, also leave out users banned
+	 *                                   from it. The caller gates it on the ban list.
 	 *   'connection_status' (string)  — 'connections' restricts to accepted connections
 	 *                                   of the viewer. 'everyone' (default) applies no filter.
 	 *   'online_only'       (bool)    — restrict to users active within PresenceService::online_window().
@@ -512,6 +514,11 @@ class MemberDirectoryService {
 			// A primary-key (space_id, user_id) probe per row.
 			$where_clauses[] = "NOT EXISTS ( SELECT 1 FROM {$wpdb->prefix}bn_space_members sx WHERE sx.space_id = %d AND sx.user_id = u.ID AND sx.status = 'active' )";
 			$params[]        = $exclude_space_id;
+			if ( ! empty( $filters['exclude_space_bans'] ) ) {
+				// Primary-key (space_id, user_id) probe, as above.
+				$where_clauses[] = "NOT EXISTS ( SELECT 1 FROM {$wpdb->prefix}bn_space_bans bx WHERE bx.space_id = %d AND bx.user_id = u.ID )";
+				$params[]        = $exclude_space_id;
+			}
 		}
 
 		if ( $online_only ) {

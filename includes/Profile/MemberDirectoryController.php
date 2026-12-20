@@ -111,7 +111,7 @@ class MemberDirectoryController extends BaseRestController {
 						'type'              => 'integer',
 						'sanitize_callback' => 'absint',
 						'default'           => 0,
-						'description'       => 'Space ID. Leave out the active members of this space - used by the space invite picker so it never offers someone the invite route would refuse. Ignored when the viewer cannot see that space roster.',
+						'description'       => 'Space ID. Leave out the active members of this space, and its banned members when the viewer can read its ban list - used by the space invite picker so it never offers someone the invite route would refuse. Ignored when the viewer cannot see that space roster.',
 					),
 				),
 			)
@@ -175,6 +175,9 @@ class MemberDirectoryController extends BaseRestController {
 			$space = ( new \BuddyNext\Spaces\SpaceService() )->get( $exclude_space );
 			if ( \BuddyNext\Spaces\SpaceVisibility::can_view_roster( $space, $viewer_id ) ) {
 				$filters['exclude_space_id'] = $exclude_space;
+				// Banned members too, but only for a viewer who may already read the ban
+				// list; for anyone else a missing name would reveal the ban.
+				$filters['exclude_space_bans'] = buddynext_can( $viewer_id, 'buddynext-moderate-space', array( 'space_id' => $exclude_space ) );
 			}
 		}
 

@@ -461,6 +461,15 @@ class SpaceMemberService {
 
 		$current_status = $this->get_status( $space_id, $invited_user_id );
 
+		// A ban wins over an invitation, or the invite would be one join() refuses.
+		if ( 'banned' === $current_status || $this->is_hard_banned( $space_id, $invited_user_id ) ) {
+			return new WP_Error(
+				'space_banned',
+				__( 'This member is banned from this space. Lift the ban first.', 'buddynext' ),
+				array( 'status' => 409 )
+			);
+		}
+
 		if ( 'active' === $current_status ) {
 			return new WP_Error(
 				'already_member',
@@ -1009,7 +1018,8 @@ class SpaceMemberService {
 	 *
 	 * @param int $space_id Space ID.
 	 * @param int $user_id  User ID.
-	 * @return string|null 'active', 'pending', 'invited', 'banned', or null.
+	 * @return string|null 'active', 'pending', 'invited', 'banned', or null. A row
+	 *                     sitting beside a bn_space_bans row reads 'banned': the ban wins.
 	 */
 	public function get_status( int $space_id, int $user_id ): ?string {
 		$cache_key = "status_{$space_id}_{$user_id}";
@@ -1024,7 +1034,10 @@ class SpaceMemberService {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$status = $wpdb->get_var(
 			$wpdb->prepare(
-				"SELECT status FROM {$wpdb->prefix}bn_space_members WHERE space_id = %d AND user_id = %d",
+				"SELECT IF( b.user_id IS NULL, m.status, 'banned' )
+				 FROM {$wpdb->prefix}bn_space_members m
+				 LEFT JOIN {$wpdb->prefix}bn_space_bans b ON b.space_id = m.space_id AND b.user_id = m.user_id
+				 WHERE m.space_id = %d AND m.user_id = %d",
 				$space_id,
 				$user_id
 			)
@@ -1910,7 +1923,8 @@ class SpaceMemberService {
 	 *
 	 * Powers the directory grid, which previously ran an inline IN(...) query to
 	 * decorate each card with the viewer's role/status. Returns only the spaces
-	 * the user has a row in; absent space IDs mean "not a member".
+	 * the user has a row in; absent space IDs mean "not a member". A row beside a
+	 * ban reads 'banned', as get_status() does.
 	 *
 	 * @param int   $user_id   Member to look up.
 	 * @param int[] $space_ids Space IDs to check.
@@ -1934,9 +1948,10 @@ class SpaceMemberService {
 		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT space_id, role, status
-				 FROM {$wpdb->prefix}bn_space_members
-				 WHERE user_id = %d AND space_id IN ( {$placeholders} )",
+				"SELECT m.space_id, m.role, IF( b.user_id IS NULL, m.status, 'banned' ) AS status
+				 FROM {$wpdb->prefix}bn_space_members m
+				 LEFT JOIN {$wpdb->prefix}bn_space_bans b ON b.space_id = m.space_id AND b.user_id = m.user_id
+				 WHERE m.user_id = %d AND m.space_id IN ( {$placeholders} )",
 				$user_id,
 				...$space_ids
 			),
