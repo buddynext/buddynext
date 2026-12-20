@@ -348,4 +348,45 @@ class BridgeCardLiveTest extends \WP_UnitTestCase {
 		$this->assertStringContainsString( 'href="https://example.test/course/1/"', $html );
 		$this->assertStringContainsString( '>View certificate<', $html, 'Different from the title now, so it stays.' );
 	}
+
+	/**
+	 * The REST card names the object the bridge answered for, so an app routes without parsing URLs.
+	 * Old code dropped object_type/object_id from the card.
+	 */
+	public function test_rest_card_names_the_object_the_bridge_answered_for(): void {
+		add_filter(
+			'buddynext_card_live',
+			static fn( array $answers, string $type, array $cards ): array => 'widget' === $type
+				? array(
+					40 => array(
+						'object_type' => 'widget',
+						'object_id'   => (int) $cards[40]['widget_id'],
+					),
+				)
+				: $answers,
+			10,
+			3
+		);
+		$items = array(
+			array(
+				'id'        => 40,
+				'type'      => 'widget',
+				'link_meta' => array( 'widget_id' => 9 ),
+			),
+			array(
+				'id'        => 41,
+				'type'      => 'widget',
+				'link_meta' => array(),
+			),
+		);
+		IntegrationActivity::prime_live( $items, 0 );
+
+		$named = IntegrationActivity::enrich_item( $items[0], 0 )['card'];
+		$this->assertSame( 'widget', $named['object_type'] );
+		$this->assertSame( 9, $named['object_id'] );
+
+		$unnamed = IntegrationActivity::enrich_item( $items[1], 0 )['card'];
+		$this->assertNull( $unnamed['object_type'], 'No answer: no object, the app opens the web link.' );
+		$this->assertNull( $unnamed['object_id'] );
+	}
 }

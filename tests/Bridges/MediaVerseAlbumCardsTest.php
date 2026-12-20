@@ -144,6 +144,8 @@ class MediaVerseAlbumCardsTest extends \WP_UnitTestCase {
 		$b = $this->album();
 		$answers = ( new MediaVerseAlbumCards() )->live_cards( array(), 'album', array( 11 => array( 'album_id' => $a ), 12 => array( 'album_id' => $b ) ), 0 );
 		$this->assertSame( 'Summer trip', $answers[11]['title'] );
+		$this->assertSame( 'album', $answers[11]['object_type'] );
+		$this->assertSame( $a, $answers[11]['object_id'] );
 		$this->assertSame( '3 items', $answers[11]['facts'][0]['text'] );
 		$this->assertSame( 'https://example.test/cover.jpg', $answers[11]['image'] );
 		$this->assertCount( 1, self::$primed, 'one prime for the whole page' );

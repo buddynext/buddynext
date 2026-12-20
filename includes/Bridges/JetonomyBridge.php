@@ -966,7 +966,10 @@ class JetonomyBridge {
 			if ( ! isset( $rows[ $topic ] ) ) {
 				continue;
 			}
-			$answers[ $post_id ] = self::discussion_card( (array) $rows[ $topic ], $rows[ $topic ]->tags );
+			$answers[ $post_id ] = self::discussion_card( (array) $rows[ $topic ], $rows[ $topic ]->tags ) + array(
+				'object_type' => 'discussion',
+				'object_id'   => (int) $topic,
+			);
 		}
 
 		return $answers;

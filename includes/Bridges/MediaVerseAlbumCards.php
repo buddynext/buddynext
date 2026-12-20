@@ -232,8 +232,10 @@ class MediaVerseAlbumCards {
 
 		foreach ( $allowed as $post_id => $album_id ) {
 			$answer = array(
-				'title' => get_the_title( $album_id ),
-				'url'   => (string) get_permalink( $album_id ),
+				'title'       => get_the_title( $album_id ),
+				'url'         => (string) get_permalink( $album_id ),
+				'object_type' => self::TYPE,
+				'object_id'   => $album_id,
 			);
 			$count  = (int) $albums->viewable_item_count( $album_id, $viewer );
 			if ( $count > 0 ) {

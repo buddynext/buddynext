@@ -1134,8 +1134,10 @@ class WPMediaVerseBridge {
 			}
 			self::$players[ $post_id ] = $d;
 			$answer                    = array(
-				'title' => (string) $d['title'],
-				'url'   => (string) $d['permalink'],
+				'title'       => (string) $d['title'],
+				'url'         => (string) $d['permalink'],
+				'object_type' => 'media',
+				'object_id'   => $media_id,
 			);
 			if ( '' !== (string) $d['thumb'] && MediaClient::default_video_poster() !== (string) $d['thumb'] ) {
 				$answer['image'] = (string) $d['thumb'];
