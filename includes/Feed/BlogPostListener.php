@@ -532,11 +532,13 @@ class BlogPostListener implements ListenerInterface {
 	 *
 	 * @since 1.3.0
 	 *
-	 * @param int $space_id Space id.
-	 * @param int $author   Article author.
+	 * @param int  $space_id          Space id.
+	 * @param int  $author            Article author.
+	 * @param bool $stored            True when re-checking an association already
+	 *                                stored: the author's suspension is not applied.
 	 * @return bool
 	 */
-	public static function space_accepts_article( int $space_id, int $author ): bool {
+	public static function space_accepts_article( int $space_id, int $author, bool $stored = false ): bool {
 		if ( $space_id <= 0 || $author <= 0 || ! self::space_enabled( $space_id ) ) {
 			return false;
 		}
@@ -544,7 +546,9 @@ class BlogPostListener implements ListenerInterface {
 		if ( null === $space || \BuddyNext\Spaces\SpaceService::TYPE_OPEN !== (string) ( $space['type'] ?? '' ) ) {
 			return false;
 		}
-		return \BuddyNext\Spaces\SpacePostGuard::can_contribute( $space_id, $author );
+		return $stored
+			? \BuddyNext\Spaces\SpacePostGuard::can_contribute_ignoring_suspension( $space_id, $author )
+			: \BuddyNext\Spaces\SpacePostGuard::can_contribute( $space_id, $author );
 	}
 
 	/**
@@ -577,11 +581,9 @@ class BlogPostListener implements ListenerInterface {
 			return $space_id;
 		}
 		// A suspension blocks new contributions only; it must not move an article
-		// already in the space out of it on a re-save (it would stay moved after the lift).
-		if ( buddynext_service( 'moderation' )->is_suspended( (int) $post->post_author ) ) {
-			return $space_id;
-		}
-		return self::space_accepts_article( $space_id, (int) $post->post_author ) ? $space_id : 0;
+		// already in the space out of it on a re-save (it would stay moved after the
+		// lift). Every other rule still applies.
+		return self::space_accepts_article( $space_id, (int) $post->post_author, true ) ? $space_id : 0;
 	}
 
 	/**

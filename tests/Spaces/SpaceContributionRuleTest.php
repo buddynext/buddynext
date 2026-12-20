@@ -110,4 +110,43 @@ class SpaceContributionRuleTest extends \WP_UnitTestCase {
 		$space_for = new \ReflectionMethod( \BuddyNext\Feed\BlogPostListener::class, 'space_for' );
 		$this->assertSame( $this->space_id, $space_for->invoke( null, $post ) );
 	}
+
+	/** space_for() on an article already linked to this space. */
+	private function stored_space_for_article( callable $before ): int {
+		$post = self::factory()->post->create_and_get( array( 'post_author' => $this->member ) );
+		update_post_meta( $post->ID, \BuddyNext\Feed\BlogPostListener::SPACE_META, $this->space_id );
+		$before();
+		wp_cache_flush();
+		$space_for = new \ReflectionMethod( \BuddyNext\Feed\BlogPostListener::class, 'space_for' );
+		return (int) $space_for->invoke( null, $post );
+	}
+
+	public function test_a_suspended_and_banned_authors_article_leaves_the_space(): void {
+		$this->assertSame(
+			0,
+			$this->stored_space_for_article(
+				function (): void {
+					buddynext_service( 'moderation' )->suspend( $this->member, 'test', 7 );
+					( new SpaceMemberService() )->ban_from_space( $this->space_id, $this->member, $this->owner );
+				}
+			),
+			'a suspension must not shield a ban'
+		);
+	}
+
+	public function test_a_suspended_authors_article_in_an_archived_space_follows_the_same_rule(): void {
+		$archive = function (): void {
+			( new SpaceService() )->archive( $this->space_id, $this->owner );
+		};
+		$not_suspended = $this->stored_space_for_article( $archive );
+		( new SpaceService() )->unarchive( $this->space_id, $this->owner );
+		$suspended = $this->stored_space_for_article(
+			function () use ( $archive ): void {
+				buddynext_service( 'moderation' )->suspend( $this->member, 'test', 7 );
+				$archive();
+			}
+		);
+		$this->assertSame( 0, $not_suspended );
+		$this->assertSame( $not_suspended, $suspended, 'suspended or not, an archived space gives the same answer' );
+	}
 }

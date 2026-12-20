@@ -155,13 +155,26 @@ class SpacePostGuard {
 	 * @return bool
 	 */
 	public static function can_contribute( int $space_id, int $user_id ): bool {
+		if ( $user_id > 0 && ! SpaceVisibility::is_site_admin( $user_id ) && buddynext_service( 'moderation' )->is_suspended( $user_id ) ) {
+			return false;
+		}
+		return self::can_contribute_ignoring_suspension( $space_id, $user_id );
+	}
+
+	/**
+	 * The contribution rule without the suspension gate: archived, membership, ban
+	 * (a banned member has no active row) and who_can_post. Only for re-checking
+	 * something already in the space, which a suspension alone must not move.
+	 *
+	 * @param int $space_id Space ID.
+	 * @param int $user_id  User ID.
+	 * @return bool
+	 */
+	public static function can_contribute_ignoring_suspension( int $space_id, int $user_id ): bool {
 		if ( $space_id <= 0 || $user_id <= 0 ) {
 			return false;
 		}
 		if ( buddynext_service( 'spaces' )->is_archived( $space_id ) ) {
-			return false;
-		}
-		if ( ! SpaceVisibility::is_site_admin( $user_id ) && buddynext_service( 'moderation' )->is_suspended( $user_id ) ) {
 			return false;
 		}
 		return self::can_post( $space_id, $user_id );
