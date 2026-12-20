@@ -363,6 +363,32 @@ class FeedEnrichmentTest extends \WP_UnitTestCase {
 	}
 
 	/**
+	 * An administrator (a moderator of everything) on another member's post, and the
+	 * author on a post that is not published, are refused by the flag and the route alike.
+	 *
+	 * @return void
+	 */
+	public function test_can_pin_is_false_for_an_admin_and_an_unpublished_post(): void {
+		$own = current( array_filter( $this->items( '/buddynext/v1/users/' . $this->author . '/feed' ), static fn( $i ) => empty( $i['space_id'] ) ) );
+
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		$seen = current( array_filter( $this->items( '/buddynext/v1/users/' . $this->author . '/feed' ), static fn( $i ) => (int) $i['id'] === (int) $own['id'] ) );
+		$this->assertFalse( $seen['viewer_state']['can_pin'], 'An admin may not pin a member\'s post.' );
+		$this->assertSame( 403, $this->server->dispatch( new WP_REST_Request( 'POST', '/buddynext/v1/posts/' . (int) $own['id'] . '/pin' ) )->get_status() );
+
+		foreach ( array( 'draft', 'pending', 'scheduled' ) as $status ) {
+			$this->assertNotNull( PostService::pin_refusal( array( 'status' => $status ) + $own, $this->author ), $status . ' is not pinnable.' );
+		}
+		$this->assertNull( PostService::pin_refusal( $own, $this->author ) );
+
+		global $wpdb;
+		$wpdb->update( $wpdb->prefix . 'bn_posts', array( 'status' => 'draft' ), array( 'id' => (int) $own['id'] ) );
+		wp_cache_flush();
+		wp_set_current_user( $this->author );
+		$this->assertSame( 409, $this->server->dispatch( new WP_REST_Request( 'POST', '/buddynext/v1/posts/' . (int) $own['id'] . '/pin' ) )->get_status(), 'The route refuses the draft the flag refused.' );
+	}
+
+	/**
 	 * The my_share field is true once the viewer actually shares.
 	 *
 	 * Guards against a field that is present but always false — the shape
