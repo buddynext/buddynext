@@ -501,6 +501,8 @@ Pro's **Email me a login link** feature (Features entry `login-link`, off by def
 | `POST /auth/login-link` | `user` (email or username), `redirect_to` | Always the same generic 200 for an existing account, a missing one, an administrator, a held member or an ineligible one. 429 `bn_auth_rate_limited` when over a cap, 403 `bn_login_ip` for a blocked network. |
 | `POST /auth/login-link/redeem` | `token`, `redirect_to` | The `/auth/login` shape: `success` and `redirect_to`, or `twofa_required`, `twofa_token` and `email_hint` when a code is still due. `Cache-Control: no-store`. A used, expired or unknown token is 400. |
 
+**Signing in the mobile app with a link.** The app asks for the link with `redirect_to` set to the connect-app bridge, `{auth}/connect-app/?scheme=<app scheme>&state=<app nonce>`. The emailed link carries that destination, redeem returns it, and the bridge's approve screen mints a normal Application Password and hands it to the app through the scheme with the app's `state`. A used or expired link shows the "This link is no longer valid" screen, and its Send me a new link button keeps the same destination. The mint answers 403 `app_disabled_no_license` while the app is off.
+
 How it behaves:
 
 - A request does one lookup and queues one background job (`buddynextpro_login_link_send`, Action Scheduler with a WP-Cron fallback) carrying the user id or `0`, never the address. The job decides eligibility, stores the SHA-256 of a 32-byte token in `bn_verify_tokens` with `type = 'login_link'` (15 minutes, a new request replaces the old row), then fires `buddynextpro_login_link_created( $user_id, $url )`, which Pro's `login_link` email template answers.
