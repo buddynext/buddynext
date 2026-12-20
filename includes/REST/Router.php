@@ -54,7 +54,27 @@ class Router {
 	 */
 	public function register(): void {
 		add_action( 'rest_api_init', array( $this, 'register_routes' ) );
+		add_filter( 'rest_allowed_cors_headers', array( $this, 'allow_idempotency_header' ) );
 		ConditionalGet::register();
+	}
+
+	/**
+	 * Allow the Idempotency-Key header in cross-origin REST requests.
+	 *
+	 * A web client replaying its offline outbox sends the header on create
+	 * routes; without it in Access-Control-Allow-Headers the browser blocks the
+	 * preflight, so the replay never reaches the site. Native apps are not
+	 * affected. Another plugin may already add it, so it is added once.
+	 *
+	 * @param mixed $headers Allowed request headers.
+	 * @return array<int, string>
+	 */
+	public function allow_idempotency_header( $headers ): array {
+		$headers = is_array( $headers ) ? $headers : array();
+		if ( ! in_array( strtolower( Idempotency::HEADER ), array_map( 'strtolower', $headers ), true ) ) {
+			$headers[] = Idempotency::HEADER;
+		}
+		return $headers;
 	}
 
 	/**
