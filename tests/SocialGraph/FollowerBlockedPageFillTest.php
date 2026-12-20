@@ -170,7 +170,7 @@ class FollowerBlockedPageFillTest extends \WP_UnitTestCase {
 
 	/**
 	 * A request that still sends the retired `page` param gets a loud deprecation
-	 * signal — a Deprecation header and a `deprecated` note in the payload.
+	 * signal in the headers only; the body keeps its shape.
 	 *
 	 * @return void
 	 */
@@ -181,10 +181,9 @@ class FollowerBlockedPageFillTest extends \WP_UnitTestCase {
 
 		$headers = $response->get_headers();
 		$this->assertArrayHasKey( 'Deprecation', $headers, 'A page= request must carry a Deprecation header.' );
+		$this->assertArrayHasKey( 'Warning', $headers, 'A page= request must carry a Warning header.' );
 
-		$body = $response->get_data();
-		$this->assertArrayHasKey( 'deprecated', $body, 'A page= request must carry a deprecated note in the payload.' );
-		$this->assertSame( 'page', $body['deprecated']['param'] ?? '' );
+		$this->assertArrayNotHasKey( 'deprecated', $response->get_data(), 'Deprecation is signalled in headers, never by changing the body.' );
 	}
 
 	/**

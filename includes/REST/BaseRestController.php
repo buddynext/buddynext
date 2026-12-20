@@ -519,13 +519,15 @@ abstract class BaseRestController {
 	 * per_page + cursor. `page` is no longer read, but an old app build that still
 	 * sends it would otherwise get page one back for every value and loop forever on
 	 * the first cursor page with no signal that anything is wrong. So a request that
-	 * carries `page` gets a standard Deprecation + Warning header pair AND a
-	 * `deprecated` note in the payload — the old client fails loud instead of looping
-	 * silently. The route deliberately does NOT register `page`, so this is the only
-	 * place it is acknowledged (card 10284805802).
+	 * carries `page` gets a standard Deprecation + Warning header pair, so the old
+	 * client fails loud instead of looping silently. The route deliberately does NOT
+	 * register `page`, so this is the only place it is acknowledged (card 10284805802).
+	 *
+	 * Headers only, never the body: a key added to a bare JSON list turns it into an
+	 * object and breaks every Array.isArray client (card 10624535707).
 	 *
 	 * @param WP_REST_Request  $request  Incoming request.
-	 * @param WP_REST_Response $response Response to stamp; its data gains a `deprecated` note.
+	 * @param WP_REST_Response $response Response to stamp with headers; its data is untouched.
 	 * @return void
 	 */
 	protected function flag_deprecated_page_param( WP_REST_Request $request, WP_REST_Response $response ): void {
@@ -540,15 +542,5 @@ abstract class BaseRestController {
 		// the headers without parsing the body.
 		$response->header( 'Deprecation', 'true' );
 		$response->header( 'Warning', '299 - "' . str_replace( '"', "'", $message ) . '"' );
-
-		$data = $response->get_data();
-		if ( is_array( $data ) ) {
-			$data['deprecated'] = array(
-				'param'   => 'page',
-				'use'     => 'cursor',
-				'message' => $message,
-			);
-			$response->set_data( $data );
-		}
 	}
 }

@@ -25834,20 +25834,6 @@
                             "array",
                             "object"
                         ]
-                    },
-                    "deprecated": {
-                        "type": "object",
-                        "properties": {
-                            "param": {
-                                "type": "string"
-                            },
-                            "use": {
-                                "type": "string"
-                            },
-                            "message": {
-                                "type": "string"
-                            }
-                        }
                     }
                 }
             },

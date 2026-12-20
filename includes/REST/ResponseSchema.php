@@ -3049,20 +3049,6 @@ final class ResponseSchema {
 						'object',
 					),
 				),
-				'deprecated'  => array(
-					'type'       => 'object',
-					'properties' => array(
-						'param'   => array(
-							'type' => 'string',
-						),
-						'use'     => array(
-							'type' => 'string',
-						),
-						'message' => array(
-							'type' => 'string',
-						),
-					),
-				),
 			),
 		);
 	}

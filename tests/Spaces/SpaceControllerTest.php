@@ -288,6 +288,33 @@ class SpaceControllerTest extends \WP_Test_REST_TestCase {
 		$this->assertSame( 200, $response->get_status() );
 	}
 
+	/**
+	 * A legacy page=1 request still gets a bare JSON list of members, with the
+	 * deprecation in the headers. A body key would turn the list into an object
+	 * and empty the app's roster (card 10624535707).
+	 */
+	public function test_get_space_members_page_param_keeps_list_and_sends_deprecation_header(): void {
+		$space_id = $this->space_service->create(
+			$this->owner_id,
+			array(
+				'name' => 'Paged Members Space',
+				'slug' => 'paged-members-space',
+				'type' => 'open',
+			)
+		);
+
+		$request = new WP_REST_Request( 'GET', '/buddynext/v1/spaces/' . $space_id . '/members' );
+		$request->set_param( 'page', 1 );
+		$response = rest_do_request( $request );
+		$data     = $response->get_data();
+
+		$this->assertSame( 200, $response->get_status() );
+		$this->assertSame( 'true', $response->get_headers()['Deprecation'] ?? null, 'page= is flagged in the Deprecation header.' );
+		$this->assertTrue( is_array( $data ) && array_is_list( $data ), 'The roster stays a JSON list.' );
+		$this->assertNotEmpty( $data, 'The owner is on the roster.' );
+		$this->assertSame( wp_json_encode( array_values( $data ) ), wp_json_encode( $data ), 'Encodes as [..], not {"0":..}.' );
+	}
+
 	/* ── Surface 1 (directory) ─────────────────────────────────────── */
 
 	/**
