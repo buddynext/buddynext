@@ -229,7 +229,7 @@ BuddyNext owns the member profile. Opening Jetonomy's own profile directly (`{ba
 A BuddyNext space links to a Jetonomy forum through the option `bn_space_{space_id}_jetonomy_forum_id`. The forum is created the first time a member opens a forumless space's Discussions tab (no empty forums are pre-created):
 
 - **Web:** the tab links to `/spaces/?bn_provision_forum={space_id}`; `maybe_provision_and_redirect()` (on `template_redirect:5`) provisions the forum and redirects to it.
-- **App / REST:** `POST /buddynext/v1/spaces/{id}/forum` provisions (or fetches) the forum and returns `{ forum_id, forum_url }`.
+- **App / REST:** `GET /buddynext/v1/spaces/{id}` carries `forum_id` and `can_provision` and never creates a forum; `POST /buddynext/v1/spaces/{id}/forum` is the explicit create (or fetch) and returns `{ forum_id, forum_url, can_provision }`.
 
 Both paths gate provisioning on `buddynext-moderate-space` (space owner/moderator, plus site admins) - an arbitrary logged-in member cannot provision a forum on a space they do not moderate.
 

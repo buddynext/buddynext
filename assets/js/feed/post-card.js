@@ -3257,11 +3257,15 @@ store( 'buddynext/post-card', {
 				} );
 				if ( res.ok ) {
 					const data = res.data;
-					if ( window.bnToast ) { window.bnToast( t( 'voteRecorded', 'Vote recorded' ) ); }
+					// The same option again takes the vote back: follow what the server says.
+					const taken = data.voted !== false;
+					if ( window.bnToast ) {
+						window.bnToast( taken ? t( 'voteRecorded', 'Vote recorded' ) : t( 'voteRemoved', 'Vote removed' ) );
+					}
 					if ( data.results ) {
 						const total = data.results.reduce( ( s, r ) => s + r.vote_count, 0 );
 						ctx.pollTotalVotes    = total;
-						ctx.pollVotedOptionId = optionId;
+						ctx.pollVotedOptionId = taken ? ( data.option_id || optionId ) : 0;
 						ctx.pollOptions       = data.results.map( ( r ) => ( {
 							id:    r.id,
 							text:  r.option_text,

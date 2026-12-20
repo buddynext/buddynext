@@ -75,9 +75,9 @@ The related service seams - `PostService::set_schedule()`, `clear_schedule()`, `
 
 | Method | Path | Auth | Purpose |
 |---|---|---|---|
-| POST | `/posts/(?P<id>[\d]+)/vote` | auth | Cast (or change) the current user's vote on a poll post. |
+| POST | `/posts/(?P<id>[\d]+)/vote` | auth | Cast or change the current user's vote; the same option again takes it back. Answers `voted` and `option_id` as they stand after the call, `vote_final`, and `results`. |
 | GET | `/posts/(?P<id>[\d]+)/poll` | public | Poll options and their vote counts. |
-| GET | `/posts/(?P<id>[\d]+)/my-vote` | auth | The current user's vote on this poll, if any. |
+| GET | `/posts/(?P<id>[\d]+)/my-vote` | auth | The current user's vote on this poll (`option_id`, or null), and `vote_final`: true once the poll's deadline has passed, so the vote can no longer change or be taken back. Poll posts in any feed carry the same `vote_final`. |
 
 ### Share routes
 

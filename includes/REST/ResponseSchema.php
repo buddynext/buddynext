@@ -1496,7 +1496,7 @@ final class ResponseSchema {
 			'title'      => 'poll',
 			'type'       => 'object',
 			'properties' => array(
-				'results' => array(
+				'results'    => array(
 					'type'  => 'array',
 					'items' => array(
 						'type'       => 'object',
@@ -1508,6 +1508,8 @@ final class ResponseSchema {
 						),
 					),
 				),
+				// True once the deadline has passed: no vote, change or take-back.
+				'vote_final' => array( 'type' => 'boolean' ),
 			),
 		);
 	}
@@ -1883,10 +1885,11 @@ final class ResponseSchema {
 				'spaces'           => array(
 					'type'       => 'object',
 					'properties' => array(
-						'can_create'       => array( 'type' => 'boolean' ),
-						'types'            => array( 'type' => 'array' ),
-						'default_type'     => array( 'type' => 'string' ),
-						'default_category' => array( 'type' => 'integer' ),
+						'can_create'            => array( 'type' => 'boolean' ),
+						'create_blocked_reason' => array( 'type' => array( 'string', 'null' ) ),
+						'types'                 => array( 'type' => 'array' ),
+						'default_type'          => array( 'type' => 'string' ),
+						'default_category'      => array( 'type' => 'integer' ),
 					),
 				),
 				'posting'          => array(
@@ -5378,7 +5381,8 @@ final class ResponseSchema {
 			'title'      => 'posts-my-vote',
 			'type'       => 'object',
 			'properties' => array(
-				'option_id' => array(),
+				'option_id'  => array(),
+				'vote_final' => array( 'type' => 'boolean' ),
 			),
 		);
 	}

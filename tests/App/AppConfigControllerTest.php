@@ -957,4 +957,51 @@ class AppConfigControllerTest extends \WP_UnitTestCase {
 		);
 		$this->assertSame( 'https://example.org/guidelines/', $this->get_config()['legal']['guidelines_url'] );
 	}
+
+	/**
+	 * A member who may not create a space is told why, in the create route's own words,
+	 * with no purchase link; one who may gets null.
+	 *
+	 * @return void
+	 */
+	public function test_spaces_carry_the_create_refusal_reason(): void {
+		wp_set_current_user( self::factory()->user->create() );
+		$this->assertTrue( $this->get_config()['spaces']['can_create'] );
+		$this->assertNull( $this->get_config()['spaces']['create_blocked_reason'] );
+
+		$deny = static fn( $allowed, $user_id, $capability ) => 'buddynext-spaces/create' === $capability ? false : $allowed;
+		add_filter( 'buddynext_user_can', $deny, 10, 3 );
+		$spaces = $this->get_config()['spaces'];
+		remove_filter( 'buddynext_user_can', $deny, 10 );
+
+		$this->assertFalse( $spaces['can_create'] );
+		$this->assertSame( \BuddyNext\Core\PermissionService::denied_error( get_current_user_id(), 'buddynext-spaces/create' )->get_error_message(), $spaces['create_blocked_reason'] );
+		$this->assertStringNotContainsString( 'http', (string) $spaces['create_blocked_reason'] );
+	}
+
+	/**
+	 * `live` is true unless the integration declares it is not open to members yet.
+	 *
+	 * @return void
+	 */
+	public function test_integrations_report_whether_the_partner_is_live(): void {
+		$this->register_integration( 'nolaunch', '1.0.0' );
+		add_filter(
+			'buddynext_integrations',
+			static function ( array $items ): array {
+				$items['prelaunch'] = array(
+					'label' => 'Prelaunch',
+					'live'  => false,
+				);
+				return $items;
+			}
+		);
+		\BuddyNext\Integrations\IntegrationRegistry::instance()->reset();
+
+		$integrations = $this->get_config()['integrations'];
+		$this->assertTrue( $integrations['nolaunch']['live'] );
+		$this->assertFalse( $integrations['prelaunch']['live'] );
+
+		$this->reset_integrations();
+	}
 }

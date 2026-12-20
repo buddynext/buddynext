@@ -419,6 +419,9 @@ class JetonomyBridge {
 
 		// App coverage: REST to provision/fetch a space's forum URL.
 		add_action( 'rest_api_init', array( $this, 'register_rest_routes' ) );
+		// GET /spaces/{id} says whether the space has a forum and who may start one, so a
+		// client reads it on view and POSTs /spaces/{id}/forum only as the explicit create.
+		add_filter( 'buddynext_rest_space_item', array( $this, 'add_forum_to_space_item' ), 10, 2 );
 
 		// Messaging is BuddyNext's native domain. When BN messaging is available,
 		// suppress Jetonomy Pro's private-messaging extension on the front end and
@@ -5163,6 +5166,28 @@ class JetonomyBridge {
 		$space_id = (int) $request['id'];
 		$this->unlink_space_discussion( $space_id );
 		return new \WP_REST_Response( $this->space_discussion_status( $space_id ), 200 );
+	}
+
+	/**
+	 * Add the space's forum facts to the single-space REST item.
+	 *
+	 * Read-only: a view never creates a forum. `forum_id` is 0 when the space has none;
+	 * `can_provision` is the same value POST /spaces/{id}/forum answers with (owner's
+	 * Discussions switch, the space's own switch, space moderator). Without Jetonomy, or below its
+	 * floor, this filter is not hooked and both keys are absent: read absent as 0 / false.
+	 *
+	 * @param array<string,mixed> $space     Single-space REST item.
+	 * @param int                 $viewer_id Current viewer (0 = guest).
+	 * @return array<string,mixed>
+	 */
+	public function add_forum_to_space_item( $space, $viewer_id ): array {
+		$space    = (array) $space;
+		$space_id = (int) ( $space['id'] ?? 0 );
+
+		$space['forum_id']      = $this->forum_id_for_space( $space_id );
+		$space['can_provision'] = $this->can_provision_forum( $space_id, (int) $viewer_id );
+
+		return $space;
 	}
 
 	/**

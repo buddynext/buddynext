@@ -73,6 +73,8 @@ class GamificationAchievements {
 					'has_nav'          => true,
 					'nav_label'        => __( 'Achievements', 'buddynext' ),
 					'has_feed'         => true,
+					// Before the owner launches it (1.7.2+), members earn and see nothing.
+					'live'             => ! function_exists( 'wb_gam_is_live' ) || wb_gam_is_live(),
 
 					/*
 					 * The engine's own REST namespace, so a client can reach what

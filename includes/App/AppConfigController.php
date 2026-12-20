@@ -410,12 +410,18 @@ class AppConfigController {
 			);
 		}
 
+		$viewer     = get_current_user_id();
+		$can_create = buddynext_can( $viewer, 'buddynext-spaces/create' );
+
 		return array(
-			'can_create'       => buddynext_can( get_current_user_id(), 'buddynext-spaces/create' ),
-			'types'            => $types,
-			'default_type'     => \BuddyNext\Spaces\SpaceTypeRegistry::instance()->default_type(),
-			'default_category' => buddynext_service( 'spaces' )->default_category_for( get_current_user_id() ),
-			'sub_spaces'       => \BuddyNext\Spaces\SpaceService::sub_spaces_enabled(),
+			'can_create'            => $can_create,
+			// Why not, in the words the create route itself refuses with (Pro rewords a
+			// plan refusal). Plain text only: no upgrade link in a store app (App Store 3.1.1).
+			'create_blocked_reason' => $can_create ? null : \BuddyNext\Core\PermissionService::denied_error( $viewer, 'buddynext-spaces/create' )->get_error_message(),
+			'types'                 => $types,
+			'default_type'          => \BuddyNext\Spaces\SpaceTypeRegistry::instance()->default_type(),
+			'default_category'      => buddynext_service( 'spaces' )->default_category_for( $viewer ),
+			'sub_spaces'            => \BuddyNext\Spaces\SpaceService::sub_spaces_enabled(),
 		);
 	}
 
@@ -569,6 +575,9 @@ class AppConfigController {
 				// folded in, or turning off a module's activity cards would also
 				// vanish its tab.
 				'enabled'        => buddynext_integration_enabled( $key, 'nav' ),
+				// False while the partner is installed but not open to members yet
+				// (Gamification before launch answers members with 403 wb_gam_not_live).
+				'live'           => (bool) ( $entry['live'] ?? true ),
 				// isset() is doing the null check too: the registry normalizes an
 				// undeclared version to null, and isset() is false for null.
 				'version'        => isset( $entry['version'] ) ? (string) $entry['version'] : null,

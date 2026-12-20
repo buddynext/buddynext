@@ -255,7 +255,7 @@ Top-level response keys:
 | `locale` | object | `default`, `languages`, and `strings_version` (cache-bust integer for the translated-strings fetch; filter `buddynext_app_strings_version`). |
 | `auth` | object | How the app signs a member in here: `social_providers`, `twofactor`, `register` (any sign-up accepted, invite links included), `register_mode` (open, approval, invite or closed; show Sign up only for open and approval), `app_passwords_available`, `connect_url`, `connect_schemes`. An absent key means "use the legacy authorize flow". |
 | `posting` | object | What the web composer reads: `default_privacy`, `edit_window_minutes`, `link_preview`, `emoji_picker`, `media_max_mb`, `report_reasons`. |
-| `spaces` | object | What the create-space form needs: `can_create`, `types` (each `key`, `label`, `join`), `default_type`, `default_category`, `sub_spaces`. |
+| `spaces` | object | What the create-space form needs: `can_create`, `create_blocked_reason` (plain sentence saying why not, the create route's own refusal text, no link; `null` when the viewer can create), `types` (each `key`, `label`, `join`), `default_type`, `default_category`, `sub_spaces`. |
 | `settings_tabs` | array | The Settings hub sections as `{ slug, label, url }`, add-on sections included. |
 
 ```bash
@@ -285,6 +285,7 @@ The `time.server_utc` field pairs with the timestamp contract above: the seam gi
 |---|---|
 | `enabled` | The owner's **nav** toggle for that integration (BuddyNext - Integrations). The nav aspect only: an owner who stops a partner posting activity cards (the `feed` toggle) keeps its tab. |
 | `version` | The partner plugin's own version, declared by the integration. `null` means the integration did not declare one - an honest "unknown", never a guess. Treat `null` as "cannot version-gate" rather than "too old". |
+| `live` | Whether the partner is open to members right now. WB Gamification 1.7.2+ reports `false` until the owner launches it (its member routes answer 403 `wb_gam_not_live` meanwhile); a partner with no launch step is always `true`. |
 
 Two rules the client must follow:
 

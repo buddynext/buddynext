@@ -36,7 +36,7 @@ As soon as you activate the plugin, BuddyNext sets up its community pages (feed,
 
 Your license key controls **plugin updates only** - it never switches features on or off. The free plugin activates itself the moment it is installed, with no key to enter. Pro adds its features on top and uses your paid license key purely to keep you on the latest version.
 
-Some features are extended by optional companion plugins. Direct messaging and media are powered by MediaVerse, forums in spaces by Jetonomy, points and badges by WB Gamification, and a jobs board by WP Career Board. Each is optional - install only what you need.
+Direct messaging and media are powered by MediaVerse, which BuddyNext requires. Other features come from optional companion plugins: forums in spaces from Jetonomy, points and badges from WB Gamification, and a jobs board from WP Career Board. Install only what you need.
 
 ## Free vs Pro
 
@@ -109,7 +109,7 @@ The free plugin covers everything a community needs to launch and run. Pro adds 
 | | White-label (Unlimited license only) | - | Pro |
 | | Native mobile app (native iOS/Android app, planned - not yet released, no date announced) | - | Coming |
 
-> **Note:** Photo and file posts, plus all direct messaging, are powered by the MediaVerse companion plugin, and who can message whom is a MediaVerse setting that BuddyNext displays. The messaging tab only appears when MediaVerse is active. Any extra messaging features beyond the basics come from MediaVerse's own editions, not from BuddyNext Pro. See the installation page for how to add it.
+> **Note:** Photo and file posts, plus all direct messaging, are powered by the MediaVerse companion plugin, and who can message whom is a MediaVerse setting that BuddyNext displays. Any extra messaging features beyond the basics come from MediaVerse's own editions, not from BuddyNext Pro. See the installation page for how to add it.
 
 > **Tip:** Pro upgrades are additive. Activating Pro never removes or changes a free feature you already rely on - it only adds new capabilities and unlocks Pro settings.
 

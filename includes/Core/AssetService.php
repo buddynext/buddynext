@@ -1367,6 +1367,7 @@ class AssetService {
 					'postPinFailed'             => __( 'Could not pin this post. Try again.', 'buddynext' ),
 					'postUnpinFailed'           => __( 'Could not unpin this post. Try again.', 'buddynext' ),
 					'voteRecorded'              => __( 'Vote recorded', 'buddynext' ),
+					'voteRemoved'               => __( 'Vote removed', 'buddynext' ),
 					'voteFailed'                => __( 'Could not record your vote. Try again.', 'buddynext' ),
 					'announcementEnded'         => __( 'Announcement ended', 'buddynext' ),
 					'announcementEndFailed'     => __( 'Could not end the announcement. Try again.', 'buddynext' ),

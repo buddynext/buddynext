@@ -664,6 +664,12 @@ class FeedController extends BaseRestController {
 				),
 			);
 
+			// A poll whose deadline passed takes no vote, change or take-back: say so, so a
+			// client hides the control. Read from the options the card already carries.
+			if ( 'poll' === ( $item['type'] ?? '' ) ) {
+				$item['vote_final'] = PollService::closed_by_options( (array) ( $item['poll_options'] ?? array() ) );
+			}
+
 			// Resolve attachment IDs to real URLs so a client can render the image. Without
 			// this a photo post carries only `media_ids` (bare ints) and the app has nothing
 			// to load. `media_ids` is kept for back-compat; `media` is the render source.
