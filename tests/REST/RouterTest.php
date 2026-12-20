@@ -67,4 +67,14 @@ class RouterTest extends \WP_UnitTestCase {
 	public function test_does_not_duplicate_an_etag_another_plugin_exposed(): void {
 		$this->assertSame( array( 'Link', 'etag' ), ( new Router() )->expose_response_headers( array( 'Link', 'etag' ) ) );
 	}
+
+	public function test_exposes_the_cursor_header(): void {
+		$headers = ( new Router() )->expose_response_headers( array( 'Link' ) );
+
+		$this->assertContains( 'X-BN-Next-Cursor', $headers );
+	}
+
+	public function test_does_not_duplicate_a_cursor_header_another_plugin_exposed(): void {
+		$this->assertSame( array( 'x-bn-next-cursor', 'ETag' ), ( new Router() )->expose_response_headers( array( 'x-bn-next-cursor' ) ) );
+	}
 }

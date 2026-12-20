@@ -75,13 +75,17 @@ class Router {
 	}
 
 	/**
-	 * Expose ETag to a cross-origin web client, so it can send it back as If-None-Match.
+	 * Expose ETag and X-BN-Next-Cursor to a cross-origin web client.
+	 *
+	 * ETag is sent back as If-None-Match. X-BN-Next-Cursor is the only cursor a
+	 * cursor-paged list returns (body stays a bare array), so without it a browser
+	 * app never sees past page one.
 	 *
 	 * @param mixed $headers Exposed response headers.
 	 * @return array<int, string>
 	 */
 	public function expose_response_headers( $headers ): array {
-		return self::add_headers( $headers, array( 'ETag' ) );
+		return self::add_headers( $headers, array( 'ETag', 'X-BN-Next-Cursor' ) );
 	}
 
 	/**
