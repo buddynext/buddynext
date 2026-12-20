@@ -180,8 +180,8 @@ buddynext_get_template(
 // ── Your data: self-service export + account deletion ───────────────────────
 // Each control is gated by its Settings → Privacy option; the section is hidden
 // entirely when both are off.
-$bn_allow_export   = (bool) get_option( 'buddynext_allow_data_export', true );
-$bn_allow_deletion = (bool) get_option( 'buddynext_allow_account_deletion', true );
+$bn_allow_export   = \BuddyNext\Profile\ProfileController::export_allowed();
+$bn_allow_deletion = \BuddyNext\Profile\ProfileController::deletion_allowed();
 
 if ( $bn_allow_export || $bn_allow_deletion ) {
 	$data_html = '';

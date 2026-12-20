@@ -849,6 +849,17 @@ class ProfileController extends BaseRestController {
 				),
 			)
 		);
+
+		// The apps ask for deletion through WordPress's erasure request instead.
+		register_rest_route(
+			'buddynext/v1',
+			'/me/account/erasure-request',
+			array(
+				'methods'             => 'POST',
+				'callback'            => array( $this, 'request_account_erasure' ),
+				'permission_callback' => array( $this, 'require_auth' ),
+			)
+		);
 	}
 
 	/**
@@ -861,7 +872,7 @@ class ProfileController extends BaseRestController {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public function export_my_data(): WP_REST_Response|WP_Error {
-		if ( ! (bool) get_option( 'buddynext_allow_data_export', true ) ) {
+		if ( ! self::export_allowed() ) {
 			return new WP_Error(
 				'export_disabled',
 				__( 'Data export is not available on this community.', 'buddynext' ),
@@ -930,6 +941,71 @@ class ProfileController extends BaseRestController {
 	}
 
 	/**
+	 * Whether members may delete their account (Settings - Privacy). The one reader:
+	 * the delete route, the erasure-request route, the settings page and /app/config.
+	 *
+	 * @return bool
+	 */
+	public static function deletion_allowed(): bool {
+		return (bool) get_option( 'buddynext_allow_account_deletion', true );
+	}
+
+	/**
+	 * Whether members may export their data (Settings - Privacy). The one reader.
+	 *
+	 * @return bool
+	 */
+	public static function export_allowed(): bool {
+		return (bool) get_option( 'buddynext_allow_data_export', true );
+	}
+
+	/**
+	 * POST /me/account/erasure-request - ask the site owner to erase this account.
+	 *
+	 * The apps' account deletion (owner, 2026-12-20): WordPress's own personal-data
+	 * erasure request. Core emails the member a confirmation link; once confirmed,
+	 * the owner completes it in Tools - Erase Personal Data, where BuddyNext's eraser
+	 * runs. A second request while one is open answers the open one, not an error.
+	 *
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function request_account_erasure(): WP_REST_Response|WP_Error {
+		if ( ! self::deletion_allowed() ) {
+			return new WP_Error(
+				'deletion_disabled',
+				__( 'Account deletion is not available on this community.', 'buddynext' ),
+				array( 'status' => 403 )
+			);
+		}
+
+		$user       = wp_get_current_user();
+		$request_id = wp_create_user_request( $user->user_email, 'remove_personal_data' );
+
+		if ( is_wp_error( $request_id ) ) {
+			if ( 'duplicate_request' === $request_id->get_error_code() ) {
+				return new WP_REST_Response(
+					array(
+						'status'  => 'pending',
+						'message' => __( 'Your deletion request is already with the site owner. Check your email for the confirmation link.', 'buddynext' ),
+					),
+					200
+				);
+			}
+			return new WP_Error( 'erasure_request_failed', $request_id->get_error_message(), array( 'status' => 500 ) );
+		}
+
+		wp_send_user_request( $request_id );
+
+		return new WP_REST_Response(
+			array(
+				'status'  => 'requested',
+				'message' => __( 'Check your email and confirm the request. The site owner then deletes your account and data.', 'buddynext' ),
+			),
+			201
+		);
+	}
+
+	/**
 	 * DELETE /me/account — let a member delete their own account.
 	 *
 	 * Gated by the Privacy → "Allow account deletion" setting. Scrubs the member's
@@ -946,7 +1022,7 @@ class ProfileController extends BaseRestController {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public function delete_my_account( WP_REST_Request $request ): WP_REST_Response|WP_Error {
-		if ( ! (bool) get_option( 'buddynext_allow_account_deletion', true ) ) {
+		if ( ! self::deletion_allowed() ) {
 			return new WP_Error(
 				'deletion_disabled',
 				__( 'Account deletion is not available on this community.', 'buddynext' ),

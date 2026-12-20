@@ -11,7 +11,7 @@
             "name": "GPL-2.0-or-later",
             "identifier": "GPL-2.0-or-later"
         },
-        "version": "1.3.2"
+        "version": "1.3.4"
     },
     "servers": [
         {
@@ -4297,6 +4297,41 @@
                 ]
             }
         },
+        "/me/account/erasure-request": {
+            "post": {
+                "tags": [
+                    "Members and Profiles"
+                ],
+                "operationId": "post_me_account_erasure_request",
+                "summary": "POST /buddynext/v1/me/account/erasure-request",
+                "responses": {
+                    "200": {
+                        "description": "Success.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ActionResult"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not authenticated."
+                    },
+                    "403": {
+                        "description": "Authenticated but not permitted."
+                    }
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    },
+                    {
+                        "appPassword": []
+                    }
+                ]
+            }
+        },
         "/me/albums": {
             "post": {
                 "tags": [
@@ -7550,7 +7585,7 @@
                         "description": "",
                         "schema": {
                             "type": "string",
-                            "default": "newest"
+                            "default": ""
                         }
                     },
                     {
@@ -10874,7 +10909,7 @@
                         "name": "sort",
                         "in": "query",
                         "required": false,
-                        "description": "Sort order: newest, alphabetical, most_active, or online.",
+                        "description": "Sort order: newest, alphabetical, or online (recently active). most_active is an alias of online.",
                         "schema": {
                             "type": "string",
                             "enum": [
@@ -12312,6 +12347,93 @@
                 ],
                 "operationId": "delete_spaces_id_archive",
                 "summary": "DELETE /buddynext/v1/spaces/{id}/archive",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ActionResult"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not authenticated."
+                    },
+                    "403": {
+                        "description": "Authenticated but not permitted."
+                    },
+                    "400": {
+                        "description": "Invalid or missing parameter."
+                    }
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    },
+                    {
+                        "appPassword": []
+                    }
+                ]
+            }
+        },
+        "/spaces/{id}/auto-join/apply": {
+            "get": {
+                "tags": [
+                    "Spaces"
+                ],
+                "operationId": "get_spaces_id_auto_join_apply",
+                "summary": "GET /buddynext/v1/spaces/{id}/auto-join/apply",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success."
+                    },
+                    "401": {
+                        "description": "Not authenticated."
+                    },
+                    "403": {
+                        "description": "Authenticated but not permitted."
+                    },
+                    "400": {
+                        "description": "Invalid or missing parameter."
+                    }
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    },
+                    {
+                        "appPassword": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Spaces"
+                ],
+                "operationId": "post_spaces_id_auto_join_apply",
+                "summary": "POST /buddynext/v1/spaces/{id}/auto-join/apply",
                 "parameters": [
                     {
                         "name": "id",
@@ -18586,6 +18708,12 @@
                             "type": "object"
                         }
                     },
+                    "preview_comment": {
+                        "type": [
+                            "object",
+                            "null"
+                        ]
+                    },
                     "content_html": {
                         "type": "string"
                     },
@@ -19222,6 +19350,12 @@
                                                 "type": "object"
                                             }
                                         },
+                                        "preview_comment": {
+                                            "type": [
+                                                "object",
+                                                "null"
+                                            ]
+                                        },
                                         "content_html": {
                                             "type": "string"
                                         },
@@ -19777,6 +19911,9 @@
                     "can_follow": {
                         "type": "boolean"
                     },
+                    "can_connect": {
+                        "type": "boolean"
+                    },
                     "bio": {
                         "type": "string"
                     },
@@ -20255,6 +20392,12 @@
                         "type": "boolean"
                     },
                     "can_connect": {
+                        "type": "boolean"
+                    },
+                    "can_report": {
+                        "type": "boolean"
+                    },
+                    "can_unfollow": {
                         "type": "boolean"
                     },
                     "is_following": {
@@ -21411,7 +21554,11 @@
                         "type": "integer"
                     },
                     "engagement": {
-                        "type": "integer"
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "Reactions and comments received; counts only the enabled ones. null when both are off."
                     },
                     "wow_delta_label": {
                         "type": "string"
@@ -21834,6 +21981,32 @@
                                     }
                                 }
                             },
+                            "bn.space_parent_deleted": {
+                                "type": "object",
+                                "properties": {
+                                    "on_site": {
+                                        "type": "boolean"
+                                    },
+                                    "email_freq": {
+                                        "type": "string"
+                                    },
+                                    "label": {
+                                        "type": "string"
+                                    },
+                                    "group": {
+                                        "type": "string"
+                                    },
+                                    "can_email": {
+                                        "type": "boolean"
+                                    },
+                                    "email_only": {
+                                        "type": "boolean"
+                                    },
+                                    "description": {
+                                        "type": "string"
+                                    }
+                                }
+                            },
                             "bn.space_join_declined": {
                                 "type": "object",
                                 "properties": {
@@ -21991,6 +22164,58 @@
                                 }
                             },
                             "bn.new_message": {
+                                "type": "object",
+                                "properties": {
+                                    "on_site": {
+                                        "type": "boolean"
+                                    },
+                                    "email_freq": {
+                                        "type": "string"
+                                    },
+                                    "label": {
+                                        "type": "string"
+                                    },
+                                    "group": {
+                                        "type": "string"
+                                    },
+                                    "can_email": {
+                                        "type": "boolean"
+                                    },
+                                    "email_only": {
+                                        "type": "boolean"
+                                    },
+                                    "description": {
+                                        "type": "string"
+                                    }
+                                }
+                            },
+                            "bn.dm_added": {
+                                "type": "object",
+                                "properties": {
+                                    "on_site": {
+                                        "type": "boolean"
+                                    },
+                                    "email_freq": {
+                                        "type": "string"
+                                    },
+                                    "label": {
+                                        "type": "string"
+                                    },
+                                    "group": {
+                                        "type": "string"
+                                    },
+                                    "can_email": {
+                                        "type": "boolean"
+                                    },
+                                    "email_only": {
+                                        "type": "boolean"
+                                    },
+                                    "description": {
+                                        "type": "string"
+                                    }
+                                }
+                            },
+                            "bn.scheduled_post_returned": {
                                 "type": "object",
                                 "properties": {
                                     "on_site": {

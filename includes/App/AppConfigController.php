@@ -326,6 +326,15 @@ class AppConfigController {
 			// Website pages the app may open, by name (the shared /app/config shape).
 			'links'            => $this->links(),
 
+			// What the member can do with their account from the app. Deletion is a
+			// WordPress erasure request the owner completes (owner, 2026-12-20).
+			'account'          => array(
+				'deletion_allowed'      => \BuddyNext\Profile\ProfileController::deletion_allowed(),
+				'deletion_mode'         => 'request',
+				'deletion_request_path' => '/buddynext/v1/me/account/erasure-request',
+				'data_export_allowed'   => \BuddyNext\Profile\ProfileController::export_allowed(),
+			),
+
 			// How the app signs a member in on THIS site. Additive block —
 			// contract_version stays 1 by its own documented rule. An older
 			// plugin simply has no `auth` key, which the app reads as "use the
