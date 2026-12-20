@@ -353,7 +353,8 @@ Hooks BuddyNext (Free) fires that sit at the boundary with apps, webhooks, and c
 | `buddynext_webhook_log_retention_days` | filter | The cron prune reads how long the outbound-webhook delivery log is kept (default `30`; `0` disables pruning). | `int $days` |
 | `buddynext_require_signed_timestamp` | filter | The access webhook decides whether a request must carry a signed timestamp. Strict by default; a site with legacy senders can opt out per request. | `bool $strict, WP_REST_Request $request` |
 | `buddynext_feature_{slug}` | filter | A feature's final on/off state is resolved. `{slug}` is the feature slug, for example `buddynext_feature_sidebar`. | `bool $enabled, array $feature` (state from the option and tier default, and the catalogue entry) |
-| `buddynext_min_app_version` | filter | The app config reports the lowest app version this site serves (default `''`, no floor). | `string $version` |
+| `buddynext_min_app_version` | filter | The app config reports the lowest app version this site serves (default `AppConfigController::MIN_APP_VERSION`, `1.0.0`). | `string $version` |
+| `buddynext_app_legal` | filter | The app config's `legal` block is built. Supply a community guidelines page or another abuse contact without a setting; return `''` for a key to withhold it. Since 1.3.5. | `array $legal` (`privacy_url`, `terms_url`, `eula_url`, `guidelines_url`, `abuse_contact`) |
 | `buddynext_app_strings_version` | filter | The cache-bust version for the app's translated strings (default the newest translation file's mtime). | `int $version` |
 
 ## Example: provision access on `buddynext_ability_granted`

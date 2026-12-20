@@ -232,22 +232,25 @@ On a private community (Members-only access) both `/app/config` and `/app/string
 | Method | `GET` |
 | Path | `/wp-json/buddynext/v1/app/config` |
 | Auth | Public - `permission_callback` is `'__return_true'`; read before login |
-| Extension | `apply_filters( 'buddynext_app_config', $data, $request )` - Pro flips `app_enabled` on whenever Pro is active (the licence decides updates only), fills `legal`, and may override `branding` |
+| Extension | `apply_filters( 'buddynext_app_config', $data, $request )` - Pro flips `app_enabled` on while Pro is active and its licence is valid, and may override `branding` |
+| Caching | Sends an `ETag` and `Cache-Control: private, no-cache`; a request with a matching `If-None-Match` gets `304` with no body. `time.server_utc` is left out of the tag. Since 1.3.5. |
 
 Top-level response keys:
 
 | Key | Type | Meaning |
 |---|---|---|
 | `contract_version` | int | Payload shape version. Bumped only when a field's meaning changes, never for additive fields; the app refuses a contract it does not understand. |
-| `app_enabled` | bool | Whether the app may run here. Fails closed - unlocks on `=== true` and nothing else. Pro turns it on whenever Pro is active; the licence decides updates only. |
+| `app_enabled` | bool | Whether the app may run here. Fails closed - unlocks on `=== true` and nothing else. True only while BuddyNext Pro is active and its licence is valid, read from the stored licence state, with no grace period. Plugin features never check the licence; this is app access only. |
+| `disabled` | object\|null | Why the app is refused, as `{ code, message }` the app shows as-is (`app_disabled_no_license`, "This community has not turned on the app."); `null` when `app_enabled` is true. Since 1.3.5. |
 | `pro_active` | bool | Whether BuddyNext Pro is active on the site. |
-| `min_app_version` | string | Lowest app version this site will serve. Fails open - empty (the default) or unparseable means "no floor". |
+| `min_app_version` | string | Lowest app version this site will serve, `1.0.0` by default; raise it with the `buddynext_min_app_version` filter. Fails open - empty or unparseable means "no floor". |
 | `branding` | object | Pre-auth theming: `app_name`, `accent_color`, `logo_url`, `login_bg_url`, `color_scheme_default` (`auto`/`light`/`dark`). The site's "Follow the visitor's device" choice (`system`) is sent as `auto`, since an app has no host theme to match. Empty values mean "use your own default". |
 | `features` | object | Feature flags keyed by slug, resolved through `FeatureRegistry` so the app sees the same answer the site does (mandatory tiers, unmet dependencies, and absent partner plugins already folded in). Always `map<string, bool>` - integrations live in their own key precisely so this shape stays flat. |
 | `integrations` | object | Installed integrations keyed by integration key, each `{ enabled: bool, version: string\|null }`. See below. |
 | `limits` | object | Server-side limits the app enforces locally: `connect_note_max_length`, `max_connections`, `max_following`, `viewer_state_max_ids`, `face_stack_size` (how many faces each feed item's `top_reactors` carries). |
 | `time` | object | The site's time contract: `site_timezone` (WP `timezone_string`), `gmt_offset` (hours, float), `server_utc` (UTC ISO-8601 with `Z`). The app renders in the site owner's WordPress timezone. |
-| `legal` | object | Links required for App Store review: `privacy_url`, `terms_url`, `eula_url`, `guidelines_url`, `abuse_contact`. Emitted empty rather than invented when the site has not set one, or when the page is a draft, private or password-protected. |
+| `legal` | object | Links required for App Store review: `privacy_url`, `terms_url`, `eula_url`, `guidelines_url`, `abuse_contact`. `terms_url` and `eula_url` are the Terms page members accept at signup; `abuse_contact` is the email reply-to address (Settings - Emails); `guidelines_url` comes from the `buddynext_app_legal` filter. Emitted empty rather than invented when the site has not set one, or when the page is a draft, private or password-protected. |
+| `links` | object | Website pages the app may open, by name: `home`, `login`, `lost_password`, `register` (absent when sign-up is closed), `privacy_policy`, `terms`. A key is present only when the site has that page. Since 1.3.5. |
 | `locale` | object | `default`, `languages`, and `strings_version` (cache-bust integer for the translated-strings fetch; filter `buddynext_app_strings_version`). |
 | `auth` | object | How the app signs a member in here: `social_providers`, `twofactor`, `register` (any sign-up accepted, invite links included), `register_mode` (open, approval, invite or closed; show Sign up only for open and approval), `app_passwords_available`, `connect_url`, `connect_schemes`. An absent key means "use the legacy authorize flow". |
 | `posting` | object | What the web composer reads: `default_privacy`, `edit_window_minutes`, `link_preview`, `emoji_picker`, `media_max_mb`, `report_reasons`. |

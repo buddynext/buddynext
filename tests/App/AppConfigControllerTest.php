@@ -63,6 +63,9 @@ class AppConfigControllerTest extends \WP_UnitTestCase {
 	public function tear_down(): void {
 		remove_all_filters( 'buddynext_app_config' );
 		remove_all_filters( 'buddynext_min_app_version' );
+		remove_all_filters( 'buddynext_app_legal' );
+		delete_option( 'buddynext_terms_page_id' );
+		delete_option( 'buddynext_email_reply_to' );
 		parent::tear_down();
 	}
 
@@ -302,8 +305,9 @@ class AppConfigControllerTest extends \WP_UnitTestCase {
 	 *
 	 * @return void
 	 */
-	public function test_min_app_version_is_empty_by_default(): void {
-		$this->assertSame( '', $this->get_config()['min_app_version'] );
+	public function test_min_app_version_defaults_to_the_constant(): void {
+		$this->assertSame( \BuddyNext\App\AppConfigController::MIN_APP_VERSION, $this->get_config()['min_app_version'] );
+		$this->assertSame( '1.0.0', \BuddyNext\App\AppConfigController::MIN_APP_VERSION, 'The default floor is the first store release, so it walls off no one.' );
 	}
 
 	/**
@@ -833,5 +837,124 @@ class AppConfigControllerTest extends \WP_UnitTestCase {
 		}
 		$this->assertSame( 200, $statuses[0] );
 		$this->assertContains( 429, $statuses );
+	}
+
+	/**
+	 * The shared top-level shape: app_enabled, disabled, features, auth, time and links sit at the top level.
+	 *
+	 * @return void
+	 */
+	public function test_shared_top_level_shape(): void {
+		$data = $this->get_config();
+
+		foreach ( array( 'app_enabled', 'disabled', 'features', 'auth', 'time', 'links', 'contract_version', 'min_app_version', 'legal', 'branding' ) as $key ) {
+			$this->assertArrayHasKey( $key, $data, $key );
+		}
+		$this->assertFalse( $data['app_enabled'], 'Free alone never admits the app.' );
+		$this->assertSame( 'app_disabled_no_license', $data['disabled']['code'] );
+		$this->assertNotSame( '', $data['disabled']['message'] );
+		$this->assertSame( home_url( '/' ), $data['links']['home'] );
+		$this->assertArrayHasKey( 'login', $data['links'] );
+		$this->assertNotContains( '', $data['links'], 'Empty links are dropped, not sent.' );
+	}
+
+	/**
+	 * The config answers with an ETag and a 304 for a matching If-None-Match, weak form included.
+	 *
+	 * @return void
+	 */
+	public function test_etag_and_not_modified(): void {
+		$first = rest_get_server()->dispatch( new \WP_REST_Request( 'GET', $this->route ) );
+		$etag  = $first->get_headers()['ETag'] ?? '';
+		$this->assertMatchesRegularExpression( '/^"[a-f0-9]{32}"$/', $etag );
+
+		$again = new \WP_REST_Request( 'GET', $this->route );
+		$again->set_header( 'If-None-Match', $etag );
+		$second = rest_get_server()->dispatch( $again );
+		$this->assertSame( 304, $second->get_status() );
+		$this->assertNull( $second->get_data() );
+		$this->assertSame( $etag, $second->get_headers()['ETag'] );
+
+		$weak = new \WP_REST_Request( 'GET', $this->route );
+		$weak->set_header( 'If-None-Match', 'W/' . $etag );
+		$this->assertSame( 304, rest_get_server()->dispatch( $weak )->get_status(), 'A proxy-weakened tag still matches.' );
+
+		// A change to what the app reads changes the tag.
+		add_filter( 'buddynext_min_app_version', static fn(): string => '9.9.9' );
+		$changed = new \WP_REST_Request( 'GET', $this->route );
+		$changed->set_header( 'If-None-Match', $etag );
+		$this->assertSame( 200, rest_get_server()->dispatch( $changed )->get_status() );
+	}
+
+	/**
+	 * The clock is not part of the tag, or no read could ever be a 304.
+	 *
+	 * @return void
+	 */
+	public function test_server_time_is_left_out_of_the_etag(): void {
+		$a = rest_get_server()->dispatch( new \WP_REST_Request( 'GET', $this->route ) )->get_headers()['ETag'];
+		add_filter(
+			'buddynext_app_config',
+			static function ( array $data ): array {
+				$data['time']['server_utc'] = '2000-01-01T00:00:00Z';
+				return $data;
+			}
+		);
+		$b = rest_get_server()->dispatch( new \WP_REST_Request( 'GET', $this->route ) )->get_headers()['ETag'];
+
+		$this->assertSame( $a, $b );
+	}
+
+	/**
+	 * Legal fields come from existing settings: terms page (also the EULA) and the email reply-to.
+	 *
+	 * @return void
+	 */
+	public function test_legal_fields_read_existing_settings(): void {
+		$page_id = self::factory()->post->create( array( 'post_type' => 'page', 'post_status' => 'publish' ) );
+		update_option( 'buddynext_terms_page_id', $page_id );
+		update_option( 'buddynext_email_reply_to', 'help@example.org' );
+
+		$legal = $this->get_config()['legal'];
+
+		$this->assertSame( get_permalink( $page_id ), $legal['eula_url'] );
+		$this->assertSame( 'help@example.org', $legal['abuse_contact'] );
+		$this->assertSame( '', $legal['guidelines_url'], 'No setting exists for guidelines; only the filter supplies one.' );
+		$this->assertSame( get_permalink( $page_id ), $this->get_config()['links']['terms'] );
+	}
+
+	/**
+	 * A draft terms page is never sent: the app would open a 404.
+	 *
+	 * @return void
+	 */
+	public function test_draft_terms_page_is_not_sent(): void {
+		$page_id = self::factory()->post->create( array( 'post_type' => 'page', 'post_status' => 'draft' ) );
+		update_option( 'buddynext_terms_page_id', $page_id );
+
+		$data = $this->get_config();
+
+		$this->assertSame( '', $data['legal']['eula_url'] );
+		$this->assertArrayNotHasKey( 'terms', $data['links'] );
+	}
+
+	/**
+	 * Empty settings send empty legal fields, and the filter can supply guidelines.
+	 *
+	 * @return void
+	 */
+	public function test_empty_legal_and_the_filter(): void {
+		$legal = $this->get_config()['legal'];
+		$this->assertSame( '', $legal['eula_url'] );
+		$this->assertSame( '', $legal['abuse_contact'] );
+
+		add_filter(
+			'buddynext_app_legal',
+			static function ( array $legal ): array {
+				$legal['guidelines_url'] = 'https://example.org/guidelines/';
+				return $legal;
+			}
+		);
+		$this->assertSame( 'https://example.org/guidelines/', $this->get_config()['legal']['guidelines_url'] );
 	}
 }

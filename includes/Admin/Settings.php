@@ -3395,6 +3395,19 @@ class Settings extends AdminPageBase implements ProvidesSettings {
 			<?php esc_html_e( 'Let people sign in with an account they already have. For each network you want, create a free "developer app" on their site, paste the two keys it gives you (a Client ID and a Client Secret), and copy the redirect link below back into their app. Once enabled, a button appears on your Login and Sign-up screens. No coding required.', 'buddynext' ); ?>
 		</p>
 		<?php
+		// App Store Guideline 4.8: an iOS app that offers another network's sign-in must offer Sign in with Apple too.
+		$bn_ready_ids = wp_list_pluck( \BuddyNext\Auth\SocialLogin::ready_providers(), 'id' );
+		if ( array() !== array_diff( $bn_ready_ids, array( 'apple' ) ) && ! in_array( 'apple', $bn_ready_ids, true ) ) :
+			?>
+			<div class="bn-notice bn-notice-warning" role="status">
+				<p>
+					<?php esc_html_e( 'Apple requires Sign in with Apple in an iPhone app that offers other social sign-in buttons (App Store rule 4.8). Apple is not set up yet, so set it up before the mobile app goes to members.', 'buddynext' ); ?>
+					<a href="#bn-social-apple"><?php esc_html_e( 'Set up Apple', 'buddynext' ); ?></a>
+				</p>
+			</div>
+			<?php
+		endif;
+
 		foreach ( \BuddyNext\Auth\SocialLogin::get_providers() as $pid => $def ) {
 			$cfg     = isset( $social[ $pid ] ) && is_array( $social[ $pid ] ) ? $social[ $pid ] : array();
 			$enabled = ! empty( $cfg['enabled'] );
@@ -3443,7 +3456,7 @@ class Settings extends AdminPageBase implements ProvidesSettings {
 				$status_text  = __( 'Not set up', 'buddynext' );
 			}
 			?>
-			<div class="bn-social-card">
+			<div class="bn-social-card" id="<?php echo esc_attr( 'bn-social-' . sanitize_key( $pid ) ); ?>">
 				<div class="bn-social-card__head">
 					<span class="bn-social-card__icon"><?php echo \BuddyNext\Core\IconService::render( $icon ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- pre-sanitized via wp_kses(). ?></span>
 					<span class="bn-social-card__name"><?php echo esc_html( $label ); ?></span>
