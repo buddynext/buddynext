@@ -317,6 +317,9 @@ class IntegrationNotificationListener implements ListenerInterface {
 				'object_id'    => (int) ( $payload['object_id'] ?? 0 ),
 				'group_key'    => '' !== $group_key ? $group_key : null,
 				'data'         => $data,
+				// Decision 8 (2026-12-20): the product already pushed this event to its own app on the
+				// member's phone, so BuddyNext's push stands down. Passed to the hook, never stored.
+				'product_app'  => ! empty( $payload['product_app'] ),
 				// The thing this event is about, when the row's object is a container
 				// (the reply inside a topic): kept per person, checked per person.
 				'item'         => array(

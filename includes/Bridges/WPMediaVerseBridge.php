@@ -297,9 +297,17 @@ class WPMediaVerseBridge {
 
 		// One notification per action (owner decision 2026-09-27): for the types
 		// BuddyNext notifies itself - follows, media comments, favorites and direct
-		// messages - WPMediaVerse skips its own copy, so a member gets one bell row,
-		// one email and one push. Reactions and mentions stay WPMediaVerse's.
-		add_filter( 'mvs_should_send_notification', array( $this, 'skip_duplicate_mvs_notification' ), 10, 3 );
+		// messages - BuddyNext keeps the bell row and the email. Reactions and mentions
+		// stay WPMediaVerse's. The push goes to one app (decision 8, 2026-12-20): from
+		// MediaVerse 2.8.2 a host-owned type still reaches the member's MediaVerse app,
+		// and BuddyNext skips its own push when they have that app. An older MediaVerse
+		// has no such filter, so it is told to skip the type outright, as before.
+		if ( self::mediaverse_has_host_owned_types() ) {
+			add_filter( 'mvs_host_owned_notification_types', array( $this, 'host_owned_mvs_types' ) );
+		} else {
+			add_filter( 'mvs_should_send_notification', array( $this, 'skip_duplicate_mvs_notification' ), 10, 3 );
+		}
+		add_filter( 'buddynext_notification_product', array( $this, 'product_of_type' ), 10, 2 );
 
 		// Media bell rows follow WPMediaVerse's own "who may see this media" rule.
 		add_filter( 'buddynext_notification_visible_rows', array( $this, 'filter_visible_media_rows' ) );
@@ -2770,6 +2778,13 @@ class WPMediaVerseBridge {
 	private const BN_OWNED_MVS_NOTIFICATIONS = array( 'new_follower', 'media_comment', 'media_favorite', 'new_message' );
 
 	/**
+	 * BuddyNext's notification type for each of those events. MediaVerse pushes them to its own app.
+	 *
+	 * @var string[]
+	 */
+	private const BN_TYPES_OF_MVS_EVENTS = array( 'bn.new_follower', 'bn.media_commented', 'bn.media_favorited', 'bn.new_message' );
+
+	/**
 	 * The bell's object_type for a WPMediaVerse media id (namespaced, so it is
 	 * never read as a BuddyNext object).
 	 */
@@ -2905,6 +2920,46 @@ class WPMediaVerseBridge {
 	 */
 	public function skip_duplicate_mvs_notification( $send, $user_id, $type ): bool {
 		return (bool) $send && ! in_array( (string) $type, self::BN_OWNED_MVS_NOTIFICATIONS, true );
+	}
+
+	/**
+	 * Whether this MediaVerse reads mvs_host_owned_notification_types (2.8.2, which added PushService::member_has_app()).
+	 *
+	 * @return bool
+	 */
+	private static function mediaverse_has_host_owned_types(): bool {
+		$class = 'WPMediaVerse\\Social\\PushService';
+		return class_exists( $class ) && in_array( 'member_has_app', get_class_methods( $class ), true );
+	}
+
+	/**
+	 * The MediaVerse types BuddyNext shows in its own bell and email (MediaVerse 2.8.2+).
+	 *
+	 * MediaVerse stores no row of its own for these but still pushes them to its own app;
+	 * its blocks and mutes still apply. Hooked on: mvs_host_owned_notification_types.
+	 *
+	 * @since 1.3.5
+	 *
+	 * @param mixed $types Types other hosts listed.
+	 * @return string[]
+	 */
+	public function host_owned_mvs_types( $types ): array {
+		return array_values( array_unique( array_merge( (array) $types, self::BN_OWNED_MVS_NOTIFICATIONS ) ) );
+	}
+
+	/**
+	 * The follow, media comment, favorite and direct-message types are MediaVerse events, which MediaVerse also
+	 * pushes to its own app (decision 8). MediaVerse 2.8.2 answers mediaverse_app_reaches_user. Hooked on:
+	 * buddynext_notification_product.
+	 *
+	 * @since 1.3.5
+	 *
+	 * @param mixed $source Answer so far.
+	 * @param mixed $type   BuddyNext notification type.
+	 * @return string
+	 */
+	public function product_of_type( $source, $type ): string {
+		return in_array( (string) $type, self::BN_TYPES_OF_MVS_EVENTS, true ) ? 'mediaverse' : (string) $source;
 	}
 
 	/**

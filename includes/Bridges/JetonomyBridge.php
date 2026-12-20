@@ -3135,7 +3135,8 @@ class JetonomyBridge {
 	 * own push follows that row under the member's Push switch. Both plugins pushed the same event, so a
 	 * member with both set up got two. BuddyNext's push is the one kept, but only for a member it will really
 	 * reach (Push is on for them and they hold a token this site can send to, which BuddyNext Pro answers through
-	 * buddynext_push_reaches_user): a member who only subscribed in Jetonomy keeps Jetonomy Pro's push.
+	 * buddynext_push_reaches_user): a member who only subscribed in Jetonomy keeps Jetonomy Pro's push. A member
+	 * with the Jetonomy app keeps Jetonomy's push too, and BuddyNext's stands down (owner decision 8, 1.3.5).
 	 *
 	 * @since 1.3.0
 	 *
@@ -3155,6 +3156,8 @@ class JetonomyBridge {
 			 * @param int  $user_id Member.
 			 */
 			&& (bool) apply_filters( 'buddynext_push_reaches_user', false, (int) $user_id )
+			/** This filter is documented in buddynext-pro includes/Push/PushDispatcher.php (product_app_pushes). */
+			&& ! (bool) apply_filters( 'jetonomy_app_reaches_user', false, (int) $user_id )
 		);
 	}
 
