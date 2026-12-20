@@ -1014,39 +1014,25 @@ class SpaceMemberService {
 	}
 
 	/**
-	 * Return the raw membership status for a user/space pair, or null if no row exists.
+	 * Return the viewer's standing in a space, or null when they have none.
+	 *
+	 * Read through membership_map(), the one reader, so this answer and the
+	 * membership_status every REST response carries can never differ.
 	 *
 	 * @param int $space_id Space ID.
 	 * @param int $user_id  User ID.
-	 * @return string|null 'active', 'pending', 'invited', 'banned', or null. A row
-	 *                     sitting beside a bn_space_bans row reads 'banned': the ban wins.
+	 * @return string|null 'active', 'pending', 'invited', 'banned', or null. A
+	 *                     bn_space_bans row reads 'banned' whether or not a
+	 *                     membership row exists: the ban wins.
 	 */
 	public function get_status( int $space_id, int $user_id ): ?string {
-		$cache_key = "status_{$space_id}_{$user_id}";
-		$cached    = wp_cache_get( $cache_key, self::CACHE_GROUP );
+		$cached = wp_cache_get( "status_{$space_id}_{$user_id}", self::CACHE_GROUP );
 
 		if ( false !== $cached ) {
 			return ( 'none' === $cached ) ? null : (string) $cached;
 		}
 
-		global $wpdb;
-
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		$status = $wpdb->get_var(
-			$wpdb->prepare(
-				"SELECT IF( b.user_id IS NULL, m.status, 'banned' )
-				 FROM {$wpdb->prefix}bn_space_members m
-				 LEFT JOIN {$wpdb->prefix}bn_space_bans b ON b.space_id = m.space_id AND b.user_id = m.user_id
-				 WHERE m.space_id = %d AND m.user_id = %d",
-				$space_id,
-				$user_id
-			)
-		);
-
-		// Cache 'none' sentinel so we can distinguish null (no row) from cache miss (false).
-		wp_cache_set( $cache_key, $status ?? 'none', self::CACHE_GROUP, self::CACHE_TTL );
-
-		return $status;
+		return $this->membership_map( $user_id, array( $space_id ) )[ $space_id ]['status'] ?? null;
 	}
 
 	/**
@@ -1923,8 +1909,9 @@ class SpaceMemberService {
 	 *
 	 * Powers the directory grid, which previously ran an inline IN(...) query to
 	 * decorate each card with the viewer's role/status. Returns only the spaces
-	 * the user has a row in; absent space IDs mean "not a member". A row beside a
-	 * ban reads 'banned', as get_status() does.
+	 * the user has a row or a ban in; absent space IDs mean "not a member". A ban
+	 * (bn_space_bans) reads 'banned' with or without a membership row, since a
+	 * ban deletes the row: the viewer must still be told they are banned.
 	 *
 	 * @param int   $user_id   Member to look up.
 	 * @param int[] $space_ids Space IDs to check.
@@ -1948,12 +1935,15 @@ class SpaceMemberService {
 		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT m.space_id, m.role, IF( b.user_id IS NULL, m.status, 'banned' ) AS status
-				 FROM {$wpdb->prefix}bn_space_members m
-				 LEFT JOIN {$wpdb->prefix}bn_space_bans b ON b.space_id = m.space_id AND b.user_id = m.user_id
-				 WHERE m.user_id = %d AND m.space_id IN ( {$placeholders} )",
+				"SELECT space_id, role, status
+				 FROM {$wpdb->prefix}bn_space_members
+				 WHERE user_id = %d AND space_id IN ( {$placeholders} )
+				 UNION ALL
+				 SELECT space_id, '' AS role, 'banned' AS status
+				 FROM {$wpdb->prefix}bn_space_bans
+				 WHERE user_id = %d AND space_id IN ( {$placeholders} )",
 				$user_id,
-				...$space_ids
+				...array_merge( $space_ids, array( $user_id ), $space_ids )
 			),
 			ARRAY_A
 		);
@@ -1961,9 +1951,15 @@ class SpaceMemberService {
 
 		$map = array();
 		foreach ( (array) $rows as $row ) {
-			$map[ (int) $row['space_id'] ] = array(
-				'role'   => (string) $row['role'],
-				'status' => (string) $row['status'],
+			$id   = (int) $row['space_id'];
+			$prev = $map[ $id ] ?? array(
+				'role'   => '',
+				'status' => '',
+			);
+			// A space can come back twice (a row and a ban): the ban wins, the row keeps its role.
+			$map[ $id ] = array(
+				'role'   => '' !== (string) $row['role'] ? (string) $row['role'] : $prev['role'],
+				'status' => 'banned' === $prev['status'] ? 'banned' : (string) $row['status'],
 			);
 		}
 
@@ -2585,6 +2581,9 @@ class SpaceMemberService {
 
 		$reason = mb_substr( sanitize_textarea_field( $reason ), 0, self::BAN_REASON_MAX );
 
+		// The standing before the ban: once the ban row exists get_status() reads 'banned'.
+		$status = $this->get_status( $space_id, $user_id );
+
 		// INSERT IGNORE on the (space_id, user_id) key: a repeat or a racing second
 		// request inserts nothing, and only the request that wrote the row goes on.
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
@@ -2606,8 +2605,6 @@ class SpaceMemberService {
 			$this->take_over_space_ban( $space_id, $user_id, $banned_by, $reason );
 			return true; // Already banned.
 		}
-
-		$status = $this->get_status( $space_id, $user_id );
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$wpdb->delete(

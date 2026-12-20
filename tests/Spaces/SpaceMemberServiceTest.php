@@ -315,7 +315,11 @@ class SpaceMemberServiceTest extends \WP_UnitTestCase {
 		$this->service->ban_from_space( $this->space_id, $user_id, $this->owner_id );
 
 		$this->assertFalse( $this->service->is_member( $this->space_id, $user_id ) );
-		$this->assertNull( $this->service->get_status( $this->space_id, $user_id ), 'The membership row goes; the ban lives in bn_space_bans.' );
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$rows = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}bn_space_members WHERE space_id = %d AND user_id = %d", $this->space_id, $user_id ) );
+		$this->assertSame( 0, $rows, 'The membership row goes; the ban lives in bn_space_bans.' );
+		$this->assertSame( 'banned', $this->service->get_status( $this->space_id, $user_id ), 'The status reads the ban, row or not.' );
 		$this->assertTrue( $this->service->is_banned_from_space( $this->space_id, $user_id ) );
 	}
 

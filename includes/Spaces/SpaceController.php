@@ -1346,26 +1346,8 @@ class SpaceController extends BaseRestController {
 			);
 		}
 
-		// Viewer membership per space.
-		$member_map = array();
-		if ( $viewer_id > 0 ) {
-			$m_args = array_merge( array( $viewer_id ), $space_ids );
-			// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-			$m_rows = $wpdb->get_results(
-				$wpdb->prepare(
-					"SELECT space_id, role, status FROM {$wpdb->prefix}bn_space_members
-					 WHERE user_id = %d AND space_id IN ( {$id_in} )",
-					...$m_args
-				)
-			);
-			// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-			foreach ( (array) $m_rows as $mr ) {
-				$member_map[ (int) $mr->space_id ] = array(
-					'role'   => (string) $mr->role,
-					'status' => (string) $mr->status,
-				);
-			}
-		}
+		// Viewer membership per space, through the one reader (bans included).
+		$member_map = $viewer_id > 0 ? ( new SpaceMemberService() )->membership_map( $viewer_id, $space_ids ) : array();
 
 		// Visibility-scoped sub-space count per card (one grouped query for the page),
 		// so the directory can surface "N sub-spaces" pre-join without a per-card count.
@@ -1881,13 +1863,10 @@ class SpaceController extends BaseRestController {
 			)
 			: array();
 
-		// Viewer-relative membership — the SAME block list_spaces() attaches, so the space
-		// header and the directory row can never disagree on join state (member / pending /
-		// none). Without this the app's detail fetch overwrites the optimistic "Requested".
-		$space['join_method']       = SpaceTypeRegistry::instance()->join_method( (string) ( $space['type'] ?? 'open' ) );
-		$membership                 = ( new SpaceMemberService() )->membership_map( $viewer_id, array( (int) $space['id'] ) )[ (int) $space['id'] ] ?? null;
-		$space['membership_role']   = $membership['role'] ?? '';
-		$space['membership_status'] = $membership['status'] ?? '';
+		// membership_role / membership_status come from enrich_directory_rows() above, the
+		// SAME block list_spaces() attaches, so the space header and the directory row can
+		// never disagree on join state (member / pending / banned / none).
+		$space['join_method'] = SpaceTypeRegistry::instance()->join_method( (string) ( $space['type'] ?? 'open' ) );
 
 		// Same viewer-relative permission flags the directory rows carry, so
 		// a card and the space header can never disagree about what the viewer may
