@@ -721,7 +721,9 @@ abstract class AdminPageBase {
 	 *
 	 * `bn-admin-dialogs.js` wires every `.bn-notice` on load: it sets
 	 * `role="alert"` on errors and `role="status"` otherwise, injects the dismiss
-	 * button, and auto-dismisses after 12s with a hover/focus pause. So there is
+	 * button, and auto-dismisses a SUCCESS notice after 12s with a hover/focus
+	 * pause. Error, warning and info stay until dismissed, because a warning or
+	 * info often states current setup that must not vanish. So there is
 	 * no dismissible variant to opt into — every notice rendered here is
 	 * dismissible and announced, which is what core's `is-dismissible` was being
 	 * used to ask for.
@@ -729,7 +731,8 @@ abstract class AdminPageBase {
 	 * `$attributes` carries the `data-*` hooks bn-admin-dialogs.js already reads:
 	 * `data-bn-clear-param="updated"` strips that query arg from the URL so a
 	 * refresh does not re-show a notice about something that already happened,
-	 * and `data-bn-auto-dismiss="5000"` overrides the default 12s. Without this
+	 * and `data-bn-auto-dismiss="5000"` times out any tone (a transient warning or
+	 * info opts in this way). Without this
 	 * argument those notices could not move to the primitive without losing the
 	 * behaviour, which is a quieter failure than not migrating them at all.
 	 *
