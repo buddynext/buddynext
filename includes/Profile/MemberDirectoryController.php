@@ -63,49 +63,55 @@ class MemberDirectoryController extends BaseRestController {
 				\BuddyNext\REST\ConditionalGet::FLAG => true,
 				'permission_callback'                => '__return_true',
 				'args'                               => array(
-					'search'      => array(
+					'search'        => array(
 						'type'              => 'string',
 						'sanitize_callback' => 'sanitize_text_field',
 						'default'           => '',
 					),
-					'sort'        => array(
+					'sort'          => array(
 						'type'              => 'string',
 						'sanitize_callback' => 'sanitize_key',
 						// Empty = the directory's default sort for this viewer.
 						'default'           => '',
 					),
-					'relation'    => array(
+					'relation'      => array(
 						'type'              => 'string',
 						'sanitize_callback' => 'sanitize_key',
 						'default'           => 'all',
 					),
-					'member_type' => array(
+					'member_type'   => array(
 						'type'              => 'string',
 						'sanitize_callback' => 'sanitize_key',
 						'default'           => '',
 					),
-					'location'    => array(
+					'location'      => array(
 						'type'              => 'string',
 						'sanitize_callback' => 'sanitize_text_field',
 						'default'           => '',
 					),
-					'online'      => array(
+					'online'        => array(
 						'type'    => 'boolean',
 						'default' => false,
 					),
-					'cursor'      => array(
+					'cursor'        => array(
 						'type'    => 'string',
 						'default' => '',
 					),
-					'per_page'    => array(
+					'per_page'      => array(
 						'type'              => 'integer',
 						'sanitize_callback' => 'absint',
 						'default'           => MemberDirectoryService::page_size(),
 					),
-					'messageable' => array(
+					'messageable'   => array(
 						'type'        => 'boolean',
 						'default'     => false,
 						'description' => 'When true, exclude members the current viewer cannot direct-message (mvs_can_send_message) - used by the DM recipient picker so it never offers someone the send route would refuse.',
+					),
+					'exclude_space' => array(
+						'type'              => 'integer',
+						'sanitize_callback' => 'absint',
+						'default'           => 0,
+						'description'       => 'Space ID. Leave out the active members of this space - used by the space invite picker so it never offers someone the invite route would refuse. Ignored when the viewer cannot see that space roster.',
 					),
 				),
 			)
@@ -160,6 +166,16 @@ class MemberDirectoryController extends BaseRestController {
 
 		if ( '' !== $type_slug ) {
 			$filters['member_type'] = $type_slug;
+		}
+
+		// Only a viewer who may read the roster learns who is in it, so a secret
+		// space's membership cannot be probed by searching with this parameter.
+		$exclude_space = (int) $request->get_param( 'exclude_space' );
+		if ( $exclude_space > 0 ) {
+			$space = ( new \BuddyNext\Spaces\SpaceService() )->get( $exclude_space );
+			if ( \BuddyNext\Spaces\SpaceVisibility::can_view_roster( $space, $viewer_id ) ) {
+				$filters['exclude_space_id'] = $exclude_space;
+			}
 		}
 
 		$directory = buddynext_service( 'member_directory' );

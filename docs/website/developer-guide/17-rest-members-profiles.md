@@ -257,6 +257,7 @@ Type definitions are public to read and admin to write. Assignment to a user is 
 | `cursor` | string | `""` | Opaque cursor from the previous page's `next_cursor` |
 | `per_page` | integer | `20` | Clamped to a hard maximum of 50 |
 | `messageable` | boolean | `false` | Recipient-picker mode: only members the viewer may message (`mvs_can_send_message`); pages over the filter so a page is not returned short |
+| `exclude_space` | integer | `0` | Invite-picker mode: leave out active members of this space, in SQL so pages stay full. Ignored when the viewer cannot see that space roster |
 
 > **Note:** `relation=following` and `relation=connections` are applied inside the directory query (a JOIN on `bn_follows` / connections), so the total count and cursor reflect the filtered set. Do not post-filter directory rows on the client.
 
