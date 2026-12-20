@@ -3,19 +3,16 @@
  * Composer-draft REST controller.
  *
  * Routes (all under buddynext/v1):
- *   POST /me/drafts — store the current user's composer draft in usermeta.
- *   GET  /me/drafts — read the current user's stored draft (used when the
- *                     viewer opts into cross-device cloud sync; localStorage
- *                     remains the canonical source of truth).
+ *   POST   /me/drafts — store the current user's composer draft in usermeta.
+ *   GET    /me/drafts — read it back (the web composer on open, the app).
+ *   DELETE /me/drafts — drop it once the post is published or discarded.
  *
- * The viewer opts into cloud-sync by flipping a localStorage flag in their
- * browser (`bn_composer_cloud_sync = '1'`). The server endpoint stays
- * stateless in spirit: the payload is stored verbatim under usermeta
- * `bn_composer_draft` and overwritten on every save. There is no history
- * and no per-composer keying; the latest draft wins. Auto-cleanup happens
- * implicitly when the user successfully publishes (POST /posts) — the JS
- * side calls `clearDraft()` which both removes the localStorage entry and
- * issues no further cloud-sync writes until the next composer session.
+ * One slot per member, shared by the web composer and the app: the latest save
+ * wins, and `spaceId` says where the draft belongs (0 = the member's own feed).
+ * Clients keep a local copy only as an offline buffer. The payload carries the
+ * text plus the parts of a post a member builds by hand: a link, poll options
+ * and a content warning. A draft stored before those keys existed reads back
+ * with their empty defaults.
  *
  * @package BuddyNext\Feed
  * @since   1.5.0
@@ -29,6 +26,7 @@ use WP_Error;
 use WP_REST_Request;
 use WP_REST_Response;
 use WP_REST_Server;
+use BuddyNext\Moderation\ModerationService;
 use BuddyNext\REST\BaseRestController;
 
 /**
@@ -40,6 +38,21 @@ class ComposerDraftController extends BaseRestController {
 	 * User-meta key under which the latest draft payload is stored.
 	 */
 	private const META_KEY = 'bn_composer_draft';
+
+	/**
+	 * Keys added in 1.3.5, and their empty values for older drafts.
+	 */
+	private const DEFAULTS = array(
+		'linkUrl'            => '',
+		'pollOptions'        => array(),
+		'contentWarning'     => false,
+		'contentWarningType' => '',
+	);
+
+	/**
+	 * Most poll options a post can carry (PostService enforces the same on publish).
+	 */
+	private const MAX_POLL_OPTIONS = 5;
 
 	/**
 	 * Register routes.
@@ -79,24 +92,28 @@ class ComposerDraftController extends BaseRestController {
 	/**
 	 * Persist the current user's draft.
 	 *
-	 * @param WP_REST_Request $request Request object.
+	 * @param  WP_REST_Request $request Request object.
 	 * @return WP_REST_Response
 	 */
 	public function save( WP_REST_Request $request ): WP_REST_Response {
 		$user_id = get_current_user_id();
 		$payload = (array) $request->get_param( 'payload' );
 
-		// Light sanitisation: only known keys are stored. Content is kept
-		// raw so the textarea can re-render line breaks and whitespace
-		// exactly as the user typed them; sanitisation happens when the
-		// draft is actually published via PostController::create_post().
+		// Only known keys are stored. Content is kept raw so the textarea can
+		// re-render line breaks exactly as typed; it is sanitised when the draft
+		// is published via PostController::create_post().
 		$clean = array(
-			'content'      => isset( $payload['content'] ) ? (string) $payload['content'] : '',
-			'composerType' => isset( $payload['composerType'] ) ? sanitize_key( (string) $payload['composerType'] ) : 'text',
-			'privacy'      => isset( $payload['privacy'] ) ? sanitize_key( (string) $payload['privacy'] ) : 'public',
-			'spaceId'      => isset( $payload['spaceId'] ) ? (int) $payload['spaceId'] : 0,
-			'savedAt'      => isset( $payload['savedAt'] ) ? (int) $payload['savedAt'] : time() * 1000,
+			'content'            => isset( $payload['content'] ) ? (string) $payload['content'] : '',
+			'composerType'       => isset( $payload['composerType'] ) ? sanitize_key( (string) $payload['composerType'] ) : 'text',
+			'privacy'            => isset( $payload['privacy'] ) ? sanitize_key( (string) $payload['privacy'] ) : 'public',
+			'spaceId'            => isset( $payload['spaceId'] ) ? (int) $payload['spaceId'] : 0,
+			'savedAt'            => isset( $payload['savedAt'] ) ? (int) $payload['savedAt'] : time() * 1000,
+			'linkUrl'            => isset( $payload['linkUrl'] ) ? esc_url_raw( (string) $payload['linkUrl'], array( 'http', 'https' ) ) : '',
+			'pollOptions'        => self::poll_options( $payload['pollOptions'] ?? array() ),
+			'contentWarningType' => in_array( (string) ( $payload['contentWarningType'] ?? '' ), ModerationService::CONTENT_WARNING_TYPES, true ) ? (string) $payload['contentWarningType'] : '',
 		);
+		// A warning without a valid category is dropped, never stored half-set.
+		$clean['contentWarning'] = ! empty( $payload['contentWarning'] ) && '' !== $clean['contentWarningType'];
 
 		update_user_meta( $user_id, self::META_KEY, $clean );
 
@@ -115,6 +132,10 @@ class ComposerDraftController extends BaseRestController {
 		if ( ! is_array( $stored ) ) {
 			$stored = array();
 		}
+		if ( array() !== $stored ) {
+			// A draft saved before link, poll and warning were kept reads with empty ones.
+			$stored += self::DEFAULTS;
+		}
 
 		return new WP_REST_Response( array( 'payload' => $stored ), 200 );
 	}
@@ -131,8 +152,20 @@ class ComposerDraftController extends BaseRestController {
 	}
 
 	/**
-	 * Require the user to be logged in.
+	 * Clean poll option labels: plain text, blanks dropped, at most five, each
+	 * cut to the 120 characters the composer field allows.
 	 *
-	 * @return bool|WP_Error
+	 * @param  mixed $raw Raw pollOptions value.
+	 * @return string[]
 	 */
+	private static function poll_options( mixed $raw ): array {
+		$out = array();
+		foreach ( is_array( $raw ) ? $raw : array() as $label ) {
+			$label = is_scalar( $label ) ? mb_substr( sanitize_text_field( (string) $label ), 0, 120 ) : '';
+			if ( '' !== $label ) {
+				$out[] = $label;
+			}
+		}
+		return array_slice( $out, 0, self::MAX_POLL_OPTIONS );
+	}
 }

@@ -425,11 +425,18 @@ final class FeedAbilities {
 					array(
 						'payload' => Registry::output(
 							array(
-								'content'      => array( 'type' => 'string' ),
-								'composerType' => array( 'type' => 'string' ),
-								'privacy'      => array( 'type' => 'string' ),
-								'spaceId'      => array( 'type' => 'integer' ),
-								'savedAt'      => array( 'type' => 'integer' ),
+								'content'            => array( 'type' => 'string' ),
+								'composerType'       => array( 'type' => 'string' ),
+								'privacy'            => array( 'type' => 'string' ),
+								'spaceId'            => array( 'type' => 'integer' ),
+								'savedAt'            => array( 'type' => 'integer' ),
+								'linkUrl'            => array( 'type' => 'string' ),
+								'pollOptions'        => array(
+									'type'  => 'array',
+									'items' => array( 'type' => 'string' ),
+								),
+								'contentWarning'     => array( 'type' => 'boolean' ),
+								'contentWarningType' => array( 'type' => 'string' ),
 							)
 						),
 					),

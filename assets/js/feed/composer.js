@@ -2,7 +2,7 @@
  * BuddyNext post composer store.
  *
  * Split out of feed/store.js: registers buddynext/post-composer - compose,
- * schedule, polls, media upload, localStorage drafts, link-preview detection and
+ * schedule, polls, media upload, drafts (site slot + local buffer), link-preview detection and
  * the share-to-feed / ?compose= mention prefill. Loaded as a relative side-effect
  * import from feed/store.js, so it registers exactly where @buddynext/feed is
  * enqueued; the file moved, the loading did not.
@@ -297,13 +297,12 @@ function audiencePayload( p ) {
 	return { privacy: isMembers ? 'public' : ( p || 'public' ), membersOnly: isMembers };
 }
 
-/* ── Composer drafts (localStorage-backed) ───────────────────────────────
- * Stored as JSON at `bn_composer_draft_{user_id}_{context}`. We debounce writes by
- * 1.5s after the last keystroke to avoid hammering localStorage on every
- * character. A successful publish clears the draft. The server-sync seam
- * is intentionally minimal: drafts only round-trip to /me/drafts when
- * localStorage carries the `bn_composer_cloud_sync = 1` flag — defaulted
- * off so the local-only path is the fast path.
+/* ── Composer drafts ──────────────────────────────────────────────────────
+ * The member's draft lives on the site at /me/drafts: one slot shared with the
+ * app, latest save wins, `spaceId` says where it belongs (0 = their own feed).
+ * A copy is kept in localStorage at `bn_composer_draft_{user_id}_{context}` as
+ * the offline buffer; `synced: true` marks a copy the site has. Writes are
+ * debounced 1.5s after the last keystroke. Publish or discard clears both.
  */
 
 const DRAFT_DEBOUNCE_MS = 1500;
@@ -387,6 +386,102 @@ function clearDraft( userId, dctx ) {
 	try {
 		window.localStorage.removeItem( draftKey( userId, dctx ) );
 	} catch ( _e ) {}
+}
+
+/**
+ * Does the site draft (GET /me/drafts) belong in this composer? spaceId > 0 is
+ * that Space; 0 is the member's own feed, written from home or their profile.
+ *
+ * @param {Object|null} slot Site draft payload.
+ * @param {string}      dctx draftContext() of the composer.
+ * @return {boolean}
+ */
+function slotFits( slot, dctx ) {
+	if ( ! slot || ! dctx || 'string' !== typeof slot.content || '' === slot.content.trim() ) {
+		return false;
+	}
+	const sid = parseInt( slot.spaceId, 10 ) || 0;
+	return sid > 0 ? 'space-' + sid === dctx : ( 'home' === dctx || 'profile' === dctx );
+}
+
+/**
+ * Choose what a composer restores once the site draft is known. The site slot is
+ * the source. A local copy the site never got (saved offline) wins while it is
+ * newer, and is pushed up. An empty slot means the draft was published or
+ * discarded on another device, so a copy the site had is dropped. A slot from
+ * another place leaves this place's copy alone (one slot, two drafts in progress).
+ *
+ * @param {Object|null} local readDraft() result.
+ * @param {Object|null} slot  Site draft payload ({} when empty).
+ * @param {string}      dctx  draftContext() of the composer.
+ * @return {{draft:Object|null, push?:boolean, store?:boolean, drop?:boolean}}
+ */
+function pickDraft( local, slot, dctx ) {
+	const own   = local && local.content ? local : null;
+	const empty = ! slot || ! slot.content;
+	const at    = ( d ) => parseInt( d && d.savedAt, 10 ) || 0;
+	if ( own && ! own.synced && ( empty || at( own ) > at( slot ) ) ) {
+		return { draft: own, push: true };
+	}
+	if ( slotFits( slot, dctx ) ) {
+		return { draft: slot, store: true };
+	}
+	if ( empty ) {
+		return { draft: null, drop: !! own };
+	}
+	return { draft: own };
+}
+
+// Last site write per composer, so a delete queues behind an in-flight save
+// instead of racing it (a late save would bring a published draft back).
+const _draftSync = new Map();
+
+/**
+ * Save the draft to the site and mark the local copy synced once it lands.
+ *
+ * @param {Object} ctx     Composer context.
+ * @param {string} dctx    draftContext().
+ * @param {Object} payload Draft payload.
+ */
+function pushDraft( ctx, dctx, payload ) {
+	const userId = parseInt( ctx.userId, 10 );
+	const key    = userId + ':' + dctx;
+	const send   = Object.assign( {}, payload );
+	delete send.synced;
+	const p = ( _draftSync.get( key ) || Promise.resolve() ).then( () => restFetch( '/me/drafts', {
+		method: 'POST',
+		nonce:  ctx.restNonce,
+		silent: true,
+		body:   { payload: send },
+	} ) ).then( ( res ) => {
+		const cur = readDraft( userId, dctx );
+		if ( res && res.ok && cur && cur.savedAt === payload.savedAt ) {
+			writeDraft( userId, dctx, Object.assign( {}, payload, { synced: true } ) );
+		}
+	} ).catch( () => {} );
+	_draftSync.set( key, p );
+}
+
+/**
+ * Clear the site draft after a publish or discard. Only when this composer
+ * saved or restored it (hasDraft), so posting in one place never wipes a draft
+ * the member keeps in another.
+ *
+ * @param {Object}  ctx      Composer context.
+ * @param {string}  dctx     draftContext().
+ * @param {boolean} hadDraft ctx.hasDraft before the reset.
+ */
+function dropSiteDraft( ctx, dctx, hadDraft ) {
+	if ( ! hadDraft || ! dctx ) {
+		return;
+	}
+	const key = parseInt( ctx.userId, 10 ) + ':' + dctx;
+	const p   = ( _draftSync.get( key ) || Promise.resolve() ).then( () => restFetch( '/me/drafts', {
+		method: 'DELETE',
+		nonce:  ctx.restNonce,
+		silent: true,
+	} ) ).catch( () => {} );
+	_draftSync.set( key, p );
 }
 
 function setDraftStatus( ctx, status, transient ) {
@@ -656,39 +751,33 @@ function scheduleDraftSave( ctx ) {
 		 * and existing poisoned drafts heal themselves on the next load, because the
 		 * restore below no longer reads the field.
 		 */
+		// The link, poll and warning an app draft carries are not edited here; they
+		// ride along so a web edit does not wipe what the member built in the app.
+		const prev    = readDraft( userId, dctx ) || {};
 		const payload = {
 			content:      ctx.content || '',
 			privacy:      ctx.privacy || 'public',
 			spaceId:      ctx.spaceId || 0,
 			savedAt:      Date.now(),
 		};
+		[ 'linkUrl', 'pollOptions', 'contentWarning', 'contentWarningType' ].forEach( ( k ) => {
+			if ( undefined !== prev[ k ] ) {
+				payload[ k ] = prev[ k ];
+			}
+		} );
 		if ( ( payload.content || '' ).trim() === '' ) {
 			// Empty content -> drop any stale draft instead of saving '' forever.
 			clearDraft( userId, dctx );
+			dropSiteDraft( ctx, dctx, ctx.hasDraft );
 			ctx.hasDraft = false;
 			setDraftStatus( ctx, '', false );
 		} else {
 			writeDraft( userId, dctx, payload );
+			pushDraft( ctx, dctx, payload );
 			ctx.hasDraft = true;
 			setDraftStatus( ctx, t( 'draftSaved', 'Draft saved' ), true );
 		}
 		_draftTimers.delete( key );
-
-		// Cloud-sync seam (off by default). When the user opts in via
-		// localStorage.bn_composer_cloud_sync = '1', the draft also POSTs
-		// to /me/drafts so it survives across devices. The endpoint
-		// existence and shape are documented in CommentDraftController;
-		// the local path keeps working even if the endpoint isn't shipped.
-		try {
-			if ( window.localStorage.getItem( 'bn_composer_cloud_sync' ) === '1' ) {
-				restFetch( '/me/drafts', {
-					method:  'POST',
-					nonce:   ctx.restNonce,
-					toastOnError: false,
-					body:    { payload },
-				} ).catch( () => {} );
-			}
-		} catch ( _e ) {}
 	}, DRAFT_DEBOUNCE_MS );
 	_draftTimers.set( key, draftTimer );
 }
@@ -1742,6 +1831,7 @@ const { state, actions } = store( 'buddynext/post-composer', {
 					_draftTimers.delete( userId + ':' + dctx );
 				}
 				clearDraft( userId, dctx );
+				dropSiteDraft( ctx, dctx, ctx.hasDraft );
 			}
 			ctx.content     = '';
 			ctx.hasDraft    = false;
@@ -1963,6 +2053,7 @@ const { state, actions } = store( 'buddynext/post-composer', {
 							_draftTimers.delete( timerKey );
 						}
 						clearDraft( userId, draftContext( ctx ) );
+						dropSiteDraft( ctx, draftContext( ctx ), ctx.hasDraft );
 					}
 					// Empty the composer right away. The prompt textarea is
 					// input-only (no data-wp-bind--value), so resetting ctx.content
@@ -2311,18 +2402,59 @@ const { state, actions } = store( 'buddynext/post-composer', {
 			if ( pendingMentionHandle && ( ctx.spaceId === null || ctx.spaceId === undefined ) ) {
 				return;
 			}
-			const draft = readDraft( userId, draftContext( ctx ) );
-			if ( ! draft || ! draft.content ) {
+			const dctx  = draftContext( ctx );
+			const local = readDraft( userId, dctx );
+			if ( local && local.content ) {
+				ctx.content      = local.content;
+				// composerType deliberately not restored -- see scheduleDraftSave().
+				// This is the store-side twin of the same restore in
+				// restoreDraftsOnLoad(); both had to stop reading the field or the
+				// pinned panel would simply come back through the other one.
+				ctx.privacy      = local.privacy || ctx.privacy;
+				ctx.hasDraft     = true;
+				ctx.draftStatus  = t( 'draftRestored', 'Draft restored' );
+			}
+			// No context, or text that is not a draft (a ?compose= prefill): leave it.
+			if ( ! dctx || ( ctx.content && ! ( local && local.content === ctx.content ) ) ) {
 				return;
 			}
-			ctx.content      = draft.content;
-			// composerType deliberately not restored -- see scheduleDraftSave().
-			// This is the store-side twin of the same restore in
-			// restoreDraftsOnLoad(); both had to stop reading the field or the
-			// pinned panel would simply come back through the other one.
-			ctx.privacy      = draft.privacy || ctx.privacy;
-			ctx.hasDraft     = true;
-			ctx.draftStatus  = t( 'draftRestored', 'Draft restored' );
+			// Then the site slot (shared with the app), which is the source.
+			const shown    = ctx.content || '';
+			const textarea = getElement()?.ref?.querySelector( '.bn-composer__prompt' );
+			restFetch( '/me/drafts', { nonce: ctx.restNonce, silent: true } ).then( ( res ) => {
+				if ( ! res || ! res.ok ) {
+					return; // Offline or refused: the local copy stands.
+				}
+				// The member started typing meanwhile: what they type wins.
+				if ( ( ctx.content || '' ) !== shown ) {
+					return;
+				}
+				const pick = pickDraft( local, ( res.data && res.data.payload ) || {}, dctx );
+				if ( pick.drop ) {
+					clearDraft( userId, dctx );
+				}
+				if ( pick.store ) {
+					writeDraft( userId, dctx, Object.assign( {}, pick.draft, { synced: true } ) );
+				}
+				if ( pick.push ) {
+					pushDraft( ctx, dctx, pick.draft );
+				}
+				const text = pick.draft ? pick.draft.content : '';
+				if ( text !== shown ) {
+					ctx.content = text;
+					if ( textarea ) {
+						textarea.value = text;
+						autoResizeTextarea( textarea );
+					}
+				}
+				ctx.hasDraft = !! text;
+				if ( pick.draft ) {
+					ctx.privacy     = pick.draft.privacy || ctx.privacy;
+					ctx.draftStatus = t( 'draftRestored', 'Draft restored' );
+				} else {
+					ctx.draftStatus = '';
+				}
+			} ).catch( () => {} );
 		},
 	},
 } );

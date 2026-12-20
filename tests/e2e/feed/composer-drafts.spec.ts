@@ -110,4 +110,68 @@ test.describe('feed / composer drafts', () => {
         await expect(restored).toBeVisible();
         await expect(restored).toHaveValue(content);
     });
+
+    /**
+     * Cross-device leg. The draft lives in the member's /me/drafts slot, shared with
+     * the app: a draft typed here reaches the slot, a browser with no local copy
+     * restores it from the site, a draft the app wrote shows up here, and
+     * publishing clears the slot so it cannot come back on another device.
+     */
+    test('member  -  the web composer and the app share one draft', async ({ page, browser }, testInfo) => {
+        await loginAs(page, MEMBER_LOGIN);
+        await page.goto(urls.feed);
+        await bnApi(page, 'DELETE', '/me/drafts');
+
+        const stamp   = Date.now().toString().slice(-6);
+        const content = `Typed on the laptop ${stamp}`;
+        const textarea = page.locator('.bn-composer__prompt').first();
+        await textarea.click();
+        await textarea.fill(content);
+
+        // EFFECT: the draft reaches the site slot, not only this browser.
+        await expect.poll(async () => {
+            const r = await bnApi(page, 'GET', '/me/drafts');
+            return (r.data as { payload?: { content?: string } })?.payload?.content ?? '';
+        }, { timeout: 8_000 }).toBe(content);
+
+        // A second device: no localStorage, same member. It restores from the site.
+        const other = await browser.newContext({ viewport: page.viewportSize() ?? undefined });
+        const second = await other.newPage();
+        await loginAs(second, MEMBER_LOGIN);
+        await second.goto(urls.feed);
+        await expect(second.locator('.bn-composer__prompt').first()).toHaveValue(content, { timeout: 8_000 });
+        await testInfo.attach('second-device-restored', { body: await second.screenshot(), contentType: 'image/png' });
+        await other.close();
+
+        // The app saves a newer draft into the slot; the web composer shows it on the next load.
+        const appText = `Written in the app ${stamp}`;
+        await bnApi(page, 'POST', '/me/drafts', { payload: { content: appText, privacy: 'public', spaceId: 0, savedAt: Date.now() + 1000 } });
+        await page.reload();
+        await expect(page.locator('.bn-composer__prompt').first()).toHaveValue(appText, { timeout: 8_000 });
+        await testInfo.attach('app-draft-on-web', { body: await page.screenshot(), contentType: 'image/png' });
+
+        // Publish clears the slot.
+        await page.locator('button.bn-composer__submit').first().click();
+        await expect.poll(async () => {
+            const r = await bnApi(page, 'GET', '/me/drafts');
+            return JSON.stringify((r.data as { payload?: unknown })?.payload ?? null);
+        }, { timeout: 8_000 }).toBe('[]');
+        await page.goto(urls.feed);
+        await expect(page.locator('.bn-composer__prompt').first()).toHaveValue('');
+    });
+
+    /** Negative: a draft the app keeps for a Space never fills the home composer. */
+    test('member  -  a Space draft from the app stays out of the home composer', async ({ page }) => {
+        await loginAs(page, MEMBER_LOGIN);
+        await page.goto(urls.feed);
+        const text = `For the space only ${Date.now().toString().slice(-6)}`;
+        await bnApi(page, 'POST', '/me/drafts', { payload: { content: text, privacy: 'public', spaceId: 999999, savedAt: Date.now() } });
+        await page.reload();
+        await page.waitForTimeout(1500);
+        await expect(page.locator('.bn-composer__prompt').first()).not.toHaveValue(text);
+        // The slot is untouched: loading home does not delete a draft that belongs elsewhere.
+        const r = await bnApi(page, 'GET', '/me/drafts');
+        expect((r.data as { payload?: { content?: string } })?.payload?.content).toBe(text);
+        await bnApi(page, 'DELETE', '/me/drafts');
+    });
 });

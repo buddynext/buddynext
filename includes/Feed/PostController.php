@@ -719,10 +719,9 @@ class PostController extends BaseRestController {
 			return null;
 		}
 
-		$allowed = array( 'nsfw', 'spoilers', 'violence', 'language' );
-		$value   = sanitize_key( (string) $raw );
+		$value = sanitize_key( (string) $raw );
 
-		return in_array( $value, $allowed, true ) ? $value : null;
+		return in_array( $value, \BuddyNext\Moderation\ModerationService::CONTENT_WARNING_TYPES, true ) ? $value : null;
 	}
 
 	/**

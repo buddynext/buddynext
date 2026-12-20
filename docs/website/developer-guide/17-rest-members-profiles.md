@@ -57,8 +57,8 @@ Every route below operates on `get_current_user_id()` and requires a logged-in c
 
 | Method | Path | Auth | Purpose |
 |---|---|---|---|
-| GET | `/me/drafts` | require_auth | List the caller's saved composer drafts |
-| POST | `/me/drafts` | require_auth | Save a new composer draft |
+| GET | `/me/drafts` | require_auth | Read the caller's composer draft: one slot shared by the web composer and the app (`payload` with content, privacy, spaceId, savedAt, linkUrl, pollOptions, contentWarning, contentWarningType; empty object when none) |
+| POST | `/me/drafts` | require_auth | Save the caller's composer draft (`{payload}`); replaces the slot, latest save wins. An unknown contentWarningType drops the warning |
 | DELETE | `/me/drafts` | require_auth | Clear the caller's composer draft |
 | GET | `/me/bookmarks` | require_auth | List the caller's bookmarked posts (gated by the `bookmarks` feature flag, `buddynext_feature_enabled( 'bookmarks' )`) |
 | GET | `/me/shares` | require_auth | List posts the caller has shared |
