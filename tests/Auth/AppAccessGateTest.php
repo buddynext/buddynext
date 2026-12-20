@@ -170,6 +170,31 @@ class AppAccessGateTest extends \WP_UnitTestCase {
 		$this->assertSame( 'app_disabled_no_license', $config['disabled']['code'] );
 	}
 
+	private function render_connect_screen(): string {
+		wp_set_current_user( $this->user_id );
+		$_GET['scheme'] = 'buddynextapp';
+		ob_start();
+		buddynext_get_template( 'auth/connect-app.php', array() );
+		unset( $_GET['scheme'] );
+
+		return (string) ob_get_clean();
+	}
+
+	/**
+	 * The connect screen gives the config's refusal and no Connect button while the app is off.
+	 */
+	public function test_connect_screen_refuses_without_a_button_while_the_app_is_off(): void {
+		$off = $this->render_connect_screen();
+		$this->assertStringContainsString( 'data-refusal="app_disabled_no_license"', $off );
+		$this->assertStringContainsString( esc_html( AppConfigController::disabled_reason()['message'] ), $off );
+		$this->assertStringNotContainsString( 'actions.approve', $off, 'No Connect button while the app is off.' );
+
+		$this->app_on();
+		$on = $this->render_connect_screen();
+		$this->assertStringContainsString( 'actions.approve', $on );
+		$this->assertStringNotContainsString( 'data-refusal', $on );
+	}
+
 	/**
 	 * An application password typed into the password field is refused, for every member, as wp-login.php
 	 * refuses it; it must not open a session or mint a new credential that outlives a revoke.
