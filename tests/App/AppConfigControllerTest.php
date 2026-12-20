@@ -161,15 +161,11 @@ class AppConfigControllerTest extends \WP_UnitTestCase {
 	 * @return void
 	 */
 	public function test_pro_can_flip_app_enabled_through_the_filter(): void {
-		add_filter(
-			'buddynext_app_config',
-			static function ( array $data ): array {
-				$data['app_enabled'] = true;
-				return $data;
-			}
-		);
+		add_filter( 'buddynext_app_enabled', '__return_true' );
 
+		$this->assertNull( $this->get_config()['disabled'] );
 		$this->assertTrue( $this->get_config()['app_enabled'] );
+		remove_filter( 'buddynext_app_enabled', '__return_true' );
 	}
 
 	/**

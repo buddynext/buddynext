@@ -46,10 +46,14 @@ class AuthControllerAppConnectTest extends \WP_UnitTestCase {
 		// bridge deployments are HTTPS; make the harness match so the tests
 		// exercise the bridge rather than core's transport gate.
 		add_filter( 'wp_is_application_passwords_available', '__return_true' );
+
+		// The bridge mints only where the app is turned on (Rule book 14a); AppAccessGateTest covers the off case.
+		add_filter( 'buddynext_app_enabled', '__return_true' );
 	}
 
 	public function tear_down(): void {
 		remove_filter( 'wp_is_application_passwords_available', '__return_true' );
+		remove_filter( 'buddynext_app_enabled', '__return_true' );
 		parent::tear_down();
 	}
 

@@ -41,8 +41,8 @@ use WP_REST_Response;
  * broken". Free flag off is a 403; Pro flag off is a 404 — so never infer a
  * capability from a probe. This endpoint is the reason the app never has to.
  *
- * Pro extends by filter (Pro CLAUDE.md rule 3): it flips app_enabled on a valid
- * licence, adds its legal block, and may override branding. That mirrors Jetonomy
+ * Pro extends by filter (Pro CLAUDE.md rule 3): it answers buddynext_app_enabled
+ * from its licence (see app_enabled()), adds its legal block, and may override branding. That mirrors Jetonomy
  * 1.6.0, which is the shipped reference for this handshake.
  *
  * @since 1.0.9
@@ -84,6 +84,58 @@ class AppConfigController {
 	 */
 	// One call per app launch or language change; generous so a school or office sharing one address is not refused (the app keeps its English strings if it is).
 	private const STRINGS_PER_MINUTE = 120;
+
+	/**
+	 * May the mobile app connect to this site? The ONE answer (Rule book 14a).
+	 *
+	 * `/app/config` reports it as `app_enabled`, and every door that mints an app credential
+	 * (POST /auth/login with issue_app_password, POST /auth/app-password, POST /auth/app-connect)
+	 * refuses with app_disabled_error() when it is false. Fails closed: Free alone answers false;
+	 * Pro answers true while its licence is valid, with no grace period. Web sign-in never reads it.
+	 *
+	 * @since 1.3.5
+	 *
+	 * @return bool
+	 */
+	public static function app_enabled(): bool {
+		/**
+		 * May the mobile app connect to this site?
+		 *
+		 * Fails closed: the app is admitted only on `=== true`. Pro answers from its cached licence state.
+		 *
+		 * @since 1.3.5
+		 *
+		 * @param bool $enabled Whether the app may connect. Default false.
+		 */
+		return true === apply_filters( 'buddynext_app_enabled', false );
+	}
+
+	/**
+	 * Why the app is refused, as `{code, message}` the app shows as-is.
+	 *
+	 * @since 1.3.5
+	 *
+	 * @return array{code:string,message:string}
+	 */
+	public static function disabled_reason(): array {
+		return array(
+			'code'    => 'app_disabled_no_license',
+			'message' => __( 'This community has not turned on the app.', 'buddynext' ),
+		);
+	}
+
+	/**
+	 * The refusal every credential door returns while the app is off: 403 with the config's own `disabled.code`.
+	 *
+	 * @since 1.3.5
+	 *
+	 * @return WP_Error
+	 */
+	public static function app_disabled_error(): WP_Error {
+		$reason = self::disabled_reason();
+
+		return new WP_Error( $reason['code'], $reason['message'], array( 'status' => 403 ) );
+	}
 
 	/**
 	 * Register the public route.
@@ -291,19 +343,10 @@ class AppConfigController {
 		$data = array(
 			'contract_version' => self::CONTRACT_VERSION,
 
-			// Fail closed. The app unlocks on === true and nothing else, so a site
-			// running a version of this plugin that predates the field, or a Pro
-			// that never answered, reads as "no" rather than as "yes by accident".
-			// Pro flips this via buddynext_app_config only while Pro is active AND
-			// its licence is valid (app-access rule, owner 2026-12-20; no grace).
+			// Placeholders: set from app_enabled() after the filter below, so the config and
+			// every credential door give the same answer (Rule book 14a).
 			'app_enabled'      => false,
-
-			// Why the app is refused, as {code, message} the app shows as-is; null
-			// once Pro admits it. Pro clears it in the same filter that flips app_enabled.
-			'disabled'         => array(
-				'code'    => 'app_disabled_no_license',
-				'message' => __( 'This community has not turned on the app.', 'buddynext' ),
-			),
+			'disabled'         => self::disabled_reason(),
 
 			'pro_active'       => defined( 'BUDDYNEXTPRO_VERSION' ),
 
@@ -365,8 +408,9 @@ class AppConfigController {
 		/**
 		 * Filter the mobile app's bootstrap config.
 		 *
-		 * Pro uses this to flip app_enabled while Pro is active, fill the legal
-		 * block, and add its own feature flags. Site owners can override branding.
+		 * Pro uses this to fill the legal block and add its own feature flags. Site
+		 * owners can override branding. `app_enabled` and `disabled` are not set here:
+		 * they follow buddynext_app_enabled, the filter every credential door reads.
 		 *
 		 * @since 1.0.9
 		 *
@@ -374,6 +418,9 @@ class AppConfigController {
 		 * @param WP_REST_Request $request The config request.
 		 */
 		$data = apply_filters( 'buddynext_app_config', $data, $request );
+
+		$data['app_enabled'] = self::app_enabled();
+		$data['disabled']    = $data['app_enabled'] ? null : self::disabled_reason();
 
 		// ETag over the whole body minus the clock: server_utc changes every second,
 		// so hashing it would make every read a 200 and no read a 304.
