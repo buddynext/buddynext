@@ -422,23 +422,8 @@ class AppConfigController {
 		$data['app_enabled'] = self::app_enabled();
 		$data['disabled']    = $data['app_enabled'] ? null : self::disabled_reason();
 
-		// ETag over the whole body minus the clock: server_utc changes every second,
-		// so hashing it would make every read a 200 and no read a 304.
-		$hashed = $data;
-		if ( isset( $hashed['time'] ) && is_array( $hashed['time'] ) ) {
-			unset( $hashed['time']['server_utc'] );
-		}
-		$etag = '"' . md5( (string) wp_json_encode( $hashed ) ) . '"';
-
-		// A proxy that compresses weakens the tag to W/"..."; compare without the prefix.
-		$client_tag = preg_replace( '/^\s*W\//i', '', (string) $request->get_header( 'If-None-Match' ) );
-		$response   = trim( (string) $client_tag ) === $etag ? new WP_REST_Response( null, 304 ) : new WP_REST_Response( $data, 200 );
-		$response->header( 'ETag', $etag );
-		// The body is per viewer (spaces, limits) and follows owner settings: keep it
-		// out of shared caches and revalidate on every read; a 304 saves the body on the wire.
-		$response->header( 'Cache-Control', 'private, no-cache' );
-
-		return $response;
+		// ETag over the body minus the clock (server_utc), shared with the other app read routes.
+		return \BuddyNext\REST\ConditionalGet::respond( $request, new WP_REST_Response( $data, 200 ) );
 	}
 
 	/**

@@ -58,10 +58,11 @@ class MemberDirectoryController extends BaseRestController {
 			'buddynext/v1',
 			'/members',
 			array(
-				'methods'             => 'GET',
-				'callback'            => array( $this, 'list_members' ),
-				'permission_callback' => '__return_true',
-				'args'                => array(
+				'methods'                            => 'GET',
+				'callback'                           => array( $this, 'list_members' ),
+				\BuddyNext\REST\ConditionalGet::FLAG => true,
+				'permission_callback'                => '__return_true',
+				'args'                               => array(
 					'search'      => array(
 						'type'              => 'string',
 						'sanitize_callback' => 'sanitize_text_field',

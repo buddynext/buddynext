@@ -174,10 +174,11 @@ class SpaceController extends BaseRestController {
 			'/spaces',
 			array(
 				array(
-					'methods'             => 'GET',
-					'callback'            => array( $this, 'list_spaces' ),
-					'permission_callback' => '__return_true',
-					'args'                => $this->directory_args(),
+					'methods'                            => 'GET',
+					'callback'                           => array( $this, 'list_spaces' ),
+					\BuddyNext\REST\ConditionalGet::FLAG => true,
+					'permission_callback'                => '__return_true',
+					'args'                               => $this->directory_args(),
 				),
 				array(
 					'methods'             => 'POST',
@@ -290,10 +291,11 @@ class SpaceController extends BaseRestController {
 			'/spaces/(?P<id>[\d]+)',
 			array(
 				array(
-					'methods'             => 'GET',
-					'callback'            => array( $this, 'get_space' ),
-					'permission_callback' => '__return_true',
-					'args'                => $this->invite_token_args(),
+					'methods'                            => 'GET',
+					'callback'                           => array( $this, 'get_space' ),
+					\BuddyNext\REST\ConditionalGet::FLAG => true,
+					'permission_callback'                => '__return_true',
+					'args'                               => $this->invite_token_args(),
 				),
 				array(
 					'methods'             => 'PUT',
@@ -312,10 +314,11 @@ class SpaceController extends BaseRestController {
 			'buddynext/v1',
 			'/spaces/(?P<id>[\d]+)/members',
 			array(
-				'methods'             => 'GET',
-				'callback'            => array( $this, 'get_space_members' ),
-				'permission_callback' => '__return_true',
-				'args'                => $this->member_keyset_args(),
+				'methods'                            => 'GET',
+				'callback'                           => array( $this, 'get_space_members' ),
+				\BuddyNext\REST\ConditionalGet::FLAG => true,
+				'permission_callback'                => '__return_true',
+				'args'                               => $this->member_keyset_args(),
 			)
 		);
 
@@ -354,10 +357,11 @@ class SpaceController extends BaseRestController {
 			'buddynext/v1',
 			'/users/(?P<id>[\d]+)/spaces',
 			array(
-				'methods'             => 'GET',
-				'callback'            => array( $this, 'get_member_spaces' ),
-				'permission_callback' => '__return_true',
-				'args'                => array(
+				'methods'                            => 'GET',
+				'callback'                           => array( $this, 'get_member_spaces' ),
+				\BuddyNext\REST\ConditionalGet::FLAG => true,
+				'permission_callback'                => '__return_true',
+				'args'                               => array(
 					'status'   => array(
 						'type'    => 'string',
 						'enum'    => array( 'member', 'bannable', 'banned' ),

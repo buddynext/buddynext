@@ -234,7 +234,7 @@ On a private community (Members-only access) both `/app/config` and `/app/string
 | Auth | Public - `permission_callback` is `'__return_true'`; read before login |
 | Extension | `apply_filters( 'buddynext_app_config', $data, $request )` - Pro adds its blocks and may override `branding`. `app_enabled` and `disabled` are not set here: they follow `apply_filters( 'buddynext_app_enabled', false )` (since 1.3.5), which Pro answers `true` while it is active and its licence is valid. |
 | App access | `AppConfigController::app_enabled()` is the one answer. Every route that mints an app credential reads it and refuses with `403` and the same code as `disabled.code` (`app_disabled_no_license`) while it is false: `POST /auth/login` with `issue_app_password`, `POST /auth/app-password`, `POST /auth/app-connect`. Web sign-in (`POST /auth/login` without `issue_app_password`) never reads it. Since 1.3.5. |
-| Caching | Sends an `ETag` and `Cache-Control: private, no-cache`; a request with a matching `If-None-Match` gets `304` with no body. `time.server_utc` is left out of the tag. Since 1.3.5. |
+| Caching | Sends an `ETag` and `Cache-Control: private, no-cache`; a request with a matching `If-None-Match` gets `304` with no body. `time.server_utc` is left out of the tag. The same applies to `GET /users/{id}/profile`, `/spaces`, `/spaces/{id}`, `/spaces/{id}/members`, `/users/{id}/spaces` and `/members`: the tag is a hash of the response body, so nothing is stored and any change to what the viewer sees gives a new tag. A route opts in with `BuddyNext\REST\ConditionalGet::FLAG => true` in its endpoint array. Since 1.3.5. |
 
 Top-level response keys:
 

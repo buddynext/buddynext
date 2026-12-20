@@ -410,9 +410,10 @@ class ProfileController extends BaseRestController {
 			'buddynext/v1',
 			'/users/(?P<id>[\d]+)/profile',
 			array(
-				'methods'             => 'GET',
-				'callback'            => array( $this, 'get_profile' ),
-				'permission_callback' => '__return_true',
+				'methods'                            => 'GET',
+				'callback'                           => array( $this, 'get_profile' ),
+				\BuddyNext\REST\ConditionalGet::FLAG => true,
+				'permission_callback'                => '__return_true',
 			)
 		);
 
