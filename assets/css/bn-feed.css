@@ -3780,25 +3780,14 @@ a.bn-post-card__bridge-title:hover { color: var(--bn-accent-text); }
 	font-style: italic;
 }
 
-.bn-composer__draft-discard {
-	/* Icon button, matching the toolbar tools (32px square) instead of a text
-	 * link — consistent with the other composer controls, with a tooltip via
-	 * the title/aria-label. (border reserved by the geometry-stability rule.) */
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	width: 32px;
-	height: 32px;
-	padding: 0;
-	background: transparent;
-	color: var(--text-3);
-	cursor: pointer;
-	border-radius: var(--bn-r-md);
-	transition: background 0.12s, color 0.12s;
+/* Empty between saves: the status times out, the discard button stays. */
+.bn-composer__draft-status:empty {
+	display: none;
 }
-.bn-composer__draft-discard .bn-icon,
-.bn-composer__draft-discard svg { width: 18px; height: 18px; }
-.bn-composer__draft-discard:hover { background: var(--bg-hover); color: var(--bn-danger-text); }
+
+/* Geometry, resting colour, focus ring and theme-proofing come from
+ * .bn-composer__tool (the composer's icon-button); only the destructive hover is its own. */
+.bn-composer__draft-discard:hover { color: var(--bn-danger-text); }
 .bn-composer__draft-discard[hidden] { display: none; }
 
 /* Phone width: the submit row holds the character count, privacy chip and Post,

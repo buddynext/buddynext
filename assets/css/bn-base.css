@@ -5772,7 +5772,6 @@ html[data-bn-font-scale="120"] { font-size: 120%; }
 /* ── Phone tap targets: a finger needs 40px ───────────────────────────────────────────────────────────────────── */
 @media (max-width: 640px) {
 	/* Element-qualified so these win over the component rules that set the 28-32px sizes and load after this file. */
-	button.bn-composer__draft-discard,
 	a.bn-btn.bn-sh-side-mod__msg {
 		inline-size: 40px;
 		block-size: 40px;

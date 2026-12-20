@@ -871,14 +871,13 @@ if ( $composer_article_summary['pending'] > 0 ) {
 				</div>
 			<?php endif; ?>
 
+			<?php // The row shows while there is a draft or a status; only the status text times out. ?>
 			<div class="bn-composer__draft"
-				data-wp-bind--hidden="!state.draftStatus"
-				role="status"
-				aria-live="polite"
+				data-wp-bind--hidden="!state.draftRowVisible"
 				hidden>
-				<span class="bn-composer__draft-status" data-wp-text="context.draftStatus"></span>
+				<span class="bn-composer__draft-status" role="status" aria-live="polite" data-wp-text="context.draftStatus"></span>
 				<button
-					class="bn-composer__draft-discard"
+					class="bn-composer__tool bn-composer__draft-discard"
 					type="button"
 					data-wp-on--click="actions.discardDraft"
 					data-wp-bind--hidden="!state.hasDraft"

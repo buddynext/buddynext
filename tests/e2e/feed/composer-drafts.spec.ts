@@ -78,6 +78,40 @@ test.describe('feed / composer drafts', () => {
     });
 
     /**
+     * The "Draft saved" text times out after 2s; the discard button must not go with it,
+     * and it must look like the composer's other icon buttons (it shipped with the
+     * browser's 2px outset black border).
+     */
+    test('the discard button stays after the saved status fades', async ({ authenticatedPage: page }) => {
+        await page.goto(urls.feed);
+
+        const content  = `Not sure about this one yet ${Date.now().toString().slice(-6)}`;
+        const textarea = page.locator('.bn-composer__prompt').first();
+        await textarea.click();
+        await textarea.fill(content);
+        await page.waitForTimeout(1800);
+
+        const status  = page.locator('.bn-composer__draft-status').first();
+        const discard = page.locator('.bn-composer__draft-discard').first();
+        await expect(status).toBeVisible();
+        await page.waitForTimeout(4_000);
+        await expect(status).toBeHidden();
+        await expect(discard).toBeVisible();
+        await expect(discard).toHaveAttribute('aria-label', /.+/);
+        expect(await discard.evaluate((el) => getComputedStyle(el).borderTopWidth)).toBe('0px');
+        if (process.env.BN_SHOT_DIR) {
+            const box = (await page.locator('.bn-composer').first().boundingBox())!;
+            await page.screenshot({ path: `${process.env.BN_SHOT_DIR}/composer-discard-${page.viewportSize()?.width}.png`, clip: box });
+        }
+
+        // Clean up through the control itself.
+        await discard.click();
+        await expect(textarea).toHaveValue('');
+        await expect(discard).toBeHidden();
+        await expect.poll(() => draftStored(page, content), { timeout: 5_000 }).toBe(false);
+    });
+
+    /**
      * Member leg. The draft is a per-browser localStorage effect, but the
      * promise is written from the member's own composer, not the admin's — a
      * regression scoped to a non-admin capability path (e.g. a draft key keyed

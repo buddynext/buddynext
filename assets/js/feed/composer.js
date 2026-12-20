@@ -1198,6 +1198,13 @@ const { state, actions } = store( 'buddynext/post-composer', {
 		get hasDraft() {
 			try { return !! getContext().hasDraft; } catch ( _e ) { return false; }
 		},
+		// The draft row holds the timed status AND the discard button, so it stays while a draft exists.
+		get draftRowVisible() {
+			try {
+				const ctx = getContext();
+				return !! ( ctx.hasDraft || ctx.draftStatus );
+			} catch ( _e ) { return false; }
+		},
 		get voiceSubmitLabel() {
 			try { return getContext().submitting ? t( 'scheduling', 'Scheduling…' ) : t( 'scheduleRoom', 'Schedule room' ); } catch ( _e ) { return t( 'scheduleRoom', 'Schedule room' ); }
 		},
