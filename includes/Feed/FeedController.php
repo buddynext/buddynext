@@ -116,6 +116,13 @@ class FeedController extends BaseRestController {
 						'enum'              => FeedService::HOME_FILTERS,
 						'sanitize_callback' => 'sanitize_key',
 					),
+					'since'  => array(
+						'type'              => 'integer',
+						'minimum'           => 1,
+						'description'       => 'Return only the posts newer than this post id (the newest id the client holds), newest first, at most 20; the viewer\'s own new posts included. has_more true means more arrived than one batch: reload from the top. cursor is ignored.',
+						'validate_callback' => 'rest_validate_request_arg',
+						'sanitize_callback' => 'absint',
+					),
 				),
 			)
 		);
@@ -380,7 +387,10 @@ class FeedController extends BaseRestController {
 			$filter = 'for-you';
 		}
 
-		$result = $this->feed_service()->home_feed( $user_id, $cursor, $per_page, $filter );
+		$since  = absint( $request->get_param( 'since' ) );
+		$result = $since > 0
+			? $this->feed_service()->home_feed_since( $user_id, $since, $filter )
+			: $this->feed_service()->home_feed( $user_id, $cursor, $per_page, $filter );
 
 		return $this->enriched_response( $result, $user_id );
 	}

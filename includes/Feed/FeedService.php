@@ -1212,6 +1212,28 @@ class FeedService {
 	}
 
 	/**
+	 * GET /feed/home?since=<post id>: the posts that arrived after the newest one the client holds.
+	 *
+	 * The same rows as the new-posts pill (home_feed_new_items(), primary-key range, bounded), the viewer's
+	 * own new posts included, built into a page like home_feed() so the REST enrichment is identical.
+	 * `has_more` is true when a full batch came back: more may be waiting, and the client reloads from the top.
+	 *
+	 * @since 1.3.5
+	 *
+	 * @param int    $user_id  Viewing user ID.
+	 * @param int    $since_id Newest post id the client holds.
+	 * @param string $filter   Filter slug: for-you | following | spaces | network.
+	 * @return array{items: array[], next_cursor: string|null, has_more: bool} next_cursor is always null here.
+	 */
+	public function home_feed_since( int $user_id, int $since_id, string $filter = 'for-you' ): array {
+		$rows             = $this->home_feed_new_items( $user_id, $since_id, $filter, self::NEW_ITEMS_LIMIT, true );
+		$page             = $this->paginate( $rows, self::NEW_ITEMS_LIMIT, $user_id );
+		$page['has_more'] = count( $rows ) >= self::NEW_ITEMS_LIMIT;
+
+		return $page;
+	}
+
+	/**
 	 * The newest published post id in one Space (any author), the starting point of its "new posts" pill.
 	 *
 	 * @param int $space_id Space ID.
