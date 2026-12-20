@@ -7670,6 +7670,16 @@
                             "type": "boolean",
                             "default": false
                         }
+                    },
+                    {
+                        "name": "exclude_space",
+                        "in": "query",
+                        "required": false,
+                        "description": "Space ID. Leave out the active members of this space, and its banned members when the viewer can read its ban list - used by the space invite picker so it never offers someone the invite route would refuse. Ignored when the viewer cannot see that space roster.",
+                        "schema": {
+                            "type": "integer",
+                            "default": 0
+                        }
                     }
                 ],
                 "responses": {
@@ -20813,6 +20823,9 @@
                     },
                     "can_change_roles": {
                         "type": "boolean"
+                    },
+                    "can_post": {
+                        "type": "boolean"
                     }
                 }
             },
@@ -21141,6 +21154,9 @@
                         "type": "boolean"
                     },
                     "can_change_roles": {
+                        "type": "boolean"
+                    },
+                    "can_post": {
                         "type": "boolean"
                     }
                 }

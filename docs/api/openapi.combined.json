@@ -28237,6 +28237,9 @@
                     },
                     "can_change_roles": {
                         "type": "boolean"
+                    },
+                    "can_post": {
+                        "type": "boolean"
                     }
                 }
             },
@@ -28565,6 +28568,9 @@
                         "type": "boolean"
                     },
                     "can_change_roles": {
+                        "type": "boolean"
+                    },
+                    "can_post": {
                         "type": "boolean"
                     }
                 }

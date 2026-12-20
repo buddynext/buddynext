@@ -161,4 +161,21 @@ class SpacePostGuard {
 		}
 		return self::can_post( $space_id, $user_id );
 	}
+
+	/**
+	 * Whether POST /posts with this space_id would let the member post: the
+	 * route's role-map gate (buddynext-spaces/post, which also refuses a space
+	 * ban and a suspension) plus can_contribute() (archived, who_can_post). Space
+	 * REST responses expose it as `can_post`, so the app shows its composer only
+	 * where the server accepts the post.
+	 *
+	 * @param int $space_id Space ID.
+	 * @param int $user_id  User ID.
+	 * @return bool
+	 */
+	public static function can_create_post( int $space_id, int $user_id ): bool {
+		return $user_id > 0
+			&& buddynext_can( $user_id, 'buddynext-spaces/post', array( 'space_id' => $space_id ) )
+			&& self::can_contribute( $space_id, $user_id );
+	}
 }

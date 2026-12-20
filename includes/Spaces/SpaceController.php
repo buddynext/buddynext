@@ -1373,6 +1373,7 @@ class SpaceController extends BaseRestController {
 		// permission resolutions (can_invite + two buddynext_can flags) on a
 		// surface designed for 20-30k spaces per site.
 		update_meta_cache( 'bn_space', $space_ids );
+		buddynext_service( 'spaces' )->prime( $space_ids ); // is_archived() for can_post, one query.
 		if ( $viewer_id > 0 ) {
 			$viewer_roles = array();
 			foreach ( $space_ids as $prime_sid ) {
@@ -1418,6 +1419,8 @@ class SpaceController extends BaseRestController {
 			// Make / remove moderator: the owner or a site admin, the same check
 			// PUT /spaces/{id}/members/{user}/role enforces.
 			$row['can_change_roles'] = $viewer_id > 0 && $member_svc->can_change_roles( $sid, $viewer_id );
+			// Whether POST /posts with this space_id succeeds: the app's composer gate.
+			$row['can_post'] = SpacePostGuard::can_create_post( $sid, $viewer_id );
 		}
 		unset( $row );
 
