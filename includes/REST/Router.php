@@ -54,25 +54,51 @@ class Router {
 	 */
 	public function register(): void {
 		add_action( 'rest_api_init', array( $this, 'register_routes' ) );
-		add_filter( 'rest_allowed_cors_headers', array( $this, 'allow_idempotency_header' ) );
+		add_filter( 'rest_allowed_cors_headers', array( $this, 'allow_request_headers' ) );
+		add_filter( 'rest_exposed_cors_headers', array( $this, 'expose_response_headers' ) );
 		ConditionalGet::register();
 	}
 
 	/**
-	 * Allow the Idempotency-Key header in cross-origin REST requests.
+	 * Allow the request headers a web client sends cross-origin.
 	 *
-	 * A web client replaying its offline outbox sends the header on create
-	 * routes; without it in Access-Control-Allow-Headers the browser blocks the
-	 * preflight, so the replay never reaches the site. Native apps are not
-	 * affected. Another plugin may already add it, so it is added once.
+	 * Idempotency-Key: a web client replaying its offline outbox sends it on
+	 * create routes. If-None-Match: a web client revalidates a cached read
+	 * (ConditionalGet). Without them in Access-Control-Allow-Headers the browser
+	 * refuses the preflight. Native apps do not preflight and are not affected.
 	 *
 	 * @param mixed $headers Allowed request headers.
 	 * @return array<int, string>
 	 */
-	public function allow_idempotency_header( $headers ): array {
-		$headers = is_array( $headers ) ? $headers : array();
-		if ( ! in_array( strtolower( Idempotency::HEADER ), array_map( 'strtolower', $headers ), true ) ) {
-			$headers[] = Idempotency::HEADER;
+	public function allow_request_headers( $headers ): array {
+		return self::add_headers( $headers, array( Idempotency::HEADER, 'If-None-Match' ) );
+	}
+
+	/**
+	 * Expose ETag to a cross-origin web client, so it can send it back as If-None-Match.
+	 *
+	 * @param mixed $headers Exposed response headers.
+	 * @return array<int, string>
+	 */
+	public function expose_response_headers( $headers ): array {
+		return self::add_headers( $headers, array( 'ETag' ) );
+	}
+
+	/**
+	 * Append each header once; another plugin may already add it, and names are case-insensitive.
+	 *
+	 * @param mixed              $headers Current list.
+	 * @param array<int, string> $add     Headers to add.
+	 * @return array<int, string>
+	 */
+	private static function add_headers( $headers, array $add ): array {
+		$headers = is_array( $headers ) ? array_values( $headers ) : array();
+		$present = array_map( 'strtolower', $headers );
+		foreach ( $add as $name ) {
+			if ( ! in_array( strtolower( $name ), $present, true ) ) {
+				$headers[] = $name;
+				$present[] = strtolower( $name );
+			}
 		}
 		return $headers;
 	}

@@ -7,7 +7,7 @@ import type { Page } from '@playwright/test';
  *
  * Admin notice contract: standing notices stay, flashes go, every tone is readable.
  *
- * Covers: cap-configure-social-login
+ * Covers: cap-sign-in-with-google-facebook-github-discord-or-apple
  * Roles: admin
  *
  * bn-admin-dialogs.js initNotices() used to put a 12s timer on every non-error
