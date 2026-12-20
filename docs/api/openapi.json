@@ -2143,6 +2143,10 @@
                                         "enum": [
                                             "html"
                                         ]
+                                    },
+                                    "client_request_id": {
+                                        "type": "string",
+                                        "description": "Client-generated id (or the Idempotency-Key header); a repeat with the same id within 24 hours returns the first result instead of creating again."
                                     }
                                 },
                                 "required": [
@@ -3364,6 +3368,15 @@
                                 "network"
                             ],
                             "default": "for-you"
+                        }
+                    },
+                    {
+                        "name": "since",
+                        "in": "query",
+                        "required": false,
+                        "description": "Return only the posts newer than this post id (the newest id the client holds), newest first, at most 20; the viewer's own new posts included. has_more true means more arrived than one batch: reload from the top. cursor is ignored.",
+                        "schema": {
+                            "type": "integer"
                         }
                     }
                 ],
@@ -8142,6 +8155,10 @@
                                     "announcement_expires_at": {
                                         "type": "string",
                                         "description": "Announcement auto-expire datetime, UTC Y-m-d H:i:s (type=announcement)."
+                                    },
+                                    "client_request_id": {
+                                        "type": "string",
+                                        "description": "Client-generated id (or the Idempotency-Key header); a repeat with the same id within 24 hours returns the first result instead of creating again."
                                     }
                                 }
                             }
@@ -18255,6 +18272,12 @@
                             "can_create": {
                                 "type": "boolean"
                             },
+                            "create_blocked_reason": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
                             "types": {
                                 "type": "array"
                             },
@@ -18744,6 +18767,9 @@
                             "can_edit": {
                                 "type": "boolean"
                             },
+                            "can_pin": {
+                                "type": "boolean"
+                            },
                             "has_reported": {
                                 "type": "boolean"
                             }
@@ -19052,6 +19078,9 @@
                                 "type": "boolean"
                             },
                             "can_edit": {
+                                "type": "boolean"
+                            },
+                            "can_pin": {
                                 "type": "boolean"
                             },
                             "has_reported": {
@@ -19386,6 +19415,9 @@
                                                 "can_edit": {
                                                     "type": "boolean"
                                                 },
+                                                "can_pin": {
+                                                    "type": "boolean"
+                                                },
                                                 "has_reported": {
                                                     "type": "boolean"
                                                 }
@@ -19564,13 +19596,19 @@
                                 }
                             }
                         }
+                    },
+                    "vote_final": {
+                        "type": "boolean"
                     }
                 }
             },
             "PostsMyVote": {
                 "type": "object",
                 "properties": {
-                    "option_id": {}
+                    "option_id": {},
+                    "vote_final": {
+                        "type": "boolean"
+                    }
                 }
             },
             "MeBookmarks": {

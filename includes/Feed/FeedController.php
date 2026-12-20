@@ -672,6 +672,8 @@ class FeedController extends BaseRestController {
 					( $viewer === $aid && PostService::within_edit_window( (string) ( $item['created_at'] ?? '' ), (string) ( $item['status'] ?? 'published' ), $viewer ) )
 					|| buddynext_can( $viewer, 'buddynext-feed/edit-any-post' )
 				),
+				// Stable too: the pin route's own rule (own, profile, published), read off the row.
+				'can_pin'  => null === PostService::pin_refusal( $item, $viewer ),
 			);
 
 			// A poll whose deadline passed takes no vote, change or take-back: say so, so a

@@ -149,7 +149,7 @@ class FeedEnrichmentTest extends \WP_UnitTestCase {
 		$this->assertArrayHasKey( 'content_html', $item, $route . ' must return formatted content; the app cannot run buddynext_format_content().' );
 
 		$this->assertArrayHasKey( 'viewer_state', $item, $route . ' must carry viewer_state, or the app needs a second round trip per screen.' );
-		foreach ( array( 'my_reaction', 'is_bookmarked', 'my_voted_option_id', 'can_edit' ) as $key ) {
+		foreach ( array( 'my_reaction', 'is_bookmarked', 'my_voted_option_id', 'can_edit', 'can_pin' ) as $key ) {
 			$this->assertArrayHasKey( $key, $item['viewer_state'], $route . ' viewer_state needs ' . $key . '.' );
 		}
 	}
@@ -308,8 +308,8 @@ class FeedEnrichmentTest extends \WP_UnitTestCase {
 	/**
 	 * The two builders agree field-for-field on the volatile block.
 	 *
-	 * The can_edit field is the deliberate exception: it is stable, so it rides the initial
-	 * shape only and is not re-sent on every poll.
+	 * The can_edit and can_pin fields are the deliberate exception: they are stable, so it rides the initial
+	 * shape only and are not re-sent on every poll.
 	 *
 	 * @return void
 	 */
@@ -320,13 +320,46 @@ class FeedEnrichmentTest extends \WP_UnitTestCase {
 		$refreshed = (array) ( $refresh['states'][ $post_id ] ?? array() );
 
 		$volatile = $item['viewer_state'];
-		unset( $volatile['can_edit'] );
+		unset( $volatile['can_edit'], $volatile['can_pin'] );
 
 		$this->assertSame(
 			$volatile,
 			$refreshed,
 			'The feed and the refresh route must produce an identical volatile block; drift here silently changes a card on refresh.'
 		);
+	}
+
+	/**
+	 * The can_pin field answers what the pin route answers, on every surface.
+	 *
+	 * The author's own profile post: true, and the route pins it. The same post seen
+	 * by another member: false, and the route refuses. A space post (profile-only
+	 * pinning): false for its own author, and the route refuses.
+	 *
+	 * @return void
+	 */
+	public function test_can_pin_matches_the_pin_route(): void {
+		$profile = $this->items( '/buddynext/v1/users/' . $this->author . '/feed' );
+		$own     = current( array_filter( $profile, static fn( $i ) => empty( $i['space_id'] ) ) );
+		$this->assertTrue( $own['viewer_state']['can_pin'], 'The author may pin their own profile post.' );
+
+		$single = (array) $this->server->dispatch( new WP_REST_Request( 'GET', '/buddynext/v1/posts/' . (int) $own['id'] ) )->get_data();
+		$single = (array) ( $single['post'] ?? $single );
+		$this->assertTrue( $single['viewer_state']['can_pin'] ?? null, 'The single-post read carries the same can_pin.' );
+
+		$space = $this->items( '/buddynext/v1/spaces/' . $this->space_id . '/feed' )[0];
+		$this->assertFalse( $space['viewer_state']['can_pin'], 'A space post is never pinnable.' );
+		$refused = $this->server->dispatch( new WP_REST_Request( 'POST', '/buddynext/v1/posts/' . (int) $space['id'] . '/pin' ) );
+		$this->assertSame( 403, $refused->get_status(), 'The route refuses the space post the flag hid.' );
+
+		$pinned = $this->server->dispatch( new WP_REST_Request( 'POST', '/buddynext/v1/posts/' . (int) $own['id'] . '/pin' ) );
+		$this->assertSame( 200, $pinned->get_status(), 'The route pins the post the flag offered.' );
+
+		wp_set_current_user( self::factory()->user->create() );
+		$other = current( array_filter( $this->items( '/buddynext/v1/users/' . $this->author . '/feed' ), static fn( $i ) => (int) $i['id'] === (int) $own['id'] ) );
+		$this->assertFalse( $other['viewer_state']['can_pin'], 'Another member may not pin the author\'s post.' );
+		$stranger = $this->server->dispatch( new WP_REST_Request( 'POST', '/buddynext/v1/posts/' . (int) $own['id'] . '/pin' ) );
+		$this->assertSame( 403, $stranger->get_status(), 'The route refuses the member the flag refused.' );
 	}
 
 	/**

@@ -4590,21 +4590,19 @@ class PostService {
 	}
 
 	/**
-	 * Pin a post to the author's own profile.
+	 * Why a member may not pin this post, or null when they may.
 	 *
-	 * Profile-only: spaces surface important content through Announcements, not
-	 * pins, so a post that lives in a space cannot be pinned.
+	 * The one rule for "may this member pin this post": pin() refuses with it and
+	 * the feed's viewer_state.can_pin reports it, so the control and the route can
+	 * never disagree. Reads only the post row, so it costs nothing per feed card.
+	 * The per-member pin limit is NOT part of it: that is a count, answered by
+	 * pin() with an actionable pin_limit_reached error.
 	 *
-	 * @param int $post_id Post to pin.
-	 * @param int $user_id Requesting user (must be the post owner).
-	 * @return true|WP_Error
+	 * @param array<string,mixed> $post    Hydrated post (user_id, space_id, status).
+	 * @param int                 $user_id Member asking.
+	 * @return WP_Error|null
 	 */
-	public function pin( int $post_id, int $user_id ): bool|WP_Error {
-		$post = $this->get( $post_id );
-		if ( null === $post ) {
-			return new WP_Error( 'post_not_found', __( 'Post not found.', 'buddynext' ), array( 'status' => 404 ) );
-		}
-
+	public static function pin_refusal( array $post, int $user_id ): ?WP_Error {
 		// Pinning is PROFILE-ONLY. Space posts are featured through Announcements
 		// (admin-controlled, expiring, dismissible), so a post in a space can never
 		// be pinned — refuse it explicitly rather than silently no-op.
@@ -4620,7 +4618,7 @@ class PostService {
 		// or moderator pins another member's post. assert_owner() is deliberately
 		// NOT used: its admin escape hatch would rearrange how a member presents
 		// themselves on their own profile.
-		if ( (int) $post['user_id'] !== $user_id ) {
+		if ( $user_id <= 0 || (int) ( $post['user_id'] ?? 0 ) !== $user_id ) {
 			return new WP_Error( 'not_post_owner', __( 'You are not the owner of this post.', 'buddynext' ) );
 		}
 
@@ -4628,6 +4626,30 @@ class PostService {
 		// or one hidden by reports is not on the profile to be featured.
 		if ( 'published' !== (string) ( $post['status'] ?? '' ) ) {
 			return new WP_Error( 'pin_not_published', __( 'Only a published post can be pinned.', 'buddynext' ), array( 'status' => 409 ) );
+		}
+
+		return null;
+	}
+
+	/**
+	 * Pin a post to the author's own profile.
+	 *
+	 * Profile-only: spaces surface important content through Announcements, not
+	 * pins, so a post that lives in a space cannot be pinned.
+	 *
+	 * @param int $post_id Post to pin.
+	 * @param int $user_id Requesting user (must be the post owner).
+	 * @return true|WP_Error
+	 */
+	public function pin( int $post_id, int $user_id ): bool|WP_Error {
+		$post = $this->get( $post_id );
+		if ( null === $post ) {
+			return new WP_Error( 'post_not_found', __( 'Post not found.', 'buddynext' ), array( 'status' => 404 ) );
+		}
+
+		$refusal = self::pin_refusal( $post, $user_id );
+		if ( null !== $refusal ) {
+			return $refusal;
 		}
 
 		global $wpdb;

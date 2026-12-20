@@ -265,8 +265,8 @@ $can_delete = $is_own_post || ( $current_user_id > 0 && buddynext_can( $current_
 // such a post also appears in the member's own profile feed — so it must be
 // excluded here too, or the control renders where it can only 403. No admin/
 // moderator pinning of a member's post either — that is the member's own
-// curation. Mirrors the server gate in PostService::pin().
-$can_pin = $is_own_post && 'profile' === $context && 0 === $bn_space_id;
+// curation. The rule itself is PostService::pin_refusal(), the route's own gate.
+$can_pin = 'profile' === $context && null === \BuddyNext\Feed\PostService::pin_refusal( $bn_post, $current_user_id );
 
 // A suspended member keeps read access but loses every write affordance (owner
 // decision 3, card 10264293681). Resolve that write gate ONCE here, through the
