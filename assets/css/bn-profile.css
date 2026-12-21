@@ -1314,6 +1314,13 @@
 	}
 }
 
+/* Sent requests carry one action, so the row stays on one line at every width. */
+@media (max-width: 480px) {
+	.bn-follow-requests--sent .bn-follow-requests__row { flex-wrap: nowrap; }
+	.bn-follow-requests--sent .bn-follow-requests__id { flex-basis: auto; }
+	.bn-follow-requests--sent .bn-follow-requests__actions { width: auto; }
+}
+
 /* Blocked & muted lists in the profile-edit Privacy → Relations card.
    Each row is avatar + name + handle + ghost "Unblock"/"Unmute" button. */
 .bn-ep-relations { display: flex; flex-direction: column; gap: 16px; }

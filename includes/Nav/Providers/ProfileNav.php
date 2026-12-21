@@ -615,6 +615,9 @@ final class ProfileNav {
 		$members       = array();
 		$pending       = array();
 		$pending_notes = array();
+		$sent          = array();
+		$sent_at       = array();
+		$sent_total    = 0;
 		$next_cursor   = null;
 		if ( 'followers' === $relation ) {
 			$page        = $follow->paged_followers_keyset( $uid, $cursor, $per_page );
@@ -639,6 +642,12 @@ final class ProfileNav {
 				// on, so it travels with the request list — one batched query for the
 				// whole page (Basecamp 10244757451).
 				$pending_notes = $conn->pending_notes_for( $uid, $pending_ids );
+
+				// The requests the owner sent that still wait, newest first, with when
+				// each went out: one indexed query, capped like the inbox above.
+				$sent_at    = $conn->pending_sent_rows( $uid, 60, 0 );
+				$sent       = $this->ids_to_users( array_keys( $sent_at ), $c->viewer_id );
+				$sent_total = $conn->pending_sent_count( $uid );
 			}
 		}
 
@@ -656,6 +665,9 @@ final class ProfileNav {
 				'members'       => $members,
 				'pending'       => $pending,
 				'pending_notes' => $pending_notes,
+				'sent'          => $sent,
+				'sent_at'       => $sent_at,
+				'sent_total'    => $sent_total,
 				'viewer_id'     => $c->viewer_id,
 				'is_owner'      => $is_owner,
 				'display_name'  => $this->display_name( $uid ),

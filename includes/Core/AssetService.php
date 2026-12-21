@@ -1191,6 +1191,12 @@ class AssetService {
 					/* translators: %s: the member's public handle. */
 					'toastRequestWithdrawn'   => __( 'Request to @%s withdrawn', 'buddynext' ),
 					'toastCouldNotWithdraw'   => __( 'Could not withdraw request. Try again.', 'buddynext' ),
+					// Sent-requests section: cancel confirm.
+					/* translators: %s: the member's public handle. */
+					'cancelRequestTitle'      => __( 'Cancel your request to @%s?', 'buddynext' ),
+					'cancelRequestBody'       => __( 'They will not be told. You can send a new request later.', 'buddynext' ),
+					'cancelRequestConfirm'    => __( 'Cancel request', 'buddynext' ),
+					'keepRequest'             => __( 'Keep request', 'buddynext' ),
 					/* translators: %s: the member's public handle. */
 					'toastConnectedWith'      => __( 'Connected with @%s', 'buddynext' ),
 					'toastCouldNotAccept'     => __( 'Could not accept request. Try again.', 'buddynext' ),

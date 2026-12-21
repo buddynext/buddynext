@@ -24,7 +24,7 @@
  */
 
 import { store, getContext, getElement } from '@wordpress/interactivity';
-import { bnToast, bnResolveConnectNote, bnConfirmDisconnect } from '@buddynext/shell-dialog';
+import { bnToast, bnConfirm, bnResolveConnectNote, bnConfirmDisconnect } from '@buddynext/shell-dialog';
 import { restFetch, toastRestError } from '@buddynext/rest-client';
 
 /* -- i18n -------------------------------------------------------------- */
@@ -412,6 +412,38 @@ store( 'buddynext/connection-requests', {
 			} catch ( e ) {
 				if ( 404 === e.status ) { settleRequest( ctx ); }
 				toastRestError( e, t( 'toastDeclineFailed', 'Could not decline request. Try again.' ) );
+			} finally {
+				ctx.busy = false;
+			}
+		},
+		/* Sent-requests section: cancel one the viewer sent, after a confirm. */
+		async cancel() {
+			const ctx = getContext();
+			if ( ctx.busy || ctx.hidden ) { return; }
+			const name = ctx.targetName || ctx.recipientId;
+			const ok   = await bnConfirm( {
+				title:        fmt( t( 'cancelRequestTitle', 'Cancel your request to @%s?' ), name ),
+				body:         t( 'cancelRequestBody', 'They will not be told. You can send a new request later.' ),
+				confirmLabel: t( 'cancelRequestConfirm', 'Cancel request' ),
+				cancelLabel:  t( 'keepRequest', 'Keep request' ),
+				tone:         'default',
+			} );
+			if ( ! ok ) { return; }
+			ctx.busy = true;
+			try {
+				const res = await restFetch( '/users/' + ctx.recipientId + '/connect', {
+					method:       'DELETE',
+					base:         shared().restUrl || undefined,
+					nonce:        ctxNonce( ctx ),
+					toastOnError: false,
+				} );
+				if ( ! res.ok ) { throw res; }
+				settleRequest( ctx );
+				bnToast( fmt( t( 'toastRequestWithdrawn', 'Request to @%s withdrawn' ), name ), { tone: 'info' } );
+			} catch ( e ) {
+				// 404: they answered or it was cancelled elsewhere; the row is stale either way.
+				if ( 404 === e.status ) { settleRequest( ctx ); }
+				toastRestError( e, t( 'toastCouldNotWithdraw', 'Could not withdraw request. Try again.' ) );
 			} finally {
 				ctx.busy = false;
 			}
