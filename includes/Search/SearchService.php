@@ -498,10 +498,13 @@ class SearchService {
 				continue;
 			}
 
-			// Every row names its author (the web overlay's "Post by Alex" line) and a member row shows
-			// its avatar: one users read per group, plus any avatar partner's batch (AvatarService::prime).
-			$people = in_array( $type, array( 'user', 'member' ), true ) ? array_column( $result['items'], 'object_id' ) : array();
-			\BuddyNext\Profile\AvatarService::prime( array_merge( $people, array_column( $result['items'], 'author_id' ) ) );
+			// Every row names its author (the web overlay's "Post by Alex" line): one users read per group.
+			// Member rows also show an avatar, so that group warms the avatar partner's batch too.
+			if ( in_array( $type, array( 'user', 'member' ), true ) ) {
+				\BuddyNext\Profile\AvatarService::prime( array_column( $result['items'], 'object_id' ) );
+			} else {
+				cache_users( array_values( array_unique( array_filter( array_map( static fn( $row ): int => (int) ( $row['author_id'] ?? 0 ), $result['items'] ) ) ) ) );
+			}
 
 			$type_groups[] = array(
 				'type'    => $type,
