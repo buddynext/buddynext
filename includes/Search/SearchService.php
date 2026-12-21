@@ -500,8 +500,12 @@ class SearchService {
 
 			// Every row names its author (the web overlay's "Post by Alex" line): one users read per group.
 			// Member rows also show an avatar, so that group warms the avatar partner's batch too.
+			$identity = array();
 			if ( in_array( $type, array( 'user', 'member' ), true ) ) {
 				\BuddyNext\Profile\AvatarService::prime( array_column( $result['items'], 'object_id' ) );
+				// A member's second line is their headline (or bio) as this viewer may read it, one read per group;
+				// the row's `content` is index text (every searchable field run together), never a display line.
+				$identity = buddynext_service( 'profiles' )->card_identity_for( $viewer_id, array_map( 'intval', array_column( $result['items'], 'object_id' ) ) );
 			} else {
 				cache_users( array_values( array_unique( array_filter( array_map( static fn( $row ): int => (int) ( $row['author_id'] ?? 0 ), $result['items'] ) ) ) ) );
 			}
@@ -509,7 +513,7 @@ class SearchService {
 			$type_groups[] = array(
 				'type'    => $type,
 				'results' => array_map(
-					fn( array $item ): array => $this->decorate_grouped_item( $item, $type ),
+					fn( array $item ): array => $this->decorate_grouped_item( $item, $type, $identity ),
 					$result['items']
 				),
 				'total'   => $result['total'],
@@ -599,11 +603,12 @@ class SearchService {
 	 * staying intentionally lightweight: it does NOT run the heavy per-type
 	 * enrich_results() pipeline used by the on-page /search sections.
 	 *
-	 * @param array  $item Raw search() row (object_type, object_id, title, …).
-	 * @param string $type Object-type slug for this group.
+	 * @param array  $item     Raw search() row (object_type, object_id, title, …).
+	 * @param string $type     Object-type slug for this group.
+	 * @param array  $identity Member group only: card_identity_for() rows keyed by user id.
 	 * @return array The item with `title`, `url`, and `subtitle` guaranteed; a member row also carries `avatar_url`.
 	 */
-	private function decorate_grouped_item( array $item, string $type ): array {
+	private function decorate_grouped_item( array $item, string $type, array $identity = array() ): array {
 		$object_id     = (int) ( $item['object_id'] ?? 0 );
 		$derived_title = false;
 
@@ -630,6 +635,10 @@ class SearchService {
 		$item['subtitle'] = (string) ( $item['subtitle'] ?? '' );
 		if ( $derived_title && '' === $item['subtitle'] ) {
 			$item['subtitle'] = $item['author_name'];
+		}
+		if ( '' === $item['subtitle'] && isset( $identity[ $object_id ] ) ) {
+			$card             = $identity[ $object_id ];
+			$item['subtitle'] = (string) ( '' !== (string) ( $card['headline'] ?? '' ) ? $card['headline'] : ( $card['bio'] ?? '' ) );
 		}
 
 		return $item;
