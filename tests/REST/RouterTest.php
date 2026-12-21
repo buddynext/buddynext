@@ -65,7 +65,8 @@ class RouterTest extends \WP_UnitTestCase {
 	}
 
 	public function test_does_not_duplicate_an_etag_another_plugin_exposed(): void {
-		$this->assertSame( array( 'Link', 'etag' ), ( new Router() )->expose_response_headers( array( 'Link', 'etag' ) ) );
+		// The ETag another plugin exposed is kept as it wrote it, not added again; the cursor header is still added.
+		$this->assertSame( array( 'Link', 'etag', 'X-BN-Next-Cursor' ), ( new Router() )->expose_response_headers( array( 'Link', 'etag' ) ) );
 	}
 
 	public function test_exposes_the_cursor_header(): void {
