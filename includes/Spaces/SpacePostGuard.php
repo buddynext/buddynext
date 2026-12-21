@@ -196,4 +196,44 @@ class SpacePostGuard {
 			&& buddynext_can( $user_id, 'buddynext-spaces/post', array( 'space_id' => $space_id ) )
 			&& self::can_contribute( $space_id, $user_id );
 	}
+
+	/**
+	 * Why can_create_post() is false, in the wording the web composer and the space
+	 * feed panel show for that refusal. Null when the member may post. Space REST
+	 * responses expose it as `can_post_reason`, so the app shows the same sentence.
+	 *
+	 * @param int $space_id Space ID.
+	 * @param int $user_id  User ID.
+	 * @return string|null
+	 */
+	public static function refusal_reason( int $space_id, int $user_id ): ?string {
+		if ( self::can_create_post( $space_id, $user_id ) ) {
+			return null;
+		}
+		$members = new SpaceMemberService();
+		$status  = $user_id > 0 ? (string) $members->get_status( $space_id, $user_id ) : '';
+
+		if ( buddynext_service( 'spaces' )->is_archived( $space_id ) ) {
+			return __( 'This space is archived. You can still read past activity, but new posts, comments, and joins are disabled.', 'buddynext' );
+		}
+		if ( 'banned' === $status ) {
+			return __( 'You were removed from this space by a moderator, so you can read it but not post or join.', 'buddynext' );
+		}
+		if ( $user_id > 0 && ! SpaceVisibility::is_site_admin( $user_id ) && buddynext_service( 'moderation' )->is_suspended( $user_id ) ) {
+			return __( 'Your account is suspended, so you cannot post right now.', 'buddynext' );
+		}
+		if ( 'active' !== $status ) {
+			return __( 'Join the space to post and reply.', 'buddynext' );
+		}
+		// Name who may post from the space's own Who can post setting; any other
+		// reason (an add-on's buddynext_space_can_post rule) gets no false names.
+		$who = (string) buddynext_get_space_field( $space_id, 'who_can_post' );
+		if ( 'owner' === $who ) {
+			return __( 'Only the space owner can post here. You can still react and reply.', 'buddynext' );
+		}
+		if ( 'mods' === $who ) {
+			return __( 'Only the space owner and moderators can post here. You can still react and reply.', 'buddynext' );
+		}
+		return __( 'You cannot post here right now. You can still react and reply.', 'buddynext' );
+	}
 }

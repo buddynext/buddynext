@@ -1146,6 +1146,7 @@ final class ResponseSchema {
 				'can_edit_space'    => array( 'type' => 'boolean' ),
 				'can_change_roles'  => array( 'type' => 'boolean' ),
 				'can_post'          => array( 'type' => 'boolean' ),
+				'can_post_reason'   => array( 'type' => array( 'string', 'null' ) ),
 			),
 		);
 	}
@@ -1226,6 +1227,7 @@ final class ResponseSchema {
 				'can_edit_space'     => array( 'type' => 'boolean' ),
 				'can_change_roles'   => array( 'type' => 'boolean' ),
 				'can_post'           => array( 'type' => 'boolean' ),
+				'can_post_reason'    => array( 'type' => array( 'string', 'null' ) ),
 			),
 		);
 	}

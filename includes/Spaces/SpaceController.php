@@ -1421,6 +1421,8 @@ class SpaceController extends BaseRestController {
 			$row['can_change_roles'] = $viewer_id > 0 && $member_svc->can_change_roles( $sid, $viewer_id );
 			// Whether POST /posts with this space_id succeeds: the app's composer gate.
 			$row['can_post'] = SpacePostGuard::can_create_post( $sid, $viewer_id );
+			// Why not, in the web composer's own wording; null when allowed.
+			$row['can_post_reason'] = SpacePostGuard::refusal_reason( $sid, $viewer_id );
 		}
 		unset( $row );
 

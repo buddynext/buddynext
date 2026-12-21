@@ -20826,6 +20826,12 @@
                     },
                     "can_post": {
                         "type": "boolean"
+                    },
+                    "can_post_reason": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     }
                 }
             },
@@ -21158,6 +21164,12 @@
                     },
                     "can_post": {
                         "type": "boolean"
+                    },
+                    "can_post_reason": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     }
                 }
             },
