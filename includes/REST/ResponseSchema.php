@@ -5183,7 +5183,19 @@ final class ResponseSchema {
 								'type' => 'string',
 							),
 							'items'         => array(
-								'type' => 'array',
+								'type'  => 'array',
+								'items' => array(
+									'type'       => 'object',
+									'properties' => array(
+										// Optional: the object the item opens in the app (the feed card's type + the partner's id).
+										'object_type' => array(
+											'type' => 'string',
+										),
+										'object_id'   => array(
+											'type' => 'integer',
+										),
+									),
+								),
 							),
 						),
 					),

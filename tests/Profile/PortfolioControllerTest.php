@@ -66,6 +66,51 @@ class PortfolioControllerTest extends \WP_UnitTestCase {
 		$this->assertSame( 'https://x/company/', $data['panels'][0]['cta']['url'] );
 	}
 
+	/**
+	 * An item's optional object_type + object_id (what the app opens natively)
+	 * come through the endpoint untouched and conform to the published schema.
+	 */
+	public function test_item_object_type_and_id_come_through_the_schema(): void {
+		$member = self::factory()->user->create();
+		add_filter(
+			'buddynext_member_suite_panels',
+			static function ( array $panels, int $member_id ) use ( $member ): array {
+				if ( $member === $member_id ) {
+					$panels[] = array(
+						'key'   => 'listings',
+						'label' => 'Listings',
+						'items' => array(
+							array(
+								'title'       => 'Joe Coffee',
+								'url'         => 'https://x/listing/joe-coffee/',
+								'object_type' => 'listing',
+								'object_id'   => 4242,
+							),
+						),
+					);
+				}
+				return $panels;
+			},
+			10,
+			2
+		);
+
+		$data = $this->get_portfolio( $member )->get_data();
+		$item = $data['panels'][1]['items'][0];
+
+		$this->assertSame( 'listing', $item['object_type'] );
+		$this->assertSame( 4242, $item['object_id'] );
+
+		$schema = \BuddyNext\REST\ResponseSchema::members_portfolio();
+		$props  = $schema['properties']['panels']['items']['properties']['items']['items']['properties'];
+		$this->assertSame( 'string', $props['object_type']['type'] );
+		$this->assertSame( 'integer', $props['object_id']['type'] );
+		$this->assertTrue( rest_validate_value_from_schema( $data, $schema ) );
+
+		$data['panels'][1]['items'][0]['object_id'] = 'not-an-id';
+		$this->assertWPError( rest_validate_value_from_schema( $data, $schema ), 'the schema types object_id' );
+	}
+
 	public function test_owner_cta_hidden_from_other_viewers(): void {
 		// A different logged-in user must not receive the manage link.
 		wp_set_current_user( self::factory()->user->create() );
