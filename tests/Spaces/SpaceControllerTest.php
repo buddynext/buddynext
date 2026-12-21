@@ -313,6 +313,35 @@ class SpaceControllerTest extends \WP_Test_REST_TestCase {
 	}
 
 	/**
+	 * Each roster row carries the viewer's follow state, so the roster can offer Follow.
+	 */
+	public function test_roster_rows_carry_the_viewers_follow_state(): void {
+		$space_id = $this->space_service->create(
+			$this->owner_id,
+			array(
+				'name' => 'Follow Roster',
+				'slug' => 'follow-roster',
+				'type' => 'open',
+			)
+		);
+		$followed = self::factory()->user->create();
+		$other    = self::factory()->user->create();
+		$members  = new \BuddyNext\Spaces\SpaceMemberService();
+		$members->join( $space_id, $followed );
+		$members->join( $space_id, $other );
+		buddynext_service( 'follows' )->follow( $this->owner_id, $followed );
+		wp_set_current_user( $this->owner_id );
+
+		$rows = array_column( rest_do_request( new WP_REST_Request( 'GET', '/buddynext/v1/spaces/' . $space_id . '/members' ) )->get_data(), null, 'user_id' );
+
+		$this->assertTrue( $rows[ $followed ]['is_following'] ?? null );
+		$this->assertTrue( $rows[ $followed ]['can_unfollow'] ?? null );
+		$this->assertFalse( $rows[ $other ]['is_following'] ?? null );
+		$this->assertTrue( $rows[ $other ]['can_follow'] ?? null );
+		$this->assertFalse( $rows[ $this->owner_id ]['can_follow'] ?? null, 'The viewer is never offered to follow themself.' );
+	}
+
+	/**
 	 * A legacy page=1 request still gets a bare JSON list of members, with the
 	 * deprecation in the headers. A body key would turn the list into an object
 	 * and empty the app's roster (card 10624535707).

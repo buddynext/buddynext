@@ -2451,8 +2451,9 @@ class SpaceController extends BaseRestController {
 	 * What the web roster card shows besides the row: the member's cover, add-on
 	 * fields such as Pro labels (the directory's buddynext_directory_members_primed
 	 * + buddynext_rest_member_item hooks, so no add-on needs a second seam), and,
-	 * for the space's owner/moderators and site admins only, joined_via_link.
-	 * Batched: one prime and one invite-link lookup per page.
+	 * for the space's owner/moderators and site admins only, joined_via_link, and the
+	 * viewer's follow state (is_following, is_pending, can_follow, can_unfollow).
+	 * Batched: one prime, one social-state read and one invite-link lookup per page.
 	 *
 	 * @param int                            $space_id  Space.
 	 * @param int                            $viewer_id Viewer.
@@ -2472,10 +2473,17 @@ class SpaceController extends BaseRestController {
 		$manages    = SpaceRoles::can_moderate( $role, $viewer_id );
 		$via_link   = $manages ? ( new SpaceInviteLinkService() )->joined_via_link_map( $space_id ) : array();
 		$with_cover = function_exists( 'buddynext_user_cover_url' );
+		// The viewer's follow state per member, the directory card's own answer, batched for the page.
+		$social = buddynext_service( 'privacy' )->social_state_for( $viewer_id, $ids );
 
 		foreach ( $items as &$row ) {
-			$uid              = (int) $row['user_id'];
-			$row['cover_url'] = $with_cover ? buddynext_user_cover_url( $uid ) : '';
+			$uid                 = (int) $row['user_id'];
+			$row['cover_url']    = $with_cover ? buddynext_user_cover_url( $uid ) : '';
+			$state               = $social[ $uid ] ?? \BuddyNext\SocialGraph\PrivacyService::NO_SOCIAL_STATE;
+			$row['is_following'] = (bool) $state['is_following'];
+			$row['is_pending']   = (bool) $state['is_pending'];
+			$row['can_follow']   = (bool) $state['can_follow'];
+			$row['can_unfollow'] = (bool) $state['can_unfollow'];
 			if ( $manages ) {
 				$row['joined_via_link'] = isset( $via_link[ $uid ] );
 			}

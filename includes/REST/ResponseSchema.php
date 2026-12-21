@@ -6143,6 +6143,10 @@ final class ResponseSchema {
 					'type'   => 'string',
 					'format' => 'date-time',
 				),
+				'is_following'  => array( 'type' => 'boolean' ),
+				'is_pending'    => array( 'type' => 'boolean' ),
+				'can_follow'    => array( 'type' => 'boolean' ),
+				'can_unfollow'  => array( 'type' => 'boolean' ),
 			),
 		);
 	}
