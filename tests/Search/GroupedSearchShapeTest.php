@@ -67,4 +67,20 @@ class GroupedSearchShapeTest extends \WP_UnitTestCase {
 		$this->assertSame( 'Quillon Author', $row['author_name'] );
 		$this->assertSame( 'Quillon Author', $row['subtitle'] );
 	}
+
+	/**
+	 * A member row carries the member's avatar, so the app and the overlay show a face, not initials.
+	 *
+	 * @return void
+	 */
+	public function test_a_member_row_carries_its_avatar(): void {
+		$found  = $this->search();
+		$people = array_values( array_filter( $found['types'], static fn( array $g ): bool => 'user' === $g['type'] ) );
+		$this->assertNotEmpty( $people, 'The member group is the fixture.' );
+		$row = $people[0]['results'][0];
+
+		$this->assertArrayHasKey( 'avatar_url', $row );
+		$this->assertSame( (string) get_avatar_url( (int) $row['object_id'], array( 'size' => 96 ) ), $row['avatar_url'] );
+		$this->assertNotSame( '', $row['avatar_url'] );
+	}
 }

@@ -498,8 +498,10 @@ class SearchService {
 				continue;
 			}
 
-			// Every row names its author (the web overlay's "Post by Alex" line): one users read per group.
-			cache_users( array_values( array_unique( array_filter( array_map( static fn( $row ): int => (int) ( $row['author_id'] ?? 0 ), $result['items'] ) ) ) ) );
+			// Every row names its author (the web overlay's "Post by Alex" line) and a member row shows
+			// its avatar: one users read per group, plus any avatar partner's batch (AvatarService::prime).
+			$people = in_array( $type, array( 'user', 'member' ), true ) ? array_column( $result['items'], 'object_id' ) : array();
+			\BuddyNext\Profile\AvatarService::prime( array_merge( $people, array_column( $result['items'], 'author_id' ) ) );
 
 			$type_groups[] = array(
 				'type'    => $type,
@@ -596,7 +598,7 @@ class SearchService {
 	 *
 	 * @param array  $item Raw search() row (object_type, object_id, title, …).
 	 * @param string $type Object-type slug for this group.
-	 * @return array The item with `title`, `url`, and `subtitle` guaranteed.
+	 * @return array The item with `title`, `url`, and `subtitle` guaranteed; a member row also carries `avatar_url`.
 	 */
 	private function decorate_grouped_item( array $item, string $type ): array {
 		$object_id     = (int) ( $item['object_id'] ?? 0 );
@@ -604,8 +606,9 @@ class SearchService {
 
 		// Members store no human title in the index — resolve the display name.
 		if ( in_array( $type, array( 'user', 'member' ), true ) ) {
-			$user          = get_userdata( $object_id );
-			$item['title'] = $user ? $user->display_name : __( 'Unknown', 'buddynext' );
+			$user               = get_userdata( $object_id );
+			$item['title']      = $user ? $user->display_name : __( 'Unknown', 'buddynext' );
+			$item['avatar_url'] = $user ? (string) get_avatar_url( $user->ID, array( 'size' => 96 ) ) : '';
 		} elseif ( '' === (string) ( $item['title'] ?? '' ) ) {
 			// A feed post has no title of its own; its opening words identify it, as on
 			// any social platform. Untitled is only for a row with no text at all.
