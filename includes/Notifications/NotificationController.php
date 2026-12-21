@@ -299,7 +299,9 @@ class NotificationController extends BaseRestController {
 					'icon'             => (string) ( $payload['icon'] ?? 'bell' ),
 					'tone'             => (string) ( $payload['tone'] ?? 'info' ),
 					'label'            => (string) ( $payload['label'] ?? '' ),
-					'actor_name'       => (string) ( $payload['actor_name'] ?? '' ),
+					// A system notice (no person behind it) carries no actor: '' rather than the
+					// "Someone" the sentence builder falls back to, so a client leads with `label`.
+					'actor_name'       => (int) ( $payload['actor_id'] ?? 0 ) > 0 ? (string) ( $payload['actor_name'] ?? '' ) : '',
 					// compose_batch() primed the user cache, so this is a cache hit.
 					'actor_avatar_url' => (int) ( $payload['actor_id'] ?? 0 ) > 0 ? (string) get_avatar_url( (int) $payload['actor_id'], array( 'size' => 64 ) ) : '',
 				)

@@ -480,6 +480,12 @@ class SearchService {
 		$all_total   = 0;
 		$this->set_quiet( true );
 
+		// People, then spaces, then posts lead, as every social search does; partner types follow in index order.
+		$types = array_merge(
+			array_values( array_intersect( array( 'user', 'space', 'post' ), (array) $types ) ),
+			array_values( array_diff( (array) $types, array( 'user', 'space', 'post' ) ) )
+		);
+
 		foreach ( (array) $types as $type ) {
 			$type = sanitize_key( (string) $type );
 			if ( '' === $type ) {
@@ -491,6 +497,9 @@ class SearchService {
 			if ( empty( $result['items'] ) ) {
 				continue;
 			}
+
+			// Every row names its author (the web overlay's "Post by Alex" line): one users read per group.
+			cache_users( array_values( array_unique( array_filter( array_map( static fn( $row ): int => (int) ( $row['author_id'] ?? 0 ), $result['items'] ) ) ) ) );
 
 			$type_groups[] = array(
 				'type'    => $type,
@@ -590,7 +599,8 @@ class SearchService {
 	 * @return array The item with `title`, `url`, and `subtitle` guaranteed.
 	 */
 	private function decorate_grouped_item( array $item, string $type ): array {
-		$object_id = (int) ( $item['object_id'] ?? 0 );
+		$object_id     = (int) ( $item['object_id'] ?? 0 );
+		$derived_title = false;
 
 		// Members store no human title in the index — resolve the display name.
 		if ( in_array( $type, array( 'user', 'member' ), true ) ) {
@@ -601,10 +611,20 @@ class SearchService {
 			// any social platform. Untitled is only for a row with no text at all.
 			$excerpt       = trim( wp_specialchars_decode( wp_strip_all_tags( (string) ( $item['content'] ?? '' ) ), ENT_QUOTES ) ); // decode-ok: plain-text title; escaped where it is printed.
 			$item['title'] = '' !== $excerpt ? buddynext_trim_words( $excerpt, 10, "\xE2\x80\xA6" ) : ( '' !== (string) ( $item['cover_label'] ?? '' ) ? (string) $item['cover_label'] : __( 'Untitled', 'buddynext' ) );
+			// The title already is the opening words, so the second line names who wrote it
+			// rather than repeating them.
+			$derived_title = true;
 		}
+
+		$author_id           = (int) ( $item['author_id'] ?? 0 );
+		$author              = $author_id > 0 && ! in_array( $type, array( 'user', 'member' ), true ) ? get_userdata( $author_id ) : false;
+		$item['author_name'] = $author ? (string) $author->display_name : '';
 
 		$item['url']      = $this->resolve_item_url( $type, $object_id );
 		$item['subtitle'] = (string) ( $item['subtitle'] ?? '' );
+		if ( $derived_title && '' === $item['subtitle'] ) {
+			$item['subtitle'] = $item['author_name'];
+		}
 
 		return $item;
 	}
@@ -1351,13 +1371,18 @@ class SearchService {
 			// exact title/content match first (0), then a prefix match (1), then the
 			// rest (2) — so searching a member's name puts that member at the top.
 			$boost_like = $wpdb->esc_like( $boost_plain );
+			// A row whose title holds the term (2) outranks one that only mentions it in its
+			// description (3): "Design System Lead" before a "DevOps Engineer" whose text says
+			// "you will design pipelines". Every row here already matched, so this orders, never filters.
 			$name_boost = $wpdb->prepare(
 				'(CASE WHEN si.title = %s OR si.content = %s THEN 0'
-				. ' WHEN si.title LIKE %s OR si.content LIKE %s THEN 1 ELSE 2 END)',
+				. ' WHEN si.title LIKE %s OR si.content LIKE %s THEN 1'
+				. ' WHEN si.title LIKE %s THEN 2 ELSE 3 END)',
 				$boost_plain,
 				$boost_plain,
 				$boost_like . '%',
-				$boost_like . '%'
+				$boost_like . '%',
+				'%' . $boost_like . '%'
 			);
 			// si.id last: rows that tie on every other key (bulk-imported members
 			// share updated_at) need a fixed order, or OFFSET pages repeat rows.

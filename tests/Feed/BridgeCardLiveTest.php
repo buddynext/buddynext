@@ -389,4 +389,56 @@ class BridgeCardLiveTest extends \WP_UnitTestCase {
 		$this->assertNull( $unnamed['object_type'], 'No answer: no object, the app opens the web link.' );
 		$this->assertNull( $unnamed['object_id'] );
 	}
+
+	/**
+	 * A clip the bridge answered for carries what plays it; a card without one carries no `media`.
+	 */
+	public function test_rest_card_carries_the_playable_clip(): void {
+		add_filter(
+			'buddynext_card_live',
+			static fn( array $answers, string $type ): array => 'widget' === $type
+				? array(
+					50 => array(
+						'media' => array(
+							'kind'     => 'video',
+							'src'      => 'https://example.test/clip.mp4',
+							'poster'   => 'https://example.test/clip.jpg',
+							'duration' => 12,
+						),
+					),
+					51 => array(
+						'media' => array(
+							'kind' => 'file',
+							'src'  => 'https://example.test/doc.pdf',
+						),
+					),
+				)
+				: $answers,
+			10,
+			2
+		);
+		$items = array(
+			array(
+				'id'   => 50,
+				'type' => 'widget',
+			),
+			array(
+				'id'   => 51,
+				'type' => 'widget',
+			),
+		);
+		IntegrationActivity::prime_live( $items, 0 );
+
+		$clip = IntegrationActivity::enrich_item( $items[0], 0 )['card'];
+		$this->assertSame(
+			array(
+				'kind'     => 'video',
+				'src'      => 'https://example.test/clip.mp4',
+				'poster'   => 'https://example.test/clip.jpg',
+				'duration' => 12,
+			),
+			$clip['media']
+		);
+		$this->assertArrayNotHasKey( 'media', IntegrationActivity::enrich_item( $items[1], 0 )['card'], 'Only video and audio play in a card.' );
+	}
 }

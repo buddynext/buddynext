@@ -1176,6 +1176,7 @@ class MemberDirectoryService {
 		'display_name' => 'alphabetical',
 		'post_count'   => 'online',
 		'most_active'  => 'online',
+		'active'       => 'online',
 	);
 
 	/**

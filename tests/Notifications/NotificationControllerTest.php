@@ -128,6 +128,41 @@ class NotificationControllerTest extends \WP_Test_REST_TestCase {
 		$this->assertStringNotContainsString( 'sent you a notification', $first['message'] );
 	}
 
+	/**
+	 * A notice with no person behind it carries no actor name; one from a member keeps theirs.
+	 *
+	 * @return void
+	 */
+	public function test_a_system_notice_names_no_actor(): void {
+		wp_set_current_user( $this->user_id );
+
+		$this->notif_service->create(
+			array(
+				'recipient_id' => $this->user_id,
+				'sender_id'    => 0,
+				'type'         => 'bn.user_unsuspended',
+				'object_type'  => 'user',
+				'object_id'    => $this->user_id,
+			)
+		);
+		$this->notif_service->create(
+			array(
+				'recipient_id' => $this->user_id,
+				'sender_id'    => $this->sender_id,
+				'type'         => 'bn.new_follower',
+				'object_type'  => 'user',
+				'object_id'    => $this->sender_id,
+			)
+		);
+
+		$items  = (array) rest_do_request( new WP_REST_Request( 'GET', '/buddynext/v1/me/notifications' ) )->get_data()['items'];
+		$by_type = array_column( $items, null, 'type' );
+
+		$this->assertSame( '', $by_type['bn.user_unsuspended']['actor_name'], 'No actor: no "Someone".' );
+		$this->assertNotSame( '', $by_type['bn.user_unsuspended']['label'], 'The type label leads instead.' );
+		$this->assertSame( get_userdata( $this->sender_id )->display_name, $by_type['bn.new_follower']['actor_name'] );
+	}
+
 	public function test_unread_count_requires_auth(): void {
 		$request  = new WP_REST_Request( 'GET', '/buddynext/v1/me/notifications/unread-count' );
 		$response = rest_do_request( $request );

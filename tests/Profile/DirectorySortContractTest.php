@@ -105,6 +105,7 @@ class DirectorySortContractTest extends WP_UnitTestCase {
 	public function test_old_words_resolve_to_the_sort_they_mean(): void {
 		$this->assertSame( 'online', $this->service->normalize_sort( 'most_active', $this->viewer_id ) );
 		$this->assertSame( 'online', $this->service->normalize_sort( 'post_count', $this->viewer_id ) );
+		$this->assertSame( 'online', $this->service->normalize_sort( 'active', $this->viewer_id ), 'The app asks for sort=active.' );
 		$this->assertSame( 'newest', $this->service->normalize_sort( 'registered', $this->viewer_id ) );
 		$this->assertSame( 'alphabetical', $this->service->normalize_sort( 'display_name', $this->viewer_id ) );
 		$this->assertSame( 'newest', $this->service->normalize_sort( 'nonsense', $this->viewer_id ) );

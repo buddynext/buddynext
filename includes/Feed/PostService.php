@@ -6119,14 +6119,20 @@ class PostService {
 		// feed spanning several spaces costs one cached lookup each (never one per
 		// post) AND never serves a stale type after an open→private change, which a
 		// process-lifetime static memo would.
+		// The space's name and slug ride the same cached read, so a client can head a
+		// card "Alice ▸ Design Guild" and link the space without a lookup per card
+		// (the feed pages prime every space on the page in one query first).
+		$space = null;
+		if ( $post['space_id'] && function_exists( 'buddynext_service' ) ) {
+			$space = buddynext_service( 'spaces' )->get( (int) $post['space_id'] );
+		}
 		if ( isset( $row['space_type'] ) ) {
 			$post['space_type'] = (string) $row['space_type'];
-		} elseif ( $post['space_id'] && function_exists( 'buddynext_service' ) ) {
-			$space              = buddynext_service( 'spaces' )->get( (int) $post['space_id'] );
-			$post['space_type'] = is_array( $space ) ? (string) ( $space['type'] ?? '' ) : '';
 		} else {
-			$post['space_type'] = '';
+			$post['space_type'] = is_array( $space ) ? (string) ( $space['type'] ?? '' ) : '';
 		}
+		$post['space_name'] = is_array( $space ) ? (string) ( $space['name'] ?? '' ) : '';
+		$post['space_slug'] = is_array( $space ) ? (string) ( $space['slug'] ?? '' ) : '';
 
 		if ( 'poll' === ( $row['type'] ?? '' ) ) {
 			$post['poll_options'] = $this->fetch_poll_options( (int) $row['id'] );

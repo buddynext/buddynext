@@ -642,11 +642,20 @@ class FeedController extends BaseRestController {
 			// Read before the members-only gate swaps the body for a teaser.
 			$editable_text = PostService::has_editable_text( (string) ( $item['type'] ?? '' ), (string) ( $item['content'] ?? '' ) );
 
+			// What the member did ("published an article", "added a new listing"), the web card
+			// header's own line: same helper, same per-viewer title filter, '' for an ordinary post.
+			$bn_action_meta      = (array) apply_filters( 'buddynext_integration_card_preview', is_array( $item['link_meta'] ?? null ) ? $item['link_meta'] : array(), (string) ( $item['type'] ?? '' ) );
+			$bn_action_title     = trim( (string) ( $bn_action_meta['title'] ?? '' ) );
+			$item['action_line'] = '' !== $bn_action_title
+				? IntegrationActivity::action_line( (string) ( $item['type'] ?? '' ), (string) ( $item['content'] ?? '' ), $bn_action_title )
+				: '';
+
 			// A card whose partner is gone: no dead link and no system sentence for a
 			// client to draw, the same neutral state the web card shows.
 			$item['card_unavailable'] = PostService::is_orphaned_card( (string) ( $item['type'] ?? '' ) );
 			if ( $item['card_unavailable'] ) {
 				$bn_orphan_meta       = is_array( $item['link_meta'] ?? null ) ? $item['link_meta'] : array();
+				$item['action_line']  = '';
 				$item['content']      = '';
 				$item['content_html'] = '';
 				$item['link_url']     = '';

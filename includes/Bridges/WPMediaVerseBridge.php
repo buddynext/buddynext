@@ -1139,10 +1139,19 @@ class WPMediaVerseBridge {
 				'object_type' => 'media',
 				'object_id'   => $media_id,
 			);
-			if ( '' !== (string) $d['thumb'] && MediaClient::default_video_poster() !== (string) $d['thumb'] ) {
-				$answer['image'] = (string) $d['thumb'];
+			$poster                    = '' !== (string) $d['thumb'] && MediaClient::default_video_poster() !== (string) $d['thumb'] ? (string) $d['thumb'] : '';
+			if ( '' !== $poster ) {
+				$answer['image'] = $poster;
 			}
-			$length = \BuddyNext\Media\MediaRenderer::duration_label( (int) $d['duration'] );
+			// What the web player card plays, for a client to play in place: the same signed
+			// address, given only to a viewer playable_descriptor() let through.
+			$answer['media'] = array(
+				'kind'     => (string) $d['type'],
+				'src'      => (string) $d['url'],
+				'poster'   => $poster,
+				'duration' => (int) $d['duration'],
+			);
+			$length          = \BuddyNext\Media\MediaRenderer::duration_label( (int) $d['duration'] );
 			if ( '' !== $length ) {
 				$answer['facts'] = array(
 					array(

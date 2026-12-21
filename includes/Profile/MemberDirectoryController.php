@@ -9,7 +9,7 @@
  * Route (under buddynext/v1):
  *   GET /members
  *     - search        string  Search by display name / login
- *     - sort          string  newest | alphabetical | online (alias: most_active); default per viewer
+ *     - sort          string  newest | alphabetical | online (aliases: most_active, active); default per viewer
  *     - relation      string  all | following | connections
  *     - member_type   string  Type slug
  *     - location      string  LIKE match against the location field mirror

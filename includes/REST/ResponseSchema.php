@@ -1249,6 +1249,9 @@ final class ResponseSchema {
 				'user_id'              => array( 'type' => 'integer' ),
 				'space_id'             => array( 'type' => array( 'integer', 'null' ) ),
 				'space_type'           => array( 'type' => array( 'string', 'null' ) ),
+				'space_name'           => array( 'type' => 'string' ),
+				'space_slug'           => array( 'type' => 'string' ),
+				'action_line'          => array( 'type' => 'string' ),
 				'shared_post_id'       => array( 'type' => array( 'integer', 'null' ) ),
 				// Only re-shares carry it (FeedController::embed_shared_posts), so a
 				// sample of ordinary posts is not drift.
@@ -2366,6 +2369,9 @@ final class ResponseSchema {
 				),
 				'space_id'             => array(),
 				'space_type'           => array( 'type' => array( 'string', 'null' ) ),
+				'space_name'           => array( 'type' => 'string' ),
+				'space_slug'           => array( 'type' => 'string' ),
+				'action_line'          => array( 'type' => 'string' ),
 				'shared_post_id'       => array(),
 				'type'                 => array(
 					'type' => 'string',

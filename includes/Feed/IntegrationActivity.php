@@ -1522,7 +1522,30 @@ class IntegrationActivity {
 			'text'    => $text,
 			'url'     => esc_url_raw( $url, array( 'http', 'https' ) ),
 			'image'   => esc_url_raw( trim( (string) ( $live['image'] ?? '' ) ), array( 'http', 'https' ) ),
-		) + self::object_of( $live );
+		) + self::object_of( $live ) + self::media_of( $live );
+	}
+
+	/**
+	 * The playable clip a live answer names (video or audio), for a client to play in the card.
+	 *
+	 * @param array<string,mixed> $live The bridge's live answer for one card.
+	 * @return array{media?: array{kind:string,src:string,poster:string,duration:int}} Empty when the card has no clip.
+	 */
+	private static function media_of( array $live ): array {
+		$media = is_array( $live['media'] ?? null ) ? $live['media'] : array();
+		$kind  = sanitize_key( (string) ( $media['kind'] ?? '' ) );
+		$src   = esc_url_raw( trim( (string) ( $media['src'] ?? '' ) ), array( 'http', 'https' ) );
+		if ( ! in_array( $kind, array( 'video', 'audio' ), true ) || '' === $src ) {
+			return array();
+		}
+		return array(
+			'media' => array(
+				'kind'     => $kind,
+				'src'      => $src,
+				'poster'   => esc_url_raw( trim( (string) ( $media['poster'] ?? '' ) ), array( 'http', 'https' ) ),
+				'duration' => max( 0, (int) ( $media['duration'] ?? 0 ) ),
+			),
+		);
 	}
 
 	/**
