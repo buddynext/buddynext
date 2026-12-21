@@ -320,6 +320,8 @@ add_action( 'buddynext_after_edit_member_form', function ( int $user_id, WP_User
 | `buddynext_can_view_connections` | filter | Whether a viewer may see a user's followers and following lists. | `bool $can, int $owner_id, int $viewer_id` |
 | `buddynext_social_denied_error` | filter | A follow or connect is refused and the `WP_Error` is built. Listeners must return a `WP_Error`. | `WP_Error $error, string $action, int $actor_id, int $target_id` (`$action` is `follow` or `connect`) |
 | `buddynext_follow_suggestions` | filter | The "who to follow" id list is built, in rank order. | `int[] $ids, int $user_id` |
+| `buddynext_follow_suggestion_dismiss_days` | filter | A member's "Not now" on who to follow is checked against its window. Days a skip lasts (default `90`; `0` = forever, for a matching site where Skip is a decision). | `int $days` |
+| `buddynext_follow_suggestions_dismissals_changed` | action | A member skipped a suggestion or reset their skipped list. The sidebar drops its cached suggestions for them. | `int $user_id` |
 | `buddynext_followers` | filter | A user's follower id list is read (approved follows, newest first). | `int[] $ids, int $user_id` |
 | `buddynext_following` | filter | A user's following id list is read (approved follows, newest first). | `int[] $ids, int $user_id` |
 | `buddynext_interest_match_ceiling` | filter | Interest matching for suggestions sets its selectivity ceiling; categories picked by more than this fraction of members are ignored (default `0.10`). | `float $fraction, int $user_id` |

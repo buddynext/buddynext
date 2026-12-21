@@ -1175,6 +1175,10 @@ class AssetService {
 					/* translators: %s: the member's public handle. */
 					'toastRequestDeclined'    => __( 'Request from @%s declined', 'buddynext' ),
 					'toastDeclineFailed'      => __( 'Could not decline request. Try again.', 'buddynext' ),
+					// Who to follow: "Not now".
+					/* translators: %s: the member's public handle. */
+					'toastSuggestionSkipped'  => __( 'We will not suggest @%s for now.', 'buddynext' ),
+					'toastSkipFailed'         => __( 'Could not skip this suggestion. Try again.', 'buddynext' ),
 					// Connection button labels.
 					'connect'                 => __( 'Connect', 'buddynext' ),
 					'connected'               => __( 'Connected', 'buddynext' ),
@@ -2054,6 +2058,8 @@ class AssetService {
 					'backupCodesLeftPlural'            => __( '%d backup codes left.', 'buddynext' ),
 					'dataExportDownloaded'             => __( 'Your data export has downloaded.', 'buddynext' ),
 					'dataExportFailed'                 => __( 'Could not export your data. Try again.', 'buddynext' ),
+					'skippedSuggestionsReset'          => __( 'Skipped suggestions are back.', 'buddynext' ),
+					'skippedSuggestionsResetFailed'    => __( 'Could not reset skipped suggestions. Try again.', 'buddynext' ),
 					'deleteAccountTitle'               => __( 'Delete your account?', 'buddynext' ),
 					'deleteAccountMessage'             => __( 'This permanently deletes your account and removes your data. This cannot be undone.', 'buddynext' ),
 					'deleteAccountConfirm'             => __( 'Delete my account', 'buddynext' ),

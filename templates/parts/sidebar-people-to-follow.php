@@ -20,6 +20,11 @@ defined( 'ABSPATH' ) || exit;
 
 $sbar_suggested   = isset( $sbar_suggested ) ? (array) $sbar_suggested : array();
 $sbar_members_url = isset( $sbar_members_url ) ? (string) $sbar_members_url : '';
+
+// A member who said "Not now" to people and has fewer than 3 left has seen everyone for now (never
+// a blank card). Hidden by default so follow-store.js can reveal it when the last row is skipped.
+$sbar_skipped  = array() !== buddynext_service( 'follows' )->dismissed_ids( get_current_user_id() );
+$sbar_seen_all = $sbar_skipped && count( $sbar_suggested ) < \BuddyNext\SocialGraph\FollowService::EXHAUSTED_BELOW;
 ?>
 <div class="bn-sidebar-card">
 	<div class="bn-sidebar-card__header">
@@ -48,13 +53,22 @@ $sbar_members_url = isset( $sbar_members_url ) ? (string) $sbar_members_url : ''
 							'row_avatar'  => (string) get_avatar_url( $sbar_sug_id, array( 'size' => 40 ) ),
 							'row_meta'    => $sbar_sug_meta,
 							'row_follow'  => true,
+							'row_dismiss' => true,
 						)
 					);
 					?>
 				<?php endforeach; ?>
 			</ul>
+			<p class="bn-sidebar-card__empty" data-bn-seen-everyone<?php echo $sbar_seen_all ? '' : ' hidden'; ?>>
+				<?php esc_html_e( 'You have seen everyone for now.', 'buddynext' ); ?>
+			</p>
 			<a href="<?php echo esc_url( $sbar_members_url ); ?>" class="bn-sidebar-see-all">
 				<?php esc_html_e( 'See all members', 'buddynext' ); ?>
+			</a>
+		<?php elseif ( $sbar_skipped ) : ?>
+			<p class="bn-sidebar-card__empty"><?php esc_html_e( 'You have seen everyone for now.', 'buddynext' ); ?></p>
+			<a href="<?php echo esc_url( $sbar_members_url ); ?>" class="bn-sidebar-see-all">
+				<?php esc_html_e( 'Browse members', 'buddynext' ); ?>
 			</a>
 		<?php else : ?>
 			<?php

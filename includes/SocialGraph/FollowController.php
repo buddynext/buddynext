@@ -7,7 +7,9 @@
  *   DELETE /users/{id}/follow         — unfollow a user
  *   GET    /users/{id}/followers      — list user's followers (public)
  *   GET    /users/{id}/following      — list who a user follows (public)
- *   GET    /follow-suggestions        — friends-of-friends suggestions
+ *   GET    /follow-suggestions        — friends-of-friends suggestions (+ `exhausted`)
+ *   POST   /follow-suggestions/{id}/dismiss — "Not now": skip a suggestion (silent, 90 days)
+ *   DELETE /follow-suggestions/dismissed    — reset every skipped suggestion
  *
  * @package BuddyNext\SocialGraph
  */
@@ -117,6 +119,28 @@ class FollowController extends BaseRestController {
 						'sanitize_callback' => 'sanitize_text_field',
 					),
 				),
+			)
+		);
+
+		// "Not now": the current member's own skips only. The route names the suggested
+		// member, never whose list it is, so nobody can skip on another member's behalf.
+		register_rest_route(
+			'buddynext/v1',
+			'/follow-suggestions/(?P<user_id>[\d]+)/dismiss',
+			array(
+				'methods'             => 'POST',
+				'callback'            => array( $this, 'dismiss_suggestion' ),
+				'permission_callback' => array( $this, 'require_auth' ),
+			)
+		);
+
+		register_rest_route(
+			'buddynext/v1',
+			'/follow-suggestions/dismissed',
+			array(
+				'methods'             => 'DELETE',
+				'callback'            => array( $this, 'reset_dismissed_suggestions' ),
+				'permission_callback' => array( $this, 'require_auth' ),
 			)
 		);
 
@@ -673,7 +697,11 @@ class FollowController extends BaseRestController {
 		// stays a suggestion list, not the whole pool.
 		$suggestions = buddynext_sample_ranked( $pool, 24 );
 
-		$response = array( 'ids' => $suggestions );
+		// Fewer than 3 left after the member's skips: the app shows "you have seen everyone for now".
+		$response = array(
+			'ids'       => $suggestions,
+			'exhausted' => count( $pool ) < \BuddyNext\SocialGraph\FollowService::EXHAUSTED_BELOW,
+		);
 
 		// Additive: the ids-only shape stays the default so existing callers are
 		// untouched, and `members` is hydrated in ONE batched call rather than one
@@ -684,5 +712,26 @@ class FollowController extends BaseRestController {
 		}
 
 		return new WP_REST_Response( $response, 200 );
+	}
+
+	/**
+	 * POST /follow-suggestions/{user_id}/dismiss - skip a suggestion ("Not now"). Silent.
+	 *
+	 * @param WP_REST_Request $request Request.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function dismiss_suggestion( WP_REST_Request $request ): WP_REST_Response|WP_Error {
+		$result = buddynext_service( 'follows' )->dismiss_suggestion( get_current_user_id(), (int) $request['user_id'] );
+		return is_wp_error( $result ) ? $result : new WP_REST_Response( array( 'dismissed' => true ), 200 );
+	}
+
+	/**
+	 * DELETE /follow-suggestions/dismissed - bring every skipped suggestion back.
+	 *
+	 * @return WP_REST_Response
+	 */
+	public function reset_dismissed_suggestions(): WP_REST_Response {
+		buddynext_service( 'follows' )->reset_dismissed( get_current_user_id() );
+		return new WP_REST_Response( array( 'reset' => true ), 200 );
 	}
 }

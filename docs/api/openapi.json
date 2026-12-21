@@ -3651,6 +3651,89 @@
                 ]
             }
         },
+        "/follow-suggestions/dismissed": {
+            "delete": {
+                "tags": [
+                    "Social Graph"
+                ],
+                "operationId": "delete_follow_suggestions_dismissed",
+                "summary": "DELETE /buddynext/v1/follow-suggestions/dismissed",
+                "responses": {
+                    "200": {
+                        "description": "Success.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ActionResult"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not authenticated."
+                    },
+                    "403": {
+                        "description": "Authenticated but not permitted."
+                    }
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    },
+                    {
+                        "appPassword": []
+                    }
+                ]
+            }
+        },
+        "/follow-suggestions/{user_id}/dismiss": {
+            "post": {
+                "tags": [
+                    "Social Graph"
+                ],
+                "operationId": "post_follow_suggestions_user_id_dismiss",
+                "summary": "POST /buddynext/v1/follow-suggestions/{user_id}/dismiss",
+                "parameters": [
+                    {
+                        "name": "user_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ActionResult"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not authenticated."
+                    },
+                    "403": {
+                        "description": "Authenticated but not permitted."
+                    },
+                    "400": {
+                        "description": "Invalid or missing parameter."
+                    }
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    },
+                    {
+                        "appPassword": []
+                    }
+                ]
+            }
+        },
         "/hashtags/autocomplete": {
             "get": {
                 "tags": [
@@ -18129,6 +18212,9 @@
                             "array",
                             "object"
                         ]
+                    },
+                    "exhausted": {
+                        "type": "boolean"
                     }
                 }
             },

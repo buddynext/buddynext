@@ -1092,6 +1092,26 @@ const profileStore = store( 'buddynext/profile', {
 			}
 		},
 
+		/* Bring back every who-to-follow suggestion the member said "Not now" to.
+		 * DELETE buddynext/v1/follow-suggestions/dismissed. */
+		resetSkippedSuggestions: async function ( event ) {
+			var btn = event && event.target && event.target.closest( 'button' );
+			if ( btn ) { btn.disabled = true; }
+			try {
+				var res = await restFetch( '/follow-suggestions/dismissed', {
+					method:       'DELETE',
+					nonce:        nonce(),
+					toastOnError: false,
+				} );
+				if ( ! res.ok ) { throw res; }
+				bnToast( t( 'skippedSuggestionsReset', 'Skipped suggestions are back.' ), 'success' );
+			} catch ( e ) {
+				toastRestError( e, t( 'skippedSuggestionsResetFailed', 'Could not reset skipped suggestions. Try again.' ) );
+			} finally {
+				if ( btn ) { btn.disabled = false; }
+			}
+		},
+
 		/* Delete the current member's own account after a confirm modal.
 		 * DELETE buddynext/v1/me/account (gated by the Privacy setting). */
 		deleteMyAccount: async function ( event ) {

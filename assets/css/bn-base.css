@@ -2600,6 +2600,26 @@ button.bn-toast__action:hover {
 	--bn-btn-px: var(--bn-s3);
 	font-size: var(--text-xs);
 }
+/* "Not now" on a who-to-follow row: a quiet icon button, 40px tap floor, after the Follow action. */
+.bn-member-row__dismiss {
+	flex: 0 0 auto;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	inline-size: 40px;
+	block-size: 40px;
+	margin-inline-end: calc(var(--bn-s2) * -1);
+	padding: 0;
+	border: 0;
+	border-radius: var(--bn-radius-sm, 6px);
+	background: transparent;
+	color: var(--text-3);
+	cursor: pointer;
+}
+.bn-member-row__dismiss svg { inline-size: 16px; block-size: 16px; }
+.bn-member-row__dismiss:hover,
+.bn-member-row__dismiss:focus-visible { color: var(--text-1); background: var(--bn-line-faint); }
+.bn-member-row__dismiss:disabled { opacity: .5; cursor: default; }
 /* Follow in a sidebar row is a light outline, not the shared solid block.
    Three or four solid accent buttons stacked in a 280px widget outshouted the
    page's own main action, and the shared 100px width pin left the name ~100px,

@@ -246,6 +246,60 @@ async function refreshPeopleList() {
 	}
 }
 
+/* -- Who-to-follow "Not now" store ------------------------------------- */
+/* One row of the People to Follow card (templates/parts/sidebar-member-row.php,
+ * row_dismiss). POST /follow-suggestions/{id}/dismiss remembers the skip on the
+ * member's account, so it holds on every device; nobody is notified. When the
+ * last row goes, the "seen everyone" note replaces the list. */
+
+store( 'buddynext/follow-suggestions', {
+	state: {
+		get rowHidden() { return !! getContext().hidden; },
+	},
+	actions: {
+		async dismiss() {
+			const ctx = getContext();
+			if ( ctx.busy || ctx.hidden ) { return; }
+			const row = getElement().ref.closest( '.bn-member-row' );
+			ctx.busy = true;
+			try {
+				const res = await restFetch( '/follow-suggestions/' + ctx.userId + '/dismiss', {
+					method:       'POST',
+					base:         shared().restUrl || undefined,
+					nonce:        ctxNonce( ctx ),
+					toastOnError: false,
+				} );
+				if ( ! res.ok ) { throw res; }
+				ctx.hidden = true;
+				bnToast( fmt( t( 'toastSuggestionSkipped', 'We will not suggest @%s for now.' ), ( ctx.targetName || ctx.userId ) ), { tone: 'info' } );
+				const card = row && row.closest( '.bn-sidebar-card' );
+				if ( card && ! card.querySelector( '.bn-member-row:not([hidden])' ) ) {
+					// Nothing left in view: ask whether the pool is dry before saying so.
+					const left = await restFetch( '/follow-suggestions', { base: shared().restUrl || undefined, nonce: ctxNonce( ctx ), toastOnError: false } );
+					const note = card.querySelector( '[data-bn-seen-everyone]' );
+					if ( note && left.ok && left.data && left.data.exhausted ) {
+						note.hidden = false;
+					} else if ( left.ok ) {
+						// More people are waiting: refill the card from the server rather than leave it empty.
+						const scrollY = window.scrollY;
+						try {
+							const router = await import( '@wordpress/interactivity-router' );
+							await router.actions.navigate( window.location.href, { force: true, replace: true } );
+							window.scrollTo( 0, scrollY );
+						} catch ( _e ) {
+							// The next page load refills it.
+						}
+					}
+				}
+			} catch ( e ) {
+				toastRestError( e, t( 'toastSkipFailed', 'Could not skip this suggestion. Try again.' ) );
+			} finally {
+				ctx.busy = false;
+			}
+		},
+	},
+} );
+
 /* -- Follow-request inbox store ---------------------------------------- */
 /* Drives the per-row Approve / Reject buttons on the followers page
  * pending-requests section (templates/parts/profile/people-panel.php). Each row

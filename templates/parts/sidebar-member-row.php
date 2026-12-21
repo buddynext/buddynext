@@ -22,6 +22,7 @@
  * @var bool   $row_online   Optional — render the online presence dot.
  * @var bool   $row_follow   Optional — render the Follow button (partials/follow-button.php).
  * @var string $row_meta     Optional — override the secondary line (defaults to @handle).
+ * @var bool   $row_dismiss  Optional — render a "Not now" button that skips this member in who-to-follow (follow-store.js, buddynext/follow-suggestions).
  */
 
 declare( strict_types=1 );
@@ -36,6 +37,7 @@ $row_avatar  = isset( $row_avatar ) ? (string) $row_avatar : '';
 $row_tone    = isset( $row_tone ) ? (string) $row_tone : '';
 $row_online  = ! empty( $row_online );
 $row_follow  = ! empty( $row_follow );
+$row_dismiss = ! empty( $row_dismiss ) && get_current_user_id() > 0;
 $row_meta    = isset( $row_meta ) && '' !== (string) $row_meta
 	? (string) $row_meta
 	: ( '' !== $row_handle ? '@' . $row_handle : '' );
@@ -44,9 +46,25 @@ if ( $row_user_id <= 0 ) {
 	return;
 }
 
-$row_initial = '' !== $row_name ? \BuddyNext\Support\Text::upper( mb_substr( $row_name, 0, 1 ) ) : '?';
+$row_dismiss_ctx = (string) wp_json_encode(
+	array(
+		'userId'     => $row_user_id,
+		'targetName' => $row_handle,
+		'hidden'     => false,
+		'busy'       => false,
+	)
+);
+$row_initial     = '' !== $row_name ? \BuddyNext\Support\Text::upper( mb_substr( $row_name, 0, 1 ) ) : '?';
 ?>
-<li class="bn-member-row">
+<li
+	class="bn-member-row"
+	<?php if ( $row_dismiss ) : ?>
+		data-wp-interactive="buddynext/follow-suggestions"
+		data-wp-key="suggestion-<?php echo absint( $row_user_id ); ?>"
+		data-wp-context="<?php echo esc_attr( $row_dismiss_ctx ); ?>"
+		data-wp-bind--hidden="state.rowHidden"
+	<?php endif; ?>
+>
 	<a class="bn-member-row__link" href="<?php echo esc_url( $row_url ); ?>">
 		<span
 			class="bn-avatar"
@@ -72,7 +90,19 @@ $row_initial = '' !== $row_name ? \BuddyNext\Support\Text::upper( mb_substr( $ro
 		$user_id = $row_user_id;
 		buddynext_get_template( 'partials/follow-button.php', array( 'user_id' => $row_user_id ) );
 	}
+	if ( $row_dismiss ) {
+		?>
+		<button
+			type="button"
+			class="bn-member-row__dismiss"
+			data-wp-on--click="actions.dismiss"
+			data-wp-bind--disabled="context.busy"
+			title="<?php esc_attr_e( 'Not now', 'buddynext' ); ?>"
+			aria-label="<?php echo esc_attr( sprintf( /* translators: %s: member display name */ __( 'Not now: do not suggest %s', 'buddynext' ), $row_name ) ); ?>"
+		><?php buddynext_icon( 'x' ); ?></button>
+		<?php
+	}
 	?>
 </li>
 <?php
-unset( $row_meta, $row_initial );
+unset( $row_meta, $row_initial, $row_dismiss_ctx );

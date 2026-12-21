@@ -48,6 +48,23 @@ class FollowService {
 	public const PRIVATE_META = 'bn_account_private';
 
 	/**
+	 * User_meta key holding a member's "Not now" choices on who-to-follow: a map of
+	 * user id => UTC time it was dismissed, the newest DISMISS_CAP kept. Private to
+	 * the member; the dismissed person is never told.
+	 */
+	public const DISMISSED_META = 'bn_follow_suggestions_dismissed';
+
+	/**
+	 * Most dismissals kept per member (the newest), so the stored value stays small.
+	 */
+	public const DISMISS_CAP = 500;
+
+	/**
+	 * Fewer candidates than this left means the rail has run dry for now.
+	 */
+	public const EXHAUSTED_BELOW = 3;
+
+	/**
 	 * Cache group for the ranked follow-suggestion candidate lists (separate
 	 * from the relationship cache so a version-salt bust never touches the
 	 * hot follow lookups).
@@ -1001,6 +1018,15 @@ class FollowService {
 			}
 		}
 
+		// "Not now": the member's own dismissals still inside their window. Outside the
+		// ranked-id cache, so a dismissal hides the person at once.
+		$dismissed = array_flip( $this->dismissed_ids( $user_id ) );
+		if ( $dismissed && $ids ) {
+			$ids = array_values(
+				array_filter( $ids, static fn( int $id ): bool => ! isset( $dismissed[ $id ] ) )
+			);
+		}
+
 		/**
 		 * Filter the "who to follow" suggestion id list.
 		 *
@@ -1008,6 +1034,100 @@ class FollowService {
 		 * @param int   $user_id The user the suggestions are for.
 		 */
 		return (array) apply_filters( 'buddynext_follow_suggestions', $ids, $user_id );
+	}
+
+	/**
+	 * Members this member said "Not now" to whose dismissal is still active.
+	 *
+	 * A dismissal lasts `buddynext_follow_suggestion_dismiss_days` (default 90; 0 =
+	 * forever, for a matching site where Skip is a decision), so a small community
+	 * never runs out of people for good.
+	 *
+	 * @param int $user_id Member.
+	 * @return int[]
+	 */
+	public function dismissed_ids( int $user_id ): array {
+		$map = $user_id > 0 ? get_user_meta( $user_id, self::DISMISSED_META, true ) : array();
+		if ( ! is_array( $map ) || ! $map ) {
+			return array();
+		}
+		$cutoff = $this->dismiss_cutoff();
+		$ids    = array();
+		foreach ( $map as $id => $at ) {
+			if ( null === $cutoff || (int) $at > $cutoff ) {
+				$ids[] = (int) $id;
+			}
+		}
+		return $ids;
+	}
+
+	/**
+	 * Oldest dismissal time still in force, or null when dismissals never expire.
+	 *
+	 * @return int|null UTC timestamp.
+	 */
+	private function dismiss_cutoff(): ?int {
+		/**
+		 * Filter how many days a "Not now" on who-to-follow lasts.
+		 *
+		 * @param int $days Days. 0 = forever.
+		 */
+		$days = max( 0, (int) apply_filters( 'buddynext_follow_suggestion_dismiss_days', 90 ) );
+		return 0 === $days ? null : time() - $days * DAY_IN_SECONDS;
+	}
+
+	/**
+	 * Say "Not now" to a suggestion. Silent: nobody is notified.
+	 *
+	 * @param int $user_id   The member dismissing.
+	 * @param int $target_id The suggested member.
+	 * @return true|WP_Error
+	 */
+	public function dismiss_suggestion( int $user_id, int $target_id ): bool|WP_Error {
+		if ( $user_id <= 0 || $target_id === $user_id ) {
+			return new WP_Error( 'invalid_target', __( 'You cannot skip yourself.', 'buddynext' ), array( 'status' => 400 ) );
+		}
+		if ( $target_id <= 0 || ! get_userdata( $target_id ) ) {
+			return new WP_Error( 'user_not_found', __( 'Member not found.', 'buddynext' ), array( 'status' => 404 ) );
+		}
+		$map = get_user_meta( $user_id, self::DISMISSED_META, true );
+		$map = is_array( $map ) ? $map : array();
+		unset( $map[ $target_id ] ); // Re-dismissing moves it to the newest.
+		$map[ $target_id ] = time();
+		arsort( $map );
+		update_user_meta( $user_id, self::DISMISSED_META, array_slice( $map, 0, self::DISMISS_CAP, true ) );
+		$this->after_dismissals_changed( $user_id );
+		return true;
+	}
+
+	/**
+	 * Bring every skipped suggestion back ("Reset skipped suggestions").
+	 *
+	 * @param int $user_id Member.
+	 * @return void
+	 */
+	public function reset_dismissed( int $user_id ): void {
+		if ( $user_id <= 0 ) {
+			return;
+		}
+		delete_user_meta( $user_id, self::DISMISSED_META );
+		$this->after_dismissals_changed( $user_id );
+	}
+
+	/**
+	 * Drop the cached lists a dismissal or reset changes.
+	 *
+	 * @param int $user_id Member.
+	 * @return void
+	 */
+	private function after_dismissals_changed( int $user_id ): void {
+		$this->flush_suggestions_for( $user_id );
+		/**
+		 * A member's skipped who-to-follow suggestions changed (the sidebar drops its cached pool).
+		 *
+		 * @param int $user_id Member.
+		 */
+		do_action( 'buddynext_follow_suggestions_dismissals_changed', $user_id );
 	}
 
 	/**

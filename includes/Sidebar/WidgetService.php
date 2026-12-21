@@ -146,8 +146,9 @@ class WidgetService {
 				}
 
 				if ( count( $candidate_ids ) < $pool_size ) {
-					$need          = $pool_size - count( $candidate_ids );
-					$exclude       = array_merge( array( $user_id ), $candidate_ids );
+					$need = $pool_size - count( $candidate_ids );
+					// A member skipped with "Not now" is not back through the random fill either.
+					$exclude       = array_merge( array( $user_id ), $candidate_ids, is_object( $follow_svc ) ? $follow_svc->dismissed_ids( $user_id ) : array() );
 					$candidate_ids = array_merge(
 						$candidate_ids,
 						self::random_discovery_fill( $user_id, $need, $exclude )

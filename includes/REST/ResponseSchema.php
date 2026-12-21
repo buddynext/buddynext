@@ -2629,11 +2629,14 @@ final class ResponseSchema {
 			'title'      => 'follow-suggestions',
 			'type'       => 'object',
 			'properties' => array(
-				'ids' => array(
+				'ids'       => array(
 					'type' => array(
 						'array',
 						'object',
 					),
+				),
+				'exhausted' => array(
+					'type' => 'boolean',
 				),
 			),
 		);
