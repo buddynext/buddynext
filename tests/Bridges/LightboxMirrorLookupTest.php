@@ -107,4 +107,17 @@ class LightboxMirrorLookupTest extends \WP_UnitTestCase {
 			'spam'  => array( 'wp_spam_comment', 'wp_unspam_comment' ),
 		);
 	}
+
+	public function test_withdrawing_a_reply_refreshes_the_bell_count_of_the_member_it_answered(): void {
+		$answered = self::factory()->user->create();
+		$parent   = (int) wp_insert_comment( array( 'comment_post_ID' => $this->post, 'user_id' => $answered, 'comment_content' => 'Nice shot', 'comment_approved' => 1 ) );
+		$reply    = (int) wp_insert_comment( array( 'comment_post_ID' => $this->post, 'user_id' => $this->member, 'comment_content' => 'Thanks', 'comment_parent' => $parent, 'comment_approved' => 1 ) );
+		add_comment_meta( $reply, 'mvs_media_id', self::MEDIA );
+		// A badge cached one too high, as it was before the reply went away.
+		wp_cache_set( "unread_{$answered}", 7, 'buddynext_notifications' );
+
+		( new WPMediaVerseBridge() )->withdraw_lightbox_comment( $reply );
+
+		$this->assertFalse( wp_cache_get( "unread_{$answered}", 'buddynext_notifications' ), 'The answered member\'s cached count is dropped.' );
+	}
 }

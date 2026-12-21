@@ -5029,20 +5029,26 @@ class WPMediaVerseBridge {
 		if ( $mirror > 0 ) {
 			buddynext_service( 'comments' )->delete( $mirror, (int) $comment->user_id );
 		}
-		$this->forget_media_owner_counts( $media_id );
+		$this->forget_comment_counts( $media_id, $comment );
 	}
 
 	/**
-	 * Refresh the media owner's bell counts, which read comment rows by their live comments.
+	 * Refresh the bell counts of everyone a lightbox comment notified: the media owner and,
+	 * for a reply, the author of the comment it answers. Their counts read comment rows by
+	 * their live comments, so a cached count stays one too high until it expires otherwise.
 	 *
-	 * @param int $media_id Media id.
+	 * @param int         $media_id Media id.
+	 * @param \WP_Comment $comment  The comment withdrawn or restored.
 	 * @return void
 	 */
-	private function forget_media_owner_counts( int $media_id ): void {
-		$repo  = MediaClient::repo();
-		$owner = $repo ? (int) $repo->get( $media_id, 'post_author' ) : 0;
-		if ( $owner > 0 ) {
-			buddynext_service( 'notifications' )->forget_counts_for( array( $owner ) );
+	private function forget_comment_counts( int $media_id, \WP_Comment $comment ): void {
+		$repo   = MediaClient::repo();
+		$ids    = array( $repo ? (int) $repo->get( $media_id, 'post_author' ) : 0 );
+		$parent = (int) $comment->comment_parent > 0 ? get_comment( (int) $comment->comment_parent ) : null;
+		$ids[]  = $parent ? (int) $parent->user_id : 0;
+		$ids    = array_values( array_unique( array_filter( $ids ) ) );
+		if ( $ids ) {
+			buddynext_service( 'notifications' )->forget_counts_for( $ids );
 		}
 	}
 
@@ -5080,7 +5086,7 @@ class WPMediaVerseBridge {
 		if ( $copy > 0 ) {
 			buddynext_service( 'comments' )->restore( $copy, (string) $comment->comment_content, 'html' );
 		}
-		$this->forget_media_owner_counts( $media_id );
+		$this->forget_comment_counts( $media_id, $comment );
 	}
 
 	/**
