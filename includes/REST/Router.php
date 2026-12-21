@@ -75,17 +75,18 @@ class Router {
 	}
 
 	/**
-	 * Expose ETag and X-BN-Next-Cursor to a cross-origin web client.
+	 * Expose ETag, X-BN-Next-Cursor and Retry-After to a cross-origin web client.
 	 *
 	 * ETag is sent back as If-None-Match. X-BN-Next-Cursor is the only cursor a
 	 * cursor-paged list returns (body stays a bare array), so without it a browser
-	 * app never sees past page one.
+	 * app never sees past page one. Retry-After tells a throttled client (429)
+	 * how long to wait.
 	 *
 	 * @param mixed $headers Exposed response headers.
 	 * @return array<int, string>
 	 */
 	public function expose_response_headers( $headers ): array {
-		return self::add_headers( $headers, array( 'ETag', 'X-BN-Next-Cursor' ) );
+		return self::add_headers( $headers, array( 'ETag', 'X-BN-Next-Cursor', 'Retry-After' ) );
 	}
 
 	/**

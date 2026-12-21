@@ -66,7 +66,7 @@ class RouterTest extends \WP_UnitTestCase {
 
 	public function test_does_not_duplicate_an_etag_another_plugin_exposed(): void {
 		// The ETag another plugin exposed is kept as it wrote it, not added again; the cursor header is still added.
-		$this->assertSame( array( 'Link', 'etag', 'X-BN-Next-Cursor' ), ( new Router() )->expose_response_headers( array( 'Link', 'etag' ) ) );
+		$this->assertSame( array( 'Link', 'etag', 'X-BN-Next-Cursor', 'Retry-After' ), ( new Router() )->expose_response_headers( array( 'Link', 'etag' ) ) );
 	}
 
 	public function test_exposes_the_cursor_header(): void {
@@ -75,7 +75,12 @@ class RouterTest extends \WP_UnitTestCase {
 		$this->assertContains( 'X-BN-Next-Cursor', $headers );
 	}
 
+	public function test_exposes_retry_after(): void {
+		// A throttled web client (429) reads how long to wait; without this the browser hides it.
+		$this->assertContains( 'Retry-After', ( new Router() )->expose_response_headers( array() ) );
+	}
+
 	public function test_does_not_duplicate_a_cursor_header_another_plugin_exposed(): void {
-		$this->assertSame( array( 'x-bn-next-cursor', 'ETag' ), ( new Router() )->expose_response_headers( array( 'x-bn-next-cursor' ) ) );
+		$this->assertSame( array( 'x-bn-next-cursor', 'ETag', 'Retry-After' ), ( new Router() )->expose_response_headers( array( 'x-bn-next-cursor' ) ) );
 	}
 }
