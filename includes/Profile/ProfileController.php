@@ -893,13 +893,27 @@ class ProfileController extends BaseRestController {
 		if ( $cooldown > 0 ) {
 			$throttle_key = 'bn_data_export_' . (int) $user->ID;
 			if ( RateLimiter::is_marked( $throttle_key ) ) {
-				return new WP_Error(
-					'export_rate_limited',
-					__( 'You recently requested an export. Please wait a few minutes before trying again.', 'buddynext' ),
-					array( 'status' => 429 )
+				// The marker's value is the time the window ends (set below), so the
+				// seconds left need no second stored key. A marker written before this
+				// held 1, which reads as the full window.
+				$left = RateLimiter::count( $throttle_key ) - time();
+				$wait = $left > 0 && $left <= $cooldown ? $left : $cooldown;
+				// A WP_Error cannot carry a header, so answer with the same body shape
+				// rest_ensure_response() gives an error, plus Retry-After.
+				return new WP_REST_Response(
+					array(
+						'code'    => 'export_rate_limited',
+						'message' => __( 'You recently requested an export. Please wait a few minutes before trying again.', 'buddynext' ),
+						'data'    => array(
+							'status'      => 429,
+							'retry_after' => $wait,
+						),
+					),
+					429,
+					array( 'Retry-After' => (string) $wait )
 				);
 			}
-			RateLimiter::mark( $throttle_key, $cooldown );
+			RateLimiter::set( $throttle_key, time() + $cooldown, $cooldown );
 		}
 
 		$privacy = new \BuddyNext\Privacy\PrivacyTools();
