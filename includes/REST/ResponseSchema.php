@@ -1147,6 +1147,7 @@ final class ResponseSchema {
 				'can_change_roles'  => array( 'type' => 'boolean' ),
 				'can_post'          => array( 'type' => 'boolean' ),
 				'can_post_reason'   => array( 'type' => array( 'string', 'null' ) ),
+				'url'               => array( 'type' => 'string' ),
 			),
 		);
 	}
@@ -1228,6 +1229,7 @@ final class ResponseSchema {
 				'can_change_roles'   => array( 'type' => 'boolean' ),
 				'can_post'           => array( 'type' => 'boolean' ),
 				'can_post_reason'    => array( 'type' => array( 'string', 'null' ) ),
+				'url'                => array( 'type' => 'string' ),
 			),
 		);
 	}
@@ -5112,6 +5114,7 @@ final class ResponseSchema {
 					),
 				),
 				'pending_email'     => array( 'type' => 'string' ),
+				'profile_url'       => array( 'type' => 'string' ),
 				'privacy'           => array(
 					'type'       => 'object',
 					'properties' => array(
@@ -6770,6 +6773,7 @@ final class ResponseSchema {
 						),
 					),
 				),
+				'profile_url'       => array( 'type' => 'string' ),
 				'account_status'    => array(
 					'type'       => 'object',
 					'properties' => array(

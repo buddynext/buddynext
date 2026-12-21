@@ -1292,6 +1292,8 @@ class ProfileController extends BaseRestController {
 			'tabs'    => array_map( static fn( \BuddyNext\Nav\NavItem $item ): array => $item->to_array(), array_values( $bn_nav->layer( 'primary' ) ) ),
 			'metrics' => array_map( static fn( \BuddyNext\Nav\NavItem $item ): array => $item->to_array(), array_values( $bn_nav->layer( 'metric' ) ) ),
 		);
+		// The profile page's own address, so a client never rebuilds it from a tab url.
+		$profile['profile_url'] = \BuddyNext\Core\PageRouter::profile_url( $profile_user_id );
 
 		return new WP_REST_Response( $profile, 200 );
 	}
@@ -1350,6 +1352,7 @@ class ProfileController extends BaseRestController {
 		$profile['privacy'] = buddynext_service( 'privacy' )->member_settings( $user_id );
 		// An email change waiting for verification (Settings > Account notice); '' when none.
 		$profile['pending_email'] = (string) get_user_meta( $user_id, 'bn_pending_email', true );
+		$profile['profile_url']   = \BuddyNext\Core\PageRouter::profile_url( $user_id );
 
 		return new WP_REST_Response( $profile, 200 );
 	}

@@ -74,6 +74,30 @@ class SpaceControllerTest extends \WP_Test_REST_TestCase {
 		$this->assertSame( 200, $response->get_status() );
 	}
 
+	/**
+	 * A space row, in the directory and alone, carries its page's own address.
+	 */
+	public function test_space_rows_carry_their_page_url(): void {
+		$space_id = $this->space_service->create(
+			$this->owner_id,
+			array(
+				'name' => 'Url Space',
+				'slug' => 'url-space-get',
+				'type' => 'open',
+			)
+		);
+		wp_set_current_user( $this->owner_id );
+		$expected = \BuddyNext\Core\PageRouter::space_url( $space_id );
+
+		$one = rest_do_request( new WP_REST_Request( 'GET', '/buddynext/v1/spaces/' . $space_id ) )->get_data();
+		$this->assertSame( $expected, $one['url'] ?? null );
+		$this->assertStringContainsString( 'url-space-get', $expected );
+
+		$list = rest_do_request( new WP_REST_Request( 'GET', '/buddynext/v1/spaces' ) )->get_data();
+		$rows = array_column( (array) ( $list['items'] ?? $list ), null, 'id' );
+		$this->assertSame( $expected, $rows[ $space_id ]['url'] ?? null );
+	}
+
 	public function test_get_space_returns_404_for_missing(): void {
 		$request  = new WP_REST_Request( 'GET', '/buddynext/v1/spaces/999999' );
 		$response = rest_do_request( $request );
