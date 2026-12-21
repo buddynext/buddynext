@@ -39,10 +39,15 @@ $sbar_seen_all = $sbar_skipped && count( $sbar_suggested ) < \BuddyNext\SocialGr
 					$sbar_sug_id     = (int) ( $sbar_sug->ID ?? 0 );
 					$sbar_sug_status = (string) ( $sbar_sug->follow_status ?? 'unfollowed' );
 					$sbar_sug_handle = \BuddyNext\Core\PageRouter::member_handle( $sbar_sug_id );
-					// A pending connection request overrides the @handle line.
-					$sbar_sug_meta = 'requested' === $sbar_sug_status
-						? __( 'Request sent', 'buddynext' )
-						: ( '' !== $sbar_sug_handle ? '@' . $sbar_sug_handle : '' );
+					// A pending request overrides the line; then why they are suggested; else the row shows the @handle.
+					$sbar_sug_reason = (string) ( $sbar_sug->reason_label ?? '' );
+					if ( 'requested' === $sbar_sug_status ) {
+						$sbar_sug_meta = __( 'Request sent', 'buddynext' );
+					} elseif ( '' !== $sbar_sug_reason ) {
+						$sbar_sug_meta = $sbar_sug_reason;
+					} else {
+						$sbar_sug_meta = ''; // The row's own default: the @handle, set as a handle.
+					}
 					buddynext_get_template(
 						'parts/sidebar-member-row.php',
 						array(

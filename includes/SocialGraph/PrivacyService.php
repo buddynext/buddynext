@@ -445,6 +445,30 @@ class PrivacyService {
 	}
 
 	/**
+	 * Whether $viewer_id may see who $owner_id follows and is followed by.
+	 *
+	 * The follower / following lists were public, so a private account that 404s its
+	 * profile still leaked its whole graph. They default to the profile's own
+	 * visibility (public / followers / connections / private + block), and a site can
+	 * narrow it further with a "who can see my connections" preference via the filter.
+	 * The REST lists and the who-to-follow "Followed by" reason both read this one rule.
+	 *
+	 * @param int $viewer_id Who is asking.
+	 * @param int $owner_id  Whose connections.
+	 * @return bool
+	 */
+	public function can_view_connections( int $viewer_id, int $owner_id ): bool {
+		/**
+		 * Filter whether a viewer may see a user's followers / following lists.
+		 *
+		 * @param bool $can       Default: the viewer can view the profile.
+		 * @param int  $owner_id  Whose connections.
+		 * @param int  $viewer_id Who is asking.
+		 */
+		return (bool) apply_filters( 'buddynext_can_view_connections', $this->can_view_profile( $viewer_id, $owner_id ), $owner_id, $viewer_id );
+	}
+
+	/**
 	 * Whether search engines may index a member's profile.
 	 *
 	 * Only a profile a logged-out visitor can see, whose owner left "Show my profile

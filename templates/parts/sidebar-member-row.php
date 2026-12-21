@@ -38,7 +38,9 @@ $row_tone    = isset( $row_tone ) ? (string) $row_tone : '';
 $row_online  = ! empty( $row_online );
 $row_follow  = ! empty( $row_follow );
 $row_dismiss = ! empty( $row_dismiss ) && get_current_user_id() > 0;
-$row_meta    = isset( $row_meta ) && '' !== (string) $row_meta
+// Only the @handle default is set in mono; a caller's words ("Followed by Maya") read as text.
+$row_meta_is_text = isset( $row_meta ) && '' !== (string) $row_meta;
+$row_meta         = $row_meta_is_text
 	? (string) $row_meta
 	: ( '' !== $row_handle ? '@' . $row_handle : '' );
 
@@ -81,7 +83,7 @@ $row_initial     = '' !== $row_name ? \BuddyNext\Support\Text::upper( mb_substr(
 		<span class="bn-member-row__text">
 			<span class="bn-member-row__name"><?php echo esc_html( $row_name ); ?><?php buddynext_presence_text( $row_online ? 'online' : '' ); ?></span>
 			<?php if ( '' !== $row_meta ) : ?>
-				<span class="bn-member-row__meta"><?php echo esc_html( $row_meta ); ?></span>
+				<span class="bn-member-row__meta<?php echo $row_meta_is_text ? ' bn-member-row__meta--text' : ''; ?>"<?php echo $row_meta_is_text ? ' title="' . esc_attr( $row_meta ) . '"' : ''; ?>><?php echo esc_html( $row_meta ); ?></span>
 			<?php endif; ?>
 		</span>
 	</a>
@@ -105,4 +107,4 @@ $row_initial     = '' !== $row_name ? \BuddyNext\Support\Text::upper( mb_substr(
 	?>
 </li>
 <?php
-unset( $row_meta, $row_initial, $row_dismiss_ctx );
+unset( $row_meta, $row_meta_is_text, $row_initial, $row_dismiss_ctx );

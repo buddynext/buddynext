@@ -193,7 +193,19 @@ class WidgetService {
 		// served from a persistent object cache (the sample is never itself cached).
 		// Follow status is worked out on every render, for the shown sample only: it
 		// changes the moment the viewer acts, so it cannot live in the cached pool.
-		return $this->hydrate_follow_status( $user_id, buddynext_sample_ranked( $pool, $limit ) );
+		$rows = $this->hydrate_follow_status( $user_id, buddynext_sample_ranked( $pool, $limit ) );
+
+		// Why each shown person is suggested ("Followed by Maya"), live for the sample
+		// only, like follow status: privacy and membership change between renders.
+		$follow_svc = buddynext_service( 'follows' );
+		if ( $rows && is_object( $follow_svc ) && method_exists( $follow_svc, 'suggestion_reasons' ) ) {
+			$reasons = $follow_svc->suggestion_reasons( $user_id, array_map( static fn( $r ) => (int) ( $r->ID ?? 0 ), $rows ) );
+			foreach ( $rows as $row ) {
+				$row->reason_label = (string) ( $reasons[ (int) ( $row->ID ?? 0 ) ]['reason_label'] ?? '' );
+			}
+		}
+
+		return $rows;
 	}
 
 	/**

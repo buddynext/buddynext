@@ -1037,6 +1037,166 @@ class FollowService {
 	}
 
 	/**
+	 * Why each suggested member is suggested: the strongest signal per candidate.
+	 *
+	 * For a page of suggestions (the displayed sample, not the whole pool), in a fixed
+	 * number of queries whatever the page size:
+	 *   1. followed_by  - people the viewer follows who follow the candidate (one query
+	 *      on the bn_follows primary key). Names only a person whose follow lists the
+	 *      viewer may see (PrivacyService::can_view_connections); otherwise the label
+	 *      is the generic "Followed by N people you follow".
+	 *   2. shared_space - a space both belong to, the smallest first. Never a secret or
+	 *      archived space (two queries: the viewer's spaces, then the candidates in them).
+	 * A candidate with neither has no entry. Worked out live, outside the ranked-id
+	 * cache, so a block, a privacy change or a leave shows at once.
+	 *
+	 * @param int   $viewer_id     Viewer.
+	 * @param int[] $candidate_ids Suggested member ids (one page).
+	 * @return array<int, array{reason: array<string,mixed>, reason_label: string}>
+	 */
+	public function suggestion_reasons( int $viewer_id, array $candidate_ids ): array {
+		$candidates = array_values( array_unique( array_filter( array_map( 'intval', $candidate_ids ) ) ) );
+		if ( $viewer_id <= 0 || empty( $candidates ) ) {
+			return array();
+		}
+
+		global $wpdb;
+		$privacy = buddynext_service( 'privacy' );
+		$out     = array();
+		$cand_ph = implode( ', ', array_fill( 0, count( $candidates ), '%d' ) );
+
+		// 1. Friends of the viewer who follow each candidate (the same bounded follow
+		// sample the ranking draws friends-of-friends from).
+		$following = array_slice( $this->following( $viewer_id ), 0, self::FOF_LIMIT );
+		if ( $following ) {
+			$hidden    = array_flip( $privacy->hidden_member_ids( $viewer_id, $following ) );
+			$following = array_values( array_filter( $following, static fn( int $id ): bool => ! isset( $hidden[ $id ] ) ) );
+		}
+		if ( $following ) {
+			$friends_ph = implode( ', ', array_fill( 0, count( $following ), '%d' ) );
+			// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- generated %d lists, every id bound via array_merge().
+			$rows = $wpdb->get_results(
+				$wpdb->prepare(
+					"SELECT follower_id, following_id FROM {$wpdb->prefix}bn_follows
+					 WHERE follower_id IN ({$friends_ph}) AND following_id IN ({$cand_ph}) AND status = 'approved'",
+					array_merge( $following, $candidates )
+				)
+			);
+			// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
+
+			$rank = array_flip( $following ); // The viewer's own follow order decides who is named.
+			$by   = array();
+			foreach ( (array) $rows as $row ) {
+				$by[ (int) $row->following_id ][] = (int) $row->follower_id;
+			}
+			$nameable = array(); // Friend id => display name, or '' when their lists are private to the viewer.
+			foreach ( $by as $cid => $friends ) {
+				usort( $friends, static fn( int $a, int $b ): int => $rank[ $a ] <=> $rank[ $b ] );
+				$name = '';
+				// Try the viewer's first few friends only: the label needs one name.
+				foreach ( array_slice( $friends, 0, 3 ) as $fid ) {
+					if ( ! isset( $nameable[ $fid ] ) ) {
+						$user             = get_userdata( $fid );
+						$nameable[ $fid ] = ( $user && $privacy->can_view_connections( $viewer_id, $fid ) ) ? (string) $user->display_name : '';
+					}
+					if ( '' !== $nameable[ $fid ] ) {
+						$name = $nameable[ $fid ];
+						break;
+					}
+				}
+				$reason      = array(
+					'type'  => 'followed_by',
+					'name'  => '' !== $name ? $name : null,
+					'count' => count( $friends ),
+				);
+				$out[ $cid ] = array(
+					'reason'       => $reason,
+					'reason_label' => self::reason_label( $reason ),
+				);
+			}
+		}
+
+		// 2. A shared space for the candidates no friend follows.
+		$rest = array_values( array_diff( $candidates, array_keys( $out ) ) );
+		if ( $rest ) {
+			// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			$spaces = array_map(
+				'intval',
+				(array) $wpdb->get_col(
+					$wpdb->prepare(
+						"SELECT space_id FROM {$wpdb->prefix}bn_space_members WHERE user_id = %d AND status = 'active' LIMIT %d",
+						$viewer_id,
+						self::FOF_LIMIT
+					)
+				)
+			);
+			// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			if ( $spaces ) {
+				$space_ph = implode( ', ', array_fill( 0, count( $spaces ), '%d' ) );
+				$rest_ph  = implode( ', ', array_fill( 0, count( $rest ), '%d' ) );
+				// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- generated %d lists, every id bound via array_merge().
+				$rows = $wpdb->get_results(
+					$wpdb->prepare(
+						"SELECT m.user_id, s.name FROM {$wpdb->prefix}bn_space_members m
+						 INNER JOIN {$wpdb->prefix}bn_spaces s ON s.id = m.space_id
+						 WHERE m.space_id IN ({$space_ph}) AND m.user_id IN ({$rest_ph}) AND m.status = 'active'
+						   AND s.type <> 'secret' AND s.is_archived = 0
+						 ORDER BY s.member_count ASC, s.id ASC",
+						array_merge( $spaces, $rest )
+					)
+				);
+				// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
+				foreach ( (array) $rows as $row ) {
+					$cid = (int) $row->user_id;
+					if ( isset( $out[ $cid ] ) ) {
+						continue; // Smallest space first: the most specific thing in common.
+					}
+					$reason      = array(
+						'type'       => 'shared_space',
+						'space_name' => (string) $row->name,
+					);
+					$out[ $cid ] = array(
+						'reason'       => $reason,
+						'reason_label' => self::reason_label( $reason ),
+					);
+				}
+			}
+		}
+
+		return $out;
+	}
+
+	/**
+	 * The one place a suggestion reason becomes words (web widget and app alike).
+	 *
+	 * @param array<string,mixed> $reason A reason from suggestion_reasons().
+	 * @return string Unescaped label, or '' for an unknown reason.
+	 */
+	public static function reason_label( array $reason ): string {
+		$type = (string) ( $reason['type'] ?? '' );
+		if ( 'shared_space' === $type ) {
+			/* translators: %s: space name. */
+			return sprintf( __( 'In %s with you', 'buddynext' ), (string) ( $reason['space_name'] ?? '' ) );
+		}
+		if ( 'followed_by' !== $type ) {
+			return '';
+		}
+		$count = max( 1, (int) ( $reason['count'] ?? 1 ) );
+		$name  = (string) ( $reason['name'] ?? '' );
+		if ( '' === $name ) {
+			/* translators: %d: how many people the viewer follows who follow this member. */
+			return sprintf( _n( 'Followed by %d person you follow', 'Followed by %d people you follow', $count, 'buddynext' ), $count );
+		}
+		if ( 1 === $count ) {
+			/* translators: %s: name of someone the viewer follows. */
+			return sprintf( __( 'Followed by %s', 'buddynext' ), $name );
+		}
+		$others = $count - 1;
+		/* translators: 1: name of someone the viewer follows, 2: how many more people the viewer follows. */
+		return sprintf( _n( 'Followed by %1$s and %2$d other', 'Followed by %1$s and %2$d others', $others, 'buddynext' ), $name, $others );
+	}
+
+	/**
 	 * Members this member said "Not now" to whose dismissal is still active.
 	 *
 	 * A dismissal lasts `buddynext_follow_suggestion_dismiss_days` (default 90; 0 =
