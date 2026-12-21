@@ -1042,9 +1042,10 @@ class FollowService {
 	 * For a page of suggestions (the displayed sample, not the whole pool), in a fixed
 	 * number of queries whatever the page size:
 	 *   1. followed_by  - people the viewer follows who follow the candidate (one query
-	 *      on the bn_follows primary key). Names only a person whose follow lists the
-	 *      viewer may see (PrivacyService::can_view_connections); otherwise the label
-	 *      is the generic "Followed by N people you follow".
+	 *      on the bn_follows primary key). A follow is named or counted only when the
+	 *      viewer may see both the friend's and the candidate's follow lists
+	 *      (PrivacyService::connections_visible_ids, batched); with none left the
+	 *      candidate falls through to a shared space.
 	 *   2. shared_space - a space both belong to, the smallest first. Never a secret or
 	 *      archived space (two queries: the viewer's spaces, then the candidates in them).
 	 * A candidate with neither has no entry. Worked out live, outside the ranked-id
@@ -1069,10 +1070,6 @@ class FollowService {
 		// sample the ranking draws friends-of-friends from).
 		$following = array_slice( $this->following( $viewer_id ), 0, self::FOF_LIMIT );
 		if ( $following ) {
-			$hidden    = array_flip( $privacy->hidden_member_ids( $viewer_id, $following ) );
-			$following = array_values( array_filter( $following, static fn( int $id ): bool => ! isset( $hidden[ $id ] ) ) );
-		}
-		if ( $following ) {
 			$friends_ph = implode( ', ', array_fill( 0, count( $following ), '%d' ) );
 			// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- generated %d lists, every id bound via array_merge().
 			$rows = $wpdb->get_results(
@@ -1084,35 +1081,41 @@ class FollowService {
 			);
 			// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
 
-			$rank = array_flip( $following ); // The viewer's own follow order decides who is named.
-			$by   = array();
+			$by = array();
 			foreach ( (array) $rows as $row ) {
 				$by[ (int) $row->following_id ][] = (int) $row->follower_id;
 			}
-			$nameable = array(); // Friend id => display name, or '' when their lists are private to the viewer.
-			foreach ( $by as $cid => $friends ) {
-				usort( $friends, static fn( int $a, int $b ): int => $rank[ $a ] <=> $rank[ $b ] );
-				$name = '';
-				// Try the viewer's first few friends only: the label needs one name.
-				foreach ( array_slice( $friends, 0, 3 ) as $fid ) {
-					if ( ! isset( $nameable[ $fid ] ) ) {
-						$user             = get_userdata( $fid );
-						$nameable[ $fid ] = ( $user && $privacy->can_view_connections( $viewer_id, $fid ) ) ? (string) $user->display_name : '';
+			if ( $by ) {
+				$friend_ids = array_values( array_unique( array_merge( ...array_values( $by ) ) ) );
+				// Only follows the viewer may see are named or counted: the friend's
+				// follow list AND the candidate's follower list. One batch for both.
+				$visible = array_flip( $privacy->connections_visible_ids( $viewer_id, array_merge( $friend_ids, array_keys( $by ) ) ) );
+				cache_users( $friend_ids );
+				$rank = array_flip( $following ); // The viewer's own follow order decides who is named.
+				foreach ( $by as $cid => $friends ) {
+					if ( ! isset( $visible[ $cid ] ) ) {
+						continue;
 					}
-					if ( '' !== $nameable[ $fid ] ) {
-						$name = $nameable[ $fid ];
-						break;
+					$friends = array_values(
+						array_filter(
+							$friends,
+							static fn( int $fid ): bool => isset( $visible[ $fid ] ) && false !== get_userdata( $fid )
+						)
+					);
+					if ( ! $friends ) {
+						continue; // No visible link: fall through to a shared space.
 					}
+					usort( $friends, static fn( int $a, int $b ): int => $rank[ $a ] <=> $rank[ $b ] );
+					$reason      = array(
+						'type'  => 'followed_by',
+						'name'  => (string) get_userdata( $friends[0] )->display_name,
+						'count' => count( $friends ),
+					);
+					$out[ $cid ] = array(
+						'reason'       => $reason,
+						'reason_label' => self::reason_label( $reason ),
+					);
 				}
-				$reason      = array(
-					'type'  => 'followed_by',
-					'name'  => '' !== $name ? $name : null,
-					'count' => count( $friends ),
-				);
-				$out[ $cid ] = array(
-					'reason'       => $reason,
-					'reason_label' => self::reason_label( $reason ),
-				);
 			}
 		}
 
@@ -1184,8 +1187,7 @@ class FollowService {
 		$count = max( 1, (int) ( $reason['count'] ?? 1 ) );
 		$name  = (string) ( $reason['name'] ?? '' );
 		if ( '' === $name ) {
-			/* translators: %d: how many people the viewer follows who follow this member. */
-			return sprintf( _n( 'Followed by %d person you follow', 'Followed by %d people you follow', $count, 'buddynext' ), $count );
+			return '';
 		}
 		if ( 1 === $count ) {
 			/* translators: %s: name of someone the viewer follows. */
