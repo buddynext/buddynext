@@ -1303,7 +1303,9 @@ class IntegrationActivity {
 	 */
 	public static function enrich_item( array $item, int $viewer ): array {
 		$type = (string) ( $item['type'] ?? '' );
-		if ( ! in_array( $type, self::live_types(), true ) ) {
+		// A members-only card the viewer is locked out of shows its teaser and nothing of the
+		// partner object: the live answer was primed before the gate, so it is never read here.
+		if ( ! in_array( $type, self::live_types(), true ) || ! empty( $item['is_locked'] ) ) {
 			return $item;
 		}
 		// The stored facts are a publish-time snapshot a client can read as-is, so they pass the same filter the rendered card does.

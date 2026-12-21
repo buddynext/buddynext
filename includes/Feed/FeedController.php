@@ -664,6 +664,10 @@ class FeedController extends BaseRestController {
 
 			if ( ! empty( $item['members_only'] ) ) {
 				$item = $this->apply_members_only_gate( $item, $viewer );
+				if ( ! empty( $item['is_locked'] ) ) {
+					// The verb was read from the stored title, which the gate withholds.
+					$item['action_line'] = '';
+				}
 			}
 			if ( empty( $item['is_locked'] ) && ! $item['card_unavailable'] ) {
 				$item['content'] = $bn_text;

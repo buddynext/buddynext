@@ -441,4 +441,35 @@ class BridgeCardLiveTest extends \WP_UnitTestCase {
 		);
 		$this->assertArrayNotHasKey( 'media', IntegrationActivity::enrich_item( $items[1], 0 )['card'], 'Only video and audio play in a card.' );
 	}
+
+	/**
+	 * A viewer locked out of a members-only card gets no live answer: no clip, no title, no address.
+	 */
+	public function test_a_locked_card_carries_no_live_answer(): void {
+		add_filter(
+			'buddynext_card_live',
+			static fn( array $answers, string $type ): array => 'widget' === $type
+				? array(
+					60 => array(
+						'title' => 'Members clip',
+						'media' => array(
+							'kind' => 'video',
+							'src'  => 'https://example.test/members.mp4',
+						),
+					),
+				)
+				: $answers,
+			10,
+			2
+		);
+		$item = array(
+			'id'   => 60,
+			'type' => 'widget',
+		);
+		IntegrationActivity::prime_live( array( $item ), 0 );
+
+		$locked = IntegrationActivity::enrich_item( $item + array( 'is_locked' => true ), 0 );
+		$this->assertArrayNotHasKey( 'card', $locked, 'The playable src must not reach a locked viewer.' );
+		$this->assertSame( 'https://example.test/members.mp4', IntegrationActivity::enrich_item( $item, 0 )['card']['media']['src'], 'Unlocked, the same card plays.' );
+	}
 }

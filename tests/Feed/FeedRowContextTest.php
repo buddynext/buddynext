@@ -157,4 +157,43 @@ class FeedRowContextTest extends \WP_UnitTestCase {
 		$this->assertSame( 'published an article', $items[ $article ]['action_line'] );
 		$this->assertSame( '', $items[ $plain ]['action_line'] );
 	}
+
+	/**
+	 * A guest locked out of a members-only article gets no verb read from the withheld title.
+	 *
+	 * @return void
+	 */
+	public function test_a_locked_card_carries_no_action_line(): void {
+		global $wpdb;
+		$wpdb->insert( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
+			$wpdb->prefix . 'bn_posts',
+			array(
+				'user_id'      => $this->author,
+				'type'         => BlogPostListener::TYPE,
+				'content'      => '',
+				'link_url'     => 'https://example.org/members-notes',
+				'link_meta'    => wp_json_encode(
+					array(
+						'url'   => 'https://example.org/members-notes',
+						'title' => 'Members notes',
+					)
+				),
+				'privacy'      => 'public',
+				'members_only' => 1,
+				'status'       => 'published',
+				'created_at'   => current_time( 'mysql', true ),
+			)
+		);
+		$article = (int) $wpdb->insert_id;
+
+		$this->assertSame( 'published an article', $this->items()[ $article ]['action_line'], 'The author sees it.' );
+
+		wp_set_current_user( 0 );
+		$response = $this->server->dispatch( new WP_REST_Request( 'GET', '/buddynext/v1/posts/' . $article ) );
+		$this->assertSame( 200, $response->get_status() );
+		$data = (array) $response->get_data();
+		$post = (array) ( $data['post'] ?? $data );
+		$this->assertTrue( (bool) $post['is_locked'], 'A guest is locked out: the fixture.' );
+		$this->assertSame( '', $post['action_line'] );
+	}
 }
