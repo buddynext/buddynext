@@ -35,7 +35,17 @@ Some communities are not meant to be seen by the public - an internal team space
 
 **Where to find it:** in the admin area, open BuddyNext, then Members, then the Privacy & Data tab, and look under Private community. Turn on "Require login to view the community."
 
-**What happens when it is on:** a visitor who is not signed in is sent to your login page instead of seeing the feed, member directory, spaces, or any other community page. The login, registration, password-reset, and email-verification screens stay reachable, so a new visitor can still sign up or sign in. Career Board, WB Listora, Eventonomy and Jetonomy pages are behind the same login. Once someone logs in, they see the community normally.
+**What happens when it is on:** a visitor who is not signed in is sent to your login page instead of seeing the feed, member directory, spaces, or any other community page. The login, registration, password-reset, and email-verification screens stay reachable, so a new visitor can still sign up or sign in. Once someone logs in, they see the community normally.
+
+Your other plugins follow the same switch:
+
+- **Career Board:** jobs, companies and resumes ask for login. Needs Career Board 1.8.7.
+- **WB Listora:** listings, categories and the map ask for login. Needs WB Listora 2.2.0.
+- **Eventonomy:** events, places and calendars ask for login.
+- **Learnomy and WPMediaVerse:** courses and media ask for login.
+- **Jetonomy has its own switch.** To close the forums too, also change Community Access in Jetonomy's settings.
+
+**What stays public:** your normal WordPress pages and blog, with the names of the people who write blog posts. Other members are left out of WordPress's own user list, author pages and sitemap.
 
 **When to use it:** turn this on if you are running a members-only or invite-only community and do not want any content visible to logged-out visitors, including search engines and people following a shared link. Leave it off for a community that is open to the public, where visitors can browse before deciding to join.
 

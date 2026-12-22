@@ -135,6 +135,12 @@ final class PrivateCommunity {
 	public static function register(): void {
 		add_filter( 'rest_pre_dispatch', array( self::class, 'gate_rest' ), 10, 3 );
 
+		// WordPress lists anyone with a published post of any type, so a member who posted a job or an album
+		// was named to guests. The blog stays public, and so do the people who write it.
+		add_filter( 'rest_user_query', array( self::class, 'only_blog_writers' ) );
+		add_filter( 'wp_sitemaps_users_query_args', array( self::class, 'only_blog_writers' ) );
+		add_action( 'template_redirect', array( self::class, 'gate_author_page' ), 1 ); // Before redirect_canonical() names the member of ?author=5.
+
 		// Extend the same lockdown to MediaVerse's REST surface. The BN gate above
 		// only covers the buddynext(-pro)/v1 namespace, so mvs/v1 (media, DMs,
 		// tags, profiles) stayed readable logged-out on a private community. Rather
@@ -252,8 +258,8 @@ final class PrivateCommunity {
 	 *
 	 * The /auth/ surface stays open so a guest can still log in, register, reset a
 	 * password, verify email, or refresh a nonce; every other buddynext(-pro)/v1
-	 * route returns 401. Non-BuddyNext namespaces (wp/v2, other plugins) are never
-	 * touched. Runs before dispatch so no controller callback executes.
+	 * route returns 401. Other namespaces are not touched, except one member's record
+	 * in wp/v2/users. Runs before dispatch so no controller callback executes.
 	 *
 	 * @param mixed            $result  Pre-dispatch short-circuit (WP_Error/response) or null.
 	 * @param \WP_REST_Server  $server  REST server (unused).
@@ -273,6 +279,10 @@ final class PrivateCommunity {
 		// and let it reach a __return_true controller — the private-community bypass
 		// (Zoho #41763). Matched against lower-cased literals below via the same seam.
 		$route = RestRoute::normalize( $request );
+		// One member by number, from WordPress's own list (see only_blog_writers()).
+		if ( preg_match( '#^/wp/v2/users/(\d+)$#', $route, $user ) && self::is_hidden_member( (int) $user[1] ) ) {
+			return self::rest_refusal();
+		}
 		// Only our namespaces.
 		if ( ! preg_match( '#^/buddynext(?:-pro)?/v1/#', $route ) ) {
 			return $result;
@@ -323,11 +333,61 @@ final class PrivateCommunity {
 				return $result;
 			}
 		}
+		return self::rest_refusal();
+	}
+
+	/**
+	 * What a refused REST request is told.
+	 *
+	 * @return \WP_Error
+	 */
+	private static function rest_refusal(): \WP_Error {
 		return new \WP_Error(
 			'buddynext_private_community',
 			__( 'This community is private. Please log in to view it.', 'buddynext' ),
 			// 403 for a signed-in member a membership plugin refuses: the apps end the session on a 401.
 			array( 'status' => rest_authorization_required_code() )
 		);
+	}
+
+	/**
+	 * Keep members out of WordPress's own user lists (REST and sitemap) while the community is closed to this visitor.
+	 *
+	 * @since 1.3.5
+	 *
+	 * @param array<string,mixed> $args WP_User_Query arguments.
+	 * @return array<string,mixed>
+	 */
+	public static function only_blog_writers( $args ): array {
+		$args = (array) $args;
+		if ( self::is_enabled() && ! self::can_access() ) {
+			$args['has_published_posts'] = array( 'post' );
+		}
+		return $args;
+	}
+
+	/**
+	 * Send a visitor who opens a member's author page to the login page. A blog writer's page stays public.
+	 *
+	 * @since 1.3.5
+	 *
+	 * @return void
+	 */
+	public static function gate_author_page(): void {
+		if ( ! is_author() || ! self::is_enabled() || self::can_access() || ! self::is_hidden_member( (int) get_queried_object_id() ) ) {
+			return;
+		}
+		wp_safe_redirect( self::partner_login_url() );
+		exit;
+	}
+
+	/**
+	 * Whether this visitor may not be shown this member: not themselves, and not someone who writes the public blog.
+	 *
+	 * @param int $user_id Member.
+	 * @return bool
+	 */
+	private static function is_hidden_member( int $user_id ): bool {
+		return get_current_user_id() !== $user_id && 0 === (int) count_user_posts( $user_id, 'post', true );
 	}
 }

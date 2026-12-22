@@ -314,4 +314,37 @@ class PrivateCommunityGateTest extends WP_UnitTestCase {
 		delete_option( 'buddynext_email_verify' );
 		delete_option( 'buddynext_verify_enforcement' );
 	}
+
+	/**
+	 * WordPress's own user list and sitemap name blog writers only. A member who published another type stays hidden.
+	 */
+	public function test_core_user_lists_hide_members_who_do_not_write_the_blog(): void {
+		register_post_type( 'bn_test_job', array( 'public' => true, 'show_in_rest' => true ) );
+		$writer = self::factory()->user->create();
+		$member = self::factory()->user->create();
+		self::factory()->post->create( array( 'post_author' => $writer ) );
+		self::factory()->post->create( array( 'post_author' => $member, 'post_type' => 'bn_test_job' ) );
+		PrivateCommunity::register();
+		wp_set_current_user( 0 );
+		$listed  = static fn(): array => wp_list_pluck( rest_do_request( '/wp/v2/users' )->get_data(), 'id' );
+		$status  = static fn( int $id ): int => rest_do_request( "/wp/v2/users/{$id}" )->get_status();
+		$sitemap = static fn(): string => (string) wp_json_encode( ( new \WP_Sitemaps_Users() )->get_url_list( 1 ) );
+		$address = wp_json_encode( get_author_posts_url( $member ) );
+
+		$this->assertContains( $member, $listed(), 'Positive control: an open community lists the member.' );
+		$this->assertStringContainsString( $address, $sitemap() );
+		$this->assertSame( 200, $status( $member ) );
+
+		update_option( PrivateCommunity::OPTION, true );
+		$this->assertNotContains( $member, $listed() );
+		$this->assertContains( $writer, $listed(), 'The blog stays public, with its writers.' );
+		$this->assertStringNotContainsString( $address, $sitemap() );
+		$this->assertSame( 401, $status( $member ) );
+		$this->assertSame( 200, $status( $writer ) );
+
+		wp_set_current_user( self::factory()->user->create() );
+		$this->assertContains( $member, $listed(), 'A signed-in member sees them.' );
+		$this->assertSame( 200, $status( $member ) );
+		unregister_post_type( 'bn_test_job' );
+	}
 }
