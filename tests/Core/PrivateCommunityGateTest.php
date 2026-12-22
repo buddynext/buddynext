@@ -217,6 +217,51 @@ class PrivateCommunityGateTest extends WP_UnitTestCase {
 		$this->assertTrue( (bool) apply_filters( 'evnm_require_login_for_content', false ), 'Private community: events are walled.' );
 	}
 
+	/**
+	 * @dataProvider partner_walls
+	 */
+	public function test_partner_wall_follows_the_switch( string $partner ): void {
+		PrivateCommunity::register();
+		$member = self::factory()->user->create();
+
+		$this->assertFalse( (bool) apply_filters( "{$partner}_require_login_for_content", false ), 'Both off: stays public.' );
+		$this->assertTrue( (bool) apply_filters( "{$partner}_require_login_for_content", true ), 'The partner\'s own wall is kept.' );
+
+		update_option( PrivateCommunity::OPTION, 1 );
+		$this->assertTrue( (bool) apply_filters( "{$partner}_require_login_for_content", false ), 'Private community: walled.' );
+
+		wp_set_current_user( 0 );
+		$this->assertFalse( (bool) apply_filters( "{$partner}_content_can_access", false, 0 ), 'A guest is refused.' );
+		wp_set_current_user( $member );
+		$this->assertTrue( (bool) apply_filters( "{$partner}_content_can_access", true, $member ), 'A member passes.' );
+		add_filter( 'buddynext_private_community_can_access', '__return_false' );
+		$this->assertFalse( (bool) apply_filters( "{$partner}_content_can_access", true, $member ), 'A membership plugin can still refuse.' );
+	}
+
+	/**
+	 * @return array<string,array{string}>
+	 */
+	public static function partner_walls(): array {
+		return array(
+			'Career Board' => array( 'wcb' ),
+			'Listora'      => array( 'wb_listora' ),
+		);
+	}
+
+	/**
+	 * The apps end the session on a 401, so a signed-in member who is refused must get a 403.
+	 */
+	public function test_a_refused_member_gets_403_and_a_guest_401(): void {
+		update_option( PrivateCommunity::OPTION, 1 );
+		add_filter( 'buddynext_private_community_can_access', '__return_false' );
+		$request = new \WP_REST_Request( 'GET', '/buddynext/v1/spaces' );
+
+		wp_set_current_user( 0 );
+		$this->assertSame( 401, PrivateCommunity::gate_rest( null, rest_get_server(), $request )->get_error_data()['status'] );
+		wp_set_current_user( self::factory()->user->create() );
+		$this->assertSame( 403, PrivateCommunity::gate_rest( null, rest_get_server(), $request )->get_error_data()['status'] );
+	}
+
 	public function test_eventonomy_wall_lets_a_member_in_and_keeps_a_guest_out(): void {
 		PrivateCommunity::register();
 		update_option( PrivateCommunity::OPTION, 1 );

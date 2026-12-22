@@ -14,7 +14,7 @@
  * Two seams:
  *   - Pages: PageRouter::dispatch_hub_template() redirects logged-out hub visitors
  *            to the auth page (this class only supplies is_enabled()).
- *   - REST:  gate_rest() below returns 401 for any buddynext(-pro)/v1 route except
+ *   - REST:  gate_rest() below returns 401 (403 to a signed-in member) for any buddynext(-pro)/v1 route except
  *            the /auth/ surface, so the data cannot be read out from under the pages.
  *
  * @package BuddyNext\Core
@@ -175,6 +175,13 @@ final class PrivateCommunity {
 		// and returns to the event afterwards. Inert on an Eventonomy that never asks.
 		add_filter( 'evnm_require_login_for_content', array( self::class, 'require_login' ) );
 		add_filter( 'evnm_content_can_access', array( self::class, 'can_access_user' ), 10, 2 );
+
+		// The same pair in Career Board (jobs, companies, resumes) and Listora (listings). Inert until the
+		// installed version asks.
+		foreach ( array( 'wcb', 'wb_listora' ) as $partner ) {
+			add_filter( "{$partner}_require_login_for_content", array( self::class, 'require_login' ) );
+			add_filter( "{$partner}_content_can_access", array( self::class, 'can_access_user' ), 10, 2 );
+		}
 	}
 
 	/**
@@ -302,7 +309,8 @@ final class PrivateCommunity {
 		return new \WP_Error(
 			'buddynext_private_community',
 			__( 'This community is private. Please log in to view it.', 'buddynext' ),
-			array( 'status' => 401 )
+			// 403 for a signed-in member a membership plugin refuses: the apps end the session on a 401.
+			array( 'status' => rest_authorization_required_code() )
 		);
 	}
 }
