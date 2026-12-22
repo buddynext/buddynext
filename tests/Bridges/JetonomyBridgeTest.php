@@ -45,6 +45,23 @@ class JetonomyBridgeTest extends \WP_UnitTestCase {
 	}
 
 	/**
+	 * The sync and the repair command read one rule: join policy is part of it, and a forum closed on purpose stays closed.
+	 */
+	public function test_forum_drift_covers_join_policy_and_never_opens_a_forum_whose_discussions_are_off(): void {
+		$space_id = (int) ( new \BuddyNext\Spaces\SpaceService() )->create( $this->user_id, array( 'name' => 'Drift', 'slug' => 'drift-space', 'type' => 'open' ) );
+		$forum    = (object) array( 'visibility' => 'public', 'status' => 'active', 'join_policy' => 'approval' );
+
+		$this->assertSame( array( 'join_policy' => 'open' ), $this->bridge->forum_drift( $space_id, $forum ) );
+
+		$forum->join_policy = 'open';
+		$this->assertSame( array(), $this->bridge->forum_drift( $space_id, $forum ), 'A forum that follows its Space needs nothing.' );
+
+		update_space_meta( $space_id, 'discussion_enabled', '0' );
+		$closed = (object) array( 'visibility' => 'hidden', 'status' => 'locked', 'join_policy' => 'open' );
+		$this->assertSame( array(), $this->bridge->forum_drift( $space_id, $closed ), 'Discussions off: the forum stays closed.' );
+	}
+
+	/**
 	 * BuddyNext sets the community up, so Jetonomy's own wizard stands down; its other surfaces are not claimed.
 	 */
 	public function test_jetonomy_setup_belongs_to_buddynext_and_nothing_else_does(): void {

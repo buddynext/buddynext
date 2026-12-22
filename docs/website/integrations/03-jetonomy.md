@@ -113,6 +113,7 @@ If an older Jetonomy is installed, the Discussions tab, forum provisioning and f
 - **The feed card and the forum topic never drift apart.** Every comment or reply, and every edit or delete of one, is mirrored to the other side automatically - there is nothing to re-post by hand.
 - **Related discussions on hashtag pages.** A hashtag page lists up to five Jetonomy discussions that carry the same tag.
 - **One leaderboard.** If WB Gamification hands its leaderboard to Jetonomy, BuddyNext hides its own Leaderboard link so members never see two competing rankings.
+- **Forum privacy follows Jetonomy.** When Jetonomy's Community Access is closed to guests, forum topics also leave BuddyNext's search, feed, profiles and space Discussions for signed-out visitors. Members keep seeing them.
 - **Inert when not installed.** With Jetonomy inactive, BuddyNext has no Discussions link, no space forum tab, and no feed sync - there are no errors or broken links. Installing the companion is what turns them on.
 
 ## Free vs Pro

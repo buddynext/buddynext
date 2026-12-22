@@ -3490,41 +3490,8 @@ class JetonomyBridge {
 			return;
 		}
 
-		$space = ( new \BuddyNext\Spaces\SpaceService() )->get( $space_id );
-		if ( null === $space ) {
-			return;
-		}
-
-		$type = self::forum_type_for( $space );
-		$want = self::discussion_visibility_for( $type );
-		$join = self::discussion_join_policy_for( $type );
-		$jt   = \Jetonomy\Models\Space::find( $forum_id );
-		if ( ! $jt ) {
-			return;
-		}
-
-		// The space decides the forum's state: open, read-only while archived, closed while
-		// it is being deleted or its Discussions are off. Without this a type change reopened a forum the delete had hidden.
-		if ( \BuddyNext\Spaces\SpaceService::is_deleting( $space_id ) || $this->discussions_off( $space_id ) ) {
-			$want   = 'hidden';
-			$status = 'locked';
-		} else {
-			$status = ! empty( $space['is_archived'] ) ? 'archived' : 'active';
-		}
-
-		// Visibility and join policy move together: the forum is only as open as
-		// the space. Writing visibility alone left a reopened space's forum on
-		// "approval" and a newly linked public forum open to anyone.
-		$change = array();
-		if ( (string) ( $jt->visibility ?? '' ) !== $want ) {
-			$change['visibility'] = $want;
-		}
-		if ( (string) ( $jt->status ?? '' ) !== $status ) {
-			$change['status'] = $status;
-		}
-		if ( (string) ( $jt->join_policy ?? '' ) !== $join ) {
-			$change['join_policy'] = $join;
-		}
+		$jt     = \Jetonomy\Models\Space::find( $forum_id );
+		$change = $jt ? $this->forum_drift( $space_id, $jt ) : array();
 		if ( empty( $change ) ) {
 			return;
 		}
@@ -3536,6 +3503,38 @@ class JetonomyBridge {
 		// by the search service, but a reopened space needs each topic decided
 		// again, so re-index them in the background.
 		$this->queue_forum_reindex( $forum_id );
+	}
+
+	/**
+	 * The fields of a linked forum that no longer follow its Space, with the value each should have.
+	 *
+	 * @since 1.3.5
+	 *
+	 * @param int    $space_id BuddyNext space ID.
+	 * @param object $jt       Its Jetonomy forum row.
+	 * @return array<string,string> visibility, status and join_policy, only the ones that differ.
+	 */
+	public function forum_drift( int $space_id, object $jt ): array {
+		$space = ( new \BuddyNext\Spaces\SpaceService() )->get( $space_id );
+		if ( null === $space ) {
+			return array();
+		}
+
+		$type = self::forum_type_for( $space );
+		// Visibility and join policy move together: the forum is only as open as the space.
+		$want = array(
+			'visibility'  => self::discussion_visibility_for( $type ),
+			'status'      => ! empty( $space['is_archived'] ) ? 'archived' : 'active',
+			'join_policy' => self::discussion_join_policy_for( $type ),
+		);
+		// The space decides the forum's state: open, read-only while archived, closed while
+		// it is being deleted or its Discussions are off. Without this a type change reopened a forum the delete had hidden.
+		if ( \BuddyNext\Spaces\SpaceService::is_deleting( $space_id ) || $this->discussions_off( $space_id ) ) {
+			$want['visibility'] = 'hidden';
+			$want['status']     = 'locked';
+		}
+
+		return array_filter( $want, static fn( string $value, string $field ): bool => (string) ( $jt->$field ?? '' ) !== $value, ARRAY_FILTER_USE_BOTH );
 	}
 
 	/**

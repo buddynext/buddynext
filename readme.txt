@@ -89,6 +89,7 @@ Direct messaging and media are powered by the MediaVerse companion plugin. Buddy
 * Improve  - Career Board, Eventonomy and WB Listora send a member on hold to the page that clears the hold.
 * Fix      - The host's name on an Eventonomy event opens their BuddyNext profile, when the visitor may see it. Needs Eventonomy 2.2.0.
 * Fix      - Forum topics in search, the feed and spaces follow Jetonomy's Community Access setting.
+* Fix      - The repair-discussion-visibility command also corrects who can join a forum, and no longer reopens the forum of a space whose Discussions are off.
 * Fix      - A private community also closes Career Board and WB Listora pages to signed-out visitors.
 * Fix      - The spaces directory's Sort menu opens inside its own column and above theme side panels, and the search box lines up with the page.
 * Fix      - A suspended member is no longer offered posting, uploads or Start a discussion in a space, and a member banned from a space can no longer be invited to it.
