@@ -707,10 +707,10 @@ function routeMembership( event, ownState ) {
  * would return the BUTTON, not its card.
  *
  * @param {Element|null} btn Membership button.
- * @return {Element|null} The .bn-sd-card element, or null outside a card (e.g. the space hero).
+ * @return {Element|null} The directory or featured-row card, or null outside a card (e.g. the space hero).
  */
 function spaceCardFor( btn ) {
-	return btn ? btn.closest( '.bn-sd-card' ) : null;
+	return btn ? btn.closest( '.bn-sd-card, .bn-sd-featured-strip__card' ) : null;
 }
 
 /**
@@ -761,7 +761,7 @@ function spaceNeedsRequest( btn ) {
  * @return {void}
  */
 function bumpMemberCount( card, delta ) {
-	var countEl = card ? card.querySelector( '.bn-sd-card__stats span' ) : null;
+	var countEl = card ? card.querySelector( '.bn-sd-card__stats span, .bn-sd-featured-strip__count' ) : null;
 	if ( ! countEl ) { return; }
 
 	var match = countEl.textContent.match( /(\d[\d,]*)/ );

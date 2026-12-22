@@ -455,6 +455,12 @@ $bn_subtitle = sprintf(
 	// by CSS. Server-rendered; self-hides when nothing is featured.
 	$bn_sd_featured = ( new \BuddyNext\Spaces\SpaceService() )->featured_spaces( get_current_user_id(), 6, 'directory_mobile' );
 	if ( ! empty( $bn_sd_featured ) ) :
+		$bn_sd_featured_map = array();
+		if ( $current_user_id ) {
+			$bn_sd_featured_ids = array_map( 'intval', array_column( $bn_sd_featured, 'id' ) );
+			$bn_sd_featured_map = ( new \BuddyNext\Spaces\SpaceMemberService() )->membership_map( $current_user_id, $bn_sd_featured_ids );
+			buddynext_service( 'permissions' )->prime_space_bans( $current_user_id, $bn_sd_featured_ids );
+		}
 		?>
 		<section class="bn-sd-featured-strip" aria-label="<?php esc_attr_e( 'Featured spaces', 'buddynext' ); ?>">
 			<h2 class="bn-sd-featured-strip__title"><?php buddynext_icon( 'star' ); ?> <?php esc_html_e( 'Featured spaces', 'buddynext' ); ?></h2>
@@ -465,7 +471,7 @@ $bn_subtitle = sprintf(
 					$bn_sd_fs_count = (int) ( $bn_sd_fs['member_count'] ?? 0 );
 					$bn_sd_fs_av    = (string) ( $bn_sd_fs['avatar_url'] ?? '' );
 					?>
-					<article class="bn-sd-featured-strip__card" data-space-id="<?php echo esc_attr( (string) $bn_sd_fs_id ); ?>">
+					<article class="bn-sd-featured-strip__card" data-space-id="<?php echo esc_attr( (string) $bn_sd_fs_id ); ?>" data-join-method="<?php echo esc_attr( \BuddyNext\Spaces\SpaceTypeRegistry::instance()->join_method( (string) ( $bn_sd_fs['type'] ?? 'open' ) ) ); ?>">
 						<a href="<?php echo esc_url( \BuddyNext\Core\PageRouter::space_url( $bn_sd_fs_id ) ); ?>" class="bn-sd-featured-strip__link">
 							<span class="bn-avatar bn-sd-featured-strip__avatar" data-size="md" aria-hidden="true">
 								<?php if ( '' !== $bn_sd_fs_av ) : ?>
@@ -480,15 +486,16 @@ $bn_subtitle = sprintf(
 								?>
 							</span>
 						</a>
-						<button
-							type="button"
-							class="bn-btn bn-sd-featured-strip__join"
-							data-variant="primary"
-							data-size="sm"
-							data-current-state="join"
-							data-space-id="<?php echo esc_attr( (string) $bn_sd_fs_id ); ?>"
-							data-wp-on--click="actions.joinSpace"
-						><?php esc_html_e( 'Join', 'buddynext' ); ?></button>
+						<?php
+						buddynext_get_template(
+							'parts/space-join-action.php',
+							array(
+								'space'           => $bn_sd_fs,
+								'membership'      => $bn_sd_featured_map[ $bn_sd_fs_id ] ?? null,
+								'current_user_id' => $current_user_id,
+							)
+						);
+						?>
 					</article>
 				<?php endforeach; ?>
 			</div>

@@ -4177,8 +4177,13 @@ a.bn-sh-statpill:focus-visible {
 		color: var(--bn-ink-3);
 	}
 
-	.bn-sd-featured-strip__join {
+	/* Names of one or two lines: the buttons of the row still line up. */
+	.bn-sd-featured-strip__card .bn-btn {
 		width: 100%;
+	}
+
+	.bn-sd-featured-strip__link {
+		flex: 1;
 	}
 }
 
