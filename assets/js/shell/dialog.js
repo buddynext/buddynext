@@ -717,7 +717,7 @@ export function bnConnectNoteDialog( opts ) {
 		tone:         'default',
 	}, opts || {} );
 
-	const MAX = 280;
+	const MAX = window.bnShellData?.connectNoteMax ?? 280;
 
 	const wrap = document.createElement( 'div' );
 	wrap.style.marginTop = '12px';

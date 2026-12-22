@@ -89,6 +89,7 @@ Direct messaging and media are powered by the MediaVerse companion plugin. Buddy
 * Improve  - Career Board, Eventonomy and WB Listora send a member on hold to the page that clears the hold.
 * Improve  - Media search results show the photo or video, with the title, description and member on their own lines, and the Media tab has pages.
 * Improve  - The question before you block a member also says what Career Board, Eventonomy, WB Listora and Jetonomy will hide.
+* Fix      - The app is told the site's real limits for a connection note, a username and each profile field, and the website's note box follows a shorter limit.
 * Fix      - A reaction to your photo opens the post in the app, as a comment on it does.
 * Fix      - A suspended member, or one on hold, who signs out of the app stops getting notifications on that phone.
 * Fix      - On a phone, the chat button and pop-up messages no longer cover Save changes in a space's settings.

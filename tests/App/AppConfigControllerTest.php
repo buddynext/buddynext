@@ -368,6 +368,27 @@ class AppConfigControllerTest extends \WP_UnitTestCase {
 	}
 
 	/**
+	 * The app is told the numbers the server enforces, and the owner's note switch.
+	 *
+	 * @return void
+	 */
+	public function test_limits_carry_the_note_and_username_rules(): void {
+		$limits = $this->get_config()['limits'];
+		$this->assertSame( 280, $limits['connect_note_max_length'] );
+		$this->assertFalse( $limits['connect_note_ask'] );
+		$this->assertSame( \BuddyNext\Profile\Handle::MIN_LENGTH, $limits['username_min_length'] );
+		$this->assertSame( \BuddyNext\Profile\Handle::MAX_LENGTH, $limits['username_max_length'] );
+
+		update_option( 'buddynext_connection_require_note', '1' );
+		add_filter( 'buddynext_connect_note_max_length', static fn() => 900 );
+		add_filter( 'buddynext_handle_length_bounds', static fn() => array( 5, 12 ) );
+		$limits = $this->get_config()['limits'];
+		$this->assertSame( 280, $limits['connect_note_max_length'], 'A filter cannot promise more than the server keeps.' );
+		$this->assertTrue( $limits['connect_note_ask'] );
+		$this->assertSame( array( 5, 12 ), array( $limits['username_min_length'], $limits['username_max_length'] ) );
+	}
+
+	/**
 	 * The composer block carries the viewer's article provider: the WordPress
 	 * editor for a member who can use it, null for a guest or a subscriber.
 	 *

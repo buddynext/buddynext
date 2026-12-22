@@ -643,11 +643,17 @@ class AppConfigController {
 	 * trip, and so a member is told the ceiling instead of discovering it as an
 	 * opaque error.
 	 *
-	 * @return array<string,int>
+	 * @return array<string,int|bool>
 	 */
 	private function limits(): array {
+		list( $username_min, $username_max ) = \BuddyNext\Profile\Handle::bounds();
+
 		return array(
-			'connect_note_max_length' => (int) apply_filters( 'buddynext_connect_note_max_length', 500 ),
+			'connect_note_max_length' => \BuddyNext\SocialGraph\ConnectionService::note_max(),
+			// The owner's "Ask for a note when connecting" switch. The note itself stays optional.
+			'connect_note_ask'        => '1' === (string) get_option( 'buddynext_connection_require_note', '0' ),
+			'username_min_length'     => $username_min,
+			'username_max_length'     => $username_max,
 			'max_connections'         => (int) apply_filters( 'buddynext_max_connections', \BuddyNext\SocialGraph\ConnectionService::MAX_CONNECTIONS, get_current_user_id() ),
 			// Default MUST match FollowService's enforced write cap (same filter,
 			// default 5000) — advertising 7500 here let the app promise a ceiling the

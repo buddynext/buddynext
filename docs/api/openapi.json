@@ -20004,6 +20004,9 @@
                                 "is_required": {
                                     "type": "boolean"
                                 },
+                                "max_length": {
+                                    "type": "integer"
+                                },
                                 "sort_order": {
                                     "type": "integer"
                                 },
@@ -20259,6 +20262,9 @@
                                 },
                                 "is_required": {
                                     "type": "boolean"
+                                },
+                                "max_length": {
+                                    "type": "integer"
                                 },
                                 "sort_order": {
                                     "type": "integer"

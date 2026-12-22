@@ -72,6 +72,20 @@ class ConnectionService {
 	private const CACHE_TTL = 600;
 
 	/**
+	 * The longest connection note, in characters: the server, the website's note box and the app read it here.
+	 *
+	 * @return int
+	 */
+	public static function note_max(): int {
+		/**
+		 * Filter the maximum connection-note length (characters).
+		 *
+		 * @param int $max Default 280. Clamped to [0, 280] to respect the column.
+		 */
+		return max( 0, min( 280, (int) apply_filters( 'buddynext_connect_note_max_length', 280 ) ) );
+	}
+
+	/**
 	 * Send a connection request from one user to another.
 	 *
 	 * Returns WP_Error if the requester tries to connect with themselves or
@@ -109,16 +123,8 @@ class ConnectionService {
 
 		// Hard-cap the note so a stray client can't overflow the column. Strip
 		// tags + sanitize to plain text — the note renders inside notification
-		// text and the connection details panel. The cap is filterable but stays
-		// bounded to the column width (max 280) so a filter can shorten but never
-		// overflow the schema.
-		/**
-		 * Filter the maximum connection-note length (characters).
-		 *
-		 * @param int $max Default 280. Clamped to [0, 280] to respect the column.
-		 */
-		$note_max = (int) apply_filters( 'buddynext_connect_note_max_length', 280 );
-		$note_max = max( 0, min( 280, $note_max ) );
+		// text and the connection details panel.
+		$note_max = self::note_max();
 
 		$note = wp_strip_all_tags( $note );
 		if ( strlen( $note ) > $note_max ) {

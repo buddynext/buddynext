@@ -42,7 +42,7 @@ Every route below operates on `get_current_user_id()` and requires a logged-in c
 
 | Method | Path | Auth | Purpose |
 |---|---|---|---|
-| GET | `/me/profile` | require_auth | Read the caller's own profile (all groups, fields, completion score) |
+| GET | `/me/profile` | require_auth | Read the caller's own profile (all groups, fields with their `max_length` (0 = no limit), completion score) |
 | PUT | `/me/profile` | require_auth | Update the caller's profile fields, display name, privacy, and notification prefs |
 | GET | `/me/profile-slug` | require_auth | Read the caller's current profile slug |
 | PUT | `/me/profile-slug` | require_auth | Change the caller's profile slug (`slug`, sanitized via `sanitize_title`) |

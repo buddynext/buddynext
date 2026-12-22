@@ -2116,6 +2116,13 @@ class ProfileService {
 				'placeholder'          => (string) ( $row['placeholder'] ?? '' ),
 				'width'                => FieldType::sanitize_width( $row['width'] ?? 'auto' ),
 				'is_required'          => (bool) ( $row['field_is_required'] ?? false ),
+				// Characters a text or paragraph field takes; 0 = no limit.
+				'max_length'           => FieldType::text_cap(
+					array(
+						'type'      => $row['field_type'],
+						'field_key' => $row['field_key'],
+					)
+				),
 				'sort_order'           => (int) $row['field_sort_order'],
 				'value'                => self::view_value(
 					array(

@@ -5065,6 +5065,9 @@ final class ResponseSchema {
 							'is_required'          => array(
 								'type' => 'boolean',
 							),
+							'max_length'           => array(
+								'type' => 'integer',
+							),
 							'sort_order'           => array(
 								'type' => 'integer',
 							),
@@ -6650,6 +6653,9 @@ final class ResponseSchema {
 							),
 							'is_required'          => array(
 								'type' => 'boolean',
+							),
+							'max_length'           => array(
+								'type' => 'integer',
 							),
 							'sort_order'           => array(
 								'type' => 'integer',
