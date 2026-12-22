@@ -59,12 +59,14 @@
 	flex-wrap: wrap;
 }
 
-.bn-suite-panel__cta {
-	font-size: var(--bn-text-sm);
-	white-space: nowrap;
-}
-
+/* A 40px tap area; the negative margin keeps the header's height. */
+.bn-suite-panel__cta,
 .bn-suite-panel__manage {
+	display: inline-flex;
+	align-items: center;
+	min-height: 40px;
+	margin-block: -0.7rem;
+	color: var(--bn-accent-text, var(--bn-accent));
 	font-size: var(--bn-text-sm);
 	font-weight: var(--bn-fw-semibold);
 	white-space: nowrap;
