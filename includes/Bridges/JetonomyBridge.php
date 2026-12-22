@@ -3964,7 +3964,7 @@ class JetonomyBridge {
 		}
 
 		$route = RestRoute::normalize( $request );
-		if ( ! preg_match( '#^/jetonomy(?:-pro)?/v1(?:/|$)#', $route ) ) {
+		if ( ! preg_match( '#^/jetonomy(?:-pro)?/v1(?:/|$)#', $route ) || RestHoldGate::removes_own_device( $request ) ) {
 			return $result;
 		}
 

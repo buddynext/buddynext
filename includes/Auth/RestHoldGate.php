@@ -99,7 +99,7 @@ final class RestHoldGate implements ListenerInterface {
 		 * answering only can_access would never be consulted.
 		 */
 		add_filter( 'mvs_rest_require_auth', array( $this, 'partner_gate_engaged' ) );
-		add_filter( 'mvs_rest_can_access', array( $this, 'partner_gate_allows' ) );
+		add_filter( 'mvs_rest_can_access', array( $this, 'partner_gate_allows' ), 10, 2 );
 
 		// After the partner's gate (priority 10): its contract is a boolean, so it
 		// can only answer a held member with its own guest wording.
@@ -289,11 +289,29 @@ final class RestHoldGate implements ListenerInterface {
 	 * whatever the partner or a prior filter decided. Never widens access, so this
 	 * cannot turn a private community public.
 	 *
-	 * @param bool $can Current value from the partner (or a prior filter).
+	 * @param bool  $can     Current value from the partner (or a prior filter).
+	 * @param mixed $request Current REST request, or null outside one.
 	 * @return bool
 	 */
-	public function partner_gate_allows( $can ): bool {
-		return $this->current_member_is_held() ? false : (bool) $can;
+	public function partner_gate_allows( $can, $request = null ): bool {
+		return $this->current_member_is_held() && ! self::removes_own_device( $request ) ? false : (bool) $can;
+	}
+
+	/**
+	 * Whether a request only removes the member's own phone or browser from push.
+	 *
+	 * Signing out does this first and then drops the app's password, so a refusal here
+	 * could never be repeated: the signed-out phone would go on showing the member's
+	 * notifications. Each route removes the caller's own device only.
+	 *
+	 * @since 1.3.5
+	 *
+	 * @param mixed $request Current REST request, or null outside one.
+	 * @return bool
+	 */
+	public static function removes_own_device( $request ): bool {
+		return $request instanceof WP_REST_Request && 'DELETE' === $request->get_method()
+			&& 1 === preg_match( '#^/(?:buddynext-pro/v1/me/push-tokens/\d+|mvs-pro/v1/push/register-device|jetonomy/v1/push/(?:register-device|subscribe))/?$#', RestRoute::normalize( $request ) );
 	}
 
 	/**
@@ -456,6 +474,10 @@ final class RestHoldGate implements ListenerInterface {
 		// check status, sign out. Refusing it would be a locked room with the key
 		// inside.
 		if ( preg_match( '#^/buddynext/v1/auth(?:/|$)#', $route ) ) {
+			return $result;
+		}
+
+		if ( self::removes_own_device( $request ) ) {
 			return $result;
 		}
 
