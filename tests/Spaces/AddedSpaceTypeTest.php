@@ -111,6 +111,47 @@ class AddedSpaceTypeTest extends \WP_UnitTestCase {
 		$this->assertFalse( SpaceTypeRegistry::instance()->is_valid( str_repeat( 'x', 51 ) ), 'Longer than the column.' );
 	}
 
+	/** The link preview tags a guest gets for a space page. */
+	private function head( int $id ): string {
+		wp_set_current_user( 0 );
+		remove_all_actions( 'wp_head' ); // Each page hooks its own head buffer; one test reads several pages.
+		\BuddyNext\Core\HeadMeta::reset();
+		\BuddyNext\Core\SurfaceMeta::register( 'spaces', array( 'space_id' => $id ) );
+		ob_start();
+		do_action( 'wp_head' );
+		return (string) ob_get_clean();
+	}
+
+	/** @return array{0:string,1:int} The selected value and the number of choices in the owner's Privacy panel. */
+	private function panel( int $id, string $type ): array {
+		$types = SpaceTypeRegistry::instance();
+		ob_start();
+		buddynext_get_template(
+			'parts/space-settings-panel-privacy.php',
+			array(
+				'space'            => (object) array( 'id' => $id, 'type' => $type ),
+				'privacy_settings' => array(),
+			)
+		);
+		$html = (string) ob_get_clean();
+		preg_match( '/<option value="([^"]*)"\s+selected/', $html, $picked );
+		return array( $picked[1] ?? 'none', substr_count( $html, '<option' ) - count( $types->keys() ) );
+	}
+
+	public function test_link_previews_and_the_owners_panel_follow_the_type(): void {
+		$club   = $this->space( 'club' );
+		$cellar = $this->space( 'cellar' );
+		$this->assertStringContainsString( 'Space club is a private space', $this->head( $club ) );
+		$this->assertStringNotContainsString( 'Space cellar', $this->head( $cellar ) );
+		$this->assertSame( array( 'club', 0 ), $this->panel( $club, 'club' ) );
+
+		remove_filter( 'buddynext_space_types', array( $this, 'add_types' ) );
+		$this->forget_types();
+		$this->assertStringNotContainsString( 'Space club', $this->head( $club ) );
+		// An empty choice, so saving the panel does not turn the space into an open one.
+		$this->assertSame( array( '', 1 ), $this->panel( $club, 'club' ) );
+	}
+
 	public function test_a_type_that_is_no_longer_registered_is_not_open(): void {
 		global $wpdb;
 		$gone  = $this->space( 'plaza' );

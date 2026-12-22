@@ -1100,7 +1100,7 @@ class PageRouter {
 				// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Public shareable invite link (GET navigation), not a state change.
 				$bn_has_invite = '' !== ( isset( $_GET['invite'] ) ? sanitize_text_field( wp_unslash( $_GET['invite'] ) ) : '' );
 				$bn_is_secret  = is_array( $bn_gate_space )
-					&& \BuddyNext\Spaces\SpaceService::TYPE_SECRET === (string) ( $bn_gate_space['type'] ?? '' );
+					&& \BuddyNext\Spaces\SpaceTypeRegistry::instance()->is_hidden_from_non_members( (string) ( $bn_gate_space['type'] ?? '' ) );
 				if ( $bn_has_invite && ! $bn_is_secret ) {
 					$template = 'spaces/invite-invalid.php';
 				} else {

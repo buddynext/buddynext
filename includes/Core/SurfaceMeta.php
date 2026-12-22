@@ -198,7 +198,8 @@ final class SurfaceMeta {
 		// and search, so a not-viewable private space keeps the name + generic
 		// description it has always had.
 		$space['id'] = $space_id;
-		if ( \BuddyNext\Spaces\SpaceService::TYPE_SECRET === $type
+		$types       = \BuddyNext\Spaces\SpaceTypeRegistry::instance();
+		if ( $types->is_hidden_from_non_members( $type )
 			&& ! \BuddyNext\Spaces\SpaceVisibility::can_view_space( $space, get_current_user_id() ) ) {
 			return array(
 				'url'   => PageRouter::space_url( $space_id ),
@@ -209,7 +210,7 @@ final class SurfaceMeta {
 		// Private and secret spaces exist, and their NAME is already on the
 		// membership screens, but their description and imagery are not public
 		// property. A guest sees only the join page, so it needs no robots rule.
-		$is_restricted = in_array( $type, array( 'private', 'secret' ), true );
+		$is_restricted = $types->content_requires_membership( $type );
 
 		if ( $is_restricted ) {
 			/* translators: %s: space name. */

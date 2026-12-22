@@ -56,6 +56,13 @@ $bn_class   = trim(
 	)
 );
 
+$bn_types      = \BuddyNext\Spaces\SpaceTypeRegistry::instance()->all();
+$bn_type_texts = array(
+	'open'    => __( 'Open: listed in directory, anyone can join', 'buddynext' ),
+	'private' => __( 'Private: listed but requires approval to join', 'buddynext' ),
+	'secret'  => __( 'Secret: not listed, admin invites only', 'buddynext' ),
+);
+
 do_action( 'buddynext_part_space_settings_panel_privacy_before', $args );
 ?>
 <div class="<?php echo esc_attr( $bn_class ); ?>">
@@ -67,15 +74,15 @@ do_action( 'buddynext_part_space_settings_panel_privacy_before', $args );
 	<div class="bn-space-settings__field">
 		<label for="space_type"><?php esc_html_e( 'Space visibility', 'buddynext' ); ?></label>
 		<select name="space_type" id="space_type" class="bn-select">
-			<option value="open" <?php selected( $bn_space->type, 'open' ); ?>>
-				<?php esc_html_e( 'Open: listed in directory, anyone can join', 'buddynext' ); ?>
-			</option>
-			<option value="private" <?php selected( $bn_space->type, 'private' ); ?>>
-				<?php esc_html_e( 'Private: listed but requires approval to join', 'buddynext' ); ?>
-			</option>
-			<option value="secret" <?php selected( $bn_space->type, 'secret' ); ?>>
-				<?php esc_html_e( 'Secret: not listed, admin invites only', 'buddynext' ); ?>
-			</option>
+			<?php if ( ! isset( $bn_types[ $bn_space->type ] ) ) : ?>
+				<?php // The add-on that brought this type is switched off. Saving the panel without choosing leaves the space hidden. ?>
+				<option value="" selected><?php esc_html_e( 'Choose who can see and join', 'buddynext' ); ?></option>
+			<?php endif; ?>
+			<?php foreach ( $bn_types as $bn_type_key => $bn_type ) : ?>
+				<option value="<?php echo esc_attr( $bn_type_key ); ?>" <?php selected( $bn_space->type, $bn_type_key ); ?>>
+					<?php echo esc_html( $bn_type_texts[ $bn_type_key ] ?? $bn_type['label'] ); ?>
+				</option>
+			<?php endforeach; ?>
 		</select>
 	</div>
 

@@ -463,11 +463,7 @@ class Spaces extends AdminPageBase {
 						<span class="bn-segment__count">(<?php echo esc_html( (string) $counts['total'] ); ?>)</span>
 					</a>
 					<?php
-					$type_labels = array(
-						'open'    => __( 'Open', 'buddynext' ),
-						'private' => __( 'Private', 'buddynext' ),
-						'secret'  => __( 'Secret', 'buddynext' ),
-					);
+					$type_labels = array_map( static fn( array $t ): string => $t['label'], \BuddyNext\Spaces\SpaceTypeRegistry::instance()->all() );
 					foreach ( $type_labels as $t_slug => $t_label ) :
 						$tab_url = add_query_arg(
 							array(
@@ -581,8 +577,8 @@ class Spaces extends AdminPageBase {
 								// for display (mysql2date would print the raw UTC value).
 								$owner   = get_userdata( $space['owner_id'] );
 								$created = buddynext_date_local( (string) $space['created_at'] );
-								// Unknown/empty type values fall back to the registry's
-								// 'open' definition, so tone AND label stay consistent -
+								// Unknown/empty type values get the registry's rules for a
+								// secret space, so tone AND label stay consistent -
 								// never a coloured pill with no text (B4).
 								$type_key      = sanitize_key( (string) $space['type'] );
 								$bn_type_reg   = \BuddyNext\Spaces\SpaceTypeRegistry::instance();
@@ -1184,7 +1180,7 @@ class Spaces extends AdminPageBase {
 		// admin_active and (type-filtered Newest) admin_type still serve the full ORDER BY.
 		$order_sql = 'id' === $orderby ? "id {$order}" : "{$orderby} {$order}, id {$order}";
 
-		$allowed_types = array( 'open', 'private', 'secret' );
+		$allowed_types = \BuddyNext\Spaces\SpaceTypeRegistry::instance()->keys();
 
 		// Build WHERE conditions.
 		$conditions = array();
@@ -1629,7 +1625,7 @@ class Spaces extends AdminPageBase {
 	 * deleted (see flush_counts_cache()), so a site with 100k spaces pays for the
 	 * scan once rather than on every admin page view.
 	 *
-	 * @return array{ total: int, open: int, private: int, secret: int }
+	 * @return array<string,int> `total` and one count per registered type.
 	 */
 	private function get_type_counts(): array {
 		global $wpdb;
@@ -1645,12 +1641,7 @@ class Spaces extends AdminPageBase {
 			ARRAY_A
 		);
 
-		$counts = array(
-			'total'   => 0,
-			'open'    => 0,
-			'private' => 0,
-			'secret'  => 0,
-		);
+		$counts = array( 'total' => 0 ) + array_fill_keys( \BuddyNext\Spaces\SpaceTypeRegistry::instance()->keys(), 0 );
 
 		foreach ( (array) $rows as $row ) {
 			$t   = sanitize_key( (string) ( $row['type'] ?? '' ) );
