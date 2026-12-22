@@ -182,6 +182,12 @@ final class PrivateCommunity {
 			add_filter( "{$partner}_require_login_for_content", array( self::class, 'require_login' ) );
 			add_filter( "{$partner}_content_can_access", array( self::class, 'can_access_user' ), 10, 2 );
 		}
+
+		// Where a held member clears the hold, asked before a partner says "contact the site owner". Not
+		// partner_login_url(): its login page answer would loop a signed-in member who has no hold.
+		foreach ( array( 'evnm', 'wcb', 'wb_listora' ) as $partner ) {
+			add_filter( "{$partner}_hold_page_url", array( self::class, 'partner_hold_url' ) );
+		}
 	}
 
 	/**
@@ -197,6 +203,17 @@ final class PrivateCommunity {
 	public static function partner_login_url(): string {
 		$hold = ( new \BuddyNext\Auth\RestHoldGate() )->hold_page_url();
 		return '' !== $hold ? $hold : PageRouter::login_url( '' );
+	}
+
+	/**
+	 * The page where the current member clears the hold that keeps them out, else the address given.
+	 *
+	 * @param string $url Address so far.
+	 * @return string
+	 */
+	public static function partner_hold_url( $url = '' ): string {
+		$hold = ( new \BuddyNext\Auth\RestHoldGate() )->hold_page_url();
+		return '' !== $hold ? $hold : (string) $url;
 	}
 
 	/**

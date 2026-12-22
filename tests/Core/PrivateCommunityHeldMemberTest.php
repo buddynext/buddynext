@@ -106,6 +106,29 @@ class PrivateCommunityHeldMemberTest extends \WP_UnitTestCase {
 	}
 
 	/**
+	 * Eventonomy, Career Board and Listora get the page that clears the hold, and nothing for a member without one.
+	 *
+	 * @return void
+	 */
+	public function test_partners_get_the_page_that_clears_the_hold(): void {
+		update_option( 'buddynext_email_verify', 1 );
+		update_option( 'buddynext_email_verify_enabled_at', 1 );
+		update_option( 'buddynext_verify_enforcement', 'full' );
+		PrivateCommunity::register();
+		$held = self::factory()->user->create();
+		$free = self::factory()->user->create( array( 'role' => 'administrator' ) );
+
+		foreach ( array( 'evnm', 'wcb', 'wb_listora' ) as $partner ) {
+			wp_set_current_user( $held );
+			$this->assertSame( PageRouter::verify_url(), apply_filters( "{$partner}_hold_page_url", '' ), "{$partner}: held member." );
+			wp_set_current_user( $free );
+			$this->assertSame( '', apply_filters( "{$partner}_hold_page_url", '' ), "{$partner}: no hold, no redirect." );
+			wp_set_current_user( 0 );
+			$this->assertSame( '', apply_filters( "{$partner}_hold_page_url", '' ), "{$partner}: a guest." );
+		}
+	}
+
+	/**
 	 * A guest still goes to the login page.
 	 *
 	 * @return void
