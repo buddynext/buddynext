@@ -17,6 +17,7 @@ use BuddyNext\Spaces\SpaceService;
  * Who may open and list the files of a paid post.
  *
  * @covers \BuddyNext\Bridges\WPMediaVerseBridge::members_only_refuses_media
+ * @covers \BuddyNext\Bridges\WPMediaVerseBridge::members_only_opens_media
  * @covers \BuddyNext\Bridges\WPMediaVerseBridge::media_privacy_for_post
  * @covers \BuddyNext\Feed\FeedService::space_media_rows
  */
@@ -102,11 +103,33 @@ class MembersOnlyFilesTest extends \WP_UnitTestCase {
 		$this->assertFalse( $bridge->members_only_refuses_media( false, 9199, $this->reader ), 'a file no post carries' );
 	}
 
-	public function test_the_file_of_a_paid_post_is_never_stored_public(): void {
+	public function test_the_file_of_a_paid_post_is_stored_where_no_general_list_shows_it(): void {
 		$this->assertSame( 'public', WPMediaVerseBridge::media_privacy_for_post( 'public', 0, $this->author ) );
-		$this->assertSame( 'members', WPMediaVerseBridge::media_privacy_for_post( 'public', 0, $this->author, true ) );
-		$this->assertSame( 'members', WPMediaVerseBridge::media_privacy_for_post( 'public', $this->space, $this->author, true ), 'an open space' );
+		$this->assertSame( 'custom', WPMediaVerseBridge::media_privacy_for_post( 'public', 0, $this->author, true ) );
+		$this->assertSame( 'custom', WPMediaVerseBridge::media_privacy_for_post( 'space_members', 0, $this->author, true ), 'nor does a narrower list' );
+		$this->assertSame( 'custom', WPMediaVerseBridge::media_privacy_for_post( 'public', $this->space, $this->author, true ), 'an open space' );
 		$this->assertSame( 'private', WPMediaVerseBridge::media_privacy_for_post( 'private', 0, $this->author, true ), 'only me stays only me' );
+	}
+
+	public function test_the_stored_level_opens_for_those_who_may_read_the_post(): void {
+		$paid_post = $this->post_with( 9106, 1 );
+		$this->post_with( 9107, 0 );
+		$bridge = new WPMediaVerseBridge();
+
+		$this->assertTrue( $bridge->members_only_opens_media( null, 9106, $this->paid, 'custom' ) );
+		$this->assertNull( $bridge->members_only_opens_media( null, 9106, $this->reader, 'custom' ) );
+		$this->assertNull( $bridge->members_only_opens_media( null, 9106, 0, 'custom' ) );
+		$this->assertNull( $bridge->members_only_opens_media( null, 9107, $this->paid, 'custom' ), 'specific people on an ordinary post stay specific people' );
+		$this->assertNull( $bridge->members_only_opens_media( null, 9106, $this->paid, 'private' ), 'only me stays only me' );
+
+		// Also shared in an open post: open to its readers, as the refusal check says.
+		$this->post_with( 9106, 0 );
+		$this->assertTrue( $bridge->members_only_opens_media( null, 9106, $this->reader, 'custom' ) );
+
+		global $wpdb;
+		$wpdb->update( $wpdb->prefix . 'bn_posts', array( 'status' => 'removed' ), array( 'user_id' => $this->author ) );
+		wp_cache_flush();
+		$this->assertNull( $bridge->members_only_opens_media( null, 9106, $this->paid, 'custom' ), "a removed post opens nothing ($paid_post)" );
 	}
 
 	public function test_the_space_media_tab_leaves_paid_posts_out(): void {

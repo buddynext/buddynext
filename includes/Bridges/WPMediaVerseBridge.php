@@ -359,6 +359,7 @@ class WPMediaVerseBridge {
 		// Followers-only media: BuddyNext's own follow list has the last word. Late,
 		// so a grant another rule already made (a competition entry) is left alone.
 		add_filter( 'mvs_privacy_can_view', array( $this, 'followers_only_needs_a_bn_follow' ), 20, 4 );
+		add_filter( 'mvs_privacy_can_view', array( $this, 'members_only_opens_media' ), 10, 4 );
 
 		// A BuddyNext block is a block here too: the blocked member cannot open,
 		// favourite, react to or comment on the blocker's media, and either side
@@ -1783,7 +1784,10 @@ class WPMediaVerseBridge {
 		}
 
 		$space   = $space_id > 0 ? buddynext_service( 'spaces' )->get( $space_id ) : null;
-		$privacy = self::media_privacy_for_post( $post_privacy, 0, $author_id, $members_only );
+		$privacy = self::media_privacy_for_post( $post_privacy, 0, $author_id );
+		if ( $members_only && 'public' === $privacy ) {
+			$privacy = 'members'; // A document has no `custom`; its lists ask members_only_refuses_media().
+		}
 		// A document can hold fewer levels than a photo (no followers, no friends).
 		// One it cannot hold stays with its author, never wider than the post: the
 		// old answer, `members`, showed a followers-only file to every member.
@@ -1859,8 +1863,9 @@ class WPMediaVerseBridge {
 	 * @param int    $space_id     Space the post is in, or 0.
 	 * @param int    $author_id    Post author, or 0 when not known.
 	 * @param bool   $members_only Whether the post is behind the members-only paywall. Its file is
-	 *                             never `public`: that level hands out a plain file link no check
-	 *                             follows. Who may open it is members_only_refuses_media().
+	 *                             `custom` (specific people), the one level no general list shows and
+	 *                             that stays closed without BuddyNext. Who may open it is
+	 *                             members_only_opens_media().
 	 * @return string Engine media privacy.
 	 *
 	 * Public because the backfill command (MediaPrivacyRepairCommand) must derive
@@ -1902,7 +1907,11 @@ class WPMediaVerseBridge {
 				return in_array( $level, array( 'public', 'space' ), true ) ? 'space' : 'private';
 			}
 
-			return $members_only && 'public' === $level ? 'members' : $level;
+			return $members_only && 'private' !== $level ? 'custom' : $level;
+		}
+
+		if ( $members_only && 'private' !== $level ) {
+			return 'custom';
 		}
 
 		// A private account's own-timeline post is for its approved followers even
@@ -1912,7 +1921,7 @@ class WPMediaVerseBridge {
 			return 'followers';
 		}
 
-		return $members_only && 'public' === $level ? 'members' : $level;
+		return $level;
 	}
 
 	/**
@@ -3425,6 +3434,58 @@ class WPMediaVerseBridge {
 		}
 
 		$posts    = buddynext_service( 'post_service' );
+		$post_ids = $this->posts_carrying( (int) $media_id );
+
+		foreach ( $post_ids as $post_id ) {
+			if ( ! $posts->members_only_gate( (array) $posts->get( (int) $post_id ), (int) $user_id )['locked'] ) {
+				return false;
+			}
+		}
+
+		return array() !== $post_ids;
+	}
+
+	/**
+	 * Open the file of a members-only post to whoever may read one of its posts in full.
+	 *
+	 * Such a file is stored `custom` (media_privacy_for_post()), which MediaVerse alone
+	 * opens to nobody. A file its author gave to specific people, on no members-only
+	 * post, is left to MediaVerse.
+	 *
+	 * @since 1.3.5
+	 *
+	 * @param bool|null $result   Earlier answer; null when nobody has decided.
+	 * @param int       $media_id Media id.
+	 * @param int       $user_id  Viewer, 0 for a visitor.
+	 * @param string    $privacy  The item's privacy level.
+	 * @return bool|null
+	 */
+	public function members_only_opens_media( $result, $media_id, $user_id, $privacy ) {
+		if ( null !== $result || 'custom' !== $privacy ) {
+			return $result;
+		}
+
+		$posts    = buddynext_service( 'post_service' );
+		$paid     = false;
+		$readable = false;
+		foreach ( $this->posts_carrying( (int) $media_id ) as $post_id ) {
+			$post     = (array) $posts->get( (int) $post_id );
+			$paid     = $paid || ! empty( $post['members_only'] );
+			$readable = $readable || ( 'published' === ( $post['status'] ?? '' ) && ! $posts->members_only_gate( $post, (int) $user_id )['locked']
+				&& null === $posts->visibility_error( (int) $post_id, (int) $user_id ) );
+		}
+
+		return $paid && $readable ? true : $result;
+	}
+
+	/**
+	 * The posts that carry a file, whichever way their type stores it.
+	 *
+	 * @param int $media_id Media id.
+	 * @return int[]
+	 */
+	private function posts_carrying( int $media_id ): array {
+		$posts    = buddynext_service( 'post_service' );
 		$post_ids = $posts->ids_with_media( (int) $media_id, 'published', 'scheduled', 'pending', 'under_review' );
 		if ( array() === $post_ids ) {
 			$repo = MediaClient::repo();
@@ -3435,13 +3496,7 @@ class WPMediaVerseBridge {
 				: array_filter( array( $this->source_post_for_media( (int) $media_id ) ) );
 		}
 
-		foreach ( $post_ids as $post_id ) {
-			if ( ! $posts->members_only_gate( (array) $posts->get( (int) $post_id ), (int) $user_id )['locked'] ) {
-				return false;
-			}
-		}
-
-		return array() !== $post_ids;
+		return $post_ids;
 	}
 
 	/**
