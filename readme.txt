@@ -98,6 +98,7 @@ Direct messaging and media are powered by the MediaVerse companion plugin. Buddy
 * Fix      - Admin warnings that describe the current setup stay until dismissed, and notice text meets 4.5:1 contrast in light and dark mode.
 * Fix      - The unread count drops when a reply to your photo comment is withdrawn.
 * Fix      - Initials in a member's avatar are centred in the iPhone app.
+* Fix      - The dashboard's Recent Comments no longer show a member's picture on top of the text of a lesson or media comment.
 
 = 1.3.4 - December 2026 =
 

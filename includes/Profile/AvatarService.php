@@ -228,6 +228,13 @@ class AvatarService {
 	 * @return array
 	 */
 	public function filter_avatar_fallback( array $args, $id_or_email ): array {
+		// WordPress gives other plugins' comment types no avatar (get_avatar_comment_types), and its dashboard
+		// leaves no room for one. Answering for them, ours or a sibling's, put the photo on top of the text.
+		if ( $id_or_email instanceof \WP_Comment && ! is_avatar_comment_type( get_comment_type( $id_or_email ) ) ) {
+			$args['url'] = false;
+			return $args;
+		}
+
 		// Someone already answered — a real avatar from any source outranks ours.
 		if ( ! empty( $args['url'] ) ) {
 			return $args;
