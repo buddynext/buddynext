@@ -19,7 +19,7 @@ use BuddyNext\Media\MediaUrlResolver;
 class SearchResultPictureTest extends \WP_UnitTestCase {
 
 	/**
-	 * A library item shows itself, a post its first file, and a file the viewer may not open shows nothing.
+	 * A library item shows itself, a post its first file; a file the viewer may not open and a post behind a warning show nothing.
 	 *
 	 * @return void
 	 */
@@ -69,13 +69,14 @@ class SearchResultPictureTest extends \WP_UnitTestCase {
 		add_filter( 'buddynext_media_service', $swap, 10, 2 );
 
 		$posts = array();
-		foreach ( array( '[12,11]', '[13]', null ) as $media_ids ) {
+		foreach ( array( '[12,11]', '[13]', null, '[11]' ) as $i => $media_ids ) {
 			$wpdb->insert( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 				$wpdb->prefix . 'bn_posts',
 				array(
-					'user_id'   => 1,
-					'content'   => 'x',
-					'media_ids' => $media_ids,
+					'user_id'         => 1,
+					'content'         => 'x',
+					'media_ids'       => $media_ids,
+					'content_warning' => 3 === $i ? 1 : 0,
 				)
 			);
 			$posts[] = (int) $wpdb->insert_id;
@@ -84,7 +85,7 @@ class SearchResultPictureTest extends \WP_UnitTestCase {
 			'type'      => $type,
 			'object_id' => $id,
 		);
-		$rows = MediaUrlResolver::with_pictures( array( $row( 'media', 11 ), $row( 'post', $posts[0] ), $row( 'post', $posts[1] ), $row( 'post', $posts[2] ), $row( 'media', 13 ) ) );
+		$rows = MediaUrlResolver::with_pictures( array( $row( 'media', 11 ), $row( 'post', $posts[0] ), $row( 'post', $posts[1] ), $row( 'post', $posts[2] ), $row( 'media', 13 ), $row( 'post', $posts[3] ) ) );
 		remove_filter( 'buddynext_media_service', $swap, 10 );
 
 		$none = array(
@@ -101,6 +102,7 @@ class SearchResultPictureTest extends \WP_UnitTestCase {
 					'kind' => 'video',
 					'src'  => 'https://example.org/12-thumb_medium.jpg',
 				),
+				$none,
 				$none,
 				$none,
 				$none,

@@ -231,7 +231,7 @@ if ( '' !== $raw_query ) {
 		// Members index their searchable text in `content`; fall back to the
 		// title so the snippet is never empty.
 		$content      = (string) ( $item['content'] ?? '' );
-		$row->content = '' !== $content ? $content : (string) ( $item['title'] ?? '' );
+		$row->content = '' !== $content ? $content : ( (string) ( $item['title'] ?? '' ) ?: (string) ( $item['cover_label'] ?? '' ) );
 		$row->title   = (string) ( $item['title'] ?? '' );
 		$row->url     = (string) ( $item['url'] ?? '' );
 		$row->type    = (string) ( $item['object_type'] ?? '' );

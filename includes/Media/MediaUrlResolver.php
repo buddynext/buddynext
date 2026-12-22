@@ -172,7 +172,7 @@ class MediaUrlResolver {
 	 * however long the page is.
 	 *
 	 * `picture` holds only what the current viewer may see (see descriptor()); an item with
-	 * nothing to show has an empty `kind` and `src`.
+	 * nothing to show, or a post behind a content warning, has an empty `kind` and `src`.
 	 *
 	 * @since 1.3.5
 	 *
@@ -189,7 +189,8 @@ class MediaUrlResolver {
 
 		$first = array();
 		foreach ( $post_ids ? buddynext_service( 'post_service' )->get_many( $post_ids ) : array() as $post ) {
-			$first[ (int) $post['id'] ] = (int) ( array_values( (array) $post['media_ids'] )[0] ?? 0 );
+			// Search has no "Show anyway" button, so a post behind a content warning keeps its photo covered too.
+			$first[ (int) $post['id'] ] = '' === buddynext_content_warning_label( $post ) ? (int) ( array_values( (array) $post['media_ids'] )[0] ?? 0 ) : 0;
 		}
 
 		$media_ids = array();
