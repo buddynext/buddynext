@@ -39,7 +39,7 @@ Each integration has its own setup page in this section - open the page for the 
 
 The plugin that owns the data owns its rules, wording, links and emails. BuddyNext displays what that plugin gives it and calls it when a member acts. Two things follow:
 
-- **One bell.** Notifications from Jetonomy, WP Career Board, Learnomy, Eventonomy, WB Gamification and MediaVerse arrive in the BuddyNext bell in the partner's own words. Each plugin's notification types get their own switches in members' notification settings (grouped as Forums, Jobs, Courses, Events, Achievements and Media). While BuddyNext is active, MediaVerse sends no activity emails of its own. Reactions are bell-only, with no reaction emails or digest.
+- **One bell.** Notifications from Jetonomy, WP Career Board, Learnomy, Eventonomy, WB Listora, WB Gamification and MediaVerse arrive in the BuddyNext bell in the partner's own words. Each plugin's notification types get their own switches in members' notification settings (grouped as Forums, Jobs, Courses, Events, Listings, Achievements and Media). While BuddyNext is active, MediaVerse sends no activity emails of its own. Reactions are bell-only, with no reaction emails or digest.
 - **Switching an integration's navigation off does not silence its notifications.** The **Navigation** switch (see Integration Settings below) only hides the tab. Bell notifications follow whether the companion plugin is active, plus each member's own notification settings and blocks.
 
 ## How it works (for owners)

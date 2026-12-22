@@ -31,7 +31,7 @@ When someone sends you a connection request, you get a notification that links t
 
 ### Withdraw a request you sent
 
-If you sent a request that has not been answered yet, your button shows Requested. Select it to withdraw the request before the other member acts on it. The pending request is removed and the button returns to Connect.
+If you sent a request that has not been answered yet, your button shows Requested. Select it to withdraw the request before the other member acts on it. The pending request is removed and the button returns to Connect. Your own **Connections** page also lists every request still waiting under **Sent requests**, each with a **Cancel request** action.
 
 ### Disconnect
 

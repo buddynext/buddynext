@@ -49,6 +49,11 @@
 	margin-inline-start: var(--bn-s4);
 }
 
+/* No tabs before it: nothing to keep a gap from, so it lines up with the page. */
+.bn-sd-stack .bn-filter-strip__form:first-child {
+	margin-inline-start: 0;
+}
+
 .bn-sd-stack .bn-filter-strip__form .bn-input {
 	flex: 1 1 220px;
 	width: auto;
@@ -3067,7 +3072,7 @@ a.bn-sh-statpill:focus-visible {
 	padding: var(--bn-s1) 0;
 	margin: 0;
 	list-style: none;
-	z-index: 40;
+	z-index: var(--bn-z-menu);
 }
 
 .bn-sd-sort__option {

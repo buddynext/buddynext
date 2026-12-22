@@ -26,6 +26,7 @@ declare(strict_types=1);
 namespace BuddyNext\Bridges;
 
 use BuddyNext\Auth\MemberHold;
+use BuddyNext\Core\PageRouter;
 use BuddyNext\Spaces\SpaceService;
 use BuddyNext\Spaces\SpaceVisibility;
 
@@ -82,12 +83,31 @@ class EventonomyAccess {
 		add_filter( 'evnm_before_create_order', array( $this, 'refuse_held' ), 10, 2 );
 		add_filter( 'evnm_visible_space_ids_for_viewer', array( $this, 'visible_space_ids' ), 10, 2 );
 		add_filter( 'evnm_user_can_manage_event', array( $this, 'can_manage' ), 10, 4 );
+		add_filter( 'evnm_member_profile_url', array( $this, 'profile_url' ), 10, 2 );
 		add_action( 'evnm_after_update_event', array( $this, 'forget' ), 10, 1 );
 		add_action( 'evnm_after_delete_event', array( $this, 'forget' ), 10, 1 );
 		// A person who joins or leaves a Space changes which Spaces' events they may list, in this same request too.
 		foreach ( array( 'buddynext_space_member_joined', 'buddynext_space_member_left', 'buddynext_space_member_removed' ) as $bn_hook ) {
 			add_action( $bn_hook, array( $this, 'forget' ), 10, 0 );
 		}
+	}
+
+	/**
+	 * An event host's or organizer's community profile, when the viewer may see it.
+	 *
+	 * @since 1.3.5
+	 *
+	 * @param mixed $url     URL another plugin already gave, or ''.
+	 * @param mixed $user_id Member id.
+	 * @return string
+	 */
+	public function profile_url( $url, $user_id = 0 ): string {
+		$url     = (string) $url;
+		$user_id = (int) $user_id;
+		if ( '' !== $url || $user_id <= 0 || ! buddynext_service( 'privacy' )->can_view_profile( get_current_user_id(), $user_id ) ) {
+			return $url;
+		}
+		return PageRouter::profile_url( $user_id );
 	}
 
 	/**

@@ -229,6 +229,8 @@ class JetonomyBridge {
 		// Jetonomy fires no event when a topic moves to another forum, so the move is read off
 		// its own REST route once it has succeeded.
 		add_filter( 'rest_request_after_callbacks', array( $this, 'on_move_response' ), 10, 3 );
+		// BuddyNext sets the community up, so activating Jetonomy does not open a second setup wizard.
+		add_filter( 'jetonomy_host_owns', static fn( $owns, $surface = '' ): bool => 'setup' === $surface || (bool) $owns, 10, 2 );
 		// Banned words and the Pro rules apply to forum topics, titles and replies like any other post.
 		add_filter( 'jetonomy_before_create_post', array( $this, 'check_new_topic' ), 10, 1 );
 		add_filter( 'jetonomy_before_create_reply', array( $this, 'check_new_reply' ), 10, 1 );

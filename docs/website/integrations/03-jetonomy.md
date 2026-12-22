@@ -58,6 +58,8 @@ If Jetonomy is already installed but switched off, the card shows an **Activate*
 
 > **Note:** The 1-click install needs a site administrator with permission to install and activate plugins.
 
+Activating Jetonomy does not open its own setup wizard, because BuddyNext already sets the community up. The wizard stays available at `wp-admin/admin.php?page=jetonomy-setup` if you want it.
+
 
 ### Display settings
 

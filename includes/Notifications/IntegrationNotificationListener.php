@@ -64,6 +64,13 @@ class IntegrationNotificationListener implements ListenerInterface {
 			'label'       => 'Events',
 			'icon'        => 'calendar',
 		),
+		'listora'         => array(
+			'hook'        => 'wb_listora_notification_created',
+			'integration' => 'listora',
+			'prefix'      => 'wb_listora',
+			'label'       => 'Listings',
+			'icon'        => 'store',
+		),
 		'wb_gamification' => array(
 			'hook'        => 'wb_gam_notification_created',
 			'integration' => 'gamification',
@@ -615,6 +622,8 @@ class IntegrationNotificationListener implements ListenerInterface {
 				return __( 'Courses', 'buddynext' );
 			case 'eventonomy':
 				return __( 'Events', 'buddynext' );
+			case 'listora':
+				return __( 'Listings', 'buddynext' );
 			case 'wb_gamification':
 				return __( 'Achievements', 'buddynext' );
 			case 'mediaverse':

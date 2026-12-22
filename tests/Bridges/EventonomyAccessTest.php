@@ -417,4 +417,16 @@ class EventonomyAccessTest extends \WP_UnitTestCase {
 		$this->assertStringContainsString( 'suspended', $result->get_error_message() );
 		$this->assertSame( \BuddyNext\Core\PageRouter::account_status_url(), $result->get_error_data()['appeal_url'] ?? '', 'The refusal carries the appeal link (card 10552473233).' );
 	}
+
+	public function test_a_host_name_opens_the_members_profile_unless_the_viewer_may_not_see_it(): void {
+		wp_set_current_user( $this->outsider );
+		$url = \BuddyNext\Core\PageRouter::profile_url( $this->owner );
+
+		$this->assertSame( $url, apply_filters( 'evnm_member_profile_url', '', $this->owner ) );
+		$this->assertSame( 'https://example.org/me', apply_filters( 'evnm_member_profile_url', 'https://example.org/me', $this->owner ), 'A URL already given is kept.' );
+		$this->assertSame( '', apply_filters( 'evnm_member_profile_url', '', 0 ), 'No member, no link.' );
+
+		buddynext_service( 'blocks' )->block( $this->owner, $this->outsider );
+		$this->assertSame( '', apply_filters( 'evnm_member_profile_url', '', $this->owner ), 'A profile the viewer cannot open is not linked.' );
+	}
 }

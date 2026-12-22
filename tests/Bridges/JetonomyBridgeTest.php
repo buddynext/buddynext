@@ -45,6 +45,15 @@ class JetonomyBridgeTest extends \WP_UnitTestCase {
 	}
 
 	/**
+	 * BuddyNext sets the community up, so Jetonomy's own wizard stands down; its other surfaces are not claimed.
+	 */
+	public function test_jetonomy_setup_belongs_to_buddynext_and_nothing_else_does(): void {
+		$this->assertTrue( apply_filters( 'jetonomy_host_owns', false, 'setup' ) );
+		$this->assertFalse( apply_filters( 'jetonomy_host_owns', false, 'auth' ) );
+		$this->assertTrue( apply_filters( 'jetonomy_host_owns', true, 'auth' ), 'Another host\'s claim is kept.' );
+	}
+
+	/**
 	 * Without the real Jetonomy, the bridge reads discussion title/content/author from
 	 * jt_posts, a table this plugin doesn't ship: minimal shadow tables stand in.
 	 */

@@ -605,7 +605,8 @@ class AvatarService {
 		$svg = sprintf(
 			'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">'
 			. '<rect width="40" height="40" rx="20" fill="%s"/>'
-			. '<text x="20" y="20" text-anchor="middle" dominant-baseline="central" '
+			// dy, not dominant-baseline: the phone app's SVG renderer on iOS ignores the latter.
+			. '<text x="20" y="20" dy="0.35em" text-anchor="middle" '
 			. 'font-family="Inter,-apple-system,BlinkMacSystemFont,sans-serif" '
 			. 'font-size="16" font-weight="700" fill="#ffffff">%s</text>'
 			. '</svg>',

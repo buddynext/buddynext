@@ -79,6 +79,24 @@ Direct messaging and media are powered by the MediaVerse companion plugin. Buddy
 
 == Changelog ==
 
+= 1.3.5 - December 2026 =
+
+* New      - WB Listora notifications (listing approved, new review, owner reply, claim result) appear in the bell, with a switch for each kind. Needs WB Listora 2.2.0.
+* New      - Your connections page lists the requests you sent, with a Cancel request action.
+* New      - Not now on a People to follow suggestion is remembered on your account, with Reset skipped suggestions under Settings > Privacy > Your data.
+* Improve  - A post draft started on the website continues in the app, and the reverse.
+* Improve  - Activating Jetonomy on a BuddyNext site no longer opens Jetonomy's own setup wizard.
+* Improve  - Career Board, Eventonomy and WB Listora send a member on hold to the page that clears the hold.
+* Fix      - The host's name on an Eventonomy event opens their BuddyNext profile, when the visitor may see it. Needs Eventonomy 2.2.0.
+* Fix      - Forum topics in search, the feed and spaces follow Jetonomy's Community Access setting.
+* Fix      - A private community also closes Career Board and WB Listora pages to signed-out visitors.
+* Fix      - The spaces directory's Sort menu opens inside its own column and above theme side panels, and the search box lines up with the page.
+* Fix      - A suspended member is no longer offered posting, uploads or Start a discussion in a space, and a member banned from a space can no longer be invited to it.
+* Fix      - The discard draft button stays while a draft exists.
+* Fix      - Admin warnings that describe the current setup stay until dismissed, and notice text meets 4.5:1 contrast in light and dark mode.
+* Fix      - The unread count drops when a reply to your photo comment is withdrawn.
+* Fix      - Initials in a member's avatar are centred in the iPhone app.
+
 = 1.3.4 - December 2026 =
 
 * New      - Site admins can add existing members to a space when auto-join is switched on, from Space settings, REST or WP-CLI.

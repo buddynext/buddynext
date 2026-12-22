@@ -201,4 +201,15 @@ class AvatarPrecedenceTest extends \WP_UnitTestCase {
 		$this->assertStringContainsString( 'offloaded.webp', (string) get_avatar_url( $this->member ) );
 		remove_filter( 'buddynext_avatar_file_exists', '__return_true' );
 	}
+
+	/**
+	 * The phone app's SVG renderer on iOS ignores dominant-baseline, so initials are centred with dy.
+	 */
+	public function test_initials_are_centred_without_dominant_baseline(): void {
+		$url = ( new AvatarService() )->get_avatar_url( get_userdata( $this->member ) );
+		$svg = (string) base64_decode( (string) preg_replace( '#^data:image/svg\+xml;base64,#', '', $url ) ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_decode
+
+		$this->assertStringContainsString( 'dy="0.35em"', $svg );
+		$this->assertStringNotContainsString( 'dominant-baseline', $svg );
+	}
 }

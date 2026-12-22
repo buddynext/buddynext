@@ -22,10 +22,11 @@
  * opposite gutter: a popover too wide for the screen stays pinned to the start
  * gutter rather than swapping one clipped edge for the other.
  *
- * @param {Element|null} el Popover element, already visible. A hidden element has no measurable box.
+ * @param {Element|null} el     Popover element, already visible. A hidden element has no measurable box.
+ * @param {Element|null} within Optional element to stay inside as well, such as the row the trigger is in.
  * @return {void}
  */
-export function bnClampPopoverToViewport( el ) {
+export function bnClampPopoverToViewport( el, within = null ) {
 	if ( ! el ) {
 		return;
 	}
@@ -34,15 +35,18 @@ export function bnClampPopoverToViewport( el ) {
 	requestAnimationFrame( () => {
 		const box       = el.getBoundingClientRect();
 		const gutter    = 12;
-		const overRight = box.right - ( window.innerWidth - gutter );
-		const overLeft  = gutter - box.left;
+		const bounds    = within ? within.getBoundingClientRect() : { left: 0, right: window.innerWidth };
+		const start     = Math.max( gutter, bounds.left );
+		const end       = Math.min( window.innerWidth - gutter, bounds.right );
+		const overRight = box.right - end;
+		const overLeft  = start - box.left;
 		if ( overRight > 0 ) {
 			// Overflows the END edge — shift toward START, never past the start gutter.
-			const shift = Math.min( overRight, Math.max( 0, box.left - gutter ) );
+			const shift = Math.min( overRight, Math.max( 0, box.left - start ) );
 			el.style.transform = 'translateX(-' + Math.round( shift ) + 'px)';
 		} else if ( overLeft > 0 ) {
 			// Overflows the START edge — shift toward END, never past the end gutter.
-			const room  = ( window.innerWidth - gutter ) - box.right;
+			const room  = end - box.right;
 			const shift = Math.min( overLeft, Math.max( 0, room ) );
 			el.style.transform = 'translateX(' + Math.round( shift ) + 'px)';
 		}

@@ -2394,8 +2394,8 @@ var storeInstance = store( 'buddynext/spaces', {
 				// The chip is full-width below 480px (end-pinning correct), a
 				// 128px chip at the start of the row from 481px (list lands at
 				// -80px), and sidebar-indented from ~1024px (correct again).
-				// No static inset covers all three - measure and shift.
-				bnClampPopoverToViewport( list );
+				// No static inset covers all three - measure and shift, inside its own row.
+				bnClampPopoverToViewport( list, popover.parentElement );
 			} else {
 				list.setAttribute( 'hidden', '' );
 				trigger.setAttribute( 'aria-expanded', 'false' );

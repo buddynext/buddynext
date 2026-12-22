@@ -2,7 +2,7 @@
 
 When you run other Wbcom apps alongside BuddyNext, their notifications - a new job application from WP Career Board, a course update from Learnomy, an event reminder from Eventonomy, a reply in Jetonomy, a badge from WB Gamification, a reaction in MediaVerse - show up in the same place as everything else: the member's bell and their own `/notifications/` page. Nobody has to learn a second notification center for a second app.
 
-> **Before you start:** You need at least one connected Wbcom app active and on a version that sends its notifications to BuddyNext. The apps that do today are Jetonomy (Forums), WP Career Board (Jobs), Learnomy (Courses), Eventonomy (Events), WB Gamification (Achievements) and MediaVerse (Media). With none of them installed, there is nothing to show.
+> **Before you start:** You need at least one connected Wbcom app active and on a version that sends its notifications to BuddyNext. The apps that do today are Jetonomy (Forums), WP Career Board (Jobs), Learnomy (Courses), Eventonomy (Events), WB Listora 2.2.0 or later (Listings), WB Gamification (Achievements) and MediaVerse (Media). With none of them installed, there is nothing to show.
 
 ## Why use it
 
@@ -20,6 +20,7 @@ A member does not do anything differently. A notification from a connected app a
 | WP Career Board | Jobs | Briefcase |
 | Learnomy | Courses | Graduation cap |
 | Eventonomy | Events | Calendar |
+| WB Listora | Listings | Store |
 | WB Gamification | Achievements | Award |
 | MediaVerse | Media | Image |
 
@@ -47,7 +48,7 @@ There is nothing to configure for this specifically. A connected app that sends 
 
 ## Free vs Pro
 
-The receiver for these notifications is part of BuddyNext itself: the bell, the `/notifications/` page, the per-type preferences and the shared contract all live in the free plugin. BuddyNext Pro adds the older copy path for Learnomy and Eventonomy described above, and the bridges that put WP Career Board, Learnomy, WB Listora and Eventonomy activity into the feed and profile. WB Listora does not send notifications to BuddyNext yet.
+The receiver for these notifications is part of BuddyNext itself: the bell, the `/notifications/` page, the per-type preferences and the shared contract all live in the free plugin. BuddyNext Pro adds the older copy path for Learnomy and Eventonomy described above, and the bridges that put WP Career Board, Learnomy, WB Listora and Eventonomy activity into the feed and profile.
 
 ## Related
 

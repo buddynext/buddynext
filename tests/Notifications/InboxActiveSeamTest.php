@@ -29,6 +29,7 @@ class InboxActiveSeamTest extends \WP_UnitTestCase {
 
 	public function tear_down(): void {
 		remove_all_filters( 'wcb_community_notification_types' );
+		remove_all_filters( 'wb_listora_community_notification_types' );
 		parent::tear_down();
 	}
 
@@ -67,5 +68,33 @@ class InboxActiveSeamTest extends \WP_UnitTestCase {
 
 		$this->assertFalse( $this->ask( 'not_a_source', $this->member ) );
 		$this->assertFalse( $this->ask( 'career_board', 0 ), 'a logged-out visitor has no inbox' );
+	}
+
+	public function test_a_listora_notification_reaches_the_bell_once_it_has_adopted(): void {
+		$fire  = function (): void {
+			do_action(
+				'wb_listora_notification_created',
+				$this->member,
+				'listing_approved',
+				array(
+					'recipient_id' => $this->member,
+					'type'         => 'listing_approved',
+					'actor_id'     => 0,
+					'object_type'  => 'listing',
+					'object_id'    => 77,
+					'message'      => 'Your listing "Sakura House" was approved',
+					'url'          => 'https://example.org/listing/sakura-house/',
+				)
+			);
+		};
+		$types = fn(): array => array_column( buddynext_service( 'notifications' )->list_for_user( $this->member )['items'], 'type' );
+
+		$fire();
+		$this->assertNotContains( 'listora.listing_approved', $types(), 'an older Listora is mirrored nowhere' );
+
+		add_filter( 'wb_listora_community_notification_types', static fn( array $t ): array => $t + array( 'listing_approved' => array( 'label' => 'Listing approved' ) ) );
+		$fire();
+		$this->assertContains( 'listora.listing_approved', $types() );
+		$this->assertTrue( $this->ask( 'wb_listora', $this->member ) );
 	}
 }
