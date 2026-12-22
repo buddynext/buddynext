@@ -104,6 +104,7 @@ Direct messaging and media are powered by the MediaVerse companion plugin. Buddy
 * Fix      - Initials in a member's avatar are centred in the iPhone app.
 * Fix      - Choosing Specific People for a photo or video asks which members, and shows the list when you edit it again. Needs WPMediaVerse Pro 2.8.2.
 * Fix      - A deleted message says "This message was deleted" instead of an empty row, also in a conversation someone has open and in replies that quote it. Live updates need WPMediaVerse 2.8.2.
+* Fix      - A post with a document shows the file's name, type and size in the app too, for whoever may open it.
 * Fix      - A reply that arrives in an open conversation shows the message it answers.
 * Fix      - The app can offer Delete on your own post at any time, as the website does, not only while the post can still be edited.
 * Fix      - The dashboard's Recent Comments no longer show a member's picture on top of the text of a lesson or media comment.

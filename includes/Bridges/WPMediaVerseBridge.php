@@ -294,6 +294,7 @@ class WPMediaVerseBridge {
 		// so a private document's title is never snapshotted into someone else's
 		// feed.
 		add_filter( 'buddynext_render_post_body_document', array( $this, 'render_document_card' ), 10, 2 );
+		add_filter( 'buddynext_feed_item_enriched', array( $this, 'fill_document_card' ), 21 );
 
 		// One notification per action (owner decision 2026-09-27): for the types
 		// BuddyNext notifies itself - follows, media comments, favorites and direct
@@ -4705,12 +4706,12 @@ class WPMediaVerseBridge {
 	 * @return array<string,mixed>|null The document, or null when the viewer may not see it.
 	 */
 	private static function fetch_document_as_viewer( int $doc_id ): ?array {
-		if ( $doc_id <= 0 || ! self::documents_available() ) {
-			return null;
-		}
 		$key = get_current_user_id() . ':' . $doc_id;
 		if ( array_key_exists( $key, self::$document_memo ) ) {
 			return self::$document_memo[ $key ];
+		}
+		if ( $doc_id <= 0 || ! self::documents_available() ) {
+			return null;
 		}
 		$req = new \WP_REST_Request( 'GET', '/mvs-pro/v1/documents/' . $doc_id );
 		$res = rest_do_request( $req );
@@ -4742,16 +4743,37 @@ class WPMediaVerseBridge {
 			return $html;
 		}
 
-		$doc = self::fetch_document_as_viewer( $doc_id );
-		if ( null === $doc ) {
+		// Reference, not embed: the card links OUT to the document; BuddyNext
+		// never renders its bytes. Build the preview fresh, per viewer.
+		$preview = self::document_preview( $doc_id, isset( $args['bn_post'] ) && is_array( $args['bn_post'] ) ? $args['bn_post'] : array() );
+		if ( null === $preview ) {
 			return self::render_document_unavailable();
 		}
+		$args['link_preview'] = $preview;
 
-		$title = isset( $doc['title'] ) && '' !== (string) $doc['title'] ? (string) $doc['title'] : __( 'Document', 'buddynext' );
-		$size  = isset( $doc['file_size'] ) ? (int) $doc['file_size'] : 0;
-		$link  = isset( $doc['links']['download'] ) ? (string) $doc['links']['download'] : '';
-		if ( '' === $link ) {
-			return self::render_document_unavailable();
+		// What the author typed with the file is shown above its card, as it is on the post's own page.
+		$caption      = trim( (string) ( $args['post_content'] ?? '' ) );
+		$caption_html = '' !== $caption
+			? '<div class="bn-post-card__content">' . wp_kses_post( nl2br( buddynext_format_content( $caption ) ) ) . '</div>'
+			: '';
+
+		return $caption_html . IntegrationActivity::render_bridge_card( $args );
+	}
+
+	/**
+	 * What a document card shows the current viewer, for the website's card and the API's alike.
+	 *
+	 * @since 1.3.5
+	 *
+	 * @param int                 $doc_id Document (MediaVerse media) ID.
+	 * @param array<string,mixed> $post   The post that carries it.
+	 * @return array<string,mixed>|null Address, title, facts and the Download button; null when the viewer may not open it.
+	 */
+	private static function document_preview( int $doc_id, array $post ): ?array {
+		$doc  = self::fetch_document_as_viewer( $doc_id );
+		$link = (string) ( $doc['links']['download'] ?? '' );
+		if ( null === $doc || '' === $link ) {
+			return null;
 		}
 		// A cookie-auth GET needs a nonce (same as the Files tab download links).
 		$download = add_query_arg( '_wpnonce', wp_create_nonce( 'wp_rest' ), $link );
@@ -4762,7 +4784,6 @@ class WPMediaVerseBridge {
 		// guaranteed to exist for the viewer (a profile's Files tab is its owner's
 		// alone), so the download stays: every destination must open for whoever
 		// can see the card.
-		$post     = isset( $args['bn_post'] ) && is_array( $args['bn_post'] ) ? $args['bn_post'] : array();
 		$space_id = (int) ( $post['space_id'] ?? 0 );
 		if ( $space_id > 0 && \BuddyNext\Nav\Providers\SpaceNav::files_tab_visible( $space_id ) ) {
 			$url = trailingslashit( \BuddyNext\Core\PageRouter::space_url( $space_id ) ) . 'files/' . $doc_id . '/';
@@ -4781,13 +4802,11 @@ class WPMediaVerseBridge {
 		 */
 		$url = (string) apply_filters( 'buddynext_document_card_url', $url, $doc_id, $post );
 
-		// Reference, not embed: the card links OUT to the document; BuddyNext
-		// never renders its bytes. Build the preview fresh, per viewer.
-		$args['link_preview'] = array(
+		return array(
 			'url'     => $url,
-			'title'   => $title,
+			'title'   => isset( $doc['title'] ) && '' !== (string) $doc['title'] ? (string) $doc['title'] : __( 'Document', 'buddynext' ),
 			'desc'    => '',
-			'facts'   => self::document_facts( $doc, $size ),
+			'facts'   => self::document_facts( $doc, (int) ( $doc['file_size'] ?? 0 ) ),
 			// The title opens the file page; Download is the one thing it cannot do. When the title already
 			// downloads, the card drops the button (see IntegrationActivity::resolve()).
 			'actions' => array(
@@ -4797,14 +4816,39 @@ class WPMediaVerseBridge {
 				),
 			),
 		);
+	}
 
-		// What the author typed with the file is shown above its card, as it is on the post's own page.
-		$caption      = trim( (string) ( $args['post_content'] ?? '' ) );
-		$caption_html = '' !== $caption
-			? '<div class="bn-post-card__content">' . wp_kses_post( nl2br( buddynext_format_content( $caption ) ) ) . '</div>'
-			: '';
-
-		return $caption_html . IntegrationActivity::render_bridge_card( $args );
+	/**
+	 * Fill the `card` of a document post in the API, so an app shows the file the website's card shows.
+	 *
+	 * Hooked on `buddynext_feed_item_enriched`, after IntegrationActivity::enrich_item(). A viewer who may
+	 * not open the document keeps the empty card: its name is never given.
+	 *
+	 * @since 1.3.5
+	 *
+	 * @param array<string,mixed> $item The enriched feed item.
+	 * @return array<string,mixed>
+	 */
+	public function fill_document_card( $item ): array {
+		$item   = (array) $item;
+		$meta   = is_array( $item['link_meta'] ?? null ) ? $item['link_meta'] : array();
+		$doc_id = (int) ( $meta['doc_id'] ?? 0 );
+		if ( 'document' !== ( $item['type'] ?? '' ) || $doc_id <= 0 || ! empty( $item['is_locked'] ) || ! empty( $item['card_unavailable'] ) ) {
+			return $item;
+		}
+		$preview = self::document_preview( $doc_id, $item );
+		if ( null !== $preview ) {
+			$item['card'] = array_merge(
+				IntegrationActivity::resolve( 'document', $preview, $meta, (int) ( $item['id'] ?? 0 ) ),
+				array(
+					'title'       => $preview['title'],
+					'url'         => esc_url_raw( $preview['url'], array( 'http', 'https' ) ),
+					'object_type' => 'document',
+					'object_id'   => $doc_id,
+				)
+			);
+		}
+		return $item;
 	}
 
 	/**
