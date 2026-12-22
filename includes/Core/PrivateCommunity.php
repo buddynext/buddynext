@@ -182,9 +182,9 @@ final class PrivateCommunity {
 		add_filter( 'evnm_require_login_for_content', array( self::class, 'require_login' ) );
 		add_filter( 'evnm_content_can_access', array( self::class, 'can_access_user' ), 10, 2 );
 
-		// The same pair in Career Board (jobs, companies, resumes) and Listora (listings). Inert until the
-		// installed version asks.
-		foreach ( array( 'wcb', 'wb_listora' ) as $partner ) {
+		// The same pair in Career Board (jobs, companies, resumes), Listora (listings) and Jetonomy (forums).
+		// Inert until the installed version asks.
+		foreach ( array( 'wcb', 'wb_listora', 'jetonomy' ) as $partner ) {
 			add_filter( "{$partner}_require_login_for_content", array( self::class, 'require_login' ) );
 			add_filter( "{$partner}_content_can_access", array( self::class, 'can_access_user' ), 10, 2 );
 		}

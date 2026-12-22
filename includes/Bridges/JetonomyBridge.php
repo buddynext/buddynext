@@ -265,6 +265,9 @@ class JetonomyBridge {
 		add_filter( 'buddynext_card_live', array( $this, 'live_discussion_cards' ), 10, 3 );
 		// Community Access switched in Jetonomy: the cards follow it.
 		add_action( 'update_option_jetonomy_settings', array( self::class, 'sync_card_audience' ), 10, 0 );
+		// BuddyNext's private community closes the forums too, so its switch opens and closes the cards as well.
+		add_action( 'add_option_' . \BuddyNext\Core\PrivateCommunity::OPTION, array( self::class, 'sync_card_audience' ), 10, 0 );
+		add_action( 'update_option_' . \BuddyNext\Core\PrivateCommunity::OPTION, array( self::class, 'sync_card_audience' ), 10, 0 );
 
 		// Forum email choices live in BuddyNext's notification settings: one switch per
 		// forum type plus Jetonomy's own fields (Pro's digest), saved to Jetonomy.
@@ -1483,7 +1486,7 @@ class JetonomyBridge {
 	}
 
 	/**
-	 * Whether Jetonomy's own Community Access setting shuts this viewer out of every forum.
+	 * Whether Jetonomy shuts this viewer out of every forum: its own Community Access, or our private community.
 	 *
 	 * @param int $viewer_id Viewer (0 = logged out).
 	 * @return bool

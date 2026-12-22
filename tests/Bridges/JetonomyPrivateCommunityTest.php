@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace BuddyNext\Tests\Bridges;
 
 use BuddyNext\Bridges\JetonomyBridge;
+use BuddyNext\Core\PrivateCommunity;
 use BuddyNext\Feed\IntegrationActivity;
 
 /**
@@ -23,7 +24,7 @@ class JetonomyPrivateCommunityTest extends \WP_UnitTestCase {
 		parent::set_up();
 		if ( ! class_exists( 'Jetonomy\Visibility' ) ) {
 			// Stand-in with Jetonomy's own reading of the setting; BUDDYNEXT_TEST_PARTNERS=jetonomy uses the real one.
-			eval( 'namespace Jetonomy; class Visibility { public static function get_mode(): string { $s = get_option( "jetonomy_settings", array() ); return ! isset( $s["guest_read"] ) || ! empty( $s["guest_read"] ) ? "public" : "private"; } }' ); // phpcs:ignore Squiz.PHP.Eval.Discouraged
+			eval( 'namespace Jetonomy; class Visibility { public static function get_mode(): string { $s = get_option( "jetonomy_settings", array() ); return apply_filters( "jetonomy_require_login_for_content", isset( $s["guest_read"] ) && empty( $s["guest_read"] ) ) ? "private" : "public"; } }' ); // phpcs:ignore Squiz.PHP.Eval.Discouraged
 		}
 		( new JetonomyBridge() )->init();
 		$this->author = self::factory()->user->create();
@@ -49,6 +50,23 @@ class JetonomyPrivateCommunityTest extends \WP_UnitTestCase {
 		$this->assertTrue( $this->can_read( $other, 0 ), 'Other cards are not touched.' );
 
 		update_option( 'jetonomy_settings', array( 'guest_read' => true ) );
+		$this->assertTrue( $this->can_read( $card, 0 ), 'Opening the community opens the card again.' );
+	}
+
+	public function test_our_private_community_closes_the_forums_and_opens_them_again(): void {
+		PrivateCommunity::register();
+		$card = $this->card( 9102 );
+		$this->assertFalse( apply_filters( 'jetonomy_require_login_for_content', false ), 'Positive control: an open community asks nothing.' );
+
+		update_option( PrivateCommunity::OPTION, true );
+		$this->assertTrue( apply_filters( 'jetonomy_require_login_for_content', false ) );
+		$this->assertFalse( apply_filters( 'jetonomy_content_can_access', false, 0 ), 'A guest stays out.' );
+		if ( 'private' !== \Jetonomy\Visibility::get_mode() ) {
+			$this->markTestSkipped( 'This Jetonomy does not ask BuddyNext yet.' );
+		}
+		$this->assertFalse( $this->can_read( $card, 0 ) );
+
+		update_option( PrivateCommunity::OPTION, false );
 		$this->assertTrue( $this->can_read( $card, 0 ), 'Opening the community opens the card again.' );
 	}
 
