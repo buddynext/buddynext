@@ -157,6 +157,33 @@ class IntegrationNotificationContractTest extends \WP_UnitTestCase {
 		$this->assertSame( 'Ben and 1 other replied to "Welcome thread".', $composed['message'] );
 	}
 
+	/**
+	 * A partner that sends no "X and N others" sentence: the row speaks about its newest event, so the
+	 * person it names is its sender and leaves with their account.
+	 *
+	 * @return void
+	 */
+	public function test_a_shared_row_without_a_grouped_sentence_names_its_newest_person(): void {
+		$plain = array( 'message_grouped' => '' );
+		$this->fire( $plain );
+		$ben = self::factory()->user->create( array( 'display_name' => 'Ben' ) );
+		$this->fire( $plain + array( 'actor_id' => $ben, 'message' => 'Ben replied to "Welcome thread".', 'url' => 'https://example.org/t/welcome/#reply-89' ) );
+
+		$rows = $this->rows();
+		$this->assertCount( 1, $rows );
+		$this->assertSame( array( $ben, 2 ), array( (int) $rows[0]['sender_id'], (int) $rows[0]['group_count'] ) );
+		$composed = ( new NotificationMessageService() )->compose( $rows[0] );
+		$this->assertSame( array( 'Ben replied to "Welcome thread".', 'https://example.org/t/welcome/#reply-89' ), array( $composed['message'], $composed['url'] ) );
+
+		// The partner's next version sends the sentence: the row it already has uses it.
+		$cem = self::factory()->user->create( array( 'display_name' => 'Cem' ) );
+		$this->fire( array( 'actor_id' => $cem, 'message' => 'Cem replied to "Welcome thread".' ) );
+		$this->assertSame( 'Cem and 1 other replied to "Welcome thread".', ( new NotificationMessageService() )->compose( $this->rows()[0] )['message'] );
+
+		wp_delete_user( $this->actor );
+		$this->assertStringNotContainsString( 'Aisha', (string) wp_json_encode( $this->rows() ) );
+	}
+
 	public function test_dropped_for_self_and_block_but_not_for_hidden_tab(): void {
 		$this->fire( array( 'actor_id' => $this->recipient ) );
 		buddynext_service( 'blocks' )->block( $this->recipient, $this->actor );

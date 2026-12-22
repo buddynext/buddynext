@@ -109,6 +109,7 @@ Direct messaging and media are powered by the MediaVerse companion plugin. Buddy
 * Fix      - Choosing Specific People for a photo or video asks which members, and shows the list when you edit it again. Needs WPMediaVerse Pro 2.8.2.
 * Fix      - A deleted message says "This message was deleted" instead of an empty row, also in a conversation someone has open and in replies that quote it. Live updates need WPMediaVerse 2.8.2.
 * Fix      - A post with a document shows the file's name, type and size in the app too, for whoever may open it.
+* Fix      - When several people share one alert from Learnomy, Eventonomy or Career Board, it names the newest person instead of the first, so a deleted member's name no longer stays in it.
 * Fix      - Deleting a member no longer removes an alert that also names other people, such as "X and 3 others are going", and leaves no trace of the member's name in it.
 * Fix      - A reply that arrives in an open conversation shows the message it answers.
 * Fix      - The app can offer Delete on your own post at any time, as the website does, not only while the post can still be edited.

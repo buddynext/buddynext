@@ -774,8 +774,13 @@ class NotificationService {
 				if ( $sender_id > 0 && GroupedItems::is_people_row( $type, $data ) ) {
 					// "X and N others" counts people: the row keeps who did what, and the
 					// count is the distinct people in it, however the events interleave.
+					$row_data = (array) json_decode( (string) $existing['data'], true );
+					if ( empty( $row_data['message_grouped'] ) && ! empty( $data['data']['message_grouped'] ) ) {
+						// Written before the partner sent the shared sentence: take it now.
+						$row_data = $data['data'] + $row_data;
+					}
 					$stored = GroupedItems::add(
-						(array) json_decode( (string) $existing['data'], true ),
+						$row_data,
 						(int) $existing['sender_id'],
 						$sender_id,
 						(string) ( $data['item']['type'] ?? '' ),
@@ -796,14 +801,18 @@ class NotificationService {
 						)
 					);
 				} else {
-					// A tally of events (reports waiting), or an event with no person.
+					// A tally of events (reports waiting), or an event with no person. A row that carries
+					// its own sentence says the newest one: the sender, the picture and the link are the
+					// newest event's too, and the first person's name would outlive their account.
+					$sentence = '' !== (string) ( $data['data']['message'] ?? '' ) ? (string) wp_json_encode( $data['data'] ) : '';
 					// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 					$updated = $wpdb->query(
 						$wpdb->prepare(
 							"UPDATE {$wpdb->prefix}bn_notifications
-							 SET sender_id = %d, group_count = group_count + 1, object_id = IF( %d > 0, %d, object_id ), created_at = UTC_TIMESTAMP()
+							 SET sender_id = %d, group_count = group_count + 1, data = COALESCE( NULLIF( %s, '' ), data ), object_id = IF( %d > 0, %d, object_id ), created_at = UTC_TIMESTAMP()
 							 WHERE id = %d",
 							$sender_id,
+							$sentence,
 							$object_id,
 							$object_id,
 							$existing_id
