@@ -89,6 +89,35 @@ final class GroupedItems {
 	}
 
 	/**
+	 * Take one person out of a row's stored data.
+	 *
+	 * @since 1.3.5
+	 *
+	 * @param array<string,mixed> $stored The row's decoded data.
+	 * @param int                 $person Who leaves.
+	 * @return array<string,mixed> The data without them; `items` is empty when nobody is left.
+	 */
+	public static function remove( array $stored, int $person ): array {
+		$items = is_array( $stored['items'] ?? null ) ? $stored['items'] : array();
+		$kept  = array_values( array_filter( $items, static fn( $item ): bool => (int) ( $item['a'] ?? 0 ) !== $person ) );
+
+		$stored['items'] = $kept;
+		if ( ! $kept || '' === (string) ( $stored['message'] ?? '' ) ) {
+			return $stored;
+		}
+		// The ready sentence names the first person of the row. Say it about the newest one still
+		// there, or drop it when it may be about the person who leaves.
+		$single = (string) ( $stored['message_single'] ?? '' );
+		if ( '' !== $single ) {
+			$user              = get_userdata( (int) $kept[0]['a'] );
+			$stored['message'] = strtr( $single, array( '{actor}' => $user ? $user->display_name : __( 'Someone', 'buddynext' ) ) );
+		} elseif ( (int) ( $items[ count( $items ) - 1 ]['a'] ?? 0 ) === $person ) {
+			$stored['message'] = '';
+		}
+		return $stored;
+	}
+
+	/**
 	 * How many people a row stands for.
 	 *
 	 * @param array<string,mixed> $stored The row's decoded data.

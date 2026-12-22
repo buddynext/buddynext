@@ -605,6 +605,58 @@ class NotificationService {
 	}
 
 	/**
+	 * Take a member who is being erased out of the rows they share with others.
+	 *
+	 * "Aisha and 3 others are going" stands for four people, so it stays for the other three. A row
+	 * with nobody else in it is left alone: the caller deletes it by its sender.
+	 *
+	 * @since 1.3.5
+	 *
+	 * @param int $user_id The member being erased.
+	 * @return bool Whether any row changed.
+	 */
+	public function remove_person( int $user_id ): bool {
+		global $wpdb;
+		$changed = false;
+		$last_id = 0;
+		do {
+			// Reads the table once, as the delete by sender_id after it does: neither has an index.
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			$rows = (array) $wpdb->get_results( $wpdb->prepare( "SELECT id, object_id, data FROM {$wpdb->prefix}bn_notifications WHERE id > %d AND group_count > 1 AND recipient_id <> %d AND JSON_CONTAINS( data, %s, '$.items' ) ORDER BY id LIMIT 200", $last_id, $user_id, wp_json_encode( array( 'a' => $user_id ) ) ), ARRAY_A );
+			foreach ( $rows as $row ) {
+				$last_id = (int) $row['id'];
+				$old     = $this->decode_data( $row['data'] );
+				$data    = GroupedItems::remove( $old, $user_id );
+				$newest  = $data['items'][0] ?? null;
+				if ( ! is_array( $newest ) ) {
+					continue;
+				}
+				// A row that opened what the member did opens what the next person did.
+				$object_id = (int) $row['object_id'];
+				if ( (int) ( $newest['i'] ?? 0 ) > 0 && (int) ( $old['items'][0]['i'] ?? 0 ) === $object_id ) {
+					$object_id = (int) $newest['i'];
+				}
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+				$wpdb->update(
+					$wpdb->prefix . 'bn_notifications',
+					array(
+						'sender_id'   => (int) $newest['a'],
+						'group_count' => GroupedItems::people( $data ),
+						'object_id'   => $object_id,
+						'data'        => (string) wp_json_encode( $data ),
+					),
+					array( 'id' => $last_id ),
+					array( '%d', '%d', '%d', '%s' ),
+					array( '%d' )
+				);
+				$changed = true;
+			}
+			$more = 200 === count( $rows );
+		} while ( $more );
+		return $changed;
+	}
+
+	/**
 	 * Create a notification.
 	 *
 	 * If $data contains a non-empty group_key and an unread notification with

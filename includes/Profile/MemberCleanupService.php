@@ -811,6 +811,9 @@ class MemberCleanupService {
 			}
 		}
 
+		// A bell row that names several people stays for the others; the sweep deletes by sender alone.
+		$removed = ( new \BuddyNext\Notifications\NotificationService() )->remove_person( $user_id ) || $removed;
+
 		// Sweep every table on the ERASE registry that can be cleared with a plain DELETE.
 		//
 		// This list used to be written out here by hand, and the verifier — the thing that proves
