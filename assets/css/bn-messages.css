@@ -639,7 +639,7 @@
 	border-radius: 16px 16px 4px 16px;
 }
 
-/* A message whose media was deleted: a quiet placeholder, never an empty row. */
+/* A deleted message, or one whose media was deleted: a quiet placeholder, never an empty row. */
 .bn-dm-bubble--gone,
 .bn-dm-bubble--gone.is-mine {
 	background: transparent;
@@ -2233,12 +2233,6 @@
 .bn-dm-msg__action--danger:focus-visible {
 	color: var(--bn-danger-text);
 	border-color: var(--bn-danger);
-}
-
-/* A deleted message renders a muted, italic tombstone in place of its content. */
-.bn-dm-msg.is-deleted .bn-dm-bubble {
-	font-style: italic;
-	opacity: 0.6;
 }
 
 /* ── Conversation info panel (1:1) ──────────────────────────────────────────

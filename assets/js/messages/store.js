@@ -758,6 +758,15 @@ function buildMessageNode( msg, viewer ) {
 		bubble.className = 'bn-dm-bubble' + ( isMine ? ' is-mine' : '' );
 		// Plain text + <br> via DOM nodes (no innerHTML) — a sent bubble can
 		// never inject markup.
+		const parent = msg.parent_preview;
+		if ( parent && parent.content ) {
+			const words = String( parent.content ).trim().split( /\s+/ );
+			const quoted = document.createElement( 'div' );
+			quoted.className = 'bn-dm-bubble__quoted';
+			quoted.dataset.quoteId = String( parent.id || 0 );
+			quoted.textContent = words.slice( 0, 15 ).join( ' ' ) + ( words.length > 15 ? '…' : '' );
+			bubble.appendChild( quoted );
+		}
 		appendText( bubble, body );
 		content.appendChild( bubble );
 	}
@@ -788,7 +797,50 @@ function buildMessageNode( msg, viewer ) {
 	content.appendChild( meta );
 
 	wrap.appendChild( content );
+	if ( 1 === parseInt( msg.is_deleted, 10 ) || true === msg.is_deleted ) {
+		markDeleted( wrap );
+	}
 	return wrap;
+}
+
+/**
+ * Turn a drawn message into the note a deleted one leaves, as
+ * templates/parts/dm-message.php draws it: no words, media, actions or reactions.
+ *
+ * @param {HTMLElement} msgEl The .bn-dm-msg element.
+ * @return {void}
+ */
+function markDeleted( msgEl ) {
+	const content = msgEl.querySelector( '.bn-dm-msg__content' );
+	if ( ! content || msgEl.classList.contains( 'is-deleted' ) ) {
+		return;
+	}
+	msgEl.classList.add( 'is-deleted' );
+	content.querySelectorAll( '.bn-dm-bubble, .bn-dm-msg__media, .bn-dm-msg__actions, .bn-dm-msg__reactions' ).forEach( ( el ) => el.remove() );
+	const bubble = document.createElement( 'div' );
+	bubble.className = 'bn-dm-bubble bn-dm-bubble--gone' + ( msgEl.classList.contains( 'is-mine' ) ? ' is-mine' : '' );
+	bubble.textContent = t( 'msgDeleted', 'This message was deleted' );
+	content.insertBefore( bubble, content.querySelector( '.bn-dm-msg__meta' ) );
+}
+
+/**
+ * A message in the open conversation was deleted: its bubble and every quote of it say so.
+ *
+ * @param {number} msgId Message ID.
+ * @return {void}
+ */
+function showDeleted( msgId ) {
+	const log = logEl();
+	if ( ! log ) {
+		return;
+	}
+	const msgEl = log.querySelector( '.bn-dm-msg[data-msg-id="' + msgId + '"]' );
+	if ( msgEl ) {
+		markDeleted( msgEl );
+	}
+	log.querySelectorAll( '.bn-dm-bubble__quoted[data-quote-id="' + msgId + '"]' ).forEach( ( el ) => {
+		el.textContent = t( 'msgDeleted', 'This message was deleted' );
+	} );
 }
 
 /**
@@ -1465,15 +1517,7 @@ const messagesStore = store( 'buddynext/messages', {
 				if ( res.ok ) {
 					// Tombstone the bubble in place; a later poll/load shows the
 					// server-rendered deleted state consistently for both sides.
-					msgEl.classList.add( 'is-deleted' );
-					const media = msgEl.querySelector( '.bn-dm-msg__media' );
-					if ( media ) {
-						media.remove();
-					}
-					const bubble = msgEl.querySelector( '.bn-dm-bubble' );
-					if ( bubble ) {
-						bubble.textContent = t( 'msgDeleted', 'This message was deleted' );
-					}
+					showDeleted( msgId );
 				} else if ( res.status === 403 ) {
 					bnToast( t( 'deleteMsgNotSender', 'You can only delete your own messages.' ), { tone: 'danger' } );
 				} else {
@@ -1506,6 +1550,7 @@ const messagesStore = store( 'buddynext/messages', {
 					toastOnError: false,
 				} );
 				if ( res.ok ) {
+					showDeleted( msgId );
 					msgEl.remove();
 				} else if ( res.status === 410 ) {
 					bnToast( t( 'unsendMsgExpired', 'The time to unsend this message has passed. You can still delete it.' ), { tone: 'danger' } );
@@ -2595,6 +2640,10 @@ const messagesStore = store( 'buddynext/messages', {
 						// instead of only after a reload.
 						( data.reaction_updates || [] ).forEach( ( u ) => {
 							if ( parseInt( u.conversation_id, 10 ) !== convId ) {
+								return;
+							}
+							if ( u.deleted ) { // WPMediaVerse 2.8.2+.
+								showDeleted( parseInt( u.id, 10 ) );
 								return;
 							}
 							const msgEl = threadEl

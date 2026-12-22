@@ -98,6 +98,10 @@ if ( $is_system ) {
 } elseif ( $is_mine ) {
 	$bn_classes[] = 'is-mine';
 }
+$is_deleted = ! empty( $msg['deleted'] );
+if ( $is_deleted ) {
+	$bn_classes[] = 'is-deleted';
+}
 /** Computed root-class list. @var array<int,string> $bn_classes */
 $bn_classes = (array) apply_filters( 'buddynext_part_dm_message_classes', $bn_classes, $args );
 $bn_class   = trim(
@@ -210,9 +214,9 @@ endif;
 		$bn_has_text  = '' !== trim( (string) $msg_body );
 		if ( $bn_has_quote || $bn_has_text ) :
 			?>
-			<div class="bn-dm-bubble<?php echo $is_mine ? ' is-mine' : ''; ?>">
+			<div class="bn-dm-bubble<?php echo $is_deleted ? ' bn-dm-bubble--gone' : ''; ?><?php echo $is_mine ? ' is-mine' : ''; ?>">
 				<?php if ( $bn_has_quote ) : ?>
-					<div class="bn-dm-bubble__quoted">
+					<div class="bn-dm-bubble__quoted" data-quote-id="<?php echo absint( $reply_to['id'] ?? 0 ); ?>">
 						<?php echo esc_html( wp_trim_words( sanitize_text_field( $reply_to['body'] ), 15 ) ); ?>
 					</div>
 				<?php endif; ?>
@@ -220,7 +224,11 @@ endif;
 			</div>
 		<?php endif; ?>
 
-		<?php buddynext_get_template( 'parts/dm-msg-actions.php' ); ?>
+		<?php
+		if ( ! $is_deleted ) {
+			buddynext_get_template( 'parts/dm-msg-actions.php' );
+		}
+		?>
 
 		<div class="bn-dm-msg__meta">
 			<time class="bn-dm-msg__time" datetime="<?php echo esc_attr( $iso ); ?>"><?php echo esc_html( $clock ); ?></time>
