@@ -311,7 +311,7 @@ final class RestHoldGate implements ListenerInterface {
 	 */
 	public static function removes_own_device( $request ): bool {
 		return $request instanceof WP_REST_Request && 'DELETE' === $request->get_method()
-			&& 1 === preg_match( '#^/(?:buddynext-pro/v1/me/push-tokens/\d+|mvs-pro/v1/push/register-device|jetonomy/v1/push/(?:register-device|subscribe))/?$#', RestRoute::normalize( $request ) );
+			&& 1 === preg_match( '#^/(?:buddynext-pro/v1/me/push-tokens/\d+|mvs-pro/v1/push/register-device|mvs/v1/me/devices|jetonomy/v1/push/(?:register-device|subscribe))/?$#', RestRoute::normalize( $request ) );
 	}
 
 	/**

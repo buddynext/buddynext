@@ -239,7 +239,7 @@ class RestHoldGateTest extends \WP_UnitTestCase {
 		wp_set_current_user( $this->member );
 		$gate   = new RestHoldGate();
 		$bridge = new \BuddyNext\Bridges\JetonomyBridge();
-		$remove = array( '/buddynext-pro/v1/me/push-tokens/7', '/jetonomy/v1/push/register-device', '/jetonomy/v1/push/subscribe', '/mvs-pro/v1/push/register-device' );
+		$remove = array( '/buddynext-pro/v1/me/push-tokens/7', '/jetonomy/v1/push/register-device', '/jetonomy/v1/push/subscribe', '/mvs-pro/v1/push/register-device', '/mvs/v1/me/devices' );
 		$answer = static function ( string $method, string $route ) use ( $gate, $bridge ): bool {
 			$request = new WP_REST_Request( $method, $route );
 			return null === $gate->gate( null, null, $request )
