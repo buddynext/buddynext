@@ -268,22 +268,11 @@ $can_delete = $is_own_post || ( $current_user_id > 0 && buddynext_can( $current_
 // curation. The rule itself is PostService::pin_refusal(), the route's own gate.
 $can_pin = 'profile' === $context && null === \BuddyNext\Feed\PostService::pin_refusal( $bn_post, $current_user_id );
 
-// A suspended member keeps read access but loses every write affordance (owner
-// decision 3, card 10264293681). Resolve that write gate ONCE here, through the
-// same buddynext_can() seam the REST engagement routes enforce on, and AND it
-// into every interaction control below — so a held member sees no button that
-// would 403 on click, from one source of truth rather than a per-control
-// suspension check the next new control would forget to add. Normal members hold
-// buddynext-feed/interact (member cap), so nothing changes for them.
-$bn_can_interact = ( $current_user_id > 0
-	&& ( ! function_exists( 'buddynext_can' ) || buddynext_can( $current_user_id, 'buddynext-feed/interact' ) ) );
-
-// A member banned from this post's space can still read an open space but not
-// take part (the REST engagement gate refuses it), so no write control renders.
-// Report stays: a banned member can still flag harmful content.
-$bn_space_banned = $current_user_id > 0 && $bn_space_id > 0 && function_exists( 'buddynext_service' )
-	&& buddynext_service( 'permissions' )->is_space_banned( $current_user_id, $bn_space_id );
-$bn_can_interact = $bn_can_interact && ! $bn_space_banned;
+// Whether the viewer may react, share, save and vote here: one rule with the REST
+// feed's viewer_state.can_interact. A suspended member, or one banned from this
+// post's space, still reads but sees no write control. Report stays: a banned
+// member can still flag harmful content.
+$bn_can_interact = \BuddyNext\Feed\PostService::viewer_can_interact( (array) $bn_post, $current_user_id );
 
 // Commenting and reporting each have their own ability on Roles & Capabilities
 // (and their own server gate), so each control follows its own: an owner who

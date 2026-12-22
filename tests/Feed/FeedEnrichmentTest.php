@@ -149,7 +149,7 @@ class FeedEnrichmentTest extends \WP_UnitTestCase {
 		$this->assertArrayHasKey( 'content_html', $item, $route . ' must return formatted content; the app cannot run buddynext_format_content().' );
 
 		$this->assertArrayHasKey( 'viewer_state', $item, $route . ' must carry viewer_state, or the app needs a second round trip per screen.' );
-		foreach ( array( 'my_reaction', 'is_bookmarked', 'my_voted_option_id', 'can_edit', 'can_delete', 'can_pin' ) as $key ) {
+		foreach ( array( 'my_reaction', 'is_bookmarked', 'my_voted_option_id', 'can_edit', 'can_delete', 'can_pin', 'can_interact', 'can_comment' ) as $key ) {
 			$this->assertArrayHasKey( $key, $item['viewer_state'], $route . ' viewer_state needs ' . $key . '.' );
 		}
 	}
@@ -308,7 +308,7 @@ class FeedEnrichmentTest extends \WP_UnitTestCase {
 	/**
 	 * The two builders agree field-for-field on the volatile block.
 	 *
-	 * The can_edit, can_delete and can_pin fields are the deliberate exception: they are stable, so it rides the initial
+	 * The can_* fields are the deliberate exception: they are stable, so they ride the initial
 	 * shape only and are not re-sent on every poll.
 	 *
 	 * @return void
@@ -320,7 +320,7 @@ class FeedEnrichmentTest extends \WP_UnitTestCase {
 		$refreshed = (array) ( $refresh['states'][ $post_id ] ?? array() );
 
 		$volatile = $item['viewer_state'];
-		unset( $volatile['can_edit'], $volatile['can_delete'], $volatile['can_pin'] );
+		unset( $volatile['can_edit'], $volatile['can_delete'], $volatile['can_pin'], $volatile['can_interact'], $volatile['can_comment'] );
 
 		$this->assertSame(
 			$volatile,
@@ -413,6 +413,90 @@ class FeedEnrichmentTest extends \WP_UnitTestCase {
 		wp_cache_flush();
 		wp_set_current_user( $this->author );
 		$this->assertSame( 409, $this->server->dispatch( new WP_REST_Request( 'POST', '/buddynext/v1/posts/' . (int) $own['id'] . '/pin' ) )->get_status(), 'The route refuses the draft the flag refused.' );
+	}
+
+	/**
+	 * A member banned from an open space reads its posts, and can_interact and can_comment
+	 * say what the reaction and comment routes answer: yes before the ban, no after it.
+	 *
+	 * @return void
+	 */
+	public function test_can_interact_and_can_comment_match_the_routes_for_a_banned_member(): void {
+		$member = self::factory()->user->create();
+		wp_set_current_user( $member );
+		$route = '/buddynext/v1/spaces/' . $this->space_id . '/feed';
+		$id    = (int) $this->items( $route )[0]['id'];
+		$react = function () use ( $id ): int {
+			$request = new WP_REST_Request( 'POST', '/buddynext/v1/reactions/toggle' );
+			$request->set_body_params(
+				array(
+					'object_type' => 'post',
+					'object_id'   => $id,
+					'emoji'       => 'like',
+				)
+			);
+			return $this->server->dispatch( $request )->get_status();
+		};
+
+		$state = $this->items( $route )[0]['viewer_state'];
+		$this->assertTrue( $state['can_interact'] );
+		$this->assertTrue( $state['can_comment'] );
+		$this->assertLessThan( 300, $react() );
+
+		buddynext_service( 'space_members' )->ban_from_space( $this->space_id, $member, $this->author );
+		$state = $this->items( $route )[0]['viewer_state'];
+		$this->assertFalse( $state['can_interact'] );
+		$this->assertFalse( $state['can_comment'] );
+		$this->assertSame( 403, $react() );
+
+		// The ban is for that space only: the author's profile post keeps its buttons.
+		$own = current( array_filter( $this->items( '/buddynext/v1/users/' . $this->author . '/feed' ), static fn( $i ) => empty( $i['space_id'] ) ) );
+		$this->assertTrue( $own['viewer_state']['can_interact'] );
+
+		// Nobody takes part in a post that is not published, and a guest never does.
+		$this->assertFalse( PostService::viewer_can_interact( array( 'status' => 'pending' ), $this->author ) );
+		$this->assertFalse( PostService::viewer_can_interact( $own, 0 ) );
+	}
+
+	/**
+	 * The ban answer costs two queries for the page (memberships, bans), not one or two per space.
+	 *
+	 * @return void
+	 */
+	public function test_ban_lookup_does_not_grow_with_the_spaces_on_the_page(): void {
+		$posts = new PostService();
+		foreach ( array( 'a', 'b', 'c' ) as $slug ) {
+			$space = (int) ( new SpaceService() )->create(
+				$this->author,
+				array(
+					'name' => 'Ban ' . $slug,
+					'slug' => 'ban-' . $slug,
+					'type' => 'open',
+				)
+			);
+			$posts->create(
+				$this->author,
+				array(
+					'content'  => 'Post ' . $slug,
+					'type'     => 'text',
+					'space_id' => $space,
+				)
+			);
+		}
+		wp_set_current_user( self::factory()->user->create() );
+		wp_cache_flush();
+
+		$asked = 0;
+		$count = static function ( $sql ) use ( &$asked ) {
+			$asked += (int) str_contains( (string) $sql, 'bn_space_bans' );
+			return $sql;
+		};
+		add_filter( 'query', $count );
+		$items = $this->items( '/buddynext/v1/feed/explore' );
+		remove_filter( 'query', $count );
+
+		$this->assertGreaterThan( 2, count( array_unique( array_filter( array_column( $items, 'space_id' ) ) ) ), 'The page needs posts from several spaces.' );
+		$this->assertSame( 2, $asked );
 	}
 
 	/**

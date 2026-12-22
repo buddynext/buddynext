@@ -98,6 +98,7 @@ Direct messaging and media are powered by the MediaVerse companion plugin. Buddy
 * Fix      - A private community also leaves members who do not write blog posts out of WordPress's own user list, author pages, sitemap, link previews and RSS feeds for signed-out visitors.
 * Fix      - The spaces directory's Sort menu opens inside its own column and above theme side panels, and the search box lines up with the page.
 * Fix      - A suspended member is no longer offered posting, uploads or Start a discussion in a space, and a member banned from a space can no longer be invited to it.
+* Fix      - The app can tell which posts a suspended or banned member may not react to or comment on (`can_interact` and `can_comment` in a post's `viewer_state`).
 * Fix      - A reaction to a message looks the same on the website and in the app, and a Like from each counts as 2. Needs WPMediaVerse 2.8.2.
 * Fix      - Replying to a reply shows only that message above the text box, not the message it quoted as well.
 * Fix      - The discard draft button stays while a draft exists.

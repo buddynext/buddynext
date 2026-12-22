@@ -2974,13 +2974,7 @@ class FeedService {
 			}
 		}
 
-		// A card in a space asks whether the viewer is banned there (it hides the
-		// write controls): answer the page's spaces in two queries, not two per card.
-		$space_ids = array_values( array_unique( array_filter( array_map( static fn( $item ): int => absint( is_array( $item ) ? ( $item['space_id'] ?? 0 ) : 0 ), $items ) ) ) );
-		if ( $space_ids ) {
-			buddynext_service( 'space_members' )->membership_map( $viewer, $space_ids );
-			buddynext_service( 'permissions' )->prime_space_bans( $viewer, $space_ids );
-		}
+		$this->prime_space_standing( $items, $viewer );
 
 		buddynext_service( 'reactions' )->get_user_emoji_map( $viewer, 'post', $post_ids );
 		// Prime bookmark state for THIS PAGE only. The old call primed the viewer's
@@ -3003,6 +2997,26 @@ class FeedService {
 		 * @param int   $viewer Current user ID.
 		 */
 		do_action( 'buddynext_feed_viewer_state_primed', $items, $viewer );
+	}
+
+	/**
+	 * Answer "is the viewer banned from this post's space?" for a page of posts.
+	 *
+	 * A card in a space asks it to hide the write controls: two queries for the
+	 * page, not two per card.
+	 *
+	 * @since 1.3.5
+	 *
+	 * @param array $items  Hydrated feed rows.
+	 * @param int   $viewer Current user ID (0 when logged out: nothing to prime).
+	 * @return void
+	 */
+	public function prime_space_standing( array $items, int $viewer ): void {
+		$space_ids = array_values( array_unique( array_filter( array_map( static fn( $item ): int => absint( is_array( $item ) ? ( $item['space_id'] ?? 0 ) : 0 ), $items ) ) ) );
+		if ( $viewer > 0 && $space_ids ) {
+			buddynext_service( 'space_members' )->membership_map( $viewer, $space_ids );
+			buddynext_service( 'permissions' )->prime_space_bans( $viewer, $space_ids );
+		}
 	}
 
 	/**

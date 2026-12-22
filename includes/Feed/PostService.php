@@ -4603,6 +4603,31 @@ class PostService {
 	}
 
 	/**
+	 * Whether a member may take part in a post: react, share, save, vote.
+	 *
+	 * The one rule for the offer: the website card and the feed's viewer_state.can_interact
+	 * both ask here. They hold "React, share, bookmark and vote" (a suspended member does
+	 * not), are not banned from the post's Space, and the post is published. Each feature's own
+	 * switch and the commenting rule (CommentService::viewer_can_comment()) are separate.
+	 *
+	 * @since 1.3.5
+	 *
+	 * @param array<string,mixed> $post   Post row (`status`, `space_id`).
+	 * @param int                 $viewer Member (0 = guest).
+	 * @return bool
+	 */
+	public static function viewer_can_interact( array $post, int $viewer ): bool {
+		if ( $viewer <= 0 || empty( self::STATUSES[ (string) ( $post['status'] ?? 'published' ) ]['readable'] ) ) {
+			return false;
+		}
+		$space_id = (int) ( $post['space_id'] ?? 0 );
+		if ( $space_id > 0 && buddynext_service( 'permissions' )->is_space_banned( $viewer, $space_id ) ) {
+			return false;
+		}
+		return buddynext_can( $viewer, 'buddynext-feed/interact' );
+	}
+
+	/**
 	 * Why a member may not pin this post, or null when they may.
 	 *
 	 * The one rule for "may this member pin this post": pin() refuses with it and

@@ -18898,6 +18898,12 @@
                             "can_pin": {
                                 "type": "boolean"
                             },
+                            "can_interact": {
+                                "type": "boolean"
+                            },
+                            "can_comment": {
+                                "type": "boolean"
+                            },
                             "has_reported": {
                                 "type": "boolean"
                             }
@@ -19568,6 +19574,12 @@
                                                     "type": "boolean"
                                                 },
                                                 "can_pin": {
+                                                    "type": "boolean"
+                                                },
+                                                "can_interact": {
+                                                    "type": "boolean"
+                                                },
+                                                "can_comment": {
                                                     "type": "boolean"
                                                 },
                                                 "has_reported": {
