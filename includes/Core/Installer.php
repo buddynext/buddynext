@@ -537,8 +537,10 @@ class Installer {
 	 *      (JetonomyBridge::sync_card_audience). No table change.
 	 * 84 - the one-time media privacy repair runs once more: files of a members-only post were stored
 	 *      as open as an ordinary post's. No table change.
+	 * 85 - bn_spaces.type is text, not an ENUM of the three built-in types: a type added with
+	 *      buddynext_space_types was stored as ''. dbDelta changes the column in place; values stay.
 	 */
-	private const SCHEMA_VERSION = 84;
+	private const SCHEMA_VERSION = 85;
 
 	/**
 	 * Bump when a default in email_default_history() changes, so the upgrade moves
@@ -3464,7 +3466,7 @@ class Installer {
 				// composite each sort filesorts every load — fatal at 20-30k
 				// member-created spaces per site. Index the directory sorts on the shape
 				// the query REALLY has (captured off the wire, card 10312614032):
-				// WHERE is_archived = 0 AND type NOT IN ('secret') [AND parent_id IS NULL]
+				// WHERE is_archived = 0 AND type IN (listed types) [AND parent_id IS NULL]
 				// ORDER BY <col>, id.
 				// The "Include sub-spaces" toggle drops the parent_id predicate, so a
 				// parent_id-led index could not serve that view at all - it filesorted
@@ -5284,7 +5286,7 @@ class Installer {
 				description TEXT DEFAULT NULL,
 				category_id BIGINT(20) UNSIGNED DEFAULT NULL,
 				parent_id BIGINT(20) UNSIGNED DEFAULT NULL,
-				type ENUM('open','private','secret') NOT NULL DEFAULT 'open',
+				type VARCHAR(50) NOT NULL DEFAULT 'open',
 				owner_id BIGINT(20) UNSIGNED NOT NULL,
 				member_count INT UNSIGNED NOT NULL DEFAULT 0,
 				last_active_at DATETIME NULL DEFAULT NULL,

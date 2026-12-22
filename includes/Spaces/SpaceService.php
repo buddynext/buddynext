@@ -2797,16 +2797,14 @@ class SpaceService {
 			// Exclude unlisted (secret-equivalent) types from the public
 			// directory, EXCEPT the viewer's own (owned or active membership).
 			// Site admins skip the exclusion entirely.
-			$unlisted = SpaceTypeRegistry::instance()->unlisted_keys();
-			if ( $unlisted && ! $is_admin ) {
-				// Slugs are sanitize_key()'d in the registry, so safe to interpolate.
-				$placeholders = implode( ', ', array_map( static fn( $t ) => "'" . $t . "'", $unlisted ) );
+			if ( ! $is_admin ) {
+				$listed = SpaceTypeRegistry::instance()->listed_sql();
 				if ( $viewer_id > 0 ) {
-					$where[]  = "( type NOT IN ( {$placeholders} ) OR " . $this->owned_or_member_subquery( $members_table ) . ' )';
+					$where[]  = "( {$listed} OR " . $this->owned_or_member_subquery( $members_table ) . ' )';
 					$params[] = $viewer_id;
 					$params[] = $viewer_id;
 				} else {
-					$where[] = "type NOT IN ( {$placeholders} )";
+					$where[] = $listed;
 				}
 			}
 		}
@@ -3282,18 +3280,14 @@ class SpaceService {
 		$params = array();
 
 		if ( ! $is_admin ) {
-			$unlisted = SpaceTypeRegistry::instance()->unlisted_keys();
-			if ( $unlisted ) {
-				// Slugs are sanitize_key()'d in the registry, so safe to interpolate.
-				$placeholders = implode( ', ', array_map( static fn( $t ) => "'" . $t . "'", $unlisted ) );
-				if ( $viewer_id > 0 ) {
-					$members_table = $wpdb->prefix . 'bn_space_members';
-					$where[]       = "( type NOT IN ( {$placeholders} ) OR " . $this->owned_or_member_subquery( $members_table ) . ' )';
-					$params[]      = $viewer_id;
-					$params[]      = $viewer_id;
-				} else {
-					$where[] = "type NOT IN ( {$placeholders} )";
-				}
+			$listed = SpaceTypeRegistry::instance()->listed_sql();
+			if ( $viewer_id > 0 ) {
+				$members_table = $wpdb->prefix . 'bn_space_members';
+				$where[]       = "( {$listed} OR " . $this->owned_or_member_subquery( $members_table ) . ' )';
+				$params[]      = $viewer_id;
+				$params[]      = $viewer_id;
+			} else {
+				$where[] = $listed;
 			}
 		}
 

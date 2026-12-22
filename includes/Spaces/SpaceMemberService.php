@@ -2144,12 +2144,12 @@ class SpaceMemberService {
 		// Space privacy wins: another viewer never learns a secret space exists
 		// unless they are in it too (a logged-out visitor saw them all).
 		if ( null !== $viewer_id && $viewer_id !== $user_id && ! user_can( $viewer_id, 'manage_options' ) ) {
-			$unlisted = SpaceTypeRegistry::instance()->unlisted_keys();
-			$shared   = $viewer_id > 0 ? array_flip( $this->spaces_for_user( $viewer_id ) ) : array();
-			$rows     = array_values(
+			$types  = SpaceTypeRegistry::instance();
+			$shared = $viewer_id > 0 ? array_flip( $this->spaces_for_user( $viewer_id ) ) : array();
+			$rows   = array_values(
 				array_filter(
 					$rows,
-					static fn( $row ): bool => ! in_array( (string) ( $row->type ?? '' ), $unlisted, true ) || isset( $shared[ (int) $row->id ] )
+					static fn( $row ): bool => $types->is_listed( (string) ( $row->type ?? '' ) ) || isset( $shared[ (int) $row->id ] )
 				)
 			);
 

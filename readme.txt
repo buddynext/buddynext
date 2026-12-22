@@ -117,6 +117,7 @@ Direct messaging and media are powered by the MediaVerse companion plugin. Buddy
 * Fix      - A notice about work, such as a sale or a quiz to grade, reaches the owner or instructor even when they muted or blocked the member it names.
 * Security - The photos, videos, audio and documents of a members-only post open only for people who may read the post. They were listed in the space's Media tab and could be opened without access; files of existing posts are corrected in the background after the update.
 * Dev      - The app config's posting block gains media_max_count, can_schedule and can_members_only.
+* Security - A space of a type added with the buddynext_space_types filter keeps that type and its rules. It was saved without one, so anyone could join it and read its posts.
 * Dev      - New buddynext_block_also_hides filter adds a line to the question before a member is blocked.
 
 = 1.3.4 - December 2026 =

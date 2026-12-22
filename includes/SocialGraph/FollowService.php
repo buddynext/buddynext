@@ -1137,13 +1137,14 @@ class FollowService {
 			if ( $spaces ) {
 				$space_ph = implode( ', ', array_fill( 0, count( $spaces ), '%d' ) );
 				$rest_ph  = implode( ', ', array_fill( 0, count( $rest ), '%d' ) );
+				$listed   = \BuddyNext\Spaces\SpaceTypeRegistry::instance()->listed_sql( 's.type' );
 				// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- generated %d lists, every id bound via array_merge().
 				$rows = $wpdb->get_results(
 					$wpdb->prepare(
 						"SELECT m.user_id, s.name FROM {$wpdb->prefix}bn_space_members m
 						 INNER JOIN {$wpdb->prefix}bn_spaces s ON s.id = m.space_id
 						 WHERE m.space_id IN ({$space_ph}) AND m.user_id IN ({$rest_ph}) AND m.status = 'active'
-						   AND s.type <> 'secret' AND s.is_archived = 0
+						   AND {$listed} AND s.is_archived = 0
 						 ORDER BY s.member_count ASC, s.id ASC",
 						array_merge( $spaces, $rest )
 					)

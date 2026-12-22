@@ -1231,16 +1231,14 @@ class FeedController extends BaseRestController {
 			);
 		}
 
-		// Only OPEN spaces are publicly readable. Private AND secret both require
-		// membership to read posts — previously only 'secret' was gated, so a
-		// private (membership-restricted) space leaked its posts to non-members /
-		// guests. Secret stays fully hidden (404); private exists and is
-		// discoverable, but its posts are members-only (403).
+		// Only a public space is readable by everyone. A private one is discoverable, but its
+		// posts are members-only (403); a hidden one does not exist for a non-member (404).
 		$space_type = (string) ( $space['type'] ?? '' );
-		if ( 'open' !== $space_type ) {
+		$types      = \BuddyNext\Spaces\SpaceTypeRegistry::instance();
+		if ( $types->content_requires_membership( $space_type ) ) {
 			$is_member = $viewer_id > 0 && ( new SpaceMemberService() )->is_member( $space_id, $viewer_id );
 			if ( ! $is_member && ! user_can( $viewer_id, 'manage_options' ) ) {
-				if ( 'secret' === $space_type ) {
+				if ( $types->is_hidden_from_non_members( $space_type ) ) {
 					return new WP_Error(
 						'space_not_found',
 						__( 'Space not found.', 'buddynext' ),
