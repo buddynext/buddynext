@@ -180,6 +180,10 @@ class IntegrationNotificationContractTest extends \WP_UnitTestCase {
 		$this->fire( array( 'actor_id' => $cem, 'message' => 'Cem replied to "Welcome thread".' ) );
 		$this->assertSame( 'Cem and 1 other replied to "Welcome thread".', ( new NotificationMessageService() )->compose( $this->rows()[0] )['message'] );
 
+		( new \BuddyNext\Profile\MemberCleanupService() )->purge_user_relations( $cem );
+		$this->assertCount( 1, $this->rows(), 'Ben is still in it.' );
+		$this->assertStringNotContainsString( 'Cem', $this->rows()[0]['data'], 'The newest person leaves no name behind.' );
+
 		wp_delete_user( $this->actor );
 		$this->assertStringNotContainsString( 'Aisha', (string) wp_json_encode( $this->rows() ) );
 	}

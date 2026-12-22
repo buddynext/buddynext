@@ -105,15 +105,11 @@ final class GroupedItems {
 		if ( ! $kept || '' === (string) ( $stored['message'] ?? '' ) ) {
 			return $stored;
 		}
-		// The ready sentence names the first person of the row. Say it about the newest one still
-		// there, or drop it when it may be about the person who leaves.
-		$single = (string) ( $stored['message_single'] ?? '' );
-		if ( '' !== $single ) {
-			$user              = get_userdata( (int) $kept[0]['a'] );
-			$stored['message'] = strtr( $single, array( '{actor}' => $user ? $user->display_name : __( 'Someone', 'buddynext' ) ) );
-		} elseif ( (int) ( $items[ count( $items ) - 1 ]['a'] ?? 0 ) === $person ) {
-			$stored['message'] = '';
-		}
+		// The ready sentence names one person of the row, and nothing says which: say it about the
+		// newest one still there, or drop it when the plugin sent no sentence to say it with.
+		$single            = (string) ( $stored['message_single'] ?? '' );
+		$user              = '' !== $single ? get_userdata( (int) $kept[0]['a'] ) : false;
+		$stored['message'] = strtr( $single, array( '{actor}' => $user ? $user->display_name : __( 'Someone', 'buddynext' ) ) );
 		return $stored;
 	}
 
