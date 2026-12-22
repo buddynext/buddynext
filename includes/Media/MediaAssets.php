@@ -168,6 +168,14 @@ class MediaAssets {
 					'changesFailed'        => __( 'Could not save your changes. Try again.', 'buddynext' ),
 					'privacyLocked'        => __( 'The site owner sets who can see media.', 'buddynext' ),
 					'keepCurrent'          => __( 'Keep the current setting', 'buddynext' ),
+					// Who may see a "Specific People" item (MediaVerse Pro).
+					'people'               => __( 'People who can see this', 'buddynext' ),
+					'peopleSearch'         => __( 'Search members by name', 'buddynext' ),
+					'peopleNone'           => __( 'No members found.', 'buddynext' ),
+					'peopleFailed'         => __( 'Could not search members. Try again.', 'buddynext' ),
+					'peopleEmpty'          => __( 'Add at least one person, or choose another privacy setting.', 'buddynext' ),
+					/* translators: %s: member name */
+					'peopleRemove'         => __( 'Remove %s', 'buddynext' ),
 					// Moderator "Remove from space" (unlink) confirm + result toasts.
 					'unlinkConfirm'        => __( 'Remove this from the space?', 'buddynext' ),
 					'unlinkBody'           => __( 'The member keeps their own copy.', 'buddynext' ),

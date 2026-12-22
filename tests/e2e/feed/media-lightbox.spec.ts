@@ -6,7 +6,8 @@ import { dbScalar, tablePrefix } from '../_fixtures/wp';
 import type { Page } from '@playwright/test';
 
 /**
- * J-560..J-563 media lightbox (B5), J-888-lightbox-delete-goes-to-trash.
+ * J-560..J-563 media lightbox (B5), J-888-lightbox-delete-goes-to-trash,
+ * J-1000-lightbox-specific-people.
  *
  * Written from the member's promise: "I tap a photo in the feed and it opens
  * full-size; I can page between the photos on a post; and my reaction / favorite
@@ -373,6 +374,66 @@ test.describe('feed / media lightbox', () => {
             await expect.poll(() => dbScalar(`SELECT status FROM ${table} WHERE media_id = ${mediaId}`), { message: 'the media row is kept, in the trash' }).toBe('trash');
             expect(deletes, 'the only delete call is BuddyNext\'s trash route').toEqual([`/wp-json/buddynext/v1/me/media/${mediaId}`]);
             await expect(page.locator(`${mediaTile}[data-bn-media-id="${mediaId}"]`), 'and it leaves the page').toHaveCount(0);
+        } finally {
+            await deletePostRest(page.request, nonce, postId).catch(() => {});
+            if (mediaId) {
+                await page.request.delete(`/wp-json/mvs/v1/media/${mediaId}?force=true`, { headers: { 'X-WP-Nonce': nonce } }).catch(() => undefined);
+            }
+        }
+    });
+
+    /**
+     * J-1000-lightbox-specific-people: the owner says who, and it is saved.
+     * Needs MediaVerse Pro 2.8.2, which sends the owner the current list.
+     */
+    test('J-1000 Specific People asks who, saves the list and shows it again', async ({ authenticatedPage: page }, testInfo) => {
+        let postId = 0;
+        let nonce = '';
+        let mediaId = 0;
+        const stamp = Date.now().toString().slice(-6);
+        const caption = `Birthday photo, only for a few people ${stamp}`;
+        const editPanel = page.locator('.bn-lightbox .bn-lightbox__owner-panel');
+        const openEdit = async () => {
+            await page.locator('.bn-lightbox [data-bn-lb-more]').click();
+            await page.locator('.bn-lightbox [data-bn-lb-edit]').click();
+            await expect(editPanel.locator('select')).toBeVisible();
+        };
+        try {
+            await page.goto(urls.feed);
+            nonce = await readRestNonce(page);
+            postId = await createMediaPost(page, caption, [{ name: `j1000-${stamp}.png`, buffer: redPng }]);
+            if (postId === -1) {
+                softSkip(testInfo, 'Image tool absent: WPMediaVerse media engine is not active.');
+                return;
+            }
+            [mediaId] = await storedMediaIds(page, nonce, postId);
+            const read = async () => (await mvsGet(page, nonce, `/media/${mediaId}`)).body as { privacy: string; custom_users?: Array<{ id: number }> };
+            const before = await read();
+            if (!before.custom_users) {
+                softSkip(testInfo, 'MediaVerse Pro 2.8.2 is not active: Specific People is not offered.');
+                return;
+            }
+
+            await openFirstTile(page, caption);
+            await openEdit();
+            await expect(editPanel.getByRole('searchbox')).toBeHidden();
+            await editPanel.locator('select').selectOption('custom');
+            const save = editPanel.getByRole('button', { name: 'Save changes' });
+
+            await save.click();
+            await expect(editPanel.getByRole('searchbox'), 'nobody chosen: it asks instead of saving').toBeFocused();
+            expect((await read()).privacy).toBe(before.privacy);
+
+            await editPanel.getByRole('searchbox').fill('ma');
+            await editPanel.locator('.bn-lightbox__people-results button').first().click();
+            await expect(editPanel.locator('.bn-lightbox__person')).toHaveCount(1);
+            await save.click();
+            await expect.poll(async () => (await read()).privacy).toBe('custom');
+            expect((await read()).custom_users).toHaveLength(1);
+
+            await expect(editPanel.locator('select')).toHaveCount(0);
+            await openEdit();
+            await expect(editPanel.locator('.bn-lightbox__person'), 'the list is there when it is opened again').toHaveCount(1);
         } finally {
             await deletePostRest(page.request, nonce, postId).catch(() => {});
             if (mediaId) {

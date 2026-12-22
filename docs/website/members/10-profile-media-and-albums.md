@@ -31,7 +31,7 @@ When you upload, you choose the audience for that media:
 - **Connections** - only the people you have connected with.
 - **Only me** - private, visible to you alone.
 
-To change it later, open the photo or video, choose **More actions**, then **Edit**. The **Privacy** list there offers the same audiences (it reads Everyone, Logged-in Members, Followers Only, Connections Only and Only Me, and with MediaVerse Pro adds Specific People). A change that is refused shows a message instead of closing the panel.
+To change it later, open the photo or video, choose **More actions**, then **Edit**. The **Privacy** list there offers the same audiences (it reads Everyone, Logged-in Members, Followers Only, Connections Only and Only Me, and with MediaVerse Pro adds Specific People). Choose **Specific People** and a search box appears: type a name, press each member you want to add, then **Save changes**. Only those members can open the photo or video, and only you and the site's moderators see who is on the list. A change that is refused shows a message instead of closing the panel.
 
 If the site owner has turned off **Allow Users to Set Privacy** in MediaVerse's settings, members are not offered a choice: the upload tray, the Edit panel and the album form each say so, and everything takes the site's default privacy.
 

@@ -739,6 +739,44 @@ body.bn-lightbox-open { overflow: hidden; }
 .bn-lightbox__field-check { inline-size: 16px; block-size: 16px; min-block-size: 0; }
 textarea.bn-lightbox__field-input { min-block-size: 72px; }
 
+/* "Specific People": who is on the list, and the members a search found. */
+.bn-lightbox__field[hidden],
+.bn-lightbox__people[hidden] { display: none; }
+.bn-lightbox__people,
+.bn-lightbox__people-results {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var( --bn-s2 );
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.bn-lightbox__people-results:empty { display: none; }
+.bn-lightbox__people-results .bn-lightbox__field-hint { margin: 0; }
+.bn-lightbox__person {
+	display: inline-flex;
+	align-items: center;
+	min-block-size: var( --bn-tap, 40px );
+	padding-inline-start: var( --bn-s3 );
+	border-radius: 999px;
+	background: var( --bn-sunken );
+	color: var( --bn-ink );
+	font-size: var( --bn-text-sm );
+}
+.bn-lightbox__person button {
+	inline-size: var( --bn-tap, 40px );
+	block-size: var( --bn-tap, 40px );
+	border: 0;
+	border-radius: 50%;
+	background: none;
+	color: var( --bn-ink-2 );
+	font-size: 18px;
+	line-height: 1;
+	cursor: pointer;
+}
+.bn-lightbox__person button:hover { color: var( --bn-danger ); }
+.bn-lightbox__person button:focus-visible { outline: 2px solid var( --bn-accent ); outline-offset: -4px; }
+
 /* A checkbox field reads as "[✓] Allow downloads" on one row, not a label with a
    lone checkbox stranded beneath it. */
 .bn-lightbox__field:has( .bn-lightbox__field-check ) {

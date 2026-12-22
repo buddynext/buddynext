@@ -1230,6 +1230,106 @@
 	}
 
 	/**
+	 * The people on a "Specific People" item: names with a remove button, and a member search to add more.
+	 *
+	 * @param {Array} start People now on the list, as { id, name }.
+	 * @return {{el: HTMLElement, input: HTMLInputElement, ids: Function}} The field and the chosen ids.
+	 */
+	function peoplePicker( start ) {
+		var chosen = start.slice();
+		var timer = null;
+		var asked = 0;
+
+		var el = document.createElement( 'div' );
+		el.className = 'bn-lightbox__field';
+		el.setAttribute( 'role', 'group' );
+		el.setAttribute( 'aria-label', I18N.people || 'People who can see this' );
+
+		var chips = document.createElement( 'ul' );
+		chips.className = 'bn-lightbox__people';
+
+		var input = document.createElement( 'input' );
+		input.type = 'search';
+		input.className = 'bn-lightbox__field-input';
+		input.autocomplete = 'off';
+		input.placeholder = I18N.peopleSearch || 'Search members by name';
+
+		var results = document.createElement( 'div' );
+		results.className = 'bn-lightbox__people-results';
+		results.setAttribute( 'role', 'status' );
+
+		function note( text ) {
+			results.textContent = '';
+			if ( ! text ) { return; }
+			var p = document.createElement( 'p' );
+			p.className = 'bn-lightbox__field-hint';
+			p.textContent = text;
+			results.appendChild( p );
+		}
+
+		function drawChips() {
+			chips.textContent = '';
+			chips.hidden = 0 === chosen.length;
+			chosen.forEach( function ( person ) {
+				var li = document.createElement( 'li' );
+				li.className = 'bn-lightbox__person';
+				li.appendChild( document.createTextNode( person.name ) );
+				var x = document.createElement( 'button' );
+				x.type = 'button';
+				x.textContent = '\u00d7';
+				x.setAttribute( 'aria-label', ( I18N.peopleRemove || 'Remove %s' ).replace( '%s', function () { return person.name; } ) );
+				x.addEventListener( 'click', function () {
+					chosen = chosen.filter( function ( c ) { return c.id !== person.id; } );
+					drawChips();
+					input.focus();
+				} );
+				li.appendChild( x );
+				chips.appendChild( li );
+			} );
+		}
+
+		function drawResults( rows ) {
+			note( '' );
+			rows.forEach( function ( person ) {
+				var b = panelBtn( person.name + ( person.handle ? ' @' + person.handle : '' ), 'secondary', function () {
+					chosen.push( person );
+					drawChips();
+					input.value = '';
+					note( '' );
+					input.focus();
+				} );
+				results.appendChild( b );
+			} );
+			if ( ! rows.length ) { note( I18N.peopleNone || 'No members found.' ); }
+		}
+
+		input.addEventListener( 'input', function () {
+			var q = input.value.trim();
+			var mine = ++asked; // An answer to an older search is dropped.
+			clearTimeout( timer );
+			if ( q.length < 2 ) { note( '' ); return; }
+			timer = setTimeout( function () {
+				bnApi( '/members?search=' + encodeURIComponent( q ) + '&per_page=6' ).then( function ( data ) {
+					if ( mine !== asked ) { return; }
+					drawResults( ( data.items || [] ).map( function ( u ) {
+						return { id: parseInt( u.id || u.user_id, 10 ), name: u.display_name || u.handle || '', handle: u.handle || '' };
+					} ).filter( function ( u ) {
+						return u.id && u.name && ! chosen.some( function ( c ) { return c.id === u.id; } );
+					} ) );
+				} ).catch( function () {
+					if ( mine === asked ) { note( I18N.peopleFailed || 'Could not search members. Try again.' ); }
+				} );
+			}, 250 );
+		} );
+
+		el.appendChild( field( I18N.people || 'People who can see this', input ) );
+		el.appendChild( results );
+		el.appendChild( chips );
+		drawChips();
+		return { el: el, input: input, ids: function () { return chosen.map( function ( c ) { return c.id; } ); } };
+	}
+
+	/**
 	 * Edit title / description / privacy / download, via PATCH on the media.
 	 *
 	 * The privacy choices come from the payload's `privacy_options` rather than a
@@ -1266,6 +1366,9 @@
 		privacy.addEventListener( 'change', function () { privacyTouched = true; } );
 		// 'loggedin' is a stored synonym of 'members'.
 		var current_level = 'loggedin' === m.privacy ? 'members' : m.privacy;
+		// Sent only to those who may edit the item, by MediaVerse Pro 2.8.2+.
+		var people = Array.isArray( m.custom_users ) ? peoplePicker( m.custom_users ) : null;
+		var peopleBefore = people ? people.ids().join() : '';
 		var levelShown = false;
 		Object.keys( opts ).forEach( function ( k ) {
 			var o = document.createElement( 'option' );
@@ -1277,6 +1380,8 @@
 			o.textContent = ( v && v.label ) ? v.label : String( v );
 			// MediaVerse Pro calls its friends level "Friends Only"; on this site that is Connections.
 			if ( engineOpts && 'friends' === o.value && cfg.connectionsLabel ) { o.textContent = cfg.connectionsLabel; }
+			// An older MediaVerse Pro does not say who is on the list, so there is nothing to edit it with.
+			if ( 'custom' === o.value && ! people ) { return; }
 			if ( o.value === current_level ) { o.selected = true; levelShown = true; }
 			privacy.appendChild( o );
 		} );
@@ -1309,6 +1414,12 @@
 		// No levels to offer: no select at all, rather than a blank one that would send nothing.
 		if ( privacy.options.length > 0 ) {
 			host.appendChild( field( __( 'Privacy' ), privacy ) );
+			if ( people ) {
+				var showPeople = function () { people.el.hidden = 'custom' !== privacy.value; };
+				privacy.addEventListener( 'change', showPeople );
+				showPeople();
+				host.appendChild( people.el );
+			}
 		} else if ( privacyLocked ) {
 			var lockHint = document.createElement( 'p' );
 			lockHint.className = 'bn-lightbox__field-hint';
@@ -1345,12 +1456,28 @@
 			}
 			// Only a level the member actually chose is sent, so an item whose current level is not in
 			// the list is never changed by pressing Save on something else.
-			if ( privacyTouched && privacy.options.length > 0 ) {
+			var forPeople = people && 'custom' === privacy.value;
+			if ( forPeople && ! people.ids().length ) {
+				notify( I18N.peopleEmpty || 'Add at least one person, or choose another privacy setting.', 'error' );
+				people.input.focus();
+				return;
+			}
+			var first = Promise.resolve();
+			if ( forPeople && ( privacyTouched || people.ids().join() !== peopleBefore ) ) {
+				// The list has its own route in MediaVerse Pro; the PATCH below takes a level only.
+				first = window.buddynextRest.restFetch( '/media/' + current + '/privacy', {
+					base: REST.replace( /\/mvs\/v1$/, '/mvs-pro/v1' ),
+					nonce: cfg.nonce || '',
+					method: 'PUT',
+					body: { privacy: 'custom', custom_users: people.ids() },
+					toastOnError: false,
+				} ).then( function ( res ) { return res.ok ? res : Promise.reject( res ); } );
+			} else if ( privacyTouched && ! forPeople && privacy.options.length > 0 ) {
 				changes.privacy = privacy.value;
 			}
-			api( '/media/' + current, {
-				method: 'PATCH',
-				json: changes,
+			var editing = current;
+			first.then( function () {
+				return api( '/media/' + editing, { method: 'PATCH', json: changes } );
 			} ).then( function ( updated ) {
 				if ( updated && updated.id ) {
 					currentMedia = updated;
