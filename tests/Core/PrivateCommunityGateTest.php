@@ -347,4 +347,40 @@ class PrivateCommunityGateTest extends WP_UnitTestCase {
 		$this->assertSame( 200, $status( $member ) );
 		unregister_post_type( 'bn_test_job' );
 	}
+
+	/**
+	 * Link previews and feeds name the site, not the member, to a visitor. A blog writer keeps their name.
+	 */
+	public function test_link_previews_and_feeds_do_not_name_members(): void {
+		register_post_type( 'bn_test_job', array( 'public' => true ) );
+		$writer = self::factory()->user->create( array( 'display_name' => 'Wanda Writer' ) );
+		$member = self::factory()->user->create( array( 'display_name' => 'Mia Member', 'user_url' => 'https://mia.example' ) );
+		$blog   = self::factory()->post->create( array( 'post_author' => $writer ) );
+		$job    = self::factory()->post->create( array( 'post_author' => $member, 'post_type' => 'bn_test_job' ) );
+		PrivateCommunity::register();
+		wp_set_current_user( 0 );
+		$preview = static fn( int $id ): array => (array) get_oembed_response_data( $id, 600 );
+		$feed    = function ( int $id ): string {
+			$this->go_to( get_feed_link() );
+			setup_postdata( $GLOBALS['post'] = get_post( $id ) );
+			return (string) get_the_author();
+		};
+
+		$this->assertSame( 'Mia Member', $preview( $job )['author_name'], 'Positive control: an open community names the member.' );
+		$this->assertSame( 'Mia Member', $feed( $job ) );
+		$this->assertSame( 'https://mia.example', get_the_author_meta( 'url' ) );
+
+		update_option( PrivateCommunity::OPTION, true );
+		$this->assertSame( get_bloginfo( 'name' ), $preview( $job )['author_name'] );
+		$this->assertSame( get_home_url(), $preview( $job )['author_url'] );
+		$this->assertSame( get_bloginfo( 'name' ), $feed( $job ) );
+		$this->assertSame( '', get_the_author_meta( 'url' ), 'The Atom feed prints the website.' );
+		$this->assertSame( 'Wanda Writer', $preview( $blog )['author_name'], 'The blog stays public, with its writers.' );
+		$this->assertSame( 'Wanda Writer', $feed( $blog ) );
+
+		wp_set_current_user( self::factory()->user->create() );
+		$this->assertSame( 'Mia Member', $preview( $job )['author_name'], 'A signed-in member sees them.' );
+		wp_reset_postdata();
+		unregister_post_type( 'bn_test_job' );
+	}
 }

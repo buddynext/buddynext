@@ -45,7 +45,7 @@ Your other plugins follow the same switch:
 - **Learnomy and WPMediaVerse:** courses and media ask for login.
 - **Jetonomy has its own switch.** To close the forums too, also change Community Access in Jetonomy's settings.
 
-**What stays public:** your normal WordPress pages and blog, with the names of the people who write blog posts. Other members are left out of WordPress's own user list, author pages and sitemap.
+**What stays public:** your normal WordPress pages and blog, with the names of the people who write blog posts. Other members are left out of WordPress's own user list, author pages and sitemap, and its link previews and RSS feeds name your site instead of them.
 
 **When to use it:** turn this on if you are running a members-only or invite-only community and do not want any content visible to logged-out visitors, including search engines and people following a shared link. Leave it off for a community that is open to the public, where visitors can browse before deciding to join.
 

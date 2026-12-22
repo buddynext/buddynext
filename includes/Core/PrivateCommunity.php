@@ -139,6 +139,9 @@ final class PrivateCommunity {
 		// was named to guests. The blog stays public, and so do the people who write it.
 		add_filter( 'rest_user_query', array( self::class, 'only_blog_writers' ) );
 		add_filter( 'wp_sitemaps_users_query_args', array( self::class, 'only_blog_writers' ) );
+		add_filter( 'oembed_response_data', array( self::class, 'unnamed_link_preview' ), 10, 2 );
+		add_filter( 'the_author', array( self::class, 'unnamed_feed_author' ) );
+		add_filter( 'get_the_author_user_url', array( self::class, 'unnamed_feed_website' ), 10, 2 );
 		add_action( 'template_redirect', array( self::class, 'gate_author_page' ), 1 ); // Before redirect_canonical() names the member of ?author=5.
 
 		// Extend the same lockdown to MediaVerse's REST surface. The BN gate above
@@ -379,6 +382,52 @@ final class PrivateCommunity {
 		}
 		wp_safe_redirect( self::partner_login_url() );
 		exit;
+	}
+
+	/**
+	 * Name the site, not the member, in WordPress's link preview of something a member published.
+	 *
+	 * @since 1.3.5
+	 *
+	 * @param array<string,mixed> $data Preview data.
+	 * @param \WP_Post            $post Post being previewed.
+	 * @return array<string,mixed>
+	 */
+	public static function unnamed_link_preview( $data, $post ): array {
+		$data = (array) $data;
+		if ( self::is_enabled() && ! self::can_access() && self::is_hidden_member( (int) $post->post_author ) ) {
+			$data['author_name'] = get_bloginfo( 'name' ); // What core sends for a post without an author.
+			$data['author_url']  = get_home_url();
+		}
+		return $data;
+	}
+
+	/**
+	 * Name the site, not the member, in WordPress's RSS and Atom feeds.
+	 *
+	 * @since 1.3.5
+	 *
+	 * @param string|null $name Author's display name.
+	 * @return string|null
+	 */
+	public static function unnamed_feed_author( $name ) {
+		if ( is_feed() && self::is_enabled() && ! self::can_access() && self::is_hidden_member( (int) get_the_author_meta( 'ID' ) ) ) {
+			return get_bloginfo( 'name' );
+		}
+		return $name;
+	}
+
+	/**
+	 * Leave the member's website out of WordPress's Atom feed.
+	 *
+	 * @since 1.3.5
+	 *
+	 * @param string   $url     Author's website.
+	 * @param int|bool $user_id Author.
+	 * @return string
+	 */
+	public static function unnamed_feed_website( $url, $user_id ): string {
+		return is_feed() && self::is_enabled() && ! self::can_access() && self::is_hidden_member( (int) $user_id ) ? '' : (string) $url;
 	}
 
 	/**
