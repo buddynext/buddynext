@@ -87,6 +87,7 @@ Direct messaging and media are powered by the MediaVerse companion plugin. Buddy
 * Improve  - A post draft started on the website continues in the app, and the reverse.
 * Improve  - Activating Jetonomy on a BuddyNext site no longer opens Jetonomy's own setup wizard.
 * Improve  - Career Board, Eventonomy and WB Listora send a member on hold to the page that clears the hold.
+* Fix      - A reaction to your photo opens the post in the app, as a comment on it does.
 * Fix      - The host's name on an Eventonomy event opens their BuddyNext profile, when the visitor may see it. Needs Eventonomy 2.2.0.
 * Fix      - Events created by someone a member blocked, or who blocked them, stay out of that member's event lists. Needs Eventonomy 2.2.1.
 * Fix      - Forum topics in search, the feed and spaces follow Jetonomy's Community Access setting.

@@ -444,6 +444,8 @@ class WPMediaVerseBridge {
 		add_filter( 'buddynext_notification_should_send', array( $this, 'mute_mirror_notifications' ) );
 		// Media notifications open the post the media is in, or the media page.
 		add_filter( 'buddynext_media_notification_url', array( $this, 'media_notification_url' ), 10, 2 );
+		// After the contract listener (10), which answers with MediaVerse's own /media/ link.
+		add_filter( 'buddynext_notification_url', array( $this, 'mediaverse_notice_url' ), 20, 5 );
 
 		// Surface standalone WPMediaVerse uploads in the activity feed. The
 		// upload itself fired no feed entry before, so media shared from the
@@ -5360,6 +5362,30 @@ class WPMediaVerseBridge {
 		$link = ( is_object( $repo ) && method_exists( $repo, 'get_permalink' ) ) ? (string) $repo->get_permalink( $media_id ) : '';
 		return '' !== $link ? $link : (string) $url;
 	}
+
+	/**
+	 * A MediaVerse notice about a media item (a reaction) opens where BuddyNext's own media notices do.
+	 *
+	 * Its stored /media/ link redirects there, but only in a browser: the app cannot read it.
+	 *
+	 * Hooked on: buddynext_notification_url.
+	 *
+	 * @since 1.3.5
+	 *
+	 * @param string              $url       URL so far.
+	 * @param string              $type      Notification type.
+	 * @param int                 $actor_id  Actor (unused).
+	 * @param int                 $object_id Object id (unused).
+	 * @param array<string,mixed> $data      Row data.
+	 * @return string
+	 */
+	public function mediaverse_notice_url( $url, string $type, int $actor_id, int $object_id, array $data ): string {
+		$context = (array) ( $data['context'] ?? array() );
+		return str_starts_with( $type, 'mediaverse.' ) && 'media' === ( $context['type'] ?? '' )
+			? $this->media_notification_url( $url, (int) ( $context['id'] ?? 0 ) )
+			: (string) $url;
+	}
+
 	/**
 	 * Tell MediaVerse a member HAS a custom avatar when BuddyNext holds one.
 	 *
