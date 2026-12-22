@@ -149,7 +149,7 @@ class FeedEnrichmentTest extends \WP_UnitTestCase {
 		$this->assertArrayHasKey( 'content_html', $item, $route . ' must return formatted content; the app cannot run buddynext_format_content().' );
 
 		$this->assertArrayHasKey( 'viewer_state', $item, $route . ' must carry viewer_state, or the app needs a second round trip per screen.' );
-		foreach ( array( 'my_reaction', 'is_bookmarked', 'my_voted_option_id', 'can_edit', 'can_pin' ) as $key ) {
+		foreach ( array( 'my_reaction', 'is_bookmarked', 'my_voted_option_id', 'can_edit', 'can_delete', 'can_pin' ) as $key ) {
 			$this->assertArrayHasKey( $key, $item['viewer_state'], $route . ' viewer_state needs ' . $key . '.' );
 		}
 	}
@@ -308,7 +308,7 @@ class FeedEnrichmentTest extends \WP_UnitTestCase {
 	/**
 	 * The two builders agree field-for-field on the volatile block.
 	 *
-	 * The can_edit and can_pin fields are the deliberate exception: they are stable, so it rides the initial
+	 * The can_edit, can_delete and can_pin fields are the deliberate exception: they are stable, so it rides the initial
 	 * shape only and are not re-sent on every poll.
 	 *
 	 * @return void
@@ -320,13 +320,40 @@ class FeedEnrichmentTest extends \WP_UnitTestCase {
 		$refreshed = (array) ( $refresh['states'][ $post_id ] ?? array() );
 
 		$volatile = $item['viewer_state'];
-		unset( $volatile['can_edit'], $volatile['can_pin'] );
+		unset( $volatile['can_edit'], $volatile['can_delete'], $volatile['can_pin'] );
 
 		$this->assertSame(
 			$volatile,
 			$refreshed,
 			'The feed and the refresh route must produce an identical volatile block; drift here silently changes a card on refresh.'
 		);
+	}
+
+	/**
+	 * The author may delete a post whose edit window has closed; another member may not.
+	 * The app read Delete off can_edit, so a member lost it after an hour.
+	 *
+	 * @return void
+	 */
+	public function test_can_delete_outlives_the_edit_window(): void {
+		global $wpdb;
+		update_option( 'buddynext_post_edit_window', 60 );
+		$route = '/buddynext/v1/users/' . $this->author . '/feed';
+		$id    = (int) $this->items( $route )[0]['id'];
+		$state = fn(): array => array_column( $this->items( $route ), 'viewer_state', 'id' )[ $id ];
+		$wpdb->update( $wpdb->prefix . 'bn_posts', array( 'created_at' => gmdate( 'Y-m-d H:i:s', time() - DAY_IN_SECONDS ) ), array( 'id' => $id ) );
+		wp_cache_flush();
+
+		$this->assertFalse( $state()['can_edit'] );
+		$this->assertTrue( $state()['can_delete'] );
+
+		wp_set_current_user( self::factory()->user->create() );
+		$this->assertFalse( $state()['can_delete'] );
+		$delete = new WP_REST_Request( 'DELETE', '/buddynext/v1/posts/' . $id );
+		$this->assertSame( 403, $this->server->dispatch( $delete )->get_status() );
+
+		wp_set_current_user( $this->author );
+		$this->assertLessThan( 300, $this->server->dispatch( $delete )->get_status() );
 	}
 
 	/**

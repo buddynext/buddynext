@@ -681,12 +681,14 @@ class FeedController extends BaseRestController {
 				// The web post card's rule: own post inside the edit window, or admin,
 				// and only when the card type has an inline editor. Under-reports for space
 				// moderators (safe direction: never offers an edit the API rejects).
-				'can_edit' => $viewer > 0 && $editable_text && (
+				'can_edit'   => $viewer > 0 && $editable_text && (
 					( $viewer === $aid && PostService::within_edit_window( (string) ( $item['created_at'] ?? '' ), (string) ( $item['status'] ?? 'published' ), $viewer ) )
 					|| buddynext_can( $viewer, 'buddynext-feed/edit-any-post' )
 				),
+				// The web post card's Delete rule. No edit window and no text needed, unlike can_edit.
+				'can_delete' => $viewer > 0 && ( $viewer === $aid || buddynext_can( $viewer, 'buddynext-feed/delete-any-post' ) ),
 				// Stable too: the pin route's own rule (own, profile, published), read off the row.
-				'can_pin'  => null === PostService::pin_refusal( $item, $viewer ),
+				'can_pin'    => null === PostService::pin_refusal( $item, $viewer ),
 			);
 
 			// A poll whose deadline passed takes no vote, change or take-back: say so, so a

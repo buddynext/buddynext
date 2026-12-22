@@ -18849,6 +18849,9 @@
                             "can_edit": {
                                 "type": "boolean"
                             },
+                            "can_delete": {
+                                "type": "boolean"
+                            },
                             "can_pin": {
                                 "type": "boolean"
                             },
@@ -19160,6 +19163,9 @@
                                 "type": "boolean"
                             },
                             "can_edit": {
+                                "type": "boolean"
+                            },
+                            "can_delete": {
                                 "type": "boolean"
                             },
                             "can_pin": {
@@ -19495,6 +19501,9 @@
                                                     ]
                                                 },
                                                 "can_edit": {
+                                                    "type": "boolean"
+                                                },
+                                                "can_delete": {
                                                     "type": "boolean"
                                                 },
                                                 "can_pin": {
