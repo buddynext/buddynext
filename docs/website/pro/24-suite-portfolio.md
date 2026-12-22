@@ -62,7 +62,7 @@ When a member posts a job, a resume, a listing, a course result or an event in a
 |---|---|---|
 | **Job** (WP Career Board) | Company, place ("Remote" or the location), pay when the employer gave it, job type, and the closing date ("closes" before it, "closed" after it). The job's image follows the job: change or remove it in Career Board and the card follows. | None. The title opens the job. |
 | **Open to Work** (WP Career Board Pro) | The resume headline as the title, then the summary, up to three skills, the location, years of experience, and the resume photo. | None. The headline opens the resume. |
-| **Listing** (WB Listora) | Category, location, and the average rating with the review count once it has reviews. A review card leads with that review's own stars ("Rated 4 of 5"). | None. |
+| **Listing** (WB Listora) | Photo, category, place, the average rating with the review count once it has reviews, and the price (WB Listora 2.2.0 or later). A price or address you hide in WB Listora is not shown. A review card leads with that review's own stars ("Rated 4 of 5"). | None. |
 | **Course** (Learnomy) | Difficulty, number of lessons, length, and the price ("Free" or the amount). | **View certificate**, only on a card for an earned certificate. |
 | **Event** (Eventonomy) | Date, time, city, price and how many are going, with **Cancelled**, **Ended**, **Online**, **Members only** or **Space members** labels when they apply. A repeating event gets one card for the whole series. | **Going** and **Maybe** for a free RSVP event that has not ended. Paid, sold-out and full events open the event page. |
 
