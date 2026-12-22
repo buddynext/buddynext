@@ -969,6 +969,31 @@ class SearchService {
 	}
 
 	/**
+	 * Every author a search leaves out for a viewer: listable_author_ids() read the
+	 * other way round, for a source that filters authors in its own query.
+	 *
+	 * Reads only the few rows that hide someone (blocks, mutes, restrictions,
+	 * hide-posts suspensions, shadow bans, holds), never the members.
+	 *
+	 * @since 1.3.5
+	 *
+	 * @param int $viewer_id Viewer (0 = logged out).
+	 * @return int[] Author IDs.
+	 */
+	public function unlisted_author_ids( int $viewer_id ): array {
+		global $wpdb;
+
+		$keys = implode( ', ', array_map( static fn( $k ) => "'" . esc_sql( $k ) . "'", \BuddyNext\Auth\ApprovalGuard::hold_meta_keys() ) );
+		$sql  = "SELECT user_id FROM {$wpdb->usermeta} WHERE meta_key IN ( {$keys} ) AND meta_value NOT IN ( '', '0' )";
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- escaped meta keys.
+		$held = (array) $wpdb->get_col( $sql );
+		$ids  = array_merge( $held, buddynext_service( 'privacy' )->hidden_member_ids( $viewer_id ), buddynext_service( 'blocks' )->mute_or_restrict_ids( $viewer_id ) );
+
+		return array_values( array_unique( array_map( 'intval', $ids ) ) );
+	}
+
+	/**
 	 * Search the index for the given query string.
 	 *
 	 * Uses FULLTEXT MATCH … AGAINST when the ft_search index exists on the

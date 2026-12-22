@@ -1152,6 +1152,35 @@ class BlockService {
 	}
 
 	/**
+	 * Members the given user muted or restricted, and those who muted or restricted them.
+	 *
+	 * @since 1.3.5
+	 *
+	 * @param int $user_id Viewing member (0 = logged out: nobody).
+	 * @return int[] Distinct member ids.
+	 */
+	public function mute_or_restrict_ids( int $user_id ): array {
+		if ( $user_id <= 0 ) {
+			return array();
+		}
+
+		global $wpdb;
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- one indexed read per search.
+		$ids = $wpdb->get_col(
+			$wpdb->prepare(
+				"SELECT blocked_id FROM {$wpdb->prefix}bn_blocks WHERE blocker_id = %d AND type IN ( 'mute', 'restrict' )
+				 UNION
+				 SELECT blocker_id FROM {$wpdb->prefix}bn_blocks WHERE blocked_id = %d AND type IN ( 'mute', 'restrict' )",
+				$user_id,
+				$user_id
+			)
+		);
+		// phpcs:enable
+
+		return array_map( 'intval', (array) $ids );
+	}
+
+	/**
 	 * The same as block_related_ids() for many members in one read, for a background batch.
 	 *
 	 * Not cached, so a batch sees a block made since the last one.

@@ -2561,22 +2561,15 @@ class WPMediaVerseBridge {
 	}
 
 	/**
-	 * How many matching library items the search Media tab walks.
-	 *
-	 * Shortcut: MediaVerse's query cannot exclude authors, so the hidden-author and
-	 * per-item checks run in PHP over this window and the tab counts only what
-	 * passed; a library with more matches than this lists the first ones. Upgrade
-	 * when MediaVerse's query takes an author exclusion.
-	 */
-	private const SEARCH_LIBRARY_WINDOW = 200;
-
-	/**
 	 * Media library items for the search Media tab: MediaVerse's own items whose
-	 * title or description match. MediaVerse owns the rules (its member privacy
-	 * rule, published and approved only, never a chat file or a document, blocks
-	 * either way, and its can_view() on every item); search's own author rules
-	 * then drop items by authors it hides (the read rule, mute and restrict either
-	 * way, an approval hold). The total counts only what passed.
+	 * title, description or tag matches. MediaVerse owns the rules (its member
+	 * privacy rule, published and approved only, never a chat file or a document,
+	 * blocks either way); its query also leaves out the authors search hides (the
+	 * read rule, mute and restrict either way, an approval hold), so pages and total
+	 * are exact however large the library is. Each item of the page is still asked
+	 * for its can_view() and its author, and one that fails leaves the total too.
+	 * MediaVerse before 2.8.2 ignores the author and tag arguments: a page can then
+	 * be short, never wrong.
 	 *
 	 * Hooked on: buddynext_search_media_library.
 	 *
@@ -2589,7 +2582,7 @@ class WPMediaVerseBridge {
 	 */
 	public function search_media_library( $result, string $query, int $viewer_id, int $limit, int $offset ) {
 		$repo = MediaClient::repo();
-		if ( null !== $result || '' === $query || ! is_object( $repo ) || ! method_exists( $repo, 'query' ) ) {
+		if ( null !== $result || '' === $query || ! is_object( $repo ) || ! method_exists( $repo, 'query' ) || ! method_exists( $repo, 'query_count' ) ) {
 			return $result;
 		}
 
@@ -2602,33 +2595,35 @@ class WPMediaVerseBridge {
 			);
 		}
 
-		$rows = (array) $repo->query(
-			array(
-				'search'            => $query,
-				'privacy'           => 'visible',
-				'viewer_id'         => $viewer_id,
-				'moderation_status' => 'approved',
-				'limit'             => self::SEARCH_LIBRARY_WINDOW,
-				'offset'            => 0,
-			)
+		$search = buddynext_service( 'search' );
+		$args   = array(
+			'search'            => $query,
+			'search_tags'       => true,
+			'privacy'           => 'visible',
+			'viewer_id'         => $viewer_id,
+			'moderation_status' => 'approved',
+			'authors_not_in'    => $search->unlisted_author_ids( $viewer_id ),
 		);
+		$total  = (int) $repo->query_count( $args );
+		$rows   = $limit > 0 && $total > $offset
+			? (array) $repo->query(
+				$args + array(
+					'limit'  => $limit,
+					'offset' => max( 0, $offset ),
+				)
+			)
+			: array();
 		if ( $rows && method_exists( $repo, 'prefetch' ) ) {
 			$repo->prefetch( array_map( 'intval', array_column( $rows, 'media_id' ) ) );
 		}
 
-		$listable = buddynext_service( 'search' )->listable_author_ids( array_column( $rows, 'post_author' ), $viewer_id );
-		$visible  = array();
+		$listable = $search->listable_author_ids( array_column( $rows, 'post_author' ), $viewer_id );
+		$items    = array();
 		foreach ( $rows as $row ) {
-			$id     = (int) ( $row['media_id'] ?? 0 );
-			$author = (int) ( $row['post_author'] ?? 0 );
-			if ( $id > 0 && in_array( $author, $listable, true ) && $privacy->can_view( $id, $viewer_id ) ) {
-				$visible[] = $row;
+			$id = (int) ( $row['media_id'] ?? 0 );
+			if ( $id <= 0 || ! in_array( (int) ( $row['post_author'] ?? 0 ), $listable, true ) || ! $privacy->can_view( $id, $viewer_id ) ) {
+				continue;
 			}
-		}
-
-		$items = array();
-		foreach ( array_slice( $visible, max( 0, $offset ), max( 0, $limit ) ) as $row ) {
-			$id      = (int) $row['media_id'];
 			$title   = (string) ( $row['title'] ?? '' );
 			$items[] = array(
 				'object_type' => 'media',
@@ -2644,7 +2639,7 @@ class WPMediaVerseBridge {
 
 		return array(
 			'items' => $items,
-			'total' => count( $visible ),
+			'total' => max( 0, $total - ( count( $rows ) - count( $items ) ) ),
 		);
 	}
 
