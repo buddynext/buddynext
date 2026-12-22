@@ -255,7 +255,7 @@ Top-level response keys:
 | `links` | object | Website pages the app may open, by name: `home`, `login`, `lost_password`, `register` (absent when sign-up is closed), `privacy_policy`, `terms`. A key is present only when the site has that page. Since 1.3.5. |
 | `locale` | object | `default`, `languages`, and `strings_version` (cache-bust integer for the translated-strings fetch; filter `buddynext_app_strings_version`). |
 | `auth` | object | How the app signs a member in here: `social_providers`, `twofactor`, `register` (any sign-up accepted, invite links included), `register_mode` (open, approval, invite or closed; show Sign up only for open and approval), `app_passwords_available`, `connect_url`, `connect_schemes`. An absent key means "use the legacy authorize flow". |
-| `posting` | object | What the web composer reads: `default_privacy`, `edit_window_minutes`, `link_preview`, `emoji_picker`, `media_max_mb`, `report_reasons`. |
+| `posting` | object | What the web composer reads: `default_privacy`, `edit_window_minutes`, `link_preview`, `emoji_picker`, `media_max_mb`, `media_max_count` (files per post), `can_schedule`, `can_members_only` (for the main feed; in a space its owner and moderators may too), `report_reasons`. `media_max_count`, `can_schedule` and `can_members_only` since 1.3.5. |
 | `spaces` | object | What the create-space form needs: `can_create`, `create_blocked_reason` (plain sentence saying why not, the create route's own refusal text, no link; `null` when the viewer can create), `types` (each `key`, `label`, `join`), `default_type`, `default_category`, `sub_spaces`. |
 | `settings_tabs` | array | The Settings hub sections as `{ slug, label, url }`, add-on sections included. |
 

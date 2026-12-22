@@ -481,6 +481,11 @@ class AppConfigController {
 			'link_preview'        => (bool) get_option( 'buddynext_enable_link_preview', true ),
 			'emoji_picker'        => (bool) get_option( 'buddynext_enable_emoji_picker', true ),
 			'media_max_mb'        => \BuddyNext\Bridges\WPMediaVerseBridge::media_max_mb( get_current_user_id() ),
+			'media_max_count'     => \BuddyNext\Feed\PostService::max_media_per_post(),
+			// Controls the web composer shows only to who may use them. In a space the viewer's role
+			// there decides members-only as well (owner or moderator).
+			'can_schedule'        => buddynext_feature_enabled( 'scheduled-posts' ) && buddynext_can( get_current_user_id(), 'buddynext-feed/schedule-post' ),
+			'can_members_only'    => buddynext_service( 'post_service' )->can_gate_post( get_current_user_id(), 0 ),
 			'report_reasons'      => $reasons,
 			// Where this member writes an article (null: nowhere). One answer with the web.
 			'article_provider'    => $this->article_provider(),

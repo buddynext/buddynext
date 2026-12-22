@@ -5039,6 +5039,20 @@
                             "type": "integer",
                             "default": 1
                         }
+                    },
+                    {
+                        "name": "filter",
+                        "in": "query",
+                        "required": false,
+                        "description": "received (default): requests waiting for you. sent: requests you sent that are still pending, with total and sent_at.",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "received",
+                                "sent"
+                            ],
+                            "default": "received"
+                        }
                     }
                 ],
                 "responses": {
@@ -17959,7 +17973,18 @@
                                     "type": "string"
                                 },
                                 "items": {
-                                    "type": "array"
+                                    "type": "array",
+                                    "items": {
+                                        "type": "object",
+                                        "properties": {
+                                            "object_type": {
+                                                "type": "string"
+                                            },
+                                            "object_id": {
+                                                "type": "integer"
+                                            }
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -18403,6 +18428,15 @@
                             "media_max_mb": {
                                 "type": "integer"
                             },
+                            "media_max_count": {
+                                "type": "integer"
+                            },
+                            "can_schedule": {
+                                "type": "boolean"
+                            },
+                            "can_members_only": {
+                                "type": "boolean"
+                            },
                             "report_reasons": {
                                 "type": "array",
                                 "items": {
@@ -18593,6 +18627,15 @@
                             "string",
                             "null"
                         ]
+                    },
+                    "space_name": {
+                        "type": "string"
+                    },
+                    "space_slug": {
+                        "type": "string"
+                    },
+                    "action_line": {
+                        "type": "string"
                     },
                     "shared_post_id": {
                         "type": [
@@ -19031,6 +19074,15 @@
                             "null"
                         ]
                     },
+                    "space_name": {
+                        "type": "string"
+                    },
+                    "space_slug": {
+                        "type": "string"
+                    },
+                    "action_line": {
+                        "type": "string"
+                    },
                     "shared_post_id": {},
                     "type": {
                         "type": "string"
@@ -19247,6 +19299,15 @@
                                                 "string",
                                                 "null"
                                             ]
+                                        },
+                                        "space_name": {
+                                            "type": "string"
+                                        },
+                                        "space_slug": {
+                                            "type": "string"
+                                        },
+                                        "action_line": {
+                                            "type": "string"
                                         },
                                         "shared_post_id": {
                                             "type": [
@@ -20066,6 +20127,9 @@
                             }
                         }
                     },
+                    "profile_url": {
+                        "type": "string"
+                    },
                     "account_status": {
                         "type": "object",
                         "properties": {
@@ -20242,6 +20306,9 @@
                         }
                     },
                     "pending_email": {
+                        "type": "string"
+                    },
+                    "profile_url": {
                         "type": "string"
                     },
                     "privacy": {
@@ -20927,6 +20994,9 @@
                             "string",
                             "null"
                         ]
+                    },
+                    "url": {
+                        "type": "string"
                     }
                 }
             },
@@ -21265,6 +21335,9 @@
                             "string",
                             "null"
                         ]
+                    },
+                    "url": {
+                        "type": "string"
                     }
                 }
             },
@@ -21292,6 +21365,18 @@
                     "joined_at_gmt": {
                         "type": "string",
                         "format": "date-time"
+                    },
+                    "is_following": {
+                        "type": "boolean"
+                    },
+                    "is_pending": {
+                        "type": "boolean"
+                    },
+                    "can_follow": {
+                        "type": "boolean"
+                    },
+                    "can_unfollow": {
+                        "type": "boolean"
                     }
                 }
             },
@@ -21753,6 +21838,9 @@
                                     "group": {
                                         "type": "string"
                                     },
+                                    "group_label": {
+                                        "type": "string"
+                                    },
                                     "can_email": {
                                         "type": "boolean"
                                     },
@@ -21777,6 +21865,9 @@
                                         "type": "string"
                                     },
                                     "group": {
+                                        "type": "string"
+                                    },
+                                    "group_label": {
                                         "type": "string"
                                     },
                                     "can_email": {
@@ -21805,6 +21896,9 @@
                                     "group": {
                                         "type": "string"
                                     },
+                                    "group_label": {
+                                        "type": "string"
+                                    },
                                     "can_email": {
                                         "type": "boolean"
                                     },
@@ -21829,6 +21923,9 @@
                                         "type": "string"
                                     },
                                     "group": {
+                                        "type": "string"
+                                    },
+                                    "group_label": {
                                         "type": "string"
                                     },
                                     "can_email": {
@@ -21857,6 +21954,9 @@
                                     "group": {
                                         "type": "string"
                                     },
+                                    "group_label": {
+                                        "type": "string"
+                                    },
                                     "can_email": {
                                         "type": "boolean"
                                     },
@@ -21881,6 +21981,9 @@
                                         "type": "string"
                                     },
                                     "group": {
+                                        "type": "string"
+                                    },
+                                    "group_label": {
                                         "type": "string"
                                     },
                                     "can_email": {
@@ -21909,6 +22012,9 @@
                                     "group": {
                                         "type": "string"
                                     },
+                                    "group_label": {
+                                        "type": "string"
+                                    },
                                     "can_email": {
                                         "type": "boolean"
                                     },
@@ -21933,6 +22039,9 @@
                                         "type": "string"
                                     },
                                     "group": {
+                                        "type": "string"
+                                    },
+                                    "group_label": {
                                         "type": "string"
                                     },
                                     "can_email": {
@@ -21961,6 +22070,9 @@
                                     "group": {
                                         "type": "string"
                                     },
+                                    "group_label": {
+                                        "type": "string"
+                                    },
                                     "can_email": {
                                         "type": "boolean"
                                     },
@@ -21985,6 +22097,9 @@
                                         "type": "string"
                                     },
                                     "group": {
+                                        "type": "string"
+                                    },
+                                    "group_label": {
                                         "type": "string"
                                     },
                                     "can_email": {
@@ -22013,6 +22128,9 @@
                                     "group": {
                                         "type": "string"
                                     },
+                                    "group_label": {
+                                        "type": "string"
+                                    },
                                     "can_email": {
                                         "type": "boolean"
                                     },
@@ -22037,6 +22155,9 @@
                                         "type": "string"
                                     },
                                     "group": {
+                                        "type": "string"
+                                    },
+                                    "group_label": {
                                         "type": "string"
                                     },
                                     "can_email": {
@@ -22065,6 +22186,9 @@
                                     "group": {
                                         "type": "string"
                                     },
+                                    "group_label": {
+                                        "type": "string"
+                                    },
                                     "can_email": {
                                         "type": "boolean"
                                     },
@@ -22089,6 +22213,9 @@
                                         "type": "string"
                                     },
                                     "group": {
+                                        "type": "string"
+                                    },
+                                    "group_label": {
                                         "type": "string"
                                     },
                                     "can_email": {
@@ -22117,6 +22244,9 @@
                                     "group": {
                                         "type": "string"
                                     },
+                                    "group_label": {
+                                        "type": "string"
+                                    },
                                     "can_email": {
                                         "type": "boolean"
                                     },
@@ -22141,6 +22271,9 @@
                                         "type": "string"
                                     },
                                     "group": {
+                                        "type": "string"
+                                    },
+                                    "group_label": {
                                         "type": "string"
                                     },
                                     "can_email": {
@@ -22169,6 +22302,9 @@
                                     "group": {
                                         "type": "string"
                                     },
+                                    "group_label": {
+                                        "type": "string"
+                                    },
                                     "can_email": {
                                         "type": "boolean"
                                     },
@@ -22193,6 +22329,9 @@
                                         "type": "string"
                                     },
                                     "group": {
+                                        "type": "string"
+                                    },
+                                    "group_label": {
                                         "type": "string"
                                     },
                                     "can_email": {
@@ -22221,6 +22360,9 @@
                                     "group": {
                                         "type": "string"
                                     },
+                                    "group_label": {
+                                        "type": "string"
+                                    },
                                     "can_email": {
                                         "type": "boolean"
                                     },
@@ -22245,6 +22387,9 @@
                                         "type": "string"
                                     },
                                     "group": {
+                                        "type": "string"
+                                    },
+                                    "group_label": {
                                         "type": "string"
                                     },
                                     "can_email": {
@@ -22273,6 +22418,9 @@
                                     "group": {
                                         "type": "string"
                                     },
+                                    "group_label": {
+                                        "type": "string"
+                                    },
                                     "can_email": {
                                         "type": "boolean"
                                     },
@@ -22297,6 +22445,9 @@
                                         "type": "string"
                                     },
                                     "group": {
+                                        "type": "string"
+                                    },
+                                    "group_label": {
                                         "type": "string"
                                     },
                                     "can_email": {
@@ -22325,6 +22476,9 @@
                                     "group": {
                                         "type": "string"
                                     },
+                                    "group_label": {
+                                        "type": "string"
+                                    },
                                     "can_email": {
                                         "type": "boolean"
                                     },
@@ -22349,6 +22503,9 @@
                                         "type": "string"
                                     },
                                     "group": {
+                                        "type": "string"
+                                    },
+                                    "group_label": {
                                         "type": "string"
                                     },
                                     "can_email": {
@@ -22377,6 +22534,9 @@
                                     "group": {
                                         "type": "string"
                                     },
+                                    "group_label": {
+                                        "type": "string"
+                                    },
                                     "can_email": {
                                         "type": "boolean"
                                     },
@@ -22401,6 +22561,9 @@
                                         "type": "string"
                                     },
                                     "group": {
+                                        "type": "string"
+                                    },
+                                    "group_label": {
                                         "type": "string"
                                     },
                                     "can_email": {
@@ -22429,6 +22592,9 @@
                                     "group": {
                                         "type": "string"
                                     },
+                                    "group_label": {
+                                        "type": "string"
+                                    },
                                     "can_email": {
                                         "type": "boolean"
                                     },
@@ -22453,6 +22619,9 @@
                                         "type": "string"
                                     },
                                     "group": {
+                                        "type": "string"
+                                    },
+                                    "group_label": {
                                         "type": "string"
                                     },
                                     "can_email": {
@@ -22481,6 +22650,9 @@
                                     "group": {
                                         "type": "string"
                                     },
+                                    "group_label": {
+                                        "type": "string"
+                                    },
                                     "can_email": {
                                         "type": "boolean"
                                     },
@@ -22505,6 +22677,9 @@
                                         "type": "string"
                                     },
                                     "group": {
+                                        "type": "string"
+                                    },
+                                    "group_label": {
                                         "type": "string"
                                     },
                                     "can_email": {
@@ -22533,6 +22708,9 @@
                                     "group": {
                                         "type": "string"
                                     },
+                                    "group_label": {
+                                        "type": "string"
+                                    },
                                     "can_email": {
                                         "type": "boolean"
                                     },
@@ -22557,6 +22735,9 @@
                                         "type": "string"
                                     },
                                     "group": {
+                                        "type": "string"
+                                    },
+                                    "group_label": {
                                         "type": "string"
                                     },
                                     "can_email": {
@@ -22585,6 +22766,9 @@
                                     "group": {
                                         "type": "string"
                                     },
+                                    "group_label": {
+                                        "type": "string"
+                                    },
                                     "can_email": {
                                         "type": "boolean"
                                     },
@@ -22609,6 +22793,9 @@
                                         "type": "string"
                                     },
                                     "group": {
+                                        "type": "string"
+                                    },
+                                    "group_label": {
                                         "type": "string"
                                     },
                                     "can_email": {
@@ -22637,6 +22824,9 @@
                                     "group": {
                                         "type": "string"
                                     },
+                                    "group_label": {
+                                        "type": "string"
+                                    },
                                     "can_email": {
                                         "type": "boolean"
                                     },
@@ -22661,6 +22851,9 @@
                                         "type": "string"
                                     },
                                     "group": {
+                                        "type": "string"
+                                    },
+                                    "group_label": {
                                         "type": "string"
                                     },
                                     "can_email": {
@@ -22689,6 +22882,9 @@
                                     "group": {
                                         "type": "string"
                                     },
+                                    "group_label": {
+                                        "type": "string"
+                                    },
                                     "can_email": {
                                         "type": "boolean"
                                     },
@@ -22713,6 +22909,9 @@
                                         "type": "string"
                                     },
                                     "group": {
+                                        "type": "string"
+                                    },
+                                    "group_label": {
                                         "type": "string"
                                     },
                                     "can_email": {
@@ -22741,6 +22940,9 @@
                                     "group": {
                                         "type": "string"
                                     },
+                                    "group_label": {
+                                        "type": "string"
+                                    },
                                     "can_email": {
                                         "type": "boolean"
                                     },
@@ -22765,6 +22967,9 @@
                                         "type": "string"
                                     },
                                     "group": {
+                                        "type": "string"
+                                    },
+                                    "group_label": {
                                         "type": "string"
                                     },
                                     "can_email": {
@@ -22793,6 +22998,9 @@
                                     "group": {
                                         "type": "string"
                                     },
+                                    "group_label": {
+                                        "type": "string"
+                                    },
                                     "can_email": {
                                         "type": "boolean"
                                     },
@@ -22817,6 +23025,9 @@
                                         "type": "string"
                                     },
                                     "group": {
+                                        "type": "string"
+                                    },
+                                    "group_label": {
                                         "type": "string"
                                     },
                                     "can_email": {
@@ -22845,6 +23056,9 @@
                                     "group": {
                                         "type": "string"
                                     },
+                                    "group_label": {
+                                        "type": "string"
+                                    },
                                     "can_email": {
                                         "type": "boolean"
                                     },
@@ -22869,6 +23083,9 @@
                                         "type": "string"
                                     },
                                     "group": {
+                                        "type": "string"
+                                    },
+                                    "group_label": {
                                         "type": "string"
                                     },
                                     "can_email": {
@@ -22897,6 +23114,9 @@
                                     "group": {
                                         "type": "string"
                                     },
+                                    "group_label": {
+                                        "type": "string"
+                                    },
                                     "can_email": {
                                         "type": "boolean"
                                     },
@@ -22921,6 +23141,9 @@
                                         "type": "string"
                                     },
                                     "group": {
+                                        "type": "string"
+                                    },
+                                    "group_label": {
                                         "type": "string"
                                     },
                                     "can_email": {
@@ -22949,6 +23172,9 @@
                                     "group": {
                                         "type": "string"
                                     },
+                                    "group_label": {
+                                        "type": "string"
+                                    },
                                     "can_email": {
                                         "type": "boolean"
                                     },
@@ -22973,6 +23199,9 @@
                                         "type": "string"
                                     },
                                     "group": {
+                                        "type": "string"
+                                    },
+                                    "group_label": {
                                         "type": "string"
                                     },
                                     "can_email": {
@@ -23001,6 +23230,9 @@
                                     "group": {
                                         "type": "string"
                                     },
+                                    "group_label": {
+                                        "type": "string"
+                                    },
                                     "can_email": {
                                         "type": "boolean"
                                     },
@@ -23025,6 +23257,9 @@
                                         "type": "string"
                                     },
                                     "group": {
+                                        "type": "string"
+                                    },
+                                    "group_label": {
                                         "type": "string"
                                     },
                                     "can_email": {
@@ -23053,6 +23288,9 @@
                                     "group": {
                                         "type": "string"
                                     },
+                                    "group_label": {
+                                        "type": "string"
+                                    },
                                     "can_email": {
                                         "type": "boolean"
                                     },
@@ -23077,6 +23315,9 @@
                                         "type": "string"
                                     },
                                     "group": {
+                                        "type": "string"
+                                    },
+                                    "group_label": {
                                         "type": "string"
                                     },
                                     "can_email": {
@@ -23105,6 +23346,9 @@
                                     "group": {
                                         "type": "string"
                                     },
+                                    "group_label": {
+                                        "type": "string"
+                                    },
                                     "can_email": {
                                         "type": "boolean"
                                     },
@@ -23129,6 +23373,9 @@
                                         "type": "string"
                                     },
                                     "group": {
+                                        "type": "string"
+                                    },
+                                    "group_label": {
                                         "type": "string"
                                     },
                                     "can_email": {

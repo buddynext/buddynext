@@ -387,6 +387,37 @@ class AppConfigControllerTest extends \WP_UnitTestCase {
 	}
 
 	/**
+	 * The composer controls follow the web composer: only an admin may gate a main-feed post,
+	 * scheduling follows its feature, and the file limit follows the owner's filter.
+	 *
+	 * @return void
+	 */
+	public function test_posting_says_what_the_viewer_may_use(): void {
+		$guest = $this->get_config()['posting'];
+		$this->assertFalse( $guest['can_schedule'], 'Guest.' );
+		$this->assertFalse( $guest['can_members_only'], 'Guest.' );
+
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'subscriber' ) ) );
+		$member = $this->get_config()['posting'];
+		$this->assertTrue( $member['can_schedule'], 'Member, feature on.' );
+		$this->assertFalse( $member['can_members_only'], 'Member.' );
+		$this->assertSame( \BuddyNext\Feed\PostService::max_media_per_post(), $member['media_max_count'] );
+
+		$ten = static fn() => 10;
+		add_filter( 'buddynext_max_media_per_post', $ten );
+		$this->assertSame( 10, $this->get_config()['posting']['media_max_count'] );
+		remove_filter( 'buddynext_max_media_per_post', $ten );
+
+		$saved = get_option( 'buddynext_features', array() );
+		update_option( 'buddynext_features', array_merge( (array) $saved, array( 'scheduled-posts' => false ) ) );
+		$this->assertFalse( $this->get_config()['posting']['can_schedule'], 'Feature off.' );
+		update_option( 'buddynext_features', $saved );
+
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		$this->assertTrue( $this->get_config()['posting']['can_members_only'], 'Admin.' );
+	}
+
+	/**
 	 * The app gets the composer counts with the provider for a writer, and no
 	 * provider (no links, no counts) for anyone who cannot write.
 	 *

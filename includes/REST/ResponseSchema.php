@@ -1912,6 +1912,9 @@ final class ResponseSchema {
 						'link_preview'        => array( 'type' => 'boolean' ),
 						'emoji_picker'        => array( 'type' => 'boolean' ),
 						'media_max_mb'        => array( 'type' => 'integer' ),
+						'media_max_count'     => array( 'type' => 'integer' ),
+						'can_schedule'        => array( 'type' => 'boolean' ),
+						'can_members_only'    => array( 'type' => 'boolean' ),
 						'report_reasons'      => array(
 							'type'  => 'array',
 							'items' => array(

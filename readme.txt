@@ -106,6 +106,7 @@ Direct messaging and media are powered by the MediaVerse companion plugin. Buddy
 * Fix      - A reply that arrives in an open conversation shows the message it answers.
 * Fix      - The app can offer Delete on your own post at any time, as the website does, not only while the post can still be edited.
 * Fix      - The dashboard's Recent Comments no longer show a member's picture on top of the text of a lesson or media comment.
+* Dev      - The app config's posting block gains media_max_count, can_schedule and can_members_only.
 
 = 1.3.4 - December 2026 =
 
