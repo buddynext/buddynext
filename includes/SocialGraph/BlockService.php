@@ -1145,23 +1145,41 @@ class BlockService {
 			return (array) $cached;
 		}
 
-		global $wpdb;
-
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		$rows = $wpdb->get_col(
-			$wpdb->prepare(
-				"SELECT blocked_id FROM {$wpdb->prefix}bn_blocks WHERE blocker_id = %d AND type = 'block'
-				 UNION
-				 SELECT blocker_id FROM {$wpdb->prefix}bn_blocks WHERE blocked_id = %d AND type = 'block'",
-				$user_id,
-				$user_id
-			)
-		);
-
-		$result = array_values( array_unique( array_map( 'intval', (array) $rows ) ) );
+		$result = $this->block_related_map( array( $user_id ) )[ $user_id ];
 		wp_cache_set( $cache_key, $result, self::CACHE_GROUP, self::CACHE_TTL );
 
 		return $result;
+	}
+
+	/**
+	 * The same as block_related_ids() for many members in one read, for a background batch.
+	 *
+	 * Not cached, so a batch sees a block made since the last one.
+	 *
+	 * @param int[] $user_ids Viewing members.
+	 * @return array<int, int[]> Distinct ids blocked either way, keyed by every member asked for.
+	 */
+	public function block_related_map( array $user_ids ): array {
+		$user_ids = array_values( array_unique( array_filter( array_map( 'intval', $user_ids ), static fn( int $id ): bool => $id > 0 ) ) );
+		if ( ! $user_ids ) {
+			return array();
+		}
+
+		global $wpdb;
+		$in = implode( ',', $user_ids );
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL -- $in holds integers only.
+		$rows = $wpdb->get_results(
+			"SELECT blocker_id AS viewer, blocked_id AS other FROM {$wpdb->prefix}bn_blocks WHERE type = 'block' AND blocker_id IN ( {$in} )
+			 UNION
+			 SELECT blocked_id AS viewer, blocker_id AS other FROM {$wpdb->prefix}bn_blocks WHERE type = 'block' AND blocked_id IN ( {$in} )"
+		);
+		// phpcs:enable
+
+		$map = array_fill_keys( $user_ids, array() );
+		foreach ( (array) $rows as $row ) {
+			$map[ (int) $row->viewer ][] = (int) $row->other;
+		}
+		return $map;
 	}
 
 	/**

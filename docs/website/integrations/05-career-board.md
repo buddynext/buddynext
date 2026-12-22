@@ -63,6 +63,7 @@ The job board's own behavior - who can post, application rules, resume options -
 - **Job posts and public resumes can appear in the feed.** A published job and a public "open to work" resume each post a feed activity that links out to WP Career Board. Private resumes are never broadcast.
 - **Notifications are shown, not re-sent.** BuddyNext shows WP Career Board's notifications in the bell but does not re-send them by email. WP Career Board owns its own emails, so members are not notified twice. Bell notifications need WP Career Board 1.8.0 or newer; on an older version they keep arriving only through WP Career Board's own screens.
 - **Inert when WP Career Board is not installed.** Without the WP Career Board plugin, the integration does nothing - no feed activity, no search entries, no profile panels. BuddyNext checks for WP Career Board before wiring anything in, so a site without it sees no errors and no empty surfaces.
+- **One block covers both.** When a member blocks someone in the community or on the job board, neither sees the other's jobs, company or resume, and unblocking in either place undoes both. Needs WP Career Board 1.8.7 and BuddyNext Pro 1.3.5.
 - **WP Career Board owns the data.** All jobs, applications, and resumes live in WP Career Board. BuddyNext reacts to events from it and links out to its pages; it does not store or edit the listings.
 
 ## Free vs Pro
