@@ -763,6 +763,9 @@
 }
 
 .bn-dm-msg__reaction {
+	/* flex, so the live chip and the page's own are spaced the same whatever whitespace the markup has. */
+	display: inline-flex;
+	align-items: center;
 	background: var(--bn-surface);
 	border: 1px solid var(--bn-line);
 	border-radius: var(--bn-r-full);

@@ -1847,7 +1847,10 @@ class AssetService {
 				// The engine's site-wide download switch (no item = the switch alone),
 				// for live-drawn media whose payload carries no per-item answer.
 				'downloads' => \BuddyNext\Media\MediaClient::downloads_allowed( 0 ),
+				// Picture and name of every reaction on the site: a live chip can carry one this viewer cannot pick.
+				'reactions' => \BuddyNext\Reactions\ReactionService::pictures(),
 				'i18n'      => array(
+					'reaction'                  => __( 'Reaction', 'buddynext' ),
 					'sendFailed'                => __( 'Could not send. Try again.', 'buddynext' ),
 					'composeNewGroup'           => __( 'New group', 'buddynext' ),
 					'composeNewMessage'         => __( 'New message', 'buddynext' ),

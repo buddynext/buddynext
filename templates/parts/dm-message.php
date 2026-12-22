@@ -250,6 +250,10 @@ endif;
 				if ( '' === $bn_re_slug ) {
 					continue;
 				}
+				// An emoji that has no reaction here is its own picture and name.
+				$bn_re_named   = sanitize_key( $bn_re_slug ) === $bn_re_slug;
+				$bn_re_label   = $bn_re_named ? \BuddyNext\Reactions\ReactionService::label( $bn_re_slug ) : $bn_re_slug;
+				$bn_re_picture = $bn_re_named ? \BuddyNext\Core\IconService::render_emoji( $bn_re_slug, '', '' ) : '';
 				?>
 				<button
 					type="button"
@@ -257,9 +261,9 @@ endif;
 					data-bn-action="react-toggle"
 					data-slug="<?php echo esc_attr( $bn_re_slug ); ?>"
 					aria-pressed="<?php echo $bn_re_mine ? 'true' : 'false'; ?>"
-					aria-label="<?php echo esc_attr( ucfirst( $bn_re_slug ) . ' (' . $bn_re_count . ')' ); ?>"
+					aria-label="<?php echo esc_attr( $bn_re_label . ' (' . $bn_re_count . ')' ); ?>"
 				>
-					<?php echo \BuddyNext\Core\IconService::render_emoji( $bn_re_slug ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- pre-sanitized SVG. ?>
+					<?php echo '' !== $bn_re_picture ? $bn_re_picture : esc_html( $bn_re_label ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- render_emoji() escapes its img. ?>
 					<span class="bn-dm-msg__reaction-count"><?php echo (int) $bn_re_count; ?></span>
 				</button>
 			<?php endforeach; ?>

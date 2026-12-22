@@ -351,6 +351,26 @@ class ReactionService {
 	}
 
 	/**
+	 * Picture and name of every reaction the site has, whether or not the viewer may pick it.
+	 *
+	 * For drawing a reaction someone else gave. enabled_reactions() is the list to pick from.
+	 *
+	 * @since 1.3.5
+	 *
+	 * @return array<string,array{url:string,label:string}> Keyed by slug.
+	 */
+	public static function pictures(): array {
+		$pictures = array();
+		foreach ( self::available_reaction_types() as $slug ) {
+			$pictures[ $slug ] = array(
+				'url'   => IconService::emoji_url( $slug ),
+				'label' => self::label( $slug ),
+			);
+		}
+		return $pictures;
+	}
+
+	/**
 	 * Human-readable, translatable label for a reaction slug.
 	 *
 	 * Single source of truth for reaction labels across the picker, the React

@@ -31,6 +31,8 @@ import { mediaPreview, dataUrlToBlob } from '@buddynext/upload-core';
  * a fallback so the UI never breaks if the state is absent. fmt() fills
  * sprintf-style '%s'/'%d' placeholders. */
 let I18N = {};
+// Every reaction on the site, slug => { url, label } (AssetService::i18n_messages).
+let REACTIONS = {};
 // Debounce handle for the in-conversation message search.
 let dmSearchTimer = null;
 function t( k, fb ) { return ( I18N && I18N[ k ] ) || fb; }
@@ -977,7 +979,7 @@ function applyReaction( ctx, msgEl, slug ) {
 		return;
 	}
 
-	const chipOf  = ( s ) => box.querySelector( '.bn-dm-msg__reaction[data-slug="' + s + '"]' );
+	const chipOf  = ( s ) => box.querySelector( '.bn-dm-msg__reaction[data-slug="' + CSS.escape( s ) + '"]' );
 	const mineNow = box.querySelector( '.bn-dm-msg__reaction.is-mine' );
 	const mySlug  = mineNow ? mineNow.dataset.slug : null;
 
@@ -1012,7 +1014,7 @@ function applyReaction( ctx, msgEl, slug ) {
 			chip.classList.add( 'is-mine' );
 			chip.setAttribute( 'aria-pressed', 'true' );
 		} else {
-			chip = buildReactionChip( msgEl, slug, 1, true );
+			chip = buildReactionChip( slug, 1, true );
 			if ( chip ) {
 				box.appendChild( chip );
 			}
@@ -1042,26 +1044,35 @@ function reactionSaved( res ) {
 }
 
 /**
- * Build a reaction chip, cloning the glyph from this message's picker.
+ * Build a reaction chip, the same as templates/parts/dm-message.php draws it.
  *
- * @param {HTMLElement} msgEl  The .bn-dm-msg element.
  * @param {string}      slug   Reaction slug.
  * @param {number}      count  Chip count (default 1).
  * @param {boolean}     isMine Whether the viewer is among the reactors.
- * @return {HTMLElement|null} The chip, or null if the glyph is unavailable.
+ * @return {HTMLElement} The chip.
  */
-function buildReactionChip( msgEl, slug, count, isMine ) {
+function buildReactionChip( slug, count, isMine ) {
 	const n   = count > 0 ? count : 1;
-	const opt = msgEl.querySelector( '.bn-dm-msg__react-opt[data-slug="' + slug + '"]' );
+	const known = REACTIONS[ slug ];
+	// An emoji that has no reaction here is its own picture and name; a removed custom one gets a plain word.
+	const label = known ? known.label : ( /^[a-z0-9_-]+$/.test( slug ) ? t( 'reaction', 'Reaction' ) : slug );
 	const btn = document.createElement( 'button' );
 	btn.type = 'button';
 	btn.className = 'bn-dm-msg__reaction' + ( isMine ? ' is-mine' : '' );
 	btn.dataset.bnAction = 'react-toggle';
 	btn.dataset.slug = slug;
 	btn.setAttribute( 'aria-pressed', isMine ? 'true' : 'false' );
-	btn.setAttribute( 'aria-label', slug.charAt( 0 ).toUpperCase() + slug.slice( 1 ) + ' (' + n + ')' );
-	if ( opt && opt.firstElementChild ) {
-		btn.appendChild( opt.firstElementChild.cloneNode( true ) );
+	btn.setAttribute( 'aria-label', label + ' (' + n + ')' );
+	if ( known && known.url ) {
+		const img = document.createElement( 'img' );
+		img.src = known.url;
+		img.className = 'bn-emoji';
+		img.alt = '';
+		img.width = 20;
+		img.height = 20;
+		btn.appendChild( img );
+	} else {
+		btn.appendChild( document.createTextNode( label ) );
 	}
 	const countEl = document.createElement( 'span' );
 	countEl.className = 'bn-dm-msg__reaction-count';
@@ -1102,7 +1113,7 @@ function renderReactions( msgEl, reactions, myUserId ) {
 		}
 		const ids    = Array.isArray( r.user_ids ) ? r.user_ids.map( ( x ) => parseInt( x, 10 ) ) : [];
 		const isMine = myUserId ? ids.indexOf( parseInt( myUserId, 10 ) ) !== -1 : false;
-		const chip   = buildReactionChip( msgEl, slug, parseInt( r.count, 10 ) || 1, isMine );
+		const chip   = buildReactionChip( slug, parseInt( r.count, 10 ) || 1, isMine );
 		if ( chip ) {
 			box.appendChild( chip );
 		}
@@ -1572,7 +1583,9 @@ const messagesStore = store( 'buddynext/messages', {
 				return;
 			}
 			ctx.replyToId   = parseInt( msg.dataset.msgId, 10 ) || 0;
-			const bubble    = msg.querySelector( '.bn-dm-bubble' );
+			// A reply's bubble also holds the message it quotes: only its own words belong here.
+			const bubble    = msg.querySelector( '.bn-dm-bubble' )?.cloneNode( true );
+			bubble?.querySelector( '.bn-dm-bubble__quoted' )?.remove();
 			ctx.replyToText = bubble ? bubble.textContent.trim().replace( /\s+/g, ' ' ).slice( 0, 120 ) : '';
 			const input = document.getElementById( 'bn-dm-input' );
 			if ( input ) {
@@ -2714,6 +2727,7 @@ const messagesStore = store( 'buddynext/messages', {
 // The server merges the injected dictionary into this namespace's state; read
 // it once here so every t()/fmt() lookup above resolves against translated copy.
 I18N = ( messagesStore.state && messagesStore.state.i18n ) || {};
+REACTIONS = ( messagesStore.state && messagesStore.state.reactions ) || {};
 
 // Local alias so action methods can call sibling actions (sendMessage, etc.).
 const { actions } = messagesStore;
