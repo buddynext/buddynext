@@ -434,6 +434,16 @@ class NotificationService {
 	}
 
 	/**
+	 * Types that arrive and stay whatever the reader blocked or muted: moderation
+	 * notices, and a partner plugin's work notices.
+	 *
+	 * @return string[]
+	 */
+	private function ungated_types(): array {
+		return array_merge( self::MODERATION_TYPES, IntegrationNotificationListener::work_types() );
+	}
+
+	/**
 	 * Whether a notice from this sender must not reach this recipient: hidden from
 	 * them on a read, or blocked, muted or restricted by them.
 	 *
@@ -459,9 +469,6 @@ class NotificationService {
 	private function hide_hidden_senders( array $rows ): array {
 		$senders = array();
 		foreach ( $rows as $i => $row ) {
-			if ( in_array( (string) ( $row['type'] ?? '' ), self::MODERATION_TYPES, true ) ) {
-				continue;
-			}
 			$recipient = (int) ( $row['recipient_id'] ?? 0 );
 			$data      = $this->decode_data( $row['data'] ?? null );
 			$ids       = array_merge( array( (int) ( $row['sender_id'] ?? 0 ) ), array_map( 'intval', array_column( (array) ( $data['items'] ?? array() ), 'a' ) ) );
@@ -471,6 +478,7 @@ class NotificationService {
 		}
 
 		$privacy = buddynext_service( 'privacy' );
+		$ungated = $this->ungated_types();
 		$hidden  = array();
 		foreach ( $senders as $recipient => $ids ) {
 			$hidden[ $recipient ] = array_flip( $privacy->hidden_member_ids( (int) $recipient, array_values( $ids ) ) );
@@ -479,7 +487,7 @@ class NotificationService {
 		$out = array();
 		foreach ( $rows as $row ) {
 			$recipient = (int) ( $row['recipient_id'] ?? 0 );
-			if ( empty( $hidden[ $recipient ] ) || in_array( (string) ( $row['type'] ?? '' ), self::MODERATION_TYPES, true ) ) {
+			if ( empty( $hidden[ $recipient ] ) || in_array( (string) ( $row['type'] ?? '' ), $ungated, true ) ) {
 				$out[] = $row;
 				continue;
 			}
@@ -525,7 +533,7 @@ class NotificationService {
 		if ( '' === $rule ) {
 			return '';
 		}
-		$types = "'" . implode( "','", array_map( 'esc_sql', self::MODERATION_TYPES ) ) . "'";
+		$types = "'" . implode( "','", array_map( 'esc_sql', $this->ungated_types() ) ) . "'";
 		return " AND ( {$table}.type IN ( {$types} ) OR {$table}.sender_id IS NULL OR {$table}.sender_id = 0 OR {$table}.group_count > 1 OR ( 1 = 1 {$rule} ) )";
 	}
 
@@ -618,9 +626,9 @@ class NotificationService {
 
 		// The one sender gate for every notice: nothing from a member the recipient
 		// cannot see (a block either way, or the sender is hidden), or has muted or
-		// restricted. Moderation notices always arrive.
+		// restricted. Moderation and work notices always arrive.
 		$sender_id = (int) ( $data['sender_id'] ?? 0 );
-		if ( $sender_id > 0 && $sender_id !== $recipient_id && ! in_array( $type, self::MODERATION_TYPES, true ) && $this->sender_silenced( $sender_id, $recipient_id ) ) {
+		if ( $sender_id > 0 && $sender_id !== $recipient_id && $this->sender_silenced( $sender_id, $recipient_id ) && ! in_array( $type, $this->ungated_types(), true ) ) {
 			return 0;
 		}
 

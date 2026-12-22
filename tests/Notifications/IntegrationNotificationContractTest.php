@@ -324,4 +324,29 @@ class IntegrationNotificationContractTest extends \WP_UnitTestCase {
 		$items = $page['items'] ?? $page;
 		return array_values( array_filter( (array) $items, static fn( $r ) => 'jetonomy.reply_to_post' === ( $r['type'] ?? '' ) ) );
 	}
+
+	/**
+	 * A work notice (a sale, a quiz to grade) reaches a reader who blocked the
+	 * member it names, and stays listed and counted; a social one does not.
+	 */
+	public function test_a_block_hides_a_social_notice_but_never_a_work_one(): void {
+		add_filter(
+			'jetonomy_community_notification_types',
+			static fn( array $types ): array => $types + array(
+				'sale'  => array( 'label' => 'Sale', 'audience' => 'owner' ),
+				'grade' => array( 'label' => 'To grade', 'work' => true ),
+			)
+		);
+		buddynext_service( 'blocks' )->block( $this->recipient, $this->actor );
+
+		$this->fire();
+		$this->fire( array( 'type' => 'sale', 'group_key' => 'sale_1' ) );
+		$this->fire( array( 'type' => 'grade', 'group_key' => 'grade_1' ) );
+
+		$service = new \BuddyNext\Notifications\NotificationService();
+		$types   = array_column( $service->list_for_user( $this->recipient )['items'], 'type' );
+		sort( $types );
+		$this->assertSame( array( 'jetonomy.grade', 'jetonomy.sale' ), $types );
+		$this->assertSame( 2, $service->unread_count( $this->recipient ) );
+	}
 }

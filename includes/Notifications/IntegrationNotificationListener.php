@@ -364,7 +364,7 @@ class IntegrationNotificationListener implements ListenerInterface {
 		foreach ( self::sources() as $source => $info ) {
 			/**
 			 * The plugin declares its notification types on its own filter:
-			 * `{prefix}_community_notification_types` ( slug => label, description, default_on, email, audience ).
+			 * `{prefix}_community_notification_types` ( slug => label, description, default_on, email, audience, work ).
 			 */
 			$types = (array) apply_filters( $info['prefix'] . '_community_notification_types', array() );
 			foreach ( $types as $slug => $type ) {
@@ -395,6 +395,29 @@ class IntegrationNotificationListener implements ListenerInterface {
 			}
 		}
 		return $catalogue;
+	}
+
+	/**
+	 * Types about someone's work on the site, not from the person they name: a sale,
+	 * a payout request, a quiz to grade. A mute or a block must not hide them.
+	 *
+	 * A plugin says so with 'audience' => 'owner' | 'moderator', or 'work' => true.
+	 *
+	 * @since 1.3.5
+	 *
+	 * @return string[]
+	 */
+	public static function work_types(): array {
+		$work = array();
+		foreach ( self::sources() as $source => $info ) {
+			/** This filter is documented in filter_catalogue(). */
+			foreach ( (array) apply_filters( $info['prefix'] . '_community_notification_types', array() ) as $slug => $type ) {
+				if ( is_array( $type ) && ( ! empty( $type['work'] ) || in_array( $type['audience'] ?? '', array( 'owner', 'moderator' ), true ) ) ) {
+					$work[] = $source . '.' . sanitize_key( (string) $slug );
+				}
+			}
+		}
+		return $work;
 	}
 
 	/**

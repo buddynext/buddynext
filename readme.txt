@@ -107,6 +107,7 @@ Direct messaging and media are powered by the MediaVerse companion plugin. Buddy
 * Fix      - A reply that arrives in an open conversation shows the message it answers.
 * Fix      - The app can offer Delete on your own post at any time, as the website does, not only while the post can still be edited.
 * Fix      - The dashboard's Recent Comments no longer show a member's picture on top of the text of a lesson or media comment.
+* Fix      - A notice about work, such as a sale or a quiz to grade, reaches the owner or instructor even when they muted or blocked the member it names.
 * Security - The photos, videos, audio and documents of a members-only post open only for people who may read the post. They were listed in the space's Media tab and could be opened without access; files of existing posts are corrected in the background after the update.
 * Dev      - The app config's posting block gains media_max_count, can_schedule and can_members_only.
 
