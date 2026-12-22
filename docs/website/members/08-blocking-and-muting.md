@@ -40,6 +40,8 @@ Because blocking is a strong, hard-to-miss change, BuddyNext asks you to confirm
 
 > **Note:** Blocking is mutual in effect - once you block a person, the wall sits between both of you, not just on your side.
 
+A block also covers the products connected to your community. With Jetonomy, Learnomy or WB Listora active, you no longer see that person's forum posts, course reviews and lesson comments, or listing reviews. Learnomy and WB Listora need BuddyNext Pro.
+
 ### Mute
 
 Muting is the quiet option. When you mute someone, their content stops appearing for you, but nothing is cut off on their end and they are not told. There is no confirmation step - mute and unmute are a single tap, and the message that confirms it carries an **Undo** button in case you tapped by mistake. Use it when you simply want a quieter feed without making a statement.
