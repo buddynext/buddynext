@@ -3045,6 +3045,20 @@ class FeedService {
 	}
 
 	/**
+	 * Leave out the members-only posts this viewer sees only as a teaser.
+	 *
+	 * For lists of a post's files. A feed keeps such a post, as its first words. The
+	 * paywall answer is per viewer, as search asks it (SearchService::search()).
+	 *
+	 * @param int $viewer_id Viewer, 0 for a visitor.
+	 * @return string SQL starting with AND, or '' when nothing is locked.
+	 */
+	private function paywall_where( int $viewer_id ): string {
+		$locked = buddynext_service( 'post_service' )->members_only_gate( array( 'members_only' => 1 ), $viewer_id )['locked'];
+		return $locked ? sprintf( 'AND ( members_only = 0 OR user_id = %d )', $viewer_id ) : '';
+	}
+
+	/**
 	 * Count published, live posts in a space that carry at least one media
 	 * attachment — the figure the space "Media" tab badge shows.
 	 *
@@ -3064,6 +3078,7 @@ class FeedService {
 		[ $audience_sql, $audience_params ] = $this->post_audience_clause( $viewer_id );
 		// Same two exclusions as space_media_rows(), so the Media-tab badge equals the
 		// tiles the viewer actually sees (card 10264292078).
+		$paywall_where                    = $this->paywall_where( $viewer_id );
 		$excluded_where                   = $this->excluded_users_where( $viewer_id );
 		[ $hidden_where, $hidden_params ] = $this->viewer_hidden_where( $viewer_id );
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber
@@ -3075,6 +3090,7 @@ class FeedService {
 				   AND media_ids IS NOT NULL AND media_ids != '[]' AND media_ids != ''
 				   AND {$audience_sql}
 				   {$excluded_where}
+				   {$paywall_where}
 				   {$hidden_where}",
 				array_merge( array( $space_id ), $audience_params, $hidden_params )
 			)
@@ -3135,6 +3151,7 @@ class FeedService {
 		// (excluded_users_where) and posts by authors THIS viewer blocked or muted
 		// (viewer_hidden_where). Same two fragments space_feed_uncached() ANDs in, so
 		// the tiles, the media count and the feed can never disagree.
+		$paywall_where                    = $this->paywall_where( $viewer_id );
 		$excluded_where                   = $this->excluded_users_where( $viewer_id );
 		[ $hidden_where, $hidden_params ] = $this->viewer_hidden_where( $viewer_id );
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber
@@ -3146,6 +3163,7 @@ class FeedService {
 				   AND media_ids IS NOT NULL AND media_ids != '[]' AND media_ids != ''
 				   AND {$audience_sql}
 				   {$excluded_where}
+				   {$paywall_where}
 				   {$hidden_where}
 				 ORDER BY created_at DESC, id DESC
 				 LIMIT %d OFFSET %d",
@@ -3216,6 +3234,7 @@ class FeedService {
 		[ $audience_sql, $audience_params ] = $this->post_audience_clause( $viewer_id );
 		// Same two exclusions as space_media_rows() so the flat gallery never surfaces
 		// a suspended or viewer-blocked author's media (card 10264292078).
+		$paywall_where                    = $this->paywall_where( $viewer_id );
 		$excluded_where                   = $this->excluded_users_where( $viewer_id );
 		[ $hidden_where, $hidden_params ] = $this->viewer_hidden_where( $viewer_id );
 		$cursor_where                     = $this->cursor_where( $cursor );
@@ -3228,6 +3247,7 @@ class FeedService {
 				   AND media_ids IS NOT NULL AND media_ids != '[]' AND media_ids != ''
 				   AND {$audience_sql}
 				   {$excluded_where}
+				   {$paywall_where}
 				   {$hidden_where}
 				   {$cursor_where}
 				 ORDER BY created_at DESC, id DESC

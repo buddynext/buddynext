@@ -34,7 +34,7 @@ There are three ways to protect content: a members-only community post, an inlin
 
 ### Lock a community post
 
-A site administrator, or a moderator of the space being posted in, can lock a community post. In the post composer open the audience menu and choose **Members only** ("Non-members see a teaser and a join prompt"). Inside a space the composer shows a **Members only** lock button instead. Members who hold the **View Protected Content** perk on their plan, administrators, and the post's author see the full post. Everyone else sees a teaser and a join prompt.
+A site administrator, or a moderator of the space being posted in, can lock a community post. In the post composer open the audience menu and choose **Members only** ("Non-members see a teaser and a join prompt"). Inside a space the composer shows a **Members only** lock button instead. Members who hold the **View Protected Content** perk on their plan, administrators, and the post's author see the full post. Everyone else sees a teaser and a join prompt. The post's photos, videos, audio and documents are locked with it: they are left out of the space's Media tab and cannot be opened from a direct link. A file its author also shares in an unlocked post stays open there.
 
 | Setting | What it does | Default |
 |---|---|---|

@@ -535,8 +535,10 @@ class Installer {
 	 *      restores reading them as stored. No table change.
 	 * 83 - discussion cards of a Jetonomy community that is closed to guests move to 'members'
 	 *      (JetonomyBridge::sync_card_audience). No table change.
+	 * 84 - the one-time media privacy repair runs once more: files of a members-only post were stored
+	 *      as open as an ordinary post's. No table change.
 	 */
-	private const SCHEMA_VERSION = 83;
+	private const SCHEMA_VERSION = 84;
 
 	/**
 	 * Bump when a default in email_default_history() changes, so the upgrade moves
@@ -1627,6 +1629,11 @@ class Installer {
 		// v83: a guest read the feed cards of a Jetonomy community that is closed to guests.
 		if ( $bn_stored_schema < 83 ) {
 			\BuddyNext\Bridges\JetonomyBridge::sync_card_audience();
+		}
+
+		// v84: files of members-only posts were stored open. The repair is queued again on the next request.
+		if ( $bn_stored_schema < 84 ) {
+			delete_option( 'buddynext_media_privacy_repair_queued' );
 		}
 
 		// run() is authoritative on the schema version: it stamps it when the schema
