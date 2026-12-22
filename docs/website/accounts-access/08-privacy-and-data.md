@@ -43,7 +43,7 @@ Your other plugins follow the same switch:
 - **WB Listora:** listings, categories and the map ask for login. Needs WB Listora 2.2.0.
 - **Eventonomy:** events, places and calendars ask for login.
 - **Learnomy and WPMediaVerse:** courses and media ask for login.
-- **Jetonomy has its own switch.** To close the forums too, also change Community Access in Jetonomy's settings.
+- **Jetonomy:** forums, topics and forum blocks ask for login. Needs Jetonomy 2.2.3. With an older version, also change Community Access in Jetonomy's settings.
 
 **What stays public:** your normal WordPress pages and blog, with the names of the people who write blog posts. Other members are left out of WordPress's own user list, author pages and sitemap, and its link previews and RSS feeds name your site instead of them.
 
