@@ -261,6 +261,8 @@ class JetonomyBridge {
 		add_filter( 'buddynext_discussion_card_url', array( $this, 'verify_discussion_card' ), 10, 2 );
 		// A discussion card shows its replies, votes, state and tags as the forum has them now, loaded once per page.
 		add_filter( 'buddynext_card_live', array( $this, 'live_discussion_cards' ), 10, 3 );
+		// Community Access switched in Jetonomy: the cards follow it.
+		add_action( 'update_option_jetonomy_settings', array( self::class, 'sync_card_audience' ), 10, 0 );
 
 		// Forum email choices live in BuddyNext's notification settings: one switch per
 		// forum type plus Jetonomy's own fields (Pro's digest), saved to Jetonomy.
@@ -840,6 +842,9 @@ class JetonomyBridge {
 						// or backdated topic is not announced as new today. A topic made now gets now.
 						(string) $post->created_at
 					);
+				}
+				if ( self::forum_closed_to( 0 ) ) {
+					IntegrationActivity::set_audience_by_meta( 'discussion', 'post_id', $post_id, true );
 				}
 			} else {
 				// Edited from public to private / draft / trash — WITHDRAW the card
@@ -1473,6 +1478,32 @@ class JetonomyBridge {
 	 */
 	private static function topic_is_public( int $is_private_topic, string $status, bool $is_anonymous, string $forum_visibility ): bool {
 		return 0 === $is_private_topic && ! $is_anonymous && ( '' === $status || 'publish' === $status ) && 'public' === $forum_visibility;
+	}
+
+	/**
+	 * Whether Jetonomy's own Community Access setting shuts this viewer out of every forum.
+	 *
+	 * @param int $viewer_id Viewer (0 = logged out).
+	 * @return bool
+	 */
+	private static function forum_closed_to( int $viewer_id ): bool {
+		return $viewer_id <= 0 && class_exists( '\Jetonomy\Visibility' ) && 'private' === \Jetonomy\Visibility::get_mode();
+	}
+
+	/**
+	 * Give every discussion card the audience Community Access asks for: signed-in members, or everyone.
+	 *
+	 * @return void
+	 */
+	public static function sync_card_audience(): void {
+		if ( ! class_exists( '\Jetonomy\Visibility' ) ) {
+			return;
+		}
+		$members = self::forum_closed_to( 0 );
+		// shortcut: runs in the request that saves the setting, 500 cards at a time; move to a job if a site passes about 100,000 discussion cards.
+		do {
+			$changed = ( new \BuddyNext\Feed\PostService() )->set_link_meta_members_audience( 'discussion', '', 0, $members );
+		} while ( $changed >= \BuddyNext\Feed\PostService::AUDIENCE_BATCH );
 	}
 
 	/**
@@ -5257,7 +5288,7 @@ class JetonomyBridge {
 				'layer'       => 'primary',
 				'label'       => __( 'Discussions', 'buddynext' ),
 				'priority'    => 60,
-				'condition'   => $jetonomy_active,
+				'condition'   => static fn( \BuddyNext\Nav\NavContext $c ): bool => $jetonomy_active() && ! self::forum_closed_to( $c->viewer_id ),
 				'url'         => static fn( \BuddyNext\Nav\NavContext $c ): string => trailingslashit( \BuddyNext\Core\PageRouter::profile_url( $c->subject_id ) ) . 'discussions/',
 				'count'       => fn( \BuddyNext\Nav\NavContext $c ): int => $this->discussion_count( $c->subject_id ),
 				'render'      => function ( \BuddyNext\Nav\NavContext $c ): void {
@@ -5285,6 +5316,7 @@ class JetonomyBridge {
 				// Per-space: only when THIS space's owner has enabled its dedicated
 				// discussion. A space with none (or with it toggled off) shows no tab.
 				'condition'   => fn( \BuddyNext\Nav\NavContext $c ): bool => $jetonomy_active()
+					&& ! self::forum_closed_to( $c->viewer_id )
 					&& $this->space_discussion_enabled( $c->subject_id ),
 				'url'         => function ( \BuddyNext\Nav\NavContext $c ): string {
 					return trailingslashit( \BuddyNext\Core\PageRouter::space_url( $c->subject_id ) ) . 'discussions/';
@@ -5413,13 +5445,16 @@ class JetonomyBridge {
 		if ( 'discussion' !== $type || array() === $ids || ! class_exists( 'Jetonomy\Models\Post' ) ) {
 			return $viewable;
 		}
+		if ( self::forum_closed_to( (int) $viewer ) ) {
+			return array();
+		}
 
 		global $wpdb;
 		$quiet = $wpdb->suppress_errors();
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- a fixed column name or '', and a %d list.
 		$topics = (array) $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT p.id, p.space_id, p.is_private, p.status, s.visibility{$this->anonymous_column( 'p' )}
+				"SELECT p.id, p.space_id, p.author_id, p.is_private, p.status, s.visibility{$this->anonymous_column( 'p' )}
 				   FROM {$wpdb->prefix}jt_posts p LEFT JOIN {$wpdb->prefix}jt_spaces s ON s.id = p.space_id
 				  WHERE p.id IN (" . implode( ',', array_fill( 0, count( $ids ), '%d' ) ) . ')',
 				...$ids
@@ -5434,10 +5469,18 @@ class JetonomyBridge {
 
 		$member_of = (int) $viewer > 0 ? array_flip( SearchService::viewer_space_ids( (int) $viewer ) ) : array();
 		$allowed   = array();
+		$has_rule  = class_exists( '\Jetonomy\Permissions\Permission_Engine' );
 		foreach ( $topics as $topic ) {
 			$anonymous = ! empty( $topic->is_anonymous );
 			$bn_space  = $this->space_id_for_forum( (int) $topic->space_id );
 			if ( $anonymous || 'publish' !== (string) $topic->status || $this->discussions_off( $bn_space ) ) {
+				continue;
+			}
+			// Jetonomy owns who reads a topic: community access, forum visibility, private topics and bans.
+			if ( $has_rule ) {
+				if ( \Jetonomy\Permissions\Permission_Engine::can_read_post( (int) $viewer, $topic ) ) {
+					$allowed[] = (int) $topic->id;
+				}
 				continue;
 			}
 			if ( self::topic_is_public( (int) $topic->is_private, (string) $topic->status, $anonymous, (string) $topic->visibility )
@@ -5674,7 +5717,7 @@ class JetonomyBridge {
 	 */
 	public function discussion_count( int $user_id ): int {
 		$user_id = absint( $user_id );
-		if ( $user_id <= 0 || ! class_exists( 'Jetonomy\Models\Post' ) ) {
+		if ( $user_id <= 0 || ! class_exists( 'Jetonomy\Models\Post' ) || self::forum_closed_to( get_current_user_id() ) ) {
 			return 0;
 		}
 
@@ -5768,7 +5811,7 @@ class JetonomyBridge {
 	public function user_discussions( int $user_id, int $limit = 20, string $after = '', string &$next = '' ): array {
 		$next    = '';
 		$user_id = absint( $user_id );
-		if ( $user_id <= 0 || ! class_exists( 'Jetonomy\Models\Post' ) ) {
+		if ( $user_id <= 0 || ! class_exists( 'Jetonomy\Models\Post' ) || self::forum_closed_to( get_current_user_id() ) ) {
 			return array();
 		}
 		$limit  = max( 1, min( 50, $limit ) );
@@ -6039,6 +6082,9 @@ class JetonomyBridge {
 	 * @return object[] Each row: id, title, slug, reply_count, vote_score, created_at, author_id, author_name, author_login (the handle, never the login).
 	 */
 	public function space_discussions( int $space_id, int $limit = 20 ): array {
+		if ( self::forum_closed_to( get_current_user_id() ) ) {
+			return array();
+		}
 		$rows = $this->public_space_discussions( $space_id, $limit );
 
 		// The author still sees their own private topics here, as in the forum.
@@ -6254,7 +6300,7 @@ class JetonomyBridge {
 	 * @return int
 	 */
 	public function space_discussion_count( int $space_id ): int {
-		if ( ! class_exists( 'Jetonomy\Models\Post' ) ) {
+		if ( ! class_exists( 'Jetonomy\Models\Post' ) || self::forum_closed_to( get_current_user_id() ) ) {
 			return 0;
 		}
 		$forum_id = $this->forum_id_for_space( $space_id );
@@ -6378,7 +6424,7 @@ class JetonomyBridge {
 	 * @return array Array of discussion objects with id, title, post_slug, author_name, reply_count, vote_score, created_at.
 	 */
 	public function get_related_discussions( array $discussions, string $hashtag_slug ): array {
-		if ( ! class_exists( 'Jetonomy\Models\Tag' ) ) {
+		if ( ! class_exists( 'Jetonomy\Models\Tag' ) || self::forum_closed_to( get_current_user_id() ) ) {
 			return $discussions;
 		}
 

@@ -37,7 +37,7 @@ class DiscussionSearchAccessTest extends \WP_UnitTestCase {
 		}
 		global $wpdb;
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		$wpdb->query( "CREATE TABLE IF NOT EXISTS {$wpdb->prefix}jt_posts ( id BIGINT UNSIGNED NOT NULL, space_id BIGINT UNSIGNED NOT NULL DEFAULT 0, title TEXT NULL, is_private TINYINT(1) NOT NULL DEFAULT 0, is_anonymous TINYINT(1) NOT NULL DEFAULT 0, status VARCHAR(20) NOT NULL DEFAULT 'publish', PRIMARY KEY (id) ) DEFAULT CHARSET=utf8mb4" );
+		$wpdb->query( "CREATE TABLE IF NOT EXISTS {$wpdb->prefix}jt_posts ( id BIGINT UNSIGNED NOT NULL, space_id BIGINT UNSIGNED NOT NULL DEFAULT 0, author_id BIGINT UNSIGNED NOT NULL DEFAULT 0, title TEXT NULL, is_private TINYINT(1) NOT NULL DEFAULT 0, is_anonymous TINYINT(1) NOT NULL DEFAULT 0, status VARCHAR(20) NOT NULL DEFAULT 'publish', PRIMARY KEY (id) ) DEFAULT CHARSET=utf8mb4" );
 		$wpdb->query( "CREATE TABLE IF NOT EXISTS {$wpdb->prefix}jt_spaces ( id BIGINT UNSIGNED NOT NULL, visibility VARCHAR(20) NOT NULL DEFAULT 'public', PRIMARY KEY (id) ) DEFAULT CHARSET=utf8mb4" );
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		( new JetonomyBridge() )->init();

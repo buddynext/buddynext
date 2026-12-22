@@ -533,8 +533,10 @@ class Installer {
 	 *      run() records the newest ids in the option buddynext_member_text_legacy and those rows are
 	 *      converted on read by buddynext_member_text(). No row is rewritten; deleting the option
 	 *      restores reading them as stored. No table change.
+	 * 83 - discussion cards of a Jetonomy community that is closed to guests move to 'members'
+	 *      (JetonomyBridge::sync_card_audience). No table change.
 	 */
-	private const SCHEMA_VERSION = 82;
+	private const SCHEMA_VERSION = 83;
 
 	/**
 	 * Bump when a default in email_default_history() changes, so the upgrade moves
@@ -1621,6 +1623,11 @@ class Installer {
 
 		// v81: members-only partner cards stored with an invalid privacy move to 'members'.
 		self::maybe_migrate_members_cards( $bn_stored_schema );
+
+		// v83: a guest read the feed cards of a Jetonomy community that is closed to guests.
+		if ( $bn_stored_schema < 83 ) {
+			\BuddyNext\Bridges\JetonomyBridge::sync_card_audience();
+		}
 
 		// run() is authoritative on the schema version: it stamps it when the schema
 		// is healthy and deliberately WITHHOLDS it when install_schema() recorded a

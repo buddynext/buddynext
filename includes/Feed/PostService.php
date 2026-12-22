@@ -4031,6 +4031,11 @@ class PostService {
 	}
 
 	/**
+	 * Cards one whole-type audience change takes per call.
+	 */
+	public const AUDIENCE_BATCH = 500;
+
+	/**
 	 * Set the audience of every card of a type whose link_meta id matches: signed-in members only, or everyone.
 	 *
 	 * Used through IntegrationActivity::set_audience_by_meta() when a partner item's visibility level changes.
@@ -4040,8 +4045,10 @@ class PostService {
 	 *
 	 * @since 1.3.1
 	 *
+	 * An empty $meta_key takes every card of the type, AUDIENCE_BATCH at a time: call again until fewer come back.
+	 *
 	 * @param string $type     Post type marker (e.g. 'event').
-	 * @param string $meta_key link_meta field name (e.g. 'event_id').
+	 * @param string $meta_key link_meta field name (e.g. 'event_id'), or '' for the whole type.
 	 * @param int    $value    Value to match.
 	 * @param bool   $members  True for signed-in members only, false for everyone.
 	 * @return int Cards changed.
@@ -4052,13 +4059,19 @@ class PostService {
 		$match = 'type = %s AND link_meta IS NOT NULL AND JSON_VALID( link_meta )
 			   AND CAST( JSON_UNQUOTE( JSON_EXTRACT( link_meta, %s ) ) AS UNSIGNED ) = %d';
 		$args  = array( $type, '$.' . $meta_key, $value );
+		$limit = '';
+		if ( '' === $meta_key ) {
+			$match = 'type = %s';
+			$args  = array( $type );
+			$limit = ' LIMIT ' . self::AUDIENCE_BATCH;
+		}
 		// Fixed SQL fragments, chosen by the flag; no caller input reaches them.
 		$from_privacy = $members ? "privacy IN ( 'public', 'space_members' )" : "privacy = 'members'";
 		$to_privacy   = $members ? "'members'" : "IF( COALESCE( space_id, 0 ) > 0, 'space_members', 'public' )";
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- $match is a fixed fragment that carries its own placeholders.
 		$rows = (array) $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT id, space_id FROM {$wpdb->prefix}bn_posts WHERE {$match} AND {$from_privacy}",
+				"SELECT id, space_id FROM {$wpdb->prefix}bn_posts WHERE {$match} AND {$from_privacy}{$limit}",
 				...$args
 			),
 			ARRAY_A
