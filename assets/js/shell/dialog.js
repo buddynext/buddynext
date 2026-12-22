@@ -227,6 +227,8 @@ export function bnBlockConfirm( displayName ) {
 		si( 'blockHidePosts', 'Hide their posts, comments, reactions and profile from you, and yours from them.' ),
 		si( 'blockStopContact', 'Stop them following, messaging, inviting or notifying you.' ),
 		si( 'blockRemoveLinks', 'Remove any connection or follow between you.' ),
+		// What it also hides in the partner plugins that are on, one line each.
+		...si( 'blockAlso', '' ).split( '\n' ).filter( Boolean ),
 	].forEach( function ( line ) {
 		const li = document.createElement( 'li' );
 		li.textContent = line;

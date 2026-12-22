@@ -2081,6 +2081,17 @@ class PageRouter {
 				'blockHidePosts'         => __( 'Hide their posts, comments, reactions and profile from you, and yours from them.', 'buddynext' ),
 				'blockStopContact'       => __( 'Stop them following, messaging, inviting or notifying you.', 'buddynext' ),
 				'blockRemoveLinks'       => __( 'Remove any connection or follow between you.', 'buddynext' ),
+				/**
+				 * Filters what a block also hides in partner plugins, for the "Block this member?" question.
+				 *
+				 * Each bridge that follows the block adds one plain-text sentence that continues
+				 * "Blocking this person will:".
+				 *
+				 * @since 1.3.5
+				 *
+				 * @param string[] $lines Sentences. Default empty.
+				 */
+				'blockAlso'              => implode( "\n", array_map( 'wp_strip_all_tags', (array) apply_filters( 'buddynext_block_also_hides', array() ) ) ),
 				'blockHelp'              => __( 'You can unblock from your settings at any time.', 'buddynext' ),
 				// Remove-connection confirmation (bnConfirmDisconnect).
 				/* translators: %s: the member's display name */

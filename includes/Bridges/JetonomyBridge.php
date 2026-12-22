@@ -461,6 +461,7 @@ class JetonomyBridge {
 		// (REST included); an older Jetonomy never calls them.
 		add_filter( 'jetonomy_user_is_silenced', array( $this, 'filter_jetonomy_user_is_silenced' ), 10, 2 );
 		add_filter( 'jetonomy_blocked_user_ids', array( $this, 'filter_jetonomy_blocked_user_ids' ), 10, 2 );
+		add_filter( 'buddynext_block_also_hides', static fn( array $lines ): array => array_merge( $lines, array( __( 'Hide their forum topics and replies from you.', 'buddynext' ) ) ) );
 
 		// One moderation queue: a member's flag on a topic or reply is copied into
 		// the BuddyNext queue, where Remove, Strike and Suspend work for a BuddyNext

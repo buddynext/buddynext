@@ -83,6 +83,7 @@ class EventonomyAccess {
 		add_filter( 'evnm_before_create_order', array( $this, 'refuse_held' ), 10, 2 );
 		add_filter( 'evnm_visible_space_ids_for_viewer', array( $this, 'visible_space_ids' ), 10, 2 );
 		add_filter( 'evnm_hidden_author_ids', array( $this, 'hidden_authors' ), 10, 2 );
+		add_filter( 'buddynext_block_also_hides', static fn( array $lines ): array => array_merge( $lines, array( __( 'Hide their events from you, and yours from them.', 'buddynext' ) ) ) );
 		add_filter( 'evnm_user_can_manage_event', array( $this, 'can_manage' ), 10, 4 );
 		add_filter( 'evnm_member_profile_url', array( $this, 'profile_url' ), 10, 2 );
 		add_action( 'evnm_after_update_event', array( $this, 'forget' ), 10, 1 );

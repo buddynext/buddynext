@@ -122,6 +122,7 @@ These fire after the row is written and the relationship has changed.
 | `buddynext_connection_withdrawn` | action | A pending request is withdrawn by the requester | `int $connection_id, int $requester_id, int $recipient_id` |
 | `buddynext_block` | action | One member blocks another | `int $blocker_id, int $blocked_id` |
 | `buddynext_unblock` | action | A block is removed | `int $blocker_id, int $blocked_id` |
+| `buddynext_block_also_hides` | filter | The "Block this member?" question is built. Add one plain-text sentence per thing your plugin also hides; it continues "Blocking this person will:". Since 1.3.5 | `string[] $lines` |
 | `buddynext_mute` | action | One member mutes another | `int $muter_id, int $muted_id` |
 | `buddynext_unmute` | action | A mute is removed | `int $muter_id, int $muted_id` |
 | `buddynext_privacy_preference_changed` | action | A member changes a privacy preference | `int $user_id, string $key, string $value` |

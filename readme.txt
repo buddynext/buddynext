@@ -87,6 +87,7 @@ Direct messaging and media are powered by the MediaVerse companion plugin. Buddy
 * Improve  - A post draft started on the website continues in the app, and the reverse.
 * Improve  - Activating Jetonomy on a BuddyNext site no longer opens Jetonomy's own setup wizard.
 * Improve  - Career Board, Eventonomy and WB Listora send a member on hold to the page that clears the hold.
+* Improve  - The question before you block a member also says what Career Board, Eventonomy, WB Listora and Jetonomy will hide.
 * Fix      - A reaction to your photo opens the post in the app, as a comment on it does.
 * Fix      - The host's name on an Eventonomy event opens their BuddyNext profile, when the visitor may see it. Needs Eventonomy 2.2.0.
 * Fix      - Events created by someone a member blocked, or who blocked them, stay out of that member's event lists. Needs Eventonomy 2.2.1.
@@ -105,12 +106,14 @@ Direct messaging and media are powered by the MediaVerse companion plugin. Buddy
 * Fix      - Choosing Specific People for a photo or video asks which members, and shows the list when you edit it again. Needs WPMediaVerse Pro 2.8.2.
 * Fix      - A deleted message says "This message was deleted" instead of an empty row, also in a conversation someone has open and in replies that quote it. Live updates need WPMediaVerse 2.8.2.
 * Fix      - A post with a document shows the file's name, type and size in the app too, for whoever may open it.
+* Fix      - Deleting a member no longer removes an alert that also names other people, such as "X and 3 others are going", and leaves no trace of the member's name in it.
 * Fix      - A reply that arrives in an open conversation shows the message it answers.
 * Fix      - The app can offer Delete on your own post at any time, as the website does, not only while the post can still be edited.
 * Fix      - The dashboard's Recent Comments no longer show a member's picture on top of the text of a lesson or media comment.
 * Fix      - A notice about work, such as a sale or a quiz to grade, reaches the owner or instructor even when they muted or blocked the member it names.
 * Security - The photos, videos, audio and documents of a members-only post open only for people who may read the post. They were listed in the space's Media tab and could be opened without access; files of existing posts are corrected in the background after the update.
 * Dev      - The app config's posting block gains media_max_count, can_schedule and can_members_only.
+* Dev      - New buddynext_block_also_hides filter adds a line to the question before a member is blocked.
 
 = 1.3.4 - December 2026 =
 
