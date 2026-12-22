@@ -40,6 +40,14 @@ class EventonomyAccessTest extends \WP_UnitTestCase {
 		$this->access->init();
 	}
 
+	public function test_events_of_people_blocked_either_way_are_left_out_for_that_member_only(): void {
+		( new \BuddyNext\SocialGraph\BlockService() )->block( $this->member, $this->outsider );
+
+		$this->assertSame( array( 7, $this->outsider ), apply_filters( 'evnm_hidden_author_ids', array( 7 ), $this->member ), 'With whom they hid in Eventonomy.' );
+		$this->assertSame( array( $this->member ), apply_filters( 'evnm_hidden_author_ids', array(), $this->outsider ), 'The blocked person does not see theirs either.' );
+		$this->assertSame( array(), apply_filters( 'evnm_hidden_author_ids', array(), $this->owner ), 'Nobody else is affected.' );
+	}
+
 	private function space( string $type, string $ability = '' ): int {
 		global $wpdb;
 		$id = (int) ( new SpaceService() )->create(

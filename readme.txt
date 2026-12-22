@@ -88,6 +88,7 @@ Direct messaging and media are powered by the MediaVerse companion plugin. Buddy
 * Improve  - Activating Jetonomy on a BuddyNext site no longer opens Jetonomy's own setup wizard.
 * Improve  - Career Board, Eventonomy and WB Listora send a member on hold to the page that clears the hold.
 * Fix      - The host's name on an Eventonomy event opens their BuddyNext profile, when the visitor may see it. Needs Eventonomy 2.2.0.
+* Fix      - Events created by someone a member blocked, or who blocked them, stay out of that member's event lists. Needs Eventonomy 2.2.1.
 * Fix      - Forum topics in search, the feed and spaces follow Jetonomy's Community Access setting.
 * Fix      - The repair-discussion-visibility command also corrects who can join a forum, and no longer reopens the forum of a space whose Discussions are off.
 * Fix      - A private community also closes Career Board and WB Listora pages to signed-out visitors. Needs Career Board 1.8.7 and WB Listora 2.2.0.

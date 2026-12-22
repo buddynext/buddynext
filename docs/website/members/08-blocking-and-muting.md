@@ -32,6 +32,7 @@ The block applies in both directions, and the confirmation dialog lists the same
 - They cannot follow you, message you, invite you or notify you, and you cannot do those things to them either.
 - Any connection or follow between you is removed.
 - Notifications either of you had from the other before the block disappear.
+- With Eventonomy 2.2.1 or later, you do not see each other's events in event lists. An event you registered for or saved stays in your own lists.
 
 Community moderators and site administrators still see both of you, so a block never hides anything from the people who keep the community safe. Moderation notices, such as a warning or a suspension, still reach you whoever sent them.
 

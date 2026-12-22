@@ -82,6 +82,7 @@ class EventonomyAccess {
 		add_filter( 'evnm_before_create_rsvp', array( $this, 'refuse_held' ), 10, 2 );
 		add_filter( 'evnm_before_create_order', array( $this, 'refuse_held' ), 10, 2 );
 		add_filter( 'evnm_visible_space_ids_for_viewer', array( $this, 'visible_space_ids' ), 10, 2 );
+		add_filter( 'evnm_hidden_author_ids', array( $this, 'hidden_authors' ), 10, 2 );
 		add_filter( 'evnm_user_can_manage_event', array( $this, 'can_manage' ), 10, 4 );
 		add_filter( 'evnm_member_profile_url', array( $this, 'profile_url' ), 10, 2 );
 		add_action( 'evnm_after_update_event', array( $this, 'forget' ), 10, 1 );
@@ -90,6 +91,19 @@ class EventonomyAccess {
 		foreach ( array( 'buddynext_space_member_joined', 'buddynext_space_member_left', 'buddynext_space_member_removed' ) as $bn_hook ) {
 			add_action( $bn_hook, array( $this, 'forget' ), 10, 0 );
 		}
+	}
+
+	/**
+	 * Leave events created by people hidden from this member (blocks either way, shadow bans) out of their event lists.
+	 *
+	 * @since 1.3.5
+	 *
+	 * @param mixed $ids     Members the viewer hid in Eventonomy.
+	 * @param mixed $user_id The viewer.
+	 * @return int[]
+	 */
+	public function hidden_authors( $ids, $user_id = 0 ): array {
+		return array_values( array_unique( array_merge( array_map( 'intval', (array) $ids ), buddynext_service( 'privacy' )->hidden_member_ids( (int) $user_id ) ) ) );
 	}
 
 	/**
