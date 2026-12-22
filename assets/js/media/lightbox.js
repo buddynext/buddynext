@@ -37,6 +37,7 @@
 		stage = overlay.querySelector( '[data-bn-lb-stage]' );
 		panel = {
 			author:   overlay.querySelector( '[data-bn-lb-author]' ),
+			caption:  overlay.querySelector( '[data-bn-lb-caption]' ),
 			views:    overlay.querySelector( '[data-bn-lb-views]' ),
 			comments: overlay.querySelector( '[data-bn-lb-comments]' ),
 			favorite: overlay.querySelector( '[data-bn-lb-favorite]' ),
@@ -321,6 +322,7 @@
 		resetReactions();
 		clear( panel.author );
 		clear( panel.dmAuthor );
+		renderCaption( null );
 		clear( panel.comments );
 		applyCommentsAllowed( null );
 		if ( panel.views ) { panel.views.textContent = ''; }
@@ -340,6 +342,7 @@
 		viewed.then( function () { return api( '/media/' + id ); } ).then( function ( m ) {
 			if ( current !== id ) { return; }
 			renderAuthor( m, isDM ? panel.dmAuthor : panel.author );
+			renderCaption( m );
 			applyAbuseControls( m );
 			applyCommentsAllowed( m );
 			if ( ! isDM ) {
@@ -671,6 +674,28 @@
 		holder.appendChild( sp );
 
 		target.appendChild( holder );
+	}
+
+	/**
+	 * The item's title and description, as plain text above the counts. Empty parts are left out.
+	 * MediaVerse sends the title as text and the description as filtered HTML ("&amp;" for "&").
+	 *
+	 * @param {Object|null} m Media REST response.
+	 */
+	function renderCaption( m ) {
+		if ( ! panel.caption ) { return; }
+		clear( panel.caption );
+		[ [ 'h2', 'title' ], [ 'p', 'description' ] ].forEach( function ( part ) {
+			var text = String( ( m && m[ part[ 1 ] ] ) || '' );
+			if ( 'description' === part[ 1 ] ) { text = new DOMParser().parseFromString( text, 'text/html' ).body.textContent; }
+			text = text.trim();
+			if ( ! text ) { return; }
+			var el = document.createElement( part[ 0 ] );
+			el.className = 'bn-lightbox__caption-' + part[ 1 ];
+			el.textContent = text;
+			panel.caption.appendChild( el );
+		} );
+		panel.caption.hidden = ! panel.caption.firstChild;
 	}
 
 	function resetReactions() {
@@ -1350,7 +1375,8 @@
 		var desc = document.createElement( 'textarea' );
 		desc.className = 'bn-lightbox__field-input';
 		desc.rows = 2;
-		desc.value = m.description || '';
+		// Read as a textarea's content: "&amp;" becomes "&", and any tag stays as typed instead of being dropped on save.
+		desc.innerHTML = m.description || '';
 
 		var privacy = document.createElement( 'select' );
 		privacy.className = 'bn-lightbox__field-input';
@@ -1481,6 +1507,7 @@
 			} ).then( function ( updated ) {
 				if ( updated && updated.id ) {
 					currentMedia = updated;
+					renderCaption( updated );
 					applyDownload( updated, false );
 					applyCommentsAllowed( updated );
 					syncTileDownload( parseInt( updated.id, 10 ), false === updated.allow_download );

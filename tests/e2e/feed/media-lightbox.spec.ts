@@ -7,7 +7,7 @@ import type { Page } from '@playwright/test';
 
 /**
  * J-560..J-563 media lightbox (B5), J-888-lightbox-delete-goes-to-trash,
- * J-1000-lightbox-specific-people.
+ * J-1000-lightbox-specific-people, J-1001-lightbox-caption.
  *
  * Written from the member's promise: "I tap a photo in the feed and it opens
  * full-size; I can page between the photos on a post; and my reaction / favorite
@@ -434,6 +434,51 @@ test.describe('feed / media lightbox', () => {
             await expect(editPanel.locator('select')).toHaveCount(0);
             await openEdit();
             await expect(editPanel.locator('.bn-lightbox__person'), 'the list is there when it is opened again').toHaveCount(1);
+        } finally {
+            await deletePostRest(page.request, nonce, postId).catch(() => {});
+            if (mediaId) {
+                await page.request.delete(`/wp-json/mvs/v1/media/${mediaId}?force=true`, { headers: { 'X-WP-Nonce': nonce } }).catch(() => undefined);
+            }
+        }
+    });
+
+    /**
+     * J-1001-lightbox-caption: a saved title and description show in the viewer at once, and after reopening.
+     */
+    test('J-1001 the title and description show in the viewer, right after saving and when opened again', async ({ authenticatedPage: page }, testInfo) => {
+        let postId = 0;
+        let nonce = '';
+        let mediaId = 0;
+        const stamp = Date.now().toString().slice(-6);
+        const caption = `Market day by the river ${stamp}`;
+        const shown = page.locator('.bn-lightbox [data-bn-lb-caption]');
+        const editPanel = page.locator('.bn-lightbox .bn-lightbox__owner-panel');
+        const openEdit = async () => {
+            await page.locator('.bn-lightbox [data-bn-lb-more]').click();
+            await page.locator('.bn-lightbox [data-bn-lb-edit]').click();
+        };
+        try {
+            await page.goto(urls.feed);
+            nonce = await readRestNonce(page);
+            postId = await createMediaPost(page, caption, [{ name: `j1001-${stamp}.png`, buffer: redPng }]);
+            if (postId === -1) {
+                softSkip(testInfo, 'Image tool absent: WPMediaVerse media engine is not active.');
+                return;
+            }
+            [mediaId] = await storedMediaIds(page, nonce, postId);
+            await openFirstTile(page, caption);
+            await openEdit();
+            await editPanel.getByLabel('Title').fill("Tom & Ana's walk");
+            await editPanel.getByLabel('Description').fill('Bread & cheese from the stalls.');
+            await editPanel.getByRole('button', { name: 'Save changes' }).click();
+            await expect(shown.locator('h2')).toHaveText("Tom & Ana's walk");
+            await expect(shown.locator('p'), 'an & is an &, not &amp;').toHaveText('Bread & cheese from the stalls.');
+
+            await page.reload();
+            await openFirstTile(page, caption);
+            await expect(shown.locator('p'), 'still there from the site').toHaveText('Bread & cheese from the stalls.');
+            await openEdit();
+            await expect(editPanel.getByLabel('Description')).toHaveValue('Bread & cheese from the stalls.');
         } finally {
             await deletePostRest(page.request, nonce, postId).catch(() => {});
             if (mediaId) {

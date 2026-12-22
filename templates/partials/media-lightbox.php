@@ -86,6 +86,7 @@ $bn_lb_can_interact = is_user_logged_in();
 			</header>
 
 			<div class="bn-lightbox__panel-body">
+				<div class="bn-lightbox__caption" data-bn-lb-caption hidden></div>
 				<p class="bn-lightbox__views" data-bn-lb-views></p>
 
 				<?php if ( $bn_lb_can_interact && $bn_lb_reactions ) : ?>

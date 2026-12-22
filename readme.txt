@@ -103,6 +103,7 @@ Direct messaging and media are powered by the MediaVerse companion plugin. Buddy
 * Fix      - Admin warnings that describe the current setup stay until dismissed, and notice text meets 4.5:1 contrast in light and dark mode.
 * Fix      - The unread count drops when a reply to your photo comment is withdrawn.
 * Fix      - Initials in a member's avatar are centred in the iPhone app.
+* Fix      - The photo and video viewer shows the title and description, and an edit appears as soon as it is saved.
 * Fix      - Choosing Specific People for a photo or video asks which members, and shows the list when you edit it again. Needs WPMediaVerse Pro 2.8.2.
 * Fix      - A deleted message says "This message was deleted" instead of an empty row, also in a conversation someone has open and in replies that quote it. Live updates need WPMediaVerse 2.8.2.
 * Fix      - A post with a document shows the file's name, type and size in the app too, for whoever may open it.

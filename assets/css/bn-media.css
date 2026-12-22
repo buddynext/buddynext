@@ -409,6 +409,10 @@ body.bn-lightbox-open { overflow: hidden; }
 	flex-direction: column;
 	gap: var( --bn-s3, 12px );
 }
+.bn-lightbox__caption { display: grid; gap: var( --bn-s1, 4px ); overflow-wrap: anywhere; white-space: pre-line; }
+.bn-lightbox__caption[hidden] { display: none; }
+.bn-lightbox__caption-title { margin: 0; font-size: var( --bn-text-base, 1rem ); font-weight: 600; line-height: 1.4; color: inherit; }
+.bn-lightbox__caption-description { margin: 0; font-size: var( --bn-text-sm, 0.875rem ); line-height: 1.5; color: inherit; }
 .bn-lightbox__views { margin: 0; font-size: var( --bn-text-sm, 0.875rem ); color: var( --bn-ink-3, oklch( 58% 0.008 0 ) ); }
 
 /* Reaction row. */
