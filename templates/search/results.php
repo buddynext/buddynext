@@ -234,6 +234,7 @@ if ( '' !== $raw_query ) {
 		$row->content = '' !== $content ? $content : (string) ( $item['title'] ?? '' );
 		$row->title   = (string) ( $item['title'] ?? '' );
 		$row->url     = (string) ( $item['url'] ?? '' );
+		$row->type    = (string) ( $item['object_type'] ?? '' );
 		return $row;
 	};
 
@@ -299,9 +300,13 @@ if ( '' !== $raw_query ) {
 	// BOOLEAN-MODE + media_ids join + date window now live in the service). The
 	// `date` / `sort` selections reach it through the seam, like every other type.
 	{
-		$bn_media_res          = $bn_search_service->search( $raw_query, 'media', 12, 1, $viewer_id );
+		$bn_media_active       = 'media' === $active_tab;
+		$bn_media_res          = $bn_search_service->search( $raw_query, 'media', $bn_media_active ? $bn_per_page : 12, $bn_media_active ? $bn_spage : 1, $viewer_id );
 		$results_media         = array_map( $bn_to_row, (array) ( $bn_media_res['items'] ?? array() ) );
 		$total_counts['media'] = (int) ( $bn_media_res['total'] ?? count( $results_media ) );
+	if ( $bn_media_active || 'all' === $active_tab ) {
+			$results_media = \BuddyNext\Media\MediaUrlResolver::with_pictures( $results_media );
+	}
 	}
 
 	// Extra indexed types (jobs, listings, …): generic fetch + count. The active
@@ -597,7 +602,7 @@ $bn_search_ctx = array(
 
 				<!-- Pagination (single-type tabs only; "All" shows fixed previews) -->
 				<?php
-				if ( in_array( $active_tab, array_merge( array( 'members', 'posts', 'spaces' ), $bn_extra_types ), true ) ) :
+				if ( in_array( $active_tab, array_merge( array( 'members', 'posts', 'spaces', 'media' ), $bn_extra_types ), true ) ) :
 					$bn_total_active = (int) $total_counts[ $active_tab ];
 					$bn_total_pages  = (int) ceil( $bn_total_active / $bn_per_page );
 					if ( $bn_total_pages > 1 ) :

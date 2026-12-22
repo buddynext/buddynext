@@ -4,8 +4,8 @@
  *
  * Renders the Media result section on the search results page: section
  * header (title, "shown / total" count, optional "See all" link) followed by
- * a list of `.bn-search-row--media` cards. Each card carries the author
- * byline + Media badge and a highlighted text snippet.
+ * a list of `.bn-search-row--media` cards. Each card carries the picture (an
+ * icon when there is none), the title, the description and the member.
  *
  * The composer supplies the highlight helper via `highlight_fn`; the part
  * falls back to escaped plain text when it is not callable.
@@ -14,7 +14,7 @@
  *
  * @package BuddyNext
  *
- * @var array    $media        Optional. Media rows (each exposes `object_id`, `content`, `author_id`). Default [].
+ * @var array    $media        Optional. Media rows (each exposes `object_id`, `title`, `content`, `author_id`, `url` and `picture`, see MediaUrlResolver::with_pictures()). Default [].
  * @var int      $viewer_id    Optional. Currently-viewing user ID. Default 0.
  * @var string   $query        Optional. Current search query. Default ''.
  * @var string   $active_type  Optional. Active type tab — drives "See all" visibility. Default 'all'.
@@ -75,20 +75,6 @@ $bn_active_type  = (string) $args['active_type'];
 $bn_total        = (int) $args['total_count'];
 $bn_highlight_fn = $args['highlight_fn'];
 
-$bn_initials_fn = static function ( string $name ): string {
-	$name = trim( $name );
-	if ( '' === $name ) {
-		return '?';
-	}
-	$first = mb_substr( $name, 0, 1 );
-	$last  = '';
-	$space = strrpos( $name, ' ' );
-	if ( false !== $space ) {
-		$last = mb_substr( $name, $space + 1, 1 );
-	}
-	return strtoupper( $first . $last );
-};
-
 do_action( 'buddynext_part_search_result_section_media_before', $args );
 ?>
 <section class="<?php echo esc_attr( $bn_class ); ?>" aria-labelledby="bn-search-section-media">
@@ -130,26 +116,48 @@ do_action( 'buddynext_part_search_result_section_media_before', $args );
 	<div class="bn-search-results__list">
 		<?php foreach ( $bn_media as $media_row ) : ?>
 			<?php
-			$media_author = (int) $media_row->author_id;
-			$media_user   = $media_author ? get_userdata( $media_author ) : null;
-			$media_name   = $media_user ? $media_user->display_name : __( 'Unknown', 'buddynext' );
-			$media_init   = $bn_initials_fn( $media_name );
-			$media_url    = '' !== (string) ( $media_row->url ?? '' ) ? (string) $media_row->url : \BuddyNext\Core\PageRouter::post_url( (int) $media_row->object_id );
-			$snippet_html = null !== $bn_highlight_fn
-				? (string) call_user_func( $bn_highlight_fn, (string) $media_row->content, $bn_query )
-				: esc_html( (string) $media_row->content );
+			$media_user  = get_userdata( (int) $media_row->author_id );
+			$media_name  = $media_user ? $media_user->display_name : __( 'Unknown', 'buddynext' );
+			$media_url   = '' !== (string) ( $media_row->url ?? '' ) ? (string) $media_row->url : \BuddyNext\Core\PageRouter::post_url( (int) $media_row->object_id );
+			$media_kind  = (string) ( $media_row->picture['kind'] ?? '' );
+			$media_src   = (string) ( $media_row->picture['src'] ?? '' );
+			$media_title = trim( (string) ( $media_row->title ?? '' ) );
+			$media_text  = trim( (string) $media_row->content );
+			// The indexed text of a library item starts with its title, which has its own line here.
+			if ( '' !== $media_title && str_starts_with( $media_text, $media_title ) ) {
+				$media_text = trim( substr( $media_text, strlen( $media_title ) ) );
+			}
+			// A post has no title: its own words are the link.
+			if ( '' === $media_title ) {
+				$media_title = $media_text;
+				$media_text  = '';
+			}
+			$media_mark = static fn( string $text ): string => null !== $bn_highlight_fn
+				? (string) call_user_func( $bn_highlight_fn, $text, $bn_query )
+				: esc_html( $text );
+			$media_icon = array(
+				'video' => 'play',
+				'audio' => 'music',
+			)[ $media_kind ] ?? 'image';
 			?>
 			<article class="bn-card bn-search-row bn-search-row--media" data-interactive>
-				<header class="bn-search-row__head">
-					<span class="bn-avatar" data-size="sm" aria-hidden="true">
-						<?php echo esc_html( $media_init ); ?>
-					</span>
+				<span class="bn-search-row__pic" aria-hidden="true">
+					<?php if ( '' !== $media_src ) : ?>
+						<img src="<?php echo esc_url( $media_src ); ?>" alt="" loading="lazy" decoding="async">
+					<?php endif; ?>
+					<?php if ( '' === $media_src || 'video' === $media_kind ) : ?>
+						<span class="bn-search-row__pic-icon"><?php buddynext_icon( $media_icon ); ?></span>
+					<?php endif; ?>
+				</span>
+				<span class="bn-search-row__info">
+					<a class="bn-search-row__title bn-search-row__open" href="<?php echo esc_url( $media_url ); ?>">
+						<span><?php echo $media_mark( $media_title ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- highlight_fn returns safe HTML. ?></span>
+					</a>
+					<?php if ( '' !== $media_text ) : ?>
+						<span class="bn-search-row__meta"><?php echo $media_mark( $media_text ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- highlight_fn returns safe HTML. ?></span>
+					<?php endif; ?>
 					<span class="bn-search-row__author"><?php echo esc_html( $media_name ); ?></span>
-					<span class="bn-badge" data-tone="info"><?php esc_html_e( 'Media', 'buddynext' ); ?></span>
-				</header>
-				<a class="bn-search-row__text bn-search-row__open" href="<?php echo esc_url( $media_url ); ?>">
-					<?php echo $snippet_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- highlight_fn returns safe HTML. ?>
-				</a>
+				</span>
 			</article>
 		<?php endforeach; ?>
 	</div>

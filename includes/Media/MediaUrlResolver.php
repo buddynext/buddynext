@@ -165,4 +165,55 @@ class MediaUrlResolver {
 		}
 		return $out;
 	}
+
+	/**
+	 * Give each media search result its picture: a library item's own, or the first photo,
+	 * video or audio of a post. One query for the posts and one preload for the media,
+	 * however long the page is.
+	 *
+	 * `picture` holds only what the current viewer may see (see descriptor()); an item with
+	 * nothing to show has an empty `kind` and `src`.
+	 *
+	 * @since 1.3.5
+	 *
+	 * @param array<int,\stdClass> $rows Result rows with `type` ('media' or 'post') and `object_id`.
+	 * @return array<int,\stdClass> The same rows, each with `picture` => { kind, src }.
+	 */
+	public static function with_pictures( array $rows ): array {
+		$post_ids = array();
+		foreach ( $rows as $row ) {
+			if ( 'media' !== $row->type ) {
+				$post_ids[] = (int) $row->object_id;
+			}
+		}
+
+		$first = array();
+		foreach ( $post_ids ? buddynext_service( 'post_service' )->get_many( $post_ids ) : array() as $post ) {
+			$first[ (int) $post['id'] ] = (int) ( array_values( (array) $post['media_ids'] )[0] ?? 0 );
+		}
+
+		$media_ids = array();
+		foreach ( $rows as $row ) {
+			$row->media_id = 'media' === $row->type ? (int) $row->object_id : ( $first[ (int) $row->object_id ] ?? 0 );
+			$media_ids[]   = $row->media_id;
+		}
+		buddynext_service( 'feed' )->prime_media( array( array( 'media_ids' => $media_ids ) ) );
+
+		$repo = MediaClient::repo();
+		foreach ( $rows as $row ) {
+			$media = self::descriptors( array( $row->media_id ) )[0] ?? null;
+			$src   = (string) ( $media['thumb'] ?? '' );
+			// A result picture is small: ask for the medium size before the feed's large one.
+			if ( '' !== $src && method_exists( $repo, 'get_thumbnail_url_for_viewer' ) ) {
+				$medium = (string) $repo->get_thumbnail_url_for_viewer( $row->media_id, 'thumb_medium' );
+				$src    = '' !== $medium ? $medium : $src;
+			}
+			$row->picture = array(
+				'kind' => (string) ( $media['type'] ?? '' ),
+				'src'  => $src,
+			);
+		}
+
+		return $rows;
+	}
 }
