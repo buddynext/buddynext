@@ -1014,17 +1014,17 @@ html[data-bn-font-scale="120"] { --bn-text-scale: 1.2; }
  * differently, and three of them getting it wrong.
  */
 /* A screen with the sticky Save bar (.bn-ep-save-bar: profile edit, notification
-   preferences) pins that bar to the bottom, and the toast used to land on top of
+   preferences; .bn-space-settings__savebar: space settings, while it shows) pins that bar to the bottom, and the toast used to land on top of
    it: at 390px it covered "Unsaved changes" and most of the Save button, and took
    the tap, so after a refused save the member could not press Save again until
    the toast left. The toast sits above the bar on every width. */
-body:has(.bn-ep-save-bar) .bn-toast-container {
+body:has(:is(.bn-ep-save-bar, .bn-space-settings__savebar:not([hidden]))) .bn-toast-container {
 	bottom: calc(var(--bn-save-bar-h) + var(--bn-s4) + var(--bn-cookie-h, 0px));
 }
 
 /* MediaVerse's floating chat button (bottom: 20px + --mvs-chat-offset-bottom) sat on
    the Save button and took part of its taps; it clears the bar the same way. */
-body:has(.bn-ep-save-bar) {
+body:has(:is(.bn-ep-save-bar, .bn-space-settings__savebar:not([hidden]))) {
 	--mvs-chat-offset-bottom: var(--bn-save-bar-h);
 }
 
@@ -1034,11 +1034,11 @@ body:has(.bn-ep-save-bar) {
 		bottom: calc(var(--bn-mobile-nav-h, 60px) + var(--bn-s4) + var(--bn-cookie-h, 0px));
 	}
 
-	body:has(.bn-mobile-nav):has(.bn-ep-save-bar) .bn-toast-container {
+	body:has(.bn-mobile-nav):has(:is(.bn-ep-save-bar, .bn-space-settings__savebar:not([hidden]))) .bn-toast-container {
 		bottom: calc(var(--bn-mobile-nav-h, 60px) + var(--bn-save-bar-h) + var(--bn-s4) + var(--bn-cookie-h, 0px));
 	}
 
-	body:has(.bn-mobile-nav):has(.bn-ep-save-bar) {
+	body:has(.bn-mobile-nav):has(:is(.bn-ep-save-bar, .bn-space-settings__savebar:not([hidden]))) {
 		--mvs-chat-offset-bottom: calc(var(--bn-mobile-nav-h, calc(60px + env(safe-area-inset-bottom, 0px))) + var(--bn-save-bar-h));
 	}
 

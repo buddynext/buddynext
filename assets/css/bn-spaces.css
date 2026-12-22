@@ -3450,7 +3450,7 @@ a.bn-sh-statpill:focus-visible {
 	border-block-start: 1px solid var(--bn-line);
 	box-shadow: var(--bn-shadow-sm);
 	padding-inline: var(--bn-s5);
-	min-height: 64px;
+	min-height: var(--bn-save-bar-h);
 	display: flex;
 	align-items: center;
 	z-index: 180;

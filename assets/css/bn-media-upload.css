@@ -205,7 +205,7 @@
 	border: none;
 	border-radius: var(--bn-r-full);
 	background: var(--bn-overlay);
-	color: var(--bn-accent-fg);
+	color: var(--bn-on-fill-static);
 	cursor: pointer;
 	line-height: 1;
 }
@@ -289,7 +289,7 @@
 	border: none;
 	border-radius: var(--bn-r-full);
 	background: var(--bn-overlay);
-	color: var(--bn-accent-fg);
+	color: var(--bn-on-fill-static);
 	font-size: var(--bn-text-md);
 	line-height: 1;
 	cursor: pointer;
@@ -307,6 +307,7 @@
 
 .bn-media-cell__delete:hover {
 	background: var(--bn-danger);
+	color: var(--bn-danger-fg);
 }
 
 /* ── Mobile ────────────────────────────────────────────────────────────────── */
@@ -667,7 +668,7 @@
 	border: none;
 	border-radius: var(--bn-r-full);
 	background: var(--bn-overlay);
-	color: var(--bn-accent-fg);
+	color: var(--bn-on-fill-static);
 	font-size: var(--bn-text-sm);
 	line-height: 1;
 	cursor: pointer;
@@ -685,6 +686,7 @@
 
 .bn-media-cell__cover:hover {
 	background: var(--bn-accent);
+	color: var(--bn-accent-fg);
 }
 
 /* Drag-reorder feedback. */

@@ -4034,7 +4034,7 @@ a.bn-post-card__bridge-title:hover { color: var(--bn-accent-text); }
 	border: none;
 	border-radius: var(--bn-r-full);
 	background: var(--bn-overlay);
-	color: var(--text-on-brand);
+	color: var(--bn-on-fill-static);
 	font-size: 14px;
 	line-height: 1;
 	cursor: pointer;
@@ -4109,7 +4109,7 @@ a.bn-post-card__bridge-title:hover { color: var(--bn-accent-text); }
 	border: none;
 	border-radius: var(--bn-r-full);
 	background: var(--bn-overlay);
-	color: var(--text-on-brand);
+	color: var(--bn-on-fill-static);
 	cursor: pointer;
 	display: flex;
 	align-items: center;

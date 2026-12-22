@@ -91,6 +91,9 @@ Direct messaging and media are powered by the MediaVerse companion plugin. Buddy
 * Improve  - The question before you block a member also says what Career Board, Eventonomy, WB Listora and Jetonomy will hide.
 * Fix      - A reaction to your photo opens the post in the app, as a comment on it does.
 * Fix      - A suspended member, or one on hold, who signs out of the app stops getting notifications on that phone.
+* Fix      - On a phone, the chat button and pop-up messages no longer cover Save changes in a space's settings.
+* Fix      - On a phone, the dismiss button of a notification sits in the row's top corner instead of on a line of its own.
+* Fix      - The remove and cover buttons on your own photos, and the remove button on files you are adding, show a white icon in dark mode too.
 * Fix      - The host's name on an Eventonomy event opens their BuddyNext profile, when the visitor may see it. Needs Eventonomy 2.2.0.
 * Fix      - Events created by someone a member blocked, or who blocked them, stay out of that member's event lists. Needs Eventonomy 2.2.1.
 * Fix      - Forum topics in search, the feed and spaces follow Jetonomy's Community Access setting.

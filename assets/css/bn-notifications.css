@@ -494,9 +494,17 @@
 		max-width: 100%;
 		overflow: hidden;
 	}
+	/* The line under the text has no room for the ×: it takes the row's top corner, the unread dot beside it. */
+	.bn-notif-row__dismiss {
+		position: absolute;
+		inset-block-start: var(--bn-s1);
+		inset-inline-end: var(--bn-s1);
+		block-size: 40px;
+		inline-size: 40px;
+	}
 	.bn-notif-row__pulse {
-		inset-block-start: var(--bn-s3);
-		inset-inline-end: var(--bn-s3);
+		inset-block-start: calc(var(--bn-s1) + 16px);
+		inset-inline-end: calc(var(--bn-s1) + 40px);
 	}
 	/* Compact row: the text on top, then one line holding the time and the buttons (Open, Mark as read), instead of a
 	   third stacked row of full-width buttons. */
@@ -507,8 +515,9 @@
 		align-items: center;
 		row-gap: var(--bn-s1);
 	}
-	/* Room for the unread dot in the corner, so the text never runs under it. */
-	.bn-notif-row__text { grid-area: text; padding-inline-end: var(--bn-s5); }
+	/* Room for the × and the unread dot in the corner, so the text never runs under them. */
+	.bn-notif-row__text { grid-area: text; padding-inline-end: 32px; }
+	.bn-notif-row--unread .bn-notif-row__text { padding-inline-end: 48px; }
 	.bn-notif-row__actions .bn-btn { padding-inline: var(--bn-s2); }
 	.bn-notif-row__meta { grid-area: meta; }
 	.bn-notif-row__actions {
