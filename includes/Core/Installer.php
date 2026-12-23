@@ -6214,22 +6214,18 @@ MUPLUGIN;
 	}
 
 	/**
-	 * Create the BuddyNext hub backing pages if they do not already exist.
+	 * The hubs whose page is due but not there: allowed on this site and not published.
 	 *
-	 * Iterates the HubRegistry and creates one published WP page per hub that
-	 * has backing_page === true. Hubs with backing_page === false (e.g. onboarding)
-	 * are skipped. Safe to call on every activation — existing published pages are
-	 * left untouched.
-	 *
-	 * @return void
+	 * @return HubDescriptor[]
 	 */
-	public static function create_hub_pages(): void {
-		// create_hub_pages() can run at activation before the normal boot path; make
+	public static function missing_hub_pages(): array {
+		// This can run at activation before the normal boot path; make
 		// sure the hub registry is populated.
 		if ( ! HubRegistry::instance()->has( 'feed' ) ) {
 			CoreHubs::register( HubRegistry::instance() );
 		}
 
+		$missing = array();
 		foreach ( HubRegistry::instance()->all() as $hub ) {
 			if ( ! $hub->backing_page ) {
 				continue;
@@ -6261,6 +6257,23 @@ MUPLUGIN;
 			if ( $existing_id > 0 && 'publish' === get_post_status( $existing_id ) ) {
 				continue;
 			}
+			$missing[] = $hub;
+		}
+		return $missing;
+	}
+
+	/**
+	 * Create the BuddyNext hub backing pages if they do not already exist.
+	 *
+	 * Iterates the HubRegistry and creates one published WP page per hub that
+	 * has backing_page === true. Hubs with backing_page === false (e.g. onboarding)
+	 * are skipped. Safe to call on every activation — existing published pages are
+	 * left untouched.
+	 *
+	 * @return void
+	 */
+	public static function create_hub_pages(): void {
+		foreach ( self::missing_hub_pages() as $hub ) {
 			$slug = (string) get_option( $hub->slug_option, $hub->default_slug );
 			if ( '' === $slug ) {
 				$slug = $hub->default_slug;

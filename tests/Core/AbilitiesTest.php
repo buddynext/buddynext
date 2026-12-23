@@ -28,6 +28,8 @@ class AbilitiesTest extends \WP_UnitTestCase {
 	private const LABELS = array(
 		'buddynext/get-settings' => 'R-I-',
 		'buddynext/update-settings' => '--I-',
+		'buddynext/get-setup-state' => 'R-I-',
+		'buddynext/run-setup' => '--I-',
 		'buddynext-feed/get-home-feed'                        => 'R-I-',
 		'buddynext-feed/create-post'                          => '----',
 		'buddynext-feed/update-post'                          => '-DI-',

@@ -104,6 +104,21 @@ BuddyNext Pro adds its own settings to the same list: AI, Realtime, Push, White-
 
 An add-on whose settings page implements `ProvidesSettings` is covered once it is on the `buddynext_settings_pages` filter (see the admin hooks page). A `Section` may carry two callbacks for settings kept outside plain options: `save` (writes the changed values) and `check` (returns a `WP_Error` to refuse them).
 
+### Owner: setup (Free)
+
+| Ability | Verb | Input (`*` required) | Returns | Backing route |
+|---|---|---|---|---|
+| `buddynext/get-setup-state` | GET | none | `complete`, `steps` (`id`, `label`, `required`, `done`, `missing`, `where`) | GET `/admin/setup` |
+| `buddynext/run-setup` | POST | `site_name`, `brand_color`, `reg_mode`, `email_verify`, `private_community`, `space_categories`, `front_page`, `pretty_permalinks`, `dry_run` | `dry_run`, `pages`, `saved`, `kept`, `space_categories`, `menu`, `front_page`, `permalinks`, `complete`, `steps` | POST `/admin/setup` |
+
+These are the steps of the setup wizard and the Get Started checklist.
+
+- `complete` is true when every required step is done; the other steps are advice.
+- `run-setup` makes the missing community pages and the Community menu, and saves the answers you send. An answer the owner already gave stays, and is listed in `kept`; change it with `update-settings`.
+- A wrong value is refused with `400` and nothing is changed.
+- `front_page` works only while the home page still shows the latest posts. `pretty_permalinks` works only while the site uses Plain links.
+- With BuddyNext Pro and Memberships on, the pricing page is made too, and the steps say whether there is an active plan and a payment method.
+
 ### Feed (Free)
 
 | Ability | Verb | Input (`*` required) | Returns | Backing route |

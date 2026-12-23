@@ -1341,21 +1341,8 @@ class Plugin {
 			return;
 		}
 
-		foreach ( HubRegistry::instance()->all() as $hub ) {
-			if ( ! $hub->backing_page ) {
-				continue;
-			}
-
-			$page_id = (int) get_option( $hub->page_option, 0 );
-			if ( $page_id > 0 && 'publish' === get_post_status( $page_id ) ) {
-				continue;
-			}
-
-			// Something is missing AND now allowed — let the installer build it.
-			if ( (bool) apply_filters( 'buddynext_create_hub_page', true, $hub ) ) {
-				Installer::create_hub_pages();
-				return;
-			}
+		if ( Installer::missing_hub_pages() ) {
+			Installer::create_hub_pages();
 		}
 	}
 }

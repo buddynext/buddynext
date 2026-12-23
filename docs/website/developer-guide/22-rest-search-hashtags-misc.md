@@ -79,6 +79,8 @@ Standalone routes that do not belong to a domain controller.
 | GET | `/admin/slug-check` | manage_options | Probe whether a proposed page slug is available. Params: `slug`, `context`. Served by `SlugCheckController`. |
 | GET | `/admin/settings` | manage_options | Every community setting with its value, default and choices. Params: `search`, `section`, `page`, `per_page` (max 200). Served by `SettingsController`. |
 | POST | `/admin/settings` | manage_options | Change settings, all or nothing. Body: `settings` (id => value, required), `dry_run`. See the Abilities API page. |
+| GET | `/admin/setup` | manage_options | Whether setup is `complete`, and each step with what is missing and where to fix it. Served by `SetupController`. |
+| POST | `/admin/setup` | manage_options | Finish the setup: make the missing pages and menu, save the answers sent. Body: `site_name`, `brand_color`, `reg_mode`, `email_verify`, `private_community`, `space_categories`, `front_page`, `pretty_permalinks`, `dry_run`. |
 
 Capability detail:
 

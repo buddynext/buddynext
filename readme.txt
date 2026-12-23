@@ -85,6 +85,7 @@ Direct messaging and media are powered by the MediaVerse companion plugin. Buddy
 * New      - Your connections page lists the requests you sent, with a Cancel request action.
 * New      - Not now on a People to follow suggestion is remembered on your account, with Reset skipped suggestions under Settings > Privacy > Your data.
 * New      - A site administrator can find and change every community setting through the REST API and AI tools: by plain words, checked before anything is saved.
+* New      - AI tools and other apps can check what is left to set up and finish the setup, through REST and the Abilities API; your own choices are kept.
 * Improve  - Abilities for AI tools: only a site administrator can run them, removing or overwriting something needs a confirm, and every ability says whether it reads, removes or sends something.
 * Improve  - A post draft started on the website continues in the app, and the reverse.
 * Improve  - Activating Jetonomy on a BuddyNext site no longer opens Jetonomy's own setup wizard.

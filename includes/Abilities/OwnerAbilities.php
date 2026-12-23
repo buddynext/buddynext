@@ -10,8 +10,10 @@ declare( strict_types=1 );
 
 namespace BuddyNext\Abilities;
 
+use BuddyNext\Onboarding\SetupController;
+
 /**
- * Registers buddynext/get-settings and buddynext/update-settings.
+ * Registers the settings and setup abilities under the product's own name.
  */
 final class OwnerAbilities {
 
@@ -148,6 +150,72 @@ final class OwnerAbilities {
 						),
 					),
 					array( 'dry_run', 'changed', 'settings' )
+				),
+			)
+		);
+
+		$text  = array( 'type' => 'string' );
+		$flag  = array( 'type' => 'boolean' );
+		$names = array(
+			'type'  => 'array',
+			'items' => $text,
+		);
+		$state = array(
+			'complete' => $flag,
+			'steps'    => array(
+				'type'  => 'array',
+				'items' => Registry::output(
+					array(
+						'id'       => $text,
+						'label'    => $text,
+						'required' => $flag,
+						'done'     => $flag,
+						'missing'  => $text,
+						'where'    => $text,
+					),
+					array( 'id', 'label', 'required', 'done' )
+				),
+			),
+		);
+
+		$registry->add(
+			'buddynext/get-setup-state',
+			array(
+				'label'         => __( 'Get the setup state', 'buddynext' ),
+				'description'   => __( 'Whether the community is ready to use, and each setup step with what is missing and where to fix it. Steps that are not required are advice.', 'buddynext' ),
+				'readonly'      => true,
+				'destructive'   => false,
+				'idempotent'    => true,
+				'open_world'    => false,
+				'rest'          => array( 'GET', '/buddynext/v1/admin/setup' ),
+				'input_schema'  => Registry::input( array() ),
+				'output_schema' => Registry::output( $state, array( 'complete', 'steps' ) ),
+			)
+		);
+
+		$registry->add(
+			'buddynext/run-setup',
+			array(
+				'label'         => __( 'Finish the setup', 'buddynext' ),
+				'description'   => __( 'Creates the missing community pages and the Community menu, and saves the answers you send. A choice the owner already made is kept and listed in kept. With dry_run it only says what it would do.', 'buddynext' ),
+				'readonly'      => false,
+				'destructive'   => false,
+				'idempotent'    => true,
+				'open_world'    => false,
+				'rest'          => array( 'POST', '/buddynext/v1/admin/setup' ),
+				'input_schema'  => Registry::input( SetupController::run_args() ),
+				'output_schema' => Registry::output(
+					array(
+						'dry_run'          => $flag,
+						'pages'            => $names,
+						'saved'            => $names,
+						'kept'             => $names,
+						'space_categories' => $names,
+						'menu'             => $flag,
+						'front_page'       => $flag,
+						'permalinks'       => $flag,
+					) + $state,
+					array( 'dry_run', 'pages', 'saved', 'kept', 'complete', 'steps' )
 				),
 			)
 		);

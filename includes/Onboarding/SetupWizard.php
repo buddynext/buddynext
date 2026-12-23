@@ -410,6 +410,16 @@ class SetupWizard {
 	 * @return void
 	 */
 	public function save_settings( array $data ): void {
+		// The field promises the name shows in headers, emails and the browser tab,
+		// and the browser tab reads the WordPress site title. Keep the two in step,
+		// unless the owner has since set a different site title of their own.
+		if ( isset( $data['site_name'] ) ) {
+			$previous = (string) get_option( 'buddynext_site_name', '' );
+			if ( '' === $previous || (string) get_option( 'blogname' ) === $previous ) {
+				update_option( 'blogname', sanitize_text_field( $data['site_name'] ) );
+			}
+		}
+
 		foreach ( self::ALLOWED_SETTINGS as $key => $sanitize ) {
 			if ( ! array_key_exists( $key, $data ) ) {
 				continue;
@@ -564,16 +574,6 @@ class SetupWizard {
 		}
 		// phpcs:enable WordPress.Security.NonceVerification.Missing
 
-		// The field promises the name shows in headers, emails and the browser tab,
-		// and the browser tab reads the WordPress site title. Keep the two in step,
-		// unless the owner has since set a different site title of their own.
-		if ( isset( $data['site_name'] ) ) {
-			$previous = (string) get_option( 'buddynext_site_name', '' );
-			if ( '' === $previous || (string) get_option( 'blogname' ) === $previous ) {
-				update_option( 'blogname', $data['site_name'] );
-			}
-		}
-
 		$this->save_settings( $data );
 	}
 
@@ -645,16 +645,27 @@ class SetupWizard {
 		// — so a homepage set since this step rendered is never clobbered (the
 		// checkbox was only offered while show_on_front was 'posts').
 		// phpcs:disable WordPress.Security.NonceVerification.Missing -- nonce verified in handle_step_submit().
-		if ( isset( $_POST['set_front_page'] ) && 'posts' === (string) get_option( 'show_on_front' ) ) {
+		if ( isset( $_POST['set_front_page'] ) ) {
 			// phpcs:enable WordPress.Security.NonceVerification.Missing
-			$bn_activity_page = (int) get_option( 'buddynext_page_activity', 0 );
-			if ( $bn_activity_page > 0 && 'publish' === get_post_status( $bn_activity_page ) ) {
-				update_option( 'show_on_front', 'page' );
-				update_option( 'page_on_front', $bn_activity_page );
-			}
+			$this->set_front_page();
 		}
 
 		$this->create_community_menu();
+	}
+
+	/**
+	 * Make the Community Feed the home page, only while the site still shows its latest posts there.
+	 *
+	 * @return bool Whether it was set.
+	 */
+	public function set_front_page(): bool {
+		$page = (int) get_option( 'buddynext_page_activity', 0 );
+		if ( 'posts' !== (string) get_option( 'show_on_front' ) || $page <= 0 || 'publish' !== get_post_status( $page ) ) {
+			return false;
+		}
+		update_option( 'show_on_front', 'page' );
+		update_option( 'page_on_front', $page );
+		return true;
 	}
 
 	/**
@@ -670,12 +681,12 @@ class SetupWizard {
 	 * an existing menu is never edited, and a block theme (no locations) just gets
 	 * the menu to place in the Site Editor.
 	 *
-	 * @return void
+	 * @return bool Whether the menu was made.
 	 */
-	private function create_community_menu(): void {
+	public function create_community_menu(): bool {
 		$name = __( 'Community', 'buddynext' );
 		if ( wp_get_nav_menu_object( $name ) ) {
-			return;
+			return false;
 		}
 
 		$page_ids = array_filter(
@@ -686,12 +697,12 @@ class SetupWizard {
 			static fn( int $id ): bool => $id > 0 && 'publish' === get_post_status( $id )
 		);
 		if ( empty( $page_ids ) ) {
-			return;
+			return false;
 		}
 
 		$menu_id = wp_create_nav_menu( $name );
 		if ( is_wp_error( $menu_id ) ) {
-			return;
+			return false;
 		}
 		foreach ( $page_ids as $page_id ) {
 			wp_update_nav_menu_item(
@@ -724,6 +735,7 @@ class SetupWizard {
 			$locations[ $target ] = $menu_id;
 			set_theme_mod( 'nav_menu_locations', $locations );
 		}
+		return true;
 	}
 
 	// ── Render ────────────────────────────────────────────────────────────────
@@ -1625,6 +1637,37 @@ class SetupWizard {
 
 	// ── Private helpers ───────────────────────────────────────────────────────
 
+	/**
+	 * Create space categories by name; one that exists stays as it is.
+	 *
+	 * @param string[] $names Category names.
+	 * @return string[] The names that were created.
+	 */
+	public function create_space_categories( array $names ): array {
+		// Delegate to the canonical owner of bn_space_categories so the columns,
+		// slug derivation, colour defaults, and duplicate-slug guard stay in one
+		// place. The previous raw insert wrote phantom parent_id/order/created_at
+		// columns and failed silently, so wizard categories were never saved.
+		$service  = new \BuddyNext\Spaces\SpaceCategoryService();
+		$position = 0;
+		$created  = array();
+		foreach ( $names as $name ) {
+			// create() derives the slug, defaults colours, and returns a
+			// slug_conflict WP_Error for an existing category — which is the
+			// expected outcome when the wizard is re-run, so it is ignored.
+			$made = $service->create(
+				array(
+					'name'       => sanitize_text_field( $name ),
+					'sort_order' => $position,
+				)
+			);
+			if ( ! is_wp_error( $made ) ) {
+				$created[] = sanitize_text_field( $name );
+			}
+			++$position;
+		}
+		return $created;
+	}
 
 	/**
 	 * Create space categories from a comma-separated string.
@@ -1647,24 +1690,7 @@ class SetupWizard {
 			return;
 		}
 
-		// Delegate to the canonical owner of bn_space_categories so the columns,
-		// slug derivation, colour defaults, and duplicate-slug guard stay in one
-		// place. The previous raw insert wrote phantom parent_id/order/created_at
-		// columns and failed silently, so wizard categories were never saved.
-		$service  = new \BuddyNext\Spaces\SpaceCategoryService();
-		$position = 0;
-		foreach ( $names as $name ) {
-			// create() derives the slug, defaults colours, and returns a
-			// slug_conflict WP_Error for an existing category — which is the
-			// expected outcome when the wizard is re-run, so it is ignored.
-			$service->create(
-				array(
-					'name'       => sanitize_text_field( $name ),
-					'sort_order' => $position,
-				)
-			);
-			++$position;
-		}
+		$this->create_space_categories( $names );
 	}
 
 	/**

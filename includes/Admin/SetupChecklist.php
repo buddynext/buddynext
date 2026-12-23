@@ -168,6 +168,17 @@ final class SetupChecklist {
 	}
 
 	/**
+	 * Switch the site to Post name links.
+	 *
+	 * @return void
+	 */
+	public static function use_pretty_permalinks(): void {
+		global $wp_rewrite;
+		$wp_rewrite->set_permalink_structure( '/%postname%/' );
+		flush_rewrite_rules( true );
+	}
+
+	/**
 	 * Handle admin_post_bn_use_pretty_permalinks — switch to /%postname%/.
 	 *
 	 * The same setting the owner would pick on Settings > Permalinks, saved the
@@ -181,9 +192,7 @@ final class SetupChecklist {
 			wp_die( esc_html__( 'You do not have permission to perform this action.', 'buddynext' ), 403 );
 		}
 		check_admin_referer( 'bn_use_pretty_permalinks' );
-		global $wp_rewrite;
-		$wp_rewrite->set_permalink_structure( '/%postname%/' );
-		flush_rewrite_rules( true );
+		self::use_pretty_permalinks();
 		wp_safe_redirect( wp_get_referer() ? wp_get_referer() : admin_url( 'admin.php?page=buddynext' ) );
 		exit;
 	}

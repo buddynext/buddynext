@@ -27,6 +27,7 @@
  "includes/Nav/NavOverrides.php": 1,
  "includes/Nav/Providers/SpaceNav.php": 3,
  "includes/Onboarding/InviteController.php": 1,
+ "includes/Onboarding/SetupController.php": 1,
  "includes/Onboarding/SetupWizard.php": 3,
  "includes/Outbound/OutboundWebhookController.php": 1,
  "includes/Profile/GamificationAchievements.php": 1,
