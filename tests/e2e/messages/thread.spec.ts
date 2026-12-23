@@ -44,9 +44,10 @@ test.describe('messages / thread', () => {
                 softSkip(testInfo, 'No composer for this recipient (DM access level or a block refuses the pair).');
                 return;
             }
-            await input.fill(text);
+            // "<" and "&" must arrive and show as typed: the messages route reads HTML.
+            await input.fill(`${text} if a<b & c`);
             await input.press('Enter');
-            await expect(thread).toContainText(text, { timeout: 10_000 });
+            await expect(thread).toContainText(`${text} if a<b & c`, { timeout: 10_000 });
 
             // EFFECT: exactly one row for THIS message from THIS sender (the thread could echo the
             // text optimistically; a time-window count would pass on anybody's message).

@@ -39,6 +39,29 @@ function t( k, fb ) { return ( I18N && I18N[ k ] ) || fb; }
 function fmt( tpl, ...vals ) { let i = 0; return String( null == tpl ? '' : tpl ).replace( /%[sd]/g, () => String( vals[ i++ ] ?? '' ) ); }
 
 /**
+ * What a member typed, as the HTML the messages route reads. Sent raw, "a<b then c" is an
+ * unfinished tag there and everything after the "<" is dropped.
+ *
+ * @param {string} text Typed text.
+ * @return {string} HTML with the same text.
+ */
+function typedHtml( text ) {
+	return text.replace( /&/g, '&amp;' ).replace( /</g, '&lt;' ).replace( />/g, '&gt;' );
+}
+
+/**
+ * A stored message as the text a reader sees ("R&amp;D" is "R&D"). The parsed document is inert:
+ * no script runs and nothing loads.
+ *
+ * @param {string} html Stored message HTML.
+ * @return {string} Plain text.
+ */
+function messageText( html ) {
+	const source = String( html == null ? '' : html ).replace( /<br\s*\/?>\n?/gi, '\n' );
+	return /[<&]/.test( source ) ? new DOMParser().parseFromString( source, 'text/html' ).body.textContent : source;
+}
+
+/**
  * Append plain text to an element, converting newlines to <br> via real DOM
  * nodes (no innerHTML — the body can never inject markup).
  *
@@ -606,7 +629,7 @@ function buildAudioRow( media ) {
 
 function buildMessageNode( msg, viewer ) {
 	const isMine = parseInt( msg.sender_id, 10 ) === parseInt( viewer, 10 );
-	const body   = msg.body != null ? msg.body : ( msg.content || '' );
+	const body   = messageText( msg.body != null ? msg.body : msg.content );
 
 	// The engine's own line ("X added Y"): a centred note, no avatar, bubble,
 	// actions or receipt. Matches templates/parts/dm-message.php.
@@ -762,7 +785,7 @@ function buildMessageNode( msg, viewer ) {
 		// never inject markup.
 		const parent = msg.parent_preview;
 		if ( parent && parent.content ) {
-			const words = String( parent.content ).trim().split( /\s+/ );
+			const words = messageText( parent.content ).trim().split( /\s+/ );
 			const quoted = document.createElement( 'div' );
 			quoted.className = 'bn-dm-bubble__quoted';
 			quoted.dataset.quoteId = String( parent.id || 0 );
@@ -1251,7 +1274,7 @@ const messagesStore = store( 'buddynext/messages', {
 				ctx.pendingRecipientId = 0;
 			}
 
-			const payload = { content: text };
+			const payload = { content: typedHtml( text ) };
 			if ( ctx.replyToId ) {
 				payload.parent_id = parseInt( ctx.replyToId, 10 );
 			}
@@ -1863,7 +1886,7 @@ const messagesStore = store( 'buddynext/messages', {
 						}
 						const snippet = document.createElement( 'span' );
 						snippet.className = 'bn-dm-search__snippet';
-						snippet.textContent = m.content || '';
+						snippet.textContent = messageText( m.content );
 						btn.appendChild( snippet );
 						btn.addEventListener( 'click', () => {
 							const node = document.querySelector( '.bn-dm-msg[data-msg-id="' + ( m.id || 0 ) + '"]' );

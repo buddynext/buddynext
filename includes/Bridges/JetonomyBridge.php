@@ -732,6 +732,17 @@ class JetonomyBridge {
 	}
 
 	/**
+	 * A discussion's words for its feed card. content_plain is already plain text, so it is escaped,
+	 * not stripped: stripping reads "a<b" as an open tag and drops everything after it.
+	 *
+	 * @param string $plain Jetonomy's content_plain.
+	 * @return string
+	 */
+	private static function card_excerpt( string $plain ): string {
+		return wp_trim_words( esc_html( $plain ), 30, '…' );
+	}
+
+	/**
 	 * Make a discussion's feed card and search row match its current state.
 	 *
 	 * Hooked on jetonomy_post_updated (an edit) and jetonomy_post_publish_transition
@@ -804,7 +815,7 @@ class JetonomyBridge {
 			&& buddynext_integration_enabled( 'jetonomy', 'feed' )
 			&& (bool) apply_filters( 'buddynext_jetonomy_discussion_activity', true, $post_id ) ) {
 			if ( $is_public ) {
-				$excerpt = wp_trim_words( wp_strip_all_tags( $content ), 30, '…' );
+				$excerpt = self::card_excerpt( $content );
 				// Bring back a card that a previous unpublish WITHDREW (set to draft) —
 				// the same id, original date, reactions and comments — rather than
 				// minting a new one that resurfaces a months-old thread as new and
@@ -3460,7 +3471,7 @@ class JetonomyBridge {
 				__( 'started a discussion', 'buddynext' ),
 				$url,
 				(string) $row->title,
-				wp_trim_words( wp_strip_all_tags( (string) $row->content_plain ), 30, '…' ),
+				self::card_excerpt( (string) $row->content_plain ),
 				array(
 					'post_id'      => $post_id,
 					'notify_space' => false,

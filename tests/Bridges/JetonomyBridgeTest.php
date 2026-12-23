@@ -272,6 +272,17 @@ class JetonomyBridgeTest extends \WP_UnitTestCase {
 		$this->assertSame( $this->author_id, (int) $row->author_id );
 	}
 
+	public function test_a_card_keeps_the_words_after_a_less_than_sign(): void {
+		global $wpdb;
+
+		$this->seed_jt_space( 7, 'pace' );
+		$this->seed_jt_post( 98, $this->author_id, 'Pace', "if a<b then c\nUse <div> here", 'pace-topic' );
+		$this->publish_jt_post( 98, 7 );
+
+		$meta = json_decode( (string) $wpdb->get_var( "SELECT link_meta FROM {$wpdb->prefix}bn_posts WHERE type = 'discussion' ORDER BY id DESC LIMIT 1" ), true );
+		$this->assertSame( 'if a<b then c Use <div> here', html_entity_decode( (string) ( $meta['description'] ?? '' ) ) );
+	}
+
 	public function test_post_created_indexes_in_search(): void {
 		global $wpdb;
 
