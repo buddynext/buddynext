@@ -197,6 +197,19 @@
 		} );
 	}
 
+	/** The engine sends names, titles and comments as stored ("a&lt;b"); shown and edited here as typed. */
+	function typed( text ) {
+		return new DOMParser().parseFromString( String( text || '' ), 'text/html' ).body.textContent;
+	}
+
+	/** A media item with its title and owner's name as typed. Its description stays filtered HTML. */
+	function typedMedia( m ) {
+		return Object.assign( {}, m, {
+			title: typed( m.title ),
+			author_name: typed( m.author_name || ( m.author_data && m.author_data.name ) ),
+		} );
+	}
+
 	// ── Media stage ───────────────────────────────────────────────────────────
 	function tileToItem( tile ) {
 		var img = tile.querySelector( '.bn-media-tile__img' );
@@ -341,6 +354,7 @@
 		var viewed = isDM ? Promise.resolve() : api( '/media/' + id + '/view', { method: 'POST' } ).catch( function () {} );
 		viewed.then( function () { return api( '/media/' + id ); } ).then( function ( m ) {
 			if ( current !== id ) { return; }
+			m = typedMedia( m );
 			renderAuthor( m, isDM ? panel.dmAuthor : panel.author );
 			renderCaption( m );
 			applyAbuseControls( m );
@@ -651,7 +665,7 @@
 		if ( ! target ) { return; }
 		clear( target );
 		var av = m.author_avatar || ( m.author_data && m.author_data.avatar ) || '';
-		var name = m.author_name || ( m.author_data && m.author_data.name ) || '';
+		var name = m.author_name;
 		// The REST API resolves this to the member profile (via BuddyNext's
 		// mvs_user_profile_url filter), so link the author there instead of
 		// leaving the name as plain text / the raw /media/@{login}/ fallback.
@@ -678,7 +692,7 @@
 
 	/**
 	 * The item's title and description, as plain text above the counts. Empty parts are left out.
-	 * MediaVerse sends the title as text and the description as filtered HTML ("&amp;" for "&").
+	 * The title is text (typedMedia()), the description is filtered HTML ("&amp;" for "&").
 	 *
 	 * @param {Object|null} m Media REST response.
 	 */
@@ -687,7 +701,7 @@
 		clear( panel.caption );
 		[ [ 'h2', 'title' ], [ 'p', 'description' ] ].forEach( function ( part ) {
 			var text = String( ( m && m[ part[ 1 ] ] ) || '' );
-			if ( 'description' === part[ 1 ] ) { text = new DOMParser().parseFromString( text, 'text/html' ).body.textContent; }
+			if ( 'description' === part[ 1 ] ) { text = typed( text ); }
 			text = text.trim();
 			if ( ! text ) { return; }
 			var el = document.createElement( part[ 0 ] );
@@ -848,8 +862,8 @@
 		// wording, consequence list and button the profile page, member
 		// directory and message thread already use. It names the person the
 		// same way they do ("Block admin?"), from the author name the viewer
-		// header already renders (renderAuthor() reads the same two fields).
-		var authorName = ( currentMedia && ( currentMedia.author_name || ( currentMedia.author_data && currentMedia.author_data.name ) ) ) || '';
+		// header already renders.
+		var authorName = ( currentMedia && currentMedia.author_name ) || '';
 		var proceed = typeof confirmFn === 'function'
 			? confirmFn( authorName )
 			// Exposed on window by shell/dialog.js. If it is somehow not
@@ -1023,8 +1037,6 @@
 				return { list: rows, total: parseInt( r && r.total, 10 ) || rows.length };
 			} )
 			: api( '/media/' + id + '/comments' ).then( function ( list ) {
-				// The engine sends names and text as stored ("a&lt;b"); shown and edited here as typed.
-				var typed = function ( text ) { return new DOMParser().parseFromString( String( text || '' ), 'text/html' ).body.textContent; };
 				var rows = ( Array.isArray( list ) ? list : ( list.comments || [] ) ).map( function ( c ) {
 					return Object.assign( {}, c, { content: typed( c.content ), author_name: typed( c.author_name ) } );
 				} );
@@ -1510,6 +1522,7 @@
 				return api( '/media/' + editing, { method: 'PATCH', json: changes } );
 			} ).then( function ( updated ) {
 				if ( updated && updated.id ) {
+					updated = typedMedia( updated );
 					currentMedia = updated;
 					renderCaption( updated );
 					applyDownload( updated, false );
