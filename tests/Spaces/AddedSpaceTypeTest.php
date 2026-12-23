@@ -56,6 +56,7 @@ class AddedSpaceTypeTest extends \WP_UnitTestCase {
 			'cellar'               => $rules( 'secret', 'invite' ),
 			'plaza'                => $rules( 'public', 'direct' ),
 			'bare'                 => array( 'label' => 'Bare' ),
+			'typo'                 => $rules( 'Private', 'Invite' ),
 			str_repeat( 'x', 51 ) => $rules( 'public', 'direct' ),
 		);
 	}
@@ -102,9 +103,11 @@ class AddedSpaceTypeTest extends \WP_UnitTestCase {
 	}
 
 	public function test_a_type_without_rules_is_private_on_request(): void {
-		$id = $this->space( 'bare' );
-		$this->assertSame( array( 'private', 'request' ), array( SpaceTypeRegistry::instance()->visibility( 'bare' ), SpaceTypeRegistry::instance()->join_method( 'bare' ) ) );
-		$this->assertSame( 403, $this->call( $this->stranger, 'GET', "/spaces/{$id}/feed" )->get_status() );
+		foreach ( array( 'bare', 'typo' ) as $type ) {
+			$id = $this->space( $type );
+			$this->assertSame( array( 'private', 'request' ), array( SpaceTypeRegistry::instance()->visibility( $type ), SpaceTypeRegistry::instance()->join_method( $type ) ), $type );
+			$this->assertSame( 403, $this->call( $this->stranger, 'GET', "/spaces/{$id}/feed" )->get_status(), $type );
+		}
 	}
 
 	public function test_a_hidden_and_a_public_type_follow_their_visibility(): void {
