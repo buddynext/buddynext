@@ -588,11 +588,11 @@ class Galleries {
 	 */
 	private static function album_description( int $album_id ): string {
 		$description = trim( (string) get_post_field( 'post_content', $album_id ) );
-		if ( '' !== $description ) {
-			return $description;
+		if ( '' === $description ) {
+			$description = trim( (string) get_post_field( 'post_excerpt', $album_id ) );
 		}
 
-		return trim( (string) get_post_field( 'post_excerpt', $album_id ) );
+		return html_entity_decode( wp_strip_all_tags( $description ), ENT_QUOTES, 'UTF-8' ); // decode-ok: the description as text; escaped where it is printed.
 	}
 
 	/**

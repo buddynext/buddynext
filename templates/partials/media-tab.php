@@ -347,6 +347,7 @@ $bn_mt_ctx = array(
 				</div>
 				<p class="bn-album-picker__hint"><?php esc_html_e( 'Tap media to select, or upload something new.', 'buddynext' ); ?></p>
 				<?php endif; ?>
+				<p class="bn-album-picker__hint"><?php esc_html_e( 'A photo can be in one album. Adding it here moves it, and this album decides who can see it.', 'buddynext' ); ?></p>
 				<div class="bn-album-picker__grid" data-bn-picker-grid></div>
 			</div>
 			<div class="bn-modal__foot">

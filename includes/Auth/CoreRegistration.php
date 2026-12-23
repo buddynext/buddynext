@@ -45,6 +45,13 @@ class CoreRegistration {
 	private const ACTION_RECONCILE = 'buddynext_reconcile_registration';
 
 	/**
+	 * Emails that passed the policy in this request and have no account yet.
+	 *
+	 * @var array<string,true>
+	 */
+	private array $cleared = array();
+
+	/**
 	 * Wire the hooks.
 	 *
 	 * @return void
@@ -55,6 +62,8 @@ class CoreRegistration {
 		// they create a site, which BuddyNext's sign-up does not do.
 		add_action( 'before_signup_header', array( $this, 'maybe_redirect_network_signup' ) );
 		add_filter( 'registration_errors', array( $this, 'apply_policy' ), 10, 3 );
+		// Before the listeners that list or welcome a new member.
+		add_action( 'user_register', array( $this, 'hold_new_signup' ), 1 );
 		// A network's public signup (wp-signup.php) never reaches registration_errors, so the
 		// same policy has to be asked there too, or opening the network option would bypass it.
 		add_filter( 'wpmu_validate_user_signup', array( $this, 'apply_network_policy' ) );
@@ -605,8 +614,33 @@ class CoreRegistration {
 		);
 		if ( is_wp_error( $guard ) ) {
 			$errors->add( $guard->get_error_code(), $guard->get_error_message() );
+			return $errors;
 		}
 
+		$this->cleared[ strtolower( (string) $email ) ] = true;
+
 		return $errors;
+	}
+
+	/**
+	 * Hold a sign-up from the core form, or a partner plugin's form that asks the same policy, for approval.
+	 *
+	 * Only an account whose email passed apply_policy() in this request is a sign-up. One an
+	 * administrator, an import or an order makes is not, and stays free.
+	 *
+	 * @since 1.3.5
+	 *
+	 * @param int $user_id New user id.
+	 * @return void
+	 */
+	public function hold_new_signup( $user_id ): void {
+		$user  = get_userdata( (int) $user_id );
+		$email = $user ? strtolower( $user->user_email ) : '';
+		if ( ! isset( $this->cleared[ $email ] ) ) {
+			return;
+		}
+
+		unset( $this->cleared[ $email ] );
+		RegistrationService::maybe_hold_for_approval( (int) $user_id, $user->user_email );
 	}
 }

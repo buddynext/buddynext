@@ -63,6 +63,21 @@ class VerificationServiceTest extends \WP_UnitTestCase {
 		$this->assertSame( (string) $this->user_id, (string) $row->user_id );
 	}
 
+	/**
+	 * A link sent to the old address must not confirm the new one; any other profile edit keeps it.
+	 */
+	public function test_a_link_dies_with_the_address_it_was_sent_to(): void {
+		( new \BuddyNext\Auth\VerificationListener( $this->service ) )->register();
+		$token = $this->service->create_token( $this->user_id );
+
+		wp_update_user( array( 'ID' => $this->user_id, 'display_name' => 'New name' ) );
+		$this->assertSame( $this->user_id, $this->service->verify( $token ) );
+
+		$token = $this->service->create_token( $this->user_id );
+		wp_update_user( array( 'ID' => $this->user_id, 'user_email' => 'somebody.else@example.com' ) );
+		$this->assertWPError( $this->service->verify( $token ) );
+	}
+
 	public function test_create_token_replaces_existing(): void {
 		global $wpdb;
 

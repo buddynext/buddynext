@@ -131,6 +131,14 @@ $signup_url = \BuddyNext\Core\PageRouter::signup_url( null ); // Carries the vis
 				<h1 class="bn-auth-title"><?php esc_html_e( 'Welcome back', 'buddynext' ); ?></h1>
 				<p class="bn-auth-sub"><?php esc_html_e( 'Sign in to your account to continue.', 'buddynext' ); ?></p>
 
+				<?php
+				/** This filter is documented in wp-login.php */
+				$bn_login_message = trim( (string) apply_filters( 'login_message', '' ) ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core's own line above its sign-in form; this page replaces that form.
+				if ( '' !== $bn_login_message ) :
+					?>
+					<div class="bn-auth-notice" role="status"><?php echo wp_kses_post( $bn_login_message ); ?></div>
+				<?php endif; ?>
+
 				<div class="bn-auth-field__msg" role="alert" aria-live="polite"
 					data-wp-bind--hidden="!state.error"
 					data-wp-text="state.error"></div>

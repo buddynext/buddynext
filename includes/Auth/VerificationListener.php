@@ -42,6 +42,7 @@ class VerificationListener implements ListenerInterface {
 	 */
 	public function register(): void {
 		add_action( 'user_register', array( $this, 'on_user_register' ) );
+		add_action( 'profile_update', array( $this, 'on_address_changed' ), 10, 2 );
 
 		// Stamp the moment verification is switched on so is_verified() can
 		// grandfather members who registered before it (VerificationService).
@@ -241,6 +242,22 @@ class VerificationListener implements ListenerInterface {
 		}
 
 		$this->svc->create_token( $user_id );
+	}
+
+	/**
+	 * A confirmation link proves the address it was sent to, so it stops working when the address changes.
+	 *
+	 * @since 1.3.5
+	 *
+	 * @param int      $user_id  Updated user.
+	 * @param \WP_User $old_user The account before the update.
+	 * @return void
+	 */
+	public function on_address_changed( $user_id, $old_user ): void {
+		$user = get_userdata( (int) $user_id );
+		if ( $user && $old_user instanceof \WP_User && 0 !== strcasecmp( $user->user_email, $old_user->user_email ) ) {
+			$this->svc->drop_tokens( (int) $user_id );
+		}
 	}
 
 	/**

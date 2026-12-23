@@ -310,4 +310,40 @@ class CoreRegistrationTest extends \WP_UnitTestCase {
 
 		unset( $_GET['page'], $_GET['tab'] );
 	}
+
+	/**
+	 * Sign up the way the core form and a partner plugin's own form do.
+	 *
+	 * @param string $login Username.
+	 * @return int User id.
+	 */
+	private function sign_up( string $login ): int {
+		$email = $login . '@Example.com';
+		$this->assertFalse( apply_filters( 'registration_errors', new \WP_Error(), $login, $email )->has_errors() );
+		return (int) wp_insert_user( array( 'user_login' => $login, 'user_pass' => 'x', 'user_email' => $email ) );
+	}
+
+	/**
+	 * With admin approval on, a sign-up through any form that asks the policy waits for the owner.
+	 */
+	public function test_approval_mode_holds_a_partner_signup_once(): void {
+		update_option( 'buddynext_reg_mode', 'approval' );
+		$before = did_action( 'buddynext_registration_pending' );
+		$user   = $this->sign_up( 'jobseeker' );
+
+		$this->assertTrue( \BuddyNext\Auth\ApprovalGuard::is_held( $user ) );
+		$this->assertSame( $before + 1, did_action( 'buddynext_registration_pending' ) );
+	}
+
+	/**
+	 * An account nobody signed up for (admin, import, order) is not held, and open mode holds no one.
+	 */
+	public function test_only_signups_are_held_and_only_in_approval_mode(): void {
+		update_option( 'buddynext_reg_mode', 'approval' );
+		$this->sign_up( 'first' );
+		$this->assertFalse( \BuddyNext\Auth\ApprovalGuard::is_held( self::factory()->user->create() ) );
+
+		update_option( 'buddynext_reg_mode', 'open' );
+		$this->assertFalse( \BuddyNext\Auth\ApprovalGuard::is_held( $this->sign_up( 'second' ) ) );
+	}
 }
