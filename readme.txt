@@ -89,6 +89,8 @@ Direct messaging and media are powered by the MediaVerse companion plugin. Buddy
 * Improve  - Career Board, Eventonomy and WB Listora send a member on hold to the page that clears the hold.
 * Improve  - Media search results show the photo or video, with the title, description and member on their own lines, and the Media tab has pages.
 * Improve  - The question before you block a member also says what Career Board, Eventonomy, WB Listora and Jetonomy will hide.
+* Fix      - Picking people for a message or group chat offers everybody who can be messaged and nobody who would be refused.
+* Fix      - The member count reads "1 member" and "2 members" right after joining or leaving a space.
 * Fix      - Text typed after a "<" is no longer lost in website messages or on a discussion's feed card, and a new message shows "&" and "<" as typed without a reload.
 * Fix      - The app is told the site's real limits for a connection note, a username and each profile field, and the website's note box follows a shorter limit.
 * Fix      - On a phone, the Featured spaces row shows the right button for each space (Joined, Request to join, Manage, Log in to join) instead of always Join.

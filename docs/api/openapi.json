@@ -7762,7 +7762,17 @@
                         "name": "messageable",
                         "in": "query",
                         "required": false,
-                        "description": "When true, exclude members the current viewer cannot direct-message (mvs_can_send_message) - used by the DM recipient picker so it never offers someone the send route would refuse.",
+                        "description": "When true, exclude members the current viewer cannot direct-message - used by the DM recipient picker so it never offers someone the send route would refuse.",
+                        "schema": {
+                            "type": "boolean",
+                            "default": false
+                        }
+                    },
+                    {
+                        "name": "for_group",
+                        "in": "query",
+                        "required": false,
+                        "description": "With messageable: also leave out people the viewer could only send a message request, because they cannot be added to a group chat.",
                         "schema": {
                             "type": "boolean",
                             "default": false

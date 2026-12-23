@@ -256,7 +256,8 @@ Type definitions are public to read and admin to write. Assignment to a user is 
 | `online` | boolean | `false` | Only members currently online |
 | `cursor` | string | `""` | Opaque cursor from the previous page's `next_cursor` |
 | `per_page` | integer | `20` | Clamped to a hard maximum of 50 |
-| `messageable` | boolean | `false` | Recipient-picker mode: only members the viewer may message (`mvs_can_send_message`); pages over the filter so a page is not returned short |
+| `messageable` | boolean | `false` | Recipient-picker mode: only members the viewer may message, by WPMediaVerse's own answer (blocks, suspension, "who can message me"). The answer has `has_more` in place of `total` |
+| `for_group` | boolean | `false` | With `messageable`: also leave out members who only take message requests, because they cannot be added to a group chat |
 | `exclude_space` | integer | `0` | Invite-picker mode: leave out active members of this space, in SQL so pages stay full, and its banned members when the viewer can read its ban list. Ignored when the viewer cannot see that space roster |
 
 > **Note:** `relation=following` and `relation=connections` are applied inside the directory query (a JOIN on `bn_follows` / connections), so the total count and cursor reflect the filtered set. Do not post-filter directory rows on the client.

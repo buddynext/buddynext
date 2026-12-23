@@ -764,12 +764,23 @@ function bumpMemberCount( card, delta ) {
 	var countEl = card ? card.querySelector( '.bn-sd-card__stats span, .bn-sd-featured-strip__count' ) : null;
 	if ( ! countEl ) { return; }
 
-	var match = countEl.textContent.match( /(\d[\d,]*)/ );
-	if ( ! match ) { return; }
+	// Digits only: the server groups thousands the site's way ("1,234", "1.234").
+	var curr = parseInt( countEl.textContent.replace( /\D/g, '' ), 10 );
+	if ( isNaN( curr ) ) { return; }
 
-	var curr = parseInt( match[1].replace( /,/g, '' ), 10 );
-	var next = Math.max( 0, curr + delta );
-	countEl.textContent = countEl.textContent.replace( /\d[\d,]*/, next.toLocaleString() );
+	countEl.textContent = membersText( Math.max( 0, curr + delta ) );
+}
+
+/**
+ * "1 member" / "12 members". Both forms come from PHP, so the words are the translator's.
+ *
+ * @param {number} count Members.
+ * @return {string}
+ */
+function membersText( count ) {
+	return 1 === count
+		? t( 'membersCountSingular', '1 member' )
+		: fmt( t( 'membersCount', '%d members' ), count.toLocaleString() );
 }
 
 /**
@@ -2726,13 +2737,7 @@ function buildSpaceCard( row ) {
 	stats.className = 'bn-sd-card__stats';
 	var stat = document.createElement( 'span' );
 	stat.className   = 'bn-sd-card__stat';
-	// Both forms come from PHP so the plural rule is the translator's, not ours -
-	// the messages store already does this; the spaces store was formatting the
-	// plural string unconditionally and rendering "1 members".
-	stat.textContent =
-		1 === memberCount
-			? t( 'membersCountSingular', '1 member' )
-			: fmt( t( 'membersCount', '%d members' ), memberCount );
+	stat.textContent = membersText( Number( memberCount ) );
 	stats.appendChild( stat );
 
 	// Sub-space count chip (pre-join discovery) — mirrors space-directory-card.php.

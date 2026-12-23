@@ -112,4 +112,61 @@ class MessageablePickerTest extends \WP_Test_REST_TestCase {
 		$this->assertArrayHasKey( 'has_more', $data );
 		$this->assertArrayNotHasKey( 'total', $data );
 	}
+
+	/**
+	 * Following the cursor offers every messageable member once. A page used to be
+	 * cut after the cursor had already moved past the people it dropped.
+	 */
+	public function test_paging_offers_everybody_who_can_be_messaged(): void {
+		$refusing = array();
+		$expected = array( $this->can_msg );
+		for ( $n = 0; $n < 20; $n++ ) {
+			$id = self::factory()->user->create( array( 'display_name' => 'Zqpicker Row ' . $n ) );
+			if ( 0 === $n % 3 ) {
+				$refusing[] = $id;
+			} else {
+				$expected[] = $id;
+			}
+		}
+		add_filter( 'mvs_can_send_message', static fn( $can, $from, $to ) => in_array( (int) $to, $refusing, true ) ? false : $can, 10, 3 );
+		wp_set_current_user( $this->viewer );
+
+		$seen   = array();
+		$cursor = '';
+		do {
+			$req = new WP_REST_Request( 'GET', '/buddynext/v1/members' );
+			$req->set_query_params( array_filter( array( 'search' => 'Zqpicker', 'per_page' => 4, 'messageable' => 1, 'cursor' => $cursor ) ) );
+			$data = (array) rest_do_request( $req )->get_data();
+			$this->assertLessThanOrEqual( 4, count( $data['items'] ) );
+			$seen   = array_merge( $seen, $this->ids( $data ) );
+			$cursor = (string) ( $data['next_cursor'] ?? '' );
+		} while ( '' !== $cursor && count( $seen ) < 100 );
+
+		sort( $seen );
+		sort( $expected );
+		$this->assertSame( $expected, $seen );
+	}
+
+	/**
+	 * WPMediaVerse's "who can message me" counts, and a group leaves out people who
+	 * only take message requests.
+	 */
+	public function test_the_members_own_message_setting_counts(): void {
+		if ( ! \BuddyNext\Messages\MessagesData::available() ) {
+			$this->markTestSkipped( 'Needs WPMediaVerse (BUDDYNEXT_TEST_PARTNERS=wpmediaverse).' );
+		}
+		$requests = self::factory()->user->create( array( 'display_name' => 'Zqpicker Requests' ) );
+		$nobody   = self::factory()->user->create( array( 'display_name' => 'Zqpicker Nobody' ) );
+		update_user_meta( $requests, '_mvs_dm_access', 'followers' );
+		update_user_meta( $nobody, '_mvs_dm_access', 'nobody' );
+		wp_set_current_user( $this->viewer );
+
+		$offered = function ( array $extra ): array {
+			$req = new WP_REST_Request( 'GET', '/buddynext/v1/members' );
+			$req->set_query_params( array( 'search' => 'Zqpicker', 'messageable' => 1 ) + $extra );
+			return $this->ids( (array) rest_do_request( $req )->get_data() );
+		};
+		$this->assertEqualsCanonicalizing( array( $this->can_msg, $requests ), $offered( array() ) );
+		$this->assertSame( array( $this->can_msg ), $offered( array( 'for_group' => 1 ) ) );
+	}
 }
