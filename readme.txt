@@ -88,7 +88,7 @@ Direct messaging and media are powered by the MediaVerse companion plugin. Buddy
 * New      - A site administrator can find and change every community setting through the REST API and AI tools: by plain words, checked before anything is saved.
 * New      - AI tools and other apps can check what is left to set up and finish the setup, through REST and the Abilities API; your own choices are kept.
 * New      - The demo community can be loaded and removed through REST and the Abilities API too, in short steps that go on where they stopped.
-* New      - AI tools can do what a site administrator does in the Space, category, profile field, member type, moderation and webhook screens: 57 more abilities, for administrators only.
+* New      - AI tools can do what a site administrator does on the Space, member, invite, menu, moderation, webhook and tools screens: 71 more abilities, for administrators only.
 * Improve  - The demo community has a poll with votes, links with previews and dates spread over three months, and it sends no email and no notification to your real members.
 * Improve  - Abilities for AI tools: only a site administrator can run them, removing or overwriting something needs a confirm, and every ability says whether it reads, removes or sends something.
 * Improve  - A post draft started on the website continues in the app, and the reverse.
@@ -98,6 +98,7 @@ Direct messaging and media are powered by the MediaVerse companion plugin. Buddy
 * Improve  - The question before you block a member also says what Career Board, Eventonomy, WB Listora and Jetonomy will hide.
 * Improve  - An email address confirmed through Learnomy's link counts as confirmed here too, so a student does not need a second email. Needs Learnomy 2.5.0.
 * Improve  - A member who waits for approval can log in to buy and take a Learnomy course, while the community stays closed to them until you approve. Needs Learnomy 2.5.0.
+* Fix      - Renaming an item of the account menu is kept when you save the Navigation screen again.
 * Fix      - The short search address keeps a "<" in the search word.
 * Fix      - With Admin Approval on, a sign-up through Career Board's or Jetonomy's own form, or WordPress's form, also waits for approval.
 * Security - An email confirmation or change-of-address link stops working once the account's address changes, and only the latest request counts.

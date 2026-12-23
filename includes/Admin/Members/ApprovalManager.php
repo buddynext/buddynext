@@ -52,7 +52,7 @@ class ApprovalManager {
 	 * @param int $page Page number, 1-based.
 	 * @return \WP_User[]
 	 */
-	private function pending_users( int $page = 1 ): array {
+	public function pending_users( int $page = 1 ): array {
 		$page = max( 1, $page );
 
 		return get_users(
@@ -240,7 +240,7 @@ class ApprovalManager {
 	 * @param int $user_id Pending member.
 	 * @return array<int,array{label:string,value:string}> Label + display value per field.
 	 */
-	private function submitted_fields( int $user_id ): array {
+	public function submitted_fields( int $user_id ): array {
 		$profiles = buddynext_service( 'profiles' );
 		if ( ! is_object( $profiles ) || ! method_exists( $profiles, 'get_registration_fields' ) ) {
 			return array();

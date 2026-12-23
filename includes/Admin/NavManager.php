@@ -874,6 +874,58 @@ class NavManager extends AdminPageBase {
 	}
 
 	/**
+	 * The menus this screen edits.
+	 *
+	 * @since 1.3.5
+	 *
+	 * @return string[]
+	 */
+	public static function scopes(): array {
+		return array_keys( self::SCOPE_OPTION_MAP );
+	}
+
+	/**
+	 * Change some tabs of one menu; every other tab stays as the screen shows it.
+	 *
+	 * @since 1.3.5
+	 *
+	 * @param string                           $scope   One of scopes().
+	 * @param array<int, array<string, mixed>> $changes Each with the slug, and label, order, hidden, visibility, login_required, guest_label, url or remove.
+	 * @param array<string, string>            $add     label and url of a link to add.
+	 * @return true|\WP_Error
+	 */
+	public function change_tabs( string $scope, array $changes, array $add = array() ): bool|\WP_Error {
+		$rows = array();
+		foreach ( $this->get_tabs_for_scope( $scope ) as $tab ) {
+			$rows[ sanitize_key( (string) $tab['slug'] ) ] = $tab;
+		}
+		foreach ( $changes as $change ) {
+			$slug = (string) $change['slug'];
+			if ( ! isset( $rows[ $slug ] ) ) {
+				/* translators: 1: tab name sent, 2: names of the tabs there are. */
+				return new \WP_Error( 'buddynext_no_tab', sprintf( __( 'No such tab: %1$s. Use one of: %2$s', 'buddynext' ), $slug, implode( ', ', array_keys( $rows ) ) ), array( 'status' => 400 ) );
+			}
+			if ( ! empty( $change['remove'] ) && empty( $rows[ $slug ]['custom'] ) ) {
+				return new \WP_Error( 'buddynext_tab_built_in', __( 'Only a link you added can be removed. Hide this tab instead.', 'buddynext' ), array( 'status' => 400 ) );
+			}
+			if ( isset( $change['url'] ) && ( empty( $rows[ $slug ]['custom'] ) || '' === self::sanitize_tab_url( (string) $change['url'] ) ) ) {
+				return new \WP_Error( 'buddynext_bad_tab_url', __( 'Only a link you added has an address, and it must be a full address or start with / or #.', 'buddynext' ), array( 'status' => 400 ) );
+			}
+			$rows[ $slug ]           = $change + $rows[ $slug ];
+			$rows[ $slug ]['delete'] = ! empty( $change['remove'] );
+		}
+		if ( $add && ( '' === trim( (string) $add['label'] ) || '' === self::sanitize_tab_url( (string) $add['url'] ) ) ) {
+			return new \WP_Error( 'buddynext_bad_tab_url', __( 'A new link needs a name and an address: a full address, or one that starts with / or #.', 'buddynext' ), array( 'status' => 400 ) );
+		}
+		$this->store_tabs(
+			array( $scope => array_filter( $rows, static fn( array $row ): bool => empty( $row['hidden'] ) ) ),
+			array( $scope => $rows ),
+			$add ? array( $scope => $add ) : array()
+		);
+		return true;
+	}
+
+	/**
 	 * Return the sorted, override-applied tab list for any scope.
 	 *
 	 * Applies the relevant filter and merges admin overrides.
@@ -1290,13 +1342,7 @@ class NavManager extends AdminPageBase {
 
 			// The logged-out items (Log in / Register) are not part of the account dropdown —
 			// they are the signed-out header, and an owner hiding them locks people out.
-			// Skip owner-added custom links (NavOverrides flags them 'custom'): they are
-			// not built-in defaults, so they must NOT land here — otherwise the tab
-			// assembly sees the slug "already in defaults", drops the custom copy, and
-			// the link renders as an undeletable "Core" tab. Excluding them lets the
-			// assembly re-surface them as deletable custom tabs.
 			if ( '' === $slug
-				|| ! empty( $item['custom'] )
 				|| \BuddyNext\Nav\UserLinks::LOGGEDIN !== ( $item['visibility'] ?? '' ) ) {
 				continue;
 			}
@@ -2341,9 +2387,28 @@ class NavManager extends AdminPageBase {
 		$raw_new_tabs   = (array) wp_unslash( $_POST['bn_new_tab'] ?? array() );
 		// phpcs:enable WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 
-		// ── 2. Persist overrides for each scope. URL slug + backing page are no
+		$this->store_tabs( $raw_visible, $raw_config_all, $raw_new_tabs );
+
+		wp_safe_redirect(
+			AdminHub::tab_url( 'settings', 'navigation', array( 'bn_notice' => 'saved' ) )
+		);
+		exit;
+	}
+
+	/**
+	 * Save the tabs of every scope that was sent, as the Navigation screen posts them.
+	 *
+	 * @since 1.3.5
+	 *
+	 * @param array<string, array<string, mixed>> $raw_visible    Scope => shown tab slugs as keys.
+	 * @param array<string, array<string, mixed>> $raw_config_all Scope => slug => row. A tab left out of a scope that was sent loses its changes.
+	 * @param array<string, array<string, mixed>> $raw_new_tabs   Scope => the label and url of a link to add.
+	 * @return void
+	 */
+	public function store_tabs( array $raw_visible, array $raw_config_all, array $raw_new_tabs = array() ): void {
+		// Persist overrides for each scope. URL slug + backing page are no
 		// longer handled here — they live in the Pages & URLs tab
-		// (handle_save_hub_pages), so nav-save only touches display overrides. ──
+		// (handle_save_hub_pages), so nav-save only touches display overrides.
 		foreach ( self::SCOPE_OPTION_MAP as $scope => $option_key ) {
 			// A scope the form did not send (another screen, a partial post) is left as stored.
 			if ( ! isset( $raw_config_all[ $scope ] ) && ! isset( $raw_visible[ $scope ] ) ) {
@@ -2492,11 +2557,6 @@ class NavManager extends AdminPageBase {
 
 			update_option( $option_key, $overrides );
 		}
-
-		wp_safe_redirect(
-			AdminHub::tab_url( 'settings', 'navigation', array( 'bn_notice' => 'saved' ) )
-		);
-		exit;
 	}
 	// ── Slug conflict detection ───────────────────────────────────────────────
 

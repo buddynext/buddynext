@@ -1182,13 +1182,7 @@ class ModerationQueue {
 		}
 		check_admin_referer( 'bn_mod_run_now' );
 
-		/**
-		 * Fires when an admin clicks "Run now" on the moderation log — an on-demand
-		 * trigger for the moderation background jobs (the Pro AI sweep, retention
-		 * cleanup). Nothing runs on a free-only install with no listeners, which is
-		 * correct: there is no AI sweep to run.
-		 */
-		do_action( 'buddynext_run_moderation_jobs' );
+		ToolsTab::run( 'run-moderation-jobs' );
 
 		wp_safe_redirect( add_query_arg( 'bn_modlog', 'ran', AdminHub::tab_url( 'moderation', 'log' ) ) );
 		exit;

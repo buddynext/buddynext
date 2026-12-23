@@ -252,7 +252,7 @@ Narrower hooks around report handling, the sign-up and login screens, and onboar
 | `buddynext_removed_content_author` | filter | A takedown notice needs the author of removed content. An extension that claimed its own object type resolves the author here. | `int $author_id, string $object_type, int $object_id` |
 | `buddynext_object_label` | filter | A moderation object gets its label in reports and the log. Name your own object type here, or moderators see a bare "Thing #12". | `string $label, string $object_type, int $object_id` |
 | `buddynext_engagement_object_types` | filter | Reactions and comments check which object types they accept (default `post`, `comment`). | `string[] $types` |
-| `buddynext_run_moderation_jobs` | action | An admin clicks "Run now" on the moderation log. Background jobs such as the Pro AI sweep listen and run on demand. | none |
+| `buddynext_run_moderation_jobs` | action | An admin clicks "Run now" on the moderation log, or runs it through the REST API or an AI tool. Background jobs such as the Pro AI sweep listen and run on demand. | none |
 | `buddynext_account_status_appeal` | action | Inside the suspension banner, after the appeal form or note, so an add-on can extend the appeal experience. | `array $suspension, bool $has_pending_appeal, int $user_id` |
 
 ### Sign-up, login, and verification

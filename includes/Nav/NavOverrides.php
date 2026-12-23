@@ -718,26 +718,19 @@ final class NavOverrides {
 	 *
 	 * @param array<int,array<string,mixed>> $items     Catalogue rows.
 	 * @param bool                           $for_admin True when building the list for
-	 *                                                  the admin nav editor, which keeps
-	 *                                                  hidden items so they stay
-	 *                                                  toggleable (card 10286076480).
+	 *                                                  the admin nav editor, which gets
+	 *                                                  it as registered.
 	 * @return array<int,array<string,mixed>>
 	 */
 	public function apply_user_links( $items, $for_admin = false ): array {
 		$items     = (array) $items;
 		$overrides = $this->overrides( 'account' );
 
-		if ( empty( $overrides ) ) {
+		// The editor applies the owner's changes itself, in get_tabs_for_scope(). It needs
+		// the untouched list: hidden items to show, and the original names to tell a rename.
+		if ( $for_admin || empty( $overrides ) ) {
 			return $items;
 		}
-
-		// The admin nav editor needs EVERY built-in item present even when hidden, so
-		// the owner can toggle it back on — get_tabs_for_scope() marks it hidden for
-		// the editor's toggle state. Dropping hidden items here (correct for the
-		// frontend header) made the item vanish from the editor with no way to un-hide
-		// it (card 10286076480). So for the editor, skip only the hidden-DROP; still
-		// apply label/order overrides and still append the owner's custom links below.
-		$bn_drop_hidden = ! $for_admin;
 
 		$slug_of = static function ( array $item ): string {
 			return sanitize_key( ltrim( str_replace( '#bn-', '', (string) ( $item['token'] ?? '' ) ), '-' ) );
@@ -756,10 +749,8 @@ final class NavOverrides {
 			$ov   = isset( $overrides[ $slug ] ) ? (array) $overrides[ $slug ] : array();
 
 			// Hidden, or denied by the item's capability/login gate. Log out is locked in the
-			// admin (no hide toggle), so a member can always sign out. The editor keeps
-			// hidden items (see $bn_drop_hidden) but a capability/login denial still drops
-			// them — those are not owner-toggleable.
-			if ( 'logout' !== $slug && ( ( $bn_drop_hidden && ! empty( $ov['hidden'] ) ) || $this->tab_denied( $ov ) ) ) {
+			// admin (no hide toggle), so a member can always sign out.
+			if ( 'logout' !== $slug && ( ! empty( $ov['hidden'] ) || $this->tab_denied( $ov ) ) ) {
 				continue;
 			}
 
@@ -799,10 +790,6 @@ final class NavOverrides {
 				'visibility' => UserLinks::LOGGEDIN,
 				'url'        => $url,
 				'order'      => isset( $ov['order'] ) ? max( 1, (int) $ov['order'] ) : $fallback,
-				// Flag owner-added links so the admin (default_account_tabs) does not
-				// mistake them for built-in defaults and mark them "Core - cannot be
-				// removed". They are re-surfaced as deletable custom tabs there.
-				'custom'     => true,
 			);
 		}
 

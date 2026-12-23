@@ -158,6 +158,7 @@ class Router {
 		}
 		( new SlugCheckController() )->register_routes();
 		( new \BuddyNext\Admin\Settings\SettingsController() )->register_routes();
+		( new \BuddyNext\Admin\AdminActionsController() )->register_routes();
 		( new \BuddyNext\Onboarding\SetupController() )->register_routes();
 		( new \BuddyNext\Demo\DemoController() )->register_routes();
 		( new RealtimeController() )->register_routes();

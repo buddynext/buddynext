@@ -82,27 +82,30 @@ class MemberExport {
 	 * display name of `=HYPERLINK(...)`.
 	 *
 	 * @param array{search?:string,role?:string,member_type?:string,status?:string} $filters Active list filters.
-	 * @return void
+	 * @param int|null                                                              $after   Null writes everyone. A user id writes one page of 500: the members after it (0 = the first page).
+	 * @return int The user id to pass as $after for the next page, 0 when nobody is left.
 	 */
-	public function export_members_csv( array $filters = array() ): void {
+	public function export_members_csv( array $filters = array(), ?int $after = null ): int {
 		$output = fopen( 'php://output', 'w' );
 		if ( false === $output ) {
-			return;
+			return 0;
 		}
 
-		// Header row.
-		\BuddyNext\Core\Csv::row(
-			$output,
-			array(
-				__( 'ID', 'buddynext' ),
-				__( 'Login', 'buddynext' ),
-				__( 'Email', 'buddynext' ),
-				__( 'Display name', 'buddynext' ),
-				__( 'Registered', 'buddynext' ),
-				__( 'Suspended', 'buddynext' ),
-				__( 'Member type', 'buddynext' ),
-			)
-		);
+		// Header row, once.
+		if ( ! $after ) {
+			\BuddyNext\Core\Csv::row(
+				$output,
+				array(
+					__( 'ID', 'buddynext' ),
+					__( 'Login', 'buddynext' ),
+					__( 'Email', 'buddynext' ),
+					__( 'Display name', 'buddynext' ),
+					__( 'Registered', 'buddynext' ),
+					__( 'Suspended', 'buddynext' ),
+					__( 'Member type', 'buddynext' ),
+				)
+			);
+		}
 
 		$query_args = array(
 			'number'      => self::BATCH,
@@ -123,16 +126,17 @@ class MemberExport {
 		$type_slug  = (string) ( $filters['member_type'] ?? '' );
 		$types      = buddynext_service( 'member_types' );
 		$moderation = new \BuddyNext\Moderation\ModerationService();
-		$after_id   = 0;
+		$after_id   = (int) $after;
+		$next       = 0;
 
 		// The keyset condition, added to the batch query only.
-		$after = static function ( \WP_User_Query $query ) use ( &$after_id ): void {
+		$keyset = static function ( \WP_User_Query $query ) use ( &$after_id ): void {
 			global $wpdb;
 			$query->query_where .= $wpdb->prepare( " AND {$wpdb->users}.ID > %d", $after_id );
 		};
 
 		while ( true ) {
-			add_action( 'pre_user_query', $after );
+			add_action( 'pre_user_query', $keyset );
 			try {
 				// The Active and Suspended tabs filter through the same seam as the Members list.
 				$users = $moderation->within_suspension_status(
@@ -142,7 +146,7 @@ class MemberExport {
 						: get_users( $query_args )
 				);
 			} finally {
-				remove_action( 'pre_user_query', $after );
+				remove_action( 'pre_user_query', $keyset );
 			}
 
 			if ( empty( $users ) ) {
@@ -175,8 +179,13 @@ class MemberExport {
 			if ( count( $ids ) < self::BATCH ) {
 				break;
 			}
+			if ( null !== $after ) {
+				$next = $after_id;
+				break;
+			}
 		}
 
 		fclose( $output ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
+		return $next;
 	}
 }

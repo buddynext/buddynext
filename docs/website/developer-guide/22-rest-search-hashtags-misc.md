@@ -79,6 +79,19 @@ Standalone routes that do not belong to a domain controller.
 | GET | `/admin/slug-check` | manage_options | Probe whether a proposed page slug is available. Params: `slug`, `context`. Served by `SlugCheckController`. |
 | GET | `/admin/settings` | manage_options | Every community setting with its value, default and choices. Params: `search`, `section`, `page`, `per_page` (max 200). Served by `SettingsController`. |
 | POST | `/admin/settings` | manage_options | Change settings, all or nothing. Body: `settings` (id => value, required), `dry_run`. See the Abilities API page. |
+| GET | `/admin/pending-members` | manage_options | Members waiting for approval, 50 a page, with their sign-up answers. Param: `page`. |
+| POST | `/admin/members/{id}/verify` | manage_options | Mark a member's email address as confirmed. |
+| POST | `/admin/members/{id}/password-reset` | manage_options | Email a member a link to choose a new password. At most 3 in 15 minutes per member. |
+| PUT | `/admin/members/{id}/account` | manage_options | Change a member's `email` or `handle`. An empty handle gives the standard one. |
+| GET | `/admin/members/export` | manage_options | The member list as CSV text, 500 a page. Params: `cursor`, `search`, `role`, `member_type`, `status`. Answers `csv`, `has_more`, `next_cursor`. |
+| GET | `/admin/invites` | manage_options | Invites, newest first. Params: `status`, `page`, `per_page`. The private link is left out. |
+| POST | `/admin/invites` | manage_options | Invite up to 50 people. Body: `people` (`email`, `first_name`). Each address gets its own `status`. |
+| POST | `/admin/invites/{id}/resend` | manage_options | Send an invite again with a new link. |
+| DELETE | `/admin/invites/{id}` | manage_options | Take an invite back. |
+| POST | `/admin/tools/{tool}` | manage_options | Run a maintenance tool: `recount` (with `what`), `repair-database`, `restore-emails`, `reindex-search`, `run-queue`, `flush-cache`, `run-moderation-jobs`. |
+| POST | `/admin/emails/test` | manage_options | Send an email template with sample content. Body: `template`, `email`. |
+| GET | `/admin/navigation` | manage_options | The tabs of one menu. Param: `scope` (main, profile, space, mobile, account). |
+| PUT | `/admin/navigation` | manage_options | Change, hide, move, add or remove tabs. Body: `scope`, `tabs`, `add`. Tabs left out stay as they are. |
 | GET | `/admin/setup` | manage_options | Whether setup is `complete`, and each step with what is missing and where to fix it. Served by `SetupController`. |
 | POST | `/admin/setup` | manage_options | Finish the setup: make the missing pages and menu, save the answers sent. Body: `site_name`, `brand_color`, `reg_mode`, `email_verify`, `private_community`, `space_categories`, `front_page`, `pretty_permalinks`, `dry_run`. |
 | GET | `/admin/describe` | manage_options | What BuddyNext is and does on this site: version, Pro and its license, demo kinds, settings sections. Served by `DemoController`. |

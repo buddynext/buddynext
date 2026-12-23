@@ -91,7 +91,7 @@ The list is the one the admin screens are built from: general, sign-up, Space, m
 - A stored password or key reads as `********`. Sending `********` back keeps it.
 - `editable: false` marks a setting another plugin owns, or one only its screen may change (deleting all data on uninstall). The description says which.
 - `where` is the admin screen of the setting.
-- The order of the navigation menu is not covered; it is arranged on its own screen.
+- The menus have their own abilities, `get-navigation` and `update-navigation`.
 
 ```bash
 curl -s -u "admin:APP-PASSWORD-HERE" -X POST \
@@ -200,6 +200,16 @@ This is the same demo as Settings > Tools > Demo data.
 | `buddynext-members/clear-member-type` | DELETE | `id`*, `confirm`* | `removed` | DELETE `/users/{id}/member-type` |
 | `buddynext-members/approve-member` | POST | `id`* | `approved` | POST `/auth/approve/{id}` |
 | `buddynext-members/set-community-role` | DELETE | `id`*, `role`*, `confirm`* | `role` | PUT `/community-admin/members/{id}/role` |
+| `buddynext-members/list-pending-members` | GET | `page` | `items`, `total` | GET `/admin/pending-members` |
+| `buddynext-members/verify-member` | POST | `id`* | `verified` | POST `/admin/members/{id}/verify` |
+| `buddynext-members/send-password-reset` | POST | `id`*, `confirm`* | `sent` | POST `/admin/members/{id}/password-reset` |
+| `buddynext-members/update-member-profile` | DELETE | `id`*, `display_name`, `fields`, `confirm`* | `user_id`, `display_name` | PUT `/users/{id}/profile` |
+| `buddynext-members/update-member-account` | DELETE | `id`*, `email`, `handle`, `confirm`* | `id`, `email`, `handle` | PUT `/admin/members/{id}/account` |
+| `buddynext-members/export-members` | GET | `cursor`, `search`, `role`, `member_type`, `status` | `csv`, `has_more`, `next_cursor` | GET `/admin/members/export` |
+| `buddynext-members/list-invites` | GET | `per_page`, `page`, `status` | `items`, `total` | GET `/admin/invites` |
+| `buddynext-members/send-invites` | POST | `people`*, `confirm`* | `invited`, `results` | POST `/admin/invites` |
+| `buddynext-members/resend-invite` | POST | `id`*, `confirm`* | `sent` | POST `/admin/invites/{id}/resend` |
+| `buddynext-members/revoke-invite` | DELETE | `id`*, `confirm`* | `revoked` | DELETE `/admin/invites/{id}` |
 
 ### Spaces (Free)
 
@@ -295,6 +305,18 @@ Registered only while Onboarding is on.
 | Ability | Verb | Input (`*` required) | Returns | Backing route |
 |---|---|---|---|---|
 | `buddynext-community/get-overview` | GET | none | `members_total`, `members_new_today`, `active_spaces`, `posts_today`, `posts_yesterday`, `posts_pct`, `open_reports`, `urgent_reports`, `pending_joins` | GET `/community-admin/overview` |
+
+### Menus, tools and test emails (Free)
+
+| Ability | Verb | Input (`*` required) | Returns | Backing route |
+|---|---|---|---|---|
+| `buddynext/run-tool` | POST | `tool`*, `what` | `done`, `changed`, `remaining` | POST `/admin/tools/{tool}` |
+| `buddynext/send-test-email` | POST | `template`*, `email`, `confirm`* | `sent` | POST `/admin/emails/test` |
+| `buddynext/get-navigation` | GET | `scope`* | `tabs` | GET `/admin/navigation` |
+| `buddynext/update-navigation` | DELETE | `scope`*, `tabs`, `add`, `confirm`* | `tabs` | PUT `/admin/navigation` |
+
+- `update-navigation` changes only the tabs you send. The lowest `order` comes first, so to move a tab send a number for each tab that must move.
+- `run-tool` runs a button of Settings > Tools, or Run now on the moderation log. `recount` also needs `what`.
 
 ### Webhooks (Free)
 
@@ -404,7 +426,7 @@ Each ability declares four annotations, so a client can decide what to ask first
 
 - `readonly`: it only reads.
 - `destructive`: it removes or overwrites something that was there, or takes away access. These abilities need `confirm: true` in the input and answer 400 without it.
-- Some actions that remove nothing also need `confirm: true`, because they reach many people or an outside service: `send-broadcast`, `send-test-broadcast`, `run-auto-join`, `warn-member`, `create-webhook` and `update-webhook`. The input schema of each ability lists `confirm` when it is needed.
+- Some actions that remove nothing also need `confirm: true`, because they reach many people or an outside service: `send-broadcast`, `send-test-broadcast`, `send-invites`, `resend-invite`, `send-password-reset`, `send-test-email`, `run-auto-join`, `warn-member`, `create-webhook` and `update-webhook`. The input schema of each ability lists `confirm` when it is needed.
 - `idempotent`: repeating it changes nothing more.
 - `open_world`: it reaches beyond the site. An email may go out (`invite-to-space`, `send-connection-request`, `suspend-member`, the appeal decisions, `enroll-in-drip`, `schedule-broadcast`) or a payment provider may be asked (`grant-plan`, `cancel-member-subscription`).
 

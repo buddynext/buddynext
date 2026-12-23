@@ -603,14 +603,76 @@ class ToolsTab {
 	// ── Handlers ────────────────────────────────────────────────────────────
 
 	/**
-	 * Recompute a family of counters.
+	 * What each maintenance button does, by the name the REST route and the abilities use.
+	 */
+	public const TOOLS = array( 'recount', 'repair-database', 'restore-emails', 'reindex-search', 'run-queue', 'flush-cache', 'run-moderation-jobs' );
+
+	/**
+	 * The counters recount() can put right.
+	 */
+	public const COUNTERS = array( 'space_members', 'follow_counts', 'connection_counts', 'post_engagement', 'poll_votes' );
+
+	/**
+	 * Run one maintenance tool. The buttons on this tab and POST /admin/tools/{tool} both call it.
 	 *
+	 * @since 1.3.5
+	 *
+	 * @param string $tool One of TOOLS.
+	 * @param string $what For recount: one of COUNTERS.
+	 * @return array{changed:int|null,remaining:int} How many things it put right (null: the tool does not count), and how many are still wrong.
+	 */
+	public static function run( string $tool, string $what = '' ): array {
+		$changed   = null;
+		$remaining = 0;
+		switch ( $tool ) {
+			case 'recount':
+				self::recount( $what );
+				break;
+			case 'repair-database':
+				$before = self::missing_schema_count();
+				if ( $before > 0 ) {
+					\BuddyNext\Core\Installer::run();
+					\BuddyNext\Core\Installer::flush_schema_check();
+				}
+				$remaining = self::missing_schema_count();
+				$changed   = $before - $remaining;
+				break;
+			case 'restore-emails':
+				$changed = \BuddyNext\Notifications\EmailDefaults::outdated_count();
+				\BuddyNext\Notifications\EmailDefaults::refresh_unedited();
+				break;
+			case 'reindex-search':
+				\BuddyNext\Search\SearchService::schedule_reindex_all();
+				break;
+			case 'run-queue':
+				if ( class_exists( '\ActionScheduler_QueueRunner' ) ) {
+					\ActionScheduler_QueueRunner::instance()->run();
+				}
+				break;
+			case 'flush-cache':
+				( new CacheService() )->forget_group();
+				break;
+			case 'run-moderation-jobs':
+				/**
+				 * Fires when an administrator runs the moderation jobs now, from the moderation
+				 * log or through the REST API (the Pro AI sweep, retention cleanup).
+				 */
+				do_action( 'buddynext_run_moderation_jobs' );
+				break;
+		}
+		return array(
+			'changed'   => $changed,
+			'remaining' => $remaining,
+		);
+	}
+
+	/**
+	 * Put one family of counters right.
+	 *
+	 * @param string $what One of COUNTERS.
 	 * @return void
 	 */
-	public function handle_recount(): void {
-		$this->guard( 'bn_tools_recount' );
-		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce verified in guard() via check_admin_referer().
-		$what    = isset( $_POST['what'] ) ? sanitize_key( wp_unslash( (string) $_POST['what'] ) ) : '';
+	private static function recount( string $what ): void {
 		$counter = new CounterService();
 
 		switch ( $what ) {
@@ -642,6 +704,18 @@ class ToolsTab {
 				( new PollService() )->recount_all_poll_votes();
 				break;
 		}
+	}
+
+	/**
+	 * Recompute a family of counters.
+	 *
+	 * @return void
+	 */
+	public function handle_recount(): void {
+		$this->guard( 'bn_tools_recount' );
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce verified in guard() via check_admin_referer().
+		$what = isset( $_POST['what'] ) ? sanitize_key( wp_unslash( (string) $_POST['what'] ) ) : '';
+		self::run( 'recount', $what );
 
 		$this->redirect_back( 'recounted' );
 	}
@@ -658,18 +732,11 @@ class ToolsTab {
 	 */
 	public function handle_repair_database(): void {
 		$this->guard( 'bn_tools_repair_database' );
-
-		$before = self::missing_schema_count();
-		if ( $before > 0 ) {
-			\BuddyNext\Core\Installer::run();
-			\BuddyNext\Core\Installer::flush_schema_check();
-		}
-		$after = self::missing_schema_count();
-
-		if ( 0 === $before ) {
+		$result = self::run( 'repair-database' );
+		if ( 0 === $result['changed'] && 0 === $result['remaining'] ) {
 			$this->redirect_back( 'db_ok' );
 		}
-		$this->redirect_back( $after > 0 ? 'db_partial' : 'db_repaired', array( 'bn_n' => $before - $after ) );
+		$this->redirect_back( $result['remaining'] > 0 ? 'db_partial' : 'db_repaired', array( 'bn_n' => $result['changed'] ) );
 	}
 
 	/**
@@ -688,9 +755,7 @@ class ToolsTab {
 	 */
 	public function handle_restore_emails(): void {
 		$this->guard( 'bn_tools_restore_emails' );
-		$updated = \BuddyNext\Notifications\EmailDefaults::outdated_count();
-		\BuddyNext\Notifications\EmailDefaults::refresh_unedited();
-		$this->redirect_back( 'emails_restored', array( 'bn_n' => $updated ) );
+		$this->redirect_back( 'emails_restored', array( 'bn_n' => self::run( 'restore-emails' )['changed'] ) );
 	}
 
 	/**
@@ -701,7 +766,7 @@ class ToolsTab {
 	 */
 	public function handle_reindex_search(): void {
 		$this->guard( 'bn_tools_reindex_search' );
-		\BuddyNext\Search\SearchService::schedule_reindex_all();
+		self::run( 'reindex-search' );
 		$this->redirect_back( 'search_reindexing' );
 	}
 
@@ -751,11 +816,7 @@ class ToolsTab {
 	 */
 	public function handle_run_queue(): void {
 		$this->guard( 'bn_tools_run_queue' );
-
-		if ( class_exists( '\ActionScheduler_QueueRunner' ) ) {
-			\ActionScheduler_QueueRunner::instance()->run();
-		}
-
+		self::run( 'run-queue' );
 		$this->redirect_back( 'queue_ran' );
 	}
 
@@ -766,7 +827,7 @@ class ToolsTab {
 	 */
 	public function handle_flush_cache(): void {
 		$this->guard( 'bn_tools_flush_cache' );
-		( new CacheService() )->forget_group();
+		self::run( 'flush-cache' );
 		$this->redirect_back( 'flushed' );
 	}
 

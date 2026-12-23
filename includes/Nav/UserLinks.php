@@ -59,9 +59,8 @@ final class UserLinks {
 	 * dropdown, and resolves per-user in every menu — no core change needed.
 	 *
 	 * @param bool $for_admin True to build the list for the admin nav editor, which
-	 *                        keeps items an owner has hidden (so they stay
-	 *                        toggleable); false (default) for the frontend list,
-	 *                        which drops hidden items (card 10286076480).
+	 *                        gets it without the owner's changes; false (default)
+	 *                        for the frontend list, which has them applied.
 	 * @return array<int,array{token:string,label:string,icon:string,visibility:string,callback?:callable,url?:string}>
 	 */
 	public static function catalogue( bool $for_admin = false ): array {

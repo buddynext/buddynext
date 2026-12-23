@@ -211,7 +211,7 @@ final class Registry {
 	 * @param array<string, mixed> $input    Input properties.
 	 * @param string[]             $required Required input.
 	 * @param array<string, mixed> $output   Output schema.
-	 * @param array<string, bool>  $extra    Other add() arguments.
+	 * @param array<string, mixed> $extra    Other add() arguments.
 	 */
 	public function add_route( string $name, string $label, string $about, array $rest, array $effect, array $input, array $required, array $output, array $extra = array() ): void {
 		$this->add(

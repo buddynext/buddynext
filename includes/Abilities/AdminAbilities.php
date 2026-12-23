@@ -2,7 +2,7 @@
 /**
  * Abilities for the rest of the admin screens: Spaces and their categories,
  * profile fields, member types and roles, the review queue, strikes and warnings,
- * and webhooks.
+ * webhooks, invites, member accounts and the maintenance tools.
  *
  * Each ability runs the REST route its screen's action has (see Registry).
  *
@@ -13,6 +13,10 @@
 declare( strict_types=1 );
 
 namespace BuddyNext\Abilities;
+
+use BuddyNext\Admin\AdminActionsController;
+use BuddyNext\Admin\NavManager;
+use BuddyNext\Admin\ToolsTab;
 
 /**
  * Registers the site owner's management abilities.
@@ -267,6 +271,236 @@ final class AdminAbilities {
 		$registry->add_route( 'buddynext-members/clear-member-type', __( 'Remove a member\'s type', 'buddynext' ), __( 'Takes a member\'s type away.', 'buddynext' ), array( 'DELETE', '/buddynext/v1/users/{id}/member-type' ), Registry::REMOVE, $member, array( 'id' ), $answers( 'removed', $yes_no ) );
 		$registry->add_route( 'buddynext-members/approve-member', __( 'Approve a new member', 'buddynext' ), __( 'Lets in a member who is waiting for approval. They get an email.', 'buddynext' ), array( 'POST', '/buddynext/v1/auth/approve/{id}' ), array( false, false, true, true ), $member, array( 'id' ), $answers( 'approved', $yes_no ) );
 		$registry->add_route( 'buddynext-members/set-community-role', __( 'Set a member\'s community role', 'buddynext' ), __( 'Makes someone a member, a community moderator or a community admin. Their WordPress role stays.', 'buddynext' ), array( 'PUT', '/buddynext/v1/community-admin/members/{id}/role' ), Registry::REMOVE, $member + array( 'role' => $choice( array( 'member', 'moderator', 'admin' ) ) ), array( 'id', 'role' ), $answers( 'role', $text ) );
+
+		// Members: the waiting list, accounts, invites and the member list as a file.
+		$sends = array( 'confirm' => true );
+		$done  = static fn( string $key ): array => Registry::output( array( $key => array( 'type' => 'boolean' ) ), array( $key ) );
+		$registry->add_route(
+			'buddynext-members/list-pending-members',
+			__( 'List members waiting for approval', 'buddynext' ),
+			__( 'New members who wait for approval, 50 a page, with what they answered at sign-up. approve-member lets one in.', 'buddynext' ),
+			array( 'GET', '/buddynext/v1/admin/pending-members' ),
+			Registry::READ,
+			array( 'page' => $pages['page'] ),
+			array(),
+			$paged(
+				Registry::output(
+					array(
+						'id'         => $whole,
+						'name'       => $text,
+						'login'      => $text,
+						'email'      => $text,
+						'registered' => $text,
+						'answers'    => $list_of(
+							Registry::output(
+								array(
+									'label' => $text,
+									'value' => $text,
+								)
+							)
+						),
+					),
+					array( 'id', 'email' )
+				)
+			),
+			array( 'member_text' => true )
+		);
+		$registry->add_route( 'buddynext-members/verify-member', __( 'Confirm a member\'s email address', 'buddynext' ), __( 'Marks the address as confirmed, for a member whose email never arrived.', 'buddynext' ), array( 'POST', '/buddynext/v1/admin/members/{id}/verify' ), Registry::UPDATE, $member, array( 'id' ), $done( 'verified' ) );
+		$registry->add_route( 'buddynext-members/send-password-reset', __( 'Send a member a password link', 'buddynext' ), __( 'Emails a member a link to choose a new password.', 'buddynext' ), array( 'POST', '/buddynext/v1/admin/members/{id}/password-reset' ), array( false, false, false, true ), $member, array( 'id' ), $done( 'sent' ), $sends );
+		$registry->add_route(
+			'buddynext-members/update-member-profile',
+			__( 'Change a member\'s profile', 'buddynext' ),
+			__( 'Changes a member\'s name and profile fields, with the field keys get-profile returns. What you leave out stays. An unknown key refuses the whole change.', 'buddynext' ),
+			array( 'PUT', '/buddynext/v1/users/{id}/profile' ),
+			Registry::REMOVE,
+			$member + array(
+				'display_name' => array(
+					'type'      => 'string',
+					'minLength' => 1,
+				),
+				'fields'       => array(
+					'type'                 => 'object',
+					'additionalProperties' => true,
+				),
+			),
+			array( 'id' ),
+			Registry::output(
+				array(
+					'user_id'      => $whole,
+					'display_name' => $text,
+				),
+				array( 'user_id' )
+			),
+			array( 'flatten' => 'fields' )
+		);
+		$registry->add_route(
+			'buddynext-members/update-member-account',
+			__( 'Change a member\'s email or handle', 'buddynext' ),
+			__( 'Changes the address a member signs in with, or their @handle. An empty handle gives them the standard one.', 'buddynext' ),
+			array( 'PUT', '/buddynext/v1/admin/members/{id}/account' ),
+			array( false, true, true, true ),
+			$member + array(
+				'email'  => $text,
+				'handle' => $text,
+			),
+			array( 'id' ),
+			Registry::output(
+				array(
+					'id'     => $whole,
+					'email'  => $text,
+					'handle' => $text,
+				),
+				array( 'id', 'email', 'handle' )
+			)
+		);
+		$registry->add_route(
+			'buddynext-members/export-members',
+			__( 'Export members', 'buddynext' ),
+			__( 'The member list as CSV text, 500 members a page. Only the first page has the column names. Send next_cursor back as cursor until has_more is false.', 'buddynext' ),
+			array( 'GET', '/buddynext/v1/admin/members/export' ),
+			Registry::READ,
+			array(
+				'cursor'      => array(
+					'type'    => 'integer',
+					'minimum' => 0,
+				),
+				'search'      => $text,
+				'role'        => $text,
+				'member_type' => $text,
+				'status'      => $choice( array( 'active', 'suspended' ) ),
+			),
+			array(),
+			Registry::output(
+				array(
+					'csv'         => $text,
+					'has_more'    => $yes_no,
+					'next_cursor' => array( 'type' => array( 'integer', 'null' ) ),
+				),
+				array( 'csv', 'has_more' )
+			),
+			array( 'member_text' => true )
+		);
+		$invite = array( 'id' => $id( __( 'The invite, from list-invites.', 'buddynext' ) ) );
+		$registry->add_route(
+			'buddynext-members/list-invites',
+			__( 'List invites', 'buddynext' ),
+			__( 'People invited by email. The private link is not shown.', 'buddynext' ),
+			array( 'GET', '/buddynext/v1/admin/invites' ),
+			Registry::READ,
+			$pages + array( 'status' => $choice( array( 'pending', 'expired', 'registered', 'bounced', 'all' ) ) ),
+			array(),
+			$paged(
+				Registry::output(
+					array(
+						'id'     => $whole,
+						'email'  => $text,
+						'status' => $text,
+					),
+					array( 'id', 'email', 'status' )
+				)
+			)
+		);
+		$registry->add_route(
+			'buddynext-members/send-invites',
+			__( 'Invite people', 'buddynext' ),
+			__( 'Emails an invite to up to 50 people. Each address gets its own answer: sent, queued, already_invited, existing_member, invalid, mail_failed or failed.', 'buddynext' ),
+			array( 'POST', '/buddynext/v1/admin/invites' ),
+			array( false, false, false, true ),
+			array(
+				'people' => array(
+					'type'     => 'array',
+					'minItems' => 1,
+					'maxItems' => 50,
+					'items'    => Registry::input(
+						array(
+							'email'      => $text,
+							'first_name' => $text,
+						),
+						array( 'email' )
+					),
+				),
+			),
+			array( 'people' ),
+			Registry::output(
+				array(
+					'invited' => $whole,
+					'results' => $list_of(
+						Registry::output(
+							array(
+								'email'     => $text,
+								'status'    => $text,
+								'invite_id' => $whole,
+							)
+						)
+					),
+				),
+				array( 'invited', 'results' )
+			),
+			$sends
+		);
+		$registry->add_route( 'buddynext-members/resend-invite', __( 'Send an invite again', 'buddynext' ), __( 'Emails the invite again with a new link. The old link stops working.', 'buddynext' ), array( 'POST', '/buddynext/v1/admin/invites/{id}/resend' ), array( false, false, false, true ), $invite, array( 'id' ), $done( 'sent' ), $sends );
+		$registry->add_route( 'buddynext-members/revoke-invite', __( 'Take an invite back', 'buddynext' ), __( 'Deletes an invite, so its link stops working.', 'buddynext' ), array( 'DELETE', '/buddynext/v1/admin/invites/{id}' ), Registry::REMOVE, $invite, array( 'id' ), $done( 'revoked' ) );
+
+		// Upkeep.
+		$registry->add_route(
+			'buddynext/run-tool',
+			__( 'Run a maintenance tool', 'buddynext' ),
+			__( 'The buttons of Settings > Tools. recount puts counters right (say which in what), repair-database adds missing tables, restore-emails gives emails nobody edited the current wording, reindex-search rebuilds search in the background, run-queue runs waiting jobs now and flush-cache empties the cache. run-moderation-jobs is Run now on the moderation log.', 'buddynext' ),
+			array( 'POST', '/buddynext/v1/admin/tools/{tool}' ),
+			array( false, false, true, true ),
+			array(
+				'tool' => $choice( ToolsTab::TOOLS ),
+				'what' => $choice( ToolsTab::COUNTERS ),
+			),
+			array( 'tool' ),
+			Registry::output(
+				array(
+					'done'      => $yes_no,
+					'changed'   => array( 'type' => array( 'integer', 'null' ) ),
+					'remaining' => $whole,
+				),
+				array( 'done' )
+			)
+		);
+		$registry->add_route(
+			'buddynext/send-test-email',
+			__( 'Send a test email', 'buddynext' ),
+			__( 'Sends one of the community\'s emails with sample content, to the site\'s admin address or the one you give. Template names are the middle part of the email settings, such as bn.new_follower.', 'buddynext' ),
+			array( 'POST', '/buddynext/v1/admin/emails/test' ),
+			array( false, false, false, true ),
+			array(
+				'template' => $text,
+				'email'    => $text,
+			),
+			array( 'template' ),
+			$done( 'sent' ),
+			$sends
+		);
+
+		$menu = array( 'scope' => $choice( NavManager::scopes() ) );
+		$tabs = Registry::output(
+			array(
+				'tabs' => $list_of(
+					Registry::output(
+						array(
+							'slug'           => $text,
+							'label'          => $text,
+							'order'          => $whole,
+							'hidden'         => $yes_no,
+							'visibility'     => $text,
+							'login_required' => $yes_no,
+							'parent'         => $text,
+							'url'            => $text,
+							'custom'         => $yes_no,
+						),
+						array( 'slug', 'label', 'order', 'hidden' )
+					)
+				),
+			),
+			array( 'tabs' )
+		);
+		$registry->add_route( 'buddynext/get-navigation', __( 'Read a menu', 'buddynext' ), __( 'The tabs of one menu, in order: main, profile, space, mobile or account.', 'buddynext' ), array( 'GET', '/buddynext/v1/admin/navigation' ), Registry::READ, $menu, array( 'scope' ), $tabs );
+		$registry->add_route( 'buddynext/update-navigation', __( 'Change a menu', 'buddynext' ), __( 'Renames, hides, moves or removes tabs, or adds a link. Send only the tabs that change, by the slug get-navigation gives. The lowest order comes first, so to move a tab send a number for each tab that must move. Only a link you added can be removed or given another address.', 'buddynext' ), array( 'PUT', '/buddynext/v1/admin/navigation' ), Registry::REMOVE, $menu + AdminActionsController::navigation_args(), array( 'scope' ), $tabs );
 
 		// Review queue, strikes and warnings.
 		$row     = Registry::output( array( 'id' => $number ), array( 'id' ) );
