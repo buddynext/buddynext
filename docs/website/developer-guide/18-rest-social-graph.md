@@ -28,6 +28,8 @@ Follow is a one-directional relationship. When the target account is private (ac
 | GET | `/users/{id}/follow/status` | Auth | The current user's follow state with this user (following / pending / none). |
 | GET | `/users/{id}/account-type` | Auth | The target's account type (public/private), so the UI can decide follow vs request. |
 | GET | `/follow-suggestions` | Auth | Suggested accounts to follow for the current user. |
+| POST | `/follow-suggestions/{user_id}/dismiss` | Auth | "Not now": leave this member out of the current user's suggestions for 90 days (filter `buddynext_follow_suggestion_dismiss_days`). Answers `{"dismissed": true}`. Since 1.3.5. |
+| DELETE | `/follow-suggestions/dismissed` | Auth | Bring back every suggestion the current user skipped. Answers `{"reset": true}`. Since 1.3.5. |
 | GET | `/me/follow-requests` | Auth | Incoming follow-requests awaiting the current user's approval. |
 | GET | `/me/follow-requests/count` | Auth | Count of pending incoming follow-requests (for badges). |
 | POST | `/me/follow-requests/{follower_id}/approve` | Auth | Approve an incoming follow-request. |

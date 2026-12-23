@@ -83,7 +83,7 @@ A member can pin one of their own posts to the top of their profile so visitors 
 
 ### Drafts
 
-As a member writes in Post mode, the composer saves the in-progress post as a draft so nothing is lost if they navigate away or close the tab, and shows a **Draft saved** note beside the button. A draft belongs to the place it was written: a draft started in a Space comes back only in that Space, and a draft started on the home feed stays on the home feed. Article mode makes no draft claim of its own; the article editor keeps article drafts.
+As a member writes in Post mode, the composer saves the in-progress post as a draft so nothing is lost if they navigate away or close the tab, and shows a **Draft saved** note beside the button. A draft belongs to the place it was written: a draft started in a Space comes back only in that Space, and a draft started on the home feed stays on the home feed. The draft is saved on your account, so a post started on the website continues in the app, and the reverse. Article mode makes no draft claim of its own; the article editor keeps article drafts.
 
 ## Setting it up (for owners)
 

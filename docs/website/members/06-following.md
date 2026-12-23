@@ -34,6 +34,8 @@ Every profile has a followers list (everyone who follows that member) and a foll
 
 BuddyNext can suggest members for you to follow. Suggestions are drawn from members you do not already follow, and they are ranked so the most relevant people rise to the top: members followed by people you already follow (friends-of-friends) and members who share your interests are surfaced first. The list refreshes as you follow more people and as you edit your interests. Members you have blocked, or who have blocked you, are never suggested.
 
+Select **Not now** to skip a suggestion. It stays away for 90 days, on the website and in the app, and the other member is not told. To bring skipped members back sooner, open **Settings > Privacy > Your data** and select **Reset skipped suggestions**.
+
 ### Follow requests on private accounts
 
 If a member keeps their account private, following them sends a follow request instead of following immediately. The member sees a pending request they can approve or reject, and a count of how many requests are waiting. The notification about a new request, whether in the bell, in an email or in the daily digest, opens the member's own **Followers** tab, where the pending requests are accepted or declined. Once approved, the follow takes effect. On public accounts there is no request step - the follow is instant.
