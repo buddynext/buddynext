@@ -621,9 +621,8 @@ class PageRouter {
 	public function dispatch_hub_template(): void {
 		// Legacy /search/ → canonical /activity/search/ (301), preserving ?q=.
 		if ( '' !== (string) get_query_var( 'bn_legacy_search', '' ) ) {
-			$q = isset( $_GET['q'] ) // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-				? sanitize_text_field( wp_unslash( $_GET['q'] ) ) // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-				: '';
+			// Passed on as typed: search_url() encodes it for the address and the search page cleans it. Cleaning here too turned "<" into "&lt;".
+			$q = isset( $_GET['q'] ) && is_string( $_GET['q'] ) ? wp_unslash( $_GET['q'] ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 			wp_safe_redirect( self::search_url( $q ), 301 );
 			exit;
 		}
@@ -659,7 +658,7 @@ class PageRouter {
 			 */
 			&& apply_filters( 'buddynext_route_core_search', false )
 		) {
-			wp_safe_redirect( self::search_url( get_search_query() ) );
+			wp_safe_redirect( self::search_url( get_search_query( false ) ) );
 			exit;
 		}
 
