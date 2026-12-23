@@ -126,6 +126,11 @@ final class ApprovalGuard implements ListenerInterface {
 			$requested = esc_url_raw( wp_unslash( $_REQUEST['redirect_to'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		}
 
+		// On the way to connect an app: that screen never works for a held account, so say why here.
+		if ( str_ends_with( (string) wp_parse_url( $requested, PHP_URL_PATH ), '/wp-admin/authorize-application.php' ) ) {
+			return '';
+		}
+
 		/**
 		 * Filter the page a member who waits for approval may sign in to.
 		 *

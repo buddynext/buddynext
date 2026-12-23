@@ -251,6 +251,29 @@ class ApprovalGuardTest extends \WP_UnitTestCase {
 	}
 
 	/**
+	 * Signing in on the way to connect an app gives the waiting message, on wp-login.php and in BuddyNext's form.
+	 *
+	 * @return void
+	 */
+	public function test_app_approval_screen_refuses_a_pending_account(): void {
+		add_filter( 'buddynext_pending_member_page', static fn() => home_url( '/courses/' ) );
+		$user   = get_user_by( 'id', $this->pending_id );
+		$screen = admin_url( 'authorize-application.php?app_name=QA&success_url=careerboard%3A%2F%2Fauth' );
+
+		$_REQUEST['redirect_to'] = $screen;
+		$this->assertInstanceOf( WP_Error::class, $this->guard->refuse_pending_approval( $user ) );
+		$_REQUEST['redirect_to'] = admin_url();
+		$this->assertSame( $user, $this->guard->refuse_pending_approval( $user ) );
+		unset( $_REQUEST['redirect_to'] );
+
+		ApprovalGuard::heading_to( $screen );
+		$this->assertInstanceOf( WP_Error::class, $this->guard->refuse_pending_approval( $user ) );
+		$approved = get_user_by( 'id', $this->approved_id );
+		$this->assertSame( $approved, $this->guard->refuse_pending_approval( $approved ) );
+		ApprovalGuard::heading_to( '' );
+	}
+
+	/**
 	 * A suspended account that also waits gets no partner page and no partner request.
 	 *
 	 * @return void
