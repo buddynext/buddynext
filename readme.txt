@@ -92,6 +92,8 @@ Direct messaging and media are powered by the MediaVerse companion plugin. Buddy
 * Fix      - With Admin Approval on, a sign-up through Career Board's or Jetonomy's own form, or WordPress's form, also waits for approval.
 * Security - An email confirmation or change-of-address link stops working once the account's address changes, and only the latest request counts.
 * Fix      - The sign-in page shows the message another plugin adds above WordPress's own sign-in form, such as "email confirmed".
+* Fix      - Signing in after WordPress's "log out" question goes to your After login page instead of back to that question, and the Log Out menu item follows After logout.
+* Fix      - Page 2 and later of My Spaces > Managed and Joined open instead of "Page not found".
 * Fix      - An album's description shows "&" and "<" as typed, and Add media says that a photo moves out of its other album.
 * Fix      - Picking people for a message or group chat offers everybody who can be messaged and nobody who would be refused.
 * Fix      - The member count reads "1 member" and "2 members" right after joining or leaving a space.

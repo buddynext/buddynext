@@ -29,7 +29,7 @@ Every panel links out to the source app rather than trying to reproduce it. The 
 
 The Portfolio is assembled from one shared data source and served through the REST API rather than being built into the page, so any client reading the API gets the same panels the web shows.
 
-> **There is no BuddyNext mobile app yet.** The native iOS and Android app is planned and not yet released, so today this matters only if you are building your own client against the API. It is a design property of the Portfolio, not a feature you can use in a store app.
+> **The BuddyNext mobile app is not in the stores yet.** A native iOS and Android app for BuddyNext is in testing. It is not in the App Store or Google Play yet, so today this matters only if you are building your own client against the API. It is a design property of the Portfolio, not a feature you can use in a store app.
 
 ## Setting it up (for owners)
 

@@ -50,11 +50,33 @@ class LoginRefererDestinationTest extends \WP_UnitTestCase {
 		$this->assertSame( '', $this->from( PageRouter::signup_url() ) );
 		$this->assertSame( '', $this->from( admin_url( 'index.php' ) ) );
 		$this->assertSame( '', $this->from( 'https://evil.example/phish' ) );
+		$this->assertSame( '', $this->from( site_url( 'wp-login.php?action=logout' ) ), 'The log out question is not a page to return to.' );
 
 		add_filter( 'buddynext_default_login_redirect', '__return_empty_string' );
 		$this->assertSame( '', $this->from( $page ), 'Owners can opt out.' );
 		remove_filter( 'buddynext_default_login_redirect', '__return_empty_string' );
 		unset( $_SERVER['HTTP_REFERER'] );
+	}
+
+	/**
+	 * A log out address is refused on every way in, for members and administrators.
+	 *
+	 * @return void
+	 */
+	public function test_nobody_is_sent_back_to_the_log_out_question(): void {
+		$logout = site_url( 'wp-login.php?action=logout' );
+		$page   = home_url( '/spaces/book-club/' );
+		$after  = \BuddyNext\Core\RedirectSettings::login( PageRouter::activity_url() );
+
+		foreach ( array( 'subscriber', 'administrator' ) as $role ) {
+			$user = self::factory()->user->create_and_get( array( 'role' => $role ) );
+			$this->assertSame( $after, AuthController::safe_destination( $logout, $user->ID ), $role );
+			$this->assertSame( $after, AuthController::safe_destination( '/wp-login.php?action=logout', $user->ID ), $role );
+			$this->assertSame( $after, \BuddyNext\Core\RedirectSettings::filter_login_redirect( $logout, $logout, $user ), $role );
+			$this->assertSame( $page, AuthController::safe_destination( $page, $user->ID ), $role );
+			$this->assertSame( $page, \BuddyNext\Core\RedirectSettings::filter_login_redirect( $page, $page, $user ), $role );
+		}
+		$this->assertSame( admin_url(), \BuddyNext\Core\RedirectSettings::filter_login_redirect( admin_url(), admin_url(), $user ), 'An administrator still gets to wp-admin.' );
 	}
 
 	/**

@@ -40,7 +40,7 @@ Direct messaging and media are powered by MediaVerse, which BuddyNext requires. 
 
 ## Free vs Pro
 
-The free plugin covers everything a community needs to launch and run. Pro adds growth, automation, monetization, and analytics. License tier only changes the number of sites you can use Pro on, not the feature set. The native mobile app is a separate Pro deliverable that is planned and not yet released; it is listed below as upcoming.
+The free plugin covers everything a community needs to launch and run. Pro adds growth, automation, monetization, and analytics. License tier only changes the number of sites you can use Pro on, not the feature set. The native mobile app is a separate Pro deliverable that is in testing and not yet released; it is listed below as upcoming.
 
 | Area | Capability | Free | Pro |
 |------|------------|------|-----|
@@ -107,7 +107,7 @@ The free plugin covers everything a community needs to launch and run. Pro adds 
 | | Full developer API for custom integrations and apps | Free | Free |
 | | AI feed ranking and AI moderation | - | Pro |
 | | White-label (Unlimited license only) | - | Pro |
-| | Native mobile app (native iOS/Android app, planned - not yet released, no date announced) | - | Coming |
+| | Native mobile app (native iOS/Android app, in testing - not yet released, no date announced) | - | Coming |
 
 > **Note:** Photo and file posts, plus all direct messaging, are powered by the MediaVerse companion plugin, and who can message whom is a MediaVerse setting that BuddyNext displays. Any extra messaging features beyond the basics come from MediaVerse's own editions, not from BuddyNext Pro. See the installation page for how to add it.
 

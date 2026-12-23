@@ -334,7 +334,7 @@ final class UserLinks {
 			case '#bn-settings':
 				return PageRouter::settings_url();
 			case '#bn-logout':
-				return wp_logout_url( home_url( '/' ) );
+				return wp_logout_url(); // The After logout setting decides, as in the header menu.
 			case '#bn-login':
 				return PageRouter::login_url();
 			case '#bn-register':

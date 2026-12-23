@@ -359,7 +359,7 @@ class PageRouter {
 	 * Version sentinel for rewrite rule set. Bump when register_rewrites()
 	 * emits a new rule so deploys auto-flush.
 	 */
-	private const ROUTER_VERSION = '2026-10-02-hub-page-n-feed';
+	private const ROUTER_VERSION = '2026-12-23-my-spaces-page-n';
 
 	// ── Request filter ────────────────────────────────────────────────────────
 
@@ -3160,6 +3160,13 @@ class PageRouter {
 			'index.php?bn_hub=spaces&bn_space_slug=$matches[1]&bn_space_action=feed&paged=$matches[2]',
 			'top'
 		);
+		// Pages of one My Spaces bucket: /spaces/mine/managed|joined/page/N/. The
+		// scope word stays in slug position, so parse_query still asks for a space first.
+		add_rewrite_rule(
+			'^' . preg_quote( $s, '/' ) . '/([^/]+)/(managed|joined)/page/([0-9]+)/?$',
+			'index.php?bn_hub=spaces&bn_space_slug=$matches[1]&bn_space_action=$matches[2]&paged=$matches[3]',
+			'top'
+		);
 
 		// Pretty "My Spaces" directory views: /spaces/mine/ (sectioned managed +
 		// joined) and /spaces/mine/managed|joined/ (one bucket, paginated). Added
@@ -4485,6 +4492,22 @@ class PageRouter {
 		}
 
 		return false;
+	}
+
+	/**
+	 * Whether a URL is WordPress's own wp-login.php, whatever its action.
+	 *
+	 * Never a place to send a member after signing in: ?action=logout there asks
+	 * them to log out again. Compared by path, because wp_login_url() answers with
+	 * BuddyNext's login page.
+	 *
+	 * @since 1.3.5
+	 *
+	 * @param string $url URL or path.
+	 * @return bool
+	 */
+	public static function is_wp_login_screen( string $url ): bool {
+		return (string) wp_parse_url( $url, PHP_URL_PATH ) === (string) wp_parse_url( site_url( 'wp-login.php' ), PHP_URL_PATH );
 	}
 
 	/**

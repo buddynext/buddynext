@@ -266,15 +266,17 @@ class RedirectSettings {
 			return (string) $redirect_to;
 		}
 
-		// Admins keep their intended destination (they may want wp-admin).
-		if ( self::keeps_own_destination( (int) $user->ID ) ) {
+		// Admins keep their intended destination (they may want wp-admin), but nobody
+		// is sent back to WordPress's log out question.
+		$to_login_screen = \BuddyNext\Core\PageRouter::is_wp_login_screen( (string) $redirect_to );
+		if ( ! $to_login_screen && self::keeps_own_destination( (int) $user->ID ) ) {
 			return (string) $redirect_to;
 		}
 
 		// Honour a specific front-end request; a generic one (home, a main hub) and the
 		// admin bounce give way to the After login setting.
 		$requested = (string) $requested_redirect_to;
-		if ( '' !== $requested && false === strpos( $requested, '/wp-admin' ) && ! \BuddyNext\Core\PageRouter::is_generic_destination( $requested ) ) {
+		if ( ! $to_login_screen && '' !== $requested && false === strpos( $requested, '/wp-admin' ) && ! \BuddyNext\Core\PageRouter::is_generic_destination( $requested ) ) {
 			return (string) $redirect_to;
 		}
 

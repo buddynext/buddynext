@@ -2503,7 +2503,7 @@ class AuthController {
 			admin_url(),
 			wp_login_url(),
 		);
-		$is_skipped = '' === $referer || \BuddyNext\Core\PageRouter::is_generic_destination( $referer );
+		$is_skipped = '' === $referer || \BuddyNext\Core\PageRouter::is_generic_destination( $referer ) || \BuddyNext\Core\PageRouter::is_wp_login_screen( $referer );
 		foreach ( $skip as $url ) {
 			$skip_path  = (string) wp_parse_url( $url, PHP_URL_PATH );
 			$is_skipped = $is_skipped || ( '' !== trim( $skip_path, '/' ) && str_starts_with( trailingslashit( $path ), trailingslashit( $skip_path ) ) );
@@ -2550,6 +2550,7 @@ class AuthController {
 		$fallback = \BuddyNext\Core\RedirectSettings::login( \BuddyNext\Core\PageRouter::activity_url() );
 
 		if ( '' === $requested
+			|| \BuddyNext\Core\PageRouter::is_wp_login_screen( $requested )
 			|| ( \BuddyNext\Core\PageRouter::is_generic_destination( $requested ) && ! \BuddyNext\Core\RedirectSettings::keeps_own_destination( $user_id ) ) ) {
 			return $fallback;
 		}
