@@ -90,7 +90,7 @@ Direct messaging and media are powered by the MediaVerse companion plugin. Buddy
 * Improve  - Media search results show the photo or video, with the title, description and member on their own lines, and the Media tab has pages.
 * Improve  - The question before you block a member also says what Career Board, Eventonomy, WB Listora and Jetonomy will hide.
 * Fix      - With Admin Approval on, a sign-up through Career Board's or Jetonomy's own form, or WordPress's form, also waits for approval.
-* Fix      - An email confirmation link stops working once the account's address changes.
+* Security - An email confirmation or change-of-address link stops working once the account's address changes, and only the latest request counts.
 * Fix      - The sign-in page shows the message another plugin adds above WordPress's own sign-in form, such as "email confirmed".
 * Fix      - An album's description shows "&" and "<" as typed, and Add media says that a photo moves out of its other album.
 * Fix      - Picking people for a message or group chat offers everybody who can be messaged and nobody who would be refused.

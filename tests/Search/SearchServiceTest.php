@@ -350,6 +350,9 @@ class SearchServiceTest extends \WP_UnitTestCase {
 			public function query_count( array $args ): int {
 				return count( $this->query( $args ) );
 			}
+			public function get( int $media_id, string $field ): string {
+				return 'media_type' === $field ? 'image' : '';
+			}
 			public function get_permalink( int $media_id ): string {
 				return home_url( '/media/' . $media_id . '/' );
 			}
@@ -383,7 +386,7 @@ class SearchServiceTest extends \WP_UnitTestCase {
 		buddynext_get_template( 'search/results.php' );
 		$page = (string) ob_get_clean();
 		$_GET = array();
-		$this->assertStringContainsString( 'class="bn-search-row__text bn-search-row__open" href="' . home_url( '/media/701/' ) . '"', $page, 'A search result opens the item.' );
+		$this->assertStringContainsString( 'class="bn-search-row__title bn-search-row__open" href="' . home_url( '/media/701/' ) . '"', $page, 'A search result opens the item.' );
 		$this->assertSame( 'visible', $asked[0]['privacy'], 'MediaVerse\'s member privacy rule decides.' );
 		$this->assertSame( $stranger, $asked[0]['viewer_id'] );
 

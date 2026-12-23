@@ -315,11 +315,12 @@ class CoreRegistrationTest extends \WP_UnitTestCase {
 	 * Sign up the way the core form and a partner plugin's own form do.
 	 *
 	 * @param string $login Username.
+	 * @param string $box   The address before the @; the username when empty.
 	 * @return int User id.
 	 */
-	private function sign_up( string $login ): int {
-		$email = $login . '@Example.com';
-		$this->assertFalse( apply_filters( 'registration_errors', new \WP_Error(), $login, $email )->has_errors() );
+	private function sign_up( string $login, string $box = '' ): int {
+		$email = ( $box ?: $login ) . '@Example.com';
+		$this->assertSame( array(), apply_filters( 'registration_errors', new \WP_Error(), $login, $email )->get_error_messages() );
 		return (int) wp_insert_user( array( 'user_login' => $login, 'user_pass' => 'x', 'user_email' => $email ) );
 	}
 
@@ -333,6 +334,11 @@ class CoreRegistrationTest extends \WP_UnitTestCase {
 
 		$this->assertTrue( \BuddyNext\Auth\ApprovalGuard::is_held( $user ) );
 		$this->assertSame( $before + 1, did_action( 'buddynext_registration_pending' ) );
+
+		add_filter( 'buddynext_register_rate_limit', static fn() => 99 );
+		// WordPress stores this one as "a&amp;b@example.com".
+		$this->assertTrue( \BuddyNext\Auth\ApprovalGuard::is_held( $this->sign_up( 'odd', 'a&b' ) ) );
+		$this->assertTrue( \BuddyNext\Auth\ApprovalGuard::is_held( $this->sign_up( 'irish', "o'brien" ) ) );
 	}
 
 	/**

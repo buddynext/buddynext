@@ -246,6 +246,7 @@ class VerificationListener implements ListenerInterface {
 
 	/**
 	 * A confirmation link proves the address it was sent to, so it stops working when the address changes.
+	 * A change of address still waiting for its own link ends too.
 	 *
 	 * @since 1.3.5
 	 *
@@ -257,6 +258,7 @@ class VerificationListener implements ListenerInterface {
 		$user = get_userdata( (int) $user_id );
 		if ( $user && $old_user instanceof \WP_User && 0 !== strcasecmp( $user->user_email, $old_user->user_email ) ) {
 			$this->svc->drop_tokens( (int) $user_id );
+			delete_user_meta( (int) $user_id, 'bn_pending_email' );
 		}
 	}
 
@@ -535,7 +537,9 @@ class VerificationListener implements ListenerInterface {
 		$transient   = '' === $token ? false : get_transient( 'bn_email_change_' . $token );
 		$verify_page = \BuddyNext\Core\PageRouter::verify_url();
 
-		if ( ! is_array( $transient ) || empty( $transient['user_id'] ) || empty( $transient['candidate'] ) ) {
+		// The link counts only while its own request is the open one: a newer request or a changed address ends it.
+		if ( ! is_array( $transient ) || empty( $transient['user_id'] ) || empty( $transient['candidate'] )
+			|| get_user_meta( (int) $transient['user_id'], 'bn_pending_email', true ) !== $transient['candidate'] ) {
 			wp_safe_redirect( add_query_arg( 'bn_email_changed', '0', $verify_page ) );
 			exit;
 		}

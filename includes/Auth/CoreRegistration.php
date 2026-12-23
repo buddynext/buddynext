@@ -617,7 +617,9 @@ class CoreRegistration {
 			return $errors;
 		}
 
-		$this->cleared[ strtolower( (string) $email ) ] = true;
+		// As WordPress will store it: it keeps "a&b@" as "a&amp;b@", and a miss here would leave the account open.
+		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core's own filter on a stored address.
+		$this->cleared[ strtolower( wp_unslash( (string) apply_filters( 'pre_user_email', (string) $email ) ) ) ] = true;
 
 		return $errors;
 	}
