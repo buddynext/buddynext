@@ -357,7 +357,7 @@ Not every member ends up on a plan through checkout. An owner can put a member o
 1. Open the member's edit screen (see [Admin Editing a Member](../members/14-admin-editing-a-member.md)).
 2. In the **Membership** section, pick a plan under **Assign a plan**.
 3. Set **Access until** to an end date in the future, or tick **Never expires**.
-4. Save the profile. Any plan the member is on now ends, including its billing at the payment provider.
+4. Save the profile. Billing for the current plan stops at the payment provider. If that plan has an end date, access to it runs until then; otherwise it ends now.
 
 The same section shows the member's **Billing history** and links to all their orders. Unlisted plans can be assigned this way. Apps and scripts use the cap-gated REST action `POST /buddynext-pro/v1/users/{id}/subscriptions`, with a matching `.../subscriptions/{sub_id}/cancel` to revoke it immediately. A subscription created this way is recorded with the source **Granted by admin**, as described above.
 
