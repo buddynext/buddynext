@@ -215,6 +215,42 @@ class ApprovalGuardTest extends \WP_UnitTestCase {
 	}
 
 	/**
+	 * A sign-in box that only reloads its own page gives the waiting message, not a false success.
+	 *
+	 * @return void
+	 */
+	public function test_another_plugins_sign_in_box_refuses_a_pending_account(): void {
+		add_filter( 'buddynext_pending_member_page', static fn() => home_url( '/courses/' ) );
+		add_filter( 'buddynext_pending_member_request', static fn( $own ) => $own || str_starts_with( $GLOBALS['wp']->query_vars['rest_route'] ?? '', '/courses/' ) );
+		$user   = get_user_by( 'id', $this->pending_id );
+		$before = $GLOBALS['wp']->query_vars;
+		$answer = array();
+		foreach ( array( '/forum/v1/auth/login', '/courses/v1/auth/login', '/buddynext/v1/auth/login', '' ) as $route ) {
+			$GLOBALS['wp']->query_vars = array( 'rest_route' => $route );
+			$answer[ $route ]          = $this->guard->refuse_pending_approval( $user ) instanceof WP_Error;
+		}
+		$GLOBALS['wp']->query_vars = array();
+		add_filter( 'wp_doing_ajax', '__return_true' );
+		$answer['ajax']            = $this->guard->refuse_pending_approval( $user ) instanceof WP_Error;
+		$_REQUEST['redirect_to']   = home_url( '/courses/' );
+		$answer['ajax to a page']  = $this->guard->refuse_pending_approval( $user ) instanceof WP_Error;
+		unset( $_REQUEST['redirect_to'] );
+		$GLOBALS['wp']->query_vars = $before;
+
+		$this->assertSame(
+			array(
+				'/forum/v1/auth/login'     => true,
+				'/courses/v1/auth/login'   => false,
+				'/buddynext/v1/auth/login' => false,
+				''                         => false,
+				'ajax'                     => true,
+				'ajax to a page'           => false,
+			),
+			$answer
+		);
+	}
+
+	/**
 	 * A suspended account that also waits gets no partner page and no partner request.
 	 *
 	 * @return void

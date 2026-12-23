@@ -289,6 +289,27 @@ final class ApprovalGuard implements ListenerInterface {
 	}
 
 	/**
+	 * Whether this is another plugin's own sign-in box (REST or AJAX) that names no destination.
+	 *
+	 * It reports success and reloads where it stands, so the held member would still look
+	 * signed out there. BuddyNext's routes send them on, a partner's route is their page.
+	 *
+	 * @param int $user_id Account waiting for approval.
+	 * @return bool
+	 */
+	private static function lands_nowhere( int $user_id ): bool {
+		$route = (string) ( $GLOBALS['wp']->query_vars['rest_route'] ?? '' );
+		if ( '' === $route ? ! wp_doing_ajax() : str_starts_with( $route, '/buddynext' ) ) {
+			return false;
+		}
+		if ( ! empty( $_REQUEST['redirect_to'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- presence only.
+			return false;
+		}
+		/** This filter is documented in sign_in_on_partner_request(). */
+		return ! apply_filters( 'buddynext_pending_member_request', false, $user_id );
+	}
+
+	/**
 	 * Refuse a password sign-in for an account awaiting approval.
 	 *
 	 * Anything that is not a signed-in user (null, an existing error) needs no
@@ -298,7 +319,8 @@ final class ApprovalGuard implements ListenerInterface {
 	 * @return null|WP_User|WP_Error The user untouched, or a pending-approval error.
 	 */
 	public function refuse_pending_approval( $user ) {
-		if ( ! $user instanceof WP_User || ! $this->is_pending( $user->ID ) || '' !== self::partner_page( $user->ID ) ) {
+		if ( ! $user instanceof WP_User || ! $this->is_pending( $user->ID )
+			|| ( ! self::lands_nowhere( $user->ID ) && '' !== self::partner_page( $user->ID ) ) ) {
 			return $user;
 		}
 
