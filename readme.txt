@@ -111,7 +111,7 @@ Direct messaging and media are powered by the MediaVerse companion plugin. Buddy
 * Fix      - Events created by someone a member blocked, or who blocked them, stay out of that member's event lists. Needs Eventonomy 2.2.1.
 * Fix      - Forum topics in search, the feed and spaces follow Jetonomy's Community Access setting.
 * Fix      - The repair-discussion-visibility command also corrects who can join a forum, and no longer reopens the forum of a space whose Discussions are off.
-* Fix      - A private community also closes Career Board, WB Listora and Jetonomy pages to signed-out visitors. Needs Career Board 1.8.7, WB Listora 2.2.0 and Jetonomy 2.2.3.
+* Fix      - A private community also closes Career Board, WB Listora and Jetonomy pages to signed-out visitors. Needs Career Board 1.8.7, WB Listora 2.2.0 and Jetonomy 2.2.2.
 * Fix      - A private community also leaves members who do not write blog posts out of WordPress's own user list, author pages, sitemap, link previews and RSS feeds for signed-out visitors.
 * Fix      - The spaces directory's Sort menu opens inside its own column and above theme side panels, and the search box lines up with the page.
 * Fix      - A suspended member is no longer offered posting, uploads or Start a discussion in a space, and a member banned from a space can no longer be invited to it.
