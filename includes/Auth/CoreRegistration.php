@@ -91,6 +91,53 @@ class CoreRegistration {
 		// call to its documented filters; on a BuddyNext community, sign-up is ours to answer.
 		add_filter( 'wb_listora_login_modal_register_url', array( self::class, 'signup_offer_url' ) );
 		add_filter( 'wb_listora_submission_register_url', array( self::class, 'signup_offer_url' ) );
+
+		// Learnomy's sign-up is independent of ours (owner rule: a paying student is never stopped),
+		// unless the owner hands the whole way in to BuddyNext with learnomy_follow_community_flow.
+		add_filter( 'learnomy_account_fields_validate', array( $this, 'apply_policy_to_learnomy' ), 99, 3 );
+		add_filter( 'learnomy_student_registration_enabled', array( self::class, 'learnomy_signup_open' ), 99 );
+		add_filter( 'learnomy_instructor_registration_enabled', array( self::class, 'learnomy_signup_open' ), 99 );
+	}
+
+	/**
+	 * Whether the owner has put Learnomy's sign-up under the community's rules.
+	 *
+	 * @since 1.3.5
+	 *
+	 * @return bool
+	 */
+	private static function runs_learnomy_signup(): bool {
+		return function_exists( '\Learnomy\follows_community_flow' ) && \Learnomy\follows_community_flow();
+	}
+
+	/**
+	 * Learnomy's own sign-up forms close when strangers cannot join the community.
+	 *
+	 * @since 1.3.5
+	 *
+	 * @param bool $enabled Learnomy's own answer.
+	 * @return bool
+	 */
+	public static function learnomy_signup_open( $enabled ): bool {
+		return (bool) $enabled && ( ! self::runs_learnomy_signup() || RegistrationPolicy::public_signup_open() );
+	}
+
+	/**
+	 * Ask the community's sign-up rules before Learnomy makes an account.
+	 *
+	 * @since 1.3.5
+	 *
+	 * @param true|WP_Error    $valid   Learnomy's answer so far.
+	 * @param \WP_REST_Request $request The sign-up request.
+	 * @param string           $context The form: registration_student, registration_instructor or account.
+	 * @return true|WP_Error
+	 */
+	public function apply_policy_to_learnomy( $valid, $request, $context = '' ) {
+		if ( is_wp_error( $valid ) || ! str_starts_with( (string) $context, 'registration_' ) || ! self::runs_learnomy_signup() ) {
+			return $valid;
+		}
+		$errors = $this->apply_policy( new WP_Error(), (string) $request->get_param( 'username' ), (string) $request->get_param( 'email' ) );
+		return $errors->has_errors() ? $errors : $valid;
 	}
 
 	/**

@@ -89,6 +89,7 @@ Direct messaging and media are powered by the MediaVerse companion plugin. Buddy
 * Improve  - Career Board, Eventonomy and WB Listora send a member on hold to the page that clears the hold.
 * Improve  - Media search results show the photo or video, with the title, description and member on their own lines, and the Media tab has pages.
 * Improve  - The question before you block a member also says what Career Board, Eventonomy, WB Listora and Jetonomy will hide.
+* Improve  - An email address confirmed through Learnomy's link counts as confirmed here too, so a student does not need a second email. Needs Learnomy 2.5.0.
 * Fix      - With Admin Approval on, a sign-up through Career Board's or Jetonomy's own form, or WordPress's form, also waits for approval.
 * Security - An email confirmation or change-of-address link stops working once the account's address changes, and only the latest request counts.
 * Fix      - The sign-in page shows the message another plugin adds above WordPress's own sign-in form, such as "email confirmed".

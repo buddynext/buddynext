@@ -53,6 +53,8 @@ class VerificationListener implements ListenerInterface {
 		add_action( 'buddynext_send_verification_email', array( $this, 'send_verification_email' ), 10, 2 );
 		add_action( 'buddynext_email_change_requested', array( $this, 'on_email_change_requested' ), 10, 2 );
 		add_action( 'buddynext_email_verified', array( $this, 'join_invited_spaces' ) );
+		// An address confirmed through Learnomy's link is confirmed here too: one email is enough.
+		add_action( 'learnomy_email_verified', array( $this, 'on_learnomy_verified' ) );
 
 		// The "full" enforcement level actually gates access. Runs late so the
 		// onboarding gate (priority 5) does not fight it.
@@ -74,6 +76,27 @@ class VerificationListener implements ListenerInterface {
 			return;
 		}
 		( new \BuddyNext\Spaces\SpaceInviteLinkService() )->settle_pending( $user_id );
+	}
+
+	/**
+	 * Learnomy's own link proved this member's address.
+	 *
+	 * @since 1.3.5
+	 *
+	 * @param int $user_id Verified user.
+	 * @return void
+	 */
+	public function on_learnomy_verified( $user_id ): void {
+		$user_id = (int) $user_id;
+		// Not required: nothing is held, and the welcome email went out at sign-up.
+		if ( ! VerificationService::is_required() || get_user_meta( $user_id, 'buddynext_email_verified', true ) ) {
+			return;
+		}
+		$this->svc->drop_tokens( $user_id );
+		$this->svc->mark_verified( $user_id );
+
+		/** This action is documented in this class's handle_verify_request(). */
+		do_action( 'buddynext_email_verified', $user_id );
 	}
 
 	/**
