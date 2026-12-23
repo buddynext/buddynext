@@ -55,7 +55,7 @@ final class DemoController {
 				),
 				array(
 					'methods'             => WP_REST_Server::DELETABLE,
-					'callback'            => static fn(): WP_REST_Response => new WP_REST_Response( ( new DemoService() )->remove() ),
+					'callback'            => static fn(): WP_REST_Response|WP_Error => rest_ensure_response( ( new DemoService() )->remove() ),
 					'permission_callback' => array( $this, 'permission_check' ),
 				),
 			)

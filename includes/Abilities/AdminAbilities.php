@@ -74,7 +74,7 @@ final class AdminAbilities {
 		$space_fields = array(
 			'name'        => $text,
 			'slug'        => $text,
-			'type'        => $choice( array( 'open', 'private', 'secret' ) ),
+			'type'        => $choice( \BuddyNext\Spaces\SpaceTypeRegistry::instance()->keys() ),
 			'description' => $text,
 			'category_id' => $whole + array(
 				'minimum'     => 0,

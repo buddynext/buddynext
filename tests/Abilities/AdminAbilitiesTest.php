@@ -62,6 +62,20 @@ class AdminAbilitiesTest extends AbilityParityTestCase {
 		parent::tear_down();
 	}
 
+	/** Card 10634795830: a type an add-on registers can be chosen, as on the create form. */
+	public function test_an_added_space_type_can_be_chosen(): void {
+		$types = \BuddyNext\Spaces\SpaceTypeRegistry::instance();
+		$cache = new \ReflectionProperty( $types, 'types' );
+		$was   = $cache->getValue( $types );
+		$cache->setValue( $types, null );
+		add_filter( 'buddynext_space_types', static fn( array $all ): array => $all + array( 'premium' => array( 'label' => 'Premium' ) ) );
+		$registry = new Registry();
+		( new AdminAbilities() )->register( $registry );
+		$offered = $registry->abilities()['buddynext-spaces/create-space']['input_schema']['properties']['type']['enum'];
+		$cache->setValue( $types, $was );
+		$this->assertSame( array( 'open', 'private', 'secret', 'premium' ), $offered );
+	}
+
 	public function test_every_management_ability_works(): void {
 		$sent = array();
 		add_filter(

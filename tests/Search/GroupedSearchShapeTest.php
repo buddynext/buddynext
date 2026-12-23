@@ -54,6 +54,17 @@ class GroupedSearchShapeTest extends \WP_UnitTestCase {
 		$this->assertSame( 'user', $types[0] );
 	}
 
+	/** Card 10634795830: the author's name arrives as typed, not as "Tom &amp;amp; Ann". */
+	public function test_the_author_name_is_plain_text(): void {
+		Installer::run();
+		$service = new SearchService();
+		$author  = self::factory()->user->create( array( 'display_name' => 'Tom & Ann' ) );
+		$service->index( 'post', 9103, '', 'Quillon notes from the weekend', $author );
+		wp_cache_delete( 'search_object_types', 'buddynext_search' );
+		$post = array_values( array_filter( $service->grouped_search( 'quillon', $author )['types'], static fn( array $group ): bool => 'post' === $group['type'] ) )[0]['results'][0];
+		$this->assertSame( array( 'Tom & Ann', 'Tom & Ann' ), array( $post['author_name'], $post['subtitle'] ) );
+	}
+
 	/**
 	 * A post's title is its opening words, so its second line names the author instead of repeating them.
 	 *

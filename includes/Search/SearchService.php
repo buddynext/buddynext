@@ -629,7 +629,7 @@ class SearchService {
 
 		$author_id           = (int) ( $item['author_id'] ?? 0 );
 		$author              = $author_id > 0 && ! in_array( $type, array( 'user', 'member' ), true ) ? get_userdata( $author_id ) : false;
-		$item['author_name'] = $author ? (string) $author->display_name : '';
+		$item['author_name'] = $author ? \BuddyNext\Profile\FieldType::plain_text( (string) $author->display_name ) : '';
 
 		$item['url']      = $this->resolve_item_url( $type, $object_id );
 		$item['subtitle'] = (string) ( $item['subtitle'] ?? '' );
@@ -977,16 +977,18 @@ class SearchService {
 	 *
 	 * @since 1.3.5
 	 *
-	 * @param int $viewer_id Viewer (0 = logged out).
+	 * @param int    $viewer_id  Viewer (0 = logged out).
+	 * @param string $has_items  SQL that is true when um.user_id owns something the source lists. Without it every
+	 *                           member waiting for approval is returned, also the thousands of a spam wave.
 	 * @return int[] Author IDs.
 	 */
-	public function unlisted_author_ids( int $viewer_id ): array {
+	public function unlisted_author_ids( int $viewer_id, string $has_items = '' ): array {
 		global $wpdb;
 
 		$keys = implode( ', ', array_map( static fn( $k ) => "'" . esc_sql( $k ) . "'", \BuddyNext\Auth\ApprovalGuard::hold_meta_keys() ) );
-		$sql  = "SELECT user_id FROM {$wpdb->usermeta} WHERE meta_key IN ( {$keys} ) AND meta_value NOT IN ( '', '0' )";
+		$sql  = "SELECT um.user_id FROM {$wpdb->usermeta} um WHERE um.meta_key IN ( {$keys} ) AND um.meta_value NOT IN ( '', '0' )" . ( '' !== $has_items ? " AND {$has_items}" : '' );
 
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- escaped meta keys.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- escaped meta keys; the condition is the caller's own SQL.
 		$held = (array) $wpdb->get_col( $sql );
 		$ids  = array_merge( $held, buddynext_service( 'privacy' )->hidden_member_ids( $viewer_id ), buddynext_service( 'blocks' )->mute_or_restrict_ids( $viewer_id ) );
 

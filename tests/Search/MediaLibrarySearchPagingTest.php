@@ -64,6 +64,10 @@ class MediaLibrarySearchPagingTest extends \WP_UnitTestCase {
 		$this->assertEqualsCanonicalizing( array( $user['shadow'], $user['held'], $user['suspended'] ), $hidden['guest'] );
 		$this->assertSame( array( $user['held'] ), $hidden['staff'] );
 		$this->assertNotContains( $user['shadow'], $hidden['shadow'], 'A shadow-banned member keeps finding their own.' );
+
+		// Card 10634795830: a source names who owns something, so a wave of waiting sign-ups is not handed over.
+		$this->assertNotContains( $user['held'], $search->unlisted_author_ids( 0, 'um.user_id <> ' . $user['held'] ) );
+		$this->assertContains( $user['held'], $search->unlisted_author_ids( 0, 'um.user_id = ' . $user['held'] ) );
 	}
 
 	/**

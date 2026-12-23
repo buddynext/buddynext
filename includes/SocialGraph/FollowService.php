@@ -1108,7 +1108,7 @@ class FollowService {
 					usort( $friends, static fn( int $a, int $b ): int => $rank[ $a ] <=> $rank[ $b ] );
 					$reason      = array(
 						'type'  => 'followed_by',
-						'name'  => (string) get_userdata( $friends[0] )->display_name,
+						'name'  => \BuddyNext\Profile\FieldType::plain_text( (string) get_userdata( $friends[0] )->display_name ),
 						'count' => count( $friends ),
 					);
 					$out[ $cid ] = array(

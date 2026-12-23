@@ -177,6 +177,23 @@ class DemoServiceTest extends AbilityParityTestCase {
 		$this->assertFalse( get_option( 'bn_demo_manifest' ) );
 	}
 
+	/** Card 10634795830: removing while a step is being built left what that step made. */
+	public function test_a_removal_waits_for_the_build(): void {
+		$this->build( array( 'kinds' => array( 'members' => 2, 'spaces' => 0, 'posts' => 0 ) ) ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound
+		global $wpdb;
+		$other = new \wpdb( DB_USER, DB_PASSWORD, DB_NAME, DB_HOST );
+		$this->assertSame( '1', $other->get_var( $other->prepare( 'SELECT GET_LOCK(%s, 0)', $wpdb->prefix . 'bn_demo' ) ) );
+
+		wp_set_current_user( $this->owner );
+		$busy = rest_do_request( new \WP_REST_Request( 'DELETE', '/buddynext/v1/admin/demo' ) );
+		$this->assertSame( array( 409, 'buddynext_demo_busy' ), array( $busy->get_status(), $busy->get_data()['code'] ) );
+		$this->assertTrue( ( new DemoService() )->state()['present'] );
+
+		$other->close();
+		$this->assertSame( 200, rest_do_request( new \WP_REST_Request( 'DELETE', '/buddynext/v1/admin/demo' ) )->get_status() );
+		$this->assertFalse( ( new DemoService() )->state()['present'] );
+	}
+
 	public function test_a_content_pack_words_the_demo(): void {
 		add_filter(
 			'wbcom_demo_content',

@@ -102,6 +102,9 @@ Direct messaging and media are powered by the MediaVerse companion plugin. Buddy
 * Improve  - A member who waits for approval can log in to buy and take a Learnomy course, while the community stays closed to them until you approve. Needs Learnomy 2.5.0.
 * Fix      - AI tools can set a number setting to 0 or 1, such as no Terms of Service page; it was refused before.
 * Fix      - Demo members added by our other plugins no longer get a welcome email.
+* Fix      - Removing the demo while it is still being built now asks you to wait, so nothing of it is left behind.
+* Fix      - Names with & or an apostrophe are shown as typed in search results and people suggestions in the app.
+* Fix      - Media search stays fast on a site with thousands of sign-ups waiting for approval.
 * Fix      - Renaming an item of the account menu is kept when you save the Navigation screen again.
 * Fix      - The short search address keeps a "<" in the search word.
 * Fix      - With Admin Approval on, a sign-up through Career Board's or Jetonomy's own form, or WordPress's form, also waits for approval.

@@ -132,7 +132,7 @@ class SpaceTypeRegistry {
 		 *
 		 * Each entry is keyed by a slug and provides: label (string), tone (a UI
 		 * badge tone slug), visibility ('public'|'private'|'secret'), and join
-		 * ('direct'|'request'|'invite'). The behavioural rules are derived from
+		 * ('direct'|'request'|'invite'). Without them a type is private, on request. The behavioural rules are derived from
 		 * `visibility`. The built-in open/private/secret types cannot be removed.
 		 *
 		 * @param array<string, array<string, string>> $types Default type map.
@@ -147,8 +147,11 @@ class SpaceTypeRegistry {
 				continue;
 			}
 
-			$visibility = in_array( $cfg['visibility'] ?? 'public', self::VISIBILITIES, true ) ? (string) $cfg['visibility'] : 'public';
-			$join       = in_array( $cfg['join'] ?? 'direct', self::JOINS, true ) ? (string) $cfg['join'] : 'direct';
+			// Left out: private, on request. A type that does not say it is open is not opened.
+			$visibility = (string) ( $cfg['visibility'] ?? 'private' );
+			$visibility = in_array( $visibility, self::VISIBILITIES, true ) ? $visibility : 'public';
+			$join       = (string) ( $cfg['join'] ?? 'request' );
+			$join       = in_array( $join, self::JOINS, true ) ? $join : 'direct';
 
 			$out[ $key ] = array(
 				'label'      => (string) ( $cfg['label'] ?? ucfirst( $key ) ),

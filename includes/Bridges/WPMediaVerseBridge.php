@@ -2595,6 +2595,7 @@ class WPMediaVerseBridge {
 			);
 		}
 
+		global $wpdb;
 		$search = buddynext_service( 'search' );
 		$args   = array(
 			'search'            => $query,
@@ -2602,7 +2603,7 @@ class WPMediaVerseBridge {
 			'privacy'           => 'visible',
 			'viewer_id'         => $viewer_id,
 			'moderation_status' => 'approved',
-			'authors_not_in'    => $search->unlisted_author_ids( $viewer_id ),
+			'authors_not_in'    => $search->unlisted_author_ids( $viewer_id, "EXISTS ( SELECT 1 FROM {$wpdb->prefix}mvs_media_index mi WHERE mi.post_author = um.user_id )" ),
 		);
 		$total  = (int) $repo->query_count( $args );
 		$rows   = $limit > 0 && $total > $offset

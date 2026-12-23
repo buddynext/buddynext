@@ -142,30 +142,28 @@ final class DemoService {
 			);
 		}
 
-		// One at a time: a client that gave up waiting and asks again must not build it twice.
-		global $wpdb;
-		$lock = $wpdb->prefix . 'bn_demo';
-		if ( '1' !== (string) $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, 0)', $lock ) ) ) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- A lock, not data.
-			return new WP_Error( 'buddynext_demo_busy', __( 'The demo is being built right now. Read the demo state in a moment.', 'buddynext' ), array( 'status' => 409 ) );
-		}
-		$before = self::ids( $builder->record() );
-		try {
-			$builder->seed(
-				static function ( string $message ) use ( &$notes ): void {
-					if ( str_contains( $message, 'left out' ) || str_starts_with( $message, 'Skipped' ) ) {
-						$notes[] = $message;
-					}
-				},
-				array(
-					'kinds'       => $asked,
-					'people'      => $people,
-					'profile'     => $profile,
-					'single_step' => true,
-					'greet_owner' => false,
-				) + ( '' !== $start ? array( 'start' => (int) $started ) : array() )
-			);
-		} finally {
-			$wpdb->query( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $lock ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- A lock, not data.
+		$before = array();
+		$built  = self::exclusive(
+			static function () use ( $builder, &$before, &$notes, $asked, $people, $profile, $start, $started ): array {
+				$before = self::ids( $builder->record() );
+				return $builder->seed(
+					static function ( string $message ) use ( &$notes ): void {
+						if ( str_contains( $message, 'left out' ) || str_starts_with( $message, 'Skipped' ) ) {
+							$notes[] = $message;
+						}
+					},
+					array(
+						'kinds'       => $asked,
+						'people'      => $people,
+						'profile'     => $profile,
+						'single_step' => true,
+						'greet_owner' => false,
+					) + ( '' !== $start ? array( 'start' => (int) $started ) : array() )
+				);
+			}
+		);
+		if ( is_wp_error( $built ) ) {
+			return $built;
 		}
 
 		$created = array();
@@ -179,13 +177,38 @@ final class DemoService {
 	}
 
 	/**
+	 * Build or remove the demo one at a time: a client that asks again must not build it twice, and a removal during a
+	 * step would leave behind what that step makes.
+	 *
+	 * @since 1.3.5
+	 *
+	 * @param callable $work Builds or removes.
+	 * @return mixed What $work returns, or WP_Error when the demo is busy.
+	 */
+	public static function exclusive( callable $work ) {
+		global $wpdb;
+		$lock = $wpdb->prefix . 'bn_demo';
+		if ( '1' !== (string) $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, 0)', $lock ) ) ) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- A lock, not data.
+			return new WP_Error( 'buddynext_demo_busy', __( 'The demo is being built or removed right now. Try again in a moment.', 'buddynext' ), array( 'status' => 409 ) );
+		}
+		try {
+			return $work();
+		} finally {
+			$wpdb->query( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $lock ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- A lock, not data.
+		}
+	}
+
+	/**
 	 * Remove what the demo made. The owner's own content and settings stay.
 	 *
-	 * @return array{removed:array<string,int>, counts:array<string,int>, present:bool}
+	 * @return array{removed:array<string,int>, counts:array<string,int>, present:bool}|WP_Error
 	 */
-	public function remove(): array {
+	public function remove(): array|WP_Error {
 		$before = $this->state()['counts'];
-		( new DemoDataService() )->cleanup();
+		$gone   = self::exclusive( static fn(): array => ( new DemoDataService() )->cleanup() );
+		if ( is_wp_error( $gone ) ) {
+			return $gone;
+		}
 		$state = $this->state();
 		return array(
 			'removed' => $before,
