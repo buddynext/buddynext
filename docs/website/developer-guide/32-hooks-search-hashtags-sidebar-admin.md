@@ -175,6 +175,11 @@ Narrower hooks around the admin screens, URL routing, the page head, and renderi
 | `buddynext_setup_state_steps` | filter | `GET /admin/setup` answers. Add your own step: `id`, `label`, `required`, `done`, `missing`, `where`. Since 1.3.5. | `array[] $steps` |
 | `buddynext_setup_missing_pages` | filter | The setup state lists the pages still to make. Add the titles of yours. Since 1.3.5. | `string[] $titles` |
 | `buddynext_run_setup` | action | Setup is run in one call (`POST /admin/setup`), after the community pages are made. Make your own pages here; change nothing the owner already chose. Since 1.3.5. | none |
+| `buddynext_describe` | filter | `GET /admin/describe` answers. Add what your add-on makes possible. Since 1.3.5. | `array $about` |
+| `wbcom_demo_content` | filter | The demo is built. A content pack returns the same rows in its own words or language. Since 1.3.5. | `array $content, string $product` (`buddynext`)`, array $profile` |
+| `buddynext_demo_kinds` | filter | The kinds of demo content are listed. Name the kind your add-on makes. Since 1.3.5. | `array[] $kinds` (`id`, `label`, `default`, `max`) |
+| `buddynext_demo_extras` | filter | The last step of the demo. Make your content and return its ids under your kind. Since 1.3.5. | `array $extras, array $kinds, int[] $members` |
+| `buddynext_demo_remove` | action | The demo is removed. Delete the ids you returned. Since 1.3.5. | `array $extras` |
 | `buddynext_settings_tab_reset` | action | An admin resets a settings tab to its declared defaults. | `string $tab, string[] $keys, int $user_id` |
 | `buddynext_export_option_is_sensitive` | filter | The settings export decides whether a BuddyNext option is sensitive and must be left out. | `bool $sensitive, string $name` |
 | `buddynext_export_option_prefixes` | filter | The settings export decides which option-name prefixes it covers, and the import writes only options with one of them. Pro adds its own. | `string[] $prefixes` |

@@ -119,6 +119,25 @@ These are the steps of the setup wizard and the Get Started checklist.
 - `front_page` works only while the home page still shows the latest posts. `pretty_permalinks` works only while the site uses Plain links.
 - With BuddyNext Pro and Memberships on, the pricing page is made too, and the steps say whether there is an active plan and a payment method.
 
+### Owner: describe and demo (Free)
+
+| Ability | Verb | Input (`*` required) | Returns | Backing route |
+|---|---|---|---|---|
+| `buddynext/describe` | GET | none | `name`, `summary`, `version`, `pro_active`, `pro_version`, `license` (`not_needed`, `valid`, `missing`), `does`, `demo_kinds`, `settings_sections`, `needs` | GET `/admin/describe` |
+| `buddynext/get-demo-state` | GET | none | `present`, `complete`, `next_step`, `counts`, `build` | GET `/admin/demo` |
+| `buddynext/seed-demo` | POST | `kinds`, `profile`, `people`, `start_date`, `dry_run`, `step` | `dry_run`, `created` (ids per kind), `counts`, `next_step`, `notes` | POST `/admin/demo` |
+| `buddynext/remove-demo` | DELETE | `confirm`* | `removed`, `counts`, `present` | DELETE `/admin/demo` |
+
+This is the same demo as Settings > Tools > Demo data.
+
+- `seed-demo` works in short steps. Send `next_step` back as `step` until it is `null`. A step that was cut off goes on where it stopped, without doubles.
+- `kinds` says how many of each, such as `{"members": 6, "posts": 10}`; `describe` lists the kinds. With BuddyNext Pro and Memberships on, `plans` adds two example plans to the pricing page, with demo members on them and no invoices.
+- `people` are user ids of sample members who post, join and comment. Their accounts stay when the demo is removed. Points they earned in a rewards plugin stay too.
+- `start_date` is the day of the oldest post. Nothing is dated in the future.
+- While it builds, no email, push or webhook is sent, and no real member gets a notification.
+- A finished demo is left alone: a second `seed-demo` answers that nothing was added. Two calls at the same moment: the second gets `409 buddynext_demo_busy`.
+- `remove-demo` deletes what the demo made, with the comments and reactions others left on it. A demo plan that a real member is on by then stays. Photo files are deleted in the background, a few minutes later.
+
 ### Feed (Free)
 
 | Ability | Verb | Input (`*` required) | Returns | Backing route |
@@ -235,7 +254,7 @@ Registered only while Onboarding is on.
 | `buddynext-membership/list-my-invoices` | GET | `per_page`, `cursor` | `items`, `next_cursor`, `total` | GET `/buddynext-pro/v1/me/invoices` |
 | `buddynext-membership/list-member-subscriptions` | GET | `id`* | `items`, `total` | GET `/buddynext-pro/v1/users/{id}/subscriptions` |
 | `buddynext-membership/grant-plan` | POST | `id`*, `tier_id`*, `expires_at` | `id` | POST `/buddynext-pro/v1/users/{id}/subscriptions` |
-| `buddynext-membership/cancel-member-subscription` | POST | `id`*, `sub_id`*, `confirm`* | `cancelled` | POST `/buddynext-pro/v1/users/{id}/subscriptions/{sub_id}/cancel` |
+| `buddynext-membership/cancel-member-subscription` (stops the charges at the payment provider and ends access; no refund) | POST | `id`*, `sub_id`*, `confirm`* | `cancelled` | POST `/buddynext-pro/v1/users/{id}/subscriptions/{sub_id}/cancel` |
 | `buddynext-membership/get-overview` | GET | none | `plans`, `paying_members`, `mrr`, `received_last_30_days` | GET `/buddynext-pro/v1/membership/overview` |
 
 ### Community email (Pro)

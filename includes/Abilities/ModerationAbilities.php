@@ -14,6 +14,7 @@ declare( strict_types=1 );
 
 namespace BuddyNext\Abilities;
 
+use BuddyNext\Moderation\ModerationService;
 use BuddyNext\REST\ResponseSchema;
 
 /**
@@ -138,9 +139,20 @@ final class ModerationAbilities {
 				'input_schema'  => Registry::input(
 					array(
 						'id'            => $id( __( 'The member\'s user ID.', 'buddynext' ) ),
-						'reason'        => array( 'type' => 'string' ),
-						'reason_code'   => array( 'type' => 'string' ),
-						'note'          => array( 'type' => 'string' ),
+						'reason'        => array(
+							'type'        => 'string',
+							'description' => __( 'The reason in your own words, shown to the member. Not used when reason_code is sent; one of the two is needed.', 'buddynext' ),
+						),
+						'reason_code'   => array(
+							'type'        => 'string',
+							'enum'        => array_keys( ModerationService::suspension_reasons() ),
+							'description' => __( 'One of the standard reasons, shown to the member in place of reason.', 'buddynext' ),
+						),
+						'note'          => array(
+							'type'        => 'string',
+							'maxLength'   => 300,
+							'description' => __( 'Added after the reason_code and shown to the member. Needed with "other".', 'buddynext' ),
+						),
 						'duration_days' => array(
 							'type'        => 'integer',
 							'minimum'     => 1,

@@ -1,0 +1,190 @@
+<?php
+/**
+ * describe and the demo abilities: a demo built in steps is complete, quiet and dated in
+ * the past, a second run adds nothing, and removing it leaves the site as it was.
+ *
+ * @package BuddyNext\Tests\Demo
+ */
+
+declare( strict_types=1 );
+
+namespace BuddyNext\Tests\Demo;
+
+use BuddyNext\Demo\DemoDataService;
+use BuddyNext\Demo\DemoService;
+use BuddyNext\Media\MediaClient;
+use BuddyNext\Tests\Abilities\AbilityParityTestCase;
+
+/**
+ * @covers \BuddyNext\Demo\DemoService
+ * @covers \BuddyNext\Demo\DemoDataService
+ * @covers \BuddyNext\Demo\DemoController
+ */
+class DemoServiceTest extends AbilityParityTestCase {
+
+	private const TABLES = array( 'bn_posts', 'bn_comments', 'bn_reactions', 'bn_poll_options', 'bn_poll_votes', 'bn_bookmarks', 'bn_shares', 'bn_follows', 'bn_connections', 'bn_spaces', 'bn_space_members', 'bn_space_categories', 'bn_profile_values', 'bn_hashtags', 'bn_post_hashtags', 'bn_notifications', 'users' );
+
+	/** The administrator. */
+	private int $owner;
+
+	/** Outside requests made while a test ran. */
+	private array $requests = array();
+
+	protected function setUp(): void {
+		parent::setUp();
+		$this->owner = $this->admin();
+		wp_set_current_user( $this->owner );
+		add_filter(
+			'pre_http_request',
+			function ( $pre, $args, $url ) {
+				$this->requests[] = $url;
+				return new \WP_Error( 'no_network', 'No network in this test.' );
+			},
+			10,
+			3
+		);
+		reset_phpmailer_instance();
+	}
+
+	/** Rows per table. */
+	private function counts(): array {
+		global $wpdb;
+		$counts = array();
+		$media  = null === MediaClient::upload() ? array() : array( 'mvs_media_index', 'mvs_album_items', 'mvs_conversations', 'mvs_conversation_participants', 'mvs_messages', 'posts' );
+		foreach ( array_merge( self::TABLES, $media ) as $table ) {
+			$counts[ $table ] = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}{$table}" );
+		}
+		return $counts;
+	}
+
+	/** Call seed-demo until it is done, as an AI client does. */
+	private function build( array $input = array() ): array {
+		$steps = array();
+		do {
+			$answer = $this->run_ability( $this->owner, 'buddynext/seed-demo', $input );
+			$this->assertIsArray( $answer, is_wp_error( $answer ) ? $answer->get_error_message() : '' );
+			$steps[] = $answer;
+			$input   = array( 'step' => $answer['next_step'] );
+			$this->assertLessThan( 30, count( $steps ) );
+		} while ( null !== $answer['next_step'] );
+		return $steps;
+	}
+
+	public function test_the_demo_comes_and_goes_without_a_trace(): void {
+		global $wpdb;
+		$before = $this->counts();
+
+		$dry = $this->run_ability( $this->owner, 'buddynext/seed-demo', array( 'dry_run' => true ) );
+		$this->assertSame( 12, $dry['counts']['members'] );
+		$this->assertSame( $before, $this->counts() );
+
+		$steps = $this->build();
+		$state = $this->run_ability( $this->owner, 'buddynext/get-demo-state', array() );
+		$this->assertTrue( $state['complete'] );
+		foreach ( array( 'members', 'spaces', 'posts' ) as $kind ) {
+			$this->assertSame( $dry['counts'][ $kind ], $state['counts'][ $kind ], $kind );
+		}
+		if ( null === MediaClient::upload() ) {
+			$this->assertStringContainsString( 'WPMediaVerse', implode( ' ', end( $steps )['notes'] ) );
+		} else {
+			$this->assertSame( array( 9, 2, 5 ), array( $state['counts']['photos'], $state['counts']['albums'], $state['counts']['conversations'] ) );
+		}
+
+		$dates = $wpdb->get_row( "SELECT MIN(created_at) oldest, MAX(created_at) newest FROM {$wpdb->prefix}bn_posts", ARRAY_A );
+		$this->assertLessThan( time() - 60 * DAY_IN_SECONDS, strtotime( $dates['oldest'] . ' UTC' ) );
+		$this->assertLessThanOrEqual( time(), strtotime( $dates['newest'] . ' UTC' ) );
+		$this->assertSame( 12, (int) $wpdb->get_var( "SELECT COUNT(DISTINCT user_id) FROM {$wpdb->prefix}bn_poll_votes" ) );
+
+		$this->assertSame( array(), $this->requests );
+		$this->assertCount( 0, tests_retrieve_phpmailer_instance()->mock_sent );
+		$this->assertSame( 0, (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}bn_notifications WHERE recipient_id = %d", $this->owner ) ) );
+
+		$full  = $this->counts();
+		$again = $this->run_ability( $this->owner, 'buddynext/seed-demo', array() );
+		$this->assertSame( array(), (array) $again['created'] );
+		$this->assertStringContainsString( 'Already loaded', $again['notes'][0] );
+		$this->assertSame( $full, $this->counts() );
+
+		$this->assertWPError( $this->ability( $this->owner, 'buddynext/remove-demo' )->execute( array() ), 'Removing needs confirm.' );
+		$removed = $this->run_ability( $this->owner, 'buddynext/remove-demo', array( 'confirm' => true ) );
+		$this->assertFalse( $removed['present'] );
+		$this->assertSame( 12, $removed['removed']['members'] );
+		$this->assertSame( $before, $this->counts() );
+	}
+
+	public function test_people_take_part_and_keep_their_account(): void {
+		$people = self::factory()->user->create_many( 3 );
+		$before = $this->counts();
+		$steps  = $this->build( array( 'people' => $people, 'kinds' => array( 'members' => 0, 'spaces' => 4, 'posts' => 5 ) ) ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound
+		$state = ( new DemoService() )->state();
+		$this->assertSame( array( 0, 4, 5 ), array( $state['counts']['members'], $state['counts']['spaces'], $state['counts']['posts'] ), wp_json_encode( array_column( $steps, 'notes' ) ) );
+		$this->assertGreaterThan( $before['bn_follows'], $this->counts()['bn_follows'] );
+		$this->assertSame( $before['bn_notifications'], $this->counts()['bn_notifications'], 'A real account got a notice.' );
+
+		( new DemoService() )->remove();
+		$this->assertSame( $before, $this->counts() );
+	}
+
+	public function test_an_interrupted_build_goes_on_without_doubles_and_can_be_removed(): void {
+		$before = $this->counts();
+		$first  = ( new DemoService() )->seed( array() );
+		$this->assertSame( 'spaces', $first['next_step'] );
+		$this->assertCount( 12, $first['created']['members'] );
+
+		// The first call stopped before it could move on: the same step runs again.
+		$record              = get_option( 'bn_demo_manifest' );
+		$record['next_step'] = 'members';
+		update_option( 'bn_demo_manifest', $record );
+		$this->assertSame( array(), ( new DemoService() )->seed( array( 'step' => 'members' ) )['created'] );
+
+		$wrong = ( new DemoService() )->seed( array( 'step' => 'albums' ) );
+		$this->assertWPError( $wrong );
+		( new DemoDataService() )->cleanup();
+		$this->assertSame( $before, $this->counts() );
+	}
+
+	public function test_wrong_input_adds_nothing(): void {
+		$before = $this->counts();
+		foreach ( array(
+			array( 'kinds' => array( 'cars' => 2 ) ),
+			array( 'kinds' => array( 'posts' => -1 ) ),
+			array( 'kinds' => array( 'members' => 0 ) ),
+			array( 'start_date' => 'soon' ),
+			array( 'people' => array( 99999999 ) ),
+			array( 'step' => 'posts' ),
+		) as $input ) {
+			$this->assertWPError( ( new DemoService() )->seed( $input ), wp_json_encode( $input ) );
+		}
+		$this->assertSame( $before, $this->counts() );
+		$this->assertFalse( get_option( 'bn_demo_manifest' ) );
+	}
+
+	public function test_a_content_pack_words_the_demo(): void {
+		add_filter(
+			'wbcom_demo_content',
+			static function ( $own, $product, $profile ) {
+				if ( 'buddynext' === $product && 'bakery' === ( $profile['business'] ?? '' ) ) {
+					$own['posts'] = array( array( 'content' => 'Fresh sourdough at seven.' ) );
+				}
+				return $own;
+			},
+			10,
+			3
+		);
+		$this->build( array( 'profile' => array( 'business' => 'bakery' ), 'kinds' => array( 'members' => 2, 'spaces' => 0 ) ) ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound
+		global $wpdb;
+		$this->assertSame( array( 'Fresh sourdough at seven.' ), $wpdb->get_col( "SELECT content FROM {$wpdb->prefix}bn_posts" ) );
+	}
+
+	public function test_describe_names_the_kinds_and_settings_groups(): void {
+		$about = $this->run_ability( $this->owner, 'buddynext/describe', array() );
+		$this->assertSame( 'BuddyNext', $about['name'] );
+		$this->assertContains( 'members', array_column( $about['demo_kinds'], 'id' ) );
+		$this->assertContains( 'registration', array_column( $about['settings_sections'], 'id' ) );
+		$viewer = self::factory()->user->create( array( 'role' => 'editor' ) );
+		foreach ( array( 'describe', 'get-demo-state', 'seed-demo' ) as $ability ) {
+			$this->assertWPError( $this->run_ability( $viewer, 'buddynext/' . $ability, array() ) );
+		}
+		$this->assertWPError( $this->run_ability( $viewer, 'buddynext/remove-demo', array( 'confirm' => true ) ) );
+	}
+}

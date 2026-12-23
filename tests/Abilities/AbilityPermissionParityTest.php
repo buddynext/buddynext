@@ -171,6 +171,10 @@ class AbilityPermissionParityTest extends AbilityParityTestCase {
 			'buddynext/update-settings'                           => array( 'settings' => array( 'buddynext_default_theme' => 'dark' ), 'dry_run' => true ),
 			'buddynext/get-setup-state'                           => array(),
 			'buddynext/run-setup'                                 => array( 'dry_run' => true ),
+			'buddynext/describe'                                  => array(),
+			'buddynext/get-demo-state'                            => array(),
+			'buddynext/seed-demo'                                 => array( 'dry_run' => true ),
+			'buddynext/remove-demo'                               => array(),
 		);
 	}
 

@@ -50,7 +50,7 @@ Plans are the membership plans. Plan CRUD lives under `/tiers`; the buyer-facing
 | GET | `/users/{id}/subscriptions` | Admin | A user's subscription history. |
 | GET | `/membership/overview` | Admin | The numbers on Membership > Subscriptions, read-only (since 1.3.1): `plans` (each `{ id, name, active_members }`), `paying_members`, `mrr` and `received_last_30_days` (both an object of amounts keyed by currency). The `buddynext-membership/get-overview` ability runs this route. |
 | POST | `/users/{id}/subscriptions` | Admin | Grant a member a plan (a comp). Body: `tier_id` (required), `expires_at`. Goes through the same subscription-creation path as a paid checkout with source `manual`. |
-| POST | `/users/{id}/subscriptions/{sub_id}/cancel` | Admin | Cancel one of a member's subscriptions. |
+| POST | `/users/{id}/subscriptions/{sub_id}/cancel` | Admin | End one of a member's subscriptions now: the payment provider is told to stop charging, access closes, nothing is refunded. |
 | GET | `/me/invoices` | Logged in | The caller's billing history, newest first. Query: `cursor`, `per_page` (default 20, max 50). Returns `{ items, next_cursor, total }`. |
 | GET | `/me/invoices/{id}` | Logged in | One of the caller's invoices with the amount, tax and discount lines; `404 bnpro_invoice_not_found` for anyone else's. |
 

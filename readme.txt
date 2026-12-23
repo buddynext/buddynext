@@ -75,6 +75,7 @@ Direct messaging and media are powered by the MediaVerse companion plugin. Buddy
 == Credits ==
 
 * Reaction emoji: Noto Emoji by Google (https://github.com/googlefonts/noto-emoji), Copyright 2013 Google, Inc., licensed under the Apache License 2.0. The files are unmodified; the licence text and a checksum for each file are in assets/emoji/NOTICE.
+* Demo pictures (assets/demo): made for BuddyNext, under the same license as the plugin.
 * Other emoji: Microsoft Fluent Emoji (MIT code, CC BY 4.0 assets). Icons: Lucide (ISC).
 
 == Changelog ==
@@ -86,6 +87,8 @@ Direct messaging and media are powered by the MediaVerse companion plugin. Buddy
 * New      - Not now on a People to follow suggestion is remembered on your account, with Reset skipped suggestions under Settings > Privacy > Your data.
 * New      - A site administrator can find and change every community setting through the REST API and AI tools: by plain words, checked before anything is saved.
 * New      - AI tools and other apps can check what is left to set up and finish the setup, through REST and the Abilities API; your own choices are kept.
+* New      - The demo community can be loaded and removed through REST and the Abilities API too, in short steps that go on where they stopped.
+* Improve  - The demo community has a poll with votes, links with previews and dates spread over three months, and it sends no email and no notification to your real members.
 * Improve  - Abilities for AI tools: only a site administrator can run them, removing or overwriting something needs a confirm, and every ability says whether it reads, removes or sends something.
 * Improve  - A post draft started on the website continues in the app, and the reverse.
 * Improve  - Activating Jetonomy on a BuddyNext site no longer opens Jetonomy's own setup wizard.

@@ -10,10 +10,11 @@ declare( strict_types=1 );
 
 namespace BuddyNext\Abilities;
 
+use BuddyNext\Demo\DemoController;
 use BuddyNext\Onboarding\SetupController;
 
 /**
- * Registers the settings and setup abilities under the product's own name.
+ * Registers the settings, setup, describe and demo abilities under the product's own name.
  */
 final class OwnerAbilities {
 
@@ -216,6 +217,136 @@ final class OwnerAbilities {
 						'permalinks'       => $flag,
 					) + $state,
 					array( 'dry_run', 'pages', 'saved', 'kept', 'complete', 'steps' )
+				),
+			)
+		);
+
+		$named  = array(
+			'id'    => $text,
+			'label' => $text,
+		);
+		$counts = array(
+			'type'                 => 'object',
+			'additionalProperties' => array( 'type' => 'integer' ),
+		);
+		$next   = array( 'type' => array( 'string', 'null' ) );
+
+		$registry->add(
+			'buddynext/describe',
+			array(
+				'label'         => __( 'Describe BuddyNext', 'buddynext' ),
+				'description'   => __( 'What BuddyNext is and does on this site: version, Pro and its license, the kinds of demo content and the settings groups.', 'buddynext' ),
+				'readonly'      => true,
+				'destructive'   => false,
+				'idempotent'    => true,
+				'open_world'    => false,
+				'rest'          => array( 'GET', '/buddynext/v1/admin/describe' ),
+				'input_schema'  => Registry::input( array() ),
+				'output_schema' => Registry::output(
+					array(
+						'name'              => $text,
+						'summary'           => $text,
+						'version'           => $text,
+						'pro_active'        => $flag,
+						'pro_version'       => $text,
+						'license'           => array(
+							'type' => 'string',
+							'enum' => array( 'not_needed', 'valid', 'missing' ),
+						),
+						'does'              => $names,
+						'demo_kinds'        => array(
+							'type'  => 'array',
+							'items' => Registry::output(
+								$named + array(
+									'default' => array( 'type' => 'integer' ),
+									'max'     => array( 'type' => 'integer' ),
+								),
+								array( 'id', 'label', 'default' )
+							),
+						),
+						'settings_sections' => array(
+							'type'  => 'array',
+							'items' => Registry::output( $named, array( 'id', 'label' ) ),
+						),
+						'needs'             => $names,
+					),
+					array( 'name', 'summary', 'version', 'pro_active', 'license', 'does', 'demo_kinds', 'settings_sections', 'needs' )
+				),
+			)
+		);
+
+		$registry->add(
+			'buddynext/get-demo-state',
+			array(
+				'label'         => __( 'Get the demo state', 'buddynext' ),
+				'description'   => __( 'Whether demo content is on the site, how much of each kind, and the next step when it is not finished.', 'buddynext' ),
+				'readonly'      => true,
+				'destructive'   => false,
+				'idempotent'    => true,
+				'open_world'    => false,
+				'rest'          => array( 'GET', '/buddynext/v1/admin/demo' ),
+				'input_schema'  => Registry::input( array() ),
+				'output_schema' => Registry::output(
+					array(
+						'present'   => $flag,
+						'complete'  => $flag,
+						'next_step' => $next,
+						'counts'    => $counts,
+						'build'     => $text,
+					),
+					array( 'present', 'complete', 'next_step', 'counts' )
+				),
+			)
+		);
+
+		$registry->add(
+			'buddynext/seed-demo',
+			array(
+				'label'         => __( 'Load the demo community', 'buddynext' ),
+				'description'   => __( 'Adds a ready-made community: members, spaces, posts, photos, albums and messages. Visitors see it at once. It works in steps: send next_step back as step until it is null. No email is sent and no real member is notified. Loading twice adds nothing.', 'buddynext' ),
+				'readonly'      => false,
+				'destructive'   => false,
+				'idempotent'    => false,
+				'open_world'    => false,
+				'rest'          => array( 'POST', '/buddynext/v1/admin/demo' ),
+				'input_schema'  => Registry::input( DemoController::seed_args() ),
+				'output_schema' => Registry::output(
+					array(
+						'dry_run'   => $flag,
+						'created'   => array(
+							'type'                 => 'object',
+							'additionalProperties' => array(
+								'type'  => 'array',
+								'items' => array( 'type' => 'integer' ),
+							),
+						),
+						'counts'    => $counts,
+						'next_step' => $next,
+						'notes'     => $names,
+					),
+					array( 'dry_run', 'created', 'counts', 'next_step', 'notes' )
+				),
+			)
+		);
+
+		$registry->add(
+			'buddynext/remove-demo',
+			array(
+				'label'         => __( 'Remove the demo community', 'buddynext' ),
+				'description'   => __( 'Deletes every member, space, post, photo and message the demo made, with what others wrote on them. The owner\'s own content and settings stay.', 'buddynext' ),
+				'readonly'      => false,
+				'destructive'   => true,
+				'idempotent'    => true,
+				'open_world'    => false,
+				'rest'          => array( 'DELETE', '/buddynext/v1/admin/demo' ),
+				'input_schema'  => Registry::input( array() ),
+				'output_schema' => Registry::output(
+					array(
+						'removed' => $counts,
+						'counts'  => $counts,
+						'present' => $flag,
+					),
+					array( 'removed', 'counts', 'present' )
 				),
 			)
 		);

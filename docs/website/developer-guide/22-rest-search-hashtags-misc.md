@@ -81,6 +81,10 @@ Standalone routes that do not belong to a domain controller.
 | POST | `/admin/settings` | manage_options | Change settings, all or nothing. Body: `settings` (id => value, required), `dry_run`. See the Abilities API page. |
 | GET | `/admin/setup` | manage_options | Whether setup is `complete`, and each step with what is missing and where to fix it. Served by `SetupController`. |
 | POST | `/admin/setup` | manage_options | Finish the setup: make the missing pages and menu, save the answers sent. Body: `site_name`, `brand_color`, `reg_mode`, `email_verify`, `private_community`, `space_categories`, `front_page`, `pretty_permalinks`, `dry_run`. |
+| GET | `/admin/describe` | manage_options | What BuddyNext is and does on this site: version, Pro and its license, demo kinds, settings sections. Served by `DemoController`. |
+| GET | `/admin/demo` | manage_options | Whether the demo is there, how much of each kind, and `next_step` when it is not finished. |
+| POST | `/admin/demo` | manage_options | Build the next step of the demo. Body: `kinds`, `profile`, `people`, `start_date`, `dry_run`, `step`. See the Abilities API page. |
+| DELETE | `/admin/demo` | manage_options | Remove what the demo made. |
 
 Capability detail:
 
