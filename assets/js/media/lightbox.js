@@ -1023,7 +1023,11 @@
 				return { list: rows, total: parseInt( r && r.total, 10 ) || rows.length };
 			} )
 			: api( '/media/' + id + '/comments' ).then( function ( list ) {
-				var rows = Array.isArray( list ) ? list : ( list.comments || [] );
+				// The engine sends names and text as stored ("a&lt;b"); shown and edited here as typed.
+				var typed = function ( text ) { return new DOMParser().parseFromString( String( text || '' ), 'text/html' ).body.textContent; };
+				var rows = ( Array.isArray( list ) ? list : ( list.comments || [] ) ).map( function ( c ) {
+					return Object.assign( {}, c, { content: typed( c.content ), author_name: typed( c.author_name ) } );
+				} );
 				return { list: rows, total: rows.length };
 			} );
 		read.then( function ( res ) {
