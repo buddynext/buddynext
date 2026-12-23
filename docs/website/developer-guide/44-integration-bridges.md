@@ -592,4 +592,4 @@ The same flag switches the teasers on the gated Space's own page. The gate card 
 do_action( 'buddynext_space_content_gate_after', $space_id, $viewer_id ); // Under the lock card; never the Space's posts.
 ```
 
-Pro answers it with the Space's next upcoming Space members events as teasers (title, date and time, the Space, one join action), only for an open Space and only while the flag is true. The payload carries `time_label` beside `date_label`.
+Pro answers it with the Space's next upcoming Space members events as teasers (title, date and time, the Space, one join action), only for an open Space and only while the flag is true. The payload carries `when`, the date line in Eventonomy's own words as on every other event card ("Thu, Dec 31 · 6:00 pm UTC", since 1.3.5), beside `date_label` and `time_label`.
