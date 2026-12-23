@@ -371,7 +371,7 @@ class EmailSender {
 				. sprintf(
 					/* translators: %s: link text. */
 					esc_html__( 'You get this email because of your notification settings. %s', 'buddynext' ),
-					'<a href="' . esc_url( $this->unsubscribe_url( $user_id, $notification_type ) ) . '" style="color:#6b7280;">'
+					'<a href="' . esc_url( $this->unsubscribe_url( $user_id, $notification_type ) ) . '" style="color:inherit;">'
 					. esc_html__( 'Stop emails like this', 'buddynext' ) . '</a>'
 				)
 				. '</p>';
@@ -749,6 +749,57 @@ class EmailSender {
 	}
 
 	/**
+	 * The brand colour, mixed step by step towards white or black until text in it can be read on a background.
+	 * As left out: brand text on white, or a button fill under white text.
+	 *
+	 * @param string $brand      Brand colour, #rgb or #rrggbb.
+	 * @param string $background Background, #rrggbb.
+	 * @param int    $towards    255 to lighten (dark background), 0 to darken (light background).
+	 * @return string Hex colour.
+	 */
+	public static function readable_brand( string $brand, string $background = '#ffffff', int $towards = 0 ): string {
+		$hex = ltrim( $brand, '#' );
+		if ( 3 === strlen( $hex ) ) {
+			$hex = $hex[0] . $hex[0] . $hex[1] . $hex[1] . $hex[2] . $hex[2];
+		}
+		$rgb   = array_map( 'hexdec', str_split( $hex, 2 ) );
+		$color = '#' . $hex;
+		$step  = 0;
+		while ( $step < 10 && buddynext_readable_text_color( $background, $color ) !== $color ) {
+			++$step;
+			$color = '#';
+			foreach ( $rgb as $channel ) {
+				$color .= sprintf( '%02x', (int) round( $channel + ( $towards - $channel ) * $step / 10 ) );
+			}
+		}
+
+		return $color;
+	}
+
+	/**
+	 * Give every body link without a colour of its own the brand colour. A colour the owner typed stays.
+	 *
+	 * Inline, because some mail clients ignore the style block; the class lets the dark rules lighten it.
+	 *
+	 * @param string $body  Body HTML.
+	 * @param string $color Link colour.
+	 * @return string
+	 */
+	private static function color_links( string $body, string $color ): string {
+		$tags = new \WP_HTML_Tag_Processor( $body );
+		while ( $tags->next_tag( array( 'tag_name' => 'A' ) ) ) {
+			$style = rtrim( trim( (string) $tags->get_attribute( 'style' ) ), ';' );
+			if ( 1 === preg_match( '/(?<![\w-])color\s*:/i', $style ) ) {
+				continue;
+			}
+			$tags->set_attribute( 'style', ( '' !== $style ? $style . ';' : '' ) . 'color:' . $color . ';' );
+			$tags->add_class( 'bn-mail-link' );
+		}
+
+		return $tags->get_updated_html();
+	}
+
+	/**
 	 * Wrap a rendered body in the single, canonical branded email shell.
 	 *
 	 * THE one wrapper every BuddyNext email passes through — notifications,
@@ -793,8 +844,12 @@ class EmailSender {
 		$brand_esc = esc_attr( $brand );
 		$year      = esc_html( gmdate( 'Y' ) );
 
+		// Links, the button and the name follow the brand, in a shade that can be read on the white and on the dark card.
+		$link_light = self::readable_brand( $brand );
+		$link_dark  = self::readable_brand( $brand, '#1f2937', 255 );
+
 		// A paragraph that is only a link is the mail's one main action: draw it as the brand button.
-		$body = self::buttonize_main_action( $body, $brand_esc );
+		$body = self::color_links( self::buttonize_main_action( $body, $link_light ), $link_light );
 
 		// Header: the Appearance logo when set (Settings → Appearance), else the
 		// site name as a text wordmark. Both link home.
@@ -805,7 +860,7 @@ class EmailSender {
 				. 'style="max-height:40px;max-width:240px;height:auto;border:0;display:block;"></a>';
 		} else {
 			// No logo: wordmark in the brand colour (readable on the light header).
-			$header_inner = '<a href="' . $site_url . '" style="color:' . $brand_esc . ';text-decoration:none;font-size:20px;font-weight:700;">'
+			$header_inner = '<a class="bn-mail-link" href="' . $site_url . '" style="color:' . $link_light . ';text-decoration:none;font-size:20px;font-weight:700;">'
 				. esc_html( $site_name ) . '</a>';
 		}
 
@@ -851,7 +906,9 @@ class EmailSender {
 			. '<meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark">'
 			// Dark mode: a client that honours prefers-color-scheme gets a dark card; the inline colours stay the
 			// light-safe fallback for every client that does not (Outlook, older Gmail), so the mail never inverts badly.
-			. '<style>@media (prefers-color-scheme: dark){'
+			// The rule on links without a colour is for the editor previews, which put the body in after this runs.
+			. '<style>.bn-mail-body a:not([style*="color"]){color:' . $link_light . ';}'
+			. '@media (prefers-color-scheme: dark){'
 			. '.bn-mail-bg{background:#111827 !important;}'
 			. '.bn-mail-card{background:#1f2937 !important;}'
 			. '.bn-mail-head{background:#1f2937 !important;border-color:#374151 !important;}'
@@ -859,7 +916,7 @@ class EmailSender {
 			. '.bn-mail-body p,.bn-mail-body li,.bn-mail-body td{color:#e5e7eb !important;}'
 			. '.bn-mail-foot{color:#9ca3af !important;border-color:#374151 !important;}'
 			. '.bn-mail-foot a{color:#9ca3af !important;}'
-			. '.bn-mail-head a,.bn-mail-body a:not([style*="display:inline-block"]){color:#8ab4f8 !important;}'
+			. '.bn-mail-link,.bn-mail-head a:not([style*="color"]),.bn-mail-body a:not([style*="color"]){color:' . $link_dark . ' !important;}'
 			. '}</style>'
 			. '<title>' . esc_html( $subject ) . '</title></head>'
 			. '<body class="bn-mail-bg" style="margin:0;padding:0;background:#f3f4f6;'

@@ -2019,7 +2019,7 @@ class AuthController {
 			esc_html( $site_name ),
 			esc_html( $user_login ),
 			esc_url( $url ),
-			esc_attr( \BuddyNext\Theme\Appearance::display_brand() )
+			esc_attr( \BuddyNext\Notifications\EmailSender::readable_brand( \BuddyNext\Theme\Appearance::display_brand() ) )
 		);
 
 		$subject = sprintf(
