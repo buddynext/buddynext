@@ -1745,7 +1745,7 @@ class PageRouter {
 			if ( 'search' === $request['mode'] ) {
 				return (int) $spaces->search_with_total( $request['search'], $request['query_args'] )['total'] <= ( $page - 1 ) * $request['per_page'];
 			}
-			return (int) $spaces->list_spaces_with_total( $request['query_args'] )['total'] <= ( $page - 1 ) * $request['per_page'];
+			return (int) $spaces->directory_page( $request['query_args'] )['total'] <= ( $page - 1 ) * $request['per_page'];
 		}
 
 		if ( 'notifications' === $hub && $viewer > 0 ) {

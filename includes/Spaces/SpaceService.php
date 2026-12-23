@@ -2457,6 +2457,7 @@ class SpaceService {
 	 * Supported args:
 	 *   per_page    int     Spaces per page. Default 12. Max 100.
 	 *   page        int     1-based page number. Default 1.
+	 *   offset      int     Rows to skip, in place of page.
 	 *   type        string  Filter by type ('open', 'private', 'secret'). Default: exclude secret.
 	 *   category_id int     Filter by category. Default: no filter.
 	 *   member      int     Filter to spaces the given user_id is an active member of. When set,
@@ -2707,6 +2708,41 @@ class SpaceService {
 	}
 
 	/**
+	 * One page of the Spaces directory: featured spaces first, then every other space once.
+	 *
+	 * Featured spaces lead only the plain list (no category, type or member filter). They are left out of the
+	 * rest on every page, and the rest starts that many rows earlier, so no space is skipped or shown twice.
+	 *
+	 * @since 1.3.5
+	 *
+	 * @param array<string, mixed> $args Query arguments (see list_spaces()).
+	 * @return array{items: array[], total: int}
+	 */
+	public function directory_page( array $args ): array {
+		$pinned = isset( $args['category_id'] ) || isset( $args['type'] ) || isset( $args['member'] )
+			? array()
+			: $this->featured_spaces( absint( $args['viewer'] ?? 0 ), 6, 'directory_grid' );
+		if ( ! $pinned ) {
+			return $this->list_spaces_with_total( $args );
+		}
+
+		$per_page = max( 1, min( 100, absint( $args['per_page'] ?? 12 ) ) );
+		$start    = ( max( 1, absint( $args['page'] ?? 1 ) ) - 1 ) * $per_page;
+		$on_page  = array_slice( $pinned, $start, $per_page );
+		$room     = $per_page - count( $on_page );
+
+		$args['exclude_space_ids'] = array_map( static fn( $s ) => (int) $s['id'], $pinned );
+		$args['offset']            = max( 0, $start - count( $pinned ) );
+		$args['per_page']          = max( 1, $room );
+
+		$rest = $this->list_spaces_with_total( $args );
+		return array(
+			'items' => array_merge( $on_page, array_slice( $rest['items'], 0, $room ) ),
+			'total' => $rest['total'] + count( $pinned ),
+		);
+	}
+
+	/**
 	 * Build the shared WHERE / visibility scope for list_spaces() and
 	 * list_spaces_with_total() so the directory and its count never drift.
 	 *
@@ -2721,7 +2757,7 @@ class SpaceService {
 
 		$per_page    = max( 1, min( 100, absint( $args['per_page'] ?? 12 ) ) );
 		$page        = max( 1, absint( $args['page'] ?? 1 ) );
-		$offset      = ( $page - 1 ) * $per_page;
+		$offset      = isset( $args['offset'] ) ? absint( $args['offset'] ) : ( $page - 1 ) * $per_page;
 		$type        = isset( $args['type'] ) ? sanitize_key( (string) $args['type'] ) : '';
 		$category_id = isset( $args['category_id'] ) ? absint( $args['category_id'] ) : 0;
 		$member_id   = isset( $args['member'] ) ? absint( $args['member'] ) : 0;

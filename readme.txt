@@ -112,6 +112,7 @@ Direct messaging and media are powered by the MediaVerse companion plugin. Buddy
 * Fix      - A bio, headline or other text field keeps everything you type, such as "if a<b and c>d", on the website and in the app.
 * Fix      - The sign-in page shows the message another plugin adds above WordPress's own sign-in form, such as "email confirmed".
 * Fix      - Signing in after WordPress's "log out" question goes to your After login page instead of back to that question, and the Log Out menu item follows After logout.
+* Fix      - Featuring spaces no longer hides other spaces from the Spaces directory, and a featured space shows once.
 * Fix      - Page 2 and later of My Spaces > Managed and Joined open instead of "Page not found".
 * Fix      - An album's description shows "&" and "<" as typed, and Add media says that a photo moves out of its other album.
 * Fix      - Picking people for a message or group chat offers everybody who can be messaged and nobody who would be refused.

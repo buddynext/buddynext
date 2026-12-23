@@ -1215,33 +1215,10 @@ class SpaceController extends BaseRestController {
 		}
 
 		if ( '' === $search_param && $bn_paginate ) {
-			$bn_space_service = new SpaceService();
-
-			// Featured spaces pin to the top of page 1 of the plain, unfiltered
-			// directory — mirrors templates/spaces/directory.php exactly (same
-			// condition, same reasoning) so the reactive sort/filter dropdown,
-			// which re-fetches through THIS endpoint instead of reloading the
-			// page, does not silently drop the pin the SSR page honours.
-			$bn_featured_pinned = array();
-			$bn_is_plain_page1  = 1 === absint( null !== $page_param ? $page_param : 1 )
-				&& ! isset( $args['category_id'] )
-				&& ! isset( $args['type'] )
-				&& ! isset( $args['member'] );
-			if ( $bn_is_plain_page1 ) {
-				$bn_featured_pinned = $bn_space_service->featured_spaces( $viewer, 6, 'directory_grid' );
-			}
-
-			if ( $bn_featured_pinned ) {
-				$args['exclude_space_ids'] = array_map( static fn( $s ) => (int) $s['id'], $bn_featured_pinned );
-				$args['per_page']          = max( 0, $per_page - count( $bn_featured_pinned ) );
-			}
-
-			$result = $bn_space_service->list_spaces_with_total( $args );
-			$items  = $this->enrich_directory_rows(
-				array_merge( $bn_featured_pinned, (array) ( $result['items'] ?? array() ) ),
-				$viewer
-			);
-			$total  = (int) ( $result['total'] ?? 0 ) + count( $bn_featured_pinned );
+			// The same call templates/spaces/directory.php makes, so the live sort and filter match the page.
+			$result = ( new SpaceService() )->directory_page( $args );
+			$items  = $this->enrich_directory_rows( $result['items'], $viewer );
+			$total  = $result['total'];
 
 			return new WP_REST_Response(
 				array(
