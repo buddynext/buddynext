@@ -59,23 +59,6 @@ class ModerationAbilitiesParityTest extends AbilityParityTestCase {
 		return $id;
 	}
 
-	public function test_annotations_are_honest(): void {
-		$this->assert_annotations(
-			array(
-				'buddynext-moderation/list-reports'            => array( true, false ),
-				'buddynext-moderation/dismiss-report'          => array( false, false ),
-				'buddynext-moderation/remove-reported-content' => array( false, true ),
-				'buddynext-moderation/suspend-member'          => array( false, true ),
-				'buddynext-moderation/lift-suspension'         => array( false, false ),
-				'buddynext-moderation/list-appeals'            => array( true, false ),
-				'buddynext-moderation/approve-appeal'          => array( false, false ),
-				'buddynext-moderation/deny-appeal'             => array( false, false ),
-			),
-			'buddynext-moderation'
-		);
-		$this->assert_annotations( array( 'buddynext-community/get-overview' => array( true, false ) ), 'buddynext-community' );
-	}
-
 	public function test_reads_match_rest_for_every_viewer(): void {
 		$this->report();
 		$blocked = $this->member();

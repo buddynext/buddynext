@@ -28,35 +28,6 @@ class GrowthAbilitiesTest extends AbilityParityTestCase {
 		parent::tear_down();
 	}
 
-	public function test_annotations_are_honest(): void {
-		$this->assert_annotations(
-			array(
-				'buddynext-search/search-community' => array( true, false ),
-			),
-			'buddynext-search'
-		);
-		$this->assert_annotations(
-			array(
-				'buddynext-hashtags/list-trending-hashtags' => array( true, false ),
-				'buddynext-hashtags/follow-hashtag'         => array( false, false ),
-				'buddynext-hashtags/unfollow-hashtag'       => array( false, false ),
-			),
-			'buddynext-hashtags'
-		);
-		$this->assert_annotations( array( 'buddynext-onboarding/get-onboarding-status' => array( true, false ) ), 'buddynext-onboarding' );
-		$this->assert_annotations(
-			array(
-				'buddynext-feed/schedule-post'        => array( false, false ),
-				'buddynext-feed/list-scheduled-posts' => array( true, false ),
-				'buddynext-feed/get-my-draft'         => array( true, false ),
-				'buddynext-feed/announce'             => array( false, false ),
-				'buddynext-feed/end-announcement'     => array( false, false ),
-			),
-			'buddynext-feed'
-		);
-		$this->assert_annotations( array( 'buddynext-spaces/invite-to-space' => array( false, false ) ), 'buddynext-spaces' );
-	}
-
 	public function test_search_and_trending_match_rest_and_close_with_a_private_community(): void {
 		$member = $this->member();
 		$post   = (int) $this->rest( $member, 'POST', '/buddynext/v1/posts', array( 'content' => 'Growing the garden #growth' ) )->get_data()['id'];
@@ -171,7 +142,7 @@ class GrowthAbilitiesTest extends AbilityParityTestCase {
 	}
 
 	public function test_an_ability_runs_over_the_abilities_rest_api(): void {
-		wp_set_current_user( $this->member() );
+		wp_set_current_user( $this->admin() );
 		$request = new WP_REST_Request( 'GET', '/wp-abilities/v1/abilities/buddynext-onboarding/get-onboarding-status/run' );
 		$response = rest_do_request( $request );
 

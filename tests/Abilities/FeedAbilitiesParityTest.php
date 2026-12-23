@@ -51,34 +51,6 @@ class FeedAbilitiesParityTest extends AbilityParityTestCase {
 		$this->assertGreaterThan( 0, $this->post );
 	}
 
-	public function test_annotations_are_honest(): void {
-		$this->assert_annotations(
-			array(
-				'buddynext-feed/get-home-feed'   => array( true, false ),
-				'buddynext-feed/create-post'     => array( false, false ),
-				'buddynext-feed/update-post'     => array( false, false ),
-				'buddynext-feed/delete-post'     => array( false, true ),
-				'buddynext-feed/list-comments'   => array( true, false ),
-				'buddynext-feed/add-comment'     => array( false, false ),
-				'buddynext-feed/delete-comment'  => array( false, true ),
-				'buddynext-feed/toggle-reaction' => array( false, false ),
-				'buddynext-feed/bookmark-post'   => array( false, false ),
-				'buddynext-feed/remove-bookmark' => array( false, false ),
-				'buddynext-feed/list-bookmarks'  => array( true, false ),
-			),
-			'buddynext-feed'
-		);
-		$this->assert_annotations(
-			array(
-				'buddynext-notifications/list-notifications'          => array( true, false ),
-				'buddynext-notifications/get-unread-count'            => array( true, false ),
-				'buddynext-notifications/mark-notification-read'      => array( false, false ),
-				'buddynext-notifications/mark-all-notifications-read' => array( false, false ),
-			),
-			'buddynext-notifications'
-		);
-	}
-
 	public function test_reads_match_rest_for_every_viewer(): void {
 		$blocked = $this->member();
 		buddynext_service( 'blocks' )->block( $this->author, $blocked );
@@ -212,6 +184,6 @@ class FeedAbilitiesParityTest extends AbilityParityTestCase {
 		$answer = $this->run_ability( $this->viewer, 'buddynext-feed/add-comment', array( 'object_type' => 'space', 'object_id' => $this->post, 'content' => 'x' ) );
 		$this->assertWPError( $answer );
 		$this->assertSame( 'ability_invalid_input', $answer->get_error_code() );
-		$this->assertTrue( $this->ability( $this->viewer, 'buddynext-notifications/get-unread-count' )->check_permissions( null ), 'An ability with no required input runs with none.' );
+		$this->assertTrue( $this->ability( $this->admin(), 'buddynext-notifications/get-unread-count' )->check_permissions( null ), 'An ability with no required input runs with none.' );
 	}
 }

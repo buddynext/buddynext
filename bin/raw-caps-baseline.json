@@ -1,4 +1,5 @@
 {
+ "includes/Abilities/Registry.php": 1,
  "includes/Auth/AuthController.php": 2,
  "includes/Auth/CoreRegistration.php": 5,
  "includes/Auth/MemberHold.php": 1,

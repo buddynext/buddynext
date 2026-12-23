@@ -65,6 +65,11 @@ class Abilities {
 	public function registry(): Registry {
 		if ( null === $this->registry ) {
 			$this->registry = new Registry();
+			$this->registry->add_category(
+				Registry::CATEGORY,
+				__( 'BuddyNext community', 'buddynext' ),
+				__( 'Run the community: feed, members, Spaces, moderation, notifications and search.', 'buddynext' )
+			);
 
 			/**
 			 * Add ability categories and abilities to BuddyNext's registry.

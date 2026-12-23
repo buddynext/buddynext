@@ -14,6 +14,8 @@ declare( strict_types=1 );
 
 namespace BuddyNext\Abilities;
 
+use BuddyNext\REST\ResponseSchema;
+
 /**
  * Registers the buddynext-search, buddynext-hashtags and buddynext-onboarding categories and abilities.
  */
@@ -30,18 +32,15 @@ final class GrowthAbilities {
 			'minimum' => 1,
 		);
 
-		$registry->add_category(
-			'buddynext-search',
-			__( 'Community search', 'buddynext' ),
-			__( 'Search posts, members and Spaces.', 'buddynext' )
-		);
 		$registry->add(
 			'buddynext-search/search-community',
 			array(
 				'label'         => __( 'Search the community', 'buddynext' ),
 				'description'   => __( 'Searches posts, members and Spaces the current user may see. Without type, returns the top matches grouped by type; with type (post, user or space), returns one page of that type.', 'buddynext' ),
-				'category'      => 'buddynext-search',
 				'readonly'      => true,
+				'destructive'   => false,
+				'idempotent'    => true,
+				'open_world'    => false,
 				'rest'          => array( 'GET', '/buddynext/v1/search' ),
 				'input_schema'  => Registry::input(
 					array(
@@ -62,8 +61,8 @@ final class GrowthAbilities {
 				'output_schema' => Registry::output(
 					array(
 						'grouped' => array( 'type' => 'boolean' ),
-						'results' => array( 'type' => 'object' ),
-						'items'   => array( 'type' => 'array' ),
+						'results' => ResponseSchema::search_result()['properties']['results'],
+						'items'   => ResponseSchema::search_result()['properties']['results']['properties']['types']['items']['properties']['results'],
 						'total'   => array( 'type' => 'integer' ),
 					)
 				),
@@ -72,12 +71,6 @@ final class GrowthAbilities {
 
 		// Off means gone: no hashtag abilities while Hashtags is switched off.
 		if ( buddynext_feature_enabled( 'hashtags' ) ) {
-			$registry->add_category(
-				'buddynext-hashtags',
-				__( 'Community hashtags', 'buddynext' ),
-				__( 'See trending hashtags and follow or unfollow them.', 'buddynext' )
-			);
-
 			$slug      = Registry::input(
 				array(
 					'slug' => array(
@@ -101,8 +94,10 @@ final class GrowthAbilities {
 				array(
 					'label'         => __( 'List trending hashtags', 'buddynext' ),
 					'description'   => __( 'Returns the hashtags used most in recent posts, busiest first.', 'buddynext' ),
-					'category'      => 'buddynext-hashtags',
 					'readonly'      => true,
+					'destructive'   => false,
+					'idempotent'    => true,
+					'open_world'    => false,
 					'list'          => true,
 					'rest'          => array( 'GET', '/buddynext/v1/hashtags/trending' ),
 					'input_schema'  => Registry::input(
@@ -132,9 +127,10 @@ final class GrowthAbilities {
 				array(
 					'label'         => __( 'Follow a hashtag', 'buddynext' ),
 					'description'   => __( 'Adds a hashtag to the current member\'s followed hashtags.', 'buddynext' ),
-					'category'      => 'buddynext-hashtags',
 					'readonly'      => false,
+					'destructive'   => false,
 					'idempotent'    => true,
+					'open_world'    => false,
 					'rest'          => array( 'POST', '/buddynext/v1/hashtags/{slug}/follow' ),
 					'input_schema'  => $slug,
 					'output_schema' => $following,
@@ -146,9 +142,10 @@ final class GrowthAbilities {
 				array(
 					'label'         => __( 'Unfollow a hashtag', 'buddynext' ),
 					'description'   => __( 'Removes a hashtag from the current member\'s followed hashtags.', 'buddynext' ),
-					'category'      => 'buddynext-hashtags',
 					'readonly'      => false,
+					'destructive'   => true,
 					'idempotent'    => true,
+					'open_world'    => false,
 					'rest'          => array( 'DELETE', '/buddynext/v1/hashtags/{slug}/follow' ),
 					'input_schema'  => $slug,
 					'output_schema' => $following,
@@ -158,18 +155,15 @@ final class GrowthAbilities {
 
 		// Off means gone: no onboarding ability while Onboarding is switched off.
 		if ( buddynext_feature_enabled( 'onboarding' ) ) {
-			$registry->add_category(
-				'buddynext-onboarding',
-				__( 'Member onboarding', 'buddynext' ),
-				__( 'See how far a member has come through the welcome steps.', 'buddynext' )
-			);
 			$registry->add(
 				'buddynext-onboarding/get-onboarding-status',
 				array(
 					'label'         => __( 'Read my onboarding status', 'buddynext' ),
 					'description'   => __( 'Returns whether the current member has finished the welcome steps, the step they are on, and the steps in order.', 'buddynext' ),
-					'category'      => 'buddynext-onboarding',
 					'readonly'      => true,
+					'destructive'   => false,
+					'idempotent'    => true,
+					'open_world'    => false,
 					'rest'          => array( 'GET', '/buddynext/v1/me/onboarding' ),
 					'input_schema'  => Registry::input( array() ),
 					'output_schema' => Registry::output(
@@ -177,8 +171,11 @@ final class GrowthAbilities {
 							'complete'       => array( 'type' => 'boolean' ),
 							'step'           => array( 'type' => 'integer' ),
 							'total'          => array( 'type' => 'integer' ),
-							'steps'          => array( 'type' => 'array' ),
-							'profile_fields' => array( 'type' => 'object' ),
+							'steps'          => ResponseSchema::me_onboarding()['properties']['steps'],
+							'profile_fields' => array(
+								'type'                 => 'object',
+								'additionalProperties' => array( 'type' => 'boolean' ),
+							),
 						),
 						array( 'complete', 'step' )
 					),

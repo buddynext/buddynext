@@ -21,6 +21,71 @@ use BuddyNext\Core\PermissionService;
  */
 class AbilitiesTest extends \WP_UnitTestCase {
 
+	/**
+	 * What each ability says it does: R read-only, D removes or overwrites,
+	 * I repeating changes nothing more, O reaches beyond the site (email, payment).
+	 */
+	private const LABELS = array(
+		'buddynext-feed/get-home-feed'                        => 'R-I-',
+		'buddynext-feed/create-post'                          => '----',
+		'buddynext-feed/update-post'                          => '-DI-',
+		'buddynext-feed/delete-post'                          => '-DI-',
+		'buddynext-feed/list-comments'                        => 'R-I-',
+		'buddynext-feed/add-comment'                          => '----',
+		'buddynext-feed/delete-comment'                       => '-DI-',
+		'buddynext-feed/toggle-reaction'                      => '----',
+		'buddynext-feed/bookmark-post'                        => '--I-',
+		'buddynext-feed/remove-bookmark'                      => '-DI-',
+		'buddynext-feed/list-bookmarks'                       => 'R-I-',
+		'buddynext-feed/schedule-post'                        => '----',
+		'buddynext-feed/list-scheduled-posts'                 => 'R-I-',
+		'buddynext-feed/get-my-draft'                         => 'R-I-',
+		'buddynext-feed/announce'                             => '----',
+		'buddynext-feed/end-announcement'                     => '-DI-',
+		'buddynext-notifications/list-notifications'          => 'R-I-',
+		'buddynext-notifications/get-unread-count'            => 'R-I-',
+		'buddynext-notifications/mark-notification-read'      => '--I-',
+		'buddynext-notifications/mark-all-notifications-read' => '--I-',
+		'buddynext-search/search-community'                   => 'R-I-',
+		'buddynext-hashtags/list-trending-hashtags'           => 'R-I-',
+		'buddynext-hashtags/follow-hashtag'                   => '--I-',
+		'buddynext-hashtags/unfollow-hashtag'                 => '-DI-',
+		'buddynext-onboarding/get-onboarding-status'          => 'R-I-',
+		'buddynext-members/get-profile'                       => 'R-I-',
+		'buddynext-members/search-members'                    => 'R-I-',
+		'buddynext-members/update-my-profile'                 => '-DI-',
+		'buddynext-members/follow-member'                     => '--I-',
+		'buddynext-members/unfollow-member'                   => '-DI-',
+		'buddynext-members/send-connection-request'           => '---O',
+		'buddynext-members/accept-connection-request'         => '--I-',
+		'buddynext-members/decline-connection-request'        => '-DI-',
+		'buddynext-members/list-my-connections'               => 'R-I-',
+		'buddynext-members/block-member'                      => '-DI-',
+		'buddynext-members/mute-member'                       => '--I-',
+		'buddynext-moderation/list-reports'                   => 'R-I-',
+		'buddynext-moderation/dismiss-report'                 => '-DI-',
+		'buddynext-moderation/remove-reported-content'        => '-D--',
+		'buddynext-moderation/suspend-member'                 => '-D-O',
+		'buddynext-moderation/lift-suspension'                => '-DI-',
+		'buddynext-moderation/list-appeals'                   => 'R-I-',
+		'buddynext-moderation/approve-appeal'                 => '-D-O',
+		'buddynext-moderation/deny-appeal'                    => '-D-O',
+		'buddynext-community/get-overview'                    => 'R-I-',
+		'buddynext-spaces/list-spaces'                        => 'R-I-',
+		'buddynext-spaces/list-my-spaces'                     => 'R-I-',
+		'buddynext-spaces/get-space'                          => 'R-I-',
+		'buddynext-spaces/join-space'                         => '--I-',
+		'buddynext-spaces/leave-space'                        => '-DI-',
+		'buddynext-spaces/list-space-members'                 => 'R-I-',
+		'buddynext-spaces/list-join-requests'                 => 'R-I-',
+		'buddynext-spaces/approve-join-request'               => '--I-',
+		'buddynext-spaces/decline-join-request'               => '-DI-',
+		'buddynext-spaces/ban-member'                         => '-D--',
+		'buddynext-spaces/unban-member'                       => '-DI-',
+		'buddynext-spaces/change-member-role'                 => '-DI-',
+		'buddynext-spaces/invite-to-space'                    => '---O',
+	);
+
 	public function set_up(): void {
 		parent::set_up();
 		if ( ! function_exists( 'wp_get_abilities' ) ) {
@@ -57,12 +122,51 @@ class AbilitiesTest extends \WP_UnitTestCase {
 			);
 			$this->assertSame( 'object', $ability->get_input_schema()['type'] ?? null, "$name has an input schema." );
 			$this->assertSame( 'object', $ability->get_output_schema()['type'] ?? null, "$name has an output schema." );
-			$this->assertStringStartsWith( 'buddynext-', $ability->get_category(), "$name sits in a domain category." );
+			$this->assertSame( Registry::CATEGORY, $ability->get_category(), "$name sits in the one category." );
 			$this->assertTrue( (bool) $ability->get_meta_item( 'show_in_rest' ), "$name is visible over REST." );
-			$annotations = (array) $ability->get_meta_item( 'annotations', array() );
-			$this->assertIsBool( $annotations['readonly'] ?? null, "$name says honestly whether it is read-only." );
-			$this->assertIsBool( $annotations['destructive'] ?? null, "$name says honestly whether it is destructive." );
+			$this->assertTrue( (bool) $ability->get_meta_item( 'public' ), "$name is offered to AI tools." );
+			$this->assertFalse( $ability->get_input_schema()['additionalProperties'] ?? true, "$name refuses unknown input." );
+			$this->assertSame( array(), self::vague( $ability->get_output_schema() ), "$name describes every object and list it returns." );
+			$labels = (array) $ability->get_meta_item( 'annotations', array() );
+			$said   = '';
+			foreach ( array( 'R' => 'readonly', 'D' => 'destructive', 'I' => 'idempotent', 'O' => 'open_world' ) as $letter => $key ) {
+				$said .= true === $labels[ $key ] ? $letter : '-';
+			}
+			if ( isset( self::LABELS[ $name ] ) ) {
+				$this->assertSame( self::LABELS[ $name ], $said, "$name labels." );
+			}
+			$this->assertSame( str_contains( $said, 'D' ), in_array( 'confirm', $ability->get_input_schema()['required'] ?? array(), true ), "$name asks for confirm exactly when it removes or overwrites." );
 		}
+	}
+
+	/**
+	 * Paths in a schema that say "object" or "list" and nothing more.
+	 *
+	 * @param array<string, mixed> $schema Schema.
+	 * @param string               $path   Path so far.
+	 * @return string[]
+	 */
+	private static function vague( array $schema, string $path = '' ): array {
+		$type = (array) ( $schema['type'] ?? array() );
+		if ( array( 'object' ) === $type && ! isset( $schema['properties'] ) && ! isset( $schema['additionalProperties'] ) ) {
+			return array( $path . ' (object)' );
+		}
+		if ( array( 'array' ) === $type && ! isset( $schema['items'] ) ) {
+			return array( $path . ' (list)' );
+		}
+		$out = array();
+		foreach ( (array) ( $schema['properties'] ?? array() ) as $key => $child ) {
+			$out = array_merge( $out, self::vague( (array) $child, "$path.$key" ) );
+		}
+		return isset( $schema['items'] ) ? array_merge( $out, self::vague( (array) $schema['items'], $path . '[]' ) ) : $out;
+	}
+
+	public function test_every_free_ability_is_in_the_labels_table(): void {
+		$free = array_filter(
+			array_keys( ( new Abilities() )->registry()->abilities() ),
+			static fn( string $name ): bool => ! preg_match( '#^buddynext-(email|analytics|membership)/|/(list-rules|toggle-rule|list-labels|assign-label)$#', $name )
+		);
+		$this->assertSame( array(), array_values( array_diff( $free, array_keys( self::LABELS ) ) ), 'A new ability needs its row here.' );
 	}
 
 	public function test_permission_slugs_stay_permission_keys_and_are_not_abilities(): void {
@@ -77,9 +181,9 @@ class AbilitiesTest extends \WP_UnitTestCase {
 		$this->assertFalse( wp_has_ability( 'buddynext-moderation/review-queue' ), 'A permission with no executable job stays a permission key only.' );
 	}
 
-	public function test_domain_category_is_registered(): void {
-		$this->assertTrue( wp_has_ability_category( 'buddynext-members' ) );
-		$this->assertFalse( wp_has_ability_category( 'buddynext' ), 'The single catch-all category is retired.' );
+	public function test_one_category_holds_every_ability(): void {
+		$this->assertTrue( wp_has_ability_category( Registry::CATEGORY ) );
+		$this->assertFalse( wp_has_ability_category( 'buddynext-members' ), 'The per-domain categories are gone.' );
 	}
 
 	public function test_an_extension_registers_through_the_same_registry(): void {
@@ -110,58 +214,59 @@ class AbilitiesTest extends \WP_UnitTestCase {
 		$this->assertArrayHasKey( 'buddynext-members/get-profile', $registry->abilities(), 'Free registers through the same hook.' );
 	}
 
-	public function test_rest_backed_permission_is_the_routes_own_permission(): void {
+	/**
+	 * Arguments of one ability added to a fresh registry.
+	 *
+	 * @param array<string, mixed> $def Definition over the defaults.
+	 * @return array<string, mixed>
+	 */
+	private function qa_ability( array $def = array() ): array {
 		$registry = new Registry();
 		$registry->add(
-			'buddynext-qa/my-profile',
-			array(
-				'label'         => 'My profile',
-				'description'   => 'Read my profile.',
-				'category'      => 'buddynext-members',
-				'input_schema'  => array( 'type' => 'object' ),
+			'buddynext-qa/one',
+			$def + array(
+				'label'         => 'One',
+				'description'   => 'One.',
+				'input_schema'  => Registry::input( array() ),
 				'output_schema' => array( 'type' => 'object' ),
-				'readonly'      => true,
 				'rest'          => array( 'GET', '/buddynext/v1/me/profile' ),
 			)
 		);
-		$args = $registry->abilities()['buddynext-qa/my-profile'];
-
-		wp_set_current_user( 0 );
-		$this->assertFalse( ( $args['permission_callback'] )( array() ), 'A guest is refused, as /me/profile refuses a guest.' );
-
-		wp_set_current_user( self::factory()->user->create() );
-		$this->assertTrue( ( $args['permission_callback'] )( array() ), 'A member is allowed, as /me/profile allows a member.' );
+		return $registry->abilities()['buddynext-qa/one'];
 	}
 
-	public function test_a_matcher_that_throws_refuses_instead_of_fataling(): void {
-		$registry = new Registry();
-		$registry->add(
-			'buddynext-qa/my-profile',
-			array(
-				'label'         => 'My profile',
-				'description'   => 'Read my profile.',
-				'category'      => 'buddynext-members',
-				'input_schema'  => array( 'type' => 'object' ),
-				'output_schema' => array( 'type' => 'object' ),
-				'readonly'      => true,
-				'rest'          => array( 'GET', '/buddynext/v1/me/profile' ),
-			)
-		);
-		$args = $registry->abilities()['buddynext-qa/my-profile'];
-
-		global $wp_rest_server;
-		$saved          = $wp_rest_server;
-		$wp_rest_server = new class() extends \WP_REST_Server {
-			protected function match_request_to_handler( $request ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.Found -- Signature of the parent.
-				throw new \RuntimeException( 'core changed' );
-			}
-		};
-		wp_set_current_user( self::factory()->user->create() );
-		try {
-			$this->assertFalse( ( $args['permission_callback'] )( array() ), 'A throwing matcher refuses.' );
-		} finally {
-			$wp_rest_server = $saved; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Restoring the test's server.
+	public function test_only_an_administrator_may_run_an_ability(): void {
+		$args = $this->qa_ability( array( 'readonly' => true ) );
+		foreach ( array( '' => false, 'subscriber' => false, 'editor' => false, 'administrator' => true ) as $role => $expected ) {
+			wp_set_current_user( '' === $role ? 0 : self::factory()->user->create( array( 'role' => $role ) ) );
+			$this->assertSame( $expected, ( $args['permission_callback'] )( array() ), "Role '$role'." );
 		}
+	}
+
+	public function test_a_site_can_keep_an_ability_from_ai_tools(): void {
+		$hide = static fn( bool $is_public, string $name ): bool => 'buddynext-qa/one' !== $name && $is_public;
+		$this->assertTrue( $this->qa_ability()['meta']['public'] );
+		add_filter( 'buddynext_ability_public', $hide, 10, 2 );
+		$meta = $this->qa_ability()['meta'];
+		remove_filter( 'buddynext_ability_public', $hide );
+		$this->assertFalse( $meta['public'] );
+		$this->assertTrue( $meta['show_in_rest'], 'It stays in the abilities REST API.' );
+	}
+
+	public function test_a_removal_needs_confirm_and_uses_the_right_method(): void {
+		$user = self::factory()->user->create( array( 'role' => 'administrator' ) );
+		( new \BuddyNext\Hashtags\HashtagService() )->register( 'confirm-me' );
+		wp_set_current_user( $user );
+		$run = static function ( string $method, array $input ): int {
+			$request = new \WP_REST_Request( $method, '/wp-abilities/v1/abilities/buddynext-hashtags/unfollow-hashtag/run' );
+			$request->set_query_params( array( 'input' => $input ) );
+			return rest_do_request( $request )->get_status();
+		};
+		$this->assertSame( 400, $run( 'DELETE', array( 'slug' => 'confirm-me' ) ), 'No confirm.' );
+		$this->assertSame( 400, $run( 'DELETE', array( 'slug' => 'confirm-me', 'confirm' => 'false' ) ), 'Confirm said no.' );
+		$this->assertSame( 400, $run( 'DELETE', array( 'slug' => 'confirm-me', 'confirm' => 'true', 'extra' => '1' ) ), 'Unknown input.' );
+		$this->assertSame( 405, $run( 'POST', array( 'slug' => 'confirm-me', 'confirm' => 'true' ) ), 'Wrong method.' );
+		$this->assertSame( 200, $run( 'DELETE', array( 'slug' => 'confirm-me', 'confirm' => 'true' ) ) );
 	}
 
 	public function test_the_old_filter_is_deprecated(): void {

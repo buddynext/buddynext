@@ -14,6 +14,9 @@
  * can therefore never return more than the route returns to the same user: the
  * rule exists once, in the route.
  *
+ * Abilities are for site administrators only (manage_options), checked here for
+ * all of them. The REST routes stay open to the members they always served.
+ *
  * @package BuddyNext\Abilities
  */
 
@@ -23,12 +26,16 @@ namespace BuddyNext\Abilities;
 
 use WP_Error;
 use WP_REST_Request;
-use WP_REST_Server;
 
 /**
  * Collects ability categories and REST-backed abilities.
  */
 final class Registry {
+
+	/**
+	 * The one category every ability sits in, unless it names another.
+	 */
+	public const CATEGORY = 'buddynext';
 
 	/**
 	 * Categories keyed by slug: { label, description }.
@@ -67,17 +74,22 @@ final class Registry {
 	 *
 	 *     @type string   $label         Translated label.
 	 *     @type string   $description   Translated description.
-	 *     @type string   $category      Category slug added with add_category().
+	 *     @type string   $category      Category slug added with add_category(). Default self::CATEGORY.
 	 *     @type array    $input_schema  JSON schema of the input object.
 	 *     @type array    $output_schema JSON schema of the result.
 	 *     @type bool     $readonly      Whether it only reads.
-	 *     @type bool     $destructive   Whether it removes or overwrites data. Default false.
+	 *     @type bool     $destructive   Whether it removes or overwrites data. Default false. Such an
+	 *                                   ability runs only with `confirm: true` in its input.
 	 *     @type bool     $idempotent    Whether repeating it changes nothing more. Default: $readonly.
+	 *     @type bool     $open_world    Whether it reaches beyond the site, for example an email or a
+	 *                                   payment provider. Default false.
 	 *     @type string[] $rest          array( METHOD, '/buddynext/v1/path/{input_key}' ). Each
 	 *                                   `{key}` is filled from the input; the remaining input
 	 *                                   goes as query (GET, DELETE) or body parameters.
 	 *     @type array    $fixed         Route parameters always sent, over the input (for example
 	 *                                   `mine => 1` to scope a list to the current user). Optional.
+	 *     @type string   $flatten       Input key holding an object whose entries the route takes at the
+	 *                                   top level. Optional.
 	 *     @type bool     $list          The route answers a bare JSON list. The ability returns
 	 *                                   `{ items, total? }` instead (total from X-WP-Total when the
 	 *                                   route sends it) and $output_schema describes one item.
@@ -104,31 +116,50 @@ final class Registry {
 	public function abilities(): array {
 		$out = array();
 		foreach ( $this->definitions as $name => $def ) {
-			list( $method, $route ) = $def['rest'];
-			$readonly               = (bool) ( $def['readonly'] ?? false );
-			$fixed                  = (array) ( $def['fixed'] ?? array() );
-			$is_list                = ! empty( $def['list'] );
-			$input_schema           = (array) $def['input_schema'];
+			$readonly     = (bool) ( $def['readonly'] ?? false );
+			$destructive  = (bool) ( $def['destructive'] ?? false );
+			$input_schema = (array) $def['input_schema'];
+			if ( $destructive ) {
+				$input_schema['properties']['confirm'] = array(
+					'type'        => 'boolean',
+					'enum'        => array( true ),
+					'description' => __( 'Must be true. This removes or overwrites something, so ask the site owner first.', 'buddynext' ),
+				);
+				$input_schema['required']              = array_merge( (array) ( $input_schema['required'] ?? array() ), array( 'confirm' ) );
+			}
 			// An ability with no required input may be run with none (the run route sends null).
 			if ( empty( $input_schema['required'] ) && ! array_key_exists( 'default', $input_schema ) ) {
 				$input_schema['default'] = array();
 			}
-			$output_schema = $is_list ? self::list_schema( (array) $def['output_schema'] ) : (array) $def['output_schema'];
+
+			/**
+			 * Filters whether AI tools (an MCP bridge, an AI chat) are offered this ability.
+			 *
+			 * The ability stays registered and in the abilities REST API either way.
+			 *
+			 * @since 1.3.5
+			 *
+			 * @param bool   $is_public Whether to offer it. Default true.
+			 * @param string $name      Ability name.
+			 */
+			$is_public = (bool) apply_filters( 'buddynext_ability_public', true, $name );
 
 			$out[ $name ] = array(
 				'label'               => (string) $def['label'],
 				'description'         => (string) $def['description'],
-				'category'            => (string) $def['category'],
+				'category'            => (string) ( $def['category'] ?? self::CATEGORY ),
 				'input_schema'        => $input_schema,
-				'output_schema'       => $output_schema,
-				'execute_callback'    => static fn( $input = array() ) => self::execute( self::request( $method, $route, array_merge( (array) $input, $fixed ) ), $is_list ),
-				'permission_callback' => static fn( $input = array() ): bool => self::permitted( self::request( $method, $route, array_merge( (array) $input, $fixed ) ) ),
+				'output_schema'       => empty( $def['list'] ) ? (array) $def['output_schema'] : self::list_schema( (array) $def['output_schema'] ),
+				'execute_callback'    => static fn( $input = array() ) => self::run( $def, (array) $input ),
+				'permission_callback' => static fn(): bool => current_user_can( 'manage_options' ),
 				'meta'                => array(
 					'show_in_rest' => true,
+					'public'       => $is_public,
 					'annotations'  => array(
 						'readonly'    => $readonly,
-						'destructive' => (bool) ( $def['destructive'] ?? false ),
+						'destructive' => $destructive,
 						'idempotent'  => (bool) ( $def['idempotent'] ?? $readonly ),
+						'open_world'  => (bool) ( $def['open_world'] ?? false ),
 					),
 				),
 			);
@@ -196,6 +227,26 @@ final class Registry {
 	}
 
 	/**
+	 * Run an ability: its route, as the current user, with the validated input.
+	 *
+	 * @param array<string, mixed> $def   Definition, as passed to add().
+	 * @param array<string, mixed> $input Validated ability input.
+	 * @return mixed|WP_Error
+	 */
+	private static function run( array $def, array $input ) {
+		if ( ! empty( $def['destructive'] ) ) {
+			unset( $input['confirm'] );
+		}
+		if ( ! empty( $def['flatten'] ) ) {
+			$nested = (array) ( $input[ $def['flatten'] ] ?? array() );
+			unset( $input[ $def['flatten'] ] );
+			$input += $nested;
+		}
+		list( $method, $route ) = $def['rest'];
+		return self::execute( self::request( $method, $route, array_merge( $input, (array) ( $def['fixed'] ?? array() ) ) ), ! empty( $def['list'] ) );
+	}
+
+	/**
 	 * Build the REST request an ability input stands for.
 	 *
 	 * @param string               $method HTTP method.
@@ -221,54 +272,6 @@ final class Registry {
 			$request->set_body_params( $input );
 		}
 		return $request;
-	}
-
-	/**
-	 * The route's own permission answer for this user and request.
-	 *
-	 * Uses the REST server's matcher so URL parameters, defaults and argument
-	 * sanitising are exactly what dispatch would give the permission_callback.
-	 * Fails closed when the route cannot be matched.
-	 *
-	 * @param WP_REST_Request $request Request built from the ability input.
-	 * @return bool
-	 */
-	private static function permitted( WP_REST_Request $request ): bool {
-		$server = rest_get_server();
-
-		// The dispatch gates first, as dispatch runs them (PrivateCommunity::gate_rest,
-		// RestHoldGate): a request they refuse is not permitted.
-		$pre = apply_filters( 'rest_pre_dispatch', null, $server, $request );
-		if ( is_wp_error( $pre ) || ( $pre instanceof \WP_REST_Response && $pre->is_error() ) ) {
-			return false;
-		}
-
-		// The matcher is protected on WP_REST_Server; calling it keeps one matching rule instead of a copy.
-		// Missing or throwing (a core change) refuses rather than fatals.
-		if ( ! method_exists( $server, 'match_request_to_handler' ) ) {
-			return false;
-		}
-		try {
-			$match = \Closure::bind( static fn( WP_REST_Server $s, WP_REST_Request $r ) => $s->match_request_to_handler( $r ), null, WP_REST_Server::class );
-			$found = $match( $server, $request );
-		} catch ( \Throwable $e ) {
-			return false;
-		}
-		if ( is_wp_error( $found ) || ! is_array( $found ) || ! isset( $found[1] ) || ! is_array( $found[1] ) ) {
-			return false;
-		}
-
-		$handler = $found[1];
-		if ( is_wp_error( $request->has_valid_params() ) || is_wp_error( $request->sanitize_params() ) ) {
-			return false;
-		}
-		if ( empty( $handler['permission_callback'] ) || ! is_callable( $handler['permission_callback'] ) ) {
-			return false;
-		}
-
-		// Same reading as WP_REST_Server::respond_to_request(): only an error, false or null refuses.
-		$allowed = call_user_func( $handler['permission_callback'], $request );
-		return ! is_wp_error( $allowed ) && false !== $allowed && null !== $allowed;
 	}
 
 	/**

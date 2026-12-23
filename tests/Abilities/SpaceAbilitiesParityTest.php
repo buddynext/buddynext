@@ -60,26 +60,6 @@ class SpaceAbilitiesParityTest extends AbilityParityTestCase {
 		return $space;
 	}
 
-	public function test_annotations_are_honest(): void {
-		$this->assert_annotations(
-			array(
-				'buddynext-spaces/list-spaces'          => array( true, false ),
-				'buddynext-spaces/list-my-spaces'       => array( true, false ),
-				'buddynext-spaces/get-space'            => array( true, false ),
-				'buddynext-spaces/join-space'           => array( false, false ),
-				'buddynext-spaces/leave-space'          => array( false, false ),
-				'buddynext-spaces/list-space-members'   => array( true, false ),
-				'buddynext-spaces/list-join-requests'   => array( true, false ),
-				'buddynext-spaces/approve-join-request' => array( false, false ),
-				'buddynext-spaces/decline-join-request' => array( false, false ),
-				'buddynext-spaces/ban-member'           => array( false, true ),
-				'buddynext-spaces/unban-member'         => array( false, false ),
-				'buddynext-spaces/change-member-role'   => array( false, false ),
-			),
-			'buddynext-spaces'
-		);
-	}
-
 	public function test_reads_match_rest_for_every_viewer(): void {
 		$member  = $this->member();
 		$blocked = $this->member();

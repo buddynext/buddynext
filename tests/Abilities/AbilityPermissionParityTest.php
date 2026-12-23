@@ -1,19 +1,8 @@
 <?php
 /**
- * An ability's permission answer is the answer its action gives.
- *
- * Every registered ability is backed by a REST route; the Registry asks that
- * route's permission_callback ("may this member run it?") and, on run, dispatches
- * the route. A route whose permission_callback passes and whose handler or
- * service then refuses tells an app "permitted" and answers 403. This test walks
- * EVERY ability in the registry, for six kinds of viewer, on fresh real fixtures,
- * and fails on any disagreement in either direction:
- *
- *  - permitted, but the action answers 401/403 (a promise the action breaks), or
- *  - not permitted, but the action succeeds (a refusal the action would not give).
- *
- * A not-permitted ability whose action answers 404 is a visibility refusal (a
- * hidden or blocked item), which is parity-tested elsewhere and stays as it is.
+ * Every registered ability, for six kinds of viewer on real fixtures: only a site
+ * administrator may run it, and an administrator told "permitted" is not then
+ * refused by the route behind it.
  *
  * @package BuddyNext\Tests\Abilities
  */
@@ -192,66 +181,6 @@ class AbilityPermissionParityTest extends AbilityParityTestCase {
 	}
 
 	/**
-	 * Run the given abilities for every viewer on fresh fixtures and return the
-	 * disagreements between "permitted" and what the action answers.
-	 *
-	 * @param string[]      $only      Ability names to check (empty = every registered ability).
-	 * @param callable|null $configure Called after the fixtures exist, to set the owner's configuration.
-	 * @return string[] "ability / viewer: what happened", one per disagreement.
-	 */
-	private function disagreements( array $only = array(), ?callable $configure = null ): array {
-		$abilities = buddynext_service( 'abilities' )->registry()->abilities();
-		$this->assertNotEmpty( $abilities );
-		$failures = array();
-		global $wpdb;
-
-		// Fixtures once, on the default configuration. Each pair rolls back to this savepoint
-		// (the test already runs in a transaction), so every action meets the same fresh data
-		// without rebuilding it through REST hundreds of times.
-		remove_all_filters( 'buddynext_role_map' );
-		delete_option( 'buddynext_features' );
-		$this->forget_role_map();
-		$f = $this->fixtures();
-		$wpdb->query( 'SAVEPOINT bn_ability_parity' );
-
-		foreach ( array_keys( $abilities ) as $name ) {
-			if ( $only && ! in_array( $name, $only, true ) ) {
-				continue;
-			}
-			foreach ( array( 'guest', 'member', 'suspended', 'Space moderator', 'site moderator', 'admin' ) as $who ) {
-				$wpdb->query( 'ROLLBACK TO SAVEPOINT bn_ability_parity' );
-				wp_cache_flush();
-				remove_all_filters( 'buddynext_role_map' );
-				$this->forget_role_map();
-				if ( $configure ) {
-					$configure();
-				}
-				$viewer = $f['viewers'][ $who ];
-				$inputs = $this->inputs( $f, $viewer );
-				if ( ! isset( $inputs[ $name ] ) ) {
-					$failures[] = "$name / (no fixture): add this ability to inputs() so it stays covered.";
-					continue 2;
-				}
-
-				wp_set_current_user( $viewer );
-				$permitted = $abilities[ $name ]['permission_callback']( $inputs[ $name ] );
-				wp_set_current_user( $viewer );
-				$answer = $abilities[ $name ]['execute_callback']( $inputs[ $name ] );
-				$status = $answer instanceof WP_Error ? (int) ( $answer->get_error_data()['status'] ?? 0 ) : 200;
-
-				if ( $permitted && self::is_refusal( $answer ) ) {
-					$failures[] = "$name / $who: told permitted, then answered $status " . $answer->get_error_code();
-				} elseif ( ! $permitted && ! $answer instanceof WP_Error ) {
-					$failures[] = "$name / $who: told not permitted, but the action succeeded";
-				} elseif ( ! $permitted && ! self::is_refusal( $answer ) && 404 !== $status ) {
-					$failures[] = "$name / $who: told not permitted, but the action answered $status " . $answer->get_error_code();
-				}
-			}
-		}
-		return $failures;
-	}
-
-	/**
 	 * Forget the memoised role map, as a new request would.
 	 */
 	private function forget_role_map(): void {
@@ -264,33 +193,40 @@ class AbilityPermissionParityTest extends AbilityParityTestCase {
 		parent::tear_down();
 	}
 
-	public function test_every_ability_permission_matches_its_action_for_every_viewer(): void {
-		$failures = $this->disagreements();
-		$this->assertSame( array(), $failures, count( $failures ) . " ability/viewer pairs disagree:\n" . implode( "\n", $failures ) );
-	}
+	/**
+	 * Nobody but an administrator may run any ability, and an administrator told
+	 * "permitted" is never then refused for who they are.
+	 */
+	public function test_only_an_administrator_may_run_any_ability(): void {
+		global $wpdb;
+		$abilities = buddynext_service( 'abilities' )->registry()->abilities();
+		$this->assertNotEmpty( $abilities );
+		$f     = $this->fixtures();
+		$admin = $f['viewers']['admin'];
+		$in    = $this->inputs( $f, $admin );
+		$wpdb->query( 'SAVEPOINT bn_ability_admin' );
 
-	public function test_owner_raised_capabilities_refuse_at_permission_time(): void {
-		$raised = array(
-			'buddynext-feed/create-post'       => 'moderator',
-			'buddynext-feed/schedule-post'     => 'moderator',
-			'buddynext-comments/create'        => 'moderator',
-			'buddynext-connections/follow'     => 'moderator',
-			'buddynext-connections/connect'    => 'moderator',
-			'buddynext-spaces/join'            => 'moderator',
-			'buddynext-spaces/post'            => 'moderator',
-			'buddynext-feed/interact'          => 'moderator',
-			'buddynext-feed/edit-any-post'     => 'member',
-			'buddynext-feed/delete-any-post'   => 'member',
-		);
-		$failures = $this->disagreements(
-			array(),
-			function () use ( $raised ): void {
-				remove_all_filters( 'buddynext_role_map' );
-				add_filter( 'buddynext_role_map', static fn( array $map ): array => $raised + $map );
-				$this->forget_role_map();
+		$failures = array();
+		foreach ( $abilities as $name => $args ) {
+			if ( ! isset( $in[ $name ] ) ) {
+				$failures[] = "$name: add this ability to inputs() so it stays covered.";
+				continue;
 			}
-		);
-		$this->assertSame( array(), $failures, count( $failures ) . " ability/viewer pairs disagree with the owner's roles:\n" . implode( "\n", $failures ) );
+			foreach ( $f['viewers'] as $who => $viewer ) {
+				wp_set_current_user( $viewer );
+				if ( ( 'admin' === $who ) !== $args['permission_callback']( $in[ $name ] ) ) {
+					$failures[] = "$name / $who: wrong permission answer.";
+				}
+			}
+			$wpdb->query( 'ROLLBACK TO SAVEPOINT bn_ability_admin' );
+			wp_cache_flush();
+			wp_set_current_user( $admin );
+			$answer = $args['execute_callback']( $in[ $name ] );
+			if ( self::is_refusal( $answer ) ) {
+				$failures[] = "$name / admin: told permitted, then refused with " . $answer->get_error_code();
+			}
+		}
+		$this->assertSame( array(), $failures, implode( "\n", $failures ) );
 	}
 
 	public function test_report_submission_refuses_at_permission_time(): void {
@@ -310,22 +246,10 @@ class AbilityPermissionParityTest extends AbilityParityTestCase {
 		$this->assertSame( 403, $rest->get_status() );
 	}
 
-	public function test_switched_off_features_refuse_at_permission_time(): void {
-		$failures = $this->disagreements(
-			array(),
-			static function (): void {
-				update_option( 'buddynext_features', array( 'comments' => 0, 'reactions' => 0, 'bookmarks' => 0 ) );
-			}
-		);
-		$this->assertSame( array(), $failures, count( $failures ) . " ability/viewer pairs disagree with the switched-off features:\n" . implode( "\n", $failures ) );
-
-		// The refusal is the feature's own code, not a generic rest_forbidden.
-		delete_option( 'buddynext_features' );
+	public function test_switched_off_features_refuse_with_their_own_reason(): void {
 		$f = $this->fixtures();
 		update_option( 'buddynext_features', array( 'comments' => 0, 'reactions' => 0, 'bookmarks' => 0 ) );
 		wp_set_current_user( $f['viewers']['member'] );
-		$abilities = buddynext_service( 'abilities' )->registry()->abilities();
-		$this->assertFalse( $abilities['buddynext-feed/add-comment']['permission_callback']( $this->inputs( $f )['buddynext-feed/add-comment'] ) );
 		$rest = $this->rest( $f['viewers']['member'], 'POST', '/buddynext/v1/comments', array( 'object_type' => 'post', 'object_id' => $f['post'], 'content' => 'x' ) );
 		$this->assertSame( 'comments_disabled', $rest->as_error()->get_error_code() );
 		$this->assertSame( 403, $rest->get_status() );
@@ -333,5 +257,9 @@ class AbilityPermissionParityTest extends AbilityParityTestCase {
 		$this->assertSame( 'reactions_disabled', $rest->as_error()->get_error_code() );
 		$rest = $this->rest( $f['viewers']['member'], 'POST', '/buddynext/v1/posts/' . $f['post'] . '/bookmark' );
 		$this->assertSame( 'bookmarks_disabled', $rest->as_error()->get_error_code() );
+
+		// An administrator's assistant is told the feature is off, not only "not allowed".
+		$answer = $this->run_ability( $f['viewers']['admin'], 'buddynext-feed/add-comment', $this->inputs( $f )['buddynext-feed/add-comment'] );
+		$this->assertSame( 'comments_disabled', $answer->get_error_code() );
 	}
 }
