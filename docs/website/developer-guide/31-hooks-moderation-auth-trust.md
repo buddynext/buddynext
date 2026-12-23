@@ -369,7 +369,7 @@ A plugin that keeps its own "not verified yet" state opts in with one filter and
 
 1. **Register the key.** Add the plugin's own user meta key to `buddynext_member_hold_meta_keys`. A member whose meta holds any non-empty value other than `0` is held: not welcomed, and left out of Members, search and suggestions. The directory reads the key list in one query, not per member.
 2. **Set the flag before `user_register` finishes.** BuddyNext reads it on `user_register` (priority 20). Put the flag on the new user with core's `insert_user_meta` filter, or `meta_input` in the `wp_insert_user` data, so it exists when the welcome is decided.
-3. **Release with one action.** When the member verifies, delete the flag first, then fire `do_action( 'buddynext_user_verified', $user_id )`. BuddyNext sends the welcome and lists the member on that action.
+3. **Release with one action.** When the member verifies, delete the flag first, then fire `do_action( 'buddynext_user_verified', $user_id )`. BuddyNext sends the welcome and lists the member on that action. If the opened link proves the address the account has now, call `buddynext_service( 'verification' )->mark_verified( $user_id )` instead of firing the action yourself: it fires the same action and also records the address as confirmed, so a site that runs BuddyNext's own verification does not ask the member a second time.
 
 ```php
 add_filter( 'buddynext_member_hold_meta_keys', static function ( array $keys ): array {
