@@ -25,4 +25,14 @@ class ShortcodeTextTest extends \WP_UnitTestCase {
 		$this->assertStringContainsString( ' ok</p>', $html );
 		$this->assertSame( $typed, BlockOutput::shortcode( $typed, 'gallery' ), 'Other shortcodes are left alone.' );
 	}
+
+	public function test_a_bracket_typed_as_an_entity_stays_text_when_the_page_is_read_twice(): void {
+		add_shortcode( 'bn_probe', static fn() => 'RAN' );
+		$typed = '<p>&#91;bn_probe]</p>';
+		$this->assertStringContainsString( 'RAN', do_shortcode( unescape_invalid_shortcodes( $typed ) ), 'It runs when nothing stops it.' );
+
+		$html = do_shortcode( unescape_invalid_shortcodes( BlockOutput::shortcode( $typed, 'buddynext_feed' ) ) );
+		remove_shortcode( 'bn_probe' );
+		$this->assertStringNotContainsString( 'RAN', $html );
+	}
 }

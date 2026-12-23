@@ -109,7 +109,7 @@ final class BlockOutput {
 		// A block theme's template reads blocks after shortcodes, so a typed block comment stays text too.
 		$html = preg_replace( '#(<!--\s*/?\s*wp):#i', '$1&#58;', $html ) ?? esc_html( wp_strip_all_tags( $html ) );
 		$open = '<!--' . self::$mark . '-->';
-		return str_contains( $html, '[' ) ? self::clean( $open . $html . '<!--/' . self::$mark . '-->' ) : $html;
+		return str_contains( $html, '[' ) || str_contains( $html, '&#91;' ) ? self::clean( $open . $html . '<!--/' . self::$mark . '-->' ) : $html;
 	}
 
 	/**
@@ -138,7 +138,7 @@ final class BlockOutput {
 			} elseif ( $close === $part ) {
 				--$depth;
 			} else {
-				$out .= $depth > 0 && ! preg_match( '#^<(?:script|style)\b#i', $part ) ? str_replace( '[', '&#x5B;', $part ) : $part;
+				$out .= $depth > 0 && ! preg_match( '#^<(?:script|style)\b#i', $part ) ? str_replace( array( '[', '&#91;' ), '&#x5B;', $part ) : $part;
 			}
 		}
 		return $out;
