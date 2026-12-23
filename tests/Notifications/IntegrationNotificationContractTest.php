@@ -84,6 +84,29 @@ class IntegrationNotificationContractTest extends \WP_UnitTestCase {
 		return (array) $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$wpdb->prefix}bn_notifications WHERE recipient_id = %d AND type = 'jetonomy.reply_to_post'", $this->recipient ), ARRAY_A );
 	}
 
+	public function test_a_title_with_an_encoded_bracket_reads_as_typed_and_stays_text(): void {
+		$this->fire(
+			array(
+				'message'         => 'Aisha replied to "QA &lt;3 & more &lt;b&gt;x&lt;/b&gt;" <b>now</b>.',
+				'message_grouped' => '{actor} and {others} replied to "QA &lt;3".',
+			)
+		);
+		$rows     = $this->rows();
+		$composed = ( new NotificationMessageService() )->compose( $rows[0] );
+		$this->assertSame( 'Aisha replied to "QA <3 & more <b>x</b>" now.', $composed['message'] );
+		$this->assertStringContainsString( 'QA <3', json_decode( $rows[0]['data'], true )['message_grouped'] );
+
+		$notif_row     = (object) $rows[0];
+		$payload       = $composed;
+		$render_avatar = static fn(): string => '';
+		$time_ago      = static fn(): string => '';
+		ob_start();
+		include dirname( __DIR__, 2 ) . '/templates/parts/notification-row.php';
+		$html = (string) ob_get_clean();
+		$this->assertStringContainsString( 'QA &lt;3 &amp; more &lt;b&gt;x&lt;/b&gt;', $html, 'The bell row escapes the sentence.' );
+		$this->assertStringNotContainsString( '<b>x</b>', $html );
+	}
+
 	public function test_payload_as_last_argument_creates_one_namespaced_row(): void {
 		$this->fire();
 		$rows = $this->rows();

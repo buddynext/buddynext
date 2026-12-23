@@ -241,6 +241,17 @@ class IntegrationNotificationListener implements ListenerInterface {
 	}
 
 	/**
+	 * A plugin's sentence as plain text. A title keeps its "<" encoded ("&lt;3"), which
+	 * the app, a push and an email subject would show as typed; every HTML sink escapes.
+	 *
+	 * @param mixed $sentence Sentence from the payload.
+	 * @return string
+	 */
+	private static function plain_text( $sentence ): string {
+		return trim( wp_specialchars_decode( wp_strip_all_tags( (string) $sentence ), ENT_QUOTES ) ); // decode-ok: stored as text; the bell, email body and dropdown escape it.
+	}
+
+	/**
 	 * Store one bell row for a contract payload.
 	 *
 	 * @param string              $source  Source slug.
@@ -264,7 +275,7 @@ class IntegrationNotificationListener implements ListenerInterface {
 
 		$recipient = (int) ( $payload['recipient_id'] ?? 0 );
 		$type      = sanitize_key( (string) ( $payload['type'] ?? '' ) );
-		$message   = trim( wp_strip_all_tags( (string) ( $payload['message'] ?? '' ) ) );
+		$message   = self::plain_text( $payload['message'] ?? '' );
 		$url       = esc_url_raw( (string) ( $payload['url'] ?? '' ) );
 		$actor     = (int) ( $payload['actor_id'] ?? 0 );
 		if ( $recipient <= 0 || '' === $type || '' === $message || '' === $url || $actor === $recipient || ! function_exists( 'buddynext_service' ) ) {
@@ -284,8 +295,8 @@ class IntegrationNotificationListener implements ListenerInterface {
 			'source'          => $source,
 			'subtype'         => $type,
 			'message'         => $message,
-			'message_grouped' => trim( wp_strip_all_tags( (string) ( $payload['message_grouped'] ?? '' ) ) ),
-			'message_single'  => trim( wp_strip_all_tags( (string) ( $payload['message_single'] ?? '' ) ) ),
+			'message_grouped' => self::plain_text( $payload['message_grouped'] ?? '' ),
+			'message_single'  => self::plain_text( $payload['message_single'] ?? '' ),
 			'url'             => $url,
 			'context'         => array(
 				'type'  => sanitize_key( (string) ( $context['type'] ?? '' ) ),
