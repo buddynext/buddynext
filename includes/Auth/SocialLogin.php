@@ -630,6 +630,16 @@ class SocialLogin {
 	}
 
 	/**
+	 * Whether a provider's credential is write-only: never shown again, and a blank form field keeps it.
+	 *
+	 * @param array<string, mixed> $descriptor Credential descriptor.
+	 * @return bool
+	 */
+	public static function is_secret_credential( array $descriptor ): bool {
+		return ! empty( $descriptor['secret'] ) || 'password' === ( $descriptor['type'] ?? '' );
+	}
+
+	/**
 	 * The providers a visitor can actually use right now — enabled, fully
 	 * configured, and viable on this site.
 	 *

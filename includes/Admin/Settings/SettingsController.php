@@ -68,6 +68,10 @@ final class SettingsController {
 							'type'    => 'boolean',
 							'default' => false,
 						),
+						'confirm'  => array(
+							'type'    => 'boolean',
+							'default' => false,
+						),
 					),
 				),
 			)
@@ -111,7 +115,7 @@ final class SettingsController {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public function update_settings( WP_REST_Request $request ): WP_REST_Response|WP_Error {
-		$result = ( new SettingsService() )->update( (array) $request['settings'], (bool) $request['dry_run'] );
+		$result = ( new SettingsService() )->update( (array) $request['settings'], (bool) $request['dry_run'], (bool) $request['confirm'] );
 		return is_wp_error( $result ) ? $result : new WP_REST_Response( $result );
 	}
 }

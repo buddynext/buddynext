@@ -345,7 +345,7 @@ final class OwnStoreSettings implements ProvidesSettings {
 				$fields[] = new Field(
 					array(
 						'key'            => $prefix . $id . '.' . $key,
-						'type'           => empty( $credential['secret'] ) ? 'text' : 'secret',
+						'type'           => SocialLogin::is_secret_credential( $credential ) ? 'secret' : 'text',
 						'label'          => $name . ': ' . (string) ( $credential['label'] ?? $key ),
 						'sanitize'       => 'textarea' === ( $credential['type'] ?? '' ) ? 'sanitize_textarea_field' : 'sanitize_text_field',
 						'value_callback' => static fn(): string => (string) ( $stored[ $id ][ $key ] ?? '' ),
@@ -366,7 +366,15 @@ final class OwnStoreSettings implements ProvidesSettings {
 			'registration',
 			__( 'Social login', 'buddynext' ),
 			$fields,
-			static fn( array $changes ): bool => SettingsService::write( 'buddynext_social_login', ( new Settings() )->sanitize_social_login_option( $merge( $changes ) ) ),
+			static function ( array $changes ) use ( $merge, $prefix ): bool {
+				$clean = ( new Settings() )->sanitize_social_login_option( $merge( $changes ) );
+				foreach ( array_keys( $changes, '', true ) as $path ) {
+					// On the form a blank key means "keep it"; here it was asked for by name, so it goes.
+					list( $id, $key )     = explode( '.', substr( $path, strlen( $prefix ) ), 2 );
+					$clean[ $id ][ $key ] = '';
+				}
+				return SettingsService::write( 'buddynext_social_login', $clean );
+			},
 			static function ( array $changes ) use ( $merge ): ?WP_Error {
 				( new Settings() )->sanitize_social_login_option( $merge( $changes ) ); // Its settings error, if any, is the refusal.
 				return null;

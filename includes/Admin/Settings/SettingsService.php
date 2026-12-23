@@ -144,9 +144,10 @@ final class SettingsService {
 	 *
 	 * @param array<string, mixed> $values  Setting id => new value.
 	 * @param bool                 $dry_run Check and report without writing.
+	 * @param bool                 $confirm The owner agreed to the changes that need it.
 	 * @return array{dry_run:bool, changed:int, settings:array<int, array<string,mixed>>}|WP_Error
 	 */
-	public function update( array $values, bool $dry_run = false ): array|WP_Error {
+	public function update( array $values, bool $dry_run = false, bool $confirm = false ): array|WP_Error {
 		$entries = $this->entries();
 		$errors  = array();
 		$rows    = array();
@@ -183,6 +184,7 @@ final class SettingsService {
 				'old'     => self::present( $field, $old ),
 				'new'     => self::present( $field, $clean ),
 				'changed' => $changed,
+				'confirm' => $changed && self::needs_confirm( $field, $clean ),
 			);
 			if ( $changed ) {
 				$section                                    = $entries[ $id ]['section'];
@@ -204,6 +206,11 @@ final class SettingsService {
 		}
 
 		$changed = count( array_filter( array_column( $rows, 'changed' ) ) );
+		$ask     = array_column( array_filter( $rows, static fn( array $row ): bool => $row['confirm'] ), 'label', 'id' );
+		if ( $ask && ! $dry_run && ! $confirm ) {
+			/* translators: %s: comma-separated setting names. */
+			return self::refuse( array_map( static fn(): string => __( 'Needs confirm: true.', 'buddynext' ), $ask ), sprintf( __( 'Ask the site owner first, then send confirm: true. These change a password or key, or let outside services do more: %s.', 'buddynext' ), implode( ', ', $ask ) ) );
+		}
 		if ( $dry_run || ! $changed ) {
 			return array(
 				'dry_run'  => $dry_run,
@@ -237,6 +244,23 @@ final class SettingsService {
 			'changed'  => $changed,
 			'settings' => $rows,
 		);
+	}
+
+	/**
+	 * Whether a change needs the owner's word: it replaces a password or key, which cannot be put
+	 * back, or lets a signed request from outside do more.
+	 *
+	 * @param Field $field Setting.
+	 * @param mixed $value New value.
+	 * @return bool
+	 */
+	private static function needs_confirm( Field $field, $value ): bool {
+		$opens = array(
+			AccessWebhookController::OPT_ALLOW_SET_ROLE    => true,
+			AccessWebhookController::OPT_CREATE_MEMBERS    => true,
+			AccessWebhookController::OPT_STRICT_SIGNATURES => false,
+		);
+		return self::is_secret( $field ) || ( isset( $opens[ $field->key ] ) && (bool) $value === $opens[ $field->key ] );
 	}
 
 	/**
@@ -397,13 +421,14 @@ final class SettingsService {
 	/**
 	 * The 400 for one or more wrong values.
 	 *
-	 * @param array<string, string> $errors Setting id => what is wrong.
+	 * @param array<string, string> $errors  Setting id => what is wrong.
+	 * @param string                $message One message for all of them.
 	 * @return WP_Error
 	 */
-	private static function refuse( array $errors ): WP_Error {
+	private static function refuse( array $errors, string $message = '' ): WP_Error {
 		return new WP_Error(
 			'buddynext_bad_settings',
-			implode( ' ', $errors ) . ' ' . __( 'Nothing was changed.', 'buddynext' ),
+			( '' !== $message ? $message : implode( ' ', $errors ) ) . ' ' . __( 'Nothing was changed.', 'buddynext' ),
 			array(
 				'status' => 400,
 				'errors' => $errors,

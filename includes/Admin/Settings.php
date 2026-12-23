@@ -2514,7 +2514,7 @@ class Settings extends AdminPageBase implements ProvidesSettings {
 					? ( $is_textarea ? sanitize_textarea_field( (string) $p[ $field ] ) : sanitize_text_field( (string) $p[ $field ] ) )
 					: '';
 
-				if ( ! empty( $descriptor['secret'] ) ) {
+				if ( \BuddyNext\Auth\SocialLogin::is_secret_credential( $descriptor ) ) {
 					// Write-only: the field renders empty, so a blank submit means
 					// "leave it alone" — not "wipe my credentials".
 					$stored = isset( $existing[ $id ][ $field ] ) ? (string) $existing[ $id ][ $field ] : '';
@@ -3500,7 +3500,7 @@ class Settings extends AdminPageBase implements ProvidesSettings {
 						$cred_name   = 'buddynext_social_login[' . $pid . '][' . $cred_key . ']';
 						$cred_label  = (string) ( $descriptor['label'] ?? ucfirst( str_replace( '_', ' ', (string) $cred_key ) ) );
 						$cred_type   = (string) ( $descriptor['type'] ?? 'text' );
-						$cred_secret = ! empty( $descriptor['secret'] ) || 'password' === $cred_type;
+						$cred_secret = \BuddyNext\Auth\SocialLogin::is_secret_credential( $descriptor );
 						$cred_stored = (string) ( $cfg[ $cred_key ] ?? '' );
 
 						// WRITE-ONLY secrets. The stored value is never echoed back into

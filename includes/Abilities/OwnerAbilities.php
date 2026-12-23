@@ -107,7 +107,7 @@ final class OwnerAbilities {
 			'buddynext/update-settings',
 			array(
 				'label'         => __( 'Change settings', 'buddynext' ),
-				'description'   => __( 'Changes one or more community settings by id (find the ids with get-settings). All or nothing: when any value is wrong, nothing is changed and the answer says why. Returns the old and new value of each. With dry_run it only checks.', 'buddynext' ),
+				'description'   => __( 'Changes one or more community settings by id (find the ids with get-settings). All or nothing: when any value is wrong, nothing is changed and the answer says why. Returns the old and new value of each. With dry_run it only checks, and marks the changes that need confirm: true.', 'buddynext' ),
 				'readonly'      => false,
 				'destructive'   => false,
 				'idempotent'    => true,
@@ -121,6 +121,10 @@ final class OwnerAbilities {
 							'additionalProperties' => $value,
 						),
 						'dry_run'  => array( 'type' => 'boolean' ),
+						'confirm'  => array(
+							'type'        => 'boolean',
+							'description' => __( 'Needed to change a password or key, or to let outside services do more. Ask the site owner first.', 'buddynext' ),
+						),
 					),
 					array( 'settings' )
 				),
@@ -137,6 +141,7 @@ final class OwnerAbilities {
 									'old'     => $value,
 									'new'     => $value,
 									'changed' => array( 'type' => 'boolean' ),
+									'confirm' => array( 'type' => 'boolean' ),
 								),
 								array( 'id', 'old', 'new', 'changed' )
 							),

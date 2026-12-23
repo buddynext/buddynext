@@ -80,13 +80,14 @@ add_filter( 'buddynext_ability_public', function ( bool $is_public, string $name
 | Ability | Verb | Input (`*` required) | Returns | Backing route |
 |---|---|---|---|---|
 | `buddynext/get-settings` | GET | `search`, `section`, `per_page`, `page` | `settings` (`id`, `label`, `description`, `section`, `where`, `type`, `value`, `default`, `editable`, `choices`, `min`, `max`), `total`, `pages`, `has_more`, `sections` | GET `/admin/settings` |
-| `buddynext/update-settings` | POST | `settings`* (setting id => new value), `dry_run` | `dry_run`, `changed`, `settings` (`id`, `label`, `old`, `new`, `changed`) | POST `/admin/settings` |
+| `buddynext/update-settings` | POST | `settings`* (setting id => new value), `dry_run`, `confirm` | `dry_run`, `changed`, `settings` (`id`, `label`, `old`, `new`, `changed`, `confirm`) | POST `/admin/settings` |
 
 The list is the one the admin screens are built from: general, sign-up, Space, moderation, notification, email, privacy and webhook settings, plus features, appearance, roles, integrations, page addresses, plugin isolation, social login, reactions and the words of every email.
 
 - `search` takes plain words ("who can create spaces"); every word must appear in the setting's name, description, section or choices.
 - A change is all or nothing. When one value is wrong the answer is `400 buddynext_bad_settings`, `data.errors` says what is wrong with each setting, and nothing is changed.
 - `dry_run: true` checks the values and shows old and new without writing.
+- `confirm: true` is needed to change a password or key (an empty value removes it), or to let outside services do more: role changes from outside, accounts for new buyers, older webhook signatures. The dry run marks those changes.
 - A stored password or key reads as `********`. Sending `********` back keeps it.
 - `editable: false` marks a setting another plugin owns, or one only its screen may change (deleting all data on uninstall). The description says which.
 - `where` is the admin screen of the setting.
@@ -98,6 +99,8 @@ curl -s -u "admin:APP-PASSWORD-HERE" -X POST \
   -H 'Content-Type: application/json' \
   -d '{"input":{"settings":{"buddynext_reg_mode":"invite"},"dry_run":true}}'
 ```
+
+BuddyNext Pro adds its own settings to the same list: AI, Realtime, Push, White-label, Insights, Plans, Paywall, Subscriptions, Payments, and Tax and invoices. A section appears only while its feature is on. Tax rates per country and paywall texts per space stay on their screens.
 
 An add-on whose settings page implements `ProvidesSettings` is covered once it is on the `buddynext_settings_pages` filter (see the admin hooks page). A `Section` may carry two callbacks for settings kept outside plain options: `save` (writes the changed values) and `check` (returns a `WP_Error` to refuse them).
 

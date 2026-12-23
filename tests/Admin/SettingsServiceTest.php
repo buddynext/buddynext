@@ -106,7 +106,7 @@ class SettingsServiceTest extends AbilityParityTestCase {
 		}
 		$this->assertNotEmpty( $fields );
 		foreach ( $fields as $id ) {
-			$this->assertNotWPError( ( new SettingsService() )->update( array( $id => false ) ), $id );
+			$this->assertNotWPError( ( new SettingsService() )->update( array( $id => false ), false, true ), $id );
 			$this->assertFalse( $this->value( $id ), $id );
 		}
 	}
@@ -123,7 +123,9 @@ class SettingsServiceTest extends AbilityParityTestCase {
 				'email.bn.new_follower.enabled'         => false,
 				'buddynext_social_login.google.enabled' => true,
 				AccessWebhookController::OPT_ALLOW_SET_ROLE => true,
-			)
+			),
+			false,
+			true
 		);
 		$this->assertNotWPError( $result );
 		$this->assertSame( 'moderator', $this->value( 'permission.buddynext-spaces/create' ) );
@@ -153,11 +155,33 @@ class SettingsServiceTest extends AbilityParityTestCase {
 
 		$key = 'buddynext_social_login.google.client_secret';
 		$this->assertSame( 0, $service->update( array( $key => SettingsService::MASK ) )['changed'] );
-		$changed = $service->update( array( $key => 'another-secret' ) );
+		$this->assertWPError( $service->update( array( $key => 'another-secret' ) ) );
+		$this->assertTrue( $service->update( array( $key => 'another-secret' ), true )['settings'][0]['confirm'] );
+		$this->assertSame( 'top-secret-value', get_option( 'buddynext_social_login' )['google']['client_secret'] );
+		$changed = $service->update( array( $key => 'another-secret' ), false, true );
 		$this->assertStringNotContainsString( 'secret-value', (string) wp_json_encode( $changed ) );
 		$this->assertStringNotContainsString( 'another-secret', (string) wp_json_encode( $changed ) );
 		$this->assertSame( 'another-secret', get_option( 'buddynext_social_login' )['google']['client_secret'] );
 		$this->assertSame( 'abc', get_option( 'buddynext_social_login' )['google']['client_id'] );
+
+		// Asked for by name, an empty key is removed; the form's blank field still keeps it.
+		$service->update( array( $key => '' ), false, true );
+		$this->assertSame( '', get_option( 'buddynext_social_login' )['google']['client_secret'] );
+	}
+
+	public function test_letting_outside_services_do_more_needs_the_owners_word(): void {
+		$this->sign_in_admin();
+		$service = new SettingsService();
+		foreach ( array(
+			AccessWebhookController::OPT_ALLOW_SET_ROLE    => true,
+			AccessWebhookController::OPT_CREATE_MEMBERS    => true,
+			AccessWebhookController::OPT_STRICT_SIGNATURES => false,
+		) as $key => $open ) {
+			$this->assertWPError( $service->update( array( $key => $open, 'buddynext_default_theme' => 'dark' ) ), $key );
+			$this->assertFalse( get_option( 'buddynext_default_theme' ) );
+			$this->assertSame( 1, $service->update( array( $key => $open ), false, true )['changed'], $key );
+			$this->assertSame( 1, $service->update( array( $key => ! $open ) )['changed'], $key );
+		}
 	}
 
 	public function test_only_an_administrator_gets_in(): void {
