@@ -106,6 +106,8 @@ final class BlockOutput {
 		if ( ! is_string( $html ) || ! str_starts_with( (string) $tag, self::TAG ) ) {
 			return $html;
 		}
+		// A block theme's template reads blocks after shortcodes, so a typed block comment stays text too.
+		$html = preg_replace( '#(<!--\s*/?\s*wp):#i', '$1&#58;', $html ) ?? esc_html( wp_strip_all_tags( $html ) );
 		$open = '<!--' . self::$mark . '-->';
 		return str_contains( $html, '[' ) ? self::clean( $open . $html . '<!--/' . self::$mark . '-->' ) : $html;
 	}
