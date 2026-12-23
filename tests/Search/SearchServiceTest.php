@@ -409,4 +409,14 @@ class SearchServiceTest extends \WP_UnitTestCase {
 		$titles = array_column( $this->service->search( 'Lanterns', 'space', 10, 1, $owner )['items'], 'title', 'object_id' );
 		$this->assertSame( 'Lanterns a<b club', $titles[ $id ] );
 	}
+
+	public function test_titles_from_other_plugins_are_plain_text(): void {
+		$author = self::factory()->user->create();
+		foreach ( array( 'job', 'event', 'listing' ) as $i => $type ) {
+			add_filter( 'buddynext_render_post_body_' . $type, static fn( $html ) => $html ); // The partner plugin is active.
+			$this->service->index( $type, 990 + $i, 'Lanterns if 5k&lt;30 &amp; more', 'lanterns', $author );
+			$titles = array_column( $this->service->search( 'lanterns', $type, 10, 1, $author )['items'], 'title' );
+			$this->assertSame( array( 'Lanterns if 5k<30 & more' ), $titles, $type );
+		}
+	}
 }

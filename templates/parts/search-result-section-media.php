@@ -122,7 +122,7 @@ do_action( 'buddynext_part_search_result_section_media_before', $args );
 			$media_kind  = (string) ( $media_row->picture['kind'] ?? '' );
 			$media_src   = (string) ( $media_row->picture['src'] ?? '' );
 			$media_title = trim( (string) ( $media_row->title ?? '' ) );
-			$media_text  = trim( (string) $media_row->content );
+			$media_text  = trim( \BuddyNext\Profile\FieldType::plain_text( (string) $media_row->content ) ); // Plain, as the title is; escaped below.
 			// The indexed text of a library item starts with its title, which has its own line here.
 			if ( '' !== $media_title && str_starts_with( $media_text, $media_title ) ) {
 				$media_text = trim( substr( $media_text, strlen( $media_title ) ) );

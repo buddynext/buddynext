@@ -615,7 +615,7 @@ class SearchService {
 		// Members store no human title in the index — resolve the display name.
 		if ( in_array( $type, array( 'user', 'member' ), true ) ) {
 			$user               = get_userdata( $object_id );
-			$item['title']      = $user ? $user->display_name : __( 'Unknown', 'buddynext' );
+			$item['title']      = $user ? \BuddyNext\Profile\FieldType::plain_text( $user->display_name ) : __( 'Unknown', 'buddynext' );
 			$item['avatar_url'] = $user ? (string) get_avatar_url( $user->ID, array( 'size' => 96 ) ) : '';
 		} elseif ( '' === (string) ( $item['title'] ?? '' ) ) {
 			// A feed post has no title of its own; its opening words identify it, as on
@@ -1579,8 +1579,8 @@ class SearchService {
 			fn( $r ) => array(
 				'object_type' => $r['object_type'],
 				'object_id'   => (int) $r['object_id'],
-				// A Space name is stored with < as an entity; a title is plain text (post titles are not stored that way).
-				'title'       => 'space' === $r['object_type'] ? \BuddyNext\Profile\FieldType::plain_text( (string) $r['title'] ) : $r['title'],
+				// Stored titles hold "<" and "&" as entities, ours and other plugins'; the answer is plain text.
+				'title'       => \BuddyNext\Profile\FieldType::plain_text( (string) $r['title'] ),
 				'content'     => $r['content'] ?? '',
 				'author_id'   => (int) $r['author_id'],
 				'created_at'  => $r['created_at'],
