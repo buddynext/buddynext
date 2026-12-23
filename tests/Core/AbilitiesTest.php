@@ -21,6 +21,14 @@ use BuddyNext\Core\PermissionService;
  */
 class AbilitiesTest extends \WP_UnitTestCase {
 
+	/** Abilities that remove nothing and still need confirm: true. */
+	private const ASKS_BEFORE_REACHING_OUT = array(
+		'buddynext-spaces/run-auto-join',
+		'buddynext-moderation/warn-member',
+		'buddynext/create-webhook',
+		'buddynext/update-webhook',
+	);
+
 	/**
 	 * What each ability says it does: R read-only, D removes or overwrites,
 	 * I repeating changes nothing more, O reaches beyond the site (email, payment).
@@ -34,6 +42,63 @@ class AbilitiesTest extends \WP_UnitTestCase {
 		'buddynext/get-demo-state' => 'R-I-',
 		'buddynext/seed-demo' => '----',
 		'buddynext/remove-demo' => '-DI-',
+		'buddynext-spaces/create-space' => '----',
+		'buddynext-spaces/update-space-settings' => '--I-',
+		'buddynext-spaces/get-invite-link' => 'R-I-',
+		'buddynext-spaces/create-invite-link' => '-D--',
+		'buddynext-spaces/delete-invite-link' => '-DI-',
+		'buddynext-spaces/update-space' => '--I-',
+		'buddynext-spaces/delete-space' => '-DI-',
+		'buddynext-spaces/archive-space' => '--I-',
+		'buddynext-spaces/unarchive-space' => '--I-',
+		'buddynext-spaces/transfer-space' => '-D--',
+		'buddynext-spaces/list-featured-spaces' => 'R-I-',
+		'buddynext-spaces/set-featured-spaces' => '--I-',
+		'buddynext-spaces/get-auto-join-progress' => 'R-I-',
+		'buddynext-spaces/run-auto-join' => '--I-',
+		'buddynext-spaces/list-space-categories' => 'R-I-',
+		'buddynext-spaces/create-space-category' => '----',
+		'buddynext-spaces/update-space-category' => '--I-',
+		'buddynext-spaces/delete-space-category' => '-DI-',
+		'buddynext-members/list-profile-fields' => 'R-I-',
+		'buddynext-members/create-profile-field' => '----',
+		'buddynext-members/update-profile-field' => '--I-',
+		'buddynext-members/delete-profile-field' => '-DI-',
+		'buddynext-members/move-profile-field' => '----',
+		'buddynext-members/create-profile-group' => '----',
+		'buddynext-members/update-profile-group' => '--I-',
+		'buddynext-members/delete-profile-group' => '-DI-',
+		'buddynext-members/move-profile-group' => '----',
+		'buddynext-members/list-member-types' => 'R-I-',
+		'buddynext-members/create-member-type' => '----',
+		'buddynext-members/update-member-type' => '--I-',
+		'buddynext-members/delete-member-type' => '-DI-',
+		'buddynext-members/set-member-type' => '--I-',
+		'buddynext-members/clear-member-type' => '-DI-',
+		'buddynext-members/approve-member' => '--IO',
+		'buddynext-members/set-community-role' => '-DI-',
+		'buddynext-moderation/list-pending-posts' => 'R-I-',
+		'buddynext-moderation/approve-post' => '--I-',
+		'buddynext-moderation/reject-post' => '-DI-',
+		'buddynext-moderation/set-content-warning' => '--I-',
+		'buddynext-moderation/get-moderation-log' => 'R-I-',
+		'buddynext-moderation/list-suspension-reasons' => 'R-I-',
+		'buddynext-moderation/escalate-report' => '--I-',
+		'buddynext-moderation/resolve-report' => '--I-',
+		'buddynext-moderation/list-strikes' => 'R-I-',
+		'buddynext-moderation/issue-strike' => '-D-O',
+		'buddynext-moderation/reverse-strike' => '--I-',
+		'buddynext-moderation/warn-member' => '---O',
+		'buddynext-moderation/list-warnings' => 'R-I-',
+		'buddynext-moderation/get-shadow-ban' => 'R-I-',
+		'buddynext-moderation/shadow-ban-member' => '-DI-',
+		'buddynext-moderation/lift-shadow-ban' => '--I-',
+		'buddynext/list-webhooks' => 'R-I-',
+		'buddynext/create-webhook' => '---O',
+		'buddynext/update-webhook' => '--IO',
+		'buddynext/delete-webhook' => '-DI-',
+		'buddynext/test-webhook' => '--IO',
+		'buddynext/read-webhook-log' => 'R-I-',
 		'buddynext-feed/get-home-feed'                        => 'R-I-',
 		'buddynext-feed/create-post'                          => '----',
 		'buddynext-feed/update-post'                          => '-DI-',
@@ -143,7 +208,8 @@ class AbilitiesTest extends \WP_UnitTestCase {
 			if ( isset( self::LABELS[ $name ] ) ) {
 				$this->assertSame( self::LABELS[ $name ], $said, "$name labels." );
 			}
-			$this->assertSame( str_contains( $said, 'D' ), in_array( 'confirm', $ability->get_input_schema()['required'] ?? array(), true ), "$name asks for confirm exactly when it removes or overwrites." );
+			$asks = str_contains( $said, 'D' ) || in_array( $name, self::ASKS_BEFORE_REACHING_OUT, true );
+			$this->assertSame( $asks, in_array( 'confirm', $ability->get_input_schema()['required'] ?? array(), true ), "$name asks for confirm exactly when it removes, overwrites or reaches many people or an outside service." );
 		}
 	}
 

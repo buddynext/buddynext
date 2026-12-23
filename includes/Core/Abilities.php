@@ -18,6 +18,7 @@ declare( strict_types=1 );
 
 namespace BuddyNext\Core;
 
+use BuddyNext\Abilities\AdminAbilities;
 use BuddyNext\Abilities\FeedAbilities;
 use BuddyNext\Abilities\GrowthAbilities;
 use BuddyNext\Abilities\MemberAbilities;
@@ -55,6 +56,7 @@ class Abilities {
 		add_action( 'buddynext_register_abilities', array( new ModerationAbilities(), 'register' ) );
 		add_action( 'buddynext_register_abilities', array( new GrowthAbilities(), 'register' ) );
 		add_action( 'buddynext_register_abilities', array( new OwnerAbilities(), 'register' ) );
+		add_action( 'buddynext_register_abilities', array( new AdminAbilities(), 'register' ) );
 		add_action( 'wp_abilities_api_categories_init', array( $this, 'do_register_category' ) );
 		add_action( 'wp_abilities_api_init', array( $this, 'do_register' ) );
 	}

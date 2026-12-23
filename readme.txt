@@ -88,6 +88,7 @@ Direct messaging and media are powered by the MediaVerse companion plugin. Buddy
 * New      - A site administrator can find and change every community setting through the REST API and AI tools: by plain words, checked before anything is saved.
 * New      - AI tools and other apps can check what is left to set up and finish the setup, through REST and the Abilities API; your own choices are kept.
 * New      - The demo community can be loaded and removed through REST and the Abilities API too, in short steps that go on where they stopped.
+* New      - AI tools can do what a site administrator does in the Space, category, profile field, member type, moderation and webhook screens: 57 more abilities, for administrators only.
 * Improve  - The demo community has a poll with votes, links with previews and dates spread over three months, and it sends no email and no notification to your real members.
 * Improve  - Abilities for AI tools: only a site administrator can run them, removing or overwriting something needs a confirm, and every ability says whether it reads, removes or sends something.
 * Improve  - A post draft started on the website continues in the app, and the reverse.

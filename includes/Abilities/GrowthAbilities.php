@@ -38,6 +38,7 @@ final class GrowthAbilities {
 				'label'         => __( 'Search the community', 'buddynext' ),
 				'description'   => __( 'Searches posts, members and Spaces the current user may see. Without type, returns the top matches grouped by type; with type (post, user or space), returns one page of that type.', 'buddynext' ),
 				'readonly'      => true,
+				'member_text'   => true,
 				'destructive'   => false,
 				'idempotent'    => true,
 				'open_world'    => false,
