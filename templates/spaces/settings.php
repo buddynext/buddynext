@@ -105,13 +105,13 @@ if ( 'POST' === $request_method && isset( $_POST['bn_space_settings_nonce'] ) ) 
 		$update_data = array();
 
 		if ( isset( $_POST['space_name'] ) ) {
-			$update_data['name'] = sanitize_text_field( wp_unslash( $_POST['space_name'] ) );
+			$update_data['name'] = \BuddyNext\Profile\FieldType::sanitize_typed( wp_unslash( $_POST['space_name'] ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitize_typed() sanitizes.
 		}
 		if ( isset( $_POST['space_description'] ) ) {
-			$update_data['description'] = sanitize_textarea_field( wp_unslash( $_POST['space_description'] ) );
+			$update_data['description'] = \BuddyNext\Profile\FieldType::sanitize_typed( wp_unslash( $_POST['space_description'] ), true ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitize_typed() sanitizes.
 		}
 		if ( isset( $_POST['space_rules'] ) ) {
-			$update_data['rules'] = sanitize_textarea_field( wp_unslash( $_POST['space_rules'] ) );
+			$update_data['rules'] = \BuddyNext\Profile\FieldType::sanitize_typed( wp_unslash( $_POST['space_rules'] ), true ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitize_typed() sanitizes.
 		}
 		if ( isset( $_POST['space_cover_image_url'] ) ) {
 			$raw_cover                      = sanitize_text_field( wp_unslash( $_POST['space_cover_image_url'] ) );

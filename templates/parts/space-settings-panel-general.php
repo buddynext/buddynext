@@ -251,7 +251,7 @@ do_action( 'buddynext_part_space_settings_panel_general_before', $args );
 			maxlength="160"
 			rows="3"
 			<?php disabled( ! $args['is_space_owner'] ); ?>
-		><?php echo esc_textarea( $bn_space->description ?? '' ); ?></textarea>
+		><?php echo esc_textarea( \BuddyNext\Profile\FieldType::plain_text( (string) ( $bn_space->description ?? '' ) ) ); ?></textarea>
 		<p class="bn-space-settings__hint"><?php esc_html_e( '160 characters max. Shown in the spaces directory.', 'buddynext' ); ?></p>
 	</div>
 
@@ -279,7 +279,7 @@ do_action( 'buddynext_part_space_settings_panel_general_before', $args );
 			rows="6"
 			placeholder="<?php esc_attr_e( "Be kind\nNo spam\nStay on topic", 'buddynext' ); ?>"
 			<?php disabled( ! $args['is_space_owner'] ); ?>
-		><?php echo esc_textarea( $bn_space->rules ?? '' ); ?></textarea>
+		><?php echo esc_textarea( \BuddyNext\Profile\FieldType::plain_text( (string) ( $bn_space->rules ?? '' ) ) ); ?></textarea>
 		<p class="bn-space-settings__hint"><?php esc_html_e( 'One rule per line. Renders as a numbered list on the About tab.', 'buddynext' ); ?></p>
 	</div>
 

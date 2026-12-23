@@ -1976,7 +1976,7 @@ class FieldType {
 
 		switch ( $type ) {
 			case 'textarea':
-				return sanitize_textarea_field( self::keep_less_than( $raw ) );
+				return self::sanitize_typed( $raw, true );
 
 			case 'url':
 				// esc_url_raw() turns any bare word into http://word, so the result is
@@ -2124,20 +2124,24 @@ class FieldType {
 
 			case 'text':
 			default:
-				return sanitize_text_field( self::keep_less_than( $raw ) );
+				return self::sanitize_typed( $raw );
 		}
 	}
 
 	/**
-	 * Typed text with "<" as "&lt;", so sanitising keeps "a<b and c>d" instead of reading a tag.
+	 * Clean text someone typed, keeping "a<b and c>d": "<" is stored as "&lt;" instead of read as a tag.
 	 *
-	 * Safe to run on text that is already stored.
+	 * Safe to run on text that is already stored. For plain-text inputs only, not for HTML from an import.
 	 *
-	 * @param mixed $raw Submitted value.
+	 * @since 1.3.5
+	 *
+	 * @param mixed $raw       Submitted value.
+	 * @param bool  $multiline Keep line breaks.
 	 * @return string
 	 */
-	private static function keep_less_than( $raw ): string {
-		return str_replace( '<', '&lt;', (string) ( is_array( $raw ) ? '' : $raw ) );
+	public static function sanitize_typed( $raw, bool $multiline = false ): string {
+		$text = str_replace( '<', '&lt;', (string) ( is_array( $raw ) ? '' : $raw ) );
+		return $multiline ? sanitize_textarea_field( $text ) : sanitize_text_field( $text );
 	}
 
 	/**

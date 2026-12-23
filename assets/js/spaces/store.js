@@ -2606,7 +2606,8 @@ function buildJoinedButton( spaceId ) {
 function buildSpaceCard( row ) {
 	var name        = row.name || '';
 	var slug        = row.slug || '';
-	var description = row.description || '';
+	// HTML-safe text ("&lt;" for "<"); the parsed document is inert, nothing in it runs or loads.
+	var description = row.description ? new DOMParser().parseFromString( row.description, 'text/html' ).body.textContent : '';
 	var memberCount = ( row.member_count != null ) ? row.member_count : 0;
 	var type        = row.type || 'open';
 	var spaceId     = row.id;

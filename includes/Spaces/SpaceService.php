@@ -393,6 +393,17 @@ class SpaceService {
 	}
 
 	/**
+	 * A space name cut to the column's 100 characters, never through the middle of a "&lt;".
+	 *
+	 * @param string $name Submitted name.
+	 * @return string
+	 */
+	private static function fit_name( string $name ): string {
+		$name = sanitize_text_field( $name );
+		return mb_strlen( $name ) > 100 ? (string) preg_replace( '/&(l|lt)?$/', '', mb_substr( $name, 0, 100 ) ) : $name;
+	}
+
+	/**
 	 * Run the banned-words / blocklist scan over a space's name and description.
 	 *
 	 * Name and description are scanned as separate calls so the rejection copy
@@ -581,7 +592,7 @@ class SpaceService {
 			array(
 				// The column holds 100 characters (the form's own cap); cut here so a
 				// longer name from an importer or a bridge is stored, not refused.
-				'name'         => mb_substr( sanitize_text_field( $data['name'] ?? '' ), 0, 100 ),
+				'name'         => self::fit_name( (string) ( $data['name'] ?? '' ) ),
 				'slug'         => $slug,
 				'description'  => isset( $data['description'] ) ? sanitize_textarea_field( $data['description'] ) : null,
 				'category_id'  => $category_id,
@@ -807,7 +818,7 @@ class SpaceService {
 		$format = array();
 
 		if ( isset( $data['name'] ) ) {
-			$fields['name'] = mb_substr( sanitize_text_field( $data['name'] ), 0, 100 );
+			$fields['name'] = self::fit_name( (string) $data['name'] );
 			$format[]       = '%s';
 		}
 		if ( isset( $data['description'] ) ) {

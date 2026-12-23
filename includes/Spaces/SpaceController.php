@@ -33,6 +33,7 @@ namespace BuddyNext\Spaces;
 
 use BuddyNext\REST\BaseRestController;
 use BuddyNext\Profile\CoverFocal;
+use BuddyNext\Profile\FieldType;
 use BuddyNext\Media\MediaRenderer;
 use BuddyNext\Spaces\SpaceMemberService;
 use BuddyNext\Spaces\AutoJoinBackfill;
@@ -906,7 +907,7 @@ class SpaceController extends BaseRestController {
 			SpaceService::ELIGIBLE_PARENTS_PAGE
 		);
 
-		return new WP_REST_Response( array( 'items' => $items ), 200 );
+		return new WP_REST_Response( array( 'items' => array_map( array( self::class, 'name_as_typed' ), $items ) ), 200 );
 	}
 
 	/**
@@ -1425,10 +1426,30 @@ class SpaceController extends BaseRestController {
 			$row['can_post'] = SpacePostGuard::can_create_post( $sid, $viewer_id );
 			// Why not, in the web composer's own wording; null when allowed.
 			$row['can_post_reason'] = SpacePostGuard::refusal_reason( $sid, $viewer_id );
+
+			$row = self::name_as_typed( $row );
 		}
 		unset( $row );
 
 		return $rows;
+	}
+
+	/**
+	 * A space row with its name (and its parent's) as typed: a client shows a name as plain text.
+	 *
+	 * The description and rules stay as stored, which is HTML-safe text ("&lt;" for "<").
+	 *
+	 * @param array<string, mixed> $row Space row.
+	 * @return array<string, mixed>
+	 */
+	private static function name_as_typed( array $row ): array {
+		if ( isset( $row['name'] ) ) {
+			$row['name'] = FieldType::plain_text( (string) $row['name'] );
+		}
+		if ( isset( $row['parent']['name'] ) ) {
+			$row['parent']['name'] = FieldType::plain_text( (string) $row['parent']['name'] );
+		}
+		return $row;
 	}
 
 	/**
@@ -1622,14 +1643,14 @@ class SpaceController extends BaseRestController {
 	public function create_space( WP_REST_Request $request ): WP_REST_Response|WP_Error {
 		$user_id = get_current_user_id();
 
-		$name     = sanitize_text_field( (string) ( $request->get_param( 'name' ) ?? '' ) );
+		$name     = FieldType::sanitize_typed( $request->get_param( 'name' ) ?? '' );
 		$slug_raw = (string) ( $request->get_param( 'slug' ) ?? '' );
 		$slug     = sanitize_title( $slug_raw );
 		$type     = $this->resolve_requested_type( $request );
 		if ( is_wp_error( $type ) ) {
 			return $type;
 		}
-		$description = sanitize_textarea_field( (string) ( $request->get_param( 'description' ) ?? '' ) );
+		$description = FieldType::sanitize_typed( $request->get_param( 'description' ) ?? '', true );
 		$category_id = absint( $request->get_param( 'category_id' ) );
 		$parent_id   = absint( $request->get_param( 'parent_id' ) );
 
@@ -1714,7 +1735,7 @@ class SpaceController extends BaseRestController {
 
 		$space = ( new SpaceService() )->get( $result );
 
-		return new WP_REST_Response( $space, 201 );
+		return new WP_REST_Response( self::name_as_typed( (array) $space ), 201 );
 	}
 
 	/**
@@ -1912,7 +1933,7 @@ class SpaceController extends BaseRestController {
 		// Same gate as GET /spaces/{id}/links: the list names objects (a private course)
 		// that a viewer of the space may not be allowed to see.
 		$space['linked_sources'] = SpaceLinksController::viewer_can_manage( $viewer_id, $bn_space_id ) ? SpaceLinksController::describe( $bn_space_id ) : array();
-		$space                   = (array) apply_filters( 'buddynext_rest_space_item', $space, $viewer_id );
+		$space                   = (array) apply_filters( 'buddynext_rest_space_item', self::name_as_typed( $space ), $viewer_id );
 
 		return new WP_REST_Response( $space, 200 );
 	}
@@ -1957,7 +1978,7 @@ class SpaceController extends BaseRestController {
 			array_map(
 				static fn( $row ): array => array(
 					'id'     => (int) $row->id,
-					'name'   => (string) $row->name,
+					'name'   => FieldType::plain_text( (string) $row->name ),
 					'slug'   => (string) $row->slug,
 					'type'   => (string) $row->type,
 					'role'   => (string) $row->role,
@@ -2023,7 +2044,7 @@ class SpaceController extends BaseRestController {
 
 		return new WP_REST_Response(
 			array(
-				'subspaces' => $service->get_subspaces( $parent_id, $per_page, $offset, $viewer_id, current_user_can( 'manage_options' ) ),
+				'subspaces' => array_map( array( self::class, 'name_as_typed' ), $service->get_subspaces( $parent_id, $per_page, $offset, $viewer_id, current_user_can( 'manage_options' ) ) ),
 				'total'     => $service->count_visible_subspaces( $parent_id, $viewer_id, current_user_can( 'manage_options' ) ),
 				'page'      => $page,
 				'per_page'  => $per_page,
@@ -2161,10 +2182,10 @@ class SpaceController extends BaseRestController {
 
 		$data = array();
 		if ( null !== $request->get_param( 'name' ) ) {
-			$data['name'] = sanitize_text_field( (string) $request->get_param( 'name' ) );
+			$data['name'] = FieldType::sanitize_typed( $request->get_param( 'name' ) );
 		}
 		if ( null !== $request->get_param( 'description' ) ) {
-			$data['description'] = sanitize_textarea_field( (string) $request->get_param( 'description' ) );
+			$data['description'] = FieldType::sanitize_typed( $request->get_param( 'description' ), true );
 		}
 		// Accepts `visibility` as an alias for `type`, exactly as create does.
 		// Parity matters more here than on create: an owner tightening an existing
@@ -2197,7 +2218,7 @@ class SpaceController extends BaseRestController {
 			$data['slug'] = sanitize_title( (string) $request->get_param( 'slug' ) );
 		}
 		if ( null !== $request->get_param( 'rules' ) ) {
-			$data['rules'] = sanitize_textarea_field( (string) $request->get_param( 'rules' ) );
+			$data['rules'] = FieldType::sanitize_typed( $request->get_param( 'rules' ), true );
 		}
 
 		// Pro-gated field: the service only persists it when Pro validates the ability
@@ -2216,7 +2237,7 @@ class SpaceController extends BaseRestController {
 			return new WP_Error( $result->get_error_code(), $result->get_error_message(), array( 'status' => $status ) );
 		}
 
-		return new WP_REST_Response( $service->get( $space_id ), 200 );
+		return new WP_REST_Response( self::name_as_typed( (array) $service->get( $space_id ) ), 200 );
 	}
 
 	/**
@@ -2253,7 +2274,7 @@ class SpaceController extends BaseRestController {
 			}
 			// The app sends the name percent-encoded (headers are ISO-8859-1 only);
 			// a raw ASCII name from an API client still matches as before.
-			$name = (string) $space['name'];
+			$name = FieldType::plain_text( (string) $space['name'] );
 			if ( $header_name !== $name && rawurldecode( $header_name ) !== $name ) {
 				return new WP_Error(
 					'confirm_mismatch',
@@ -3203,7 +3224,7 @@ class SpaceController extends BaseRestController {
 					$r      = $by_id[ $id ];
 					$rows[] = array(
 						'id'           => (int) $r['id'],
-						'name'         => (string) ( $r['name'] ?? '' ),
+						'name'         => FieldType::plain_text( (string) ( $r['name'] ?? '' ) ),
 						'slug'         => (string) ( $r['slug'] ?? '' ),
 						'member_count' => (int) ( $r['member_count'] ?? 0 ),
 						'avatar_url'   => (string) ( $r['avatar_url'] ?? '' ),

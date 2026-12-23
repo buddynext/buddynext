@@ -6169,7 +6169,7 @@ class PostService {
 		} else {
 			$post['space_type'] = is_array( $space ) ? (string) ( $space['type'] ?? '' ) : '';
 		}
-		$post['space_name'] = is_array( $space ) ? (string) ( $space['name'] ?? '' ) : '';
+		$post['space_name'] = is_array( $space ) ? \BuddyNext\Profile\FieldType::plain_text( (string) ( $space['name'] ?? '' ) ) : '';
 		$post['space_slug'] = is_array( $space ) ? (string) ( $space['slug'] ?? '' ) : '';
 
 		if ( 'poll' === ( $row['type'] ?? '' ) ) {

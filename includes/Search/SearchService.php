@@ -2129,7 +2129,7 @@ class SearchService {
 			if ( null === $space ) {
 				continue;
 			}
-			$name = (string) ( $space['name'] ?? '' );
+			$name = \BuddyNext\Profile\FieldType::plain_text( (string) ( $space['name'] ?? '' ) );
 
 			$rows[] = array(
 				'id'           => $sid,
