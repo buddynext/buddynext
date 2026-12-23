@@ -742,6 +742,7 @@ class Plugin {
 
 		// Register Gutenberg blocks and block patterns.
 		( new BlockRegistrar() )->init();
+		\BuddyNext\Blocks\BlockOutput::boot();
 
 		// Resolve BuddyNext `#bn-*` menu items to the current member in any WP
 		// menu (and hide items that do not match the visitor's login state).
