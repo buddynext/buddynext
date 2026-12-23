@@ -13,6 +13,7 @@ declare( strict_types=1 );
 
 namespace BuddyNext\Abilities;
 
+use BuddyNext\Core\PageRouter;
 use BuddyNext\REST\ResponseSchema;
 
 /**
@@ -51,6 +52,7 @@ final class SpaceAbilities {
 				'member_count'      => array( 'type' => 'integer' ),
 				'join_method'       => array( 'type' => 'string' ),
 				'membership_status' => array( 'type' => 'string' ),
+				'url'               => array( 'type' => 'string' ),
 			),
 			array( 'id', 'name' )
 		);
@@ -101,6 +103,14 @@ final class SpaceAbilities {
 				'open_world'    => false,
 				'rest'          => array( 'GET', '/buddynext/v1/spaces' ),
 				'fixed'         => array( 'paginate' => '1' ),
+				'more'          => Registry::screen(
+					'spaces',
+					'directory',
+					array(
+						'search' => 's',
+						'type'   => 'type',
+					)
+				),
 				'input_schema'  => $list_input,
 				'output_schema' => $directory,
 			)
@@ -121,6 +131,7 @@ final class SpaceAbilities {
 					'paginate' => '1',
 					'mine'     => '1',
 				),
+				'more'          => static fn(): string => PageRouter::spaces_url(),
 				'input_schema'  => $list_input,
 				'output_schema' => $directory,
 			)
@@ -190,6 +201,8 @@ final class SpaceAbilities {
 				'open_world'    => false,
 				'rest'          => array( 'GET', '/buddynext/v1/spaces/{id}/members' ),
 				'list'          => true,
+				'row'           => static fn( array $row ): array => array( 'url' => PageRouter::profile_url( (int) $row['user_id'] ) ),
+				'more'          => static fn( array $input ): string => trailingslashit( PageRouter::space_url( (int) $input['id'] ) ) . 'members/',
 				'input_schema'  => Registry::input(
 					array(
 						'id'       => $space_id,
@@ -209,6 +222,7 @@ final class SpaceAbilities {
 						'display_name' => array( 'type' => 'string' ),
 						'role'         => array( 'type' => 'string' ),
 						'joined_at'    => array( 'type' => 'string' ),
+						'url'          => array( 'type' => 'string' ),
 					),
 					array( 'user_id' )
 				),

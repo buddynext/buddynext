@@ -173,11 +173,36 @@ abstract class AbilityParityTestCase extends \WP_UnitTestCase {
 		$this->assertNotWPError( $answer, "$name / $who: REST answers, so the ability answers." );
 		$expected = $rest->get_data();
 		if ( $list ) {
-			$this->assertEquals( array_values( (array) $expected ), $answer['items'] ?? null, "$name / $who: the items are exactly the REST list." );
-		} else {
-			$this->assertEquals( $expected, $answer, "$name / $who: the ability returns exactly the REST payload." );
+			$expected = array( 'items' => array_values( (array) $expected ) );
 		}
+		unset( $expected['per_page'], $expected['total_pages'] ); // An ability names a smaller page.
+		$this->assert_part_of( $expected, $answer, "$name / $who" );
 		return $answer;
+	}
+
+	/**
+	 * What an ability answers is what REST answers: every row and value is there. A list
+	 * may leave out the fields its schema does not name, and add its own (url, has_more).
+	 *
+	 * @param array<int|string, mixed> $rest   REST value.
+	 * @param array<int|string, mixed> $answer Ability value.
+	 * @param string                   $where  Case label.
+	 */
+	private function assert_part_of( array $rest, array $answer, string $where ): void {
+		if ( array_is_list( $rest ) ) {
+			$this->assertCount( count( $rest ), $answer, "$where: as many rows as REST." );
+		}
+		foreach ( $rest as $key => $value ) {
+			if ( ! array_key_exists( $key, $answer ) ) {
+				$this->assertStringContainsString( '.', $where, "$where: $key is missing." ); // Only a row may be shorter.
+				continue;
+			}
+			if ( is_array( $value ) ) {
+				$this->assert_part_of( $value, (array) $answer[ $key ], "$where.$key" );
+			} else {
+				$this->assertEquals( $value, $answer[ $key ], "$where.$key: as REST answers." );
+			}
+		}
 	}
 
 	/**

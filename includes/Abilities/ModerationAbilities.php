@@ -38,6 +38,8 @@ final class ModerationAbilities {
 			'type'    => 'integer',
 			'minimum' => 1,
 		);
+		$maybe     = array( 'type' => array( 'string', 'null' ) );
+		$number    = array( 'type' => array( 'integer', 'string', 'null' ) ); // Row columns come as strings or numbers.
 		$queue     = static fn( array $item ): array => Registry::output(
 			array(
 				'items' => array(
@@ -75,6 +77,14 @@ final class ModerationAbilities {
 				'idempotent'    => true,
 				'open_world'    => false,
 				'rest'          => array( 'GET', '/buddynext/v1/reports/queue' ),
+				'more'          => Registry::screen(
+					'moderation',
+					'reports',
+					array(
+						'object_type' => 'mod_type',
+						'reason'      => 'mod_reason',
+					)
+				),
 				'input_schema'  => Registry::input(
 					array(
 						'space_id'    => $id( __( 'Only reports in this Space.', 'buddynext' ) ),
@@ -87,9 +97,17 @@ final class ModerationAbilities {
 				'output_schema' => $queue(
 					Registry::output(
 						array(
-							'id'          => array( 'type' => 'integer' ),
-							'object_type' => array( 'type' => 'string' ),
-							'reason'      => array( 'type' => 'string' ),
+							'id'            => array( 'type' => 'integer' ),
+							'object_type'   => array( 'type' => 'string' ),
+							'object_id'     => $number,
+							'reason'        => array( 'type' => 'string' ),
+							'notes'         => $maybe,
+							'status'        => array( 'type' => 'string' ),
+							'space_id'      => $number,
+							'report_count'  => $number,
+							'offender_id'   => $number,
+							'offender_name' => $maybe,
+							'created_at'    => array( 'type' => 'string' ),
 						),
 						array( 'id' )
 					)
@@ -193,6 +211,8 @@ final class ModerationAbilities {
 				'idempotent'    => true,
 				'open_world'    => false,
 				'rest'          => array( 'GET', '/buddynext/v1/appeals' ),
+				'row'           => static fn( array $row ): array => array( 'member' => buddynext_member_label( (int) $row['user_id'] ) ),
+				'more'          => Registry::screen( 'moderation', 'appeals' ),
 				'input_schema'  => Registry::input(
 					array(
 						'per_page' => $page + array( 'maximum' => 50 ),
@@ -202,8 +222,12 @@ final class ModerationAbilities {
 				'output_schema' => $queue(
 					Registry::output(
 						array(
-							'id'      => array( 'type' => 'integer' ),
-							'user_id' => array( 'type' => 'integer' ),
+							'id'         => array( 'type' => 'integer' ),
+							'user_id'    => array( 'type' => 'integer' ),
+							'member'     => array( 'type' => 'string' ),
+							'message'    => $maybe,
+							'status'     => array( 'type' => 'string' ),
+							'created_at' => array( 'type' => 'string' ),
 						),
 						array( 'id' )
 					)

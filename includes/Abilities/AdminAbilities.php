@@ -392,13 +392,16 @@ final class AdminAbilities {
 			$paged(
 				Registry::output(
 					array(
-						'id'     => $whole,
-						'email'  => $text,
-						'status' => $text,
+						'id'         => $whole,
+						'email'      => $text,
+						'status'     => $text,
+						'created_at' => $text,
+						'expires_at' => $text,
 					),
 					array( 'id', 'email', 'status' )
 				)
-			)
+			),
+			array( 'more' => Registry::screen( 'members', 'invites', array( 'status' => 'inv_status' ) ) )
 		);
 		$registry->add_route(
 			'buddynext-members/send-invites',
@@ -504,6 +507,19 @@ final class AdminAbilities {
 
 		// Review queue, strikes and warnings.
 		$row     = Registry::output( array( 'id' => $number ), array( 'id' ) );
+		$held    = Registry::output(
+			array(
+				'id'         => $number,
+				'user_id'    => $number,
+				'author'     => $text,
+				'space_id'   => $number,
+				'type'       => $text,
+				'content'    => $maybe,
+				'link_url'   => $maybe,
+				'created_at' => $text,
+			),
+			array( 'id' )
+		);
 		$reason  = array( 'reason' => $text );
 		$decided = Registry::output(
 			array(
@@ -512,7 +528,21 @@ final class AdminAbilities {
 			),
 			array( 'success', 'status' )
 		);
-		$registry->add_route( 'buddynext-moderation/list-pending-posts', __( 'List posts waiting for review', 'buddynext' ), __( 'Posts held for review.', 'buddynext' ), array( 'GET', '/buddynext/v1/moderation/pending' ), Registry::READ, $pages, array(), $paged( $row ), array( 'member_text' => true ) );
+		$registry->add_route(
+			'buddynext-moderation/list-pending-posts',
+			__( 'List posts waiting for review', 'buddynext' ),
+			__( 'Posts held for review.', 'buddynext' ),
+			array( 'GET', '/buddynext/v1/moderation/pending' ),
+			Registry::READ,
+			$pages,
+			array(),
+			$paged( $held ),
+			array(
+				'member_text' => true,
+				'row'         => static fn( array $row ): array => array( 'author' => buddynext_member_label( (int) $row['user_id'] ) ),
+				'more'        => Registry::screen( 'moderation', 'pending' ),
+			)
+		);
 		$registry->add_route( 'buddynext-moderation/approve-post', __( 'Approve a post', 'buddynext' ), __( 'Publishes a post that waits for review.', 'buddynext' ), array( 'POST', '/buddynext/v1/posts/{id}/approve' ), Registry::UPDATE, $post, array( 'id' ), $decided );
 		$registry->add_route( 'buddynext-moderation/reject-post', __( 'Reject a post', 'buddynext' ), __( 'Refuses a post that waits for review.', 'buddynext' ), array( 'POST', '/buddynext/v1/posts/{id}/reject' ), Registry::REMOVE, $post + $reason, array( 'id' ), $decided );
 		$registry->add_route(
@@ -548,12 +578,33 @@ final class AdminAbilities {
 			$paged(
 				Registry::output(
 					array(
-						'id'     => $number,
-						'action' => $text,
-						'note'   => $maybe,
+						'id'          => $number,
+						'action'      => $text,
+						'note'        => $maybe,
+						'moderator'   => $text,
+						'member'      => $text,
+						'object_type' => $maybe,
+						'object_id'   => $number,
+						'space_id'    => $number,
+						'created_at'  => $text,
 					),
 					array( 'id', 'action' )
 				)
+			),
+			array(
+				'row'  => static fn( array $row ): array => array(
+					'moderator' => buddynext_member_label( (int) $row['actor_id'] ),
+					'member'    => buddynext_member_label( (int) $row['target_user_id'] ),
+				),
+				'more' => Registry::screen(
+					'moderation',
+					'log',
+					array(
+						'action'   => 'log_action',
+						'user_id'  => 'log_target',
+						'space_id' => 'log_space',
+					)
+				),
 			)
 		);
 		$registry->add_route(
@@ -644,6 +695,17 @@ final class AdminAbilities {
 		);
 		$hook_id = array( 'id' => $id( __( 'The webhook ID, from list-webhooks.', 'buddynext' ) ) );
 		$outside = array( false, false, true, true );
+		$sent    = Registry::output(
+			array(
+				'id'            => $number,
+				'event'         => $text,
+				'status'        => $text,
+				'response_code' => $number,
+				'response_body' => $maybe,
+				'created_at'    => $text,
+			),
+			array( 'id' )
+		);
 		$registry->add_route(
 			'buddynext/list-webhooks',
 			__( 'List webhooks', 'buddynext' ),
@@ -683,6 +745,6 @@ final class AdminAbilities {
 		$registry->add_route( 'buddynext/update-webhook', __( 'Change a webhook', 'buddynext' ), __( 'Changes the address, the events or the signing key, or pauses it. What you leave out stays as it is.', 'buddynext' ), array( 'PUT', '/buddynext/v1/webhooks/{id}' ), $outside, $hook_id + $hook + array( 'is_active' => $yes_no ), array( 'id' ), $answers( 'success', $yes_no ), array( 'confirm' => true ) );
 		$registry->add_route( 'buddynext/delete-webhook', __( 'Delete a webhook', 'buddynext' ), __( 'Stops sending events to an address.', 'buddynext' ), array( 'DELETE', '/buddynext/v1/webhooks/{id}' ), Registry::REMOVE, $hook_id, array( 'id' ), $answers( 'deleted', $yes_no ) );
 		$registry->add_route( 'buddynext/test-webhook', __( 'Test a webhook', 'buddynext' ), __( 'Sends a test event to the address and says whether it arrived.', 'buddynext' ), array( 'POST', '/buddynext/v1/webhooks/{id}/test' ), $outside, $hook_id, array( 'id' ), $answers( 'success', $yes_no ) );
-		$registry->add_route( 'buddynext/read-webhook-log', __( 'Read a webhook\'s delivery log', 'buddynext' ), __( 'The latest deliveries to one address.', 'buddynext' ), array( 'GET', '/buddynext/v1/webhooks/{id}/log' ), Registry::READ, $hook_id + $pages, array( 'id' ), $paged( $row ) );
+		$registry->add_route( 'buddynext/read-webhook-log', __( 'Read a webhook\'s delivery log', 'buddynext' ), __( 'The latest deliveries to one address.', 'buddynext' ), array( 'GET', '/buddynext/v1/webhooks/{id}/log' ), Registry::READ, $hook_id + $pages, array( 'id' ), $paged( $sent ), array( 'more' => Registry::screen( 'settings', 'webhooks' ) ) );
 	}
 }

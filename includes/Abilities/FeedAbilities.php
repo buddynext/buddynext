@@ -13,6 +13,7 @@ declare( strict_types=1 );
 
 namespace BuddyNext\Abilities;
 
+use BuddyNext\Core\PageRouter;
 use BuddyNext\Feed\PostService;
 
 /**
@@ -50,6 +51,16 @@ final class FeedAbilities {
 			),
 			array( 'id' )
 		);
+		// A post in a list: who wrote it, where, and its page.
+		$listed                = $post;
+		$listed['properties'] += array(
+			'space_id'       => array( 'type' => array( 'integer', 'null' ) ),
+			'space_name'     => array( 'type' => array( 'string', 'null' ) ),
+			'author'         => Registry::output( array( 'display_name' => array( 'type' => 'string' ) ) ),
+			'reaction_count' => array( 'type' => 'integer' ),
+			'url'            => array( 'type' => 'string' ),
+		);
+		$post_url              = static fn( array $row ): array => array( 'url' => PageRouter::post_url( (int) $row['id'] ) );
 
 		$registry->add(
 			'buddynext-feed/get-home-feed',
@@ -62,6 +73,8 @@ final class FeedAbilities {
 				'idempotent'    => true,
 				'open_world'    => false,
 				'rest'          => array( 'GET', '/buddynext/v1/feed/home' ),
+				'row'           => $post_url,
+				'more'          => static fn(): string => PageRouter::activity_url(),
 				'input_schema'  => Registry::input(
 					array(
 						'filter'   => array(
@@ -73,7 +86,6 @@ final class FeedAbilities {
 							'type'    => 'integer',
 							'minimum' => 1,
 							'maximum' => 50,
-							'default' => 20,
 						),
 						'cursor'   => array(
 							'type'        => 'string',
@@ -85,7 +97,7 @@ final class FeedAbilities {
 					array(
 						'items'       => array(
 							'type'  => 'array',
-							'items' => $post,
+							'items' => $listed,
 						),
 						'next_cursor' => array( 'type' => array( 'string', 'null' ) ),
 					),
@@ -186,6 +198,12 @@ final class FeedAbilities {
 			),
 			array( 'id' )
 		);
+		$thread  = $comment;
+
+		$thread['properties']['replies'] = array(
+			'type'  => 'array',
+			'items' => $comment,
+		);
 
 		$registry->add(
 			'buddynext-feed/list-comments',
@@ -198,6 +216,7 @@ final class FeedAbilities {
 				'idempotent'    => true,
 				'open_world'    => false,
 				'rest'          => array( 'GET', '/buddynext/v1/comments' ),
+				'more'          => static fn( array $input ): string => 'post' === $input['object_type'] ? PageRouter::post_url( (int) $input['object_id'] ) : '',
 				'input_schema'  => Registry::input(
 					$object + array(
 						'per_page' => $page + array( 'maximum' => 50 ),
@@ -209,7 +228,7 @@ final class FeedAbilities {
 					array(
 						'items' => array(
 							'type'  => 'array',
-							'items' => $comment,
+							'items' => $thread,
 						),
 						'total' => array( 'type' => 'integer' ),
 					),
@@ -331,6 +350,8 @@ final class FeedAbilities {
 				'idempotent'    => true,
 				'open_world'    => false,
 				'rest'          => array( 'GET', '/buddynext/v1/me/bookmarks' ),
+				'row'           => $post_url,
+				'more'          => static fn(): string => PageRouter::bookmarks_url(),
 				'input_schema'  => Registry::input(
 					array(
 						'expand'   => array(
@@ -343,13 +364,14 @@ final class FeedAbilities {
 				),
 				'output_schema' => Registry::output(
 					array(
+						'total' => array( 'type' => 'integer' ),
 						'ids'   => array(
 							'type'  => 'array',
 							'items' => array( 'type' => 'integer' ),
 						),
 						'items' => array(
 							'type'  => 'array',
-							'items' => $post,
+							'items' => $listed,
 						),
 					)
 				),
@@ -513,6 +535,7 @@ final class FeedAbilities {
 				'idempotent'    => true,
 				'open_world'    => false,
 				'rest'          => array( 'GET', '/buddynext/v1/me/notifications' ),
+				'more'          => static fn(): string => PageRouter::notifications_url(),
 				'input_schema'  => Registry::input(
 					array(
 						'filter'   => array(
@@ -529,9 +552,13 @@ final class FeedAbilities {
 							'type'  => 'array',
 							'items' => Registry::output(
 								array(
-									'id'      => array( 'type' => 'integer' ),
-									'type'    => array( 'type' => 'string' ),
-									'is_read' => array( 'type' => 'boolean' ),
+									'id'         => array( 'type' => 'integer' ),
+									'type'       => array( 'type' => 'string' ),
+									'message'    => array( 'type' => 'string' ),
+									'actor_name' => array( 'type' => 'string' ),
+									'url'        => array( 'type' => 'string' ),
+									'is_read'    => array( 'type' => 'boolean' ),
+									'created_at' => array( 'type' => 'string' ),
 								)
 							),
 						),

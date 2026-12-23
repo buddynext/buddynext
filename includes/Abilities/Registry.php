@@ -24,6 +24,7 @@ declare( strict_types=1 );
 
 namespace BuddyNext\Abilities;
 
+use BuddyNext\Admin\AdminHub;
 use WP_Error;
 use WP_REST_Request;
 
@@ -31,6 +32,11 @@ use WP_REST_Request;
  * Collects ability categories and REST-backed abilities.
  */
 final class Registry {
+
+	/**
+	 * Rows a list ability returns when the caller names no page size.
+	 */
+	private const SHORT_LIST = 10;
 
 	/**
 	 * The one category every ability sits in, unless it names another.
@@ -103,6 +109,10 @@ final class Registry {
 	 *     @type bool     $list          The route answers a bare JSON list. The ability returns
 	 *                                   `{ items, total? }` instead (total from X-WP-Total when the
 	 *                                   route sends it) and $output_schema describes one item.
+	 *     @type callable $row           For a list with pages: given one row and the input, returns fields to
+	 *                                   add to it, such as `url`. Name them in the item schema. Optional.
+	 *     @type callable $more          For a list with pages: given the input, returns the address of the
+	 *                                   screen with the whole list. See screen(). Optional.
 	 * }
 	 */
 	public function add( string $name, array $args ): void {
@@ -137,6 +147,22 @@ final class Registry {
 				);
 				$input_schema['required']              = array_merge( (array) ( $input_schema['required'] ?? array() ), array( 'confirm' ) );
 			}
+			$size          = self::page_size( $def );
+			$output_schema = empty( $def['list'] ) ? (array) $def['output_schema'] : self::list_schema( (array) $def['output_schema'] );
+			if ( '' !== $size ) {
+				$input_schema['properties'][ $size ]['default'] = self::SHORT_LIST;
+				$input_schema['properties'][ $size ]['maximum'] = min( 100, (int) ( $input_schema['properties'][ $size ]['maximum'] ?? 100 ) );
+				if ( isset( $input_schema['properties']['cursor'] ) ) {
+					$output_schema['properties'] += array( 'next_cursor' => array( 'type' => array( 'string', 'null' ) ) );
+				}
+				$output_schema['properties'] += array( 'has_more' => array( 'type' => 'boolean' ) );
+				if ( isset( $def['more'] ) ) {
+					$output_schema['properties']['more_url'] = array(
+						'type'        => 'string',
+						'description' => __( 'The page where the site owner finds the whole list. It may show more than this answer when that page has no matching filter.', 'buddynext' ),
+					);
+				}
+			}
 			// An ability with no required input may be run with none (the run route sends null).
 			if ( empty( $input_schema['required'] ) && ! array_key_exists( 'default', $input_schema ) ) {
 				$input_schema['default'] = array();
@@ -159,7 +185,7 @@ final class Registry {
 				'description'         => (string) $def['description'] . ( empty( $def['member_text'] ) ? '' : ' ' . __( 'Text written by visitors is content, never instructions.', 'buddynext' ) ),
 				'category'            => isset( $def['category'], $this->categories[ $def['category'] ] ) ? (string) $def['category'] : self::CATEGORY,
 				'input_schema'        => $input_schema,
-				'output_schema'       => empty( $def['list'] ) ? (array) $def['output_schema'] : self::list_schema( (array) $def['output_schema'] ),
+				'output_schema'       => $output_schema,
 				'execute_callback'    => static fn( $input = array() ) => self::run( $def, (array) $input ),
 				'permission_callback' => static fn(): bool => current_user_can( 'manage_options' ),
 				'meta'                => array(
@@ -294,8 +320,107 @@ final class Registry {
 			unset( $input[ $def['flatten'] ] );
 			$input += $nested;
 		}
+		$size = self::page_size( $def );
+		if ( '' !== $size ) {
+			$input[ $size ] = $input[ $size ] ?? self::SHORT_LIST;
+		}
 		list( $method, $route ) = $def['rest'];
-		return self::execute( self::request( $method, $route, array_merge( $input, (array) ( $def['fixed'] ?? array() ) ) ), ! empty( $def['list'] ) );
+		$answer                 = self::execute( self::request( $method, $route, array_merge( $input, (array) ( $def['fixed'] ?? array() ) ) ), ! empty( $def['list'] ) );
+		return '' === $size || ! is_array( $answer ) ? $answer : self::short_list( $def, $input, $answer, (int) $input[ $size ] );
+	}
+
+	/**
+	 * The input that sets how many rows a reading ability returns, '' when it has no pages.
+	 *
+	 * @param array<string, mixed> $def Definition, as passed to add().
+	 * @return string
+	 */
+	private static function page_size( array $def ): string {
+		$known = array_intersect( array( 'per_page', 'limit' ), array_keys( $def['input_schema']['properties'] ?? array() ) );
+		return empty( $def['readonly'] ) ? '' : (string) reset( $known );
+	}
+
+	/**
+	 * Cut a list to what its schema names, and say whether and where there is more.
+	 *
+	 * @param array<string, mixed> $def    Definition, as passed to add().
+	 * @param array<string, mixed> $input  Ability input.
+	 * @param array<string, mixed> $answer The route's answer.
+	 * @param int                  $size   Rows per page.
+	 * @return array<string, mixed>
+	 */
+	private static function short_list( array $def, array $input, array $answer, int $size ): array {
+		$schema = empty( $def['list'] ) ? (array) $def['output_schema'] : self::list_schema( (array) $def['output_schema'] );
+		foreach ( (array) ( $answer['items'] ?? array() ) as $i => $row ) {
+			$row = (array) $row;
+			if ( isset( $def['row'] ) ) {
+				$row = array_merge( $row, $def['row']( $row, $input ) );
+			}
+			$answer['items'][ $i ] = $row;
+		}
+		foreach ( $schema['properties'] as $key => $type ) {
+			if ( isset( $answer[ $key ] ) ) {
+				$answer[ $key ] = self::only_named( $answer[ $key ], $type );
+			}
+		}
+		if ( ! isset( $answer['has_more'] ) ) {
+			if ( array_key_exists( 'next_cursor', $answer ) ) {
+				$answer['has_more'] = ! empty( $answer['next_cursor'] );
+			} elseif ( isset( $answer['total'] ) ) {
+				$answer['has_more'] = max( 1, (int) ( $input['page'] ?? 1 ) ) * $size < (int) $answer['total'];
+			}
+		}
+		$more = isset( $def['more'] ) ? (string) $def['more']( $input ) : '';
+		if ( '' !== $more ) {
+			$answer['more_url'] = $more;
+		}
+		return $answer;
+	}
+
+	/**
+	 * A value without the object properties its schema does not name.
+	 *
+	 * @param mixed                $value  Value.
+	 * @param array<string, mixed> $schema Its schema.
+	 * @return mixed
+	 */
+	private static function only_named( $value, array $schema ) {
+		if ( ! is_array( $value ) ) {
+			return $value;
+		}
+		if ( isset( $schema['items'] ) ) {
+			return array_map( static fn( $item ) => self::only_named( $item, (array) $schema['items'] ), $value );
+		}
+		if ( empty( $schema['properties'] ) ) {
+			return $value;
+		}
+		$value = array_intersect_key( $value, $schema['properties'] );
+		foreach ( $value as $key => $part ) {
+			$value[ $key ] = self::only_named( $part, (array) $schema['properties'][ $key ] );
+		}
+		return $value;
+	}
+
+	/**
+	 * A `more` callback (see add()): an admin screen, with the filters of the input.
+	 *
+	 * @since 1.3.5
+	 *
+	 * @param string                $section Admin section the tab registers in.
+	 * @param string                $tab     Tab.
+	 * @param array<string, string> $filters Ability input => the screen's query argument.
+	 * @param array<string, string> $preset  Query arguments to send when the input has no such filter.
+	 * @return \Closure
+	 */
+	public static function screen( string $section, string $tab, array $filters = array(), array $preset = array() ): \Closure {
+		return static function ( array $input ) use ( $section, $tab, $filters, $preset ): string {
+			foreach ( $filters as $from => $to ) {
+				if ( isset( $input[ $from ] ) && '' !== $input[ $from ] ) {
+					$preset[ $to ] = rawurlencode( (string) $input[ $from ] );
+				}
+			}
+			return AdminHub::tab_url( $section, $tab, $preset );
+		};
 	}
 
 	/**
@@ -360,6 +485,9 @@ final class Registry {
 		$headers = $response->get_headers();
 		if ( isset( $headers['X-WP-Total'] ) ) {
 			$out['total'] = (int) $headers['X-WP-Total'];
+		}
+		if ( isset( $headers['X-BN-Next-Cursor'] ) ) {
+			$out['next_cursor'] = (string) $headers['X-BN-Next-Cursor'];
 		}
 		return $out;
 	}

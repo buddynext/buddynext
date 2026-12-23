@@ -152,7 +152,7 @@ The `labels` array on a member's profile payload carries `slug`, `name`, `color`
 
 | Method | Path | Auth | Purpose |
 |---|---|---|---|
-| GET, POST | `/broadcasts` | Admin | List broadcast campaigns; create one. Body: `name`, `subject`, `body_html`, `segment_filter` (object), `scheduled_at`. |
+| GET, POST | `/broadcasts` | Admin | List broadcast campaigns (`X-WP-Total` has the count); create one. Body: `name`, `subject`, `body_html`, `segment_filter` (object), `scheduled_at`. |
 | GET, PUT, DELETE | `/broadcasts/{id}` | Admin | Get, update, or delete a broadcast. |
 | POST | `/broadcasts/{id}/dispatch` | Admin | Send a broadcast now. |
 | POST | `/broadcasts/{id}/cancel` | Admin | Cancel a broadcast that is queued or mid-send. |

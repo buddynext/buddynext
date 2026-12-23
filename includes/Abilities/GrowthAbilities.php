@@ -14,6 +14,7 @@ declare( strict_types=1 );
 
 namespace BuddyNext\Abilities;
 
+use BuddyNext\Core\PageRouter;
 use BuddyNext\REST\ResponseSchema;
 
 /**
@@ -43,6 +44,7 @@ final class GrowthAbilities {
 				'idempotent'    => true,
 				'open_world'    => false,
 				'rest'          => array( 'GET', '/buddynext/v1/search' ),
+				'more'          => static fn( array $input ): string => PageRouter::search_url( (string) $input['q'] ),
 				'input_schema'  => Registry::input(
 					array(
 						'q'        => array(

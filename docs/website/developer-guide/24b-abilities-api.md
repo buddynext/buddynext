@@ -61,6 +61,15 @@ The input is validated against the ability's schema before anything runs (unknow
 
 A list ability returns `{ "items": [...], "total": N }`, or `{ "items": [...], "next_cursor": "..." }` for cursor-paged lists. Pass `next_cursor` back as `cursor` for the next page. `total` is present when the route reports one.
 
+A list is a short answer with a link to the rest:
+
+- It returns 10 rows when you send no `per_page` (or `limit`), and 100 at most.
+- `has_more` says whether another page follows. Lists of the top few (`list-trending-hashtags`, `list-top-content`, `list-top-members`) have no next page and leave it out.
+- `more_url` is the page where the site owner finds the whole list, with the same search and filters when that page has them. When it has no matching filter, it shows more than the answer. Lists without such a page leave it out.
+- A row holds only the fields the output schema names: the ID, the name or text, the status, the date and `url` where the row has a page of its own. The REST route behind the ability still returns every field.
+
+Short lists without pages, such as `list-space-categories` or `list-webhooks`, return everything. `get-settings` starts at 10 settings too; use `search` or `section` to narrow it.
+
 ### Assistants and MCP clients
 
 Any client that can read `/wp-abilities/v1` can list and run these abilities: a script, a WordPress plugin calling `wp_get_ability( 'buddynext-spaces/join-space' )->execute( array( 'id' => 12 ) )` (which runs as the current user), or an assistant bridge that exposes WordPress abilities as tools. BuddyNext does not ship a Model Context Protocol server. It marks its abilities `public`, so a bridge such as the WordPress MCP Adapter offers them. To keep one away from AI tools, return false from the filter; the ability stays in the abilities REST API:
@@ -490,7 +499,7 @@ add_action( 'buddynext_register_abilities', function ( \BuddyNext\Abilities\Regi
 } );
 ```
 
-The `rest` pair names the route to run. Each `{key}` in the path is filled from the input and the remaining input goes as query (`GET`, `DELETE`) or body parameters. Optional keys: `fixed` (route parameters always sent, for example `mine => 1`), `list` (the route answers a bare list; the ability returns `{ items, total }`), `flatten` (an input key holding an object whose entries the route takes at the top level), `destructive`, `idempotent` and `open_world`. Leave `category` out to use `buddynext`. A `destructive` ability asks for `confirm` by itself. Back an ability with a route so the parity rule holds for it too.
+The `rest` pair names the route to run. Each `{key}` in the path is filled from the input and the remaining input goes as query (`GET`, `DELETE`) or body parameters. Optional keys: `fixed` (route parameters always sent, for example `mine => 1`), `list` (the route answers a bare list; the ability returns `{ items, total }`), `flatten` (an input key holding an object whose entries the route takes at the top level), `row` (given a row and the input, returns fields to add to that row, such as `url`), `more` (given the input, returns `more_url`; `Registry::screen( 'members', 'directory', array( 'search' => 's' ) )` makes one for a BuddyNext admin screen), `destructive`, `idempotent` and `open_world`. Leave `category` out to use `buddynext`. A `destructive` ability asks for `confirm` by itself. A reading ability with a `per_page` or `limit` input gets the short-list behaviour above, so name every field you need in its item schema. Back an ability with a route so the parity rule holds for it too.
 
 The old `buddynext_abilities` filter is deprecated since 1.3.1 and no longer read. The 28 permission "adverts" it used to register (abilities that did nothing when run) are gone.
 

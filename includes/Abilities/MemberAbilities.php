@@ -86,6 +86,11 @@ final class MemberAbilities {
 				'idempotent'    => true,
 				'open_world'    => false,
 				'rest'          => array( 'GET', '/buddynext/v1/members' ),
+				'row'           => static fn( array $row ): array => array(
+					'id'  => (int) $row['user_id'],
+					'url' => (string) $row['profile_url'],
+				),
+				'more'          => Registry::screen( 'members', 'directory', array( 'search' => 's' ) ),
 				'input_schema'  => Registry::input(
 					array(
 						'search'   => array( 'type' => 'string' ),
@@ -109,6 +114,9 @@ final class MemberAbilities {
 								array(
 									'id'           => array( 'type' => 'integer' ),
 									'display_name' => array( 'type' => 'string' ),
+									'handle'       => array( 'type' => 'string' ),
+									'headline'     => array( 'type' => array( 'string', 'null' ) ),
+									'url'          => array( 'type' => 'string' ),
 								)
 							),
 						),
