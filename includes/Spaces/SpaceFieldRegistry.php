@@ -464,7 +464,7 @@ final class SpaceFieldRegistry {
 				'is_required' => $field['is_required'],
 				'core'        => ! empty( $field['core'] ),
 				'value'       => FieldType::rest_value( $field, $value ),
-				'display'     => FieldType::display_text( $field, $value ),
+				'display'     => FieldType::as_typed( $field, FieldType::display_text( $field, $value ) ),
 			);
 		}
 

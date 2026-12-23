@@ -94,6 +94,7 @@ Direct messaging and media are powered by the MediaVerse companion plugin. Buddy
 * Fix      - With Admin Approval on, a sign-up through Career Board's or Jetonomy's own form, or WordPress's form, also waits for approval.
 * Security - An email confirmation or change-of-address link stops working once the account's address changes, and only the latest request counts.
 * Fix      - Text in BuddyNext blocks is printed exactly as it was typed.
+* Fix      - A bio, headline or other text field keeps everything you type, such as "if a<b and c>d", on the website and in the app.
 * Fix      - The sign-in page shows the message another plugin adds above WordPress's own sign-in form, such as "email confirmed".
 * Fix      - Signing in after WordPress's "log out" question goes to your After login page instead of back to that question, and the Log Out menu item follows After logout.
 * Fix      - Page 2 and later of My Spaces > Managed and Joined open instead of "Page not found".

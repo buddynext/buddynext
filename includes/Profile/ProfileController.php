@@ -1295,7 +1295,48 @@ class ProfileController extends BaseRestController {
 		// The profile page's own address, so a client never rebuilds it from a tab url.
 		$profile['profile_url'] = \BuddyNext\Core\PageRouter::profile_url( $profile_user_id );
 
-		return new WP_REST_Response( $profile, 200 );
+		return new WP_REST_Response( self::profile_as_typed( $profile ), 200 );
+	}
+
+	/**
+	 * A profile payload with its text as the member typed it.
+	 *
+	 * The service keeps the stored form, which pages print with esc_html(); a client renders plain text.
+	 *
+	 * @param array<string, mixed>|null $profile ProfileService::get_profile() payload.
+	 * @return array<string, mixed>|null
+	 */
+	private static function profile_as_typed( ?array $profile ): ?array {
+		if ( null === $profile ) {
+			return null;
+		}
+		$typed = static function ( array $fields ): array {
+			foreach ( $fields as &$field ) {
+				foreach ( array( 'value', 'value_raw', 'value_display' ) as $key ) {
+					if ( isset( $field[ $key ] ) ) {
+						$field[ $key ] = FieldType::as_typed( $field, $field[ $key ] );
+					}
+				}
+			}
+			return $fields;
+		};
+
+		foreach ( $profile['groups'] ?? array() as $i => $group ) {
+			if ( isset( $group['fields'] ) ) {
+				$profile['groups'][ $i ]['fields'] = $typed( $group['fields'] );
+			}
+			if ( isset( $group['entries'] ) ) {
+				$profile['groups'][ $i ]['entries'] = array_map( $typed, $group['entries'] );
+			}
+		}
+		if ( isset( $profile['fields'] ) ) {
+			$profile['fields'] = $typed( $profile['fields'] );
+		}
+		if ( isset( $profile['bio'] ) ) {
+			$profile['bio'] = FieldType::plain_text( (string) $profile['bio'] );
+		}
+
+		return $profile;
 	}
 
 	/**
@@ -1354,7 +1395,7 @@ class ProfileController extends BaseRestController {
 		$profile['pending_email'] = (string) get_user_meta( $user_id, 'bn_pending_email', true );
 		$profile['profile_url']   = \BuddyNext\Core\PageRouter::profile_url( $user_id );
 
-		return new WP_REST_Response( $profile, 200 );
+		return new WP_REST_Response( self::profile_as_typed( $profile ), 200 );
 	}
 
 	/**
@@ -1555,7 +1596,7 @@ class ProfileController extends BaseRestController {
 			array(
 				'saved'   => true,
 				'errors'  => array(),
-				'profile' => $profile,
+				'profile' => self::profile_as_typed( $profile ),
 			),
 			200
 		);
@@ -1980,7 +2021,7 @@ class ProfileController extends BaseRestController {
 		do_action( 'buddynext_index_user', $user_id );
 		$profile = $service->get_profile( $user_id, $user_id );
 
-		return new WP_REST_Response( $profile, 200 );
+		return new WP_REST_Response( self::profile_as_typed( $profile ), 200 );
 	}
 
 	/**

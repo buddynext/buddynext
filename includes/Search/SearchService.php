@@ -638,7 +638,7 @@ class SearchService {
 		}
 		if ( '' === $item['subtitle'] && isset( $identity[ $object_id ] ) ) {
 			$card             = $identity[ $object_id ];
-			$item['subtitle'] = (string) ( '' !== (string) ( $card['headline'] ?? '' ) ? $card['headline'] : ( $card['bio'] ?? '' ) );
+			$item['subtitle'] = \BuddyNext\Profile\FieldType::plain_text( (string) ( '' !== (string) ( $card['headline'] ?? '' ) ? $card['headline'] : ( $card['bio'] ?? '' ) ) );
 		}
 
 		return $item;

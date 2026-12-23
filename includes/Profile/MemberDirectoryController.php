@@ -430,7 +430,7 @@ class MemberDirectoryController extends BaseRestController {
 			'handle'         => $handle,
 			// Profession tagline for the card (matches member-card.php), already
 			// reduced to what this viewer may read (ProfileService::card_identity_for).
-			'headline'       => (string) ( $row['headline'] ?? '' ),
+			'headline'       => FieldType::plain_text( (string) ( $row['headline'] ?? '' ) ),
 			'avatar_url'     => (string) ( $row['avatar_url'] ?? '' ),
 			// The member's real cover, so a directory card shows what their own
 			// profile shows. Without it every card fell back to the tone gradient
@@ -452,7 +452,7 @@ class MemberDirectoryController extends BaseRestController {
 				: '',
 			'profile_url'    => PageRouter::profile_url( $uid ),
 			'messages_url'   => $messages_url,
-			'bio_excerpt'    => '' !== $bio ? wp_trim_words( $bio, 18 ) : '',
+			'bio_excerpt'    => FieldType::plain_text( wp_trim_words( $bio, 18 ) ),
 			'is_online'      => (bool) ( $row['is_online'] ?? false ),
 			'follower_count' => (int) ( $row['follower_count'] ?? 0 ),
 			'mutual_count'   => (int) ( $row['mutual_connection_count'] ?? 0 ),

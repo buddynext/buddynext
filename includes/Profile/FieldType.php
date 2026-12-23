@@ -1182,7 +1182,7 @@ class FieldType {
 					'<textarea class="bn-textarea bn-field-textarea" id="%1$s" name="%2$s" rows="4"%4$s%5$s%6$s>%3$s</textarea>',
 					esc_attr( $id ),
 					esc_attr( $name ),
-					esc_textarea( (string) $value ),
+					esc_textarea( self::plain_text( (string) $value ) ),
 					$required,
 					$placeholder_attr,
 					self::maxlength_attr( $field )
@@ -1976,7 +1976,7 @@ class FieldType {
 
 		switch ( $type ) {
 			case 'textarea':
-				return sanitize_textarea_field( (string) ( is_array( $raw ) ? '' : $raw ) );
+				return sanitize_textarea_field( self::keep_less_than( $raw ) );
 
 			case 'url':
 				// esc_url_raw() turns any bare word into http://word, so the result is
@@ -2124,8 +2124,50 @@ class FieldType {
 
 			case 'text':
 			default:
-				return sanitize_text_field( (string) ( is_array( $raw ) ? '' : $raw ) );
+				return sanitize_text_field( self::keep_less_than( $raw ) );
 		}
+	}
+
+	/**
+	 * Typed text with "<" as "&lt;", so sanitising keeps "a<b and c>d" instead of reading a tag.
+	 *
+	 * Safe to run on text that is already stored.
+	 *
+	 * @param mixed $raw Submitted value.
+	 * @return string
+	 */
+	private static function keep_less_than( $raw ): string {
+		return str_replace( '<', '&lt;', (string) ( is_array( $raw ) ? '' : $raw ) );
+	}
+
+	/**
+	 * Stored text of a text or paragraph field as the member typed it: "&lt;3" is "<3".
+	 *
+	 * For edit fields and API answers. The result is plain text, not safe as HTML:
+	 * a page prints the stored form with esc_html().
+	 *
+	 * @since 1.3.5
+	 *
+	 * @param string $stored Text as stored.
+	 * @return string
+	 */
+	public static function plain_text( string $stored ): string {
+		return html_entity_decode( $stored, ENT_QUOTES | ENT_HTML5, 'UTF-8' ); // decode-ok: returned as text for an edit field or an API answer; never printed as HTML.
+	}
+
+	/**
+	 * A field's value as typed; only text and paragraph fields are changed.
+	 *
+	 * @since 1.3.5
+	 *
+	 * @param array<string, mixed> $field Field definition.
+	 * @param mixed                $value Stored value.
+	 * @return mixed
+	 */
+	public static function as_typed( array $field, $value ) {
+		return is_string( $value ) && in_array( (string) ( $field['type'] ?? 'text' ), array( 'text', 'textarea' ), true )
+			? self::plain_text( $value )
+			: $value;
 	}
 
 	/**
@@ -2475,7 +2517,7 @@ class FieldType {
 			);
 		}
 
-		return (string) $value;
+		return self::as_typed( $field, (string) $value );
 	}
 
 	/**

@@ -96,7 +96,8 @@ class MemberDirectoryService {
 		 */
 		$minimum = (int) apply_filters( 'buddynext_member_card_min_bio_remainder', 12 );
 
-		return strlen( $remainder ) >= $minimum ? $remainder : '';
+		// Back to the stored form, as the other returns are: a caller that shortens it strips tags.
+		return strlen( $remainder ) >= $minimum ? str_replace( '<', '&lt;', $remainder ) : '';
 	}
 
 	/**
