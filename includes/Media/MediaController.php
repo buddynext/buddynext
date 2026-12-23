@@ -330,8 +330,8 @@ class MediaController extends BaseRestController {
 		);
 
 		$args = array(
-			'title'       => sanitize_text_field( (string) $request->get_param( 'title' ) ),
-			'description' => sanitize_textarea_field( (string) $request->get_param( 'description' ) ),
+			'title'       => self::typed_text( $request->get_param( 'title' ) ),
+			'description' => self::typed_text( $request->get_param( 'description' ), true ),
 			'privacy'     => $this->sanitize_privacy( (string) $request->get_param( 'privacy' ), absint( $request->get_param( 'space_id' ) ) ),
 		);
 
@@ -644,6 +644,20 @@ class MediaController extends BaseRestController {
 	}
 
 	/**
+	 * A typed title or description, ready to store. Both are plain text here, so a "<" is kept as "&lt;":
+	 * WordPress's cleaning would drop what follows it. Galleries reads it back as typed.
+	 *
+	 * @param mixed $typed     Value from the request.
+	 * @param bool  $multiline Keep line breaks (a description).
+	 * @return string
+	 */
+	private static function typed_text( $typed, bool $multiline = false ): string {
+		$text = is_scalar( $typed ) ? str_replace( '<', '&lt;', (string) $typed ) : '';
+
+		return $multiline ? sanitize_textarea_field( $text ) : sanitize_text_field( $text );
+	}
+
+	/**
 	 * Run the banned-words / blocklist scan over an album's title and description.
 	 *
 	 * Title and description are scanned as separate calls so the rejection copy
@@ -711,7 +725,7 @@ class MediaController extends BaseRestController {
 			);
 		}
 
-		$title = sanitize_text_field( (string) $request->get_param( 'title' ) );
+		$title = self::typed_text( $request->get_param( 'title' ) );
 		if ( '' === $title ) {
 			return new WP_Error( 'bn_album_title_required', __( 'An album needs a name.', 'buddynext' ), array( 'status' => 422 ) );
 		}
@@ -730,7 +744,7 @@ class MediaController extends BaseRestController {
 			get_current_user_id(),
 			array(
 				'title'       => $title,
-				'description' => sanitize_textarea_field( (string) $request->get_param( 'description' ) ),
+				'description' => self::typed_text( $request->get_param( 'description' ), true ),
 				// Privacy is NOT taken from the request: a space album's audience
 				// is the space's audience, and a per-album setting on top of that
 				// is a second privacy system to leak through.
@@ -760,7 +774,7 @@ class MediaController extends BaseRestController {
 			return new WP_Error( 'bn_albums_unavailable', __( 'Albums are unavailable right now.', 'buddynext' ), array( 'status' => 503 ) );
 		}
 
-		$title = sanitize_text_field( (string) $request->get_param( 'title' ) );
+		$title = self::typed_text( $request->get_param( 'title' ) );
 		if ( '' === $title ) {
 			return new WP_Error( 'bn_album_title_required', __( 'An album needs a name.', 'buddynext' ), array( 'status' => 422 ) );
 		}
@@ -779,7 +793,7 @@ class MediaController extends BaseRestController {
 			get_current_user_id(),
 			array(
 				'title'       => $title,
-				'description' => sanitize_textarea_field( (string) $request->get_param( 'description' ) ),
+				'description' => self::typed_text( $request->get_param( 'description' ), true ),
 				'privacy'     => $this->sanitize_album_privacy( (string) $request->get_param( 'privacy' ) ),
 			)
 		);
@@ -1095,7 +1109,7 @@ class MediaController extends BaseRestController {
 
 		$title = $request->get_param( 'title' );
 		if ( null !== $title ) {
-			$title = sanitize_text_field( (string) $title );
+			$title = self::typed_text( $title );
 			if ( '' === $title ) {
 				return new WP_Error( 'bn_album_title_required', __( 'An album needs a name.', 'buddynext' ), array( 'status' => 422 ) );
 			}
@@ -1104,7 +1118,7 @@ class MediaController extends BaseRestController {
 
 		$desc = $request->get_param( 'description' );
 		if ( null !== $desc ) {
-			$album_fields['description'] = sanitize_textarea_field( (string) $desc );
+			$album_fields['description'] = self::typed_text( $desc, true );
 		}
 
 		// Renaming an album must run the same banned-words / blocklist scan as
