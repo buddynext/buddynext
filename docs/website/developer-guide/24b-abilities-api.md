@@ -343,12 +343,33 @@ Registered only while Webhooks is on. The signing secret is answered once, by `c
 | `buddynext-membership/cancel-member-subscription` (stops the charges at the payment provider and ends access; no refund) | POST | `id`*, `sub_id`*, `confirm`* | `cancelled` | POST `/buddynext-pro/v1/users/{id}/subscriptions/{sub_id}/cancel` |
 | `buddynext-membership/get-overview` | GET | none | `plans`, `paying_members`, `mrr`, `received_last_30_days` | GET `/buddynext-pro/v1/membership/overview` |
 | `buddynext-membership/list-all-plans` | GET | `page`, `per_page`, `status`, `search` | `items`, `total` | GET `/buddynext-pro/v1/tiers` |
-| `buddynext-membership/create-plan` | POST | `slug`*, `name`*, `description`, `sort_order`, `annual_price`, `annual_enabled` | `id`, `slug`, `name`, `status` | POST `/buddynext-pro/v1/tiers` |
+| `buddynext-membership/create-plan` | POST | `slug`*, `name`*, `description`, `sort_order`, `price`, `billing_type`, `billing_interval`, `annual_price`, `annual_enabled`, `trial_days`, `is_free`, `points_price`, `status`, `entitlements`, `space_ids` | `id`, `slug`, `name`, `status` | POST `/buddynext-pro/v1/tiers` |
 | `buddynext-membership/delete-plan` | DELETE | `id`*, `confirm`* | `deleted` | DELETE `/buddynext-pro/v1/tiers/{id}` |
 | `buddynext-membership/get-billing-details` | GET | `id`* | `billing_first_name`, `billing_last_name`, `billing_company`, `billing_country`, `billing_address_1`, `billing_address_2`, `billing_city`, `billing_state`, `billing_postcode`, `billing_email`, `billing_phone`, `billing_gst`, `tax_exempt` | GET `/buddynext-pro/v1/users/{id}/billing-details` |
 | `buddynext-membership/update-billing-details` | POST | `id`*, `billing_first_name`, `billing_last_name`, `billing_company`, `billing_country`, `billing_address_1`, `billing_address_2`, `billing_city`, `billing_state`, `billing_postcode`, `billing_email`, `billing_phone`, `billing_gst`, `tax_exempt` | `billing_first_name`, `billing_last_name`, `billing_company`, `billing_country`, `billing_address_1`, `billing_address_2`, `billing_city`, `billing_state`, `billing_postcode`, `billing_email`, `billing_phone`, `billing_gst`, `tax_exempt` | POST `/buddynext-pro/v1/users/{id}/billing-details` |
 | `buddynext-membership/correct-invoice` | POST | `id`*, `billing_first_name`, `billing_last_name`, `billing_company`, `billing_country`, `billing_address_1`, `billing_address_2`, `billing_city`, `billing_state`, `billing_postcode`, `billing_email`, `billing_phone`, `billing_gst` | `changed` | POST `/buddynext-pro/v1/membership/invoices/{id}/billing` |
 | `buddynext-membership/get-tax-report` | GET | `from`, `to` | `rows` | GET `/buddynext-pro/v1/membership/tax-report` |
+| `buddynext-membership/get-plan` | GET | `id`* | `id`, `slug`, `name`, `price`, `status`, `entitlements`, `space_ids` | GET `/buddynext-pro/v1/tiers/{id}` |
+| `buddynext-membership/update-plan` | POST | `id`*, `name`, `description`, `sort_order`, `price`, `billing_type`, `billing_interval`, `annual_price`, `annual_enabled`, `trial_days`, `is_free`, `points_price`, `status`, `entitlements`, `space_ids` | `id`, `slug`, `name`, `price`, `status`, `entitlements`, `space_ids` | PUT `/buddynext-pro/v1/tiers/{id}` |
+| `buddynext-membership/list-plan-features` | GET | none | `items`, `total` | GET `/buddynext-pro/v1/admin/plan-features` |
+| `buddynext-membership/set-space-plans` | POST | `id`*, `plans`*, `confirm`* | `id`, `plans` | PUT `/buddynext-pro/v1/admin/spaces/{id}/plans` |
+| `buddynext-membership/list-subscriptions` | GET | `page`, `per_page`, `status`, `search`, `plan_id` | `items`, `total` | GET `/buddynext-pro/v1/admin/subscriptions` |
+| `buddynext-membership/change-end-date` | POST | `id`*, `days`, `date`, `confirm`* | `id`, `user_id`, `member`, `plan_id`, `plan`, `status`, `source`, `started_at`, `expires_at` | POST `/buddynext-pro/v1/admin/subscriptions/{id}/end-date` |
+| `buddynext-membership/list-orders` | GET | `page`, `per_page`, `status`, `search` | `items`, `total` | GET `/buddynext-pro/v1/admin/orders` |
+| `buddynext-membership/record-offline-order` | POST | `user_id`*, `plan_id`*, `amount`*, `reference`*, `billing_region`, `confirm`* | `id`, `number`, `user_id`, `member`, `plan_id`, `plan`, `gateway`, `amount`, `discount`, `tax`, `total`, `refunded`, `currency`, `status`, `reference`, `created_at` | POST `/buddynext-pro/v1/admin/orders` |
+| `buddynext-membership/export-billing` | GET | `what`*, `offset`, `status`, `search`, `plan_id` | `csv`, `has_more`, `next_offset` | GET `/buddynext-pro/v1/admin/billing-export` |
+| `buddynext-membership/list-billing-alerts` | GET | none | `still_charged`, `refunds` | GET `/buddynext-pro/v1/admin/billing-alerts` |
+| `buddynext-membership/clear-billing-alerts` | DELETE | `kind`*, `through`, `confirm`* | `still_charged`, `refunds` | DELETE `/buddynext-pro/v1/admin/billing-alerts` |
+| `buddynext-membership/list-coupons` | GET | `page`, `per_page` | `items`, `total` | GET `/buddynext-pro/v1/admin/coupons` |
+| `buddynext-membership/create-coupon` | POST | `code`*, `type`*, `value`*, `plan_ids`, `max_redemptions`, `expires_on`, `active` | `id`, `code`, `type`, `value`, `plan_ids`, `max_redemptions`, `redeemed`, `expires_at`, `active` | POST `/buddynext-pro/v1/admin/coupons` |
+| `buddynext-membership/update-coupon` | POST | `id`*, `code`, `type`, `value`, `plan_ids`, `max_redemptions`, `expires_on`, `active` | `id`, `code`, `type`, `value`, `plan_ids`, `max_redemptions`, `redeemed`, `expires_at`, `active` | PUT `/buddynext-pro/v1/admin/coupons/{id}` |
+| `buddynext-membership/delete-coupon` | DELETE | `id`*, `confirm`* | `deleted` | DELETE `/buddynext-pro/v1/admin/coupons/{id}` |
+| `buddynext-membership/list-tax-rates` | GET | none | `items`, `total` | GET `/buddynext-pro/v1/admin/tax-rates` |
+| `buddynext-membership/save-tax-rate` | POST | `region`*, `taxes`* | `items`, `total` | PUT `/buddynext-pro/v1/admin/tax-rates` |
+| `buddynext-membership/delete-tax-rate` | DELETE | `region`*, `confirm`* | `deleted` | DELETE `/buddynext-pro/v1/admin/tax-rates` |
+| `buddynext-membership/restore-pricing-page` | POST | none | `changed` | POST `/buddynext-pro/v1/admin/pricing-page/restore` |
+| `buddynext-membership/get-plan-courses` | GET | `id`* | `id`, `course_ids`, `learnomy_space_id` | GET `/buddynext-pro/v1/admin/plans/{id}/courses` |
+| `buddynext-membership/set-plan-courses` | POST | `id`*, `course_ids`, `learnomy_space_id`, `give_to_current_members`, `confirm`* | `id`, `course_ids`, `learnomy_space_id` | PUT `/buddynext-pro/v1/admin/plans/{id}/courses` |
 
 ### Community email (Pro)
 
@@ -410,6 +431,20 @@ Registered only while Analytics is on.
 | `buddynext-members/list-member-labels` | GET | `user_id`* | `items`, `total` | GET `/buddynext-pro/v1/users/{user_id}/labels` |
 | `buddynext-members/remove-label` | DELETE | `user_id`*, `slug`*, `confirm`* | `unassigned` | DELETE `/buddynext-pro/v1/users/{user_id}/labels/{slug}` |
 
+### Scheduled posts and added reactions (Pro)
+
+Each is registered only while its feature is on.
+
+| Ability | Verb | Input (`*` required) | Returns | Backing route |
+|---|---|---|---|---|
+| `buddynext-feed/cancel-scheduled-post` | DELETE | `id`*, `confirm`* | `cancelled` | POST `/buddynext-pro/v1/admin/scheduled-posts/{id}/cancel` |
+| `buddynext-feed/publish-scheduled-post` | POST | `id`*, `confirm`* | `published` | POST `/buddynext-pro/v1/admin/scheduled-posts/{id}/publish` |
+| `buddynext-feed/publish-due-posts` | POST | `confirm`* | `published` | POST `/buddynext-pro/v1/admin/scheduled-posts/publish-due` |
+| `buddynext-feed/list-custom-reactions` | GET | none | `items`, `total` | GET `/buddynext-pro/v1/admin/reactions` |
+| `buddynext-feed/add-custom-reaction` | POST | `slug`*, `label`* | `items`, `total` | POST `/buddynext-pro/v1/admin/reactions` |
+| `buddynext-feed/order-custom-reactions` | POST | `slugs`* | `items`, `total` | PUT `/buddynext-pro/v1/admin/reactions/order` |
+| `buddynext-feed/remove-custom-reaction` | DELETE | `slug`*, `confirm`* | `deleted` | DELETE `/buddynext-pro/v1/admin/reactions/{slug}` |
+
 ### AI usage and connection tests (Pro)
 
 Each is registered only while its feature is on: AI, Realtime, Push.
@@ -419,6 +454,8 @@ Each is registered only while its feature is on: AI, Realtime, Push.
 | `buddynext/get-ai-usage` | GET | `days` | `days` | GET `/buddynext-pro/v1/ai/usage` |
 | `buddynext/test-realtime` | POST | none | `ok`, `message` | POST `/buddynext-pro/v1/realtime/test-connection` |
 | `buddynext/test-push` | POST | none | `delivered` | POST `/buddynext-pro/v1/me/push-tokens/test` |
+| `buddynext/test-ai` | POST | none | `text`, `embeddings` | POST `/buddynext-pro/v1/admin/ai/test` |
+| `buddynext-moderation/review-reports-now` | POST | `confirm`* | `started` | POST `/buddynext-pro/v1/admin/ai/review-reports` |
 
 ## Annotations
 
