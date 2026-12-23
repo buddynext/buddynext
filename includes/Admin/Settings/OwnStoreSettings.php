@@ -23,6 +23,7 @@ use BuddyNext\Auth\SocialLogin;
 use BuddyNext\Contracts\ProvidesSettings;
 use BuddyNext\Core\FeatureRegistry;
 use BuddyNext\Core\PluginIsolation;
+use BuddyNext\Messages\MessagesData;
 use BuddyNext\Notifications\EmailDefaults;
 use BuddyNext\Notifications\EmailSender;
 use BuddyNext\Reactions\ReactionService;
@@ -108,7 +109,7 @@ final class OwnStoreSettings implements ProvidesSettings {
 						'label'             => $labels[ $slug ],
 						'hint'              => $locked ? __( 'Another plugin owns this switch; it must be active and is changed there.', 'buddynext' ) : (string) ( $feature['description'] ?? '' ),
 						'default'           => FeatureRegistry::TIER_DEFAULT_ON === $feature['tier'],
-						'value_callback'    => static fn(): bool => $registry->is_enabled( $slug ),
+						'value_callback'    => static fn(): bool => $messages && ! $locked ? ! MessagesData::switched_off() : $registry->is_enabled( $slug ), // The saved switch: the engine itself starts and stops with the next page.
 						'disabled_callback' => static fn(): bool => $locked,
 					)
 				);

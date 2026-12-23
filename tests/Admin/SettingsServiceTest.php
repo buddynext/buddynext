@@ -139,6 +139,24 @@ class SettingsServiceTest extends AbilityParityTestCase {
 		$this->assertSame( 1, (int) get_option( AccessWebhookController::OPT_ROLE_REVIEWED ) );
 	}
 
+	public function test_a_number_of_0_or_1_reaches_its_setting_through_the_ability(): void {
+		$this->sign_in_admin();
+		update_option( 'buddynext_terms_page_id', self::factory()->post->create( array( 'post_type' => 'page' ) ) );
+		$answer = wp_get_ability( 'buddynext/update-settings' )->execute( array( 'settings' => array( 'buddynext_terms_page_id' => 0 ) ) );
+		$this->assertNotWPError( $answer );
+		$this->assertSame( 0, (int) get_option( 'buddynext_terms_page_id' ) );
+		$answer = wp_get_ability( 'buddynext/update-settings' )->execute(
+			array(
+				'dry_run'  => true,
+				'settings' => array(
+					'buddynext_terms_page_id' => 1,
+					'buddynext_feature_pwa'   => false,
+				),
+			)
+		);
+		$this->assertSame( array( 'buddynext_terms_page_id' ), array_keys( $answer->get_error_data()['errors'] ), 'A page that does not exist is refused by its own rule, and false is still a switch.' );
+	}
+
 	public function test_two_pages_cannot_take_one_address(): void {
 		$this->sign_in_admin();
 		$before = $this->value( 'buddynext_slug_spaces' );

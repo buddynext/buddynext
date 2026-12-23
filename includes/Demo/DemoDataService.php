@@ -211,8 +211,8 @@ class DemoDataService {
 	/**
 	 * Short-circuit wp_mail() when every recipient is a demo address.
 	 *
-	 * Demo members use the reserved `.invalid` domain, which can never be
-	 * delivered, so a welcome mail, digest or notice to them is only noise (and a
+	 * Demo members, ours and those other plugins add, use the reserved `.invalid`
+	 * and `example.test` domains, which can never be delivered, so a welcome mail, digest or notice to them is only noise (and a
 	 * bounce on a real mail setup). Registered for the whole request lifetime,
 	 * because queued mail to demo members runs long after the seeder returns.
 	 *
@@ -226,7 +226,7 @@ class DemoDataService {
 			return $short_circuit;
 		}
 		foreach ( $to as $addr ) {
-			if ( ! str_ends_with( strtolower( rtrim( $addr, '> ' ) ), '@buddynext-demo.invalid' ) ) {
+			if ( ! preg_match( '/(\.invalid|@example\.test)$/i', rtrim( (string) $addr, '> ' ) ) ) {
 				return $short_circuit;
 			}
 		}

@@ -143,6 +143,24 @@ class DemoServiceTest extends AbilityParityTestCase {
 		$this->assertSame( $before, $this->counts() );
 	}
 
+	/**
+	 * @dataProvider recipients
+	 */
+	public function test_no_demo_member_of_any_plugin_gets_mail( $to, bool $skipped ): void {
+		$this->assertSame( $skipped ? true : null, \BuddyNext\Demo\DemoDataService::skip_demo_mail( null, array( 'to' => $to ) ) );
+	}
+
+	public static function recipients(): array {
+		return array(
+			'ours'               => array( 'a@buddynext-demo.invalid', true ),
+			'another plugin'     => array( 'Demo <a@wb-gam-demo.invalid>', true ),
+			'event guest'        => array( array( 'a@example.test' ), true ),
+			'a member'           => array( 'a@example.com', false ),
+			'one real among two' => array( 'a@x.invalid, b@example.com', false ),
+			'looks like it'      => array( 'a@invalid.com', false ),
+		);
+	}
+
 	public function test_wrong_input_adds_nothing(): void {
 		$before = $this->counts();
 		foreach ( array(

@@ -24,7 +24,8 @@ final class OwnerAbilities {
 	 * @param Registry $registry The shared registry.
 	 */
 	public function register( Registry $registry ): void {
-		$value = array( 'type' => array( 'boolean', 'integer', 'string', 'array', 'null' ) );
+		// Core casts to the first type that fits, and 0 and 1 fit boolean: numbers go before it.
+		$value = array( 'type' => array( 'string', 'integer', 'boolean', 'array', 'null' ) );
 
 		$registry->add(
 			'buddynext/get-settings',

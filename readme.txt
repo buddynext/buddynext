@@ -98,6 +98,8 @@ Direct messaging and media are powered by the MediaVerse companion plugin. Buddy
 * Improve  - The question before you block a member also says what Career Board, Eventonomy, WB Listora and Jetonomy will hide.
 * Improve  - An email address confirmed through Learnomy's link counts as confirmed here too, so a student does not need a second email. Needs Learnomy 2.5.0.
 * Improve  - A member who waits for approval can log in to buy and take a Learnomy course, while the community stays closed to them until you approve. Needs Learnomy 2.5.0.
+* Fix      - AI tools can set a number setting to 0 or 1, such as no Terms of Service page; it was refused before.
+* Fix      - Demo members added by our other plugins no longer get a welcome email.
 * Fix      - Renaming an item of the account menu is kept when you save the Navigation screen again.
 * Fix      - The short search address keeps a "<" in the search word.
 * Fix      - With Admin Approval on, a sign-up through Career Board's or Jetonomy's own form, or WordPress's form, also waits for approval.
