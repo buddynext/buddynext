@@ -284,6 +284,49 @@ class IsolationAdmin {
 	}
 
 	/**
+	 * The plugins an owner may keep off community pages: installed, and not our own family.
+	 *
+	 * @return array<string, string> Plugin basename => name.
+	 */
+	public static function strippable(): array {
+		if ( ! function_exists( 'get_plugins' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/plugin.php';
+		}
+		return array_map(
+			static fn( array $plugin ): string => (string) $plugin['Name'],
+			array_diff_key( get_plugins(), array_flip( PluginIsolation::essentials() ) )
+		);
+	}
+
+	/**
+	 * Store the switch and the skip list: the one save behind this screen and the settings service.
+	 *
+	 * @param bool    $enabled Whether isolation is on.
+	 * @param mixed[] $strip   Submitted basenames; anything not strippable is dropped.
+	 * @return bool Whether the stored list is the asked one.
+	 */
+	public static function store( bool $enabled, array $strip ): bool {
+		$strip = array_values( array_unique( array_intersect( array_map( 'trim', array_filter( $strip, 'is_string' ) ), array_keys( self::strippable() ) ) ) );
+		sort( $strip );
+		update_option( PluginIsolation::OPTION_STRIP, $strip, false );
+
+		// Autoloaded (true): the mu-plugin and is_enabled() read it on every front-end
+		// request, so it must ride the autoloaded-options cache rather than hitting the
+		// DB each time (card 10264291719).
+		update_option( PluginIsolation::OPTION_ENABLED, $enabled ? '1' : '0', true );
+
+		// The mirror the mu-plugin reads is rebuilt from the owner strip list, so the
+		// change takes effect on the very next front-end request rather than
+		// whenever the next `init` sync happens to run.
+		( new PluginIsolation() )->sync_option();
+
+		// The drop-in exists only while isolation is on: write or remove it with the save.
+		Installer::install_mu_plugin();
+
+		return PluginIsolation::owner_strip_list() === $strip;
+	}
+
+	/**
 	 * Persist the owner's skip (strip) selection.
 	 *
 	 * Only genuinely-installed basenames are stored, so a stale form or a
@@ -299,53 +342,14 @@ class IsolationAdmin {
 		}
 		check_admin_referer( 'bn_isolation_save' );
 
-		if ( ! function_exists( 'get_plugins' ) ) {
-			require_once ABSPATH . 'wp-admin/includes/plugin.php';
-		}
-
 		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.ValidatedSanitizedInput.MissingUnslash
 		$submitted = isset( $_POST['strip'] ) && is_array( $_POST['strip'] ) ? wp_unslash( $_POST['strip'] ) : array();
-
-		$installed = get_plugins();
-		$family    = PluginIsolation::essentials();
-		$strip     = array();
-
-		foreach ( $submitted as $basename ) {
-			$basename = is_string( $basename ) ? trim( $basename ) : '';
-
-			// Genuinely installed, and never the in-house family (belt-and-braces —
-			// owner_strip_list() also removes the family at read time).
-			if ( '' === $basename || ! isset( $installed[ $basename ] ) || in_array( $basename, $family, true ) ) {
-				continue;
-			}
-
-			$strip[] = $basename;
-		}
-
-		$strip = array_values( array_unique( $strip ) );
-		sort( $strip );
-
-		$ok = update_option( PluginIsolation::OPTION_STRIP, $strip, false );
-
-		// Master switch. Absent checkbox = off. Autoloaded (true): the mu-plugin
-		// and is_enabled() read it on every front-end request, so it must ride the
-		// autoloaded-options cache rather than hitting the DB each time (card
-		// 10264291719).
-		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce verified above by check_admin_referer().
-		update_option( PluginIsolation::OPTION_ENABLED, empty( $_POST['isolation_enabled'] ) ? '0' : '1', true );
-
-		// The mirror the mu-plugin reads is rebuilt from the owner strip list, so the
-		// change takes effect on the very next front-end request rather than
-		// whenever the next `init` sync happens to run.
-		( new PluginIsolation() )->sync_option();
-
-		// The drop-in exists only while isolation is on: write or remove it with the save.
-		Installer::install_mu_plugin();
+		$ok        = self::store( ! empty( $_POST['isolation_enabled'] ), $submitted );
 
 		wp_safe_redirect(
 			add_query_arg(
 				'bn_isolation',
-				$ok || PluginIsolation::owner_strip_list() === $strip ? 'saved' : 'error',
+				$ok ? 'saved' : 'error',
 				AdminHub::tab_url( 'settings', 'plugin-isolation' )
 			)
 		);

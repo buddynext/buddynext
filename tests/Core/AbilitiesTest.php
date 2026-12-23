@@ -26,6 +26,8 @@ class AbilitiesTest extends \WP_UnitTestCase {
 	 * I repeating changes nothing more, O reaches beyond the site (email, payment).
 	 */
 	private const LABELS = array(
+		'buddynext/get-settings' => 'R-I-',
+		'buddynext/update-settings' => '--I-',
 		'buddynext-feed/get-home-feed'                        => 'R-I-',
 		'buddynext-feed/create-post'                          => '----',
 		'buddynext-feed/update-post'                          => '-DI-',
@@ -184,6 +186,23 @@ class AbilitiesTest extends \WP_UnitTestCase {
 	public function test_one_category_holds_every_ability(): void {
 		$this->assertTrue( wp_has_ability_category( Registry::CATEGORY ) );
 		$this->assertFalse( wp_has_ability_category( 'buddynext-members' ), 'The per-domain categories are gone.' );
+	}
+
+	public function test_an_ability_of_an_older_pro_lands_in_the_one_category(): void {
+		$registry = new Registry();
+		$registry->add_category( Registry::CATEGORY, 'BuddyNext', 'All.' );
+		$registry->add(
+			'buddynext-members/old-pro',
+			array(
+				'label'       => 'Old',
+				'description' => 'Named a category that is gone.',
+				'category'      => 'buddynext-members',
+				'input_schema'  => Registry::input( array() ),
+				'output_schema' => Registry::output( array( 'id' => array( 'type' => 'integer' ) ) ),
+				'rest'        => array( 'GET', '/buddynext/v1/members' ),
+			)
+		);
+		$this->assertSame( Registry::CATEGORY, $registry->abilities()['buddynext-members/old-pro']['category'] );
 	}
 
 	public function test_an_extension_registers_through_the_same_registry(): void {

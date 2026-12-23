@@ -22,6 +22,7 @@ use BuddyNext\Abilities\FeedAbilities;
 use BuddyNext\Abilities\GrowthAbilities;
 use BuddyNext\Abilities\MemberAbilities;
 use BuddyNext\Abilities\ModerationAbilities;
+use BuddyNext\Abilities\OwnerAbilities;
 use BuddyNext\Abilities\Registry;
 use BuddyNext\Abilities\SpaceAbilities;
 
@@ -53,6 +54,7 @@ class Abilities {
 		add_action( 'buddynext_register_abilities', array( new SpaceAbilities(), 'register' ) );
 		add_action( 'buddynext_register_abilities', array( new ModerationAbilities(), 'register' ) );
 		add_action( 'buddynext_register_abilities', array( new GrowthAbilities(), 'register' ) );
+		add_action( 'buddynext_register_abilities', array( new OwnerAbilities(), 'register' ) );
 		add_action( 'wp_abilities_api_categories_init', array( $this, 'do_register_category' ) );
 		add_action( 'wp_abilities_api_init', array( $this, 'do_register' ) );
 	}

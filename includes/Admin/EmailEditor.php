@@ -426,6 +426,18 @@ class EmailEditor {
 	// ── DB helpers ────────────────────────────────────────────────────────────
 
 	/**
+	 * Every stored template row, keyed by type.
+	 *
+	 * @return array<string, object>
+	 */
+	public function all_saved(): array {
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- one short table, read by the settings list only.
+		$rows = (array) $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM %i', $wpdb->prefix . 'bn_email_templates' ) );
+		return array_column( $rows, null, 'type' );
+	}
+
+	/**
 	 * Load a saved template row from bn_email_templates.
 	 *
 	 * Returns null when no override exists (caller should fall back to catalogue).

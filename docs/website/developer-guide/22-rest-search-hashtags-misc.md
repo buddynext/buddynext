@@ -77,6 +77,8 @@ Standalone routes that do not belong to a domain controller.
 | POST | `/invites/import-csv` | manage_options | Upload a CSV and bulk-create invites. Returns `imported`, `queued`, `mail_failed`, `skipped`, `reasons` (`already_invited`, `existing_member`, `invalid`), `errors`, `not_read` and `max_rows`. Served by `InviteController`. |
 | POST | `/companions/install` | install_plugins | Install and activate a catalog companion plugin in one step. Body: `slug` (required). Served by `CompanionController`. |
 | GET | `/admin/slug-check` | manage_options | Probe whether a proposed page slug is available. Params: `slug`, `context`. Served by `SlugCheckController`. |
+| GET | `/admin/settings` | manage_options | Every community setting with its value, default and choices. Params: `search`, `section`, `page`, `per_page` (max 200). Served by `SettingsController`. |
+| POST | `/admin/settings` | manage_options | Change settings, all or nothing. Body: `settings` (id => value, required), `dry_run`. See the Abilities API page. |
 
 Capability detail:
 

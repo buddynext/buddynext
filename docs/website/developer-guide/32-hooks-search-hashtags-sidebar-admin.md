@@ -171,6 +171,7 @@ Narrower hooks around the admin screens, URL routing, the page head, and renderi
 | `buddynext_admin_docs_url` | filter | The admin "Docs" button builds its link. The default points at the guide for the current section and tab. | `string $url, string $section, string $tab` |
 | `buddynext_admin_notice_owner_dirs` | filter | The Hub strips other plugins' admin notices. Add your plugin's directory so its notice survives on Hub screens. | `string[] $dirs` (normalised, trailing-slashed paths) |
 | `buddynext_settings_tabs` | filter | The Settings hub tab strip is built. Register your own section as `slug => label`; the slug must resolve through `PageRouter::settings_url()` and you provide the template. | `array $tabs, string $active` |
+| `buddynext_settings_pages` | filter | `GET /admin/settings` and the settings abilities build their list, in any request. Add your page object (it implements `BuddyNext\Contracts\ProvidesSettings`) so its settings can be found and changed there too. Since 1.3.5. | `ProvidesSettings[] $pages` |
 | `buddynext_settings_tab_reset` | action | An admin resets a settings tab to its declared defaults. | `string $tab, string[] $keys, int $user_id` |
 | `buddynext_export_option_is_sensitive` | filter | The settings export decides whether a BuddyNext option is sensitive and must be left out. | `bool $sensitive, string $name` |
 | `buddynext_export_option_prefixes` | filter | The settings export decides which option-name prefixes it covers, and the import writes only options with one of them. Pro adds its own. | `string[] $prefixes` |

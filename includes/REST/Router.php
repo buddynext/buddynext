@@ -157,6 +157,7 @@ class Router {
 			( new OutboundWebhookController( buddynext_service( 'webhooks' ) ) )->register_routes();
 		}
 		( new SlugCheckController() )->register_routes();
+		( new \BuddyNext\Admin\Settings\SettingsController() )->register_routes();
 		( new RealtimeController() )->register_routes();
 		( new \BuddyNext\Media\MediaController() )->register_routes();
 		( new \BuddyNext\Integrations\CompanionController() )->register_routes();

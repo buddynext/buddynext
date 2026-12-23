@@ -10,7 +10,7 @@ This is different from the permission keys on the Roles screen (`buddynext-feed/
 
 | Fact | Detail |
 |---|---|
-| Names | `buddynext-<domain>/<outcome>`, for example `buddynext-spaces/join-space`. |
+| Names | `buddynext-<domain>/<outcome>`, for example `buddynext-spaces/join-space`. The owner abilities that every Wbcom product has under its own name are `buddynext/<outcome>`, for example `buddynext/get-settings`. |
 | Category | `buddynext`, for all of them, Free and Pro. |
 | Discovery | `GET /wp-json/wp-abilities/v1/abilities` lists them, `GET /wp-json/wp-abilities/v1/abilities/{name}` describes one, `GET /wp-json/wp-abilities/v1/categories` lists the categories. Every BuddyNext ability is exposed to REST (`show_in_rest`) and offered to AI tools (`public`). |
 | Running | `/wp-json/wp-abilities/v1/abilities/{name}/run`. The HTTP verb follows the ability's annotations: `GET` for read-only abilities, `DELETE` for destructive and idempotent ones, `POST` for the rest. |
@@ -74,6 +74,32 @@ add_filter( 'buddynext_ability_public', function ( bool $is_public, string $name
 ## The abilities
 
 `*` marks a required input. The Verb column is the HTTP verb that runs the ability on `/wp-abilities/v1`. "Backing route" is relative to `/wp-json/buddynext/v1` (the Pro ones are written in full).
+
+### Owner: settings (Free)
+
+| Ability | Verb | Input (`*` required) | Returns | Backing route |
+|---|---|---|---|---|
+| `buddynext/get-settings` | GET | `search`, `section`, `per_page`, `page` | `settings` (`id`, `label`, `description`, `section`, `where`, `type`, `value`, `default`, `editable`, `choices`, `min`, `max`), `total`, `pages`, `has_more`, `sections` | GET `/admin/settings` |
+| `buddynext/update-settings` | POST | `settings`* (setting id => new value), `dry_run` | `dry_run`, `changed`, `settings` (`id`, `label`, `old`, `new`, `changed`) | POST `/admin/settings` |
+
+The list is the one the admin screens are built from: general, sign-up, Space, moderation, notification, email, privacy and webhook settings, plus features, appearance, roles, integrations, page addresses, plugin isolation, social login, reactions and the words of every email.
+
+- `search` takes plain words ("who can create spaces"); every word must appear in the setting's name, description, section or choices.
+- A change is all or nothing. When one value is wrong the answer is `400 buddynext_bad_settings`, `data.errors` says what is wrong with each setting, and nothing is changed.
+- `dry_run: true` checks the values and shows old and new without writing.
+- A stored password or key reads as `********`. Sending `********` back keeps it.
+- `editable: false` marks a setting another plugin owns, or one only its screen may change (deleting all data on uninstall). The description says which.
+- `where` is the admin screen of the setting.
+- The order of the navigation menu is not covered; it is arranged on its own screen.
+
+```bash
+curl -s -u "admin:APP-PASSWORD-HERE" -X POST \
+  "https://example.com/wp-json/wp-abilities/v1/abilities/buddynext/update-settings/run" \
+  -H 'Content-Type: application/json' \
+  -d '{"input":{"settings":{"buddynext_reg_mode":"invite"},"dry_run":true}}'
+```
+
+An add-on whose settings page implements `ProvidesSettings` is covered once it is on the `buddynext_settings_pages` filter (see the admin hooks page). A `Section` may carry two callbacks for settings kept outside plain options: `save` (writes the changed values) and `check` (returns a `WP_Error` to refuse them).
 
 ### Feed (Free)
 

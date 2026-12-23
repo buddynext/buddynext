@@ -128,7 +128,7 @@ class NavManager extends AdminPageBase {
 	 *
 	 * @return array<string, array<string, string>>
 	 */
-	private function page_hub_catalogue(): array {
+	public function page_hub_catalogue(): array {
 		// Derived from the hub registry — the single source of truth — so a core
 		// hub and an add-on hub reach this screen the same way. A hub opts in with
 		// admin_managed (false for internal/non-page hubs like onboarding and
@@ -304,26 +304,14 @@ class NavManager extends AdminPageBase {
 	}
 
 	/**
-	 * Persist the Pages & URLs tab — validates slugs against reserved words,
-	 * each other, and existing non-hub content (aborting the whole save on any
-	 * conflict so the admin never gets a half-applied set), then writes each
-	 * hub's slug + optional page option.
+	 * The first hub in a submitted set whose slug is taken, or null when all are free.
 	 *
-	 * @return void
+	 * @param array<string, mixed> $raw Hub key => { slug, page_id, create }, unslashed.
+	 * @return array{on:string, slug:string, kind:string, hub?:string, post_id?:int}|null
 	 */
-	public function handle_save_hub_pages(): void {
-		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_die( esc_html__( 'You do not have permission to perform this action.', 'buddynext' ), 403 );
-		}
-		check_admin_referer( 'bn_save_hub_pages' );
-
-		$pages_url = AdminHub::tab_url( 'settings', 'pages' );
-		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- each field sanitized below.
-		$raw       = (array) wp_unslash( $_POST['bn_hub'] ?? array() );
-		$catalogue = $this->page_hub_catalogue();
-		$seen      = array();
-
-		foreach ( $catalogue as $hub => $cfg ) {
+	public function hub_pages_conflict( array $raw ): ?array {
+		$seen = array();
+		foreach ( $this->page_hub_catalogue() as $hub => $cfg ) {
 			if ( '' === $cfg['slug_opt'] ) {
 				continue;
 			}
@@ -334,27 +322,26 @@ class NavManager extends AdminPageBase {
 			$selected_page_id = absint( ( (array) ( $raw[ $hub ] ?? array() ) )['page_id'] ?? 0 );
 			$conflict         = $this->slug_conflict( $slug, (string) $hub, absint( get_option( $cfg['page_opt'], 0 ) ), $selected_page_id, array_flip( $seen ) );
 			if ( null !== $conflict ) {
-				wp_safe_redirect(
-					add_query_arg(
-						array(
-							'bn_notice'         => 'pages_conflict',
-							'bn_conflict_hub'   => $hub,
-							'bn_conflict_kind'  => $conflict['kind'],
-							'bn_conflict_other' => $conflict['hub'] ?? '',
-							'bn_conflict_page'  => $conflict['post_id'] ?? 0,
-							'bn_conflict_slug'  => $slug,
-						),
-						$pages_url
-					)
+				return $conflict + array(
+					'on'   => (string) $hub,
+					'slug' => (string) $slug,
 				);
-				exit;
 			}
 			$seen[ $slug ] = $hub;
 		}
+		return null;
+	}
 
+	/**
+	 * Write every hub's slug and backing page. The caller has run hub_pages_conflict().
+	 *
+	 * @param array<string, mixed> $raw Hub key => { slug, page_id, create }, unslashed.
+	 * @return bool False when a page the owner asked for could not be created.
+	 */
+	public function store_hub_pages( array $raw ): bool {
 		$create_failed = false;
 		$assigned      = array();
-		foreach ( $catalogue as $hub => $cfg ) {
+		foreach ( $this->page_hub_catalogue() as $hub => $cfg ) {
 			$hub_data       = (array) ( $raw[ $hub ] ?? array() );
 			$effective_slug = '';
 			if ( '' !== $cfg['slug_opt'] ) {
@@ -391,8 +378,46 @@ class NavManager extends AdminPageBase {
 			}
 		}
 
+		return ! $create_failed;
+	}
+
+	/**
+	 * Persist the Pages & URLs tab — validates slugs against reserved words,
+	 * each other, and existing non-hub content (aborting the whole save on any
+	 * conflict so the admin never gets a half-applied set), then writes each
+	 * hub's slug + optional page option.
+	 *
+	 * @return void
+	 */
+	public function handle_save_hub_pages(): void {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'You do not have permission to perform this action.', 'buddynext' ), 403 );
+		}
+		check_admin_referer( 'bn_save_hub_pages' );
+
+		$pages_url = AdminHub::tab_url( 'settings', 'pages' );
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- each field sanitized in hub_pages_conflict() and store_hub_pages().
+		$raw      = (array) wp_unslash( $_POST['bn_hub'] ?? array() );
+		$conflict = $this->hub_pages_conflict( $raw );
+		if ( null !== $conflict ) {
+			wp_safe_redirect(
+				add_query_arg(
+					array(
+						'bn_notice'         => 'pages_conflict',
+						'bn_conflict_hub'   => $conflict['on'],
+						'bn_conflict_kind'  => $conflict['kind'],
+						'bn_conflict_other' => $conflict['hub'] ?? '',
+						'bn_conflict_page'  => $conflict['post_id'] ?? 0,
+						'bn_conflict_slug'  => $conflict['slug'],
+					),
+					$pages_url
+				)
+			);
+			exit;
+		}
+
 		wp_safe_redirect(
-			add_query_arg( 'bn_notice', $create_failed ? 'pages_error' : 'pages_saved', $pages_url )
+			add_query_arg( 'bn_notice', $this->store_hub_pages( $raw ) ? 'pages_saved' : 'pages_error', $pages_url )
 		);
 		exit;
 	}
@@ -530,15 +555,29 @@ class NavManager extends AdminPageBase {
 	 */
 	private function conflict_message(): string {
 		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- read-only notice routing.
-		$catalogue = $this->page_hub_catalogue();
-		$hub       = sanitize_key( wp_unslash( (string) ( $_GET['bn_conflict_hub'] ?? '' ) ) );
-		$other     = sanitize_key( wp_unslash( (string) ( $_GET['bn_conflict_other'] ?? '' ) ) );
-		$kind      = sanitize_key( wp_unslash( (string) ( $_GET['bn_conflict_kind'] ?? '' ) ) );
-		$slug      = sanitize_title( wp_unslash( (string) ( $_GET['bn_conflict_slug'] ?? '' ) ) );
-		$page_id   = absint( $_GET['bn_conflict_page'] ?? 0 );
+		$hub     = sanitize_key( wp_unslash( (string) ( $_GET['bn_conflict_hub'] ?? '' ) ) );
+		$other   = sanitize_key( wp_unslash( (string) ( $_GET['bn_conflict_other'] ?? '' ) ) );
+		$kind    = sanitize_key( wp_unslash( (string) ( $_GET['bn_conflict_kind'] ?? '' ) ) );
+		$slug    = sanitize_title( wp_unslash( (string) ( $_GET['bn_conflict_slug'] ?? '' ) ) );
+		$page_id = absint( $_GET['bn_conflict_page'] ?? 0 );
 		// phpcs:enable WordPress.Security.NonceVerification.Recommended
 
-		$generic = __( 'That URL slug is already used by another hub or an existing page. Nothing was saved: change the slug and try again.', 'buddynext' );
+		return $this->conflict_text( $hub, $slug, $kind, $other, $page_id );
+	}
+
+	/**
+	 * What to tell the owner about a hub_pages_conflict() result.
+	 *
+	 * @param string $hub     Hub that could not be saved.
+	 * @param string $slug    The slug asked for.
+	 * @param string $kind    reserved, hub or page.
+	 * @param string $other   The hub that holds the slug, when kind is hub.
+	 * @param int    $page_id The page or post that holds it, when kind is page.
+	 * @return string Plain text.
+	 */
+	public function conflict_text( string $hub, string $slug, string $kind, string $other = '', int $page_id = 0 ): string {
+		$catalogue = $this->page_hub_catalogue();
+		$generic   = __( 'That URL slug is already used by another hub or an existing page. Nothing was saved: change the slug and try again.', 'buddynext' );
 		if ( ! isset( $catalogue[ $hub ] ) || '' === $slug ) {
 			return $generic;
 		}

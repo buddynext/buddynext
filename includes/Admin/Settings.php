@@ -99,6 +99,27 @@ class Settings extends AdminPageBase implements ProvidesSettings {
 	}
 
 	/**
+	 * The settings tabs this class owns: slug => label.
+	 *
+	 * @return array<string, string>
+	 */
+	public static function tab_labels(): array {
+		return array(
+			'general'       => __( 'General', 'buddynext' ),
+			'features'      => __( 'Features', 'buddynext' ),
+			'registration'  => __( 'Registration & Login', 'buddynext' ),
+			'social'        => __( 'Social', 'buddynext' ),
+			'spaces'        => __( 'Space settings', 'buddynext' ),
+			'notifications' => __( 'Notifications', 'buddynext' ),
+			'email'         => __( 'Email', 'buddynext' ),
+			'moderation'    => __( 'Controls', 'buddynext' ),
+			'integrations'  => __( 'Add-ons', 'buddynext' ),
+			'privacy'       => __( 'Privacy & Data', 'buddynext' ),
+			'webhooks'      => __( 'Webhooks', 'buddynext' ),
+		);
+	}
+
+	/**
 	 * Hook the admin menu and settings registration into WordPress.
 	 *
 	 * @return void
@@ -135,19 +156,7 @@ class Settings extends AdminPageBase implements ProvidesSettings {
 		// the canonical wording; AdminHub's central placement map owns which
 		// section each tab lands in and its order, so this class stays agnostic
 		// of the final information architecture.
-		$tabs = array(
-			'general'       => __( 'General', 'buddynext' ),
-			'features'      => __( 'Features', 'buddynext' ),
-			'registration'  => __( 'Registration & Login', 'buddynext' ),
-			'social'        => __( 'Social', 'buddynext' ),
-			'spaces'        => __( 'Space settings', 'buddynext' ),
-			'notifications' => __( 'Notifications', 'buddynext' ),
-			'email'         => __( 'Email', 'buddynext' ),
-			'moderation'    => __( 'Controls', 'buddynext' ),
-			'integrations'  => __( 'Add-ons', 'buddynext' ),
-			'privacy'       => __( 'Privacy & Data', 'buddynext' ),
-			'webhooks'      => __( 'Webhooks', 'buddynext' ),
-		);
+		$tabs = self::tab_labels();
 		foreach ( $tabs as $slug => $label ) {
 			AdminHub::register_tab(
 				'settings',
@@ -2126,13 +2135,15 @@ class Settings extends AdminPageBase implements ProvidesSettings {
 						array(
 							'key'        => 'buddynext_terms_page_id',
 							'resettable' => false,
-							'type'       => 'select',
+							'type'       => 'number',
 							'label'      => __( 'Terms of Service page', 'buddynext' ),
 							'sanitize'   => 'absint',
-							'hint'       => __( 'Linked from the sign-up consent line.', 'buddynext' ),
+							'hint'       => __( 'Linked from the sign-up consent line. The ID of the page; 0 for none.', 'buddynext' ),
 						)
 					),
-				)
+				),
+				null,
+				static fn( array $changes ): ?\WP_Error => ! $changes['buddynext_terms_page_id'] || 'page' === get_post_type( $changes['buddynext_terms_page_id'] ) ? null : new \WP_Error( 'buddynext_bad_setting', __( 'There is no page with that ID for the Terms of Service.', 'buddynext' ) )
 			),
 			new Section(
 				'registration',

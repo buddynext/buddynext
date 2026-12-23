@@ -147,7 +147,7 @@ final class Registry {
 			$out[ $name ] = array(
 				'label'               => (string) $def['label'],
 				'description'         => (string) $def['description'],
-				'category'            => (string) ( $def['category'] ?? self::CATEGORY ),
+				'category'            => isset( $def['category'], $this->categories[ $def['category'] ] ) ? (string) $def['category'] : self::CATEGORY,
 				'input_schema'        => $input_schema,
 				'output_schema'       => empty( $def['list'] ) ? (array) $def['output_schema'] : self::list_schema( (array) $def['output_schema'] ),
 				'execute_callback'    => static fn( $input = array() ) => self::run( $def, (array) $input ),

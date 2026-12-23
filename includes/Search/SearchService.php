@@ -1579,7 +1579,8 @@ class SearchService {
 			fn( $r ) => array(
 				'object_type' => $r['object_type'],
 				'object_id'   => (int) $r['object_id'],
-				'title'       => $r['title'],
+				// A Space name is stored with < as an entity; a title is plain text (post titles are not stored that way).
+				'title'       => 'space' === $r['object_type'] ? \BuddyNext\Profile\FieldType::plain_text( (string) $r['title'] ) : $r['title'],
 				'content'     => $r['content'] ?? '',
 				'author_id'   => (int) $r['author_id'],
 				'created_at'  => $r['created_at'],

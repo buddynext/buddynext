@@ -398,4 +398,15 @@ class SearchServiceTest extends \WP_UnitTestCase {
 		$this->assertSame( array(), $found( $closed ), 'No privacy service: nothing listed.' );
 		$this->assertSame( 0, $closed['total'] );
 	}
+
+	public function test_a_space_name_is_plain_text_in_a_grouped_and_a_typed_search(): void {
+		$owner = self::factory()->user->create();
+		wp_set_current_user( $owner );
+		$request = new \WP_REST_Request( 'POST', '/buddynext/v1/spaces' );
+		$request->set_body_params( array( 'name' => 'Lanterns a<b club' ) );
+		$id = (int) rest_do_request( $request )->get_data()['id'];
+
+		$titles = array_column( $this->service->search( 'Lanterns', 'space', 10, 1, $owner )['items'], 'title', 'object_id' );
+		$this->assertSame( 'Lanterns a<b club', $titles[ $id ] );
+	}
 }
