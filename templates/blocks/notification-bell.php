@@ -12,7 +12,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
-if ( ! is_user_logged_in() ) {
+// Nor for a member who waits for approval: the list is not open to them yet.
+if ( ! is_user_logged_in() || ( new \BuddyNext\Auth\ApprovalGuard() )->is_pending( get_current_user_id() ) ) {
 	return;
 }
 

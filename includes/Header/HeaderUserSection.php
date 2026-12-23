@@ -123,7 +123,7 @@ final class HeaderUserSection {
 	 * @return string
 	 */
 	public static function messages_link(): string {
-		if ( ! is_user_logged_in() || ! MessagesData::entry_enabled() ) {
+		if ( ! is_user_logged_in() || self::is_waiting() || ! MessagesData::entry_enabled() ) {
 			return '';
 		}
 		$url = PageRouter::messages_url();
@@ -169,7 +169,9 @@ final class HeaderUserSection {
 			return '';
 		}
 
-		$profile_url = PageRouter::profile_url( $user_id );
+		// Waiting for approval: their profile is not open yet, so the name leads to the partner's page.
+		$waiting     = self::is_waiting();
+		$profile_url = $waiting ? ( \BuddyNext\Auth\ApprovalGuard::partner_page( $user_id ) ?: home_url( '/' ) ) : PageRouter::profile_url( $user_id );
 		$avatar      = get_avatar( $user_id, 64, '', $user->display_name, array( 'class' => 'bn-header-user__img' ) );
 
 		$html  = '<div class="bn-header-user">';
@@ -187,7 +189,7 @@ final class HeaderUserSection {
 		$html .= '<div class="bn-header-user__dropdown" role="menu">';
 		$html .= '<div class="bn-header-user__head"><a class="bn-header-user__name" href="' . esc_url( $profile_url ) . '" role="menuitem">' . esc_html( $user->display_name ) . '</a></div>';
 
-		foreach ( self::links( $user_id ) as $link ) {
+		foreach ( $waiting ? array() : self::links( $user_id ) as $link ) {
 			$html .= '<a class="bn-header-user__item" role="menuitem" href="' . esc_url( $link['url'] ) . '">'
 				. '<span class="bn-header-user__item-icon" aria-hidden="true">' . self::icon( $link['icon'] ) . '</span>'
 				. '<span>' . esc_html( $link['label'] ) . '</span></a>';
@@ -200,6 +202,16 @@ final class HeaderUserSection {
 		$html .= '</div></div></div>';
 
 		return $html;
+	}
+
+	/**
+	 * Whether this member still waits for approval: signed in on a partner's pages only
+	 * (ApprovalGuard), where every community link would send them to a sign-in they cannot pass.
+	 *
+	 * @return bool
+	 */
+	private static function is_waiting(): bool {
+		return ( new \BuddyNext\Auth\ApprovalGuard() )->is_pending( get_current_user_id() );
 	}
 
 	/**

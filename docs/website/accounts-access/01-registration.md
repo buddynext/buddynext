@@ -47,6 +47,8 @@ The new member's path depends on two settings: your **Registration Mode** and wh
 - **Closed.** Nobody can create an account, invitation or not. Use this to pause sign-ups entirely.
 
 > **Note:** Learnomy's own sign-up form does not follow these settings, so a student who wants to buy a course is never left waiting. To put it under your registration mode, allowed domains, email confirmation and onboarding, a developer can add `add_filter( 'learnomy_follow_community_flow', '__return_true' );`. It needs Learnomy 2.5.0 or later. Buying a course as a guest is not affected.
+>
+> A member who signed up here and still waits for your approval can also buy. They log in from the course, the checkout or, once they have a course, the normal login page, and are signed in on Learnomy's pages only. The community, messages and notifications stay closed to them until you approve them. The switch above turns this off too. On a WordPress network they wait as before.
 
 > **Important:** WordPress has its own "Anyone can register" setting, under Settings > General, and another plugin (or a hosting default) can flip it behind your back. If it disagrees with your BuddyNext registration mode, sign-ups break silently: BuddyNext can show registration as open while WordPress refuses every single person who tries to join, and you would never know unless someone told you. BuddyNext watches for this and shows an admin notice with a one-click fix when the two disagree. If you see that notice, act on it - it means people are being turned away right now.
 

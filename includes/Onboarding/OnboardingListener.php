@@ -411,6 +411,10 @@ class OnboardingListener implements ListenerInterface {
 	 * @return void
 	 */
 	private function offer_prompt( int $user_id, string $onboarding_url ): void {
+		// Waiting for approval: the wizard is not open to them yet.
+		if ( ( new \BuddyNext\Auth\ApprovalGuard() )->is_pending( $user_id ) ) {
+			return;
+		}
 		if ( (int) get_user_meta( $user_id, self::PROMPT_SNOOZE_META, true ) > time() || ! \BuddyNext\Profile\ProfileService::request_is_a_page_visit() ) {
 			return;
 		}

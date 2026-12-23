@@ -1079,6 +1079,8 @@ class AuthController {
 
 		$identified = \BuddyNext\Profile\Handle::user_for_sign_in( $user_input );
 		$login      = $identified ? $identified->user_login : $user_input;
+		// The app's session is for the community only, so a held account gets none.
+		ApprovalGuard::heading_to( $request->get_param( 'issue_app_password' ) ? null : (string) $request->get_param( 'redirect_to' ) );
 
 		// One budget per ACCOUNT, not per spelling: login name, email, handle and
 		// @handle all reach the same user, so keying on what was typed gave one
@@ -1374,6 +1376,7 @@ class AuthController {
 
 		// The ticket can be minutes old: replay the approval and blocked-network
 		// gates before handing out the cookie, as every other door does.
+		ApprovalGuard::heading_to( (string) $request->get_param( 'redirect_to' ) );
 		$session = buddynext_service( 'session' )->finish_second_factor( (int) $ticket['user'], (bool) $ticket['remember'] );
 		if ( is_wp_error( $session ) ) {
 			return new WP_Error( 'rest_2fa_refused', SessionIssuer::refusal_message( $session ), array( 'status' => 403 ) );
@@ -2547,6 +2550,12 @@ class AuthController {
 	 * @return string Same-origin URL, or the configured default.
 	 */
 	public static function safe_destination( string $requested, int $user_id = 0 ): string {
+		// Waiting for approval: only a partner's page (a course they bought) is open to them.
+		$page = $user_id > 0 && ( new ApprovalGuard() )->is_pending( $user_id ) ? ApprovalGuard::partner_page( $user_id ) : '';
+		if ( '' !== $page ) {
+			return $page;
+		}
+
 		$fallback = \BuddyNext\Core\RedirectSettings::login( \BuddyNext\Core\PageRouter::activity_url() );
 
 		if ( '' === $requested
