@@ -968,7 +968,7 @@ class ProfileService {
 
 			// A form post sends CRLF where the textarea and its maxlength count LF.
 			$value = str_replace( "\r\n", "\n", $value );
-			if ( mb_strlen( \BuddyNext\Profile\FieldType::plain_text( $value ) ) <= $cap ) {
+			if ( mb_strlen( str_replace( '&lt;', '<', $value ) ) <= $cap ) {
 				continue;
 			}
 

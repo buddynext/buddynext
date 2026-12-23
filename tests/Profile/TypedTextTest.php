@@ -65,6 +65,12 @@ class TypedTextTest extends \WP_UnitTestCase {
 		$this->assertSame( self::TYPED, $profile['bio'] );
 	}
 
+	public function test_codes_do_not_get_past_the_word_list(): void {
+		update_option( 'buddynext_banned_words', 'badword' );
+		$this->assertWPError( ( new \BuddyNext\Moderation\SafeguardService() )->check_content( 'a &#98;adword here' ) );
+		$this->assertTrue( ( new \BuddyNext\Moderation\SafeguardService() )->check_content( 'a good word &lt;3' ) );
+	}
+
 	public function test_the_card_keeps_the_rest_of_the_bio(): void {
 		$this->assertSame(
 			'keeps a&lt;b and c>d whole',

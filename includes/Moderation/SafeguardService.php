@@ -256,7 +256,9 @@ class SafeguardService {
 	 * @return bool
 	 */
 	private function banned_words_match( string $pattern, array $words, string $content ): bool {
-		$found = preg_match( $pattern, $content );
+		// A word written with HTML codes reads as the word on the page and in the app.
+		$content = html_entity_decode( $content, ENT_QUOTES | ENT_HTML5, 'UTF-8' ); // decode-ok: only scanned, never printed.
+		$found   = preg_match( $pattern, $content );
 		if ( false === $found ) {
 			// The pattern is Unicode-aware, so one invalid byte makes preg_match fail. A failed match
 			// must never read as "allowed": retry on a cleaned copy, then fall back to plain substrings.
