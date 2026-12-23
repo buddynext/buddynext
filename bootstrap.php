@@ -234,9 +234,9 @@ if ( file_exists( BUDDYNEXT_DIR . 'libs/edd-sl-sdk/edd-sl-sdk.php' )
 }
 
 // Package Signatures (libs/package-signatures, vapvarun/package-signatures 1.0.1): checks that each BuddyNext
-// and BuddyNext Pro update package carries the release signature before WordPress installs it. Warn mode: the
-// result is logged (option package_signatures_log) and the update installs either way. Free registers Pro as
-// well, because WordPress loads buddynext-pro/ before buddynext/ and Pro could not call this itself.
+// and BuddyNext Pro update package carries the release signature before WordPress installs it. Enforce mode: an
+// update without a valid signature is refused and the site stays on its version, so every release of the pair
+// must reach the store signed. Results are logged (option package_signatures_log). Free registers Pro as well, because WordPress loads buddynext-pro/ before buddynext/ and Pro could not call this itself.
 if ( file_exists( BUDDYNEXT_DIR . 'libs/package-signatures/package-signatures.php' ) ) {
 	require_once BUDDYNEXT_DIR . 'libs/package-signatures/package-signatures.php';
 	$buddynext_signed_products = array(
@@ -250,7 +250,7 @@ if ( file_exists( BUDDYNEXT_DIR . 'libs/package-signatures/package-signatures.ph
 				'plugin'   => $buddynext_signed_plugin,
 				'hosts'    => array( 'wbcomdesigns.com', 'updates.wbcomdesigns.com' ),
 				'keys'     => array( 'wbcom-2026-1' => 'kr+2P1WqRbENpZw0BXZmwFnA2tMLi6MlHbBa6jB13U4=' ),
-				'mode'     => 'warn',
+				'mode'     => 'enforce',
 				'fallback' => 'https://wbcomdesigns.com/package-signatures/{product}/{version}/',
 			)
 		);

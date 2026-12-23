@@ -104,6 +104,8 @@ Direct messaging and media are powered by the MediaVerse companion plugin. Buddy
 * Fix      - Renaming an item of the account menu is kept when you save the Navigation screen again.
 * Fix      - The short search address keeps a "<" in the search word.
 * Fix      - With Admin Approval on, a sign-up through Career Board's or Jetonomy's own form, or WordPress's form, also waits for approval.
+* Security - An update to BuddyNext or BuddyNext Pro installs only when it carries our release signature; a changed or unsigned package is refused and the site stays on its version.
+* Security - Update details from our store are read as plain data only.
 * Security - An email confirmation or change-of-address link stops working once the account's address changes, and only the latest request counts.
 * Fix      - Text in BuddyNext blocks and shortcodes is printed exactly as it was typed.
 * Fix      - Links in every email follow your brand colour, in dark mode too, a link colour you typed yourself is kept, and a light brand colour no longer makes the button text hard to read.

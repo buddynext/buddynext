@@ -86,39 +86,6 @@ class Theme extends Updater {
 	}
 
 	/**
-	 * Gets the current version information from the remote site.
-	 *
-	 * @return \stdClass|false
-	 */
-	protected function get_version_from_remote() {
-
-		$request = parent::get_version_from_remote();
-		if ( ! $request ) {
-			return false;
-		}
-
-		if ( isset( $request->sections ) ) {
-			$request->sections = maybe_unserialize( $request->sections );
-		}
-
-		if ( isset( $request->banners ) ) {
-			$request->banners = maybe_unserialize( $request->banners );
-		}
-
-		if ( isset( $request->icons ) ) {
-			$request->icons = maybe_unserialize( $request->icons );
-		}
-
-		if ( ! empty( $request->sections ) ) {
-			foreach ( $request->sections as $key => $section ) {
-				$request->$key = (array) $section;
-			}
-		}
-
-		return $request;
-	}
-
-	/**
 	 * Gets a limited set of data from the API response.
 	 * This is used for the update_themes transient.
 	 *
