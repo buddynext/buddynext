@@ -298,8 +298,8 @@ function audiencePayload( p ) {
 }
 
 /* ── Composer drafts ──────────────────────────────────────────────────────
- * The member's draft lives on the site at /me/drafts: one slot shared with the
- * app, latest save wins, `spaceId` says where it belongs (0 = their own feed).
+ * The member's drafts live on the site at /me/drafts, shared with the app: one per
+ * place, and `spaceId` says which (0 = their own feed, home and profile alike).
  * A copy is kept in localStorage at `bn_composer_draft_{user_id}_{context}` as
  * the offline buffer; `synced: true` marks a copy the site has. Writes are
  * debounced 1.5s after the last keystroke. Publish or discard clears both.
@@ -388,48 +388,29 @@ function clearDraft( userId, dctx ) {
 	} catch ( _e ) {}
 }
 
-/**
- * Does the site draft (GET /me/drafts) belong in this composer? spaceId > 0 is
- * that Space; 0 is the member's own feed, written from home or their profile.
- *
- * @param {Object|null} slot Site draft payload.
- * @param {string}      dctx draftContext() of the composer.
- * @return {boolean}
- */
-function slotFits( slot, dctx ) {
-	if ( ! slot || ! dctx || 'string' !== typeof slot.content || '' === slot.content.trim() ) {
-		return false;
-	}
-	const sid = parseInt( slot.spaceId, 10 ) || 0;
-	return sid > 0 ? 'space-' + sid === dctx : ( 'home' === dctx || 'profile' === dctx );
+/** The /me/drafts path for a composer's own place. */
+function draftPath( dctx ) {
+	return '/me/drafts?space_id=' + ( parseInt( dctx.replace( 'space-', '' ), 10 ) || 0 );
 }
 
 /**
- * Choose what a composer restores once the site draft is known. The site slot is
- * the source. A local copy the site never got (saved offline) wins while it is
- * newer, and is pushed up. An empty slot means the draft was published or
- * discarded on another device, so a copy the site had is dropped. A slot from
- * another place leaves this place's copy alone (one slot, two drafts in progress).
+ * Choose what a composer restores once the site draft for its place is known. The site
+ * is the source. A local copy the site never got (saved offline) wins while it is newer,
+ * and is pushed up. No site draft means it was published or discarded on another device,
+ * so a copy the site had is dropped.
  *
  * @param {Object|null} local readDraft() result.
  * @param {Object|null} slot  Site draft payload ({} when empty).
- * @param {string}      dctx  draftContext() of the composer.
  * @return {{draft:Object|null, push?:boolean, store?:boolean, drop?:boolean}}
  */
-function pickDraft( local, slot, dctx ) {
+function pickDraft( local, slot ) {
 	const own   = local && local.content ? local : null;
-	const empty = ! slot || ! slot.content;
+	const empty = ! slot || 'string' !== typeof slot.content || '' === slot.content.trim();
 	const at    = ( d ) => parseInt( d && d.savedAt, 10 ) || 0;
 	if ( own && ! own.synced && ( empty || at( own ) > at( slot ) ) ) {
 		return { draft: own, push: true };
 	}
-	if ( slotFits( slot, dctx ) ) {
-		return { draft: slot, store: true };
-	}
-	if ( empty ) {
-		return { draft: null, drop: !! own };
-	}
-	return { draft: own };
+	return empty ? { draft: null, drop: !! own } : { draft: slot, store: true };
 }
 
 // Last site write per composer, so a delete queues behind an in-flight save
@@ -463,9 +444,8 @@ function pushDraft( ctx, dctx, payload ) {
 }
 
 /**
- * Clear the site draft after a publish or discard. Only when this composer
- * saved or restored it (hasDraft), so posting in one place never wipes a draft
- * the member keeps in another.
+ * Clear this place's site draft after a publish or discard, when this composer saved
+ * or restored one (hasDraft).
  *
  * @param {Object}  ctx      Composer context.
  * @param {string}  dctx     draftContext().
@@ -476,7 +456,7 @@ function dropSiteDraft( ctx, dctx, hadDraft ) {
 		return;
 	}
 	const key = parseInt( ctx.userId, 10 ) + ':' + dctx;
-	const p   = ( _draftSync.get( key ) || Promise.resolve() ).then( () => restFetch( '/me/drafts', {
+	const p   = ( _draftSync.get( key ) || Promise.resolve() ).then( () => restFetch( draftPath( dctx ), {
 		method: 'DELETE',
 		nonce:  ctx.restNonce,
 		silent: true,
@@ -2428,7 +2408,7 @@ const { state, actions } = store( 'buddynext/post-composer', {
 			// Then the site slot (shared with the app), which is the source.
 			const shown    = ctx.content || '';
 			const textarea = getElement()?.ref?.querySelector( '.bn-composer__prompt' );
-			restFetch( '/me/drafts', { nonce: ctx.restNonce, silent: true } ).then( ( res ) => {
+			restFetch( draftPath( dctx ), { nonce: ctx.restNonce, silent: true } ).then( ( res ) => {
 				if ( ! res || ! res.ok ) {
 					return; // Offline or refused: the local copy stands.
 				}
@@ -2436,7 +2416,7 @@ const { state, actions } = store( 'buddynext/post-composer', {
 				if ( ( ctx.content || '' ) !== shown ) {
 					return;
 				}
-				const pick = pickDraft( local, ( res.data && res.data.payload ) || {}, dctx );
+				const pick = pickDraft( local, ( res.data && res.data.payload ) || {} );
 				if ( pick.drop ) {
 					clearDraft( userId, dctx );
 				}

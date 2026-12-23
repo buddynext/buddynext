@@ -113,37 +113,30 @@ class ComposerDraftContextTest extends \WP_UnitTestCase {
 		return json_decode( $out, true );
 	}
 
-	public function test_site_slot_restores_only_where_it_was_written(): void {
+	public function test_each_composer_reads_and_clears_its_own_place(): void {
 		$this->assertSame(
-			array( true, false, true, true, false, false ),
-			$this->js( '[slotFits({content:"a",spaceId:7},"space-7"),slotFits({content:"a",spaceId:7},"home"),slotFits({content:"a",spaceId:0},"home"),slotFits({content:"a",spaceId:0},"profile"),slotFits({content:"a",spaceId:0},"space-7"),slotFits({content:" ",spaceId:0},"home")]' )
+			array( '/me/drafts?space_id=7', '/me/drafts?space_id=0', '/me/drafts?space_id=0' ),
+			$this->js( '["space-7","home","profile"].map(draftPath)' )
 		);
 	}
 
 	public function test_site_slot_wins_over_a_synced_local_copy(): void {
-		$r = $this->js( 'pickDraft({content:"old",synced:true,savedAt:5},{content:"app",spaceId:0,savedAt:1},"home")' );
+		$r = $this->js( 'pickDraft({content:"old",synced:true,savedAt:5},{content:"app",spaceId:0,savedAt:1})' );
 		$this->assertSame( 'app', $r['draft']['content'] );
 		$this->assertTrue( $r['store'] );
 	}
 
 	public function test_empty_slot_drops_a_copy_the_site_had(): void {
-		$r = $this->js( 'pickDraft({content:"posted elsewhere",synced:true,savedAt:5},{},"home")' );
+		$r = $this->js( 'pickDraft({content:"posted elsewhere",synced:true,savedAt:5},{})' );
 		$this->assertNull( $r['draft'] );
 		$this->assertTrue( $r['drop'] );
 	}
 
 	public function test_offline_copy_survives_and_is_pushed(): void {
-		$r = $this->js( '[pickDraft({content:"offline",savedAt:9},{},"home"),pickDraft({content:"offline",savedAt:9},{content:"older",spaceId:0,savedAt:3},"home"),pickDraft({content:"offline",savedAt:2},{content:"newer",spaceId:0,savedAt:3},"home")]' );
+		$r = $this->js( '[pickDraft({content:"offline",savedAt:9},{}),pickDraft({content:"offline",savedAt:9},{content:"older",spaceId:0,savedAt:3}),pickDraft({content:"offline",savedAt:2},{content:"newer",spaceId:0,savedAt:3})]' );
 		$this->assertSame( 'offline', $r[0]['draft']['content'] );
 		$this->assertTrue( $r[0]['push'] );
 		$this->assertSame( 'offline', $r[1]['draft']['content'] );
 		$this->assertSame( 'newer', $r[2]['draft']['content'], 'An older offline copy loses to the site.' );
-	}
-
-	public function test_slot_for_another_place_leaves_this_copy_alone(): void {
-		$r = $this->js( '[pickDraft({content:"home text",synced:true,savedAt:1},{content:"space text",spaceId:7,savedAt:9},"home"),pickDraft(null,{content:"space text",spaceId:7},"home")]' );
-		$this->assertSame( 'home text', $r[0]['draft']['content'] );
-		$this->assertArrayNotHasKey( 'drop', $r[0] );
-		$this->assertNull( $r[1]['draft'] );
 	}
 }

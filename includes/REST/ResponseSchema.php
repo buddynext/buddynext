@@ -1530,7 +1530,7 @@ final class ResponseSchema {
 	/**
 	 * The current user's composer draft (GET /me/drafts). {payload:<object>}: content,
 	 * composerType, privacy, spaceId, savedAt, linkUrl, pollOptions, contentWarning and
-	 * contentWarningType; an empty slot is an empty object.
+	 * contentWarningType; no draft is an empty object.
 	 *
 	 * @return array<string,mixed>
 	 */

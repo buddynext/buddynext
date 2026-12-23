@@ -93,6 +93,7 @@ Direct messaging and media are powered by the MediaVerse companion plugin. Buddy
 * Improve  - AI tools get short lists: 10 rows at a time with the name, date and link of each, and the address of the page where the site owner finds the rest.
 * Improve  - Abilities for AI tools: only a site administrator can run them, removing or overwriting something needs a confirm, and every ability says whether it reads, removes or sends something.
 * Improve  - A post draft started on the website continues in the app, and the reverse.
+* Improve  - The activity feed and every Space keep their own post draft, so a draft in one place stays when you write or post in another.
 * Improve  - Activating Jetonomy on a BuddyNext site no longer opens Jetonomy's own setup wizard.
 * Improve  - Career Board, Eventonomy and WB Listora send a member on hold to the page that clears the hold.
 * Improve  - Media search results show the photo or video, with the title, description and member on their own lines, and the Media tab has pages.

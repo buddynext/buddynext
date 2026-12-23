@@ -57,9 +57,9 @@ Every route below operates on `get_current_user_id()` and requires a logged-in c
 
 | Method | Path | Auth | Purpose |
 |---|---|---|---|
-| GET | `/me/drafts` | require_auth | Read the caller's composer draft: one slot shared by the web composer and the app (`payload` with content, privacy, spaceId, savedAt, linkUrl, pollOptions, contentWarning, contentWarningType; empty object when none) |
-| POST | `/me/drafts` | require_auth | Save the caller's composer draft (`{payload}`); replaces the slot, latest save wins. An unknown contentWarningType drops the warning |
-| DELETE | `/me/drafts` | require_auth | Clear the caller's composer draft |
+| GET | `/me/drafts` | require_auth | Read the caller's composer draft, one per place, shared by the web composer and the app. `space_id` names the place (0 = their own feed); without it, the draft saved last (`payload` with content, privacy, spaceId, savedAt, linkUrl, pollOptions, contentWarning, contentWarningType; empty object when none) |
+| POST | `/me/drafts` | require_auth | Save the caller's composer draft (`{payload}`); replaces the draft for that `spaceId` only. The 50 most recent places are kept. An unknown contentWarningType drops the warning |
+| DELETE | `/me/drafts` | require_auth | Clear the caller's composer draft for `space_id` (0 = their own feed); without it, the draft saved last |
 | GET | `/me/bookmarks` | require_auth | List the caller's bookmarked posts (gated by the `bookmarks` feature flag, `buddynext_feature_enabled( 'bookmarks' )`) |
 | GET | `/me/shares` | require_auth | List posts the caller has shared |
 

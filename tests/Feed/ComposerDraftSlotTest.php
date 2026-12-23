@@ -22,8 +22,11 @@ class ComposerDraftSlotTest extends \WP_UnitTestCase {
 		wp_set_current_user( $this->member );
 	}
 
-	private function call( string $method, array $payload = array() ): array {
+	private function call( string $method, array $payload = array(), ?int $space_id = null ): array {
 		$req = new WP_REST_Request( $method, '/buddynext/v1/me/drafts' );
+		if ( null !== $space_id ) {
+			$req->set_query_params( array( 'space_id' => $space_id ) );
+		}
 		if ( 'POST' === $method ) {
 			$req->set_header( 'Content-Type', 'application/json' );
 			$req->set_body( (string) wp_json_encode( array( 'payload' => $payload ) ) );
@@ -105,6 +108,49 @@ class ComposerDraftSlotTest extends \WP_UnitTestCase {
 		$this->call( 'POST', array( 'content' => 'x' ) );
 		$this->call( 'DELETE' );
 		$this->assertSame( array(), $this->call( 'GET' )['payload'] );
+	}
+
+	/** Card 10634795790: posting in a space emptied the one slot, and the home draft went with it. */
+	public function test_a_draft_in_one_place_survives_saving_and_posting_in_another(): void {
+		$this->call( 'POST', array( 'content' => 'home', 'spaceId' => 0 ) );
+		$this->call( 'POST', array( 'content' => 'space', 'spaceId' => 7 ) );
+		$this->assertSame( 'home', $this->call( 'GET', array(), 0 )['payload']['content'] );
+		$this->assertSame( 'space', $this->call( 'GET', array(), 7 )['payload']['content'] );
+		$this->call( 'DELETE', array(), 7 );
+		$this->assertSame( array(), $this->call( 'GET', array(), 7 )['payload'] );
+		$this->assertSame( 'home', $this->call( 'GET', array(), 0 )['payload']['content'] );
+		$this->call( 'DELETE', array(), 0 );
+		$this->assertSame( '', get_user_meta( $this->member, 'bn_composer_draft', true ), 'No empty row is left.' );
+	}
+
+	public function test_without_a_place_the_last_saved_draft_is_meant(): void {
+		$this->call( 'POST', array( 'content' => 'space', 'spaceId' => 7 ) );
+		$this->call( 'POST', array( 'content' => 'home', 'spaceId' => 0 ) );
+		$this->call( 'POST', array( 'content' => 'space again', 'spaceId' => 7 ) );
+		$this->assertSame( 'space again', $this->call( 'GET' )['payload']['content'] );
+		$this->call( 'DELETE' );
+		$this->assertSame( 'home', $this->call( 'GET' )['payload']['content'] );
+	}
+
+	public function test_a_draft_from_before_places_is_kept_when_another_is_saved(): void {
+		update_user_meta( $this->member, 'bn_composer_draft', array( 'content' => 'old', 'privacy' => 'public', 'spaceId' => 7, 'savedAt' => 1 ) );
+		$this->call( 'POST', array( 'content' => 'home', 'spaceId' => 0 ) );
+		$this->assertSame( 'old', $this->call( 'GET', array(), 7 )['payload']['content'] );
+	}
+
+	public function test_backslashes_survive_saves_elsewhere(): void {
+		$this->call( 'POST', array( 'content' => 'C:\\\\temp', 'spaceId' => 7 ) );
+		$this->call( 'POST', array( 'content' => 'home', 'spaceId' => 0 ) );
+		$this->call( 'POST', array( 'content' => 'home 2', 'spaceId' => 0 ) );
+		$this->assertSame( 'C:\\\\temp', $this->call( 'GET', array(), 7 )['payload']['content'] );
+	}
+
+	public function test_only_the_most_recent_places_are_kept(): void {
+		for ( $i = 1; $i <= 51; $i++ ) {
+			$this->call( 'POST', array( 'content' => 'd' . $i, 'spaceId' => $i ) );
+		}
+		$this->assertSame( array(), $this->call( 'GET', array(), 1 )['payload'] );
+		$this->assertSame( 'd2', $this->call( 'GET', array(), 2 )['payload']['content'] );
 	}
 
 	public function test_logged_out_is_refused(): void {
