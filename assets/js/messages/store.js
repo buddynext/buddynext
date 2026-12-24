@@ -428,15 +428,16 @@ function parseServerDate( raw ) {
 }
 
 /**
- * The bubble clock exactly as the server prints it: WP's time_format in the site zone.
- * Handles the tokens a time_format uses (g G h H i s a A) and backslash escapes.
+ * An instant exactly as the server prints it: a WP time_format or date_format in the site zone.
+ * Handles the tokens those formats use and backslash escapes.
  * ponytail: offset is today's; a message from across a DST switch reads 1h off until reload.
  * ponytail: am/pm is English, wp_date() localizes it; map through i18n if a locale asks.
  *
- * @param {Date} date Instant to print.
- * @return {string} Formatted clock.
+ * @param {Date}   date     Instant to print.
+ * @param {string} [format] PHP format; the site's time format by default.
+ * @return {string} Formatted text.
  */
-function siteClock( date ) {
+function siteClock( date, format ) {
 	const clock = ( messagesStore.state && messagesStore.state.clock ) || {};
 	const d     = new Date( date.getTime() + ( clock.offset || 0 ) * 1000 );
 	const h     = d.getUTCHours();
@@ -451,7 +452,84 @@ function siteClock( date ) {
 		a: h < 12 ? 'am' : 'pm',
 		A: h < 12 ? 'AM' : 'PM',
 	};
-	return String( clock.format || 'g:i A' ).replace( /\\?./g, ( ch ) => ( ch.length > 1 ? ch[ 1 ] : String( ch in map ? map[ ch ] : ch ) ) );
+	if ( format ) {
+		const names = clock.names || {};
+		const day   = d.getUTCDate();
+		const month = d.getUTCMonth();
+		Object.assign( map, {
+			d: pad( day ),
+			j: day,
+			m: pad( month + 1 ),
+			n: month + 1,
+			Y: d.getUTCFullYear(),
+			y: pad( d.getUTCFullYear() % 100 ),
+			F: ( names.month || [] )[ month ],
+			M: ( names.monthShort || [] )[ month ],
+			l: ( names.day || [] )[ d.getUTCDay() ],
+			D: ( names.dayShort || [] )[ d.getUTCDay() ],
+			S: 10 < day && day < 14 ? 'th' : ( [ 'th', 'st', 'nd', 'rd' ][ day % 10 ] || 'th' ),
+		} );
+	}
+	return String( format || clock.format || 'g:i A' ).replace( /\\?./g, ( ch ) => ( ch.length > 1 ? ch[ 1 ] : String( ch in map ? map[ ch ] : ch ) ) );
+}
+
+/**
+ * The site-zone day of an instant, as dm-message.php prints data-day.
+ *
+ * @param {Date} date Instant.
+ * @return {string} Y-m-d.
+ */
+function siteDay( date ) {
+	return siteClock( date, 'Y-m-d' );
+}
+
+/**
+ * One day line above the first message of each day, as dm-thread-messages.php draws them. Run after messages are added
+ * or removed: it adds missing lines, drops spare ones and renames "Today" once the day has passed.
+ *
+ * @param {HTMLElement} log Message log.
+ * @return {void}
+ */
+function syncDayLines( log ) {
+	const today = siteDay( new Date() );
+	const names = { [ today ]: t( 'today', 'Today' ), [ siteDay( new Date( Date.now() - 86400000 ) ) ]: t( 'yesterday', 'Yesterday' ) };
+	const clock = messagesStore.state.clock || {};
+	const spare = new Set( log.querySelectorAll( '.bn-dm-divider' ) );
+	let last    = '';
+	log.querySelectorAll( '.bn-dm-msg[data-day]' ).forEach( ( msg ) => {
+		const day = msg.dataset.day;
+		if ( ! day || day === last ) {
+			return;
+		}
+		last     = day;
+		let line = msg.previousElementSibling;
+		if ( ! line || ! line.classList.contains( 'bn-dm-divider' ) ) {
+			line           = document.createElement( 'div' );
+			line.className = 'bn-dm-divider';
+			line.setAttribute( 'role', 'separator' );
+			line.appendChild( document.createElement( 'time' ) );
+			log.insertBefore( line, msg );
+		}
+		spare.delete( line );
+		const time       = line.querySelector( 'time' );
+		time.dateTime    = day;
+		// Noon UTC minus the offset siteClock() adds, so the label is that same day in every zone.
+		time.textContent = names[ day ] || siteClock( new Date( Date.parse( day + 'T12:00:00Z' ) - ( clock.offset || 0 ) * 1000 ), clock.dateFormat || 'F j, Y' );
+	} );
+	spare.forEach( ( line ) => line.remove() );
+}
+
+/**
+ * A drawn message with its day, ready for syncDayLines().
+ *
+ * @param {Object} msg    Message row.
+ * @param {number} viewer Viewing user ID.
+ * @return {HTMLElement} The bubble node.
+ */
+function dayMessageNode( msg, viewer ) {
+	const node       = buildMessageNode( msg, viewer );
+	node.dataset.day = siteDay( parseServerDate( msg.created_at_gmt || msg.created_at ) );
+	return node;
 }
 
 /**
@@ -899,6 +977,7 @@ function appendMessage( msg, viewer, force ) {
 	if ( isUnsent( msg ) ) {
 		if ( existing ) {
 			existing.remove();
+			syncDayLines( log );
 		}
 		return;
 	}
@@ -923,7 +1002,8 @@ function appendMessage( msg, viewer, force ) {
 	}
 
 	const atBottom = ( log.scrollHeight - log.scrollTop - log.clientHeight ) < 80;
-	log.appendChild( buildMessageNode( msg, viewer ) );
+	log.appendChild( dayMessageNode( msg, viewer ) );
+	syncDayLines( log );
 	if ( force || atBottom ) {
 		log.scrollTop = log.scrollHeight;
 	}
@@ -1586,6 +1666,7 @@ const messagesStore = store( 'buddynext/messages', {
 				if ( res.ok ) {
 					showDeleted( msgId );
 					msgEl.remove();
+					syncDayLines( logEl() );
 				} else if ( res.status === 410 ) {
 					bnToast( t( 'unsendMsgExpired', 'The time to unsend this message has passed. You can still delete it.' ), { tone: 'danger' } );
 				} else if ( res.status === 403 ) {
@@ -2554,8 +2635,9 @@ const messagesStore = store( 'buddynext/messages', {
 				if ( log.querySelector( '.bn-dm-msg[data-msg-id="' + ( m.id || 0 ) + '"]' ) ) {
 					return;
 				}
-				log.insertBefore( buildMessageNode( m, ctx.userId ), anchor );
+				log.insertBefore( dayMessageNode( m, ctx.userId ), anchor );
 			} );
+			syncDayLines( log );
 			// Keep the same message under the viewport (no scroll jump).
 			log.scrollTop = prevTop + ( log.scrollHeight - prevHeight );
 			if ( list.length < 50 && wrap ) {

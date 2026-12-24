@@ -89,6 +89,9 @@ $msg_ts = is_numeric( $msg_at ) ? (int) $msg_at : strtotime( (string) $msg_at );
 $clock  = '' === (string) $msg_at ? '' : buddynext_date_local( (int) $msg_ts, (string) get_option( 'time_format', 'g:i A' ) );
 $iso    = '' === (string) $msg_at ? '' : gmdate( 'c', $msg_ts );
 
+// The day the line above it is drawn for, in the site zone; store.js reads it when messages come and go.
+$msg_day = '' === $iso ? '' : buddynext_date_local( (int) $msg_ts, 'Y-m-d' );
+
 // A system line ("X added Y") is the engine's note, not anyone's message: a
 // centred line with no avatar, bubble, actions, reactions or receipt.
 $is_system  = 'system' === (string) ( $msg['message_type'] ?? '' );
@@ -122,13 +125,13 @@ do_action( 'buddynext_part_dm_message_before', $args );
 
 if ( $is_system ) :
 	?>
-	<div class="<?php echo esc_attr( $bn_class ); ?>" data-msg-id="<?php echo esc_attr( (string) $msg_id ); ?>" role="note"><?php echo $msg_body; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wp_kses() above. ?></div>
+	<div class="<?php echo esc_attr( $bn_class ); ?>" data-msg-id="<?php echo esc_attr( (string) $msg_id ); ?>" data-day="<?php echo esc_attr( $msg_day ); ?>" role="note"><?php echo $msg_body; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wp_kses() above. ?></div>
 	<?php
 	do_action( 'buddynext_part_dm_message_after', $args );
 	return;
 endif;
 ?>
-<div class="<?php echo esc_attr( $bn_class ); ?>" data-msg-id="<?php echo esc_attr( (string) $msg_id ); ?>">
+<div class="<?php echo esc_attr( $bn_class ); ?>" data-msg-id="<?php echo esc_attr( (string) $msg_id ); ?>" data-day="<?php echo esc_attr( $msg_day ); ?>">
 	<?php if ( ! $is_mine ) : ?>
 		<span class="bn-avatar bn-dm-avatar bn-dm-tone-<?php echo (int) $th_tone; ?>" data-size="sm" aria-hidden="true">
 			<?php if ( false !== strpos( $th_avatar, 'src=' ) ) : ?>

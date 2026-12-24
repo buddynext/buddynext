@@ -1835,14 +1835,22 @@ class AssetService {
 	 * @return void
 	 */
 	private function i18n_messages(): void {
+		global $wp_locale;
 		wp_interactivity_state(
 			'buddynext/messages',
 			array(
-				// Live-drawn bubbles print their clock like the server ones
+				// Live-drawn bubbles and day lines print their time like the server ones
 				// (templates/parts/dm-message.php: wp_date( time_format ) in the site zone).
 				'clock'     => array(
-					'offset' => (int) timezone_offset_get( wp_timezone(), new \DateTime( 'now', new \DateTimeZone( 'UTC' ) ) ),
-					'format' => (string) get_option( 'time_format', 'g:i A' ),
+					'offset'     => (int) timezone_offset_get( wp_timezone(), new \DateTime( 'now', new \DateTimeZone( 'UTC' ) ) ),
+					'format'     => (string) get_option( 'time_format', 'g:i A' ),
+					'dateFormat' => (string) get_option( 'date_format', 'F j, Y' ),
+					'names'      => array(
+						'month'      => array_values( $wp_locale->month_genitive ),
+						'monthShort' => array_values( $wp_locale->month_abbrev ),
+						'day'        => array_values( $wp_locale->weekday ),
+						'dayShort'   => array_values( $wp_locale->weekday_abbrev ),
+					),
 				),
 				// The engine's site-wide download switch (no item = the switch alone),
 				// for live-drawn media whose payload carries no per-item answer.
@@ -1852,6 +1860,8 @@ class AssetService {
 				'i18n'      => array(
 					'reaction'                  => __( 'Reaction', 'buddynext' ),
 					'sendFailed'                => __( 'Could not send. Try again.', 'buddynext' ),
+					'today'                     => __( 'Today', 'buddynext' ),
+					'yesterday'                 => __( 'Yesterday', 'buddynext' ),
 					'composeNewGroup'           => __( 'New group', 'buddynext' ),
 					'composeNewMessage'         => __( 'New message', 'buddynext' ),
 					'composeHint'               => __( 'Search for a person to message.', 'buddynext' ),

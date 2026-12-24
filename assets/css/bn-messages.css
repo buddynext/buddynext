@@ -475,7 +475,7 @@
 	}
 
 	.bn-dm-pane__actions {
-		gap: 0;
+		gap: var(--bn-s1);
 	}
 
 	.bn-dm-pane__actions .bn-btn {
@@ -1773,7 +1773,7 @@
 	}
 
 	.bn-dm-pane__actions {
-		gap: 0;
+		gap: var(--bn-s1);
 	}
 
 	.bn-dm-pane__actions .bn-btn {

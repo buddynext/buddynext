@@ -103,6 +103,7 @@ Direct messaging and media are powered by the MediaVerse companion plugin. Buddy
 * Fix      - Search finds forum topics, events, jobs and listings published before BuddyNext, or before their plugin or BuddyNext Pro was switched on; Rebuild search index includes them.
 * Fix      - A member who has not finished the welcome steps is no longer sent away from a shop checkout or from job, event and listing pages.
 * Fix      - The membership rule for a private community no longer applies while the community is open.
+* Fix      - Messages show the day line at once for a new day, without a reload; Delete conversation moved from the header into Info.
 * Fix      - AI tools can set a number setting to 0 or 1, such as no Terms of Service page; it was refused before.
 * Fix      - Demo members added by our other plugins no longer get a welcome email.
 * Fix      - Removing the demo while it is still being built now asks you to wait, so nothing of it is left behind.

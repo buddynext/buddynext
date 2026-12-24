@@ -48,6 +48,8 @@ test.describe('messages / thread', () => {
             await input.fill(`${text} if a<b & c`);
             await input.press('Enter');
             await expect(thread).toContainText(`${text} if a<b & c`, { timeout: 10_000 });
+            // Drawn live, not on reload: exactly one "Today" line.
+            await expect(thread.locator('.bn-dm-divider', { hasText: 'Today' })).toHaveCount(1);
 
             // EFFECT: exactly one row for THIS message from THIS sender (the thread could echo the
             // text optimistically; a time-window count would pass on anybody's message).

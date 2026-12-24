@@ -161,13 +161,14 @@ do_action( 'buddynext_part_dm_thread_header_before', $args );
 				</button>
 				<span class="bn-tooltip" data-pos="bottom"><?php esc_html_e( 'Info', 'buddynext' ); ?></span>
 			</span>
+		<?php else : // One to one, Delete is inside Info; beside Info it was one slip away. ?>
+			<span class="bn-tooltip-trigger">
+				<button type="button" class="bn-btn" data-variant="ghost" data-size="sm" aria-label="<?php esc_attr_e( 'Delete conversation', 'buddynext' ); ?>" data-wp-on--click="actions.openDeleteConfirm">
+					<?php buddynext_icon( 'trash' ); ?>
+				</button>
+				<span class="bn-tooltip" data-pos="bottom"><?php esc_html_e( 'Delete', 'buddynext' ); ?></span>
+			</span>
 		<?php endif; ?>
-		<span class="bn-tooltip-trigger">
-			<button type="button" class="bn-btn" data-variant="ghost" data-size="sm" aria-label="<?php esc_attr_e( 'Delete conversation', 'buddynext' ); ?>" data-wp-on--click="actions.openDeleteConfirm">
-				<?php buddynext_icon( 'trash' ); ?>
-			</button>
-			<span class="bn-tooltip" data-pos="bottom"><?php esc_html_e( 'Delete', 'buddynext' ); ?></span>
-		</span>
 	</div>
 </header>
 
