@@ -1371,7 +1371,7 @@ class PageRouter {
 			$feed_section = (string) get_query_var( 'bn_feed_section', '' );
 			$feed_action  = (string) get_query_var( 'bn_activity_action', '' );
 			if ( 'bookmarks' === $feed_section ) {
-				$hub_title = __( 'Bookmarks', 'buddynext' );
+				$hub_title = __( 'Saved', 'buddynext' );
 			} elseif ( 'account-status' === $feed_section ) {
 				$hub_title = __( 'Account status', 'buddynext' );
 			} elseif ( 'explore' === $feed_action ) {

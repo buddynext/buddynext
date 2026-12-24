@@ -10,7 +10,7 @@ If you have ever wanted a home for your audience that feels like Facebook, X, or
 
 BuddyNext gives your members the things they expect from a modern social product:
 
-- An **activity feed** where people post text, links, polls, and photos, then react, comment, share, bookmark, and report.
+- An **activity feed** where people post text, links, polls, and photos, then react, comment, share, save, and report.
 - **Spaces** - public or request-to-join communities, each with its own feed, members, and optional forum and media tabs.
 - **Member profiles and a searchable directory** with avatars, cover images, bios, custom fields, and follow or connect actions.
 - **Direct messaging** for private one-to-one conversations (powered by the free MediaVerse companion).
@@ -46,7 +46,7 @@ The free plugin covers everything a community needs to launch and run. Pro adds 
 |------|------------|------|-----|
 | **Activity and posting** | Text, link, and poll posts | Free | Free |
 | | Photo and file posts (via MediaVerse) | Free | Free |
-| | React, comment, share, bookmark, report | Free | Free |
+| | React, comment, share, save, report | Free | Free |
 | | Pin 1 post to your profile | Free | Free |
 | | Edit and delete your own posts | Free | Free |
 | | Admin site-wide announcement | Free | Free |

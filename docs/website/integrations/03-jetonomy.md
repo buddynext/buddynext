@@ -20,7 +20,7 @@ Once Jetonomy is active, these become available to members inside BuddyNext:
 
 ### The Discussions area
 
-A **Discussions** link in the BuddyNext left navigation rail opens the forum home, for members and guests alike. Logged-in members also get **My discussions** in the personal group with Profile and Bookmarks, which opens their own profile **Discussions** tab. Every member profile has that tab, listing the discussions the member has started, with a count badge and an **Open the forum** button. The forum itself (browse, search, leaderboard, new topic) is Jetonomy's own set of pages, which the space tab and feed cards link out to.
+A **Discussions** link in the BuddyNext left navigation rail opens the forum home, for members and guests alike. Logged-in members also get **My discussions** in the personal group with Profile and Saved, which opens their own profile **Discussions** tab. Every member profile has that tab, listing the discussions the member has started, with a count badge and an **Open the forum** button. The forum itself (browse, search, leaderboard, new topic) is Jetonomy's own set of pages, which the space tab and feed cards link out to.
 
 On the pages of a forum that belongs to a space, Jetonomy's breadcrumb starts with a **Back to** link to that space, shown only to people who can see the space.
 

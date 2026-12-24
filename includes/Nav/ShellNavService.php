@@ -134,7 +134,7 @@ class ShellNavService {
 			);
 			$items[] = array(
 				'key'   => 'bookmarks',
-				'label' => __( 'Bookmarks', 'buddynext' ),
+				'label' => __( 'Saved', 'buddynext' ),
 				'url'   => PageRouter::bookmarks_url(),
 				'icon'  => 'bookmark',
 				'show'  => buddynext_feature_enabled( 'bookmarks' ),

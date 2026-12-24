@@ -129,6 +129,8 @@ class WPMediaVerseBridge {
 			return;
 		}
 
+		add_filter( 'mvs_media_response', array( $this, 'add_time_label' ) );
+
 		// Gate DMs on bn_blocks.
 		add_filter( 'mvs_can_send_message', array( $this, 'check_block' ), 10, 3 );
 		// Say why: a suspended sender is told so, not that they were blocked.
@@ -143,6 +145,19 @@ class WPMediaVerseBridge {
 		// A suspended member cannot start a group conversation either. The filter
 		// exists from WPMediaVerse 2.7.1; on older versions it is never fired.
 		add_filter( 'mvs_can_create_conversation', array( $this, 'check_can_create_conversation' ), 10, 2 );
+	}
+
+	/**
+	 * Say when a media item was added in the words the feed uses, for the photo viewer.
+	 *
+	 * @param mixed $data Media REST response.
+	 * @return mixed
+	 */
+	public function add_time_label( $data ) {
+		if ( is_array( $data ) && ! empty( $data['date'] ) ) {
+			$data['bn_time_label'] = \BuddyNext\Core\Dates::relative( (string) $data['date'] );
+		}
+		return $data;
 	}
 
 	/**

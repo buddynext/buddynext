@@ -38,6 +38,7 @@
 		panel = {
 			author:   overlay.querySelector( '[data-bn-lb-author]' ),
 			caption:  overlay.querySelector( '[data-bn-lb-caption]' ),
+			time:     overlay.querySelector( '[data-bn-lb-time]' ),
 			views:    overlay.querySelector( '[data-bn-lb-views]' ),
 			comments: overlay.querySelector( '[data-bn-lb-comments]' ),
 			favorite: overlay.querySelector( '[data-bn-lb-favorite]' ),
@@ -339,7 +340,9 @@
 		clear( panel.comments );
 		applyCommentsAllowed( null );
 		if ( panel.views ) { panel.views.textContent = ''; }
+		if ( panel.time ) { panel.time.textContent = ''; }
 		setFavorite( false );
+		syncFavorite();
 		// Download shows only once the engine says this item allows it.
 		if ( panel.download ) { panel.download.hidden = true; }
 		if ( panel.dmDownload ) { panel.dmDownload.hidden = true; }
@@ -357,6 +360,10 @@
 			m = typedMedia( m );
 			renderAuthor( m, isDM ? panel.dmAuthor : panel.author );
 			renderCaption( m );
+			if ( panel.time ) {
+				panel.time.textContent = m.bn_time_label || '';
+				panel.time.setAttribute( 'datetime', m.date_gmt || '' );
+			}
 			applyAbuseControls( m );
 			applyCommentsAllowed( m );
 			if ( ! isDM ) {
@@ -639,6 +646,7 @@
 				var resolvedPostId = parseInt( res.data.post_id, 10 ) || 0;
 				var alreadySeeded  = ( resolvedPostId > 0 && resolvedPostId === currentPostId );
 				currentPostId      = resolvedPostId;
+				syncFavorite();
 				if ( currentPostId > 0 ) {
 					// Only fetch when the tile did not already tell us, or told us
 					// something different - otherwise this is a second request for an
@@ -652,7 +660,7 @@
 					// same response carries it, so the control paints its real
 					// state on first render instead of starting at "not saved"
 					// and making the member's first click look like a no-op.
-					if ( panel.save ) {
+					if ( panel.save && cfg.canSavePost ) {
 						panel.save.hidden = false;
 						setSaved( !! res.data.bookmarked );
 					}
@@ -778,19 +786,21 @@
 		} ).catch( function () {} );
 	}
 
-	// Single source of truth for the favorite affordance: the pressed state
-	// drives both the filled-heart styling (CSS [aria-pressed="true"]) and the
-	// label, which swaps Favorite ↔ Favorited so the toggle is unmistakable.
+	// One Save per item: a photo that belongs to a post is saved as the post (panel.save).
+	function syncFavorite() {
+		if ( panel.favorite ) { panel.favorite.hidden = !! cfg.canSavePost && currentPostId > 0; }
+	}
+
 	function setFavorite( on ) {
-		var btn = panel.favorite;
+		paintSave( panel.favorite, on );
+	}
+
+	function paintSave( btn, on ) {
 		if ( ! btn ) { return; }
+		var label = on ? ( I18N.saved || 'Saved' ) : ( I18N.save || 'Save' );
 		btn.setAttribute( 'aria-pressed', on ? 'true' : 'false' );
-		var label = btn.querySelector( 'span' );
-		if ( label ) {
-			label.textContent = on
-				? ( I18N.favorited || 'Favorited' )
-				: ( I18N.favorite || 'Favorite' );
-		}
+		btn.setAttribute( 'aria-label', label );
+		btn.title = label;
 	}
 
 	/*
@@ -1558,12 +1568,7 @@
 	 * there is no unavailable state left to explain.
 	 */
 	function setSaved( on ) {
-		var btn = panel.save;
-		if ( ! btn ) { return; }
-		btn.setAttribute( 'aria-pressed', on ? 'true' : 'false' );
-		var label = on ? ( I18N.saved || 'Saved' ) : ( I18N.save || 'Save' );
-		btn.setAttribute( 'aria-label', label );
-		btn.title = label;
+		paintSave( panel.save, on );
 	}
 
 	function toggleSave() {
@@ -1571,7 +1576,7 @@
 
 		var postId = currentPostId;
 		var was    = panel.save && 'true' === panel.save.getAttribute( 'aria-pressed' );
-		setSaved( ! was ); // Optimistic, same as the heart above.
+		setSaved( ! was ); // Optimistic.
 
 		bnApi( '/posts/' + postId + '/bookmark', { method: was ? 'DELETE' : 'POST' } )
 			.then( function () {

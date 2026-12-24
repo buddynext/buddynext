@@ -287,19 +287,13 @@ do_action( 'buddynext_part_space_hero_before', $args );
 				><?php buddynext_icon( 'user-plus' ); ?> <?php esc_html_e( 'Invite', 'buddynext' ); ?></button>
 				<?php endif; ?>
 				<?php if ( $bn_can_manage ) : ?>
-				<a
-					href="<?php echo esc_url( buddynext_space_settings_url( $bn_space->slug ) ); ?>"
-					class="bn-btn"
-					data-variant="secondary"
-					data-size="sm"
-				><?php buddynext_icon( 'settings' ); ?> <?php esc_html_e( 'Settings', 'buddynext' ); ?></a>
-					<?php // The space admin page (stats + shortcuts) had no way in; same audience as Settings. ?>
+					<?php // One way in: the page behind it leads to members, settings and moderation. ?>
 				<a
 					href="<?php echo esc_url( buddynext_space_admin_url( $bn_space->slug ) ); ?>"
 					class="bn-btn"
 					data-variant="secondary"
 					data-size="sm"
-				><?php buddynext_icon( 'shield' ); ?> <?php esc_html_e( 'Admin', 'buddynext' ); ?></a>
+				><?php buddynext_icon( 'settings' ); ?> <?php esc_html_e( 'Manage', 'buddynext' ); ?></a>
 				<?php endif; ?>
 				<?php if ( $bn_can_leave ) : ?>
 				<button

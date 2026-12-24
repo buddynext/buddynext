@@ -283,25 +283,22 @@ class ExploreService {
 	 * Community "pulse" counts for the Explore hero (members, spaces, posts).
 	 *
 	 * Cached for five minutes so the hero never adds query load on a busy
-	 * discovery surface. Each figure is CommunityCounts', the same number
-	 * Community Admin and Insights show.
+	 * discovery surface. Members and posts are CommunityCounts', the same number
+	 * Community Admin and Insights show. Spaces is what this viewer's directory lists
+	 * (cached by SpaceService); the owner's reports count every Space, secret and sub-spaces too.
 	 *
 	 * @return array{members:int, spaces:int, posts:int}
 	 */
 	public function pulse(): array {
 		$cached = get_transient( 'buddynext_explore_pulse' );
-		if ( is_array( $cached ) ) {
-			return $cached;
+		if ( ! is_array( $cached ) ) {
+			$cached = array(
+				'members' => \BuddyNext\Core\CommunityCounts::members(),
+				'posts'   => \BuddyNext\Core\CommunityCounts::posts(),
+			);
+			set_transient( 'buddynext_explore_pulse', $cached, 5 * MINUTE_IN_SECONDS );
 		}
-
-		$pulse = array(
-			'members' => \BuddyNext\Core\CommunityCounts::members(),
-			'spaces'  => \BuddyNext\Core\CommunityCounts::spaces(),
-			'posts'   => \BuddyNext\Core\CommunityCounts::posts(),
-		);
-
-		set_transient( 'buddynext_explore_pulse', $pulse, 5 * MINUTE_IN_SECONDS );
-		return $pulse;
+		return array( 'spaces' => buddynext_service( 'spaces' )->directory_total( get_current_user_id() ) ) + $cached;
 	}
 
 	/**

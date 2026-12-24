@@ -2767,7 +2767,7 @@ function buildSpaceCard( row ) {
 	var ctaEl;
 	if ( isAdminMod ) {
 		ctaEl = document.createElement( 'a' );
-		ctaEl.href = baseUrl + 'settings/';
+		ctaEl.href = baseUrl + 'admin/';
 		ctaEl.className = 'bn-btn';
 		ctaEl.dataset.variant = 'secondary';
 		ctaEl.dataset.size    = 'sm';

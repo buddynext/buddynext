@@ -684,6 +684,31 @@
 	margin-bottom: 0;
 }
 
+/* Appeals: who and when, then the message with its decision below. */
+.bn-appeal-when {
+	display: block;
+	color: var(--bn-a-text-2);
+	font-size: 0.8125rem;
+}
+.bn-appeal-message {
+	margin: 0 0 var(--bn-a-s2);
+	max-width: 72ch;
+}
+.bn-appeal-decision {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--bn-a-s2);
+}
+.bn-appeal-decision .bn-input {
+	flex: 1 1 100%;
+	max-width: 24rem;
+}
+
+/* A two-word action spilled out of its badge in a narrow column. */
+.bn-table-wrap__scroll .bn-badge {
+	white-space: nowrap;
+}
+
 .bn-modlog-field {
 	display: flex;
 	flex-direction: column;

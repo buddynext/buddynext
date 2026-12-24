@@ -100,7 +100,7 @@ $bn_csm_title        = null !== $bn_csm_fixed_parent
 
 			<div class="bn-create-space-form__field">
 				<label for="bn-create-space-slug">
-					<?php esc_html_e( 'Slug', 'buddynext' ); ?>
+					<?php esc_html_e( 'Web address', 'buddynext' ); ?>
 				</label>
 				<input
 					type="text"

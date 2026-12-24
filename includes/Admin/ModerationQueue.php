@@ -792,17 +792,18 @@ class ModerationQueue {
 						<tr>
 							<th><?php esc_html_e( 'Member', 'buddynext' ); ?></th>
 							<th><?php esc_html_e( 'Appeal', 'buddynext' ); ?></th>
-							<th><?php esc_html_e( 'When', 'buddynext' ); ?></th>
-							<th><?php esc_html_e( 'Decision', 'buddynext' ); ?></th>
 						</tr>
 					</thead>
 					<tbody>
 						<?php foreach ( $appeals as $a ) : ?>
 							<tr>
-								<td><?php echo esc_html( buddynext_member_label( (int) $a['user_id'] ) ); ?></td>
-								<td><?php echo esc_html( (string) $a['message'] ); ?></td>
-								<td><?php echo esc_html( $this->ago( (string) ( $a['created_at'] ?? '' ) ) ); ?></td>
 								<td>
+									<?php echo esc_html( buddynext_member_label( (int) $a['user_id'] ) ); ?>
+									<span class="bn-appeal-when"><?php echo esc_html( $this->ago( (string) ( $a['created_at'] ?? '' ) ) ); ?></span>
+								</td>
+								<td>
+									<?php // The decision sits under the words it answers, so both show on a phone without scrolling sideways. ?>
+									<p class="bn-appeal-message"><?php echo esc_html( (string) $a['message'] ); ?></p>
 									<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="bn-appeal-decision">
 										<input type="hidden" name="action" value="bn_mod_appeal_action">
 										<input type="hidden" name="appeal_id" value="<?php echo esc_attr( (string) (int) $a['id'] ); ?>">
@@ -865,7 +866,7 @@ class ModerationQueue {
 				<?php $this->render_log_toolbar( $filters ); ?>
 				<?php if ( empty( $items ) ) : ?>
 					<div class="bn-empty">
-						<p class="bn-empty__title"><?php esc_html_e( 'No moderator actions have been recorded yet', 'buddynext' ); ?></p>
+						<p class="bn-empty__title"><?php echo esc_html( $filters['query'] ? __( 'No actions match these filters', 'buddynext' ) : __( 'No moderator actions have been recorded yet', 'buddynext' ) ); ?></p>
 					</div>
 				<?php else : ?>
 				<div class="bn-table-wrap__scroll">
@@ -964,27 +965,28 @@ class ModerationQueue {
 		// moderator X done?" returned rows where X was the victim. Now: log_target
 		// filters the target member, log_actor filters the moderator (actor), and
 		// log_space filters the space — each with its own visible label below.
-		$target = isset( $_GET['log_target'] ) ? absint( wp_unslash( $_GET['log_target'] ) ) : 0;
-		// Raw (not absint) so an explicit "0" is distinguishable from an empty field:
-		// 0 is the SYSTEM/AI actor and a valid filter ("what did the AI do?"), while
-		// an empty field means all actors (card 10264294456).
-		$actor_raw = isset( $_GET['log_actor'] ) ? sanitize_text_field( wp_unslash( $_GET['log_actor'] ) ) : '';
-		$space     = isset( $_GET['log_space'] ) ? absint( wp_unslash( $_GET['log_space'] ) ) : 0;
-		$since     = isset( $_GET['log_since'] ) ? sanitize_text_field( wp_unslash( $_GET['log_since'] ) ) : '';
+		// Each takes a name, a username, an email or an ID; "0" and "System" are the automated actions, a valid
+		// moderator filter that an empty field is not (card 10264294456).
+		$target = isset( $_GET['log_target'] ) ? sanitize_text_field( wp_unslash( $_GET['log_target'] ) ) : '';
+		$actor  = isset( $_GET['log_actor'] ) ? sanitize_text_field( wp_unslash( $_GET['log_actor'] ) ) : '';
+		$space  = isset( $_GET['log_space'] ) ? sanitize_text_field( wp_unslash( $_GET['log_space'] ) ) : '';
+		$since  = isset( $_GET['log_since'] ) ? sanitize_text_field( wp_unslash( $_GET['log_since'] ) ) : '';
 		// phpcs:enable WordPress.Security.NonceVerification.Recommended
 
 		$query = array();
 		if ( '' !== $action ) {
 			$query['action'] = $action;
 		}
-		if ( $target > 0 ) {
-			$query['user_id'] = $target; // get_log() filters on target_user_id.
+		// A name nobody has must list nothing, not everything: PHP_INT_MAX is an ID no row carries.
+		if ( '' !== $target && '0' !== $target ) {
+			$query['user_id'] = self::find_member( $target ) ?? PHP_INT_MAX; // get_log() filters on target_user_id.
 		}
-		if ( '' !== $actor_raw && is_numeric( $actor_raw ) ) {
-			$query['actor_id'] = (int) $actor_raw; // 0 = System/AI (automated actions).
+		if ( '' !== $actor ) {
+			$is_system         = '0' === $actor || 0 === strcasecmp( $actor, __( 'System', 'buddynext' ) );
+			$query['actor_id'] = $is_system ? 0 : ( self::find_member( $actor ) ?? PHP_INT_MAX );
 		}
-		if ( $space > 0 ) {
-			$query['space_id'] = $space;
+		if ( '' !== $space && '0' !== $space ) {
+			$query['space_id'] = self::find_space( $space ) ?? PHP_INT_MAX;
 		}
 		if ( '' !== $since ) {
 			$query['since'] = $since;
@@ -994,6 +996,89 @@ class ModerationQueue {
 			'page'  => $page,
 			'query' => $query,
 		);
+	}
+
+	/**
+	 * The member an owner typed: an ID, a username, an email, or a display name.
+	 *
+	 * @param string $text What was typed; "Name (@username)" is how the field shows a found member.
+	 * @return int|null User ID, null when nobody matches.
+	 */
+	private static function find_member( string $text ): ?int {
+		if ( ctype_digit( $text ) ) {
+			return (int) $text; // Kept unchecked: the log outlives deleted members.
+		}
+		$login = preg_match( '/\(@(.+)\)$/', $text, $m ) ? $m[1] : ltrim( $text, '@' );
+		$user  = get_user_by( 'login', $login );
+		$user  = $user ? $user : get_user_by( 'email', $text );
+		if ( $user ) {
+			return (int) $user->ID;
+		}
+		foreach ( array( $text, '*' . $text . '*' ) as $search ) {
+			$ids = get_users(
+				array(
+					'search'         => $search,
+					'search_columns' => array( 'display_name' ),
+					'number'         => 1,
+					'fields'         => 'ID',
+				)
+			);
+			if ( $ids ) {
+				return (int) $ids[0];
+			}
+		}
+		return null;
+	}
+
+	/**
+	 * The Space an owner typed: an ID, its web address, or its name.
+	 *
+	 * @param string $text What was typed.
+	 * @return int|null Space ID, null when none matches.
+	 */
+	private static function find_space( string $text ): ?int {
+		if ( ctype_digit( $text ) ) {
+			return (int) $text;
+		}
+		$spaces = buddynext_service( 'spaces' );
+		$space  = $spaces->get_by_slug( sanitize_title( $text ) );
+		$space  = $space ? $space : ( $spaces->list_spaces(
+			array(
+				'search'   => $text,
+				'is_admin' => true,
+				'per_page' => 1,
+			)
+		)[0] ?? null );
+		return $space ? (int) $space['id'] : null;
+	}
+
+	/**
+	 * What a log filter field shows: the member or Space found, or the text that matched nothing.
+	 *
+	 * @param string   $param GET parameter.
+	 * @param int|null $id    Resolved ID, null when the filter is off.
+	 * @return string
+	 */
+	private static function log_field_value( string $param, ?int $id ): string {
+		if ( null === $id ) {
+			return '';
+		}
+		if ( 0 === $id ) {
+			return __( 'System', 'buddynext' );
+		}
+		if ( 'log_space' === $param ) {
+			$space = buddynext_service( 'spaces' )->get( $id );
+			$found = $space ? (string) $space['name'] : '';
+		} else {
+			$user  = get_userdata( $id );
+			$found = $user ? sprintf( '%1$s (@%2$s)', $user->display_name, $user->user_login ) : '';
+		}
+		if ( '' !== $found ) {
+			return $found;
+		}
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- read-only filter echoed back into its own field, escaped at output.
+		return isset( $_GET[ $param ] ) ? sanitize_text_field( wp_unslash( $_GET[ $param ] ) ) : '';
+		// phpcs:enable WordPress.Security.NonceVerification.Recommended
 	}
 
 	/**
@@ -1032,21 +1117,23 @@ class ModerationQueue {
 			}
 		}
 
-		$cur_target = (int) ( $q['user_id'] ?? 0 );
-		$cur_actor  = (int) ( $q['actor_id'] ?? 0 );
-		$cur_space  = (int) ( $q['space_id'] ?? 0 );
+		$cur_target = self::log_field_value( 'log_target', $q['user_id'] ?? null );
+		$cur_actor  = self::log_field_value( 'log_actor', $q['actor_id'] ?? null );
+		$cur_space  = self::log_field_value( 'log_space', $q['space_id'] ?? null );
 		$cur_since  = (string) ( $q['since'] ?? '' );
 		$export_url = wp_nonce_url(
 			add_query_arg(
+				// IDs, so the file holds the rows on screen; 0 (System) is a filter, so only '' is dropped.
 				array_filter(
 					array(
 						'action'     => 'bn_mod_log_export',
 						'log_action' => $cur_action,
-						'log_target' => $cur_target ?: '',
-						'log_actor'  => $cur_actor ?: '',
-						'log_space'  => $cur_space ?: '',
+						'log_target' => (string) ( $q['user_id'] ?? '' ),
+						'log_actor'  => (string) ( $q['actor_id'] ?? '' ),
+						'log_space'  => (string) ( $q['space_id'] ?? '' ),
 						'log_since'  => $cur_since,
-					)
+					),
+					static fn( string $value ): bool => '' !== $value
 				),
 				admin_url( 'admin-post.php' )
 			),
@@ -1077,16 +1164,16 @@ class ModerationQueue {
 				</select>
 				</label>
 				<label class="bn-modlog-field">
-					<span class="bn-label"><?php esc_html_e( 'Moderator ID', 'buddynext' ); ?></span>
-					<input type="number" name="log_actor" class="bn-input" min="0" value="<?php echo esc_attr( $cur_actor ?: '' ); ?>">
+					<span class="bn-label"><?php esc_html_e( 'Moderator', 'buddynext' ); ?></span>
+					<input type="text" name="log_actor" class="bn-input" value="<?php echo esc_attr( $cur_actor ); ?>" placeholder="<?php esc_attr_e( 'Name, username or System', 'buddynext' ); ?>">
 				</label>
 				<label class="bn-modlog-field">
-					<span class="bn-label"><?php esc_html_e( 'Target member ID', 'buddynext' ); ?></span>
-					<input type="number" name="log_target" class="bn-input" min="0" value="<?php echo esc_attr( $cur_target ?: '' ); ?>">
+					<span class="bn-label"><?php esc_html_e( 'Target member', 'buddynext' ); ?></span>
+					<input type="text" name="log_target" class="bn-input" value="<?php echo esc_attr( $cur_target ); ?>" placeholder="<?php esc_attr_e( 'Name, username or email', 'buddynext' ); ?>">
 				</label>
 				<label class="bn-modlog-field">
-					<span class="bn-label"><?php esc_html_e( 'Space ID', 'buddynext' ); ?></span>
-					<input type="number" name="log_space" class="bn-input" min="0" value="<?php echo esc_attr( $cur_space ?: '' ); ?>">
+					<span class="bn-label"><?php esc_html_e( 'Space', 'buddynext' ); ?></span>
+					<input type="text" name="log_space" class="bn-input" value="<?php echo esc_attr( $cur_space ); ?>" placeholder="<?php esc_attr_e( 'Name', 'buddynext' ); ?>">
 				</label>
 				<label class="bn-modlog-field">
 					<span class="bn-label"><?php esc_html_e( 'Show entries since', 'buddynext' ); ?></span>

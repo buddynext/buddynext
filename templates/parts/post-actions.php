@@ -307,7 +307,7 @@ do_action( 'buddynext_part_post_actions_before', $args );
 		<button
 			type="button"
 			class="bn-post-card__action-btn<?php echo $bn_bookmark_pressed ? ' is-bookmarked' : ''; ?>"
-			aria-label="<?php esc_attr_e( 'Bookmark post', 'buddynext' ); ?>"
+			aria-label="<?php esc_attr_e( 'Save post', 'buddynext' ); ?>"
 			aria-pressed="<?php echo $bn_bookmark_pressed ? 'true' : 'false'; ?>"
 			data-wp-on--click="actions.toggleBookmark"
 			data-post-id="<?php echo absint( $bn_actions_post_id ); ?>"
@@ -315,7 +315,7 @@ do_action( 'buddynext_part_post_actions_before', $args );
 			data-wp-bind--aria-pressed="state.bookmarked"
 		>
 			<span aria-hidden="true"><?php buddynext_icon( 'bookmark' ); ?></span>
-			<span class="bn-post-card__action-label"><?php esc_html_e( 'Bookmark', 'buddynext' ); ?></span>
+			<span class="bn-post-card__action-label"><?php esc_html_e( 'Save', 'buddynext' ); ?></span>
 		</button>
 	<?php endif; ?>
 

@@ -756,33 +756,21 @@ foreach ( $builtin_tabs as $bn_t ) {
 	'
 >
 
-	<!-- Space header (mirrors space-home hero shape) -->
 	<?php
-	// Reflect the cover's stored focal framing (pan + zoom) on this header preview
-	// so it matches the public hero, the same object-position + transform:scale the
-	// hero and the reposition modal use.
-	$bn_settings_cover_style = '';
-	if ( ! empty( $space->cover_image_url ) ) {
-		$bn_settings_focal       = \BuddyNext\Spaces\SpaceService::cover_focal( (int) ( $space->id ?? 0 ) );
-		$bn_settings_cover_style = sprintf(
-			'object-fit:cover;object-position:%s%% %s%%;transform:scale(%s);transform-origin:center;',
-			esc_attr( (string) $bn_settings_focal['x'] ),
-			esc_attr( (string) $bn_settings_focal['y'] ),
-			esc_attr( (string) $bn_settings_focal['zoom'] )
-		);
-	}
+	// The Space's own rail, as on every other tab; without a surface the shell falls back to the directory's.
+	\BuddyNext\Sidebar\Surface::set(
+		'space',
+		array(
+			'space_id'   => $space_id,
+			'viewer_id'  => get_current_user_id(),
+			'active_tab' => 'settings',
+		)
+	);
 	?>
+
+	<!-- Space header (mirrors space-home hero shape) -->
 	<div class="bn-sh-header">
-		<div class="bn-sh-cover">
-			<?php if ( ! empty( $space->cover_image_url ) ) : ?>
-				<img
-					src="<?php echo esc_url( $space->cover_image_url ); ?>"
-					alt="<?php echo esc_attr( $space->name ?? '' ); ?>"
-					loading="lazy"
-					style="<?php echo esc_attr( $bn_settings_cover_style ); ?>"
-				>
-			<?php endif; ?>
-		</div>
+		<?php buddynext_get_template( 'parts/space-manage-cover.php', array( 'space' => $space ) ); ?>
 
 		<div class="bn-sh-inner">
 			<div class="bn-sh-avatar" aria-hidden="true">

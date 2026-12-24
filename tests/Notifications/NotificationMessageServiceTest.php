@@ -114,7 +114,7 @@ class NotificationMessageServiceTest extends \WP_UnitTestCase {
 			'daily_digest'           => array( 'bn.daily_digest', 'daily digest' ),
 			'weekly_digest'          => array( 'bn.weekly_digest', 'weekly digest' ),
 			'media_commented'        => array( 'bn.media_commented', 'commented on your media' ),
-			'media_favorited'        => array( 'bn.media_favorited', 'favourited' ),
+			'media_favorited'        => array( 'bn.media_favorited', 'saved' ),
 			// bn.jetonomy_reply was removed in the collect-only fix (bug #10062150983);
 			// Jetonomy owns that notification now, so BN renders no copy for it.
 			'test'                   => array( 'bn.test', 'Test notification' ),

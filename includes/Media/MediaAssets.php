@@ -106,6 +106,7 @@ class MediaAssets {
 				'mvsRest'          => esc_url_raw( rest_url( 'mvs/v1' ) ),
 				'nonce'            => wp_create_nonce( 'wp_rest' ),
 				'userId'           => get_current_user_id(),
+				'canSavePost'      => buddynext_feature_enabled( 'bookmarks' ),
 				// Media reporting is WPMediaVerse's own owner setting (on by default). Ask it, so an
 				// owner who turns it off gets no Report button rather than one that answers 403.
 				'canReport'        => class_exists( '\\WPMediaVerse\\Social\\ReportService' ) && \WPMediaVerse\Social\ReportService::reports_enabled(),
@@ -124,8 +125,6 @@ class MediaAssets {
 				'i18n'             => array(
 					'view'                 => __( 'view', 'buddynext' ),
 					'views'                => __( 'views', 'buddynext' ),
-					'favorite'             => __( 'Favorite', 'buddynext' ),
-					'favorited'            => __( 'Favorited', 'buddynext' ),
 					// Neutral: the same panel shows photos, videos and audio.
 					'noComments'           => __( 'No comments yet.', 'buddynext' ),
 					'allComments'          => __( 'View all comments on the post', 'buddynext' ),

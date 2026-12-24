@@ -45,6 +45,7 @@ test.describe('feed / media lightbox', () => {
     const lbClose = '.bn-lightbox .bn-lightbox__close[data-bn-lb-close]';
     const lbReaction = '.bn-lightbox .bn-lightbox__reaction';
     const lbFavorite = '.bn-lightbox [data-bn-lb-favorite]';
+    const lbSave = '.bn-lightbox [data-bn-lb-save]';
     const lbCommentInput = '.bn-lightbox [data-bn-lb-comment-input]';
     const lbCommentForm = '.bn-lightbox [data-bn-lb-comment-form]';
     const lbComments = '.bn-lightbox [data-bn-lb-comments]';
@@ -230,18 +231,21 @@ test.describe('feed / media lightbox', () => {
 
             // The interaction controls exist for a logged-in member.
             const reaction = page.locator(lbReaction).first();
-            const favorite = page.locator(lbFavorite).first();
-            if (!(await reaction.isVisible().catch(() => false)) || !(await favorite.isVisible().catch(() => false))) {
-                softSkip(testInfo, 'Lightbox interaction controls absent — reactions/favorite may be disabled.');
+            const save = page.locator(lbSave).first();
+            if (!(await reaction.isVisible().catch(() => false))) {
+                softSkip(testInfo, 'Lightbox interaction controls absent — reactions may be disabled.');
                 return;
             }
+            // One Save on a post's photo: the post's own.
+            await expect(save).toBeVisible({ timeout: 8_000 });
+            await expect(page.locator(lbFavorite).first()).toBeHidden();
 
-            // React (first reaction), favorite, and comment.
+            // React (first reaction), save, and comment.
             await reaction.click();
             await expect(reaction).toHaveClass(/is-active/, { timeout: 8_000 });
 
-            await favorite.click();
-            await expect(favorite).toHaveAttribute('aria-pressed', 'true', { timeout: 8_000 });
+            await save.click();
+            await expect(save).toHaveAttribute('aria-pressed', 'true', { timeout: 8_000 });
 
             await page.locator(lbCommentInput).first().fill(commentText);
             await page.locator(lbCommentForm).first().evaluate((f) => (f as HTMLFormElement).requestSubmit());
@@ -254,15 +258,13 @@ test.describe('feed / media lightbox', () => {
             await openFirstTile(page, caption);
 
             await expect(page.locator(lbReaction).first()).toHaveClass(/is-active/, { timeout: 8_000 });
-            await expect(page.locator(lbFavorite).first()).toHaveAttribute('aria-pressed', 'true', { timeout: 8_000 });
+            await expect(page.locator(lbSave).first()).toHaveAttribute('aria-pressed', 'true', { timeout: 8_000 });
             await expect(page.locator(lbComments).locator(lbComment, { hasText: commentText }).first())
                 .toBeVisible({ timeout: 8_000 });
 
             // EFFECT: the three writes, read from the routes themselves rather than the reopened
             // panel. A photo that is a feed post reacts as the POST (lightbox.js reactNow), so
-            // the reaction is the post's; favorite and comment belong to the media item.
-            const [mediaId] = await tileMediaIds(page, caption);
-            expect(mediaId, 'media id on the tile').toBeGreaterThan(0);
+            // the reaction and the save are the post's.
             const rx = await restGet<{ has_reacted?: boolean; count?: number }>(
                 page.request,
                 nonce,
@@ -270,9 +272,8 @@ test.describe('feed / media lightbox', () => {
             );
             expect(rx.body.has_reacted, 'my reaction on the post behind the photo').toBe(true);
             expect(rx.body.count, 'reaction count on the post').toBe(1);
-            const fav = await mvsGet(page, nonce, `/media/${mediaId}/favorite`);
-            expect(fav.status, 'GET mvs/v1 favorite').toBe(200);
-            expect((fav.body as { favorited?: boolean } | null)?.favorited, 'favorite stored on the media item').toBe(true);
+            const saved = await restGet<{ viewer_state?: { is_bookmarked?: boolean } }>(page.request, nonce, `/posts/${postId}`);
+            expect(saved.body.viewer_state?.is_bookmarked, 'the post is in my saved list').toBe(true);
             // A photo that is a feed post keeps its conversation on the post (the lightbox mirrors it there), so the
             // comment is read from the post thread, the one place the card and the lightbox both show it.
             const thread = await restGet<unknown>(page.request, nonce, `/comments?object_type=post&object_id=${postId}`);

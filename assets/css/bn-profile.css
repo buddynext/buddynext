@@ -594,7 +594,9 @@
 }
 
 .bn-more-menu-item {
-	display: block;
+	display: flex;
+	align-items: center;
+	gap: var(--bn-s2);
 	width: 100%;
 	text-align: start;
 	background: none;
@@ -605,6 +607,12 @@
 	cursor: pointer;
 	font-family: var(--bn-p-font-body);
 	line-height: var(--leading-snug);
+}
+.bn-more-menu-item[hidden] { display: none; }
+.bn-more-menu-item svg {
+	flex-shrink: 0;
+	width: 16px;
+	height: 16px;
 }
 .bn-more-menu-item:hover,
 .bn-more-menu-item:focus {
@@ -2002,6 +2010,23 @@ a.bn-space-row:hover .bn-space-name {
 .bn-ep-title-row {
 	grid-column: 1 / -1;
 	margin-block-end: var(--bn-s1);
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	column-gap: var(--bn-s4);
+	align-items: center;
+}
+.bn-ep-title-row .bn-ep-settings-link {
+	grid-column: 2;
+	grid-row: 1 / span 2;
+}
+@media (max-width: 640px) {
+	.bn-ep-title-row { grid-template-columns: minmax(0, 1fr); }
+	.bn-ep-title-row .bn-ep-settings-link {
+		grid-column: 1;
+		grid-row: auto;
+		justify-self: start;
+		margin-block-start: var(--bn-s3);
+	}
 }
 .bn-ep-title {
 	margin: 0;
@@ -2115,7 +2140,7 @@ a.bn-space-row:hover .bn-space-name {
 .bn-ep-cover-remove {
 	width: 44px;
 	height: 44px;
-	border-radius: var(--bn-r-full);
+	border-radius: var(--bn-r-sm);
 	background: var(--bn-cover-btn-bg);
 	color: var(--bn-cover-btn-fg);
 	border: none;

@@ -541,8 +541,8 @@ class NotificationPrefCatalogue {
 				'available'          => array( \BuddyNext\Media\MediaClient::class, 'available' ),
 			),
 			'bn.media_favorited'          => array(
-				'label'              => __( 'Media favourited', 'buddynext' ),
-				'description'        => __( 'Someone favourited media you posted.', 'buddynext' ),
+				'label'              => __( 'Media saved', 'buddynext' ),
+				'description'        => __( 'Someone saved a photo or video you posted.', 'buddynext' ),
 				'group'              => self::GROUP_GROWTH,
 				'default_on_site'    => true,
 				'default_email_freq' => 'weekly',

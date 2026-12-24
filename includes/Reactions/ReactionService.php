@@ -987,28 +987,43 @@ class ReactionService {
 	 */
 	public function count_map( string $object_type, array $object_ids ): array {
 		$object_type = sanitize_key( $object_type );
-		$object_ids  = array_values( array_unique( array_filter( array_map( 'absint', $object_ids ) ) ) );
-
-		$map = array();
-		foreach ( $object_ids as $id ) {
-			$map[ $id ] = 0;
+		$map         = array_map( 'array_sum', $this->counts_map( $object_type, $object_ids ) );
+		foreach ( $map as $id => $cnt ) {
+			wp_cache_set( "count_{$object_type}_{$id}", $cnt, self::CACHE_GROUP, self::CACHE_TTL );
 		}
 
+		return $map;
+	}
+
+	/**
+	 * Per-emoji reaction counts for many objects in ONE query. Warms get_counts(),
+	 * so the reaction chips of a whole page of posts cost this one query.
+	 *
+	 * @since 1.3.5
+	 *
+	 * @param string $object_type Object type (e.g. 'post').
+	 * @param int[]  $object_ids  Object IDs to count.
+	 * @return array<int,array<string,int>> object_id => emoji slug => count (empty where none).
+	 */
+	public function counts_map( string $object_type, array $object_ids ): array {
+		$object_type = sanitize_key( $object_type );
+		$object_ids  = array_values( array_unique( array_filter( array_map( 'absint', $object_ids ) ) ) );
 		if ( empty( $object_ids ) ) {
-			return $map;
+			return array();
 		}
 
 		global $wpdb;
 
+		$map          = array_fill_keys( $object_ids, array() );
 		$placeholders = implode( ',', array_fill( 0, count( $object_ids ), '%d' ) );
 		$params       = array_merge( array( $object_type ), $object_ids );
 
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT object_id, COUNT(*) AS cnt FROM {$wpdb->prefix}bn_reactions
+				"SELECT object_id, emoji, COUNT(*) AS cnt FROM {$wpdb->prefix}bn_reactions
 				 WHERE object_type = %s AND object_id IN ( {$placeholders} )
-				 GROUP BY object_id",
+				 GROUP BY object_id, emoji",
 				$params
 			),
 			ARRAY_A
@@ -1016,14 +1031,36 @@ class ReactionService {
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber
 
 		foreach ( (array) $rows as $row ) {
-			$map[ (int) $row['object_id'] ] = (int) $row['cnt'];
+			$map[ (int) $row['object_id'] ][ $row['emoji'] ] = (int) $row['cnt'];
 		}
 
-		foreach ( $map as $id => $cnt ) {
-			wp_cache_set( "count_{$object_type}_{$id}", $cnt, self::CACHE_GROUP, self::CACHE_TTL );
+		foreach ( $map as $id => $counts ) {
+			wp_cache_set( "counts_{$object_type}_{$id}", $counts, self::CACHE_GROUP, self::CACHE_TTL );
 		}
 
 		return $map;
+	}
+
+	/**
+	 * Every reaction type on an object with its count, most used first; [] when none.
+	 *
+	 * @since 1.3.5
+	 *
+	 * @param string $object_type Object type.
+	 * @param int    $object_id   Object ID.
+	 * @return array<int,array{slug:string,count:int}>
+	 */
+	public function counts_list( string $object_type, int $object_id ): array {
+		$counts = $this->get_counts( $object_type, $object_id );
+		$list   = array();
+		foreach ( $this->top_reactions( $object_type, $object_id, count( self::REACTION_TYPES ) ) as $slug ) {
+			$list[] = array(
+				'slug'  => $slug,
+				'count' => $counts[ $slug ],
+			);
+		}
+
+		return $list;
 	}
 
 	/**

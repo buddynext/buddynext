@@ -43,7 +43,7 @@ Every capability has exactly one on/off switch, and it lives in **BuddyNext > Se
 | Kind | What it means | Examples |
 |------|---------------|----------|
 | Core | Always on, shown locked. | Activity feed, Member profiles, Spaces, Follows, connections, blocks, Notifications, Login + registration, Search index, Moderation |
-| On by default | You can switch it off. | Hashtags, Reactions, Comments, Sidebar widgets, Member onboarding flow, Email verification, Site announcements, Bookmarks, Polls, Re-shares, Installable app (PWA), Scheduled posts |
+| On by default | You can switch it off. | Hashtags, Reactions, Comments, Sidebar widgets, Member onboarding flow, Email verification, Site announcements, Saved posts, Polls, Re-shares, Installable app (PWA), Scheduled posts |
 | Off by default | You switch it on when you need it. | Outbound webhooks (Free); Realtime, Push notifications, AI suite and AI moderation (Pro) |
 
 Two entries behave differently. **Direct messages** shows the state of the switch in MediaVerse (Settings, Messages) and links you there, because MediaVerse runs messaging. **Scheduled posts** is a Free entry: switching it off hides the schedule button in the composer, while posts already scheduled still publish. With BuddyNext Pro active, the Pro capabilities (such as White-label branding, Member labels, Email broadcasts, Drip sequences, Moderation rules, Bulk moderation, Custom reactions and Analytics) appear in the same list.
@@ -85,7 +85,7 @@ The Appearance tab controls your community's brand color, and dark mode rides al
 |---------|------------|
 | Main Navigation | The community nav bar. |
 | Profile Tabs | Every tab on a member's profile, including tabs added by integrations (Portfolio, Discussions and others). Sub-tabs such as Followers are listed under their parent. |
-| Space Tabs | Every tab on a space page, including tabs added by integrations (Discussions, Businesses and others). |
+| Space Tabs | Every tab on a space page, including tabs added by integrations (Discussions, Listings and others). |
 | Mobile Bottom Nav | The bar pinned to the bottom of the screen on phones. |
 | Account Dropdown | The menu behind the avatar in the header. |
 
@@ -106,7 +106,7 @@ Custom links can be added to the Main Navigation. The other four surfaces list t
 
 ### The Account Dropdown (1.0.8)
 
-The header avatar menu is new to this screen in 1.0.8. Previously it was the one navigation surface with no admin control at all - hiding Bookmarks, renaming a link, or reordering the menu meant writing code. It is now a scope like any other, so it hides, renames, reorders, and gates by capability from the same panel as everything else.
+The header avatar menu is new to this screen in 1.0.8. Previously it was the one navigation surface with no admin control at all - hiding Saved, renaming a link, or reordering the menu meant writing code. It is now a scope like any other, so it hides, renames, reorders, and gates by capability from the same panel as everything else.
 
 Links that companion plugins add to the menu (for example Courses, when Learnomy is connected) appear in the manager on their own, so you can hide or rename those too.
 
@@ -131,7 +131,7 @@ The tab bars on profiles, spaces, space settings, member settings and feed filte
 
 ### Mobile menu (1.2.8)
 
-On a phone, the **More** sheet is always there, on any theme. It lists Members, Explore, Messages, Bookmarks and Settings, so they stay reachable even when the bottom bar has no room for them. The sheet is built from the same list as the left rail.
+On a phone, the **More** sheet is always there, on any theme. It lists Members, Explore, Messages, Saved and Settings, so they stay reachable even when the bottom bar has no room for them. The sheet is built from the same list as the left rail.
 
 With Jetonomy active, the bottom bar also shows on Jetonomy's community pages. There it holds Activity, Discussions (marked as the current page), Spaces, then Messages for a member or Log in for a visitor, plus the **More** sheet. Jetonomy's floating Reply button is hidden there, because the Reply link on the topic stays, and the bar slides away while a member is typing a reply. Turning off the Jetonomy navigation integration removes the bar from those pages.
 

@@ -87,7 +87,7 @@ Space behavior is configured under **BuddyNext > Community > Space settings**. T
 
 ## Good to know
 
-- **Slugs are unique.** Two spaces cannot share the same URL slug. If a name produces a slug that already exists, the create attempt is rejected and the member is asked to choose another.
+- **Web addresses are unique.** Two spaces cannot share the same one. If a name produces an address that already exists, the create attempt is rejected and the member is asked to choose another.
 - **The creator becomes the owner.** When a member creates a space they are automatically added as its owner and counted as its first member.
 - **Secret spaces never appear in listings.** They are excluded from the directory and from public space lists, so a non-member has no way to discover one exists.
 - **Banned members cannot rejoin.** If an owner bans a member from a space, that member is blocked from joining again until they are unbanned.

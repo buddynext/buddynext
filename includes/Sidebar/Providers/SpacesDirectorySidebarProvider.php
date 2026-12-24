@@ -402,31 +402,21 @@ class SpacesDirectorySidebarProvider {
 	private function community_pulse( SpaceService $space_service, int $viewer_id ): array {
 		$is_admin = current_user_can( 'manage_options' );
 
-		$all  = $space_service->list_spaces_with_total(
+		$rows    = $space_service->list_spaces(
 			array(
 				'viewer'   => $viewer_id,
 				'is_admin' => $is_admin,
 				'per_page' => 100,
 			)
 		);
-		$open = $space_service->list_spaces_with_total(
-			array(
-				'type'     => 'open',
-				'viewer'   => $viewer_id,
-				'is_admin' => $is_admin,
-				'per_page' => 1,
-			)
-		);
-
-		$rows    = isset( $all['items'] ) && is_array( $all['items'] ) ? $all['items'] : array();
 		$members = 0;
 		foreach ( $rows as $row ) {
 			$members += isset( $row['member_count'] ) ? (int) $row['member_count'] : 0;
 		}
 
 		return array(
-			'spaces'  => isset( $all['total'] ) ? (int) $all['total'] : count( $rows ),
-			'open'    => isset( $open['total'] ) ? (int) $open['total'] : 0,
+			'spaces'  => $space_service->directory_total( $viewer_id ),
+			'open'    => $space_service->directory_total( $viewer_id, array( 'type' => 'open' ) ),
 			'members' => $members,
 		);
 	}

@@ -39,7 +39,7 @@ The choice is enforced everywhere the media is shown. Anything you mark as priva
 
 ### Reporting media, and blocking the member who posted it (1.0.8)
 
-Opening a photo or video shows it full-screen in the lightbox. Its title and description, when set, show in the panel beside it, and an edit appears there as soon as you save. Alongside Favorite, Share, and Download, the lightbox now carries two safety controls for media that is not yours:
+Opening a photo or video shows it full-screen in the lightbox. Its title and description, when set, show in the panel beside it, and an edit appears there as soon as you save. Alongside Save, Share, and Download, the lightbox now carries two safety controls for media that is not yours:
 
 - **Report** - flags the media to your moderators. You pick a reason (spam, harassment or hate speech, nudity or sexual content, violence or graphic content, copyright infringement, or other) and can add a short note. The report lands in the media moderation queue your moderators already work.
 - **Block** - blocks the *member* who uploaded it, not the file. This is the same block described in Blocking and Muting: it cuts interaction both ways.

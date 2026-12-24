@@ -3833,8 +3833,13 @@ a.bn-sh-statpill:focus-visible {
 }
 
 @media (max-width: 640px) {
+	/* Three short numbers fit side by side; stacked they pushed the shortcuts off the screen. */
 	.bn-space-admin__stats {
-		grid-template-columns: 1fr;
+		gap: var(--bn-s2);
+	}
+
+	.bn-space-admin__stat {
+		padding: var(--bn-s3);
 	}
 }
 
@@ -3979,8 +3984,12 @@ a.bn-sh-statpill:focus-visible {
 		display: none;
 	}
 
+	/* Search sits beside its field; with Clear there too, the field takes its own row. */
 	.bn-space-search__input {
-		flex: 1 1 100%;
+		flex: 1 1 0;
+	}
+	.bn-space-search:has( .bn-btn + .bn-btn ) .bn-space-search__input {
+		flex-basis: 100%;
 	}
 
 	/* "Clear" renders only while searching (space-feed-panel.php), so the state

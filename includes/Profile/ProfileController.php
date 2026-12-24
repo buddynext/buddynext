@@ -2058,7 +2058,7 @@ class ProfileController extends BaseRestController {
 		if ( '' === $requested_slug ) {
 			return new WP_Error(
 				'invalid_slug',
-				__( 'Slug cannot be empty.', 'buddynext' ),
+				__( 'The web address cannot be empty.', 'buddynext' ),
 				array( 'status' => 422 )
 			);
 		}

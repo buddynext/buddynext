@@ -65,4 +65,40 @@ class AdminHubSubmenuHighlightTest extends \WP_UnitTestCase {
 		$_GET['tab'] = 'home';
 		$this->assertSame( 'Get Started &lsaquo; Site &#8212; WordPress', $hub->filter_admin_title( 'Get Started &lsaquo; Site &#8212; WordPress', 'Get Started' ), 'A tab with no entry of its own keeps its section title.' );
 	}
+
+	/**
+	 * A tab on another section's page lights the group it is listed under, not the page's first entry.
+	 */
+	public function test_every_tab_lights_its_group(): void {
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		$groups = new \ReflectionMethod( \BuddyNext\Admin\AdminHub::class, 'visible_groups' );
+		$group  = new \ReflectionMethod( \BuddyNext\Admin\AdminHub::class, 'tab_group' );
+		$tabs   = new \ReflectionProperty( \BuddyNext\Admin\AdminHub::class, 'tabs' );
+		$before = $tabs->getValue();
+		// Tab registrars only boot in wp-admin.
+		buddynext_service( 'admin_settings' )->register();
+		foreach ( array( 'ModerationQueue', 'AppearanceTab', 'ToolsTab', 'RolesTab', 'AnnouncementsAdmin', 'ActivityAdmin' ) as $screen ) {
+			$screen = 'BuddyNext\\Admin\\' . $screen;
+			( new $screen() )->register();
+		}
+		$listed = $groups->invoke( null );
+		$this->assertNotEmpty( $listed );
+		$GLOBALS['submenu']['buddynext'] = array_map( static fn( array $entry ): array => array( $entry['label'], 'read', esc_url( $entry['url'] ) ), array_values( $listed ) );
+
+		$checked = 0;
+		foreach ( \BuddyNext\Admin\AdminHub::sections() as $key => $section ) {
+			foreach ( \BuddyNext\Admin\AdminHub::get_tabs( (string) $key ) as $slug => $tab ) {
+				$own = $listed[ $group->invoke( null, (string) $key, $tab ) ] ?? null;
+				if ( null === $own ) {
+					continue;
+				}
+				$_GET['page'] = $section['slug'];
+				$_GET['tab']  = $slug;
+				$this->assertSame( esc_url( $own['url'] ), ( new \BuddyNext\Admin\AdminHub() )->filter_submenu_file( null ), $key . ' > ' . $slug );
+				++$checked;
+			}
+		}
+		$tabs->setValue( null, $before );
+		$this->assertGreaterThan( 10, $checked );
+	}
 }

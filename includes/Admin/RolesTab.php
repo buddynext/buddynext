@@ -45,7 +45,7 @@ class RolesTab extends AdminPageBase {
 			__( 'Posts & activity', 'buddynext' ) => array(
 				'buddynext-feed/create-post'     => __( 'Create posts', 'buddynext' ),
 				'buddynext-comments/create'      => __( 'Comment on posts', 'buddynext' ),
-				'buddynext-feed/interact'        => __( 'React, share, bookmark and vote', 'buddynext' ),
+				'buddynext-feed/interact'        => __( 'React, share, save and vote', 'buddynext' ),
 				'buddynext-feed/schedule-post'   => __( 'Schedule posts', 'buddynext' ),
 				'buddynext-feed/delete-any-post' => __( "Delete anyone's post or comment", 'buddynext' ),
 				'buddynext-feed/edit-any-post'   => __( "Edit anyone's post or comment", 'buddynext' ),

@@ -142,7 +142,7 @@ The narrow one. Rows are `[ 'label' => string, 'url' => string, 'icon' => string
 ```php
 add_filter( 'buddynext_header_user_menu_links', static function ( array $links, int $user_id ): array {
     // Remove one.
-    $links = array_values( array_filter( $links, static fn( $l ) => 'Bookmarks' !== $l['label'] ) );
+    $links = array_values( array_filter( $links, static fn( $l ) => \BuddyNext\Core\PageRouter::bookmarks_url() !== $l['url'] ) );
 
     // Add one.
     $links[] = array(

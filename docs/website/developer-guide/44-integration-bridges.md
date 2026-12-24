@@ -472,7 +472,7 @@ WP Career Board is two Pro files (jobs are an application layer on the social co
 - **Card content:** rendered through the shared bridge-card seam (`IntegrationActivity::render_bridge_card`, type `store`) with an excerpt - the author's own excerpt, falling back to the opening of the content - and a featured-image thumbnail when set. Added because the card originally shipped as an icon, a label and a title with no description, the least informative shape the feed can carry for a listing.
 - **Both search and feed are gated on the owner's Integration Settings switches** (`buddynext_integration_enabled( 'listora', 'search' | 'feed' )`); `on_search_disabled()` purges the whole `listing` search-index type when the owner switches WB Listora's search off, the same behavior every other bridge's search toggle has.
 - **No notification mirror yet.** WB Listora owns its own dashboard notification center; the bridge only adds feed activity plus the profile Portfolio panel (`Integrations\Listora\ListoraSocial`), until WB Listora ships a creation hook to mirror from.
-- **Businesses-in-Spaces** - the curated per-space listing showcase members submit to and a space team approves - is a separate class, `ListoraSpaceShowcase` under `Integrations\Listora`, not part of `ListoraBridge` itself. See the WB Listora integration page for the member/owner-facing walkthrough.
+- **Listings in Spaces** - the curated per-space listing showcase members submit to and a space team approves - is a separate class, `ListoraSpaceShowcase` under `Integrations\Listora`, not part of `ListoraBridge` itself. See the WB Listora integration page for the member/owner-facing walkthrough.
 
 ## Learnomy bridge (registered in Pro)
 

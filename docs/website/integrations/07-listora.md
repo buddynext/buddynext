@@ -45,27 +45,27 @@ WB Listora gets a card on the **Integration Settings** screen, with the same swi
 
 | Setting | What it does | Default |
 |---|---|---|
-| Navigation | Whether the Listings panel appears on the profile Portfolio tab, and whether spaces can show a Businesses tab. | On |
+| Navigation | Whether the Listings panel appears on the profile Portfolio tab, and whether spaces can show a Listings tab. | On |
 | Feed | Whether a published listing posts a feed activity. | On |
 | Search | Whether published listings are found in community search. Switching it off also removes the listings already in the search index. | On |
 
 The directory's own behavior - who can list, the categories, the listing fields - is configured in WB Listora, not here. These switches only decide where the results show up inside your community.
 
-## Businesses in a space
+## Listings in a space
 
-Beyond surfacing new listings in the feed and search, WB Listora can run a curated business directory inside a space. A space owner turns it on for their space, members submit a listing they own, and the space team approves it before it appears. It is the same idea as the Media, Files and Events tabs: an optional, per-space surface the owner opts into.
+Beyond surfacing new listings in the feed and search, WB Listora can run a curated listings directory inside a space. Members submit a listing they own, and the space team approves it before it appears. It is the same idea as the Media, Files and Events tabs: a per-space tab the owner can switch off.
 
-**The Businesses tab (space owner).** The **Businesses tab** is on in every space while WB Listora is active. A space owner can switch it off under **Manage space > Integrations**. A second setting, **Only organisers can submit businesses**, restricts who may submit (default: any member). Nothing else is required; there is no separate provisioning step.
+**The Listings tab (space owner).** The **Listings tab** is on in every space while WB Listora is active. A space owner can switch it off under **Manage space > Integrations**. A second setting, **Only organisers can submit listings**, restricts who may submit (default: any member). Nothing else is required; there is no separate provisioning step.
 
-**Submitting (member).** A member has to be a member of the space first. On the Businesses tab, **Add your business** lets them pick one of their own published listings and submit it to the space. With many listings, the picker pages through them. It waits for the team's approval and the message after you submit says **Sent for review**. The space team's own listings skip review: with WB Listora 2.1.1 or later they join the showcase at once and the message says **Added to the space**. **Your businesses in this space** shows the member each listing as **Awaiting review** or **Listed here**. With WB Listora 2.1.1 or later it names every one of them, newest first, up to 50 with a count beyond that; with an older WB Listora, a listing approved long ago may be missing from that list. A member with no listing to pick gets **Add your business** as a link to WB Listora's add-listing page. To keep the review queue usable, a member can have only a limited number of submissions awaiting review in one space at a time (five by default), so no one can flood it.
+**Submitting (member).** A member has to be a member of the space first. On the Listings tab, **Add your listing** lets them pick one of their own published listings and submit it to the space. With many listings, the picker pages through them. It waits for the team's approval and the message after you submit says **Sent for review**. The space team's own listings skip review: with WB Listora 2.1.1 or later they join the showcase at once and the message says **Added to the space**. **Your listings in this space** shows the member each listing as **Awaiting review** or **Listed here**. With WB Listora 2.1.1 or later it names every one of them, newest first, up to 50 with a count beyond that; with an older WB Listora, a listing approved long ago may be missing from that list. A member with no listing to pick gets **Add your listing** as a link to WB Listora's add-listing page. To keep the review queue usable, a member can have only a limited number of submissions awaiting review in one space at a time (five by default), so no one can flood it.
 
 **Approving (space team).** The space owner, a space moderator, or a site admin sees a review queue on the tab and approves or rejects each submission. Nothing appears in the showcase until the team approves it.
 
-**The showcase.** Approved businesses appear as compact cards - name, one category and location line, a verified badge, rating, owner and image - each linking out to the full listing on WB Listora for the complete detail. The showcase never reproduces the whole listing in the space; it is a directory that sends people to the source. The space team can remove a card at any time.
+**The showcase.** Approved listings appear as compact cards - name, one category and location line, a verified badge, rating, owner and image - each linking out to the full listing on WB Listora for the complete detail. The showcase never reproduces the whole listing in the space; it is a directory that sends people to the source. The space team can remove a card at any time.
 
-**Visibility follows the space.** The Businesses tab respects the space's own privacy. An open space's directory is visible to anyone who can see the space; a private or secret space's directory is visible only to its members. The site-wide WB Listora **Navigation** switch (Integration Settings) is the master control: with it off, no space shows a Businesses tab.
+**Visibility follows the space.** The Listings tab respects the space's own privacy. An open space's directory is visible to anyone who can see the space; a private or secret space's directory is visible only to its members. The site-wide WB Listora **Navigation** switch (Integration Settings) is the master control: with it off, no space shows a Listings tab.
 
-**Requirements.** Needs BuddyNext Pro and WB Listora 1.8.0 or newer (the release that added the space-listings storage and its REST endpoints). Without them the Businesses tab simply does not appear, and the rest of the WB Listora integration - feed, search, the profile Listings panel - is unaffected. WB Listora still owns the listings themselves; this feature only decides which of them a space showcases.
+**Requirements.** Needs BuddyNext Pro and WB Listora 1.8.0 or newer (the release that added the space-listings storage and its REST endpoints). Without them the Listings tab simply does not appear, and the rest of the WB Listora integration - feed, search, the profile Listings panel - is unaffected. WB Listora still owns the listings themselves; this feature only decides which of them a space showcases.
 
 If a Space is deleted, its listings stay in WB Listora and their feed cards move to another open Space or the site feed.
 
@@ -80,7 +80,7 @@ If a Space is deleted, its listings stay in WB Listora and their feed cards move
 
 ## Free vs Pro
 
-The WB Listora community integration is part of BuddyNext Pro. The WB Listora plugin itself is separate and runs on its own, but surfacing its listings inside the BuddyNext community - the feed activity, community search, and the in-space Businesses directory described above - requires BuddyNext Pro. The in-space directory additionally needs WB Listora 1.8.0 or newer.
+The WB Listora community integration is part of BuddyNext Pro. The WB Listora plugin itself is separate and runs on its own, but surfacing its listings inside the BuddyNext community - the feed activity, community search, and the in-space Listings directory described above - requires BuddyNext Pro. The in-space directory additionally needs WB Listora 1.8.0 or newer.
 
 ## Related
 
@@ -88,4 +88,4 @@ The WB Listora community integration is part of BuddyNext Pro. The WB Listora pl
 - [Activity Feed](../community/01-activity-feed.md) - where new listings appear.
 - [Search](../community/12-search.md) - where published listings become findable.
 - [Member Profiles](../members/01-member-profiles.md) - the profile the Listings panel joins.
-- [Spaces overview](../spaces/01-spaces-overview.md) - where the Businesses tab lives, alongside Media, Files and Events.
+- [Spaces overview](../spaces/01-spaces-overview.md) - where the Listings tab lives, alongside Media, Files and Events.

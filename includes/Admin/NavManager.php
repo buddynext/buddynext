@@ -2997,10 +2997,10 @@ class NavManager extends AdminPageBase {
 			),
 			array(
 				'slug'           => 'bookmarks',
-				'label'          => __( 'Bookmarks', 'buddynext' ),
+				'label'          => __( 'Saved', 'buddynext' ),
 				'order'          => 220,
 				'icon'           => 'tab-bookmark',
-				'description'    => __( 'Posts the current member has bookmarked.', 'buddynext' ),
+				'description'    => __( 'Posts the current member has saved.', 'buddynext' ),
 				'capability'     => 'read',
 				'login_required' => true,
 			),

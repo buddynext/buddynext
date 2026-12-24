@@ -2934,6 +2934,9 @@ class FeedService {
 		 */
 		do_action( 'buddynext_feed_items_primed', $items, $viewer );
 
+		// The card's reaction chips, guests included.
+		buddynext_service( 'reactions' )->counts_map( 'post', array_column( $items, 'id' ) );
+
 		if ( $viewer <= 0 || empty( $items ) ) {
 			return;
 		}

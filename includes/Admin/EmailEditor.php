@@ -180,8 +180,8 @@ class EmailEditor {
 					'tokens'  => array( '{{user_name}}', '{{actor_name}}', '{{action_url}}', '{{notification_message}}', '{{site_name}}', '{{site_url}}', '{{login_url}}', '{{unsubscribe_url}}' ),
 				),
 				'bn.media_favorited'      => array(
-					'name'    => __( 'Media favorited', 'buddynext' ),
-					'trigger' => __( 'When someone favorites your media', 'buddynext' ),
+					'name'    => __( 'Media saved', 'buddynext' ),
+					'trigger' => __( 'When someone saves your photo or video', 'buddynext' ),
 					'tokens'  => array( '{{user_name}}', '{{actor_name}}', '{{action_url}}', '{{notification_message}}', '{{site_name}}', '{{site_url}}', '{{login_url}}', '{{unsubscribe_url}}' ),
 				),
 			),

@@ -606,6 +606,8 @@ class FeedController extends BaseRestController {
 			? buddynext_service( 'reactions' )->top_reactors_map( 'post', $post_ids, $owner_map, self::FACE_STACK_SIZE, $viewer )
 			: array();
 
+		buddynext_service( 'reactions' )->counts_map( 'post', $post_ids );
+
 		// Primed above by buddynext_feed_items_primed, so this is a cache read, not a query.
 		$previews = ! empty( $owner_map ) ? buddynext_service( 'comments' )->previews_for_posts( $owner_map, $viewer ) : array();
 
@@ -626,6 +628,9 @@ class FeedController extends BaseRestController {
 			// Up to FACE_STACK_SIZE leading reactors, so a client can render the stack
 			// beside reaction_count without a second request per card.
 			$item['top_reactors'] = $reactors[ $pid ] ?? array();
+
+			// Every reaction type on the post with its count, the web card's own chips.
+			$item['reaction_counts'] = buddynext_service( 'reactions' )->counts_list( 'post', $pid );
 
 			// The one comment a client may preview under the card (most reacted, else newest), or null.
 			$item['preview_comment'] = $previews[ $pid ] ?? null;

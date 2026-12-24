@@ -32,7 +32,7 @@ That is the whole flow. The dialog confirms the report was sent, and the person 
 
 ### Reporting a photo or video
 
-Media is reported from the lightbox, not from the post card. Click a photo or video to open it full-screen. The viewer's toolbar has Favorite, Share, Save, and Download; select the **More** (three dots) button to find **Report**. **Block** is in the same menu and blocks the member who uploaded the media, not the file itself.
+Media is reported from the lightbox, not from the post card. Click a photo or video to open it full-screen. The viewer's toolbar has Save, Share, and Download; select the **More** (three dots) button to find **Report**. **Block** is in the same menu and blocks the member who uploaded the media, not the file itself.
 
 Two things behave differently here, and both are deliberate:
 

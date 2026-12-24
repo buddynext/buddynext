@@ -4184,9 +4184,9 @@ class Installer {
 			),
 			array(
 				'type'         => 'bn.media_favorited',
-				'subject'      => __( '{{actor_name}} favorited your media on {{site_name}}', 'buddynext' ),
-				'preview_text' => __( 'Your media received a new favorite', 'buddynext' ),
-				'body_html'    => __( '<p>Hi {{user_name}},</p><p><strong>{{actor_name}}</strong> favorited your media on {{site_name}}. <a href="{{action_url}}">View it.</a></p><p><a href="{{unsubscribe_url}}">Unsubscribe</a></p>', 'buddynext' ),
+				'subject'      => __( '{{actor_name}} saved your media on {{site_name}}', 'buddynext' ),
+				'preview_text' => __( 'A member saved your photo or video', 'buddynext' ),
+				'body_html'    => __( '<p>Hi {{user_name}},</p><p><strong>{{actor_name}}</strong> saved your media on {{site_name}}. <a href="{{action_url}}">View it.</a></p><p><a href="{{unsubscribe_url}}">Unsubscribe</a></p>', 'buddynext' ),
 			),
 		);
 
@@ -4329,7 +4329,13 @@ class Installer {
 					'body_html' => '<p>Hi {{user_name}},</p><p>Someone commented on your media on {{site_name}}. <a href="{{action_url}}">View the comment.</a></p><p><a href="{{unsubscribe_url}}">Unsubscribe</a></p>',
 				),
 			),
+			// 1.3.5: "saved", the one word for this action.
 			'bn.media_favorited'        => array(
+				array(
+					'subject'      => '{{actor_name}} favorited your media on {{site_name}}',
+					'preview_text' => 'Your media received a new favorite',
+					'body_html'    => '<p>Hi {{user_name}},</p><p><strong>{{actor_name}}</strong> favorited your media on {{site_name}}. <a href="{{action_url}}">View it.</a></p><p><a href="{{unsubscribe_url}}">Unsubscribe</a></p>',
+				),
 				array(
 					'subject'   => 'Someone favorited your media on {{site_name}}',
 					'body_html' => '<p>Hi {{user_name}},</p><p>Someone favorited your media on {{site_name}}. <a href="{{action_url}}">View it.</a></p><p><a href="{{unsubscribe_url}}">Unsubscribe</a></p>',

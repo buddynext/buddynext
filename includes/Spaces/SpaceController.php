@@ -1655,7 +1655,7 @@ class SpaceController extends BaseRestController {
 			$slug = sanitize_title( $name );
 		}
 		if ( '' === $slug ) {
-			$validation_errors['slug'] = __( 'A slug is required.', 'buddynext' );
+			$validation_errors['slug'] = __( 'A web address is required.', 'buddynext' );
 		}
 
 		if ( ! SpaceTypeRegistry::instance()->is_valid( $type ) ) {
@@ -1703,7 +1703,7 @@ class SpaceController extends BaseRestController {
 				array(
 					'status' => $status,
 					'params' => ( 'slug_taken' === $code )
-						? array( 'slug' => __( 'This slug is already in use.', 'buddynext' ) )
+						? array( 'slug' => __( 'This web address is already in use.', 'buddynext' ) )
 						: array(),
 				)
 			);

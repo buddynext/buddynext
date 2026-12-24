@@ -79,9 +79,9 @@ $bn_bm_rest_nonce = wp_create_nonce( 'wp_rest' );
 	data-bn-rest-url="<?php echo esc_url( rest_url( 'buddynext/v1' ) ); ?>">
 
 	<header class="bn-bookmarks__header">
-		<h1 class="bn-bookmarks__title"><?php esc_html_e( 'Bookmarks', 'buddynext' ); ?></h1>
+		<h1 class="bn-bookmarks__title"><?php esc_html_e( 'Saved', 'buddynext' ); ?></h1>
 		<p class="bn-bookmarks__lead">
-			<?php esc_html_e( 'Posts you save show up here. Only you can see your bookmarks.', 'buddynext' ); ?>
+			<?php esc_html_e( 'Posts you save show up here. Only you can see them.', 'buddynext' ); ?>
 		</p>
 	</header>
 
@@ -94,7 +94,7 @@ $bn_bm_rest_nonce = wp_create_nonce( 'wp_rest' );
 	?>
 	<div class="bn-feed-region"<?php echo $bn_bm_region_attrs; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- internal static attribute string, no user data ?>>
 	<?php if ( ! empty( $bn_visible_posts ) ) : ?>
-		<div class="bn-feed-list bn-bookmarks__list" role="feed" aria-label="<?php esc_attr_e( 'Bookmarked posts', 'buddynext' ); ?>">
+		<div class="bn-feed-list bn-bookmarks__list" role="feed" aria-label="<?php esc_attr_e( 'Saved posts', 'buddynext' ); ?>">
 			<?php foreach ( $bn_visible_posts as $bn_bm_post ) : ?>
 				<?php
 				buddynext_get_template(
@@ -115,7 +115,7 @@ $bn_bm_rest_nonce = wp_create_nonce( 'wp_rest' );
 			array_merge(
 				\BuddyNext\Feed\FeedWindow::links( PageRouter::bookmarks_url(), $bn_bm_window, $bn_bm_next_cursor ),
 				array(
-					'next_label' => __( 'Older bookmarks', 'buddynext' ),
+					'next_label' => __( 'Older saved posts', 'buddynext' ),
 					'show_end'   => true,
 				)
 			)
@@ -126,10 +126,10 @@ $bn_bm_rest_nonce = wp_create_nonce( 'wp_rest' );
 		<div class="bn-feed-empty" role="status" data-filter="bookmarks">
 			<div class="bn-feed-empty__icon" aria-hidden="true"><?php buddynext_icon( 'bookmark' ); ?></div>
 			<div class="bn-feed-empty__title">
-				<?php esc_html_e( 'No bookmarks yet', 'buddynext' ); ?>
+				<?php esc_html_e( 'Nothing saved yet', 'buddynext' ); ?>
 			</div>
 			<p class="bn-feed-empty__text">
-				<?php esc_html_e( 'Tap Save on any post to keep it for later. Bookmarks are private: only you can see them.', 'buddynext' ); ?>
+				<?php esc_html_e( 'Tap Save on any post to keep it for later. Only you can see what you save.', 'buddynext' ); ?>
 			</p>
 			<a href="<?php echo esc_url( PageRouter::activity_url() ); ?>" class="bn-btn bn-feed-empty__cta" data-variant="primary">
 				<?php esc_html_e( 'Browse the feed', 'buddynext' ); ?>

@@ -23,7 +23,7 @@ There are times to restrict creation. If you run a curated or brand-controlled c
 Members create a space from the Spaces directory using the Create button. The create form collects:
 
 - **Name** - the display name, up to 100 characters. Required.
-- **Slug** - the URL-safe identifier used in the space address. Leave it blank and it is generated from the name. A slug must be unique; if it is already taken, you are asked for a different one.
+- **Web address** - the last part of the space's link. Leave it blank and it is made from the name. It must be unique; if it is already in use, you are asked for a different one.
 - **Description** - a short summary shown on the space card and home, up to 160 characters.
 - **Type (visibility)** - how people find and join the space. See the three types below.
 - **Category** - the directory category the space is filed under, so people browsing by topic can find it. Optional.
@@ -60,9 +60,9 @@ The owner (and site admins) edit a space from its own settings screen. Settings 
 
 A save bar sits at the bottom of every tab that has a settings form, so **Save** is always within reach, even before you change anything. **Cancel** and **Unsaved changes** appear only after an edit. The Members, Invite link and Danger zone tabs have no form and no save bar. The space icon's **Upload** and **Remove** buttons sit side by side beside the preview.
 
-The space header also has an **Admin** entry next to **Settings**. It opens the space's admin page with its member and report counts and management shortcuts. Owners, moderators and site administrators see it.
+The space header has one **Manage** button. It opens the space's own page with member, request and report counts, and leads to its members, settings and moderation. Owners, moderators and site administrators see it.
 
-The **Integrations** panel lists the Discussion, Media, Files, album, Events and Businesses switches for the plugins you have active. If the site administrator turned an integration off for the whole site (**Integration Settings > Navigation**), its switches show as disabled with "Turned off for the whole site by the site admin." Your choice for the space is kept for when the integration is turned back on. The Media, Files, Leaderboard, Events and Businesses tabs are on by default in every space while their plugin is active.
+The **Integrations** panel lists the Discussion, Media, Files, album, Events and Listings switches for the plugins you have active. If the site administrator turned an integration off for the whole site (**Integration Settings > Navigation**), its switches show as disabled with "Turned off for the whole site by the site admin." Your choice for the space is kept for when the integration is turned back on. The Media, Files, Leaderboard, Events and Listings tabs are on by default in every space while their plugin is active.
 
 ### Archiving and restoring
 

@@ -15,7 +15,7 @@ Welcome to our refreshed community. It is faster, cleaner, and easier to use - b
 
 - **Groups are now Spaces.** Spaces are the same idea - focused corners of the community for a topic, team, or interest. Browse the Spaces directory and join the ones you care about.
 - **Friends are now Connections.** A Connection is the same two-way relationship: you send a request, the other person accepts, and you are connected. You can also simply Follow someone to keep up with them without a mutual request.
-- **The activity stream is now the Feed.** It works the way you would expect - post, react, comment, share, and bookmark.
+- **The activity stream is now the Feed.** It works the way you would expect - post, react, comment, share, and save.
 
 ## Where things live now
 

@@ -40,6 +40,9 @@ class CommunityCountsAgreeTest extends \WP_UnitTestCase {
 		$gone   = $spaces->create( $member, array( 'name' => 'Gone', 'slug' => 'gone-cc' ) );
 		$spaces->archive( (int) $gone, $member );
 
+		$spaces->create( $member, array( 'name' => 'Hidden', 'slug' => 'hidden-cc', 'type' => 'secret' ) );
+		$spaces->create( $member, array( 'name' => 'Child', 'slug' => 'child-cc', 'parent_id' => (int) $live ) );
+
 		$posts = buddynext_service( 'post_service' );
 		$posts->create( $member, array( 'type' => 'text', 'content' => 'Published', 'privacy' => 'public' ) );
 		$draft = (int) $posts->create( $member, array( 'type' => 'text', 'content' => 'Draft', 'privacy' => 'public' ) );
@@ -59,9 +62,11 @@ class CommunityCountsAgreeTest extends \WP_UnitTestCase {
 
 		$live_spaces = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}bn_spaces WHERE is_archived = 0" );
 		$this->assertIsInt( $live );
-		$this->assertSame( $live_spaces, $pulse['spaces'], 'An archived Space is not counted.' );
-		$this->assertSame( $pulse['spaces'], $metrics['spaces_total'] );
-		$this->assertSame( $pulse['spaces'], $overview['active_spaces'] );
+		$this->assertSame( $live_spaces, $metrics['spaces_total'], 'The owner sees every Space, not the archived one.' );
+		$this->assertSame( $live_spaces, $overview['active_spaces'] );
+		$this->assertSame( $live_spaces - 2, $pulse['spaces'], 'A visitor sees neither the secret Space nor the sub-space.' );
+		$listed = $spaces->list_spaces_with_total( $spaces->directory_request( 0, false, array(), 1 )['query_args'] );
+		$this->assertSame( $listed['total'], $pulse['spaces'], 'Explore and the directory agree.' );
 
 		$published = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}bn_posts WHERE status = 'published'" );
 		$this->assertSame( $published, $pulse['posts'], 'A draft is not counted.' );

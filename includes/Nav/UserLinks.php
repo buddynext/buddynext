@@ -97,7 +97,7 @@ final class UserLinks {
 			),
 			array(
 				'token'      => '#bn-bookmarks',
-				'label'      => __( 'Bookmarks', 'buddynext' ),
+				'label'      => __( 'Saved', 'buddynext' ),
 				'icon'       => 'bookmark',
 				'visibility' => self::LOGGEDIN,
 			),

@@ -104,6 +104,16 @@ Direct messaging and media are powered by the MediaVerse companion plugin. Buddy
 * Fix      - A member who has not finished the welcome steps is no longer sent away from a shop checkout or from job, event and listing pages.
 * Fix      - The membership rule for a private community no longer applies while the community is open.
 * Fix      - Messages show the day line at once for a new day, without a reload; Delete conversation moved from the header into Info.
+* Improve  - On a phone the photo viewer keeps the member, the time and Close at the top, with one Save button.
+* Improve  - "Listings" and "Save" replace "Businesses", "Bookmark" and "Favorite" everywhere in the community.
+* Dev      - Posts in the REST API carry `reaction_counts`: every reaction type with its count, most used first.
+* Improve  - A Space has one Manage button that leads to its members, settings and moderation; Manage and Settings show the Space's own side blocks.
+* Improve  - The Moderation Log finds a moderator, a member and a Space by name.
+* Improve  - Appeals show the message and the decision together, so both fit on a phone.
+* Improve  - Creating a Space asks for a "Web address" instead of a "Slug".
+* Fix      - Explore, Spaces and Community pulse show the same number of Spaces.
+* Fix      - The WordPress side menu highlights the right BuddyNext entry on every tab.
+* Fix      - The profile More menu has an icon on every row, and Edit Profile no longer crowds the settings button.
 * Fix      - AI tools can set a number setting to 0 or 1, such as no Terms of Service page; it was refused before.
 * Fix      - Demo members added by our other plugins no longer get a welcome email.
 * Fix      - Removing the demo while it is still being built now asks you to wait, so nothing of it is left behind.

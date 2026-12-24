@@ -116,4 +116,4 @@ The Eventonomy community integration is part of BuddyNext Pro. The Eventonomy pl
 - [Activity Feed](../community/01-activity-feed.md) - where new events and RSVPs appear.
 - [Search](../community/12-search.md) - where published events become findable.
 - [Notifications](../messaging-notifications/02-notifications.md) - the bell that gathers event notifications.
-- [Spaces overview](../spaces/01-spaces-overview.md) - where the Events tab lives, alongside Media, Files and Businesses.
+- [Spaces overview](../spaces/01-spaces-overview.md) - where the Events tab lives, alongside Media, Files and Listings.

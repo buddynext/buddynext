@@ -9,7 +9,7 @@ Read it as "the thing you called X is now called Y, and here is what changed for
 | In BuddyPress / BuddyBoss | In BuddyNext | What is the same, and what is better |
 |---|---|---|
 | Groups | Spaces | Same idea: focused sub-communities with their own members and feed. Spaces add cleaner privacy types (open, request-to-join, and hidden), optional forum and media tabs, and the option to let members run their own spaces without you administering each one by hand. |
-| Activity stream | Feed | Same idea: the running stream of what is happening. The BuddyNext feed feels like a modern social app - text, links, polls, and photos, with reactions, comments, share, bookmark, and a report button on every post. |
+| Activity stream | Feed | Same idea: the running stream of what is happening. The BuddyNext feed feels like a modern social app - text, links, polls, and photos, with reactions, comments, share, save, and a report button on every post. |
 | Extended Profiles (xProfile) | Profile fields | Same idea: custom information on member profiles. BuddyNext adds per-field privacy each member controls (show to everyone, members only (logged-in members, the default), followers, connections, or no one) and, with Pro, advanced field types like date, location, and file. |
 | Member Types | Member types | Same name, same purpose: categories like Student, Mentor, or Staff. BuddyNext can show each type as a colored badge and as a filter tab in the member directory. |
 | Friends | Connections | Same idea: a mutual, two-way relationship that both people agree to. One member sends a request, the other accepts, and they are connected. |

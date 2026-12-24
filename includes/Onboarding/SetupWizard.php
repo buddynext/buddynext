@@ -1587,7 +1587,7 @@ class SetupWizard {
 						echo esc_html(
 							sprintf(
 								/* translators: 1: member count, 2: space count, 3: post count. */
-								__( 'Sample content added: %1$d members, %2$d spaces, %3$d posts. Remove it anytime from Tools → Demo Content.', 'buddynext' ),
+								__( 'Sample content added: %1$d members, %2$d spaces, %3$d posts. Remove it anytime from Settings > Tools > Demo data.', 'buddynext' ),
 								(int) $demo_counts['users'],
 								(int) $demo_counts['spaces'],
 								(int) $demo_counts['posts']
@@ -1596,7 +1596,7 @@ class SetupWizard {
 						?>
 					</p>
 				<?php else : ?>
-					<p class="bn-wizard__sample-note"><?php esc_html_e( 'New community feeling empty? Add sample members, spaces, and posts to visualise the layout. You can remove it cleanly later from Tools.', 'buddynext' ); ?></p>
+					<p class="bn-wizard__sample-note"><?php esc_html_e( 'New community feeling empty? Add sample members, spaces, and posts to visualise the layout. You can remove it cleanly later from Settings > Tools > Demo data.', 'buddynext' ); ?></p>
 					<?php
 					// This step renders inside the wizard's own form, and a form cannot
 					// nest: the browser dropped this one's start tag and its fields joined

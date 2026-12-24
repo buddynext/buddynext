@@ -386,6 +386,9 @@ body.bn-lightbox-open { overflow: hidden; }
 .bn-lightbox__author-avatar { width: 36px; height: 36px; border-radius: 999px; object-fit: cover; }
 .bn-lightbox__author-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .bn-lightbox__author-link { display: flex; align-items: center; gap: var( --bn-s2, 8px ); min-inline-size: 0; color: inherit; text-decoration: none; }
+.bn-lightbox__byline { flex: 1 1 auto; min-inline-size: 0; }
+.bn-lightbox__time { display: block; font-size: var( --bn-text-sm, 0.875rem ); color: var( --bn-ink-3, oklch( 58% 0.008 0 ) ); }
+.bn-lightbox__time:empty { display: none; }
 .bn-lightbox__close {
 	flex-shrink: 0;
 	display: inline-flex;
@@ -513,10 +516,8 @@ body.bn-lightbox-open { overflow: hidden; }
 	border: 0;
 }
 .bn-lightbox__action svg { width: 20px; height: 20px; }
-/* Pressed (favorited) state — declared after :hover so the accent colour holds
-   even while hovered. The heart fills (not just an outline colour shift) so the
-   favorited state is unmistakable, matching the universal filled-heart pattern
-   and the reaction row's active treatment. */
+/* Pressed (saved) state — declared after :hover so the accent colour holds even
+   while hovered. The bookmark fills, so the saved state is unmistakable. */
 .bn-lightbox__action[aria-pressed="true"],
 .bn-lightbox__action[aria-pressed="true"]:hover { color: var( --bn-accent, oklch( 58% 0.13 264 ) ); }
 .bn-lightbox__action[aria-pressed="true"] svg { fill: currentColor; }
@@ -695,7 +696,7 @@ body.bn-lightbox-open { overflow: hidden; }
 	justify-content: flex-end;
 }
 .bn-lightbox--fullscreen .bn-lightbox__fullscreen { margin-inline-start: 0; }
-.bn-lightbox--fullscreen .bn-lightbox__author,
+.bn-lightbox--fullscreen .bn-lightbox__byline,
 .bn-lightbox--fullscreen .bn-lightbox__panel-body { display: none; }
 .bn-lightbox--fullscreen .bn-lightbox__media-wrap { inline-size: 100%; }
 
@@ -914,6 +915,14 @@ textarea.bn-lightbox__field-input { min-block-size: 72px; }
 	.bn-lightbox__stage { flex: 1 1 50%; min-height: 0; }
 	.bn-lightbox__media { max-height: 50vh; }
 	.bn-lightbox__panel { flex: 1 1 auto; width: 100%; max-width: none; border-inline-start: 0; border-block-start: 1px solid var( --bn-line, oklch( 92% 0.005 0 ) ); }
+
+	/* Who, when and Close stay at the top of the screen, above the media. */
+	.bn-lightbox:not( .bn-lightbox--fullscreen, .bn-lightbox--dm ) .bn-lightbox__panel { display: contents; }
+	.bn-lightbox:not( .bn-lightbox--fullscreen ) .bn-lightbox__panel-head { order: -1; }
+	.bn-lightbox__panel-head,
+	.bn-lightbox__panel-body { background: var( --bn-surface, oklch( 100% 0 0 ) ); color: var( --bn-ink, oklch( 20% 0.01 0 ) ); }
+	.bn-lightbox__close,
+	.bn-lightbox__fullscreen { width: 2.75rem; height: 2.75rem; }
 
 	/* DM mode has no panel — let the image use the whole viewport. */
 	.bn-lightbox--dm .bn-lightbox__stage { flex: 1 1 100%; }

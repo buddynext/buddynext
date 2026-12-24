@@ -80,7 +80,10 @@ $bn_lb_can_interact = is_user_logged_in();
 
 		<aside class="bn-lightbox__panel">
 			<header class="bn-lightbox__panel-head">
-				<div class="bn-lightbox__author" data-bn-lb-author></div>
+				<div class="bn-lightbox__byline">
+					<div class="bn-lightbox__author" data-bn-lb-author></div>
+					<time class="bn-lightbox__time" data-bn-lb-time></time>
+				</div>
 				<button type="button" class="bn-lightbox__fullscreen" data-bn-lb-fullscreen aria-pressed="false" aria-label="<?php esc_attr_e( 'Toggle fullscreen', 'buddynext' ); ?>"><?php buddynext_icon( 'maximize' ); ?></button>
 				<button type="button" class="bn-lightbox__close" data-bn-lb-close aria-label="<?php esc_attr_e( 'Close', 'buddynext' ); ?>"><?php buddynext_icon( 'x' ); ?></button>
 			</header>
@@ -115,8 +118,9 @@ $bn_lb_can_interact = is_user_logged_in();
 				?>
 				<div class="bn-lightbox__actions">
 					<?php if ( $bn_lb_can_interact ) : ?>
-					<button type="button" class="bn-lightbox__action" data-bn-lb-favorite aria-pressed="false" aria-label="<?php esc_attr_e( 'Favorite', 'buddynext' ); ?>" title="<?php esc_attr_e( 'Favorite', 'buddynext' ); ?>">
-						<?php buddynext_icon( 'heart' ); ?>
+						<?php // Saves the media item itself, only for media with no post behind it; a post's photo has the post's own Save below. ?>
+					<button type="button" class="bn-lightbox__action" data-bn-lb-favorite aria-pressed="false" aria-label="<?php esc_attr_e( 'Save', 'buddynext' ); ?>" title="<?php esc_attr_e( 'Save', 'buddynext' ); ?>">
+						<?php buddynext_icon( 'bookmark' ); ?>
 					</button>
 					<button type="button" class="bn-lightbox__action" data-bn-lb-share aria-label="<?php esc_attr_e( 'Share', 'buddynext' ); ?>" title="<?php esc_attr_e( 'Share', 'buddynext' ); ?>">
 						<?php buddynext_icon( 'share' ); ?>

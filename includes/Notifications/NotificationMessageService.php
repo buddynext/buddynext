@@ -512,7 +512,7 @@ class NotificationMessageService {
 			case 'bn.media_favorited':
 				return sprintf(
 					/* translators: %s: actor display name. */
-					__( '%s favourited your media.', 'buddynext' ),
+					__( '%s saved your media.', 'buddynext' ),
 					$actor_name
 				);
 
@@ -653,7 +653,7 @@ class NotificationMessageService {
 			case 'bn.media_favorited':
 				return sprintf(
 					/* translators: 1: actor display name, 2: number of other actors. */
-					_n( '%1$s and %2$d other favourited your media.', '%1$s and %2$d others favourited your media.', $others, 'buddynext' ),
+					_n( '%1$s and %2$d other saved your media.', '%1$s and %2$d others saved your media.', $others, 'buddynext' ),
 					$actor_name,
 					$others
 				);
@@ -901,9 +901,9 @@ class NotificationMessageService {
 					'label' => __( 'Media comment', 'buddynext' ),
 				),
 				'bn.media_favorited'          => array(
-					'icon'  => 'heart',
+					'icon'  => 'bookmark',
 					'tone'  => 'warn',
-					'label' => __( 'Media favourite', 'buddynext' ),
+					'label' => __( 'Media saved', 'buddynext' ),
 				),
 				'bn.test'                     => array(
 					'icon'  => 'bell',

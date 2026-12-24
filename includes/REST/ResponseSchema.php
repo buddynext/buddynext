@@ -1323,6 +1323,7 @@ final class ResponseSchema {
 						'is_online'    => array( 'type' => 'boolean' ),
 					),
 				),
+				'reaction_counts'      => self::reaction_counts(),
 				'top_reactors'         => array(
 					'type'  => 'array',
 					'items' => array( 'type' => 'object' ),
@@ -1464,6 +1465,24 @@ final class ResponseSchema {
 				'updated_at_gmt'    => array(
 					'type'   => 'string',
 					'format' => 'date-time',
+				),
+			),
+		);
+	}
+
+	/**
+	 * Every reaction type on a post with its count, most used first ([] when none).
+	 *
+	 * @return array<string,mixed>
+	 */
+	private static function reaction_counts(): array {
+		return array(
+			'type'  => 'array',
+			'items' => array(
+				'type'       => 'object',
+				'properties' => array(
+					'slug'  => array( 'type' => 'string' ),
+					'count' => array( 'type' => 'integer' ),
 				),
 			),
 		);
@@ -2461,6 +2480,7 @@ final class ResponseSchema {
 						),
 					),
 				),
+				'reaction_counts'      => self::reaction_counts(),
 				'top_reactors'         => array(
 					'type' => array(
 						'array',
@@ -2836,6 +2856,7 @@ final class ResponseSchema {
 							'author'               => array(
 								'type' => 'object',
 							),
+							'reaction_counts'      => self::reaction_counts(),
 							'top_reactors'         => array(
 								'type' => 'array',
 							),

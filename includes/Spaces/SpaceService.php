@@ -451,11 +451,11 @@ class SpaceService {
 		$slug = sanitize_title( $data['slug'] ?? '' );
 
 		if ( '' === $slug ) {
-			return new WP_Error( 'missing_slug', __( 'A space slug is required.', 'buddynext' ) );
+			return new WP_Error( 'missing_slug', __( 'A web address is required.', 'buddynext' ) );
 		}
 
 		if ( self::is_reserved_slug( $slug ) ) {
-			return new WP_Error( 'slug_reserved', __( 'That slug is reserved. Please choose another.', 'buddynext' ) );
+			return new WP_Error( 'slug_reserved', __( 'That web address is reserved. Please choose another.', 'buddynext' ) );
 		}
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
@@ -467,7 +467,7 @@ class SpaceService {
 		);
 
 		if ( null !== $existing ) {
-			return new WP_Error( 'slug_taken', __( 'This slug is already taken.', 'buddynext' ) );
+			return new WP_Error( 'slug_taken', __( 'This web address is already in use.', 'buddynext' ) );
 		}
 
 		// Per-member cap (Settings → Spaces → "Max spaces per member"): counts the spaces a member
@@ -846,7 +846,7 @@ class SpaceService {
 			$new_slug = sanitize_title( $data['slug'] );
 			if ( '' !== $new_slug && $new_slug !== $space['slug'] ) {
 				if ( self::is_reserved_slug( $new_slug ) ) {
-					return new WP_Error( 'slug_reserved', __( 'That slug is reserved. Please choose another.', 'buddynext' ) );
+					return new WP_Error( 'slug_reserved', __( 'That web address is reserved. Please choose another.', 'buddynext' ) );
 				}
 				// Ensure new slug is unique.
 				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
@@ -2394,7 +2394,7 @@ class SpaceService {
 			return array();
 		}
 
-		$is_admin = $viewer_id > 0 && user_can( $viewer_id, 'manage_options' );
+		$is_admin = self::sees_every_space( $viewer_id );
 		$rows     = $this->list_spaces(
 			array(
 				'include_space_ids' => $ids,
@@ -2630,6 +2630,37 @@ class SpaceService {
 			}
 		}
 		return $labels;
+	}
+
+	/**
+	 * Whether the directory lists every Space for this viewer, secret ones included.
+	 *
+	 * @param int $viewer_id Viewer user ID (0 = logged out).
+	 * @return bool
+	 */
+	private static function sees_every_space( int $viewer_id ): bool {
+		return $viewer_id > 0 && user_can( $viewer_id, 'manage_options' );
+	}
+
+	/**
+	 * How many Spaces this viewer's directory lists: the one number member pages show. Sub-spaces sit inside their parent.
+	 *
+	 * @since 1.3.5
+	 *
+	 * @param int                 $viewer_id Viewer, 0 for a guest.
+	 * @param array<string,mixed> $args      Extra list filters, such as type.
+	 * @return int
+	 */
+	public function directory_total( int $viewer_id, array $args = array() ): int {
+		$list = $this->list_spaces_with_total(
+			array(
+				'viewer'     => $viewer_id,
+				'is_admin'   => self::sees_every_space( $viewer_id ),
+				'roots_only' => self::sub_spaces_enabled(),
+				'per_page'   => 1,
+			) + $args
+		);
+		return (int) $list['total'];
 	}
 
 	/**

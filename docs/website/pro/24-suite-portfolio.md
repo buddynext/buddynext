@@ -15,7 +15,7 @@ The Portfolio tab solves that once. Every integration contributes a panel to the
 A member's profile shows a Portfolio tab whenever there is something to put in it. Inside, each connected app contributes its own sub-tab (a panel):
 
 - **WP Career Board** - **Jobs** and **Resume** (the member's public resume), each linking out to the WP Career Board page. The owner sees "Manage Jobs" and "Manage Resume" links.
-- **WB Listora** - **Listings**, the member's directory listings, linking out to each listing, plus an owner-only "Manage Business" link.
+- **WB Listora** - **Listings**, the member's directory listings, linking out to each listing, plus an owner-only "Manage listings" link.
 - **Learnomy** - **Certifications** (completed courses and certificates, public; it needs Learnomy's Certificates module, and Integration Settings shows it disabled with a **Turn on Certificates** action when the module is off), **Teaching** (courses they teach, public), and a private **Learning** shelf of in-progress courses.
 
 Two things keep the tab honest:
@@ -48,7 +48,7 @@ Each integration's own behaviour - what a job or listing or course does - is con
 Pro also adds two tabs to spaces, and both are on in every space by default while their app is active:
 
 - **Events** - from Eventonomy. A space owner can switch it off for their space, and a choice already saved is kept. The tab lists **Upcoming** events first. A **Past** link (newest first) appears once the space has a past event the viewer may see. With Eventonomy 2.0.0 or later, an event open only to the space's members is listed only for those members.
-- **Businesses** - from WB Listora. The tab shows when the space has a business listed, or when the viewer can add one (a space member) or review the queue (a space moderator). Developers can change this with the `buddynext_space_businesses_tab_visible` filter. Members of the space add their own listings. With WB Listora 2.1.1 or later, **Your businesses in this space** names every listing the member has there, newest first, up to 50 (with "Your newest 50 of N." beyond that), and the space team's own listing is listed at once without review. The submit message says whether the listing was added or sent for review. An older WB Listora keeps the shorter list and sends every listing for review.
+- **Listings** - from WB Listora. The tab shows when the space has a listing, or when the viewer can add one (a space member) or review the queue (a space moderator). Developers can change this with the `buddynext_space_businesses_tab_visible` filter. Members of the space add their own listings. With WB Listora 2.1.1 or later, **Your listings in this space** names every listing the member has there, newest first, up to 50 (with "Your newest 50 of N." beyond that), and the space team's own listing is listed at once without review. The submit message says whether the listing was added or sent for review. An older WB Listora keeps the shorter list and sends every listing for review.
 
 In Settings > Navigation these two tabs are labelled with their app and show when Integration Settings has the app off.
 
