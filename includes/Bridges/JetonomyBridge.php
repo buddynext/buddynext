@@ -230,7 +230,7 @@ class JetonomyBridge {
 		// its own REST route once it has succeeded.
 		add_filter( 'rest_request_after_callbacks', array( $this, 'on_move_response' ), 10, 3 );
 		// BuddyNext sets the community up, so activating Jetonomy does not open a second setup wizard.
-		// Jetonomy's sign-in box may say why a waiting member is refused, once the password is right (Jetonomy 2.2.3).
+		// Jetonomy's sign-in box may say why a waiting member is refused, once the password is right (Jetonomy 2.2.2).
 		add_filter( 'jetonomy_login_held_account_codes', static fn( $codes ): array => array_merge( (array) $codes, array( 'bn_pending_approval' ) ) );
 		add_filter( 'jetonomy_host_owns', static fn( $owns, $surface = '' ): bool => 'setup' === $surface || (bool) $owns, 10, 2 );
 		// Banned words and the Pro rules apply to forum topics, titles and replies like any other post.
