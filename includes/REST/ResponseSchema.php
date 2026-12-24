@@ -1084,6 +1084,7 @@ final class ResponseSchema {
 				'fields'            => array( 'type' => array( 'object', 'array' ) ),
 				'parent'            => array( 'type' => array( 'object', 'null' ) ),
 				'landing_tab'       => array( 'type' => 'string' ),
+				'gate_plan'         => array( 'type' => 'string' ),
 				'can_add_subspace'  => array( 'type' => 'boolean' ),
 				'linked_source'     => array(
 					'type'        => array( 'object', 'null' ),

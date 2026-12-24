@@ -1882,6 +1882,9 @@ class SpaceController extends BaseRestController {
 		$space['can_edit_space']   = $viewer_id > 0 && buddynext_can( $viewer_id, 'buddynext-manage-space', array( 'space_id' => $bn_space_id ) );
 		$space['can_change_roles'] = $viewer_id > 0 && ( new SpaceMemberService() )->can_change_roles( $bn_space_id, $viewer_id );
 
+		/** This filter is documented in templates/partials/space-content-gate.php */
+		$space['gate_plan'] = (string) apply_filters( 'buddynext_space_gate_plan_name', '', $space, $viewer_id ); // The plan this viewer still needs, or ''.
+
 		// The tab the app should open this space on for the current viewer — the
 		// same resolver the web space page uses, so the two never disagree. A REST
 		// fetch names no URL tab, so this is the resolved default (private-space

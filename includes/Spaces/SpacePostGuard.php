@@ -126,6 +126,11 @@ class SpacePostGuard {
 			return false;
 		}
 
+		// A member who may no longer read the Space (their plan ended) may not post into it either.
+		if ( 'member' === $role && ! SpaceVisibility::can_view_content( buddynext_service( 'spaces' )->get( $space_id ), $user_id ) ) {
+			return false;
+		}
+
 		$who = (string) buddynext_get_space_field( $space_id, 'who_can_post' );
 		$can = SpaceRoles::meets( $role, $who, 1 );
 
@@ -224,6 +229,12 @@ class SpacePostGuard {
 		}
 		if ( 'active' !== $status ) {
 			return __( 'Join the space to post and reply.', 'buddynext' );
+		}
+		/** This filter is documented in templates/partials/space-content-gate.php */
+		$plan = (string) apply_filters( 'buddynext_space_gate_plan_name', '', (array) buddynext_service( 'spaces' )->get( $space_id ), $user_id );
+		if ( '' !== $plan ) {
+			/* translators: %s: membership plan name. */
+			return sprintf( __( 'You are a member of this space. Reading and posting here is included with %s.', 'buddynext' ), $plan );
 		}
 		// Name who may post from the space's own Who can post setting; any other
 		// reason (an add-on's buddynext_space_can_post rule) gets no false names.
