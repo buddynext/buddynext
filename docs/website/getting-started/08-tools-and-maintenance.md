@@ -39,7 +39,7 @@ This panel simply tells you whether one is active. If it is, you are set up the 
 
 Global search reads a single index of members, posts, and spaces. Normally BuddyNext keeps this current for you.
 
-If search ever looks empty or out of date - it returns nothing, or misses recent content - this panel shows the index status and a **Rebuild search index** button. Rebuilding re-reads your content and restores the fast full-text index. The panel also shows how many rows are indexed, whether the fast full-text index is present, and when the last full rebuild ran, so you can tell at a glance whether a rebuild is worth doing.
+If search ever looks empty or out of date - it returns nothing, or misses recent content - this panel shows the index status and a **Rebuild search index** button. Rebuilding re-reads your content and restores the fast full-text index. The panel also shows how many rows are indexed, whether the fast full-text index is present, and when the last full rebuild ran, so you can tell at a glance whether a rebuild is worth doing. It includes forum topics, events, jobs and listings from your connected plugins, also those published before BuddyNext was installed; on a large site they appear over the following minutes.
 
 ## Database and default emails
 

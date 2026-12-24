@@ -16,6 +16,8 @@ This release connects BuddyNext more closely with the plugins around it: listing
 - **Admin Approval covers every sign-up form.** An account made through Career Board's, Jetonomy's or WordPress's own form also waits for approval. See [Registration](../accounts-access/01-registration.md).
 - **Selling while you approve.** A member who waits for approval can log in to buy and take a Learnomy course. The community stays closed to them until you approve. Needs Learnomy 2.5.0.
 - **Jetonomy setup.** Activating Jetonomy on a BuddyNext site no longer opens a second setup wizard. See [Jetonomy](../integrations/03-jetonomy.md).
+- **Search finds older content.** Forum topics, events, jobs and listings published before BuddyNext, or before you switched their plugin on, are now searchable. The update adds them in the background. See [Tools and Maintenance](../getting-started/08-tools-and-maintenance.md).
+- **Checkout stays open.** A new member who has not finished the welcome steps can still pay, apply for a job or add a listing. See [Onboarding](../accounts-access/06-member-onboarding.md).
 - **Admin warnings** that describe the current setup stay until you dismiss them.
 
 ## Better for members

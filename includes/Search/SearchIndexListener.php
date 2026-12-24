@@ -84,6 +84,26 @@ class SearchIndexListener implements ListenerInterface {
 		// existing content back into the index, in the background.
 		add_action( 'buddynext_integration_search_enabled', array( $this, 'schedule_integration_reindex' ), 10, 1 );
 		add_action( self::INTEGRATION_REINDEX_HOOK, array( $this, 'handle_integration_reindex' ), 10, 2 );
+		// Content a partner already had is not in the index when the partner, or the Pro bridges, are switched on later.
+		add_action( 'activated_plugin', array( $this, 'on_plugin_activated' ), 10, 1 );
+	}
+
+	/**
+	 * Queue the content of a partner that was just activated. The job runs in a later request, with its bridge loaded.
+	 *
+	 * @since 1.3.5
+	 *
+	 * @param string $basename Plugin file.
+	 * @return void
+	 */
+	public function on_plugin_activated( $basename ): void {
+		foreach ( \BuddyNext\Integrations\CompanionRegistry::all() as $entry ) {
+			// Pro brings the bridges of several partners at once.
+			$own = ( $entry['free']['basename'] ?? '' ) === $basename || ( 'buddynext-pro/buddynext-pro.php' === $basename && ! empty( $entry['needs_pro'] ) );
+			if ( $own && ! empty( $entry['integration'] ) ) {
+				self::queue_integration_reindex( (string) $entry['integration'], 0 );
+			}
+		}
 	}
 
 	/**
@@ -727,7 +747,7 @@ class SearchIndexListener implements ListenerInterface {
 	}
 
 	/**
-	 * Perform the full batch reindex of all posts, users, and spaces.
+	 * Perform the full batch reindex of all posts, users and spaces, and queue each integration's own content.
 	 *
 	 * This is the handler for the `buddynext_reindex_all` action hook. It does
 	 * the actual indexing work in batches of 100 rows per entity type and fires
@@ -837,6 +857,13 @@ class SearchIndexListener implements ListenerInterface {
 				$after_space = (int) end( $space_rows )['id'];
 			}
 		} while ( $fetched_spaces === $batch_size );
+
+		// Forum topics, events, jobs and listings live in their own plugins, so each bridge re-indexes its own in the background.
+		foreach ( buddynext_integrations() as $key => $entry ) {
+			if ( $entry['has_search'] ) {
+				self::queue_integration_reindex( (string) $key, 0 );
+			}
+		}
 
 		// Record completion so the admin Tools screen can show when the index was
 		// last fully rebuilt (SearchService::index_stats()).

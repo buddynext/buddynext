@@ -100,6 +100,9 @@ Direct messaging and media are powered by the MediaVerse companion plugin. Buddy
 * Improve  - The question before you block a member also says what Career Board, Eventonomy, WB Listora and Jetonomy will hide.
 * Improve  - An email address confirmed through Learnomy's link counts as confirmed here too, so a student does not need a second email. Needs Learnomy 2.5.0.
 * Improve  - A member who waits for approval can log in to buy and take a Learnomy course, while the community stays closed to them until you approve. Needs Learnomy 2.5.0.
+* Fix      - Search finds forum topics, events, jobs and listings published before BuddyNext, or before their plugin or BuddyNext Pro was switched on; Rebuild search index includes them.
+* Fix      - A member who has not finished the welcome steps is no longer sent away from a shop checkout or from job, event and listing pages.
+* Fix      - The membership rule for a private community no longer applies while the community is open.
 * Fix      - AI tools can set a number setting to 0 or 1, such as no Terms of Service page; it was refused before.
 * Fix      - Demo members added by our other plugins no longer get a welcome email.
 * Fix      - Removing the demo while it is still being built now asks you to wait, so nothing of it is left behind.

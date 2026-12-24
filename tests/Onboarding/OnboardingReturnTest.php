@@ -50,6 +50,7 @@ class OnboardingReturnTest extends \WP_UnitTestCase {
 	public function tear_down(): void {
 		remove_filter( 'wp_redirect', array( $this, 'stop_redirect' ) );
 		$GLOBALS['wp']->request = '';
+		set_query_var( 'bn_hub', '' );
 		wp_set_current_user( 0 );
 		parent::tear_down();
 	}
@@ -73,6 +74,7 @@ class OnboardingReturnTest extends \WP_UnitTestCase {
 	 */
 	private function gate_on( string $request, string $query = '' ): string {
 		$GLOBALS['wp']->request = $request;
+		set_query_var( 'bn_hub', strtok( $request, '/' ) ); // A real request has it from the rewrite rules.
 		$saved                  = $_SERVER['REQUEST_URI'] ?? null;
 		$_SERVER['REQUEST_URI'] = '/' . $request . '/' . ( '' !== $query ? '?' . $query : '' );
 		try {
