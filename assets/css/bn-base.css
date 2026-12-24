@@ -3794,6 +3794,9 @@ html[data-bn-font-scale="120"] { font-size: 120%; }
 	background-color: transparent;
 }
 
+/* Reign spaces a submit button that follows a select; in our filter rows both share one line. */
+.bn-app select + .bn-btn[type="submit"] { margin-block-start: 0; }
+
 /* Resting colour and fill of the icon-only and chip buttons, pinned at 0,2,0.
    A host theme's bare `button:focus` / `button:hover` (0,1,1: white text on a
    grey or brand fill, plus its own padding) otherwise lands on these, because
