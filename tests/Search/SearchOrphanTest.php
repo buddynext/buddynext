@@ -117,7 +117,8 @@ class SearchOrphanTest extends \WP_UnitTestCase {
 	public function test_table_absent_keeps_the_row(): void {
 		$this->topic( 8821, 'Narwhalfig topic' );
 		global $wpdb;
-		$wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}jt_posts" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange
+		// Another plugin's suite may have left a real jt_posts in the shared test database, so point the read elsewhere.
+		add_filter( 'query', static fn( $sql ) => str_replace( "{$wpdb->prefix}jt_posts", "{$wpdb->prefix}jt_no_such_table", $sql ) );
 
 		$this->assertNull( ObjectLabels::exists( 'discussion', 8821 ) );
 		$this->assertContains( 8821, $this->found_ids( 'Narwhalfig' ) );

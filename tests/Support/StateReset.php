@@ -67,6 +67,13 @@ final class StateReset implements BeforeTestHook {
 		// test's icons as <use> references to a sprite that was never printed.
 		// An auto-join run in progress cannot outlive the request that started it.
 		\BuddyNext\Spaces\AutoJoinBackfill::class          => array( 'depth' => 0 ),
+		// The sign-in being judged belongs to one request.
+		\BuddyNext\Auth\ApprovalGuard::class             => array(
+			'destination'   => '',
+			'signed_out_as' => 0,
+		),
+		// The phone bar is printed once per page.
+		\BuddyNext\Nav\PartnerMobileBar::class           => array( 'printed' => false ),
 		// A system join in progress cannot outlive the request that started it.
 		\BuddyNext\Spaces\SpaceLinkService::class          => array(
 			'system_depth' => 0,
@@ -286,6 +293,7 @@ final class StateReset implements BeforeTestHook {
 	 * @var array<string, string>
 	 */
 	public const PERSISTENT = array(
+		'BuddyNext\Blocks\BlockOutput::mark'               => 'A random marker name made once per request, not from the database; resetting it would leave the filters it guards without one.',
 		'BuddyNext\Addons\AddonRegistry::instance'         => 'Registered from code at boot, not from the database. Tests that need a clean registry call AddonRegistry::reset().',
 		'BuddyNext\Core\Plugin::booted'                    => 'Resetting this would re-run the whole boot on the next test, registering every hook a second time.',
 		'BuddyNext\Core\Container::instance'               => 'The service container IS the application; rebuilding it per test would discard every binding the bootstrap made.',

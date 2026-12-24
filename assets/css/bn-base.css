@@ -1552,12 +1552,17 @@ button.bn-toast__action:hover {
 /* MediaVerse's floating chat sits on the phone bar: the variable is the bar's height
    (safe area included), and MediaVerse adds its own gap above it. */
 @media (max-width: 768px) {
-	/* A partner page's own bottom bar (buy, contact, compare, save) sits above ours, not under it. */
+	/* A partner page's own bottom bar (buy, contact, compare, save) sits above ours, not under it.
+	   !important: Listora resets every property inside its blocks from an ID-strength selector. */
 	body:has(.bn-mobile-nav) :is(.lrn-sticky-buy-bar, .lrn-quiz-classic__bottom-bar, .listora-detail__mobile-bar, .listora-compare-bar, .listora-dashboard__profile-actions, .listora-submission--single-form .listora-submission__nav, .bpmb-composer__bar) {
-		inset-block-end: var(--bn-mobile-nav-h, calc(60px + env(safe-area-inset-bottom, 0px)));
+		inset-block-end: var(--bn-mobile-nav-h, calc(60px + env(safe-area-inset-bottom, 0px))) !important;
 	}
 	body:has(.bn-mobile-nav) {
 		--mvs-chat-offset-bottom: var(--bn-mobile-nav-h, calc(60px + env(safe-area-inset-bottom, 0px)));
+	}
+	/* Two bars: the chat button clears both (4.75rem is Listora's own bar height). */
+	body:has(.bn-mobile-nav):has(:is(.listora-detail__mobile-bar, .listora-compare-bar:not([hidden]), .listora-dashboard__panel:not([hidden]) .listora-dashboard__profile-actions, .listora-submission--single-form .listora-submission__nav)) {
+		--mvs-chat-offset-bottom: calc(var(--bn-mobile-nav-h, 60px) + 4.75rem);
 	}
 }
 @media (max-width: 768px) {
@@ -2622,7 +2627,7 @@ button.bn-toast__action:hover {
 	margin-inline-end: calc(var(--bn-s2) * -1);
 	padding: 0;
 	border: 0;
-	border-radius: var(--bn-radius-sm, 6px);
+	border-radius: var(--bn-r-sm);
 	background: transparent;
 	color: var(--text-3);
 	cursor: pointer;

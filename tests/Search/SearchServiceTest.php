@@ -223,6 +223,10 @@ class SearchServiceTest extends \WP_UnitTestCase {
 		$noop = static fn( $html ) => $html;
 		add_filter( 'buddynext_render_post_body_' . $type, $noop );
 		add_filter( 'buddynext_discussion_card_url', $noop );
+		// These ids have no partner row; only the block rule is under test.
+		remove_all_actions( 'buddynext_object_exists_prime' );
+		remove_all_filters( 'buddynext_object_exists' );
+		remove_all_filters( 'buddynext_search_viewable_ids' );
 		$this->assertNotContains( $type, \BuddyNext\Search\SearchService::orphaned_object_types() );
 
 		$viewer   = self::factory()->user->create();

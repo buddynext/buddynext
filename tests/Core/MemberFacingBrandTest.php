@@ -28,6 +28,7 @@ class MemberFacingBrandTest extends \WP_UnitTestCase {
 		'includes/Blocks/BlockRegistrar.php',       // Block inserter category.
 		'includes/Core/Abilities.php',              // Abilities API labels (admin).
 		'includes/Abilities/MemberAbilities.php',   // Abilities API category label (admin).
+		'includes/Abilities/OwnerAbilities.php',    // Abilities for the site admin's AI tools.
 		'includes/Core/Plugin.php',                 // Admin notice, menu locations.
 		'includes/Core/PresetActivation.php',       // Licence notices.
 		'includes/Core/Installer.php',              // Site Health.

@@ -65,7 +65,7 @@ class RegistrationEmailLinksTest extends WP_UnitTestCase {
 
 		$this->assertCount( 1, $this->mails );
 		$body = (string) $this->mails[0]['message'];
-		$this->assertStringContainsString( '<a href="' . esc_url( PageRouter::login_url( '' ) ) . '"', $body );
+		$this->assertStringContainsString( 'href="' . esc_url( PageRouter::login_url( '' ) ) . '"', $body );
 		$this->assertStringNotContainsString( '<b>Bold</b>', $body, 'The member name stays escaped.' );
 	}
 

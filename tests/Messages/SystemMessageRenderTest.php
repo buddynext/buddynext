@@ -50,7 +50,7 @@ class SystemMessageRenderTest extends WP_UnitTestCase {
 	public function test_system_line_is_a_note_for_everyone(): void {
 		foreach ( array( 5, 9 ) as $viewer ) {
 			$html = $this->render( 'system', 5, $viewer );
-			$this->assertMatchesRegularExpression( '#<div class="bn-dm-msg bn-dm-msg--system" data-msg-id="77" role="note">Jordan Ellis added Priya Nair</div>#', $html );
+			$this->assertMatchesRegularExpression( '#<div class="bn-dm-msg bn-dm-msg--system" data-msg-id="77" data-day="2026-12-08" role="note">Jordan Ellis added Priya Nair</div>#', $html );
 			$this->assertStringNotContainsString( 'is-mine', $html, 'Not the sender\'s own message.' );
 			$this->assertStringNotContainsString( 'bn-dm-bubble', $html );
 			$this->assertStringNotContainsString( 'bn-dm-avatar', $html );

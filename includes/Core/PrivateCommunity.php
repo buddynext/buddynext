@@ -502,7 +502,7 @@ final class PrivateCommunity {
 	public static function unnamed_link_preview( $data, $post ): array {
 		$data = (array) $data;
 		if ( self::is_enabled() && ! self::can_access() && self::is_hidden_member( (int) $post->post_author ) ) {
-			$data['author_name'] = get_bloginfo( 'name' ); // What core sends for a post without an author.
+			$data['author_name'] = buddynext_site_name(); // As core does for a post without an author.
 			$data['author_url']  = get_home_url();
 		}
 		return $data;
@@ -518,7 +518,7 @@ final class PrivateCommunity {
 	 */
 	public static function unnamed_feed_author( $name ) {
 		if ( is_feed() && self::is_enabled() && ! self::can_access() && self::is_hidden_member( (int) get_the_author_meta( 'ID' ) ) ) {
-			return get_bloginfo( 'name' );
+			return buddynext_site_name();
 		}
 		return $name;
 	}

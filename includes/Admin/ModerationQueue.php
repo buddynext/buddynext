@@ -1007,7 +1007,7 @@ class ModerationQueue {
 	 * @return int|null User ID, null when nobody matches.
 	 */
 	private static function find_member( string $text ): ?int {
-		if ( ctype_digit( $text ) ) {
+		if ( \BuddyNext\Support\Text::is_digits( $text ) ) {
 			return (int) $text; // Kept unchecked: the log outlives deleted members.
 		}
 		$login = preg_match( '/\(@(.+)\)$/', $text, $m ) ? $m[1] : ltrim( $text, '@' );
@@ -1042,7 +1042,7 @@ class ModerationQueue {
 	 * @return int|null Space ID, null when none matches.
 	 */
 	private static function find_space( string $text ): ?int {
-		if ( ctype_digit( $text ) ) {
+		if ( \BuddyNext\Support\Text::is_digits( $text ) ) {
 			return (int) $text;
 		}
 		$spaces = buddynext_service( 'spaces' );

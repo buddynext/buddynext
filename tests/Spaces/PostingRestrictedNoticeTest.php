@@ -13,6 +13,7 @@ declare( strict_types=1 );
 
 namespace BuddyNext\Tests\Spaces;
 
+use BuddyNext\Spaces\SpaceMemberService;
 use BuddyNext\Spaces\SpaceService;
 
 /**
@@ -36,6 +37,8 @@ class PostingRestrictedNoticeTest extends \WP_UnitTestCase {
 				'type' => 'public',
 			)
 		);
+		$member   = self::factory()->user->create();
+		( new SpaceMemberService() )->join( $space_id, $member );
 		update_space_meta( $space_id, 'who_can_post', $who );
 
 		ob_start();
@@ -44,7 +47,7 @@ class PostingRestrictedNoticeTest extends \WP_UnitTestCase {
 			array(
 				'space'     => ( new SpaceService() )->get( $space_id ),
 				'space_id'  => $space_id,
-				'viewer_id' => $owner + 1,
+				'viewer_id' => $member,
 				'is_member' => true,
 				'can_post'  => false,
 				'posts'     => array(),
