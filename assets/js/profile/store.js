@@ -135,9 +135,13 @@ function flipIfItWouldLandUnderTheNav( wrapSel, menuSel, ctxKey ) {
 }
 
 function setAvatarPreview( url ) {
-	var box = document.querySelector( '.bn-ep-avatar-preview' );
-	if ( ! box ) { return; }
-	if ( url ) {
+	var hero = document.querySelector( '.bn-ep-avatar-preview' );
+	// The header photo and the Profile Preview card show the same photo.
+	document.querySelectorAll( '.bn-ep-avatar-preview, .bn-ep-preview-avatar' ).forEach( function ( box ) {
+		if ( ! url ) {
+			box.textContent = ( hero && hero.getAttribute( 'data-bn-initials' ) ) || '';
+			return;
+		}
 		var img = box.querySelector( 'img' );
 		if ( ! img ) {
 			box.textContent = '';
@@ -146,9 +150,7 @@ function setAvatarPreview( url ) {
 		}
 		img.src = url;
 		img.alt = '';
-	} else {
-		box.textContent = box.getAttribute( 'data-bn-initials' ) || '';
-	}
+	} );
 }
 
 /** Show/hide the "Remove photo" control based on whether a custom avatar exists. */

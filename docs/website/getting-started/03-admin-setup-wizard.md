@@ -27,7 +27,7 @@ A community has a lot of moving parts - registration rules, profile fields, noti
 |------|--------|-----------------|
 | 1 | **Branding** | Your community name and a single brand color. The name appears in headers, emails, and the browser tab. The color drives primary buttons, links, and focus states. Leave the swatch as it is and nothing is stored, so your theme's accent stays in charge. |
 | 2 | **Registration** | How new members get in (see the registration modes below) and whether to require email verification before a member can post or react. |
-| 3 | **Profile Fields** | A review of the profile groups your community will start with - Headline, bio, location, website, and pronouns, plus extras such as Social Links, Work Experience, Education, and Skills. This step lists them so you know what members will fill in; you shape the actual fields later under Members > Directory > Profile Fields. (Interests are added automatically from your space categories.) |
+| 3 | **Profile Fields** | A review of the profile groups your community will start with - Headline, bio, location, website, and pronouns, plus extras such as Social Links, Work Experience, Education, and Skills. This step lists them so you know what members will fill in; you shape the actual fields later under People > Members directory > Profile Fields. (Interests are added automatically from your space categories.) |
 | 4 | **Spaces** | Starter categories for organizing spaces. Comes pre-filled with General, Announcements, Help & Support, and Off-topic. Edit the comma-separated list or clear it to set categories up later. |
 | 5 | **Pages** | Creates the core community pages - Community Feed, Members, and Spaces - with editable URL slugs. Pages that already exist are shown with a **Created** badge and are skipped, so nothing is duplicated. If your site is still showing the default blog as its front page, this step also offers a **Make the community feed my home page** switch, which is on by default (switch it off to keep your blog as the home page); it never appears, and never touches your front page, once you have already set one. |
 | 6 | **Addons** | Review the companion plugins that extend BuddyNext. None are pre-checked - tick only the ones you want, and **Continue** installs and activates just those. Already-active plugins show as connected and need no action. |
@@ -67,9 +67,9 @@ After setup, every choice has a permanent home in the admin:
 |----------------------------|--------------------------|
 | Community name | Settings > General |
 | Brand color | Settings > Appearance |
-| Registration mode and email verification | Members > Registration & Login |
-| Private community switch | Members > Privacy & Data |
-| Profile field groups | Members > Directory > Profile Fields |
+| Registration mode and email verification | People > Registration & Login |
+| Private community switch | People > Privacy & Data |
+| Profile field groups | People > Members directory > Profile Fields |
 | Space categories | Spaces > Directory, Categories sub-tab |
 | Page slugs | Settings > Pages & URLs (renaming a slug later redirects the old address; see [Rename Members and Spaces](../recipes/08-rename-members-and-spaces.md)) |
 | Companion plugins | Connect > Add-ons, and the WordPress Plugins screen |

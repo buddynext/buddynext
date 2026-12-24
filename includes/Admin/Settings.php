@@ -1405,7 +1405,7 @@ class Settings extends AdminPageBase implements ProvidesSettings {
 		?>
 		<div class="bn-field">
 			<span class="bn-tl-title"><?php esc_html_e( 'Who can create spaces', 'buddynext' ); ?></span>
-			<span class="bn-tl-desc"><?php esc_html_e( 'Set under Members > Roles & Capabilities.', 'buddynext' ); ?></span>
+			<span class="bn-tl-desc"><?php esc_html_e( 'Set under People > Roles & Capabilities.', 'buddynext' ); ?></span>
 			<a class="bn-btn" data-variant="secondary" data-size="sm" href="<?php echo esc_url( AdminHub::tab_url( 'settings', 'roles' ) ); ?>"><?php esc_html_e( 'Change in Roles & Capabilities', 'buddynext' ); ?></a>
 		</div>
 		<?php
@@ -3052,8 +3052,8 @@ class Settings extends AdminPageBase implements ProvidesSettings {
 			$bn_reg_hint .= ' ' . sprintf(
 				/* translators: %s: number of members. */
 				_n(
-					'%s member is waiting for approval. Changing the mode does not approve them: they stay in Members > Pending and cannot sign in until you decide.',
-					'%s members are waiting for approval. Changing the mode does not approve them: they stay in Members > Pending and cannot sign in until you decide.',
+					'%s member is waiting for approval. Changing the mode does not approve them: they stay in People > Members directory > Pending and cannot sign in until you decide.',
+					'%s members are waiting for approval. Changing the mode does not approve them: they stay in People > Members directory > Pending and cannot sign in until you decide.',
 					$bn_waiting,
 					'buddynext'
 				),

@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-24T06:41:45+00:00\n"
+"POT-Creation-Date: 2026-12-24T07:01:39+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: buddynext\n"
@@ -258,7 +258,7 @@ msgstr ""
 #: templates/parts/space-settings-panel-danger.php:294
 #: templates/parts/taxonomy-editor.php:255
 #: templates/settings/notifications.php:536
-#: templates/spaces/settings.php:1115
+#: templates/spaces/settings.php:1109
 #: assets/js/admin/activity-bulk.js:55
 #: assets/js/admin/activity-bulk.js:62
 #: assets/js/admin/avatar-settings.js:95
@@ -362,19 +362,19 @@ msgid "Offline"
 msgstr ""
 
 #: bootstrap.php:2495
-#: includes/Admin/ModerationQueue.php:1508
+#: includes/Admin/ModerationQueue.php:1518
 #: templates/parts/moderation-cw-control.php:33
 msgid "NSFW"
 msgstr ""
 
 #: bootstrap.php:2496
-#: includes/Admin/ModerationQueue.php:1509
+#: includes/Admin/ModerationQueue.php:1519
 #: templates/parts/moderation-cw-control.php:34
 msgid "Spoilers"
 msgstr ""
 
 #: bootstrap.php:2497
-#: includes/Admin/ModerationQueue.php:1510
+#: includes/Admin/ModerationQueue.php:1520
 #: templates/parts/moderation-cw-control.php:35
 msgid "Violence"
 msgstr ""
@@ -1852,7 +1852,7 @@ msgstr ""
 #: includes/Admin/ActivityAdmin.php:219
 #: includes/Admin/EmailLog.php:385
 #: includes/Admin/Members.php:2000
-#: includes/Admin/ModerationQueue.php:1181
+#: includes/Admin/ModerationQueue.php:1191
 #: templates/community-admin.php:1001
 #: templates/parts/space-members-body.php:292
 msgid "Filter"
@@ -1944,7 +1944,7 @@ msgstr ""
 
 #: includes/Admin/ActivityAdmin.php:255
 #: includes/Admin/Members.php:2024
-#: includes/Admin/ModerationQueue.php:359
+#: includes/Admin/ModerationQueue.php:360
 #: includes/Admin/Spaces.php:545
 #: includes/Core/AssetService.php:1726
 #: includes/Core/AssetService.php:2047
@@ -1961,7 +1961,7 @@ msgstr ""
 #: includes/Admin/ActivityAdmin.php:263
 #: includes/Admin/ActivityAdmin.php:291
 #: includes/Admin/Members/MemberDisplay.php:88
-#: includes/Admin/ModerationQueue.php:404
+#: includes/Admin/ModerationQueue.php:405
 msgid "Author"
 msgstr ""
 
@@ -1973,8 +1973,8 @@ msgstr ""
 
 #: includes/Admin/ActivityAdmin.php:265
 #: includes/Admin/ActivityAdmin.php:325
-#: includes/Admin/ModerationQueue.php:405
-#: includes/Admin/ModerationQueue.php:1174
+#: includes/Admin/ModerationQueue.php:406
+#: includes/Admin/ModerationQueue.php:1184
 #: includes/Admin/Spaces.php:554
 #: includes/Admin/Spaces.php:597
 #: includes/Core/AssetService.php:2293
@@ -2033,9 +2033,9 @@ msgstr ""
 #: includes/Admin/Members/InviteManager.php:459
 #: includes/Admin/Members/MemberTypesManager.php:216
 #: includes/Admin/Members/MemberTypesManager.php:254
-#: includes/Admin/ModerationQueue.php:254
-#: includes/Admin/ModerationQueue.php:407
-#: includes/Admin/ModerationQueue.php:717
+#: includes/Admin/ModerationQueue.php:255
+#: includes/Admin/ModerationQueue.php:408
+#: includes/Admin/ModerationQueue.php:718
 #: includes/Admin/Settings.php:4078
 #: includes/Admin/Settings.php:4128
 #: includes/Admin/Spaces.php:560
@@ -2160,8 +2160,8 @@ msgstr ""
 #: templates/parts/profile-edit-save-bar.php:70
 #: templates/parts/taxonomy-editor.php:251
 #: templates/settings/notifications.php:506
-#: templates/spaces/settings.php:1074
-#: templates/spaces/settings.php:1123
+#: templates/spaces/settings.php:1068
+#: templates/spaces/settings.php:1117
 msgid "Save changes"
 msgstr ""
 
@@ -2261,7 +2261,7 @@ msgstr ""
 #: includes/Admin/Members/ProfileFieldsManager.php:1251
 #: includes/Admin/Members/ProfileFieldsManager.php:1456
 #: includes/Admin/Members/ProfileFieldsManager.php:1491
-#: includes/Admin/ModerationQueue.php:1700
+#: includes/Admin/ModerationQueue.php:1710
 #: includes/Admin/NavManager.php:394
 #: includes/Admin/NavManager.php:2378
 #: includes/Admin/RolesTab.php:331
@@ -2323,8 +2323,8 @@ msgid "(no text)"
 msgstr ""
 
 #: includes/Admin/ActivityAdmin.php:753
-#: includes/Admin/ModerationQueue.php:403
-#: includes/Admin/ModerationQueue.php:444
+#: includes/Admin/ModerationQueue.php:404
+#: includes/Admin/ModerationQueue.php:445
 #: includes/Core/PageRouter.php:1338
 #: includes/Feed/IntegrationActivity.php:928
 #: templates/feed/single-post.php:129
@@ -2431,7 +2431,7 @@ msgstr ""
 #: includes/Admin/Members.php:1597
 #: includes/Admin/Members/InviteManager.php:286
 #: includes/Admin/Members/InviteManager.php:479
-#: includes/Admin/ModerationQueue.php:73
+#: includes/Admin/ModerationQueue.php:74
 #: includes/Nav/Providers/ProfileNav.php:175
 #: templates/community-admin.php:811
 #: templates/parts/profile-actions.php:288
@@ -2457,8 +2457,8 @@ msgstr ""
 
 #: includes/Admin/AdminActionsController.php:211
 #: includes/Admin/Members.php:1750
-#: includes/Admin/ModerationQueue.php:1208
-#: includes/Admin/ModerationQueue.php:1267
+#: includes/Admin/ModerationQueue.php:1218
+#: includes/Admin/ModerationQueue.php:1277
 #: includes/Auth/CoreRegistration.php:524
 #: includes/CommunityAdmin/OverviewController.php:57
 #: includes/Moderation/ModerationController.php:1836
@@ -2571,7 +2571,7 @@ msgstr ""
 #: includes/Admin/Members.php:1590
 #: includes/Admin/Members/MemberTypesManager.php:213
 #: includes/Admin/Members/MemberTypesManager.php:237
-#: includes/Admin/ModerationQueue.php:321
+#: includes/Admin/ModerationQueue.php:322
 #: includes/Admin/NavManager.php:1256
 #: includes/Admin/NavManager.php:2955
 #: includes/Admin/SetupVideosScreen.php:37
@@ -2609,7 +2609,7 @@ msgstr ""
 #: templates/search/results.php:381
 #: templates/spaces/admin.php:141
 #: templates/spaces/admin.php:179
-#: templates/spaces/settings.php:620
+#: templates/spaces/settings.php:614
 #: assets/js/blocks.js:433
 msgid "Members"
 msgstr ""
@@ -2619,7 +2619,7 @@ msgstr ""
 #: includes/Admin/EmailLog.php:521
 #: includes/Admin/GetStartedScreen.php:210
 #: includes/Admin/Insights.php:109
-#: includes/Admin/ModerationQueue.php:322
+#: includes/Admin/ModerationQueue.php:323
 #: includes/Admin/NavManager.php:1386
 #: includes/Admin/NavManager.php:2920
 #: includes/Admin/RolesTab.php:58
@@ -2676,7 +2676,7 @@ msgstr ""
 #: templates/partials/mobile-nav.php:118
 #: templates/parts/notifications-hero.php:70
 #: templates/parts/space-settings-panel-notifications.php:73
-#: templates/spaces/settings.php:635
+#: templates/spaces/settings.php:629
 msgid "Notifications"
 msgstr ""
 
@@ -2693,7 +2693,7 @@ msgstr ""
 #: templates/community-admin.php:348
 #: templates/parts/space-settings-panel-moderation.php:73
 #: templates/spaces/admin.php:197
-#: templates/spaces/settings.php:625
+#: templates/spaces/settings.php:619
 msgid "Moderation"
 msgstr ""
 
@@ -2751,7 +2751,7 @@ msgstr ""
 #: includes/Core/AssetService.php:2500
 #: templates/parts/profile-edit-save-bar.php:80
 #: templates/settings/notifications.php:490
-#: templates/spaces/settings.php:1086
+#: templates/spaces/settings.php:1080
 msgid "Unsaved changes"
 msgstr ""
 
@@ -4384,7 +4384,7 @@ msgid "Active, last 30 days"
 msgstr ""
 
 #: includes/Admin/Insights.php:102
-#: includes/Admin/ModerationQueue.php:319
+#: includes/Admin/ModerationQueue.php:320
 #: includes/Admin/NavManager.php:1182
 #: includes/Nav/Providers/ProfileNav.php:135
 #: templates/community-admin.php:199
@@ -4397,7 +4397,7 @@ msgid "Posts"
 msgstr ""
 
 #: includes/Admin/Insights.php:113
-#: includes/Admin/ModerationQueue.php:320
+#: includes/Admin/ModerationQueue.php:321
 #: includes/Core/FeatureRegistry.php:485
 #: includes/Sidebar/Providers/NotificationsSidebarProvider.php:112
 #: templates/community-admin.php:200
@@ -4499,7 +4499,7 @@ msgstr ""
 #: includes/Admin/Settings/OwnStoreSettings.php:47
 #: includes/Admin/Settings/OwnStoreSettings.php:423
 #: templates/parts/space-settings-panel-integrations.php:158
-#: templates/spaces/settings.php:630
+#: templates/spaces/settings.php:624
 msgid "Integrations"
 msgstr ""
 
@@ -4855,8 +4855,8 @@ msgstr ""
 #: includes/Admin/Members/ApprovalManager.php:360
 #: includes/Admin/Members/ApprovalManager.php:383
 #: includes/Admin/Members/MemberDisplay.php:96
-#: includes/Admin/ModerationQueue.php:713
-#: includes/Admin/ModerationQueue.php:793
+#: includes/Admin/ModerationQueue.php:714
+#: includes/Admin/ModerationQueue.php:794
 #: includes/Admin/Settings.php:3967
 #: includes/Admin/Settings.php:3984
 #: includes/Core/AssetService.php:1291
@@ -4897,8 +4897,8 @@ msgstr[1] ""
 
 #: includes/Admin/Members.php:783
 #: includes/Admin/Members.php:867
-#: includes/Admin/ModerationQueue.php:877
-#: includes/Admin/ModerationQueue.php:1166
+#: includes/Admin/ModerationQueue.php:878
+#: includes/Admin/ModerationQueue.php:1176
 #: includes/Core/AssetService.php:1733
 #: includes/Sidebar/Providers/SpaceSidebarProvider.php:349
 #: templates/community-admin.php:560
@@ -4951,7 +4951,7 @@ msgid "Moderators can open any member's media, private included, so they can act
 msgstr ""
 
 #: includes/Admin/Members.php:1557
-#: includes/Admin/ModerationQueue.php:1189
+#: includes/Admin/ModerationQueue.php:1199
 msgid "Export CSV"
 msgstr ""
 
@@ -5003,7 +5003,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: includes/Admin/Members.php:1863
-#: includes/Admin/ModerationQueue.php:1740
+#: includes/Admin/ModerationQueue.php:1750
 #: includes/Core/AssetService.php:2277
 msgid "Member suspended."
 msgstr ""
@@ -5093,7 +5093,7 @@ msgid "Sort members"
 msgstr ""
 
 #: includes/Admin/Members.php:1994
-#: includes/Admin/ModerationQueue.php:355
+#: includes/Admin/ModerationQueue.php:356
 #: includes/Profile/MemberDirectoryService.php:1194
 #: includes/Profile/MemberDirectoryService.php:1214
 #: templates/community-admin.php:998
@@ -5231,8 +5231,8 @@ msgstr ""
 
 #: includes/Admin/Members.php:2226
 #: includes/Admin/Members/ApprovalManager.php:394
-#: includes/Admin/ModerationQueue.php:476
-#: includes/Admin/ModerationQueue.php:814
+#: includes/Admin/ModerationQueue.php:477
+#: includes/Admin/ModerationQueue.php:815
 #: includes/Core/AssetService.php:2310
 #: templates/community-admin.php:1348
 #: templates/parts/profile/people-panel.php:173
@@ -5253,7 +5253,7 @@ msgstr ""
 
 #: includes/Admin/Members.php:2262
 #: includes/Admin/Members/MemberEditForm.php:328
-#: includes/Admin/ModerationQueue.php:1600
+#: includes/Admin/ModerationQueue.php:1610
 #: includes/Core/AssetService.php:2263
 msgid "Suspend this member?"
 msgstr ""
@@ -5261,7 +5261,7 @@ msgstr ""
 #. translators: %s: member display name.
 #: includes/Admin/Members.php:2263
 #: includes/Admin/Members/MemberEditForm.php:329
-#: includes/Admin/ModerationQueue.php:1603
+#: includes/Admin/ModerationQueue.php:1613
 #, php-format
 msgid "Suspend %s? They lose posting access and see the reason you choose on their account page and in the suspension email."
 msgstr ""
@@ -5270,8 +5270,8 @@ msgstr ""
 #: includes/Admin/Members.php:2264
 #: includes/Admin/Members/MemberEditForm.php:330
 #: includes/Admin/Members/MemberEditForm.php:336
-#: includes/Admin/ModerationQueue.php:1593
-#: includes/Admin/ModerationQueue.php:1606
+#: includes/Admin/ModerationQueue.php:1603
+#: includes/Admin/ModerationQueue.php:1616
 #: templates/community-admin.php:1190
 msgid "Suspend member"
 msgstr ""
@@ -5425,7 +5425,7 @@ msgid "Reject and permanently delete this pending account?"
 msgstr ""
 
 #: includes/Admin/Members/ApprovalManager.php:395
-#: includes/Admin/ModerationQueue.php:486
+#: includes/Admin/ModerationQueue.php:487
 msgid "Reject"
 msgstr ""
 
@@ -5772,7 +5772,7 @@ msgid "No invitations match this filter."
 msgstr ""
 
 #: includes/Admin/Members/InviteManager.php:458
-#: includes/Admin/ModerationQueue.php:716
+#: includes/Admin/ModerationQueue.php:717
 #: templates/parts/space-settings-panel-invite.php:109
 msgid "Expires"
 msgstr ""
@@ -6407,11 +6407,11 @@ msgid "Edit group name and intro"
 msgstr ""
 
 #: includes/Admin/Members/ProfileFieldsManager.php:1645
-#: includes/Admin/ModerationQueue.php:734
-#: includes/Admin/ModerationQueue.php:918
-#: includes/Admin/ModerationQueue.php:985
-#: includes/Admin/ModerationQueue.php:1067
-#: includes/Admin/ModerationQueue.php:1241
+#: includes/Admin/ModerationQueue.php:735
+#: includes/Admin/ModerationQueue.php:919
+#: includes/Admin/ModerationQueue.php:986
+#: includes/Admin/ModerationQueue.php:1076
+#: includes/Admin/ModerationQueue.php:1251
 #: includes/Spaces/CrossSpaceActivityService.php:167
 #: templates/community-admin.php:1442
 msgid "System"
@@ -6757,139 +6757,139 @@ msgstr ""
 msgid "Create group"
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:78
+#: includes/Admin/ModerationQueue.php:79
 msgid "Posts held for approval. Approve them to publish, or reject to remove."
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:87
+#: includes/Admin/ModerationQueue.php:88
 #: templates/community-admin.php:353
 #: templates/community-admin.php:929
 #: templates/spaces/moderation.php:216
 msgid "Reports"
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:92
+#: includes/Admin/ModerationQueue.php:93
 msgid "Content members flagged. Review each report, then act or dismiss it."
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:98
+#: includes/Admin/ModerationQueue.php:99
 msgid "Suspensions"
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:103
+#: includes/Admin/ModerationQueue.php:104
 msgid "Members currently suspended, with the reason and when it ends."
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:109
+#: includes/Admin/ModerationQueue.php:110
 #: templates/community-admin.php:933
 msgid "Appeals"
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:115
+#: includes/Admin/ModerationQueue.php:116
 msgid "Members asking for a moderation decision to be reviewed."
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:121
+#: includes/Admin/ModerationQueue.php:122
 msgid "Moderation Log"
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:126
+#: includes/Admin/ModerationQueue.php:127
 msgid "A record of every moderation action, who took it and when."
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:231
+#: includes/Admin/ModerationQueue.php:232
 msgid "Report queue"
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:237
+#: includes/Admin/ModerationQueue.php:238
 msgid "No reports match these filters."
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:241
+#: includes/Admin/ModerationQueue.php:242
 msgid "Nothing to review. The queue is clear."
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:242
+#: includes/Admin/ModerationQueue.php:243
 msgid "Reports from members appear here with the content, the reason and who reported it."
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:250
+#: includes/Admin/ModerationQueue.php:251
 msgid "Reported content"
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:251
-#: includes/Admin/ModerationQueue.php:714
+#: includes/Admin/ModerationQueue.php:252
+#: includes/Admin/ModerationQueue.php:715
 #: includes/Core/PageRouter.php:2125
 #: templates/moderation/account-status.php:122
 msgid "Reason"
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:252
+#: includes/Admin/ModerationQueue.php:253
 msgid "Reporter"
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:253
-#: includes/Admin/ModerationQueue.php:876
+#: includes/Admin/ModerationQueue.php:254
+#: includes/Admin/ModerationQueue.php:877
 #: includes/Admin/Settings.php:3965
 msgid "When"
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:300
+#: includes/Admin/ModerationQueue.php:301
 msgid "Report queue pagination"
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:337
+#: includes/Admin/ModerationQueue.php:338
 msgid "Filter by content type"
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:339
+#: includes/Admin/ModerationQueue.php:340
 msgid "All content types"
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:345
+#: includes/Admin/ModerationQueue.php:346
 msgid "Filter by reason"
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:347
+#: includes/Admin/ModerationQueue.php:348
 msgid "All reasons"
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:353
+#: includes/Admin/ModerationQueue.php:354
 #: includes/Admin/Spaces.php:854
 #: includes/Admin/Spaces.php:893
 msgid "Sort"
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:356
+#: includes/Admin/ModerationQueue.php:357
 #: templates/community-admin.php:999
 msgid "Most reported"
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:380
+#: includes/Admin/ModerationQueue.php:381
 msgid "Posts awaiting approval"
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:391
+#: includes/Admin/ModerationQueue.php:392
 msgid "Posts are not held for approval"
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:392
+#: includes/Admin/ModerationQueue.php:393
 msgid "Nothing waiting"
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:394
+#: includes/Admin/ModerationQueue.php:395
 msgid "Posts go live as soon as they are written. Reported content is handled under Reports."
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:395
+#: includes/Admin/ModerationQueue.php:396
 msgid "All held posts have been reviewed."
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:406
+#: includes/Admin/ModerationQueue.php:407
 msgid "Held"
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:464
+#: includes/Admin/ModerationQueue.php:465
 #: includes/Search/SearchService.php:618
 #: includes/Search/SearchService.php:2096
 #: includes/Search/SearchService.php:2199
@@ -6899,48 +6899,48 @@ msgstr ""
 msgid "Unknown"
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:465
+#: includes/Admin/ModerationQueue.php:466
 msgid "Main feed"
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:488
+#: includes/Admin/ModerationQueue.php:489
 msgid "Reject and delete this post?"
 msgstr ""
 
 #. translators: %s: display name of the person who wrote or uploaded it.
-#: includes/Admin/ModerationQueue.php:546
+#: includes/Admin/ModerationQueue.php:547
 #: templates/partials/space-file-single.php:152
 #, php-format
 msgid "by %s"
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:554
+#: includes/Admin/ModerationQueue.php:555
 msgid "View content"
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:561
+#: includes/Admin/ModerationQueue.php:562
 #: templates/community-admin.php:1075
 #: templates/spaces/moderation.php:377
 msgid "Escalated"
 msgstr ""
 
 #. translators: %d: number of users who reported this content
-#: includes/Admin/ModerationQueue.php:587
+#: includes/Admin/ModerationQueue.php:588
 #, php-format
 msgid "Reported by %d member"
 msgid_plural "Reported by %d members"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/Admin/ModerationQueue.php:598
+#: includes/Admin/ModerationQueue.php:599
 msgid "System (auto-flagged)"
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:600
+#: includes/Admin/ModerationQueue.php:601
 msgid "(deleted member)"
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:616
+#: includes/Admin/ModerationQueue.php:617
 #: includes/Admin/Settings.php:570
 #: includes/Core/PageRouter.php:2119
 #: includes/Notifications/EmailDispatchListener.php:204
@@ -6950,270 +6950,270 @@ msgstr ""
 msgid "Dismiss"
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:630
+#: includes/Admin/ModerationQueue.php:631
 msgid "Remove content"
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:630
+#: includes/Admin/ModerationQueue.php:631
 msgid "Remove the reported content? It is hidden, not hard-deleted."
 msgstr ""
 
 #. translators: %d: report id.
-#: includes/Admin/ModerationQueue.php:634
+#: includes/Admin/ModerationQueue.php:635
 #, php-format
 msgid "More actions for report #%d"
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:640
+#: includes/Admin/ModerationQueue.php:641
 #: templates/community-admin.php:1146
 msgid "Resolve"
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:649
+#: includes/Admin/ModerationQueue.php:650
 #: templates/community-admin.php:1150
 msgid "Escalate"
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:697
+#: includes/Admin/ModerationQueue.php:698
 msgid "Active suspensions"
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:704
+#: includes/Admin/ModerationQueue.php:705
 msgid "No members are currently suspended."
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:705
+#: includes/Admin/ModerationQueue.php:706
 msgid "A suspended member appears here with the reason, who suspended them and when it ends."
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:715
+#: includes/Admin/ModerationQueue.php:716
 msgid "Suspended by"
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:724
+#: includes/Admin/ModerationQueue.php:725
 msgid "(no reason given)"
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:735
+#: includes/Admin/ModerationQueue.php:736
 msgid "Permanent"
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:740
+#: includes/Admin/ModerationQueue.php:741
 msgid "Lift suspension"
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:756
+#: includes/Admin/ModerationQueue.php:757
 msgid "Suspensions pagination"
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:777
+#: includes/Admin/ModerationQueue.php:778
 msgid "Pending appeals"
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:784
+#: includes/Admin/ModerationQueue.php:785
 #: templates/community-admin.php:1236
 msgid "No appeals are waiting for review."
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:785
+#: includes/Admin/ModerationQueue.php:786
 msgid "When a suspended member appeals, the request appears here for you to decide."
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:794
+#: includes/Admin/ModerationQueue.php:795
 msgid "Appeal"
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:812
+#: includes/Admin/ModerationQueue.php:813
 #: includes/Core/AssetService.php:2314
 msgid "Optional note"
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:813
+#: includes/Admin/ModerationQueue.php:814
 #: includes/Core/AssetService.php:2315
 msgid "Note for the member (optional)"
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:815
+#: includes/Admin/ModerationQueue.php:816
 #: includes/Core/AssetService.php:2317
 #: templates/community-admin.php:1286
 msgid "Deny"
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:857
+#: includes/Admin/ModerationQueue.php:858
 msgid "Moderation jobs queued to run now."
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:862
+#: includes/Admin/ModerationQueue.php:863
 msgid "Moderation log"
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:869
+#: includes/Admin/ModerationQueue.php:870
 msgid "No actions match these filters"
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:869
+#: includes/Admin/ModerationQueue.php:870
 msgid "No moderator actions have been recorded yet"
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:878
-#: includes/Admin/ModerationQueue.php:1154
+#: includes/Admin/ModerationQueue.php:879
+#: includes/Admin/ModerationQueue.php:1164
 #: includes/Admin/RolesTab.php:168
 #: includes/Admin/Settings.php:3966
 #: includes/Admin/Settings.php:3983
 msgid "Action"
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:879
-#: includes/Admin/ModerationQueue.php:1170
+#: includes/Admin/ModerationQueue.php:880
+#: includes/Admin/ModerationQueue.php:1180
 msgid "Target member"
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:880
+#: includes/Admin/ModerationQueue.php:881
 #: includes/Privacy/PrivacyTools.php:1215
 msgid "Object"
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:881
+#: includes/Admin/ModerationQueue.php:882
 #: includes/Privacy/PrivacyTools.php:835
 msgid "Note"
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:942
+#: includes/Admin/ModerationQueue.php:943
 msgid "Moderation log pagination"
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:1156
+#: includes/Admin/ModerationQueue.php:1166
 msgid "All actions"
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:1167
+#: includes/Admin/ModerationQueue.php:1177
 msgid "Name, username or System"
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:1171
+#: includes/Admin/ModerationQueue.php:1181
 msgid "Name, username or email"
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:1175
+#: includes/Admin/ModerationQueue.php:1185
 #: templates/partials/create-space-modal.php:85
 #: templates/partials/media-tab.php:263
 #: templates/parts/taxonomy-editor.php:77
 msgid "Name"
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:1178
+#: includes/Admin/ModerationQueue.php:1188
 msgid "Show entries since"
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:1193
+#: includes/Admin/ModerationQueue.php:1203
 #: includes/Admin/ToolsTab.php:202
 msgid "Run now"
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:1357
+#: includes/Admin/ModerationQueue.php:1367
 msgid "Issued from the moderation queue."
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:1403
+#: includes/Admin/ModerationQueue.php:1413
 msgid "Choose approve or deny."
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:1446
+#: includes/Admin/ModerationQueue.php:1456
 msgid "Could not update that post. It may already have been handled."
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:1511
+#: includes/Admin/ModerationQueue.php:1521
 #: templates/parts/moderation-cw-control.php:36
 msgid "Strong language"
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:1524
+#: includes/Admin/ModerationQueue.php:1534
 #: templates/parts/moderation-cw-control.php:39
 msgid "Content warning type"
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:1532
+#: includes/Admin/ModerationQueue.php:1542
 #: templates/parts/moderation-cw-control.php:51
 msgid "Update warning"
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:1532
+#: includes/Admin/ModerationQueue.php:1542
 #: templates/parts/moderation-cw-control.php:50
 msgid "Add warning"
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:1545
+#: includes/Admin/ModerationQueue.php:1555
 #: templates/parts/moderation-cw-control.php:54
 msgid "Clear warning"
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:1569
+#: includes/Admin/ModerationQueue.php:1579
 #: templates/community-admin.php:1174
 msgid "Strike member"
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:1569
+#: includes/Admin/ModerationQueue.php:1579
 #: templates/community-admin.php:1174
 msgid "Strike author"
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:1578
+#: includes/Admin/ModerationQueue.php:1588
 #: templates/community-admin.php:1187
 msgid "Already suspended"
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:1593
+#: includes/Admin/ModerationQueue.php:1603
 #: templates/community-admin.php:1190
 msgid "Suspend author"
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:1733
+#: includes/Admin/ModerationQueue.php:1743
 msgid "Report dismissed."
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:1734
+#: includes/Admin/ModerationQueue.php:1744
 msgid "Report resolved."
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:1735
+#: includes/Admin/ModerationQueue.php:1745
 msgid "Content removed."
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:1736
+#: includes/Admin/ModerationQueue.php:1746
 msgid "Report escalated."
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:1737
+#: includes/Admin/ModerationQueue.php:1747
 msgid "Content warning added."
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:1738
+#: includes/Admin/ModerationQueue.php:1748
 msgid "Content warning removed."
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:1739
+#: includes/Admin/ModerationQueue.php:1749
 #: includes/Core/AssetService.php:2253
 msgid "Strike issued."
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:1741
+#: includes/Admin/ModerationQueue.php:1751
 #: includes/Core/AssetService.php:2284
 msgid "Suspension lifted."
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:1742
+#: includes/Admin/ModerationQueue.php:1752
 msgid "Appeal decided."
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:1743
+#: includes/Admin/ModerationQueue.php:1753
 msgid "Post approved."
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:1744
+#: includes/Admin/ModerationQueue.php:1754
 msgid "Post rejected."
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:1746
+#: includes/Admin/ModerationQueue.php:1756
 msgid "Done."
 msgstr ""
 
@@ -7282,7 +7282,7 @@ msgstr ""
 #: includes/Admin/NavManager.php:276
 #: includes/Admin/Settings.php:1532
 #: includes/Admin/Settings.php:3240
-#: includes/Spaces/CoreSpaceFields.php:274
+#: includes/Spaces/CoreSpaceFields.php:277
 #: templates/parts/space-hero.php:257
 #: templates/parts/space-settings-panel-notifications.php:91
 #: templates/profile/edit.php:824
@@ -7772,8 +7772,8 @@ msgstr ""
 #: includes/Spaces/CoreSpaceFields.php:182
 #: templates/community-admin.php:456
 #: templates/directory/members.php:226
-#: templates/parts/space-settings-panel-permissions.php:141
-#: templates/parts/space-settings-panel-permissions.php:159
+#: templates/parts/space-settings-panel-permissions.php:140
+#: templates/parts/space-settings-panel-permissions.php:158
 msgid "All members"
 msgstr ""
 
@@ -8238,7 +8238,7 @@ msgstr ""
 #: includes/Onboarding/SetupWizard.php:1277
 #: templates/parts/profile/discussions-panel.php:86
 #: templates/parts/space-settings-panel-general.php:115
-#: templates/spaces/settings.php:605
+#: templates/spaces/settings.php:599
 msgid "General"
 msgstr ""
 
@@ -8255,7 +8255,7 @@ msgid "Registration & Login"
 msgstr ""
 
 #: includes/Admin/Settings.php:112
-#: templates/spaces/settings.php:790
+#: templates/spaces/settings.php:784
 msgid "Space settings"
 msgstr ""
 
@@ -8836,7 +8836,7 @@ msgid "Who can create spaces"
 msgstr ""
 
 #: includes/Admin/Settings.php:1408
-msgid "Set under Members > Roles & Capabilities."
+msgid "Set under People > Roles & Capabilities."
 msgstr ""
 
 #: includes/Admin/Settings.php:1409
@@ -8964,7 +8964,7 @@ msgid "Content safeguards"
 msgstr ""
 
 #: includes/Admin/Settings.php:1659
-#: includes/Spaces/CoreSpaceFields.php:241
+#: includes/Spaces/CoreSpaceFields.php:244
 #: templates/parts/space-settings-panel-moderation.php:78
 msgid "Banned words"
 msgstr ""
@@ -9624,8 +9624,8 @@ msgstr ""
 #. translators: %s: number of members.
 #: includes/Admin/Settings.php:3054
 #, php-format
-msgid "%s member is waiting for approval. Changing the mode does not approve them: they stay in Members > Pending and cannot sign in until you decide."
-msgid_plural "%s members are waiting for approval. Changing the mode does not approve them: they stay in Members > Pending and cannot sign in until you decide."
+msgid "%s member is waiting for approval. Changing the mode does not approve them: they stay in People > Members directory > Pending and cannot sign in until you decide."
+msgid_plural "%s members are waiting for approval. Changing the mode does not approve them: they stay in People > Members directory > Pending and cannot sign in until you decide."
 msgstr[0] ""
 msgstr[1] ""
 
@@ -14827,7 +14827,7 @@ msgid "Could not add existing members."
 msgstr ""
 
 #: includes/Core/AssetService.php:1678
-#: templates/parts/space-settings-panel-permissions.php:265
+#: templates/parts/space-settings-panel-permissions.php:266
 msgid "Every existing member who matches auto-join is already in this space."
 msgstr ""
 
@@ -15049,7 +15049,7 @@ msgstr ""
 #: includes/Core/AssetService.php:1746
 #: includes/Media/MediaAssets.php:160
 #: templates/onboarding/index.php:766
-#: templates/spaces/settings.php:1095
+#: templates/spaces/settings.php:1089
 #: assets/js/admin/spaces.js:315
 msgid "Saving…"
 msgstr ""
@@ -17834,7 +17834,7 @@ msgstr ""
 #: includes/Privacy/PrivacyTools.php:1277
 #: templates/parts/settings-privacy-fields.php:172
 #: templates/parts/space-settings-panel-privacy.php:70
-#: templates/spaces/settings.php:610
+#: templates/spaces/settings.php:604
 msgid "Privacy"
 msgstr ""
 
@@ -20926,7 +20926,7 @@ msgid "Pick how new members get in. You can tighten or loosen this any time."
 msgstr ""
 
 #: includes/Onboarding/SetupWizard.php:1004
-msgid "Editable later in Members → Registration & Login."
+msgid "Editable later in People → Registration & Login."
 msgstr ""
 
 #: includes/Onboarding/SetupWizard.php:1009
@@ -20982,7 +20982,7 @@ msgid "These field groups are set up and ready. Add, rename, reorder or remove a
 msgstr ""
 
 #: includes/Onboarding/SetupWizard.php:1137
-msgid "Manage them in Members → Profile Fields."
+msgid "Manage them in People → Members directory → Profile Fields."
 msgstr ""
 
 #: includes/Onboarding/SetupWizard.php:1162
@@ -22539,97 +22539,97 @@ msgid "Site default"
 msgstr ""
 
 #: includes/Spaces/CoreSpaceFields.php:143
-#: templates/parts/space-settings-panel-permissions.php:184
+#: templates/parts/space-settings-panel-permissions.php:183
 msgid "Require approval to join"
 msgstr ""
 
 #: includes/Spaces/CoreSpaceFields.php:156
-#: templates/parts/space-settings-panel-permissions.php:138
+#: templates/parts/space-settings-panel-permissions.php:137
 msgid "Who can post"
 msgstr ""
 
 #: includes/Spaces/CoreSpaceFields.php:161
 #: includes/Spaces/CoreSpaceFields.php:183
-#: templates/parts/space-settings-panel-permissions.php:162
+#: templates/parts/space-settings-panel-permissions.php:161
 msgid "Moderators and owner"
 msgstr ""
 
 #: includes/Spaces/CoreSpaceFields.php:162
 #: includes/Spaces/CoreSpaceFields.php:184
-#: templates/parts/space-settings-panel-permissions.php:165
+#: templates/parts/space-settings-panel-permissions.php:164
 msgid "Owner only"
 msgstr ""
 
 #: includes/Spaces/CoreSpaceFields.php:178
-#: templates/parts/space-settings-panel-permissions.php:156
+#: templates/parts/space-settings-panel-permissions.php:155
 msgid "Who can invite new members"
 msgstr ""
 
 #: includes/Spaces/CoreSpaceFields.php:198
-#: templates/parts/space-settings-panel-permissions.php:212
+#: templates/parts/space-settings-panel-permissions.php:213
 msgid "Auto-join new members"
 msgstr ""
 
-#: includes/Spaces/CoreSpaceFields.php:226
-#: templates/parts/space-settings-panel-permissions.php:224
+#: includes/Spaces/CoreSpaceFields.php:227
+#: templates/parts/space-settings-panel-permissions.php:225
 msgid "Limit auto-join to member types"
 msgstr ""
 
-#: includes/Spaces/CoreSpaceFields.php:227
+#: includes/Spaces/CoreSpaceFields.php:228
 msgid "Leave empty to auto-join every new member. Pick types to auto-join only members assigned that type. Only applies when auto-join is on."
 msgstr ""
 
-#: includes/Spaces/CoreSpaceFields.php:242
+#: includes/Spaces/CoreSpaceFields.php:245
 msgid "One word or phrase per line. A post using any of them is rejected."
 msgstr ""
 
-#: includes/Spaces/CoreSpaceFields.php:262
+#: includes/Spaces/CoreSpaceFields.php:265
 msgid "Default notifications for new members"
 msgstr ""
 
-#: includes/Spaces/CoreSpaceFields.php:272
+#: includes/Spaces/CoreSpaceFields.php:275
 #: templates/parts/space-hero.php:255
 #: templates/parts/space-settings-panel-notifications.php:85
 #: templates/settings/notifications.php:108
 msgid "All activity"
 msgstr ""
 
-#: includes/Spaces/CoreSpaceFields.php:273
+#: includes/Spaces/CoreSpaceFields.php:276
 #: templates/parts/space-hero.php:256
 #: templates/parts/space-settings-panel-notifications.php:88
 #: templates/settings/notifications.php:109
 msgid "Mentions only"
 msgstr ""
 
-#: includes/Spaces/CoreSpaceFields.php:288
+#: includes/Spaces/CoreSpaceFields.php:291
 msgid "Push space posts to the activity feed"
 msgstr ""
 
-#: includes/Spaces/CoreSpaceFields.php:300
+#: includes/Spaces/CoreSpaceFields.php:303
 msgid "Show the Media tab in this space"
 msgstr ""
 
-#: includes/Spaces/CoreSpaceFields.php:312
+#: includes/Spaces/CoreSpaceFields.php:315
 msgid "Show the Leaderboard tab in this space"
 msgstr ""
 
-#: includes/Spaces/CoreSpaceFields.php:324
+#: includes/Spaces/CoreSpaceFields.php:327
 msgid "Show the Files tab in this space"
 msgstr ""
 
-#: includes/Spaces/CoreSpaceFields.php:336
+#: includes/Spaces/CoreSpaceFields.php:339
 msgid "Who can create albums in this space"
 msgstr ""
 
-#: includes/Spaces/CoreSpaceFields.php:340
+#: includes/Spaces/CoreSpaceFields.php:343
 msgid "Any member"
 msgstr ""
 
-#: includes/Spaces/CoreSpaceFields.php:341
+#: includes/Spaces/CoreSpaceFields.php:344
 msgid "Organisers only"
 msgstr ""
 
-#: includes/Spaces/CoreSpaceFields.php:352
+#: includes/Spaces/CoreSpaceFields.php:355
 msgid "Linked forum ID"
 msgstr ""
 
@@ -27346,7 +27346,7 @@ msgid "Remove profile photo"
 msgstr ""
 
 #: templates/parts/profile-edit-save-bar.php:75
-#: templates/spaces/settings.php:1104
+#: templates/spaces/settings.php:1098
 msgid "All changes saved"
 msgstr ""
 
@@ -28608,7 +28608,7 @@ msgstr ""
 #: templates/parts/space-no-access.php:41
 #: templates/parts/space-no-access.php:53
 #: templates/spaces/admin.php:131
-#: templates/spaces/settings.php:803
+#: templates/spaces/settings.php:797
 msgid "Back to space"
 msgstr ""
 
@@ -28722,7 +28722,7 @@ msgid "Only the space owner and its moderators can change its settings."
 msgstr ""
 
 #: templates/parts/space-settings-panel-danger.php:79
-#: templates/spaces/settings.php:640
+#: templates/spaces/settings.php:634
 msgid "Danger zone"
 msgstr ""
 
@@ -28797,7 +28797,7 @@ msgid "The space will become read-only. Members can still view past activity, bu
 msgstr ""
 
 #: templates/parts/space-settings-panel-fields.php:75
-#: templates/spaces/settings.php:656
+#: templates/spaces/settings.php:650
 msgid "Custom fields"
 msgstr ""
 
@@ -29149,7 +29149,7 @@ msgid "Limit reached"
 msgstr ""
 
 #: templates/parts/space-settings-panel-invite.php:100
-#: templates/spaces/settings.php:678
+#: templates/spaces/settings.php:672
 msgid "Invite link"
 msgstr ""
 
@@ -29170,7 +29170,7 @@ msgid "Invite link URL"
 msgstr ""
 
 #: templates/parts/space-settings-panel-links.php:55
-#: templates/spaces/settings.php:696
+#: templates/spaces/settings.php:690
 msgid "Linked to"
 msgstr ""
 
@@ -29248,65 +29248,69 @@ msgstr ""
 msgid "Individual members can override this in their own notification settings."
 msgstr ""
 
-#: templates/parts/space-settings-panel-permissions.php:124
-#: templates/spaces/settings.php:615
+#: templates/parts/space-settings-panel-permissions.php:123
+#: templates/spaces/settings.php:609
 msgid "Permissions"
 msgstr ""
 
-#: templates/parts/space-settings-panel-permissions.php:125
+#: templates/parts/space-settings-panel-permissions.php:124
 msgid "Who can post, invite, and join this space."
 msgstr ""
 
-#: templates/parts/space-settings-panel-permissions.php:144
+#: templates/parts/space-settings-panel-permissions.php:143
 msgid "Moderators and owner only"
 msgstr ""
 
-#: templates/parts/space-settings-panel-permissions.php:147
+#: templates/parts/space-settings-panel-permissions.php:146
 msgid "Owner only (announcements)"
 msgstr ""
 
-#: templates/parts/space-settings-panel-permissions.php:151
+#: templates/parts/space-settings-panel-permissions.php:150
 msgid "Only the space owner can change who may post."
 msgstr ""
 
-#: templates/parts/space-settings-panel-permissions.php:169
+#: templates/parts/space-settings-panel-permissions.php:168
 msgid "Only the space owner can change who may invite new members."
 msgstr ""
 
-#: templates/parts/space-settings-panel-permissions.php:185
+#: templates/parts/space-settings-panel-permissions.php:184
 msgid "Anyone can read this space, but new members must be approved by the owner or a moderator."
 msgstr ""
 
-#: templates/parts/space-settings-panel-permissions.php:199
+#: templates/parts/space-settings-panel-permissions.php:198
 msgid "This space type already sends every join through the approval queue."
 msgstr ""
 
-#: templates/parts/space-settings-panel-permissions.php:201
+#: templates/parts/space-settings-panel-permissions.php:200
 msgid "This space type is invite only, so there are no join requests to approve."
 msgstr ""
 
-#: templates/parts/space-settings-panel-permissions.php:213
+#: templates/parts/space-settings-panel-permissions.php:208
+msgid "New members are added to this space automatically. A site admin manages this."
+msgstr ""
+
+#: templates/parts/space-settings-panel-permissions.php:214
 msgid "New members are added to this space automatically. They can leave at any time."
 msgstr ""
 
-#: templates/parts/space-settings-panel-permissions.php:225
+#: templates/parts/space-settings-panel-permissions.php:226
 msgid "Leave all unchecked to auto-join every new member. Tick types to auto-join only members assigned that type. Only applies when auto-join is on."
 msgstr ""
 
-#: templates/parts/space-settings-panel-permissions.php:253
+#: templates/parts/space-settings-panel-permissions.php:254
 msgid "Existing members"
 msgstr ""
 
-#: templates/parts/space-settings-panel-permissions.php:255
+#: templates/parts/space-settings-panel-permissions.php:256
 msgid "Adding existing members now. The space owner gets a notice when it is done."
 msgstr ""
 
-#: templates/parts/space-settings-panel-permissions.php:257
+#: templates/parts/space-settings-panel-permissions.php:258
 msgid "Auto-join only adds members who sign up from now on. Add the members who joined the site before it was switched on."
 msgstr ""
 
 #. translators: %s: number of members
-#: templates/parts/space-settings-panel-permissions.php:261
+#: templates/parts/space-settings-panel-permissions.php:262
 #, php-format
 msgid "Add %s existing member now"
 msgid_plural "Add %s existing members now"
@@ -30071,15 +30075,15 @@ msgstr ""
 msgid "The discussion could not be created, so it was not enabled. Your other changes were saved."
 msgstr ""
 
-#: templates/spaces/settings.php:826
+#: templates/spaces/settings.php:820
 msgid "Saved. Moving articles in the background."
 msgstr ""
 
-#: templates/spaces/settings.php:826
+#: templates/spaces/settings.php:820
 msgid "Changes saved successfully."
 msgstr ""
 
-#: templates/spaces/settings.php:835
+#: templates/spaces/settings.php:829
 msgid "Could not save your changes. Please check the form and try again."
 msgstr ""
 

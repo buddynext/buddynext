@@ -13,17 +13,15 @@
  *   - `who_can_post`          (string) 'members'|'mods'|'owner'
  *   - `who_can_invite`        (string) 'members'|'mods'|'owner'
  *   - `require_join_approval` (bool)
- *   - `auto_join_on_signup`    (bool)   Owner-only (see $is_space_owner).
- *   - `auto_join_member_types` (array)  Owner-only (see $is_space_owner).
+ *   - `auto_join_on_signup`    (bool)   Site admin only.
+ *   - `auto_join_member_types` (array)  Site admin only.
  *   - `space_id`              (int)
  *   - `space_url`             (string) Cancel-link URL.
  * @var bool   $is_space_owner       Required. Whether the viewer owns the space. On this
  *                                   panel join approval is moderator-writable, while who
- *                                   can post / invite and the AUTO-JOIN controls are
- *                                   owner-only — structural controls (who may post or
- *                                   invite, and auto-join reaching across the whole
- *                                   site's membership) rather than moderating the people
- *                                   already in the space (card 10264293210). The
+ *                                   can post / invite is owner-only: a structural control,
+ *                                   not moderating the people already in the space
+ *                                   (card 10264293210). Auto-join is the site admin's. The
  *                                   owner-only controls are not rendered for a moderator.
  *                                   Defaults to false: a caller that forgets to pass it
  *                                   gets the safe view.
@@ -88,6 +86,7 @@ $bn_member_types = buddynext_service( 'member_types' )->get_all();
 // A moderator does not see the controls at all — showing a control that would be
 // rejected on save is the dead-control bug we keep having to fix.
 $bn_is_space_owner = ! empty( $args['is_space_owner'] );
+$bn_is_site_admin  = \BuddyNext\Spaces\SpaceVisibility::is_site_admin( get_current_user_id() );
 
 $bn_classes = array_merge( array( 'bn-card', 'bn-space-settings__panel' ), array_filter( (array) $args['classes'], 'is_string' ) );
 /** Computed root-class list. @var array<int,string> $bn_classes */
@@ -204,8 +203,10 @@ do_action( 'buddynext_part_space_settings_panel_permissions_before', $args );
 			</p>
 		<?php endif; ?>
 
-		<?php // Auto-join is owner-only: it reaches across the whole site's membership, not just this space. A moderator never sees these controls, rather than seeing them and having the save rejected. ?>
-		<?php if ( $bn_is_space_owner ) : ?>
+		<?php // Auto-join reaches the whole site's membership, so only a site admin sets it. The owner of a Space that has it on is told so. ?>
+		<?php if ( $bn_is_space_owner && $bn_auto_join_on_signup && ! $bn_is_site_admin ) : ?>
+			<p class="bn-space-settings__hint"><?php esc_html_e( 'New members are added to this space automatically. A site admin manages this.', 'buddynext' ); ?></p>
+		<?php elseif ( $bn_is_site_admin ) : ?>
 
 			<div class="bn-toggle-row">
 				<div class="bn-toggle-row__copy">
@@ -244,7 +245,7 @@ do_action( 'buddynext_part_space_settings_panel_permissions_before', $args );
 		<?php
 		// Auto-join only reaches new members. A site admin can add the members who
 		// signed up before it was switched on; shown only once auto-join is saved on.
-		if ( $bn_auto_join_on_signup && \BuddyNext\Spaces\SpaceVisibility::is_site_admin( get_current_user_id() ) ) :
+		if ( $bn_auto_join_on_signup && $bn_is_site_admin ) :
 			$bn_backfill         = new \BuddyNext\Spaces\AutoJoinBackfill();
 			$bn_backfill_running = $bn_backfill->is_queued( $bn_space_id );
 			$bn_backfill_count   = $bn_backfill_running ? 0 : $bn_backfill->count( $bn_space_id );

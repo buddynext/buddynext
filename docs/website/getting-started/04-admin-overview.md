@@ -61,7 +61,7 @@ The admin had a full quality pass in 1.0.4, so screenshots from earlier versions
 
 ## Admin screens in 1.2.8
 
-- **The menu folds on phones.** Below 783px wide, the BuddyNext admin menu folds behind one button that names where you are, such as "Members > Pending". Tap it to see the full menu. Tablets and desktop keep the side menu.
+- **The menu folds on phones.** Below 783px wide, the BuddyNext admin menu folds behind one button that names where you are, such as "People > Pending". Tap it to see the full menu. Tablets and desktop keep the side menu.
 - **The setup reminder can be hidden.** "BuddyNext setup is not complete" shows only on the Dashboard and BuddyNext screens, not on other plugins' screens. Use **Hide this message** to hide it for your own account.
 - **A greyed-out setting keeps its value.** When a control is greyed out because something it depends on is off, saving the screen leaves its stored value alone. For example, saving with Reactions off no longer resets your chosen reactions.
 - **Features rows link to their settings.** On **Settings > Features**, a feature that has its own settings screen, such as Push, Realtime or the AI features, shows **Open its settings** while it is on. The link opens the screen inside the BuddyNext admin.

@@ -90,7 +90,7 @@ All plan and subscription management lives in wp-admin under BuddyNext, in the M
 
 ### Community access
 
-The Plans tab starts with **Community access**, which sets who can use the community after signing up (registration itself is set under Members > Registration & Login):
+The Plans tab starts with **Community access**, which sets who can use the community after signing up (registration itself is set under People > Registration & Login):
 
 | Choice | What members get |
 | --- | --- |

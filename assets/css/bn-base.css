@@ -3305,6 +3305,7 @@ html[data-bn-font-scale="120"] { font-size: 120%; }
 .bn-input,
 .bn-textarea,
 .bn-select {
+	box-sizing: border-box; /* Pop-ups sit outside .bn-app, and not every theme resets this. */
 	width: 100%;
 	padding: 0 var(--bn-s3);
 	height: 40px;
@@ -4140,11 +4141,6 @@ html[data-bn-font-scale="120"] { font-size: 120%; }
 	font-weight: var(--bn-fw-semibold);
 	font-size: var(--bn-text-sm);
 	color: var(--bn-ink);
-}
-.bn-suspend-dialog .bn-input,
-.bn-suspend-dialog .bn-textarea {
-	width: 100%;
-	box-sizing: border-box;
 }
 .bn-suspend-dialog .bn-textarea {
 	resize: vertical;

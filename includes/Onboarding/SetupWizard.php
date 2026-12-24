@@ -1001,7 +1001,7 @@ class SetupWizard {
 		$this->render_step_head(
 			__( 'Who can join your community?', 'buddynext' ),
 			__( 'Pick how new members get in. You can tighten or loosen this any time.', 'buddynext' ),
-			__( 'Editable later in Members → Registration & Login.', 'buddynext' )
+			__( 'Editable later in People → Registration & Login.', 'buddynext' )
 		);
 
 		$modes = array(
@@ -1134,7 +1134,7 @@ class SetupWizard {
 		$this->render_step_head(
 			__( 'What member profiles include', 'buddynext' ),
 			__( 'These field groups are set up and ready. Add, rename, reorder or remove any of them whenever you like: nothing here is fixed.', 'buddynext' ),
-			__( 'Manage them in Members → Profile Fields.', 'buddynext' )
+			__( 'Manage them in People → Members directory → Profile Fields.', 'buddynext' )
 		);
 
 		// Render the groups that actually exist, not the preset list. The two can

@@ -108,11 +108,16 @@ Direct messaging and media are powered by the MediaVerse companion plugin. Buddy
 * Improve  - "Listings" and "Save" replace "Businesses", "Bookmark" and "Favorite" everywhere in the community.
 * Dev      - Posts in the REST API carry `reaction_counts`: every reaction type with its count, most used first.
 * Improve  - A Space has one Manage button that leads to its members, settings and moderation; Manage and Settings show the Space's own side blocks.
+* Improve  - Only a site administrator can turn on auto-join for a Space or change who it adds; Spaces that already use it keep it.
 * Improve  - The Moderation Log finds a moderator, a member and a Space by name.
 * Improve  - Appeals show the message and the decision together, so both fit on a phone.
 * Improve  - Creating a Space asks for a "Web address" instead of a "Slug".
 * Fix      - Explore, Spaces and Community pulse show the same number of Spaces.
 * Fix      - The WordPress side menu highlights the right BuddyNext entry on every tab.
+* Fix      - After you send a reply, the emoji picker no longer opens on top of it.
+* Fix      - A new profile photo shows in the Profile Preview card at once.
+* Fix      - The Report box fits its panel on a phone, with any theme.
+* Fix      - The setup wizard and settings name the People menu correctly.
 * Fix      - The profile More menu has an icon on every row, and Edit Profile no longer crowds the settings button.
 * Fix      - AI tools can set a number setting to 0 or 1, such as no Terms of Service page; it was refused before.
 * Fix      - Demo members added by our other plugins no longer get a welcome email.

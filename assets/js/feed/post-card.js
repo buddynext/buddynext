@@ -1418,9 +1418,13 @@ document.addEventListener( 'mouseout', ( e ) => {
 		closeCommentPickerSoon( wrap );
 	}
 } );
+// Focus the page moves itself (after a reply is sent) must not open the picker, so only Tab counts.
+let bnTabbing = false;
+document.addEventListener( 'keydown', ( e ) => { bnTabbing = 'Tab' === e.key; }, true );
+document.addEventListener( 'pointerdown', () => { bnTabbing = false; }, true );
 document.addEventListener( 'focusin', ( e ) => {
 	const wrap = bnPickerWrapFrom( e );
-	if ( wrap ) {
+	if ( wrap && bnTabbing ) {
 		openCommentPicker( wrap );
 	}
 } );

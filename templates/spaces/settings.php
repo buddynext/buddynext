@@ -387,16 +387,10 @@ if ( 'POST' === $request_method && isset( $_POST['bn_space_permissions_nonce'] )
 			$bn_perm_values['who_can_invite'] = isset( $_POST['who_can_invite'] ) ? sanitize_key( wp_unslash( $_POST['who_can_invite'] ) ) : 'mods';
 		}
 
-		// Auto-join is OWNER-only: it decides who is pulled into this space
-		// automatically at signup, which is reach across the whole site's membership,
-		// not moderation of the people already here. A moderator must not be able to
-		// auto-enrol every new member of the site into the space they moderate.
-		//
-		// Added to the payload ONLY for an owner — so a moderator's save simply omits
-		// these keys and leaves them untouched. The old code wrote them
-		// unconditionally, so a moderator saving this panel silently ZEROED the
-		// owner's auto-join settings; can_write() rejects a forged POST regardless.
-		if ( $bn_is_space_owner ) {
+		// Auto-join is the site admin's: it pulls every new member of the site into this
+		// Space. Left out of anyone else's save, so the stored setting stays as it is;
+		// can_write() rejects a forged POST regardless.
+		if ( \BuddyNext\Spaces\SpaceVisibility::is_site_admin( $bn_actor_id ) ) {
 			$bn_perm_values['auto_join_on_signup'] = isset( $_POST['auto_join_on_signup'] ) ? '1' : '0';
 
 			// phpcs:disable WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitized by the field engine (member_type_multiselect), which also drops any slug that is not a live member type.
