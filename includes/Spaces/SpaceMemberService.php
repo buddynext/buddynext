@@ -1348,7 +1348,8 @@ class SpaceMemberService {
 		}
 		if ( '' !== $search ) {
 			// Never user_login: a sign-in credential, often an email address.
-			$like     = '%' . $wpdb->esc_like( $search ) . '%';
+			// WordPress stores a name's & as &amp;.
+			$like     = '%' . $wpdb->esc_like( wp_kses_normalize_entities( $search ) ) . '%';
 			$where   .= ' AND ( u.display_name LIKE %s OR u.user_nicename LIKE %s )';
 			$params[] = $like;
 			$params[] = $like;
@@ -1514,7 +1515,7 @@ class SpaceMemberService {
 		$search_where = '';
 		$search       = isset( $args['search'] ) ? trim( (string) $args['search'] ) : '';
 		if ( '' !== $search ) {
-			$like = '%' . $wpdb->esc_like( $search ) . '%';
+			$like = '%' . $wpdb->esc_like( wp_kses_normalize_entities( $search ) ) . '%';
 			// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 			$search_where = $wpdb->prepare(
 				' AND ( u.display_name LIKE %s OR u.user_nicename LIKE %s )',
@@ -1665,7 +1666,7 @@ class SpaceMemberService {
 		if ( $with_search ) {
 			$search = isset( $args['search'] ) ? trim( (string) $args['search'] ) : '';
 			if ( '' !== $search ) {
-				$like = '%' . $wpdb->esc_like( $search ) . '%';
+				$like = '%' . $wpdb->esc_like( wp_kses_normalize_entities( $search ) ) . '%';
 				$sql .= $wpdb->prepare(
 					' AND ( u.display_name LIKE %s OR u.user_nicename LIKE %s )',
 					$like,
@@ -2275,7 +2276,7 @@ class SpaceMemberService {
 		$search       = isset( $args['search'] ) ? trim( (string) $args['search'] ) : '';
 		if ( '' !== $search ) {
 			$search_join = " INNER JOIN {$wpdb->users} u ON u.ID = sm.user_id";
-			$like        = '%' . $wpdb->esc_like( $search ) . '%';
+			$like        = '%' . $wpdb->esc_like( wp_kses_normalize_entities( $search ) ) . '%';
 			// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 			$search_where = $wpdb->prepare(
 				' AND ( u.display_name LIKE %s OR u.user_nicename LIKE %s )',

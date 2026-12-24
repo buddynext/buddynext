@@ -1022,7 +1022,7 @@ class ModerationQueue {
 		foreach ( array( $text, '*' . $text . '*' ) as $search ) {
 			$ids = get_users(
 				array(
-					'search'         => $search,
+					'search'         => wp_kses_normalize_entities( $search ),
 					'search_columns' => array( 'display_name' ),
 					'number'         => 1,
 					'fields'         => 'ID',

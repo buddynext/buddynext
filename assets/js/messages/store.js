@@ -50,7 +50,7 @@ function typedHtml( text ) {
 }
 
 /**
- * A stored message as the text a reader sees ("R&amp;D" is "R&D"). The parsed document is inert:
+ * A stored message or member name as the text a reader sees ("R&amp;D" is "R&D"). The parsed document is inert:
  * no script runs and nothing loads.
  *
  * @param {string} html Stored message HTML.
@@ -289,7 +289,7 @@ function buildComposeResult( member ) {
 	li.setAttribute( 'role', 'option' );
 	li.tabIndex = 0;
 	li.dataset.userId = String( member.user_id || 0 );
-	li.dataset.userName = member.display_name || '';
+	li.dataset.userName = messageText( member.display_name );
 
 	const avatar = document.createElement( 'span' );
 	avatar.className = 'bn-avatar';
@@ -308,7 +308,7 @@ function buildComposeResult( member ) {
 	meta.className = 'bn-dm-compose__result-meta';
 	const name = document.createElement( 'span' );
 	name.className = 'bn-dm-compose__result-name';
-	name.textContent = member.display_name || '';
+	name.textContent = messageText( member.display_name );
 	const handle = document.createElement( 'span' );
 	handle.className = 'bn-dm-compose__result-handle';
 	handle.textContent = member.handle ? '@' + member.handle : '';
@@ -339,7 +339,7 @@ function mapGroupMembers( participants, userId ) {
 		const isSelf  = id === uid;
 		return {
 			id,
-			name: p.display_name || p.name || '',
+			name: messageText( p.display_name || p.name ),
 			role: p.role || 'member',
 			role_label: isAdmin ? t( 'roleAdmin', 'Admin' ) : t( 'roleMember', 'Member' ),
 			role_action_label: isAdmin ? t( 'makeMember', 'Make member' ) : t( 'makeAdmin', 'Make admin' ),
@@ -730,7 +730,7 @@ function buildMessageNode( msg, viewer ) {
 	// An incoming bubble shows its own author, as templates/parts/dm-message.php
 	// does: the sender's avatar (the engine sends its URL, a data:image for the default one), else their initials,
 	// and in a group thread their name above the bubble.
-	const senderName = String( msg.sender_name || '' );
+	const senderName = messageText( msg.sender_name );
 	if ( ! isMine ) {
 		const avatar = document.createElement( 'span' );
 		avatar.className = 'bn-avatar bn-dm-avatar bn-dm-tone-' + ( ( ( parseInt( msg.sender_id, 10 ) || 0 ) % 8 ) + 1 );
@@ -1962,7 +1962,7 @@ const messagesStore = store( 'buddynext/messages', {
 						if ( m.sender_name ) {
 							const who = document.createElement( 'span' );
 							who.className = 'bn-dm-search__sender';
-							who.textContent = m.sender_name;
+							who.textContent = messageText( m.sender_name );
 							btn.appendChild( who );
 						}
 						const snippet = document.createElement( 'span' );

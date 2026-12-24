@@ -183,7 +183,7 @@ do_action( 'buddynext_part_profile_edit_hero_before', $args );
 				// binding data-wp-bind--value makes the re-render preserve what the
 				// member typed.
 				// phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped -- wp_interactivity_data_wp_context() returns an escaped data-wp-context attribute.
-				echo wp_interactivity_data_wp_context( array( 'nameValue' => (string) $bn_ep_name ) );
+				echo wp_interactivity_data_wp_context( array( 'nameValue' => \BuddyNext\Profile\FieldType::plain_text( (string) $bn_ep_name ) ) );
 				// phpcs:enable WordPress.Security.EscapeOutput.OutputNotEscaped
 				?>
 			>

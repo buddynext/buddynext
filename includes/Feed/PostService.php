@@ -5680,7 +5680,7 @@ class PostService {
 			$where[]  = '( p.content LIKE %s OR p.user_id IN ( SELECT ID FROM ' . $wpdb->users . ' WHERE user_login LIKE %s OR display_name LIKE %s ) )';
 			$params[] = $like;
 			$params[] = $like;
-			$params[] = $like;
+			$params[] = '%' . $wpdb->esc_like( wp_kses_normalize_entities( $search ) ) . '%'; // WordPress stores a name's & as &amp;.
 		}
 
 		$where_sql = implode( ' AND ', $where );

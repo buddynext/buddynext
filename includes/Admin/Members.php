@@ -211,7 +211,7 @@ class Members extends AdminPageBase {
 		);
 
 		if ( '' !== $search ) {
-			$query_args['search']         = '*' . $search . '*';
+			$query_args['search']         = '*' . wp_kses_normalize_entities( $search ) . '*';
 			$query_args['search_columns'] = array( 'user_login', 'user_email', 'display_name' );
 		}
 

@@ -223,6 +223,7 @@ class Plugin {
 		// notifications, the member directory and integration-bridge rows, and any
 		// future endpoint under the namespace.
 		\BuddyNext\Core\Dates::register();
+		\BuddyNext\Core\PlainNames::register();
 
 		// Front-end cookie-consent banner (no-op unless the Privacy setting is on).
 		( new \BuddyNext\Privacy\CookieConsentService() )->register();

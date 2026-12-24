@@ -115,7 +115,7 @@ class MemberExport {
 			'count_total' => false,
 		);
 		if ( '' !== (string) ( $filters['search'] ?? '' ) ) {
-			$query_args['search']         = '*' . $filters['search'] . '*';
+			$query_args['search']         = '*' . wp_kses_normalize_entities( (string) $filters['search'] ) . '*';
 			$query_args['search_columns'] = array( 'user_login', 'user_email', 'display_name' );
 		}
 		if ( '' !== (string) ( $filters['role'] ?? '' ) ) {

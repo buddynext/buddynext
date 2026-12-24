@@ -397,7 +397,7 @@ foreach ( $bn_pf_primary as $bn_pf_item ) {
 $bn_pf_ctx = array(
 	'userId'             => $user_id,
 	'profileUserId'      => $user_id,
-	'displayName'        => $display_name,
+	'displayName'        => \BuddyNext\Profile\FieldType::plain_text( (string) $display_name ),
 	'profileBaseUrl'     => \BuddyNext\Core\PageRouter::profile_url( (int) $user_id ),
 	'isFollowing'        => $is_following,
 	'followPending'      => $follow_pending,
