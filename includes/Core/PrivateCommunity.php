@@ -49,6 +49,39 @@ final class PrivateCommunity {
 	}
 
 	/**
+	 * Blocks a guest needs to join or sign in, small ones that print nothing for a guest, and one file the owner put on a page.
+	 */
+	private const OPEN_BLOCKS = array(
+		'buddynext/membership-*',
+		'buddynext/header-user-menu',
+		'buddynext/search-bar',
+		'buddynext/notification-bell',
+		'buddynext/profile-completion-bar',
+		'buddynext/follow-button',
+		'buddynext/connection-button',
+		'wb-gamification/user-status-bar',
+		'mvs/media-player',
+		'mvs/pdf-viewer',
+		'mvs/pro-document-embed',
+	);
+
+	/**
+	 * The same for shortcodes. members_only is the owner's own page content.
+	 */
+	private const OPEN_SHORTCODES = array(
+		'buddynext_auth',
+		'buddynext_user_menu',
+		'buddynext_membership_*',
+		'buddynext_my_membership',
+		'buddynext_plan_button',
+		'buddynext_members_only',
+		'mvs_player',
+		'mvs_pdf_viewer',
+		'mvs_document',
+		'mvs_lock_overlay',
+	);
+
+	/**
 	 * Learnomy's private-academy gate: on when Learnomy's own toggle is on OR
 	 * this community is private.
 	 *
@@ -143,6 +176,11 @@ final class PrivateCommunity {
 		add_filter( 'the_author', array( self::class, 'unnamed_feed_author' ) );
 		add_filter( 'get_the_author_user_url', array( self::class, 'unnamed_feed_website' ), 10, 2 );
 		add_action( 'template_redirect', array( self::class, 'gate_author_page' ), 1 ); // Before redirect_canonical() names the member of ?author=5.
+
+		// Blocks, shortcodes and widgets print the community on the site's ordinary pages, which no hub gate covers.
+		add_filter( 'pre_render_block', array( self::class, 'close_block' ), 10, 2 );
+		add_filter( 'pre_do_shortcode_tag', array( self::class, 'close_shortcode' ), 10, 2 );
+		add_filter( 'widget_display_callback', array( self::class, 'close_widget' ), 10, 2 );
 
 		// Extend the same lockdown to MediaVerse's REST surface. The BN gate above
 		// only covers the buddynext(-pro)/v1 namespace, so mvs/v1 (media, DMs,
@@ -240,7 +278,8 @@ final class PrivateCommunity {
 	 * @return bool
 	 */
 	public static function can_access_user( $allowed, $user_id = 0 ): bool {
-		if ( get_current_user_id() !== (int) $user_id ) {
+		// Community open: the partner asks because of its own private setting, so its own answer stands.
+		if ( ! self::is_enabled() || get_current_user_id() !== (int) $user_id ) {
 			return (bool) $allowed;
 		}
 
@@ -249,7 +288,7 @@ final class PrivateCommunity {
 		// A suspension counts only on a write (current_member_is_held() reads the real HTTP method): reading
 		// stays open, and a partner write that asks this wall (a Learnomy enrolment, review or lesson
 		// completion) is still refused.
-		if ( self::is_enabled() && ( new \BuddyNext\Auth\RestHoldGate() )->current_member_is_held() ) {
+		if ( ( new \BuddyNext\Auth\RestHoldGate() )->current_member_is_held() ) {
 			return false;
 		}
 
@@ -337,6 +376,73 @@ final class PrivateCommunity {
 			}
 		}
 		return self::rest_refusal();
+	}
+
+	/**
+	 * Keep a community block from this visitor on a private community.
+	 *
+	 * @since 1.3.5
+	 *
+	 * @param string|null         $html  Earlier answer, or null to render the block.
+	 * @param array<string,mixed> $block Parsed block.
+	 * @return string|null
+	 */
+	public static function close_block( $html, $block ) {
+		$name = (string) ( $block['blockName'] ?? '' );
+		return null === $html && self::is_closed( $name, array( 'buddynext/*', 'wb-gamification/*', 'mvs/*' ), self::OPEN_BLOCKS ) ? self::closed_html() : $html;
+	}
+
+	/**
+	 * The same for a shortcode.
+	 *
+	 * @since 1.3.5
+	 *
+	 * @param string|false $html Earlier answer, or false to run the shortcode.
+	 * @param string       $tag  Shortcode name.
+	 * @return string|false
+	 */
+	public static function close_shortcode( $html, $tag ) {
+		return false === $html && self::is_closed( (string) $tag, array( 'buddynext_*', 'wb_gam_*', 'mvs_*' ), self::OPEN_SHORTCODES ) ? self::closed_html() : $html;
+	}
+
+	/**
+	 * The same for a BuddyNext widget: a sidebar box goes with its title.
+	 *
+	 * @since 1.3.5
+	 *
+	 * @param array<string,mixed>|false $instance Widget settings, false hides it.
+	 * @param \WP_Widget                $widget   Widget.
+	 * @return array<string,mixed>|false
+	 */
+	public static function close_widget( $instance, $widget ) {
+		// Forward slashes: fnmatch() reads a backslash as an escape.
+		return self::is_closed( str_replace( '\\', '/', get_class( $widget ) ), array( 'BuddyNext/Widgets/*' ), array() ) ? false : $instance;
+	}
+
+	/**
+	 * Whether a named piece of the community is closed to this visitor.
+	 *
+	 * @param string   $name      Block, shortcode or widget name.
+	 * @param string[] $community Name patterns the community answers for.
+	 * @param string[] $open      Name patterns that stay open.
+	 * @return bool
+	 */
+	private static function is_closed( string $name, array $community, array $open ): bool {
+		$matches = static fn( array $patterns ): bool => (bool) array_filter( $patterns, static fn( string $pattern ): bool => fnmatch( $pattern, $name ) );
+		return $matches( $community ) && ! $matches( $open ) && self::is_enabled() && ! self::can_access();
+	}
+
+	/**
+	 * What stands in place of a closed block or shortcode.
+	 *
+	 * @return string
+	 */
+	private static function closed_html(): string {
+		$html = esc_html__( 'This community is private.', 'buddynext' );
+		if ( ! is_user_logged_in() ) {
+			$html .= sprintf( ' <a href="%s">%s</a>', esc_url( PageRouter::login_url() ), esc_html__( 'Log in', 'buddynext' ) );
+		}
+		return '<p class="bn-login-required">' . $html . '</p>';
 	}
 
 	/**
