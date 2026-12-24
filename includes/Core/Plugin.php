@@ -212,6 +212,7 @@ class Plugin {
 		// wp-admin, so this front-end applier is what actually makes those saved
 		// settings take effect.
 		( new \BuddyNext\Nav\NavOverrides() )->register();
+		( new \BuddyNext\Nav\PartnerMobileBar() )->register();
 
 		// Demo members use the undeliverable .invalid domain; never attempt mail to them.
 		add_filter( 'pre_wp_mail', array( \BuddyNext\Demo\DemoDataService::class, 'skip_demo_mail' ), 10, 2 );

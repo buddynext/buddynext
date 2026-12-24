@@ -104,6 +104,7 @@ Direct messaging and media are powered by the MediaVerse companion plugin. Buddy
 * Fix      - A member who has not finished the welcome steps is no longer sent away from a shop checkout or from job, event and listing pages.
 * Fix      - The membership rule for a private community no longer applies while the community is open.
 * Fix      - Messages show the day line at once for a new day, without a reload; Delete conversation moved from the header into Info.
+* Improve  - On a phone, courses, events, listings, jobs, media, blogs, forums and gamification pages all have the same bottom bar as the community; a full-screen lesson has none.
 * Improve  - On a phone the photo viewer keeps the member, the time and Close at the top, with one Save button.
 * Improve  - "Listings" and "Save" replace "Businesses", "Bookmark" and "Favorite" everywhere in the community.
 * Dev      - Posts in the REST API carry `reaction_counts`: every reaction type with its count, most used first.

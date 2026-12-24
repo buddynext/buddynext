@@ -1042,6 +1042,11 @@ body:has(:is(.bn-ep-save-bar, .bn-space-settings__savebar:not([hidden]))) {
 		--mvs-chat-offset-bottom: calc(var(--bn-mobile-nav-h, calc(60px + env(safe-area-inset-bottom, 0px))) + var(--bn-save-bar-h));
 	}
 
+	/* The chat button clears a partner page's fixed action bar too (one 40-44px button plus its padding). */
+	body:has(.bn-mobile-nav):has(:is(.lrn-sticky-buy-bar, .listora-detail__mobile-bar, .bpmb-composer__bar)) {
+		--mvs-chat-offset-bottom: calc(var(--bn-mobile-nav-h, calc(60px + env(safe-area-inset-bottom, 0px))) + 68px);
+	}
+
 	body:has(.bn-mobile-nav) .bn-cookie-consent {
 		inset-block-end: calc(var(--bn-mobile-nav-h, 60px) + var(--bn-s4));
 	}
@@ -1547,6 +1552,10 @@ button.bn-toast__action:hover {
 /* MediaVerse's floating chat sits on the phone bar: the variable is the bar's height
    (safe area included), and MediaVerse adds its own gap above it. */
 @media (max-width: 768px) {
+	/* A partner page's own bottom bar (buy, contact, compare, save) sits above ours, not under it. */
+	body:has(.bn-mobile-nav) :is(.lrn-sticky-buy-bar, .lrn-quiz-classic__bottom-bar, .listora-detail__mobile-bar, .listora-compare-bar, .listora-dashboard__profile-actions, .listora-submission--single-form .listora-submission__nav, .bpmb-composer__bar) {
+		inset-block-end: var(--bn-mobile-nav-h, calc(60px + env(safe-area-inset-bottom, 0px)));
+	}
 	body:has(.bn-mobile-nav) {
 		--mvs-chat-offset-bottom: var(--bn-mobile-nav-h, calc(60px + env(safe-area-inset-bottom, 0px)));
 	}
