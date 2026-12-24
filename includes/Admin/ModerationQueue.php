@@ -26,6 +26,7 @@ declare( strict_types=1 );
 
 namespace BuddyNext\Admin;
 
+use BuddyNext\Spaces\SpaceVisibility;
 use BuddyNext\Moderation\ModerationService;
 
 /**
@@ -999,7 +1000,8 @@ class ModerationQueue {
 	}
 
 	/**
-	 * The member an owner typed: an ID, a username, an email, or a display name.
+	 * The member someone typed: an ID, a handle or a display name. A username or an
+	 * email matches only for a viewer who may list users, so a moderator cannot tie one to an account.
 	 *
 	 * @param string $text What was typed; "Name (@username)" is how the field shows a found member.
 	 * @return int|null User ID, null when nobody matches.
@@ -1009,8 +1011,11 @@ class ModerationQueue {
 			return (int) $text; // Kept unchecked: the log outlives deleted members.
 		}
 		$login = preg_match( '/\(@(.+)\)$/', $text, $m ) ? $m[1] : ltrim( $text, '@' );
-		$user  = get_user_by( 'login', $login );
-		$user  = $user ? $user : get_user_by( 'email', $text );
+		$user  = get_user_by( 'slug', $login );
+		if ( ! $user && current_user_can( 'list_users' ) ) {
+			$user = get_user_by( 'login', $login );
+			$user = $user ? $user : get_user_by( 'email', $text );
+		}
 		if ( $user ) {
 			return (int) $user->ID;
 		}
@@ -1031,7 +1036,7 @@ class ModerationQueue {
 	}
 
 	/**
-	 * The Space an owner typed: an ID, its web address, or its name.
+	 * The Space someone typed: an ID, its web address, or its name. A Space hidden from the viewer matches nothing.
 	 *
 	 * @param string $text What was typed.
 	 * @return int|null Space ID, null when none matches.
@@ -1041,15 +1046,19 @@ class ModerationQueue {
 			return (int) $text;
 		}
 		$spaces = buddynext_service( 'spaces' );
-		$space  = $spaces->get_by_slug( sanitize_title( $text ) );
-		$space  = $space ? $space : ( $spaces->list_spaces(
+		$found  = $spaces->list_spaces(
 			array(
 				'search'   => $text,
 				'is_admin' => true,
-				'per_page' => 1,
+				'per_page' => 20,
 			)
-		)[0] ?? null );
-		return $space ? (int) $space['id'] : null;
+		);
+		foreach ( array_merge( array( $spaces->get_by_slug( sanitize_title( $text ) ) ), $found ) as $space ) {
+			if ( SpaceVisibility::can_view_space( $space, get_current_user_id() ) ) {
+				return (int) $space['id'];
+			}
+		}
+		return null;
 	}
 
 	/**
@@ -1068,10 +1077,10 @@ class ModerationQueue {
 		}
 		if ( 'log_space' === $param ) {
 			$space = buddynext_service( 'spaces' )->get( $id );
-			$found = $space ? (string) $space['name'] : '';
+			$found = SpaceVisibility::can_view_space( $space, get_current_user_id() ) ? (string) $space['name'] : '';
 		} else {
 			$user  = get_userdata( $id );
-			$found = $user ? sprintf( '%1$s (@%2$s)', $user->display_name, $user->user_login ) : '';
+			$found = $user ? sprintf( '%1$s (@%2$s)', $user->display_name, $user->user_nicename ) : '';
 		}
 		if ( '' !== $found ) {
 			return $found;
