@@ -339,6 +339,7 @@ class JetonomyBridge {
 			add_action( 'buddynext_space_user_banned', array( $this, 'restrict_forum_for_ban' ), 10, 2 );
 			add_action( 'buddynext_space_user_unbanned', array( $this, 'lift_forum_ban' ), 10, 2 );
 			add_filter( 'jetonomy_before_join_space', array( $this, 'veto_forum_join' ), 10, 3 );
+			add_filter( 'jetonomy_invite_not_joined_message', array( $this, 'forum_invite_message' ), 10, 3 );
 
 			// The other direction: the forum's own joins, leaves and role edits. The
 			// space stays the authority, so none of these can bypass its approval or
@@ -2103,6 +2104,28 @@ class JetonomyBridge {
 			$members->request_join( $space_id, $user_id );
 		}
 		$this->invalidate_member_caches( $user_id );
+	}
+
+	/**
+	 * What a forum invite link answers when the space did not take the person in.
+	 *
+	 * @param string $message  Jetonomy's own sentence.
+	 * @param int    $user_id  Person who used the link.
+	 * @param int    $forum_id Jetonomy forum id.
+	 * @return string
+	 */
+	public function forum_invite_message( $message, $user_id, $forum_id ): string {
+		$space_id = $this->space_id_for_forum( (int) $forum_id );
+		if ( $space_id <= 0 ) {
+			return (string) $message;
+		}
+		if ( 'pending' === ( new \BuddyNext\Spaces\SpaceMemberService() )->get_status( $space_id, (int) $user_id ) ) {
+			return __( 'This space approves its members first. Your request to join was sent.', 'buddynext' );
+		}
+		$space = ( new \BuddyNext\Spaces\SpaceService() )->get( $space_id );
+		return \BuddyNext\Spaces\SpaceService::TYPE_SECRET === ( $space['type'] ?? '' )
+			? __( 'This space is by invitation only. Ask its owner to invite you to the space itself.', 'buddynext' )
+			: (string) $message;
 	}
 
 	/**

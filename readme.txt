@@ -191,6 +191,7 @@ Direct messaging and media are powered by the MediaVerse companion plugin. Buddy
 * Fix      - Articles on a profile show Edit and Manage articles only to a member who may still write.
 * Fix      - Deleting a member and giving their content to someone else keeps the feed cards of their articles, jobs and listings, under the new author.
 * Dev      - Posts in the REST API can have the audience `members` (signed-in members only) when they hold photos or videos.
+* Fix      - An invite link to the forum of a private or invitation-only space says what happened (your request was sent, or ask for an invite to the space) instead of saying you joined. Needs Jetonomy 2.2.3.
 
 = 1.3.4 - December 2026 =
 
