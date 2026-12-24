@@ -143,7 +143,7 @@ Two-factor lives under `/account/2fa/*`; password, email, and session controls l
 
 | Method | Path | Auth | Purpose |
 |---|---|---|---|
-| GET | `/users/{id}/profile` | public | View a user's profile (privacy-gated for the current viewer) |
+| GET | `/users/{id}/profile` | public | View a user's profile (privacy-gated for the current viewer). `handle` is the member's public handle, the one in `profile_url` |
 | PUT | `/users/{id}/profile` | require_edit_any_profile | Admin edit of another user's profile fields |
 | POST | `/users/{id}/avatar` | require_edit_any_profile | Admin upload of a user's avatar |
 | DELETE | `/users/{id}/avatar` | require_edit_any_profile | Admin removal of a user's avatar |

@@ -283,6 +283,8 @@ class JetonomyBridge {
 
 		// A forum linked to a Space leads back to it from Jetonomy's breadcrumb.
 		add_filter( 'jetonomy_breadcrumb_html', array( $this, 'add_space_breadcrumb' ), 10, 1 );
+		add_filter( 'jetonomy_rest_prepare_post', array( $this, 'add_space_to_rest' ), 10, 2 );
+		add_filter( 'jetonomy_rest_prepare_space', array( $this, 'add_space_to_rest' ), 10, 2 );
 
 		// Bridge: hashtag ↔ tag — when BuddyNext renders a hashtag feed, pull
 		// related Jetonomy discussions that share the same tag slug.
@@ -4047,6 +4049,41 @@ class JetonomyBridge {
 	}
 
 	/**
+	 * The BuddyNext Space a forum belongs to, when the current viewer may see it.
+	 *
+	 * @param int $forum_id Jetonomy forum id.
+	 * @return array<string,mixed>|null
+	 */
+	private function viewable_space_for_forum( int $forum_id ): ?array {
+		$space_id = $this->space_id_for_forum( $forum_id );
+		$space    = $space_id > 0 ? ( new \BuddyNext\Spaces\SpaceService() )->get( $space_id ) : null;
+		return null !== $space && \BuddyNext\Spaces\SpaceVisibility::can_view_space( $space, get_current_user_id() ) ? $space : null;
+	}
+
+	/**
+	 * Say in Jetonomy's topic and forum answers which BuddyNext Space they belong to, so an
+	 * app can name the Space and lead back to it, as the breadcrumb does on the site.
+	 *
+	 * Null when the forum has no Space or the viewer may not see it.
+	 *
+	 * Hooked on: jetonomy_rest_prepare_post, jetonomy_rest_prepare_space.
+	 *
+	 * @param array<string,mixed> $data Prepared answer.
+	 * @param object              $row  Topic row (has space_id) or forum row.
+	 * @return array<string,mixed>
+	 */
+	public function add_space_to_rest( $data, $row ): array {
+		$data                    = (array) $data;
+		$space                   = $this->viewable_space_for_forum( (int) ( $row->space_id ?? $row->id ?? 0 ) );
+		$data['buddynext_space'] = null === $space ? null : array(
+			'id'   => (int) $space['id'],
+			'name' => (string) $space['name'],
+			'slug' => (string) $space['slug'],
+		);
+		return $data;
+	}
+
+	/**
 	 * Add a "Back to <Space>" link to Jetonomy's breadcrumb on the pages of a forum
 	 * linked to a BuddyNext Space.
 	 *
@@ -4077,10 +4114,9 @@ class JetonomyBridge {
 			return $html;
 		}
 
-		$forum    = \Jetonomy\Models\Space::find_by_slug( $slug );
-		$space_id = is_object( $forum ) ? $this->space_id_for_forum( (int) ( $forum->id ?? 0 ) ) : 0;
-		$space    = $space_id > 0 ? ( new \BuddyNext\Spaces\SpaceService() )->get( $space_id ) : null;
-		if ( null === $space || ! \BuddyNext\Spaces\SpaceVisibility::can_view_space( $space, get_current_user_id() ) ) {
+		$forum = \Jetonomy\Models\Space::find_by_slug( $slug );
+		$space = is_object( $forum ) ? $this->viewable_space_for_forum( (int) ( $forum->id ?? 0 ) ) : null;
+		if ( null === $space ) {
 			return $html;
 		}
 

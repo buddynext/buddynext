@@ -176,6 +176,7 @@ Routes Jetonomy forum events into BuddyNext search, the activity feed, the navig
 | Hook | Type | Fired when | Bridge handler |
 |---|---|---|---|
 | `jetonomy_post_publish_transition` | action (`$post_id`, `$delta`, `$created_at`) | A discussion enters or leaves `publish`: create, approve, restore, trash, scheduled publish, purge | `sync_discussion` |
+| `jetonomy_rest_prepare_post`, `jetonomy_rest_prepare_space` | filter (`$data`, `$row`) | A topic or forum answer is built | `add_space_to_rest` adds `buddynext_space` (`id`, `name`, `slug`), or `null` when the forum has no Space or the viewer may not see it |
 | `jetonomy_post_updated` | action (`$post_id`, `$space_id`, `$user_id`) | A discussion is edited | `sync_discussion` |
 | `jetonomy_after_create_post` | action (`$post_id`, `$space_id`) | A discussion is created | `on_post_created` (cache refresh + `buddynext_jetonomy_post_indexed`) |
 | `jetonomy_after_delete_post` | action (`$post_id`) | A discussion is purged | `on_post_hard_deleted` |

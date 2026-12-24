@@ -1294,6 +1294,7 @@ class ProfileController extends BaseRestController {
 		);
 		// The profile page's own address, so a client never rebuilds it from a tab url.
 		$profile['profile_url'] = \BuddyNext\Core\PageRouter::profile_url( $profile_user_id );
+		$profile['handle']      = \BuddyNext\Core\PageRouter::member_handle( $profile_user_id );
 
 		return new WP_REST_Response( self::profile_as_typed( $profile ), 200 );
 	}

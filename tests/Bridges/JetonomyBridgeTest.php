@@ -2253,6 +2253,28 @@ class JetonomyBridgeTest extends \WP_UnitTestCase {
 	}
 
 	/**
+	 * A topic or forum answer names its Space only to someone who may see it.
+	 *
+	 * @return void
+	 */
+	public function test_forum_answers_name_the_space_only_to_its_viewers(): void {
+		$secret = $this->space_with_forum( 'secret' );
+		$topic  = (object) array(
+			'id'       => 5,
+			'space_id' => $secret['forum'],
+		);
+
+		wp_set_current_user( $secret['owner'] );
+		$this->assertSame( $secret['space'], apply_filters( 'jetonomy_rest_prepare_post', array(), $topic, null )['buddynext_space']['id'] );
+		$this->assertSame( $secret['space'], apply_filters( 'jetonomy_rest_prepare_space', array(), (object) array( 'id' => $secret['forum'] ), null )['buddynext_space']['id'] );
+
+		wp_set_current_user( $this->user_id );
+		$this->assertNull( apply_filters( 'jetonomy_rest_prepare_post', array(), $topic, null )['buddynext_space'] );
+		$topic->space_id = 999999;
+		$this->assertNull( apply_filters( 'jetonomy_rest_prepare_post', array(), $topic, null )['buddynext_space'] );
+	}
+
+	/**
 	 * Build the PATCH a forum admin's edit sends to Jetonomy.
 	 *
 	 * @param int                 $forum_id Forum id.
