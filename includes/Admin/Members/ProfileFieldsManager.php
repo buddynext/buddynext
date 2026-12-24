@@ -1925,7 +1925,7 @@ class ProfileFieldsManager {
 												value="1"
 												<?php checked( $field['is_required'] ); ?>
 												data-bn-autosubmit>
-											<span><?php esc_html_e( 'Required', 'buddynext' ); ?></span>
+											<span class="screen-reader-text"><?php esc_html_e( 'Required', 'buddynext' ); ?></span>
 										</label>
 									</form>
 								</td>
@@ -2407,7 +2407,7 @@ class ProfileFieldsManager {
 						<?php if ( 'repeater' !== $group['type'] ) : ?>
 							<div class="bn-pf-af-req-row">
 								<input type="checkbox" id="bn-af-reg-<?php echo absint( $gid ); ?>" name="show_on_register" value="1">
-								<label for="bn-af-reg-<?php echo absint( $gid ); ?>"><?php esc_html_e( 'Show on the registration form', 'buddynext' ); ?></label>
+								<label for="bn-af-reg-<?php echo absint( $gid ); ?>"><?php esc_html_e( 'Ask for this on the registration form', 'buddynext' ); ?></label>
 							</div>
 							<div class="bn-pf-af-req-row">
 								<input type="checkbox" id="bn-af-hdr-<?php echo absint( $gid ); ?>" name="show_in_header" value="1">

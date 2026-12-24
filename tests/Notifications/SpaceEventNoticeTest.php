@@ -60,6 +60,17 @@ class SpaceEventNoticeTest extends WP_UnitTestCase {
 		$this->assertSame( 0, $this->notices_for( $this->lapsed ), 'Someone who may not is not.' );
 	}
 
+	public function test_an_announcement_asks_the_same_question_as_a_post(): void {
+		$lapsed = $this->lapsed;
+		add_filter( 'buddynext_space_post_recipients', static fn( $ids ) => array_values( array_diff( (array) $ids, array( $lapsed ) ) ) );
+		$read = new \ReflectionMethod( \BuddyNext\Notifications\NotificationListener::class, 'announcement_page' );
+		$page = $read->invoke( new \BuddyNext\Notifications\NotificationListener(), 1, $this->space, $this->author, 0, 100 );
+
+		$this->assertSame( array( $this->member ), $page['bell'], 'Only someone who may open it gets the bell.' );
+		$this->assertSame( array( $this->member ), $page['all_ids'], 'And the email.' );
+		$this->assertContains( $lapsed, $read->invoke( new \BuddyNext\Notifications\NotificationListener(), 1, 0, $this->author, 0, 1000 )['bell'], 'A site-wide announcement still reaches everyone.' );
+	}
+
 	public function test_without_that_filter_the_whole_roster_is_told_as_before(): void {
 		$this->card( 'link', 'two' );
 

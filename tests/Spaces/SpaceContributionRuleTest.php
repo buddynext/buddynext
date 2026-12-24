@@ -43,6 +43,21 @@ class SpaceContributionRuleTest extends \WP_UnitTestCase {
 		( new SpaceMemberService() )->join( $this->space_id, $this->member );
 	}
 
+	public function test_the_media_drive_closes_to_a_member_who_may_no_longer_read_the_space(): void {
+		$member = $this->member;
+		$bridge = new \BuddyNext\Bridges\WPMediaVerseBridge();
+		$level  = fn( int $user_id ): string => $bridge->space_drive_access( 'none', 'space', $this->space_id, $user_id );
+		$this->assertSame( 'write', $level( $member ) );
+
+		$ended = static fn( $can, $space_id, $user_id ) => $user_id === $member ? false : $can;
+		add_filter( 'buddynext_can_view_space_content', $ended, 10, 3 );
+		$this->assertSame( 'none', $level( $member ), 'on the roster, but the content is closed' );
+		$this->assertSame( 'own', $level( $this->owner ) );
+
+		remove_filter( 'buddynext_can_view_space_content', $ended, 10 );
+		$this->assertSame( 'write', $level( $member ), 'and open again after renewal' );
+	}
+
 	public function test_a_member_contributes_where_members_may_post(): void {
 		$this->assertTrue( SpacePostGuard::can_contribute( $this->space_id, $this->member ) );
 		$this->assertTrue( Galleries::can_create_space_album( $this->space_id, $this->member ) );

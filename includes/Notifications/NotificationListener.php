@@ -1115,6 +1115,7 @@ class NotificationListener implements ListenerInterface {
 	 *
 	 * Shared by the record stage and the email job (see space_post_page()).
 	 *
+	 * @param int $post_id       Announcement post ID.
 	 * @param int $space_id      Target space (0 = site-wide).
 	 * @param int $author_id     Author (excluded).
 	 * @param int $after_user_id Keyset anchor (exclusive).
@@ -1122,7 +1123,7 @@ class NotificationListener implements ListenerInterface {
 	 * @param int $to_user_id    Optional inclusive upper bound (0 = none).
 	 * @return array{count:int,last_user_id:int,all_ids:int[],bell:int[]}
 	 */
-	private function announcement_page( int $space_id, int $author_id, int $after_user_id, int $limit, int $to_user_id = 0 ): array {
+	private function announcement_page( int $post_id, int $space_id, int $author_id, int $after_user_id, int $limit, int $to_user_id = 0 ): array {
 		global $wpdb;
 
 		// ── Read stage (batched, keyset) ──────────────────────────────────────
@@ -1196,6 +1197,12 @@ class NotificationListener implements ListenerInterface {
 			}
 		}
 
+		// The same question an ordinary Space post asks (documented in space_post_page()): may this person open it?
+		if ( $space_id > 0 ) {
+			$all_ids = array_values( array_map( 'intval', (array) apply_filters( 'buddynext_space_post_recipients', $all_ids, $post_id, $space_id ) ) );
+			$bell    = array_values( array_intersect( $bell, $all_ids ) );
+		}
+
 		// Blocks/mutes/restricts suppress BOTH the bell and the email.
 		$blocked = buddynext_service( 'blocks' )->silenced_ids( $author_id, $all_ids );
 		if ( ! empty( $blocked ) ) {
@@ -1238,7 +1245,7 @@ class NotificationListener implements ListenerInterface {
 			);
 		}
 
-		$page          = $this->announcement_page( $space_id, $author_id, $after_user_id, $limit );
+		$page          = $this->announcement_page( $post_id, $space_id, $author_id, $after_user_id, $limit );
 		$fetched_count = $page['count'];
 		$last_user_id  = $page['last_user_id'];
 		$all_ids       = $page['all_ids'];
@@ -1849,7 +1856,7 @@ class NotificationListener implements ListenerInterface {
 		// The page was at most one fan-out batch; read the whole remaining range.
 		$limit      = max( 1000, $this->fanout_batch_size() );
 		$recipients = 'bn.announcement' === $type
-			? $this->announcement_page( $space_id, $author_id, $cursor, $limit, (int) $to_id )['all_ids']
+			? $this->announcement_page( $post_id, $space_id, $author_id, $cursor, $limit, (int) $to_id )['all_ids']
 			: array_keys( $this->space_post_page( $post_id, $space_id, $author_id, $cursor, $limit, (int) $to_id )['recipients'] );
 		$recipients = buddynext_service( 'notification_prefs' )->email_wanted_ids( $recipients, $type );
 

@@ -5125,13 +5125,16 @@ code.bn-ep-code {
 	min-inline-size: 0;
 }
 
-/* Profile Fields: the Visible to dropdown held a 192px minimum, which pushed each field
-   table 9 to 22px past its card and added a sideways scrollbar. A narrower select still
-   shows every option ("Members only", "Connections only"). */
+/* Profile Fields: 10.5rem fits the longest Visible to choice ("Connections only"). Narrower cut the
+   words off; the usual 192px minimum pushed the table past its card. */
 .bn-settings-section .bn-ss-body .bn-pf-table select {
-	width: 100%;
-	min-width: 0;
+	width: 10.5rem;
+	min-width: 10.5rem;
 	max-width: 10.5rem;
+}
+/* Seven columns: closer cells keep Edit and Delete inside the card at 1280px. */
+.bn-admin-hub__content table.bn-pf-table:not(.form-table) :is(th, td) {
+	padding-inline: var(--bn-a-s2);
 }
 
 /* Phones: the small controls that were under a comfortable tap size, and the one-line intro text that
@@ -5153,10 +5156,6 @@ code.bn-ep-code {
 .bn-admin-hub input[type="url"],
 .bn-admin-hub input::placeholder {
 	text-overflow: ellipsis;
-}
-/* The visibility select in a Profile Fields row keeps room for its word once the row is open. */
-.bn-admin-hub select.bn-pf-vis-field {
-	min-width: 120px;
 }
 
 

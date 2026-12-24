@@ -723,7 +723,8 @@ class HashtagService {
 	 */
 	public function autocomplete( string $prefix, int $limit = 10 ): array {
 		$prefix = self::normalize_slug( $prefix );
-		if ( '' === $prefix ) {
+		// Themes list hashtags on the site's own search page, where the REST and page gates do not run.
+		if ( '' === $prefix || ! \BuddyNext\Core\PrivateCommunity::can_access_user( true, get_current_user_id() ) ) {
 			return array();
 		}
 

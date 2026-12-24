@@ -112,6 +112,9 @@ Direct messaging and media are powered by the MediaVerse companion plugin. Buddy
 * Improve  - On a phone, courses, events, listings, jobs, media, blogs, forums and gamification pages all have the same bottom bar as the community; a full-screen lesson has none.
 * Improve  - On a phone the photo viewer keeps the member, the time and Close at the top, with one Save button.
 * Improve  - "Listings" and "Save" replace "Businesses", "Bookmark" and "Favorite" everywhere in the community.
+* Fix      - An announcement in a paid Space reaches the members whose plan is active, and the Space's pictures and files follow the plan too.
+* Fix      - With Private Community on, your theme's own search page asks guests to sign in for community results, like the rest of the community.
+* Fix      - People > Profile Fields shows the whole Visible to choice, keeps Edit and Delete in view, and uses one name for the registration form setting.
 * Dev      - Posts in the REST API carry `reaction_counts`: every reaction type with its count, most used first.
 * Improve  - A Space has one Manage button that leads to its members, settings and moderation; Manage and Settings show the Space's own side blocks.
 * Improve  - Only a site administrator can turn on auto-join for a Space or change who it adds; Spaces that already use it keep it.

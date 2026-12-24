@@ -1013,6 +1013,14 @@ class SearchService {
 	 * @return array{items: array[], total: int}
 	 */
 	public function search( string $query, string $type = '', int $per_page = self::DEFAULT_LIMIT, int $page = 1, int $viewer_id = 0 ): array {
+		// Themes call this directly on the site's own search page, where the REST and page gates do not run.
+		if ( ! \BuddyNext\Core\PrivateCommunity::can_access_user( true, $viewer_id ) ) {
+			return array(
+				'items' => array(),
+				'total' => 0,
+			);
+		}
+
 		global $wpdb;
 
 		$per_page   = min( $per_page, 50 );

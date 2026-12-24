@@ -3982,6 +3982,10 @@ class WPMediaVerseBridge {
 			return $level;
 		}
 		$role = buddynext_service( 'space_members' )->get_role( $drive_id, $user_id );
+		// A member whose plan ended stays on the roster, but the Space's content is closed to them (as in SpacePostGuard).
+		if ( 'member' === $role && ! SpaceVisibility::can_view_content( $space, $user_id ) ) {
+			return 'none';
+		}
 		if ( null !== $role ) {
 			// A member's level follows the Space's own rule for putting something in
 			// it: the same one that gates a post. In a Space where only the owner

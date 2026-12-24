@@ -55,6 +55,31 @@ class PrivateCommunityGateTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Gate on: a theme that asks the search and hashtag services directly gets nothing for a guest.
+	 */
+	public function test_gate_on_closes_direct_search_for_guests_only(): void {
+		\BuddyNext\Core\Installer::run();
+		$member = self::factory()->user->create();
+		buddynext_service( 'search' )->index( 'post', 9901, 'Quillwort notes', 'Quillwort', $member );
+		buddynext_service( 'hashtags' )->register( 'quillwort' );
+		wp_cache_flush();
+		$found = static fn(): array => array(
+			array() !== buddynext_service( 'search' )->grouped_search( 'Quillwort', get_current_user_id() )['types'],
+			array() !== buddynext_service( 'hashtags' )->autocomplete( 'quillwort' ),
+		);
+		wp_set_current_user( 0 );
+		$this->assertSame( array( true, true ), $found(), 'an open community answers a guest' );
+
+		update_option( PrivateCommunity::OPTION, true );
+		$this->assertSame( array( false, false ), $found() );
+
+		// A background job that runs a member's saved search has no signed-in visitor.
+		$this->assertGreaterThan( 0, buddynext_service( 'search' )->search( 'Quillwort', 'post', 5, 1, $member )['total'] );
+		wp_set_current_user( $member );
+		$this->assertSame( array( true, true ), $found() );
+	}
+
+	/**
 	 * Gate on: members pass.
 	 */
 	public function test_gate_on_passes_members(): void {

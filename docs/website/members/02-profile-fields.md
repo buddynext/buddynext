@@ -141,7 +141,7 @@ Since 1.0.4 the profile form is fully yours to shape:
 
 ## Clearer field setup (1.0.7)
 
-- **Show on registration, set once.** The add-field form now includes the "Show on the registration form" checkbox directly, so you decide whether a new field collects a value at signup while you are creating it, instead of adding the field first and coming back to turn it on.
+- **Show on registration, set once.** The add-field form now includes the "Ask for this on the registration form" checkbox directly, so you decide whether a new field collects a value at signup while you are creating it, instead of adding the field first and coming back to turn it on.
 - **Field types explain themselves.** The add-field form describes what each type does as you pick it - for example, that Dropdown, Radio, and Multi-select let members choose from the options you define below, while Yes / No is a single checkbox and the rest are free text. You no longer have to guess which type fits before trying it.
 
 ## Options with their own label (1.2.5)
