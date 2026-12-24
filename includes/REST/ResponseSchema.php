@@ -2080,6 +2080,12 @@ final class ResponseSchema {
 				'owner'       => array(
 					'type' => 'integer',
 				),
+				'owner_name'  => array(
+					'type' => 'string',
+				),
+				'space_name'  => array(
+					'type' => 'string',
+				),
 				'media_count' => array(
 					'type' => 'integer',
 				),

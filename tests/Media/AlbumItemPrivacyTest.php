@@ -153,4 +153,26 @@ class AlbumItemPrivacyTest extends \WP_UnitTestCase {
 		$this->assertSame( '', Galleries::album_summary( $this->album, 0 )['cover_url'] );
 		$this->assertSame( 'https://example.test/uploads/unknown-cover.jpg', Galleries::album_summary( $this->album, $this->owner )['cover_url'] );
 	}
+
+	/**
+	 * The album names its owner, so an app never loads the profile (a counted visit) to say whose it is.
+	 *
+	 * @return void
+	 */
+	public function test_album_detail_names_its_owner(): void {
+		wp_update_user(
+			array(
+				'ID'           => $this->owner,
+				'display_name' => 'Ana & Co',
+			)
+		);
+		wp_set_current_user( $this->owner );
+		$request = new \WP_REST_Request( 'GET', '/buddynext/v1/albums/' . $this->album );
+		$request->set_param( 'id', $this->album );
+
+		$data = ( new \BuddyNext\Media\MediaController() )->get_album( $request )->get_data();
+
+		$this->assertSame( 'Ana & Co', $data['owner_name'] );
+		$this->assertSame( '', $data['space_name'] );
+	}
 }

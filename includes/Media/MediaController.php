@@ -20,6 +20,7 @@ declare( strict_types=1 );
 
 namespace BuddyNext\Media;
 
+use BuddyNext\Profile\FieldType;
 use BuddyNext\REST\BaseRestController;
 use WP_Error;
 use WP_REST_Request;
@@ -836,11 +837,16 @@ class MediaController extends BaseRestController {
 
 		$ids     = Galleries::album_media_ids( $album_id, $viewer, $per_page, $offset );
 		$summary = Galleries::album_summary( $album_id, $viewer );
+		$owner   = get_userdata( (int) $summary['owner'] );
+		$space   = $summary['space_id'] ? buddynext_service( 'spaces' )->get( (int) $summary['space_id'] ) : null;
 
 		return new WP_REST_Response(
 			array_merge(
 				$summary,
 				array(
+					// Names, so a client can say whose album this is without loading (and counting a visit to) the profile.
+					'owner_name'  => $owner ? FieldType::plain_text( (string) $owner->display_name ) : '',
+					'space_name'  => is_array( $space ) ? FieldType::plain_text( (string) ( $space['name'] ?? '' ) ) : '',
 					'is_owner'    => $is_owner,
 					// BuddyNext's gate and MediaVerse's, so Delete shows only where it works.
 					'can_delete'  => $is_owner && MediaClient::can_delete_album( $album_id, $viewer ),
