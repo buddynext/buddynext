@@ -5099,6 +5099,9 @@ final class ResponseSchema {
 							'sort_order'           => array(
 								'type' => 'integer',
 							),
+							'show_in_header'       => array(
+								'type' => 'boolean',
+							),
 							'value'                => array(
 								'type' => 'string',
 							),
@@ -6687,6 +6690,9 @@ final class ResponseSchema {
 							),
 							'sort_order'           => array(
 								'type' => 'integer',
+							),
+							'show_in_header'       => array(
+								'type' => 'boolean',
 							),
 							'value'                => array(
 								'type' => 'string',

@@ -1959,6 +1959,7 @@ class ProfileService {
 		// Organise rows into groups → entries → fields.
 		$raw_groups = array();
 		$hidden     = array_flip( $this->hidden_field_ids() );
+		$hero_keys  = self::hero_meta_field_keys();
 
 		foreach ( (array) $rows as $row ) {
 			$gid   = (int) $row['group_id'];
@@ -2124,6 +2125,8 @@ class ProfileService {
 					)
 				),
 				'sort_order'           => (int) $row['field_sort_order'],
+				// In the header's meta row, by the same rule as the profile page (social links have their own row there).
+				'show_in_header'       => in_array( $row['field_key'], $hero_keys, true ) && 0 !== strpos( (string) $row['field_key'], 'social_' ),
 				'value'                => self::view_value(
 					array(
 						'type'    => $row['field_type'],

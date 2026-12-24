@@ -89,6 +89,7 @@ Direct messaging and media are powered by the MediaVerse companion plugin. Buddy
 * New      - AI tools and other apps can check what is left to set up and finish the setup, through REST and the Abilities API; your own choices are kept.
 * New      - The demo community can be loaded and removed through REST and the Abilities API too, in short steps that go on where they stopped.
 * New      - AI tools can do what a site administrator does on the Space, member, invite, menu, moderation, webhook and tools screens: 71 more abilities, for administrators only.
+* Improve  - The profile REST payload marks the fields the owner shows in the profile header (show_in_header), so the app shows the same ones.
 * Improve  - The demo community has a poll with votes, links with previews and dates spread over three months, and it sends no email and no notification to your real members.
 * Improve  - AI tools get short lists: 10 rows at a time with the name, date and link of each, and the address of the page where the site owner finds the rest.
 * Improve  - Abilities for AI tools: only a site administrator can run them, removing or overwriting something needs a confirm, and every ability says whether it reads, removes or sends something.
