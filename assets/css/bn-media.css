@@ -880,6 +880,11 @@ textarea.bn-lightbox__field-input { min-block-size: 72px; }
 	text-overflow: ellipsis;
 	white-space: nowrap;
 }
+.bn-lightbox__dm-time {
+	flex-shrink: 0;
+	color: oklch( 100% 0 0 / 0.85 );
+	font-size: var( --bn-text-xs );
+}
 .bn-lightbox__dm-btn {
 	flex-shrink: 0;
 	pointer-events: auto;

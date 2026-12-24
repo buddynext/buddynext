@@ -112,7 +112,7 @@
 	align-items: center;
 	padding: 2px var(--bn-s2);
 	background: var(--bn-warn);
-	color: var(--bn-accent-fg);
+	color: oklch(15% 0 0);
 	font-size: var(--bn-text-2xs);
 	font-weight: var(--bn-fw-bold);
 	letter-spacing: var(--bn-ls-wide);

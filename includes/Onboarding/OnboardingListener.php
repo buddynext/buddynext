@@ -478,6 +478,10 @@ class OnboardingListener implements ListenerInterface {
 				return true;
 			}
 		}
+		// Eventonomy's create and edit form is a section of its dashboard page, so no block of its own names it.
+		if ( 'create' === sanitize_key( wp_unslash( $_GET['evnm_section'] ?? '' ) ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- which page this is, nothing is written.
+			return true;
+		}
 		foreach ( self::FORM_BLOCKS as $block ) {
 			if ( is_singular() && has_block( $block, get_queried_object_id() ) ) {
 				return true;

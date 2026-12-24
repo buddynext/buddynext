@@ -2093,8 +2093,8 @@ a.bn-post-card__bridge-title:hover { color: var(--bn-accent-text); }
 	width: 32px;
 	height: 32px;
 	border-radius: var(--bn-r-full);
-	background: var(--bn-accent);
-	color: var(--bn-surface);
+	background: var(--bn-accent-solid);
+	color: var(--bn-accent-fg);
 	font-size: var(--bn-text-xs);
 	font-weight: 600;
 	display: flex;
@@ -3619,7 +3619,7 @@ a.bn-post-card__bridge-title:hover { color: var(--bn-accent-text); }
 	display: block;
 	margin: 0 auto var(--bn-s3);
 	padding: var(--bn-s2) var(--bn-s4);
-	background: var(--bn-accent, #3b82f6);
+	background: var(--bn-accent-solid, #3b82f6);
 	color: var( --bn-accent-fg, #fff );
 	border: 0;
 	border-radius: var(--bn-r-full, 999px);
@@ -4946,6 +4946,9 @@ a.bn-composer__error-retry[hidden] { display: none; }
 	margin: 0;
 	font-size: var(--text-sm);
 }
+.bn-bookmarks__media {
+	margin-block-start: var(--bn-s3);
+}
 .bn-bookmarks__list {
 	display: flex;
 	flex-direction: column;
@@ -5242,8 +5245,8 @@ a.bn-composer__error-retry[hidden] { display: none; }
 	block-size: 28px;
 	border-radius: var(--bn-r-full);
 	overflow: hidden;
-	background: var(--bn-accent);
-	color: var(--bn-surface);
+	background: var(--bn-accent-solid);
+	color: var(--bn-accent-fg);
 	font-size: var(--bn-text-2xs);
 	font-weight: 600;
 	text-decoration: none;

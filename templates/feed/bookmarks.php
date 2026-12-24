@@ -83,6 +83,16 @@ $bn_bm_rest_nonce = wp_create_nonce( 'wp_rest' );
 		<p class="bn-bookmarks__lead">
 			<?php esc_html_e( 'Posts you save show up here. Only you can see them.', 'buddynext' ); ?>
 		</p>
+		<?php
+		// A photo or video saved from a member's media, outside a post, is kept by WPMediaVerse.
+		$bn_bm_media = '\WPMediaVerse\Core\DashboardSections';
+		if ( class_exists( $bn_bm_media ) && buddynext_integration_enabled( 'media', 'nav' ) && $bn_bm_media::exists( 'favorites' ) ) :
+			?>
+			<a class="bn-btn bn-bookmarks__media" data-variant="secondary" data-size="sm" href="<?php echo esc_url( $bn_bm_media::url( 'favorites' ) ); ?>">
+				<?php buddynext_icon( 'image' ); ?>
+				<?php esc_html_e( 'Saved photos and videos', 'buddynext' ); ?>
+			</a>
+		<?php endif; ?>
 	</header>
 
 	<?php

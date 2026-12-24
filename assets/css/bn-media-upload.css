@@ -685,7 +685,7 @@
 }
 
 .bn-media-cell__cover:hover {
-	background: var(--bn-accent);
+	background: var(--bn-accent-solid);
 	color: var(--bn-accent-fg);
 }
 

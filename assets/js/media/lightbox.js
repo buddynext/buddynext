@@ -39,6 +39,7 @@
 			author:   overlay.querySelector( '[data-bn-lb-author]' ),
 			caption:  overlay.querySelector( '[data-bn-lb-caption]' ),
 			time:     overlay.querySelector( '[data-bn-lb-time]' ),
+			dmTime:   overlay.querySelector( '[data-bn-lb-dm-time]' ),
 			views:    overlay.querySelector( '[data-bn-lb-views]' ),
 			comments: overlay.querySelector( '[data-bn-lb-comments]' ),
 			favorite: overlay.querySelector( '[data-bn-lb-favorite]' ),
@@ -341,6 +342,7 @@
 		applyCommentsAllowed( null );
 		if ( panel.views ) { panel.views.textContent = ''; }
 		if ( panel.time ) { panel.time.textContent = ''; }
+		if ( panel.dmTime ) { panel.dmTime.textContent = ''; }
 		setFavorite( false );
 		syncFavorite();
 		// Download shows only once the engine says this item allows it.
@@ -360,9 +362,10 @@
 			m = typedMedia( m );
 			renderAuthor( m, isDM ? panel.dmAuthor : panel.author );
 			renderCaption( m );
-			if ( panel.time ) {
-				panel.time.textContent = m.bn_time_label || '';
-				panel.time.setAttribute( 'datetime', m.date_gmt || '' );
+			var time = isDM ? panel.dmTime : panel.time;
+			if ( time ) {
+				time.textContent = m.bn_time_label || '';
+				time.setAttribute( 'datetime', m.date_gmt || '' );
 			}
 			applyAbuseControls( m );
 			applyCommentsAllowed( m );

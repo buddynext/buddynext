@@ -508,7 +508,7 @@
 	transition: background 0.15s;
 }
 .bn-completion-tip a:hover {
-	background: var(--bn-p-brand);
+	background: var(--bn-accent-solid);
 	color: var(--text-on-brand);
 }
 
@@ -1158,7 +1158,7 @@
 	justify-content: center;
 	width: 18px;
 	height: 18px;
-	background: var(--bn-accent, #2563eb);
+	background: var(--bn-accent-solid, #2563eb);
 	color: var(--bn-accent-fg, #fff);
 	border-radius: 50%;
 	margin-inline-start: 6px;

@@ -72,6 +72,7 @@ $bn_lb_can_interact = is_user_logged_in();
 			<?php // Private DM media has no social layer, so the side panel is dropped (.bn-lightbox--dm) and the media goes full-bleed. These floating controls over the stage carry the only chrome a 1:1 image needs: sender, download, close. Populated by assets/js/media/lightbox.js. ?>
 			<div class="bn-lightbox__dm-chrome">
 				<div class="bn-lightbox__dm-author" data-bn-lb-dm-author></div>
+				<time class="bn-lightbox__dm-time" data-bn-lb-dm-time></time>
 				<span class="bn-lightbox__dm-spacer"></span>
 				<a class="bn-lightbox__dm-btn" data-bn-lb-dm-download download target="_blank" rel="noopener" aria-label="<?php esc_attr_e( 'Download', 'buddynext' ); ?>"><?php buddynext_icon( 'download' ); ?></a>
 				<button type="button" class="bn-lightbox__dm-btn" data-bn-lb-close aria-label="<?php esc_attr_e( 'Close', 'buddynext' ); ?>"><?php buddynext_icon( 'x' ); ?></button>

@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-24T07:11:00+00:00\n"
+"POT-Creation-Date: 2026-12-24T07:26:36+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: buddynext\n"
@@ -162,8 +162,8 @@ msgstr ""
 #: bootstrap.php:1521
 #: includes/Core/AssetService.php:1297
 #: includes/Media/MediaAssets.php:142
-#: templates/partials/media-lightbox.php:122
-#: templates/partials/media-lightbox.php:134
+#: templates/partials/media-lightbox.php:123
+#: templates/partials/media-lightbox.php:135
 #: templates/partials/media-tab.php:307
 #: templates/parts/dm-group-panel.php:47
 #: templates/parts/post-actions.php:318
@@ -1909,7 +1909,7 @@ msgstr ""
 #: includes/Core/AssetService.php:2447
 #: includes/Media/MediaAssets.php:190
 #: templates/notifications/index.php:427
-#: templates/partials/media-lightbox.php:171
+#: templates/partials/media-lightbox.php:172
 #: templates/partials/media-tab.php:93
 #: templates/partials/media-tab.php:238
 #: templates/parts/comment.php:175
@@ -2098,7 +2098,7 @@ msgstr ""
 #: includes/Admin/NavManager.php:285
 #: includes/Admin/Spaces.php:898
 #: includes/Core/AssetService.php:1299
-#: templates/partials/media-lightbox.php:162
+#: templates/partials/media-lightbox.php:163
 #: templates/partials/media-tab.php:235
 #: templates/parts/article-card.php:104
 #: templates/parts/comment.php:172
@@ -2387,7 +2387,7 @@ msgstr ""
 #: includes/Admin/ActivityAdmin.php:759
 #: includes/Core/AssetService.php:1384
 #: includes/Notifications/NotificationMessageService.php:726
-#: templates/partials/media-lightbox.php:125
+#: templates/partials/media-lightbox.php:126
 #: templates/partials/space-file-single.php:162
 #: templates/parts/post-actions.php:298
 msgid "Share"
@@ -2524,8 +2524,8 @@ msgstr ""
 #: includes/Admin/AdminActionsController.php:572
 #: includes/Admin/Members/MemberEditForm.php:73
 #: includes/Auth/AuthController.php:2462
-#: includes/Bridges/JetonomyBridge.php:5038
-#: includes/Bridges/JetonomyBridge.php:5054
+#: includes/Bridges/JetonomyBridge.php:5074
+#: includes/Bridges/JetonomyBridge.php:5090
 #: includes/Bridges/MemberBlogRestController.php:74
 #: includes/CommunityAdmin/RoleController.php:102
 #: includes/Feed/FeedController.php:1150
@@ -2537,12 +2537,12 @@ msgstr ""
 #: includes/Profile/GamificationAchievements.php:515
 #: includes/Profile/ProfileController.php:1167
 #: includes/Profile/ProfileController.php:1178
-#: includes/Profile/ProfileController.php:1963
-#: includes/Profile/ProfileController.php:2486
-#: includes/Profile/ProfileController.php:2504
-#: includes/Profile/ProfileController.php:2528
-#: includes/Profile/ProfileController.php:2544
-#: includes/Profile/ProfileController.php:2595
+#: includes/Profile/ProfileController.php:1964
+#: includes/Profile/ProfileController.php:2487
+#: includes/Profile/ProfileController.php:2505
+#: includes/Profile/ProfileController.php:2529
+#: includes/Profile/ProfileController.php:2545
+#: includes/Profile/ProfileController.php:2596
 #: includes/SocialGraph/BlockController.php:147
 #: includes/SocialGraph/BlockController.php:188
 #: includes/SocialGraph/BlockController.php:343
@@ -2802,7 +2802,7 @@ msgstr ""
 
 #: includes/Admin/AdminHub.php:2034
 #: includes/Admin/IntegrationControlsAdmin.php:198
-#: includes/Bridges/JetonomyBridge.php:6367
+#: includes/Bridges/JetonomyBridge.php:6403
 #: includes/Core/PageRouter.php:1512
 #: includes/Core/Plugin.php:989
 #: includes/Core/SurfaceMeta.php:146
@@ -2825,7 +2825,7 @@ msgstr ""
 
 #: includes/Admin/AdminHub.php:2147
 #: includes/Admin/GetStartedScreen.php:38
-#: includes/Bridges/JetonomyBridge.php:6362
+#: includes/Bridges/JetonomyBridge.php:6398
 msgid "Home"
 msgstr ""
 
@@ -2936,8 +2936,8 @@ msgstr ""
 #: includes/Core/PageRouter.php:2072
 #: templates/partials/create-space-modal.php:76
 #: templates/partials/media-lightbox.php:56
-#: templates/partials/media-lightbox.php:77
-#: templates/partials/media-lightbox.php:88
+#: templates/partials/media-lightbox.php:78
+#: templates/partials/media-lightbox.php:89
 #: templates/partials/media-tab.php:259
 #: templates/partials/media-tab.php:318
 #: templates/partials/mobile-nav.php:299
@@ -7915,10 +7915,10 @@ msgid "The member's own media library."
 msgstr ""
 
 #: includes/Admin/NavManager.php:2858
-#: includes/Bridges/JetonomyBridge.php:1636
-#: includes/Bridges/JetonomyBridge.php:5253
-#: includes/Bridges/JetonomyBridge.php:5278
-#: includes/Bridges/JetonomyBridge.php:5327
+#: includes/Bridges/JetonomyBridge.php:1638
+#: includes/Bridges/JetonomyBridge.php:5289
+#: includes/Bridges/JetonomyBridge.php:5314
+#: includes/Bridges/JetonomyBridge.php:5363
 #: includes/Core/Plugin.php:1021
 #: includes/Notifications/IntegrationNotificationListener.php:652
 #: templates/feed/explore.php:131
@@ -7935,7 +7935,7 @@ msgid "The community forum home."
 msgstr ""
 
 #: includes/Admin/NavManager.php:2859
-#: includes/Bridges/JetonomyBridge.php:1656
+#: includes/Bridges/JetonomyBridge.php:1658
 msgid "My discussions"
 msgstr ""
 
@@ -7955,7 +7955,7 @@ msgid "Events the member is hosting or attending."
 msgstr ""
 
 #: includes/Admin/NavManager.php:2861
-#: includes/Bridges/JetonomyBridge.php:6372
+#: includes/Bridges/JetonomyBridge.php:6408
 #: includes/Core/PageRouter.php:1380
 #: includes/Core/Plugin.php:998
 #: includes/Nav/Providers/SpaceNav.php:279
@@ -11799,8 +11799,8 @@ msgstr ""
 #: includes/Auth/AuthController.php:1528
 #: includes/Auth/AuthController.php:1759
 #: includes/Core/AssetService.php:2111
-#: includes/Profile/ProfileController.php:1863
-#: includes/Profile/ProfileController.php:1885
+#: includes/Profile/ProfileController.php:1864
+#: includes/Profile/ProfileController.php:1886
 #: includes/Profile/ProfileService.php:1171
 #: includes/Profile/ProfileService.php:1385
 #, php-format
@@ -11886,7 +11886,7 @@ msgid "This verification link is no longer valid. Request a new one."
 msgstr ""
 
 #: includes/Auth/AuthController.php:2425
-#: includes/Bridges/JetonomyBridge.php:4907
+#: includes/Bridges/JetonomyBridge.php:4943
 #: includes/Hashtags/HashtagController.php:281
 #: includes/Moderation/ModerationController.php:1588
 #: includes/Moderation/ModerationController.php:1614
@@ -12780,10 +12780,10 @@ msgid "Request to join %s"
 msgstr ""
 
 #: includes/Bridges/EventonomyTeaser.php:108
-#: includes/Bridges/JetonomyBridge.php:5628
+#: includes/Bridges/JetonomyBridge.php:5664
 #: includes/Core/PrivateCommunity.php:443
 #: includes/Shortcodes/ShortcodeService.php:389
-#: templates/partials/media-lightbox.php:214
+#: templates/partials/media-lightbox.php:215
 #: templates/partials/mobile-nav.php:145
 #: templates/parts/guest-cta.php:50
 #: templates/parts/space-feed-panel.php:315
@@ -12834,21 +12834,21 @@ msgstr ""
 msgid "earned the %s badge"
 msgstr ""
 
-#: includes/Bridges/JetonomyBridge.php:465
+#: includes/Bridges/JetonomyBridge.php:467
 msgid "Hide their forum topics and replies from you."
 msgstr ""
 
-#: includes/Bridges/JetonomyBridge.php:848
-#: includes/Bridges/JetonomyBridge.php:3419
+#: includes/Bridges/JetonomyBridge.php:850
+#: includes/Bridges/JetonomyBridge.php:3421
 msgid "started a discussion"
 msgstr ""
 
-#: includes/Bridges/JetonomyBridge.php:1018
+#: includes/Bridges/JetonomyBridge.php:1020
 msgid "Be the first to reply"
 msgstr ""
 
 #. translators: %d: number of replies.
-#: includes/Bridges/JetonomyBridge.php:1020
+#: includes/Bridges/JetonomyBridge.php:1022
 #: templates/parts/hashtag-posts-list.php:161
 #: templates/parts/profile/discussions-panel.php:101
 #: templates/parts/space-discussions-panel.php:107
@@ -12860,7 +12860,7 @@ msgstr[1] ""
 
 #. translators: %d: vote score.
 #. translators: %d: number of votes.
-#: includes/Bridges/JetonomyBridge.php:1027
+#: includes/Bridges/JetonomyBridge.php:1029
 #: templates/parts/post-body.php:437
 #: templates/parts/profile/discussions-panel.php:106
 #: templates/parts/space-discussions-panel.php:112
@@ -12870,81 +12870,81 @@ msgid_plural "%d votes"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/Bridges/JetonomyBridge.php:1034
-#: includes/Bridges/JetonomyBridge.php:6236
+#: includes/Bridges/JetonomyBridge.php:1036
+#: includes/Bridges/JetonomyBridge.php:6272
 msgid "Solved"
 msgstr ""
 
-#: includes/Bridges/JetonomyBridge.php:1039
-#: includes/Bridges/JetonomyBridge.php:6238
+#: includes/Bridges/JetonomyBridge.php:1041
+#: includes/Bridges/JetonomyBridge.php:6274
 #: includes/Onboarding/SetupWizard.php:1024
 msgid "Closed"
 msgstr ""
 
-#: includes/Bridges/JetonomyBridge.php:2420
+#: includes/Bridges/JetonomyBridge.php:2422
 #: includes/Spaces/SpaceMemberService.php:3281
 msgid "This member cannot join this space, so the request stays pending."
 msgstr ""
 
-#: includes/Bridges/JetonomyBridge.php:2421
+#: includes/Bridges/JetonomyBridge.php:2423
 msgid "You cannot join this discussion right now."
 msgstr ""
 
-#: includes/Bridges/JetonomyBridge.php:2548
+#: includes/Bridges/JetonomyBridge.php:2550
 msgid "That discussion already belongs to another space. Pick a different one, or start a new discussion."
 msgstr ""
 
-#: includes/Bridges/JetonomyBridge.php:2561
+#: includes/Bridges/JetonomyBridge.php:2563
 msgid "That discussion cannot be linked to this space. Pick one you created, or start a new discussion."
 msgstr ""
 
-#: includes/Bridges/JetonomyBridge.php:2574
+#: includes/Bridges/JetonomyBridge.php:2576
 msgid "The discussion could not be created, so it was not enabled."
 msgstr ""
 
-#: includes/Bridges/JetonomyBridge.php:2834
+#: includes/Bridges/JetonomyBridge.php:2836
 msgid "Its Discussions are deleted too, with every topic and reply in them."
 msgstr ""
 
-#: includes/Bridges/JetonomyBridge.php:2837
+#: includes/Bridges/JetonomyBridge.php:2839
 msgid "Its Discussions are closed and hidden from members. Their topics are kept for site admins."
 msgstr ""
 
-#: includes/Bridges/JetonomyBridge.php:2840
+#: includes/Bridges/JetonomyBridge.php:2842
 msgid "Its Discussions stay as they are, because they belong to something else on the site, such as a course."
 msgstr ""
 
-#: includes/Bridges/JetonomyBridge.php:3245
+#: includes/Bridges/JetonomyBridge.php:3247
 msgid "Discussions are not available right now."
 msgstr ""
 
-#: includes/Bridges/JetonomyBridge.php:3283
+#: includes/Bridges/JetonomyBridge.php:3285
 msgid "This discussion follows its Space. Change who can see or join it in the Space settings."
 msgstr ""
 
 #. translators: %s: minimum Jetonomy version.
-#: includes/Bridges/JetonomyBridge.php:3320
+#: includes/Bridges/JetonomyBridge.php:3322
 #, php-format
 msgid "This discussion follows its Space and cannot be opened up here. Update Jetonomy to %s or newer."
 msgstr ""
 
-#: includes/Bridges/JetonomyBridge.php:3361
+#: includes/Bridges/JetonomyBridge.php:3363
 msgid "This cannot be posted because it contains content that is not allowed in this community."
 msgstr ""
 
-#: includes/Bridges/JetonomyBridge.php:4001
+#: includes/Bridges/JetonomyBridge.php:4003
 msgid "That link has expired, so no discussion was created."
 msgstr ""
 
-#: includes/Bridges/JetonomyBridge.php:4002
+#: includes/Bridges/JetonomyBridge.php:4004
 msgid "The discussion could not be created."
 msgstr ""
 
-#: includes/Bridges/JetonomyBridge.php:4003
+#: includes/Bridges/JetonomyBridge.php:4005
 msgid "Only the space owner or a moderator can start its discussions, once the owner has turned Discussion on."
 msgstr ""
 
-#: includes/Bridges/JetonomyBridge.php:4015
+#: includes/Bridges/JetonomyBridge.php:4017
 #: includes/Core/AssetService.php:1972
 #: includes/Integrations/CompanionGithubUi.php:123
 #: includes/PWA/PwaService.php:398
@@ -12952,55 +12952,55 @@ msgstr ""
 msgid "Try again"
 msgstr ""
 
-#: includes/Bridges/JetonomyBridge.php:4043
+#: includes/Bridges/JetonomyBridge.php:4045
 msgid "This space has no Discussions tab yet."
 msgstr ""
 
-#: includes/Bridges/JetonomyBridge.php:4044
+#: includes/Bridges/JetonomyBridge.php:4046
 msgid "Turn on Discussions"
 msgstr ""
 
 #. translators: %s: space name.
-#: includes/Bridges/JetonomyBridge.php:4091
+#: includes/Bridges/JetonomyBridge.php:4127
 #, php-format
 msgid "Back to %s"
 msgstr ""
 
-#: includes/Bridges/JetonomyBridge.php:4182
+#: includes/Bridges/JetonomyBridge.php:4218
 msgid "This comment is also a reply in Discussions, and you can no longer post there."
 msgstr ""
 
 #. translators: %s: the reason the member picked in the Discussions report form.
-#: includes/Bridges/JetonomyBridge.php:4522
+#: includes/Bridges/JetonomyBridge.php:4558
 #, php-format
 msgid "Reported in Discussions as: %s"
 msgstr ""
 
 #. translators: 1: discussion id, 2: forum name.
-#: includes/Bridges/JetonomyBridge.php:4667
+#: includes/Bridges/JetonomyBridge.php:4703
 #, php-format
 msgid "Discussion #%1$d in %2$s"
 msgstr ""
 
 #. translators: %d: discussion id.
-#: includes/Bridges/JetonomyBridge.php:4669
+#: includes/Bridges/JetonomyBridge.php:4705
 #, php-format
 msgid "Discussion #%d"
 msgstr ""
 
 #. translators: 1: reply id, 2: forum name.
-#: includes/Bridges/JetonomyBridge.php:4674
+#: includes/Bridges/JetonomyBridge.php:4710
 #, php-format
 msgid "Discussion reply #%1$d in %2$s"
 msgstr ""
 
 #. translators: %d: reply id.
-#: includes/Bridges/JetonomyBridge.php:4676
+#: includes/Bridges/JetonomyBridge.php:4712
 #, php-format
 msgid "Discussion reply #%d"
 msgstr ""
 
-#: includes/Bridges/JetonomyBridge.php:4915
+#: includes/Bridges/JetonomyBridge.php:4951
 #: includes/Feed/FeedController.php:1239
 #: includes/Feed/FeedController.php:1254
 #: includes/Media/MediaController.php:717
@@ -13047,76 +13047,76 @@ msgstr ""
 msgid "Space not found."
 msgstr ""
 
-#: includes/Bridges/JetonomyBridge.php:5128
+#: includes/Bridges/JetonomyBridge.php:5164
 msgid "Only the space owner can change its discussion."
 msgstr ""
 
-#: includes/Bridges/JetonomyBridge.php:5129
+#: includes/Bridges/JetonomyBridge.php:5165
 msgid "Discussions are turned off on this site."
 msgstr ""
 
-#: includes/Bridges/JetonomyBridge.php:5306
+#: includes/Bridges/JetonomyBridge.php:5342
 msgid "Jetonomy"
 msgstr ""
 
-#: includes/Bridges/JetonomyBridge.php:5322
+#: includes/Bridges/JetonomyBridge.php:5358
 msgid "Forum notifications in the BuddyNext bell"
 msgstr ""
 
-#: includes/Bridges/JetonomyBridge.php:5324
+#: includes/Bridges/JetonomyBridge.php:5360
 msgid "Removing a deleted Space's forum with its topics"
 msgstr ""
 
-#: includes/Bridges/JetonomyBridge.php:5585
+#: includes/Bridges/JetonomyBridge.php:5621
 #: templates/feed/explore.php:271
 msgid "No discussions yet"
 msgstr ""
 
-#: includes/Bridges/JetonomyBridge.php:5586
+#: includes/Bridges/JetonomyBridge.php:5622
 msgid "Discussions will appear here once they start."
 msgstr ""
 
-#: includes/Bridges/JetonomyBridge.php:5594
+#: includes/Bridges/JetonomyBridge.php:5630
 msgid "Be the first to start a conversation in this space."
 msgstr ""
 
-#: includes/Bridges/JetonomyBridge.php:5596
+#: includes/Bridges/JetonomyBridge.php:5632
 #: templates/parts/space-discussions-panel.php:58
 msgid "Start a discussion"
 msgstr ""
 
-#: includes/Bridges/JetonomyBridge.php:5607
+#: includes/Bridges/JetonomyBridge.php:5643
 msgid "You can start a discussion once your join request is approved."
 msgstr ""
 
-#: includes/Bridges/JetonomyBridge.php:5626
+#: includes/Bridges/JetonomyBridge.php:5662
 msgid "Log in to start a discussion in this space."
 msgstr ""
 
-#: includes/Bridges/JetonomyBridge.php:5638
+#: includes/Bridges/JetonomyBridge.php:5674
 msgid "Join this space to start a discussion."
 msgstr ""
 
-#: includes/Bridges/JetonomyBridge.php:5639
+#: includes/Bridges/JetonomyBridge.php:5675
 msgid "Request to join this space to start a discussion."
 msgstr ""
 
-#: includes/Bridges/JetonomyBridge.php:5641
+#: includes/Bridges/JetonomyBridge.php:5677
 msgid "Join to start a discussion"
 msgstr ""
 
-#: includes/Bridges/JetonomyBridge.php:5641
+#: includes/Bridges/JetonomyBridge.php:5677
 #: includes/Core/AssetService.php:1650
 #: templates/parts/space-hero.php:373
 #: templates/parts/space-join-action.php:121
 msgid "Request to join"
 msgstr ""
 
-#: includes/Bridges/JetonomyBridge.php:6174
+#: includes/Bridges/JetonomyBridge.php:6210
 msgid "Anonymous"
 msgstr ""
 
-#: includes/Bridges/JetonomyBridge.php:6232
+#: includes/Bridges/JetonomyBridge.php:6268
 #: includes/Core/AssetService.php:1305
 #: templates/partials/post-card.php:651
 #: templates/parts/comment.php:127
@@ -13264,7 +13264,7 @@ msgid "shared a file"
 msgstr ""
 
 #: includes/Bridges/WPMediaVerseBridge.php:2703
-#: templates/partials/media-lightbox.php:200
+#: templates/partials/media-lightbox.php:201
 msgid "Comments are turned off for this item."
 msgstr ""
 
@@ -13287,8 +13287,8 @@ msgstr ""
 
 #: includes/Bridges/WPMediaVerseBridge.php:4825
 #: includes/Integrations/CompanionGithubUi.php:110
-#: templates/partials/media-lightbox.php:76
-#: templates/partials/media-lightbox.php:138
+#: templates/partials/media-lightbox.php:77
+#: templates/partials/media-lightbox.php:139
 #: templates/partials/space-file-single.php:168
 msgid "Download"
 msgstr ""
@@ -13720,7 +13720,7 @@ msgstr ""
 #: includes/Core/AssetService.php:1560
 #: includes/Core/PageRouter.php:2122
 #: templates/community-admin.php:1022
-#: templates/partials/media-lightbox.php:177
+#: templates/partials/media-lightbox.php:178
 #: templates/parts/comment.php:185
 #: templates/parts/member-card.php:256
 #: templates/parts/post-options-menu.php:180
@@ -13896,7 +13896,7 @@ msgid "Comment added"
 msgstr ""
 
 #: includes/Core/AssetService.php:1340
-#: assets/js/media/lightbox.js:1626
+#: assets/js/media/lightbox.js:1629
 msgid "Could not post your comment. Try again."
 msgstr ""
 
@@ -14173,7 +14173,7 @@ msgid "Could not repost. Try again."
 msgstr ""
 
 #: includes/Core/AssetService.php:1418
-#: assets/js/media/lightbox.js:969
+#: assets/js/media/lightbox.js:972
 msgid "Link copied"
 msgstr ""
 
@@ -14185,7 +14185,7 @@ msgstr ""
 #: includes/Core/AssetService.php:1420
 #: includes/Core/AssetService.php:1709
 #: templates/partials/composer.php:899
-#: templates/partials/media-lightbox.php:197
+#: templates/partials/media-lightbox.php:198
 msgctxt "verb: publish button"
 msgid "Post"
 msgstr ""
@@ -14571,7 +14571,7 @@ msgstr ""
 #: includes/Core/AssetService.php:1913
 #: includes/Core/AssetService.php:2073
 #: includes/Core/PageRouter.php:2117
-#: templates/partials/media-lightbox.php:180
+#: templates/partials/media-lightbox.php:181
 #: templates/parts/member-card.php:246
 #: templates/parts/profile-actions-overflow.php:141
 msgid "Block"
@@ -14584,7 +14584,7 @@ msgid "You reported this member"
 msgstr ""
 
 #: includes/Core/AssetService.php:1563
-#: templates/partials/media-lightbox.php:157
+#: templates/partials/media-lightbox.php:158
 msgid "More actions"
 msgstr ""
 
@@ -15960,12 +15960,12 @@ msgid "Preference saved"
 msgstr ""
 
 #: includes/Core/AssetService.php:2108
-#: includes/Profile/ProfileController.php:1676
+#: includes/Profile/ProfileController.php:1677
 msgid "Display name is required."
 msgstr ""
 
 #: includes/Core/AssetService.php:2109
-#: includes/Profile/ProfileController.php:1709
+#: includes/Profile/ProfileController.php:1710
 msgid "Enter a valid URL (https://example.com)."
 msgstr ""
 
@@ -17119,7 +17119,7 @@ msgid "Pin an announcement to the top of every member's feed."
 msgstr ""
 
 #: includes/Core/FeatureRegistry.php:505
-#: templates/feed/bookmarks.php:97
+#: templates/feed/bookmarks.php:107
 msgid "Saved posts"
 msgstr ""
 
@@ -17779,20 +17779,20 @@ msgstr ""
 #: includes/Core/PageRouter.php:2135
 #: includes/Moderation/ModerationService.php:126
 #: includes/Moderation/ModerationService.php:209
-#: assets/js/media/lightbox.js:832
+#: assets/js/media/lightbox.js:835
 msgid "Spam"
 msgstr ""
 
 #: includes/Core/PageRouter.php:2136
 #: includes/Moderation/ModerationService.php:127
-#: assets/js/media/lightbox.js:833
+#: assets/js/media/lightbox.js:836
 msgid "Harassment or hate speech"
 msgstr ""
 
 #: includes/Core/PageRouter.php:2137
 #: includes/Moderation/ModerationService.php:128
 #: includes/Moderation/ModerationService.php:211
-#: assets/js/media/lightbox.js:837
+#: assets/js/media/lightbox.js:840
 msgid "Misinformation"
 msgstr ""
 
@@ -17810,7 +17810,7 @@ msgstr ""
 
 #: includes/Core/PageRouter.php:2140
 #: includes/Moderation/ModerationService.php:132
-#: assets/js/media/lightbox.js:838
+#: assets/js/media/lightbox.js:841
 msgid "Something else"
 msgstr ""
 
@@ -21903,74 +21903,74 @@ msgstr ""
 msgid "Your password is required."
 msgstr ""
 
-#: includes/Profile/ProfileController.php:1721
+#: includes/Profile/ProfileController.php:1722
 msgid "Choose a valid audience."
 msgstr ""
 
-#: includes/Profile/ProfileController.php:1731
+#: includes/Profile/ProfileController.php:1732
 msgid "Choose one of the options this community allows."
 msgstr ""
 
-#: includes/Profile/ProfileController.php:1743
+#: includes/Profile/ProfileController.php:1744
 msgid "Choose a valid privacy option."
 msgstr ""
 
-#: includes/Profile/ProfileController.php:2061
+#: includes/Profile/ProfileController.php:2062
 msgid "The web address cannot be empty."
 msgstr ""
 
-#: includes/Profile/ProfileController.php:2079
+#: includes/Profile/ProfileController.php:2080
 msgid "Handles cannot be changed on this community."
 msgstr ""
 
-#: includes/Profile/ProfileController.php:2099
+#: includes/Profile/ProfileController.php:2100
 msgid "That profile URL is already taken."
 msgstr ""
 
-#: includes/Profile/ProfileController.php:2215
+#: includes/Profile/ProfileController.php:2216
 msgid "Choose the group this field belongs to: send group_id for an existing group, or group_name to use or create one."
 msgstr ""
 
-#: includes/Profile/ProfileController.php:2610
+#: includes/Profile/ProfileController.php:2611
 #: includes/Spaces/SpaceController.php:3993
 msgid "There is no cover photo to reposition."
 msgstr ""
 
-#: includes/Profile/ProfileController.php:2615
+#: includes/Profile/ProfileController.php:2616
 #: includes/Spaces/SpaceController.php:3998
 msgid "That position is not valid."
 msgstr ""
 
 #. translators: %s: maximum file size, e.g. "5 MB".
-#: includes/Profile/ProfileController.php:2704
+#: includes/Profile/ProfileController.php:2705
 #, php-format
 msgid "That file is larger than %s. Please choose a smaller one."
 msgstr ""
 
 #. translators: 1: the image's megapixels, 2: the maximum allowed.
-#: includes/Profile/ProfileController.php:2748
+#: includes/Profile/ProfileController.php:2749
 #, php-format
 msgid "That image is %1$s megapixels, and the limit is %2$s. Please scale it down before uploading."
 msgstr ""
 
 #. translators: %s: maximum pixels on one side.
-#: includes/Profile/ProfileController.php:2761
+#: includes/Profile/ProfileController.php:2762
 #, php-format
 msgid "That image is longer than %s pixels on one side. Please scale it down before uploading."
 msgstr ""
 
-#: includes/Profile/ProfileController.php:2803
-#: includes/Profile/ProfileController.php:2923
+#: includes/Profile/ProfileController.php:2804
+#: includes/Profile/ProfileController.php:2924
 #: includes/Spaces/SpaceController.php:3888
 msgid "No file uploaded or upload error."
 msgstr ""
 
-#: includes/Profile/ProfileController.php:2831
+#: includes/Profile/ProfileController.php:2832
 #: includes/Spaces/SpaceController.php:3913
 msgid "Only JPEG, PNG, or WebP images are accepted."
 msgstr ""
 
-#: includes/Profile/ProfileController.php:2951
+#: includes/Profile/ProfileController.php:2952
 #: includes/Spaces/SpaceController.php:3913
 msgid "Only JPEG, PNG, GIF, or WebP images are accepted."
 msgstr ""
@@ -24459,19 +24459,23 @@ msgstr ""
 msgid "Posts you save show up here. Only you can see them."
 msgstr ""
 
-#: templates/feed/bookmarks.php:118
+#: templates/feed/bookmarks.php:93
+msgid "Saved photos and videos"
+msgstr ""
+
+#: templates/feed/bookmarks.php:128
 msgid "Older saved posts"
 msgstr ""
 
-#: templates/feed/bookmarks.php:129
+#: templates/feed/bookmarks.php:139
 msgid "Nothing saved yet"
 msgstr ""
 
-#: templates/feed/bookmarks.php:132
+#: templates/feed/bookmarks.php:142
 msgid "Tap Save on any post to keep it for later. Only you can see what you save."
 msgstr ""
 
-#: templates/feed/bookmarks.php:135
+#: templates/feed/bookmarks.php:145
 msgid "Browse the feed"
 msgstr ""
 
@@ -25711,15 +25715,15 @@ msgstr ""
 msgid "Download it instead"
 msgstr ""
 
-#: templates/partials/media-lightbox.php:87
+#: templates/partials/media-lightbox.php:88
 msgid "Toggle fullscreen"
 msgstr ""
 
-#: templates/partials/media-lightbox.php:96
+#: templates/partials/media-lightbox.php:97
 msgid "React to this media"
 msgstr ""
 
-#: templates/partials/media-lightbox.php:157
+#: templates/partials/media-lightbox.php:158
 #: templates/partials/mobile-nav.php:226
 #: templates/partials/mobile-nav.php:297
 #: templates/partials/share-modal.php:145
@@ -25729,30 +25733,30 @@ msgstr ""
 msgid "More"
 msgstr ""
 
-#: templates/partials/media-lightbox.php:165
+#: templates/partials/media-lightbox.php:166
 msgid "Use as profile photo"
 msgstr ""
 
-#: templates/partials/media-lightbox.php:168
+#: templates/partials/media-lightbox.php:169
 msgid "Use as cover photo"
 msgstr ""
 
-#: templates/partials/media-lightbox.php:174
+#: templates/partials/media-lightbox.php:175
 #: templates/parts/space-members-body.php:388
 #: templates/spaces/moderation.php:466
 msgid "Remove from space"
 msgstr ""
 
-#: templates/partials/media-lightbox.php:196
+#: templates/partials/media-lightbox.php:197
 msgid "Add a comment"
 msgstr ""
 
-#: templates/partials/media-lightbox.php:196
+#: templates/partials/media-lightbox.php:197
 msgid "Add a comment…"
 msgstr ""
 
 #. translators: %s: log-in link.
-#: templates/partials/media-lightbox.php:213
+#: templates/partials/media-lightbox.php:214
 #, php-format
 msgid "%s to comment."
 msgstr ""
@@ -30516,39 +30520,39 @@ msgstr ""
 msgid "Header User Menu"
 msgstr ""
 
-#: assets/js/media/lightbox.js:834
+#: assets/js/media/lightbox.js:837
 msgid "Nudity or sexual content"
 msgstr ""
 
-#: assets/js/media/lightbox.js:835
+#: assets/js/media/lightbox.js:838
 msgid "Violence or graphic content"
 msgstr ""
 
-#: assets/js/media/lightbox.js:836
+#: assets/js/media/lightbox.js:839
 msgid "Copyright infringement"
 msgstr ""
 
-#: assets/js/media/lightbox.js:842
+#: assets/js/media/lightbox.js:845
 msgid "Report this media"
 msgstr ""
 
-#: assets/js/media/lightbox.js:853
+#: assets/js/media/lightbox.js:856
 msgid "Thanks, this has been sent to the moderators."
 msgstr ""
 
-#: assets/js/media/lightbox.js:855
+#: assets/js/media/lightbox.js:858
 msgid "Could not send that report. Try again."
 msgstr ""
 
-#: assets/js/media/lightbox.js:896
+#: assets/js/media/lightbox.js:899
 msgid "Blocked. You will not see their content."
 msgstr ""
 
-#: assets/js/media/lightbox.js:899
+#: assets/js/media/lightbox.js:902
 msgid "Could not block that member. Try again."
 msgstr ""
 
-#: assets/js/media/lightbox.js:1493
+#: assets/js/media/lightbox.js:1496
 msgid "Allow comments on this media"
 msgstr ""
 

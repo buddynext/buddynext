@@ -529,8 +529,8 @@ html[data-bn-font-scale="120"] { --bn-text-scale: 1.2; }
 	--bn-info-text: color-mix(in oklab, var(--bn-info) 60%, var(--bn-ink));
 	--bn-success-text: color-mix(in oklab, var(--bn-success) 60%, var(--bn-ink));
 	--bn-paid-text: color-mix(in oklab, var(--bn-paid) 60%, var(--bn-ink));
-	--bn-accent-fg:  var(--bn-accent-fg-auto, oklch(15% 0.008 var(--bn-hue)));
-	--bn-accent-solid: var(--bn-accent);
+	--bn-accent-fg:  var(--bn-accent-fg-auto, oklch(99% 0 0));
+	--bn-accent-solid: var(--bn-accent-solid-auto, color-mix(in oklab, var(--bn-accent) 60%, black));
 
 	--bn-success-bg: oklch(25% 0.05 145);
 	--bn-warn-bg:    oklch(25% 0.05 75);
@@ -638,8 +638,8 @@ html[data-bn-font-scale="120"] { --bn-text-scale: 1.2; }
  * Luminance, not OKLCH lightness: the two disagree on saturated hues (teal, cyan,
  * emerald). One rule for BN's palette, the Appearance picker and every host theme
  * that remaps --bn-accent (Reign, BuddyX); declared on every element that can set
- * --bn-accent so it follows that element's accent. Dark mode keeps its own rule
- * below: its accent is light by design, with a dark label on it.
+ * --bn-accent so it follows that element's accent. Dark mode has its own rule
+ * below: every fill is deep, so its label is always white.
  * Browsers without relative colour or sign() keep the literal fallbacks above.
  */
 @supports (color: color(from red srgb-linear r g b)) and (width: calc(1px * sign(1))) {
@@ -662,9 +662,7 @@ html[data-bn-font-scale="120"] { --bn-text-scale: 1.2; }
 		   a blue button on a red-accent site. */
 		--bn-accent-fg: var(--bn-accent-fg-auto);
 		--bn-accent-solid: var(--bn-accent-solid-auto);
-		/* The label for --bn-accent-solid-auto in every mode: dark mode redefines
-		   --bn-accent-fg-auto for its light text accent, the filled primary button
-		   still needs the 0.45 switch its fill was built with. */
+		/* The label for --bn-accent-solid-auto. */
 		--bn-accent-solid-fg-auto: color(from var(--bn-accent) srgb-linear
 			clamp(0, sign(0.45 - (0.2126 * r + 0.7152 * g + 0.0722 * b)), 1)
 			clamp(0, sign(0.45 - (0.2126 * r + 0.7152 * g + 0.0722 * b)), 1)
@@ -682,24 +680,26 @@ html[data-bn-font-scale="120"] { --bn-text-scale: 1.2; }
 		--auth-grad-to:  color-mix(in oklab, var(--auth-grad-from) 60%, black);
 	}
 
-	/* Dark mode: the accent is light by design; whichever label contrasts more. */
+	/* Dark mode: the accent is light by design, for text and outlines. A fill never is: it is the
+	   accent's own hue at one fixed depth, so its label is always white (owner, 2026-12-21). A pale accent
+	   regains some colour, or the fill would read as grey. */
 	[data-bn-theme="dark"],
 	[data-theme="dark"],
 	[data-bx-mode="dark"] {
-		--bn-accent-fg-auto: color(from var(--bn-accent) srgb-linear
-			clamp(0, sign(0.179 - (0.2126 * r + 0.7152 * g + 0.0722 * b)), 1)
-			clamp(0, sign(0.179 - (0.2126 * r + 0.7152 * g + 0.0722 * b)), 1)
-			clamp(0, sign(0.179 - (0.2126 * r + 0.7152 * g + 0.0722 * b)), 1));
-		--bn-accent-solid: var(--bn-accent);
+		--bn-accent-fg-auto: #fff;
+		--bn-accent-solid-fg-auto: #fff;
+		--bn-accent-solid-auto: oklch(from var(--bn-accent) 0.5 min(calc(c * 1.8), 0.17) h);
+		--bn-accent-fg: #fff;
+		--bn-accent-solid: var(--bn-accent-solid-auto);
 	}
 
 	@media (prefers-color-scheme: dark) {
 		[data-bn-theme="auto"] {
-			--bn-accent-fg-auto: color(from var(--bn-accent) srgb-linear
-				clamp(0, sign(0.179 - (0.2126 * r + 0.7152 * g + 0.0722 * b)), 1)
-				clamp(0, sign(0.179 - (0.2126 * r + 0.7152 * g + 0.0722 * b)), 1)
-				clamp(0, sign(0.179 - (0.2126 * r + 0.7152 * g + 0.0722 * b)), 1));
-			--bn-accent-solid: var(--bn-accent);
+			--bn-accent-fg-auto: #fff;
+			--bn-accent-solid-fg-auto: #fff;
+			--bn-accent-solid-auto: oklch(from var(--bn-accent) 0.5 min(calc(c * 1.8), 0.17) h);
+			--bn-accent-fg: #fff;
+			--bn-accent-solid: var(--bn-accent-solid-auto);
 		}
 	}
 }
@@ -799,8 +799,8 @@ html[data-bn-font-scale="120"] { --bn-text-scale: 1.2; }
 		--bn-info-text: color-mix(in oklab, var(--bn-info) 60%, var(--bn-ink));
 		--bn-success-text: color-mix(in oklab, var(--bn-success) 60%, var(--bn-ink));
 		--bn-paid-text: color-mix(in oklab, var(--bn-paid) 60%, var(--bn-ink));
-		--bn-accent-fg:  #15161f;
-		--bn-accent-solid: #8d96e0;
+		--bn-accent-fg:  #ffffff;
+		--bn-accent-solid: #4754ad;
 
 		--bn-success-bg: #1a3a2a;
 		--bn-warn-bg:    #3a2e1a;
@@ -5385,7 +5385,7 @@ html[data-bn-font-scale="120"] { font-size: 120%; }
 
 /* ── Toast — v2 tone API on the existing container ──────────────────── */
 .bn-toast[data-tone="success"] { background: var(--bn-success); color: var(--bn-accent-fg); }
-.bn-toast[data-tone="warn"]    { background: var(--bn-warn);    color: var(--bn-accent-fg); }
+.bn-toast[data-tone="warn"]    { background: var(--bn-warn);    color: oklch(15% 0 0); } /* Amber: only a dark label reads on it. */
 .bn-toast[data-tone="danger"]  { background: var(--bn-danger);  color: var(--bn-danger-fg); }
 .bn-toast[data-tone="info"]    { background: var(--bn-info);    color: var(--bn-accent-fg); }
 

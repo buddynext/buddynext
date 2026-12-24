@@ -740,6 +740,8 @@
 	max-width: none;
 	/* The native date input is taller than a text input; one height keeps the row level. */
 	height: 2.5rem;
+	/* .bn-filter-bar sizes its search along a row; here the field sits in a column, where that basis is a height. */
+	flex: none;
 	box-sizing: border-box;
 }
 .bn-settings-section .bn-ss-body .bn-modlog-filters .bn-modlog-field input[type="date"] {
