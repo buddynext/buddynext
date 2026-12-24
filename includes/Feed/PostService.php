@@ -415,8 +415,9 @@ class PostService {
 	}
 
 	/**
-	 * Every privacy a stored post can carry: the writer values plus 'members', which only a partner card
-	 * published through IntegrationActivity::publish() can store (signed-in members only).
+	 * Every privacy a stored post can carry: the writer values plus 'members' (signed-in members only), stored
+	 * by a partner card published through IntegrationActivity::publish() and by a photo post whose upload
+	 * audience is Members.
 	 *
 	 * @since 1.3.1
 	 *
@@ -763,6 +764,16 @@ class PostService {
 			return $owned_media;
 		}
 		$data['media_ids'] = $owned_media;
+
+		// Photos and videos keep to the audience the site owner set for uploads. A space or a
+		// partner plugin decides for its own posts.
+		if ( array() !== $owned_media && $target_space_id <= 0 && ! IntegrationActivity::is_system_publish() ) {
+			// The upload box offers "Members" as a real level; normalize_privacy() reads that word as public.
+			if ( 'members' === ( $data['privacy'] ?? '' ) && empty( $data['members_only'] ) ) {
+				$privacy = 'members';
+			}
+			$privacy = \BuddyNext\Bridges\WPMediaVerseBridge::media_post_audience( $privacy, $user_id );
+		}
 
 		global $wpdb;
 
@@ -2880,6 +2891,19 @@ class PostService {
 				$formats[] = '%s';
 			}
 		}
+
+		// The same upload rule as create(), when an edit changes the audience or adds a file.
+		$media_after = null !== $media_change ? $media_change['all'] : (array) json_decode( (string) ( $row['media_ids'] ?? '' ), true );
+		if ( array() !== $media_after && (int) ( $row['space_id'] ?? 0 ) <= 0 && ( isset( $fields['privacy'] ) || ! empty( $media_change['added'] ) ) ) {
+			$asked  = (string) ( $fields['privacy'] ?? $row['privacy'] ?? 'public' );
+			$capped = \BuddyNext\Bridges\WPMediaVerseBridge::media_post_audience( $asked, (int) ( $row['user_id'] ?? 0 ) );
+			if ( $capped !== $asked ) {
+				if ( ! isset( $fields['privacy'] ) ) {
+					$formats[] = '%s';
+				}
+				$fields['privacy'] = $capped;
+			}
+		}
 		if ( array_key_exists( 'content_warning', $data ) ) {
 			$fields['content_warning'] = ! empty( $data['content_warning'] ) ? 1 : 0;
 			$formats[]                 = '%d';
@@ -4172,6 +4196,78 @@ class PostService {
 		}
 
 		return is_int( $moved ) ? $moved : 0;
+	}
+
+	/**
+	 * Cards about a WordPress post, and the link_meta field that holds its id.
+	 */
+	private const POST_CARD_KEYS = array(
+		'article' => 'source_post_id',
+		'job'     => 'job_id',
+		'listing' => 'listing_id',
+	);
+
+	/**
+	 * Give a member's article, job and listing cards to the post's current author.
+	 *
+	 * WordPress can hand a deleted member's posts to someone else, and does it with a direct query that
+	 * fires no save hook. The card then still belonged to the old author and was removed with them. A card
+	 * whose post is still theirs, or whose new author no longer exists, stays.
+	 *
+	 * @since 1.3.5
+	 *
+	 * @param int $user_id The previous author.
+	 * @return int Cards moved.
+	 */
+	public function follow_source_authors( int $user_id ): int {
+		global $wpdb;
+
+		$total   = 0;
+		$authors = array();
+		$spaces  = array();
+		foreach ( self::POST_CARD_KEYS as $type => $key ) {
+			do {
+				// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+				$rows  = (array) $wpdb->get_results(
+					$wpdb->prepare(
+						"SELECT c.id, c.space_id, p.post_author
+						   FROM {$wpdb->prefix}bn_posts c
+						   JOIN {$wpdb->posts} p ON p.ID = CAST( JSON_UNQUOTE( JSON_EXTRACT( c.link_meta, %s ) ) AS UNSIGNED )
+						   JOIN {$wpdb->users} u ON u.ID = p.post_author
+						  WHERE c.user_id = %d AND c.type = %s AND c.link_meta IS NOT NULL AND JSON_VALID( c.link_meta )
+						    AND p.post_author <> %d
+						  LIMIT 500",
+						'$.' . $key,
+						$user_id,
+						$type,
+						$user_id
+					),
+					ARRAY_A
+				);
+				$moved = 0;
+				foreach ( $rows as $row ) {
+					$moved += (int) $wpdb->update( $wpdb->prefix . 'bn_posts', array( 'user_id' => (int) $row['post_author'] ), array( 'id' => (int) $row['id'] ), array( '%d' ), array( '%d' ) );
+					wp_cache_delete( 'post_' . (int) $row['id'], self::CACHE_GROUP );
+					$authors[ (int) $row['post_author'] ] = true;
+					$spaces[ (int) $row['space_id'] ]     = true;
+				}
+				// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+				$total += $moved;
+			} while ( $moved > 0 && 500 === count( $rows ) ); // phpcs:ignore Squiz.PHP.DisallowSizeFunctionsInLoops.Found -- one page of rows.
+		}
+
+		foreach ( array_keys( $authors ) as $author ) {
+			buddynext_service( 'feed_cache' )->invalidate_writer( $author );
+			// Re-indexes that member's posts for search, so a moved card is found under its new author.
+			/** Documented in ProfileController. */
+			do_action( 'buddynext_user_search_visibility_changed', $author );
+		}
+		foreach ( array_filter( array_keys( $spaces ) ) as $space_id ) {
+			/** Documented in create(). */
+			do_action( 'buddynext_space_posts_changed', $space_id );
+		}
+
+		return $total;
 	}
 
 	/**

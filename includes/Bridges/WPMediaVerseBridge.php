@@ -2385,12 +2385,102 @@ class WPMediaVerseBridge {
 	 * applies its default to every upload and refuses a change, so a picker that still
 	 * showed would be a choice that does nothing. True when MediaVerse does not say.
 	 *
+	 * @since 1.3.5 Takes a member id.
+	 *
+	 * @param int $user_id Member, or 0 for the signed-in one.
 	 * @return bool
 	 */
-	public static function members_may_choose_privacy(): bool {
+	public static function members_may_choose_privacy( int $user_id = 0 ): bool {
 		$callback = array( '\\WPMediaVerse\\Services\\PrivacyService', 'user_may_choose_privacy' );
 
-		return ! is_callable( $callback ) || (bool) $callback();
+		return ! is_callable( $callback ) || (bool) $callback( $user_id );
+	}
+
+	/**
+	 * The site's default audience for photos and videos, in BuddyNext's words.
+	 *
+	 * @since 1.3.5
+	 *
+	 * @return string public|members|followers|connections|private
+	 */
+	public static function default_media_audience(): string {
+		$callback = array( '\\WPMediaVerse\\Core\\SettingsHelper', 'get_default_privacy' );
+
+		return self::audience_word( is_callable( $callback ) ? (string) $callback() : 'public' );
+	}
+
+	/**
+	 * The audience a post with photos or videos is stored at.
+	 *
+	 * While the site owner sets who can see uploads, a post never shows them to more people
+	 * than that default. A member's own narrower choice is kept (settle_level() decides).
+	 *
+	 * @since 1.3.5
+	 *
+	 * @param string $privacy   Audience asked for, a post privacy word.
+	 * @param int    $author_id Post author.
+	 * @return string A post privacy word.
+	 */
+	public static function media_post_audience( string $privacy, int $author_id ): string {
+		if ( self::members_may_choose_privacy( $author_id ) ) {
+			return $privacy;
+		}
+		$level  = static fn( string $word ): string => 'connections' === $word ? 'friends' : $word;
+		$capped = self::settle_level( $level( $privacy ), $level( self::default_media_audience() ) );
+
+		return '' === $capped ? $privacy : self::audience_word( $capped );
+	}
+
+	/**
+	 * The audiences an upload can have: post privacy word => label.
+	 *
+	 * @since 1.3.5
+	 *
+	 * @return array<string,string>
+	 */
+	public static function media_audience_labels(): array {
+		return array(
+			'public'      => __( 'Public', 'buddynext' ),
+			'members'     => __( 'Members', 'buddynext' ),
+			'followers'   => __( 'Followers', 'buddynext' ),
+			'connections' => __( 'Connections', 'buddynext' ),
+			'private'     => __( 'Only me', 'buddynext' ),
+		);
+	}
+
+	/**
+	 * What the composer says under a photo while the site owner limits who can see uploads, or ''.
+	 *
+	 * @since 1.3.5
+	 *
+	 * @return string
+	 */
+	public static function media_audience_limit_note(): string {
+		$audience = self::default_media_audience();
+		if ( 'public' === $audience || self::members_may_choose_privacy() ) {
+			return '';
+		}
+
+		/* translators: %s: audience, e.g. "Only me". */
+		return sprintf( __( 'With photos or videos, the widest audience is: %s. The site owner sets this.', 'buddynext' ), self::media_audience_labels()[ $audience ] );
+	}
+
+	/**
+	 * A MediaVerse level as the post privacy word for the same people; private when there is none.
+	 *
+	 * @param string $level MediaVerse level.
+	 * @return string
+	 */
+	private static function audience_word( string $level ): string {
+		$words = array(
+			'public'    => 'public',
+			'members'   => 'members',
+			'loggedin'  => 'members',
+			'followers' => 'followers',
+			'friends'   => 'connections',
+		);
+
+		return $words[ $level ] ?? 'private';
 	}
 
 	/**

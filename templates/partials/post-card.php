@@ -66,7 +66,7 @@ $bn_members_cta    = $bn_members_locked ? (array) ( $bn_post['members_only_cta']
 // The text as displayed: a locked post carries its teaser, an earlier-version row is converted (buddynext_member_text()).
 $post_content = $bn_members_locked ? (string) ( $bn_post['content'] ?? '' ) : buddynext_member_text( 'post', (int) ( $bn_post['id'] ?? 0 ), (string) ( $bn_post['content'] ?? '' ) );
 $post_privacy = $bn_post['privacy'] ?? 'public';
-$post_privacy = in_array( $post_privacy, PostService::valid_privacy_values(), true )
+$post_privacy = in_array( $post_privacy, PostService::stored_privacy_values(), true )
 	? $post_privacy
 	: 'public';
 $is_pinned    = ! empty( $bn_post['is_pinned'] );
@@ -391,6 +391,7 @@ $has_reported = $can_report
 // ── Privacy label ──────────────────────────────────────────────────────────────
 $privacy_labels = array(
 	'public'        => __( 'Public', 'buddynext' ),
+	'members'       => __( 'Members', 'buddynext' ),
 	'followers'     => __( 'Followers only', 'buddynext' ),
 	'connections'   => __( 'Connections only', 'buddynext' ),
 	'space_members' => __( 'Space members', 'buddynext' ),
@@ -398,6 +399,7 @@ $privacy_labels = array(
 );
 $privacy_icons  = array(
 	'public'        => buddynext_get_icon( 'globe' ),
+	'members'       => buddynext_get_icon( 'users' ),
 	'followers'     => buddynext_get_icon( 'user' ),
 	'connections'   => buddynext_get_icon( 'users' ),
 	'space_members' => buddynext_get_icon( 'lock' ),
@@ -430,8 +432,8 @@ $bn_privacy_is_open = 'space_members' === $post_privacy && 'open' === $bn_space_
 $privacy_label      = ( 'public' !== $post_privacy && ! $bn_privacy_is_open && isset( $privacy_labels[ $post_privacy ] ) )
 	? esc_html( $privacy_labels[ $post_privacy ] )
 	: '';
-// $post_privacy is validated to one of the five keys above, and $privacy_icons
-// carries all five, so the offset always exists here — no null-coalesce needed.
+// $post_privacy is validated to one of the keys above, and $privacy_icons
+// carries all of them, so the offset always exists here — no null-coalesce needed.
 $privacy_icon = '' !== $privacy_label ? $privacy_icons[ $post_privacy ] : '';
 
 /*

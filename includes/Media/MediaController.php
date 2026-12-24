@@ -1358,8 +1358,8 @@ class MediaController extends BaseRestController {
 	 *
 	 * The same answer the post-privacy sync and the repair command use
 	 * (WPMediaVerseBridge::media_privacy_for_post), so an upload and a later
-	 * privacy change can never disagree. No choice sent means the composer's own
-	 * default, public; a word nobody knows is private.
+	 * privacy change can never disagree. No choice sent means the site's default
+	 * for uploads (public in a space, which decides itself); a word nobody knows is private.
 	 *
 	 * @param string $privacy  Post-vocabulary privacy (public/followers/connections/space_members/private).
 	 * @param int    $space_id Space the upload is for, or 0.
@@ -1368,7 +1368,11 @@ class MediaController extends BaseRestController {
 	private function sanitize_privacy( string $privacy, int $space_id = 0 ): string {
 		$privacy = sanitize_key( $privacy );
 
-		return \BuddyNext\Bridges\WPMediaVerseBridge::media_privacy_for_post( '' === $privacy ? 'public' : $privacy, $space_id, get_current_user_id() );
+		if ( '' === $privacy ) {
+			$privacy = $space_id > 0 ? 'public' : \BuddyNext\Bridges\WPMediaVerseBridge::default_media_audience();
+		}
+
+		return \BuddyNext\Bridges\WPMediaVerseBridge::media_privacy_for_post( $privacy, $space_id, get_current_user_id() );
 	}
 
 	/**

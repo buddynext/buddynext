@@ -249,6 +249,11 @@ class BlogPostListener implements ListenerInterface {
 			return;
 		}
 
+		// A new author chosen in the editor takes the card along.
+		if ( $post_before instanceof \WP_Post && (int) $post_before->post_author !== (int) $post->post_author ) {
+			( new PostService() )->follow_source_authors( (int) $post_before->post_author );
+		}
+
 		if ( ! self::is_shareable( $post ) ) {
 			IntegrationActivity::withdraw_by_meta( self::TYPE, self::META_POST_ID, (int) $post->ID );
 			return;

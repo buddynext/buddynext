@@ -206,7 +206,8 @@ const mediaStore = store( 'buddynext/media', {
 				item.percent = 0;
 				syncStaged( ctx );
 
-				const out = await uploadMedia( item.file, {
+				// Uploaded on an earlier try whose post was refused: only the post is left to do.
+				const out = item.mediaId ? { ok: true, mediaId: item.mediaId } : await uploadMedia( item.file, {
 					nonce:     ctx.restNonce,
 					// Percent sent; re-sync only when the whole number changes.
 					onProgress: ( percent ) => {
@@ -246,6 +247,7 @@ const mediaStore = store( 'buddynext/media', {
 					.filter( ( s ) => s.status === 'done' && s.mediaId )
 					.map( ( s ) => s.mediaId );
 				let posted = false;
+				let refusal = '';
 				if ( postedIds.length ) {
 					try {
 						const postSpaceId = parseInt( ctx.spaceId, 10 ) || 0;
@@ -276,9 +278,22 @@ const mediaStore = store( 'buddynext/media', {
 							toastOnError: false,
 						} );
 						posted = !! ( pres && pres.ok );
+						refusal = ( pres && pres.data && pres.data.message ) || '';
 					} catch ( e ) {
 						posted = false;
 					}
+				}
+
+				if ( postedIds.length && ! posted ) {
+					// No post, so nothing shows in the feed or a space yet: keep the files here and say so.
+					buf.forEach( ( s ) => {
+						if ( s.status === 'done' ) {
+							s.status = 'queued';
+						}
+					} );
+					ctx.errorMsg = ( refusal ? refusal + ' ' : '' ) + ( ctx.t.notShared || 'Your files are uploaded, but the post was not shared. Press Upload to try again.' );
+					syncStaged( ctx );
+					return;
 				}
 
 				await refreshGallery( ctx );

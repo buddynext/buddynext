@@ -411,6 +411,11 @@ if ( $composer_article_summary['pending'] > 0 ) {
 			</template>
 		</div>
 
+		<?php $bn_media_limit = $composer_space ? '' : \BuddyNext\Bridges\WPMediaVerseBridge::media_audience_limit_note(); ?>
+		<?php if ( '' !== $bn_media_limit ) : ?>
+			<p class="bn-composer__media-limit" hidden data-wp-bind--hidden="!state.hasMedia"><?php echo esc_html( $bn_media_limit ); ?></p>
+		<?php endif; ?>
+
 		<?php if ( '' !== $composer_stories_url ) : ?>
 			<?php $bn_story_id = wp_unique_id( 'bn-composer-story-' ); ?>
 			<div class="bn-composer__story" hidden data-wp-bind--hidden="!state.canAddToStory">

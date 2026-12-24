@@ -360,4 +360,64 @@ class BlogPostListenerTest extends \WP_UnitTestCase {
 		$this->assertStringContainsString( 'bn-post-card__bridge-card', $html, 'the article card is the shared feed block, but not a partner card type (below)' );
 		$this->assertArrayNotHasKey( BlogPostListener::TYPE, \BuddyNext\Feed\IntegrationActivity::card_types(), 'article is not a partner card type, so Explore, the app and live facts keep treating it as an article' );
 	}
+
+	/**
+	 * WordPress hands a deleted member's articles to someone else: the card goes with the article, the
+	 * member's own posts are still removed. Without a new owner nothing of theirs stays.
+	 *
+	 * @return void
+	 */
+	public function test_card_follows_the_article_when_its_author_is_deleted(): void {
+		$old     = self::factory()->user->create( array( 'role' => 'author' ) );
+		$new     = self::factory()->user->create( array( 'role' => 'author' ) );
+		$service = new PostService();
+		$article = static function ( int $author ): int {
+			return BlogPostListener::card_id_for_post(
+				(int) wp_insert_post(
+					array(
+						'post_title'   => 'Handed over',
+						'post_content' => 'Body.',
+						'post_status'  => 'publish',
+						'post_author'  => $author,
+					)
+				)
+			);
+		};
+		$card    = $article( $old );
+		$own     = $service->create( $old, array( 'content' => 'My own words' ) );
+		$this->assertSame( $old, (int) $service->get( $card )['user_id'] );
+
+		wp_delete_user( $old, $new );
+		$this->assertSame( $new, (int) ( $service->get( $card )['user_id'] ?? 0 ), 'The card belongs to the new author.' );
+		$this->assertNull( $service->get( $own ), 'Their own post is gone.' );
+
+		$alone = $article( $new );
+		wp_delete_user( $new );
+		$this->assertNull( $service->get( $alone ), 'Nobody took over: the card goes.' );
+	}
+
+	/**
+	 * Choosing another author in the editor moves the card too.
+	 *
+	 * @return void
+	 */
+	public function test_card_follows_a_new_author_chosen_in_the_editor(): void {
+		$old     = self::factory()->user->create( array( 'role' => 'author' ) );
+		$new     = self::factory()->user->create( array( 'role' => 'author' ) );
+		$post_id = (int) wp_insert_post(
+			array(
+				'post_title'   => 'Moved',
+				'post_content' => 'Body.',
+				'post_status'  => 'publish',
+				'post_author'  => $old,
+			)
+		);
+		wp_update_post(
+			array(
+				'ID'          => $post_id,
+				'post_author' => $new,
+			)
+		);
+		$this->assertSame( $new, (int) ( new PostService() )->get( BlogPostListener::card_id_for_post( $post_id ) )['user_id'] );
+	}
 }

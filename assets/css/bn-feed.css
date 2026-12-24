@@ -3882,6 +3882,13 @@ a.bn-post-card__bridge-title:hover { color: var(--bn-accent-text); }
 	font-size: var(--bn-text-xs);
 }
 
+/* Who can see a photo post when the site owner limits it, under the thumbs. */
+.bn-composer__media-limit {
+	margin-block: var(--bn-s2) 0;
+	color: var(--bn-ink-3);
+	font-size: var(--bn-text-xs);
+}
+
 /* Attached-document chip — one document per post, shown as a compact pill. */
 .bn-composer__doc-chip {
 	display: inline-flex;

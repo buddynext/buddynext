@@ -62,7 +62,7 @@ class PostController extends BaseRestController {
 					),
 					'privacy'                 => array(
 						'type'        => 'string',
-						'description' => __( 'Audience: public, followers, connections, space_members or private (members = public, empty = site default). Any other value is refused with 400.', 'buddynext' ),
+						'description' => __( 'Audience: public, followers, connections, space_members or private (members = public, or signed-in members on a photo or video post; empty = site default). Any other value is refused with 400. Where the site owner sets who can see uploads, a photo or video post is stored no wider than that.', 'buddynext' ),
 						'required'    => false,
 					),
 					'members_only'            => array(

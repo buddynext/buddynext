@@ -184,6 +184,11 @@ Direct messaging and media are powered by the MediaVerse companion plugin. Buddy
 * Dev      - The app config's posting block gains media_max_count, can_schedule and can_members_only.
 * Security - A space of a type added with the buddynext_space_types filter keeps that type and its rules. It was saved without one, so anyone could join it and read its posts.
 * Dev      - New buddynext_block_also_hides filter adds a line to the question before a member is blocked.
+* Fix      - Where the site owner sets who can see uploads, a post with photos or videos is never shown to more people than that, and the upload box starts at the site's default.
+* Fix      - The upload box on the Media tab takes as many files as one post may hold, and if the post cannot be shared it keeps the files and says why.
+* Fix      - Articles on a profile show Edit and Manage articles only to a member who may still write.
+* Fix      - Deleting a member and giving their content to someone else keeps the feed cards of their articles, jobs and listings, under the new author.
+* Dev      - Posts in the REST API can have the audience `members` (signed-in members only) when they hold photos or videos.
 
 = 1.3.4 - December 2026 =
 
