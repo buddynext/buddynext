@@ -80,7 +80,7 @@ class SpacePostGuard {
 		if ( ! self::can_post( $space_id, (int) $user_id ) ) {
 			return new WP_Error(
 				'forbidden',
-				__( 'You do not have permission to post in this space.', 'buddynext' ),
+				self::refusal_reason( $space_id, (int) $user_id ) ?? __( 'You do not have permission to post in this space.', 'buddynext' ),
 				array( 'status' => 403 )
 			);
 		}
