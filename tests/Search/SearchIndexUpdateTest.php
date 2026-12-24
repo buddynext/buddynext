@@ -114,4 +114,55 @@ class SearchIndexUpdateTest extends \WP_UnitTestCase {
 
 		$this->assertSame( 'private', $this->index_row( $post )['visibility'], 'a private account hides even a public post from global search' );
 	}
+
+	/**
+	 * An article is found by its title, follows an edit, and a rebuild keeps it.
+	 *
+	 * @return void
+	 */
+	public function test_article_is_found_by_its_title(): void {
+		$author  = self::factory()->user->create( array( 'role' => 'author' ) );
+		$post_id = (int) wp_insert_post(
+			array(
+				'post_title'   => 'Wrenfield & notes a<b',
+				'post_content' => 'Quillbody words.',
+				'post_status'  => 'publish',
+				'post_author'  => $author,
+			)
+		);
+		$card = \BuddyNext\Feed\BlogPostListener::card_id_for_post( $post_id );
+		$this->listener->async_index_post( $card, $author );
+		$text = (string) $this->index_row( $card )['content'];
+		$this->assertStringContainsString( 'Wrenfield &amp; notes', $text );
+		$this->assertStringContainsString( 'Quillbody', $text );
+
+		wp_update_post(
+			array(
+				'ID'         => $post_id,
+				'post_title' => 'Larkspur guide',
+			)
+		);
+		$text = (string) $this->index_row( $card )['content'];
+		$this->assertStringContainsString( 'Larkspur', $text, 'an edited title is searchable at once' );
+		$this->assertStringNotContainsString( 'Wrenfield', $text );
+
+		$this->listener->handle_reindex_all();
+		$this->assertStringContainsString( 'Larkspur', (string) $this->index_row( $card )['content'] );
+
+		wp_update_post(
+			array(
+				'ID'            => $post_id,
+				'post_password' => 'secret',
+			)
+		);
+		$this->assertNull( $this->index_row( $card )['content'], 'a protected article leaves search' );
+
+		wp_update_post(
+			array(
+				'ID'            => $post_id,
+				'post_password' => '',
+			)
+		);
+		$this->assertStringContainsString( 'Larkspur', (string) $this->index_row( $card )['content'], 'and comes back with the article' );
+	}
 }

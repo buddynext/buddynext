@@ -102,6 +102,7 @@ Direct messaging and media are powered by the MediaVerse companion plugin. Buddy
 * Improve  - An email address confirmed through Learnomy's link counts as confirmed here too, so a student does not need a second email. Needs Learnomy 2.5.0.
 * Improve  - A member who waits for approval can log in to buy and take a Learnomy course, while the community stays closed to them until you approve. Needs Learnomy 2.5.0.
 * Fix      - Search finds forum topics, events, jobs and listings published before BuddyNext, or before their plugin or BuddyNext Pro was switched on; Rebuild search index includes them.
+* Fix      - An article is found in search by its title and summary; run Rebuild search index once for older articles.
 * Fix      - A member who has not finished the welcome steps is no longer sent away from a shop checkout or from job, event and listing pages.
 * Fix      - The membership rule for a private community no longer applies while the community is open.
 * Fix      - Messages show the day line at once for a new day, without a reload; Delete conversation moved from the header into Info.

@@ -256,6 +256,8 @@ class BlogPostListener implements ListenerInterface {
 
 		if ( ! self::is_shareable( $post ) ) {
 			IntegrationActivity::withdraw_by_meta( self::TYPE, self::META_POST_ID, (int) $post->ID );
+			// The index holds its title and summary, so they leave search with the card.
+			do_action( 'buddynext_async_deindex_post', self::card_id_for_post( (int) $post->ID ) );
 			return;
 		}
 
@@ -271,7 +273,14 @@ class BlogPostListener implements ListenerInterface {
 		// a no-op when there is none yet or it is already where it belongs.
 		IntegrationActivity::set_space_by_meta( self::TYPE, self::META_POST_ID, (int) $post->ID, self::space_for( $post ) );
 
-		if ( IntegrationActivity::restore_by_meta( self::TYPE, self::META_POST_ID, (int) $post->ID ) > 0 ) {
+		$restored = IntegrationActivity::restore_by_meta( self::TYPE, self::META_POST_ID, (int) $post->ID ) > 0;
+
+		// Search finds the card by the article's title and summary, so an edit reaches it too.
+		$card_id = self::card_id_for_post( (int) $post->ID );
+		if ( $card_id > 0 ) {
+			do_action( 'buddynext_async_index_post', $card_id, (int) $post->post_author );
+		}
+		if ( $restored ) {
 			return;
 		}
 
