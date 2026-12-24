@@ -60,4 +60,49 @@ class MemberBlogRestControllerTest extends \WP_UnitTestCase {
 
 		$this->assertCount( 1, $this->articles( $author, $author )['items'] );
 	}
+
+	public function test_each_article_names_its_feed_card_only_to_who_may_open_it(): void {
+		Installer::run();
+		$author = self::factory()->user->create();
+		$viewer = self::factory()->user->create();
+		$carded = self::factory()->post->create( array( 'post_author' => $author ) );
+		$plain  = self::factory()->post->create( array( 'post_author' => $author ) );
+		$card   = \BuddyNext\Feed\BlogPostListener::card_id_for_post( $carded );
+		global $wpdb;
+		if ( ! $card ) {
+			$wpdb->insert(
+				$wpdb->prefix . 'bn_posts',
+				array(
+					'user_id'    => $author,
+					'type'       => 'article',
+					'content'    => '',
+					'privacy'    => 'public',
+					'status'     => 'published',
+					'link_meta'  => wp_json_encode( array( 'source_post_id' => $carded ) ),
+					'created_at' => current_time( 'mysql', true ),
+				)
+			);
+			$card = (int) $wpdb->insert_id;
+		}
+		$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->prefix}bn_posts WHERE type = 'article' AND id <> %d", $card ) );
+
+		$ids = array_column( $this->articles( $author, $viewer )['items'], 'post_id', 'id' );
+		$this->assertSame( $card, $ids[ $carded ] );
+		$this->assertSame( 0, $ids[ $plain ], 'No card: nothing to open.' );
+
+		$wpdb->update( $wpdb->prefix . 'bn_posts', array( 'privacy' => 'private' ), array( 'id' => $card ) );
+		wp_cache_flush();
+		$ids = array_column( $this->articles( $author, $viewer )['items'], 'post_id', 'id' );
+		$this->assertSame( 0, $ids[ $carded ], 'A card this viewer may not open is not named.' );
+	}
+
+	public function test_the_card_names_the_co_writers(): void {
+		$author = self::factory()->user->create();
+		$other  = self::factory()->user->create( array( 'display_name' => 'Second Writer' ) );
+		$post   = self::factory()->post->create( array( 'post_author' => $author ) );
+		add_filter( 'bpmb_post_writers', static fn( $ids ) => array_merge( $ids, array( $other ) ) );
+
+		$meta = \BuddyNext\Feed\BlogPostListener::live_link_meta( array( 'source_post_id' => $post ) );
+		$this->assertSame( array( array( 'id' => $other, 'name' => 'Second Writer' ) ), $meta['co_writers'] );
+	}
 }

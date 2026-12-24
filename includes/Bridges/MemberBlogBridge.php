@@ -1403,7 +1403,7 @@ class MemberBlogBridge {
 	 * @param int      $profile_uid Profile owner.
 	 * @return array<int,array{id:int,name:string}>
 	 */
-	private function co_writers( \WP_Post $post, int $profile_uid ): array {
+	public static function co_writers( \WP_Post $post, int $profile_uid ): array {
 		$ids = array_map( 'intval', (array) apply_filters( 'bpmb_post_writers', array( (int) $post->post_author ), (int) $post->ID ) );
 		$out = array();
 		foreach ( array_diff( array_unique( $ids ), array( $profile_uid, 0 ) ) as $id ) {
@@ -1441,7 +1441,7 @@ class MemberBlogBridge {
 			if ( $is_owner ) {
 				$edit_urls[ (int) $post->ID ] = self::edit_url( (int) $post->ID, $user_id );
 			}
-			$co_writers[ (int) $post->ID ] = wp_list_pluck( $this->co_writers( $post, $user_id ), 'name' );
+			$co_writers[ (int) $post->ID ] = wp_list_pluck( self::co_writers( $post, $user_id ), 'name' );
 		}
 
 		buddynext_get_template(
@@ -1500,13 +1500,19 @@ class MemberBlogBridge {
 		$query = new \WP_Query( $this->articles_query_args( $user_id, $per_page, $page ) );
 		update_post_thumbnail_cache( $query );
 
+		// The feed card of each article, where its likes and comments are: 0 when there is none this viewer may open.
+		$cards = \BuddyNext\Feed\BlogPostListener::card_ids_for_posts( wp_list_pluck( $query->posts, 'ID' ) );
+		$open  = array() === $cards ? array() : buddynext_service( 'post_service' )->filter_visible( array_values( $cards ), $viewer_id );
+
 		$items = array();
 		foreach ( $query->posts as $post ) {
+			$card_id = $cards[ (int) $post->ID ] ?? 0;
 			$cover   = ArticleImage::for_post( $post, 'cover' );
 			$items[] = array(
 				'id'           => (int) $post->ID,
+				'post_id'      => in_array( $card_id, $open, true ) ? $card_id : 0,
 				'co_written'   => (int) $post->post_author !== $user_id,
-				'co_writers'   => $this->co_writers( $post, $user_id ),
+				'co_writers'   => self::co_writers( $post, $user_id ),
 				'title'        => (string) get_the_title( $post ),
 				'url'          => (string) get_permalink( $post ),
 				'date'         => (string) get_the_date( 'c', $post ),

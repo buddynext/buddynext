@@ -115,6 +115,37 @@ class BlogPostListener implements ListenerInterface {
 	}
 
 	/**
+	 * The feed cards of a page of articles, in one query: the same pairing as card_id_for_post().
+	 *
+	 * @since 1.3.5
+	 *
+	 * @param int[] $post_ids WordPress post ids.
+	 * @return array<int,int> Card id by WordPress post id; a post without a card is absent.
+	 */
+	public static function card_ids_for_posts( array $post_ids ): array {
+		global $wpdb;
+
+		$ids = array_filter( array_map( 'intval', $post_ids ) );
+		if ( array() === $ids ) {
+			return array();
+		}
+		$path = '$."' . self::META_POST_ID . '"';
+		$in   = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders -- $in is a list of %d.
+		$rows = $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT MAX( id ) AS card_id, CAST( JSON_EXTRACT( link_meta, %s ) AS UNSIGNED ) AS post_id
+				   FROM {$wpdb->prefix}bn_posts
+				  WHERE type = %s AND JSON_EXTRACT( link_meta, %s ) IN ( {$in} )
+				  GROUP BY post_id",
+				array_merge( array( $path, self::TYPE, $path ), $ids )
+			)
+		);
+		// phpcs:enable
+		return array_map( 'intval', array_column( (array) $rows, 'card_id', 'post_id' ) );
+	}
+
+	/**
 	 * SQL that holds when the WordPress post in $column has a card: the same
 	 * pairing as card_id_for_post(), for set queries that must not ask per post.
 	 *
@@ -839,6 +870,7 @@ class BlogPostListener implements ListenerInterface {
 				'thumbnail'   => (string) ( $cover['url'] ?? '' ),
 				'cover_image' => $cover,
 				'thumb_image' => ArticleImage::for_post( $post, 'thumb' ),
+				'co_writers'  => \BuddyNext\Bridges\MemberBlogBridge::co_writers( $post, (int) $post->post_author ),
 			)
 		);
 	}
@@ -953,7 +985,8 @@ class BlogPostListener implements ListenerInterface {
 		$excerpt = wp_strip_all_tags( (string) $post->post_excerpt );
 
 		if ( '' === trim( $excerpt ) ) {
-			$excerpt = wp_strip_all_tags( strip_shortcodes( (string) $post->post_content ) );
+			// A block's end is a word break: a heading must not run into the text after it.
+			$excerpt = wp_strip_all_tags( (string) preg_replace( '#</(?:h[1-6]|p|li|div|blockquote|figcaption|td|th)>|<br\s*/?>#i', '$0 ', strip_shortcodes( (string) $post->post_content ) ) );
 		}
 
 		return wp_trim_words( $excerpt, $words, '…' );

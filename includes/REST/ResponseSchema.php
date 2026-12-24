@@ -979,6 +979,7 @@ final class ResponseSchema {
 						'type'       => 'object',
 						'properties' => array(
 							'id'           => array( 'type' => 'integer' ),
+							'post_id'      => array( 'type' => 'integer' ),
 							'co_written'   => array( 'type' => 'boolean' ),
 							'co_writers'   => array(
 								'type'  => 'array',
