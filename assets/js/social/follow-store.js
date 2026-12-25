@@ -170,10 +170,12 @@ const followButtonStore = store( 'buddynext/follow-button', {
 							const waiting = !! ( back.data && back.data.pending );
 							ctx.isPending   = waiting;
 							ctx.isFollowing = ! waiting;
+							showFollowers( userId, ! waiting );
 						}
 					},
 				} : null;
 				bnToast( msg, { tone: wasFollowing || wasPending ? 'info' : 'success', action: undo, timeout: undo ? 6000 : undefined } );
+				showFollowers( userId, ctx.isFollowing );
 				if ( ctx.isFollowing ) { reloadIfLockedProfile( button ); }
 			} catch ( e ) {
 				// Roll back.
@@ -202,28 +204,49 @@ function settleRequest( ctx ) {
 	ctx.pending = Math.max( 0, ( ctx.pending || 1 ) - 1 );
 }
 
-/* Bump a server-rendered profile metric (parts/nav-metrics.php) after an
- * accept/approve. The label for count + 1 is pre-translated by PHP.
- * shortcut: later bumps keep that label, fine for languages whose plural form
- * is stable above 1; emit a label table if a locale needs more. */
-function bumpMetric( id ) {
+/* Set a server-rendered profile metric (parts/nav-metrics.php). PHP translates the
+ * labels for its own count, one more and one less.
+ * shortcut: a count further away keeps the nearest label, fine for languages whose
+ * plural form is stable above 1; emit a label table if a locale needs more. */
+function setMetric( id, change ) {
 	const el      = document.querySelector( '.bn-nav-metric[data-bn-metric="' + id + '"]' );
 	const valueEl = el && el.querySelector( '.bn-nav-metric__value' );
 	if ( ! valueEl ) { return; }
-	const next    = ( parseInt( valueEl.textContent, 10 ) || 0 ) + 1;
 	const labelEl = el.querySelector( '.bn-nav-metric__label' );
+	const was     = parseInt( valueEl.textContent, 10 ) || 0;
+	const next    = Math.max( 0, change( was ) );
+	if ( next === was ) { return; }
+	if ( undefined === el.dataset.bnBase ) {
+		el.dataset.bnBase      = String( was );
+		el.dataset.bnBaseLabel = labelEl ? labelEl.textContent : '';
+	}
+	const diff  = next - Number( el.dataset.bnBase );
+	const label = 0 === diff ? el.dataset.bnBaseLabel : ( diff > 0 ? el.dataset.bnNextLabel : el.dataset.bnPrevLabel );
 	valueEl.textContent = String( next );
-	if ( labelEl && el.dataset.bnNextLabel ) { labelEl.textContent = el.dataset.bnNextLabel; }
+	if ( labelEl && label ) { labelEl.textContent = label; }
 	if ( labelEl && el.hasAttribute( 'aria-label' ) ) { el.setAttribute( 'aria-label', next + ' ' + labelEl.textContent ); }
 
-	// The Network sub-tab the request was accepted on (Connections or Followers)
-	// carries the same count.
-	const tab   = document.querySelector( '.bn-subnav__item[aria-current="page"]' );
+	// The Network sub-tab of the same list carries the same count.
+	const tab   = Array.from( document.querySelectorAll( '.bn-subnav__item' ) ).find( ( item ) => item.href && item.href === el.href );
 	const count = tab && tab.querySelector( '.bn-subnav__count' );
 	if ( count ) {
-		const was = parseInt( count.textContent, 10 ) || 0;
-		count.textContent = String( was + 1 );
-		tab.setAttribute( 'aria-label', ( tab.getAttribute( 'aria-label' ) || '' ).replace( '(' + was + ')', '(' + ( was + 1 ) + ')' ) );
+		count.textContent = String( next );
+		tab.setAttribute( 'aria-label', ( tab.getAttribute( 'aria-label' ) || '' ).replace( '(' + was + ')', '(' + next + ')' ) );
+	}
+}
+
+/* One more, after an accept/approve on the owner's own profile. */
+function bumpMetric( id ) {
+	setMetric( id, ( was ) => was + 1 );
+}
+
+/* Followers on the profile being viewed, when it is this member's. Counted from the
+ * page's own number, so a second button for the same member never counts twice. */
+function showFollowers( userId, following ) {
+	const stack = document.querySelector( '.bn-pf-stack' );
+	const page  = stack ? JSON.parse( stack.dataset.wpContext || '{}' ) : {};
+	if ( page.profileUserId === userId ) {
+		setMetric( 'followers', () => page.followerCount + Number( following ) - Number( !! page.isFollowing ) );
 	}
 }
 

@@ -29,13 +29,13 @@ class BackdateTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Null/empty fall back to now (UTC).
+	 * Null, empty and WordPress's zero date fall back to now (UTC).
 	 *
 	 * @return void
 	 */
 	public function test_null_and_empty_fall_back_to_now(): void {
 		$before = time();
-		foreach ( array( null, '' ) as $value ) {
+		foreach ( array( null, '', '0000-00-00 00:00:00' ) as $value ) {
 			$ts = strtotime( Backdate::resolve( $value ) . ' UTC' );
 			$this->assertGreaterThanOrEqual( $before, $ts );
 			$this->assertLessThanOrEqual( time() + 2, $ts );

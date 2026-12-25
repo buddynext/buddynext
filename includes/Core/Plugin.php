@@ -369,10 +369,11 @@ class Plugin {
 				static function (): void {
 					// Only consume the one-shot activation redirect on a genuine,
 					// user-facing admin page load. admin_init also fires for AJAX,
-					// REST, cron and Heartbeat requests; letting any of those
+					// REST, cron, Heartbeat and WP-CLI plugin commands (where the redirect's exit
+					// ends the command with nothing done); letting any of those
 					// read-and-delete the transient was a race that swallowed the
 					// redirect before the browser reached the Plugins page.
-					if ( wp_doing_ajax() || wp_doing_cron() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ) {
+					if ( wp_doing_ajax() || wp_doing_cron() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) || ( defined( 'WP_CLI' ) && WP_CLI ) ) {
 						return;
 					}
 					// Browser page loads are GET; ignore POST/PUT admin actions.
