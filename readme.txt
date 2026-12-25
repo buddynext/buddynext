@@ -201,6 +201,7 @@ Direct messaging and media are powered by the MediaVerse companion plugin. Buddy
 * Fix      - A sign-up stopped by a spam check can be tried again: the right answer to the sign-up question still counts, without reloading the page.
 * Fix      - A space can no longer be handed to a suspended member, by its owner, in wp-admin or when the owner's account is deleted.
 * Fix      - On sites with Redis, a second request for a deleted post now answers not found, instead of saying it was deleted again.
+* Fix      - With the Sidebar feature switched off, the app's Notifications screen no longer gets a server error when it asks for the This week numbers.
 * Security - An update to BuddyNext or BuddyNext Pro installs only when it carries our release signature; a changed or unsigned package is refused and the site stays on its version.
 * Security - Update details from our store are read as plain data only.
 * Security - An email confirmation or change-of-address link stops working once the account's address changes, and only the latest request counts.
@@ -220,7 +221,6 @@ Direct messaging and media are powered by the MediaVerse companion plugin. Buddy
 * Improve  - A sign-up refused for a blocked email domain now names the domain and asks for a different address, and blocking a domain also blocks its subdomains.
 * Fix      - The Announcements admin tab is hidden while Announcements is switched off.
 * Fix      - Explore cards no longer show a comment count while Comments is switched off.
-* Fix      - With the Sidebar feature switched off, the app's Notifications screen no longer gets a server error when it asks for the This week numbers.
 * Fix      - Notification settings no longer show Unsaved changes after you undo a change; every control compares against what is saved.
 * Fix      - Reset to defaults on notification settings now also saves each space back to All activity.
 * Fix      - Route isolation no longer leaves its drop-in file in mu-plugins while it is switched off; switching it on or off adds or removes the file on save.
