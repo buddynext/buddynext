@@ -361,4 +361,33 @@ class NotificationControllerTest extends \WP_Test_REST_TestCase {
 		wp_set_current_user( 0 );
 		$this->assertSame( 401, rest_do_request( new WP_REST_Request( 'GET', '/buddynext/v1/me/notifications/this-week' ) )->get_status() );
 	}
+
+	/**
+	 * With the Sidebar feature off its service is never bound: the route answers
+	 * a clean 404 and the card draws without a fatal.
+	 *
+	 * @return void
+	 */
+	public function test_this_week_is_a_clean_404_when_sidebar_is_off(): void {
+		$container = \BuddyNext\Core\Container::instance();
+		$bindings  = new \ReflectionProperty( $container, 'bindings' );
+		$resolved  = new \ReflectionProperty( $container, 'resolved' );
+		$saved     = array( $bindings->getValue( $container ), $resolved->getValue( $container ) );
+		$off       = array( 'sidebar_widgets' => 1 );
+		$bindings->setValue( $container, array_diff_key( $saved[0], $off ) );
+		$resolved->setValue( $container, array_diff_key( $saved[1], $off ) );
+		try {
+			wp_set_current_user( $this->user_id );
+			$response = rest_do_request( new WP_REST_Request( 'GET', '/buddynext/v1/me/notifications/this-week' ) );
+			$this->assertSame( 404, $response->get_status() );
+			$this->assertSame( 'bn_feature_disabled', $response->get_data()['code'] );
+
+			ob_start();
+			buddynext_get_template( 'parts/sidebar-this-week-stats.php', array( 'user_id' => $this->user_id ) );
+			$this->assertIsString( ob_get_clean() );
+		} finally {
+			$bindings->setValue( $container, $saved[0] );
+			$resolved->setValue( $container, $saved[1] );
+		}
+	}
 }

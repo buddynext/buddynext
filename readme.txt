@@ -220,6 +220,7 @@ Direct messaging and media are powered by the MediaVerse companion plugin. Buddy
 * Improve  - A sign-up refused for a blocked email domain now names the domain and asks for a different address, and blocking a domain also blocks its subdomains.
 * Fix      - The Announcements admin tab is hidden while Announcements is switched off.
 * Fix      - Explore cards no longer show a comment count while Comments is switched off.
+* Fix      - With the Sidebar feature switched off, the app's Notifications screen no longer gets a server error when it asks for the This week numbers.
 * Fix      - Notification settings no longer show Unsaved changes after you undo a change; every control compares against what is saved.
 * Fix      - Reset to defaults on notification settings now also saves each space back to All activity.
 * Fix      - Route isolation no longer leaves its drop-in file in mu-plugins while it is switched off; switching it on or off adds or removes the file on save.

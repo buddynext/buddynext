@@ -17,6 +17,7 @@ declare( strict_types=1 );
 
 namespace BuddyNext\Notifications;
 
+use BuddyNext\Core\Container;
 use BuddyNext\Notifications\NotificationMessageService;
 use BuddyNext\Notifications\NotificationPrefCatalogue;
 use BuddyNext\Notifications\NotificationPrefService;
@@ -319,7 +320,7 @@ class NotificationController extends BaseRestController {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public function this_week(): WP_REST_Response|WP_Error {
-		$widgets = buddynext_service( 'sidebar_widgets' );
+		$widgets = Container::instance()->has( 'sidebar_widgets' ) ? buddynext_service( 'sidebar_widgets' ) : null;
 		if ( ! $widgets instanceof \BuddyNext\Sidebar\WidgetService ) {
 			return new WP_Error( 'bn_feature_disabled', __( 'This feature is turned off.', 'buddynext' ), array( 'status' => 404 ) );
 		}

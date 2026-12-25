@@ -66,7 +66,7 @@ if ( $bn_uid <= 0 ) {
 // (cached per-user, keeps the buddynext_user_weekly_* gamification filters) so
 // this template stays SQL-free. The widget service is only bound when the
 // Sidebar feature is enabled; fall back to a zeroed block otherwise.
-$bn_widgets = function_exists( 'buddynext_service' ) ? buddynext_service( 'sidebar_widgets' ) : null;
+$bn_widgets = \BuddyNext\Core\Container::instance()->has( 'sidebar_widgets' ) ? buddynext_service( 'sidebar_widgets' ) : null;
 if ( is_object( $bn_widgets ) && method_exists( $bn_widgets, 'weekly_stats' ) ) {
 	$bn_stats = $bn_widgets->weekly_stats( $bn_uid );
 } else {
