@@ -99,7 +99,7 @@ class MediaVerseAlbumCards {
 			$owner,
 			__( 'created an album', 'buddynext' ),
 			$url,
-			(string) get_post_field( 'post_title', $album_id ), // Lets every surface read "<name> created an album" over the album's name.
+			'',
 			self::TYPE,
 			'',
 			0,
