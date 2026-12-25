@@ -95,6 +95,12 @@ class DemoServiceTest extends AbilityParityTestCase {
 		$this->assertLessThanOrEqual( time(), strtotime( $dates['newest'] . ' UTC' ) );
 		$this->assertSame( 12, (int) $wpdb->get_var( "SELECT COUNT(DISTINCT user_id) FROM {$wpdb->prefix}bn_poll_votes" ) );
 
+		// A new owner opens no empty space, and nothing but their own greeting reads "just now".
+		$demo_spaces = "space_id IN ( SELECT id FROM {$wpdb->prefix}bn_spaces WHERE slug <> 'open-discussion' )";
+		$this->assertSame( 14, (int) $wpdb->get_var( "SELECT COUNT(DISTINCT space_id) FROM {$wpdb->prefix}bn_posts WHERE $demo_spaces" ) );
+		$old = gmdate( 'Y-m-d H:i:s', time() - 60 * DAY_IN_SECONDS );
+		$this->assertSame( 0, (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}bn_space_members WHERE status = 'active' AND joined_at > %s AND $demo_spaces", $old ) ) );
+		$this->assertSame( array( '3', '7' ), array_map( 'strval', array( $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}bn_space_members WHERE status = 'pending' AND $demo_spaces" ), $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}bn_space_members WHERE role = 'moderator' AND $demo_spaces" ) ) ) );
 		$this->assertSame( array(), $this->requests );
 		$this->assertCount( 0, tests_retrieve_phpmailer_instance()->mock_sent );
 		$this->assertSame( 0, (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}bn_notifications WHERE recipient_id = %d", $this->owner ) ) );

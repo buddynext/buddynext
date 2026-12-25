@@ -393,6 +393,17 @@ class DemoDataService {
 	}
 
 	/**
+	 * A moment in the demo's life, so what it makes does not all read "just now".
+	 *
+	 * @param float $share 0 = the start date, 1 = now.
+	 * @return string UTC datetime.
+	 */
+	private function at( float $share ): string {
+		$start = (int) $this->manifest['plan']['start'];
+		return gmdate( 'Y-m-d H:i:s', (int) ( $start + $share * max( 0, (int) $this->manifest['created_at'] - $start ) ) );
+	}
+
+	/**
 	 * Members with a face, a cover and a filled-in profile.
 	 *
 	 * The people the caller sent take the first places in the cast and keep their own
@@ -407,6 +418,7 @@ class DemoDataService {
 
 		$storage  = new ImageStorageService();
 		$profiles = new ProfileService();
+		$types    = buddynext_service( 'member_types' );
 		foreach ( array_slice( $content['members'], 0, $want ) as $i => $member ) {
 			$key = 'member:' . $member['login'];
 			if ( $this->done( $key ) > 0 ) {
@@ -447,6 +459,12 @@ class DemoDataService {
 					'pronouns' => $member['pronouns'],
 				) + (array) $member['profile']
 			);
+
+			// A type the site does not have (the owner removed it) is left out.
+			$type = $types->get_by_slug( (string) ( $member['type'] ?? '' ) );
+			if ( null !== $type ) {
+				$types->assign_type( $user_id, (int) $type['id'] );
+			}
 		}
 		return true;
 	}
@@ -512,6 +530,7 @@ class DemoDataService {
 					'type'        => $space['type'],
 					'description' => $space['desc'],
 					'category_id' => $cat_ids[ $space['category'] ] ?? 0,
+					'created_at'  => $this->at( 0 ),
 				) + ( $parent > 0 ? array( 'parent_id' => $parent ) : array() )
 			);
 			if ( is_wp_error( $space_id ) ) {
@@ -534,8 +553,18 @@ class DemoDataService {
 			// The cast is rotated, so spaces differ in who joined as well as in how many.
 			if ( 'secret' !== $space['type'] ) {
 				$others = array_diff( array_merge( array_slice( $cast, $i % count( $cast ) ), array_slice( $cast, 0, $i % count( $cast ) ) ), array( $owner_id ) );
-				foreach ( array_slice( $others, 0, (int) $space['members'] ) as $member_id ) {
-					$members->join( $space_id, $member_id );
+				// Everyone is in before the first post; the first to join helps to run the busier spaces.
+				$joining = array_slice( $others, 0, (int) $space['members'] );
+				foreach ( $joining as $n => $member_id ) {
+					$members->join( $space_id, $member_id, $this->at( 0.001 * ( $n + 1 ) ) );
+				}
+				if ( count( $joining ) >= 5 ) {
+					$members->change_role( $space_id, $joining[0], 'moderator', $owner_id );
+				}
+				// Someone is waiting to be let in, so the requests list of a private space is not empty.
+				$waiting = array_slice( $others, count( $joining ), 1 );
+				if ( 'private' === $space['type'] && array() !== $waiting ) {
+					$members->request_join( $space_id, $waiting[0] );
 				}
 			}
 		}
@@ -575,18 +604,20 @@ class DemoDataService {
 				$shared  = $this->done( 'post:' . (int) $row['of'] );
 				$post_id = $shared > 0 ? $shares->share( $author_id, $shared, (string) $row['content'], gmdate( 'Y-m-d H:i:s', $now - intdiv( $age_of( (int) $row['of'] ), 2 ) ) ) : 0;
 			} else {
+				$space_id = '' === $row['space'] ? 0 : $this->done( 'space:' . $row['space'] );
 				$data     = array(
-					'type'       => $row['type'],
+					// Without its space a post is for everyone, and nobody in the cast may announce to the whole site.
+					'type'       => 'announcement' === $row['type'] && $space_id <= 0 ? 'text' : $row['type'],
 					'content'    => $row['content'],
 					'created_at' => gmdate( 'Y-m-d H:i:s', $now - $age_of( $i ) ),
 				);
-				$space_id = '' === $row['space'] ? 0 : $this->done( 'space:' . $row['space'] );
 				if ( $space_id > 0 ) {
 					$data += array(
 						'space_id' => $space_id,
 						'privacy'  => 'space_members',
 					);
-					if ( ! $members->is_member( $space_id, $author_id ) ) {
+					// Only the owner or a moderator may announce in a space.
+					if ( 'announcement' === $row['type'] || ! $members->is_member( $space_id, $author_id ) ) {
 						$author_id = (int) ( ( new SpaceService() )->get( $space_id )['owner_id'] ?? $author_id );
 					}
 				}
@@ -791,14 +822,22 @@ class DemoDataService {
 			if ( $a <= 0 || $b <= 0 || $a === $b || $this->done( 'conversation:' . $i ) > 0 ) {
 				continue;
 			}
-			$conversation    = $messaging->find_or_create_conversation( $a, $b );
+			$talked_at       = strtotime( $this->at( ( $i + 1 ) / ( count( $content['conversations'] ) + 1 ) ) . ' UTC' );
+			$conversation    = $messaging->find_or_create_conversation( $a, $b, array( 'created_at' => gmdate( 'Y-m-d H:i:s', $talked_at ) ) );
 			$conversation_id = (int) ( $conversation['conversation_id'] ?? 0 );
 			if ( $conversation_id <= 0 ) {
 				continue;
 			}
 			$this->made( 'conversation:' . $i, $conversation_id, 'conversations' );
 			foreach ( array_values( (array) $row['messages'] ) as $n => $text ) {
-				$messaging->send_message( $conversation_id, 0 === $n % 2 ? $a : $b, array( 'content' => (string) $text ) );
+				$messaging->send_message(
+					$conversation_id,
+					0 === $n % 2 ? $a : $b,
+					array(
+						'content'    => (string) $text,
+						'created_at' => gmdate( 'Y-m-d H:i:s', $talked_at + ( $n + 1 ) * 7 * MINUTE_IN_SECONDS ),
+					)
+				);
 			}
 		}
 		return true;
@@ -814,9 +853,10 @@ class DemoDataService {
 		$cast  = $this->manifest['cast'];
 		$count = count( $cast );
 		foreach ( $cast as $i => $user_id ) {
-			$this->follow( $user_id, $cast[ ( $i + 1 ) % $count ] );
-			$this->follow( $user_id, $cast[ ( $i + 2 ) % $count ] );
-			$this->connect( $user_id, $cast[ ( $i + 2 ) % $count ] );
+			$met = $this->at( ( $i + 1 ) / ( $count + 1 ) );
+			$this->follow( $user_id, $cast[ ( $i + 1 ) % $count ], $met );
+			$this->follow( $user_id, $cast[ ( $i + 2 ) % $count ], $met );
+			$this->connect( $user_id, $cast[ ( $i + 2 ) % $count ], $met );
 		}
 
 		$post_ids  = array_column( $this->manifest['posts'], 'id' );
@@ -826,7 +866,7 @@ class DemoDataService {
 			for ( $b = 0; $b < $per; $b++ ) {
 				$post_id = $post_ids[ ( $i + $b ) % count( $post_ids ) ];
 				if ( ! $bookmarks->is_bookmarked( $user_id, $post_id ) ) {
-					$bookmarks->bookmark( $user_id, $post_id );
+					$bookmarks->bookmark( $user_id, $post_id, $this->at( 1 - ( $i + $b ) / ( $count + $per ) / 10 ) );
 				}
 			}
 		}
@@ -862,15 +902,16 @@ class DemoDataService {
 	 * One member follows another. Between two real accounts it is recorded, because
 	 * cleanup deletes neither of them.
 	 *
-	 * @param int $follower_id  Who follows.
-	 * @param int $following_id Whom.
+	 * @param int         $follower_id  Who follows.
+	 * @param int         $following_id Whom.
+	 * @param string|null $when         UTC time, or null for now.
 	 */
-	private function follow( int $follower_id, int $following_id ): void {
+	private function follow( int $follower_id, int $following_id, ?string $when = null ): void {
 		$follows = new FollowService();
 		if ( $follower_id === $following_id || $follows->is_following( $follower_id, $following_id ) ) {
 			return;
 		}
-		if ( true === $follows->follow( $follower_id, $following_id ) && $this->both_real( $follower_id, $following_id ) ) {
+		if ( true === $follows->follow( $follower_id, $following_id, $when ) && $this->both_real( $follower_id, $following_id ) ) {
 			$this->made( "follow:{$follower_id}:{$following_id}", 1, 'follows', array( $follower_id, $following_id ) );
 		}
 	}
@@ -878,12 +919,13 @@ class DemoDataService {
 	/**
 	 * Two members are connected; recorded as in follow().
 	 *
-	 * @param int $from_id Who asks.
-	 * @param int $to_id   Who accepts.
+	 * @param int         $from_id Who asks.
+	 * @param int         $to_id   Who accepts.
+	 * @param string|null $when    UTC time of the request, or null for now.
 	 */
-	private function connect( int $from_id, int $to_id ): void {
+	private function connect( int $from_id, int $to_id, ?string $when = null ): void {
 		$connections = new ConnectionService();
-		if ( $from_id === $to_id || true !== $connections->send_request( $from_id, $to_id ) ) {
+		if ( $from_id === $to_id || true !== $connections->send_request( $from_id, $to_id, '', $when ) ) {
 			return;
 		}
 		$connections->accept_request( $to_id, $from_id );

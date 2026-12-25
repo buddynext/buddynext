@@ -8,7 +8,7 @@
  * invented handle on a real network can open a stranger's account.
  *
  * members: `login` is the readable handle, `topics` are space category slugs, `profile` is
- *          a profile field key => value map.
+ *          a profile field key => value map, `type` an optional member type slug.
  * spaces:  `members` is how many join; the spread is deliberate, because the directory
  *          sorts by it. A space with `parent` comes after its parent.
  * posts:   newest first. `author` is a place in the cast, `space` a space slug, `type` is
@@ -23,6 +23,7 @@ return array(
 	'members'       => array(
 		array(
 			'login'    => 'alex_rivera',
+			'type'     => 'staff',
 			'name'     => 'Alex Rivera',
 			'headline' => 'Product designer · prototyping in the open',
 			'pronouns' => 'she/her',
@@ -49,6 +50,7 @@ return array(
 		),
 		array(
 			'login'    => 'priya_nair',
+			'type'     => 'contributor',
 			'name'     => 'Priya Nair',
 			'headline' => 'Frontend engineer · accessibility nerd',
 			'pronouns' => 'she/her',
@@ -462,6 +464,12 @@ return array(
 			'content' => 'Shipped a new prototype today. Spent way too long on the empty states but it was worth it. #design #ux',
 		),
 		array(
+			'type'    => 'announcement',
+			'author'  => 0,
+			'space'   => 'community-news',
+			'content' => 'Community call this Thursday at 17:00 UTC. The poll in the main feed decides the topic, so cast your vote before then.',
+		),
+		array(
 			'type'    => 'poll',
 			'author'  => 2,
 			'content' => 'What should we focus on at the next community call?',
@@ -474,9 +482,19 @@ return array(
 			'image'   => 'covers/cover-02.png',
 		),
 		array(
+			'author'  => 7,
+			'space'   => 'say-hello',
+			'content' => 'Hi everyone, Tom here. Backend engineer by day, collector of old maps by night. What should a newcomer read first?',
+		),
+		array(
 			'author'  => 1,
 			'space'   => 'frontend-guild',
 			'content' => 'Finally got dark mode pixel-perfect across the whole app. #frontend #css #accessibility',
+		),
+		array(
+			'author'  => 1,
+			'space'   => 'accessibility-lab',
+			'content' => 'Audit note: our toast messages were announced twice by screen readers. One polite live region fixed it. #accessibility',
 		),
 		array(
 			'type'      => 'link',
@@ -493,6 +511,11 @@ return array(
 			'content' => 'Hot take: most dashboards would be better as a single well-chosen number. #data #design',
 		),
 		array(
+			'author'  => 9,
+			'space'   => 'the-lounge',
+			'content' => 'Small win of the week: inbox at zero for the first time since spring. Yours?',
+		),
+		array(
 			'author'  => 3,
 			'space'   => 'trail-runners',
 			'content' => 'Weekend trail was brutal: 1,200m of climbing in the fog. Legs gone, soul restored. #running #outdoors',
@@ -502,6 +525,11 @@ return array(
 			'author'  => 3,
 			'content' => 'New gradient study: soft, rounded, calm. #illustration #design',
 			'image'   => 'covers/cover-05.png',
+		),
+		array(
+			'author'  => 0,
+			'space'   => 'ui-patterns',
+			'content' => 'Collected six ways to show a long filter list on a phone. The bottom sheet with a sticky Apply button wins again. #ux',
 		),
 		array(
 			'author'  => 8,
@@ -519,6 +547,11 @@ return array(
 			),
 		),
 		array(
+			'author'  => 1,
+			'space'   => 'css-architecture',
+			'content' => 'Moved our overrides into a cascade layer and deleted 38 uses of !important. Highly recommended. #css',
+		),
+		array(
 			'author'  => 5,
 			'content' => 'Roasted a new single-origin this morning. Bright, citrusy, dangerous. #coffee',
 		),
@@ -526,6 +559,11 @@ return array(
 			'author'  => 4,
 			'space'   => 'book-club',
 			'content' => 'Reading a wonderful book on systems thinking. Anyone else in the #bookclub want to discuss chapter 4?',
+		),
+		array(
+			'author'  => 5,
+			'space'   => 'web-performance',
+			'content' => 'Lazy loading the hero image cost us 600 ms on a mid-range phone. The first image on a page should never wait. #performance',
 		),
 		array(
 			'type'    => 'photo',
@@ -537,6 +575,11 @@ return array(
 			'author'  => 9,
 			'space'   => 'photo-walks',
 			'content' => 'Tried shooting only at golden hour for a week. Completely changed how I see light. #photography',
+		),
+		array(
+			'author'  => 0,
+			'space'   => 'design-systems',
+			'content' => 'Proposal: spacing tokens go from 9 steps to 6. Comment with the screens where that would hurt.',
 		),
 		array(
 			'author'  => 11,
@@ -558,6 +601,11 @@ return array(
 			'content' => 'Refactored the gnarliest module in our codebase. 400 lines became 120. #engineering',
 		),
 		array(
+			'author'  => 2,
+			'space'   => 'founders-lounge',
+			'content' => 'Notes from the quarterly review are up. Two decisions need everyone before Friday.',
+		),
+		array(
 			'author'  => 10,
 			'space'   => 'design-critique',
 			'content' => 'New illustration set is up. Soft gradients and rounded everything. #illustration #design',
@@ -575,13 +623,13 @@ return array(
 		array(
 			'type'    => 'share',
 			'author'  => 6,
-			'of'      => 5,
+			'of'      => 8,
 			'content' => 'Resharing this, great thread.',
 		),
 		array(
 			'type'    => 'share',
 			'author'  => 9,
-			'of'      => 8,
+			'of'      => 13,
 			'content' => '',
 		),
 	),
