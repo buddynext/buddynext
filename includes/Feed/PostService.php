@@ -1353,8 +1353,9 @@ class PostService {
 
 		if ( false !== $cached ) {
 			// The cached copy froze the source post's title and cover at the time it was
-			// stored; read them live again, as hydrate() does.
-			return null === $cached ? null : self::with_live_source( (array) $cached );
+			// stored; read them live again, as hydrate() does. Redis hands a stored null (a
+			// missing post) back as '', so anything but an array is "no such post".
+			return is_array( $cached ) ? self::with_live_source( $cached ) : null;
 		}
 
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching

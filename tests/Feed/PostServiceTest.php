@@ -501,4 +501,15 @@ class PostServiceTest extends \WP_UnitTestCase {
 		$this->assertContains( 'text', PostService::allowed_types(), 'a filter cannot drop a core type' );
 		remove_filter( 'buddynext_feed_allowed_post_types', $wipe );
 	}
+
+	/** Redis returns a stored null as '': a post that does not exist must stay "not found" on every request. */
+	public function test_a_missing_post_stays_missing_when_the_cache_returns_an_empty_string(): void {
+		$missing = 999999991;
+		wp_cache_set( "post_{$missing}", '', PostService::CACHE_GROUP );
+
+		$this->assertNull( $this->service->get( $missing ) );
+		$result = $this->service->delete( $missing, $this->alice );
+		$this->assertWPError( $result );
+		$this->assertSame( 'post_not_found', $result->get_error_code() );
+	}
 }
