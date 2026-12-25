@@ -99,11 +99,12 @@ class MediaVerseAlbumCards {
 			$owner,
 			__( 'created an album', 'buddynext' ),
 			$url,
-			'',
+			(string) get_post_field( 'post_title', $album_id ), // Lets every surface read "<name> created an album" over the album's name.
 			self::TYPE,
 			'',
 			0,
-			$meta + array( 'notify_space' => false )
+			$meta + array( 'notify_space' => false ),
+			(string) get_post_field( 'post_date_gmt', $album_id ) // The card is as old as the album, so an imported album keeps its place in the feed.
 		);
 	}
 

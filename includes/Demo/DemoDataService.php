@@ -715,7 +715,10 @@ class DemoDataService {
 			return true;
 		}
 
-		foreach ( $this->wanted( 'albums', $content['albums'] ) as $i => $row ) {
+		$rows = $this->wanted( 'albums', $content['albums'] );
+		$now  = (int) $this->manifest['created_at'];
+		$span = max( HOUR_IN_SECONDS, $now - (int) $this->manifest['plan']['start'] );
+		foreach ( $rows as $i => $row ) {
 			$space_id = $this->done( 'space:' . $row['space'] );
 			// Authored by the space owner, who could really create it.
 			$owner_id = $space_id > 0 ? (int) ( ( new SpaceService() )->get( $space_id )['owner_id'] ?? 0 ) : 0;
@@ -749,6 +752,8 @@ class DemoDataService {
 					'title'       => $row['title'],
 					'description' => $row['description'],
 					'privacy'     => 'space',
+					// Spread over the demo's timeline like the posts, so albums do not all read "just now".
+					'created_at'  => gmdate( 'Y-m-d H:i:s', $now - (int) ( $span * ( (int) $i + 1 ) / ( count( $rows ) + 1 ) ) ),
 				)
 			);
 			if ( is_wp_error( $album_id ) || (int) $album_id <= 0 ) {
