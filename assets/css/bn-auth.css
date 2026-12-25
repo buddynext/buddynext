@@ -451,6 +451,19 @@
 	margin-block-end: var(--bn-s4, 16px);
 }
 
+/* The theme's paragraph gaps stay out of the notice. */
+.bn-auth-notice p {
+	margin: 0;
+}
+
+.bn-auth-notice p + p {
+	margin-block-start: var(--bn-s2, 8px);
+}
+
+.bn-auth-notice__title {
+	font-weight: 600;
+}
+
 /* Required-field asterisk on registration profile fields. */
 .bn-auth-required {
 	color: var(--bn-danger-text);
