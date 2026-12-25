@@ -54,7 +54,7 @@ test.describe('pro / admin subscription overview', () => {
         memberId = await ensureUser(MEMBER, `${MEMBER}@example.test`, 'Lucas Moreau');
         await wp([
             'eval',
-            `global $wpdb; $wpdb->delete( $wpdb->prefix . 'bn_subscriptions', array( 'user_id' => ${memberId} ) );` +
+            `global $wpdb; $wpdb->delete( $wpdb->prefix . 'bn_subscriptions', array( 'user_id' => ${memberId} ) ); wp_cache_flush();` +
                 ` \\BuddyNextPro\\Membership\\MembershipCapabilities::flush();`,
         ]);
     });
@@ -71,6 +71,7 @@ test.describe('pro / admin subscription overview', () => {
 
     test('admin sees the real subscription state and can assign a plan from nothing', async ({ page }) => {
         await page.setViewportSize({ width: 1280, height: 900 });
+        await page.context().clearCookies();
         await page.goto('/?autologin=1', { waitUntil: 'domcontentloaded' });
 
         const editUrl = `/wp-admin/admin.php?page=buddynext-members&view=edit-member&user_id=${memberId}`;

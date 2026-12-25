@@ -291,7 +291,8 @@ test.describe( 'admin / table layout contract @ phone', () => {
 							const text = node.textContent || '';
 							const re = /\S+/g;
 							for ( let m = re.exec( text ); m; m = re.exec( text ) ) {
-								if ( m[ 0 ].length < 3 ) {
+								// An email address has no word break; it wraps so the next columns stay in view (.bn-member-email).
+								if ( m[ 0 ].length < 3 || m[ 0 ].includes( '@' ) ) {
 									continue;
 								}
 								const range = document.createRange();

@@ -6,8 +6,8 @@ import { test, expect } from '../_fixtures/auth.fixture';
  * Roles: member
  *
  * In dark mode the primary button (Post, Follow) is filled from the accent in use, not from
- * BuddyNext's own hue, so a theme or Appearance accent keeps its colour. The label switches
- * with the fill: white on a deep accent, dark on a light one. Guarded with a red accent (the
+ * BuddyNext's own hue, so a theme or Appearance accent keeps its colour. The label is always
+ * white; a light accent is deepened until white reads on it. Guarded with a red accent (the
  * BuddyX default) and a yellow one, each read at 4.5 to 1 or better.
  *
  * The accent and dark mode are set on the page, so the check does not depend on the active
@@ -65,10 +65,10 @@ test.describe('dark primary button', () => {
         expect(ratio(bg, fg)).toBeGreaterThanOrEqual(4.5);
     });
 
-    test('J-828 a yellow accent stays yellow with a dark label', async ({ authenticatedPage: page }) => {
+    test('J-828 a yellow accent is deepened, keeps its hue and has a white label', async ({ authenticatedPage: page }) => {
         const { bg, fg } = await readPrimary(page, '#ffd400');
-        expect(bg[0] + bg[1], `fill ${bg} is not yellow`).toBeGreaterThan(bg[2] * 2 + 200);
-        expect(Math.max(...fg), `label ${fg} is not dark`).toBeLessThan(80);
+        expect(Math.min(bg[0], bg[1]), `fill ${bg} is not yellow`).toBeGreaterThan(bg[2] + 40);
+        expect(Math.min(...fg), `label ${fg} is not white`).toBeGreaterThan(200);
         expect(ratio(bg, fg)).toBeGreaterThanOrEqual(4.5);
     });
 });

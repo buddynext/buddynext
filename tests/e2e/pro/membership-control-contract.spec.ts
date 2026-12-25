@@ -188,6 +188,7 @@ test.describe('pro / membership control contract', () => {
                 await subscribe(source.key);
                 await setMarketSellable(market.sellable);
 
+                await page.context().clearCookies();
                 await page.goto(`/?autologin=${MEMBER}`, { waitUntil: 'domcontentloaded' });
                 await page.goto(PANEL, { waitUntil: 'domcontentloaded' });
 

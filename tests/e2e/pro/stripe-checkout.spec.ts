@@ -83,6 +83,7 @@ test.describe('pro / stripe checkout', () => {
             return;
         }
 
+        await page.context().clearCookies();
         await page.goto(`/?autologin=${MEMBER}`, { waitUntil: 'domcontentloaded' });
         await page.goto(pricingUrl, { waitUntil: 'domcontentloaded' });
 

@@ -104,6 +104,7 @@ test.describe('pro / gate content behind membership', () => {
         test(`a member without the plan is blocked, and with it sees the content, at ${width}px`, async ({ page }) => {
             await page.setViewportSize({ width, height: 900 });
 
+            await page.context().clearCookies();
             await page.goto(`/?autologin=${MEMBER_LOCKED}`, { waitUntil: 'domcontentloaded' });
             await page.goto(pageUrl, { waitUntil: 'domcontentloaded' });
 
@@ -119,6 +120,7 @@ test.describe('pro / gate content behind membership', () => {
             expect(href.trim(), 'the CTA must point somewhere real').not.toBe('');
             expect(href.trim()).not.toBe('#');
 
+            await page.context().clearCookies();
             await page.goto(`/?autologin=${MEMBER_UNLOCKED}`, { waitUntil: 'domcontentloaded' });
             await page.goto(pageUrl, { waitUntil: 'domcontentloaded' });
 
@@ -131,6 +133,7 @@ test.describe('pro / gate content behind membership', () => {
 
     test('an admin sees the content regardless of holding the plan', async ({ page }) => {
         await page.setViewportSize({ width: 1280, height: 900 });
+        await page.context().clearCookies();
         await page.goto('/?autologin=1', { waitUntil: 'domcontentloaded' });
         await page.goto(pageUrl, { waitUntil: 'domcontentloaded' });
 

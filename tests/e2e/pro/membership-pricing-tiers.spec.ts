@@ -78,6 +78,7 @@ test.describe('pro / pricing page lists real plans', () => {
     for (const width of [1280, 390]) {
         test(`the pricing page lists the plan and its price at ${width}px`, async ({ page }) => {
             await page.setViewportSize({ width, height: 900 });
+            await page.context().clearCookies();
             await page.goto(`/?autologin=${MEMBER}`, { waitUntil: 'domcontentloaded' });
             await page.goto(pricingUrl, { waitUntil: 'domcontentloaded' });
 

@@ -150,6 +150,8 @@ test.describe('profile / connections + messages (effect-based)', () => {
     });
 
     test('J-32 Message button opens/creates the DM thread with the member', async ({ page }, testInfo) => {
+        // An older thread would be opened as it is, and deleting it below would close it.
+        await purgeDirectConversation();
         await loginAs(page, A_LOGIN);
         await page.goto(memberUrl(B_LOGIN));
         await expect(page.locator(HERO).first()).toBeVisible();

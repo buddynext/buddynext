@@ -106,6 +106,7 @@ test.describe('pro / gate profile field groups behind a plan', () => {
 
     test('admin locks a profile group on a plan from the tier editor', async ({ page }) => {
         await page.setViewportSize({ width: 1280, height: 900 });
+        await page.context().clearCookies();
         await page.goto('/?autologin=1', { waitUntil: 'domcontentloaded' });
         await page.goto(`/wp-admin/admin.php?page=buddynext-monetization&tab=tiers&edit=${tierId}`, {
             waitUntil: 'domcontentloaded',
@@ -154,6 +155,7 @@ test.describe('pro / gate profile field groups behind a plan', () => {
                     ` \\BuddyNextPro\\Membership\\MembershipCapabilities::flush();`,
             ]);
 
+            await page.context().clearCookies();
             await page.goto(`/?autologin=${MEMBER_RESTRICTED}`, { waitUntil: 'domcontentloaded' });
             await page.goto(`/members/${MEMBER_RESTRICTED}/edit/`, { waitUntil: 'domcontentloaded' });
 
@@ -167,6 +169,7 @@ test.describe('pro / gate profile field groups behind a plan', () => {
             const own = await groupLocks(page, '/me/profile');
             expect(own[groupKey], `GET /me/profile groups[${groupKey}].locked for the restricted member`).toBe(true);
 
+            await page.context().clearCookies();
             await page.goto(`/?autologin=${MEMBER_DEFAULT}`, { waitUntil: 'domcontentloaded' });
             await page.goto(`/members/${MEMBER_DEFAULT}/edit/`, { waitUntil: 'domcontentloaded' });
 
