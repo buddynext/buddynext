@@ -328,9 +328,19 @@ For a member who pays by card (Stripe), the next charge moves to the same date, 
 
 A member does not have to cancel one plan and buy another to move between paid plans. From Settings > Membership they can use **Move to another plan**, and BuddyNext converts whatever time is left on their current plan into time on the new one - **no money changes hands for the switch itself**. Moving to a cheaper plan buys more days; moving to a pricier one buys fewer. This is deliberately not a refund-and-recharge: half of BuddyNext's memberships are billed by another system entirely (WooCommerce, a plan granted through Learnomy, and so on), and a rule that only works when BuddyNext holds the card would mean two different products. Converting time works the same way no matter who took the original payment.
 
+The time left counts for what the member paid for this period, before tax:
+
+- At full price, all of it moves across.
+- After a coupon or a partial refund, only the paid share does. Example: a $15 plan bought for $7.50 and moved the same day to a $5 plan gives about 45 days, not 90.
+- A plan you gave by hand, with no payment, counts at the plan's full price.
+- After a renewal at full price, an earlier coupon no longer matters.
+
+The same rule sets the days a member keeps when they switch the same plan from monthly to yearly.
+
 A change is refused, with a plain-language reason, when:
 
 - The member is still in a free trial (nothing has been paid for yet to convert).
+- A coupon paid for the whole current period, so there is no paid time to move. The member keeps the plan until it ends.
 - Their current plan never expires (a lifetime grant) - there is no remaining time to move, so this needs a manual switch.
 - Either plan is a one-time purchase with no billing term.
 - Either plan is priced in points rather than money, or the two plans use different currencies.
