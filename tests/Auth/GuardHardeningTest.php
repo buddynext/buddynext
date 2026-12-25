@@ -50,6 +50,40 @@ class GuardHardeningTest extends \WP_UnitTestCase {
 	}
 
 	/**
+	 * A sign-up stopped by another check keeps its question: the same answer works on the next try, once.
+	 */
+	public function test_a_blocked_attempt_does_not_use_up_the_answer(): void {
+		update_option( 'buddynext_reg_challenge', '1' );
+		$challenge = RegistrationGuard::issue_challenge();
+		$answered  = array(
+			'token'            => $this->token_aged( 10 ),
+			'challenge_token'  => $challenge['token'],
+			'challenge_answer' => $this->solve( $challenge['question'] ),
+		);
+		$guard     = new RegistrationGuard();
+
+		$blocked = $guard->check( $answered + $this->ctx( 'someone@mailinator.com' ) );
+		$this->assertWPError( $blocked );
+		$this->assertSame( 'bn_reg_spam', $blocked->get_error_code() );
+		$this->assertTrue( $guard->check( $answered + $this->ctx( 'someone@example.com' ) ) );
+
+		$again = $guard->check( $answered + $this->ctx( 'other@example.com' ) );
+		$this->assertWPError( $again );
+		$this->assertSame( 'bn_reg_challenge', $again->get_error_code() );
+	}
+
+	/**
+	 * A form token issued some seconds ago.
+	 *
+	 * @param int $seconds Age in seconds.
+	 * @return string
+	 */
+	private function token_aged( int $seconds ): string {
+		$ts = (string) ( time() - $seconds );
+		return base64_encode( $ts . '|' . hash_hmac( 'sha256', $ts, wp_salt( 'nonce' ) ) ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode
+	}
+
+	/**
 	 * REGRESSION: the rate limiter used to count only SUCCESSFUL registrations.
 	 * Every early return skipped the counter, so a bot that failed the checks was
 	 * never counted and could hammer the endpoint forever — the owner's

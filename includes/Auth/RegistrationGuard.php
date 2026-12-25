@@ -154,18 +154,7 @@ class RegistrationGuard {
 			}
 		}
 
-		// 3) Human check — in-house arithmetic challenge (opt-in). Form doors only.
-		if ( $has_form && self::challenge_enabled() ) {
-			$ok = self::verify_challenge(
-				(string) ( $ctx['challenge_token'] ?? '' ),
-				(string) ( $ctx['challenge_answer'] ?? '' )
-			);
-			if ( ! $ok ) {
-				return new WP_Error( 'bn_reg_challenge', __( 'That answer was not correct. Please solve the verification question and try again.', 'buddynext' ) );
-			}
-		}
-
-		// 4) Score-based signals. The honeypot and the time-trap are properties of
+		// 3) Score-based signals. The honeypot and the time-trap are properties of
 		// a rendered form; the disposable-domain check is a property of the email
 		// and therefore applies to every door.
 		$score = 0;
@@ -197,6 +186,19 @@ class RegistrationGuard {
 			 */
 			do_action( 'buddynext_registration_blocked', $ctx, $score );
 			return new WP_Error( 'bn_reg_spam', __( 'Your sign-up looked automated and was blocked. If this is a mistake, please try again.', 'buddynext' ) );
+		}
+
+		// 4) Human check — in-house arithmetic challenge (opt-in). Form doors only.
+		// Last, because a right answer is used up: a refusal after it would leave the
+		// page holding a question that can no longer be answered.
+		if ( $has_form && self::challenge_enabled() ) {
+			$ok = self::verify_challenge(
+				(string) ( $ctx['challenge_token'] ?? '' ),
+				(string) ( $ctx['challenge_answer'] ?? '' )
+			);
+			if ( ! $ok ) {
+				return new WP_Error( 'bn_reg_challenge', __( 'That answer was not correct. Please solve the verification question and try again.', 'buddynext' ) );
+			}
 		}
 
 		// The attempt was already counted above, before any check could reject it.

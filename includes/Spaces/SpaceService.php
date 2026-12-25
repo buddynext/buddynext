@@ -1173,7 +1173,8 @@ class SpaceService {
 	 *                       space was already converged. WP_Error on a
 	 *                       missing space (`space_not_found`), unknown user
 	 *                       (`invalid_owner`), unauthorised actor (`forbidden`),
-	 *                       banned heir (`heir_banned`), or a failed write
+	 *                       banned heir (`heir_banned`), suspended heir
+	 *                       (`heir_suspended`), or a failed write
 	 *                       (`assign_owner_failed`).
 	 */
 	public function assign_owner( int $space_id, int $new_owner_id, ?int $actor_id = null ): bool|WP_Error {
@@ -1221,6 +1222,11 @@ class SpaceService {
 		// status = 'banned' membership row), so it is the single check here.
 		if ( buddynext_service( 'permissions' )->is_space_banned( $new_owner_id, $space_id ) ) {
 			return new WP_Error( 'heir_banned', __( 'A banned member cannot be made the owner of this space.', 'buddynext' ), array( 'status' => 409 ) );
+		}
+
+		// A suspended owner is refused every space control, and the old owner has already lost theirs.
+		if ( buddynext_service( 'moderation' )->is_suspended( $new_owner_id ) ) {
+			return new WP_Error( 'heir_suspended', __( 'A suspended member cannot be made the owner of this space.', 'buddynext' ), array( 'status' => 409 ) );
 		}
 
 		$previous_owner_id = (int) ( $space['owner_id'] ?? 0 );

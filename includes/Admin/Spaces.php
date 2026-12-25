@@ -282,8 +282,9 @@ class Spaces extends AdminPageBase {
 			AdminPageBase::render_notice( __( 'Owner changed.', 'buddynext' ), 'success' );
 		} elseif ( '' !== $bn_owner_error ) {
 			$bn_owner_errors = array(
-				'not_found'   => __( 'No user has that username or email.', 'buddynext' ),
-				'heir_banned' => __( 'A banned member cannot be made the owner of this space.', 'buddynext' ),
+				'not_found'      => __( 'No user has that username or email.', 'buddynext' ),
+				'heir_banned'    => __( 'A banned member cannot be made the owner of this space.', 'buddynext' ),
+				'heir_suspended' => __( 'A suspended member cannot be made the owner of this space.', 'buddynext' ),
 			);
 			AdminPageBase::render_notice( $bn_owner_errors[ $bn_owner_error ] ?? __( 'The owner could not be changed.', 'buddynext' ), 'error' );
 		}

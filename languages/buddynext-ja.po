@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BuddyNext 1.3.5\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/buddynext\n"
-"POT-Creation-Date: 2026-12-25T14:50:18+00:00\n"
+"POT-Creation-Date: 2026-12-25T15:35:45+00:00\n"
 "PO-Revision-Date: 2026-07-08T06:01:07+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -212,8 +212,8 @@ msgstr "ゴミ箱に移動"
 #: includes/Admin/Members/ProfileFieldsManager.php:2241
 #: includes/Admin/Members/ProfileFieldsManager.php:2420
 #: includes/Admin/Members/ProfileFieldsManager.php:2484
-#: includes/Admin/NavManager.php:2357 includes/Admin/Spaces.php:911
-#: includes/Admin/Spaces.php:1091 includes/Admin/Spaces.php:1135
+#: includes/Admin/NavManager.php:2357 includes/Admin/Spaces.php:912
+#: includes/Admin/Spaces.php:1092 includes/Admin/Spaces.php:1136
 #: includes/Core/AssetService.php:1298 includes/Core/AssetService.php:1709
 #: includes/Core/AssetService.php:2045 includes/Core/PageRouter.php:2074
 #: includes/Media/MediaAssets.php:162 templates/notifications/index.php:430
@@ -294,7 +294,7 @@ msgstr[0] "%d件"
 msgid "%d items"
 msgstr "%d 件の項目"
 
-#: bootstrap.php:1553 includes/Admin/Spaces.php:1098
+#: bootstrap.php:1553 includes/Admin/Spaces.php:1099
 #: templates/partials/space-delete-confirm-modal.php:129
 msgid "Delete permanently"
 msgstr "完全に削除"
@@ -1823,12 +1823,12 @@ msgid "Try a different search, type, status or date range."
 msgstr "別の検索語、種類、ステータス、または日付範囲をお試しください。"
 
 #: includes/Admin/ActivityAdmin.php:248 includes/Admin/Members.php:2018
-#: includes/Admin/Spaces.php:538
+#: includes/Admin/Spaces.php:539
 msgid "Bulk action"
 msgstr "一括操作"
 
 #: includes/Admin/ActivityAdmin.php:250 includes/Admin/Members.php:2020
-#: includes/Admin/Spaces.php:540
+#: includes/Admin/Spaces.php:541
 msgid "Bulk actions"
 msgstr "一括操作"
 
@@ -1837,8 +1837,8 @@ msgstr "一括操作"
 #: includes/Admin/AnnouncementsAdmin.php:184
 #: includes/Admin/AnnouncementsAdmin.php:260
 #: includes/Admin/Members/MemberTypesManager.php:284
-#: includes/Admin/Spaces.php:543 includes/Admin/Spaces.php:755
-#: includes/Admin/Spaces.php:912 includes/Core/AssetService.php:1300
+#: includes/Admin/Spaces.php:544 includes/Admin/Spaces.php:756
+#: includes/Admin/Spaces.php:913 includes/Core/AssetService.php:1300
 #: includes/Core/AssetService.php:1937 includes/Core/AssetService.php:1983
 #: includes/Core/AssetService.php:2446 includes/Media/MediaAssets.php:190
 #: templates/notifications/index.php:427
@@ -1868,7 +1868,7 @@ msgid "Restore"
 msgstr "復元"
 
 #: includes/Admin/ActivityAdmin.php:255 includes/Admin/Members.php:2024
-#: includes/Admin/ModerationQueue.php:360 includes/Admin/Spaces.php:545
+#: includes/Admin/ModerationQueue.php:360 includes/Admin/Spaces.php:546
 #: includes/Core/AssetService.php:1725 includes/Core/AssetService.php:2046
 #: includes/Media/MediaAssets.php:163 templates/parts/filter-strip.php:201
 #: templates/parts/filter-strip.php:206
@@ -1892,8 +1892,8 @@ msgstr "コンテンツ"
 
 #: includes/Admin/ActivityAdmin.php:265 includes/Admin/ActivityAdmin.php:325
 #: includes/Admin/ModerationQueue.php:406
-#: includes/Admin/ModerationQueue.php:1187 includes/Admin/Spaces.php:554
-#: includes/Admin/Spaces.php:597 includes/Core/AssetService.php:2292
+#: includes/Admin/ModerationQueue.php:1187 includes/Admin/Spaces.php:555
+#: includes/Admin/Spaces.php:598 includes/Core/AssetService.php:2292
 #: includes/Privacy/PrivacyTools.php:937 includes/Privacy/PrivacyTools.php:1083
 #: includes/Sidebar/Providers/SpaceSidebarProvider.php:415
 #: templates/community-admin.php:1305 templates/partials/explore-card.php:148
@@ -1938,9 +1938,9 @@ msgstr "投稿日時"
 #: includes/Admin/ModerationQueue.php:255
 #: includes/Admin/ModerationQueue.php:408
 #: includes/Admin/ModerationQueue.php:718 includes/Admin/Settings.php:4078
-#: includes/Admin/Settings.php:4128 includes/Admin/Spaces.php:560
-#: includes/Admin/Spaces.php:680 includes/Admin/Spaces.php:855
-#: includes/Admin/Spaces.php:894
+#: includes/Admin/Settings.php:4128 includes/Admin/Spaces.php:561
+#: includes/Admin/Spaces.php:681 includes/Admin/Spaces.php:856
+#: includes/Admin/Spaces.php:895
 msgid "Actions"
 msgstr "操作"
 
@@ -1967,7 +1967,7 @@ msgstr "%1$s 件のリアクション、%2$s 件のコメント、%3$s 件のシ
 #: includes/Admin/Members/ApprovalManager.php:387
 #: includes/Admin/Members/MemberTypesManager.php:233
 #: includes/Admin/Settings.php:3980 includes/Admin/Settings.php:4104
-#: includes/Admin/Spaces.php:653 includes/Admin/Spaces.php:881
+#: includes/Admin/Spaces.php:654 includes/Admin/Spaces.php:882
 msgid "Show more details"
 msgstr "詳細を表示"
 
@@ -1976,7 +1976,7 @@ msgid "Reactions · Comments · Shares"
 msgstr "リアクション · コメント · シェア"
 
 #: includes/Admin/ActivityAdmin.php:346 includes/Admin/Members.php:2222
-#: includes/Admin/NavManager.php:283 includes/Admin/Spaces.php:685
+#: includes/Admin/NavManager.php:283 includes/Admin/Spaces.php:686
 #: includes/Core/PageRouter.php:2120
 #: includes/Notifications/IntegrationNotificationListener.php:324
 #: templates/partials/explore-card.php:129
@@ -1987,7 +1987,7 @@ msgstr "表示"
 
 #: includes/Admin/ActivityAdmin.php:348 includes/Admin/Members.php:2230
 #: includes/Admin/Members/MemberTypesManager.php:270
-#: includes/Admin/NavManager.php:285 includes/Admin/Spaces.php:898
+#: includes/Admin/NavManager.php:285 includes/Admin/Spaces.php:899
 #: includes/Core/AssetService.php:1299
 #: templates/partials/media-lightbox.php:163
 #: templates/partials/media-tab.php:240 templates/parts/article-card.php:104
@@ -2138,9 +2138,9 @@ msgstr "リンクのプレビューを削除（テキストのリンクは残り
 #: includes/Admin/Settings.php:511 includes/Admin/Settings.php:529
 #: includes/Admin/SetupChecklist.php:123 includes/Admin/SetupChecklist.php:192
 #: includes/Admin/SetupChecklist.php:449 includes/Admin/SetupChecklist.php:465
-#: includes/Admin/Spaces.php:1427 includes/Admin/Spaces.php:1479
-#: includes/Admin/Spaces.php:1523 includes/Admin/Spaces.php:1557
-#: includes/Admin/Spaces.php:1593 includes/Admin/ToolsTab.php:1075
+#: includes/Admin/Spaces.php:1428 includes/Admin/Spaces.php:1480
+#: includes/Admin/Spaces.php:1524 includes/Admin/Spaces.php:1558
+#: includes/Admin/Spaces.php:1594 includes/Admin/ToolsTab.php:1075
 #: includes/Demo/DemoAdmin.php:444 includes/Demo/DemoAdmin.php:461
 #: includes/Spaces/SpaceCategoryController.php:375
 msgid "You do not have permission to perform this action."
@@ -2402,7 +2402,7 @@ msgstr "はじめに"
 #: includes/Admin/Members/MemberTypesManager.php:237
 #: includes/Admin/ModerationQueue.php:322 includes/Admin/NavManager.php:1256
 #: includes/Admin/NavManager.php:2955 includes/Admin/SetupVideosScreen.php:37
-#: includes/Admin/Spaces.php:556 includes/Admin/Spaces.php:661
+#: includes/Admin/Spaces.php:557 includes/Admin/Spaces.php:662
 #: includes/Bridges/WPMediaVerseBridge.php:2444
 #: includes/Core/AssetService.php:2187 includes/Core/CoreHubs.php:78
 #: includes/Core/PageRouter.php:1339 includes/Core/PageRouter.php:1419
@@ -2437,8 +2437,8 @@ msgstr "メンバー"
 #: includes/Admin/NavManager.php:1386 includes/Admin/NavManager.php:2920
 #: includes/Admin/RolesTab.php:58 includes/Admin/Settings.php:2636
 #: includes/Admin/SetupVideosScreen.php:36 includes/Admin/Spaces.php:204
-#: includes/Admin/Spaces.php:426 includes/Admin/Spaces.php:852
-#: includes/Admin/Spaces.php:885 includes/Core/CoreHubs.php:79
+#: includes/Admin/Spaces.php:427 includes/Admin/Spaces.php:853
+#: includes/Admin/Spaces.php:886 includes/Core/CoreHubs.php:79
 #: includes/Core/FeatureRegistry.php:453 includes/Core/PageRouter.php:1340
 #: includes/Core/Plugin.php:983 includes/Core/SurfaceMeta.php:86
 #: includes/Nav/ShellNavService.php:93 includes/Nav/UserLinks.php:106
@@ -2684,7 +2684,7 @@ msgstr "初期設定に戻す"
 #: includes/Admin/AdminPageBase.php:994 includes/Admin/EmailEditor.php:1276
 #: includes/Admin/EmailEditor.php:1333
 #: includes/Admin/Members/ApprovalManager.php:417
-#: includes/Admin/Spaces.php:1072 includes/Admin/Spaces.php:1120
+#: includes/Admin/Spaces.php:1073 includes/Admin/Spaces.php:1121
 #: includes/Core/AssetService.php:1311 includes/Core/AssetService.php:1765
 #: includes/Core/PageRouter.php:2072
 #: templates/partials/create-space-modal.php:76
@@ -2776,8 +2776,8 @@ msgstr "フィードの投稿作成画面で「お知らせ」の種類を選ん
 msgid "Audience"
 msgstr "対象"
 
-#: includes/Admin/AnnouncementsAdmin.php:154 includes/Admin/Spaces.php:497
-#: includes/Admin/Spaces.php:601
+#: includes/Admin/AnnouncementsAdmin.php:154 includes/Admin/Spaces.php:498
+#: includes/Admin/Spaces.php:602
 #: includes/Sidebar/Providers/SpacesDirectorySidebarProvider.php:79
 msgid "Featured"
 msgstr "注目"
@@ -2798,13 +2798,13 @@ msgstr "スペース：%s"
 msgid "Space #%d"
 msgstr "スペース #%d"
 
-#: includes/Admin/AnnouncementsAdmin.php:179 includes/Admin/Spaces.php:542
-#: includes/Admin/Spaces.php:731
+#: includes/Admin/AnnouncementsAdmin.php:179 includes/Admin/Spaces.php:543
+#: includes/Admin/Spaces.php:732
 msgid "Unfeature"
 msgstr "注目を解除"
 
 #: includes/Admin/AnnouncementsAdmin.php:179 includes/Admin/Settings.php:616
-#: includes/Admin/Spaces.php:541 includes/Admin/Spaces.php:731
+#: includes/Admin/Spaces.php:542 includes/Admin/Spaces.php:732
 msgid "Feature"
 msgstr "注目に設定"
 
@@ -3940,7 +3940,7 @@ msgstr "すべてのメール"
 #: includes/Admin/EmailLog.php:392
 #: includes/Admin/IntegrationControlsAdmin.php:169
 #: includes/Admin/Members.php:1902 includes/Admin/Members/InviteManager.php:290
-#: includes/Admin/Spaces.php:462 templates/feed/explore.php:127
+#: includes/Admin/Spaces.php:463 templates/feed/explore.php:127
 #: templates/notifications/index.php:330 templates/parts/dm-rail.php:65
 #: templates/parts/space-members-panel.php:89 templates/search/results.php:377
 msgid "All"
@@ -4798,7 +4798,7 @@ msgstr "新しい順"
 msgid "Name A to Z"
 msgstr "名前 A から Z"
 
-#: includes/Admin/Members.php:1996 includes/Admin/Spaces.php:520
+#: includes/Admin/Members.php:1996 includes/Admin/Spaces.php:521
 #: includes/Profile/MemberDirectoryService.php:1196
 msgid "Recently active"
 msgstr "最近のアクティビティ順"
@@ -4866,7 +4866,7 @@ msgid "Last active"
 msgstr "最終アクティブ日時"
 
 #. translators: %s: name of the item being selected.
-#: includes/Admin/Members.php:2109 includes/Admin/Spaces.php:593
+#: includes/Admin/Members.php:2109 includes/Admin/Spaces.php:594
 #, php-format
 msgid "Select %s"
 msgstr "%s を選択"
@@ -4895,7 +4895,7 @@ msgstr "%s に参加"
 
 #. translators: %s: how long ago the member was last active, for example "3h ago".
 #. translators: %s: how long ago the space last had activity, for example "3h ago".
-#: includes/Admin/Members.php:2163 includes/Admin/Spaces.php:639
+#: includes/Admin/Members.php:2163 includes/Admin/Spaces.php:640
 #, php-format
 msgid "Active %s"
 msgstr "%s にアクティブ"
@@ -4920,7 +4920,7 @@ msgstr "承認"
 #. translators: %s: member type name.
 #: includes/Admin/Members.php:2242
 #: includes/Admin/Members/MemberTypesManager.php:272
-#: includes/Admin/Spaces.php:705 templates/parts/member-card.php:215
+#: includes/Admin/Spaces.php:706 templates/parts/member-card.php:215
 #: templates/parts/space-members-body.php:370
 #, php-format
 msgid "More actions for %s"
@@ -5746,7 +5746,7 @@ msgstr "定義済みのタイプ"
 #: includes/Admin/Members/MemberTypesManager.php:222
 #: includes/Admin/Members/MemberTypesManager.php:363
 #: includes/Admin/Members/ProfileFieldsManager.php:1848
-#: includes/Admin/Spaces.php:555 includes/Admin/Spaces.php:656
+#: includes/Admin/Spaces.php:556 includes/Admin/Spaces.php:657
 #: includes/Privacy/PrivacyTools.php:885 includes/Privacy/PrivacyTools.php:1211
 #: includes/Privacy/PrivacyTools.php:1265
 #: templates/partials/create-space-modal.php:122
@@ -5755,14 +5755,14 @@ msgstr "タイプ"
 
 #: includes/Admin/Members/MemberTypesManager.php:212
 #: includes/Admin/Members/MemberTypesManager.php:236
-#: includes/Admin/Spaces.php:851 includes/Admin/Spaces.php:884
+#: includes/Admin/Spaces.php:852 includes/Admin/Spaces.php:885
 #: templates/parts/taxonomy-editor.php:126
 msgid "Slug"
 msgstr "スラッグ"
 
 #: includes/Admin/Members/MemberTypesManager.php:214
 #: includes/Admin/Members/MemberTypesManager.php:238
-#: includes/Admin/Spaces.php:853 includes/Admin/Spaces.php:886
+#: includes/Admin/Spaces.php:854 includes/Admin/Spaces.php:887
 msgid "Directory"
 msgstr "ディレクトリ"
 
@@ -5772,13 +5772,13 @@ msgid "Self-Select"
 msgstr "自己選択"
 
 #: includes/Admin/Members/MemberTypesManager.php:240
-#: includes/Admin/Spaces.php:888 includes/Profile/FieldType.php:1764
+#: includes/Admin/Spaces.php:889 includes/Profile/FieldType.php:1764
 #: includes/Profile/FieldType.php:2404
 msgid "Yes"
 msgstr "はい"
 
 #: includes/Admin/Members/MemberTypesManager.php:242
-#: includes/Admin/Spaces.php:890 includes/Profile/FieldType.php:2404
+#: includes/Admin/Spaces.php:891 includes/Profile/FieldType.php:2404
 msgid "No"
 msgstr "いいえ"
 
@@ -6152,12 +6152,12 @@ msgid "Visible to"
 msgstr "表示対象"
 
 #: includes/Admin/Members/ProfileFieldsManager.php:1877
-#: includes/Admin/Spaces.php:405 assets/js/admin/spaces.js:335
+#: includes/Admin/Spaces.php:406 assets/js/admin/spaces.js:335
 msgid "Move up"
 msgstr "上へ移動"
 
 #: includes/Admin/Members/ProfileFieldsManager.php:1886
-#: includes/Admin/Spaces.php:406 assets/js/admin/spaces.js:335
+#: includes/Admin/Spaces.php:407 assets/js/admin/spaces.js:335
 msgid "Move down"
 msgstr "下へ移動"
 
@@ -6454,8 +6454,8 @@ msgstr "理由で絞り込む"
 msgid "All reasons"
 msgstr "すべての理由"
 
-#: includes/Admin/ModerationQueue.php:354 includes/Admin/Spaces.php:854
-#: includes/Admin/Spaces.php:893
+#: includes/Admin/ModerationQueue.php:354 includes/Admin/Spaces.php:855
+#: includes/Admin/Spaces.php:894
 msgid "Sort"
 msgstr "並び替え"
 
@@ -9490,7 +9490,7 @@ msgid "Each endpoint has its own signing secret. The host receives JSON with `ev
 msgstr "各エンドポイントには個別の署名用シークレットがあります。送信先のホストは、`event`、`timestamp`、`data` を含む JSON と、検証用の `X-BuddyNext-Signature` ヘッダーを受け取ります。"
 
 #: includes/Admin/Settings.php:4077 includes/Admin/Settings.php:4127
-#: includes/Admin/Spaces.php:559 includes/Admin/Spaces.php:679
+#: includes/Admin/Spaces.php:560 includes/Admin/Spaces.php:680
 #: includes/Onboarding/SetupWizard.php:1403
 #: templates/parts/space-about-panel.php:164
 #: templates/parts/space-header.php:84
@@ -10243,7 +10243,7 @@ msgstr "コミュニティスペース"
 msgid "Spaces admin sections"
 msgstr "スペース管理のセクション"
 
-#: includes/Admin/Spaces.php:207 includes/Admin/Spaces.php:843
+#: includes/Admin/Spaces.php:207 includes/Admin/Spaces.php:844
 msgid "Categories"
 msgstr "カテゴリ"
 
@@ -10267,342 +10267,346 @@ msgstr "オーナーを変更しました。"
 msgid "No user has that username or email."
 msgstr "そのユーザー名またはメールアドレスのユーザーは存在しません。"
 
-#: includes/Admin/Spaces.php:286 includes/Spaces/SpaceService.php:1223
+#: includes/Admin/Spaces.php:286 includes/Spaces/SpaceService.php:1224
 msgid "A banned member cannot be made the owner of this space."
 msgstr "追放されたメンバーをこのスペースのオーナーにすることはできません。"
 
-#: includes/Admin/Spaces.php:288
+#: includes/Admin/Spaces.php:287 includes/Spaces/SpaceService.php:1229
+msgid "A suspended member cannot be made the owner of this space."
+msgstr "停止中のメンバーをこのスペースのオーナーにすることはできません。"
+
+#: includes/Admin/Spaces.php:289
 msgid "The owner could not be changed."
 msgstr "オーナーを変更できませんでした。"
 
 #. translators: %d: maximum number of featured spaces.
-#: includes/Admin/Spaces.php:298
+#: includes/Admin/Spaces.php:299
 #, php-format
 msgid "You can feature up to %d spaces. Unfeature one first."
 msgstr "おすすめに設定できるスペースは最大 %d 件です。先におすすめを解除してください。"
 
-#: includes/Admin/Spaces.php:306
+#: includes/Admin/Spaces.php:307
 msgid "Sub-spaces cannot be featured, because featured spaces show top-level spaces only. Feature its parent space instead."
 msgstr "サブスペースはおすすめに設定できません。おすすめスペースには最上位のスペースのみが表示されるためです。代わりに親スペースをおすすめに設定してください。"
 
-#: includes/Admin/Spaces.php:312
+#: includes/Admin/Spaces.php:313
 msgid "Space featured."
 msgstr "スペースをおすすめに設定しました。"
 
-#: includes/Admin/Spaces.php:312
+#: includes/Admin/Spaces.php:313
 msgid "Space unfeatured."
 msgstr "スペースのおすすめを解除しました。"
 
-#: includes/Admin/Spaces.php:315
+#: includes/Admin/Spaces.php:316
 msgid "The space could not be deleted. It may already be gone."
 msgstr "スペースを削除できませんでした。すでに削除されている可能性があります。"
 
-#: includes/Admin/Spaces.php:336
+#: includes/Admin/Spaces.php:337
 msgid "Total spaces"
 msgstr "スペースの合計"
 
-#: includes/Admin/Spaces.php:340 includes/Spaces/SpaceTypeRegistry.php:72
+#: includes/Admin/Spaces.php:341 includes/Spaces/SpaceTypeRegistry.php:72
 #: templates/parts/hashtag-posts-list.php:167
 #: templates/parts/notification-row.php:248
 msgid "Open"
 msgstr "公開"
 
-#: includes/Admin/Spaces.php:344 includes/Spaces/SpaceTypeRegistry.php:78
+#: includes/Admin/Spaces.php:345 includes/Spaces/SpaceTypeRegistry.php:78
 msgid "Private"
 msgstr "非公開"
 
-#: includes/Admin/Spaces.php:348 includes/Spaces/SpaceTypeRegistry.php:84
+#: includes/Admin/Spaces.php:349 includes/Spaces/SpaceTypeRegistry.php:84
 msgid "Secret"
 msgstr "シークレット"
 
-#: includes/Admin/Spaces.php:387 templates/spaces/directory.php:439
+#: includes/Admin/Spaces.php:388 templates/spaces/directory.php:439
 #: templates/spaces/directory.php:440
 msgid "Featured spaces"
 msgstr "おすすめのスペース"
 
 #. translators: %d: maximum number of featured spaces.
-#: includes/Admin/Spaces.php:394
+#: includes/Admin/Spaces.php:395
 #, php-format
 msgid "Shown first in the Spaces directory sidebar and in new-member onboarding. Private and secret spaces are only shown to people who can see them. Up to %d spaces."
 msgstr "スペースディレクトリのサイドバーと新規メンバーのオンボーディングで最初に表示されます。非公開および秘密のスペースは、閲覧権限のあるユーザーにのみ表示されます。最大 %d 件まで設定できます。"
 
-#: includes/Admin/Spaces.php:407 assets/js/admin/spaces.js:335
+#: includes/Admin/Spaces.php:408 assets/js/admin/spaces.js:335
 msgid "Remove from featured"
 msgstr "おすすめから削除"
 
-#: includes/Admin/Spaces.php:413
+#: includes/Admin/Spaces.php:414
 msgid "Nothing is featured yet. Search below, or use the “…” menu on any space in the list."
 msgstr "おすすめはまだありません。下で検索するか、リスト内のスペースの「…」メニューを使ってください。"
 
-#: includes/Admin/Spaces.php:416
+#: includes/Admin/Spaces.php:417
 msgid "Add a space by name"
 msgstr "名前でスペースを追加"
 
-#: includes/Admin/Spaces.php:417
+#: includes/Admin/Spaces.php:418
 msgid "Add a space by name…"
 msgstr "名前でスペースを追加…"
 
-#: includes/Admin/Spaces.php:436 templates/spaces/directory.php:289
+#: includes/Admin/Spaces.php:437 templates/spaces/directory.php:289
 msgid "Search spaces"
 msgstr "スペースを検索"
 
-#: includes/Admin/Spaces.php:443 templates/spaces/directory.php:288
+#: includes/Admin/Spaces.php:444 templates/spaces/directory.php:288
 msgid "Search spaces…"
 msgstr "スペースを検索…"
 
-#: includes/Admin/Spaces.php:447
+#: includes/Admin/Spaces.php:448
 msgid "Filter spaces by visibility"
 msgstr "公開設定でスペースを絞り込む"
 
-#: includes/Admin/Spaces.php:511 templates/spaces/directory.php:394
+#: includes/Admin/Spaces.php:512 templates/spaces/directory.php:394
 msgid "Sort spaces"
 msgstr "スペースを並び替え"
 
-#: includes/Admin/Spaces.php:515 templates/spaces/directory.php:208
+#: includes/Admin/Spaces.php:516 templates/spaces/directory.php:208
 #: assets/js/blocks.js:368 assets/js/blocks.js:384
 msgid "Newest"
 msgstr "新しい順"
 
-#: includes/Admin/Spaces.php:552
+#: includes/Admin/Spaces.php:553
 msgid "Select all spaces"
 msgstr "すべてのスペースを選択"
 
-#: includes/Admin/Spaces.php:557 includes/Admin/Spaces.php:662
+#: includes/Admin/Spaces.php:558 includes/Admin/Spaces.php:663
 msgid "Join requests"
 msgstr "参加リクエスト"
 
-#: includes/Admin/Spaces.php:558 includes/Admin/Spaces.php:669
+#: includes/Admin/Spaces.php:559 includes/Admin/Spaces.php:670
 msgid "Last activity"
 msgstr "最終アクティビティ"
 
-#: includes/Admin/Spaces.php:568
+#: includes/Admin/Spaces.php:569
 msgid "No spaces found"
 msgstr "スペースが見つかりません"
 
-#: includes/Admin/Spaces.php:569
+#: includes/Admin/Spaces.php:570
 msgid "Try a different search or type filter."
 msgstr "別のキーワードまたは種類のフィルターをお試しください。"
 
-#: includes/Admin/Spaces.php:604
+#: includes/Admin/Spaces.php:605
 msgid "Deleting"
 msgstr "削除中"
 
-#: includes/Admin/Spaces.php:606 templates/parts/space-hero.php:194
+#: includes/Admin/Spaces.php:607 templates/parts/space-hero.php:194
 #: templates/parts/space-hero.php:197
 msgid "Archived"
 msgstr "アーカイブ済み"
 
 #. translators: %s: parent space name
-#: includes/Admin/Spaces.php:613
+#: includes/Admin/Spaces.php:614
 #, php-format
 msgid "Sub-space of %s"
 msgstr "%s のサブスペース"
 
 #. translators: %s: owner profile link
-#: includes/Admin/Spaces.php:626
+#: includes/Admin/Spaces.php:627
 #, php-format
 msgid "Owner: %s"
 msgstr "オーナー: %s"
 
 #. translators: %s: date the space was created.
 #. translators: %s is the formatted date.
-#: includes/Admin/Spaces.php:646
+#: includes/Admin/Spaces.php:647
 #: includes/Sidebar/Providers/SpaceSidebarProvider.php:373
 #, php-format
 msgid "Created %s"
 msgstr "%s に作成"
 
-#: includes/Admin/Spaces.php:675 templates/spaces/directory.php:717
+#: includes/Admin/Spaces.php:676 templates/spaces/directory.php:717
 #: templates/spaces/moderation.php:592
 msgid "No activity yet"
 msgstr "まだアクティビティがありません"
 
-#: includes/Admin/Spaces.php:690 includes/Core/AssetService.php:1652
+#: includes/Admin/Spaces.php:691 includes/Core/AssetService.php:1652
 #: templates/parts/settings-account-fields.php:351
 #: templates/parts/space-hero.php:296 templates/parts/space-join-action.php:68
 msgid "Manage"
 msgstr "管理"
 
-#: includes/Admin/Spaces.php:719
+#: includes/Admin/Spaces.php:720
 msgid "Unarchive"
 msgstr "アーカイブを解除"
 
-#: includes/Admin/Spaces.php:719
+#: includes/Admin/Spaces.php:720
 msgid "Archive"
 msgstr "アーカイブ"
 
-#: includes/Admin/Spaces.php:741 includes/Admin/Spaces.php:1119
-#: includes/Admin/Spaces.php:1136
+#: includes/Admin/Spaces.php:742 includes/Admin/Spaces.php:1120
+#: includes/Admin/Spaces.php:1137
 msgid "Change owner"
 msgstr "オーナーを変更"
 
-#: includes/Admin/Spaces.php:755
+#: includes/Admin/Spaces.php:756
 msgid "Finish deleting"
 msgstr "削除を完了"
 
-#: includes/Admin/Spaces.php:788
+#: includes/Admin/Spaces.php:789
 msgid "Spaces pagination"
 msgstr "スペースのページ送り"
 
-#: includes/Admin/Spaces.php:826
+#: includes/Admin/Spaces.php:827
 msgid "Category saved."
 msgstr "カテゴリーを保存しました。"
 
-#: includes/Admin/Spaces.php:828
+#: includes/Admin/Spaces.php:829
 msgid "Category deleted."
 msgstr "カテゴリーを削除しました。"
 
-#: includes/Admin/Spaces.php:830
+#: includes/Admin/Spaces.php:831
 msgid "Could not save category. Check that the name is set and the slug is unique."
 msgstr "カテゴリーを保存できませんでした。名前が入力されているか、スラッグが重複していないかを確認してください。"
 
-#: includes/Admin/Spaces.php:850 includes/Admin/Spaces.php:871
+#: includes/Admin/Spaces.php:851 includes/Admin/Spaces.php:872
 #: templates/partials/create-space-modal.php:153
 #: templates/parts/space-about-panel.php:123
 #: templates/parts/space-settings-panel-general.php:350
 msgid "Category"
 msgstr "カテゴリー"
 
-#: includes/Admin/Spaces.php:863
+#: includes/Admin/Spaces.php:864
 msgid "No categories yet"
 msgstr "カテゴリーはまだありません"
 
-#: includes/Admin/Spaces.php:864
+#: includes/Admin/Spaces.php:865
 msgid "Create one below."
 msgstr "以下で作成してください。"
 
-#: includes/Admin/Spaces.php:908
+#: includes/Admin/Spaces.php:909
 msgid "Delete this category? Spaces using it will be uncategorised."
 msgstr "このカテゴリーを削除しますか？ このカテゴリーを使用しているスペースは、未分類になります。"
 
-#: includes/Admin/Spaces.php:909
+#: includes/Admin/Spaces.php:910
 msgid "Delete category?"
 msgstr "カテゴリーを削除しますか？"
 
-#: includes/Admin/Spaces.php:910
+#: includes/Admin/Spaces.php:911
 msgid "Delete category"
 msgstr "カテゴリーを削除"
 
-#: includes/Admin/Spaces.php:935
+#: includes/Admin/Spaces.php:936
 msgid "Edit category"
 msgstr "カテゴリーを編集"
 
-#: includes/Admin/Spaces.php:935
+#: includes/Admin/Spaces.php:936
 msgid "Add a category"
 msgstr "カテゴリーを追加"
 
-#: includes/Admin/Spaces.php:943
+#: includes/Admin/Spaces.php:944
 msgid "Use for"
 msgstr "使用対象"
 
-#: includes/Admin/Spaces.php:945
+#: includes/Admin/Spaces.php:946
 msgid "Main spaces and subspaces"
 msgstr "メインスペースとサブスペース"
 
-#: includes/Admin/Spaces.php:946
+#: includes/Admin/Spaces.php:947
 msgid "Main spaces only"
 msgstr "メインスペースのみ"
 
-#: includes/Admin/Spaces.php:947
+#: includes/Admin/Spaces.php:948
 msgid "Subspaces only"
 msgstr "サブスペースのみ"
 
-#: includes/Admin/Spaces.php:950
+#: includes/Admin/Spaces.php:951
 msgid "Where members can pick this category when they create or edit a space."
 msgstr "メンバーがスペースを作成または編集するときに、このカテゴリを選択できる場所です。"
 
-#: includes/Admin/Spaces.php:956
+#: includes/Admin/Spaces.php:957
 msgid "Show in the spaces directory"
 msgstr "スペースディレクトリに表示"
 
-#: includes/Admin/Spaces.php:957
+#: includes/Admin/Spaces.php:958
 msgid "On: a directory filter, and an interest members can pick unless it is for subspaces only. Off: the category and every space in it leave the spaces directory and every spaces list (My spaces included), for everyone; its spaces still open from a direct link."
 msgstr "オン：ディレクトリのフィルターになり、サブスペース専用でない限りメンバーが選べる興味になります。オフ：カテゴリーとその中のすべてのスペースが、全員に対してスペースディレクトリとすべてのスペース一覧（マイスペースを含む）から外れます。スペースは直接リンクからは引き続き開けます。"
 
-#: includes/Admin/Spaces.php:982 includes/Admin/Spaces.php:1025
+#: includes/Admin/Spaces.php:983 includes/Admin/Spaces.php:1026
 msgid "You do not have permission to manage categories."
 msgstr "カテゴリーを管理する権限がありません。"
 
-#: includes/Admin/Spaces.php:1067
+#: includes/Admin/Spaces.php:1068
 #: templates/partials/space-delete-confirm-modal.php:45
 #: assets/js/admin/spaces.js:35
 msgid "Delete this space?"
 msgid_plural "Delete these spaces?"
 msgstr[0] "このスペースを削除しますか？"
 
-#: includes/Admin/Spaces.php:1080
+#: includes/Admin/Spaces.php:1081
 #: templates/partials/space-delete-confirm-modal.php:57
 msgid "This permanently deletes the space, all of its posts, and all member relationships. This cannot be undone."
 msgstr "この操作により、スペース、そのすべての投稿、およびすべてのメンバー間の関係が完全に削除されます。この操作は元に戻せません。"
 
-#: includes/Admin/Spaces.php:1082
+#: includes/Admin/Spaces.php:1083
 msgid "A big space disappears at once and is cleared away in the background, which can take a few minutes. Not sure? Close this and use Archive instead: it keeps everything and makes the space read-only."
 msgstr "大きなスペースはすぐに表示されなくなり、バックグラウンドで片付けられるため、数分かかることがあります。迷う場合は、これを閉じて代わりにアーカイブを使ってください。すべてを保持し、スペースを読み取り専用にします。"
 
-#: includes/Admin/Spaces.php:1126
+#: includes/Admin/Spaces.php:1127
 #: templates/parts/space-settings-panel-danger.php:218
 msgid "New owner"
 msgstr "新しいオーナー"
 
-#: includes/Admin/Spaces.php:1129
+#: includes/Admin/Spaces.php:1130
 msgid "Type 3 letters of a name"
 msgstr "名前の3文字以上を入力"
 
-#: includes/Admin/Spaces.php:1132
+#: includes/Admin/Spaces.php:1133
 msgid "Pick from the list. A full username or email also works. Any user who is not banned from this space can be the owner; the current owner becomes a member."
 msgstr "一覧から選択してください。ユーザー名やメールアドレスの全体を入力することもできます。このスペースから追放されていないユーザーであれば、誰でもオーナーに指定できます。現在のオーナーはメンバーになります。"
 
 #. translators: %d: number of spaces deleted.
-#: includes/Admin/Spaces.php:1369
+#: includes/Admin/Spaces.php:1370
 #, php-format
 msgid "%d space deleted."
 msgid_plural "%d spaces deleted."
 msgstr[0] "%d 件のスペースを削除しました。"
 
 #. translators: %d: number of spaces that could not be deleted.
-#: includes/Admin/Spaces.php:1372
+#: includes/Admin/Spaces.php:1373
 #, php-format
 msgid "%d could not be deleted. It may already be gone."
 msgid_plural "%d could not be deleted. They may already be gone."
 msgstr[0] "%d 件を削除できませんでした。すでに削除されている可能性があります。"
 
 #. translators: %d: number of spaces unfeatured.
-#: includes/Admin/Spaces.php:1378
+#: includes/Admin/Spaces.php:1379
 #, php-format
 msgid "%d space unfeatured."
 msgid_plural "%d spaces unfeatured."
 msgstr[0] "%d 件のスペースのおすすめを解除しました。"
 
 #. translators: %d: number of selected spaces that were not featured.
-#: includes/Admin/Spaces.php:1381
+#: includes/Admin/Spaces.php:1382
 #, php-format
 msgid "%d was not featured."
 msgid_plural "%d were not featured."
 msgstr[0] "%d 件はおすすめではありませんでした。"
 
 #. translators: %d: number of spaces featured.
-#: includes/Admin/Spaces.php:1387
+#: includes/Admin/Spaces.php:1388
 #, php-format
 msgid "%d space featured."
 msgid_plural "%d spaces featured."
 msgstr[0] "%d 件のスペースをおすすめに設定しました。"
 
 #. translators: 1: maximum number of featured spaces, 2: number of spaces skipped.
-#: includes/Admin/Spaces.php:1391
+#: includes/Admin/Spaces.php:1392
 #, php-format
 msgid "You can feature up to %1$d spaces, so %2$d was skipped. Unfeature one first."
 msgid_plural "You can feature up to %1$d spaces, so %2$d were skipped. Unfeature one first."
 msgstr[0] "おすすめにできるスペースは最大 %1$d 件のため、%2$d 件をスキップしました。先に1件のおすすめを解除してください。"
 
 #. translators: %d: number of selected spaces already featured.
-#: includes/Admin/Spaces.php:1398
+#: includes/Admin/Spaces.php:1399
 #, php-format
 msgid "%d was already featured."
 msgid_plural "%d were already featured."
 msgstr[0] "%d 件はすでにおすすめでした。"
 
 #. translators: %d: number of sub-spaces skipped.
-#: includes/Admin/Spaces.php:1402
+#: includes/Admin/Spaces.php:1403
 #, php-format
 msgid "%d sub-space was skipped, because featured spaces show top-level spaces only."
 msgid_plural "%d sub-spaces were skipped, because featured spaces show top-level spaces only."
@@ -11600,75 +11604,75 @@ msgstr "お使いのネットワークからの新規登録は許可されてい
 msgid "Too many sign-up attempts from your network. Please wait a few minutes and try again."
 msgstr "お使いのネットワークからの登録試行が多すぎます。数分待ってから、もう一度お試しください。"
 
-#: includes/Auth/RegistrationGuard.php:164
-msgid "That answer was not correct. Please solve the verification question and try again."
-msgstr "回答が正しくありません。確認の質問に答えて、もう一度お試しください。"
-
-#: includes/Auth/RegistrationGuard.php:199
+#: includes/Auth/RegistrationGuard.php:188
 msgid "Your sign-up looked automated and was blocked. If this is a mistake, please try again."
 msgstr "自動化された登録と判断され、ブロックされました。誤りの場合は、もう一度お試しください。"
 
-#: includes/Auth/RegistrationGuard.php:278 includes/Auth/SocialLogin.php:1451
+#: includes/Auth/RegistrationGuard.php:200
+msgid "That answer was not correct. Please solve the verification question and try again."
+msgstr "回答が正しくありません。確認の質問に答えて、もう一度お試しください。"
+
+#: includes/Auth/RegistrationGuard.php:280 includes/Auth/SocialLogin.php:1451
 msgid "Sign-ups here need an email address from an approved domain."
 msgstr "こちらへの新規登録には、承認されたドメインのメールアドレスが必要です。"
 
 #. translators: %s: the email domain, e.g. example.com
-#: includes/Auth/RegistrationGuard.php:290
+#: includes/Auth/RegistrationGuard.php:292
 #, php-format
 msgid "Sign-ups from @%s are not accepted. Please use a different email address."
 msgstr "@%s からの登録は受け付けていません。別のメールアドレスをご利用ください。"
 
-#: includes/Auth/RegistrationGuard.php:291 includes/Auth/SocialLogin.php:1452
+#: includes/Auth/RegistrationGuard.php:293 includes/Auth/SocialLogin.php:1452
 msgid "Sign-ups from that email domain are not accepted. Please use a different email address."
 msgstr "そのメールドメインからの登録は受け付けていません。別のメールアドレスをご利用ください。"
 
-#: includes/Auth/RegistrationGuard.php:315
+#: includes/Auth/RegistrationGuard.php:317
 msgid "That email address cannot be used to sign up here."
 msgstr "このメールアドレスでは登録できません。"
 
-#: includes/Auth/RegistrationGuard.php:394
+#: includes/Auth/RegistrationGuard.php:396
 msgid "Access from your network is not allowed."
 msgstr "お使いのネットワークからのアクセスは許可されていません。"
 
 #. translators: 1: first number as a word, 2: second number as a word.
-#: includes/Auth/RegistrationGuard.php:543
+#: includes/Auth/RegistrationGuard.php:545
 #, php-format
 msgid "What is %1$s plus %2$s?"
 msgstr "%1$sに%2$sを足すといくつですか？"
 
-#: includes/Auth/RegistrationGuard.php:653
+#: includes/Auth/RegistrationGuard.php:655
 msgid "one"
 msgstr "1"
 
-#: includes/Auth/RegistrationGuard.php:654
+#: includes/Auth/RegistrationGuard.php:656
 msgid "two"
 msgstr "2"
 
-#: includes/Auth/RegistrationGuard.php:655
+#: includes/Auth/RegistrationGuard.php:657
 msgid "three"
 msgstr "3"
 
-#: includes/Auth/RegistrationGuard.php:656
+#: includes/Auth/RegistrationGuard.php:658
 msgid "four"
 msgstr "4"
 
-#: includes/Auth/RegistrationGuard.php:657
+#: includes/Auth/RegistrationGuard.php:659
 msgid "five"
 msgstr "5"
 
-#: includes/Auth/RegistrationGuard.php:658
+#: includes/Auth/RegistrationGuard.php:660
 msgid "six"
 msgstr "6"
 
-#: includes/Auth/RegistrationGuard.php:659
+#: includes/Auth/RegistrationGuard.php:661
 msgid "seven"
 msgstr "7"
 
-#: includes/Auth/RegistrationGuard.php:660
+#: includes/Auth/RegistrationGuard.php:662
 msgid "eight"
 msgstr "8"
 
-#: includes/Auth/RegistrationGuard.php:661
+#: includes/Auth/RegistrationGuard.php:663
 msgid "nine"
 msgstr "9"
 
@@ -12260,7 +12264,7 @@ msgid "This space is by invitation only. Ask its owner to invite you to the spac
 msgstr "このスペースは招待制です。オーナーにスペースへの招待を依頼してください。"
 
 #: includes/Bridges/JetonomyBridge.php:2445
-#: includes/Spaces/SpaceMemberService.php:3282
+#: includes/Spaces/SpaceMemberService.php:3286
 msgid "This member cannot join this space, so the request stays pending."
 msgstr "このメンバーはこのスペースに参加できないため、リクエストは保留のままになります。"
 
@@ -12404,9 +12408,9 @@ msgstr "ディスカッションへの返信 #%d"
 #: includes/Spaces/SpaceController.php:3747
 #: includes/Spaces/SpaceController.php:4061
 #: includes/Spaces/SpaceLinksController.php:77
-#: includes/Spaces/SpaceMemberService.php:2571
+#: includes/Spaces/SpaceMemberService.php:2575
 #: includes/Spaces/SpaceService.php:795 includes/Spaces/SpaceService.php:981
-#: includes/Spaces/SpaceService.php:1184 includes/Spaces/SpaceService.php:1547
+#: includes/Spaces/SpaceService.php:1185 includes/Spaces/SpaceService.php:1553
 #: templates/spaces/admin.php:38 templates/spaces/admin.php:44
 #: templates/spaces/home.php:36 templates/spaces/home.php:46
 #: templates/spaces/members.php:32 templates/spaces/members.php:40
@@ -14244,7 +14248,7 @@ msgstr "新しいオーナーを選択してください。"
 msgid "Ownership transferred."
 msgstr "オーナー権限を移譲しました。"
 
-#: includes/Core/AssetService.php:1741 includes/Spaces/SpaceService.php:1474
+#: includes/Core/AssetService.php:1741 includes/Spaces/SpaceService.php:1480
 msgid "Could not transfer ownership."
 msgstr "オーナー権限を移譲できませんでした。"
 
@@ -14328,7 +14332,7 @@ msgid "Could not create the space."
 msgstr "スペースを作成できませんでした。"
 
 #: includes/Core/AssetService.php:1763
-#: includes/Spaces/SpaceMemberService.php:3215
+#: includes/Spaces/SpaceMemberService.php:3219
 #: templates/parts/event-teaser-action.php:32 templates/profile/edit.php:451
 #: templates/spaces/paywall.php:41
 msgid "See plans"
@@ -17040,7 +17044,7 @@ msgstr "このコミュニティは非公開です。閲覧するにはログイ
 #: includes/Core/RoleService.php:167
 #: includes/Moderation/ModerationService.php:2574
 #: includes/Moderation/ModerationService.php:2773
-#: includes/Spaces/SpaceMemberService.php:2750
+#: includes/Spaces/SpaceMemberService.php:2754
 msgid "You cannot take moderation action against someone with more authority than you."
 msgstr "自分より権限が上のユーザーに対してモデレーション操作を行うことはできません。"
 
@@ -18288,7 +18292,7 @@ msgid "Your account is suspended and cannot interact with content."
 msgstr "お使いのアカウントは停止されているため、コンテンツを操作できません。"
 
 #: includes/Moderation/ModerationController.php:288
-#: includes/Moderation/ModerationService.php:4079
+#: includes/Moderation/ModerationService.php:4100
 msgid "You do not have permission to action reports."
 msgstr "通報に対応する権限がありません。"
 
@@ -18350,8 +18354,8 @@ msgstr "このメンバーに警告を出すことはできません。"
 
 #: includes/Moderation/ModerationController.php:1704
 #: includes/Moderation/ModerationController.php:1738
-#: includes/Moderation/ModerationService.php:4542
-#: includes/Moderation/ModerationService.php:4894
+#: includes/Moderation/ModerationService.php:4563
+#: includes/Moderation/ModerationService.php:4915
 msgid "Invalid user ID."
 msgstr "無効なユーザーIDです。"
 
@@ -18506,7 +18510,7 @@ msgid "Unhandled automated moderation action \"%s\": it was configured, and noth
 msgstr "処理されていない自動モデレーション操作「%s」が設定されていますが、何も実行されませんでした。"
 
 #: includes/Moderation/ModerationService.php:1221
-#: includes/Moderation/ModerationService.php:4109
+#: includes/Moderation/ModerationService.php:4130
 msgid "Report not found."
 msgstr "通報が見つかりません。"
 
@@ -18590,7 +18594,7 @@ msgid "%1$s: %2$s"
 msgstr "%1$s：%2$s"
 
 #: includes/Moderation/ModerationService.php:2536
-#: includes/Moderation/ModerationService.php:4547
+#: includes/Moderation/ModerationService.php:4568
 msgid "The site owner's account cannot be suspended."
 msgstr "サイト所有者のアカウントは停止できません。"
 
@@ -18599,7 +18603,7 @@ msgid "You cannot suspend your own account."
 msgstr "自分のアカウントは停止できません。"
 
 #: includes/Moderation/ModerationService.php:2644
-#: includes/Moderation/ModerationService.php:4556
+#: includes/Moderation/ModerationService.php:4577
 msgid "Choose a reason for the suspension. The member will see it."
 msgstr "停止の理由を選択してください。理由はメンバーに表示されます。"
 
@@ -18608,6 +18612,7 @@ msgid "Only a community or site admin can suspend a member indefinitely. Set a d
 msgstr "無期限でメンバーを停止できるのは、コミュニティまたはサイトの管理者のみです。モデレーターとして停止する場合は期間を設定してください。"
 
 #: includes/Moderation/ModerationService.php:2805
+#: includes/Moderation/ModerationService.php:3970
 msgid "That member is not currently suspended."
 msgstr "そのメンバーは現在停止されていません。"
 
@@ -18621,64 +18626,64 @@ msgstr "権限が不足しています。"
 msgid "Pass a table-qualified column for the NOT EXISTS form."
 msgstr "NOT EXISTS の形式には、テーブル名付きのカラムを渡してください。"
 
-#: includes/Moderation/ModerationService.php:3667
+#: includes/Moderation/ModerationService.php:3681
 #: templates/parts/profile-account-status.php:63
 msgid "Suspended (no end date)."
 msgstr "停止中です（終了日は未定）。"
 
 #. translators: %s: suspension expiry date.
-#: includes/Moderation/ModerationService.php:3669
+#: includes/Moderation/ModerationService.php:3683
 #: templates/parts/profile-account-status.php:59
 #, php-format
 msgid "Suspended until %s."
 msgstr "%s まで停止中です。"
 
-#: includes/Moderation/ModerationService.php:3815
+#: includes/Moderation/ModerationService.php:3831
 msgid "No matching suspension found."
 msgstr "該当する停止が見つかりません。"
 
-#: includes/Moderation/ModerationService.php:3835
-#: includes/Moderation/ModerationService.php:4931
+#: includes/Moderation/ModerationService.php:3851
+#: includes/Moderation/ModerationService.php:4952
 msgid "You have already appealed this. A moderator will review it."
 msgstr "この内容にはすでに異議申し立てを行っています。モデレーターが確認します。"
 
-#: includes/Moderation/ModerationService.php:3909
+#: includes/Moderation/ModerationService.php:3925
 msgid "You do not have permission to resolve appeals."
 msgstr "異議申し立てを処理する権限がありません。"
 
-#: includes/Moderation/ModerationService.php:3913
+#: includes/Moderation/ModerationService.php:3929
 msgid "Decision must be \"approved\" or \"denied\"."
 msgstr "判断は「承認」または「却下」である必要があります。"
 
-#: includes/Moderation/ModerationService.php:3936
+#: includes/Moderation/ModerationService.php:3953
 msgid "That appeal no longer exists."
 msgstr "その異議申し立ては存在しません。"
 
-#: includes/Moderation/ModerationService.php:3945
+#: includes/Moderation/ModerationService.php:3962
 msgid "That appeal has already been resolved."
 msgstr "その異議申し立てはすでに処理されています。"
 
-#: includes/Moderation/ModerationService.php:4163
+#: includes/Moderation/ModerationService.php:4184
 msgid "Database error updating report status."
 msgstr "通報のステータスを更新中にデータベースエラーが発生しました。"
 
-#: includes/Moderation/ModerationService.php:4175
+#: includes/Moderation/ModerationService.php:4196
 msgid "This report was already escalated or actioned by another moderator."
 msgstr "この通報は、別のモデレーターによって既に対応または引き上げられています。"
 
-#: includes/Moderation/ModerationService.php:4176
+#: includes/Moderation/ModerationService.php:4197
 msgid "This report was already actioned by another moderator."
 msgstr "この通報は別のモデレーターがすでに対応しています。"
 
-#: includes/Moderation/ModerationService.php:4632
+#: includes/Moderation/ModerationService.php:4653
 msgid "Could not save the suspension. Please try again."
 msgstr "停止の設定を保存できませんでした。もう一度お試しください。"
 
-#: includes/Moderation/ModerationService.php:4904
+#: includes/Moderation/ModerationService.php:4925
 msgid "You do not have an active suspension to appeal."
 msgstr "異議申し立てができる有効な停止はありません。"
 
-#: includes/Moderation/ModerationService.php:4951
+#: includes/Moderation/ModerationService.php:4972
 msgid "Could not send your appeal. Please try again."
 msgstr "異議申し立てを送信できませんでした。もう一度お試しください。"
 
@@ -21880,7 +21885,7 @@ msgid "This request asks for two different space types at once: `type` and `visi
 msgstr "このリクエストでは2種類のスペースタイプが同時に指定されています。`type` と `visibility` の値が一致しません。どちらか一方だけを送信してください。"
 
 #: includes/Spaces/SpaceController.php:1642
-#: includes/Spaces/SpaceService.php:522 includes/Spaces/SpaceService.php:3890
+#: includes/Spaces/SpaceService.php:522 includes/Spaces/SpaceService.php:3896
 msgid "The selected parent space does not exist."
 msgstr "選択した親スペースは存在しません。"
 
@@ -22064,7 +22069,7 @@ msgid "A new_owner_id is required."
 msgstr "new_owner_id が必要です。"
 
 #: includes/Spaces/SpaceController.php:3753
-#: includes/Spaces/SpaceService.php:1197
+#: includes/Spaces/SpaceService.php:1198
 msgid "Only the space owner can transfer ownership."
 msgstr "管理者権限を譲渡できるのは、スペースの管理者のみです。"
 
@@ -22114,7 +22119,7 @@ msgid "You are banned from this space."
 msgstr "このスペースから参加を禁止されています。"
 
 #: includes/Spaces/SpaceMemberService.php:411
-#: includes/Spaces/SpaceMemberService.php:3283
+#: includes/Spaces/SpaceMemberService.php:3287
 msgid "You cannot join this space."
 msgstr "このスペースに参加することはできません。"
 
@@ -22172,28 +22177,28 @@ msgstr "オーナー権限は役割として割り当てるのではなく、譲
 msgid "The space owner's role cannot be changed here. Transfer ownership first."
 msgstr "スペースのオーナーの役割はここでは変更できません。先にオーナー権限を譲渡してください。"
 
-#: includes/Spaces/SpaceMemberService.php:2537
+#: includes/Spaces/SpaceMemberService.php:2541
 msgid "Invalid space or user ID."
 msgstr "無効なスペースまたはユーザー IDです。"
 
-#: includes/Spaces/SpaceMemberService.php:2541
-#: includes/Spaces/SpaceService.php:1188
+#: includes/Spaces/SpaceMemberService.php:2545
+#: includes/Spaces/SpaceService.php:1189
 msgid "That member does not exist."
 msgstr "そのメンバーは存在しません。"
 
-#: includes/Spaces/SpaceMemberService.php:2546
+#: includes/Spaces/SpaceMemberService.php:2550
 msgid "You do not have permission to ban members from this space."
 msgstr "このスペースのメンバーを追放する権限がありません。"
 
-#: includes/Spaces/SpaceMemberService.php:2575
+#: includes/Spaces/SpaceMemberService.php:2579
 msgid "The space owner cannot be banned from their own space."
 msgstr "スペースのオーナーは、自身のスペースから追放することはできません。"
 
-#: includes/Spaces/SpaceMemberService.php:2580
+#: includes/Spaces/SpaceMemberService.php:2584
 msgid "You cannot ban yourself from a space. Leave it instead."
 msgstr "自分自身をスペースから締め出すことはできません。代わりに退出してください。"
 
-#: includes/Spaces/SpaceMemberService.php:2735
+#: includes/Spaces/SpaceMemberService.php:2739
 msgid "You do not have permission to unban members from this space."
 msgstr "このスペースのメンバーの追放を解除する権限がありません。"
 
@@ -22272,7 +22277,7 @@ msgstr "そのカテゴリーはあなたのスペースでは利用できませ
 msgid "That web address is reserved. Please choose another."
 msgstr "そのウェブアドレスは予約されています。別のものを選んでください。"
 
-#: includes/Spaces/SpaceService.php:494 includes/Spaces/SpaceService.php:3875
+#: includes/Spaces/SpaceService.php:494 includes/Spaces/SpaceService.php:3881
 msgid "Sub-spaces are disabled on this community."
 msgstr "このコミュニティではサブスペースは無効になっています。"
 
@@ -22280,7 +22285,7 @@ msgstr "このコミュニティではサブスペースは無効になってい
 msgid "This space is archived. Restore it before adding a sub-space."
 msgstr "このスペースはアーカイブされています。サブスペースを追加する前に復元してください。"
 
-#: includes/Spaces/SpaceService.php:539 includes/Spaces/SpaceService.php:3895
+#: includes/Spaces/SpaceService.php:539 includes/Spaces/SpaceService.php:3901
 msgid "Spaces may only be nested two levels deep."
 msgstr "スペースは2階層までしか入れ子にできません。"
 
@@ -22307,39 +22312,39 @@ msgstr "このスペースは削除中です。完了するには、もう一度
 msgid "Restoring this sub-space would nest spaces three levels deep. Move its parent to the top level first."
 msgstr "このサブスペースを復元すると、スペースが3階層に入れ子になります。先に親スペースを最上位に移動してください。"
 
-#: includes/Spaces/SpaceService.php:1209
+#: includes/Spaces/SpaceService.php:1210
 msgid "This member already runs as many spaces as they may. They need to archive or hand over one first."
 msgstr "このメンバーは、すでに作成できる上限までスペースを運営しています。先にスペースを1つアーカイブするか、他のメンバーに引き継いでください。"
 
-#: includes/Spaces/SpaceService.php:1555
+#: includes/Spaces/SpaceService.php:1561
 msgid "You do not have permission to delete this space."
 msgstr "このスペースを削除する権限がありません。"
 
-#: includes/Spaces/SpaceService.php:1570
+#: includes/Spaces/SpaceService.php:1576
 msgid "Deleting this space would turn your sub-spaces into top-level spaces, more than you may run. Move or delete them first."
 msgstr "このスペースを削除すると、サブスペースが最上位スペースになり、運営できる上限を超えてしまいます。先にサブスペースを移動または削除してください。"
 
 #. translators: %d: maximum number of spaces a member can create.
-#: includes/Spaces/SpaceService.php:3831
+#: includes/Spaces/SpaceService.php:3837
 #, php-format
 msgid "You can create %d space, and you have reached that limit."
 msgid_plural "You can create %d spaces, and you have reached that limit."
 msgstr[0] "作成できるスペースは%d個までで、上限に達しました。"
 
-#: includes/Spaces/SpaceService.php:3879
+#: includes/Spaces/SpaceService.php:3885
 msgid "A space cannot be its own parent."
 msgstr "スペースを自身の親にすることはできません。"
 
-#: includes/Spaces/SpaceService.php:3901
+#: includes/Spaces/SpaceService.php:3907
 msgid "Move or remove this space's sub-spaces before nesting it under another space."
 msgstr "このスペースを別のスペースの下に入れ子にする前に、このスペースのサブスペースを移動または削除してください。"
 
-#: includes/Spaces/SpaceService.php:3905
+#: includes/Spaces/SpaceService.php:3911
 msgid "You can only move a space under one you manage."
 msgstr "管理しているスペースの下にのみスペースを移動できます。"
 
 #. translators: %d: maximum number of sub-spaces allowed per parent.
-#: includes/Spaces/SpaceService.php:3914
+#: includes/Spaces/SpaceService.php:3920
 #, php-format
 msgid "This space already has the maximum of %d sub-spaces."
 msgstr "このスペースのサブスペースは上限の %d 件に達しています。"

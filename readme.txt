@@ -198,6 +198,8 @@ Direct messaging and media are powered by the MediaVerse companion plugin. Buddy
 * Fix      - A name with & in it, such as Smith & Sons, reads the same in Edit Profile, messages, dialogs, member search and CSV exports, and typing it finds that member.
 * Fix      - The question before you delete an edited post quotes your words only, without "(edited)".
 * Fix      - An appeal leaves the Appeals list once its suspension is lifted or has ended, so the member is not told "denied" after "restored".
+* Fix      - A sign-up stopped by a spam check can be tried again: the right answer to the sign-up question still counts, without reloading the page.
+* Fix      - A space can no longer be handed to a suspended member, by its owner, in wp-admin or when the owner's account is deleted.
 * Security - An update to BuddyNext or BuddyNext Pro installs only when it carries our release signature; a changed or unsigned package is refused and the site stays on its version.
 * Security - Update details from our store are read as plain data only.
 * Security - An email confirmation or change-of-address link stops working once the account's address changes, and only the latest request counts.

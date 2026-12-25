@@ -2008,13 +2008,17 @@ class SpaceMemberService {
 		);
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 
+		// A suspended member could not run the space, so they are not offered.
+		$suspended = buddynext_service( 'moderation' )->filter_active_suspended( array_column( (array) $rows, 'user_id' ) );
+		$rows      = array_filter( (array) $rows, static fn( $r ) => ! in_array( (int) $r['user_id'], $suspended, true ) );
+
 		return array_map(
 			static fn( $r ) => array(
 				'user_id'      => (int) $r['user_id'],
 				'role'         => (string) $r['role'],
 				'display_name' => (string) $r['display_name'],
 			),
-			(array) $rows
+			array_values( $rows )
 		);
 	}
 
