@@ -108,6 +108,7 @@ Direct messaging and media are powered by the MediaVerse companion plugin. Buddy
 * Fix      - The membership rule for a private community no longer applies while the community is open.
 * Improve  - Demo data: every demo Space has a post, members joined, met and talked over the past three months instead of just now, and moderators, join requests, member types and a Space announcement are included.
 * Fix      - The Followers number on a profile changes as soon as you follow or unfollow.
+* Fix      - A main button that is switched off looks grey on sites with an accent colour, like every other button.
 * Fix      - Activating another plugin with WP-CLI right after BuddyNext works the first time.
 * Fix      - With only organisers allowed to create albums in a Space, members can still add photos to its albums; Edit shows only to the album's maker and the organisers.
 * Fix      - Messages show the day line at once for a new day, without a reload; Delete conversation moved from the header into Info.
