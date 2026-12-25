@@ -160,6 +160,30 @@ final class PrivateCommunity {
 	}
 
 	/**
+	 * MediaVerse's REST gate: can_access(), except that a signed-in member may always remove their own phone.
+	 *
+	 * @since 1.3.5
+	 *
+	 * @param mixed $prior   Decision so far; a refusal stands.
+	 * @param mixed $request Current REST request, or null outside one.
+	 * @return bool
+	 */
+	public static function partner_rest_allows( $prior, $request = null ): bool {
+		return self::is_own_device_removal( $request ) ? (bool) $prior : self::can_access( $prior );
+	}
+
+	/**
+	 * Whether a signed-in member is only taking their own phone off push, which no membership rule may stop:
+	 * signing out asks once, and a refusal leaves the phone showing their notifications.
+	 *
+	 * @param mixed $request Current REST request, or null outside one.
+	 * @return bool
+	 */
+	private static function is_own_device_removal( $request ): bool {
+		return is_user_logged_in() && \BuddyNext\Auth\RestHoldGate::removes_own_device( $request );
+	}
+
+	/**
 	 * Wire the REST gate. The page gate lives in
 	 * PageRouter::dispatch_hub_template() (it needs the resolved hub).
 	 *
@@ -190,7 +214,7 @@ final class PrivateCommunity {
 		// MediaVerse standalone (nobody setting these) is unaffected. Any other
 		// integration can adopt the same two-filter contract.
 		add_filter( 'mvs_rest_require_auth', array( self::class, 'is_enabled' ) );
-		add_filter( 'mvs_rest_can_access', array( self::class, 'can_access' ) );
+		add_filter( 'mvs_rest_can_access', array( self::class, 'partner_rest_allows' ), 10, 2 );
 
 		// MediaVerse's page-layer gate (2.3.2+) turns guests away from its
 		// server-rendered pages when the filters above arm it. Send them to
@@ -312,7 +336,7 @@ final class PrivateCommunity {
 		if ( null !== $result || ! self::is_enabled() || self::can_access() ) {
 			return $result;
 		}
-		if ( ! $request instanceof \WP_REST_Request ) {
+		if ( ! $request instanceof \WP_REST_Request || self::is_own_device_removal( $request ) ) {
 			return $result;
 		}
 
@@ -453,7 +477,7 @@ final class PrivateCommunity {
 	private static function rest_refusal(): \WP_Error {
 		return new \WP_Error(
 			'buddynext_private_community',
-			__( 'This community is private. Please log in to view it.', 'buddynext' ),
+			is_user_logged_in() ? __( 'This community is private, and your account does not have access to it.', 'buddynext' ) : __( 'This community is private. Please log in to view it.', 'buddynext' ),
 			// 403 for a signed-in member a membership plugin refuses: the apps end the session on a 401.
 			array( 'status' => rest_authorization_required_code() )
 		);

@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BuddyNext 1.3.4\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/buddynext\n"
-"POT-Creation-Date: 2026-12-25T08:35:14+00:00\n"
+"POT-Creation-Date: 2026-12-25T13:40:07+00:00\n"
 "PO-Revision-Date: 2026-07-01T06:06:38+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -12208,7 +12208,7 @@ msgstr "Richiedi di unirti a %s"
 
 #: includes/Bridges/EventonomyTeaser.php:108
 #: includes/Bridges/JetonomyBridge.php:5687
-#: includes/Core/PrivateCommunity.php:443
+#: includes/Core/PrivateCommunity.php:467
 #: includes/Shortcodes/ShortcodeService.php:389
 #: templates/partials/media-lightbox.php:215
 #: templates/partials/mobile-nav.php:145 templates/parts/guest-cta.php:50
@@ -17087,11 +17087,15 @@ msgstr "Riprova subito l'attivazione"
 msgid "You are not allowed to do this."
 msgstr "Non hai il permesso di farlo."
 
-#: includes/Core/PrivateCommunity.php:441
+#: includes/Core/PrivateCommunity.php:465
 msgid "This community is private."
 msgstr ""
 
-#: includes/Core/PrivateCommunity.php:456
+#: includes/Core/PrivateCommunity.php:480
+msgid "This community is private, and your account does not have access to it."
+msgstr ""
+
+#: includes/Core/PrivateCommunity.php:480
 msgid "This community is private. Please log in to view it."
 msgstr "Questa community è privata. Accedi per visualizzarla."
 

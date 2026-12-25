@@ -165,6 +165,7 @@ Direct messaging and media are powered by the MediaVerse companion plugin. Buddy
 * Fix      - On a phone, the Featured spaces row shows the right button for each space (Joined, Request to join, Manage, Log in to join) instead of always Join.
 * Fix      - A reaction to your photo opens the post in the app, as a comment on it does.
 * Fix      - A suspended member, or one on hold, who signs out of the app stops getting notifications on that phone.
+* Fix      - The same now holds for a member your private community's access rules keep out.
 * Fix      - On a phone, the chat button and pop-up messages no longer cover Save changes in a space's settings.
 * Fix      - On a phone, the dismiss button of a notification sits in the row's top corner instead of on a line of its own.
 * Fix      - The remove and cover buttons on your own photos, and the remove button on files you are adding, show a white icon in dark mode too.
