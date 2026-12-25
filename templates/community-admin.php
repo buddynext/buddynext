@@ -168,13 +168,11 @@ $bn_ca_mod             = buddynext_service( 'moderation' );
 $pending_appeals       = $bn_ca_mod->get_pending_appeals( 25 );
 $total_pending_appeals = $bn_ca_mod->count_pending_appeals();
 
-// Batch-resolve appellant display names + the suspensions being contested so the
-// review surface shows full context in two queries, never one query per row.
+// Batch-resolve appellant display names, so the review surface shows them in one
+// query, never one per row.
 $bn_appeal_user_ids = array();
-$bn_appeal_susp_ids = array();
 foreach ( $pending_appeals as $bn_ca_ap ) {
 	$bn_appeal_user_ids[] = (int) $bn_ca_ap['user_id'];
-	$bn_appeal_susp_ids[] = (int) $bn_ca_ap['suspension_id'];
 }
 $bn_appeal_names = array();
 if ( ! empty( $bn_appeal_user_ids ) ) {
@@ -187,7 +185,6 @@ if ( ! empty( $bn_appeal_user_ids ) ) {
 		$bn_appeal_names[ (int) $bn_ca_u->ID ] = (string) $bn_ca_u->display_name;
 	}
 }
-$bn_appeal_susps = $bn_ca_mod->get_suspensions_by_ids( $bn_appeal_susp_ids );
 
 // ── Open reports (cross-space, consolidated per content group) ─────────────────
 
@@ -1237,14 +1234,12 @@ $posts_pct_abs = abs( $posts_pct );
 					<?php else : ?>
 						<?php foreach ( $pending_appeals as $bn_ca_ap ) : ?>
 							<?php
-							$ap_id     = (int) $bn_ca_ap['id'];
-							$ap_uid    = (int) $bn_ca_ap['user_id'];
-							$ap_name   = $bn_appeal_names[ $ap_uid ] ?? __( 'Member', 'buddynext' );
-							$ap_msg    = trim( (string) $bn_ca_ap['message'] );
-							$ap_when   = bn_time_diff( (string) $bn_ca_ap['created_at'] );
-							$ap_susp   = $bn_appeal_susps[ (int) $bn_ca_ap['suspension_id'] ] ?? null;
-							$ap_reason = $ap_susp ? trim( (string) $ap_susp['reason'] ) : '';
-							$ap_ctx    = wp_json_encode(
+							$ap_id   = (int) $bn_ca_ap['id'];
+							$ap_uid  = (int) $bn_ca_ap['user_id'];
+							$ap_name = $bn_appeal_names[ $ap_uid ] ?? __( 'Member', 'buddynext' );
+							$ap_msg  = trim( (string) $bn_ca_ap['message'] );
+							$ap_when = bn_time_diff( (string) $bn_ca_ap['created_at'] );
+							$ap_ctx  = wp_json_encode(
 								array(
 									'appealId'  => $ap_id,
 									'restUrl'   => esc_url_raw( rest_url( 'buddynext/v1' ) ),
@@ -1260,11 +1255,8 @@ $posts_pct_abs = abs( $posts_pct );
 										<span class="bn-ca-appeal__meta"><?php echo esc_html( $ap_when ); ?></span>
 									</div>
 								</div>
-								<?php if ( '' !== $ap_reason ) : ?>
-									<p class="bn-ca-appeal__contesting">
-										<span class="bn-ca-appeal__label"><?php esc_html_e( 'Suspended for', 'buddynext' ); ?></span>
-										<?php echo esc_html( $ap_reason ); ?>
-									</p>
+								<?php if ( '' !== $bn_ca_ap['suspension'] ) : ?>
+									<p class="bn-ca-appeal__contesting"><?php echo esc_html( $bn_ca_ap['suspension'] ); ?></p>
 								<?php endif; ?>
 								<?php if ( '' !== $ap_msg ) : ?>
 									<blockquote class="bn-ca-appeal__msg"><?php echo esc_html( $ap_msg ); ?></blockquote>

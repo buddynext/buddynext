@@ -2140,6 +2140,10 @@ final class ResponseSchema {
 				'user_id'        => array(
 					'type' => 'integer',
 				),
+				'suspension'     => array(
+					'type'        => 'string',
+					'description' => 'What the appeal is about: until when the member is suspended, and why. Empty when the suspension no longer exists.',
+				),
 				'message'        => array(
 					'type' => 'string',
 				),

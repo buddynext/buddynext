@@ -64,6 +64,14 @@ class AppealsListTest extends \WP_Test_REST_TestCase {
 		$this->assertSame( 'pending', $data['items'][0]['status'] );
 	}
 
+	/** A moderator reads what the appeal is about, not the message alone. */
+	public function test_each_appeal_names_the_suspension(): void {
+		$user = $this->seed_pending_appeal();
+		$row  = $this->service->get_pending_appeals()[0];
+		$this->assertSame( $user, $row['user_id'] );
+		$this->assertSame( 'Suspended (no end date). spam', $row['suspension'] );
+	}
+
 	public function test_count_pending_appeals(): void {
 		$this->seed_pending_appeal();
 		$this->seed_pending_appeal();

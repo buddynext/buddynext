@@ -3587,12 +3587,17 @@ class ModerationService {
 		);
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 
+		$suspensions = $this->get_suspensions_by_ids( array_column( (array) $rows, 'suspension_id' ) );
+
 		return array_map(
-			static function ( array $row ): array {
+			static function ( array $row ) use ( $suspensions ): array {
+				$suspension = $suspensions[ (int) $row['suspension_id'] ] ?? null;
 				return array(
 					'id'            => (int) $row['id'],
 					'suspension_id' => (int) $row['suspension_id'],
 					'user_id'       => (int) $row['user_id'],
+					// What the appeal is about, e.g. "Suspended until January 1, 2027. Spam".
+					'suspension'    => $suspension ? self::suspension_summary( $suspension ) : '',
 					'message'       => (string) ( $row['message'] ?? '' ),
 					'status'        => (string) $row['status'],
 					'created_at'    => $row['created_at'],
@@ -3649,6 +3654,21 @@ class ModerationService {
 			);
 		}
 		return $out;
+	}
+
+	/**
+	 * One line on the suspension an appeal is about: until when, and why.
+	 *
+	 * @param array<string,mixed> $suspension Row from get_suspensions_by_ids().
+	 * @return string Plain text.
+	 */
+	private static function suspension_summary( array $suspension ): string {
+		$until = empty( $suspension['expires_at'] )
+			? __( 'Suspended (no end date).', 'buddynext' )
+			/* translators: %s: suspension expiry date. */
+			: sprintf( __( 'Suspended until %s.', 'buddynext' ), buddynext_date_local( (string) $suspension['expires_at'] ) );
+
+		return trim( $until . ' ' . trim( (string) ( $suspension['reason'] ?? '' ) ) );
 	}
 
 	/**

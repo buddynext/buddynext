@@ -1304,7 +1304,6 @@ class AssetService {
 					'unpin'                     => __( 'Unpin', 'buddynext' ),
 					'pinned'                    => __( 'Pinned', 'buddynext' ),
 					'edited'                    => __( '(edited)', 'buddynext' ),
-					'editedSpaced'              => __( ' (edited)', 'buddynext' ),
 					'cannotBeUndone'            => __( 'This cannot be undone.', 'buddynext' ),
 					'networkError'              => __( 'Network error. Try again.', 'buddynext' ),
 					'emoji'                     => __( 'Emoji', 'buddynext' ),

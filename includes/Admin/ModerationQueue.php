@@ -804,6 +804,9 @@ class ModerationQueue {
 								</td>
 								<td>
 									<?php // The decision sits under the words it answers, so both show on a phone without scrolling sideways. ?>
+									<?php if ( '' !== $a['suspension'] ) : ?>
+										<p class="bn-appeal-when"><?php echo esc_html( $a['suspension'] ); ?></p>
+									<?php endif; ?>
 									<p class="bn-appeal-message"><?php echo esc_html( (string) $a['message'] ); ?></p>
 									<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="bn-appeal-decision">
 										<input type="hidden" name="action" value="bn_mod_appeal_action">

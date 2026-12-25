@@ -3031,8 +3031,9 @@ store( 'buddynext/post-card', {
 					if ( next && res.data && res.data.edited_at && ! card.querySelector( '.bn-post-card__edited' ) ) {
 						const mark = document.createElement( 'span' );
 						mark.className = 'bn-post-card__edited';
-						mark.textContent = t( 'editedSpaced', ' (edited)' );
-						contentEl.appendChild( mark );
+						mark.textContent = t( 'edited', '(edited)' );
+						// Where the server puts it: after the time, never inside the member's words.
+						card.querySelector( '.bn-post-card__time' )?.parentElement.after( mark );
 					}
 					teardown();
 					bnToast( t( 'postUpdated', 'Post updated' ), { tone: 'success' } );

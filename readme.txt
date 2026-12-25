@@ -112,7 +112,7 @@ Direct messaging and media are powered by the MediaVerse companion plugin. Buddy
 * Improve  - A Space has one Manage button that leads to its members, settings and moderation; Manage and Settings show the Space's own side blocks.
 * Improve  - Only a site administrator can turn on auto-join for a Space or change who it adds; Spaces that already use it keep it.
 * Improve  - The Moderation Log finds a moderator, a member and a Space by name.
-* Improve  - Appeals show the message and the decision together, so both fit on a phone.
+* Improve  - Appeals show the message and the decision together, so both fit on a phone, and say which suspension they are about: until when, and why.
 * Improve  - Creating a Space asks for a "Web address" instead of a "Slug".
 * Fix      - Search finds forum topics, events, jobs and listings published before BuddyNext, or before their plugin or BuddyNext Pro was switched on; Rebuild search index includes them.
 * Fix      - An article is found in search by its title and summary; run Rebuild search index once for older articles.
@@ -196,6 +196,7 @@ Direct messaging and media are powered by the MediaVerse companion plugin. Buddy
 * Fix      - Deleting a member and giving their content to someone else keeps the feed cards of their articles, jobs and listings, under the new author.
 * Fix      - An invite link to the forum of a private or invitation-only space says what happened (your request was sent, or ask for an invite to the space) instead of saying you joined. Needs Jetonomy 2.2.2.
 * Fix      - A name with & in it, such as Smith & Sons, reads the same in Edit Profile, messages, dialogs, member search and CSV exports, and typing it finds that member.
+* Fix      - The question before you delete an edited post quotes your words only, without "(edited)".
 * Security - An update to BuddyNext or BuddyNext Pro installs only when it carries our release signature; a changed or unsigned package is refused and the site stays on its version.
 * Security - Update details from our store are read as plain data only.
 * Security - An email confirmation or change-of-address link stops working once the account's address changes, and only the latest request counts.

@@ -570,15 +570,6 @@ a.bn-ca-more-menu-item:focus {
 	margin: 0 0 var(--bn-s2);
 }
 
-.bn-ca-appeal__label {
-	font-size: var(--bn-text-2xs);
-	font-weight: var(--bn-fw-semibold);
-	text-transform: uppercase;
-	letter-spacing: var(--bn-ls-wide, 0.04em);
-	color: var(--bn-ink-3);
-	margin-inline-end: var(--bn-s1);
-}
-
 .bn-ca-appeal__msg {
 	margin: 0 0 var(--bn-s3);
 	padding: var(--bn-s2) var(--bn-s3);
