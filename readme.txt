@@ -109,6 +109,7 @@ Direct messaging and media are powered by the MediaVerse companion plugin. Buddy
 * Improve  - Demo data: every demo Space has a post, members joined, met and talked over the past three months instead of just now, and moderators, join requests, member types and a Space announcement are included.
 * Improve  - Demo data: members, Spaces and albums have real photos, and mentions, replies, pinned posts, followed hashtags, a group chat, a profile album and a reported post are included.
 * Fix      - The Followers number on a profile changes as soon as you follow or unfollow.
+* Fix      - People to follow on a profile no longer suggests the member whose profile is open.
 * Fix      - The Sub-spaces box beside a Space shows each sub-space's picture instead of its first letter, and the Member of box on a profile shows each Space's picture.
 * Fix      - Loading the demo community no longer makes the admin warn that BuddyNext email is failing to send.
 * Fix      - A main button that is switched off looks grey on sites with an accent colour, like every other button.

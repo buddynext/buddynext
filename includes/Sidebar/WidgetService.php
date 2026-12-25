@@ -103,11 +103,12 @@ class WidgetService {
 	 * P2.1 (AI signals) will replace this with a precomputed affinity-ranked candidate
 	 * pool when AI Feed is enabled.
 	 *
-	 * @param int $user_id Viewer user ID. 0 returns empty.
-	 * @param int $limit   Max rows.
+	 * @param int $user_id   Viewer user ID. 0 returns empty.
+	 * @param int $limit     Max rows.
+	 * @param int $on_screen Member whose profile is open, left out of the rows. 0 for none.
 	 * @return array<int,object>
 	 */
-	public function suggested_follows( int $user_id, int $limit = 3 ): array {
+	public function suggested_follows( int $user_id, int $limit = 3, int $on_screen = 0 ): array {
 		$user_id = max( 0, $user_id );
 		$limit   = max( 1, min( $limit, 20 ) );
 		if ( 0 === $user_id ) {
@@ -187,6 +188,11 @@ class WidgetService {
 				return $rows;
 			}
 		);
+
+		// After the cache, so every page shares one pool.
+		if ( $on_screen > 0 ) {
+			$pool = array_values( array_filter( $pool, static fn( $r ): bool => (int) ( $r->ID ?? 0 ) !== $on_screen ) );
+		}
 
 		// Per-load rotation: sample the display set from the top of the cached POOL
 		// on every render, so the widget varies each load even when the pool is
