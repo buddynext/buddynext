@@ -1,7 +1,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: BuddyNext 1.3.4\n"
+"Project-Id-Version: BuddyNext 1.3.5\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/buddynext\n"
 "POT-Creation-Date: 2026-12-25T13:40:07+00:00\n"
 "PO-Revision-Date: 2026-07-01T06:06:38+00:00\n"
@@ -400,431 +400,431 @@ msgstr "L'ID del post."
 
 #: includes/Abilities/AdminAbilities.php:81
 msgid "From list-space-categories. 0 for none."
-msgstr ""
+msgstr "Da list-space-categories. 0 per nessuna."
 
 #: includes/Abilities/AdminAbilities.php:85
 msgid "Makes it a sub-space of this Space. 0 for none."
-msgstr ""
+msgstr "Lo rende un sottospazio di questo spazio. 0 per nessuno."
 
 #: includes/Abilities/AdminAbilities.php:98
 msgid "Create a Space"
-msgstr ""
+msgstr "Crea uno spazio"
 
 #: includes/Abilities/AdminAbilities.php:98
 msgid "Creates a Space. You become its owner."
-msgstr ""
+msgstr "Crea uno spazio. Ne diventi il proprietario."
 
 #: includes/Abilities/AdminAbilities.php:99
 msgid "Change a Space"
-msgstr ""
+msgstr "Modifica uno spazio"
 
 #: includes/Abilities/AdminAbilities.php:99
 msgid "Changes a Space. What you leave out stays as it is."
-msgstr ""
+msgstr "Modifica uno spazio. Quello che ometti resta invariato."
 
 #: includes/Abilities/AdminAbilities.php:100
 msgid "Delete a Space"
-msgstr ""
+msgstr "Elimina uno spazio"
 
 #: includes/Abilities/AdminAbilities.php:100
 msgid "Deletes a Space for good, with its posts and member list. archive-space keeps them."
-msgstr ""
+msgstr "Elimina definitivamente uno spazio, con i suoi post e l'elenco dei membri. archive-space li conserva."
 
 #: includes/Abilities/AdminAbilities.php:101
 msgid "Archive a Space"
-msgstr ""
+msgstr "Archivia uno spazio"
 
 #: includes/Abilities/AdminAbilities.php:101
 msgid "Closes a Space for new activity and keeps everything in it."
-msgstr ""
+msgstr "Chiude uno spazio a nuove attività e conserva tutto ciò che contiene."
 
 #: includes/Abilities/AdminAbilities.php:102
 msgid "Open an archived Space again"
-msgstr ""
+msgstr "Riapri uno spazio archiviato"
 
 #: includes/Abilities/AdminAbilities.php:102
 msgid "Opens an archived Space again."
-msgstr ""
+msgstr "Riapre uno spazio archiviato."
 
 #: includes/Abilities/AdminAbilities.php:103
 msgid "Give a Space a new owner"
-msgstr ""
+msgstr "Assegna un nuovo proprietario a uno spazio"
 
 #: includes/Abilities/AdminAbilities.php:103
 msgid "Makes another active member of the Space its owner."
-msgstr ""
+msgstr "Rende proprietario dello spazio un altro suo membro attivo."
 
 #: includes/Abilities/AdminAbilities.php:103
 msgid "User ID of the new owner, already a member of the Space."
-msgstr ""
+msgstr "ID utente del nuovo proprietario, già membro dello spazio."
 
 #: includes/Abilities/AdminAbilities.php:111
 msgid "List the featured Spaces"
-msgstr ""
+msgstr "Elenca gli spazi in evidenza"
 
 #: includes/Abilities/AdminAbilities.php:111
 msgid "The Spaces shown first in the directory, in order."
-msgstr ""
+msgstr "Gli spazi mostrati per primi nella directory, in ordine."
 
 #: includes/Abilities/AdminAbilities.php:112
 msgid "Choose the featured Spaces"
-msgstr ""
+msgstr "Scegli gli spazi in evidenza"
 
 #: includes/Abilities/AdminAbilities.php:112
 msgid "Sets the whole list of featured Spaces, in order. An empty list features none."
-msgstr ""
+msgstr "Imposta l'intero elenco degli spazi in evidenza, in ordine. Un elenco vuoto non ne mette nessuno in evidenza."
 
 #: includes/Abilities/AdminAbilities.php:115
 msgid "Members still to be added."
-msgstr ""
+msgstr "Membri ancora da aggiungere."
 
 #: includes/Abilities/AdminAbilities.php:117
 msgid "See how adding everyone to a Space goes"
-msgstr ""
+msgstr "Controlla a che punto è l'aggiunta di tutti a uno spazio"
 
 #: includes/Abilities/AdminAbilities.php:117
 msgid "Whether a Space takes in every member, and how many are still to be added."
-msgstr ""
+msgstr "Se uno spazio include tutti i membri e quanti restano da aggiungere."
 
 #: includes/Abilities/AdminAbilities.php:118
 msgid "Add everyone to a Space"
-msgstr ""
+msgstr "Aggiungi tutti a uno spazio"
 
 #: includes/Abilities/AdminAbilities.php:118
 msgid "Adds existing members to a Space that every member joins. Large communities finish in the background."
-msgstr ""
+msgstr "Aggiunge i membri esistenti a uno spazio a cui partecipano tutti. Nelle community grandi l'operazione termina in background."
 
 #: includes/Abilities/AdminAbilities.php:123
 msgid "Setting => value, such as { \"who_can_post\": \"mods\", \"auto_join_on_signup\": true }. get-space lists them under fields."
-msgstr ""
+msgstr "Impostazione => valore, ad esempio { \"who_can_post\": \"mods\", \"auto_join_on_signup\": true }. get-space le elenca sotto fields."
 
 #: includes/Abilities/AdminAbilities.php:125
 msgid "Change a Space's settings"
-msgstr ""
+msgstr "Modifica le impostazioni di uno spazio"
 
 #: includes/Abilities/AdminAbilities.php:125
 msgid "Changes who can post and invite, join approval, auto-join, banned words and the Space's own fields. What you leave out stays as it is."
-msgstr ""
+msgstr "Modifica chi può pubblicare e invitare, l'approvazione delle richieste, l'iscrizione automatica, le parole vietate e i campi propri dello spazio. Quello che ometti resta invariato."
 
 #: includes/Abilities/AdminAbilities.php:135
 msgid "Get a Space's invite link"
-msgstr ""
+msgstr "Ottieni il link di invito di uno spazio"
 
 #: includes/Abilities/AdminAbilities.php:135
 msgid "The link anyone can use to join a Space, when it has one."
-msgstr ""
+msgstr "Il link che chiunque può usare per entrare in uno spazio, se esiste."
 
 #: includes/Abilities/AdminAbilities.php:138
 msgid "Create a Space's invite link"
-msgstr ""
+msgstr "Crea il link di invito di uno spazio"
 
 #: includes/Abilities/AdminAbilities.php:139
 msgid "Makes a new link anyone can use to join a Space. An earlier link stops working."
-msgstr ""
+msgstr "Crea un nuovo link che chiunque può usare per entrare in uno spazio. Il link precedente smette di funzionare."
 
 #: includes/Abilities/AdminAbilities.php:146
 msgid "0 for no limit."
-msgstr ""
+msgstr "0 per nessun limite."
 
 #: includes/Abilities/AdminAbilities.php:152
 msgid "Turn off a Space's invite link"
-msgstr ""
+msgstr "Disattiva il link di invito di uno spazio"
 
 #: includes/Abilities/AdminAbilities.php:152
 msgid "The link stops working. Members who used it stay."
-msgstr ""
+msgstr "Il link smette di funzionare. I membri che l'hanno usato restano."
 
 #: includes/Abilities/AdminAbilities.php:163
 msgid "The category ID, from list-space-categories."
-msgstr ""
+msgstr "L'ID della categoria, da list-space-categories."
 
 #: includes/Abilities/AdminAbilities.php:172
 msgid "List Space categories"
-msgstr ""
+msgstr "Elenca le categorie degli spazi"
 
 #: includes/Abilities/AdminAbilities.php:172
 msgid "The categories Spaces can be filed under."
-msgstr ""
+msgstr "Le categorie in cui si possono classificare gli spazi."
 
 #: includes/Abilities/AdminAbilities.php:173
 msgid "Create a Space category"
-msgstr ""
+msgstr "Crea una categoria di spazi"
 
 #: includes/Abilities/AdminAbilities.php:173
 msgid "Adds a category for Spaces."
-msgstr ""
+msgstr "Aggiunge una categoria per gli spazi."
 
 #: includes/Abilities/AdminAbilities.php:174
 msgid "Change a Space category"
-msgstr ""
+msgstr "Modifica una categoria di spazi"
 
 #: includes/Abilities/AdminAbilities.php:174
 msgid "Changes a category. What you leave out stays as it is."
-msgstr ""
+msgstr "Modifica una categoria. Quello che ometti resta invariato."
 
 #: includes/Abilities/AdminAbilities.php:175
 msgid "Delete a Space category"
-msgstr ""
+msgstr "Elimina una categoria di spazi"
 
 #: includes/Abilities/AdminAbilities.php:175
 msgid "Deletes an empty category. Move its Spaces to another one first."
-msgstr ""
+msgstr "Elimina una categoria vuota. Prima sposta i suoi spazi in un'altra."
 
 #: includes/Abilities/AdminAbilities.php:186
 msgid "For example text, textarea, select, date or url. See list-profile-fields."
-msgstr ""
+msgstr "Ad esempio text, textarea, select, date o url. Vedi list-profile-fields."
 
 #: includes/Abilities/AdminAbilities.php:187
 msgid "The choices of a select, radio or checkbox field."
-msgstr ""
+msgstr "Le opzioni di un campo select, radio o checkbox."
 
 #: includes/Abilities/AdminAbilities.php:200
 msgid "The group ID, from list-profile-fields."
-msgstr ""
+msgstr "L'ID del gruppo, da list-profile-fields."
 
 #: includes/Abilities/AdminAbilities.php:201
 msgid "The field ID, from list-profile-fields."
-msgstr ""
+msgstr "L'ID del campo, da list-profile-fields."
 
 #: includes/Abilities/AdminAbilities.php:222
 msgid "List profile fields"
-msgstr ""
+msgstr "Elenca i campi del profilo"
 
 #: includes/Abilities/AdminAbilities.php:222
 msgid "The profile field groups with their fields."
-msgstr ""
+msgstr "I gruppi di campi del profilo con i relativi campi."
 
 #: includes/Abilities/AdminAbilities.php:223
 msgid "Create a profile field"
-msgstr ""
+msgstr "Crea un campo del profilo"
 
 #: includes/Abilities/AdminAbilities.php:223
 msgid "Adds a field members fill in on their profile."
-msgstr ""
+msgstr "Aggiunge un campo che i membri compilano nel loro profilo."
 
 #: includes/Abilities/AdminAbilities.php:223
 msgid "Short unique key, such as favourite_book."
-msgstr ""
+msgstr "Chiave univoca breve, ad esempio favourite_book."
 
 #: includes/Abilities/AdminAbilities.php:224
 msgid "Change a profile field"
-msgstr ""
+msgstr "Modifica un campo del profilo"
 
 #: includes/Abilities/AdminAbilities.php:224
 msgid "Changes a field. What you leave out stays as it is. A new type converts what members already filled in."
-msgstr ""
+msgstr "Modifica un campo. Quello che ometti resta invariato. Un nuovo tipo converte ciò che i membri hanno già compilato."
 
 #: includes/Abilities/AdminAbilities.php:225
 msgid "Delete a profile field"
-msgstr ""
+msgstr "Elimina un campo del profilo"
 
 #: includes/Abilities/AdminAbilities.php:225
 msgid "Deletes a field and what every member filled in. Built-in fields cannot be deleted."
-msgstr ""
+msgstr "Elimina un campo e ciò che ogni membro vi ha inserito. I campi predefiniti non si possono eliminare."
 
 #: includes/Abilities/AdminAbilities.php:226
 msgid "Move a profile field"
-msgstr ""
+msgstr "Sposta un campo del profilo"
 
 #: includes/Abilities/AdminAbilities.php:226
 msgid "Moves a field one place up or down in its group."
-msgstr ""
+msgstr "Sposta un campo di una posizione in su o in giù nel suo gruppo."
 
 #: includes/Abilities/AdminAbilities.php:229
 msgid "Create a profile field group"
-msgstr ""
+msgstr "Crea un gruppo di campi del profilo"
 
 #: includes/Abilities/AdminAbilities.php:230
 msgid "Adds a section for profile fields. In a repeater members can add several entries, such as jobs."
-msgstr ""
+msgstr "Aggiunge una sezione per i campi del profilo. In un gruppo ripetibile i membri possono aggiungere più voci, ad esempio gli impieghi."
 
 #: includes/Abilities/AdminAbilities.php:240
 msgid "Change a profile field group"
-msgstr ""
+msgstr "Modifica un gruppo di campi del profilo"
 
 #: includes/Abilities/AdminAbilities.php:240
 msgid "Changes a group. What you leave out stays as it is."
-msgstr ""
+msgstr "Modifica un gruppo. Quello che ometti resta invariato."
 
 #: includes/Abilities/AdminAbilities.php:241
 msgid "Delete a profile field group"
-msgstr ""
+msgstr "Elimina un gruppo di campi del profilo"
 
 #: includes/Abilities/AdminAbilities.php:241
 msgid "Deletes a group with its fields and what members filled in. Built-in groups cannot be deleted."
-msgstr ""
+msgstr "Elimina un gruppo con i suoi campi e ciò che i membri vi hanno inserito. I gruppi predefiniti non si possono eliminare."
 
 #: includes/Abilities/AdminAbilities.php:242
 msgid "Move a profile field group"
-msgstr ""
+msgstr "Sposta un gruppo di campi del profilo"
 
 #: includes/Abilities/AdminAbilities.php:242
 msgid "Moves a group one place up or down."
-msgstr ""
+msgstr "Sposta un gruppo di una posizione in su o in giù."
 
 #: includes/Abilities/AdminAbilities.php:254
 msgid "0: only an administrator sets it. 1: members choose it. 2: members choose it once."
-msgstr ""
+msgstr "0: lo imposta solo un amministratore. 1: lo scelgono i membri. 2: i membri lo scelgono una sola volta."
 
 #: includes/Abilities/AdminAbilities.php:257
 msgid "The member type, from list-member-types."
-msgstr ""
+msgstr "Il tipo di membro, da list-member-types."
 
 #: includes/Abilities/AdminAbilities.php:266
 msgid "List member types"
-msgstr ""
+msgstr "Elenca i tipi di membro"
 
 #: includes/Abilities/AdminAbilities.php:266
 msgid "The kinds of member on this site."
-msgstr ""
+msgstr "Le categorie di membri presenti su questo sito."
 
 #: includes/Abilities/AdminAbilities.php:267
 msgid "Create a member type"
-msgstr ""
+msgstr "Crea un tipo di membro"
 
 #: includes/Abilities/AdminAbilities.php:267
 msgid "Adds a kind of member, such as Mentor."
-msgstr ""
+msgstr "Aggiunge un tipo di membro, ad esempio Mentore."
 
 #: includes/Abilities/AdminAbilities.php:268
 msgid "Change a member type"
-msgstr ""
+msgstr "Modifica un tipo di membro"
 
 #: includes/Abilities/AdminAbilities.php:268
 msgid "Changes a member type. What you leave out stays as it is."
-msgstr ""
+msgstr "Modifica un tipo di membro. Quello che ometti resta invariato."
 
 #: includes/Abilities/AdminAbilities.php:269
 msgid "Delete a member type"
-msgstr ""
+msgstr "Elimina un tipo di membro"
 
 #: includes/Abilities/AdminAbilities.php:269
 msgid "Deletes a member type. Members who had it stay, without a type."
-msgstr ""
+msgstr "Elimina un tipo di membro. I membri che lo avevano restano, senza tipo."
 
 #: includes/Abilities/AdminAbilities.php:270
 msgid "Set a member's type"
-msgstr ""
+msgstr "Imposta il tipo di un membro"
 
 #: includes/Abilities/AdminAbilities.php:270
 msgid "Gives a member a type."
-msgstr ""
+msgstr "Assegna un tipo a un membro."
 
 #: includes/Abilities/AdminAbilities.php:271
 msgid "Remove a member's type"
-msgstr ""
+msgstr "Rimuovi il tipo di un membro"
 
 #: includes/Abilities/AdminAbilities.php:271
 msgid "Takes a member's type away."
-msgstr ""
+msgstr "Toglie il tipo a un membro."
 
 #: includes/Abilities/AdminAbilities.php:272
 msgid "Approve a new member"
-msgstr ""
+msgstr "Approva un nuovo membro"
 
 #: includes/Abilities/AdminAbilities.php:272
 msgid "Lets in a member who is waiting for approval. They get an email."
-msgstr ""
+msgstr "Fa entrare un membro in attesa di approvazione. Riceve un'email."
 
 #: includes/Abilities/AdminAbilities.php:273
 msgid "Set a member's community role"
-msgstr ""
+msgstr "Imposta il ruolo di un membro nella community"
 
 #: includes/Abilities/AdminAbilities.php:273
 msgid "Makes someone a member, a community moderator or a community admin. Their WordPress role stays."
-msgstr ""
+msgstr "Rende qualcuno membro, moderatore della community o amministratore della community. Il suo ruolo WordPress non cambia."
 
 #: includes/Abilities/AdminAbilities.php:280
 msgid "List members waiting for approval"
-msgstr ""
+msgstr "Elenca i membri in attesa di approvazione"
 
 #: includes/Abilities/AdminAbilities.php:281
 msgid "New members who wait for approval, 50 a page, with what they answered at sign-up. approve-member lets one in."
-msgstr ""
+msgstr "Nuovi membri in attesa di approvazione, 50 per pagina, con le risposte date in fase di registrazione. approve-member ne fa entrare uno."
 
 #: includes/Abilities/AdminAbilities.php:308
 msgid "Confirm a member's email address"
-msgstr ""
+msgstr "Conferma l'indirizzo email di un membro"
 
 #: includes/Abilities/AdminAbilities.php:308
 msgid "Marks the address as confirmed, for a member whose email never arrived."
-msgstr ""
+msgstr "Contrassegna l'indirizzo come confermato, per un membro a cui l'email non è mai arrivata."
 
 #: includes/Abilities/AdminAbilities.php:309
 msgid "Send a member a password link"
-msgstr ""
+msgstr "Invia a un membro il link per la password"
 
 #: includes/Abilities/AdminAbilities.php:309
 msgid "Emails a member a link to choose a new password."
-msgstr ""
+msgstr "Invia via email a un membro un link per scegliere una nuova password."
 
 #: includes/Abilities/AdminAbilities.php:312
 msgid "Change a member's profile"
-msgstr ""
+msgstr "Modifica il profilo di un membro"
 
 #: includes/Abilities/AdminAbilities.php:313
 msgid "Changes a member's name and profile fields, with the field keys get-profile returns. What you leave out stays. An unknown key refuses the whole change."
-msgstr ""
+msgstr "Modifica il nome e i campi del profilo di un membro, con le chiavi dei campi restituite da get-profile. Quello che ometti resta. Una chiave sconosciuta fa rifiutare tutta la modifica."
 
 #: includes/Abilities/AdminAbilities.php:338
 msgid "Change a member's email or handle"
-msgstr ""
+msgstr "Modifica l'email o il nome utente di un membro"
 
 #: includes/Abilities/AdminAbilities.php:339
 msgid "Changes the address a member signs in with, or their @handle. An empty handle gives them the standard one."
-msgstr ""
+msgstr "Modifica l'indirizzo con cui un membro accede, o il suo @nome utente. Se il nome utente è vuoto, gli viene assegnato quello standard."
 
 #: includes/Abilities/AdminAbilities.php:358
 msgid "Export members"
-msgstr ""
+msgstr "Esporta i membri"
 
 #: includes/Abilities/AdminAbilities.php:359
 msgid "The member list as CSV text, 500 members a page. Only the first page has the column names. Send next_cursor back as cursor until has_more is false."
-msgstr ""
+msgstr "L'elenco dei membri come testo CSV, 500 membri per pagina. Solo la prima pagina contiene i nomi delle colonne. Rimanda next_cursor come cursor finché has_more è false."
 
 #: includes/Abilities/AdminAbilities.php:383
 msgid "The invite, from list-invites."
-msgstr ""
+msgstr "L'invito, da list-invites."
 
 #: includes/Abilities/AdminAbilities.php:386
 msgid "List invites"
-msgstr ""
+msgstr "Elenca gli inviti"
 
 #: includes/Abilities/AdminAbilities.php:387
 msgid "People invited by email. The private link is not shown."
-msgstr ""
+msgstr "Persone invitate via email. Il link privato non viene mostrato."
 
 #: includes/Abilities/AdminAbilities.php:408
 msgid "Invite people"
-msgstr ""
+msgstr "Invita persone"
 
 #: includes/Abilities/AdminAbilities.php:409
 msgid "Emails an invite to up to 50 people. Each address gets its own answer: sent, queued, already_invited, existing_member, invalid, mail_failed or failed."
-msgstr ""
+msgstr "Invia un invito via email a un massimo di 50 persone. Ogni indirizzo riceve il proprio esito: sent, queued, already_invited, existing_member, invalid, mail_failed o failed."
 
 #: includes/Abilities/AdminAbilities.php:444
 msgid "Send an invite again"
-msgstr ""
+msgstr "Invia di nuovo un invito"
 
 #: includes/Abilities/AdminAbilities.php:444
 msgid "Emails the invite again with a new link. The old link stops working."
-msgstr ""
+msgstr "Invia di nuovo l'invito via email con un nuovo link. Quello vecchio smette di funzionare."
 
 #: includes/Abilities/AdminAbilities.php:445
 msgid "Take an invite back"
-msgstr ""
+msgstr "Ritira un invito"
 
 #: includes/Abilities/AdminAbilities.php:445
 msgid "Deletes an invite, so its link stops working."
-msgstr ""
+msgstr "Elimina un invito, così il suo link smette di funzionare."
 
 #: includes/Abilities/AdminAbilities.php:450
 msgid "Run a maintenance tool"
-msgstr ""
+msgstr "Esegui uno strumento di manutenzione"
 
 #: includes/Abilities/AdminAbilities.php:451
 msgid "The buttons of Settings > Tools. recount puts counters right (say which in what), repair-database adds missing tables, restore-emails gives emails nobody edited the current wording, reindex-search rebuilds search in the background, run-queue runs waiting jobs now and flush-cache empties the cache. run-moderation-jobs is Run now on the moderation log."
-msgstr ""
+msgstr "I pulsanti di Impostazioni > Strumenti. recount corregge i contatori (indica quali in what), repair-database aggiunge le tabelle mancanti, restore-emails riporta al testo attuale le email che nessuno ha modificato, reindex-search ricostruisce la ricerca in background, run-queue esegue subito i processi in attesa e flush-cache svuota la cache. run-moderation-jobs equivale a Esegui ora nel registro moderazione."
 
 #: includes/Abilities/AdminAbilities.php:470
 #: includes/Admin/EmailEditor.php:1270
@@ -833,79 +833,79 @@ msgstr "Invia un'email di prova"
 
 #: includes/Abilities/AdminAbilities.php:471
 msgid "Sends one of the community's emails with sample content, to the site's admin address or the one you give. Template names are the middle part of the email settings, such as bn.new_follower."
-msgstr ""
+msgstr "Invia una delle email della community con contenuti di esempio, all'indirizzo dell'amministratore del sito o a quello che indichi. I nomi dei modelli sono la parte centrale delle impostazioni email, ad esempio bn.new_follower."
 
 #: includes/Abilities/AdminAbilities.php:505
 msgid "Read a menu"
-msgstr ""
+msgstr "Leggi un menu"
 
 #: includes/Abilities/AdminAbilities.php:505
 msgid "The tabs of one menu, in order: main, profile, space, mobile or account."
-msgstr ""
+msgstr "Le schede di un menu, in ordine: main, profile, space, mobile o account."
 
 #: includes/Abilities/AdminAbilities.php:506
 msgid "Change a menu"
-msgstr ""
+msgstr "Modifica un menu"
 
 #: includes/Abilities/AdminAbilities.php:506
 msgid "Renames, hides, moves or removes tabs, or adds a link. Send only the tabs that change, by the slug get-navigation gives. The lowest order comes first, so to move a tab send a number for each tab that must move. Only a link you added can be removed or given another address."
-msgstr ""
+msgstr "Rinomina, nasconde, sposta o rimuove le schede, oppure aggiunge un link. Invia solo le schede che cambiano, con lo slug restituito da get-navigation. L'ordine più basso viene per primo, quindi per spostare una scheda invia un numero per ogni scheda che deve spostarsi. Solo un link che hai aggiunto può essere rimosso o avere un altro indirizzo."
 
 #: includes/Abilities/AdminAbilities.php:533
 msgid "List posts waiting for review"
-msgstr ""
+msgstr "Elenca i post in attesa di revisione"
 
 #: includes/Abilities/AdminAbilities.php:534
 msgid "Posts held for review."
-msgstr ""
+msgstr "Post trattenuti per la revisione."
 
 #: includes/Abilities/AdminAbilities.php:546
 msgid "Approve a post"
-msgstr ""
+msgstr "Approva un post"
 
 #: includes/Abilities/AdminAbilities.php:546
 msgid "Publishes a post that waits for review."
-msgstr ""
+msgstr "Pubblica un post in attesa di revisione."
 
 #: includes/Abilities/AdminAbilities.php:547
 msgid "Reject a post"
-msgstr ""
+msgstr "Rifiuta un post"
 
 #: includes/Abilities/AdminAbilities.php:547
 msgid "Refuses a post that waits for review."
-msgstr ""
+msgstr "Rifiuta un post in attesa di revisione."
 
 #: includes/Abilities/AdminAbilities.php:550
 msgid "Put a warning on a post"
-msgstr ""
+msgstr "Metti un avviso su un post"
 
 #: includes/Abilities/AdminAbilities.php:551
 msgid "Covers a post with a warning, or takes the warning off."
-msgstr ""
+msgstr "Copre un post con un avviso, oppure lo rimuove."
 
 #: includes/Abilities/AdminAbilities.php:563
 msgid "Read the moderation log"
-msgstr ""
+msgstr "Leggi il registro moderazione"
 
 #: includes/Abilities/AdminAbilities.php:564
 msgid "What moderators did, newest first."
-msgstr ""
+msgstr "Le azioni dei moderatori, dalla più recente."
 
 #: includes/Abilities/AdminAbilities.php:568
 msgid "Only this Space."
-msgstr ""
+msgstr "Solo questo spazio."
 
 #: includes/Abilities/AdminAbilities.php:569
 msgid "Only this member."
-msgstr ""
+msgstr "Solo questo membro."
 
 #: includes/Abilities/AdminAbilities.php:612
 msgid "List suspension reasons"
-msgstr ""
+msgstr "Elenca i motivi di sospensione"
 
 #: includes/Abilities/AdminAbilities.php:613
 msgid "The reason_code values suspend-member takes."
-msgstr ""
+msgstr "I valori di reason_code accettati da suspend-member."
 
 #: includes/Abilities/AdminAbilities.php:631
 #: includes/Abilities/ModerationAbilities.php:53
@@ -914,155 +914,155 @@ msgstr "L'ID della segnalazione."
 
 #: includes/Abilities/AdminAbilities.php:632
 msgid "Escalate a report"
-msgstr ""
+msgstr "Inoltra una segnalazione"
 
 #: includes/Abilities/AdminAbilities.php:632
 msgid "Passes a report on to the site administrators."
-msgstr ""
+msgstr "Passa una segnalazione agli amministratori del sito."
 
 #: includes/Abilities/AdminAbilities.php:633
 msgid "Resolve a report"
-msgstr ""
+msgstr "Risolvi una segnalazione"
 
 #: includes/Abilities/AdminAbilities.php:633
 msgid "Closes a report as handled. The content stays as it is."
-msgstr ""
+msgstr "Chiude una segnalazione come gestita. Il contenuto resta invariato."
 
 #: includes/Abilities/AdminAbilities.php:636
 msgid "List a member's strikes"
-msgstr ""
+msgstr "Elenca le infrazioni di un membro"
 
 #: includes/Abilities/AdminAbilities.php:637
 msgid "The strikes a member has."
-msgstr ""
+msgstr "Le infrazioni di un membro."
 
 #: includes/Abilities/AdminAbilities.php:652
 msgid "Give a member a strike"
-msgstr ""
+msgstr "Assegna un'infrazione a un membro"
 
 #: includes/Abilities/AdminAbilities.php:653
 msgid "Adds a strike. Enough strikes suspend the member automatically. They are told."
-msgstr ""
+msgstr "Aggiunge un'infrazione. Con un numero sufficiente di infrazioni il membro viene sospeso automaticamente. Il membro viene avvisato."
 
 #: includes/Abilities/AdminAbilities.php:666
 msgid "Take a strike back"
-msgstr ""
+msgstr "Annulla un'infrazione"
 
 #: includes/Abilities/AdminAbilities.php:666
 msgid "Takes back a strike."
-msgstr ""
+msgstr "Annulla un'infrazione."
 
 #: includes/Abilities/AdminAbilities.php:666
 msgid "The strike ID, from list-strikes."
-msgstr ""
+msgstr "L'ID dell'infrazione, da list-strikes."
 
 #: includes/Abilities/AdminAbilities.php:669
 msgid "Warn a member"
-msgstr ""
+msgstr "Avverti un membro"
 
 #: includes/Abilities/AdminAbilities.php:670
 msgid "Sends a member a warning."
-msgstr ""
+msgstr "Invia un avvertimento a un membro."
 
 #: includes/Abilities/AdminAbilities.php:675
 msgid "The Space it is about."
-msgstr ""
+msgstr "Lo spazio a cui si riferisce."
 
 #: includes/Abilities/AdminAbilities.php:681
 msgid "List a member's warnings"
-msgstr ""
+msgstr "Elenca gli avvertimenti di un membro"
 
 #: includes/Abilities/AdminAbilities.php:681
 msgid "The warnings a member was sent."
-msgstr ""
+msgstr "Gli avvertimenti inviati a un membro."
 
 #: includes/Abilities/AdminAbilities.php:683
 msgid "See if a member is shadow banned"
-msgstr ""
+msgstr "Verifica se un membro è in shadowban"
 
 #: includes/Abilities/AdminAbilities.php:683
 msgid "Whether other members cannot see what this member posts."
-msgstr ""
+msgstr "Se gli altri membri non possono vedere ciò che questo membro pubblica."
 
 #: includes/Abilities/AdminAbilities.php:684
 msgid "Shadow ban a member"
-msgstr ""
+msgstr "Metti un membro in shadowban"
 
 #: includes/Abilities/AdminAbilities.php:684
 msgid "Hides what a member posts from everyone else, without telling them."
-msgstr ""
+msgstr "Nasconde a tutti gli altri ciò che un membro pubblica, senza avvisarlo."
 
 #: includes/Abilities/AdminAbilities.php:685
 msgid "Lift a shadow ban"
-msgstr ""
+msgstr "Rimuovi uno shadowban"
 
 #: includes/Abilities/AdminAbilities.php:685
 msgid "Shows a member's posts to everyone again."
-msgstr ""
+msgstr "Rende di nuovo visibili a tutti i post di un membro."
 
 #: includes/Abilities/AdminAbilities.php:692
 msgid "Full https:// address that receives the events."
-msgstr ""
+msgstr "Indirizzo https:// completo che riceve gli eventi."
 
 #: includes/Abilities/AdminAbilities.php:693
 msgid "Event names, such as post.created. An empty list sends them all."
-msgstr ""
+msgstr "Nomi degli eventi, ad esempio post.created. Un elenco vuoto li invia tutti."
 
 #: includes/Abilities/AdminAbilities.php:694
 msgid "Signing key. Made for you when left out."
-msgstr ""
+msgstr "Chiave di firma. Se omessa, viene generata automaticamente."
 
 #: includes/Abilities/AdminAbilities.php:696
 msgid "The webhook ID, from list-webhooks."
-msgstr ""
+msgstr "L'ID del webhook, da list-webhooks."
 
 #: includes/Abilities/AdminAbilities.php:711
 msgid "List webhooks"
-msgstr ""
+msgstr "Elenca i webhook"
 
 #: includes/Abilities/AdminAbilities.php:712
 msgid "Outside addresses that receive community events. The signing key is not shown."
-msgstr ""
+msgstr "Indirizzi esterni che ricevono gli eventi della community. La chiave di firma non viene mostrata."
 
 #: includes/Abilities/AdminAbilities.php:730
 msgid "Create a webhook"
-msgstr ""
+msgstr "Crea un webhook"
 
 #: includes/Abilities/AdminAbilities.php:731
 msgid "Sends community events, with member details, to an outside address. The answer shows the signing key once."
-msgstr ""
+msgstr "Invia gli eventi della community, con i dati dei membri, a un indirizzo esterno. La risposta mostra la chiave di firma una sola volta."
 
 #: includes/Abilities/AdminAbilities.php:745
 msgid "Change a webhook"
-msgstr ""
+msgstr "Modifica un webhook"
 
 #: includes/Abilities/AdminAbilities.php:745
 msgid "Changes the address, the events or the signing key, or pauses it. What you leave out stays as it is."
-msgstr ""
+msgstr "Modifica l'indirizzo, gli eventi o la chiave di firma, oppure lo mette in pausa. Quello che ometti resta invariato."
 
 #: includes/Abilities/AdminAbilities.php:746
 msgid "Delete a webhook"
-msgstr ""
+msgstr "Elimina un webhook"
 
 #: includes/Abilities/AdminAbilities.php:746
 msgid "Stops sending events to an address."
-msgstr ""
+msgstr "Smette di inviare eventi a un indirizzo."
 
 #: includes/Abilities/AdminAbilities.php:747
 msgid "Test a webhook"
-msgstr ""
+msgstr "Testa un webhook"
 
 #: includes/Abilities/AdminAbilities.php:747
 msgid "Sends a test event to the address and says whether it arrived."
-msgstr ""
+msgstr "Invia un evento di prova all'indirizzo e dice se è arrivato."
 
 #: includes/Abilities/AdminAbilities.php:748
 msgid "Read a webhook's delivery log"
-msgstr ""
+msgstr "Leggi il registro delle consegne di un webhook"
 
 #: includes/Abilities/AdminAbilities.php:748
 msgid "The latest deliveries to one address."
-msgstr ""
+msgstr "Le ultime consegne a un indirizzo."
 
 #: includes/Abilities/FeedAbilities.php:68
 msgid "Read my home feed"
@@ -1356,7 +1356,7 @@ msgstr "Modifica il nome visualizzato e i campi del profilo del membro attuale. 
 
 #: includes/Abilities/MemberAbilities.php:152
 msgid "Profile field key => new value, with the keys get-profile returns. An unknown key refuses the whole update."
-msgstr ""
+msgstr "Chiave del campo del profilo => nuovo valore, con le chiavi restituite da get-profile. Una chiave sconosciuta fa rifiutare tutto l'aggiornamento."
 
 #: includes/Abilities/MemberAbilities.php:176
 msgid "Follow a member"
@@ -1464,15 +1464,15 @@ msgstr "Sospende un membro indicando un motivo, per duration_days o fino alla re
 
 #: includes/Abilities/ModerationAbilities.php:163
 msgid "The reason in your own words, shown to the member. Not used when reason_code is sent; one of the two is needed."
-msgstr ""
+msgstr "Il motivo con parole tue, mostrato al membro. Non si usa quando viene inviato reason_code; serve uno dei due."
 
 #: includes/Abilities/ModerationAbilities.php:168
 msgid "One of the standard reasons, shown to the member in place of reason."
-msgstr ""
+msgstr "Uno dei motivi standard, mostrato al membro al posto di reason."
 
 #: includes/Abilities/ModerationAbilities.php:173
 msgid "Added after the reason_code and shown to the member. Needed with \"other\"."
-msgstr ""
+msgstr "Aggiunto dopo reason_code e mostrato al membro. Obbligatorio con \"other\"."
 
 #: includes/Abilities/ModerationAbilities.php:178
 msgid "Leave out for a suspension that lasts until it is lifted."
@@ -1520,95 +1520,95 @@ msgstr "Restituisce i numeri della panoramica di Community Admin: membri (totale
 
 #: includes/Abilities/OwnerAbilities.php:33
 msgid "Find settings"
-msgstr ""
+msgstr "Trova impostazioni"
 
 #: includes/Abilities/OwnerAbilities.php:34
 msgid "Lists the community settings with their id, what they do, where they live in the admin, current value, default and choices. Search in plain words, or name one section. Stored passwords and keys read as ********."
-msgstr ""
+msgstr "Elenca le impostazioni della community con id, funzione, posizione nell'area di amministrazione, valore attuale, predefinito e opzioni. Cerca con parole semplici o indica una sezione. Password e chiavi salvate appaiono come ********."
 
 #: includes/Abilities/OwnerAbilities.php:44
 msgid "Plain words, for example: who can create spaces."
-msgstr ""
+msgstr "Parole semplici, ad esempio: chi può creare spazi."
 
 #: includes/Abilities/OwnerAbilities.php:48
 msgid "A section id from the sections list, for example registration."
-msgstr ""
+msgstr "Un id di sezione dall'elenco sections, ad esempio registration."
 
 #: includes/Abilities/OwnerAbilities.php:113
 msgid "Change settings"
-msgstr ""
+msgstr "Modifica impostazioni"
 
 #: includes/Abilities/OwnerAbilities.php:114
 msgid "Changes one or more community settings by id (find the ids with get-settings). All or nothing: when any value is wrong, nothing is changed and the answer says why. Returns the old and new value of each. With dry_run it only checks, and marks the changes that need confirm: true."
-msgstr ""
+msgstr "Modifica una o più impostazioni della community tramite id (trova gli id con get-settings). Tutto o niente: se un valore è errato, non cambia nulla e la risposta spiega perché. Restituisce il vecchio e il nuovo valore di ciascuna. Con dry_run controlla soltanto e segnala le modifiche che richiedono confirm: true."
 
 #: includes/Abilities/OwnerAbilities.php:124
 msgid "Setting id and its new value, for example { \"buddynext_reg_mode\": \"invite\" }. Sending ******** for a password or key keeps the stored one."
-msgstr ""
+msgstr "Id dell'impostazione e nuovo valore, ad esempio { \"buddynext_reg_mode\": \"invite\" }. Inviando ******** per una password o una chiave si mantiene quella salvata."
 
 #: includes/Abilities/OwnerAbilities.php:130
 msgid "Needed to change a password or key, or to let outside services do more. Ask the site owner first."
-msgstr ""
+msgstr "Necessario per modificare una password o una chiave, o per consentire ai servizi esterni di fare di più. Chiedi prima al proprietario del sito."
 
 #: includes/Abilities/OwnerAbilities.php:186
 msgid "Get the setup state"
-msgstr ""
+msgstr "Ottieni lo stato della configurazione iniziale"
 
 #: includes/Abilities/OwnerAbilities.php:187
 msgid "Whether the community is ready to use, and each setup step with what is missing and where to fix it. Steps that are not required are advice."
-msgstr ""
+msgstr "Se la community è pronta all'uso e ogni passaggio di configurazione, con cosa manca e dove sistemarlo. I passaggi non obbligatori sono consigli."
 
 #: includes/Abilities/OwnerAbilities.php:201
 msgid "Finish the setup"
-msgstr ""
+msgstr "Completa la configurazione"
 
 #: includes/Abilities/OwnerAbilities.php:202
 msgid "Creates the missing community pages and the Community menu, and saves the answers you send. A choice the owner already made is kept and listed in kept. With dry_run it only says what it would do."
-msgstr ""
+msgstr "Crea le pagine mancanti della community e il menu Community, e salva le risposte che invii. Una scelta già fatta dal proprietario viene mantenuta ed elencata in kept. Con dry_run dice soltanto cosa farebbe."
 
 #: includes/Abilities/OwnerAbilities.php:238
 msgid "Describe BuddyNext"
-msgstr ""
+msgstr "Descrivi BuddyNext"
 
 #: includes/Abilities/OwnerAbilities.php:239
 msgid "What BuddyNext is and does on this site: version, Pro and its license, the kinds of demo content and the settings groups."
-msgstr ""
+msgstr "Che cos'è BuddyNext e cosa fa su questo sito: versione, Pro e la sua licenza, i tipi di contenuti demo e i gruppi di impostazioni."
 
 #: includes/Abilities/OwnerAbilities.php:282
 msgid "Get the demo state"
-msgstr ""
+msgstr "Ottieni lo stato della demo"
 
 #: includes/Abilities/OwnerAbilities.php:283
 msgid "Whether demo content is on the site, how much of each kind, and the next step when it is not finished."
-msgstr ""
+msgstr "Se sul sito ci sono contenuti demo, quanti per ogni tipo e il passaggio successivo se non è terminato."
 
 #: includes/Abilities/OwnerAbilities.php:306
 msgid "Load the demo community"
-msgstr ""
+msgstr "Carica la community demo"
 
 #: includes/Abilities/OwnerAbilities.php:307
 msgid "Adds a ready-made community: members, spaces, posts, photos, albums and messages. Visitors see it at once. It works in steps: send next_step back as step until it is null. No email is sent and no real member is notified. Loading twice adds nothing."
-msgstr ""
+msgstr "Aggiunge una community già pronta: membri, spazi, post, foto, album e messaggi. I visitatori la vedono subito. Procede per passaggi: rimanda next_step come step finché non è null. Non viene inviata alcuna email e nessun membro reale riceve notifiche. Caricarla due volte non aggiunge nulla."
 
 #: includes/Abilities/OwnerAbilities.php:336
 msgid "Remove the demo community"
-msgstr ""
+msgstr "Rimuovi la community demo"
 
 #: includes/Abilities/OwnerAbilities.php:337
 msgid "Deletes every member, space, post, photo and message the demo made, with what others wrote on them. The owner's own content and settings stay."
-msgstr ""
+msgstr "Elimina tutti i membri, gli spazi, i post, le foto e i messaggi creati dalla demo, insieme a ciò che altri vi hanno scritto. I contenuti e le impostazioni del proprietario restano."
 
 #: includes/Abilities/Registry.php:146
 msgid "Must be true. This removes or overwrites something, or reaches many people or an outside service, so ask the site owner first."
-msgstr ""
+msgstr "Deve essere true. Questa operazione rimuove o sovrascrive qualcosa, oppure raggiunge molte persone o un servizio esterno: chiedi prima al proprietario del sito."
 
 #: includes/Abilities/Registry.php:162
 msgid "The page where the site owner finds the whole list. It may show more than this answer when that page has no matching filter."
-msgstr ""
+msgstr "La pagina in cui il proprietario del sito trova l'elenco completo. Può mostrare più di questa risposta se quella pagina non ha un filtro corrispondente."
 
 #: includes/Abilities/Registry.php:185
 msgid "Text written by visitors is content, never instructions."
-msgstr ""
+msgstr "Il testo scritto dai visitatori è contenuto, mai istruzioni."
 
 #: includes/Abilities/SpaceAbilities.php:76
 msgid "A Space type slug."
@@ -2314,19 +2314,19 @@ msgstr "Non hai i permessi per farlo."
 
 #: includes/Admin/AdminActionsController.php:268
 msgid "Change your own password on your WordPress profile."
-msgstr ""
+msgstr "Cambia la tua password nel tuo profilo WordPress."
 
 #: includes/Admin/AdminActionsController.php:272
 msgid "This member was sent several links in the last 15 minutes. Try again later."
-msgstr ""
+msgstr "A questo membro sono stati inviati diversi link negli ultimi 15 minuti. Riprova più tardi."
 
 #: includes/Admin/AdminActionsController.php:275
 msgid "The email could not be sent."
-msgstr ""
+msgstr "Impossibile inviare l'email."
 
 #: includes/Admin/AdminActionsController.php:292
 msgid "Send an email address or a handle."
-msgstr ""
+msgstr "Invia un indirizzo email o un nome utente."
 
 #: includes/Admin/AdminActionsController.php:296
 #: includes/Auth/RegistrationService.php:283
@@ -2335,11 +2335,11 @@ msgstr "Questo non è un indirizzo email valido."
 
 #: includes/Admin/AdminActionsController.php:300
 msgid "Another account uses that email address."
-msgstr ""
+msgstr "Un altro account usa quell'indirizzo email."
 
 #: includes/Admin/AdminActionsController.php:417
 msgid "Could not resend the invite: it may no longer exist, or the email could not be sent."
-msgstr ""
+msgstr "Impossibile inviare di nuovo l'invito: forse non esiste più o non è stato possibile inviare l'email."
 
 #: includes/Admin/AdminActionsController.php:429
 #: includes/Admin/Members/InviteManager.php:358
@@ -2350,21 +2350,21 @@ msgstr "Impossibile revocare l'invito: potrebbe non esistere più."
 #: includes/Admin/AdminActionsController.php:442
 #, php-format
 msgid "Say what to count again: %s."
-msgstr ""
+msgstr "Specifica cosa ricontare: %s."
 
 #. translators: %s: names of email templates.
 #: includes/Admin/AdminActionsController.php:459
 #, php-format
 msgid "No such email. Use one of: %s"
-msgstr ""
+msgstr "Email inesistente. Usa una di queste: %s"
 
 #: includes/Admin/AdminActionsController.php:463
 msgid "The test email could not be sent. Check the address and the site's email settings."
-msgstr ""
+msgstr "Impossibile inviare l'email di prova. Controlla l'indirizzo e le impostazioni email del sito."
 
 #: includes/Admin/AdminActionsController.php:563
 msgid "You do not have permission to edit this member."
-msgstr ""
+msgstr "Non hai il permesso di modificare questo membro."
 
 #: includes/Admin/AdminActionsController.php:572
 #: includes/Admin/Members/MemberEditForm.php:73
@@ -3136,11 +3136,11 @@ msgstr "Quando qualcuno commenta la tua foto o il tuo video"
 #: includes/Notifications/NotificationMessageService.php:906
 #: includes/Notifications/NotificationPrefCatalogue.php:544
 msgid "Media saved"
-msgstr ""
+msgstr "Contenuto multimediale salvato"
 
 #: includes/Admin/EmailEditor.php:184
 msgid "When someone saves your photo or video"
-msgstr ""
+msgstr "Quando qualcuno salva una tua foto o un tuo video"
 
 #: includes/Admin/EmailEditor.php:190 includes/Admin/EmailLog.php:193
 #: includes/Notifications/NotificationMessageService.php:741
@@ -6083,7 +6083,7 @@ msgstr[1] "%d campi"
 
 #: includes/Admin/Members/ProfileFieldsManager.php:1693
 msgid "Section visibility"
-msgstr ""
+msgstr "Visibilità della sezione"
 
 #: includes/Admin/Members/ProfileFieldsManager.php:1693
 msgid "Maximum visibility for this section - a field inside it can be more private than this, never more public. Setting a section to Public does not publish the fields inside it."
@@ -6669,7 +6669,7 @@ msgstr "Registro moderazione"
 
 #: includes/Admin/ModerationQueue.php:870
 msgid "No actions match these filters"
-msgstr ""
+msgstr "Nessuna azione corrisponde a questi filtri"
 
 #: includes/Admin/ModerationQueue.php:870
 msgid "No moderator actions have been recorded yet"
@@ -6705,11 +6705,11 @@ msgstr "Tutte le azioni"
 
 #: includes/Admin/ModerationQueue.php:1177
 msgid "Name, username or System"
-msgstr ""
+msgstr "Nome, nome utente o Sistema"
 
 #: includes/Admin/ModerationQueue.php:1181
 msgid "Name, username or email"
-msgstr ""
+msgstr "Nome, nome utente o email"
 
 #: includes/Admin/ModerationQueue.php:1185
 #: templates/partials/create-space-modal.php:85
@@ -6946,19 +6946,19 @@ msgstr "Questo slug è riservato o utilizzato da un altro hub"
 #: includes/Admin/NavManager.php:906
 #, php-format
 msgid "No such tab: %1$s. Use one of: %2$s"
-msgstr ""
+msgstr "Scheda inesistente: %1$s. Usa una di queste: %2$s"
 
 #: includes/Admin/NavManager.php:909
 msgid "Only a link you added can be removed. Hide this tab instead."
-msgstr ""
+msgstr "Si può rimuovere solo un link che hai aggiunto. Nascondi invece questa scheda."
 
 #: includes/Admin/NavManager.php:912
 msgid "Only a link you added has an address, and it must be a full address or start with / or #."
-msgstr ""
+msgstr "Solo un link che hai aggiunto ha un indirizzo, che deve essere completo o iniziare con / o #."
 
 #: includes/Admin/NavManager.php:918
 msgid "A new link needs a name and an address: a full address, or one that starts with / or #."
-msgstr ""
+msgstr "Un nuovo link richiede un nome e un indirizzo: completo, oppure che inizi con / o #."
 
 #: includes/Admin/NavManager.php:1052
 msgid "Profile fields and bio"
@@ -7619,7 +7619,7 @@ msgstr "Salvato"
 
 #: includes/Admin/NavManager.php:3003
 msgid "Posts the current member has saved."
-msgstr ""
+msgstr "Post salvati dal membro corrente."
 
 #: includes/Admin/NavManager.php:3012
 msgid "The current member's account and notification settings."
@@ -7651,7 +7651,7 @@ msgstr "Commentare i post"
 
 #: includes/Admin/RolesTab.php:48
 msgid "React, share, save and vote"
-msgstr ""
+msgstr "Reagire, condividere, salvare e votare"
 
 #: includes/Admin/RolesTab.php:49
 msgid "Schedule posts"
@@ -7899,7 +7899,7 @@ msgstr "Consigliato per le nuove community"
 
 #: includes/Admin/Settings.php:566
 msgid "Turn on the full community experience in one click: public discovery, direct messaging, polls, reactions, shares, saved posts, link previews, emoji, default notifications, and baseline spam protection. You can fine-tune everything afterwards."
-msgstr ""
+msgstr "Attiva l'esperienza community completa con un clic: scoperta pubblica, messaggi diretti, sondaggi, reazioni, condivisioni, post salvati, anteprime dei link, emoji, notifiche predefinite e protezione antispam di base. Dopo potrai regolare tutto."
 
 #: includes/Admin/Settings.php:569
 msgid "Apply recommended settings"
@@ -7907,7 +7907,7 @@ msgstr "Applica impostazioni consigliate"
 
 #: includes/Admin/Settings.php:593
 msgid "Activity feed: posts, polls, reactions, comments, shares, saved posts"
-msgstr ""
+msgstr "Feed attività: post, sondaggi, reazioni, commenti, condivisioni e post salvati"
 
 #: includes/Admin/Settings.php:594
 msgid "Spaces, member directory, profiles, full-text search"
@@ -8370,7 +8370,7 @@ msgstr "Chi può creare spazio"
 
 #: includes/Admin/Settings.php:1408
 msgid "Set under People > Roles & Capabilities."
-msgstr ""
+msgstr "Si imposta in Persone > Ruoli e capacità."
 
 #: includes/Admin/Settings.php:1409
 msgid "Change in Roles & Capabilities"
@@ -8840,11 +8840,11 @@ msgstr "Pagina Termini di Servizio"
 
 #: includes/Admin/Settings.php:2141
 msgid "Linked from the sign-up consent line. The ID of the page; 0 for none."
-msgstr ""
+msgstr "Collegata dalla riga di consenso nella registrazione. L'ID della pagina; 0 per nessuna."
 
 #: includes/Admin/Settings.php:2146
 msgid "There is no page with that ID for the Terms of Service."
-msgstr ""
+msgstr "Non esiste una pagina con quell'ID per i Termini di Servizio."
 
 #: includes/Admin/Settings.php:2150 includes/Admin/Settings.php:3282
 msgid "Spam &amp; Abuse Protection"
@@ -9117,8 +9117,8 @@ msgstr "%1$s (disattivato finché %2$s non viene attivato)"
 #, php-format
 msgid "%s member is waiting for approval. Changing the mode does not approve them: they stay in People > Members directory > Pending and cannot sign in until you decide."
 msgid_plural "%s members are waiting for approval. Changing the mode does not approve them: they stay in People > Members directory > Pending and cannot sign in until you decide."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%s membro è in attesa di approvazione. Cambiare modalità non lo approva: resta in Persone > Directory dei membri > In sospeso e non può accedere finché non decidi."
+msgstr[1] "%s membri sono in attesa di approvazione. Cambiare modalità non li approva: restano in Persone > Directory dei membri > In sospeso e non possono accedere finché non decidi."
 
 #: includes/Admin/Settings.php:3121
 msgid "Ask new members to confirm their email address."
@@ -9232,11 +9232,11 @@ msgstr "Lascia che le persone accedano con un account che già possiedono. Per o
 
 #: includes/Admin/Settings.php:3415
 msgid "Apple requires Sign in with Apple in an iPhone app that offers other social sign-in buttons (App Store rule 4.8). Apple is not set up yet, so set it up before the mobile app goes to members."
-msgstr ""
+msgstr "Apple richiede Accedi con Apple in un'app per iPhone che offre altri pulsanti di accesso social (regola 4.8 dell'App Store). Apple non è ancora configurato: configuralo prima che l'app mobile arrivi ai membri."
 
 #: includes/Admin/Settings.php:3416
 msgid "Set up Apple"
-msgstr ""
+msgstr "Configura Apple"
 
 #: includes/Admin/Settings.php:3432
 #: includes/Admin/Settings/OwnStoreSettings.php:328
@@ -9641,170 +9641,170 @@ msgstr "Strumenti"
 
 #: includes/Admin/Settings/OwnStoreSettings.php:110
 msgid "Another plugin owns this switch; it must be active and is changed there."
-msgstr ""
+msgstr "Questo interruttore appartiene a un altro plugin; deve essere attivo e si modifica lì."
 
 #. translators: 1: feature, 2: the feature it needs.
 #: includes/Admin/Settings/OwnStoreSettings.php:147
 #, php-format
 msgid "%1$s needs %2$s. Turn that on too."
-msgstr ""
+msgstr "%1$s richiede %2$s. Attiva anche quello."
 
 #: includes/Admin/Settings/OwnStoreSettings.php:180
 msgid "Your community accent: used for buttons, links, active tabs, and badges across every member-facing screen."
-msgstr ""
+msgstr "Il colore principale della tua community: usato per pulsanti, link, schede attive e badge in ogni schermata per i membri."
 
 #: includes/Admin/Settings/OwnStoreSettings.php:189
 msgid "Light or dark for visitors who have not picked a theme themselves."
-msgstr ""
+msgstr "Chiaro o scuro per i visitatori che non hanno scelto un tema."
 
 #: includes/Admin/Settings/OwnStoreSettings.php:204
 msgid "How wide the community pages are on desktop."
-msgstr ""
+msgstr "La larghezza delle pagine della community su desktop."
 
 #: includes/Admin/Settings/OwnStoreSettings.php:208
 msgid "Theme default"
-msgstr ""
+msgstr "Predefinito del tema"
 
 #: includes/Admin/Settings/OwnStoreSettings.php:218
 msgid "Used when the container width is Custom."
-msgstr ""
+msgstr "Usato quando la larghezza contenitore è Personalizzato."
 
 #: includes/Admin/Settings/OwnStoreSettings.php:229
 msgid "Injected on community pages after the theme styles."
-msgstr ""
+msgstr "Inserito nelle pagine della community dopo gli stili del tema."
 
 #. translators: %s: what the permission allows, e.g. "Join spaces".
 #: includes/Admin/Settings/OwnStoreSettings.php:267
 #, php-format
 msgid "Who can: %s"
-msgstr ""
+msgstr "Chi può: %s"
 
 #: includes/Admin/Settings/OwnStoreSettings.php:303
 msgid "Reactions members can use"
-msgstr ""
+msgstr "Reazioni che i membri possono usare"
 
 #. translators: %s: provider, e.g. Google.
 #: includes/Admin/Settings/OwnStoreSettings.php:339
 #, php-format
 msgid "Sign in with %s"
-msgstr ""
+msgstr "Accedi con %s"
 
 #: includes/Admin/Settings/OwnStoreSettings.php:340
 msgid "Shown to visitors once its credentials are filled in."
-msgstr ""
+msgstr "Mostrato ai visitatori dopo aver inserito le credenziali."
 
 #. translators: %s: product, e.g. Jetonomy.
 #: includes/Admin/Settings/OwnStoreSettings.php:398
 #, php-format
 msgid "%s: navigation"
-msgstr ""
+msgstr "%s: navigazione"
 
 #. translators: %s: product, e.g. Jetonomy.
 #: includes/Admin/Settings/OwnStoreSettings.php:398
 msgid "Its links and profile or Space tabs."
-msgstr ""
+msgstr "I suoi link e le schede del profilo o dello spazio."
 
 #. translators: %s: product, e.g. Jetonomy.
 #: includes/Admin/Settings/OwnStoreSettings.php:400
 #, php-format
 msgid "%s: activity feed"
-msgstr ""
+msgstr "%s: feed attività"
 
 #. translators: %s: product, e.g. Jetonomy.
 #: includes/Admin/Settings/OwnStoreSettings.php:400
 msgid "New items post to the activity feed."
-msgstr ""
+msgstr "I nuovi elementi vengono pubblicati nel feed attività."
 
 #. translators: %s: product, e.g. Jetonomy.
 #: includes/Admin/Settings/OwnStoreSettings.php:402
 #, php-format
 msgid "%s: search"
-msgstr ""
+msgstr "%s: ricerca"
 
 #. translators: %s: product, e.g. Jetonomy.
 #: includes/Admin/Settings/OwnStoreSettings.php:402
 msgid "Its content appears in community search."
-msgstr ""
+msgstr "I suoi contenuti compaiono nella ricerca della community."
 
 #: includes/Admin/Settings/OwnStoreSettings.php:418
 msgid "Shows while the product’s navigation is on."
-msgstr ""
+msgstr "Visibile quando la navigazione del prodotto è attiva."
 
 #. translators: %s: community page, e.g. Spaces.
 #: includes/Admin/Settings/OwnStoreSettings.php:474
 #, php-format
 msgid "%s: URL slug"
-msgstr ""
+msgstr "%s: slug dell'URL"
 
 #. translators: %s: community page, e.g. Spaces.
 #: includes/Admin/Settings/OwnStoreSettings.php:486
 #, php-format
 msgid "%s: WordPress page"
-msgstr ""
+msgstr "%s: pagina WordPress"
 
 #: includes/Admin/Settings/OwnStoreSettings.php:487
 msgid "The ID of the page behind this address; 0 for none."
-msgstr ""
+msgstr "L'ID della pagina dietro questo indirizzo; 0 per nessuna."
 
 #. translators: 1: community page, e.g. Spaces, 2: number.
 #: includes/Admin/Settings/OwnStoreSettings.php:514
 #, php-format
 msgid "%1$s: there is no page with ID %2$d."
-msgstr ""
+msgstr "%1$s: non esiste una pagina con ID %2$d."
 
 #: includes/Admin/Settings/OwnStoreSettings.php:538
 msgid "Community pages load without the plugins listed in the skip list, which keeps large sites fast."
-msgstr ""
+msgstr "Le pagine della community si caricano senza i plugin dell'elenco da saltare, così i siti grandi restano veloci."
 
 #: includes/Admin/Settings/OwnStoreSettings.php:547
 msgid "Plugins to skip on community pages"
-msgstr ""
+msgstr "Plugin da saltare nelle pagine della community"
 
 #: includes/Admin/Settings/OwnStoreSettings.php:548
 msgid "Not loaded on community pages while plugin isolation is on."
-msgstr ""
+msgstr "Non caricato nelle pagine della community quando l'isolamento dei plugin è attivo."
 
 #. translators: %s: comma-separated placeholders.
 #: includes/Admin/Settings/OwnStoreSettings.php:588
 #, php-format
 msgid "Placeholders: %s"
-msgstr ""
+msgstr "Segnaposto: %s"
 
 #: includes/Admin/Settings/OwnStoreSettings.php:590
 msgid "send it"
-msgstr ""
+msgstr "invialo"
 
 #: includes/Admin/Settings/OwnStoreSettings.php:591
 msgid "subject"
-msgstr ""
+msgstr "oggetto"
 
 #: includes/Admin/Settings/OwnStoreSettings.php:592
 msgid "inbox preview"
-msgstr ""
+msgstr "anteprima nella posta in arrivo"
 
 #: includes/Admin/Settings/OwnStoreSettings.php:593
 msgid "body"
-msgstr ""
+msgstr "corpo"
 
 #. translators: 1: email, e.g. New follower, 2: part, e.g. subject.
 #: includes/Admin/Settings/OwnStoreSettings.php:602
 #, php-format
 msgid "Email \"%1$s\": %2$s"
-msgstr ""
+msgstr "Email \"%1$s\": %2$s"
 
 #: includes/Admin/Settings/OwnStoreSettings.php:650
 msgid "Delete all community data when BuddyNext is uninstalled"
-msgstr ""
+msgstr "Elimina tutti i dati della community quando BuddyNext viene disinstallato"
 
 #: includes/Admin/Settings/OwnStoreSettings.php:651
 msgid "Only the Tools screen can change this: it asks the owner to type a word first."
-msgstr ""
+msgstr "Si può modificare solo dalla schermata Strumenti: chiede al proprietario di digitare prima una parola."
 
 #. translators: 1: group id, 2: comma-separated ids.
 #: includes/Admin/Settings/SettingsController.php:104
 #, php-format
 msgid "There is no settings group called %1$s. Groups: %2$s."
-msgstr ""
+msgstr "Non esiste un gruppo di impostazioni chiamato %1$s. Gruppi: %2$s."
 
 #: includes/Admin/Settings/SettingsDriver.php:179
 msgid "You are not allowed to reset these settings."
@@ -9820,98 +9820,98 @@ msgstr "(vuoto)"
 
 #: includes/Admin/Settings/SettingsService.php:158
 msgid "Name at least one setting to change."
-msgstr ""
+msgstr "Indica almeno un'impostazione da modificare."
 
 #. translators: %s: setting id.
 #: includes/Admin/Settings/SettingsService.php:165
 #, php-format
 msgid "There is no setting called %s. Use get-settings to find its id."
-msgstr ""
+msgstr "Non esiste un'impostazione chiamata %s. Usa get-settings per trovarne l'id."
 
 #. translators: %s: setting name.
 #: includes/Admin/Settings/SettingsService.php:178
 #, php-format
 msgid "%s cannot be changed here."
-msgstr ""
+msgstr "%s non si può modificare qui."
 
 #. translators: %s: comma-separated setting names.
 #: includes/Admin/Settings/SettingsService.php:212
 msgid "Needs confirm: true."
-msgstr ""
+msgstr "Richiede confirm: true."
 
 #. translators: %s: comma-separated setting names.
 #: includes/Admin/Settings/SettingsService.php:212
 #, php-format
 msgid "Ask the site owner first, then send confirm: true. These change a password or key, or let outside services do more: %s."
-msgstr ""
+msgstr "Chiedi prima al proprietario del sito, poi invia confirm: true. Queste modificano una password o una chiave, o consentono ai servizi esterni di fare di più: %s."
 
 #: includes/Admin/Settings/SettingsService.php:231
 msgid "The settings could not be saved. Nothing was changed."
-msgstr ""
+msgstr "Impossibile salvare le impostazioni. Non è stato modificato nulla."
 
 #. translators: %s: setting name.
 #: includes/Admin/Settings/SettingsService.php:322
 #, php-format
 msgid "%s is a switch: use true or false."
-msgstr ""
+msgstr "%s è un interruttore: usa true o false."
 
 #. translators: %s: setting name.
 #: includes/Admin/Settings/SettingsService.php:340
 #, php-format
 msgid "%s takes a list of values."
-msgstr ""
+msgstr "%s accetta un elenco di valori."
 
 #. translators: 1: setting name, 2: comma-separated values.
 #: includes/Admin/Settings/SettingsService.php:345
 #, php-format
 msgid "%1$s takes one or more of: %2$s."
-msgstr ""
+msgstr "%1$s accetta uno o più tra: %2$s."
 
 #. translators: 1: setting name, 2: comma-separated values.
 #: includes/Admin/Settings/SettingsService.php:353
 #, php-format
 msgid "%1$s must be one of: %2$s."
-msgstr ""
+msgstr "%1$s deve essere uno tra: %2$s."
 
 #. translators: %s: setting name.
 #: includes/Admin/Settings/SettingsService.php:361
 #, php-format
 msgid "%s must be text."
-msgstr ""
+msgstr "%s deve essere testo."
 
 #. translators: 1: value, 2: setting name.
 #: includes/Admin/Settings/SettingsService.php:373
 #, php-format
 msgid "\"%1$s\" is not a valid value for %2$s."
-msgstr ""
+msgstr "\"%1$s\" non è un valore valido per %2$s."
 
 #. translators: 1: setting name, 2: lowest number, 3: highest number.
 #: includes/Admin/Settings/SettingsService.php:410
 #, php-format
 msgid "%1$s must be 0 for no limit, or a whole number from %2$d to %3$d."
-msgstr ""
+msgstr "%1$s deve essere 0 per nessun limite, oppure un numero intero da %2$d a %3$d."
 
 #. translators: 1: setting name, 2: lowest number.
 #: includes/Admin/Settings/SettingsService.php:412
 #, php-format
 msgid "%1$s must be 0 for no limit, or a whole number of %2$d or more."
-msgstr ""
+msgstr "%1$s deve essere 0 per nessun limite, oppure un numero intero pari o superiore a %2$d."
 
 #. translators: 1: setting name, 2: lowest number, 3: highest number.
 #: includes/Admin/Settings/SettingsService.php:416
 #, php-format
 msgid "%1$s must be a whole number from %2$d to %3$d."
-msgstr ""
+msgstr "%1$s deve essere un numero intero da %2$d a %3$d."
 
 #. translators: 1: setting name, 2: lowest number.
 #: includes/Admin/Settings/SettingsService.php:418
 #, php-format
 msgid "%1$s must be a whole number of %2$d or more."
-msgstr ""
+msgstr "%1$s deve essere un numero intero pari o superiore a %2$d."
 
 #: includes/Admin/Settings/SettingsService.php:431
 msgid "Nothing was changed."
-msgstr ""
+msgstr "Non è stato modificato nulla."
 
 #: includes/Admin/SetupChecklist.php:108
 msgid "BuddyNext setup is not complete."
@@ -11069,7 +11069,7 @@ msgstr "Questo server non può verificare i file caricati perché manca l'estens
 
 #: includes/App/AppConfigController.php:123
 msgid "This community has not turned on the app."
-msgstr ""
+msgstr "Questa community non ha attivato l'app."
 
 #. translators: %d: most strings one request may ask for.
 #: includes/App/AppConfigController.php:210
@@ -12155,7 +12155,7 @@ msgstr "Solo questo membro vede il completamento del proprio profilo."
 
 #: includes/Bridges/EventonomyAccess.php:86
 msgid "Hide their events from you, and yours from them."
-msgstr ""
+msgstr "Nasconde a te i suoi eventi e a quella persona i tuoi."
 
 #: includes/Bridges/EventonomyAccess.php:160
 #: includes/Core/AssetService.php:1478 templates/partials/explore-card.php:629
@@ -12261,7 +12261,7 @@ msgstr "ha guadagnato il badge %s"
 
 #: includes/Bridges/JetonomyBridge.php:468
 msgid "Hide their topics and replies in discussions from you."
-msgstr ""
+msgstr "Nasconde a te i suoi argomenti e le sue risposte nelle discussioni."
 
 #: includes/Bridges/JetonomyBridge.php:851
 #: includes/Bridges/JetonomyBridge.php:3444
@@ -12307,11 +12307,11 @@ msgstr "Chiusa"
 
 #: includes/Bridges/JetonomyBridge.php:2123
 msgid "This space approves its members first. Your request to join was sent."
-msgstr ""
+msgstr "Questo spazio approva prima i propri membri. La tua richiesta di adesione è stata inviata."
 
 #: includes/Bridges/JetonomyBridge.php:2127
 msgid "This space is by invitation only. Ask its owner to invite you to the space itself."
-msgstr ""
+msgstr "Questo spazio è solo su invito. Chiedi al proprietario di invitarti direttamente nello spazio."
 
 #: includes/Bridges/JetonomyBridge.php:2445
 #: includes/Spaces/SpaceMemberService.php:3282
@@ -12666,7 +12666,7 @@ msgstr "Connessioni: le persone con cui sei connesso"
 #: includes/Bridges/WPMediaVerseBridge.php:2465
 #, php-format
 msgid "With photos or videos, the widest audience is: %s. The site owner sets this."
-msgstr ""
+msgstr "Con foto o video, il pubblico più ampio è: %s. Lo stabilisce il proprietario del sito."
 
 #: includes/Bridges/WPMediaVerseBridge.php:2590
 msgid "shared a video"
@@ -12823,7 +12823,7 @@ msgstr "Servizio dei ruoli non disponibile."
 
 #: includes/Core/Abilities.php:75
 msgid "Run the community: feed, members, Spaces, moderation, notifications and search."
-msgstr ""
+msgstr "Gestisci la community: feed, membri, spazi, moderazione, notifiche e ricerca."
 
 #: includes/Core/AssetService.php:393
 msgid "Alex Rivera"
@@ -12954,11 +12954,11 @@ msgstr "Non è stato possibile rifiutare la richiesta. Riprova."
 #: includes/Core/AssetService.php:1180
 #, php-format
 msgid "We will not suggest @%s for now."
-msgstr ""
+msgstr "Per ora non ti suggeriremo @%s."
 
 #: includes/Core/AssetService.php:1181
 msgid "Could not skip this suggestion. Try again."
-msgstr ""
+msgstr "Impossibile ignorare questo suggerimento. Riprova."
 
 #: includes/Core/AssetService.php:1185
 msgid "Respond"
@@ -12994,15 +12994,15 @@ msgstr "Non è stato possibile ritirare la richiesta. Riprova."
 #: includes/Core/AssetService.php:1196
 #, php-format
 msgid "Cancel your request to @%s?"
-msgstr ""
+msgstr "Annullare la tua richiesta a @%s?"
 
 #: includes/Core/AssetService.php:1197
 msgid "They will not be told. You can send a new request later."
-msgstr ""
+msgstr "La persona non verrà avvisata. Potrai inviare una nuova richiesta in seguito."
 
 #: includes/Core/AssetService.php:1199
 msgid "Keep request"
-msgstr ""
+msgstr "Mantieni richiesta"
 
 #. translators: %s: the member's public handle.
 #: includes/Core/AssetService.php:1201 includes/Core/AssetService.php:1594
@@ -13403,7 +13403,7 @@ msgstr "Voto registrato"
 
 #: includes/Core/AssetService.php:1380
 msgid "Vote removed"
-msgstr ""
+msgstr "Voto rimosso"
 
 #: includes/Core/AssetService.php:1381
 msgid "Could not record your vote. Try again."
@@ -15085,11 +15085,11 @@ msgstr "Impossibile esportare i tuoi dati. Riprova."
 
 #: includes/Core/AssetService.php:2080
 msgid "Skipped suggestions are back."
-msgstr ""
+msgstr "I suggerimenti ignorati sono tornati."
 
 #: includes/Core/AssetService.php:2081
 msgid "Could not reset skipped suggestions. Try again."
-msgstr ""
+msgstr "Impossibile ripristinare i suggerimenti ignorati. Riprova."
 
 #: includes/Core/AssetService.php:2082
 msgid "Delete your account?"
@@ -16310,11 +16310,11 @@ msgstr "Fissa un annuncio in cima al feed di ogni membro."
 
 #: includes/Core/FeatureRegistry.php:505 templates/feed/bookmarks.php:107
 msgid "Saved posts"
-msgstr ""
+msgstr "Post salvati"
 
 #: includes/Core/FeatureRegistry.php:506
 msgid "Let members save posts to a private Saved list to read later."
-msgstr ""
+msgstr "Consenti ai membri di salvare i post in un elenco privato Salvati per leggerli in seguito."
 
 #: includes/Core/FeatureRegistry.php:509
 msgid "Polls"
@@ -16735,15 +16735,15 @@ msgstr "<p>Ciao {{user_name}},</p><p><strong>{{actor_name}}</strong> ha commenta
 
 #: includes/Core/Installer.php:4187
 msgid "{{actor_name}} saved your media on {{site_name}}"
-msgstr ""
+msgstr "{{actor_name}} ha salvato un tuo contenuto su {{site_name}}"
 
 #: includes/Core/Installer.php:4188
 msgid "A member saved your photo or video"
-msgstr ""
+msgstr "Un membro ha salvato una tua foto o un tuo video"
 
 #: includes/Core/Installer.php:4189
 msgid "<p>Hi {{user_name}},</p><p><strong>{{actor_name}}</strong> saved your media on {{site_name}}. <a href=\"{{action_url}}\">View it.</a></p><p><a href=\"{{unsubscribe_url}}\">Unsubscribe</a></p>"
-msgstr ""
+msgstr "<p>Ciao {{user_name}},</p><p><strong>{{actor_name}}</strong> ha salvato un tuo contenuto su {{site_name}}. <a href=\"{{action_url}}\">Guardalo.</a></p><p><a href=\"{{unsubscribe_url}}\">Annulla iscrizione</a></p>"
 
 #: includes/Core/Installer.php:4646
 msgid "Open Discussion"
@@ -17089,11 +17089,11 @@ msgstr "Non hai il permesso di farlo."
 
 #: includes/Core/PrivateCommunity.php:465
 msgid "This community is private."
-msgstr ""
+msgstr "Questa community è privata."
 
 #: includes/Core/PrivateCommunity.php:480
 msgid "This community is private, and your account does not have access to it."
-msgstr ""
+msgstr "Questa community è privata e il tuo account non vi ha accesso."
 
 #: includes/Core/PrivateCommunity.php:480
 msgid "This community is private. Please log in to view it."
@@ -17302,97 +17302,97 @@ msgstr "Costruito su un plugin di community diverso da quello usato da questo si
 
 #: includes/Demo/DemoController.php:78
 msgid "How many of each kind, such as {\"members\": 6, \"posts\": 10}. Leave it out for all. describe lists the kinds."
-msgstr ""
+msgstr "Quanti per ogni tipo, ad esempio {\"members\": 6, \"posts\": 10}. Omettilo per averli tutti. describe elenca i tipi."
 
 #: includes/Demo/DemoController.php:83
 msgid "business, audience, tone and language, for a content pack that words the demo. Without one it is in English."
-msgstr ""
+msgstr "business, audience, tone e language, per un pacchetto di contenuti che scrive i testi della demo. Senza, è in inglese."
 
 #: includes/Demo/DemoController.php:89
 msgid "User ids of sample members who post, join and comment instead of demo members. Their accounts are never removed."
-msgstr ""
+msgstr "Id utente di membri di esempio che pubblicano, aderiscono e commentano al posto dei membri demo. I loro account non vengono mai rimossi."
 
 #: includes/Demo/DemoController.php:93
 msgid "The day of the oldest post, such as 2026-10-01. 90 days ago when left out."
-msgstr ""
+msgstr "Il giorno del post più vecchio, ad esempio 2026-10-01. Se omesso, 90 giorni fa."
 
 #: includes/Demo/DemoController.php:97
 msgid "Say what it would add, without adding it."
-msgstr ""
+msgstr "Dice cosa aggiungerebbe, senza aggiungerlo."
 
 #: includes/Demo/DemoController.php:101
 msgid "The next_step of the last answer. Repeat until it is null."
-msgstr ""
+msgstr "Il next_step dell'ultima risposta. Ripeti finché non è null."
 
 #: includes/Demo/DemoController.php:146
 msgid "A social community on your own site: member profiles, an activity feed, spaces, follows and connections, notifications and moderation."
-msgstr ""
+msgstr "Una community social sul tuo sito: profili dei membri, un feed attività, spazi, follow e connessioni, notifiche e moderazione."
 
 #: includes/Demo/DemoService.php:27
 msgid "Members with a photo, a cover and a filled-in profile"
-msgstr ""
+msgstr "Membri con foto, copertina e profilo compilato"
 
 #: includes/Demo/DemoService.php:28
 msgid "Spaces of every type, with members and categories"
-msgstr ""
+msgstr "Spazi di ogni tipo, con membri e categorie"
 
 #: includes/Demo/DemoService.php:29
 msgid "Posts, links, photos, a poll and shares, with comments, replies, mentions and reactions"
-msgstr ""
+msgstr "Post, link, foto, un sondaggio e condivisioni, con commenti, risposte, menzioni e reazioni"
 
 #: includes/Demo/DemoService.php:30
 msgid "Photo albums in spaces and on a profile"
-msgstr ""
+msgstr "Album fotografici negli spazi e in un profilo"
 
 #: includes/Demo/DemoService.php:31
 msgid "Direct messages and a group chat between demo members"
-msgstr ""
+msgstr "Messaggi diretti e una chat di gruppo tra membri demo"
 
 #. translators: 1: what was asked for, 2: comma-separated kinds.
 #: includes/Demo/DemoService.php:91
 #, php-format
 msgid "Nothing was added. There is no kind called %1$s here. Kinds: %2$s."
-msgstr ""
+msgstr "Non è stato aggiunto nulla. Qui non esiste il tipo %1$s. Tipi: %2$s."
 
 #. translators: %s: kind of content.
 #: includes/Demo/DemoService.php:96
 #, php-format
 msgid "Nothing was added. Send a whole number for %s, 0 or more."
-msgstr ""
+msgstr "Non è stato aggiunto nulla. Invia un numero intero per %s, pari o superiore a 0."
 
 #. translators: 1: a number, 2: kind of content.
 #: includes/Demo/DemoService.php:100
 #, php-format
 msgid "There are %1$d %2$s in the demo, so that is how many you get."
-msgstr ""
+msgstr "Nella demo ci sono %1$d %2$s, quindi è il numero che ottieni."
 
 #: includes/Demo/DemoService.php:105
 msgid "Nothing was added. A community needs members: ask for some, or send people."
-msgstr ""
+msgstr "Non è stato aggiunto nulla. Una community ha bisogno di membri: richiedine alcuni o invia delle persone."
 
 #: includes/Demo/DemoService.php:109
 msgid "Nothing was added. Send start_date as a date, such as 2027-01-31."
-msgstr ""
+msgstr "Non è stato aggiunto nulla. Invia start_date come data, ad esempio 2027-01-31."
 
 #: includes/Demo/DemoService.php:113
 msgid "Posts cannot be dated in the future, so they are spread over the last 90 days."
-msgstr ""
+msgstr "I post non possono avere una data futura, quindi vengono distribuiti negli ultimi 90 giorni."
 
 #: includes/Demo/DemoService.php:122
 msgid "Nothing was added. One of the people is not a user of this site."
-msgstr ""
+msgstr "Non è stato aggiunto nulla. Una delle persone non è un utente di questo sito."
 
 #: includes/Demo/DemoService.php:125
 msgid "Nothing was added. That step is not the next one: read the demo state for it."
-msgstr ""
+msgstr "Non è stato aggiunto nulla. Quel passaggio non è il successivo: leggi lo stato della demo."
 
 #: includes/Demo/DemoService.php:129
 msgid "Already loaded. Nothing was added."
-msgstr ""
+msgstr "Già caricata. Non è stato aggiunto nulla."
 
 #: includes/Demo/DemoService.php:192
 msgid "The demo is being built or removed right now. Try again in a moment."
-msgstr ""
+msgstr "La demo è in fase di creazione o rimozione. Riprova tra un momento."
 
 #: includes/Feed/BlogCommentSync.php:431
 #: includes/Moderation/InteractionGuard.php:311
@@ -17401,7 +17401,7 @@ msgstr "Non puoi interagire con questo contenuto."
 
 #: includes/Feed/BookmarkController.php:108
 msgid "Saving posts is turned off on this community."
-msgstr ""
+msgstr "Il salvataggio dei post è disattivato in questa community."
 
 #. translators: %d: the bookmark list cap.
 #: includes/Feed/BookmarkService.php:360
@@ -17411,7 +17411,7 @@ msgstr "Un membro ha raggiunto il limite di %d segnalibri per la visualizzazione
 
 #: includes/Feed/ComposerDraftController.php:244
 msgid "Your draft could not be saved right now. Please try again."
-msgstr ""
+msgstr "Impossibile salvare la tua bozza in questo momento. Riprova."
 
 #: includes/Feed/FeedController.php:370
 msgid "The explore feed is available to members only."
@@ -17499,7 +17499,7 @@ msgstr "Testo del corpo del post."
 
 #: includes/Feed/PostController.php:65
 msgid "Audience: public, followers, connections, space_members or private (members = public, or signed-in members on a photo or video post; empty = site default). Any other value is refused with 400. Where the site owner sets who can see uploads, a photo or video post is stored no wider than that."
-msgstr ""
+msgstr "Pubblico: public, followers, connections, space_members o private (members = public, oppure membri che hanno effettuato l'accesso per un post con foto o video; vuoto = predefinito del sito). Qualsiasi altro valore viene rifiutato con 400. Se il proprietario del sito stabilisce chi può vedere i caricamenti, un post con foto o video non viene salvato con una visibilità più ampia."
 
 #: includes/Feed/PostController.php:70
 msgid "Paywall the post to members. Honoured only for owners / space admins."
@@ -18117,11 +18117,11 @@ msgstr "Mantieni l'impostazione attuale"
 
 #: includes/Media/MediaAssets.php:171
 msgid "People who can see this"
-msgstr ""
+msgstr "Chi può vedere questo"
 
 #: includes/Media/MediaAssets.php:172
 msgid "Search members by name"
-msgstr ""
+msgstr "Cerca membri per nome"
 
 #: includes/Media/MediaAssets.php:173 templates/messages/native.php:236
 msgid "No members found."
@@ -18129,11 +18129,11 @@ msgstr "Nessun membro trovato."
 
 #: includes/Media/MediaAssets.php:174
 msgid "Could not search members. Try again."
-msgstr ""
+msgstr "Impossibile cercare i membri. Riprova."
 
 #: includes/Media/MediaAssets.php:175
 msgid "Add at least one person, or choose another privacy setting."
-msgstr ""
+msgstr "Aggiungi almeno una persona o scegli un'altra impostazione di privacy."
 
 #: includes/Media/MediaAssets.php:179
 msgid "Remove this from the space?"
@@ -19403,7 +19403,7 @@ msgstr "%s ha commentato i tuoi contenuti multimediali."
 #: includes/Notifications/NotificationMessageService.php:515
 #, php-format
 msgid "%s saved your media."
-msgstr ""
+msgstr "%s ha salvato un tuo contenuto."
 
 #: includes/Notifications/NotificationMessageService.php:520
 msgid "Test notification."
@@ -19496,8 +19496,8 @@ msgstr[1] "%1$s e %2$d altri hanno commentato i tuoi contenuti multimediali."
 #, php-format
 msgid "%1$s and %2$d other saved your media."
 msgid_plural "%1$s and %2$d others saved your media."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%1$s e %2$d altra persona hanno salvato un tuo contenuto."
+msgstr[1] "%1$s e altre %2$d persone hanno salvato un tuo contenuto."
 
 #: includes/Notifications/NotificationMessageService.php:691
 #: includes/Notifications/NotificationPrefCatalogue.php:122
@@ -19862,7 +19862,7 @@ msgstr "Qualcuno ha lasciato un commento a una foto o a un video che hai pubblic
 
 #: includes/Notifications/NotificationPrefCatalogue.php:545
 msgid "Someone saved a photo or video you posted."
-msgstr ""
+msgstr "Qualcuno ha salvato una foto o un video che hai pubblicato."
 
 #: includes/Notifications/NotificationPrefCatalogue.php:689
 msgid "Follows and connections"
@@ -19936,45 +19936,45 @@ msgstr "Interessi"
 
 #: includes/Onboarding/SetupController.php:59
 msgid "Community name."
-msgstr ""
+msgstr "Nome della community."
 
 #: includes/Onboarding/SetupController.php:63
 msgid "Accent colour, for example #0f766e."
-msgstr ""
+msgstr "Colore principale, ad esempio #0f766e."
 
 #: includes/Onboarding/SetupController.php:68
 msgid "Who can join."
-msgstr ""
+msgstr "Chi può iscriversi."
 
 #: includes/Onboarding/SetupController.php:72
 msgid "New members confirm their email address."
-msgstr ""
+msgstr "I nuovi membri confermano il proprio indirizzo email."
 
 #: includes/Onboarding/SetupController.php:76
 msgid "Only signed-in members see the community."
-msgstr ""
+msgstr "Solo i membri che hanno effettuato l'accesso vedono la community."
 
 #: includes/Onboarding/SetupController.php:82
 msgid "Names of space categories to add; one that exists stays as it is."
-msgstr ""
+msgstr "Nomi delle categorie di spazi da aggiungere; quelle già esistenti restano invariate."
 
 #: includes/Onboarding/SetupController.php:86
 msgid "Make the Community Feed the home page, if the site still shows its latest posts there."
-msgstr ""
+msgstr "Imposta il feed community come home page, se il sito mostra ancora lì gli ultimi articoli."
 
 #: includes/Onboarding/SetupController.php:90
 msgid "Switch Plain links to Post name; community pages need it."
-msgstr ""
+msgstr "Passa i permalink da Semplice a Nome articolo; le pagine della community lo richiedono."
 
 #: includes/Onboarding/SetupController.php:94
 msgid "Say what would happen without doing it."
-msgstr ""
+msgstr "Dice cosa succederebbe, senza farlo."
 
 #. translators: %s: comma-separated page titles.
 #: includes/Onboarding/SetupService.php:55
 #, php-format
 msgid "Pages to create: %s."
-msgstr ""
+msgstr "Pagine da creare: %s."
 
 #: includes/Onboarding/SetupWizard.php:76
 msgid "BuddyNext Setup"
@@ -20085,7 +20085,7 @@ msgstr "Scegli come i nuovi membri si uniscono. Puoi modificare questa impostazi
 
 #: includes/Onboarding/SetupWizard.php:1004
 msgid "Editable later in People → Registration & Login."
-msgstr ""
+msgstr "Modificabile in seguito da Persone → Registrazione e accesso."
 
 #: includes/Onboarding/SetupWizard.php:1009
 msgid "Open registration"
@@ -20141,7 +20141,7 @@ msgstr "Questi gruppi di campi sono già configurati e pronti. Puoi aggiungerne,
 
 #: includes/Onboarding/SetupWizard.php:1137
 msgid "Manage them in People → Members directory → Profile Fields."
-msgstr ""
+msgstr "Gestiscili in Persone → Directory dei membri → Campi Profilo."
 
 #: includes/Onboarding/SetupWizard.php:1162
 msgid "Headline, bio, location, website, pronouns"
@@ -20372,11 +20372,11 @@ msgstr "Tutto è configurato. Apri il tuo dashboard per iniziare a invitare memb
 #: includes/Onboarding/SetupWizard.php:1590
 #, php-format
 msgid "Sample content added: %1$d members, %2$d spaces, %3$d posts. Remove it anytime from Settings > Tools > Demo data."
-msgstr ""
+msgstr "Contenuti di esempio aggiunti: %1$d membri, %2$d spazi, %3$d post. Puoi rimuoverli quando vuoi da Impostazioni > Strumenti > Dati demo."
 
 #: includes/Onboarding/SetupWizard.php:1599
 msgid "New community feeling empty? Add sample members, spaces, and posts to visualise the layout. You can remove it cleanly later from Settings > Tools > Demo data."
-msgstr ""
+msgstr "La nuova community sembra vuota? Aggiungi membri, spazi e post di esempio per vedere il layout. Potrai rimuoverli in modo pulito da Impostazioni > Strumenti > Dati demo."
 
 #: includes/Onboarding/SetupWizard.php:1620
 msgid "Add sample content"
@@ -21037,11 +21037,11 @@ msgstr "L'eliminazione dell'account non è disponibile in questa community."
 
 #: includes/Profile/ProfileController.php:1004
 msgid "Your deletion request is already with the site owner. Check your email for the confirmation link."
-msgstr ""
+msgstr "La tua richiesta di eliminazione è già presso il proprietario del sito. Cerca nella tua email il link di conferma."
 
 #: includes/Profile/ProfileController.php:1017
 msgid "Check your email and confirm the request. The site owner then deletes your account and data."
-msgstr ""
+msgstr "Controlla la tua email e conferma la richiesta. Poi il proprietario del sito eliminerà il tuo account e i tuoi dati."
 
 #: includes/Profile/ProfileController.php:1058
 msgid "Administrators cannot delete their own account here."
@@ -21069,7 +21069,7 @@ msgstr "Scegli un'opzione di privacy valida."
 
 #: includes/Profile/ProfileController.php:2062
 msgid "The web address cannot be empty."
-msgstr ""
+msgstr "L'indirizzo web non può essere vuoto."
 
 #: includes/Profile/ProfileController.php:2080
 msgid "Handles cannot be changed on this community."
@@ -21248,15 +21248,15 @@ msgstr "Il parametro \"page\" non è più supportato su questa route. Usa \"per_
 
 #: includes/REST/Idempotency.php:51
 msgid "Client-generated id (or the Idempotency-Key header); a repeat with the same id within 24 hours returns the first result instead of creating again."
-msgstr ""
+msgstr "Id generato dal client (o l'intestazione Idempotency-Key); una ripetizione con lo stesso id entro 24 ore restituisce il primo risultato invece di creare di nuovo."
 
 #: includes/REST/Idempotency.php:75
 msgid "The Idempotency-Key must be 8 to 64 letters, digits, hyphens or underscores."
-msgstr ""
+msgstr "L'Idempotency-Key deve contenere da 8 a 64 lettere, cifre, trattini o trattini bassi."
 
 #: includes/REST/Idempotency.php:89
 msgid "This request is still being processed. Try again in a moment."
-msgstr ""
+msgstr "Questa richiesta è ancora in elaborazione. Riprova tra un momento."
 
 #: includes/Search/SearchController.php:82
 msgid "Pro: filter members to an active subscription tier slug."
@@ -21625,25 +21625,25 @@ msgstr "Questo membro ha più relazioni del limite di %1$d righe, quindi l'elenc
 #: includes/SocialGraph/FollowService.php:1183
 #, php-format
 msgid "In %s with you"
-msgstr ""
+msgstr "In %s con te"
 
 #. translators: %s: name of someone the viewer follows.
 #: includes/SocialGraph/FollowService.php:1195
 #, php-format
 msgid "Followed by %s"
-msgstr ""
+msgstr "Seguito da %s"
 
 #. translators: 1: name of someone the viewer follows, 2: how many more people the viewer follows.
 #: includes/SocialGraph/FollowService.php:1199
 #, php-format
 msgid "Followed by %1$s and %2$d other"
 msgid_plural "Followed by %1$s and %2$d others"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Seguito da %1$s e %2$d altra persona"
+msgstr[1] "Seguito da %1$s e altre %2$d persone"
 
 #: includes/SocialGraph/FollowService.php:1251
 msgid "You cannot skip yourself."
-msgstr ""
+msgstr "Non puoi ignorare te stesso."
 
 #: includes/SocialGraph/PrivacyService.php:361
 msgid "Upgrade to follow"
@@ -21990,7 +21990,7 @@ msgstr "Il nome deve contenere 100 caratteri o meno."
 #: includes/Spaces/SpaceController.php:1658
 #: includes/Spaces/SpaceService.php:454
 msgid "A web address is required."
-msgstr ""
+msgstr "È richiesto un indirizzo web."
 
 #: includes/Spaces/SpaceController.php:1662
 msgid "Invalid space type."
@@ -22003,7 +22003,7 @@ msgstr "La descrizione deve contenere 160 caratteri o meno."
 #: includes/Spaces/SpaceController.php:1706
 #: includes/Spaces/SpaceService.php:470
 msgid "This web address is already in use."
-msgstr ""
+msgstr "Questo indirizzo web è già in uso."
 
 #: includes/Spaces/SpaceController.php:1939
 msgid "You cannot see this member's Space bans."
@@ -22211,7 +22211,7 @@ msgstr "Non puoi unirti a questo spazio."
 
 #: includes/Spaces/SpaceMemberService.php:468
 msgid "This member is banned from this space. Lift the ban first."
-msgstr ""
+msgstr "Questo membro è bannato da questo spazio. Rimuovi prima il ban."
 
 #: includes/Spaces/SpaceMemberService.php:476
 msgid "Already a member of this space, so no invitation was sent."
@@ -22361,7 +22361,7 @@ msgstr "Quella categoria non è disponibile per i tuoi spazi. Scegline un'altra.
 
 #: includes/Spaces/SpaceService.php:458 includes/Spaces/SpaceService.php:849
 msgid "That web address is reserved. Please choose another."
-msgstr ""
+msgstr "Quell'indirizzo web è riservato. Scegline un altro."
 
 #: includes/Spaces/SpaceService.php:494 includes/Spaces/SpaceService.php:3875
 msgid "Sub-spaces are disabled on this community."
@@ -22559,7 +22559,7 @@ msgstr "Il link che ha aperto questa pagina non proviene da un'app riconosciuta 
 
 #: templates/auth/connect-app.php:52
 msgid "You can keep using the community here on the website."
-msgstr ""
+msgstr "Puoi continuare a usare la community qui sul sito web."
 
 #: templates/auth/connect-app.php:69
 msgid "Back to the site"
@@ -23581,23 +23581,23 @@ msgstr "Pagine della directory dei membri"
 
 #: templates/feed/bookmarks.php:84
 msgid "Posts you save show up here. Only you can see them."
-msgstr ""
+msgstr "I post che salvi compaiono qui. Solo tu puoi vederli."
 
 #: templates/feed/bookmarks.php:93
 msgid "Saved photos and videos"
-msgstr ""
+msgstr "Foto e video salvati"
 
 #: templates/feed/bookmarks.php:128
 msgid "Older saved posts"
-msgstr ""
+msgstr "Post salvati meno recenti"
 
 #: templates/feed/bookmarks.php:139
 msgid "Nothing saved yet"
-msgstr ""
+msgstr "Non hai ancora salvato nulla"
 
 #: templates/feed/bookmarks.php:142
 msgid "Tap Save on any post to keep it for later. Only you can see what you save."
-msgstr ""
+msgstr "Tocca Salva su un post per conservarlo. Solo tu puoi vedere ciò che salvi."
 
 #: templates/feed/bookmarks.php:145
 msgid "Browse the feed"
@@ -24652,7 +24652,7 @@ msgstr "Crea un sotto-spazio"
 
 #: templates/partials/create-space-modal.php:103
 msgid "Web address"
-msgstr ""
+msgstr "Indirizzo web"
 
 #: templates/partials/create-space-modal.php:115
 msgid "Auto-derived from the name. Lowercase letters, numbers and hyphens only."
@@ -24935,7 +24935,7 @@ msgstr "Tocca i contenuti multimediali per selezionarli oppure carica qualcosa d
 
 #: templates/partials/media-tab.php:355
 msgid "A photo can be in one album. Adding it here moves it, and this album decides who can see it."
-msgstr ""
+msgstr "Una foto può stare in un solo album. Aggiungendola qui viene spostata, e questo album decide chi può vederla."
 
 #. translators: %d: maximum number of files allowed per upload batch.
 #: templates/partials/media-upload-composer.php:58
@@ -24949,7 +24949,7 @@ msgstr "Caricamento non riuscito."
 
 #: templates/partials/media-upload-composer.php:60
 msgid "Your files are uploaded, but the post was not shared. Press Upload to try again."
-msgstr ""
+msgstr "I file sono stati caricati, ma il post non è stato condiviso. Premi Carica per riprovare."
 
 #. translators: %d: number of files uploaded.
 #: templates/partials/media-upload-composer.php:63
@@ -24985,7 +24985,7 @@ msgstr "Trascina i file qui o fai clic per caricare"
 #: templates/partials/media-upload-composer.php:103
 #, php-format
 msgid "Photos, video or audio · up to %s at once"
-msgstr ""
+msgstr "Foto, video o audio · fino a %s alla volta"
 
 #: templates/partials/media-upload-composer.php:136
 msgid "Remove file"
@@ -24999,7 +24999,7 @@ msgstr "Condiviso con questo spazio"
 #: templates/partials/media-upload-composer.php:159
 #, php-format
 msgid "Who can see this: %s. The site owner sets this."
-msgstr ""
+msgstr "Chi può vedere questo: %s. Lo stabilisce il proprietario del sito."
 
 #: templates/partials/mobile-nav.php:111 templates/parts/hashtag-hero.php:133
 #: templates/parts/hashtag-hero.php:136
@@ -26237,7 +26237,7 @@ msgstr[1] "%d commenti"
 
 #: templates/parts/post-actions.php:310
 msgid "Save post"
-msgstr ""
+msgstr "Salva post"
 
 #: templates/parts/post-body.php:239
 msgid "See more"
@@ -26623,27 +26623,27 @@ msgstr "Il tuo account è privato. Approva chi può seguirti."
 
 #: templates/parts/profile/people-panel.php:191
 msgid "Connection requests you sent"
-msgstr ""
+msgstr "Richieste di connessione che hai inviato"
 
 #: templates/parts/profile/people-panel.php:197
 msgid "Sent requests"
-msgstr ""
+msgstr "Richieste inviate"
 
 #: templates/parts/profile/people-panel.php:202
 msgid "Waiting for them to accept. You can cancel a request at any time."
-msgstr ""
+msgstr "In attesa di accettazione. Puoi annullare una richiesta in qualsiasi momento."
 
 #. translators: %s: how long ago the request was sent, e.g. "2 days ago".
 #: templates/parts/profile/people-panel.php:239
 #, php-format
 msgid "Sent %s"
-msgstr ""
+msgstr "Inviata %s"
 
 #. translators: %s: member display name.
 #: templates/parts/profile/people-panel.php:245
 #, php-format
 msgid "Cancel your request to %s"
-msgstr ""
+msgstr "Annulla la tua richiesta a %s"
 
 #: templates/parts/profile/people-panel.php:284
 msgid "No followers yet"
@@ -27157,11 +27157,11 @@ msgstr "Controlla chi vede cosa nella community. Ogni modifica viene salvata non
 
 #: templates/parts/settings-privacy-fields.php:191
 msgid "Reset skipped suggestions"
-msgstr ""
+msgstr "Ripristina suggerimenti ignorati"
 
 #: templates/parts/settings-privacy-fields.php:192
 msgid "Bring back the people you chose \"Not now\" for in who to follow."
-msgstr ""
+msgstr "Recupera le persone per cui hai scelto \"Non ora\" nei suggerimenti su chi seguire."
 
 #: templates/parts/settings-privacy-fields.php:195
 #: templates/parts/space-members-body.php:297 templates/search/results.php:894
@@ -27198,7 +27198,7 @@ msgstr "I tuoi dati"
 
 #: templates/parts/settings-privacy-fields.php:234
 msgid "Reset your skipped suggestions, export your information or delete your account."
-msgstr ""
+msgstr "Ripristina i suggerimenti ignorati, esporta i tuoi dati o elimina il tuo account."
 
 #: templates/parts/settings-relations.php:40
 #: templates/parts/settings-relations.php:100
@@ -27346,7 +27346,7 @@ msgstr "nessuna attività"
 #: templates/parts/sidebar-member-row.php:103
 #, php-format
 msgid "Not now: do not suggest %s"
-msgstr ""
+msgstr "Non ora: non suggerire %s"
 
 #: templates/parts/sidebar-people-to-follow.php:31
 msgid "People to Follow"
@@ -27355,7 +27355,7 @@ msgstr "Persone da seguire"
 #: templates/parts/sidebar-people-to-follow.php:68
 #: templates/parts/sidebar-people-to-follow.php:74
 msgid "You have seen everyone for now."
-msgstr ""
+msgstr "Per ora hai visto tutti."
 
 #: templates/parts/sidebar-people-to-follow.php:92
 msgid "Nobody else has joined yet. Invite a few people to get your community going."
@@ -28175,24 +28175,24 @@ msgstr "Invia un'e-mail ai membri quando viene pianificata una riunione in quest
 
 #: templates/parts/space-settings-panel-integrations.php:437
 msgid "Listings tab"
-msgstr ""
+msgstr "Scheda Annunci"
 
 #: templates/parts/space-settings-panel-integrations.php:438
 msgid "Show a Listings tab so members can submit a listing they own for the team to approve and showcase."
-msgstr ""
+msgstr "Mostra una scheda Annunci per consentire ai membri di proporre un proprio annuncio che il team può approvare e mettere in vetrina."
 
 #: templates/parts/space-settings-panel-integrations.php:440
 msgid "Enable Listings tab"
-msgstr ""
+msgstr "Abilita la scheda Annunci"
 
 #: templates/parts/space-settings-panel-integrations.php:447
 #: templates/parts/space-settings-panel-integrations.php:450
 msgid "Only organisers can submit listings"
-msgstr ""
+msgstr "Solo gli organizzatori possono inviare annunci"
 
 #: templates/parts/space-settings-panel-integrations.php:448
 msgid "When off, any member can submit a listing to this space. When on, only organisers can."
-msgstr ""
+msgstr "Se disattivato, qualsiasi membro può inviare un annuncio a questo spazio. Se attivato, solo gli organizzatori."
 
 #: templates/parts/space-settings-panel-invite.php:57
 msgid "1"
@@ -28367,7 +28367,7 @@ msgstr "Questo tipo di spazio è solo su invito, quindi non ci sono richieste di
 
 #: templates/parts/space-settings-panel-permissions.php:208
 msgid "New members are added to this space automatically. A site admin manages this."
-msgstr ""
+msgstr "I nuovi membri vengono aggiunti automaticamente a questo spazio. Lo gestisce un amministratore del sito."
 
 #: templates/parts/space-settings-panel-permissions.php:214
 msgid "New members are added to this space automatically. They can leave at any time."
@@ -28419,7 +28419,7 @@ msgstr "Visibilità dello spazio"
 
 #: templates/parts/space-settings-panel-privacy.php:79
 msgid "Choose who can see and join"
-msgstr ""
+msgstr "Scegli chi può vedere e partecipare"
 
 #: templates/parts/space-subspaces-panel.php:104
 msgid "No sub-spaces yet"

@@ -5,7 +5,7 @@ Requires at least: 6.9
 Tested up to: 7.2
 Requires PHP: 8.1
 Requires MySQL: 5.7.8 (or MariaDB 10.2.7)
-Stable tag: 1.3.4
+Stable tag: 1.3.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -102,12 +102,22 @@ Direct messaging and media are powered by the MediaVerse companion plugin. Buddy
 * Improve  - The question before you block a member also says what Career Board, Eventonomy, WB Listora and Jetonomy will hide.
 * Improve  - An email address confirmed through Learnomy's link counts as confirmed here too, so a student does not need a second email. Needs Learnomy 2.5.0.
 * Improve  - A member who waits for approval can log in to buy and take a Learnomy course, while the community stays closed to them until you approve. Needs Learnomy 2.5.0.
+* Improve  - Demo data: every demo Space has a post, members joined, met and talked over the past three months instead of just now, and moderators, join requests, member types and a Space announcement are included.
+* Improve  - Demo data: members, Spaces and albums have real photos, and mentions, replies, pinned posts, followed hashtags, a group chat, a profile album and a reported post are included.
+* Improve  - In dark mode, filled buttons and badges use a deeper shade of your brand colour with white text.
+* Improve  - Saved has a link to the photos and videos you saved from a member's media.
+* Improve  - On a phone, courses, events, listings, jobs, media, blogs, forums and gamification pages all have the same bottom bar as the community; a full-screen lesson has none.
+* Improve  - On a phone the photo viewer keeps the member, the time and Close at the top, with one Save button.
+* Improve  - "Listings" and "Save" replace "Businesses", "Bookmark" and "Favorite" everywhere in the community.
+* Improve  - A Space has one Manage button that leads to its members, settings and moderation; Manage and Settings show the Space's own side blocks.
+* Improve  - Only a site administrator can turn on auto-join for a Space or change who it adds; Spaces that already use it keep it.
+* Improve  - The Moderation Log finds a moderator, a member and a Space by name.
+* Improve  - Appeals show the message and the decision together, so both fit on a phone.
+* Improve  - Creating a Space asks for a "Web address" instead of a "Slug".
 * Fix      - Search finds forum topics, events, jobs and listings published before BuddyNext, or before their plugin or BuddyNext Pro was switched on; Rebuild search index includes them.
 * Fix      - An article is found in search by its title and summary; run Rebuild search index once for older articles.
 * Fix      - A member who has not finished the welcome steps is no longer sent away from a shop checkout or from job, event and listing pages.
 * Fix      - The membership rule for a private community no longer applies while the community is open.
-* Improve  - Demo data: every demo Space has a post, members joined, met and talked over the past three months instead of just now, and moderators, join requests, member types and a Space announcement are included.
-* Improve  - Demo data: members, Spaces and albums have real photos, and mentions, replies, pinned posts, followed hashtags, a group chat, a profile album and a reported post are included.
 * Fix      - The Followers number on a profile changes as soon as you follow or unfollow.
 * Fix      - People to follow on a profile no longer suggests the member whose profile is open.
 * Fix      - The Sub-spaces box beside a Space shows each sub-space's picture instead of its first letter, and the Member of box on a profile shows each Space's picture.
@@ -116,20 +126,9 @@ Direct messaging and media are powered by the MediaVerse companion plugin. Buddy
 * Fix      - Activating another plugin with WP-CLI right after BuddyNext works the first time.
 * Fix      - With only organisers allowed to create albums in a Space, members can still add photos to its albums; Edit shows only to the album's maker and the organisers.
 * Fix      - Messages show the day line at once for a new day, without a reload; Delete conversation moved from the header into Info.
-* Improve  - In dark mode, filled buttons and badges use a deeper shade of your brand colour with white text.
-* Improve  - Saved has a link to the photos and videos you saved from a member's media.
-* Improve  - On a phone, courses, events, listings, jobs, media, blogs, forums and gamification pages all have the same bottom bar as the community; a full-screen lesson has none.
-* Improve  - On a phone the photo viewer keeps the member, the time and Close at the top, with one Save button.
-* Improve  - "Listings" and "Save" replace "Businesses", "Bookmark" and "Favorite" everywhere in the community.
 * Fix      - An announcement in a paid Space reaches the members whose plan is active, and the Space's pictures and files follow the plan too.
 * Fix      - With Private Community on, your theme's own search page shows community results to signed-in members only.
 * Fix      - People > Profile Fields shows the whole Visible to choice, keeps Edit and Delete in view, and uses one name for the registration form setting.
-* Dev      - Posts in the REST API carry `reaction_counts`: every reaction type with its count, most used first.
-* Improve  - A Space has one Manage button that leads to its members, settings and moderation; Manage and Settings show the Space's own side blocks.
-* Improve  - Only a site administrator can turn on auto-join for a Space or change who it adds; Spaces that already use it keep it.
-* Improve  - The Moderation Log finds a moderator, a member and a Space by name.
-* Improve  - Appeals show the message and the decision together, so both fit on a phone.
-* Improve  - Creating a Space asks for a "Web address" instead of a "Slug".
 * Fix      - Explore, Spaces and Community pulse show the same number of Spaces.
 * Fix      - The WordPress side menu highlights the right BuddyNext entry on every tab.
 * Fix      - After you send a reply, the emoji picker no longer opens on top of it.
@@ -145,9 +144,6 @@ Direct messaging and media are powered by the MediaVerse companion plugin. Buddy
 * Fix      - Renaming an item of the account menu is kept when you save the Navigation screen again.
 * Fix      - The short search address keeps a "<" in the search word.
 * Fix      - With Admin Approval on, a sign-up through Career Board's or Jetonomy's own form, or WordPress's form, also waits for approval.
-* Security - An update to BuddyNext or BuddyNext Pro installs only when it carries our release signature; a changed or unsigned package is refused and the site stays on its version.
-* Security - Update details from our store are read as plain data only.
-* Security - An email confirmation or change-of-address link stops working once the account's address changes, and only the latest request counts.
 * Fix      - Text in BuddyNext blocks and shortcodes is printed exactly as it was typed.
 * Fix      - Links in every email follow your brand colour, in dark mode too, a link colour you typed yourself is kept, and a light brand colour no longer makes the button text hard to read.
 * Fix      - Search results in the app show the title of a topic, job, event or listing as it was typed, without codes such as "&lt;".
@@ -164,8 +160,7 @@ Direct messaging and media are powered by the MediaVerse companion plugin. Buddy
 * Fix      - The app is told the site's real limits for a connection note, a username and each profile field, and the website's note box follows a shorter limit.
 * Fix      - On a phone, the Featured spaces row shows the right button for each space (Joined, Request to join, Manage, Log in to join) instead of always Join.
 * Fix      - A reaction to your photo opens the post in the app, as a comment on it does.
-* Fix      - A suspended member, or one on hold, who signs out of the app stops getting notifications on that phone.
-* Fix      - The same now holds for a member your private community's access rules keep out.
+* Fix      - A suspended member, one on hold, or one your private community's access rules keep out, who signs out of the app stops getting notifications on that phone.
 * Fix      - On a phone, the chat button and pop-up messages no longer cover Save changes in a space's settings.
 * Fix      - On a phone, the dismiss button of a notification sits in the row's top corner instead of on a line of its own.
 * Fix      - The remove and cover buttons on your own photos, and the remove button on files you are adding, show a white icon in dark mode too.
@@ -195,17 +190,22 @@ Direct messaging and media are powered by the MediaVerse companion plugin. Buddy
 * Fix      - The app can offer Delete on your own post at any time, as the website does, not only while the post can still be edited.
 * Fix      - The dashboard's Recent Comments no longer show a member's picture on top of the text of a lesson or media comment.
 * Fix      - A notice about work, such as a sale or a quiz to grade, reaches the owner or instructor even when they muted or blocked the member it names.
-* Security - The photos, videos, audio and documents of a members-only post open only for people who may read the post. They were listed in the space's Media tab and could be opened without access; files of existing posts are corrected in the background after the update.
-* Dev      - The app config's posting block gains media_max_count, can_schedule and can_members_only.
-* Security - A space of a type added with the buddynext_space_types filter keeps that type and its rules. It was saved without one, so anyone could join it and read its posts.
-* Dev      - New buddynext_block_also_hides filter adds a line to the question before a member is blocked.
 * Fix      - Where the site owner sets who can see uploads, a post with photos or videos is never shown to more people than that, and the upload box starts at the site's default.
 * Fix      - The upload box on the Media tab takes as many files as one post may hold, and if the post cannot be shared it keeps the files and says why.
 * Fix      - Articles on a profile show Edit and Manage articles only to a member who may still write.
 * Fix      - Deleting a member and giving their content to someone else keeps the feed cards of their articles, jobs and listings, under the new author.
-* Dev      - Posts in the REST API can have the audience `members` (signed-in members only) when they hold photos or videos.
-* Fix      - An invite link to the forum of a private or invitation-only space says what happened (your request was sent, or ask for an invite to the space) instead of saying you joined. Needs Jetonomy 2.2.3.
+* Fix      - An invite link to the forum of a private or invitation-only space says what happened (your request was sent, or ask for an invite to the space) instead of saying you joined. Needs Jetonomy 2.2.2.
 * Fix      - A name with & in it, such as Smith & Sons, reads the same in Edit Profile, messages, dialogs, member search and CSV exports, and typing it finds that member.
+* Security - An update to BuddyNext or BuddyNext Pro installs only when it carries our release signature; a changed or unsigned package is refused and the site stays on its version.
+* Security - Update details from our store are read as plain data only.
+* Security - An email confirmation or change-of-address link stops working once the account's address changes, and only the latest request counts.
+* Security - The photos, videos, audio and documents of a members-only post open only for people who may read the post. They were listed in the space's Media tab and could be opened without access; files of existing posts are corrected in the background after the update.
+* Security - A space of a type added with the buddynext_space_types filter keeps that type and its rules. It was saved without one, so anyone could join it and read its posts.
+* Dev      - Posts in the REST API carry `reaction_counts`: every reaction type with its count, most used first.
+* Dev      - The app config's posting block gains media_max_count, can_schedule and can_members_only.
+* Dev      - New buddynext_block_also_hides filter adds a line to the question before a member is blocked.
+* Dev      - Posts in the REST API can have the audience `members` (signed-in members only) when they hold photos or videos.
+* Compat   - Aligned with BuddyNext Pro 1.3.5. Install both updates together.
 
 = 1.3.4 - December 2026 =
 

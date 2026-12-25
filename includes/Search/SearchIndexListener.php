@@ -638,7 +638,7 @@ class SearchIndexListener implements ListenerInterface {
 		$meta  = is_array( $meta ) ? BlogPostListener::live_link_meta( $meta ) : array();
 		$words = implode( ' ', array_filter( array( $meta['title'] ?? '', $meta['description'] ?? '' ) ) );
 
-		return trim( $text . ' ' . buddynext_text_to_html( html_entity_decode( $words, ENT_QUOTES | ENT_HTML5, 'UTF-8' ) ) );
+		return trim( $text . ' ' . buddynext_text_to_html( html_entity_decode( $words, ENT_QUOTES | ENT_HTML5, 'UTF-8' ) ) ); // decode-ok: escaped again in the same call, stored as text.
 	}
 
 	/**

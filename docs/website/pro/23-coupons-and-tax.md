@@ -175,7 +175,7 @@ BuddyNext works out the tax and the total itself, and every gateway is charged t
 - **One consistent result across gateways.** Because BuddyNext computes the discount and tax before the gateway is called, the same code and the same tax rate produce the same final charge on Stripe, PayPal, or any other gateway.
 - **PayPal and coupons on renewing plans.** On a plan that renews, PayPal takes a coupon only when it covers **every payment** and leaves something to pay. It cannot take a coupon on the first payment or on a number of payments. The order summary says so as soon as the coupon is applied: the PayPal button is switched off with the reason under it, and removing the coupon gives it back. Card payment is not affected, and neither are one-time plans. Tax added on top works on PayPal renewing plans since 1.3.3: the subscription is created at the price with tax.
 - **Coupons switch off without deleting.** Uncheck Active to pause a code and keep its redemption history; delete only when you want it gone for good.
-- **Redemption limits are total, not per member.** Max redemptions counts every use of the code across your whole community.
+- **Max redemptions is a total.** It counts every use of the code across your whole community. To limit each member, tick "Each member can use this coupon once".
 - **Tax follows the discount.** Tax is always calculated on the post-discount price, never the list price.
 - **Both show on the invoice.** The discount and each tax appear on the invoice the member can print or save as PDF (see Membership Plans).
 
