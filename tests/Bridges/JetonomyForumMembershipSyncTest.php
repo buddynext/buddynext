@@ -24,6 +24,9 @@ class JetonomyForumMembershipSyncTest extends \WP_UnitTestCase {
 
 	public function set_up(): void {
 		parent::set_up();
+		if ( ! class_exists( '\\Jetonomy\\Models\\SpaceMember' ) ) {
+			require_once __DIR__ . '/stubs/jetonomy-membership.php';
+		}
 		Installer::run();
 		$this->owner = self::factory()->user->create();
 	}
