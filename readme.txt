@@ -197,6 +197,7 @@ Direct messaging and media are powered by the MediaVerse companion plugin. Buddy
 * Fix      - An invite link to the forum of a private or invitation-only space says what happened (your request was sent, or ask for an invite to the space) instead of saying you joined. Needs Jetonomy 2.2.2.
 * Fix      - A name with & in it, such as Smith & Sons, reads the same in Edit Profile, messages, dialogs, member search and CSV exports, and typing it finds that member.
 * Fix      - The question before you delete an edited post quotes your words only, without "(edited)".
+* Fix      - An appeal leaves the Appeals list once its suspension is lifted or has ended, so the member is not told "denied" after "restored".
 * Security - An update to BuddyNext or BuddyNext Pro installs only when it carries our release signature; a changed or unsigned package is refused and the site stays on its version.
 * Security - Update details from our store are read as plain data only.
 * Security - An email confirmation or change-of-address link stops working once the account's address changes, and only the latest request counts.

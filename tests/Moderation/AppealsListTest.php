@@ -72,6 +72,33 @@ class AppealsListTest extends \WP_Test_REST_TestCase {
 		$this->assertSame( 'Suspended (no end date). spam', $row['suspension'] );
 	}
 
+	/** An appeal waits only while its suspension runs, however that ends. */
+	public function test_an_appeal_leaves_the_queue_when_its_suspension_ends(): void {
+		global $wpdb;
+		$admin   = self::factory()->user->create( array( 'role' => 'administrator' ) );
+		$lifted  = $this->seed_pending_appeal();
+		$expired = $this->seed_pending_appeal();
+		$running = $this->seed_pending_appeal();
+		$ids     = array_column( $this->service->get_pending_appeals(), 'id', 'user_id' );
+
+		$this->assertTrue( $this->service->unsuspend_user( $lifted, $admin ) );
+		$wpdb->update( $wpdb->prefix . 'bn_user_suspensions', array( 'expires_at' => gmdate( 'Y-m-d H:i:s', time() - 60 ) ), array( 'user_id' => $expired ) );
+
+		$this->assertSame( array( $running ), array_column( $this->service->get_pending_appeals(), 'user_id' ) );
+		$this->assertSame( 1, $this->service->count_pending_appeals() );
+		$this->assertSame( array(), $this->service->get_user_appeals( $lifted ), 'The member no longer reads "pending".' );
+		$this->assertCount( 1, $this->service->get_user_appeals( $running ) );
+
+		// A page opened before that cannot send "denied" after "restored".
+		$told = did_action( 'buddynext_appeal_resolved' );
+		foreach ( array( $lifted, $expired ) as $user ) {
+			$this->assertSame( 'bn_not_suspended', $this->service->resolve_appeal( $ids[ $user ], $admin, 'denied' )->get_error_code() );
+		}
+		$this->assertSame( $told, did_action( 'buddynext_appeal_resolved' ) );
+		$this->assertTrue( $this->service->resolve_appeal( $ids[ $running ], $admin, 'approved' ) );
+		$this->assertCount( 1, $this->service->get_user_appeals( $running ), 'A decided appeal stays in their history.' );
+	}
+
 	public function test_count_pending_appeals(): void {
 		$this->seed_pending_appeal();
 		$this->seed_pending_appeal();
