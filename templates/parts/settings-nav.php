@@ -25,7 +25,7 @@ $bn_settings_tabs = PageRouter::settings_tabs( $bn_settings_active );
 	<p class="bn-settings__sub"><?php esc_html_e( 'Manage your account, notifications, privacy, and appearance.', 'buddynext' ); ?></p>
 </header>
 <?php // .bn-navgroup opts the strip into the shared overflow chevrons (shell/extras.js), the cross-browser "more tabs" affordance - the CSS edge-fade alone is Chrome-only. ?>
-<div class="bn-navgroup">
+<div class="bn-navgroup bn-settings-nav">
 <nav class="bn-tabs bn-settings-tabs" role="tablist" aria-label="<?php esc_attr_e( 'Settings sections', 'buddynext' ); ?>">
 	<?php
 	foreach ( $bn_settings_tabs as $bn_slug => $bn_label ) :

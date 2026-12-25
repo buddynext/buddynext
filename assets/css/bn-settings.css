@@ -28,8 +28,8 @@
 	font-size: var(--bn-text-sm, 0.875rem);
 }
 
-/* Tab strip — overflow/scrollbar inherited from base .bn-tabs; spacing only. */
-.bn-settings-tabs {
+/* Space under the tab strip. On the group, not the strip: a margin on the strip stretches the More beside it. */
+.bn-settings-nav {
 	margin-bottom: var(--bn-s5, 1.25rem);
 }
 
