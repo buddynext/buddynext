@@ -22,7 +22,7 @@ use BuddyNext\Tests\Abilities\AbilityParityTestCase;
  */
 class DemoServiceTest extends AbilityParityTestCase {
 
-	private const TABLES = array( 'bn_posts', 'bn_comments', 'bn_reactions', 'bn_poll_options', 'bn_poll_votes', 'bn_bookmarks', 'bn_shares', 'bn_follows', 'bn_connections', 'bn_spaces', 'bn_space_members', 'bn_space_categories', 'bn_profile_values', 'bn_hashtags', 'bn_post_hashtags', 'bn_notifications', 'users' );
+	private const TABLES = array( 'bn_posts', 'bn_comments', 'bn_reactions', 'bn_poll_options', 'bn_poll_votes', 'bn_bookmarks', 'bn_shares', 'bn_follows', 'bn_connections', 'bn_spaces', 'bn_space_members', 'bn_space_categories', 'bn_profile_values', 'bn_hashtags', 'bn_post_hashtags', 'bn_hashtag_follows', 'bn_reports', 'bn_notifications', 'users' );
 
 	/** The administrator. */
 	private int $owner;
@@ -87,13 +87,23 @@ class DemoServiceTest extends AbilityParityTestCase {
 		if ( null === MediaClient::upload() ) {
 			$this->assertStringContainsString( 'WPMediaVerse', implode( ' ', end( $steps )['notes'] ) );
 		} else {
-			$this->assertSame( array( 9, 2, 5 ), array( $state['counts']['photos'], $state['counts']['albums'], $state['counts']['conversations'] ) );
+			$this->assertSame( array( 12, 3, 6 ), array( $state['counts']['photos'], $state['counts']['albums'], $state['counts']['conversations'] ) );
 		}
 
 		$dates = $wpdb->get_row( "SELECT MIN(created_at) oldest, MAX(created_at) newest FROM {$wpdb->prefix}bn_posts", ARRAY_A );
 		$this->assertLessThan( time() - 60 * DAY_IN_SECONDS, strtotime( $dates['oldest'] . ' UTC' ) );
 		$this->assertLessThanOrEqual( time(), strtotime( $dates['newest'] . ' UTC' ) );
 		$this->assertSame( 12, (int) $wpdb->get_var( "SELECT COUNT(DISTINCT user_id) FROM {$wpdb->prefix}bn_poll_votes" ) );
+
+		$this->assertSame( 0, (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}bn_email_log WHERE status = 'failed'" ), 'the owner is not told that email is broken' );
+
+		// Every feature has something in it.
+		$rows = static fn( string $sql ): int => (int) $wpdb->get_var( str_replace( 'bn_', $wpdb->prefix . 'bn_', $sql ) );
+		$this->assertSame( null === MediaClient::upload() ? 1 : 2, $rows( 'SELECT COUNT(*) FROM bn_posts WHERE is_pinned = 1' ), 'one of the two is a photo' );
+		$this->assertGreaterThan( 2, $rows( 'SELECT COUNT(*) FROM bn_comments c JOIN bn_comments q ON q.id = c.parent_id WHERE c.created_at > q.created_at' ) );
+		$this->assertSame( 2, $rows( "SELECT COUNT(*) FROM bn_notifications WHERE type = 'bn.mention'" ) );
+		$this->assertSame( 1, $rows( "SELECT COUNT(*) FROM bn_reports WHERE status = 'pending'" ) );
+		$this->assertSame( 36, $rows( 'SELECT COUNT(*) FROM bn_hashtag_follows' ) );
 
 		// A new owner opens no empty space, and nothing but their own greeting reads "just now".
 		$demo_spaces = "space_id IN ( SELECT id FROM {$wpdb->prefix}bn_spaces WHERE slug <> 'open-discussion' )";

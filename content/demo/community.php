@@ -11,8 +11,15 @@
  *          a profile field key => value map, `type` an optional member type slug.
  * spaces:  `members` is how many join; the spread is deliberate, because the directory
  *          sorts by it. A space with `parent` comes after its parent.
+ * Pictures are paths under assets/demo/. A member's portrait is avatars/<login>.webp, with - for _;
+ * a space's `image` is its picture and its cover.
  * posts:   newest first. `author` is a place in the cast, `space` a space slug, `type` is
  *          text unless set. `of` is the place in this list of the post a share passes on.
+ *          `pinned` puts it on top of the author's profile, `report` (by, reason, notes) in the
+ *          moderation queue. A member is mentioned by login: @priya_nair.
+ * comments, replies: `replies` holds the author's answer to the comment at the same place.
+ * albums:  in a `space`, or on the profile of an `author` (a place in the cast).
+ * conversations: `a` and `b` are places in `members`; `with` (more places) makes it a group chat with a `title`.
  *
  * @package BuddyNext\Demo
  */
@@ -341,6 +348,7 @@ return array(
 		array(
 			'name'     => 'Design Critique',
 			'slug'     => 'design-critique',
+			'image'    => 'photos/art-gallery.webp',
 			'members'  => 11,
 			'type'     => 'open',
 			'desc'     => 'Share work in progress and get honest, kind feedback.',
@@ -349,6 +357,7 @@ return array(
 		array(
 			'name'     => 'Frontend Guild',
 			'slug'     => 'frontend-guild',
+			'image'    => 'photos/laptop-in-close-up.webp',
 			'members'  => 9,
 			'type'     => 'open',
 			'desc'     => 'Everything CSS, a11y, and the modern web platform.',
@@ -357,6 +366,7 @@ return array(
 		array(
 			'name'     => 'Book Club',
 			'slug'     => 'book-club',
+			'image'    => 'photos/open-books.webp',
 			'members'  => 5,
 			'type'     => 'private',
 			'desc'     => 'One book a month. Request to join and pick up the current read.',
@@ -365,6 +375,7 @@ return array(
 		array(
 			'name'     => 'Trail Runners',
 			'slug'     => 'trail-runners',
+			'image'    => 'photos/misty-forest-path.webp',
 			'members'  => 7,
 			'type'     => 'open',
 			'desc'     => 'Routes, gear talk, and weekend meetups.',
@@ -373,6 +384,7 @@ return array(
 		array(
 			'name'     => 'Founders Lounge',
 			'slug'     => 'founders-lounge',
+			'image'    => 'photos/cafe-friends.webp',
 			'members'  => 3,
 			'type'     => 'secret',
 			'desc'     => 'Invite-only room for the core team to talk shop.',
@@ -381,6 +393,7 @@ return array(
 		array(
 			'name'     => 'Photo Walks',
 			'slug'     => 'photo-walks',
+			'image'    => 'photos/vintage-camera.webp',
 			'members'  => 4,
 			'type'     => 'private',
 			'desc'     => 'Monthly city photo walks. Members share their best frame.',
@@ -396,6 +409,7 @@ return array(
 		array(
 			'name'     => 'Say Hello',
 			'slug'     => 'say-hello',
+			'image'    => 'photos/coffee-and-friends.webp',
 			'members'  => 8,
 			'type'     => 'open',
 			'desc'     => 'New here? Introduce yourself and tell us what you are working on.',
@@ -404,6 +418,7 @@ return array(
 		array(
 			'name'     => 'Community News',
 			'slug'     => 'community-news',
+			'image'    => 'photos/beautiful-nyc-skyline.webp',
 			'members'  => 10,
 			'type'     => 'open',
 			'desc'     => 'Product updates and community announcements from the team.',
@@ -412,6 +427,7 @@ return array(
 		array(
 			'name'     => 'The Lounge',
 			'slug'     => 'the-lounge',
+			'image'    => 'photos/neon-grid.webp',
 			'members'  => 6,
 			'type'     => 'open',
 			'desc'     => 'Off-topic chatter, small wins, and weekend plans.',
@@ -421,6 +437,7 @@ return array(
 			'parent'  => 'design-critique',
 			'name'    => 'UI Patterns',
 			'slug'    => 'ui-patterns',
+			'image'   => 'photos/wireframe-sketches.webp',
 			'members' => 4,
 			'type'    => 'open',
 			'desc'    => 'A shared library of interface patterns and when to reach for each.',
@@ -429,6 +446,7 @@ return array(
 			'parent'  => 'design-critique',
 			'name'    => 'Accessibility Lab',
 			'slug'    => 'accessibility-lab',
+			'image'   => 'photos/laptop-on-wood.webp',
 			'members' => 4,
 			'type'    => 'open',
 			'desc'    => 'Audits, fixes, and WCAG questions pulled from real project work.',
@@ -437,6 +455,7 @@ return array(
 			'parent'  => 'design-critique',
 			'name'    => 'Design Systems',
 			'slug'    => 'design-systems',
+			'image'   => 'photos/ruler-and-laptop-on-a-desk.webp',
 			'members' => 4,
 			'type'    => 'private',
 			'desc'    => 'Tokens, components, and governance for the system team.',
@@ -445,6 +464,7 @@ return array(
 			'parent'  => 'frontend-guild',
 			'name'    => 'CSS Architecture',
 			'slug'    => 'css-architecture',
+			'image'   => 'photos/glass-building-wall-in-soho.webp',
 			'members' => 4,
 			'type'    => 'open',
 			'desc'    => 'Cascade layers, container queries, and CSS that scales.',
@@ -453,6 +473,7 @@ return array(
 			'parent'  => 'frontend-guild',
 			'name'    => 'Web Performance',
 			'slug'    => 'web-performance',
+			'image'   => 'photos/street-lights-on-a-busy-night-in-midtown.webp',
 			'members' => 4,
 			'type'    => 'open',
 			'desc'    => 'Core Web Vitals, bundle budgets, and real-device profiling.',
@@ -479,7 +500,7 @@ return array(
 			'type'    => 'photo',
 			'author'  => 9,
 			'content' => 'Golden hour from last night\'s walk. The light did all the work. #photography',
-			'image'   => 'covers/cover-02.png',
+			'image'   => 'photos/golden-city-skyline.webp',
 		),
 		array(
 			'author'  => 7,
@@ -494,7 +515,7 @@ return array(
 		array(
 			'author'  => 1,
 			'space'   => 'accessibility-lab',
-			'content' => 'Audit note: our toast messages were announced twice by screen readers. One polite live region fixed it. #accessibility',
+			'content' => 'Audit note: our toast messages were announced twice by screen readers. One polite live region fixed it. Good catch, @alex_rivera. #accessibility',
 		),
 		array(
 			'type'      => 'link',
@@ -523,17 +544,28 @@ return array(
 		array(
 			'type'    => 'photo',
 			'author'  => 3,
-			'content' => 'New gradient study: soft, rounded, calm. #illustration #design',
-			'image'   => 'covers/cover-05.png',
+			'content' => 'New light study: soft, rounded, calm. #illustration #design',
+			'image'   => 'photos/abstract-light.webp',
 		),
 		array(
 			'author'  => 0,
 			'space'   => 'ui-patterns',
-			'content' => 'Collected six ways to show a long filter list on a phone. The bottom sheet with a sticky Apply button wins again. #ux',
+			'content' => 'Collected six ways to show a long filter list on a phone. The bottom sheet with a sticky Apply button wins again. Thanks for the examples, @yuki_tanaka. #ux',
 		),
 		array(
 			'author'  => 8,
 			'content' => 'Docs are a feature. Rewrote our getting-started guide and onboarding drop-off halved. #opensource #docs',
+			'pinned'  => true,
+		),
+		array(
+			'author'  => 11,
+			'space'   => 'the-lounge',
+			'content' => 'Selling two concert tickets for Saturday at face value. Message me if you want them.',
+			'report'  => array(
+				'by'     => 6,
+				'reason' => 'other',
+				'notes'  => 'Selling things belongs somewhere else. Can a moderator take a look?',
+			),
 		),
 		array(
 			'type'      => 'link',
@@ -569,7 +601,8 @@ return array(
 			'type'    => 'photo',
 			'author'  => 5,
 			'content' => 'Trail snapshot from the river loop this morning. #running #outdoors',
-			'image'   => 'covers/cover-07.png',
+			'image'   => 'photos/sunlit-forest-trail.webp',
+			'pinned'  => true,
 		),
 		array(
 			'author'  => 9,
@@ -641,18 +674,32 @@ return array(
 		'Adding my +1 to this.',
 		'Would love a deeper write-up sometime.',
 	),
+	'replies'       => array(
+		'Thank you, that means a lot.',
+		'Glad it helped!',
+		'One at a time, with a list of the odd ones. Happy to share it.',
+		'Thanks! It took a while to get here.',
+		'Good to know I am not the only one.',
+		'It is on my list for this month.',
+	),
 	'albums'        => array(
 		array(
 			'space'       => 'photo-walks',
 			'title'       => 'City walk',
-			'description' => 'Everyone brought a frame back from the riverside route.',
-			'images'      => array( 'covers/cover-01.png', 'covers/cover-03.png', 'covers/cover-04.png' ),
+			'description' => 'Everyone brought a frame back.',
+			'images'      => array( 'photos/beautiful-nyc-skyline.webp', 'photos/ol-city-of-korcula.webp', 'photos/street-lights-on-a-busy-night-in-midtown.webp' ),
 		),
 		array(
 			'space'       => 'design-critique',
 			'title'       => 'Work in progress',
-			'description' => 'Screens shared for feedback this month.',
-			'images'      => array( 'covers/cover-06.png', 'covers/cover-08.png', 'covers/cover-02.png' ),
+			'description' => 'Sketches and screens shared for feedback this month.',
+			'images'      => array( 'photos/wireframe-sketches.webp', 'photos/ruler-and-laptop-on-a-desk.webp', 'photos/laptop-in-close-up.webp' ),
+		),
+		array(
+			'author'      => 9,
+			'title'       => 'Golden hour, one week',
+			'description' => 'One frame every evening, no filters.',
+			'images'      => array( 'photos/golden-city-skyline.webp', 'photos/sunset-at-beach-in-crystal-cove.webp', 'photos/lake-wenatchee.webp' ),
 		),
 	),
 	'conversations' => array(
@@ -698,6 +745,18 @@ return array(
 			'messages' => array(
 				'Noah, your photo walk shots came out incredible.',
 				'Appreciate it Diego! Bringing the wide lens next time.',
+			),
+		),
+		array(
+			'a'        => 3,
+			'b'        => 2,
+			'with'     => array( 4, 9 ),
+			'title'    => 'Saturday trail crew',
+			'messages' => array(
+				'Made a group so we stop losing the plan. River loop, 8 am?',
+				'Works for me. I can take two people in the car.',
+				'I am in. Bringing coffee for after.',
+				'Camera is packed. See you there!',
 			),
 		),
 	),

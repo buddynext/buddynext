@@ -53,7 +53,7 @@ const B_NAME = 'Jordan Ellis';
 // not resolve kept WebKit's load event waiting forever (every iPhone/iPad run timed out).
 const SITE = new URL(resolveBaseUrl() ?? 'http://localhost').origin;
 const SEED_AVATAR = `${SITE}/wp-content/plugins/buddynext/assets/images/pwa/icon-192.png`;
-const SEED_COVER = `${SITE}/wp-content/plugins/buddynext/assets/demo/covers/cover-01.png`;
+const SEED_COVER = `${SITE}/wp-content/plugins/buddynext/assets/demo/covers/cover-01.webp`;
 
 const editUrl = (login: string) => `/members/${login}/edit/`;
 const memberUrl = (login: string) => `/members/${login}/`;

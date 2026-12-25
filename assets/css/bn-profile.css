@@ -1580,6 +1580,7 @@ a.bn-space-row:hover .bn-space-name {
 	flex-shrink: 0;
 }
 .bn-space-icon svg { width: 16px; height: 16px; }
+.bn-space-icon img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
 .bn-space-name { font-weight: 600; font-size: var(--bn-text-xs); color: var(--bn-ink); }
 /* A sub-space's parent, sentence case between the name and the role. */
 .bn-space-parent { font-size: var(--bn-text-xs); color: var(--bn-ink-3); }

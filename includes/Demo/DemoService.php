@@ -26,9 +26,9 @@ final class DemoService {
 		$labels  = array(
 			'members'       => __( 'Members with a photo, a cover and a filled-in profile', 'buddynext' ),
 			'spaces'        => __( 'Spaces of every type, with members and categories', 'buddynext' ),
-			'posts'         => __( 'Posts, links, photos, a poll and shares, with comments and reactions', 'buddynext' ),
-			'albums'        => __( 'Photo albums in spaces', 'buddynext' ),
-			'conversations' => __( 'Direct messages between demo members', 'buddynext' ),
+			'posts'         => __( 'Posts, links, photos, a poll and shares, with comments, replies, mentions and reactions', 'buddynext' ),
+			'albums'        => __( 'Photo albums in spaces and on a profile', 'buddynext' ),
+			'conversations' => __( 'Direct messages and a group chat between demo members', 'buddynext' ),
 		);
 		$content = DemoDataService::content( $profile );
 		$kinds   = array();

@@ -21,7 +21,7 @@
  *
  * OFFLINE IMAGES
  * ──────────────
- * Avatars/covers come from original, license-free gradient art bundled in
+ * Avatars, covers and photos are public-domain (CC0) pictures bundled in
  * assets/demo/ — no network fetch, no Gravatar, no third-party placeholder
  * service. Each is stored through ImageStorageService (per-owner WebP folders),
  * exactly like a real upload, so the demo exercises the production image path.
@@ -144,15 +144,18 @@ class DemoDataService {
 		$content = is_array( $worded ) ? $worded : $own;
 		$filled  = array(
 			'members'       => array( 'login' => '', 'name' => '', 'headline' => '', 'pronouns' => '', 'location' => '', 'job' => '', 'note' => '', 'topics' => array(), 'profile' => array() ), // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound -- The shape of one row.
-			'spaces'        => array( 'name' => '', 'slug' => '', 'members' => 0, 'type' => 'open', 'desc' => '', 'category' => '', 'parent' => '' ), // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound -- The shape of one row.
-			'posts'         => array( 'type' => 'text', 'author' => 0, 'space' => '', 'content' => '', 'url' => '', 'link_meta' => array(), 'image' => '', 'options' => array(), 'of' => 0 ), // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound -- The shape of one row.
-			'albums'        => array( 'space' => '', 'title' => '', 'description' => '', 'images' => array() ), // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound -- The shape of one row.
-			'conversations' => array( 'a' => 0, 'b' => 1, 'messages' => array() ), // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound -- The shape of one row.
+			'spaces'        => array( 'name' => '', 'slug' => '', 'members' => 0, 'type' => 'open', 'desc' => '', 'category' => '', 'parent' => '', 'image' => '' ), // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound -- The shape of one row.
+			'posts'         => array( 'type' => 'text', 'author' => 0, 'space' => '', 'content' => '', 'url' => '', 'link_meta' => array(), 'image' => '', 'options' => array(), 'of' => 0, 'pinned' => false, 'report' => array() ), // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound -- The shape of one row.
+			'albums'        => array( 'space' => '', 'author' => 0, 'title' => '', 'description' => '', 'images' => array() ), // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound -- The shape of one row.
+			'conversations' => array( 'a' => 0, 'b' => 1, 'with' => array(), 'title' => '', 'messages' => array() ), // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound -- The shape of one row.
 		);
 		foreach ( $filled as $kind => $row_shape ) {
 			$rows             = array_filter( (array) ( $content[ $kind ] ?? $own[ $kind ] ), 'is_array' );
 			$content[ $kind ] = array_values( array_map( static fn( array $row ): array => $row + $row_shape, $rows ) );
 		}
+		// Replies answer the comments they were written for, so a pack that words only the comments gets none.
+		$worded              = ( $content['comments'] ?? array() ) !== $own['comments'] && ( $content['replies'] ?? array() ) === $own['replies'];
+		$content['replies']  = $worded ? array() : array_filter( (array) ( $content['replies'] ?? array() ), 'is_string' );
 		$content['comments'] = array_values( array_filter( (array) ( $content['comments'] ?? array() ), 'is_string' ) );
 
 		// Photos, albums and messages run on WPMediaVerse.
@@ -315,10 +318,13 @@ class DemoDataService {
 	 */
 	private function mute(): callable {
 		$filters = array(
-			array( 'pre_wp_mail', '__return_false', 1 ),
+			// true, as skip_demo_mail() answers: false reads as a failed send and warns the owner that email is broken.
+			array( 'pre_wp_mail', '__return_true', 1 ),
 			array( 'buddynext_rate_limit_exempt', '__return_true', 1 ),
 			array( 'option_buddynext_comment_rate_limit', '__return_zero', 1 ),
 			array( 'default_option_buddynext_comment_rate_limit', '__return_zero', 1 ),
+			array( 'option_buddynext_report_rate_limit', '__return_zero', 1 ),
+			array( 'default_option_buddynext_report_rate_limit', '__return_zero', 1 ),
 			array( 'pre_as_enqueue_async_action', static fn( $pre, $hook ) => in_array( $hook, self::MUTED_JOBS, true ) ? 0 : $pre, 2 ),
 			array( 'pre_as_schedule_single_action', static fn( $pre, $when, $hook ) => in_array( $hook, self::MUTED_JOBS, true ) ? 0 : $pre, 3 ),
 			array( 'pre_schedule_event', static fn( $pre, $event ) => in_array( $event->hook ?? '', self::MUTED_JOBS, true ) ? false : $pre, 2 ),
@@ -441,8 +447,8 @@ class DemoDataService {
 					'user_registered' => gmdate( 'Y-m-d H:i:s', $this->manifest['plan']['start'] ),
 				)
 			);
-			$this->store_bundled( $storage, 'avatar', 'user', $user_id, sprintf( 'avatars/avatar-%02d.png', ( $i % 12 ) + 1 ) );
-			$this->store_bundled( $storage, 'cover', 'user', $user_id, sprintf( 'covers/cover-%02d.png', ( $i % 8 ) + 1 ) );
+			$this->store_bundled( $storage, 'avatar', 'user', $user_id, 'avatars/' . $this->portrait( $member['login'], $i ) );
+			$this->store_bundled( $storage, 'cover', 'user', $user_id, sprintf( 'covers/cover-%02d.webp', ( $i % 8 ) + 1 ) );
 
 			// Two sentences that complement the headline above them instead of repeating it:
 			// what they do, then who they are.
@@ -467,6 +473,21 @@ class DemoDataService {
 			}
 		}
 		return true;
+	}
+
+	/**
+	 * The member's own portrait, or one of the bundled faces for a member a content pack added.
+	 *
+	 * @param string $login Login in the demo rows.
+	 * @param int    $i     Place in the cast.
+	 */
+	private function portrait( string $login, int $i ): string {
+		$own = str_replace( '_', '-', sanitize_key( $login ) ) . '.webp';
+		if ( is_readable( BUDDYNEXT_DIR . 'assets/demo/avatars/' . $own ) ) {
+			return $own;
+		}
+		$faces = array_map( 'basename', (array) glob( BUDDYNEXT_DIR . 'assets/demo/avatars/*.webp' ) );
+		return $faces ? $faces[ $i % count( $faces ) ] : $own;
 	}
 
 	/**
@@ -539,8 +560,9 @@ class DemoDataService {
 			}
 			$this->made( 'space:' . $space['slug'], $space_id, 'spaces' );
 
-			$this->store_bundled( $storage, 'avatar', 'space', $space_id, sprintf( 'avatars/avatar-%02d.png', ( ( $i + 4 ) % 12 ) + 1 ) );
-			$this->store_bundled( $storage, 'cover', 'space', $space_id, sprintf( 'covers/cover-%02d.png', ( ( $i + 3 ) % 8 ) + 1 ) );
+			$image = '' !== $space['image'] ? (string) $space['image'] : sprintf( 'covers/cover-%02d.webp', ( ( $i + 3 ) % 8 ) + 1 );
+			$this->store_bundled( $storage, 'avatar', 'space', $space_id, $image );
+			$this->store_bundled( $storage, 'cover', 'space', $space_id, $image );
 			$spaces->update(
 				$space_id,
 				$owner_id,
@@ -590,7 +612,13 @@ class DemoDataService {
 		$posts   = new PostService();
 		$shares  = new ShareService();
 		$members = new SpaceMemberService();
-		$tags    = buddynext_feature_enabled( 'hashtags' ) ? new HashtagListener( new HashtagService() ) : null;
+		$handles = array();
+		foreach ( $content['members'] as $member ) {
+			$user = get_userdata( $this->done( 'member:' . $member['login'] ) );
+			// Without that member the text keeps the name and loses the @, so no stranger is mentioned.
+			$handles[ '@' . $member['login'] ] = $user ? '@' . $user->user_nicename : $member['name'];
+		}
+		$tags = buddynext_feature_enabled( 'hashtags' ) ? new HashtagListener( new HashtagService() ) : null;
 
 		foreach ( $rows as $i => $row ) {
 			if ( $this->done( 'post:' . $i ) > 0 ) {
@@ -608,7 +636,7 @@ class DemoDataService {
 				$data     = array(
 					// Without its space a post is for everyone, and nobody in the cast may announce to the whole site.
 					'type'       => 'announcement' === $row['type'] && $space_id <= 0 ? 'text' : $row['type'],
-					'content'    => $row['content'],
+					'content'    => strtr( $row['content'], $handles ),
 					'created_at' => gmdate( 'Y-m-d H:i:s', $now - $age_of( $i ) ),
 				);
 				if ( $space_id > 0 ) {
@@ -628,7 +656,7 @@ class DemoDataService {
 				} elseif ( 'poll' === $row['type'] ) {
 					$data['options'] = $row['options'];
 				} elseif ( 'photo' === $row['type'] ) {
-					$media_id = $this->upload_bundled_media( (string) $row['image'], $author_id, $space_id );
+					$media_id = $this->upload_bundled_media( (string) $row['image'], $author_id, $space_id, $data['created_at'] );
 					if ( $media_id <= 0 ) {
 						continue;
 					}
@@ -652,7 +680,14 @@ class DemoDataService {
 					'author' => $author_id,
 				)
 			);
-			$this->engage_post( (int) $post_id, $i, $cast, $content['comments'] );
+			$this->engage_post( (int) $post_id, $i, $cast, $content['comments'], $content['replies'] );
+			if ( $row['pinned'] ) {
+				$posts->pin( (int) $post_id, $author_id );
+			}
+			if ( ! empty( $row['report'] ) ) {
+				$reporter = $cast[ (int) ( $row['report']['by'] ?? 0 ) % count( $cast ) ];
+				buddynext_service( 'moderation' )->report( $reporter, 'post', (int) $post_id, (string) ( $row['report']['reason'] ?? 'other' ), 0, (string) ( $row['report']['notes'] ?? '' ) );
+			}
 			if ( 'poll' === $row['type'] ) {
 				$this->vote_on( (int) $post_id, $cast );
 			}
@@ -689,9 +724,10 @@ class DemoDataService {
 	 * @param int    $author_id Uploading member.
 	 * @param int    $space_id  Space the file belongs to (0 = personal). A space file takes
 	 *                          space-scoped privacy, so it stays out of site-wide Explore.
+	 * @param string $when      UTC time of the upload.
 	 * @return int Media ID, or 0 when the engine is absent or the file is unusable.
 	 */
-	private function upload_bundled_media( string $rel, int $author_id, int $space_id = 0 ): int {
+	private function upload_bundled_media( string $rel, int $author_id, int $space_id, string $when ): int {
 		$uploader = MediaClient::available() ? MediaClient::upload() : null;
 		if ( ! is_object( $uploader ) || ! method_exists( $uploader, 'handle' ) ) {
 			return 0;
@@ -717,12 +753,12 @@ class DemoDataService {
 			array(
 				'tmp_name' => $tmp,
 				'name'     => basename( $rel ),
-				'type'     => 'image/png',
+				'type'     => 'image/webp',
 				'size'     => (int) filesize( $tmp ),
 				'error'    => 0,
 			),
 			$author_id,
-			$space_id > 0 ? array( 'space_id' => $space_id ) : array()
+			array( 'created_at' => $when ) + ( $space_id > 0 ? array( 'space_id' => $space_id ) : array() )
 		);
 
 		if ( file_exists( $tmp ) ) {
@@ -733,7 +769,7 @@ class DemoDataService {
 	}
 
 	/**
-	 * Photo albums inside spaces.
+	 * Photo albums inside spaces and on profiles.
 	 *
 	 * An album has its own photos rather than borrowing those of the posts. It goes
 	 * through the BuddyNext media client; no writes to WPMediaVerse's own records.
@@ -751,8 +787,14 @@ class DemoDataService {
 		$span = max( HOUR_IN_SECONDS, $now - (int) $this->manifest['plan']['start'] );
 		foreach ( $rows as $i => $row ) {
 			$space_id = $this->done( 'space:' . $row['space'] );
-			// Authored by the space owner, who could really create it.
-			$owner_id = $space_id > 0 ? (int) ( ( new SpaceService() )->get( $space_id )['owner_id'] ?? 0 ) : 0;
+			if ( '' === $row['space'] ) {
+				$owner_id = (int) ( $this->manifest['cast'][ (int) $row['author'] % max( 1, count( $this->manifest['cast'] ) ) ] ?? 0 );
+			} else {
+				// Authored by the space owner, who could really create it.
+				$owner_id = $space_id > 0 ? (int) ( ( new SpaceService() )->get( $space_id )['owner_id'] ?? 0 ) : 0;
+			}
+			// Spread over the demo's timeline like the posts, so albums do not all read "just now".
+			$when = gmdate( 'Y-m-d H:i:s', $now - (int) ( $span * ( (int) $i + 1 ) / ( count( $rows ) + 1 ) ) );
 			if ( $owner_id <= 0 || $this->done( 'album:' . $i ) > 0 ) {
 				continue;
 			}
@@ -765,7 +807,7 @@ class DemoDataService {
 				$key      = "album:{$i}:{$n}";
 				$media_id = $this->done( $key );
 				if ( 0 === $media_id ) {
-					$media_id = $this->upload_bundled_media( (string) $image, $owner_id, $space_id );
+					$media_id = $this->upload_bundled_media( (string) $image, $owner_id, $space_id, $when );
 					if ( $media_id > 0 ) {
 						$this->made( $key, $media_id, 'media' );
 					}
@@ -782,9 +824,8 @@ class DemoDataService {
 				array(
 					'title'       => $row['title'],
 					'description' => $row['description'],
-					'privacy'     => 'space',
-					// Spread over the demo's timeline like the posts, so albums do not all read "just now".
-					'created_at'  => gmdate( 'Y-m-d H:i:s', $now - (int) ( $span * ( (int) $i + 1 ) / ( count( $rows ) + 1 ) ) ),
+					'privacy'     => $space_id > 0 ? 'space' : 'public',
+					'created_at'  => $when,
 				)
 			);
 			if ( is_wp_error( $album_id ) || (int) $album_id <= 0 ) {
@@ -794,13 +835,15 @@ class DemoDataService {
 			$this->made( 'album:' . $i, $album_id, 'albums' );
 			$albums->add_items( $album_id, $items );
 
-			// The space's Media tab is on by default, but a site can store it as off; then
-			// nobody could open the album.
-			update_space_meta( $space_id, 'mvs_media_tab', '1' );
 			if ( method_exists( $albums, 'set_cover' ) ) {
 				$albums->set_cover( $album_id, $items[0] );
 			}
-			Galleries::assign_album_to_space( $album_id, $space_id );
+			if ( $space_id > 0 ) {
+				// The space's Media tab is on by default, but a site can store it as off; then
+				// nobody could open the album.
+				update_space_meta( $space_id, 'mvs_media_tab', '1' );
+				Galleries::assign_album_to_space( $album_id, $space_id );
+			}
 		}
 		return true;
 	}
@@ -817,14 +860,17 @@ class DemoDataService {
 			return true;
 		}
 		foreach ( $this->wanted( 'conversations', $content['conversations'] ) as $i => $row ) {
-			$a = $this->done( 'member:' . ( $content['members'][ $row['a'] ]['login'] ?? '' ) );
-			$b = $this->done( 'member:' . ( $content['members'][ $row['b'] ]['login'] ?? '' ) );
-			if ( $a <= 0 || $b <= 0 || $a === $b || $this->done( 'conversation:' . $i ) > 0 ) {
+			$places = array_merge( array( $row['a'], $row['b'] ), (array) $row['with'] );
+			$who    = array_map( fn( $place ): int => $this->done( 'member:' . ( $content['members'][ $place ]['login'] ?? '' ) ), $places );
+			$group  = count( $who ) > 2;
+			if ( min( $who ) <= 0 || count( array_unique( $who ) ) !== count( $who ) || ( $group && ! method_exists( $messaging, 'create_group_conversation' ) ) || $this->done( 'conversation:' . $i ) > 0 ) {
 				continue;
 			}
 			$talked_at       = strtotime( $this->at( ( $i + 1 ) / ( count( $content['conversations'] ) + 1 ) ) . ' UTC' );
-			$conversation    = $messaging->find_or_create_conversation( $a, $b, array( 'created_at' => gmdate( 'Y-m-d H:i:s', $talked_at ) ) );
-			$conversation_id = (int) ( $conversation['conversation_id'] ?? 0 );
+			$opts            = array( 'created_at' => gmdate( 'Y-m-d H:i:s', $talked_at ) );
+			$conversation_id = $group
+				? (int) $messaging->create_group_conversation( $who[0], array_slice( $who, 1 ), (string) $row['title'], $opts )
+				: (int) ( $messaging->find_or_create_conversation( $who[0], $who[1], $opts )['conversation_id'] ?? 0 );
 			if ( $conversation_id <= 0 ) {
 				continue;
 			}
@@ -832,7 +878,7 @@ class DemoDataService {
 			foreach ( array_values( (array) $row['messages'] ) as $n => $text ) {
 				$messaging->send_message(
 					$conversation_id,
-					0 === $n % 2 ? $a : $b,
+					$who[ $n % count( $who ) ],
 					array(
 						'content'    => (string) $text,
 						'created_at' => gmdate( 'Y-m-d H:i:s', $talked_at + ( $n + 1 ) * 7 * MINUTE_IN_SECONDS ),
@@ -849,7 +895,6 @@ class DemoDataService {
 	 * @param array<string,array<int,mixed>> $content Demo rows.
 	 */
 	private function build_people( array $content ): bool {
-		unset( $content );
 		$cast  = $this->manifest['cast'];
 		$count = count( $cast );
 		foreach ( $cast as $i => $user_id ) {
@@ -867,6 +912,18 @@ class DemoDataService {
 				$post_id = $post_ids[ ( $i + $b ) % count( $post_ids ) ];
 				if ( ! $bookmarks->is_bookmarked( $user_id, $post_id ) ) {
 					$bookmarks->bookmark( $user_id, $post_id, $this->at( 1 - ( $i + $b ) / ( $count + $per ) / 10 ) );
+				}
+			}
+		}
+
+		if ( buddynext_feature_enabled( 'hashtags' ) ) {
+			$hashtags = new HashtagService();
+			$slugs    = array_values( array_unique( array_merge( ...array_map( static fn( array $row ): array => $hashtags->extract( (string) $row['content'] ), array_values( $content['posts'] ) ) ) ) );
+			$ids      = array_values( array_filter( array_map( static fn( string $slug ): int => (int) ( $hashtags->get_by_slug( $slug )['id'] ?? 0 ), $slugs ) ) );
+			// Only the demo's own members: nobody else's feed changes.
+			foreach ( $ids ? $this->manifest['users'] : array() as $i => $user_id ) {
+				foreach ( array( 0, 1, 2 ) as $n ) {
+					$hashtags->follow( $user_id, $ids[ ( $i * 2 + $n ) % count( $ids ) ] );
 				}
 			}
 		}
@@ -1244,23 +1301,6 @@ class DemoDataService {
 			}
 		}
 
-		// Prune the registry rows the demo created that now have NO links and NO
-		// followers. Tags a real member follows, still-linked tags and tags that
-		// were never part of the demo are never touched.
-		if ( ! empty( $demo_tag_ids ) ) {
-			$in = implode( ',', array_fill( 0, count( $demo_tag_ids ), '%d' ) );
-			// phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
-			$wpdb->query(
-				$wpdb->prepare(
-					"DELETE h FROM {$wpdb->prefix}bn_hashtags h
-					 LEFT JOIN {$wpdb->prefix}bn_post_hashtags ph ON ph.hashtag_id = h.id
-					 WHERE ph.hashtag_id IS NULL AND h.follower_count = 0 AND h.id IN ($in)",
-					$demo_tag_ids
-				)
-			);
-			// phpcs:enable
-		}
-
 		// Media rows (uploaded photos): delete_cascade through the WPMediaVerse
 		// repo — the engine owns the wp_mvs_* tables + files, so this is the
 		// API-correct teardown that leaves no orphaned media on the go-live reset.
@@ -1341,6 +1381,24 @@ class DemoDataService {
 			}
 		}
 
+		// Prune the registry rows the demo created that now have NO links and NO
+		// followers, once the demo members and what they followed are gone. Tags a real member follows, still-linked tags and tags that
+		// were never part of the demo are never touched.
+		if ( ! empty( $demo_tag_ids ) ) {
+			$in = implode( ',', array_fill( 0, count( $demo_tag_ids ), '%d' ) );
+			// phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
+			$wpdb->query(
+				$wpdb->prepare(
+					"DELETE h FROM {$wpdb->prefix}bn_hashtags h
+					 LEFT JOIN {$wpdb->prefix}bn_post_hashtags ph ON ph.hashtag_id = h.id
+					 LEFT JOIN {$wpdb->prefix}bn_hashtag_follows hf ON hf.hashtag_id = h.id
+					 WHERE ph.hashtag_id IS NULL AND hf.hashtag_id IS NULL AND h.id IN ($in)",
+					$demo_tag_ids
+				)
+			);
+			// phpcs:enable
+		}
+
 		if ( ! empty( $manifest['extras'] ) ) {
 			/**
 			 * Take away what an add-on made on buddynext_demo_extras. The demo members are gone by now.
@@ -1391,9 +1449,10 @@ class DemoDataService {
 	 * @param int      $seq      Sequence index (drives variation).
 	 * @param int[]    $user_ids Who takes part.
 	 * @param string[] $texts    Comment texts.
+	 * @param string[] $replies  The post author's answer to the text at the same place.
 	 * @return void
 	 */
-	private function engage_post( int $post_id, int $seq, array $user_ids, array $texts ): void {
+	private function engage_post( int $post_id, int $seq, array $user_ids, array $texts, array $replies = array() ): void {
 		$comments  = new CommentService();
 		$reactions = new ReactionService();
 		$n         = count( $user_ids );
@@ -1412,7 +1471,13 @@ class DemoDataService {
 		$stamp_for = static fn( int $step ): string => gmdate( 'Y-m-d H:i:s', min( time(), $post_ts + ( $step + 1 ) * 17 * 60 ) );
 		for ( $c = 0; $c < $comment_n; $c++ ) {
 			$commenter = $user_ids[ ( $seq + $c + 1 ) % $n ];
-			$comments->create( $commenter, 'post', $post_id, $texts[ ( $seq + $c ) % count( $texts ) ], null, $stamp_for( $c ) );
+			$which     = ( $seq + $c ) % count( $texts );
+			$made      = $comments->create( $commenter, 'post', $post_id, $texts[ $which ], null, $stamp_for( $c ) );
+			$author_id = (int) ( $post['user_id'] ?? 0 );
+			// The author answers the first comment on a busy post.
+			if ( $busy && 0 === $c && isset( $replies[ $which ] ) && is_int( $made ) && $author_id > 0 && $author_id !== $commenter ) {
+				$comments->create( $author_id, 'post', $post_id, $replies[ $which ], $made, $stamp_for( $comment_n ) );
+			}
 		}
 		for ( $r = 0; $r < $react_n; $r++ ) {
 			$reactor = $user_ids[ ( $seq + $r + 2 ) % $n ];
@@ -1475,7 +1540,7 @@ class DemoDataService {
 	/**
 	 * Store a bundled offline image for an owner through ImageStorageService.
 	 *
-	 * The bundled PNG is read directly as the source — ImageStorageService
+	 * The bundled picture is read directly as the source — ImageStorageService
 	 * generates the WebP variations into the owner's folder and never touches
 	 * the bundled file.
 	 *

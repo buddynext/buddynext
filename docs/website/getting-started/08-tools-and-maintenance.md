@@ -53,7 +53,7 @@ WordPress **Tools > Site Health** also reports missing BuddyNext tables and link
 
 ## Demo data
 
-A brand-new community has nothing in it, which makes it hard to judge what a real one will look like. This panel seeds realistic sample members, spaces, posts, comments, reactions, follows, and connections (using bundled offline images, no external requests) so you can walk every surface before inviting anyone. It reports what was installed as a count of members, spaces, posts, and profile fields, and a single **Remove demo data** button clears all of it again. Before anything is installed the button reads **Install demo data**. The same option is offered on the last step of the setup wizard.
+A brand-new community has nothing in it, which makes it hard to judge what a real one will look like. This panel seeds realistic sample members, spaces, posts, comments with replies, reactions, follows, connections, photo albums, messages and a report to moderate (using bundled public-domain photos, no external requests) so you can walk every surface before inviting anyone. It reports what was installed as a count of members, spaces, posts, and profile fields, and a single **Remove demo data** button clears all of it again. Before anything is installed the button reads **Install demo data**. The same option is offered on the last step of the setup wizard.
 
 ## Repair counters, caches, and settings export
 

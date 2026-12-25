@@ -75,7 +75,7 @@ Direct messaging and media are powered by the MediaVerse companion plugin. Buddy
 == Credits ==
 
 * Reaction emoji: Noto Emoji by Google (https://github.com/googlefonts/noto-emoji), Copyright 2013 Google, Inc., licensed under the Apache License 2.0. The files are unmodified; the licence text and a checksum for each file are in assets/emoji/NOTICE.
-* Demo pictures (assets/demo): made for BuddyNext, under the same license as the plugin.
+* Demo pictures (assets/demo): public domain (CC0) photos; the source of each is in assets/demo/CREDITS.txt.
 * Other emoji: Microsoft Fluent Emoji (MIT code, CC BY 4.0 assets). Icons: Lucide (ISC).
 
 == Changelog ==
@@ -107,7 +107,10 @@ Direct messaging and media are powered by the MediaVerse companion plugin. Buddy
 * Fix      - A member who has not finished the welcome steps is no longer sent away from a shop checkout or from job, event and listing pages.
 * Fix      - The membership rule for a private community no longer applies while the community is open.
 * Improve  - Demo data: every demo Space has a post, members joined, met and talked over the past three months instead of just now, and moderators, join requests, member types and a Space announcement are included.
+* Improve  - Demo data: members, Spaces and albums have real photos, and mentions, replies, pinned posts, followed hashtags, a group chat, a profile album and a reported post are included.
 * Fix      - The Followers number on a profile changes as soon as you follow or unfollow.
+* Fix      - The Sub-spaces box beside a Space shows each sub-space's picture instead of its first letter, and the Member of box on a profile shows each Space's picture.
+* Fix      - Loading the demo community no longer makes the admin warn that BuddyNext email is failing to send.
 * Fix      - A main button that is switched off looks grey on sites with an accent colour, like every other button.
 * Fix      - Activating another plugin with WP-CLI right after BuddyNext works the first time.
 * Fix      - With only organisers allowed to create albums in a Space, members can still add photos to its albums; Edit shows only to the album's maker and the organisers.

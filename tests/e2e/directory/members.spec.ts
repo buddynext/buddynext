@@ -259,7 +259,7 @@ test.describe('directory / members', () => {
         const targetId = await userId(targetLogin);
         expect(targetId, `target "${targetLogin}" must exist`).toBeGreaterThan(0);
         // A shipped image on the site under test; an unresolvable host hangs WebKit's load.
-        const seedCover = `${new URL(resolveBaseUrl() ?? 'http://localhost').origin}/wp-content/plugins/buddynext/assets/demo/covers/cover-02.png`;
+        const seedCover = `${new URL(resolveBaseUrl() ?? 'http://localhost').origin}/wp-content/plugins/buddynext/assets/demo/covers/cover-02.webp`;
         const origCover = await getUserMeta(targetId, 'buddynext_cover_url');
         await setUserMeta(targetId, 'buddynext_cover_url', seedCover);
 
