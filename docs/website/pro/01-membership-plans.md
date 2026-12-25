@@ -340,7 +340,7 @@ The same rule sets the days a member keeps when they switch the same plan from m
 A change is refused, with a plain-language reason, when:
 
 - The member is still in a free trial (nothing has been paid for yet to convert).
-- A coupon paid for the whole current period, so there is no paid time to move. The member keeps the plan until it ends.
+- A coupon paid for the whole current period, or the time left is worth less than a day on the new plan. The member sees a button to the pricing page and buys the new plan there.
 - Their current plan never expires (a lifetime grant) - there is no remaining time to move, so this needs a manual switch.
 - Either plan is a one-time purchase with no billing term.
 - Either plan is priced in points rather than money, or the two plans use different currencies.
