@@ -835,6 +835,60 @@ final class ResponseSchema {
 				'resource' => 'featured_spaces',
 				'shape'    => 'item',
 			),
+			array(
+				'method'   => 'GET',
+				'path'     => '/admin/demo',
+				'resource' => 'admin_demo',
+				'shape'    => 'item',
+			),
+			array(
+				'method'   => 'GET',
+				'path'     => '/admin/describe',
+				'resource' => 'admin_describe',
+				'shape'    => 'item',
+			),
+			array(
+				'method'   => 'GET',
+				'path'     => '/admin/invites',
+				'resource' => 'admin_invites',
+				'shape'    => 'item',
+			),
+			array(
+				'method'   => 'GET',
+				'path'     => '/admin/members/export',
+				'resource' => 'admin_members_export',
+				'shape'    => 'item',
+			),
+			array(
+				'method'   => 'GET',
+				'path'     => '/admin/navigation',
+				'resource' => 'admin_navigation',
+				'shape'    => 'item',
+			),
+			array(
+				'method'   => 'GET',
+				'path'     => '/admin/pending-members',
+				'resource' => 'admin_pending_members',
+				'shape'    => 'item',
+			),
+			array(
+				'method'   => 'GET',
+				'path'     => '/admin/settings',
+				'resource' => 'admin_settings',
+				'shape'    => 'item',
+			),
+			array(
+				'method'   => 'GET',
+				'path'     => '/admin/setup',
+				'resource' => 'admin_setup',
+				'shape'    => 'item',
+			),
+			array(
+				'method'   => 'GET',
+				'path'     => '/spaces/{id}/auto-join/apply',
+				'resource' => 'space_auto_join',
+				'shape'    => 'item',
+			),
 		);
 	}
 
@@ -1331,6 +1385,7 @@ final class ResponseSchema {
 					'items' => array( 'type' => 'object' ),
 				),
 				'preview_comment'      => array( 'type' => array( 'object', 'null' ) ),
+				'card'                 => self::feed_card(),
 				'content_html'         => array( 'type' => 'string' ),
 				'viewer_state'         => array(
 					'type'       => 'object',
@@ -2542,6 +2597,11 @@ final class ResponseSchema {
 				'updated_at_gmt'       => array(
 					'type'   => 'string',
 					'format' => 'date-time',
+				),
+				'card'                 => self::feed_card(),
+				'preview_comment'      => array(
+					'type'             => array( 'object', 'null' ),
+					'x-bn-conditional' => true,
 				),
 				'scheduled_at_gmt'     => array(
 					'type'   => 'string',
@@ -7326,6 +7386,353 @@ final class ResponseSchema {
 					'display_order' => array( 'type' => 'integer' ),
 					'vote_count'    => array( 'type' => 'integer' ),
 					'end_date'      => array( 'type' => array( 'string', 'null' ) ),
+				),
+			),
+		);
+	}
+
+	/**
+	 * Demo data on the site: whether it is there, the next step to run and what was made (GET /admin/demo).
+	 *
+	 * @return array<string,mixed>
+	 */
+	public static function admin_demo(): array {
+		return array(
+			'$schema'    => 'http://json-schema.org/draft-04/schema#',
+			'title'      => 'admin-demo',
+			'type'       => 'object',
+			'properties' => array(
+				'present'   => array( 'type' => 'boolean' ),
+				'complete'  => array( 'type' => 'boolean' ),
+				'next_step' => array( 'type' => array( 'string', 'null' ) ),
+				'counts'    => array(
+					'type'                 => 'object',
+					'additionalProperties' => array( 'type' => 'integer' ),
+				),
+				'build'     => array( 'type' => 'string' ),
+			),
+		);
+	}
+
+	/**
+	 * What BuddyNext is and offers on this site, for setup tools (GET /admin/describe).
+	 *
+	 * @return array<string,mixed>
+	 */
+	public static function admin_describe(): array {
+		return array(
+			'$schema'    => 'http://json-schema.org/draft-04/schema#',
+			'title'      => 'admin-describe',
+			'type'       => 'object',
+			'properties' => array(
+				'name'              => array( 'type' => 'string' ),
+				'summary'           => array( 'type' => 'string' ),
+				'version'           => array( 'type' => 'string' ),
+				'pro_active'        => array( 'type' => 'boolean' ),
+				'pro_version'       => array( 'type' => 'string' ),
+				'license'           => array( 'type' => 'string' ),
+				'does'              => array(
+					'type'  => 'array',
+					'items' => array( 'type' => 'string' ),
+				),
+				'demo_kinds'        => array(
+					'type'  => 'array',
+					'items' => array(
+						'type'       => 'object',
+						'properties' => array(
+							'id'      => array( 'type' => 'string' ),
+							'label'   => array( 'type' => 'string' ),
+							'default' => array( 'type' => 'integer' ),
+							'max'     => array( 'type' => 'integer' ),
+						),
+					),
+				),
+				'settings_sections' => array(
+					'type'  => 'array',
+					'items' => array(
+						'type'       => 'object',
+						'properties' => array(
+							'id'    => array( 'type' => 'string' ),
+							'label' => array( 'type' => 'string' ),
+							'count' => array( 'type' => 'integer' ),
+						),
+					),
+				),
+				'needs'             => array(
+					'type'  => 'array',
+					'items' => array( 'type' => 'string' ),
+				),
+			),
+		);
+	}
+
+	/**
+	 * One page of invitations and how many there are (GET /admin/invites).
+	 *
+	 * @return array<string,mixed>
+	 */
+	public static function admin_invites(): array {
+		return array(
+			'$schema'    => 'http://json-schema.org/draft-04/schema#',
+			'title'      => 'admin-invites',
+			'type'       => 'object',
+			'properties' => array(
+				'items' => array(
+					'type'  => 'array',
+					'items' => array(
+						'type'       => 'object',
+						'properties' => array(
+							'id'         => array( 'type' => 'integer' ),
+							'email'      => array( 'type' => 'string' ),
+							'status'     => array( 'type' => 'string' ),
+							'space_id'   => array( 'type' => 'integer' ),
+							'created_at' => array( 'type' => 'string' ),
+							'expires_at' => array( 'type' => 'string' ),
+						),
+					),
+				),
+				'total' => array( 'type' => 'integer' ),
+			),
+		);
+	}
+
+	/**
+	 * One batch of members as CSV text; ask again with next_cursor while has_more is true (GET /admin/members/export).
+	 *
+	 * @return array<string,mixed>
+	 */
+	public static function admin_members_export(): array {
+		return array(
+			'$schema'    => 'http://json-schema.org/draft-04/schema#',
+			'title'      => 'admin-members-export',
+			'type'       => 'object',
+			'properties' => array(
+				'csv'         => array( 'type' => 'string' ),
+				'has_more'    => array( 'type' => 'boolean' ),
+				'next_cursor' => array( 'type' => array( 'integer', 'null' ) ),
+			),
+		);
+	}
+
+	/**
+	 * The tabs of one menu, in order (GET /admin/navigation).
+	 *
+	 * @return array<string,mixed>
+	 */
+	public static function admin_navigation(): array {
+		return array(
+			'$schema'    => 'http://json-schema.org/draft-04/schema#',
+			'title'      => 'admin-navigation',
+			'type'       => 'object',
+			'properties' => array(
+				'tabs' => array(
+					'type'  => 'array',
+					'items' => array(
+						'type'       => 'object',
+						'properties' => array(
+							'slug'           => array( 'type' => 'string' ),
+							'label'          => array( 'type' => 'string' ),
+							'order'          => array( 'type' => 'integer' ),
+							'hidden'         => array( 'type' => 'boolean' ),
+							'visibility'     => array( 'type' => 'string' ),
+							'login_required' => array( 'type' => 'boolean' ),
+							'parent'         => array( 'type' => 'string' ),
+							'url'            => array( 'type' => 'string' ),
+							'custom'         => array( 'type' => 'boolean' ),
+						),
+					),
+				),
+			),
+		);
+	}
+
+	/**
+	 * Accounts that wait for approval, with their sign-up answers (GET /admin/pending-members).
+	 *
+	 * @return array<string,mixed>
+	 */
+	public static function admin_pending_members(): array {
+		return array(
+			'$schema'    => 'http://json-schema.org/draft-04/schema#',
+			'title'      => 'admin-pending-members',
+			'type'       => 'object',
+			'properties' => array(
+				'items' => array(
+					'type'  => 'array',
+					'items' => array(
+						'type'       => 'object',
+						'properties' => array(
+							'id'         => array( 'type' => 'integer' ),
+							'name'       => array( 'type' => 'string' ),
+							'login'      => array( 'type' => 'string' ),
+							'email'      => array( 'type' => 'string' ),
+							'registered' => array( 'type' => 'string' ),
+							'answers'    => array(
+								'type'  => 'array',
+								'items' => array(
+									'type'       => 'object',
+									'properties' => array(
+										'label' => array( 'type' => 'string' ),
+										'value' => array( 'type' => 'string' ),
+									),
+								),
+							),
+						),
+					),
+				),
+				'total' => array( 'type' => 'integer' ),
+			),
+		);
+	}
+
+	/**
+	 * One page of settings with their current values. A value and its default have the type the setting names (GET /admin/settings).
+	 *
+	 * @return array<string,mixed>
+	 */
+	public static function admin_settings(): array {
+		return array(
+			'$schema'    => 'http://json-schema.org/draft-04/schema#',
+			'title'      => 'admin-settings',
+			'type'       => 'object',
+			'properties' => array(
+				'settings' => array(
+					'type'  => 'array',
+					'items' => array(
+						'type'       => 'object',
+						'properties' => array(
+							'id'          => array( 'type' => 'string' ),
+							'label'       => array( 'type' => 'string' ),
+							'description' => array( 'type' => 'string' ),
+							'section'     => array( 'type' => 'string' ),
+							'where'       => array( 'type' => 'string' ),
+							'type'        => array( 'type' => 'string' ),
+							'value'       => array(),
+							'default'     => array(),
+							'editable'    => array( 'type' => 'boolean' ),
+							'choices'     => array(
+								'type'  => 'array',
+								'items' => array(
+									'type'       => 'object',
+									'properties' => array(
+										'value' => array( 'type' => 'string' ),
+										'label' => array( 'type' => 'string' ),
+									),
+								),
+							),
+						),
+					),
+				),
+				'total'    => array( 'type' => 'integer' ),
+				'pages'    => array( 'type' => 'integer' ),
+				'has_more' => array( 'type' => 'boolean' ),
+				'sections' => array(
+					'type'  => 'array',
+					'items' => array(
+						'type'       => 'object',
+						'properties' => array(
+							'id'    => array( 'type' => 'string' ),
+							'label' => array( 'type' => 'string' ),
+							'count' => array( 'type' => 'integer' ),
+						),
+					),
+				),
+			),
+		);
+	}
+
+	/**
+	 * The setup steps and which are done (GET /admin/setup).
+	 *
+	 * @return array<string,mixed>
+	 */
+	public static function admin_setup(): array {
+		return array(
+			'$schema'    => 'http://json-schema.org/draft-04/schema#',
+			'title'      => 'admin-setup',
+			'type'       => 'object',
+			'properties' => array(
+				'complete' => array( 'type' => 'boolean' ),
+				'steps'    => array(
+					'type'  => 'array',
+					'items' => array(
+						'type'       => 'object',
+						'properties' => array(
+							'id'       => array( 'type' => 'string' ),
+							'label'    => array( 'type' => 'string' ),
+							'required' => array( 'type' => 'boolean' ),
+							'done'     => array( 'type' => 'boolean' ),
+							'missing'  => array( 'type' => 'string' ),
+							'where'    => array( 'type' => 'string' ),
+						),
+					),
+				),
+			),
+		);
+	}
+
+	/**
+	 * Whether new members join this space by themselves, and the job that adds existing ones (GET /spaces/{id}/auto-join/apply).
+	 *
+	 * @return array<string,mixed>
+	 */
+	public static function space_auto_join(): array {
+		return array(
+			'$schema'    => 'http://json-schema.org/draft-04/schema#',
+			'title'      => 'space-auto-join',
+			'type'       => 'object',
+			'properties' => array(
+				'enabled' => array( 'type' => 'boolean' ),
+				'running' => array( 'type' => 'boolean' ),
+				'pending' => array( 'type' => 'integer' ),
+			),
+		);
+	}
+
+	/**
+	 * What a partner's card shows on a feed item (IntegrationActivity::enrich_item()). Absent on a plain post
+	 * and on a card the viewer may not open.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private static function feed_card(): array {
+		return array(
+			'type'             => 'object',
+			'x-bn-conditional' => true,
+			'properties'       => array(
+				'facts'        => array(
+					'type'  => 'array',
+					'items' => array(
+						'type'       => 'object',
+						'properties' => array(
+							'icon' => array( 'type' => 'string' ),
+							'text' => array( 'type' => 'string' ),
+						),
+					),
+				),
+				'actions'      => array(
+					'type'  => 'array',
+					'items' => array(
+						'type'       => 'object',
+						'properties' => array(
+							'label' => array( 'type' => 'string' ),
+							'url'   => array( 'type' => 'string' ),
+						),
+					),
+				),
+				'title'        => array( 'type' => 'string' ),
+				'text'         => array( 'type' => 'string' ),
+				'url'          => array( 'type' => 'string' ),
+				'image'        => array( 'type' => 'string' ),
+				'object_type'  => array( 'type' => array( 'string', 'null' ) ),
+				'object_id'    => array( 'type' => array( 'integer', 'null' ) ),
+				'congratulate' => array(
+					'type'       => 'object',
+					'properties' => array(
+						'allowed' => array( 'type' => 'boolean' ),
+						'done'    => array( 'type' => 'boolean' ),
+						'prefill' => array( 'type' => 'string' ),
+					),
 				),
 			),
 		);
