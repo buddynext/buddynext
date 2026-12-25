@@ -5371,7 +5371,7 @@ class JetonomyBridge {
 				// WP_Error, handled where the result is read).
 				'min_version'      => self::MIN_VERSION,
 				'floor_disables'   => true,
-				'tested_version'   => '2.2.0', // Verified 2026-12-20 on BuddyNext 1.3.4: the functional suite's bridge checks pass against this release.
+				'tested_version'   => '2.2.2', // Verified 2026-12-25 on BuddyNext 1.3.5: every hook the bridge uses still fires and the functional suite's bridge checks pass against this release.
 				// Forum notifications reach the BuddyNext bell through a contract
 				// Jetonomy offers from 2.0.1 (jetonomy_community_notification_types).
 				// On 2.0.0 the forum still notifies in its own list and the bell

@@ -60,7 +60,7 @@ class GamificationAchievements {
 					// Floor: 1.6.3 introduced the toast skip-reason behaviour the
 					// bridge relies on.
 					'min_version'      => '1.6.3',
-					'tested_version'   => '1.7.2', // Verified 2026-12-20 on BuddyNext 1.3.4: the functional suite's bridge checks pass against this release.
+					'tested_version'   => '1.7.3', // Verified 2026-12-25 on BuddyNext 1.3.5: every hook the bridge uses still fires and the functional suite's bridge checks pass against this release.
 					// Kept on below these; each feature detects the API it needs
 					// (wb_gam_send_kudos, LeaderboardEngine::get_leaderboard_page,
 					// wb_gam_get_point_type_label) and the owner is told what to update.
