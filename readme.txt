@@ -201,7 +201,7 @@ Direct messaging and media are powered by the MediaVerse companion plugin. Buddy
 * Fix      - A sign-up stopped by a spam check can be tried again: the right answer to the sign-up question still counts, without reloading the page.
 * Fix      - A space can no longer be handed to a suspended member, by its owner, in wp-admin or when the owner's account is deleted.
 * Fix      - On sites with Redis, a second request for a deleted post now answers not found, instead of saying it was deleted again.
-* Fix      - With the Sidebar feature switched off, the app's Notifications screen no longer gets a server error when it asks for the This week numbers.
+* Fix      - With the Sidebar feature switched off, the REST API answers that the feature is turned off when asked for the This week numbers, instead of a server error.
 * Security - An update to BuddyNext or BuddyNext Pro installs only when it carries our release signature; a changed or unsigned package is refused and the site stays on its version.
 * Security - Update details from our store are read as plain data only.
 * Security - An email confirmation or change-of-address link stops working once the account's address changes, and only the latest request counts.
