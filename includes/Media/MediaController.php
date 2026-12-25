@@ -848,6 +848,8 @@ class MediaController extends BaseRestController {
 					'owner_name'  => $owner ? FieldType::plain_text( (string) $owner->display_name ) : '',
 					'space_name'  => is_array( $space ) ? FieldType::plain_text( (string) ( $space['name'] ?? '' ) ) : '',
 					'is_owner'    => $is_owner,
+					// The rule POST /me/albums/{id}/items applies: a space album takes photos from anyone who may post there.
+					'can_add'     => $summary['space_id'] ? $this->can_contribute_to_space( (int) $summary['space_id'] ) : $is_owner,
 					// BuddyNext's gate and MediaVerse's, so Delete shows only where it works.
 					'can_delete'  => $is_owner && MediaClient::can_delete_album( $album_id, $viewer ),
 					'html'        => MediaRenderer::gallery( array_map( 'absint', $ids ), array( 'user_id' => (int) $summary['owner'] ) ),

@@ -287,6 +287,8 @@ const albumsStore = store( 'buddynext/media-albums', {
 			ctx.activeAlbumCount = meta ? meta.countLabel : '';
 			ctx.activeAlbumDesc = meta ? meta.description : '';
 			ctx.activeAlbumPrivacy = meta ? meta.privacy : 'public';
+			ctx.activeAlbumIsOwner = false;
+			ctx.activeAlbumCanAdd = false;
 			ctx.activeAlbumCanDelete = false;
 			ctx.albumOpen = true;
 			await loadAlbumDetail( ctx );
@@ -511,6 +513,8 @@ async function loadAlbumDetail( ctx ) {
 			// Server-rendered, pre-escaped MediaRenderer markup (same as the gallery).
 			grid.innerHTML = res.data.html || emptyAlbum();
 			if ( res.data.is_owner ) { enhanceDetailTiles( grid ); }
+			ctx.activeAlbumIsOwner = true === res.data.is_owner;
+			ctx.activeAlbumCanAdd = true === res.data.can_add;
 			ctx.activeAlbumCanDelete = true === res.data.can_delete;
 			detailPage = Number( res.data.page ) || 1;
 			detailPages = Number( res.data.total_pages ) || 1;
