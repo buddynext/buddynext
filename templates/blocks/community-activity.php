@@ -100,9 +100,13 @@ echo get_block_wrapper_attributes(
 				}
 				$bn_ca_meta  = is_array( $bn_ca_meta ) ? $bn_ca_meta : array();
 				$bn_ca_title = trim( (string) ( $bn_ca_meta['title'] ?? '' ) );
-				// A card that stores no title (an album, whose name is resolved per viewer) still reads as its verb,
-				// never "posted" over the verb.
-				$bn_ca_verb = \BuddyNext\Feed\IntegrationActivity::action_line( (string) ( $bn_ca_item['type'] ?? '' ), (string) ( $bn_ca_item['content'] ?? '' ), $bn_ca_title );
+				// An album card stores no title (its name is resolved per viewer) and its content is the bridge's own
+				// verb, so it reads "created an album" too. Any other untitled card keeps its content as member text,
+				// behind its content warning.
+				$bn_ca_type = (string) ( $bn_ca_item['type'] ?? '' );
+				$bn_ca_verb = ( '' !== $bn_ca_title || \BuddyNext\Bridges\MediaVerseAlbumCards::TYPE === $bn_ca_type ) && '' === buddynext_content_warning_label( (array) $bn_ca_item )
+					? \BuddyNext\Feed\IntegrationActivity::action_line( $bn_ca_type, (string) ( $bn_ca_item['content'] ?? '' ), $bn_ca_title )
+					: '';
 				if ( '' !== $bn_ca_verb ) {
 					$bn_ca_excerpt = wp_trim_words( $bn_ca_title, 18 );
 				}
