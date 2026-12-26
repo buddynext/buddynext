@@ -58,7 +58,7 @@ final class CompanionGithubUi {
 			'data-nonce'            => wp_create_nonce( 'wp_rest' ),
 			'data-i18n-installing'  => __( 'Installing', 'buddynext' ),
 			'data-i18n-activating'  => __( 'Activating', 'buddynext' ),
-			'data-i18n-downloading' => __( 'Downloading the latest release from GitHub. This takes a few seconds.', 'buddynext' ),
+			'data-i18n-downloading' => __( 'Downloading the latest version. This takes a few seconds.', 'buddynext' ),
 			'data-i18n-switching'   => __( 'Switching it on. This takes a moment.', 'buddynext' ),
 			'data-i18n-done'        => __( 'Installed and switched on.', 'buddynext' ),
 			'data-i18n-failed'      => __( 'The install did not finish.', 'buddynext' ),

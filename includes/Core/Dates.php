@@ -131,6 +131,17 @@ final class Dates {
 	}
 
 	/**
+	 * A moment as text in the site's timezone and language.
+	 *
+	 * @param int    $timestamp Unix time.
+	 * @param string $format    PHP date format.
+	 * @return string
+	 */
+	public static function date_label( int $timestamp, string $format ): string {
+		return (string) wp_date( $format, $timestamp );
+	}
+
+	/**
 	 * "3 hours ago" / "in 2 days" for a stored UTC "Y-m-d H:i:s" value.
 	 *
 	 * The one long-form relative label for admin screens and lists (the compact

@@ -218,7 +218,7 @@ class NavManager extends AdminPageBase {
 									<strong><?php echo esc_html( $cfg['label'] ); ?></strong>
 									<span class="bn-field-hint"><?php echo esc_html( $cfg['desc'] ); ?></span>
 								</td>
-								<td class="bn-pages-cell--slug">
+								<td class="bn-pages-cell--slug" data-colname="<?php esc_attr_e( 'URL slug', 'buddynext' ); ?>">
 									<?php if ( $has_slug ) : ?>
 										<?php
 										// Named per hub. One of these renders per row, and the hub name
@@ -249,7 +249,7 @@ class NavManager extends AdminPageBase {
 										<span class="bn-field-hint"><?php esc_html_e( 'Renders under Activity feed', 'buddynext' ); ?></span>
 									<?php endif; ?>
 								</td>
-								<td class="bn-pages-cell--page">
+								<td class="bn-pages-cell--page" data-colname="<?php esc_attr_e( 'Backing page (optional)', 'buddynext' ); ?>">
 									<?php
 									// A real <label for>, not an aria arg: wp_dropdown_pages() builds its
 									// <select> by hand and accepts no aria attribute, so one passed in
@@ -1475,7 +1475,7 @@ class NavManager extends AdminPageBase {
 		}
 		?>
 
-		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" id="bn-nav-form">
+		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" id="bn-nav-form" class="bn-admin-hub__form-bare">
 			<?php wp_nonce_field( 'bn_save_nav' ); ?>
 			<input type="hidden" name="action" value="bn_save_nav">
 

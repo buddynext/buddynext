@@ -216,7 +216,7 @@ Narrower hooks around the admin screens, URL routing, the page head, and renderi
 | `buddynext_nav_tabs` | filter | The main-nav tab catalogue is built. A tab a plugin adds here with a URL also surfaces as a rail link. | `array $tabs` |
 | `buddynext_nav_show_tab_count` | filter | A nav item that would skip its count asks whether to resolve it anyway (default `false`). | `bool $show, object $item` |
 | `buddynext_fallback_nav_excludes` | filter | The fallback page-list nav omits these BuddyNext pages. | `array $excludes, bool $logged_in` |
-| `buddynext_companion_activation_redirect_keys` | filter | The setup wizard clears "just activated, redirect me" transients after activating a companion plugin. | `array $map, string $basename` (plugin slug => transient keys) |
+| `buddynext_companion_activation_redirect_keys` | filter | The setup wizard clears "just activated, open my setup" flags after activating a companion plugin, so its own setup screen does not take over. | `array $map, string $basename` (plugin slug => transient or option names) |
 
 ## Examples
 

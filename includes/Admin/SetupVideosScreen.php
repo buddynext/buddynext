@@ -57,7 +57,7 @@ class SetupVideosScreen {
 				'live'   => false,
 				'length' => '3:46',
 				'title'  => __( 'Set up a complete community site in 5 minutes', 'buddynext' ),
-				'blurb'  => __( 'Starts on a fresh site with only the theme and the free Demo Installer. One click installs every plugin and builds the site.', 'buddynext' ),
+				'blurb'  => __( 'Starts on a fresh site with only the theme and the free Wbcom Assistant. One click installs every plugin and builds the site.', 'buddynext' ),
 			),
 			array(
 				'id'     => 'WijuvjG6WiE',
@@ -199,7 +199,7 @@ class SetupVideosScreen {
 		wp_enqueue_script( 'bn-admin-setup-videos', $base . 'assets/js/admin/setup-videos.js', array(), $version, true );
 
 		$installer = defined( 'WBCOM_DEMO_DIR' );
-		$demo_url  = $installer ? admin_url( 'themes.php?page=wbcom-demo' ) : 'https://github.com/buddynext/wbcom-demo-installer/releases/latest';
+		$demo_url  = $installer ? admin_url( 'themes.php?page=wbcom-demo' ) : 'https://wbcomdesigns.com/downloads/wbcom-demo-installer/';
 		$show_demo = ! SetupChecklist::is_done();
 		?>
 		<div class="bn-videos" data-bn-videos data-theme="<?php echo esc_attr( $theme ); ?>">

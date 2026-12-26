@@ -199,8 +199,26 @@
 		} );
 	}
 
+	// Installing BuddyX takes a few seconds on the server: say so, and block a second click.
+	function bindTheme() {
+		var pick = document.querySelector( '[name="theme_choice"][value="buddyx"]' );
+		if ( ! pick ) {
+			return;
+		}
+		pick.form.addEventListener( 'submit', function ( e ) {
+			var btn = e.submitter;
+			if ( ! pick.checked || ! btn || 'continue' !== btn.value ) {
+				return;
+			}
+			btn.querySelector( 'span' ).textContent = __( 'Installing…', 'buddynext' );
+			// After the browser has read the form, so the pressed button is still sent.
+			setTimeout( function () { btn.disabled = true; }, 0 );
+		} );
+	}
+
 	function init() {
 		bindOptions();
+		bindTheme();
 		bindBulk();
 		bindColorPicker();
 		bindCompanions();

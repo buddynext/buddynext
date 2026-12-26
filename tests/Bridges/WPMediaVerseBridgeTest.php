@@ -807,9 +807,12 @@ class WPMediaVerseBridgeTest extends \WP_UnitTestCase {
 	 *
 	 * @return void
 	 */
-	public function test_the_chat_stays_off_the_messages_page_only(): void {
+	public function test_the_chat_stays_off_the_messages_and_sign_in_pages_only(): void {
 		set_query_var( 'bn_hub', 'messages' );
 		$this->assertFalse( $this->bridge->hide_chat_on_messages_page( true ), 'The chat showed on BuddyNext Messages.' );
+
+		set_query_var( 'bn_hub', 'auth' );
+		$this->assertFalse( $this->bridge->hide_chat_on_messages_page( true ), 'The chat showed around the question to connect an app.' );
 
 		set_query_var( 'bn_hub', 'feed' );
 		$this->assertTrue( $this->bridge->hide_chat_on_messages_page( true ) );

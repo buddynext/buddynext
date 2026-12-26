@@ -26,6 +26,9 @@
 	   variable, so inside BuddyNext they showed WordPress blue beside brand-blue buttons
 	   and switches. Point it at the brand accent (which follows the owner's hue and any
 	   White-label setting) for every screen in the hub at once. */
+	/* One typeface in wp-admin; the display face belongs to member pages. */
+	--bn-font-display: var(--bn-font-ui);
+	--bn-a-font-display: var(--bn-font-ui);
 	--wp-admin-theme-color: var(--bn-accent);
 	--wp-admin-theme-color-darker-10: var(--bn-accent-600);
 	--wp-admin-theme-color-darker-20: var(--bn-accent-700);
@@ -41,10 +44,8 @@
 }
 .bn-admin-hub__title {
 	margin: 0;
-	font-family: var(--bn-font-display, var(--bn-font-ui, inherit));
-	font-size: clamp(20px, 2vw, 26px);
-	font-weight: 700;
-	letter-spacing: -0.015em;
+	font-size: 23px;
+	font-weight: 400;
 	line-height: 1.2;
 	color: var(--bn-ink, #1f2937);
 	padding: 0;
@@ -177,6 +178,11 @@
 }
 .bn-admin-hub__subhead .bn-admin-hub__subtitle {
 	margin: 0;
+	font-size: 13px;
+}
+/* The page title and its one line read as a pair. */
+.bn-admin-hub__header:has( ~ .bn-admin-hub__subhead ) {
+	margin-block-end: var(--bn-s1, 4px);
 }
 .bn-admin-hub__subhead-actions {
 	display: flex;
@@ -338,28 +344,17 @@
    exclusion the card rule below makes for .bn-modal__panel). */
 .bn-admin-hub__main h2:not(.bn-modal__title),
 .bn-admin-hub__main--wide h2:not(.bn-modal__title) {
-	display: inline-flex;
-	align-items: center;
-	gap: 6px;
-	margin: var(--bn-s4, 16px) 0 var(--bn-s2, 8px);
-	padding: 6px 10px;
-	background: var(--bn-sunken);
-	border: 1px solid var(--bn-line);
-	border-radius: var(--bn-r-sm, 4px);
-	font-family: var(--bn-font-mono, var(--bn-font-ui));
-	font-size: 11px;
+	margin: var(--bn-s5, 20px) 0 var(--bn-s3, 12px);
+	padding: 0;
+	font-family: var(--bn-font-ui);
+	font-size: 15px;
 	font-weight: var(--bn-fw-semibold, 600);
-	letter-spacing: 0.06em;
-	text-transform: uppercase;
-	color: var(--bn-ink-2);
-	line-height: 1.2;
+	color: var(--bn-ink);
 }
 .bn-admin-hub__main h2:first-child,
 .bn-admin-hub__main--wide h2:first-child { margin-top: 0; }
-/* An h2 INSIDE a card is that card's title, not an eyebrow above it. Without this it
-   rendered as the small monospace chip (Usage tracking, Test a phrase, Membership
-   plans, Recommended for new communities) beside cards whose titles are 15px. Same
-   type as .bn-ss-title so every card title reads alike. */
+/* An h2 INSIDE a card is that card's title, so it takes the card
+   head's spacing. Same type as .bn-ss-title so every card title reads alike. */
 .bn-admin-hub__main :is(.bn-settings-section, .bn-recommended-card, .bn-card, .card, .bn-setup-card, .bn-fam-header) h2:not(.bn-modal__title),
 .bn-admin-hub__main--wide :is(.bn-settings-section, .bn-recommended-card, .bn-card, .card, .bn-setup-card, .bn-fam-header) h2:not(.bn-modal__title) {
 	display: block;
@@ -767,9 +762,9 @@
 	border-radius: var(--bn-r-md, 8px);
 	color: var(--bn-ink-2);
 	text-decoration: none;
-	font-size: var(--bn-text-sm);
+	font-size: 13px;
 	font-weight: var(--bn-fw-medium, 500);
-	line-height: 1.3;
+	line-height: 1.4;
 }
 /* A finger gets the full 44px floor (WCAG 2.5.5 / Apple HIG) on every control
    that reads --bn-tap: hub chrome, sub-tabs, Reports filter selects. A mouse

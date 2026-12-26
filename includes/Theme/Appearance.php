@@ -187,6 +187,27 @@ class Appearance {
 	}
 
 	/**
+	 * The colour a brand picker starts from: display_brand(), except on BuddyX, whose own
+	 * primary colour is what an unpicked site shows. Used to show a picker and to tell whether
+	 * the owner changed it; emails and invoices keep display_brand().
+	 *
+	 * @since 1.3.5
+	 *
+	 * @return string Hex colour.
+	 */
+	public static function picker_brand(): string {
+		if ( '' === self::picked_brand() && in_array( get_template(), array( 'buddyx', 'buddyx-pro' ), true ) ) {
+			// The fallback is BuddyX's own default (inc/Customizer/Component.php).
+			$hex = (string) sanitize_hex_color( (string) get_theme_mod( 'site_primary_color', '#c92a2b' ) );
+			if ( '' !== $hex ) {
+				return $hex;
+			}
+		}
+
+		return self::display_brand();
+	}
+
+	/**
 	 * The accent BuddyNext actually renders when no brand colour has been picked.
 	 *
 	 * NOT the same thing as DEFAULT_BRAND, and the difference matters. DEFAULT_BRAND

@@ -354,6 +354,23 @@ final class SetupChecklist {
 			);
 		}
 
+		// WB Gamification starts switched off for members on a new site, and our installer
+		// skips its own setup screen, so the owner gets the way there from this list.
+		if ( class_exists( '\\WBGam\\Engine\\Launch' ) ) {
+			$bn_live = \WBGam\Engine\Launch::is_live();
+			$steps[] = array(
+				'key'       => 'rewards',
+				'label'     => __( 'Launch points and badges', 'buddynext' ),
+				'desc'      => $bn_live
+					? __( 'Members earn points and badges.', 'buddynext' )
+					: __( 'Members earn nothing until you launch WB Gamification.', 'buddynext' ),
+				'done'      => $bn_live,
+				'cta'       => admin_url( 'admin.php?page=wb-gamification-setup' ),
+				'cta_label' => __( 'Configure', 'buddynext' ),
+				'icon'      => 'star',
+			);
+		}
+
 		return $steps;
 	}
 
@@ -455,6 +472,15 @@ final class SetupChecklist {
 	}
 
 	/**
+	 * Remember that the owner keeps their theme, so no screen suggests switching again.
+	 *
+	 * @return void
+	 */
+	public static function keep_theme(): void {
+		update_option( self::OPT_THEME_ACK, 1, false );
+	}
+
+	/**
 	 * Handle admin_post_bn_ack_theme_tip — the owner chose to keep their theme, so
 	 * the recommendation step self-completes and stops nagging.
 	 *
@@ -465,7 +491,7 @@ final class SetupChecklist {
 			wp_die( esc_html__( 'You do not have permission to perform this action.', 'buddynext' ), 403 );
 		}
 		check_admin_referer( 'bn_ack_theme_tip' );
-		update_option( self::OPT_THEME_ACK, 1, false );
+		self::keep_theme();
 		wp_safe_redirect( admin_url( 'admin.php?page=buddynext' ) );
 		exit;
 	}

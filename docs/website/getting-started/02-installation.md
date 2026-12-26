@@ -19,7 +19,7 @@ A clean install is what makes BuddyNext work the moment you switch it on. Activa
 | PHP memory_limit | 512 MB recommended (128 MB can be exhausted with the full family active) |
 | Database | MySQL 5.7+ or MariaDB 10.3+ (standard WordPress) |
 | Permalinks | Pretty permalinks enabled (any setting other than Plain) |
-| MediaVerse | Installed and active first (free plugin; it runs messages and media) |
+| MediaVerse | Optional. Free plugin that runs messages, photos and files. The setup wizard offers it |
 
 > **Note:** BuddyNext uses pretty-permalink URLs for its community pages and cannot run on Plain links (`?p=123`). If your site is set to Plain, BuddyNext shows a notice across wp-admin with a **Use Post name permalinks** button that switches it in one click, plus a link to Settings > Permalinks if you prefer another structure. The Setup Checklist lists the same step.
 
@@ -27,14 +27,14 @@ A clean install is what makes BuddyNext work the moment you switch it on. Activa
 
 ## Steps: install the free plugin
 
-1. Install and activate **MediaVerse** first. BuddyNext requires it, and WordPress will not activate BuddyNext without it (the Plugins screen shows it under "Requires").
-2. In wp-admin, go to **Plugins > Add New** and upload the BuddyNext zip, or install it from your download.
-3. Click **Activate**.
-3. On activation, BuddyNext sets everything up for you automatically:
+1. In wp-admin, go to **Plugins > Add New** and upload the BuddyNext zip, or install it from your download.
+2. Click **Activate**. The setup wizard opens.
+3. The first step has **MediaVerse**, **Jetonomy** and **WB Gamification** ticked. Click **Continue** to install and activate them, or untick any you do not want. The next step offers the free **BuddyX** theme, or keeps your own. See [Admin Setup Wizard](03-admin-setup-wizard.md).
+4. On activation, BuddyNext sets everything up for you automatically:
    - Prepares the storage it needs for the feed, spaces, members, messaging, notifications, and moderation.
    - Creates the community pages (Activity, Members, Spaces, Notifications and Login, plus Messages when MediaVerse is active) with clean, readable links. Profiles, search and onboarding live under these addresses and need no page of their own.
    - Makes sure every community link works immediately.
-4. The free plugin activates itself, so it is fully working the moment it is active. There is no key to enter for the free version.
+5. The free plugin activates itself, so it is fully working the moment it is active. There is no key to enter for the free version.
 
 > **Tip:** If a community link ever shows a "not found" page right after install, go to **Settings > Permalinks** and click **Save Changes** once. That refreshes the links and clears the issue.
 
@@ -56,11 +56,11 @@ Before an update of BuddyNext or BuddyNext Pro installs, BuddyNext checks that t
 
 ## Optional companion plugins
 
-These companion plugins extend specific BuddyNext features. Apart from MediaVerse, which BuddyNext requires, they are all optional - install only the ones whose features you want. Each installs with the **Install free** button under **BuddyNext > Connect > Add-ons** (the same catalog the setup wizard's Addons step offers). A plugin that is already installed shows **Activate** instead.
+These companion plugins extend specific BuddyNext features. They are all optional - install only the ones whose features you want. If your community was set up before the wizard offered them, open **Add-ons and themes** on **BuddyNext > Home**: it is the same one-click list. Each installs with the **Install free** button under **BuddyNext > Connect > Add-ons** (the same catalog the setup wizard's Addons step offers). A plugin that is already installed shows **Activate** instead.
 
 | Companion | What it adds | Required for |
 |-----------|--------------|--------------|
-| **MediaVerse** (required) | Direct messaging engine and photo/file uploads | BuddyNext itself: WordPress refuses to activate BuddyNext until MediaVerse is active, and will not deactivate MediaVerse while BuddyNext is on. |
+| **MediaVerse** | Direct messaging engine and photo/file uploads | Messages, photos and files. The rest of the community runs without it |
 | **Jetonomy** | Discussions and forums | The optional Forum tab inside spaces |
 | **WB Gamification** | Points, badges, and levels | Member rewards and reputation |
 | **WP Career Board** | A jobs and applications board | Posting and applying to jobs in your community |

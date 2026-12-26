@@ -2,7 +2,7 @@
 
 This release connects BuddyNext more closely with the plugins around it: listing updates in the bell, one private community across every plugin, and a way for a member who waits for approval to buy a course. Site administrators can set up and run the community through AI tools, and Pro coupons can cover one payment or all of them. It also prepares the website for the mobile app and closes several privacy gaps.
 
-> **Before you update:** Install and activate WPMediaVerse. BuddyNext now needs it for messages, photos and files, and WordPress may switch BuddyNext off without it. See [Installation](../getting-started/02-installation.md).
+> **Nothing to install first.** BuddyNext updates and runs on its own. Messages, photos and files come from the free WPMediaVerse plugin, forums from Jetonomy, and points and badges from WB Gamification. To add any of them to a community you already run, open **BuddyNext > Home > Add-ons and themes** and click **Install free**.
 
 > **Note:** BuddyNext free and BuddyNext Pro are released together. Update both at the same time and test them together. Some items need a newer version of a partner plugin; the version is named beside each one.
 
@@ -17,6 +17,9 @@ This release connects BuddyNext more closely with the plugins around it: listing
 
 ## Better for site owners
 
+- **A shorter first hour.** The setup wizard starts with WPMediaVerse, Jetonomy and WB Gamification ticked, then offers the free BuddyX theme or keeps yours. Untick what you do not want. See [Admin Setup Wizard](../getting-started/03-admin-setup-wizard.md).
+- **Add-ons and Free vs Pro.** The Add-ons page shows what is on your site and what you can add, with our themes and the Wbcom Assistant. The Free vs Pro page shows what each edition does for you.
+- **One look for every settings screen.** Clear rows, larger fields and buttons, and a menu that fits a phone.
 - **A private community covers more plugins.** Career Board, WB Listora and Jetonomy pages also ask visitors to log in. Needs a matching version of each plugin. See [Privacy and Data](../accounts-access/08-privacy-and-data.md).
 - **Admin Approval covers every sign-up form.** An account made through Career Board's, Jetonomy's or WordPress's own form also waits for approval. See [Registration](../accounts-access/01-registration.md).
 - **Selling while you approve.** A member who waits for approval can log in to buy and take a Learnomy course. The community stays closed to them until you approve. Needs Learnomy 2.5.0.

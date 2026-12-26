@@ -79,7 +79,7 @@ class SetupWizardTest extends \WP_UnitTestCase {
 	 */
 	public function test_advance_saves_step_to_options(): void {
 		$this->wizard->advance();
-		$this->assertSame( 'registration', get_option( 'buddynext_setup_step' ) );
+		$this->assertSame( array_keys( $this->wizard->steps() )[1], get_option( 'buddynext_setup_step' ) );
 	}
 
 	/**
@@ -153,7 +153,7 @@ class SetupWizardTest extends \WP_UnitTestCase {
 	 */
 	public function test_legacy_numeric_step_maps_to_key(): void {
 		update_option( 'buddynext_setup_step', 2 );
-		$this->assertSame( 'registration', $this->wizard->current_step_key() );
+		$this->assertSame( array_keys( $this->wizard->steps() )[1], $this->wizard->current_step_key() );
 		$this->assertSame( 2, $this->wizard->get_current_step() );
 	}
 
@@ -286,6 +286,9 @@ class SetupWizardTest extends \WP_UnitTestCase {
 	 */
 	private function submit_step( array $fields ): string {
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		if ( is_multisite() ) {
+			grant_super_admin( get_current_user_id() ); // Only a network admin can install themes.
+		}
 		$_POST    = array_merge( array( '_wpnonce' => wp_create_nonce( 'buddynext_wizard_step' ) ), $fields );
 		$_REQUEST = $_POST;
 
@@ -309,6 +312,7 @@ class SetupWizardTest extends \WP_UnitTestCase {
 	 * Save & exit keeps what was typed, on every step that has a save, and does not advance.
 	 */
 	public function test_save_exit_persists_the_current_step(): void {
+		update_option( 'buddynext_setup_step', 'branding' );
 		$location = $this->submit_step(
 			array(
 				'wizard_action' => 'save_exit',
@@ -385,7 +389,7 @@ class SetupWizardTest extends \WP_UnitTestCase {
 		delete_option( 'buddynext_brand_color' );
 
 		foreach ( array( 'continue', 'save_exit' ) as $action ) {
-			delete_option( 'buddynext_setup_step' );
+			update_option( 'buddynext_setup_step', 'branding' );
 			$this->submit_step(
 				array(
 					'wizard_action' => $action,
@@ -404,6 +408,7 @@ class SetupWizardTest extends \WP_UnitTestCase {
 	 */
 	public function test_picked_brand_colour_is_stored_and_a_stored_one_survives(): void {
 		delete_option( 'buddynext_brand_color' );
+		update_option( 'buddynext_setup_step', 'branding' );
 		$post = array(
 			'wizard_action' => 'save_exit',
 			'step'          => 'branding',
@@ -430,6 +435,7 @@ class SetupWizardTest extends \WP_UnitTestCase {
 	 * A blank or spaces-only name keeps the stored one.
 	 */
 	public function test_blank_site_name_does_not_wipe_the_stored_one(): void {
+		update_option( 'buddynext_setup_step', 'branding' );
 		update_option( 'buddynext_site_name', 'Keep Me' );
 
 		$this->submit_step(
@@ -457,6 +463,91 @@ class SetupWizardTest extends \WP_UnitTestCase {
 
 		update_option( 'buddynext_brand_color', '#ff6b6b' );
 		$this->assertSame( '#ff6b6b', \BuddyNext\Theme\Appearance::picked_brand() );
+	}
+
+	/**
+	 * Plugins, then theme, come before the pages and menu that depend on them, and an admin who
+	 * cannot change the theme is not shown the theme step.
+	 */
+	public function test_plugins_and_theme_come_before_pages(): void {
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		if ( is_multisite() ) {
+			grant_super_admin( get_current_user_id() );
+		}
+		$this->assertSame( array( 'addons', 'theme', 'branding' ), array_slice( array_keys( $this->wizard->steps() ), 0, 3 ) );
+
+		wp_set_current_user( 0 );
+		$this->assertArrayNotHasKey( 'theme', $this->wizard->steps() );
+	}
+
+	/**
+	 * The core three are ticked in first setup only; a finished site is never pre-ticked.
+	 */
+	public function test_only_the_core_three_are_ticked_and_only_in_first_setup(): void {
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		if ( is_multisite() ) {
+			grant_super_admin( get_current_user_id() );
+		}
+		$off = static function ( array $all ): array {
+			foreach ( $all as &$entry ) {
+				$entry['detect'] = '__return_false';
+			}
+			return $all;
+		};
+		add_filter( 'buddynext_companions', $off );
+
+		$ticked = function (): array {
+			ob_start();
+			( new \ReflectionMethod( $this->wizard, 'render_step_addons' ) )->invoke( $this->wizard );
+			preg_match_all( '/value="([a-z-]+)"\s+checked/', (string) ob_get_clean(), $m );
+			return $m[1];
+		};
+		$this->assertSame( array( 'wpmediaverse', 'jetonomy', 'wb-gamification' ), $ticked() );
+
+		update_option( 'buddynext_setup_complete', '1' );
+		$this->assertSame( array(), $ticked() );
+		remove_filter( 'buddynext_companions', $off );
+	}
+
+	/**
+	 * A BuddyX download that fails keeps the site's theme, stays on the step and says so.
+	 */
+	public function test_a_failed_theme_install_keeps_the_theme(): void {
+		if ( wp_get_theme( 'buddyx' )->exists() ) {
+			$this->markTestSkipped( 'BuddyX is already in this test site.' );
+		}
+		update_option( 'buddynext_setup_step', 'theme' );
+		$before = get_stylesheet();
+		$fail   = static fn() => new \WP_Error( 'offline', 'offline' );
+		add_filter( 'themes_api', $fail );
+		$location = $this->submit_step(
+			array(
+				'wizard_action' => 'continue',
+				'step'          => 'theme',
+				'theme_choice'  => 'buddyx',
+			)
+		);
+		remove_filter( 'themes_api', $fail );
+
+		$this->assertStringContainsString( 'theme_error=1', $location );
+		$this->assertSame( $before, get_stylesheet() );
+		$this->assertSame( 'theme', get_option( 'buddynext_setup_step' ) );
+	}
+
+	/**
+	 * Keeping the current theme is remembered, so Get Started does not suggest another.
+	 */
+	public function test_keeping_the_theme_is_remembered(): void {
+		update_option( 'buddynext_setup_step', 'theme' );
+		$this->submit_step(
+			array(
+				'wizard_action' => 'continue',
+				'step'          => 'theme',
+				'theme_choice'  => 'keep',
+			)
+		);
+		$this->assertSame( 'branding', get_option( 'buddynext_setup_step' ) );
+		$this->assertSame( '1', (string) get_option( 'buddynext_theme_tip_ack' ) );
 	}
 
 	/**

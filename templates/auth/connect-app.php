@@ -144,11 +144,10 @@ if ( ! $bn_scheme_ok ) {
 							<span data-wp-bind--hidden="!state.busy" hidden><?php esc_html_e( 'Connecting…', 'buddynext' ); ?></span>
 						</button>
 
-						<p class="bn-auth-sub bn-auth-switch-user">
-							<a href="<?php echo esc_url( wp_logout_url( add_query_arg( array() ) ) ); ?>">
-								<?php esc_html_e( 'Not you? Sign in as someone else', 'buddynext' ); ?>
-							</a>
-						</p>
+						<a class="bn-btn bn-auth-switch-user" data-variant="ghost" data-size="lg" data-full
+							href="<?php echo esc_url( wp_logout_url( add_query_arg( array() ) ) ); ?>">
+							<?php esc_html_e( 'Not you? Sign in as someone else', 'buddynext' ); ?>
+						</a>
 					</div>
 
 					<div data-wp-bind--hidden="!state.connected">

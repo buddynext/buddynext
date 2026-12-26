@@ -10,14 +10,14 @@ import { loginAs } from '../_fixtures/actor';
  * member-facing /me/onboarding flow itself is not walked here)
  * Roles: admin
  *
- * Seven labelled steps did not fit the 720px wizard card, so "Done" wrapped onto
+ * The labelled steps did not fit the 720px wizard card, so "Done" wrapped onto
  * a second line by itself at every desktop width, and the rail took 3-4 rows on a
  * phone. On every step, at every project viewport, the rail is a single row and
  * names the current step; the other steps keep their names for screen readers.
  */
 
 const ADMIN = process.env.BN_TEST_USER ?? 'varundubey';
-const STEPS = ['branding', 'registration', 'profile_fields', 'spaces', 'pages', 'addons'];
+const STEPS = ['addons', 'theme', 'branding', 'registration', 'profile_fields', 'spaces', 'pages'];
 
 test('J-816 the wizard step rail is one row and names the current step', async ({ page }) => {
     await loginAs(page, ADMIN);

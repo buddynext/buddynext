@@ -3814,8 +3814,8 @@ class WPMediaVerseBridge {
 	}
 
 	/**
-	 * No floating chat on BuddyNext's own Messages page: the full inbox is open
-	 * there. Returning false also keeps the chat's files from loading.
+	 * No floating chat on BuddyNext's own Messages page, where the full inbox is
+	 * open, or on the sign-in pages (connecting an app asks one question). Returning false also keeps the chat's files from loading.
 	 *
 	 * Hooked on: mvs_should_render_chat_panel.
 	 *
@@ -3823,7 +3823,7 @@ class WPMediaVerseBridge {
 	 * @return bool
 	 */
 	public function hide_chat_on_messages_page( $should_render ): bool {
-		return 'messages' === (string) get_query_var( 'bn_hub', '' ) ? false : (bool) $should_render;
+		return ! in_array( (string) get_query_var( 'bn_hub', '' ), array( 'messages', 'auth' ), true ) && $should_render;
 	}
 
 	/**

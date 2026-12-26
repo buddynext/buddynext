@@ -38,7 +38,7 @@ A section appears in the sidebar **only when at least one visible tab is registe
 | `buddynext-platform` | Platform | `platform` |
 | `buddynext-integration-settings` | Integration Settings | `integration-settings` |
 | `buddynext-settings` | Settings | `settings` |
-| `buddynext-upgrade` | Upgrade | `upgrade` (free-only "Free vs Pro" tab) |
+| `buddynext-upgrade` | Free vs Pro | `compare` (only while Pro is off) |
 
 `default_sections()` declares these 13 sections, and only sections with at least one registered tab are registered. The three that register no tabs in free (Monetization, Campaigns, Realtime & Push) stay hidden until Pro is active.
 

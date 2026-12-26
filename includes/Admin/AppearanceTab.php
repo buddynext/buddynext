@@ -70,7 +70,7 @@ class AppearanceTab {
 		$logo   = (string) get_option( 'buddynext_logo_url', '' );
 		$theme  = (string) get_option( 'buddynext_default_theme', 'auto' );
 		$css    = (string) get_option( 'buddynext_custom_css', '' );
-		$brand  = \BuddyNext\Theme\Appearance::display_brand();
+		$brand  = \BuddyNext\Theme\Appearance::picker_brand();
 		$themes = array(
 			'auto'   => __( 'Match the theme (recommended)', 'buddynext' ),
 			'system' => __( 'Follow the visitor’s device', 'buddynext' ),
@@ -174,7 +174,9 @@ class AppearanceTab {
 				</div>
 			</div>
 
-			<p><button type="submit" class="bn-btn" data-variant="primary"><?php esc_html_e( 'Save changes', 'buddynext' ); ?></button></p>
+			<div class="bn-save-bar">
+				<button type="submit" class="bn-btn" data-variant="primary"><?php esc_html_e( 'Save changes', 'buddynext' ); ?></button>
+			</div>
 		</form>
 		<?php
 	}
@@ -199,7 +201,7 @@ class AppearanceTab {
 			: \BuddyNext\Theme\Appearance::DEFAULT_BRAND;
 		// The picker shows the colour the site renders, so a save that leaves it alone is
 		// not a pick: storing it would switch on the accent override.
-		if ( strtolower( $brand ) !== strtolower( \BuddyNext\Theme\Appearance::display_brand() ) ) {
+		if ( strtolower( $brand ) !== strtolower( \BuddyNext\Theme\Appearance::picker_brand() ) ) {
 			update_option( 'buddynext_brand_color', $brand );
 		}
 

@@ -1,6 +1,4 @@
 assets/js/shell/extras.js	1f7a4f9e2f
-includes/Admin/Settings.php	23d656cc76
-includes/Admin/Settings.php	2580007fcd
 includes/Auth/SocialLogin.php	2b681c0a24
 includes/Auth/SocialLogin.php	476432a3e8
 includes/Auth/SocialLogin.php	82da67b211
@@ -44,9 +42,9 @@ includes/Core/Installer.php	fa9ce04ce4
 includes/Core/Installer.php	ff9e0cb2dc
 includes/Integrations/CompanionRegistry.php	0e11e10f22
 includes/Integrations/CompanionRegistry.php	64151deb0d
-includes/Integrations/CompanionRegistry.php	8ba02cac32
+includes/Integrations/CompanionRegistry.php	85b0b52056
+includes/Integrations/CompanionRegistry.php	87f2247b7d
 includes/Integrations/CompanionRegistry.php	a096c1ce24
-includes/Integrations/CompanionRegistry.php	a9676e7df1
 includes/Integrations/CompanionRegistry.php	d4918d910e
 includes/Integrations/CompanionRegistry.php	d52e366c3a
 includes/Integrations/CompanionRegistry.php	d6433f265b

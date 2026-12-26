@@ -351,29 +351,6 @@
 }
 
 /* --------------------------------------------------------------------------
-   Page header
-   -------------------------------------------------------------------------- */
-
-.bn-admin-header {
-	margin-bottom: var(--bn-a-s6);
-}
-
-.bn-admin-title {
-	font-family: var(--bn-a-font-display);
-	font-size: var(--bn-a-text-2xl) !important;
-	font-weight: var(--bn-a-fw-bold) !important;
-	color: var(--bn-a-text-1) !important;
-	margin: 0 0 var(--bn-a-s1) !important;
-	line-height: 1.3 !important;
-}
-
-.bn-admin-sub {
-	font-size: var(--bn-a-text-sm);
-	color: var(--bn-a-text-2);
-	margin: 0;
-}
-
-/* --------------------------------------------------------------------------
    Tab bar
    -------------------------------------------------------------------------- */
 
@@ -445,13 +422,30 @@
 	.bn-pages-table thead {
 		display: none;
 	}
-	.bn-pages-table td {
-		border-bottom: 0;
-		padding: var(--bn-a-s1) 0;
+	.bn-admin-hub__content table.bn-table.bn-pages-table td {
+		box-sizing: border-box;
+		border: 0;
+		padding: var(--bn-a-s1) var(--bn-a-s4);
 	}
-	.bn-pages-table tr {
+	.bn-admin-hub__content table.bn-table.bn-pages-table tr {
+		box-sizing: border-box;
 		padding: var(--bn-a-s3) 0;
 		border-bottom: 1px solid var(--bn-a-border-soft);
+	}
+	.bn-admin-hub__content table.bn-table.bn-pages-table tr:last-child {
+		border-bottom: 0;
+	}
+	/* The column heads are hidden here, so each control carries its own. */
+	.bn-pages-table td[data-colname]::before {
+		content: attr(data-colname);
+		display: block;
+		margin-bottom: var(--bn-a-s1);
+		font-size: var(--bn-a-text-sm);
+		font-weight: var(--bn-a-fw-semibold);
+	}
+	.bn-pages-slug-input,
+	.bn-pages-cell--page select {
+		max-width: 100%;
 	}
 }
 
@@ -796,7 +790,8 @@
 
 .bn-ss-header {
 	padding: var(--bn-a-s4) var(--bn-a-s5);
-	border-bottom: 1px solid var(--bn-a-border-soft);
+	border-bottom: 1px solid var(--bn-a-border);
+	background: var(--bn-sunken);
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
@@ -804,9 +799,8 @@
 }
 
 .bn-ss-title {
-	font-family: var(--bn-a-font-display);
 	font-weight: var(--bn-a-fw-semibold);
-	font-size: var(--bn-a-text-base);
+	font-size: 15px;
 	color: var(--bn-a-text-1);
 }
 
@@ -814,11 +808,6 @@
 	display: flex;
 	flex-direction: column;
 	min-width: 0;
-}
-
-.bn-ss-sub {
-	font-size: var(--bn-a-text-sm);
-	color: var(--bn-a-text-2);
 }
 
 .bn-ss-body {
@@ -956,6 +945,7 @@
 	width: auto;
 	min-width: 12rem;
 	max-width: 100%;
+	padding-inline-end: 36px; /* Room for the arrow, so the text never touches it. */
 	box-sizing: border-box;
 }
 
@@ -1028,8 +1018,9 @@
 
 .bn-field-hint {
 	display: block;
-	font-size: var(--bn-a-text-xs);
-	color: var(--bn-a-text-3);
+	font-size: 13px;
+	line-height: 1.5;
+	color: var(--bn-a-text-2);
 	margin-top: var(--bn-a-s1);
 }
 
@@ -1243,10 +1234,6 @@ select.bn-text-input {
 	align-items: flex-start;
 	justify-content: space-between;
 	gap: var(--bn-a-s4);
-	/* 16px vertical band. Rows separate by this padding rhythm alone - no divider
-	   line - so a toggle row reads the same as a select/input field in the same
-	   section. (Some sections mix the two; a per-row divider appeared only under
-	   toggles, never under fields, which read as an inconsistent stray line.) */
 	padding: var(--bn-a-s4) 0;
 }
 
@@ -1314,11 +1301,6 @@ select.bn-text-input {
 
 .bn-int-group {
 	margin: var(--bn-a-s6) 0 var(--bn-a-s2);
-	font-size: var(--bn-a-text-xs);
-	font-weight: var(--bn-a-fw-semibold);
-	letter-spacing: .05em;
-	text-transform: uppercase;
-	color: var(--bn-a-text-3);
 }
 
 .bn-int-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--bn-a-s2); }
@@ -1554,7 +1536,8 @@ select.bn-text-input {
 
 .bn-tl-desc {
 	display: block;
-	font-size: var(--bn-a-text-xs);
+	font-size: 13px;
+	line-height: 1.5;
 	color: var(--bn-a-text-2);
 	margin-top: var(--bn-a-s1);
 }
@@ -1673,44 +1656,6 @@ html:has(.bn-save-bar) {
 /* --------------------------------------------------------------------------
    Data table
    -------------------------------------------------------------------------- */
-
-.bn-data-table {
-	background: var(--bn-a-bg);
-	border: 1px solid var(--bn-a-border);
-	border-radius: var(--bn-a-r-md);
-	overflow: hidden;
-	margin-bottom: var(--bn-a-s4);
-}
-
-.bn-table-header {
-	padding: var(--bn-a-s3) var(--bn-a-s4);
-	border-bottom: 1px solid var(--bn-a-border-soft);
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: var(--bn-a-s3);
-	flex-wrap: wrap;
-}
-
-input.bn-table-search {
-	border: 1px solid var(--bn-a-input-border) !important;
-	border-radius: var(--bn-a-r-sm) !important;
-	padding: var(--bn-a-s2) var(--bn-a-s3) !important;
-	font-size: var(--bn-a-text-sm) !important;
-	width: var(--bn-a-table-search-w) !important;
-	box-shadow: none !important;
-	background: var(--bn-a-bg) !important;
-	color: var(--bn-a-text-1) !important;
-}
-
-input.bn-table-search:focus {
-	border-color: var(--bn-a-brand) !important;
-	box-shadow: var(--bn-a-focus-ring) !important;
-	/* A transparent outline (never `none`) so Windows High-Contrast / forced-colors
-	   mode — which drops box-shadow — still paints a focus ring. */
-	outline: 2px solid transparent !important;
-	outline-offset: 2px;
-}
 
 table.bn-table {
 	width: 100%;
@@ -1861,7 +1806,7 @@ table.bn-table tr:hover td {
 }
 
 .bn-table-wrap__scroll .bn-table td:last-child {
-	background: var(--bn-surface);
+	background: var(--bn-a-bg);
 	z-index: 1;
 }
 
@@ -2029,21 +1974,6 @@ table.bn-table tr:hover td {
 }
 
 /* --------------------------------------------------------------------------
-   B5 — Wrapping filter chips (.bn-segment--wrap)
-   --------------------------------------------------------------------------
-   A .bn-segment holding a data-driven number of filter chips (e.g. the
-   Email Log event-type filter) wraps to new lines instead of clipping at
-   the card edge. Wrapping is preferred over horizontal scroll for filters. */
-.bn-segment--wrap {
-	flex-wrap: wrap;
-	max-width: 100%;
-	/* The base .bn-segment pill radius (--bn-r-full) reads as an odd oval once
-	   the chips wrap onto several lines - a tall wrapped box gets a normal
-	   rounded-rect radius instead. */
-	border-radius: var(--bn-r-lg, 12px);
-}
-
-/* --------------------------------------------------------------------------
    Badges
    -------------------------------------------------------------------------- */
 
@@ -2084,7 +2014,8 @@ table.bn-table tr:hover td {
 }
 
 .bn-badge {
-	display: inline-block;
+	display: inline-flex;
+	align-items: center;
 	padding: 2px var(--bn-a-s2);
 	border-radius: var(--bn-a-r-lg);
 	font-size: var(--bn-a-text-xs);
@@ -2096,29 +2027,12 @@ table.bn-table tr:hover td {
    render those directly, so the old standalone status modifiers
    (.bn-badge-active/-suspended/-open/-private/-secret) are gone. */
 
-.bn-feature-check {
-	color: var(--bn-a-green);
-	flex-shrink: 0;
-	margin-top: 1px;
-}
-
-.bn-feature-check svg {
-	width: 13px;
-	height: 13px;
-}
-
 /* --------------------------------------------------------------------------
    Settings — Integrations companion list (compact row variant)
    Used by Settings.php → render_tab_integrations() to render the companion
    plugin roster (active / inactive / not installed) with one-click EDD
    install + activate. Data comes from CompanionRegistry.
    -------------------------------------------------------------------------- */
-
-.bn-addon-list {
-	display: flex;
-	flex-direction: column;
-	gap: var(--bn-a-s3);
-}
 
 .bn-addon-row {
 	display: flex;
@@ -2128,30 +2042,6 @@ table.bn-table tr:hover td {
 	border-radius: var(--bn-a-r-md);
 	border: 1px solid var(--bn-a-border);
 	background: var(--bn-a-bg-subtle);
-}
-
-.bn-addon-row__status {
-	flex-shrink: 0;
-	margin-top: 2px;
-}
-
-.bn-addon-row__meta {
-	flex: 1;
-	min-width: 0;
-}
-
-.bn-addon-row__label {
-	display: block;
-	font-size: var(--bn-a-text-sm);
-	font-weight: var(--bn-a-fw-semibold);
-	color: var(--bn-a-text-1);
-}
-
-.bn-addon-row__desc {
-	font-size: var(--bn-a-text-xs);
-	color: var(--bn-a-text-2);
-	margin: var(--bn-a-s1) 0 0;
-	line-height: 1.5;
 }
 
 .bn-addon-row__action {
@@ -2219,57 +2109,124 @@ table.bn-table tr:hover td {
    Tokens: --bn-a-* aliases map directly to the --bn-* design-token layer.
    -------------------------------------------------------------------------- */
 
-.bn-fam-header {
+/* The Wbcom Collection offer, in the colours of the sale page: the same in light and dark. */
+.bn-offer {
+	--bn-offer-bg: #06281d;
+	--bn-offer-gold: #f2c14e;
+	--bn-offer-red: #c8202f;
+	--bn-offer-text: #fff;
+	--bn-offer-muted: #c4d8cf;
 	display: flex;
 	align-items: center;
-	gap: 18px;
-	padding: 20px 22px;
+	justify-content: space-between;
+	gap: 24px;
 	margin: 0 0 20px;
-	border: 1px solid var(--bn-a-border);
+	padding: 22px 24px;
+	border-block-end: 3px solid var(--bn-offer-gold);
 	border-radius: var(--bn-a-r-lg);
-	background: var(--bn-a-bg);
+	background: var(--bn-offer-bg);
+	color: var(--bn-offer-text);
 }
 
-/* The Recommended themes block follows the companion section on the Integrations
-   tab; give it a clear top gap so the two read as distinct sections. */
-.bn-fam-header--themes {
-	margin-block-start: 28px;
-}
+.bn-offer__body { flex: 1; min-width: 0; }
 
-.bn-fam-header__mark {
-	flex: 0 0 auto;
-	width: 52px;
-	height: 52px;
-	object-fit: contain;
-}
-
-.bn-fam-header__body { flex: 1; min-width: 0; }
-
-.bn-fam-header__title {
-	margin: 0 0 2px;
-	font-size: 17px;
+.bn-offer .bn-offer__sale {
+	margin: 0 0 6px;
+	font-size: 13px;
 	font-weight: var(--bn-a-fw-bold);
+	color: var(--bn-offer-gold);
+}
+
+.bn-offer .bn-offer__body .bn-offer__title {
+	display: block;
+	margin: 0 0 4px;
+	padding: 0;
+	border: 0;
+	background: none;
+	font-family: inherit;
+	font-size: 20px;
+	font-weight: var(--bn-a-fw-bold);
+	letter-spacing: normal;
+	line-height: 1.3;
+	text-transform: none;
+	color: var(--bn-offer-text);
+}
+
+.bn-offer .bn-offer__desc {
+	margin: 0;
+	max-width: 62ch;
+	line-height: 1.5;
+	color: var(--bn-offer-muted);
+}
+
+.bn-offer__logos {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin-block-start: 12px;
+}
+
+.bn-offer__logos img {
+	box-sizing: border-box;
+	padding: 3px;
+	border-radius: 8px;
+	background: var(--bn-offer-text);
+}
+
+.bn-offer__action { flex: 0 0 auto; text-align: center; }
+
+.bn-offer__button,
+.bn-offer__button:visited {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 44px;
+	padding: 0 20px;
+	border-radius: 9px;
+	background: var(--bn-offer-red);
+	color: var(--bn-offer-text);
+	font-weight: var(--bn-a-fw-bold);
+	text-decoration: none;
+}
+
+.bn-offer__button:hover,
+.bn-offer__button:focus,
+.bn-offer__button:active { color: var(--bn-offer-text); text-decoration: underline; }
+.bn-offer__button:focus-visible { outline: 2px solid var(--bn-offer-gold); outline-offset: 2px; }
+
+.bn-offer .bn-offer__code { margin: 10px 0 0; color: var(--bn-offer-muted); }
+
+.bn-offer code {
+	padding: 3px 8px;
+	border: 1px dashed var(--bn-offer-gold);
+	border-radius: 6px;
+	background: none;
+	color: var(--bn-offer-text);
+	font-weight: var(--bn-a-fw-bold);
+}
+
+.bn-offer--line {
+	display: block;
+	padding: 12px 18px;
+	font-size: 14px;
+	line-height: 2;
+}
+
+/* Add-ons group heading: "On this site", "Add to your site" */
+.bn-admin-hub__main h2.bn-companion-group:not(.bn-modal__title) {
+	display: block;
+	margin: 28px 0 12px;
+	padding: 0;
+	border: 0;
+	background: none;
+	font-family: inherit;
+	letter-spacing: normal;
+	text-transform: none;
+	font-size: 16px;
+	font-weight: var(--bn-a-fw-bold);
+	line-height: 1.4;
 	color: var(--bn-a-text-1);
 }
-
-.bn-fam-header__desc {
-	margin: 0 0 8px;
-	color: var(--bn-a-text-2);
-	max-width: 70ch;
-	line-height: 1.5;
-}
-
-.bn-fam-header__link {
-	display: inline-flex;
-	align-items: center;
-	gap: 5px;
-	font-weight: var(--bn-a-fw-semibold);
-	text-decoration: none;
-	color: var(--bn-a-brand);
-}
-
-.bn-fam-header__link:hover { text-decoration: underline; }
-.bn-fam-header__link svg { flex-shrink: 0; }
 
 /* Card grid */
 .bn-companion-grid {
@@ -2294,12 +2251,11 @@ table.bn-table tr:hover td {
    title in a narrow column. They drop to the next line instead of spilling out. */
 .bn-companion-card__head {
 	display: flex;
-	flex-wrap: wrap;
 	align-items: center;
 	gap: 10px;
 }
 
-.bn-companion-card__title {
+.bn-companion-card .bn-companion-card__title {
 	flex: 1 1 auto;
 	min-width: 0;
 	margin: 0;
@@ -2326,6 +2282,7 @@ table.bn-table tr:hover td {
 }
 
 .bn-companion-card__unlocks svg { flex-shrink: 0; }
+.bn-companion-card__unlocks.is-waiting { color: var(--bn-a-text-3); }
 
 /* Buttons and links in a card's action row share one height, so "Install free" and "Learn more" sit on one line. */
 .bn-companion-card__actions .bn-btn,
@@ -2339,7 +2296,7 @@ table.bn-table tr:hover td {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
-	gap: 8px;
+	gap: 8px 14px;
 	margin-top: auto;
 	padding-top: 4px;
 	/* One height for every card's action row, whether it holds a button and a link or a link alone, so the links of
@@ -2391,7 +2348,8 @@ table.bn-table tr:hover td {
 }
 
 @media (max-width: 782px) {
-	.bn-fam-header { flex-wrap: wrap; }
+	.bn-offer { flex-direction: column; align-items: stretch; gap: 18px; padding: 20px; }
+	.bn-offer--line { display: block; padding: 12px 16px; }
 	.bn-companion-grid { grid-template-columns: 1fr; }
 }
 
@@ -2409,24 +2367,6 @@ table.bn-table tr:hover td {
 
 .bn-nav-row:last-child {
 	border-bottom: none;
-}
-
-.bn-drag-handle {
-	display: flex;
-	flex-direction: column;
-	gap: var(--bn-a-drag-bar-gap);
-	padding: var(--bn-a-s1) var(--bn-a-drag-bar-h);
-	flex-shrink: 0;
-	cursor: grab;
-	opacity: 0.5;
-}
-
-.bn-drag-handle span {
-	display: block;
-	width: var(--bn-a-drag-bar-w);
-	height: var(--bn-a-drag-bar-h);
-	background: var(--bn-a-border);
-	border-radius: var(--bn-a-drag-bar-h);
 }
 
 .bn-row-info {
@@ -2739,13 +2679,6 @@ td .bn-btn[data-variant="danger"]:focus-visible {
 	background: var(--bn-a-bg-subtle);
 }
 
-.bn-filter-form {
-	display: flex;
-	align-items: center;
-	gap: var(--bn-a-s2);
-	flex-wrap: wrap;
-}
-
 .bn-search-input {
 	flex: 1;
 	min-width: var(--bn-a-input-min-w);
@@ -2767,58 +2700,9 @@ td .bn-btn[data-variant="danger"]:focus-visible {
 	outline-offset: 2px;
 }
 
-.bn-filter-select {
-	border: 1px solid var(--bn-a-input-border);
-	border-radius: var(--bn-a-r-sm);
-	padding: var(--bn-a-s2) var(--bn-a-s3);
-	font-size: var(--bn-a-text-sm);
-	background: var(--bn-a-bg);
-	color: var(--bn-a-text-1);
-	height: auto;
-	cursor: pointer;
-}
-
-/* --------------------------------------------------------------------------
-   Action row
-   -------------------------------------------------------------------------- */
-
-.bn-action-row {
-	display: flex;
-	align-items: center;
-	gap: var(--bn-a-s2);
-	margin-bottom: var(--bn-a-s3);
-	flex-wrap: wrap;
-}
-
-.bn-filter-tab {
-	padding: var(--bn-a-s1) var(--bn-a-s3);
-	border-radius: var(--bn-a-r-lg);
-	font-size: var(--bn-a-text-xs);
-	font-weight: var(--bn-a-fw-semibold);
-	color: var(--bn-a-text-2);
-	text-decoration: none;
-	background: transparent;
-	transition: background var(--bn-a-transition), color var(--bn-a-transition);
-}
-
-.bn-filter-tab.active {
-	background: var(--bn-a-brand);
-	color: var(--bn-accent-fg);
-}
-
-.bn-filter-tab:hover:not(.active) {
-	background: var(--bn-a-bg-hover);
-	color: var(--bn-a-text-1);
-}
-
 /* --------------------------------------------------------------------------
    Table columns
    -------------------------------------------------------------------------- */
-
-.bn-col-email {
-	color: var(--bn-a-text-1);
-	font-size: var(--bn-a-text-sm);
-}
 
 .bn-col-muted {
 	color: var(--bn-a-text-3);
@@ -2915,26 +2799,6 @@ td .bn-btn[data-variant="danger"]:focus-visible {
 	background: var(--bn-a-red-bg);
 }
 
-/* --------------------------------------------------------------------------
-   Developer bar
-   -------------------------------------------------------------------------- */
-
-.bn-dev-bar {
-	background: var(--bn-a-bg-code);
-	border-radius: var(--bn-a-r-md);
-	padding: var(--bn-a-s4);
-}
-
-.bn-dev-bar code {
-	font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
-	font-size: var(--bn-a-text-xs);
-	color: var(--bn-a-code-text);
-	word-break: break-all;
-	background: transparent;
-	display: block;
-	line-height: 1.6;
-}
-
 /* ==========================================================================
    4. RESPONSIVE BREAKPOINTS
    ========================================================================== */
@@ -2951,15 +2815,6 @@ td .bn-btn[data-variant="danger"]:focus-visible {
 		flex: 1 1 auto;
 		text-align: center;
 	}
-
-	.bn-table-header {
-		flex-direction: column;
-		align-items: flex-start;
-	}
-
-	input.bn-table-search {
-		width: 100% !important;
-	}
 }
 
 @media (max-width: 640px) {
@@ -2975,7 +2830,6 @@ td .bn-btn[data-variant="danger"]:focus-visible {
 
 	/* Column utilities: hide the cell, never inline text that borrows the muted
 	   look (Activity's "no space" dash and engagement counts went blank). */
-	.bn-col-email,
 	th.bn-col-muted,
 	td.bn-col-muted {
 		display: none;
@@ -3111,24 +2965,6 @@ td .bn-btn[data-variant="danger"]:focus-visible {
 	margin: 0;
 }
 
-/* The bn-table-header inherits from the v2 .bn-table-wrap; align inner
- * filters + search to that. */
-.bn-table-wrap > .bn-table-header {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: var(--bn-a-s3);
-	flex-wrap: wrap;
-	padding: var(--bn-a-s3) var(--bn-a-s4);
-	border-bottom: 1px solid var(--bn-a-border-soft);
-}
-
-.bn-table-wrap > .bn-table-header .bn-input {
-	width: 260px;
-	max-width: 100%;
-}
-
-
 /* ════════════════════════════════════════════════════════════════════════
  * Features tab — Settings → Features
  * Site-owner control catalogue driven by FeatureRegistry::by_group().
@@ -3195,7 +3031,7 @@ td .bn-btn[data-variant="danger"]:focus-visible {
 .bn-feature-row__head { display: flex; align-items: center; gap: var(--bn-s2); flex-wrap: wrap; }
 .bn-feature-row__label { font-weight: 600; color: var(--bn-ink); font-size: var(--bn-text-sm); }
 .bn-feature-row__desc { font-size: var(--bn-text-sm); color: var(--bn-ink-2); margin: 4px 0 0; line-height: 1.5; }
-.bn-feature-row__deps { font-size: var(--bn-text-xs); color: var(--bn-ink-3); font-family: var(--bn-font-mono); margin: 4px 0 0; }
+.bn-feature-row__deps { font-size: var(--bn-text-xs); color: var(--bn-ink-3); margin: 4px 0 0; }
 
 .bn-feature-row__toggle { flex-shrink: 0; padding-top: 2px; }
 .bn-feature-row__locked {
@@ -3388,16 +3224,6 @@ td .bn-btn[data-variant="danger"]:focus-visible {
 	background: var(--bn-sunken);
 	font-size: var(--bn-text-sm);
 	color: var(--bn-ink-2);
-}
-.bn-ai-status__dot {
-	width: 10px;
-	height: 10px;
-	border-radius: var(--bn-r-full);
-	flex: none;
-	background: var(--bn-warn);
-}
-.bn-ai-status.is-connected .bn-ai-status__dot {
-	background: var(--bn-success);
 }
 .bn-ai-status.is-connected {
 	background: var(--bn-success-bg);
@@ -3737,7 +3563,8 @@ td .bn-btn[data-variant="danger"]:focus-visible {
 	font-size: var(--bn-a-text-sm);
 	overflow: hidden;
 }
-.bn-admin-hub__content table:not(.form-table) th {
+/* Column headings only: a row's own heading reads as normal text. */
+.bn-admin-hub__content table:not(.form-table) th:where(:not([scope="row"])) {
 	text-align: start;
 	font-size: var(--bn-a-text-xs);
 	text-transform: uppercase;
@@ -3801,10 +3628,8 @@ td .bn-btn[data-variant="danger"]:focus-visible {
 .bn-a-logo-preview  { max-height: 40px; max-width: 240px; }
 .bn-a-flush-top     { margin-top: 0; }
 .bn-a-gap-top       { margin-top: var(--bn-a-s3, 16px); }
-.bn-a-gap-top-sm    { margin-top: var(--bn-a-s2, 8px); }
 .bn-a-block-gap     { margin-block-end: var(--bn-s4, 16px); }
 .bn-a-flush         { padding: 0; }
-.bn-a-readonly-hint { cursor: default; opacity: 0.7; }
 .bn-a-pf-col        { flex: 0 0 180px; }
 .bn-a-pf-col-wide   { flex: 0 0 220px; }
 .bn-a-pf-col-narrow { flex: 0 0 160px; }
@@ -3940,8 +3765,7 @@ td .bn-btn[data-variant="danger"]:focus-visible {
  * Internal spacing is untouched. The five toolbars keep their own display:flex and
  * gap (12px for a row of button groups, 8px for a tight filter row) because those
  * differ on purpose — this rule is about the stack, not the contents. */
-.bn-settings-section .bn-ss-body > *,
-.bn-card__body > * {
+.bn-settings-section .bn-ss-body > * {
 	margin-top: 0;
 	margin-bottom: var(--bn-a-s4, 16px);
 }
@@ -3951,8 +3775,7 @@ td .bn-btn[data-variant="danger"]:focus-visible {
    each row; a margin between them would double the divider's visual weight and
    break the scanned-list rhythm that Settings screens rely on. Verified as
    intentional before this rule was written, not assumed. */
-.bn-settings-section .bn-ss-body > .bn-opt,
-.bn-card__body > .bn-opt {
+.bn-settings-section .bn-ss-body > .bn-opt {
 	margin-bottom: 0;
 }
 
@@ -3962,17 +3785,13 @@ td .bn-btn[data-variant="danger"]:focus-visible {
    pairing legible. */
 .bn-settings-section .bn-ss-body > h2,
 .bn-settings-section .bn-ss-body > h3,
-.bn-settings-section .bn-ss-body > h4,
-.bn-card__body > h2,
-.bn-card__body > h3,
-.bn-card__body > h4 {
+.bn-settings-section .bn-ss-body > h4 {
 	margin-bottom: var(--bn-a-s2, 8px);
 }
 
 /* ...and never below the last thing in the card, where the container's own padding
    already provides the edge and this would read as padding the card does not have. */
-.bn-settings-section .bn-ss-body > :last-child,
-.bn-card__body > :last-child {
+.bn-settings-section .bn-ss-body > :last-child {
 	margin-bottom: 0;
 }
 
@@ -5147,7 +4966,6 @@ code.bn-ep-code {
 	.bn-config-btn, .bn-drag-row__handle, .bn-email-editor__token { min-inline-size: 40px; min-block-size: 40px; }
 }
 
-
 /* Text longer than its field (a long select choice, a long placeholder) ends in an ellipsis in wp-admin too. */
 .bn-admin-hub select,
 .bn-admin-hub input[type="text"],
@@ -5157,7 +4975,6 @@ code.bn-ep-code {
 .bn-admin-hub input::placeholder {
 	text-overflow: ellipsis;
 }
-
 
 /* Reports, Moderation Log and the other plain list tables at phone width: WordPress only stacks a list table that opts
    in to its mobile markup, so these keep their columns, and the card scrolls sideways instead of hiding the Actions
@@ -5225,7 +5042,6 @@ code.bn-ep-code {
 	overflow-wrap: anywhere;
 }
 
-
 /* WordPress gives .tablenav a fixed 30px height, which assumes its controls stay on one line. On a tablet the bulk
    bar (select, Apply and the extra fields) wraps to two lines and spilled over the table below it, so the Apply
    button sat under the header row and could not be clicked. Let the bar grow with its content. */
@@ -5244,4 +5060,205 @@ code.bn-ep-code {
 	box-sizing: border-box;
 	block-size: 40px;
 	min-block-size: 40px;
+}
+
+/* ── Free vs Pro and Add-ons pages: the same in every Wbcom plugin ── */
+.bn-pages {
+	--bn-pages-accent: var(--bn-a-brand, #1a6fc4);
+	--bn-pages-surface: var(--bn-a-bg, #fff);
+	--bn-pages-soft: var(--bn-a-bg-subtle, #f6f7f9);
+	--bn-pages-line: var(--bn-a-border, #e3e6ea);
+	--bn-pages-text: var(--bn-a-text-1, #1d2327);
+	--bn-pages-muted: var(--bn-a-text-2, #50575e);
+	--bn-pages-yes: var(--bn-a-green, #15803d);
+	color: var(--bn-pages-text);
+	font-size: 14px;
+	line-height: 1.5;
+}
+
+.bn-pages p { margin: 0; font-size: 14px; }
+
+.bn-pages__intro {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 24px;
+	margin-block-end: 16px;
+}
+
+.bn-pages .bn-pages__intro p { max-width: 72ch; font-size: 15px; }
+
+.bn-pages .bn-pages__button,
+.bn-pages .bn-pages__button:visited {
+	display: inline-flex;
+	flex: 0 0 auto;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	min-height: 40px;
+	margin: 0;
+	padding: 0 16px;
+	border: 0;
+	border-radius: 9px;
+	background: var(--bn-pages-accent);
+	color: #fff;
+	font-size: 13px;
+	font-weight: 600;
+	line-height: 1.3;
+	text-align: center;
+	text-decoration: none;
+	cursor: pointer;
+}
+
+.bn-pages .bn-pages__button:hover,
+.bn-pages .bn-pages__button:focus { color: #fff; filter: brightness(0.9); }
+.bn-pages .bn-pages__button:focus-visible { outline: 2px solid var(--bn-pages-accent); outline-offset: 2px; }
+
+.bn-pages__panel,
+.bn-pages__card {
+	border: 1px solid var(--bn-pages-line);
+	border-radius: 12px;
+	background: var(--bn-pages-surface);
+}
+
+.bn-pages__panel { overflow: hidden; }
+.bn-pages__table { width: 100%; border-collapse: collapse; }
+
+.bn-pages .bn-pages__table th,
+.bn-pages .bn-pages__table td {
+	width: auto;
+	padding: 12px var(--bn-a-s4);
+	border: 0;
+	border-block-end: 1px solid var(--bn-pages-line);
+	background: none;
+	color: inherit;
+	font-size: 14px;
+	font-weight: 400;
+	text-align: start;
+	vertical-align: middle;
+}
+
+.bn-pages .bn-pages__table tbody:last-child tr:last-child > * { border-block-end: 0; }
+
+.bn-pages .bn-pages__table thead th,
+.bn-pages .bn-pages__table .bn-pages__group-row {
+	background: var(--bn-pages-soft);
+	color: var(--bn-pages-muted);
+	font-size: 12px;
+	font-weight: 700;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+}
+
+.bn-pages .bn-pages__table .bn-pages__group-row { background: none; padding-block-start: 22px; color: var(--bn-pages-text); }
+.bn-pages .bn-pages__table .bn-pages__mark { width: 90px; }
+.bn-pages__tick { display: block; color: var(--bn-pages-yes); }
+.bn-pages__table strong { font-weight: 600; }
+.bn-pages__desc { display: block; margin-block-start: 4px; color: var(--bn-pages-muted); font-size: 13px; }
+.bn-pages .bn-pages__foot { margin-block-start: 16px; color: var(--bn-pages-muted); }
+
+.bn-pages:not(:last-child) { margin-block-end: 28px; }
+
+.bn-pages h2.bn-pages__group {
+	display: block;
+	margin: 28px 0 12px;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--bn-pages-text);
+	font-family: inherit;
+	font-size: 16px;
+	font-weight: 700;
+	line-height: 1.4;
+	letter-spacing: normal;
+	text-transform: none;
+}
+
+.bn-pages h2.bn-pages__group:first-child { margin-block-start: 0; }
+
+.bn-pages__grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+	gap: 16px;
+}
+
+.bn-pages .bn-pages__card > h3 { margin: 0; padding: 0; color: var(--bn-pages-text); font-size: 15px; font-weight: 600; line-height: 1.35; }
+
+.bn-pages__icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 40px;
+	height: 40px;
+	border-radius: 10px;
+	background: color-mix(in srgb, var(--bn-pages-accent) 12%, var(--bn-pages-surface));
+	color: var(--bn-pages-accent);
+}
+
+.bn-pages__card { display: flex; flex-direction: column; gap: 10px; padding: 18px; }
+.bn-pages__card p { color: var(--bn-pages-muted); }
+
+.bn-pages__foot a { color: var(--bn-pages-accent); font-weight: 600; text-decoration: none; }
+.bn-pages__foot a:hover { text-decoration: underline; }
+
+@media (max-width: 782px) {
+	.bn-pages__intro { flex-direction: column; align-items: stretch; gap: 14px; }
+	.bn-pages .bn-pages__table th,
+	.bn-pages .bn-pages__table td { padding: 12px var(--bn-a-s4); }
+	.bn-pages .bn-pages__table .bn-pages__mark { width: 48px; }
+}
+
+/* --------------------------------------------------------------------------
+   Settings rows, the same as every Wbcom settings screen
+   -------------------------------------------------------------------------- */
+
+/* A line between the visible option rows, edge to edge, whatever kind of field the row holds. */
+.bn-settings-section .bn-ss-body > :is(.bn-opt, .bn-toggle-row, .bn-field) {
+	margin: 0 calc(-1 * var(--bn-a-s5));
+	padding: var(--bn-a-s4) var(--bn-a-s5);
+	border-block-end: 0;
+}
+
+.bn-settings-section .bn-ss-body:has(> :is(.bn-opt, .bn-toggle-row, .bn-field):first-child) {
+	padding-block-start: 0;
+}
+
+.bn-settings-section .bn-ss-body:has(> :is(.bn-opt, .bn-toggle-row, .bn-field):last-child) {
+	padding-block-end: 0;
+}
+
+.bn-settings-section .bn-ss-body > :is(.bn-opt, .bn-toggle-row, .bn-field):not([hidden]) ~ :is(.bn-opt, .bn-toggle-row, .bn-field):not([hidden]) {
+	border-block-start: 1px solid var(--bn-a-border);
+}
+
+/* Lead text starts level with the first row of any other card. */
+.bn-settings-section .bn-ss-body:not(:has(> :is(.bn-opt, .bn-toggle-row, .bn-field):first-child)) {
+	padding-block-start: var(--bn-a-s4);
+}
+
+.bn-field > .bn-btn,
+.bn-ss-body form > .bn-btn + .description {
+	margin-block-start: var(--bn-a-s2);
+}
+
+.bn-ss-body form > .bn-btn + .description {
+	display: block;
+}
+
+.bn-admin-hub .bn-btn {
+	border-radius: 6px;
+}
+
+.bn-mod-actions > form {
+	margin: 0;
+}
+
+/* The hub table's last column holds a field, not row actions. */
+.bn-table-wrap__scroll .bn-pages-table td.bn-pages-cell--page:last-child {
+	background: none;
+	text-align: start;
+}
+
+.bn-admin-hub__content table.bn-pages-table:not(.form-table) td {
+	vertical-align: top;
 }

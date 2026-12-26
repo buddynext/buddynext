@@ -286,6 +286,7 @@
 	margin: 0 0 var(--bn-s5);
 	line-height: 1.5;
 }
+.bn-auth-switch-user { margin-block-start: var(--bn-s3); }
 
 /* Tabs strip — uses primitive .bn-tabs but compact centered variant. */
 .bn-auth-tabs {

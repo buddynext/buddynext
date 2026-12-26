@@ -63,7 +63,7 @@ final class CompanionRegistry {
 						'key'      => 'wbcomfree7a9c2e5d1f8b4c6a3e0d9b2f7c1a8e44',
 						'basename' => 'wpmediaverse/wpmediaverse.php',
 					),
-					'store_url'   => 'https://wbcomdesigns.com/downloads/wpmediaverse/',
+					'store_url'   => 'https://wbcomdesigns.com/downloads/mediaverse/',
 					'unlocks'     => __( 'Member-to-member direct messaging inside BuddyNext.', 'buddynext' ),
 				),
 				'jetonomy'               => array(
@@ -89,7 +89,7 @@ final class CompanionRegistry {
 						'key'      => 'wbcomfree6e2a9c1d7b4f3c8a0e5d9b2f1a7c6e11',
 						'basename' => 'wb-gamification/wb-gamification.php',
 					),
-					'store_url'   => 'https://wbcomdesigns.com/downloads/wb-gamification/',
+					'store_url'   => 'https://wbcomdesigns.com/downloads/wordpress-gamification-plugin/',
 					'unlocks'     => __( 'Badges + leaderboard on member profiles.', 'buddynext' ),
 				),
 				'wp-career-board'        => array(
@@ -130,7 +130,7 @@ final class CompanionRegistry {
 					'needs_pro'   => true,
 				),
 				'wb-listora'             => array(
-					'label'       => 'WB Listora',
+					'label'       => 'Listora',
 					'integration' => 'listora',
 					'why'         => __( 'Directory listings - members publish and manage listings.', 'buddynext' ),
 					'detect'      => static fn(): bool => defined( 'WB_LISTORA_VERSION' ),
@@ -143,7 +143,7 @@ final class CompanionRegistry {
 						'key'      => 'wbcomfree8a5d1c7e3f2b9a4c6e0d1b7f9c2a6e55',
 						'basename' => 'wb-listora/wb-listora.php',
 					),
-					'store_url'   => 'https://wbcomdesigns.com/downloads/wb-listora/',
+					'store_url'   => 'https://wbcomdesigns.com/downloads/listora/',
 					'unlocks'     => __( 'Member listings surfaced in the feed + on profiles.', 'buddynext' ),
 					// The bridge that delivers this lives in BuddyNext Pro.
 					'needs_pro'   => true,
@@ -186,15 +186,15 @@ final class CompanionRegistry {
 	}
 
 	/**
-	 * Free Wbcom site tools that install from their public GitHub release.
+	 * Free Wbcom site tools: installed from our store, with their public GitHub release as the fallback.
 	 *
 	 * Kept apart from all(): they are not integrations, so the wizard's add-on step
 	 * and Integration Settings never list them. The Add-ons tab and the Home demo card
 	 * offer them. Not filterable: the download source is fixed here, never data.
 	 *
 	 *   source  'github'.
-	 *   github  { repo, prefix }: the release asset is the .zip whose name starts with prefix.
-	 *   free    { basename } for installed/active detection.
+	 *   github  { repo, prefix }: the fallback asset is the .zip whose name starts with prefix.
+	 *   free    { item_id, key, basename }: the store download, and installed/active detection.
 	 *   logo    Bundled mark in assets/img/companions/ when it is not {slug}.svg, without .svg.
 	 *
 	 * @since 1.3.0
@@ -204,7 +204,7 @@ final class CompanionRegistry {
 	public static function tools(): array {
 		return array(
 			'wbcom-demo-installer' => array(
-				'label'     => 'Wbcom Demo Installer',
+				'label'     => 'Wbcom Assistant',
 				'why'       => __( 'Sets up your theme and the Wbcom products with sample people and content, then removes it all in one click.', 'buddynext' ),
 				'source'    => 'github',
 				'github'    => array(
@@ -212,8 +212,13 @@ final class CompanionRegistry {
 					'prefix' => 'wbcom-demo-installer-',
 				),
 				'detect'    => static fn(): bool => defined( 'WBCOM_DEMO_DIR' ) || function_exists( 'wbcom_demo_status' ),
-				'free'      => array( 'basename' => 'wbcom-demo-installer/wbcom-demo-installer.php' ),
-				'store_url' => 'https://github.com/buddynext/wbcom-demo-installer',
+				'free'      => array(
+					'item_id'  => 1635604,
+					'key'      => 'wbcomassistantfree9f2c8a4e7d1b6c3f0a5e8d2b4c7f1a69',
+					'basename' => 'wbcom-demo-installer/wbcom-demo-installer.php',
+				),
+				'store_url' => 'https://wbcomdesigns.com/downloads/wbcom-demo-installer/',
+				'screen'    => 'wbcom-demo',
 				'logo'      => 'wbcom',
 				'setup_url' => 'themes.php?page=wbcom-demo',
 			),
@@ -226,8 +231,12 @@ final class CompanionRegistry {
 					'prefix' => 'wbcom-essential-',
 				),
 				'detect'    => static fn(): bool => defined( 'WBCOM_ESSENTIAL_VERSION' ),
-				'free'      => array( 'basename' => 'wbcom-essential/loader.php' ),
-				'store_url' => 'https://github.com/vapvarun/wbcom-essential',
+				'free'      => array(
+					'item_id'  => 1545975,
+					'key'      => '1cf3c1cf9ea987039b97194ae9c64755',
+					'basename' => 'wbcom-essential/loader.php',
+				),
+				'store_url' => 'https://wbcomdesigns.com/downloads/wbcom-essential/',
 			),
 		);
 	}

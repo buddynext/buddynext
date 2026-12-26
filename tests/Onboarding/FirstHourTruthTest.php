@@ -74,6 +74,16 @@ class FirstHourTruthTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * BuddyNext turns on without MediaVerse, and no setup step asks for a companion that is off.
+	 *
+	 * @return void
+	 */
+	public function test_mediaverse_is_optional(): void {
+		$this->assertSame( '', get_file_data( dirname( __DIR__, 2 ) . '/buddynext.php', array( 'r' => 'Requires Plugins' ) )['r'], 'WordPress refuses to activate BuddyNext when this header names a store plugin.' );
+		$this->assertNotContains( 'mediaverse', array_column( SetupChecklist::steps(), 'key' ) );
+	}
+
+	/**
 	 * Keeping the registered default in the wizard still records the owner's choice.
 	 *
 	 * @return void
