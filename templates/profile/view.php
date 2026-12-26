@@ -250,7 +250,7 @@ foreach ( $bn_header_keys as $bn_hk ) {
 	}
 	$hero_meta[] = array(
 		'key'   => (string) $bn_hk,
-		'label' => (string) ( $bn_hf['label'] ?? '' ),
+		'label' => \BuddyNext\Profile\FieldType::view_label( $bn_hf ),
 		'type'  => (string) ( $bn_hf['type'] ?? 'text' ),
 		'value' => $bn_hv,
 	);

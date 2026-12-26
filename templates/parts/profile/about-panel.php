@@ -82,8 +82,9 @@ $bn_ap_render_field = static function ( array $field, bool $hide_label = false )
 	}
 	$type  = isset( $field['type'] ) ? (string) $field['type'] : 'text';
 	$mode  = FieldType::presentation_for( $type );
-	$label = isset( $field['label'] ) && '' !== (string) $field['label']
-		? (string) $field['label']
+	$label = FieldType::view_label( $field );
+	$label = '' !== $label
+		? $label
 		: ucwords( str_replace( '_', ' ', (string) ( $field['field_key'] ?? '' ) ) );
 
 	// A single-field group whose field is named after the group prints its name

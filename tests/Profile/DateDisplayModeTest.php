@@ -334,4 +334,21 @@ class DateDisplayModeTest extends WP_UnitTestCase {
 
 		return $m->invoke( null, $field, $value );
 	}
+
+	/**
+	 * The built-in birth date reads "Age" only when it shows an age and the owner kept its label.
+	 */
+	public function test_birth_date_shown_as_an_age_is_labeled_age(): void {
+		$field = array(
+			'field_key' => 'birth_date',
+			'label'     => 'Birth Date',
+			'type'      => 'date',
+			'options'   => array( 'display' => 'age' ),
+		);
+
+		$this->assertSame( 'Age', FieldType::view_label( $field ) );
+		$this->assertSame( 'Born', FieldType::view_label( array( 'label' => 'Born' ) + $field ) );
+		$this->assertSame( 'Birth Date', FieldType::view_label( array( 'options' => null ) + $field ) );
+		$this->assertSame( 'Birth Date', FieldType::view_label( array( 'field_key' => 'wedding' ) + $field ) );
+	}
 }

@@ -2281,6 +2281,24 @@ class FieldType {
 	}
 
 	/**
+	 * The label beside a field's value on a profile. "Birth Date: 40 years old" reads wrong, so the
+	 * built-in birth date shown as an age says Age. A label the owner wrote stays, and so does the
+	 * edit form's, where the member types the date.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param array<string,mixed> $field Field definition.
+	 * @return string
+	 */
+	public static function view_label( array $field ): string {
+		$label = (string) ( $field['label'] ?? '' );
+
+		return 'birth_date' === ( $field['field_key'] ?? '' ) && 'Birth Date' === $label && 'age' === self::date_display_mode( $field )
+			? __( 'Age', 'buddynext' )
+			: $label;
+	}
+
+	/**
 	 * Whether a value is still a raw stored date (the date input's Y-m-d), as
 	 * opposed to an already-formatted "Display as" string ("1996", "April 1996",
 	 * "30 years old", "April 21, 1996").
