@@ -4126,6 +4126,7 @@ class PostService {
 			do_action( 'buddynext_space_posts_changed', $sid );
 		}
 
+		ExploreService::flush_decks();
 		return is_int( $changed ) ? $changed : 0;
 	}
 
@@ -4196,6 +4197,7 @@ class PostService {
 			do_action( 'buddynext_space_posts_changed', $sid );
 		}
 
+		ExploreService::flush_decks();
 		return is_int( $moved ) ? $moved : 0;
 	}
 
@@ -4406,6 +4408,7 @@ class PostService {
 			do_action( 'buddynext_space_posts_changed', $space_id );
 		}
 
+		ExploreService::flush_decks();
 		return is_int( $moved ) ? $moved : 0;
 	}
 

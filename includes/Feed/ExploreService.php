@@ -261,13 +261,14 @@ class ExploreService {
 	/**
 	 * Invalidate every cached Explore deck, for every viewer, in O(1).
 	 *
-	 * Explore is a discovery surface, so a short TTL would mostly do — but not for the two
+	 * Explore is a discovery surface, so a short TTL would mostly do — but not for the
 	 * things that must never lag:
 	 *
 	 *   - a BLOCK. Blocking someone and still being shown their posts for the next five
 	 *     minutes is the block failing at the only job it has.
 	 *   - a member's OWN new post. Posting and not seeing it on the landing surface reads
 	 *     as the post having been lost.
+	 *   - content taken away: made private, deleted, hidden, or its author suspended.
 	 *
 	 * So the deck is busted on those events rather than left to expire. It is a global
 	 * bump (every viewer's decks) rather than a per-viewer one: blocks are rare, and a
@@ -320,7 +321,7 @@ class ExploreService {
 		// sample runs OUTSIDE the cache, so the pool query runs at most once per TTL
 		// yet the display still rotates on every load (matches the who-to-follow and
 		// suggested-spaces asides). Without this the viewer saw a static list.
-		$cache_key = 'discover-pool-v1:' . $pool_size;
+		$cache_key = 'discover-pool-v2:' . $pool_size . ':' . CacheService::last_changed( self::CACHE_GROUP, 'explore_decks' );
 		$pool      = wp_cache_get( $cache_key, self::CACHE_GROUP );
 		if ( ! is_array( $pool ) ) {
 			// Built in the guest form, because the pool is shared by every viewer; the
