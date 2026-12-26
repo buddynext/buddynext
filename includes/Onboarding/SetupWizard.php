@@ -164,7 +164,7 @@ class SetupWizard {
 			// Plugins and theme come first: the Pages step builds the Messages page and the
 			// menu for whichever of them the owner chose.
 			'addons'         => array(
-				'label'  => __( 'Addons', 'buddynext' ),
+				'label'  => __( 'Add-ons', 'buddynext' ),
 				'render' => 'render_step_addons',
 				'save'   => null,
 			),
@@ -1066,7 +1066,7 @@ class SetupWizard {
 		$choices     = array(
 			'buddyx' => array(
 				'label' => __( 'BuddyX (free)', 'buddynext' ),
-				'desc'  => __( 'Installed from WordPress.org. You can switch back any time under Appearance.', 'buddynext' ),
+				'desc'  => __( 'Installs from WordPress.org. You can switch back any time under Appearance.', 'buddynext' ),
 				'icon'  => 'sparkles',
 			),
 			'keep'   => array(
@@ -1515,9 +1515,11 @@ class SetupWizard {
 			),
 		);
 
+		$missing = array_filter( $page_defs, static fn( array $def ): bool => 'publish' !== get_post_status( (int) get_option( (string) $def['option'], -1 ) ) );
+
 		$this->render_step_head(
 			__( 'Set up the pages members will visit', 'buddynext' ),
-			__( 'BuddyNext needs a few core pages to host the feed, member directory, and spaces. We’ll create them with sensible URLs: adjust if you need to.', 'buddynext' ),
+			! $missing ? __( 'The feed, member directory and spaces already have their pages. Open one to look at it, or continue.', 'buddynext' ) : __( 'BuddyNext needs a few core pages to host the feed, member directory, and spaces. We’ll create them with sensible URLs: adjust if you need to.', 'buddynext' ),
 			__( 'Slugs editable later in Settings → Pages.', 'buddynext' )
 		);
 		?>
@@ -1733,7 +1735,7 @@ class SetupWizard {
 	 * @return void
 	 */
 	private function render_step_done(): void {
-		$frontend_url = home_url( '/' );
+		$plain_links = \BuddyNext\Admin\SetupChecklist::needs_pretty_permalinks();
 
 		// Opt-in sample content: a fresh community looks empty, so offer to seed demo
 		// members/spaces/posts so the owner can visualise the layout. Reuses the same
@@ -1746,8 +1748,8 @@ class SetupWizard {
 			<div class="bn-wizard__done-icon" aria-hidden="true">
 				<?php echo \BuddyNext\Core\IconService::render( 'sparkles' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- IconService output is wp_kses'd. ?>
 			</div>
-			<h1 class="bn-wizard__title bn-wizard__title--done"><?php esc_html_e( 'Your community is ready.', 'buddynext' ); ?></h1>
-			<p class="bn-wizard__sub"><?php esc_html_e( 'Everything is configured. Open your dashboard to start inviting members, or jump to the front-end to see what they’ll see.', 'buddynext' ); ?></p>
+			<h1 class="bn-wizard__title bn-wizard__title--done"><?php echo esc_html( $plain_links ? __( 'One step left', 'buddynext' ) : __( 'Your community is ready.', 'buddynext' ) ); ?></h1>
+			<p class="bn-wizard__sub"><?php echo esc_html( $plain_links ? __( 'Your setup is saved. Your site still uses Plain links, so community pages show your home page instead. Turn on Post name permalinks to open them.', 'buddynext' ) : __( 'Everything is configured. Open your dashboard to start inviting members, or jump to the front-end to see what they’ll see.', 'buddynext' ) ); ?></p>
 
 			<div class="bn-wizard__sample">
 				<?php if ( $demo_seeded ) : ?>
@@ -1798,9 +1800,11 @@ class SetupWizard {
 					<span><?php esc_html_e( 'Go to dashboard', 'buddynext' ); ?></span>
 					<?php echo \BuddyNext\Core\IconService::render( 'arrow-right' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- IconService output is wp_kses'd. ?>
 				</button>
-				<a href="<?php echo esc_url( $frontend_url ); ?>" class="bn-wizard__btn-secondary" target="_blank" rel="noopener noreferrer">
+				<?php if ( ! $plain_links ) : ?>
+				<a href="<?php echo esc_url( \BuddyNext\Core\PageRouter::activity_url() ); ?>" class="bn-wizard__btn-secondary" target="_blank" rel="noopener noreferrer">
 					<?php esc_html_e( 'View your community', 'buddynext' ); ?>
 				</a>
+				<?php endif; ?>
 			</div>
 		</div>
 		<?php

@@ -171,6 +171,7 @@
 			}
 			e.preventDefault();
 			btn.disabled = true;
+			btn.querySelector( 'span' ).textContent = i18n.installing;
 			list.setAttribute( 'data-installing', '1' );
 
 			var i = 0;

@@ -87,6 +87,10 @@ The mobile app shows your logo without extra setup.
 * Improve  - The mobile app shows your theme's logo until you set one under Appearance.
 * Fix      - The Login page opens in the WordPress editor, and lists of pages load over REST, while you are logged in.
 * Improve  - A page that asks a visitor to log in shows a Log in button instead of a plain text link.
+* Fix      - When the activity feed is your home page, visitors who are not signed in see Explore with a way to join, instead of an empty member feed.
+* Fix      - The activity feed on any other page shows visitors the public posts without the Following, Spaces and Network tabs.
+* Fix      - View your community at the end of the setup opens the feed whatever your home page is, and the last step says so when permalinks still need changing.
+* Improve  - The setup shows that add-ons are installing on the Continue button, and says when the pages already exist.
 
 = 1.3.5 - December 2026 =
 

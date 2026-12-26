@@ -1606,6 +1606,7 @@ label.bn-wizard__addon-info[for] { cursor: pointer; }
 	color: var(--bn-ink-2);
 	text-decoration: none;
 	line-height: 1;
+	white-space: nowrap;
 	transition: all var(--bn-dur-fast) var(--bn-ease);
 }
 .bn-wizard__btn-back .bn-icon,

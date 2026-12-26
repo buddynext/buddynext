@@ -979,6 +979,8 @@ class PageRouter {
 					// homepage stays the homepage. /activity/ itself keeps the
 					// redirect below, exactly as before.
 					set_query_var( 'bn_activity_action', 'explore' );
+					$template     = (string) $this->resolve_hub_template( $hub ); // Chosen above, before this rule.
+					$context      = $this->build_hub_context( $hub );
 					$is_home_feed = false; // Now the public explore surface, not the guarded home feed.
 				} else {
 					wp_safe_redirect( self::explore_url() );

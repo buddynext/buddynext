@@ -282,10 +282,12 @@ $bn_explore_filters = array_intersect_key( $bn_explore_filters, array_flip( Expl
 					<p class="bn-feed-empty__text">
 						<?php esc_html_e( 'Be the first to post and start the conversation.', 'buddynext' ); ?>
 					</p>
+					<?php if ( $current_user_id > 0 ) : // A visitor has the join card above, and no feed of their own. ?>
 					<a href="<?php echo esc_url( \BuddyNext\Core\PageRouter::activity_url() ); ?>" class="bn-btn bn-feed-empty__cta" data-variant="primary">
 						<?php esc_html_e( 'Go to your feed', 'buddynext' ); ?>
 						<span aria-hidden="true">&rarr;</span>
 					</a>
+					<?php endif; ?>
 				</div>
 			<?php endif; ?>
 		</div>
