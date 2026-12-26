@@ -214,7 +214,7 @@ class GetStartedScreen {
 			),
 			array(
 				'title' => __( 'Add-ons and themes', 'buddynext' ),
-				'desc'  => __( 'Connect apps and pick a community-ready theme.', 'buddynext' ),
+				'desc'  => __( 'Add messages and media, forums, points and badges, and pick a community-ready theme.', 'buddynext' ),
 				'icon'  => 'store',
 				'url'   => AdminHub::tab_url( 'settings', 'integrations' ),
 			),

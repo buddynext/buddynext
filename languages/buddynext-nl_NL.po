@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BuddyNext 1.3.5\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/buddynext\n"
-"POT-Creation-Date: 2026-12-26T05:28:41+00:00\n"
+"POT-Creation-Date: 2026-12-26T07:28:27+00:00\n"
 "PO-Revision-Date: 2026-07-01T06:06:38+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -215,7 +215,7 @@ msgstr "Naar de prullenbak verplaatsen"
 #: includes/Admin/NavManager.php:2357 includes/Admin/Spaces.php:912
 #: includes/Admin/Spaces.php:1092 includes/Admin/Spaces.php:1136
 #: includes/Core/AssetService.php:1298 includes/Core/AssetService.php:1709
-#: includes/Core/AssetService.php:2045 includes/Core/PageRouter.php:2074
+#: includes/Core/AssetService.php:2045 includes/Core/PageRouter.php:2077
 #: includes/Media/MediaAssets.php:162 templates/notifications/index.php:430
 #: templates/partials/create-space-modal.php:242
 #: templates/partials/media-tab.php:307 templates/partials/media-tab.php:359
@@ -1982,7 +1982,7 @@ msgstr "Reacties · Reacties · Gedeeld"
 
 #: includes/Admin/ActivityAdmin.php:346 includes/Admin/Members.php:2222
 #: includes/Admin/NavManager.php:283 includes/Admin/Spaces.php:686
-#: includes/Core/PageRouter.php:2120
+#: includes/Core/PageRouter.php:2123
 #: includes/Notifications/IntegrationNotificationListener.php:324
 #: templates/partials/explore-card.php:129
 #: templates/partials/explore-card.php:664
@@ -2142,7 +2142,7 @@ msgstr "Linkvoorbeeld verwijderen (de tekst behoudt de link)"
 #: includes/Admin/Settings.php:466 includes/Admin/Settings.php:492
 #: includes/Admin/Settings.php:511 includes/Admin/Settings.php:529
 #: includes/Admin/SetupChecklist.php:123 includes/Admin/SetupChecklist.php:192
-#: includes/Admin/SetupChecklist.php:449 includes/Admin/SetupChecklist.php:465
+#: includes/Admin/SetupChecklist.php:466 includes/Admin/SetupChecklist.php:491
 #: includes/Admin/Spaces.php:1428 includes/Admin/Spaces.php:1480
 #: includes/Admin/Spaces.php:1524 includes/Admin/Spaces.php:1558
 #: includes/Admin/Spaces.php:1594 includes/Admin/ToolsTab.php:1075
@@ -2189,7 +2189,7 @@ msgid "(no text)"
 msgstr "(geen tekst)"
 
 #: includes/Admin/ActivityAdmin.php:753 includes/Admin/ModerationQueue.php:404
-#: includes/Admin/ModerationQueue.php:445 includes/Core/PageRouter.php:1338
+#: includes/Admin/ModerationQueue.php:445 includes/Core/PageRouter.php:1341
 #: includes/Feed/IntegrationActivity.php:928 templates/feed/single-post.php:129
 #: templates/partials/explore-card.php:284
 #: templates/parts/search-result-section-posts.php:149
@@ -2211,7 +2211,7 @@ msgstr "Foto"
 #: includes/Bridges/WPMediaVerseBridge.php:2855
 #: includes/Bridges/WPMediaVerseBridge.php:2882
 #: includes/Bridges/WPMediaVerseBridge.php:2894
-#: includes/Core/PageRouter.php:1425 includes/Core/Plugin.php:1036
+#: includes/Core/PageRouter.php:1428 includes/Core/Plugin.php:1036
 #: includes/Nav/Providers/ProfileNav.php:210
 #: includes/Nav/Providers/SpaceNav.php:265
 #: includes/Notifications/IntegrationNotificationListener.php:664
@@ -2404,7 +2404,7 @@ msgstr "Je hebt geen toestemming om dit lid te bewerken."
 msgid "Member not found."
 msgstr "Lid niet gevonden."
 
-#: includes/Admin/AdminHub.php:71 includes/Core/PageRouter.php:1344
+#: includes/Admin/AdminHub.php:71 includes/Core/PageRouter.php:1347
 msgid "Get Started"
 msgstr "Aan de slag"
 
@@ -2418,11 +2418,11 @@ msgstr "Aan de slag"
 #: includes/Admin/Spaces.php:557 includes/Admin/Spaces.php:662
 #: includes/Bridges/WPMediaVerseBridge.php:2444
 #: includes/Core/AssetService.php:2187 includes/Core/CoreHubs.php:78
-#: includes/Core/PageRouter.php:1339 includes/Core/PageRouter.php:1419
+#: includes/Core/PageRouter.php:1342 includes/Core/PageRouter.php:1422
 #: includes/Core/Plugin.php:979 includes/Core/SurfaceMeta.php:95
 #: includes/Nav/Providers/SpaceNav.php:230 includes/Nav/ShellNavService.php:86
-#: includes/Onboarding/SetupWizard.php:1332
-#: includes/Onboarding/SetupWizard.php:1723
+#: includes/Onboarding/SetupWizard.php:1503
+#: includes/Onboarding/SetupWizard.php:1894
 #: includes/Sidebar/Providers/SpaceSidebarProvider.php:231
 #: templates/blocks/member-directory.php:83
 #: templates/blocks/members-showcase.php:104 templates/community-admin.php:337
@@ -2452,14 +2452,14 @@ msgstr "Leden"
 #: includes/Admin/SetupVideosScreen.php:36 includes/Admin/Spaces.php:204
 #: includes/Admin/Spaces.php:427 includes/Admin/Spaces.php:853
 #: includes/Admin/Spaces.php:886 includes/Core/CoreHubs.php:79
-#: includes/Core/FeatureRegistry.php:453 includes/Core/PageRouter.php:1340
+#: includes/Core/FeatureRegistry.php:453 includes/Core/PageRouter.php:1343
 #: includes/Core/Plugin.php:983 includes/Core/SurfaceMeta.php:86
 #: includes/Nav/ShellNavService.php:93 includes/Nav/UserLinks.php:106
 #: includes/Notifications/NotificationPrefCatalogue.php:693
 #: includes/Onboarding/OnboardingService.php:215
-#: includes/Onboarding/SetupWizard.php:175
-#: includes/Onboarding/SetupWizard.php:1339
-#: includes/Onboarding/SetupWizard.php:1730
+#: includes/Onboarding/SetupWizard.php:192
+#: includes/Onboarding/SetupWizard.php:1510
+#: includes/Onboarding/SetupWizard.php:1901
 #: includes/Sidebar/Providers/NotificationsSidebarProvider.php:94
 #: includes/Sidebar/Providers/NotificationsSidebarProvider.php:122
 #: templates/blocks/space-directory.php:69 templates/community-admin.php:200
@@ -2475,8 +2475,8 @@ msgstr "Ruimtes"
 #: includes/Admin/AdminHub.php:96 includes/Admin/NavManager.php:1403
 #: includes/Admin/NavManager.php:2947 includes/Admin/Settings.php:113
 #: includes/Admin/Settings.php:2637 includes/Core/CoreHubs.php:81
-#: includes/Core/FeatureRegistry.php:461 includes/Core/PageRouter.php:1342
-#: includes/Core/PageRouter.php:4098 includes/Core/Plugin.php:987
+#: includes/Core/FeatureRegistry.php:461 includes/Core/PageRouter.php:1345
+#: includes/Core/PageRouter.php:4101 includes/Core/Plugin.php:987
 #: includes/Nav/ShellNavService.php:100 includes/Nav/UserLinks.php:94
 #: includes/Onboarding/OnboardingService.php:228
 #: templates/blocks/notification-bell.php:100
@@ -2491,7 +2491,7 @@ msgstr "Meldingen"
 #: includes/Admin/AdminHub.php:109 includes/Admin/AdminHub.php:2150
 #: includes/Admin/EmailEditor.php:258 includes/Admin/EmailLog.php:522
 #: includes/Admin/RolesTab.php:71 includes/Admin/Settings.php:2639
-#: includes/Core/FeatureRegistry.php:473 includes/Core/PageRouter.php:1413
+#: includes/Core/FeatureRegistry.php:473 includes/Core/PageRouter.php:1416
 #: includes/Nav/Providers/SpaceNav.php:336
 #: includes/Notifications/NotificationPrefCatalogue.php:697
 #: templates/community-admin.php:345
@@ -2521,7 +2521,7 @@ msgstr "Integratie-instellingen"
 
 #: includes/Admin/AdminHub.php:144 includes/Admin/AdminHub.php:2154
 #: includes/Admin/GetStartedScreen.php:228 includes/Admin/NavManager.php:3009
-#: includes/Core/PageRouter.php:1410 includes/Nav/ShellNavService.php:146
+#: includes/Core/PageRouter.php:1413 includes/Nav/ShellNavService.php:146
 #: includes/Nav/UserLinks.php:112 templates/community-admin.php:358
 #: templates/parts/settings-nav.php:24 templates/spaces/admin.php:188
 #: assets/js/blocks.js:457
@@ -2536,7 +2536,7 @@ msgstr "Platform"
 msgid "Realtime & Push"
 msgstr "Realtime en push"
 
-#: includes/Admin/AdminHub.php:161 includes/Core/PageRouter.php:2104
+#: includes/Admin/AdminHub.php:161 includes/Core/PageRouter.php:2107
 #: templates/profile/edit.php:437
 msgid "Upgrade"
 msgstr "Upgrade"
@@ -2559,7 +2559,7 @@ msgid "Add-ons"
 msgstr "Add-ons"
 
 #: includes/Admin/AdminHub.php:1877 includes/Admin/AdminPageBase.php:60
-#: includes/Onboarding/SetupWizard.php:750
+#: includes/Onboarding/SetupWizard.php:847
 msgid "You do not have permission to view this page."
 msgstr "Je hebt geen toestemming om deze pagina te bekijken."
 
@@ -2589,7 +2589,7 @@ msgstr "Het scherm dat je hebt opgevraagd is hier niet beschikbaar. Het hoort mo
 
 #: includes/Admin/AdminHub.php:2034
 #: includes/Admin/IntegrationControlsAdmin.php:198
-#: includes/Bridges/JetonomyBridge.php:6426 includes/Core/PageRouter.php:1512
+#: includes/Bridges/JetonomyBridge.php:6426 includes/Core/PageRouter.php:1515
 #: includes/Core/Plugin.php:991 includes/Core/SurfaceMeta.php:146
 #: includes/Header/HeaderUserSection.php:110 templates/blocks/search-bar.php:45
 #: templates/community-admin.php:456 templates/partials/space-files-tab.php:252
@@ -2614,7 +2614,7 @@ msgstr "Personen"
 
 #: includes/Admin/AdminHub.php:2149 includes/Admin/SetupVideosScreen.php:38
 #: includes/Onboarding/SetupService.php:112
-#: includes/Onboarding/SetupWizard.php:687
+#: includes/Onboarding/SetupWizard.php:784
 #: includes/Spaces/SpaceLinkService.php:389
 #: templates/parts/hashtag-sidebar-about.php:86
 msgid "Community"
@@ -2700,7 +2700,7 @@ msgstr "Standaardinstellingen herstellen"
 #: includes/Admin/Members/ApprovalManager.php:417
 #: includes/Admin/Spaces.php:1073 includes/Admin/Spaces.php:1121
 #: includes/Core/AssetService.php:1311 includes/Core/AssetService.php:1765
-#: includes/Core/PageRouter.php:2072
+#: includes/Core/PageRouter.php:2075
 #: templates/partials/create-space-modal.php:76
 #: templates/partials/media-lightbox.php:56
 #: templates/partials/media-lightbox.php:78
@@ -2769,7 +2769,7 @@ msgstr "Volgende"
 
 #: includes/Admin/AnnouncementsAdmin.php:41
 #: includes/Notifications/NotificationPrefCatalogue.php:285
-#: includes/Onboarding/SetupWizard.php:1278
+#: includes/Onboarding/SetupWizard.php:1449
 msgid "Announcements"
 msgstr "Aankondigingen"
 
@@ -2837,8 +2837,8 @@ msgstr "Niet actief"
 #: includes/Admin/AnnouncementsAdmin.php:232 includes/Admin/Members.php:1906
 #: includes/Admin/Members.php:2198 includes/Admin/Settings.php:3461
 #: includes/Admin/Settings.php:3796 includes/Admin/Settings.php:4121
-#: includes/Onboarding/SetupWizard.php:1497
-#: includes/Onboarding/SetupWizard.php:1542 templates/spaces/directory.php:207
+#: includes/Onboarding/SetupWizard.php:1666
+#: includes/Onboarding/SetupWizard.php:1713 templates/spaces/directory.php:207
 #: assets/js/admin/setup-wizard.js:102
 msgid "Active"
 msgstr "Actief"
@@ -2850,7 +2850,7 @@ msgstr "Deze aankondiging definitief verwijderen?"
 #: includes/Admin/AppearanceTab.php:37 includes/Admin/GetStartedScreen.php:222
 #: includes/Admin/Settings/OwnStoreSettings.php:45
 #: includes/Admin/Settings/OwnStoreSettings.php:165
-#: includes/Core/PageRouter.php:4100 templates/settings/appearance.php:66
+#: includes/Core/PageRouter.php:4103 templates/settings/appearance.php:66
 msgid "Appearance"
 msgstr "Uiterlijk"
 
@@ -3974,7 +3974,7 @@ msgid "Failed (%s)"
 msgstr "Mislukt (%s)"
 
 #: includes/Admin/EmailLog.php:397 includes/Admin/EmailLog.php:466
-#: includes/Onboarding/SetupWizard.php:1498 assets/js/admin/setup-wizard.js:103
+#: includes/Onboarding/SetupWizard.php:1667 assets/js/admin/setup-wizard.js:103
 msgid "Failed"
 msgstr "Mislukt"
 
@@ -4036,7 +4036,7 @@ msgstr "Paginering e-maillogboek"
 #: includes/Admin/EmailLog.php:518
 #: includes/Admin/Members/MemberEditForm.php:358
 #: includes/Admin/Members/MemberEditForm.php:460
-#: includes/Core/PageRouter.php:4097
+#: includes/Core/PageRouter.php:4100
 #: templates/parts/settings-account-fields.php:56
 msgid "Account"
 msgstr "Account"
@@ -4094,6 +4094,7 @@ msgstr "Je gebruikt al een community-thema – goed gedaan. BuddyX Pro en Reign 
 
 #: includes/Admin/GetStartedScreen.php:165
 #: includes/Admin/SetupChecklist.php:326
+#: includes/Onboarding/SetupWizard.php:1051
 msgid "The full BuddyNext experience - dark mode, community chrome, and layouts tested on every surface - needs a purpose-built theme, and not every theme offers dark mode. Start with BuddyX (free), or step up to BuddyX Pro or Reign."
 msgstr "Voor de volledige BuddyNext-ervaring – met donkere modus, community-vormgeving en layouts die op elk onderdeel zijn getest – heb je een thema nodig dat daarvoor is gemaakt. Niet elk thema biedt een donkere modus. Begin met BuddyX (gratis) of kies BuddyX Pro of Reign."
 
@@ -4110,8 +4111,8 @@ msgid "Add-ons and themes"
 msgstr "Add-ons en thema's"
 
 #: includes/Admin/GetStartedScreen.php:217
-msgid "Connect apps and pick a community-ready theme."
-msgstr "Koppel apps en kies een thema dat geschikt is voor communities."
+msgid "Add messages and media, forums, points and badges, and pick a community-ready theme."
+msgstr "Voeg berichten en media, forums, punten en badges toe en kies een thema dat geschikt is voor communities."
 
 #: includes/Admin/GetStartedScreen.php:223
 msgid "Colors, dark mode and community chrome."
@@ -4122,7 +4123,7 @@ msgid "Identity, messaging and discovery defaults."
 msgstr "Standaardinstellingen voor identiteit, berichten en vindbaarheid."
 
 #: includes/Admin/GetStartedScreen.php:234
-#: includes/Onboarding/SetupWizard.php:1631
+#: includes/Onboarding/SetupWizard.php:1802
 msgid "View your community"
 msgstr "Bekijk je community"
 
@@ -4650,7 +4651,7 @@ msgstr[1] "Moderators"
 
 #: includes/Admin/Members.php:784 includes/Admin/Members.php:866
 #: includes/Admin/Members/MemberDisplay.php:80
-#: includes/Core/AssetService.php:1875 includes/Core/PageRouter.php:1416
+#: includes/Core/AssetService.php:1875 includes/Core/PageRouter.php:1419
 #: includes/Messages/MessagesData.php:188
 #: includes/Sidebar/Providers/SpaceSidebarProvider.php:561
 #: templates/community-admin.php:327 templates/community-admin.php:559
@@ -4683,7 +4684,7 @@ msgstr "Moderators kunnen de media van elk lid openen, ook privé, zodat ze op m
 msgid "Export CSV"
 msgstr "CSV exporteren"
 
-#: includes/Admin/Members.php:1591 includes/Onboarding/SetupWizard.php:170
+#: includes/Admin/Members.php:1591 includes/Onboarding/SetupWizard.php:187
 #: assets/js/blocks.js:543
 msgid "Profile Fields"
 msgstr "Profielvelden"
@@ -5034,7 +5035,7 @@ msgid "Hide their posts while suspended"
 msgstr "Berichten verbergen tijdens de schorsing"
 
 #: includes/Admin/Members.php:2412 includes/Core/AssetService.php:1767
-#: includes/Core/PageRouter.php:2073 assets/js/admin/avatar-settings.js:83
+#: includes/Core/PageRouter.php:2076 assets/js/admin/avatar-settings.js:83
 #: assets/js/admin/bn-admin-dialogs.js:75
 #: assets/js/admin/bn-admin-dialogs.js:124
 #: assets/js/admin/bn-admin-dialogs.js:334 assets/js/admin/spaces.js:129
@@ -5738,7 +5739,7 @@ msgid "ID"
 msgstr "ID"
 
 #: includes/Admin/Members/MemberExport.php:100 includes/Core/CoreHubs.php:82
-#: includes/Core/PageRouter.php:1343
+#: includes/Core/PageRouter.php:1346
 msgid "Login"
 msgstr "Aanmelding"
 
@@ -6455,7 +6456,7 @@ msgid "Reported content"
 msgstr "Gemelde inhoud"
 
 #: includes/Admin/ModerationQueue.php:252
-#: includes/Admin/ModerationQueue.php:715 includes/Core/PageRouter.php:2125
+#: includes/Admin/ModerationQueue.php:715 includes/Core/PageRouter.php:2128
 #: templates/moderation/account-status.php:122
 msgid "Reason"
 msgstr "Reden"
@@ -6572,7 +6573,7 @@ msgid "(deleted member)"
 msgstr "(verwijderd lid)"
 
 #: includes/Admin/ModerationQueue.php:617 includes/Admin/Settings.php:570
-#: includes/Core/PageRouter.php:2119
+#: includes/Core/PageRouter.php:2122
 #: includes/Notifications/EmailDispatchListener.php:204
 #: templates/community-admin.php:1113 templates/parts/notification-row.php:158
 #: templates/spaces/moderation.php:409
@@ -7062,7 +7063,7 @@ msgstr "Leden die dit lid volgen"
 
 #: includes/Admin/NavManager.php:1222 includes/Core/AssetService.php:1153
 #: includes/Core/AssetService.php:1542 includes/Core/AssetService.php:2372
-#: includes/Core/PageRouter.php:2102 includes/Nav/Providers/ProfileNav.php:104
+#: includes/Core/PageRouter.php:2105 includes/Nav/Providers/ProfileNav.php:104
 #: includes/Nav/Providers/ProfileNav.php:305
 #: templates/blocks/follow-button.php:50 templates/blocks/profile-header.php:85
 #: templates/directory/members.php:230 templates/feed/home.php:213
@@ -7104,7 +7105,7 @@ msgstr "Ruimten binnen deze ruimte"
 msgid "Media shared inside this space"
 msgstr "Media gedeeld binnen deze ruimte"
 
-#: includes/Admin/NavManager.php:1285 includes/Core/PageRouter.php:1422
+#: includes/Admin/NavManager.php:1285 includes/Core/PageRouter.php:1425
 #: includes/Nav/Providers/ProfileNav.php:188
 #: includes/Nav/Providers/SpaceNav.php:321
 #: templates/parts/space-about-panel.php:96
@@ -7139,7 +7140,7 @@ msgstr "Meldingsbadge"
 
 #. translators: %s: member display name.
 #: includes/Admin/NavManager.php:1411 includes/Admin/NavManager.php:2982
-#: includes/Core/AssetService.php:2092 includes/Core/PageRouter.php:1529
+#: includes/Core/AssetService.php:2092 includes/Core/PageRouter.php:1532
 #: includes/Nav/ShellNavService.php:119
 #: includes/Onboarding/OnboardingService.php:198
 #: templates/partials/mobile-nav.php:138
@@ -7527,7 +7528,7 @@ msgid "Events the member is hosting or attending."
 msgstr "Evenementen die het lid organiseert of bijwoont."
 
 #: includes/Admin/NavManager.php:2861 includes/Bridges/JetonomyBridge.php:6431
-#: includes/Core/PageRouter.php:1380 includes/Core/Plugin.php:1000
+#: includes/Core/PageRouter.php:1383 includes/Core/Plugin.php:1000
 #: includes/Nav/Providers/SpaceNav.php:279
 #: includes/Profile/GamificationAchievements.php:202
 #: templates/gamification/leaderboard.php:56
@@ -7544,7 +7545,7 @@ msgstr "Ranglijst van communitypunten."
 msgid "Main community feed"
 msgstr "Hoofdfeed van de community"
 
-#: includes/Admin/NavManager.php:2907 includes/Core/PageRouter.php:1378
+#: includes/Admin/NavManager.php:2907 includes/Core/PageRouter.php:1381
 #: includes/Core/Plugin.php:975 includes/Core/SurfaceMeta.php:151
 #: includes/Nav/ShellNavService.php:79 templates/feed/explore.php:231
 msgid "Explore"
@@ -7567,7 +7568,7 @@ msgid "Expandable list of the member's own spaces. It always sits under Spaces, 
 msgstr "Uitklapbare lijst met de eigen ruimtes van het lid. Staat altijd onder Ruimtes, dus de positie hier verplaatst hem niet. Verberg hem om de zijbalk kort te houden."
 
 #: includes/Admin/NavManager.php:2938 includes/Core/CoreHubs.php:80
-#: includes/Core/PageRouter.php:1341 includes/Core/Plugin.php:1012
+#: includes/Core/PageRouter.php:1344 includes/Core/Plugin.php:1012
 #: includes/Header/HeaderUserSection.php:141
 #: includes/Nav/ShellNavService.php:108 includes/Nav/UserLinks.php:88
 #: includes/Notifications/NotificationPrefCatalogue.php:695
@@ -7614,7 +7615,7 @@ msgid "Edit the current member's own profile."
 msgstr "Het eigen profiel van het huidige lid bewerken."
 
 #: includes/Admin/NavManager.php:3000 includes/Core/AssetService.php:1357
-#: includes/Core/PageRouter.php:1374 includes/Media/MediaAssets.php:143
+#: includes/Core/PageRouter.php:1377 includes/Media/MediaAssets.php:143
 #: includes/Nav/ShellNavService.php:137 includes/Nav/UserLinks.php:100
 #: templates/feed/bookmarks.php:82
 #: templates/parts/settings-account-fields.php:119
@@ -7786,7 +7787,7 @@ msgid "Review the Webhooks settings"
 msgstr "Controleer de Webhooks-instellingen"
 
 #: includes/Admin/Settings.php:108 includes/Admin/Settings.php:2632
-#: includes/Onboarding/SetupWizard.php:1277
+#: includes/Onboarding/SetupWizard.php:1448
 #: templates/parts/profile/discussions-panel.php:86
 #: templates/parts/space-settings-panel-general.php:115
 #: templates/spaces/settings.php:599
@@ -8039,7 +8040,7 @@ msgstr "Stuur community-gebeurtenissen in realtime naar externe services."
 msgid "Your own address (%s) was removed from the blocked list. Blocking it would have locked you out of your own site: the blocklist refuses sign-in, and it does not make an exception for administrators."
 msgstr "Je eigen IP-adres (%s) is van de blokkeerlijst verwijderd. Blokkeren had je buiten je eigen site gehouden: de blokkeerlijst weigert inloggen en maakt geen uitzondering voor beheerders."
 
-#: includes/Admin/Settings.php:873 includes/Onboarding/SetupWizard.php:1108
+#: includes/Admin/Settings.php:873 includes/Onboarding/SetupWizard.php:1279
 msgid "Private community"
 msgstr "Privé-community"
 
@@ -8153,7 +8154,7 @@ msgstr "4 kolommen"
 msgid "Community identity"
 msgstr "Identiteit van de community"
 
-#: includes/Admin/Settings.php:1041 includes/Onboarding/SetupWizard.php:957
+#: includes/Admin/Settings.php:1041 includes/Onboarding/SetupWizard.php:1128
 msgid "Community name"
 msgstr "Naam van de community"
 
@@ -8259,7 +8260,7 @@ msgstr "De onderste navigatiebalk op mobiele hub-pagina's. Zet dit uit om de mob
 
 #: includes/Admin/Settings.php:1209
 #: includes/Admin/Settings/OwnStoreSettings.php:297
-#: includes/Core/PageRouter.php:1337 assets/js/blocks.js:529
+#: includes/Core/PageRouter.php:1340 assets/js/blocks.js:529
 msgid "Activity Feed"
 msgstr "Activiteiten-feed"
 
@@ -8741,7 +8742,7 @@ msgid "Registration settings"
 msgstr "Registratie-instellingen"
 
 #: includes/Admin/Settings.php:2007 includes/Admin/Settings.php:3066
-#: includes/Onboarding/SetupWizard.php:1032
+#: includes/Onboarding/SetupWizard.php:1203
 msgid "Registration mode"
 msgstr "Registratiemodus"
 
@@ -8750,7 +8751,7 @@ msgid "Controls who can create a new account on your community."
 msgstr "Bepaalt wie een nieuw account op je community kan maken."
 
 #: includes/Admin/Settings.php:2016 includes/Admin/Settings.php:3120
-#: includes/Onboarding/SetupWizard.php:1062
+#: includes/Onboarding/SetupWizard.php:1233
 msgid "Require email verification"
 msgstr "E-mailverificatie vereisen"
 
@@ -9000,7 +9001,7 @@ msgstr "BuddyNext-instellingen"
 msgid "Configure your community platform"
 msgstr "Configureer je communityplatform"
 
-#: includes/Admin/Settings.php:2634 includes/Onboarding/SetupWizard.php:165
+#: includes/Admin/Settings.php:2634 includes/Onboarding/SetupWizard.php:182
 msgid "Registration"
 msgstr "Registratie"
 
@@ -9496,8 +9497,8 @@ msgstr "Resultaat"
 msgid "Removed member"
 msgstr "Verwijderd lid"
 
-#: includes/Admin/Settings.php:3986 includes/Admin/SetupChecklist.php:538
-#: includes/Onboarding/SetupWizard.php:190
+#: includes/Admin/Settings.php:3986 includes/Admin/SetupChecklist.php:564
+#: includes/Onboarding/SetupWizard.php:202
 msgid "Done"
 msgstr "Gereed"
 
@@ -9531,7 +9532,7 @@ msgstr "Elk eindpunt heeft een eigen ondertekeningsgeheim. De host ontvangt JSON
 
 #: includes/Admin/Settings.php:4077 includes/Admin/Settings.php:4127
 #: includes/Admin/Spaces.php:560 includes/Admin/Spaces.php:680
-#: includes/Onboarding/SetupWizard.php:1403
+#: includes/Onboarding/SetupWizard.php:1574
 #: templates/parts/space-about-panel.php:164
 #: templates/parts/space-header.php:84
 msgid "Created"
@@ -10001,7 +10002,7 @@ msgstr "Registratie en inloggen"
 msgid "Decide who can join and how new members sign up."
 msgstr "Bepaal wie lid kan worden en hoe nieuwe leden zich registreren."
 
-#: includes/Admin/SetupChecklist.php:286
+#: includes/Admin/SetupChecklist.php:286 includes/Admin/SetupChecklist.php:369
 msgid "Configure"
 msgstr "Configureren"
 
@@ -10045,14 +10046,18 @@ msgid "Customise"
 msgstr "Aanpassen"
 
 #: includes/Admin/SetupChecklist.php:322
+#: includes/Onboarding/SetupWizard.php:1043
+#: includes/Onboarding/SetupWizard.php:1081
 msgid "Community theme"
 msgstr "Communitythema"
 
 #: includes/Admin/SetupChecklist.php:323
+#: includes/Onboarding/SetupWizard.php:1050
 msgid "Pick a community theme"
 msgstr "Kies een communitythema"
 
 #: includes/Admin/SetupChecklist.php:325
+#: includes/Onboarding/SetupWizard.php:1044
 msgid "You are on a theme built for BuddyNext - dark mode and community chrome are tuned to match."
 msgstr "Je gebruikt een thema dat is gebouwd voor BuddyNext - donkere modus en de communityvormgeving zijn daarop afgestemd."
 
@@ -10072,33 +10077,47 @@ msgstr "Leden kunnen elkaar berichten sturen."
 msgid "Messages are off in MediaVerse. Turn them on to let members message each other."
 msgstr "Berichten zijn uitgeschakeld in MediaVerse. Schakel ze in zodat leden elkaar berichten kunnen sturen."
 
-#: includes/Admin/SetupChecklist.php:383
+#: includes/Admin/SetupChecklist.php:363
+msgid "Launch points and badges"
+msgstr "Punten en badges starten"
+
+#: includes/Admin/SetupChecklist.php:365
+msgid "Members earn points and badges."
+msgstr "Leden verdienen punten en badges."
+
+#: includes/Admin/SetupChecklist.php:366
+msgid "Members earn nothing until you launch WB Gamification."
+msgstr "Leden verdienen niets totdat je WB Gamification start."
+
+#: includes/Admin/SetupChecklist.php:400
+#: includes/Onboarding/SetupWizard.php:1068
 msgid "BuddyX (free)"
 msgstr "BuddyX (gratis)"
 
-#: includes/Admin/SetupChecklist.php:387
+#: includes/Admin/SetupChecklist.php:404
 msgid "BuddyX Pro"
 msgstr "BuddyX Pro"
 
-#: includes/Admin/SetupChecklist.php:392
+#: includes/Admin/SetupChecklist.php:409
 msgid "Reign"
 msgstr "Reign"
 
-#: includes/Admin/SetupChecklist.php:487
+#: includes/Admin/SetupChecklist.php:513
 msgid "Get your community live"
 msgstr "Zet je community live"
 
 #. translators: 1: completed steps, 2: total steps
-#: includes/Admin/SetupChecklist.php:492
+#: includes/Admin/SetupChecklist.php:518
 #, php-format
 msgid "%1$d of %2$d done"
 msgstr "%1$d van %2$d voltooid"
 
-#: includes/Admin/SetupChecklist.php:502
+#: includes/Admin/SetupChecklist.php:528
 msgid "Dismiss setup checklist"
 msgstr "Setup-checklist verbergen"
 
-#: includes/Admin/SetupChecklist.php:533
+#: includes/Admin/SetupChecklist.php:559
+#: includes/Onboarding/SetupWizard.php:1073
 msgid "Keep my theme"
 msgstr "Mijn thema behouden"
 
@@ -12309,7 +12328,7 @@ msgstr "Opgelost"
 
 #: includes/Bridges/JetonomyBridge.php:1042
 #: includes/Bridges/JetonomyBridge.php:6297
-#: includes/Onboarding/SetupWizard.php:1024
+#: includes/Onboarding/SetupWizard.php:1195
 msgid "Closed"
 msgstr "Gesloten"
 
@@ -12857,14 +12876,14 @@ msgstr "Jordan Lee"
 #: includes/Core/AssetService.php:1134 includes/Core/AssetService.php:2173
 #: includes/Core/AssetService.php:2390 includes/Core/AssetService.php:2670
 #: includes/Core/AssetService.php:2702 includes/Core/AssetService.php:2724
-#: includes/Core/AssetService.php:2742 includes/Core/PageRouter.php:2113
+#: includes/Core/AssetService.php:2742 includes/Core/PageRouter.php:2116
 #: templates/messages/native.php:241
 #: templates/partials/space-file-single.php:118
 msgid "Something went wrong. Try again."
 msgstr "Er ging iets mis. Probeer het opnieuw."
 
 #: includes/Core/AssetService.php:1152 includes/Core/AssetService.php:1541
-#: includes/Core/AssetService.php:2371 includes/Core/PageRouter.php:2101
+#: includes/Core/AssetService.php:2371 includes/Core/PageRouter.php:2104
 #: templates/blocks/follow-button.php:52 templates/onboarding/index.php:638
 #: templates/partials/follow-button.php:143
 #: templates/parts/hashtag-sidebar-related.php:149
@@ -12875,7 +12894,7 @@ msgstr "Volgen"
 
 #: includes/Core/AssetService.php:1154 includes/Core/AssetService.php:1545
 #: includes/Core/AssetService.php:1648 includes/Core/AssetService.php:2373
-#: includes/Core/PageRouter.php:2103 includes/Privacy/PrivacyTools.php:839
+#: includes/Core/PageRouter.php:2106 includes/Privacy/PrivacyTools.php:839
 #: templates/blocks/follow-button.php:48
 #: templates/partials/connection-button.php:174
 #: templates/parts/member-card.php:497 templates/parts/member-card.php:528
@@ -12900,7 +12919,7 @@ msgstr "Volgverzoek annuleren"
 
 #. translators: %s: the member's public handle.
 #: includes/Core/AssetService.php:1159 includes/Core/AssetService.php:1571
-#: includes/Core/AssetService.php:2538 includes/Core/PageRouter.php:2108
+#: includes/Core/AssetService.php:2538 includes/Core/PageRouter.php:2111
 #, php-format
 msgid "Unfollowed @%s"
 msgstr "Je volgt @%s niet meer"
@@ -12912,21 +12931,21 @@ msgstr "Ongedaan maken"
 
 #. translators: %s: the member's public handle.
 #: includes/Core/AssetService.php:1162 includes/Core/AssetService.php:1550
-#: includes/Core/AssetService.php:2542 includes/Core/PageRouter.php:2112
+#: includes/Core/AssetService.php:2542 includes/Core/PageRouter.php:2115
 #, php-format
 msgid "Follow request to @%s cancelled"
 msgstr "Volgverzoek aan @%s geannuleerd"
 
 #. translators: %s: the member's public handle.
 #: includes/Core/AssetService.php:1164 includes/Core/AssetService.php:1548
-#: includes/Core/AssetService.php:2540 includes/Core/PageRouter.php:2110
+#: includes/Core/AssetService.php:2540 includes/Core/PageRouter.php:2113
 #, php-format
 msgid "Follow request sent to @%s"
 msgstr "Volgverzoek verzonden aan @%s"
 
 #. translators: %s: the member's public handle.
 #: includes/Core/AssetService.php:1166 includes/Core/AssetService.php:1574
-#: includes/Core/AssetService.php:2536 includes/Core/PageRouter.php:2106
+#: includes/Core/AssetService.php:2536 includes/Core/PageRouter.php:2109
 #, php-format
 msgid "Now following @%s"
 msgstr "Je volgt @%s nu"
@@ -13084,7 +13103,7 @@ msgstr "Lid #%s"
 msgid "Loading…"
 msgstr "Laden…"
 
-#: includes/Core/AssetService.php:1296 includes/Onboarding/SetupWizard.php:1499
+#: includes/Core/AssetService.php:1296 includes/Onboarding/SetupWizard.php:1668
 #: templates/directory/members.php:313 templates/partials/composer.php:346
 #: templates/spaces/directory.php:499 assets/js/admin/setup-wizard.js:104
 msgid "Retry"
@@ -13098,7 +13117,7 @@ msgid "Reply"
 msgstr "Antwoorden"
 
 #: includes/Core/AssetService.php:1302 includes/Core/AssetService.php:1559
-#: includes/Core/PageRouter.php:2122 templates/community-admin.php:1019
+#: includes/Core/PageRouter.php:2125 templates/community-admin.php:1019
 #: templates/partials/media-lightbox.php:178 templates/parts/comment.php:185
 #: templates/parts/member-card.php:256
 #: templates/parts/post-options-menu.php:180
@@ -13891,7 +13910,7 @@ msgid "Unmute"
 msgstr "Dempen ongedaan maken"
 
 #: includes/Core/AssetService.php:1558 includes/Core/AssetService.php:1912
-#: includes/Core/AssetService.php:2072 includes/Core/PageRouter.php:2117
+#: includes/Core/AssetService.php:2072 includes/Core/PageRouter.php:2120
 #: templates/partials/media-lightbox.php:181
 #: templates/parts/member-card.php:246
 #: templates/parts/profile-actions-overflow.php:141
@@ -13968,12 +13987,12 @@ msgstr "Kon dempstatus niet bijwerken. Probeer het opnieuw."
 
 #. translators: %s: member display name.
 #: includes/Core/AssetService.php:1604 includes/Core/AssetService.php:1910
-#: includes/Core/PageRouter.php:2077
+#: includes/Core/PageRouter.php:2080
 #, php-format
 msgid "Block %s?"
 msgstr "%s blokkeren?"
 
-#: includes/Core/AssetService.php:1605 includes/Core/PageRouter.php:2078
+#: includes/Core/AssetService.php:1605 includes/Core/PageRouter.php:2081
 msgid "Block this member?"
 msgstr "Dit lid blokkeren?"
 
@@ -15233,7 +15252,7 @@ msgstr "Niet meer gevolgd"
 msgid "Could not unfollow. Try again."
 msgstr "Stoppen met volgen mislukt. Probeer het opnieuw."
 
-#: includes/Core/AssetService.php:2123 includes/Core/PageRouter.php:2143
+#: includes/Core/AssetService.php:2123 includes/Core/PageRouter.php:2146
 msgid "Add a personal message to your connection request, or send it without one."
 msgstr "Voeg een persoonlijk bericht toe aan je connectieverzoek, of verstuur het zonder."
 
@@ -16181,7 +16200,7 @@ msgstr "Formulieren voor inloggen, registreren en wachtwoord herstellen."
 msgid "First-run member setup flow."
 msgstr "Installatieflow voor nieuwe leden."
 
-#: includes/Core/CoreHubs.php:95 includes/Core/PageRouter.php:1345
+#: includes/Core/CoreHubs.php:95 includes/Core/PageRouter.php:1348
 #: templates/parts/settings-nav.php:56
 msgid "Community Admin"
 msgstr "Community-beheer"
@@ -16817,52 +16836,52 @@ msgstr "Gemelde ruimte bekijken"
 msgid "View reported item"
 msgstr "Gemeld item bekijken"
 
-#: includes/Core/PageRouter.php:204
+#: includes/Core/PageRouter.php:207
 msgid "Looking for people, spaces or community posts?"
 msgstr "Op zoek naar leden, ruimtes of community-berichten?"
 
 #. translators: %s: the search terms.
-#: includes/Core/PageRouter.php:207
+#: includes/Core/PageRouter.php:210
 #, php-format
 msgid "See community results for &#8220;%s&#8221;"
 msgstr "Bekijk community-resultaten voor &#8220;%s&#8221;"
 
-#: includes/Core/PageRouter.php:1356 templates/auth/login.php:264
+#: includes/Core/PageRouter.php:1359 templates/auth/login.php:264
 msgid "Create an account"
 msgstr "Maak een account aan"
 
-#: includes/Core/PageRouter.php:1358
+#: includes/Core/PageRouter.php:1361
 msgid "Verify your email"
 msgstr "Verifieer je e-mail"
 
-#: includes/Core/PageRouter.php:1360
+#: includes/Core/PageRouter.php:1363
 msgid "Connect the app"
 msgstr "App verbinden"
 
-#: includes/Core/PageRouter.php:1376 templates/moderation/account-status.php:84
+#: includes/Core/PageRouter.php:1379 templates/moderation/account-status.php:84
 #: templates/parts/settings-account-fields.php:379
 msgid "Account status"
 msgstr "Accountstatus"
 
-#: includes/Core/PageRouter.php:1382
+#: includes/Core/PageRouter.php:1385
 #: templates/parts/search-result-section-hashtags.php:126
 #: assets/js/shell/extras.js:281
 msgid "Hashtag"
 msgstr "Hashtag"
 
 #. translators: 1: section name (Settings/Members/About/Moderation), 2: space name.
-#: includes/Core/PageRouter.php:1432
+#: includes/Core/PageRouter.php:1435
 #, php-format
 msgid "%1$s · %2$s"
 msgstr "%1$s · %2$s"
 
 #. translators: %s: space name.
-#: includes/Core/PageRouter.php:1439
+#: includes/Core/PageRouter.php:1442
 #, php-format
 msgid "%s · Spaces"
 msgstr "%s · Ruimtes"
 
-#: includes/Core/PageRouter.php:1471 templates/parts/notifications-hero.php:118
+#: includes/Core/PageRouter.php:1474 templates/parts/notifications-hero.php:118
 #: templates/parts/notifications-hero.php:120
 #: templates/parts/notifications-sidecard-prefs.php:66
 #: templates/parts/space-hero.php:248
@@ -16870,162 +16889,162 @@ msgid "Notification preferences"
 msgstr "Meldingsvoorkeuren"
 
 #. translators: %s: unread notification count (formatted, e.g. "3" or "99+").
-#: includes/Core/PageRouter.php:1491
+#: includes/Core/PageRouter.php:1494
 #, php-format
 msgid "Notifications (%s)"
 msgstr "Meldingen (%s)"
 
 #. translators: %s: search query string.
-#: includes/Core/PageRouter.php:1509
+#: includes/Core/PageRouter.php:1512
 #, php-format
 msgid "Search: %s"
 msgstr "Zoeken: %s"
 
 #. translators: %s: member display name.
-#: includes/Core/PageRouter.php:1524 templates/profile/edit.php:352
+#: includes/Core/PageRouter.php:1527 templates/profile/edit.php:352
 #, php-format
 msgid "Edit Profile · %s"
 msgstr "Profiel bewerken · %s"
 
 #. translators: %s: member display name.
-#: includes/Core/PageRouter.php:1525 includes/Nav/ShellNavService.php:128
+#: includes/Core/PageRouter.php:1528 includes/Nav/ShellNavService.php:128
 #: includes/Nav/UserLinks.php:76
 msgid "Edit Profile"
 msgstr "Profiel bewerken"
 
 #. translators: %s: member display name.
-#: includes/Core/PageRouter.php:1528
+#: includes/Core/PageRouter.php:1531
 #, php-format
 msgid "%s · Profile"
 msgstr "%s · Profiel"
 
-#: includes/Core/PageRouter.php:2069
+#: includes/Core/PageRouter.php:2072
 msgid "Show more"
 msgstr "Meer tonen"
 
-#: includes/Core/PageRouter.php:2070
+#: includes/Core/PageRouter.php:2073
 msgid "Show less"
 msgstr "Minder tonen"
 
-#: includes/Core/PageRouter.php:2079
+#: includes/Core/PageRouter.php:2082
 msgid "Blocking this person will:"
 msgstr "Deze persoon blokkeren zal:"
 
-#: includes/Core/PageRouter.php:2080
+#: includes/Core/PageRouter.php:2083
 msgid "Hide their posts, comments, reactions and profile from you, and yours from them."
 msgstr "Verberg hun berichten, reacties, emoji-reacties en profiel voor jou, en die van jou voor hen."
 
-#: includes/Core/PageRouter.php:2081
+#: includes/Core/PageRouter.php:2084
 msgid "Stop them following, messaging, inviting or notifying you."
 msgstr "Voorkom dat ze je volgen, berichten sturen, uitnodigen of meldingen sturen."
 
-#: includes/Core/PageRouter.php:2082
+#: includes/Core/PageRouter.php:2085
 msgid "Remove any connection or follow between you."
 msgstr "Verwijder elke connectie of volgrelatie tussen jullie."
 
-#: includes/Core/PageRouter.php:2094
+#: includes/Core/PageRouter.php:2097
 msgid "You can unblock from your settings at any time."
 msgstr "Je kunt de blokkade op elk moment opheffen via je instellingen."
 
 #. translators: %s: the member's display name
-#: includes/Core/PageRouter.php:2097
+#: includes/Core/PageRouter.php:2100
 #, php-format
 msgid "Remove your connection with %s?"
 msgstr "Je connectie met %s verwijderen?"
 
-#: includes/Core/PageRouter.php:2098
+#: includes/Core/PageRouter.php:2101
 msgid "Remove this connection?"
 msgstr "Deze connectie verwijderen?"
 
-#: includes/Core/PageRouter.php:2099
+#: includes/Core/PageRouter.php:2102
 msgid "To connect again you will need to send a new request and wait for them to accept."
 msgstr "Om opnieuw verbinding te maken, moet je een nieuw verzoek sturen en wachten tot het wordt geaccepteerd."
 
-#: includes/Core/PageRouter.php:2100
+#: includes/Core/PageRouter.php:2103
 msgid "Remove connection"
 msgstr "Connectie verwijderen"
 
-#: includes/Core/PageRouter.php:2114
+#: includes/Core/PageRouter.php:2117
 msgid "That is not possible any more. Reload the page to see the latest."
 msgstr "Dat kan niet meer. Laad de pagina opnieuw om de laatste stand te zien."
 
 #. translators: %d: page number of a document preview.
-#: includes/Core/PageRouter.php:2116
+#: includes/Core/PageRouter.php:2119
 #, php-format
 msgid "Page %d"
 msgstr "Pagina %d"
 
-#: includes/Core/PageRouter.php:2123
+#: includes/Core/PageRouter.php:2126
 msgid "Reports are reviewed by moderators. The person you report is not notified."
 msgstr "Meldingen worden beoordeeld door moderators. De persoon die je meldt, wordt niet op de hoogte gesteld."
 
-#: includes/Core/PageRouter.php:2124
+#: includes/Core/PageRouter.php:2127
 msgid "Submit report"
 msgstr "Melding indienen"
 
-#: includes/Core/PageRouter.php:2126
+#: includes/Core/PageRouter.php:2129
 msgid "Additional details (optional)"
 msgstr "Aanvullende details (optioneel)"
 
-#: includes/Core/PageRouter.php:2127
+#: includes/Core/PageRouter.php:2130
 msgid "Tell us more about what you saw…"
 msgstr "Vertel ons meer over wat je zag…"
 
-#: includes/Core/PageRouter.php:2135
+#: includes/Core/PageRouter.php:2138
 #: includes/Moderation/ModerationService.php:126
 #: includes/Moderation/ModerationService.php:209
 #: assets/js/media/lightbox.js:835
 msgid "Spam"
 msgstr "Spam"
 
-#: includes/Core/PageRouter.php:2136
+#: includes/Core/PageRouter.php:2139
 #: includes/Moderation/ModerationService.php:127
 #: assets/js/media/lightbox.js:836
 msgid "Harassment or hate speech"
 msgstr "Pesterij of haatzaaiende taal"
 
-#: includes/Core/PageRouter.php:2137
+#: includes/Core/PageRouter.php:2140
 #: includes/Moderation/ModerationService.php:128
 #: includes/Moderation/ModerationService.php:211
 #: assets/js/media/lightbox.js:840
 msgid "Misinformation"
 msgstr "Desinformatie"
 
-#: includes/Core/PageRouter.php:2138
+#: includes/Core/PageRouter.php:2141
 #: includes/Moderation/ModerationService.php:129
 msgid "Inappropriate content"
 msgstr "Ongepaste inhoud"
 
-#: includes/Core/PageRouter.php:2139
+#: includes/Core/PageRouter.php:2142
 #: includes/Moderation/ModerationService.php:131
 #: includes/Moderation/ModerationService.php:214
 #: includes/Moderation/ModerationService.php:2443
 msgid "Impersonation"
 msgstr "Identiteitsfraude"
 
-#: includes/Core/PageRouter.php:2140
+#: includes/Core/PageRouter.php:2143
 #: includes/Moderation/ModerationService.php:132
 #: assets/js/media/lightbox.js:841
 msgid "Something else"
 msgstr "Iets anders"
 
-#: includes/Core/PageRouter.php:2142
+#: includes/Core/PageRouter.php:2145
 msgid "Add a note"
 msgstr "Voeg een notitie toe"
 
-#: includes/Core/PageRouter.php:2144
+#: includes/Core/PageRouter.php:2147
 msgid "Send request"
 msgstr "Verzoek versturen"
 
-#: includes/Core/PageRouter.php:2145
+#: includes/Core/PageRouter.php:2148
 msgid "For example: We met at the design meetup: I’d love to stay connected."
 msgstr "Bijvoorbeeld: we hebben elkaar op de designmeetup ontmoet, ik blijf graag in contact."
 
-#: includes/Core/PageRouter.php:2147
+#: includes/Core/PageRouter.php:2150
 msgid "Could not update. Try again."
 msgstr "Kon niet bijwerken. Probeer het opnieuw."
 
-#: includes/Core/PageRouter.php:4099 includes/Privacy/PrivacyTools.php:1277
+#: includes/Core/PageRouter.php:4102 includes/Privacy/PrivacyTools.php:1277
 #: templates/parts/settings-privacy-fields.php:172
 #: templates/parts/space-settings-panel-privacy.php:70
 #: templates/spaces/settings.php:604
@@ -18698,7 +18717,7 @@ msgstr "Dit lid is momenteel niet geschorst."
 
 #: includes/Moderation/ModerationService.php:2840
 #: includes/Moderation/ModerationService.php:2879
-#: includes/Onboarding/SetupWizard.php:478
+#: includes/Onboarding/SetupWizard.php:494
 msgid "Insufficient permissions."
 msgstr "Onvoldoende machtigingen."
 
@@ -20001,224 +20020,236 @@ msgstr "Zeg wat er zou gebeuren zonder het te doen."
 msgid "Pages to create: %s."
 msgstr "Aan te maken pagina's: %s."
 
-#: includes/Onboarding/SetupWizard.php:76
+#: includes/Onboarding/SetupWizard.php:81
 msgid "BuddyNext Setup"
 msgstr "BuddyNext-instellingen"
 
-#: includes/Onboarding/SetupWizard.php:160
-msgid "Branding"
-msgstr "Branding"
-
-#: includes/Onboarding/SetupWizard.php:180
-msgid "Pages"
-msgstr "Pagina's"
-
-#: includes/Onboarding/SetupWizard.php:185
+#: includes/Onboarding/SetupWizard.php:167
 msgid "Addons"
 msgstr "Add-ons"
 
+#: includes/Onboarding/SetupWizard.php:172
+msgid "Theme"
+msgstr "Thema"
+
+#: includes/Onboarding/SetupWizard.php:177
+msgid "Branding"
+msgstr "Branding"
+
+#: includes/Onboarding/SetupWizard.php:197
+msgid "Pages"
+msgstr "Pagina's"
+
 #. translators: %s: link to resume the setup wizard.
-#: includes/Onboarding/SetupWizard.php:457
+#: includes/Onboarding/SetupWizard.php:473
 #, php-format
 msgid "Your setup progress is saved. %s"
 msgstr "Je voortgang bij het instellen is opgeslagen. %s"
 
-#: includes/Onboarding/SetupWizard.php:458
+#: includes/Onboarding/SetupWizard.php:474
 msgid "Continue setup"
 msgstr "Instellen voortzetten"
 
-#: includes/Onboarding/SetupWizard.php:465
+#: includes/Onboarding/SetupWizard.php:481
 msgid "Setup complete. Your community is ready."
 msgstr "Instellen voltooid. Je community is klaar."
 
-#: includes/Onboarding/SetupWizard.php:768
+#: includes/Onboarding/SetupWizard.php:865
 msgid "Finish setup"
 msgstr "Instellingen voltooien"
 
-#: includes/Onboarding/SetupWizard.php:768 templates/auth/verify.php:173
+#: includes/Onboarding/SetupWizard.php:865 templates/auth/verify.php:173
 #: templates/onboarding/index.php:406 templates/onboarding/index.php:471
 #: templates/onboarding/index.php:563 templates/onboarding/index.php:665
 #: templates/onboarding/index.php:775 templates/onboarding/prompt.php:24
 msgid "Continue"
 msgstr "Doorgaan"
 
-#: includes/Onboarding/SetupWizard.php:780
+#: includes/Onboarding/SetupWizard.php:877
 msgid "BuddyNext setup"
 msgstr "BuddyNext-instellingen"
 
-#: includes/Onboarding/SetupWizard.php:782
+#: includes/Onboarding/SetupWizard.php:879
 msgid "Setup progress"
 msgstr "Voortgang instellingen"
 
 #. translators: 1: current step number, 2: total step count.
-#: includes/Onboarding/SetupWizard.php:787 templates/onboarding/index.php:205
+#: includes/Onboarding/SetupWizard.php:884 templates/onboarding/index.php:205
 #, php-format
 msgid "Step %1$d of %2$d"
 msgstr "Stap %1$d van %2$d"
 
-#: includes/Onboarding/SetupWizard.php:805
+#: includes/Onboarding/SetupWizard.php:902
 msgid "Save & exit"
 msgstr "Opslaan en afsluiten"
 
-#: includes/Onboarding/SetupWizard.php:810
+#: includes/Onboarding/SetupWizard.php:907
 msgid "Setup steps"
 msgstr "Instellingsstappen"
 
-#: includes/Onboarding/SetupWizard.php:886 templates/onboarding/index.php:456
+#: includes/Onboarding/SetupWizard.php:983 templates/onboarding/index.php:456
 #: templates/onboarding/index.php:549 templates/onboarding/index.php:651
 #: templates/onboarding/index.php:748
 msgid "Back"
 msgstr "Terug"
 
-#: includes/Onboarding/SetupWizard.php:892
+#: includes/Onboarding/SetupWizard.php:989
 msgid "Skip this step"
 msgstr "Deze stap overslaan"
 
-#: includes/Onboarding/SetupWizard.php:949
+#: includes/Onboarding/SetupWizard.php:1058
+msgid "BuddyX could not be installed. Keep your theme for now, or try again."
+msgstr "BuddyX kon niet worden geïnstalleerd. Behoud voorlopig je thema of probeer het opnieuw."
+
+#: includes/Onboarding/SetupWizard.php:1069
+msgid "Installed from WordPress.org. You can switch back any time under Appearance."
+msgstr "Wordt geïnstalleerd vanaf WordPress.org. Je kunt altijd terug naar je thema via Weergave."
+
+#: includes/Onboarding/SetupWizard.php:1120
 msgid "What should your community be called?"
 msgstr "Hoe moet je community heten?"
 
-#: includes/Onboarding/SetupWizard.php:950
+#: includes/Onboarding/SetupWizard.php:1121
 msgid "A name and a single brand colour. You can refine the rest of your theme later."
 msgstr "Een naam en één merkkleur. Je kunt de rest van je thema later verfijnen."
 
-#: includes/Onboarding/SetupWizard.php:951
+#: includes/Onboarding/SetupWizard.php:1122
 msgid "Editable later in Settings → Appearance."
 msgstr "Later aan te passen via Instellingen → Weergave."
 
-#: includes/Onboarding/SetupWizard.php:968
+#: includes/Onboarding/SetupWizard.php:1139
 msgid "Shown in headers, emails, and the browser tab."
 msgstr "Wordt getoond in koppen, e-mails en het browsertabblad."
 
-#: includes/Onboarding/SetupWizard.php:972
+#: includes/Onboarding/SetupWizard.php:1143
 #: includes/Spaces/CoreSpaceFields.php:82
 #: templates/parts/space-settings-panel-general.php:299
 msgid "Brand colour"
 msgstr "Merkkleur"
 
-#: includes/Onboarding/SetupWizard.php:986
+#: includes/Onboarding/SetupWizard.php:1157
 msgid "Used for primary buttons, links, and focus states."
 msgstr "Gebruikt voor primaire knoppen, links en focusstatus."
 
-#: includes/Onboarding/SetupWizard.php:1002
+#: includes/Onboarding/SetupWizard.php:1173
 msgid "Who can join your community?"
 msgstr "Wie kan lid worden van je community?"
 
-#: includes/Onboarding/SetupWizard.php:1003
+#: includes/Onboarding/SetupWizard.php:1174
 msgid "Pick how new members get in. You can tighten or loosen this any time."
 msgstr "Kies hoe nieuwe leden zich kunnen aanmelden. Je kunt dit op elk moment aanpassen."
 
-#: includes/Onboarding/SetupWizard.php:1004
+#: includes/Onboarding/SetupWizard.php:1175
 msgid "Editable later in People → Registration & Login."
 msgstr "Later te wijzigen onder Personen → Registratie en inloggen."
 
-#: includes/Onboarding/SetupWizard.php:1009
+#: includes/Onboarding/SetupWizard.php:1180
 msgid "Open registration"
 msgstr "Open registratie"
 
-#: includes/Onboarding/SetupWizard.php:1010
+#: includes/Onboarding/SetupWizard.php:1181
 msgid "Anyone can sign up directly. Best for public communities."
 msgstr "Iedereen kan zich direct aanmelden. Het beste voor openbare communities."
 
-#: includes/Onboarding/SetupWizard.php:1014
+#: includes/Onboarding/SetupWizard.php:1185
 msgid "Invite only"
 msgstr "Alleen op uitnodiging"
 
-#: includes/Onboarding/SetupWizard.php:1015
+#: includes/Onboarding/SetupWizard.php:1186
 msgid "New members need an invite link to join. Best for private circles."
 msgstr "Nieuwe leden hebben een uitnodigingslink nodig om lid te worden. Het beste voor besloten groepen."
 
-#: includes/Onboarding/SetupWizard.php:1019
+#: includes/Onboarding/SetupWizard.php:1190
 msgid "Admin approval"
 msgstr "Goedkeuring door beheerder"
 
-#: includes/Onboarding/SetupWizard.php:1020
+#: includes/Onboarding/SetupWizard.php:1191
 msgid "Anyone can apply, but admins review each request. Best when curation matters."
 msgstr "Iedereen kan zich aanmelden, maar beheerders beoordelen elk verzoek. Het beste wanneer curatie belangrijk is."
 
-#: includes/Onboarding/SetupWizard.php:1025
+#: includes/Onboarding/SetupWizard.php:1196
 msgid "Nobody can create an account. Members are added by an admin."
 msgstr "Niemand kan een account aanmaken. Leden worden door een beheerder toegevoegd."
 
-#: includes/Onboarding/SetupWizard.php:1063
+#: includes/Onboarding/SetupWizard.php:1234
 msgid "Members must confirm their email before they can post or react."
 msgstr "Leden moeten hun e-mailadres bevestigen voordat ze kunnen posten of reageren."
 
-#: includes/Onboarding/SetupWizard.php:1092
+#: includes/Onboarding/SetupWizard.php:1263
 msgid "Only switch this on if this site can send email. If it cannot, every new member is stuck at signup with no way in."
 msgstr "Zet dit alleen aan als deze site e-mail kan versturen. Als dat niet lukt, komen nieuwe leden bij het aanmelden vast te zitten."
 
-#: includes/Onboarding/SetupWizard.php:1094
+#: includes/Onboarding/SetupWizard.php:1265
 msgid "Send yourself a test email first"
 msgstr "Stuur eerst een testmail naar jezelf"
 
-#: includes/Onboarding/SetupWizard.php:1109
+#: includes/Onboarding/SetupWizard.php:1280
 msgid "Require login to view the community. Leave off for a public community anyone can browse."
 msgstr "Vereis inloggen om de community te bekijken. Laat dit uit voor een openbare community die iedereen kan bekijken."
 
-#: includes/Onboarding/SetupWizard.php:1135
+#: includes/Onboarding/SetupWizard.php:1306
 msgid "What member profiles include"
 msgstr "Wat ledenprofielen bevatten"
 
-#: includes/Onboarding/SetupWizard.php:1136
+#: includes/Onboarding/SetupWizard.php:1307
 msgid "These field groups are set up and ready. Add, rename, reorder or remove any of them whenever you like: nothing here is fixed."
 msgstr "Deze veldgroepen zijn ingesteld en klaar voor gebruik. Voeg ze toe, hernoem ze, verplaats ze of verwijder ze wanneer je wilt: niets hiervan ligt vast."
 
-#: includes/Onboarding/SetupWizard.php:1137
+#: includes/Onboarding/SetupWizard.php:1308
 msgid "Manage them in People → Members directory → Profile Fields."
 msgstr "Beheer ze onder Personen → Ledengids → Profielvelden."
 
-#: includes/Onboarding/SetupWizard.php:1162
+#: includes/Onboarding/SetupWizard.php:1333
 msgid "Headline, bio, location, website, pronouns"
 msgstr "Kop, bio, locatie, website, voornaamwoorden"
 
-#: includes/Onboarding/SetupWizard.php:1166
+#: includes/Onboarding/SetupWizard.php:1337
 msgid "Topic picks that power people and space suggestions"
 msgstr "Onderwerpkeuzes die suggesties voor leden en ruimtes mogelijk maken"
 
-#: includes/Onboarding/SetupWizard.php:1212
+#: includes/Onboarding/SetupWizard.php:1383
 msgid "Social Links"
 msgstr "Sociale links"
 
-#: includes/Onboarding/SetupWizard.php:1214
+#: includes/Onboarding/SetupWizard.php:1385
 msgid "Twitter/X, LinkedIn, GitHub, Instagram, YouTube"
 msgstr "Twitter/X, LinkedIn, GitHub, Instagram, YouTube"
 
-#: includes/Onboarding/SetupWizard.php:1225
+#: includes/Onboarding/SetupWizard.php:1396
 msgid "Work Experience"
 msgstr "Werkervaring"
 
-#: includes/Onboarding/SetupWizard.php:1227
+#: includes/Onboarding/SetupWizard.php:1398
 msgid "Company, job title, start and end dates - repeatable entries"
 msgstr "Bedrijf, functietitel, start- en einddatums - herhaalbare items"
 
-#: includes/Onboarding/SetupWizard.php:1230
+#: includes/Onboarding/SetupWizard.php:1401
 msgid "Company"
 msgstr "Bedrijf"
 
-#: includes/Onboarding/SetupWizard.php:1231
+#: includes/Onboarding/SetupWizard.php:1402
 msgid "Job Title"
 msgstr "Functietitel"
 
-#: includes/Onboarding/SetupWizard.php:1232
+#: includes/Onboarding/SetupWizard.php:1403
 #: includes/Spaces/CoreSpaceFields.php:99
 #: templates/parts/space-settings-panel-general.php:259
 msgid "Location"
 msgstr "Locatie"
 
-#: includes/Onboarding/SetupWizard.php:1233
+#: includes/Onboarding/SetupWizard.php:1404
 msgid "Start Date"
 msgstr "Startdatum"
 
-#: includes/Onboarding/SetupWizard.php:1234
+#: includes/Onboarding/SetupWizard.php:1405
 msgid "End Date"
 msgstr "Einddatum"
 
-#: includes/Onboarding/SetupWizard.php:1235
+#: includes/Onboarding/SetupWizard.php:1406
 msgid "Currently Working"
 msgstr "Momenteel werkzaam"
 
-#: includes/Onboarding/SetupWizard.php:1236
+#: includes/Onboarding/SetupWizard.php:1407
 #: templates/partials/create-space-modal.php:216
 #: templates/partials/media-tab.php:275
 #: templates/parts/space-settings-panel-general.php:246
@@ -20226,188 +20257,188 @@ msgstr "Momenteel werkzaam"
 msgid "Description"
 msgstr "Beschrijving"
 
-#: includes/Onboarding/SetupWizard.php:1240
+#: includes/Onboarding/SetupWizard.php:1411
 msgid "Education"
 msgstr "Opleiding"
 
-#: includes/Onboarding/SetupWizard.php:1242
+#: includes/Onboarding/SetupWizard.php:1413
 msgid "Institution, degree, field of study - repeatable entries"
 msgstr "Instelling, graad, studierichting - herhaalbare items"
 
-#: includes/Onboarding/SetupWizard.php:1245
+#: includes/Onboarding/SetupWizard.php:1416
 msgid "Institution"
 msgstr "Instelling"
 
-#: includes/Onboarding/SetupWizard.php:1246
+#: includes/Onboarding/SetupWizard.php:1417
 msgid "Degree"
 msgstr "Graad"
 
-#: includes/Onboarding/SetupWizard.php:1247
+#: includes/Onboarding/SetupWizard.php:1418
 msgid "Field of Study"
 msgstr "Studierichting"
 
-#: includes/Onboarding/SetupWizard.php:1248
+#: includes/Onboarding/SetupWizard.php:1419
 msgid "Start Year"
 msgstr "Startjaar"
 
-#: includes/Onboarding/SetupWizard.php:1249
+#: includes/Onboarding/SetupWizard.php:1420
 msgid "End Year"
 msgstr "Eindjaar"
 
-#: includes/Onboarding/SetupWizard.php:1250
+#: includes/Onboarding/SetupWizard.php:1421
 msgid "Currently Attending"
 msgstr "Volg ik momenteel"
 
-#: includes/Onboarding/SetupWizard.php:1254
-#: includes/Onboarding/SetupWizard.php:1259
+#: includes/Onboarding/SetupWizard.php:1425
+#: includes/Onboarding/SetupWizard.php:1430
 msgid "Skills"
 msgstr "Vaardigheden"
 
-#: includes/Onboarding/SetupWizard.php:1256
+#: includes/Onboarding/SetupWizard.php:1427
 msgid "A free-text skills field, searchable in the member directory"
 msgstr "Een vrij tekstveld voor vaardigheden, doorzoekbaar in de ledengids"
 
-#: includes/Onboarding/SetupWizard.php:1279
+#: includes/Onboarding/SetupWizard.php:1450
 msgid "Help & Support"
 msgstr "Help & Support"
 
-#: includes/Onboarding/SetupWizard.php:1280
+#: includes/Onboarding/SetupWizard.php:1451
 msgid "Off-topic"
 msgstr "Off-topic"
 
-#: includes/Onboarding/SetupWizard.php:1284
+#: includes/Onboarding/SetupWizard.php:1455
 msgid "How should spaces be organised?"
 msgstr "Hoe wil je ruimtes indelen?"
 
-#: includes/Onboarding/SetupWizard.php:1285
+#: includes/Onboarding/SetupWizard.php:1456
 msgid "Spaces are themed rooms (Help, Announcements, Off-topic…). Pick a few starter categories to sort them into."
 msgstr "Ruimtes zijn thematische kamers (Hulp, Aankondigingen, Off-topic…). Kies een paar startcategorieën om ze in te delen."
 
-#: includes/Onboarding/SetupWizard.php:1286
+#: includes/Onboarding/SetupWizard.php:1457
 msgid "Editable later in Spaces → Categories."
 msgstr "Later te bewerken via Ruimtes → Categorieën."
 
-#: includes/Onboarding/SetupWizard.php:1291
+#: includes/Onboarding/SetupWizard.php:1462
 msgid "Starter categories"
 msgstr "Startcategorieën"
 
-#: includes/Onboarding/SetupWizard.php:1298
+#: includes/Onboarding/SetupWizard.php:1469
 msgid "General, Announcements, Help & Support"
 msgstr "Algemeen, Aankondigingen, Help & Support"
 
-#: includes/Onboarding/SetupWizard.php:1301
+#: includes/Onboarding/SetupWizard.php:1472
 msgid "Comma-separated. Leave blank to set up categories later."
 msgstr "Kommagescheiden. Laat leeg om categorieën later in te stellen."
 
-#: includes/Onboarding/SetupWizard.php:1325
-#: includes/Onboarding/SetupWizard.php:1716
+#: includes/Onboarding/SetupWizard.php:1496
+#: includes/Onboarding/SetupWizard.php:1887
 msgid "Community Feed"
 msgstr "Community-feed"
 
-#: includes/Onboarding/SetupWizard.php:1329
+#: includes/Onboarding/SetupWizard.php:1500
 msgid "Main activity stream for your community."
 msgstr "Belangrijkste activiteitenstroom voor je community."
 
-#: includes/Onboarding/SetupWizard.php:1336
+#: includes/Onboarding/SetupWizard.php:1507
 msgid "Browse and search community members."
 msgstr "Blader door en zoek naar leden van je community."
 
-#: includes/Onboarding/SetupWizard.php:1343
+#: includes/Onboarding/SetupWizard.php:1514
 msgid "Browse and join community spaces."
 msgstr "Blader door de ruimtes van je community en word lid."
 
-#: includes/Onboarding/SetupWizard.php:1348
+#: includes/Onboarding/SetupWizard.php:1519
 msgid "Set up the pages members will visit"
 msgstr "Stel de pagina's in die je leden gaan bezoeken"
 
-#: includes/Onboarding/SetupWizard.php:1349
+#: includes/Onboarding/SetupWizard.php:1520
 msgid "BuddyNext needs a few core pages to host the feed, member directory, and spaces. We’ll create them with sensible URLs: adjust if you need to."
 msgstr "BuddyNext heeft een paar kernpagina's nodig voor de feed, de ledengids en de ruimtes. We maken ze aan met logische URL's; pas ze aan als dat nodig is."
 
-#: includes/Onboarding/SetupWizard.php:1350
+#: includes/Onboarding/SetupWizard.php:1521
 msgid "Slugs editable later in Settings → Pages."
 msgstr "Slugs later te bewerken via Instellingen → Pagina's."
 
 #. translators: %s: page title
-#: includes/Onboarding/SetupWizard.php:1385
+#: includes/Onboarding/SetupWizard.php:1556
 #, php-format
 msgid "Create the %s page"
 msgstr "Maak de pagina %s aan"
 
 #. translators: %s: page title
-#: includes/Onboarding/SetupWizard.php:1409
+#: includes/Onboarding/SetupWizard.php:1580
 #, php-format
 msgid "URL slug for %s"
 msgstr "URL-slug voor %s"
 
-#: includes/Onboarding/SetupWizard.php:1442
+#: includes/Onboarding/SetupWizard.php:1613
 msgid "Make the community feed my home page"
 msgstr "Gebruik de community-feed als mijn startpagina"
 
-#: includes/Onboarding/SetupWizard.php:1443
+#: includes/Onboarding/SetupWizard.php:1614
 msgid "Visitors land on the activity feed instead of the default blog. Change it any time in Settings → Reading."
 msgstr "Bezoekers komen terecht op de activiteitenfeed in plaats van op de standaardblog. Je kunt dit altijd wijzigen via Instellingen → Lezen."
 
-#: includes/Onboarding/SetupWizard.php:1480
+#: includes/Onboarding/SetupWizard.php:1649
 msgid "What’s powering your community?"
 msgstr "Wat drijft je community aan?"
 
-#: includes/Onboarding/SetupWizard.php:1482
+#: includes/Onboarding/SetupWizard.php:1651
 msgid "These companion plugins extend BuddyNext. Tick only the ones you want: Continue installs and activates those, and nothing else. You can add the rest any time."
 msgstr "Deze aanvullende plug-ins breiden BuddyNext uit. Vink alleen de plug-ins aan die je wilt: met Doorgaan installeer en activeer je alleen die. Je kunt de rest altijd later toevoegen."
 
-#: includes/Onboarding/SetupWizard.php:1483
+#: includes/Onboarding/SetupWizard.php:1652
 msgid "These companion plugins extend BuddyNext. Anything already active integrates automatically."
 msgstr "Deze aanvullende plug-ins breiden BuddyNext uit. Alles wat al actief is, integreert automatisch."
 
-#: includes/Onboarding/SetupWizard.php:1485
+#: includes/Onboarding/SetupWizard.php:1654
 msgid "Installs the free editions from wbcomdesigns.com. You can manage them later under Plugins."
 msgstr "Installeert de gratis versies van wbcomdesigns.com. Je kunt ze later beheren onder Plugins."
 
-#: includes/Onboarding/SetupWizard.php:1486
+#: includes/Onboarding/SetupWizard.php:1655
 msgid "Ask an administrator to install these, or add them later from Plugins."
 msgstr "Vraag een beheerder om deze te installeren, of voeg ze later toe via Plugins."
 
-#: includes/Onboarding/SetupWizard.php:1495 assets/js/admin/settings.js:349
-#: assets/js/admin/setup-wizard.js:101
+#: includes/Onboarding/SetupWizard.php:1664 assets/js/admin/settings.js:349
+#: assets/js/admin/setup-wizard.js:101 assets/js/admin/setup-wizard.js:213
 msgid "Installing…"
 msgstr "Bezig met installeren…"
 
-#: includes/Onboarding/SetupWizard.php:1496
+#: includes/Onboarding/SetupWizard.php:1665
 msgid "Activating…"
 msgstr "Activeren…"
 
-#: includes/Onboarding/SetupWizard.php:1544
+#: includes/Onboarding/SetupWizard.php:1715
 msgid "Installed: will activate"
 msgstr "Geïnstalleerd: wordt geactiveerd"
 
-#: includes/Onboarding/SetupWizard.php:1549
+#: includes/Onboarding/SetupWizard.php:1720
 msgid "Will download"
 msgstr "Wordt gedownload"
 
-#: includes/Onboarding/SetupWizard.php:1578
+#: includes/Onboarding/SetupWizard.php:1749
 msgid "Your community is ready."
 msgstr "Je community is klaar."
 
-#: includes/Onboarding/SetupWizard.php:1579
+#: includes/Onboarding/SetupWizard.php:1750
 msgid "Everything is configured. Open your dashboard to start inviting members, or jump to the front-end to see what they’ll see."
 msgstr "Alles is ingesteld. Open je dashboard om leden uit te nodigen, of bekijk de voorkant om te zien wat zij zien."
 
 #. translators: 1: member count, 2: space count, 3: post count.
-#: includes/Onboarding/SetupWizard.php:1590
+#: includes/Onboarding/SetupWizard.php:1761
 #, php-format
 msgid "Sample content added: %1$d members, %2$d spaces, %3$d posts. Remove it anytime from Settings > Tools > Demo data."
 msgstr "Voorbeeldinhoud toegevoegd: %1$d leden, %2$d ruimtes, %3$d berichten. Verwijder die wanneer je wilt via Instellingen > Hulpmiddelen > Demogegevens."
 
-#: includes/Onboarding/SetupWizard.php:1599
+#: includes/Onboarding/SetupWizard.php:1770
 msgid "New community feeling empty? Add sample members, spaces, and posts to visualise the layout. You can remove it cleanly later from Settings > Tools > Demo data."
 msgstr "Voelt je nieuwe community leeg? Voeg voorbeeldleden, ruimtes en berichten toe om de opmaak te zien. Je kunt ze later netjes verwijderen via Instellingen > Hulpmiddelen > Demogegevens."
 
-#: includes/Onboarding/SetupWizard.php:1620
+#: includes/Onboarding/SetupWizard.php:1791
 msgid "Add sample content"
 msgstr "Voorbeeldinhoud toevoegen"
 
-#: includes/Onboarding/SetupWizard.php:1627
+#: includes/Onboarding/SetupWizard.php:1798
 msgid "Go to dashboard"
 msgstr "Naar dashboard"
 
@@ -22614,15 +22645,15 @@ msgstr "Koppelen…"
 msgid "Not you? Sign in as someone else"
 msgstr "Ben jij dat niet? Log in als iemand anders"
 
-#: templates/auth/connect-app.php:155
+#: templates/auth/connect-app.php:154
 msgid "Connected. Opening the app…"
 msgstr "Gekoppeld. De app wordt geopend…"
 
-#: templates/auth/connect-app.php:158
+#: templates/auth/connect-app.php:157
 msgid "Open the app"
 msgstr "App openen"
 
-#: templates/auth/connect-app.php:161
+#: templates/auth/connect-app.php:160
 msgid "If nothing happens, tap the button above to return to the app."
 msgstr "Gebeurt er niets? Tik op de knop hierboven om terug te gaan naar de app."
 
@@ -30114,6 +30145,9 @@ msgstr "populair"
 msgctxt "block keyword"
 msgid "topics"
 msgstr "onderwerpen"
+
+#~ msgid "Connect apps and pick a community-ready theme."
+#~ msgstr "Koppel apps en kies een thema dat geschikt is voor communities."
 
 #~ msgid " (edited)"
 #~ msgstr " (bewerkt)"

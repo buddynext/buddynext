@@ -398,19 +398,22 @@ final class CompanionInstaller {
 			'wp-career-board' => array( 'wcb_activation_redirect' ),
 			'eventonomy'      => array( 'evnm_show_wizard_redirect' ),
 			'learnomy'        => array( 'learnomy_activation_redirect' ),
+			'wb-gamification' => array( 'wb_gam_pending_setup_redirect' ),
+			'wb-listora'      => array( 'wb_listora_show_wizard_redirect' ),
 		);
 
 		/**
-		 * Filter the "just activated, redirect me" transients cleared after the
+		 * Filter the "just activated, redirect me" flags (transients or options) cleared after the
 		 * setup wizard activates a companion.
 		 *
-		 * @param array<string, string[]> $map      Plugin slug => transient keys.
+		 * @param array<string, string[]> $map      Plugin slug => flag names.
 		 * @param string                  $basename Plugin basename activated.
 		 */
 		$map = (array) apply_filters( 'buddynext_companion_activation_redirect_keys', $map, $basename );
 
-		foreach ( (array) ( $map[ $slug ] ?? array() ) as $transient ) {
-			delete_transient( (string) $transient );
+		foreach ( (array) ( $map[ $slug ] ?? array() ) as $flag ) {
+			delete_transient( (string) $flag );
+			delete_option( (string) $flag );
 		}
 	}
 }

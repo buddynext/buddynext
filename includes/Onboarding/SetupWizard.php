@@ -23,6 +23,11 @@ namespace BuddyNext\Onboarding;
 class SetupWizard {
 
 	/**
+	 * Companions ticked during first setup: messages and media, forums, rewards.
+	 */
+	private const CORE_COMPANIONS = array( 'wpmediaverse', 'jetonomy', 'wb-gamification' );
+
+	/**
 	 * Option key tracking the current step. Stores the step KEY (e.g. 'branding').
 	 *
 	 * Historically this held a 1-based positional integer; current_step_key()
@@ -156,6 +161,18 @@ class SetupWizard {
 	 */
 	public function steps(): array {
 		$steps = array(
+			// Plugins and theme come first: the Pages step builds the Messages page and the
+			// menu for whichever of them the owner chose.
+			'addons'         => array(
+				'label'  => __( 'Addons', 'buddynext' ),
+				'render' => 'render_step_addons',
+				'save'   => null,
+			),
+			'theme'          => array(
+				'label'  => __( 'Theme', 'buddynext' ),
+				'render' => 'render_step_theme',
+				'save'   => 'save_step_theme',
+			),
 			'branding'       => array(
 				'label'  => __( 'Branding', 'buddynext' ),
 				'render' => 'render_step_branding',
@@ -181,17 +198,16 @@ class SetupWizard {
 				'render' => 'render_step_pages',
 				'save'   => 'save_step_pages',
 			),
-			'addons'         => array(
-				'label'  => __( 'Addons', 'buddynext' ),
-				'render' => 'render_step_addons',
-				'save'   => null,
-			),
 			'done'           => array(
 				'label'  => __( 'Done', 'buddynext' ),
 				'render' => 'render_step_done',
 				'save'   => null,
 			),
 		);
+
+		if ( ! self::can_change_theme() ) {
+			unset( $steps['theme'] );
+		}
 
 		/**
 		 * Filter the admin setup wizard's step list.
@@ -551,6 +567,87 @@ class SetupWizard {
 	}
 
 	/**
+	 * Save the theme step: switch to BuddyX, or remember that the owner keeps their theme.
+	 *
+	 * A failed install returns to this step with the reason; the site keeps its theme.
+	 *
+	 * @return void
+	 */
+	private function save_step_theme(): void {
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- nonce verified in handle_step_submit().
+		$choice = isset( $_POST['theme_choice'] ) ? sanitize_key( wp_unslash( (string) $_POST['theme_choice'] ) ) : '';
+		// phpcs:enable WordPress.Security.NonceVerification.Missing
+
+		if ( 'keep' === $choice ) {
+			\BuddyNext\Admin\SetupChecklist::keep_theme();
+			return;
+		}
+
+		if ( 'buddyx' === $choice && self::can_change_theme() && ! $this->switch_to_buddyx() ) {
+			wp_safe_redirect(
+				add_query_arg(
+					array(
+						'page'        => 'buddynext-setup',
+						'step'        => 'theme',
+						'theme_error' => 1,
+					),
+					admin_url( 'admin.php' )
+				)
+			);
+			exit;
+		}
+	}
+
+	/**
+	 * Whether this user can put BuddyX on this site: switch to it, and install it if it is missing.
+	 *
+	 * @return bool
+	 */
+	private static function can_change_theme(): bool {
+		return current_user_can( 'switch_themes' )
+			&& ( wp_get_theme( 'buddyx' )->exists() || current_user_can( 'install_themes' ) );
+	}
+
+	/**
+	 * Install BuddyX from WordPress.org when it is missing, then switch to it.
+	 *
+	 * @return bool Whether BuddyX is the active theme.
+	 */
+	private function switch_to_buddyx(): bool {
+		if ( ! wp_get_theme( 'buddyx' )->exists() ) {
+			require_once ABSPATH . 'wp-admin/includes/file.php';
+			require_once ABSPATH . 'wp-admin/includes/misc.php';
+			require_once ABSPATH . 'wp-admin/includes/theme.php';
+			require_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
+
+			$creds = request_filesystem_credentials( '' );
+			if ( false === $creds || ! WP_Filesystem( $creds ) ) {
+				return false;
+			}
+
+			$api = themes_api( 'theme_information', array( 'slug' => 'buddyx' ) );
+			if ( is_wp_error( $api ) || empty( $api->download_link ) ) {
+				return false;
+			}
+
+			$upgrader = new \Theme_Upgrader( new \WP_Ajax_Upgrader_Skin() );
+			if ( true !== $upgrader->install( $api->download_link ) ) {
+				return false;
+			}
+			wp_clean_themes_cache();
+		}
+
+		// switch_theme() stops the request on a theme this WordPress or PHP cannot run.
+		if ( is_wp_error( validate_theme_requirements( 'buddyx' ) ) ) {
+			return false;
+		}
+
+		switch_theme( 'buddyx' );
+
+		return 'buddyx' === get_stylesheet();
+	}
+
+	/**
 	 * Save step: Branding (site name + brand colour).
 	 *
 	 * @return void
@@ -569,7 +666,7 @@ class SetupWizard {
 		// as "it differs from what the step showed". Storing the untouched default
 		// would override the theme's accent on every page, see Appearance::attach_accent().
 		$brand_color = (string) sanitize_hex_color( wp_unslash( (string) ( $_POST['brand_color'] ?? '' ) ) );
-		if ( '' !== $brand_color && strtolower( $brand_color ) !== strtolower( \BuddyNext\Theme\Appearance::display_brand() ) ) {
+		if ( '' !== $brand_color && strtolower( $brand_color ) !== strtolower( \BuddyNext\Theme\Appearance::picker_brand() ) ) {
 			$data['brand_color'] = $brand_color;
 		}
 		// phpcs:enable WordPress.Security.NonceVerification.Missing
@@ -936,14 +1033,88 @@ class SetupWizard {
 	// ── Step renderers ────────────────────────────────────────────────────────
 
 	/**
-	 * Step 1: Branding — site name and brand colour.
+	 * Community theme step: BuddyX from WordPress.org, or the theme the site already has.
+	 *
+	 * @return void
+	 */
+	private function render_step_theme(): void {
+		if ( \BuddyNext\Admin\SetupChecklist::using_recommended_theme() ) {
+			$this->render_step_head(
+				__( 'Community theme', 'buddynext' ),
+				__( 'You are on a theme built for BuddyNext - dark mode and community chrome are tuned to match.', 'buddynext' )
+			);
+			return;
+		}
+
+		$this->render_step_head(
+			__( 'Pick a community theme', 'buddynext' ),
+			__( 'The full BuddyNext experience - dark mode, community chrome, and layouts tested on every surface - needs a purpose-built theme, and not every theme offers dark mode. Start with BuddyX (free), or step up to BuddyX Pro or Reign.', 'buddynext' )
+		);
+
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- read-only flag from the redirect in save_step_theme().
+		$failed = isset( $_GET['theme_error'] );
+		// phpcs:enable WordPress.Security.NonceVerification.Recommended
+		if ( $failed ) {
+			\BuddyNext\Admin\AdminPageBase::render_notice( __( 'BuddyX could not be installed. Keep your theme for now, or try again.', 'buddynext' ), 'error' );
+		}
+
+		// BuddyX is offered as the default only over an untouched WordPress default theme:
+		// clicking straight through must never replace a design the owner chose.
+		$core_theme  = \WP_Theme::get_core_default_theme();
+		$on_default  = str_starts_with( get_stylesheet(), 'twenty' ) || ( $core_theme && $core_theme->get_stylesheet() === get_stylesheet() );
+		$pick_buddyx = $on_default && ! $failed && ! $this->is_complete();
+		$choices     = array(
+			'buddyx' => array(
+				'label' => __( 'BuddyX (free)', 'buddynext' ),
+				'desc'  => __( 'Installed from WordPress.org. You can switch back any time under Appearance.', 'buddynext' ),
+				'icon'  => 'sparkles',
+			),
+			'keep'   => array(
+				'label' => __( 'Keep my theme', 'buddynext' ),
+				'desc'  => (string) wp_get_theme()->get( 'Name' ),
+				'icon'  => 'check',
+			),
+		);
+		?>
+
+		<fieldset class="bn-wizard__options" data-variant="radio">
+			<legend class="bn-wizard__legend"><?php esc_html_e( 'Community theme', 'buddynext' ); ?></legend>
+			<?php
+			foreach ( $choices as $value => $choice ) :
+				$selected = ( 'buddyx' === $value ) === $pick_buddyx;
+				?>
+				<label class="bn-wizard__option" for="<?php echo esc_attr( 'bn-wiz-theme-' . $value ); ?>" data-selected="<?php echo $selected ? 'true' : 'false'; ?>">
+					<input
+						type="radio"
+						id="<?php echo esc_attr( 'bn-wiz-theme-' . $value ); ?>"
+						name="theme_choice"
+						value="<?php echo esc_attr( $value ); ?>"
+						class="bn-wizard__option-input"
+						<?php checked( $selected ); ?>
+					>
+					<span class="bn-wizard__option-icon" aria-hidden="true">
+						<?php echo \BuddyNext\Core\IconService::render( $choice['icon'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- IconService output is wp_kses'd. ?>
+					</span>
+					<span class="bn-wizard__option-text">
+						<span class="bn-wizard__option-title"><?php echo esc_html( $choice['label'] ); ?></span>
+						<span class="bn-wizard__option-desc"><?php echo esc_html( $choice['desc'] ); ?></span>
+					</span>
+					<span class="bn-wizard__option-mark" aria-hidden="true"></span>
+				</label>
+			<?php endforeach; ?>
+		</fieldset>
+		<?php
+	}
+
+	/**
+	 * Branding step — site name and brand colour.
 	 *
 	 * @return void
 	 */
 	private function render_step_branding(): void {
 		$site_name = (string) get_option( 'buddynext_site_name', get_bloginfo( 'name' ) );
 
-		$brand_color = \BuddyNext\Theme\Appearance::display_brand();
+		$brand_color = \BuddyNext\Theme\Appearance::picker_brand();
 
 		$this->render_step_head(
 			__( 'What should your community be called?', 'buddynext' ),
@@ -1463,9 +1634,7 @@ class SetupWizard {
 	 */
 	private function render_step_addons(): void {
 		// One declarative catalog (CompanionRegistry) shared with the Integrations
-		// admin tab, so onboarding and Settings never drift. Each installable row is
-		// pre-checked: a site owner who clicks straight through gets the full
-		// community stack installed + activated on Continue. Already-active plugins
+		// admin tab, so onboarding and Settings never drift. Already-active plugins
 		// are shown as connected (no action). Unchecking opts a plugin out.
 		$companions  = \BuddyNext\Integrations\CompanionRegistry::all();
 		$can_install = current_user_can( 'install_plugins' ) && current_user_can( 'activate_plugins' );
@@ -1505,7 +1674,9 @@ class SetupWizard {
 				$bn_why    = (string) ( $bn_c['why'] ?? '' );
 
 				/*
-				 * Nothing is pre-checked. This step used to tick every not-yet-active
+				 * Only the core three are pre-checked (messages and media, forums, rewards),
+				 * and only during first setup: re-opening this step on a finished site must
+				 * not switch on what its owner left off. Nothing else is. This step used to tick every not-yet-active
 				 * companion, so one click on Continue installed an LMS, a job board, an
 				 * events plugin, a directory, a forum and a blog - downloading whichever
 				 * were not present from wbcomdesigns.com. An owner who wanted a community
@@ -1515,7 +1686,7 @@ class SetupWizard {
 				 * chosen each product, which is the only way the next screen makes sense
 				 * to them. Anything they skip is still one click away here later.
 				 */
-				$bn_check = false;
+				$bn_check = ! $this->is_complete() && in_array( $bn_slug, self::CORE_COMPANIONS, true );
 
 				$bn_field = 'bn-companion-' . sanitize_html_class( (string) $bn_slug );
 				?>

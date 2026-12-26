@@ -150,6 +150,9 @@ class PageRouter {
 		add_action( 'wp', array( $this, 'detach_front_page_from_subroute' ), 1 );
 
 		add_action( 'template_redirect', array( $this, 'dispatch_hub_template' ) );
+
+		// The app opens this page in its own browser window: no WordPress toolbar around the one question.
+		add_filter( 'show_admin_bar', static fn( $show ) => 'connect-app' !== get_query_var( 'bn_auth_action' ) && $show );
 		// Before redirect_canonical (10), which would otherwise guess at a 404.
 		add_action( 'template_redirect', array( $this, 'redirect_renamed_hub' ), 9 );
 
@@ -4438,6 +4441,7 @@ class PageRouter {
 		'redirect_to',
 		'action',
 		'loggedout',
+		'theme_error',
 	);
 
 	/**

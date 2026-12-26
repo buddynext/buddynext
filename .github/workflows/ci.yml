@@ -224,7 +224,7 @@ jobs:
           # with no CSS or JS. The copy leaves out what the plugin never loads at runtime.
           rsync -a --exclude .git --exclude node_modules --exclude vendor --exclude test-results \
             "$GITHUB_WORKSPACE/" "$WP_DIR/wp-content/plugins/buddynext/"
-          # BuddyNext requires WPMediaVerse (Requires Plugins), so its latest release goes in first.
+          # Messages, photos and files run on WPMediaVerse, so its latest release goes in first.
           gh release download -R vapvarun/wpmediaverse -p 'wpmediaverse-*.zip' -D "$RUNNER_TEMP/mv"
           wp plugin install "$RUNNER_TEMP"/mv/wpmediaverse-*.zip --activate --path="$WP_DIR"
           wp plugin activate buddynext --path="$WP_DIR"

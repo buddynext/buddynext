@@ -70,7 +70,7 @@ Yes. Network Activate it (BuddyNext first, then Pro). One community runs on the 
 
 = Does messaging require another plugin? =
 
-Yes. BuddyNext requires the MediaVerse plugin, which runs direct messages, photos and files. Install and activate MediaVerse first, then BuddyNext.
+Messages, photos and files run on the free MediaVerse plugin, which is optional. The setup wizard offers it as its first step, and you can add it any time from BuddyNext > Add-ons.
 
 == Credits ==
 
@@ -82,7 +82,7 @@ Yes. BuddyNext requires the MediaVerse plugin, which runs direct messages, photo
 
 = 1.3.5 - December 2026 =
 
-Before you update: install and activate WPMediaVerse. BuddyNext now needs it for messages, photos and files, and WordPress may switch BuddyNext off without it.
+To add messages and media, forums, or points and badges to a community you already run, open BuddyNext > Home > Add-ons and themes.
 
 * New      - WB Listora notifications (listing approved, new review, owner reply, claim result) appear in the bell, with a switch for each kind. Needs WB Listora 2.2.0.
 * New      - Your connections page lists the requests you sent, with a Cancel request action.
@@ -116,6 +116,12 @@ Before you update: install and activate WPMediaVerse. BuddyNext now needs it for
 * Improve  - The Moderation Log finds a moderator, a member and a Space by name.
 * Improve  - Appeals show the message and the decision together, so both fit on a phone, and say which suspension they are about: until when, and why.
 * Improve  - Creating a Space asks for a "Web address" instead of a "Slug".
+* Improve  - The setup wizard starts with WPMediaVerse, Jetonomy and WB Gamification ticked, so one click installs messages, forums and points. Untick any you do not want.
+* Improve  - The setup wizard can install the free BuddyX theme from WordPress.org, or keep your own theme.
+* Improve  - The brand colour in the setup wizard and under Appearance starts from the BuddyX colour when none is chosen.
+* Improve  - The Get Started list reminds you to launch points and badges, because members earn nothing until then.
+* Improve  - The page that connects the app shows only its one question, without the WordPress toolbar or the chat button.
+* Fix      - The setup wizard continues after it installs WB Gamification or WB Listora, instead of opening their own setup.
 * Fix      - Search finds forum topics, events, jobs and listings published before BuddyNext, or before their plugin or BuddyNext Pro was switched on; Rebuild search index includes them.
 * Fix      - An article is found in search by its title and summary; run Rebuild search index once for older articles.
 * Fix      - A member who has not finished the welcome steps is no longer sent away from a shop checkout or from job, event and listing pages.
@@ -218,7 +224,6 @@ Before you update: install and activate WPMediaVerse. BuddyNext now needs it for
 * Dev      - The app config's posting block gains media_max_count, can_schedule and can_members_only.
 * Dev      - New buddynext_block_also_hides filter adds a line to the question before a member is blocked.
 * Dev      - Posts in the REST API can have the audience `members` (signed-in members only) when they hold photos or videos.
-* Compat   - BuddyNext now needs WPMediaVerse, which runs messages, photos and files. Activate it before you update, or WordPress may switch BuddyNext off until it is active.
 * Compat   - Aligned with BuddyNext Pro 1.3.5. Install both updates together.
 
 = 1.3.4 - December 2026 =

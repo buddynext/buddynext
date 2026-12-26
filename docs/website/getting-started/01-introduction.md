@@ -36,7 +36,7 @@ As soon as you activate the plugin, BuddyNext sets up its community pages (feed,
 
 Your license key controls **plugin updates only** - it never switches features on or off. The free plugin activates itself the moment it is installed, with no key to enter. Pro adds its features on top and uses your paid license key purely to keep you on the latest version.
 
-Direct messaging and media are powered by MediaVerse, which BuddyNext requires. Other features come from optional companion plugins: forums in spaces from Jetonomy, points and badges from WB Gamification, and a jobs board from WP Career Board. Install only what you need.
+Direct messaging and media are powered by the free MediaVerse plugin, forums in spaces by Jetonomy, and points and badges by WB Gamification. The setup wizard offers these three together, already ticked. Others, such as a jobs board from WP Career Board, are there when you want them. All of them are optional: install only what you need.
 
 ## Free vs Pro
 

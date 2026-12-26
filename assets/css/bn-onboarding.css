@@ -1745,9 +1745,9 @@ label.bn-wizard__addon-info[for] { cursor: pointer; }
 		justify-content: space-between;
 	}
 	.bn-wizard__btn-continue { flex: 1; }
-	/* Keep the rail on one row on a phone: drop the connector dashes. */
+	/* Keep all eight steps on one row on a phone: no connector dashes, tighter gap. */
 	.bn-wizard__steps {
-		gap: var(--bn-s2);
+		gap: var(--bn-s1);
 		padding: var(--bn-s3) var(--bn-s4);
 	}
 	.bn-wizard__step + .bn-wizard__step::before { display: none; }
