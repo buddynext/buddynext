@@ -62,7 +62,7 @@ class HomeDemoInstallerCardTest extends \WP_UnitTestCase {
 		$html = $this->card();
 
 		$this->assertStringContainsString( 'Install and set up a demo', $html );
-		$this->assertStringContainsString( 'Installs from the public GitHub release (buddynext/wbcom-demo-installer).', $html );
+		$this->assertStringContainsString( 'A free download from our store. Your own content is never changed.', $html );
 		$this->assertStringContainsString( 'data-bn-gh-install', $html );
 		$this->assertStringContainsString( 'role="status"', $html );
 		$this->assertMatchesRegularExpression( '/data-bn-gh-fallback hidden/', $html, 'The manual steps wait for a failure.' );
@@ -109,7 +109,7 @@ class HomeDemoInstallerCardTest extends \WP_UnitTestCase {
 
 		$this->assertStringContainsString( 'Activate the Assistant', $html );
 		$this->assertStringContainsString( 'data-state="inactive"', $html );
-		$this->assertStringNotContainsString( 'Installs from the public GitHub release', $html );
+		$this->assertStringNotContainsString( 'A free download from our store', $html );
 	}
 
 	public function test_finished_setup_hides_the_install_card(): void {
