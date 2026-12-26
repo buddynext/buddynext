@@ -63,7 +63,7 @@ final class CompanionRegistry {
 						'key'      => 'wbcomfree7a9c2e5d1f8b4c6a3e0d9b2f7c1a8e44',
 						'basename' => 'wpmediaverse/wpmediaverse.php',
 					),
-					'store_url'   => 'https://wbcomdesigns.com/downloads/wpmediaverse/',
+					'store_url'   => 'https://wbcomdesigns.com/downloads/mediaverse/',
 					'unlocks'     => __( 'Member-to-member direct messaging inside BuddyNext.', 'buddynext' ),
 				),
 				'jetonomy'               => array(
@@ -89,7 +89,7 @@ final class CompanionRegistry {
 						'key'      => 'wbcomfree6e2a9c1d7b4f3c8a0e5d9b2f1a7c6e11',
 						'basename' => 'wb-gamification/wb-gamification.php',
 					),
-					'store_url'   => 'https://wbcomdesigns.com/downloads/wb-gamification/',
+					'store_url'   => 'https://wbcomdesigns.com/downloads/wordpress-gamification-plugin/',
 					'unlocks'     => __( 'Badges + leaderboard on member profiles.', 'buddynext' ),
 				),
 				'wp-career-board'        => array(
@@ -143,7 +143,7 @@ final class CompanionRegistry {
 						'key'      => 'wbcomfree8a5d1c7e3f2b9a4c6e0d1b7f9c2a6e55',
 						'basename' => 'wb-listora/wb-listora.php',
 					),
-					'store_url'   => 'https://wbcomdesigns.com/downloads/wb-listora/',
+					'store_url'   => 'https://wbcomdesigns.com/downloads/listora/',
 					'unlocks'     => __( 'Member listings surfaced in the feed + on profiles.', 'buddynext' ),
 					// The bridge that delivers this lives in BuddyNext Pro.
 					'needs_pro'   => true,

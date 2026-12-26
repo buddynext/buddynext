@@ -41,7 +41,8 @@ fi
 echo "==> make-pot ($DOMAIN $VERSION)"
 # No --skip-audit: the audit is the only thing that reports duplicate translator
 # comments and other extraction problems. Warnings are surfaced, not buried.
-"$WP" i18n make-pot . "$LANGS/$DOMAIN.pot" --slug="$DOMAIN" --domain="$DOMAIN"
+"$WP" i18n make-pot . "$LANGS/$DOMAIN.pot" --slug="$DOMAIN" --domain="$DOMAIN" \
+	--headers='{"Report-Msgid-Bugs-To":"https://wbcomdesigns.com/support/#submit-ticket-section"}'
 
 if [ "${1:-all}" = "pot" ]; then
 	echo "Done (.pot only)."

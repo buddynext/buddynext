@@ -2,8 +2,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: BuddyNext 1.3.5\n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/buddynext\n"
-"POT-Creation-Date: 2026-12-26T07:28:27+00:00\n"
+"Report-Msgid-Bugs-To: https://wbcomdesigns.com/support/#submit-ticket-section\n"
+"POT-Creation-Date: 2026-12-26T07:39:29+00:00\n"
 "PO-Revision-Date: 2026-07-08T06:01:07+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -1853,7 +1853,7 @@ msgstr "일괄 작업"
 msgid "Delete"
 msgstr "삭제"
 
-#: includes/Admin/ActivityAdmin.php:252 includes/Admin/Settings.php:3866
+#: includes/Admin/ActivityAdmin.php:252 includes/Admin/Settings.php:3854
 #: includes/Core/AssetService.php:2646 templates/auth/login.php:188
 #: templates/auth/signup.php:503 assets/js/admin/activity-bulk.js:61
 #: assets/js/admin/settings.js:444 assets/js/admin/settings.js:457
@@ -1912,7 +1912,7 @@ msgstr "참여"
 #: includes/Admin/AnnouncementsAdmin.php:173 includes/Admin/EmailLog.php:427
 #: includes/Admin/Members.php:2057 includes/Admin/Members.php:2192
 #: includes/Admin/Members/InviteManager.php:456
-#: includes/Admin/Settings.php:4076 includes/Admin/Settings.php:4118
+#: includes/Admin/Settings.php:4064 includes/Admin/Settings.php:4106
 #: includes/Privacy/PrivacyTools.php:720 includes/Privacy/PrivacyTools.php:773
 #: includes/Privacy/PrivacyTools.php:831 includes/Privacy/PrivacyTools.php:945
 #: includes/Privacy/PrivacyTools.php:1062
@@ -1937,8 +1937,8 @@ msgstr "작성일"
 #: includes/Admin/Members/MemberTypesManager.php:254
 #: includes/Admin/ModerationQueue.php:255
 #: includes/Admin/ModerationQueue.php:408
-#: includes/Admin/ModerationQueue.php:718 includes/Admin/Settings.php:4078
-#: includes/Admin/Settings.php:4128 includes/Admin/Spaces.php:561
+#: includes/Admin/ModerationQueue.php:718 includes/Admin/Settings.php:4066
+#: includes/Admin/Settings.php:4116 includes/Admin/Spaces.php:561
 #: includes/Admin/Spaces.php:681 includes/Admin/Spaces.php:856
 #: includes/Admin/Spaces.php:895
 msgid "Actions"
@@ -1966,7 +1966,7 @@ msgstr "반응 %1$s개, 댓글 %2$s개, 공유 %3$s회"
 #: includes/Admin/AnnouncementsAdmin.php:158 includes/Admin/Members.php:2171
 #: includes/Admin/Members/ApprovalManager.php:387
 #: includes/Admin/Members/MemberTypesManager.php:233
-#: includes/Admin/Settings.php:3980 includes/Admin/Settings.php:4104
+#: includes/Admin/Settings.php:3968 includes/Admin/Settings.php:4092
 #: includes/Admin/Spaces.php:654 includes/Admin/Spaces.php:882
 msgid "Show more details"
 msgstr "자세히 보기"
@@ -2040,7 +2040,7 @@ msgstr "활동 콘텐츠"
 #: includes/Admin/Members/ProfileFieldsManager.php:1825
 #: includes/Admin/Members/ProfileFieldsManager.php:2240
 #: includes/Admin/Members/ProfileFieldsManager.php:2418
-#: includes/Admin/RolesTab.php:200 includes/Admin/Settings.php:448
+#: includes/Admin/RolesTab.php:200 includes/Admin/Settings.php:450
 #: includes/Admin/ToolsTab.php:596 templates/parts/profile-edit-save-bar.php:36
 #: templates/parts/profile-edit-save-bar.php:70
 #: templates/parts/taxonomy-editor.php:251
@@ -2085,7 +2085,7 @@ msgstr "%s 제거"
 #: includes/Admin/Members/AvatarSettings.php:88
 #: includes/Admin/Members/AvatarSettings.php:292
 #: includes/Admin/Members/AvatarSettings.php:353
-#: includes/Admin/Settings.php:4157 includes/Core/AssetService.php:2011
+#: includes/Admin/Settings.php:4145 includes/Core/AssetService.php:2011
 #: includes/Core/AssetService.php:2115 includes/Core/AssetService.php:2243
 #: includes/Core/AssetService.php:2599 includes/Media/MediaAssets.php:181
 #: templates/community-admin.php:1121 templates/partials/composer.php:409
@@ -2134,8 +2134,8 @@ msgstr "링크 미리보기 삭제 (텍스트의 링크는 유지됩니다)"
 #: includes/Admin/Members/ProfileFieldsManager.php:1491
 #: includes/Admin/ModerationQueue.php:1713 includes/Admin/NavManager.php:394
 #: includes/Admin/NavManager.php:2378 includes/Admin/RolesTab.php:331
-#: includes/Admin/Settings.php:466 includes/Admin/Settings.php:492
-#: includes/Admin/Settings.php:511 includes/Admin/Settings.php:529
+#: includes/Admin/Settings.php:468 includes/Admin/Settings.php:494
+#: includes/Admin/Settings.php:513 includes/Admin/Settings.php:531
 #: includes/Admin/SetupChecklist.php:123 includes/Admin/SetupChecklist.php:192
 #: includes/Admin/SetupChecklist.php:466 includes/Admin/SetupChecklist.php:491
 #: includes/Admin/Spaces.php:1428 includes/Admin/Spaces.php:1480
@@ -2439,7 +2439,7 @@ msgstr "멤버"
 #: includes/Admin/EmailLog.php:521 includes/Admin/GetStartedScreen.php:210
 #: includes/Admin/Insights.php:109 includes/Admin/ModerationQueue.php:323
 #: includes/Admin/NavManager.php:1386 includes/Admin/NavManager.php:2920
-#: includes/Admin/RolesTab.php:58 includes/Admin/Settings.php:2636
+#: includes/Admin/RolesTab.php:58 includes/Admin/Settings.php:2642
 #: includes/Admin/SetupVideosScreen.php:36 includes/Admin/Spaces.php:204
 #: includes/Admin/Spaces.php:427 includes/Admin/Spaces.php:853
 #: includes/Admin/Spaces.php:886 includes/Core/CoreHubs.php:79
@@ -2465,7 +2465,7 @@ msgstr "스페이스"
 
 #: includes/Admin/AdminHub.php:96 includes/Admin/NavManager.php:1403
 #: includes/Admin/NavManager.php:2947 includes/Admin/Settings.php:113
-#: includes/Admin/Settings.php:2637 includes/Core/CoreHubs.php:81
+#: includes/Admin/Settings.php:2643 includes/Core/CoreHubs.php:81
 #: includes/Core/FeatureRegistry.php:461 includes/Core/PageRouter.php:1345
 #: includes/Core/PageRouter.php:4101 includes/Core/Plugin.php:987
 #: includes/Nav/ShellNavService.php:100 includes/Nav/UserLinks.php:94
@@ -2481,7 +2481,7 @@ msgstr "알림"
 
 #: includes/Admin/AdminHub.php:109 includes/Admin/AdminHub.php:2150
 #: includes/Admin/EmailEditor.php:258 includes/Admin/EmailLog.php:522
-#: includes/Admin/RolesTab.php:71 includes/Admin/Settings.php:2639
+#: includes/Admin/RolesTab.php:71 includes/Admin/Settings.php:2645
 #: includes/Core/FeatureRegistry.php:473 includes/Core/PageRouter.php:1416
 #: includes/Nav/Providers/SpaceNav.php:336
 #: includes/Notifications/NotificationPrefCatalogue.php:697
@@ -2506,7 +2506,7 @@ msgstr "캠페인"
 #: includes/Admin/AdminHub.php:138
 #: includes/Admin/IntegrationControlsAdmin.php:54
 #: includes/Admin/NavManager.php:1853 includes/Admin/NavManager.php:1860
-#: includes/Admin/Settings.php:2792 includes/Admin/Settings.php:3604
+#: includes/Admin/Settings.php:2798 includes/Admin/Settings.php:3610
 msgid "Integration Settings"
 msgstr "연동 설정"
 
@@ -2545,7 +2545,7 @@ msgstr "라이선스"
 
 #: includes/Admin/AdminHub.php:1855 includes/Admin/AdminHub.php:1856
 #: includes/Admin/IntegrationControlsAdmin.php:86
-#: includes/Admin/Settings.php:116 includes/Admin/Settings.php:2640
+#: includes/Admin/Settings.php:116 includes/Admin/Settings.php:2646
 msgid "Add-ons"
 msgstr "추가 기능"
 
@@ -2671,7 +2671,7 @@ msgstr "%s 선택기"
 
 #: includes/Admin/AdminPageBase.php:553
 #: includes/Admin/Members/AvatarSettings.php:85
-#: includes/Admin/Settings.php:3220 assets/js/admin/media-picker.js:58
+#: includes/Admin/Settings.php:3226 assets/js/admin/media-picker.js:58
 msgid "Select image"
 msgstr "이미지 선택"
 
@@ -2807,7 +2807,7 @@ msgstr "스페이스 #%d"
 msgid "Unfeature"
 msgstr "고정 해제"
 
-#: includes/Admin/AnnouncementsAdmin.php:179 includes/Admin/Settings.php:616
+#: includes/Admin/AnnouncementsAdmin.php:179 includes/Admin/Settings.php:622
 #: includes/Admin/Spaces.php:542 includes/Admin/Spaces.php:732
 msgid "Feature"
 msgstr "고정"
@@ -2825,8 +2825,8 @@ msgid "Not live"
 msgstr "게시 안 됨"
 
 #: includes/Admin/AnnouncementsAdmin.php:232 includes/Admin/Members.php:1906
-#: includes/Admin/Members.php:2198 includes/Admin/Settings.php:3461
-#: includes/Admin/Settings.php:3796 includes/Admin/Settings.php:4121
+#: includes/Admin/Members.php:2198 includes/Admin/Settings.php:3467
+#: includes/Admin/Settings.php:3784 includes/Admin/Settings.php:4109
 #: includes/Onboarding/SetupWizard.php:1666
 #: includes/Onboarding/SetupWizard.php:1713 templates/spaces/directory.php:207
 #: assets/js/admin/setup-wizard.js:102
@@ -2966,6 +2966,39 @@ msgstr "커스텀 CSS"
 msgid "Injected on community pages after the theme styles. Use the BuddyNext token variables (for example var(--bn-accent)) where you can."
 msgstr "테마 스타일 다음에 커뮤니티 페이지에 추가돼요. 가능하면 BuddyNext 토큰 변수(예: var(--bn-accent))를 사용하세요."
 
+#. translators: %s: last day of the sale, e.g. 12 January.
+#: includes/Admin/CollectionOffer.php:70
+#, php-format
+msgid "New Year sale: 25%% off until %s"
+msgstr "새해 할인: %s까지 25%% 할인"
+
+#: includes/Admin/CollectionOffer.php:74
+msgid "The whole Wbcom Collection. One lifetime license."
+msgstr "Wbcom Collection 전체를 평생 라이선스 하나로."
+
+#: includes/Admin/CollectionOffer.php:75
+msgid "BuddyNext Pro, forums, media, courses, events, listings, jobs and our community themes. Pay once."
+msgstr "BuddyNext Pro, 포럼, 미디어, 강좌, 이벤트, 리스팅, 채용 공고, 커뮤니티 테마. 한 번만 결제하세요."
+
+#: includes/Admin/CollectionOffer.php:83
+msgid "See the Wbcom Collection"
+msgstr "Wbcom Collection 보기"
+
+#: includes/Admin/CollectionOffer.php:85 assets/js/admin/settings.js:219
+msgid "Code"
+msgstr "코드"
+
+#. translators: 1: last day of the sale, e.g. 12 January. 2: coupon code.
+#: includes/Admin/CollectionOffer.php:107
+#, php-format
+msgid "New Year sale: 25%% off Pro until %1$s with code %2$s"
+msgstr "새해 할인: %1$s까지 코드 %2$s(으)로 Pro 25%% 할인"
+
+#: includes/Admin/CollectionOffer.php:122
+msgctxt "day and month, PHP date format"
+msgid "j F"
+msgstr "n월 j일"
+
 #: includes/Admin/EmailEditor.php:52
 #: includes/Admin/Settings/OwnStoreSettings.php:50
 msgid "Email Templates"
@@ -2982,12 +3015,12 @@ msgid "Edit, enable, and test the transactional emails BuddyNext sends to member
 msgstr "BuddyNext가 멤버에게 보내는 알림 이메일을 편집, 활성화, 테스트해요."
 
 #: includes/Admin/EmailEditor.php:125 includes/Admin/Settings.php:111
-#: includes/Admin/Settings.php:2635
+#: includes/Admin/Settings.php:2641
 msgid "Social"
 msgstr "소셜"
 
 #: includes/Admin/EmailEditor.php:127 includes/Admin/EmailLog.php:185
-#: includes/Admin/Settings.php:1756
+#: includes/Admin/Settings.php:1762
 #: includes/Notifications/NotificationMessageService.php:686
 #: includes/Notifications/NotificationPrefCatalogue.php:114
 msgid "New follower"
@@ -3006,7 +3039,7 @@ msgid "When someone sends you a connection request"
 msgstr "누군가 나에게 연결 요청을 보낼 때"
 
 #: includes/Admin/EmailEditor.php:137 includes/Admin/EmailLog.php:187
-#: includes/Admin/Settings.php:4183
+#: includes/Admin/Settings.php:4171
 #: includes/Notifications/NotificationMessageService.php:701
 #: includes/Notifications/NotificationPrefCatalogue.php:138
 msgid "Connection accepted"
@@ -3163,7 +3196,7 @@ msgstr "스페이스 요청 승인됨"
 msgid "When a space join request is approved"
 msgstr "스페이스 가입 요청이 승인될 때"
 
-#: includes/Admin/EmailEditor.php:205 includes/Admin/Settings.php:4184
+#: includes/Admin/EmailEditor.php:205 includes/Admin/Settings.php:4172
 msgid "Space joined"
 msgstr "스페이스 가입됨"
 
@@ -3391,7 +3424,7 @@ msgid "When a member is warned (approaching the strike threshold)"
 msgstr "멤버가 제재 기준에 가까워져 경고를 받았을 때"
 
 #: includes/Admin/EmailEditor.php:270 includes/Admin/EmailLog.php:195
-#: includes/Admin/Settings.php:4174
+#: includes/Admin/Settings.php:4162
 msgid "Member suspended"
 msgstr "멤버 이용 정지됨"
 
@@ -3739,11 +3772,11 @@ msgstr "템플릿 검색"
 msgid "Filter templates…"
 msgstr "템플릿 필터…"
 
-#: includes/Admin/EmailEditor.php:1005 includes/Admin/Settings.php:1850
+#: includes/Admin/EmailEditor.php:1005 includes/Admin/Settings.php:1856
 msgid "Enabled"
 msgstr "활성화됨"
 
-#: includes/Admin/EmailEditor.php:1006 includes/Admin/Settings.php:4123
+#: includes/Admin/EmailEditor.php:1006 includes/Admin/Settings.php:4111
 msgid "Disabled"
 msgstr "비활성화"
 
@@ -3760,7 +3793,7 @@ msgid "Reset to default"
 msgstr "기본값으로 재설정"
 
 #: includes/Admin/EmailEditor.php:1064 includes/Admin/EmailEditor.php:1304
-#: includes/Admin/Settings.php:4144
+#: includes/Admin/Settings.php:4132
 msgid "Send test"
 msgstr "테스트 발송"
 
@@ -3877,7 +3910,7 @@ msgstr "환영"
 msgid "Membership"
 msgstr "멤버십"
 
-#: includes/Admin/EmailLog.php:186 includes/Admin/Settings.php:1765
+#: includes/Admin/EmailLog.php:186 includes/Admin/Settings.php:1771
 #: includes/Notifications/NotificationMessageService.php:696
 #: includes/Notifications/NotificationPrefCatalogue.php:130
 msgid "Connection request"
@@ -3896,7 +3929,7 @@ msgstr "새 댓글"
 msgid "Space join request"
 msgstr "스페이스 참여 요청"
 
-#: includes/Admin/EmailLog.php:196 includes/Admin/Settings.php:4175
+#: includes/Admin/EmailLog.php:196 includes/Admin/Settings.php:4163
 msgid "Member unsuspended"
 msgstr "멤버 정지 해제"
 
@@ -3998,7 +4031,7 @@ msgstr "수신자"
 #: includes/Admin/Members/InviteManager.php:454
 #: includes/Admin/Members/MemberExport.php:101
 #: includes/Admin/Members/ProfileFieldsManager.php:84
-#: includes/Admin/Settings.php:114 includes/Admin/Settings.php:2638
+#: includes/Admin/Settings.php:114 includes/Admin/Settings.php:2644
 #: includes/Privacy/PrivacyTools.php:1058 includes/Profile/FieldType.php:117
 #: templates/auth/signup.php:399 templates/onboarding/index.php:691
 #: templates/partials/share-modal.php:60
@@ -4163,7 +4196,7 @@ msgstr "게시물"
 msgid "Comments"
 msgstr "댓글"
 
-#: includes/Admin/Insights.php:117 includes/Admin/Settings.php:1426
+#: includes/Admin/Insights.php:117 includes/Admin/Settings.php:1432
 #: includes/Core/FeatureRegistry.php:481
 #: includes/Sidebar/Providers/NotificationsSidebarProvider.php:107
 #: templates/notifications/index.php:350
@@ -4172,7 +4205,7 @@ msgid "Reactions"
 msgstr "반응"
 
 #: includes/Admin/Insights.php:121 includes/Admin/NavManager.php:1230
-#: includes/Admin/RolesTab.php:64 includes/Admin/Settings.php:1291
+#: includes/Admin/RolesTab.php:64 includes/Admin/Settings.php:1297
 #: includes/Bridges/WPMediaVerseBridge.php:2446
 #: includes/Core/AssetService.php:1475 includes/Core/AssetService.php:2189
 #: includes/Nav/Providers/ProfileNav.php:113
@@ -4300,7 +4333,7 @@ msgstr "멤버에게 숨김"
 
 #: includes/Admin/IntegrationControlsAdmin.php:175
 #: includes/Admin/IntegrationControlsAdmin.php:235
-#: includes/Admin/Settings.php:3668 includes/Core/AssetService.php:1184
+#: includes/Admin/Settings.php:3656 includes/Core/AssetService.php:1184
 #: includes/Core/AssetService.php:1544 includes/Core/AssetService.php:2131
 #: templates/blocks/connection-button.php:132
 #: templates/partials/connection-button.php:158
@@ -4593,8 +4626,8 @@ msgstr "멤버를 정지하지 못했어요. 다시 시도해 주세요."
 #: includes/Admin/Members/ApprovalManager.php:383
 #: includes/Admin/Members/MemberDisplay.php:96
 #: includes/Admin/ModerationQueue.php:714
-#: includes/Admin/ModerationQueue.php:794 includes/Admin/Settings.php:3967
-#: includes/Admin/Settings.php:3984 includes/Core/AssetService.php:1291
+#: includes/Admin/ModerationQueue.php:794 includes/Admin/Settings.php:3955
+#: includes/Admin/Settings.php:3972 includes/Core/AssetService.php:1291
 #: includes/Core/AssetService.php:1733 includes/Core/AssetService.php:1876
 #: includes/Messages/MessagesData.php:188 includes/Privacy/PrivacyTools.php:823
 #: includes/Privacy/PrivacyTools.php:881
@@ -4997,12 +5030,12 @@ msgstr "1일"
 msgid "7 days"
 msgstr "7일"
 
-#: includes/Admin/Members.php:2378 includes/Admin/Settings.php:975
+#: includes/Admin/Members.php:2378 includes/Admin/Settings.php:981
 #: templates/parts/space-settings-panel-invite.php:53
 msgid "30 days"
 msgstr "30일"
 
-#: includes/Admin/Members.php:2379 includes/Admin/Settings.php:977
+#: includes/Admin/Members.php:2379 includes/Admin/Settings.php:983
 msgid "90 days"
 msgstr "90일"
 
@@ -5794,7 +5827,7 @@ msgstr "한 번"
 #: includes/Admin/Members/MemberTypesManager.php:249
 #: includes/Admin/Members/ProfileFieldsManager.php:1851
 #: includes/Admin/Members/ProfileFieldsManager.php:1972
-#: includes/Admin/Settings.php:2837
+#: includes/Admin/Settings.php:2843
 #: includes/Admin/Settings/SettingsDriver.php:260
 #: includes/Core/AssetService.php:2038 includes/Privacy/PrivacyTools.php:1327
 #: templates/parts/settings-account-fields.php:283
@@ -5804,7 +5837,7 @@ msgstr "사용"
 
 #: includes/Admin/Members/MemberTypesManager.php:251
 #: includes/Admin/Members/ProfileFieldsManager.php:1896
-#: includes/Admin/Settings.php:2837
+#: includes/Admin/Settings.php:2843
 #: includes/Admin/Settings/SettingsDriver.php:260
 #: includes/Core/AssetService.php:2039 templates/messages/native.php:48
 #: templates/parts/settings-account-fields.php:283
@@ -5980,7 +6013,7 @@ msgid "Not deleted - the confirmation text did not match. Type the exact name (o
 msgstr "삭제되지 않았어요. 확인 문구가 일치하지 않아요. 멤버 값이 저장된 항목을 삭제하려면 정확한 이름(또는 DELETE)을 입력해 주세요."
 
 #: includes/Admin/Members/ProfileFieldsManager.php:1600
-#: includes/Admin/Settings.php:1218
+#: includes/Admin/Settings.php:1224
 #: includes/Bridges/WPMediaVerseBridge.php:2443
 #: includes/Core/AssetService.php:1472 includes/Core/AssetService.php:1653
 #: includes/Core/AssetService.php:2186 templates/partials/composer.php:800
@@ -5998,17 +6031,17 @@ msgid "Members only"
 msgstr "멤버 전용"
 
 #: includes/Admin/Members/ProfileFieldsManager.php:1602
-#: includes/Admin/Settings.php:1219 templates/partials/post-card.php:395
+#: includes/Admin/Settings.php:1225 templates/partials/post-card.php:395
 msgid "Followers only"
 msgstr "팔로워만"
 
 #: includes/Admin/Members/ProfileFieldsManager.php:1603
-#: includes/Admin/Settings.php:1220 templates/partials/post-card.php:396
+#: includes/Admin/Settings.php:1226 templates/partials/post-card.php:396
 msgid "Connections only"
 msgstr "연결만"
 
 #: includes/Admin/Members/ProfileFieldsManager.php:1604
-#: includes/Admin/Settings.php:1221
+#: includes/Admin/Settings.php:1227
 #: includes/Bridges/WPMediaVerseBridge.php:2447
 #: includes/Core/AssetService.php:1476 includes/Core/AssetService.php:2190
 #: templates/partials/composer.php:870 templates/partials/media-tab.php:301
@@ -6435,7 +6468,7 @@ msgid "Reporter"
 msgstr "신고자"
 
 #: includes/Admin/ModerationQueue.php:254
-#: includes/Admin/ModerationQueue.php:880 includes/Admin/Settings.php:3965
+#: includes/Admin/ModerationQueue.php:880 includes/Admin/Settings.php:3953
 msgid "When"
 msgstr "일시"
 
@@ -6540,7 +6573,7 @@ msgstr "시스템 (자동 신고됨)"
 msgid "(deleted member)"
 msgstr "(삭제된 멤버)"
 
-#: includes/Admin/ModerationQueue.php:617 includes/Admin/Settings.php:570
+#: includes/Admin/ModerationQueue.php:617 includes/Admin/Settings.php:572
 #: includes/Core/PageRouter.php:2122
 #: includes/Notifications/EmailDispatchListener.php:204
 #: templates/community-admin.php:1113 templates/parts/notification-row.php:158
@@ -6649,7 +6682,7 @@ msgstr "아직 기록된 운영자 작업이 없어요"
 
 #: includes/Admin/ModerationQueue.php:882
 #: includes/Admin/ModerationQueue.php:1167 includes/Admin/RolesTab.php:168
-#: includes/Admin/Settings.php:3966 includes/Admin/Settings.php:3983
+#: includes/Admin/Settings.php:3954 includes/Admin/Settings.php:3971
 msgid "Action"
 msgstr "작업"
 
@@ -6860,8 +6893,8 @@ msgstr "활동 피드 아래에 표시돼요"
 msgid "WordPress page for %s"
 msgstr "%s용 WordPress 페이지"
 
-#: includes/Admin/NavManager.php:276 includes/Admin/Settings.php:1532
-#: includes/Admin/Settings.php:3240 includes/Spaces/CoreSpaceFields.php:277
+#: includes/Admin/NavManager.php:276 includes/Admin/Settings.php:1538
+#: includes/Admin/Settings.php:3246 includes/Spaces/CoreSpaceFields.php:277
 #: templates/parts/space-hero.php:257
 #: templates/parts/space-settings-panel-notifications.php:91
 #: templates/profile/edit.php:824 templates/settings/notifications.php:110
@@ -7269,7 +7302,7 @@ msgid "Always shown"
 msgstr "항상 표시"
 
 #. translators: %s: required plugin name
-#: includes/Admin/NavManager.php:1895 includes/Admin/Settings.php:2945
+#: includes/Admin/NavManager.php:1895 includes/Admin/Settings.php:2951
 #, php-format
 msgid "Requires the %s plugin"
 msgstr "%s 플러그인 필요"
@@ -7484,8 +7517,8 @@ msgstr "내 토론"
 msgid "Discussions the member has started."
 msgstr "멤버가 시작한 토론입니다."
 
-#: includes/Admin/NavManager.php:2860 includes/Admin/Settings.php:4075
-#: includes/Admin/Settings.php:4107
+#: includes/Admin/NavManager.php:2860 includes/Admin/Settings.php:4063
+#: includes/Admin/Settings.php:4095
 #: includes/Notifications/IntegrationNotificationListener.php:658
 #: templates/search/results.php:70
 msgid "Events"
@@ -7754,7 +7787,7 @@ msgstr "연결된 서비스가 이전에 이 사이트의 멤버 역할을 변�
 msgid "Review the Webhooks settings"
 msgstr "웹훅 설정 검토"
 
-#: includes/Admin/Settings.php:108 includes/Admin/Settings.php:2632
+#: includes/Admin/Settings.php:108 includes/Admin/Settings.php:2638
 #: includes/Onboarding/SetupWizard.php:1448
 #: templates/parts/profile/discussions-panel.php:86
 #: templates/parts/space-settings-panel-general.php:115
@@ -7762,8 +7795,8 @@ msgstr "웹훅 설정 검토"
 msgid "General"
 msgstr "일반"
 
-#: includes/Admin/Settings.php:109 includes/Admin/Settings.php:2376
-#: includes/Admin/Settings.php:2633 includes/Admin/Settings.php:3151
+#: includes/Admin/Settings.php:109 includes/Admin/Settings.php:2382
+#: includes/Admin/Settings.php:2639 includes/Admin/Settings.php:3157
 #: includes/Admin/Settings/OwnStoreSettings.php:121
 msgid "Features"
 msgstr "기능"
@@ -7780,11 +7813,11 @@ msgstr "스페이스 설정"
 msgid "Controls"
 msgstr "제어"
 
-#: includes/Admin/Settings.php:117 includes/Admin/Settings.php:2641
+#: includes/Admin/Settings.php:117 includes/Admin/Settings.php:2647
 msgid "Privacy & Data"
 msgstr "개인정보 및 데이터"
 
-#: includes/Admin/Settings.php:118 includes/Admin/Settings.php:2642
+#: includes/Admin/Settings.php:118 includes/Admin/Settings.php:2648
 msgid "Webhooks"
 msgstr "웹훅"
 
@@ -7792,1607 +7825,1595 @@ msgstr "웹훅"
 msgid "Manage license keys for automatic plugin updates."
 msgstr "플러그인 자동 업데이트를 위한 라이선스 키를 관리하세요."
 
-#: includes/Admin/Settings.php:201
+#: includes/Admin/Settings.php:203
 msgid "Upgrade to BuddyNext Pro"
 msgstr "BuddyNext Pro로 업그레이드"
 
-#: includes/Admin/Settings.php:206 includes/Admin/Settings.php:611
+#: includes/Admin/Settings.php:208 includes/Admin/Settings.php:617
 msgid "Free vs Pro"
 msgstr "무료 버전과 Pro 비교"
 
-#: includes/Admin/Settings.php:211
+#: includes/Admin/Settings.php:213
 msgid "You're on BuddyNext Free. Upgrade to Pro to unlock automation, analytics, monetization, and real-time."
 msgstr "현재 BuddyNext 무료 버전을 사용 중이에요. Pro로 업그레이드하면 자동화, 분석, 수익화, 실시간 기능을 사용할 수 있어요."
 
-#: includes/Admin/Settings.php:234
+#: includes/Admin/Settings.php:236
 msgid "Unknown settings tab."
 msgstr "알 수 없는 설정 탭이에요."
 
-#: includes/Admin/Settings.php:247
+#: includes/Admin/Settings.php:249
 msgid "Settings saved."
 msgstr "설정을 저장했어요."
 
 #. translators: %d: number of settings restored to their default.
-#: includes/Admin/Settings.php:265
+#: includes/Admin/Settings.php:267
 #, php-format
 msgid "%d setting restored to its default."
 msgid_plural "%d settings restored to their defaults."
 msgstr[0] "기본값으로 복원한 설정 %d개."
 
-#: includes/Admin/Settings.php:266
+#: includes/Admin/Settings.php:268
 msgid "This tab already used the default settings."
 msgstr "이 탭은 이미 기본 설정을 사용하고 있어요."
 
-#: includes/Admin/Settings.php:333
+#: includes/Admin/Settings.php:335
 msgid "Your data (names, banned words, keys, page mappings) is never reset."
 msgstr "데이터(이름, 금지어, 키, 페이지 연결 정보)는 절대 초기화되지 않아요."
 
 #. translators: %s: number of days.
-#: includes/Admin/Settings.php:381
+#: includes/Admin/Settings.php:383
 #, php-format
 msgid "An account made on the BuddyNext sign-up form that never verifies is deleted after %s day, unless it has posted."
 msgid_plural "An account made on the BuddyNext sign-up form that never verifies is deleted after %s days, unless it has posted."
 msgstr[0] "BuddyNext 가입 양식으로 만들었지만 인증하지 않은 계정은 게시한 적이 없다면 %s일 후 삭제됩니다."
 
-#: includes/Admin/Settings.php:404
+#: includes/Admin/Settings.php:406
 msgid "The link goes to the privacy policy page chosen in WordPress Settings > Privacy. No published page is chosen there yet, so the notice shows no link."
 msgstr "이 링크는 WordPress 설정 > 개인정보 보호에서 선택한 개인정보 보호정책 페이지로 연결돼요. 아직 게시된 페이지가 선택되지 않아 안내 문구에 링크가 표시되지 않아요."
 
 #. translators: %s: privacy policy page title.
-#: includes/Admin/Settings.php:409
+#: includes/Admin/Settings.php:411
 #, php-format
 msgid "The link goes to \"%s\", the privacy policy page chosen in WordPress Settings > Privacy. Change the page there. Leave this blank for the default label (\"Privacy policy\")."
 msgstr "이 링크는 WordPress 설정 > 개인정보 보호에서 선택한 개인정보 보호정책 페이지인 \"%s\"로 연결돼요. 페이지는 그곳에서 변경하세요. 기본 라벨(\"개인정보 보호정책\")을 사용하려면 이 칸을 비워 두세요."
 
-#: includes/Admin/Settings.php:429
+#: includes/Admin/Settings.php:431
 msgid "Your usage-tracking preference has been saved."
 msgstr "사용 데이터 수집 설정을 저장했어요."
 
-#: includes/Admin/Settings.php:436
+#: includes/Admin/Settings.php:438
 msgid "Usage tracking"
 msgstr "사용 데이터 수집"
 
-#: includes/Admin/Settings.php:438
+#: includes/Admin/Settings.php:440
 msgid "Help improve BuddyNext by sharing anonymous usage data. This is off by default and never sent unless you turn it on here."
 msgstr "익명 사용 데이터를 공유해서 BuddyNext를 개선하는 데 도움을 주세요. 기본적으로 꺼져 있으며, 여기에서 직접 켜기 전에는 절대 전송되지 않아요."
 
-#: includes/Admin/Settings.php:445
+#: includes/Admin/Settings.php:447
 msgid "Allow BuddyNext to collect anonymous usage data."
 msgstr "BuddyNext가 익명 사용 데이터를 수집하도록 허용해요."
 
-#: includes/Admin/Settings.php:553
+#: includes/Admin/Settings.php:555
 msgid "Recommended settings applied. Your community is ready to go."
 msgstr "권장 설정을 적용했어요. 커뮤니티를 시작할 준비가 됐어요."
 
-#: includes/Admin/Settings.php:564
+#: includes/Admin/Settings.php:566
 msgid "Recommended for new communities"
 msgstr "새 커뮤니티를 위한 권장 설정"
 
-#: includes/Admin/Settings.php:566
+#: includes/Admin/Settings.php:568
 msgid "Turn on the full community experience in one click: public discovery, direct messaging, polls, reactions, shares, saved posts, link previews, emoji, default notifications, and baseline spam protection. You can fine-tune everything afterwards."
 msgstr "한 번의 클릭으로 커뮤니티의 모든 기능을 켜세요: 공개 탐색, 개인 메시지, 투표, 반응, 공유, 저장한 게시물, 링크 미리보기, 이모지, 기본 알림, 기본 스팸 방지. 이후에 모두 세부 조정할 수 있어요."
 
-#: includes/Admin/Settings.php:569
+#: includes/Admin/Settings.php:571
 msgid "Apply recommended settings"
 msgstr "권장 설정 적용"
 
-#: includes/Admin/Settings.php:593
+#: includes/Admin/Settings.php:595
 msgid "Activity feed: posts, polls, reactions, comments, shares, saved posts"
 msgstr "활동 피드: 게시물, 투표, 반응, 댓글, 공유, 저장한 게시물"
 
-#: includes/Admin/Settings.php:594
-msgid "Spaces, member directory, profiles, full-text search"
-msgstr "스페이스, 멤버 디렉터리, 프로필, 전체 텍스트 검색"
+#: includes/Admin/Settings.php:596
+msgid "Open, private and secret spaces, member directory, profiles, full-text search"
+msgstr "공개, 비공개, 비밀 스페이스, 멤버 디렉터리, 프로필, 전체 텍스트 검색"
 
-#: includes/Admin/Settings.php:595
+#: includes/Admin/Settings.php:597
+msgid "Schedule a post for a later date"
+msgstr "나중 날짜로 게시물 예약"
+
+#: includes/Admin/Settings.php:598
 msgid "1:1 direct messages (via MediaVerse)"
 msgstr "1:1 메시지 (MediaVerse 제공)"
 
-#: includes/Admin/Settings.php:596
+#: includes/Admin/Settings.php:599
 msgid "In-app bell + transactional email notifications"
 msgstr "앱 내 알림 벨 및 거래성 이메일 알림"
 
-#: includes/Admin/Settings.php:597
+#: includes/Admin/Settings.php:600
 msgid "Report queue, strikes, suspensions, appeals"
 msgstr "신고 대기열, 경고, 정지, 이의 제기"
 
-#: includes/Admin/Settings.php:598
+#: includes/Admin/Settings.php:601
 msgid "REST API, Gutenberg blocks, 1 outbound webhook"
 msgstr "REST API, Gutenberg 블록, 발신 웹훅 1개"
 
-#: includes/Admin/Settings.php:599
-msgid "Scheduled & recurring posts, up to 3 pinned posts"
-msgstr "예약 및 반복 게시물, 고정 게시물 최대 3개"
+#: includes/Admin/Settings.php:602
+msgid "Membership plans, members-only spaces and content, Stripe and PayPal payments"
+msgstr "멤버십 플랜, 멤버 전용 스페이스와 콘텐츠, Stripe 및 PayPal 결제"
 
-#: includes/Admin/Settings.php:600
-msgid "Custom reaction emoji set (up to 20)"
-msgstr "사용자 지정 반응 이모지 세트 (최대 20개)"
-
-#: includes/Admin/Settings.php:601
+#: includes/Admin/Settings.php:603
 msgid "Broadcast email campaigns + drip welcome sequences"
 msgstr "단체 이메일 캠페인 및 드립 환영 시퀀스"
 
-#: includes/Admin/Settings.php:602
-msgid "Group DM + real-time delivery, typing, read receipts"
-msgstr "그룹 DM 및 실시간 전송, 입력 중 표시, 읽음 확인"
-
-#: includes/Admin/Settings.php:603
-msgid "Real-time feed updates + online presence"
-msgstr "실시간 피드 업데이트 및 온라인 상태 표시"
-
 #: includes/Admin/Settings.php:604
-msgid "Advanced moderation: keyword/link rules, AI, bulk actions"
-msgstr "고급 모더레이션: 키워드·링크 규칙, AI, 일괄 작업"
-
-#: includes/Admin/Settings.php:605
 msgid "Site + per-space analytics with CSV export"
 msgstr "사이트 및 스페이스별 분석, CSV 내보내기"
 
+#: includes/Admin/Settings.php:605
+msgid "Live feed and messages, browser push notifications"
+msgstr "실시간 피드와 메시지, 브라우저 푸시 알림"
+
 #: includes/Admin/Settings.php:606
-msgid "Private/gated spaces, post approval, paywall, membership plans"
-msgstr "비공개 스페이스, 게시물 승인, 유료 구독, 멤버십 플랜"
+msgid "Advanced moderation: keyword/link rules, AI, bulk actions"
+msgstr "고급 모더레이션: 키워드·링크 규칙, AI, 일괄 작업"
 
 #: includes/Admin/Settings.php:607
-msgid "Advanced profile fields + custom member labels"
-msgstr "고급 프로필 필드 및 멤버 사용자 지정 라벨"
-
-#: includes/Admin/Settings.php:608
 msgid "AI feed ranking + AI content moderation"
 msgstr "AI 피드 순위 지정 및 AI 콘텐츠 모더레이션"
+
+#: includes/Admin/Settings.php:608
+msgid "Advanced profile fields + custom member labels"
+msgstr "고급 프로필 필드 및 멤버 사용자 지정 라벨"
 
 #: includes/Admin/Settings.php:609
 msgid "Saved searches + advanced filters"
 msgstr "저장된 검색 및 고급 필터"
 
-#: includes/Admin/Settings.php:617 includes/Admin/Settings.php:3763
+#: includes/Admin/Settings.php:610
+msgid "One queue for every scheduled post, up to 3 pinned posts"
+msgstr "모든 예약 게시물을 한곳에서 관리, 고정 게시물 최대 3개"
+
+#: includes/Admin/Settings.php:611
+msgid "Custom reaction emoji set (up to 20)"
+msgstr "사용자 지정 반응 이모지 세트 (최대 20개)"
+
+#: includes/Admin/Settings.php:612
+msgid "White-label branding"
+msgstr "화이트 라벨"
+
+#: includes/Admin/Settings.php:623 includes/Admin/Settings.php:3751
 msgid "Free"
 msgstr "무료"
 
-#: includes/Admin/Settings.php:618
+#: includes/Admin/Settings.php:624
 msgid "Pro"
 msgstr "Pro"
 
-#: includes/Admin/Settings.php:635
+#: includes/Admin/Settings.php:641
 msgid "Not included"
 msgstr "포함되지 않음"
 
-#: includes/Admin/Settings.php:659
+#: includes/Admin/Settings.php:665
 msgid "Brand identity, discovery defaults, and direct messaging baseline."
 msgstr "브랜드 정체성, 탐색 기본값, 다이렉트 메시지 기본 설정을 관리합니다."
 
-#: includes/Admin/Settings.php:660
+#: includes/Admin/Settings.php:666
 msgid "Pick which features your community uses. Core features always run."
 msgstr "커뮤니티에서 사용할 기능을 선택하세요. 핵심 기능은 항상 실행돼요."
 
-#: includes/Admin/Settings.php:661
+#: includes/Admin/Settings.php:667
 msgid "Control who can sign up and how new accounts are verified."
 msgstr "가입할 수 있는 사용자와 새 계정의 인증 방법을 설정하세요."
 
-#: includes/Admin/Settings.php:662
+#: includes/Admin/Settings.php:668
 msgid "Follow, connect, and block: the relationships that drive the feed."
 msgstr "팔로우, 연결, 차단: 피드를 움직이는 관계를 설정하세요."
 
-#: includes/Admin/Settings.php:663
+#: includes/Admin/Settings.php:669
 msgid "Defaults for the Spaces module: who can create, how deep they nest."
 msgstr "스페이스 모듈의 기본값으로, 누가 만들 수 있는지와 중첩 깊이를 설정하세요."
 
-#: includes/Admin/Settings.php:664
+#: includes/Admin/Settings.php:670
 msgid "In-app + email notification rules and the events that trigger them."
 msgstr "앱 내 및 이메일 알림 규칙과 알림을 발생시키는 이벤트를 설정하세요."
 
-#: includes/Admin/Settings.php:665
+#: includes/Admin/Settings.php:671
 msgid "Sender identity and delivery configuration for outgoing community email."
 msgstr "커뮤니티에서 보내는 이메일의 발신자 정보와 전송 설정입니다."
 
-#: includes/Admin/Settings.php:666
+#: includes/Admin/Settings.php:672
 msgid "Site-wide moderation toggles: reporting, auto-hide thresholds, mod roles."
 msgstr "사이트 전체 모더레이션 설정: 신고, 자동 숨김 기준, 모더레이터 역할을 관리합니다."
 
-#: includes/Admin/Settings.php:667
+#: includes/Admin/Settings.php:673
 msgid "Wbcom companion plugins that light up extra features - install and activate in one click."
 msgstr "추가 기능을 제공하는 Wbcom 동반 플러그인입니다. 한 번의 클릭으로 설치하고 활성화할 수 있어요."
 
-#: includes/Admin/Settings.php:668
+#: includes/Admin/Settings.php:674
 msgid "Data retention, export, and member privacy controls."
 msgstr "데이터 보관, 내보내기, 멤버 개인정보 보호를 설정하세요."
 
-#: includes/Admin/Settings.php:669
+#: includes/Admin/Settings.php:675
 msgid "Push community events to external services in real time."
 msgstr "커뮤니티 이벤트를 외부 서비스로 실시간 전송합니다."
 
 #. translators: %s: the administrator's own IP address.
-#: includes/Admin/Settings.php:820
+#: includes/Admin/Settings.php:826
 #, php-format
 msgid "Your own address (%s) was removed from the blocked list. Blocking it would have locked you out of your own site: the blocklist refuses sign-in, and it does not make an exception for administrators."
 msgstr "회원님의 IP 주소(%s)가 차단 목록에서 제거되었어요. 이 주소를 차단했다면 사이트에서 본인이 로그인할 수 없게 될 뻔했어요. 차단 목록은 로그인을 거부하며, 관리자라고 예외를 두지 않아요."
 
-#: includes/Admin/Settings.php:873 includes/Onboarding/SetupWizard.php:1279
+#: includes/Admin/Settings.php:879 includes/Onboarding/SetupWizard.php:1279
 msgid "Private community"
 msgstr "비공개 커뮤니티"
 
-#: includes/Admin/Settings.php:879
+#: includes/Admin/Settings.php:885
 msgid "Require login to view the community"
 msgstr "커뮤니티를 보려면 로그인 필요"
 
-#: includes/Admin/Settings.php:880
+#: includes/Admin/Settings.php:886
 msgid "When on, every BuddyNext page (feed, members, profiles, spaces, notifications, settings, search) and its REST data require login; logged-out visitors are sent to the login page. Only the login / register / password-reset page stays public. Use this for a fully private, members-only community."
 msgstr "켜면 모든 BuddyNext 페이지(피드, 멤버, 프로필, 스페이스, 알림, 설정, 검색)와 REST 데이터에 로그인이 필요해요. 로그아웃한 방문자는 로그인 페이지로 이동합니다. 로그인, 가입, 비밀번호 재설정 페이지만 공개로 남아요. 멤버만 이용하는 완전 비공개 커뮤니티를 운영하려면 이 설정을 사용하세요."
 
-#: includes/Admin/Settings.php:888
+#: includes/Admin/Settings.php:894
 msgid "Cookie consent"
 msgstr "쿠키 동의"
 
-#: includes/Admin/Settings.php:894
+#: includes/Admin/Settings.php:900
 msgid "Show cookie consent notice"
 msgstr "쿠키 동의 안내 표시"
 
-#: includes/Admin/Settings.php:895
+#: includes/Admin/Settings.php:901
 msgid "Display a consent banner on first visit. Required in some jurisdictions (EU/GDPR). BuddyNext itself sets only functional cookies."
 msgstr "처음 방문할 때 동의 배너를 표시합니다. 일부 국가(EU/GDPR)에서는 필수예요. BuddyNext는 기능에 필요한 쿠키만 설정합니다."
 
-#: includes/Admin/Settings.php:904
+#: includes/Admin/Settings.php:910
 msgid "Notice text"
 msgstr "안내 문구"
 
-#: includes/Admin/Settings.php:905
+#: includes/Admin/Settings.php:911
 msgid "Wording shown in the banner. Leave blank to use the default."
 msgstr "배너에 표시되는 문구. 비워 두면 기본값을 사용합니다."
 
-#: includes/Admin/Settings.php:914
+#: includes/Admin/Settings.php:920
 msgid "Accept button label"
 msgstr "동의 버튼 텍스트"
 
-#: includes/Admin/Settings.php:915
+#: includes/Admin/Settings.php:921
 msgid "Text on the dismiss button. Leave blank for the default (\"Got it\")."
 msgstr "닫기 버튼에 표시되는 텍스트예요. 비워 두면 기본값(\"확인\")을 사용합니다."
 
-#: includes/Admin/Settings.php:924
+#: includes/Admin/Settings.php:930
 msgid "Privacy-policy link label"
 msgstr "개인정보 처리방침 링크 텍스트"
 
-#: includes/Admin/Settings.php:933
+#: includes/Admin/Settings.php:939
 msgid "Data retention"
 msgstr "데이터 보관"
 
-#: includes/Admin/Settings.php:939
+#: includes/Admin/Settings.php:945
 msgid "Delete records after a set time"
 msgstr "설정한 기간이 지나면 기록 삭제"
 
-#: includes/Admin/Settings.php:940
+#: includes/Admin/Settings.php:946
 msgid "Data retention (days)"
 msgstr "데이터 보관 기간(일)"
 
-#: includes/Admin/Settings.php:953
+#: includes/Admin/Settings.php:959
 msgid "Automatically delete records older than this: closed moderation reports and (with Pro) analytics events. Open reports and the moderation log are never deleted."
 msgstr "이 기간보다 오래된 기록을 자동으로 삭제합니다. 처리 완료된 신고와 (Pro에서는) 분석 이벤트가 대상이에요. 처리 중인 신고와 모더레이션 기록은 삭제되지 않아요."
 
-#: includes/Admin/Settings.php:972
+#: includes/Admin/Settings.php:978
 msgid "Notification and email log retention"
 msgstr "알림 및 이메일 로그 보관 기간"
 
-#: includes/Admin/Settings.php:976
+#: includes/Admin/Settings.php:982
 msgid "60 days (recommended)"
 msgstr "60일 (권장)"
 
 #. translators: %d: the hard maximum, in days, that unread notifications are kept.
-#: includes/Admin/Settings.php:985
+#: includes/Admin/Settings.php:991
 #, php-format
 msgid "Permanently deletes READ notifications and email-log entries older than this. Unread notifications are always kept for the full %d days, whatever you choose here, so nothing a member has not seen is removed early. Runs once a day in the background. This cannot be undone: these tables are a log, not member content."
 msgstr "이 기간보다 오래된 읽은 알림과 이메일 기록을 영구적으로 삭제합니다. 읽지 않은 알림은 여기서 어떤 값을 선택하든 항상 최대 %d일 동안 보관되므로, 멤버가 확인하지 않은 내용은 일찍 삭제되지 않습니다. 하루에 한 번 백그라운드에서 실행됩니다. 이 작업은 되돌릴 수 없습니다. 이 테이블은 멤버 콘텐츠가 아닌 기록입니다."
 
-#: includes/Admin/Settings.php:994
+#: includes/Admin/Settings.php:1000
 msgid "Member Rights"
 msgstr "멤버 권한"
 
-#: includes/Admin/Settings.php:1000
+#: includes/Admin/Settings.php:1006
 msgid "Allow members to export their data"
 msgstr "멤버가 자신의 데이터를 내보내도록 허용"
 
-#: includes/Admin/Settings.php:1002
+#: includes/Admin/Settings.php:1008
 msgid "Adds an \"Export my data\" option on member privacy settings. The member gets an archive of their posts, comments, profile fields and other records they created."
 msgstr "멤버 개인정보 설정에 \"내 데이터 내보내기\" 옵션을 추가합니다. 멤버는 자신이 작성한 게시물, 댓글, 프로필 필드 및 기타 기록이 담긴 아카이브를 받게 됩니다."
 
-#: includes/Admin/Settings.php:1009
+#: includes/Admin/Settings.php:1015
 msgid "Allow members to delete their account"
 msgstr "멤버가 자신의 계정을 삭제하도록 허용"
 
-#: includes/Admin/Settings.php:1011
+#: includes/Admin/Settings.php:1017
 msgid "Adds a \"Delete account\" option to the member Settings > Privacy page. Admins can always delete accounts regardless of this setting."
 msgstr "멤버의 설정 > 공개 범위 페이지에 \"계정 삭제\" 옵션을 추가합니다. 관리자는 이 설정과 관계없이 항상 계정을 삭제할 수 있습니다."
 
-#: includes/Admin/Settings.php:1026
+#: includes/Admin/Settings.php:1032
 msgid "Auto (fit to width)"
 msgstr "자동 (너비에 맞춤)"
 
-#: includes/Admin/Settings.php:1027
+#: includes/Admin/Settings.php:1033
 msgid "2 columns"
 msgstr "2열"
 
-#: includes/Admin/Settings.php:1028
+#: includes/Admin/Settings.php:1034
 msgid "3 columns"
 msgstr "3열"
 
-#: includes/Admin/Settings.php:1029
+#: includes/Admin/Settings.php:1035
 msgid "4 columns"
 msgstr "4열"
 
-#: includes/Admin/Settings.php:1034
+#: includes/Admin/Settings.php:1040
 msgid "Community identity"
 msgstr "커뮤니티 정보"
 
-#: includes/Admin/Settings.php:1041 includes/Onboarding/SetupWizard.php:1128
+#: includes/Admin/Settings.php:1047 includes/Onboarding/SetupWizard.php:1128
 msgid "Community name"
 msgstr "커뮤니티 이름"
 
-#: includes/Admin/Settings.php:1042
+#: includes/Admin/Settings.php:1048
 msgid "Displayed in the site header, emails, and browser title."
 msgstr "사이트 헤더, 이메일, 브라우저 제목에 표시됩니다."
 
-#: includes/Admin/Settings.php:1051
+#: includes/Admin/Settings.php:1057
 msgid "Community description"
 msgstr "커뮤니티 설명"
 
-#: includes/Admin/Settings.php:1052
+#: includes/Admin/Settings.php:1058
 msgid "Short description shown on the community landing page and in meta tags."
 msgstr "커뮤니티 랜딩 페이지와 메타 태그에 표시되는 짧은 설명입니다."
 
-#: includes/Admin/Settings.php:1059
+#: includes/Admin/Settings.php:1065
 msgid "Discovery"
 msgstr "탐색"
 
-#: includes/Admin/Settings.php:1066
+#: includes/Admin/Settings.php:1072
 msgid "Public explore feed"
 msgstr "공개 탐색 피드"
 
-#: includes/Admin/Settings.php:1067
+#: includes/Admin/Settings.php:1073
 msgid "Allow guests to browse the explore feed without logging in."
 msgstr "게스트가 로그인하지 않고도 탐색 피드를 둘러볼 수 있도록 허용합니다."
 
-#: includes/Admin/Settings.php:1075
+#: includes/Admin/Settings.php:1081
 msgid "Media links"
 msgstr "미디어 링크"
 
-#: includes/Admin/Settings.php:1078
+#: includes/Admin/Settings.php:1084
 msgid "Open the activity it was posted in"
 msgstr "게시된 활동에서 열기"
 
-#: includes/Admin/Settings.php:1079
+#: includes/Admin/Settings.php:1085
 msgid "Open a dedicated media page"
 msgstr "전용 미디어 페이지에서 열기"
 
-#: includes/Admin/Settings.php:1086
+#: includes/Admin/Settings.php:1092
 msgid "Members post media as activity updates. \"Open the activity\" keeps every media link inside the feed: its /media/ page redirects to the post it was shared in, so media is not exposed as a separate public URL. \"Open a dedicated media page\" keeps a standalone page per item, for gallery-style sites."
 msgstr "멤버는 미디어를 활동 업데이트로 게시합니다. \"게시된 활동에서 열기\"를 선택하면 모든 미디어 링크가 피드 안에 유지됩니다. /media/ 페이지는 공유된 게시물로 리디렉션되므로 미디어가 별도의 공개 URL로 노출되지 않습니다. \"전용 미디어 페이지에서 열기\"를 선택하면 항목마다 독립된 페이지가 생기며, 갤러리 형태의 사이트에 적합합니다."
 
-#: includes/Admin/Settings.php:1088
+#: includes/Admin/Settings.php:1094
 msgid "Needs MediaVerse. Activate it to choose how media links open."
 msgstr "MediaVerse가 필요합니다. 미디어 링크가 열리는 방식을 선택하려면 활성화하세요."
 
-#: includes/Admin/Settings.php:1098 includes/Bridges/WPMediaVerseBridge.php:775
+#: includes/Admin/Settings.php:1104 includes/Bridges/WPMediaVerseBridge.php:775
 msgid "Stories"
 msgstr "스토리"
 
-#: includes/Admin/Settings.php:1113
+#: includes/Admin/Settings.php:1119
 msgid "Direct Messaging"
 msgstr "다이렉트 메시지"
 
-#: includes/Admin/Settings.php:1136
+#: includes/Admin/Settings.php:1142
 msgid "Directory columns"
 msgstr "디렉터리 열"
 
-#: includes/Admin/Settings.php:1142
+#: includes/Admin/Settings.php:1148
 msgid "Member directory columns (desktop)"
 msgstr "멤버 디렉터리 열 (데스크톱)"
 
-#: includes/Admin/Settings.php:1146
+#: includes/Admin/Settings.php:1152
 msgid "How many member cards per row on desktop. A fixed value caps the row and still steps down to fewer columns on tablet and mobile; Auto fits as many as the width allows."
 msgstr "데스크톱에서 한 줄에 표시할 멤버 카드 수입니다. 고정 값을 선택하면 행의 최대 개수가 정해지며, 태블릿과 모바일에서는 열 수가 자동으로 줄어듭니다. 자동을 선택하면 너비에 맞춰 가능한 만큼 표시합니다."
 
-#: includes/Admin/Settings.php:1153
+#: includes/Admin/Settings.php:1159
 msgid "Space directory columns (desktop)"
 msgstr "스페이스 디렉터리 열 (데스크톱)"
 
-#: includes/Admin/Settings.php:1157
+#: includes/Admin/Settings.php:1163
 msgid "How many space cards per row on desktop in the Spaces directory. A fixed value caps the row and still steps down on tablet and mobile; Auto fits as many as the width allows."
 msgstr "데스크톱의 스페이스 디렉터리에서 한 줄에 표시할 스페이스 카드 수입니다. 고정 값을 선택하면 행의 최대 개수가 정해지며, 태블릿과 모바일에서는 열 수가 자동으로 줄어듭니다. 자동을 선택하면 너비에 맞춰 가능한 만큼 표시합니다."
 
-#: includes/Admin/Settings.php:1164 templates/shell/hub-shell.php:125
+#: includes/Admin/Settings.php:1170 templates/shell/hub-shell.php:125
 msgid "Community menu"
 msgstr "커뮤니티 메뉴"
 
-#: includes/Admin/Settings.php:1170
+#: includes/Admin/Settings.php:1176
 msgid "Community navigation (theme menu, rail and mobile bar)"
 msgstr "커뮤니티 탐색 (테마 메뉴, 레일 및 모바일 바)"
 
-#: includes/Admin/Settings.php:1172
+#: includes/Admin/Settings.php:1178
 msgid "Drops the Feed / Members / Spaces menu into your theme and shows the desktop rail and mobile bottom bar. Turn off to use only your theme's own menu: the rail and bottom bar go too. To rename, reorder, or hide individual items, use the Navigation tab."
 msgstr "테마에 피드 / 멤버 / 스페이스 메뉴를 추가하고 데스크톱 레일과 모바일 하단 바를 표시합니다. 끄면 테마 자체 메뉴만 사용되며 레일과 하단 바도 함께 숨겨집니다. 개별 항목의 이름을 바꾸거나, 순서를 변경하거나, 숨기려면 탐색 탭을 사용하세요."
 
-#: includes/Admin/Settings.php:1180
+#: includes/Admin/Settings.php:1186
 msgid "Show the desktop sidebar rail"
 msgstr "데스크톱 사이드바 레일 표시"
 
-#: includes/Admin/Settings.php:1182
+#: includes/Admin/Settings.php:1188
 msgid "The left navigation rail on desktop hub pages. Turn off to hide the desktop rail while keeping the mobile bottom bar. Only applies when community navigation (above) is on."
 msgstr "데스크톱 허브 페이지의 왼쪽 탐색 레일입니다. 끄면 모바일 하단 바는 유지되고 데스크톱 레일만 숨겨집니다. 커뮤니티 메뉴(위)가 켜져 있을 때만 적용됩니다."
 
-#: includes/Admin/Settings.php:1190
+#: includes/Admin/Settings.php:1196
 msgid "Show the mobile bottom tab bar"
 msgstr "모바일 하단 탭 바 표시"
 
-#: includes/Admin/Settings.php:1192
+#: includes/Admin/Settings.php:1198
 msgid "The bottom navigation bar on mobile hub pages. Turn off to hide the mobile bar while keeping the desktop rail. Only applies when community navigation (above) is on."
 msgstr "모바일 허브 페이지의 하단 탐색 바입니다. 끄면 데스크톱 레일은 유지되고 모바일 바만 숨겨집니다. 커뮤니티 메뉴(위)가 켜져 있을 때만 적용됩니다."
 
-#: includes/Admin/Settings.php:1209
+#: includes/Admin/Settings.php:1215
 #: includes/Admin/Settings/OwnStoreSettings.php:297
 #: includes/Core/PageRouter.php:1340 assets/js/blocks.js:529
 msgid "Activity Feed"
 msgstr "활동 피드"
 
-#: includes/Admin/Settings.php:1215
+#: includes/Admin/Settings.php:1221
 msgid "Default post visibility"
 msgstr "기본 게시물 공개 범위"
 
-#: includes/Admin/Settings.php:1223
+#: includes/Admin/Settings.php:1229
 msgid "Members can override this in their own post composer."
 msgstr "멤버는 자신의 게시물 작성 화면에서 이 설정을 변경할 수 있습니다."
 
-#: includes/Admin/Settings.php:1230
+#: includes/Admin/Settings.php:1236
 msgid "Enable link previews"
 msgstr "링크 미리보기 사용"
 
-#: includes/Admin/Settings.php:1232
+#: includes/Admin/Settings.php:1238
 msgid "When a post contains a URL, fetch and display its Open Graph preview (title, image, description)."
 msgstr "게시물에 URL이 포함되면 해당 링크의 Open Graph 미리보기(제목, 이미지, 설명)를 가져와 표시합니다."
 
-#: includes/Admin/Settings.php:1239
+#: includes/Admin/Settings.php:1245
 msgid "Enable emoji picker"
 msgstr "이모지 선택기 사용"
 
-#: includes/Admin/Settings.php:1241
+#: includes/Admin/Settings.php:1247
 msgid "Show the emoji picker button in the post composer and comment editor."
 msgstr "게시물 작성기와 댓글 편집기에 이모지 선택기 버튼을 표시합니다."
 
-#: includes/Admin/Settings.php:1248
+#: includes/Admin/Settings.php:1254
 msgid "Show new-posts indicator"
 msgstr "새 게시물 표시기 표시"
 
-#: includes/Admin/Settings.php:1250
+#: includes/Admin/Settings.php:1256
 msgid "Show a \"new posts\" pill on the activity feed when fresh posts arrive. While the feed tab is open it checks for new posts about once a minute (paused when the tab is hidden); turn this off to stop those background checks entirely. Developers can tune the cadence with the buddynext_feed_new_count_interval filter."
 msgstr "새 게시물이 도착하면 활동 피드에 \"새 게시물\" 알림을 표시합니다. 피드 탭이 열려 있는 동안에는 약 1분마다 새 게시물을 확인하며(탭이 숨겨지면 중지됩니다), 이 확인을 완전히 멈추려면 끄세요. 개발자는 buddynext_feed_new_count_interval 필터로 확인 주기를 조정할 수 있습니다."
 
-#: includes/Admin/Settings.php:1257
+#: includes/Admin/Settings.php:1263
 msgid "Close the edit window after a while"
 msgstr "일정 시간이 지나면 수정 기간 종료"
 
-#: includes/Admin/Settings.php:1258
+#: includes/Admin/Settings.php:1264
 msgid "Post edit window (minutes)"
 msgstr "게시물 수정 가능 시간(분)"
 
-#: includes/Admin/Settings.php:1261
+#: includes/Admin/Settings.php:1267
 msgid "How many minutes after posting a member can edit their post."
 msgstr "멤버가 게시물을 작성한 뒤 수정할 수 있는 시간(분)입니다."
 
-#: includes/Admin/Settings.php:1268
+#: includes/Admin/Settings.php:1274
 msgid "Members-only teaser length (%)"
 msgstr "멤버 전용 미리보기 길이(%)"
 
-#: includes/Admin/Settings.php:1276
+#: includes/Admin/Settings.php:1282
 msgid "How much of a members-only post a non-member sees as a preview, as a percentage of its length. Capped at 95% so the gate always keeps something back; 0 shows only the lock notice. Posts under 40 words show no preview."
 msgstr "멤버 전용 게시물을 비멤버가 미리 볼 수 있는 분량을 게시물 길이의 백분율로 설정합니다. 항상 일부는 가려지도록 최대 95%로 제한됩니다. 0이면 잠금 안내만 표시됩니다. 40단어 미만의 게시물은 미리보기가 표시되지 않습니다."
 
-#: includes/Admin/Settings.php:1297
+#: includes/Admin/Settings.php:1303
 msgid "Ask for a note when connecting"
 msgstr "연결 요청 시 메모 입력 받기"
 
-#: includes/Admin/Settings.php:1311
+#: includes/Admin/Settings.php:1317
 msgid "Off (default): one click sends the connection request, like Facebook. On: the member is asked to add a short note with their request, like LinkedIn - and the note is shown to the recipient in their connection-request inbox, next to Accept and Decline."
 msgstr "끔(기본값): 페이스북처럼 한 번의 클릭으로 연결 요청을 보냅니다. 켬: 링크드인처럼 멤버가 요청과 함께 짧은 메모를 입력하도록 합니다. 이 메모는 수락 및 거절 버튼 옆의 연결 요청 받은편지함에서 받는 사람에게 표시됩니다."
 
-#: includes/Admin/Settings.php:1328
+#: includes/Admin/Settings.php:1334
 msgid "Stories in the home feed"
 msgstr "홈 피드의 스토리"
 
-#: includes/Admin/Settings.php:1330
+#: includes/Admin/Settings.php:1336
 msgid "Stories need MediaVerse Pro. Activate it to let members post stories from the home feed."
 msgstr "스토리에는 MediaVerse Pro가 필요합니다. 활성화하면 멤버가 홈 피드에서 스토리를 게시할 수 있습니다."
 
 #. translators: %s: how long a story stays up, e.g. "24 hours".
-#: includes/Admin/Settings.php:1337
+#: includes/Admin/Settings.php:1343
 #, php-format
 msgid "On. Stories show in the home feed and last %s. Set in MediaVerse."
 msgstr "켜짐. 스토리가 홈 피드에 표시되며 %s 동안 유지됩니다. MediaVerse에서 설정합니다."
 
-#: includes/Admin/Settings.php:1341
+#: includes/Admin/Settings.php:1347
 msgid "Off. Turn Stories on in MediaVerse to show them in the home feed."
 msgstr "꺼짐. 홈 피드에 스토리를 표시하려면 MediaVerse에서 스토리를 켜세요."
 
-#: includes/Admin/Settings.php:1345 includes/Admin/Settings.php:1375
-#: includes/Admin/Settings.php:1394 includes/Admin/Settings.php:2923
+#: includes/Admin/Settings.php:1351 includes/Admin/Settings.php:1381
+#: includes/Admin/Settings.php:1400 includes/Admin/Settings.php:2929
 msgid "Change in MediaVerse"
 msgstr "MediaVerse에서 변경"
 
-#: includes/Admin/Settings.php:1362
+#: includes/Admin/Settings.php:1368
 msgid "Who can message members"
 msgstr "멤버에게 메시지를 보낼 수 있는 대상"
 
-#: includes/Admin/Settings.php:1364
+#: includes/Admin/Settings.php:1370
 msgid "Direct messages need MediaVerse. Activate it to set who can message members."
 msgstr "다이렉트 메시지에는 MediaVerse가 필요합니다. 누가 멤버에게 메시지를 보낼 수 있는지 설정하려면 활성화하세요."
 
 #. translators: %s: the site-wide "who can message you" level, e.g. "Everyone".
-#: includes/Admin/Settings.php:1370
+#: includes/Admin/Settings.php:1376
 #, php-format
 msgid "Set in MediaVerse: %s. Members can choose this or stricter in their privacy settings."
 msgstr "MediaVerse에서 설정됨: %s. 멤버는 공개 범위 설정에서 이 옵션 또는 더 엄격한 옵션을 선택할 수 있습니다."
 
-#: includes/Admin/Settings.php:1392
+#: includes/Admin/Settings.php:1398
 msgid "Chat bubble"
 msgstr "채팅 버블"
 
-#: includes/Admin/Settings.php:1393
+#: includes/Admin/Settings.php:1399
 msgid "To show, hide or move the chat bubble, go to MediaVerse > Settings > Messages."
 msgstr "채팅 버블을 표시하거나 숨기거나 옮기려면 MediaVerse > 설정 > 메시지로 이동하세요."
 
-#: includes/Admin/Settings.php:1407
+#: includes/Admin/Settings.php:1413
 msgid "Who can create spaces"
 msgstr "스페이스를 만들 수 있는 대상"
 
-#: includes/Admin/Settings.php:1408
+#: includes/Admin/Settings.php:1414
 msgid "Set under People > Roles & Capabilities."
 msgstr "사람 > 역할 및 권한에서 설정해요."
 
-#: includes/Admin/Settings.php:1409
+#: includes/Admin/Settings.php:1415
 msgid "Change in Roles & Capabilities"
 msgstr "역할 및 권한에서 변경"
 
-#: includes/Admin/Settings.php:1427
+#: includes/Admin/Settings.php:1433
 msgid "Choose which reactions members can use on posts and comments, including your custom reactions. If you untick them all, every reaction stays on: to switch reactions off, use Platform → Features."
 msgstr "게시물과 댓글에서 멤버가 사용할 수 있는 반응을 선택하세요. 사용자 지정 반응도 포함됩니다. 모두 선택 해제하면 모든 반응이 계속 켜져 있습니다. 반응을 끄려면 플랫폼 → 기능에서 설정하세요."
 
-#: includes/Admin/Settings.php:1459
+#: includes/Admin/Settings.php:1465
 msgid "Creation & limits"
 msgstr "생성 및 제한"
 
-#: includes/Admin/Settings.php:1474
+#: includes/Admin/Settings.php:1480
 msgid "Cap how many spaces a member can create"
 msgstr "멤버가 만들 수 있는 스페이스 수 제한"
 
-#: includes/Admin/Settings.php:1475
+#: includes/Admin/Settings.php:1481
 msgid "Max spaces per member"
 msgstr "멤버당 최대 스페이스 수"
 
-#: includes/Admin/Settings.php:1477
+#: includes/Admin/Settings.php:1483
 msgid "Maximum number of top-level spaces a single member can create. Sub-spaces inside their own space do not count. Admins are exempt."
 msgstr "멤버 한 명이 만들 수 있는 최상위 스페이스의 최대 개수예요. 자신의 스페이스 안에 있는 하위 스페이스는 포함되지 않아요. 관리자는 제한을 받지 않아요."
 
-#: includes/Admin/Settings.php:1484
+#: includes/Admin/Settings.php:1490
 msgid "Allow sub-spaces"
 msgstr "하위 스페이스 허용"
 
-#: includes/Admin/Settings.php:1487
+#: includes/Admin/Settings.php:1493
 msgid "Let space owners create spaces nested inside their own. Turn off to keep every space top-level."
 msgstr "스페이스 소유자가 자신의 스페이스 안에 하위 스페이스를 만들 수 있도록 합니다. 끄면 모든 스페이스가 최상위 수준으로 유지됩니다."
 
-#: includes/Admin/Settings.php:1496
+#: includes/Admin/Settings.php:1502
 msgid "Cap sub-spaces per space"
 msgstr "스페이스당 하위 스페이스 수 제한"
 
-#: includes/Admin/Settings.php:1497
+#: includes/Admin/Settings.php:1503
 msgid "Max sub-spaces per space"
 msgstr "스페이스당 최대 하위 스페이스 수"
 
-#: includes/Admin/Settings.php:1499
+#: includes/Admin/Settings.php:1505
 msgid "Maximum number of sub-spaces a space owner can create inside their space. Applies only while Allow sub-spaces is on."
 msgstr "스페이스 소유자가 자신의 스페이스 안에 만들 수 있는 하위 스페이스의 최대 개수입니다. 하위 스페이스 허용이 켜져 있을 때만 적용됩니다."
 
-#: includes/Admin/Settings.php:1506
+#: includes/Admin/Settings.php:1512
 msgid "New-space defaults"
 msgstr "새 스페이스 기본값"
 
-#: includes/Admin/Settings.php:1512
+#: includes/Admin/Settings.php:1518
 msgid "Default visibility for new spaces"
 msgstr "새 스페이스의 기본 공개 범위"
 
-#: includes/Admin/Settings.php:1521
+#: includes/Admin/Settings.php:1527
 msgid "The visibility a space starts with when created. Owners can still change it per space."
 msgstr "스페이스를 만들 때 처음 적용되는 공개 범위입니다. 소유자는 스페이스별로 언제든 변경할 수 있습니다."
 
-#: includes/Admin/Settings.php:1528
+#: includes/Admin/Settings.php:1534
 msgid "Default category for new spaces"
 msgstr "새 스페이스의 기본 카테고리"
 
-#: includes/Admin/Settings.php:1541
+#: includes/Admin/Settings.php:1547
 msgid "New spaces without a chosen category are filed here. Manage the list under Spaces → Directory → Categories."
 msgstr "카테고리를 선택하지 않은 새 스페이스는 여기에 분류됩니다. 목록은 스페이스 → 디렉터리 → 카테고리에서 관리하세요."
 
-#: includes/Admin/Settings.php:1575
+#: includes/Admin/Settings.php:1581
 msgid "Auto-moderation thresholds"
 msgstr "자동 검토 기준값"
 
-#: includes/Admin/Settings.php:1581
+#: includes/Admin/Settings.php:1587
 msgid "Auto-hide after N reports"
 msgstr "신고 N건 이후 자동 숨기기"
 
-#: includes/Admin/Settings.php:1593
+#: includes/Admin/Settings.php:1599
 msgid "Content is hidden automatically once it reaches this number of reports, and waits in the moderation queue. Reports from accounts younger than 7 days do not count, and an automatic flag (a new member's post, a duplicate, a rule) counts as one. Set to 0 to turn automatic hiding off."
 msgstr "콘텐츠가 이 신고 건수에 도달하면 자동으로 숨겨지고 검토 대기열에서 기다립니다. 가입한 지 7일이 지나지 않은 계정의 신고는 집계되지 않으며, 자동 플래그(신규 멤버의 게시물, 중복, 규칙 위반)는 1건으로 집계됩니다. 자동 숨기기를 끄려면 0으로 설정하세요."
 
-#: includes/Admin/Settings.php:1600
+#: includes/Admin/Settings.php:1606
 msgid "Email admins when the queue builds up"
 msgstr "대기열이 쌓이면 관리자에게 이메일 발송"
 
-#: includes/Admin/Settings.php:1601
+#: includes/Admin/Settings.php:1607
 msgid "Queue alert threshold"
 msgstr "대기열 알림 기준값"
 
-#: includes/Admin/Settings.php:1608
+#: includes/Admin/Settings.php:1614
 msgid "Send a daily email to admins when the moderation queue exceeds this many unreviewed items."
 msgstr "검토되지 않은 항목이 모더레이션 대기열에서 이 개수를 넘으면 관리자에게 매일 이메일을 보내요."
 
-#: includes/Admin/Settings.php:1615
+#: includes/Admin/Settings.php:1621
 msgid "Strike system"
 msgstr "경고 누적 시스템"
 
-#: includes/Admin/Settings.php:1621
+#: includes/Admin/Settings.php:1627
 msgid "Strikes before warning"
 msgstr "경고 전 누적 횟수"
 
-#: includes/Admin/Settings.php:1624
+#: includes/Admin/Settings.php:1630
 msgid "From this many active strikes, the notice a member gets with each strike also warns that their account is at risk of suspension."
 msgstr "활성 경고가 이 횟수 이상이면, 경고마다 멤버에게 전달되는 안내에 계정 정지 위험이 있다는 내용도 함께 표시됩니다."
 
-#: includes/Admin/Settings.php:1631
+#: includes/Admin/Settings.php:1637
 msgid "Strikes before suspension"
 msgstr "정지 전 누적 횟수"
 
-#: includes/Admin/Settings.php:1634
+#: includes/Admin/Settings.php:1640
 msgid "The member is automatically suspended after this many active strikes."
 msgstr "유효한 경고 누적 횟수가 이 값에 도달하면 멤버를 자동으로 정지해요."
 
-#: includes/Admin/Settings.php:1641
+#: includes/Admin/Settings.php:1647
 msgid "Permanently ban after enough strikes"
 msgstr "누적 경고 시 영구 차단"
 
-#: includes/Admin/Settings.php:1642
+#: includes/Admin/Settings.php:1648
 msgid "Strikes before permanent ban"
 msgstr "영구 차단 전 누적 횟수"
 
-#: includes/Admin/Settings.php:1645
+#: includes/Admin/Settings.php:1651
 msgid "The member is permanently banned after this many active strikes (reversed strikes do not count), even if they are already suspended."
 msgstr "활성 스트라이크가 이 횟수에 이르면(취소된 스트라이크는 계산하지 않음) 이미 정지된 멤버라도 영구 차단됩니다."
 
-#: includes/Admin/Settings.php:1652
+#: includes/Admin/Settings.php:1658
 msgid "Content safeguards"
 msgstr "콘텐츠 보호 설정"
 
-#: includes/Admin/Settings.php:1659 includes/Spaces/CoreSpaceFields.php:244
+#: includes/Admin/Settings.php:1665 includes/Spaces/CoreSpaceFields.php:244
 #: templates/parts/space-settings-panel-moderation.php:78
 msgid "Banned words"
 msgstr "금지어"
 
-#: includes/Admin/Settings.php:1660
+#: includes/Admin/Settings.php:1666
 msgid "One word or phrase per line. A post using any of them is rejected. Whole words only, so \"art\" does not block \"start\" or \"particle\". Add * to catch variants: \"spam*\" also blocks \"spammer\"."
 msgstr "한 줄에 하나의 단어나 구절을 입력하세요. 하나라도 포함된 게시물은 거부돼요. 단어 단위로만 일치하므로 \"art\"는 \"start\"나 \"particle\"을 차단하지 않아요. 변형을 잡으려면 *를 추가하세요. \"spam*\"은 \"spammer\"도 차단해요."
 
-#: includes/Admin/Settings.php:1669
+#: includes/Admin/Settings.php:1675
 msgid "Banned hashtags"
 msgstr "금지 해시태그"
 
-#: includes/Admin/Settings.php:1670
+#: includes/Admin/Settings.php:1676
 msgid "One hashtag per line (without the # sign). Posts using these tags are rejected."
 msgstr "한 줄에 해시태그 하나를 입력하세요(# 기호 제외). 이 태그를 사용한 게시물은 거부돼요."
 
-#: includes/Admin/Settings.php:1678
+#: includes/Admin/Settings.php:1684
 msgid "Blocked link domains"
 msgstr "차단된 링크 도메인"
 
-#: includes/Admin/Settings.php:1679
+#: includes/Admin/Settings.php:1685
 msgid "One domain per line (for example spam.example.com). Posts linking to these domains are rejected."
 msgstr "한 줄에 도메인 하나를 입력하세요(예: spam.example.com). 이 도메인으로 연결되는 게시물은 거부돼요."
 
-#: includes/Admin/Settings.php:1687
+#: includes/Admin/Settings.php:1693
 msgid "Blocked IP addresses"
 msgstr "차단된 IP 주소"
 
-#: includes/Admin/Settings.php:1689
+#: includes/Admin/Settings.php:1695
 msgid "One IP address per line (IPv4 or IPv6). These addresses cannot sign in, register, post, or comment - including on accounts they already hold. Your own address cannot be added. Invalid entries are dropped on save."
 msgstr "한 줄에 IP 주소 하나를 입력하세요(IPv4 또는 IPv6). 이 주소는 이미 계정이 있더라도 로그인, 가입, 게시물 작성, 댓글 작성을 할 수 없어요. 본인의 IP 주소는 추가할 수 없어요. 잘못된 항목은 저장할 때 삭제돼요."
 
-#: includes/Admin/Settings.php:1696
+#: includes/Admin/Settings.php:1702
 msgid "Rate-limit posting"
 msgstr "게시물 작성 속도 제한"
 
-#: includes/Admin/Settings.php:1697
+#: includes/Admin/Settings.php:1703
 msgid "Post rate limit (per minute)"
 msgstr "게시물 작성 속도 제한(분당)"
 
-#: includes/Admin/Settings.php:1700
+#: includes/Admin/Settings.php:1706
 msgid "Maximum number of posts a member can create per minute."
 msgstr "멤버가 1분에 작성할 수 있는 게시물 수의 최대치예요."
 
-#: includes/Admin/Settings.php:1707
+#: includes/Admin/Settings.php:1713
 msgid "Rate-limit commenting"
 msgstr "댓글 작성 속도 제한"
 
-#: includes/Admin/Settings.php:1708
+#: includes/Admin/Settings.php:1714
 msgid "Comment rate limit (per minute)"
 msgstr "댓글 작성 속도 제한(분당)"
 
-#: includes/Admin/Settings.php:1711
+#: includes/Admin/Settings.php:1717
 msgid "Maximum number of comments a member can post per minute."
 msgstr "멤버가 1분에 작성할 수 있는 댓글 수의 최대치예요."
 
-#: includes/Admin/Settings.php:1718
+#: includes/Admin/Settings.php:1724
 msgid "Flag duplicate posts"
 msgstr "중복 게시물 신고 표시"
 
-#: includes/Admin/Settings.php:1719
+#: includes/Admin/Settings.php:1725
 msgid "Duplicate post window (minutes)"
 msgstr "중복 게시물 확인 시간(분)"
 
-#: includes/Admin/Settings.php:1722
+#: includes/Admin/Settings.php:1728
 msgid "When the member has already posted identical content within this many minutes, the post publishes immediately and files a report in Moderation > Reports."
 msgstr "멤버가 이 시간(분) 안에 동일한 내용을 이미 게시한 경우, 해당 게시물은 바로 공개되고 모더레이션 > 신고 목록에 신고가 등록돼요."
 
-#: includes/Admin/Settings.php:1729
+#: includes/Admin/Settings.php:1735
 msgid "Flag posts from new members"
 msgstr "신규 멤버의 게시물 신고 표시"
 
-#: includes/Admin/Settings.php:1730
+#: includes/Admin/Settings.php:1736
 msgid "New member review threshold"
 msgstr "신규 멤버 검토 기준"
 
-#: includes/Admin/Settings.php:1733
+#: includes/Admin/Settings.php:1739
 msgid "Posts by members with fewer than this many published posts publish immediately and file a report in Moderation > Reports."
 msgstr "공개된 게시물 수가 이 값보다 적은 멤버의 게시물은 바로 공개되고 모더레이션 > 신고 목록에 신고가 등록돼요."
 
-#: includes/Admin/Settings.php:1750
+#: includes/Admin/Settings.php:1756
 msgid "Default notification preferences"
 msgstr "기본 알림 설정"
 
-#: includes/Admin/Settings.php:1758
+#: includes/Admin/Settings.php:1764
 msgid "Notify members by default when someone follows them."
 msgstr "누군가 멤버를 팔로우하면 기본적으로 해당 멤버에게 알림을 보내요."
 
-#: includes/Admin/Settings.php:1767
+#: includes/Admin/Settings.php:1773
 msgid "Notify members by default when they receive a connection request."
 msgstr "멤버가 연결 요청을 받으면 기본적으로 알림을 보내요."
 
-#: includes/Admin/Settings.php:1775
+#: includes/Admin/Settings.php:1781
 msgid "Reaction on post"
 msgstr "게시물 반응"
 
-#: includes/Admin/Settings.php:1777
+#: includes/Admin/Settings.php:1783
 msgid "Notify members by default when someone reacts to their post."
 msgstr "누군가 멤버의 게시물에 반응하면 기본적으로 알림을 보내요."
 
-#: includes/Admin/Settings.php:1785
+#: includes/Admin/Settings.php:1791
 msgid "Comment on post"
 msgstr "게시물 댓글"
 
-#: includes/Admin/Settings.php:1787
+#: includes/Admin/Settings.php:1793
 msgid "Notify members by default when someone comments on their post."
 msgstr "누군가 멤버의 게시물에 댓글을 달면 기본적으로 알림을 보내요."
 
-#: includes/Admin/Settings.php:1794
+#: includes/Admin/Settings.php:1800
 msgid "@mention in post or comment"
 msgstr "게시물 또는 댓글 멘션"
 
-#: includes/Admin/Settings.php:1796
+#: includes/Admin/Settings.php:1802
 msgid "Notify members by default when they are mentioned."
 msgstr "멤버가 멘션되면 기본적으로 알림을 보내요."
 
-#: includes/Admin/Settings.php:1803
+#: includes/Admin/Settings.php:1809
 #: includes/Notifications/NotificationMessageService.php:736
 msgid "New space member"
 msgstr "새 스페이스 멤버"
 
-#: includes/Admin/Settings.php:1805
+#: includes/Admin/Settings.php:1811
 msgid "Notify space owners by default when someone joins their space."
 msgstr "누군가 스페이스에 가입하면 기본적으로 스페이스 소유자에게 알림을 보내요."
 
-#: includes/Admin/Settings.php:1812
+#: includes/Admin/Settings.php:1818
 msgid "Email digest"
 msgstr "이메일 요약"
 
-#: includes/Admin/Settings.php:1818
+#: includes/Admin/Settings.php:1824
 msgid "Digest emails"
 msgstr "요약 이메일"
 
-#: includes/Admin/Settings.php:1851
+#: includes/Admin/Settings.php:1857
 msgid "Disabled: no digest emails"
 msgstr "사용 안 함: 요약 이메일 없음"
 
-#: includes/Admin/Settings.php:1853
+#: includes/Admin/Settings.php:1859
 msgid "Whether BuddyNext sends digests of unread notifications at all. Each member chooses daily or weekly in their own notification preferences."
 msgstr "BuddyNext가 읽지 않은 알림의 요약을 보낼지 여부를 설정해요. 각 멤버는 자신의 알림 설정에서 매일 또는 매주 받을지 선택할 수 있어요."
 
-#: includes/Admin/Settings.php:1860
+#: includes/Admin/Settings.php:1866
 msgid "Admin alerts"
 msgstr "관리자 알림"
 
-#: includes/Admin/Settings.php:1867
+#: includes/Admin/Settings.php:1873
 msgid "Admin alert email"
 msgstr "관리자 알림 이메일"
 
-#: includes/Admin/Settings.php:1870
+#: includes/Admin/Settings.php:1876
 msgid "Receives the daily alert when the moderation queue is long. Leave it empty to use the WordPress admin email."
 msgstr "검토 대기열이 길어지면 매일 알림을 받을 주소입니다. 비워 두면 WordPress 관리자 이메일을 사용합니다."
 
-#: includes/Admin/Settings.php:1887
+#: includes/Admin/Settings.php:1893
 msgid "Sender identity"
 msgstr "발신자 정보"
 
-#: includes/Admin/Settings.php:1894
+#: includes/Admin/Settings.php:1900
 msgid "From name"
 msgstr "보낸 사람 이름"
 
-#: includes/Admin/Settings.php:1896
+#: includes/Admin/Settings.php:1902
 msgid "Display name shown in the \"From:\" field of all community emails. Defaults to your site name."
 msgstr "모든 커뮤니티 이메일의 \"보낸 사람\" 필드에 표시되는 이름이에요. 기본값은 사이트 이름이에요."
 
-#: includes/Admin/Settings.php:1904
+#: includes/Admin/Settings.php:1910
 msgid "From address"
 msgstr "보낸 사람 주소"
 
-#: includes/Admin/Settings.php:1907
+#: includes/Admin/Settings.php:1913
 msgid "Sending address for all BuddyNext system emails. Defaults to your admin email; use a verified domain for best deliverability."
 msgstr "모든 BuddyNext 시스템 이메일을 보내는 주소예요. 기본값은 관리자 이메일이며, 메일 전달률을 높이려면 인증된 도메인을 사용하세요."
 
-#: includes/Admin/Settings.php:1915
+#: includes/Admin/Settings.php:1921
 msgid "Reply-To address"
 msgstr "회신 주소"
 
-#: includes/Admin/Settings.php:1917
+#: includes/Admin/Settings.php:1923
 msgid "Optional. If set, replies to community emails go here instead of the From address. Applied to every BuddyNext email."
 msgstr "선택 사항이에요. 설정하면 커뮤니티 이메일에 대한 회신이 보낸 사람 주소 대신 이 주소로 전달돼요. 모든 BuddyNext 이메일에 적용돼요."
 
-#: includes/Admin/Settings.php:1924
+#: includes/Admin/Settings.php:1930
 msgid "Email footer"
 msgstr "이메일 바닥글"
 
-#: includes/Admin/Settings.php:1931
+#: includes/Admin/Settings.php:1937
 msgid "Footer text"
 msgstr "바닥글 텍스트"
 
-#: includes/Admin/Settings.php:1932
+#: includes/Admin/Settings.php:1938
 msgid "Appended to the bottom of every BuddyNext email. Plain text, plus the placeholders {{site_name}}, {{site_url}}, and {{current_year}}."
 msgstr "모든 BuddyNext 이메일 하단에 추가되는 내용이에요. 일반 텍스트이며, {{site_name}}, {{site_url}}, {{current_year}} 자리표시자를 사용할 수 있어요."
 
-#: includes/Admin/Settings.php:1948
+#: includes/Admin/Settings.php:1954
 msgid "Open: anyone can register"
 msgstr "공개: 누구나 가입할 수 있음"
 
-#: includes/Admin/Settings.php:1949
+#: includes/Admin/Settings.php:1955
 msgid "Invite Only: requires an invitation"
 msgstr "초대 전용: 초대가 필요함"
 
-#: includes/Admin/Settings.php:1950
+#: includes/Admin/Settings.php:1956
 msgid "Admin Approval: admin reviews each request"
 msgstr "관리자 승인: 관리자가 가입 요청을 검토함"
 
-#: includes/Admin/Settings.php:1951
+#: includes/Admin/Settings.php:1957
 msgid "Closed: nobody can create an account"
 msgstr "닫힘: 아무도 계정을 만들 수 없음"
 
-#: includes/Admin/Settings.php:1964
+#: includes/Admin/Settings.php:1970
 msgid "Restricted: they can look around, but cannot post or comment until they confirm"
 msgstr "제한됨: 둘러볼 수는 있지만 인증을 마치기 전까지 게시물이나 댓글을 작성할 수 없어요"
 
-#: includes/Admin/Settings.php:1965
+#: includes/Admin/Settings.php:1971
 msgid "Full: they cannot use the community at all until they confirm"
 msgstr "전체 제한: 인증을 마치기 전까지 커뮤니티를 전혀 이용할 수 없어요"
 
-#: includes/Admin/Settings.php:1976
+#: includes/Admin/Settings.php:1982
 msgid "Nobody: members can still switch it on themselves"
 msgstr "없음: 멤버가 직접 켤 수 있음"
 
-#: includes/Admin/Settings.php:1977
+#: includes/Admin/Settings.php:1983
 msgid "Administrators"
 msgstr "관리자"
 
-#: includes/Admin/Settings.php:1978
+#: includes/Admin/Settings.php:1984
 msgid "Administrators and editors"
 msgstr "관리자 및 편집자"
 
-#: includes/Admin/Settings.php:1979
+#: includes/Admin/Settings.php:1985
 #: templates/parts/settings-privacy-fields.php:55
 #: templates/parts/settings-privacy-fields.php:59
 msgid "Everyone"
 msgstr "모든 사용자"
 
-#: includes/Admin/Settings.php:1999 includes/Admin/Settings.php:3027
+#: includes/Admin/Settings.php:2005 includes/Admin/Settings.php:3033
 msgid "Registration settings"
 msgstr "가입 설정"
 
-#: includes/Admin/Settings.php:2007 includes/Admin/Settings.php:3066
+#: includes/Admin/Settings.php:2013 includes/Admin/Settings.php:3072
 #: includes/Onboarding/SetupWizard.php:1203
 msgid "Registration mode"
 msgstr "가입 방식"
 
-#: includes/Admin/Settings.php:2008 includes/Admin/Settings.php:3049
+#: includes/Admin/Settings.php:2014 includes/Admin/Settings.php:3055
 msgid "Controls who can create a new account on your community."
 msgstr "커뮤니티에서 새 계정을 만들 수 있는 사람을 설정해요."
 
-#: includes/Admin/Settings.php:2016 includes/Admin/Settings.php:3120
+#: includes/Admin/Settings.php:2022 includes/Admin/Settings.php:3126
 #: includes/Onboarding/SetupWizard.php:1233
 msgid "Require email verification"
 msgstr "이메일 인증 필요"
 
-#: includes/Admin/Settings.php:2017
+#: includes/Admin/Settings.php:2023
 msgid "Ask new members to confirm their email address. Choose how strictly it is enforced below."
 msgstr "새 멤버에게 이메일 주소를 인증하도록 요청해요. 아래에서 인증을 얼마나 엄격하게 적용할지 선택하세요."
 
-#: includes/Admin/Settings.php:2027 includes/Admin/Settings.php:3135
+#: includes/Admin/Settings.php:2033 includes/Admin/Settings.php:3141
 msgid "How strictly to enforce verification"
 msgstr "인증 적용 수준"
 
-#: includes/Admin/Settings.php:2028
+#: includes/Admin/Settings.php:2034
 msgid "Restricted (recommended): members can look around but cannot post or comment until they confirm. Full: they cannot use the community at all until they confirm."
 msgstr "제한됨(권장): 멤버는 둘러볼 수 있지만 인증을 마치기 전까지 게시물이나 댓글을 작성할 수 없어요. 전체 제한: 인증을 마치기 전까지 커뮤니티를 전혀 이용할 수 없어요."
 
-#: includes/Admin/Settings.php:2037 includes/Admin/Settings.php:3084
+#: includes/Admin/Settings.php:2043 includes/Admin/Settings.php:3090
 msgid "Require members to accept your terms"
 msgstr "멤버에게 이용약관 동의 요구"
 
-#: includes/Admin/Settings.php:2038 includes/Admin/Settings.php:3085
+#: includes/Admin/Settings.php:2044 includes/Admin/Settings.php:3091
 msgid "Shows a consent checkbox on every sign-up route, linked to the Terms page chosen under Legal pages below."
 msgstr "모든 가입 경로에 동의 체크박스를 표시하며, 아래 법적 페이지에서 선택한 이용약관 페이지로 연결됩니다."
 
-#: includes/Admin/Settings.php:2046 includes/Admin/Settings.php:3097
+#: includes/Admin/Settings.php:2052 includes/Admin/Settings.php:3103
 msgid "Ask new members for their name"
 msgstr "새 멤버에게 이름 요청"
 
-#: includes/Admin/Settings.php:2047 includes/Admin/Settings.php:3098
+#: includes/Admin/Settings.php:2053 includes/Admin/Settings.php:3104
 msgid "On by default. This is the name other members see. Turn it off only if your community wants handles rather than names."
 msgstr "기본적으로 켜져 있어요. 다른 멤버에게 보이는 이름이에요. 커뮤니티에서 이름 대신 핸들을 사용하려는 경우에만 끄세요."
 
-#: includes/Admin/Settings.php:2055 includes/Admin/Settings.php:3104
+#: includes/Admin/Settings.php:2061 includes/Admin/Settings.php:3110
 msgid "Let members choose their own username"
 msgstr "멤버가 사용자 이름을 직접 선택하도록 허용"
 
-#: includes/Admin/Settings.php:2056 includes/Admin/Settings.php:3105
+#: includes/Admin/Settings.php:2062 includes/Admin/Settings.php:3111
 msgid "Off by default: a username is generated from their email so nobody has to invent one to join, and they can change it later in Settings. Turn this on to ask for one at sign-up."
 msgstr "기본적으로 꺼져 있어요. 사용자 이름은 이메일을 바탕으로 자동 생성되므로 가입하려고 이름을 지어낼 필요가 없고, 나중에 설정에서 변경할 수 있어요. 가입 시 직접 입력받으려면 켜세요."
 
-#: includes/Admin/Settings.php:2064 includes/Admin/Settings.php:3111
+#: includes/Admin/Settings.php:2070 includes/Admin/Settings.php:3117
 msgid "Also allow the WordPress sign-up form"
 msgstr "WordPress 가입 양식도 허용"
 
-#: includes/Admin/Settings.php:2065 includes/Admin/Settings.php:3112
+#: includes/Admin/Settings.php:2071 includes/Admin/Settings.php:3118
 msgid "Off by default: wp-login.php sign-ups are sent to your BuddyNext sign-up page instead. Turn this on if another plugin relies on the WordPress form. It is protected by your settings either way."
 msgstr "기본적으로 꺼져 있어요. 이 옵션을 끄면 wp-login.php 가입 요청은 BuddyNext 가입 페이지로 전달돼요. 다른 플러그인이 WordPress 가입 양식에 의존한다면 이 옵션을 켜 주세요. 어느 경우든 설정에 따라 보호돼요."
 
-#: includes/Admin/Settings.php:2072 includes/Admin/Settings.php:3158
+#: includes/Admin/Settings.php:2078 includes/Admin/Settings.php:3164
 msgid "Login &amp; Sign-up Panel"
 msgstr "로그인 및 가입 패널"
 
-#: includes/Admin/Settings.php:2079 includes/Admin/Settings.php:3162
+#: includes/Admin/Settings.php:2085 includes/Admin/Settings.php:3168
 msgid "Show the branding panel"
 msgstr "브랜딩 패널 표시"
 
-#: includes/Admin/Settings.php:2080
+#: includes/Admin/Settings.php:2086
 msgid "Displays a branded side panel next to the login and sign-up forms."
 msgstr "로그인 및 가입 양식 옆에 브랜딩 측면 패널을 표시해요."
 
-#: includes/Admin/Settings.php:2089 includes/Admin/Settings.php:3176
+#: includes/Admin/Settings.php:2095 includes/Admin/Settings.php:3182
 msgid "Panel heading"
 msgstr "패널 제목"
 
-#: includes/Admin/Settings.php:2098 includes/Admin/Settings.php:3189
+#: includes/Admin/Settings.php:2104 includes/Admin/Settings.php:3195
 msgid "Panel tagline"
 msgstr "패널 부제"
 
-#: includes/Admin/Settings.php:2107 includes/Admin/Settings.php:3203
+#: includes/Admin/Settings.php:2113 includes/Admin/Settings.php:3209
 msgid "Featured quote"
 msgstr "추천 인용문"
 
-#: includes/Admin/Settings.php:2116 includes/Admin/Settings.php:3217
+#: includes/Admin/Settings.php:2122 includes/Admin/Settings.php:3223
 msgid "Panel banner image"
 msgstr "패널 배너 이미지"
 
-#: includes/Admin/Settings.php:2124 includes/Admin/Settings.php:3228
+#: includes/Admin/Settings.php:2130 includes/Admin/Settings.php:3234
 msgid "Sign-up form subtitle"
 msgstr "가입 양식 부제"
 
-#: includes/Admin/Settings.php:2125
+#: includes/Admin/Settings.php:2131
 msgid "Shown under \"Join the community\" on the sign-up form."
 msgstr "가입 양식의 \"커뮤니티에 참여하기\" 아래에 표시돼요."
 
-#: includes/Admin/Settings.php:2132 includes/Admin/Settings.php:3235
+#: includes/Admin/Settings.php:2138 includes/Admin/Settings.php:3241
 msgid "Legal pages"
 msgstr "법적 고지 페이지"
 
-#: includes/Admin/Settings.php:2139 includes/Admin/Settings.php:3247
+#: includes/Admin/Settings.php:2145 includes/Admin/Settings.php:3253
 msgid "Terms of Service page"
 msgstr "이용약관 페이지"
 
-#: includes/Admin/Settings.php:2141
+#: includes/Admin/Settings.php:2147
 msgid "Linked from the sign-up consent line. The ID of the page; 0 for none."
 msgstr "가입 동의 문구에서 연결돼요. 페이지 ID이며, 없으면 0이에요."
 
-#: includes/Admin/Settings.php:2146
+#: includes/Admin/Settings.php:2152
 msgid "There is no page with that ID for the Terms of Service."
 msgstr "이용약관에 지정한 ID의 페이지가 없어요."
 
-#: includes/Admin/Settings.php:2150 includes/Admin/Settings.php:3282
+#: includes/Admin/Settings.php:2156 includes/Admin/Settings.php:3288
 msgid "Spam &amp; Abuse Protection"
 msgstr "스팸 및 악용 방지"
 
-#: includes/Admin/Settings.php:2158 includes/Admin/Settings.php:3291
+#: includes/Admin/Settings.php:2164 includes/Admin/Settings.php:3297
 msgid "Require two-factor authentication"
 msgstr "2단계 인증 필수"
 
-#: includes/Admin/Settings.php:2159
+#: includes/Admin/Settings.php:2165
 msgid "Members are always free to switch two-factor on themselves. This makes it mandatory for the roles you choose."
 msgstr "멤버는 언제든지 직접 2단계 인증을 켤 수 있어요. 이 옵션을 켜면 선택한 역할에 2단계 인증이 필수로 적용돼요."
 
-#: includes/Admin/Settings.php:2167 includes/Admin/Settings.php:3299
+#: includes/Admin/Settings.php:2173 includes/Admin/Settings.php:3305
 msgid "Protect the sign-up form"
 msgstr "가입 양식 보호"
 
-#: includes/Admin/Settings.php:2168
+#: includes/Admin/Settings.php:2174
 msgid "In-house rate limit, honeypot, and time-trap. On by default."
 msgstr "자체 요청 속도 제한, 허니팟, 시간 함정을 사용해요. 기본적으로 켜져 있어요."
 
-#: includes/Admin/Settings.php:2177 includes/Admin/Settings.php:3310
+#: includes/Admin/Settings.php:2183 includes/Admin/Settings.php:3316
 msgid "Show a human-verification question"
 msgstr "사람 확인 질문 표시"
 
-#: includes/Admin/Settings.php:2178
+#: includes/Admin/Settings.php:2184
 msgid "Adds an accessible verification question to the sign-up form."
 msgstr "접근성을 고려한 확인 질문을 가입 양식에 추가해요."
 
-#: includes/Admin/Settings.php:2186 includes/Admin/Settings.php:3324
+#: includes/Admin/Settings.php:2192 includes/Admin/Settings.php:3330
 msgid "Rate-limit sign-ups per IP"
 msgstr "IP별 가입 요청 속도 제한"
 
-#: includes/Admin/Settings.php:2187 includes/Admin/Settings.php:3322
+#: includes/Admin/Settings.php:2193 includes/Admin/Settings.php:3328
 msgid "Sign-ups per hour per IP"
 msgstr "IP당 시간당 가입 수"
 
-#: includes/Admin/Settings.php:2190
+#: includes/Admin/Settings.php:2196
 msgid "Maximum sign-up attempts from one IP per hour."
 msgstr "하나의 IP에서 시간당 가입을 시도할 수 있는 최대 횟수예요."
 
-#: includes/Admin/Settings.php:2197 includes/Admin/Settings.php:3330
+#: includes/Admin/Settings.php:2203 includes/Admin/Settings.php:3336
 msgid "Access restrictions"
 msgstr "접근 제한"
 
-#: includes/Admin/Settings.php:2204 includes/Admin/Settings.php:3334
+#: includes/Admin/Settings.php:2210 includes/Admin/Settings.php:3340
 msgid "Allowed email domains"
 msgstr "허용된 이메일 도메인"
 
-#: includes/Admin/Settings.php:2205
+#: includes/Admin/Settings.php:2211
 msgid "One domain per line. When set, only these domains can register."
 msgstr "한 줄에 도메인 하나씩 입력해 주세요. 설정하면 이 도메인만 가입할 수 있어요."
 
-#: includes/Admin/Settings.php:2213 includes/Admin/Settings.php:3349
+#: includes/Admin/Settings.php:2219 includes/Admin/Settings.php:3355
 msgid "Blocked email domains"
 msgstr "차단된 이메일 도메인"
 
-#: includes/Admin/Settings.php:2214
+#: includes/Admin/Settings.php:2220
 msgid "One domain per line. Addresses from these domains cannot register."
 msgstr "한 줄에 도메인 하나씩 입력해 주세요. 이 도메인의 주소로는 가입할 수 없어요."
 
-#: includes/Admin/Settings.php:2221 includes/Admin/Settings.php:3381
+#: includes/Admin/Settings.php:2227 includes/Admin/Settings.php:3387
 msgid "Redirects"
 msgstr "리디렉션"
 
-#: includes/Admin/Settings.php:2229
+#: includes/Admin/Settings.php:2235
 msgid "After login"
 msgstr "로그인 후 이동"
 
-#: includes/Admin/Settings.php:2230
+#: includes/Admin/Settings.php:2236
 msgid "Where members go after logging in: a page on your site, for example /spaces/, or a full address. Leave empty for the activity feed. A member who was sent to log in from a specific page, such as a Space, a post or a profile, goes back to that page instead; from the home page or a main directory they come here."
 msgstr "멤버가 로그인한 후 이동할 곳입니다. 사이트의 페이지(예: /spaces/) 또는 전체 주소를 입력하세요. 비워 두면 활동 피드로 이동합니다. 스페이스, 게시물, 프로필 같은 특정 페이지에서 로그인하러 온 멤버는 대신 그 페이지로 돌아가며, 홈 페이지나 주요 디렉터리에서 온 경우에만 여기로 이동합니다."
 
-#: includes/Admin/Settings.php:2239
+#: includes/Admin/Settings.php:2245
 msgid "After logout"
 msgstr "로그아웃 후 이동"
 
-#: includes/Admin/Settings.php:2240
+#: includes/Admin/Settings.php:2246
 msgid "Where members go after logging out: a page on your site, for example /welcome/, or a full address. Leave empty for the login page."
 msgstr "멤버가 로그아웃한 후 이동할 위치를 입력해 주세요. 사이트의 페이지(예: /welcome/) 또는 전체 주소를 입력할 수 있어요. 비워 두면 로그인 페이지로 이동해요."
 
-#: includes/Admin/Settings.php:2250
+#: includes/Admin/Settings.php:2256
 msgid "After onboarding"
 msgstr "온보딩 후 이동"
 
-#: includes/Admin/Settings.php:2251
+#: includes/Admin/Settings.php:2257
 msgid "Where new members go after onboarding: a page on your site, for example /spaces/, or a full address. Leave empty for the activity feed. A member who signed up from a specific page, such as a Space, a post or a profile, goes back to that page instead; from the home page or a main directory they come here. A pending Space invite comes first."
 msgstr "새 멤버가 온보딩을 마친 후 이동할 곳입니다. 사이트의 페이지(예: /spaces/) 또는 전체 주소를 입력하세요. 비워 두면 활동 피드로 이동합니다. 스페이스, 게시물, 프로필 같은 특정 페이지에서 가입한 멤버는 대신 그 페이지로 돌아가며, 홈 페이지나 주요 디렉터리에서 온 경우에만 여기로 이동합니다. 대기 중인 스페이스 초대가 가장 우선합니다."
 
-#: includes/Admin/Settings.php:2258 includes/Admin/Settings.php:2267
-#: includes/Admin/Settings.php:3402
+#: includes/Admin/Settings.php:2264 includes/Admin/Settings.php:2273
+#: includes/Admin/Settings.php:3408
 #: includes/Admin/Settings/OwnStoreSettings.php:368
 msgid "Social login"
 msgstr "소셜 로그인"
 
-#: includes/Admin/Settings.php:2268
+#: includes/Admin/Settings.php:2274
 msgid "Sign in with Google, Facebook, and more."
 msgstr "Google, Facebook 등으로 로그인할 수 있어요."
 
-#: includes/Admin/Settings.php:2288
+#: includes/Admin/Settings.php:2294
 msgid "Webhook secret"
 msgstr "웹훅 시크릿"
 
-#: includes/Admin/Settings.php:2295 includes/Admin/Settings.php:3852
+#: includes/Admin/Settings.php:2301 includes/Admin/Settings.php:3840
 msgid "Shared secret"
 msgstr "공유 시크릿"
 
-#: includes/Admin/Settings.php:2296
+#: includes/Admin/Settings.php:2302
 msgid "Verifies inbound access requests only. Outgoing webhooks are signed with the per-endpoint secret set under Outbound endpoints."
 msgstr "이 설정은 들어오는 접근 요청만 검증해요. 나가는 웹훅은 '발신 엔드포인트' 항목에서 엔드포인트별로 설정한 비밀 키로 서명돼요."
 
-#: includes/Admin/Settings.php:2303
+#: includes/Admin/Settings.php:2309
 msgid "Signature verification"
 msgstr "서명 검증"
 
-#: includes/Admin/Settings.php:2316 includes/Admin/Settings.php:3901
+#: includes/Admin/Settings.php:2322 includes/Admin/Settings.php:3889
 msgid "Require replay-proof webhook signatures"
 msgstr "재전송 방지 웹훅 서명 필수"
 
-#: includes/Admin/Settings.php:2317 includes/Admin/Settings.php:3902
+#: includes/Admin/Settings.php:2323 includes/Admin/Settings.php:3890
 msgid "On by default: only the timestamped signature scheme (with an X-BuddyNext-Timestamp header) is accepted and the older body-only scheme is rejected. The body-only scheme cannot be replay-checked, so a captured request stays valid indefinitely. Turn this OFF only while migrating a service that still sends body-only signatures, and re-enable it once every caller sends a timestamp."
 msgstr "기본으로 켜져 있어요. 이 상태에서는 타임스탬프(X-BuddyNext-Timestamp 헤더)가 포함된 서명 방식만 허용하고, 본문만 서명하는 이전 방식은 거부해요. 본문만 서명하는 방식은 재전송 여부를 확인할 수 없어서, 가로챈 요청이 계속 유효할 수 있어요. 본문만 서명하는 방식을 아직 사용하는 서비스를 옮기는 동안에만 끄고, 모든 호출자가 타임스탬프를 보내기 시작하면 다시 켜세요."
 
-#: includes/Admin/Settings.php:2325 includes/Admin/Settings.php:3908
+#: includes/Admin/Settings.php:2331 includes/Admin/Settings.php:3896
 msgid "Allow role changes from outside"
 msgstr "외부에서 역할 변경 허용"
 
-#: includes/Admin/Settings.php:2326 includes/Admin/Settings.php:3909
+#: includes/Admin/Settings.php:2332 includes/Admin/Settings.php:3897
 msgid "Off by default. When on, a signed request can set a member to community admin, moderator or member. Leave it off unless a service you run needs it: your shared secret authorises every action, and this is the most powerful one. Plans, abilities and credits work either way."
 msgstr "기본적으로 꺼져 있어요. 켜면 서명된 요청으로 멤버의 역할을 커뮤니티 관리자, 운영자 또는 멤버로 설정할 수 있어요. 직접 운영하는 서비스에서 필요한 경우가 아니라면 꺼 두세요. 공유 비밀 키가 모든 작업을 승인하며, 이 기능은 가장 강력한 권한이에요. 플랜, 권한, 크레딧은 이 설정과 관계없이 동작해요."
 
-#: includes/Admin/Settings.php:2334 includes/Admin/Settings.php:3915
+#: includes/Admin/Settings.php:2340 includes/Admin/Settings.php:3903
 msgid "Create an account for a new buyer"
 msgstr "신규 구매자를 위한 계정 만들기"
 
-#: includes/Admin/Settings.php:2335 includes/Admin/Settings.php:3916
+#: includes/Admin/Settings.php:2341 includes/Admin/Settings.php:3904
 msgid "Off by default. When on, a signed request that gives a plan, an ability or credits to an email address with no account creates the member (as a new member, never an administrator) and emails them a link to set their password. Use it when you take payment in another tool and connect it with Make or Zapier. Accounts are only created from requests signed with your secret."
 msgstr "기본적으로 꺼져 있어요. 켜면 계정이 없는 이메일 주소에 플랜, 권한 또는 크레딧을 부여하는 서명된 요청이 멤버 계정을 만들고(항상 신규 멤버로, 관리자는 아님), 비밀번호를 설정할 수 있는 링크를 이메일로 보내요. 다른 도구에서 결제를 받고 Make나 Zapier로 연결하는 경우에 사용하세요. 계정은 비밀 키로 서명된 요청에서만 만들어져요."
 
-#: includes/Admin/Settings.php:2529
+#: includes/Admin/Settings.php:2535
 msgid "The pasted Apple .p8 private key could not be read, so the previous key was kept. Paste the full file contents, including the BEGIN and END lines."
 msgstr "붙여넣은 Apple .p8 개인 키를 읽을 수 없어서 이전 키를 그대로 두었어요. BEGIN 및 END 줄을 포함해 파일 내용 전체를 붙여넣어 주세요."
 
-#: includes/Admin/Settings.php:2597
+#: includes/Admin/Settings.php:2603
 msgid "BuddyNext Settings"
 msgstr "BuddyNext 설정"
 
-#: includes/Admin/Settings.php:2606
+#: includes/Admin/Settings.php:2612
 msgid "Configure your community platform"
 msgstr "커뮤니티 플랫폼을 설정하세요"
 
-#: includes/Admin/Settings.php:2634 includes/Onboarding/SetupWizard.php:182
+#: includes/Admin/Settings.php:2640 includes/Onboarding/SetupWizard.php:182
 msgid "Registration"
 msgstr "회원 가입"
 
-#: includes/Admin/Settings.php:2652
+#: includes/Admin/Settings.php:2658
 msgid "Search BuddyNext settings"
 msgstr "BuddyNext 설정 검색"
 
-#: includes/Admin/Settings.php:2658
+#: includes/Admin/Settings.php:2664
 msgid "Search settings (Cmd/Ctrl + K)…"
 msgstr "설정 검색(Cmd/Ctrl + K)…"
 
-#: includes/Admin/Settings.php:2758
+#: includes/Admin/Settings.php:2764
 msgid "Core (always on)"
 msgstr "핵심 (항상 켜짐)"
 
-#: includes/Admin/Settings.php:2759
+#: includes/Admin/Settings.php:2765
 msgid "Community features"
 msgstr "커뮤니티 기능"
 
-#: includes/Admin/Settings.php:2760
+#: includes/Admin/Settings.php:2766
 msgid "Power-user integrations"
 msgstr "고급 사용자용 연동"
 
-#: includes/Admin/Settings.php:2770
+#: includes/Admin/Settings.php:2776
 msgid "You can enable or disable everything except core features from this tab - changes apply immediately on save."
 msgstr "이 탭에서 핵심 기능을 제외한 모든 항목을 켜거나 끌 수 있어요. 변경 사항은 저장하면 바로 적용돼요."
 
-#: includes/Admin/Settings.php:2780
+#: includes/Admin/Settings.php:2786
 msgid "Search features..."
 msgstr "기능 검색…"
 
-#: includes/Admin/Settings.php:2781
+#: includes/Admin/Settings.php:2787
 msgid "Search features"
 msgstr "기능 검색"
 
-#: includes/Admin/Settings.php:2783
+#: includes/Admin/Settings.php:2789
 msgid "No features match your search."
 msgstr "검색과 일치하는 기능이 없어요."
 
 #. translators: %s: link to the Integration Settings tab.
-#: includes/Admin/Settings.php:2791
+#: includes/Admin/Settings.php:2797
 #, php-format
 msgid "The Power-user integrations group below turns connected apps on or off; control where they appear under %s."
 msgstr "아래 고급 사용자용 연동 그룹에서는 연결된 앱을 켜거나 끌 수 있어요. 앱이 표시되는 위치는 %s에서 설정할 수 있어요."
 
-#: includes/Admin/Settings.php:2829
+#: includes/Admin/Settings.php:2835
 msgid "Always on"
 msgstr "항상 켜짐"
 
-#: includes/Admin/Settings.php:2855
+#: includes/Admin/Settings.php:2861
 msgid "Default: on"
 msgstr "기본값: 켜짐"
 
-#: includes/Admin/Settings.php:2855
+#: includes/Admin/Settings.php:2861
 msgid "Default: off"
 msgstr "기본값: 꺼짐"
 
 #. translators: %s: required plugin name
-#: includes/Admin/Settings.php:2862
+#: includes/Admin/Settings.php:2868
 #, php-format
 msgid "Requires the %s plugin: install and activate it to enable this integration."
 msgstr "이 연동을 사용하려면 %s 플러그인이 필요해요. 플러그인을 설치하고 활성화하세요."
 
 #. translators: %s: list of required feature names
-#: includes/Admin/Settings.php:2877
+#: includes/Admin/Settings.php:2883
 #, php-format
 msgid "Requires: %s"
 msgstr "필요 항목: %s"
 
 #. translators: %s: list of feature names that are switched off
-#: includes/Admin/Settings.php:2884
+#: includes/Admin/Settings.php:2890
 #, php-format
 msgid "Off until %s is turned on again."
 msgstr "%s이(가) 다시 켜질 때까지 꺼져 있습니다."
 
 #. translators: %s: list of feature names that need this one
-#: includes/Admin/Settings.php:2896
+#: includes/Admin/Settings.php:2902
 #, php-format
 msgid "Needed by: %s. Turning this off turns those off too."
 msgstr "이 기능이 필요한 항목: %s. 이 기능을 끄면 해당 항목도 꺼집니다."
 
-#: includes/Admin/Settings.php:2912
+#: includes/Admin/Settings.php:2918
 msgid "Open its settings"
 msgstr "설정 열기"
 
-#: includes/Admin/Settings.php:2919
+#: includes/Admin/Settings.php:2925
 msgid "Install MediaVerse"
 msgstr "MediaVerse 설치"
 
-#: includes/Admin/Settings.php:2921
+#: includes/Admin/Settings.php:2927
 msgid "Turn on"
 msgstr "켜기"
 
-#: includes/Admin/Settings.php:2926
+#: includes/Admin/Settings.php:2932
 msgid "This feature is always on and cannot be disabled."
 msgstr "이 기능은 항상 켜져 있으며 끌 수 없어요."
 
 #. translators: %s: list of feature names that are switched off
-#: includes/Admin/Settings.php:2947
+#: includes/Admin/Settings.php:2953
 #, php-format
 msgid "Turn on %s first"
 msgstr "먼저 %s을(를) 켜세요"
 
 #. translators: %s: feature label
-#: includes/Admin/Settings.php:2950
+#: includes/Admin/Settings.php:2956
 #, php-format
 msgid "%s (unavailable, required plugin not active)"
 msgstr "%s (사용할 수 없음, 필요한 플러그인이 활성화되지 않음)"
 
 #. translators: 1: feature label, 2: list of feature names that are switched off
-#: includes/Admin/Settings.php:2952
+#: includes/Admin/Settings.php:2958
 #, php-format
 msgid "%1$s (off until %2$s is turned on)"
 msgstr "%1$s(%2$s이(가) 켜질 때까지 꺼짐)"
 
 #. translators: %s: number of members.
-#: includes/Admin/Settings.php:3054
+#: includes/Admin/Settings.php:3060
 #, php-format
 msgid "%s member is waiting for approval. Changing the mode does not approve them: they stay in People > Members directory > Pending and cannot sign in until you decide."
 msgid_plural "%s members are waiting for approval. Changing the mode does not approve them: they stay in People > Members directory > Pending and cannot sign in until you decide."
 msgstr[0] "멤버 %s명이 승인을 기다리고 있어요. 모드를 바꿔도 승인되지 않아요. 사람 > 멤버 디렉터리 > 대기 중에 남아 있으며, 결정하기 전까지 로그인할 수 없어요."
 
-#: includes/Admin/Settings.php:3121
+#: includes/Admin/Settings.php:3127
 msgid "Ask new members to confirm their email address."
 msgstr "새 멤버에게 이메일 주소를 인증하도록 요청해요."
 
-#: includes/Admin/Settings.php:3141
+#: includes/Admin/Settings.php:3147
 msgid "Restricted is recommended: a hard gate costs you sign-ups, because confirmation emails land in spam folders more often than you would like."
 msgstr "'제한'을 권장해요. 인증 메일이 스팸함으로 가는 경우가 생각보다 많아서, 엄격하게 막으면 가입자가 줄어들 수 있어요."
 
 #. translators: %s: link to the Features settings tab
-#: includes/Admin/Settings.php:3150
+#: includes/Admin/Settings.php:3156
 #, php-format
 msgid "Email verification is turned off under %s. Enable the Email Verification feature there to require it for new registrations."
 msgstr "이메일 인증이 %s에서 꺼져 있어요. 신규 가입에 인증을 요구하려면 그곳에서 이메일 인증 기능을 켜세요."
 
-#: includes/Admin/Settings.php:3163
+#: includes/Admin/Settings.php:3169
 msgid "Displays a branded side panel next to the login and sign-up forms. Turn off for a centered form only."
 msgstr "로그인 및 가입 양식 옆에 브랜드 사이드 패널을 표시해요. 가운데 정렬된 양식만 쓰려면 끄세요."
 
-#: includes/Admin/Settings.php:3178
+#: includes/Admin/Settings.php:3184
 msgid "Shown large on the branding panel. Defaults to your site title."
 msgstr "브랜드 패널에 크게 표시돼요. 기본값은 사이트 제목이에요."
 
-#: includes/Admin/Settings.php:3191
+#: includes/Admin/Settings.php:3197
 msgid "A short line beneath the heading. Defaults to your site tagline."
 msgstr "제목 아래에 표시되는 짧은 문구예요. 기본값은 사이트 태그라인이에요."
 
-#: includes/Admin/Settings.php:3205
+#: includes/Admin/Settings.php:3211
 msgid "A short quote shown prominently on the panel (for example a welcome line or member testimonial)."
 msgstr "패널에 눈에 띄게 표시되는 짧은 문구예요(예: 환영 문구나 멤버 후기)."
 
-#: includes/Admin/Settings.php:3219
+#: includes/Admin/Settings.php:3225
 msgid "A full-bleed banner image behind the panel. Pick one from the media library or paste an image URL. Defaults to the built-in network-textured gradient."
 msgstr "패널 뒤에 가장자리까지 꽉 채워 표시되는 배너 이미지예요. 미디어 라이브러리에서 선택하거나 이미지 URL을 붙여넣으세요. 기본값은 내장된 네트워크 질감 그라데이션이에요."
 
-#: includes/Admin/Settings.php:3230
+#: includes/Admin/Settings.php:3236
 msgid "Shown under \"Join the community\" on the sign-up form. Reword it if joining your community is not free - for example when you only sell paid plans."
 msgstr "가입 양식의 '커뮤니티 가입하기' 아래에 표시돼요. 커뮤니티 가입이 무료가 아니라면 문구를 바꾸세요. 예를 들어 유료 플랜만 판매하는 경우가 해당해요."
 
-#: includes/Admin/Settings.php:3250
+#: includes/Admin/Settings.php:3256
 msgid "Linked from the \"I agree to the Terms of Service\" line on the sign-up form. First create a page (Pages → Add New) with your terms, then choose it here: no code, no URL to paste. Leave as None to show the wording without a link."
 msgstr "가입 양식의 '이용 약관에 동의합니다' 문구에 연결돼요. 먼저 페이지(페이지 → 새로 추가)를 만들어 이용 약관을 작성한 다음 여기에서 선택하세요. 코드나 URL을 붙여넣을 필요가 없어요. 링크 없이 문구만 표시하려면 '없음'으로 두세요."
 
-#: includes/Admin/Settings.php:3257
+#: includes/Admin/Settings.php:3263
 msgid "No Privacy Policy page is set yet."
 msgstr "아직 개인정보 처리방침 페이지가 설정되지 않았어요."
 
 #. translators: %s: the current Privacy Policy page title
-#: includes/Admin/Settings.php:3261
+#: includes/Admin/Settings.php:3267
 #, php-format
 msgid "Currently using \"%s\"."
 msgstr "현재 \"%s\"을(를) 사용하고 있어요."
 
-#: includes/Admin/Settings.php:3267
+#: includes/Admin/Settings.php:3273
 msgid "That page is not published yet: publish it so members can open the link."
 msgstr "이 페이지는 아직 게시되지 않았어요. 멤버가 링크를 열 수 있도록 게시하세요."
 
-#: includes/Admin/Settings.php:3270
+#: includes/Admin/Settings.php:3276
 msgid "Privacy Policy page"
 msgstr "개인정보 처리방침 페이지"
 
 #. translators: 1: current privacy page status sentence, 2: link to the WordPress Privacy settings screen
-#: includes/Admin/Settings.php:3274
+#: includes/Admin/Settings.php:3280
 #, php-format
 msgid "The \"Privacy Policy\" link uses your site's Privacy Policy page. %1$s Set or change it under %2$s."
 msgstr "\"개인정보 처리방침\" 링크는 사이트의 개인정보 처리방침 페이지를 사용합니다. %1$s %2$s에서 설정하거나 변경할 수 있습니다."
 
-#: includes/Admin/Settings.php:3276
+#: includes/Admin/Settings.php:3282
 msgid "Settings → Privacy"
 msgstr "설정 → 개인정보 보호"
 
-#: includes/Admin/Settings.php:3294
+#: includes/Admin/Settings.php:3300
 msgid "Anyone in a required role is asked to set two-factor up the next time they sign in, and cannot use the community until they do."
 msgstr "필수 역할을 가진 사용자는 다음 로그인 시 이중 인증을 설정하도록 요청받으며, 설정하기 전까지 커뮤니티를 이용할 수 없습니다."
 
-#: includes/Admin/Settings.php:3300
+#: includes/Admin/Settings.php:3306
 msgid "In-house, no third-party service: a per-IP rate limit, a honeypot field, and a time-trap that rejects implausibly fast or forged submissions. On by default."
 msgstr "외부 서비스 없이 자체적으로 동작합니다. IP별 요청 횟수 제한, 허니팟 필드, 비정상적으로 빠르거나 위조된 제출을 거부하는 시간 제한 기능을 포함합니다. 기본적으로 켜져 있습니다."
 
-#: includes/Admin/Settings.php:3311
+#: includes/Admin/Settings.php:3317
 msgid "Adds an accessible \"what is three plus five?\" question to the sign-up form, verified with a signed token. No images, no cookies, no external captcha. Requires spam protection to be on."
 msgstr "회원가입 양식에 \"3 더하기 5는 얼마인가요?\"라는 접근성 있는 질문을 추가하고, 서명된 토큰으로 검증합니다. 이미지, 쿠키, 외부 캡차를 사용하지 않습니다. 스팸 방지 기능이 켜져 있어야 합니다."
 
-#: includes/Admin/Settings.php:3325
+#: includes/Admin/Settings.php:3331
 msgid "Maximum sign-up attempts allowed from one IP address per hour."
 msgstr "하나의 IP 주소에서 시간당 허용되는 최대 회원가입 시도 횟수입니다."
 
-#: includes/Admin/Settings.php:3336
+#: includes/Admin/Settings.php:3342
 msgid "One domain per line (for example mycompany.com). When set, only addresses from these domains can register. Leave blank to allow all domains."
 msgstr "한 줄에 도메인 하나씩 입력하세요(예: mycompany.com). 설정하면 이 도메인의 주소로만 가입할 수 있습니다. 비워 두면 모든 도메인을 허용합니다."
 
-#: includes/Admin/Settings.php:3351
+#: includes/Admin/Settings.php:3357
 msgid "One domain per line. Addresses from these domains cannot register. Use this to shut out a single abusive domain without having to allow-list every other domain on earth."
 msgstr "한 줄에 도메인 하나씩 입력하세요. 이 도메인의 주소는 가입할 수 없습니다. 다른 모든 도메인을 허용 목록에 추가하지 않고도 문제가 되는 특정 도메인을 차단할 수 있습니다."
 
-#: includes/Admin/Settings.php:3360
+#: includes/Admin/Settings.php:3366
 msgid "Invite management"
 msgstr "초대 관리"
 
-#: includes/Admin/Settings.php:3369
+#: includes/Admin/Settings.php:3375
 msgid "Manage invitations"
 msgstr "초대 관리"
 
-#: includes/Admin/Settings.php:3374
+#: includes/Admin/Settings.php:3380
 msgid "Create, resend, and revoke invitations. Active in Invite Only mode."
 msgstr "초대를 만들고, 다시 보내고, 취소할 수 있습니다. 초대 전용 모드에서 사용할 수 있습니다."
 
-#: includes/Admin/Settings.php:3406
+#: includes/Admin/Settings.php:3412
 msgid "Let people sign in with an account they already have. For each network you want, create a free \"developer app\" on their site, paste the two keys it gives you (a Client ID and a Client Secret), and copy the redirect link below back into their app. Once enabled, a button appears on your Login and Sign-up screens. No coding required."
 msgstr "사용자가 이미 가지고 있는 계정으로 로그인할 수 있게 합니다. 원하는 네트워크마다 해당 사이트에서 무료 \"개발자 앱\"을 만들고, 발급된 두 개의 키(클라이언트 ID와 클라이언트 보안 비밀)를 붙여 넣은 뒤, 아래의 리디렉션 링크를 앱에 복사하세요. 활성화하면 로그인 및 회원가입 화면에 버튼이 나타납니다. 코딩은 필요하지 않습니다."
 
-#: includes/Admin/Settings.php:3415
+#: includes/Admin/Settings.php:3421
 msgid "Apple requires Sign in with Apple in an iPhone app that offers other social sign-in buttons (App Store rule 4.8). Apple is not set up yet, so set it up before the mobile app goes to members."
 msgstr "Apple은 다른 소셜 로그인 버튼을 제공하는 iPhone 앱에 'Apple로 로그인'을 요구해요(App Store 규정 4.8). Apple이 아직 설정되지 않았으니 모바일 앱을 멤버에게 배포하기 전에 설정하세요."
 
-#: includes/Admin/Settings.php:3416
+#: includes/Admin/Settings.php:3422
 msgid "Set up Apple"
 msgstr "Apple 설정하기"
 
-#: includes/Admin/Settings.php:3432
+#: includes/Admin/Settings.php:3438
 #: includes/Admin/Settings/OwnStoreSettings.php:328
 msgid "Client ID"
 msgstr "클라이언트 ID"
 
-#: includes/Admin/Settings.php:3436
+#: includes/Admin/Settings.php:3442
 #: includes/Admin/Settings/OwnStoreSettings.php:330
 msgid "Client secret"
 msgstr "클라이언트 보안 비밀"
 
-#: includes/Admin/Settings.php:3464
+#: includes/Admin/Settings.php:3470
 msgid "Configured (off)"
 msgstr "설정됨(꺼짐)"
 
-#: includes/Admin/Settings.php:3467
+#: includes/Admin/Settings.php:3473
 msgid "Not set up"
 msgstr "설정되지 않음"
 
-#: includes/Admin/Settings.php:3479
+#: includes/Admin/Settings.php:3485
 msgid "Show this button"
 msgstr "이 버튼 표시"
 
 #. translators: %s: provider name (e.g. Apple).
-#: includes/Admin/Settings.php:3487
+#: includes/Admin/Settings.php:3493
 #, php-format
 msgid "%s sign-in returns to your site over a secure cross-site request, so it only works on HTTPS. This site is not using HTTPS, so the button will stay hidden even when configured."
 msgstr "%s 로그인은 보안 교차 사이트 요청을 통해 사이트로 돌아오므로 HTTPS에서만 작동합니다. 이 사이트는 HTTPS를 사용하지 않으므로, 설정하더라도 버튼이 숨겨진 상태로 유지됩니다."
 
-#: includes/Admin/Settings.php:3494
+#: includes/Admin/Settings.php:3500
 msgid "Keys and setup"
 msgstr "키 및 설정"
 
-#: includes/Admin/Settings.php:3512
+#: includes/Admin/Settings.php:3518
 msgid "Saved. Leave blank to keep it, or paste a new one to replace it."
 msgstr "저장되었습니다. 그대로 두려면 비워 두고, 바꾸려면 새 값을 붙여 넣으세요."
 
 #. translators: %s: credential field label (e.g. Client ID).
-#: includes/Admin/Settings.php:3514
+#: includes/Admin/Settings.php:3520
 #, php-format
 msgid "Paste the %s here"
 msgstr "여기에 %s을(를) 붙여 넣으세요"
 
 #. translators: %s: provider name (e.g. Google).
-#: includes/Admin/Settings.php:3537
+#: includes/Admin/Settings.php:3543
 #, php-format
 msgid "Redirect link (paste this into %s)"
 msgstr "리디렉션 링크(%s에 붙여 넣으세요)"
 
 #. translators: %s: provider name (e.g. Google).
-#: includes/Admin/Settings.php:3542
+#: includes/Admin/Settings.php:3548
 #, php-format
 msgid "Copy the redirect link for %s"
 msgstr "%s 리디렉션 링크 복사"
 
 #. translators: %s: provider name (e.g. Google).
-#: includes/Admin/Settings.php:3542 includes/Admin/Settings.php:3871
-#: includes/Admin/Settings.php:3939 includes/Admin/Settings.php:4261
+#: includes/Admin/Settings.php:3548 includes/Admin/Settings.php:3859
+#: includes/Admin/Settings.php:3927 includes/Admin/Settings.php:4249
 #: templates/parts/space-settings-panel-invite.php:153
 msgid "Copy"
 msgstr "복사"
 
 #. translators: %s: provider name.
-#: includes/Admin/Settings.php:3551
+#: includes/Admin/Settings.php:3557
 #, php-format
 msgid "How to get your %s keys"
 msgstr "%s 키를 발급받는 방법"
 
 #. translators: %s: provider name.
-#: includes/Admin/Settings.php:3563
+#: includes/Admin/Settings.php:3569
 #, php-format
 msgid "Open the %s developer site"
 msgstr "%s 개발자 사이트 열기"
 
 #. translators: %s: link to the Integration Settings screen.
-#: includes/Admin/Settings.php:3603
+#: includes/Admin/Settings.php:3609
 #, php-format
 msgid "Install companions here; choose where each one appears under %s."
 msgstr "여기에서 부가 플러그인을 설치하고, 각각을 %s에서 어디에 표시할지 선택하세요."
 
-#: includes/Admin/Settings.php:3613
-msgid "Wbcom"
-msgstr "Wbcom"
-
-#: includes/Admin/Settings.php:3618
-msgid "Part of the Wbcom family"
-msgstr "Wbcom 패밀리의 일부"
-
-#: includes/Admin/Settings.php:3620
-msgid "BuddyNext is the community engine of the Wbcom stack: gamification, discussions, courses, messaging, listings, jobs, and more. Every plugin works on its own, and you can add any of them below in one click. The family keeps growing, so check back for new releases."
-msgstr "BuddyNext는 Wbcom 스택의 커뮤니티 엔진으로, 게이미피케이션, 토론, 강좌, 메시지, 목록, 채용 등을 제공합니다. 각 플러그인은 단독으로 작동하며, 아래에서 한 번의 클릭으로 추가할 수 있습니다. 패밀리는 계속 성장하고 있으니 새 릴리스를 확인해 주세요."
-
-#: includes/Admin/Settings.php:3623
-msgid "Explore the full Wbcom family"
-msgstr "Wbcom 패밀리 전체 보기"
-
-#: includes/Admin/Settings.php:3633
+#: includes/Admin/Settings.php:3621
 msgid "Installing..."
 msgstr "설치 중..."
 
-#: includes/Admin/Settings.php:3634
+#: includes/Admin/Settings.php:3622
 msgid "Installed - reloading..."
 msgstr "설치됨 - 새로고침 중..."
 
-#: includes/Admin/Settings.php:3635 assets/js/admin/settings.js:351
+#: includes/Admin/Settings.php:3623 assets/js/admin/settings.js:351
 msgid "Install failed."
 msgstr "설치에 실패했습니다."
 
-#: includes/Admin/Settings.php:3636
+#: includes/Admin/Settings.php:3624
 msgid "Install failed - network error."
 msgstr "설치에 실패했습니다. 네트워크 오류입니다."
 
-#: includes/Admin/Settings.php:3654 includes/Admin/Settings.php:3665
-#: includes/Admin/Settings.php:3668
+#: includes/Admin/Settings.php:3642 includes/Admin/Settings.php:3653
+#: includes/Admin/Settings.php:3656
 msgid "Installed"
 msgstr "설치됨"
 
-#: includes/Admin/Settings.php:3671
+#: includes/Admin/Settings.php:3659
 msgid "Installed, activate"
 msgstr "설치됨, 활성화"
 
-#: includes/Admin/Settings.php:3674
+#: includes/Admin/Settings.php:3662
 msgid "Not installed"
 msgstr "설치되지 않음"
 
-#: includes/Admin/Settings.php:3683
+#: includes/Admin/Settings.php:3671
 msgid "Connects with BuddyNext Pro"
 msgstr "BuddyNext Pro와 연동"
 
 #. translators: %s: what the integration adds, e.g. "Job posts as activity cards in the feed."
-#: includes/Admin/Settings.php:3696
+#: includes/Admin/Settings.php:3684
 #, php-format
 msgid "Needs BuddyNext Pro to connect. With Pro: %s"
 msgstr "연동하려면 BuddyNext Pro가 필요해요. Pro 사용 시: %s"
 
-#: includes/Admin/Settings.php:3712 includes/Admin/Settings.php:3717
+#: includes/Admin/Settings.php:3700 includes/Admin/Settings.php:3705
 #: includes/Integrations/CompanionRegistry.php:372
 msgid "Activate"
 msgstr "활성화"
 
-#: includes/Admin/Settings.php:3712 includes/Admin/Settings.php:3720
-#: includes/Admin/Settings.php:3806
+#: includes/Admin/Settings.php:3700 includes/Admin/Settings.php:3708
+#: includes/Admin/Settings.php:3794
 msgid "Install free"
 msgstr "무료로 설치"
 
-#: includes/Admin/Settings.php:3730 includes/Admin/Settings.php:3808
+#: includes/Admin/Settings.php:3718 includes/Admin/Settings.php:3796
 msgid "Learn more"
 msgstr "자세히 알아보기"
 
-#: includes/Admin/Settings.php:3746
+#: includes/Admin/Settings.php:3734
 msgid "Every product above is a standalone Wbcom plugin. BuddyNext detects each one and lights up the matching features automatically when it is active."
 msgstr "위의 모든 제품은 독립형 Wbcom 플러그인입니다. BuddyNext는 각 플러그인을 감지하고, 활성화되면 관련 기능을 자동으로 켭니다."
 
-#: includes/Admin/Settings.php:3759
+#: includes/Admin/Settings.php:3747
 msgid "Free community theme built for BuddyNext - dark mode and chrome tuned to match."
 msgstr "BuddyNext용으로 제작된 무료 커뮤니티 테마입니다. 다크 모드와 인터페이스 요소가 이에 맞게 조정되어 있어요."
 
-#: includes/Admin/Settings.php:3767
+#: includes/Admin/Settings.php:3755
 msgid "Premium BuddyX with deeper layout, header, and community controls."
 msgstr "레이아웃, 헤더, 커뮤니티 제어 기능을 더 세밀하게 갖춘 프리미엄 BuddyX예요."
 
-#: includes/Admin/Settings.php:3770 includes/Admin/Settings.php:3777
+#: includes/Admin/Settings.php:3758 includes/Admin/Settings.php:3765
 msgid "Premium"
 msgstr "프리미엄"
 
-#: includes/Admin/Settings.php:3774
+#: includes/Admin/Settings.php:3762
 msgid "Premium multi-purpose community theme with rich BuddyNext layouts."
 msgstr "BuddyNext 레이아웃이 풍부하게 담긴 프리미엄 다목적 커뮤니티 테마예요."
 
-#: includes/Admin/Settings.php:3783
+#: includes/Admin/Settings.php:3771
 msgid "Recommended themes"
 msgstr "추천 테마"
 
-#: includes/Admin/Settings.php:3785
+#: includes/Admin/Settings.php:3773
 msgid "The full BuddyNext experience - dark mode, community chrome, and layouts tested on every surface - needs a purpose-built theme, and not every theme offers dark mode. Other themes can work but often need custom styling."
 msgstr "BuddyNext의 모든 기능을 온전히 경험하려면(다크 모드, 커뮤니티 인터페이스, 모든 화면에서 검증된 레이아웃) 전용 테마가 필요해요. 또한 모든 테마가 다크 모드를 지원하는 것은 아니에요. 다른 테마도 사용할 수 있지만, 대부분 직접 스타일을 추가해야 해요."
 
-#: includes/Admin/Settings.php:3842
+#: includes/Admin/Settings.php:3830
 msgid "Inbound access webhook (always active)"
 msgstr "수신 액세스 웹훅(항상 활성)"
 
-#: includes/Admin/Settings.php:3845
+#: includes/Admin/Settings.php:3833
 msgid "These settings secure the inbound POST buddynext/v1/webhook/access endpoint. They stay active whether or not the Webhooks feature is enabled: that toggle governs only the outbound endpoints below."
 msgstr "이 설정은 수신 POST buddynext/v1/webhook/access 엔드포인트를 보호해요. 웹훅 기능의 사용 여부와 관계없이 항상 활성 상태로 유지되며, 웹훅 기능 토글은 아래의 발신 엔드포인트에만 적용돼요."
 
-#: includes/Admin/Settings.php:3865 includes/Admin/Settings.php:3867
+#: includes/Admin/Settings.php:3853 includes/Admin/Settings.php:3855
 #: includes/Core/AssetService.php:2647 templates/auth/login.php:187
 #: templates/auth/login.php:190 templates/auth/signup.php:502
 #: templates/auth/signup.php:505 templates/gamification/leaderboard.php:521
@@ -9400,102 +9421,102 @@ msgstr "이 설정은 수신 POST buddynext/v1/webhook/access 엔드포인트를
 msgid "Show"
 msgstr "표시"
 
-#: includes/Admin/Settings.php:3876 assets/js/admin/settings.js:445
+#: includes/Admin/Settings.php:3864 assets/js/admin/settings.js:445
 msgid "New secret generated. Click Save Settings to apply, then copy it into your receiving service."
 msgstr "새 비밀 키가 생성되었어요. 적용하려면 설정 저장을 클릭한 뒤, 수신 서비스에 복사해 넣어 주세요."
 
-#: includes/Admin/Settings.php:3877
+#: includes/Admin/Settings.php:3865
 msgid "Rotate"
 msgstr "재발급"
 
-#: includes/Admin/Settings.php:3877
+#: includes/Admin/Settings.php:3865
 msgid "Generate"
 msgstr "생성"
 
-#: includes/Admin/Settings.php:3884
+#: includes/Admin/Settings.php:3872
 msgid "Verifies INBOUND requests to POST buddynext/v1/webhook/access, which is the only thing this secret does. Outgoing webhooks are signed with the secret you set on each endpoint under Outbound endpoints, not with this one - do not copy this value into Slack or Zapier. Click Rotate for a new strong secret, then Save; the old value stops working immediately, so update whatever calls that endpoint. Left blank, the inbound endpoint refuses every request."
 msgstr "이 비밀 키는 POST buddynext/v1/webhook/access로 들어오는 요청을 검증하는 용도로만 사용돼요. 발신 웹훅은 발신 엔드포인트마다 설정한 비밀 키로 서명되며, 이 값으로 서명되지 않아요. 따라서 이 값을 Slack이나 Zapier에 복사하지 마세요. 새로운 강력한 비밀 키를 만들려면 재발급을 클릭한 뒤 저장해 주세요. 이전 값은 즉시 사용할 수 없게 되므로, 이 엔드포인트를 호출하는 모든 서비스를 업데이트해야 해요. 비워 두면 수신 엔드포인트가 모든 요청을 거부해요."
 
-#: includes/Admin/Settings.php:3886
+#: includes/Admin/Settings.php:3874
 msgid "Verifies INBOUND requests to POST buddynext/v1/webhook/access, which is the only thing this secret does. Outgoing webhooks are signed with the secret you set on each endpoint under Outbound endpoints, not with this one - do not copy this value into Slack or Zapier. Click Generate, then Save, and give the value to whatever service calls that endpoint. Left blank, the inbound endpoint refuses every request."
 msgstr "이 비밀 키는 POST buddynext/v1/webhook/access로 들어오는 요청을 검증하는 용도로만 사용돼요. 발신 웹훅은 발신 엔드포인트마다 설정한 비밀 키로 서명되며, 이 값으로 서명되지 않아요. 따라서 이 값을 Slack이나 Zapier에 복사하지 마세요. 생성을 클릭한 뒤 저장하고, 이 엔드포인트를 호출하는 서비스에 값을 전달해 주세요. 비워 두면 수신 엔드포인트가 모든 요청을 거부해요."
 
-#: includes/Admin/Settings.php:3936 includes/Admin/Settings.php:4074
-#: includes/Admin/Settings.php:4099
+#: includes/Admin/Settings.php:3924 includes/Admin/Settings.php:4062
+#: includes/Admin/Settings.php:4087
 msgid "Endpoint"
 msgstr "엔드포인트"
 
-#: includes/Admin/Settings.php:3941
+#: includes/Admin/Settings.php:3929
 msgid "POST JSON here. Sign \"{timestamp}.{body}\" with HMAC-SHA256 and the shared secret, then send the timestamp in X-BuddyNext-Timestamp and the hex signature in X-BuddyNext-Signature. Make and Zapier can do this with their built-in functions."
 msgstr "여기로 JSON을 POST 하세요. \"{timestamp}.{body}\"를 HMAC-SHA256과 공유 비밀 키로 서명한 다음, 타임스탬프는 X-BuddyNext-Timestamp에, 16진수 서명은 X-BuddyNext-Signature에 담아 보내세요. Make와 Zapier는 내장 함수로 이 작업을 할 수 있어요."
 
-#: includes/Admin/Settings.php:3944
+#: includes/Admin/Settings.php:3932
 msgid "Example: give a plan after a payment"
 msgstr "예시: 결제 후 플랜 부여"
 
-#: includes/Admin/Settings.php:3947
+#: includes/Admin/Settings.php:3935
 msgid "Copy example"
 msgstr "예시 복사"
 
-#: includes/Admin/Settings.php:3949
+#: includes/Admin/Settings.php:3937
 msgid "Use extend_plan with a new expires_at when a renewal is paid, and cancel_plan when the buyer cancels (access lasts to the end of the period; send \"at_period_end\": false to end it now). reference, amount and currency are kept on the member's plan so you can match the payment; they are not counted as revenue. Plans need BuddyNext Pro."
 msgstr "갱신 결제가 완료되면 새로운 expires_at과 함께 extend_plan을 사용하고, 구매자가 해지하면 cancel_plan을 사용하세요(이용 기간은 기간 종료일까지 유지돼요. 즉시 종료하려면 \"at_period_end\": false를 보내세요). reference, amount, currency는 결제와 대조할 수 있도록 멤버의 플랜에 저장되며 매출로 집계되지 않아요. 플랜 기능에는 BuddyNext Pro가 필요해요."
 
-#: includes/Admin/Settings.php:3956
+#: includes/Admin/Settings.php:3944
 msgid "Recent requests"
 msgstr "최근 요청"
 
-#: includes/Admin/Settings.php:3958
+#: includes/Admin/Settings.php:3946
 msgid "No requests yet. Requests show here as they arrive, newest first."
 msgstr "아직 요청이 없어요. 요청이 들어오면 최신순으로 여기에 표시돼요."
 
-#: includes/Admin/Settings.php:3968 includes/Admin/Settings.php:3985
+#: includes/Admin/Settings.php:3956 includes/Admin/Settings.php:3973
 #: assets/js/blocks.js:330
 msgid "From"
 msgstr "기간"
 
-#: includes/Admin/Settings.php:3969 includes/Admin/Settings.php:3986
+#: includes/Admin/Settings.php:3957 includes/Admin/Settings.php:3974
 msgid "Result"
 msgstr "결과"
 
-#: includes/Admin/Settings.php:3984
+#: includes/Admin/Settings.php:3972
 msgid "Removed member"
 msgstr "제거된 멤버"
 
-#: includes/Admin/Settings.php:3986 includes/Admin/SetupChecklist.php:564
+#: includes/Admin/Settings.php:3974 includes/Admin/SetupChecklist.php:564
 #: includes/Onboarding/SetupWizard.php:202
 msgid "Done"
 msgstr "완료"
 
-#: includes/Admin/Settings.php:3986
+#: includes/Admin/Settings.php:3974
 msgid "Refused"
 msgstr "거부됨"
 
-#: includes/Admin/Settings.php:4018 includes/Admin/Settings.php:4039
+#: includes/Admin/Settings.php:4006 includes/Admin/Settings.php:4027
 msgid "Outbound endpoints (requires Webhooks feature)"
 msgstr "발신 엔드포인트(웹훅 기능 필요)"
 
 #. translators: %s: link to the Features settings tab.
-#: includes/Admin/Settings.php:4023
+#: includes/Admin/Settings.php:4011
 #, php-format
 msgid "Webhooks are turned off. Enable the Webhooks feature in %s to register and manage endpoints."
 msgstr "웹훅이 꺼져 있어요. 엔드포인트를 등록하고 관리하려면 %s에서 웹훅 기능을 켜 주세요."
 
-#: includes/Admin/Settings.php:4024
+#: includes/Admin/Settings.php:4012
 msgid "Platform → Features"
 msgstr "플랫폼 → 기능"
 
 #. translators: %d: limit count.
-#: includes/Admin/Settings.php:4051
+#: includes/Admin/Settings.php:4039
 #, php-format
 msgid "You have %d endpoint registered (Free limit). Pro lifts this cap via the buddynext_outbound_webhook_limit filter."
 msgstr "현재 %d개의 엔드포인트가 등록되어 있어요(무료 제한). Pro에서는 buddynext_outbound_webhook_limit 필터를 통해 이 제한을 해제할 수 있어요."
 
-#: includes/Admin/Settings.php:4055
+#: includes/Admin/Settings.php:4043
 msgid "Each endpoint has its own signing secret. The host receives JSON with `event`, `timestamp` and `data`, and an `X-BuddyNext-Signature` header to verify it."
 msgstr "각 엔드포인트에는 고유한 서명 비밀 키가 있어요. 수신 서버는 `event`, `timestamp`, `data`가 담긴 JSON을 받으며, 이를 검증하기 위한 `X-BuddyNext-Signature` 헤더를 함께 받아요."
 
-#: includes/Admin/Settings.php:4077 includes/Admin/Settings.php:4127
+#: includes/Admin/Settings.php:4065 includes/Admin/Settings.php:4115
 #: includes/Admin/Spaces.php:560 includes/Admin/Spaces.php:680
 #: includes/Onboarding/SetupWizard.php:1574
 #: templates/parts/space-about-panel.php:164
@@ -9503,87 +9524,87 @@ msgstr "각 엔드포인트에는 고유한 서명 비밀 키가 있어요. 수�
 msgid "Created"
 msgstr "생성일"
 
-#: includes/Admin/Settings.php:4086
+#: includes/Admin/Settings.php:4074
 msgid "No webhooks registered yet"
 msgstr "아직 등록된 웹훅이 없어요"
 
-#: includes/Admin/Settings.php:4087
+#: includes/Admin/Settings.php:4075
 msgid "Add an endpoint below to start receiving events."
 msgstr "이벤트를 받으려면 아래에서 엔드포인트를 추가해 주세요."
 
-#: includes/Admin/Settings.php:4137
+#: includes/Admin/Settings.php:4125
 msgid "Re-enable"
 msgstr "다시 켜기"
 
-#: includes/Admin/Settings.php:4151
+#: includes/Admin/Settings.php:4139
 msgid "View log"
 msgstr "로그 보기"
 
-#: includes/Admin/Settings.php:4172
+#: includes/Admin/Settings.php:4160
 msgid "New member registered"
 msgstr "새 멤버 등록됨"
 
-#: includes/Admin/Settings.php:4173
+#: includes/Admin/Settings.php:4161
 msgid "Member email verified"
 msgstr "멤버 이메일 인증됨"
 
-#: includes/Admin/Settings.php:4176
+#: includes/Admin/Settings.php:4164
 msgid "Member ability granted"
 msgstr "멤버 권한 부여됨"
 
-#: includes/Admin/Settings.php:4177
+#: includes/Admin/Settings.php:4165
 msgid "Member ability revoked"
 msgstr "멤버 권한 해제됨"
 
-#: includes/Admin/Settings.php:4178
+#: includes/Admin/Settings.php:4166
 msgid "New post created"
 msgstr "새 게시물 작성됨"
 
-#: includes/Admin/Settings.php:4179
+#: includes/Admin/Settings.php:4167
 msgid "Post deleted"
 msgstr "게시물 삭제됨"
 
-#: includes/Admin/Settings.php:4180
+#: includes/Admin/Settings.php:4168
 msgid "New comment created"
 msgstr "새 댓글 작성됨"
 
-#: includes/Admin/Settings.php:4181
+#: includes/Admin/Settings.php:4169
 msgid "Reaction added"
 msgstr "반응 추가됨"
 
-#: includes/Admin/Settings.php:4182
+#: includes/Admin/Settings.php:4170
 msgid "New follow"
 msgstr "새 팔로우"
 
-#: includes/Admin/Settings.php:4185
+#: includes/Admin/Settings.php:4173
 msgid "Space left"
 msgstr "스페이스 탈퇴"
 
-#: includes/Admin/Settings.php:4200
+#: includes/Admin/Settings.php:4188
 msgid "New endpoint URL"
 msgstr "새 엔드포인트 URL"
 
-#: includes/Admin/Settings.php:4207
+#: includes/Admin/Settings.php:4195
 msgid "HTTPS endpoint that receives the JSON payload."
 msgstr "JSON 페이로드를 받을 HTTPS 엔드포인트예요."
 
-#: includes/Admin/Settings.php:4211
+#: includes/Admin/Settings.php:4199
 msgid "Events to forward"
 msgstr "전달할 이벤트"
 
-#: includes/Admin/Settings.php:4238
+#: includes/Admin/Settings.php:4226
 msgid "Register endpoint"
 msgstr "엔드포인트 등록"
 
-#: includes/Admin/Settings.php:4250
+#: includes/Admin/Settings.php:4238
 msgid "Signing secret for the new endpoint"
 msgstr "새 엔드포인트의 서명 비밀 키"
 
-#: includes/Admin/Settings.php:4263
+#: includes/Admin/Settings.php:4251
 msgid "Copy it now and save it in the receiving service. It verifies the X-BuddyNext-Signature header on every request and is not shown again."
 msgstr "지금 복사해서 수신 서비스에 저장해 주세요. 이 키는 모든 요청의 X-BuddyNext-Signature 헤더를 검증하며, 다시 표시되지 않아요."
 
-#: includes/Admin/Settings.php:4265
+#: includes/Admin/Settings.php:4253
 msgid "Done, I have copied it"
 msgstr "복사를 완료했어요"
 
@@ -10731,7 +10752,7 @@ msgid "No persistent object cache is installed. At %1$s members that is fine: Bu
 msgstr "영구 오브젝트 캐시가 설치되어 있지 않아요. 멤버가 %1$s명일 때는 BuddyNext가 페이지 로드마다 캐싱하므로 문제없어요. 멤버가 약 %2$s명을 넘으면 영구 캐시(Redis 또는 Memcached)를 권장하며, 이 패널에서도 안내해 드릴게요."
 
 #. translators: %s: human-readable time difference, e.g. "3 hours".
-#: includes/Admin/ToolsTab.php:288 includes/Core/Dates.php:157
+#: includes/Admin/ToolsTab.php:288 includes/Core/Dates.php:168
 #: includes/Messages/MessagesData.php:795
 #, php-format
 msgid "%s ago"
@@ -16185,7 +16206,7 @@ msgid_plural "And %d more notifications"
 msgstr[0] "그 밖에 알림 %d개 더"
 
 #. translators: %s: human time difference, e.g. "3 days"
-#: includes/Core/Dates.php:159
+#: includes/Core/Dates.php:170
 #, php-format
 msgid "in %s"
 msgstr "%s 전"
@@ -29167,10 +29188,6 @@ msgstr "웹훅을 다시 켤 수 없어요. 다시 시도해 주세요."
 msgid "No deliveries logged yet."
 msgstr "아직 전송 기록이 없어요."
 
-#: assets/js/admin/settings.js:219
-msgid "Code"
-msgstr "코드"
-
 #: assets/js/admin/settings.js:220
 msgid "Time"
 msgstr "시간"
@@ -29992,6 +30009,33 @@ msgstr "트렌딩"
 msgctxt "block keyword"
 msgid "topics"
 msgstr "주제"
+
+#~ msgid "Spaces, member directory, profiles, full-text search"
+#~ msgstr "스페이스, 멤버 디렉터리, 프로필, 전체 텍스트 검색"
+
+#~ msgid "Scheduled & recurring posts, up to 3 pinned posts"
+#~ msgstr "예약 및 반복 게시물, 고정 게시물 최대 3개"
+
+#~ msgid "Group DM + real-time delivery, typing, read receipts"
+#~ msgstr "그룹 DM 및 실시간 전송, 입력 중 표시, 읽음 확인"
+
+#~ msgid "Real-time feed updates + online presence"
+#~ msgstr "실시간 피드 업데이트 및 온라인 상태 표시"
+
+#~ msgid "Private/gated spaces, post approval, paywall, membership plans"
+#~ msgstr "비공개 스페이스, 게시물 승인, 유료 구독, 멤버십 플랜"
+
+#~ msgid "Wbcom"
+#~ msgstr "Wbcom"
+
+#~ msgid "Part of the Wbcom family"
+#~ msgstr "Wbcom 패밀리의 일부"
+
+#~ msgid "BuddyNext is the community engine of the Wbcom stack: gamification, discussions, courses, messaging, listings, jobs, and more. Every plugin works on its own, and you can add any of them below in one click. The family keeps growing, so check back for new releases."
+#~ msgstr "BuddyNext는 Wbcom 스택의 커뮤니티 엔진으로, 게이미피케이션, 토론, 강좌, 메시지, 목록, 채용 등을 제공합니다. 각 플러그인은 단독으로 작동하며, 아래에서 한 번의 클릭으로 추가할 수 있습니다. 패밀리는 계속 성장하고 있으니 새 릴리스를 확인해 주세요."
+
+#~ msgid "Explore the full Wbcom family"
+#~ msgstr "Wbcom 패밀리 전체 보기"
 
 #~ msgid "Connect apps and pick a community-ready theme."
 #~ msgstr "앱을 연결하고 커뮤니티용 테마를 선택합니다."

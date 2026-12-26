@@ -194,11 +194,13 @@ class Settings extends AdminPageBase implements ProvidesSettings {
 		// Free standalone: surface a Free vs Pro comparison so owners can see
 		// what the Pro upgrade unlocks. Hidden automatically once Pro is active.
 		if ( ! defined( 'BUDDYNEXTPRO_VERSION' ) ) {
-			$upgrade_url    = \BuddyNext\Integrations\CompanionRegistry::pro_upgrade_url();
+			// Pro already installed but switched off: activate it, never sell it again.
+			$pro            = \BuddyNext\Integrations\CompanionRegistry::pro_action();
 			$upgrade_action = sprintf(
-				'<a class="bn-btn" data-variant="primary" data-size="sm" href="%1$s" target="_blank" rel="noopener noreferrer">%2$s</a>',
-				esc_url( $upgrade_url ),
-				esc_html__( 'Upgrade to BuddyNext Pro', 'buddynext' )
+				'<a class="bn-btn" data-variant="primary" data-size="sm" href="%1$s"%2$s>%3$s</a>',
+				esc_url( $pro['url'] ),
+				$pro['external'] ? ' target="_blank" rel="noopener noreferrer"' : '',
+				esc_html( $pro['external'] ? __( 'Upgrade to BuddyNext Pro', 'buddynext' ) : $pro['label'] )
 			);
 			AdminHub::register_tab(
 				'upgrade',
@@ -588,26 +590,30 @@ class Settings extends AdminPageBase implements ProvidesSettings {
 		// and 'action' args), so the body prints only the comparison table.
 
 		// Comparison rows: label + whether the Free plan already includes it.
-		// Pro includes every row. Sourced from docs/specs/features/FREE-VS-PRO.md.
+		// Pro includes every row. Keep in step with docs/website/getting-started/01-introduction.md.
 		$rows = array(
 			array( __( 'Activity feed: posts, polls, reactions, comments, shares, saved posts', 'buddynext' ), true ),
-			array( __( 'Spaces, member directory, profiles, full-text search', 'buddynext' ), true ),
+			array( __( 'Open, private and secret spaces, member directory, profiles, full-text search', 'buddynext' ), true ),
+			array( __( 'Schedule a post for a later date', 'buddynext' ), true ),
 			array( __( '1:1 direct messages (via MediaVerse)', 'buddynext' ), true ),
 			array( __( 'In-app bell + transactional email notifications', 'buddynext' ), true ),
 			array( __( 'Report queue, strikes, suspensions, appeals', 'buddynext' ), true ),
 			array( __( 'REST API, Gutenberg blocks, 1 outbound webhook', 'buddynext' ), true ),
-			array( __( 'Scheduled & recurring posts, up to 3 pinned posts', 'buddynext' ), false ),
-			array( __( 'Custom reaction emoji set (up to 20)', 'buddynext' ), false ),
+			array( __( 'Membership plans, members-only spaces and content, Stripe and PayPal payments', 'buddynext' ), false ),
 			array( __( 'Broadcast email campaigns + drip welcome sequences', 'buddynext' ), false ),
-			array( __( 'Group DM + real-time delivery, typing, read receipts', 'buddynext' ), false ),
-			array( __( 'Real-time feed updates + online presence', 'buddynext' ), false ),
-			array( __( 'Advanced moderation: keyword/link rules, AI, bulk actions', 'buddynext' ), false ),
 			array( __( 'Site + per-space analytics with CSV export', 'buddynext' ), false ),
-			array( __( 'Private/gated spaces, post approval, paywall, membership plans', 'buddynext' ), false ),
-			array( __( 'Advanced profile fields + custom member labels', 'buddynext' ), false ),
+			array( __( 'Live feed and messages, browser push notifications', 'buddynext' ), false ),
+			array( __( 'Advanced moderation: keyword/link rules, AI, bulk actions', 'buddynext' ), false ),
 			array( __( 'AI feed ranking + AI content moderation', 'buddynext' ), false ),
+			array( __( 'Advanced profile fields + custom member labels', 'buddynext' ), false ),
 			array( __( 'Saved searches + advanced filters', 'buddynext' ), false ),
+			array( __( 'One queue for every scheduled post, up to 3 pinned posts', 'buddynext' ), false ),
+			array( __( 'Custom reaction emoji set (up to 20)', 'buddynext' ), false ),
+			array( __( 'White-label branding', 'buddynext' ), false ),
 		);
+		if ( \BuddyNext\Integrations\CompanionRegistry::pro_action()['external'] ) {
+			CollectionOffer::render_pro_sale_line();
+		}
 		$this->open_section( __( 'Free vs Pro', 'buddynext' ) );
 		?>
 		<table class="bn-table widefat">
@@ -3578,7 +3584,7 @@ class Settings extends AdminPageBase implements ProvidesSettings {
 	/**
 	 * Render the Integrations settings tab.
 	 *
-	 * Shows the Wbcom family header + a card grid of companion plugins.
+	 * Shows the Wbcom Collection card + a card grid of companion plugins.
 	 * Each card resolves to a real, state-aware action: Active companions show
 	 * "Connected"; installed-but-inactive get a one-click Activate; not-installed
 	 * get a one-click "Install free" via the EDD store (CompanionInstaller,
@@ -3606,25 +3612,7 @@ class Settings extends AdminPageBase implements ProvidesSettings {
 		echo '</p>';
 		?>
 
-		<div class="bn-fam-header">
-			<img
-				class="bn-fam-header__mark"
-				src="<?php echo esc_url( $logo_base . 'wbcom.svg' ); ?>"
-				alt="<?php esc_attr_e( 'Wbcom', 'buddynext' ); ?>"
-				width="52"
-				height="52"
-			/>
-			<div class="bn-fam-header__body">
-				<h2 class="bn-fam-header__title"><?php esc_html_e( 'Part of the Wbcom family', 'buddynext' ); ?></h2>
-				<p class="bn-fam-header__desc">
-					<?php esc_html_e( 'BuddyNext is the community engine of the Wbcom stack: gamification, discussions, courses, messaging, listings, jobs, and more. Every plugin works on its own, and you can add any of them below in one click. The family keeps growing, so check back for new releases.', 'buddynext' ); ?>
-				</p>
-				<a class="bn-fam-header__link" href="https://wbcomdesigns.com/downloads/" target="_blank" rel="noopener noreferrer">
-					<?php esc_html_e( 'Explore the full Wbcom family', 'buddynext' ); ?>
-					<?php buddynext_icon( 'arrow-right' ); ?>
-				</a>
-			</div>
-		</div>
+		<?php CollectionOffer::render_card(); ?>
 
 		<div class="bn-companion-grid"
 			data-bn-companions

@@ -106,7 +106,7 @@ The free plugin covers everything a community needs to launch and run. Pro adds 
 | **For developers** | Restyle any part from your theme | Free | Free |
 | | Full developer API for custom integrations and apps | Free | Free |
 | | AI feed ranking and AI moderation | - | Pro |
-| | White-label (Unlimited license only) | - | Pro |
+| | White-label branding | - | Pro |
 | | Native mobile app (native iOS/Android app, in testing - not yet released, no date announced) | - | Coming |
 
 > **Note:** Photo and file posts, plus all direct messaging, are powered by the MediaVerse companion plugin, and who can message whom is a MediaVerse setting that BuddyNext displays. Any extra messaging features beyond the basics come from MediaVerse's own editions, not from BuddyNext Pro. See the installation page for how to add it.
