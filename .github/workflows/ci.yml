@@ -216,12 +216,17 @@ jobs:
             --admin_user=admin --admin_password=password --admin_email=admin@example.com --skip-email
           wp rewrite structure '/%postname%/' --path="$WP_DIR"
       - name: Activate BuddyNext + BuddyX + auto-login mu-plugin
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           # A copy, not a symlink: PHP's built-in server (wp server) answered 404 for every
           # plugin asset reached through a symlink out of the docroot, so blocks rendered
           # with no CSS or JS. The copy leaves out what the plugin never loads at runtime.
           rsync -a --exclude .git --exclude node_modules --exclude vendor --exclude test-results \
             "$GITHUB_WORKSPACE/" "$WP_DIR/wp-content/plugins/buddynext/"
+          # BuddyNext requires WPMediaVerse (Requires Plugins), so its latest release goes in first.
+          gh release download -R vapvarun/wpmediaverse -p 'wpmediaverse-*.zip' -D "$RUNNER_TEMP/mv"
+          wp plugin install "$RUNNER_TEMP"/mv/wpmediaverse-*.zip --activate --path="$WP_DIR"
           wp plugin activate buddynext --path="$WP_DIR"
           wp theme install buddyx --activate --path="$WP_DIR"
           mkdir -p "$WP_DIR/wp-content/mu-plugins"
