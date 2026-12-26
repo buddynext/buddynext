@@ -21,6 +21,7 @@
  * Variables:
  *   int    $count           How many entries to show (1-10).
  *   string $show            all | posts | discussions | media — facets explore_feed() validates.
+ *   bool   $show_title      Whether to print the block's own title.
  *   bool   $show_space_name Whether to name the space a post came from.
  *
  * @package BuddyNext
@@ -59,7 +60,9 @@ echo get_block_wrapper_attributes(
 <?php
 // phpcs:enable WordPress.Security.EscapeOutput.OutputNotEscaped
 ?>
-	<h3 class="bn-block-heading"><?php esc_html_e( 'Recent activity', 'buddynext' ); ?></h3>
+	<?php if ( $show_title ?? true ) : ?>
+		<h3 class="bn-block-heading"><?php esc_html_e( 'Recent activity', 'buddynext' ); ?></h3>
+	<?php endif; ?>
 
 	<?php if ( empty( $bn_ca_items ) ) : ?>
 		<?php
@@ -109,6 +112,10 @@ echo get_block_wrapper_attributes(
 					: '';
 				if ( '' !== $bn_ca_verb ) {
 					$bn_ca_excerpt = wp_trim_words( $bn_ca_title, 18 );
+				}
+				// A photo without a caption has no words: name it, so the row says what it is and opens the post.
+				if ( '' === $bn_ca_excerpt ) {
+					$bn_ca_excerpt = \BuddyNext\Feed\IntegrationActivity::type_label_icon( $bn_ca_type )['label'];
 				}
 				$bn_ca_when = buddynext_time_ago( (string) ( $bn_ca_item['created_at'] ?? '' ) );
 

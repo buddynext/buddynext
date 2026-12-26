@@ -21,6 +21,8 @@
 		"userIds": { "type": "array", "default": [] },
 		"count": { "type": "number", "default": 4 },
 		"layout": { "type": "string", "default": "list" },
+		"columns": { "type": "string", "enum": [ "", "1", "2", "3", "4" ], "default": "" },
+		"showTitle": { "type": "boolean", "default": true },
 		"showHeadline": { "type": "boolean", "default": true }
 	},
 	"style": [ "file:../../assets/css/blocks.css", "bn-base" ],

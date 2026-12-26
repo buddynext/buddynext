@@ -789,11 +789,12 @@ class BlockRegistrar {
 		$count           = (int) ( $attributes['count'] ?? 5 );
 		$show            = sanitize_key( (string) ( $attributes['show'] ?? 'all' ) );
 		$show_space_name = ! empty( $attributes['showSpaceName'] );
+		$show_title      = (bool) ( $attributes['showTitle'] ?? true );
 
 		ob_start();
 		buddynext_get_template(
 			'blocks/community-activity.php',
-			compact( 'count', 'show', 'show_space_name' )
+			compact( 'count', 'show', 'show_space_name', 'show_title' )
 		);
 		return (string) ob_get_clean();
 	}
@@ -817,11 +818,13 @@ class BlockRegistrar {
 		$count         = (int) ( $attributes['count'] ?? 4 );
 		$layout        = sanitize_key( (string) ( $attributes['layout'] ?? 'list' ) );
 		$show_headline = ! isset( $attributes['showHeadline'] ) || (bool) $attributes['showHeadline'];
+		$columns       = (int) ( $attributes['columns'] ?? 0 );
+		$show_title    = (bool) ( $attributes['showTitle'] ?? true );
 
 		ob_start();
 		buddynext_get_template(
 			'blocks/members-showcase.php',
-			compact( 'source', 'member_type', 'user_ids', 'count', 'layout', 'show_headline' )
+			compact( 'source', 'member_type', 'user_ids', 'count', 'layout', 'columns', 'show_title', 'show_headline' )
 		);
 		return (string) ob_get_clean();
 	}

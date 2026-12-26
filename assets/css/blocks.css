@@ -1020,11 +1020,32 @@
 	margin-inline-start: auto;
 }
 
-/* Grid renders the same row as a card in a responsive track. */
+/* Grid renders the same row as a card in a responsive track. --bn-ms-cols (the
+   Columns setting) is the most columns; fewer show when a card would get narrower than --bn-ms-min. */
 .bn-block-members-showcase--grid .bn-ms-list {
 	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+	grid-template-columns: repeat(auto-fill, minmax(max(var(--bn-ms-min, 240px), calc((100% - (var(--bn-ms-cols, 99) - 1) * var(--bn-s2)) / var(--bn-ms-cols, 99))), 1fr));
 	gap: var(--bn-s2);
+}
+
+/* A card is too narrow for the button beside the name: it goes under it, level across the row. */
+.bn-block-members-showcase--grid .bn-ms-item {
+	flex-direction: column;
+	align-items: stretch;
+	padding: var(--bn-s3);
+}
+
+.bn-block-members-showcase--grid .bn-ms-item__name {
+	overflow-wrap: anywhere;
+}
+
+.bn-block-members-showcase--grid .bn-ms-item__headline {
+	white-space: normal;
+}
+
+.bn-block-members-showcase--grid .bn-ms-item__action {
+	margin-inline-start: 0;
+	margin-block-start: auto;
 }
 
 @media (max-width: 640px) {

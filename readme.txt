@@ -92,6 +92,9 @@ The mobile app shows your logo without extra setup.
 * Fix      - View your community at the end of the setup opens the feed whatever your home page is, and the last step says so when permalinks still need changing.
 * Fix      - The parts of WB Gamification, WPMediaVerse and other add-ons that follow the community's color use your theme's color on every page; outside the community pages they were blue.
 * Improve  - A birth date shown as an age is labeled Age on the profile.
+* Improve  - Members showcase and Community activity blocks: the title can be hidden, and members in the Grid layout can show in 1 to 4 columns.
+* Fix      - Community activity block: a photo posted without a caption says Photo and opens the post; the row said only "posted".
+* Fix      - Members showcase block, Grid layout: the Follow button sits under the name; it covered long names.
 * Improve  - The setup shows that add-ons are installing on the Continue button, and says when the pages already exist.
 
 = 1.3.5 - December 2026 =
