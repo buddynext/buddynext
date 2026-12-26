@@ -540,10 +540,16 @@ class AppConfigController {
 			$scheme = 'auto';
 		}
 
+		// The theme's logo until the owner sets one under Appearance.
+		$logo_url = (string) get_option( 'buddynext_logo_url', '' );
+		if ( '' === $logo_url ) {
+			$logo_url = (string) wp_get_attachment_image_url( (int) get_theme_mod( 'custom_logo' ), 'medium' );
+		}
+
 		return array(
 			'app_name'             => buddynext_site_name(),
 			'accent_color'         => $accent,
-			'logo_url'             => (string) get_option( 'buddynext_logo_url', '' ),
+			'logo_url'             => $logo_url,
 			'login_bg_url'         => '',
 			'color_scheme_default' => $scheme,
 		);

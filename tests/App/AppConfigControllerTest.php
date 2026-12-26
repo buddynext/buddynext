@@ -56,6 +56,24 @@ class AppConfigControllerTest extends \WP_UnitTestCase {
 	}
 
 	/**
+	 * The theme's logo stands in until the owner uploads one under Appearance.
+	 *
+	 * @return void
+	 */
+	public function test_the_themes_logo_is_sent_until_the_owner_sets_one(): void {
+		$logo_url = static fn(): string => rest_do_request( new \WP_REST_Request( 'GET', '/buddynext/v1/app/config' ) )->get_data()['branding']['logo_url'];
+		$this->assertSame( '', $logo_url() );
+
+		$logo = self::factory()->attachment->create_upload_object( DIR_TESTDATA . '/images/test-image.jpg' );
+		set_theme_mod( 'custom_logo', $logo );
+		$this->assertNotEmpty( $logo_url() );
+		$this->assertSame( wp_get_attachment_image_url( $logo, 'medium' ), $logo_url() );
+
+		update_option( 'buddynext_logo_url', 'https://example.org/own.png' );
+		$this->assertSame( 'https://example.org/own.png', $logo_url() );
+	}
+
+	/**
 	 * Tear down filters so one test cannot leak a config into the next.
 	 *
 	 * @return void
