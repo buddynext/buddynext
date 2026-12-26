@@ -80,6 +80,12 @@ Messages, photos and files run on the free MediaVerse plugin, which is optional.
 
 == Changelog ==
 
+= 1.3.6 - January 2027 =
+
+The mobile app shows your logo without extra setup.
+
+* Improve  - The mobile app shows your theme's logo until you set one under Appearance.
+
 = 1.3.5 - December 2026 =
 
 To add messages and media, forums, or points and badges to a community you already run, open BuddyNext > Home > Add-ons and themes.
