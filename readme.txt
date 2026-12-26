@@ -85,6 +85,8 @@ Messages, photos and files run on the free MediaVerse plugin, which is optional.
 The mobile app shows your logo without extra setup.
 
 * Improve  - The mobile app shows your theme's logo until you set one under Appearance.
+* Fix      - The Login page opens in the WordPress editor, and lists of pages load over REST, while you are logged in.
+* Improve  - A page that asks a visitor to log in shows a Log in button instead of a plain text link.
 
 = 1.3.5 - December 2026 =
 

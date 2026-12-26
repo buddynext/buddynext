@@ -52,7 +52,7 @@ The Notifications hub (the full notifications list). Requires login.
 
 ### `[buddynext_auth]`
 
-The Auth hub. Logged-in users are redirected to the Activity hub immediately; guests are shown the sign-in form by default, or the create-account form with `view="signup"`. With no `view`, the routed hub's own action is honoured. `view="signup"` falls back to sign-in when WordPress registration is closed. It enqueues the auth styles and the matching `@buddynext/auth-login` or `@buddynext/auth-signup` module so the form works even off the routed auth path.
+The Auth hub. Logged-in users see a line with a link to the Activity hub (the routed `/login/` page redirects them before the shortcode runs); guests are shown the sign-in form by default, or the create-account form with `view="signup"`. With no `view`, the routed hub's own action is honoured. `view="signup"` falls back to sign-in when WordPress registration is closed. It enqueues the auth styles and the matching `@buddynext/auth-login` or `@buddynext/auth-signup` module so the form works even off the routed auth path.
 
 - **Attributes:** `view` (string, default `""`): `login` or `signup`.
 - **Use vs block:** Use the shortcode for the combined login + registration surface on a single page. Use the `buddynext/login-form` and `buddynext/registration-form` blocks to place either form on its own, with a `redirectUrl` attribute.

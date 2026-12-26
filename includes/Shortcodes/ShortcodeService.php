@@ -98,7 +98,7 @@ class ShortcodeService {
 	 *
 	 * When no user slug is present, shows the member directory.
 	 * When a slug is resolved, routes by bn_profile_action:
-	 *   edit        → profile/edit.php  (owner or edit-any holder; others redirected)
+	 *   edit        → profile/edit.php  (owner or edit-any holder; others see the profile)
 	 *   connections → profile/connections.php
 	 *   (default)   → profile/view.php
 	 *
@@ -137,8 +137,7 @@ class ShortcodeService {
 				// The profile owner, or someone holding "Edit anyone's profile" (the
 				// same gate as profile/edit.php and the REST route).
 				if ( get_current_user_id() !== $user_id && ! buddynext_can( get_current_user_id(), 'buddynext-profile/edit-any' ) ) {
-					wp_safe_redirect( PageRouter::profile_url( $user_id ) );
-					exit;
+					return $this->capture( 'profile/view.php', array( 'user_id' => $user_id ) );
 				}
 
 				return $this->capture( 'profile/edit.php', array( 'user_id' => $user_id ) );
@@ -248,7 +247,7 @@ class ShortcodeService {
 	/**
 	 * Render the Auth hub shortcode.
 	 *
-	 * Logged-in users are redirected to the Activity hub immediately.
+	 * Logged-in users get a line with a link to the Activity hub.
 	 *
 	 * Guests get one of two surfaces — they are separate templates, not one
 	 * combined form: auth/login.php is sign-in only (it merely LINKS to
@@ -268,9 +267,10 @@ class ShortcodeService {
 	 * @return string HTML output.
 	 */
 	public function render_auth( $atts ): string {
+		// Never redirect here: the editor and REST render shortcodes too. PageRouter sends members on from /login/.
 		if ( is_user_logged_in() ) {
-			wp_safe_redirect( PageRouter::activity_url() );
-			exit;
+			$this->enqueue_shell();
+			return $this->note_html( __( 'You are already logged in.', 'buddynext' ), PageRouter::activity_url(), __( 'Go to your activity feed', 'buddynext' ) );
 		}
 
 		$atts = shortcode_atts( array( 'view' => '' ), $atts, 'buddynext_auth' );
@@ -380,13 +380,24 @@ class ShortcodeService {
 	 * @return string Escaped HTML.
 	 */
 	private function login_required_html(): string {
-		$login_url = PageRouter::login_url();
+		return $this->note_html( __( 'You must be logged in to view this page.', 'buddynext' ), PageRouter::login_url(), __( 'Log in', 'buddynext' ) );
+	}
+
+	/**
+	 * One line of text with a button under it, in place of the shortcode's content.
+	 *
+	 * @param string $text  The line.
+	 * @param string $url   Where the button goes.
+	 * @param string $label Button label.
+	 * @return string Escaped HTML.
+	 */
+	private function note_html( string $text, string $url, string $label ): string {
 		return $this->wrap_embedded(
 			sprintf(
-				'<p class="bn-login-required">%s <a href="%s">%s</a></p>',
-				esc_html__( 'You must be logged in to view this page.', 'buddynext' ),
-				esc_url( $login_url ),
-				esc_html__( 'Log in', 'buddynext' )
+				'<p class="bn-login-required">%s</p><p><a class="bn-btn" data-variant="primary" href="%s">%s</a></p>',
+				esc_html( $text ),
+				esc_url( $url ),
+				esc_html( $label )
 			),
 			false
 		);

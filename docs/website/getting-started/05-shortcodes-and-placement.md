@@ -75,7 +75,7 @@ Places the member's notifications center, where they catch up on follows, reacti
 [buddynext_auth]
 ```
 
-Places the BuddyNext login and registration forms on whatever page you put it on - useful for a custom welcome or join page. Members who are already logged in are sent straight to the activity feed, so this surface only ever shows to guests.
+Places the BuddyNext login and registration forms on whatever page you put it on - useful for a custom welcome or join page. The forms only show to guests: members who are already logged in see a short line with a link to the activity feed.
 
 ### Community admin panel
 
