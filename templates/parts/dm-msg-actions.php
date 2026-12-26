@@ -39,7 +39,7 @@ $bn_react_types = class_exists( '\BuddyNext\Reactions\ReactionService' )
 					continue;
 				}
 				?>
-				<button type="button" class="bn-dm-msg__react-opt" data-bn-action="react-pick" data-slug="<?php echo esc_attr( $bn_slug ); ?>" aria-label="<?php echo esc_attr( ucfirst( $bn_slug ) ); ?>">
+				<button type="button" class="bn-dm-msg__react-opt" data-bn-action="react-pick" data-slug="<?php echo esc_attr( $bn_slug ); ?>" aria-label="<?php echo esc_attr( \BuddyNext\Reactions\ReactionService::label( $bn_slug ) ); ?>">
 					<?php echo $bn_glyph; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- pre-sanitized SVG from IconService. ?>
 				</button>
 			<?php endforeach; ?>

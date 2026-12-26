@@ -14,10 +14,13 @@ import { urls } from '../_fixtures/selectors';
  */
 test.describe('feed / reacted post icon', () => {
     test('a reacted post shows its reaction icon, not a blank gap', async ({ authenticatedPage: page }) => {
-        await page.goto(urls.home);
+        await page.goto(urls.feed);
 
         const react = page.locator('.bn-post-card__action-btn--react').first();
         test.skip(!(await react.count()), 'no reactable post on the feed');
+
+        // The picker closes when the page scrolls, so the post is in place before the first tap.
+        await react.evaluate((el) => el.scrollIntoView({ block: 'center' }));
 
         const wasReacted = await react.evaluate((el) => el.classList.contains('is-reacted'));
         if (!wasReacted) {

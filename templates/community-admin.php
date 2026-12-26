@@ -646,7 +646,7 @@ $posts_pct_abs = abs( $posts_pct );
 								</div>
 								<div class="bn-ca-row__actions">
 									<?php if ( '' !== $bn_sp_tone ) : ?>
-										<span class="bn-badge" data-tone="<?php echo esc_attr( $bn_sp_tone ); ?>"><?php echo esc_html( ucfirst( $bn_sp_type ) ); ?></span>
+										<span class="bn-badge" data-tone="<?php echo esc_attr( $bn_sp_tone ); ?>"><?php echo esc_html( \BuddyNext\Spaces\SpaceService::type_label( $bn_sp_type ) ); ?></span>
 									<?php endif; ?>
 								</div>
 							</div>

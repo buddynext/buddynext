@@ -4971,7 +4971,7 @@ class WPMediaVerseBridge {
 		$mime  = (string) ( $doc['mime_type'] ?? '' );
 		$kinds = array(
 			'application/pdf'    => 'PDF',
-			'text/plain'         => 'Text',
+			'text/plain'         => __( 'Text', 'buddynext' ),
 			'text/csv'           => 'CSV',
 			'application/zip'    => 'ZIP',
 			'application/msword' => 'Word',
@@ -4985,14 +4985,18 @@ class WPMediaVerseBridge {
 			} elseif ( false !== strpos( $mime, 'presentationml' ) || false !== strpos( $mime, 'ms-powerpoint' ) ) {
 				$kind = 'PowerPoint';
 			} else {
-				$kind = (string) ( $doc['doc_type'] ?? '' );
+				// MediaVerse names its own document types; without one it is simply a document.
+				$type = (string) ( $doc['doc_type'] ?? '' );
+				$kind = '' !== $type && is_callable( array( '\\WPMediaVerse\\Core\\DocumentTypes', 'label' ) )
+					? \WPMediaVerse\Core\DocumentTypes::label( $type )
+					: __( 'Document', 'buddynext' );
 			}
 		}
 
 		return array(
 			array(
 				'icon' => 'file-text',
-				'text' => ucfirst( $kind ),
+				'text' => $kind,
 			),
 			array(
 				'icon' => 'download',

@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BuddyNext 1.3.5\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/buddynext\n"
-"POT-Creation-Date: 2026-12-25T15:35:45+00:00\n"
+"POT-Creation-Date: 2026-12-26T05:28:41+00:00\n"
 "PO-Revision-Date: 2026-07-08T06:01:07+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -2208,7 +2208,7 @@ msgstr "写真"
 #: includes/Notifications/IntegrationNotificationListener.php:664
 #: templates/feed/explore.php:132 templates/partials/media-tab.php:133
 #: templates/parts/search-result-section-media.php:83
-#: templates/search/results.php:397 assets/js/blocks.js:410
+#: templates/search/results.php:399 assets/js/blocks.js:410
 msgid "Media"
 msgstr "メディア"
 
@@ -2250,10 +2250,14 @@ msgstr "お知らせ"
 #: includes/Admin/ActivityAdmin.php:761
 #: includes/Feed/IntegrationActivity.php:926
 #: templates/parts/hashtag-posts-list.php:124 templates/parts/post-body.php:486
+#: templates/parts/search-result-section-generic.php:47
+#: assets/js/shell/extras.js:278
 msgid "Discussion"
 msgstr "ディスカッション"
 
-#: includes/Admin/ActivityAdmin.php:762 assets/js/admin/settings.js:218
+#: includes/Admin/ActivityAdmin.php:762
+#: templates/parts/search-result-section-generic.php:50
+#: assets/js/admin/settings.js:218 assets/js/shell/extras.js:279
 msgid "Event"
 msgstr "イベント"
 
@@ -2425,7 +2429,7 @@ msgstr "はじめに"
 #: templates/parts/space-members-panel.php:92
 #: templates/parts/space-members-panel.php:106
 #: templates/parts/space-settings-panel-members.php:90
-#: templates/profile/edit.php:198 templates/search/results.php:381
+#: templates/profile/edit.php:198 templates/search/results.php:383
 #: templates/spaces/admin.php:141 templates/spaces/admin.php:179
 #: templates/spaces/settings.php:614 assets/js/blocks.js:433
 msgid "Members"
@@ -2454,7 +2458,7 @@ msgstr "メンバー"
 #: templates/feed/explore.php:129 templates/feed/home.php:216
 #: templates/notifications/index.php:355 templates/partials/mobile-nav.php:100
 #: templates/parts/search-result-section-spaces.php:82
-#: templates/search/results.php:389 templates/spaces/directory.php:262
+#: templates/search/results.php:391 templates/spaces/directory.php:262
 #: assets/js/blocks.js:434
 msgid "Spaces"
 msgstr "スペース"
@@ -2582,7 +2586,7 @@ msgstr "ご指定の画面はここでは利用できません。オフになっ
 #: templates/community-admin.php:456 templates/partials/space-files-tab.php:252
 #: templates/parts/dm-thread-header.php:140 templates/parts/search-hero.php:68
 #: templates/parts/search-hero.php:85 templates/parts/space-feed-panel.php:245
-#: templates/search/results.php:454 assets/js/shell/extras.js:154
+#: templates/search/results.php:456 assets/js/shell/extras.js:154
 msgid "Search"
 msgstr "検索"
 
@@ -2749,7 +2753,7 @@ msgstr "前へ"
 #: templates/parts/profile/articles-panel.php:140
 #: templates/parts/profile/people-panel.php:338
 #: templates/parts/space-feed-panel.php:441
-#: templates/parts/space-members-body.php:515 templates/search/results.php:644
+#: templates/parts/space-members-body.php:515 templates/search/results.php:646
 msgid "Next"
 msgstr "次へ"
 
@@ -3942,7 +3946,7 @@ msgstr "すべてのメール"
 #: includes/Admin/Members.php:1902 includes/Admin/Members/InviteManager.php:290
 #: includes/Admin/Spaces.php:463 templates/feed/explore.php:127
 #: templates/notifications/index.php:330 templates/parts/dm-rail.php:65
-#: templates/parts/space-members-panel.php:89 templates/search/results.php:377
+#: templates/parts/space-members-panel.php:89 templates/search/results.php:379
 msgid "All"
 msgstr "すべて"
 
@@ -4145,7 +4149,7 @@ msgstr "過去30日間のアクティブ"
 #: includes/Admin/NavManager.php:1182 includes/Nav/Providers/ProfileNav.php:135
 #: templates/community-admin.php:196 templates/feed/explore.php:130
 #: templates/parts/search-result-section-posts.php:88
-#: templates/search/results.php:385 assets/js/blocks.js:408
+#: templates/search/results.php:387 assets/js/blocks.js:408
 #: assets/js/blocks.js:435
 msgid "Posts"
 msgstr "投稿"
@@ -4887,7 +4891,7 @@ msgstr "コミュニティでの役割: %s"
 #. translators: %s: formatted join date.
 #: includes/Admin/Members.php:2156
 #: includes/Admin/Members/MemberEditForm.php:232
-#: templates/partials/explore-card.php:115 templates/parts/profile-hero.php:406
+#: templates/partials/explore-card.php:115 templates/parts/profile-hero.php:411
 #: templates/parts/space-members-body.php:342
 #, php-format
 msgid "Joined %s"
@@ -5111,7 +5115,7 @@ msgstr "承認待ちメンバーのページ"
 #: templates/parts/profile/articles-panel.php:123
 #: templates/parts/profile/people-panel.php:331
 #: templates/parts/space-feed-panel.php:425
-#: templates/parts/space-members-body.php:506 templates/search/results.php:631
+#: templates/parts/space-members-body.php:506 templates/search/results.php:633
 msgid "Previous"
 msgstr "前へ"
 
@@ -5866,7 +5870,7 @@ msgid "Number"
 msgstr "数値"
 
 #: includes/Admin/Members/ProfileFieldsManager.php:102
-#: includes/Profile/FieldType.php:135 templates/search/results.php:714
+#: includes/Profile/FieldType.php:135 templates/search/results.php:716
 msgid "Date"
 msgstr "日付"
 
@@ -7482,6 +7486,7 @@ msgstr "メンバーが開始したディスカッション。"
 #: includes/Admin/NavManager.php:2860 includes/Admin/Settings.php:4075
 #: includes/Admin/Settings.php:4107
 #: includes/Notifications/IntegrationNotificationListener.php:658
+#: templates/search/results.php:70
 msgid "Events"
 msgstr "イベント"
 
@@ -12593,6 +12598,7 @@ msgstr "WB Member Blogが有効ではないため、スペースに配置でき�
 
 #: includes/Bridges/WPMediaVerseBridge.php:501
 #: includes/Bridges/WPMediaVerseBridge.php:4912
+#: includes/Bridges/WPMediaVerseBridge.php:4992
 msgid "Document"
 msgstr "ドキュメント"
 
@@ -12659,7 +12665,12 @@ msgstr "写真または動画で報告された理由: %s"
 msgid "Download"
 msgstr "ダウンロード"
 
-#: includes/Bridges/WPMediaVerseBridge.php:5014
+#: includes/Bridges/WPMediaVerseBridge.php:4974
+#: includes/Profile/FieldType.php:99
+msgid "Text"
+msgstr "テキスト"
+
+#: includes/Bridges/WPMediaVerseBridge.php:5018
 msgid "This document isn’t available to you."
 msgstr "このドキュメントはご利用いただけません。"
 
@@ -13190,7 +13201,7 @@ msgstr "コメントを更新できませんでした。もう一度お試しく
 msgid "Comment added"
 msgstr "コメントを追加しました"
 
-#: includes/Core/AssetService.php:1339 assets/js/media/lightbox.js:1629
+#: includes/Core/AssetService.php:1339 assets/js/media/lightbox.js:1630
 msgid "Could not post your comment. Try again."
 msgstr "コメントを投稿できませんでした。もう一度お試しください。"
 
@@ -13285,7 +13296,7 @@ msgstr "この投稿を削除しますか？"
 msgid "Could not delete this post. Try again."
 msgstr "この投稿を削除できませんでした。もう一度お試しください。"
 
-#: includes/Core/AssetService.php:1363 includes/Feed/PostService.php:2629
+#: includes/Core/AssetService.php:1363 includes/Feed/PostService.php:2630
 msgid "This post cannot be edited."
 msgstr "この投稿は編集できません。"
 
@@ -13456,7 +13467,7 @@ msgstr "リポストしました"
 msgid "Could not repost. Try again."
 msgstr "リポストできませんでした。もう一度お試しください。"
 
-#: includes/Core/AssetService.php:1417 assets/js/media/lightbox.js:972
+#: includes/Core/AssetService.php:1417 assets/js/media/lightbox.js:973
 msgid "Link copied"
 msgstr "リンクをコピーしました"
 
@@ -13613,11 +13624,11 @@ msgstr "投票の締め切りを選んでください。"
 msgid "Members can vote until %1$s, site time (%2$s)."
 msgstr "メンバーは%1$sまで投票できます（サイト時間、%2$s）。"
 
-#: includes/Core/AssetService.php:1462 includes/Feed/PostService.php:6077
+#: includes/Core/AssetService.php:1462 includes/Feed/PostService.php:6081
 msgid "Pick a poll end time in the future."
 msgstr "投票の終了時刻は未来の時刻を選んでください。"
 
-#: includes/Core/AssetService.php:1463 includes/Feed/PostService.php:6132
+#: includes/Core/AssetService.php:1463 includes/Feed/PostService.php:6136
 msgid "The poll would end before the post is published. Pick a later end time or an earlier publish time."
 msgstr "投稿が公開される前に投票が終了してしまいます。終了時刻を遅くするか、公開時刻を早くしてください。"
 
@@ -13845,12 +13856,12 @@ msgid "More actions"
 msgstr "その他の操作"
 
 #: includes/Core/AssetService.php:1563 templates/parts/member-card.php:314
-#: templates/parts/post-byline.php:139
+#: templates/parts/post-byline.php:139 templates/parts/profile-hero.php:270
 msgid "1st"
 msgstr "1次"
 
 #: includes/Core/AssetService.php:1564 templates/parts/member-card.php:314
-#: templates/parts/post-byline.php:140
+#: templates/parts/post-byline.php:140 templates/parts/profile-hero.php:271
 msgid "2nd"
 msgstr "2次"
 
@@ -16206,7 +16217,7 @@ msgstr "通報、警告、停止、異議申し立てを扱う、コミュニテ
 
 #: includes/Core/FeatureRegistry.php:477
 #: templates/parts/search-result-section-hashtags.php:75
-#: templates/search/results.php:393
+#: templates/search/results.php:395
 msgid "Hashtags"
 msgstr "ハッシュタグ"
 
@@ -16778,6 +16789,7 @@ msgstr "アカウントの状態"
 
 #: includes/Core/PageRouter.php:1382
 #: templates/parts/search-result-section-hashtags.php:126
+#: assets/js/shell/extras.js:281
 msgid "Hashtag"
 msgstr "ハッシュタグ"
 
@@ -17501,12 +17513,12 @@ msgstr "リンクプレビューは無効になっています。"
 msgid "A valid URL is required."
 msgstr "有効な URL を入力してください。"
 
-#: includes/Feed/PostController.php:540 includes/Feed/PostService.php:2160
-#: includes/Feed/PostService.php:2174 includes/Feed/PostService.php:2198
-#: includes/Feed/PostService.php:2248 includes/Feed/PostService.php:2289
-#: includes/Feed/PostService.php:2299 includes/Feed/PostService.php:2619
-#: includes/Feed/PostService.php:2830 includes/Feed/PostService.php:4781
-#: includes/Feed/PostService.php:4900 includes/Feed/PostService.php:5895
+#: includes/Feed/PostController.php:540 includes/Feed/PostService.php:2161
+#: includes/Feed/PostService.php:2175 includes/Feed/PostService.php:2199
+#: includes/Feed/PostService.php:2249 includes/Feed/PostService.php:2290
+#: includes/Feed/PostService.php:2300 includes/Feed/PostService.php:2620
+#: includes/Feed/PostService.php:2831 includes/Feed/PostService.php:4785
+#: includes/Feed/PostService.php:4904 includes/Feed/PostService.php:5899
 #: includes/Feed/ShareService.php:75
 #: includes/Moderation/ModerationController.php:1451
 #: includes/Moderation/ModerationController.php:2067
@@ -17546,7 +17558,7 @@ msgstr "不明な公開範囲です。次のいずれかを使用してくださ
 msgid "Invalid post type: %s."
 msgstr "投稿タイプが無効です: %s。"
 
-#: includes/Feed/PostService.php:540 includes/Feed/PostService.php:2873
+#: includes/Feed/PostService.php:540 includes/Feed/PostService.php:2874
 msgid "Add something to your post before sharing it."
 msgstr "投稿を共有する前に、内容を入力してください。"
 
@@ -17590,88 +17602,88 @@ msgstr "添付ファイルの一部が見つかりませんでした。"
 msgid "You can only attach media you uploaded."
 msgstr "添付できるのはご自身がアップロードしたメディアのみです。"
 
-#: includes/Feed/PostService.php:2009
+#: includes/Feed/PostService.php:2010
 msgid "Log in to view"
 msgstr "ログインして表示"
 
-#: includes/Feed/PostService.php:2219 includes/Feed/PostService.php:2236
-#: includes/Feed/PostService.php:2257
+#: includes/Feed/PostService.php:2220 includes/Feed/PostService.php:2237
+#: includes/Feed/PostService.php:2258
 msgid "You do not have permission to view this post."
 msgstr "この投稿を表示する権限がありません。"
 
-#: includes/Feed/PostService.php:2587
+#: includes/Feed/PostService.php:2588
 msgid "Your account is suspended and cannot edit posts."
 msgstr "アカウントが停止されているため、投稿を編集できません。"
 
-#: includes/Feed/PostService.php:2646
+#: includes/Feed/PostService.php:2647
 msgid "The time window for editing this post has passed."
 msgstr "この投稿を編集できる期間が過ぎています。"
 
-#: includes/Feed/PostService.php:2779
+#: includes/Feed/PostService.php:2780
 msgid "Only a scheduled post can be rescheduled."
 msgstr "日時を変更できるのは予約済みの投稿のみです。"
 
-#: includes/Feed/PostService.php:2790 includes/Feed/PostService.php:6102
+#: includes/Feed/PostService.php:2791 includes/Feed/PostService.php:6106
 msgid "That is not a valid date and time."
 msgstr "有効な日時ではありません。"
 
-#: includes/Feed/PostService.php:2928
+#: includes/Feed/PostService.php:2929
 msgid "Only a site admin or a space owner or moderator can change members-only on a post."
 msgstr "投稿のメンバー限定設定を変更できるのは、サイト管理者、またはスペースの管理者・モデレーターのみです。"
 
-#: includes/Feed/PostService.php:3095
+#: includes/Feed/PostService.php:3096
 msgid "The post could not be deleted. Try again."
 msgstr "投稿を削除できませんでした。もう一度お試しください。"
 
-#: includes/Feed/PostService.php:4746
+#: includes/Feed/PostService.php:4750
 msgid "Posts in a space cannot be pinned. Use an announcement to feature a post."
 msgstr "スペース内の投稿はピン留めできません。投稿を目立たせるには、お知らせを使用してください。"
 
-#: includes/Feed/PostService.php:4756 includes/Feed/PostService.php:4907
-#: includes/Feed/PostService.php:5904
+#: includes/Feed/PostService.php:4760 includes/Feed/PostService.php:4911
+#: includes/Feed/PostService.php:5908
 msgid "You are not the owner of this post."
 msgstr "この投稿の所有者ではありません。"
 
-#: includes/Feed/PostService.php:4762
+#: includes/Feed/PostService.php:4766
 msgid "Only a published post can be pinned."
 msgstr "固定できるのは公開済みの投稿のみです。"
 
 #. translators: %d: the maximum number of pinned posts allowed in this scope.
-#: includes/Feed/PostService.php:4833
+#: includes/Feed/PostService.php:4837
 #, php-format
 msgid "You have reached the maximum of %d pinned post."
 msgid_plural "You have reached the maximum of %d pinned posts."
 msgstr[0] "ピン留めできる投稿の上限（%d件）に達しています。"
 
-#: includes/Feed/PostService.php:5769
+#: includes/Feed/PostService.php:5773
 msgid "Announcements are turned off for this community."
 msgstr "このコミュニティではお知らせの投稿は無効になっています。"
 
-#: includes/Feed/PostService.php:5788
+#: includes/Feed/PostService.php:5792
 msgid "You do not have permission to create this announcement."
 msgstr "このお知らせを作成する権限がありません。"
 
-#: includes/Feed/PostService.php:5989
+#: includes/Feed/PostService.php:5993
 msgid "You do not have permission to moderate this post."
 msgstr "この投稿を管理する権限がありません。"
 
-#: includes/Feed/PostService.php:6069
+#: includes/Feed/PostService.php:6073
 msgid "That poll end time is not a valid date and time."
 msgstr "その投票の終了時刻は、有効な日時ではありません。"
 
-#: includes/Feed/PostService.php:6105
+#: includes/Feed/PostService.php:6109
 msgid "Choose a publish time in the future."
 msgstr "未来の公開時刻を選んでください。"
 
-#: includes/Feed/PostService.php:6111
+#: includes/Feed/PostService.php:6115
 msgid "The announcement must end after it is published."
 msgstr "お知らせの終了は公開より後にしてください。"
 
-#: includes/Feed/PostService.php:6897
+#: includes/Feed/PostService.php:6901
 msgid "The link redirected somewhere we will not follow."
 msgstr "リンク先が追跡対象外のページにリダイレクトされました。"
 
-#: includes/Feed/PostService.php:6904
+#: includes/Feed/PostService.php:6908
 msgid "The link redirected too many times."
 msgstr "リンクのリダイレクトが多すぎます。"
 
@@ -18962,6 +18974,7 @@ msgid "Jobs"
 msgstr "求人"
 
 #: includes/Notifications/IntegrationNotificationListener.php:656
+#: templates/search/results.php:71
 msgid "Courses"
 msgstr "コース"
 
@@ -18977,58 +18990,58 @@ msgstr "掲載情報"
 msgid "Achievements"
 msgstr "実績"
 
-#: includes/Notifications/NotificationController.php:324
+#: includes/Notifications/NotificationController.php:325
 msgid "This feature is turned off."
 msgstr "この機能はオフになっています。"
 
-#: includes/Notifications/NotificationController.php:514
+#: includes/Notifications/NotificationController.php:515
 msgid "Request body must be a JSON object of notification preferences."
 msgstr "リクエストの本文は、通知設定を表すJSONオブジェクトである必要があります。"
 
-#: includes/Notifications/NotificationController.php:528
+#: includes/Notifications/NotificationController.php:529
 msgid "Unknown notification type."
 msgstr "不明な通知の種類です。"
 
-#: includes/Notifications/NotificationController.php:532
+#: includes/Notifications/NotificationController.php:533
 msgid "Each preference must be an object."
 msgstr "各設定はオブジェクトである必要があります。"
 
-#: includes/Notifications/NotificationController.php:536
+#: includes/Notifications/NotificationController.php:537
 msgid "email_freq must be one of: immediate, daily, weekly, off."
 msgstr "email_freq は immediate、daily、weekly、off のいずれかである必要があります。"
 
-#: includes/Notifications/NotificationController.php:550
+#: includes/Notifications/NotificationController.php:551
 msgid "One or more notification preferences were invalid."
 msgstr "通知設定の一部が無効です。"
 
-#: includes/Notifications/NotificationController.php:618
+#: includes/Notifications/NotificationController.php:619
 msgid "Request body must be a JSON object."
 msgstr "リクエストの本文はJSONオブジェクトである必要があります。"
 
-#: includes/Notifications/NotificationController.php:663
+#: includes/Notifications/NotificationController.php:664
 msgid "Both space_id and pref are required."
 msgstr "space_id と pref の両方が必要です。"
 
-#: includes/Notifications/NotificationController.php:671
+#: includes/Notifications/NotificationController.php:672
 msgid "pref must be one of: all, mentions_only, none."
 msgstr "通知設定は all、mentions_only、none のいずれかである必要があります。"
 
-#: includes/Notifications/NotificationController.php:680
+#: includes/Notifications/NotificationController.php:681
 msgid "You must be a member of the space to set its notification preference."
 msgstr "スペースの通知設定を変更するには、そのスペースのメンバーである必要があります。"
 
-#: includes/Notifications/NotificationController.php:689
+#: includes/Notifications/NotificationController.php:690
 msgid "Could not save space notification preference."
 msgstr "スペースの通知設定を保存できませんでした。"
 
 #. translators: 1: author name, 2: space name, 3: excerpt of the announcement.
-#: includes/Notifications/NotificationListener.php:1911
+#: includes/Notifications/NotificationListener.php:1915
 #, php-format
 msgid "%1$s posted an announcement in %2$s: \"%3$s\""
 msgstr "%1$sが%2$sにお知らせを投稿しました：「%3$s」"
 
 #. translators: 1: author name, 2: space name, 3: excerpt of the post.
-#: includes/Notifications/NotificationListener.php:1913
+#: includes/Notifications/NotificationListener.php:1917
 #, php-format
 msgid "%1$s posted in %2$s: \"%3$s\""
 msgstr "%1$s さんが %2$s に投稿しました: \"%3$s\""
@@ -20607,10 +20620,6 @@ msgstr "%s の投稿"
 #, php-format
 msgid "%s Comments"
 msgstr "%s のコメント"
-
-#: includes/Profile/FieldType.php:99
-msgid "Text"
-msgstr "テキスト"
 
 #: includes/Profile/FieldType.php:105
 msgid "Paragraph"
@@ -24155,7 +24164,7 @@ msgid "Notifications pagination"
 msgstr "通知のページ送り"
 
 #. translators: 1: current page number, 2: total page count.
-#: templates/notifications/index.php:489 templates/search/results.php:637
+#: templates/notifications/index.php:489 templates/search/results.php:639
 #, php-format
 msgid "Page %1$d of %2$d"
 msgstr "%2$d ページ中 %1$d ページ"
@@ -24716,7 +24725,7 @@ msgstr "このメディアにリアクションする"
 #: templates/partials/mobile-nav.php:226 templates/partials/mobile-nav.php:297
 #: templates/partials/share-modal.php:145
 #: templates/parts/profile-actions-overflow.php:62
-#: assets/js/shell/extras.js:787 assets/js/shell/extras.js:792
+#: assets/js/shell/extras.js:791 assets/js/shell/extras.js:796
 msgid "More"
 msgstr "その他"
 
@@ -25864,7 +25873,7 @@ msgid "Related hashtags"
 msgstr "関連するハッシュタグ"
 
 #. translators: %d: number of mutual connections
-#: templates/parts/member-card.php:412 templates/parts/profile-hero.php:418
+#: templates/parts/member-card.php:412 templates/parts/profile-hero.php:423
 #: templates/parts/profile/people-panel.php:148
 #, php-format
 msgid "%d mutual connection"
@@ -26365,36 +26374,40 @@ msgstr "アバターを編集"
 msgid "This member turned off \"Show when I'm online\". Members do not see their status; staff do."
 msgstr "このメンバーは「オンライン時に表示」をオフにしています。メンバーにはステータスが表示されませんが、スタッフには表示されます。"
 
-#: templates/parts/profile-hero.php:270
+#: templates/parts/profile-hero.php:272
+msgid "3rd+"
+msgstr "3次以上"
+
+#: templates/parts/profile-hero.php:275
 msgid "Directly connected to you."
 msgstr "あなたと直接つながっています。"
 
 #. translators: %d: mutual connection count
-#: templates/parts/profile-hero.php:274
+#: templates/parts/profile-hero.php:279
 #, php-format
 msgid "%d mutual connection."
 msgid_plural "%d mutual connections."
 msgstr[0] "共通のつながり %d 件です。"
 
-#: templates/parts/profile-hero.php:278
+#: templates/parts/profile-hero.php:283
 msgid "Connected through a mutual contact."
 msgstr "共通の知り合いを通じてつながっています。"
 
-#: templates/parts/profile-hero.php:280
+#: templates/parts/profile-hero.php:285
 msgid "No direct or mutual connection yet."
 msgstr "まだ直接のつながりも共通のつながりもありません。"
 
-#: templates/parts/profile-hero.php:314
+#: templates/parts/profile-hero.php:319
 msgid "Verified account"
 msgstr "認証済みアカウント"
 
 #. translators: %s: profile field label, shown before its value in the profile header.
-#: templates/parts/profile-hero.php:380
+#: templates/parts/profile-hero.php:385
 #, php-format
 msgid "%s:"
 msgstr "%s："
 
-#: templates/parts/profile-hero.php:429
+#: templates/parts/profile-hero.php:434
 msgid "Social links"
 msgstr "ソーシャルリンク"
 
@@ -26663,8 +26676,23 @@ msgstr "ヒント: "
 msgid "on this page to focus search."
 msgstr "このページで検索にフォーカスします。"
 
+#: templates/parts/search-result-section-generic.php:48
+#: assets/js/shell/extras.js:276
+msgid "Job"
+msgstr "求人"
+
+#: templates/parts/search-result-section-generic.php:49
+#: assets/js/shell/extras.js:277
+msgid "Listing"
+msgstr "掲載情報"
+
+#: templates/parts/search-result-section-generic.php:51
+#: assets/js/shell/extras.js:280
+msgid "Course"
+msgstr "コース"
+
 #. translators: %1$d shown, %2$d total.
-#: templates/parts/search-result-section-generic.php:57
+#: templates/parts/search-result-section-generic.php:65
 #: templates/parts/search-result-section-hashtags.php:82
 #: templates/parts/search-result-section-media.php:90
 #: templates/parts/search-result-section-members.php:93
@@ -26674,7 +26702,7 @@ msgstr "このページで検索にフォーカスします。"
 msgid "%1$d of %2$d"
 msgstr "%2$d 件中 %1$d 件"
 
-#: templates/parts/search-result-section-generic.php:78
+#: templates/parts/search-result-section-generic.php:86
 #: templates/parts/search-result-section-hashtags.php:103
 #: templates/parts/search-result-section-media.php:111
 #: templates/parts/search-result-section-members.php:114
@@ -26684,7 +26712,7 @@ msgid "See all"
 msgstr "すべて見る"
 
 #. translators: %d: object id.
-#: templates/parts/search-result-section-generic.php:96
+#: templates/parts/search-result-section-generic.php:104
 #, php-format
 msgid "Item #%d"
 msgstr "アイテム #%d"
@@ -27029,7 +27057,7 @@ msgid "Bring back the people you chose \"Not now\" for in who to follow."
 msgstr "おすすめユーザーで「今はしない」を選んだ人を元に戻します。"
 
 #: templates/parts/settings-privacy-fields.php:195
-#: templates/parts/space-members-body.php:297 templates/search/results.php:894
+#: templates/parts/space-members-body.php:297 templates/search/results.php:896
 msgid "Reset"
 msgstr "リセット"
 
@@ -27471,7 +27499,7 @@ msgstr "このスペースで最初の投稿をしてみましょう。"
 msgid "Space feed"
 msgstr "スペースのフィード"
 
-#: templates/parts/space-feed-panel.php:422 templates/search/results.php:629
+#: templates/parts/space-feed-panel.php:422 templates/search/results.php:631
 msgid "Search results pages"
 msgstr "検索結果ページ"
 
@@ -28419,119 +28447,119 @@ msgid "Profile sections"
 msgstr "プロフィールのセクション"
 
 #. translators: %s: search query.
-#: templates/search/results.php:450
+#: templates/search/results.php:452
 #, php-format
 msgid "Search results for %s"
 msgstr "%s の検索結果"
 
-#: templates/search/results.php:692
+#: templates/search/results.php:694
 msgid "Refine search"
 msgstr "検索を絞り込む"
 
 #. translators: %d: number of filters currently applied.
-#: templates/search/results.php:701
+#: templates/search/results.php:703
 #, php-format
 msgid "Refine · %d active"
 msgid_plural "Refine · %d active"
 msgstr[0] "絞り込み · %d 件適用中"
 
-#: templates/search/results.php:704
+#: templates/search/results.php:706
 msgid "Refine"
 msgstr "絞り込み"
 
-#: templates/search/results.php:718 templates/search/results.php:883
+#: templates/search/results.php:720 templates/search/results.php:885
 msgid "Any time"
 msgstr "期間指定なし"
 
-#: templates/search/results.php:719
+#: templates/search/results.php:721
 msgid "Past week"
 msgstr "過去1週間"
 
-#: templates/search/results.php:720
+#: templates/search/results.php:722
 msgid "Past month"
 msgstr "過去1か月"
 
-#: templates/search/results.php:721
+#: templates/search/results.php:723
 msgid "Past year"
 msgstr "過去1年"
 
-#: templates/search/results.php:752
+#: templates/search/results.php:754
 msgid "Sort by"
 msgstr "並べ替え"
 
-#: templates/search/results.php:756
+#: templates/search/results.php:758
 msgid "Most relevant"
 msgstr "関連性順"
 
-#: templates/search/results.php:757
+#: templates/search/results.php:759
 msgid "Most recent"
 msgstr "新しい順"
 
-#: templates/search/results.php:802
+#: templates/search/results.php:804
 msgid "Advanced member filters"
 msgstr "詳細なメンバーフィルター"
 
-#: templates/search/results.php:812
+#: templates/search/results.php:814
 msgid "Membership plan"
 msgstr "会員プラン"
 
-#: templates/search/results.php:814
+#: templates/search/results.php:816
 msgid "Any plan"
 msgstr "すべてのプラン"
 
-#: templates/search/results.php:833
+#: templates/search/results.php:835
 msgid "Member of space"
 msgstr "スペースのメンバー"
 
-#: templates/search/results.php:835
+#: templates/search/results.php:837
 msgid "Any space"
 msgstr "すべてのスペース"
 
-#: templates/search/results.php:854
+#: templates/search/results.php:856
 msgid "Member label"
 msgstr "メンバーラベル"
 
-#: templates/search/results.php:856
+#: templates/search/results.php:858
 msgid "Any label"
 msgstr "すべてのラベル"
 
-#: templates/search/results.php:874
+#: templates/search/results.php:876
 msgid "Joined on or after"
 msgstr "参加日（この日以降）"
 
-#: templates/search/results.php:880
+#: templates/search/results.php:882
 msgid "Active within (days)"
 msgstr "アクティブ期間（日）"
 
-#: templates/search/results.php:890
+#: templates/search/results.php:892
 msgid "Apply filters"
 msgstr "フィルターを適用"
 
-#: templates/search/results.php:914
+#: templates/search/results.php:916
 msgid "Saved searches"
 msgstr "保存した検索"
 
-#: templates/search/results.php:919
+#: templates/search/results.php:921
 msgid "Name this search"
 msgstr "この検索に名前を付ける"
 
-#: templates/search/results.php:922
+#: templates/search/results.php:924
 msgid "Name this search…"
 msgstr "この検索に名前を付ける…"
 
-#: templates/search/results.php:929
+#: templates/search/results.php:931
 msgid "Save current"
 msgstr "現在の検索を保存"
 
-#: templates/search/results.php:946
+#: templates/search/results.php:948
 msgid "Delete saved search"
 msgstr "保存した検索を削除"
 
-#: templates/search/results.php:955
+#: templates/search/results.php:957
 msgid "No saved searches yet."
 msgstr "保存した検索はまだありません。"
 
-#: templates/search/results.php:974
+#: templates/search/results.php:976
 msgid "Related searches"
 msgstr "関連する検索"
 
@@ -29451,7 +29479,7 @@ msgstr "ブロックしました。このメンバーの投稿は表示されな
 msgid "Could not block that member. Try again."
 msgstr "メンバーをブロックできませんでした。もう一度お試しください。"
 
-#: assets/js/media/lightbox.js:1496
+#: assets/js/media/lightbox.js:1497
 msgid "Allow comments on this media"
 msgstr "このメディアへのコメントを許可"
 
@@ -29475,39 +29503,31 @@ msgstr "投稿、メンバー、スペース、ディスカッションを検索
 msgid "Close search"
 msgstr "検索を閉じる"
 
-#: assets/js/shell/extras.js:276
-msgid "Job"
-msgstr "求人"
-
-#: assets/js/shell/extras.js:277
-msgid "Listing"
-msgstr "掲載"
-
-#: assets/js/shell/extras.js:291
+#: assets/js/shell/extras.js:295
 msgid "Searching..."
 msgstr "検索中..."
 
 #. translators: %s: the search text.
-#: assets/js/shell/extras.js:304
+#: assets/js/shell/extras.js:308
 msgid "No results for \"%s\""
 msgstr "「%s」の検索結果はありません"
 
 #. translators: %d: number of search results shown.
-#: assets/js/shell/extras.js:310
+#: assets/js/shell/extras.js:314
 msgid "%d result"
 msgid_plural "%d results"
 msgstr[0] "%d 件の結果"
 
 #. translators: 1: result type (Post, Member...), 2: author name.
-#: assets/js/shell/extras.js:321
+#: assets/js/shell/extras.js:325
 msgid "%1$s by %2$s"
 msgstr "%2$s による %1$s"
 
-#: assets/js/shell/extras.js:332
+#: assets/js/shell/extras.js:336
 msgid "Search failed"
 msgstr "検索に失敗しました"
 
-#: assets/js/shell/extras.js:431
+#: assets/js/shell/extras.js:435
 msgid "/ search  |  n new post  |  g+f feed  |  g+s spaces  |  g+m members"
 msgstr "/ 検索  |  n 新規投稿  |  g+f フィード  |  g+s スペース  |  g+m メンバー"
 

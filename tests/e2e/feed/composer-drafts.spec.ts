@@ -13,6 +13,40 @@ async function draftStored(page: Page, content: string): Promise<boolean> {
     return page.evaluate((needle) => Object.keys(localStorage).some((k) => (localStorage.getItem(k) ?? '').includes(needle)), content);
 }
 
+/** Open the feed with a draft on the site only; its answer waits until arrive() is called. */
+async function openWithDraftOnItsWay(page: Page): Promise<{ content: string; arrive: () => Promise<void> }> {
+    await page.goto(urls.feed);
+    // Long enough to grow the box well past its empty height.
+    const content = [...Array(12).keys()].map((n) => `Line ${n + 1} about the weekend market`).join('\n') + ` ${Date.now().toString().slice(-6)}`;
+    const saved = await bnApi(page, 'POST', '/me/drafts', { space_id: 0, payload: { content, privacy: 'public', savedAt: Date.now() } });
+    expect(saved.status, 'the site holds the draft').toBeLessThan(300);
+    // No copy in this browser, whatever the first load stored: the text can only come from the site.
+    // Held inside the page: a request answered by the service worker never reaches page.route().
+    await page.addInitScript(() => {
+        localStorage.clear();
+        const real = window.fetch.bind(window);
+        const w = window as unknown as { bnArrive: () => void; bnArrived?: boolean };
+        const held = new Promise<void>((done) => { w.bnArrive = done; });
+        window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
+            const url = String(input instanceof Request ? input.url : input);
+            const drafts = decodeURIComponent(url).includes('/me/drafts') && (init?.method ?? 'GET') === 'GET';
+            if (drafts) { await held; }
+            const res = await real(input, init);
+            if (drafts) { w.bnArrived = true; }
+            return res;
+        };
+    });
+    await page.goto(urls.feed);
+    return {
+        content,
+        arrive: async () => {
+            await page.evaluate(() => (window as unknown as { bnArrive: () => void }).bnArrive());
+            await page.waitForFunction(() => (window as unknown as { bnArrived?: boolean }).bnArrived);
+            await page.waitForTimeout(700);
+        },
+    };
+}
+
 const MEMBER_LOGIN = process.env.BN_TEST_OTHER_USER ?? 'alice';
 
 /**
@@ -207,5 +241,55 @@ test.describe('feed / composer drafts', () => {
         const r = await bnApi(page, 'GET', '/me/drafts');
         expect((r.data as { payload?: { content?: string } })?.payload?.content).toBe(text);
         await bnApi(page, 'DELETE', '/me/drafts');
+    });
+
+    /**
+     * The site copy of a draft arrives after the page opens. Filling the box while the member is already
+     * reading further down grew it above them: posts moved under their finger and Safari jumped back up.
+     */
+    test('a late draft leaves a member who scrolled down where they are', async ({ authenticatedPage: page }) => {
+        const { content, arrive } = await openWithDraftOnItsWay(page);
+        const prompt = page.locator('.bn-composer__prompt').first();
+        await expect(prompt).toHaveValue('');
+
+        // Safari does not hold the page still when something above it grows; make every engine behave so.
+        await page.addStyleTag({ content: '* { overflow-anchor: none !important; }' });
+        const card = page.locator('.bn-post-card').nth(2);
+        await card.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+        await page.waitForTimeout(300);
+        const place = () => card.evaluate((el) => Math.round(el.getBoundingClientRect().top));
+        const before = await place();
+        await expect(prompt).not.toBeInViewport();
+
+        await arrive();
+        expect(Math.abs((await place()) - before), 'the post under the finger did not move').toBeLessThanOrEqual(2);
+
+        // Back at the box, the draft is there.
+        await prompt.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+        await expect(prompt).toHaveValue(content);
+        await page.locator('.bn-composer__draft-discard').first().click();
+        await expect.poll(() => draftStored(page, content)).toBe(false);
+    });
+
+    test('a late draft never replaces what the member already typed', async ({ authenticatedPage: page }) => {
+        const { content, arrive } = await openWithDraftOnItsWay(page);
+        const prompt = page.locator('.bn-composer__prompt').first();
+        await prompt.fill('Typed before the draft came');
+        await arrive();
+        await expect(prompt).toHaveValue('Typed before the draft came');
+        await page.locator('.bn-composer__draft-discard').first().click();
+        await expect.poll(() => draftStored(page, content)).toBe(false);
+    });
+
+    test('a late draft fills a box in view and leaves the page where it is', async ({ authenticatedPage: page }) => {
+        const { content, arrive } = await openWithDraftOnItsWay(page);
+        const prompt = page.locator('.bn-composer__prompt').first();
+        await expect(prompt).toBeInViewport();
+        const scroll = await page.evaluate(() => window.scrollY);
+        await arrive();
+        await expect(prompt).toHaveValue(content);
+        expect(await page.evaluate(() => window.scrollY), 'no scroll, so an open reaction picker stays').toBe(scroll);
+        await page.locator('.bn-composer__draft-discard').first().click();
+        await expect.poll(() => draftStored(page, content)).toBe(false);
     });
 });

@@ -67,6 +67,8 @@ $bn_type_labels = (array) apply_filters(
 		'discussion' => __( 'Discussions', 'buddynext' ),
 		'job'        => __( 'Jobs', 'buddynext' ),
 		'listing'    => __( 'Listings', 'buddynext' ),
+		'event'      => __( 'Events', 'buddynext' ),
+		'course'     => __( 'Courses', 'buddynext' ),
 	)
 );
 $bn_label_for   = static function ( string $slug ) use ( $bn_type_labels ): string {

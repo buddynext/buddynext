@@ -291,7 +291,7 @@ Apps and other sites get the same link from the plan list API (`url` on `GET /bu
 
 The Subscriptions tab is your record of who has access. It lists each subscription with the member, the plan, the status, the source (how it was created), the start date, and the expiry.
 
-- Filter by status - switch between All, Active, Trialing, Past due, Expired, and Cancelled. The tab opens on Active.
+- Filter by status - switch between All, Active, Free trial, Past due, Expired, and Cancelled. The tab opens on Active.
 - Filter by plan - narrow the list to one plan. A search box finds a member by name, email, invoice number, or payment reference.
 - Revoke - on an active subscription, immediately ends access and cancels billing at the payment provider first. The record is labelled **Revoked**, so you can tell it from a subscription that simply ran out (**Expired**). If the change cannot be saved, the member keeps access and you see an error, instead of losing access over a record that is still live. If the provider refuses the cancellation, a notice on every admin screen names the memberships and the reference to cancel by hand in the provider's dashboard.
 - Reinstate - on an expired or cancelled row, makes it active again from today.

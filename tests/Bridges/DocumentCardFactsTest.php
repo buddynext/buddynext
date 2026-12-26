@@ -26,15 +26,14 @@ class DocumentCardFactsTest extends \WP_UnitTestCase {
 		$this->assertSame( '', $pdf[1]['text'], 'No size means the fact is left out by the card.' );
 	}
 
-	public function test_an_unknown_type_falls_back_to_the_document_type(): void {
+	public function test_an_unknown_type_is_called_a_document(): void {
 		$facts = WPMediaVerseBridge::document_facts(
 			array(
 				'mime_type' => 'application/x-thing',
-				'doc_type'  => 'archive',
 			),
 			10
 		);
-		$this->assertSame( 'Archive', $facts[0]['text'] );
+		$this->assertSame( 'Document', $facts[0]['text'] );
 	}
 
 	/**

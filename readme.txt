@@ -208,6 +208,7 @@ Before you update: install and activate WPMediaVerse. BuddyNext now needs it for
 * Fix      - In the photo viewer a new message replaces the last one, so a solved error no longer stays over the buttons.
 * Fix      - Announcements and new Space posts are no longer sent, by email or bell, to someone still waiting for approval.
 * Fix      - On sites with Redis or Memcached, a post made private, deleted or hidden now leaves Explore at once instead of up to five minutes later. The same goes for private Spaces and suspended members.
+* Fix      - Names that were always in English now follow the site language: the type of a search result, connection levels, Space types, document types and the reactions in messages.
 * Security - An update to BuddyNext or BuddyNext Pro installs only when it carries our release signature; a changed or unsigned package is refused and the site stays on its version.
 * Security - Update details from our store are read as plain data only.
 * Security - An email confirmation or change-of-address link stops working once the account's address changes, and only the latest request counts.

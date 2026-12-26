@@ -274,7 +274,11 @@
 				user: __( 'Member', 'buddynext' ),
 				space: __( 'Space', 'buddynext' ),
 				job: __( 'Job', 'buddynext' ),
-				listing: __( 'Listing', 'buddynext' )
+				listing: __( 'Listing', 'buddynext' ),
+				discussion: __( 'Discussion', 'buddynext' ),
+				event: __( 'Event', 'buddynext' ),
+				course: __( 'Course', 'buddynext' ),
+				hashtag: __( 'Hashtag', 'buddynext' )
 			};
 			return labels[ type ] || ( type.charAt( 0 ).toUpperCase() + type.slice( 1 ) );
 		},

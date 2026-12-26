@@ -15,7 +15,7 @@ import { urls } from '../_fixtures/selectors';
 test.describe('feed / post menu keyboard focus', () => {
     test('Enter on the post menu focuses a visible item at desktop width', async ({ authenticatedPage: page }) => {
         await page.setViewportSize({ width: 1440, height: 900 });
-        await page.goto(urls.home);
+        await page.goto(urls.feed);
 
         const trigger = page.locator('.bn-post-card__menu-wrap [data-wp-on--click="actions.toggleOptionsMenu"]').first();
         test.skip(!(await trigger.count()), 'no post menu on the feed to open');

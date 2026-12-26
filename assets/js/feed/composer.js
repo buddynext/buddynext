@@ -444,6 +444,29 @@ function pushDraft( ctx, dctx, payload ) {
 }
 
 /**
+ * Resolve once the member can see an element: filling the box while they read further
+ * down grows it above them, which moves the posts under their finger.
+ *
+ * @param {Element|null} el Element.
+ * @return {Promise<void>}
+ */
+function whenOnScreen( el ) {
+	return new Promise( ( resolve ) => {
+		if ( ! el || ! window.IntersectionObserver ) {
+			resolve();
+			return;
+		}
+		const seen = new IntersectionObserver( ( entries ) => {
+			if ( entries.some( ( entry ) => entry.intersectionRatio >= 0.9 ) ) {
+				seen.disconnect();
+				resolve();
+			}
+		}, { threshold: 0.9 } );
+		seen.observe( el );
+	} );
+}
+
+/**
  * Clear this place's site draft after a publish or discard, when this composer saved
  * or restored one (hasDraft).
  *
@@ -2408,10 +2431,11 @@ const { state, actions } = store( 'buddynext/post-composer', {
 			// Then the site slot (shared with the app), which is the source.
 			const shown    = ctx.content || '';
 			const textarea = getElement()?.ref?.querySelector( '.bn-composer__prompt' );
-			restFetch( draftPath( dctx ), { nonce: ctx.restNonce, silent: true } ).then( ( res ) => {
+			restFetch( draftPath( dctx ), { nonce: ctx.restNonce, silent: true } ).then( async ( res ) => {
 				if ( ! res || ! res.ok ) {
 					return; // Offline or refused: the local copy stands.
 				}
+				await whenOnScreen( textarea );
 				// The member started typing meanwhile: what they type wins.
 				if ( ( ctx.content || '' ) !== shown ) {
 					return;

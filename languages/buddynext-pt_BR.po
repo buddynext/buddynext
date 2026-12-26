@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BuddyNext 1.3.5\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/buddynext\n"
-"POT-Creation-Date: 2026-12-25T15:35:45+00:00\n"
+"POT-Creation-Date: 2026-12-26T05:28:41+00:00\n"
 "PO-Revision-Date: 2026-07-01T06:06:38+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -2217,7 +2217,7 @@ msgstr "Foto"
 #: includes/Notifications/IntegrationNotificationListener.php:664
 #: templates/feed/explore.php:132 templates/partials/media-tab.php:133
 #: templates/parts/search-result-section-media.php:83
-#: templates/search/results.php:397 assets/js/blocks.js:410
+#: templates/search/results.php:399 assets/js/blocks.js:410
 msgid "Media"
 msgstr "Mídia"
 
@@ -2259,10 +2259,14 @@ msgstr "Anúncio"
 #: includes/Admin/ActivityAdmin.php:761
 #: includes/Feed/IntegrationActivity.php:926
 #: templates/parts/hashtag-posts-list.php:124 templates/parts/post-body.php:486
+#: templates/parts/search-result-section-generic.php:47
+#: assets/js/shell/extras.js:278
 msgid "Discussion"
 msgstr "Discussão"
 
-#: includes/Admin/ActivityAdmin.php:762 assets/js/admin/settings.js:218
+#: includes/Admin/ActivityAdmin.php:762
+#: templates/parts/search-result-section-generic.php:50
+#: assets/js/admin/settings.js:218 assets/js/shell/extras.js:279
 msgid "Event"
 msgstr "Evento"
 
@@ -2434,7 +2438,7 @@ msgstr "Comece"
 #: templates/parts/space-members-panel.php:92
 #: templates/parts/space-members-panel.php:106
 #: templates/parts/space-settings-panel-members.php:90
-#: templates/profile/edit.php:198 templates/search/results.php:381
+#: templates/profile/edit.php:198 templates/search/results.php:383
 #: templates/spaces/admin.php:141 templates/spaces/admin.php:179
 #: templates/spaces/settings.php:614 assets/js/blocks.js:433
 msgid "Members"
@@ -2463,7 +2467,7 @@ msgstr "Membros"
 #: templates/feed/explore.php:129 templates/feed/home.php:216
 #: templates/notifications/index.php:355 templates/partials/mobile-nav.php:100
 #: templates/parts/search-result-section-spaces.php:82
-#: templates/search/results.php:389 templates/spaces/directory.php:262
+#: templates/search/results.php:391 templates/spaces/directory.php:262
 #: assets/js/blocks.js:434
 msgid "Spaces"
 msgstr "Espaços"
@@ -2591,7 +2595,7 @@ msgstr "A tela que você pediu não está disponível aqui. Ela pode pertencer a
 #: templates/community-admin.php:456 templates/partials/space-files-tab.php:252
 #: templates/parts/dm-thread-header.php:140 templates/parts/search-hero.php:68
 #: templates/parts/search-hero.php:85 templates/parts/space-feed-panel.php:245
-#: templates/search/results.php:454 assets/js/shell/extras.js:154
+#: templates/search/results.php:456 assets/js/shell/extras.js:154
 msgid "Search"
 msgstr "Pesquisar"
 
@@ -2759,7 +2763,7 @@ msgstr "Anterior"
 #: templates/parts/profile/articles-panel.php:140
 #: templates/parts/profile/people-panel.php:338
 #: templates/parts/space-feed-panel.php:441
-#: templates/parts/space-members-body.php:515 templates/search/results.php:644
+#: templates/parts/space-members-body.php:515 templates/search/results.php:646
 msgid "Next"
 msgstr "Próximo"
 
@@ -3953,7 +3957,7 @@ msgstr "Todos os e-mails"
 #: includes/Admin/Members.php:1902 includes/Admin/Members/InviteManager.php:290
 #: includes/Admin/Spaces.php:463 templates/feed/explore.php:127
 #: templates/notifications/index.php:330 templates/parts/dm-rail.php:65
-#: templates/parts/space-members-panel.php:89 templates/search/results.php:377
+#: templates/parts/space-members-panel.php:89 templates/search/results.php:379
 msgid "All"
 msgstr "Todos"
 
@@ -4156,7 +4160,7 @@ msgstr "Ativos, últimos 30 dias"
 #: includes/Admin/NavManager.php:1182 includes/Nav/Providers/ProfileNav.php:135
 #: templates/community-admin.php:196 templates/feed/explore.php:130
 #: templates/parts/search-result-section-posts.php:88
-#: templates/search/results.php:385 assets/js/blocks.js:408
+#: templates/search/results.php:387 assets/js/blocks.js:408
 #: assets/js/blocks.js:435
 msgid "Posts"
 msgstr "Posts"
@@ -4907,7 +4911,7 @@ msgstr "Função na comunidade: %s"
 #. translators: %s: formatted join date.
 #: includes/Admin/Members.php:2156
 #: includes/Admin/Members/MemberEditForm.php:232
-#: templates/partials/explore-card.php:115 templates/parts/profile-hero.php:406
+#: templates/partials/explore-card.php:115 templates/parts/profile-hero.php:411
 #: templates/parts/space-members-body.php:342
 #, php-format
 msgid "Joined %s"
@@ -5133,7 +5137,7 @@ msgstr "Páginas de membros pendentes"
 #: templates/parts/profile/articles-panel.php:123
 #: templates/parts/profile/people-panel.php:331
 #: templates/parts/space-feed-panel.php:425
-#: templates/parts/space-members-body.php:506 templates/search/results.php:631
+#: templates/parts/space-members-body.php:506 templates/search/results.php:633
 msgid "Previous"
 msgstr "Anterior"
 
@@ -5895,7 +5899,7 @@ msgid "Number"
 msgstr "Número"
 
 #: includes/Admin/Members/ProfileFieldsManager.php:102
-#: includes/Profile/FieldType.php:135 templates/search/results.php:714
+#: includes/Profile/FieldType.php:135 templates/search/results.php:716
 msgid "Date"
 msgstr "Data"
 
@@ -7514,6 +7518,7 @@ msgstr "Discussões que o membro iniciou."
 #: includes/Admin/NavManager.php:2860 includes/Admin/Settings.php:4075
 #: includes/Admin/Settings.php:4107
 #: includes/Notifications/IntegrationNotificationListener.php:658
+#: templates/search/results.php:70
 msgid "Events"
 msgstr "Eventos"
 
@@ -12646,6 +12651,7 @@ msgstr "O WB Member Blog não está ativo, então não há artigos para colocar 
 
 #: includes/Bridges/WPMediaVerseBridge.php:501
 #: includes/Bridges/WPMediaVerseBridge.php:4912
+#: includes/Bridges/WPMediaVerseBridge.php:4992
 msgid "Document"
 msgstr "Documento"
 
@@ -12712,7 +12718,12 @@ msgstr "Denunciado em uma foto ou vídeo como: %s"
 msgid "Download"
 msgstr "Baixar"
 
-#: includes/Bridges/WPMediaVerseBridge.php:5014
+#: includes/Bridges/WPMediaVerseBridge.php:4974
+#: includes/Profile/FieldType.php:99
+msgid "Text"
+msgstr "Texto"
+
+#: includes/Bridges/WPMediaVerseBridge.php:5018
 msgid "This document isn’t available to you."
 msgstr "Este documento não está disponível para você."
 
@@ -13243,7 +13254,7 @@ msgstr "Não foi possível atualizar o comentário. Tente novamente."
 msgid "Comment added"
 msgstr "Comentário adicionado"
 
-#: includes/Core/AssetService.php:1339 assets/js/media/lightbox.js:1629
+#: includes/Core/AssetService.php:1339 assets/js/media/lightbox.js:1630
 msgid "Could not post your comment. Try again."
 msgstr "Não foi possível postar seu comentário. Tente novamente."
 
@@ -13338,7 +13349,7 @@ msgstr "Deletar este post?"
 msgid "Could not delete this post. Try again."
 msgstr "Não foi possível excluir este post. Tente novamente."
 
-#: includes/Core/AssetService.php:1363 includes/Feed/PostService.php:2629
+#: includes/Core/AssetService.php:1363 includes/Feed/PostService.php:2630
 msgid "This post cannot be edited."
 msgstr "Este post não pode ser editado."
 
@@ -13509,7 +13520,7 @@ msgstr "Repostado"
 msgid "Could not repost. Try again."
 msgstr "Não foi possível repostar. Tente novamente."
 
-#: includes/Core/AssetService.php:1417 assets/js/media/lightbox.js:972
+#: includes/Core/AssetService.php:1417 assets/js/media/lightbox.js:973
 msgid "Link copied"
 msgstr "Link copiado"
 
@@ -13666,11 +13677,11 @@ msgstr "Escolha quando a votação termina."
 msgid "Members can vote until %1$s, site time (%2$s)."
 msgstr "Os membros podem votar até %1$s, horário do site (%2$s)."
 
-#: includes/Core/AssetService.php:1462 includes/Feed/PostService.php:6077
+#: includes/Core/AssetService.php:1462 includes/Feed/PostService.php:6081
 msgid "Pick a poll end time in the future."
 msgstr "Escolha um horário de término da enquete no futuro."
 
-#: includes/Core/AssetService.php:1463 includes/Feed/PostService.php:6132
+#: includes/Core/AssetService.php:1463 includes/Feed/PostService.php:6136
 msgid "The poll would end before the post is published. Pick a later end time or an earlier publish time."
 msgstr "A enquete terminaria antes de o post ser publicado. Escolha um horário de término mais tarde ou programe o post para sair mais cedo."
 
@@ -13898,12 +13909,12 @@ msgid "More actions"
 msgstr "Mais ações"
 
 #: includes/Core/AssetService.php:1563 templates/parts/member-card.php:314
-#: templates/parts/post-byline.php:139
+#: templates/parts/post-byline.php:139 templates/parts/profile-hero.php:270
 msgid "1st"
 msgstr "1º"
 
 #: includes/Core/AssetService.php:1564 templates/parts/member-card.php:314
-#: templates/parts/post-byline.php:140
+#: templates/parts/post-byline.php:140 templates/parts/profile-hero.php:271
 msgid "2nd"
 msgstr "2º"
 
@@ -16263,7 +16274,7 @@ msgstr "Denúncias, advertências, suspensões e recursos: a camada de integrida
 
 #: includes/Core/FeatureRegistry.php:477
 #: templates/parts/search-result-section-hashtags.php:75
-#: templates/search/results.php:393
+#: templates/search/results.php:395
 msgid "Hashtags"
 msgstr "Hashtags"
 
@@ -16835,6 +16846,7 @@ msgstr "Status da conta"
 
 #: includes/Core/PageRouter.php:1382
 #: templates/parts/search-result-section-hashtags.php:126
+#: assets/js/shell/extras.js:281
 msgid "Hashtag"
 msgstr "Hashtag"
 
@@ -17560,12 +17572,12 @@ msgstr "As pré-visualizações de link estão desativadas."
 msgid "A valid URL is required."
 msgstr "Uma URL válida é obrigatória."
 
-#: includes/Feed/PostController.php:540 includes/Feed/PostService.php:2160
-#: includes/Feed/PostService.php:2174 includes/Feed/PostService.php:2198
-#: includes/Feed/PostService.php:2248 includes/Feed/PostService.php:2289
-#: includes/Feed/PostService.php:2299 includes/Feed/PostService.php:2619
-#: includes/Feed/PostService.php:2830 includes/Feed/PostService.php:4781
-#: includes/Feed/PostService.php:4900 includes/Feed/PostService.php:5895
+#: includes/Feed/PostController.php:540 includes/Feed/PostService.php:2161
+#: includes/Feed/PostService.php:2175 includes/Feed/PostService.php:2199
+#: includes/Feed/PostService.php:2249 includes/Feed/PostService.php:2290
+#: includes/Feed/PostService.php:2300 includes/Feed/PostService.php:2620
+#: includes/Feed/PostService.php:2831 includes/Feed/PostService.php:4785
+#: includes/Feed/PostService.php:4904 includes/Feed/PostService.php:5899
 #: includes/Feed/ShareService.php:75
 #: includes/Moderation/ModerationController.php:1451
 #: includes/Moderation/ModerationController.php:2067
@@ -17605,7 +17617,7 @@ msgstr "Público desconhecido. Use um destes: %s."
 msgid "Invalid post type: %s."
 msgstr "Tipo de post inválido: %s."
 
-#: includes/Feed/PostService.php:540 includes/Feed/PostService.php:2873
+#: includes/Feed/PostService.php:540 includes/Feed/PostService.php:2874
 msgid "Add something to your post before sharing it."
 msgstr "Adicione algo ao seu post antes de compartilhá-lo."
 
@@ -17649,89 +17661,89 @@ msgstr "Um ou mais anexos não foram encontrados."
 msgid "You can only attach media you uploaded."
 msgstr "Você só pode anexar mídia que você enviou."
 
-#: includes/Feed/PostService.php:2009
+#: includes/Feed/PostService.php:2010
 msgid "Log in to view"
 msgstr "Faça login para ver"
 
-#: includes/Feed/PostService.php:2219 includes/Feed/PostService.php:2236
-#: includes/Feed/PostService.php:2257
+#: includes/Feed/PostService.php:2220 includes/Feed/PostService.php:2237
+#: includes/Feed/PostService.php:2258
 msgid "You do not have permission to view this post."
 msgstr "Você não tem permissão para visualizar este post."
 
-#: includes/Feed/PostService.php:2587
+#: includes/Feed/PostService.php:2588
 msgid "Your account is suspended and cannot edit posts."
 msgstr "Sua conta está suspensa e não pode editar posts."
 
-#: includes/Feed/PostService.php:2646
+#: includes/Feed/PostService.php:2647
 msgid "The time window for editing this post has passed."
 msgstr "O período de tempo para editar este post expirou."
 
-#: includes/Feed/PostService.php:2779
+#: includes/Feed/PostService.php:2780
 msgid "Only a scheduled post can be rescheduled."
 msgstr "Só é possível reagendar um post agendado."
 
-#: includes/Feed/PostService.php:2790 includes/Feed/PostService.php:6102
+#: includes/Feed/PostService.php:2791 includes/Feed/PostService.php:6106
 msgid "That is not a valid date and time."
 msgstr "Data e hora inválidas."
 
-#: includes/Feed/PostService.php:2928
+#: includes/Feed/PostService.php:2929
 msgid "Only a site admin or a space owner or moderator can change members-only on a post."
 msgstr "Somente um administrador do site, o proprietário do espaço ou um moderador pode alterar a opção exclusiva para membros em um post."
 
-#: includes/Feed/PostService.php:3095
+#: includes/Feed/PostService.php:3096
 msgid "The post could not be deleted. Try again."
 msgstr "Não foi possível excluir o post. Tente novamente."
 
-#: includes/Feed/PostService.php:4746
+#: includes/Feed/PostService.php:4750
 msgid "Posts in a space cannot be pinned. Use an announcement to feature a post."
 msgstr "Posts em um espaço não podem ser fixados. Use um comunicado para destacar um post."
 
-#: includes/Feed/PostService.php:4756 includes/Feed/PostService.php:4907
-#: includes/Feed/PostService.php:5904
+#: includes/Feed/PostService.php:4760 includes/Feed/PostService.php:4911
+#: includes/Feed/PostService.php:5908
 msgid "You are not the owner of this post."
 msgstr "Você não é o proprietário deste post."
 
-#: includes/Feed/PostService.php:4762
+#: includes/Feed/PostService.php:4766
 msgid "Only a published post can be pinned."
 msgstr "Somente posts publicados podem ser fixados."
 
 #. translators: %d: the maximum number of pinned posts allowed in this scope.
-#: includes/Feed/PostService.php:4833
+#: includes/Feed/PostService.php:4837
 #, php-format
 msgid "You have reached the maximum of %d pinned post."
 msgid_plural "You have reached the maximum of %d pinned posts."
 msgstr[0] "Você atingiu o máximo de %d post fixado."
 msgstr[1] "Você atingiu o máximo de %d posts fixados."
 
-#: includes/Feed/PostService.php:5769
+#: includes/Feed/PostService.php:5773
 msgid "Announcements are turned off for this community."
 msgstr "Os comunicados estão desativados nesta comunidade."
 
-#: includes/Feed/PostService.php:5788
+#: includes/Feed/PostService.php:5792
 msgid "You do not have permission to create this announcement."
 msgstr "Você não tem permissão para criar este anúncio."
 
-#: includes/Feed/PostService.php:5989
+#: includes/Feed/PostService.php:5993
 msgid "You do not have permission to moderate this post."
 msgstr "Você não tem permissão para moderar este post."
 
-#: includes/Feed/PostService.php:6069
+#: includes/Feed/PostService.php:6073
 msgid "That poll end time is not a valid date and time."
 msgstr "Esse horário de término da enquete não é uma data e hora válidas."
 
-#: includes/Feed/PostService.php:6105
+#: includes/Feed/PostService.php:6109
 msgid "Choose a publish time in the future."
 msgstr "Escolha um horário de publicação no futuro."
 
-#: includes/Feed/PostService.php:6111
+#: includes/Feed/PostService.php:6115
 msgid "The announcement must end after it is published."
 msgstr "O anúncio deve terminar depois de publicado."
 
-#: includes/Feed/PostService.php:6897
+#: includes/Feed/PostService.php:6901
 msgid "The link redirected somewhere we will not follow."
 msgstr "O link redirecionou para um endereço que não seguiremos."
 
-#: includes/Feed/PostService.php:6904
+#: includes/Feed/PostService.php:6908
 msgid "The link redirected too many times."
 msgstr "O link redirecionou muitas vezes."
 
@@ -19029,16 +19041,17 @@ msgstr "Alguém"
 #: includes/Notifications/IntegrationNotificationListener.php:654
 #: templates/search/results.php:68
 msgid "Jobs"
-msgstr "Empregos"
+msgstr "Vagas"
 
 #: includes/Notifications/IntegrationNotificationListener.php:656
+#: templates/search/results.php:71
 msgid "Courses"
 msgstr "Cursos"
 
 #: includes/Notifications/IntegrationNotificationListener.php:660
 #: templates/search/results.php:69
 msgid "Listings"
-msgstr "Listagens"
+msgstr "Anúncios"
 
 #: includes/Notifications/IntegrationNotificationListener.php:662
 #: includes/Profile/GamificationAchievements.php:74
@@ -19047,58 +19060,58 @@ msgstr "Listagens"
 msgid "Achievements"
 msgstr "Realizações"
 
-#: includes/Notifications/NotificationController.php:324
+#: includes/Notifications/NotificationController.php:325
 msgid "This feature is turned off."
 msgstr "Este recurso está desativado."
 
-#: includes/Notifications/NotificationController.php:514
+#: includes/Notifications/NotificationController.php:515
 msgid "Request body must be a JSON object of notification preferences."
 msgstr "O corpo da solicitação deve ser um objeto JSON de preferências de notificação."
 
-#: includes/Notifications/NotificationController.php:528
+#: includes/Notifications/NotificationController.php:529
 msgid "Unknown notification type."
 msgstr "Tipo de notificação desconhecido."
 
-#: includes/Notifications/NotificationController.php:532
+#: includes/Notifications/NotificationController.php:533
 msgid "Each preference must be an object."
 msgstr "Cada preferência deve ser um objeto."
 
-#: includes/Notifications/NotificationController.php:536
+#: includes/Notifications/NotificationController.php:537
 msgid "email_freq must be one of: immediate, daily, weekly, off."
 msgstr "email_freq deve ser um de: immediate, daily, weekly, off."
 
-#: includes/Notifications/NotificationController.php:550
+#: includes/Notifications/NotificationController.php:551
 msgid "One or more notification preferences were invalid."
 msgstr "Uma ou mais preferências de notificação são inválidas."
 
-#: includes/Notifications/NotificationController.php:618
+#: includes/Notifications/NotificationController.php:619
 msgid "Request body must be a JSON object."
 msgstr "O corpo da solicitação deve ser um objeto JSON."
 
-#: includes/Notifications/NotificationController.php:663
+#: includes/Notifications/NotificationController.php:664
 msgid "Both space_id and pref are required."
 msgstr "space_id e pref são obrigatórios."
 
-#: includes/Notifications/NotificationController.php:671
+#: includes/Notifications/NotificationController.php:672
 msgid "pref must be one of: all, mentions_only, none."
 msgstr "pref deve ser um de: all, mentions_only, none."
 
-#: includes/Notifications/NotificationController.php:680
+#: includes/Notifications/NotificationController.php:681
 msgid "You must be a member of the space to set its notification preference."
 msgstr "Você deve ser um membro do espaço para definir sua preferência de notificação."
 
-#: includes/Notifications/NotificationController.php:689
+#: includes/Notifications/NotificationController.php:690
 msgid "Could not save space notification preference."
 msgstr "Não foi possível salvar a preferência de notificação do espaço."
 
 #. translators: 1: author name, 2: space name, 3: excerpt of the announcement.
-#: includes/Notifications/NotificationListener.php:1911
+#: includes/Notifications/NotificationListener.php:1915
 #, php-format
 msgid "%1$s posted an announcement in %2$s: \"%3$s\""
 msgstr "%1$s publicou um comunicado em %2$s: \"%3$s\""
 
 #. translators: 1: author name, 2: space name, 3: excerpt of the post.
-#: includes/Notifications/NotificationListener.php:1913
+#: includes/Notifications/NotificationListener.php:1917
 #, php-format
 msgid "%1$s posted in %2$s: \"%3$s\""
 msgstr "%1$s publicou em %2$s: \"%3$s\""
@@ -20693,10 +20706,6 @@ msgstr "Posts em %s"
 #, php-format
 msgid "%s Comments"
 msgstr "Comentários em %s"
-
-#: includes/Profile/FieldType.php:99
-msgid "Text"
-msgstr "Texto"
 
 #: includes/Profile/FieldType.php:105
 msgid "Paragraph"
@@ -24269,7 +24278,7 @@ msgid "Notifications pagination"
 msgstr "Paginação de notificações"
 
 #. translators: 1: current page number, 2: total page count.
-#: templates/notifications/index.php:489 templates/search/results.php:637
+#: templates/notifications/index.php:489 templates/search/results.php:639
 #, php-format
 msgid "Page %1$d of %2$d"
 msgstr "Página %1$d de %2$d"
@@ -24834,7 +24843,7 @@ msgstr "Reagir a esta mídia"
 #: templates/partials/mobile-nav.php:226 templates/partials/mobile-nav.php:297
 #: templates/partials/share-modal.php:145
 #: templates/parts/profile-actions-overflow.php:62
-#: assets/js/shell/extras.js:787 assets/js/shell/extras.js:792
+#: assets/js/shell/extras.js:791 assets/js/shell/extras.js:796
 msgid "More"
 msgstr "Mais"
 
@@ -25988,7 +25997,7 @@ msgid "Related hashtags"
 msgstr "Hashtags relacionadas"
 
 #. translators: %d: number of mutual connections
-#: templates/parts/member-card.php:412 templates/parts/profile-hero.php:418
+#: templates/parts/member-card.php:412 templates/parts/profile-hero.php:423
 #: templates/parts/profile/people-panel.php:148
 #, php-format
 msgid "%d mutual connection"
@@ -26496,37 +26505,41 @@ msgstr "Editar avatar"
 msgid "This member turned off \"Show when I'm online\". Members do not see their status; staff do."
 msgstr "Este membro desativou \"Mostrar quando estou online\". Os membros não veem o status dele; a equipe vê."
 
-#: templates/parts/profile-hero.php:270
+#: templates/parts/profile-hero.php:272
+msgid "3rd+"
+msgstr "3º+"
+
+#: templates/parts/profile-hero.php:275
 msgid "Directly connected to you."
 msgstr "Conectado diretamente com você."
 
 #. translators: %d: mutual connection count
-#: templates/parts/profile-hero.php:274
+#: templates/parts/profile-hero.php:279
 #, php-format
 msgid "%d mutual connection."
 msgid_plural "%d mutual connections."
 msgstr[0] "%d conexão mútua."
 msgstr[1] "%d conexões mútuas."
 
-#: templates/parts/profile-hero.php:278
+#: templates/parts/profile-hero.php:283
 msgid "Connected through a mutual contact."
 msgstr "Conectado por meio de um contato mútuo."
 
-#: templates/parts/profile-hero.php:280
+#: templates/parts/profile-hero.php:285
 msgid "No direct or mutual connection yet."
 msgstr "Sem conexão direta ou mútua ainda."
 
-#: templates/parts/profile-hero.php:314
+#: templates/parts/profile-hero.php:319
 msgid "Verified account"
 msgstr "Conta verificada"
 
 #. translators: %s: profile field label, shown before its value in the profile header.
-#: templates/parts/profile-hero.php:380
+#: templates/parts/profile-hero.php:385
 #, php-format
 msgid "%s:"
 msgstr "%s:"
 
-#: templates/parts/profile-hero.php:429
+#: templates/parts/profile-hero.php:434
 msgid "Social links"
 msgstr "Links sociais"
 
@@ -26796,8 +26809,23 @@ msgstr "Dica: pressione"
 msgid "on this page to focus search."
 msgstr "nesta página para focar a busca."
 
+#: templates/parts/search-result-section-generic.php:48
+#: assets/js/shell/extras.js:276
+msgid "Job"
+msgstr "Vaga"
+
+#: templates/parts/search-result-section-generic.php:49
+#: assets/js/shell/extras.js:277
+msgid "Listing"
+msgstr "Anúncio"
+
+#: templates/parts/search-result-section-generic.php:51
+#: assets/js/shell/extras.js:280
+msgid "Course"
+msgstr "Curso"
+
 #. translators: %1$d shown, %2$d total.
-#: templates/parts/search-result-section-generic.php:57
+#: templates/parts/search-result-section-generic.php:65
 #: templates/parts/search-result-section-hashtags.php:82
 #: templates/parts/search-result-section-media.php:90
 #: templates/parts/search-result-section-members.php:93
@@ -26807,7 +26835,7 @@ msgstr "nesta página para focar a busca."
 msgid "%1$d of %2$d"
 msgstr "%1$d de %2$d"
 
-#: templates/parts/search-result-section-generic.php:78
+#: templates/parts/search-result-section-generic.php:86
 #: templates/parts/search-result-section-hashtags.php:103
 #: templates/parts/search-result-section-media.php:111
 #: templates/parts/search-result-section-members.php:114
@@ -26817,7 +26845,7 @@ msgid "See all"
 msgstr "Ver todos"
 
 #. translators: %d: object id.
-#: templates/parts/search-result-section-generic.php:96
+#: templates/parts/search-result-section-generic.php:104
 #, php-format
 msgid "Item #%d"
 msgstr "Item #%d"
@@ -27162,7 +27190,7 @@ msgid "Bring back the people you chose \"Not now\" for in who to follow."
 msgstr "Traga de volta as pessoas para quem você escolheu \"Agora não\" em quem seguir."
 
 #: templates/parts/settings-privacy-fields.php:195
-#: templates/parts/space-members-body.php:297 templates/search/results.php:894
+#: templates/parts/space-members-body.php:297 templates/search/results.php:896
 msgid "Reset"
 msgstr "Redefinir"
 
@@ -27611,7 +27639,7 @@ msgstr "Seja o primeiro a postar neste espaço."
 msgid "Space feed"
 msgstr "Feed do espaço"
 
-#: templates/parts/space-feed-panel.php:422 templates/search/results.php:629
+#: templates/parts/space-feed-panel.php:422 templates/search/results.php:631
 msgid "Search results pages"
 msgstr "Páginas de resultados de busca"
 
@@ -28562,120 +28590,120 @@ msgid "Profile sections"
 msgstr "Seções do perfil"
 
 #. translators: %s: search query.
-#: templates/search/results.php:450
+#: templates/search/results.php:452
 #, php-format
 msgid "Search results for %s"
 msgstr "Resultados de busca para %s"
 
-#: templates/search/results.php:692
+#: templates/search/results.php:694
 msgid "Refine search"
 msgstr "Refinar busca"
 
 #. translators: %d: number of filters currently applied.
-#: templates/search/results.php:701
+#: templates/search/results.php:703
 #, php-format
 msgid "Refine · %d active"
 msgid_plural "Refine · %d active"
 msgstr[0] "Refinar · %d ativo"
 msgstr[1] "Refinar · %d ativos"
 
-#: templates/search/results.php:704
+#: templates/search/results.php:706
 msgid "Refine"
 msgstr "Refinar"
 
-#: templates/search/results.php:718 templates/search/results.php:883
+#: templates/search/results.php:720 templates/search/results.php:885
 msgid "Any time"
 msgstr "Qualquer hora"
 
-#: templates/search/results.php:719
+#: templates/search/results.php:721
 msgid "Past week"
 msgstr "Semana passada"
 
-#: templates/search/results.php:720
+#: templates/search/results.php:722
 msgid "Past month"
 msgstr "Mês passado"
 
-#: templates/search/results.php:721
+#: templates/search/results.php:723
 msgid "Past year"
 msgstr "Ano passado"
 
-#: templates/search/results.php:752
+#: templates/search/results.php:754
 msgid "Sort by"
 msgstr "Ordenar por"
 
-#: templates/search/results.php:756
+#: templates/search/results.php:758
 msgid "Most relevant"
 msgstr "Mais relevante"
 
-#: templates/search/results.php:757
+#: templates/search/results.php:759
 msgid "Most recent"
 msgstr "Mais recente"
 
-#: templates/search/results.php:802
+#: templates/search/results.php:804
 msgid "Advanced member filters"
 msgstr "Filtros avançados de membros"
 
-#: templates/search/results.php:812
+#: templates/search/results.php:814
 msgid "Membership plan"
 msgstr "Plano de associação"
 
-#: templates/search/results.php:814
+#: templates/search/results.php:816
 msgid "Any plan"
 msgstr "Qualquer plano"
 
-#: templates/search/results.php:833
+#: templates/search/results.php:835
 msgid "Member of space"
 msgstr "Membro do espaço"
 
-#: templates/search/results.php:835
+#: templates/search/results.php:837
 msgid "Any space"
 msgstr "Qualquer espaço"
 
-#: templates/search/results.php:854
+#: templates/search/results.php:856
 msgid "Member label"
 msgstr "Rótulo de membro"
 
-#: templates/search/results.php:856
+#: templates/search/results.php:858
 msgid "Any label"
 msgstr "Qualquer rótulo"
 
-#: templates/search/results.php:874
+#: templates/search/results.php:876
 msgid "Joined on or after"
 msgstr "Participou em ou após"
 
-#: templates/search/results.php:880
+#: templates/search/results.php:882
 msgid "Active within (days)"
 msgstr "Ativo dentro de (dias)"
 
-#: templates/search/results.php:890
+#: templates/search/results.php:892
 msgid "Apply filters"
 msgstr "Aplicar filtros"
 
-#: templates/search/results.php:914
+#: templates/search/results.php:916
 msgid "Saved searches"
 msgstr "Buscas salvas"
 
-#: templates/search/results.php:919
+#: templates/search/results.php:921
 msgid "Name this search"
 msgstr "Nomear esta busca"
 
-#: templates/search/results.php:922
+#: templates/search/results.php:924
 msgid "Name this search…"
 msgstr "Nomear esta busca…"
 
-#: templates/search/results.php:929
+#: templates/search/results.php:931
 msgid "Save current"
 msgstr "Salvar atual"
 
-#: templates/search/results.php:946
+#: templates/search/results.php:948
 msgid "Delete saved search"
 msgstr "Excluir busca salva"
 
-#: templates/search/results.php:955
+#: templates/search/results.php:957
 msgid "No saved searches yet."
 msgstr "Nenhuma busca salva ainda."
 
-#: templates/search/results.php:974
+#: templates/search/results.php:976
 msgid "Related searches"
 msgstr "Buscas relacionadas"
 
@@ -29603,7 +29631,7 @@ msgstr "Bloqueado. Você não verá o conteúdo dele."
 msgid "Could not block that member. Try again."
 msgstr "Não foi possível bloquear este membro. Tente novamente."
 
-#: assets/js/media/lightbox.js:1496
+#: assets/js/media/lightbox.js:1497
 msgid "Allow comments on this media"
 msgstr "Permitir comentários nesta mídia"
 
@@ -29627,40 +29655,32 @@ msgstr "Pesquise posts, pessoas, espaços, discussões..."
 msgid "Close search"
 msgstr "Fechar pesquisa"
 
-#: assets/js/shell/extras.js:276
-msgid "Job"
-msgstr "Vaga"
-
-#: assets/js/shell/extras.js:277
-msgid "Listing"
-msgstr "Anúncio"
-
-#: assets/js/shell/extras.js:291
+#: assets/js/shell/extras.js:295
 msgid "Searching..."
 msgstr "Pesquisando..."
 
 #. translators: %s: the search text.
-#: assets/js/shell/extras.js:304
+#: assets/js/shell/extras.js:308
 msgid "No results for \"%s\""
 msgstr "Nenhum resultado para \"%s\""
 
 #. translators: %d: number of search results shown.
-#: assets/js/shell/extras.js:310
+#: assets/js/shell/extras.js:314
 msgid "%d result"
 msgid_plural "%d results"
 msgstr[0] "%d resultado"
 msgstr[1] "%d resultados"
 
 #. translators: 1: result type (Post, Member...), 2: author name.
-#: assets/js/shell/extras.js:321
+#: assets/js/shell/extras.js:325
 msgid "%1$s by %2$s"
 msgstr "%1$s por %2$s"
 
-#: assets/js/shell/extras.js:332
+#: assets/js/shell/extras.js:336
 msgid "Search failed"
 msgstr "Falha na pesquisa"
 
-#: assets/js/shell/extras.js:431
+#: assets/js/shell/extras.js:435
 msgid "/ search  |  n new post  |  g+f feed  |  g+s spaces  |  g+m members"
 msgstr "/ pesquisar  |  n novo post  |  g+f feed  |  g+s espaços  |  g+m membros"
 
